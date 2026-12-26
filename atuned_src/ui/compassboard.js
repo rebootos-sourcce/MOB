@@ -462,12 +462,14 @@ var CBOARD=(function(){
   USED=[];P.sts.forEach(function(s){USED.push({x:s.x,y:s.y,w:36*KS(),h:36*KS()});});P.circles.forEach(function(c){USED.push({x:c.x,y:c.y,w:56*KS(),h:56*KS()});});
   var q=P.R.T.at(youS);USED.push({x:q.x,y:q.y,w:44,h:44});var wo=P.R.T.at(P.R.x1);USED.push({x:wo.x,y:wo.y,w:60,h:48});
   var side=Math.abs(q.x-CX)>LOOP[0].dx-20,pref=P.depth!==null?(side?[[(q.x<CX?64:-64),0]]:[[0,q.y<CY?38:-38]]):q.y>H-M-130?[[0,40],[-74,0]]:null;
-  var you='You '+P.cqt,yp=place(q.x,q.y,you,pref);pill(yp.x,yp.y,you,'you',a);
+  /* the side quest's mark is claimed before You is placed, or the longer words lie over it */
+  if(LB&&LB.side)USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
+  var you='You, CQ '+P.cqt,yp=place(q.x,q.y,you,pref);pill(yp.x,yp.y,you,'you',a);
   if(P.next&&a>0&&P.depth===null){var gt=P.gates.filter(function(z){return z.at===P.next.at&&!z.open;})[0],at=gt?P.R.T.at(gt.s):P.sts.filter(function(s){return s.i===P.next.i;})[0];
    var p=place(at.x,at.y,String(P.next.at),at.y>H-M-70?[[52,0]]:null);pill(p.x,p.y,String(P.next.at),'gate',a);}
   var id=hoverI>=0?hoverI:selI;var s=P.sts.filter(function(z){return z.i===id;})[0];
   /* limbo and its pocket are named for somebody standing there, or on a hover; the rest of the time they are a drawing */
-  if(LB){USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
+  if(LB){if(!LB.side)USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
    if(LB.lit||hoverL==='limbo'){var pl=place(LB.at[0],LB.at[1],'Limbo',[[-6,-18],[0,30]]);LB.lab=[pl.x,pl.y];pill(pl.x,pl.y,'Limbo','word',a);}else LB.lab=[LB.at[0],LB.at[1]];
    if(LB.side&&(LB.lit&&!STK||LB.mine||hoverL==='side')){var pe=place(LB.E[0],LB.E[1],'Side quest',[[2,-34]]);pill(pe.x,pe.y,'Side quest','side',a);}}
   if(s){var u=hoverI>=0?1:EOUT((t-selT-.1)/.28);if(u>0){var p2=place(s.x,s.y,s.nm);pill(p2.x,p2.y+(1-u)*5,s.nm,'word',u);}}}

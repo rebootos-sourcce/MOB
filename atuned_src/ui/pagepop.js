@@ -39,7 +39,7 @@
    out of the page: "I'm not quite sure what I'm looking at because the elements
    don't look like they point to anything on the board. And it's not really
    describing what the compass is about." So an entry with a board says first
-   what the page is FOR, shows the page's own board whole, and puts each number
+   what the page is FOR, shows the page's own board whole, and puts each letter
    ON the thing it names, with a line of light to its words. Entries without a
    board keep the older card until theirs is built.
 
@@ -53,6 +53,8 @@
    selector and a sentence. Selectors are read against the live screen. Where a
    step names a button that only appears after an earlier one, the picture
    marks where it will appear */
+/* the one line under each of the three boards: how they belong together */
+var PP_THREAD='Field shows what is running you. Body shows where it sits. Compass shows the way to steady.';
 var PP_PAGES={
  story:{nm:'Story',why:'Say what happened. That is where the old junk starts, so this is where you get it out.',steps:[
   ['#strtalk','Press the sound wave button and talk, like you would to a friend.'],
@@ -66,22 +68,27 @@ var PP_PAGES={
   ['.avr-seats,#avrail','Press one of the seven points, like Crown or Heart.'],
   ['#rpanel','Read about that point on the right.'],
   ['.qst-door','Press Quest to pick something to practise.']]},
- field:{nm:'Field',why:'See what is running you, all on one wheel.',board:{crop:ppRing,wheel:true,example:'wheel'},pts:[
-  [function(H){return ppWheel(H,'dom');},'The outer ring','Nineteen themes of a life, like duty, justice and power. Press one.',function(H){return ppBand(H,'dom');}],
-  [function(H){return ppWheel(H,'core');},'CQ, in the middle','How well what you mean and what you do line up.',function(H){return ppBand(H,'core');}],
-  [function(H){return ppWheel(H,'node');},'Your body','Each block on this ring is a place in your body. Press one.',function(H){return ppBand(H,'node');}]]},
- emap:{nm:'Body',why:'Find where you keep your stress. This is not a doctor\u2019s check.',board:{example:'body'},pts:[
-  [function(){return ppBody(1,22);},'Press a spot','Each dot is one place. Press it to read what often sits there.',function(){return ppSpots(false);}],
-  [function(){return ppBody(0,32);},'Front and back','Both sides of you hold things.',ppSides],
+ field:{nm:'Field',why:'See everything that is running you, in one place. Then pick one thing and work on it.',foot:PP_THREAD,board:{crop:ppRing,wheel:true,example:'wheel'},pts:[
+  /* a press on a theme also makes it the person's own (hitPress), so it says pick */
+  [function(H){return ppWheel(H,'dom');},'Life themes (outer ring)','Nineteen big ones, like duty and power. Press one to pick it and read it.',function(H){return ppBand(H,'dom');}],
+  [function(H){return ppWheel(H,'core');},'CQ, in the middle','One score: how well what you mean and what you do match.',function(H){return ppBand(H,'core');}],
+  [function(H){return ppWheel(H,'node');},'Your body (the ring of blocks)','Each small block is one spot in your body. Press one that holds stress to work on it.',function(H){return ppBand(H,'node');}]]},
+ /* the middle mark is on the seven down the middle, not on the figures: "Open or
+    blocked" is a reading only they carry */
+ emap:{nm:'Body',why:'Find where pain and stress collect in your body. This is not a doctor\u2019s check.',foot:PP_THREAD,board:{example:'body'},pts:[
+  [function(){return ppBody(1,22);},'Where it collects (the dots)','Press a dot to read what often sits in that spot.',function(){return ppSpots(false);}],
+  [function(){return ppMid('#bmseatp [data-bmseatp]:nth-child(4) .bm-spg');},'Open or blocked (the seven down the middle)','Press one of the seven in the middle to see if the app reads it open or blocked.',ppSeven,
+   /* a record with no reading has no seven to press yet, so it is told when */
+   'After your first entry, press one of the seven in the middle to see if the app reads it open or blocked.'],
   [function(){return ppBody(1,50);},'What lights up','Write what happened, and the places it touches light up.',function(){return ppSpots(true);}]]},
  /* down, the middle, up: "we know the contraction, that's the descent. We know
     the expansion, that's the ascent. And we know that limbo is what keeps a
     character oscillating." */
- cone:{nm:'Compass',why:'Find your way back to steady, and stay there, free of fear.',board:{crop:ppFrame,example:'compass'},pts:[
-  [function(){return ppMid('.cb-hit[data-circ="4"]');},'The way down','Contraction: you close up and pull in. Nine circles show how far.',function(){return ppRoad(0,1);}],
-  [function(){var b=CBOARD.back(); return b&&b.mid;},'Limbo','The middle. You climb, slip back and climb again.',function(){
+ cone:{nm:'Compass',why:'Shed the old you and become the new one. Go from thrown off to steady: from dysregulated to regulated.',foot:PP_THREAD,board:{crop:ppFrame,example:'compass'},pts:[
+  [function(){return ppMid('.cb-hit[data-circ="4"]');},'The pull down','Stress you still carry drags you down nine circles. DQ scores that pull.',function(){return ppRoad(0,1);}],
+  [function(){var b=CBOARD.back(); return b&&b.mid;},'Limbo','Halfway. You climb, slip back and climb again.',function(){
     var b=CBOARD.back(); return b?ppRoad(3,4)+'<path d="'+b.d+'" stroke-width="5" stroke-dasharray="6 7" style="stroke-opacity:1"/>':''; }],
-  [function(){return ppMid('.cb-hit[data-cs="9"]');},'The way up','Expansion: you open out again, through 21 stations. Press one.',function(){return ppRoad(1,3);}]]},
+  [function(){return ppMid('.cb-hit[data-cs="9"]');},'The pull up','CQ scores how well what you mean and what you do match. The higher it is, the higher you climb. Press an icon on the path to read it.',function(){return ppRoad(1,3);}]]},
  rit:{nm:'Ritual',why:'Change sticks when you repeat it. Plan the small things that keep you clear.',steps:[
   ['#ritnew','Press New ritual.'],
   ['.r9-grid','Pick the days and a time, then press Add to my week.'],
@@ -119,23 +126,25 @@ var PP_PAGES={
   ['#lggo,#games','Press the deal button.'],
   ['#games','Play, and say each line out loud.']]}};
 /* THE BANK WORD, 25 December: "that should also be added to the pop up, the
-   tutorial pop up for the release." On the pages whose release is the ordinary
-   run, the one that takes a mark: Release now on the Journal page (Imprints
-   is folded onto it), the Body map, and Quick, whose sessions keep the same
-   mark since that day.
+   tutorial pop up for the release." It stood on the Journal and Body page
+   cards too and nobody understood it there, with no release in sight, so it
+   moved onto the release's own first card (relReadyHtml in ui/release.js).
+   Quick's page card is the pop up for its own release and keeps it.
    With the microphone off or refused it says tap, so no card promises a word
    nobody is listening for. */
-var PP_BANK={journal:1, emap:1, quickpg:1};
+var PP_BANK={quickpg:1};
 var PP_BANK_TAIL=' if you feel strong resistance and want to keep it in rotation.';
 function ppMicOn(){
  return typeof relVoiceOn==='function'&&relVoiceOn()&&relLvCan()&&!REL_LV.denied;}
 function ppBankSay(on){ return (on?'Say bank':'Tap the line')+PP_BANK_TAIL; }
+/* the release's card says where the word is used */
+function ppBankRel(on){ return 'In a release, '+(on?'say bank':'tap the line')+PP_BANK_TAIL; }
 /* a permission refused on an earlier visit is only known by asking */
-function ppBankAsk(el){
+function ppBankAsk(el,say){
  var q=navigator.permissions&&navigator.permissions.query;
  if(!q)return;
  q.call(navigator.permissions,{name:'microphone'}).then(function(st){
-  if(st&&st.state==='denied')el.textContent=ppBankSay(false);},function(){});}
+  if(st&&st.state==='denied')el.textContent=(say||ppBankSay)(false);},function(){});}
 /* guideKey() to entry. Story and the Journal are two entries now; the Journal
    and Imprints are one page to the owner and take one. The Avatar's faces are
    one page */
@@ -299,13 +308,12 @@ function ppSpots(held){
    var at=bmAt(p,v), q=bmW2S(at[0]+bmVX(v),at[1]);
    out+='<circle class="pp-fill" cx="'+(r.left+q[0]).toFixed(1)+'" cy="'+(r.top+q[1]).toFixed(1)+'" r="'+(held?8:4.5)+'"/>'; }); });
  return out; }
-/* a light behind each figure that is up */
-function ppSides(){
- var c=document.getElementById('bmcv'); if(!c||typeof BMG==='undefined'||!BMG||!BM.pan)return '';
- var r=c.getBoundingClientRect(), out='';
- bmPanViews(0).concat(bmTwin()?bmPanViews(1):[]).forEach(function(v){
-  var top=bmW2S(50+bmVX(v),3), low=bmW2S(50+bmVX(v),97), h=(low[1]-top[1])/2;
-  out+='<ellipse cx="'+(r.left+top[0]).toFixed(1)+'" cy="'+(r.top+top[1]+h).toFixed(1)+'" rx="'+(h*.42).toFixed(1)+'" ry="'+h.toFixed(1)+'" stroke-width="3"/>'; });
+/* a ring round each of the seven down the middle */
+function ppSeven(){
+ var out='';
+ document.querySelectorAll('#bmseatp .bm-spg').forEach(function(e){
+  var r=e.getBoundingClientRect(); if(!r.width)return;
+  out+='<circle cx="'+(r.left+r.width/2).toFixed(1)+'" cy="'+(r.top+r.height/2).toFixed(1)+'" r="'+(r.width*.75).toFixed(1)+'" stroke-width="4"/>'; });
  return out; }
 /* one after the other, three seconds each, then a rest. Held still, all of it
    shows at once and quietly */
@@ -424,6 +432,10 @@ function ppBoard(box,w,maxW,maxH){
   var node=w.board.wheel?cv:st, at=node.getBoundingClientRect(), copy=ppCopy(node,z,pairs); if(!copy)return false;
   copy.style.position='absolute'; copy.style.left=(at.left-s.left)+'px'; copy.style.top=(at.top-s.top)+'px'; copy.style.margin='0';
   copy.style.width=at.width+'px'; copy.style.height=at.height+'px';
+  /* the Field's canvas carries max-width:100% on a phone, and 100% of a holder
+     with no width of its own is nothing: the phone card showed three rings on
+     an empty square */
+  copy.style.maxWidth='none'; copy.style.maxHeight='none';
   world.appendChild(copy);
   var ground='';
   for(var u=st;u&&!ground;u=u.parentElement){ var bc=getComputedStyle(u).backgroundColor; if(bc&&!/, 0\)$|transparent/.test(bc))ground=bc; }
@@ -451,8 +463,10 @@ function ppRun(){
  if(typeof rbStill==='function'&&rbStill()){ PP.later=setTimeout(function(){ if(PP.open)ppBlit(); },1800); return; }
  var odd=0;
  (function tick(){ PP.raf=requestAnimationFrame(tick); if((odd^=1))ppBlit(); })(); }
-/* a number on the thing, and a line of light from it to its words */
+/* a letter on the thing, and a line of light from it to its words */
 var PP_HUE=['#ef6a66','#49bde2','#b48cf0'];
+/* letters and not numbers: the Compass's own circles are numbered 1 to 9 */
+var PP_LETTER=['A','B','C'];
 function ppWire(h,pts){
  var main=h.querySelector('.pp-main'), box=h.querySelector('.pp-board'), m=main.getBoundingClientRect(), b=box.getBoundingClientRect();
  var lis=h.querySelectorAll('.pp-steps li b'), beside=getComputedStyle(main).flexDirection==='row', lines='';
@@ -460,7 +474,7 @@ function ppWire(h,pts){
   if(!q)return;
   var mark=document.createElement('span'); mark.className='pp-mark'; mark.setAttribute('aria-hidden','true');
   mark.style.cssText='left:'+(b.left-m.left+q.x)+'px;top:'+(b.top-m.top+q.y)+'px;width:'+q.d+'px;height:'+q.d+'px;margin:'+(-q.d/2)+'px 0 0 '+(-q.d/2)+'px;--c:'+PP_HUE[i];
-  mark.innerHTML='<i>'+(i+1)+'</i>'; main.appendChild(mark);
+  mark.innerHTML='<i>'+PP_LETTER[i]+'</i>'; main.appendChild(mark);
   if(!beside)return;
   var t=lis[i].getBoundingClientRect(), x0=b.left-m.left+q.x+q.d/2, y0=b.top-m.top+q.y, x1=t.left-m.left-4, y1=t.top-m.top+t.height/2, mx=(x0+x1)/2;
   var d='M'+x0+' '+y0+'C'+mx+' '+y0+' '+mx+' '+y1+' '+x1+' '+y1;
@@ -514,6 +528,7 @@ function ppCss(){
   '.pp-wide button:focus-visible{outline-color:#eef3f5}',
   '.pp-wide .pp-ok{border-color:#7eb8d4;background:#7eb8d4;color:#0b0f13}',
   '.pp-wide .pp-show{color:#7eb8d4}.pp-wide .pp-off{border-color:#3a4a54;color:#b6c5cc}',
+  '.pp-foot{margin:0;font-size:15px;line-height:1.45;color:#c9d6dc;text-align:center}',
   '.pp-main{position:relative;display:flex;flex-direction:row;align-items:center;gap:56px}',
   '.pp-board{position:relative;flex:0 0 auto;overflow:hidden;border-radius:16px}',
   '.pp-ex{position:absolute;left:8px;top:8px;padding:2px 10px;border-radius:999px;border:1px solid #3a4a54;background:#0b0f13;color:#c9d6dc;font-size:13px}',
@@ -553,9 +568,10 @@ function pagePopOpen(asked){
   +'<div class="pp-hd">'+(wide?'':'<span class="pp-ring" aria-hidden="true">'+ppIcon(k)+'</span>')
   +'<div><h2 id="pp-h" tabindex="-1">'+esc(w.nm)+'</h2><p class="pp-why">'+esc(w.why)+'</p></div></div>'
   +(wide?'<div class="pp-main"><div class="pp-board" aria-hidden="true" inert></div><ol class="pp-steps">'+w.pts.map(function(x,i){
-    return '<li style="--c:'+PP_HUE[i]+'"><b>'+(i+1)+'</b><strong data-l="'+i+'">'+esc(x[1])+'</strong><span>'+esc(x[2])+'</span></li>'; }).join('')+'</ol></div>'
+    return '<li style="--c:'+PP_HUE[i]+'"><b>'+PP_LETTER[i]+'</b><strong data-l="'+i+'">'+esc(x[1])+'</strong><span>'+esc(x[4]&&computeSeen().unread?x[4]:x[2])+'</span></li>'; }).join('')+'</ol></div>'
    :'<ol class="pp-steps">'+w.steps.map(function(x,i){
     return '<li>'+ppPic(x[0],i+1)+'<span class="pp-say"><b>'+(i+1)+'.</b><span>'+esc(x[1])+'</span></span></li>'; }).join('')+'</ol>')
+  +(w.foot?'<p class="pp-foot">'+esc(w.foot)+'</p>':'')
   +(PP_BANK[ppPage(k)]?'<p class="pp-why pp-bank">'+esc(ppBankSay(ppMicOn()))+'</p>':'')
   +'<div class="pp-ft"><button type="button" class="pp-b pp-off" data-ppoff="1">Turn off for this page</button>'
   +(more?'<button type="button" class="pp-b pp-show" data-ppshow="1">Show me</button>':'')
@@ -566,7 +582,7 @@ function pagePopOpen(asked){
  PP.pairs=[];
  if(wide){
   var box=h.querySelector('.pp-board'), iw=Math.min(1040,innerWidth-32);
-  var got=ppBoard(box,w,phone?iw-34:iw-48-56-272-2, phone?innerHeight*.36:innerHeight-32-48-72-60-32-(PP_BANK[ppPage(k)]?40:0));
+  var got=ppBoard(box,w,phone?iw-34:iw-48-56-272-2, phone?innerHeight*.36:innerHeight-32-48-72-60-32-(w.foot?40:0));
   if(got){ PP.pairs=got.pairs; ppWire(h,got.pts); ppLight(h,w.pts.length); ppRun();
    if(got.example)box.insertAdjacentHTML('beforeend','<span class="pp-ex">Example</span>'); }
   else box.style.display='none';

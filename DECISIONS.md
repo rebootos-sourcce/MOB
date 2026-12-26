@@ -6197,3 +6197,13 @@ Quest design, slice 2. CQ names one saboteur and why, out loud. It saves nothing
 - The bite is cut to the patterns left. With none left it is ground already opened, which is free.
 - She asks no question yet. Nothing is there to take a yes until slice 3.
 - Which saboteurs sit under each archetype is the team's draft, for the owner to correct.
+
+## What the Compass, the Field and the Body are for (26 December)
+
+His words, when the narrative team and the reader stand-ins were asked to review the three page pop-ups:
+
+> "have the narrative team and our ICPs review these pop-ups. We're kind of communicating a new language to people, so we want to make sure this makes sense. Ultimately, the compass is about dysregulation, regulation, the CQ and DQ. It's about the journey of kind of like shedding the old and becoming the new. The field is about seeing the architecture of our awareness as wide as we can and to see what's running us. And then giving the tools to heal it. Through the architecture itself. And the body is a kind of physical rendition of that, where the nodes in the awareness live and how they're attached to the body. The body is about identifying where pain collects, right? Which nerves are open or closed, etc."
+
+- The pop-up words on the three pages are written to this (`PP_PAGES`, `ui/pagepop.js`), lettered A, B, C so a pointer never reads as one of the Compass's numbered circles, with one foot line saying how the three belong together.
+- The bank word left the Body and Journal pop-ups, where nobody understood it, and stands on the release's first card, where it is used.
+- The rule for every other page: plain meaning first, the new word after it. What a person gets before how it works. Three marks, one press each, and each press does what its sentence says.

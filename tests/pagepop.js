@@ -26,18 +26,21 @@ async function boardChecks(p,nm,W,cardW,ok,wait){
  const g=await p.evaluate(()=>{ const q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
   const box=q('#pgpop .pp-board'), b=box.getBoundingClientRect(), c=q('#pgpop .pp-card');
   const marks=all('#pgpop .pp-mark').map(m=>{const r=m.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2; return x>b.left&&x<b.right&&y>b.top&&y<b.bottom;});
-  const lit=all('#pgpop .pp-board canvas').filter(cv=>{ const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=3;i<d.length;i+=64)if(d[i]>0)n++; return n>50; }).length;
+  const lit=all('#pgpop .pp-board canvas').filter(cv=>{ if(cv.getBoundingClientRect().width<150)return false;   /* painted and shown at no width is still an empty board */
+   const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=3;i<d.length;i+=64)if(d[i]>0)n++; return n>50; }).length;
   return {hidden:box.getAttribute('aria-hidden')==='true'&&box.hasAttribute('inert'), bw:b.width, bh:b.height, lit,
    named:all('#pgpop .pp-board>div [id], #pgpop .pp-board>div [class], #pgpop .pp-board button, #pgpop .pp-board [data-cs], #pgpop .pp-board [tabindex]').length,
    gray:all('#pgpop .pp-pic, #pgpop .pp-fr').length, pts:all('#pgpop .pp-steps li').length, want:PP_PAGES[ppPage(PP.key)].pts.length, marks,
    wires:all('#pgpop .pp-wires path:not(.pp-spark)').length, why:q('#pgpop .pp-why').textContent.trim(),
    okh:q('#pgpop [data-ppok]').getBoundingClientRect().height, offh:q('#pgpop [data-ppoff]').getBoundingClientRect().height, xh:q('#pgpop .pp-x').getBoundingClientRect().height,
-   side:c.scrollWidth-c.clientWidth, over:c.scrollHeight-c.clientHeight, text:c.textContent, ex:!!q('#pgpop .pp-ex')}; });
+   side:c.scrollWidth-c.clientWidth, letters:all('#pgpop .pp-steps li b').map(e=>e.textContent).join('')+'|'+all('#pgpop .pp-mark i').map(e=>e.textContent).join(''), foot:(q('#pgpop .pp-foot')||{}).textContent, over:c.scrollHeight-c.clientHeight, text:c.textContent, ex:!!q('#pgpop .pp-ex')}; });
  ok(cardW<=1040.5&&g.side<2, nm+': the card is inside the window '+JSON.stringify([cardW,g.side]));
  ok(g.why.length>20, nm+': says first what the page is for');
  ok(g.bw>=160&&g.bh>=200&&g.lit>=1, nm+': the board is drawn, not a gray box '+JSON.stringify([g.bw,g.bh,g.lit]));
  ok(g.hidden&&g.named===0&&g.gray===0, nm+': the copy is inert, hidden from a screen reader, and nothing can find it '+g.named);
- ok(g.pts===g.want&&g.marks.length===g.want&&g.marks.every(Boolean), nm+': every sentence has its number on the board '+JSON.stringify([g.pts,g.marks]));
+ ok(g.pts===g.want&&g.marks.length===g.want&&g.marks.every(Boolean), nm+': every sentence has its letter on the board '+JSON.stringify([g.pts,g.marks]));
+ ok(g.letters==='ABC|ABC', nm+': lettered A, B, C, in the words and on the board '+g.letters);
+ ok(g.foot==='Field shows what is running you. Body shows where it sits. Compass shows the way to steady.', nm+': the foot line says how the three belong together');
  if(W>900){ ok(g.wires===g.want, nm+': a line from each number to its words'); ok(g.over<3, nm+': fits without scrolling '+g.over); }
  ok(g.okh>=44&&g.offh>=44&&g.xh>=44, nm+': 44 px controls');
  ok(!/\u2014/.test(g.text), nm+': no em dash');
@@ -157,19 +160,37 @@ async function boardChecks(p,nm,W,cardW,ok,wait){
   ok(await up()&&await p.evaluate(()=>getComputedStyle(document.getElementById('pgpop')).transitionDuration)==='0s', 'reduced motion: no transition');
   await p.emulateMedia({reducedMotion:'no-preference'});
   /* SAY BANK, 25 December, "that should also be added to the pop up". On the
-     pages whose release takes a mark, and never a word nobody is hearing */
+     release's own cards (Quick's page card, and the release's first card),
+     never on a page card with no release in sight, and never a word nobody is
+     hearing */
   const tail=' if you feel strong resistance and want to keep it in rotation.';
   const line=async(k,set)=>{ await p.evaluate(([k,set])=>{ window.SpeechRecognition=window.SpeechRecognition||function(){this.start=this.stop=this.abort=function(){};};
      devSet('pagepopoff',{}); PP.mem={}; PP.off={}; pagePopClose(true); CURP.demo=false; CURP.ui.voice=true; if(set)eval(set); setTab(TAB[k]); render(); pagePopOpen(true); },[k,set||'']);
     await wait(500); const t=await p.evaluate(()=>{ const e=document.querySelector('#pgpop .pp-bank'); return e?e.textContent:''; }); await shut(); return t; };
   const mine=await p.evaluate(()=>{ const id=CURP.id; return id; });
   await p.evaluate(()=>{ showOnly=function(){return false;}; });
-  for(const k of ['REFLECT','ENERGY','QUICK']){
+  for(const k of ['QUICK']){
    ok(await line(k)==='Say bank'+tail, k+': the card says Say bank');
    ok(await line(k,'CURP.ui.voice=false')==='Tap the line'+tail, k+': Voice off, the card says tap');
    ok(await line(k,'REL_LV.denied=true')==='Tap the line'+tail, k+': a refused microphone, the card says tap');
    await p.evaluate(()=>{REL_LV.denied=false;});}
+  ok(await line('REFLECT')==='', 'the Journal card does not offer it, with no release in sight');
+  ok(await line('ENERGY')==='', 'the Body card does not offer it');
   ok(await line('RITUAL')==='', 'the Ritual card does not offer it');
+  const first=async set=>p.evaluate(set=>{ CURP.ui.voice=true; REL_LV.denied=false; if(set)eval(set); setTab(TAB.FIELD); render(); relOpen(NODES.slice(0,40).map(n=>n.i));
+     const e=document.querySelector('#rel .rel-bankline'), r=e&&e.getBoundingClientRect(), d=document.querySelector('#rel .rel-wd'), l=document.querySelector('#rel .rel-rd');
+     const o={ph:RUN.phase, t:e?e.textContent:'', clear:!!(r&&r.height&&r.top>=l.getBoundingClientRect().bottom&&(!d||r.bottom<=d.getBoundingClientRect().top)), at:r&&[r.top,r.bottom,l.getBoundingClientRect().bottom,d&&d.getBoundingClientRect().top]}; relClose(); REL_LV.denied=false; CURP.ui.voice=true; return o; },set||'');
+  { const a=await first(), v=await first('CURP.ui.voice=false'), d=await first('REL_LV.denied=true');
+    ok(a.ph==='welcome'&&a.t==='In a release, say bank'+tail, 'the release\u2019s first card says it, where it is used '+JSON.stringify(a));
+    ok(a.clear, 'under the four lines and over the dial, covering neither '+JSON.stringify(a.at));
+    await p.evaluate(()=>{ setTab(TAB.FIELD); render(); relOpen(NODES.slice(0,40).map(n=>n.i)); });
+    await wait(600);
+    const at=await p.evaluate(()=>{ const c=document.querySelector('#rel .rel-scroll'); if(c){ c.style.scrollBehavior='auto'; c.scrollTop=c.scrollHeight; }
+      const r=document.querySelector('#rel .rel-bankline').getBoundingClientRect(), b=document.getElementById('relbegin').getBoundingClientRect(); return [r.top,r.bottom,b.top]; });
+    ok(at[0]>0&&at[1]<=at[2], 'and Begin does not lie over it '+JSON.stringify(at));
+    await p.evaluate(()=>relClose());
+    ok(v.t==='In a release, tap the line'+tail, 'Voice off, the release card says tap '+v.t);
+    ok(d.t==='In a release, tap the line'+tail, 'a refused microphone, the release card says tap '+d.t); }
   /* and the word is heard: a run that is reading a line, the word handed to the
      run's own ear, one mark in the bank pile and the bank sound */
   await p.evaluate(()=>{ CURP.ui.voice=true; setTab(TAB.FIELD); render(); });
@@ -199,6 +220,9 @@ async function boardChecks(p,nm,W,cardW,ok,wait){
      if(nm==='Field')ok(await q.evaluate(()=>!!document.querySelector('#pgpop .pp-ex')&&computeSeen().unread), 'new record, Field: the board is the example, marked, and the record still reads as new');
      await q.evaluate(()=>pagePopClose(true));
      ok(before===await snap(), 'new record, '+nm+': opening and closing changed nothing of the person\u2019s'); }
+    await q.evaluate(()=>{ setTab(3); render(); pagePopOpen(true); });
+    ok(await q.evaluate(()=>/^After your first entry, press one of the seven/.test(document.querySelectorAll('#pgpop .pp-steps li span')[1].textContent)), 'new record, Body: there are no seven to press yet, and the card says when');
+    await q.evaluate(()=>pagePopClose(true));
     await q.emulateMedia({reducedMotion:'reduce'}); await q.reload(); await booted(q); await q.evaluate(()=>{ setTab(TAB.FIELD); render(); }); await q.waitForTimeout(800); await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(500);
     ok(await q.evaluate(()=>!PP.raf&&getComputedStyle(document.querySelector('#pgpop .pp-mark')).animationName==='none'), 'reduced motion: the board card holds still');
     await n.close(); }
