@@ -218,10 +218,11 @@ function load(){
  /* the press regions, and which figure each address is drawn on, by the product's own bmView */
  const reg=scanBraced(map,/^var BMREG=/m,from,'"var BMREG={"');
  D.BMREG=JSON.parse(JSON.stringify(vm.runInNewContext(reg.replace('var BMREG=','(')+')')));
- const back=/^var BMBACK=[^;]*;/m.exec(map);
+ const fig=fs.readFileSync(path.join(ROOT,'atuned_src/engine/data/figure.js'),'utf8');
+ const back=/^var BMBACK=[^;]*;/m.exec(fig);
  if(!back)throw new Error('tests/anatomy.js cannot find "var BMBACK=" in '+from+'. It must not go blind.');
  const vctx={BY:{}};D.NODES.forEach(n=>{vctx.BY[n.i]=n;});vm.createContext(vctx);
- vm.runInContext(back[0]+'\n'+scanBraced(map,/^function bmView\(/m,from,'"function bmView"'),vctx);
+ vm.runInContext(back[0]+'\n'+scanBraced(fig,/^function bmView\(/m,'engine/data/figure.js','"function bmView"'),vctx);
  D.VIEW={};D.NODES.forEach(n=>{D.VIEW[n.i]=vm.runInContext('bmView('+n.i+')',vctx);});
  /* the limb points, and what seatRows() says with the table full and with it emptied */
  const has=vm.runInContext('typeof LIMBPTS!=="undefined"&&typeof limbPoints==="function"',ctx);
@@ -616,6 +617,13 @@ g('1 · shape: every row has one source and a sentence of its own');
 say(D.ANAT.length+' ANAT rows (engine.js), '+D.BMPROP.length+' BMPROP rows ('+path.relative(ROOT,MAPJS)+'), '+I.points+' placed points');
 ok(O.shape.length===0,'table shape: '+O.shape.join('; '));
 
+g('1b · a place record for every address');
+(function(){const E=require(ENGINE), recs=E.NODES.map(n=>E.addrPlace(n.i)), field=recs.filter(r=>r&&r.view==='field');
+ ok(recs.every((r,k)=>!!r&&r.i===E.NODES[k].i&&r.seat===E.NODES[k].b),'every address hands a record with its own number and seat');
+ ok(recs.every(r=>r&&['front','back','head','both','field'].indexOf(r.view)>=0&&['atlas','spine','chart','filed','field'].indexOf(r.from)>=0),'the view and the source are each one of the named ones');
+ ok(recs.every(r=>r&&(r.view==='field'?r.marks===0:r.marks>0)),'a body address has at least one mark and a field anchor none');
+ ok(field.length===4,'the four field anchors read as field, got '+field.length);
+ ok(E.addrPlace(9999)===null&&E.addrPlace(undefined)===null,'a number that is no address hands null');})();
 g('2 · coverage: every somatic address is placed once');
 say(I.somatic+' somatic addresses and '+I.anchors+' field anchors, read from NODES');
 say('placed by an atlas centroid '+I.byKind.atlas+', by a vertebral level '+I.byKind.spine+', from a reference chart '+I.byKind.chart

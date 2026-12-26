@@ -867,6 +867,19 @@ function suite(T,E,ok,g){
   if(!ch)break tg11f;
   ok(G.refused.length===0,'every rung above the chain passes the rule table, refused '+J(G.refused).slice(0,240));
   ok(G.nodes.filter(n=>n.type==='character').length===1,'there is one character and only one');
+  /* THE CHARACTER NODE CARRIED NOTHING, 11 December to 26 December: {} at the
+     top of the climb. It holds what compute() already says, and derives nothing */
+  ok(ch.dq===Math.round(RD.DQ*10)/10,'the character carries the shadow total the reading has, got '+J(ch));
+  ok(ch.cq===(E.cqFigure(RD)===null?null:Math.round(RD.CQ*10)/10)&&ch.expressed===(E.cqFigure(RD)===null?null:Math.round(RD.EX*10)/10),
+   'coherence and expression are the shown figures, or null while the laws are not all in, got '+J([ch.cq,ch.expressed]));
+  ok(Array.isArray(ch.heaviest)&&ch.heaviest.length===Math.min(3,RD.carrying.length)&&ch.heaviest.every((h,k)=>h.i===RD.carrying[k].i&&h.seat===RD.carrying[k].b&&h.view===E.addrPlace(h.i).view),
+   'and the three addresses carrying the most, each with where it sits, got '+J(ch.heaviest));
+  /* one meaning for mask, and the face the Character page opens on, 26 December */
+  ok(!('mask' in RD),'a reading has one thing called a mask, the ring; it carries no second field of that name');
+  const heavy=RD.maskRing.slice().sort((a,b)=>b.w-a.w)[0];
+  ok(heavy.w>0&&E.maskLead(RD)===heavy.nm,'the leading mask is the one carrying the most on this reading, got '+E.maskLead(RD)+' against '+heavy.nm);
+  ok(E.maskLead(Object.assign({},RD,{unread:true}))===null&&E.maskLead(null)===null&&E.maskLead({maskRing:[{nm:'Child',w:0}]})===null,
+   'an unread field, no reading and masks carrying nothing name no face');
   const ab=G.nodes.filter(n=>isAb(n.type));
   ok(ab.every(n=>n.src==='inferred'&&n.derived===true&&n.was===undefined),'every rung above the chain is inferred and derived');
   const ae=G.edges.filter(e=>isAb(typeOf(e.to)));

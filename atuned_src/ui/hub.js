@@ -659,7 +659,11 @@ function hubStoryOpen(){
    so what comes next is his. */
 function hubStoryBack(){
  var b=storyBack(typeof ST_TEXT==='string'?ST_TEXT:'');
- return b?'You said, \u201c'+b+'\u201d':'You have not told me one yet.';}
+ if(b)return 'You said, \u201c'+b+'\u201d';
+ /* a story already kept is still told, 26 December: with the box empty it answered "You have not told me one yet" */
+ var es=((CURP&&CURP.story&&CURP.story.entries)||[]).slice().sort(function(x,y){return (y&&y.t||0)-(x&&x.t||0);}), i, k;
+ for(i=0;i<es.length;i++){k=storyBack(es[i]&&es[i].text); if(k)return (relDay(es[i].t)?'On '+relDay(es[i].t)+' you said, \u201c':'You said, \u201c')+k+'\u201d';}
+ return 'You have not told me one yet.';}
 /* STOPPING asks to keep what was said, naming it by the phrase it opened with
    and the feeling said in it, and never by a judgement on it. Nothing is saved before the yes. */
 function hubStoryEnd(){

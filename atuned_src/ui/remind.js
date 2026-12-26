@@ -81,6 +81,9 @@ function remindCheck(now){
  if(typeof CURP==='undefined'||!CURP||typeof remindDue!=='function')return null;
  var shown=remindShown(); if(shown===undefined)return null;
  var due=remindDue(CURP,now||Date.now(),shown); if(!due)return null;
+ /* yesterday's story is the thing to say, and a missed day is not said beside
+    it (26 December) */
+ if(openedStory(CURP,now||Date.now(),rvRested()))return null;
  /* recorded as it shows, so a reload does not show it twice in a day; a
     store that refuses the write is a store that cannot remember, and it
     stays quiet for the reason given above */

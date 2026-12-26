@@ -88,11 +88,11 @@ async function consent(p) {
 async function typed(p, line) {
   const before = await p.evaluate(() => (srcModelRouteSummary().outcomes.accepted || 0)
     + Object.values(srcModelRouteSummary().outcomes).reduce((a, b) => a + b, 0));
-  await p.evaluate(() => { if (ST_LISTEN) stMic(); if (!STV.typed) stType(); });
-  const ta = p.locator('#sttext'); await ta.waitFor({ timeout: 5000 });
-  const prior = await ta.inputValue();
-  await ta.fill((prior ? prior.replace(/\s+$/, '') + '\n' : '') + line);
-  await p.evaluate(() => stType());
+  /* the box on CQ's screen is gone: the keyboard button opens one line, and Enter sends it as the next turn */
+  await p.evaluate(() => { if (ST_LISTEN) stMic(); });
+  if (!(await p.locator('#hubline').count())) await p.click('#stkey');
+  await p.locator('#hubline').fill(line);
+  await p.locator('#hubline').press('Enter');
   // the model reply lands asynchronously; wait until an outcome is recorded
   await p.waitForFunction(n => (Object.values(srcModelRouteSummary().outcomes).reduce((a, b) => a + b, 0)) > n,
     before, { timeout: 15000 }).catch(() => {});

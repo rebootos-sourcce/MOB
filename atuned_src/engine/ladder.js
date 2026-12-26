@@ -331,6 +331,10 @@ function markFirstAt(rows){
  var t=null;
  (rows||[]).forEach(function(x){var v=Date.parse(x&&x.t); if(!isNaN(v)&&(t===null||v<t))t=v;});
  return t;}
+/* the side quests finished, each as the day it closed */
+function markSideDone(p){
+ return questRuns(p).filter(function(r){var d=questRunDef(r); return !!d&&d.kind==='side'&&questState(r).status==='completed';})
+  .map(function(r){return {t:questState(r).endedAt};});}
 /* a release run from the Field, as the dated first the run writes (ui/release.js) */
 var FIELD_FIRST='from:field';
 /* THE SEVEN CENTRES A RELEASE HAS OPENED, off the same ground the points and
@@ -440,16 +444,45 @@ var MARKS=[
   ic:'M7 17a5 5 0 0110 0 M9 12.5V8 M12 11.5V6 M15 12.5V8',
   on:function(p){return markFirstAt(((p&&p.meter&&p.meter.firsts)||[]).filter(function(f){return f&&/^addr:/.test(f.k);}));},
   t:function(l){return l.ground>=1;}},
+ /* A FETTER RELEASED IS ONE ADDRESS OF IT FINISHED IN A RELEASE, his ladder
+    of 1 to 100 (26 December). That is the count the address marks already
+    read, so it is one ladder and not two: 1, 10 and 50 stood, and 5, 25 and
+    100 are the team's pick of the rungs between, names drafts */
+ {k:'five', draft:true, fam:'Ground', b:'Throat', nm:'Five addresses',
+  to:'Open five different addresses with a release.',
+  d:'Five different addresses opened by release.',
+  ic:'M12 5v14 M5 12h14 M6 6h2 M16 6h2 M6 18h2 M16 18h2',
+  t:function(l){return l.ground>=5;}},
  {k:'ten', fam:'Ground', b:'Throat', nm:'Ten addresses',
   to:'Open ten different addresses with a release. An address is one exact place in your body.',
   d:'Ten distinct addresses opened. Not ten runs. Ten places.',
   ic:'M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z',
   t:function(l){return l.ground>=10;}},
+ {k:'quarter', draft:true, fam:'Ground', b:'Throat', nm:'Twenty five addresses',
+  to:'Open twenty five different addresses with a release.',
+  d:'Twenty five different addresses opened by release.',
+  ic:'M3 3h18v18H3z M3 12h18 M12 3v18',
+  t:function(l){return l.ground>=25;}},
  {k:'fifty', fam:'Ground', b:'Throat', nm:'Fifty addresses',
   to:'Open fifty different addresses with a release.',
   d:'Fifty. Close to half your addresses have been opened at least once.',
   ic:'M3 12h18 M3 7h18 M3 17h18 M7 3v18 M17 3v18',
   t:function(l){return l.ground>=50;}},
+ {k:'hundred', draft:true, fam:'Ground', b:'Throat', nm:'One hundred addresses',
+  to:'Open one hundred different addresses with a release.',
+  d:'One hundred different addresses opened by release. Nearly the whole body.',
+  ic:'M12 2a10 10 0 100 20 10 10 0 100-20 M12 6a6 6 0 100 12 6 6 0 100-12 M12 10a2 2 0 100 4 2 2 0 100-4',
+  t:function(l){return l.ground>=100;}},
+ /* A FINISHED SIDE QUEST LEFT NO MARK ANYWHERE, 26 December. A main quest
+    rings its archetypes; a side quest closed and the page said nothing. It
+    completes only when its pattern stops forming, so the mark is the
+    engine's own word for it. Draft name */
+ {k:'sidequest', draft:true, fam:'Ground', b:'Throat', nm:'First side quest',
+  to:'Finish one side quest.',
+  d:'You finished a side quest.',
+  ic:'M6 21V4 M6 5h11l-3 4 3 4H6 M14 18l2 2 4-4',
+  on:function(p){return markFirstAt(markSideDone(p));},
+  t:function(l,s,p){return markSideDone(p).length>0;}},
  /* HOW THE BODY AND THE FIELD COUNT, 25 December. He asked on 24 December how
     those two pages feed achievements, and nothing did. The Body page's is a
     release at every one of its seven centres, wherever it was started. The

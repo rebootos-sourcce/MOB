@@ -6727,7 +6727,7 @@ function srcTurnCommit(v,timing){
  var row={w:'me', a:a, b:ST_TEXT.length, t:v, sent:true};
  if(it&&/^(?:listen_pause|listen_resume|decline_advice|decline_question)$/.test(it.intent))row.scope=it.intent;
  if(SRC_MODEL.pending)srcModelInvalidate();
- srcModelStartupClear();SRC_CHAT.push(row); if(typeof talkLog==='function')talkLog('filed',{v:v,row:row,typed:timing===undefined});
+ srcModelStartupClear();SRC_CHAT.push(row); if(typeof talkLog==='function')talkLog('filed',{v:v,row:row,typed:!timing||!!timing.typed});
  if(SRC_HEARD_NOW){row.heard=SRC_HEARD_NOW; if(SRC_HEARD_NOW.low)srcMisMark(row);
   if(SRC_HEARD_NOW.d){row.ask=SRC_HEARD_NOW.d.ask; SRC_DOUBT={d:SRC_HEARD_NOW.d,at:performance.now(),row:row};}
   SRC_HEARD_NOW=null;}
@@ -6889,7 +6889,9 @@ function srcChatSend(){
  /* the hub answers a typed request through the same door as a spoken one */
  if(v&&!srcSafe(v)&&typeof hubTry==='function'&&hubTry(v)){SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();} return true;}
  if(v&&!srcSafe(v))srcModelActivate();
- if(!srcTurnCommit(v))return false;
+ /* a typed turn's clock starts here, as it did when the old box closed (stType) */
+ var tm; if(v){tm=srcTimingStart(); if(tm)tm.typed=1;}
+ if(!srcTurnCommit(v,tm))return false;
  SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();}
  return true;}
 /* the reply line. Enter sends and Shift and Enter is a new line, the way a

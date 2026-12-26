@@ -526,3 +526,36 @@ var ANAT=[
     half way from the sacroiliac dimple to the fold. */
  {s:'Katikataruna, the middle of the buttock: the sciatic and gluteal nerves',
   ids:[14,9], v:[[29.4,-5.5],[29.4,5.5]]}];
+
+/* WHICH SURFACE EACH ADDRESS BELONGS ON, the spec's split (question C, which
+   he answered "C, definitely": both, the far one faint). Inside the skull is
+   head, drawn on the front. The back is what is reached from behind: the
+   back chart's own points, the tailbone, and the roots, cord and lumbar
+   plexus that lie against the spine. Both is the top of the shoulder. */
+/* 84, the greater occipital nerve, joined the back on 24 December: it is a
+   scalp nerve at the back of the head, and the 3rd Eye's "inside the skull"
+   rule was drawing it on the face. So BMBACK is asked before that rule.
+   CHANGED 25 December: 82, the visual cortex, joined it, the back of the brain. */
+var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,82,84], BMBOTH=[69,73];
+function bmView(id){var n=BY[id];
+ if(BMBACK.indexOf(id)>=0)return 'back';
+ if(n.b==='Crown'||n.b==='3rd Eye')return 'head';
+ return BMBOTH.indexOf(id)>=0?'both':'front';}
+/* ONE RECORD PER ADDRESS, 26 December, BODY-MAP-SPEC.md 7.1. Where an address
+   sits was spread over three places: ANAT for the measurement, a list in the
+   Body page's renderer for the front or the back, and the comments for where
+   the measurement came from, so nothing outside that renderer could say which
+   side an address is on. This is derived from the same rows each time and
+   stored nowhere, so it cannot drift from the figure, and it moves no mark.
+     view   front, back, head, both, or field for the four anchors off the body
+     marks  how many places the row draws, two for a pair
+     from   atlas (measured brain centroids), spine (a vertebral level), chart
+            (a reference chart), filed (where it is filed, no structure), field
+   Size and depth are in the spec too and are not here: no row has a source for
+   either, and a typed guess would read as a measurement. */
+function addrPlace(id){
+ var n=BY[id]; if(!n)return null;
+ for(var i=0;i<ANAT.length;i++){var r=ANAT[i]; if(r.ids.indexOf(n.i)<0)continue;
+  var p=r.h||r.v||r.f;
+  return {i:n.i, seat:n.b, view:bmView(n.i), marks:p?p.length:1, from:r.h?'atlas':r.v?'spine':r.f?'chart':'filed'};}
+ return {i:n.i, seat:n.b, view:'field', marks:0, from:'field'};}

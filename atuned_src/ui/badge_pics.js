@@ -1344,6 +1344,19 @@ function badgeArtist(){
  function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
  pic('mark:first',{nm:'First run',col:COL,code:'M1',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
+ MAKE['mark:five']=function(){
+ /* mark five: Five addresses. Five places round one. The team's pick, 26 December. */
+ (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,w=HK.w,SE=SEAT,COL=SE[4],W=[244,240,232],N=1;
+ /* a thick-at-48 stroke and a bead */
+ function S(p,a,s,c,o){if(p.length<12){var q=[p[0]];for(var j=1;j<p.length;j++)for(var m=1;m<=24;m++)q.push([p[j-1][0]+(p[j][0]-p[j-1][0])*m/24,p[j-1][1]+(p[j][1]-p[j-1][1])*m/24]);p=q;}br(p,a,c||COL,{t:'even',sm:s===undefined?6:s,a:o});}
+ function B(x,y,r,c){var p=E(x,y,r,r);HK.fill(p,c||HK.tint(COL,W,.55));br(p,2.4,c||HK.tint(COL,W,.55),{t:'even',sm:4});}
+ function shape(k){var i,a,x,y;
+  S(E(0,0,120,120),3.6,5);B(0,0,48,HK.tint(COL,W,.3+.6*k));
+  for(i=0;i<5;i++){a=i*1.2566-1.5708;x=Math.cos(a)*270;y=Math.sin(a)*270;B(x,y,56);S([[x*.48,y*.48],[x*.72,y*.72]],2.4,0);}
+ }
+ function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
+ pic('mark:five',{nm:'Five addresses',col:COL,code:'M37',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
+ };
  MAKE['mark:hour']=function(){
  /* mark hour: Sixty minutes. Practice family, step 1. */
  (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,w=HK.w,SE=SEAT,COL=SE[0],W=[244,240,232],N=1;
@@ -1357,6 +1370,20 @@ function badgeArtist(){
  }
  function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
  pic('mark:hour',{nm:'Sixty minutes',col:COL,code:'M13',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
+ };
+ MAKE['mark:hundred']=function(){
+ /* mark hundred: One hundred addresses. Rings filled nearly to the edge. The team's pick, 26 December. */
+ (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,w=HK.w,SE=SEAT,COL=SE[4],W=[244,240,232],N=3;
+ /* a thick-at-48 stroke and a bead */
+ function S(p,a,s,c,o){if(p.length<12){var q=[p[0]];for(var j=1;j<p.length;j++)for(var m=1;m<=24;m++)q.push([p[j-1][0]+(p[j][0]-p[j-1][0])*m/24,p[j-1][1]+(p[j][1]-p[j-1][1])*m/24]);p=q;}br(p,a,c||COL,{t:'even',sm:s===undefined?6:s,a:o});}
+ function B(x,y,r,c){var p=E(x,y,r,r);HK.fill(p,c||HK.tint(COL,W,.55));br(p,2.4,c||HK.tint(COL,W,.55),{t:'even',sm:4});}
+ function shape(k){var i,r,n,a;
+  B(0,0,44,HK.tint(COL,W,.3+.6*k));
+  for(r=1;r<=4;r++){n=r*8;for(i=0;i<n;i++){a=i*6.2832/n-1.5708+r*.2;B(Math.cos(a)*r*90,Math.sin(a)*r*90,17);}}
+  S(E(0,0,405,405),2.4,4.4);
+ }
+ function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
+ pic('mark:hundred',{nm:'One hundred addresses',col:COL,code:'M39',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
  MAKE['mark:kept']=function(){
  /* mark kept: Ten stories. Ground family, step 2. */
@@ -1438,6 +1465,19 @@ function badgeArtist(){
  }
  function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
  pic('mark:nine',{nm:'Nine axes',col:COL,code:'M27',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
+ };
+ MAKE['mark:quarter']=function(){
+ /* mark quarter: Twenty five addresses. Five by five. The team's pick, 26 December. */
+ (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,w=HK.w,SE=SEAT,COL=SE[4],W=[244,240,232],N=2;
+ /* a thick-at-48 stroke and a bead */
+ function S(p,a,s,c,o){if(p.length<12){var q=[p[0]];for(var j=1;j<p.length;j++)for(var m=1;m<=24;m++)q.push([p[j-1][0]+(p[j][0]-p[j-1][0])*m/24,p[j-1][1]+(p[j][1]-p[j-1][1])*m/24]);p=q;}br(p,a,c||COL,{t:'even',sm:s===undefined?6:s,a:o});}
+ function B(x,y,r,c){var p=E(x,y,r,r);HK.fill(p,c||HK.tint(COL,W,.55));br(p,2.4,c||HK.tint(COL,W,.55),{t:'even',sm:4});}
+ function shape(k){var i,j;
+  for(i=-2;i<=2;i++)for(j=-2;j<=2;j++)B(i*125,j*125,!i&&!j?52:30,!i&&!j?HK.tint(COL,W,.3+.6*k):null);
+  S([[-320,-320],[320,-320],[320,320],[-320,320],[-320,-320]],3,4.4);
+ }
+ function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
+ pic('mark:quarter',{nm:'Twenty five addresses',col:COL,code:'M38',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
  MAKE['mark:released']=function(){
  /* mark released: First release. Ground family, step 1. */
@@ -1569,6 +1609,20 @@ function badgeArtist(){
  }
  function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
  pic('mark:seat',{nm:'Five clear',col:COL,code:'M32',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
+ };
+ MAKE['mark:sidequest']=function(){
+ /* mark sidequest: First side quest. The flag, planted. The team's pick, 26 December. */
+ (function(){var HK=HAND,io=HK.io,rm=HK.rm,br=HK.br,bz=HK.bz,E=HK.E,dot=HK.dot,w=HK.w,SE=SEAT,COL=SE[4],W=[244,240,232],N=1;
+ /* a thick-at-48 stroke and a bead */
+ function S(p,a,s,c,o){if(p.length<12){var q=[p[0]];for(var j=1;j<p.length;j++)for(var m=1;m<=24;m++)q.push([p[j-1][0]+(p[j][0]-p[j-1][0])*m/24,p[j-1][1]+(p[j][1]-p[j-1][1])*m/24]);p=q;}br(p,a,c||COL,{t:'even',sm:s===undefined?6:s,a:o});}
+ function B(x,y,r,c){var p=E(x,y,r,r);HK.fill(p,c||HK.tint(COL,W,.55));br(p,2.4,c||HK.tint(COL,W,.55),{t:'even',sm:4});}
+ function shape(k){
+  var t=-300+90*(1-k);
+  S([[-170,330],[-170,-330]],5,8,W);S([[-170,t],[230,t+60],[110,t+160],[230,t+270],[-170,t+270]],4,6);
+  S([[-290,330],[-50,330]],3,4.4);B(-170,-350,34);
+ }
+ function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
+ pic('mark:sidequest',{nm:'First side quest',col:COL,code:'M40',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
  MAKE['mark:stated']=function(){
  /* mark stated: Blueprint stated. Structure family, step 1. */
@@ -2564,12 +2618,15 @@ BADGEART.lazy('mark:days60','Sixty days',function(){return badgeArtistOnce()('ma
 BADGEART.lazy('mark:field','From the Field',function(){return badgeArtistOnce()('mark:field','From the Field');});
 BADGEART.lazy('mark:fifty','Fifty addresses',function(){return badgeArtistOnce()('mark:fifty','Fifty addresses');});
 BADGEART.lazy('mark:first','First run',function(){return badgeArtistOnce()('mark:first','First run');});
+BADGEART.lazy('mark:five','Five addresses',function(){return badgeArtistOnce()('mark:five','Five addresses');});
 BADGEART.lazy('mark:hour','Sixty minutes',function(){return badgeArtistOnce()('mark:hour','Sixty minutes');});
+BADGEART.lazy('mark:hundred','One hundred addresses',function(){return badgeArtistOnce()('mark:hundred','One hundred addresses');});
 BADGEART.lazy('mark:kept','Ten stories',function(){return badgeArtistOnce()('mark:kept','Ten stories');});
 BADGEART.lazy('mark:laws','Laws measured',function(){return badgeArtistOnce()('mark:laws','Laws measured');});
 BADGEART.lazy('mark:month','Thirty days',function(){return badgeArtistOnce()('mark:month','Thirty days');});
 BADGEART.lazy('mark:morning','First morning',function(){return badgeArtistOnce()('mark:morning','First morning');});
 BADGEART.lazy('mark:nine','Nine axes',function(){return badgeArtistOnce()('mark:nine','Nine axes');});
+BADGEART.lazy('mark:quarter','Twenty five addresses',function(){return badgeArtistOnce()('mark:quarter','Twenty five addresses');});
 BADGEART.lazy('mark:released','First release',function(){return badgeArtistOnce()('mark:released','First release');});
 BADGEART.lazy('mark:rit10','Ten rituals',function(){return badgeArtistOnce()('mark:rit10','Ten rituals');});
 BADGEART.lazy('mark:rit100','One hundred rituals',function(){return badgeArtistOnce()('mark:rit100','One hundred rituals');});
@@ -2578,6 +2635,7 @@ BADGEART.lazy('mark:rit5','Five rituals',function(){return badgeArtistOnce()('ma
 BADGEART.lazy('mark:rit50','Fifty rituals',function(){return badgeArtistOnce()('mark:rit50','Fifty rituals');});
 BADGEART.lazy('mark:season','Ninety days',function(){return badgeArtistOnce()('mark:season','Ninety days');});
 BADGEART.lazy('mark:seat','Five clear',function(){return badgeArtistOnce()('mark:seat','Five clear');});
+BADGEART.lazy('mark:sidequest','First side quest',function(){return badgeArtistOnce()('mark:sidequest','First side quest');});
 BADGEART.lazy('mark:stated','Blueprint stated',function(){return badgeArtistOnce()('mark:stated','Blueprint stated');});
 BADGEART.lazy('mark:ten','Ten addresses',function(){return badgeArtistOnce()('mark:ten','Ten addresses');});
 BADGEART.lazy('mark:told','First story',function(){return badgeArtistOnce()('mark:told','First story');});

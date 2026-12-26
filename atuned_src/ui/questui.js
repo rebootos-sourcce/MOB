@@ -58,6 +58,8 @@ var QST_CSS=[
  '.qst-w .qst-l .btn{min-height:44px;padding:0 16px}',
  '.qst-door{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge);font:500 14px/20px var(--sans,inherit);cursor:pointer}',
  '.qst-door svg{width:22px;height:22px}',
+ /* Refine CQ lays its questions over the stage and the button sat on them, 26 December */
+ '#stage:has(.avsit) .qst-door,#avbody:has(.avsit) .qst-door{display:none}',
  '.qst-door.qst-wait{box-shadow:0 0 0 2px #2FB584}',
  'html body.tab-intake #avrail[data-avmode="quest"] .avr-lays,html body.tab-intake #avrail[data-avmode="quest"] .avr-seats,html body.tab-intake #avrail[data-avmode="quest"] :is(.avr-grp,.avr-brs){display:none!important}',
  '.qst-rail{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10)}',
@@ -317,7 +319,7 @@ var QST_DO={
  open:function(){avSub('quest'); return null;},
  again:function(){QST.again=true;},
  why:function(id){QST.why=QST.why===id?null:id;},
- release:function(){setTab(TAB.QUICK); return null;},
+ release:function(run){questRelease(run); return null;},
  qgo:function(id){questPickGo(id); return null;},
  find:function(){
   var x=questPick(CURP,{resting:questPickMine(CURP,Date.now()).started, sabOnly:true});
@@ -428,6 +430,21 @@ function questSabAnswer(due,how){
  var said=how==='now'?questPickNow(a):how==='later'?questPickLater(a):questPickNo(a);
  questPaint(); return said;}
 /* RUN NOW, from the quests page or the ritual: the places are read fresh */
+/* A QUEST'S RELEASE OPENS ON ITS OWN PATTERN, 26 December. It landed on an
+   empty Quick release asking what was troubling them, with the quest gone
+   from view. A picked quest has its own writer; a written one opens on its
+   first pattern that is forming. Nothing forming, the empty one as before.
+   Either way nothing starts before Begin */
+function questRelease(id){
+ var run=questRun(CURP,id), d=questRunDef(run);
+ if(d&&questPickIs(d)){questPickGo(id); return;}
+ var t=run&&questRead(CURP,run), ids=null;
+ ((t&&t.pats)||[]).some(function(q){
+  if(q.kind==='address'){ids=[+String(q.id).replace(/\D/g,'')]; return !!BY[ids[0]]||(ids=null);}
+  var x=q.kind==='saboteur'&&questPickRead(CURP,q.nm);
+  if(x&&x.bite&&x.bite.ids.length){ids=x.bite.ids.slice(); return true;}
+  return false;});
+ if(ids)relOpen(ids); else setTab(TAB.QUICK);}
 function questPickGo(id){
  var run=questRun(CURP,id), d=questRunDef(run); if(!questPickIs(d))return;
  var nm=questPickNm(d), x=questPickRead(CURP,nm);

@@ -77,9 +77,10 @@ function rvOf(c){
  if(c.k==='ritual')return {nm:'Carry on?', kind:'Ritual', term:'ritual', ic:RV_IC.ritual, c:RV_COL.ritual,
   about:ritName(c.plan.steps)+(c.plan.days===7?', for another week.':', for another '+c.plan.days+' days.'), to:[], no:'No', go:'Yes'};
  if(c.k==='release'){
-  var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry),{ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''}];
+  var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry)];
+  if(c.ref)t.push({ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''});
   c.places.slice(0,1).forEach(function(b){t.push({ic:RV_IC.place, nm:(PMBANDS.filter(function(x){return x.b===b;})[0]||{nm:b}).nm, t:'Place', tip:'You named this place in the story, or said yes to it.', go:'place', a:b});});
-  return {nm:rvCap(c.thread), kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0])+' min', ic:RV_IC.release, c:RV_COL.release,
+  return {nm:c.ref?rvCap(c.thread):'Let some of it go?', kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0])+' min', ic:RV_IC.release, c:RV_COL.release,
    about:'Let go of what you said, one line at a time.', why:rvToday(c.entry.t)?'You told this story today.':'You told this story on '+rvDay(c.entry.t)+'.',
    quote:said, to:t, no:'Not now', go:'Release it'};}
  return null;}
@@ -203,6 +204,8 @@ function rvBusy(){
 function rvSoon(){
  if(RV.q)return; RV.q=true;
  Promise.resolve().then(function(){RV.q=false; rvPaint();});}
+/* their last Not now to a typed story, kept by this browser */
+function rvRested(){var r=devGet('storyrest'); return r&&CURP&&r.p===CURP.id?r:null;}
 function rvPaint(){
  /* the secret panel looks after this has decided what else is up (ui/secret.js) */
  sxSoon();
@@ -210,7 +213,7 @@ function rvPaint(){
  var own=avOwn()&&questCalm(), now=Date.now(), pid=CURP&&CURP.id, hold=false, news=null, more=false;
  if(RV.run&&(RV.tab!==S.tab||RV.pid!==pid||!RV.el||!RV.el.isConnected))rvStop();
  if(RV.pid!==pid){RV.pid=pid; RV.up={}; RV.sel=null;}
- var L=own?openedRead(CURP,now,{first:fsCard(), all:true}).cards:[];
+ var L=own?openedRead(CURP,now,{first:fsCard(), all:true, rested:rvRested()}).cards:[];
  /* BESIDE SeaQ THERE IS ONE CARD AT A TIME, 26 December, by rank and not by
     age: the first session's, then what they told before today, then a ritual
     run out, then a quest. Every other page keeps the stack in its panel. */
@@ -276,7 +279,7 @@ function rvClick(e){
   var had=s.contains(document.activeElement); rvAnswer(c,k==='go',k);
   /* put away, and only once the answer has saved. The ones still waiting stay
      folded: they have just said not now. */
-  if(k==='no'&&s.isConnected&&!openedRead(CURP,Date.now(),{first:fsCard(), all:true}).cards.some(function(x){return x.id===c.id;})){
+  if(k==='no'&&s.isConnected&&!openedRead(CURP,Date.now(),{first:fsCard(), all:true, rested:rvRested()}).cards.some(function(x){return x.id===c.id;})){
    RV.shut=S.tab; RV.foc=had; RV.run='out'; RV.runId=c.id; RV.tab=S.tab;
    revealDematerialise(s).then(function(){if(RV.runId===c.id)RV.run=null; rvSoon();}); return;}}
  rvSoon();}
@@ -297,7 +300,10 @@ function rvAnswer(c,yes,act){
   else ritWrite(function(plans){plans.forEach(function(x){if(x.id===was.id)x.stop=new Date().toISOString();}); return plans;},'Okay.');
   return;}
  if(c.k==='release'){
-  if(!yes){if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail'); return;}
+  if(!yes){
+   if(!c.ref)devSet('storyrest',{p:CURP.id, t:c.entry.t, at:new Date().toISOString()});
+   else if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail');
+   return;}
   qpgRun(c.entry.text,null,null,CQ_SIZES[0],c.ids);
   /* the receipt names the story, which is what takes this card away once it is released */
   if(RUN.open)RUN.storyT=c.entry.t;}}

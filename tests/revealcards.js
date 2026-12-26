@@ -157,6 +157,23 @@ else {
     ok(E.openedRitual(q, NOW).length === 0, 'a no is final');
   }
 
+  g('TOMORROW REMEMBERS A TYPED STORY');
+  {
+    const q = fresh('Ben');
+    q.story = { entries: [{ t: iso(NOW - 26 * H), text: 'My boss shouted at me and I felt afraid. My throat closed up.', imprints: 1, bands: {} }] };
+    const c = E.openedStory(q, NOW);
+    ok(c && c.ref === null && c.ids.length && c.entry.t === q.story.entries[0].t, 'yesterday\'s story is offered: ' + J(c && c.ids));
+    ok(E.openedRead(q, NOW, { all: true }).cards.some(x => x.k === 'release'), 'and it is in the read');
+    ok(E.openedStory(q, NOW - 26 * H) === null, 'never the day it was told');
+    ok(E.openedStory(q, NOW + 20 * 24 * H) === null, 'and not weeks after');
+    const rest = { t: c.entry.t, at: iso(NOW) };
+    ok(E.openedStory(q, NOW + 6 * 24 * H, rest) === null && E.openedStory(q, NOW + 8 * 24 * H, rest), 'Not now rests it seven days');
+    q.story.entries[0].text = 'My dad died last week and I miss him. I feel afraid.';
+    ok(E.openedStory(q, NOW) === null, 'never a loss');
+    q.story.entries[0].text = 'I went to the shop and bought bread.';
+    ok(E.openedStory(q, NOW) === null, 'and nothing with no hard pattern in it');
+  }
+
   g('NO FAKES');
   ok(E.openedRitual(p, NOW).length === 0 && E.openedAvatar(p, NOW) === null, 'no ritual and nothing to wear is ever claimed');
   if (E.showMark) { const s = E.showMark(E.pImport(J(p))) || null; ok(!s || !ids(s).length, 'a worked example has nothing open'); }
