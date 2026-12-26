@@ -1170,7 +1170,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         /* already asked their name, so no name greets without it (tests/cqname.js) */
         CQN.done=CURP.id;
         ST_TEXT='A prior journal entry.';SRC_OPENED=false;CURP.who.first='Lance';
-        const named=srcSayNow();CURP.who.first='';const unnamed=srcSayNow();
+        const named=srcSayNow();CURP.who.first='';const held=CURP.name;CURP.name='You';const unnamed=srcSayNow();CURP.name=held;
         SRC_OPENED=true;const resume=srcSayNow();
         srcVoiceCut=()=>{cuts++;};SRC_WELCOME_ACTIVE=1;SRC_WELCOME_HEARD=false;srcWelcomeCut();
         const retry=!SRC_OPENED;SRC_OPENED=true;SRC_WELCOME_ACTIVE=2;SRC_WELCOME_HEARD=true;srcWelcomeCut();
