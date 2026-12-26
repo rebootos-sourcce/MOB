@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7089 f8612905 2026-12-26 10:48"><head><meta charset="utf-8">
+<html lang="en" data-build="v7098 fe9936d9 2026-12-26 11:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3214,19 +3214,19 @@ body.snow .rootb[aria-pressed=true]{color:#FFFFFF}
    holds its own reading (every door tests/insightrail.js lists, a pattern,
    an address, a law), that reading is first already and nothing here
    applies, so the Chain, Release and the pager stay right under it. */
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.ins-chs{order:1}
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-sec="prnotes"]{order:2}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.ins-chs{order:1}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.lsec[data-sec="prnotes"]{order:2}
 /* The first cut also met the rail's scroll tail (.panel.sc::after, 88vh of
    empty room), a flex item of order 0, and put the Chain under it: 880
    pixels of nothing between the card and the Chain, measured at 1600. The
    right rail's tail is gone since 95af003d (#rpanel.panel.sc::after
    display none), so no order is given to it here; a tail brought back to
    this rail needs order 3 or the Chain falls under it again. */
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-rail="right"][data-sec="sel"]{
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.lsec[data-rail="right"][data-sec="sel"]{
  position:relative;margin:-28px 0 0;padding-bottom:0;border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-rail="right"][data-sec="sel"]>.lsec-bd{padding-top:0}
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec.ins-chs[data-rail="right"][data-sec="you"]{margin-top:0}
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.ins-chs .ich-w{margin-top:0;padding-top:22px;border-top:1px solid var(--edge)}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.lsec[data-rail="right"][data-sec="sel"]>.lsec-bd{padding-top:0}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.lsec.ins-chs[data-rail="right"][data-sec="you"]{margin-top:0}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.ins-chs .ich-w{margin-top:0;padding-top:22px;border-top:1px solid var(--edge)}
 /* the one slot the Insight audio button attaches to, drawn only when something
    is in it, so the rail never shows a button that cannot run. Moved left with
    the harmonic's arrival, 5 December, so the day it lands it does not sit on
@@ -6653,13 +6653,13 @@ body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not(
    writer of the panel sets: #rdrill-none is put out of display the moment
    a drill is up and back the moment it closes (rdOpen and rdClose,
    ui/drills.js, and the three surfaces that lend the panel). */
-body.tab-story .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[style*="none"])){display:none}
+body.tab-story .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[data-d="none"])){display:none}
 /* AND ON THE IMPRINTS PAGE, the same rule on the same signal, Imprints pass,
    4 December: with nothing open, Selection there was "Nothing selected." a
    second time under the Insight display's own empty mark. A Detail pressed
    on the bank opens its drill here (imp-sel, ui/drills.js), which puts
    #rdrill-none out of display, and the section comes back with it. */
-body.tab-imprints .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[style*="none"])){display:none}
+body.tab-imprints .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[data-d="none"])){display:none}
 /* THE FIELD'S RAIL HIDES NOTHING OF ITS OWN ANY MORE, 18 November. The four
    sections this block stepped aside on the Field alone (Flow, Running, Laws and
    the old foot button) are gone from the rail on every tab, not hidden: his
@@ -11666,7 +11666,7 @@ body.tab-settings .mid .col{display:none}
     and the loader, at the sign in door and the first welcome, and while a
     release is running. */
  html body:has(textarea:focus,input:focus:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]):not([type=color]),[contenteditable]:not([contenteditable="false"]):focus) .app>.top #secbar,
- html body:has(#boot,#login[style*="flex"],#ob[style*="flex"],#rel[style*="flex"]) .app>.top #secbar,
+ html body:has(#boot,#login[data-d="flex"],#ob[data-d="flex"],#rel[data-d="flex"]) .app>.top #secbar,
  html body.rel-on .app>.top #secbar{display:none}
 
  /* THE POLES GO INTO THE PICTURE. His words: "The heaven and hell, that's
@@ -75618,6 +75618,17 @@ function atuResizeOff(fn){
  RZ_Q=RZ_Q.filter(function(f){return f!==fn;});}
 addEventListener('resize',function(){RZ_ON.forEach(atuFrame);});
 
+/* NO :has() ASKS ABOUT AN INLINE STYLE, 26 December. A selector such as :has(#rel[style*="flex"]) makes every
+   style write anywhere in the document, a hit button or a glow moved each frame, restyle html and body before the
+   next one: on the Compass that was most of its style work. The four elements the sheet asks about carry their
+   inline display as data-d instead, kept here so no code that opens or closes them has to know. */
+(function(){
+ if(typeof MutationObserver==='undefined')return;
+ function said(el){var d=el.style.display; if(el.getAttribute('data-d')!==d)el.setAttribute('data-d',d);}
+ var watch=new MutationObserver(function(L){L.forEach(function(m){said(m.target);});});
+ ['rdrill-none','login','ob','rel'].forEach(function(id){var el=document.getElementById(id); if(!el)return;
+  said(el); watch.observe(el,{attributes:true,attributeFilter:['style']});});})();
+
 try{window.__at&&window.__at('ui/resizegate.js');}catch(e){}
 
 /* ============================================================
@@ -92779,7 +92790,7 @@ var BMPAINMAP={'Head':'head','Back of head':'head','Neck':'throat','Back of neck
  'Back of thigh':'legs','Back of knee':'legs','Calf':'legs','Palm':'hands','Back of hand':'hands','Foot':'feet','Heel':'feet'};
 /* ---------- small arithmetic, prefixed: every module shares one scope ---------- */
 function bmHex(h){h=String(h).replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
-function bmRgba(c,a){return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+Math.max(0,Math.min(1,a)).toFixed(3)+')';}
+function bmRgba(c,a){return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(Math.round(Math.max(0,Math.min(1,a))*1000)/1000)+')';}
 function bmMix(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
 function bmGrey(c,s){var l=0.299*c[0]+0.587*c[1]+0.114*c[2];return bmMix([l,l,l],c,s);}
 function bmSstep(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
@@ -97997,7 +98008,11 @@ T.A=T.Rm-RHOMIN;T.wch=.1*T.Rm/1.12;
   this.osc=charOscillation(this.unread?0:this.vit);this.oscPh=this.acc('osc',this.osc.rate);
   spineNow(this);seatState(this);buildH(this);viewState(this);buildCM(this);buildDM(this);
   if(this.ov.heat)drawHeat(this);
-  drawBody(this);
+  /* NOTHING TO DRAW, NOTHING DRAWN, 26 December. A lens that draws its own torus (ext) with the cloud and the
+     heat map off leaves this canvas empty, and every frame still walked every point of the body and blurred the
+     empty picture. The phase the lens breathes on is counted above. */
+  var blank=this.ext&&!this.ov.cloud&&!this.ov.heat;
+  if(!blank)drawBody(this);
   /* AVATAR ROUND 3, 22 December: a host that draws the torus itself (the Avatar lens, AVX in ui/avstagefx.js) sets sc.ext, and the
      scene keeps its state and draws no torus of its own. The Character page is as it was. */
   if(this.ov.torus&&!this.ext){
@@ -98009,7 +98024,7 @@ T.A=T.Rm-RHOMIN;T.wch=.1*T.Rm/1.12;
   else{this.leakPos={};this.mem.DB.reset();if(this.flow){this.flow.n=0;this.flow.segs=0;this.flow.arrows=0;}}
   if(this.ov.cloud)drawAddrs(this);
   g.globalAlpha=1;
-  if(this.qk>.4)this.bloom();
+  if(this.qk>.4&&!blank)this.bloom();
   overlayTorus(this);
   if(this.sel>=0&&this.anchor&&this.threadFrom)this.thread();
   g.globalCompositeOperation='source-over';g.globalAlpha=1;};
@@ -139729,7 +139744,9 @@ var AVSF=(function(){
   var st=stage(), wA=!!st&&on()&&(typeof avLayOn!=='function'||avLayOn('aura')), wT=!!st&&on()&&(typeof avLayOn!=='function'||avLayOn('torus'));
   if(!wA&&!wT){off();if(typeof AVX!=='undefined')AVX.note(r);return;}
   var path=st.querySelector('svg.bm-ps .pm-vec path'), m=path&&path.getScreenCTM&&path.getScreenCTM();
-  if(!path||!m||!path.getClientRects().length){
+  /* and its camera: until the overlay has its viewBox the matrix is the page's own, and a scene built on it is a
+     wrong glow for a moment and then built a second time */
+  if(!path||!m||!path.getClientRects().length||!path.ownerSVGElement.hasAttribute('viewBox')){
    /* the figure is written a moment after the page's own paint: ask again once */
    if(!K.retry){K.retry=1; requestAnimationFrame(function(){K.retry=0; paint(r);});}
    return;}
@@ -139936,7 +139953,7 @@ var AVX=(function(){
    for(y=0;y<WH;y++)for(x=1;x<WW-1;x++){i=y*WW+x;T[i]=ins[i]?0:(D[i-1]+2*D[i]+D[i+1])*.25;}
    for(y=1;y<WH-1;y++)for(x=0;x<WW;x++){i=y*WW+x;D[i]=ins[i]?0:Math.max(.0001,(T[i-WW]+2*T[i]+T[i+WW])*.25);}}
   var toFig=1/(sx*G.k), DF=new Float32Array(D.length), NX=new Float32Array(D.length), NY=new Float32Array(D.length);
-  for(y=1;y<WH-1;y++)for(x=1;x<WW-1;x++){i=y*WW+x;DF[i]=D[i]*toFig;var gx=D[i+1]-D[i-1],gy=D[i+WW]-D[i-WW],l=Math.hypot(gx,gy)||1;NX[i]=gx/l;NY[i]=gy/l;}
+  for(y=1;y<WH-1;y++)for(x=1;x<WW-1;x++){i=y*WW+x;DF[i]=D[i]*toFig;var gx=D[i+1]-D[i-1],gy=D[i+WW]-D[i-WW],l=Math.sqrt(gx*gx+gy*gy)||1;NX[i]=gx/l;NY[i]=gy/l;}
   var rowY=new Float32Array(WH);for(var r=0;r<WH;r++)rowY[r]=((cr.y+(r+.5)/sy)-G.cy)/G.k;
   var RB=AURA_R*GAIN_REACH*maxU, idx=[], y0=1e9,y1=-1,x0=1e9,x1=-1;
   for(i=0;i<D.length;i++){var df=DF[i];if(!ins[i]&&df>0&&df<RB){idx.push(i);var xx=i%WW,yy=(i/WW)|0;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;}}
@@ -139971,10 +139988,13 @@ var AVX=(function(){
     arr[r]=T.turb*.34*dw*3.0;}}};
 
  /* ---------- Aura E, round 3 ---------- */
+ /* the silhouette's distance field is the figure's and not the reading's, so the governor stepping down, which
+    makes a new aura on the same figure, does not measure it again */
+ function geoOf(G,ws,maxU){var m=G.memo||(G.memo={}), k=ws+'|'+maxU; return m[k]||(m[k]=geo3(G,ws,maxU));}
  function Aura(G,P,gov){
   this.P=P;this.G=G;var dpr=G.dpr;
   var wsE=dpr, wsS=gov>=1?.5:Math.max(.5,dpr/2);
-  this.ge=geo3(G,wsE,.235);this.gs=geo3(G,wsS,1.0);
+  this.ge=geoOf(G,wsE,.235);this.gs=geoOf(G,wsS,1.0);
   this.ke=new AuraCommon(this.ge,P);this.ks=new AuraCommon(this.gs,P);
   this.we=mkWork(this.ge);this.ws=mkWork(this.gs);
   var n=this.ge.band.length,g=this.ge,pa=new Float32Array(n),pb=new Float32Array(n),q;
@@ -143158,7 +143178,8 @@ function coneOpen(inTab){
    b.addEventListener('click',function(e){e.stopPropagation();z[4]();});
    zg.appendChild(b);});
   hz.appendChild(zg);}
- coneZoomPaint(); coneTone();
+ /* the canvas is laid out once, below: coneZoomPaint would lay it out first for a budget not yet read */
+ CONE.zb=coneZBud(); coneZoomPaint(); coneTone();
  if(keepFocus){var kb=h.querySelector('[data-cn="'+keepFocus+'"]'); if(kb)kb.focus();}
  /* THE PANES SHARE THE STAGE WITH THE COLUMNS, and a column that opens or
     shuts changes the pane's width with no window resize to say so. The pane
@@ -143169,7 +143190,10 @@ function coneOpen(inTab){
  /* the playground's frame, the one mark on the pane that says it is one */
  if(cw)cw.classList.toggle('en-play',en);
  if(cw&&typeof ResizeObserver==='function'){
-  if(!CONE.ro)CONE.ro=new ResizeObserver(function(){if(CONE.open)atuFrame(coneLayout);});
+  /* an observer answers once as it starts watching, with the box just laid out below: only a box that moved
+     lays the canvas out again */
+  if(!CONE.ro)CONE.ro=new ResizeObserver(function(L){var t=L[L.length-1].target;
+   if(CONE.open&&t.clientWidth+'x'+t.clientHeight!==CONE.roBox){CONE.roBox=t.clientWidth+'x'+t.clientHeight;atuFrame(coneLayout);}});
   CONE.ro.observe(cw);}
  /* ONE FRAME LOOP, NOT ONE PER PRESS. Every switch repaints through here, and
     this called coneTick with the last frame it scheduled still pending, so
@@ -143207,6 +143231,7 @@ function coneOpen(inTab){
    var g=e.target.closest&&e.target.closest('[data-cl]'); if(g)clPress(g.getAttribute('data-cl'));});}}
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
  coneLayout(); coneTick();
+ CONE.roBox=cw?cw.clientWidth+'x'+cw.clientHeight:'';
  var x=document.getElementById('conex'); if(x)x.onclick=coneClose;
  /* the ladder's one control opens the builder that already exists. It does not
     write a ritual of its own: two places that can put a day on the record is
@@ -172651,13 +172676,17 @@ function fsDid(id){
  var e=ritEntryFor(p,ritToday0());
  if(!(e&&ritIsDone(e.x)))ritLog(id);
  return true;}
+/* THE FIRST ACT IS EVERY DAY, 26 December. It opened with only today's weekday
+   ticked, so the day after was empty and it came back a week later. All seven
+   are ticked and the person takes off the ones they do not want. */
+var FS_DAYS=[0,1,2,3,4,5,6];
 /* THE ONE WAY TO A STEP. story, release, act, do, or closed for the avatar.
    Each opens the page's own door and writes nothing itself. */
 function fsGo(k){
  if(!fsMine())return false;
  if(k==='story'){setTab(TAB.STORY); var t=document.getElementById('strtalk')||document.getElementById('stkey'); if(t)t.focus({preventScroll:true}); return true;}
  if(k==='release'){var w=fsText(); qpgRun(w,null,null,CQ_SIZES[0]); return !!RUN.open;}
- if(k==='act'){setTab(TAB.RITUAL); rit9PopOpen({on:[ritWd(ritToday0())]}); return true;}
+ if(k==='act'){setTab(TAB.RITUAL); rit9PopOpen({on:FS_DAYS.slice()}); return true;}   /* every day, so there is a tomorrow */
  if(k==='do'){setTab(TAB.RITUAL); FS.got=[]; FS.hello=false; return fsPlan()?(FS.pid=CURP.id,fsOpen()):true;}
  if(k==='closed'){setTab(TAB.INTAKE); avThenOpen(); return true;}   /* then and now, ui/avthen.js */
  return false;}
@@ -172752,10 +172781,10 @@ function fhRelease(){
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
  if(!ids.length)return 'Nothing on your record is open to release yet.';
  return hubStage({kind:'count',pid:CURP.id,ids:ids,text:t,hint:'',audio:false,story:e?{t:e.t}:null,thr:'',nm:(e&&hubStoryNm(e.text))||hubFeels(ids)},CQ_SIZES[0]);}
-/* one act, today. The setup in the talk asks which one and shows it before it
-   is added; the day is answered already, so nobody is asked for a week. */
+/* one act, every day. The setup in the talk asks which one and shows it before
+   it is added; the days are answered already, so nobody is asked for a week. */
 function fhAct(){
- var D=hubSetNow(); if(D.k===undefined&&D.on===undefined)HUB.rit={pid:CURP.id,D:{on:[ritWd(ritToday0())],at:''}};
+ var D=hubSetNow(); if(D.k===undefined&&D.on===undefined)HUB.rit={pid:CURP.id,D:{on:null,at:''}};
  return hubSetRit('');}
 function fhRun(a){
  var k=a.k==='quest'?'quest':fhStep(); FH.arm=null; HUB.did=undefined;
@@ -172968,12 +172997,12 @@ function avThenOpen(){
   +'<div class="atn-c"><h3 class="atn-h">Then</h3>'+a+'</div><div class="atn-c"><h3 class="atn-h">Now</h3>'+b+'</div></div>';
  /* AND THEN TOMORROW. The first turn closed on this card and nothing named a
     next step. It is the practice the reading calls for now, and one press opens
-    the Ritual page's own pop-up on it, set to tomorrow, where the time goes. */
+    the Ritual page's own pop-up on it, set to every day, where the time goes. */
  var nx=typeof ritFor==='function'&&typeof rit9PopOpen==='function'?ritFor(compute()).called:null;
  if(nx)h.insertAdjacentHTML('beforeend','<button type="button" class="btn pri atn-go" id="avthengo">Tomorrow: '+esc(nx.nm)+'</button>');
  AVT.from=document.activeElement; document.body.appendChild(h); AVT.h=h; AVT.seen=true;
  document.getElementById('avthenx').onclick=avThenClose;
- if(nx)document.getElementById('avthengo').onclick=function(){avThenClose(); setTab(TAB.RITUAL); rit9PopOpen({nm:nx.nm, kind:rit9KindOfStep(nx.k), on:[ritWd(ritToday0()+1)]});};
+ if(nx)document.getElementById('avthengo').onclick=function(){avThenClose(); setTab(TAB.RITUAL); rit9PopOpen({nm:nx.nm, kind:rit9KindOfStep(nx.k), on:FS_DAYS.slice()});};
  document.getElementById('avthenx').focus({preventScroll:true});
  addEventListener('keydown',avThenKey);
  /* it belongs to the Avatar page, so leaving the page takes it down */
@@ -178155,5 +178184,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014294473"></div>
+<div id="eof" hidden data-len="014296984"></div>
 </body></html>

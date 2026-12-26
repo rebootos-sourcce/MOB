@@ -1181,7 +1181,11 @@ T.A=T.Rm-RHOMIN;T.wch=.1*T.Rm/1.12;
   this.osc=charOscillation(this.unread?0:this.vit);this.oscPh=this.acc('osc',this.osc.rate);
   spineNow(this);seatState(this);buildH(this);viewState(this);buildCM(this);buildDM(this);
   if(this.ov.heat)drawHeat(this);
-  drawBody(this);
+  /* NOTHING TO DRAW, NOTHING DRAWN, 26 December. A lens that draws its own torus (ext) with the cloud and the
+     heat map off leaves this canvas empty, and every frame still walked every point of the body and blurred the
+     empty picture. The phase the lens breathes on is counted above. */
+  var blank=this.ext&&!this.ov.cloud&&!this.ov.heat;
+  if(!blank)drawBody(this);
   /* AVATAR ROUND 3, 22 December: a host that draws the torus itself (the Avatar lens, AVX in ui/avstagefx.js) sets sc.ext, and the
      scene keeps its state and draws no torus of its own. The Character page is as it was. */
   if(this.ov.torus&&!this.ext){
@@ -1193,7 +1197,7 @@ T.A=T.Rm-RHOMIN;T.wch=.1*T.Rm/1.12;
   else{this.leakPos={};this.mem.DB.reset();if(this.flow){this.flow.n=0;this.flow.segs=0;this.flow.arrows=0;}}
   if(this.ov.cloud)drawAddrs(this);
   g.globalAlpha=1;
-  if(this.qk>.4)this.bloom();
+  if(this.qk>.4&&!blank)this.bloom();
   overlayTorus(this);
   if(this.sel>=0&&this.anchor&&this.threadFrom)this.thread();
   g.globalCompositeOperation='source-over';g.globalAlpha=1;};

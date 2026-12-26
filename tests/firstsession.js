@@ -188,8 +188,9 @@ async function page() {
     c = await card(p); ok(c && c.got === 'First release' && c.head === 'Pick one small act' && c.go === 'Pick one', 'then First release, and an act is next: ' + J(c && c.text)); form(c, 'first release'); await shot(p, '2-first-release');
     await p.click('#fstgo'); await p.waitForSelector('#rit9pop', { timeout: 4000 }).catch(() => {});
     const pop = await p.evaluate(() => ({ tab: S.tab === TABREAL(TAB.RITUAL), nm: (document.getElementById('ritname') || {}).value, day: document.querySelectorAll('#rit9pop .r9-day.r9-on').length }));
-    ok(pop.tab && pop.nm && pop.day === 1, 'the act is offered, named, for today: ' + J(pop)); await shot(p, '3-pick');
-    await p.click('#rit9pop .r9-add');
+    ok(pop.tab && pop.nm && pop.day === 7, 'the act is offered, named, for every day: ' + J(pop)); await shot(p, '3-pick');
+    await p.click('#rit9pop .r9-add'); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => [0, 1, 2, 6].every(d => ritPlans().some(x => ritCovers(x, ritToday0() + d)))), 'it is there today, tomorrow and all week');
     c = await card(p); ok(c && c.head === pop.nm && c.go === 'I did it', 'picked, the act itself is on the card with its one press: ' + J(c && c.text)); form(c, 'the act'); await shot(p, '4-act');
     ok(await p.evaluate(() => !CURP.achieve.marks.some(x => x.k === 'mark:first')), 'nothing is awarded for picking');
     await p.click('#fstgo');

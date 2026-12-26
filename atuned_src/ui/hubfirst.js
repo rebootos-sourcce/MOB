@@ -83,10 +83,10 @@ function fhRelease(){
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
  if(!ids.length)return 'Nothing on your record is open to release yet.';
  return hubStage({kind:'count',pid:CURP.id,ids:ids,text:t,hint:'',audio:false,story:e?{t:e.t}:null,thr:'',nm:(e&&hubStoryNm(e.text))||hubFeels(ids)},CQ_SIZES[0]);}
-/* one act, today. The setup in the talk asks which one and shows it before it
-   is added; the day is answered already, so nobody is asked for a week. */
+/* one act, every day. The setup in the talk asks which one and shows it before
+   it is added; the days are answered already, so nobody is asked for a week. */
 function fhAct(){
- var D=hubSetNow(); if(D.k===undefined&&D.on===undefined)HUB.rit={pid:CURP.id,D:{on:[ritWd(ritToday0())],at:''}};
+ var D=hubSetNow(); if(D.k===undefined&&D.on===undefined)HUB.rit={pid:CURP.id,D:{on:null,at:''}};
  return hubSetRit('');}
 function fhRun(a){
  var k=a.k==='quest'?'quest':fhStep(); FH.arm=null; HUB.did=undefined;
