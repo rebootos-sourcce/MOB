@@ -246,6 +246,29 @@ const g=n=>console.log('\n'+n), J=JSON.stringify;
  const r3=await ring();
  ok(r2&&r2.ph!=='idle'&&r2.w>=44&&r2.hit&&r2.tip&&r2.text===''&&J(r2.bed)==='[1,0,0,1]','in the run the ring is in reach and the tone is set for headphones: '+J(r2));
  ok(r3&&r3.lit==='true'&&J(r3.bed)==='[0.94,0.94,0.06,0.06]','a press in the run sets the sounding tone for speakers: '+J(r3));
+ /* the meaning opens on screen, by pointer and by keyboard, over the release. Not from the CQ screen, which shows no tips at all */
+ await pg.evaluate(()=>setTab(TAB.FIELD)); await pg.waitForTimeout(300);
+ const tip=()=>pg.evaluate(()=>{const t=document.getElementById('tip');if(!t)return false;const r=t.getBoundingClientRect(),cs=getComputedStyle(t);if(cs.display==='none'||cs.visibility==='hidden'||r.width<1)return false;
+  /* a tip lets the pointer through, so it is let catch it for the one hit test */
+  t.style.pointerEvents='auto';const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);t.style.pointerEvents='';
+  return +cs.opacity>.9&&!!e&&t.contains(e)&&t.innerText.includes(unpackOf('harmonic speakers'));});
+ await pg.mouse.move(5,5); await pg.waitForTimeout(400); await pg.hover('#relspk'); await pg.waitForTimeout(900);
+ const th=await tip();
+ await pg.mouse.move(5,5); await pg.waitForTimeout(600);
+ /* real keys: off the ring and back onto it. A new line redraws the card and drops focus from every
+    button at the top, so a try that a redraw landed on is made again */
+ let tf=false;
+ for(let n=0;n<4&&!tf;n++){await pg.focus('#relspk'); await pg.keyboard.press('Tab'); await pg.waitForTimeout(300); await pg.keyboard.press('Shift+Tab'); await pg.waitForTimeout(700); tf=await tip();}
+ ok(th&&tf,'its meaning opens over the release on hover and on focus: '+J([th,tf]));
+ /* on a phone the third button at the top stands clear of the step dots */
+ for(const w of [390,360]){
+  await pg.setViewportSize({width:w,height:844}); await pg.waitForTimeout(500);
+  const g2=await pg.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect();const k=b('#relspk'),d=[...document.querySelectorAll('#reltop .rel-dot')].map(x=>x.getBoundingClientRect()),wd=b('#reltop .rel-word');
+   return {ring:Math.round(k.left),last:Math.round(d[d.length-1].right),first:Math.round(d[0].left),word:Math.round(wd.right),gap:Math.round(Math.min(...d.slice(1).map((x,i)=>x.left-d[i].right)))};});
+  ok(g2.last<g2.ring&&g2.first>g2.word&&g2.gap>0,'at '+w+' wide the ring covers no step dot and the dots clear the title: '+J(g2));}
+ await pg.setViewportSize({width:1600,height:1000});
+ await pg.evaluate(()=>{RUN.phase='done';RUN.restLeft=0;});
+ ok(await pg.evaluate(()=>!relResting()&&relTopSpk()===''),'the results, where no tone plays, carry no ring');
  await pg.evaluate(()=>{devSet('speakers',false);relClose();});
 
  ok(err.length===0,'no page errors'+(err.length?': '+err[0]:''));
