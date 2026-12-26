@@ -117,29 +117,11 @@ function insClear(){INS_SEL=null; INS_PENDING=null;}
 function insSelNow(){
  if(INS_SEL)return INS_SEL;
  if(typeof S!=='undefined'&&S.pin&&S.pin.kind&&INS_LIST[S.pin.kind])return {kind:S.pin.kind,nm:S.pin.nm};
- return insDefaultSel();}
-/* THE FIELD AND THE BODY LAND ON A READING, round 15, the owner's review of
-   the live site: the Insight said "Nothing selected" beside a person's own
-   Chain. The approved comps (Field and Body, round 14) open on the Chain's
-   lead: the heaviest saboteur, the rung the Chain itself starts from when
-   nothing is picked (irChainFrom, ui/inforail.js), read in full. Only on
-   those two pages, and only when the reading holds a rung to read: the
-   heaviest saboteur, else the heaviest complex, hyper complex or super
-   complex. Nothing here is invented: it is the same heaviest-first order the
-   Chain uses (insByW), off the record as this plan may see it. A person who
-   picks anything else, or clears the pick, is never overridden: the default
-   only stands where there is no pick at all. */
-function insDefaultSel(){
- try{
-  if(typeof S==='undefined'||typeof TAB==='undefined'||(S.tab!==TAB.FIELD&&S.tab!==TAB.ENERGY))return null;
-  /* a Selection card that is open (a Body region, a drill) is a pick the Insight does not read:
-     the card leads there (the 5 December ruling, tests/insightrail.js ORDER), so no default */
-  var nn=document.getElementById('rdrill-none'); if(nn&&nn.style.display==='none')return null;
-  var r=computeSeen(); if(!r||r.unread)return null;
-  var ks=['sab','cx','hy','sup'];
-  for(var i=0;i<ks.length;i++){var o=insByW(r[INS_LIST[ks[i]]]||[])[0]; if(o&&typeof o.nm==='string')return {kind:ks[i],nm:o.nm};}
- }catch(e){}
  return null;}
+/* THE PANEL STARTS BLANK, 26 December, his words: "In the insight panel, shouldn't this start blank unless you select
+   something? And then when you select something, it gives you insight on what you selected." So nothing is picked for a
+   person: the lead reading of round 15 (insDefaultSel, the heaviest saboteur on the Field and the Body) is gone, the Chain
+   waits for a pick too (irChainHtml), and no line says that nothing is selected. */
 /* what the engine is told that only the host knows */
 /* THE PERSON'S OWN WORDS, for the reading, 6 December (R03). insightEvidence
    (engine/insight.js) reads them off the loaded record; this only decides
@@ -559,35 +541,9 @@ function insFit(){
    archetype press takes its own row, and pairs only when that saboteur is running. No row, the safety check on, or a text missing: the reading
    as before. The pair's seat (colour) is ARCH18's. THE LEAN weighs the pair: saboteur weight over saboteur weight plus
    archetype expression, both engine figures, no number drawn, and no bar when either is missing. */
-/* THE PAIR'S MARKS, 25 December. Owner: "where it says Warrior Micromanager, we want to use the symbolic icons with the
-   monochromatic colors ... Right now these are all gold, which is not what we're doing." One drawing each for the twelve
-   archetypes (a saboteur wears its sign, SAB_SIGN), in the rail's own way (RAIL_ART): one hue in three tones, a light body, a
-   middle weight, a deep line. Each is the act and not a portrait: [light fill, middle fill, deep line], a 24 box */
-var PAIR_ART={
-/* the shield that is already moving forward */
-Warrior:['M12 2.8l7.6 2.7v5.8c0 4.8-3.2 8-7.6 9.9-4.4-1.9-7.6-5.1-7.6-9.9V5.5z','M12 2.8l7.6 2.7v5.8c0 4.8-3.2 8-7.6 9.9z','M12 2.8l7.6 2.7v5.8c0 4.8-3.2 8-7.6 9.9-4.4-1.9-7.6-5.1-7.6-9.9V5.5zM8.3 13.4L12 9.7l3.7 3.7'],
-/* the open book, read before anything is done */
-Sage:['M12 6.4C9.8 4.9 6.8 4.3 3 4.6v13.6c3.8-.3 6.8.3 9 1.8z','M12 6.4c2.2-1.5 5.2-2.1 9-1.8v13.6c-3.8-.3-6.8.3-9 1.8z','M12 6.4C9.8 4.9 6.8 4.3 3 4.6v13.6c3.8-.3 6.8.3 9 1.8 2.2-1.5 5.2-2.1 9-1.8V4.6c-3.8-.3-6.8.3-9 1.8zM12 6.4V20'],
-/* the whole, broken along a line of their own */
-Rebel:['M10.6 2.6a8.2 8.2 0 0 0 0 16.4z','M13.4 5a8.2 8.2 0 0 1 0 16.4z','M10.6 2.6a8.2 8.2 0 0 0 0 16.4zM13.4 5a8.2 8.2 0 0 1 0 16.4z'],
-/* the heart, held in a hand */
-Caregiver:['M12 14.6C8 12 5.9 9.9 5.9 7.3A3.3 3.3 0 0 1 12 5.7a3.3 3.3 0 0 1 6.1 1.6c0 2.6-2.1 4.7-6.1 7.3z','M12 5.7a3.3 3.3 0 0 1 6.1 1.6c0 2.6-2.1 4.7-6.1 7.3z','M12 14.6C8 12 5.9 9.9 5.9 7.3A3.3 3.3 0 0 1 12 5.7a3.3 3.3 0 0 1 6.1 1.6c0 2.6-2.1 4.7-6.1 7.3zM3 12.6c.6 5 4.3 8.2 9 8.2s8.4-3.2 9-8.2'],
-/* the thing being built, its last face going on */
-Creator:['M12 1.8l7.6 4.1L12 10 4.4 5.9z','M4.4 10.2l7.6 4.1v7.9l-7.6-4.1z','M12 1.8l7.6 4.1L12 10 4.4 5.9zM4.4 10.2l7.6 4.1v7.9l-7.6-4.1zM19.6 10.2L12 14.3v7.9l7.6-4.1z'],
-/* move one, and the rest go */
-Magician:['M12.4 19.6L17.9 7.2L15.2 6L9.7 18.4zM21 19.6L21 6L18 6L18 19.6z','M5.2 19.6L15 10.2L12.9 8L3.1 17.4z','M5.2 19.6L15 10.2L12.9 8L3.1 17.4zM12.4 19.6L17.9 7.2L15.2 6L9.7 18.4zM21 19.6L21 6L18 6L18 19.6zM2 22h20'],
-/* the crown, with its weight in the band */
-Ruler:['M3 7l4.6 4L12 4l4.4 7L21 7l-1.7 9.4H4.7z','M4.7 16.4h14.6v3.8H4.7z','M3 7l4.6 4L12 4l4.4 7L21 7l-1.7 9.4H4.7zM4.7 16.4h14.6v3.8H4.7z'],
-/* the needle, past the ring */
-Explorer:['M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2','M16.6 7.4l-2.7 6.5-3.8-3.8z','M12 3.4a8.6 8.6 0 1 0 0 17.2 8.6 8.6 0 1 0 0-17.2M16.6 7.4l-2.7 6.5-6.5 2.7 2.7-6.5z'],
-/* two, leaning into one */
-Lover:['M12 20.6C6.3 16.9 3 13.6 3 9.4a4.7 4.7 0 0 1 9-2z','M12 7.4a4.7 4.7 0 0 1 9 2c0 4.2-3.3 7.5-9 11.2z','M12 20.6C6.3 16.9 3 13.6 3 9.4a4.7 4.7 0 0 1 9-2 4.7 4.7 0 0 1 9 2c0 4.2-3.3 7.5-9 11.2zM12 7.4v13.2'],
-/* the cap and its bells */
-Jester:['M5 16.4c.3-4.4-.2-6.6-1.9-8.4 3.3-1.2 5.7.4 6.7 3.3.1-2.6.8-4.6 2.2-6.2 1.4 1.6 2.1 3.6 2.2 6.2 1-2.9 3.4-4.5 6.7-3.3-1.7 1.8-2.2 4-1.9 8.4z','M5 16.4c4.4 2 9.6 2 14 0v3.4c-4.4 2-9.6 2-14 0zM2.6 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M12 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M21.4 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3','M5 16.4c.3-4.4-.2-6.6-1.9-8.4 3.3-1.2 5.7.4 6.7 3.3.1-2.6.8-4.6 2.2-6.2 1.4 1.6 2.1 3.6 2.2 6.2 1-2.9 3.4-4.5 6.7-3.3-1.7 1.8-2.2 4-1.9 8.4M5 16.4c4.4 2 9.6 2 14 0v3.4c-4.4 2-9.6 2-14 0zM2.6 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M12 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3M21.4 8.1a1.5 1.5 0 1 0 0 3 1.5 1.5 0 1 0 0-3'],
-/* one of the room */
-Everyman:['M5.6 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M18.4 7.6a2.5 2.5 0 1 0 0 5 2.5 2.5 0 1 0 0-5M1.6 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8zM14.4 19.4c0-3 1.6-4.8 4-4.8s4 1.8 4 4.8z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z','M12 4a3.3 3.3 0 1 0 0 6.6A3.3 3.3 0 1 0 12 4M6.6 19.4c0-4 2.2-6.4 5.4-6.4s5.4 2.4 5.4 6.4z'],
-/* the first light of a clean day */
-Innocent:['M5.6 17a6.4 6.4 0 0 1 12.8 0z','M12 10.6a6.4 6.4 0 0 1 6.4 6.4H12z','M5.6 17a6.4 6.4 0 0 1 12.8 0M2 17h20M6 20.4h12M12 3.4v3.4M4.6 7l2.3 2.3M19.4 7l-2.3 2.3']};
+/* THE PAIR'S MARKS, 26 December. His words: "The icon shaded, hideous. Go back to just the clean line art, please".
+   An archetype wears its own line drawing, ARCH[].ic in the Engine, the one every other page draws; a saboteur its sign,
+   SAB_SIGN. One line, one hue, no fill. */
 /* the colour of the side that is open is its own: an archetype's seat (ARCH), a saboteur's the seat its weight sits in
    (insColFor), never one gold for both. insHzFamily (ui/insharm.js) gives the three tones of that one hue */
 function insPairCol(p,side){return (side==='neg'?insColFor({kind:'sab',nm:p.sab},computeSeen()):seatCol(ARCH[p.i].b))||seatCol(p.seat);}
@@ -595,9 +551,8 @@ function insPairInk(box,side){
  var c=insPairCol(INS_PAIR,side), f=insHzFamily(c)||[c,c,c]; if(!box)return;
  [['--c',c],['--cd',f[0]],['--cm',f[1]],['--cl',f[2]]].forEach(function(v){box.style.setProperty(v[0],v[1]);}); insHzTint(null,c);}
 function insPairMark(p,side){
- if(side==='neg'){var g=sabSign(p.key); return g?'<svg class="ins2-art ins2-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="'+g+'"/></svg>':'';}
- var a=PAIR_ART[p.nm]; if(!a)return '';
- return '<svg class="ins2-art" viewBox="0 0 24 24" aria-hidden="true"><path d="'+a[0]+'"/><path d="'+a[1]+'"/><path d="'+a[2]+'"/></svg>';}
+ var g=side==='neg'?sabSign(p.key):ARCH[p.i].ic;
+ return g?'<svg class="ins2-art ins2-sign" viewBox="0 0 24 24" aria-hidden="true"><path d="'+g+'"/></svg>':'';}
 var INS_SIDE='pos';
 function insPairOf(sel,r,ctx){
  if(!sel||(sel.kind!=='sab'&&sel.kind!=='arch')||(ctx&&ctx.safe)||!r)return null;

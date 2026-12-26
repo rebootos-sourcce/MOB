@@ -62,7 +62,7 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
   /* 25 December, owner: "we want to use the symbolic icons with the monochromatic colors ... Right now these are all gold". Each side its
      own drawing in its own seat's hue, three tones of it, and the pill in the same hue */
   const own=await pg.evaluate(([s,a])=>{const c=insColFor({kind:'sab',nm:s},computeSeen()),d=seatCol(ARCH.find(x=>x.nm===a).b);return {neg:c.toLowerCase(),pos:d.toLowerCase(),negP:insHzFamily(c)[1],posP:insHzFamily(d)[1]};},[sab,arch]);
-  ok(a.hue===own.pos&&b.hue===own.neg&&a.art!==b.art&&new Set(a.tones).size===3&&b.tones.filter(t=>t&&t!=='none').length<=1&&a.pill===own.posP&&b.pill===own.negP,sab+': each side its own symbol, the archetype in three tones, the saboteur one plain line, the pill the same hue, '+JSON.stringify([a.hue,b.hue,own,a.tones,a.pill,b.pill]));
+  ok(a.hue===own.pos&&b.hue===own.neg&&a.art!==b.art&&a.tones.filter(t=>t&&t!=='none').length<=1&&b.tones.filter(t=>t&&t!=='none').length<=1&&a.pill===own.posP&&b.pill===own.negP,sab+': each side its own symbol, each one plain line, no fill, the pill the same hue, '+JSON.stringify([a.hue,b.hue,own,a.tones,a.pill,b.pill]));
   ok(b.pressed==='false,true'&&b.names.join()===sab&&b.beats.join('|')===e.neg.join('|'),sab+': a tap on the saboteur tab names it and says its four beats, '+b.lead);
   await pg.evaluate(()=>render()); ok((await read()).pressed==='false,true',sab+': a repaint keeps the side that was opened');
   await pg.click('#insight .ins2-pos'); const c=await read();
@@ -96,7 +96,7 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
  ok([15*1.07,19*1.07,19*1.07,17].every((px,i)=>Math.abs(scale[i]-px)<0.01),'the block text takes the rail scale at 1920, '+JSON.stringify(scale));
  const say=()=>pg.evaluate(()=>{const keep=[stkSaySpeak,fieldSayRead],got=[]; stkSaySpeak=c=>got.push(c.join(' ')); fieldSayRead=()=>computeSeen();
   STK_SAY.fsel=insSelNow(); STK_SAY.mode=''; fieldSayGo(0,true); stkSaySpeak=keep[0]; fieldSayRead=keep[1]; STK_SAY.fsel=null;
-  return {said:got.join(' ').replace(/\s+/g,' '),shown:[...document.querySelectorAll('#insight .ins2-txt p:not(.ins2-own)')].map(p=>p.textContent).join(' ').replace(/\s+/g,' ')};});
+  return {said:got.join(' ').replace(/\s+/g,' ').replace(/^This is [^.]{1,40}, an example\. /,''),shown:[...document.querySelectorAll('#insight .ins2-txt p:not(.ins2-own)')].map(p=>p.textContent).join(' ').replace(/\s+/g,' ')};});
  for(const [from,go] of [['an archetype press',null],['a saboteur press','Micromanager']]){
   if(go)await pg.evaluate(n=>pick(n),go);
   for(const side of ['pos','neg']){
@@ -115,7 +115,7 @@ let P=0,F=0; const ok=(c,m)=>{if(c)P++; else{F++; console.log('  FAIL  '+m);}};
  const own=await pg.evaluate(()=>{const keep=insPairOwn;insPairOwn=()=>'You wrote: "I redid it myself."';pick('Micromanager');document.querySelector('#insight .ins2-neg').click();
   const o={p:(document.querySelector('.ins2-txt p')||{}).className,said:insPairPages(insSelNow(),computeSeen())[0].paras[0].segs[0].text};insPairOwn=keep;return o;});
  ok(own.p==='ins2-own'&&!/redid it myself/.test(own.said),'their own entry comes first on the page and is not spoken, '+JSON.stringify(own).slice(0,160));
- const drawn=await pg.evaluate(()=>{const v=Object.values(PAIR_ART);return {n:v.length,uniq:new Set(v.map(x=>x[2])).size,miss:Object.keys(SEAQ_SAY.arch).filter(k=>!PAIR_ART[k]||PAIR_ART[k].length!==3)};});
+ const drawn=await pg.evaluate(()=>{return {n:ARCH.length,uniq:new Set(ARCH.map(x=>x.ic)).size,miss:Object.keys(SEAQ_SAY.arch).filter(k=>!ARCH.some(a=>a.nm===k&&a.ic))};});
  ok(drawn.uniq===drawn.n&&!drawn.miss.length,'every archetype with a reading has its own drawing, '+JSON.stringify(drawn));
  /* THE SABOTEUR SIGNS, 25 December: one table in the Engine, every saboteur in it, no two alike, and Insight and
     Achievements draw the very same line. His words: "They're not symbolically meaningful." */

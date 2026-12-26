@@ -2405,7 +2405,7 @@ function bmHubRefresh(r){
     walks it to its addresses exactly as it walks the tiers under it. */
  [['cx','cxs'],['hy','hys'],['sup','sups']].forEach(function(t){var k=t[0];
   var list=((r&&!r.unread&&r[t[1]])||[]).slice().sort(function(a,b){return b.w-a.w;});
-  var want=BM.ov.on[k]?list.slice(0,BMSABMAX):[];
+  var want=BM.ov.on[k]?list:[];   /* every one of the level, 25 December: the old cap of eight came back with the restore of 627edab34 */
   if(held&&held.kind===k)list.forEach(function(o){if(o.nm===held.nm&&want.indexOf(o)<0)want.push(o);});
   want.forEach(function(o){
    var pl=[];leaves(o).forEach(function(n){(BMG.byId[n.i]||[]).forEach(function(p){if(pl.indexOf(p)<0)pl.push(p);});});

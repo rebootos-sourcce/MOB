@@ -263,7 +263,11 @@ var LAWS13=(function(){
   /* it plays when it is seen, which on a phone may be after a scroll */
   st.want=quiet()?'':'solo'; st.vis=false; watch(); if(!window.IntersectionObserver)run('solo');}
  function again(){ if(st.mode==='flow'){rest(); return;} st.vis=true; run('solo');}
- return {mount:mount, toggle:toggle, again:again, moving:function(){return moving;},
+ /* the thirteen into another canvas, for the page card: before the first
+    second, or held still, the first law's own still */
+ function film(c){ if(!make())return null; var x=c.getContext('2d');
+  return function(t){ if(t<0||quiet()){art.still(x,0); return;} art.draw(x,Math.floor(t/art.len)%art.n,t%art.len,true); }; }
+ return {mount:mount, toggle:toggle, again:again, film:film, moving:function(){return moving;},
   /* what the test reads */
   state:function(){return {n:st.n,mode:st.mode,timer:!!st.raf};},
   art:make};

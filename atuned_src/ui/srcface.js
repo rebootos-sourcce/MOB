@@ -1614,6 +1614,8 @@
   if(RIMON){ const ik=rimInk(), kk=Math.min(1.25,Rf/276), e1=Rf*RIM_R1, e2=Rf*RIM_R2, ca1=ta*lensE;
    ctx.lineCap='butt';
    ctx.beginPath(); ctx.arc(cx,cy,e1,0,TAU); ctx.strokeStyle=`rgba(${ik},${(0.27+0.2*VX.tick)*ca1})`; ctx.lineWidth=Math.max(0.75,0.8*kk); ctx.stroke();
+   /* green while a quest waits (ui/questring.js), and it does not move */
+   if(typeof QRING!=='undefined'&&QRING.on){ctx.beginPath(); ctx.arc(cx,cy,e1,0,TAU); ctx.strokeStyle=`rgba(47,181,132,${ca1})`; ctx.lineWidth=Math.max(3,3*kk); ctx.stroke();}
    ctx.beginPath(); ctx.arc(cx,cy,e2,0,TAU); ctx.strokeStyle=`rgba(${ik},${0.16*ca1})`; ctx.lineWidth=Math.max(0.7,0.7*kk); ctx.stroke();
    for(let pass=0;pass<2;pass++){ ctx.beginPath();
     for(let i=0;i<RIM_N;i++){ const lg=i%10===0; if((pass===1)!==lg) continue; const an=-PI/2+i*TAU/RIM_N, c0=Math.cos(an), s0=Math.sin(an), r0=Rf*RIM_T0, r1=Rf*(lg?RIM_T2:RIM_T1);

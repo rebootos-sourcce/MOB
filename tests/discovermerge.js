@@ -51,8 +51,8 @@ const own = p => p.evaluate(() => { loadP(0); setTab(TAB.REFLECT); render(); });
     console.log('\n=== the columns ===');
     await own(p);
     const L = await box(p, '#imprl'), R = await box(p, '#impsr'), C = await box(p, '#impsl');
-    ok(Math.abs(L.w - 323) <= 1 && Math.abs(R.w - 323) <= 1 && Math.abs((C.x - L.x - L.w) - (R.x - C.x - C.w)) <= 1,
-      'left and right are 323 and the two gutters match: ' + [L.w, C.w, R.w].map(Math.round));
+    ok(Math.abs(L.w - 371) <= 1 && Math.abs(R.w - 371) <= 1 && Math.abs((C.x - L.x - L.w) - (R.x - C.x - C.w)) <= 1,
+      'left and right are 371 and the two gutters match: ' + [L.w, C.w, R.w].map(Math.round));
     const rows = await p.evaluate(() => [...document.querySelectorAll('#impsw [data-impsw], #imprail .ir-views [data-ig]')].map(e => { const r = e.getBoundingClientRect(); return [r.x | 0, r.width | 0, r.height | 0, r.y]; }));
     ok(rows.length === 8 && rows.every(r => r[0] === rows[0][0] && r[1] === rows[0][1] && r[2] === rows[0][2]) && rows[1][3] > rows[0][3],
       'Bank, Vault and the six views are eight rows of one size, Bank over Vault: ' + JSON.stringify(rows));
@@ -63,6 +63,23 @@ const own = p => p.evaluate(() => { loadP(0); setTab(TAB.REFLECT); render(); });
     ok(await vis(p, '#imprail [data-ig="cx"]') && await vis(p, '#imprail [data-ig="sup"]'), 'Saboteur opens the three complexes');
     await p.click('#imprail [data-ig="story"]');
     ok((await vis(p, '#strpace')) && (await vis(p, '#strdose')) && !(await p.$('#strsetb')), 'the run\'s settings stand open, with no Settings button');
+    /* 26 December, the owner: "When I click on bank, story, hub, nothing in my center column changes." */
+    console.log('\n=== every row in the left panel moves the middle ===');
+    const mid = () => p.evaluate(() => { const v = ['imp', 'impvault'].filter(i => !document.getElementById(i).hidden); const e = document.getElementById(v[0]), r = e.getBoundingClientRect(), b = document.querySelector('.imps-l').getBoundingClientRect(); return { up: v.join(), t: e.innerText.replace(/\s+/g, ' ').trim(), seen: r.top >= b.top - 1 && r.top < b.bottom - 40 }; });
+    for (const who of ['own', 'empty', 'example']) {
+      if (who === 'empty') await p.evaluate(() => { const e = CURP.story; window.__st = e; CURP.story = Object.assign({}, e, { entries: [] }); impRender(); });
+      if (who === 'example') await p.evaluate(() => { CURP.story = window.__st; loadP(8); setTab(TAB.IMPRINTS); });
+      const seen = [];
+      for (const g of ['band', 'charge', 'sab', 'story']) {
+        await p.click('#impsw [data-impsw="vault"]'); const v = await mid();
+        await p.click('#imprail [data-ig="' + g + '"]'); const m = await mid(); seen.push(m.t);
+        ok(v.up === 'impvault' && m.up === 'imp' && m.seen && m.t !== v.t, who + ': from the vault, ' + g + ' brings the bank back: ' + JSON.stringify([v.up, m.up, m.seen]));
+      }
+      if (who !== 'own') ok(new Set(seen).size === seen.length, who + ': and each view reads differently');
+      await p.click('#imprail [data-ig="charge"]'); await p.click('#impsw [data-impsw="bank"]');
+      ok((await mid()).t === seen[3] && await p.evaluate(() => IMP_GROUP === 'story'), who + ': Bank goes back to the sentences');
+    }
+    await own(p); await p.waitForTimeout(900); /* the page's own arrival settles first */
     const rs = await box(p, '#strel'), sc = await box(p, '#mjsched');
     ok(await p.evaluate(() => !document.querySelector('#strel #strsch') && !!document.querySelector('#mjsched #strsch')) && sc.y - (rs.y + rs.h) >= 20 && sc.y + sc.h <= 1000 && (await vis(p, '#strstime')),
       'the schedule has a card of its own under Release, clear of it, open and on screen: ' + [rs.y + rs.h, sc.y, sc.y + sc.h].map(Math.round));

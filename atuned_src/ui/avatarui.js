@@ -177,14 +177,9 @@ var AV_AREAS=[
 var AV_OF={}; AV_AREAS.forEach(function(x){AV_OF[x.b]=x;});
 var AV_THE={Crown:'the crown','3rd Eye':'the third eye',Throat:'the throat',Heart:'the heart',
  Solar:'the solar plexus',Sacral:'the sacral',Root:'the root'};
-var AV_IC={
- ground:'<path d="M4 11.5L12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/><path d="M10.5 19v-4.5h3V19"/>',
- pleasure:'<path d="M3 9.5c2-2.6 4-2.6 6 0s4 2.6 6 0 4-2.6 6 0"/><path d="M3 15c2-2.6 4-2.6 6 0s4 2.6 6 0 4-2.6 6 0"/>',
- drive:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
- love:'<path d="M12 19.5s-7.5-4.4-7.5-9.7A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 2.2c0 5.3-7.5 9.7-7.5 9.7z"/>',
- voice:'<path d="M4.5 5.5h15v10h-9l-4.5 3.5v-3.5h-1.5z"/><path d="M8.5 10.5h7"/>',
- clarity:'<path d="M2.5 12s3.6-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.6 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
- meaning:'<path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z"/>',
+/* the seven points wear the Body's own marks (SEATGLYPH, engine/data/canon.js), 26 December: one mark a seat on every page */
+var AV_IC={ground:SEATGLYPH.Root, pleasure:SEATGLYPH.Sacral, drive:SEATGLYPH.Solar, love:SEATGLYPH.Heart, voice:SEATGLYPH.Throat,
+ clarity:SEATGLYPH['3rd Eye'], meaning:SEATGLYPH.Crown,
  person:'<circle cx="12" cy="7" r="3.4"/><path d="M4.5 21c0-4.6 3.4-7.8 7.5-7.8s7.5 3.2 7.5 7.8"/>'};
 /* the tick, the pin and the cycle glyph, stroked like every icon here */
 var AV_OK='<path d="M5 12.5l4.5 4.5L19 7.5"/>';

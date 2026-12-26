@@ -406,14 +406,10 @@ function setTab(i){
  var lit=tabLit(i);
  document.querySelectorAll('.tabtop').forEach(function(x){
   x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===lit);});
- /* the folded bar on a phone names the surface, GF. Settings has no tab of
-    its own, so the folded bar says the button that opened it. */
- var nn=$('navnow');
- if(nn){var nT=TABDEF.filter(function(T){return T.k===lit;})[0];
-  nn.textContent=nT?nT.nm:(i===TAB.SETTINGS?'Profile':nn.textContent);}
  secPaint(i);
  /* the Quick item is a menu entry, not a section, so secPaint does not light it */
  var qkb=$('quickgo'); if(qkb)qkb.setAttribute('aria-pressed',String(i===TAB.QUICK));
+ phNavPaint();
  if(i===TAB.QUICK&&typeof qpgRender==='function')qpgRender();
  /* THE RAIL OPENS WHAT THE SURFACE IS ABOUT.
 
@@ -615,8 +611,7 @@ function tabLitPaint(){
  var k=tabLit(S.tab);
  document.querySelectorAll('.tabtop').forEach(function(x){
   x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===k);});
- var nn=$('navnow');
- if(nn){var nT=TABDEF.filter(function(T){return T.k===k;})[0]; if(nT)nn.textContent=nT.nm;}
+ phNavPaint();
  /* Story and Journal are one integer, so the lit door moves without secPaint */
  if(typeof NavPour!=='undefined')NavPour.sync();}
 /* ---- THE FIRST TIER, KC and KM in TASKS.md ----
@@ -638,17 +633,29 @@ function secPaint(i){
  if(sec){SEC_LAST[sec]=TABREAL(i); if(top)top.setAttribute('data-sec',sec);}
  document.querySelectorAll('#secbar .secb').forEach(function(b){
   b.setAttribute('aria-pressed',b.getAttribute('data-sec')===sec);});
- /* A SECTION THAT IS ITS OWN DOOR IS NAMED ONCE, 23 October. The folded bar
-    on a phone reads the section quietly, then the surface in the pressed
-    tab's accent. Discover's surface is the section (door:'section',
-    engine/core.js), so its word goes in the surface's slot, where it reads
-    as the place a person is on, and the quiet slot is left empty rather than
-    printing Discover twice. head.html takes the empty slot out of the row. */
- var ns=$('navsec'); if(ns){var e=SECTIONS.filter(function(x){return x.k===sec;})[0];
-  var own=TABDEF.filter(function(T){return T.k===TABREAL(i);})[0];
-  ns.textContent=(e&&!(own&&own.door==='section'))?e.nm:'';}
  secAlign();
+ phNavPaint();
  if(typeof NavPour!=='undefined')NavPour.sync();}
+/* THE CHOSEN DOOR SAYS SO, AND THE PHONE'S SLIM ROW FOLLOWS IT, 26 December.
+   aria-current is written beside every pressed state. data-sub on the bar is
+   what shows the phone's second row (shell/head.html): only where the chosen
+   section has more than one page, so Flow, Quick, Settings and Clients show
+   none. A row too long for the screen, Embody's five, is scrolled sideways
+   until the chosen page is in it; the page itself never moves. */
+function phNavPaint(){
+ var top=document.querySelector('.top'), bar=$('tabbar'); if(!top||!bar)return;
+ var sec=SECOF(S.tab);
+ top.setAttribute('data-sub',sec&&TABDEF.filter(function(T){return T.sec===sec;}).length>1?'1':'0');
+ document.querySelectorAll('#secbar .secb,#quickgo,#tabbar .tabtop').forEach(function(b){
+  if(b.getAttribute('aria-pressed')==='true')b.setAttribute('aria-current','page');
+  else b.removeAttribute('aria-current');});
+ if(!window.matchMedia||!matchMedia('(max-width:720px)').matches)return;
+ var on=bar.querySelector('.tabtop[aria-pressed="true"]');
+ /* to the middle, so it lands clear of the fades and in the same place
+    however the row was last left; the first and last stop at their end */
+ if(on&&on.offsetWidth){var a=on.getBoundingClientRect(), r=bar.getBoundingClientRect();
+  bar.scrollLeft+=(a.left+a.width/2)-(r.left+r.width/2);}
+ paintTabEdge();}
 /* THE SECOND TIER STARTS UNDER THE FIRST, LETTER ON LETTER. KT, his words:
    "they start pixel for pixel, directly underneath like text-wise, font-wise,
    name-wise. Underneath the primary navigations. First letter as well. so
@@ -707,6 +714,8 @@ function secGo(sec){
   setTab(TAB.QUICK);
   var q=$('qpg-text'); if(q&&q.offsetParent)q.focus();});
  atuResize(secAlign);
+ atuResize(phNavPaint);
+ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(phNavPaint);
  sb.addEventListener('transitionend',function(e){if(e.propertyName==='max-width')secAlign();});
  var fold=$('tabnames'); if(fold)fold.addEventListener('change',secAlign);
  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(secAlign);
@@ -739,7 +748,8 @@ function secGo(sec){
   else set(!wrap.classList.contains('open'));});
  q.addEventListener('keydown',function(e){
   if(e.key==='Enter'){e.preventDefault();go();}
-  else if(e.key==='Escape'){e.stopPropagation();q.value='';set(false);btn.focus();}});
+  else if(e.key==='Escape'){e.stopPropagation();q.value='';set(false);
+   var back=btn.offsetParent?btn:$('profbtn'); if(back)back.focus();}});
  q.addEventListener('blur',function(){
   setTimeout(function(){if(!q.value.trim()&&document.activeElement!==btn)set(false);},120);});}());
 /* measured once the strip exists, and again whenever the window changes */
@@ -799,22 +809,6 @@ function setLighting(k,boot){
     S.theme, so this repaints only when something moved). */
  if(S.tab===TAB.INTAKE&&typeof avRefresh==='function')avRefresh();
  if(!boot&&moved&&!lightKeep(k))status('This browser would not keep the choice. It lasts until you close the page.','fail');}
-/* ---- THE MAIN MENU ON A PHONE, GF in TASKS.md ----
-   The folded bar opens and closes the tabs and the lighting under them, the
-   class on .top is the whole state, and the head.html rules under the phone
-   width read it. A tab chosen closes it, because the surface it opens is the
-   thing a person wanted and the menu is in its way; a lighting chosen closes
-   it for the reason the bar's own lighting menu does, the result is behind
-   it. Escape closes it too, the same as every other menu here. */
-(function(){
- var top=document.querySelector('.top'), tog=$('navtog'), bar=$('tabbar');
- if(!top||!tog||!bar)return;
- function set(open){top.classList.toggle('navopen',open);
-  tog.setAttribute('aria-expanded',open?'true':'false');}
- tog.addEventListener('click',function(){set(!top.classList.contains('navopen'));});
- bar.addEventListener('click',function(e){if(e.target.closest('[data-tabk]'))set(false);});
-  document.addEventListener('keydown',function(e){
-  if(e.key==='Escape'&&top.classList.contains('navopen')){set(false);tog.focus();}});})();
 /* ---- THE WORDMARK GOES HOME ----
    Home is where the app opens on the owner's ruling, and it is what clicking
    the name of the product asks for. It was the Field while the app opened
@@ -1724,7 +1718,8 @@ function uniHandBack(){
 function paintTabEdge(){
  var t=document.getElementById('tabbar'); if(!t)return;
  var more=t.scrollWidth-t.clientWidth-t.scrollLeft>2;
- t.setAttribute('data-end',more?'0':'1');}
+ t.setAttribute('data-end',more?'0':'1');
+ t.setAttribute('data-start',t.scrollLeft>2?'0':'1');}
 (function(){
  var t=document.getElementById('tabbar');
  if(t)t.addEventListener('scroll',paintTabEdge);

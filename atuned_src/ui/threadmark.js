@@ -39,7 +39,7 @@ function thrMarkPaint(){
    if(getComputedStyle(b).position==='static')b.style.position='relative';
    b.insertAdjacentHTML('beforeend','<svg class="thrm" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path pathLength="100" d="M2 13C7 13 13 9 12.5 5.500C12 2 7 3 8 6.500C8.800 9.200 12 9.500 14.500 8"/></svg>');}});}
 var THRM_T=0;
-function thrMarkSoon(){clearTimeout(THRM_T); THRM_T=setTimeout(thrMarkPaint,0);}
+function thrMarkSoon(){clearTimeout(THRM_T); THRM_T=setTimeout(function(){thrMarkPaint(); questRingPaint();},0);}
 function thrMarkOpen(){
  var row=thrMarkRow(); if(!row)return false;
  setTab(TAB.STORY); if(typeof stHello==='function')stHello();

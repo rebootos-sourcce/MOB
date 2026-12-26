@@ -58,7 +58,7 @@ var QST_CSS=[
  '.qst-w .qst-l .btn{min-height:44px;padding:0 16px}',
  '.qst-door{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge);font:500 14px/20px var(--sans,inherit);cursor:pointer}',
  '.qst-door svg{width:22px;height:22px}',
- '.qst-door.qst-wait{box-shadow:0 0 0 2px var(--av-wait,#E05A54)}',
+ '.qst-door.qst-wait{box-shadow:0 0 0 2px #2FB584}',
  'html body.tab-intake #avrail[data-avmode="quest"] .avr-lays,html body.tab-intake #avrail[data-avmode="quest"] .avr-seats,html body.tab-intake #avrail[data-avmode="quest"] :is(.avr-grp,.avr-brs){display:none!important}',
  '.qst-rail{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10)}',
  '.qst-rail>.qst-p{padding:16px 0}',
@@ -223,7 +223,7 @@ function questAskOn(){return avOwn()&&questCalm()&&!primaryTwo(CURP).from&&archS
 function questAskHTML(){
  var i=QST.ask.length, d=QST.val;
  return '<div class="qst-as"><p class="qst-n" style="margin:0">'+(i+1)+' of '+ARCH_ASK.length+'</p><p id="qst-asq" aria-live="polite">'+esc(ARCH_ASK[i])+'</p>'
-  +'<div><input type="range" id="qst-asr" min="0" max="10" step="1" value="'+(d===null?5:d)+'" aria-labelledby="qst-asq" aria-valuetext="'+(d===null?'Not answered':d+' of 10')+'">'
+  +'<div><input type="range" id="qst-asr" min="0" max="10" step="1" value="'+(d===null?5:d)+'" aria-labelledby="qst-asq" aria-valuetext="'+(d===null?'Not answered':String(d))+'">'
   +'<div class="qst-e"><span>Never</span><span>Sometimes</span><span>Always</span></div></div>'
   +'<div class="qst-b"><button type="button" class="btn" data-qask="'+(i?'back':'stop')+'">'+(i?'Back':'Not now')+'</button>'
   +'<button type="button" class="btn pri" data-qask="next"'+(d===null?' disabled':'')+'>'+(i<ARCH_ASK.length-1?'Next':'Finish')+'</button></div></div>';}
@@ -277,7 +277,7 @@ function questRail(){
  if(!old){old=document.createElement('div'); old.className='qst-rail'; old.id='qstrail'; el.appendChild(old);
   old.addEventListener('input',function(e){
    if(e.target.id!=='qst-asr')return;
-   QST.val=+e.target.value; e.target.setAttribute('aria-valuetext',QST.val+' of 10'); old.querySelector('[data-qask="next"]').disabled=false;});
+   QST.val=+e.target.value; e.target.setAttribute('aria-valuetext',String(QST.val)); old.querySelector('[data-qask="next"]').disabled=false;});
   old.addEventListener('click',function(e){
    var k=e.target.closest&&e.target.closest('[data-qask]'); if(k){questAskGo(k.dataset.qask); return;}
    var b=e.target.closest&&e.target.closest('[data-qarch]'); if(!b)return;

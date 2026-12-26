@@ -9,8 +9,9 @@
    picture's own business, so one may draw five separate windows and another
    one scene across all five: frame() is handed the whole field.
    A picture is registered by name and built the first time it is drawn, so
-   fourteen of them cost nothing at start. A finished picture may also rest on
-   a slow loop (loop(seconds)); that is off until the owner says yes.
+   fourteen of them cost nothing at start. A finished one takes one turn when
+   it is first seen and then holds still, unless a mouse or the keyboard is on
+   it (26 December).
    A picture that has no drawing yet keeps the glyph it had. Nothing here
    reads or writes the record; the level is handed in.
    ============================================================ */
@@ -36,89 +37,168 @@ var BADGEART=(function(){
 
  var pics={}, later={};
  function get(id){return pics[id]||(later[id]?(pics[id]=later[id].make()):null);}
- /* THE REST LOOP'S SWITCH, off until the owner answers */
- var LOOP_ON=false;
  function use(x){g=x; return x;}
  var kit={mixc:mixc,A:A,cl:cl,bez:bez,EOUT:EOUT,EMOVE:EMOVE,rnd:rnd,path:path,disc:disc,ring:ring,glow:glow,track:track,use:use};
  /* a phone is drawn smaller: a frame of the story cost about 22 ms here at
     1600 wide, and a phone has a third of the pixels to show and less to
     draw them with */
  var SMALL=window.innerWidth<=600, W=SMALL?960:1600, H=SMALL?336:560, STEP=1000/30;
- /* ONE CANVAS PER BANNER, KEPT, AND ONE THING MOVING. The Achievements page
-    rewrites its whole markup on every press, and a canvas made there would be
-    drawn again each time and would drop a story in the middle. The nodes live
-    here and are moved into the new markup. A banner at rest is a still, drawn
-    once when it first comes near the screen; one player moves one of them. */
- var C={}, P={e:null,t0:0,mode:'',raf:0,last:0};
+ /* ONE CANVAS PER BADGE, KEPT. The Achievements page rewrites its whole
+    markup on every press, and a canvas made there would be drawn again each
+    time and would drop a story in the middle. The nodes live here and are
+    moved into the new markup.
+
+    A FINISHED BADGE PLAYS ONCE AND FREEZES, 26 December: "Plays once and
+    freezes unless a person's mouse is over it." Under the mouse or the
+    keyboard it plays again and again, and when they leave it runs on to its
+    finished picture. Only one thing on screen ever moved before, so fourteen
+    finished banners never showed their pictures move unless pressed. Now
+    each has its own clock and one frame loop draws whoever is due, stopping
+    when the frame's time is spent, so a full page slows the drawing and not
+    the person. */
+ var C={}, L=[], raf=0, pressed='', turn=0, lastStart=0;
+ var FADE=.4, TILE_LEN=1.4, GAP=160, SPEND=9;
+ /* how many may start by themselves at once: a banner frame is far dearer
+    than a small one */
+ var CAP={big:1, tile:4}, prev=0, hold=0, drew=false;
+ function still_(){return typeof rbStill==='function'&&rbStill();}
  /* at the canvas's own size: the card is square, and painting it at a
     banner's 1600 showed one corner of the picture, blown up */
- function paint(e,state){e.pic.frame(e.canvas.getContext('2d'),e.canvas.width,e.canvas.height,state);}
- function still_(){return typeof rbStill==='function'&&rbStill();}
- function still(e){paint(e,e.pic.level(e.lv)); e.drawn=true;}
- /* what the banner shows t seconds after its show began, or null when done */
+ function paint(e,state){
+  var x=e.canvas.getContext('2d'), k=e.canvas.width/e.w;
+  x.setTransform(k,0,0,k,0,0); e.pic.frame(x,e.w,e.h,state); x.setTransform(1,0,0,1,0,0);}
+ function size(c,w,h){if(c.width!==w||c.height!==h){c.width=w; c.height=h;}}
+ /* A MOVING BANNER IS DRAWN AT THE SIZE IT IS SHOWN. It is kept at 1600 and
+    shown at about 330, and with 85 finished on a slowed machine the frames
+    took 130 ms. The same composition, fewer dots; the still is full size */
+ function playSize(e){
+  if(e.tile||e.pic.single)return;
+  var w=Math.min(e.w,Math.max(480,Math.round((e.canvas.clientWidth||e.w)*Math.min(2,window.devicePixelRatio||1))));
+  size(e.canvas,w,Math.round(w*e.h/e.w));}
+ function done_(e){return e.lv>=5;}
+ /* one window at tile size: the newest earned, else the first, dim */
+ function drawTile(c,pic,d,lv,state,flags){
+  var r=Math.min(3,window.devicePixelRatio||1), x;
+  c.width=c.height=Math.round(d*r); x=c.getContext('2d'); x.setTransform(r,0,0,r,0,0);
+  if(pic.single){pic.c=flags||null; pic.small(x,d/2,d/2,d,state||'later'); return;}
+  lv=Math.max(0,Math.min(5,lv|0));
+  pic.small(x,lv?lv-1:0,d/2,d/2,d,state==='later'||!lv?(state==='later'?'later':'next'):'lit');}
+ function still(e){
+  if(!e.tile)size(e.canvas,e.w,e.h);
+  if(e.tile)drawTile(e.canvas,e.pic,e.d,e.lv,e.st,e.flags); else paint(e,e.pic.level(e.lv));
+  e.drawn=true;}
+ function copy(src){var c=document.createElement('canvas'); c.width=src.width; c.height=src.height; c.getContext('2d').drawImage(src,0,0); return c;}
+ /* what a banner shows t seconds after its show began, or null when done */
  function at(e,t){
-  /* a frame's own timestamp can be a little before the moment the show was
-     started, and a time under nought asked for piece minus one, which threw
-     inside a gradient and left the picture frozen */
-  t=Math.max(0,t);
-  var n=e.lv-e.from, i;
-  if(P.mode==='land'){
-   i=Math.floor(t/e.pic.land);
+  if(e.mode==='land'){
+   var n=e.lv-e.from, i=Math.floor(t/e.pic.land);
    if(i<n)return e.pic.landing(e.from+i,t-i*e.pic.land);
    t-=n*e.pic.land;
    if(e.lv<5)return null;
   }
-  return t<e.pic.len?e.pic.story(Math.max(0,t)):null;}
- function stop(){
-  if(P.raf)cancelAnimationFrame(P.raf); P.raf=0;
+  return t<e.pic.len?e.pic.story(t):null;}
+ /* one frame t seconds in; false when the show is over. A small badge's
+    drawing has no motion of its own, so its turn is the light going round
+    it, dim to lit */
+ function frame(e,t){
+  var x=e.canvas.getContext('2d'), w=e.canvas.width, h=e.canvas.height;
+  if(e.tile){
+   if(t>=TILE_LEN)return false;
+   x.save(); x.setTransform(1,0,0,1,0,0); x.clearRect(0,0,w,h); x.drawImage(e.dim,0,0);
+   x.beginPath(); x.moveTo(w/2,h/2); x.arc(w/2,h/2,w,-Math.PI/2,-Math.PI/2+TAU*EMOVE(t/TILE_LEN)); x.closePath(); x.clip();
+   x.clearRect(0,0,w,h); x.drawImage(e.lit,0,0); x.restore();
+  } else {
+   var s=at(e,t); if(!s)return false; paint(e,s);}
+  /* the picture it was showing fades off the start, so beginning again is
+     never a cut */
+  if(e.snap){
+   if(t<FADE){x.save(); x.setTransform(1,0,0,1,0,0); x.globalAlpha=1-t/FADE; x.drawImage(e.snap,0,0,w,h); x.restore();}
+   else e.snap=null;}
+  return true;}
+ function halt(e){
+  var i=L.indexOf(e); if(i>=0)L.splice(i,1);
   /* cut off or finished, a landing has been shown: it does not queue again */
-  if(P.mode==='land'&&P.e)P.e.from=P.e.lv;
-  P.mode='';}
- /* the loop draws only while its banner can be seen: off screen or in a
-    hidden tab the one timer is dropped, and coming back takes it up again */
- function kick(){ if(P.mode==='loop'&&!P.raf&&P.e.vis&&!document.hidden)P.raf=requestAnimationFrame(tick); }
- function rest(){
-  stop(); var e=P.e; if(!e)return; still(e);
-  if(LOOP_ON&&e.lv>=5&&e.pic.loop&&!still_()){P.mode='loop'; P.t0=performance.now(); P.last=0; kick();}}
- /* a level earned by a press lands once, when its banner is first seen and
-    nothing else is moving */
- function next(){
-  if(P.mode&&P.mode!=='loop')return;
-  for(var k in C){var e=C[k]; if(e.vis&&e.from<e.lv&&e.canvas.isConnected){run(e,'land'); return;}}}
+  if(e.mode==='land')e.from=e.lv;
+  e.mode=''; e.snap=e.dim=e.lit=null; if(pressed===e.id)pressed='';}
+ function rest(e){halt(e); still(e);}
+ function start(e,mode){
+  if(still_()){e.from=e.lv; e.played=true; rest(e); return;}
+  if(e.tile){
+   e.lit=document.createElement('canvas'); e.dim=document.createElement('canvas');
+   drawTile(e.lit,e.pic,e.d,e.lv,e.st,e.flags); drawTile(e.dim,e.pic,e.d,e.lv,'later',e.flags);}
+  if(!e.drawn){if(mode==='land'){paint(e,e.pic.level(e.from)); e.drawn=true;} else still(e);}
+  e.snap=mode==='land'?null:copy(e.canvas);
+  playSize(e);
+  e.mode=mode; e.played=true; e.t0=performance.now(); e.last=0;
+  if(L.indexOf(e)<0)L.push(e);
+  kick();}
+ function all(){var o=[],k; for(k in C)o.push(C[k]); return o;}
+ /* what has not had its turn and is on screen */
+ function waiting(e){return !e.mode&&!e.played&&e.vis&&e.canvas.isConnected&&(done_(e)||e.from<e.lv);}
+ function queue(now){
+  var list=all().filter(waiting); if(!list.length)return false;
+  if(still_()){list.forEach(function(e){e.from=e.lv; e.played=true; still(e);}); return false;}
+  if(now-lastStart<GAP)return true;
+  var busy={big:0,tile:0}; L.forEach(function(e){busy[e.tile?'tile':'big']++;});
+  var e=list.filter(function(e){return busy[e.tile?'tile':'big']<CAP[e.tile?'tile':'big'];})[0];
+  if(e){lastStart=now; start(e,e.from<e.lv?'land':'story');}
+  return true;}
+ function kick(){if(!raf)raf=requestAnimationFrame(tick);}
  function tick(now){
-  P.raf=0;
-  var e=P.e; if(!P.mode||!e)return;
-  /* off the page, or the page asked for stillness since: end on the picture.
-     Not rest(), which would start the loop again */
-  if(!e.canvas.isConnected||still_()){stop(); still(e); return;}
-  if(P.mode==='loop'){
-   if(!e.vis||document.hidden)return;
+  raf=0;
+  var gap=now-prev; prev=now;
+  /* a frame we drew into made the next one late: the machine is behind, so
+     leave it two frames to itself. The story is on a clock and skips on */
+  if(drew&&gap>45){drew=false; hold=2;}
+  if(hold>0){hold--; kick(); return;}
+  drew=false;
+  var more=queue(now), t0=performance.now(), n=L.length, list=L.slice(), i;
+  for(i=0;i<n;i++){
+   var e=list[(turn+i)%n];
+   if(!e.mode)continue;
+   /* off the page, scrolled away, or stillness asked for since: end on the picture */
+   if(!e.canvas.isConnected||!e.vis||still_()){rest(e); continue;}
    /* never more than thirty frames a second */
-   if(now-P.last>=STEP-2){P.last=now; paint(e,e.pic.loop((now-P.t0)/1000));}
-   P.raf=requestAnimationFrame(tick); return;}
-  if(now-P.last>=STEP-2){
-   P.last=now;
-   var s=at(e,(now-P.t0)/1000);
-   if(!s){rest(); next(); return;}
-   if(e.vis)paint(e,s);}
-  P.raf=requestAnimationFrame(tick);}
- function run(e,mode){
-  if(P.e&&P.e!==e){stop(); still(P.e);} else stop();
-  P.e=e; if(still_()){e.from=e.lv; still(e); return;}
-  if(mode==='land')paint(e,e.pic.level(e.from));
-  P.mode=mode; P.t0=performance.now(); P.last=0; P.raf=requestAnimationFrame(tick);}
+   if(now-e.last<STEP-2)continue;
+   e.last=now; drew=true;
+   /* a frame's own timestamp can be a little before the moment the show was
+      started, and a time under nought asked for piece minus one, which threw
+      inside a gradient and left the picture frozen */
+   if(!frame(e,Math.max(0,(now-e.t0)/1000))){
+    var again=e.over&&done_(e);
+    rest(e); if(again)start(e,'story');}
+   if(performance.now()-t0>SPEND){i++; break;}}
+  turn=n?(turn+i)%n:0;
+  if(L.length||more)kick();}
  function seenNow(e,v){
-  e.vis=v; if(!v)return;
-  if(!e.drawn){ if(e.from<e.lv&&!still_()){paint(e,e.pic.level(e.from)); e.drawn=true;} else {e.from=e.lv; still(e);} }
-  if(e.want){e.want=false; run(e,'story'); return;}
-  kick(); next();}
+  e.vis=v;
+  if(!v){if(e.mode){rest(e);} return;}
+  if(!e.drawn){if(e.from<e.lv&&!still_()){paint(e,e.pic.level(e.from)); e.drawn=true;} else {e.from=e.lv; still(e);}}
+  if(e.want){e.want=false; pressed=e.id; start(e,'story'); return;}
+  kick();}
  var IO=null;
  function watch(e){
   if(!window.IntersectionObserver){seenNow(e,true); return;}
   if(!IO){
-   IO=new IntersectionObserver(function(es){es.forEach(function(x){var e=x.target._bdg; if(e&&C[e.id]===e)seenNow(e,x.isIntersecting);});},{rootMargin:'120px'});
+   IO=new IntersectionObserver(function(es){es.forEach(function(x){var e=x.target._bdg; if(e&&C[e.slot]===e)seenNow(e,x.isIntersecting);});},{rootMargin:'120px'});
    document.addEventListener('visibilitychange',kick);}
   IO.observe(e.canvas);}
+ function drop(e){if(!e)return; if(IO)IO.unobserve(e.canvas); halt(e); delete C[e.slot];}
+ /* the mouse, the keyboard and a finger, on whatever wraps the picture. A
+    finger is left to the press, and so is a mouse click's own focus */
+ function over(e,v){
+  e.over=v&&done_(e)&&!still_();
+  if(e.over&&!e.mode&&e.vis)start(e,'story');}
+ function hover(el,e){
+  if(!el||!e)return;
+  if(el._bdgOver!==e){
+   el._bdgOver=e;
+   el.addEventListener('pointerenter',function(v){if(v.pointerType!=='touch')over(el._bdgOver,true);});
+   el.addEventListener('pointerleave',function(v){if(v.pointerType!=='touch')over(el._bdgOver,false);});
+   el.addEventListener('focus',function(){if(el.matches(':focus-visible'))over(el._bdgOver,true);});
+   el.addEventListener('blur',function(){over(el._bdgOver,false);});}
+  e.over=false;
+  if(el.isConnected&&el.matches(':hover')&&window.matchMedia('(hover:hover)').matches)over(e,true);}
  /* put the picture id into host under the name slot: a banner is its own
     slot, and the card has one. seen is the level this person has already
     watched arrive: the pieces above it land once */
@@ -126,51 +206,63 @@ var BADGEART=(function(){
   var pic=get(id); if(!pic||!host)return false;
   var e=C[slot];
   if(!e||e.key!==key){
-   if(e){ if(IO)IO.unobserve(e.canvas); if(P.e===e){stop(); P.e=null;} }
+   drop(e);
    var c=document.createElement('canvas'); c.width=w; c.height=h; c.className=cls;
    c.setAttribute('data-badge',id); c.setAttribute('data-lv',lv);
-   e=C[slot]={id:slot,key:key,canvas:c,pic:pic,lv:lv,from:seen,vis:false,drawn:false};
+   e=C[slot]={slot:slot,id:slot,key:key,w:w,h:h,canvas:c,pic:pic,lv:lv,from:seen,vis:false,drawn:false,mode:''};
    c._bdg=e; host.appendChild(c); watch(e);}
   else host.appendChild(e.canvas);
-  return true;}
+  return e;}
  function banner(host,key,id,lv,seen){
   lv=Math.max(0,Math.min(5,lv|0)); seen=Math.max(0,Math.min(lv,seen|0));
-  return put(host,id,id,key+':'+lv,lv,seen,W,H,'bdg-c');}
+  var e=put(host,id,id,key+':'+lv,lv,seen,W,H,'bdg-c');
+  if(e)hover(host.closest&&host.closest('button')||host,e);
+  return !!e;}
  /* a single in the opened card, full size. flags: which of the seven seals */
  function card(host,key,id,earned,flags){
   var pic=get(id); if(!pic||!pic.single)return false;
   pic.c=flags||null;
   var lv=earned?5:0;
-  return put(host,'card',id,key+':'+lv+':'+String(flags||''),lv,lv,640,640,'bdg-card');}
- /* a finished banner's story, in place; whatever was moving rests first */
+  var e=put(host,'card',id,key+':'+lv+':'+String(flags||''),lv,lv,640,640,'bdg-card');
+  if(e)hover(e.canvas,e);
+  return !!e;}
+ /* one press, one turn */
  function play(id){var e=C[id]; if(!e||e.lv<5)return false;
+  if(pressed&&pressed!==e.id&&C[pressed])rest(C[pressed]);
   /* on a phone the card is far below the page: its turn waits to be seen
      rather than playing to nobody */
   if(e.id==='card'&&!e.vis){e.want=true; return true;}
-  run(e,'story'); return true;}
- function end(){ if(P.e&&P.mode&&P.mode!=='loop'){rest(); next();} }
- /* one window at tile size: the newest earned, else the first, dim */
+  pressed=e.id; start(e,'story'); return true;}
+ function end(){var e=C[pressed]; if(e){e.over=false; rest(e);} pressed='';}
+ /* a small badge. One that is finished takes its one turn like a banner, so
+    it keeps its canvas across redraws; one that is not is drawn and left */
  function tile(c,id,lv,state,flags){
   var pic=get(id); if(!pic||!c)return;
-  var r=Math.min(3,window.devicePixelRatio||1), d=+c.getAttribute('data-d')||52, x;
-  c.width=c.height=Math.round(d*r); x=c.getContext('2d'); x.setTransform(r,0,0,r,0,0);
-  if(pic.single){pic.c=flags||null; pic.small(x,d/2,d/2,d,state||'later'); return;}
-  lv=Math.max(0,Math.min(5,lv|0));
-  pic.small(x,lv?lv-1:0,d/2,d/2,d,lv?'lit':'next');}
+  var d=+c.getAttribute('data-d')||52, fin=pic.single?state==='lit':(lv|0)>=5;
+  if(!fin){drawTile(c,pic,d,lv,state,flags); return;}
+  var key='t:'+(c.getAttribute('data-key')||'')+id+':'+d+':'+String(flags||''), e=C[key];
+  if(e&&e.canvas!==c&&!e.canvas.isConnected){
+   c.replaceWith(e.canvas); c=e.canvas;}
+  if(!e||e.canvas!==c){
+   drop(e);
+   e=C[key]={slot:key,id:key,tile:true,canvas:c,pic:pic,lv:5,from:5,st:state||'lit',d:d,flags:flags,vis:false,drawn:false,mode:''};
+   c._bdg=e; still(e); watch(e);}
+  hover(c.closest&&c.closest('button')||c,e);}
+ /* the page was left: everything rests, and the next visit is a new opening */
+ function forget(){all().forEach(function(e){if(e.mode)rest(e); e.played=false;});}
+ function lead(){return C[pressed]&&C[pressed].mode?C[pressed]:L[0];}
  function names(){return Object.keys(later).concat(Object.keys(pics).filter(function(k){return !later[k];}));}
  return {kit:kit, add:function(id,p){pics[id]=p;}, lazy:function(id,nm,make){later[id]={nm:nm,make:make};},
   has:function(id){return !!(pics[id]||later[id]);},
   name:function(id){return (pics[id]||later[id]||{}).nm||'';}, ids:names,
   built:function(){return Object.keys(pics);},
-  loop:function(v){if(v!==undefined){LOOP_ON=!!v;
-     if(!P.e)for(var k in C)if(C[k].vis&&C[k].lv>=5){P.e=C[k]; break;}
-     rest();} return LOOP_ON;},
-  banner:banner, card:card, play:play, tile:tile, mode:function(){return P.mode;}, end:end,
-  /* a story only: a press on a banner whose new piece is still landing must
-     open its card, not merely cut the landing */
-  playing:function(){return P.mode==='story'?P.e.id:'';},
-  /* what the gates read: the player, one banner, and one story frame */
-  state:function(){return {on:P.e?P.e.id:'',mode:P.mode,timer:!!P.raf};},
-  one:function(id){var e=C[id]; return e?{lv:e.lv,from:e.from,vis:e.vis,drawn:e.drawn}:null;},
+  banner:banner, card:card, play:play, tile:tile, end:end, forget:forget,
+  mode:function(){var e=lead(); return e?e.mode:'';},
+  /* the pressed one only: a press on a banner the mouse has set playing must
+     still open its card, not merely stop it */
+  playing:function(){var e=C[pressed]; return e&&e.mode==='story'?pressed:'';},
+  /* what the gates read: the player, one badge, and one story frame */
+  state:function(){var e=lead(); return {on:e?e.id:'',mode:e?e.mode:'',timer:!!raf,n:L.length,moving:L.map(function(x){return x.id;})};},
+  one:function(id){var e=C[id]; return e?{lv:e.lv,from:e.from,vis:e.vis,drawn:e.drawn,mode:e.mode,played:!!e.played,over:!!e.over}:null;},
   frameFor:function(id,x,t){var p=get(id); p.frame(x,x.canvas.width,x.canvas.height,p.story(t));}};
 })();

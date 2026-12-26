@@ -671,6 +671,8 @@ jobs:
           # the first chunk's size and the cloud's half rate during a turn
           # (tests/talkheard.js). Real Chromium, stand-in server and recogniser.
           - { gate: talkheard, timeout: 20, command: node tests/talkheard.js }
+          # the Insight panel's own talk, 26 December. Stand-in voice, microphone and AI.
+          - { gate: paneltalk, timeout: 20, command: node tests/paneltalk.js }
           # the speech to speech gap's own part, 21 December (tests/talkturn.js)
           - { gate: talkturn, timeout: 20, command: node tests/talkturn.js }
           # talking over CQ, 24 December (tests/talkover.js): his voice cuts a line, CQ's own never does, and a browser that cannot is as before
@@ -710,6 +712,8 @@ jobs:
           - { gate: talkjudge, timeout: 20, command: node tests/talkjudge.js }
           # from talk to release, 24 December: a saved talk is found, named in the person's words, and in the release list until its receipt lands
           - { gate: storyname, timeout: 20, command: node tests/storyname.js }
+          # nothing on the funnel sits on anything else, 26 December (tests/funnelfit.js)
+          - { gate: funnelfit, timeout: 20, command: node tests/funnelfit.js }
           # CQ asks what to call them, once, 26 December (tests/cqname.js)
           - { gate: cqname, timeout: 20, command: node tests/cqname.js }
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
@@ -909,6 +913,7 @@ jobs:
           - { gate: surgery, timeout: 20, command: node tests/surgery.js }
           - { gate: talkowner, timeout: 20, command: node tests/talkowner.js }
           - { gate: threadmark, timeout: 20, command: node tests/threadmark.js }
+          - { gate: questring, timeout: 20, command: node tests/questring.js }
           - { gate: voicecache, timeout: 20, command: node tests/voicecache.js }
           - { gate: srcthread, timeout: 20, command: node tests/srcthread.js }
           - { gate: golden, timeout: 20, command: node tests/golden.js }
@@ -1089,6 +1094,8 @@ jobs:
           # every page at 390 by 844, 25 December: drawn, nothing off an edge or cut,
           # every control reached and pressed (tests/phonepages.js)
           - { gate: phonepages, timeout: 20, command: node tests/phonepages.js }
+          # the phone's navigation: thumb tabs, the one line top, the slim row, 26 December (tests/phonenav.js)
+          - { gate: phonenav, timeout: 20, command: node tests/phonenav.js }
           # ADDED 25 December, an empty Field and Body say what fills them (tests/stagetell.js).
           - { gate: stagetell, timeout: 20, command: node tests/stagetell.js }
           # old stories read again when the word list moves, quietly, 25 December
