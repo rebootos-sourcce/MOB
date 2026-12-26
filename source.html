@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7314 de9e7ac8 2026-12-26 18:34"><head><meta charset="utf-8">
+<html lang="en" data-build="v7331 b65fa361 2026-12-26 18:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -75620,6 +75620,24 @@ function openedReleases(p,now){
    /* a place is on the card only when the person said it or agreed to it */
    places:Object.keys(mirrorPlaces([e])).map(function(k){return K2BAND[k];})});});
  return out;}
+/* TOMORROW REMEMBERS, 26 December. The card that quotes a story and offers
+   "Release it" came only off a phrase kept by voice, so a typed story was
+   never mentioned again and day two was empty. Now it is also their newest
+   story from an earlier day, for two weeks (the team's pick). Never a loss, a
+   safety line, or words that name no hard pattern, and only the newest: an
+   older one is not dug up behind it. rested is {t, at}, their last Not now,
+   which the host keeps, and it rests seven days */
+function openedStory(p,now,rested){
+ now=now||Date.now();
+ if(!p||(typeof showOnly==='function'&&showOnly(p)))return null;
+ var today=pracDay(now);
+ var e=((p.story&&p.story.entries)||[]).filter(function(x){return x&&x.t&&pracDay(x.t)<today;})
+  .sort(function(a,b){return openedMs(a.t)-openedMs(b.t);}).pop();
+ if(!e||today-pracDay(e.t)>14||storyReleased(e,rcptOf(p.id,false)))return null;
+ if(rested&&rested.t===e.t&&now-openedMs(rested.at)<7*DAY_MS)return null;
+ var ids=openedWords(e.text); if(!ids.length||srcAngleLoss(e.text,parseStory(e.text).hits))return null;
+ return {k:'release', id:'release:story:'+e.t, at:openedMs(e.t), entry:e, ref:null, thread:'', ids:ids,
+  places:Object.keys(mirrorPlaces([e])).map(function(k){return K2BAND[k];})};}
 /* THE READ. o.first is the first session's next step, handed in by the host
    that heard the save (ui/firstturn.js), as {at, ...}, or nothing. A reader
    that throws costs its own card and no other. */
@@ -75631,6 +75649,8 @@ function openedRead(p,now,o){
  /* the first session's own card is finished with before a main quest is put */
  T(function(){var c=openedSide(p,now); return c&&c.def.kind==='main'&&o.first?null:c;});
  T(function(){return openedReleases(p,now);});
+ /* one story card: a kept phrase's own comes first */
+ T(function(){return L.some(function(c){return c.k==='release';})?null:openedStory(p,now,o.rested);});
  T(function(){return openedRitual(p,now);});
  T(function(){return openedAvatar(p,now);});
  L=L.map(function(c,i){return {c:c,i:i};}).sort(function(a,b){return b.c.at-a.c.at||a.i-b.i;}).map(function(x){return x.c;});
@@ -75737,7 +75757,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  goldDue:goldDue, goldOf:goldOf, questRest:questRest, questRested:questRested,
  SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
- openedRitual:openedRitual, openedAvatar:openedAvatar});
+ openedStory:openedStory, openedRitual:openedRitual, openedAvatar:openedAvatar});
 
 try{window.__at&&window.__at('engine/opened.js');}catch(e){}
 /* ============================================================
@@ -93900,7 +93920,8 @@ function bmDrawMasks(g,vs,dt){
      measured in the functional gate, 35.9 of 36 still drawn 900ms after a
      change, which is a patch reading one dot short of its own weight. */
   else{var d0=want-k.shown, st=Math.max(dt*12,Math.abs(d0)*Math.min(1,dt*4));
-   k.shown=Math.abs(d0)<=st?want:k.shown+(d0>0?st:-st);}
+   k.shown=Math.abs(d0)<=st?want:k.shown+(d0>0?st:-st);
+   if(k.shown!==want)BM.moves=true;}
   var lit=Math.floor(k.shown), part=k.shown-lit, on=(hold===k.nm||hov===k.nm);
   var rd=bmMaskRead(k,BM.r), box={};
   k.sl.forEach(function(p){var s=bmW2S(p.x,p.y);
@@ -94240,7 +94261,7 @@ function bmDrawWeb(g,q,v,name){
     side=(e.i%2)?-1:1, fan=T.length>1?e.i/(T.length-1)-.5:0,
     bow=(side*(.26-.13*t)*pull+fan*.16)*len*(1+(1-u)*2.4),
     ax=tx, ay=ty, bx=tx+dx*.55-dy/len*bow, by=ty+dy*.55+dx/len*bow;
-  if(!bmCalm()&&k>.5){var am=1.6*px*(k-.5)*2, ph=bmHash(e.n.i+e.i)*BMTAU;
+  if(!bmCalm()&&k>.5){BM.moves=true; var am=1.6*px*(k-.5)*2, ph=bmHash(e.n.i+e.i)*BMTAU;
    bx+=Math.sin(BM.t*BMTAU*9+ph)*am;by+=Math.sin(BM.t*BMTAU*11+ph*1.7)*am;}
   return {x0:hx,y0:hy,ax:ax,ay:ay,bx:bx,by:by,x1:e.x,y1:e.y,sq:clamp(e.n.sq||0,0,10),c:bmSeatC(FIELD_SEAT[e.n.b]||e.n.b),t:t,ghost:e.ghost,i:e.i};});
  /* and each thread weighs what its own address holds, as the Field's marks and chords do */
@@ -94258,9 +94279,9 @@ function bmDrawWeb(g,q,v,name){
    var x=hx+dx*s+nx*off, y=hy+dy*s+ny*off; if(j)g.lineTo(x,y);else g.moveTo(x,y);}
   g.strokeStyle=bmRgba(tone,.5);g.lineWidth=.8*px;g.stroke();}
  /* the tension, running, on the Field's spacing and speed */
- if(!bmCalm()&&p>=1)W.forEach(function(w){var per=(96-48*w.t)*px, sp=(16+68*Math.sqrt(w.t))*px;
+ if(!bmCalm()&&p>=1){BM.moves=true; W.forEach(function(w){var per=(96-48*w.t)*px, sp=(16+68*Math.sqrt(w.t))*px;
   g.setLineDash([7*px,per-7*px]);g.lineDashOffset=-((BM.t*sp+bmHash(w.x1+w.y1)*per)%per);
-  bmWirePath(g,w);g.strokeStyle=bmRgba(bmMix(w.c,[255,255,255],.42),al*(.28+.72*w.t));g.lineWidth=Math.max(1.2*px,wd(w)*.9);g.stroke();});
+  bmWirePath(g,w);g.strokeStyle=bmRgba(bmMix(w.c,[255,255,255],.42),al*(.28+.72*w.t));g.lineWidth=Math.max(1.2*px,wd(w)*.9);g.stroke();});}
  g.setLineDash([]);g.lineDashOffset=0;g.restore();
  /* the mark the wires run from, ring and not fill, and one quiet beat as it takes the pull */
  var col=bmMix(bmSeatC({cx:'Solar',hy:'Sacral',sup:'Root'}[q.k]),[255,255,255],.3), at=bmW2S(hx,hy);
@@ -94569,7 +94590,9 @@ function bmFrame(now){
  if(!BM.cv||!BM.cv.isConnected||!bmLive()){BM.raf=0;bmTip(null);return;}
  var dt=Math.min(0.05,(now-(BM.last||now))/1000);BM.last=now;if(!bmCalm())BM.t+=dt;
  BM.ent=(BM.ent||0)+dt;   /* since the page was entered: the leaders draw on once, off this */
+ var w0=BM.W, h0=BM.H;
  bmSize();
+ if(w0!==BM.W||h0!==BM.H)BM.dirty=true;
  var moving=false;
  /* each panel flies to its own target, and a panel with none stands still */
  for(var pi=0,pn=bmPanN();pi<pn;pi++){var Pf=BM.pan[pi];if(!Pf.camT)continue;
@@ -94581,6 +94604,15 @@ function bmFrame(now){
  /* under reduced motion nothing hums or pulses, so a frame is drawn only when
     something changed */
  if(bmCalm()&&!moving&&!BM.dirty){BM.raf=requestAnimationFrame(bmFrame);return;}
+ /* AND A FIGURE WITH NOTHING MOVING IS NOT PAINTED AGAIN, 26 December. The Avatar's figure with its usual layers
+    is one still picture, and it was painted 60 times a second: the busiest page in the product while nobody
+    touched it. Every part that runs on a clock says so as it draws (BM.moves), so a saboteur line, a shaking
+    wire or a settling mark keeps the loop painting as before. Two paints a second stay, so a change that
+    forgot to say BM.dirty is on screen within half a second. The Avatar only. */
+ if(BM.host&&BM.host.id==='avfig'&&!moving&&!BM.dirty&&!BM.moves&&BM.ent>3&&now-BM.drawnAt<500
+  &&now-(BM.touched||0)>600
+  &&!(SONIFY_VISUAL&&now<SONIFY_VISUAL.start+SONIFY_VISUAL.duration+100)){BM.raf=requestAnimationFrame(bmFrame);return;}
+ BM.moves=false; BM.drawnAt=now;
  bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmHubKeys();bmFitPaint();bmDialDraw();
  BM.raf=requestAnimationFrame(bmFrame);}
 /* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
@@ -94686,6 +94718,7 @@ function bmDrawSabs(g,vs,dl,dt){
   /* the Saboteurs circle off takes the lines at rest off the figure. One
      asked for, held or pointed at, still draws: it is what was asked. */
   if(!BM.ov.on.sab&&!isHot(s.nm))return;
+  if(!bmCalm())BM.moves=true;
   /* the load drifts on its own slow sine, the way the Field's does */
   var ld=Math.cos(BMTAU*BM.t/s.per+s.ph);s.dir=ld>=0?1:-1;
   vs.forEach(function(v){var c=bmCable(s,v,BM.t);if(!c)return;var P=c.samp,L=c.len;
@@ -94851,7 +94884,8 @@ function bmDrawAddr(g,vs,dl,dt){
   if(!BM.ov.on.addr&&!mine)return;
   /* the mark has mass: kicked by a pulse, it swells past and settles, on the
      Field's own spring */
-  if(!bmCalm()){if(BM.adv){var acc=196*(0-p.kick)-2*.42*14*p.vel;p.vel+=acc*dt;p.kick+=p.vel*dt;}}else{p.kick=0;p.vel=0;}
+  if(!bmCalm()){if(BM.adv){var acc=196*(0-p.kick)-2*.42*14*p.vel;p.vel+=acc*dt;p.kick+=p.vel*dt;}
+   if(Math.abs(p.kick)>.002||Math.abs(p.vel)>.02)BM.moves=true;}else{p.kick=0;p.vel=0;}
   /* a plain loop and not a callback: with a panel drawn at a time this runs
      twice a frame, and a closure made for every address each time was an
      allocation the frame had no need of */
@@ -94881,6 +94915,7 @@ function bmDrawAddr(g,vs,dl,dt){
    /* not with the saboteur level on: there the lines say it, and the rings buried them */
    if(!ghost&&ln&&str>0.02&&dl.sab>0.3&&!BM.ov.on.sab){var dir=1;
     BM.sabs.forEach(function(sb){if(sb.nids.indexOf(p.ids[0])>=0)dir=sb.dir;});
+    if(!bmCalm())BM.moves=true;
     p.fr=(p.fr||0)+(bmCalm()?0:dt*0.9*dir);var f=bmCalm()?.5:bmFrac(p.fr),gap=9-5*str;
     for(var k=0;k<4;k++){var pos=k+f,rr=r+3+pos*gap,al=Math.pow(str,1.3)*Math.sin(Math.PI*pos/4)*.75*A*dl.sab;if(al<.02)continue;
      g.beginPath();g.arc(s[0],s[1],rr,0,BMTAU);g.strokeStyle=bmRgba(k%2?col:bmMix(col,[255,255,255],.5),al);
@@ -96316,6 +96351,11 @@ function bmRender(r,host){
     is unchanged. */
  BM.stage=bmGround(host); BM.stillKey=''; BM.dirty=true;
  if(!BM.ctx)return;          /* no canvas: the outline and the seats stand alone */
+ /* AT REST MEANS NOBODY IS TOUCHING IT, 26 December. The loop below stops repainting a figure with nothing moving;
+    a hover or a press that did not say BM.dirty would then answer up to half a second late. Any hand on the page
+    keeps the full rate, so what a person does looks exactly as it did. */
+ if(!BM.heard){BM.heard=true;['pointermove','pointerdown','pointerup','wheel','keydown','keyup','click','focusin'].forEach(function(t){
+  document.addEventListener(t,function(){BM.touched=performance.now();},{capture:true,passive:true});});}
  if(!BM.raf){BM.last=0;BM.ent=0;BM.raf=requestAnimationFrame(bmFrame);}}
 
 try{window.__at&&window.__at('ui/map.js');}catch(e){}
@@ -96646,6 +96686,7 @@ var BMBREATH=null;
 function bmBreath(p){
  if(p<BMFLOW[0][0]||bmCalm())return 0;
  if(BMBREATH===null)BMBREATH=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t-breath'))||4.2;
+ BM.moves=true;
  var u=(BM.t/BMBREATH)%2, t=u<1?u:2-u;
  return t*t*(3-2*t)*2-1;}
 function bmHalo(g,x,y,p,c0){
@@ -96699,6 +96740,7 @@ function bmFocusStep(dt){
  if(k)BM.focK=k;
  var want=k?1:0, a=BM.focA||0, st=bmCalm()?1:dt/.22;   /* --m-panel */
  BM.focA=want>a?Math.min(1,a+st):Math.max(0,a-st);
+ if(BM.focA!==want)BM.moves=true;
  if(k!==BM.focDom&&BM.well){BM.focDom=k;BM.well.querySelectorAll('#bmseatp [data-bmseatp]').forEach(function(e){
   e.classList.toggle('dim',!!k&&e.getAttribute('data-bmseatp')!==k);});}}
 /* how bright everything that is not the focused seat's stands */
@@ -96929,10 +96971,12 @@ function bmWellOf(pass){var s=clamp((.8-pass)/.8,0,1); return {s:s, gap:6.4-3.2*
    0 is let go and 1 is pulled tight. lag is how late a part answers, so the walls lead, the rings follow and the point is last */
 function bmSqueeze(pass,lag){
  if(pass>=.8||bmCalm())return 0;
+ BM.moves=true;
  var u=bmFrac(performance.now()/1000*bmWellOf(pass).hz-(lag||0)+1);
  return u<.4?bmEIO(u/.4):1-bmEIO((u-.4)/.6);}
 function bmDrawWell(g,ox,m,u){
  var W=bmWellOf(m.pass), n=Math.round((W.r-W.core)/W.gap), c=bmSeatC(m.b), calm=bmCalm(), t=performance.now()/1000*W.hz, run=calm?.5:bmEIO(bmFrac(t)), i;
+ if(!calm)BM.moves=true;
  var pit=g.createRadialGradient(ox,m.y,0,ox,m.y,W.r*u);
  pit.addColorStop(0,'rgba(4,5,8,.96)');pit.addColorStop(W.core/W.r*1.5,'rgba(4,5,8,.72)');pit.addColorStop(1,'rgba(4,5,8,0)');
  g.beginPath();g.arc(ox,m.y,W.r*u,0,BMTAU);g.fillStyle=pit;g.fill();
@@ -117070,9 +117114,14 @@ function avFigFrame(ts){
  if(!avFigLive()){AVF.raf=0; AVF.live=false; return;}
  if(!AVF.live){AVF.live=true; AVF.last=ts; sc.t=0; sc.fn=0; AVF.dirty=true;}
  var dt=clamp((ts-AVF.last)/1000,0,.05), raw=ts-AVF.last, still=rbStill(); AVF.last=ts;
+ /* AND A CANVAS WITH NOTHING ON IT IS NOT CLEARED AGAIN, 26 December. With the energy body and the aura off, this
+    scene draws nothing (the torus is AVX's), and clearing it 60 times a second still had the page recomposed. The
+    loop and the scene's clock run on, so a layer switched on later opens as it did before; only the draw is left
+    out, and AVF.dirty (every switch sets it) still draws the one frame that empties the canvas. */
+ var blank=sc.ext&&!sc.ov.cloud&&!sc.ov.heat&&!AVF.aura;
  if(sc.resize()){
   sc.update(dt,still);
-  if(!still||AVF.dirty){sc.render(); avFigAura(sc); AVF.dirty=false;
+  if(AVF.dirty||(!still&&!blank)){sc.render(); avFigAura(sc); AVF.dirty=false;
    if(!still&&raw>0&&raw<250)sc.govern(raw);}}
  if(still){AVF.raf=0; return;}
  AVF.raf=requestAnimationFrame(avFigFrame);}
@@ -126272,6 +126321,9 @@ function relPopCss(){return [
  '.rel-card .rel-foot.rel-act{background:none;justify-content:center}',
  'html.keep-on .rel-card .rel-foot.rel-act{padding-bottom:calc(26px + var(--keep-h,0px))}',
  '.rel-card .rel-act1,.rel-card .rel-foot .btn.pri{width:200px;height:48px;min-height:48px;border-radius:999px;background:var(--ink);color:var(--tw-on-ink,#fff);border:0;font-size:16px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0}',
+/* with a next step beside it, Back stands quiet, and the two share a phone */
+'.rel-card .rel-foot .rel-act2{width:200px;height:48px;min-height:48px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font-size:16px;font-weight:500;padding:0}',
+'@media(max-width:520px){.rel-card .rel-foot #relnext,.rel-card .rel-foot .rel-act2{width:calc(50% - 16px)}}',
  '.rel-card .rel-act1:hover{background:#000}',
  '.rel-card .rel-asking>.rel-act1{display:none}',
  '.rel-card .rel-endq{display:flex;align-items:center;justify-content:center;gap:12px}',
@@ -128316,6 +128368,23 @@ function relLighterHtml(){
   var m=CURP.meter.heavyOf&&CURP.meter.heavyOf[k], d=m&&m.t?relDay(m.t):'';
   L.push('<p class="rel-ownp" data-say="reading">'+esc(x)+(d?'<em>Marked '+esc(d)+'</em>':'')+'</p>');});
  return L.length?'<div class="rel-own" id="rellighter"><div class="rel-relh">'+unp('lighter','No longer heavy','rel')+'</div>'+L.join('')+'</div>':'';}
+/* ONE NEXT STEP AFTER A RELEASE, 26 December. The results ended on Back to
+   journal and nothing said what came next, while the quest step or today's
+   ritual sat two pages away. Today's quest step, else today's ritual, else
+   nothing. A button, and only on their own record */
+function relNextStep(){
+ if(!CURP||!avOwn())return null;
+ var t=questToday(CURP), s=t&&t.status==='active'?t.practices.filter(function(x){return !x.done&&x.type!=='release';})[0]:null;
+ if(s)return {k:'quest', t:'Today\u2019s quest step', tip:s.say};
+ var day=pracDay(Date.now()), r=ritPlans().filter(function(q){
+  return ritActive(q,day)&&ritCovers(q,day)&&!ritEntries(day).some(function(e){return ritIsDone(e.x)&&ritKey(e.x.steps)===ritKey(q.steps);});})[0];
+ return r?{k:'ritual', t:'Today\u2019s ritual', tip:ritName(r.steps)}:null;}
+function relNextBtn(){
+ var n=relNextStep();
+ return n?'<button class="btn pri rel-act1" id="relnext" data-next="'+n.k+'" data-tip="'+esc(n.tip)+'">'+esc(n.t)+'</button>':'';}
+function relNextGo(k){
+ relClose();
+ if(k==='quest'){setTab(TAB.INTAKE); avSub('quest');} else setTab(TAB.RITUAL);}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -128640,7 +128709,7 @@ function relRender(){
    rails:relRails(RUN.tally||relCounts(true),null,false),
    /* no Run another here: see 8 in relResults, no next run is pushed. The one
       action goes back to where the person was */
-   foot:mornRestBtn()+'<button class="btn pri rel-act1" id="relclose">'+relBackWord()+'</button>'});
+   foot:mornRestBtn()+relNextBtn()+'<button class="btn '+(relNextStep()?'rel-act2':'pri rel-act1')+'" id="relclose">'+relBackWord()+'</button>'});
  } else if(RUN.quickLimit!=null&&RUN.qrReady){
   /* QUICK RELEASE'S READY SCREEN: Begin runs qrGo, so nothing is spent before it */
   var rq=RUN.qrReady;
@@ -128828,6 +128897,7 @@ function relRender(){
   else if(typeof planTiersOpen==='function')planTiersOpen(); else setTab(TAB.SETTINGS);};
  if((b=document.getElementById('relrest')))b.onclick=relRestSkip;
  if((b=document.getElementById('relclose')))b.onclick=relClose;
+ if((b=document.getElementById('relnext')))b.onclick=function(){relNextGo(this.getAttribute('data-next'));};
  if((b=document.getElementById('relrit')))b.onclick=function(){var lg=RUN.log.slice();relClose();ritOpen(lg);};
  /* END, ON EVERY PHASE. Before the list there is nothing to commit, so End
     closes and says nothing was released and nothing was charged. On the list
@@ -134933,7 +135003,7 @@ var QST_DO={
  open:function(){avSub('quest'); return null;},
  again:function(){QST.again=true;},
  why:function(id){QST.why=QST.why===id?null:id;},
- release:function(){setTab(TAB.QUICK); return null;},
+ release:function(run){questRelease(run); return null;},
  qgo:function(id){questPickGo(id); return null;},
  find:function(){
   var x=questPick(CURP,{resting:questPickMine(CURP,Date.now()).started, sabOnly:true});
@@ -135044,6 +135114,21 @@ function questSabAnswer(due,how){
  var said=how==='now'?questPickNow(a):how==='later'?questPickLater(a):questPickNo(a);
  questPaint(); return said;}
 /* RUN NOW, from the quests page or the ritual: the places are read fresh */
+/* A QUEST'S RELEASE OPENS ON ITS OWN PATTERN, 26 December. It landed on an
+   empty Quick release asking what was troubling them, with the quest gone
+   from view. A picked quest has its own writer; a written one opens on its
+   first pattern that is forming. Nothing forming, the empty one as before.
+   Either way nothing starts before Begin */
+function questRelease(id){
+ var run=questRun(CURP,id), d=questRunDef(run);
+ if(d&&questPickIs(d)){questPickGo(id); return;}
+ var t=run&&questRead(CURP,run), ids=null;
+ ((t&&t.pats)||[]).some(function(q){
+  if(q.kind==='address'){ids=[+String(q.id).replace(/\D/g,'')]; return !!BY[ids[0]]||(ids=null);}
+  var x=q.kind==='saboteur'&&questPickRead(CURP,q.nm);
+  if(x&&x.bite&&x.bite.ids.length){ids=x.bite.ids.slice(); return true;}
+  return false;});
+ if(ids)relOpen(ids); else setTab(TAB.QUICK);}
 function questPickGo(id){
  var run=questRun(CURP,id), d=questRunDef(run); if(!questPickIs(d))return;
  var nm=questPickNm(d), x=questPickRead(CURP,nm);
@@ -171217,6 +171302,9 @@ function remindCheck(now){
  if(typeof CURP==='undefined'||!CURP||typeof remindDue!=='function')return null;
  var shown=remindShown(); if(shown===undefined)return null;
  var due=remindDue(CURP,now||Date.now(),shown); if(!due)return null;
+ /* yesterday's story is the thing to say, and a missed day is not said beside
+    it (26 December) */
+ if(openedStory(CURP,now||Date.now(),rvRested()))return null;
  /* recorded as it shows, so a reload does not show it twice in a day; a
     store that refuses the write is a store that cannot remember, and it
     stays quiet for the reason given above */
@@ -174189,9 +174277,10 @@ function rvOf(c){
  if(c.k==='ritual')return {nm:'Carry on?', kind:'Ritual', term:'ritual', ic:RV_IC.ritual, c:RV_COL.ritual,
   about:ritName(c.plan.steps)+(c.plan.days===7?', for another week.':', for another '+c.plan.days+' days.'), to:[], no:'No', go:'Yes'};
  if(c.k==='release'){
-  var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry),{ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''}];
+  var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry)];
+  if(c.ref)t.push({ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''});
   c.places.slice(0,1).forEach(function(b){t.push({ic:RV_IC.place, nm:(PMBANDS.filter(function(x){return x.b===b;})[0]||{nm:b}).nm, t:'Place', tip:'You named this place in the story, or said yes to it.', go:'place', a:b});});
-  return {nm:rvCap(c.thread), kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0])+' min', ic:RV_IC.release, c:RV_COL.release,
+  return {nm:c.ref?rvCap(c.thread):'Let some of it go?', kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0])+' min', ic:RV_IC.release, c:RV_COL.release,
    about:'Let go of what you said, one line at a time.', why:rvToday(c.entry.t)?'You told this story today.':'You told this story on '+rvDay(c.entry.t)+'.',
    quote:said, to:t, no:'Not now', go:'Release it'};}
  return null;}
@@ -174315,6 +174404,8 @@ function rvBusy(){
 function rvSoon(){
  if(RV.q)return; RV.q=true;
  Promise.resolve().then(function(){RV.q=false; rvPaint();});}
+/* their last Not now to a typed story, kept by this browser */
+function rvRested(){var r=devGet('storyrest'); return r&&CURP&&r.p===CURP.id?r:null;}
 function rvPaint(){
  /* the secret panel looks after this has decided what else is up (ui/secret.js) */
  sxSoon();
@@ -174322,7 +174413,7 @@ function rvPaint(){
  var own=avOwn()&&questCalm(), now=Date.now(), pid=CURP&&CURP.id, hold=false, news=null, more=false;
  if(RV.run&&(RV.tab!==S.tab||RV.pid!==pid||!RV.el||!RV.el.isConnected))rvStop();
  if(RV.pid!==pid){RV.pid=pid; RV.up={}; RV.sel=null;}
- var L=own?openedRead(CURP,now,{first:fsCard(), all:true}).cards:[];
+ var L=own?openedRead(CURP,now,{first:fsCard(), all:true, rested:rvRested()}).cards:[];
  /* BESIDE SeaQ THERE IS ONE CARD AT A TIME, 26 December, by rank and not by
     age: the first session's, then what they told before today, then a ritual
     run out, then a quest. Every other page keeps the stack in its panel. */
@@ -174388,7 +174479,7 @@ function rvClick(e){
   var had=s.contains(document.activeElement); rvAnswer(c,k==='go',k);
   /* put away, and only once the answer has saved. The ones still waiting stay
      folded: they have just said not now. */
-  if(k==='no'&&s.isConnected&&!openedRead(CURP,Date.now(),{first:fsCard(), all:true}).cards.some(function(x){return x.id===c.id;})){
+  if(k==='no'&&s.isConnected&&!openedRead(CURP,Date.now(),{first:fsCard(), all:true, rested:rvRested()}).cards.some(function(x){return x.id===c.id;})){
    RV.shut=S.tab; RV.foc=had; RV.run='out'; RV.runId=c.id; RV.tab=S.tab;
    revealDematerialise(s).then(function(){if(RV.runId===c.id)RV.run=null; rvSoon();}); return;}}
  rvSoon();}
@@ -174409,7 +174500,10 @@ function rvAnswer(c,yes,act){
   else ritWrite(function(plans){plans.forEach(function(x){if(x.id===was.id)x.stop=new Date().toISOString();}); return plans;},'Okay.');
   return;}
  if(c.k==='release'){
-  if(!yes){if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail'); return;}
+  if(!yes){
+   if(!c.ref)devSet('storyrest',{p:CURP.id, t:c.entry.t, at:new Date().toISOString()});
+   else if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail');
+   return;}
   qpgRun(c.entry.text,null,null,CQ_SIZES[0],c.ids);
   /* the receipt names the story, which is what takes this card away once it is released */
   if(RUN.open)RUN.storyT=c.entry.t;}}
@@ -178188,5 +178282,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014289512"></div>
+<div id="eof" hidden data-len="014296164"></div>
 </body></html>

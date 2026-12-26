@@ -60648,6 +60648,24 @@ function openedReleases(p,now){
    /* a place is on the card only when the person said it or agreed to it */
    places:Object.keys(mirrorPlaces([e])).map(function(k){return K2BAND[k];})});});
  return out;}
+/* TOMORROW REMEMBERS, 26 December. The card that quotes a story and offers
+   "Release it" came only off a phrase kept by voice, so a typed story was
+   never mentioned again and day two was empty. Now it is also their newest
+   story from an earlier day, for two weeks (the team's pick). Never a loss, a
+   safety line, or words that name no hard pattern, and only the newest: an
+   older one is not dug up behind it. rested is {t, at}, their last Not now,
+   which the host keeps, and it rests seven days */
+function openedStory(p,now,rested){
+ now=now||Date.now();
+ if(!p||(typeof showOnly==='function'&&showOnly(p)))return null;
+ var today=pracDay(now);
+ var e=((p.story&&p.story.entries)||[]).filter(function(x){return x&&x.t&&pracDay(x.t)<today;})
+  .sort(function(a,b){return openedMs(a.t)-openedMs(b.t);}).pop();
+ if(!e||today-pracDay(e.t)>14||storyReleased(e,rcptOf(p.id,false)))return null;
+ if(rested&&rested.t===e.t&&now-openedMs(rested.at)<7*DAY_MS)return null;
+ var ids=openedWords(e.text); if(!ids.length||srcAngleLoss(e.text,parseStory(e.text).hits))return null;
+ return {k:'release', id:'release:story:'+e.t, at:openedMs(e.t), entry:e, ref:null, thread:'', ids:ids,
+  places:Object.keys(mirrorPlaces([e])).map(function(k){return K2BAND[k];})};}
 /* THE READ. o.first is the first session's next step, handed in by the host
    that heard the save (ui/firstturn.js), as {at, ...}, or nothing. A reader
    that throws costs its own card and no other. */
@@ -60659,6 +60677,8 @@ function openedRead(p,now,o){
  /* the first session's own card is finished with before a main quest is put */
  T(function(){var c=openedSide(p,now); return c&&c.def.kind==='main'&&o.first?null:c;});
  T(function(){return openedReleases(p,now);});
+ /* one story card: a kept phrase's own comes first */
+ T(function(){return L.some(function(c){return c.k==='release';})?null:openedStory(p,now,o.rested);});
  T(function(){return openedRitual(p,now);});
  T(function(){return openedAvatar(p,now);});
  L=L.map(function(c,i){return {c:c,i:i};}).sort(function(a,b){return b.c.at-a.c.at||a.i-b.i;}).map(function(x){return x.c;});
@@ -60765,7 +60785,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  goldDue:goldDue, goldOf:goldOf, questRest:questRest, questRested:questRested,
  SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
- openedRitual:openedRitual, openedAvatar:openedAvatar});
+ openedStory:openedStory, openedRitual:openedRitual, openedAvatar:openedAvatar});
 /* ============================================================
    THE MODEL READS THE LINE AND THIS CHECKS IT, 24 December. The owner was
    asked "Can the AI model read each line you say to CQ to spot a painful

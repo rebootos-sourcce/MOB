@@ -6432,6 +6432,11 @@ His words: the Achievements card should be built, not parked. All names are draf
 - Not built, because the engine has no such state: masks released or quiet, and the four fetter depth awards.
 - No badge here adds points or touches a streak or quest day.
 
+
+## Tomorrow remembers a typed story (26 December, team picks)
+
+The "Release it" card now also quotes the newest story from an earlier day, for two weeks. Never a loss, a safety line or words with no hard pattern. Not now rests it seven days, and the ritual reminder stays quiet while it is up.
+
 ## Body map and Compass cleanup: the team's picks, 26 December
 
 His words: "those you should be building." Each pick is open to his correction.
