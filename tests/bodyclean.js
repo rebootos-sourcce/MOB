@@ -14,7 +14,7 @@
      BC5  Nerve paths is a row with a switch directly under Nodes, the lone button is gone, and it still draws.
      BC6  Every part tile shares one base style; charged, empty and selected differ only as intended.
      BC11 to BC13, 25 December: every body layer draws, saboteurs run place to place, the faint wires draw at rest.
-     BC14 to BC19: a pattern level is one web of fine wires on a quiet figure, and everything comes back. */
+     BC14 to BC22: a pattern level is one web of fine wires on a quiet figure, and everything comes back. */
 const {chromium}=require('playwright');
 const path=require('path');
 const SEED=require('./seed.js');
@@ -353,6 +353,27 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   pr=await press();return {ok:Object.values(pr.bad).every(a=>!a.length),got:pr.bad};});
  await t('BC19: one level at a time, its marks one even column, and the saboteurs on a figure with the flow put down',async()=>(
   {ok:pr.on.join()==='sab'&&pr.xs.length===1&&pr.gaps.length===1&&pr.flow===0,got:pr}));
+ await t('BC20: each mark says its name on hover, on a press and on keyboard focus',async()=>{
+  const at=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();__set(['addr','flow']);bmOvToggle('cx');BM.dirty=true;
+   const h=BM.hubs[2], s=bmW2S(h.at[0].x,h.at[0].y,0), r=BM.cv.getBoundingClientRect();return {nm:h.o.nm,x:r.left+s[0],y:r.top+s[1]};});
+  await pg.waitForTimeout(400);
+  const tip=()=>pg.evaluate(()=>{const e=document.querySelector('.tip');if(!e)return '';const c=getComputedStyle(e);return c.visibility==='visible'&&+c.opacity>.5?e.textContent.slice(0,200):'';});
+  await pg.mouse.move(at.x,at.y);await pg.waitForTimeout(500);const hov=await tip();
+  await pg.mouse.move(5,5);await pg.waitForTimeout(300);
+  const f=await pg.evaluate(nm=>{const b=[...document.querySelectorAll('#bmhubp button')].filter(b=>b.getAttribute('aria-label').indexOf(nm+'.')===0)[0];if(!b)return {n:0};
+   b.focus();return {n:document.querySelectorAll('#bmhubp button').length,marks:BM.hubs.filter(h=>h.k==='cx').length,on:document.activeElement===b};},at.nm);
+  await pg.waitForTimeout(400);const foc=await tip();
+  await pg.keyboard.press('Enter');await pg.waitForTimeout(300);
+  const held=await pg.evaluate(()=>PMPICK&&PMPICK.nm);await pg.evaluate(()=>{rdClose();bmOvToggle('cx');});
+  return {ok:hov.indexOf(at.nm)>=0&&f.n===f.marks&&f.on&&foc.indexOf(at.nm)>=0&&held===at.nm,got:{nm:at.nm,hov,f,foc,held}};});
+ await t('BC21: while the Field paints, a seat is the colour it is on the Body',async()=>{
+  const q=await pg.evaluate(async()=>{const w=window.drawWheel;let bad=null;
+   window.drawWheel=function(){bad=BANDS.filter(b=>bc(b).join()!==bmSeatC(b).join());return w.apply(this,arguments);};
+   setTab(TAB.FIELD);render();await new Promise(r=>setTimeout(r,600));window.drawWheel=w;setTab(TAB.ENERGY);return bad;});
+  return {ok:!!q&&!q.length,got:q};});
+ await t('BC22: opening the page does not sample the nerve paths',async()=>{
+  const n=await open(1600,1000);const q=await n.pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);return {routed:!!BMG.routed};});
+  await n.ctx.close();return {ok:!q.routed,got:q};});
  await t('BC17: a wire from the mark reaches every place of the pattern, and none is heavier than a hair',async()=>(
   {ok:['cx','hy','sup'].every(k=>ro[k].reached===ro[k].places&&ro[k].thick>0&&ro[k].thick<=1.4),got:ro}));
  await t('BC15: the rest goes quiet: no flow, no wires between places',async()=>(
