@@ -1,6 +1,13 @@
 # What's running
 
-## 26 December, 06:10 UTC. The newest note, and it wins over every one below
+## 26 December, 08:40 UTC. The newest note, and it wins over every one below
+
+- **Published:** the moment a saboteur leaves. CQ offers to keep a story, once. Nobody is called Web. The Journal no longer accuses. Intake counts the 42 answers. Pop-ups on nine pages. American spelling.
+- **Being built:** finished badges play once, then again under the mouse, the owner's rule. A motion pass on Disney's twelve principles. CQ asks a new person's name. The last four pop-ups. The night tests, still red.
+- **Not picked up yet:** a longer memory for CQ, and the achievements the owner says are missing.
+- **Waits for the owner:** 13 questions and 5 jobs, sent to the chat on one page.
+
+## 26 December, 06:10 UTC. Older than the note above, which wins
 
 - **Published:** the thirteen universal laws, moving, in the Knowledge base. Pop-ups for Avatar, Quests and Quick. The Field in the Body page's brighter colors. The Body page opens a third faster. A Summary after the questions that says what the answers show, on the hidden page.
 - **A new tester walked the whole app:** nothing blocks a person, and 19 things annoy one. Being fixed now: CQ offers to keep a story, nobody is called Web, the Journal never accuses, and Intake counts the 42 questions.
