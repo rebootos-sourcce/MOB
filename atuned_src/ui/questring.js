@@ -54,9 +54,9 @@ function questRingEnd(said){STK_SAY.quest='said'; stkSaySpeak(fieldSayChunks(sai
 if(typeof document!=='undefined'){
  var qringCss=document.createElement('style'); qringCss.id='qring-css';
  qringCss.textContent=[
-  '.sum-hello[data-quest]:not(#_):not(#__){box-shadow:0 0 0 3px #2FB584!important;border-radius:50%}',
+  '.sum-hello[data-quest]:not(#_):not(#__){box-shadow:inset 0 0 0 4px #2FB584!important;border-radius:50%}',
   '.sum-hello[data-quest=new]:not(#_):not(#__){animation:qringin 1.4s ease-in-out 3}',
-  '@keyframes qringin{0%,100%{box-shadow:0 0 0 3px #2FB584}45%{box-shadow:0 0 0 7px rgba(47,181,132,.35)}}',
+  '@keyframes qringin{0%,100%{transform:scale(1)}45%{transform:scale(1.1)}}',
   'body.quiet .sum-hello[data-quest]:not(#_):not(#__),body.rm .sum-hello[data-quest]:not(#_):not(#__){animation:none}',
   '@media (prefers-reduced-motion:reduce){.sum-hello[data-quest]:not(#_):not(#__){animation:none}}'
  ].join('\n');
