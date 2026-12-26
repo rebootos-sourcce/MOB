@@ -160,6 +160,7 @@ BROWSER = {
     'statuspagefit': ('node tests/statuspagefit.js', 20),
     'avkeep': ('node tests/avkeep.js', 20),
     'phonepages': ('node tests/phonepages.js', 20),
+    'phonenav': ('node tests/phonenav.js', 20),
     'stagetell': ('node tests/stagetell.js', 20),
     'rereadpage': ('node tests/rereadpage.js', 20),
     'source-insight-conversation': ('node tests/source-insight-conversation.js', 20),

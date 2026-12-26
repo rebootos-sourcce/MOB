@@ -223,7 +223,7 @@ function questAskOn(){return avOwn()&&questCalm()&&!primaryTwo(CURP).from&&archS
 function questAskHTML(){
  var i=QST.ask.length, d=QST.val;
  return '<div class="qst-as"><p class="qst-n" style="margin:0">'+(i+1)+' of '+ARCH_ASK.length+'</p><p id="qst-asq" aria-live="polite">'+esc(ARCH_ASK[i])+'</p>'
-  +'<div><input type="range" id="qst-asr" min="0" max="10" step="1" value="'+(d===null?5:d)+'" aria-labelledby="qst-asq" aria-valuetext="'+(d===null?'Not answered':d+' of 10')+'">'
+  +'<div><input type="range" id="qst-asr" min="0" max="10" step="1" value="'+(d===null?5:d)+'" aria-labelledby="qst-asq" aria-valuetext="'+(d===null?'Not answered':String(d))+'">'
   +'<div class="qst-e"><span>Never</span><span>Sometimes</span><span>Always</span></div></div>'
   +'<div class="qst-b"><button type="button" class="btn" data-qask="'+(i?'back':'stop')+'">'+(i?'Back':'Not now')+'</button>'
   +'<button type="button" class="btn pri" data-qask="next"'+(d===null?' disabled':'')+'>'+(i<ARCH_ASK.length-1?'Next':'Finish')+'</button></div></div>';}
@@ -277,7 +277,7 @@ function questRail(){
  if(!old){old=document.createElement('div'); old.className='qst-rail'; old.id='qstrail'; el.appendChild(old);
   old.addEventListener('input',function(e){
    if(e.target.id!=='qst-asr')return;
-   QST.val=+e.target.value; e.target.setAttribute('aria-valuetext',QST.val+' of 10'); old.querySelector('[data-qask="next"]').disabled=false;});
+   QST.val=+e.target.value; e.target.setAttribute('aria-valuetext',String(QST.val)); old.querySelector('[data-qask="next"]').disabled=false;});
   old.addEventListener('click',function(e){
    var k=e.target.closest&&e.target.closest('[data-qask]'); if(k){questAskGo(k.dataset.qask); return;}
    var b=e.target.closest&&e.target.closest('[data-qarch]'); if(!b)return;

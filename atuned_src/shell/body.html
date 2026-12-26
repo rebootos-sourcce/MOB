@@ -188,23 +188,11 @@
 
        Field is pressed here because Field is where the app opens.
        ============================================================ -->
-  <!-- THE NAVIGATION COLLAPSES ON A PHONE. GF in TASKS.md, 27 September, his
-       words: "Primary navigation, we're gonna want this to collapse" and
-       "Primary navigation needs to be in tabs, I think." At 390 the nine tabs
-       scrolled sideways in a strip that showed five, and the bar under them
-       ran to 240 pixels before the picture began. Folded, the bar is one tab
-       naming the surface a person is on; pressed, it opens the main menu,
-       which is this same #tabbar laid out as a grid of tabs with the lighting
-       under it. Hidden above the phone width, where the strip still fits.
-       The name is written here and repainted by setTab in ui/panels.js. -->
-  <!-- The folded bar says the section as well as the surface, KC: the section
-       in the quiet colour first, then the surface a person is on. Both are
-       repainted by setTab in ui/panels.js. -->
-  <button type="button" class="vt navtog" id="navtog" aria-expanded="false"
-   aria-controls="tabbar"><span class="navsec"><span id="navsec"></span><span
-   class="n" id="navnow">Discover</span></span>
-   <svg class="chev" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-    <path d="M6 9.5l6 5.5 6-5.5"/></svg></button>
+  <!-- ON A PHONE THIS SAME MARKUP IS THE NAVIGATION, 26 December. The five
+       buttons of #secbar are fixed at the foot of the window as thumb tabs,
+       and #tabbar is one slim row under the top line holding the chosen
+       section's pages (shell/head.html, THE PHONE). There is no second list
+       and no dropdown: what the computer draws is what the phone draws. -->
   <!-- AN ICON FOR EVERY TAB, AND THE NAMES FOLD. Round JZ, his words: "I want
        icons for avatar ritual story feel body compass knowledge game summary
        I want to be able to collapse those and open those back up." Rings and
