@@ -37,6 +37,7 @@ var BMBREATH=null;
 function bmBreath(p){
  if(p<BMFLOW[0][0]||bmCalm())return 0;
  if(BMBREATH===null)BMBREATH=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--t-breath'))||4.2;
+ BM.moves=true;
  var u=(BM.t/BMBREATH)%2, t=u<1?u:2-u;
  return t*t*(3-2*t)*2-1;}
 function bmHalo(g,x,y,p,c0){
@@ -90,6 +91,7 @@ function bmFocusStep(dt){
  if(k)BM.focK=k;
  var want=k?1:0, a=BM.focA||0, st=bmCalm()?1:dt/.22;   /* --m-panel */
  BM.focA=want>a?Math.min(1,a+st):Math.max(0,a-st);
+ if(BM.focA!==want)BM.moves=true;
  if(k!==BM.focDom&&BM.well){BM.focDom=k;BM.well.querySelectorAll('#bmseatp [data-bmseatp]').forEach(function(e){
   e.classList.toggle('dim',!!k&&e.getAttribute('data-bmseatp')!==k);});}}
 /* how bright everything that is not the focused seat's stands */
@@ -320,10 +322,12 @@ function bmWellOf(pass){var s=clamp((.8-pass)/.8,0,1); return {s:s, gap:6.4-3.2*
    0 is let go and 1 is pulled tight. lag is how late a part answers, so the walls lead, the rings follow and the point is last */
 function bmSqueeze(pass,lag){
  if(pass>=.8||bmCalm())return 0;
+ BM.moves=true;
  var u=bmFrac(performance.now()/1000*bmWellOf(pass).hz-(lag||0)+1);
  return u<.4?bmEIO(u/.4):1-bmEIO((u-.4)/.6);}
 function bmDrawWell(g,ox,m,u){
  var W=bmWellOf(m.pass), n=Math.round((W.r-W.core)/W.gap), c=bmSeatC(m.b), calm=bmCalm(), t=performance.now()/1000*W.hz, run=calm?.5:bmEIO(bmFrac(t)), i;
+ if(!calm)BM.moves=true;
  var pit=g.createRadialGradient(ox,m.y,0,ox,m.y,W.r*u);
  pit.addColorStop(0,'rgba(4,5,8,.96)');pit.addColorStop(W.core/W.r*1.5,'rgba(4,5,8,.72)');pit.addColorStop(1,'rgba(4,5,8,0)');
  g.beginPath();g.arc(ox,m.y,W.r*u,0,BMTAU);g.fillStyle=pit;g.fill();
