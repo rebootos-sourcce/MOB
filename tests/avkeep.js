@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const path=require('path'),fs=require('fs
    THE AVATAR PAGE KEEPS WHAT IT IS GIVEN, 24 December, off the team's review
    of the Insight panel. Every one of these was red on 68831bf4e.
 
-     refine   the Refine CQ screen draws in order: the two situations are as
+     refine   (26 December: the talk, one question) was: the two situations are as
               tall as what they hold, and end above the CQ ring
      today    the day reading's last paragraph, the one thing to do, is inside
               its plate at every desk height, with a cue while there is more,
@@ -49,15 +49,18 @@ const srv=http.createServer((q,s)=>{const y=q.url.split('?')[0]==='/source.html'
  console.log('\n=== Refine CQ, in order ===');
  await p.setViewportSize({width:1600,height:1000});
  await p.evaluate(()=>document.querySelector('[data-avtile="questions"]').click());await wait(900);
- const Q=await p.evaluate(()=>{const b=x=>x.getBoundingClientRect(),h=document.getElementById('avcq'),s=h.firstElementChild,ones=[...h.querySelectorAll('.avd-one')].map(b),slot=b(document.getElementById('avqslot')),ring=h.querySelector('.iqa-hr'),r=b(ring);
+ /* CHANGED 26 December, owner: Refine CQ is a talk. The two situations and the rows are gone, so what is held in order
+    is the one question: whole, above its answer, the face clear, nothing lit drawn over it */
+ const Q=await p.evaluate(()=>{const b=x=>x.getBoundingClientRect(),h=document.getElementById('avcq'),line=h.querySelector('.rq-line'),face=h.querySelector('.rq-face'),r=b(face);
   const at=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
   /* which of two elements paints over the other: the nearest shared parent, then z-index */
   const up=e=>{const o=[];for(;e;e=e.parentElement)o.push(e);return o;},H=up(h);
-  const over=[...document.querySelectorAll('#stage canvas')].filter(c=>c.getClientRects().length&&getComputedStyle(c).mixBlendMode!=='normal').filter(c=>{const C=up(c),m=C.find(x=>H.includes(x)),z=l=>{for(let i=l.indexOf(m)-1;i>=0;i--){const v=getComputedStyle(l[i]).zIndex;if(v!=='auto')return +v;}return 0;};return z(C)>=z(H);}).map(c=>c.className||c.id||'canvas');
-  return {over,n:ones.length,box:[s.clientHeight,s.scrollHeight],end:Math.round(Math.max(...ones.map(x=>x.bottom))),slot:Math.round(slot.top),gap:ones.length>1?Math.round(ones[1].top-ones[0].bottom):0,ring:!!at&&(ring.contains(at)||at.contains(ring)&&!at.classList.contains('avd-one'))};});
- ok(Q.n===2&&Q.box[1]<=Q.box[0]+1,'the situations are as tall as what they hold, '+JSON.stringify(Q.box));
- ok(Q.end<=Q.slot&&Q.gap>=8,'they end above the questions, one under the other, '+JSON.stringify([Q.end,Q.slot,Q.gap]));
- ok(Q.ring,'the CQ ring is not covered');
+  const over=[...document.querySelectorAll('#stage canvas')].filter(c=>!h.contains(c)&&c.getClientRects().length&&getComputedStyle(c).mixBlendMode!=='normal').filter(c=>{const C=up(c),m=C.find(x=>H.includes(x)),z=l=>{for(let i=l.indexOf(m)-1;i>=0;i--){const v=getComputedStyle(l[i]).zIndex;if(v!=='auto')return +v;}return 0;};return z(C)>=z(H);}).map(c=>c.className||c.id||'canvas');
+  return {over,n:h.querySelectorAll('.rq-line').length,q:line.textContent,box:[h.clientHeight,h.scrollHeight],end:Math.round(b(line).bottom),next:Math.round(b(h.querySelector('.rq-tools')).top),
+   rows:[...document.querySelectorAll('.avd-one,.iq-n,#avqslot')].filter(e=>e.getClientRects().length).length,face:!!at&&face.contains(at)};});
+ ok(Q.n===1&&Q.q.length>10&&Q.box[1]<=Q.box[0]+1&&Q.rows===0,'one question, whole, and no situations or rows, '+JSON.stringify([Q.n,Q.box,Q.rows]));
+ ok(Q.end<Q.next,'it stands above what is pressed, '+JSON.stringify([Q.end,Q.next]));
+ ok(Q.face,'SeaQ\u2019s face is not covered');
  ok(Q.over.length===0,'no light canvas of the figure is drawn over the panel, '+JSON.stringify(Q.over));
  await p.context().close();
 
@@ -74,7 +77,7 @@ const srv=http.createServer((q,s)=>{const y=q.url.split('?')[0]==='/source.html'
  await q.evaluate(()=>{const L=n=>SI.findIndex(x=>x.nm===n)*3;[0,1,2].forEach(t=>{iqPress(L('Truth')+t,9);iqPress(L('Humility')+t,3);});
   /* one question of the law, the one the quiz asked */
   const i=SI.findIndex(x=>x.nm==='Patience'),t=[0,1,2].find(t=>CURP.intake.answers[i*3+t]!=null);iqPress(i*3+t,7);
-  avDilemma(0,10);});
+  rqAnswer(10,SI.findIndex(x=>x.nm==='Generosity')*3);});
  const B=await at(),saved=await q.evaluate(()=>statusSaved());
  ok(saved&&B.Truth[0]===9&&B.Humility[0]===3&&B.Patience[0]===7,'the answers land and save, '+JSON.stringify(B));
  await q.reload({waitUntil:'load',timeout:180000});await booted(q);
@@ -82,7 +85,7 @@ const srv=http.createServer((q,s)=>{const y=q.url.split('?')[0]==='/source.html'
  ok(C.Truth.join()===B.Truth.join(),'KEEP: Truth answered again reads the same after a reload, '+C.Truth);
  ok(C.Humility.join()===B.Humility.join(),'KEEP: so does a reversed law, '+C.Humility);
  ok(C.Patience.join()===B.Patience.join(),'KEEP: so does a law with one answer, '+C.Patience);
- ok(C.Generosity.join()===B.Generosity.join()&&/10/.test(C.Generosity[2]),'KEEP: so does a situation on the Avatar page, '+C.Generosity);
+ ok(C.Generosity.join()===B.Generosity.join()&&/10/.test(C.Generosity[2]),'KEEP: so does an answer given in the talk, '+C.Generosity);
  const V=await q.evaluate(()=>{const n=CURP.intake.reads.length;[0,1,2,3].forEach(()=>iqPress(0,5));const live=CURP.intake.reads.filter(r=>r.item==='L01'&&r.lens==='left'&&r.round===null&&!r.sup).length;return {live,quiz:CURP.intake.reads.filter(r=>r.round===1&&!r.sup).length,ok:validateProfile(JSON.parse(JSON.stringify(CURP))).ok};});
  ok(V.live===1&&V.quiz===42&&V.ok,'one live answer a question however often it is pressed, the quiz\'s own 42 stand, and the record still loads, '+JSON.stringify(V));
 
@@ -91,8 +94,8 @@ const srv=http.createServer((q,s)=>{const y=q.url.split('?')[0]==='/source.html'
  ok(N.r.every(x=>x===false)&&N.same,'9999, -1, 6.5, nothing and a word are refused and nothing moves, '+JSON.stringify(N));
  const R=await q.evaluate(()=>{const real=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('QuotaExceededError');};
   let a,b,was=JSON.stringify(CURP.intake);const t=()=>((document.getElementById('status')||{}).textContent||'').trim();
-  try{avDilemma(1,3);a={saved:statusSaved(),back:JSON.stringify(CURP.intake)===was,say:t()};iqPress(1,4);b={saved:statusSaved(),say:t()};}finally{Storage.prototype.setItem=real;}return {a,b};});
- ok(R.a.saved===false&&R.a.back&&/not saved|storage/i.test(R.a.say),'a situation the browser will not save is put back and said, '+JSON.stringify(R.a));
+  try{rqAnswer(3,SI.findIndex(x=>x.nm==='Non-Harm')*3);a={saved:statusSaved(),back:JSON.stringify(CURP.intake)===was,say:t()};iqPress(1,4);b={saved:statusSaved(),say:t()};}finally{Storage.prototype.setItem=real;}return {a,b};});
+ ok(R.a.saved===false&&R.a.back&&/not saved|storage/i.test(R.a.say),'an answer in the talk the browser will not save is put back and said, '+JSON.stringify(R.a));
  ok(R.b.saved===false&&/not saved|storage/i.test(R.b.say),'an Intake answer the browser will not save is said, '+JSON.stringify(R.b));
  ok(errs.length===0,'no page error, '+errs.slice(0,3).join(' | '));
  await b.close();srv.close();

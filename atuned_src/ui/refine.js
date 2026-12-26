@@ -1,0 +1,250 @@
+/* ============================================================
+   REFINE CQ IS A TALK, 26 December. His words: "I want that to be a
+   conversation with CQ ... the same thing as the questions when a person goes
+   through the funnel. It's just a continuation of that." DECISIONS.md, "Refine
+   CQ is a talk". It replaces a panel of two situations and the whole Intake
+   page's rows of 0 to 10, laid over the Avatar.
+
+   NOTHING HERE IS NEW BUT THE SCREEN. The questions are the app's own sixty
+   three (iqList, engine/intake.js), the write is the Intake page's own press
+   (iqPress, ui/intakeui.js), and a spoken answer is read by the quiz's closed
+   reader (qzHeard, engine/quizresult.js), which answers null for anything it
+   cannot be sure of. So a guess is never written: one more ask, then the
+   question is left open.
+
+   WHERE A PERSON IS comes off the record every time, never off a saved
+   position: the first question with no answer, law by law in the order the
+   Intake page walks (iqBodyOrder). A person who did the funnel holds one of
+   three per law and is asked the other two.
+
+   The state lives here and not in the page, because renderAvatar rewrites its
+   host on every saved answer and an open microphone has to outlive that. */
+var RQ={who:null, at:null, revisit:false, skip:{}, miss:{}, last:null, heard:null, note:'',
+ want:false, typed:false, armed:false, said:null, talking:false, rec:null, net:0, t:0};
+/* how long a number stands before the next question, the quiz's own SHOW */
+var RQ_SHOW=1100;
+var RQ_KEYS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5h18v11H3zM6.5 10h.1M10 10h.1M13.5 10h.1M17 10h.1M7.5 14h9"/></svg>';
+var RQ_SCALE='Zero is never. Ten is always.';
+function rqMode(){return typeof avMode==='function'&&avMode()==='iq';}
+function rqOn(){return rqMode()&&S.tab===TAB.INTAKE&&!document.hidden&&!!document.getElementById('avcq');}
+function rqSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
+/* the sixty three, as answer indexes in the order they are asked */
+function rqOrder(){
+ var out=[]; iqBodyOrder().forEach(function(li){for(var t=0;t<3;t++)out.push(li*3+t);}); return out;}
+function rqHas(p,a){return p.intake.answers[a]!=null;}
+/* the next question with no answer after place i, going round, skips left out */
+function rqNext(p,i){
+ var o=rqOrder();
+ for(var k=1;k<=o.length;k++){var a=o[(i+k)%o.length]; if(!rqHas(p,a)&&!RQ.skip[a])return a;}
+ return null;}
+/* the question on screen, or null when there is none left to ask */
+function rqNow(){
+ var p=iqEnsure(), who=S.who+'|'+(CURP&&CURP.id);
+ if(RQ.who!==who){RQ.who=who; RQ.at=null; RQ.revisit=false; RQ.skip={}; RQ.miss={}; RQ.last=null; RQ.heard=null; RQ.note=''; RQ.said=null; clearTimeout(RQ.t);}
+ /* answered somewhere else meanwhile (the Intake page, the week's law), so
+    carry on from the first that still is not */
+ if(RQ.at==null||(!RQ.revisit&&RQ.heard==null&&rqHas(p,RQ.at)))RQ.at=rqNext(p,-1);
+ return RQ.at;}
+
+/* ---------------- the screen ---------------- */
+function rqHTML(){
+ return '<section id="avcq" class="rq" aria-label="Refine CQ"><div class="rq-in">'
+  +'<div class="rq-face" aria-hidden="true"></div>'
+  +'<p class="rq-line" aria-live="polite"></p><p class="rq-scale"></p>'
+  +'<p class="rq-heard" aria-live="polite"></p><p class="rq-say" role="status"></p>'
+  +'<form class="rq-type" hidden><input id="rqnum" inputmode="numeric" maxlength="2" autocomplete="off" aria-label="A number from zero to ten">'
+  +'<button type="submit" class="btn">Answer</button></form>'
+  +'<div class="rq-bar rq-answer"><button type="button" class="btn pri" data-rq="mic"></button>'
+  +'<button type="button" class="btn rq-kb" data-rq="keys" aria-label="Type a number" data-tip-t="Keyboard" data-tip="Type a number.">'+RQ_KEYS+'</button></div>'
+  +'<p class="rq-privacy"></p>'
+  +'<div class="rq-bar rq-end" hidden><button type="button" class="btn pri" data-rq="open">Answer the open ones</button></div>'
+  +'<div class="rq-bar rq-tools"><button type="button" class="btn" data-rq="back">Go back</button>'
+  +'<button type="button" class="btn" data-rq="skip">Skip</button>'
+  +'<button type="button" class="btn" data-rq="voice"></button>'
+  +'<button type="button" class="btn" data-rq="done">Done for now</button></div>'
+  +'<div class="rq-bar rq-more"><button type="button" class="rq-a" data-rq="all" data-tip-t="All questions" data-tip="Every question, to read or change.">All questions</button>'
+  +'<button type="button" class="rq-a" data-avqopen data-tip-t="In your own words" data-tip="Questions you answer in a sentence.">In your own words</button></div>'
+  +'</div></section>';}
+function rqPaint(){
+ var h=document.getElementById('avcq'); if(!h)return;
+ var p=iqEnsure(), a=rqNow(), q=a==null?null:iqList()[a], ex=showOnly();
+ var open=rqOrder().some(function(i){return !rqHas(p,i);});
+ var $q=function(s){return h.querySelector(s);};
+ $q('.rq-line').textContent=q?q.q:open?'Some are still open.':'That is every question.';
+ if(q)$q('.rq-line').setAttribute('data-a',a); else $q('.rq-line').removeAttribute('data-a');
+ $q('.rq-scale').textContent=q?RQ_SCALE:'';
+ var held=q?(RQ.heard!=null?RQ.heard:p.intake.answers[a]):null;
+ $q('.rq-heard').textContent=held==null?'':String(Math.round(held));
+ $q('.rq-say').textContent=ex?showLine('intake'):RQ.note||(RQ.want&&q?'Listening.':'');
+ $q('.rq-type').hidden=!q||!RQ.typed||ex;
+ $q('.rq-answer').hidden=!q||ex;
+ var sr=!!rqSR(), mic=$q('[data-rq="mic"]');
+ mic.hidden=!sr; mic.textContent=RQ.want?'Stop listening':'Answer by voice'; mic.setAttribute('aria-pressed',String(RQ.want));
+ $q('[data-rq="keys"]').setAttribute('aria-pressed',String(RQ.typed));
+ /* said before the microphone opens, the quiz's own line */
+ $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.want?QZ_FIXED.MIC:'';
+ $q('.rq-end').hidden=!!q||!open;
+ var back=$q('[data-rq="back"]'), at=q?rqOrder().indexOf(a):rqOrder().length;
+ back.disabled=at<=0; back.textContent=q?'Go back':'Go back over them';
+ $q('[data-rq="skip"]').hidden=!q;
+ var v=$q('[data-rq="voice"]');
+ v.hidden=!!srcVoiceWhyNot(); v.textContent=devGet('rqquiet')===true?'Voice off':'Voice on';
+ v.setAttribute('aria-pressed',String(devGet('rqquiet')!==true));
+ /* the door to the written-answer questions stands only while one waits */
+ $q('[data-avqopen]').hidden=!avqWaiting();}
+/* called after every paint of the Avatar that drew the talk */
+function rqBind(host){
+ var h=host.querySelector('#avcq');
+ if(!h){rqLeave(); return;}
+ rqNow();
+ h.querySelectorAll('[data-rq]').forEach(function(b){b.onclick=function(){rqPress(b.getAttribute('data-rq'));};});
+ h.querySelector('.rq-type').onsubmit=function(e){e.preventDefault(); rqTyped();};
+ if(RQ.typed)h.querySelector('#rqnum').value='';
+ rqPaint();
+ var face=h.querySelector('.rq-face');
+ if(window.SrcFace&&SrcFace.mount(face)){SrcFace.sync(compute()); SrcFace.refit();}
+ if(RQ.armed)rqAsk();
+ if(RQ.typed&&RQ.focus){var i=h.querySelector('#rqnum'); if(i)i.focus({preventScroll:true});}}
+/* the person opened it: she may speak, and a phone is brought up to it */
+function rqArm(){
+ RQ.armed=true; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
+ if(innerWidth<=900)requestAnimationFrame(function(){var h=document.getElementById('avcq'); if(h)h.scrollIntoView({block:'start'});});}
+function rqLeave(){
+ if(!RQ.armed&&!RQ.want&&!RQ.talking&&!RQ.rec)return;
+ clearTimeout(RQ.t);
+ RQ.armed=false; RQ.want=false; RQ.typed=false; RQ.heard=null; RQ.said=null; RQ.focus=false;
+ rqDeaf(); rqHush();
+ if(window.SrcFace)SrcFace.pause();}
+
+/* ---------------- her voice and the ears ---------------- */
+function rqHush(){ if(RQ.talking){RQ.talking=false; srcVoiceStop();} }
+function rqSpeak(text){
+ if(devGet('rqquiet')===true||srcVoiceWhyNot()){rqListen(); return;}
+ /* the microphone is shut while she talks, so she never answers herself */
+ rqDeaf(); rqHush(); RQ.talking=true;
+ var n=RQ.n=(RQ.n||0)+1;
+ /* own: the app's written questions, not a sentence CQ composed */
+ stSrcSpeak(text,{own:true, quiet:true, onEnd:function(){ if(n!==RQ.n)return; RQ.talking=false; rqListen(); }});}
+/* each question is said once */
+function rqAsk(){
+ var a=RQ.at; if(a==null||RQ.heard!=null||RQ.said===a){rqListen(); return;}
+ RQ.said=a; rqSpeak(iqList()[a].q);}
+function rqDeaf(){ var r=RQ.rec; RQ.rec=null; if(r){r.onend=r.onresult=r.onerror=null; try{r.abort();}catch(e){}} }
+function rqListen(){
+ var SR=rqSR();
+ if(!RQ.want||RQ.rec||RQ.talking||!SR||!rqOn()||RQ.at==null)return;
+ var r; try{r=new SR();}catch(e){rqNoMic(); return;}
+ RQ.rec=r; r.lang='en-US'; r.interimResults=true; r.continuous=true; r.maxAlternatives=1;
+ r.onresult=function(ev){
+  RQ.net=0;
+  if(!rqOn()){rqLeave(); return;}
+  for(var i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)rqHear(ev.results[i][0].transcript);};
+ r.onerror=function(ev){var e=ev&&ev.error;
+  if(e==='not-allowed'||e==='service-not-allowed'||e==='audio-capture'||e==='language-not-supported'||(e==='network'&&++RQ.net>2))rqNoMic();};
+ r.onend=function(){ if(RQ.rec===r){RQ.rec=null; setTimeout(rqListen,250);} };
+ try{r.start();}catch(e){rqNoMic();}}
+function rqNoMic(){
+ RQ.want=false; rqDeaf(); RQ.typed=true; RQ.note=QZ_FIXED.MIC_NO; rqPaint();}
+function rqHear(text){
+ /* the same stop the app puts on typed and spoken words */
+ if(srcSafe(text)){RQ.want=false; rqDeaf(); rqHush(); rqPaint(); crisisOpen(); return;}
+ if(RQ.at==null)return;
+ var h=qzHeard(text);
+ if(h&&h.k==='back'){rqBack(); return;}
+ if(h&&h.k==='again'){RQ.said=null; rqAsk(); return;}
+ if(h&&h.k==='pause'){RQ.want=false; rqDeaf(); rqPaint(); return;}
+ if(h&&h.k==='go'){rqSkip(); return;}
+ if(h&&h.k==='fix'){rqAnswer(h.v,RQ.heard!=null||RQ.last==null?RQ.at:RQ.last); return;}
+ if(h&&h.k==='num'){ if(RQ.heard==null)rqAnswer(h.v,RQ.at); return; }
+ rqMiss(h&&h.k==='two'?QZ_FIXED.ASK_TWO:h&&h.k==='range'?QZ_FIXED.ASK_RANGE:QZ_FIXED.ASK_SHORT);}
+/* not understood: asked once more, then left open. Never guessed. */
+function rqMiss(say){
+ var a=RQ.at; if(a==null||RQ.heard!=null)return;
+ RQ.miss[a]=(RQ.miss[a]||0)+1;
+ if(RQ.miss[a]<2){RQ.note=say; rqPaint(); rqSpeak(say); return;}
+ rqSkip(); RQ.note='Leaving that one for now.'; rqPaint();}
+
+/* ---------------- moving and writing ---------------- */
+function rqGo(a){
+ clearTimeout(RQ.t); RQ.at=a; RQ.heard=null; RQ.note='';
+ rqPaint();
+ var i=document.getElementById('rqnum'); if(i)i.value='';
+ if(a!=null&&RQ.armed)rqAsk(); else if(a==null){rqDeaf();}}
+function rqSkip(){
+ var a=RQ.at; if(a==null)return;
+ RQ.skip[a]=true; RQ.revisit=false;
+ rqGo(rqNext(iqEnsure(),rqOrder().indexOf(a)));}
+function rqBack(){
+ var o=rqOrder(), i=RQ.at==null?o.length:o.indexOf(RQ.at);
+ if(i<=0)return;
+ RQ.revisit=true; delete RQ.skip[o[i-1]]; delete RQ.miss[o[i-1]];
+ rqGo(o[i-1]);}
+/* forward from a question: one on while going back over them, else the next
+   with no answer */
+function rqOnward(a){
+ var p=iqEnsure(), o=rqOrder(), i=o.indexOf(a);
+ if(RQ.revisit&&i+1<o.length&&rqHas(p,o[i+1])){rqGo(o[i+1]); return;}
+ RQ.revisit=false; rqGo(rqNext(p,i));}
+function rqAnswer(v,a){
+ if(a==null||!(v%1===0&&v>=0&&v<=10))return;
+ /* the Intake page's own press: it saves, and says so or says why not. A
+    save the browser refused is put back, so the talk asks it again and does
+    not walk on past an answer that will not be there tomorrow */
+ var was=JSON.stringify([CURP.intake,CURP.laws]);
+ if(!iqPress(a,v)){RQ.note='Not saved. That answer was not recorded.'; rqPaint(); return;}
+ if(!saveState().ok){
+  var w=JSON.parse(was); CURP.intake=w[0]; CURP.laws=w[1];
+  Object.keys(w[1]).forEach(function(k){S.law[k]=w[1][k];}); syncLw();
+  RQ.note='Not saved. Storage is full or blocked.'; render(); rqPaint(); return;}
+ RQ.miss[a]=0;
+ var here=a===RQ.at;
+ RQ.last=a; RQ.note=here?'':'Changed the one before to '+v+'.';
+ if(here)RQ.heard=v;
+ render(); rqPaint();
+ if(!here)return;
+ clearTimeout(RQ.t); RQ.t=setTimeout(function(){if(RQ.at===a)rqOnward(a);},RQ_SHOW);}
+function rqTyped(){
+ var i=document.getElementById('rqnum'); if(!i||RQ.heard!=null)return;
+ var t=i.value.trim();
+ if(!/^(10|[0-9])$/.test(t)){RQ.note=QZ_FIXED.ASK_RANGE; rqPaint(); i.focus(); return;}
+ RQ.armed=true; RQ.focus=true; rqHush(); i.value='';
+ rqAnswer(+t,RQ.at);}
+function rqPress(k){
+ if(k==='done'){rqClose(); return;}
+ if(k==='all'){rqLeave(); setTab(TAB.QUESTIONS); render(); return;}
+ RQ.armed=true;
+ if(k==='mic'){
+  RQ.want=!RQ.want; RQ.note='';
+  if(!RQ.want){rqDeaf(); rqPaint(); return;}
+  rqPaint(); if(!RQ.talking)rqAsk(); return;}
+ if(k==='keys'){
+  RQ.typed=!RQ.typed; RQ.focus=RQ.typed; rqPaint();
+  var i=document.getElementById('rqnum'); if(RQ.typed&&i)i.focus();
+  return;}
+ if(k==='voice'){
+  var quiet=devGet('rqquiet')!==true; devSet('rqquiet',quiet);
+  if(quiet){rqHush(); rqListen();}else{RQ.said=null; rqAsk();}
+  rqPaint(); return;}
+ if(k==='back'){rqBack(); return;}
+ if(k==='skip'){rqSkip(); return;}
+ if(k==='open'){RQ.skip={}; RQ.miss={}; rqGo(rqNext(iqEnsure(),-1));}}
+/* back to the Avatar, the keyboard on the tile that opens this */
+function rqClose(){
+ rqLeave(); AV.face='story'; renderAvatar();
+ var t=document.querySelector('#avrail [data-avtile="questions"]'); if(t)t.focus();}
+/* on the way up, so a card over the talk (the written question, the help
+   panel) takes Escape first and the talk under it stays */
+document.addEventListener('keydown',function(e){
+ if(e.key!=='Escape'||!rqOn()||AVS.popen||CRISIS.open)return;
+ if(document.querySelector('[aria-modal="true"]:not([hidden])'))return;
+ e.stopPropagation();
+ if(RQ.typed){RQ.typed=false; RQ.focus=false; rqPaint(); var k=document.querySelector('#avcq [data-rq="keys"]'); if(k)k.focus(); return;}
+ if(RQ.want){RQ.want=false; rqDeaf(); rqPaint(); return;}
+ rqClose();});
+/* one microphone at a time: SeaQ's own talk and the written questions take it */
+document.addEventListener('click',function(e){
+ if(!e.target||!e.target.closest||!e.target.closest('#sumhello,[data-avqopen]'))return;
+ if(!RQ.want&&!RQ.talking)return;
+ RQ.want=false; rqDeaf(); rqHush(); rqPaint();},true);
+document.addEventListener('visibilitychange',function(){
+ if(document.hidden){rqDeaf(); rqHush();} else rqListen();});

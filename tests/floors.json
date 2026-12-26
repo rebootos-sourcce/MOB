@@ -1,5 +1,6 @@
 {
   "about": [
+    "New 26 December: refine 39, tests/refine.js, Refine CQ as a talk (owner). Red on the build before the change. Read off a green local run.",
     "frontpage 149 to 221, the Analytics tiles filled to their printed percent (owner, 26 December).",
     "New 26 December: frontpage 149, tests/frontpage.js, the Summary as a newspaper front page on white (owner). Red on the build before the change. Read off a green local run.",
     "New 26 December: laws13 30, tests/laws13.js, the thirteen Laws of Nature drawn in the knowledge base (ui/laws13.js), read off a green local run.",
@@ -659,6 +660,7 @@
     "hubwants": 31,
     "cqfollow": 17,
     "questpage": 124,
+    "refine": 39,
     "keepoffer": 36,
     "listening": 33,
     "releasewrite": 63,
