@@ -133,7 +133,7 @@ async function main(){
    await pg.locator('#sumhello').click();
    let heard=true; try{await listen();}catch(e){heard=false;}
    const got=await pg.evaluate(()=>({tab:S.tab,key:STK_SAY.fscope&&STK_SAY.fscope.key,phase:STK_SAY.phase,
-    sel:insSelKey(insSelNow()),read:!!document.querySelector('#insight .ins-id')}));
+    sel:insSelKey(insSelNow()),read:!!document.querySelector('#insight .ins-id,#insight .ins2')}));
    ok(want.before&&want.key&&heard&&got.key===want.key&&got.sel===want.key&&got.read&&sent.length>start,
     name+': with nothing picked the ring talks about the pattern the Chain starts from, and the panel reads it, '+JSON.stringify({want,got,heard}));
    await pg.evaluate(()=>{stkSayIdle();setTab(TAB.FIELD);render();});await idle();
@@ -141,10 +141,9 @@ async function main(){
   const beforeExample=sent.length;
   const pat=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(p=>!p.you));setTab(TAB.FIELD);const r=computeSeen();S.pin=r.sabs[0]||null;if(S.pin)runDrill(S.pin);render();return r.sabs[0]&&r.sabs[0].nm||'';});
   await pg.locator('#sumhello').click();await pg.waitForTimeout(500);
-  /* 21 December, owner ruling (tests/cqdoor.js): on a worked example the ring starts Talk. What is refused is the
-     example's own reading: nothing about a pattern of theirs is said. */
-  const ex=await pg.evaluate(()=>({show:showOnly(),phase:STK_SAY.phase}));
-  ok(ex.show&&ex.phase==='idle'&&!!pat&&sent.slice(beforeExample).every(x=>JSON.stringify(x).toLowerCase().indexOf(pat.toLowerCase())<0),'Worked example: no reading of the example is spoken, '+JSON.stringify([ex,pat,sent.slice(beforeExample)]).slice(0,300));
+  /* 26 December, the owner, on the ring: "an example talks in place too, and says whose it is" (ui/stksay.js) */
+  const ex=await pg.evaluate(()=>({show:showOnly(),phase:STK_SAY.phase,line:STK_SAY.line||'',tab:S.tab===TAB.FIELD}));
+  ok(ex.show&&ex.phase!=='idle'&&ex.tab&&!!pat&&/\ban example\b/.test(ex.line),'Worked example: the ring talks in place and says it is an example, '+JSON.stringify(ex));
   ok(errors.length===0,'No browser page errors: '+JSON.stringify(errors.slice(0,3)));
   await ctx.close();
  }finally{await browser.close();}
