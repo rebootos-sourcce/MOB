@@ -62,7 +62,9 @@ function questRingHeard(text){
  if(/^(?:no|nope|no thanks|no thank you|i don't want it|i dont want it)$/.test(t)){
   k=questKeep(CURP,questTurnDown(CURP,x.def.id,{by:'person',from:'rule',after:x.after}));
   questPaint(); questRingPaint(); questRingEnd(k.ok?'Okay. It costs you nothing.':'That didn\'t save. Nothing changed.'); return;}
- if(HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)||stkSayIntent(text)==='stop'){questRingEnd('Okay. It\'ll wait for you.'); return;}
+ if(HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)||stkSayIntent(text)==='stop'){
+  if(stkSayIntent(text)!=='stop'){questRestMain(x); questRingPaint();}
+  questRingEnd('Okay. It\'ll wait for you.'); return;}
  questRingSpeak('It takes about '+L.time+' minutes a day. '+L.how+'.',true);}
 function questRingEnd(said){STK_SAY.quest='said'; stkSaySpeak(fieldSayChunks(said),false);}
 if(typeof document!=='undefined'){

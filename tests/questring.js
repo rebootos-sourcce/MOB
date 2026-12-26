@@ -91,8 +91,9 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         await p.evaluate(() => { setTab(TAB.FIELD); render(); }); s = await see(p); ok(s.q === 'new', 'one release and the card gone: the ring is green, ' + s.q);
         const main = () => p.evaluate(() => questRuns(CURP).filter(r => r.q === 'QU004').map(r => questState(r).status));
         await press(p); s = await see(p); ok(/^You have a new quest\. Keep your word to yourself\./.test(s.said.join(' ')), 'SeaQ says it: ' + s.said.join(' ').slice(0, 60));
-        await p.evaluate(() => fieldSayHeard('not now')); ok((await main()).length === 0 && (await see(p)).q === 'told', 'not now waits');
-        await p.evaluate(() => { stkSayIdle(); QRING.told = ''; questRingPaint(); }); await press(p); await p.evaluate(() => fieldSayHeard('no')); await p.waitForTimeout(100);
+        await p.evaluate(() => fieldSayHeard('not now')); await p.waitForTimeout(100); ok((await main()).length === 0 && !(await see(p)).q && await p.evaluate(() => questRested(CURP, 'QU004')), 'not now rests it a week: nothing turned down, and the ring goes');
+        /* the week over and a new visit, so the no can be asked for */
+        await p.evaluate(() => { stkSayIdle(); delete secretRow(CURP, 'q:QU004').w; delete QST_RESTED[CURP.id]; QRING.told = ''; questRingPaint(); }); await press(p); await p.evaluate(() => fieldSayHeard('no')); await p.waitForTimeout(100);
         s = await see(p); ok((await main()).join() === 'declined' && !s.q, 'no is final: ' + (await main()).join());
         await p.evaluate(() => { rcptWrite(CURP, { id: 'release_second1', pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[1].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); render(); });
         ok(!(await see(p)).q && (await p.evaluate(() => questDue(CURP).length)) === 0, 'and a later release does not bring it back');
