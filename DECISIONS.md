@@ -6246,3 +6246,9 @@ His words, when the narrative team and the reader stand-ins were asked to review
 - An earned seal ticks each finished challenge and lists the three parts only
   where one is missing.
 - The small pictures fill their circle, a quarter larger, with a thin ring.
+
+## A find is met quietly (26 December)
+
+From the release moment plan, "Telling is met quietly, letting go is met
+fully": a shape found in a story no longer plays the win sound, and no award
+card opens on a loss, the safety line or while the microphone is open.

@@ -867,11 +867,15 @@ function sfxCtx(){
    It reads the milestone's receipt and nothing live, so a save that was refused
    sounds nothing and a day taken off and marked again does not sound it twice.
    An undated receipt was reached some other day and is not news. */
+/* A FIND IS NOT A WIN, 26 December. A saboteur found in a story wrote its
+   found receipt and the next press played the award sound, so learning what
+   runs you was cheered like beating it. Found is told on the card; only a
+   level and a pattern released whole sound */
 var SFX_HEARD={id:null, keys:{}};
 function sfxMarksNow(){
  try{ if(typeof ladderRead!=='function'||!CURP)return [];
   return ladderRead(CURP,Date.now()).earned.map(function(m){return m.k;})
-   .concat(((CURP.achieve&&CURP.achieve.marks)||[]).filter(function(x){return x&&x.at!==null&&/^(lv|found|whole):/.test(x.k);}).map(function(x){return x.k;}));
+   .concat(((CURP.achieve&&CURP.achieve.marks)||[]).filter(function(x){return x&&x.at!==null&&/^(lv|whole):/.test(x.k);}).map(function(x){return x.k;}));
  }catch(e){ return []; }}
 function sfxMarksTake(){
  if(typeof CURP==='undefined'||!CURP)return;
