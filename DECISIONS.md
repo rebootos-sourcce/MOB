@@ -6461,3 +6461,17 @@ His words: "those you should be building." Each pick is open to his correction.
 The owner, typed: "Let's go ahead and keep the animations and sounds for those two panels." Gold on the left for something let go, green on the right for something done. Symbol first, then what it was, with See it and Dismiss. Team picks: only badges won in the last three days open one; a fetter is titled by its opposite word, a saboteur by its own name because the data holds no other; the line under it says only what the record shows ("done on 63 days"), in place of the mock's "You let shame go", which the record cannot prove.
 
 - **The going down words** (team's pick). The descent's eight written templates are shown as four plain lines each: a pattern name, how it shows, what starts it, the way back. They are listed under every circle, shut until pressed, never lit from a person's reading, and no diagnosis name or referral is printed with them. The names: Being the center, Steering people, Moving before feeling, Going down and staying, Holding rigid, Swinging, Going absent, No felt brake.
+
+## A red light brings a quest (26 December)
+
+His words, typed: "One other thing for the secret panel on the right, if a light goes red, then that gives a new quest." "Right, and the user can accept it or save it, or like add it to the ritual queue." "Or delete it."
+
+The team's picks, each open to his correction.
+
+- **A light that can go red is a law's.** Archetypes have no meter (his ruling, 24 December) and a feeling's figure is weight, not a low. Red is under 4 on the law as CQ reads it, below his "four to six is oscillating". Never one that was not answered, never on an example, never during the safety stop.
+- **The mark** is one short red tick in the law's own place on the rim of SeaQ's circle. The circle does not move.
+- **The quest** is a side quest, "Practice Courage", offered once a law, after a release, one side quest at a time. A red light asks before a saboteur does.
+- **Four answers** on every quest the right panel offers, main ones too: Start, Save, Add to ritual, Delete. This replaces Take it, Release it now and Not now on that panel. Closing the panel is still not now, and so is saying it to SeaQ.
+- **Save** keeps it in a Saved list on the quest page, with no ring. A saved side quest still holds the one side place, so no new one is offered until it is started and done, or deleted.
+- **Add to ritual** writes a week of the practice the law's seat calls for, through the ritual's own writer, and keeps the quest in Saved. The card's "Add to my ritual" now does the same.
+- **Delete** is for good. Said aloud, SeaQ asks first.
