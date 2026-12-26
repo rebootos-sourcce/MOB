@@ -33,7 +33,7 @@ const box = (p, q) => p.evaluate(q => { const e = document.querySelector(q); if 
 const own = p => p.evaluate(() => { loadP(0); setTab(TAB.REFLECT); render(); });
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
   try {
     let p = await open(b, 1600, 1000);
     console.log('\n=== one page, and every old door lands on it ===');

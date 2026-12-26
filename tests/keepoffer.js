@@ -44,7 +44,8 @@ const STORY = 'Yesterday my boss yelled at me in front of the whole team and I f
     await type(p, STORY); x = await look(p); ok(asked(x) === 0, at + 'not while they are still telling it');
     await quiet(p); x = await look(p);
     ok(asked(x) === 1 && x.armed === 'story' && !x.kept.length, at + 'gone quiet, she asks once, and nothing is kept yet: ' + J(x.said));
-    ok(await p.evaluate(a => !document.querySelector('#story').innerText.includes(a) && document.getElementById('hubcard') ? document.getElementById('hubcard').hidden : true, ASK), at + 'no text on CQ\'s screen');
+    const scr = await p.evaluate(a => { const c = document.getElementById('hubcard'); return { text: document.querySelector('#story').innerText.includes(a), card: !!c && !c.hidden && c.getBoundingClientRect().height > 0 }; }, ASK);
+    ok(!scr.text && !scr.card, at + 'no text on CQ\'s screen: ' + J(scr));
     await quiet(p); ok(asked(await look(p)) === 1, at + 'one question, one time');
     await type(p, 'yes'); x = await look(p);
     ok(x.kept.length === 1 && x.kept[0] === STORY, at + 'the yes keeps their story and no small talk: ' + J(x.kept));

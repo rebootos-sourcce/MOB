@@ -217,6 +217,26 @@ BROWSER = {
     'release-percent': ('node tests/release-percent.js', 20),
     'unpack':        ('node tests/unpack.js', 20),
     'recordlink':    ('node tests/recordlink.js', 20),
+    # 26 December: written and run by no job; added to deploy.yml's gates-report matrix in the same change.
+    'achladder': ('node tests/achladder.js', 20),
+    'achpattern': ('node tests/achpattern.js', 20),
+    'avease': ('node tests/avease.js', 20),
+    'bodydial': ('node tests/bodydial.js', 20),
+    'cheer': ('node tests/cheer.js', 20),
+    'cqface': ('node tests/cqface.js', 20),
+    'lawsee': ('node tests/lawsee.js', 20),
+    'lawtalk': ('node tests/lawtalk.js', 20),
+    'nobar': ('node tests/nobar.js', 20),
+    'nozero': ('node tests/nozero.js', 20),
+    'owner25': ('node tests/owner25.js', 20),
+    'pcmstream': ('node tests/pcmstream.js', 20),
+    'pulse-probe-fixture': ('node tests/pulse-probe-fixture.js', 20),
+    'relquiet': ('node tests/relquiet.js', 20),
+    'ritplay': ('node tests/ritplay.js', 20),
+    'surgery': ('node tests/surgery.js', 20),
+    'talkowner': ('node tests/talkowner.js', 20),
+    'threadmark': ('node tests/threadmark.js', 20),
+    'voicecache': ('node tests/voicecache.js', 20),
     'srcthread':     ('node tests/srcthread.js', 20),
     'golden':        ('node tests/golden.js', 20),
     'alpha-journey': ('ATUNED_ALPHA_QUIZ_ONLY=1 node tests/golden.js', 20),
@@ -338,6 +358,8 @@ BROWSER = {
     'talkjudge': ('node tests/talkjudge.js', 20),
 # from talk to release, 24 December (tests/storyname.js).
     'storyname': ('node tests/storyname.js', 20),
+# CQ asks what to call them, once, 26 December (tests/cqname.js).
+    'cqname': ('node tests/cqname.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
     'firstsession': ('node tests/firstsession.js', 20),
 # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js).

@@ -49,5 +49,6 @@ crowd.forEach(p=>CHARGES.forEach(c=>{const a=load(p);const y0=a.Y,x0=a.X,i0=a.It
  else relSkip++;}));
 ok(held>0&&rel>0,'the monotone checks ran');
 console.log('  charge steps checked '+held+', skipped for a moved pattern count '+skipped+'; releases checked '+rel+', skipped '+relSkip);
-console.log('nozero: '+P+' passed, '+F+' failed, '+crowd.length+' people');
+console.log('nozero: '+crowd.length+' people');
+console.log(P+' passed, '+F+' failed');
 process.exit(F?1:0);

@@ -397,6 +397,11 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     /* a dot is labelled only with a feeling or a place they said (515fe3a54), so the words here say two */
     await p.waitForFunction(() => SrcFace.state().seats.filter(s => s.say).length > 1, null, { timeout: 15000 }).catch(() => {});
     await p.waitForTimeout(4500);
+    /* the lettering fades and drifts, so a fixed wait can catch it part drawn (8 to 31 pixels of it, run to run):
+       wait for enough of it to be on the canvas, the same pixels the check below reads */
+    await p.waitForFunction(() => { const cv = document.getElementById('srcface'), w = cv.width, h = cv.height, m = SrcFace.rim(), Rf = m.on ? m.rf * m.dpr : Math.min(w, h) / 2 - 2, D = cv.getContext('2d').getImageData(0, 0, w, h).data; let n = 0;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; if (Math.abs(D[i] - 241) <= 8 && Math.abs(D[i + 1] - 228) <= 8 && Math.abs(D[i + 2] - 198) <= 10 && Math.hypot(x - w / 2, y - h / 2) / Rf > .35) n++; }
+      return n > 20; }, null, { timeout: 25000, polling: 100 }).catch(() => {});
     const r = await p.evaluate(() => {
       const L = (r, g, b) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
       const cr = (a, b) => { const x = Math.max(a, b), y = Math.min(a, b); return (x + .05) / (y + .05); };
@@ -652,7 +657,8 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     /* one tap starts, a tap stops, on the button; then pressed reads black with a red icon */
     const liveNow = () => p.waitForFunction(() => window.__mic.live(), null, { timeout: 6000 }).then(() => true, () => false);
     const downNow = () => p.waitForFunction(() => !window.__mic.live(), null, { timeout: 6000 }).then(() => true, () => false);
-    await p.click('#strtalk'); await liveNow(); await p.waitForFunction(() => document.getElementById('strtalk').getAttribute('aria-pressed') === 'true', null, { timeout: 6000 }).catch(() => {}); await p.waitForTimeout(500);
+    /* wait for the state the check reads, all of it, and not for a time */
+    await p.click('#strtalk'); await p.waitForFunction(() => window.__mic.live() && document.getElementById('strtalk').getAttribute('aria-pressed') === 'true' && document.querySelector('.st-glow').classList.contains('on') && getComputedStyle(document.getElementById('strtalk')).backgroundColor === 'rgb(0, 0, 0)', null, { timeout: 20000 }).catch(() => {});
     const on = await p.evaluate(() => { const b = document.getElementById('strtalk'), cs = getComputedStyle(b), rc = b.querySelector('svg rect');
       return { listening: window.__mic.live(), bg: cs.backgroundColor, fill: rc ? getComputedStyle(rc).fill : '', pressed: b.getAttribute('aria-pressed'), glow: document.querySelector('.st-glow').classList.contains('on') }; });
     const rgb = s => (String(s).match(/\d+(\.\d+)?/g) || []).slice(0, 3).map(Number);
@@ -660,12 +666,49 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     ok(on.listening && on.pressed === 'true' && on.glow, 'B19: ' + T + 'one tap on the button starts talking (the recogniser is live, the button pressed, the circle on)');
     ok(bgOn.length === 3 && Math.max(...bgOn) <= 8, 'B19: ' + T + 'pressed, the button is a black circle: ' + on.bg);
     ok(fillOn.length === 3 && fillOn[0] >= 200 && fillOn[1] <= 70 && fillOn[2] <= 70, 'B19: ' + T + 'pressed, the icon is red: ' + on.fill);
-    await p.click('#strtalk'); await downNow(); await p.waitForTimeout(300);
+    await p.click('#strtalk'); await p.waitForFunction(() => !window.__mic.live() && document.getElementById('strtalk').getAttribute('aria-pressed') === 'false', null, { timeout: 20000 }).catch(() => {});
     const off = await p.evaluate(() => ({ listening: window.__mic.live(), pressed: document.getElementById('strtalk').getAttribute('aria-pressed') }));
     ok(!off.listening && off.pressed === 'false', 'B19: ' + T + 'a second tap stops talking and the button comes back up');
-    await p.click('.st-glow', { position: { x: 20, y: 20 }, force: true }); const viaCircle = await liveNow(); await p.waitForTimeout(300);
+    await p.click('.st-glow', { position: { x: 20, y: 20 }, force: true }); const viaCircle = await liveNow(); await p.waitForFunction(() => document.getElementById('strtalk').getAttribute('aria-pressed') === 'true', null, { timeout: 20000 }).catch(() => {});
     await p.click('.st-glow', { position: { x: 20, y: 20 }, force: true }); const stopped = await downNow();
     ok(viaCircle && stopped, 'B19: ' + T + 'the circle starts and stops it with one tap each, the same function');
+    errs.push(...p.errs); await p.cx.close();
+  });
+
+  /* ---------- B22: the four symbols under CQ, what a press does. DECISIONS.md, 25 December, "Avatar, release,
+     ritual, thread. That would work." tests/cqpress.js holds that a press changes nothing on the page; this holds
+     what it does: the words a person would say, an answer of its own aloud, and nothing run or kept without a yes. */
+  if (want('B22')) await S('B22', async () => {
+    const T = '1920x1080: ';
+    g('B22 · what the four symbols do');
+    /* a person of their own, not a worked example: an example refuses every run and shows no symbols */
+    const p = await open(browser, 1920, 1080, { voice: true, who: '@blank' });
+    const said = [];
+    p.on('request', r => { if (/voice\/synthesize/.test(r.url()) && r.method() === 'POST') { try { said.push(String(JSON.parse(r.postData()).text || '')); } catch (e) { said.push(''); } } });
+    const SYM = [['#stcd-avatar', 'avatar', 'how is my avatar', /avatar/i], ['#stqrlaunch', 'release', 'quick release', /release|start|hold/i],
+      ['#stcd-ritual', 'ritual', 'start my ritual', /ritual|today|due/i], ['#stcd-thread', 'thread', 'where were we', /last time|waiting|were on|mind|where|start/i]];
+    const row = await p.evaluate(() => [...document.querySelectorAll('.st-qrl button')].map(b => { const r = b.getBoundingClientRect(); return { id: b.id, w: r.width, h: r.height, name: b.getAttribute('aria-label') || '', words: b.textContent.trim() }; }));
+    ok(row.map(b => '#' + b.id).join() === SYM.map(x => x[0]).join(), 'B22: ' + T + 'the four are there, avatar, release, ritual, thread: ' + row.map(b => b.id).join());
+    ok(row.length === 4 && row.every(b => b.w >= 44 && b.h >= 44 && /^Ask CQ /.test(b.name) && !b.words), 'B22: ' + T + 'each is a symbol with a name and at least a 44 target: ' + JSON.stringify(row));
+    const before = await p.evaluate(() => ({ n: ((CURP.story || {}).entries || []).length, rc: rcptOf(CURP.id).length, t: ST_TEXT }));
+    const lines = [];
+    for (const [sel, nm, phrase, about] of SYM) {
+      await p.evaluate(() => { HUB.armed = null; window.__tried = []; if (!window.__hubTry) { window.__hubTry = hubTry; hubTry = function (v) { window.__tried.push(v); return window.__hubTry.apply(this, arguments); }; } });
+      const n = said.length;
+      await p.click(sel);
+      await p.waitForFunction(() => window.__tried.length > 0, null, { timeout: 15000 }).catch(() => {});
+      for (let i = 0; i < 150 && said.length === n; i++) await p.waitForTimeout(100);
+      await p.waitForFunction(() => !SRC_VOICE.el && !ST_HUSH && !SRC_VOICE.tail, null, { timeout: 20000 }).catch(() => {});
+      const q = await p.evaluate(() => ({ tried: window.__tried, run: !!RUN.open }));
+      const line = said.slice(n).join(' ');
+      lines.push(line);
+      ok(q.tried.length === 1 && q.tried[0] === phrase, 'B22: ' + T + 'a press of ' + nm + ' says "' + phrase + '", the words a person would: ' + JSON.stringify(q.tried));
+      ok(about.test(line), 'B22: ' + T + nm + ' is answered aloud, about ' + nm + ': ' + JSON.stringify(line));
+      ok(!q.run, 'B22: ' + T + nm + ' starts no release run without a yes');
+    }
+    ok(new Set(lines).size === 4, 'B22: ' + T + 'the four answers are four different lines');
+    const after = await p.evaluate(() => ({ n: ((CURP.story || {}).entries || []).length, rc: rcptOf(CURP.id).length, t: ST_TEXT }));
+    ok(JSON.stringify(before) === JSON.stringify(after), 'B22: ' + T + 'nothing is kept, released or written by the four presses: ' + JSON.stringify([before, after]));
     errs.push(...p.errs); await p.cx.close();
   });
 

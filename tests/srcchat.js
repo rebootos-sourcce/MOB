@@ -193,6 +193,8 @@ const KEPT = () => { addEventListener('load', () => { if (typeof srcVoiceKeepGet
 async function open(browser, w, h, opt, leadAsks) {
   const cx = await browser.newContext(Object.assign({ viewport: { width: w, height: h } }, opt || {}));
   await cx.addInitScript(MIC); await cx.addInitScript(KEPT);
+  /* these are about the opener of somebody already asked their name (tests/cqname.js) */
+  await cx.addInitScript(() => localStorage.setItem('source.cqname', '1'));
   const p = await cx.newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e)));
   listenVoice(p);

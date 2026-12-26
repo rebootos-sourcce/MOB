@@ -192,7 +192,7 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
   const has = /function ftOpen\(/.test(fs.readFileSync(APP, 'utf8'));
   ok(has, 'the page carries the player');
   if (!built || !has) return done();
-  const browser = await chromium.launch(); guardBrowser(browser);
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() }); guardBrowser(browser);
 
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     g('OPENS AND DRIVES, the signal test at ' + w);

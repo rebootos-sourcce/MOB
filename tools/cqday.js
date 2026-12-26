@@ -193,7 +193,7 @@ async function run(B, url, seed) {
 module.exports = { run, GOOD, BAD, FINE };
 if (require.main === module) (async () => {
   const path = require('path'), { chromium } = require('playwright'), { FULL_SIGHT, LCOL_SEED } = require('../tests/seed.js');
-  const B = await chromium.launch(); require('../tests/net.js').guardBrowser(B);
+  const B = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() }); require('../tests/net.js').guardBrowser(B);
   const r = await run(B, 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1', [LCOL_SEED, FULL_SIGHT]);
   await B.close(); print(r); if (process.argv.includes('--body')) console.log(JSON.stringify(r.body, null, 1));
   const f = r.out.filter(x => !x[0]).length; console.log('\n' + (r.out.length - f) + ' passed, ' + f + ' failed'); process.exit(f ? 1 : 0);
