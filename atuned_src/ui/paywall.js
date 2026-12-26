@@ -273,8 +273,10 @@ function pwGiftHtml(pl){
  var w=PW_W.gift();
  return '<div class="pw-sheet pw-gift" role="dialog" aria-modal="true" aria-labelledby="pwt1" tabindex="-1">'
   +'<button type="button" class="pw-x" id="pwx" aria-label="'+esc(PW_W.close)+'">'+PW_X+'</button>'
-  +'<h2 class="pw-t1 pw-gq" id="pwt1">'+esc(w[0])+'<button type="button" class="pw-gp" data-pwtip="pwngift" aria-describedby="pwngift"><span class="pw-u">'
-  +esc(w[1])+'</span></button>'+esc(w[2])+'</h2><span class="pw-vh" id="pwngift">'+esc(PW_W.pat)+'</span>'
+  /* the word and the comma after it stay on one line: a button is a box, so the
+     line used to break between them and the next one began with the comma */
+  +'<h2 class="pw-t1 pw-gq" id="pwt1">'+esc(w[0])+'<span class="pw-gw"><button type="button" class="pw-gp" data-pwtip="pwngift" aria-describedby="pwngift"><span class="pw-u">'
+  +esc(w[1])+'</span></button>'+esc(w[2].slice(0,1))+'</span>'+esc(w[2].slice(1))+'</h2><span class="pw-vh" id="pwngift">'+esc(PW_W.pat)+'</span>'
   +'<div class="pw-rgs pw-giftrgs">'+sightRows().map(function(g){return pwRing(pl,g,true,PW_W.giftTl,true);}).join('')+'</div>'
   +'<button type="button" class="pw-go pw-gclose" data-pwact="close">'+esc(PW_W.close)+'</button></div>';}
 function pwHtml(){
@@ -555,6 +557,8 @@ function pwCss(){
   '.pw-gift .pw-giftrgs{width:min(1080px,100%);gap:32px;margin-top:var(--pw-gs)}',
   '.pw-gift .pw-gclose{margin-top:var(--pw-gs)}',
   '.pw-gq{color:var(--ink)}',
+  '.pw-gw{white-space:nowrap}',
+  '@media(min-width:901px){.pw-gift .pw-giftrgs{grid-template-columns:repeat(4,minmax(0,1fr));width:min(760px,100%)}}',
   /* THE GIFT'S RINGS ARE THE SHELL'S BUTTON. .ib gives the tile, its ground,
      its hover and its pressed ring; this only says what .ib does not: an edge
      at rest, so a tile reads as a thing to press before it is touched, the
