@@ -6451,7 +6451,7 @@ The "Release it" card now also quotes the newest story from an earlier day, for 
 His words: "those you should be building." Each pick is open to his correction.
 
 - **Blueprint** keeps meaning the pattern a person started with. The four modes under the nine circles are headed "The four modes at the floor".
-- **Mask** means the developmental mask only. The reading's unused second field of that name is gone, and the glossary's Ego line says armor.
+- **Mask** means the developmental mask only. The reading's unused second field of that name is gone. The glossary's "the ego is the mask your character wears" stays, as the 23 October entry kept that everyday use.
 - **The Character page's mask** opens on the one carrying the most on the person's own reading. A mask they picked themselves still wins, and an unread field still opens on Child (the MX ruling, kept).
 - **The richer address schema** is BODY-MAP-SPEC.md 7.1, cut to what has a source: view, number of marks, where the measurement came from. Size and depth have none and are not typed. No address moved.
 - **The character node** holds coherence, expression, the shadow total and the three addresses carrying the most.
