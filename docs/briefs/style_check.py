@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """THE STYLE CHECK. Every painted frame is measured before it ships, so the look can't quietly vanish again.
 usage: style_check.py [--people] frame.png ...   exit 1 if any frame fails.  --people: a face fills the frame, so a little more flat colour is allowed.
-Measured at 1280 wide, near-black areas left out. Only the two measures that tell the good frames from the bad ones are limits; the rest are printed to read. The limits were set from Maya's approved opening and the flat street shot that got through."""
+Measured at 1280 wide, near-black areas left out. Straight edges is what catches a building drawn with a ruler; flat color is what catches a figure nobody painted. The rest are printed to read. The limits were set from Maya's approved opening and the flat street shot that got through."""
 import sys,numpy as np
 from PIL import Image,ImageFilter
 def measure(p):

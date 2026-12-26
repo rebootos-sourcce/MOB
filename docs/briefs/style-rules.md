@@ -10,7 +10,7 @@ Run `python3 docs/briefs/style_check.py frame.png` on every painted frame, `--pe
 | Ruler-straight edges | 7 to 8% | 31 to 56% | 10 to 15% | 20% |
 | Flat color | 11 to 28% | 3 to 9% | 1 to 10% | 25%, or 30% with a face |
 
-It also prints brightness steps, painted area and warm and cool share. Those are for reading, not limits: they did not tell the good frames from the bad ones.
+Straight edges is what caught the old street shot. Flat color is what caught the first Elena and June. It also prints brightness steps, painted area and warm and cool share. Those are for reading, not limits: they did not tell the good frames from the bad ones.
 
 ## All painted shots
 - Newsprint and grain at 27%, same dot size every shot. A texture patch over flat shapes is not paint.
