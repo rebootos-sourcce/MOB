@@ -304,15 +304,6 @@ function acctHistHtml(st){
  return '<div class="rv-sec rv-hist"><div class="rv-hd"><span class="rv-h">Rituals</span></div>'
   +'<p class="rv-mean">Every ritual you have run, active first and then the most recent, with the days you kept it. '
   +'One that has ended goes back into rotation with one press, from today, for the span it ran last.</p>'+body+'</div>';}
-function acctRotate(i){
- var H=(RIT.hist||[])[i]; if(!H)return false;
- var p=H.plan, span=(p&&RIT_SPAN_D.indexOf(p.days)>=0)?p.days:7;
- var sp=RIT_SPANS.filter(function(s){return s.d===span;})[0];
- return ritStartPlan({steps:H.steps, band:p?p.band:H.band, track:p?p.track:'', days:span,
-  when:p?p.when:'', where:p?p.where:'', rel:(p&&p.rel!=null&&BY[p.rel])?p.rel:null,
-  tc:(p&&p.tc&&typeof becomingOf==='function'&&becomingOf(p.tc))?p.tc:null,
-  tags:p?p.tags:null, on:p?p.on:null, tm:p?p.tm:null},
-  'Back in rotation. '+H.nm+(span?', '+sp.say+' from today.':', with no end.'));}
 
 /* THE WHOLE COLUMN, AS ONE STRING, and ritRender writes it. It returns markup
    rather than painting a host of its own, because there is no host of its own

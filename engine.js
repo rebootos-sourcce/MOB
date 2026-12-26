@@ -60563,7 +60563,71 @@ function secretShow(p,row,now){
 function secretAnswer(p,id,now){
  var r=secretRow(p,id); if(!r||r.a)return false;
  r.a=new Date(now||Date.now()).toISOString(); return true;}
+/* ---------------- the gold one: something true about them ----------------
+   Three sources, and each is read off the record and never guessed.
+
+   sab    a saboteur the record says is integrated (whole:sab, dated:
+          found, released, lighter and no longer formed) and the reading
+          still does not form it
+   words  a story of theirs that a finished release worked, where the record
+          moved lighter or they said it moved, and nothing says otherwise. A
+          loss is never one.
+   badge  a mark or a level earned since they last looked at Achievements
+
+   Each is told once, one a day at the most, nothing on a first visit, and
+   nothing older than two weeks, which is history and not news. */
+var GOLD_DAYS=14, GOLD_MOVED=['feel_different','see_differently','something_moved'];
+function goldSentence(text){var t=String(text||'').replace(/\s+/g,' ').trim(); return (t.match(/^.*?[.!?](?= |$)/)||[t])[0].slice(0,160);}
+/* one gold row made from the record as it stands, or null when what it was
+   about is gone. The words are read off the story, never copied. */
+function goldOf(p,id){
+ var i=String(id).indexOf(':'), k=id.slice(0,i), key=id.slice(i+1);
+ var marks=(p.achieve&&p.achieve.marks)||[];
+ if(k==='words'){
+  var e=((p.story&&p.story.entries)||[]).filter(function(x){return x&&String(x.t)===key;})[0];
+  return e?{id:id, sub:'words', t:e.t, quote:goldSentence(storyOpen(e.text)), line:'This is lighter now.'}:null;}
+ var m=marks.filter(function(x){return x.k===key;})[0]; if(!m||!m.at)return null;
+ if(k==='sab'){
+  var nm=(m.ev.filter(function(s){return s.indexOf('nm:')===0;})[0]||'').slice(3);
+  return nm?{id:id, sub:'sab', at:openedMs(m.at), nm:nm, line:'The '+nm+' has gone quiet.'}:null;}
+ var part=m.k.split(':'), name='';
+ if(part[0]==='mark')name=(MARKS.filter(function(x){return x.k===part[1];})[0]||{}).nm||'';
+ else{var row=xwRows().filter(function(x){return x.id===part.slice(2).join(':');})[0];
+  if(row)name=(row.kind==='saboteur'?'The '+row.nm:row.nm)+', level '+part[1];}
+ return name?{id:id, sub:'badge', at:openedMs(m.at), nm:name, key:m.k, line:'You earned '+name+'.'}:null;}
+function goldFound(p,now,seen){
+ var out=[], least=now-GOLD_DAYS*DAY_MS, marks=(p.achieve&&p.achieve.marks)||[];
+ var push=function(id){var x=goldOf(p,id); if(x)out.push(x);};
+ marks.forEach(function(m){
+  var at=openedMs(m.at); if(at<least)return;
+  if(/^whole:sab:/.test(m.k))push('sab:'+m.k);
+  else if(/^(?:mark|lv):/.test(m.k)&&at>(seen||0))push('badge:'+m.k);});
+ var said={};
+ ((p.practice&&p.practice.evidence)||[]).forEach(function(v){if(v&&v.metric===RV_METRIC&&v.session_id)said[v.session_id]=v.value;});
+ rcptOf(p.id,false).forEach(function(r){
+  if(r.halted||!r.entry||openedMs(r.t)<least)return;
+  var e=((p.story&&p.story.entries)||[]).filter(function(x){return x&&x.t===r.entry;})[0]; if(!e)return;
+  var move=relFeltMove(r.dq0,r.dq1), a=said[r.id], moved=GOLD_MOVED.indexOf(a)>=0;
+  if(move>0||(a&&!moved)||!(moved||move<0))return;
+  var t=storyOpen(e.text); if(srcAngleLoss(t,parseStory(t).hits))return;
+  var x=goldOf(p,'words:'+e.t); if(x){x.at=openedMs(r.t); out.push(x);}});
+ var rank={sab:0, words:1, badge:2};
+ return out.sort(function(a,b){return rank[a.sub]-rank[b.sub]||b.at-a.at;});}
+function goldDue(p,now,o){
+ o=o||{}; now=now||Date.now();
+ if(!p||(typeof showOnly==='function'&&showOnly(p)))return null;
+ var today=pracDay(now), before=function(t){return pracDay(t)<today;};
+ var been=rcptOf(p.id,false).some(function(r){return before(r.t);})
+  ||((p.story&&p.story.entries)||[]).some(function(e){return e&&before(e.t);});
+ if(!been||secretList(p).some(function(r){return r.k==='gold'&&pracDay(r.t)===today;}))return null;
+ var L=goldFound(p,now,o.seen).filter(function(x){return !secretRow(p,x.id);});
+ for(var i=0;i<L.length;i++){
+  /* the reading is of the open record only */
+  if(L[i].sub==='sab'&&typeof CURP!=='undefined'&&p===CURP&&questPickSab(compute(),L[i].nm))continue;
+  return L[i];}
+ return null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
+ goldDue:goldDue, goldOf:goldOf,
  SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
  openedRitual:openedRitual, openedAvatar:openedAvatar});
