@@ -1062,12 +1062,19 @@ function iqHeroHtml(p,sc,r,scored,answered,total){
     after one law is a stranger being told they are incoherent on the strength
     of a twenty first of the data. The ring still fills as each law lands. */
  var simOn=iqSim();
+ /* OFF THE SPOKEN QUIZ and nothing answered here yet: the 21 law answers were
+    counted against 63 and the page read "42 questions left" to a person who had
+    just answered 42 */
+ var reads=p.intake&&p.intake.reads, said=0, extra=0;
+ if(r.tier&&qzFromQuiz(reads)&&!reads.some(function(x){return x.ver==='intake';})){
+  var keys=Object.keys(qzLatest(reads)); said=keys.length; extra=keys.filter(function(k){return k.charAt(0)!=='L';}).length;
+  if(answered>said-extra)said=0; }
  return '<header class="iqa-hero iqa-card">'+iqHeroRing(p,sc,simOn?iqSimCQ(r,scored):((scored&&r.tier)?r.CQ:null),simOn?'':scored&&r.tier)
   +'<div class="iqa-ht"><span class="iqa-eye">Energetics</span>'
   /* every law read and nothing answered here is the quiz: nobody who has just
      finished it is told the whole page is still owed */
-  +'<span class="iqa-hh">'+(simOn?'Simulation: every unanswered law counts as ten':(r.tier&&!answered?'Your quiz is in':left>0?left+' question'+(left===1?'':'s')+' left':'All questions answered'))+'</span>'
-  +'<span class="iqa-hs">'+(scored?scored+' law'+(scored===1?'':'s')+' measured':'No laws measured yet')+'</span></div>'
+  +'<span class="iqa-hh">'+(simOn?'Simulation: every unanswered law counts as ten':(said?'Your '+said+' answers are in':r.tier&&!answered?'Your quiz is in':left>0?left+' question'+(left===1?'':'s')+' left':'All questions answered'))+'</span>'
+  +'<span class="iqa-hs">'+(scored?scored+' law'+(scored===1?'':'s')+' measured':'No laws measured yet')+(said&&extra?', and '+extra+' answers about you saved':'')+'</span></div>'
   +'<div class="iqa-tools">'+iqViewHtml()
   +'<button type="button" class="iqa-mb" id="iqmore" aria-expanded="'+IQ_MORE+'" aria-controls="iqmorep" '
   +'aria-label="Profile" title="Profile">'+iqSvg(IQ_IC.more)+'</button></div></header>';}

@@ -136,16 +136,16 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
     ok(!/Lowest laws|Heaviest feelings|What you know about this person/.test(gs) && !/Their name is|What you know about this person/.test(t), 'notes are named, and their text is not copied out');
 
     g('2 · who answered');
-    ok(/^\d+\. CQ \[the model\] at .*What was it like to walk away\?/m.test(t), 'a model reply is tagged as the model\'s');
+    ok(/^\d+\. SeaQ \[the model\] at .*What was it like to walk away\?/m.test(t), 'a model reply is tagged as the model\'s');
     ok(/What was it like to walk away\?\n   - Shown\. Spoken: yes, all of it/.test(t), 'and was shown and spoken');
     await say(p, [[ODD, .9]]); await quiet(p); t = await text(p);
     const st = t.split(/\n\n/).filter(x => /\[stand-in line: /.test(x)).pop() || '';
     ok(/\[stand-in line: srcFriendNeutral\]/.test(st) && st.includes('The model wrote: \u201c' + HELD + '\u201d') && /The reply was held: /.test(st), 'a held reply shows the stand-in, what the model wrote and why it was held: ' + JSON.stringify(st.slice(0, 260)));
     const before = p.sent.length; await say(p, [['What can you do?', .95]]); await quiet(p); t = await text(p);
     const said = await p.evaluate(() => HUB.log.length ? HUB.log[HUB.log.length - 1].line : ''), fx = entry(t, said.slice(0, 40));
-    ok(!!said && /CQ \[fixed app line: hub\w+\]/.test(fx) && p.sent.length === before, 'a fixed app line is tagged with the function that said it: ' + JSON.stringify(fx.split('\n')[0].slice(0, 120)));
+    ok(!!said && /SeaQ \[fixed app line: hub\w+\]/.test(fx) && p.sent.length === before, 'a fixed app line is tagged with the function that said it: ' + JSON.stringify(fx.split('\n')[0].slice(0, 120)));
     ok(/P at [\d.]+ s: What can you do\?[\s\S]*?Kept as a request to the app/.test(t), 'and his words before it are kept as a request, not as story');
-    ok(/CQ \[fixed app line: srcWelcomeLine\]/.test(t), 'the greeting is tagged too');
+    ok(/SeaQ \[fixed app line: srcWelcomeLine\]/.test(t), 'the greeting is tagged too');
 
     const th = await p.evaluate(() => { const c = TLOG.cur; TLOG.cur = { id: 'x', at: Date.now(), pid: CURP.id, b: '', rows: [] }; talkLog('line', { row: { key: 'pluck|1', q: 'What about the bar?' }, why: '' }); talkLog('line', { row: { key: 'doubt|1', q: 'Shut, or set?' }, why: '' });
       TLOG.cur.rows.push({ k: 'p', how: 'filed', v: 'x', m: 0 }, { k: 'sent', v: 'x', pluck: 'the bar', n: 0, old: [], notes: [] }); const o = talkLogText(TLOG.cur); TLOG.cur = c; clearTimeout(TLOG.tm); TLOG.tm = 0; return o; });
@@ -158,11 +158,11 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
     const lost = await p.evaluate(() => { ST_HUSH = true; const was = ST_OVER.on, tail = SRC_VOICE.tail; ST_OVER.on = false; SRC_VOICE.tail = 1;
       ST_REC.onresult({ resultIndex: 0, results: { length: 1, 0: { isFinal: true, length: 1, 0: { transcript: 'and I went home', confidence: .9 } } } });
       SRC_VOICE.tail = tail; ST_HUSH = false; ST_OVER.on = was; srcMicHeard('um'); return { t: talkLogText(talkLogLast()), chat: SRC_CHAT.some(r => /went home/.test(r.t || '')) }; });
-    ok(!lost.chat && /P \[lost\][^\n]*and I went home\n   - Thrown away: the microphone was closed while CQ spoke/.test(lost.t), 'words that came while CQ spoke are in the log, with the reason');
+    ok(!lost.chat && /P \[lost\][^\n]*and I went home\n   - Thrown away: the microphone was closed while SeaQ spoke/.test(lost.t), 'words that came while SeaQ spoke are in the log, with the reason');
     const kept = await p.evaluate(() => { ST_HUSH = true; const was = ST_OVER.on; ST_OVER.on = false; ST_REC_DONE = {}; ST_REC_EARLY = {};
       ST_REC.onresult({ resultIndex: 0, results: { length: 1, 0: { isFinal: true, length: 1, 0: { transcript: 'and then I drove to the lake', confidence: .9 } } } });
       ST_OVER.on = was; ST_HUSH = false; stHushSaid(); return { t: talkLogText(talkLogLast()), chat: SRC_CHAT.some(r => /drove to the lake/.test(r.t || '')) }; });
-    ok(kept.chat && /P at [^\n]*and then I drove to the lake\n   - Heard while CQ was speaking, and held/.test(kept.t), 'words held until CQ had finished say so, and that they were kept');
+    ok(kept.chat && /P at [^\n]*and then I drove to the lake\n   - Heard while SeaQ was speaking, and held/.test(kept.t), 'words held until SeaQ had finished say so, and that they were kept');
     ok(/P \[lost\][^\n]*: um\n   - Thrown away: the word check \(srcNoise\)/.test(lost.t), 'and a noise is, with its own');
 
     g('7 · nothing leaves the device');
@@ -185,7 +185,7 @@ const L20 = 'I decided not to talk to her. I walked away. I felt small.', W20 = 
     const quietAt = p.asked.length, [dl] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), p.click('[data-tlog="save"]')]);
     const file = fs.readFileSync(await dl.path(), 'utf8');
     ok(/^atuned-talk-\d{4}-\d\d-\d\d\.txt$/.test(dl.suggestedFilename()) && file === await text(p) && file.includes(L20), 'Save last talk makes a text file with the talk in it: ' + dl.suggestedFilename() + ', ' + file.length + ' characters');
-    ok(!/[\u2014\u2013]/.test(file) && /^CQ talk, \d+ \w+ \d{4}/.test(file) && /\n1\. /.test(file), 'plain numbered text, dated');
+    ok(!/[\u2014\u2013]/.test(file) && /^SeaQ talk, \d+ \w+ \d{4}/.test(file) && /\n1\. /.test(file), 'plain numbered text, dated');
     if (process.env.TALKLOG_OUT) fs.writeFileSync(process.env.TALKLOG_OUT, file);
     if (process.env.TALKLOG_SHOTS) for (const w of [1600, 390]) { await p.setViewportSize({ width: w, height: 1000 }); await p.waitForTimeout(400); await p.screenshot({ path: path.join(process.env.TALKLOG_SHOTS, 'talklog-' + w + '.png') }); }
     const wide = await p.evaluate(async () => document.documentElement.scrollWidth - document.documentElement.clientWidth); ok(wide <= 0, 'no sideways scroll: ' + wide);

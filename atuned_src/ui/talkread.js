@@ -81,7 +81,7 @@ function talkrText(x){
 /* on CQ's screen the talk is drawn only under an open typing line, and then only CQ's answer to what
    was typed since it opened, never the talk that came before (his picture, 25 December) */
 function talkrOn(){return typeof HUB!=='undefined'&&(HUB.typing||(!(typeof cqBare==='function'&&cqBare())&&TALKR.hand&&!ST_WANT_LISTEN));}
-function talkrHtml(){return '<div class="cq-read" id="cqread" role="log" aria-live="off" aria-label="Your talk with CQ" tabindex="0" hidden></div>';}
+function talkrHtml(){return '<div class="cq-read" id="cqread" role="log" aria-live="off" aria-label="Your talk with SeaQ" tabindex="0" hidden></div>';}
 function talkrPaint(){
  var h=typeof document!=='undefined'&&document.getElementById('cqread'); if(!h)return;
  talkrSync();
@@ -92,7 +92,7 @@ function talkrPaint(){
   var t=talkrText(x);
   if(x.w==='me')return t?'<p class="cq-me">'+esc(t)+'</p>':'';
   if(t)return '<p class="cq-cq src-ai">'+srcMark()+'<span class="src-ai-t">'+esc(t)+'</span></p>';
-  return i===last&&x.row&&x.row.mp?'<p class="cq-cq"><span class="src-wait" role="img" aria-label="CQ is preparing a reply"><span></span><span></span><span></span></span></p>':'';
+  return i===last&&x.row&&x.row.mp?'<p class="cq-cq"><span class="src-wait" role="img" aria-label="SeaQ is preparing a reply"><span></span><span></span><span></span></span></p>':'';
  }).join(''):'';
  h.hidden=!o;
  document.body.classList.toggle('cq-reading',!!o&&!bare);

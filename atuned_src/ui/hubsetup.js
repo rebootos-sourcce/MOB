@@ -275,7 +275,7 @@ function hubSetCard(c){
  /* ONE LINE, ONCE. With the talk on screen the question is already its last line, and the card drew it
     again under that: the same sentence twice (his screenshot, 25 December) */
  var said=talkrOn()&&TALKR.rows.filter(function(r){return r.w==='src'&&!r.row;}).pop();
- c.innerHTML=(!(said&&String(said.t).indexOf(line)>=0)&&srcLineOk(line,{kind:'reading'})?'<p class="st-hq src-ai" data-say="question">'+srcMark('CQ asks this. It is a question, never a reading.')+esc(line)+'</p>':'')
+ c.innerHTML=(!(said&&String(said.t).indexOf(line)>=0)&&srcLineOk(line,{kind:'reading'})?'<p class="st-hq src-ai" data-say="question">'+srcMark('SeaQ asks this. It is a question, never a reading.')+esc(line)+'</p>':'')
   +(own?'<p class="st-hown" data-say="value">\u201C'+esc(a.text)+'\u201D</p>':'')+(x===a?'<span class="st-hyn">'+hubYesNo()+'</span>':'');
  c.hidden=false;
  HUB_SET_T=setTimeout(hubCardPaint,Math.max(0,(x===a?HUB_ARM_MS:HUB_SET_MS)-(Date.now()-x.at))+50);

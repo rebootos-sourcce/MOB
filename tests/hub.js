@@ -498,7 +498,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
       return { vis: !!b.offsetParent, text: b.textContent.trim(), tip: b.getAttribute('data-tip') || '', label: b.getAttribute('aria-label'), svg: !!b.querySelector('svg'),
         fill: getComputedStyle(b.querySelector('svg')).fill, mirror: Math.abs((r.left - document.getElementById('stjr').getBoundingClientRect().left) - (document.getElementById('stjr').getBoundingClientRect().right - t.right)) }; });
     ok(k && k.vis && k.text === '' && k.svg && k.fill === 'none', 'the resting Story page has a keyboard symbol, a ring and no caption: ' + JSON.stringify(k));
-    ok(k && k.tip.length > 10 && k.label === 'Type to CQ', 'its meaning is on hover from the table: ' + JSON.stringify(k && [k.tip, k.label]));
+    ok(k && k.tip.length > 10 && k.label === 'Type to SeaQ', 'its meaning is on hover from the table: ' + JSON.stringify(k && [k.tip, k.label]));
     ok(k && k.mirror < 2, 'it mirrors Talk across the panel: ' + (k && k.mirror));
     ok(!(await p.evaluate(() => !!document.getElementById('hubline'))), 'the line is shut until the keyboard is pressed');
     await p.click('#stkey');

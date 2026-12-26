@@ -1607,9 +1607,8 @@ function qrWalk(rq,go){
   else later(ms);}
  next();}
 function qrPopHtml(rq){
- var nm=String((typeof CURP!=='undefined'&&CURP&&CURP.name)||'').split(/[,\s]/)[0];
- /* the starting profile is named You, which is not a name to greet */
- if(nm==='You')nm='';
+ /* the one greeting's name (ui/release.js): a label this product gave the record is nobody's */
+ var nm=relHelloName().split(/[,\s]/)[0];
  var k=relStepNow(), n=REL_STEPS.length, sp=30, pad=15, w=pad*2+sp*(n-1), d='';
  d+='<line x1="'+pad+'" y1="14" x2="'+(w-pad)+'" y2="14" stroke="#6F675F" stroke-opacity=".18"/>';
  REL_STEPS.forEach(function(s,i){var x=pad+sp*i;

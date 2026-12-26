@@ -12248,7 +12248,7 @@ function buildIntakeScreen(){
    only once all 21 are in, the rule the ring holds (cqSuff). Returns the
    reading and the figure, which is null while a law is open. */
 function quizCQ(n){
- var p = blankProfile('Web reading');
+ var p = blankProfile('Your reading');
  for(var i=0;i<n;i++){
   var law = QSI[i], raw = state.answers[i];
   if(raw!==null && raw!=='NA') p.laws[law.nm] = law.rev ? (10 - raw) : raw;
@@ -12766,7 +12766,7 @@ function resultsHTML(r){
    not a second one. */
 function quizRecord(r){
  /* the record wears the first name they typed here, 25 December: the app called them "Web reading" */
- var p = blankProfile(String(r.fullName||'').trim().split(' ')[0]||'Web reading');
+ var p = blankProfile(String(r.fullName||'').trim().split(' ')[0]||'Your reading');
  var archVals = QARCH.map(function(a){
   var s = r.archScores.filter(function(x){return x.arch.nm===a.nm;})[0];
   return s && s.answered ? Math.max(0, Math.min(1, s.v/10)) : 0;
@@ -13145,7 +13145,7 @@ function wireResultsInteractions(r){
   voice.apply(null,lines.map(id).concat('account','invite'));
   setTimeout(function(){
    var a=$('qz3-account'); a.hidden=false;
-   var rec=blankProfile('Web reading'); rec.intake.reads=st.reads; rec.intake.rounds=[(st.reads[0]&&st.reads[0].at)||new Date().toISOString(),null,null];
+   var rec=blankProfile('Your reading'); rec.intake.reads=st.reads; rec.intake.rounds=[(st.reads[0]&&st.reads[0].at)||new Date().toISOString(),null,null];
    a.setAttribute('aria-disabled','true'); a.removeAttribute('data-ready');
    a.onclick=function(e){ if(a.getAttribute('data-ready')==='1')return; e.preventDefault(); $('qz3-recnote').textContent='Packing the answers into the link. Press again in a moment.'; };
    packLink(a.href,rec).then(function(u){ a.href=u; a.setAttribute('data-ready','1'); a.removeAttribute('aria-disabled'); $('qz3-recnote').textContent=''; },

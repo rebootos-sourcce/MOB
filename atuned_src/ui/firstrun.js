@@ -78,7 +78,7 @@ var TUT_SVG={
    one plain sentence. The steps are the owner's own three: talk or type, tap
    the avatar, release and ritual */
 var TUT_STEPS=[
- {h:'Talk or type',s:'Say it or type it, and CQ hears both the same.',
+ {h:'Talk or type',s:'Say it or type it, and SeaQ hears both the same.',
   sy:[['talk','cq talk','Talk'],['key','type to cq','Type']]},
  {h:'Tap your avatar',s:'Tap the person to hear how your avatar is doing.',
   sy:[['avatar','cq avatar','Avatar']]},

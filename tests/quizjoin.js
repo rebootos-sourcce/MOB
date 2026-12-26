@@ -47,10 +47,10 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
     let s = await at(p);
     ok(!s.unread && s.cq > 0 && Object.keys(want).every(k => s.laws[k] === want[k]), t + 'the 21 answers are on the new account: ' + JSON.stringify({ cur: s.cur, cq: s.cq, unread: s.unread }));
     ok(/21 laws measured/.test(s.intake) && !/questions left/.test(s.intake), t + 'the Intake page knows them, and owes nobody 63 questions: ' + s.intake);
-    ok(s.log.some(m => /^Loaded Web reading from the (quiz you finished in this browser|link)\./.test(m)), t + 'and it says so: ' + JSON.stringify(s.log));
+    ok(s.log.some(m => /^Your answers are here\./.test(m)), t + 'and it says so: ' + JSON.stringify(s.log));
     ok(!s.waiting, t + 'the waiting copy is gone once it has landed');
     await p.goto(base + 'atuned.html'); await up(p); s = await at(p);
-    ok(s.names.filter(x => x === 'Web reading').length === 1 && !s.unread, t + 'opened again, it is there once: ' + JSON.stringify(s.names));
+    ok(s.names.filter(x => x === 'Your reading').length === 1 && !s.unread, t + 'opened again, it is there once: ' + JSON.stringify(s.names));
     ok(p.errs.length === 0, t + 'no page error ' + JSON.stringify(p.errs)); await p.context().close(); }
   /* AND IT SHOWS ONLY WHAT WAS ANSWERED, 25 December. A new account made from
      the 42 question quiz read "What is running now is Architect, through
@@ -92,7 +92,13 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
     for (const who of Object.keys(people)) { const p = await ctx(1600), t = 'person ' + who + ': ';
       await p.goto(base + 'atuned-quiz.html?quiz=3'); await walkV3(p, { values: people[who] });
       await p.waitForSelector('#qz3-account[data-ready="1"]'); const href = await p.getAttribute('#qz3-account', 'href');
-      await p.goto(base + 'atuned.html#r=' + href.split('#r=')[1]); await up(p); await join(p);
+      await p.goto(base + 'atuned.html#r=' + href.split('#r=')[1]); await up(p);
+      /* from Create account to creating one: one press, typed as a person does */
+      await p.waitForSelector('#loginmail');
+      const card = await p.evaluate(() => ({ h: document.querySelector('.login-card h2').textContent, first: document.querySelector('.login-card .ob-acts button').id, text: document.querySelector('.login-card').innerText }));
+      ok(card.h === 'Create account' && card.first === 'loginb-new' && /Your answers are here\./.test(card.text) && !/reset|Free|Web/.test(card.text), t + 'the card makes an account and says so plainly: ' + JSON.stringify(card));
+      await p.fill('#loginmail', 'a@b.co'); await p.fill('#loginpass', 'a long password 1'); await p.click('#loginb-new');
+      await p.waitForFunction(() => !LOGIN.open); await p.waitForTimeout(700);
       const x = await p.evaluate(() => { const b = document.getElementById('sumbody'), ps = Array.from(b.querySelectorAll('.s-p')).map(e => e.innerText.replace(/\s+/g, ' ').trim()), f = qzFull(CURP.intake.reads), r = compute();
         return { ps, f, text: ps.join(' | '), sabs: r.sabs.filter(s => s.named).map(s => s.nm), tip: Array.from(document.querySelectorAll('[role=tooltip]')).filter(e => e.offsetParent && getComputedStyle(e).opacity !== '0').map(e => e.textContent) }; });
       seen.push(x);
@@ -100,6 +106,24 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
       ok(x.f.arch.names.length && x.f.arch.names.every(n => x.text.includes('the ' + n)) && x.f.kid.names.length && x.f.kid.names.every(n => x.text.toLowerCase().includes(n === 'Sad' ? 'sadness' : n.toLowerCase())), t + 'the archetype and childhood answers are read: ' + x.f.arch.names + ' / ' + x.f.kid.names);
       ok(/Do this first\. Tell SeaQ about one recent time this was hard: /.test(x.text), t + 'and says what to do first');
       ok(!/no birth data|Nothing is held|No avatar|saboteur/i.test(x.text) && /^Add your birth date and who you want to become/.test(x.ps[x.ps.length - 1]) && !x.sabs.length, t + 'what is missing is one last invitation, and no saboteur: ' + x.ps.slice(-1));
+      /* nobody is called Web, and nobody is greeted by a name they never gave */
+      const nm = await p.evaluate(() => [relHelloName(), sumRealName(), document.getElementById('psel').selectedOptions[0].textContent, /\bWeb\b/.test(document.body.innerText)]);
+      ok(nm[0] === '' && nm[1] === '' && !/Web|reading/.test(nm[2]) && !nm[3], t + 'no label is used as a name: ' + JSON.stringify(nm));
+      const said = await p.evaluate(() => ({ talk: sumTalkOpening(compute()), step: Array.from(document.querySelectorAll('#sumbody .s-p')).map(e => e.innerText).filter(v => /^Do this first/.test(v))[0] }));
+      ok(said.step && said.talk.includes(said.step.replace(/\s+/g, ' ')), t + 'SeaQ says the first step the page shows: ' + said.talk);
+      /* the one button, and the step once it is done */
+      const step = () => p.evaluate(() => { setTab(TAB.SUMMARY); render(); const b = document.querySelectorAll('#sumbody [data-sumdo]'); return { n: b.length, go: b[0] && b[0].dataset.sumdo, lab: b[0] && b[0].textContent, text: document.getElementById('sumbody').innerText }; });
+      let d = await step(); await p.click('#sumbody [data-sumdo]');
+      ok(d.n === 1 && d.go === 'story' && await p.evaluate(() => S.tab === TAB.STORY), t + 'one button, and it takes them to tell it: ' + JSON.stringify([d.n, d.go, d.lab]));
+      await p.evaluate(() => { CURP.story.entries.push({ t: new Date().toISOString(), text: 'I was short with him.' }); });
+      d = await step(); await p.click('#sumbody [data-sumdo]');
+      ok(d.go === 'quick' && /Do this next\./.test(d.text) && await p.evaluate(() => S.tab === TAB.QUICK), t + 'once told, the step is the release');
+      const kept = await p.evaluate(() => rcptWrite(CURP, { id: relRunId(), pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [NODES[0].i], lines: 4, said: 4, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }));
+      d = await step();
+      ok(kept.ok && /First step done\./.test(d.text) && !/Do this first/.test(d.text), t + 'once released, the step is done: ' + JSON.stringify(kept));
+      const q = await p.evaluate(() => { setTab(TAB.INTAKE); renderIntake(); const ar = anaArchItems(compute()); return { hd: document.querySelector('.iqa-hh').textContent, f: ar.map(a => a.f), v: ar.map(a => a.v) }; });
+      ok(q.hd === 'Your 42 answers are in', t + 'Intake counts the 42: ' + q.hd);
+      ok(q.f.every(f => f === '–') && new Set(q.v).size === 1, t + 'no archetype reads 100% off nothing measured: ' + JSON.stringify([q.f[0], q.v[0]]));
       await p.context().close(); }
     ok(seen[0].ps[1] !== seen[1].ps[1] && seen[0].f.arch.names.join() !== seen[1].f.arch.names.join() && seen[0].f.kid.names.join() !== seen[1].f.kid.names.join(), 'two very different people get different summaries'); }
   { const p = await ctx(1600); await p.goto(base + 'atuned.html'); await up(p); await join(p);

@@ -23,8 +23,17 @@ var ANA_ARCHMODE='expr';
 /* ONE PLACE BUILDS THE TWELVE ITEMS FOR EITHER MODE, so the toggle changes
    which figure is the headline and never changes which twelve cells are
    drawn or how the heaviest one is picked out in gold. */
+/* NOTHING HELD ANYWHERE IS NOT TWELVE ARCHETYPES AT FULL. A young record read
+   100% on every box, and the two biggest were the Warrior and Sage every record
+   is born with. No percent until something is held, and no box bigger than
+   another until a person has chosen or answered. Drawing only. */
+function anaNoneHeld(){return seatField().every(function(s){return !s.mean;});}
 function anaArchItems(r){
  var aff=r.aff||[], share=(typeof affinityShare==='function')?affinityShare():null;
+ if(anaNoneHeld()){
+  var mine=stackSet().arc;
+  return ARCH.map(function(a,i){var top=mine&&i===r.pi;
+   return {k:'arch',nm:a.nm,v:mine?Math.max(0.4,(aff[i]||0)*10):1,f:'–',c:top?GOLD:PAL['3rd Eye'],h:'',s2:null};});}
  return ARCH.map(function(a,i){
   var lean=aff[i]||0, ex=archExpr(i), isTop=(i===r.pi), c=isTop?GOLD:PAL['3rd Eye'];
   if(ANA_ARCHMODE==='share'){
@@ -900,7 +909,7 @@ function anaArchCard(r,nm){
  h+='<p class="ad-p">'+esc((ARCH[ai]||{}).v||'')+'. <b>'
   /* how fully it is expressed, ruled 16 October; the lean against the
      strongest still orders the archetypes and is printed nowhere */
-  +fmtPct('archetype',archExpr(ai))+'</b> expressed. Charge held at its point pulls it down, and a release lifts it.'
+  +(anaNoneHeld()?'–':fmtPct('archetype',archExpr(ai)))+'</b> expressed. Charge held at its point pulls it down, and a release lifts it.'
   +(a18?' Its primary saboteur is <b>'+esc(a18[1])+'</b>'
    +(sbs.length?', and its '+unp('address','addresses')+' sit at '+esc(unpackList(sbs.map(srcSeatSay))):'')+'.':'')
   +' The archetype does not change. Release clears what bends it on the way out.</p>';
