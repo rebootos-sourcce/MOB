@@ -1452,9 +1452,11 @@ function qpgGenerate(){
    and the marks it read. box is the page's text box when there is one. */
 /* pick, when CQ has already named the patterns (ui/hub.js): those addresses and
    not another reading of the words */
-function qpgRun(raw,mkUse,box,total,pick){
+/* the subject of a release the person never put into words, or empty. Named by SeaQ, so no screen quotes it as theirs */
+var QR_UNSAID='';
+function qpgRun(raw,mkUse,box,total,pick,unsaid){
  var tot=total||QPG.total;
- var t=qrSaidWords(raw,1200);
+ var t=qrSaidWords(raw,1200); QR_UNSAID=unsaid?t:'';
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
@@ -1632,7 +1634,7 @@ function qrPopHtml(rq){
   +'<button type="button" class="qpop-rb qpop-bk" id="relqbook" title="Bookmark. It marks a line while the session runs." aria-label="Bookmark"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h10v17l-5-4-5 4z"/></svg></button>'
   +'<button type="button" class="qpop-rb qpop-x" id="relx" title="Close. Nothing is started or charged." aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8.7 8.7l6.6 6.6M15.3 8.7l-6.6 6.6"/></svg></button>'
   +'<div class="qpop-hello">Hello'+(nm?', '+esc(nm):'')+'.</div>'
-  +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span class="qpop-lead">Releasing</span> <span class="qpop-q">\u201C'+esc(rq.text)+'\u201D</span></div>'
+  +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span class="qpop-lead">Releasing</span> <span class="qpop-q">'+esc(QR_UNSAID&&rq.text===QR_UNSAID?rq.text:'\u201C'+rq.text+'\u201D')+'</span></div>'
   +(qrWalking(rq)?'<style>.qpop-card .qpop-walk{position:absolute;left:64px;right:64px;top:270px;height:300px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;line-height:38px}'
     +'@media(max-width:999px){.qpop-card .qpop-walk{position:static;height:auto;min-height:220px}}</style>'
     +'<p class="qpop-walk" id="relqrsetup" aria-live="'+(relVoiceOn()?'off':'polite')+'">'+esc(relOpenStep(RUN.qrWalk.i).text)+'</p>'

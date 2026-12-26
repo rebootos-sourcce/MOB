@@ -219,7 +219,10 @@ function hubQuick(hint,audio,n,pick,asked){
  /* A RELEASE ASKED FOR IN THE MIDDLE OF A TALK IS ABOUT THAT TALK, 24 December.
     It took the heaviest on the record and said "You named nothing" to a person
     who had just typed their story */
- var open=!hint&&!pick?hubOpenTalk():'', text=pick?String(ST_TEXT).trim()?ST_TEXT:'release':hint?hubStoryText(hint):open||'release';
+ var open=!hint&&!pick?hubOpenTalk():'', text=pick?String(ST_TEXT).trim()?ST_TEXT:'release':hint?hubStoryText(hint):open||'release',
+  /* 26 December: the stand in word went on to the release as if it had been said, and the results called it
+     "Your words for this release". Nothing said is marked, and the release carries the feeling's name */
+  unsaid=pick?!String(ST_TEXT).trim():!hint&&!open;
  if(!text)return 'Which story?';
  /* the story these words are, before they are cut to what the release reads: a
     talk of more than one turn holds line breaks, which qrPlain refuses, and a
@@ -230,7 +233,8 @@ function hubQuick(hint,audio,n,pick,asked){
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
  var ids=pick||qpgIds(text);
  if(!ids.length)return Object.keys(relDayRead()).length?'Everything on your record was released today. Nothing has started.':'Nothing on your record is open to release yet.';
- var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
+ if(unsaid)text=hubFeels(ids)||text;
+ var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,unsaid:unsaid,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
  /* a hint that found no story is a feeling and is said as one, and so is what
     was named a turn ago, which may not be what this talk opened with */
  var told=raw!==hint&&(hint||open||(pick&&!asked))?raw:'', lead=(hint||pick||open?'':asked?'I took your heaviest. ':'You named nothing, so I took your heaviest. ')+'That\'s ';
@@ -243,10 +247,10 @@ function hubQuick(hint,audio,n,pick,asked){
 function hubStage(a,n,who){
  /* a ready screen already up is closed first, so the new size is the one on it */
  if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
- qpgRun(a.text,null,null,n,a.ids);
+ qpgRun(a.text,null,null,n,a.ids,a.unsaid);
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
- HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,nm:a.nm,audio:a.audio,story:a.story,thr:a.thr};
+ HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,unsaid:a.unsaid,nm:a.nm,audio:a.audio,story:a.story,thr:a.thr};
  var line=(who||'That\'s '+(a.nm||hubFeels(q.ids)))+', up to '+n+' lines.'+(a.story&&a.story.open?' I\'ll keep your story first.':'');
  return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. Start?':line+' Start?';}
 /* WHAT A RELEASE CAME FROM, 24 December (CQ design D5): the open talk, or the

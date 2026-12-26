@@ -151,6 +151,10 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await say(p, 'quick release');
     const r = await rel(p), s = await said(p);
     ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How long: 2, 4, 6, 8 or 10 minutes\?$/.test(s[0] || ''), 'with no story named it takes the heaviest and says so, by name: ' + JSON.stringify([r.staged, s]));
+    /* 26 December: nothing said is never quoted back as the person's words. The stand in word "release" was */
+    await say(p, '2');
+    const un = await p.evaluate(() => ({ open: RUN.open, t: RUN.qrReady && RUN.qrReady.text, typed: relTyped(), subj: ((document.querySelector('.qpop-subj') || {}).textContent || '').trim() }));
+    ok(un.open && un.t === 'fear and shame' && un.typed === '' && un.subj === 'Releasing fear and shame', 'nothing named: the release carries the feeling, unquoted, and calls nothing their words: ' + JSON.stringify(un));
     await p.cx.close();
   }
 
