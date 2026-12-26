@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7242 2c9f7c75 2026-12-26 17:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v7267 72a771bd 2026-12-26 17:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -103227,7 +103227,7 @@ function srcLandVerdicts(verdicts){
  stDraft();
  if(STV.draftT)stDraftSave();
 }
-function srcFresh(){if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB){HUB.turned={}; HUB.topic=null; HUB.told={};} /* a new talk may be offered again what the last one turned down */
+function srcFresh(){if(typeof talkrSync==='function')talkrSync(); /* what was said is noted before the chat is emptied, so a kept entry is not greeted again */ if(typeof talkLog==='function')talkLog('fresh'); SRC_PLUCK={row:null}; SRC_GUIDE={}; SRC_TOOK={row:null}; if(typeof HUB!=='undefined'&&HUB){HUB.turned={}; HUB.topic=null; HUB.told={};} /* a new talk may be offered again what the last one turned down */
  SRC_VERDICT_TEXT='';SRC_DQ='';SRC_DW='';SRC_DN=0;SRC_DNONE=false;SRC_LOG=[];SRC_DK=[];SRC_VET=null;SRC_VERDICTS=[];SRC_VENT=false;SRC_LISTEN_PAUSE=false;SRC_ASK_K='';SRC_FROM=0;SRC_VFIX='';SRC_VFIXT='';SRC_VK='';
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
@@ -134584,7 +134584,7 @@ function questCss(){
 /* a selection is one person's: another record starts these over */
 function questMine(){
  var id=(typeof CURP!=='undefined'&&CURP&&CURP.id)||null;
- if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false};}
+ if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false, found:null};}
 /* nothing is put to anybody while the door to help is open */
 function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
 /* the offer waiting to be asked, or null: the main quest after a first
@@ -134671,7 +134671,7 @@ function questRunHTML(x,kind){
  var land=t.embodiment==='confirmed'?'<p class="qst-p" data-say="reading">It landed.</p>'
   :(t.kept||done)?'<p class="qst-p" data-say="question"'+questTip('Did it land?',unpackOf('landed','quest'))+' tabindex="0">Did it land?</p>'+questBtn('landed','Yes',id,false,'',1)+questBtn('landed','Not yet',id,false,'',0):'';
  h+='<div class="qst-w qst-f" style="gap:16px">'+(land?'<div class="qst-b">'+land+'</div>':'')+'<div class="qst-b">'
-  +(done?(kind==='main'?questBtn('again','Choose a quest','',true):'')
+  +(done?(kind==='main'?questBtn('again','Choose a quest','',true):questFindBtn())
    :(live&&t.kept>=t.need&&(!mine||far==='Closed')?questBtn('finish','Finish',id,true):'')+(live?questBtn('pause','Pause',id):waits?'':questBtn('resume','Resume',id,true))+questBtn('stop','Stop',id))
   +questBtn('why','Why this one',id)+'</div></div>';
  return h;}
@@ -134701,11 +134701,17 @@ function questNoneHTML(kind){
  var has=questList(kind).length, main=kind==='main';
  return questHead(kind)+'<p class="qst-p" data-say="empty">'+(!has?'Nothing here yet.':main?'No quest on. Choose one to start.'
    :'Nothing here yet. One comes after a release.')+'</p>'
-  +(main&&has?'<div class="qst-b qst-f">'+questBtn('again','Choose a quest','',true)+'</div>':'');}
+  +(main&&has?'<div class="qst-b qst-f">'+questBtn('again','Choose a quest','',true)+'</div>':'')
+  +(main?'':'<div class="qst-b qst-f">'+questFindBtn()+'</div>');}
+/* WHEN THE WRITTEN ONES RUN OUT, the side card was a sentence and nothing to
+   press: SeaQ could make a quest from their own patterns, and only if they
+   happened to say "what should I work on". The press asks that for them. */
+function questFindBtn(){return questBtn('find','Find me one','',true,'Picks a side quest from your own patterns.');}
 function questCardHTML(kind){
  if(!avOwn())return questHead(kind)+'<p class="qst-p" data-say="refusal">A worked example. Open your own profile to take a quest.</p>';
  var x=questCardRun(kind), due=questWaiting();
  if(due&&due.def.kind===kind)return questOfferHTML(due.def,kind,'Do you wish to take it?');
+ if(kind==='side'&&QST.found&&(!x||x.s.status==='completed'))return questOfferHTML(QST.found.def,'side','');
  if(x&&!(x.s.status==='completed'&&QST.again&&kind==='main'))return questRunHTML(x,kind);
  var L=kind==='main'?questList('main'):[], d=L[QST.sel]||L[0];
  return d&&(QST.again||!questRuns(CURP).some(function(r){var q=questRunDef(r); return q&&q.kind==='main';}))?questOfferHTML(d,'main',''):questNoneHTML(kind);}
@@ -134812,13 +134818,17 @@ var QST_DO={
  why:function(id){QST.why=QST.why===id?null:id;},
  release:function(){setTab(TAB.QUICK); return null;},
  qgo:function(id){questPickGo(id); return null;},
+ find:function(){
+  var x=questPick(CURP,{resting:questPickMine(CURP,Date.now()).started, sabOnly:true});
+  if(!x.ok||!x.nm){status('Nothing to pick yet. A story or a release gives it something to read.'); return null;}
+  QST.found={def:questPickDef(CURP,x.nm)};},
  take:function(run,q){
   /* a saboteur's quest is made for the person and is in no table, so the offer carries it */
-  var due=questWaiting(), d=due&&due.def.id===q?due.def:questDef(q), side=d.kind==='side';
-  if(questSave(function(p){return questTake(p,due&&due.pick?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.'))QST.again=false;},
+  var due=questWaiting(), f=QST.found&&QST.found.def.id===q?QST.found.def:null, d=due&&due.def.id===q?due.def:f||questDef(q), side=d.kind==='side';
+  if(questSave(function(p){return questTake(p,f||(due&&due.pick)?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.')){QST.again=false; QST.found=null;}},
  turn:function(run,q){
-  var due=questWaiting(), d=due&&due.def.id===q?due.def:questDef(q), side=d.kind==='side';
-  if(questSave(function(p){return questTurnDown(p,due&&due.pick?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.'))QST.again=false;},
+  var due=questWaiting(), f=QST.found&&QST.found.def.id===q?QST.found.def:null, d=due&&due.def.id===q?due.def:f||questDef(q), side=d.kind==='side';
+  if(questSave(function(p){return questTurnDown(p,f||(due&&due.pick)?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.')){QST.again=false; QST.found=null;}},
  did:function(id,step){questSave(function(p){return questPress(p,id,step,QST_ME);},'Done for today.',['ritual','q:'+id+':'+step]);},
  pause:function(id){questSave(function(p){return questPause(p,id,QST_ME);},'Paused. The days you kept stay.');},
  resume:function(id){questSave(function(p){return questResume(p,id,QST_ME);},'It is on again.');},
@@ -143151,7 +143161,12 @@ function clWire(k,again,root){
    rail scrolls on its own, and the top of the window on a phone, where the
    rail is the bottom of the page and a card opened without this was drawn a
    few thousand pixels below the board with nothing on screen moving. */
+/* the reading above the card settles a moment after the press and shortens the page, which left the title under
+   the bar on a phone: so the card is brought to its place again once that has been drawn */
 function clReveal(){
+ clSeat();
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(function(){requestAnimationFrame(clSeat);});}
+function clSeat(){
  var cc=document.querySelector('.cl-card'), top=document.querySelector('.rd-top');
  if(!cc||!top)return;
  var bar=Math.ceil(top.getBoundingClientRect().height)+8;
@@ -174196,7 +174211,8 @@ function rvTo(m){
  if(m.go==='story'){
   setTab(TAB.REFLECT); render();
   var es=((CURP.story&&CURP.story.entries)||[]), at=es.map(function(e){return e&&e.t;}).indexOf(m.a), row=document.querySelector('[data-j3del="'+at+'"]');
-  row=row&&row.closest('.j3-old'); if(row){row.setAttribute('tabindex','-1'); row.scrollIntoView({block:'center'}); row.focus({preventScroll:true});}
+  /* the saved stories are shut until asked, so the one asked for opens its list */
+  row=row&&row.closest('.j3-old'); if(row){JR3.svOpen=true; var sv=row.closest('details'); if(sv)sv.open=true; row.setAttribute('tabindex','-1'); row.scrollIntoView({block:'center'}); row.focus({preventScroll:true});}
   return;}
  if(m.go==='arch'){QST.open=m.a; setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); render(); questRail(); return;}
  if(m.go==='sab'){
@@ -177944,5 +177960,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014270334"></div>
+<div id="eof" hidden data-len="014271947"></div>
 </body></html>
