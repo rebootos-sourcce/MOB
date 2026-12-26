@@ -3022,7 +3022,9 @@ function relToneRow(n){
     hertz in the seat's colour, which tests/functional.js holds it to. What the
     two ears are hearing was a line printed under the switches, and since 6
     December it is this name's tip (relBinSay), the same move as Voice's. */
- return accTog('Binaural tone','reltone',relToneOn(),hz?hz+' Hz':'',hz?seatCol(n.b):'',relBinSay(),true);}
+ var row=accTog('Binaural tone','reltone',relToneOn(),hz?hz+' Hz':'',hz?seatCol(n.b):'',relBinSay(),true);
+ /* headphones or speakers, Listen's own ring, while the tone is on */
+ return relToneOn()&&typeof insSpkRing==='function'?row.replace('<button class="ac-sw',insSpkRing()+'<button class="ac-sw'):row;}
 /* the voice's own switch. Its note is the standing privacy line cut to its
    facts, said before the voice says a word: who says it and what they are
    given. The Atüned server uses OpenAI for narration.
@@ -4733,8 +4735,9 @@ function relTopSync(){
 /* the bookmark and the cross, the two discs at the top right. The cross is
    the one close: it ends the session where it stands (relstop) once a list is
    running, and cancels before one. */
+function relTopSpk(){return relToneOn()&&typeof insSpkRing==='function'?insSpkRing('rel-x'):'';}
 function relTopBtns(){
- return relBookBtn()+'<button type="button" class="rel-x" id="relx" aria-label="Close" title="Close">'+relIc('x')+'</button>';}
+ return relTopSpk()+relBookBtn()+'<button type="button" class="rel-x" id="relx" aria-label="Close" title="Close">'+relIc('x')+'</button>';}
 /* the whole screen around a phase. pre sits between the top and the part
    that scrolls, which is where the address and the prompt live on the list,
    so they never scroll away; foot is the one action, pinned on the centre
@@ -5186,7 +5189,7 @@ function relQrShell(voiced){
    sq=live?live.sqAt(n):null;
   if(sq==null)sq=n.sq;
   return relShell({ph:'run',cls:'rel-running rel-qr',col:c,
-   right:'<button type="button" class="rel-x rel-bm" id="relqrbook" aria-pressed="false" aria-label="Bookmark this line" title="Bookmark this line">'+relIc('book')+'</button>'
+   right:relTopSpk()+'<button type="button" class="rel-x rel-bm" id="relqrbook" aria-pressed="false" aria-label="Bookmark this line" title="Bookmark this line">'+relIc('book')+'</button>'
     +'<button type="button" class="rel-x" id="relx" aria-label="Close" title="Close">'+relIc('x')+'</button>',
    foot:'<button class="btn rel-b rel-act1" id="relqrstop" type="button" aria-label="End session">'+relIc('stop')+'<span>End session</span></button>',
    rails:relRails(relCounts(),at.ch[0],truth),
