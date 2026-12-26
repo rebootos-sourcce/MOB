@@ -10,6 +10,16 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Five levels, and Liberation is the first badge picture (25 December)
+
+His words: "Let's do 5." And on the Liberation master: "Liberation animation, fucking rad as fuck. Go do the rest. Yeah, make the rest like that. ... Yes, make the rest like the liberation badge. And then fill them all in and add it to the achievements. And get that motherfucker uploaded."
+
+- **Ruling 248 (three levels of 21 days) is OVERRIDDEN.** A challenge has five levels at 13, 25, 38, 50 and 63 kept days, not in a row (`CHAL_RULES` row 3, `engine/practice.js`).
+- **The score does not move.** Coherence points and credits are still three, at 21, 42 and 63 kept days (`CHAL_PAY`). Nobody loses a level: 21 days was 1 of 3 and is 1 of 5, 42 was 2 and is 3, 63 is complete.
+- Liberation is drawn on the Achievements page and in its tile (`ui/badgeart.js`, `ui/badge_liberation.js`). A level earned by a press lands once; the story follows the fifth; old levels never play; still under reduced motion and Quiet.
+- The four other pictures first drawn were turned down and are not shipped. A challenge with no picture keeps what it showed.
+- Open: the other 13 pictures.
+
 ## Say bank to keep a line in rotation (25 December)
 
 The owner: "They choose to keep it. They can say keep. I think that's or bank or something like that... There's a voice command. It's somewhere in the software... that should also be added to the pop up, the tutorial pop up for the release." And: "Like say bank if you feel strong resistance and want to keep this in rotation."

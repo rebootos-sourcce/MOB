@@ -17,6 +17,31 @@ const APP=path.resolve(process.env.ATUNED_FILE||'source.html');
 let pass=0, fail=0;
 const ok=(c,m)=>{ if(c)pass++; else{fail++; console.log('  FAIL '+m);} };
 const booted=p=>p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),null,{timeout:30000});
+/* THE BOARD CARD. His words on the close ups it replaced: "the elements don't
+   look like they point to anything on the board." So: what the page is for,
+   the board itself whole, and each number on the thing it names, joined to its
+   words. A copy of the board nothing can find or press */
+async function boardChecks(p,nm,W,cardW,ok,wait){
+ await wait(2500);   /* the board may still be building itself in */
+ const g=await p.evaluate(()=>{ const q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)];
+  const box=q('#pgpop .pp-board'), b=box.getBoundingClientRect(), c=q('#pgpop .pp-card');
+  const marks=all('#pgpop .pp-mark').map(m=>{const r=m.getBoundingClientRect(), x=r.left+r.width/2, y=r.top+r.height/2; return x>b.left&&x<b.right&&y>b.top&&y<b.bottom;});
+  const lit=all('#pgpop .pp-board canvas').filter(cv=>{ const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=3;i<d.length;i+=64)if(d[i]>0)n++; return n>50; }).length;
+  return {hidden:box.getAttribute('aria-hidden')==='true'&&box.hasAttribute('inert'), bw:b.width, bh:b.height, lit,
+   named:all('#pgpop .pp-board>div [id], #pgpop .pp-board>div [class], #pgpop .pp-board button, #pgpop .pp-board [data-cs], #pgpop .pp-board [tabindex]').length,
+   gray:all('#pgpop .pp-pic, #pgpop .pp-fr').length, pts:all('#pgpop .pp-steps li').length, want:PP_PAGES[ppPage(PP.key)].pts.length, marks,
+   wires:all('#pgpop .pp-wires path:not(.pp-spark)').length, why:q('#pgpop .pp-why').textContent.trim(),
+   okh:q('#pgpop [data-ppok]').getBoundingClientRect().height, offh:q('#pgpop [data-ppoff]').getBoundingClientRect().height, xh:q('#pgpop .pp-x').getBoundingClientRect().height,
+   side:c.scrollWidth-c.clientWidth, over:c.scrollHeight-c.clientHeight, text:c.textContent, ex:!!q('#pgpop .pp-ex')}; });
+ ok(cardW<=1040.5&&g.side<2, nm+': the card is inside the window '+JSON.stringify([cardW,g.side]));
+ ok(g.why.length>20, nm+': says first what the page is for');
+ ok(g.bw>=160&&g.bh>=200&&g.lit>=1, nm+': the board is drawn, not a gray box '+JSON.stringify([g.bw,g.bh,g.lit]));
+ ok(g.hidden&&g.named===0&&g.gray===0, nm+': the copy is inert, hidden from a screen reader, and nothing can find it '+g.named);
+ ok(g.pts===g.want&&g.marks.length===g.want&&g.marks.every(Boolean), nm+': every sentence has its number on the board '+JSON.stringify([g.pts,g.marks]));
+ if(W>900){ ok(g.wires===g.want, nm+': a line from each number to its words'); ok(g.over<3, nm+': fits without scrolling '+g.over); }
+ ok(g.okh>=44&&g.offh>=44&&g.xh>=44, nm+': 44 px controls');
+ ok(!/\u2014/.test(g.text), nm+': no em dash');
+ ok(g.ex===false, nm+': a filled record is not marked Example'); }
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()});
  for(const [W,H] of [[1600,1000],[390,844]]){
@@ -47,15 +72,22 @@ const booted=p=>p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),n
   let how=0;
   for(const [k,nm] of pages){
    await go(k);
-   const shown=await up(); ok(shown, nm+': first visit opens its card');
+   /* Story: no text ever pops up there by itself. The circle still answers */
+   if(nm==='Story'){ ok(!(await up()), 'Story: the first visit opens nothing');
+    await p.click('#guidebtn'); await wait(500); ok(await up(), 'Story: the circle, pressed, still opens it'); }
+   const shown=await up(); if(nm!=='Story')ok(shown, nm+': first visit opens its card');
    if(!shown)continue;
    const g=await p.evaluate(()=>{ const q=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)], c=q('#pgpop .pp-card'), r=c.getBoundingClientRect(), cs=getComputedStyle(c);
+    const wd=s=>{const e=q(s); return e?e.getBoundingClientRect().width:0;};
     const h=s=>{const e=q(s); return e?e.getBoundingClientRect().height:0;};
     return {l:r.left, rt:innerWidth-r.right, t:r.top, bt:innerHeight-r.bottom, w:r.width, rad:cs.borderTopLeftRadius, pad:cs.paddingLeft,
-     ring:q('#pgpop .pp-ring').getBoundingClientRect().width, okh:h('#pgpop [data-ppok]'), off:h('#pgpop [data-ppoff]'), x:h('#pgpop .pp-x'),
+     ring:wd('#pgpop .pp-ring'), okh:h('#pgpop [data-ppok]'), off:h('#pgpop [data-ppoff]'), x:h('#pgpop .pp-x'),
      why:q('#pgpop .pp-why').textContent.trim(), steps:all('#pgpop .pp-steps li').length,
      pics:all('#pgpop .pp-steps li svg.pp-pic').filter(e=>e.getBoundingClientRect().height>=60).length,
      marks:all('#pgpop .pp-hl').length, side:c.scrollWidth-c.clientWidth, over:c.scrollHeight-c.clientHeight, text:c.textContent};});
+   const board=await p.evaluate(()=>!!document.querySelector('#pgpop .pp-board'));
+   if(board){ await boardChecks(p,nm,W,g.w,ok,wait); }
+   else{
    ok(g.w<=760.5&&g.l>=15.5&&g.rt>=15.5&&Math.abs(g.l-g.rt)<2&&Math.abs(g.t-g.bt)<3&&g.side<2, nm+': centred, inside the window '+JSON.stringify([g.l,g.rt,g.t,g.bt,g.w,g.side]));
    ok(g.rad==='22px'&&g.pad==='24px'&&Math.round(g.ring)===64, nm+': radius 22, padding 24, icon in a 64 ring');
    ok(g.okh>=44&&g.off>=44&&g.x>=44, nm+': 44 px controls');
@@ -64,6 +96,7 @@ const booted=p=>p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),n
    /* the pictures are read off the screen, so a mark missing on a computer
       means a step names something that is not there */
    if(W>900){ ok(g.marks===3, nm+': all three steps mark something on the screen, '+g.marks); ok(g.over<2, nm+': fits without scrolling, '+g.over); }
+   }
    if(process.env.SHOTS&&(nm==='Story'||nm==='Body'))await p.screenshot({path:path.join(process.env.SHOTS,'pagepop-'+nm+'-'+W+'.png')});
    const a=await still();
    const way=how++%3;
@@ -85,7 +118,8 @@ const booted=p=>p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),n
   await away();
   await p.evaluate(()=>{ setTab(TAB.SETTINGS); render(); }); await wait(300);
   await p.click('#profbtn'); await wait(300); await p.click('[data-pms="display"]'); await wait(600);
-  const list=await p.evaluate(()=>Object.keys(PP_PAGES).map(g=>{const e=document.getElementById('acpp-'+g); return e?e.getAttribute('aria-checked'):null;}));
+  ok(await p.evaluate(()=>!document.getElementById('acpp-story')), 'no switch for Story, which never opens one by itself');
+  const list=await p.evaluate(()=>Object.keys(PP_PAGES).filter(g=>g!=='story').map(g=>{const e=document.getElementById('acpp-'+g); return e?e.getAttribute('aria-checked'):null;}));
   ok(list.every(x=>x!==null)&&list.filter(x=>x==='false').length===1, 'Settings lists a switch a page, one off '+JSON.stringify(list));
   ok(await p.evaluate(()=>!!document.getElementById('acguides')), 'and the one switch for all of them');
   if(process.env.SHOTS){ await p.evaluate(()=>document.getElementById('acguides').scrollIntoView({block:'start'})); await wait(300);
@@ -146,6 +180,28 @@ const booted=p=>p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),n
     const r={open, mark:RUN.heavy['0:0']||'', sound:SFX_ROW&&SFX_ROW.k}; relClose(); return r; });
   ok(got.open&&got.mark==='bank', 'bank said during a run marks the line '+JSON.stringify(got));
   ok(got.sound==='bank', 'and the bank sound answers it '+JSON.stringify(got));
+  { await fresh(); await p.evaluate(()=>loadP(3)); await go(8); if(!(await up()))await p.evaluate(()=>pagePopOpen(true));
+    const two=await p.evaluate(()=>new Promise(res=>{ let n=0; const was=ppBlit; ppBlit=function(){ n++; was(); }; setTimeout(()=>{ const up=n; pagePopClose(true); setTimeout(()=>{ res([up,n-up]); ppBlit=was; },700); },2500); }));
+       ok(two[0]>1&&two[1]===0, 'a filled record: the board is repainted while the card is up and not once after '+JSON.stringify(two));
+    ok(await p.evaluate(()=>!PP.raf), 'and the loop is stopped'); }
+  /* a new record: the wheel comes from a worked example, marked, and the
+     person's own field, record and store are as they were. Closed, nothing
+     is left drawing */
+  { const n=await b.newContext({viewport:{width:W,height:H}}), q=await n.newPage(); q.on('pageerror',e=>errs.push(String(e.message)));
+    await q.goto('file://'+APP+'?dev=1'); await booted(q);
+    const snap=()=>q.evaluate(()=>JSON.stringify([S.who,CURP.name,S.charge,S.law,S.dom,computeSeen().CQ,computeSeen().unread,CONE.cs,CONE.circle,/(^| )rm( |$)/.test(document.body.className),(document.querySelector('#emap')||{}).textContent,Object.keys(localStorage).filter(k=>!/pagepop/.test(k)).sort().map(k=>localStorage[k])]));
+    for(const [k,nm] of [[2,'Field'],[8,'Compass'],[3,'Body']]){
+     await q.evaluate(k=>{ setTab(k); render(); },k); await q.waitForTimeout(1500);
+     const before=await snap();
+     await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(600);
+     ok(await q.evaluate(()=>!!document.querySelector('#pgpop .pp-ex')), 'new record, '+nm+': the board shown is the example, marked');
+     ok(await q.evaluate(()=>{ const n=PP_PAGES[ppPage(PP.key)].pts.length, g=[...document.querySelectorAll('#pgpop .pp-lit g')]; return g.length===n&&g.every(e=>e.childElementCount>0&&e.getAnimations().length===1&&e.getBBox().width>10); }), 'new record, '+nm+': what each sentence names lights, in its turn');
+     if(nm==='Field')ok(await q.evaluate(()=>!!document.querySelector('#pgpop .pp-ex')&&computeSeen().unread), 'new record, Field: the board is the example, marked, and the record still reads as new');
+     await q.evaluate(()=>pagePopClose(true));
+     ok(before===await snap(), 'new record, '+nm+': opening and closing changed nothing of the person\u2019s'); }
+    await q.emulateMedia({reducedMotion:'reduce'}); await q.reload(); await booted(q); await q.evaluate(()=>{ setTab(TAB.FIELD); render(); }); await q.waitForTimeout(800); await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(500);
+    ok(await q.evaluate(()=>!PP.raf&&getComputedStyle(document.querySelector('#pgpop .pp-mark')).animationName==='none'), 'reduced motion: the board card holds still');
+    await n.close(); }
   ok(errs.length===0, 'no page errors'+(errs.length?': '+errs.join(' | '):''));
   await cx.close();}
  await b.close();

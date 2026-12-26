@@ -1,5 +1,8 @@
 {
   "about": [
+    "New 25 December: badge 32, tests/badge.js, Liberation on the Achievements page, read off a green local run.",
+    "Raised 26 December: pagepop 422 to 438, what each sentence names lights in its turn, the Compass has limbo between the way down and the way up, and every unread board is the marked example (tests/pagepop.js). Read off a green local run.",
+    "Raised 26 December: pagepop 390 to 422, the board card on Compass, Field and Body (ui/pagepop.js): the page's own board whole with a number on each thing it names, the example drawn on a new record without loading it, and Story opening none by itself. Read off a green local run; the build before has no board to check.",
     "Added 25 December: cqring 25, a new gate, tests/cqring.js, owner approval of the ring animation: a law answered lights its own rim mark, nothing is drawn until asked. Read off a green run.",
     "Raised 25 December: quickf 52 to 56 and pagepop 384 to 390, bank said or tapped in a Quick run. Read off green local runs; the three new quickf checks were red on the build before.",
     "Raised 25 December: pagepop 366 to 384 and engine 9648 to 9762, for saying bank during a release (tests/relhit.js, tests/pagepop.js). Read off green local runs. Red on the build before: no card carried the line and the word marked nothing.",
@@ -624,7 +627,8 @@
     "ritweek": 168,
     "ritlaw": 64,
     "guide": 311,
-    "pagepop": 390,
+    "pagepop": 438,
+    "badge": 32,
     "dashavatar": 68,
     "relvoice": 70,
     "kbrail": 215,
