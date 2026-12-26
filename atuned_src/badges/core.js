@@ -125,7 +125,7 @@ function track(p){var len=[0],i;for(i=1;i<p.length;i++)len.push(len[i-1]+Math.hy
 function xf(p,x,y,ang,s,flip){var c=Math.cos(ang||0),n=Math.sin(ang||0);return p.map(function(q){var a=q[0]*s*(flip?-1:1),b=q[1]*s;return [x+a*c-b*n,y+a*n+b*c];});}
 function trace(p){g.beginPath();p.forEach(function(v,i){i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]);});}
 function br(p,w,col,o){o=o||{};var a=(o.a===undefined?1:o.a)*AL,q=o.q===undefined?1:o.q;if(q<=.004||a<=.004||p.length<2)return;g.lineCap='round';g.lineJoin='round';
- if(GHOST){var T0=track(p),gp=[];for(var j=0;j<=60;j++)gp.push(T0.at(T0.L*cl(q)*j/60));trace(gp.map(function(v){return [v.x,v.y];}));g.lineWidth=(SM?1.6:1.3)/29/O.L;g.strokeStyle=A(col,GHOST*cl(a));g.stroke();return;}
+ if(GHOST){var T0=track(p),gp=[];for(var j=0;j<=60;j++)gp.push(T0.at(T0.L*cl(q)*j/60));trace(gp.map(function(v){return [v.x,v.y];}));g.lineWidth=(SM?1.6*(O.gw||1):1.3)/29/O.L;g.strokeStyle=A(col,GHOST*cl(a));g.stroke();return;}
  var T=track(p),N=Math.max(8,Math.min(220,p.length*2)),pts=[],i,W=SM?w*.0525/O.L:w*O.WK/45.6/O.L,end=T.L*cl(q),tp=o.t||'mid';
  for(i=0;i<=N;i++)pts.push(T.at(end*i/N));
  if(!SM){trace(pts.map(function(v){return [v.x,v.y];}));g.lineWidth=W*5.5;g.strokeStyle=A(col,.05*a);g.stroke();g.lineWidth=W*2.6;g.strokeStyle=A(col,.11*a);g.stroke();}
@@ -141,12 +141,18 @@ function ticks(x,y,r,col,a,n,spin){if(SM||GHOST||a<=0)return;n=n||60;hair(circ(x
 function motes(n,seed,x,y,rx,ry,col,a,t){if(SM||GHOST)return;var u=1/45.6/O.L;for(var i=0;i<n;i++){var X=x+(rnd(seed+i)*2-1)*rx+Math.sin((t||0)*.5+i)*3,Y=y+(rnd(seed+i+501)*2-1)*ry+Math.cos((t||0)*.4+i*2)*3,z=(.7+rnd(i+seed+9)*1.4)*u;g.fillStyle=A(tint(col,WHITE,.3),a*AL*(.2+.8*rnd(i+seed+7)));g.fillRect(X,Y,z,z);}}
 /* still parts are drawn once per canvas size and reused. box: [x,y,w,h] in canvas px, or the whole canvas */
 var KEPT={},NKEPT=0,FID=0;
-function still_(key,fn,box){if(AL<.999||GHOST||SM){fn();return;}var m=g.getTransform(),cv=g.canvas,b=box||[0,0,cv.width,cv.height],
+function still_(key,fn,box,turn){if(AL<.999||GHOST||SM){fn();return;}var m=g.getTransform(),cv=g.canvas,b=box||[0,0,cv.width,cv.height],
   id=[key,cv.width,b[0],b[1],b[2],b[3],Math.round(m.a*1e3),Math.round(m.e),Math.round(m.f)].join('|'),c=KEPT[id];
- if(!c){if(NKEPT>40){KEPT={};NKEPT=0;}c=document.createElement('canvas');c.width=b[2];c.height=b[3];var main=g;g=c.getContext('2d');g.setTransform(m.a,m.b,m.c,m.d,m.e-b[0],m.f-b[1]);fn();g=main;KEPT[id]=c;NKEPT++;}
- g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(c,b[0],b[1]);g.restore();}
+ if(!c){if(NKEPT>90){KEPT={};NKEPT=0;}c=document.createElement('canvas');c.width=b[2];c.height=b[3];var main=g;g=c.getContext('2d');g.setTransform(m.a,m.b,m.c,m.d,m.e-b[0],m.f-b[1]);fn();g=main;KEPT[id]=c;NKEPT++;}
+ g.save();g.setTransform(1,0,0,1,0,0);if(turn){var ox=m.a*turn[1]+m.c*turn[2]+m.e,oy=m.b*turn[1]+m.d*turn[2]+m.f;g.translate(ox,oy);g.rotate(turn[0]);g.translate(-ox,-oy);}g.drawImage(c,b[0],b[1]);g.restore();}
 /* a solid shape that hides what is behind it */
 function solid(p,fill){if(GHOST||SM||AL<=0)return;g.save();g.globalAlpha*=cl(AL);trace(p);g.closePath();g.fillStyle=fill||'#0B0F12';g.fill();g.restore();}
+/* a single (saboteur, fetter, mark, seal): one window centred at (17,3), drawn in a space of radius 500.
+   v.p[2] lands it, v.u is its one turn, v.loop its rest. 48 px: small(ctx,pic,2,...) */
+function one(v,col,fn){var p=v.p[2];if(p<=0&&!GHOST)return;var was=AL;AL=GHOST?1:on(p);O.gw=2.6;O.L=.0058;O.WK=.62;O.loop=v.loop===undefined?null:v.loop;
+ g.save();g.translate(17,3);g.beginPath();g.arc(0,0,2.96,0,TAU);g.clip();g.scale(O.L,O.L);
+ lite(0,0,640,col,.07+.09*v.u);motes(34,7,0,0,460,460,col,.45,v.t);ticks(0,0,478,col,.16+.14*v.u,60,0);
+ fn(v.u,v.t);g.restore();AL=was;O.gw=1;}
 /* the five windows. In the story each one opens to the whole field for its moment, then settles back */
 function windows(v,col,frames){var i,open=-1,fade=1-rm(v.u,0,.14),T=-1;
  /* story time, read from the pieces: only the story runs HOLD[i] + p*PLEN = t */
@@ -160,7 +166,7 @@ function windows(v,col,frames){var i,open=-1,fade=1-rm(v.u,0,.14),T=-1;
   g.translate(x,3);g.scale(L,L);if(SM&&frames.crop&&frames.crop[i]){var cp=frames.crop[i];g.scale(cp[0],cp[0]);g.translate(-cp[1],-cp[2]);}
   var body=function(t){return function(){lite(0,0,700,col,.08);motes(46+Math.round(90*z),31+i,0,0,Math.max(470,hw),470,col,.5,t);frames[i](p,t,hw);};};
   /* an earned window that is not moving is drawn once */
-  if(p>=1&&z===0&&AL>=.999&&!GHOST&&!SM){var m=g.getTransform(),r=Math.ceil(530*Math.hypot(m.a,m.b)),bx=Math.floor(m.e-r),by=Math.floor(m.f-r);still_('w'+frames.id+'.'+i,body(LAND),[bx,by,2*r+2,2*r+2]);}
+  if(p>=1&&z===0&&!GHOST&&!SM){var al_=AL;AL=1;g.globalAlpha=al_;var m=g.getTransform(),r=Math.ceil(530*Math.hypot(m.a,m.b)),bx=Math.floor(m.e-r),by=Math.floor(m.f-r);still_('w'+frames.id+'.'+i,body(LAND),[bx,by,2*r+2,2*r+2]);AL=al_;}
   else body(v.t)();
   g.restore();AL=was;}
  for(i=0;i<5;i++){if(T>=0&&T>=HOLD[i]&&T<HOLD[i]+PLEN){open=i;continue;}}
@@ -176,7 +182,7 @@ function rays(x,y,r0,r1,n,col,a,wd,a0){for(var i=0;i<n;i++){var an=(a0||0)+i*TAU
 function wave(x0,x1,y,amp,len,ph,wd,col,a,q){var P=[],i;for(i=0;i<=90;i++){var x=x0+(x1-x0)*i/90;P.push([x,y+Math.sin(x/len*TAU+ph)*amp]);}br(P,wd,col,{a:a,q:q});}
 /* the loop phase in radians, 0 when not looping */
 function ph(){return O.loop===null?0:TAU*O.loop;}
-return {keep:still_,S:S,C:C,E:E,rays:rays,wave:wave,ph:ph,w:w,O:O,g:function(){return g;},io:io,out:out,back:back,rm:rm,tint:tint,bz:bz,cr:cr,track:track,xf:xf,br:br,glow:lite,dot:pip,circ:circ,hair:hair,dial:ticks,dust:motes,solid:solid,windows:windows,sheet:sheet};
+return {sm:function(){return SM;},one:one,keep:still_,S:S,C:C,E:E,rays:rays,wave:wave,ph:ph,w:w,O:O,g:function(){return g;},io:io,out:out,back:back,rm:rm,tint:tint,bz:bz,cr:cr,track:track,xf:xf,br:br,glow:lite,dot:pip,circ:circ,hair:hair,dial:ticks,dust:motes,solid:solid,windows:windows,sheet:sheet};
 })();
 /* the resting loop. After the story the finished picture lives: v.loop runs 0..1 every LOOP seconds, t is held
    so nothing else drifts. Never under reduced motion: show restO() there. */
