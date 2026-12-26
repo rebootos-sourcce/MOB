@@ -151,7 +151,7 @@ const FLOOR_CANVAS=60;
        silent failure the canvas lesson at the top of this file is about. */
     if(hid==='prac'){
      const cv=await p.evaluate(()=>{
-      var c=document.querySelector('#prac canvas[data-prcv]'); if(!c)return null;
+      var c=document.querySelector('#prac canvas#bmcv'); if(!c)return null;  /* the figure is the Body page's own canvas now */
       var w=c.width,h=c.height; if(!w||!h)return {w:0,h:0,lit:0};
       var cx=c.getContext('2d'), d=null;
       try{ d=cx.getImageData(0,0,w,h).data; }catch(e){ d=null; }
