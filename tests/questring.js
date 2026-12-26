@@ -50,13 +50,16 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         ok(s.q === 'new' && /47, 181, 132/.test(s.shadow) && s.anim === 'qringin', 'a waiting quest turns the ring green: ' + s.shadow);
         ok(s.tip === 'A new quest is here. Press to hear it.' && /new quest/.test(s.label), 'and the hover says so: ' + s.tip);
         for (const t of ['FIELD', 'RITUAL', 'KNOW']) { await p.evaluate(t => { setTab(TAB[t]); render(); }, t); s = await see(p); ok(s.q === 'new', 'green on ' + t); }
+        const green = () => p.evaluate(async () => { setTab(TAB.STORY); render(); await new Promise(r => setTimeout(r, 1500)); const c = document.getElementById('srcface'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let g = 0; for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 47) < 14 && Math.abs(d[i + 1] - 181) < 14 && Math.abs(d[i + 2] - 132) < 14 && d[i + 3] > 200) g++; return g; });
+        const lit = await green(); ok(lit > 500, 'and round SeaQ on the Story page: ' + lit + ' green dots');
+        await p.evaluate(() => { setTab(TAB.KNOW); render(); }); s = await see(p);
         const at = s.tab; await press(p); s = await see(p);
         ok(s.tab === at && /^You have a new quest\. Finish three small things\./.test(s.said.join(' ')) && /Do you wish to take it\?$/.test(s.said.join(' ')) && s.phase === 'listen', 'a press says it where they are and asks: ' + s.said.join(' ').slice(0, 90));
         ok((await runs(p)).length === 0, 'nothing is kept before an answer');
         await p.evaluate(() => fieldSayHeard('how long does it take')); s = await see(p); ok(/It takes about 5 minutes a day/.test(s.said.join(' ')) && (await runs(p)).length === 0, 'a question is answered and it asks again');
         await p.evaluate(() => fieldSayHeard('Yes.')); await p.waitForTimeout(100); s = await see(p);
         ok((await runs(p)).join() === 'active' && /It's on\. Day 1 is today\./.test(s.said.join(' ')), 'yes takes it: ' + (await runs(p)).join() + ' ' + s.said.slice(-3).join(' '));
-        ok(!s.q, 'and the ring is plain again'); ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
+        ok(!s.q, 'and the ring is plain again'); const off = await green(); ok(off < 50, 'on the Story page too: ' + off); ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
       (async () => {
         const p = await open(); await bring(p); await press(p);
         await p.evaluate(() => fieldSayHeard('not now')); let s = await see(p);

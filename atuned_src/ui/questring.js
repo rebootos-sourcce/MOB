@@ -11,13 +11,15 @@
    waiting. Asked once a visit: after that the ring stays green and the button
    goes back to talking about the page.
    ============================================================ */
-var QRING={told:''};
+var QRING={told:'',on:false};
 var QRING_TIP='A new quest is here. Press to hear it.';
 function questRingDue(){
  try{return typeof questWaiting==='function'&&typeof CURP!=='undefined'&&CURP?questWaiting():null;}catch(e){return null;}}
 function questRingKey(x){return CURP.id+'|'+x.def.id;}
 function questRingPaint(){
  var x=questRingDue(), ask=!!x&&QRING.told!==questRingKey(x);
+ /* SeaQ's own circle on the Story page wears it too (ui/srcface.js) */
+ if(QRING.on!==!!x){QRING.on=!!x; if(window.SrcFace&&SrcFace.wake)SrcFace.wake();}
  document.querySelectorAll('.sum-hello').forEach(function(b){
   if(!x){
    if(!b.hasAttribute('data-quest'))return;
