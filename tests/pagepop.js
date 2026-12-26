@@ -81,6 +81,44 @@ async function clean(p,nm,ok){
  if(c.clear){ ok(c.cut.length===0, nm+': no words are cut by an edge '+JSON.stringify(c.cut));
   ok(c.on.length===0, nm+': no mark sits on a word '+JSON.stringify(c.on));
   ok(c.cross===0, nm+': no line crosses another '+c.cross); } }
+/* the last four boards on a new record: three bands, nothing of the person's
+   changed, and each press a card asks for does what it says */
+async function lastFour(b,W,H,ok,errs){
+ const n=await b.newContext({viewport:{width:W,height:H}}), q=await n.newPage(); q.on('pageerror',e=>errs.push(String(e.message)));
+ await q.goto('file://'+APP+'?dev=1'); await booted(q);
+ const go=async k=>{ await q.evaluate(k=>{ setTab(TAB[k]); render(); },k); await q.waitForTimeout(1500); };
+ const tap=async s=>{ await q.evaluate(s=>document.querySelector(s).click(),s); await q.waitForTimeout(900); };
+ const panel=()=>q.evaluate(()=>['#rpanel','#rdrill'].map(s=>{const e=document.querySelector(s); return e&&e.getBoundingClientRect().width?e.innerText.replace(/\s+/g,' '):'';}).join(' '));
+ const snap=()=>q.evaluate(()=>JSON.stringify([S.who,CURP.name,S.charge,S.law,computeSeen().unread,PROFILES.length,typeof KBX==='object'&&[KBX.sel,KBX.open],Object.keys(localStorage).filter(k=>!/pagepop/.test(k)).sort().map(k=>localStorage[k])]));
+ for(const [k,nm] of [['KNOW','Knowledge base'],['ANALYTICS','Analytics'],['QUESTIONS','Intake'],['ACHIEVE','Achievements']]){
+  await go(k); const before=await snap();
+  await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(900);
+  const o=await q.evaluate(()=>({ex:!!document.querySelector('#pgpop .pp-ex'), marks:[...document.querySelectorAll('#pgpop .pp-mark i')].map(e=>e.textContent).join(''), lit:[...document.querySelectorAll('#pgpop .pp-lit g')].filter(g=>g.childElementCount&&g.getBBox().width>5).length, ghost:document.querySelectorAll('.ana-tm-ghost').length}));
+  ok(o.ex===(k==='ANALYTICS')&&o.marks==='ABC'&&o.lit===3&&o.ghost===0, 'new record, '+nm+': three letters, each thing lit, Example only on made up numbers '+JSON.stringify(o));
+  await clean(q,'new record, '+nm,ok);
+  if(k==='KNOW'){
+   const film=()=>q.evaluate(()=>{const c=document.querySelector('#pgpop [data-band] > canvas'); return c?c.toDataURL():'';});
+   const a=await film(); await q.waitForTimeout(1300); ok(a.length>2000&&a!==await film(), 'Knowledge base: the drawn laws move on the card'); }
+  await q.evaluate(()=>pagePopClose(true)); await q.waitForTimeout(300);
+  ok(await q.evaluate(()=>!PP.raf&&!PP.film), 'new record, '+nm+': nothing draws once it is closed');
+  const after=await snap(); ok(before===after, 'new record, '+nm+': opening and closing changed nothing of the person\u2019s'); }
+ await go('KNOW'); await tap('#kbxl [data-kbx="E03"]');
+ ok(await q.evaluate(()=>/Opposite/i.test(document.getElementById('kbxc').innerText)&&/Practice/i.test(document.getElementById('kbxc').innerText)&&!!document.querySelector('#kbx13 canvas')), 'Knowledge base: pressing a law opens its words, its opposite, its practice and its drawing');
+ await go('ANALYTICS');
+ const p0=await panel(); await tap('#ana .ana-tm-cell[data-ana^="axis|"]'); const p1=await panel();
+ ok(p1!==p0&&/Back to the analytics/.test(p1), 'Analytics: pressing a box says what it is');
+ await tap('#ana button.ana-tm-head[data-ana^="mask|"]'); ok(/Mask/.test(await panel())&&p1!==await panel(), 'Analytics: pressing a name opens the biggest one under it');
+ await go('QUESTIONS');
+ const hd=()=>q.evaluate(()=>document.querySelector('#iqp .iqp-card').innerText);
+ const h0=await hd(); await q.evaluate(()=>document.querySelectorAll('#iqp .iqp-stn')[3].click()); await q.waitForTimeout(900);
+ ok(h0!==await hd(), 'Intake: pressing a point shows its questions');
+ const h1=await hd(); await q.evaluate(()=>document.querySelectorAll('#iqp .iq-n')[7].click()); await q.waitForTimeout(1200);
+ ok(h1!==await hd(), 'Intake: pressing a number answers and moves on');
+ await go('ACHIEVE');
+ await tap('#ach .ach-ban'); ok(/A light comes at/.test(await panel()), 'Achievements: a pressed banner says what lights it');
+ await tap('#ach .ach-ic:not([data-id^="seal:"])'); ok((await panel()).length>40, 'Achievements: a pressed circle says how it is earned');
+ await tap('#ach .ach-ic[data-id="seal:Root"]'); ok(/on the Compass/.test(await panel()), 'Achievements: a seal says which challenges on the Compass earn it');
+ await n.close(); }
 /* a new record on the Summary, the Journal and the Ritual: the board is the
    worked example, the record and the store are as they were, and each press
    the card asks for does what it says on the person's own page */
@@ -309,6 +347,7 @@ async function emptyThree(b,W,H,ok,errs){
     ok(await q.evaluate(()=>!!document.getElementById('relbegin')||[...document.querySelectorAll('#rel button')].some(e=>e.textContent.trim()==='Begin')), 'Quick: the bolt opens the release with a Begin');
     await n.close(); }
   await emptyThree(b,W,H,ok,errs);
+  await lastFour(b,W,H,ok,errs);
   /* "press one that holds stress": on a phone the block is a few pixels wide
      under the seats' and fetters' dots, and the press takes it all the same */
   if(W<600){ await fresh(); await p.evaluate(()=>loadP(3)); await go(2); await shut(); await wait(800);

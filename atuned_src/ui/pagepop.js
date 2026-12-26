@@ -109,30 +109,35 @@ var PP_PAGES={
   [function(){return ppOne('#ritnew');},'New ritual','Press New ritual, pick something small and its days, then Add to my week.'],
   [function(){return ppSome('#rit .r9-bk',3)||ppOne('#rit .r9-date');},'Your week','What you planned sits on its days. Press one to see it.'],
   [function(){return ppOne('.r9-kept',{narrow:300});},'Kept today','Done it today? Press Kept today.']]},
- know:{nm:'Knowledge base',why:'The rules that keep your words and your actions matched. They are called laws.',steps:[
-  ['#kbxl','Pick a law from the list.'],
-  ['#kbxc','Read what it says, and its opposite, so you can spot it.'],
-  ['#kbxc','Read the practice and try it today.']]},
- sum:{nm:'Summary',why:'Who you are, on one page, in plain words.',
+ know:{nm:'Knowledge base',why:'The rules that keep your words and your actions matched. They are called laws.',
+  board:{units:true,clear:true},pts:[
+  [function(){return ppSome('#kbxl .kbx-s.open .kbx-r1',3,{col:true})||ppSome('#kbxl .kbx-sh',3,{col:true});},'Pick a law','Press one to read what it says and its opposite.'],
+  [function(){return typeof LAWS13!=='undefined'?{film:LAWS13.film}:null;},'Thirteen moving laws','Each law under Nature is drawn as it moves. Open one to watch it.'],
+  [function(){return ppPractice();},'Try it','Under each law is its practice. Do one today.']]},
+sum:{nm:'Summary',why:'Who you are, on one page, in plain words.',
   board:{units:true,clear:true,example:'page',when:function(){return !document.querySelector('#sumbody .fmla');}},pts:[
   [function(){return ppOne('#sumbody .fmla',{narrow:360})||ppOne('#sumbody .sum-hero',{narrow:360});},'Start at the top','Once your reading is complete, this bar shows how much of you gets through, how much is held and how much is not built yet.'],
   [function(){return ppSome('#sumstackl .ss-bar',3,{col:true});},'Birth details','Down the left: signs and numbers from old systems. Press one to see what it means.'],
   [function(){return ppOne('#sumtalkb');},'Ask about it','Press SeaQ to talk about anything on this page.',null,
    'After your first entry, press SeaQ to talk about anything on this page.']]},
- iqp:{nm:'Intake',why:'Tell it how you really act, and your picture gets truer.',steps:[
-  ['.iqp-stn,#iqp','Pick one of the seven points.'],
-  ['.iq-qc,.iqp-card','Answer for what you do, not what you wish. 0 is never, 10 is every time.'],
-  ['.iqp-next,#iqp','Press See your reading.']]},
- ana:{nm:'Analytics',why:'See what takes up the most room in you. That is the best place to start.',steps:[
-  ['.ana-tm-cell','Press a box. A bigger box means more of it.'],
-  ['#rpanel','Read what it is and how it works.'],
-  ['.ana-tm-head','Try another group, like Masks: a face you put on to get through.']]},
- ach:{nm:'Achievements',why:'Proof of your work. See how far you have come.',steps:[
-  /* the banners stand above the circles now and pushed the first circle off the screen */
-  ['.ach-ban,.ach-ic','Find a lit one and press it.'],
-  ['#rpanel','Read what it means and what earned it.'],
-  ['#ach','Press a grey one to see what it takes.']]},
- prac:{nm:'Clients',why:'See how people who said yes are doing, so you can help them.',steps:[
+ iqp:{nm:'Intake',why:'Tell it how you really act, and your picture gets truer.',
+  board:{units:true,clear:true},pts:[
+  [function(){return ppOne('.iqp-rail',{narrow:440});},'Pick a point','Seven points, from the top of you to the bottom. Press one to answer its questions.'],
+  [function(){return ppOne('#iqp .iqp-q',{narrow:420})||ppOne('#iqp .iqp-card .iqp-hd',{narrow:420});},
+   function(){return document.querySelector('#iqp .iqp-q')?'Answer truly':'Your answers';},
+   function(){return document.querySelector('#iqp .iqp-q')?'Press a number for what you do, not what you wish. 0 is never, 10 is every time.':'This one is answered. The ring shows how much of it you have filled in.';}],
+  [function(){return ppOne('#iqp .iqp-steps',{narrow:420});},'Three ways','Each law is asked three ways: when it costs you, when nobody sees, and on an ordinary day.']]},
+ana:{nm:'Analytics',why:'See what takes up the most room in you. That is the best place to start.',
+  board:{units:true,clear:true,example:'page'},pts:[
+  [function(){return ppSome('#ana .ana-tm-cell[data-ana^="axis|"]',3);},'Press a box','A bigger box means more of it. Press one to read what it is.'],
+  [function(){return ppSome('#ana button.ana-tm-head',3,{col:true,narrow:340});},'Go to the biggest','Press a name, like Masks, the faces you put on to get through. It opens the biggest one under it.'],
+  [function(){return ppSome('#ana .ana-tm-cell[data-ana^="law|"]',3);},'Your laws','The last card scores how well your words and actions match, law by law.']]},
+ach:{nm:'Achievements',why:'See the work you have done and how far you have come.',
+  board:{units:true,clear:true},pts:[
+  [function(){return ppOne('#ach .ach-ban');},'Banners','Each gains a light as you keep at its challenge. Press one to see what it takes.'],
+  [function(){return ppSome('#ach .ach-ic:not([data-id^="seal:"])',4);},'Circles','Each one is something to earn. Press it to see how.'],
+  [function(){return ppSome('#ach .ach-ic[data-id^="seal:"]',4);},'Seals','Finish the challenges at one point on the Compass to earn its seal.']]},
+prac:{nm:'Clients',why:'See how people who said yes are doing, so you can help them.',steps:[
   ['#prlist','Send a person your invite link.'],
   ['.pr-client','Pick a name.'],
   ['#prac','Read what is running and what they practiced.']]},
@@ -453,7 +458,15 @@ function ppExample(kind,grab){
   var pick=typeof IMP_PICK!=='undefined'?[IMP_PICK,IMP_PICK_FOR,IMP_PICK_RAN]:null;
   /* the Journal draws no line to write on for an example, and the card's first
      mark is that line: the person's own page has it, so the picture does too */
+  /* held still while it is up: a box copied in the first frame of its arrival
+    showed up shifted out of its own band */
+  var cl=document.body.classList, moved=!cl.contains('rm'); cl.add('rm');
   var line=document.getElementById('j3line'), bar=line&&line.closest('.j3-in'), was=bar&&bar.cloneNode(true), lent=null;
+  /* the treemap morphs from its last layout to the next, so the example's
+     boxes were copied half way from the empty ones, and the person's own page
+     then morphed back with a fading outline for every box that shrank */
+  var forget=function(){ if(typeof ANA_TM_PREV==='object')Object.keys(ANA_TM_PREV).forEach(function(k){delete ANA_TM_PREV[k];}); };
+  forget();
   try{ return ppAsExample(function(){
     try{ CURP=ppExRec(PEOPLE[PP_EX]); S.who=PP_EX; ppPaint();
      var t=document.getElementById('mjtype'); if(was&&t&&!t.querySelector('.j3-in'))t.appendChild(lent=was);
@@ -462,7 +475,7 @@ function ppExample(kind,grab){
   finally{
    held.forEach(function(h){ Object.keys(h[0]).forEach(function(k){ if(!(k in h[1]))delete h[0][k]; }); Object.assign(h[0],h[1]); });
    if(pick){ IMP_PICK=pick[0]; IMP_PICK_FOR=pick[1]; IMP_PICK_RAN=pick[2]; }
-   ppPaint(); }}
+   forget(); ppPaint(); if(moved)cl.remove('rm'); }}
  if(kind==='body'){
   var paint=function(r){ renderMap(r); if(!BM.cv)return; BM.stillKey=''; BM.dirty=true; bmDraw(0); bmOverlay(); bmSeatPos(); };
   try{ return ppAsExample(function(r){ paint(r); return grab([]); }); }
@@ -593,7 +606,8 @@ function ppUnits(box,w,maxW,pairs,ex){
  /* over the picture, where it covers nothing */
  if(ex)box.insertAdjacentHTML('beforeend','<span class="pp-ex pp-exup">Example</span>');
  w.pts.forEach(function(x,i){
-  var u=x[0](); if(!u||!u.els.length){ pts[i]=null; return; }
+  var u=x[0](); if(!u||!(u.film||u.els&&u.els.length)){ pts[i]=null; return; }
+  if(u.film){ var f=ppFilm(box,u,i,D,PAD,GUT,n); if(f){ pts[i]=f; n++; }else pts[i]=null; return; }
   var was=u.els.map(function(e){return e.getAttribute('style');});
   if(u.narrow)u.els.forEach(function(e){ e.style.width=u.narrow+'px'; e.style.maxWidth=u.narrow+'px'; });
   var rs=u.els.map(function(e){var r=e.getBoundingClientRect(); return {w:u.cap?Math.min(r.width,u.cap):r.width,h:r.height};});
@@ -610,11 +624,37 @@ function ppUnits(box,w,maxW,pairs,ex){
    c.style.width=rs[j].w+'px'; c.style.height=rs[j].h+'px'; c.style.minWidth='0'; c.style.maxWidth=c.style.maxHeight='none';
    row.appendChild(c); });
   u.els.forEach(function(e,j){ if(was[j]===null)e.removeAttribute('style'); else e.setAttribute('style',was[j]); });
+  if(u.done)u.done();
   host.appendChild(row);
   host.insertAdjacentHTML('beforeend','<svg class="pp-lit" viewBox="0 0 '+D+' '+bh+'" preserveAspectRatio="none" aria-hidden="true"><g data-l="'+i+'" style="color:'+PP_HUE[i]+'"><rect x="'+(PAD-4)+'" y="'+(top-4).toFixed(1)+'" width="'+(W*z+8).toFixed(1)+'" height="'+(H*z+8).toFixed(1)+'" rx="14" stroke-width="3"/></g></svg>');
   box.appendChild(host); n++;
   pts[i]={x:D-GUT/2+4,y:host.offsetTop+bh/2,d:36}; });
  return n?pts:null; }
+/* A BAND THAT MOVES. The Knowledge base names the thirteen drawn laws, and a
+   still of one is not them: the same artist the law's own page uses plays all
+   thirteen into this canvas, each handing over to the next, and rests on the
+   first law's still under reduced motion */
+function ppFilm(box,u,i,D,PAD,GUT,n){
+ var W=D-PAD-GUT, H=Math.round(W*9/16), bh=H+2*PAD, host=document.createElement('div'), c=document.createElement('canvas');
+ var k=Math.min(2,window.devicePixelRatio||1); c.width=Math.round(W*k); c.height=Math.round(H*k);
+ var draw=u.film(c); if(!draw)return null;
+ host.setAttribute('data-band',i);
+ host.style.cssText='position:relative;overflow:hidden;width:'+D+'px;height:'+bh+'px;border-radius:12px;margin-top:'+(n?6:0)+'px;background:#0B0F12';
+ c.style.cssText='position:absolute;left:'+PAD+'px;top:'+PAD+'px;width:'+W+'px;height:'+H+'px';
+ host.appendChild(c);
+ host.insertAdjacentHTML('beforeend','<svg class="pp-lit" viewBox="0 0 '+D+' '+bh+'" preserveAspectRatio="none" aria-hidden="true"><g data-l="'+i+'" style="color:'+PP_HUE[i]+'"><rect x="'+(PAD-4)+'" y="'+(PAD-4)+'" width="'+(W+8)+'" height="'+(H+8)+'" rx="14" stroke-width="3"/></g></svg>');
+ box.appendChild(host);
+ PP.film=draw; draw(-1);
+ return {x:D-GUT/2+4,y:host.offsetTop+bh/2,d:36}; }
+/* a law's practice stands only on a law's own page, and the card usually opens
+   over the formula: one law is opened, copied and put back before a paint */
+function ppPractice(){
+ var at=function(){var a=document.querySelectorAll('#kbxc .kbx-pr'); return a.length?a[a.length-1]:null;};
+ var more={narrow:360}, e=at();
+ if(!e){ var was=[KBX.sel,KBX.open]; if(!kbxPick('E03'))return null; e=at();
+  more.done=function(){ KBX.sel=was[0]; KBX.open=was[1]; kbxPaint(); }; }
+ if(!e){ if(more.done)more.done(); return null; }
+ return Object.assign({els:[e]},more); }
 /* the things a band can be made of */
 function ppOne(q,more){
  var e=document.querySelector(q); if(!e||!e.getBoundingClientRect().width)return null;
@@ -672,10 +712,10 @@ function ppBlit(){
    still, it is painted when it opens and once more after the page has settled */
 function ppRun(){
  ppBlit();
- if(!PP.pairs.length)return;
+ if(!PP.pairs.length&&!PP.film)return;
  if(typeof rbStill==='function'&&rbStill()){ PP.later=setTimeout(function(){ if(PP.open)ppBlit(); },1800); return; }
- var odd=0;
- (function tick(){ PP.raf=requestAnimationFrame(tick); if((odd^=1))ppBlit(); })(); }
+ var odd=0, t0=performance.now();
+ (function tick(){ PP.raf=requestAnimationFrame(tick); if((odd^=1)){ ppBlit(); if(PP.film)PP.film((performance.now()-t0)/1000); } })(); }
 /* a letter on the thing, and a line of light from it to its words */
 /* a name or a sentence that depends on what the page holds */
 function ppStr(v){ return typeof v==='function'?v():v; }
@@ -796,7 +836,7 @@ function pagePopOpen(asked){
   +'</div>';
  PP.open=true; PP.key=k; PP.back=document.activeElement;
  document.body.appendChild(h);
- PP.pairs=[];
+ PP.pairs=[]; PP.film=null;
  if(wide){
   var box=h.querySelector('.pp-board'), iw=Math.min(1040,innerWidth-32);
   var got=ppBoard(box,w,phone?iw-34:iw-48-56-272-2, phone?innerHeight*.36:innerHeight-32-48-72-60-32-(w.foot?40:0));
@@ -822,7 +862,7 @@ function pagePopOpen(asked){
 function pagePopClose(seen){
  if(!PP.open)return;
  PP.open=false; clearInterval(PP.watch);
- cancelAnimationFrame(PP.raf); clearTimeout(PP.later); PP.raf=0; PP.pairs=[];
+ cancelAnimationFrame(PP.raf); clearTimeout(PP.later); PP.raf=0; PP.pairs=[]; PP.film=null;
  var h=document.getElementById('pgpop'); if(h)h.parentNode.removeChild(h);
  if(seen)PP.mem[ppPage(PP.key)]=1;
  var back=PP.back; PP.back=null;
