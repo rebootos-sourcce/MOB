@@ -220,7 +220,7 @@ function accAccount(){
     "Profile name" as an input, and two editors for one field is two answers to
     one question, so it states the name and opens the section that edits it. */
  h+=accGroup('This account',
-   accRow('Open profile',capName((CURP&&CURP.name)||'You'))
+   accRow('Open profile',capName(ownName(CURP&&CURP.name)||'You'))
    +accAct('Save, open or delete a profile','acgoprof',{btn:'Open profiles'}));
  /* A NOTE TO A TESTER, NOT TO A PERSON. "The profile picker sits in the top
     bar today. It is a demo control, and it comes out of the bar when sign in
@@ -331,7 +331,7 @@ function accProfiles(){
    '<form id="acpform" class="ac-row ac-edit pf-edit" novalidate>'
    +'<label class="ac-rl" for="acpnm">Name</label>'
    +'<span class="pf-act"><input type="text" id="acpnm" autocomplete="off" spellcheck="false" '
-   +'value="'+esc(CURP.name||'')+'">'
+   +'value="'+esc(ownName(CURP.name))+'" placeholder="Your name">'
    +'<button class="btn pri" id="acpsave" type="submit">Save</button></span></form>',
    'Every change saves as you go, under this name.');
  else h+=accGroup('This profile',
@@ -441,7 +441,7 @@ function accProfStart(){
    profile is said as what it is, the way personas.js already reads that name. */
 function accOpenSay(p){
  var nm=(p&&p.name)||'That profile';
- return (nm==='You'?'Your own profile':nm)+' is open.';}
+ return (ownName(nm)||'Your own profile')+' is open.';}
 function accProfOpen(id){
  var p=profFind(id), nm=(p&&p.name)||'That profile';
  accToOwn();
@@ -609,9 +609,9 @@ function accPrivacy(){
       sentence is main's own later copy pass and is true regardless of sync,
       so it stays on both branches of the condition rather than only one. */
    (accSynced()?'Held in this browser, and a copy without your name is kept on your account, '
-     +'because you turned that on under Account. Your first name goes to CQ so it can say it.'
-    :'Held in this browser. Your stories leave it when you talk to CQ, when you press Release on one while signed in, '
-     +'and for your daily reading. Your first name goes to CQ so it can say it.')
+     +'because you turned that on under Account. Your first name goes to SeaQ so it can say it.'
+    :'Held in this browser. Your stories leave it when you talk to SeaQ, when you press Release on one while signed in, '
+     +'and for your daily reading. Your first name goes to SeaQ so it can say it.')
    +' The rest of your profile name is not sent as a separate field. '
    +'Text you send for speech or Help can itself contain identifying details.');
  /* WHAT IS SENT, read off ui/auth.js on 9 October and held by tests/copy.js,
@@ -815,7 +815,7 @@ function renderAccount(){
  var host=$('settings'); if(!host)return;
  accProfCss();
  var m=(typeof meterRead==='function')?meterRead(CURP):null;
- var who=capName((CURP&&CURP.name)||'You');
+ var who=capName(ownName(CURP&&CURP.name)||'You');
  var ses=(typeof authSession==='function')?authSession():null;
  var body;
  switch(ACC_OPEN){
@@ -1010,7 +1010,7 @@ function profMenu(){
  /* the same name the bar's chip prints, so the menu header never says You
     over a chip that says Lance (pselOwnName, ui/personas.js) */
  var cn=(typeof CURP!=='undefined'&&CURP&&typeof CURP.name==='string')?CURP.name.trim():'';
- var who=(cn&&cn!=='You')?capName(cn):(typeof pselOwnName==='function'?pselOwnName():'Profile');
+ var who=ownName(cn)?capName(cn):(typeof pselOwnName==='function'?pselOwnName():'Profile');
  var ses=(typeof authSession==='function')?authSession():null;
  var sfxOn=sfxIsOn();
  m.innerHTML='<div class="pm-who">'+esc(who)+(ses?'<span>'+esc(ses.email)+'</span>':'')+'</div>'

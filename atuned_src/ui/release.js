@@ -4538,6 +4538,8 @@ function relGroups(mode){
   if(G.indexOf(g)<0)G.push(g);
   if(g.ns.indexOf(n)<0){g.ns.push(n); g.pats+=per[n.i]||0;}});
  return G;}
+/* the words typed or said into Quick Release, when this run came from them */
+function relTyped(){return String((RUN.qrReady&&RUN.qrReady.text)||'').trim();}
 function relDay(t){
  var d=new Date(t); if(isNaN(d.getTime()))return '';
  try{return d.toLocaleDateString('en-GB',{day:'numeric',month:'long'});}catch(e){return '';}}
@@ -5577,6 +5579,7 @@ function relResults(){
  var G=relGroups('story');
  if(G.length)out+=relSect('Why this release ran',G.map(function(g){
   var why=g.ei!=null?'“'+esc(relClip(g.text,160))+'”'+(relDay(g.t)?' <em>Written '+esc(relDay(g.t))+'</em>':'')
+   :relTyped()?'“'+esc(relClip(relTyped(),160))+'” <em>Your words for this release</em>'
    :'Picked by hand, with no journal entry behind it.';
   return '<div class="rel-why"><div class="rel-why-t">'+why+'</div><div class="rel-gi-a">'+g.ns.map(function(n){
    return '<span style="color:'+seatCol(n.b)+'">'+esc(n.k)+'</span>';}).join('<i aria-hidden="true">·</i>')+'</div></div>';}).join(''));

@@ -698,7 +698,7 @@ function pselMailName(){
 function pselOwnName(){
  var own=(typeof PROF_BY!=='undefined')?PROF_BY[PEOPLE[0].nm]:null;
  var nm=(own&&typeof own.name==='string')?own.name.trim():'';
- return (nm&&nm!=='You')?nm:(pselMailName()||'Profile');}
+ return ownName(nm)||pselMailName()||'Profile';}
 /* and the bar's entry is rewritten when the name or the record under it
    changes: the list is built once, before the boot has pointed PROF_BY at the
    stored record, so without this a named record read Profile until the first

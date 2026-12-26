@@ -576,7 +576,7 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
     }));
     ok(landed.recordLinkLanded === true,
       'RECORD_LINK_LANDED is ' + landed.recordLinkLanded + ' after a first-time record-link landing, expected true');
-    ok(landed.name === 'Web reading', 'the imported record is named "' + landed.name + '", expected "Web reading"');
+    ok(landed.name === 'Your reading', 'the imported record is named "' + landed.name + '", expected "Your reading"');
 
     /* the override itself, and that it actually moves the real state the
        real app reads (S.tab, STV.dash), not a second variable nobody else

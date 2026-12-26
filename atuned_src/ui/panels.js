@@ -1310,6 +1310,8 @@ function recordLinkInflate(bytes){
    describes, and read (and cleared) exactly once, by ui/login.js's
    loginSubmit, whichever runs first. */
 var RECORD_LINK_LANDED=false;
+/* a quiz's record arrived with nobody signed in: the card behind it makes an account */
+var RECORD_LINK_JOIN=false;
 /* THE QUIZ, WHEN THE LINK WAS NOT THE DOOR, 25 December. Walked: finish the
    quiz, open the app from anywhere but its own button, make an account, and the
    app read "Not read yet" and "63 questions left" to a person who had answered
@@ -1385,12 +1387,16 @@ function recordLinkBoot(){
      imported plan...". Restored to one period, matching recordImportHtml's
      impSay call above and the invariant recordPlanTail's own comment
      states. tests/recordlink.js's exact-text check caught it. */
-  recordLinkSay('Loaded '+(np.name||'the record')+' from '+from+(copied?' as a second copy, since this record is already on this device':'')+recordPlanTail()+still,
+  var held=typeof authSession==='function'&&authSession();
+  if(!held){ RECORD_LINK_JOIN=true; if(typeof loginRedraw==='function')loginRedraw(); }
+  /* PLAIN WORDS, 26 December. This line named the record ("Loaded Web
+     reading") and told a person who had never had a plan that it was reset */
+  recordLinkSay('Your answers are here.'+(held?'':' Create an account to keep them.')+(copied?' They were already on this device, so this is a second copy.':'')+still,
    still?'fail':'');
   return np;});}
 function profileSheet(){
  var r=compute(), m=(typeof meterRead==='function')?meterRead(CURP):null;
- var who=capName((CURP&&CURP.name)||'You');
+ var who=capName(ownName(CURP&&CURP.name)||'You');
  var h='<div class="pm-eye">Profile</div><p class="sh-h plain">'+esc(who)+'</p>'
   +'<div class="sh-sec"><div class="pm-eye">This reading</div>'
   /* "of 100" made the headline reading a score, which is the one thing a
@@ -1419,8 +1425,8 @@ function profileSheet(){
   +'<div class="sh-sec"><div class="pm-eye">Your record</div>'
   /* "Nothing has left this device" was false once a first visit had sent its
      random code and topic (ui/auth.js authFunnelStart, authFunnelCheckpoint) */
-  +'<p class="sh-p">Your record is held in this browser. Your stories leave it when you talk to CQ, when you press Release on one while signed in, and for your daily reading. '
-  +'Your first name goes to CQ so it can say it.</p>'
+  +'<p class="sh-p">Your record is held in this browser. Your stories leave it when you talk to SeaQ, when you press Release on one while signed in, and for your daily reading. '
+  +'Your first name goes to SeaQ so it can say it.</p>'
   +'<div class="sh-row"><span>Snapshots on file</span><b>'+((CURP&&CURP.history&&CURP.history.length)||0)+'</b></div>'
   +'<div class="sh-row"><span>Storage</span><b>'+(STORE_BOUND?'writing':'blocked')+'</b></div>'
   /* THE BOUNDARY GETS ITS FIRST CALLER. validateProfile and pImport were built

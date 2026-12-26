@@ -3606,7 +3606,7 @@ function avSetHTML(){
  var half=function(k,mk,head,rows){
   return '<div class="avkept-h" data-avw="'+k+'"><h3>'+avSvg(mk)+'<span>'+head+'</span></h3>'
    +(rows.length?'<ul>'+rows.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>'
-    :'<p>Tell CQ, and it shows here.</p>')+'</div>';};
+    :'<p>Tell SeaQ, and it shows here.</p>')+'</div>';};
  return '<section class="avkept" aria-label="Your avatar">'
   +half('be',AVI_MK,'Who you want to become',be?[be]:[])
   +half('shed',AVI_SHED,'What is holding you back',shed?shed.split(/;\s+/):[])+'</section>';}
