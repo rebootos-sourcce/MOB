@@ -150,7 +150,7 @@
       {"n": "Empty pages say what fills them", "s": "done", "p": "2cdb46788 and 97215b039, live. stagetell 49 passed, 0 failed, 25 December"},
       {"n": "A next step after you see your avatar", "s": "done", "p": "97215b039, live"}
     ]},
-    {"name": "Asked for on 26 December", "about": "Your notes from today, one line each", "status": "building", "alpha": true, "since": "2026-12-26", "next": "The unlock panels", "who": "team", "items": [
+    {"name": "Asked for on 26 December", "about": "Your notes from today, one line each", "status": "building", "alpha": true, "since": "2026-12-26", "next": "The new screens", "who": "team", "items": [
       {"n": "Old buttons off the Field on a phone", "s": "done", "p": "Live 26 December"},
       {"n": "A symbol plays, then what you unlocked", "s": "done", "p": "Live 26 December, tested on the site. Gold on the left, green on the right"},
       {"n": "Page pop-ups, redesigned", "s": "doing", "p": "The creative director has it. One page is shown to you first"},
@@ -158,7 +158,8 @@
       {"n": "Refine CQ is a talk", "s": "doing", "p": "A builder has it. One question at a time, in the center, carrying on from the quiz"},
       {"n": "Refine questions inside a ritual", "s": "open", "p": "After the talk is built"},
       {"n": "The free patterns screen", "s": "done", "p": "Evened out, live 26 December. A new look follows with the page pop-ups"},
-      {"n": "The login, redesigned", "s": "doing", "p": "The creative director has it. You see it first"},
+      {"n": "The login, redesigned", "s": "doing", "p": "Drawn, with quiz start and Account. You have the pictures"},
+      {"n": "Quiz start and Account, redesigned", "s": "doing", "p": "Drawn, in one style with the login. You have the pictures"},
       {"n": "First 100 people offer", "s": "open", "p": "A design on paper only. No code yet, and no page mentions it"},
       {"n": "A practitioner sees boundaries, with a yes", "s": "open", "p": "Off until the person turns it on. The plan comes to you first"}
     ]},
@@ -541,15 +542,15 @@
       {"n": "Builds go only to named testers", "s": "open"},
       {"n": "Which judgements move to the server", "s": "open"}
     ]},
-    {"name": "Compass", "about": "The page is live. Three small extras wait until the alpha is open", "status": "building", "next": "The three extras", "who": "team", "since": "2026-12-26", "items": [
+    {"name": "Compass", "about": "The page is live. Three small extras wait until the alpha is open", "status": "live", "since": "2026-12-26", "items": [
       {"n": "Three missing path stories written", "s": "done", "p": "compass test green 23 December"},
       {"n": "Six state release drill on the descent", "s": "done", "p": "7b8742f56"},
       {"n": "Climb table moved into the rail", "s": "done", "p": "906d2ce75"},
       {"n": "Climb only, with its own rail", "s": "done", "p": "eac7f5b55"},
       {"n": "A place on the descent for every figure", "s": "done", "p": "056c7bb6d"},
-      {"n": "One name for Blueprint", "s": "doing", "p": "A builder has it, 26 December"},
-      {"n": "About Compass tutorial cards", "s": "doing", "p": "A builder has it, 26 December"},
-      {"n": "Descent content templates wired", "s": "doing", "p": "A builder has it, 26 December"},
+      {"n": "One name for Blueprint", "s": "done", "p": "Live 26 December. The four modes at the floor"},
+      {"n": "About Compass tutorial cards", "s": "done", "p": "Live. The page pop-up does this job"},
+      {"n": "Descent content templates wired", "s": "done", "p": "Live 26 December. Eight ways down, each with a way back"},
       {"n": "A road in place of the pyramid", "s": "pick", "p": "Ships as it is. You may still change it"},
       {"n": "Release and Take on cards, solid red and green", "s": "done", "p": "Seen live 26 December"},
       {"n": "Limbo drawn from 40 to 60", "s": "done", "p": "Your pick, 26 December. Seen live. Nobody's score moves"},
@@ -559,7 +560,7 @@
       {"n": "The same pop-up on Field and Body", "s": "done", "p": "Your new words. Published 26 December"},
       {"n": "The same pop-up on the other pages", "s": "done", "p": "All 15 are live. Their look is being redesigned, on the card Asked for on 26 December"}
     ]},
-    {"name": "Body map", "about": "The live Body page. You, 25 December: it took a massive step backwards", "status": "building", "next": "Five cleanup jobs nobody sees on screen", "who": "team", "alpha": true, "since": "2026-12-25", "items": [
+    {"name": "Body map", "about": "The live Body page. You, 25 December: it took a massive step backwards", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Charge to body math", "s": "done", "p": "Counted done 13 December"},
       {"n": "The body map drawing", "s": "done", "p": "bodyglow test green 23 December"},
       {"n": "Address 56 nerve name, cited", "s": "done", "p": "b71c71dce"},
@@ -577,12 +578,12 @@
       {"n": "Field anchors with distinct values", "s": "done", "p": "d67a5bf9a"},
       {"n": "The body map rail", "s": "done", "p": "b4a17a1f6"},
       {"n": "Overlay key buttons", "s": "done", "p": "b4a17a1f6"},
-      {"n": "A richer address schema", "s": "doing", "p": "A builder has it, 26 December"},
-      {"n": "Engine reads the field model", "s": "doing", "p": "A builder has it, 26 December"},
-      {"n": "Face chosen from the reading", "s": "doing", "p": "A builder has it, 26 December"},
-      {"n": "One meaning for the word mask", "s": "doing", "p": "A builder has it, 26 December"},
+      {"n": "A richer address schema", "s": "done", "p": "Live 26 December. Nothing on the screen changes"},
+      {"n": "Engine reads the field model", "s": "done", "p": "It already did. Checked on the site 26 December"},
+      {"n": "Face chosen from the reading", "s": "done", "p": "Live 26 December, on the Character page, which is not in the top bar yet"},
+      {"n": "One meaning for the word mask", "s": "done", "p": "Live 26 December"},
       {"n": "Field and Body agree on colour", "s": "done", "p": "Published 26 December. The seven centers match"},
-      {"n": "Character node carries its content", "s": "doing", "p": "A builder has it, 26 December"},
+      {"n": "Character node carries its content", "s": "done", "p": "Live 26 December. Nothing on the screen changes"},
       {"n": "Your 2D body picture is back", "s": "done", "p": "44087a150, live. The 3D figure is taken off"},
       {"n": "Saboteur and complex marks are back", "s": "done", "p": "627edab34, live. Badges are back. bodyclean 23 passed, 0 failed"},
       {"n": "Body points joined by their wires", "s": "done", "p": "627edab34, live. bodyclean 23 passed, 0 failed, 25 December"},
