@@ -78,7 +78,7 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'second_the_doubt_is_asked_about', 'second_rejected_is_answered', 'second_hesitant_is_answered', 'second_small_again_is_answered', 'second_pay_attention',
   'second_new_thread_at_once', 'second_yesterday_stays_shut', 'second_no_plan_said', 'second_judged_is_owned', 'second_any_is_not_queried', 'second_small_is_answered', 'second_small_is_sent', 'second_shut_up_asks_nothing', 'second_no_place_he_did_not_name', 'second_real_check_keeps_the_words', 'second_what_do_you_mean_loses_nothing', 'second_old_thread_not_sent', 'second_feeling_is_the_aim', 'second_joined_turn_is_read_whole',
   /* what CQ remembers between talks */
-  'mem_back_as_question', 'mem_yes_picks_it_up', 'mem_then_it_is_a_talk', 'mem_something_else_rests', 'mem_goodbye_asks_first', 'mem_a_no_is_never_raised', 'mem_name_asked_then_kept', 'mem_name_goes_when_she_does',
+  'mem_never_opens_on_it', 'mem_not_sent_unless_named', 'mem_then_it_is_a_talk', 'mem_something_else_rests', 'mem_goodbye_asks_first', 'mem_a_no_is_never_raised', 'mem_name_asked_then_kept', 'mem_name_goes_when_she_does',
   'mem_name_used_right', 'mem_name_not_over_used', 'mem_removed_is_not_sent', 'mem_link_is_a_question', 'mem_nothing_guessed_said',
   /* CQ as a guide: the twenty rows of the spec, two from the review of 25 December, then what the judging fixes took out, asked again with a guide line on
      the turn, then a thing he said he would do, asked about and never kept without his yes */
@@ -524,10 +524,10 @@ const TALKS = {
     const again = async p => { await p.evaluate(() => { if (ST_REC_ON) stMic(); srcFresh(); ST_TEXT = ''; if (CURP.story) CURP.story.draft = ''; stRender(); }); await p.waitForTimeout(300); await p.evaluate(() => { if (!ST_REC_ON) stMic(); }); await p.waitForTimeout(900); await idle(p); await p.waitForTimeout(600); };
     const YEST = () => { const t = Date.now() - 864e5; thrRecord(CURP.id, [{ id: 'yest2', p: 'nothing I do counts', a: 'moment', loss: false }], { now: t, own: true }); memKeep(CURP, { k: 'thread', p: 'nothing I do counts', ref: 'yest2' }, t); pSave(); };
     let p = await page(YEST), h = await hello(p);
-    out.mem_back_as_question = [/nothing I do counts/.test(h) && (h.match(/\?/g) || []).length === 1 && /something else/.test(h), h];
-    let a = await tell(p, 'Yeah, let\u2019s go back to that.');
-    out.mem_yes_picks_it_up = [/what.s happened with it since\?/i.test(a) && !p.sent.length, a];
-    a = await tell(p, 'My boss gave my work to somebody else.');
+    /* 26 December, his order: nothing remembered opens a talk, and it goes to the reply model only when today names it (DECISIONS.md) */
+    out.mem_never_opens_on_it = [!!h && !/counts/i.test(h), h];
+    let a = await tell(p, 'My boss gave my work to somebody else.');
+    out.mem_not_sent_unless_named = [p.sent.length === 1 && !/counts/i.test(JSON.stringify(p.sent[0])), JSON.stringify(p.sent).slice(0, 300)];
     out.mem_then_it_is_a_talk = [a === R.t, a]; await p.cx.close();
     p = await page(YEST); a = await tell(p, 'Something else.');
     const h2 = (await again(p), await hello(p));
