@@ -1,5 +1,6 @@
 {
   "about": [
+    "frontpage 149 to 221, the Analytics tiles filled to their printed percent (owner, 26 December).",
     "New 26 December: frontpage 149, tests/frontpage.js, the Summary as a newspaper front page on white (owner). Red on the build before the change. Read off a green local run.",
     "New 26 December: laws13 30, tests/laws13.js, the thirteen Laws of Nature drawn in the knowledge base (ui/laws13.js), read off a green local run.",
     "Raised 26 December: badge 42 to 48, fourteen banners three across in place of the one panel. Read off a green local run.",
@@ -649,7 +650,7 @@
     "embodyskin": 72,
     "insight2": 37,
     "fieldnight": 78,
-    "frontpage": 149,
+    "frontpage": 221,
     "affirm": 74,
     "exampleprofiles": 334,
     "psychepanel": 65,

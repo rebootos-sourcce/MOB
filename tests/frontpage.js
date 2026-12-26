@@ -19,6 +19,8 @@
              nothing runs sideways, nothing touches a phone's edge.
      SKY     sun, moon and horizon drawn only where read; the moon's phase is
              the real one; no birth, no plate.
+     TILES   (Analytics) each tile fills to the percent it prints, in the
+             Field's own colours; 24px between lenses; no text under 12px.
    ATUNED_FILE=path runs another build through it, which is how it is shown red
    on the build before the change.
    ============================================================ */
@@ -97,6 +99,34 @@ function frontProbe(){
   o.rising=sp.rising||null; o.moon=sp.moon||null; o.sun=sp.sun||null;}
  return o;}
 
+/* ANALYTICS, the same ruling: each tile is filled to the percent it prints,
+   in the Field's own colours, on the dark stage, one grid. */
+function tilesProbe(){
+ const o={bad:[],small:[],gaps:[],colour:[],n:0,filled:0};
+ const field=Object.values(PAL_FIELD).map(h=>'rgb('+[1,3,5].map(i=>parseInt(h.substr(i,2),16)).join(', ')+')');
+ document.querySelectorAll('#ana .ana-tm-cell').forEach(c=>{
+  const inn=c.querySelector('.ana-tm-in'), f=c.querySelector('.ana-tm-fill'), k=c.dataset.lens, nm=c.dataset.nm;
+  const item=anaTmItems(computeSeen(),k).find(x=>x.nm===nm);
+  const pct=t=>/%$/.test(String(t))?parseFloat(String(t).replace(/[^0-9.]/g,''))/100:null;
+  let want=0;
+  if(k==='dom')want=item.sel?1:0;
+  else if(!item.un)want=pct(item.f)!==null?pct(item.f):(item.s2&&pct(item.s2.f))||0;
+  const got=inn.clientHeight?f.getBoundingClientRect().height/inn.clientHeight:0;
+  o.n++; if(want>0)o.filled++;
+  if(Math.abs(got-Math.min(1,want))*inn.clientHeight>1.5)o.bad.push(k+' '+nm+' '+want+' '+got.toFixed(3));
+  const col=getComputedStyle(inn).borderTopColor;
+  if(!field.includes(col)&&!(item.c===GOLD))o.colour.push(k+' '+nm+' '+col);
+  c.querySelectorAll('b,i').forEach(t=>{if(parseFloat(getComputedStyle(t).fontSize)<12)o.small.push(nm);});});
+ const lens=[...document.querySelectorAll('#ana .ana-tm-lens')].map(e=>e.getBoundingClientRect());
+ lens.forEach((a,i)=>lens.slice(i+1).forEach(b=>{
+  const dx=Math.max(b.left-a.right,a.left-b.right), dy=Math.max(b.top-a.bottom,a.top-b.bottom), d=Math.max(dx,dy);
+  if(d<23.5)o.gaps.push(Math.round(d));}));
+ o.heads=[...new Set([...document.querySelectorAll('#ana .ana-tm-lens')].map(l=>Math.round(l.querySelector('.ana-tm-box').getBoundingClientRect().top-l.getBoundingClientRect().top)))];
+ o.boxed=[...document.querySelectorAll('#ana .ana-tm-lens')].filter(l=>getComputedStyle(l).borderTopWidth!=='0px').length;
+ o.air=getComputedStyle(document.getElementById('stage')).backgroundImage.slice(0,4);
+ o.side=document.documentElement.scrollWidth>innerWidth;
+ return o;}
+
 async function frontPageGate(browser,FILE,ok,booted){
  for(const [w,h] of SIZES){
   const ctx=await browser.newContext({viewport:{width:w,height:h},isMobile:w<600,hasTouch:w<600});
@@ -131,6 +161,22 @@ async function frontPageGate(browser,FILE,ok,booted){
       c.scrollIntoView({block:'center'}); c.focus(); await new Promise(r=>setTimeout(r,900));
       const t=document.getElementById('tip'); return {say:c.getAttribute('data-tip'),got:t&&t.classList.contains('on')?t.innerText.replace(/\s+/g,' '):''};});
      ok(tip&&tip.got.indexOf(tip.say)>=0,at+'focus on an underlined word opens its sentences');}
+   }catch(e){ok(false,at+'threw '+String(e.message).split('\n')[0]);}}
+  for(const who of ['Ana','Marcus','empty']){
+   const at=w+' '+who+' analytics: ';
+   try{
+    await show(pg,who,'FIELD'); await pg.waitForTimeout(600);
+    const room=await pg.evaluate(()=>getComputedStyle(document.getElementById('stage')).backgroundImage.slice(0,4));
+    ok(w<600||room==='url(',at+'the Field has its atmosphere on a desk, got '+room);
+    await show(pg,who,'ANALYTICS'); await pg.waitForTimeout(600);
+    const a=await pg.evaluate(tilesProbe);
+    ok(a.n>40&&!a.bad.length,at+'every tile fills to the percent it prints ('+a.n+'), got '+JSON.stringify(a.bad.slice(0,3)));
+    ok(who==='empty'?a.filled<=1:a.filled>40,at+(who==='empty'?'an unread tile is an empty outline':'the tiles are filled')+', got '+a.filled);
+    ok(!a.colour.length,at+'the outlines are the Field\'s own colours, got '+JSON.stringify(a.colour.slice(0,3)));
+    ok(!a.small.length,at+'no tile text under 12px, got '+JSON.stringify(a.small.slice(0,3)));
+    ok(!a.gaps.length&&!a.boxed,at+'lenses stand 24px apart with no box around the box, got '+JSON.stringify([a.gaps.slice(0,3),a.boxed]));
+    ok(a.heads.length===1,at+'every title stands the same height over its tiles, got '+JSON.stringify(a.heads));
+    ok((w<600||a.air==='url(')&&!a.side,at+'the atmosphere is behind it on a desk and nothing runs sideways, got '+a.air+' '+a.side);
    }catch(e){ok(false,at+'threw '+String(e.message).split('\n')[0]);}}
   ok(!errs.length,w+': no page or console error, got '+JSON.stringify(errs.slice(0,3)));
   await ctx.close();}}

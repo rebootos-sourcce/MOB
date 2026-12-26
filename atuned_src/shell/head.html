@@ -12999,7 +12999,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight :is(.ins-id,.ins2)) #rdrill-none{display:none!important}
 /* 6. THE BODY'S PLATE RUNS TO THE FOOT OF ITS WINDOW AS THE FIELD'S DOES: the same calc, so both are the band's height */
 /* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field, the Body, the Avatar and the Compass. */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-analytics) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
 html body.tab-energy #emap,html body.snow.tab-energy #emap,html body.tab-compass #cone,html body.snow.tab-compass #cone{background-color:transparent!important}
 /* 4. THE FIELD'S LEFT RAIL, to the comp. Header "Energetics" at 11 over 14, 600, tracked .04em, in #6F675F, its chevron at the
    right; the six layer buttons white with a hairline; Balance, Energy, Action, Flow as 20 high rows on a 28 pitch with an icon, a
@@ -14426,7 +14426,6 @@ html body.snow.tab-questions #stage .iqp-stv{color:color-mix(in srgb,var(--c) 45
 html body:is(.tab-summary,.tab-questions) #stage :is(.iqa-fi,.iqp-sl b){color:color-mix(in srgb,var(--c) 45%,white)}
 html body.tab-questions #stage :is(.nf-g svg,#iqbody svg.iqa-ic:not(.iqa-fi svg)){color:color-mix(in srgb,currentColor 45%,white)}
 html body.snowdark:is(.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#iqp,#ana,#ach){--ink:#ECEEEE}
-html body.snow:not(.snowdark).tab-analytics #stage .ana-tm-fill{filter:brightness(.74)}
 html body.tab-questions #stage .iqa-sg[style*="--sg"]{stroke:color-mix(in srgb,var(--sg) 55%,white)}
 /* the crown violet, matched by its tail: the build rewrites a typed hex into a variable, in a selector too */
 html body.tab-questions #stage svg [stroke$="5490" i]{stroke:rgb(175,161,193)}
@@ -14556,6 +14555,43 @@ html body.tab-summary #sum .sum-start .stbtn{background:#FFFFFF;border:0;border-
  html body.tab-summary #sum .sum-wrap{padding:16px 16px 48px}
  #sum .np-body{columns:1}
 }
+/* ANALYTICS, 26 December, owner: "designed to look like the field, the body",
+   colours that "pop", better spacing. One grid: a plain title over a hairline,
+   no box around the box, 24px between lenses, 6px between tiles. Each tile is a
+   near-black vessel outlined in its seat's colour and filled to its percent. */
+html body #ana{--ana-face:#14181B;--ana-on-fill:#101315}
+html body #ana .ana-tm{gap:24px;margin-bottom:24px}
+html body #ana .ana-tm-row{gap:24px}
+@media (min-width:561px){html body #ana .ana-tm-wide .ana-tm-box{height:calc((100cqi - 48px)/3)}}
+html body #ana .ana-tm-lens{border:0;background:none;padding:0;gap:13px;border-radius:0}
+html body #ana .ana-tm-head{height:48px;padding:0;border:0;border-bottom:1px solid var(--edge-2);border-radius:0;background:none}
+html body #ana .ana-tm-hrow{gap:0;border-bottom:1px solid var(--edge-2);height:48px}
+html body #ana .ana-tm-hrow .ana-tm-head{border:0;height:47px}
+html body #ana .ana-tm-lens.open :is(.ana-tm-head,.ana-tm-hrow){border-bottom-color:var(--accent)}
+html body #ana .ana-tm-nm2{font-size:15px}
+html body #ana .ana-tm-box{border:0;background:none;border-radius:0;width:calc(100% + 6px);margin:0 -3px}
+html body #ana .ana-tm-box.ana-tm-empty{border:1px dashed var(--edge-2);border-radius:16px;width:100%;margin:0}
+html body #ana .ana-tm-cell{border:0}
+html body #ana .ana-tm-in{inset:3px;box-sizing:border-box;border:1.5px solid var(--lc);border-radius:16px;background:var(--ana-face);overflow:hidden}
+html body #ana .ana-tm-fill{position:absolute;inset:auto 0 0 0;background:var(--lc)}
+html body #ana .ana-tm-lab{box-sizing:border-box;padding:calc(var(--pt,0px) + 4px) 4px calc(var(--pb,0px) + 4px)}
+html body #ana .ana-tm-lab>*{flex-shrink:0}
+html body #ana .ana-tm-cell.in-fill :is(.ana-tm-nm,.ana-tm-v){color:var(--ana-on-fill)}
+html body #ana .ana-tm-cell.in-fill .ana-tm-lab .ana-tm-ic{stroke:var(--ana-on-fill)}
+html body #ana .ana-tm-cell.in-fill .ana-tm-v2{opacity:1}
+html body #ana .ana-tm-cell.on-chip .ana-tm-lab{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 4px);padding:4px 6px;border-radius:10px;background:var(--ana-face)}
+html body #ana #rec{background:none;border:0;border-top:1px solid var(--edge-2);border-radius:0;padding:16px 0 0;margin-top:24px}
+html body #ana .ana-tm-ic{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+html body #ana .ana-tm-cell .ana-tm-ic{stroke:var(--lc)}
+html body #ana .ana-tm-nm{position:relative;font-weight:600;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;stroke:none}
+html body #ana .ana-tm-v{position:relative;font-family:var(--num);font-size:12px;font-style:normal;font-variant-numeric:tabular-nums;opacity:1;stroke:none}
+html body #ana .ana-tm-v2{display:inline-flex;align-items:center;gap:3px;opacity:.82}
+html body #ana .ana-tm-nm,html body #ana .ana-tm-v{color:var(--ink)}
+html body #ana :is(.ana-tm-ring,.ana-tm-lit){inset:1px;border-radius:18px}
+html body #ana .ana-tm-mark{top:9px;right:9px}
+html body #ana .ana-tm-ghost{border-radius:16px}
+html body #ana .ana-hot .pm-eye,html body #ana .ana-wrap>.pm-eye{margin-top:24px!important;padding-bottom:12px;border-bottom:1px solid var(--edge-2)}
+html body #ana .ana-wrap{padding:8px 6px}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
