@@ -5056,6 +5056,16 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
 var SRC_FRIEND_NEUTRAL='Tell me more.';
+/* A STRAIGHT QUESTION GETS ITS ANSWER, 26 December, the owner on the live app: "the CQ is acting retarded". Answers
+   to his own questions were cut for naming the thing he asked about ("Its opposite is Compulsion" to "what is its
+   opposite?") and came out as "Tell me more.". On a question, a sentence that explains and is not about them may
+   name it (fieldRelax, ui/stksay.js, the panel talk's own rule). A verdict, a disorder, and a feeling stated of them
+   are still cut, "It's shame" with them. */
+function srcAskedTurn(t){
+ return /\?\s*$/.test(String(t||'').trim())||/^\W*(?:(?:so|and|but|okay|ok)\W+)*(?:what|how|why|when|where|who|which|can you|could you|do you|does|is it|is that|are you)\b/i.test(t||'');}
+function srcExplainRelax(t,ctx){
+ return typeof fieldRelax==='function'&&srcSents(t).every(function(x){
+  return srcVetLine(x,ctx).ok||!/^\W*it(?:'s|\u2019s| is| sounds| looks| seems)\b/i.test(x)&&fieldRelax(x,ctx);});}
 /* what stands in place of a written reply that says a job was done and none was */
 var SRC_NOT_DONE='I have not changed anything.';
 /* WHAT STANDS WHERE A HELD REPLY WAS, 24 December. It was built from the notes
@@ -5077,7 +5087,10 @@ function srcFriendNeutral(ticket,ctx){
  var u=srcLatestUserTurn(), said=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q&&!r.mp;}).slice(-8).map(function(r){return r.q;});
  var ls=lucLine({text:ctx.last,prev:ctx.prev,turns:srcMine(u),said:said,quiet:srcStopAsked()||srcLineDeclined(ctx)});
  for(var i=0;i<ls.length;i++)if(srcLineOk(ls[i],ctx))return ls[i];
- return lucRead(ctx.last,ctx.prev).act?'Yeah, fair. This is about you.':SRC_FRIEND_NEUTRAL;}
+ if(lucRead(ctx.last,ctx.prev).act)return 'Yeah, fair. This is about you.';
+ return srcAskedTurn(ctx.last)?SRC_NO_ANSWER:SRC_FRIEND_NEUTRAL;}
+/* never "Tell me more." in place of an answer */
+var SRC_NO_ANSWER='I don\u2019t have a good answer for that. What made you ask?';
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
    set on a turn the microphone was unsure of and on an earlier turn he has now
    taken back (lucTaken). It stays on the page and in the entry, where he can
@@ -5555,6 +5568,7 @@ function srcModelLand(ticket,mt,r){
  var line=!want&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
  var fctx=srcTalkCtx({kind:'friend'});
+ if(srcAskedTurn(ticket.user.t))fctx.relax=srcExplainRelax;
  /* the brief is what the model was shown, so it is what a true personal line
     may rest on: "You let go of shame on Tuesday" was cut by srcFriendCut and
     turned into the neutral line because Tuesday and shame were in no entry.
@@ -9038,7 +9052,7 @@ var ST_CANT_HEAR={'audio-capture':1,'service-not-allowed':1,'network':1};
    guess. Measured in Chromium only; Safari reports this state too by its own
    documentation and is not measured here. */
 function stMicRefused(){
- stMicSay('not-allowed','Chat');
+ stMicSay('not-allowed','Chat'); if(cqBare())earsTell(EARS_OFF);
  var P=typeof navigator!=='undefined'&&navigator.permissions;
  if(!P||typeof P.query!=='function')return;
  var q; try{ q=P.query({name:'microphone'}); }catch(e){ return; }
@@ -9098,7 +9112,7 @@ function stVoiceCant(msg){
     that cannot run */
  /* on CQ's own screen no box opens and no line is written: the mark on Talk, and the keyboard
     button stays where it is for a person who would rather type */
- if(!STV.dash&&!STV.crisis){STV.novoice=true; STV.typed=false; stRender(); stMuteMark(true); return;}
+ if(!STV.dash&&!STV.crisis){STV.novoice=true; STV.typed=false; stRender(); stMuteMark(true); earsTell(EARS_OFF); return;}
  STV.novoice=true; STV.typed=false; STV.chat=false; STV.focus='write'; stRender();
  var ta=document.getElementById('sttext'); if(ta)ta.focus();
  status(msg,'fail');}
@@ -9160,7 +9174,7 @@ function stMic(asked){
     one writer for anything that can fail. */
  /* a browser with no recogniser of its own is heard by the ears (ui/ears.js),
     once the server has said they are on */
- if(!SR&&earsCan()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
+ if((!SR||ST_EARS.deaf)&&earsCan()&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){
   if(ST_EARS.cap===null){ if(!ST_EARS.asking)earsAsk().then(function(){ if(stMine())stMic(asked); }); return; }
   if(ST_EARS.cap)SR=earsShim; }
  if(!SR){ stVoiceCant('This browser has no speech recognition. Typing works.'); return; }
@@ -9314,6 +9328,7 @@ function stMic(asked){
   srcTimingMark('transcriptFinal',timing); if(srcTurnMore(v))return; var nod=srcNodSay(v,timing); srcTurnCommit(v,timing); srcNodAfter(nod); stRenderKeep();};
  ST_REC.onresult=function(e){var fin='',live='',liveIdx=[],late='',conf=null,alts=[];
   if(rec!==ST_REC)return;
+  if(!ST_HUSH&&!ST_EARS.direct&&!(rec instanceof earsShim))earsWord();
   /* 24 December: heard under a line, held until his voice cuts it or it ends
      (ui/talkover.js); with nothing armed there it is dropped, as before */
  if(ST_HUSH){if(ST_OVER.on)stOverHeld(e); else stHushKeep(e); if(typeof talkLog==='function')talkLog('hush',{e:e}); return;}
@@ -10057,7 +10072,7 @@ var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
-  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN],
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER],
    typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
@@ -10630,7 +10645,8 @@ function stHush(on){
      down when the hold lifts, only if it is still the line on screen. Not
      under the safety door, which says its one line and nothing beside it. */
   /* 21 December, owner: the text box at the bottom is gone. The hold is still on, the pill's own state is the design thread's, and nothing is written to the status bar for it. */
-  if(!over&&ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
+  /* ours is left on: what is said over the line is told from her voice by its words (ui/ears.js) */
+  if(!over&&!(ST_REC instanceof earsShim&&!SRC_VOICE.force&&!stSafe())&&ST_REC&&ST_REC_ON&&(ST_REC_AUDIO||ST_MIC_PERM==='granted'||!ST_REC_TELLS))stHushStop();
   return;}
  if(!ST_HUSH)return;
  /* the line is over; the hold stays on for SRC_TAIL_MS more, see there */
@@ -10655,6 +10671,7 @@ function stHushSaid(){
  var k=ST_HUSH_KEPT, v; ST_HUSH_KEPT=null; if(!k||!ST_WANT_LISTEN)return;
  v=Object.keys(k).sort(function(a,b){return a-b;}).map(function(i){return k[i];}).join(' ');
  if(!srcMicDoor(v))return;
+ earsWord();
  if(!srcTurnMore(v))srcTurnCommit(v,null); stRenderKeep();}
 function stHushStop(){
  try{ if(typeof ST_REC.abort==='function')ST_REC.abort(); else ST_REC.stop(); }catch(e){} }

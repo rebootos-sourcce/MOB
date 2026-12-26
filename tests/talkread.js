@@ -122,6 +122,31 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await p.evaluate(() => { HUB.typing = false; ST_WANT_LISTEN = true; stRender(); });
     ok(!(await seen()).length, 'with Talk on and the keyboard shut the circle carries no words');
     await p.evaluate(() => { ST_WANT_LISTEN = false; });
+    /* A STRAIGHT QUESTION GETS ITS ANSWER, 26 December, the owner on the live app: "the CQ is acting retarded". Saved
+       real replies replayed: answers to his own questions were cut for naming the thing he asked about, and some
+       came out as "Tell me more." */
+    if (w === 390) {
+      const answer = async (me, raw) => { reply = 'Okay.';
+        await p.evaluate(() => { ST_TEXT = ''; SRC_CHAT = []; srcFresh(); HUB.armed = null; setTab(TAB.STORY); render(); }); await p.waitForTimeout(900); reply = raw;
+        if (!(await p.$('#hubline'))) { await p.click('#stkey'); await p.waitForTimeout(300); }
+        await type(me); return p.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src' && x.q).pop(); return r ? r.q : ''; }); };
+      for (const [me, raw] of [
+        ['So is being angry bad?', 'Polarity does not say anger is bad. It is one side of a range.'],
+        ['What is its opposite?', 'Its opposite is Compulsion: a pattern that runs before choice.'],
+        ['So where did you get this from?', 'It comes from the notes for this page, which describe Restless as joy.'],
+        ['I feel angry about it.', 'That anger deserves room. Who was there when you held it in?']]) {
+        const got = await answer(me, raw); ok(got === raw, 'answered as written, "' + me + '": ' + JSON.stringify(got)); }
+      let got = await answer('Why am I like this?', 'That is depression. What happened before it?');
+      ok(!/depression/i.test(got) && got, 'asked why, a heavy word they never said is still cut: ' + JSON.stringify(got));
+      got = await answer('Why am I like this?', 'It is shame. What happened before it?');
+      ok(!/shame/i.test(got) && got, 'asked why, a feeling stated as fact is still cut: ' + JSON.stringify(got));
+      got = await answer('My boss moved my desk.', 'That sounds like shame. What did you find there?');
+      ok(!/shame/i.test(got) && got, 'a feeling they did not name is still cut on a telling: ' + JSON.stringify(got));
+      got = await answer('Why do I do this?', 'You are a narcissist.');
+      ok(got && !/narcissist|tell me more/i.test(got), 'a held answer to a question is never "Tell me more.": ' + JSON.stringify(got));
+      got = await p.evaluate(() => srcGuessCut('Try asking, \u201cWhat happened next?\u201d It helps.', { sure: '', parts: [] }, ''));
+      ok(got === 'Try asking, \u201cWhat happened next?\u201d It helps.', 'the guess cut leaves a closing quote where it was: ' + JSON.stringify(got));
+    }
     /* THE JOURNAL'S OWN LINE, 25 December. The same words typed there were filed
        as a day in the Journal and answered nowhere. A request is asked and its
        answer drawn; anything else is still a line of the day. */

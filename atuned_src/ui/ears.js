@@ -19,6 +19,16 @@
    give the microphone to one listener at a time (overHost, ui/talkover.js), so
    opening it here would make their own recogniser deaf: they are as before.
 
+   OUR EARS STAND ON THEIR OWN, 26 December, the owner: "it didn't hear
+   anything." A recogniser can say it has started and bring nothing at all, and
+   the clip only ever left on its words. So our microphone is watched too: he
+   speaks, stops, and no word has come, and the clip goes and its words are the
+   turn. After one such miss the browser's recogniser is not waited for again
+   this visit. Where a second listener would make the recogniser deaf (Safari,
+   a phone) there is nothing to watch, so eight seconds with no word at all
+   hands the listening to us. What is said over a line is heard the same way,
+   and her own voice coming back is told by its words and dropped.
+
    Only Talk with CQ. The release's and the Insight well's recognisers are
    their own and nothing here touches them.
    ============================================================ */
@@ -37,8 +47,10 @@
    early: ask the model at once with the browser's words, and again only if the
    server heard others (earsEarly). OFF: every second ask is a paid model call,
    and turning it on is the owner's to say, 25 December. */
-var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false};
-var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{}};
+var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
+ gap:1100,dumb:8000,flat:8000};
+var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
+ deaf:false,ever:false,n:null,direct:false,told:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -121,7 +133,7 @@ function earsTake(){
  return earsSend(R,true);}
 
 /* ---------- the turn ---------- */
-function earsLive(){ return !!(ST_EARS.cap&&ST_LISTEN&&ST_WANT_LISTEN&&!STV.typed&&earsCan()&&ST_EARS.cur&&!(ST_REC instanceof earsShim));}
+function earsLive(){ return !!(!ST_EARS.direct&&ST_EARS.cap&&ST_LISTEN&&ST_WANT_LISTEN&&!STV.typed&&earsCan()&&ST_EARS.cur&&!(ST_REC instanceof earsShim));}
 /* A TURN THE BROWSER HAS ENDED, HELD A MOMENT FOR BETTER WORDS. True when it is
    held. False and the caller files the browser's words at once, as before: a
    line the safety door reads, a request the hub knows, an answer it is waiting
@@ -215,9 +227,81 @@ function earsLand(text,conf){
 /* ---------- the clock ---------- */
 /* started by a press of Talk, and ends itself when Talk ends */
 function earsListen(){
+ earsTold();
+ ST_EARS.n={rec:0,at:performance.now(),open:0,quiet:0,peak:0,empty:0,tried:false,first:0,last:0,over:false};
  if(!earsCan())return;
  if(ST_EARS.cap===null)earsAsk();
  if(!ST_EARS.t){ST_EARS.last=performance.now(); ST_EARS.t=setInterval(earsTick,EARS.step);}}
+/* ---------- when the recogniser brings nothing ---------- */
+/* may a second listener open beside the recogniser and leave it hearing */
+function earsBeside(){
+ var n=navigator, u=n.userAgentData;
+ if(/Apple/.test(n.vendor||''))return false;
+ return u?!u.mobile&&u.platform!=='Android':!/Android|Mobi|iPhone|iPad/.test(n.userAgent);}
+/* a word from the browser's recogniser: it works, this once */
+function earsWord(){ ST_EARS.ever=true; if(ST_EARS.n)ST_EARS.n.rec=performance.now(); earsTold();}
+/* ONE SHORT LINE, SAID AND SHOWN, when we cannot hear him. CQ's screen carries
+   no text (25 December); this is the one thing that may stand on it, because
+   without it he talks to a page that looks as if it listens. */
+function earsTell(msg){
+ var d=document.getElementById('stcant');
+ if(!d){d=document.createElement('div'); d.id='stcant'; d.setAttribute('role','status');
+  d.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;text-align:center;font-size:15px;color:var(--ink);background:var(--bg);padding:6px 10px;pointer-events:none';
+  document.body.appendChild(d);}
+ d.textContent=msg;
+ if(!ST_EARS.told[msg]&&!srcVoiceWhyNot()){ST_EARS.told[msg]=1; stSrcSpeak(msg,{rest:true,kind:'reading'});}}
+function earsTold(){ var d=typeof document!=='undefined'&&document.getElementById('stcant'); if(d)d.remove();}
+var EARS_FLAT='I can\u2019t hear your microphone. Check it is on, or type.';
+var EARS_NOWORDS='I hear sound but no words. Come closer, or type.';
+var EARS_OFF='I can\u2019t turn your microphone on. Allow it, or type.';
+/* every word of it is in her line: it is her own voice coming back */
+function earsOfLine(t,line){
+ var b=' '+earsKey(line)+' ', a=earsKey(t).split(' ').filter(Boolean);
+ return !!a.length&&a.every(function(w){return b.indexOf(' '+w+' ')>=0;});}
+/* words said over a line: hers are dropped, his stop it. True when they are his */
+function earsOver(t){
+ if(!lucHush(t)&&(earsOfLine(t,SRC_VOICE.said)||!srcMicHeard(t)))return false;
+ ST_HUSH_KEPT=null; ST_OVER.held=null; ST_OVER.heldAt=-1;
+ if(SRC_VOICE.el)srcVoiceCut();
+ if(ST_HUSH){clearTimeout(SRC_VOICE.tail); stHushLift();}
+ return true;}
+/* the recogniser is put down for the visit and ours takes its place */
+function earsSwap(){
+ var old=ST_REC; ST_EARS.deaf=true; earsWhy('swap');
+ stOverClose(); ST_REC=null; ST_REC_ON=false; ST_LISTEN=false;
+ if(old)try{ if(old.abort)old.abort(); else old.stop(); }catch(x){}
+ stMic(true);}
+function earsGive(me,r){
+ if(!me||!me.onresult)return;
+ var one={0:{transcript:r.text,confidence:typeof r.conf==='number'?r.conf:0},isFinal:true,length:1}, n=me.n||0, rs={length:n+1}; ST_EARS.ever=true;
+ rs[n]=one; me.n=n+1; ST_EARS.direct=true;
+ try{me.onresult({resultIndex:n,results:rs});}finally{ST_EARS.direct=false;}}
+/* he has spoken and stopped. No word from the recogniser since he began: the
+   clip goes, and what comes back is the turn */
+function earsMiss(R,now,over){
+ var q=ST_EARS.n; if(!q||!R.loud)return;
+ if(R.loud<200){ if(now-R.loudAt>600)R.loud=0; return;}
+ /* the recogniser has him: the clip is left whole for its own turn */
+ if(ST_EARS.pend||q.rec>=q.first){ if(now-R.loudAt>=EARS.gap)R.loud=0; return;}
+ if(String(ST_LIVE||'').trim()||now-R.loudAt<EARS.gap&&now-R.at<EARS.max)return;
+ var o={first:q.first,over:q.over,own:ST_OWN};
+ earsTake().got.then(function(r){
+  if(!r.ok||!ST_WANT_LISTEN||o.own!==ST_OWN||!ST_EARS.n)return;
+  /* the recogniser answered after all: one turn, and it is filed already */
+  if(ST_EARS.n.rec>=o.first)return;
+  if(!r.text){ if(!o.over&&++ST_EARS.n.empty>=2)earsTell(EARS_NOWORDS); return;}
+  if(o.over||SRC_VOICE.el||ST_HUSH){ if(earsOver(r.text))earsGive(ST_REC,r); return;}
+  if(!srcMicHeard(r.text))return;
+  ST_EARS.n.rec=performance.now(); earsSwap(); earsGive(ST_REC,r);});}
+/* what is wrong when nothing is coming: looked at every turn of the clock */
+function earsWatch(e,now,ms,line){
+ var q=e.n, shim=ST_REC instanceof earsShim; /* a prompt is given a moment. Firefox and Safari can go on reading "prompt" after a yes, so not for ever */
+ if(!q||shim||!e.cap||!earsCan()||ST_MIC_PERM==='prompt'&&now-q.at<5000)return;
+ if(earsBeside()){
+  /* the recogniser's own sound (ui/talkover.js) is used where there is one */
+  if(!earsStream()&&!e.own&&!q.tried&&!ST_OVER.opening&&now-q.at>1500){q.tried=true; earsOpen().catch(function(){earsTell(EARS_OFF);});}
+  return;}
+ if(!q.rec&&!line&&!SRC_VOICE.el&&(q.open+=ms)>=EARS.dumb)earsSwap();}
 /* the sound since the last look, 20 ms at a time, so a look that comes late
    does not take a knock for a word (stOverTick's own reason) */
 function earsLevels(s,ms){
@@ -227,20 +311,27 @@ function earsLevels(s,ms){
  return out;}
 function earsTick(){
  var e=ST_EARS, now=performance.now(), ms=now-e.last, line=ST_HUSH; e.last=now;
+ if(ST_WANT_LISTEN)earsWatch(e,now,ms,line);
  if(!ST_WANT_LISTEN){ earsLand(''); if(!(e.own&&e.own.busy)){earsDrop(); earsClose(); clearInterval(e.t); e.t=0;} return; }
- var s=earsStream(), shim=e.own&&e.own.stream?e.own:null;
- /* under a line he cannot talk over nobody is listening, and neither is this */
- if(!s||!e.cap||!earsCan()||(shim?!shim.rec:line&&!ST_OVER.on)){earsDrop(); return;}
+ var s=earsStream(), shim=ST_REC instanceof earsShim&&e.own&&e.own.stream?e.own:null;
+ var over=line||!!SRC_VOICE.el, meter=!shim&&!!s&&s===e.own;
+ /* the safety line is not talked over, and nobody listens under it */
+ if(!s||!e.cap||!earsCan()||(shim?!shim.rec:line&&!(ST_OVER.on||meter))||over&&(SRC_VOICE.force||stSafe())){earsDrop(); return;}
  var R=e.cur;
  if(!R||R.src!==s||R.r.state!=='recording'){earsDrop(); earsRoll(false); return;}
  earsLevels(s,ms).forEach(function(lvl,i,a){
-  if(shim)overStep(shim.d,lvl,20,false,false);
-  if(lvl>(line?overBar(s.d):Math.max(OVER.min,s.d.floor*3))){R.loudAt=now-(a.length-1-i)*20; R.loud+=20;} });
- if(shim)earsShimTick(shim,R,now);
+  if(shim||meter&&!over)overStep(s.d,lvl,20,false,false);
+  if(e.n){e.n.peak=Math.max(e.n.peak,lvl); if(!over)e.n.quiet+=20;}
+  if(lvl>(line?overBar(s.d):Math.max(OVER.min,s.d.floor*3))){R.loudAt=now-(a.length-1-i)*20; R.loud+=20;
+   /* when this stretch of his talking began, across recordings */
+   var q=e.n; if(q){ if(!q.first||R.loudAt-q.last>EARS.gap){q.first=R.loudAt; q.over=over;} q.last=R.loudAt; }} });
+ /* a muted or wrong microphone gives nothing at all, not even a room */
+ if(e.n&&e.n.quiet>=EARS.flat&&e.n.peak<0.0001&&!e.ever){e.n.quiet=0; earsTell(EARS_FLAT);}
+ if(shim)earsShimTick(shim,R,now); else earsMiss(R,now,over);
  if(e.cur!==R)return;
  /* nothing in it: start again, the new one before the old one stops so no
     sound falls between them */
- if(!String(ST_LIVE||'').trim()&&now-R.at>(line?EARS.under:EARS.rest)&&now-R.loudAt>(line?300:3500)&&!(shim&&shim.begun)){earsRoll(false); earsStop(R);}}
+ if(!String(ST_LIVE||'').trim()&&now-R.at>(line?EARS.under:EARS.rest)&&now-R.loudAt>(line?300:3500)&&!(shim?shim.begun:R.loud>=200)){earsRoll(false); earsStop(R);}}
 
 /* ---------- a browser with no recogniser ---------- */
 /* The same shape as the browser's own, so everything built on one (the hold
@@ -277,9 +368,11 @@ function earsShimTick(o,R,now){
    heard (stMicSilentArm); a second in a row is a service that cannot be
    reached, said by the line the browser's own has for it, with the box */
 function earsShimTurn(o,then){
- var me=o.rec, q=earsTake(); o.begun=false; o.busy++;
+ var me=o.rec, q=earsTake(), over=ST_HUSH||!!SRC_VOICE.el; o.begun=false; o.busy++;
  q.got.then(function(r){
   o.busy--;
-  if(r.ok){ o.fail=0; if(r.text&&me.onresult){var one={0:{transcript:r.text,confidence:typeof r.conf==='number'?r.conf:0},isFinal:true,length:1}, rs={length:me.n+1}; rs[me.n]=one; me.say('onresult',{resultIndex:me.n++,results:rs});} }
+  if(r.ok){ o.fail=0;
+   if(!r.text){ if(!over&&ST_EARS.n&&++ST_EARS.n.empty>=2)earsTell(EARS_NOWORDS); }
+   else if(!(over||ST_HUSH||SRC_VOICE.el)||earsOver(r.text)){ earsTold(); earsGive(me,r); } }
   else if(!then&&me===ST_REC){ ST_MIC_HEARD=false; if(++o.fail>=2||!ST_EARS.cap){o.fail=0; me.say('onerror',{error:'network'}); me.end(); return;} }
   if(then)then(); });}
