@@ -1352,7 +1352,10 @@ how: 'Choose the band carrying the most. Five minutes of breath to ground. Then 
 { k: 'candle', nm: 'Candle Visualisation', track: 'Mind', min: 15, tier: 3,
 d: 'Concentration training. Hold one image.',
 how: 'Hold the image of a flame for ten to fifteen minutes. When it slips, rebuild it. '
-+ 'This is training, not release.' }
++ 'This is training, not release.' },
+{ own: 1, k: 'refine', nm: 'Refine CQ, three questions', track: 'Somatic', min: 3, tier: 1,
+d: 'Three of your CQ questions, answered with SeaQ.',
+how: 'Press Answer three here, or open Refine CQ on the Avatar page.' }
 ];
 var TEACHER_PRACTICE = [
 { k: 'given', tc: 'IL', nm: 'Given Freely', track: 'Somatic', min: 5, tier: 1,

@@ -5022,7 +5022,17 @@ var PRACTICE=[
  {k:'candle', nm:'Candle Visualisation', track:'Mind', min:15, tier:3,
   d:'Concentration training. Hold one image.',
   how:'Hold the image of a flame for ten to fifteen minutes. When it slips, rebuild it. '
-   +'This is training, not release.'}];
+   +'This is training, not release.'},
+ /* THREE OF THE SIXTY THREE, AS A RITUAL, 26 December. His words: "Those could
+    be moved to the rituals, like things to do to continue refining your
+    avatar's coherence." It writes no question: the press opens the Refine CQ
+    talk on three of the app's own (ui/refine.js). Last in the list, so it is
+    never the practice a seat calls for ahead of one already there. own: it is
+    the person's to add and no seat calls for it (ritFor). */
+ {own:1, k:'refine', nm:'Refine CQ, three questions', track:'Somatic', min:3, tier:1,
+  d:'Three of your CQ questions, answered with SeaQ.',
+  how:'Press Answer three here, or open Refine CQ on the Avatar page.'}
+];
 var PTRACK={Mind:'#7B97E2',Body:'#68CBA4',Energy:'#AF89D6',Somatic:'#DBBF68'};
 
 /* ============================================================
