@@ -33,6 +33,9 @@ function atuFlush(){
  q.forEach(function(fn){try{fn();}catch(e){setTimeout(function(){throw e;},0);}});}
 /* asked for twice, held once, the way addEventListener does */
 function atuResize(fn){if(RZ_ON.indexOf(fn)<0)RZ_ON.push(fn);}
+/* the visual viewport moves on its own (an on screen keyboard), and is coalesced the same way */
+function atuViewport(fn){var v=window.visualViewport; if(!v)return;
+ var go=function(){atuFrame(fn);}; v.addEventListener('resize',go); v.addEventListener('scroll',go);}
 /* and a surface that has closed is not placed by a frame it left waiting */
 function atuResizeOff(fn){
  RZ_ON=RZ_ON.filter(function(f){return f!==fn;});

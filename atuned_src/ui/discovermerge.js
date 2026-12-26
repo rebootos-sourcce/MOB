@@ -57,7 +57,7 @@ function mjViewport(){
  var v=window.visualViewport; if(!v||mjViewport.on)return; mjViewport.on=true;
  var put=function(){var s=document.documentElement.style;
   s.setProperty('--mjvh',v.height+'px'); s.setProperty('--mjtop',v.offsetTop+'px');};
- v.addEventListener('resize',put); v.addEventListener('scroll',put); put();}
+ atuViewport(put); put();}
 addEventListener('keydown',function(e){
  if(e.key==='Escape'&&mjOn()&&STV.typed&&!e.defaultPrevented){e.preventDefault(); mjDictCut(); stType();}});
 /* THE BOX AT THE FOOT, 25 December, his words over the first writing mode: "where's my keyboard area? Where I
