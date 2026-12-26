@@ -729,7 +729,9 @@ var CBOARD=(function(){
  function back(){
   if(!P||!cv)return null; var r=cv.getBoundingClientRect(),a=sOf(41.5),b=sOf(60),o=[],mid=null,N=45;
   for(var j=0;j<=N;j++){var v=j/N,q=P.R.T.at(a+(b-a)*v),f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;
-   var x=r.left+OX+(q.x-q.uy*f)*S1,y=r.top+OY+(q.y+q.ux*f)*S1;o.push(x.toFixed(1)+' '+y.toFixed(1));if(j===(N>>1))mid={x:x,y:y};}
+   var x=r.left+OX+(q.x-q.uy*f)*S1,y=r.top+OY+(q.y+q.ux*f)*S1;o.push(x.toFixed(1)+' '+y.toFixed(1));/* up the straight, not half way: half way is the corner where Non-Harm's
+      name stands, and the page card's B ring lay across it */
+   if(j===Math.round(N*.72))mid={x:x,y:y};}
   return {d:'M'+o.join('L'),mid:mid};}
  return {turns:turns,back:back,sync:sync,unmount:unmount,answer:answer,state:state,layer:layer,bent:bent};
 })();
