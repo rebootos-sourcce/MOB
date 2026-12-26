@@ -35,6 +35,16 @@ function qzLaws(reads){
    21 values over 210, times 100, the arithmetic cqSum holds in the app. No
    adjusted figure, and no half answer: fewer than 21 is null, never a number
    over what was asked so far. */
+/* THE ORDER THE 42 ARE ASKED IN, 25 December: the 21 laws seat by seat, Root
+   to Crown, so the light on CQ's ring goes round the circle as each is said
+   (SrcFace.answer.order, ui/srcface.js, the same sort). Positions into
+   QZ_ITEMS; the archetype and feeling items keep their places after them. */
+function qzAskOrder(){
+ var seat=function(nm){ return BANDS.indexOf((SI.filter(function(l){return l.nm===nm;})[0]||{}).b); };
+ var at=QZ_ITEMS.map(function(x,i){return i;});
+ return at.filter(function(i){return QZ_ITEMS[i].kind==='L';})
+  .sort(function(a,b){return seat(QZ_ITEMS[a].nm)-seat(QZ_ITEMS[b].nm)||SINAMES.indexOf(QZ_ITEMS[a].nm)-SINAMES.indexOf(QZ_ITEMS[b].nm);})
+  .concat(at.filter(function(i){return QZ_ITEMS[i].kind!=='L';})); }
 function qzCQ(reads){
  var laws=qzLaws(reads), n=0, sum=0;
  Object.keys(laws).forEach(function(k){ n++; sum+=laws[k]; });
