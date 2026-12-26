@@ -730,7 +730,7 @@ same:[
 'Same paint and finish: soft shading in 3 flat skin tones, thin brown lines at the eyes, nose, mouth and jaw, muted film color, then matching blacks, contrast, grain and 27% newsprint.',
 'Never one tint over everybody. The grade can make skin brighter or darker, and it stays that person’s color. Skin is flesh, so it changes with the light: it warms, cools and drops with the scene. The color is a signal. It informs the face, it never takes it over.',
 'Calm until it isn’t. We never cut to a face that is already upset.',
-'You always know where you are. Painted and holding still is the person. Painted and moving is the room. Flat ink on cream paper is the 1950s film. One clean line on near black is inside the body. One 1950s cut-in per film, 5 seconds of cartoon at most. The cheerful narrator starts there and his last line can run on over the inside shot. It takes its time from the inside shots, so the film stays the same length.',
+'You always know where you are. Painted and holding still is the person. Painted and moving is the room. Flat ink on cream paper is the 1950s commercial. The product on sale is the excuse, and it ends on a pack shot of it. One clean line on near black is inside the body. One 1950s cut-in per film, 5 seconds of cartoon at most. The cheerful narrator starts there and his last line can run on over the inside shot. It takes its time from the inside shots, so the film stays the same length.',
 'One object holds the frame and carries every cut. It keeps its shape and its place on screen while the picture around it changes.',
 'The seven insides are one trip, each film one layer deeper: whole body, muscle, organs, tissue, nerve, cells. Leela goes back out through all of them to her hands. In time is open and lit. Out of time is clenched and dim.',
 'Letting go is the same picture every time. A thin line runs from the thought to the charged spot. It parts. The charge glows down where it sat until it’s used up, and the next impulse passes through an open spot. No burst, no sparkle.',
@@ -749,7 +749,7 @@ motion:[
 'Rooms move on all 24 frames, in at least 3 layers at different speeds. Far layers move a quarter as fast as near ones.',
 'The camera moves on all 24 frames and never travels more than 6% of the frame in a shot. The held person slides with it like a printed card. Going in and out of the body is the one exception.',
 'Inside, the outline is one drawing. Knots, bands and current change every 2 frames unless the brief gives them their own count. Passing through a layer we’ve already seen takes 6 frames.',
-'Letting go gets smoother: holds drop from 12 frames to 8, 4 and 2. The 1950s film changes drawing every 4 frames.'],
+'Letting go gets smoother: holds drop from 12 frames to 8, 4 and 2. The 1950s cut-in is the one place that never holds: it plays like an animated TV commercial, 12 new drawings a second, everybody bobbing to one beat.'],
 type:[
 'Two to four sound words in a film, never two on screen at once unless one has already started to fade.',
 'Hand lettered in that person’s own color. It sits on the thing making the sound.',
@@ -774,12 +774,12 @@ const STEPS=[
 ['Rooms','Environment artist','The cameras and the irony pieces','The background in layers that move at their own speeds','It keeps moving while the person holds still, and the room says the opposite'],
 ['Light and color','Lighting director, colorist','Poses, rooms and the three color worlds','Every shot lit: everyday, it takes over, it lets go','You can tell whose film it is from the colors alone, and skin is still theirs'],
 ['Inside','Effects director','The link this film adds','The points, the network, the nerve and the current','It’s the next step up from the film before, and it fits their outline'],
-['The 1950s film','Animation director, writer','The third layer of the copy','One short school-film cartoon with a cheerful narrator','It’s funny, he’s right, and it never laughs at the person'],
+['The 1950s film','Animation director, writer','The third layer of the copy','One animated 1950s TV commercial that sells their excuse, with a cheerful narrator','It’s funny, he’s right, and it never laughs at the person'],
 ['Print layer and sound words','Designer','Lit shots','Dots, color split, grain, and the lettered sounds','It sits on top of a painting that already works without it'],
 ['Sound','Sound director, composer','Timed shots','One real sound from their room that turns into the score','You’d know the person with your eyes shut'],
 ['Final cut','Creative director','Everything above','30 seconds, ready for the page','All seven play back to back and none could be swapped']];
 /* where each film really is. 2 done, 1 under way, 0 not started. order: story, cameras, casting, key drawings, rooms, light and color, inside, 1950s film, print, sound, cut */
-const STAND={maya:[2,2,2,2,2,2,2,1,2,2,2],daniel:[2,2,1,2,1,1,1,1,0,1,0],amara:[2,1,1,0,1,1,1,0,0,1,0],thomas:[2,1,1,0,1,1,1,0,0,1,0],elena:[2,1,1,0,0,1,1,0,0,1,0],rafael:[2,1,1,0,0,1,1,0,0,1,0],june:[2,1,1,0,0,1,1,0,0,1,0]};
+const STAND={maya:[2,2,2,2,2,2,2,1,2,2,2],daniel:[2,2,2,1,0,1,1,1,0,1,0],amara:[2,1,1,0,1,1,1,0,0,1,0],thomas:[2,1,1,0,1,1,1,0,0,1,0],elena:[2,1,1,0,0,1,1,0,0,1,0],rafael:[2,1,1,0,0,1,1,0,0,1,0],june:[2,1,1,0,0,1,1,0,0,1,0]};
 
 const $=s=>document.querySelector(s),SH=['Story','Cameras','Casting','Key drawings','Rooms','Color','Inside','1950s','Print','Sound','Cut'],WD=['Not started','Under way','Done'],up=t=>t[0].toUpperCase()+t.slice(1);
 $('#nv').innerHTML='<b>The briefs</b><button data-i="-1"><div>How we make them<span>Director to screen</span></div></button>'+FILMS.map((q,i)=>`<button data-i="${i}"><i ${q.draft?'class="no"':`style="background-image:url(pb-${q.id}-before.webp);background-size:330%;background-position:${{maya:'37%',daniel:'25%',amara:'29%',thomas:'32%'}[q.id]} 28%"`}></i><div>${q.who}<span>${q.feel}</span></div></button>`).join('');
@@ -807,7 +807,7 @@ ${s.rung?`<section><h2>What it’s made of: ${s.rung.name.toLowerCase()}</h2><p 
 <section><h2>Going inside: ${s.layer.name.toLowerCase()}</h2><ol class="on">${FILMS.map((f,k)=>`<li class="${k===i?"me":k<i?"past":""}">${STORY[f.id].layer.name}</li>`).join("")}</ol><div class="two"><div><b>What we see</b>${s.layer.see}</div><div><b>How we get there</b>${l.cutaway}</div></div></section>
 ${s.choice?`<section><h2>Where the choice goes</h2><div class="wd ch"><div><b>It’s taken</b>${s.choice[0]}</div><div><b>What they believe</b>${s.choice[1]}</div><div><b>It comes back</b>${s.choice[2]}</div></div></section>`:''}
 <section><h2>What the release does</h2><div class="four" style="margin-top:0">${s.release.map((t,k)=>`<div><b>${['The story lets go','The charge is used up','It comes by again','They choose'][k]}</b>${t}</div>`).join('')}</div></section>
-<section><h2>The 1950s film: ${s.fifties.film}</h2><div class="ff${i?'':' has'}">${i?'':'<img src="pb-land.webp" alt="A 1950s cartoon: Maya spinning in a teacup under a sign that reads Anxiety Land">'}<div><blockquote>${s.fifties.narrator.replace(/^[“"]|[”"]$/g,'')}</blockquote><p>${s.fifties.scene}</p><p>${l.fifties}</p><p class="cam">${up(s.fifties.where)}</p></div></div></section>
+<section><h2>The 1950s commercial: ${s.fifties.film}</h2><div class="ff${i?'':' has'}">${i?'':'<img src="pb-land.webp" alt="A 1950s cartoon: Maya spinning in a teacup under a sign that reads Anxiety Land">'}<div><blockquote>${s.fifties.narrator.replace(/^[“"]|[”"]$/g,'')}</blockquote><p>${s.fifties.scene}</p><p>${l.fifties}</p><p class="cam">${up(s.fifties.where)}</p></div></div></section>
 <section><h2>${q.who}’s theme</h2><p style="max-width:80ch">${s.theme}</p></section>
 <section><h2>Sound you can see</h2><div class="snd">${l.words.map(w=>`<div><strong style="color:${INKS[q.id]}">${w[0]}</strong>Shot ${w[1]}. ${w[2]}</div>`).join('')}</div></section>
 <section><h2>Shot by shot</h2><div class="sb">${q.sh.map((x,j)=>{const c=l.shots[j].split('|'),b=s.beats[j],n=/^change:/i.test(b[1]);return `<div>${i?WIRE[q.id][j]:`<img src="mf-${j}.webp" alt="">`}<b>${j+1}. ${b[0]}</b><span class="cam">${up(c.slice(0,3).join(', '))}${c[4]?'. '+up(c[4]):''}</span>${n?`<span class="ch">New shot: ${up(b[1].replace(/^change:\s*/i,''))}</span>`:`<p>${x.see}</p>`}</div>`;}).join('')}</div></section>
