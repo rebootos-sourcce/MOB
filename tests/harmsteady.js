@@ -20,12 +20,17 @@
 
      ME  the meter first: a plain sine reads flat, a known 12 per cent 4 Hz
          tremolo reads 12 per cent at 4 Hz
-     ST  a single tone, low, middle and high: each ear flat within 1 per cent
-     CH  a chord: every note in each ear flat within 1.5 per cent
+     ST  a single tone, low, middle and high: neither ear throbs, by more
+         than 1 per cent, once the slow drift is set aside
+     CH  a chord: no note in either ear throbs by more than 1.5 per cent
      CL  no two notes in one ear stand close enough to throb, over the whole
          roster, and every note that sounds is a register's own
-     BN  the right ear is the left plus 4 Hz exactly, and as loud as the left
-     HM  the harmonics are whole multiples, under the note, alike in both ears
+     BN  the right ear is the left plus 4 Hz exactly
+     HM  the harmonics are whole multiples, under the note
+     PL  26 December, the owner picked clip 1C: the two lowest on opposite
+         sides, the rest by weight, one alone between, and the drift slow
+     RM  in the room every note still sounds as loud as its number, within a
+         decibel, Listen and Play, headphones and speakers, 44.1 and 48 kHz
      LV  peak under the press's 0.1; soft in and soft out, no click
      SP  set for speakers: what the air adds up to breathes 6 per cent, not
          100, and set for headphones nothing crosses between the ears
@@ -81,6 +86,11 @@ const g=n=>console.log('\n'+n), J=JSON.stringify;
     return Object.assign(st,{strikes,L:b.getChannelData(0),R:b.getChannelData(1)});
    }finally{ window.setTimeout=T;window.sfxCtx=C;window.sfxBloom=B;BED_AC=keep;SND_DUCK={ac:null,node:null,els:[]};SFX_BLOOM_LIVE=[];
     Object.assign(INSH,{ac:null,master:null,scope:null,voices:[],on:false,iso:false});}};
+  /* THROB, not drift. Each value against the mean of the second or so around
+     it, so a move that takes seconds reads as nothing and a beat or a dip
+     reads as itself */
+  window.THROB=(v,step)=>{const h=Math.max(1,Math.round(.6/step));let w=0;for(let i=h;i<v.length-h;i++){let m=0;for(let j=i-h;j<=i+h;j++)m+=v[j];m/=2*h+1;if(m>0)w=Math.max(w,Math.abs(v[i]-m)/m*100);}return +w.toFixed(2);};
+  window.EAR=(x,t0,t1)=>THROB(env(x.slice(Math.round(t0*SR),Math.round(t1*SR))),.01);
   window.KIN=q=>[null].concat(['sups','hys','cxs','sabs'].map(k=>(q[k]||[]).map(o=>({kind:{sups:'sup',hys:'hy',cxs:'cx',sabs:'sab'}[k],nm:o.nm}))).flat());
  });
 
@@ -97,22 +107,22 @@ const g=n=>console.log('\n'+n), J=JSON.stringify;
   const x=await pg.evaluate(async seat=>{
    const n=NODES.find(n=>n.b===seat&&n.i<100), o=await LISTEN({kind:'addr',i:n.i},computeSeen(),24), f=o.hz[0], L=READ(o.L,2,23.5), R=READ(o.R,2,23.5);
    const mono=o.L.map((v,i)=>(v+o.R[i])/2);
-   return {why:o.why,strikes:o.strikes,hz:f,L,R,air:READ(mono,2,23.5),fL:AMP(o.L,f,4,4),fR:AMP(o.R,f+4,4,4),xL:AMP(o.L,f+4,4,4),xR:AMP(o.R,f,4,4),
+   return {why:o.why,strikes:o.strikes,hz:f,L,R,tL:EAR(o.L,4,23.5),tR:EAR(o.R,4,23.5),air:READ(mono,2,23.5),fL:AMP(o.L,f,4,4),fR:AMP(o.R,f+4,4,4),xL:AMP(o.L,f+4,4,4),xR:AMP(o.R,f,4,4),
     h:[2,3,4].map(k=>[AMP(o.L,f*k,4,4),AMP(o.R,(f+4)*k,4,4)])};},seat);
-  ok(!x.why&&x.L.depth<=1&&x.R.depth<=1,seat+', '+x.hz+' Hz: left wavers '+x.L.depth+' per cent at '+x.L.hz+' Hz, right '+x.R.depth+' at '+x.R.hz);
+  ok(!x.why&&x.tL<=1&&x.tR<=1,seat+', '+x.hz+' Hz: the left ear throbs '+x.tL+' per cent and the right '+x.tR);
   ok(x.strikes===1,seat+': struck once in 24 seconds and held: '+x.strikes);
-  ok(Math.abs(x.L.db-x.R.db)<=.2&&Math.abs(x.fL-x.fR)/x.fL<.02,'BN '+seat+': the ears are equally loud: '+x.L.db+' and '+x.R.db+' dB');
   ok(x.fL>x.xL*50&&x.fR>x.xR*50,'BN '+seat+': the left is at '+x.hz+' and the right at '+(x.hz+4)+', nothing of one in the other: '+J([x.fL,x.xL,x.fR,x.xR].map(v=>+(v*1000).toFixed(3))));
-  ok(x.h.every(h=>h[0]>0&&h[0]<x.fL*.35&&Math.abs(h[0]-h[1])<x.fL*.004)&&x.h[0][0]>x.fL*.05,'HM '+seat+': the 2nd, 3rd and 4th are quiet, exact multiples and alike in both ears: '+J(x.h.map(h=>+(h[0]/x.fL*100).toFixed(1)))+' per cent of the note');
+  const two=(a,b)=>Math.hypot(a,b), note=two(x.fL,x.fR);
+  ok(x.h.every(h=>two(h[0],h[1])>0&&two(h[0],h[1])<note*.45)&&two(...x.h[0])>note*.05,'HM '+seat+': the 2nd, 3rd and 4th are exact multiples and under the note: '+J(x.h.map(h=>+(two(h[0],h[1])/note*100).toFixed(1)))+' per cent of it');
   ok(x.L.peak<=.1&&x.R.peak<=.1,'LV '+seat+': peaks '+x.L.peak+' and '+x.R.peak+' under 0.1');
   console.log('        in the air, headphones setting on speakers: '+J(x.air));}
 
  g('CH  a chord, each note in each ear');
  const ch=await pg.evaluate(async()=>{
   const o=await LISTEN(null,computeSeen(),24), worst={L:0,R:0}, notes=[...new Set((o.by[0]?o.by:o.hz))];
-  for(const [k,x,d] of [['L',o.L,0],['R',o.R,4]])notes.forEach(f=>{let a=0,b=9;for(let t=2;t<23;t+=.25){const v=AMP(x,f+d,t,.5);a=Math.max(a,v);b=Math.min(b,v);}worst[k]=Math.max(worst[k],(a-b)/(a+b)*100);});
+  for(const [k,x,d] of [['L',o.L,0],['R',o.R,4]])notes.forEach(f=>{const v=[];for(let t=4;t<23;t+=.25)v.push(AMP(x,f+d,t,.5));worst[k]=Math.max(worst[k],THROB(v,.25));});
   return {hz:o.hz,notes,worst,strikes:o.strikes,L:READ(o.L,2,23.5),R:READ(o.R,2,23.5)};});
- ok(ch.notes.length>=5&&ch.worst.L<=1.5&&ch.worst.R<=1.5,'the whole field, '+ch.notes.length+' notes: the least steady wavers '+ch.worst.L.toFixed(2)+' per cent on the left and '+ch.worst.R.toFixed(2)+' on the right');
+ ok(ch.notes.length>=5&&ch.worst.L<=1.5&&ch.worst.R<=1.5,'the whole field, '+ch.notes.length+' notes: the least steady throbs '+ch.worst.L+' per cent on the left and '+ch.worst.R+' on the right');
  ok(ch.strikes===1&&ch.L.peak<=.1&&ch.R.peak<=.1,'struck once, peaks '+ch.L.peak+' and '+ch.R.peak+', '+ch.L.db+' dB');
 
  g('CL  notes too close to be two notes');
@@ -130,7 +140,7 @@ const g=n=>console.log('\n'+n), J=JSON.stringify;
     const ps=row.held.flatMap((n,j)=>n.w.map((w,k)=>w>0?{j,f:n.f*(k+1)}:null).filter(Boolean));
     if(ps.some(a=>ps.some(b=>a.j<b.j&&Math.abs(a.f-b.f)<20)))out.bad.push('partials '+f);}}
   loadP(pick.i);const q=computeSeen(),o=await LISTEN(pick.s,q,14),fs=[...new Set(o.by)];let w=0;
-  for(const [x,d] of [[o.L,0],[o.R,4]])fs.forEach(f=>{let a=0,b=9;for(let t=2;t<13;t+=.25){const v=AMP(x,f+d,t,.5);a=Math.max(a,v);b=Math.min(b,v);}w=Math.max(w,(a-b)/(a+b)*100);});
+  for(const [x,d] of [[o.L,0],[o.R,4]])fs.forEach(f=>{const v=[];for(let t=4;t<13;t+=.25)v.push(AMP(x,f+d,t,.5));w=Math.max(w,THROB(v,.25));});
   out.real={who:PEOPLE[pick.i].nm,nm:pick.s&&pick.s.nm,hz:o.hz,sounds:fs,waver:+w.toFixed(2)};
   loadP(was<0?WHO('Lance 15'):was);render();return out;});
  ok(!cl.none&&cl.n>100&&cl.close>0&&cl.bad.length===0,'of '+cl.n+' things to pick over the roster, '+cl.close+' hold notes under 20 Hz apart, and none sounds them so: '+J((cl.bad||[]).slice(0,3)));
@@ -147,14 +157,16 @@ const g=n=>console.log('\n'+n), J=JSON.stringify;
   const at=t=>AMP(o.L,f,t,.05);
   return {start:pk(0,.6),held:pk(2,3.5),stop:pk(3.95,6),rise:[.05,.15,.3].map(t=>+(at(t)/at(2)).toFixed(3)),fall:[4.1,4.4,5].map(t=>+(at(t)/at(2)).toFixed(3)),end:READ(o.L,7,7.9).db};});
  ok(lv.start<-80&&lv.stop<-80,'above 6 kHz the start peaks at '+lv.start+' dB and the stop at '+lv.stop+' dB');
- ok(lv.rise[0]<.2&&lv.rise[0]<lv.rise[1]&&lv.rise[1]<lv.rise[2]&&lv.fall[0]>lv.fall[1]&&lv.fall[1]>lv.fall[2]&&lv.end<-90,'it swells and it falls: '+J(lv));
+ ok(lv.rise[0]<.2*lv.rise[2]&&lv.rise[0]<lv.rise[1]&&lv.rise[1]<lv.rise[2]&&lv.fall[0]>lv.fall[1]&&lv.fall[1]>lv.fall[2]&&lv.end<-90,'it swells and it falls: '+J(lv));
 
  g('SP  on speakers');
  const sp=await pg.evaluate(async()=>{
   const n=NODES.find(n=>n.b==='Heart'&&n.i<100), sel={kind:'addr',i:n.i}, out={};
   if(typeof sndSpk!=='function')return {none:true};
   for(const on of [false,true]){devSet('speakers',on);const o=await LISTEN(sel,computeSeen(),12),f=o.hz[0];
-   out[on?'speakers':'headphones']={air:READ(o.L.map((v,i)=>(v+o.R[i])/2),2,11.5),L:READ(o.L,2,11.5),cross:AMP(o.L,f+4,4,4)/AMP(o.L,f,4,4),
+   const pw=10*Math.log10([o.L,o.R].reduce((a,x)=>a+Math.pow(10,READ(x,2,11.5).db/10),0));
+   out[on?'speakers':'headphones']={air:READ(o.L.map((v,i)=>(v+o.R[i])/2),2,11.5),db:+pw.toFixed(2),cross:AMP(o.L,f+4,4,4)/AMP(o.L,f,4,4),
+    breath:[o.L,o.R].map(x=>+(AMP(x,f+4,8,3)/AMP(x,f,8,3)*100).toFixed(1)),
     /* the note alone, where the two ears' fundamentals meet in the air */
     note:200*Math.min(AMP(o.L,f,4,4),AMP(o.R,f+4,4,4))/(AMP(o.L,f,4,4)+AMP(o.R,f+4,4,4))};}
   devSet('speakers',false);
@@ -164,12 +176,55 @@ const g=n=>console.log('\n'+n), J=JSON.stringify;
   out.named=[[nm('default','Default - MacBook Pro Speakers (Built-in)')],[nm('default','Default - External Headphones (Built-in)'),nm('a','MacBook Pro Speakers (Built-in)')],[nm('default','Default - Speakers (Realtek(R) Audio)')],[nm('default','')],[]].map(sndNamedSpk);
   devSet('speakers',null); SND_NAMED=true; const un=sndSpk(); devSet('speakers',false); out.chosen=[un,sndSpk()]; SND_NAMED=false;
   return out;});
- ok(!sp.none&&sp.headphones.air.depth>40&&sp.headphones.note>95&&Math.abs(sp.headphones.air.hz-4)<.1,'the headphone setting heard on speakers throbs, the note itself by '+(sp.none?'':sp.headphones.note.toFixed(0))+' per cent and the whole sound '+J(sp.headphones&&sp.headphones.air)+', which is why there is a setting');
- ok(!sp.none&&sp.speakers.air.depth<=7&&sp.speakers.air.depth>=4&&Math.abs(sp.speakers.air.hz-4)<.1,'set for speakers the air breathes a little at the same 4 Hz: '+J(sp.speakers&&sp.speakers.air));
+ ok(!sp.none&&sp.headphones.air.depth>40&&sp.headphones.note>40&&Math.abs(sp.headphones.air.hz-4)<.1,'the headphone setting heard on speakers throbs, the note itself by '+(sp.none?'':sp.headphones.note.toFixed(0))+' per cent and the whole sound '+J(sp.headphones&&sp.headphones.air)+', which is why there is a setting');
+ ok(!sp.none&&sp.speakers.air.depth<=10&&sp.speakers.breath.every(v=>v<=7),'set for speakers the air holds, '+(sp.none?'':sp.speakers.air.depth)+' per cent, and the other ear is at most six in a hundred of each side: '+J(sp.speakers&&sp.speakers.breath));
  ok(!sp.none&&sp.headphones.cross<.002,'and on headphones nothing crosses: '+(sp.none?'':sp.headphones.cross.toFixed(5)));
- ok(!sp.none&&Math.abs(sp.speakers.air.db-sp.headphones.L.db)<1,'the level does not jump between them: '+(sp.none?'':sp.speakers.air.db+' and '+sp.headphones.L.db)+' dB');
+ ok(!sp.none&&Math.abs(sp.speakers.db-sp.headphones.db)<1,'the level does not jump between them: '+(sp.none?'':sp.speakers.db+' and '+sp.headphones.db)+' dB');
  ok(!sp.none&&sp.one[0]===true&&sp.one[1]===false,'an output with one channel is set for speakers by itself, one with two is not: '+J(sp.one));
  ok(!sp.none&&J(sp.named)==='[true,false,false,false,false]'&&J(sp.chosen)==='[true,false]','only an Apple computer\'s own speakers are believed by name, never a jack that may hold headphones, and a person\'s choice beats the name: '+J([sp.named,sp.chosen]));
+
+ g('PL  where each note stands');
+ const pl=await pg.evaluate(()=>{
+  if(typeof instrPlaces!=='function')return {none:true};
+  const q=computeSeen(), sc=sonifyScope(null,q,sonifyMode()); insHarmWeighField(sc,q); const notes=insBloomRow(sc).held;
+  const at=instrPlaces(notes), by=notes.map((n,i)=>({f:Math.round(n.f),pk:n.pk,side:at[i].side,db:at[i].db})).sort((a,b)=>a.f-b.f);
+  const one=instrPlaces([notes[0]])[0];
+  const periods=by.map((n,j)=>INSTR_PER+j*INSTR_PER_STEP);
+  return {by,one,fast:Math.min(...periods),drift:INSTR_DRIFT_DB};});
+ ok(!pl.none&&pl.by[0].f===396&&pl.by[1].f===417&&pl.by[0].side===-pl.by[1].side&&pl.by[0].db===20&&pl.by[1].db===20&&pl.by.slice(2).every(n=>n.db===8),'396 and 417 stand on opposite sides, 20 dB apart, the other five 8 to a side: '+(pl.none?'':J(pl.by.map(n=>n.f+(n.side<0?'L':'R')))));
+ ok(!pl.none&&new Set(pl.by.slice(2).map(n=>n.side)).size===2&&pl.one.side===0,'both sides carry notes, and a note alone stands between');
+ ok(!pl.none&&pl.fast>=20&&pl.drift===3,'the drift is 3 dB each way and no quicker than once in '+pl.fast+' seconds');
+
+ g('RM  the room may not change what louder means');
+ const rm=await pg.evaluate(async()=>{
+  if(typeof instrChord!=='function')return {none:true};
+  const q=computeSeen(), sc=sonifyScope(null,q,sonifyMode()); insHarmWeighField(sc,q);
+  const listen=insBloomRow(sc).held, play=ahsVoices(ahsNow(),AVH_CEIL).map(v=>({f:v.hz,pk:v.amp,w:AVH_W})), real=instrAir;
+  const amp=(x,sr,f,s)=>{const n=2*sr,o=Math.round(s*sr),k=2*Math.PI*f/sr;let c=0,d=0,W=0;for(let i=0;i<n;i++){const w=.5-.5*Math.cos(2*Math.PI*i/n),a=k*(o+i);c+=w*x[o+i]*Math.cos(a);d+=w*x[o+i]*Math.sin(a);W+=w;}return 2*Math.hypot(c,d)/W;};
+  const run=async(notes,ear,sr,spk,flat)=>{
+   devSet('speakers',spk); const T=48, ac=new OfflineAudioContext(2,T*sr,sr);
+   if(flat)window.instrAir=()=>[1,1];
+   try{instrChord(ac,ac.destination,notes,ear,notes.map((n,i)=>.005+i*.08));}finally{window.instrAir=real;}
+   const b=await ac.startRendering(), L=b.getChannelData(0), R=b.getChannelData(1), m=ear?sndEarMix(spk):[1,0,0,1], two=spk&&ear?m[0]*m[0]+m[2]*m[2]:1;
+   let worst=0;
+   for(let t=4;t+2<=T;t+=4)notes.forEach(n=>{let p=0;(ear?[n.f,n.f+ear]:[n.f]).forEach(f=>{p+=amp(L,sr,f,t)**2+amp(R,sr,f,t)**2;});
+    worst=Math.max(worst,Math.abs(10*Math.log10(p/(2*n.pk*n.pk*two))));});
+   devSet('speakers',false); return +worst.toFixed(2);};
+  return {n:[listen.length,play.length],
+   listen:[await run(listen,4,48000,false),await run(listen,4,44100,false),await run(listen,4,48000,true)],
+   play:[await run(play,0,48000,false),await run(play,0,44100,false)],
+   bad:[await run(listen,4,48000,false,true),await run(play,0,48000,false,true)]};});
+ ok(!rm.none&&rm.bad.every(v=>v>3),'the meter on a known case: with the room left in, the worst note is out by '+J(rm.bad)+' dB');
+ ok(!rm.none&&rm.listen.every(v=>v<=.5),'Listen, '+(rm.none?'':rm.n[0])+' notes: the worst moment of any note is out by '+J(rm.listen)+' dB, at 48 and 44.1 kHz and on speakers');
+ ok(!rm.none&&rm.play.every(v=>v<=.5),'Play: '+J(rm.play)+' dB');
+ const pv=await pg.evaluate(async()=>{
+  const ac=new OfflineAudioContext(2,6*SR,SR), was=AVH.ac; AVH.ac=null; AVH.master=null; AVH.on=true;
+  avhStart(ac,ahsNow()); clearTimeout(AVH.end);
+  const st={voices:AVH.voices.length,room:(ac.__instr||[]).length,osc:AVH.chord&&AVH.chord.osc.length};
+  ac.suspend(3).then(()=>{avhStop('stop');ac.resume();});
+  const b=await ac.startRendering(); AVH.ac=was; AVH.master=null;
+  const L=b.getChannelData(0); return Object.assign(st,{on:READ(L,1,3).peak,off:READ(L,4.5,6).peak});});
+ ok(pv.voices===7&&pv.room===1&&pv.on>.005&&pv.on<.1&&pv.off<.0001,'Play is built here too, in the same room, and Stop takes the room with it: '+J(pv));
 
  g('BD  the release tone, headphones and speakers');
  const bd=await pg.evaluate(async()=>{
@@ -210,7 +265,7 @@ const g=n=>console.log('\n'+n), J=JSON.stringify;
  const osc0=await pg.evaluate(()=>{window.__o=0;const p=BaseAudioContext.prototype,c=p.createOscillator;p.createOscillator=function(){window.__o++;return c.apply(this,arguments);};return INSH.strikes;});
  if(u1)await pg.click('#inspk'); await pg.waitForTimeout(700);
  const u2=await pg.evaluate(()=>({lit:(document.getElementById('inspk')||{getAttribute(){}}).getAttribute('aria-pressed'),dev:devGet('speakers'),on:INSH.on,o:window.__o,st:INSH.strikes,
-  x:(SFX_BLOOM_LIVE.find(e=>e.held)||{x:[]}).x.map(g=>+g.gain.value.toFixed(3)),say:document.getElementById('status').textContent}));
+  x:[...new Set((SFX_BLOOM_LIVE.find(e=>e.held)||{x:[]}).x.map((g,i)=>(i%4)+':'+g.gain.value.toFixed(3)))].map(v=>+v.split(':')[1]),say:document.getElementById('status').textContent}));
  ok(u2.lit==='true'&&u2.dev===true&&u2.on&&u2.st===osc0&&J(u2.x)==='[0.94,0.94,0.06,0.06]','a press sets it for speakers without starting the tone again, and keeps the choice: '+J(u2));
 
  g('PR  a press while Listen is on');
