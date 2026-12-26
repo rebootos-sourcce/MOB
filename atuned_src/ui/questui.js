@@ -317,7 +317,7 @@ var QST_DO={
  open:function(){avSub('quest'); return null;},
  again:function(){QST.again=true;},
  why:function(id){QST.why=QST.why===id?null:id;},
- release:function(){setTab(TAB.QUICK); return null;},
+ release:function(run){questRelease(run); return null;},
  qgo:function(id){questPickGo(id); return null;},
  find:function(){
   var x=questPick(CURP,{resting:questPickMine(CURP,Date.now()).started, sabOnly:true});
@@ -428,6 +428,21 @@ function questSabAnswer(due,how){
  var said=how==='now'?questPickNow(a):how==='later'?questPickLater(a):questPickNo(a);
  questPaint(); return said;}
 /* RUN NOW, from the quests page or the ritual: the places are read fresh */
+/* A QUEST'S RELEASE OPENS ON ITS OWN PATTERN, 26 December. It landed on an
+   empty Quick release asking what was troubling them, with the quest gone
+   from view. A picked quest has its own writer; a written one opens on its
+   first pattern that is forming. Nothing forming, the empty one as before.
+   Either way nothing starts before Begin */
+function questRelease(id){
+ var run=questRun(CURP,id), d=questRunDef(run);
+ if(d&&questPickIs(d)){questPickGo(id); return;}
+ var t=run&&questRead(CURP,run), ids=null;
+ ((t&&t.pats)||[]).some(function(q){
+  if(q.kind==='address'){ids=[+String(q.id).replace(/\D/g,'')]; return !!BY[ids[0]]||(ids=null);}
+  var x=q.kind==='saboteur'&&questPickRead(CURP,q.nm);
+  if(x&&x.bite&&x.bite.ids.length){ids=x.bite.ids.slice(); return true;}
+  return false;});
+ if(ids)relOpen(ids); else setTab(TAB.QUICK);}
 function questPickGo(id){
  var run=questRun(CURP,id), d=questRunDef(run); if(!questPickIs(d))return;
  var nm=questPickNm(d), x=questPickRead(CURP,nm);
