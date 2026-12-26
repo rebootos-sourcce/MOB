@@ -114,6 +114,10 @@ PASSTHROUGH = {'product.html'}
 (here/'dist'/'cq-still.webp').write_bytes((here/'cq-still.webp').read_bytes())
 (here/'dist'/'show').mkdir(exist_ok=True)
 for f in sorted((here/'show').iterdir()): (here/'dist'/'show'/f.name).write_bytes(f.read_bytes())
+# her recorded lines, when there are any: funnel/voice/<id>.mp3
+if (here/'voice').is_dir():
+    (here/'dist'/'voice').mkdir(exist_ok=True)
+    for f in sorted((here/'voice').iterdir()): (here/'dist'/'voice'/f.name).write_bytes(f.read_bytes())
 # HER RING FOR THE SPOKEN QUESTIONS, 25 December: the app's own circle as one
 # file beside the quiz, loaded only behind ?quiz=3, after the page. Its own cut
 # of the engine, shut in a function so it cannot collide with the page's.

@@ -1573,6 +1573,7 @@ jobs:
           cp funnel/dist/cq-still.webp deploy/
           cp funnel/dist/ring.js deploy/
           cp -r funnel/dist/show deploy/
+          if [ -d funnel/dist/voice ]; then cp -r funnel/dist/voice deploy/; fi
           # THE SLIM BUILD IS WHAT SHIPS, 20 December. source.html is the build
           # with every comment in it, 10.98 MB; BUILD.sh writes atuned-slim.html
           # beside it with only the comments taken out (tools/slim.py), 6.44 MB,
