@@ -125,7 +125,7 @@ const SIGHT=[
  {k:'torus', nm:'the torus', need:'two', layer:false,
   what:'The torus round your figure: the field your seven points bend.'},
  {k:'aura', nm:'the auric field', need:'three', layer:false,
-  what:'The auric field round your figure: the colour your open points give off.'},
+  what:'The auric field round your figure: the color your open points give off.'},
  {k:'ebody', nm:'the energy body', need:'four', layer:false,
   what:'The energy body: your figure as points of light, dense where you carry charge.'}];
 /* the rows a person can be told about: the table less any with no surface */
@@ -195,7 +195,7 @@ const PLANS=[
     its tooltip (ui/paywall.js's pwCard), so this is still the one place the
     sentence lives. */
  {k:'four',  nm:'Practitioner', own:true, per:'month', grant:1200, lead:true, built:false,
-  d:'Everything in tier three, plus cohorts, which open soon. A cohort is a group of people you lead. You will see their analytics, the charts of how each of them moves. You will create recipes for them, sets of habits and rituals to practise, and set up their protocol, the practices each of them works through.'}];
+  d:'Everything in tier three, plus cohorts, which open soon. A cohort is a group of people you lead. You will see their analytics, the charts of how each of them moves. You will create recipes for them, sets of habits and rituals to practice, and set up their protocol, the practices each of them works through.'}];
 /* no prototype, so a plan.tier of "constructor" off a record names no tier
    rather than Object's own function, which the boundary read as a tier and
    kept (validateProfile, engine/schema.js) */

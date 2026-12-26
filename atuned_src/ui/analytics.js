@@ -848,7 +848,7 @@ function anaAxisCard(r,nm){
   [unp('installed','Installed'),crBadge(c.seat,pct('installed',iv)||0,{size:'md',raw:fmtPct('installed',iv),title:c.opp+' installed'})],
   ['Fetters',anaN(own.length)]]);
  h+='<p class="ad-p">'+unpSay('axis')+' Held is how much '+c.nm.toLowerCase()+' is stored. Installed is how much '
-  +c.opp.toLowerCase()+' is in place. Coherence is the centre of this axis, not either end. It runs through <b>'
+  +c.opp.toLowerCase()+' is in place. Coherence is the center of this axis, not either end. It runs through <b>'
   +anaPl(own.length,'fetter','fetters')+'</b>. '+anaHeldSay(own)+'</p>';
  h+='<div class="pm-eye">Its fetters</div>'+anaAddrRows(own,10);
  h+='<div class="pm-eye" style="margin-top:12px">By point</div>'+anaBySeat(own);

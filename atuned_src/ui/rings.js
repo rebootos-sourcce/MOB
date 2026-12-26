@@ -147,7 +147,7 @@ const FLAYS=[
  {k:'chains',nm:'Chains',d:frCirc(5.4,18.6,1.6)+frCirc(11,13,2.3)+frCirc(17.4,6.6,3)+'M6.6 17.4l2.8-2.8M12.7 11.3l2.6-2.6',
   tip:'How a pattern compounds: complex, hyper complex, super complex, inward.'},
  {k:'laws',nm:'Laws',d:frCirc(12,12,2.4)+frTicks(7,5.2,10,[1,.6,.9,.45,.8,.55,.95]),
-  tip:'The twenty one laws, set by point. Their sum is the number at the centre.'},
+  tip:'The twenty one laws, set by point. Their sum is the number at the center.'},
  {k:'gates',nm:'Gates',d:frCirc(12,12,3.1)+'M12 8.9V3.6M9.6 6L12 3.6 14.4 6M12 15.1v5.3',
   tip:'The six gates round the core. Each higher gate sits across from the lower one it stands against.'},
  {sep:true},

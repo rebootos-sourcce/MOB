@@ -96,7 +96,7 @@ async function screen() {
   g('THE DOOR');
   let p = await open(1600, 1000);
   await p.evaluate(() => { pNew('Empty'); }); await door(p); let a = await at(p);
-  ok(!a.open && /Tell a story first/.test(a.st) && await p.evaluate(() => S.tab === TAB.STORY), 'a record that holds nothing goes to the Story and says so: ' + J(a.st));
+  ok(!a.open && /^Morning reads from a story you keep\. Tell me one/.test(a.st) && await p.evaluate(() => S.tab === TAB.STORY), 'a record that holds nothing goes to the Story and says so: ' + J(a.st));
   const n = await own(p); await door(p); a = await at(p);
   ok(n > 1 && a.open && a.morn && a.ph === 'welcome' && a.min === 5, 'one press on the Ritual page opens the morning, on five minutes: ' + J(a));
   ok(await p.evaluate(() => { const t = document.getElementById('rel').innerText; return /Morning/.test(t) && /\d new|\d repeat/.test(t) && !!document.querySelector('#rel .morn [data-tip*="patterns from your allowance"]'); }), 'it names what will be released and how much of it is new, with its meaning on the word');

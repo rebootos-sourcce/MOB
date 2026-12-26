@@ -890,7 +890,7 @@ function ritSuccessHtml(st){
   +'<div class="rv-key" aria-hidden="true"><span><i class="rv-k-cube"></i>Kept</span><span><i class="rv-k-cmiss"></i>Missed</span>'
   +'<span><i class="rv-k-pre"></i>Before your record</span></div>';
  return '<section class="rv-sec rv-c rv-c-ana rv-loopw"><div class="rv-hd"><span class="rv-h">Success over time</span>'+sel+'</div>'
-  +'<p class="rv-mean">What you kept, over the span you pick. A solid square is a day you kept a ritual, in the colour of its point; an outline is planned; dashed is missed. A mark on a day is one you earned that day. Every figure is a count of days, never a grade.</p>'
+  +'<p class="rv-mean">What you kept, over the span you pick. A solid square is a day you kept a ritual, in the color of its point; an outline is planned; dashed is missed. A mark on a day is one you earned that day. Every figure is a count of days, never a grade.</p>'
   +note+grid+bars+'</section>';}
 
 function ritCalCss(){

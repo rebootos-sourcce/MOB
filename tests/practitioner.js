@@ -119,7 +119,7 @@ ok(rows.length>=10,'at least ten example people listed, got '+rows.length);
 ok(rows.every(r=>!/not built yet/i.test(r.t)),'no row reads "not built yet"');
 ok(rows.some(r=>/Wren/.test(r.t)),'Wren is in the list');
 ok(rows.every(r=>/^\d{1,3}$/.test(r.num)),'every row carries a coherence number, no percent sign, '+JSON.stringify(rows.map(r=>r.num)));
-ok(rows.every(r=>/^(practised (today|yesterday|\d+ days ago)|no practice in three weeks)$/.test(r.val)),
+ok(rows.every(r=>/^(practiced (today|yesterday|\d+ days ago)|no practice in three weeks)$/.test(r.val)),
  'every row says when a day was last kept, off the record, '+JSON.stringify(rows.map(r=>r.val)));
 ok(rows.every(r=>!/severe|moderate|mild|mastery|embodied|oscillating|contracted/i.test(r.val)),'no row prints a tier word');
 
@@ -248,7 +248,7 @@ const figs=await p.evaluate(()=>{var R=pracEx(PEOPLE[PRAC_SEL]);
   say:(document.querySelector('#prrail .pr-say')||{}).textContent||''};});
 ok(JSON.stringify(figs.v)===JSON.stringify(figs.want),'streak, kept and missed are counted off the record\'s own days, '+JSON.stringify(figs));
 ok(figs.cells===figs.days&&figs.days===21,'one cell a day for the window, got '+figs.cells);
-ok(/Diane has said yes to/.test(figs.say)&&/Practised on \d+ days? in the last three weeks/.test(figs.say),'the plain words name what was said yes to and the days kept, got "'+figs.say+'"');
+ok(/Diane has said yes to/.test(figs.say)&&/Practiced on \d+ days? in the last three weeks/.test(figs.say),'the plain words name what was said yes to and the days kept, got "'+figs.say+'"');
 ok(!/%|\b\d+ ?\/ ?\d+\b|\bscore\b|waiting for an answer|turned down/i.test(figs.say),'the plain words print no percent, no score, nothing unanswered or declined');
 /* every kind of press this page still exposes opens its own drill in
    Selection, named for the client. "seat:" has no element on the page any
@@ -620,7 +620,7 @@ for(const z of [['Pacific/Auckland','2026-03-10T20:00:00Z','2026-03-11'],['Pacif
   await ctx.close();
   ok(t.ex===z[2]&&t.n===21&&t.num===String(+z[2].slice(8)),z[0]+': the last of 21 days is today, '+JSON.stringify(t));
   ok(t.live===z[2],z[0]+': a real client\'s published days end today too, got '+t.live);
-  ok(t.st==='scheduled'&&/st-scheduled/.test(t.cls)&&t.since==='practised today',z[0]+': today shows its own mark, not marked yet where there is none, '+JSON.stringify([t.st,t.since]));});}
+  ok(t.st==='scheduled'&&/st-scheduled/.test(t.cls)&&t.since==='practiced today',z[0]+': today shows its own mark, not marked yet where there is none, '+JSON.stringify([t.st,t.since]));});}
 
 console.log('\n=== slice 2: notes, groups, a set time and drafts, on worked examples, on this device ===');
 await run('slice 2 examples',async()=>{

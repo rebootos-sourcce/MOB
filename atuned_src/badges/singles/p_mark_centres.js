@@ -9,4 +9,4 @@ function shape(k){var i,d,x,y,a;
  B(0,0,44,W);
 }
 function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
-pic('mark:centres',{nm:'All seven centres',col:COL,code:'M19',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
+pic('mark:centres',{nm:'All seven centers',col:COL,code:'M19',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();

@@ -229,7 +229,7 @@ function ritSugHtml(st){
   /* the law card's source is named only while there is one, so the line is
      never true of a card that is not on the list */
   +'<p class="rv-mean">Read from your story, your avatar\'s stories'+(law?', the places you hold the most charge and the laws your intake has not measured. ':' and the places you hold the most charge. ')
-  +'Each is the practice that point calls for at the charge you carry now. Its colour is its kind. Drag one onto a day to set it once.</p>'+undo+body+foot+'</div>'+saved;}
+  +'Each is the practice that point calls for at the charge you carry now. Its color is its kind. Drag one onto a day to set it once.</p>'+undo+body+foot+'</div>'+saved;}
 /* ---------------- ritual to avatar ----------------
    ROUND QS made this card a picture first. His words: "everything like the
    rest of the app has to be visually symbolic ... more show less tell if you

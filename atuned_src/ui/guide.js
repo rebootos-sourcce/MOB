@@ -135,7 +135,7 @@ var GUIDE={
     guides are one, and the rows of the hidden left rail left with it. */
  dashboard:{nm:'Journal', rows:[
   {q:'#stuni', ic:'circle', nm:'Reading circle',
-   say:'Seven rings, root at the centre and crown outside. Each dot is a body address, brighter where it holds more charge.'},
+   say:'Seven rings, root at the center and crown outside. Each dot is a body address, brighter where it holds more charge.'},
   {q:'.st-glow', ic:'talk', nm:'Talk',
    say:'Press the circle to speak your story instead of typing it. Press it again to stop.'},
   {q:'#sttype', ic:'words', nm:'Write',
@@ -197,7 +197,7 @@ var GUIDE={
     none on this page (BUILD_STATUS item 12, question 4). */
  rit:{nm:'Ritual', rows:[
   {q:'#flowleft .r9-cq', ic:'chart', nm:'CQ',
-   say:'Your coherence. It colours the room behind your week.'},
+   say:'Your coherence. It colors the room behind your week.'},
   {q:'#ritnew', ic:'plus', nm:'New ritual',
    say:'Name a ritual, pick its kind, its days, its time, how long and where, and add it to your week.'},
   {q:'#flowleft .r9-sec[aria-label="Rituals"]', ic:'list', nm:'Rituals',
@@ -211,7 +211,7 @@ var GUIDE={
   {q:'#rit .r9-tiles', ic:'tiles', nm:'Challenge levels',
    say:'Each challenge is five levels over 63 kept days. A level lights when its days are kept.'},
   {q:'#rit .r9-grid', ic:'week', nm:'Week',
-   say:'A column a day, Sunday to Saturday. Each block is one thing to do, coloured by its kind.'},
+   say:'A column a day, Sunday to Saturday. Each block is one thing to do, colored by its kind.'},
   {q:'#flowside .r9-acs', ic:'run', nm:'Streak and missed',
    say:'Days in a row with a ritual marked done, and days missed in the last thirty.'},
   {q:'#flowside .r9-bxs', ic:'archive', nm:'Last 30 days',
@@ -240,7 +240,7 @@ var GUIDE={
   {q:'#rdrill .cone-read', ic:'acc', nm:'Coherence',
    say:'Your coherence, read in plain words.'},
   {q:'#rdrill .cone-rec', ic:'run', nm:'The record',
-   say:'Days in a row you practised, and where today stands.'},
+   say:'Days in a row you practiced, and where today stands.'},
   {q:'#cngraph', ic:'chart', nm:'Coherence over time',
    say:'Your coherence by day, week, month, quarter, year or five years.'},
   GD_LEFT].concat(GD_RAIL)},

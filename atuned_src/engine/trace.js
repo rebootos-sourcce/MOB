@@ -1594,7 +1594,7 @@ function traceFromRecord(p,intents,reading,o){
   var src=older?'inferred':'observed';
   var ek=node('practice_event',id,src,{at:typeof x.done==='string'?x.done:null});
   if(ek)edge(rk,'produces',ek,src,{derived:true,
-   why:older?'saved before planned and practised were split; ledgerRead counts it practised and nothing recorded it'
+   why:older?'saved before planned and practiced were split; ledgerRead counts it practiced and nothing recorded it'
     :'marked done'});});
 
  /* THE CHAIN, read off the reading handed in, and only then. A reading

@@ -1239,7 +1239,7 @@ function badgeArtist(){
   B(0,0,44,W);
  }
  function art(u,t){shape(io(rm(u,0,.6))||0);var z=rm(u,.55,1);HK.ring7(z,0,0,450,-1.5708+.2*w(1));if(!HK.sm()&&!HK.ghost()&&z>0)dot(0,-450,9,W,z,4);}
- pic('mark:centres',{nm:'All seven centres',col:COL,code:'M19',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
+ pic('mark:centres',{nm:'All seven centers',col:COL,code:'M19',single:1,ghost:1,draw:function(v){HK.one(v,COL,art);},hero:function(){return [-99,-99,0];}});})();
  };
  MAKE['mark:days14']=function(){
  /* mark days14: Fourteen days. Practice family, step 3. */
@@ -2557,7 +2557,7 @@ BADGEART.lazy('mark:back','Came back',function(){return badgeArtistOnce()('mark:
 BADGEART.lazy('mark:body1','First point embodied',function(){return badgeArtistOnce()('mark:body1','First point embodied');});
 BADGEART.lazy('mark:body3','Three points embodied',function(){return badgeArtistOnce()('mark:body3','Three points embodied');});
 BADGEART.lazy('mark:body7','Every point embodied',function(){return badgeArtistOnce()('mark:body7','Every point embodied');});
-BADGEART.lazy('mark:centres','All seven centres',function(){return badgeArtistOnce()('mark:centres','All seven centres');});
+BADGEART.lazy('mark:centres','All seven centers',function(){return badgeArtistOnce()('mark:centres','All seven centers');});
 BADGEART.lazy('mark:days14','Fourteen days',function(){return badgeArtistOnce()('mark:days14','Fourteen days');});
 BADGEART.lazy('mark:days3','Three days',function(){return badgeArtistOnce()('mark:days3','Three days');});
 BADGEART.lazy('mark:days60','Sixty days',function(){return badgeArtistOnce()('mark:days60','Sixty days');});

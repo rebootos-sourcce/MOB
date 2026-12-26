@@ -390,12 +390,11 @@ function impStoryPlan(ents){
   sets[take.map(function(x){return x.n.i;}).sort().join(',')]=1;
   it.pick=take.map(function(x){return x.n;});});
  return items.filter(function(it){return it.pick.length;});}
-/* A LINE, in his form. The table is engine data (RELEASE_SAY, engine/data/cards.js); {t} is this or that, alternating
-   down the list; a pattern with no entry is "I'm releasing <name> around this." with God kept capital. */
-function impSayLine(n,t){
- var name=impPlain(n.k), f=(typeof RELEASE_SAY!=='undefined'&&RELEASE_SAY[n.k])||null;
- if(!f)f='I\u2019m releasing '+name.toLowerCase().replace(/\bgod\b/g,'God')+' around {t}.';
- return f.replace('{t}',t);}
+/* WHAT A CHIP UNDER THEIR OWN SENTENCE SAYS, 26 December. It was rule 323's sentence in their voice, and a
+   person who had written that they were yelled at read "I'm prideful around that" under it. The pattern
+   is the engine's guess, so it is offered as something to release and never said back as theirs. {t} is
+   still this or that down the list, and God keeps its capital. */
+function impSayLine(n,t){return 'Release '+impPlain(n.k).toLowerCase().replace(/\bgod\b/g,'God')+' around '+t+'.';}
 /* THE QUEUE IS NEVER EMPTY. The first time this page opens for a record, and only if nothing is picked, the
    release column is seeded with the three addresses the Release button itself would take (relQueueOf, the heaviest
    holding something): the same engine picks the Hub view offers. A person's own choices after that are theirs, and
