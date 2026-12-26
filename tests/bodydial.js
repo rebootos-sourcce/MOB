@@ -75,7 +75,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  const point=(pg,kind)=>pg.evaluate(kind=>{BM.sv.scrollIntoView({block:'center'});const s=BM.sv.getBoundingClientRect(), D=BodyDial.live[BodyDial.open];
   const i=D.items.find(x=>x.kind===kind); return i?{x:s.left+i.x,y:s.top+i.y,name:i.name,id:i.id}:null;},kind);
 
- for(const [W,H] of [[1920,1000],[1366,768],[390,844]]){
+ for(const [W,H] of [[1920,1000],[1366,768],[390,844],[360,780]]){
   const tag=W+'x'+H+': ';
   const {ctx,pg,errs}=await open(W,H,'reduce');
   let m=null;
@@ -139,15 +139,27 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    return {ok:r.rows===22&&r.n===22&&r.pills>20&&!r.hit.length&&r.groin,got:r};});
   /* BD9, 26 December, owner ruling: "Take another pass at refining the nodes. There's a couple spots look like that are off." It held
      address 37 alone; it holds every point now, on both figures */
-  if(W===1920)await check('BD9: '+tag+'every pair mirrors, the middle line is straight, no two circles below the collar touch, none far from its place',async()=>{
-   const q=await pg.evaluate(()=>{const z=BM.pan[0].z0, uneven=[], off=[], touch=[], far=[]; let pairs=0;
+  if(W===1920||W<700)await check('BD9: '+tag+'every pair mirrors, the middle line is straight, no two circles below the collar touch, none far from its place',async()=>{
+   const q=await pg.evaluate(()=>{const z=BM.pan[0].z0, uneven=[], off=[], touch=[], far=[]; let pairs=0, head=99;
     [0,1].forEach(v=>{const L=BMG.places.filter(p=>bmSolidOn(p,v)).map(p=>{const a=bmAt(p,v);return {p,id:p.ids.join('/'),x:(a[0]-50)*z,y:a[1]*z,r:bmNodeR(p),far:Math.hypot(a[0]-(v?100-p.x:p.x),a[1]-p.y)*z};});
      L.forEach((a,i)=>{const t=L.filter(b=>b!==a&&b.p.ids===a.p.ids)[0];
       if(t){pairs++; if(Math.abs(a.x+t.x)>.3||Math.abs(a.y-t.y)>.3)uneven.push(a.id);} else if(Math.abs(a.x)<2&&Math.abs(a.x)>.3)off.push(a.id);
       if(a.far>8.1)far.push(a.id);
-      L.slice(i+1).forEach(b=>{if(!(a.p.sm&&b.p.sm)&&Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r)touch.push(a.id+' on '+b.id);});});});
-    return {pairs,uneven,off,touch,far};});
-   return {ok:q.pairs>=60&&!q.uneven.length&&!q.off.length&&!q.touch.length&&!q.far.length,got:q};});
+      L.slice(i+1).forEach(b=>{if(a.p.sm&&b.p.sm)head=Math.min(head,Math.hypot(a.x-b.x,a.y-b.y)); if(!(a.p.sm&&b.p.sm)&&Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r)touch.push(a.id+' on '+b.id);});});});
+    return {pairs,uneven,off,touch,far,head:+head.toFixed(2)};});
+   return {ok:q.pairs>=60&&!q.uneven.length&&!q.off.length&&!q.touch.length&&!q.far.length&&q.head>=4,got:q};});
+  /* BD11, 26 December: on a phone the seven left the figure for the margin column, and step out while a dial is open */
+  if(W<700)await check('BD11: '+tag+'the seats stand beside the figure, off the points, and step out for the dial',async()=>{
+   const read=()=>pg.evaluate(()=>{const w=document.querySelector('#emap .pm-well').getBoundingClientRect(), v=0, k=document.querySelector('#bmseatp');
+    const B=[...k.querySelectorAll('.bm-spb')].map(b=>{const r=b.getBoundingClientRect();return [r.left-w.left,r.top-w.top,r.width,r.height];});
+    const under=BMG.places.filter(p=>bmSolidOn(p,v)).filter(p=>{const a=bmAt(p,v),s=bmW2S(a[0],a[1]);
+      return B.some(c=>s[0]>c[0]&&s[0]<c[0]+c[2]&&s[1]>c[1]&&s[1]<c[1]+c[3]);}).length;
+    const C=BM.cv.getContext('2d'), ink=B.filter(c=>C.getImageData(Math.round((c[0]+22)*BM.dpr),Math.round((c[1]+9)*BM.dpr),1,1).data[3]>200).length;
+    return {n:B.length,small:B.filter(c=>c[2]<44||c[3]<44).length,under,ink,shown:getComputedStyle(k).visibility};});
+   const a=await read();
+   await pg.evaluate(()=>bmDialOpen('front:Chest')); await pg.waitForTimeout(400); const b=await read();
+   await pg.evaluate(()=>bmDialClose()); await pg.waitForTimeout(400); const c=await read();
+   return {ok:a.n===7&&!a.small&&!a.under&&a.ink===7&&b.shown==='hidden'&&b.ink===0&&c.shown==='visible'&&c.ink===7,got:{a,b,c}};});
   ok(!errs.length,'BD10: '+tag+'no page errors '+errs.slice(0,3).join(' | '));
   await ctx.close();}
  await check('BD7: the springs move: still on the way at 60 ms, there at 200, settled by 600',async()=>{

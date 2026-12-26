@@ -1,6 +1,13 @@
 # What's running
 
-## 26 December, 00:30 UTC. The newest note, and it wins over every one below
+## 26 December, 01:20 UTC. The newest note, and it wins over every one below
+
+- **Published:** Liberation and five levels on Achievements. New pop-ups on Compass, Field and Body. Ask CQ what to work on, and she picks one saboteur and says why.
+- **Being built:** badge banners three across, the owner's pick. The other thirteen challenge badges. The yes that starts a quest. The spoken questions.
+- **Drawn:** all 14 challenge badges, all 33 saboteurs, and the 20 to 80 show.
+- **Next:** the same pop-up on the other pages, then the universal laws as one moving story.
+
+## 26 December, 00:30 UTC. Older than the note above, which wins
 
 - **Live and seen:** on the Compass, solid red and green cards, limbo from 40 to 60, and a side quest pocket. The Compass background matches the Body page. A new account from the quiz gets a true Summary. Saying bank in Quick keeps a line.
 - **Being built:** five levels and moving badges on Achievements, Liberation first. Page pop-ups that point at the real page. The questions spoken with CQ, still hidden.
@@ -10,6 +17,7 @@
 
 **273 of 301 lines done, 90 percent. MVP 100, KPI 100.**
 
+- **Quests, step 3:** CQ asks "Do you want to do that, now or later?" A quest you keep shows in the ritual with Run now.
 - **Quests, step 2:** ask CQ "What should I work on?" and she names one saboteur and why.
 - **Quests, step 1:** a heavier story can no longer award Integrated, and a release run from Quick now counts toward it.
 - **Fixed and live:** the compass follows your profile. CQ stays still when you press its buttons, and the atmosphere is back. Each page has a pop-up. Quick sets you up before the first line, and Begin says why. Body wires and marks are back, and points moved to where their names say. Reward sounds play.

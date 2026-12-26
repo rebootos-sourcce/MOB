@@ -138,29 +138,30 @@ function pracLiveActive(){return pracLiveGrants().filter(function(g){return g.st
 /* P4, one client. Summary always; Body and Field read locked while the
    client has not switched them on, and no button that asks. */
 function plSnapOf(gid){return PL.snap[gid]||null;}
+function plReadSnap(gid){
+ return plCall('GET','/v1/prac/grants/'+encodeURIComponent(gid)+'/snapshot').then(function(r){
+  if(!r.ok||!r.body){PL.snap[gid]={err:plWhy(r)}; return;}
+  var s=r.body.snapshot;
+  if(s){var e=pracShareCheck(s); if(e.length){PL.snap[gid]={err:'The snapshot did not read: '+e.join('; ')+'.'}; return;}}
+  /* a reading sent before 25 December still names its places; with Body off
+     they are not this practitioner's to read, so they are dropped here too */
+  if(s&&s.sum&&!(r.body.grant&&r.body.grant.sight&&r.body.grant.sight.body))pracShareSeven(s.sum);
+  PL.snap[gid]={snap:s, grant:r.body.grant};});}
+/* THE LIST READS DAYS, so every live client who shares Field is read once when
+   the page draws, not only the one who is open. */
+var PL_ASKED={};
+function plEnsureSnaps(){
+ pracLiveActive().forEach(function(g){
+  if(!g.sight.field||PL.snap[g.id]||PL_ASKED[g.id])return;
+  PL_ASKED[g.id]=true;
+  plReadSnap(g.id).then(function(){PL_ASKED[g.id]=false; plRepaint();});});}
 function plOpen(gid,keep){
  PL.sel=gid; PL.write=false; renderPrac();
  return Promise.all([
-  plCall('GET','/v1/prac/grants/'+encodeURIComponent(gid)+'/snapshot').then(function(r){
-   if(!r.ok||!r.body){PL.snap[gid]={err:plWhy(r)}; return;}
-   var s=r.body.snapshot;
-   if(s){var e=pracShareCheck(s); if(e.length){PL.snap[gid]={err:'The snapshot did not read: '+e.join('; ')+'.'}; return;}}
-   /* a reading sent before 25 December still names its places; with Body off
-      they are not this practitioner's to read, so they are dropped here too */
-   if(s&&s.sum&&!(r.body.grant&&r.body.grant.sight&&r.body.grant.sight.body))pracShareSeven(s.sum);
-   PL.snap[gid]={snap:s, grant:r.body.grant};}),
+  plReadSnap(gid),
   plCall('GET','/v1/prac/grants/'+encodeURIComponent(gid)+'/proposals').then(function(r){
    PL.props[gid]=(r.ok&&r.body)?r.body.proposals:{err:plWhy(r)};})
  ]).then(function(){if(PL.sel===gid)renderPrac();});}
-/* A READ ONLY COPY OF A CARD. The cards this draws are the example page's
-   own bare bodies (pracFigsBody, pracDaysBody, pracPatsBody, ui/practitioner.
-   js), and every figure in them is normally a press that opens a drill on
-   PEOPLE[PRAC_SEL]. A live client is not a row of PEOPLE, so each press
-   would be a control that does nothing, which is the one thing a control
-   here may not be. The press is taken off, the markup is otherwise theirs. */
-function plRO(h){
- return '<div class="pl-ro">'+String(h).replace(/<button type="button" class="([^"]*)" data-pr[a-z]+="[^"]*"([^>]*)>/g,'<div class="$1"$2>')
-  .replace(/<\/button>/g,'</div>')+'</div>';}
 function plFieldR(f){return {loop:{patterns:f.loop.patterns, confirmed:f.loop.confirmed, unanswered:f.loop.unanswered,
  declined:f.loop.declined, practice:{events:f.loop.practised}, misses:f.loop.misses}, days:f.days};}
 
@@ -170,7 +171,7 @@ function plFieldR(f){return {loop:{patterns:f.loop.patterns, confirmed:f.loop.co
    [Phase 1], replacing the ring card, the Body card and the Summary/Body/
    Field tab switcher this file used to carry on its own page (plDetail):
    the figure is now the one reading, built the same way the example's is
-   (ui/practitioner.js, pracFig), off a {i,sq} list this function resolves.
+   (ui/pracbody.js), off a {i,sq} list this function resolves.
 
    THE RESOLUTION IS NAMED, NOT HIDDEN. What a client's device shares for
    Body is {k,b,n,sq} rows with no address index (engine/pracshare.js,
@@ -248,51 +249,21 @@ function plCentreData(g){
  if(!g.sight.body)return {nm:plNameOf(g), unread:true,
   sub2:'Body is not shared. '+esc(plNameOf(g))+' can turn it on, on their own device.', carry:[], tags:tags};
  if(!o.snap.body)return {nm:plNameOf(g), unread:true, sub2:'Shared, and not published yet at the new setting.', carry:[], tags:tags};
- return {nm:plNameOf(g), unread:false, carry:plLiveCarry(g.id), tags:tags};}
+ return {nm:plNameOf(g), unread:false, carry:plLiveCarry(g.id), sum:o.snap.sum, id:'g:'+g.id, tags:tags};}
+/* what was published ends on the day it was published. The days since are the
+   practitioner's to show: not marked yet where a shared ritual is running,
+   nothing planned where none is */
+function plDaysToToday(field){
+ var days=(field&&field.days)||[]; if(!days.length)return days;
+ var today=pracDay(Date.now()), last=Math.round(Date.parse(days[days.length-1].day)/DAY_MS), out=days.slice();
+ var running=((field&&field.plans)||[]).some(function(p){return p.active;});
+ for(var n=last+1;n<=today;n++)out.push({day:new Date(n*DAY_MS).toISOString().slice(0,10), status:running?'scheduled':'none'});
+ return out.slice(-21);}
 
 /* ============================================================
-   "WHAT IS RUNNING", FOR A LIVE CLIENT, round [Phase 1] point 8: the same
-   plain-words, figures, days and patterns cards the example page already
-   draws (ui/practitioner.js), read only, when Field is shared; a bare
-   "Field, not shared" row when it is not, which is the value CLAUDE.md's
-   own "symbol first" rule asks for rather than a sentence explaining why;
-   and, for a client sharing Summary alone, the top addresses at or above
-   the display line as pressable rows, because that much is always true of
-   a live connection and a blank card would read as broken rather than
-   simply not asked for yet. Rituals, running and sent, follow underneath,
-   and the writer (P5, already built, pre-dating this rebuild) stays
-   reachable at the foot: Phase 2's own new proposal buttons are a
-   different, not-yet-built control and this is not one of them.
-   ============================================================ */
-function plRunHtml(g){
- var nm=plNameOf(g), o=plSnapOf(g.id);
- if(!o)return '<p class="pr-empty">Reading.</p>';
- if(o.err)return '<p class="pr-empty">'+esc(o.err)+'</p>';
- if(!o.snap)return '<p class="pr-empty">'+esc(nm)+'’s device has not published a reading yet.</p>';
- var s=o.snap, out='';
- if(g.sight.field&&s.field){
-  var R=plFieldR(s.field);
-  out='<div class="pr-run-sub">In plain words</div><div class="pr-say">'
-   +pracSay({nm:nm},R).map(function(t){return '<p>'+t+'</p>';}).join('')+'</div>'
-   +'<div class="pr-run-sub">Patterns and practice</div>'+plRO(pracFigsBody(R))
-   +'<div class="pr-run-sub">Practice, the last '+PRAC_WINDOW_WORD+'</div>'+plRO(pracDaysBody(R))
-   +'<div class="pr-run-sub">Patterns</div>'+plRO(pracPatsBody(R));}
- else if(g.sight.field)out='<div class="pr-run-sub">Field</div><p class="pr-empty">Shared, and not published yet at the new setting.</p>';
- else{
-  out='<div class="pr-run-sub">Field</div><p class="pr-empty">Field, not shared</p>';
-  /* a nameless row is one of the seven points, shared with Body off */
-  var loaded=((s.sum&&s.sum.loaded)||[]).filter(function(a){return a.k!==a.b;});
-  if(loaded.length)out+='<div class="pr-run-sub">Heaviest</div><div class="pr-pats">'+loaded.slice(0,4).map(function(a){
-   var i=plAddrIdxOf(a); return pracRowBtn(i!=null?'addr:'+i:'addr:-1',a.k,a.b);}).join('')+'</div>';}
- out+=plRitBody(g,nm,s);
- return out;}
-/* P5. What the client is running, when Field is shared, the rituals sent,
-   and a writer. The writer is this page's own: the Ritual page's builder
-   (ritBuildHtml) writes into the practitioner's own RIT state, and a ritual
-   drafted for somebody else must never land in your own builder. Built
-   before this rebuild and relocated here (#prrun) rather than rebuilt: the
-   new "Add a ritual" control the full redesign names is a different,
-   not-yet-built proposal flow (Phase 2), and this is the existing one. */
+   THE RITUALS OF A LIVE CLIENT: what they are running, when Field is shared,
+   and what was sent with its answer. Read under the wheel (ui/pracdesk.js),
+   which is the one writer now. */
 var PL_ST={sent:['Sent',RIT_IC.arrow,'It is on their Ritual page as a suggestion from you.'],
  accepted:['Accepted','<path d="M5 12.5l4.5 4.5L19 7"/>','They added it to their practice. It is theirs now.'],
  declined:['Declined',RIT_IC.x,'They said no. You see that, and nothing else about it.'],
@@ -302,8 +273,9 @@ function plStChip(st){var w=PL_ST[st]||[st,RIT_IC.minus,''];
 function plRitRow(p,tail){
  return '<div class="ac-row"><span class="ac-rl pl-rl">'+plGl(SEATGLYPH[p.band]||SEATGLYPH._,p.band?seatCol(p.band):'var(--mid)')
   +'<span>'+esc(ritName(p.steps)||p.steps.join(', '))+'<em>'+esc(ritOften(p.on))+', '+(p.tm||ritMin(p.steps))+' min'
-  +(p.why?'. “'+esc(p.why)+'”':'')+'</em></span></span>'+(tail||'')+'</div>';}
-function plRitBody(g,nm,s){
+  +(p.why?'. \u201c'+esc(p.why)+'\u201d':'')+'</em></span></span>'+(tail||'')+'</div>';}
+function plRitBody(g){
+ var o=plSnapOf(g.id), s=o&&o.snap;
  var run=(s&&s.field&&s.field.rituals)?s.field.rituals.filter(function(x){return x.active;}):null;
  var own=!g.sight.field?accRow('What they are running','shared with Field')
   :run?(run.map(function(x){return plRitRow(x);}).join('')||accRow('What they are running','nothing'))
@@ -312,23 +284,8 @@ function plRitBody(g,nm,s){
    return plRitRow({steps:x.steps||[],on:x.on,tm:x.tm,band:x.band,why:x.why},
     '<span class="pf-act">'+plStChip(p.status)+(p.status==='sent'?'<button class="btn" type="button" data-plw="'+esc(p.id)+'">Withdraw</button>':'')+'</span>');}).join('')
   :P&&P.err?accRow('Sent by you',P.err):'';
- return '<div class="pr-run-sub">Rituals</div>'+own
-  +'<div class="pr-run-sub">Sent by you</div>'+(sent||accRow('Rituals you sent','none'))
-  +plWriter(nm);}
-var PLW={k:'',on:null,tm:null,band:''};
-function plWriter(nm){
- if(!PL.write)return '<div class="ac-row ac-act"><span class="ac-rl">Written for '+esc(nm)
-  +'. It shows on their Ritual page as a suggestion from you.</span><button class="btn pri" type="button" data-pl="write">New ritual</button></div>';
- var opts=PRACTICE.map(function(p){return '<option value="'+esc(p.k)+'"'+(PLW.k===p.k?' selected':'')+'>'+esc(p.nm)+', '+p.min+' min</option>';}).join('');
- var wd=RIT_WCOL.map(function(d){var on=!!(PLW.on&&PLW.on.indexOf(d)>=0);
-  return '<button type="button" class="btn" data-plwd="'+d+'" aria-pressed="'+on+'">'+RIT_WDN[d]+'</button>';}).join('');
- return '<div class="ac-row ac-edit"><label class="ac-rl" for="plwk">Practice</label><select id="plwk"><option value="">Choose one</option>'+opts+'</select></div>'
-  +'<div class="ac-row"><span class="ac-rl">Days<em>None picked is every day</em></span><span class="pl-wd">'+wd+'</span></div>'
-  +'<div class="ac-row ac-edit"><label class="ac-rl" for="plwb">Point</label><select id="plwb"><option value="">None</option>'
-  +BANDS.map(function(b){return '<option'+(PLW.band===b?' selected':'')+'>'+esc(b)+'</option>';}).join('')+'</select></div>'
-  +'<div class="pl-why"><label class="ac-rl" for="plwy">Why, in your words</label><textarea class="pr-note-ta" id="plwy" maxlength="600"></textarea></div>'
-  +'<div class="pl-acts"><button class="btn" type="button" data-pl="discard">Discard</button>'
-  +'<button class="btn pri" type="button" data-pl="send">Send to '+esc(nm)+'</button></div>';}
+ return '<h3 class="pr-h">Running now</h3>'+own
+  +'<h3 class="pr-h">Sent by you</h3>'+(sent||accRow('Rituals you sent','none'));}
 
 /* THE INVITE SHEET, round [Phase 1] point 4: P1 and P2, a code for one
    person and the links and answers waiting on it, moved off their own rail
@@ -427,30 +384,14 @@ function plThen(b,r,ok,after){
 function pracLiveWire(){
  var lhost=$('prlist');
  if(lhost)lhost.querySelectorAll('[data-plo]').forEach(function(b){
-  b.onclick=function(){if(typeof pracDrillClear==='function')pracDrillClear(); PRAC_SEL=null; plOpen(b.getAttribute('data-plo'));};});
+  b.onclick=function(){if(typeof pracDrillClear==='function')pracDrillClear(); PRAC_SEL=null; pracDeskReset(); plOpen(b.getAttribute('data-plo'));};});
  var conn=$('prrail');
  if(conn)conn.querySelectorAll('[data-plconn]').forEach(function(b){
   b.onclick=function(){var g=pracLiveGrants().filter(function(x){return x.id===b.getAttribute('data-plconn');})[0]; if(g)plConnOpen(g);};});
- var rhost=$('prrun');
- if(rhost){
-  var w=rhost.querySelector('[data-pl="write"]'); if(w)w.onclick=function(){PL.write=true; PLW={k:'',on:null,tm:null,band:''}; renderPrac();};
-  var dz=rhost.querySelector('[data-pl="discard"]'); if(dz)dz.onclick=function(){PL.write=false; renderPrac();};
-  var wk=rhost.querySelector('#plwk'); if(wk)wk.onchange=function(){PLW.k=wk.value;};
-  var wb=rhost.querySelector('#plwb'); if(wb)wb.onchange=function(){PLW.band=wb.value;};
-  rhost.querySelectorAll('[data-plwd]').forEach(function(b){b.onclick=function(){var d=+b.getAttribute('data-plwd'), on=PLW.on||[];
-   var i=on.indexOf(d); if(i>=0)on.splice(i,1); else on.push(d); PLW.on=on.length?on.sort():null;
-   b.setAttribute('aria-pressed',i<0?'true':'false');};});
-  var sd=rhost.querySelector('[data-pl="send"]');
-  if(sd)sd.onclick=function(){
-   var p={steps:PLW.k?[PLW.k]:[], on:PLW.on&&PLW.on.length<7?PLW.on.slice():null, tm:null, days:0, band:PLW.band||'', why:(($('plwy')||{}).value||'').trim()};
-   var e=pracPropCheck(p); if(e.length){status(PLW.k?'Not sent: '+e.join('; ')+'.':'Choose a practice first.','fail'); return;}
-   var gid=PL.sel; plBusy(sd,true);
-   plCall('POST','/v1/prac/grants/'+encodeURIComponent(gid)+'/proposals',{kind:'ritual', payload:p}).then(function(r){
-    if(r.ok)PL.write=false;
-    return plThen(sd,r,'Sent. It is on their Ritual page as a suggestion from you.',function(){return plOpen(gid,true);});});};
-  rhost.querySelectorAll('[data-plw]').forEach(function(b){b.onclick=function(){var gid=PL.sel; plBusy(b,true);
-   plCall('POST','/v1/prac/proposals/'+encodeURIComponent(b.getAttribute('data-plw'))+'/withdraw').then(function(r){
-    return plThen(b,r,'Withdrawn. It is off their Ritual page.',function(){return plOpen(gid,true);});});};});}}
+ var side=$('prrail');
+ if(side)side.querySelectorAll('[data-plw]').forEach(function(b){b.onclick=function(){var gid=PL.sel; plBusy(b,true);
+  plCall('POST','/v1/prac/proposals/'+encodeURIComponent(b.getAttribute('data-plw'))+'/withdraw').then(function(r){
+   return plThen(b,r,'Withdrawn. It is off their Ritual page.',function(){return plOpen(gid,true);});});};});}
 
 /* ============================================================
    THE CLIENT'S SIDE, C1 to C4
@@ -628,11 +569,38 @@ function pracRitWire(host){
    one per live connection, at that connection's scope. Never while the
    loaded record is a worked example: an example is not this person.
    ============================================================ */
+/* THE DAYS A PRACTITIONER READS, OFF THE RECORD THE RITUAL PAGE WRITES. This
+   published pracexDays alone, which reads practice events, and the Ritual page
+   writes rituals and plans and no events, so a person who kept every day was
+   sent three weeks of "nothing scheduled". A day a plan covered is completed
+   when every plan on it was marked, partial when some were, not marked yet
+   for the last two days, and missed before that, the engine's own three day
+   rule. A day no plan covered keeps what the events say. */
+function plDaysFor(rec){
+ var today=ritToday0(), ev=pracexDays(rec,pracWindowEnd(today)), byKey={};
+ /* each event on the local day it was for, not the UTC one */
+ ((rec&&rec.practice&&rec.practice.practice_events)||[]).forEach(function(x){
+  var n=pracDay(x.scheduled_at); if(n!==null)byKey[new Date(n*DAY_MS).toISOString().slice(0,10)]=x.status;});
+ var plans=ritPlans();
+ /* the window ends today, and today unmarked reads not marked yet */
+ return ev.map(function(d,i){
+  var back=ev.length-1-i, day=today-back, key=new Date(day*DAY_MS).toISOString().slice(0,10);
+  var cov=plans.filter(function(p){return ritCovers(p,day);});
+  var st=byKey[key]||'none';
+  if(cov.length){
+   var done=cov.filter(function(p){var e=ritEntryFor(p,day); return !!e&&ritIsDone(e.x);}).length;
+   if(done===cov.length)st='completed';
+   else if(done)st='partial';
+   else if(st==='none')st=back<=2?'scheduled':'missed';}
+  else if(st==='none'&&ritEntries(day).some(function(e){return ritIsDone(e.x);}))st='completed';
+  return {day:key, status:st};});}
 function plSnapFor(g){
  var r=compute(), L=null, days=[], plans=[];
  if(g.sight.field){
-  try{L=loopOf(CURP);}catch(e){L=null;}
-  try{days=pracexDays(CURP,new Date());}catch(e){days=[];}
+  /* only patterns said yes to leave this device: not the unanswered ones and
+     not the ones turned down */
+  try{L=pracClean(loopOf(CURP));}catch(e){L=null;}
+  try{days=plDaysFor(CURP);}catch(e){days=[];}
   try{var t=ritToday0(); plans=ritPlans().map(function(p){var o=ritPlanShape(p); o.active=ritActive(p,t); return o;});}catch(e){plans=[];}}
  var s=pracShareBuild(r,g.sight,L,days,plans); s.scope_v=g.scope_v; return s;}
 function pracPublish(force){
@@ -650,7 +618,7 @@ function pracPublish(force){
 /* SIGNING OUT TAKES THE CLIENTS WITH IT, 25 December: the lists and readings
    stayed in the page for whoever used this browser next, until a reload. */
 function pracLiveForget(){
- PL.roster=null; PL.mine=null; PL.sel=null; PL.snap={}; PL.props={}; PL.made=null; PL.held=''; PL.pubAt=0; PL.pubSig='';
+ PL.roster=null; PL.mine=null; PL.sel=null; PL.snap={}; PL_ASKED={}; PL.props={}; PL.made=null; PL.held=''; PL.pubAt=0; PL.pubSig='';
  if(PL.timer){clearInterval(PL.timer); PL.timer=null;}
  plRepaint();}
 function plRepaint(){

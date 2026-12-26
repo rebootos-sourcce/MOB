@@ -309,6 +309,10 @@ jobs:
       # on a copy, and the shared reading is put back. Node only.
       - name: what to work on
         run: node tests/questpick.js 2>&1 | tee "$RUNNER_TEMP/gates/questpick.log"
+      # 26 December: the yes. Now, later and no, the release that counts, and
+      # the record a yes writes for every saboteur. Node only.
+      - name: the yes to a quest
+        run: node tests/questyes.js 2>&1 | tee "$RUNNER_TEMP/gates/questyes.log"
       # 20 December, the performance pass: scanStory remembers its last few
       # texts so typing stops re-reading the whole entry on every keystroke.
       # The cached answer must equal the uncached one on a corpus, a caller's

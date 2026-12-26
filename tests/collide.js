@@ -508,7 +508,9 @@ for(const w of [[1600,1000],[390,844]]){
  await p.waitForTimeout(200);
  /* a figure's own ring, pressed, puts a real drill in Selection, so the
     stacked rail is measured full rather than on its own empty note */
- await p.evaluate(()=>{const r=document.querySelector('#prac .pr-fig-hit'); if(r)r.dispatchEvent(new MouseEvent('click',{bubbles:true}));});
+ /* CHANGED 25 December: the points are painted by the Body's renderer, so the
+    heaviest place in the rail opens the drill */
+ await p.evaluate(()=>{const r=document.querySelector('#prrail [data-prd^="addr:"]'); if(r)r.click();});
  await p.waitForTimeout(250);
  const r=await p.evaluate(()=>{
   const vw=innerWidth,vh=innerHeight,out={n:0,bad:[]};
@@ -516,6 +518,8 @@ for(const w of [[1600,1000],[390,844]]){
    const cs=getComputedStyle(a);if(cs.overflowX==='visible'&&cs.overflowY==='visible')continue;
    const q=a.getBoundingClientRect();if(x<q.left||x>=q.right||y<q.top||y>=q.bottom)return true;}return false;};
   document.querySelectorAll('button,a[href],input,select,textarea,[role=button]').forEach(el=>{
+   /* the drawing in the centre of the practitioner page is inert, a picture */
+   if(el.closest('#prbody'))return;
    const cs=getComputedStyle(el);if(cs.visibility==='hidden'||cs.pointerEvents==='none'||cs.display==='none')return;
    const q=el.getBoundingClientRect();if(q.width<1||q.height<1)return;
    const x=q.left+q.width/2,y=q.top+q.height/2;

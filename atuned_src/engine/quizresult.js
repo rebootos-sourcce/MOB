@@ -45,6 +45,24 @@ function qzAskOrder(){
  return at.filter(function(i){return QZ_ITEMS[i].kind==='L';})
   .sort(function(a,b){return seat(QZ_ITEMS[a].nm)-seat(QZ_ITEMS[b].nm)||SINAMES.indexOf(QZ_ITEMS[a].nm)-SINAMES.indexOf(QZ_ITEMS[b].nm);})
   .concat(at.filter(function(i){return QZ_ITEMS[i].kind!=='L';})); }
+/* WHAT THE LIGHT SUMMARY SAYS, from the answers alone: the highest law when it
+   is 7 or more, the lowest when it is 4 or less, the first asked on a tie.
+   Numbers all alike, or all in the middle, name no law. Five answers is the
+   fewest that says anything. */
+function qzLight(reads){
+ var laws=qzLaws(reads), names=qzAskOrder().map(function(i){return QZ_ITEMS[i];})
+  .filter(function(x){return x.kind==='L'&&typeof laws[x.nm]==='number';}).map(function(x){return x.nm;});
+ if(names.length<5)return [QZ_LIGHT_SAY.NONE];
+ var hi=names[0], lo=names[0];
+ names.forEach(function(n){ if(laws[n]>laws[hi])hi=n; if(laws[n]<laws[lo])lo=n; });
+ if(laws[hi]===laws[lo])return [QZ_LIGHT_SAY.FLAT];
+ var out=[];
+ if(laws[hi]>=7)out.push(QZ_LIGHT[hi][0]);
+ if(laws[lo]<=4)out.push(QZ_LIGHT[lo][1]);
+ return out.length?out:[QZ_LIGHT_SAY.MID]; }
+/* answers from the spoken quiz carry a round; the app's own intake carries none */
+function qzFromQuiz(reads){
+ return Array.isArray(reads)&&reads.some(function(r){return r&&r.sup!==true&&r.round!==null&&r.round!==undefined;}); }
 function qzCQ(reads){
  var laws=qzLaws(reads), n=0, sum=0;
  Object.keys(laws).forEach(function(k){ n++; sum+=laws[k]; });

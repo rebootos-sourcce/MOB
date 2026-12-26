@@ -31,6 +31,10 @@ he answers.
 All fourteen challenge pictures are in. The page keeps one big panel: the
 challenge pressed last, else the one the person is on.
 
+Replaced the same night: "3 side by side." Every challenge is a banner, three
+across and one on a phone, and has no second circle in its seat row. A press
+opens its card, and a finished one plays where it is. One moves at a time.
+
 
 ## Say bank to keep a line in rotation (25 December)
 
@@ -6188,6 +6192,15 @@ Quest design, slice 1. A pattern stops forming when a feeling climbs past its ra
 
 The owner asked why the three had different background colours at the same score, "when they are all derived from the same technology and number", and said yes to matching the Compass to the other two. The Compass stage takes the shared room (`envStagePaint`, `ui/envfx.js`) at the Body's full strength, and its board paints no ground of its own. The Field and the Body are unchanged. `tests/compassboard.js` B12 holds it.
 
+## The yes to a quest: now, later or no (26 December)
+
+Quest design, slice 3. The owner's words lead: "I see something here." One question, and nothing is saved until it is answered.
+
+- Now opens the release at the saboteur's places and waits for Begin. Later saves the quest, which shows in the ritual builder and on the quests page. No rests that saboteur a week, a month after a second no.
+- It is a side quest. One runs at a time; another yes is saved for later.
+- Only a release that reached the pattern counts as its day. It finishes only once the pattern stops forming.
+- With no patterns left this week she asks to save it for later.
+
 ## "What should I work on?" is answered from real releases (26 December)
 
 Quest design, slice 2. CQ names one saboteur and why, out loud. It saves nothing, starts nothing and moves no page, so a side quest stays the small branch off the road that it is.
@@ -6197,6 +6210,22 @@ Quest design, slice 2. CQ names one saboteur and why, out loud. It saves nothing
 - The bite is cut to the patterns left. With none left it is ground already opened, which is free.
 - She asks no question yet. Nothing is there to take a yes until slice 3.
 - Which saboteurs sit under each archetype is the team's draft, for the owner to correct.
+
+## Every single badge has its picture, and every opened badge says how it is earned (26 December)
+
+His words on the drawings: "These icons, I'm not certain what these are.
+They're interesting. Root sacral seal. Solar seal, heart seal. All right,
+let's run with it. Let's see what these do. The people experience it."
+
+- Saboteurs, feelings, seals and marks wear their drawn picture: still at
+  rest, one turn in the opened card when earned. Change after people use them.
+- He was not sure what the seals are, so every opened badge carries one plain
+  line, taken from what the engine checks. A seal: finish the challenges on
+  that turn of the Compass, three parts each, listed under the line. The old
+  line about teachers is gone.
+- Team pick, flagged: an eighth seal, the seven together, earned when all
+  seven seals read as earned. It is worked out on each read, stores nothing
+  and gives no points.
 
 ## What the Compass, the Field and the Body are for (26 December)
 

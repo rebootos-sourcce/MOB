@@ -61,6 +61,8 @@
 
      node tools/gates.js                  everything CI runs, in CI's order
      node tools/gates.js --fast           gates-fast only, and the floors
+     node tools/gates.js --fast --keep-going   a red step does not skip the
+                                          rest, for the nightly's headless job
      node tools/gates.js --day            what a push runs in CI until alpha:
                                           gates-fast and the day smoke set
      node tools/gates.js --jobs 4         run four matrix legs at once
@@ -367,7 +369,7 @@ async function runSteps(items, ctx) {
         note: x.timedOut ? 'killed at its ' + ctx.timeoutMin + ' minute timeout' : x.code === 0 ? '' : 'exit ' + x.code });
     }
     ctx.results.push(r); show(r, ctx.opt);
-    if (r.status !== 'pass') dead = it.name;
+    if (r.status !== 'pass' && !ctx.keepGoing) dead = it.name;
   }
   return !dead;
 }
@@ -403,7 +405,7 @@ async function runAll(P, opt) {
     const timeoutMin = typeof J.timeout === 'number' ? J.timeout : null;
     const env = Object.assign(baseEnv(P, tmp), J.env);
     console.log('--- ' + J.id + (J.report ? ', report only' : '') + (J.nightly ? ', run nightly in CI, not on a push' : '') + ' ---');
-    const sharedOk = await runSteps(J.shared, { job: J.id, report: J.report, env, tmp, timeoutMin, results, opt });
+    const sharedOk = await runSteps(J.shared, { job: J.id, report: J.report, env, tmp, timeoutMin, results, opt, keepGoing: opt.keepGoing && !J.legs });
     if (!J.legs) { if (!J.report) required.push(...floorNames(J)); continue; }
     if (!J.report) required.push(...J.legs.map(l => l.gate));
     const queue = J.legs.slice();
@@ -502,11 +504,12 @@ function listLegs(P) {
 function readStdin() { return fs.readFileSync(0, 'utf8'); }
 
 async function main(argv) {
-  const opt = { fast: false, day: false, jobs: 1, keep: null, verbose: false, plan: false, json: false, list: false, workflowFile: null, workflowJson: null };
+  const opt = { fast: false, day: false, jobs: 1, keep: null, verbose: false, plan: false, json: false, list: false, keepGoing: false, workflowFile: null, workflowJson: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--fast') opt.fast = true;
     else if (a === '--day') opt.day = true;
+    else if (a === '--keep-going') opt.keepGoing = true;
     else if (a === '--jobs') { opt.jobs = parseInt(argv[++i], 10); if (!(opt.jobs >= 1)) { console.log('FAIL --jobs takes a whole number above zero'); return 2; } }
     else if (a === '--keep') opt.keep = argv[++i];
     else if (a === '--verbose') opt.verbose = true;

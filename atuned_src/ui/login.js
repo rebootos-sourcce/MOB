@@ -386,8 +386,11 @@ function loginGo(){ loginSubmit('signin'); }
 function loginDashOverride(){
  if(typeof RECORD_LINK_LANDED==='undefined'||!RECORD_LINK_LANDED)return false;
  RECORD_LINK_LANDED=false;
- if(typeof setTab==='function')setTab(TAB.STORY);
- if(typeof STV!=='undefined')STV.dash=true;
+ /* THE SPOKEN QUIZ ENDS ON THE COMPLETE SUMMARY, 25 December: "Get your
+    complete summary" is what the button before this one promised. */
+ var quiz=typeof CURP!=='undefined'&&CURP&&CURP.intake&&qzFromQuiz(CURP.intake.reads);
+ if(typeof setTab==='function')setTab(quiz?TAB.SUMMARY:TAB.STORY);
+ if(!quiz&&typeof STV!=='undefined')STV.dash=true;
  if(typeof render==='function')render();
  return true;}
 function loginSubmit(route){

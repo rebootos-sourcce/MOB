@@ -2235,6 +2235,8 @@ var of = xwStationKeys().filter(function (k) { var q = POLE_UNLOCK[k]; return q 
 out.push({ id: 'seal:' + b, label: 'legacy mark', kind: 'seal', nm: b + ' seal', seat: b, recipe: null,
 gate: { kind: 'seal', of: of }, src: 'clSvg band seal' });
 });
+out.push({ id: 'seal:all', label: 'legacy mark', kind: 'seal', nm: 'Seven seals', seat: null, recipe: null,
+gate: { kind: 'seals', of: BANDS.map(function (b) { return 'seal:' + b; }) }, src: 'the seven band seals' });
 if (typeof SABDEF !== 'undefined')
 Object.keys(SABDEF).forEach(function (k) {
 out.push({ id: xwSabId(k), label: 'challenge', kind: 'saboteur', nm: k, seat: null, recipe: null,
@@ -2657,6 +2659,37 @@ stays: ['As a kid, it\'s the night before your birthday. Picturing it now, how l
 'As a kid, it\'s the night before your birthday. How long does it stay with you now?']
 } }
 ];
+const QZ_LIGHT = {};
+[
+['Truth', 'you give the honest answer', 'the honest answer'],
+['Transparency', 'you tell a friend how you really are', 'telling a friend how you really are'],
+['Justice', 'you say whose work it was', 'saying whose work it was'],
+['Unity', 'you stop and help a stranger', 'stopping to help a stranger'],
+['Awareness', 'you put the phone down at night', 'putting the phone down at night'],
+['Nature', 'you go with it when plans get wrecked', 'going with it when plans get wrecked'],
+['Presence', 'you stay with a friend with your phone down', 'staying with a friend with your phone down'],
+['Humility', 'you check before you dig in on being right', 'checking before you dig in on being right'],
+['Equanimity', 'you shrug it off when someone cuts you off', 'shrugging it off when someone cuts you off'],
+['Compassion', 'you show kindness to someone you do not like', 'kindness to someone you do not like'],
+['Forgiveness', 'you put it down overnight when let down', 'putting it down overnight when let down'],
+['Generosity', 'you give when someone asks for a few dollars', 'giving when someone asks for a few dollars'],
+['Aesthetic Beauty', 'you do a job over until it is done well', 'doing a job over until it is done well'],
+['Courage', 'you start the hard talk yourself', 'starting the hard talk yourself'],
+['Duty', 'you step in when kids are fighting', 'stepping in when kids are fighting'],
+['Responsibility', 'you own your part when a project fails', 'owning your part when a project fails'],
+['Accountability', 'you tell someone when you make a mistake', 'telling someone when you make a mistake'],
+['Temperance', 'you stop when your plate is clean', 'stopping when your plate is clean'],
+['Detachment', 'you sleep after work goes the other way', 'sleeping after work goes the other way'],
+['Non-Harm', 'you keep the corner uncut when another would pay', 'leaving the corner uncut when another would pay'],
+['Patience', 'you wait in a slow line without a fuss', 'waiting in a slow line without a fuss']
+].forEach(function (x) { QZ_LIGHT[x[0]] = ['You said ' + x[1] + ', most of the time.', 'You said ' + x[2] + ' comes less often. That one is worth a look.']; });
+const QZ_LIGHT_SAY = {
+FLAT: 'You gave every one the same number, so nothing stands out yet.',
+MID: 'Your numbers sit close to the middle, so nothing stands out yet.',
+NONE: 'There are not enough answers yet to say anything true.',
+ACCOUNT: 'This isn\'t in your profile yet. Create an account and I\'ll add it, so we can keep going from here.',
+MORE: 'Get your complete summary, and see what\'s running you.'
+};
 const QZ_FIXED = {
 OPEN: 'I\'m SeaQ. I ask, you say a number from zero to ten: how often. Most people answer a little high, so go by what you did.',
 OPEN_WHY: 'Nothing here judges you. If one stings, that is what we\'re looking for. Honest numbers show where you really start. About five minutes.',
@@ -5112,12 +5145,23 @@ return at.filter(function (i) { return QZ_ITEMS[i].kind === 'L'; })
 .sort(function (a, b) { return seat(QZ_ITEMS[a].nm) - seat(QZ_ITEMS[b].nm) || SINAMES.indexOf(QZ_ITEMS[a].nm) - SINAMES.indexOf(QZ_ITEMS[b].nm); })
 .concat(at.filter(function (i) { return QZ_ITEMS[i].kind !== 'L'; }));
 }
-function qzCQ(reads) {
-var laws = qzLaws(reads), n = 0, sum = 0;
-Object.keys(laws).forEach(function (k) { n++; sum += laws[k]; });
-if (n < 21)
-return null;
-return Math.round(sum / 210 * 100);
+function qzLight(reads) {
+var laws = qzLaws(reads), names = qzAskOrder().map(function (i) { return QZ_ITEMS[i]; })
+.filter(function (x) { return x.kind === 'L' && typeof laws[x.nm] === 'number'; }).map(function (x) { return x.nm; });
+if (names.length < 5)
+return [QZ_LIGHT_SAY.NONE];
+var hi = names[0], lo = names[0];
+names.forEach(function (n) { if (laws[n] > laws[hi])
+hi = n; if (laws[n] < laws[lo])
+lo = n; });
+if (laws[hi] === laws[lo])
+return [QZ_LIGHT_SAY.FLAT];
+var out = [];
+if (laws[hi] >= 7)
+out.push(QZ_LIGHT[hi][0]);
+if (laws[lo] <= 4)
+out.push(QZ_LIGHT[lo][1]);
+return out.length ? out : [QZ_LIGHT_SAY.MID];
 }
 var QZ_NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 var QZ_FILL = ['a', 'an', 'the', 'maybe', 'probably', 'about', 'around', 'like', 'i', 'id', 'ill', 'im', 'say', 'saying', 'go', 'going', 'with', 'its', 'it', 'is', 'thats', 'um', 'uh', 'er', 'hmm', 'so', 'well', 'ok', 'okay', 'think', 'guess', 'would', 'number', 'solid', 'definitely', 'yeah', 'yes', 'ish', 'me'];
@@ -5176,48 +5220,6 @@ var f = qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/, '
 return f && f.k === 'num' ? { k: 'fix', v: f.v } : (f || null);
 }
 return qzHeardNum(t);
-}
-function qzSlots(reads) {
-var latest = qzLatest(reads), grp = { left: [], right: [], neutral: [] }, arch = [], emo = [];
-QZ_ITEMS.forEach(function (it) {
-if (it.kind === 'L') {
-QZ_LENS_LA.forEach(function (ln) { var r = latest[it.id + '.' + ln]; if (r)
-grp[ln].push(it.rev ? 10 - r.v : r.v); });
-}
-else if (it.kind === 'A') {
-QZ_LENS_LA.forEach(function (ln) { var r = latest[it.id + '.' + ln]; if (r)
-arch.push({ nm: it.nm, v: r.v }); });
-}
-else {
-QZ_LENS_E.forEach(function (ln) { var r = latest[it.id + '.' + ln]; if (r)
-emo.push({ nm: it.nm, v: r.v }); });
-}
-});
-var mean = function (a) { return a.reduce(function (x, y) { return x + y; }, 0) / a.length; };
-var top = function (list) {
-if (!list.length)
-return null;
-var m = Math.max.apply(null, list.map(function (x) { return x.v; }));
-var hit = list.filter(function (x) { return x.v === m; });
-return hit.length === 1 ? hit[0] : null;
-};
-var kLine = null, e = top(emo);
-if (e && ('K_' + e.nm) in QZ_FIXED)
-kLine = 'K_' + e.nm;
-var slot1 = null, g = Object.keys(grp).filter(function (k) { return grp[k].length > 0; }).map(function (k) { return { k: k, m: mean(grp[k]) }; });
-g.sort(function (a, b) { return b.m - a.m; });
-if (g.length >= 2 && g[0].m - g[1].m >= 1.0)
-slot1 = { left: 'R1_COST', right: 'R1_UNSEEN', neutral: 'R1_ORD' }[g[0].k];
-else
-slot1 = kLine;
-var slot2 = null, a = top(arch);
-if (a && arch.length === 12 && a.v >= 7 && a.v - mean(arch.map(function (x) { return x.v; })) >= 3 && ('R2_' + a.nm) in QZ_FIXED)
-slot2 = 'R2_' + a.nm;
-else if (kLine && slot1 !== kLine)
-slot2 = kLine;
-else
-slot2 = 'R2_NONE';
-return { slot1: slot1, slot2: slot2 };
 }
 var K2BAND = Object.assign(Object.create(null), { crown: 'Crown', eye: '3rd Eye', throat: 'Throat', heart: 'Heart',
 solar: 'Solar', sacral: 'Sacral', root: 'Root' });
@@ -9496,5 +9498,5 @@ const FUNNELQ = FUNNELQ_BLOCKS.reduce(function (acc, b) { return acc.concat(b.it
 if (FUNNELQ.length !== 59)
 throw new Error('FUNNELQ must total 59, got ' + FUNNELQ.length);
 if (typeof module !== 'undefined' && module.exports) {
-Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzAskOrder: qzAskOrder, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
+Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzAskOrder: qzAskOrder, qzLight: qzLight, QZ_LIGHT_SAY: QZ_LIGHT_SAY, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
 }
