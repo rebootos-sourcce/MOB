@@ -100,6 +100,16 @@ function secretShow(p,row,now){
  if(row.asked)x.asked=true;
  p.secrets=secretList(p).filter(function(r){return r.id!==x.id;}).concat([x]).slice(-SECRET_MAX);
  return true;}
+/* NOT NOW ON THE MAIN QUEST RESTS IT A WEEK, and it is not a no. It was only
+   a panel closing, so the main quest stayed first in line for ever and "Slay
+   the Negotiator", the first thing he pictured here, was never offered. The
+   day it was rested is kept on its own row, made if the ask was only spoken. */
+function questRest(p,row,now){
+ var t=new Date(now||Date.now()).toISOString();
+ if(!secretRow(p,row.id))secretShow(p,row,now);
+ var r=secretRow(p,row.id); if(!r)return false; r.w=t; return true;}
+function questRested(p,id,now){
+ var r=secretRow(p,'q:'+id); return !!r&&!!r.w&&(now||Date.now())-openedMs(r.w)<7*DAY_MS;}
 function secretAnswer(p,id,now){
  var r=secretRow(p,id); if(!r||r.a)return false;
  r.a=new Date(now||Date.now()).toISOString(); return true;}
@@ -167,7 +177,7 @@ function goldDue(p,now,o){
   return L[i];}
  return null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
- goldDue:goldDue, goldOf:goldOf,
+ goldDue:goldDue, goldOf:goldOf, questRest:questRest, questRested:questRested,
  SECRET_MAX:SECRET_MAX, secretList:secretList, secretSeen:secretSeen, secretShow:secretShow, secretAnswer:secretAnswer,
  OPENED_MAX:OPENED_MAX, openedRead:openedRead, openedSide:openedSide, openedReleases:openedReleases, openedWords:openedWords,
  openedRitual:openedRitual, openedAvatar:openedAvatar});

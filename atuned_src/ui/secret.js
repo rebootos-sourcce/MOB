@@ -70,7 +70,7 @@ function sxGreenSay(x){
  return {id:'q:'+d.id, k:main?'main':'side', tone:'green', kicker:main?'Main quest':'Side quest', term:main?'quest':'side quest',
   title:d.title, line:x.pick?questSabLine(x.pick):String(d.intention).split(/(?<=\.)\s/)[0],
   mark:main?'days':x.pick&&x.pick.left===1?'gap':'flag', days:d.days, x:x,
-  buttons:main?[{a:'take', t:'Take it', tip:'It starts today.', go:1}, {a:'wait', t:'Not now', tip:'It waits. Nothing is lost.'}]
+  buttons:main?[{a:'take', t:'Take it', tip:'It starts today.', go:1}, {a:'wait', t:'Not now', tip:'It rests seven days. Nothing is lost.'}]
    :[].concat(x.pick.bite?[{a:'now', t:'Release it now', tip:'Opens the release on your own places.', go:1}]:[],
      [{a:'later', t:'Add to my ritual', tip:'Puts this release into your ritual.', go:!x.pick.bite}, {a:'no', t:'Not now', tip:'It waits seven days. Nothing is lost.'}])};}
 
@@ -144,7 +144,13 @@ function sxNav(P){
   b.addEventListener('click',function(){sxTurn(d[0]);}); n.appendChild(b);});
  P.appendChild(n);}
 cqPlug({id:'secrets',
- asks:[{name:'secrets',kind:'read',words:[/^(?:(?:show|open|bring up)(?: me)? )?my secrets$/,/^(?:show|open)(?: me)? my secret panels?$/]}],
+ /* the ways it is said, and the way a microphone writes it down (secret's).
+    Each is the whole turn, so "I keep my secrets from my wife" stays a story */
+ asks:[{name:'secrets',kind:'read',words:[
+   /^(?:(?:show|open|bring up|pull up|read|tell)(?: me)?(?: up)? )?my secret(?:s|'s)(?: (?:please|now))?$/,
+   /^(?:show|open|bring up|pull up)(?: me)?(?: up)?(?: (?:the|my))? secret(?:s|'s|(?:'s|s)? panels?)(?: (?:please|now))?$/,
+   /^what (?:are|is) my secret(?:s|'s)(?: (?:please|now))?$/,
+   /^(?:(?:are there|do i have|have i got|got) )?any (?:new )?secret(?:s|'s)(?: for me)?(?: (?:please|now))?$/]}],
  read:{secrets:function(){return sxAsk();}}});
 
 /* QUIET. It never arrives over a voice, a microphone, a release, a person
@@ -336,7 +342,7 @@ function sxPress(){
    given, and the panel goes only once it has saved */
 function sxAnswer(a){
  var m=SX.m; if(!m||!SX.panel)return;
- if(a==='wait'){sxGone(false); return;}
+ if(a==='wait'){questRestMain(m.x); SX.after=sxMark(); questRingPaint(); sxGone(true); return;}
  if(a==='show'){
   var x=m.x;
   if(secretAnswer(CURP,m.id))pSave();

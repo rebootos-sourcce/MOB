@@ -193,6 +193,16 @@ const MODEL = 'Sure, I have that right here for you.';
     const v = await p.evaluate(() => { srcPersonBriefNow = window.SPB; return SRC_VERDICTS.map(x => [x.seat, x.v]); });
     ok(/throat/.test(q) && v.length === 1 && v[0][0] === 'throat' && v[0][1] === 'no', 'the place the model asked about is turned down, and no other: ' + JSON.stringify([q, v]));
   }
+  g('SHOW ME MY SECRETS · the ways it is said, and never inside a story');
+  {
+    const read = L => p.evaluate(L => L.map(t => (hubIntent(t, {}) || {}).intent || ''), L);
+    const yes = ['show me my secrets', 'show me the secrets', 'show my secrets', 'what are my secrets', 'What\u2019s my secret\u2019s?', 'any secrets', 'any secrets for me', 'do I have any secrets', 'open my secrets', 'open the secrets',
+      'SeaQ show me my secrets', 'Sea Q, show me my secrets please', 'hey SeaQ, my secrets', 'please show me my secret\u2019s', 'show me my secret panel'];
+    const got = await read(yes), missed = yes.filter((t, i) => got[i] !== 'secrets'); ok(!missed.length, 'every way of asking is heard: missed ' + JSON.stringify(missed));
+    const no = ['I keep my secrets from my wife', 'she wants to know my secrets and I froze', 'there are no secrets in my family', 'my secrets are eating me', 'any secrets he had went with him', 'show me the secrets my father kept'];
+    const bad = await read(no), taken = no.filter((t, i) => bad[i] === 'secrets'); ok(!taken.length, 'a story about secrets stays a story: ' + JSON.stringify(taken));
+    const told = await p.evaluate(() => (hubIntent('show me my secrets', { story: true }) || {}).intent || ''); ok(!told, 'and nothing is taken while a story is being told');
+  }
   ok(errs.length === 0, 'no page error: ' + JSON.stringify(errs));
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');

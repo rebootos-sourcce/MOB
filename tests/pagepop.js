@@ -38,7 +38,7 @@ async function boardChecks(p,nm,W,H,ok,wait){
     const foot=(q('#pgpop .pp-bank')||q('#pgpop .pp-ft')).getBoundingClientRect();
     return [Math.min(...mid.map(x=>x.top))-words[words.length-1].bottom, foot.top-Math.max(...mid.map(x=>x.bottom))]; })(), tag:tr?[tr.bottom<=b.top+1, Math.round(tr.top-words[words.length-1].bottom)]:null,
    named:all('#pgpop .pp-board>div [id], #pgpop .pp-board>div [class]:not(.pp-lit), #pgpop .pp-board button, #pgpop .pp-board [data-cs], #pgpop .pp-board [tabindex]').length,
-   pts:all('#pgpop .pp-steps li').length, marks, taken:ppPage(PP.key)==='quest'&&!ppTaken(), page:ppPage(PP.key),
+   pts:all('#pgpop .pp-steps li').length, marks, page:ppPage(PP.key),
    wires:all('#pgpop .pp-wires path:not(.pp-spark)').length, why:q('#pgpop .pp-why').textContent.trim(), see:q('#pgpop .pp-look').textContent.trim(),
    okh:q('#pgpop [data-ppok]').getBoundingClientRect().height, offh:q('#pgpop [data-ppoff]').getBoundingClientRect().height, xh:q('#pgpop .pp-x').getBoundingClientRect().height,
    side:c.scrollWidth-c.clientWidth, letters:all('#pgpop .pp-steps li b').map(e=>e.textContent).join('')+'|'+all('#pgpop .pp-mark i').map(e=>e.textContent).join(''), foot:!!q('#pgpop .pp-foot'), over:c.scrollHeight-c.clientHeight, text:c.textContent}; });
@@ -55,13 +55,13 @@ async function boardChecks(p,nm,W,H,ok,wait){
  if(g.tag)ok(g.tag[0], nm+': the Example tag stands above the picture '+JSON.stringify(g.tag));
  ok(!!g.tag===(g.page==='emap'||g.page==='prac'), nm+': on a filled record only the drawn Body and the made up clients are marked Example');
  ok(g.hidden&&g.named===0, nm+': the copy is inert, hidden from a screen reader, and nothing can find it '+g.named);
- const n=g.taken?2:3;
+ const n=3;
  ok(g.pts===3&&g.marks.length===n&&g.marks.every(Boolean), nm+': every sentence has its letter on the picture '+JSON.stringify([g.pts,g.marks]));
- ok(g.letters===(g.taken?'ABC|AB':'ABC|ABC'), nm+': lettered A, B, C, in the words and on the picture '+g.letters);
+ ok(g.letters==='ABC|ABC', nm+': lettered A, B, C, in the words and on the picture '+g.letters);
  ok(!g.foot, nm+': no shared foot line');
  /* a line runs to the words only where it crosses no figure and no board */
  if(W>900)ok(g.wires===0||g.wires===n, nm+': a line for every letter or for none '+g.wires);
- if(/^(field|cone|avatar)$/.test(g.page))ok(g.wires===0, nm+': no line runs across the picture');
+ if(/^(field|cone)$/.test(g.page))ok(g.wires===0, nm+': no line runs across the picture');
  else if(W>900&&!g.taken)ok(g.wires===n, nm+': a line from each letter to its words '+g.wires);
  ok(g.okh>=44&&g.offh>=44&&g.xh>=44, nm+': 44 px controls');
  ok(!/\u2014|not a doctor|most people|pluck/i.test(g.text), nm+': no em dash, no doctor words');
@@ -93,9 +93,9 @@ async function clean(p,nm,ok){
     if(inx>1&&iny>1&&(r.left<edge.left-2||r.right>edge.right+2||r.top<edge.top-2||r.bottom>edge.bottom+2))cut.push(n.nodeValue.trim().slice(0,20)); } }
   const br=bands.map(e=>e.getBoundingClientRect()), even=br.every(r=>Math.abs(r.left-br[0].left)<1&&Math.abs(r.width-br[0].width)<1);
   const pill=document.querySelector('#pgpop .pp-ex'), pr=pill&&pill.getBoundingClientRect(), under=!!pr&&br.some(r=>r.top<pr.bottom-1&&r.bottom>pr.top+1);
-  return {cut, want:ppPage(PP.key)==='quest'&&!ppTaken()?2:3, bands:bands.length, units:!!(w.board&&w.board.units), even, under, clear:!!(w.board&&w.board.clear), on, cross, text:all('#pgpop .pp-card h2, #pgpop .pp-hd p, #pgpop .pp-steps li, #pgpop .pp-bank').map(e=>e.textContent).join(' ')}; });
+  return {cut, bands:bands.length, units:!!(w.board&&w.board.units), even, under, clear:!!(w.board&&w.board.clear), on, cross, text:all('#pgpop .pp-card h2, #pgpop .pp-hd p, #pgpop .pp-steps li, #pgpop .pp-bank').map(e=>e.textContent).join(' ')}; });
  ok(!/practis|centre|colour/i.test(c.text), nm+': American spelling');
- if(c.units)ok(c.bands===c.want&&c.even&&!c.under, nm+': three bands of one width in one line, the Example pill on none '+JSON.stringify([c.bands,c.even,c.under]));
+ if(c.units)ok(c.bands===3&&c.even&&!c.under, nm+': three bands of one width in one line, the Example pill on none '+JSON.stringify([c.bands,c.even,c.under]));
  if(c.clear){ ok(c.cut.length===0, nm+': no words are cut by an edge '+JSON.stringify(c.cut));
   ok(c.on.length===0, nm+': no mark sits on a word '+JSON.stringify(c.on));
   ok(c.cross===0, nm+': no line crosses another '+c.cross); } }
@@ -335,7 +335,7 @@ async function emptyThree(b,W,H,ok,errs){
      each press the card asks for does what it says */
   { const n=await b.newContext({viewport:{width:W,height:H}}), q=await n.newPage(); q.on('pageerror',e=>errs.push(String(e.message)));
     await q.goto('file://'+APP+'?dev=1'); await booted(q);
-    const card=async (nm,want='ABC')=>{ await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(700);
+    const card=async (nm,want='ABC')=>{ /* three letters on every one */ await q.evaluate(()=>pagePopOpen(true)); await q.waitForTimeout(700);
       const o=await q.evaluate(()=>({name:document.getElementById('pp-h').textContent, marks:[...document.querySelectorAll('#pgpop .pp-mark i')].map(e=>e.textContent).join(''), ex:!!document.querySelector('#pgpop .pp-ex'), lit:[...document.querySelectorAll('#pgpop .pp-lit g')].filter(g=>g.childElementCount&&g.getBBox().width>5).length}));
       ok(o.name===nm&&o.marks===want&&!o.ex, 'new record, '+nm+': its letters on their own things, and nothing made up '+JSON.stringify(o));
       await clean(q,'new record, '+nm,ok);
@@ -345,7 +345,10 @@ async function emptyThree(b,W,H,ok,errs){
     await q.locator('#avrail .avr-r',{hasText:'Heart'}).click(); await q.waitForTimeout(600);
     ok(/Heart/.test(await q.locator('#rpanel').innerText()), 'Avatar: pressing Heart reads Heart');
     await q.locator('#stage .qst-door').click(); await q.waitForTimeout(900);
-    await card('Quests','AB');
+    /* a quest not yet taken showed no circle, so "Mark the day" pointed at
+       nothing: the card draws the day's row before there is one */
+    await card('Quests');
+    ok(await q.evaluate(()=>!document.querySelector('.qst-c .qst-k')), 'Quests: the row the card drew is off the page again');
     const how=()=>q.evaluate(()=>document.querySelector('.qst-c').innerText.match(/\d+ minutes a day/)[0]);
     const one=await how(); await q.locator('.qst-c [data-qlv="2"]').click(); await q.waitForTimeout(500);
     ok(one!==await how(), 'Quests: pressing Level 2 changes how much');

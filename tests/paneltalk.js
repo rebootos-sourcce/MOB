@@ -33,9 +33,12 @@ async function open(b) {
       if (held) { __said.push('HELD ' + t); setTimeout(() => o.onEnd && o.onEnd(false, 'held'), 0); return; }
       __said.push(t); setTimeout(() => { o.onPlay && o.onPlay(); setTimeout(() => o.onEnd && o.onEnd(true), 5); }, 5); };
     srcModelProbe = () => Promise.resolve(null);
-    window.__ready = v => { SRC_MODEL.state = v ? 'ready' : 'configured-off'; SRC_MODEL.v2ready = SRC_MODEL.briefReady = SRC_MODEL.briefGroups = v; SRC_MODEL.by = 'openai'; };
+    window.__ready = v => { SRC_MODEL.state = v ? 'ready' : 'configured-off'; SRC_MODEL.v2ready = SRC_MODEL.briefReady = SRC_MODEL.briefGroups = SRC_MODEL.recoveryReady = v; SRC_MODEL.by = 'openai'; };
     srcModelConsentNow = () => 'yes'; srcModelConsentSession = () => true; srcModelCappedNow = () => false;
-    authTalk2 = (...a) => { __sent.push({ text: a[0], act: a[1], recent: a[2], hint: a[7], brief: a[9] }); return Promise.resolve(__reply === null ? { ok: false, status: 502, code: 'upstream' } : { ok: true, line: __reply, left: 50 }); };
+    authTalk2 = (...a) => { __sent.push({ text: a[0], act: a[1], recent: a[2], rev: a[5], hint: a[7], brief: a[9] });
+      /* as the server does: these two acts exist only beside the conversation's revision */
+      if (/^(question|explain)$/.test(a[1]) && a[5] !== SRC_TALK_RECOVERY_REVISION) return Promise.resolve({ ok: false, status: 400, code: 'bad' });
+      return Promise.resolve(__reply === null ? { ok: false, status: 502, code: 'upstream' } : { ok: true, line: __reply, left: 50 }); };
     window.__hear = t => { const r = __recs[__recs.length - 1]; const x = [{ transcript: t }]; x.isFinal = true; r.onresult({ resultIndex: 0, results: [x] }); };
     window.__own = () => { loadP(0); ['My boss shouted at me in the meeting and I felt small and ashamed.', 'I checked the numbers ten times because I was scared of getting it wrong.'].forEach(x => { ST_TEXT = x; ST_PARSED = parseStory(x); stCommit(); }); ST_TEXT = ''; };
   });
@@ -68,9 +71,19 @@ const st = p => p.evaluate(() => ({ tab: S.tab, phase: STK_SAY.phase, said: __sa
         ok(one.brief.length <= 1200 && !/%/.test(one.brief) && one.brief.startsWith('What you know about this person, in labelled groups'), 'inside the size one request takes, in the form the server reads, no percents: ' + one.brief.length);
         console.log('        ' + one.brief.slice(130));
         ok(one.act === 'question' && one.recent.length === 1 && one.recent[0].speaker === 'me', 'with what CQ just read out as the turn before');
+        ok(one.rev === 'conversation-recovery-1' && !one.hint, 'a question goes as one the server takes, with no hint: ' + one.rev + ' ' + one.hint);
+        ok(/Nothing can be saved, added to their ritual or set as a reminder from this talk/.test(one.brief), 'CQ is told this talk saves nothing');
         await say(p, 'what is it built from'); await say(p, 'and what can I do about it today');
         const two = await p.evaluate(() => __sent[__sent.length - 1]);
         ok(two.recent.length >= 3 && two.recent.some(x => x.speaker === 'them' && /keep happening/.test(x.text)), 'a later question carries the ones before it');
+        const long = 'The checking buys a short quiet. After that the same doubt comes back and asks for another pass. So the evening goes to the report, and the report was done at five. Then the next one starts the same way, with one more look before it leaves the desk. A short quiet comes, and then the doubt is back again.';
+        await p.evaluate(t => { __reply = t; }, long); await say(p, 'can you explain how it works');
+        s = await st(p); ok(long.length > 300 && s.said.join(' ') === long, 'a long answer to a question is spoken whole: ' + long.length + ' ' + s.said.join(' ').slice(0, 60));
+        await p.evaluate(() => { __reply = 'You have none yet.'; }); await say(p, 'show me my quest');
+        ok(await p.evaluate(() => /They have no quest under way\./.test(__sent[__sent.length - 1].brief)), 'asked for a quest, CQ is told there is none');
+        await p.evaluate(() => { SRC_MODEL.recoveryReady = false; __reply = 'Fine.'; }); await say(p, 'why is that');
+        ok(await p.evaluate(() => { const x = __sent[__sent.length - 1]; return x.act === 'say' && !x.rev; }), 'a server without the conversation is sent an act it knows');
+        await p.evaluate(() => { SRC_MODEL.recoveryReady = true; });
         s = await st(p);
         ok(s.txt === before.txt && s.chat === before.chat && s.ents === before.ents && s.tab === 2, 'nothing said here is written in the journal, the Story or the record');
         await p.evaluate(() => { __reply = 'You should see a doctor about this.'; }); await say(p, 'is it bad');
@@ -90,6 +103,8 @@ const st = p => p.evaluate(() => ({ tab: S.tab, phase: STK_SAY.phase, said: __sa
         await press(p, 'FIELD'); ok(await listening(p), 'an example talks in place'); s = await st(p);
         ok(s.tab === 2 && /^This is .+, an example\. /.test(s.said[0]), 'and says whose it is: ' + (s.said[0] || '').slice(0, 60));
         await say(p, 'how does it run'); ok(await p.evaluate(() => /shows an example person/.test(__sent[0].brief)), 'CQ is told it is an example');
+        await p.evaluate(() => { __reply = 'The pattern waits for praise. It moves when the work is judged.'; }); await say(p, 'what is this'); s = await st(p);
+        ok(await p.evaluate(() => /, a saboteur, which is a pattern\./.test(__sent[__sent.length - 1].brief)) && s.said.join(' ') === 'The pattern waits for praise. It moves when the work is judged.', 'the thing on the screen may be called a pattern: ' + s.said.join(' ').slice(0, 80));
         await p.click('#sumhello');
         await p.evaluate(() => { __ready(false); __sent.length = 0; });
         await press(p, 'ENERGY'); await listening(p); s = await st(p);
@@ -102,6 +117,11 @@ const st = p => p.evaluate(() => ({ tab: S.tab, phase: STK_SAY.phase, said: __sa
         ok(s.tab === await p.evaluate(() => TAB.KNOW) && s.said.join(' ').startsWith(law.nm + '.'), 'about the law that is open, on its page: ' + s.said.join(' ').slice(0, 80));
         await say(p, 'why does this matter'); const lawq = await p.evaluate(() => __sent[0]);
         ok(lawq && lawq.brief.includes(law.nm) && lawq.brief.includes('What it says: ') && lawq.brief.length <= 1200, 'CQ is handed that law');
+        await p.evaluate(() => { __reply = 'Anger can be one end of it.'; }); await say(p, 'so is being angry bad?'); s = await st(p);
+        ok(s.said.join(' ') === 'Anger can be one end of it.', 'angry is their word, so anger may be said back: ' + s.said.join(' ').slice(0, 80));
+        await p.evaluate(() => { __reply = null; }); await say(p, 'what do you mean by that'); s = await st(p);
+        ok(s.said.length > 0 && !/^Its practice/.test(s.said[0]), 'what do you mean is not read as asking for the practice: ' + s.said.join(' ').slice(0, 60));
+        ok(await p.evaluate(() => /Nothing can be saved/.test(__sent[__sent.length - 1].brief)), 'and the law talk says it saves nothing too');
         await p.evaluate(() => { const e = HARM.filter(x => x.a === 'nature')[1]; kbxPick(e.c); }); await p.waitForTimeout(300);
         ok((await st(p)).phase === 'idle', 'opening another law ends the talk');
         ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); await p.close();

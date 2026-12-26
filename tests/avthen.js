@@ -81,8 +81,10 @@ async function page() {
     g('THE TWO, IN THE TALK, at ' + w);
     await p.evaluate(() => { CURP.archSeed = { at: new Date().toISOString(), vals: ARCH.map((a, i) => i === 0 ? .9 : i === 1 ? .8 : .1), order: [0, 1, 2, 3] }; CURP.practice.evidence = []; CURP.avatar.description = ''; CURP.avatar.shedDescription = ''; setTab(TAB.STORY); HUB.armed = null; HUB.set = null; });
     const hub = t => p.evaluate(t => { const a = SAID.length; HUB.done = null; hubTake(t); return SAID.slice(a).join(' | '); }, t);
-    const s0 = await hub('set up my avatar'); await hub('someone calm'); await hub('yes'); await hub('the one who shouts'); const l1 = await hub('yes');
-    ok(/set up\. You agreed with these: \u201c.*\u201d And \u201c.*\u201d\. Do they fit\?/.test(l1) && /threatens what I'm protecting/.test(l1), 'after both names, the sentences they agreed with: ' + J([s0, l1]));
+    /* 25 December, the avatar is set up with CQ: it welcomes first, asks what holds them back until there is no
+       more, and closes by saying where the avatar lives. So: ready, both halves, each on its yes, no more. */
+    const s0 = await hub('set up my avatar'); let l1 = ''; for (const t of ['yes', 'someone calm', 'yes', 'the one who shouts', 'yes', 'no']) l1 = await hub(t);
+    ok(/set up\. .*You agreed with these: \u201c.*\u201d And \u201c.*\u201d\. Do they fit\?/.test(l1) && /threatens what I'm protecting/.test(l1), 'after both names, the sentences they agreed with: ' + J([s0, l1]));
     ok(await p.evaluate(() => !CURP.archSeed.said), 'nothing is kept before the yes');
     const l2 = await hub('yes'), k = await p.evaluate(() => ({ k: firstArchKept(CURP), d: JSON.parse(localStorage.getItem('source.profiles')).filter(x => x.id === CURP.id)[0].archSeed.said.yes, a: document.getElementById('ach').innerHTML.length, s: achTwoHtml().length > 0 }));
     ok(k.k.length === 2 && k.d === true && !k.a && k.s && /That\u2019s the Warrior and the /.test(l2), 'yes keeps both, on the disk, where the Achievements page reads it: ' + J([l2, k])); ok(await p.evaluate(() => fhArch() === ''), 'and it is not asked again');
