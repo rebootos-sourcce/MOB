@@ -140,7 +140,11 @@ var BADGEART=(function(){
   if(still_()){list.forEach(function(e){e.from=e.lv; e.played=true; still(e);}); return false;}
   if(now-lastStart<GAP)return true;
   var busy={big:0,tile:0}; L.forEach(function(e){busy[e.tile?'tile':'big']++;});
-  var e=list.filter(function(e){return busy[e.tile?'tile':'big']<CAP[e.tile?'tile':'big'];})[0];
+  /* A LEVEL JUST EARNED LANDS FIRST, 26 December. Earned badges moved to the
+     top of the page, and their own one turn started ahead of the banner a
+     press had just lit */
+  var free=list.filter(function(e){return busy[e.tile?'tile':'big']<CAP[e.tile?'tile':'big'];});
+  var e=free.filter(function(e){return e.from<e.lv;})[0]||free[0];
   if(e){lastStart=now; start(e,e.from<e.lv?'land':'story');}
   return true;}
  function kick(){if(!raf)raf=requestAnimationFrame(tick);}
