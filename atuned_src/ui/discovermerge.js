@@ -84,7 +84,8 @@ function mjLineKeep(t){
 function mjDictCut(){
  var x=MJ_REC; if(!x)return; MJ_REC=null; x.onresult=x.onend=x.onerror=null;
  try{ if(typeof x.abort==='function')x.abort(); else x.stop(); }catch(e){}
- var b=document.getElementById('mjmic'); if(b)b.setAttribute('aria-pressed','false');}
+ var b=document.getElementById('mjmic'); if(b)b.setAttribute('aria-pressed','false');
+ if(typeof mtMic==='function')mtMic(false);}
 function mjDict(){
  if(MJ_REC){mjDictCut(); return;}
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -97,12 +98,13 @@ function mjDict(){
  rec.onresult=function(e){
   var t=''; for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
   var el=document.getElementById('mjin'); if(!el)return;
-  el.value=(base?base+' ':'')+t.trim(); mjLineKeep(el.value);};
+  el.value=(base?base+' ':'')+t.trim(); mjLineKeep(el.value); if(typeof mtHeard==='function')mtHeard();};
  rec.onerror=function(e){ if(e&&e.error!=='aborted'&&e.error!=='no-speech')status('The microphone stopped.','fail'); };
  rec.onend=function(){ if(MJ_REC===rec)mjDictCut(); };
  MJ_REC=rec;
  try{rec.start();}catch(e){MJ_REC=null; status('The microphone did not start.','fail'); return;}
- var b=document.getElementById('mjmic'); if(b)b.setAttribute('aria-pressed','true');}
+ var b=document.getElementById('mjmic'); if(b)b.setAttribute('aria-pressed','true');
+ if(typeof mtMic==='function')mtMic(true);}
 /* true once nothing is left unsent */
 function mjSendLine(){
  var el=document.getElementById('mjin'); if(!el)return true;

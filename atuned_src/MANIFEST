@@ -163,6 +163,7 @@ engine/catch.js
 engine/firsttests.js
 engine/data/funnelquiz.js
 engine/data/archsaid.js
+ui/meter.js
 ui/resizegate.js
 ui/component.js
 ui/sound.js

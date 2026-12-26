@@ -662,6 +662,10 @@ function accPrivacy(){
  h+=accGroup('This device',
    accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
     'SeaQ may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'On until you turn it off.':'Off until you turn it on.'))
+   /* the dashboard's totals (ui/meter.js): drawn only once METER_ON is true,
+      and on until the person turns it off */
+   +(typeof METER_ON!=='undefined'&&METER_ON?accTog('Share counts','acshare',mtShareOn(),'',null,
+    'Totals about how the app is used go to our server, with nothing that says who. Never your words.'):'')
    +accTog('Write my daily reading with AI','acday',typeof mirrorDayOn==='function'&&mirrorDayOn(),'',null,
     'On, your record goes through our server to OpenAI once a day while you are signed in. Off, this device writes the reading.')
    /* CQ'S EARS, 24 December (ui/ears.js). Beside the other choice about
@@ -902,6 +906,8 @@ function accWire(){
  var ae=$('acears'); if(ae)ae.onclick=function(){ var r=earsSet(!earsOn()); renderAccount();
   if(!r||!r.ok)status('This browser would not save that. It holds until you close this page.','fail'); };
  var ap=$('acpast'); if(ap)ap.onclick=function(){ if(typeof srcPastSet!=='function')return; srcPastSet(!srcPastOn()); renderAccount(); };
+ var sh=$('acshare'); if(sh)sh.onclick=function(){ var ok=mtShareSet(!mtShareOn()); renderAccount();
+  if(!ok)status('This browser would not save that. Nothing changed.','fail'); };
  var dy=$('acday'); if(dy)dy.onclick=function(){ if(typeof mirrorDaySet!=='function')return; mirrorDaySet(!mirrorDayOn()); renderAccount(); };
  var gi=$('acgoiq'); if(gi)gi.onclick=function(){setTab(TAB.QUESTIONS); render();};
  var ob=$('acob'); if(ob)ob.onclick=function(){

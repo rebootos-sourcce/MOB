@@ -104,6 +104,7 @@ function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
 var QST_RESTED={};
 function questRestMain(x){
  QST_RESTED[CURP.id]=true;
+ if(typeof mtAdd==='function')mtAdd('quest.answer',4);
  if(questRest(CURP,{id:'q:'+x.def.id, k:x.def.kind, n:x.def.title, l:String(x.def.intention).split(/(?<=\.)\s/)[0]}))pSave();}
 function questWaiting(){
  var x=avOwn()&&questCalm()?questNow(CURP):null;
@@ -486,7 +487,10 @@ function questRight(due,how){
   var plan=questRitualQ(due);
   if(!plan||!ritStartPlan(plan,'Added to your ritual.'))return {ok:false, said:'That did not save. Your ritual did not change.'};}
  var y=questTake(CURP,q,QST.lv[d.id]||d.levels[0].n,Object.assign({start:how==='take', w0:x?x.w:undefined},o));
- if(!questKeep(CURP,y).ok)return how==='ritual'?{ok:false, said:'It is in your ritual. The quest did not save.'}:no;
+ if(typeof mtQuestHow==='function')mtQuestHow(how);
+ var kept=questKeep(CURP,y).ok;
+ if(typeof mtQuestHow==='function')mtQuestHow(null);
+ if(!kept)return how==='ritual'?{ok:false, said:'It is in your ritual. The quest did not save.'}:no;
  questPaint();
  if(how==='ritual')return {ok:true, said:'Added to your ritual, each day for a week.'};
  if(how==='save')return {ok:true, said:'Saved. It is on your quest page.'};
