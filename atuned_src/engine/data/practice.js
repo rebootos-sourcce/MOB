@@ -61,8 +61,8 @@ var PRACTICE=[
      and the evidence is against it (SIG14, TASKS.md), so the practice stays and the claim does not. */
   how:'Hold the statement and read the body. Use it live, in the moment, as an instrument.'},
  {k:'heartpt', nm:'Heart Point Focus', track:'Energy', min:10, tier:2,
-  d:'A white point at the centre of the heart, held for ten minutes.',
-  how:'Visualise a white point glowing bright at the centre of the heart. Hold it. Every '
+  d:'A white point at the center of the heart, held for ten minutes.',
+  how:'Visualise a white point glowing bright at the center of the heart. Hold it. Every '
    +'time attention breaks, bring it back. This dissolves somatic energy around the heart.'},
  {k:'noting', nm:'Noting Meditation', track:'Mind', min:15, tier:2,
   d:'Observer of thoughts. No engagement.',
@@ -84,7 +84,7 @@ var PRACTICE=[
   d:'The pre-linguistic foundation. Building your own nervous system map.',
   how:'Breath asymmetry, every other exhale longer. Visualise water descending from the '
    +'crown to the tailbone, slowly. When vibration appears, zoom in. Investigate it in six '
-   +'dimensions: shape, centre, rhythm, temperature, colour, direction.'},
+   +'dimensions: shape, center, rhythm, temperature, color, direction.'},
  {k:'hands', nm:'Healing Hands', track:'Energy', min:15, tier:3,
   d:'The palm field as a directable instrument.',
   how:'Locate the energy in the palms. Visualise the hands. Notice the link between the '
@@ -92,7 +92,7 @@ var PRACTICE=[
    +'required. Intention plus motion does the work.'},
  {k:'hardtrauma', nm:'Hard Trauma Meditation', track:'Somatic', min:20, tier:3,
   d:'For the deep ones. Observer mode on a traumatic memory.',
-  how:'Five minutes of breath and centring. Visualise the moment. Allow the charge to build '
+  how:'Five minutes of breath and centering. Visualise the moment. Allow the charge to build '
    +'and arise. Do not engage the thoughts or the emotions as they come. When the charge '
    +'falls, that memory is discharged of its emotion and it can no longer land on you. '
    +'Several times a week.'},
@@ -104,7 +104,7 @@ var PRACTICE=[
  {k:'chakra', nm:'Individual Point Meditation', track:'Energy', min:20, tier:3,
   d:'One band at a time. Five minutes of breath, ten of visualisation.',
   how:'Choose the band carrying the most. Five minutes of breath to ground. Then hold a '
-   +'coloured sphere at that nerve plexus for ten to fifteen minutes. One band per sitting.'},
+   +'colored sphere at that nerve plexus for ten to fifteen minutes. One band per sitting.'},
  {k:'candle', nm:'Candle Visualisation', track:'Mind', min:15, tier:3,
   d:'Concentration training. Hold one image.',
   how:'Hold the image of a flame for ten to fifteen minutes. When it slips, rebuild it. '

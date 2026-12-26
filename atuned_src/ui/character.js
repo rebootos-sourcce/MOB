@@ -68,7 +68,7 @@ var CH_OVERLAYS=[
  {k:'torus', nm:'Torus', on:true,
   d:'The field round the body. The points bend it and vitality makes it breathe.'},
  {k:'heat', nm:'Heat map', on:false,
-  d:'The body coloured by the charge it carries, cool to hot.'}];
+  d:'The body colored by the charge it carries, cool to hot.'}];
 /* ring icons, 24 by 24, stroked and never filled. A ring of dots, an apple
    torus with its axis, a heat ring that is dense at the middle, and the trace
    mark the rest of the product already wears. */

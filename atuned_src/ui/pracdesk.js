@@ -69,7 +69,7 @@ function pracSinceWord(P){
  if(!P.days)return '';
  var n=pracSince(P.days);
  if(n===null)return 'no practice in '+PRAC_WINDOW_WORD;
- return n<=0?'practised today':(n===1?'practised yesterday':'practised '+n+' days ago');}
+ return n<=0?'practiced today':(n===1?'practiced yesterday':'practiced '+n+' days ago');}
 /* [group, days since a day was kept]: lower group first, longer since first */
 function pracAttn(P){
  if(!P.days)return [3,0];
@@ -168,7 +168,7 @@ function pracWheelHtml(){
     +'aria-pressed="'+(PRAC_SLOT===key)+'" aria-label="Change '+esc(it.nm)+'"><span class="pr-sd">'+(i+1)+'</span>'
     +'<span class="pr-st">'+esc(it.nm)+(k==='rit'?'<small>'+esc(it.sub+time)+'</small>':'')+'</span></button>';}});
  return '<div class="pr-wheelbox pr-swap" data-prdrop="1"><div class="pr-wheel" role="group" aria-label="'
-  +esc(P.nm+' at the centre'+(full?', releases on the left, rituals on the right':', rituals on the right'))+'">'
+  +esc(P.nm+' at the center'+(full?', releases on the left, rituals on the right':', rituals on the right'))+'">'
   +'<svg viewBox="-66 -50 132 100" aria-hidden="true"><circle r="'+PRAC_RR+'"/>'+spokes+'</svg>'
   +'<div class="pr-hub" style="--c:'+pracCol(top)+'"><span>'+esc(P.nm)+'</span>'+(P.cq!==null?'<b>'+P.cq+'</b>':'')+'</div>'
   +slots+'</div></div>';}
@@ -265,7 +265,7 @@ function pracManyHtml(){
   var a=pracAcct(P.days);
   var doing=P.days?(P.yes.length?P.yes.map(function(y){return y.name;}).join(', '):'Nothing taken on yet')
    :(P.shared?'No days read yet':'Field, not shared');
-  if(!P.days&&typeof P.act7==='boolean')doing+=', '+(P.act7?'practised this week':'not practised this week');
+  if(!P.days&&typeof P.act7==='boolean')doing+=', '+(P.act7?'practiced this week':'not practiced this week');
   return '<tr><th scope="row">'+esc(P.nm)+'<small>'+esc(doing)+'</small></th>'+M.cols.map(function(k){
     var st=pracStOn(P,k);
     return '<td'+(k===M.day?' class="at"':'')+'>'+(st?'<i class="pr-cell st-'+esc(st)+'" role="img" aria-label="'+esc(P.nm+', '+pracDayWord(k)+', '+pracStWord(st))+'" title="'
@@ -281,7 +281,7 @@ function pracManyRailHtml(){
  var g=PC_GROUP&&pcGroup(PC_GROUP), ids=M.list.map(function(P){return P.id;});
  var h='<div class="ins-id pr-head"><span class="ins-idt"><span class="ins-nm">'+esc(g?g.name:'Accountability')+'</span><span class="ins-kd">'+n+(n===1?' person, ':' people, ')+PRAC_WINDOW_WORD+'</span></span>'
   +(known.length?'<span class="ins-fg">'+wk+'<small> of '+known.length+'</small></span>':'')+'</div>'
-  +(known.length?'<p class="pr-side pr-right">practised this week</p>':'');
+  +(known.length?'<p class="pr-side pr-right">practiced this week</p>':'');
  if(M.day){
   h+='<h3 class="pr-h">'+esc(pracDate(M.day))+'</h3><div class="pr-rows">'
    +PRAC_KEY.map(function(x){

@@ -72,7 +72,7 @@ const SETUP=function(full){
 /* run in the page: every count label in a block carries the table's own
    sentence for its term on a tooltip carrier. Returns the bare ones. */
 const BARE=function(root){
- var want={Confirmed:'confirmed',Unanswered:'unanswered',Declined:'declined',Practised:'practised'};
+ var want={Confirmed:'confirmed',Unanswered:'unanswered',Declined:'declined',Practiced:'practised'};
  var bare=[];
  root.querySelectorAll('.lp-fl').forEach(function(l){
   var t=l.textContent.trim(), c=l.querySelector('.tipu');
@@ -170,7 +170,7 @@ require('./net.js').guardBrowser(b);
    var days=(CURP.rituals||[]).filter(function(x){return x&&typeof x==='object'&&x.done!==false;}).length;
    return {fig:fig, days:days, text:h.innerText, conf:h.querySelectorAll('.lp-st.lp-confirmed').length};});
   const prac=String(1+q.days);
-  ok(q.fig.Confirmed==='2'&&q.fig.Declined==='1'&&q.fig.Practised===prac,'the counts read 2 confirmed, 1 declined, '
+  ok(q.fig.Confirmed==='2'&&q.fig.Declined==='1'&&q.fig.Practiced===prac,'the counts read 2 confirmed, 1 declined, '
    +prac+' practised (the 1 event and the '+q.days+' ritual days the record holds done), got '+JSON.stringify(q.fig));
   ok(q.conf===2,'two patterns wear Confirmed, got '+q.conf);
   ok(/practice for Martyrdom\. No reason was recorded\./.test(q.text),'the declined practice names its pattern and says no reason was recorded');

@@ -476,7 +476,7 @@ function pracRowHtml(o){
   /* a live client with Field off says only whether they practised this week */
   on=P.days?(since!==null&&since<7):P.act7===true;
   num=P.cq!==null?String(P.cq):'\u2013';
-  val=esc(P.days||P.act7===undefined||P.act7===null?pracSinceWord(P):(P.act7?'practised this week':'not practised this week'));
+  val=esc(P.days||P.act7===undefined||P.act7===null?pracSinceWord(P):(P.act7?'practiced this week':'not practiced this week'));
   if(o.kind==='live'&&o.sight)tags=plTags(o.sight);}
  var isBtn=o.kind!=='ended';
  var tag=isBtn?'button':'div';
@@ -674,7 +674,7 @@ function pracSay(P){
   +pracAnd(P.yes.map(function(x){return x.name+(x.seat&&x.name.indexOf(x.seat)<0?' ('+x.seat+')':'');}))+'.');
  else out.push(nm+' has not said yes to any pattern yet.');
  var k=pracAcct(P.days).kept;
- out.push(k?'Practised on '+pracPl(k,'day','days')+' in the last '+PRAC_WINDOW_WORD+'.'
+ out.push(k?'Practiced on '+pracPl(k,'day','days')+' in the last '+PRAC_WINDOW_WORD+'.'
   :'No day kept in the last '+PRAC_WINDOW_WORD+'.');
  return out;}
 
@@ -759,7 +759,7 @@ function pracChain(p,x,R){
  if(x.protocols.length){
   var acc=x.protocols.some(function(id){var v=pracProtoOf(R,id); return v&&v.status==='accepted';});
   st.push(['Practice',(acc?'chosen':'suggested, no answer yet')
-   +(x.practised?', '+unp('practised','practised','client')+' '+pracPl(x.practised,'time','times'):'')]);}
+   +(x.practised?', '+unp('practised','practiced','client')+' '+pracPl(x.practised,'time','times'):'')]);}
  if(x.evFor||x.evAgainst)st.push(['Evidence',x.evFor+' for, '+x.evAgainst+' against']);
  st.push(['Answer',x.state==='confirmed'
   ?(x.by==='protocol'?nm+' chose a practice for it':nm+' said yes to it')

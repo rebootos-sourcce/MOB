@@ -118,7 +118,7 @@ const FB_LAYERS=[
     bar's own single-layer switch for each of the three is gone, because
     that circle is what he marked. */
  {k:'laws',g:'carry',nm:'Laws of Moral Integrity',ic:fbFlay('laws'),
-  tip:'The '+SI.length+' Laws of Moral Integrity, each set at its assemblage point. Their sum is the number at the centre.'},
+  tip:'The '+SI.length+' Laws of Moral Integrity, each set at its assemblage point. Their sum is the number at the center.'},
  {k:'gates',g:'carry',nm:'Laws of Action',ic:fbFlay('gates'),
   tip:'The Laws of Action round the core, each move of right action set across from the wrong action it stands against.'},
  /* FETTER, THE ONE TIER MISSING FROM THIS BAR, added 2 November. It

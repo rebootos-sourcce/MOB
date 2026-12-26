@@ -2994,7 +2994,7 @@ function avdyP4(r){
  var rc=null; try{rc=(r.darkB&&typeof ritFor==='function')?ritFor({darkB:r.darkB,DQ:r.DQ}):null;}catch(e){}
  if(rc&&rc.called){
   var hs=String(rc.called.how||'').split(/(?<=\.)\s/);
-  slots.push({pri:4,req:!ch,v:['Today, practise '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,3).join(' ')),'Today, practise '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,2).join(' ')),'Today, practise '+avdyBold(rc.called.nm)+': '+esc(hs[0]),'Today, practise '+avdyBold(rc.called.nm)+'.']});}
+  slots.push({pri:4,req:!ch,v:['Today, practice '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,3).join(' ')),'Today, practice '+avdyBold(rc.called.nm)+': '+esc(hs.slice(0,2).join(' ')),'Today, practice '+avdyBold(rc.called.nm)+': '+esc(hs[0]),'Today, practice '+avdyBold(rc.called.nm)+'.']});}
  return avdyFit(slots);}
 function avdySeat(b){var A=AV_OF[b]; return A?A.nm:String(b||'');}
 /* THE FIRST LAYER, 25 December. insightWhole (engine/insight.js) finds the person in the record: their own sentence, the day

@@ -330,7 +330,7 @@ function wholeSay(w){
  var bits=[];
  if(w.n.R)bits.push('released '+u(w.n.R,'line','lines'));
  if(w.n.I)bits.push('reframed '+u(w.n.I,'line','lines'));
- if(w.n.D)bits.push('practised '+u(w.n.D,'day','days'));
+ if(w.n.D)bits.push('practiced '+u(w.n.D,'day','days'));
  if(!bits.length)return null;
  var s=bits.join(', ');
  return s.charAt(0).toUpperCase()+s.slice(1)+'.';}

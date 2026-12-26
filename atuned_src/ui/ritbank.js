@@ -247,7 +247,7 @@ function ritAiHtml(t,tag){
    which is a different surface. */
 function ritSugKind(x){
  var K=ritKind(ritKindOf(x));
- return {k:K.k, nm:K.nm, col:ritKindCol(K.k), says:'The card\'s colour is its kind. '+K.says};}
+ return {k:K.k, nm:K.nm, col:ritKindCol(K.k), says:'The card\'s color is its kind. '+K.says};}
 
 /* ---------------- the card ----------------
    The Called for card's face. Since the D-4 grade of 20 November it is three

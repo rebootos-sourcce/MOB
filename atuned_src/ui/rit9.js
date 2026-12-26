@@ -308,7 +308,7 @@ function rit9WeekHtml(st){
  var empty=!lines.length?'<p class="r9-empty">Nothing on this week. Press New ritual to add one.</p>':'';
  var key=RIT_KINDS.filter(function(K){return K.week!==false;}).map(function(K){
   return '<span class="r9-k"'+rvTip(K.nm,K.says)+'><i style="--c:'+ritKindCol(K.k)+'" aria-hidden="true"></i>'+esc(K.nm)+'</span>';}).join('')
-  +'<span class="r9-k"'+rvTip('Challenge','A day of one of your three challenges, in its own colour.')+'><i class="r9-ktri" aria-hidden="true"></i>Challenge</span>';
+  +'<span class="r9-k"'+rvTip('Challenge','A day of one of your three challenges, in its own color.')+'><i class="r9-ktri" aria-hidden="true"></i>Challenge</span>';
  return '<div class="r9-wh"><button type="button" class="r9-arw" data-act="wk" data-d="-1" aria-label="Week before"'+(RIT.wk<=lo?' disabled':'')+'>'+ritIc('back')+'</button>'
   +'<h3 class="r9-date" data-say="value">'+esc(range)+'</h3>'
   +'<button type="button" class="r9-arw" data-act="wk" data-d="1" aria-label="Week after"'+(RIT.wk>=RIT_WK_AHEAD?' disabled':'')+'>'+ritIc('fwd')+'</button>'

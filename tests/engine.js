@@ -12963,8 +12963,8 @@ g('WHOLE · the Avatar\'s one percent, read from acts');
  /* wholeSay, the counts behind the figure, so the release half shows on the
     hover even when it moves the percent by hundredths */
  ok(wholeSay(b)===null&&wholeSay(null)===null,'wholeSay of an unread Whole is null, never a line of noughts');
- ok(wholeSay(wholeOf(p5,NOW))==='Released 2 lines, reframed 2 lines, practised 1 day.','wholeSay names every half with an act: '+wholeSay(wholeOf(p5,NOW)));
- ok(wholeSay(wro)==='Reframed 1 line.'&&wholeSay(w2)==='Practised 1 day.','wholeSay names only the halves with an act: '+wholeSay(wro)+' '+wholeSay(w2));
+ ok(wholeSay(wholeOf(p5,NOW))==='Released 2 lines, reframed 2 lines, practiced 1 day.','wholeSay names every half with an act: '+wholeSay(wholeOf(p5,NOW)));
+ ok(wholeSay(wro)==='Reframed 1 line.'&&wholeSay(w2)==='Practiced 1 day.','wholeSay names only the halves with an act: '+wholeSay(wro)+' '+wholeSay(w2));
  ok(!/\u2014/.test(wholeSay(wholeOf(p11,NOW))),'wholeSay carries no em dash');
  /* A17, beside hostfree.py on the build */
  ok(!/\b(document|window|navigator|localStorage|sessionStorage|fetch)\b/.test(fn),'A17 the Whole touches no host');
