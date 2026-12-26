@@ -95,7 +95,7 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
         return { ps, f, text: ps.join(' | '), sabs: r.sabs.filter(s => s.named).map(s => s.nm), tip: Array.from(document.querySelectorAll('[role=tooltip]')).filter(e => e.offsetParent && getComputedStyle(e).opacity !== '0').map(e => e.textContent) }; });
       seen.push(x);
       ok(/^You said /.test(x.ps[0]) && /^Your strongest laws: /.test(x.ps[1]) && /Your lowest: /.test(x.ps[1]), t + 'it leads with their answers: ' + x.ps.slice(0, 2).join(' / '));
-      ok(x.f.arch.names.length && x.f.arch.names.every(n => x.text.includes('the ' + n)) && x.f.kid.names.length && x.f.kid.names.every(n => x.text.toLowerCase().includes(n.toLowerCase())), t + 'the archetype and childhood answers are read: ' + x.f.arch.names + ' / ' + x.f.kid.names);
+      ok(x.f.arch.names.length && x.f.arch.names.every(n => x.text.includes('the ' + n)) && x.f.kid.names.length && x.f.kid.names.every(n => x.text.toLowerCase().includes(n === 'Sad' ? 'sadness' : n.toLowerCase())), t + 'the archetype and childhood answers are read: ' + x.f.arch.names + ' / ' + x.f.kid.names);
       ok(/Do this first\. Tell SeaQ about one recent time this was hard: /.test(x.text), t + 'and says what to do first');
       ok(!/no birth data|Nothing is held|No avatar|saboteur/i.test(x.text) && /^Add your birth date and who you want to become/.test(x.ps[x.ps.length - 1]) && !x.sabs.length, t + 'what is missing is one last invitation, and no saboteur: ' + x.ps.slice(-1));
       await p.context().close(); }

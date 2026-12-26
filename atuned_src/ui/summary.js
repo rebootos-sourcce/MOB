@@ -299,7 +299,7 @@ function sumQuiz(reads){
  if(laws.length)p.push(laws.join('<br>'));
  if(f.arch.names.length)p.push('You leaned toward '+list(f.arch,function(nm){
   var a=ARCH.filter(function(x){return x.nm===nm;})[0]; return 'the '+archB(nm)+' ('+esc(a.d.charAt(0).toLowerCase()+a.d.slice(1).replace(/\.$/,''))+')'; })+'.');
- if(f.kid.names.length)p.push('From when you were a kid, the strongest pull: '+list(f.kid,function(nm){return '<b>'+esc(nm.toLowerCase())+'</b>';})+'.');
+ if(f.kid.names.length)p.push('From when you were a kid, the strongest pull: '+list(f.kid,function(nm){return '<b>'+esc(nm==='Sad'?'sadness':nm.toLowerCase())+'</b>';})+'.');
  p.push('<b>Do this first.</b> '+(f.first
   ?'Tell SeaQ about one recent time this was hard: '+esc(QZ_ING[f.first])+'. Then let it go with a quick release.'
   :'Tell SeaQ one thing that bothered you this week, then let it go with a quick release.'));
