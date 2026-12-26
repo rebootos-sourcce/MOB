@@ -605,6 +605,8 @@ function fieldVet(raw,text,notes){
  var ctx=srcTalkCtx({kind:'friend',text:mine.join('\n')+'\n'+notes,last:text,prev:prev,ledger:evLedger(text,[],{})});
  var line=srcModelTake(raw,false); if(!line)return null;
  var kept=srcFriendCut(srcStockCut(line),ctx.text); if(!kept)return null;
+ var pr=lucRead(text,prev);
+ kept=srcParrotCut(kept,text,{keep:!!(pr.act||pr.deep||pr.hush||pr.judged||cqgSore(text)||lucNamed(text,prev)||/\?\s*$/.test(text))});
  var gc={turns:mine.slice(0,-1),prev:prev,done:{},quiet:false};
  var rc=srcReplyCut(kept,function(t){
   var h=cqgHold(t,text,gc); if(h)return {why:h.why,whole:h.whole};
