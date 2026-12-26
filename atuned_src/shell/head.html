@@ -14343,8 +14343,9 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .r11-chev{margin-left:auto;display:flex;transition:transform var(--m-panel) var(--m-ease-open)}
 #strel .r11-sch[data-open="1"] .r11-chev{transform:rotate(180deg)}
 #strel .r11-schp{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
-#strel .r11-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-#strel .r11-day{height:32px;border-radius:8px;border:1px solid rgba(27,23,20,.10);background:#FFFFFF;font:inherit;font-size:11px;font-weight:600;color:#1B1714;cursor:pointer;padding:0}
+.mj-sep{display:none} /* the Journal page opens it, ui/discovermerge.js */
+#strel .r11-days{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+#strel .r11-day{height:var(--tap);border-radius:8px;border:1px solid rgba(27,23,20,.10);background:#FFFFFF;font:inherit;font-size:11px;font-weight:600;color:#1B1714;cursor:pointer;padding:0}
 #strel .r11-day.on{background:#1B1714;border-color:#1B1714;color:#FFFFFF}
 #strel .r11-time{height:36px;border-radius:10px;border:1px solid rgba(27,23,20,.10);background:#FFFFFF;font:inherit;font-size:15px;font-weight:600;color:#1B1714;padding:0 10px}
 #strel .r11-hr{height:1px;background:rgba(20,23,28,.11);margin:16px 0 17px;flex:none}
