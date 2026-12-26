@@ -183,13 +183,14 @@ async function importedPlanReads(){
  ctx.recordLinkSay=s=>{receipt=s;};ctx.tabLandFirst=()=>false;
  vm.runInContext(link,ctx);
  accept=true;await ctx.recordLinkBoot();
- ok(reads===2&&/Checking your plan with the server/.test(receipt),
+ /* CHANGED 26 December: the line is plain words now (971aaa347). The server read it promised is still held */
+ ok(reads===2&&/Your answers are here/.test(receipt),
   'signed-in record link uses the same authoritative restoration');
  accept=false;await ctx.recordLinkBoot();
  ok(reads===2&&/^Not loaded/.test(receipt)&&/Nothing else was touched/.test(receipt),
   'rejected link cannot request restoration or claim a reset');
  session=null;accept=true;await ctx.recordLinkBoot();
- ok(reads===2&&/Sign in to check/.test(receipt),
+ ok(reads===2&&/Create an account to keep them/.test(receipt),
   'signed-out record link makes no billing request');
 }
 delayedReads().then(importedPlanReads).catch(e=>{F++;console.error(e);}).then(()=>{
