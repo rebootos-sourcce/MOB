@@ -29,7 +29,8 @@ async function boardChecks(p,nm,W,cardW,ok,wait){
   const canv=all('#pgpop .pp-board canvas').length, words=box.textContent.trim().length;
   const lit=all('#pgpop .pp-board canvas').filter(cv=>{ if(cv.getBoundingClientRect().width<150)return false;   /* painted and shown at no width is still an empty board */
    const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data; let n=0; for(let i=3;i<d.length;i+=64)if(d[i]>0)n++; return n>50; }).length;
-  return {canv, words, footed:!!PP_PAGES[ppPage(PP.key)].foot, hidden:box.getAttribute('aria-hidden')==='true'&&box.hasAttribute('inert'), bw:b.width, bh:b.height, lit,
+  const whole=all('#pgpop .pp-board [data-band]').filter(h=>{const c=h.firstElementChild.firstElementChild, r=c&&c.getBoundingClientRect(); return !!r&&r.width>20&&r.height>10;}).length;
+  return {whole, canv, words, footed:!!PP_PAGES[ppPage(PP.key)].foot, hidden:box.getAttribute('aria-hidden')==='true'&&box.hasAttribute('inert'), bw:b.width, bh:b.height, lit,
    named:all('#pgpop .pp-board>div [id], #pgpop .pp-board>div [class]:not(.pp-lit), #pgpop .pp-board button, #pgpop .pp-board [data-cs], #pgpop .pp-board [tabindex]').length,
    gray:all('#pgpop .pp-pic, #pgpop .pp-fr').length, pts:all('#pgpop .pp-steps li').length, want:PP_PAGES[ppPage(PP.key)].pts.length, marks,
    wires:all('#pgpop .pp-wires path:not(.pp-spark)').length, why:q('#pgpop .pp-why').textContent.trim(),
@@ -37,7 +38,7 @@ async function boardChecks(p,nm,W,cardW,ok,wait){
    side:c.scrollWidth-c.clientWidth, letters:all('#pgpop .pp-steps li b').map(e=>e.textContent).join('')+'|'+all('#pgpop .pp-mark i').map(e=>e.textContent).join(''), foot:(q('#pgpop .pp-foot')||{}).textContent, over:c.scrollHeight-c.clientHeight, text:c.textContent, ex:!!q('#pgpop .pp-ex')}; });
  ok(cardW<=1040.5&&g.side<2, nm+': the card is inside the window '+JSON.stringify([cardW,g.side]));
  ok(g.why.length>20, nm+': says first what the page is for');
- ok(g.bw>=160&&g.bh>=200&&(g.lit>=1||g.words>40), nm+': the board is drawn, not a gray box '+JSON.stringify([g.bw,g.bh,g.lit]));
+ ok(g.bw>=160&&g.bh>=200&&(g.lit>=1||g.words>40||g.whole===3), nm+': the board is drawn, not a gray box '+JSON.stringify([g.bw,g.bh,g.lit]));
  ok(g.hidden&&g.named===0&&g.gray===0, nm+': the copy is inert, hidden from a screen reader, and nothing can find it '+g.named);
  ok(g.pts===g.want&&g.marks.length===g.want&&g.marks.every(Boolean), nm+': every sentence has its letter on the board '+JSON.stringify([g.pts,g.marks]));
  ok(g.letters==='ABC|ABC', nm+': lettered A, B, C, in the words and on the board '+g.letters);
@@ -63,9 +64,22 @@ async function clean(p,nm,ok){
    for(let a=0;a<40;a++)for(let b=0;b<40;b++){ const p1=lines[i][a],p2=lines[i][a+1],q1=lines[j][b],q2=lines[j][b+1];
     if(side(p1,p2,q1)*side(p1,p2,q2)<0&&side(q1,q2,p1)*side(q1,q2,p2)<0)hit=true; }
    if(hit)cross++; }
-  return {clear:!!(w.board&&w.board.clear), on, cross, text:all('#pgpop .pp-card h2, #pgpop .pp-why, #pgpop .pp-steps li, #pgpop .pp-foot, #pgpop .pp-bank').map(e=>e.textContent).join(' ')}; });
+  /* nothing a person can read is sliced by an edge of the picture or of a band,
+     the bands are one width in one line, and the Example pill lies on none */
+  const box=document.querySelector('#pgpop .pp-board'), bands=all('#pgpop .pp-board [data-band]'), cut=[];
+  const tw2=document.createTreeWalker(box,NodeFilter.SHOW_TEXT);
+  while((n=tw2.nextNode())){ if(!n.nodeValue.trim()||n.parentElement.closest('.pp-ex'))continue; rg.selectNodeContents(n);
+   const edge=(n.parentElement.closest('[data-band]')||box).getBoundingClientRect();
+   for(const r of rg.getClientRects()){ if(r.width<2)continue;
+    const inx=Math.min(r.right,edge.right)-Math.max(r.left,edge.left), iny=Math.min(r.bottom,edge.bottom)-Math.max(r.top,edge.top);
+    if(inx>1&&iny>1&&(r.left<edge.left-2||r.right>edge.right+2||r.top<edge.top-2||r.bottom>edge.bottom+2))cut.push(n.nodeValue.trim().slice(0,20)); } }
+  const br=bands.map(e=>e.getBoundingClientRect()), even=br.every(r=>Math.abs(r.left-br[0].left)<1&&Math.abs(r.width-br[0].width)<1);
+  const pill=document.querySelector('#pgpop .pp-ex'), pr=pill&&pill.getBoundingClientRect(), under=!!pr&&br.some(r=>r.top<pr.bottom-1&&r.bottom>pr.top+1);
+  return {cut, bands:bands.length, units:!!(w.board&&w.board.units), even, under, clear:!!(w.board&&w.board.clear), on, cross, text:all('#pgpop .pp-card h2, #pgpop .pp-why, #pgpop .pp-steps li, #pgpop .pp-foot, #pgpop .pp-bank').map(e=>e.textContent).join(' ')}; });
  ok(!/practis|centre|colour/i.test(c.text), nm+': American spelling');
- if(c.clear){ ok(c.on.length===0, nm+': no mark sits on a word '+JSON.stringify(c.on));
+ if(c.units)ok(c.bands===3&&c.even&&!c.under, nm+': three bands of one width in one line, the Example pill on none '+JSON.stringify([c.bands,c.even,c.under]));
+ if(c.clear){ ok(c.cut.length===0, nm+': no words are cut by an edge '+JSON.stringify(c.cut));
+  ok(c.on.length===0, nm+': no mark sits on a word '+JSON.stringify(c.on));
   ok(c.cross===0, nm+': no line crosses another '+c.cross); } }
 /* a new record on the Summary, the Journal and the Ritual: the board is the
    worked example, the record and the store are as they were, and each press
