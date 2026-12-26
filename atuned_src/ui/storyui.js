@@ -5173,7 +5173,7 @@ function srcPersonBriefNow(who,userText,story){
     somebody who had never said it, and he was told he was carrying it, and places went as a guess the same way */
  var P=picOwn(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,placed:stPlacedNow(),verdicts:SRC_VERDICTS}]:[]));
  var no=P.no, off=function(b){return P.off(B2K[b]);}, own=function(b){return !!P.place(B2K[b]);}, felt=P.feel;
- T(function(){o.feelings=cqCard('record').read.heaviest().facts.feelings.filter(felt).slice(0,3);});
+ T(function(){o.feelings=hubHeavy().facts.feelings.filter(felt).slice(0,3);});
  T(function(){o.top=hubTopicNote();});
  /* dark until the server takes revision 3. A place or a pattern they turned down, or never named, stays out */
  T(function(){if(!SRC_BRIEF_FORMULA.on)return; var f=formulaRead(r), h=f.place; if(h&&(!own(h.b)||no.feelings[surgName(h.k)]))f.place=null; o.formula=f;});

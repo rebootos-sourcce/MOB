@@ -404,13 +404,20 @@ function hubSurgOpen(x){HUB.surg=x?{pid:CURP.id,at:Date.now(),i:x.i,seen:{}}:nul
 function hubSurgSaid(x){
  if(x&&x.becoming)HUB_SAID[x.becoming.v]='who you want to become';
  if(x&&x.holding)HUB_SAID[x.holding.v]='what holds you back';}
-function hubHeaviest(){
+/* READING THE WEIGHT OPENS NOTHING, 26 December. The brief that goes with every
+   model turn asks for the heaviest feelings, and it asked hubHeaviest, which
+   also opens the talk about where the weight sits. So after any reply a bare
+   "yes" was taken as "that fits" and answered about a layer nobody had been
+   shown. The read is here; only a person asking opens the talk. */
+function hubHeavy(){
  var L=hubTop(); if(!L)return {say:'Nothing has been entered yet, so nothing is heavy.',facts:null};
  var top=L[0], feel=[], x=top&&hubSurgRead(top.i);
  if(!x)return {say:'Nothing on this record is carrying charge right now.',facts:null};
  L.forEach(function(n){if(feel.indexOf(n.cf)<0)feel.push(n.cf);});
- hubSurgOpen(x); hubSurgSaid(x);
- return {say:surgFirst(x),facts:{i:top.i,k:top.k,feelings:feel}};}
+ return {say:surgFirst(x),x:x,facts:{i:top.i,k:top.k,feelings:feel}};}
+function hubHeaviest(){
+ var h=hubHeavy(); if(h.x){hubSurgOpen(h.x); hubSurgSaid(h.x);}
+ return {say:h.say,facts:h.facts};}
 function hubSabs(){
  var o=surgerySabs(CURP,computeSeen()), x=o.at===null?null:hubSurgRead(o.at);
  hubSurgOpen(x);

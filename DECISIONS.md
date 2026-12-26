@@ -6188,6 +6188,15 @@ Quest design, slice 1. A pattern stops forming when a feeling climbs past its ra
 
 The owner asked why the three had different background colours at the same score, "when they are all derived from the same technology and number", and said yes to matching the Compass to the other two. The Compass stage takes the shared room (`envStagePaint`, `ui/envfx.js`) at the Body's full strength, and its board paints no ground of its own. The Field and the Body are unchanged. `tests/compassboard.js` B12 holds it.
 
+## The yes to a quest: now, later or no (26 December)
+
+Quest design, slice 3. The owner's words lead: "I see something here." One question, and nothing is saved until it is answered.
+
+- Now opens the release at the saboteur's places and waits for Begin. Later saves the quest, which shows in the ritual builder and on the quests page. No rests that saboteur a week, a month after a second no.
+- It is a side quest. One runs at a time; another yes is saved for later.
+- Only a release that reached the pattern counts as its day. It finishes only once the pattern stops forming.
+- With no patterns left this week she asks to save it for later.
+
 ## "What should I work on?" is answered from real releases (26 December)
 
 Quest design, slice 2. CQ names one saboteur and why, out loud. It saves nothing, starts nothing and moves no page, so a side quest stays the small branch off the road that it is.
