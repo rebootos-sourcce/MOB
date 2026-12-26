@@ -68,6 +68,32 @@ const landed = p => p.waitForFunction(() => { const b = document.querySelector('
     await p.waitForTimeout(2500);
     ok(!(await p.evaluate(() => /First story/.test((document.querySelector('.sxp-ul') || {}).innerText || '') || ulNext() && ulNext().ach === 'mark:told')), 'one the release already showed opens no panel');
     ok(p.errs.length === 0, 'no error: ' + J(p.errs)); await p.cx.close(); }
+  g('a complex in gold, a finished quest in green, and both on the page');
+  { const p = await open(browser, 1440, 900, [], { still: true });
+    const first = await p.evaluate(() => {
+      const t = achStackRows(achievementsRead(CURP, {})).find(x => x.id === 'cx:dominance_enforcement'), now = new Date().toISOString();
+      CURP.achieve.marks = t.parts.map(id => ({ k: 'lv:' + chalLevels(achRuleOf(CURP, id)) + ':' + id, at: now, v: achRuleOf(CURP, id), ev: ['state:x'] }));
+      const rows = achRows().filter(x => x.label === 'stack');
+      return { n: rows.length, bare: rows.filter(x => !BADGEART.has(x.id)).map(x => x.id).concat(['mark:mainquest', 'mark:sidequest'].filter(x => !BADGEART.has(x))),
+        next: achUnlocks(CURP).map(x => x.t.id + ' ' + x.side) }; });
+    ok(first.n === 29 && !first.bare.length, 'every complex, hyper complex and quest has a picture: ' + J(first));
+    ok(first.next.includes('cx:dominance_enforcement gold'), 'earned through its saboteurs: ' + J(first.next));
+    await p.evaluate(() => { render(); });
+    await p.waitForFunction(() => !!document.querySelector('.sxp-ul'), null, { timeout: 30000 });
+    for (let i = 0; i < 2; i++) { await landed(p); await p.click('.sxp-ul [data-sx=gone]'); await p.waitForTimeout(900); }
+    await landed(p); let a = await read(p);
+    ok(a.mid < 0 && /Dominance Enforcement\|Every saboteur in this complex is earned\./.test(a.text), 'after its two saboteurs, the complex, in gold: ' + J(a));
+    await p.click('.sxp-ul [data-sx=seeit]');
+    const page = await p.evaluate(() => { const at = id => document.querySelector('#ach [data-id="' + id + '"]');
+      return { earned: !!at('cx:dominance_enforcement').closest('[data-grp=earned]'), seat: at('hy:collapse').closest('.ach-band').getAttribute('data-band'),
+        card: document.querySelector('#rdrill').innerText }; });
+    ok(page.earned && page.seat === 'Root' && /Its saboteurs/i.test(page.card) && /A complex\. Earned/.test(page.card), 'it stands in Earned, a hyper complex in its seat, and the card names its saboteurs: ' + J(page).slice(0, 400));
+    await p.evaluate(() => { if (typeof rdClose === 'function') rdClose(); setTab(TAB.STORY);
+      CURP.achieve.marks = [{ k: 'mark:mainquest', at: new Date().toISOString(), v: 1, ev: ['state:mainquest'] }]; render(); });
+    await p.waitForFunction(() => /First main quest/.test((document.querySelector('.sxp-ul') || {}).innerText || ''), null, { timeout: 30000 });
+    await landed(p); a = await read(p);
+    ok(a.mid > 0, 'a finished main quest opens in green: ' + J(a));
+    ok(p.errs.length === 0, 'no error: ' + J(p.errs)); await p.cx.close(); }
   g('a teacher, and motion off');
   { const p = await open(browser, 1440, 900, ['lv:' + 3 + ':ch:st:DE'], { still: true });
     await p.waitForTimeout(3000);
