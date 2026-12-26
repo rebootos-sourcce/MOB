@@ -375,6 +375,8 @@ BROWSER = {
 # the cards that open, 25 December: what may open one (tests/revealcards.js) and the card on the page (tests/revealcardspage.js).
     'revealcards': ('node tests/revealcards.js', 5),
     'revealcardspage': ('node tests/revealcardspage.js', 20),
+# the secret panel on the Story page, 26 December: nothing until something waits, then ring, chime and panel (tests/secretpanel.js).
+    'secretpanel': ('node tests/secretpanel.js', 20),
 # CQ carries the first turn on a yes, 25 December (tests/hubfirst.js).
     'hubfirst': ('node tests/hubfirst.js', 20),
     'quizjoin': ('node tests/quizjoin.js', 20),

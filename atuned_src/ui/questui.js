@@ -88,8 +88,13 @@ function questMine(){
  if(QST.who!==id)QST={who:id, ask:null, lv:{}, sel:0, why:null, open:null, again:false};}
 /* nothing is put to anybody while the door to help is open */
 function questCalm(){return !(typeof stSafe==='function'&&stSafe());}
-/* the offer waiting to be asked, or null: the side quest a completion brought */
-function questWaiting(){return avOwn()&&questCalm()?questDue(CURP)[0]||null:null;}
+/* the offer waiting to be asked, or null: the main quest after a first
+   release, or the side quest a completion brought. The main one waits while
+   the first session's card is up or owed, so two next steps are never asked
+   at once. */
+function questWaiting(){
+ var x=avOwn()&&questCalm()?questNow(CURP):null;
+ return x&&x.def.kind==='main'&&typeof FS!=='undefined'&&(FS.up||FS.wait)?null:x;}
 /* the run a card is about: the one under way or paused, else the last finished */
 function questCardRun(kind){
  var L=questRuns(CURP).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
@@ -189,12 +194,12 @@ function questReason(w){
 function questNoneHTML(kind){
  var has=questList(kind).length, main=kind==='main';
  return questHead(kind)+'<p class="qst-p" data-say="empty">'+(!has?'Nothing here yet.':main?'No quest on. Choose one to start.'
-   :'Nothing here yet. One comes after a release, once a quest is on.')+'</p>'
+   :'Nothing here yet. One comes after a release.')+'</p>'
   +(main&&has?'<div class="qst-b qst-f">'+questBtn('again','Choose a quest','',true)+'</div>':'');}
 function questCardHTML(kind){
  if(!avOwn())return questHead(kind)+'<p class="qst-p" data-say="refusal">A worked example. Open your own profile to take a quest.</p>';
- var x=questCardRun(kind), due=kind==='side'?questWaiting():null;
- if(due)return questOfferHTML(due.def,'side','Do you wish to take it?');
+ var x=questCardRun(kind), due=questWaiting();
+ if(due&&due.def.kind===kind)return questOfferHTML(due.def,kind,'Do you wish to take it?');
  if(x&&!(x.s.status==='completed'&&QST.again&&kind==='main'))return questRunHTML(x,kind);
  var L=kind==='main'?questList('main'):[], d=L[QST.sel]||L[0];
  return d&&(QST.again||!questRuns(CURP).some(function(r){var q=questRunDef(r); return q&&q.kind==='main';}))?questOfferHTML(d,'main',''):questNoneHTML(kind);}
@@ -206,8 +211,8 @@ function questHTML(){
 function questDoorHTML(){
  questCss(); questMine();
  var w=!!questWaiting();
- return '<button type="button" class="qst-door'+(w?' qst-wait':'')+'" data-qact="open"'+questTip('Quest',w?'A side quest is waiting for your answer.':unpackOf('quest'))
-  +' aria-label="'+(w?'Quest. A side quest is waiting.':'Quest')+'">'+avSvg(QST_IC.quest)+'Quest</button>';}
+ return '<button type="button" class="qst-door'+(w?' qst-wait':'')+'" data-qact="open"'+questTip('Quest',w?'A quest is waiting for your answer.':unpackOf('quest'))
+  +' aria-label="'+(w?'Quest. A quest is waiting.':'Quest')+'">'+avSvg(QST_IC.quest)+'Quest</button>';}
 
 /* ---------------- the twelve ----------------
    All twelve are present and none carries a meter. The two their own answers
@@ -302,11 +307,12 @@ var QST_DO={
  release:function(){setTab(TAB.QUICK); return null;},
  qgo:function(id){questPickGo(id); return null;},
  take:function(run,q){
-  var due=questWaiting(), side=questDef(q).kind==='side';
-  if(questSave(function(p){return questTake(p,q,QST.lv[q]||questDef(q).levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.'))QST.again=false;},
+  /* a saboteur's quest is made for the person and is in no table, so the offer carries it */
+  var due=questWaiting(), d=due&&due.def.id===q?due.def:questDef(q), side=d.kind==='side';
+  if(questSave(function(p){return questTake(p,due&&due.pick?d:q,QST.lv[q]||d.levels[0].n,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'It is on. Day 1 is today.'))QST.again=false;},
  turn:function(run,q){
-  var due=questWaiting(), side=questDef(q).kind==='side';
-  if(questSave(function(p){return questTurnDown(p,q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.'))QST.again=false;},
+  var due=questWaiting(), d=due&&due.def.id===q?due.def:questDef(q), side=d.kind==='side';
+  if(questSave(function(p){return questTurnDown(p,due&&due.pick?d:q,side?{by:'person',from:'rule',after:due&&due.after}:QST_ME);},'Turned down. It costs you nothing.'))QST.again=false;},
  did:function(id,step){questSave(function(p){return questPress(p,id,step,QST_ME);},'Done for today.',['ritual','q:'+id+':'+step]);},
  pause:function(id){questSave(function(p){return questPause(p,id,QST_ME);},'Paused. The days you kept stay.');},
  resume:function(id){questSave(function(p){return questResume(p,id,QST_ME);},'It is on again.');},
@@ -397,6 +403,13 @@ function questPickNo(a){
  if(!CURP||CURP.id!==a.pid||questPickOpen(CURP,a.nm))return 'Okay.';
  var k=questKeep(CURP,questTurnDown(CURP,questPickDef(CURP,a.nm),{from:'cq', by:'person'}));
  return k.ok?'Okay.':'That didn\'t save. Nothing changed.';}
+/* THE THREE ANSWERS TO A SABOTEUR'S QUEST, for the card and for SeaQ's ring:
+   now takes it and opens the release on its own places, later saves it to
+   the rituals, no rests it. The writers are the spoken pick's own. */
+function questSabAnswer(due,how){
+ var x=due.pick, a={pid:CURP.id, nm:x.nm, w0:x.w, ids:x.bite?x.bite.ids.slice():[]};
+ var said=how==='now'?questPickNow(a):how==='later'?questPickLater(a):questPickNo(a);
+ questPaint(); return said;}
 /* RUN NOW, from the quests page or the ritual: the places are read fresh */
 function questPickGo(id){
  var run=questRun(CURP,id), d=questRunDef(run); if(!questPickIs(d))return;
