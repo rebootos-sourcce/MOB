@@ -1947,7 +1947,10 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
 .qz3-tool[aria-pressed="true"]{background:var(--panel)}
 #qz3-open,#qz3-ask,#qz3-pause,#qz3-safe{align-items:center;text-align:center}
 #qz3 .intro-top{position:static}
-.qz3-face{width:min(340px,70vw,42vh);aspect-ratio:1;border-radius:50%}
+.qz3-face{position:relative;width:min(340px,70vw,42vh);aspect-ratio:1;border-radius:50%;flex:none}
+.qz3-face[hidden]{display:none}
+.qz3-face img,.qz3-face canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;display:block;pointer-events:none}
+.qz3-face.live img{display:none}
 .qz3-small{font-size:14px;color:var(--ink);opacity:.75;margin:0;min-height:1.5em}
 .qz3-heard{font-size:44px;font-weight:600;color:var(--ink);margin:0;min-height:56px;line-height:56px}
 #qz3-type{display:flex;gap:8px}
@@ -2002,14 +2005,14 @@ footer.bottom{display:flex;justify-content:space-between;align-items:center;padd
 <section id="qz3" hidden aria-label="Quiz">
  <div class="intro-top"><a class="wm" href="atuned-funnel.html" style="text-decoration:none;display:inline-flex;align-items:center;min-height:44px">AT<span class="um">u</span>NED<span class="dot"> &middot;</span></a></div>
  <div id="qz3-open" class="qz3-pane">
-  <img class="qz3-face" alt="SeaQ" hidden>
+  <div class="qz3-face" hidden><img alt="SeaQ"></div>
   <p class="qz3-line" id="qz3-openline"></p>
   <p class="qz3-line" id="qz3-openwhy"></p>
   <p class="qz3-small" id="qz3-micline"></p>
   <button class="btn primary" id="qz3-ready" type="button">Ready</button>
  </div>
  <div id="qz3-ask" class="qz3-pane" hidden>
-  <img class="qz3-face" alt="SeaQ" hidden>
+  <div class="qz3-face" hidden><img alt="SeaQ"></div>
   <p class="qz3-small" id="qz3-beat" hidden></p>
   <p class="qz3-line" id="qz3-line"></p>
   <p class="qz3-heard" id="qz3-heard" aria-live="polite"></p>
@@ -7025,15 +7028,10 @@ function prKeysOnly(errs, path, x, keys) {
 Object.keys(x).forEach(function (k) { if (keys.indexOf(k) < 0)
 errs.push(path + ' may not carry ' + k); });
 }
-var CHAL_RULES = [null, [7, 14, 21, 28, 42], [21, 42, 63]];
-var CHAL_RULE = 2;
-var CHAL_REPLACED = { 1: 2 };
-function chalRuleOf(rule) {
-var r = CHAL_REPLACED[rule] || rule;
-return Array.isArray(CHAL_RULES[r]) ? r : CHAL_RULE;
-}
-function chalAt(rule) { return CHAL_RULES[chalRuleOf(rule)]; }
-function chalLevelOfDays(n, rule) { return chalAt(rule).filter(function (x) { return n >= x; }).length; }
+var CHAL_RULES = [null, [7, 14, 21, 28, 42], [21, 42, 63], [13, 25, 38, 50, 63]];
+var CHAL_PAY = [21, 42, 63];
+var CHAL_PAID_RULE = 1;
+function chalPayLevel(n) { return CHAL_PAY.filter(function (x) { return n >= x; }).length; }
 var CHAL_DID_CAP = 366;
 var CHAL_KEYS = ['id', 'did'];
 function practiceChalCheck(errs, path, r) {
@@ -7057,20 +7055,19 @@ if (!Array.isArray(a))
 return [];
 return a.filter(function (r) { var e = []; practiceChalCheck(e, 'chal', r); return !e.length; });
 }
-function chalLevel(r, rule) { return r && Array.isArray(r.did) ? chalLevelOfDays(r.did.length, rule) : 0; }
 function chalPaid(p, id) {
 var hi = 0;
 ((p && p.achieve && p.achieve.marks) || []).forEach(function (x) {
 var m = x && typeof x.k === 'string' && /^lv:([1-9]):(ch:.+)$/.exec(x.k);
 if (!m || m[2] !== id)
 return;
-if (!(Number.isInteger(x.v) && Array.isArray(CHAL_RULES[x.v]) && chalRuleOf(x.v) !== x.v))
+if (x.v !== CHAL_PAID_RULE)
 return;
 hi = Math.max(hi, Math.min(+m[1], CHAL_RULES[x.v].length));
 });
 return hi;
 }
-function chalPoints(p) { return chalRows(p).reduce(function (t, r) { return t + Math.max(chalLevel(r), chalPaid(p, r.id)); }, 0); }
+function chalPoints(p) { return chalRows(p).reduce(function (t, r) { return t + Math.max(chalPayLevel(r.did.length), chalPaid(p, r.id)); }, 0); }
 function iqScore(p) {
 if (!p || !p.intake || !p.intake.answers)
 return {};
@@ -7177,6 +7174,13 @@ if (v !== null)
 out[it.nm] = v;
 });
 return out;
+}
+function qzAskOrder() {
+var seat = function (nm) { return BANDS.indexOf((SI.filter(function (l) { return l.nm === nm; })[0] || {}).b); };
+var at = QZ_ITEMS.map(function (x, i) { return i; });
+return at.filter(function (i) { return QZ_ITEMS[i].kind === 'L'; })
+.sort(function (a, b) { return seat(QZ_ITEMS[a].nm) - seat(QZ_ITEMS[b].nm) || SINAMES.indexOf(QZ_ITEMS[a].nm) - SINAMES.indexOf(QZ_ITEMS[b].nm); })
+.concat(at.filter(function (i) { return QZ_ITEMS[i].kind !== 'L'; }));
 }
 function qzCQ(reads) {
 var laws = qzLaws(reads), n = 0, sum = 0;
@@ -11559,7 +11563,7 @@ const FUNNELQ = FUNNELQ_BLOCKS.reduce(function (acc, b) { return acc.concat(b.it
 if (FUNNELQ.length !== 59)
 throw new Error('FUNNELQ must total 59, got ' + FUNNELQ.length);
 if (typeof module !== 'undefined' && module.exports) {
-Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
+Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzAskOrder: qzAskOrder, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzCQ: qzCQ, qzSlots: qzSlots, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
 }
 
 </script>
@@ -12964,7 +12968,9 @@ function wireResultsInteractions(r){
  var CLIPS=[];
  var SHOW=1100, BEATMS=1600;
  var $=function(id){return document.getElementById(id);};
- var idx={L:0,A:0,E:0}, order=ITEMS.map(function(it){ var k=idx[it.kind]++; return {it:it, lens:qzLens(it.kind,k,1)}; });
+ var idx={L:0,A:0,E:0}, lensed=ITEMS.map(function(it){ var k=idx[it.kind]++; return {it:it, lens:qzLens(it.kind,k,1)}; });
+ /* asked round her circle; each item keeps its own lens, so only the order moves */
+ var order=qzAskOrder().map(function(i){return lensed[i];});
  /* the act beats: before L01, after L11 (so before L12), before A01, before E01 */
  var BEAT={0:'B_LAWS',11:'B_HALF',21:'B_ARCH',33:'B_EMO'};
  var st={at:0, v:[], reads:[], mute:false, beats:{}, last:-1, on:'open'};
@@ -12972,14 +12978,23 @@ function wireResultsInteractions(r){
  function now(){ return new Date().toISOString(); }
  function load(){
   try{ var o=JSON.parse(localStorage.getItem(KEY)||'null');
-   if(o&&Array.isArray(o.v)&&Array.isArray(o.reads)&&o.v.length<=N){ st.v=o.v.map(function(x){return (typeof x==='number'&&x%1===0&&x>=0&&x<=10)?x:null;}); st.reads=o.reads; st.mute=o.mute===true; return true; } }catch(e){}
+   if(o&&Array.isArray(o.v)&&Array.isArray(o.reads)&&o.v.length<=N){ st.reads=o.reads;
+    /* by item, never by position: the order they are asked in has moved once */
+    st.v=order.map(function(c){ var r=o.reads.filter(function(x){return x&&x.item===c.it.id&&x.lens===c.lens&&x.round===1&&!x.sup;}).pop(); return r&&r.v%1===0&&r.v>=0&&r.v<=10?r.v:null; }); st.mute=o.mute===true; return true; } }catch(e){}
   return false; }
  function save(){ try{ localStorage.setItem(KEY,JSON.stringify({v:st.v,reads:st.reads,mute:st.mute})); }catch(e){ note('This browser did not keep that answer.'); } }
  function firstOpen(){ for(var i=0;i<N;i++) if(typeof st.v[i]!=='number') return i; return N; }
- function show(pane){ st.on=pane; ['open','ask','pause','safe','end'].forEach(function(p){ $('qz3-'+p).hidden=(p!==pane); }); }
+ function show(pane){ st.on=pane; ['open','ask','pause','safe','end'].forEach(function(p){ $('qz3-'+p).hidden=(p!==pane); }); face(pane); }
  function note(t){ $('qz3-say').textContent=t||''; }
- /* her ring, where the face is on this page (SrcFace.answer). It is not yet. */
- function ring(f,a,b){ try{ var r=window.SrcFace&&SrcFace.answer; if(r&&r[f])r[f](a,b); }catch(e){} }
+ /* HER RING, 25 December. The app's own circle and its answer calls
+    (SrcFace.answer), in ring.js beside this page, fetched only here and after
+    it. Until it lands, or if it never does, the still picture stands. A law
+    lights its own mark, an archetype or a feeling the light inside. No
+    saboteur: nothing here asks a yes to one. */
+ var KINDS={L:'law',A:'arch',E:'feeling'}, rings=[];
+ function ring(f,a,b,o){ try{ var r=window.SrcFace&&SrcFace.answer; if(r&&r[f]){ var ok=r[f](a,b,o); if(b!==undefined)rings.push([f,a,b,ok]); } }catch(e){} }
+ function mark(i,v,o){ var c=order[i]; if(c)ring(KINDS[c.it.kind],c.it.nm,v,o); }
+ function face(pane){ var h=$('qz3-'+pane).querySelector('.qz3-face'); if(h&&window.SrcFace){ h.hidden=false; if(SrcFace.mount(h))h.classList.add('live'); } }
  /* ---- her lines, in order; one not recorded is skipped and stays as text ---- */
  function voice(){
   var ids=(st.pre||[]).concat([].slice.call(arguments)).filter(function(id){return CLIPS.indexOf(id)>=0;}); st.pre=null;
@@ -13039,7 +13054,7 @@ function wireResultsInteractions(r){
    $('qz3-beat').textContent=F[key]; $('qz3-beat').hidden=false; $('qz3-line').textContent=''; voice(key,qid(i));
    timer=setTimeout(paint,BEATMS); }
   else{ $('qz3-beat').hidden=true; paint(); voice(qid(i)); } }
- function back(){ var i=(st.showing?st.at:st.at-1); $('qz3-beat').hidden=true; go(Math.max(0,i)); }
+ function back(){ var i=Math.max(0,st.showing?st.at:st.at-1); $('qz3-beat').hidden=true; mark(i,null); go(i); }
  function answer(v,via,i){
   if(!(v%1===0&&v>=0&&v<=10)) return;
   var cur=order[i]; if(!cur) return;
@@ -13047,15 +13062,15 @@ function wireResultsInteractions(r){
   if(st.v[i]!==v){
    st.reads.forEach(function(r){ if(r.item===cur.it.id&&r.lens===cur.lens&&r.round===1&&!r.sup) r.sup=true; });
    st.reads.push({item:cur.it.id, ver:qzVer(cur.it), lens:cur.lens, round:1, v:v, at:now(), via:via, sup:false});
-   st.v[i]=v; save(); if(cur.it.kind==='L')ring('law',cur.it.nm,v); }
+   st.v[i]=v; save(); mark(i,v); }
   st.last=i; note('');
   /* a correction to the one before leaves this question where it stands */
   if(i!==st.at){ note('Changed the one before to '+v+'.'); return; }
   $('qz3-heard').textContent=String(v); st.showing=true;
-  clearTimeout(timer); timer=setTimeout(function(){ st.showing=false; go(Math.min(N,i+1)); },SHOW);
+  clearTimeout(timer); timer=setTimeout(function(){ st.showing=false; go(Math.min(N,i+1)); },i<3?SHOW+500:SHOW);
  }
  function safe(){
-  clearTimeout(timer); deaf(); save(); show('safe');
+  clearTimeout(timer); deaf(); save(); ring('clear'); show('safe');
   $('qz3-safeline').textContent=CRISIS_SAY.q.replace(/,? or would you like to talk it through\?/,'?');
   var box=$('qz3-safelist'); box.textContent='';
   var el=function(tag,cls,text){ var x=document.createElement(tag); if(cls)x.className=cls; if(text)x.textContent=text; return x; };
@@ -13078,8 +13093,9 @@ function wireResultsInteractions(r){
   var raw=new TextEncoder().encode(JSON.stringify(rec,null,1));
   return new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer().then(function(buf){
    return String(base).split('#')[0]+'#r='+linkWrap(new Uint8Array(buf)); }); }
+ function unlight(){ ring('clear'); }
  function end(){
-  want=false; deaf(); show('end'); document.documentElement.setAttribute('data-qz3','done');
+  want=false; deaf(); unlight(); show('end'); document.documentElement.setAttribute('data-qz3','done');
   var live=st.reads.filter(function(r){return !r.sup;}), cq=qzCQ(live), sl=qzSlots(live);
   var ring=$('qz3-ring'); ring.innerHTML=''; ring.appendChild(ringSvg()); ring.classList.remove('closed');
   var n=$('qz3-cq'); n.classList.remove('in'); n.textContent=cq===null?'':String(cq); n.hidden=cq===null;
@@ -13103,7 +13119,10 @@ function wireResultsInteractions(r){
  function boot(){
   $('intro').style.display='none'; var s=$('qz3'); s.hidden=false;
   /* her circle, the app's own picture of it, beside the page */
-  s.querySelectorAll('.qz3-face').forEach(function(m){ m.onload=function(){m.hidden=false;}; m.src='cq-still.webp'; });
+  s.querySelectorAll('.qz3-face img').forEach(function(m){ m.onload=function(){m.parentNode.hidden=false;}; m.src='cq-still.webp'; });
+  var js=document.createElement('script'); js.src='ring.js';
+  js.onload=function(){ st.v.forEach(function(v,i){ if(typeof v==='number')mark(i,v,{quiet:true}); }); face(st.on); if(rec)ring('hear',true); };
+  document.head.appendChild(js);
   var had=load(); var first=firstOpen(), from=first<N?first:N;
   $('qz3-openline').textContent=had&&first<N&&first>0?F.OPEN_BACK:F.OPEN;
   $('qz3-openwhy').textContent=had&&first<N&&first>0?'':F.OPEN_WHY;
@@ -13121,7 +13140,7 @@ function wireResultsInteractions(r){
   $('qz3-resume').addEventListener('click',function(){ go(firstOpen()); });
   $('qz3-safeback').addEventListener('click',function(){ go(firstOpen()); });
   $('qz3-mute').addEventListener('click',function(){ st.mute=!st.mute; save(); $('qz3-mute').setAttribute('aria-pressed',String(st.mute)); if(st.mute&&clip){clip.pause();clip=null;listen();} });
-  window.QZ3={state:st, order:order};
+  window.QZ3={state:st, rings:rings, order:order};
  }
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();
 })();
