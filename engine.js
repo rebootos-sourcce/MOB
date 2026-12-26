@@ -10655,13 +10655,13 @@ var UNPACK_BASE={
  /* CQ'S KEYBOARD AND ITS THREE CAN DO SYMBOLS, 22 December (ui/storyui.js
     stKeyBtn, stQrLaunch). Each says what a press does and that saying it works
     the same, so nothing is printed beside the symbol. */
- 'type to cq':'Type a line to CQ instead of speaking, which works the same as saying it.',
- 'cq talk':'Press this to talk to CQ, then say what is on your mind.',
- 'cq avatar':'Ask CQ how your avatar is doing, by typing or by saying it.',
- 'cq release':'Ask CQ for a quick release, by typing or by saying it.',
- 'cq ritual':'Ask CQ for today\'s ritual, by typing or by saying it.',
+ 'type to cq':'Type a line to SeaQ instead of speaking, which works the same as saying it.',
+ 'cq talk':'Press this to talk to SeaQ, then say what is on your mind.',
+ 'cq avatar':'Ask SeaQ how your avatar is doing, by typing or by saying it.',
+ 'cq release':'Ask SeaQ for a quick release, by typing or by saying it.',
+ 'cq ritual':'Ask SeaQ for today\'s ritual, by typing or by saying it.',
 'voice could not play':'Talking by voice did not work just now, so tap to try again or use the keyboard.',
-'cq thread':'Ask CQ where the two of you left off, by typing or by saying it.',
+'cq thread':'Ask SeaQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
  'signal test':'The signal test is thinking yes, then no, and feeling what each one does in your body.',
@@ -11039,7 +11039,7 @@ var UNPACK_BASE={
  'tt:reply':'Reply is the model\'s answer, word for word, before any check on this device.',
  'tt:reason':'Reason is the server\'s one word for which check stopped the reply.',
  'tt:code':'Code is the server\'s one word for the kind of refusal.',
- 'tt:coh':'Coherence reads the lines CQ said in this talk against the 21 laws, where 100 means no known bad phrase was in them and never that CQ was fair.',
+ 'tt:coh':'Coherence reads the lines SeaQ said in this talk against the 21 laws, where 100 means no known bad phrase was in them and never that CQ was fair.',
  'tt:voice':'Voice is whether the reply was spoken out loud.',
  /* THE TALK LOG, 24 December (ui/talklog.js), in the same sheet */
  'talk log':'Talk log is a record of what SeaQ heard, sent and said in your last few talks, kept only in this browser.',
@@ -26181,12 +26181,13 @@ function blankProfile(name){
      Imported     validateProfile, a pasted record that carries no name
      unnamed      engine/read.js and pImport's restore, a record that is
                   only ever read and never shown
-     Web reading  funnel/quiz.html, the record the quiz hands to the app
+     Your reading funnel/quiz.html, the record the quiz hands to the app
+     Web reading  the same, before 26 December
    The label stays the record's, because the list and the status line need a
    word for it. ownName is how a surface asks whether the person gave one:
    the name as typed, or the empty string. Compared without case, because the
    plate compared after capName and "you" typed by hand meant the same. */
-var REC_NAMES=['You','New profile','Imported','unnamed','Web reading'];
+var REC_NAMES=['You','New profile','Imported','unnamed','Web reading','Your reading'];
 function ownName(nm){
  var s=String(nm==null?'':nm).trim(), k=s.toLowerCase();
  return REC_NAMES.some(function(x){return x.toLowerCase()===k;})?'':s;}
