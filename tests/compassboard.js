@@ -134,7 +134,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     note:(q('.cp-note')||{}).textContent||'',presses:document.querySelectorAll('#insight [data-clen],#insight [data-cldo],#insight [data-clrc]').length,
     scroll:getComputedStyle(q('.cp-sc')).overflowY, over:document.getElementById('rpanel').getBoundingClientRect().bottom<=innerHeight};});
   ok(d.pages==='The station,What it is,Why this challenge,The challenge'&&d.head==='Challenge','B6: the summary\'s four pages, then Challenge, '+d.pages);
-  ok(d.levels===3,'B6: Level 1, 2 and 3, '+d.levels);
+  ok(d.levels===5,'B6: five levels, '+d.levels);
   ok(await p.evaluate(()=>!/\b\d+\s*(?:of|out of)\s*\d+\b/i.test(document.getElementById('insight').innerText)),'B6: no count against a total is printed in the panel');
   /* CHANGED 25 December, owner ruling: "solid red or solid green, flat" */
   ok(d.red==='rgb(200, 50, 47)'&&d.grn==='rgb(0, 121, 79)','B6: the Release card is red and the Take on card green, '+d.red+' '+d.grn);

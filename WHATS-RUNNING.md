@@ -1,6 +1,12 @@
 # What's running
 
-## 26 December, 01:20 UTC. The newest note, and it wins over every one below
+## 26 December, 03:20 UTC. The newest note, and it wins over every one below
+
+- **Live and seen:** badge banners three across with all 14 challenge stories, and 85 small badges. New words on the Compass, Field and Body pop-ups. Ask CQ what to work on, then say now, later or no. The spoken questions, on a hidden page.
+- **Being built:** a Summary after the questions that says what the answers show. Pop-ups for Avatar, Quests and Quick. The thirteen universal laws, moving, in the Knowledge base. The moment a saboteur leaves.
+- **Not tried yet:** a real microphone on the spoken questions, and the quest yes said out loud.
+
+## 26 December, 01:20 UTC. Older than the note above, which wins
 
 - **Published:** Liberation and five levels on Achievements. New pop-ups on Compass, Field and Body. Ask CQ what to work on, and she picks one saboteur and says why.
 - **Being built:** badge banners three across, the owner's pick. The other thirteen challenge badges. The yes that starts a quest. The spoken questions.
