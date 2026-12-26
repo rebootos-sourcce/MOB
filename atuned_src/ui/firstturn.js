@@ -190,13 +190,17 @@ function fsDid(id){
  var e=ritEntryFor(p,ritToday0());
  if(!(e&&ritIsDone(e.x)))ritLog(id);
  return true;}
+/* THE FIRST ACT IS EVERY DAY, 26 December. It opened with only today's weekday
+   ticked, so the day after was empty and it came back a week later. All seven
+   are ticked and the person takes off the ones they do not want. */
+var FS_DAYS=[0,1,2,3,4,5,6];
 /* THE ONE WAY TO A STEP. story, release, act, do, or closed for the avatar.
    Each opens the page's own door and writes nothing itself. */
 function fsGo(k){
  if(!fsMine())return false;
  if(k==='story'){setTab(TAB.STORY); var t=document.getElementById('strtalk')||document.getElementById('stkey'); if(t)t.focus({preventScroll:true}); return true;}
  if(k==='release'){var w=fsText(); qpgRun(w,null,null,CQ_SIZES[0]); return !!RUN.open;}
- if(k==='act'){setTab(TAB.RITUAL); rit9PopOpen({on:[ritWd(ritToday0())]}); return true;}
+ if(k==='act'){setTab(TAB.RITUAL); rit9PopOpen({on:FS_DAYS.slice()}); return true;}   /* every day, so there is a tomorrow */
  if(k==='do'){setTab(TAB.RITUAL); FS.got=[]; FS.hello=false; return fsPlan()?(FS.pid=CURP.id,fsOpen()):true;}
  if(k==='closed'){setTab(TAB.INTAKE); avThenOpen(); return true;}   /* then and now, ui/avthen.js */
  return false;}
