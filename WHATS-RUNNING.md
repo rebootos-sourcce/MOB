@@ -1,6 +1,12 @@
 # What's running
 
-## 25 December, 17:55 UTC. The newest note, and it wins over every one below
+## 26 December, 00:30 UTC. The newest note, and it wins over every one below
+
+- **Live and seen:** on the Compass, solid red and green cards, limbo from 40 to 60, and a side quest pocket. The Compass background matches the Body page. A new account from the quiz gets a true Summary. Saying bank in Quick keeps a line.
+- **Being built:** five levels and moving badges on Achievements, Liberation first. Page pop-ups that point at the real page. The questions spoken with CQ, still hidden.
+- **Next:** quests, step 2, then the universal laws drawn as one moving story.
+
+## 25 December, 17:55 UTC. Older than the note above, which wins
 
 **273 of 301 lines done, 90 percent. MVP 100, KPI 100.**
 
