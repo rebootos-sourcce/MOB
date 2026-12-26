@@ -485,10 +485,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
  font:14px/1.4 var(--sans);overflow-wrap:anywhere}
 #failcard[hidden]{display:none}
 #failcard small{display:block;margin-top:6px;color:var(--mid);font-size:13px}
-[data-voice="listening"]{outline:2px solid var(--gold);outline-offset:3px;animation:voiceRing 1.8s ease-in-out infinite}
-[data-voice="thinking"]{outline:2px dashed var(--gold);outline-offset:4px;animation:voiceRing 1s ease-in-out infinite}
+[data-voice="listening"]{outline:2px solid var(--gold);outline-offset:3px;animation:voiceRing 1.8s var(--ease-breath) infinite}
+[data-voice="thinking"]{outline:2px dashed var(--gold);outline-offset:4px;animation:voiceRing 1s var(--ease-breath) infinite}
 [data-voice="heard"]{outline:4px solid var(--gold);outline-offset:2px}
-[data-voice="speaking"]{outline:5px double var(--gold);outline-offset:3px;animation:voiceRing .9s ease-in-out infinite}
+[data-voice="speaking"]{outline:5px double var(--gold);outline-offset:3px;animation:voiceRing .9s var(--ease-breath) infinite}
 .st-glow[data-voice]{border-radius:50%}
 @keyframes voiceRing{0%,100%{outline-color:var(--gold)}50%{outline-color:transparent}}
 body.rm [data-voice]{animation:none}
@@ -2490,9 +2490,9 @@ a.pm-it{text-decoration:none;box-sizing:border-box}
 /* the Sound effects row is a switch: the track fills with the accent when on */
 .pm-sfx .ac-gl{color:var(--accent)}
 .pm-sw{margin-left:auto;position:relative;width:34px;height:20px;border-radius:10px;
- background:rgba(128,128,128,.28);box-shadow:inset 0 0 0 1px var(--edge-2);transition:background var(--t-element,.2s) ease}
+ background:rgba(128,128,128,.28);box-shadow:inset 0 0 0 1px var(--edge-2);transition:background var(--t-element,.2s) var(--ease-move)}
 .pm-sw i{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--ink);
- transition:transform var(--t-element,.2s) ease}
+ transition:transform var(--t-element,.2s) var(--ease-move)}
 .pm-sfx[aria-checked="true"] .pm-sw{background:var(--accent)}
 .pm-sfx[aria-checked="true"] .pm-sw i{transform:translateX(14px);background:var(--on-accent,#0B0D10)}
 body.rm .pm-sw,body.rm .pm-sw i{transition:none}
@@ -3326,7 +3326,7 @@ body.rm #insight .ins2 button,body.quiet #insight .ins2 button,body.rm #insight 
  body.itrim3 .lsec[data-rail="right"][data-sec="you"]{border-radius:10px 20px 14px 14px}
  body.itrim3 .lsec[data-rail="right"][data-sec="sel"]{border-bottom-left-radius:10px;border-bottom-right-radius:20px}}
 body.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;
- width:2px;border-radius:2px;background:var(--srcl);animation:itrimBreathe 5s ease-in-out infinite;pointer-events:none}
+ width:2px;border-radius:2px;background:var(--srcl);animation:itrimBreathe 5s var(--ease-breath) infinite;pointer-events:none}
 @media (prefers-reduced-motion:reduce){body.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{animation:none;opacity:.7}}
 body.rm.itrim3 .lsec[data-rail="right"][data-sec="you"]::before,
 body.quiet.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{animation:none;opacity:.7}
@@ -3935,7 +3935,7 @@ body.rm .ins-dot i,body.rm .ins-pb{transition:none}
  min-height:48px;padding:0 16px;cursor:pointer;list-style:none;font-size:15px;font-weight:600;color:var(--ink)}
 .sg-fold>summary::-webkit-details-marker{display:none}
 .sg-chev{width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:1.8;stroke-linecap:round;
- stroke-linejoin:round;transition:transform .15s}
+ stroke-linejoin:round;transition:transform .15s var(--ease-out)}
 .sg-fold[open] .sg-chev{transform:rotate(180deg)}
 .sg-fold-b{padding:4px 16px 16px}
 .sg-fold-b .s-numer,.sg-fold-b .s-spirit,.sg-fold-b .s-ig{margin:0;padding:0;border:0}
@@ -5189,7 +5189,7 @@ g.stmk-t{pointer-events:bounding-box}
    color-mix(in srgb,rgb(var(--uni-amb-edge)) 46%,var(--sunk)) 55%,
    var(--sunk) 100%);
  background-size:132% 132%;
- animation:uniAmbDrift 17s ease-in-out infinite;
+ animation:uniAmbDrift 17s var(--ease-breath) infinite;
  /* TOKENS ARE LAW. --t-context (420ms) is the longest of the house's four
     named durations and the only one of the four tests/design.js's own
     "motion is named" check would pass here; a hand-picked 1.2s failed it
@@ -5685,7 +5685,7 @@ body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-inde
 .st-hello[hidden]{display:none}
 .st-hello svg{width:100%;height:100%;overflow:visible}
 .st-hello .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
- transform-origin:50% 50%;animation:sthBreathe 5.2s ease-in-out infinite}
+ transform-origin:50% 50%;animation:sthBreathe 5.2s var(--ease-breath) infinite}
 .st-hello:hover .sth-ring,.st-hello:focus-visible .sth-ring{stroke:var(--accent);opacity:.85}
 .st-hello .sth-ring2{fill:none;stroke:var(--accent);stroke-width:1;opacity:0;
  transform-origin:50% 50%;transition:opacity var(--t-surface) var(--ease-out)}
@@ -7165,13 +7165,13 @@ body.tab-story .sum-hello{display:none}
 .cqi .cqi-arc{stroke:#D6B270;stroke-width:1.6}
 .cqi .cqi-hd{fill:#F0DAAA;stroke:none}
 /* live: the core breathes while SeaQ speaks or listens, as the lens's face does (ui/storyui.js, THE FACE BREATHES WHILE LISTENING) */
-.sum-hello[aria-pressed=true] .cqi .cqi-co{animation:cqibreathe 1.6s ease-in-out infinite;transform-origin:12px 12px}
+.sum-hello[aria-pressed=true] .cqi .cqi-co{animation:cqibreathe 1.6s var(--ease-breath) infinite;transform-origin:12px 12px}
 @keyframes cqibreathe{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.45;transform:scale(1.35)}}
 body.quiet .sum-hello .cqi .cqi-co,body.rm .sum-hello .cqi .cqi-co{animation:none}
 @media (prefers-reduced-motion:reduce){.sum-hello .cqi .cqi-co{animation:none}}
 .sum-hello svg{flex:0 0 auto;width:36px;height:36px;overflow:visible}
 .sum-hello .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
- transform-origin:50% 50%;animation:sthBreathe 5.2s ease-in-out infinite}
+ transform-origin:50% 50%;animation:sthBreathe 5.2s var(--ease-breath) infinite}
 .sum-hello .sth-ring2{fill:none;stroke:var(--accent);stroke-width:1;opacity:0;
  transform-origin:50% 50%;transition:opacity var(--t-surface) var(--ease-out)}
 .sum-hello .sth-dot{fill:var(--dim);transition:fill var(--t-surface) var(--ease-out)}
@@ -7231,8 +7231,8 @@ body:not(.tab-field):not(.tab-energy):not(.tab-compass):not(.tab-intake):not(.ta
 .ins-harm[aria-pressed="true"]{--hs:color-mix(in srgb,var(--seat) 88%,var(--ink));--hl:color-mix(in srgb,var(--seat) 46%,transparent)}
 .ins-harm[aria-pressed="true"] circle{stroke-width:1.4}
 .ins-harm[aria-pressed="true"] .ihm-g2{opacity:.75}
-.ins-harm[data-harm="playing"] .ihm-g1{animation:ihmBeat1 2.4s ease-in-out infinite}
-.ins-harm[data-harm="playing"] .ihm-g2{animation:ihmBeat2 2.4s ease-in-out infinite}
+.ins-harm[data-harm="playing"] .ihm-g1{animation:ihmBeat1 2.4s var(--ease-breath) infinite}
+.ins-harm[data-harm="playing"] .ihm-g2{animation:ihmBeat2 2.4s var(--ease-breath) infinite}
 .ins-harm[data-duck]{opacity:.55}
 @keyframes ihmBeat1{0%,100%{transform:translateX(0) scale(1.08)}25%{transform:translateX(-1.6px) scale(1)}50%{transform:translateX(0) scale(.92)}75%{transform:translateX(1.6px) scale(1)}}
 @keyframes ihmBeat2{0%,100%{transform:translateX(0) scale(.92)}25%{transform:translateX(1.6px) scale(1)}50%{transform:translateX(0) scale(1.08)}75%{transform:translateX(-1.6px) scale(1)}}
@@ -7252,7 +7252,7 @@ body.tab-summary .sum-hello{display:none}
    AI's own colour at rest and not the dim default. */
 #sumhello[data-fsay=speak] .sth-ring2{stroke:var(--srcc);opacity:.4}
 #sumhello[data-fsay=listen] .sth-dot{fill:var(--srcc)}
-#sumhello[data-fsay=listen] .sth-ring2{stroke:var(--srcc);animation:sumTalkPulse 1.6s ease-in-out infinite}
+#sumhello[data-fsay=listen] .sth-ring2{stroke:var(--srcc);animation:sumTalkPulse 1.6s var(--ease-breath) infinite}
 body.quiet #sumhello[data-fsay=listen] .sth-ring2,body.rm #sumhello[data-fsay=listen] .sth-ring2{animation:none}
 @media (prefers-reduced-motion:reduce){#sumhello[data-fsay=listen] .sth-ring2{animation:none}}
 /* ---------- the Summary's own column and talk button, 27 November ----------
@@ -7313,7 +7313,7 @@ body.tab-summary:not(.lshut) #sumstack{display:block}
 .sum-talk:hover,.sum-talk:focus-visible{border-color:var(--accent)}
 .sum-talk svg{flex:0 0 auto;width:36px;height:36px;overflow:visible}
 .sum-talk .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
- transform-origin:50% 50%;animation:sthBreathe 5.2s ease-in-out infinite}
+ transform-origin:50% 50%;animation:sthBreathe 5.2s var(--ease-breath) infinite}
 .sum-talk .sth-ring2{fill:none;stroke:var(--accent);stroke-width:1;opacity:0;
  transform-origin:50% 50%;transition:opacity var(--t-surface) var(--ease-out)}
 .sum-talk .sth-dot{fill:var(--dim);transition:fill var(--t-surface) var(--ease-out)}
@@ -7324,7 +7324,7 @@ body.tab-summary:not(.lshut) #sumstack{display:block}
    outer ring pulses. Greyed: the rings dim and nothing breathes. */
 .sum-talk[data-talk=speak] .sth-ring,.sum-talk[data-talk=speak] .sth-ring2{stroke:var(--accent);opacity:.85}
 .sum-talk[data-talk=listen] .sth-dot{fill:var(--accent)}
-.sum-talk[data-talk=listen] .sth-ring2{stroke:var(--accent);animation:sumTalkPulse 1.6s ease-in-out infinite}
+.sum-talk[data-talk=listen] .sth-ring2{stroke:var(--accent);animation:sumTalkPulse 1.6s var(--ease-breath) infinite}
 .sum-talk[aria-disabled=true]{cursor:default}
 .sum-talk[aria-disabled=true] .sth-ring{stroke:var(--dim);opacity:.4;animation:none}
 .sum-talk[aria-disabled=true] .sth-ring2{opacity:0}
@@ -7477,7 +7477,7 @@ body.quiet .src-land::after,body.rm .src-land::after{animation:none}
   radial-gradient(55% 50% at 4% 20%,color-mix(in srgb,#fff 32%,var(--accent)) 0%,transparent 46%),
   radial-gradient(85% 78% at 4% 24%,var(--accent) 0%,transparent 62%),
   radial-gradient(100% 92% at 4% 28%,color-mix(in srgb,var(--accent) 55%,#000) 0%,transparent 78%);
- opacity:.14;animation:srcHalo 4.2s ease-in-out infinite}
+ opacity:.14;animation:srcHalo 4.2s var(--ease-breath) infinite}
 @keyframes srcHalo{0%,100%{opacity:.09;transform:scale(.94)}50%{opacity:.22;transform:scale(1)}}
 .st-glow:has(#stsrc.hear)::before{animation-duration:2.8s}
 body.quiet .st-glow::before,body.rm .st-glow::before{animation:none;opacity:.16;transform:none}
@@ -7551,7 +7551,7 @@ body.quiet .st-glow::before,body.rm .st-glow::before{animation:none;opacity:.16;
    pulse says so without a word, opacity only, never the scale micPulse
    uses: a line of text swelling and shrinking reads as broken, not alive. */
 .src-livecap{font-size:13px;color:var(--mid);line-height:1.55;margin:6px 0 0;font-style:italic;
- animation:capPulse 1.6s ease-in-out infinite}
+ animation:capPulse 1.6s var(--ease-breath) infinite}
 /* ONE LINE OF HEIGHT WITH NOTHING IN IT, 18 November. The caption prints the
    person's own words and nothing else now, so at rest it is empty; the line it
    held while it said "Listening" is kept, because it is the only thing under
@@ -7742,7 +7742,7 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
  font-family:var(--sans);font-size:16px;line-height:1.6;font-weight:var(--w-text)}
 .src-bub-src{background:var(--sunk);border:1px solid var(--edge);color:var(--ink)}
 .src-wait{display:inline-flex;align-items:center;gap:6px;min-height:24px}
-.src-wait span{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.35;animation:src-wait-pulse 1.2s ease-in-out infinite}
+.src-wait span{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.35;animation:src-wait-pulse 1.2s var(--ease-breath) infinite}
 .src-wait span:nth-child(2){animation-delay:.16s}
 .src-wait span:nth-child(3){animation-delay:.32s}
 @keyframes src-wait-pulse{50%{opacity:.8}}
@@ -8086,7 +8086,7 @@ body.tab-achieve:has(#ach) #lcol{display:none}
 .ach-ic.match .ach-orb::after{content:'';position:absolute;inset:-5px;border-radius:50%;
  border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}
 .ach-ic.match[data-state="available"] .ach-gl{stroke:var(--c);opacity:.8}
-.ach-ic.pulse .ach-orb::after{border-width:1.5px;animation:achpulse 2.4s ease-in-out infinite}
+.ach-ic.pulse .ach-orb::after{border-width:1.5px;animation:achpulse 2.4s var(--ease-breath) infinite}
 @keyframes achpulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.12);opacity:.3}}
 @media (prefers-reduced-motion:reduce){.ach-ic.pulse .ach-orb::after{animation:none;border-width:2px}}
 body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{animation:none;border-width:2px}
@@ -10676,7 +10676,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .obx-pulse,.obx-surge{position:absolute;z-index:1;width:2px;height:calc(var(--fh) * .075);margin-left:-1px;
  border-radius:1px;translate:0 -50%;opacity:0;pointer-events:none;will-change:translate,opacity;
  background:linear-gradient(to top,transparent,color-mix(in srgb,var(--ink) 74%,transparent) 72%,transparent)}
-.obx-pulse{animation:obxPulseUp 4.2s 2.1s infinite backwards,obxPulseOp 4.2s 2.1s infinite backwards}
+.obx-pulse{animation:obxPulseUp 4.2s 2.1s var(--ease-breath) infinite backwards,obxPulseOp 4.2s 2.1s var(--ease-breath) infinite backwards}
 @keyframes obxPulseUp{
  0%{translate:0 -50%;animation-timing-function:cubic-bezier(.37,0,.63,1)}
  46%,100%{translate:0 calc(-50% - var(--fh) * var(--cl))}}
@@ -10719,13 +10719,13 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    animation running by its name rather than starting it again out of step. */
 .obx-sr{r:1.3px;fill:none;stroke:var(--c);stroke-width:1.3;vector-effect:non-scaling-stroke;stroke-opacity:.42;
  transform-box:fill-box;transform-origin:center;
- animation:obxSeat 4.2s infinite backwards;animation-delay:var(--pd)}
+ animation:obxSeat 4.2s var(--ease-breath) infinite backwards;animation-delay:var(--pd)}
 @keyframes obxSeat{
  0%{stroke-opacity:.42;stroke-width:1.3px;animation-timing-function:cubic-bezier(.22,1,.36,1)}
  8%{stroke-opacity:.78;stroke-width:1.7px;animation-timing-function:cubic-bezier(.37,0,.63,1)}
  34%,100%{stroke-opacity:.42;stroke-width:1.3px}}
 /* the pop lands as the spine's tip passes, --pp, from ui/onboard.js */
-.obx-in-arrive .obx-sr{animation:obxPop .44s both,obxSeat 4.2s infinite backwards;
+.obx-in-arrive .obx-sr{animation:obxPop .44s var(--ease-out) both,obxSeat 4.2s var(--ease-breath) infinite backwards;
  animation-delay:var(--pp),var(--pd)}
 /* the boot's spring, bxPop: out of rest at speed, a peak, a trough, rest */
 @keyframes obxPop{
@@ -11267,7 +11267,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    ============================================================ */
 .boot{position:fixed;inset:0;z-index:9999;background:#010207;overflow:hidden;
  touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer;
- animation:bootOut .24s ease 20s forwards}
+ animation:bootOut .24s var(--ease-move) 20s forwards}
 @keyframes bootOut{to{opacity:0;visibility:hidden}}
 .boot[data-state="film"],.boot[data-state="tune"],.boot[data-state="reduced"]{animation:none}
 [data-boot="ok"] .boot{animation:none}
@@ -11279,7 +11279,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .boot.intro-live canvas{opacity:1}
 /* the edge is closing and the page is white under Skip */
 .boot.intro-closing .intro-skip{color:#5c5650;text-shadow:none}
-.boot.intro-still canvas{transition:opacity .35s ease}
+.boot.intro-still canvas{transition:opacity .35s var(--ease-move)}
 .boot.intro-gone{opacity:0;pointer-events:none;transition:opacity .04s linear}
 /* THE DOOR, 24 December, "fade out and then pop login". While the sheet is up
    the login card is not painted at all; a skip fades what the sheet holds to
@@ -11292,12 +11292,12 @@ body.intro-over #login>.login-card{opacity:0}
 .intro-seed{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;
  padding:0;border:0;border-radius:50%;cursor:pointer;
  background:radial-gradient(closest-side,#fff 0,#fff 6%,rgba(255,236,214,.75) 10%,rgba(150,196,255,.22) 26%,rgba(96,150,255,.07) 55%,rgba(96,150,255,0) 100%);
- animation:introSeed 3.2s ease-in-out infinite}
+ animation:introSeed 3.2s var(--ease-breath) infinite}
 .intro-seed:focus-visible{outline:1px solid rgba(255,255,255,.55);outline-offset:-20px}
 @keyframes introSeed{0%,100%{transform:scale(.9);opacity:.72}50%{transform:scale(1.08);opacity:1}}
 /* the invitation, no words: a ring opens out of the point and closes back */
 .intro-seed::after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid rgba(214,241,255,.8);
- transform:scale(.2);opacity:0;animation:introPulse 3.2s ease-in-out infinite}
+ transform:scale(.2);opacity:0;animation:introPulse 3.2s var(--ease-breath) infinite}
 @keyframes introPulse{0%,8%{transform:scale(.2);opacity:0}20%{opacity:.6}52%{transform:scale(1.15);opacity:.35}
  84%{opacity:.6}96%,100%{transform:scale(.2);opacity:0}}
 /* while the file is still arriving the point stands still, first visit and
@@ -12579,8 +12579,8 @@ body.tab-quick .mid .col{display:none}
 #rel.rel-leave{animation:relBdOut var(--m-close) var(--m-ease-close) both;pointer-events:none}
 #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut var(--m-close) var(--m-ease-close) both}
 @media (prefers-reduced-motion:reduce){
- #rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relFadeIn 320ms ease-out both}
- #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relFadeOut 200ms ease-in both}}
+ #rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relFadeIn 320ms var(--ease-out) both}
+ #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relFadeOut 200ms var(--ease-in) both}}
 #rel.rel.rel-qpop{background:rgba(27,23,20,.30);-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;justify-content:center;padding:0}
 #rel.rel-qpop .qpop-card{position:relative;flex:none;margin:0;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
  background:linear-gradient(180deg,#EEF1F2 0%,#EEF1F2 52%,#DDE6EA 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);
@@ -13434,7 +13434,7 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-arw:focus-visible{outline:2px solid #2F6E92;outline-offset:-6px}
 .cp-dots{display:flex;justify-content:center;align-items:center}
 .cp-dot{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px -13px;padding:0;border:0;background:none;cursor:pointer;border-radius:14px}
-.cp-dot i{display:block;width:6px;height:6px;border-radius:3px;background:#C3BEB8;overflow:hidden;transition:width .2s}
+.cp-dot i{display:block;width:6px;height:6px;border-radius:3px;background:#C3BEB8;overflow:hidden;transition:width .2s var(--ease-out)}
 .cp-dot.on{margin:-8px -3px}
 .cp-dot.on i{width:26px;background:#C9DAE3}
 .cp-dot b{display:block;width:0;height:100%;border-radius:3px;background:#2F6E92}
@@ -13780,8 +13780,8 @@ html body.tab-intake #rpanel #insight .avs-pager{margin:calc(10px*var(--tk,1)) 0
 html body.tab-intake #rpanel #insight .avs-kl svg{width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* the one signal: a red ring round the SeaQ pill while a question waits, pulsing on scale and opacity only */
 html body.tab-intake.avq-wait .avr-tile[data-avq=wait]{position:relative}
-html body.tab-intake.avq-wait .avr-tile[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:17px;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
-html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:50%;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
+html body.tab-intake.avq-wait .avr-tile[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:17px;pointer-events:none;animation:avqpulse 2.4s var(--ease-breath) infinite}
+html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:50%;pointer-events:none;animation:avqpulse 2.4s var(--ease-breath) infinite}
 @keyframes avqpulse{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.35;transform:scale(1.14)}}
 body.quiet #sumhello[data-avq=wait]::after,body.rm #sumhello[data-avq=wait]::after,body.quiet .avr-tile[data-avq=wait]::after,body.rm .avr-tile[data-avq=wait]::after{animation:none}
 @media (prefers-reduced-motion:reduce){html body.tab-intake #rpanel #sumhello[data-avq=wait]::after,html body.tab-intake .avr-tile[data-avq=wait]::after{animation:none}}
@@ -14073,13 +14073,13 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 .j3-dk{flex:none;width:28px;height:28px;border-radius:50%;background:#FFFFFF;border:1px solid #D3CFCA;box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .j3-dk svg{display:block;flex:none;overflow:visible}
 .j3-ph{font-size:14.5px;line-height:19px;font-weight:700;overflow-wrap:anywhere}
-.j3-kill{position:absolute;right:6px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(27,23,20,.55);cursor:pointer;transition:color .15s,background .15s}
+.j3-kill{position:absolute;right:6px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:rgba(27,23,20,.55);cursor:pointer;transition:color .15s var(--ease-move),background .15s var(--ease-move)}
 .j3-chip.lt .j3-kill{color:rgba(255,255,255,.8)}
 .j3-kill:hover,.j3-kill:focus-visible{color:#D14743;background:#FFFFFF;outline:none}
 .j3-meta{display:flex;flex-wrap:wrap;gap:4px;padding:5px 4px 0 6px}
 .j3-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);font-size:12px;line-height:16px;font-weight:500;color:#57504A}
 .j3-cap.new .j3-chip{animation:j3in .8s cubic-bezier(.65,0,.35,1) both}
-.j3-cap.new .j3-tag{animation:j3tag .3s ease .6s both}
+.j3-cap.new .j3-tag{animation:j3tag .3s var(--ease-move) .6s both}
 .j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 @keyframes j3in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes j3tag{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}

@@ -927,6 +927,22 @@ var RBMO={}, RB_LIVE=false, RB_WHO=null;
 var RB_ENTER=260, RB_HEAD=700, RB_CHIP=2400, RB_GHOST=2400;
 function rbStill(){var c=document.body.classList;return !!REDUCED||c.contains('quiet')||c.contains('rm');}
 function rbE3(x){return x<=0?0:x>=1?1:1-Math.pow(1-x,3);}
+/* THE NAMED CURVES, for anything drawn by hand. The same numbers as the CSS
+   tokens in shell/head.html, so a canvas and a card move the same way. out
+   arrives, in leaves, move is a slow start and a long soft stop, breath is an
+   even in and out. css holds the same four for element.animate */
+var MOTION=(function(){
+ var C={out:[.22,1,.36,1], 'in':[.4,0,1,1], move:[.4,0,.2,1], breath:[.37,0,.63,1]}, M={css:{}};
+ Object.keys(C).forEach(function(k){
+  var c=C[k], x1=c[0], y1=c[1], x2=c[2], y2=c[3];
+  M.css[k]='cubic-bezier('+c.join(',')+')';
+  M[k]=function(x){
+   if(x<=0)return 0; if(x>=1)return 1;
+   /* halving, not Newton: it cannot fail where a curve runs flat */
+   var lo=0, hi=1, u=x, i, m;
+   for(i=0;i<22;i++){ u=(lo+hi)/2; m=1-u; if(3*x1*u*m*m+3*x2*u*u*m+u*u*u<x)lo=u; else hi=u; }
+   m=1-u; return 3*y1*u*m*m+3*y2*u*u*m+u*u*u;};});
+ return M;})();
 /* WHAT CHANGED, SAID ONCE AND LET GO. The hairline where the fill stood and
    the chip are CSS animations on a negative delay, set by the time already
    spent, so a rewrite of the markup mid fade continues them and does not
