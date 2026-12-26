@@ -31,15 +31,14 @@ function openedRitual(p,now){return null;}
    and the thing that earned it. Its card is {k:'avatar', id, at, item}. */
 function openedAvatar(p,now){return null;}
 function openedMs(t){var n=typeof t==='number'?t:Date.parse(t); return isFinite(n)?n:0;}
-/* THE SIDE QUEST THAT IS WAITING. questDue is the quest page's own reader, so
-   the card and that page hold one offer and an answer in either ends both. */
-function openedSide(p){
- var due=questDue(p)[0]; if(!due)return null;
- var a=due.after, rc=null, at=0;
- if(a.on==='release'){rc=rcptOf(p.id,false).filter(function(r){return r.id===a.id;})[0]||null; at=openedMs(rc&&rc.t);}
- else if(a.on==='ritual')at=openedMs(a.id);
- else if(a.on==='quest')at=openedMs(questState(questRun(p,a.id)).endedAt);
- return {k:'side', id:'side:'+due.def.id, at:at, def:due.def, after:a, rcpt:rc};}
+/* THE QUEST THAT IS WAITING, main or side. questNow is the quest page's own
+   reader, so the card and that page hold one offer and an answer in either
+   ends both. A side quest is their saboteur (engine/questpick.js). */
+function openedSide(p,now){
+ var due=questNow(p,now); if(!due)return null;
+ var L=rcptOf(p.id,false).filter(function(r){return !r.halted;}), a=due.after;
+ var rc=(a?L.filter(function(r){return r.id===a.id;})[0]:L[L.length-1])||null;
+ return {k:'side', id:'side:'+due.def.id, at:openedMs(rc&&rc.t), def:due.def, after:a, rcpt:rc, pick:due.pick||null};}
 /* A RELEASE OUT OF A THREAD THE PERSON AGREED TO KEEP. CQ asked about one
    phrase, they said yes (a:'pluck'), and the story it was told in was saved,
    which is the only thing that writes s. Left out: a loss, which is never
@@ -72,7 +71,8 @@ function openedRead(p,now,o){
  if(!p||typeof p!=='object'||(typeof showOnly==='function'&&showOnly(p)))return {cards:[],more:0};
  var L=[], T=function(f){try{[].concat(f()||[]).forEach(function(c){if(c)L.push(c);});}catch(e){}};
  T(function(){return o.first?Object.assign({k:'first',id:'first',at:now},o.first):null;});
- T(function(){return openedSide(p);});
+ /* the first session's own card is finished with before a main quest is put */
+ T(function(){var c=openedSide(p,now); return c&&c.def.kind==='main'&&o.first?null:c;});
  T(function(){return openedReleases(p,now);});
  T(function(){return openedRitual(p,now);});
  T(function(){return openedAvatar(p,now);});

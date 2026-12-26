@@ -123,7 +123,11 @@ function questDef(id,v){
 function questList(kind){
  var ids={}; QUEST_DEFS.forEach(function(d){if(!kind||d.kind===kind)ids[d.id]=1;});
  return Object.keys(ids).map(function(id){return questDef(id);}).filter(questShows).map(qsCopy);}
-function questRunDef(run){return run?(run.def||questDef(run.q,run.qv)):null;}
+/* a saboteur quest stored as "Close the X" is shown under its name of today,
+   on a copy, so the record is not rewritten */
+function questRunDef(run){
+ var d=run?(run.def||questDef(run.q,run.qv)):null;
+ return d&&/^QG\./.test(d.id)&&/^Close the /.test(d.title)?Object.assign({},d,{title:d.title.replace(/^Close/,'Slay')}):d;}
 /* an archetype by code or by name, to its code */
 function questArch(a){
  for(var i=0;i<CODE_ARCH.length;i++)if(CODE_ARCH[i][0]===a||CODE_ARCH[i][1]===a)return CODE_ARCH[i][0];
@@ -449,8 +453,20 @@ function questAppears(p,done){
    is kept without a yes, so an offer nobody has answered is not on the record.
    A side quest sits beside a main one, so it is a completion since a main quest
    was first taken on that brings one, and none is due while one is under way.
-   The answer is what is kept (questTake, questTurnDown), and either one ends it. */
+   The answer is what is kept (questTake, questTurnDown), and either one ends it.
+
+   AND THE MAIN QUEST IS OFFERED TO A PERSON WHO HAS NEVER BEEN ASKED, 26
+   December. A quest only ever waited once a main one had been taken on, and
+   nothing put the main one to anybody, so for a new person SeaQ's green ring
+   could never light and the quest sat behind a button on the Avatar page.
+   After a release run to its end it is offered. Any main run on the record,
+   a no included, means they have been asked. */
+function questFirst(p){
+ var d=questList('main')[0], r=rcptOf(p.id,false).filter(function(c){return !c.halted;})
+  .sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);})[0];
+ return d&&r?[{def:d, after:{on:'release', id:r.id}}]:[];}
 function questDue(p){
+ if(!questRuns(p).some(function(r){var d=questRunDef(r); return d&&d.kind==='main';}))return questFirst(p);
  var mains=questRuns(p).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};})
   .filter(function(x){return x.d&&x.d.kind==='main'&&x.s.acceptedAt;});
  if(!mains.length||questRuns(p).some(function(r){var d=questRunDef(r);
@@ -639,6 +655,6 @@ if(typeof module!=='undefined'&&module.exports){Object.assign(module.exports,{
  questOffer:questOffer, questAccept:questAccept, questStart:questStart, questDecline:questDecline, questSetLevel:questSetLevel,
  questPause:questPause, questResume:questResume, questAdapt:questAdapt, questAnswer:questAnswer, questDid:questDid,
  questComplete:questComplete, questCancel:questCancel, questCorrect:questCorrect, questReportLived:questReportLived,
- confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questDue:questDue, questRead:questRead, questToday:questToday,
+ confirmEmbodiment:confirmEmbodiment, questKeep:questKeep, questAppears:questAppears, questDue:questDue, questRunDef:questRunDef, questRead:questRead, questToday:questToday,
  questTake:questTake, questTurnDown:questTurnDown, questPress:questPress, questAgree:questAgree, questBrief:questBrief, questWhy:questWhy,
  primaryTwo:primaryTwo, archetypeHeldBy:archetypeHeldBy, questArchWon:questArchWon});}

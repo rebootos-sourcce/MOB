@@ -163,7 +163,7 @@ function questPick(p,o){
   ||out(3,best(all.filter(function(x){return x.left===1;})));
  if(hit)return hit;
  var word=intentionRead(p,now);
- if(word.said>=3&&word.did*2<word.said)return {ok:true, rule:4, said:word.said, did:word.did};
+ if(!o.sabOnly&&word.said>=3&&word.did*2<word.said)return {ok:true, rule:4, said:word.said, did:word.did};
  var two=primaryTwo(p).two;
  for(var i=0;i<two.length;i++){
   var names=[].concat.apply([],QP_UNDER[two[i].nm]||[]);
@@ -177,12 +177,13 @@ function questPick(p,o){
    new key, and a build from before this one loads it. */
 var QP_ID='QG.';
 function questPickIs(d){return !!d&&String(d.id).indexOf(QP_ID)===0;}
-function questPickNm(d){return String(d.title).replace(/^Close the /,'');}
+/* both names are read: a run taken before 26 December is stored as Close the */
+function questPickNm(d){return String(d.title).replace(/^(?:Close|Slay) the /,'');}
 function questPickDef(p,nm){
  var holds=function(a){return [].concat.apply([],QP_UNDER[a]||[]).indexOf(nm)>=0;};
  var arch=primaryTwo(p).two.map(function(x){return x.nm;}).filter(holds)[0]||Object.keys(QP_UNDER).filter(holds)[0]||ARCH[0].nm;
  var c=codeOf(nm,'saboteur');
- return {id:QP_ID+String(nm).replace(/[^A-Za-z0-9]+/g,'_').slice(0,37), v:1, kind:'side', from:'generated', title:'Close the '+nm,
+ return {id:QP_ID+String(nm).replace(/[^A-Za-z0-9]+/g,'_').slice(0,37), v:1, kind:'side', from:'generated', title:'Slay the '+nm,
   intention:'Release where it sits, a little at a time, until it stops forming.',
   arch:[questArch(arch)], pats:c&&c.ok?[c.code]:[], days:21,
   levels:[{n:1, time:5, how:'One small release', practices:[{k:'release', say:'Release where your '+nm+' sits.'}]}],
@@ -230,6 +231,48 @@ function questPickClosed(p,run){
  var y=run.steps.filter(function(s){return s.act==='accepted';})[0], w=achPatWeight('sab',nm);
  return !(y&&typeof y.w0==='number'&&w&&w.w>=y.w0);}
 
+/* ---------------- the side quest that is put to them ----------------
+   The owner, 26 December, of a card that read "Finish three small things": it
+   "needs to be specific", it needs to be "slay the negotiator, side quest".
+   So a side quest offered to a person names their own saboteur or there is no
+   offer at all: the written side quests (engine/data/quests.js) stay defined,
+   so a run of one still loads, and are never put to anybody again.
+
+   After a release run to its end, and only with no side quest under way or
+   saved. A no rests the name (questPickMine), and no `after` is written with
+   it: questOffer answers a second offer off one release with the first run,
+   so a yes after the rest would have met the declined one and failed.
+
+   THE PICK IS REAL RELEASES ON A COPY and the page asks on every paint, so it
+   is kept until something it reads has moved. */
+var QP_DUE={k:null, v:null};
+function questSabStamp(p,now,rc){
+ var sum=function(o){var n=0, k; for(k in o)n+=+o[k]||0; return n;};
+ return [p.id, pracDay(now), rc, sum(S.charge), sum(S.replace), (((p.meter||{}).unique)||[]).length,
+  questRuns(p).map(function(r){return r.id+':'+r.steps.length;}).join()].join('|');}
+function questSabDue(p,now){
+ now=now||Date.now();
+ var rc=rcptOf(p.id,false).filter(function(c){return !c.halted;}).map(function(c){return c.id;}).pop();
+ if(!rc||(typeof showOnly==='function'&&showOnly(p)))return null;
+ if(questRuns(p).some(function(r){var d=questRunDef(r);
+  return !!d&&d.kind==='side'&&['offered','accepted','active','paused'].indexOf(questState(r).status)>=0;}))return null;
+ var key=questSabStamp(p,now,rc); if(QP_DUE.k===key)return QP_DUE.v;
+ var m=questPickMine(p,now), x=questPick(p,{now:now, resting:m.resting.concat(m.started), sabOnly:true});
+ var out=x.ok&&x.nm?{def:questPickDef(p,x.nm), pick:x, after:null}:null;
+ /* compute() ran inside the pick, so the stamp is taken again off what it left */
+ QP_DUE={k:questSabStamp(p,now,rc), v:out}; return out;}
+/* the one quest waiting to be asked: the main one first, else their saboteur */
+function questNow(p,now){
+ var d=questDue(p)[0];
+ return d&&d.def.kind==='main'?d:questSabDue(p,now);}
+/* one line, and only what the path says: how many releases until it stops
+   forming. Far off, it is not called close. */
+function questSabLine(x){
+ var nm=x.nm;
+ if(x.left===1)return 'You\u2019re one release from taking the '+nm+'\u2019s power away.';
+ if(x.left<=QP_FAR){var n=QP_COUNT[x.left]; return 'You\u2019re close. '+n.charAt(0).toUpperCase()+n.slice(1)+' small releases take the '+nm+'\u2019s power away.';}
+ return 'The '+nm+' is running right now. Start with one release.';}
+
 /* WHAT CQ SAYS. It names the pick and why, and only what a release would do.
    Then one question, and nothing happens until it is answered. */
 var QP_COUNT=['','one','two','three','four','five','six'];
@@ -253,4 +296,4 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{QP_
  questPickOn:questPickOn,questPickPath:questPickPath,questPickRun:questPickRun,questPickPlaces:questPickPlaces,questPickSab:questPickSab,
  questPickRead:questPickRead,questPickPct:questPickPct,
  questPickDef:questPickDef,questPickOpen:questPickOpen,questPickMine:questPickMine,questPickYes:questPickYes,questPickClosed:questPickClosed,
- questPickReached:questPickReached,questSideMine:questSideMine,questPick:questPick,questPickSay:questPickSay});
+ questPickReached:questPickReached,questSabDue:questSabDue,questNow:questNow,questSabLine:questSabLine,questPickNm:questPickNm,questSideMine:questSideMine,questPick:questPick,questPickSay:questPickSay});

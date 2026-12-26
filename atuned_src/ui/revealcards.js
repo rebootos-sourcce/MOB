@@ -45,6 +45,7 @@ var RV_COL={ritual:'#9AA3F2', release:'#49BDE2', side:'#4FD1A0', story:'#DEBE59'
 /* a press on a card is not the first tap on the Story page (ui/storyui.js) */
 if(typeof SRC_TAP_SKIP==='string')SRC_TAP_SKIP+=',.rvp';
 function rvIc(d,s){return '<svg viewBox="0 0 24 24" width="'+s+'" height="'+s+'" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="'+esc(d)+'"/></svg>';}
+var RV_RANK={first:0, release:1, ritual:2, side:3, avatar:4};
 function rvPhone(){return matchMedia('(max-width:900px)').matches;}
 function rvDay(t,m){return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:m||'long'});}
 function rvToday(t){return new Date(t).toDateString()===new Date().toDateString();}
@@ -60,14 +61,18 @@ function rvCarries(k){return RV.cards.some(function(c){return c.k===k||(c.k==='f
 function rvStoryMark(e){return {ic:RV_IC.story, nm:rvDay(e.t,'short'), t:'Story', tip:unpackOf('story'), go:'story', a:e.t};}
 function rvOf(c){
  if(c.k==='first')return c;
+ if(c.k==='side'&&c.pick)return {nm:c.def.title, kind:'Side quest', term:'side quest', ic:RV_IC.side, c:RV_COL.side,
+  about:questSabLine(c.pick), to:[], ask:'Do you want to run a side quest?', no:'Not now',
+  go:c.pick.bite?'Release it now':'', mid:'Add to my ritual'};
  if(c.k==='side'){
   var d=c.def, r=c.rcpt, e=r&&r.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===r.entry;})[0], nm=r&&hubRcptNm(r), to=[];
   if(e)to.push(rvStoryMark(e));
+  var main=d.kind==='main';
   d.arch.slice(0,1).forEach(function(a){var n=questArchNm(a), A=avArchByName(n);
    to.push({ic:A?A.ic:RV_IC.avatar, nm:n, t:'Archetype', tip:unpackOf(n,'archetype'), go:'arch', a:n});});
   d.pats.map(questPat).filter(function(x){return x&&x.kind==='saboteur';}).slice(0,1).forEach(function(x){
    to.push({ic:RV_IC.sab, nm:x.nm, t:'Saboteur', tip:unpackOf('saboteur'), go:'sab', a:x.nm});});
-  return {nm:d.title, kind:'Side quest', term:'side quest', v:d.days+(d.days===1?' day':' days'), ic:RV_IC.side, c:RV_COL.side, about:d.intention,
+  return {nm:d.title, kind:main?'Main quest':'Side quest', term:main?'quest':'side quest', v:d.days+(d.days===1?' day':' days'), ic:RV_IC.side, c:RV_COL.side, about:d.intention,
    why:c.after.on==='release'?'You finished releasing '+(nm||'something')+'.':'You finished a '+c.after.on+'.', to:to, ask:'Do you wish to take it?', no:'No', go:'Yes'};}
  if(c.k==='release'){
   var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry),{ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''}];
@@ -84,13 +89,14 @@ function rvHtml(c){
   +'<button type="button" class="r11-schb" data-rvact="fold" aria-expanded="'+on+'" aria-controls="'+id+'" data-tip-t="'+esc(o.kind)+'" data-tip="'+esc(unpackOf(o.term))+'">'
   +'<span class="rvc-ti">'+rvIc(o.ic,17)+'</span><span class="rvc-nm"><span class="rvc-h'+(f?' fst-h':'')+'">'+esc(o.nm)+'</span><small>'+esc(o.kind)+(o.v?' \u00b7 '+esc(o.v):'')+'</small></span>'
   +'<span class="r11-chev">'+rvIc(RV_IC.chev,18)+'</span></button>'
-  +(on?'<div class="r11-schp" id="'+id+'"><p class="rvc-l" data-say="reading">'+esc(o.about)+'</p><p class="rvc-l rvc-why" data-say="reading">'+esc(o.why)+'</p>'
+  +(on?'<div class="r11-schp" id="'+id+'"><p class="rvc-l" data-say="reading">'+esc(o.about)+'</p>'+(o.why?'<p class="rvc-l rvc-why" data-say="reading">'+esc(o.why)+'</p>':'')
    +(o.quote?'<blockquote class="rvc-q">'+esc(o.quote)+'</blockquote>':'')
    +(o.to.length?'<div class="rvc-to" style="--n:'+o.to.length+'">'+o.to.map(function(m,i){
      return '<button type="button" class="'+(f&&m.go==='ach'?'fst-sym':'')+'" data-rvact="to" data-i="'+i+'" aria-label="'+esc(m.t+', '+m.nm)+'" data-tip-t="'+esc(m.t)+'" data-tip="'+esc(m.tip)+'">'+rvIc(m.ic,18)+'<span'+(m.go==='points'?' data-say="value"':'')+'>'+esc(m.nm)+'</span></button>';}).join('')+'</div>':'')
    +(o.ask?'<p class="rvc-l" data-say="question">'+esc(o.ask)+'</p>':'')
    +'<div class="rvc-b"><button type="button" class="rvc-no'+(f?' fst-x':'')+'"'+(f?' id="fstx"':'')+' data-rvact="no">'+esc(o.no)+'</button>'
-   +'<button type="button" class="rvc-go'+(f?' fst-go':'')+'"'+(f?' id="fstgo"':'')+' data-rvact="go">'+esc(o.go)+'</button></div></div>':'')+'</section>';}
+   +(o.mid?'<button type="button" class="rvc-mid" data-rvact="mid">'+esc(o.mid)+'</button>':'')
+   +(o.go?'<button type="button" class="rvc-go'+(f?' fst-go':'')+'"'+(f?' id="fstgo"':'')+' data-rvact="go">'+esc(o.go)+'</button>':'')+'</div></div>':'')+'</section>';}
 /* where the cards go on the page on show: the foot of the right panel; on the
    Story page, which has none, the space right of the circle; on a phone, the
    page itself. Nowhere, on a page with no room made for them, and then they
@@ -198,6 +204,12 @@ function rvPaint(){
  if(RV.run&&(RV.tab!==S.tab||RV.pid!==pid||!RV.el||!RV.el.isConnected))rvStop();
  if(RV.pid!==pid){RV.pid=pid; RV.up={}; RV.sel=null;}
  var L=own?openedRead(CURP,now,{first:fsCard(), all:true}).cards:[];
+ /* BESIDE SeaQ THERE IS ONE CARD AT A TIME, 26 December, by rank and not by
+    age: the first session's, then what they told before today, then a ritual
+    run out, then a quest. Every other page keeps the stack in its panel. */
+ if(S.tab===TABREAL(TAB.STORY))L=L.slice().sort(function(a,b){return RV_RANK[a.k]-RV_RANK[b.k];}).slice(0,1);
+ /* and the ring is asked again, because the first card closing frees a quest */
+ if(typeof questRingPaint==='function')questRingPaint();
  /* the ones on the page keep their place and a new one goes under them, so
     nothing moves under a person's eyes. The rest are offered newest first. */
  L=L.map(function(c,i){return {c:c, o:RV.up[c.id]||1e9+i};}).sort(function(a,b){return a.o-b.o;}).map(function(x){return x.c;}).slice(0,OPENED_MAX);
@@ -251,7 +263,7 @@ function rvClick(e){
  if(k==='fold')RV.sel=RV.sel===c.id?'':c.id;
  else if(k==='to')rvTo(c.card.to[+b.dataset.i]);
  else{
-  var had=s.contains(document.activeElement); rvAnswer(c,k==='go');
+  var had=s.contains(document.activeElement); rvAnswer(c,k==='go',k);
   /* put away, and only once the answer has saved. The ones still waiting stay
      folded: they have just said not now. */
   if(k==='no'&&s.isConnected&&!openedRead(CURP,Date.now(),{first:fsCard(), all:true}).cards.some(function(x){return x.id===c.id;})){
@@ -259,9 +271,14 @@ function rvClick(e){
    revealDematerialise(s).then(function(){if(RV.runId===c.id)RV.run=null; rvSoon();}); return;}}
  rvSoon();}
 /* each answer is the thing's own, so it is the same answer wherever it is given */
-function rvAnswer(c,yes){
+function rvAnswer(c,yes,act){
  RV.sel=null; if(yes)RV.shut=null;
  if(c.k==='first'){if(yes)fsPress(); else{FS.hello=false; fsClose(); fhDrop();} return;}
+ if(c.k==='side'&&c.pick){
+  var said=questSabAnswer({def:c.def, pick:c.pick},yes?'now':act==='mid'?'later':'no');
+  /* a release opens over the page and says itself */
+  if(!yes&&said!=='Okay.')status(said,/didn.t save/.test(said)?'fail':undefined);
+  return;}
  if(c.k==='side'){QST_DO[yes?'take':'turn']('',c.def.id); questPaint(); return;}
  if(c.k==='release'){
   if(!yes){if(!thrRest(CURP.id,c.ref,Date.now(),avOwn()).ok)status('That did not save. Nothing changed.','fail'); return;}
@@ -322,6 +339,8 @@ function rvCss(){
   '.rvc-to button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:60px;padding:6px 4px;border:1px solid rgba(27,23,20,.1);border-radius:8px;background:#fff;color:#1B1714;font:inherit;font-size:13px;line-height:16px;font-weight:500;cursor:pointer}',
   '.rvc-to button{text-align:center}.rvc-to button span{max-width:100%;overflow-wrap:break-word}.rvc-to svg{color:#2F6E92;flex:none}',
   '.rvc-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}',
+  /* three answers: the two that do something, then not now, small, under them */
+  '.rvc-b:has(.rvc-mid) .rvc-go{order:1}.rvc-b:has(.rvc-mid) .rvc-mid{order:2;background:#fff;color:#1B1714}.rvc-b:has(.rvc-mid) .rvc-no{order:3;grid-column:1/-1;border:0;background:none;font-size:13px}',
   '.rvc-b button{min-height:44px;padding:0 8px;border-radius:10px;border:1px solid #1B1714;background:#1B1714;color:#fff;font:inherit;font-size:15px;font-weight:500;cursor:pointer}',
   '.rvc-b .rvc-no{background:#fff;color:#1B1714;border-color:rgba(27,23,20,.1)}',
   '.rvp button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',

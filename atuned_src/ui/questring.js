@@ -12,6 +12,7 @@
    goes back to talking about the page.
    ============================================================ */
 var QRING={told:'',on:false};
+var QRING_SIDE='Do you want to run a side quest?';
 var QRING_TIP='A new quest is here. Press to hear it.';
 function questRingDue(){
  try{return typeof questWaiting==='function'&&typeof CURP!=='undefined'&&CURP?questWaiting():null;}catch(e){return null;}}
@@ -30,19 +31,29 @@ function questRingPaint(){
   b.setAttribute('aria-label','SeaQ. '+QRING_TIP); b.setAttribute('data-tip',QRING_TIP);});}
 function questRingSpeak(said,ask){
  var out=fieldSayChunks(said);
- if(ask)out=out.concat('Do you wish to take it?');
+ if(ask)out=out.concat(ask===true?'Do you wish to take it?':ask);
  stkSaySpeak(out,!!ask);}
 function questRingPress(){
  var x=questRingDue(); if(!x||QRING.told===questRingKey(x))return false;
  QRING.told=questRingKey(x); fieldSayHelloPaint(); questRingPaint();
- if(srcVoiceWhyNot()){QST_DO.open(); return true;}
+ /* with no voice the quest page asks. avSub alone turned that page over out of
+    sight when the press was made anywhere but the Avatar */
+ if(srcVoiceWhyNot()){setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); render(); return true;}
  stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='quest|'+x.def.id; fieldSayBind(null); STK_SAY.quest=x.def.id;
- questRingSpeak('You have a new quest. '+x.def.title+'. '+x.def.intention,true);
+ questRingSpeak('You have a new quest. '+x.def.title+'. '+(x.pick?questSabLine(x.pick):x.def.intention),x.pick?QRING_SIDE:true);
  return true;}
 function questRingHeard(text){
  var x=questRingDue(), t=lucNorm(text).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim(), L, k;
  if(!x){stkSayIdle(); return;}
  L=x.def.levels[0];
+ /* a saboteur's quest has three answers, the card's own three */
+ if(x.pick){
+  var how=/\britual\b|\bsave it\b/.test(t)?'later'
+   :HUB_YES.test(t)||/^(?:(?:yes|yeah) )?(?:release it(?: now)?|now|do it now|lets do it|let's do it)$/.test(t)?'now'
+   :stkSayIntent(text)==='stop'?'wait':HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t)?'no':null;
+  if(how==='wait'){questRingEnd('Okay. It\'ll wait for you.'); return;}
+  if(!how){questRingSpeak(questSabLine(x.pick),QRING_SIDE); return;}
+  var out=questSabAnswer(x,how); questRingPaint(); questRingEnd(out); return;}
  if(HUB_YES.test(t)||/^(?:yes |yeah |ok |sure )?(?:i do|i'll take it|ill take it|i will take it|take it|i want it|let's do it|lets do it)$/.test(t)){
   k=questKeep(CURP,questTake(CURP,x.def.id,L.n,{by:'person',from:'rule',after:x.after}));
   questPaint(); questRingPaint();
