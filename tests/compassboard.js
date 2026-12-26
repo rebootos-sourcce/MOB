@@ -91,7 +91,17 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const i=+(await open.getAttribute('data-st')); await press(p,'#insight [data-st="'+i+'"]'); s=await now();
   ok(s.cs===i&&s.circle===null&&s.nm===s.want,'B4: and Open goes to that station, '+JSON.stringify(s));
   await press(p,'#cnclimb .cb-hit[data-circ="3"]');
-  ok(await p.evaluate(()=>/No station is tied to this circle yet/.test(document.getElementById('insight').innerText)),'B4: circle 3 says it has no station yet');});
+  ok(await p.evaluate(()=>/No station is tied to this circle yet/.test(document.getElementById('insight').innerText)),'B4: circle 3 says it has no station yet');
+  /* the going down words: every written row, shut, unlit, pattern words and no diagnosis names */
+  const dn=()=>p.evaluate(()=>{const e=[...document.querySelectorAll('#insight .cp-dn')];
+   return {n:e.length,want:DESCENT.filter(d=>d.content&&d.content.behavior).length,open:e.filter(x=>x.open).length,text:e.map(x=>x.textContent).join(' '),
+    names:DESCENT.filter(d=>d.content&&d.content.behavior).map(d=>d.nm),shown:e[0]?e[0].querySelectorAll('.cp-line').length:0};});
+  let w=await dn();
+  ok(w.n===w.want&&w.want>0&&w.open===0&&w.shown===3,'B4: the circle lists every written way down, shut, three lines each, '+JSON.stringify([w.n,w.want,w.open,w.shown]));
+  ok(w.names.every(n=>w.text.indexOf(n)<0)&&!/clinician|diagnos|disorder|most people|avoidan|attachment/i.test(w.text),'B4: in pattern words, naming no diagnosis and no referral');
+  const sm=await p.$('#insight .cp-dn summary');
+  if(sm){await sm.scrollIntoViewIfNeeded(); await sm.click(); await p.waitForTimeout(200);}
+  ok((await dn()).open===1,'B4: and a press opens one');});
 
  await section('B5',async()=>{
   await person(p,'Derek');

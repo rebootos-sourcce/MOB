@@ -2353,7 +2353,19 @@ function csCircleHtml(n){
     +csBtn('data-st="'+s.i+'" aria-label="Open '+esc(s.nm)+'"','Open','sec')+'</div>'+(R&&R.line?'<div class="cp-line">'+esc(R.line)+'</div>':'')+'</div>';}).join('')
   :'<div class="cp-empty">No station is tied to this circle yet, so there is no challenge to show here.</div>';
  return csShell('Circle '+n+(held?' \u00b7 <span class="cp-held">still held</span>':''),c.sin||c.nm,P,
-  tied.length?tied.length+(tied.length>1?' stations':' station'):'',body);}
+  tied.length?tied.length+(tied.length>1?' stations':' station'):'',body+csDownHtml());}
+/* THE GOING DOWN WORDS, 26 December. The descent carried eight written
+   templates that no surface drew, in research prose and clinical names. Each
+   row now has four short lines of its own (say, engine/data/compass.js) and
+   they are listed under a circle, shut until pressed. Every circle carries the
+   same eight and none is lit: nothing here reads which one a person is in, so
+   marking one would be a diagnosis. */
+function csDownHtml(){
+ return '<div class="cp-h"><span>Ways down</span></div>'
+  +DESCENT.filter(function(d){return d.say;}).map(function(d){
+   return '<details class="cp-c cp-dn" data-down="'+esc(d.say.as)+'"><summary class="cp-t">'+esc(d.say.as)+'</summary>'
+    +[['Shows',d.say.shows],['Starts',d.say.starts],['Way back',d.say.back]].map(function(x){
+     return '<div class="cp-s">'+x[0]+'</div><div class="cp-line">'+esc(x[1])+'</div>';}).join('')+'</details>';}).join('');}
 function csStationHtml(s){
  var ey='Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+(s.done?' \u00b7 completed':'');
  return csShell(ey,s.nm,csPages(s),s.open?'':'Locked',csCards(s));}

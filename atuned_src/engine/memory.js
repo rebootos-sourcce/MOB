@@ -21,10 +21,10 @@
    ledger row by ref, so a finished release or a "drop it" there is heeded here.
 
    HOW IT IS USED, lightly:
-     memOffer    the hello of a new day: the last thread, as a question
+     memReleased what they have released, read off the receipts each time
      memTouches  today's sentence beside a kept thread, as a question
      memBrief    what the reply model may be told, and only what today's words
-                 name: never the whole list
+                 name: never the whole list, newest and most used first
      memReply    holds a reply to it: the right word for who somebody is, a
                  name not said twice running, and nothing they had taken out
 
@@ -63,7 +63,7 @@ function memWords(t){return memFold(t).toLowerCase().replace(/'s\b/g,'').split(/
 /* THE MARK A NO LEAVES: a number made from the words. A name is marked with its
    capital, so a person called Will is not every "will" in a story. */
 function memMark(k,p){
- var s=k==='person'||k==='place'?'n|'+memFold(p):'p|'+memWords(p).join(' '), h=5381;
+ var s=k==='person'||k==='place'?'n|'+memFold(p):(k==='released'?'r|':'p|')+memWords(p).join(' '), h=5381;
  for(var i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;
  return h.toString(36);}
 function memBlank(){return {kept:[],no:[]};}
@@ -150,7 +150,10 @@ function memNo(p,x){
  if(!p||!x)return; var m=memOf(p), h=memMark(x.k,x.p);
  p.memory={kept:m.kept,no:(m.no||[]).filter(function(z){return z!==h;}).concat(h).slice(-MEM_NO_MAX)};}
 function memDrop(p,id){
- var m=memOf(p), x=m.kept.filter(function(y){return y.id===id;})[0]; if(!x)return null;
+ var m=memOf(p), x=m.kept.filter(function(y){return y.id===id;})[0];
+ /* a released feeling is not a kept row: taking it out leaves the mark, and the receipt stays the record it is */
+ if(!x&&p&&String(id).indexOf('r:')===0){x={id:id,k:'released',p:String(id).slice(2)}; memNo(p,x); return x;}
+ if(!x)return null;
  p.memory={kept:m.kept.filter(function(y){return y!==x;}),no:m.no}; memNo(p,x); return x;}
 /* offered or asked and not taken up: that one thing is left alone for a week */
 function memRest(p,id,now){var m=memOf(p); if(p)p.memory={kept:m.kept.map(function(y){return y.id===id?Object.assign({},y,{n:thrMs(now)}):y;}),no:m.no};}
@@ -158,21 +161,23 @@ function memRest(p,id,now){var m=memOf(p); if(p)p.memory={kept:m.kept.map(functi
 function memFresh(p,x){return !!x&&!memSaidNo(p,x.k,x.p)&&!memOf(p).kept.some(function(y){return y.k==='place'&&x.k==='place'?y.r===x.r&&y.p===x.p:memSame(y,x);});}
 
 /* ---- what they say about it out loud ---- {do:'keep',x} {do:'drop',id} {do:'list'} or null */
-function memTold(text,p,last){
+function memTold(text,p,last,released){
  var t=memFold(text).replace(/^(?:(?:ok|okay|so|hey|please|and|can you|could you|will you)[, ]+)+/i,'').replace(/[.!?]+$/,''), m;
  if(/^(?:what|who) do you (?:remember|know)(?: about me| of me)?$/i.test(t)&&/remember/i.test(t))return {do:'list'};
  m=/^remember (?:that )?(.+)$/i.exec(t);
  if(m){var x=memHears(memCap(m[1])); return x?{do:'keep',x:x}:null;}
  m=/^(?:forget|stop remembering|do not remember|don't remember) (?:about |that )?(.+)$/i.exec(t)||(/^(?:forget that|don't remember that|do not remember that|don't keep that|do not keep that)$/i.test(t)?[t,'that']:null);
  if(!m)return null;
- var w=' '+memWords(m[1]).map(function(y){return y==='my'?'your':y;}).join(' ')+' ', rows=memOf(p).kept;
+ var w=' '+memWords(m[1]).map(function(y){return y==='my'?'your':y;}).join(' ')+' ', rows=memOf(p).kept.concat(released||[]);
  if(/^ (?:that|it|about it) $/.test(w))return last&&rows.some(function(y){return y.id===last;})?{do:'drop',id:last}:null;
  var hit=rows.filter(function(y){var q=y.k==='person'||y.k==='place'?memWords(y.p).join(' '):memWords(memTurn(y.p)).join(' ');
   return w.indexOf(' '+q+' ')>=0||(y.k==='person'&&w===' your '+y.r+' ');});
  return hit.length===1?{do:'drop',id:hit[0].id}:null;}
-function memList(p){
- var r=memOf(p).kept; if(!r.length)return 'Nothing yet.';
- return r.slice(0,3).map(function(x){return memSay(x)+'.';}).join(' ')+(r.length>3?' The rest is in Settings, under Privacy.':'');}
+function memList(p,released){
+ var r=memOf(p).kept, q=released||[]; if(!r.length&&!q.length)return 'Nothing yet.';
+ var say=r.slice(0,3).map(function(x){return memSay(x)+'.';});
+ if(q.length)say.push('You released '+q.slice(0,3).map(function(x){return x.p;}).join(', ')+'.');
+ return say.join(' ')+(r.length>3||q.length>3?' The rest is in Settings, under Privacy.':'');}
 
 /* ---- slice 3: picking it up ---- */
 /* the ledger row of a thread, when it still has one: dropped, resting or let go
@@ -181,18 +186,34 @@ function memShut(x,rows,n){
  if(x.n&&n-x.n<MEM_REST)return true;
  var r=x.ref?(rows||[]).filter(function(y){return y.id===x.ref;})[0]:null;
  return !!r&&(r.open===false||!!r.loss||thrQuiet(r,n));}
-/* THE HELLO OF A NEW DAY. The newest thread they asked to come back to, or what
-   they said they want where no thread is open. One question with a way out of it
-   in the same breath, because he said "Let's choose a new thread" twice. name is
-   the first name for the greeting. Answers {row,line} or null; writes nothing. */
-function memOffer(p,now,o){
- o=o||{}; if(!p||o.said||o.spent)return null;
- var n=thrMs(now), kept=memOf(p).kept.filter(function(x){return !memShut(x,o.rows,n);});
- var x=kept.filter(function(y){return y.k==='thread';}).sort(function(a,b){return b.t-a.t;})[0]||kept.filter(function(y){return y.k==='want'&&n-y.t>=864e5;})[0];
- if(!x)return null;
- var hi='Hey'+(o.name?', '+o.name:'')+'. ';
- return {row:x,line:hi+(x.k==='want'?'You said you want to '+memTurn(x.p)+'. Where are you with that?':
-  (memIsThing(x.p)?'Last time you were on '+x.p+'.':'Last time you said '+memQuote(x.p))+' Do you want to go back to that, or is today something else?')};}
+/* NOTHING REMEMBERED OPENS A TALK, 26 December, on his order: she never recites it or opens with it. The hello of
+   a new day that asked about the last kept thread is gone; a kept thing is met only where their own words touch it. */
+
+/* ---- what they released ---- */
+/* WHAT THEY RELEASED, 26 December: the longer half of the memory. Only the last release reached a reply, so
+   anything let go before it was forgotten. It is read off the release receipts each time and never copied into
+   the record: a deleted profile takes its receipts with it, an undone release stops counting, and nothing worked
+   out is stored as fact. By the feeling and never the place, which can be a flaw. Stopped early is not released. */
+function memRelName(i){var q=BY[i]; return q&&q.cf?storyFeelNoun(q.cf):'';}
+function memReleased(p,receipts){
+ var by={};
+ (receipts||[]).forEach(function(r){
+  if(!r||r.undone||r.halted)return;
+  var t=Date.parse(r.t), seen={}; if(!isFinite(t))return;
+  (r.addr||[]).forEach(function(i){var nm=memRelName(i); if(!nm||seen[nm])return; seen[nm]=1;
+   var x=by[nm]||(by[nm]={id:'r:'+nm,k:'released',p:nm,t:0,uses:0}); x.uses++; if(t>x.t)x.t=t;});});
+ return memRank(Object.keys(by).map(function(k){return by[k];}).filter(function(x){return !memSaidNo(p,'released',x.p);}));}
+/* NEWEST AND MOST USED FIRST: a row's place by age plus its place by use; on a tie the more used, then the newer */
+function memRank(list){
+ var at=function(key){var s=list.slice().sort(function(a,b){return (b[key]||0)-(a[key]||0);}).map(function(x){return x[key]||0;});
+  return function(x){return s.indexOf(x[key]||0);};}, age=at('t'), use=at('uses');
+ return list.slice().sort(function(a,b){return age(a)+use(a)-age(b)-use(b)||(b.uses||0)-(a.uses||0)||b.t-a.t;});}
+/* how often their own writing comes back to a kept row */
+function memUses(x,texts){
+ var q=memWords(x.k==='person'||x.k==='place'?x.p:memTurn(x.p)).join(' ');
+ return (texts||[]).filter(function(t){return (' '+memWords(t).join(' ')+' ').indexOf(' '+q+' ')>=0;}).length;}
+function memDay(t){var d=new Date(t); return d.getDate()+' '+['January','February','March','April','May','June','July','August','September','October','November','December'][d.getMonth()];}
+
 /* what a person says to that. yes, no (which is also "something else"), or '' for
    a turn that is simply the talk */
 function memAnswer(text){
@@ -216,16 +237,20 @@ function memTouches(p,text,now,o){
 
 /* WHAT THE REPLY MODEL MAY BE TOLD. Only a row today's words name: the person or
    who they are, the place or the word for it, the want or thread by a word of
-   it. Answers [{t,w}], three at the most, in plain sentences. */
-function memBrief(p,talk){
- var low=' '+memWords(talk).join(' ')+' ', raw=' '+memFold(talk)+' ', st=srcBriefWords(talk).map(mirrorStem), P={work:/ (?:work|job|office|boss|manager|colleague|coworker|shift) /,home:/ (?:home|live|city|town|house|flat|apartment) /,from:/ (?:grew|childhood|kid|child|home|parents) /};
- return memOf(p).kept.filter(function(x){
+   it, a release by its feeling. Newest and most used first, three at the most.
+   Answers [{t,w}] in plain sentences. o is {released: memReleased's rows, texts:
+   their own entries, read for use and never sent from here}. */
+function memBrief(p,talk,o){
+ o=o||{}; var words=memWords(talk), low=' '+words.join(' ')+' ', raw=' '+memFold(talk)+' ', st=srcBriefWords(talk).map(mirrorStem), P={work:/ (?:work|job|office|boss|manager|colleague|coworker|shift) /,home:/ (?:home|live|city|town|house|flat|apartment) /,from:/ (?:grew|childhood|kid|child|home|parents) /};
+ var kept=memOf(p).kept.filter(function(x){
   if(x.k==='person')return new RegExp('[^A-Za-z]'+srcModelEsc(x.p)+'[^a-z]').test(raw)||low.indexOf(' my '+x.r+' ')>=0;
   if(x.k==='place')return P[x.r].test(low)||raw.indexOf(' '+x.p)>=0;
   return srcBriefWords(x.p).map(mirrorStem).some(function(w){return w.length>3&&st.indexOf(w)>=0;});
- }).slice(0,3).map(function(x){
-  return {w:x.k==='person'||x.k==='place'?[x.p]:[],t:x.k==='person'?x.p+' is their '+x.r:x.k==='place'?(x.r==='work'?'they work at ':x.r==='home'?'they live in ':'they grew up in ')+x.p:
-   x.k==='want'?'they want to '+x.p:'a story thread they want to come back to is "'+memFold(x.p)+'"'};});}
+ }).map(function(x){return Object.assign({},x,{uses:memUses(x,o.texts)});});
+ var gone=(o.released||[]).filter(function(x){var h=x.p.slice(0,5); return words.some(function(w){return w===x.p||h.length>3&&w.indexOf(h)===0;});});
+ return memRank(kept.concat(gone)).slice(0,3).map(function(x){
+  return {w:x.k==='person'||x.k==='place'||x.k==='released'?[x.p]:[],t:x.k==='person'?x.p+' is their '+x.r:x.k==='place'?(x.r==='work'?'they work at ':x.r==='home'?'they live in ':'they grew up in ')+x.p:
+   x.k==='want'?'they want to '+x.p:x.k==='released'?'they have released '+x.p+(x.uses>1?' '+x.uses+' times, last':'')+' on '+memDay(x.t):'a story thread they want to come back to is "'+memFold(x.p)+'"'};});}
 /* DO THESE WORDS HOLD SOMETHING THEY SAID NO TO, or had taken out. said is what
    they said in this talk: what they raise themselves is theirs to raise. */
 function memHides(p,text,said){
@@ -253,5 +278,5 @@ function memReply(p,line,o){
  if(memHides(p,s,o.talk))s=(s.match(/[^.!?]+[.!?]*/g)||[]).filter(function(q){return !memHides(p,q,o.talk);}).join('').trim();
  return s;}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{memBlank:memBlank,memValidate:memValidate,memHears:memHears,memCalm:memCalm,memSay:memSay,memAsk:memAsk,memKeep:memKeep,memNo:memNo,memDrop:memDrop,memRest:memRest,memFresh:memFresh,
-  memTold:memTold,memList:memList,memOffer:memOffer,memAnswer:memAnswer,memTouches:memTouches,memBrief:memBrief,memHides:memHides,memReply:memReply,memMark:memMark,MEM_KINDS:MEM_KINDS,MEM_MAX:MEM_MAX});}
+ Object.assign(module.exports,{memBlank:memBlank,memValidate:memValidate,memHears:memHears,memCalm:memCalm,memSay:memSay,memAsk:memAsk,memKeep:memKeep,memNo:memNo,memDrop:memDrop,memRest:memRest,memReleased:memReleased,memRank:memRank,memRelName:memRelName,memFresh:memFresh,
+  memTold:memTold,memList:memList,memAnswer:memAnswer,memTouches:memTouches,memBrief:memBrief,memHides:memHides,memReply:memReply,memMark:memMark,MEM_KINDS:MEM_KINDS,MEM_MAX:MEM_MAX});}

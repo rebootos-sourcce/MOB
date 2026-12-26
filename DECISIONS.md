@@ -284,6 +284,15 @@ Behind it, his words of 23 December: CQ "as a mirror, it should want to get to k
 - **A no is for good.** What stays is a number made from the words, never the words. A thread passed over is left alone for a week, not for good.
 - **"CQ no longer opens on yesterday" still holds** for everything he did not say yes to. The exam row for it still passes.
 - **The reply model is told only what his words bring up,** three things at most. The daily reading is not given the list.
+## The longer memory, and nothing remembered opens a talk (26 December)
+
+His order, relayed the same day: she remembers across visits what was kept with a yes, and what was released, newest and most used first; she never recites it or opens with it; the person can see and delete it.
+
+- **Releases are remembered** by the feeling, read off the release receipts each time. Nothing new is written to the record. They go to the reply model only when the day's words name the feeling and Use my past entries is on.
+- **The hello built from the memory is gone** (slice 3 below, "the first line of a later day"). The line that touches a kept thread waits until their second turn.
+- **Removed, not erased:** Remove on a released feeling stops it being remembered or followed up. The receipt stays, as the record of a release that ran.
+- **Left as it was, his to change:** the follow-up after a release ("Last time you released ...") and picking up an open thread are older features and still open a talk.
+
 ## New things open as cards in the right panel (25 December)
 
 His words, on what he wants: "I kind of want like a secret panel to show up on the right-hand side that's been there all along, but becomes visible as new rituals, releases, or whatever become, or avatar options become available."
@@ -6450,3 +6459,5 @@ His words: "those you should be building." Each pick is open to his correction.
 ## A badge unlocked plays in the hidden panel (26 December)
 
 The owner, typed: "Let's go ahead and keep the animations and sounds for those two panels." Gold on the left for something let go, green on the right for something done. Symbol first, then what it was, with See it and Dismiss. Team picks: only badges won in the last three days open one; a fetter is titled by its opposite word, a saboteur by its own name because the data holds no other; the line under it says only what the record shows ("done on 63 days"), in place of the mock's "You let shame go", which the record cannot prove.
+
+- **The going down words** (team's pick). The descent's eight written templates are shown as four plain lines each: a pattern name, how it shows, what starts it, the way back. They are listed under every circle, shut until pressed, never lit from a person's reading, and no diagnosis name or referral is printed with them. The names: Being the center, Steering people, Moving before feeling, Going down and staying, Holding rigid, Swinging, Going absent, No felt brake.

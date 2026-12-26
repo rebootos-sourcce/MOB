@@ -1662,6 +1662,9 @@ function fmPlace(){
     itself, which on a phone is the profile button, so the person who pressed
     their profile got the mark. It goes to the other corner of the control. */
  if(x<r.left+r.width/2&&y+44>r.top+r.height/2)x=Math.max(0,Math.min(x,r.left-22));
+ /* and on the profile button no corner is enough: at 1600 half of it opened the
+    note instead of the profile. Beside it on a phone, under it elsewhere */
+ if(a.id==='profbtn'){ if(innerWidth<=600){ x=Math.max(0,r.left-44); y=Math.max(0,r.top); } else { x=Math.max(0,Math.min(innerWidth-44,r.left)); y=r.bottom; } }
  m.style.visibility=''; m.style.left=x+'px'; m.style.top=y+'px';
  a.setAttribute('data-failed','1');
  if(c&&!c.hidden){

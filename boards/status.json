@@ -157,6 +157,9 @@
       {"n": "Boundary, drawn well", "s": "open", "p": "Six sides, five terms each. The creative team designs it with your own examples"},
       {"n": "Refine CQ is a talk", "s": "open", "p": "One question at a time, in the center, carrying on from the quiz"},
       {"n": "Refine questions inside a ritual", "s": "open", "p": "After the talk is built"},
+      {"n": "The free patterns screen", "s": "doing", "p": "The stray comma and the lopsided boxes are fixed first. Then it gets the new look"},
+      {"n": "The login, redesigned", "s": "open", "p": "Next with the creative director, along with the page pop-ups"},
+      {"n": "First 100 people offer", "s": "open", "p": "A design on paper only. No code yet, and no page mentions it"},
       {"n": "A practitioner sees boundaries, with a yes", "s": "open", "p": "Off until the person turns it on. The plan comes to you first"}
     ]},
     {"name": "Reported broken on 25 December", "about": "What you reported today and a test or the code bears out, or has not yet", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The five weak talks", "who": "team", "items": [

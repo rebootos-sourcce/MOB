@@ -14,6 +14,7 @@
    ============================================================ */
 const path = require('path');
 const { chromium } = require('playwright');
+const { talkRefusal } = require('./talkserver.js');
 const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || 'source.html') + '?dev=1';
 let pass = 0, fail = 0;
 const ok = (c, m) => { if (c) { pass++; console.log('  ok    ' + m); } else { fail++; console.log('  FAIL  ' + m); } };
@@ -22,6 +23,7 @@ async function open(b) {
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.errs = errs;
   await p.route(/^https?:/, r => r.abort());
+  await p.addInitScript(talkRefusal.toString() + ';window.talkRefusal = talkRefusal;');
   await p.goto(FILE, { waitUntil: 'load' });
   await p.waitForFunction(() => document.documentElement.getAttribute('data-boot') === 'ok');
   await p.evaluate(() => {
@@ -35,10 +37,15 @@ async function open(b) {
     srcModelProbe = () => Promise.resolve(null);
     window.__ready = v => { SRC_MODEL.state = v ? 'ready' : 'configured-off'; SRC_MODEL.v2ready = SRC_MODEL.briefReady = SRC_MODEL.briefGroups = SRC_MODEL.recoveryReady = v; SRC_MODEL.by = 'openai'; };
     srcModelConsentNow = () => 'yes'; srcModelConsentSession = () => true; srcModelCappedNow = () => false;
-    authTalk2 = (...a) => { __sent.push({ text: a[0], act: a[1], recent: a[2], rev: a[5], hint: a[7], brief: a[9] });
-      /* as the server does: these two acts exist only beside the conversation's revision */
-      if (/^(question|explain)$/.test(a[1]) && a[5] !== SRC_TALK_RECOVERY_REVISION) return Promise.resolve({ ok: false, status: 400, code: 'bad' });
-      return Promise.resolve(__reply === null ? { ok: false, status: 502, code: 'upstream' } : { ok: true, line: __reply, left: 50 }); };
+    /* the app builds the real request; only the wire is stood in for, and it refuses what the server refuses */
+    const wire = authCall; authCall = function (m, path, b) {
+      if (path !== '/v2/talk/reply') return wire.apply(this, arguments);
+      __sent.push({ text: b.text, act: b.act, recent: b.recent, rev: b.conversationRevision, hint: b.hint, brief: b.brief });
+      const no = talkRefusal(path, b);
+      if (no) return Promise.resolve({ ok: false, status: no.status, body: { code: no.code, error: no.error } });
+      if (__reply === null) return Promise.resolve({ ok: false, status: 502, body: { code: 'upstream' } });
+      return Promise.resolve({ ok: true, status: 200, body: { version: 2, identityVersion: SRC_IDENTITY.version, conversationRevision: b.conversationRevision, act: b.act,
+        requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 50, text: __reply } }); };
     window.__hear = t => { const r = __recs[__recs.length - 1]; const x = [{ transcript: t }]; x.isFinal = true; r.onresult({ resultIndex: 0, results: [x] }); };
     window.__own = () => { loadP(0); ['My boss shouted at me in the meeting and I felt small and ashamed.', 'I checked the numbers ten times because I was scared of getting it wrong.'].forEach(x => { ST_TEXT = x; ST_PARSED = parseStory(x); stCommit(); }); ST_TEXT = ''; };
   });
@@ -67,7 +74,7 @@ const st = p => p.evaluate(() => ({ tab: S.tab, phase: STK_SAY.phase, said: __sa
         let s = await st(p); const one = await p.evaluate(() => __sent[0]);
         ok(s.said.join(' ') === 'It tightens when you cannot see what comes next.', 'the answer is spoken as it came: ' + s.said.join(' '));
         const panel = await p.evaluate(() => { const r = fieldSayRead(), sel = insSelNow(), c = insightConversationContext(sel, r, fieldSayGraph(r), Object.assign({}, insCtx(), { addresses: W, graphRecord: r.rec, upper: true })); return { t: stkSayWord(c.title), pages: c.pages.filter(x => x.segments.length).map(x => ({ l: FSAY_REG[x.reg], t: x.segments[0].text })) }; });
-        ok(one && one.brief.includes(panel.t) && panel.pages.length > 2 && panel.pages.every(x => one.brief.includes(x.l + ': ')), 'CQ is handed the panel by name, every part of it: ' + panel.t + ', ' + panel.pages.map(x => x.l).join(', '));
+        ok(one && one.brief.includes(panel.t) && panel.pages.length > 2 && panel.pages.every(x => one.brief.includes(x.l + ': ') === (x.l !== 'How it is built')), 'CQ is handed the panel by name, its plain meaning and not the chain: ' + panel.t + ', ' + panel.pages.map(x => x.l).join(', '));
         ok(one.brief.length <= 1200 && !/%/.test(one.brief) && one.brief.startsWith('What you know about this person, in labelled groups'), 'inside the size one request takes, in the form the server reads, no percents: ' + one.brief.length);
         console.log('        ' + one.brief.slice(130));
         ok(one.act === 'question' && one.recent.length === 1 && one.recent[0].speaker === 'me', 'with what CQ just read out as the turn before');
@@ -88,6 +95,42 @@ const st = p => p.evaluate(() => ({ tab: S.tab, phase: STK_SAY.phase, said: __sa
         ok(s.txt === before.txt && s.chat === before.chat && s.ents === before.ents && s.tab === 2, 'nothing said here is written in the journal, the Story or the record');
         await p.evaluate(() => { __reply = 'You should see a doctor about this.'; }); await say(p, 'is it bad');
         s = await st(p); ok(!s.said.some(x => /doctor/i.test(x)) && s.said.length > 0, 'a reply that breaks a rule is never spoken: ' + s.said.join(' ').slice(0, 90));
+        const ans = async (reply, heard) => { await p.evaluate(t => { __reply = t; __said.length = 0; }, reply); await say(p, heard); return (await st(p)).said.join(' '); };
+        const law1 = 'In polarity, anger is one side of a range, not something you have to obey or push away. Life moves between opposites: excitement and disappointment are one line.';
+        let got = await ans(law1, 'why is that how it works');
+        ok(got === law1, 'a sentence that explains is not read as telling them what to do or pinning a label: ' + got);
+        got = await ans('You are a people pleaser.', 'why is that');
+        ok(got === 'I lost that answer. Want me to try again?', 'a label on them is still cut, and a reply cut whole says so: ' + got);
+        const n0 = await p.evaluate(() => __sent.length); got = await ans('It runs on waiting.', 'yes please');
+        ok(got === 'It runs on waiting.' && await p.evaluate(n => __sent.length === n + 1 && __sent[n].text === 'why is that', n0), 'a yes asks the same question again: ' + got);
+        got = await ans('It runs on waiting. You should confront her.', 'why is that');
+        ok(got === 'It runs on waiting.', 'and so is telling them what to do: ' + got);
+        got = await ans('It runs on waiting. That sits in your chest.', 'why is that');
+        ok(got === 'It runs on waiting.', 'a body place they did not name is cut: ' + got);
+        got = await ans('Ashamed when your boss looks at you. It can be there to keep you out of trouble.', 'I feel so ashamed when my boss looks at me');
+        ok(got === 'It can be there to keep you out of trouble.', 'their turn is not said back: ' + got);
+        got = await ans('It\u2019s sitting in your jaw. What was happening right before?', 'It sits in my jaw.');
+        ok(got === 'What was happening right before?', 'their words turned round are not said back: ' + got);
+        got = await ans('Its other side is **Compulsion**, a habit that runs before you pick.', 'so what is the other side of it?');
+        ok(got === 'Its other side is Compulsion, a habit that runs before you pick.', 'marks nobody can hear are taken out, the sentence stays: ' + got);
+        await ans('From your answers.', 'so where did you get this from?');
+        ok(await p.evaluate(() => /read from their own answers and stories/.test(__sent[__sent.length - 1].brief)), 'asked where it comes from, CQ is told');
+        ok(await p.evaluate(() => { const b = __sent[__sent.length - 1].brief; return /Never say their words or a feeling back/.test(b) && /Off this page, say in one warm line/.test(b) && b.length <= 1200; }), 'the notes say never say it back, and what to do off the page');
+        await say(p, 'give me an example from my week');
+        ok(await p.evaluate(() => /No past entry of theirs carries this, so say you have none yet/.test(__sent[__sent.length - 1].brief)), 'asked for their week with no entry, CQ is told there is none');
+        await p.evaluate(() => { const t = 'My boss corrected me in front of everyone today and I felt so ashamed.'; CURP.story.entries.push({ t: new Date().toISOString(), text: t }); });
+        if ((await st(p)).phase !== 'idle') await p.click('#sumhello');
+        /* the panel on an address their own words reached */
+        await p.evaluate(() => { const by = insEvidenceNow().by, t = CURP.story.entries[CURP.story.entries.length - 1].t; INS_SEL = { kind: 'addr', i: +Object.keys(by).find(i => by[i].some(x => x.t === t)) }; }); await press(p, 'FIELD'); await listening(p);
+        await say(p, 'why is that');
+        ok(await p.evaluate(() => { const b = __sent[__sent.length - 1].brief; const m = /.{80}(corrected me|past entry).{80}/i.exec(b); if (m) console.log(m[0]); return !m; }), 'an entry is not sent with a question that does not ask for it');
+        await say(p, 'give me an example from my week');
+        const b1 = await p.evaluate(() => __sent[__sent.length - 1].brief);
+        ok(await p.evaluate(() => __sent[__sent.length - 1].act === 'explain'), 'an ask that opens on give me is a request, not a telling');
+        ok(/Give one as the example[^]*they wrote: "[^"]*corrected me/.test(b1) && b1.length <= 1200, 'asked, the newest entry that carries this goes: ' + (/Their own entries.*$/.exec(b1) || [b1.slice(-200)])[0]);
+        await p.evaluate(() => srcPastSet(false, true)); await say(p, 'give me an example from my week');
+        ok(await p.evaluate(() => !/corrected me|past entry|own entries/i.test(__sent[__sent.length - 1].brief)), 'with past entries off, nothing of theirs is sent and nothing said about them');
+        await p.evaluate(() => srcPastSet(true, true));
         await p.evaluate(() => { __reply = null; }); await say(p, 'what does it mean');
         s = await st(p); ok(s.said.length > 0 && !s.said.some(x => /^HELD/.test(x)) && s.tab === 2, 'when the AI does not answer, the panel does: ' + s.said.join(' ').slice(0, 90));
         const n = await p.evaluate(() => { __reply = 'Fine.'; return __sent.length; });
