@@ -10331,6 +10331,97 @@ a.legal-a{color:var(--accent);text-underline-offset:3px;display:inline-block;
 /* round OT: developer options sit in the lower right of the screen, not in
    the card. The switches open upward from the summary. */
 #login{background:#06060a}
+/* THE DOOR (loginShell, ui/login.js): the Story page's own white paper,
+   frame and dark disc. Paper in every lighting, so the card sets its inks. */
+#login{padding:0}
+#login>.login-card{width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;
+ background:#FDFDFD;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#1B1714}
+.login-frame{position:absolute!important;inset:16px;border:1px solid #E2E4E6;border-radius:18px;pointer-events:none}
+.login-art{position:absolute!important;left:50%;top:calc(50% - 24px);width:min(100vh - 128px,100vw - 56px,848px);aspect-ratio:1;
+ transform:translate(-50%,-50%);pointer-events:none}
+.login-art svg{display:block;width:100%;height:100%}
+.lr-scale{stroke:#A9ACB0;stroke-width:1.2;fill:none}
+.lr-rim{fill:none;stroke:#E2E4E6;stroke-width:1}
+.lr-disc{fill:#08090D}
+.lr-near{display:none}
+.lr-petal{fill:none;stroke-width:2;opacity:.85}
+.lr-seed{fill:#FFF3E2;filter:drop-shadow(0 0 14px #FFE3BC)}
+.login-art g>g{transform-origin:400px 400px}
+.lr-line{fill:none;stroke:var(--c);stroke-width:1.2;opacity:.75;stroke-dasharray:100 0;transform-origin:400px 400px;
+ animation:loginDraw 1.1s var(--ease-move) calc(var(--i)*.11s + .15s) backwards}
+.lr-bead{fill:none;stroke:var(--c);stroke-width:5;stroke-linecap:round;transform-origin:400px 400px;filter:drop-shadow(0 0 4px var(--c));
+ animation:loginBead 96s linear infinite}
+@keyframes loginDraw{0%{opacity:0;stroke-dasharray:0 100}20%{opacity:1}100%{stroke-dasharray:100 0}}
+@keyframes loginBead{to{transform:rotate(360deg)}}
+.login-busy .lr-bead{animation-duration:6s}
+.login-busy .lr-line{animation:loginAsk 1.4s ease-in-out calc(var(--i)*.1s) infinite}
+@keyframes loginAsk{50%{opacity:1;stroke-width:3}}
+/* on the disc: night inks */
+#login>.login-card>.ob-scroll{position:relative;top:-24px;z-index:1;width:min(312px,calc(100vw - 48px));max-height:100%;text-align:center;
+ --ink:#EEF4FA;--mid:#C3D0DC;--dim:#9DAFC2;--edge:rgba(170,200,235,.28);--accent:#9FD0F0;color:var(--ink)}
+.login-mark{color:#EEF4FA;margin:0 auto 14px}
+.login-mark svg{width:128px;height:auto}
+.login-mark .wm-d{fill:#FFD9A8}
+.login-card .ob-h{margin:0 0 16px;font-size:26px;color:var(--ink)}
+.login-card .pm-eye{color:var(--dim)}
+.login-card .ob-p{color:var(--mid);margin-left:auto;margin-right:auto}
+/* one width, one height, one gap, one middle line */
+.login-card .login-mark+form,.login-card .login-mark+.ob-h{margin-top:0}
+.login-card .login-mark{margin-bottom:24px}
+.login-card form{margin:0}
+.login-card .login-row{display:block;margin:0 0 12px}
+.login-card .login-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.login-card .login-row input{box-sizing:border-box;width:100%;height:48px;background:rgba(255,255,255,.07);color:var(--ink);border:1px solid var(--edge);border-radius:999px;font-size:16px;padding:0 24px;text-align:center}
+.login-card .login-row input::placeholder{color:var(--dim)}
+.login-card .login-row input:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:0}
+.login-card .ob-acts{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin:0}
+.login-card .ob-acts .btn{margin:0;width:100%;justify-content:center}
+.login-card .ob-acts .btn.pri{height:48px;min-height:48px;border-radius:999px;background:#F4F8FC;border:1px solid #F4F8FC;color:#0B0D12;font-size:16px;font-weight:600}
+/* the quiet lines, matching: no box, no underline until it is under a pointer */
+.login-card button.login-line{display:block;width:100%;height:44px;min-height:44px;margin:0;padding:0;background:none;border:0;box-shadow:none;color:var(--mid);font:inherit;font-size:14px;text-align:center;text-decoration:none;cursor:pointer}
+.login-card .ob-acts+.login-line{margin-top:0}
+.login-card button.login-line:hover,.login-card button.login-line:focus-visible{text-decoration:underline;text-underline-offset:4px;color:var(--ink);background:none}
+.login-card .ob-dim{display:block;margin:0 0 12px;font-size:13px}
+.login-card .ob-dim input{accent-color:#6B645E}
+.login-card .login-legal{position:absolute;left:0;right:0;bottom:28px;z-index:1;margin:0;text-align:center;font-size:13px;color:#6B645E}
+#login>.login-card .login-legal a.legal-a{color:#6B645E;text-decoration:none;min-height:44px;line-height:44px}
+#login>.login-card .login-legal a.legal-a:hover,#login>.login-card .login-legal a.legal-a:focus-visible{text-decoration:underline;color:#1B1714}
+#login>.login-card a.legal-a{color:var(--accent)}
+.login-card .login-msg{margin:0 0 10px}
+.login-card .login-msg[data-kind="fail"]{color:#FF9C92}
+/* a phone: the disc above, the form under it on the paper */
+@media(max-width:640px){
+ #login>.login-card{flex-direction:column;justify-content:safe center;gap:24px;overflow:auto;box-sizing:border-box;padding:16px 0 64px}
+ .login-card .login-legal{bottom:16px}
+ .login-frame{inset:8px}
+ .login-art{position:relative!important;left:auto;top:auto;transform:none;flex:0 0 auto;width:min(76vw,36vh)}
+ .lr-near{display:inline}.lr-wide{display:none}
+ .lr-near .lr-line{stroke-width:2;opacity:.85}.lr-near .lr-bead{stroke-width:9}
+ .lr-seed{display:inline}
+ #login>.login-card>.ob-scroll{top:0;overflow:visible;max-height:none;
+  --ink:#1B1714;--mid:#57504A;--dim:#6B645E;--edge:#C9CDD1;--accent:#2F6E92}
+ .login-mark{color:#1B1714}.login-mark .wm-d{fill:#B8873F}
+ .login-card .ob-h{font-size:24px;margin-bottom:14px}
+ .login-card .login-row input{background:#fff}
+ .login-card .ob-acts .btn.pri{background:#171412;border-color:#171412;color:#fff}
+ .login-card .login-msg[data-kind="fail"]{color:#A2332A}
+}
+/* a phone has air, 26 December: "I like symmetry and space... everything's
+   just too compacted." Side 32, gap 16, button 52, text 16 */
+@media(max-width:640px){
+ #login>.login-card{gap:32px;padding:32px 0 80px}
+ .login-art{width:min(64vw,29vh)}
+ #login>.login-card>.ob-scroll{width:calc(100vw - 64px);max-width:360px;flex:0 0 auto}
+ .login-card .login-mark{margin-bottom:32px}
+ .login-card .login-row{margin-bottom:16px}
+ .login-card .login-row input,.login-card .ob-acts .btn.pri{height:52px;min-height:52px}
+ .login-card .ob-acts{gap:16px}
+ .login-card button.login-line{font-size:16px;height:48px;min-height:48px}
+ .login-card .ob-dim{margin-bottom:16px}
+}
+@media(max-height:640px) and (min-width:641px){.login-mark{display:none}}
+.login-still .login-art circle{animation:none!important}
+@media (prefers-reduced-motion:reduce){.login-art circle{animation:none!important}}
 /* IS THIS A CRISIS, 16 October, ui/crisis.js. Its own layer over the login
    door and the first run's stage (both at 95) and under the boot sheet, so it
    opens on top of the card it was pressed on. One card, centred on every
@@ -11417,6 +11508,7 @@ body.booted{--boot-done:1}
    person navigated away from. This is one rule and it is the largest single
    reduction available anywhere on this surface. */
 body.tab-settings .mid{grid-template-columns:1fr}
+body.tab-settings #stage{background:var(--bg,#fff)}
 body.tab-settings .mid .col{display:none}
 .ac-wrap{display:flex;flex-direction:column;gap:16px;width:100%;
  max-width:980px;margin:0 auto;padding:4px 2px 28px}
@@ -11515,6 +11607,68 @@ body.tab-settings .mid .col{display:none}
  .ac-body{grid-template-columns:1fr}
  .ac-ix{position:static;flex-direction:row;flex-wrap:wrap;gap:4px}
  .ac-ixb{width:auto;flex:1 1 140px}}
+
+/* ---------- ACCOUNT IN THE APP'S OWN HAND, 26 December: one middle line, the
+   dial, symbol tiles, pills, white paper, no gray tables ---------- */
+#settings .ac-wrap{max-width:680px;gap:24px;padding:16px 4px 48px;text-align:center}
+#settings .ac-hd{display:flex;flex-direction:column;align-items:center;gap:8px}
+#settings .ac-hd h2{margin:0;font-size:28px}
+#settings .ac-dial{width:144px;height:144px}
+#settings .ac-tk{fill:none;stroke:var(--dim);stroke-opacity:.55;stroke-width:6;stroke-dasharray:.8 6.74}
+#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) var(--d) backwards}
+#settings .ac-mid{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+@keyframes acIn{from{opacity:0;transform:rotate(-70deg)}}
+#settings .ac-body{display:flex;flex-direction:column;align-items:stretch;gap:32px}
+#settings .ac-ix{position:static;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+#settings .ac-ixb{flex-direction:column;justify-content:flex-start;gap:8px;padding:4px 0;border:0;background:transparent;text-align:center;font-size:13px}
+#settings .ac-ixb .ac-gl{width:52px;height:52px;border-radius:50%;border:1px solid var(--edge-2);color:var(--mid)}
+#settings .ac-ixb .ac-gl svg{width:22px;height:22px}
+#settings .ac-ixb.on .ac-gl{border:2px solid var(--c);color:var(--c)}
+#settings .ac-ixb:hover .ac-gl{border-color:var(--c)}
+#settings .ac-pane{gap:32px;width:100%;max-width:560px;margin:0 auto}
+#settings .ac-ph{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);border:0;padding:0}
+#settings .pm-eye{display:none}
+#settings .ac-grp:has(#acsignin) .ac-stub{display:none}
+#settings .ac-rl{flex:0 0 auto;min-width:96px;max-width:55%}
+#settings .ac-grp:has(#acsignin) .ac-act .ac-rl{display:none}
+#settings .ac-grp:has(#acsignin) #acnew{width:100%;min-height:48px;background:transparent}
+#settings .ac-grp:has(#acsignin) .ac-act{border:0}
+#settings .sh-row{display:flex;justify-content:space-between;gap:16px;align-items:baseline;text-align:left}
+#settings .sh-row>span{flex:0 0 96px;white-space:nowrap}
+#settings .sh-row>b{flex:1;text-align:right;font-weight:var(--w-text)}
+#settings .dens-opt{border-radius:24px;text-align:center;align-items:center;background:transparent;border:1px solid var(--edge-2);padding:12px}
+#settings .dens-opt.on{border-color:var(--accent)}
+#settings .ac-rv{flex:1}
+#settings .ac-lead{background:none;border:0;padding:0;text-align:center;font-size:15px}
+#settings .ac-grp{border:0;background:transparent;border-radius:0;overflow:visible;text-align:left}
+#settings .ac-gh{text-transform:none;text-align:center;border:0;font-size:13px;letter-spacing:.02em;padding:0 0 8px}
+#settings .ac-row{padding:8px 0;border-bottom:1px solid var(--edge);gap:16px}
+#settings .ac-row:last-child{border-bottom:0}
+#settings .ac-gf{background:none;border:0;text-align:center;padding:12px 8px 0}
+#settings .btn{border-radius:999px;min-height:44px;padding:0 24px}
+#settings .btn.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+#settings .ac-edit{flex-direction:column;align-items:stretch;gap:8px;border:0}
+#settings .ac-edit label{padding-left:20px;font-size:13px;color:var(--dim)}
+#settings .ac-edit input{max-width:none;width:100%;box-sizing:border-box;border-radius:999px;min-height:48px;padding:0 20px;background:transparent;border-color:var(--edge-2)}
+#settings #acsignin .ac-act{border:0;justify-content:center;padding-top:16px}
+#settings #acsignin .ac-act .ac-rl{display:none}
+#settings #acgo{width:100%;min-height:48px}
+#settings .pf-edit .pf-act{display:flex;gap:8px}
+#settings .pf-edit .pf-act input{flex:1;min-width:0}
+#settings .ac-seg{margin:0;justify-content:center}
+#settings .ac-grp .dens-list,#settings .ac-grp .sh-imp{margin:0;padding-left:0;padding-right:0}
+@media (max-width:600px){
+ #settings .ac-ix{grid-template-columns:repeat(24,1fr);column-gap:0;row-gap:16px}
+ #settings .ac-ixb{grid-column:span 6;width:auto}
+ #settings .ac-ixb:nth-child(5){grid-column:4/span 6}
+ #settings .ac-dial{width:104px;height:104px}
+ #settings .ac-body{gap:24px}
+ #settings .ac-ix{row-gap:8px}
+ #settings .ac-ixb .ac-gl{width:44px;height:44px}
+ #settings .ac-seg{display:grid}
+}
+body.quiet #settings .ac-ring{animation:none}
+@media (prefers-reduced-motion:reduce){#settings .ac-ring{animation:none}}
 
 /* ---------- composing something to send ---------- */
 .ob-qs{margin:14px 0 4px;display:flex;flex-direction:column;gap:13px}
