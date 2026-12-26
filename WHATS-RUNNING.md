@@ -1,6 +1,13 @@
 # What's running
 
-## 26 December, 08:40 UTC. The newest note, and it wins over every one below
+## 26 December, 08:55 UTC. The newest note, and it wins over every one below
+
+- **Lockdown, the owner's order.** No new features. Passes: funnel, motion, layout, night tests, code and hardening, performance, gaps, cross view, then one full smoke test.
+- **MVP is not 100 percent today.** The front page and the quiz each have something overlapping on a computer. A builder has both.
+- **The body:** the old 2D picture stays, the owner's pick.
+- **Server:** three changes published on the owner's yes, 188, 190 and 193.
+
+## 26 December, 08:40 UTC. Older than the note above, which wins
 
 - **Published:** the moment a saboteur leaves. CQ offers to keep a story, once. Nobody is called Web. The Journal no longer accuses. Intake counts the 42 answers. Pop-ups on nine pages. American spelling.
 - **Being built:** finished badges play once, then again under the mouse, the owner's rule. A motion pass on Disney's twelve principles. CQ asks a new person's name. The last four pop-ups. The night tests, still red.
