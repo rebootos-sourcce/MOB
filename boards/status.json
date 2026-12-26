@@ -34,12 +34,12 @@
       {"n": "No new page, card or look after 31 December", "s": "done", "p": "The team's pick, written down. 1 to 3 January is fixes, words and walking the path"},
       {"n": "The plan for getting CQ to an A", "s": "done", "p": "Agreed. Six moves with dates, in the build order"}
     ]},
-    {"name": "The spoken questions", "about": "You, 25 December: people say a number out loud, and CQ answers. It stays hidden until it is ready", "status": "building", "since": "2026-12-25", "next": "Say your number, then the light summary", "who": "team", "items": [
+    {"name": "The spoken questions", "about": "You, 25 December: people say a number out loud, and CQ answers. It stays hidden until it is ready", "status": "building", "since": "2026-12-25", "next": "A Summary that says what your answers show", "who": "team", "items": [
       {"n": "New accounts get a true Summary, nothing made up", "s": "done", "p": "Seen live 26 December by the builder"},
-      {"n": "CQ's ring answers each question", "s": "doing", "p": "Your pick, 25 December. Built. The questions use it next"},
-      {"n": "Say your number, and she hears it", "s": "doing", "p": "Built and tested. Not live yet"},
-      {"n": "A light summary, then the full one on sign up", "s": "doing", "p": "Next for the builder"},
-      {"n": "The show from 20 to 80, in three parts", "s": "doing", "p": "Recorded, in your chat. Going into the questions next"},
+      {"n": "CQ's ring answers each question", "s": "done", "p": "Seen live 26 December on the hidden questions page"},
+      {"n": "Say your number, and she hears it", "s": "doing", "p": "Live on the hidden page. Not tried with a real microphone yet"},
+      {"n": "A light summary, then the full one on sign up", "s": "doing", "p": "Live on the hidden page. The full one is too thin and is being fixed"},
+      {"n": "The show from 20 to 80, in three parts", "s": "done", "p": "Seen live 26 December on the hidden questions page"},
       {"n": "CQ's own recorded voice", "s": "open", "p": "Waits for you to pick a voice"}
     ]},
     {"name": "How CQ listens and talks", "about": "CQ in a spoken talk. You, 24 December: it's not natural. It's not listening. It's judging me", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The pause rule, then the character", "who": "team", "items": [
@@ -302,7 +302,7 @@
     ]},
     {"name": "Quests on the Avatar page", "about": "A small task on the Avatar page that grows the avatar. From your Avatar handshake document", "alpha": true, "status": "building", "since": "2026-12-25", "next": "The last four connections", "who": "team", "items": [
       {"n": "Ask CQ what to work on", "s": "done", "p": "Published 26 December. Tests pass, not yet asked out loud"},
-      {"n": "Say yes and the quest starts", "s": "doing", "p": "Now, later in your ritual, or no"},
+      {"n": "Say yes and the quest starts", "s": "done", "p": "Seen live 26 December: now, later in your ritual, or no. Not yet tried out loud"},
       {"n": "Gate 0, the handshake checked", "s": "done", "p": "24 December, by reading the code. 97 rows"},
       {"n": "Gate 0, second and third review passes", "s": "done", "p": "24 December, code read, small scripts run"},
       {"n": "Gate 0, the package and the one page for you", "s": "done", "p": "docs/design/avatar/gate0, TEAM-THOUGHTS.md first"},
@@ -424,11 +424,12 @@
       {"n": "The whole system you described", "s": "open", "p": "You say they are not all there. Being checked against your plan"},
       {"n": "Five levels for each challenge", "s": "done", "p": "Seen live 26 December by the builder. Scores unchanged"},
       {"n": "Liberation, five pieces that make one story", "s": "done", "p": "Seen live 26 December by the builder"},
-      {"n": "Compassion and Grounded Fire, moving", "s": "doing", "p": "Drawn and built. Going out now"},
-      {"n": "The other eleven challenge stories", "s": "doing", "p": "All drawn. Going in now"},
-      {"n": "Banners three across", "s": "doing", "p": "Your pick, 26 December. Being built"},
-      {"n": "85 single badges in the same look", "s": "doing", "p": "33 saboteurs drawn. Seals and feelings next"},
-      {"n": "Finished badges loop quietly", "s": "open", "p": "The sample is in your chat. Waits for your yes or no"}
+      {"n": "Compassion and Grounded Fire, moving", "s": "done", "p": "Seen live 26 December"},
+      {"n": "The other eleven challenge stories", "s": "done", "p": "Seen live 26 December"},
+      {"n": "Banners three across", "s": "done", "p": "Your pick. Seen live 26 December"},
+      {"n": "85 single badges in the same look", "s": "done", "p": "Seen live 26 December. Saboteurs, seals, feelings and marks"},
+      {"n": "Finished badges loop quietly", "s": "open", "p": "The sample is in your chat. Waits for your yes or no"},
+      {"n": "The moment a saboteur leaves", "s": "doing", "p": "Plays when you finish releasing one. Being built"}
     ]},
     {"name": "Two looks, light and dark", "about": "The pale look is live, called Snow. Its dark twin is being built", "alpha": true, "status": "live", "since": "2026-12-25", "items": [
       {"n": "Old looks cut", "s": "done", "p": "605976a2b"},
@@ -478,6 +479,7 @@
     ]},
     {"name": "Wisdom school films", "about": "The pop-ups are live. The first film comes from you", "status": "held", "next": "Send the first film", "who": "owner", "items": [
       {"n": "The film pop-ups", "s": "done", "p": "kbrail test 156 passed, 0 failed, 25 December. The check that a film never opens by itself is not published yet"},
+      {"n": "The thirteen universal laws, moving", "s": "doing", "p": "All drawn, you called it gold. Going into the Knowledge base"},
       {"n": "The first film", "s": "open"}
     ]},
     {"name": "Accounts", "about": "Sign in, paid tiers, reminders and practitioners. You, 25 December: pivotal to our product", "status": "live", "items": [
@@ -501,7 +503,7 @@
       {"n": "Builds go only to named testers", "s": "open"},
       {"n": "Which judgements move to the server", "s": "open"}
     ]},
-    {"name": "Compass", "about": "The page is live. Three small extras wait until the alpha is open", "status": "building", "next": "The pop-up that points at the real board", "who": "team", "since": "2026-12-26", "items": [
+    {"name": "Compass", "about": "The page is live. Three small extras wait until the alpha is open", "status": "building", "next": "Pop-ups for Avatar, Quests and Quick", "who": "team", "since": "2026-12-26", "items": [
       {"n": "Three missing path stories written", "s": "done", "p": "compass test green 23 December"},
       {"n": "Six state release drill on the descent", "s": "done", "p": "7b8742f56"},
       {"n": "Climb table moved into the rail", "s": "done", "p": "906d2ce75"},
@@ -516,7 +518,7 @@
       {"n": "Side quest pocket, opens your quests", "s": "done", "p": "Seen live 26 December. Pressing it is tested"},
       {"n": "Background matches the Body page", "s": "done", "p": "Seen live 26 December by the builder"},
       {"n": "Pop-up that points at the real board", "s": "done", "p": "Published 26 December. Shows the way down, limbo and the way up"},
-      {"n": "The same pop-up on Field and Body", "s": "done", "p": "Published 26 December"},
+      {"n": "The same pop-up on Field and Body", "s": "done", "p": "Your new words. Published 26 December"},
       {"n": "The same pop-up on the other pages", "s": "doing", "p": "Avatar, Quests and Quick first"}
     ]},
     {"name": "Body map", "about": "The live Body page. You, 25 December: it took a massive step backwards", "status": "problem", "next": "Calm the complex levels", "who": "team", "alpha": true, "since": "2026-12-25", "items": [
