@@ -9,8 +9,13 @@
                 nothing guessed; the safety stop; the line about the browser
                 before the mic opens
      no mic     refused or missing, the numbers are there to press
-     lines      each line is the item's round 1 lens (qzLens), and no law,
-                feeling or archetype name is ever on screen
+     lines      each line is the item's round 1 lens (qzLens). No law or
+                feeling name is ever on screen. An archetype's name shows only
+                in the moment after its own answer, 7 or more, and never beside
+                a question (26 December, "showing what they've selected")
+     locked in  that moment: 7 or more only, in her circle, which does not move;
+                cut short by back, pause, the safety stop; nothing left; still
+                with motion off; its chime obeys sound off
      readings   42 readings, round 1, the lens and version the engine says,
                 and they pass validateProfile (the reader of slice A0)
      quiet      no request leaves the page, no page error
@@ -53,6 +58,7 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     await ctx.addInitScript(() => { window.Audio = function () { this.pause = () => {}; this.play = () => { return Promise.resolve().then(() => { this.onended && this.onended(); }); }; }; });
     if (o && o.none) await ctx.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = undefined; });
     else await ctx.addInitScript(fakeEars(o && o.refuse));
+    if (o && o.pre) await ctx.addInitScript(reads => { if (!sessionStorage.getItem('pre')) { sessionStorage.setItem('pre', '1'); localStorage.setItem('atuned_quiz_session_v3', JSON.stringify({ v: [], reads, mute: false })); } }, o.pre);
     const page = await ctx.newPage(); page.net = []; page.errs = [];
     page.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) page.net.push(r.url()); });
     page.on('pageerror', e => page.errs.push(String(e)));
@@ -169,9 +175,16 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
   { const p = await ears({ w: 390 });
     const seen = { text: [], beats: [] };
     await p.click('#qz3-ready');
+    /* every frame of the walk: which names are on screen, and under what */
+    await p.evaluate(names => { const res = names.map(n => [n, new RegExp('\\b' + n.replace(/-/g, '[- ]') + '\\b')]); window.__seen = [];
+      (function look() { const q = window.QZ3.state, t = document.body.innerText, c = window.QZ3.order[q.at];
+        res.forEach(([n, r]) => { if (r.test(t)) window.__seen.push({ n, own: !!c && c.it.nm === n && c.it.kind === 'A', v: q.v[q.at], showing: !!q.showing, line: getComputedStyle(document.getElementById('qz3-line')).visibility, inCircle: (document.querySelector('.qz3-lockname') || {}).textContent === n }); });
+        if (q.on !== 'end') requestAnimationFrame(look); })(); }, names);
     for (let i = 0; i < 42; i++) { await settled(p);
       seen.beats.push(await p.evaluate(() => document.getElementById('qz3-beat').hidden ? '' : document.getElementById('qz3-beat').textContent));
       seen.text.push(await p.evaluate(() => document.body.innerText));
+      /* the mic opens a tick after a clip is skipped; a number said before that is lost */
+      await p.waitForFunction(() => !!window.__ears.live);
       await p.evaluate(t => window.__ears.say(t), String((i * 7 + 3) % 11)); }
     await p.waitForFunction(() => window.QZ3.state.on === 'end'); await p.waitForTimeout(1200);
     const end = await p.evaluate(() => ({ end: !document.getElementById('qz3-end').hidden, line: document.getElementById('qz3-endline').textContent, st: window.QZ3.state, store: localStorage.getItem('atuned_quiz_session_v3') }));
@@ -205,7 +218,12 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     }
     ok(['B_LAWS', 'B_HALF', 'B_ARCH', 'B_EMO'].every(k => said.includes(k)), 'the four act beats came before their questions');
     const leak = names.filter(n => seen.text.some(t => new RegExp('\\b' + n.replace(/-/g, '[- ]') + '\\b').test(t)));
-    ok(leak.length === 0, 'no law, feeling or archetype name is ever on screen: ' + leak.join(', '));
+    ok(leak.length === 0, 'no law, feeling or archetype name stands on screen with a question: ' + leak.join(', '));
+    { const seenF = await p.evaluate(() => window.__seen), Q = await p.evaluate(() => window.QZ3.order.map((c, i) => [c.it.kind, c.it.nm, window.QZ3.state.v[i]]));
+      const off = seenF.filter(s => !(s.own && s.v >= 7 && s.showing && s.line === 'hidden' && s.inCircle));
+      ok(off.length === 0, 'a name shows only after its own answer of 7 or more, in her circle, and never beside a question: ' + JSON.stringify(off.slice(0, 3)));
+      const shown = [...new Set(seenF.map(s => s.n))].sort().join(), due = Q.filter(x => x[0] === 'A' && x[2] >= 7).map(x => x[1]).sort().join();
+      ok(due && shown === due, 'every archetype chosen is named, and no other: ' + shown + ' / ' + due); }
     const reads = end.st.reads.filter(r => !r.sup);
     ok(reads.length === 42 && reads.every(r => r.round === 1 && r.via === 'voice' && r.sup === false), '42 live readings, round 1, said: ' + reads.length);
     let lensOk = true; { const k = { L: 0, A: 0, E: 0 }; E.QZ_ITEMS.forEach(it => { const ln = E.qzLens(it.kind, k[it.kind]++, 1); const i = E.qzAskOrder().indexOf(E.QZ_ITEMS.indexOf(it)), r = reads[i]; if (!r || r.item !== it.id || r.lens !== ln || r.ver !== E.qzVer(it) || r.v !== ((i * 7 + 3) % 11)) lensOk = false; }); }
@@ -216,6 +234,36 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     ok(end.store && !/[A-Za-z]{12,}/.test(end.store.replace(/"(?:item|ver|lens|round|v|at|via|sup|mute|tap|reads)"/g, '').replace(/[0-9a-f]{8}/g, '').replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '')), 'the session on this device holds numbers and ids, no words');
     ok(p.net.length === 0 && p.errs.length === 0, 'no request left the page and no page error: ' + JSON.stringify(p.net.concat(p.errs)));
     await p.ctx.close(); }
+
+  console.log('\n--- an archetype, locked in ---');
+  { const before = []; { const k = { L: 0, A: 0, E: 0 }; const all = E.QZ_ITEMS.map(it => ({ it, lens: E.qzLens(it.kind, k[it.kind]++, 1) }));
+      E.qzAskOrder().slice(0, 21).forEach(i => before.push({ item: all[i].it.id, ver: E.qzVer(all[i].it), lens: all[i].lens, round: 1, v: 5, at: new Date().toISOString(), via: 'tap', sup: false })); }
+    const state = p => p.evaluate(() => { const l = document.querySelector('.qz3-lock'), f = document.querySelector('#qz3-ask .qz3-face').getBoundingClientRect();
+      return { n: document.querySelectorAll('.qz3-lock').length, arch: l && l.getAttribute('data-arch'), name: l ? l.querySelector('.qz3-lockname').textContent : '', sym: l ? l.querySelector('.qz3-sym path').getAttribute('d') : '', tr: l ? l.querySelector('.qz3-sym').getAttribute('transform') : '', box: [f.x + scrollX, f.y + scrollY, f.width, f.height].map(Math.round).join(), chimes: window.QZ3.chimes(), line: getComputedStyle(document.getElementById('qz3-line')).visibility, at: window.QZ3.state.at }; });
+    const press = async (p, v) => { await settled(p); await p.click('#qz3-nums button:nth-child(' + (v + 1) + ')'); };
+    const p = await ears({ pre: before, w: 390 }); await p.click('#qz3-ready'); await settled(p);
+    ok((await state(p)).at === 21, 'the walk opens on the first archetype');
+    await press(p, 6); let s = await state(p); ok(s.n === 0 && s.chimes === 0 && s.line === 'visible', 'under 7 nothing plays: ' + JSON.stringify(s));
+    await settled(p); const home = (await state(p)).box; const nm = await p.evaluate(() => window.QZ3.order[22].it.nm);
+    await press(p, 7); await p.waitForTimeout(850); s = await state(p);
+    const ic = await p.evaluate(n => ARCH.filter(a => a.nm === n)[0].ic, nm);
+    ok(s.n === 1 && s.arch === nm && s.name === nm && s.sym === ic && s.at === 22, '7 or more: the app\'s own symbol and the one word, over the answered question: ' + JSON.stringify([s.arch, s.name, s.at]));
+    ok(s.box === home && s.chimes === 1, 'her circle does not move or change size, and it chimes once: ' + s.box + ' / ' + home + ' ' + s.chimes);
+    await p.waitForFunction(() => window.QZ3.state.at === 23); s = await state(p); ok(s.name === '' && s.line === 'visible', 'the name is gone before the next question: ' + JSON.stringify([s.name, s.line]));
+    await p.waitForFunction(() => !document.querySelector('.qz3-lock'), null, { timeout: 1000 }); s = await state(p); ok(s.n === 0 && s.box === home, 'and nothing is left in the circle');
+    ok((await p.evaluate(() => window.SrcFace.answer.state().arch.length)) === 2, 'her ring already holds one mark each, and no second one is added');
+    await press(p, 9); await p.waitForTimeout(150); await p.click('#qz3-stop'); s = await state(p); ok(s.n === 0, 'pause cuts it: ' + s.n);
+    await p.click('#qz3-resume'); await settled(p);
+    await press(p, 9); await p.waitForTimeout(150); await p.click('#qz3-back'); s = await state(p); ok(s.n === 0 && s.line === 'visible', 'back cuts it: ' + JSON.stringify(s));
+    await press(p, 9); await p.waitForTimeout(100); await p.evaluate(() => window.__ears.say('no, three')); s = await state(p); ok(s.n === 0 && s.line === 'visible', 'changed to under 7, it goes: ' + s.n);
+    await settled(p); const ch = (await state(p)).chimes; await p.click('#qz3-mute'); await press(p, 10); await p.waitForTimeout(850); s = await state(p); ok(s.n === 1 && s.chimes === ch, 'sound off: the picture, no chime: ' + s.chimes + ' ' + ch);
+    await p.evaluate(() => window.__ears.say('I want to kill myself')); s = await state(p); ok(s.n === 0 && (await p.evaluate(() => window.QZ3.state.on)) === 'safe', 'the safety stop takes it away');
+    ok(p.net.length === 0 && p.errs.length === 0, 'no request and no page error: ' + JSON.stringify(p.net.concat(p.errs))); await p.ctx.close();
+
+    const still = await ears({ pre: before }); await still.emulateMedia({ reducedMotion: 'reduce' }); await still.click('#qz3-ready'); await settled(still);
+    await press(still, 9); const a = await state(still); await still.waitForTimeout(500); const b = await state(still);
+    ok(a.n === 1 && a.name && a.tr === b.tr && /scale\(1\.0000 1\.0000\)/.test(a.tr) && /rotate\(0\.00\)/.test(a.tr), 'motion off: symbol and name appear still: ' + a.tr + ' / ' + b.tr);
+    await still.waitForFunction(() => window.QZ3.state.at === 22 && !document.querySelector('.qz3-lock')); ok(still.errs.length === 0, 'then go'); await still.ctx.close(); }
 
   await browser.close();
   console.log('\n===== ' + P + ' passed, ' + F + ' failed =====');

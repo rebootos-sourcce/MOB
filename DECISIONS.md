@@ -10,6 +10,12 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The quiz: an archetype a person chose locks in, in her circle (26 December)
+
+His words, typed: "When the user um, answers one of their Jungian archetypes, could we do an animation showing what they've selected in the CQ window? Pretty similar to what we do with the badges now. ... It's almost like a Pavlovian reward. Like, hey, you selected the warrior. Great. Here's your little Pavlovian thing. We're gonna lock that in, right? And you get to the next screen. Right? And ultimately, we want to kind of like over time we want to refine that, right?"
+
+Built behind `?quiz=3`. Team's picks: it plays at 7 or more and nothing plays under 7 (`LOCK_FROM`); 1.6 seconds in all, the next question at 1.35 in place of 1.1; the app's own archetype line drawings (ARCH), in their seat colors, the second of two sharing a seat a lighter shade; the badge chime's three steps, shorter and quieter, off with sound off. OVERRIDDEN in one part: no archetype name was ever on screen; one may now show in this moment only, after its own answer, never beside a question. Laws and feelings stay unnamed.
+
 ## The quiz: she asks out loud, a person says or presses a number (26 December)
 
 His words, typed: "CQ should be you should be able to speak or press a number. And CQ should be able to talk through the question, ask you the question." "I like symmetry and space ... It needs to be as frictionless as possible. We're not trying to like bombard people with a lot of text." And "the quiz should be on white". OVERRIDDEN by it: "I don't want the 0 to 10" of 25 December, as far as pressing goes; speaking stays.
@@ -6469,3 +6475,17 @@ His words: "those you should be building." Each pick is open to his correction.
 The owner, typed: "Let's go ahead and keep the animations and sounds for those two panels." Gold on the left for something let go, green on the right for something done. Symbol first, then what it was, with See it and Dismiss. Team picks: only badges won in the last three days open one; a fetter is titled by its opposite word, a saboteur by its own name because the data holds no other; the line under it says only what the record shows ("done on 63 days"), in place of the mock's "You let shame go", which the record cannot prove.
 
 - **The going down words** (team's pick). The descent's eight written templates are shown as four plain lines each: a pattern name, how it shows, what starts it, the way back. They are listed under every circle, shut until pressed, never lit from a person's reading, and no diagnosis name or referral is printed with them. The names: Being the center, Steering people, Moving before feeling, Going down and staying, Holding rigid, Swinging, Going absent, No felt brake.
+
+## A red light brings a quest (26 December)
+
+His words, typed: "One other thing for the secret panel on the right, if a light goes red, then that gives a new quest." "Right, and the user can accept it or save it, or like add it to the ritual queue." "Or delete it."
+
+The team's picks, each open to his correction.
+
+- **A light that can go red is a law's.** Archetypes have no meter (his ruling, 24 December) and a feeling's figure is weight, not a low. Red is under 4 on the law as CQ reads it, below his "four to six is oscillating". Never one that was not answered, never on an example, never during the safety stop.
+- **The mark** is one short red tick in the law's own place on the rim of SeaQ's circle. The circle does not move.
+- **The quest** is a side quest, "Practice Courage", offered once a law, after a release, one side quest at a time. A red light asks before a saboteur does.
+- **Four answers** on every quest the right panel offers, main ones too: Start, Save, Add to ritual, Delete. This replaces Take it, Release it now and Not now on that panel. Closing the panel is still not now, and so is saying it to SeaQ.
+- **Save** keeps it in a Saved list on the quest page, with no ring. A saved side quest still holds the one side place, so no new one is offered until it is started and done, or deleted.
+- **Add to ritual** writes a week of the practice the law's seat calls for, through the ritual's own writer, and keeps the quest in Saved. The card's "Add to my ritual" now does the same.
+- **Delete** is for good. Said aloud, SeaQ asks first.

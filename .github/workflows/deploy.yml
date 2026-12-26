@@ -727,6 +727,8 @@ jobs:
           - { gate: revealcardspage, timeout: 20, command: node tests/revealcardspage.js }
           # the secret panel, 26 December: nothing until something waits, the ring, the chime, the panel and its answers (tests/secretpanel.js)
           - { gate: secretpanel, timeout: 20, command: node tests/secretpanel.js }
+          # a red light brings a quest, 26 December: a law under 4, its mark on SeaQ's circle and the four answers (tests/redquest.js)
+          - { gate: redquest, timeout: 20, command: node tests/redquest.js }
           # a badge unlocked in the hidden panel, 26 December (tests/unlock.js)
           - { gate: unlock, timeout: 20, command: node tests/unlock.js }
           # CQ carries the first turn, 25 December: each step offered once and opened on a yes, one question at a time, a no costs nothing, and the close stops

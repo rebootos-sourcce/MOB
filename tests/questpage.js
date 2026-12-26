@@ -111,7 +111,7 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   /* the side quest put to them is their own saboteur and never a written one
      (26 December), so this record needs one forming */
   await p.evaluate(() => { const x = PEOPLE.find(y => y.nm === 'Diane'); CHILD.forEach(c => CURP.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
-    const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => CURP.laws[l] = LS[l] !== undefined ? LS[l] : LS._); loadProfile(CURP); setTab(TAB.INTAKE); AV.sub = 'becoming'; renderAvatar(); });
+    const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => CURP.laws[l] = Math.max(4, LS[l] !== undefined ? LS[l] : LS._)); loadProfile(CURP); setTab(TAB.INTAKE); AV.sub = 'becoming'; renderAvatar(); });
   ok(await p.$('.qst-door.qst-wait') !== null && /waiting/.test(await p.getAttribute('.qst-door', 'aria-label')), 'the door wears a ring while it waits');
   await p.click('.qst-door'); await p.waitForSelector('.qst');
   ok(/Do you wish to take it\?/.test(await card(p, 'side')) && /Slay the /.test(await card(p, 'side')) && !/three small things/.test(await card(p, 'side')), 'it asks, and names their saboteur: ' + (await card(p, 'side')).slice(0, 90));
@@ -262,7 +262,8 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
     let w = await row(); ok(/Slay the .+ Later Run now/i.test(w.text) && w.in && w.wide && (vw > 500 || w.h >= 43.5), at + 'it shows in the ritual, with Run now: ' + J(w));
     if (process.env.RV_SHOTS) await t.screenshot({ path: process.env.RV_SHOTS + '/ritual-' + vw + '.png' });
     await t.evaluate(() => { setTab(TAB.INTAKE); AV.sub = 'quest'; renderAvatar(); });
-    const c = await card(t, 'side'); ok(/Saved for later/.test(c) && /Run now/.test(c) && /Slay the /.test(c) && !/Level 1/.test(c), at + 'and on the quests page: ' + c.slice(0, 140));
+    /* CHANGED 26 December: one saved for later is in the Saved list, not on the side card */
+    const c = await card(t, 'saved'); ok(!!c && /Saved/.test(c) && /Slay the /.test(c) && !/Level 1/.test(c), at + 'and in Saved on the quests page: ' + String(c).slice(0, 140));
     await t.evaluate(() => setTab(TAB.COMPASS));
     await t.waitForFunction(() => !!document.querySelector('[aria-label="Side quest. One is yours now."]'), null, { timeout: 8000 }).catch(() => {});
     ok(await t.$('[aria-label="Side quest. One is yours now."]') !== null, at + 'the Compass side quest pocket is lit');
@@ -282,7 +283,8 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   { const t = await open(browser, 1440, 900);
     await t.evaluate(() => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';
       CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
-      const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+      const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; /* CHANGED 26 December: Diane has laws under 4, and a red light's quest now asks first (tests/redquest.js). Lifted to 4, so the saboteur's is still the one under test */
+    SINAMES.forEach(l => r.laws[l] = Math.max(4, LS[l] !== undefined ? LS[l] : LS._));
       r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r)); setTab(TAB.INTAKE); avSub('quest'); render(); });
     await t.waitForSelector('.qst');
     ok(/Find me one/.test(await card(t, 'side')), 'the empty side card has one thing to press');
@@ -296,7 +298,8 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   { const t = await open(browser, 390, 844);
     await t.evaluate(() => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';
       CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
-      const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+      const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; /* CHANGED 26 December: Diane has laws under 4, and a red light's quest now asks first (tests/redquest.js). Lifted to 4, so the saboteur's is still the one under test */
+    SINAMES.forEach(l => r.laws[l] = Math.max(4, LS[l] !== undefined ? LS[l] : LS._));
       r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r)); setTab(TAB.STORY); render(); });
     ok(await t.evaluate(() => relNextStep()) === null, 'no quest and no ritual: no next button');
     await t.evaluate(() => { questKeep(CURP, questTake(CURP, 'QU004', 1, { by: 'person' })); pSave();
@@ -310,7 +313,8 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
     /* Negotiator, the written quest's own saboteur, forms on Derek and not on Diane */
     await t.evaluate(() => { relClose(); const x = PEOPLE.find(y => y.nm === 'Derek'), r = blankProfile(); r.name = 'Lee';
       CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
-      const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+      const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; /* CHANGED 26 December: Diane has laws under 4, and a red light's quest now asks first (tests/redquest.js). Lifted to 4, so the saboteur's is still the one under test */
+    SINAMES.forEach(l => r.laws[l] = Math.max(4, LS[l] !== undefined ? LS[l] : LS._));
       r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r));
       questKeep(CURP, questTake(CURP, 'QU004', 1, { by: 'person' })); setTab(TAB.INTAKE);
       questRelease(questRuns(CURP)[0].id); });
