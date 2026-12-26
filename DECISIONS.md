@@ -6201,3 +6201,19 @@ Quest design, slice 2. CQ names one saboteur and why, out loud. It saves nothing
 - The bite is cut to the patterns left. With none left it is ground already opened, which is free.
 - She asks no question yet. Nothing is there to take a yes until slice 3.
 - Which saboteurs sit under each archetype is the team's draft, for the owner to correct.
+
+## Every single badge has its picture, and every opened badge says how it is earned (26 December)
+
+His words on the drawings: "These icons, I'm not certain what these are.
+They're interesting. Root sacral seal. Solar seal, heart seal. All right,
+let's run with it. Let's see what these do. The people experience it."
+
+- Saboteurs, feelings, seals and marks wear their drawn picture: still at
+  rest, one turn in the opened card when earned. Change after people use them.
+- He was not sure what the seals are, so every opened badge carries one plain
+  line, taken from what the engine checks. A seal: finish the challenges on
+  that turn of the Compass, three parts each, listed under the line. The old
+  line about teachers is gone.
+- Team pick, flagged: an eighth seal, the seven together, earned when all
+  seven seals read as earned. It is worked out on each read, stores nothing
+  and gives no points.

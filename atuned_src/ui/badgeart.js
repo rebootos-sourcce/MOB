@@ -50,7 +50,9 @@ var BADGEART=(function(){
     here and are moved into the new markup. A banner at rest is a still, drawn
     once when it first comes near the screen; one player moves one of them. */
  var C={}, P={e:null,t0:0,mode:'',raf:0,last:0};
- function paint(e,state){e.pic.frame(e.canvas.getContext('2d'),W,H,state);}
+ /* at the canvas's own size: the card is square, and painting it at a
+    banner's 1600 showed one corner of the picture, blown up */
+ function paint(e,state){e.pic.frame(e.canvas.getContext('2d'),e.canvas.width,e.canvas.height,state);}
  function still_(){return typeof rbStill==='function'&&rbStill();}
  function still(e){paint(e,e.pic.level(e.lv)); e.drawn=true;}
  /* what the banner shows t seconds after its show began, or null when done */
@@ -108,6 +110,7 @@ var BADGEART=(function(){
  function seenNow(e,v){
   e.vis=v; if(!v)return;
   if(!e.drawn){ if(e.from<e.lv&&!still_()){paint(e,e.pic.level(e.from)); e.drawn=true;} else {e.from=e.lv; still(e);} }
+  if(e.want){e.want=false; run(e,'story'); return;}
   kick(); next();}
  var IO=null;
  function watch(e){
@@ -116,28 +119,42 @@ var BADGEART=(function(){
    IO=new IntersectionObserver(function(es){es.forEach(function(x){var e=x.target._bdg; if(e&&C[e.id]===e)seenNow(e,x.isIntersecting);});},{rootMargin:'120px'});
    document.addEventListener('visibilitychange',kick);}
   IO.observe(e.canvas);}
- /* put the banner of picture id at level lv into host. seen is the level this
-    person has already watched arrive: the pieces above it land once */
- function banner(host,key,id,lv,seen){
+ /* put the picture id into host under the name slot: a banner is its own
+    slot, and the card has one. seen is the level this person has already
+    watched arrive: the pieces above it land once */
+ function put(host,slot,id,key,lv,seen,w,h,cls){
   var pic=get(id); if(!pic||!host)return false;
-  lv=Math.max(0,Math.min(5,lv|0)); seen=Math.max(0,Math.min(lv,seen|0));
-  var e=C[id];
-  if(!e||e.key!==key+':'+lv){
+  var e=C[slot];
+  if(!e||e.key!==key){
    if(e){ if(IO)IO.unobserve(e.canvas); if(P.e===e){stop(); P.e=null;} }
-   var c=document.createElement('canvas'); c.width=W; c.height=H; c.className='bdg-c';
+   var c=document.createElement('canvas'); c.width=w; c.height=h; c.className=cls;
    c.setAttribute('data-badge',id); c.setAttribute('data-lv',lv);
-   e=C[id]={id:id,key:key+':'+lv,canvas:c,pic:pic,lv:lv,from:seen,vis:false,drawn:false};
+   e=C[slot]={id:slot,key:key,canvas:c,pic:pic,lv:lv,from:seen,vis:false,drawn:false};
    c._bdg=e; host.appendChild(c); watch(e);}
   else host.appendChild(e.canvas);
   return true;}
+ function banner(host,key,id,lv,seen){
+  lv=Math.max(0,Math.min(5,lv|0)); seen=Math.max(0,Math.min(lv,seen|0));
+  return put(host,id,id,key+':'+lv,lv,seen,W,H,'bdg-c');}
+ /* a single in the opened card, full size. flags: which of the seven seals */
+ function card(host,key,id,earned,flags){
+  var pic=get(id); if(!pic||!pic.single)return false;
+  pic.c=flags||null;
+  var lv=earned?5:0;
+  return put(host,'card',id,key+':'+lv+':'+String(flags||''),lv,lv,640,640,'bdg-card');}
  /* a finished banner's story, in place; whatever was moving rests first */
- function play(id){var e=C[id]; if(!e||e.lv<5)return false; run(e,'story'); return true;}
+ function play(id){var e=C[id]; if(!e||e.lv<5)return false;
+  /* on a phone the card is far below the page: its turn waits to be seen
+     rather than playing to nobody */
+  if(e.id==='card'&&!e.vis){e.want=true; return true;}
+  run(e,'story'); return true;}
  function end(){ if(P.e&&P.mode&&P.mode!=='loop'){rest(); next();} }
  /* one window at tile size: the newest earned, else the first, dim */
- function tile(c,id,lv){
+ function tile(c,id,lv,state,flags){
   var pic=get(id); if(!pic||!c)return;
   var r=Math.min(3,window.devicePixelRatio||1), d=+c.getAttribute('data-d')||52, x;
   c.width=c.height=Math.round(d*r); x=c.getContext('2d'); x.setTransform(r,0,0,r,0,0);
+  if(pic.single){pic.c=flags||null; pic.small(x,d/2,d/2,d-4,state||'later'); return;}
   lv=Math.max(0,Math.min(5,lv|0));
   pic.small(x,lv?lv-1:0,d/2,d/2,d-4,lv?'lit':'next');}
  function names(){return Object.keys(later).concat(Object.keys(pics).filter(function(k){return !later[k];}));}
@@ -148,12 +165,12 @@ var BADGEART=(function(){
   loop:function(v){if(v!==undefined){LOOP_ON=!!v;
      if(!P.e)for(var k in C)if(C[k].vis&&C[k].lv>=5){P.e=C[k]; break;}
      rest();} return LOOP_ON;},
-  banner:banner, play:play, tile:tile, mode:function(){return P.mode;}, end:end,
+  banner:banner, card:card, play:play, tile:tile, mode:function(){return P.mode;}, end:end,
   /* a story only: a press on a banner whose new piece is still landing must
      open its card, not merely cut the landing */
   playing:function(){return P.mode==='story'?P.e.id:'';},
   /* what the gates read: the player, one banner, and one story frame */
   state:function(){return {on:P.e?P.e.id:'',mode:P.mode,timer:!!P.raf};},
   one:function(id){var e=C[id]; return e?{lv:e.lv,from:e.from,vis:e.vis,drawn:e.drawn}:null;},
-  frameFor:function(id,x,t){var p=get(id); p.frame(x,W,H,p.story(t));}};
+  frameFor:function(id,x,t){var p=get(id); p.frame(x,x.canvas.width,x.canvas.height,p.story(t));}};
 })();
