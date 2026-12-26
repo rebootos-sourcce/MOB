@@ -15,10 +15,13 @@
    canvas, so it is there at every size: the canvas one sat inside a 400 pixel
    size test and was missing on a 1280 by 800 window.
 
-   It takes the right side for something to do. questWaiting (ui/questui.js)
-   says what, and every answer is that thing's own writer.
+   It takes the right side for something to do, in green: questWaiting
+   (ui/questui.js) says what, and every answer is that thing's own writer. It
+   takes the left side for something true about them, in gold: goldDue
+   (engine/opened.js). Never both, and never a gold in a visit that had a
+   green open.
    ============================================================ */
-var SX={after:'', id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
+var SX={after:'', greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
 var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304;
 var SX_FLAG='M9.2 17.2V7.4l6.4 2.5-6.4 2.5';
 /* green is the quest ring that was already shipped; gold is the app's --au */
@@ -30,7 +33,29 @@ function sxUp(){return !!SX.panel&&!SX.leaving;}
 /* AN ANSWER IS NOT FOLLOWED BY THE NEXT ASK. After one, nothing more is put
    until they have released again or come back */
 function sxMark(){var r=rcptOf(CURP.id,false).slice(-1)[0]; return CURP.id+'|'+(r?r.id:'');}
-/* what is waiting, as the panel says it, or null */
+/* a gold one, as the panel says it */
+function sxGoldSay(x){
+ var tip=x.sub==='sab'?'Opens the '+x.nm+'.':x.sub==='badge'?'Opens your achievements.':'Opens that story in your journal.';
+ return {id:x.id, k:'gold', tone:'gold', kicker:'About you', term:x.sub==='sab'?'saboteur':x.sub==='badge'?'mark':'story',
+  title:'', said:x.sub==='words'?'\u201c'+x.quote+'\u201d':'', line:x.line, mark:'done', x:x,
+  buttons:[{a:'show', t:'Show me', tip:tip, go:1}]};}
+/* read again only when something it reads has moved: a saboteur's is real work */
+function sxGold(){
+ var p=CURP, seen=+devGet('achseen')||0;
+ var key=[p.id, pracDay(Date.now()), seen, rcptOf(p.id,false).length, ((p.story&&p.story.entries)||[]).length,
+  ((p.achieve&&p.achieve.marks)||[]).length, ((p.practice&&p.practice.evidence)||[]).length, secretList(p).length].join('|');
+ if(SX.goldKey!==key){SX.goldKey=key; SX.gold=goldDue(p,Date.now(),{seen:seen});}
+ return SX.gold?sxGoldSay(SX.gold):null;}
+/* which of the two, if either. A gold that is up stays up for the visit; a
+   green not yet told comes before a gold, and a green already told, only a
+   ring by now, gives way to one */
+function sxWant(){
+ if(!sxStory()||!questCalm())return null;
+ if(SX.id&&SX.m&&SX.m.tone==='gold')return goldOf(CURP,SX.id)?SX.m:null;
+ var g=sxNow();
+ if(g&&!secretSeen(CURP,g.id))return g;
+ return (!SX.greened&&sxGold())||g;}
+/* what is waiting to be done, as the panel says it, or null */
 function sxNow(){
  var x=questRingDue(); if(!x||!sxStory()||SX.after===sxMark())return null;
  var d=x.def, main=d.kind==='main';
@@ -158,10 +183,11 @@ function sxOpen(){
  if(SX.panel){SX.panel.el.remove();}
  SX.leaving=0; SX.panel=sxPanel(SX.m,g,host,under); SX.step='open';
  if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove();},ms); return ms;};}
+ if(SX.m.tone==='green')SX.greened=true;
  sxShown(SX.m);
  rvSoon();}
 function sxShown(m){
- if(!avOwn()||!secretShow(CURP,{id:m.id, k:m.k, n:m.title, l:m.line}))return;
+ if(!avOwn()||!secretShow(CURP,{id:m.id, k:m.k, n:m.title||m.x.nm||'', l:m.line}))return;
  /* a browser that would not keep it opens it again after a reload, and pSave
     has already said so */
  pSave();}
@@ -175,9 +201,12 @@ function sxSoon(){
  Promise.resolve().then(function(){SX.q=false; sxPaint();});}
 function sxPaint(){
  if(typeof isBooted!=='function'||!isBooted())return;
- var pid=CURP&&CURP.id, m=sxStory()&&avOwn()?sxNow():null;
+ /* a badge they have looked at is not news */
+ if(CURP&&S.tab===TABREAL(TAB.ACHIEVE))devSet('achseen',Date.now());
+ var pid=CURP&&CURP.id;
  clearTimeout(SX.poll);
  if(SX.id&&(SX.pid!==pid||!sxStory()||(SX.ring&&!SX.ring.el.isConnected)))sxDrop();
+ var m=sxStory()&&avOwn()?sxWant():null;
  /* answered here or somewhere else: what is left of it goes back */
  if(SX.id&&!SX.leaving&&(!m||m.id!==SX.id)){sxGone(true); return;}
  if(SX.leaving||!m){return;}
@@ -212,6 +241,12 @@ function sxPress(){
 function sxAnswer(a){
  var m=SX.m; if(!m||!SX.panel)return;
  if(a==='wait'){sxGone(false); return;}
+ if(a==='show'){
+  var x=m.x;
+  if(secretAnswer(CURP,m.id))pSave();
+  sxGone(true);
+  rvTo(x.sub==='sab'?{go:'sab', a:x.nm}:x.sub==='badge'?{go:'ach'}:{go:'story', a:x.t});
+  return;}
  var said='';
  if(a==='take')QST_DO.take('',m.x.def.id);
  else said=questSabAnswer(m.x,a);
