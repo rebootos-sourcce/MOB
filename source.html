@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v6999 b64f0269 2026-12-26 07:02"><head><meta charset="utf-8">
+<html lang="en" data-build="v7004 3190fcac 2026-12-26 07:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -72527,6 +72527,14 @@ cqPlug({id:'quest',asks:[{name:'workon',kind:'read',net:'what-to-work-on',words:
    whole turn has to be the order: "a new thread about my dad" names a subject
    and "that is not me" lands a verdict, so both stay. */
 var HUB_ASIDE=/^(?:(?:please|just|cq|seaq|ok|okay|no) )*(?:shut up|be quiet|quiet|stop|stop it|stop talking|stop asking(?: me)?(?: (?:questions|that|this))?|leave me alone|enough|that is enough|never mind|nevermind|drop it)(?: (?:now|please|cq|seaq|already))*$/;
+/* SMALL TALK IS NOT A STORY, 26 December. A tester's "yes" and "Can you help me let it go?" sat in the
+   Journal among the lines about being yelled at, and would have been kept as part of them. Read on the words
+   as said and not through hubNorm, which takes "can you" off the front as filler. */
+var HUB_SMALL=/^(?:(?:yes|yeah|yep|yup|no|nope|ok|okay|sure|thanks|thank you|hi|hello|hey|hmm|um|uh|alright|all right|please|cool|right|good|fine|cq|seaq)(?: |$))+$/;
+var HUB_SMALLASK=/^(?:(?:hi|hey|hello|ok|okay|so|yes|please|cq|seaq) )*(?:(?:can|could|will|would) you (?:please )?help(?: me)?|help me|i need help|can you hear me|are you there|how are you|what can you do|what should i do)(?: (?:please|now|let it go|let this go|release it|release this|with this|with that|with it|out|here|today|cq|seaq))*$/;
+function hubSmall(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
+ return !!t&&(HUB_SMALL.test(t)||HUB_SMALLASK.test(t));}
 function hubAside(text){
  var t=hubNorm(text); if(!t)return false;
  if(HUB_ASIDE.test(t))return true;
@@ -72596,7 +72604,7 @@ function hubAskExplain(t,raw,ctx){
  return a?{arg:a.i,how:a.how}:null;}
 cqPlug({id:'explain',asks:[{name:'explain',kind:'read',words:hubAskExplain}]});
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
+ Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubSmall:hubSmall,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
 
 try{window.__at&&window.__at('engine/hubintent.js');}catch(e){}
 /* ============================================================
@@ -99069,12 +99077,11 @@ function impStoryPlan(ents){
   sets[take.map(function(x){return x.n.i;}).sort().join(',')]=1;
   it.pick=take.map(function(x){return x.n;});});
  return items.filter(function(it){return it.pick.length;});}
-/* A LINE, in his form. The table is engine data (RELEASE_SAY, engine/data/cards.js); {t} is this or that, alternating
-   down the list; a pattern with no entry is "I'm releasing <name> around this." with God kept capital. */
-function impSayLine(n,t){
- var name=impPlain(n.k), f=(typeof RELEASE_SAY!=='undefined'&&RELEASE_SAY[n.k])||null;
- if(!f)f='I\u2019m releasing '+name.toLowerCase().replace(/\bgod\b/g,'God')+' around {t}.';
- return f.replace('{t}',t);}
+/* WHAT A CHIP UNDER THEIR OWN SENTENCE SAYS, 26 December. It was rule 323's sentence in their voice, and a
+   person who had written that they were yelled at read "I'm prideful around that" under it. The pattern
+   is the engine's guess, so it is offered as something to release and never said back as theirs. {t} is
+   still this or that down the list, and God keeps its capital. */
+function impSayLine(n,t){return 'Release '+impPlain(n.k).toLowerCase().replace(/\bgod\b/g,'God')+' around '+t+'.';}
 /* THE QUEUE IS NEVER EMPTY. The first time this page opens for a record, and only if nothing is picked, the
    release column is seeded with the three addresses the Release button itself would take (relQueueOf, the heaviest
    holding something): the same engine picks the Hub view offers. A person's own choices after that are theirs, and
@@ -101364,7 +101371,10 @@ function stSaid(){
  SRC_CHAT.forEach(function(r){
   if(r.w!=='me'||!r.sent||r.a<at||t.slice(r.a,r.b)!==r.t||srcSafe(r.t)||!hubAside(r.t))return;
   out.push(t.slice(at,r.a)); at=r.b;});
- return at?out.concat(t.slice(at)).map(function(x){return x.trim();}).filter(Boolean).join('\n'):t;}
+ var said=at?out.concat(t.slice(at)).map(function(x){return x.trim();}).filter(Boolean).join('\n'):t;
+ /* and a line of small talk is left out wherever it was said (hubSmall, engine/hubintent.js), after a reload too */
+ var L=said.split('\n'), kept=L.filter(function(x){return !hubSmall(x);});
+ return kept.length===L.length?said:kept.join('\n');}
 function stCommit(chime){
  /* AN ENTRY THAT READS AS NOTHING IS STILL THE PERSON'S OWN WORDS, round NZ,
     21.I1. This used to refuse the whole commit whenever the sniffer found no
@@ -123095,6 +123105,9 @@ function relBegin(){
  /* the Insight well's funnel (ui/stksay.js): a card its voice opened, begun */
  if(typeof STK_SAY!=='undefined'&&STK_SAY.relId&&STK_SAY.relId===RUN.id){ STK_SAY.relId=''; stkSayNote('begin'); }
  if(typeof sfx==='function')sfx('begin',true);
+ /* the closing is priced again here: the ready screen priced it before the run's dose was set, so a
+    96 line run showed "You finished your release: 1600 lines." while it played */
+ relClosePlan();
  /* the ready screen first, in Audiobook too: Begin is pressed before the
     eyes close, and the opening line is still the voice's first */
  RUN.phase='welcome';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.halted=false;RUN.paused=false;
@@ -128650,7 +128663,7 @@ function mornWhy(){return mornLeft().length?'':mornField().held.length?'You rele
 function mornOpen(min){
  if(showRefuse('release'))return false;
  var left=mornLeft();
- if(!left.length){var w=mornWhy(); if(!mornField().held.length)setTab(TAB.STORY); status(w,'warn'); return false;}
+ if(!left.length){var w=mornWhy(); if(!mornField().held.length){setTab(TAB.STORY); w=hubMornWhy()||w;} status(w,'warn'); return false;}
  relPick(left.slice(0,1).map(function(x){return x.i;}));
  RUN.morn={min:MORN_MIN_DEF, dose:RUN.dose, read:!relVoiceCan()||relAudioPrefs().voice===false, rest:false, why:null, fresh:0, again:0};
  if(!mornLay(mornMin(min||+devGet('morning.min')))){relClose(); status('No patterns left, and nothing released yet to repeat.','warn'); return false;}
@@ -133299,6 +133312,7 @@ function hubAnswer(intent,armed){
      offer on another day. A story still keeps its own thread when it is told. */
  }
  if(k==='story'&&(intent!=='confirm'||HUB.did===true))catchDone(intent==='confirm',armed);
+ if(k==='story'&&intent!=='confirm')hubKeepMark(true);
  HUB.done={intent:intent,at:Date.now()};
  hubSay(line,say);
  hubCardPaint();}
@@ -133471,7 +133485,7 @@ cqPlug({id:'receipts',read:{releases:hubReleases,follow:hubFollow}});
 cqPlug({id:'wisdom',read:{know:function(topic){
  var k=hubKnow(topic); return typeof k==='string'?k:{say:'From the wisdom school. '+k.card,kind:'define'};}}});
 cqPlug({id:'affirmation',job:{aff:{preview:hubAffirm,run:hubAffKeep,no:'Okay. Nothing saved.'}}});
-cqPlug({id:'story',read:{story:hubStoryOpen,storyback:hubStoryBack},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:function(a){return a.held?'Okay. Not kept yet. Your words are still here.':'Okay. Nothing saved.';}},keep:{preview:hubKeep,run:hubStoryKeep}}});
+cqPlug({id:'story',read:{story:hubStoryOpen,storyback:hubStoryBack},job:{story:{preview:hubStoryEnd,run:hubStoryKeep,no:function(a){return a.auto?'Okay. I won\'t ask again. Your words are still here.':a.held?'Okay. Not kept yet. Your words are still here.':'Okay. Nothing saved.';}},keep:{preview:hubKeep,run:hubStoryKeep}}});
 /* A CAN DO SYMBOL IS A SENTENCE. The words are the ones the matcher is held to
    in tests/hubintent.js, so the press is the intent and not a copy of it. A
    story being told keeps every word it hears, so a press is ignored there. */
@@ -133615,8 +133629,8 @@ var HUB_HELD='You were telling me this. Keep it?';
 function hubHeldDue(){
  var h=STV.held;
  if(!h||h.asked||!CURP||h.pid!==CURP.id||h.t!==ST_TEXT||S.tab!==TABREAL(TAB.STORY)||showOnly()||HUB.armed||HUB.story||stSafe()||srcSafe(ST_TEXT)
-  ||!srcLineOk(HUB_HELD,{kind:'reading'}))return '';
- h.asked=true;
+  ||hubKeepNoed()||!srcLineOk(HUB_HELD,{kind:'reading'}))return '';
+ h.asked=true; hubKeepMark(false);
  HUB.armed={at:Date.now(),kind:'story',pid:CURP.id,n:ST_TEXT.trim().length,heard:ST_TEXT.trim(),held:true,nocard:true};
  talkrHub('',HUB_HELD); hubNote(HUB_HELD);
  return HUB_HELD;}
@@ -133624,6 +133638,81 @@ function hubHeldUnheard(played,why){
  if(played||/^(?:stale|cut|talkedOver)$/.test(why||''))return;
  if(HUB.armed&&HUB.armed.held)HUB.armed=null;
  if(STV.held)STV.held.asked=false;}
+/* CQ OFFERS TO KEEP A STORY BY ITSELF, 26 December. A tester told nine lines and none were kept: the
+   only way in was to say "I'm done" and then yes, and nothing said so. So once a real story has gone quiet
+   CQ asks, once, aloud. Nothing is kept without the yes. A no is not asked again for that story, and a
+   question left unanswered is asked again only after more has been told. The mark is a hash and a length
+   in this browser, never their words. */
+var HUB_KEEPQ='Thank you for telling me that. Shall I keep it?';
+var HUB_KEEP_MS=15000, HUB_KEEP_KEY='source.keepasked';
+var HUB_K={t:null,at:0,away:false,tried:false};
+/* the words that would be kept, when there is enough in them to be a story; '' otherwise */
+function hubKeepStory(){
+ var t=stSaid().trim(), n=t?t.split(/\s+/).length:0;
+ return n>=25||(n>=8&&(parseStory(t).hits.length||srcSpot(t)))?t:'';}
+function hubKeepHash(t){
+ var x=String(t).toLowerCase().replace(/[^a-z0-9]+/g,'').slice(0,40), h=5381;
+ for(var i=0;i<x.length;i++)h=(h*33+x.charCodeAt(i))>>>0;
+ return h;}
+function hubKeepAll(){try{return JSON.parse(STORE.get(HUB_KEEP_KEY)||'{}')||{};}catch(e){return {};}}
+function hubKeepRec(t){var m=CURP&&hubKeepAll()[CURP.id]; return m&&m.h===hubKeepHash(t)?m:null;}
+function hubKeepMark(no){
+ var t=stSaid().trim(); if(!CURP||!t)return;
+ var all=hubKeepAll(); all[CURP.id]={h:hubKeepHash(t),n:t.length,no:!!no};
+ try{STORE.set(HUB_KEEP_KEY,JSON.stringify(all));}catch(e){}}
+function hubKeepForget(){
+ var all=hubKeepAll(); if(!CURP)return; delete all[CURP.id];
+ try{STORE.set(HUB_KEEP_KEY,JSON.stringify(all));}catch(e){}}
+function hubKeepNoed(){var m=hubKeepRec(stSaid().trim()); return !!(m&&m.no);}
+function hubKeepArm(line,t,held){
+ HUB.armed={at:Date.now(),kind:'story',pid:CURP.id,n:ST_TEXT.trim().length,heard:t,held:held,auto:true,nocard:true,wait:(SRC_THR.wait||[]).slice()};
+ talkrHub('',line); hubNote(line);}
+/* the question to say now, armed, or '' */
+function hubKeepDue(){
+ if(!CURP||showOnly()||S.tab!==TABREAL(TAB.STORY)||HUB.story||HUB.set||(HUB.armed&&hubStaged(HUB.armed))||hubRunning()||(typeof OB!=='undefined'&&OB.open)
+  ||stSafe()||srcSafe(ST_TEXT))return '';
+ var t=hubKeepStory(); if(!t)return '';
+ var m=hubKeepRec(t); if(m&&(m.no||t.length<m.n+40))return '';
+ var h=STV.held, held=!!(h&&h.pid===CURP.id&&h.t===ST_TEXT), line=held?HUB_HELD:HUB_KEEPQ;
+ if(!srcLineOk(line,{kind:'reading'}))return '';
+ if(held)h.asked=true;
+ hubKeepMark(false); hubKeepArm(line,t,held);
+ return line;}
+/* a question nobody could hear was not asked, unless the line is on screen beside their typing */
+function hubKeepUnheard(played,why){
+ if(played){hubListen(HUB.sayN); return;}
+ if(/^(?:stale|cut|talkedOver)$/.test(why||'')||HUB.typing)return;
+ if(HUB.armed&&HUB.armed.auto)HUB.armed=null;
+ hubKeepForget(); HUB_K.tried=true;}
+/* ONE LOOK A SECOND. Quiet means nothing new told, nothing half typed or half said, and nothing of CQ's on
+   its way; a question of CQ's own left hanging is given twice as long. Leaving the page and coming back is
+   also an end: the offer is made shortly after they return. Nothing is said before they have pressed or
+   typed anything, because a browser plays no voice until then. */
+function hubKeepTick(){
+ if(typeof STV==='undefined'||!CURP)return;
+ var now=Date.now();
+ if(document.hidden||S.tab!==TABREAL(TAB.STORY)){HUB_K.away=true; HUB_K.tried=false; return;}
+ if(HUB_K.away){HUB_K.away=false; HUB_K.at=Math.min(HUB_K.at,now-HUB_KEEP_MS+2000);}
+ if(HUB_K.t!==ST_TEXT){HUB_K.t=ST_TEXT; HUB_K.at=now; HUB_K.tried=false; return;}
+ /* half typed is read off the fields that are on the page: a sent line can be left in SRC_CDRAFT after a
+    reply that never came, and it would hold the question back for good */
+ var cin=document.getElementById('stcin');
+ if(SRC_MODEL.pending||SRC_VOICE.el||SRC_VOICE.pendingAbort||ST_LIVE||String(HUB.draft||'').trim()||(cin&&cin.value.trim())){HUB_K.at=now; return;}
+ if(HUB_K.tried||(navigator.userActivation&&!navigator.userActivation.hasBeenActive))return;
+ var last=HUB.log.filter(function(x){return x.pid===CURP.id;}).slice(-1)[0];
+ if(now-HUB_K.at<HUB_KEEP_MS*(last&&/\?$/.test(last.line)?2:1))return;
+ var line=hubKeepDue();
+ if(line)stSrcSpeak(line,{rest:true,kind:'reading',onEnd:hubKeepUnheard});}
+/* MORNING SAYS WHY IT CANNOT RUN, 26 December. It jumped to the Story with its reason in a line nobody
+   could see. It is said aloud, and a story that is only waiting to be kept is offered. */
+var HUB_MORN_KEEP='Morning reads from a story you keep, and this one isn\'t kept yet. Shall I keep it?';
+var HUB_MORN_TELL='Morning reads from a story you keep. Tell me one, and say yes when I ask to keep it.';
+function hubMornWhy(){
+ var t=CURP&&!showOnly()&&!stSafe()&&!srcSafe(ST_TEXT)?hubKeepStory():'', ask=!!t&&!hubKeepNoed(), line=ask?HUB_MORN_KEEP:HUB_MORN_TELL;
+ if(!srcLineOk(line,{kind:'reading'}))return '';
+ if(ask){hubKeepMark(false); hubKeepArm(line,t,false);} else {talkrHub('',line); hubNote(line);}
+ stSrcSpeak(line,{rest:true,kind:'reading'});
+ return line;}
 /* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
    here is rebuilt on each stRender, so nothing is bound to the node. */
 var CQ_KEEP='#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox';
@@ -133669,6 +133758,7 @@ if(typeof document!=='undefined'){
   if(b.id==='hubyes'){hubCardPress('confirm'); return;}
   if(b.id==='hubno'){hubCardPress('decline'); return;}
   hubTap(b.id.slice(5));});
+ setInterval(hubKeepTick,1000);
  addEventListener('input',function(e){if(e.target&&e.target.id==='hubline')HUB.draft=e.target.value;});
  addEventListener('focusin',function(e){if(e.target&&e.target.id==='hubline')HUB.focus=true;});
  addEventListener('keydown',function(e){
@@ -134737,7 +134827,9 @@ function questNamed(kind,id){
   var run=questActive(CURP,k)[0]; if(!run)return;
   var r=questDid(CURP,run.id,{kind:kind,id:id},{by:'rule'});
   if(r.ok&&!questKeep(CURP,r).ok)status('That is on your record. Your quest did not take the day.','fail');});
- if(questWaiting())questPaint();}
+ if(questWaiting())questPaint();
+ /* and the ritual's own row, which read "On, Run now" after the release that closed it, until the page was left */
+ if(typeof ritTab==='function'&&ritTab())ritRender();}
 
 /* ---------------- "I see something here" ----------------
    One pick, one question, and nothing saved until it is answered
@@ -135496,7 +135588,7 @@ function catchLand(row,sent,raw){
 function catchQuote(){var h=catchSync().held; return h.length?h[h.length-1].quote:'';}
 function catchOffer(v){
  var C=catchSync();
- if(!C.held.length&&!(SRC_THR.wait||[]).length||C.off[SRC_FROM]||!catchClosing(v)||showOnly()||stSafe())return '';
+ if(!C.held.length&&!(SRC_THR.wait||[]).length||C.off[SRC_FROM]||!catchClosing(v)||showOnly()||stSafe()||hubKeepNoed())return '';
  var line=hubStoryEnd(); if(!HUB.armed||HUB.armed.kind!=='story')return '';
  C.off[SRC_FROM]=1;
  var h=C.held.filter(function(x){return x.both;}); h=h[h.length-1]||C.held[C.held.length-1];
@@ -140453,6 +140545,9 @@ function rit9RightHtml(st){
    +'<span class="r9-acn"><svg viewBox="0 0 24 24" aria-hidden="true">'+ACCT_IC[k]+'</svg><b>'+(n?n:'\u2013')+'</b>'+(n?'<small>'+(n===1?'day':'days')+'</small>':'')+'</span>'
    +'<span class="r9-acl">'+esc(nm)+'</span></span>';};
  var kept=P&&P.kept, can=P&&P.live&&!(P.why&&!P.kept);
+ /* THE TIMER IS HERE TOO, 26 December: a tester could not find a way to run Box Breathing, because the
+    timer sat one press away behind the ritual's name. The same button and the same count (ritTimer). */
+ var tmr=P&&P.t==='plan'&&P.live?ritTimerHtml(P.p):'';
  /* one nobody has taken on offers that, and not a Kept that would be refused */
  var foot=!P?'':P.why==='off'?'<button type="button" class="r9-kept r9-take" data-act="r9-chal" data-id="'+esc('c:'+P.c.id)+'" aria-pressed="false"'
    +rvTip('Take it on','Puts '+P.nm+' on your week, every day.')+'><span>Take it on</span></button>':'<button type="button" class="r9-kept'+(kept?' r9-kon':'')+'" data-act="r9-kept" aria-pressed="'+!!kept+'"'+(can?'':' disabled')
@@ -140466,7 +140561,7 @@ function rit9RightHtml(st){
   +'<hr class="r9-sep"><h4 class="r9-leg">Last 30 days</h4>'
   +'<div class="r9-bxs" role="group" aria-label="Last 30 days">'+D.days.map(function(X){return rit9BoxHtml(X,st.today);}).join('')+'</div>'
   +'<hr class="r9-sep">'+rit9SumHtml(P)
-  +foot+'</div></div>';}
+  +tmr+foot+'</div></div>';}
 
 /* ---------------- the New ritual pop-up ---------------- */
 function rit9PopOpen(o){
@@ -140653,6 +140748,7 @@ function rit9Click(ev){
   case 'r9-qgo': questPickGo(id); ritRender(); return;
   case 'r9-quest': setTab(TAB.INTAKE); avSub('quest'); return;
   case 'r9-morn': mornOpen(); return;
+  case 'timer': ritTimer(id); return;
   case 'r9-lib': rit9PopOpen({kind:id}); return;
   case 'r9-pick': RIT9.pick=id; ritRender(); rit9SumShow(); return;
   case 'aff-set': ritBankOpen({t:'aff'}); return;
@@ -140861,6 +140957,8 @@ function rit9Css(){
   '.r9-kk{color:var(--dim);font-size:calc(11*'+u+');font-weight:600;align-self:center}',
   '.r9-how summary::after{content:"\\00a0+";color:var(--dim)}','.r9-how[open] summary::after{content:"\\00a0\\2212"}','.r9-how summary{cursor:pointer;font-size:calc(11*'+u+');font-weight:600;color:var(--dim);min-height:44px;display:flex;align-items:center}',
   '.r9-how p{margin:0;font-size:calc(13*'+u+');line-height:1.5}',
+  '.r9-right .rv-tmr{justify-content:center;margin:auto 0 calc(10*'+u+');width:100%}',
+  '.r9-right .rv-tmr+.r9-kept{margin-top:0}',
   '.r9-kept{margin-top:auto;display:flex;align-items:center;justify-content:center;gap:8px;min-height:calc(48*'+u+');border:0;border-radius:12px;background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#fff);font:inherit;font-size:calc(16*'+u+');font-weight:600;cursor:pointer}',
   '.r9-kept svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4}',
   /* KEPT IS THE SOLID BLACK, rule 281: the comp draws The Plain Word, kept
@@ -177503,5 +177601,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014349020"></div>
+<div id="eof" hidden data-len="014356428"></div>
 </body></html>
