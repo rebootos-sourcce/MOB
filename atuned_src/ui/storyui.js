@@ -2827,12 +2827,15 @@ function srcLineOk(line,ctx){
  var s=String(line==null?'':line).trim(); if(!s)return false;
  if(srcLineSafeSay(s))return true;
  var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',ctx.prev||'',(ctx.gone||[]).join('|'),
-  (ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L'+srcLedgerSig(ctx.ledger):'')].join('\u0000');
+  ctx.relax?'relax':'',(ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L'+srcLedgerSig(ctx.ledger):'')].join('\u0000');
  // Distinct turn boundaries must not reuse a cached joined-text verdict.
  if(Array.isArray(ctx.evidenceTurns))k=JSON.stringify([k,ctx.evidenceTurns]);
  if(SRC_LINE_SEEN.hasOwnProperty(k))return SRC_LINE_SEEN[k];
  if(++SRC_LINE_SEEN_N>600){SRC_LINE_SEEN={}; SRC_LINE_SEEN_N=1;}
  var r=srcVetLine(s,ctx);
+ /* the panel and Knowledge base talks excuse a sentence that explains rather
+    than judges (fieldRelax, ui/stksay.js) */
+ if(!r.ok&&ctx.relax&&ctx.relax(s,ctx))r={ok:true,fails:[]};
  SRC_LINE_TALLY.checked++;
  if(!r.ok){SRC_LINE_TALLY.held++;
   r.fails.forEach(function(f){SRC_LINE_TALLY.rules[f.n]=(SRC_LINE_TALLY.rules[f.n]||0)+1;});}

@@ -38,6 +38,7 @@ const WAV = (() => {
   b.writeUInt32LE(rate, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40);
   return b;
 })();
+const { talkRefusal } = require('./talkserver.js');
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET, POST, OPTIONS' };
 const ROUTE = /\.workers\.dev\/(?:v1\/voice\/synthesize|v2\/voice\/(?:capabilities|stream|hear))$/;
 function answer(route) {
@@ -66,10 +67,36 @@ function talkOff(route) {
       /\/v2\//.test(route.request().url()) ?
        { version:2, apiRevision:'talk-capabilities-1', v1:{state:'configured-off'}, v2:{state:'configured-off'}, provider:null, model:null } : { on:false }) });
 }
+/* AND A STAND IN REFUSES WHAT THE REAL SERVER REFUSES, 26 December
+   (tests/talkserver.js). Every route a gate registers on a checked page or
+   context sees a written reply's body first: one the server would refuse is
+   answered with that refusal, the gate's own stand in never sees it, and the
+   run says so out loud. */
+function checkTalk(target) {
+  const route = target.route.bind(target), unroute = target.unroute.bind(target), made = new Map();
+  target.route = function (url, handler, o) {
+    const checked = function (r, rq) {
+      const q = r.request();
+      if (q.method() === 'POST') {
+        let b = null; try { b = JSON.parse(q.postData()); } catch (e) {}
+        const no = talkRefusal(new URL(q.url()).pathname, b);
+        if (no) { console.log('  stand in refused, as the server would: ' + no.status + ' ' + no.error);
+          return r.fulfill({ status: no.status, headers: Object.assign({ 'content-type': 'application/json' }, CORS), body: JSON.stringify({ error: no.error, code: no.code }) }); }
+      }
+      return handler.call(this, r, rq);
+    };
+    made.set(handler, checked);
+    return route(url, checked, o);
+  };
+  target.unroute = function (url, handler) { return unroute(url, handler && (made.get(handler) || handler)); };
+  return target;
+}
 function guardBrowser(browser) {
   const newPage = browser.newPage.bind(browser), newContext = browser.newContext.bind(browser);
-  browser.newPage = async function () { const p = await newPage.apply(null, arguments); await p.route(ROUTE, answer); await p.route(TALK, talkOff); await p.addInitScript(STANDIN); return p; };
-  browser.newContext = async function () { const c = await newContext.apply(null, arguments); await c.route(ROUTE, answer); await c.route(TALK, talkOff); await c.addInitScript(STANDIN); return c; };
+  browser.newPage = async function () { const p = checkTalk(await newPage.apply(null, arguments)); await p.route(ROUTE, answer); await p.route(TALK, talkOff); await p.addInitScript(STANDIN); return p; };
+  browser.newContext = async function () { const c = checkTalk(await newContext.apply(null, arguments)), page = c.newPage.bind(c);
+    c.newPage = async function () { return checkTalk(await page()); };
+    await c.route(ROUTE, answer); await c.route(TALK, talkOff); await c.addInitScript(STANDIN); return c; };
   return browser;
 }
-module.exports = { guardBrowser, WAV, TALK };
+module.exports = { guardBrowser, checkTalk, WAV, TALK };
