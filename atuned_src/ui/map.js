@@ -3421,11 +3421,12 @@ function bmHubKeys(){
  var names=list.map(function(h){return h.o.nm;}).join('|');
  if(names!==k.getAttribute('data-for')){k.setAttribute('data-for',names);k.textContent='';
   list.forEach(function(h){var b=document.createElement('button');b.type='button';b.className='bm-hb';
-   b.setAttribute('aria-label',h.o.nm+'. '+bmHubSay(h));k.appendChild(b);
+   b.setAttribute('aria-label',h.o.nm+'. '+bmHubSay(h));
+   /* the page's own tooltip reads these on focus, as it does for the seats */
+   b.setAttribute('data-tip-t',h.o.nm);b.setAttribute('data-tip',bmHubSay(h));k.appendChild(b);
    var now=function(){return (BM.hubs||[]).filter(function(x){return x.k===h.k&&x.o.nm===h.o.nm;})[0];};
-   b.addEventListener('focus',function(){var x=now();if(!x)return;var s=bmW2S(x.at[0].x,x.at[0].y,0);
-    BM.hoverHub=x;BM.dirty=true;bmHubTip(x,s[0],s[1]);});
-   b.addEventListener('blur',function(){BM.hoverHub=null;BM.dirty=true;bmTip(null);});
+   b.addEventListener('focus',function(){BM.hoverHub=now()||null;BM.dirty=true;});
+   b.addEventListener('blur',function(){BM.hoverHub=null;BM.dirty=true;});
    b.addEventListener('click',function(){var x=now();if(x)bmHubPress(x);});});}
  [].forEach.call(k.children,function(b,i){b.style.left=(at[i][0]-12).toFixed(1)+'px';b.style.top=(at[i][1]-12).toFixed(1)+'px';});}
 

@@ -357,7 +357,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const at=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();__set(['addr','flow']);bmOvToggle('cx');BM.dirty=true;
    const h=BM.hubs[2], s=bmW2S(h.at[0].x,h.at[0].y,0), r=BM.cv.getBoundingClientRect();return {nm:h.o.nm,x:r.left+s[0],y:r.top+s[1]};});
   await pg.waitForTimeout(400);
-  const tip=()=>pg.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>/(^|\s)tip/i.test(e.className+' '+e.id)&&e.offsetParent!==null).map(e=>e.textContent).join(' | ').slice(0,200));
+  const tip=()=>pg.evaluate(()=>{const e=document.querySelector('.tip');if(!e)return '';const c=getComputedStyle(e);return c.visibility==='visible'&&+c.opacity>.5?e.textContent.slice(0,200):'';});
   await pg.mouse.move(at.x,at.y);await pg.waitForTimeout(500);const hov=await tip();
   await pg.mouse.move(5,5);await pg.waitForTimeout(300);
   const f=await pg.evaluate(nm=>{const b=[...document.querySelectorAll('#bmhubp button')].filter(b=>b.getAttribute('aria-label').indexOf(nm+'.')===0)[0];if(!b)return {n:0};
