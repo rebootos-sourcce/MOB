@@ -133,7 +133,7 @@
     {"name": "The nightly full test", "about": "Every test we have, run each night. Some fail or are out of date, and each is fixed or retired", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "The reds of the 25 December run", "who": "team", "items": [
       {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 906743829, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
-      {"n": "Its red checks sorted, fix or retire", "s": "doing", "p": "Last full run, 25 December: 198 of 214 green, 16 red. Being fixed now"},
+      {"n": "Its red checks sorted, fix or retire", "s": "doing", "p": "About 25 left to sort, 26 December"},
       {"n": "The quiz to first release path test is green", "s": "done", "p": "2db1908cc, 69 checks pass, 25 December"},
       {"n": "A clean reading of every test", "s": "done", "p": "Full run on GitHub, 25 December 15:02 UTC: all 214 tests ran"}
     ]},
@@ -161,23 +161,24 @@
       {"n": "CQ holds a real conversation", "s": "open", "p": "You asked today. A review of its rules is part of this"},
       {"n": "The rules that stop CQ following up, reviewed", "s": "open", "p": "Not finished"}
     ]},
-    {"name": "Lockdown", "about": "Your order, 26 December: review, harden, find gaps, clean up the motion, speed it up, and lock it down. No new features", "alpha": true, "status": "building", "since": "2026-12-26", "next": "The funnel, then the code pass", "who": "team", "items": [
-      {"n": "Funnel and quiz, walked and fixed", "s": "doing", "p": "First in line. You look here next"},
-      {"n": "Motion cleanup sweep", "s": "doing", "p": "With Disney's twelve principles. The saboteur moment first"},
+    {"name": "Lockdown", "about": "Your order, 26 December: review, harden, find gaps, clean up the motion, speed it up, and lock it down. No new features", "alpha": true, "status": "building", "since": "2026-12-26", "next": "Finish the passes, then one full smoke test", "who": "team", "items": [
+      {"n": "Funnel and quiz, walked and fixed", "s": "open", "p": "Parked on your word. It goes last"},
+      {"n": "Motion cleanup sweep", "s": "done", "p": "The release ending and the smoother moves are live, 26 December"},
       {"n": "Layout cleanup", "s": "doing", "p": "After the badge rule"},
-      {"n": "The night tests green", "s": "doing", "p": "Full run 26 December: 172 of 249 green, 77 red. Six fixed since. Real faults are being fixed first"},
-      {"n": "Code and hardening pass", "s": "doing", "p": "Going now"},
-      {"n": "Performance pass", "s": "doing", "p": "Going now. The Avatar page first, 3.5 seconds on a slow laptop"},
-      {"n": "SeaQ on the Insight panel talks in place", "s": "done", "p": "Live 26 December"},
-      {"n": "SeaQ on the Knowledge base talks in place", "s": "done", "p": "Live 26 December"},
+      {"n": "The night tests green", "s": "doing", "p": "77 were red this morning. About 25 left to sort. Two real phone faults found and fixed"},
+      {"n": "Code and hardening pass", "s": "done", "p": "116 unused pieces out, live 26 December"},
+      {"n": "Performance pass", "s": "doing", "p": "Compass opens in 1.3 seconds, was 2.3. The Avatar page at rest is being made lighter"},
+      {"n": "A saved story survives a browser crash", "s": "doing", "p": "Live 26 December. Releases, points and badges are getting the same second copy now"},
+      {"n": "SeaQ on the Insight panel talks in place", "s": "doing", "p": "Real test 26 December: questions never reached the real SeaQ. That is fixed and live. Better answers are being built"},
+      {"n": "SeaQ on the Knowledge base talks in place", "s": "doing", "p": "Same fault, fixed and live. 7 of 12 test talks good on both pages, 5 not yet"},
       {"n": "Journal rows change the middle, and are wider", "s": "done", "p": "Seen on the live site, 26 December"},
       {"n": "The opening moves on by itself", "s": "done", "p": "Live 26 December"},
-      {"n": "Gaps pass, every done tried again", "s": "open", "p": "By somebody who did not build it"},
+      {"n": "Gaps pass, every done tried again", "s": "doing", "p": "182 of 330 tried: 96 true, 3 not true and fixed, 83 need a person, a microphone or an account. The rest are being tried now"},
       {"n": "Cross view, each reviewer checks another", "s": "open", "p": "After the passes"},
       {"n": "One full smoke test, start to finish", "s": "open", "p": "Last. Quiz, account, story, release, next day"}
     ]},
-    {"name": "What a tester needs (MVP)", "about": "The path a tester walks: quiz, account, first story, release. You, 25 December: MVP 100", "pin": "MVP", "status": "building", "alpha": true, "since": "2026-12-26", "next": "The front page and quiz faults", "who": "team", "items": [
-      {"n": "Front page and quiz work", "s": "doing", "p": "They work. Walked again 26 December: dots over two links on the front page, and the title over the logo on the quiz. Being fixed"},
+    {"name": "What a tester needs (MVP)", "about": "The path a tester walks: quiz, account, first story, release. You, 25 December: MVP 100", "pin": "MVP", "status": "partial", "alpha": true, "since": "2026-12-26", "next": "One last walk, start to finish", "who": "team", "items": [
+      {"n": "Front page and quiz work", "s": "open", "p": "The overlaps found are fixed and published, 26 December. One last walk, in the smoke test"},
       {"n": "Quiz ends on your score and a plain summary", "s": "done", "p": "ff103c815, live. funnel test green 25 December"},
       {"n": "Make an account without the quiz", "s": "done", "p": "nodoor test green 25 December"},
       {"n": "Sign in", "s": "done", "p": "You signed in on the live site 21 December"},
@@ -327,12 +328,12 @@
       {"n": "Step 5, the quest tests run without a screen", "s": "done", "p": "quest 304 and questwire 69, none failed on trunk, 25 December"},
       {"n": "Every connection proven, with a wiring table", "s": "open", "p": "48 proven, 4 not connected yet. No builder on it right now"},
       {"n": "The quest screen, and what saves a quest", "s": "done", "p": "7fdd1762d, live. questpage test green 25 December"},
-      {"n": "Two hidden panels beside SeaQ", "s": "done", "p": "Green is a mission, gold is something true about you. Live 26 December"},
+      {"n": "Two hidden panels beside SeaQ", "s": "doing", "p": "Both live. Being made shorter: never taller than SeaQ, your words"},
       {"n": "Ask SeaQ to open the hidden panels", "s": "done", "p": "Live 26 December. A real microphone is yours to try"},
       {"n": "SeaQ has a ring for a new quest", "s": "done", "p": "Green. Live 26 December"},
       {"n": "Side quests name your own saboteur", "s": "done", "p": "Slay the Negotiator, with how close you are. Live 26 December"},
       {"n": "Your first small act comes back tomorrow", "s": "done", "p": "It used to wait a week. Live 26 December"},
-      {"n": "The app remembers yesterday", "s": "doing", "p": "Rituals that run out ask once. Badges you earned go first"},
+      {"n": "The app remembers yesterday", "s": "doing", "p": "A ritual that runs out asks once, sent to the site today. Earned badges first is next"},
       {"n": "CQ knows your quest and can talk about it", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
       {"n": "Real quests, no sample text", "s": "done", "p": "b118036c2, live. One main quest, two side quests, and real lines in both tests"}
     ]},
