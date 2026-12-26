@@ -707,5 +707,22 @@ var CBOARD=(function(){
   return c.toDataURL();}
  /* where the wells as they stand now put any point of the board, for the gates to sample the potential */
  function bent(x,y){return warp(x,y);}
- return {sync:sync,unmount:unmount,answer:answer,state:state,layer:layer,bent:bent};
+ /* the three turns of the road as it lies on screen, in window pixels, for the
+    page card to light (ui/pagepop.js) */
+ function turns(){
+  if(!P||!cv)return null; var r=cv.getBoundingClientRect();
+  /* the fourth is the stretch from 40 to 60, limbo, asked of the road itself
+     because the drawn lane is not there until the arrival has played */
+  return P.R.loops.concat([{s0:sOf(41.5),s1:sOf(60)}]).map(function(l){
+   function px(s){var a=P.R.T.at(s);return [r.left+OX+a.x*S1,r.top+OY+a.y*S1];}
+   var o=[];for(var s=l.s0;s<=l.s1;s+=10){var a=px(s);o.push(a[0].toFixed(1)+' '+a[1].toFixed(1));}
+   return {d:'M'+o.join('L'),w:30*S1};});}
+ /* limbo's way back, the dashed line beside the road from 40 to 60, as
+    limbo() lays it: 31 to the side, drawn in to nothing at both ends */
+ function back(){
+  if(!P||!cv)return null; var r=cv.getBoundingClientRect(),a=sOf(41.5),b=sOf(60),o=[],mid=null,N=45;
+  for(var j=0;j<=N;j++){var v=j/N,q=P.R.T.at(a+(b-a)*v),f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;
+   var x=r.left+OX+(q.x-q.uy*f)*S1,y=r.top+OY+(q.y+q.ux*f)*S1;o.push(x.toFixed(1)+' '+y.toFixed(1));if(j===(N>>1))mid={x:x,y:y};}
+  return {d:'M'+o.join('L'),mid:mid};}
+ return {turns:turns,back:back,sync:sync,unmount:unmount,answer:answer,state:state,layer:layer,bent:bent};
 })();
