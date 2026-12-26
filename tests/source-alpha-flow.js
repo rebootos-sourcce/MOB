@@ -17,6 +17,41 @@ app.search = '?dev=1';
 const checking = 'If I don’t check every detail myself, the whole thing falls apart.';
 const reflection = 'You’re saying that if you don’t check every detail yourself, the whole thing falls apart.';
 
+/* TODAY'S SCREEN: the keyboard button on CQ's screen opens one line and Enter
+   sends it as the next turn. The box these steps used to type into is gone. */
+async function typeToCQ(page, words) {
+  await page.evaluate(() => { setTab(TAB.STORY); STV.dash = false; stRender(); });
+  if (!(await page.locator('#hubline').count())) await page.click('#stkey');
+  await page.locator('#hubline').fill(words);
+  await page.locator('#hubline').press('Enter');
+}
+/* and the Journal is where a story is kept: Add to bank, pressed */
+async function journal(page) {
+  await page.evaluate(() => { setTab(TAB.REFLECT); render(); });
+  await page.waitForTimeout(300);
+}
+
+/* NO SCREEN DRAWS THE VERDICT ROWS TODAY (the merged page leaves them out, and
+   CQ's screen carries no text), so the product's own rows are built and wired
+   here and pressed: what is held is what a press keeps. */
+async function verdictPress(page, sel, words) {
+  await page.evaluate(({ sel, words }) => {
+    const h = document.createElement('div');
+    h.innerHTML = srcVerdictHtml();
+    document.body.appendChild(h);
+    srcVerdictWire(h);
+    if (words !== undefined) {
+      const box = h.querySelector('#srcvfix');
+      box.value = words;
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    const b = h.querySelector(sel);
+    if (!b) throw Error('No control ' + sel);
+    b.click();
+    h.remove();
+  }, { sel, words });
+}
+
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || undefined });
   guardBrowser(browser);
@@ -53,16 +88,10 @@ async function main() {
       loadP(0);
       setTab(TAB.STORY);
       render();
-      STV.dash = true;
-      stRender();
-      if (!STV.typed) stType();
     });
-    await page.locator('#sttext').fill(checking);
-    const typed = await page.evaluate(() => {
-      const start = performance.now();
-      stType();
-      return { reply: SRC_SHOWN, ms: performance.now() - start };
-    });
+    const start = Date.now();
+    await typeToCQ(page, checking);
+    const typed = { ms: Date.now() - start };
     /* A COLD FIRST TURN WAITS FOR THE MODEL, 20 December (08e05eaf9, srcModelStartupWait): on the page the voice
        stand-in opens, the reflection is held for up to SRC_STARTUP_WAIT_MS and then the on-device line settles
        in place. The reply this check reads is the settled one, so wait for it by name. */
@@ -93,7 +122,6 @@ async function main() {
       const on = srcConfirmedStoryAddresses(text, CURP, { allowProfile: true });
       const rejected = srcConfirmedStoryAddresses(text, CURP, { allowProfile: true,
         verdicts: [{ seat: 'solar', v: 'no' }] });
-      stType();
       return { addr, off, on, rejected, historyOff, historyOn, historyDeclined, allowedPick, blockedPick };
     });
     verify('deepEqual', notes.off, []);
@@ -106,7 +134,6 @@ async function main() {
     verify('deepEqual', notes.blockedPick, { ok: false, blocked: ['truth'] });
     /* the past entries yes moved to sign up and Settings, 19 December */
     await page.evaluate(() => srcPastSet(true, true));
-    await page.evaluate(() => stType());
     await page.evaluate(() => stMic());
     await page.waitForFunction(() => window.testRecognition?.active && !ST_HUSH && SRC_VOICE.endAt > 0);
     const voiceStart = Date.now();
@@ -124,7 +151,7 @@ async function main() {
     console.log('Opted-in graph lookup and voice reply passed, ' + (Date.now() - voiceStart) + ' ms through test speech');
 
     const revoke = await page.evaluate(async () => {
-      stType();
+      if (ST_LISTEN) stMic();
       const grant = SRC_HISTORY_GRANT;
       const reply = SRC_CHAT.filter(row => row.w === 'src').at(-1);
       const line = reply.q;
@@ -157,20 +184,17 @@ async function main() {
        verdict rows, is display:none in the full view (body.tab-story.st-full #stjr .st-pe#stsrc), so the rows
        are pressed through their own handlers and not by a pointer the room no longer gives them. The draft the
        press writes, and what it carries over a reload, is what this holds. */
-    await page.evaluate(() => document.querySelector('[data-srcv="fix"][data-seat="root"]').click());
-    await page.evaluate(text => { const i = document.getElementById('srcvfix'); i.value = text;
-      i.dispatchEvent(new Event('input', { bubbles: true })); }, 'I felt cornered and wanted a choice.');
-    await page.evaluate(() => document.querySelector('[data-srcvread="root"]').click());
+    await journal(page);
+    await verdictPress(page, '[data-srcv="fix"][data-seat="root"]');
+    await verdictPress(page, '[data-srcvread="root"]', 'I felt cornered and wanted a choice.');
     verify('deepEqual', await page.evaluate(() => CURP.story.draftVerdicts), [{ seat: 'root', v: 'fix', fix: 'I felt cornered and wanted a choice.' }]);
     await page.reload();
     await page.waitForFunction(() => document.body.classList.contains('booted'));
     await page.evaluate(() => {
       if (OB.open) obClose();
       loadP(0);
-      setTab(TAB.STORY);
-      STV.dash = true;
-      stRender();
-      if (!STV.typed) stType();
+      setTab(TAB.REFLECT);
+      render();
     });
     const draftAfterReload = await page.evaluate(() => ({
       words: ST_TEXT, verdicts: SRC_VERDICTS, root: srcLedgerNow().claims.root?.state,
@@ -180,15 +204,19 @@ async function main() {
     verify('deepEqual', draftAfterReload.verdicts, [{ seat: 'root', v: 'fix', fix: 'I felt cornered and wanted a choice.' }]);
     verify('equal', draftAfterReload.root, 'corrected');
     verify('ok', draftAfterReload.offered.length > 0 && draftAfterReload.offered.every(band => band === 'Solar'));
-    await page.locator('#sttext').fill('I am afraid of a different situation.');
+    /* a new line added keeps a correction, so changing the words is taking one back out on the Journal (j3Throw) */
+    await journal(page);
+    await page.evaluate(() => { j3Throw(j3Captures().filter(c => c.src.real)[0].id);
+      j3Send('I am afraid of a different situation.'); });
     verify('equal', await page.evaluate(() => SRC_VERDICTS.length), 0);
     verify('equal', await page.evaluate(() => CURP.story.draftVerdicts), undefined);
-    await page.locator('#sttext').fill(draftAfterReload.words);
+    /* and the words are put back, line for line, the way they were */
+    await page.evaluate(w => { let c; while ((c = j3Captures().filter(x => x.src.real)[0])) j3Throw(c.id);
+      j3Send(w); }, draftAfterReload.words);
+    verify('equal', await page.evaluate(() => ST_TEXT), draftAfterReload.words);
 
+    await verdictPress(page, '[data-srcv="no"][data-seat="root"]');
     const result = await page.evaluate(() => {
-      const root = document.querySelector('[data-srcv="no"][data-seat="root"]');
-      if (!root) throw Error('No Root correction control');
-      root.click();
       const before = S.charge.Fear || 0;
       const angerBefore = S.charge.Anger || 0;
       const preview = stRelModel().take.map(node => node.b);
@@ -213,10 +241,8 @@ async function main() {
          profile changes, never on a tab switch alone, so the verdict and
          the draft this test just committed are untouched by it. */
       setTab(TAB.IMPRINTS);
-      /* ASKED, NOT PICKED, 5 December (stRelModel): nothing comes up ticked,
-         so the rows are pressed, the way a person answers the question */
+      /* 25 December: what was said today comes up already chosen, so Release is pressed without answering first */
       const askedOff = !!(document.getElementById('strun') || {}).disabled;
-      document.querySelectorAll('#strel [data-rq]').forEach(b => b.click());
       const run = document.getElementById('strun');
       if (!run || run.disabled) throw Error('Release is unavailable after Commit');
       run.click();
@@ -232,8 +258,10 @@ async function main() {
       verify('ok', bands.length > 0);
       verify('ok', bands.every(band => band === 'Solar'), JSON.stringify(bands));
     }
-    verify('ok', result.fromLast);
-    verify('ok', result.ask === true && result.askedOff === true);
+    /* 25 December: on the merged page what was said today is already chosen in Release, so it is neither asked nor
+       read back from the last entry */
+    verify('ok', result.fromLast === false);
+    verify('ok', result.ask === false && result.askedOff === false);
     verify('equal', result.runStory, result.last.t);
     verify('equal', result.draftVerdicts, undefined);
 
@@ -250,7 +278,8 @@ async function main() {
     verify('deepEqual', restored.verdicts, result.last.verdicts);
     verify('equal', restored.fear, result.after);
     verify('equal', restored.anger, result.angerAfter);
-    verify('equal', restored.optedIn, false);
+    /* the past entries yes is a saved setting since 19 December (Settings), so a reload keeps it */
+    verify('equal', restored.optedIn, true);
     verify('deepEqual', errors, []);
     console.log('Correction, Commit, graph replay, browser reload, and Release handoff passed');
     await page.evaluate(() => {
@@ -258,16 +287,12 @@ async function main() {
       const p = parseStory(prior);
       CURP.story.entries.push({ t: '2026-10-02T12:00:00.000Z', text: prior,
         imprints: p.imprints.length, bands: p.bands, lex: LEX_VERSION });
-      setTab(TAB.STORY);
-      STV.dash = true;
-      stRender();
-      if (!STV.typed) stType();
     });
-    await page.locator('#sttext').fill(checking);
+    await typeToCQ(page, checking);
     await page.evaluate(() => srcPastSet(true, true));
+    await journal(page);
+    await page.locator('#stapply').click();
     await page.evaluate(() => {
-      stType();
-      document.getElementById('stapply').click();
       /* "That fits. Draft a reframe" is stRelPanel's own button, painted
          into #strel, which has been the Imprints page's panel and nobody
          else's since 27 November (ec7a478e); see the Release switch above. */

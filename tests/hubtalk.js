@@ -134,6 +134,9 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(await p.evaluate(t => ST_TEXT === t, told), 'and the asking is not added to the story');
     await p.evaluate(() => { ST_TEXT = ''; }); const z = await hub('read my story back');
     ok(z.hit && /not told me/.test(z.line), 'with nothing told, it says so: ' + z.line);
+    /* 26 December: a story already kept is read back too, with its day */
+    await p.evaluate(t => { CURP.story = CURP.story || {}; CURP.story.entries = [{ t: Date.parse('2026-12-20T12:00:00'), text: 'An older one about the garden.' }, { t: Date.parse('2026-12-24T12:00:00'), text: t }]; }, told); const sv = await hub('read my story back');
+    ok(sv.hit && sv.line === 'On 24 December you said, \u201c' + told + '\u201d', 'a kept story is read back, the newest one, with its day: ' + sv.line);
   }
 
   g('WHOSE');

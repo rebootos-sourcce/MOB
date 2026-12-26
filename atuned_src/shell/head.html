@@ -8280,6 +8280,10 @@ body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{a
    thing on this row that must be read whole; the quality at the right is a
    single short word and keeps its place. */
 .ad-r span.ad-wrapnm{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+/* Insight reads whole on a phone, 26 December: a name in its list wraps in place of ending in dots, and the empty
+   box is not drawn under a reading */
+@media(max-width:720px){#rdrill .ad-r>span:not([class]){white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+ #rpanel:has(#insight:not(:empty)) .lsec[data-sec="sel"]:has(#rdrill[style*="none"]){display:none}}
 .ad-r em{font-style:normal;font-size:12px;color:var(--heart)}
 .ad-r b{font-weight:500;color:var(--gold);font-family:var(--num);font-variant-numeric:tabular-nums}
 /* THE TRACE SUMMARY BLOCK, ui/tracesummaryui.js. "Feeds up" rows read like

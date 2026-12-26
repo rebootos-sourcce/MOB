@@ -100,10 +100,36 @@ async function open(browser, w, h) {
   await p.waitForTimeout(400);
   p.cx = cx; return p;
 }
-/* the box, reached the way crisisTalk reaches it, since it renders nowhere else */
+/* TODAY'S SCREEN, 26 December: the box these legs typed into is gone from
+   CQ's screen. The keyboard button opens one line and Enter sends it. A leg
+   that types again means a whole new entry, as filling the box did, so a
+   page still holding words is cleared first; a page a Commit just emptied is
+   left alone, which is what lets "the next entry starts" be the product's. */
 const type = async (p, t) => {
-  await p.evaluate(() => { if (!document.getElementById('sttext')) { STV.chat = false; stRender(); } });
-  await p.fill('#sttext', t); await p.waitForTimeout(350); };
+  await p.evaluate(() => { setTab(TAB.STORY); STV.dash = false;
+    if (ST_TEXT.trim()) { ST_TEXT = ''; ST_PARSED = null;
+      if (CURP.story) { delete CURP.story.draft; delete CURP.story.draftVerdicts; }
+      srcFresh(); STV.safeSaid = false; SRC_SAFE_UP = false; }
+    stRender(); });
+  /* the crisis state still draws its own box, and there the words go into it */
+  if (await p.locator('#sttext').count()) { await p.fill('#sttext', t); await p.waitForTimeout(350); return; }
+  if (!(await p.locator('#hubline').count())) await p.click('#stkey');
+  /* pressing the keyboard button is the first tap, which CQ greets out loud: what leaves after this mark is the words' doing */
+  await p.waitForTimeout(600); p.mark = p.net.length; p.vmark = p.voice.length;
+  await p.fill('#hubline', t); await p.press('#hubline', 'Enter'); await p.waitForTimeout(350); };
+/* a story is kept on the Journal, by Add to bank (25 December) */
+const journal = async p => { await p.evaluate(() => { setTab(TAB.REFLECT); render(); }); await p.waitForTimeout(250); };
+const commit = async p => { await journal(p); await p.click('#stapply'); };
+/* what the Journal shows of these words: the button, its count, what was read and what is lit */
+const bank = async p => {
+  await journal(p);
+  const r = await p.evaluate(() => { const b = document.getElementById('stapply'), c = b && b.querySelector('.st-sendn');
+    return { badge: c ? c.textContent : null, name: b ? (b.getAttribute('aria-label') || b.textContent.trim()) : null,
+      read: ST_PARSED ? ST_PARSED.imprints.length : 0, marks: document.querySelectorAll('#sthl mark, #j3host mark').length,
+      ask: !!document.querySelector('#stsrc .src-q'), pass: !!document.getElementById('srcpass'), why: !!document.getElementById('srcwhy'),
+      line: (document.querySelector('#stsafe p') || {}).textContent || null }; });
+  await p.evaluate(() => { setTab(TAB.STORY); STV.dash = false; render(); }); await p.waitForTimeout(250);
+  return r; };
 /* a turn spoken through the Journal's own door, as tests/srcchat.js says one */
 const say = async (p, t) => {
   const r = await p.evaluate(async text => {
@@ -186,7 +212,9 @@ const look = p => p.evaluate(() => {
     ok(!s.why && !s.pass && !s.qbtn && !s.ask, 'no why, no Move on, no question and no question buttons' + at + ': ' + JSON.stringify({ why: s.why, pass: s.pass, qbtn: s.qbtn, ask: s.ask }));
     ok(!/Why there|Both land|lands at/.test(s.page), 'no "why there" anywhere on the page' + at);
     ok(s.marks === 0, 'no word in the entry is lit as a feeling' + at + ', ' + s.marks + ' lit');
-    ok(s.commitN === null && /^(Commit|Bank)$/.test(s.commitName || ''), 'Commit carries no count' + at + ': ' + JSON.stringify({ badge: s.commitN, name: s.commitName }));
+    const k = await bank(p);
+    ok(k.badge === null && k.name === 'Add to bank' && k.read === 0, 'Commit carries no count' + at + ': ' + JSON.stringify(k));
+    ok(k.marks === 0 && !k.ask && !k.pass && !k.why && k.line === SAY.entry, 'and on the Journal the line stands, with no word lit and nothing asked' + at + ': ' + JSON.stringify(k));
     ok(!/write where you felt it|Keep writing|Keep going|My guess is it sits/.test(s.page), 'and nothing asks where it was felt, or guesses where it sits' + at);
     const m = s.ink && s.ink.match(/\d+/g).map(Number);
     ok(!!m && !(m[0] > 150 && m[0] > m[1] * 1.6 && m[0] > m[2] * 1.6), 'the line is not drawn red' + at + ': ' + s.ink);
@@ -208,7 +236,7 @@ const look = p => p.evaluate(() => {
     const before = await p.evaluate(() => JSON.stringify({ c: S.charge, l: S.law, v: VERPMIX, m: LEANMIX }));
     await p.evaluate(() => { window.__sfx = []; const f = window.sfx; window.sfx = function (k) { window.__sfx.push(k); return f && f.apply(this, arguments); }; });
     p.net.length = 0;
-    await p.click('#stapply'); await p.waitForTimeout(600);
+    await commit(p); await p.waitForTimeout(600);
     const c = await p.evaluate(() => { const es = CURP.story.entries, e = es[es.length - 1];
       return { e, n: es.length, field: JSON.stringify({ c: S.charge, l: S.law, v: VERPMIX, m: LEANMIX }), sfx: window.__sfx.slice(), focus: STV.focus,
         line: (document.querySelector('#stsafe p') || {}).textContent || null, status: (document.getElementById('status') || {}).textContent || '' }; });
@@ -226,8 +254,8 @@ const look = p => p.evaluate(() => {
       'the pending column says neither that nothing was written nor where it was felt' + at + ': ' + JSON.stringify(after.pend));
     await p.screenshot({ path: path.join(process.env.SHOTS || '/tmp', 'safe-committed-' + w + '.png') }).catch(() => {});
     await type(p, 'I was scared and my chest went tight.');
-    const nx = await look(p);
-    ok(nx.line === null && nx.reach === 0 && /^\d+$/.test(nx.commitN || ''), 'the next entry starts and the line goes, and that entry reads as it always did' + at + ': ' + JSON.stringify({ badge: nx.commitN, name: nx.commitName }));
+    const nx = await look(p), nk = await bank(p);
+    ok(nx.line === null && nx.reach === 0 && nk.read > 0 && nk.line === null, 'the next entry starts and the line goes, and that entry reads as it always did' + at + ': ' + JSON.stringify(nk));
     ok(!p.errs.length, 'no page errors' + at + ': ' + p.errs.join(' | '));
     await p.cx.close();
   }
@@ -247,15 +275,16 @@ const look = p => p.evaluate(() => {
   {
     const dump = async t => {
       const p = await open(browser, 1600, 1000);
-      await type(p, t); await p.click('#stapply'); await p.waitForTimeout(700);
+      await type(p, t); await commit(p); await p.waitForTimeout(700);
       const d = await p.evaluate(t => {
         /* the profile's own id is random per browser, so it is set aside by
            value; everything else must match as it stands */
         const norm = s => String(s == null ? '' : s).split(t).join('<TEXT>').split(CURP.id).join('<ID>').replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, '<T>').replace(/\b1[6-9]\d{11}\b/g, '<MS>');
-        const store = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); store[k] = norm(localStorage.getItem(k)); }
+        /* a key may carry the profile's random id, and the voice's device id is random per browser, so both are set aside */
+        const store = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); store[norm(k)] = k === 'source.voicedev' ? '<DEV>' : norm(localStorage.getItem(k)); }
         return { exp: norm(pExport()), out: norm(localStorage.getItem('source.outbox')), store, keys: Object.keys(store).sort() };
       }, t);
-      d.net = p.net.slice(); d.errs = p.errs.slice(); await p.cx.close(); return d; };
+      d.net = p.net.slice(p.mark); d.greet = p.voice.slice(0, p.vmark); d.errs = p.errs.slice(); await p.cx.close(); return d; };
     const a = await dump(T), b = await dump(Q);
     ok(a.exp.length > 100 && a.exp === b.exp, 'pExport, the record a person saves as a file, is the same with and without the match, ' + a.exp.length + ' characters');
     ok(a.out === b.out, 'the outbox is the same: ' + JSON.stringify(a.out).slice(0, 60));
@@ -268,7 +297,9 @@ const look = p => p.evaluate(() => {
     const diff = a.keys.filter(k => chime(a.store[k]) !== chime(b.store[k]));
     ok(diff.length === 0, 'and the same values under every key: ' + JSON.stringify(diff));
     ok(!/safe|crisis|srcsafe/i.test(a.exp), 'the record carries no word that names the match');
-    ok(a.net.length === 0 && b.net.length === 0, 'no request left either page: ' + JSON.stringify(a.net.concat(b.net)));
+    /* a typed line with no match is answered out loud since the keyboard button, so only the matched page is held to silence */
+    ok(a.net.length === 0, 'nothing left the matched page once the words were typed: ' + JSON.stringify(a.net));
+    ok(JSON.stringify(a.greet) === JSON.stringify(b.greet), 'and what was said before them is the same greeting on both: ' + JSON.stringify([a.greet, b.greet]));
     ok(!a.errs.length && !b.errs.length, 'no page errors: ' + a.errs.concat(b.errs).join(' | '));
   }
 
@@ -280,7 +311,7 @@ const look = p => p.evaluate(() => {
     await type(p, T + ' '); await p.waitForTimeout(200);
     const s = await look(p);
     ok(s.line === SAY.now && !/saved/i.test(s.line), 'with the store refusing, the line drops its first sentence: ' + JSON.stringify(s.line));
-    await p.click('#stapply'); await p.waitForTimeout(500);
+    await commit(p); await p.waitForTimeout(500);
     const c = await look(p);
     ok(c.line === SAY.now, 'and after a refused Commit it still does not claim the save: ' + JSON.stringify(c.line));
     await p.cx.close();
@@ -296,8 +327,9 @@ const look = p => p.evaluate(() => {
     }
     await p.evaluate(() => SAFE_WORDS.forEach(r => { r.on = false; }));
     await type(p, T); const off = await look(p);
-    ok(off.line === null && /^\d+$/.test(off.commitN || '') && /^Commit, \d+ imprints$/.test(off.commitName || ''),
-      'with on false on the table\'s rows the entry reads as it did on main: ' + JSON.stringify({ badge: off.commitN, name: off.commitName }));
+    const ok7 = await bank(p);
+    ok(off.line === null && ok7.line === null && ok7.read > 0,
+      'with on false on the table\'s rows the entry reads as it did on main: ' + JSON.stringify(ok7));
     await p.evaluate(() => SAFE_WORDS.forEach(r => { r.on = true; }));
     await type(p, T + ' '); const on = await look(p);
     ok(on.line === SAY.entry, 'and back on, the line returns');
@@ -310,8 +342,9 @@ const look = p => p.evaluate(() => {
     const p = await open(browser, 390, 844);
     await type(p, 'I never feel safe at home. He threatened to kill me.');
     const s = await look(p);
-    ok(s.line === SAY.entry && s.reach === 0 && !s.ask && s.marks === 0 && s.commitN === null && s.commitName === 'Commit',
-      '"I never feel safe at home" gets the line, no door (removed 11 November), and no release or question: ' + JSON.stringify({ line: !!s.line, badge: s.commitN, name: s.commitName }));
+    const k = await bank(p);
+    ok(s.line === SAY.entry && s.reach === 0 && !s.ask && s.marks === 0 && k.marks === 0 && !k.ask && k.badge === null && k.read === 0 && k.name === 'Add to bank',
+      '"I never feel safe at home" gets the line, no door (removed 11 November), and no release or question: ' + JSON.stringify({ line: !!s.line, k }));
     await p.cx.close();
   }
 
