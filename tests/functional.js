@@ -5390,7 +5390,8 @@ const iq=await page.evaluate(async()=>{
     Becoming, his words: "for the question to be on the right menu". The press
     a person makes is that face's button now. */
  /* 20 December (S5): the Questions face of the right menu is the rail's Questions tile */
- const sub=document.querySelector('[data-avtile="questions"]'); if(sub)sub.click();
+ /* CHANGED 26 December: the rows live on the Intake page; Refine CQ is a talk (tests/refine.js) */
+ setTab(TAB.QUESTIONS); render();
  await new Promise(r=>setTimeout(r,500));
  /* A REPAINT WITH THE QUESTIONS OPEN KEEPS THEM, 13 December. The menu's own
     paint wrote over #avqslot with the host still in it, so a second paint on
@@ -5435,8 +5436,7 @@ console.log('\n=== the three blocks stacked under the laws, round PP ===');
    before they are answered. Nothing a press does may move CQ. */
 try{
  const ix=await page.evaluate(async()=>{
-  loadP(0); setTab(TAB.INTAKE);
-  const sub=document.querySelector('[data-avtile="questions"]'); if(sub)sub.click();
+  loadP(0); setTab(TAB.QUESTIONS); render();
   await new Promise(r=>setTimeout(r,500));
   renderIntake();
   const host=document.getElementById('iqbody'), out={blocks:[]};
@@ -5620,9 +5620,8 @@ try{
  await ph.goto(FILE,{waitUntil:'load'}); await booted(ph); await ph.waitForTimeout(700);
  const o=await ph.evaluate(async()=>{
   if(typeof IX_BLOCKS==='undefined')return {scales:0,want:1,over:0,w:0};
-  loadP(0); setTab(TAB.INTAKE); await new Promise(r=>setTimeout(r,500));
-  const sub=document.querySelector('[data-avtile="questions"]'); if(sub)sub.click();
-  await new Promise(r=>setTimeout(r,400)); renderIntake();
+  loadP(0); setTab(TAB.QUESTIONS); render(); await new Promise(r=>setTimeout(r,500));
+  renderIntake();
   /* a control is an eleven cell scale or, for an archetype dilemma, its two
      buttons (.iqx-dlb), round PQ: see the note on the same count at 1600. */
   /* round RB: the archetype questions are reached by pressing each
@@ -5702,7 +5701,7 @@ const kh=await page.evaluate(async()=>{
  o.found=1;
  o.sad=nm('Sad'); o.betrayal=nm('Betrayal');
  const qt=document.querySelector('[data-avtile="questions"]'); qt.click();
- o.iq=!!document.querySelector('#avqslot #iqbody')&&!document.getElementById('iqbody').hidden;
+ o.iq=!!document.querySelector('#avcq .rq-line');
  AV.face='story'; CURP.avatar=keepA; CURP.story=keepS;
  if(keepSide==null)STORE.set(AV_KEY,'{}'); else STORE.set(AV_KEY,keepSide);
  /* ARCHETYPES IS HIDDEN, 18 November (AV_ARCH_SHOWN, ui/avatarui.js), so
@@ -5745,7 +5744,7 @@ ok(kh.added.includes(kh.betrayal)&&!kh.taken.includes(kh.sad),'a tag is added fr
  +JSON.stringify(kh.added)+' then '+JSON.stringify(kh.taken));
 /* 20 December: the found-story list under a tag left with the Point section; no check of it remains */
 ok(kh.found===1,'the tag rows are read off the rail, got '+kh.found);
-ok(kh.iq,'the intake questions open in the rail from the Questions tile');
+ok(kh.iq,'the Refine CQ tile opens one question in the centre');
 ok(!kh.pct,'the archetypes print no percent anywhere, not even in a label');
 ok(kh.emb===3&&/^embodied$|^not embodied$/.test(kh.pill||''),'three read as embodied and the detail says which, got '+kh.emb+', '+kh.pill);
 ok(kh.threads===3,'and three threads say how it runs through the other patterns, got '+kh.threads);

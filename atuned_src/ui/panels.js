@@ -461,6 +461,8 @@ function setTab(i){
    w[rail].forEach(function(k){ if(OPENSEC[rail])OPENSEC[rail][k]=1; });});
   if(typeof paintSections==='function')paintSections();})();
  if(i===TAB.INTAKE)renderIntake();
+ /* the talk's microphone and voice do not follow a person off the Avatar */
+ else rqLeave();
  /* THE INTAKE PAGE BORROWS THE QUESTIONS' HOST, round OG. intakeui.js draws
     into #iqbody by id and the Avatar's menu already lends that host out and
     takes it back, so this does the same: the host goes into #iqp, shown, and

@@ -755,6 +755,8 @@ jobs:
           - { gate: cqfollow, timeout: 20, command: node tests/cqfollow.js }
           # the quest on the Avatar page, 24 December: every press read back off the browser's store, the side quest asked once, the twelve from the quiz's own link
           - { gate: questpage, timeout: 20, command: node tests/questpage.js }
+          # Refine CQ is a talk, 26 December: one question in the center, answered out loud or typed, written by the Intake page's own press
+          - { gate: refine, timeout: 20, command: node tests/refine.js }
           - { gate: keepoffer, timeout: 20, command: node tests/keepoffer.js }
           - { gate: cqexam, timeout: 20, command: node tools/cqexam.js --gate }
           - { gate: personbrief, timeout: 20, command: node tests/personbrief.js }
