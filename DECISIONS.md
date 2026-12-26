@@ -6436,3 +6436,13 @@ His words: the Achievements card should be built, not parked. All names are draf
 ## Tomorrow remembers a typed story (26 December, team picks)
 
 The "Release it" card now also quotes the newest story from an earlier day, for two weeks. Never a loss, a safety line or words with no hard pattern. Not now rests it seven days, and the ritual reminder stays quiet while it is up.
+
+## Body map and Compass cleanup: the team's picks, 26 December
+
+His words: "those you should be building." Each pick is open to his correction.
+
+- **Blueprint** keeps meaning the pattern a person started with. The four modes under the nine circles are headed "The four modes at the floor".
+- **Mask** means the developmental mask only. The reading's unused second field of that name is gone, and the glossary's Ego line says armor.
+- **The Character page's mask** opens on the one carrying the most on the person's own reading. A mask they picked themselves still wins, and an unread field still opens on Child (the MX ruling, kept).
+- **The richer address schema** is BODY-MAP-SPEC.md 7.1, cut to what has a source: view, number of marks, where the measurement came from. Size and depth have none and are not typed. No address moved.
+- **The character node** holds coherence, expression, the shadow total and the three addresses carrying the most.
