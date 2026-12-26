@@ -380,7 +380,10 @@ const lostOk = p => !(p.lost || []).length;
     /* AND TO THE STORY DOOR ON THE BAR, 4 December: the keyboard left the
        Story tab, and this group runs on Story. The bar's door carries a
        title the same way, so it is the same proof that a card can open. */
-    const mc = await p.evaluate(() => { const r = document.querySelector('#tabbar .tabtop[data-tabk="0"]').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    /* No card opens on CQ's screen at all since 25 December, so the probe is proved on the Field's panel ring,
+       and the screen is put back after */
+    await p.evaluate(() => { setTab(TAB.FIELD); render(); }); await p.waitForTimeout(700);
+    const mc = await p.evaluate(() => { const r = document.querySelector('#sumhello').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
     const h3 = await tipOpen(p, mc[0], mc[1], 15000);
     await p.mouse.move(2, 2); await tipGone(p); await p.waitForTimeout(500);
     /* and the watch the quiet hovers use sees that same card, so its false is a real false. Waited
@@ -389,6 +392,7 @@ const lostOk = p => !(p.lost || []).length;
     await p.evaluate(TIPWATCH); await pointTo(p, mc[0], mc[1]); const tw = Date.now();
     const h3w = await p.waitForFunction(() => window.__tipEver, null, { timeout: 15000, polling: 50 }).then(() => Date.now() - tw, () => null);
     await tipEver(p);
+    await p.mouse.move(2, 2); await tipGone(p); await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(900);
     const quiet = 2 * Math.max(h3 || HOVER_MIN, h3w || HOVER_MIN);
     ok(h3 !== null && h3w !== null, 'the probe can see a card: Talk\'s own hover still opens one, so a quiet circle is not a tooltip that is off for everyone, opened in ' + h3 + ' ms, and seen by the window watch in ' + h3w + ' ms');
     await p.mouse.move(2, 2); await tipGone(p); await p.waitForTimeout(500);
@@ -603,9 +607,9 @@ const lostOk = p => !(p.lost || []).length;
     const d0 = await r.evaluate(() => ({ on: !!document.getElementById('msgdock'), log: MSG_LOG.length }));
     ok(!d0.on, 'Talk alone opens no dock: ' + JSON.stringify(d0));
     await r.evaluate(() => __mic.err('audio-capture')); await r.waitForTimeout(400);
-    const d1 = await r.evaluate(() => ({ on: !!document.getElementById('failmark'), text: document.getElementById('status').textContent, kind: document.getElementById('status').getAttribute('data-kind'),
-      keep: !!document.getElementById('msgkeep'), last: MSG_LOG[MSG_LOG.length - 1] }));
-    ok(d1.on && /No microphone was found/.test(d1.text) && d1.kind === 'fail' && d1.last && d1.last.kind === 'fail', 'a microphone that is not there is still said as a failure, marked on its control, and logged: ' + JSON.stringify({ on: d1.on, text: d1.text, kind: d1.kind }));
+    /* "No text on CQ's screen" (25 December, DECISIONS.md): the Talk circle wears the mark, its meaning on hover */
+    const d1 = await r.evaluate(() => { const b = document.getElementById('strtalk'); return b ? { mute: b.classList.contains('mute'), title: b.getAttribute('title') || '', listen: ST_LISTEN } : null; });
+    ok(!!d1 && d1.mute && /keyboard/.test(d1.title) && !d1.listen, 'a microphone that is not there is still shown as a failure, marked on its control, with what to do on hover: ' + JSON.stringify(d1));
     ok((await r.evaluate(() => (document.getElementById('micsay') || {}).textContent)) === 'Microphone closed.', 'and the hidden region says the microphone closed');
     await r.cx.close();
   }
