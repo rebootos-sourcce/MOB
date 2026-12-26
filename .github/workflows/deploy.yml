@@ -723,6 +723,8 @@ jobs:
           # the cards that open, 25 December: what may open one, once, after the save (tests/revealcards.js), and the card itself on the page, its place, its answers and its marks (tests/revealcardspage.js)
           - { gate: revealcards, timeout: 5, command: node tests/revealcards.js }
           - { gate: revealcardspage, timeout: 20, command: node tests/revealcardspage.js }
+          # the secret panel, 26 December: nothing until something waits, the ring, the chime, the panel and its answers (tests/secretpanel.js)
+          - { gate: secretpanel, timeout: 20, command: node tests/secretpanel.js }
           # CQ carries the first turn, 25 December: each step offered once and opened on a yes, one question at a time, a no costs nothing, and the close stops
           - { gate: hubfirst, timeout: 20, command: node tests/hubfirst.js }
           # the quiz joins a new account by whichever door it is made, 25 December: once, never over a record with work on it, and a damaged one says so and is kept
@@ -1107,6 +1109,8 @@ jobs:
           - { gate: insight2, timeout: 20, command: node tests/insight2.js }
           # ADDED 22 December, the Field finished against its comp (tests/fieldnight.js): layer on state black, no dead row, comp differences.
           - { gate: fieldnight, timeout: 20, command: node tests/fieldnight.js }
+          # ADDED 26 December, the Summary as a newspaper front page (tests/frontpage.js): every sentence kept, no number added, nothing overlapping.
+          - { gate: frontpage, timeout: 20, command: node tests/frontpage.js }
           # ADDED 25 December, Summary, Intake, Analytics and Achievements in the Field's family (tests/embodyskin.js): no beige, the dark stage, the shared Insight plate, no rail scroll.
           - { gate: embodyskin, timeout: 20, command: node tests/embodyskin.js }
           # ADDED 4 December, slice C of the Insight Panel brief: the selection

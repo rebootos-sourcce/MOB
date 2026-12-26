@@ -13011,7 +13011,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games) #rpanel:has(#insight :is(.ins-id,.ins2)) #rdrill-none{display:none!important}
 /* 6. THE BODY'S PLATE RUNS TO THE FOOT OF ITS WINDOW AS THE FIELD'S DOES: the same calc, so both are the band's height */
 /* 5. THE WINDOW'S LIGHT. EnvFX (ui/envfx.js) is drawn as the stage's background image (--envimg), on the Field, the Body, the Avatar and the Compass. */
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-analytics) .stage{background-image:var(--envimg,none)!important;background-size:100% 100%!important;background-repeat:no-repeat!important}
 html body.tab-energy #emap,html body.snow.tab-energy #emap,html body.tab-compass #cone,html body.snow.tab-compass #cone{background-color:transparent!important}
 /* 4. THE FIELD'S LEFT RAIL, to the comp. Header "Energetics" at 11 over 14, 600, tracked .04em, in #6F675F, its chevron at the
    right; the six layer buttons white with a hairline; Balance, Energy, Action, Flow as 20 high rows on a 28 pitch with an icon, a
@@ -14421,19 +14421,18 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
 /* EMBODY RE-SKIN, 21 December, owner priority 5 ("every major module re-skinned and looks fantastic"). Summary, Intake,
    Analytics and Achievements had no comp and stood in the old pale style. They are brought into the approved Field and Body
    family: the dark #21272A stage plate, the Field's left rail rows and type. The Insight plate's own head is unchanged. Snow only; no beige, khaki or cream. tests/embodyskin.js holds it. */
-html body.snow:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage{background-color:var(--stage-ground);border:0;box-shadow:none}
-html body:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#sum,#iqp,#ana,#ach){
+html body.snow:is(.tab-questions,.tab-analytics,.tab-achieve) #stage{background-color:var(--stage-ground);border:0;box-shadow:none}
+html body:is(.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#iqp,#ana,#ach){
  --ink:#EFEDE8;--mid:#B4B0A8;--dim:#B0B8BC;--panel:#2A3237;--panel-2:#323B40;--sunk:#1C2124;--edge:rgba(255,255,255,.10);--edge-2:rgba(255,255,255,.16);
  --accent:#7DB4D2;--gold:var(--accent);--on-accent:#14181B;color:var(--ink)}
 /* a point's own colour, lifted toward white so a word or a figure in it reads on the dark plate */
-html body.snow:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage .s-w{color:color-mix(in srgb,var(--c) 50%,white)} /* white by name: tools/darktwin.py turns a typed white into the twin's dark */
+html body.snow:is(.tab-questions,.tab-analytics,.tab-achieve) #stage .s-w{color:color-mix(in srgb,var(--c) 50%,white)} /* white by name: tools/darktwin.py turns a typed white into the twin's dark */
 html body.snow.tab-questions #stage .iqp-stv{color:color-mix(in srgb,var(--c) 45%,#EFEDE8)}
 /* 26 December, tests/darktwin.js: what the night run read under its floor on this plate. A point's mark is lifted the way its
    word is, the twin writes its own ink, and Snow's map tiles are held a step deeper under their white words. */
 html body:is(.tab-summary,.tab-questions) #stage :is(.iqa-fi,.iqp-sl b){color:color-mix(in srgb,var(--c) 45%,white)}
 html body.tab-questions #stage :is(.nf-g svg,#iqbody svg.iqa-ic:not(.iqa-fi svg)){color:color-mix(in srgb,currentColor 45%,white)}
-html body.snowdark:is(.tab-summary,.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#sum,#iqp,#ana,#ach){--ink:#ECEEEE}
-html body.snow:not(.snowdark).tab-analytics #stage .ana-tm-fill{filter:brightness(.74)}
+html body.snowdark:is(.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#iqp,#ana,#ach){--ink:#ECEEEE}
 html body.tab-questions #stage .iqa-sg[style*="--sg"]{stroke:color-mix(in srgb,var(--sg) 55%,white)}
 /* the crown violet, matched by its tail: the build rewrites a typed hex into a variable, in a selector too */
 html body.tab-questions #stage svg [stroke$="5490" i]{stroke:rgb(175,161,193)}
@@ -14459,6 +14458,147 @@ html body.tab-summary:not(.lshut) #lpanel #sumstack{display:flex;flex-direction:
 html body.tab-summary #lpanel #sumstack .ss-list{flex:1 1 0;min-height:0}
 html body.tab-summary #lpanel #sumstack .ss-bar{height:auto;min-height:24px;flex:0 1 44px}
 }
+/* THE SUMMARY IS A FRONT PAGE, 26 December, his words: "make it a white background and make it look like a
+   newspaper. Instead of it being a wall of text, make it like chunks to show how the different components run
+   through Anna". White, ink and hairline rules, one 8px baseline. No card, no glow, no gradient. The twin's
+   values are written by tools/darktwin.py, as everywhere else. tests/frontpage.js holds it. */
+html body.tab-summary #stage{background:#FFFFFF!important;border-color:transparent;box-shadow:none}
+html body.tab-summary #sum{background:none;--ink:#1B1714;--mid:#3C4750;--dim:#57504A;color:var(--ink)}
+html body.snowdark.tab-summary #sum{--ink:#ECEEEE;--mid:#C3C9CC;--dim:#A3ABAF}
+html body.tab-summary #sum .sum-wrap{max-width:1120px;margin:0 auto;padding:24px 32px 48px;box-sizing:border-box;
+ container-type:inline-size;font-family:var(--sans)}
+#sum .sg-name{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px;margin:0 0 8px;
+ border-top:3px solid var(--ink);padding:16px 0 0}
+#sum .sg-name .s-pname{margin:0;font-size:clamp(48px,11cqi,104px);line-height:1;font-weight:700;letter-spacing:-.03em;
+ color:var(--ink);overflow-wrap:anywhere}
+#sum .np-date{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:16px;
+ border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:8px 0;margin-top:8px!important;font-size:14px;line-height:24px}
+#sum .np-date .s-pwho,#sum .sg-name>.s-pwho{margin:0;font-size:14px;color:var(--ink)}
+#sum .np-date time{margin-left:auto;color:var(--ink)}
+#sum .sg-name>.s-pwho{grid-column:1/-1;padding:8px 0 0}
+#sum #sumgift{margin:0 0 8px}
+/* the three parts, one slim line */
+#sum .sum-wrap>.fmla{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;width:100%;max-width:none;margin:0;padding:8px 0;
+ border-bottom:1px solid var(--ink)}
+#sum .sum-wrap>.fmla .fmla-t{flex:1 1 200px;height:6px;margin:0}
+#sum .sum-wrap>.fmla .fmla-k{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0;width:auto}
+#sum .sum-wrap>.fmla .fmla-p{display:flex;flex-direction:row;align-items:baseline;gap:8px;margin:0;text-align:left}
+#sum .sum-wrap>.fmla .fmla-p b{font-size:16px;line-height:24px;margin:0}
+#sum .sum-talkp{margin:16px 0 0}
+#sum .sg-story,#sum .s-readbox{background:none;border:0;box-shadow:none;padding:0;margin:0;border-radius:0}
+/* the grid: lead across two, the star plate beside it, three columns under */
+#sum .np{display:grid;grid-template-columns:minmax(0,1fr);column-gap:32px;align-items:start;margin-top:24px}
+#sum .np>*{min-width:0;border-top:1px solid var(--ink);padding:16px 0 24px}
+#sum .np>[hidden]{display:none}
+#sum .np>:first-child:not([hidden]){border-top:0;padding-top:0}
+#sum .np .s-p{margin:0 0 8px;max-width:none;font-size:16px;line-height:24px;color:var(--ink);text-wrap:pretty}
+#sum .np .s-p b{font-weight:600}
+#sum .np-kick{margin:0 0 8px;color:var(--ink);text-transform:none;letter-spacing:.02em;font-size:13px;line-height:16px}
+#sum .np .np-head{margin:0 0 16px;font-size:clamp(28px,5.2cqi,48px);line-height:1.15;font-weight:700;letter-spacing:-.02em}
+#sum .np-body{columns:2 240px;column-gap:32px;column-rule:1px solid rgba(27,23,20,.2)}
+#sum .np-body>.s-p:first-child::first-letter{float:left;font-size:52px;line-height:48px;font-weight:700;padding:0 8px 0 0}
+#sum .np-quiz>.s-p:first-child::first-letter{float:none;font-size:inherit;line-height:inherit;font-weight:inherit;padding:0}
+#sum .np-body>*{break-inside:avoid}
+#sum .np-pull{margin:16px 0 0;padding:16px 0 0;border-top:3px solid var(--ink)}
+#sum .np .np-pull .s-p{margin:0;font-size:clamp(22px,3.4cqi,32px);line-height:1.25;font-weight:500;text-align:center;text-wrap:balance}
+#sum .np-plate{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+#sum .np-plate svg{display:block;width:100%;max-width:360px;height:auto;color:var(--ink)}
+.np-plate .np-ln,.np-plate .np-ln2,.np-plate .np-hz,.np-plate .np-ray,.np-plate .np-span{fill:none;stroke:var(--ink);stroke-width:.8}
+.np-plate .np-ln2{stroke-width:2.4}
+.np-plate .np-hz{stroke-width:1.2}
+.np-plate .np-ray{stroke:currentColor;stroke-width:1.6}
+.np-plate .np-span{stroke:currentColor;stroke-width:4;stroke-linecap:round}
+.np-plate .np-pl{fill:var(--bg);stroke:currentColor;stroke-width:1.6}
+.np-plate .np-lit{fill:currentColor;stroke:none}
+.np-plate .np-z{fill:var(--ink);font-size:19px;text-anchor:middle;dominant-baseline:central}
+.np-plate .np-z.on{font-size:23px;font-weight:700}
+#sum .np-plate figcaption{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;font-size:14px;line-height:24px}
+#sum .np-plate figcaption .pm-eye{flex:1 0 100%;text-align:center;color:var(--ink)}
+#sum .np-plate figcaption i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+#sum .np-sec{display:flex;align-items:center;gap:8px;margin:0 0 16px;font-size:22px;line-height:32px;font-weight:700;
+ border-bottom:1px solid var(--ink);padding-bottom:8px}
+#sum .np-ic{width:24px;height:24px;flex:0 0 24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+/* one component, on a rule in its own colour. Chunks that name the same seat and stand together share the rule */
+#sum .np-chunk{position:relative;margin:16px 0 0;padding:0 0 0 16px;border-left:2px solid var(--c,rgba(27,23,20,.35))}
+#sum .np-chunk:first-of-type{margin-top:0}
+#sum .np-chunk.plain{border-left-width:1px}
+#sum .np-chunk.tied{margin-top:0;padding-top:16px}
+#sum .np-chunk>.s-p:last-child{margin-bottom:0}
+#sum .np-h{display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:18px;line-height:24px;font-weight:600}
+#sum .np-h .np-ic{color:var(--c,var(--ink));width:20px;height:20px;flex-basis:20px}
+/* the small side items */
+#sum .np-chunk:is([data-k=shadow],[data-k=excess]) .np-h{font-size:14px}
+#sum .np .np-chunk:is([data-k=shadow],[data-k=excess]) .s-p{font-size:14px}
+#sum .np .np-chunk:is([data-k=address],[data-k=avatar],[data-k=blueprint])>.np-h+.s-p{font-size:18px;line-height:28px}
+#sum .np-after{font-size:16px}
+#sum .np-solo{margin-top:24px}
+/* nothing read yet: the same page, the doors ruled off and not boxed */
+#sum .sum-hero{background:none;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:0 0 16px}
+html body.tab-summary #sum .sum-start .stbtn{background:#FFFFFF;border:0;border-top:1px solid var(--ink);border-radius:0;box-shadow:none}
+#sum .np-solo .np-plate{border-top:0}
+#sum .s-do{margin:8px 0 16px}
+@container (min-width:540px){
+ #sum .np:not(.np-solo){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sum .np>.np-lead,#sum .np>.np-after,#sum .np>.np-plate{grid-column:1/-1}
+ #sum .np>.np-col[data-col=born]{grid-column:2}
+ #sum .np>.np-col[data-col=body]{grid-column:1;grid-row:span 2}
+ #sum .np>.np-col[data-col=become]{grid-column:2}
+}
+@container (min-width:540px){
+ /* the link between two columns: the address and what it sits under */
+ #sum .np-chunk.link[data-k=address] .np-h::after{content:'';flex:1;height:1px;background:var(--c)}
+ #sum .np-chunk.link[data-k=avatar]::before{content:'';position:absolute;left:-34px;width:32px;top:12px;height:1px;background:var(--c)}
+}
+@container (min-width:880px){
+ #sum .np:not(.np-solo){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #sum .np>.np-lead{grid-column:1/3;grid-row:1}
+ #sum .np>.np-lead[hidden]+.np-plate{grid-column:1/-1}
+ #sum .np>.np-plate{grid-column:3;grid-row:1;border-top:0;padding-top:0;border-left:1px solid var(--ink);padding-left:32px;align-self:stretch;justify-content:center}
+ #sum .np>.np-col[data-col]{grid-column:auto;grid-row:auto}
+ #sum .np>.np-col+.np-col{position:relative}
+ #sum .np>.np-col+.np-col::before{content:'';position:absolute;top:16px;bottom:24px;left:-16px;width:1px;background:var(--ink);opacity:.35}
+}
+@media (max-width:720px){
+ html body.tab-summary #sum .sum-wrap{padding:16px 16px 48px}
+ #sum .np-body{columns:1}
+}
+/* ANALYTICS, 26 December, owner: "designed to look like the field, the body",
+   colours that "pop", better spacing. One grid: a plain title over a hairline,
+   no box around the box, 24px between lenses, 6px between tiles. Each tile is a
+   near-black vessel outlined in its seat's colour and filled to its percent. */
+html body #ana{--ana-face:#14181B;--ana-on-fill:#101315}
+html body #ana .ana-tm{gap:24px;margin-bottom:24px}
+html body #ana .ana-tm-row{gap:24px}
+@media (min-width:561px){html body #ana .ana-tm-wide .ana-tm-box{height:calc((100cqi - 48px)/3)}}
+html body #ana .ana-tm-lens{border:0;background:none;padding:0;gap:13px;border-radius:0}
+html body #ana .ana-tm-head{height:48px;padding:0;border:0;border-bottom:1px solid var(--edge-2);border-radius:0;background:none}
+html body #ana .ana-tm-hrow{gap:0;border-bottom:1px solid var(--edge-2);height:48px}
+html body #ana .ana-tm-hrow .ana-tm-head{border:0;height:47px}
+html body #ana .ana-tm-lens.open :is(.ana-tm-head,.ana-tm-hrow){border-bottom-color:var(--accent)}
+html body #ana .ana-tm-nm2{font-size:15px}
+html body #ana .ana-tm-box{border:0;background:none;border-radius:0;width:calc(100% + 6px);margin:0 -3px}
+html body #ana .ana-tm-box.ana-tm-empty{border:1px dashed var(--edge-2);border-radius:16px;width:100%;margin:0}
+html body #ana .ana-tm-cell{border:0}
+html body #ana .ana-tm-in{inset:3px;box-sizing:border-box;border:1.5px solid var(--lc);border-radius:16px;background:var(--ana-face);overflow:hidden}
+html body #ana .ana-tm-fill{position:absolute;inset:auto 0 0 0;background:var(--lc)}
+html body #ana .ana-tm-lab{box-sizing:border-box;padding:calc(var(--pt,0px) + 4px) 4px calc(var(--pb,0px) + 4px)}
+html body #ana .ana-tm-lab>*{flex-shrink:0}
+html body #ana .ana-tm-cell.in-fill :is(.ana-tm-nm,.ana-tm-v){color:var(--ana-on-fill)}
+html body #ana .ana-tm-cell.in-fill .ana-tm-lab .ana-tm-ic{stroke:var(--ana-on-fill)}
+html body #ana .ana-tm-cell.in-fill .ana-tm-v2{opacity:1}
+html body #ana .ana-tm-cell.on-chip .ana-tm-lab{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 4px);padding:4px 6px;border-radius:10px;background:var(--ana-face)}
+html body #ana #rec{background:none;border:0;border-top:1px solid var(--edge-2);border-radius:0;padding:16px 0 0;margin-top:24px}
+html body #ana .ana-tm-ic{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+html body #ana .ana-tm-cell .ana-tm-ic{stroke:var(--lc)}
+html body #ana .ana-tm-nm{position:relative;font-weight:600;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;stroke:none}
+html body #ana .ana-tm-v{position:relative;font-family:var(--num);font-size:12px;font-style:normal;font-variant-numeric:tabular-nums;opacity:1;stroke:none}
+html body #ana .ana-tm-v2{display:inline-flex;align-items:center;gap:3px;opacity:.82}
+html body #ana .ana-tm-nm,html body #ana .ana-tm-v{color:var(--ink)}
+html body #ana :is(.ana-tm-ring,.ana-tm-lit){inset:1px;border-radius:18px}
+html body #ana .ana-tm-mark{top:9px;right:9px}
+html body #ana .ana-tm-ghost{border-radius:16px}
+html body #ana .ana-hot .pm-eye,html body #ana .ana-wrap>.pm-eye{margin-top:24px!important;padding-bottom:12px;border-bottom:1px solid var(--edge-2)}
+html body #ana .ana-wrap{padding:8px 6px}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333

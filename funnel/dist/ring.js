@@ -2281,7 +2281,7 @@ var UNPACK_BASE = {
 'avatar point third eye': 'Third eye is about perception.',
 'avatar point crown': 'Crown is about your connection.',
 'harmonic': 'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
-'harmonic speakers': 'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, four beats a second apart.',
+'harmonic speakers': 'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, a few beats a second apart.',
 'harmonic signature': 'Your harmonic signature is one sound made of the seven point notes, each as loud as that point is clear, and the number is where that sound centers, in hertz.',
 'previous milestone': 'A milestone is a moment your reading was saved, when you committed a story or ran a release, and this is how far the number moved since the one before it.',
 'harmonic timeline': 'Each stop on this line is a saved reading, oldest on the left and now on the right, and moving along it shows the signature you had then without changing anything.',
@@ -6725,7 +6725,7 @@ function envStagePaint(r){
  if(typeof AVSF!=='undefined')AVSF.paint(r);
  if(typeof EnvFX==='undefined')return;
  var st=document.getElementById('stage'); if(!st)return;
- var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||S.tab===TAB.COMPASS||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
+ var on=typeof S!=='undefined'&&typeof TAB!=='undefined'&&(S.tab===TAB.FIELD||S.tab===TAB.ENERGY||S.tab===TAB.COMPASS||S.tab===TAB.ANALYTICS||(S.tab===TAB.INTAKE&&document.body.classList.contains('avrender')));
  if(!on){ENVBG.key='';st.style.removeProperty('--envimg');return;}
  var w=st.clientWidth, h=st.clientHeight; if(!w||!h)return;
  try{
@@ -6733,7 +6733,7 @@ function envStagePaint(r){
   var dpr=Math.min(2,window.devicePixelRatio||1), cq=(!r||r.unread)?50:+r.CQ, dq=(!r||r.unread)?0:(+r.DQ||0);
   var key=[w,h,dpr,cq.toFixed(2),dq.toFixed(2),S.tab].join('|'); if(key===ENVBG.key)return; ENVBG.key=key;
   /* the Body's figure is dead centre (owner approval 22 December), and its light is centred on it */
-  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY||S.tab===TAB.COMPASS?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
+  var o={w:w,h:h,cx:w/2,cy:S.tab===TAB.ENERGY||S.tab===TAB.COMPASS||S.tab===TAB.ANALYTICS?h/2:h*370/764,cq:cq,dq:dq,chaos:'cq',on:S.tab===TAB.FIELD?FIELD_ROOM:1,dpr:dpr,step:6};
   st.style.setProperty('--envimg',envStill(o));
  }catch(e){ENVBG.key='';}}
 /* THE IMPRINTS BANK'S ROOM, round 11 (comp imprints11: the EnvFX still centred in the bank's window, 798 by
@@ -8382,8 +8382,6 @@ function impRoomPaint(r){
   if(RIMON){ const ik=rimInk(), kk=Math.min(1.25,Rf/276), e1=Rf*RIM_R1, e2=Rf*RIM_R2, ca1=ta*lensE;
    ctx.lineCap='butt';
    ctx.beginPath(); ctx.arc(cx,cy,e1,0,TAU); ctx.strokeStyle=`rgba(${ik},${(0.27+0.2*VX.tick)*ca1})`; ctx.lineWidth=Math.max(0.75,0.8*kk); ctx.stroke();
-   /* green while a quest waits (ui/questring.js), and it does not move */
-   if(typeof QRING!=='undefined'&&QRING.on){ctx.beginPath(); ctx.arc(cx,cy,e1,0,TAU); ctx.strokeStyle=`rgba(47,181,132,${ca1})`; ctx.lineWidth=Math.max(3,3*kk); ctx.stroke();}
    ctx.beginPath(); ctx.arc(cx,cy,e2,0,TAU); ctx.strokeStyle=`rgba(${ik},${0.16*ca1})`; ctx.lineWidth=Math.max(0.7,0.7*kk); ctx.stroke();
    for(let pass=0;pass<2;pass++){ ctx.beginPath();
     for(let i=0;i<RIM_N;i++){ const lg=i%10===0; if((pass===1)!==lg) continue; const an=-PI/2+i*TAU/RIM_N, c0=Math.cos(an), s0=Math.sin(an), r0=Rf*RIM_T0, r1=Rf*(lg?RIM_T2:RIM_T1);

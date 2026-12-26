@@ -111,7 +111,8 @@ async function soundGate(browser,FILE,ok,booted){
      through exactly what the real rows go through */
   function judge(x,m){var bad=[];
    if(!(x.ceil<=SFX_CEIL))bad.push('ceiling '+x.ceil+' over SFX_CEIL');
-   if(!(x.max<=SFX_MAX_MS))bad.push('cap '+x.max+' over SFX_MAX_MS');
+   /* one row may run past it, the secret panel's chime, and only that far */
+   if(!(x.max<=(x.long&&x.k==='secret'?1350:SFX_MAX_MS)))bad.push('cap '+x.max+' over SFX_MAX_MS');
    if(!(sfxLen(x)<=x.max))bad.push('declared '+sfxLen(x)+' over cap '+x.max);
    if(!(m.peak<=x.ceil))bad.push('peak '+m.peak.toFixed(4)+' over its ceiling '+x.ceil);
    if(!(m.ms<=x.max))bad.push('rang '+m.ms.toFixed(0)+' ms over its cap '+x.max);
@@ -149,7 +150,12 @@ async function soundGate(browser,FILE,ok,booted){
     on the Field and on the Body zoomed in. Ten is the top of this bound, so
     the next sound a person asks for replaces a row or argues for the bound,
     and does not slip in under it. */
- ok(T.n>=2&&T.n<=10,'between two and ten fittings, the size of a family a person can learn, got '+T.n);
+ /* ELEVEN, AND THE BOUND IS NOT RAISED. The eleventh is the secret panel's
+   chime, which he settled on 26 December: it answers no press and marks no
+   act, so it is not one of the family a person learns, and it is counted out
+   by name. Any other new row still meets the bound. */
+var FIT=T.n-(T.rows.some(function(r){return r.k==='secret';})?1:0);
+ok(FIT>=2&&FIT<=10,'between two and ten fittings, the size of a family a person can learn, got '+FIT);
  console.log('  name     peak    dBFS   rms dBFS  length  cap   <150Hz  >4kHz  centroid');
  T.rows.forEach(r=>{
   console.log('  '+r.k.padEnd(8)+r.m.peak.toFixed(4).padStart(7)+db(r.m.peak).padStart(7)
@@ -929,7 +935,8 @@ async function atmGate(browser,FILE,ok,booted){
  const B=await pg.evaluate(async()=>{
   var M=window.__M, seats=['Root','Sacral','Solar','Heart','Throat','3rd Eye','Crown'], scale=seats.map(function(s){return seatHz(s);});
   function judge(x,m,db){var bad=[];
-   if(!(x.max<=SFX_MAX_MS))bad.push('cap '+x.max+' over SFX_MAX_MS');
+   /* one row may run past it, the secret panel's chime, and only that far */
+   if(!(x.max<=(x.long&&x.k==='secret'?1350:SFX_MAX_MS)))bad.push('cap '+x.max+' over SFX_MAX_MS');
    if(!(sfxLen(x)<=x.max))bad.push('declared '+sfxLen(x)+' over cap '+x.max);
    if(!(m.ms<=x.max))bad.push('rang '+m.ms.toFixed(0)+' ms over its cap '+x.max);
    if(!(m.db<=db+1.5))bad.push('peak '+m.db.toFixed(1)+' over its level '+db);

@@ -10,6 +10,42 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The secret panels on the Story page (26 December)
+
+His words, typed: "it's like a secret panel that gets revealed when something
+special happens ... Not pops up, but just is revealed." "ultra clean ... ultra
+minimalist ... like you've just been handed this like secret mission." "the
+pinstripe should go all the way around. And should be gold ... drop the opacity
+by 50%." "Yes, soften the opacity by another 20%, and then go ahead and get
+those things in." "maybe we add a little command if I talk to Ask CQ, like show
+me my secrets. The panel will open. And you can cycle through."
+
+Right of SeaQ and a green ring: something to do. Left and a gold ring: something
+true about them. Nothing at all until then; ring, chime, a beat, then the panel
+draws itself, and only when it is quiet (ui/secret.js).
+
+## Page pop-ups are square, blue, and say why (26 December)
+
+His words: "the pop-ups are pretty sterile right now. I want to make them
+square. And about 30% bigger. And I want the content to be more representative
+of what you're supposed to do on each of the pages and like the purpose of the
+page itself. Right now, it's instructional, but it doesn't say the why. So the
+kind of like panel, insight panel blue, color scheme, I think works better."
+Then on size: "I don't want to fill the screen perfectly. I just want it to be
+a square. You can have it about 15% off away, 15% from the top and bottom
+edge." And: "You haven't told me anything before I actually know what I'm
+looking at." "This is not a doctor's check. Get rid of that."
+
+So: a square 70 in a hundred of the window's height (never under 600 on a
+computer), in the Insight panel's paper. What the page is for comes first, then
+what a person is looking at, then three lettered marks. The picture is the
+page's own and plays once. A line runs from a mark to its words only where it
+crosses no figure and no board. This overrides the dark board card of 25
+December and the 1100 size first asked for the same day. The words are the
+team's (ui/pagepop.js, PP_WORDS). Team's changes to them: "Run the protocol
+here" is "Let this go" on the button; the Ritual mark reads "Mark it kept",
+because "Keep it" is one of his own objections in the voice gate.
+
 ## A finished badge plays once and freezes (26 December)
 
 His words, typed: "Plays once and freezes unless a person's mouse is over it."
@@ -6306,3 +6342,19 @@ the flight means something moved, and nobody said so. An aimed saboteur the
 engine says is gone, not only lighter, ends on its own badge picture. A press
 skips it. Motion off is one still. No number is shown: the vault has no
 picture yet.
+
+## The harmonizer is clip 1C, and Play is the same instrument (26 December)
+
+His words, after hearing the three: "For the audio, I like Harmonizer C. Wait,
+why are those other two for later?" It ships now and not after the alpha. It
+stands with "one system hooked up throughout", so Play on the Avatar is built
+from the same voice and room.
+
+Each note has its own left and right place, 396 and 417 on opposite sides, the
+soft room, and a drift of 3 dB each way over 23 to 45 seconds. Still one steady
+tone and no pulse. Built in `ui/instrument.js`.
+
+The room adds to some held notes and takes from others, by up to 6 dB as
+measured, and louder has to keep meaning more, so its gain at each note's pitch
+is worked out and divided out. This overrides the 24 December "no echo" on the
+held tone, and "the two ears are equally loud" for each note.

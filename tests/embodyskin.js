@@ -11,7 +11,7 @@
    WHAT IT HOLDS, for each of the four pages at 1920 x 1080 and 1440 x 900, on Sofia:
      BEIGE   no visible element has a beige, khaki or cream background (hue 30 to
              60, saturation over 15%, lightness over 70%). Snow has no cream.
-     STAGE   the stage is the Field's dark plate, #21272A.
+     STAGE   the stage is the Field's dark plate, #21272A; the Summary's is white (26 December).
      PLATE   the Insight plate is the shared one: the same box as the Field's
              (width, height, radius, ground), headed by the Insight word. SeaQ is
              on each page once: on the plate, and on the Summary on the stage. No Hz
@@ -92,7 +92,10 @@ async function embodySkinGate(browser,FILE,ok,booted){
    await pg.evaluate(k=>setTab(TAB[k]),key); await pg.waitForTimeout(1100);
    const P=await pg.evaluate(pageProbe), tag=w+' '+nm+': ';
    ok(P.nbad===0,tag+'no beige, khaki or cream background, got '+P.nbad+' '+JSON.stringify(P.bad));
-   ok(P.stage==='rgb(33, 39, 42)',tag+'the stage is the Field\'s dark plate #21272A, got '+P.stage);
+   /* CHANGED 26 December, owner ruling: the Summary is a newspaper on white ("make it a white background and make
+      it look like a newspaper"). The other three stay on the Field's dark plate. */
+   if(key==='SUMMARY')ok(P.stage==='rgb(255, 255, 255)',tag+'the stage is white, got '+P.stage);
+   else ok(P.stage==='rgb(33, 39, 42)',tag+'the stage is the Field\'s dark plate #21272A, got '+P.stage);
    ok(P.rpanel&&F.rpanel&&P.rpanel.w===F.rpanel.w&&P.rpanel.h===F.rpanel.h&&P.rpanel.bg===F.rpanel.bg&&P.rpanel.rad===F.rpanel.rad,
     tag+'the Insight plate is the Field\'s box, got '+JSON.stringify(P.rpanel)+' against '+JSON.stringify(F.rpanel));
    ok(P.head&&P.head.t==='Insight'&&P.head.fs===F.head.fs,tag+'the plate is headed Insight at the Field\'s size, got '+JSON.stringify(P.head));

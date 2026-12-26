@@ -169,6 +169,8 @@ BROWSER = {
 # the Field finished against the approved comp, 22 December (tests/fieldnight.js): the layer
 # row's black on state, no dead row on the left rail, one check per comp difference fixed.
     'fieldnight': ('node tests/fieldnight.js', 20),
+# the Summary as a newspaper front page, 26 December (tests/frontpage.js).
+    'frontpage': ('node tests/frontpage.js', 20),
 # Summary, Intake, Analytics and Achievements in the Field's family (tests/embodyskin.js), built 21 December, shipped 25 December.
     'embodyskin': ('node tests/embodyskin.js', 20),
     'insharm': ('node tests/insharm.js', 20),
@@ -373,6 +375,8 @@ BROWSER = {
 # the cards that open, 25 December: what may open one (tests/revealcards.js) and the card on the page (tests/revealcardspage.js).
     'revealcards': ('node tests/revealcards.js', 5),
     'revealcardspage': ('node tests/revealcardspage.js', 20),
+# the secret panel on the Story page, 26 December: nothing until something waits, then ring, chime and panel (tests/secretpanel.js).
+    'secretpanel': ('node tests/secretpanel.js', 20),
 # CQ carries the first turn on a yes, 25 December (tests/hubfirst.js).
     'hubfirst': ('node tests/hubfirst.js', 20),
     'quizjoin': ('node tests/quizjoin.js', 20),

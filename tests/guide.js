@@ -110,8 +110,10 @@ const ROUTE={
   const ekHas=await p.evaluate(k=>!!GUIDE[k],ek);
   ok(!ekHas, ek+': the no-guide probe lands on a screen with no guide');
   if(!ekHas){ ok(await shown(), ek+', which has a card and no guide: the circle is shown');
+   /* Story has no card since 26 December: no text there, the circle speaks */
+   await p.evaluate(()=>{ window.__said=[]; window.__spk=stSrcSpeak; stSrcSpeak=function(l){ __said.push(l); }; });
    await tapDoor(); await p.waitForTimeout(300);
-   ok(await p.evaluate(()=>!!document.getElementById('pgpop')&&!document.querySelector('#pgpop [data-ppshow]')&&!GD.open), ek+': the circle opens the card alone');
+   ok(await p.evaluate(()=>{ stSrcSpeak=__spk; return !document.getElementById('pgpop')&&!GD.open&&__said.length===1; }), ek+': the circle says the opening line and puts nothing up');
    await p.keyboard.press('Escape'); }
   /* the switch */
   await p.evaluate(()=>{ setTab(TAB.FIELD); render(); }); await p.waitForTimeout(300);

@@ -7,6 +7,10 @@
 - **The body:** the old 2D picture stays, the owner's pick.
 - **Server:** three changes published on the owner's yes, 188, 190 and 193.
 
+## 26 December, page pop-ups redone
+
+- **Being redone, then published:** every page pop-up. Square, the Insight panel's blue, why the page exists first, the page's own picture moving once. Story has none: SeaQ says its line aloud.
+
 ## 26 December, 08:40 UTC. Older than the note above, which wins
 
 - **Published:** the moment a saboteur leaves. CQ offers to keep a story, once. Nobody is called Web. The Journal no longer accuses. Intake counts the 42 answers. Pop-ups on nine pages. American spelling.

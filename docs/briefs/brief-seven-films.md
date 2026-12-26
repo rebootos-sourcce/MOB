@@ -1,6 +1,6 @@
-# Seven films and the funnel: the creative brief
+# Production bible: seven films and the funnel
 
-26 December 2026. Current. The page with pictures, the film and the animatics is https://atuned.world/show/production. Both are written from the same source, so they match.
+26 December 2026. Current. The page with pictures, sounds, the film and the animatics is https://atuned.world/show/production. Both are written from the same source, so they match.
 
 **Everyone building films, pages, sound or characters works from this.** It replaces the cut structure in earlier film scripts for films 1 to 4. The approved character art, places and light from those rounds stay.
 
@@ -47,6 +47,113 @@ One film at the top of each page, full width. It waits to be played before it ma
 - Faces: nobody acts with their face, and we never cut to someone already upset. The place, the hands, the outline and the thing inside do the acting.
 - Motion: the camera and breathing move on every frame. The knot winds in steps, every second frame, with its colors slipping out of line only around itself. When it lets go it moves smoothly. The background to this is in [spider-verse-animation-notes.md](spider-verse-animation-notes.md); animators read it first.
 
+
+## Style guide
+
+Taken from Maya’s opening frame. Everyone is built from the same eight parts. Every frame is measured with [style_check.py](style_check.py) before it ships; the rules are in [style-rules.md](style-rules.md).
+
+- **Big flat shapes.** No black outlines. Edges come from one color meeting another.
+- **Two edge lights.** Hot color on the window side, cold blue on the other. Never just one.
+- **Hair is one dark shape.** Loose strands and ink dots inside it. No shine lines.
+- **Hot skin.** Peach and coral, three tones, against nearly black clothes.
+- **Two sizes of dot.** Fine dots on the person, big dots on the world behind.
+- **Color slips on the lights.** Red and blue come apart on the bright things only. Never on a face.
+- **Two slashes of sign light.** Upper left, on the wall. It is the family mark. Every room has it.
+- **The world is cut paper.** Flat towers, small lit squares, four or five big round lights.
+
+## Every character: color, light, sound, and the room that says the opposite
+
+| Person | When it takes them | After | Light | Signature sound | The room says the opposite |
+|---|---|---|---|---|---|
+| Maya | Anxiety: sour yellow. The color of a light left on. | Relief: the yellow drains out | Magenta sign from the window side, blue from behind her, phone light on her fingers. | Her phone buzzes. One string answers, and a second one leans on it a half step too close. | The city is having a lovely evening. Nobody out there knows. All of it over one small phone, and the question was about dinner. Still to come: the magenta sign outside gets one word, EASY. |
+| Daniel | Anger: brake light red. It fills the car. | Relief: the blue road comes back | Orange from the road side, teal from the dash. Red only when he goes. | A turn signal, ticking. It speeds up until it is a drum. | GOOD VIBES hangs from his mirror. BE KIND is on the bumper of the car that cuts him off. |
+| Amara | Shame: hot rose. The whole room blushes. | Relief: her own colors again | Violet evening from the window, pink edge on her hair, warm on her cheek. | One high string starts to speak, then slides down and gets small. A whisper stays above it. | Her cup says STAY CALM. Behind her, a still lake: just breathe. |
+| Thomas | Rejection: cold blue. The kitchen loses its heat. | Relief: the lamp warms up | One amber kitchen lamp. Moonlight on the empty side of the table. | A spoon on a cup. Two low strings, one asks, one answers too late. | ALL ARE WELCOME is over his shoulder. He set the second place. The chair is empty. |
+| Elena | Exhaustion: fridge light green. Everything runs low. | Relief: the kitchen window gets brighter | Blue green night. The kitchen window is the only warm thing. | The fridge hum from the house. One long note that runs out of air, and a slowing heart. | She needs one minute. The sign says NO STOPPING ANY TIME. The one warm light is where everybody needs her. |
+| Rafael | Grief: the color goes. Old photograph brown. | Relief: the sun comes back in, low | Low gold sun through tall windows. He stands with his back to it. | Chairs being stacked, in time. Under them one steady note, and then it shakes. | The hall banner says REJOICE. Every chair is stacked but one. |
+| June | Numbness: no color at all. Only the cake stays white. | Relief: all of it back at once | String lights and candles from the front. Violet everywhere else. | Three party glasses, bright. Then static, and all seven sounds pile in underneath. | BEST DAY EVER is hung over the moment she feels nothing. Everyone she loves is leaning in. |
+
+## The cuts in between
+
+- Picture and sound turn on one frame: the light drops exactly as the strings stop.
+- Going inside: a short breath of nothing, then black and the body's hum. Editing and sound share it.
+- Inside, the knot is the face: only it gets color, and each move it makes has one strings or drum sound.
+- One clean outline, readable against the black. Lighting and shot design check it together.
+- Calm has no knot, sour note or warning glow. Story, score and effects all keep the secret.
+- Letting go: the knot loosens as seven tones enter, lowest first, 0.09 seconds apart: 396 up to 963.
+- Coming out, something real in the painted room carries the inside rhythm. Scenery and sound pick it.
+- Never cut to an upset face. Show a hand, a back or the room, and let the sound tell us.
+
+**Who is talking**
+
+- Two voices only: the character's thoughts in first person, now, and a quiet narrator who only notices.
+- Short. A thought is six words or fewer, one on screen at a time. The narrator gets one line per film.
+- The narrator never explains, diagnoses or promises. No wellness words, no medical claims.
+- The narrator speaks plainly of the body and what it did. The thoughts argue, repeat and jump ahead.
+- Words stop when reality answers and while the knot lets go. The picture and strings finish the sentence.
+
+**Maya**
+
+| Cut | At | Story | Light | Scenery | Effect | Sound | Music |
+|---|---|---|---|---|---|---|---|
+| Hand to inside | 12.2 | The narrator says it once: this was here before the text. | Amber lamp dies on the second text at 9.9. Only the phone is left, then black. | The passing city stops dead at 9.9 and does not move again until we return. | The phone's glow shrinks to a point under her heart and becomes the knot. | Ten frames of nothing, then the electrical hum and her heartbeat. | Two strings a half step apart. Each new thought adds higher, sourer ones. |
+| Inside to her phone | 20.2 | Thoughts stop mid-run. Dinner is the only voice now, and it is someone else's. | The phone screen is the one bright thing. The lamp has not come back yet. | Her room holds still around the phone, the window frozen. | Three typing dots rise where the knot was on screen. | Silence on the dots. One small buzz when the question lands. | Nothing at all. |
+| Letting go | 23.4 | No words. | Knot color warms from alarm yellow to her amber lamp. | Black, with her painted room faintly returning behind the outline. | The knot unwinds, sinks and sends out soft rings, one for each tone. | The heartbeat slows and thins away. The hum drops out under the chord. | Seven harmonizer tones, lowest first, held by soft strings. |
+| Back out to the street | 26.4 | She says one word, Tacos. The narrator stays out of it. | Her lamp clicks off. One by one, knots light other rooms from inside. | Uneven brick, painted by hand. A different life in every window, everyone at true size. | Each neighbour's knot jumps the way hers did, at its own moment. | One small phone buzz per window, far off, then a hum like the building. | The low strings from the opening come back and settle. |
+
+**Daniel**
+
+| Cut | At | Story | Light | Scenery | Effect | Sound | Music |
+|---|---|---|---|---|---|---|---|
+| Freeze to inside | 6.3 | His body answered first. The thought comes in late, after the grip. | Brake-light red snaps off a band at a time: ribs, jaw, hands. | The road, rail and moon freeze mid-slide. | Bands clamp shut like straps, each with a hard stop. | Road hum rewinds into the body hum. Each clamp creaks like a tightened string. | Double bass wound tighter band by band. A late cymbal carries the thought. |
+| Reality answers | 13.9 | A kid asleep, a hand waving sorry. The narrator adds nothing. | Soft dome light in the other car, the first gentle light since the brakes. | Wet glass between the two cars, drops crawling. | The waving hand passes where the old knot sat. | Glass-muffled road. The hum is gone for this one second. | Four toy piano notes, small and plain. |
+| Bands let go | 15.1 | No words. His hands say it. | Each freed band turns from orange to teal, the color of his dash. | Black, with the slow road lines starting to drift behind him. | Bands drop away from the hands up. The last one hangs, then falls. | One slack thud per band, the last one late. | Each string winds down to its true note; together they become the chord. |
+| Back to the wheel | 18.9 | Still annoyed, and that is allowed. | Teal dash light returns; passing street lamps keep their old rhythm. | Guard rail quick, towers slow, moon still. | A last band twitches once at 25.5, then nothing. | Tires and a breath out of his nose. One finger tapping. | Brushed drums find the beat; the walking bass joins on the tap. |
+
+**Amara**
+
+| Cut | At | Story | Light | Scenery | Effect | Sound | Music |
+|---|---|---|---|---|---|---|---|
+| Desk to inside | 9.2 | A thread goes looking. The narrator watches it find the other end. | Day light sliding on the wall stops, then only two knots glow. | Sticky notes and string lights blink out last, like small witnesses. | One thread ties low knot to head knot in a neat bow. | Ticking woodblocks carry in, out of step, and fade as the bow ties. | A low cello asks, a high violin answers, then both play slightly out of tune. |
+| The voice stands up | 13.6 | The tiny Amara speaks as I, in her voice: stay small, they'll find out. | The tiny figure borrows the orange of the calendar card. | Black only. Nothing else competes with the voice. | The thread folds into a small figure with crossed arms, kept plain, not cute. | Her own breath doubled, the second one a hair late. | Her opening tune, played badly on a muted violin. |
+| The bow comes undone | 18.6 | The voice looks for its notes and finds nothing to say. | Both knots cool to soft pink, the flamingo's color. | Her window frame and bridge ghost back behind her. | The bow slips, the two ends drift home, the small figure becomes thread again. | A paper rustle of notes, then quiet. | The muted violin loses its place; the harmonizer chord takes over. |
+| She keeps talking | 27.6 | The voice clears its throat. She does not wait for it. | Black, then the full evening orange of the studio. | The room is turned toward her, mug and lights in place. | The small thread lifts its head once and lies back. | A tiny throat clear, covered by the room. | One sour muted note, and the band plays straight over it. |
+
+**Thomas**
+
+| Cut | At | Story | Light | Scenery | Effect | Sound | Music |
+|---|---|---|---|---|---|---|---|
+| Burner off to inside | 8.2 | Two old voices take turns: nobody's coming. It never works out. | The hanging lamp narrows to two dim clusters, chest and head. | Only the line of the table edge survives the black. | The two groups shuffle toward each other like old men along a bench. | The pot lid's last click becomes the first slow footfall. | Two bassoon-low strings trading the same complaint. |
+| His daughter answers | 16.4 | Her words arrive alone. The two old voices have no reply. | A thin white rim around the phone, the only light on the table. | Windmill blade crosses the window behind, very slowly. | The phone's rim of light falls across the shuttered ribs. | One soft chime in a silent kitchen. | Every instrument waits. |
+| The two let go | 18.0 | No words. They look at each other with nothing left to prove. | Ribs open and let lamp amber in, slat by slat. | Stars come up behind him, holding still. | The two stop leaning; each slat over his heart swings open. | Wooden blocks knocking open, each one higher. | The two strings land on one note by accident and the chord grows from it. |
+| Back to the kitchen | 27.8 | One of the two mutters. He is already at the table. | The hanging lamp, warm and whole, as at the start. | Second plate put away in the cupboard, not left in the sink. | One old knot stirs, then dozes. | Windmill creak, now in time. | Guitar and hum together, one low sour note swallowed by them. |
+
+**Elena**
+
+| Cut | At | Story | Light | Scenery | Effect | Sound | Music |
+|---|---|---|---|---|---|---|---|
+| Fogged car to inside | 9.4 | I just need a minute. It gets shorter each time she thinks it. | Kitchen window goes last; a weak current climbs her spine in its yellow. | Fog closes over the driveway until there is only black. | The current climbs, squeezes past two knots and sits down on the third. | Cooling engine ticks slow down and stop. | A small xylophone run that gets shorter with every try. |
+| The child at the glass | 17.8 | Nobody is asking her to hold it. A face on a window says it for us. | The only warm light in the film, full strength, no flicker. | Blue green house, breath mark on the pane. | The child's handprints bloom where the knots were stacked. | Two palms tapping glass, muffled. | One playful violin slide, the first quick thing we have heard. |
+| She laughs | 19.8 | No words. One laugh. | Dots of light return from the spine outward, warm yellow. | Faint driveway and lit window return behind her. | Bottom knot drops its load, then the next, and the current runs. | Small soft set-down sounds, like bags put on a floor. | The xylophone run reaches the top and opens into the harmonizer chord. |
+| At the door and home | 28.0 | Her shoulders start to climb. She notices and lets them down. | Car dark, house warm: the light has moved indoors with her. | Driveway, open front window, nothing left on the seat. | One knot picks something up, then holds it loosely. | One wooden knock, then a house door closing softly. | One sour wooden note, then the last bar of the waltz, awake. |
+
+**Rafael**
+
+| Cut | At | Story | Light | Scenery | Effect | Sound | Music |
+|---|---|---|---|---|---|---|---|
+| Empty hall to inside | 8.4 | I'm fine, twice, and the second time comes back a half step low. | The five window shafts become the edges of five plates, then harden. | Red chairs drop out one by one, on the beat. | Plates lock round his chest, each one snapping to a salute. | Chair legs set down turn into plates locking. | A snare and a row of clicks, far too neat. |
+| Behind the plates | 12.8 | The narrator, very quietly: it is holding this up. | Low dusty gold leaks through the gap onto what has fallen. | A heap of broken shapes, one of them a small red chair. | One plate shakes under the weight; dust sifts down. | The hall's echo turns into a deep creak of strain. | All strings at the bottom of their range, barely moving. |
+| He presses play | 18.2 | His father does the talking now. We cannot quite make out the words. | Late sun floods from behind as the plates fall. | Tall windows rise again around him. | Plates clatter down and nothing else falls; his spine stands. | Old phone line hiss, then a tumble of wooden blocks. | One solo violin over the harmonizer chord. |
+| The salute and the door | 27.6 | His jaw sets for a second. That is all right. | The sun has moved; long orange light across a clear floor. | Every chair stacked, the middle of the floor open. | One plate salutes and lowers itself. | One dry click, then the door closing on the beat. | The march returns slower, with a limp, and ends on the door. |
+
+**June**
+
+| Cut | At | Story | Light | Scenery | Effect | Sound | Music |
+|---|---|---|---|---|---|---|---|
+| Cake to inside | 8.8 | Five. Fifteen. Thirty. The narrator only counts. | Color drains from the party; only candle flames cross into black. | Balloons and heads go grey, then gone. | Each age adds one knot and holds the same breath. | The singing sinks underwater into a held breath. | One note three times, sourer each time. |
+| All of it at once | 11.8 | Every voice from the six films talks over the others. No one can be read. | The six knot colors go muddy grey; the field flickers. | Pure black, the only film with nothing left behind her. | Every knot shape at once; her spine breaks the signal into static. | All six body sounds stacked, then static thinning to quiet. | Every theme at once, then one lonely string. |
+| One lets go | 19.4 | No words from anyone. | Each quieted knot returns its film's color, bottom to top. | Faint party shapes return in full color behind her. | Knots rest one by one and the signal runs clean past the screen edges. | Static drops away a layer at a time until we hear her breathe. | Seven sour notes slide home into all seven harmonizer tones. |
+| Back to her party | 28.2 | One speck of static stays. She is here anyway. | Smoke in black, then every string light and balloon at full color. | The living room exactly as at the start, now lived in. | A single dot of static winks near her heart. | Her breath and everybody laughing. | One tiny sour note that nearly fits, resting inside the last chord. |
 ## Sound
 
 - Strings and percussion. Everything is calm until it is not. Low, slow strings while life is ordinary. When the trigger lands, the calm stops and the strings go out of tune with each other. No plucked tunes, nothing cute.
@@ -70,14 +177,14 @@ Anxiety. Film made. In review.
 - **What was real:** What do you want for dinner?
 - **What stays:** She answers “Tacos.” and her light goes out. The knot is still there, asleep. So is everybody else’s.
 - **Inside:** One knot
-- **Place:** Her bedroom at night, painted. Magenta sign outside, one amber lamp, the city slowly passing the window in real depth. A helicopter crosses once. At the end we are out in the street, and hers is one lit window in a whole building.
-- **Person:** Approved. Dark hair up, loose strands. We see her small in the room, her hand, and her outline. We never cut to a worried face.
+- **Place:** Her room at night, painted, seen first through the doorway. Magenta sign outside, one amber lamp, the city slowly passing the window in real depth. A helicopter crosses once. At the end we are out in the street, and hers is one lit window in a whole building.
+- **Person:** Approved. Dark hair up, loose strands. After the opening we see her hand, her outline and her shape in the window. We never cut to a worried face.
 - **Arc:** Ease → Jolt → Worry → Racing → Dinner → Letting go → Relief
 - **Color:** Before #2A1B3D #C2577E #F0A35E. Taken #0B0A0D #F0C04A #D9482F. After #1B2A44 #5FA79C #F0A35E
 
 | Time | Shot | We see | We hear | Words on screen |
 |---|---|---|---|---|
-| 0.0 | Wide | Maya in bed on her phone, one foot moving. Nothing is wrong. We stay a long time. | Low strings, slow and warm. The room, the city, a helicopter you barely notice. |  |
+| 0.0 | Wide | Through her doorway: Maya on her phone, the city going past the window. Nothing is wrong. We stay a long time. | Low strings, slow and warm. The room, the city, a helicopter you barely notice. |  |
 | 7.2 | Close on her hand | The phone moves in her hand. BRRP. | One buzz. The strings do not react. | Hey. |
 | 9.9 | Same shot, held | The second message lands. The light drops and the city stops. | The strings stop. One note is left, and it slides sour. | We gotta talk. |
 | 12.2 | Inside | Everything goes dark except her outline. An old knot sits under her heart, and it starts to turn. | An electrical hum. Her heartbeat. Two strings a half step apart. | This was here before the text. |
@@ -109,7 +216,7 @@ Anger. Character approved. Animatic made.
 |---|---|---|---|---|
 | 0.0 | Passenger wide | He is driving, music up, singing a little under his breath. | Brushed drums and a walking bass. The road hums in tune with it. |  |
 | 3.2 | Windshield | Brake lights. A car cuts across. | Tires. The band drops out on the wrong beat. |  |
-| 4.4 | Mirror | His eyes in the mirror. He is already shouting. | One hit on a low drum. | HOW DARE THEY? |
+| 4.4 | Close on his eyes | His eyes, still calm. Then the shout arrives. | One hit on a low drum. | HOW DARE THEY? |
 | 5.5 | Freeze | Everything stops. The film runs backwards half a second. | The band played backwards. |  |
 | 6.3 | Inside | Dark. His outline at the wheel. Bands snap shut around his ribs, his jaw, his hands, one after another. Only then does the thought arrive. | Each band is a double bass string being wound tighter. The thought is a cymbal that comes in late. | His body answered first. |
 | 10.9 | Inside | Behind the bands sits the same knot Maya has. It has been let go of a hundred times and it has kept every one. | Quiet. One bowed note. The hum has two voices now. | Let it go. Let it go. Let it go. |
@@ -287,6 +394,6 @@ Numbness. New. Needs casting art.
 
 ## Next
 
-1. Casting art for Elena, Rafael and June.
-2. A style guide for each of the seven characters.
+1. Faces for Elena, Rafael and June. They are seen from behind until then.
+2. Sound under the six animatics.
 3. The six animatics become films.

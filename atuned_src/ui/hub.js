@@ -1121,7 +1121,7 @@ function hubMornWhy(){
  return line;}
 /* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
    here is rebuilt on each stRender, so nothing is bound to the node. */
-var CQ_KEEP='#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox';
+var CQ_KEEP='#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox,.rvp';
 function hubCss(){
  if(typeof document==='undefined'||document.getElementById('hub-css'))return;
  var st=document.createElement('style'); st.id='hub-css';
@@ -1140,6 +1140,9 @@ function hubCss(){
   /* hung upward, over the gap under the circle: the page ends a few lines below the symbols */
   '.st-tbox .st-hline{position:absolute;bottom:var(--cq-row,66px);left:0;right:0;width:auto;margin:0 auto}',
   '.st-tbox .cq-read{position:absolute;bottom:calc(var(--cq-row,66px) + var(--tap) + 8px);left:0;right:0;width:auto;max-height:72px;margin:0 auto;background:var(--bg,#fff)}',
+  /* with the safety line up, its card stands in the gap the box hangs into: the box takes its own room */
+  '#story:has(#stsafe) .st-tbox{height:auto;margin-top:12px}',
+  '#story:has(#stsafe) .st-tbox :is(.st-hline,.cq-read){position:static;margin:8px auto 0}',
   '.st-rtalk.mute::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;border:2px solid #B4642C}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',

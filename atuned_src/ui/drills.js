@@ -572,7 +572,7 @@ function nodeDrillHtml(n,o){
     release: a protocol on an empty address is a ritual, not a protocol. */
  if(n.sq>=1)
   h+='<div class="ad-prot"><button class="btn pri" data-prot="'+n.i+'">'
-   +'Run the protocol here</button>'
+   +'Let this go</button>'
    +'<span class="ad-prot-n">'+esc(n.k)+', '+(c.nm?esc(c.nm)+' toward '+esc(c.opp):'this address')
    +'. Four channels, twenty five lines.</span></div>';
  else
@@ -929,7 +929,7 @@ function runAtomDrill(n,x){
      here", which is the phrasing COPY.md carries as the example and the
      phrasing the refusal beside it uses. This one said "Run a release here". */
   +(n.cf?'<div class="ad-acts"><button class="btn ad-prot" data-prot="'+n.i
-    +'">Run the protocol here</button></div>':'');
+    +'">Let this go</button></div>':'');
  rdShell(h);}
 
 /* FLOW. WHAT REACHES THE CROWN FROM THE ROOT.

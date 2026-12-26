@@ -61,9 +61,9 @@
      INSH_NORM, 1.026, so the three together play as loud as the bare sine
      did. A tone already sounding when the count changes does not swell again:
      it glides straight to the settled weights, or to zero, on INSH_FADE.
-   - One reverb send per context, built once in insHarmGraph and fed from the
-     master, so the duck and the person's volume reach it for nothing. Its
-     impulse is seeded noise, so it is the same room on every load.
+   - Its own reverb went on 26 December: Listen's room is the instrument's
+     (ui/instrument.js), ahead of the master, so the duck and the person's
+     volume reach it for nothing.
    - No filter on any tone. The demo's sweep was cut for the reason above.
    ============================================================ */
 var INSH_LEVEL=0.02, INSH_FADE=0.35, INSH_DUCK_TO=0.25, INSH_DUCK_IN=0.08, INSH_DUCK_OUT=0.6,
@@ -72,10 +72,8 @@ var INSH_LEVEL=0.02, INSH_FADE=0.35, INSH_DUCK_TO=0.25, INSH_DUCK_IN=0.08, INSH_
    are of its level; NORM keeps the three as loud as one bare sine */
 var INSH_RISE=0.2, INSH_OCT=2, INSH_FIFTH=1.5, INSH_NORM=1.026,
     INSH_OCT_SWELL=0.175, INSH_OCT_REST=0.09, INSH_FIFTH_SWELL=0.15, INSH_FIFTH_REST=0.075,
-    INSH_SETTLE_AT=0.6, INSH_SETTLE_TAU=0.9,
-    INSH_WET=0.22, INSH_WET_LP=2000, INSH_WET_Q=0.707, INSH_VERB_S=1.1, INSH_VERB_POW=2.6,
-    INSH_VERB_SEED=0x1a7e2d;
-var INSH={ac:null, master:null, user:null, wet:null, voices:[], retiring:[], latest:{sel:null,r:null},
+    INSH_SETTLE_AT=0.6, INSH_SETTLE_TAU=0.9;
+var INSH={ac:null, master:null, user:null, voices:[], retiring:[], latest:{sel:null,r:null},
  scope:null, mode:null, why:'', ducked:false, timer:null, vol:null, seen:false, iso:false, on:false};
 function insHarmLive(){ return INSH.voices.length>0; }
 /* why it is silent, or '' when it may sound. 'rest', checked last, is the
@@ -102,41 +100,14 @@ function insHarmRamp(p,ac,target,tau){
  var t=ac.currentTime;
  try{ if(typeof p.cancelAndHoldAtTime==='function')p.cancelAndHoldAtTime(t); else p.cancelScheduledValues(t);
   p.setTargetAtTime(target,t,tau); }catch(e){}}
-/* the room's impulse: two channels of noise under (1 - t/T)^2.6. Seeded
-   (mulberry32, one fixed seed) and not Math.random, so the room is the same
-   on every load and a change in how the hum sounds is never the dice. One
-   generator runs through both channels, so left and right are different noise
-   and the tail has width. */
-function insHarmImpulse(ac){
- var sr=ac.sampleRate, len=Math.max(1,Math.round(INSH_VERB_S*sr)), buf=ac.createBuffer(2,len,sr), s=INSH_VERB_SEED>>>0;
- for(var ch=0;ch<2;ch++){
-  var d=buf.getChannelData(ch);
-  for(var i=0;i<len;i++){
-   s=(s+0x6D2B79F5)>>>0;
-   var z=Math.imul(s^(s>>>15),s|1); z^=z+Math.imul(z^(z>>>7),z|61);
-   d[i]=(((z^(z>>>14))>>>0)/4294967296*2-1)*Math.pow(1-i/len,INSH_VERB_POW);}}
- return buf;}
 function insHarmGraph(ac){
  if(INSH.ac===ac&&INSH.master)return true;
  try{
   var m=ac.createGain(), u=ac.createGain();
   m.connect(u); u.connect(sndOut(ac));
-  INSH.ac=ac; INSH.master=m; INSH.user=u; INSH.wet=null; INSH.voices=[]; INSH.retiring=[]; INSH.vol=null;
+  INSH.ac=ac; INSH.master=m; INSH.user=u; INSH.voices=[]; INSH.retiring=[]; INSH.vol=null;
   insHarmRamp(m.gain,ac,INSH.ducked?INSH_DUCK_TO:1,0.001);
  }catch(e){ INSH.master=null; return false; }
- /* the one reverb send, master to wet to room to lowpass to user, beside the
-    dry master to user. Its own try: a browser that cannot build a convolver
-    still hums, dry, rather than going silent for want of a room. The send
-    level goes through insHarmRamp like every other gain, set once here
-    before any voice exists; the filter is fixed and never automated. */
- try{
-  var wet=ac.createGain(), conv=ac.createConvolver(), lp=ac.createBiquadFilter();
-  conv.normalize=true; conv.buffer=insHarmImpulse(ac);
-  lp.type='lowpass'; lp.frequency.value=INSH_WET_LP; lp.Q.value=INSH_WET_Q;
-  insHarmRamp(wet.gain,ac,INSH_WET,0.001);
-  m.connect(wet); wet.connect(conv); conv.connect(lp); lp.connect(u);
-  INSH.wet=wet;
- }catch(e){ INSH.wet=null; }
  return true;}
 function insHarmVolume(v){
  if(!INSH.ac||!INSH.user)return;
@@ -238,7 +209,8 @@ function insHarmWeighField(sc,r){
    (insHarmSet: a sine, its octave and its fifth, one oscillator voice per
    tone). It now plays the selection's own register through the musical
    voicing the presses use (sfxBloom, ui/sound.js): swell, strum, two ears 4 Hz
-   apart, one echo, soft 2nd and 3rd harmonic. The hertz are sonifyScope's, the
+   apart, one echo, soft 2nd and 3rd harmonic. Since 26 December the held
+   chord is the one instrument's (ui/instrument.js). The hertz are sonifyScope's, the
    same carriers the pill's label counts, and nothing here invents a pitch.
    OVERRIDDEN IN PART, 24 December: the chord is held and not struck again.
    A bloom is finite, so Listen used to strike it over on a timer, and the
@@ -260,9 +232,8 @@ function insBloomStrike(ac,fade){
  var row=insBloomRow(sc);
  if(!row)return null;
  /* out is the hum's own master, which feeds the person's volume and Source
-    AI's duck (insHarmDuck) and then sndOut, so Listen follows both as it
-    always did. The master's reverb send is closed: a held tone takes none. */
- if(INSH.wet)insHarmRamp(INSH.wet.gain,ac,0,0.001);
+    AI's duck (insHarmDuck) and then sndOut, so Listen and its room follow
+    both as they always did */
  sfxBloom(ac,INSH.master,row,ac.currentTime+0.005,1,fade);
  INSH.struck={path:'held',hz:row.hz.slice(),at:Date.now()}; INSH.strikes=(INSH.strikes||0)+1;
  return row;}
@@ -274,7 +245,8 @@ function insBloomStop(){
  SFX_BLOOM_LIVE=SFX_BLOOM_LIVE.filter(function(e){
   if(!ac||e.ac!==ac)return true;
   if(e.end>ac.currentTime)sfxBloomLet(e,INSH_STOP_TAU);
-  return false;});}
+  return false;});
+ if(ac&&INSH.master)instrShut(ac,INSH.master,INSH_STOP_TAU);}
 function insHarmQuiet(){
  var ac=INSH.ac;
  insBloomStop();
@@ -524,21 +496,33 @@ var INSH_SPK_CSS='#rpanel #inspk{display:none}'
  +'color:var(--hzd,#57504A);box-shadow:none}'
  /* on a phone the header's rings stand on their own at its right end, 48 apart, so this one takes the next place left */
  +'@media (max-width:900px){body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics) #rpanel .lsec-bd>#inspk[data-on]{position:absolute;top:4px;right:102px}}'
- +'#rpanel #inspk svg{width:30px;height:30px;flex:none;display:block;overflow:visible}'
- +'#rpanel #inspk .isp-r{fill:none;stroke:currentColor;stroke-width:1;opacity:.38}'
- +'#rpanel #inspk .isp-g{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}'
- +'#rpanel #inspk[aria-pressed=true] .isp-r{opacity:1;stroke-width:1.8}'
- +'#rpanel #inspk:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}';
+ +'.ac-row .rel-spk{display:flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;min-width:44px;margin:0 8px 0 auto;padding:0;border:0;border-radius:50%;background:none;color:inherit;cursor:pointer}'
+ +':is(#rpanel #inspk,.rel-spk) svg{width:30px;height:30px;flex:none;display:block;overflow:visible}'
+ +':is(#rpanel #inspk,.rel-spk) .isp-r{fill:none;stroke:currentColor;stroke-width:1;opacity:.38}'
+ +':is(#rpanel #inspk,.rel-spk) .isp-g{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}'
+ +':is(#rpanel #inspk,.rel-spk)[aria-pressed=true] .isp-r{opacity:1;stroke-width:1.8}'
+ +':is(#rpanel #inspk,.rel-spk):focus-visible{outline:2px solid #2F6E92;outline-offset:-2px}';
+/* THE SAME RING IN A RELEASE, 26 December, beside the Binaural tone switch
+   (relToneRow, ui/release.js) and, once a run is up and the switches are gone,
+   at the top beside the bookmark (relTopBtns). One drawing, one meaning and
+   one press: it is read off #inspk. */
+function insSpkCss(){
+ if(!document.getElementById('inspk-css')){var st=document.createElement('style'); st.id='inspk-css'; st.textContent=INSH_SPK_CSS; document.head.appendChild(st);}}
+function insSpkRing(cls){
+ var k=document.getElementById('inspk'); if(!k)return '';
+ insSpkCss();
+ return '<button type="button" id="relspk" class="'+(cls?cls+' ':'')+'rel-spk" aria-label="Speakers" aria-pressed="'+!!sndSpk(INSH.ac||BED_AC)+'" data-tip-k="Speakers" data-tip="'+esc(unpackOf('harmonic speakers'))+'">'+k.innerHTML+'</button>';}
 function insSpkPaint(){
+ var r=document.getElementById('relspk'); if(r)r.setAttribute('aria-pressed',sndSpk(INSH.ac||BED_AC)?'true':'false');
  var k=document.getElementById('inspk'); if(!k)return;
- if(!document.getElementById('inspk-css')){var st=document.createElement('style'); st.id='inspk-css'; st.textContent=INSH_SPK_CSS; document.head.appendChild(st);}
+ insSpkCss();
  if(INSH.on)k.setAttribute('data-on','1'); else k.removeAttribute('data-on');
  k.setAttribute('aria-pressed',sndSpk(INSH.ac)?'true':'false');
  var say=typeof unpackOf==='function'?unpackOf('harmonic speakers'):'';
  if(say&&k.getAttribute('data-tip')!==say)k.setAttribute('data-tip',say);}
 function insSpkPress(){
- if(sndOneEar(INSH.ac)){ status('This device plays one channel, so the tone is already set for speakers.'); return; }
- var on=!sndSpk(INSH.ac), kept=sndSpkSet(on);
+ if(sndOneEar(INSH.ac||BED_AC)){ status('This device plays one channel, so the tone is already set for speakers.'); return; }
+ var on=!sndSpk(INSH.ac||BED_AC), kept=sndSpkSet(on);
  insSpkPaint();
  if(!kept)status('That could not be saved in this browser.','fail');
  else status(on?'The tone is set for speakers.':'The tone is set for headphones.');}
@@ -599,6 +583,6 @@ try{
  document.addEventListener('click',function(e){
   var b=e.target&&e.target.closest&&e.target.closest('#insharm');
   if(b)insHarmPress();
-  else if(e.target&&e.target.closest&&e.target.closest('#inspk'))insSpkPress();});
+  else if(e.target&&e.target.closest&&e.target.closest('#inspk,#relspk'))insSpkPress();});
  insHarmPaint();
 }catch(e){}

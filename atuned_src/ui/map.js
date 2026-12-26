@@ -3713,12 +3713,12 @@ function bmRegionDrill(list){
     +(stories.length>3?'<div class="pm-dm">And '+(stories.length-3)+' more.</div>':'');
   else h+='<div class="pm-dm">No story you have written has landed here yet.</div>'
    +'<button type="button" class="btn" id="bmwrite" style="margin-top:8px">Write about it</button>';
-  /* ONE CONTROL, ONE LABEL: the per address door says "Run the protocol
+  /* ONE CONTROL, ONE LABEL: the per address door says "Let this go
      here", and so does this one, because it is the same run on more of the
      same kind of thing. The refusal is that door's, made plural. */
   h+=eye('Release protocol');
   if(rel.length)h+='<div class="ad-prot" style="margin-top:6px;padding-top:0;border-top:0">'
-   +'<button type="button" class="btn pri" id="bmprot">Run the protocol here</button>'
+   +'<button type="button" class="btn pri" id="bmprot">Let this go</button>'
    +'<span class="ad-prot-n">Runs on '+esc(bmAnd(rel.map(function(n){return n.k;})))
    +(ids.length>rel.length?', the heaviest held here':'')+'.</span></div>';
   else h+='<p class="pm-dm">Nothing is held here, so there is nothing to release. '

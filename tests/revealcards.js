@@ -46,23 +46,43 @@ else {
   ok(!ids(null).length, 'no record, nothing open');
   const was = J(p) + J(mem); read(p); ok(J(p) + J(mem) === was, 'reading writes nothing');
 
-  g('SIDE QUEST');
+  g('THE MAIN QUEST');
   receipt(p, 'release_early001', NOW - 9 * H);
-  ok(!ids(p).length, 'a release with no quest on brings none');
-  let k = E.questKeep(p, E.questTake(p, 'QU004', 1, { by: 'person', now: NOW - 5 * H })); ok(k.ok && !ids(p).length, 'a quest on and nothing finished since: none');
-  receipt(p, 'release_halt0001', NOW - 4 * H, { halted: true }); ok(!ids(p).length, 'a release ended early brings none');
-  refuse = true; receipt(p, 'release_lost0001', NOW - 3 * H); refuse = false; ok(!ids(p).length, 'a release the browser refused to save brings none');
-  receipt(p, 'release_done0001', NOW - 2 * H);
-  let c = read(p).cards[0]; ok(c && c.k === 'side' && c.def.id === 'QU005' && c.at === Date.parse(iso(NOW - 2 * H)) && c.rcpt.id === 'release_done0001', 'a finished one brings the side quest, dated by that release: ' + J(ids(p)));
-  receipt(p, 'release_done0002', NOW - H); ok(ids(p).join() === 'side:QU005', 'a second release does not bring it twice');
-  ok(E.questDue(p)[0].def.id === c.def.id && J(E.questDue(p)[0].after) === J(c.after), 'it is the quest page\'s own offer');
-  refuse = true; k = E.questKeep(p, E.questTurnDown(p, 'QU005', { by: 'person', from: 'rule', after: c.after })); refuse = false;
-  ok(!k.saved && ids(p).join() === 'side:QU005', 'a no the browser refused leaves the card up');
-  k = E.questKeep(p, E.questTurnDown(p, 'QU005', { by: 'person', from: 'rule', after: c.after })); ok(k.saved && !ids(p).length, 'a no is kept and the card is gone');
-  receipt(p, 'release_done0003', NOW); ok(!ids(p).length, 'and the next release does not ask again');
-  const q = fresh('Wiremu'); ['release_copy0001'].forEach(id => { E.questKeep(q, E.questTake(q, 'QU004', 1, { by: 'person', now: NOW - 5 * H })); receipt(q, id, NOW - H); });
-  ok(ids(q).join() === 'side:QU005', 'the same for another record: ' + J(ids(q)));
-  k = E.questKeep(q, E.questTake(q, 'QU005', 1, { by: 'person', from: 'rule', after: read(q).cards[0].after })); ok(k.saved && !ids(q).length, 'a yes ends it too');
+  ok(ids(p).join() === 'side:QU004' && read(p).cards[0].def.kind === 'main', 'a release with no quest ever asked brings the main one: ' + J(ids(p)));
+  ok(E.openedRead(p, NOW, { all: true, first: { step: 'act' } }).cards.every(x => x.k !== 'side'), 'and not while the first session\'s own card is there');
+  refuse = true; let k = E.questKeep(p, E.questTurnDown(p, 'QU004', { by: 'person', now: NOW - 8 * H })); refuse = false;
+  ok(!k.saved && ids(p).join() === 'side:QU004', 'a no the browser refused leaves the card up');
+  k = E.questKeep(p, E.questTurnDown(p, 'QU004', { by: 'person', now: NOW - 8 * H })); ok(k.saved && !ids(p).length, 'a no is final: a new person with no saboteur is offered nothing more');
+
+  /* THEIR SABOTEUR, 26 December: the card that read "Finish three small things" is never drawn again */
+  g('A SIDE QUEST NAMES THEIR SABOTEUR');
+  const person = nm => { const x = E.PEOPLE.find(y => y.nm === nm), r = E.blankProfile('Own ' + nm);
+    E.CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
+    const LS = E.LAWSET[x.nm] || { _: E.LAW_DEFAULT }; E.SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+    r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; const p = E.pImport(J(r)); E.compute(); return p; };
+  let q = person('Diane');
+  ok(!ids(q).length, 'a saboteur and no finished release: nothing yet');
+  receipt(q, 'release_halt0001', NOW - 4 * H, { halted: true }); ok(!ids(q).length, 'a release ended early brings none');
+  receipt(q, 'release_done0001', NOW - 2 * H);
+  k = E.questKeep(q, E.questTurnDown(q, 'QU004', { by: 'person', now: NOW - H })); 
+  let c = read(q).cards[0]; ok(c && c.k === 'side' && c.def.title === 'Slay the Stickler' && c.pick.left === 1 && c.rcpt.id === 'release_done0001', 'then it is theirs by name: ' + J(ids(q)) + (c ? c.def.title : ''));
+  ok(E.questSabLine(c.pick) === 'You\u2019re one release from taking the Stickler\u2019s power away.', 'one release away is said as that: ' + E.questSabLine(c.pick));
+  ok(E.questSabLine({ nm: 'Judge', left: 4 }) === 'You\u2019re close. Four small releases take the Judge\u2019s power away.', 'several');
+  ok(E.questSabLine({ nm: 'Judge', left: 9 }) === 'The Judge is running right now. Start with one release.', 'far off is not called close');
+  ok(E.openedRead(q, NOW, { all: true }).cards.filter(x => x.def && /QU00/.test(x.def.id)).length === 0, 'and no written side quest is offered beside it');
+  k = E.questKeep(q, E.questTurnDown(q, c.def, { by: 'person', from: 'cq', now: NOW })); ok(k.saved && !ids(q).some(i => /Stickler/.test(i)), 'not now rests it: ' + J(ids(q)));
+  ok(!!E.questSabDue(q, NOW + 8 * 24 * H) === true, 'and it is offered again after seven days');
+
+  q = person('Diane'); receipt(q, 'release_done0009', NOW - H); E.questKeep(q, E.questTurnDown(q, 'QU004', { by: 'person', now: NOW - H }));
+  c = read(q).cards[0]; k = E.questKeep(q, E.questPickYes(q, c.pick.nm, { start: false, w0: c.pick.w, now: NOW }));
+  ok(k.saved && !ids(q).length, 'added to the ritual, and the card is gone: ' + J(ids(q)));
+  ok(!E.questSabDue(q, NOW + 40 * 24 * H), 'and no second one is put while it is saved');
+
+  /* AN OLD RECORD: the run is stored under its old name and still loads */
+  q = person('Diane'); const old = Object.assign(E.questPickDef(q, 'Stickler'), { title: 'Close the Stickler' });
+  k = E.questKeep(q, E.questTake(q, old, 1, { by: 'person', from: 'cq', now: NOW - H }));
+  const back = E.pImport(J(q)); const run = back && E.questRuns(back)[0];
+  ok(!!run && run.def.title === 'Close the Stickler' && E.questRunDef(run).title === 'Slay the Stickler' && E.questPickNm(E.questRunDef(run)) === 'Stickler' && E.questPickOpen(back, 'Stickler') !== null, 'an old Close the record loads, keeps its stored words and reads under the new name');
 
   g('A RELEASE OUT OF A THREAD');
   p = fresh('Tama'); const e1 = tell(p, NOW - 6 * H, FROZE); E.pSave();
@@ -77,7 +97,7 @@ else {
   ok(E.openedRead(p, NOW + 8 * 24 * H).cards.length === 1, 'and it is open again after the seven days a rest lasts');
   const one = (nm, text, o) => { const x = fresh(nm), e = tell(x, NOW - H, text); E.pSave(); thr(x, 'pl9', 'the thing', o); E.thrStory(x.id, ['pl9'], e.t, true); return [x, e]; };
   let [a, ea] = one('Plain', 'I was afraid of the dog.'); ok(read(a).cards.length === 1 && !read(a).cards[0].places.length, 'no place said, no place on it: ' + J(read(a).cards.map(x => x.places)));
-  receipt(a, 'release_tied0001', NOW, { entry: ea.t }); ok(!ids(a).length, 'a story already released is not offered');
+  receipt(a, 'release_tied0001', NOW, { entry: ea.t }); ok(!ids(a).some(x => /^release:/.test(x)), 'a story already released is not offered: ' + J(ids(a)));
   [a] = one('Loss', 'I was afraid of the dog.', { loss: true }); ok(!ids(a).length, 'a loss is never offered');
   [a] = one('Heard', 'I was afraid of the dog.', { a: 'who' }); ok(!ids(a).length, 'nor is a phrase they were never asked about');
   [a] = one('Flat', 'The bus was late.'); ok(!ids(a).length, 'nor a story whose words name no pattern');
@@ -88,6 +108,15 @@ else {
   E.pSave(); ok(ids(p).join() === 'release:pm0,release:pm1,release:pm2' && read(p).more === 1, 'three at the most, newest first, and one more waiting: ' + J([ids(p), read(p).more]));
   ok(ids(p, { first: { at: NOW } }).join() === 'first,release:pm0,release:pm1' && read(p, { first: { at: NOW } }).more === 2, 'the first session\'s step takes its place by its own moment');
   ok(ids(p, { first: { at: NOW - 5.5 * H } })[1] === 'first', 'and is not put on top of a newer thing');
+
+  g('WHAT THE SECRET PANEL HAS SHOWN');
+  let z = fresh('Mere');
+  ok(E.secretList(z).length === 0 && !E.secretSeen(z, 'q:QU004'), 'an old record has been shown nothing');
+  ok(E.secretShow(z, { id: 'q:QU004', k: 'main', n: 'Keep your word to yourself', l: 'A line.' }, NOW) && !E.secretShow(z, { id: 'q:QU004', k: 'main', n: 'x', l: '' }, NOW) && E.secretSeen(z, 'q:QU004'), 'shown once, and only once');
+  const round = E.validateProfile(JSON.parse(J(z)));
+  ok(round.ok && J((round.p || round.profile).secrets) === J(z.secrets), 'it goes out and comes back byte for byte');
+  ok(!E.validateProfile(Object.assign(JSON.parse(J(z)), { secrets: [{ id: 'q', k: 'other', t: iso(NOW), n: '', l: '' }] })).ok, 'a kind this build does not know is refused');
+  ok(E.secretAnswer(z, 'q:QU004', NOW) && !E.secretSeen(z, 'q:QU004') && E.secretShow(z, { id: 'q:QU004', k: 'main', n: 'again', l: '' }, NOW) && E.secretList(z).length === 1, 'answered and back again is one row, told anew');
 
   g('NO FAKES');
   ok(E.openedRitual(p, NOW) === null && E.openedAvatar(p, NOW) === null, 'no ritual and nothing to wear is ever claimed');

@@ -231,6 +231,11 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
   const s=CBOARD.state(); return {there:s.mounted, still:s.still, running:s.running, walking:s.walking};});
  ok(mv2.there&&mv2.still&&!mv2.running&&!mv2.walking,'with reduced motion it stands at the new one without walking: '+JSON.stringify(mv2));
  await rm.close();
+ /* 15. arriving draws the page once: the redraw that ends setTab leaves it to achEnter, 26 December */
+ const once=await p.evaluate(()=>{rdClose(); setTab(TAB.STORY); STORE.set(ACH_LAST_KEY+CURP.id,'');
+  let n=0; const o=window.achRender; window.achRender=function(){n++; return o.apply(this,arguments);};
+  setTab(TAB.ACHIEVE); const arrive=n; n=0; render(); window.achRender=o; return [arrive,n];});
+ ok(once[0]===1&&once[1]===1,'opening the page draws it once, and a redraw on the page still draws it: '+JSON.stringify(once));
  /* 14. the phone */
  await p.setViewportSize({width:390,height:844});
  await p.evaluate(()=>{if(typeof rdClose==='function')rdClose(); setTab(TAB.STORY); setTab(TAB.ACHIEVE);}); await p.waitForTimeout(1000);

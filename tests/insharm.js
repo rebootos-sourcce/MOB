@@ -96,10 +96,15 @@ async function gate(browser,file,ok){
    /* 24 December: ONE EAR. An analyser adds the two channels, and the ears are 4 Hz apart, so the sum throbs four times a
       second in the meter where no ear hears it. On a loaded machine the 30 ms reads drift into step with it and a held
       tone at half volume read 0.767 of itself. The left channel alone is what the left ear gets. */
-   const sp=ac.createChannelSplitter(2); SND_DUCK.node.connect(sp); sp.connect(window.__an,0); };
+   const sp=ac.createChannelSplitter(2); SND_DUCK.node.connect(sp); sp.connect(window.__an,0);
+   /* 26 December: each note has its own left and right and the room colors each side differently, so how loud a tone
+      is is both ears together, as power. A second meter on the right ear. */
+   window.__an2=ac.createAnalyser(); window.__an2.fftSize=2048; sp.connect(window.__an2,1); };
   /* rms and the largest sample to sample step, over ms of real output */
   window.__meter=ms=>new Promise(res=>{ const a=window.__an, buf=new Float32Array(a.fftSize); let s=0,n=0,step=0,pk=0;
-   const t0=performance.now(); (function tick(){ a.getFloatTimeDomainData(buf);
+   const buf2=new Float32Array(a.fftSize);
+   const t0=performance.now(); (function tick(){ a.getFloatTimeDomainData(buf); window.__an2.getFloatTimeDomainData(buf2);
+    for(let i=0;i<buf2.length;i++)s+=buf2[i]*buf2[i];
     for(let i=0;i<buf.length;i++){ s+=buf[i]*buf[i]; n++; const v=Math.abs(buf[i]); if(v>pk)pk=v; if(i&&Math.abs(buf[i]-buf[i-1])>step)step=Math.abs(buf[i]-buf[i-1]); }
     if(performance.now()-t0<ms)setTimeout(tick,30); else res({rms:Math.sqrt(s/n),step,pk}); })(); }); });
  const st=()=>pg.evaluate(()=>insHarmState());

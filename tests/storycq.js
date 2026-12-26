@@ -668,7 +668,7 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     ok(fillOn.length === 3 && fillOn[0] >= 200 && fillOn[1] <= 70 && fillOn[2] <= 70, 'B19: ' + T + 'pressed, the icon is red: ' + on.fill);
     await p.click('#strtalk'); await p.waitForFunction(() => !window.__mic.live() && document.getElementById('strtalk').getAttribute('aria-pressed') === 'false', null, { timeout: 20000 }).catch(() => {});
     const off = await p.evaluate(() => ({ listening: window.__mic.live(), pressed: document.getElementById('strtalk').getAttribute('aria-pressed') }));
-    ok(!off.listening && off.pressed === 'false', 'B19: ' + T + 'a second tap stops talking and the button comes back up');
+    ok(!off.listening && off.pressed === 'false', 'B19: ' + T + 'a second tap stops talking and the button comes back up: ' + JSON.stringify(off));
     await p.click('.st-glow', { position: { x: 20, y: 20 }, force: true }); const viaCircle = await liveNow(); await p.waitForFunction(() => document.getElementById('strtalk').getAttribute('aria-pressed') === 'true', null, { timeout: 20000 }).catch(() => {});
     await p.click('.st-glow', { position: { x: 20, y: 20 }, force: true }); const stopped = await downNow();
     ok(viaCircle && stopped, 'B19: ' + T + 'the circle starts and stops it with one tap each, the same function');
