@@ -198,13 +198,28 @@ function questPickOpen(p,nm){
 /* what is under way, and what a no is still resting: a week, and a month after
    a second no, both read off the dated no already on the record */
 function questPickMine(p,now){
- var t=now||Date.now(), started=[], no={}, resting=[];
+ var t=now||Date.now(), started=[], no={}, resting=[], gone=[];
  questPickRuns(p).forEach(function(x){
   var nm=questPickNm(x.d);
+  if(x.r.steps.some(function(s){return s.gone===true;}))gone.push(nm);
   if(QP_LIVE.indexOf(x.s.status)>=0)started.push(nm);
   if(x.s.status==='declined'){var n=no[nm]||(no[nm]={n:0, at:0}); n.n++; n.at=Math.max(n.at,Date.parse(x.s.endedAt));}});
  Object.keys(no).forEach(function(nm){if(t-no[nm].at<(no[nm].n>1?30:7)*DAY_MS)resting.push(nm);});
- return {started:started, resting:resting};}
+ /* DELETE IS FOR GOOD, 26 December: a week's rest is a no, and a delete is
+    not that. It is marked on its own step (questTurnDown, questCancel) */
+ return {started:started, resting:resting.concat(gone), gone:gone};}
+/* ONE SIDE QUEST AT A TIME, AND A DAY'S QUIET AFTER ONE IS PUT AWAY. One
+   waiting, saved or under way holds the place; after a no or a delete the
+   question rests a day, or the next one walks in behind the one just
+   answered */
+function questSideRests(p,now){
+ var t=now||Date.now();
+ return questRuns(p).some(function(r){
+  var d=questRunDef(r); if(!d||d.kind!=='side')return false;
+  var s=questState(r);
+  if(['offered','accepted','active','paused'].indexOf(s.status)>=0)return true;
+  var at=(s.status==='declined'||s.status==='cancelled')&&(questPickIs(d)||questLawIs(d))?s.endedAt:null;
+  return !!at&&t-Date.parse(at)<DAY_MS;});}
 /* a side quest waiting or under way, which is what lights the Compass pocket */
 function questSideMine(p){
  return questRuns(p).some(function(r){var d=questRunDef(r);
@@ -254,20 +269,18 @@ function questSabDue(p,now){
  now=now||Date.now();
  var rc=rcptOf(p.id,false).filter(function(c){return !c.halted;}).map(function(c){return c.id;}).pop();
  if(!rc||(typeof showOnly==='function'&&showOnly(p)))return null;
- if(questRuns(p).some(function(r){var d=questRunDef(r);
-  return !!d&&d.kind==='side'&&['offered','accepted','active','paused'].indexOf(questState(r).status)>=0;}))return null;
- /* ONE NO RESTS THE QUESTION FOR A DAY, or the next saboteur walks in behind
-    the one just turned down */
- if(questPickRuns(p).some(function(x){return x.s.status==='declined'&&now-Date.parse(x.s.endedAt)<DAY_MS;}))return null;
+ if(questSideRests(p,now))return null;
  var key=questSabStamp(p,now,rc); if(QP_DUE.k===key)return QP_DUE.v;
  var m=questPickMine(p,now), x=questPick(p,{now:now, resting:m.resting.concat(m.started), sabOnly:true});
  var out=x.ok&&x.nm?{def:questPickDef(p,x.nm), pick:x, after:null}:null;
  /* compute() ran inside the pick, so the stamp is taken again off what it left */
  QP_DUE={k:questSabStamp(p,now,rc), v:out}; return out;}
-/* the one quest waiting to be asked: the main one first, else their saboteur */
+/* the one quest waiting to be asked: the main one first, then a red light's,
+   else their saboteur */
 function questNow(p,now){
  var d=questDue(p)[0];
- return d&&d.def.kind==='main'&&!questRested(p,d.def.id,now)?d:questSabDue(p,now);}
+ /* a red light comes before a saboteur's (engine/redlight.js) */
+ return d&&d.def.kind==='main'&&!questRested(p,d.def.id,now)?d:questLawDue(p,now)||questSabDue(p,now);}
 /* one line, and only what the path says: how many releases until it stops
    forming. Far off, it is not called close. */
 function questSabLine(x){
