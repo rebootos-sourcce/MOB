@@ -16,8 +16,8 @@ People watch, recognize one of them, take the quiz, and get their own summary.
 | 2 | Daniel | Anger | A knot, and the body closing around it | The body moved first. The reason came after, to explain it. |
 | 3 | Amara | Shame | Two knots tied together, with a voice | Two old patterns tied themselves together and learned to talk like her. |
 | 4 | Thomas | Rejection | Two groups of knots that hold each other up | One says nobody’s coming. The other says it never works out. Each one proves the other right. |
-| 5 | Elena | Exhaustion | Knots all along the spine. The current slows and pools. | Holding all of it costs more than she makes. |
-| 6 | Rafael | Grief | A hard shell with a collapse behind it | The wall was never the problem. It’s holding up what fell behind it. |
+| 5 | Elena | Pain | Knots stacked all along the spine, pulling on one nerve | The pain is real. So is everything she’s holding around it. |
+| 6 | Rafael | Stuck | A hard shell, a folded nerve behind it, and a current that has stopped | The wall kept the grief out. It kept everything else out too. |
 | 7 | Leela | Numbness | All of it at once. The field pulls in and the signal turns to static. | Nothing is missing. The signal can’t get through. |
 
 ## The pages, top to bottom
@@ -30,9 +30,9 @@ People watch, recognize one of them, take the quiz, and get their own summary.
 | 2 | Film: Daniel | He was already shouting when he had the thought. | The anger got there first. The reason came after, to explain it. | Hear it talk | It lives in the body, and it’s faster than thinking. |
 | 3 | Film: Amara | It sounds exactly like her. | She spent all day getting fired in her head. It was a raise. | Meet two that work together | It has a voice, and you think it’s yours. |
 | 4 | Film: Thomas | One says nobody’s coming. The other says it never works out. | Each one proves the other right. So he stops answering. | See what it costs | They team up. |
-| 5 | Film: Elena | She’s home. She can’t get out of the car. | Holding all of it takes more than she makes. | See what it’s hiding | It’s using your energy. |
-| 6 | Film: Rafael | He’s fine. Ask him. | One pattern built a wall to hold up another. He thinks the wall is him. | One more | The part you call strong may be holding something up. |
-| 7 | Film: Leela | Everyone she loves is in the room. | She can’t feel any of it. Every pattern you just watched is in her at once. | Now take it away | This is how a whole life goes quiet. |
+| 5 | Film: Elena | She’s home. She can’t get out of the car. | Her back went again. Nobody asked what she’s holding. | See what stops moving | It pulls on one nerve, all the way down. |
+| 6 | Film: Rafael | He’s fine. Ask him. | He built a wall so the grief couldn’t get in. Now nothing moves. | One more | The nerve folds, and the energy stops. |
+| 7 | Film: Leela | Everyone she loves is in the room. | She can’t feel any of it. Every pattern you just watched is in her at once. | Now take it away | Same lesson, eighty years. It reaches everything she does. |
 | 8 | All seven do the moment over | Same text. Same road. Same room. | Nothing around them changed. The pattern let go, and a choice showed up where it used to be. | Which one was you? | Choice comes back. All seven do the moment over. |
 | 9 | Seven faces | Which one was you? | Tap a face. We start there. | Start the quiz | You just told us where to look. |
 | 10 | SeaQ, on this same page | SeaQ asks. You answer. | 42 questions, out loud or typed. A short piece plays between them, after 12, 24 and 36. | Ready | Now it’s about you. |
@@ -294,15 +294,15 @@ Rejection. Character approved. Animatic made.
 
 ## Film 5: Elena. She can’t get out of the car
 
-Exhaustion. New. Needs casting art.
+Pain. New. Needs casting art.
 
 - **Wants:** Five minutes where nobody needs anything.
 - **The old thing:** Learning early that rest has to be earned.
 - **What happens:** “Can you grab milk?”
 - **What it tells them:** I just need a minute.
 - **What was real:** Nobody is asking her to hold it.
-- **What stays:** She goes in without the milk. Her shoulders start to climb at the door. She feels it and lets them down.
-- **Inside:** Knots all along the spine. The current slows and pools.
+- **What stays:** She goes in without the milk. Her back still hurts, less. Her shoulders start to climb at the door. She feels it and lets them down.
+- **Inside:** Knots stacked all along the spine, pulling on one nerve
 - **Place:** Suburban driveway after dark, seen from behind her car. One lit kitchen window with a child’s outline in it. Everything else is blue green. The window is the only warm thing in the film until the end.
 - **Person:** Forty-five, Mexican American. Thick dark hair twisted up hours ago, a big claw clip half falling out of it. Scrubs under a long dark cardigan, her badge turned backwards with a star sticker on it. She leans back, wrists hanging over the wheel. One eyelid sits a hair lower than the other.
 - **Arc:** Duty → Stop → Empty → Stalled → Drained → Moving → Home
@@ -311,7 +311,7 @@ Exhaustion. New. Needs casting art.
 | Time | Shot | We see | We hear | Words on screen |
 |---|---|---|---|---|
 | 0.0 | Wide | She pulls into the driveway. Engine off. The headlights go out. | A slow waltz that is already tired. The engine ticks as it cools. |  |
-| 2.8 | Through the back glass | Her head and shoulders. She does not move. | The waltz drops to one hand. |  |
+| 2.8 | Through the back glass | She reaches to get out and her back grabs. She stops, one hand on the wheel, and waits for it. | The waltz drops to one hand. |  |
 | 4.8 | Insert | The phone on the seat. | A small buzz, like a fly in a jar. | Can you grab milk? |
 | 6.4 | Wide, time passing | The windows fog. The kitchen light stays on. | The waltz plays one bar over and over. | I just need a minute. |
 | 9.4 | Inside | Dark. Her outline at the wheel. Knots up and down her spine, all holding something. The current climbs, squeezes past one, squeezes past two, sits down on the third. | A small xylophone run that gets shorter every time it tries. |  |
@@ -326,7 +326,7 @@ Exhaustion. New. Needs casting art.
 
 ## Film 6: Rafael. He’s fine. Ask him.
 
-Grief. New. Needs casting art.
+Stuck. New. Needs casting art.
 
 - **Wants:** To hear his father once more.
 - **The old thing:** Boys in his family were thanked for not crying.
@@ -334,7 +334,7 @@ Grief. New. Needs casting art.
 - **What it tells them:** I’m fine.
 - **What was real:** He misses him.
 - **What stays:** He cries, and he laughs at something his dad says. He puts the last chair away. His jaw sets again, for a second.
-- **Inside:** A hard shell with a collapse behind it
+- **Inside:** A hard shell, a folded nerve behind it, and a current that has stopped
 - **Place:** Parish hall, late afternoon, after the funeral. Low sun through five tall windows, red chairs being stacked, one left out in the middle of the floor. Dust in the light.
 - **Person:** Nineteen, Filipino American. Tall, not filled out yet, black hair to the jaw. White shirt, sleeves rolled, his father’s black tie with his father’s knot still in it. A red chair hung on his shoulder like a bag. He looks straight at us, polite, ready to help.
 - **Arc:** In charge → Caught → Fine → The wall → Behind it → Cracking → Tears
@@ -347,9 +347,9 @@ Grief. New. Needs casting art.
 | 4.6 | Close | “You okay?” someone asks off screen. | One brush on the drum, waiting. | I’m fine. |
 | 6.4 | Wide | Everyone has gone. He says it again to the empty room. | The echo answers a half step low. | I’m fine. |
 | 8.4 | Inside | Dark. His outline, very straight. A shell of plates locks around his chest. Every plate is saluting. | A snare drum and a row of clicks. Too neat. |  |
-| 12.8 | Inside | We go through a gap in the plates. Behind them everything has already fallen in, and the plates are the only thing propping it up. One plate is shaking. | All the strings at the bottom of their range. The hum has six voices. | It’s holding this up. |
+| 12.8 | Inside | We go through a gap in the plates. Behind them the nerve has folded. The current comes up his spine, reaches the fold and stops, still as pond water. One plate is shaking. | All the strings at the bottom of their range. The hum has six voices. | It’s holding this up. |
 | 16.8 | Insert | His thumb over the play button. | Nothing. |  |
-| 18.2 | Inside, him showing | He presses it. The shaking plate gives up. Then all of them. Nothing falls. The spine was holding him the whole time. | A clatter of blocks, then a solo violin. The harmonizer chord under it. |  |
+| 18.2 | Inside, him showing | He presses it. The shaking plate gives up. Then all of them. Nothing falls. The nerve unfolds and the current starts to move. | A clatter of blocks, then a solo violin. The harmonizer chord under it. |  |
 | 21.6 | Close | He sits on the last chair, listening. He cries. Then he laughs. | An old man’s voice, too quiet to make out. The laugh is clear. | “Anyway. Call your father.” |
 | 25.2 | Wide | The sun has moved. He picks up the last chair. | The march, slower, with a limp. |  |
 | 27.6 | Inside | Black. One plate salutes. | One sour click. |  |
@@ -361,7 +361,7 @@ Grief. New. Needs casting art.
 Numbness. New. Needs casting art.
 
 - **Wants:** To feel her own birthday.
-- **The old thing:** All six of the others, a little at a time, since she was five.
+- **The old thing:** All six of the others, a little at a time, since she was five. Same breath held, same lesson, never finished.
 - **What happens:** “Make a wish.”
 - **What it tells them:** What’s wrong with me?
 - **What was real:** It has been getting louder for so long that she turned everything down.
@@ -380,7 +380,7 @@ Numbness. New. Needs casting art.
 | 6.4 | Wide, the color leaving | She smiles at exactly the right time. The balloons go grey. | The song is a radio two houses away. | What’s wrong with me? |
 | 8.8 | Inside, at five, thirty, sixty | Same outline, smaller. Same breath held. One more knot each time. | One note, three times, sourer each time. | Five. Thirty. Sixty. |
 | 11.8 | Inside | All of it. Maya’s knot, Daniel’s bands, Amara’s voice, the two old men, the stall, the shell. They are all shouting and nobody can hear anybody. | Every theme at once. The hum has seven voices. |  |
-| 16.4 | Inside | Her spine is an antenna. The signal breaks up on the way through. The field pulls in tight around her and flickers. | Static. Then the static thins out until one string is left. |  |
+| 16.4 | Inside | Her spine is an antenna. The signal breaks up at the nerve, then the muscle, then her hands. They clap at the right time without her. The field pulls in tight and flickers. | Static. Then the static thins out until one string is left. |  |
 | 19.4 | Inside, her showing | One lets go. The others notice. It goes quiet, bottom to top. The signal runs clean and the field opens past the edges of the screen. | The seven sour notes slide home one at a time. The full harmonizer chord, all seven notes. |  |
 | 23.2 | Wide, the color back | She blows out the candles. She is there for it. | One breath, right up close. |  |
 | 26.2 | Black | Smoke. Laughing in the dark. | Everybody. |  |

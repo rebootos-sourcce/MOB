@@ -292,6 +292,32 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
     ok(q && /^QG\./.test(q.runs[0].q) && /accepted/.test(acts(q)[0]), 'the yes takes it: ' + J(acts(q)));
     ok(t.errs.length === 0, 'no error on the page: ' + J(t.errs)); await t.cx.close(); }
 
+  g('the quest hands on: one next step after a release, and its own pattern');
+  { const t = await open(browser, 390, 844);
+    await t.evaluate(() => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';
+      CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
+      const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+      r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r)); setTab(TAB.STORY); render(); });
+    ok(await t.evaluate(() => relNextStep()) === null, 'no quest and no ritual: no next button');
+    await t.evaluate(() => { questKeep(CURP, questTake(CURP, 'QU004', 1, { by: 'person' })); pSave();
+      relOpen([W[0].i]); RUN.dose = 1; RUN.phase = 'run'; RUN.idx = RUN.plan.length; relCoolDown(); RUN.open = true; relRender(); });
+    await t.waitForSelector('#relrest, #relnext'); if (await t.$('#relrest')) await t.click('#relrest');
+    await t.waitForSelector('#relnext');
+    const two = await t.evaluate(() => [...document.querySelectorAll('#relnext,#relclose')].map(b => { const r = b.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.right), Math.round(r.top), Math.round(r.height), b.classList.contains('pri')]; }));
+    ok(two.length === 2 && two[0][4] && !two[1][4] && two[0][2] === two[1][2] && two.every(x => x[0] >= 0 && x[1] <= 390 && x[3] >= 44), 'the next step is the one main button, beside Back, on a phone: ' + J(two));
+    await t.click('#relnext'); await t.waitForSelector('.qst');
+    ok(await t.evaluate(() => !RUN.open && tabLit(S.tab) === tabLit(TAB.INTAKE) && AV.sub === 'quest'), 'and it goes to the quest');
+    /* Negotiator, the written quest's own saboteur, forms on Derek and not on Diane */
+    await t.evaluate(() => { relClose(); const x = PEOPLE.find(y => y.nm === 'Derek'), r = blankProfile(); r.name = 'Lee';
+      CHILD.forEach(c => r.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
+      const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => r.laws[l] = LS[l] !== undefined ? LS[l] : LS._);
+      r.soul = { doms: [x.dom], arcs: [x.a1, x.a2], roots: [] }; pImport(JSON.stringify(r));
+      questKeep(CURP, questTake(CURP, 'QU004', 1, { by: 'person' })); setTab(TAB.INTAKE);
+      questRelease(questRuns(CURP)[0].id); });
+    const own = await t.evaluate(() => ({ open: RUN.open, plan: (RUN.plan || []).length, going: RUN.phase === 'run', tab: S.tab === TAB.QUICK }));
+    ok(own.open && own.plan > 0 && !own.going && !own.tab, 'the quest release opens on its pattern and waits for Begin: ' + J(own));
+    ok(t.errs.length === 0, 'no error on the page: ' + J(t.errs)); await t.cx.close(); }
+
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
   if (fails.length) { fails.forEach(f => console.log('  FAILED: ' + f)); process.exit(1); }
