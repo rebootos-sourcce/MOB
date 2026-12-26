@@ -6358,3 +6358,9 @@ The room adds to some held notes and takes from others, by up to 6 dB as
 measured, and louder has to keep meaning more, so its gain at each note's pitch
 is worked out and divided out. This overrides the 24 December "no echo" on the
 held tone, and "the two ears are equally loud" for each note.
+
+## The secret panel is never taller than SeaQ's circle (26 December)
+
+His words: "the secret panels don't make their height any taller than 'CQ'."
+Every state is capped at the black circle as drawn, read live, and sits inside
+it. It closes up to fit and never cuts a word. This replaces the typed 444.
