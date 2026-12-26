@@ -2589,6 +2589,8 @@ function bmFlowCol(){
 function bmOne(){return BM.phone||!!BM.one;}
 /* the Body on a desk: two figures and the seats' column between them */
 function bmTwin(){return !!BM.bar&&!bmOne();}
+/* the Body on a phone, one figure with the seven seats in a column in the margin beside it */
+function bmSide(){return !!BM.bar&&bmOne();}
 function bmBarW(){return Math.round(clamp(BM.W*.136,148,150));}
 function bmViews(){return bmOne()?(BM.face==='back'?BMV1:BMV0):BMV01;}
 /* TWO PANELS, OR ONE. With both figures up, the Front is the left half of the
@@ -2626,7 +2628,7 @@ function bmLayout(){
  if(P1.vec){ if(one&&P1.vec.parentNode){P1.vecG=P1.vec.parentNode;P1.vecG.removeChild(P1.vec);}
   else if(!one&&!P1.vec.parentNode&&P1.vecG)P1.vecG.appendChild(P1.vec);}
  /* no seats on the figures of a desk, so no press targets for them there either */
- var sg=BM.sv&&BM.sv.querySelector('[data-bmseats]'); if(sg)sg.style.display=bmTwin()?'none':'';}
+ var sg=BM.sv&&BM.sv.querySelector('[data-bmseats]'); if(sg)sg.style.display=(bmTwin()||bmSide())?'none':'';}
 /* THE FIT LEAVES THE TOP BAND TO THE BARS. LM moved the overlays and the
    Mark controls to a row across the top of the well, and a row there runs
    through the heads. So the figures are fitted into what is under it, BM.inT
@@ -2858,6 +2860,7 @@ function bmDraw(dt){
  BM.seatCol=undefined; bmFocusStep(dt);
  /* side by side the bar (its glows, then its leaders) is under everything on the two bodies */
  if(twin)bmDrawBar(g);
+ else if(bmSide())bmDrawSide(g);
  for(var i=0;i<np;i++){
   var P=bmAct(i), vs=bmPanViews(i), px=1/P.cam.z;
   /* the first panel advances what moves on its own, the springs and the
@@ -2871,7 +2874,7 @@ function bmDraw(dt){
    bmTf(g);g.save();g.clip(G.body[v]);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
    g.drawImage(G.cheat[v],BMXA+bmVX(v),BMYA,BMCOLS*BMU,BMROWS*BMU);g.restore();});
   /* THE GLOW IS THE LOWEST LAYER, owner ruling 22 December: every circle and every line is drawn over it */
-  if(!twin){bmDrawGlow(g);bmDrawMers(g);}
+  if(!twin){if(!bmSide())bmDrawGlow(g);bmDrawMers(g);}
   bmTf(g);
   /* regions: the pointed one and the open ones, clipped to him */
   var sel=bmSelAll();
@@ -2897,6 +2900,7 @@ function bmDraw(dt){
   bmDrawNervePaths(g,vs);
   g.globalAlpha=1;
   if(twin)bmDrawPoints(g,i);
+  else if(bmSide())bmDrawPoints(g,vs[0]);
   /* CHANGED 22 December, owner ruling: "I want to see the nodes more than I want to see the glow." The places are
      drawn at full strength over the glow; with Flow on they still carry no stress rings */
   /* RESTORED 25 December: the places stay at full strength whatever layer is on */
@@ -2968,25 +2972,28 @@ function bmDrawSabs(g,vs,dl,dt){
     bmStroke(g,P,cc-h*.55,cc+h*.55,w+.9*px,bmRgba(bmMix(s.col,[255,255,255],.5),.95*env*Math.min(1,a*1.6)));});});});}
 /* CHANGED 25 December, owner ruling, his words: "We should make those chakra points on the body about 20% smaller if we
    can." Every size a point is drawn at reads this one number; what a press reaches is unchanged (bmPick).
-   A phone keeps the size it had: at .8 two of its points no longer read over the glow (tests/bodyglow.js, BG13). */
-function bmPt(){return BM.phone?1:.8;}
+   CHANGED 26 December: on a phone the glows left the figure for the column, so its points are smaller too, and its head
+   is laid out like the desk's (BMPHONE). */
+function bmPt(){return BM.phone?BMPHONE.pt:.8;}
 function bmMarkR(p){return bmPt()*(3.2+0.55*Math.min(p.ids.length,6));}
 /* TRUE POINTS, owner ruling 24 December, his words: "make sure the placement of these is in the proper location". With
    the seats off the figures nothing has to be kept out of their way, so every place is drawn where it is. Only two rings
    sitting almost exactly on top of each other on the same figure part, by the least that shows both, never more than
    BMNUDGE screen pixels. A place above the collar takes a smaller ring, because thirty six of them share the head.
-   Worked out once for the fitted body, in figure units. A phone keeps the true points and one size of ring. */
+   Worked out once for the fitted body, in figure units. */
 var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8;
+/* a phone's point size and the ring of a place in the head */
+var BMPHONE={pt:.66,head:2.8};
 function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*bmPt();}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
 function bmNodeLayout(){
- var z=BM.pan[0].z0, on=bmTwin(), key=on?z.toFixed(3):'off';
+ var z=BM.pan[0].z0, on=bmTwin()||bmSide(), key=on?z.toFixed(3)+(BM.phone?'p':''):'off';
  if(key===BMLAY.key)return; BMLAY.key=key; BMLAY.on=on; BMLAY.moved=0; BMLAY.far=0;
  var P=BMG.places;
  P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;});
  if(!on)return;
- BMLAY.head=3.6*bmPt()*Math.min(1.05,z/8.9);
+ BMLAY.head=BM.phone?BMPHONE.head:3.6*bmPt()*Math.min(1.05,z/8.9);
  var N=P.map(function(p){return {p:p,x:p.x*z,y:p.y*z,hx:p.x*z,hy:p.y*z,r:bmNodeR(p),f:bmSolidOn(p,0),b:bmSolidOn(p,1)};});
  /* CHANGED 26 December: every pair stays a pair, mirrored on the midline (it was address 37 alone), and what stands on the
     middle line moves up and down it and never off it */
@@ -4473,21 +4480,22 @@ function bmSeatYs(){
  var c=bmFitCam(0), E=PMBANDS.map(function(b){var y=(b.yp-c.y)*c.z+BM.H/2;return {k:b.k,y:y,at:y};}).sort(function(a,b){return a.y-b.y;});
  for(var it=0;it<200;it++){var moved=false;for(var i=1;i<E.length;i++){var o=E[i-1].at+44-E[i].at;if(o>.01){E[i-1].at-=o/2;E[i].at+=o/2;moved=true;}}if(!moved)break;}
  var out={}; E.forEach(function(q){out[q.k]=q;}); return out;}
-/* seven targets of 44 by 44: down the middle of the well beside two figures, on the one figure's spine where there is one */
+/* seven targets of 44 by 44: down the middle of the well beside two figures, in the margin column beside one */
 function bmSeatPos(){
  var k=BM.well&&BM.well.querySelector('#bmseatp'); if(!k||k.hidden||!k.firstChild)return;
  var twin=bmTwin(), c=BM.pan[0].cam, z=bmAimZoomed(), key=[z?1:0,twin?1:0,c.x.toFixed(2),c.y.toFixed(2),c.z.toFixed(3),BM.H,BM.W,BM.face].join('|');
  if(key===BM.seatPK)return; BM.seatPK=key;
- k.classList.toggle('off',z); k.classList.toggle('twin',twin);
+ var side=bmSide();
+ k.classList.toggle('off',z); k.classList.toggle('twin',twin); k.classList.toggle('side',side);
  if(z)return;
  /* beside two figures each is a pill centred on the divider, its disc at the left end */
- var Y=bmSeatYs(), fz=twin?BMPILLR/BMSEATR:c.z, pw=twin?bmPillW():44;
+ var Y=bmSeatYs(), fz=(twin||side)?BMPILLR/BMSEATR:c.z, pw=twin?bmPillW():44;
  k.style.setProperty('--pw',pw+'px');
  k.querySelectorAll('[data-bmseatp]').forEach(function(e){
   var q=Y[e.getAttribute('data-bmseatp')], own=bmW2S(50+(BM.face==='back'?BMOX:0),PMYP[q.k],0);
-  e.style.left=((twin?BM.W/2:own[0])-pw/2).toFixed(2)+'px';e.style.top=(q.at-22).toFixed(2)+'px';
+  e.style.left=((twin?BM.W/2:side?bmColX():own[0])-pw/2).toFixed(2)+'px';e.style.top=(q.at-22).toFixed(2)+'px';
   /* beside two figures the disc is drawn where the target is; on one figure the mark stays on its own height */
-  e.style.setProperty('--gy',(twin?22:q.y-q.at+22).toFixed(2)+'px');
+  e.style.setProperty('--gy',((twin||side)?22:q.y-q.at+22).toFixed(2)+'px');
   e.style.setProperty('--gs',(BMSEATR*1.12*fz).toFixed(2)+'px');});}
 /* ---------- the entry, from renderMap and from the Masks door ----------
    The host is handed in, the way frMount and avBind take theirs: this read
