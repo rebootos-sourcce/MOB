@@ -113,6 +113,8 @@ async function open(browser, opt) {
     return r.fulfill({ status: rep.status, headers: JSONH, body: JSON.stringify(typeof rep.body === 'function' ? rep.body(rb) : rep.body) }).catch(() => {}); });
   await cx.addInitScript(MIC, { perm: opt.perm == null ? 'granted' : opt.perm, hold: !!opt.hold, bare: !!opt.bare });
   await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
+  /* these are about the opener of somebody already asked their name (tests/cqname.js) */
+  await cx.addInitScript(() => localStorage.setItem('source.cqname', '1'));
   const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
   p.cx = cx; p.voiced = voiced; p.sent = sent; p.bodies = bodies;
   await p.goto(FILE, { waitUntil: 'load' });

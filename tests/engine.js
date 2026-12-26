@@ -15733,5 +15733,29 @@ g('No screen says "most people"');
  walk('atuned_src'); walk('funnel');
  ok(!bad.length,'in any source or funnel page outside comments: '+bad.join(', '));}
 
+g('What should I call you, the answer');
+/* engine/cqname.js. A sentence that is not a name is never kept as one. */
+{const kept=(w,asked)=>{const r=E.cqNameRead(w,asked); return r&&r.sure?r.name:null;};
+ [['Lance','Lance'],['Lance.','Lance'],["I'm Lance",'Lance'],['I\u2019m Lance.','Lance'],['Im Lance','Lance'],['I am Lance','Lance'],
+  ["It's Lance",'Lance'],['This is Lance','Lance'],['call me Lance','Lance'],['Call me Lance please','Lance'],['just call me Lance','Lance'],
+  ['you can call me Lance','Lance'],['my name is Lance','Lance'],["My name's Lance",'Lance'],['name\u2019s Priya','Priya'],
+  ['they call me Ana','Ana'],['I go by Sam','Sam'],['Hi, I\u2019m Maya','Maya'],['um, Lance','Lance'],['Lance Powell','Lance'],
+  ['just Lance','Lance'],['Lance is fine','Lance'],['call me lance','Lance'],['call me Hope','Hope'],['Jos\u00e9','Jos\u00e9'],
+  ["call me O'Neil","O'Neil"]].forEach(c=>ok(kept(c[0],true)===c[1],'kept: "'+c[0]+'" is '+c[1]+', got '+kept(c[0],true)));
+ ["I'm tired","I'm fine","I'm good","I am exhausted",'I\u2019m so tired','im knackered','I am struggling','Tired','Fine','Good thanks',
+  'Not great','Hello','hey','yes','okay','What?','Who are you','I had a fight with my boss','My boss yelled at me today',
+  "I'm Lance and I have had an awful week",'quick release','how is my avatar','start my ritual','nothing much','the usual',
+  'work stuff','I feel sick','Stressed out','call me later','call me when you can','call me a taxi','my name is on the list',
+  'call me crazy','So busy','It is what it is','Same as ever','Long day',"I'm Fine",'What is this','Help me'
+ ].forEach(w=>{const r=E.cqNameRead(w,true); ok(!r||!!r.no,'not a name: "'+w+'", got '+JSON.stringify(r));});
+ ['lance',"i'm lance",'Hope',"I'm Will",'May',"I'm Sterling",'Fred','call me sterling'
+ ].forEach(w=>{const r=E.cqNameRead(w,true); ok(!!r&&!!r.name&&!r.sure,'unsure, so asked and not kept: "'+w+'", got '+JSON.stringify(r));});
+ ['no','No.','nope','skip','no thanks','not now','pass','I\u2019d rather not say','rather not','it doesn\u2019t matter','never mind'
+ ].forEach(w=>ok(!!(E.cqNameRead(w,true)||{}).no,'a no: "'+w+'"'));
+ /* said at any other time, only the two plain forms are read */
+ ok(kept('call me Sam',false)==='Sam'&&kept('My name is Sam.',false)==='Sam','a name is changed by saying so');
+ ['Sam',"I'm Sam",'no',"it's Sam",'my boss told me to call me Sam'].forEach(w=>
+  ok(E.cqNameRead(w,false)===null,'unasked, "'+w+'" is left alone, got '+JSON.stringify(E.cqNameRead(w,false))));}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

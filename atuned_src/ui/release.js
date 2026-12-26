@@ -224,7 +224,8 @@ function relHelloName(){
  /* a name this product gave the record is no one's name (ownName,
     engine/schema.js): a person from the quiz was greeted "Hello, Web." The
     first name they typed there is on the record and is used instead */
- n=ownName(n)||String((CURP&&CURP.who&&CURP.who.first)||'').trim();
+ /* what they asked to be called wins over the profile's name (ui/cqname.js) */
+ n=String((CURP&&CURP.who&&CURP.who.first)||'').trim()||ownName(n);
  if(!n)return '';
  return typeof capName==='function'?capName(n):n;}
 /* the dial the time sits alone inside: sixty ticks, a ring, an arc of what is

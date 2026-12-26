@@ -358,6 +358,8 @@ BROWSER = {
     'talkjudge': ('node tests/talkjudge.js', 20),
 # from talk to release, 24 December (tests/storyname.js).
     'storyname': ('node tests/storyname.js', 20),
+# CQ asks what to call them, once, 26 December (tests/cqname.js).
+    'cqname': ('node tests/cqname.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
     'firstsession': ('node tests/firstsession.js', 20),
 # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js).
