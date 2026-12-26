@@ -1711,7 +1711,7 @@ function studioRelease(el,url){
  if(!url)return;
  var done=false, on=['suspend','error','abort','emptied'], late=0;
  var go=function(){ if(done)return; done=true; clearTimeout(late);
-  if(el)on.forEach(function(t){el.removeEventListener(t,go);});
+  if(el&&el.removeEventListener)on.forEach(function(t){el.removeEventListener(t,go);});
   try{ URL.revokeObjectURL(url); }catch(e){} };
  if(!el||!el.addEventListener||el.networkState!==2){ go(); return; } /* 2 is NETWORK_LOADING */
  on.forEach(function(t){el.addEventListener(t,go);});

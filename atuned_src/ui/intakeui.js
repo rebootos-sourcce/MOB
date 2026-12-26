@@ -70,8 +70,8 @@ function iqScoreArc(col,frac,cx,cy,r,w){
   +'" style="stroke:var(--dim);stroke-opacity:.26"/>';
  if(f<=0)return s;
  return s+(f>=.999
-  ?'<circle class="iqa-sg" data-i="s" cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"/>'
-  :'<path class="iqa-sg" data-i="s" d="'+iqArc(cx,cy,r,0,360*f)+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>');}
+  ?'<circle class="iqa-sg" data-i="s" style="--sg:'+col+'" cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"/>'
+  :'<path class="iqa-sg" data-i="s" style="--sg:'+col+'" d="'+iqArc(cx,cy,r,0,360*f)+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" stroke-linecap="round"/>');}
 /* THE SEED. A four letter type is what a person says about themselves, so
    it is never presented as a reading. It puts charge on the nine axes so a
    new field is not empty, and the line underneath says how much of the

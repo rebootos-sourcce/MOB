@@ -442,9 +442,9 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
         return result;
       };
     });
-    // The desktop Story hero may mount the face at zero width. Test the
-    // actual visible Dashboard canvas, not an unpaintable host.
-    await p.evaluate(() => { STV.dash = true; stRender(); });
+    // The face on the page a person is on. Since Journal and Imprints became
+    // one page (25 December) the Story face is full size, and the old
+    // Dashboard view's is 200px, too small to carry a seat's label.
     await talk(p);
     // A blank unread Dashboard can park the face until the first real
     // sentence. stUniSync mounts on text/reading or an explicit hello,
@@ -598,10 +598,11 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
   if (!sel('9')) {} else {
     const p = await open(browser, 1600, 1000);
     /* an emptied box is a new entry */
-    await p.evaluate(() => { for (const t of ['I was afraid at work.', 'Still afraid this morning.', 'That is not me.', 'I just want to vent.']) srcTurnCommit(t); stType(); });
+    await p.evaluate(() => { STV.dash = true; stRender(); /* the open box lives on this view since the Story page stopped keeping one (25 December) */ for (const t of ['I was afraid at work.', 'Still afraid this morning.', 'That is not me.', 'I just want to vent.']) srcTurnCommit(t); stType(); });
     await p.waitForTimeout(300);
     const a = await p.evaluate(() => ({ vent: SRC_VENT, verd: SRC_VERDICTS.length, log: SRC_LOG.length, rows: SRC_CHAT.filter(r => r.w === 'me').length, box: !!document.getElementById('sttext') }));
-    await p.fill('#sttext', ''); await p.waitForTimeout(250);
+    /* the box is off the screen since 25 December (no text on CQ's screen), so it is emptied where it stands */
+    await p.evaluate(() => { const t = document.getElementById('sttext'); t.value = ''; t.dispatchEvent(new Event('input', { bubbles: true })); }); await p.waitForTimeout(250);
     const b = await p.evaluate(() => ({ vent: SRC_VENT, verd: SRC_VERDICTS.length, log: SRC_LOG.length, rows: SRC_CHAT.filter(r => r.w === 'me').length, passed: SRC_PASSED, text: ST_TEXT }));
     ok(a.box && a.rows === 4 && (a.vent || a.verd), 'before: the box is open and the entry carries a vent and a no: ' + JSON.stringify(a));
     ok(b.text === '' && !b.vent && !b.verd && !b.log && !b.rows && !b.passed, 'select all and delete is a new entry: nothing of the last one is still in force: ' + JSON.stringify(b));
@@ -621,7 +622,7 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
   if (!sel('9')) {} else {
     const p = await open(browser, 1600, 1000);
     /* a no is answered, and is about the seat it was said about */
-    await p.evaluate(() => { for (const t of ['I was afraid at work.', 'Still afraid this morning.', 'Can we talk about something else?', 'My jaw is so tight.']) srcTurnCommit(t); });
+    await p.evaluate(() => { STV.dash = true; stRender(); /* the open box lives on this view since the Story page stopped keeping one (25 December) */ for (const t of ['I was afraid at work.', 'Still afraid this morning.', 'Can we talk about something else?', 'My jaw is so tight.']) srcTurnCommit(t); });
     await p.waitForTimeout(200);
     /* a dialogue row (say|dialogue, the neutral "What happened?") names no seat, so the seat said is the last row that does */
     const before = await p.evaluate(() => { const l = SRC_CHAT.filter(r => r.w === 'src' && /^(?:ask|say)\|(?!dialogue(?:\||$))[^|]+/.test(r.key || '')).pop() || {}; return { key: l.key || '', q: l.q }; });
@@ -723,7 +724,7 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
         const original={create:URL.createObjectURL,revoke:URL.revokeObjectURL,audio:window.Audio,status:status};
         const reports=[],urls=[],allocated=[],ends=[],previous=SRC_VOICE.url;
         try{
-          status=(m)=>reports.push(m);
+          status=(m)=>reports.push(m); stMuteMark(false);
           URL.createObjectURL=function(blob){if(kind==='url')throw Error('synthetic URL error');const url=original.create.call(URL,blob);allocated.push(url);return url;};
           URL.revokeObjectURL=function(url){urls.push(url);return original.revoke.call(URL,url);};
           window.Audio=function(url){
@@ -737,18 +738,20 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
             stSrcSpeak('A synthetic voice check.',{quiet:kind==='quietAudio',onEnd:v=>{ends.push(v);clearTimeout(t);resolve('completed');}});
           });
           await new Promise(resolve=>setTimeout(resolve,SRC_TAIL_MS+150));
-          return {result,ends,reports,previous,allocated,revoked:urls,empty:!SRC_VOICE.el&&!SRC_VOICE.url,held:ST_HUSH,live:__mic.live()};
+          return {result,ends,reports,mark:!!STV.mute,bare:cqBare(),previous,allocated,revoked:urls,empty:!SRC_VOICE.el&&!SRC_VOICE.url,held:ST_HUSH,live:__mic.live()};
         }finally{URL.createObjectURL=original.create;URL.revokeObjectURL=original.revoke;window.Audio=original.audio;status=original.status;}
       },kind);
       ok(result.result==='completed'&&JSON.stringify(result.ends)==='[false]'&&result.empty&&!result.held&&result.live&&
-        result.reports.filter(m=>m&&!/^The microphone is off while/.test(m)).length===(kind==='quietAudio'?0:1)&&voiceSetupUrls(result.previous,result.allocated,result.revoked,kind==='url'?0:1),
+        result.reports.filter(m=>m&&!/^The microphone is off while/.test(m)).length===(kind==='quietAudio'||result.bare?0:1)&&
+        /* since 25 December CQ's screen carries no words: an audible failure is a mark on Talk */
+        (kind==='quietAudio'||!result.bare||result.mark)&&voiceSetupUrls(result.previous,result.allocated,result.revoked,kind==='url'?0:1),
         kind+': one failed completion, no retained URL or microphone hold: '+JSON.stringify(result));
     }
     for(const kind of ['throw','reject','quietReject','mutedReject','staleReject']){
       const result=await p.evaluate(async kind=>{
         const saved={auth:authVoice,status:status}, reports=[],ends=[];
         try{
-          status=m=>reports.push(m);
+          status=m=>reports.push(m); stMuteMark(false);
           SRC_VOICE.fail=0; SRC_VOICE.muteFail=kind==='mutedReject';
           authVoice=()=>{if(kind==='throw')throw Error('synthetic request throw');
             return new Promise((resolve,reject)=>{setTimeout(()=>{
@@ -759,11 +762,12 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
             const timer=setTimeout(()=>resolve(false),1200);
             stSrcSpeak('Synthetic request recovery.',{quiet:kind==='quietReject',onEnd:v=>{ends.push(v);clearTimeout(timer);resolve(true);}});
           });
-          return {completed,ends,reports,failed:SRC_VOICE.fail,pending:!!SRC_VOICE.pendingHistory,held:ST_HUSH};
+          return {completed,ends,reports,mark:!!STV.mute,bare:cqBare(),failed:SRC_VOICE.fail,pending:!!SRC_VOICE.pendingHistory,held:ST_HUSH};
         }finally{authVoice=saved.auth;status=saved.status;SRC_VOICE.muteFail=false;SRC_VOICE.fail=0;}
       },kind);
       ok(result.completed&&JSON.stringify(result.ends)==='[false]'&&!result.pending&&!result.held&&
-        result.failed===(kind==='staleReject'?0:-1)&&result.reports.length===(kind==='throw'||kind==='reject'?1:0),
+        result.failed===(kind==='staleReject'?0:-1)&&result.reports.length===((kind==='throw'||kind==='reject')&&!result.bare?1:0)&&
+        ((kind!=='throw'&&kind!=='reject')||!result.bare||result.mark),
         kind+': request failure completes once and only current audible errors are reported: '+JSON.stringify(result));
     }
     for(const kind of ['notPlaying','playing','pauseThrows']){
