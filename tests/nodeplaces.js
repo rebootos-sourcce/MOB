@@ -257,7 +257,7 @@ const grab=name=>{const i=map.indexOf('\nfunction '+name+'(');
 const w={module:{exports:{}}}; vm.createContext(w);
 vm.runInContext(fs.readFileSync(ENGINE,'utf8'),w,{filename:path.basename(ENGINE)});
 /* bmFaceOf: bmHubRefresh calls it since the hubs learned which figure they face; the harness was not given it */
-const FNS=['bmFaceOf','bmPlaces','bmView','bmSolidOn','bmPlaceX','bmAt','bmChain','bmCable','bmHubRefresh','bmSpineOf','bmSpineSample','bmNervePaths','bmDrawNervePaths'];
+const FNS=['bmFaceOf','bmEven','bmPlaces','bmView','bmSolidOn','bmPlaceX','bmAt','bmChain','bmCable','bmHubRefresh','bmSpineOf','bmSpineSample','bmNervePaths','bmDrawNervePaths'];
 vm.runInContext(back[0]+'\nvar BMPROP='+(/^var BMPROP=(\[[\s\S]*?\]);/m.exec(map)||[0,'[]'])[1]+';\n'
  +'var BMTAU=Math.PI*2,BMHUBR=11,BMSABMAX=8,BMHUBP=null,BMLAY={on:false},BMG={},BMC={casing:[0,0,0],ink:[0,0,0]},CHAINGLYPH={},\n'
  +' BM={ov:{on:{addr:1,cx:1,hy:0,sup:0,npath:0}},conn:null,pan:[{z0:9}],pa:{cam:{z:9}},dpr:1,bar:1,t:0},PMYP={};\n'
