@@ -73,7 +73,7 @@ async function page() {
     ok(go && go.t === 'Tomorrow: ' + go.want && go.h >= 44, 'and it names tomorrow, one press: ' + J(go));
     await p.click('#avthengo'); await p.waitForTimeout(400);
     const pop = await p.evaluate(() => ({ tab: S.tab === TAB.RITUAL, nm: (document.getElementById('ritname') || {}).value, on: RIT9.pop && RIT9.pop.on, want: ritWd(ritToday0() + 1), time: !!document.getElementById('rittm'), then: !!document.getElementById('avthen') }));
-    ok(pop.tab && pop.nm === go.want && pop.on && pop.on[0] === pop.want && pop.on.length === 1 && pop.time && !pop.then, 'the press opens it on tomorrow with the time to set: ' + J(pop));
+    ok(pop.tab && pop.nm === go.want && pop.on && pop.on.indexOf(pop.want) >= 0 && pop.on.length === 7 && pop.time && !pop.then, 'the press opens it on every day with the time to set: ' + J(pop));
     await p.evaluate(() => { rit9PopShut(); setTab(TAB.INTAKE); fsGo('closed'); }); await p.waitForTimeout(400);
     await p.keyboard.press('Escape'); ok(!await p.$('#avthen'), 'Escape closes it'); await p.evaluate(() => { fsGo('closed'); setTab(TAB.RITUAL); }); await p.waitForTimeout(900); ok(!await p.$('#avthen'), 'and leaving the page takes it down');
     await load(p); await p.evaluate(() => setTab(TAB.INTAKE)); await p.waitForTimeout(900); ok(!await p.$('#avthen'), 'a reload does not bring it back');

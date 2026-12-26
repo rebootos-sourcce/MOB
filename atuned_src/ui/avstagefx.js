@@ -58,7 +58,9 @@ var AVSF=(function(){
   var st=stage(), wA=!!st&&on()&&(typeof avLayOn!=='function'||avLayOn('aura')), wT=!!st&&on()&&(typeof avLayOn!=='function'||avLayOn('torus'));
   if(!wA&&!wT){off();if(typeof AVX!=='undefined')AVX.note(r);return;}
   var path=st.querySelector('svg.bm-ps .pm-vec path'), m=path&&path.getScreenCTM&&path.getScreenCTM();
-  if(!path||!m||!path.getClientRects().length){
+  /* and its camera: until the overlay has its viewBox the matrix is the page's own, and a scene built on it is a
+     wrong glow for a moment and then built a second time */
+  if(!path||!m||!path.getClientRects().length||!path.ownerSVGElement.hasAttribute('viewBox')){
    /* the figure is written a moment after the page's own paint: ask again once */
    if(!K.retry){K.retry=1; requestAnimationFrame(function(){K.retry=0; paint(r);});}
    return;}

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v2503 609e377d8 2026-12-26 10:58"><head><meta charset="utf-8">
+<html lang="en" data-build="v7098 fe9936d9 2026-12-26 11:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -3214,19 +3214,19 @@ body.snow .rootb[aria-pressed=true]{color:#FFFFFF}
    holds its own reading (every door tests/insightrail.js lists, a pattern,
    an address, a law), that reading is first already and nothing here
    applies, so the Chain, Release and the pager stay right under it. */
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.ins-chs{order:1}
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-sec="prnotes"]{order:2}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.ins-chs{order:1}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.lsec[data-sec="prnotes"]{order:2}
 /* The first cut also met the rail's scroll tail (.panel.sc::after, 88vh of
    empty room), a flex item of order 0, and put the Chain under it: 880
    pixels of nothing between the card and the Chain, measured at 1600. The
    right rail's tail is gone since 95af003d (#rpanel.panel.sc::after
    display none), so no order is given to it here; a tail brought back to
    this rail needs order 3 or the Chain falls under it again. */
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-rail="right"][data-sec="sel"]{
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.lsec[data-rail="right"][data-sec="sel"]{
  position:relative;margin:-28px 0 0;padding-bottom:0;border-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0}
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec[data-rail="right"][data-sec="sel"]>.lsec-bd{padding-top:0}
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.lsec.ins-chs[data-rail="right"][data-sec="you"]{margin-top:0}
-body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[style*="none"])>.ins-chs .ich-w{margin-top:0;padding-top:22px;border-top:1px solid var(--edge)}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.lsec[data-rail="right"][data-sec="sel"]>.lsec-bd{padding-top:0}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.lsec.ins-chs[data-rail="right"][data-sec="you"]{margin-top:0}
+body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"])>.ins-chs .ich-w{margin-top:0;padding-top:22px;border-top:1px solid var(--edge)}
 /* the one slot the Insight audio button attaches to, drawn only when something
    is in it, so the rail never shows a button that cannot run. Moved left with
    the harmonic's arrival, 5 December, so the day it lands it does not sit on
@@ -6653,13 +6653,13 @@ body.tab-story .lsec[data-rail="right"]:not(.st-rail):not([data-sec="sel"]):not(
    writer of the panel sets: #rdrill-none is put out of display the moment
    a drill is up and back the moment it closes (rdOpen and rdClose,
    ui/drills.js, and the three surfaces that lend the panel). */
-body.tab-story .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[style*="none"])){display:none}
+body.tab-story .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[data-d="none"])){display:none}
 /* AND ON THE IMPRINTS PAGE, the same rule on the same signal, Imprints pass,
    4 December: with nothing open, Selection there was "Nothing selected." a
    second time under the Insight display's own empty mark. A Detail pressed
    on the bank opens its drill here (imp-sel, ui/drills.js), which puts
    #rdrill-none out of display, and the section comes back with it. */
-body.tab-imprints .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[style*="none"])){display:none}
+body.tab-imprints .lsec[data-rail="right"][data-sec="sel"]:not(:has(#rdrill-none[data-d="none"])){display:none}
 /* THE FIELD'S RAIL HIDES NOTHING OF ITS OWN ANY MORE, 18 November. The four
    sections this block stepped aside on the Field alone (Flow, Running, Laws and
    the old foot button) are gone from the rail on every tab, not hidden: his
@@ -11666,7 +11666,7 @@ body.tab-settings .mid .col{display:none}
     and the loader, at the sign in door and the first welcome, and while a
     release is running. */
  html body:has(textarea:focus,input:focus:not([type=range]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=submit]):not([type=file]):not([type=color]),[contenteditable]:not([contenteditable="false"]):focus) .app>.top #secbar,
- html body:has(#boot,#login[style*="flex"],#ob[style*="flex"],#rel[style*="flex"]) .app>.top #secbar,
+ html body:has(#boot,#login[data-d="flex"],#ob[data-d="flex"],#rel[data-d="flex"]) .app>.top #secbar,
  html body.rel-on .app>.top #secbar{display:none}
 
  /* THE POLES GO INTO THE PICTURE. His words: "The heaven and hell, that's
@@ -13561,7 +13561,7 @@ html body.tab-intake #rpanel .avai-act .btn.pri{background-color:var(--tw-ink-fi
 html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:var(--tw-raise,#FFFFFF)!important;border:1px solid var(--tw-line-d3cfca,#D3CFCA)!important;color:var(--tw-ink,#1B1714)!important;font:500 15px/20px var(--sans,inherit)!important;box-shadow:none!important}
 /* the points on the figure: round, one mark per seat, no glow */
 html body.tab-intake .avf-pt{aspect-ratio:1/1}
-html body.tab-intake .avf-pt.on{box-shadow:none!important}
+html body.tab-intake .avf-pt.on{box-shadow:none!important;border-width:1.5px!important}
 }
 /* ============================================================
    THE AVATAR'S LEFT RAIL, S5 and M1, 20 December. Two tiles across the top
@@ -14519,7 +14519,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-eef3f5:#242A2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-eef3f5:#242A2E;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -75618,6 +75618,17 @@ function atuResizeOff(fn){
  RZ_Q=RZ_Q.filter(function(f){return f!==fn;});}
 addEventListener('resize',function(){RZ_ON.forEach(atuFrame);});
 
+/* NO :has() ASKS ABOUT AN INLINE STYLE, 26 December. A selector such as :has(#rel[style*="flex"]) makes every
+   style write anywhere in the document, a hit button or a glow moved each frame, restyle html and body before the
+   next one: on the Compass that was most of its style work. The four elements the sheet asks about carry their
+   inline display as data-d instead, kept here so no code that opens or closes them has to know. */
+(function(){
+ if(typeof MutationObserver==='undefined')return;
+ function said(el){var d=el.style.display; if(el.getAttribute('data-d')!==d)el.setAttribute('data-d',d);}
+ var watch=new MutationObserver(function(L){L.forEach(function(m){said(m.target);});});
+ ['rdrill-none','login','ob','rel'].forEach(function(id){var el=document.getElementById(id); if(!el)return;
+  said(el); watch.observe(el,{attributes:true,attributeFilter:['style']});});})();
+
 try{window.__at&&window.__at('ui/resizegate.js');}catch(e){}
 
 /* ============================================================
@@ -88299,9 +88310,6 @@ var PUL_CLK=0, PUL_LAST=null;
 function pulseRate(r){
  var dq=clamp((+(r&&r.DQ)||0)/100,0,1);
  return lerp(PUL_LO,PUL_HI,dq)*(1+PUL_WAVE*dq*Math.sin(S.t*TAU*PUL_WAVE_HZ));}
-/* the speed of a pulse on a line of tension t, px a second: the square root's wave on a string. The Avatar's field
-   dashes read it too (ui/avstagefx.js), so the two pages move in one hand */
-function pulseSpeed(t){return 16+68*Math.sqrt(t);}
 function pulses(list,r){
  if(REDUCED||!list.length)return;
  var step=(PUL_LAST===null||S.t<PUL_LAST)?0:(S.t-PUL_LAST);
@@ -88311,7 +88319,7 @@ function pulses(list,r){
   if(p.a<=0.01)continue;
   /* spacing and speed, both off t: the period from 96 slack to 48 taut, the
      speed from 16 to 84 pixels a second on the square root */
-  var per=96-48*t, sp=pulseSpeed(t);
+  var per=96-48*t, sp=16+68*Math.sqrt(t);
   /* a phase per thread off its own end, so neighbours never march in step */
   var ph=(((p.x0*12.9898+p.y0*78.233)%1)+1)%1*per;
   g.setLineDash([PULSE_LEN,per-PULSE_LEN]);
@@ -92782,7 +92790,7 @@ var BMPAINMAP={'Head':'head','Back of head':'head','Neck':'throat','Back of neck
  'Back of thigh':'legs','Back of knee':'legs','Calf':'legs','Palm':'hands','Back of hand':'hands','Foot':'feet','Heel':'feet'};
 /* ---------- small arithmetic, prefixed: every module shares one scope ---------- */
 function bmHex(h){h=String(h).replace('#','');return [parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)];}
-function bmRgba(c,a){return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+Math.max(0,Math.min(1,a)).toFixed(3)+')';}
+function bmRgba(c,a){return 'rgba('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+','+(Math.round(Math.max(0,Math.min(1,a))*1000)/1000)+')';}
 function bmMix(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];}
 function bmGrey(c,s){var l=0.299*c[0]+0.587*c[1]+0.114*c[2];return bmMix([l,l,l],c,s);}
 function bmSstep(a,b,x){var t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
@@ -93889,7 +93897,7 @@ function bmSize(){
   return;}
  BM.inT=band;
  var was=BM.phone;
- BM.phone=(BM.body&&!BM.bar?window.innerWidth:w)<700; BM.dpr=atuDpr(2); BM.W=w; BM.H=h;
+ BM.phone=w<700; BM.dpr=atuDpr(2); BM.W=w; BM.H=h;
  [BM.cv,BM.still].forEach(function(c){c.width=Math.max(1,Math.round(w*BM.dpr));c.height=Math.max(1,Math.round(h*BM.dpr));});
  BM.stillKey='';
  /* the panels stand where the new box and mode put them, and each is fitted
@@ -93911,7 +93919,7 @@ function bmSize(){
 function bmStill(dl){
  /* THE BODY'S SEVEN SEATS ARE DRAWN LIVE (ui/bodyseats.js), so the figure's own dashed seat rings stand down, and
     with Flow on the nerves do too: one reading at a time */
- if(BM.body)dl=Object.assign({},dl,{seat:0,nerve:dl.nerve*(BM.ov.on.flow?0:.5)});
+ if(BM.bar)dl=Object.assign({},dl,{seat:0,nerve:dl.nerve*(BM.ov.on.flow?0:.5)});
  /* what is not a camera: the dulling, the mode, the ground. A change in any of
     it redraws every panel. A camera is kept apart, panel by panel, so
     opening one panel redraws that one and leaves the other's picture as it
@@ -93949,10 +93957,10 @@ function bmStill(dl){
    /* the Body's own man is 85 percent black (owner approval 22 December); the other doors keep the comp's twelve */
    /* CHANGED 24 December, owner ruling: "make it darker again... I don't want it pitch black", and then of 60 percent, "too
       black... about 20% brighter". Side by side it is 48 percent black over the well */
-   g.fillStyle=bmTwin()||(BM.body&&!BM.bar&&!BM.phone)?'rgba(0,0,0,.48)':BM.body?BMMANB:BMMAN;g.fill(G.body[v]);
+   g.fillStyle=bmTwin()?'rgba(0,0,0,.48)':BM.bar?BMMANB:BMMAN;g.fill(G.body[v]);
    bmNerves(g,v,dl.nerve,dl.nsat,false);
    G.nerv[v].forEach(function(nn){if(nn.k!=='seat'&&nn.k!=='flow')return;
-    var on=(nn.k==='seat'&&!bmTwin()&&!(BM.body&&!BM.bar)&&typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK&&b.b===nn.seat;}));
+    var on=(nn.k==='seat'&&!bmTwin()&&typeof PMPICK==='string'&&PMBANDS.some(function(b){return b.k===PMPICK&&b.b===nn.seat;}));
     var col=bmGrey(nn.c,dl.ssat);g.setLineDash(nn.da||[]);
     g.strokeStyle=bmRgba(col,(nn.k==='flow'?Math.max(nn.o,.12):nn.o)*(on?1:dl.seat));
     g.lineWidth=nn.k==='flow'?Math.max(nn.w,2.2*px):Math.max(nn.w,(on?2.4:1.4)*px);g.stroke(nn.p);g.setLineDash([]);});});
@@ -94061,11 +94069,11 @@ function bmDraw(dt){
   bmDrawNervePaths(g,vs);
   g.globalAlpha=1;
   if(twin)bmDrawPoints(g,i);
-  else if(BM.body)bmDrawPoints(g,vs[0]);
+  else if(bmSide())bmDrawPoints(g,vs[0]);
   /* CHANGED 22 December, owner ruling: "I want to see the nodes more than I want to see the glow." The places are
      drawn at full strength over the glow; with Flow on they still carry no stress rings */
   /* RESTORED 25 December: the places stay at full strength whatever layer is on */
-  bmDrawAddr(g,vs,BM.body&&BM.ov.on.flow?Object.assign({},dl,{sab:0}):dl,dt);
+  bmDrawAddr(g,vs,BM.bar&&BM.ov.on.flow?Object.assign({},dl,{sab:0}):dl,dt);
   /* the seven seats over the lines, so no line crosses a mark (one figure; side by side they are in the bar); with a
      level on they step right back and the rope is drawn over them */
   g.globalAlpha=Q?.35:1;bmDrawSeats(g);g.globalAlpha=1;
@@ -94153,7 +94161,7 @@ function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*bmPt();}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
 function bmNodeLayout(){
- var z=BM.pan[0].z0, on=!!BM.body, key=on?z.toFixed(3)+(BM.phone?'p':''):'off';
+ var z=BM.pan[0].z0, on=bmTwin()||bmSide(), key=on?z.toFixed(3)+(BM.phone?'p':''):'off';
  if(key===BMLAY.key)return; BMLAY.key=key; BMLAY.on=on; BMLAY.moved=0; BMLAY.far=0;
  var P=BMG.places;
  P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;});
@@ -94272,7 +94280,7 @@ function bmDrawAddr(g,vs,dl,dt){
   for(var vi=0;vi<vs.length;vi++){var v=vs[vi];
    var ghost=!bmSolidOn(p,v), at=bmAt(p,v), s=bmW2S(at[0]+bmVX(v),at[1]);
    /* each figure carries its own side's places and no others, owner ruling 24 December */
-   if(ghost&&BM.body)continue;
+   if(ghost&&BM.bar)continue;
    if(s[0]<Pa.x0-40||s[1]<-40||s[0]>Pa.x0+Pa.w+40||s[1]>BM.H+40)continue;
    var ch=0,seat=null;p.ids.forEach(function(id){var q=BY[id].sq||0;if(q>=ch){ch=q;seat=BY[id].b;}});
    var col=bmSeatC(seat);
@@ -95477,10 +95485,7 @@ var BMVIEW={
     where the masks are. No bar, one figure, the front, Pattern, like the
     Masks door, and nothing on it takes a press (ui/avatarui.js sets the well
     to pointer-events none): the points over it are the controls. */
- /* CHANGED 26 December, owner ruling, his words: "whatever those elements are in the body need to migrate over to the
-    avatar". body: the figure is drawn as the Body page draws one figure (its outline, dark body, node points, wells and
-    flow, at its sizes), with none of the Body's controls. The Body's own two switches that are on by default */
- avfig:{on:{addr:1,flow:1},bar:false,body:true,one:true,face:'front',
+ avfig:{on:{},bar:false,one:true,face:'front',
   say:'Your body, from the front, with your seven points'}};
 /* MOVING THE FIGURE EMPTIES THE HOST IT LEFT. bmBuild writes ids (bmcv, bmsv,
    bmov, bmregs) that the rest of this file finds by id, and a second copy
@@ -95495,7 +95500,7 @@ function bmUse(host){
  if(BM.host===host&&BM.view===v)return;
  if(BM.view&&BM.view.bar)BM.view.face=BM.face;
  if(BM.host&&BM.host!==host)BM.host.innerHTML='';
- BM.host=host; BM.view=v; BM.ov.on=v.on; BM.bar=v.bar; BM.body=!!(v.bar||v.body); BM.one=v.one;
+ BM.host=host; BM.view=v; BM.ov.on=v.on; BM.bar=v.bar; BM.one=v.one;
  if(v.face)BM.face=v.face;
  BM.hoverReg=BM.hoverPlace=BM.hoverMask=BM.hoverMaskSab=BM.hoverHub=BM.hoverList=null;
  BM.drag=null; BM.tipKey='';BM_SON_AT=null;BM_SON_WIRE=null;}
@@ -95535,16 +95540,16 @@ function bmBuild(host){
      with nothing drawn in it. That door never turns to the back (bmUse sets
      the face, and only its regions answer a press). The Intake keeps both on
      a phone too, because there the one figure turns. */
-  +'<svg class="bm-ps" data-bmp="0" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmVecD(bmOne())+'" fill="none" stroke="'+(BM.body?BMRIM:BMEDGE)+'" stroke-opacity="'+BMEDGEA+'" '
-  +'stroke-width="'+(BM.body?BMRIMW:BMEDGEW)+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g>'
+  +'<svg class="bm-ps" data-bmp="0" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmVecD(bmOne())+'" fill="none" stroke="'+(BM.bar?BMRIM:BMEDGE)+'" stroke-opacity="'+BMEDGEA+'" '
+  +'stroke-width="'+(BM.bar?BMRIMW:BMEDGEW)+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g>'
   +'<g data-bmmasks=""></g><g data-bmseats=""></g></svg>'
   /* the Back's panel has its figure's outline and nothing else: the masks and
      the seats are on the front, where they were. Where one figure is up by the
      view's own choice there is no second panel to have one; where a phone is
      one figure up it has no width, and the first panel's outline holds both
      figures for the camera to turn between. */
-  +(BM.one?'':'<svg class="bm-ps" data-bmp="1" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmOutlineAt(BMOX)+'" fill="none" stroke="'+(BM.body?BMRIM:BMEDGE)+'" stroke-opacity="'+BMEDGEA+'" '
-  +'stroke-width="'+(BM.body?BMRIMW:BMEDGEW)+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g></svg>')+'</svg>'
+  +(BM.one?'':'<svg class="bm-ps" data-bmp="1" preserveAspectRatio="none"><g class="pm-vec"><path d="'+bmOutlineAt(BMOX)+'" fill="none" stroke="'+(BM.bar?BMRIM:BMEDGE)+'" stroke-opacity="'+BMEDGEA+'" '
+  +'stroke-width="'+(BM.bar?BMRIMW:BMEDGEW)+'" vector-effect="non-scaling-stroke" pointer-events="none"/></g></svg>')+'</svg>'
   /* the overlays, over the svg so a circle takes its own press, and
      pointer-events none on the row so its gaps still reach the figure. The
      overlays in the upper left and the Mark controls in the upper right, one
@@ -96371,7 +96376,7 @@ function bmDrawWell(g,ox,m,u){
 /* the lines under the nodes: the vessel of Flow, and the channels layer's spine and nadis. The meridians are drawn
    before these (bmDrawMers) */
 function bmDrawFlow(g,vs){
- if(!BM.body)return;
+ if(!BM.bar)return;
  var twin=bmTwin(), v=twin?vs[0]:(BM.face==='back'?1:0), ox=50+bmVX(v);
  bmTf(g);
  var L=BM.r&&!BM.r.unread&&bmSeatCol();
@@ -98003,7 +98008,11 @@ T.A=T.Rm-RHOMIN;T.wch=.1*T.Rm/1.12;
   this.osc=charOscillation(this.unread?0:this.vit);this.oscPh=this.acc('osc',this.osc.rate);
   spineNow(this);seatState(this);buildH(this);viewState(this);buildCM(this);buildDM(this);
   if(this.ov.heat)drawHeat(this);
-  drawBody(this);
+  /* NOTHING TO DRAW, NOTHING DRAWN, 26 December. A lens that draws its own torus (ext) with the cloud and the
+     heat map off leaves this canvas empty, and every frame still walked every point of the body and blurred the
+     empty picture. The phase the lens breathes on is counted above. */
+  var blank=this.ext&&!this.ov.cloud&&!this.ov.heat;
+  if(!blank)drawBody(this);
   /* AVATAR ROUND 3, 22 December: a host that draws the torus itself (the Avatar lens, AVX in ui/avstagefx.js) sets sc.ext, and the
      scene keeps its state and draws no torus of its own. The Character page is as it was. */
   if(this.ov.torus&&!this.ext){
@@ -98015,7 +98024,7 @@ T.A=T.Rm-RHOMIN;T.wch=.1*T.Rm/1.12;
   else{this.leakPos={};this.mem.DB.reset();if(this.flow){this.flow.n=0;this.flow.segs=0;this.flow.arrows=0;}}
   if(this.ov.cloud)drawAddrs(this);
   g.globalAlpha=1;
-  if(this.qk>.4)this.bloom();
+  if(this.qk>.4&&!blank)this.bloom();
   overlayTorus(this);
   if(this.sel>=0&&this.anchor&&this.threadFrom)this.thread();
   g.globalCompositeOperation='source-over';g.globalAlpha=1;};
@@ -116345,7 +116354,6 @@ function avFigMount(st,light){
     ground and takes the layers off, and only the points are drawn at full
     strength, because only they are that date. The team's pick, open. */
  var at=(typeof avhStage==='function')?avhStage(st):st;
- avBadges(slot);
  el.classList.toggle('was',!!at.past);
  el.querySelector('.avf-pts').innerHTML=avFigPts(at);
  if(light)return;
@@ -116354,86 +116362,6 @@ function avFigMount(st,light){
  if(typeof BMVIEW!=='undefined'&&BMVIEW.avfig)BMVIEW.avfig.on.masks=(!at.past&&avFigWant().indexOf('masks')>=0)?1:0;
  if(typeof bmRender==='function')bmRender(st.r,el.querySelector('#avfig'));
  avFigScene(st);}
-/* ---------------- the seven becoming badges, 26 December ----------------
-   His words: "we need 7 icons to the right of the characters. So the body goes
-   left. And then we have 7 icons of becoming on the right. It's like the
-   visible achievement badges."
-
-   THE BADGES ARE THE ACHIEVEMENTS PAGE'S OWN: its rows (achRows), its seat
-   (achBandOf), its pictures (BADGEART.tile) and its ring (achRing). One a
-   seat: the highest the person has earned there, a seal over a teacher over a
-   feeling over a mark, lit in the seat's colour; with none earned, the seat's
-   next one in that page's own order, dim. No number and no sentence: the name
-   is the badge's label. A press picks the seat, as its point does.
-
-   BESIDE THE FIGURE over 720 px, crown to root down its height, the figure
-   moved left to 36 percent of the stage and each badge tied to its point by
-   the Body's pill line. 720 px and under, one row under the figure. */
-var AVBG_RANK={seal:3, station:2, fetter:1, mark:0}, AVBG_MAX=84;
-function avBadgePick(rows,b){
- var L=rows.filter(function(t){return t.id!=='seal:all'&&BADGEART.has(t.id)&&achBandOf(t)===b;});
- var at=function(t){return t.kind==='station'?POLE_UNLOCK[t.id.slice(6)]:rows.indexOf(t);};
- var won=L.filter(function(t){return t.state==='earned';}).sort(function(x,y){return AVBG_RANK[x.kind]-AVBG_RANK[y.kind]||at(x)-at(y);});
- if(won.length)return won[won.length-1];
- var next=L.slice().sort(function(x,y){return (x.state!=='active')-(y.state!=='active')||ACH_KIND_ORDER[x.kind]-ACH_KIND_ORDER[y.kind]||at(x)-at(y);});
- return next[0]||null;}
-function avBadges(slot){
- var half=slot.closest('.avs-fighalf'); if(!half||typeof BADGEART==='undefined')return;
- var old=half.querySelector('.avbg'); if(old)old.remove();
- var rows=achRows(); if(!rows.length)return;
- achBanCss();
- var box=document.createElement('div'); box.className='avbg';
- var P=BANDS.slice().reverse().map(function(b){return {b:b,t:avBadgePick(rows,b)};}).filter(function(x){return x.t;});
- box.innerHTML='<svg class="avbg-l" aria-hidden="true">'+P.map(function(x){
-   return '<polyline data-avbl="'+esc(x.b)+'" style="stroke:'+seatCol(x.b)+'"/>';}).join('')+'</svg>'
-  +P.map(function(x){var t=x.t,nm=BADGEART.name(t.id),won=t.state==='earned';
-   return '<button type="button" class="avbg-b" data-avbadge="'+esc(x.b)+'" data-id="'+esc(t.id)+'" data-state="'+t.state+'"'
-    +' aria-pressed="'+(AV.seat===x.b&&!AV.whole)+'" aria-label="'+esc(nm)+'" data-tip-t="'+esc(nm)+'" style="--c:'+seatCol(x.b)+'">'
-    +'<span class="avbg-o">'+achRing(Object.assign({},t,{level:won?t.level:0}))+'<canvas class="avbg-pic" aria-hidden="true"></canvas></span></button>';}).join('');
- half.appendChild(box);
- box.querySelectorAll('.avbg-b').forEach(function(btn){
-  btn.onclick=function(){var b=btn.getAttribute('data-avbadge');
-   avPickSeat(AV_OF[b].k);
-   var f=document.querySelector('#avbody [data-avbadge="'+b+'"]'); if(f)f.focus();};});
- avBadgePlace();}
-/* where the figure, its Quest door and the badges stand. Read off the stage, so it follows every paint and resize */
-function avBadgePlace(){
- var box=document.querySelector('#avbody .avbg'), st=document.getElementById('stage'); if(!box||!st)return;
- var half=box.parentNode, fig=half.querySelector('.avb-fig'), door=document.querySelector('#avbody .qst-door');
- var sr=st.getBoundingClientRect(); if(!fig||!sr.width)return;
- var narrow=window.innerWidth<=720, btns=box.querySelectorAll('.avbg-b'), d;
- fig.style.left=''; fig.style.maxWidth=''; if(door)door.style.left='';
- if(narrow)d=40;
- var fr=fig.getBoundingClientRect();
- if(!narrow){
-  /* a figure taller than the stage would put the root badge under its edge: it is held to what shows, over the door */
-  var up=document.getElementById('avbody').parentNode.scrollTop||0, top0=fr.top+up;
-  if(top0+fr.height>sr.bottom){fig.style.maxWidth=Math.max(240,Math.floor((sr.bottom-top0-62)*.75))+'px';fr=fig.getBoundingClientRect();}
-  fig.style.left=Math.round(sr.left+sr.width*.36-(fr.left+fr.width/2))+'px'; fr=fig.getBoundingClientRect();
-  if(door){var dr=door.getBoundingClientRect(); door.style.left=Math.round(door.offsetLeft+fr.left+fr.width/2-(dr.left+dr.width/2))+'px';}}
- var hr=half.getBoundingClientRect(), H=fr.height, W=fr.width;
- /* the figure's own heights in the well, bmOneTop's sum in px */
- var yOf=function(y){return H/2+(H-BM_FIT_PAD)*(y-BM_FIT_Y)/BM_FIT_H;};
- var top=yOf(2.04), step=(yOf(AV_FEET_W)-top)/7, bx=Math.min(sr.width*.30, sr.right-(fr.left+W/2)-AVBG_MAX/2-12);
- if(!narrow){d=Math.max(44,Math.min(AVBG_MAX,Math.floor(step-6)));
-  /* and clear of a tool that stands to the figure's right (Observer, on a new record) */
-  Array.prototype.forEach.call(document.querySelectorAll('#stage .ftl'),function(e){var q=e.getBoundingClientRect();
-   if(q.width&&q.left>fr.left+W/2)bx=Math.max(bx,q.right+10+d/2-(fr.left+W/2));});}
- box.classList.toggle('row',narrow);
- var x0=fr.left-hr.left+W/2, y0=fr.top-hr.top;
- var svg=box.querySelector('.avbg-l');
- Array.prototype.forEach.call(btns,function(btn,i){
-  var b=btn.getAttribute('data-avbadge'), c=btn.querySelector('.avbg-pic'), by=y0+top+(i+.5)*step;
-  btn.style.cssText='--c:'+seatCol(b)+(narrow?'':';left:'+Math.round(x0+bx-d/2)+'px;top:'+Math.round(by-d/2)+'px;width:'+d+'px;height:'+d+'px');
-  var pic=narrow?d-4:d-12;
-  if(c.getAttribute('data-d')!==String(pic)){
-   var t=achRows().filter(function(r){return r.id===btn.getAttribute('data-id');})[0];
-   if(t){c.setAttribute('data-d',pic); c.style.width=c.style.height=pic+'px';
-    var won=t.state==='earned';
-    BADGEART.tile(c,t.id,won?(t.level||5):0,won?'lit':achPicState(t),null);}}
-  var line=svg.querySelector('[data-avbl="'+b+'"]'), yp=PMBANDS.filter(function(p){return p.b===b;})[0];
-  if(line&&yp){var py=y0+yOf(yp.yp), ex=x0+bx-d/2;
-   line.setAttribute('points',narrow?'':[ex-2,by,ex-24,py,x0+7,py].map(function(v){return Math.round(v)+.5;}).join(' '));}});}
 /* THE LAYERS ARE CHCLOUD'S SCENE, the Character page's torus of round PE,
    built at 5dcb45d8 and still on main. What is taken from it, and what is
    not, is in the commit: the scene, its torus, its point cloud body, its
@@ -117404,20 +117332,6 @@ var AV_CSS=[
  '.avb-fig{position:relative;width:100%;max-width:min(100%,calc((100vh - 230px)*.75));aspect-ratio:3/4}',
  '.avb-fig .avh-figslot{position:absolute;inset:0}',
  '.avb-fig .avf{border-radius:0;background:transparent!important}',
- /* the seven badges, avBadges: the tokens are the stage's dark ones, on every lighting */
- '#avbody .avs-fighalf{position:relative}',
- '.avbg{position:absolute;inset:0;pointer-events:none;z-index:3}',
- '.avbg-l{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;opacity:.24}',
- '.avbg-b{position:absolute;pointer-events:auto;display:grid;place-items:center;padding:0;border:1.5px solid transparent;border-radius:50%;background:transparent;cursor:pointer;--edge-2:rgba(239,237,232,.2)}',
- '.avbg-b[data-state="earned"]{border-color:var(--c)}',
- '.avbg-b[aria-pressed="true"]{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 40%,transparent)}',
- '.avbg-b:focus-visible{outline:2px solid var(--tw-line-efede8,#EFEDE8);outline-offset:2px}',
- '.avbg-o{position:relative;display:grid;place-items:center;width:100%;height:100%}',
- '.avbg-pic{display:block;border-radius:50%;pointer-events:none}',
- '.avbg.row{position:static;display:flex;justify-content:center;align-items:center;gap:4px;width:100%;margin-top:4px;margin-bottom:56px;flex:0 0 auto}',
- '.avbg.row .avbg-l{display:none}',
- '.avbg.row .avbg-b{position:relative;width:44px;height:44px;flex:0 0 44px}',
- '@media (max-width:720px){#avbody .avs-fighalf{display:flex;flex-direction:column;align-items:center}#avbody .avs-fighalf .avb-fig{max-width:min(100%,calc((100vh - 420px) * .75));min-width:240px}}',
  '#avbody .avs-hd1{display:flex;justify-content:center}',
  '.avsm-save{display:flex;justify-content:center;padding-top:12px}',
  '.avsm-save .btn{display:inline-flex;align-items:center;gap:8px;min-height:var(--tap)}',
@@ -117511,11 +117425,13 @@ var AV_CSS=[
  'body.rm .avf-aura,body.quiet .avf-aura{transition:none}',
  '.avf-ov{position:absolute;inset:0;pointer-events:none}',
  '.avf-pts{position:absolute;inset:0}',
- /* CHANGED 26 December, owner ruling: "node points... need to migrate over to the avatar". The figure draws the Body's
-    own points, so a seat's ring here is only what takes the press: nothing shows until the seat is chosen or the mask
-    links to it, and then one thin ring in its colour */
- '.avf-pt{position:absolute;left:50%;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;cursor:pointer;border:1px solid transparent}',
- '.avf-pt.on{border-color:color-mix(in srgb,var(--c) 70%,transparent)}',
+ /* a point is a ring: the stroke mixes from the lens grey toward the seat's
+    colour by what has cleared (--q), the selected one takes the full colour
+    and a second, fainter ring. Dotted on a reading nobody has made. */
+ '.avf-pt{position:absolute;left:50%;transform:translate(-50%,-50%);border-radius:50%;box-sizing:border-box;cursor:pointer;'
+  +'border:1.4px solid color-mix(in srgb,var(--c) var(--q),var(--dim))}',
+ '.avf-pt.unread{border-style:dotted;border-color:var(--dim)}',
+ '.avf-pt.on{border-width:2px;border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 24%,transparent),0 0 14px 2px color-mix(in srgb,var(--c) 40%,transparent)}',
  /* the Layers ring in the ring's top right corner, and its card of three
     switches under it. Each switch is 44 pixels tall and keeps its size when
     locked (ui/lock.js greys it and puts the padlock on its corner). */
@@ -117740,6 +117656,11 @@ var AV_CSS=[
  'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:64px;pointer-events:none;background:linear-gradient(rgba(232,237,239,0),var(--tw-plate-e8edef,#E8EDEF) 50%)}',
  'html body.tab-intake #rpanel #insight .avs-more>.avs-p[data-day="action"]::after{content:"";position:absolute;left:50%;bottom:calc(100% + 14px);width:9px;height:9px;margin-left:-5px;pointer-events:none;border:solid #4B5560;border-width:0 1.6px 1.6px 0;transform:rotate(45deg)}',
  '}',
+ /* the figure's front light (#avnf, ui/avstagefx.js) stands at 6, over the
+    whole page at 5, and is blended by screen, so it washed out the words on
+    this panel's right half. While the panel is open it goes behind with the
+    rest of the light */
+ '#stage:has(.avcq) #avnf{z-index:4!important}',
  '.avq-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}',
  '.avq-row .btn{min-height:44px}',
  '.avd-one{padding:14px 16px;border-radius:var(--r-s);background:var(--sunk);border-left:3px solid var(--c)}',
@@ -139816,20 +139737,21 @@ var AVSF=(function(){
  function mount(st){
   if(K.cv&&K.cv.parentNode===st)return K.cv;
   var cv=document.createElement('canvas'); cv.id='avsf'; cv.setAttribute('aria-hidden','true');
-  cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none';
+  cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;z-index:4;pointer-events:none;mix-blend-mode:screen';
   var iq=document.getElementById('iq'); st.insertBefore(cv,iq&&iq.parentNode===st?iq:st.firstChild);
   return K.cv=cv;}
  function paint(r){
-  if(typeof avBadgePlace==='function')avBadgePlace();
   var st=stage(), wA=!!st&&on()&&(typeof avLayOn!=='function'||avLayOn('aura')), wT=!!st&&on()&&(typeof avLayOn!=='function'||avLayOn('torus'));
   if(!wA&&!wT){off();if(typeof AVX!=='undefined')AVX.note(r);return;}
   var path=st.querySelector('svg.bm-ps .pm-vec path'), m=path&&path.getScreenCTM&&path.getScreenCTM();
-  if(!path||!m||!path.getClientRects().length){
+  /* and its camera: until the overlay has its viewBox the matrix is the page's own, and a scene built on it is a
+     wrong glow for a moment and then built a second time */
+  if(!path||!m||!path.getClientRects().length||!path.ownerSVGElement.hasAttribute('viewBox')){
    /* the figure is written a moment after the page's own paint: ask again once */
    if(!K.retry){K.retry=1; requestAnimationFrame(function(){K.retry=0; paint(r);});}
    return;}
   var rd; try{rd=stageRead(r||computeSeen());}catch(e){rd=null;}
-  var cv=mount(st), sr=cv.getBoundingClientRect(), dpr=atuDpr(2);
+  var cv=mount(st), sr=st.getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
   var w=Math.round(sr.width*dpr), h=Math.round(sr.height*dpr);
   if(cv.width!==w||cv.height!==h){cv.width=w; cv.height=h;}
   if(!rd){ hideOld(false); AVX.stop(); K.last={edges:[],scale:m.a,dpr:dpr}; K.key='none'; return;}
@@ -139837,10 +139759,11 @@ var AVSF=(function(){
   edges.forEach(function(e){glow[e.k]=wmax>0?clamp((wts[e.k]||0)/wmax,0,1):0;});
   var drawA=wA&&edges.length>0;
   hideOld(drawA);
-  /* THE BANDS ARE THE ENGINE'S, THE DRAWING IS AVX'S. bands() and bandStack say how deep each seat's share is
-     (rules 326 and 327) and AVX draws one contour line at each depth. */
+  /* THE BANDS ARE THE ENGINE'S, THE DRAWING IS ROUND 3'S. bands() and bandStack still say how deep each seat's share is
+     (rules 326 and 327); the picture is no longer five concentric outlines but the iridescent edge and its volumetric
+     shells (AVX), whose light is the real auricField weights: the dominant seat radiates most. */
   K.last={edges:edges, scale:m.a, dpr:dpr, unit:UNIT, unit0:UNIT0, width:WIDTH, T:rd.bands.T, level:rd.aura.level, shares:rd.bands.shares.share.slice(), lit:rd.lit.slice(),
-   weights:wts.slice(), glow:glow, mode:'wire'};
+   weights:wts.slice(), glow:glow, mode:'E3'};
   K.key='avx';
   if(!drawA&&!wT){AVX.stop();var c0=cv.getContext('2d');c0.clearRect(0,0,cv.width,cv.height);return;}
   AVX.sync({st:st,back:cv,path:path,m:m,sr:sr,dpr:dpr,r:r||computeSeen(),rd:rd,aura:drawA,torus:wT});}
@@ -139848,34 +139771,53 @@ var AVSF=(function(){
 })();
 
 /* ============================================================
-   THE AVATAR'S FIELD AS WIRE, 26 December, his words: "The avatar kind of
-   torus field is still too aggressive. It just needs to look more
-   two-dimensional, clean wire animated and less visual effecty." One
-   namespaced module, AVX. It replaces round 3's three tilted shells, its
-   lights, bloom, echoes and the iridescent edge with its volumetric shells.
+   AVATAR ROUND 3, 22 December, owner ruling ("Yes to both"): THE TORUS AND AURA E.
+   One namespaced module, AVX, ported from the art director's round 3
+   prototype (av_field_ad/proto.html, torus3 and E3) onto the real figure and
+   the real engine. It replaces batch B's seven flat rings and the five
+   concentric aura bands.
 
-   ENERGY. A torus seen flat from the front: seven even loops a side that
-   leave the crown and return at the feet, left and right the same curve
-   mirrored. The colour is the seven seat colours down the height, at low
-   strength. How wide the outer loop stands is the engine's torusRadiusAt,
-   averaged over the height, so a wider field still reads wider.
+   THE OWNER'S WORDS. Torus: "smoother, tessellated... animations radiating
+   out from the center top out like a torus... I don't like the kind of
+   geometric folds... I don't mind the wobbly if it just felt more like softer
+   on the edges. Like it's an echo every time it wobbles to show that a person's
+   distorted", "I want to see it tessellated, but I don't want to see the
+   tessellation. I just want to see the longitudinal lines", "There's too many
+   lines. Like remove 70% of them". Aura: "the iridescent edge... hug the
+   silhouette as if it's radiating off of it, and then we have volumetric shells
+   kind of being the echo off of that", "a little bit more detailed or softer...
+   low resolution... not expensive".
 
-   AURIC. Contour lines that follow the body's outline, one a seat band, at
-   bandStack's own depths (AVSF.bands, rules 326 and 327: the weakest
-   innermost, a seat with no data no line). A seat not lit is drawn dim. AIR
-   px of clear ground stands between the outline and the first band. Each is a
-   real path, traced off the outline's distance field, never a picture of one.
+   THE TORUS. A smooth flux surface of three nested shells over the engine's own
+   torusRadiusAt (smoothed, never faceted), drawn as meridians only, no latitude
+   rings: 32 of 96 on the outer shell (every third), 16 and 8 on the two inner
+   shells. Light pulses leave the crown, run down the outer wall, arrive at the
+   feet and rise up the spine, one loop in 6.5 / V seconds, V the engine's
+   torusField current. Since 25 December the lights are short lines along their
+   way and the soft light round them is quieter (FIELD, below). The surface wobbles with the engine's charOscAt at the
+   real Vitality, and where torusField reports turbulence the wobble, placed by
+   the real per-seat tl and pull, leaves three fading outline echoes.
 
-   ONE HAND WITH THE FIELD AND THE BODY. Flat solid colour, one weight, round
-   caps, and one short lighter dash travelling along each line: the Field's own
-   dash (PULSE_LEN), its speed curve (pulseSpeed, ui/wheel.js) and its lift
-   toward white. The speed reads the engine's torusField current V, as the
-   loop did. Reduced motion and Quiet: the lines alone, still.
+   THE AURA. Edge: a thin iridescent line at device pixels hugging the
+   silhouette, from an exact Euclidean distance field (Felzenszwalb), smoothed
+   so no stair-step shows, rim lit from the upper left, broken up lightly.
+   Shells: volumetric echoes of that edge, widening and fading outward at half
+   device resolution, with one half resolution bloom buffer and +-1.6 level
+   triangular grain against banding. The dominant seat (auricField's own, by
+   its real weights) radiates most; where the torus is distorted the edge and
+   shells echo.
 
-   BEHIND THE BODY, ALWAYS. One canvas, #avsf, under the figure, at the
-   screen's own density, drawn plain (no scaled buffer, blend, blur, glow or
-   grain), and the body's outline is cut out of it, so the field never crosses
-   the figure or its points.
+   Art gains (GAIN_*) are look only and are never shown as numbers (rule 7).
+   Every input is real engine data (rule 6): stageRead's torus and aura, the
+   Vitality r.X, the figure's own path and avFigFit.
+
+   TWO CANVASES in #stage: #avsf behind the figure (the aura, the far half of
+   the torus) and #avnf in front of it (the near half, the crown and feet
+   glows, the bloom). The loop runs only while a layer is on and the page is
+   live. Under reduced motion it draws once, still, with the path and
+   arrowheads and no light. AVX.gov is the governor: over 16.6 ms a frame it
+   caps the shells buffer at half a CSS pixel, then drops the inner torus
+   shells, before anything else the owner can see.
 
    AFTER A RELEASE THE PICTURE EASES, 25 December. The figure is the one thing a
    release changes that a person can watch, and it used to be swapped between two
@@ -139889,25 +139831,49 @@ var AVSF=(function(){
    cut as before, and under reduced motion or Quiet so is this.
    ============================================================ */
 var AVX=(function(){
- /* LOOPS a side; IN is the innermost loop's width over the outermost's; REACH is the outer half width in world units at
-    a mean radius of 1; AIR the clear px off the outline; CUT the px past the outline that the field is kept out of;
-    LIFT how far a dash is taken toward white, the Field's (ui/wheel.js, pulses) */
- var LOOPS=7, IN=.34, REACH=36, AIR=5, CUT=3, J=100, LIFT=.42;
- var LINE=.3, LIT=.8, BAND=.42, DIM=.18, BLIT=.85, BDIM=.4;
- var K={st:null,back:null,raf:0,t:0,last:0,on:false,wantA:false,wantT:false,still:false,P:null,G:null,gkey:'',
-  ms:0,flow:null,stat:{},tor:null,aur:null,
-  f:null,seen:null,was:null,ez:null};
+ var TAU=6.2831853, GAIN_REACH=3.2, GAIN_WOB=1.6, GAIN_DIST=5.5, GAIN_PULL=2.6;
+ var J=100, M=96, RMAX=36, SINT=Math.sin(.24), COST=Math.cos(.24), BUDGET=16.6;
+ var SHELLS=[{s:1,ms:3,a:1.25,lw:1.0},{s:.74,ms:6,a:.85,lw:.9},{s:.5,ms:12,a:.6,lw:.8}];
+ var K={st:null,back:null,front:null,raf:0,t:0,last:0,on:false,wantA:false,wantT:false,still:false,P:null,G:null,gkey:'',
+  gov:0,ms:0,nf:0,acc:0,flow:null,stat:{},tor:null,aur:null,ticks:0,
+  ph0:0,op0:0,seen:null,was:null,ez:null,shown:null};
  var EZ_HOLD=.4, EZ_DUR=1.2, EZ_STEP=.06;
+ /* THE ENERGY FIELD, 25 December, his words: "a little bit softer on the edges, but I like to see the lines a little bit
+    more", less of the smoky cloud, more of the lines moving their own way. Look only, the Energy layer only; the Auric
+    field and its outline are as they were. line: a meridian at rest. head, tail: a pulse, sharp ahead, long behind.
+    trail: seconds between a light's three taps. bloom, glow: the soft light. edge: [from, to, strength] by how near a
+    meridian is to the silhouette. ghost, echo: the distortion's copies. */
+ var FIELD={line:.14,head:.028,tail:.15,trail:.11,bloom:.1,glow:.3,edge:[[0,.8,1],[.8,.94,.5],[.94,2,.16]],ghost:[[.93,2,.4]],echo:[0,.3,.18,.09]};
  var clampf=function(v,a,b){return v<a?a:v>b?b:v;}, lerp=function(a,b,t){return a+(b-a)*t;};
- function rgba(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+(n>>16)+','+(n>>8&255)+','+(n&255)+','+a+')';}
- function seatHex(k){return PAL_FIELD[AVSF.ORDER[k]];}
- function lifted(h,a){var n=parseInt(h.slice(1),16);return 'rgba('+[n>>16,n>>8&255,n&255].map(function(v){return Math.round(v+(255-v)*LIFT);}).join(',')+','+a+')';}
+ var sm=function(a,b,x){x=clampf((x-a)/(b-a),0,1);return x*x*(3-2*x);};
+ function rng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+ function hexRGB(h){var n=parseInt(h.slice(1),16);return [n>>16,n>>8&255,n&255];}
+ function lift(c,k){return [c[0]+(255-c[0])*k,c[1]+(255-c[1])*k,c[2]+(255-c[2])*k];}
+ var TONE=new Float32Array(4096);for(var ti=0;ti<4096;ti++)TONE[ti]=1-Math.exp(-ti/4095*6);
+ function tone(x){return TONE[clampf(x*(4095/6)|0,0,4095)];}
+ var CL=new Float32Array(1024);for(var ci=0;ci<1024;ci++)CL[ci]=Math.cos(ci/1024*TAU);
+ function COSL(p){var f=p-Math.floor(p);return CL[(f*1024)|0];}
+ var GL=new Float32Array(2048);for(var gi=0;gi<2048;gi++){var ge=(gi-1024)/256;GL[gi]=Math.exp(-ge*ge);}
+ function gl(e){return GL[clampf((e*256+1024)|0,0,2047)];}
+ var GRAIN=1.6, DTILE=new Float32Array(65536);(function(){var r=rng(4242);for(var i=0;i<65536;i++)DTILE[i]=(r()+r()-1)*GRAIN;})();   /* triangular grain, +-1.6 levels, against banding */
+ function glowSprite(rgb,size){var c=document.createElement('canvas');c.width=c.height=size;var g=c.getContext('2d'),h=size/2,gr=g.createRadialGradient(h,h,0,h,h,h),q=[rgb[0]|0,rgb[1]|0,rgb[2]|0];
+  gr.addColorStop(0,'rgba('+q+',1)');gr.addColorStop(.18,'rgba('+q+',.55)');gr.addColorStop(.5,'rgba('+q+',.13)');gr.addColorStop(1,'rgba('+q+',0)');
+  g.fillStyle=gr;g.fillRect(0,0,size,size);return c;}
+ /* the seven seat colours, PAL_FIELD's, root first */
+ function seatCols(){return AVSF.ORDER.map(function(n){return hexRGB(PAL_FIELD[n]);});}
+ function colAtY(SC,y,out){var SY=CHAR_SEAT_Y,f=clampf((SY[0]-y)/(SY[0]-SY[6])*6,0,6),i=Math.min(5,f|0),t=f-i,a=SC[i],b=SC[i+1];
+  out[0]=lerp(a[0],b[0],t);out[1]=lerp(a[1],b[1],t);out[2]=lerp(a[2],b[2],t);return out;}
 
  /* ---------- the profile: everything real ---------- */
  function profile(r,rd){
-  var c=[null,null,null,null,null,null,null];
-  AVSF.bands(rd.bands).forEach(function(e){c[e.k]=e.c;});
-  return {rd:rd,aura:rd.aura,torus:rd.torus,vit:clampf(+(r&&r.X)||0,0,1),c:c,lit:rd.lit};}
+  var P={rd:rd,aura:rd.aura,torus:rd.torus,open:rd.open,vit:clampf(+(r&&r.X)||0,0,1),SC:seatCols()};
+  P.osc=charOscillation(P.vit);
+  P.gk=function(y,k){var q=(y-CHAR_SEAT_Y[k])/.27;return Math.exp(-.5*q*q);};
+  P.dom=Math.max(0,AVSF.ORDER.indexOf(rd.aura.dominant));
+  P.wmax=Math.max.apply(null,rd.aura.weights.concat([0]))||1;
+  P.domY=CHAR_SEAT_Y[P.dom];
+  P.echoS=clampf((rd.torus.turb||0)*2,0,1);
+  return P;}
 
  /* ---------- the ease after a release ---------- */
  /* --ease-move, (.4,0,.2,1), by bisection on x */
@@ -139939,12 +139905,11 @@ var AVX=(function(){
   P.aura=Object.assign({},B.aura,{weights:arr(A.aura.weights,B.aura.weights),level:lerp(A.aura.level,B.aura.level,g),top0:lerp(A.aura.top0,B.aura.top0,g),share:lerp(A.aura.share,B.aura.share,g)});
   P.torus=Object.assign({},B.torus);['s','bar','tl','pull'].forEach(function(n){P.torus[n]=arr(A.torus[n],B.torus[n]);});
   ['G','V','turb','reachEff'].forEach(function(n){P.torus[n]=lerp(A.torus[n],B.torus[n],g);});
-  P.vit=lerp(a.vit,b.vit,g);
-  P.c=b.c.map(function(z,i){return z==null?null:lerp(a.c[i]==null?z:a.c[i],z,q[i]);});
-  P.mix=g;P.q=q;return P;}
- /* new numbers on the standing scene. Each dash keeps its place as a share of its line, so nothing jumps */
+  P.vit=lerp(a.vit,b.vit,g);P.osc=charOscillation(P.vit);P.wmax=Math.max.apply(null,P.aura.weights.concat([0]))||1;
+  P.domY=lerp(a.domY,b.domY,g);P.echoS=lerp(a.echoS,b.echoS,g);P.mix=g;P.q=q;return P;}
+ /* new numbers on the standing scene. The speeds change too, so the clocks are offset to keep every light where it is */
  function applyP(P){
-  K.P=P;
+  var o=K.P;K.op0+=K.t*(o.osc.rate-P.osc.rate);K.ph0+=K.t*(o.torus.V-P.torus.V)/6.5;K.P=P;
   if(K.aur)K.aur.data(P);if(K.tor)K.tor.data(P);}
  function easeStep(dt){var E=K.ez;if(!E)return;E.t+=dt;var x=E.t-EZ_HOLD;if(x<=0)return;if(x>=EZ_DUR)return easeEnd();applyP(mixP(E,x));}
  function easeEnd(){var E=K.ez;if(!E)return;K.ez=null;applyP(E.b);}
@@ -139955,156 +139920,351 @@ var AVX=(function(){
   var el=AVF&&AVF.el, fr=el&&el.getBoundingClientRect();
   if(!fr||!fr.width)return null;
   var fit=avFigFit(fr.width,fr.height), G=CHAR_SEAT_Y, AB=(PMYP.root-PMYP.crown)/(G[0]-G[6]);
-  var G0={dpr:dpr,sr:sr,k:fit.k,fx:fr.left-sr.left+fit.cx,cy:fr.top-sr.top+fit.cy,feetY:fit.feetY,z:fit.k/AB,px:m.a,key:key};
-  /* the middle stands on a device pixel's middle, so a line and its mirror are the same pixels */
-  G0.cx=(Math.round((fr.left-sr.left+fit.cx)*dpr-.5)+.5)/dpr;
-  var body=new Path2D();
-  body.addPath(new Path2D(path.getAttribute('d')),new DOMMatrix([m.a,m.b,m.c,m.d,m.e-sr.left,m.f-sr.top]));
+  var G0={dpr:dpr,sr:sr,k:fit.k,cx:fr.left-sr.left+fit.cx,cy:fr.top-sr.top+fit.cy,feetY:fit.feetY,AB:AB,z:fit.k/AB};
+  /* the prototype was drawn at 4 px a world unit; sprites follow the figure, lines and the break-up follow its root */
+  G0.u=clampf(G0.z/4,.8,2.2);G0.ul=clampf(Math.sqrt(G0.z/4),.8,1.6);
+  var d=path.getAttribute('d'), body=new Path2D();
+  body.addPath(new Path2D(d),new DOMMatrix([m.a,m.b,m.c,m.d,m.e-sr.left,m.f-sr.top]));
   G0.body=body;
-  var br=path.getBoundingClientRect();
-  G0.box={left:br.left-sr.left,top:br.top-sr.top,bottom:br.bottom-sr.top,width:br.width,half:br.width/2};
-  /* where the badges stand (ui/avatarui.js): the field stops short of them, beside the figure or under it */
-  G0.right=sr.width;G0.foot=sr.height;
-  Array.prototype.forEach.call(document.querySelectorAll('#avbody .avbg-b'),function(e){var q=e.getBoundingClientRect();if(!q.width)return;
-   if(q.top>br.bottom-4)G0.foot=Math.min(G0.foot,q.top-sr.top);else G0.right=Math.min(G0.right,q.left-sr.left);});
-  return G0;}
- /* ---------- Auric: contour lines off the outline ---------- */
- /* the exact distance field, Felzenszwalb */
- function edt(inside,WW,WH){var INF=1e20,n0=Math.max(WW,WH),f=new Float64Array(n0),d=new Float64Array(n0),v=new Int32Array(n0),z=new Float64Array(n0+1),out=new Float32Array(WW*WH);
-  function run(n){var k=0,q,s;v[0]=0;z[0]=-INF;z[1]=INF;
-   for(q=1;q<n;q++){for(;;){var p=v[k];s=((f[q]+q*q)-(f[p]+p*p))/(2*q-2*p);if(s>z[k])break;k--;}
-    k++;v[k]=q;z[k]=s;z[k+1]=INF;}
-   for(k=0,q=0;q<n;q++){while(z[k+1]<q)k++;d[q]=(q-v[k])*(q-v[k])+f[v[k]];}}
+  var br=path.getBoundingClientRect(), mg=Math.ceil(AURA_R*GAIN_REACH*G0.k*1.15)+4;
+  G0.crop={x:Math.floor(br.left-sr.left-mg),y:Math.floor(br.top-sr.top-mg),w:Math.ceil(br.width+2*mg),h:Math.ceil(br.height+2*mg)};
+  G0.key=key;return G0;}
+
+ /* ---------- the exact distance field, Felzenszwalb ---------- */
+ function edt2(inside,WW,WH){var INF=1e20,n0=Math.max(WW,WH),f=new Float32Array(n0),d=new Float32Array(n0),v=new Int32Array(n0),z=new Float32Array(n0+1),out=new Float32Array(WW*WH);
+  function run(n){var k=0;v[0]=0;z[0]=-INF;z[1]=INF;
+   for(var q=1;q<n;q++){var s;while(true){var p=v[k];s=((f[q]+q*q)-(f[p]+p*p))/(2*q-2*p);if(s<=z[k]){k--;if(k<0){k=0;break;}}else break;}
+    if(k>=0&&s>z[k]){k++;v[k]=q;z[k]=s;z[k+1]=INF;}else{v[0]=q;z[0]=-INF;z[1]=INF;k=0;}}
+   k=0;for(var q2=0;q2<n;q2++){while(z[k+1]<q2)k++;var p2=v[k];d[q2]=(q2-p2)*(q2-p2)+f[p2];}}
   var x,y;
-  for(x=0;x<WW;x++){for(y=0;y<WH;y++)f[y]=inside[y*WW+x]?0:1e12;run(WH);for(y=0;y<WH;y++)out[y*WW+x]=d[y];}
+  for(x=0;x<WW;x++){for(y=0;y<WH;y++)f[y]=inside[y*WW+x]?0:INF;run(WH);for(y=0;y<WH;y++)out[y*WW+x]=d[y];}
   for(y=0;y<WH;y++){for(x=0;x<WW;x++)f[x]=out[y*WW+x];run(WW);for(x=0;x<WW;x++)out[y*WW+x]=Math.sqrt(d[x]);}
   return out;}
- /* how far every css pixel round the figure is from it. Read, never drawn */
- function field(G,pad){
-  var x0=Math.floor(G.box.left-pad),y0=Math.floor(G.box.top-pad),WW=Math.ceil(G.box.width+2*pad),WH=Math.ceil(G.box.bottom-G.box.top+2*pad);
-  var c=document.createElement('canvas');c.width=WW;c.height=WH;var g=c.getContext('2d',{willReadFrequently:true});
-  g.translate(-x0,-y0);g.fill(G.body);
-  var a=g.getImageData(0,0,WW,WH).data,ins=new Uint8Array(WW*WH),i;for(i=0;i<ins.length;i++)ins[i]=a[i*4+3]>127?1:0;
-  return {D:edt(ins,WW,WH),WW:WW,WH:WH,x0:x0,y0:y0,pad:pad};}
- /* the closed lines at distance d: marching squares, chained, then smoothed so no pixel step is left */
- function contour(F,d){
-  var D=F.D,W=F.WW,H=F.WH,pt={},nb={},x,y,out=[];
-  function at(e,ax,ay,bx,by){if(!pt[e]){var a=D[ay*W+ax],b=D[by*W+bx],t=(d-a)/(b-a);pt[e]=[ax+(bx-ax)*t+F.x0+.5,ay+(by-ay)*t+F.y0+.5];}return e;}
-  function join(a,b){(nb[a]||(nb[a]=[])).push(b);(nb[b]||(nb[b]=[])).push(a);}
-  for(y=0;y<H-1;y++)for(x=0;x<W-1;x++){
-   var i=y*W+x,m=(D[i]>d?1:0)|(D[i+1]>d?2:0)|(D[i+W+1]>d?4:0)|(D[i+W]>d?8:0);
-   if(!m||m===15)continue;
-   var E=[];
-   if((m&1)!==((m>>1)&1))E.push(at(2*i,x,y,x+1,y));
-   if(((m>>1)&1)!==((m>>2)&1))E.push(at(2*(i+1)+1,x+1,y,x+1,y+1));
-   if(((m>>2)&1)!==((m>>3)&1))E.push(at(2*(i+W),x,y+1,x+1,y+1));
-   if(((m>>3)&1)!==(m&1))E.push(at(2*i+1,x,y,x,y+1));
-   join(E[0],E[1]);if(E.length>3)join(E[2],E[3]);}
-  var seen={};
-  Object.keys(nb).forEach(function(k){
-   var cur=+k,prev=-1,line=[];
-   while(!seen[cur]){seen[cur]=1;line.push(pt[cur]);var n=nb[cur],nx=n[0]!==prev?n[0]:n[1];prev=cur;if(nx===undefined)break;cur=nx;}
-   if(line.length<40)return;
-   var N=line.length,pass,j,s;
-   for(pass=0;pass<3;pass++)line=line.map(function(p,j){var sx=0,sy=0;for(s=-2;s<=2;s++){var q=line[(j+s+N)%N];sx+=q[0];sy+=q[1];}return [sx/5,sy/5];});
-   var path=new Path2D(),L=0;path.moveTo(line[0][0],line[0][1]);
-   for(j=1;j<=N;j++){var a=line[j%N],b=line[j-1];path.lineTo(a[0],a[1]);L+=Math.hypot(a[0]-b[0],a[1]-b[1]);}
-   out.push({path:path,L:L,n:N});});
-  return out;}
- function Aura(G,P){this.G=G;this.F=null;this.data(P);}
- Aura.prototype.data=function(P){
-  var G=this.G,list=[],far=0,w=P.aura.weights,max=Math.max.apply(null,w.concat([0]));
-  /* the dominant seat is the one that glows the most (21 December): a band's strength is its real weight's */
-  P.c.forEach(function(c,k){if(c!=null){var d=AIR+c*G.px,lit=!!P.lit[k];far=Math.max(far,d);
-   list.push({k:k,d:d,lit:lit,a:lit?BAND*(.6+.6*(max>0?w[k]/max:0)):DIM,hex:seatHex(k)});}});
-  if(!this.F||this.F.pad<far+3)this.F=field(G,Math.ceil(far+10));
-  var F=this.F;
-  list.forEach(function(e){e.loops=contour(F,e.d);});
-  this.lines=list;};
- Aura.prototype.render=function(g,f){
-  var lines=this.lines;
-  lines.forEach(function(e){
-   e.loops.forEach(function(o){
-    g.setLineDash([]);g.strokeStyle=rgba(e.hex,e.a);g.stroke(o.path);
-    if(f){var lap=o.L+PULSE_LEN,at=(f[e.k]%1)*lap-PULSE_LEN;
-     g.setLineDash([PULSE_LEN,lap*2]);g.lineDashOffset=-at;g.strokeStyle=lifted(e.hex,e.lit?BLIT:BDIM);g.stroke(o.path);g.lineDashOffset=0;}});});
-  g.setLineDash([]);};
- /* each band's dash moves on by its own share of its own line */
- Aura.prototype.advance=function(f,d){this.lines.forEach(function(e){if(e.loops.length)f[e.k]+=d/(e.loops[0].L+PULSE_LEN);});};
+ /* the aura's field at work scale ws (work px per CSS px) over the body's crop */
+ function geo3(G,ws,maxU){
+  var cr=G.crop, WW=Math.ceil(cr.w*ws), WH=Math.ceil(cr.h*ws), sx=WW/cr.w, sy=WH/cr.h;
+  var oc=document.createElement('canvas');oc.width=WW;oc.height=WH;var g=oc.getContext('2d');
+  g.setTransform(sx,0,0,sy,-cr.x*sx,-cr.y*sy);g.fillStyle='#fff';g.fill(G.body);
+  var a=g.getImageData(0,0,WW,WH).data, ins=new Uint8Array(WW*WH), i;for(i=0;i<ins.length;i++)ins[i]=a[i*4+3]>127?1:0;
+  var D=edt2(ins,WW,WH);
+  for(i=0;i<D.length;i++)D[i]=D[i]>0?Math.max(.0001,D[i]-.5):0;           /* the boundary sits on the pixel edge */
+  var T=new Float32Array(D.length), x, y, pass;
+  for(pass=0;pass<2;pass++){                                              /* two [1 2 1] passes over the outside: no stair-steps */
+   for(y=0;y<WH;y++)for(x=1;x<WW-1;x++){i=y*WW+x;T[i]=ins[i]?0:(D[i-1]+2*D[i]+D[i+1])*.25;}
+   for(y=1;y<WH-1;y++)for(x=0;x<WW;x++){i=y*WW+x;D[i]=ins[i]?0:Math.max(.0001,(T[i-WW]+2*T[i]+T[i+WW])*.25);}}
+  var toFig=1/(sx*G.k), DF=new Float32Array(D.length), NX=new Float32Array(D.length), NY=new Float32Array(D.length);
+  for(y=1;y<WH-1;y++)for(x=1;x<WW-1;x++){i=y*WW+x;DF[i]=D[i]*toFig;var gx=D[i+1]-D[i-1],gy=D[i+WW]-D[i-WW],l=Math.sqrt(gx*gx+gy*gy)||1;NX[i]=gx/l;NY[i]=gy/l;}
+  var rowY=new Float32Array(WH);for(var r=0;r<WH;r++)rowY[r]=((cr.y+(r+.5)/sy)-G.cy)/G.k;
+  var RB=AURA_R*GAIN_REACH*maxU, idx=[], y0=1e9,y1=-1,x0=1e9,x1=-1;
+  for(i=0;i<D.length;i++){var df=DF[i];if(!ins[i]&&df>0&&df<RB){idx.push(i);var xx=i%WW,yy=(i/WW)|0;if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy;}}
+  return {WW:WW,WH:WH,ws:ws,sx:sx,sy:sy,DF:DF,NX:NX,NY:NY,rowY:rowY,band:Int32Array.from(idx),box:[x0,y0,x1-x0+1,y1-y0+1]};}
+ function mkWork(g){var c=document.createElement('canvas');c.width=g.WW;c.height=g.WH;var x=c.getContext('2d'),im=x.createImageData(g.WW,g.WH);return {c:c,g:x,im:im,d:im.data};}
 
- /* ---------- Energy: the flat wire torus ---------- */
- function Torus(G,P){
-  this.G=G;
-  /* the crown point and the feet point, just off the outline, and the room past each the widest loop may rise into */
-  this.yT=Math.max(10,G.box.top-6);this.yB=Math.min(G.foot-4,G.box.bottom+6);
-  this.rise=Math.max(0,Math.min(this.yT-8,G.foot-this.yB-4,(this.yB-this.yT)*.06));
-  var c=document.createElement('canvas').getContext('2d');
-  var stop=function(k){return clampf((G.cy+CHAR_SEAT_Y[k]*G.k)/G.sr.height,0,1);};
-  this.grad=[function(h){return rgba(h,LINE);},function(h){return lifted(h,LIT);}].map(function(col){
-   var gr=c.createLinearGradient(0,0,0,G.sr.height);
-   [6,5,4,3,2,1,0].forEach(function(k){gr.addColorStop(stop(k),col(seatHex(k)));});return gr;});
-  this.data(P);}
- /* what the reading sets: the outer loop's width */
+ /* per-row machinery shared by the edge and the shells */
+ function AuraCommon(geo,P,prev){
+  var a=P.aura,rows=geo.WH,w=a.weights,SC=P.SC;this.geo=geo;this.P=P;
+  this.colRow=new Float32Array(rows*3);this.boost=new Float32Array(rows);this.vert=new Float32Array(rows);this.dgr=new Float32Array(rows);
+  var yd=P.domY, top0=a.top0, k, r;
+  this.gkRow=prev?prev.gkRow:null;   /* the seats' bells depend on the figure only */
+  if(!prev){this.gkRow=new Array(rows);for(r=0;r<rows;r++){var yy=geo.rowY[r];this.gkRow[r]=[0,1,2,3,4,5,6].map(function(kk){return P.gk(yy,kk);});}}
+  for(r=0;r<rows;r++){var y=geo.rowY[r],sw=0,cr=0,cg=0,cb=0,bs=0;
+   for(k=0;k<7;k++){var g=this.gkRow[r][k],wk=w[k]*(.28+3.2*g);sw+=wk;cr+=wk*SC[k][0];cg+=wk*SC[k][1];cb+=wk*SC[k][2];bs+=(w[k]/P.wmax)*g;}
+   if(sw<1e-9){sw=1;cr=cg=cb=200;}
+   this.colRow[r*3]=cr/sw;this.colRow[r*3+1]=cg/sw;this.colRow[r*3+2]=cb/sw;
+   this.boost[r]=.72+.95*bs;
+   var t=clampf((CHAR_POLE_FEET-y)/(CHAR_POLE_FEET+.99),0,1);this.vert[r]=a.level*(top0+(1-top0)*t);
+   var q=(y-yd)/.19;this.dgr[r]=Math.exp(-.5*q*q);}
+  this.wob=prev?prev.wob:[0,1,2,3].map(function(){return new Float32Array(rows);});
+  this.tapA=[1,P.echoS*.42,P.echoS*.24,P.echoS*.12];
+  /* the inlined kernel is the engine's auraAt: held to it, kept for the gate */
+  var mx=0;for(var n=0;n<40;n++){var dl=n/40*AURA_R,y2=-1+n/20,kk2=Math.pow(1-Math.pow(dl/AURA_R,2),2),t2=clampf((CHAR_POLE_FEET-y2)/(CHAR_POLE_FEET+.99),0,1);
+   mx=Math.max(mx,Math.abs(auraAt(a,dl,y2)-a.level*kk2*(top0+(1-top0)*t2)));}
+  this.kernelErr=mx;}
+ AuraCommon.prototype.setWob=function(t){
+  var T=this.P.torus,rows=this.geo.WH,i,r,k;
+  for(i=0;i<4;i++){var arr=this.wob[i];if(i>0&&this.tapA[i]<=0)continue;
+   var tt=t-i*.17;
+   for(r=0;r<rows;r++){var dw=0;if(T.turb>0){var g=this.gkRow[r],y=this.geo.rowY[r];for(k=0;k<7;k++)dw+=T.tl[k]*g[k]*Math.sin(TAU*(.42*tt+.23*k)+3.1*y);}
+    arr[r]=T.turb*.34*dw*3.0;}}};
+
+ /* ---------- Aura E, round 3 ---------- */
+ /* the silhouette's distance field is the figure's and not the reading's, so the governor stepping down, which
+    makes a new aura on the same figure, does not measure it again */
+ function geoOf(G,ws,maxU){var m=G.memo||(G.memo={}), k=ws+'|'+maxU; return m[k]||(m[k]=geo3(G,ws,maxU));}
+ function Aura(G,P,gov){
+  this.P=P;this.G=G;var dpr=G.dpr;
+  var wsE=dpr, wsS=gov>=1?.5:Math.max(.5,dpr/2);
+  this.ge=geoOf(G,wsE,.235);this.gs=geoOf(G,wsS,1.0);
+  this.ke=new AuraCommon(this.ge,P);this.ks=new AuraCommon(this.gs,P);
+  this.we=mkWork(this.ge);this.ws=mkWork(this.gs);
+  var n=this.ge.band.length,g=this.ge,pa=new Float32Array(n),pb=new Float32Array(n),q;
+  for(q=0;q<n;q++){var i=g.band[q],x=(i%g.WW)/g.sx,y=((i/g.WW)|0)/g.sy;pa[q]=(x*.058+y*.037)/G.ul;pb[q]=(x*.021-y*.071)/G.ul+1.7;}
+  this.spa=new Float32Array(n);this.cpa=new Float32Array(n);this.spb=new Float32Array(n);this.cpb=new Float32Array(n);
+  for(q=0;q<n;q++){var a=pa[q]*TAU*.9,b=pb[q]*TAU*.8;this.spa[q]=Math.sin(a);this.cpa[q]=Math.cos(a);this.spb[q]=Math.sin(b);this.cpb[q]=Math.cos(b);}
+  this.um0=new Float32Array(this.ge.WH);
+  var cr=G.crop,bw=Math.max(8,Math.round(cr.w*dpr/2)),bh=Math.max(8,Math.round(cr.h*dpr/2));
+  this.bc=document.createElement('canvas');this.bc.width=bw;this.bc.height=bh;this.bg=this.bc.getContext('2d');
+  this.NL=512;this.Ls=new Float32Array(this.NL);this.Lk=new Float32Array(this.NL);this.Lr=new Float32Array(this.NL);this.fr=0;}
+ Aura.prototype.data=function(P){this.P=P;this.ke=new AuraCommon(this.ge,P,this.ke);this.ks=new AuraCommon(this.gs,P,this.ks);};
+ Aura.prototype.render=function(back,front,t,still){
+  var P=this.P,G=this.G,NL=this.NL,UM=1.3,uS=NL/UM,share=P.aura.share,cr=G.crop,self=this,n;
+  this.ke.setWob(t);this.ks.setWob(t);this.fr++;var off=still?0:(this.fr*7919)&65535;   /* the grain moves with the frame; a still scene holds one grain */
+  for(n=0;n<NL;n++){var u=n/uS,sh=0,rp=0,s,p;
+   for(s=0;s<3;s++){var c=(t/6+s/3)%1,pos=.13+c*.78,e=(u-pos)/(.045+.07*c);sh+=Math.exp(-e*e)*Math.pow(1-c,1.35);}
+   for(p=0;p<2;p++){var c2=((t/3.6)+p*.5)%1,e2=(u-c2*1.05)/.075;rp+=Math.exp(-e2*e2)*Math.pow(1-c2,1.25);}
+   var q=1-u*u;this.Ls[n]=sh;this.Lk[n]=u<1?q*q:0;this.Lr[n]=rp;}
+  var Lk=this.Lk,Ls=this.Ls,Lr=this.Lr;
+  function kL(u){var i=u*uS;return i<0?Lk[0]:i>=NL-1?0:Lk[i|0];}
+  function sL(u){var i=u*uS;return i<0?Ls[0]:i>=NL-1?0:Ls[i|0];}
+  /* the shell layer, half device resolution */
+  {var k=this.ks,Gs=this.gs,w=this.ws,d=w.d,band=Gs.band,DF=Gs.DF,WW=Gs.WW,AR=AURA_R*GAIN_REACH,rpk=.35+1.7*share;
+   for(n=0;n<band.length;n++){var i=band[n],r=(i/WW)|0,u0=DF[i]/AR,A=0,shv=0;
+    for(var tp=0;tp<4;tp++){var ta=k.tapA[tp];if(ta<=0)continue;var wb=k.wob[tp][r];A+=ta*kL(u0-wb);shv+=ta*sL(u0-wb*.6);}
+    var ri=u0*uS,dr=(ri<NL-1?Lr[ri|0]:0)*k.dgr[r]*rpk;
+    var va=.52*(A*.20+shv*.8+dr*.55*A)*k.boost[r]*k.vert[r];
+    var o=i*4,R=k.colRow[r*3],Gc=k.colRow[r*3+1],B=k.colRow[r*3+2],dn=DTILE[(n+off)&65535];
+    if(va<=0){d[o+3]=0;continue;}
+    var a=tone(va*1.45),hot=a*a*a*.2;
+    d[o]=clampf(R+(255-R)*hot+dn,0,255);d[o+1]=clampf(Gc+(255-Gc)*hot+dn,0,255);d[o+2]=clampf(B+(255-B)*hot+dn,0,255);d[o+3]=clampf(a*236+dn*.7,0,255);}
+   w.g.putImageData(w.im,0,0);}
+  /* the edge layer, device pixels */
+  {var ke=this.ke,Ge=this.ge,we=this.we,de=we.d,bandE=Ge.band,DFe=Ge.DF,WWe=Ge.WW,ARe=AURA_R*GAIN_REACH,NX=Ge.NX,NY=Ge.NY,spa=this.spa,cpa=this.cpa,spb=this.spb,cpb=this.cpb,LX=-.52,LY=-.85;
+   var tc1=Math.cos(t*.35),ts1=Math.sin(t*.35),tc2=Math.cos(t*.27),ts2=Math.sin(t*.27),um0r=this.um0,tp0=t*.045,r2;
+   for(r2=0;r2<Ge.WH;r2++)um0r[r2]=.075+.012*Math.sin(TAU*(t/8+Ge.rowY[r2]*.7));
+   for(n=0;n<bandE.length;n++){var i2=bandE[n],rr=(i2/WWe)|0,uu=DFe[i2]/ARe,y=Ge.rowY[rr],nx=NX[i2],ny=NY[i2];
+    var R2=ke.colRow[rr*3]/255,G2=ke.colRow[rr*3+1]/255,B2=ke.colRow[rr*3+2]/255,V=ke.vert[rr],Bo=ke.boost[rr];
+    var nz=.5+.25*(spa[n]*tc1+cpa[n]*ts1)+.25*(spb[n]*tc2-cpb[n]*ts2),brk=.55+.45*sm(.18,.78,nz);
+    var um0=um0r[rr],sg=.036*(.75+.5*nz),isg=1/sg,s0=0,s1=0,s2=0,rim=0;
+    for(var tq=0;tq<4;tq++){var tA=ke.tapA[tq];if(tA<=0)continue;var um=um0+ke.wob[tq][rr]*.55;
+     s0+=tA*gl((uu-(um-.016))*isg);s1+=tA*gl((uu-um)*isg);s2+=tA*gl((uu-(um+.016))*isg);rim+=tA*gl((uu-(um+sg*1.05))*isg*2);}
+    var lit=clampf(nx*LX+ny*LY,0,1),ph=1.9*uu+.55*y+.5*(nx*.8+ny*.3)+tp0;
+    var fr=.5+.5*COSL(ph),fg=.5+.5*COSL(ph+.333),fb=.5+.5*COSL(ph+.667);
+    var mi=.44,cw=1.3*brk,rk=rim*(.22+.95*lit)*.8;
+    var pr=V*Bo*cw*(s0*(R2*(1-mi)+fr*mi)+rk),pg=V*Bo*cw*(s1*(G2*(1-mi)+fg*mi)+rk),pb2=V*Bo*cw*(s2*(B2*(1-mi)+fb*mi)+rk);
+    var o2=i2*4,mm=Math.max(pr,pg,pb2),dn2=DTILE[(n*3+off)&65535];
+    if(mm<=0){de[o2+3]=0;continue;}
+    var a2=tone(mm*1.45);
+    de[o2]=clampf(pr/mm*255+dn2,0,255);de[o2+1]=clampf(pg/mm*255+dn2,0,255);de[o2+2]=clampf(pb2/mm*255+dn2,0,255);de[o2+3]=clampf(a2*238+dn2*.7,0,255);}
+   var bx=Ge.box;we.g.putImageData(we.im,0,0,bx[0],bx[1],bx[2],bx[3]);}
+  /* compose */
+  back.globalCompositeOperation='lighter';back.imageSmoothingEnabled=true;back.imageSmoothingQuality='high';
+  var breath=.93+.07*Math.sin(TAU*((t*P.osc.rate+K.op0)*.5)),bS=this.gs.box,bE=this.ge.box;
+  back.globalAlpha=breath;
+  back.drawImage(this.ws.c,bS[0],bS[1],bS[2],bS[3],cr.x+bS[0]/this.gs.sx,cr.y+bS[1]/this.gs.sy,bS[2]/this.gs.sx,bS[3]/this.gs.sy);
+  back.drawImage(this.we.c,bE[0],bE[1],bE[2],bE[3],cr.x+bE[0]/this.ge.sx,cr.y+bE[1]/this.ge.sy,bE[2]/this.ge.sx,bE[3]/this.ge.sy);
+  back.globalAlpha=1;
+  /* one half device resolution bloom buffer of the lit edge, smoothed on the way up */
+  var b=this.bg,bw=this.bc.width,bh=this.bc.height;b.globalCompositeOperation='source-over';b.clearRect(0,0,bw,bh);
+  b.drawImage(this.we.c,bE[0],bE[1],bE[2],bE[3],bE[0]/this.ge.WW*bw,bE[1]/this.ge.WH*bh,bE[2]/this.ge.WW*bw,bE[3]/this.ge.WH*bh);
+  front.globalCompositeOperation='lighter';front.imageSmoothingEnabled=true;front.imageSmoothingQuality='high';
+  front.globalAlpha=.6;front.drawImage(this.bc,cr.x,cr.y,cr.w,cr.h);front.globalAlpha=1;
+  this.stat={band:this.ge.band.length,shellBand:this.gs.band.length,wsE:this.ge.ws,wsS:this.gs.ws};};
+
+ /* ---------- the torus, round 3 ---------- */
+ function Torus(G,P,gov){
+  this.G=G;var SC=P.SC,u=G.u,j;
+  var yt=-1.34, yb=G.feetY+3.59/G.AB, ym=(yt+yb)/2, h=(yb-yt)/2;
+  this.Y=new Float32Array(J);this.R0=new Float32Array(J);this.RB=new Float32Array(J);this.cl=new Array(J);
+  for(j=0;j<J;j++){var y=yt+(yb-yt)*j/(J-1);this.Y[j]=y;this.RB[j]=Math.sqrt(Math.max(0,1-Math.pow((y-ym)/h,2)));this.cl[j]=colAtY(SC,y,[0,0,0]);}
+  this.RMAXPX=RMAX*G.z;
+  this.data(P);
+  this.gj=Array.prototype.map.call(this.Y,function(y){return [0,1,2,3,4,5,6].map(function(k){return P.gk(y,k);});});
+  this.nsh=gov>=2?1:SHELLS.length;
+  this.PX=[];this.PY=[];for(j=0;j<SHELLS.length;j++){this.PX.push(new Float32Array(M*J));this.PY.push(new Float32Array(M*J));}
+  this.mcos=new Float32Array(M);this.msin=new Float32Array(M);this.theta=new Float32Array(M);for(j=0;j<M;j++)this.theta[j]=j/M*TAU;
+  this.ml=new Int16Array(M);this.ca=new Float32Array(M);this.sa=new Float32Array(M);this.c2=new Float32Array(M);this.s2=new Float32Array(M);
+  this.vec=[];for(j=0;j<28;j++){var yy=lerp(-1.3,1.2,j/27),vc=lift(colAtY(SC,yy,[0,0,0]),.38);this.vec.push('rgb('+(vc[0]|0)+','+(vc[1]|0)+','+(vc[2]|0)+')');}
+  this.glC=glowSprite(lift(SC[6],.4),64);this.glF=glowSprite(lift(SC[0],.4),64);
+  var r=rng(11);this.parts=[];for(j=0;j<240;j++)this.parts.push({th:r()*TAU,sh:.35+r()*.65,ph:r(),sp:.85+r()*.3,sz:.6+r()*.9,z:r()});
+  this.fit([P]);
+  this.SH=SHELLS.map(function(s){return {s:s.s,ms:s.ms,a:s.a,lw:s.lw};});
+  this.po={x:0,y:0,front:true,u:0,axis:false,yy:0};this.cnt=[0,0,0];this.rings=0;this.arrows=0;}
+ /* what the reading sets: the wall's radius at every height and the speed of the loop */
  Torus.prototype.data=function(P){
-  var G=this.G,T=P.torus,sum=0,j,i,yT=this.yT,yB=this.yB,h=yB-yT;this.P=P;
-  for(j=0;j<J;j++)sum+=torusRadiusAt(T,lerp(-1.3,G.feetY,j/(J-1)));
-  var W=Math.min(Math.max(sum/J*REACH*G.z,G.box.half*1.15),G.cx-12,G.right-G.cx-10);this.W=W;
-  this.loops=[];
-  for(i=0;i<LOOPS;i++){
-   var w=W*lerp(IN,1,i/(LOOPS-1)), over=Math.sqrt(this.rise*(i+1)/LOOPS*h/.75);
-   /* a cubic reaches three quarters of its handles, so the handles stand 4/3 of the width out */
-   var c=[[0,yT],[w*4/3,yT-over],[w*4/3,yB+over],[0,yB]],pts=[],L=0;
-   for(j=0;j<=120;j++){var t=j/120,u=1-t,b=[u*u*u,3*u*u*t,3*u*t*t,t*t*t];
-    var x=b[0]*c[0][0]+b[1]*c[1][0]+b[2]*c[2][0]+b[3]*c[3][0], y=b[0]*c[0][1]+b[1]*c[1][1]+b[2]*c[2][1]+b[3]*c[3][1];
-    if(j)L+=Math.hypot(x-pts[j-1][0],y-pts[j-1][1]);pts.push([x,y]);}
-   var paths=[-1,1].map(function(s){var p=new Path2D();p.moveTo(G.cx,yT);
-    p.bezierCurveTo(G.cx+s*c[1][0],c[1][1],G.cx+s*c[2][0],c[2][1],G.cx,yB);return p;});
-   this.loops.push({w:w,pts:pts,L:L,paths:paths});}};
- /* where each loop's dash starts, px along the line from the crown: the two sides of a loop share it */
- Torus.prototype.heads=function(f){return this.loops.map(function(o,i){return (f[i]%1)*(o.L+PULSE_LEN)-PULSE_LEN;});};
- Torus.prototype.advance=function(f,d){this.loops.forEach(function(o,i){f[i]+=d/(o.L+PULSE_LEN);});};
- Torus.prototype.render=function(g,f){
-  var heads=f?this.heads(f):null,grad=this.grad;
-  this.loops.forEach(function(o,i){
-   for(var s=0;s<2;s++){
-    g.setLineDash([]);g.strokeStyle=grad[0];g.stroke(o.paths[s]);
-    if(heads){g.setLineDash([PULSE_LEN,o.L*2]);g.lineDashOffset=-heads[i];g.strokeStyle=grad[1];g.stroke(o.paths[s]);g.lineDashOffset=0;}}});
-  g.setLineDash([]);};
+  var T=P.torus,sh=new Float32Array(J),j,p;this.P=P;this.T=T;this.PER=6.5/T.V;
+  for(j=0;j<J;j++)sh[j]=torusRadiusAt(T,this.Y[j]);
+  for(p=0;p<4;p++){var c=sh.slice();for(j=1;j<J-1;j++)sh[j]=(c[j-1]+2*c[j]+c[j+1])/4;}   /* no folds: smoothed, never faceted */
+  for(j=0;j<J;j++)this.R0[j]=this.RB[j]*sh[j]*this.RMAXPX;};
+ /* the layer the lines are drawn on: the torus's own box, never the whole stage. The box is what the surface can reach, for every
+    reading in L: the widest radius, the breath, the distortion's wobble and its lateral pull */
+ Torus.prototype.fit=function(L){
+  var G=this.G,self=this,P0=this.P,wpx=0,yt=this.Y[0],yb=this.Y[J-1];
+  L.forEach(function(P){self.data(P);var T=P.torus,mR=0,sp=0,j;for(j=0;j<J;j++)if(self.R0[j]>mR)mR=self.R0[j];for(j=0;j<7;j++)sp+=Math.abs(T.pull[j]||0);
+   wpx=Math.max(wpx,Math.ceil(mR*(1.22+.9*(T.turb||0))+GAIN_PULL*self.RMAXPX*.16*Math.min(1.5,sp)+40));});
+  this.data(P0);
+  var top=G.cy+yt*G.k*COST-70, bot=G.cy+yb*G.k*COST+70;
+  this.box={x:Math.floor(G.cx-wpx),y:Math.floor(top),w:wpx*2,h:Math.ceil(bot-top)};
+  var dp=Math.min(G.dpr,1.5);this.dp=dp;
+  this.L=document.createElement('canvas');this.L.width=Math.round(this.box.w*dp);this.L.height=Math.round(this.box.h*dp);this.lg=this.L.getContext('2d');
+  this.S1=document.createElement('canvas');this.S1.width=Math.ceil(this.box.w/(4*G.u));this.S1.height=Math.ceil(this.box.h/(4*G.u));this.s1=this.S1.getContext('2d');};
+ /* the surface at time t: the engine's own breath (real Vitality) plus the distortion where tl says so */
+ Torus.prototype.fill=function(t,scale,mstep,idxS,edge){
+  var P=this.P,T=this.T,G=this.G,o=P.osc,ph=o.rate*t+K.op0,psi=.16*Math.sin(TAU*t/14),m,mi,j,k;
+  var cx=G.cx,cy=G.cy,kk=G.k,dist=T.turb>0,mc=this.mcos,ms=this.msin,ml=this.ml,mn=0;
+  for(m=0;m<M;m++){var th=this.theta[m]+psi;mc[m]=Math.cos(th);ms[m]=Math.sin(th);}
+  for(m=0;m<M;m+=mstep){if(edge&&Math.abs(mc[m])<.92)continue;ml[mn++]=m;}
+  var PX=this.PX[idxS],PY=this.PY[idxS],sc=SHELLS[idxS].s*scale,ca=this.ca,sa=this.sa,c2=this.c2,s2=this.s2;
+  for(mi=0;mi<mn;mi++){m=ml[mi];var az=this.theta[m];ca[m]=Math.cos(az);sa[m]=Math.sin(az);c2[m]=Math.cos(2*az);s2[m]=Math.sin(2*az);}
+  var br=Math.sin(ph*TAU),amp=o.amp*GAIN_WOB,wave=o.wave,RM=this.RMAXPX;
+  for(j=0;j<J;j++){
+   var y=this.Y[j],gj=this.gj[j],pull=0,S=0,C=0;
+   var B=(ph+y/o.len)*TAU,sB=Math.sin(B),cB=Math.cos(B);
+   var jit=0;if(T.turb>0)jit=T.turb*.5*Math.sin(TAU*(ph*2.618+y*2.3))*Math.sin(TAU*(ph*1.618-y*3.7));
+   var w0=1+amp*((1-wave)*br+jit);
+   if(dist){for(k=0;k<7;k++){var gk=gj[k];pull+=T.pull[k]*gk*Math.sin(TAU*(.27*t+.31*k));var a=T.tl[k]*gk,A=TAU*(.42*t+.23*k)+3.2*y;S+=a*Math.sin(A);C+=a*Math.cos(A);}
+    pull*=GAIN_PULL*RM*.16;}
+   var dk=dist?T.turb*CHAR_OSC_AMP1*GAIN_DIST:0,px0=pull*Math.min(1,this.R0[j]/(RM*.3)),yy=cy+y*kk*COST,R0=this.R0[j]*sc;
+   for(mi=0;mi<mn;mi++){m=ml[mi];
+    var w=w0+amp*wave*(sB*ca[m]-cB*sa[m]);
+    if(dist)w+=dk*(S*c2[m]+C*s2[m]);
+    var r=R0*w,X=r*mc[m],Z=r*ms[m];
+    PX[m*J+j]=cx+X+px0;PY[m*J+j]=yy+Z*SINT;}}
+  return mn;};
+ Torus.prototype.pulse=function(u,t,off){
+  var ph=(((t/this.PER+K.ph0)%1+1)%1+off)%1,s=0;
+  for(var p=0;p<3;p++){var q=(ph+p/3)%1;q=lerp(q,q*q*(3-2*q),.55);var d=(u-q)/(u>q?FIELD.head:FIELD.tail);s+=Math.exp(-d*d);}
+  return s;};
+ /* the meridians, two heights to a stroke: a pulse is eight heights wide and a colour changes over twenty, so a polyline through two
+    segments reads as the one it replaces and costs half the strokes */
+ Torus.prototype.strokeMesh=function(g,idxS,side,mstep,alphaScale,lw,t,pulses,off,ghost,still){
+  var PX=this.PX[idxS],PY=this.PY[idxS],mc=this.mcos,ms=this.msin,j,m,grp,cnt=0;
+  g.lineWidth=lw;g.lineCap='butt';
+  for(j=0;j<J-1;j+=2){
+   var two=j+2<=J-1,jm=two?j+1:j,uu=(two?j+1:j+.5)/(J-1),pl=pulses?this.pulse(uu,t,off):0,env=clampf(this.R0[jm]/this.RMAXPX*2.6+.10,.1,1);
+   var al=(ghost?1:(still?.2:(FIELD.line+.5*Math.min(1,pl))))*env*alphaScale*(1+.4*(1-uu)*(1-uu))*1.25;
+   if(al<.012)continue;
+   var c=this.cl[jm],kx=pulses?Math.min(.55,pl*.5):.25,cc=lift(c,.14+kx*.7),a0=Math.min(.5,al),bands=ghost?FIELD.ghost:FIELD.edge;
+   for(grp=0;grp<bands.length;grp++){var bd=bands[grp];
+    g.strokeStyle='rgba('+(cc[0]|0)+','+(cc[1]|0)+','+(cc[2]|0)+','+(a0*bd[2]).toFixed(3)+')';
+    g.beginPath();var any=false;
+    for(m=0;m<M;m+=mstep){var front=ms[m]>=0;if(front!==side)continue;var am=Math.abs(mc[m]);if(am<bd[0]||am>=bd[1])continue;var a=m*J+j;g.moveTo(PX[a],PY[a]);g.lineTo(PX[a+1],PY[a+1]);if(two)g.lineTo(PX[a+2],PY[a+2]);any=true;}
+    if(any)g.stroke();}}
+  return cnt;};
+ /* a light on the loop: down the wall (axis false) or up the spine (axis true). yy is figure units. */
+ Torus.prototype.partPos=function(pt,t,out){
+  var T=this.T,G=this.G,L1=.66,p=((pt.ph+(t/this.PER+K.ph0)*pt.sp)%1+1)%1,y,r;
+  if(p<L1){var u=p/L1;u=lerp(u,u*u*(3-2*u),.5);var jf=u*(J-1),j=Math.min(J-2,jf|0),f=jf-j;
+   y=lerp(this.Y[j],this.Y[j+1],f);
+   r=lerp(this.R0[j],this.R0[j+1],f)*pt.sh*(1+GAIN_WOB*(charOscAt(this.P.osc,y,this.P.osc.rate*t+K.op0,pt.th,T.turb)-1));
+   var th=pt.th+.16*Math.sin(TAU*t/14);out.x=G.cx+r*Math.cos(th);var Z=r*Math.sin(th);
+   out.y=G.cy+y*G.k*COST+Z*SINT;out.front=Z>=0;out.u=u;out.axis=false;}
+  else{var v=(p-L1)/(1-L1);v=v*v*(3-2*v);y=lerp(this.Y[J-1]-.02,this.Y[0]+.02,v);
+   var th2=pt.th*2+t*.8;r=2.4*Math.sin(th2)*(1-.4*v)*G.u;out.x=G.cx+r;out.y=G.cy+y*G.k*COST;out.front=true;out.u=1-v;out.axis=true;}
+  out.yy=y;out.p=p;return out;};
+/* every light's three trailing taps, computed once a frame and drawn in both passes */
+ Torus.prototype.taps=function(t){
+  var n=this.parts.length*3,q=this.po,i,tr;
+  if(!this.TX){this.TX=new Float32Array(n);this.TY=new Float32Array(n);this.TF=new Int8Array(n);this.TA=new Int8Array(n);this.TU=new Float32Array(n);this.TC=new Uint8Array(n);this.TS=new Float32Array(n);}
+  for(i=0;i<this.parts.length;i++){var pt=this.parts[i];
+   for(tr=0;tr<3;tr++){var k=i*3+tr;this.partPos(pt,t-tr*FIELD.trail,q);
+    this.TX[k]=q.x;this.TY[k]=q.y;this.TF[k]=q.front?1:0;this.TA[k]=q.axis?1:0;this.TC[k]=clampf(Math.round((q.yy+1.3)/2.5*27),0,27);
+    this.TU[k]=this.pulse(q.u,t,0);this.TS[k]=(5+8*pt.sz)*(.8+.4*pt.z);}}};
+ /* the record of the lights, what the gate reads: which channel, which height */
+ Torus.prototype.record=function(t,F){
+  var n=this.parts.length,q=this.po;
+  if(!F.y||F.y.length!==n){F.y=new Float32Array(n);F.side=new Int8Array(n);F.tv=new Float32Array(n);}
+  for(var i=0;i<n;i++){this.partPos(this.parts[i],t,q);F.y[i]=q.yy;F.side[i]=q.axis?1:-1;F.tv[i]=q.p;}
+  F.n=n;F.period=this.PER;F.rate=1/this.PER;F.V=this.T.V;F.yTop=this.Y[0]+.02;F.yBot=this.Y[J-1];F.clock=((t/this.PER+K.ph0)%1+1)%1;F.t=t;F.still=false;};
+ /* reduced motion: the path, dim, with arrowheads for the way the flow goes, and no light at all */
+ Torus.prototype.arrowsStill=function(g,side){
+  var G=this.G,PX=this.PX[0],PY=this.PY[0],mc=this.mcos,ms=this.msin,n=0,u=G.ul;
+  g.lineWidth=1.3;g.lineCap='round';
+  function head(x,y,dx,dy,al,col){var L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;var s=6*u,ca=.8,sa=.6;
+   g.strokeStyle='rgba('+(col[0]|0)+','+(col[1]|0)+','+(col[2]|0)+','+al+')';g.beginPath();
+   g.moveTo(x-s*(dx*ca-dy*sa)+dx*s*.5,y-s*(dy*ca+dx*sa)+dy*s*.5);g.lineTo(x+dx*s*.5,y+dy*s*.5);g.lineTo(x-s*(dx*ca+dy*sa)+dx*s*.5,y-s*(dy*ca-dx*sa)+dy*s*.5);g.stroke();}
+  var marks=[.18,.36,.54,.72,.9],mm=[6,30,54,78];
+  if(side){for(var a=0;a<mm.length;a++){var m=mm[a],f=ms[m]>=0;if(!f)continue;
+   for(var q=0;q<marks.length;q++){var j=Math.min(J-2,Math.round(marks[q]*(J-1))),i=m*J+j,col=lift(this.cl[j],.4);
+    head(PX[i],PY[i],PX[i+1]-PX[i],PY[i+1]-PY[i],.7,col);n++;}}
+   /* the spine: up, from under the feet to the crown */
+   var cx=G.cx;g.strokeStyle='rgba(200,215,230,.16)';g.lineWidth=1;g.beginPath();g.moveTo(cx,G.cy+this.Y[J-1]*G.k*COST);g.lineTo(cx,G.cy+this.Y[0]*G.k*COST);g.stroke();
+   for(var s=0;s<5;s++){var yy=lerp(this.Y[J-1],this.Y[0],(s+.5)/5),jj=clampf(Math.round((yy-this.Y[0])/(this.Y[J-1]-this.Y[0])*(J-1)),0,J-1);
+    head(cx,G.cy+yy*G.k*COST,0,-1,.7,lift(this.cl[jj],.4));n++;}}
+  return n;};
+ Torus.prototype.render=function(back,front,t,still){
+  var G=this.G,P=this.P,T=this.T,bx=this.box,dp=this.dp,lg=this.lg,self=this,nsh=this.nsh,i,pt;
+  for(i=0;i<nsh;i++)this.cnt[i]=this.fill(t,1,this.SH[i].ms,i);
+  for(i=nsh;i<3;i++)this.cnt[i]=0;
+  this.s1.clearRect(0,0,this.S1.width,this.S1.height);
+  if(!still)this.taps(t);
+  var u=G.u,ul=G.ul,pass=function(side,passA,dest){
+   lg.setTransform(dp,0,0,dp,-bx.x*dp,-bx.y*dp);lg.clearRect(bx.x,bx.y,bx.w,bx.h);lg.globalCompositeOperation='source-over';
+   /* the echoes first, under the live surface: where the chain is distorted the wobble leaves fading copies */
+   if(P.echoS>0&&!still){for(var e=3;e>=1;e--){var tau=.19*e,sc=1+.016*e;
+     self.fill(t-tau,sc,1,0,true);
+     lg.save();self.strokeMesh(lg,0,side,1,P.echoS*FIELD.echo[e]*passA,(1.4+e*.5)*ul,t-tau,false,0,true,false);lg.restore();}
+    self.fill(t,1,self.SH[0].ms,0);}
+   for(var s=nsh-1;s>=0;s--){var A=self.SH[s];
+    self.strokeMesh(lg,s,side,A.ms,A.a*passA,A.lw*ul,t,!still,s*.07,false,still);}
+   if(still&&side===true)self.arrows=self.arrowsStill(lg,true);
+   if(!still){
+    /* each light is a short line along its own way, faint at the tail and bright at the head: a vector, not a puff */
+    var TX=self.TX,TY=self.TY,TF=self.TF,TA=self.TA,TU=self.TU,TC=self.TC,TS=self.TS,nT=self.parts.length*3;
+    lg.lineCap='round';
+    for(var q=0;q<nT;q+=3){
+     var axis=TA[q]===1,sideOk=axis?(side===true):((TF[q]===1)===side);if(!sideOk)continue;
+     var x0=TX[q],y0=TY[q],x1=TX[q+1],y1=TY[q+1],x2=TX[q+2],y2=TY[q+2];
+     if(Math.abs(x0-x2)+Math.abs(y0-y2)>220*u)continue;   /* a light that has just gone round the loop has no line yet */
+     var edgeK=axis?1:1-.6*sm(.82,1,Math.abs(x0-G.cx)/(self.RMAXPX*1.15));
+     var al=(axis?.3:1)*passA*(.55+.45*Math.min(1,TU[q]*1.5+.35))*(TF[q]===1?1:.7)*edgeK,hx=(x0+x1)/2,hy=(y0+y1)/2;
+     lg.strokeStyle=self.vec[TC[q]];lg.lineWidth=(.8+TS[q]*.07)*ul;
+     lg.globalAlpha=Math.min(.9,al*.5);lg.beginPath();lg.moveTo(x2,y2);lg.quadraticCurveTo(x1,y1,x0,y0);lg.stroke();
+     lg.globalAlpha=Math.min(.95,al*1.1);lg.beginPath();lg.moveTo(hx,hy);lg.quadraticCurveTo((hx+x0)/2,(hy+y0)/2,x0,y0);lg.stroke();}}
+   lg.globalAlpha=1;
+   /* onto the canvas: this half, and a copy into the two bloom buffers */
+   dest.globalCompositeOperation='lighter';dest.globalAlpha=1;dest.drawImage(self.L,bx.x,bx.y,bx.w,bx.h);
+   self.s1.globalCompositeOperation='lighter';self.s1.drawImage(self.L,0,0,self.S1.width,self.S1.height);};
+  pass(false,.5,back);
+  pass(true,.62,front);
+  if(!still){
+   /* the crown pours; the feet take it back. Light sits only where the pulse is */
+   var crownE=Math.min(1,this.pulse(0,t,0)*.9)+.16,feetE=Math.min(1,this.pulse(.985,t,0)*.9)+.10;
+   var cyC=G.cy+this.Y[0]*G.k*COST,cyF=G.cy+this.Y[J-1]*G.k*COST,s;
+   front.globalCompositeOperation='lighter';
+   s=(70+60*crownE)*u;front.globalAlpha=FIELD.glow*crownE;front.drawImage(this.glC,G.cx-s/2,cyC-s/2,s,s);
+   s=(60+50*feetE)*u;front.globalAlpha=FIELD.glow*.9*feetE;front.drawImage(this.glF,G.cx-s/2,cyF-s/2,s,s);}
+  /* the bloom, only from what was drawn */
+  front.globalCompositeOperation='lighter';
+  front.globalAlpha=FIELD.bloom;front.drawImage(this.S1,bx.x,bx.y,bx.w,bx.h);front.globalAlpha=1;};
 
- /* ---------- the canvas, sizing, the loop ---------- */
- function stop(){if(K.raf)cancelAnimationFrame(K.raf);K.raf=0;K.on=false;K.tor=null;K.aur=null;K.flow=null;K.gkey='';K.cov=null;K.drawn='';K.ez=null;}
- /* each line's dash, as a share of its own line. They start apart so no two march in step */
- function phases(){var f=[];for(var i=0;i<LOOPS;i++)f[i]=(i*.618)%1;return f;}
+ /* ---------- canvases, sizing, the loop ---------- */
+ function ensureCanvas(c,w,h,dpr){if(c.width!==w||c.height!==h){c.width=w;c.height=h;}}
+ function frontMount(st){
+  if(K.front&&K.front.parentNode===st)return K.front;
+  var cv=document.createElement('canvas');cv.id='avnf';cv.setAttribute('aria-hidden','true');
+  cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;z-index:6;pointer-events:none;mix-blend-mode:screen';
+  var iq=document.getElementById('iq');if(iq&&iq.parentNode===st)st.insertBefore(cv,iq.nextSibling);else st.appendChild(cv);
+  return K.front=cv;}
+ function frontOff(){if(K.front&&K.front.parentNode)K.front.parentNode.removeChild(K.front);K.front=null;}
+ function stop(){if(K.raf)cancelAnimationFrame(K.raf);K.raf=0;K.on=false;K.tor=null;K.aur=null;K.flow=null;K.gkey='';K.cov=null;K.ez=null;frontOff();}
  /* the scene is rebuilt when the figure, the stage or the reading moves */
  function build(S){
   var G=geometry(S.sr,S.path,S.m,S.dpr,S.gkey);if(!G)return false;
-  K.G=G;K.ez=null;K.P=profile(S.r,S.rd);K.gkey=S.gkey;
-  K.aur=S.aura?new Aura(G,K.P):null;
-  K.tor=S.torus?new Torus(G,K.P):null;
-  K.f=K.f||{t:phases(),a:phases()};
-  K.flow=K.flow||{n:0,still:false,loops:[],heads:[]};
+  K.G=G;K.ez=null;K.ph0=K.op0=0;K.P=profile(S.r,S.rd);K.gkey=S.gkey;
+  K.aur=S.aura?new Aura(G,K.P,K.gov):null;
+  K.tor=S.torus?new Torus(G,K.P,K.gov):null;
+  K.flow=K.flow||{y:null,n:0,still:false};
   return true;}
- /* dt seconds on: how far a dash travels, px, at the Field's speed for this current */
- function advance(dt){
-  var d=dt*pulseSpeed(clampf(K.P.torus.V,0,1));
-  if(K.tor)K.tor.advance(K.f.t,d);if(K.aur)K.aur.advance(K.f.a,d);}
- function render(still){
+ function render(t,still){
   var t0=performance.now(),G=K.G,dpr=G.dpr,sr=G.sr,w=Math.round(sr.width*dpr),h=Math.round(sr.height*dpr);
-  if(K.back.width!==w||K.back.height!==h){K.back.width=w;K.back.height=h;}
-  var g=K.back.getContext('2d');
-  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,w,h);
-  g.setTransform(dpr,0,0,dpr,0,0);g.lineWidth=1;g.lineCap='round';g.lineJoin='round';
-  if(K.aur)K.aur.render(g,still?null:K.f.a);
-  if(K.tor)K.tor.render(g,still?null:K.f.t);
-  /* the body is cut out: nothing of the field lies under the figure */
-  g.globalCompositeOperation='destination-out';g.fillStyle=g.strokeStyle='#000';g.lineWidth=2*CUT;
-  g.fill(G.body);g.stroke(G.body);g.globalCompositeOperation='source-over';
-  var F=K.flow||(K.flow={}),T=K.tor;F.still=still;F.V=K.P.torus.V;F.speed=still?0:pulseSpeed(clampf(F.V,0,1));F.dash=PULSE_LEN;F.cx=G.cx;
-  F.yTop=T?T.yT:0;F.yBot=T?T.yB:0;F.n=still||!T?0:T.loops.length*2;F.heads=still||!T?[]:T.heads(K.f.t);F.f=K.f.t.slice();
-  F.loops=T?T.loops.map(function(o){return {w:o.w,L:o.L,pts:o.pts};}):[];
-  K.ms=performance.now()-t0;
-  K.stat={ms:K.ms,aura:!!K.aur,torus:!!T,loops:T?T.loops.length*2:0,bands:K.aur?K.aur.lines.length:0,dpr:dpr};
+  ensureCanvas(K.back,w,h);ensureCanvas(K.front,w,h);
+  var b=K.back.getContext('2d'),f=K.front.getContext('2d');
+  b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,w,h);f.setTransform(1,0,0,1,0,0);f.clearRect(0,0,w,h);
+  b.setTransform(dpr,0,0,dpr,0,0);f.setTransform(dpr,0,0,dpr,0,0);
+  if(K.aur)K.aur.render(b,f,t,still);
+  if(K.tor){K.tor.render(b,f,t,still);
+   if(!still){K.tor.record(t,K.flow);}
+   else{var F=K.flow;F.n=0;F.still=true;F.arrows=K.tor.arrows;F.period=K.tor.PER;F.rate=1/K.tor.PER;F.V=K.tor.T.V;F.t=0;F.clock=0;}}
+  else if(K.flow){K.flow.n=0;}
+  K.ms=performance.now()-t0;K.nf++;
+  K.stat={ms:K.ms,gov:K.gov,aura:!!K.aur,torus:!!K.tor,meridians:K.tor?K.tor.cnt.slice():[0,0,0],rings:0,dpr:dpr,echoes:(K.tor&&K.P.echoS>0&&!still)?3:0,
+   wsE:K.aur?K.aur.ge.ws:0,wsS:K.aur?K.aur.gs.ws:0,bloom:K.aur?[K.aur.bc.width,K.aur.bc.height]:null};
   return K.ms;}
+ /* the governor: over a frame of 16.6 ms on average, cap the shells at half a CSS pixel, then drop the inner torus shells */
+ function govern(ms){
+  K.acc=K.acc*.9+ms*.1;if(K.nf<12||K.gov>=2)return;
+  if(K.acc>BUDGET){K.gov++;K.acc=0;K.nf=0;rebuild();}}
+ function rebuild(){if(!K.G)return;K.aur=K.wantA?new Aura(K.G,K.P,K.gov):null;K.tor=K.wantT?new Torus(K.G,K.P,K.gov):null;}
  function live(){return K.st&&K.st.isConnected&&K.st.getClientRects().length&&K.on;}
  function frame(ts){
   K.raf=0;if(!live())return;
@@ -140113,13 +140273,13 @@ var AVX=(function(){
   /* behind an open release nothing is drawn, 25 December: one frame for a picture not drawn yet, then a look four
      times a second for the release having closed, so every way of closing it brings the scene back */
   if(covered()){
-   if(K.cov!==K.gkey){K.cov=K.gkey;render(false);}
+   if(K.cov!==K.gkey){K.cov=K.gkey;render(K.t,false);}
    K.last=0;K.wait=setTimeout(function(){K.wait=0;if(!K.raf&&live())K.raf=requestAnimationFrame(frame);},250);return;}
   K.cov=null;
-  easeStep(clampf(gap,0,.25));K.t+=dt;advance(dt);render(false);
+  easeStep(clampf(gap,0,.25));K.t+=dt;render(K.t,false);govern(K.ms);
   K.raf=requestAnimationFrame(frame);}
  /* the gate's hand on the clock: n seconds of scene, deterministic, nothing waits on a frame */
- function step(dt){if(!K.G||!K.back)return 0;easeStep(dt);K.t+=dt;if(!K.still)advance(dt);return render(K.still);}
+ function step(dt){if(!K.G||!K.back)return 0;easeStep(dt);K.t+=dt;return render(K.still?0:K.t,K.still);}
  function sync(S){
   var st=S.st;K.st=st;K.wantA=S.aura;K.wantT=S.torus;
   var still=(typeof rbStill==='function')&&rbStill();
@@ -140127,8 +140287,7 @@ var AVX=(function(){
   if(!still&&covered()&&K.seen&&K.seen.pid===pidNow()&&dataKey(S.r)!==K.seen.k){var hr=null;try{hr=stageRead(K.seen.r);}catch(e){}if(hr){S.r=K.seen.r;S.rd=hr;}}
   note(S.r);
   var was=K.was,rd=S.rd;if(!covered())K.was=null;
-  S.geo=[S.sr.width,S.sr.height,S.dpr,S.m.a.toFixed(4),(S.m.e-S.sr.left).toFixed(1),(S.m.f-S.sr.top).toFixed(1),S.path.getAttribute('d').length,S.aura?1:0,S.torus?1:0,still?1:0,
-   Array.prototype.map.call(document.querySelectorAll('#avbody .avbg-b'),function(e){var q=e.getBoundingClientRect();return Math.round(q.left)+','+Math.round(q.top);}).join()].join('|');
+  S.geo=[S.sr.width,S.sr.height,S.dpr,S.m.a.toFixed(4),(S.m.e-S.sr.left).toFixed(1),(S.m.f-S.sr.top).toFixed(1),S.path.getAttribute('d').length,S.aura?1:0,S.torus?1:0,still?1:0].join('|');
   S.gkey=[S.geo,rd.aura.level.toFixed(5),rd.aura.weights.map(function(v){return v.toFixed(4);}).join(),rd.torus.V.toFixed(4),rd.torus.turb.toFixed(4),rd.torus.G.toFixed(4),
    (S.r&&+S.r.X||0).toFixed(4)].join('|');
   K.back=S.back;
@@ -140138,19 +140297,20 @@ var AVX=(function(){
    else{
     if(K.G&&K.geoK===S.geo){K.gkey=S.gkey;}   /* the scene already standing carries on from where it is */
     else{if(!build(S))return;applyP(E.a);}
-    K.ez=E;K.eased=(K.eased||0)+1;}
+    if(K.tor)K.tor.fit([E.a,E.b]);K.ez=E;K.eased=(K.eased||0)+1;}
    K.geoK=S.geo;}
-  K.still=still;K.on=true;
-  if(still){if(K.drawn!==S.gkey){K.t=0;render(true);K.drawn=S.gkey;}return;}
+  frontMount(st);K.still=still;K.on=true;
+  if(still){if(K.drawn!==S.gkey){K.t=0;render(0,true);K.drawn=S.gkey;}return;}
   K.drawn=null;
   if(!K.raf){clearTimeout(K.wait);K.wait=0;K.last=0;K.raf=requestAnimationFrame(frame);}}
  return {sync:sync,stop:stop,step:step,
-  get flow(){return K.flow;},get stat(){return K.stat;},get ms(){return K.ms;},
-  get canvas(){return K.back;},get running(){return !!K.raf;},get still(){return K.still;},
+  get flow(){return K.flow;},get stat(){return K.stat;},get gov(){return K.gov;},set gov(v){if(v!==K.gov){K.gov=v;rebuild();}},get ms(){return K.ms;},
+  get canvas(){return K.front;},get back(){return K.back;},get running(){return !!K.raf;},get still(){return K.still;},
   get ease(){return K.ez?{t:K.ez.t,seats:K.ez.seats.slice(),d:K.ez.d.slice(),q:K.P.q||null}:null;},get eased(){return K.eased||0;},get P(){return K.P;},note:note,EZ:{hold:EZ_HOLD,dur:EZ_DUR,step:EZ_STEP},
-  get tor(){return K.tor;},get aur(){return K.aur;},get t(){return K.t;},get geo(){return K.G;},
-  LOOPS:LOOPS,AIR:AIR,CUT:CUT};
+  get tor(){return K.tor;},get aur(){return K.aur;},get t(){return K.t;},get geo(){return K.G;},get budget(){return BUDGET;},
+  J:J,M:M,SHELLS:SHELLS,FIELD:FIELD,GRAIN:GRAIN,GAIN_REACH:GAIN_REACH,GAIN_WOB:GAIN_WOB,GAIN_DIST:GAIN_DIST};
 })();
+
 
 try{window.__at&&window.__at('ui/avstagefx.js');}catch(e){}
 /* ============================================================
@@ -143018,7 +143178,8 @@ function coneOpen(inTab){
    b.addEventListener('click',function(e){e.stopPropagation();z[4]();});
    zg.appendChild(b);});
   hz.appendChild(zg);}
- coneZoomPaint(); coneTone();
+ /* the canvas is laid out once, below: coneZoomPaint would lay it out first for a budget not yet read */
+ CONE.zb=coneZBud(); coneZoomPaint(); coneTone();
  if(keepFocus){var kb=h.querySelector('[data-cn="'+keepFocus+'"]'); if(kb)kb.focus();}
  /* THE PANES SHARE THE STAGE WITH THE COLUMNS, and a column that opens or
     shuts changes the pane's width with no window resize to say so. The pane
@@ -143029,7 +143190,10 @@ function coneOpen(inTab){
  /* the playground's frame, the one mark on the pane that says it is one */
  if(cw)cw.classList.toggle('en-play',en);
  if(cw&&typeof ResizeObserver==='function'){
-  if(!CONE.ro)CONE.ro=new ResizeObserver(function(){if(CONE.open)atuFrame(coneLayout);});
+  /* an observer answers once as it starts watching, with the box just laid out below: only a box that moved
+     lays the canvas out again */
+  if(!CONE.ro)CONE.ro=new ResizeObserver(function(L){var t=L[L.length-1].target;
+   if(CONE.open&&t.clientWidth+'x'+t.clientHeight!==CONE.roBox){CONE.roBox=t.clientWidth+'x'+t.clientHeight;atuFrame(coneLayout);}});
   CONE.ro.observe(cw);}
  /* ONE FRAME LOOP, NOT ONE PER PRESS. Every switch repaints through here, and
     this called coneTick with the last frame it scheduled still pending, so
@@ -143067,6 +143231,7 @@ function coneOpen(inTab){
    var g=e.target.closest&&e.target.closest('[data-cl]'); if(g)clPress(g.getAttribute('data-cl'));});}}
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
  coneLayout(); coneTick();
+ CONE.roBox=cw?cw.clientWidth+'x'+cw.clientHeight:'';
  var x=document.getElementById('conex'); if(x)x.onclick=coneClose;
  /* the ladder's one control opens the builder that already exists. It does not
     write a ritual of its own: two places that can put a day on the record is
@@ -172511,13 +172676,17 @@ function fsDid(id){
  var e=ritEntryFor(p,ritToday0());
  if(!(e&&ritIsDone(e.x)))ritLog(id);
  return true;}
+/* THE FIRST ACT IS EVERY DAY, 26 December. It opened with only today's weekday
+   ticked, so the day after was empty and it came back a week later. All seven
+   are ticked and the person takes off the ones they do not want. */
+var FS_DAYS=[0,1,2,3,4,5,6];
 /* THE ONE WAY TO A STEP. story, release, act, do, or closed for the avatar.
    Each opens the page's own door and writes nothing itself. */
 function fsGo(k){
  if(!fsMine())return false;
  if(k==='story'){setTab(TAB.STORY); var t=document.getElementById('strtalk')||document.getElementById('stkey'); if(t)t.focus({preventScroll:true}); return true;}
  if(k==='release'){var w=fsText(); qpgRun(w,null,null,CQ_SIZES[0]); return !!RUN.open;}
- if(k==='act'){setTab(TAB.RITUAL); rit9PopOpen({on:[ritWd(ritToday0())]}); return true;}
+ if(k==='act'){setTab(TAB.RITUAL); rit9PopOpen({on:FS_DAYS.slice()}); return true;}   /* every day, so there is a tomorrow */
  if(k==='do'){setTab(TAB.RITUAL); FS.got=[]; FS.hello=false; return fsPlan()?(FS.pid=CURP.id,fsOpen()):true;}
  if(k==='closed'){setTab(TAB.INTAKE); avThenOpen(); return true;}   /* then and now, ui/avthen.js */
  return false;}
@@ -172612,10 +172781,10 @@ function fhRelease(){
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
  if(!ids.length)return 'Nothing on your record is open to release yet.';
  return hubStage({kind:'count',pid:CURP.id,ids:ids,text:t,hint:'',audio:false,story:e?{t:e.t}:null,thr:'',nm:(e&&hubStoryNm(e.text))||hubFeels(ids)},CQ_SIZES[0]);}
-/* one act, today. The setup in the talk asks which one and shows it before it
-   is added; the day is answered already, so nobody is asked for a week. */
+/* one act, every day. The setup in the talk asks which one and shows it before
+   it is added; the days are answered already, so nobody is asked for a week. */
 function fhAct(){
- var D=hubSetNow(); if(D.k===undefined&&D.on===undefined)HUB.rit={pid:CURP.id,D:{on:[ritWd(ritToday0())],at:''}};
+ var D=hubSetNow(); if(D.k===undefined&&D.on===undefined)HUB.rit={pid:CURP.id,D:{on:null,at:''}};
  return hubSetRit('');}
 function fhRun(a){
  var k=a.k==='quest'?'quest':fhStep(); FH.arm=null; HUB.did=undefined;
@@ -172828,12 +172997,12 @@ function avThenOpen(){
   +'<div class="atn-c"><h3 class="atn-h">Then</h3>'+a+'</div><div class="atn-c"><h3 class="atn-h">Now</h3>'+b+'</div></div>';
  /* AND THEN TOMORROW. The first turn closed on this card and nothing named a
     next step. It is the practice the reading calls for now, and one press opens
-    the Ritual page's own pop-up on it, set to tomorrow, where the time goes. */
+    the Ritual page's own pop-up on it, set to every day, where the time goes. */
  var nx=typeof ritFor==='function'&&typeof rit9PopOpen==='function'?ritFor(compute()).called:null;
  if(nx)h.insertAdjacentHTML('beforeend','<button type="button" class="btn pri atn-go" id="avthengo">Tomorrow: '+esc(nx.nm)+'</button>');
  AVT.from=document.activeElement; document.body.appendChild(h); AVT.h=h; AVT.seen=true;
  document.getElementById('avthenx').onclick=avThenClose;
- if(nx)document.getElementById('avthengo').onclick=function(){avThenClose(); setTab(TAB.RITUAL); rit9PopOpen({nm:nx.nm, kind:rit9KindOfStep(nx.k), on:[ritWd(ritToday0()+1)]});};
+ if(nx)document.getElementById('avthengo').onclick=function(){avThenClose(); setTab(TAB.RITUAL); rit9PopOpen({nm:nx.nm, kind:rit9KindOfStep(nx.k), on:FS_DAYS.slice()});};
  document.getElementById('avthenx').focus({preventScroll:true});
  addEventListener('keydown',avThenKey);
  /* it belongs to the Avatar page, so leaving the page takes it down */
@@ -178015,5 +178184,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014281235"></div>
+<div id="eof" hidden data-len="014296984"></div>
 </body></html>
