@@ -100,6 +100,9 @@ async function open(browser, w, h, plan) {
   return p;
 }
 const said = p => p.evaluate(() => window.__st.filter(s => /could not (?:speak|play)/i.test(s[0])).map(s => s[0]));
+/* 25 December, "no text popping up ever" on CQ's screen: a voice that could not
+   be heard is a mark on Talk there, and the sentence is the Journal's */
+const journal = p => p.evaluate(() => { STV.dash = true; });
 const ready = p => p.waitForFunction(() => __mic.live() && !SRC_VOICE.el && !ST_HUSH, null, { timeout: 15000 }).then(() => true, () => false);
 /* one reading line through the one voice, to its end */
 const speak = (p, line) => p.evaluate(line => new Promise(res => {
@@ -225,6 +228,7 @@ const leaks = said => said.filter(t => { const low = String(t).toLowerCase(); re
   g('TWICE · a 502 twice');
   {
     const p = await open(browser, 1600, 1000, [502, 502]);
+    await journal(p);
     const played = await speak(p, 'Still here.');
     const lines = await said(p);
     ok(played === false, 'the line did not play, and nothing claims it did (' + played + ')');
@@ -233,9 +237,20 @@ const leaks = said => said.filter(t => { const low = String(t).toLowerCase(); re
     await p.cx.close();
   }
 
+  g('BARE · a 502 twice on the CQ screen');
+  {
+    const p = await open(browser, 1600, 1000, [502, 502]);
+    const played = await speak(p, 'Still here.');
+    const lines = await said(p);
+    ok(played === false && lines.length === 0, 'no sentence is written on the CQ screen: ' + JSON.stringify(lines));
+    ok(await p.evaluate(() => { const b = document.getElementById('strtalk'); return !!b && b.classList.contains('mute') && !!b.getAttribute('title'); }), 'the mark on Talk says it could not play');
+    await p.cx.close();
+  }
+
   g('LONG · a 413');
   {
     const p = await open(browser, 1600, 1000, [413]);
+    await journal(p);
     const played = await speak(p, 'Take your time.');
     const lines = await said(p);
     ok(played === false, 'not played (' + played + ')');
@@ -247,6 +262,7 @@ const leaks = said => said.filter(t => { const low = String(t).toLowerCase(); re
   g('CAP · a 429');
   {
     const p = await open(browser, 1600, 1000, [429]);
+    await journal(p);
     const played = await speak(p, 'I am here.');
     const lines = await said(p);
     ok(played === false && p.voiced.length === 1, 'not played, one request: ' + p.voiced.length);

@@ -28,6 +28,7 @@ mouse or keyboard on the badge (ui/badgeart.js).
 - The opening's point of light goes on to sign in after five seconds with no press. His words: "Moves on by itself." The seconds count only while the page is in view. A press still plays the opening with its sound. The team's pick: a visit that moved on by itself counts as seen, so the next one gets the short opening.
 - The journal: "When I click on bank, story, hub, nothing in my center column changes." Every row in the left panel moves the middle now. A view brings the bank back from the vault, and Bank goes back to the sentences.
 - The journal: "the left and right panels make %15 wider on both sides." 323 to 371.
+- A new quest turns SeaQ's ring green (26 December, his words: "does CQ notify the user when there's a new quest? Like there's a ring turn green when a new quest has arrived"). Built: green on every page while a quest waits. The first press says it in place and asks; yes takes it, no turns it down, anything else leaves it. `tests/questring.js` holds it.
 - The Insight panel's SeaQ button starts the spoken talk where the person is: "It should not go to the story panel." CQ knows what the panel says and will discuss it. Built: the question goes to the talk AI with the panel as its notes, nothing said there is kept, an example says whose it is, and with the AI off the panel answers from its own words. The Knowledge base ring still opens the Story and is next.
 
 ## Five levels, and Liberation is the first badge picture (25 December)

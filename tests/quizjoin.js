@@ -40,6 +40,10 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
     await p.waitForFunction(() => !LOGIN.open); await p.waitForTimeout(500); };
   const at = p => p.evaluate(k => { const r = compute(); renderIntake(); return { names: PROFILES.map(x => x.name), cur: CURP.name, laws: CURP.laws, unread: r.unread, cq: r.CQ, tier: r.tier,
     intake: document.querySelector('.iqa-ht').textContent, waiting: localStorage.getItem(k), stored: localStorage.getItem(PKEY), hash: location.hash, log: MSG_LOG.map(m => m.msg) }; }, KEY);
+  /* typed the way a person types it: the password, then Enter */
+  { const p = await ctx(1600); await quiz(p); await p.click('#toapp-record'); await up(p); await p.waitForSelector('#loginmail');
+    await p.fill('#loginmail', 'a@b.co'); await p.fill('#loginpass', 'a long password 1'); await p.press('#loginpass', 'Enter');
+    ok(await p.waitForFunction(() => !LOGIN.open, null, { timeout: 15000 }).then(() => true, () => false), 'Enter in the password makes the account'); await p.context().close(); }
   for (const w of [1600, 390]) for (const door of ['another door', 'the quiz\'s own button']) {
     const p = await ctx(w), want = await quiz(p), t = door + ' at ' + w + ': ';
     if (door === 'another door') await p.goto(base + 'atuned.html'); else await p.click('#toapp-record');

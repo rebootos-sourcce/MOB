@@ -237,6 +237,7 @@ BROWSER = {
     'surgery': ('node tests/surgery.js', 20),
     'talkowner': ('node tests/talkowner.js', 20),
     'threadmark': ('node tests/threadmark.js', 20),
+    'questring': ('node tests/questring.js', 20),
     'voicecache': ('node tests/voicecache.js', 20),
     'srcthread':     ('node tests/srcthread.js', 20),
     'golden':        ('node tests/golden.js', 20),
@@ -616,6 +617,8 @@ BROWSER = {
 # first deploy run. Report only until three green runs, like every gate new
 # to CI.
     'sync':          ('node tests/sync.js', 20),
+    # No work that shows nothing, 26 December (tests/idlework.js).
+    'idlework':      ('node tests/idlework.js', 20),
 }
 # THE DAY SMOKE SET, each one mutation-tested in BREAKS so a refactor cannot
 # silently return it to report only. OVERRIDDEN, 2 December, his words: "we'll

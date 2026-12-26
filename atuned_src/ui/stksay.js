@@ -153,7 +153,7 @@ function stkSayCut(){
     focus itself, so whatever changed while this was speaking is what returns. */
  if(typeof sndHarmSync==='function')sndHarmSync();
  return true;}
-function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; STK_SAY.law=''; stkSayPaint(); }
+function stkSayIdle(){ stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; STK_SAY.law=''; STK_SAY.quest=''; stkSayPaint(); }
 /* the Journal's Talk, stopped through its own stop path, so one recogniser */
 function stkSayJournalOff(){
  if(!(ST_LISTEN||ST_WANT_LISTEN))return;
@@ -331,6 +331,7 @@ function fieldSayIsRailButton(b){
  return !!b&&b.id==='sumhello'&&typeof TAB!=='undefined'&&S.tab!==TAB.STORY;}
 function fieldSayCurrent(){
  if(STK_SAY.mode!=='field')return true;
+ if(STK_SAY.quest)return STK_SAY.quest==='said'||typeof questWaiting==='function'&&(questWaiting()||{def:{}}).def.id===STK_SAY.quest;
  if(STK_SAY.law)return S.tab===TAB.KNOW&&typeof KBX!=='undefined'&&KBX.sel===STK_SAY.law;
  var scope=STK_SAY.fscope;
  var p=typeof CURP==='undefined'?null:CURP;
@@ -347,7 +348,7 @@ function fieldSayBind(sel){
 function fieldSayHold(){
  if(STK_SAY.mode==='field'&&STK_SAY.phase!=='idle'&&
     (!fieldSayCurrent()||(STK_SAY.fsel&&stSafe()))){
-  stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; STK_SAY.law='';
+  stkSayCut(); STK_SAY.line=''; STK_SAY.mode=''; STK_SAY.fscope=null; STK_SAY.fsel=null; STK_SAY.law=''; STK_SAY.quest='';
  }}
 function fieldSayAbout(r){
  var sel=insSelNow();
@@ -528,6 +529,7 @@ function fieldSayHeard(text){
  /* their words here are read by the same check the journal's are */
  if(srcSafe(text)){ fieldSayBind(null); stkSaySpeak(CRISIS_SAY.entryNow,false,null,true); return; }
  var it=/\?/.test(text)?'':stkSayIntent(text), w=stkSayWords(text), r=STK_SAY.law?null:fieldSayRead();
+ if(STK_SAY.quest){ questRingHeard(text); return; }
  if(STK_SAY.law){
   if(it==='stop')stkSayIdle();
   else if(/^(again|repeat)$/.test(w))kbTalkSay();
@@ -605,6 +607,8 @@ function fieldVet(raw,text,notes){
  var ctx=srcTalkCtx({kind:'friend',text:mine.join('\n')+'\n'+notes,last:text,prev:prev,ledger:evLedger(text,[],{})});
  var line=srcModelTake(raw,false); if(!line)return null;
  var kept=srcFriendCut(srcStockCut(line),ctx.text); if(!kept)return null;
+ var pr=lucRead(text,prev);
+ kept=srcParrotCut(kept,text,{keep:!!(pr.act||pr.deep||pr.hush||pr.judged||cqgSore(text)||lucNamed(text,prev)||/\?\s*$/.test(text))});
  var gc={turns:mine.slice(0,-1),prev:prev,done:{},quiet:false};
  var rc=srcReplyCut(kept,function(t){
   var h=cqgHold(t,text,gc); if(h)return {why:h.why,whole:h.whole};

@@ -114,7 +114,9 @@ async function open(browser, state, cx) {
     /* the person, with a name to take out; not saved, so nothing is written */
     CURP.name = 'Lance Powell'; CURP.who = CURP.who || {}; CURP.who.first = 'Lance'; CURP.who.last = 'Powell';
     window.__st = []; const o = status; status = function (m, k) { window.__st.push(String(m)); return o.apply(this, arguments); };
-    setTab(TAB.STORY); render();
+    /* 25 December, "no text popping up ever" on CQ's screen: the reply and the
+       sentence print on the Journal, so that is where this gate reads them */
+    setTab(TAB.STORY); STV.dash = true; render();
     /* the box open, where the reply and the sentence print */
     if (!STV.typed) stType();
   });

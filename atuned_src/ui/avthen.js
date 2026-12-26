@@ -33,12 +33,12 @@ function avThenOpen(){
   +'<div class="atn-c"><h3 class="atn-h">Then</h3>'+a+'</div><div class="atn-c"><h3 class="atn-h">Now</h3>'+b+'</div></div>';
  /* AND THEN TOMORROW. The first turn closed on this card and nothing named a
     next step. It is the practice the reading calls for now, and one press opens
-    the Ritual page's own pop-up on it, set to tomorrow, where the time goes. */
+    the Ritual page's own pop-up on it, set to every day, where the time goes. */
  var nx=typeof ritFor==='function'&&typeof rit9PopOpen==='function'?ritFor(compute()).called:null;
  if(nx)h.insertAdjacentHTML('beforeend','<button type="button" class="btn pri atn-go" id="avthengo">Tomorrow: '+esc(nx.nm)+'</button>');
  AVT.from=document.activeElement; document.body.appendChild(h); AVT.h=h; AVT.seen=true;
  document.getElementById('avthenx').onclick=avThenClose;
- if(nx)document.getElementById('avthengo').onclick=function(){avThenClose(); setTab(TAB.RITUAL); rit9PopOpen({nm:nx.nm, kind:rit9KindOfStep(nx.k), on:[ritWd(ritToday0()+1)]});};
+ if(nx)document.getElementById('avthengo').onclick=function(){avThenClose(); setTab(TAB.RITUAL); rit9PopOpen({nm:nx.nm, kind:rit9KindOfStep(nx.k), on:FS_DAYS.slice()});};
  document.getElementById('avthenx').focus({preventScroll:true});
  addEventListener('keydown',avThenKey);
  /* it belongs to the Avatar page, so leaving the page takes it down */

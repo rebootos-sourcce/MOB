@@ -231,7 +231,7 @@ const g=n=>console.log('\n'+n);
  ok(hv.r2==='hover'&&hv.same,'and with the pulse chosen it plays the old short tick, no bloom: '+JSON.stringify(hv));
 
  g('PR  a real press');
- const sel=await pg.evaluate(()=>{setTab(TAB.FIELD);render();return null;});
+ const sel=await pg.evaluate(()=>{setTab(TAB.FIELD);/* a person picks first: the panel starts blank, 26 December */ const x=insByW(computeSeen().sabs)[0];S.pin=x;runDrill(x);render();return null;});
  await pg.waitForTimeout(400);
  const rung=await pg.$('#inspath .ich-b[data-irsk]');
  if(rung){
