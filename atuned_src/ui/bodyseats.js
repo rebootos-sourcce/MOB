@@ -255,16 +255,18 @@ function bmDrawVessel(g,v,L){
   var t=Math.max(0,1-Math.abs(y-near.y)/rad), e=t*t*(3-2*t), w=(.55+.45*(a.pass+b.pass)/2)*(1-e)+near.pass*e, thr=1;
   w*=1-.62*e*bmSqueeze(near.pass,0);
   L.forEach(function(m){if(m.y>y)thr*=m.pass;});
-  return {y:y,w:Math.max(.04,w),li:.3+.7*thr,c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
+  return {y:y,w:Math.max(.04,w),li:(.3+.7*thr)*Math.min(1,(tail-y)/5),c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
  for(y=head;y<=tail;y+=.3)Y.push(at(y));
  g.save();bmTf(g);g.clip(BMG.body[v]);
  var ribbon=function(off,hw,alpha,white){for(i=0;i<Y.length-1;i++){var p=Y[i], q=Y[i+1];
    g.beginPath();g.moveTo(ox+off(p)-hw(p),p.y);g.lineTo(ox+off(p)+hw(p),p.y);g.lineTo(ox+off(q)+hw(q),q.y+.05);g.lineTo(ox+off(q)-hw(q),q.y+.05);g.closePath();
    g.fillStyle=bmRgba(bmMix(p.c,[255,255,255],white),alpha*p.li);g.fill();}};
+ /* it ends by fading out over its last five units, not on a flat cut */
+ var edge=g.createLinearGradient(0,tail-5,0,tail); edge.addColorStop(0,'rgba(235,240,246,.2)'); edge.addColorStop(1,'rgba(235,240,246,0)');
  ribbon(function(){return 0;},function(p){return (4+24*p.w)*u;},.06,0);
  [-1,1].forEach(function(s){
   ribbon(function(p){return s*(2+18*p.w)*u;},function(p){return (.5+.9*p.w)*u;},BM.phone?.3:.42,.1);
-  g.beginPath();Y.forEach(function(p,i){g[i?'lineTo':'moveTo'](ox+s*(5+24*p.w)*u,p.y);});g.strokeStyle='rgba(235,240,246,.2)';g.lineWidth=u;g.stroke();});
+  g.beginPath();Y.forEach(function(p,i){g[i?'lineTo':'moveTo'](ox+s*(5+24*p.w)*u,p.y);});g.strokeStyle=edge;g.lineWidth=u;g.stroke();});
  ribbon(function(){return 0;},function(p){return (.6+5.4*p.w)*u;},BM.phone?.1:.18,0);
  L.forEach(function(m){
   bmMark('flow',m.k,v,[[50,m.y]]); BM.marks.flow[BM.marks.flow.length-1].pass=m.pass;

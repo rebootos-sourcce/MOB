@@ -137,13 +137,17 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     return {rows,n:LIMBPTS.length,pills,hit:said.filter(s=>bad.test(s)).slice(0,4),
      groin:limbPoints().some(q=>q.nm==='Vitapa'&&bmLimbTip(q).t==='Groin')};});
    return {ok:r.rows===22&&r.n===22&&r.pills>20&&!r.hit.length&&r.groin,got:r};});
-  if(W===1920)await check('BD9: '+tag+'address 37 draws as a mirrored pair, clear of its neighbours',async()=>{
-   const q=await pg.evaluate(()=>{const z=BM.pan[0].z0, xy=p=>{const a=bmAt(p,0);return [(a[0]-50)*z,a[1]*z];};
-    const two=BMG.places.filter(p=>p.ids.length===1&&p.ids[0]===37), near=[];
-    two.forEach(p=>{const a=xy(p);BMG.places.forEach(o=>{if(o===p||!bmSolidOn(o,0))return;const c=xy(o),d=Math.hypot(a[0]-c[0],a[1]-c[1]),
-      min=Math.max(bmNodeR(p),bmNodeR(o))+1.5-.1; if(d<min)near.push([o.ids.join('/'),+d.toFixed(2),+min.toFixed(2)]);});});
-    return {at:two.map(xy),near};});
-   return {ok:q.at.length===2&&Math.abs(q.at[0][0]+q.at[1][0])<=.5&&Math.abs(q.at[0][1]-q.at[1][1])<=.5&&!q.near.length,got:q};});
+  /* BD9, 26 December, owner ruling: "Take another pass at refining the nodes. There's a couple spots look like that are off." It held
+     address 37 alone; it holds every point now, on both figures */
+  if(W===1920)await check('BD9: '+tag+'every pair mirrors, the middle line is straight, no two circles below the collar touch, none far from its place',async()=>{
+   const q=await pg.evaluate(()=>{const z=BM.pan[0].z0, uneven=[], off=[], touch=[], far=[]; let pairs=0;
+    [0,1].forEach(v=>{const L=BMG.places.filter(p=>bmSolidOn(p,v)).map(p=>{const a=bmAt(p,v);return {p,id:p.ids.join('/'),x:(a[0]-50)*z,y:a[1]*z,r:bmNodeR(p),far:Math.hypot(a[0]-(v?100-p.x:p.x),a[1]-p.y)*z};});
+     L.forEach((a,i)=>{const t=L.filter(b=>b!==a&&b.p.ids===a.p.ids)[0];
+      if(t){pairs++; if(Math.abs(a.x+t.x)>.3||Math.abs(a.y-t.y)>.3)uneven.push(a.id);} else if(Math.abs(a.x)<2&&Math.abs(a.x)>.3)off.push(a.id);
+      if(a.far>8.1)far.push(a.id);
+      L.slice(i+1).forEach(b=>{if(!(a.p.sm&&b.p.sm)&&Math.hypot(a.x-b.x,a.y-b.y)<a.r+b.r)touch.push(a.id+' on '+b.id);});});});
+    return {pairs,uneven,off,touch,far};});
+   return {ok:q.pairs>=60&&!q.uneven.length&&!q.off.length&&!q.touch.length&&!q.far.length,got:q};});
   ok(!errs.length,'BD10: '+tag+'no page errors '+errs.slice(0,3).join(' | '));
   await ctx.close();}
  await check('BD7: the springs move: still on the way at 60 ms, there at 200, settled by 600',async()=>{
