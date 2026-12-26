@@ -54828,6 +54828,21 @@ function achMarkLive(p,now){
  var l=ledgerRead(p,now), s=streakRead(p,now), out=[];
  MARKS.forEach(function(m){var ok=false; try{ok=!!m.t(l,s,p);}catch(e){ok=false;} if(ok)out.push(m);});
  return out;}
+/* THE LADDERS, lowest step first. A live test cannot break their order, but a
+   receipt can: a mark kept from before its lower step existed, or from days
+   that have since come off the record, showed Seven days earned over Three
+   days not. A step under an earned one reads earned */
+var ACH_LADDERS=[['days3','week','days14','month','days60','season'],
+ ['first','rit5','rit10','rit25','rit50','rit100'],
+ ['told','kept','told30','told50','told100'],
+ ['released','ten','fifty'],
+ ['body1','body3','body7']];
+function achClimb(rows){
+ var by={}; rows.forEach(function(t){by[t.id]=t;});
+ ACH_LADDERS.forEach(function(L){var held=false;
+  for(var i=L.length-1;i>=0;i--){var t=by['mark:'+L[i]]; if(!t)continue;
+   if(held)t.state='earned'; else if(t.state==='earned')held=true;}});
+ return rows;}
 function achievementsRead(p,o){
  o=o||{};
  var now=o.now||Date.now(), cq=(typeof o.cq==='number'&&isFinite(o.cq))?o.cq:null;
@@ -54857,7 +54872,7 @@ function achievementsRead(p,o){
    if(r.gate.of.length&&r.gate.of.every(whole))t.state='earned';
    else if(r.gate.of.some(function(sid){return !!seals[sid.slice(6)];}))t.state='active';}
   out.push(t);});
- return out.concat(achPatRows(p));}
+ return achClimb(out).concat(achPatRows(p));}
 /* ============================================================
    EVERY EARNED MARK HOLDS, ca-15. A state mark was read off the record each
    time it was drawn, so First clearing went dark the day an axis fell back
@@ -55034,7 +55049,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
  achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal,
  /* the one read, ca-14 */
- achMarkLive:achMarkLive, achievementsRead:achievementsRead,
+ achMarkLive:achMarkLive, achievementsRead:achievementsRead, ACH_LADDERS:ACH_LADDERS,
  /* every mark holds, ca-15 */
  achMarkSource:achMarkSource, achMerge:achMerge,
  /* after the fifth level, ca-16 */
