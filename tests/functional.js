@@ -3383,7 +3383,8 @@ try{
    headings:[...lhost.querySelectorAll('.pr-rail-h span:first-child')].map(e=>e.textContent),
    signin:/Sign in/.test((lhost.querySelector('[data-pr="signin"]')||{}).textContent||'')};
   o.centre={w:Math.round(cr.width),h:Math.round(cr.height),
-   named:!!chost.querySelector('.pr-centre h2'), figure:!!chost.querySelector('[data-prcv]')};
+   /* CHANGED 25 December: the centre is the body alone, the name heads the rail */
+   named:!!$q('#prrail .pr-head .ins-nm'), figure:!!chost.querySelector('#prbody canvas')};
   /* THE RIGHT RAIL NOW CARRIES THREE SECTIONS, What is running in front of
      Selection and Notes behind it, his words: "the right rail is our system
      information window." The left rail shows only its own Clients section,
@@ -3414,8 +3415,9 @@ try{
   'and Clients sits in the row below it, centred under Practitioner, off by '+o.dx+'px');
  ok(o.list.w>200&&o.list.len>1200&&o.list.signin&&o.list.clients>=10,
   'the left rail renders a real example list and, signed out, a Sign in button rather than a fabricated "nobody yet", '+JSON.stringify(o.list));
- ok(JSON.stringify(o.list.headings)==='["Clients","Examples"]',
-  'the rail headings are exactly Clients and Examples, no "Worked" and no "Your", got '+JSON.stringify(o.list.headings));
+ ok(JSON.stringify(o.list.headings)==='["People","Examples"]',
+  /* CHANGED 25 December, the approved wireframe's word */
+  'the rail headings are exactly People and Examples, no "Worked" and no "Your", got '+JSON.stringify(o.list.headings));
  ok(o.centre.w>200&&o.centre.h>100&&o.centre.named&&o.centre.figure,
   'the centre is never empty: it auto opens the first row and draws a named figure, '+JSON.stringify(o.centre));
  ok(o.rails==='lcol,rcol','both rails stand, the left carrying Clients and the right its own three sections, '+o.rails);

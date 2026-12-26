@@ -436,9 +436,10 @@ async function lockGate(browser,FILE,ok,booted){
   const figLock=await pg.evaluate(()=>{
    const host=document.getElementById('prac');
    return {n:host?host.querySelectorAll('[data-lock]').length:-1,
-    rings:host?host.querySelectorAll('.pr-fig-hit').length:0};});
+    rings:host?host.querySelectorAll('#prbody [data-bmseatp]').length:0};});
   ok(figLock.n===0,tag+'no [data-lock] lands on the practitioner figure on the lowest tier, got '+figLock.n);
-  ok(figLock.rings>0,tag+'the figure still draws its own pressable rings, got '+figLock.rings);
+  /* CHANGED 25 December: the figure is the Body renderer's, seven pills */
+  ok(figLock.rings===7,tag+'the figure still draws whole on the lowest tier, got '+figLock.rings+' pills');
   await pg.close();}}
 
 module.exports={lockGate};
