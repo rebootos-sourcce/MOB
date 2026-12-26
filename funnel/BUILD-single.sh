@@ -117,7 +117,17 @@ PASSTHROUGH = {'product.html'}
 # of the engine, shut in a function so it cannot collide with the page's.
 reng, _n2, _k2 = quizshake.shake(here/'..'/'atuned_src', quizshake.read_roots(here/'ring-keep.txt'),
                                  {'engine/data/recdepth.js', 'engine/data/recdepth_scoped.js'})
-(here/'dist'/'ring.js').write_text('(function(){\n'+reng+(here/'ring-stubs.js').read_text(encoding='utf-8')
+RING_STUBS = r"""/* THE APP'S OWN SCREEN HELPERS, stood in for on the quiz page, where her ring
+   runs with no app round it: there is no chain to read, nothing placed and no
+   resize gate. */
+var $=function(i){return document.getElementById(i);};
+function computeSeen(){return null;}
+function atuDpr(cap,lo){var d=window.devicePixelRatio||1; if(cap)d=Math.min(cap,d); if(lo)d=Math.max(lo,d); return d;}
+function atuResize(){}
+function atuFrame(f){requestAnimationFrame(f);}
+function stPlacedNow(){return [];}
+"""
+(here/'dist'/'ring.js').write_text('(function(){\n'+reng+RING_STUBS
   +(here/'..'/'atuned_src'/'ui'/'envfx.js').read_text(encoding='utf-8')
   +(here/'..'/'atuned_src'/'ui'/'srcface.js').read_text(encoding='utf-8')+'})();\n', encoding='utf-8')
 
