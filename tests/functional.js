@@ -814,7 +814,8 @@ try{
   +JSON.stringify(sw));
  ok(sw.supWant>0&&sw.hubsSup===sw.supWant&&sw.supOff===0,'29 November, "add the super complex overlay": Super complexes draws its hubs, and off takes them away, '
   +JSON.stringify({on:sw.hubsSup,want:sw.supWant,off:sw.supOff}));
- /* a complex pressed on the figure, with the pointer, where its hub is */
+ /* a complex pressed on the figure, with the pointer, where its hub is. One level is on at a time, so it is asked for */
+ await page.evaluate(()=>{if(!BM.ov.on.cx)document.querySelector('#bmov [data-bmov="cx"]').click();});
  await frames(); await page.waitForTimeout(150);
  const hp=await page.evaluate(()=>{const sv=BM.sv.getBoundingClientRect();
   for(const h of BM.hubs){if(h.k!=='cx')continue;const s=bmW2S(h.at[0].x,h.at[0].y),pk=bmPick(s[0],s[1]);
@@ -3301,8 +3302,8 @@ try{const nav=await page.evaluate(async()=>{
  /* 5 December (672906e), his words: "I never asked for you to do that.
     Change it back to journal." Integer 17 keeps its fold onto Story; only
     the word on its door is Journal again. */
- ok(nav.discover.def==='0:Story:,17:Journal:,15:Imprints:'&&nav.discover.btn==='0:Story:,17:Journal:,15:Imprints:'&&nav.discover.home===0,
-  '5 December: Discover has three doors, Story, Journal, then Imprints, none marked as the section\'s own, in the engine and the markup, and Story is where the app opens, '+JSON.stringify(nav.discover));
+ ok(nav.discover.def==='0:Story:,17:Journal:'&&nav.discover.btn==='0:Story:,17:Journal:'&&nav.discover.home===0,
+  '25 December, "Build merged page": Discover has two doors, Story then Journal, Imprints being on the Journal\'s page, none marked as the section\'s own, in the engine and the markup, and Story is where the app opens, '+JSON.stringify(nav.discover));
  /* OVERRIDDEN, 4 December, his words: "we're going to have a new tab called
     Story." The 23 October ruling held here was "we're removing the word
     Story"; the word is back on exactly one door, integer 0, and the Discover
@@ -5182,7 +5183,8 @@ const relOffer=await page.evaluate(async()=>{
   if(b)b.click();
   await new Promise(z=>setTimeout(z,60));
   const picks=Object.keys(IMP_PICK).filter(x=>IMP_PICK[x]).length;
-  seen.push({run:k+1,carrying:r.carrying.length,picked:!!pick,drawn:!!b,opened:S.tab===TAB.IMPRINTS&&picks>0&&!RUN.open,q:picks});
+  /* 25 December, "Build merged page": the picker is the merged Journal page, which TAB.IMPRINTS folds onto */
+  seen.push({run:k+1,carrying:r.carrying.length,picked:!!pick,drawn:!!b,opened:S.tab===TABREAL(TAB.IMPRINTS)&&mjOn()&&picks>0&&!RUN.open,q:picks});
   IMP_PICK={}; setTab(TAB.FIELD); render();
  }
  return seen;});
@@ -6661,7 +6663,7 @@ try{
     still true of that box, so it is reached the same way crisis reaches
     it, by STV.chat=false, rather than measured on a box that is gone. */
  const lit=reach.marks?await st.evaluate(async()=>{
-  STV.chat=false;
+  STV.chat=false; STV.crisis=true;  /* the crisis door itself: since 25 December the box shows for crisis and not for chat off alone */
   setTab(TAB.STORY);
   await new Promise(r=>setTimeout(r,320));
   const read=(tag,text)=>{
@@ -7250,7 +7252,7 @@ try{
  ok(place.zoomIn,'and zoom, which left the bar to make that room, is on the stage');
  /* CHANGED 25 December: the glass bar is not drawn on the Field, round 14 as approved 19 December. Its layer
     circles stand on the left rail (LB_KEYS, ui/fieldbar.js), and the depth and the sets stay in the model. */
- ok(place.cv==='block'&&place.fmla==='none'&&place.frend==='none'&&place.subbar==='none',
+ ok(place.cv==='block'&&place.fbar==='none'&&place.frend==='none'&&place.subbar==='none',
   'on the wheel the canvas is up, no glass bar, no rendition, and no sub bar: "I don\'t want that secondary navigation"');
  ok(place.retired.length===0,'the depth row and the layer row the bar replaced are not in the document, found: '
   +(place.retired.join(', ')||'none'));
@@ -7308,7 +7310,7 @@ try{
  for(const v of ['frames','dial']){
   const o=await drawn(v);
   ok(o.svg&&o.frend==='block'&&o.cv==='none','"'+v+'" draws into the wheel\'s own cell and the canvas steps aside, '+o.w+' by '+o.h);
-  ok(o.fmla==='none'&&o.subbar==='none','"'+v+'" draws no glass bar over the picture, the same as the wheel');
+  ok(o.fbar==='none'&&o.subbar==='none','"'+v+'" draws no glass bar over the picture, the same as the wheel');
   ok(o.lays===o.want&&o.layOn,'"'+v+'": the rail carries a switch for every layer it still offers, all on, got '+o.lays);
   ok(o.laySizes.length===6&&o.laySizes.every(s=>s[0]>=44&&s[1]>=44),'"'+v+'": every layer on the rail clears the tap floor, '+JSON.stringify(o.laySizes.slice(0,3)));
   /* a worked example carries no story, so its stories layer is empty by right;
@@ -8141,7 +8143,7 @@ try{
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
   return {cv:getComputedStyle(document.getElementById('cv')).display,fbar:getComputedStyle(document.getElementById('fbar')).display,
    CW:CW,CH:CH,hits:HIT.length,stored:STORE.get('fview')};});
- ok(back.cv==='block'&&back.fmla==='none'&&/* the Field's approved page draws the eye, accuracy and zoom, and no bar */back.CW>0&&back.CH>0&&back.hits>0,
+ ok(back.cv==='block'&&back.fbar==='none'&&/* the Field's approved page draws the eye, accuracy and zoom, and no bar */back.CW>0&&back.CH>0&&back.hits>0,
   'back on the wheel it is measured and drawn, '+Math.round(back.CW)+' by '+Math.round(back.CH)+', '+back.hits+' targets');
  ok(back.stored==='wheel','and the store says wheel again');
  ok(ferr.length===0,'no errors through any of it: '+ferr.join(' | '));

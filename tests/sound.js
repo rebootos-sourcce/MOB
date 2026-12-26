@@ -407,7 +407,7 @@ async function soundGate(browser,FILE,ok,booted){
  await pg.mouse.move(2,2);
  /* the Saboteurs layer starts switched off since its lines became one, and a
     layer that is off has nothing to touch, so it is on for this check */
- const sabWas=await pg.evaluate(()=>{ setTab(TAB.ENERGY); const was=BM.ov.on.sab; BM.ov.on.sab=1; render(); return was; });
+ const sabWas=await pg.evaluate(()=>{ setTab(TAB.ENERGY); /* a part left open on the dial takes the pointer (26 December); the lines are touched with it shut */ if(BodyDial.open)bmDialClose(); const was=BM.ov.on.sab; BM.ov.on.sab=1; render(); return was; });
  await pg.waitForFunction(()=>BM.sabs&&BM.sabs.length>0&&!BM.pan.some(p=>p.camT),null,{timeout:15000}).catch(()=>{});
  await pg.waitForTimeout(600);
  /* each figure is its own panel with its own camera now, so "close" is a

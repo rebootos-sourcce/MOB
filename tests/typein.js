@@ -47,6 +47,12 @@
         the entry. Story is where the app lands, so this is the view a
         person in crisis, or on a browser with no voice, is most likely in
    ============================================================ */
+/* THE MERGED PAGE, 25 December ("Build merged page", DECISIONS.md). On the Journal the keyboard button now turns
+   the middle into the day's lines over a box of its own (#mjin): Enter sends a line, Done sends and goes back, a
+   line not yet sent waits in the Today line (#j3line), and the bank button reads Add to bank. The forced box for a
+   browser that cannot hear (#sttext) is unchanged. On Story, "No text on CQ's screen" (25 December, DECISIONS.md)
+   retired the box that opened by itself and its Commit: the mark goes on Talk, the keyboard button opens one typing
+   line, and the Journal holds the words until a yes. */
 const path=require('path');
 
 const WIDTHS=[[1600,1000,'desktop'],[390,844,'phone']];
@@ -97,6 +103,8 @@ const read=p=>p.evaluate(()=>{
    top:(()=>{ const e=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2); return !!(e&&ty.contains(e)); })(),
    text:ty.textContent.trim(), ariaLabel:ty.getAttribute('aria-label')}:null,
   focus:document.activeElement&&document.activeElement.id,
+  mj:(()=>{ const m=document.getElementById('mjin'); return m&&m.getBoundingClientRect().width>0&&getComputedStyle(m).visibility!=='hidden'?m.value:null; })(),
+  mjs:document.querySelectorAll('#mjin').length, held:(document.getElementById('j3line')||{}).value||'',
   fields:document.querySelectorAll('#story textarea,#story input[type=text],#story [contenteditable=true]').length,
   status:(document.getElementById('status')||{}).textContent||'',
   text:ST_TEXT, parsed:!!ST_PARSED,
@@ -205,16 +213,17 @@ async function typeInGate(browser,FILE,ok,booted){
       for it; chat===false is still real, but only on the forced doors this
       gate holds elsewhere (novoice, the crisis door), neither of which this
       is. */
-   ok(s2.chat===true&&s2.typed&&!s2.novoice&&s2.boxSeen,at+'and the box is on screen, opened by choice and not forced, '+JSON.stringify({chat:s2.chat,typed:s2.typed,novoice:s2.novoice,box:s2.boxSeen}));
+   ok(s2.chat===true&&s2.typed&&!s2.novoice&&s2.mj!==null,at+'and the box is on screen, opened by choice and not forced, '+JSON.stringify({chat:s2.chat,typed:s2.typed,novoice:s2.novoice,box:s2.mj}));
    ok(s2.text.indexOf(SAID)>=0&&s2.text.indexOf(SAYING)>=0,at+'and both sentences are in it, the one still being said kept and not dropped, '+JSON.stringify(s2.text));
-   ok(s2.focus==='sttext',at+'and the box has the focus after the recogniser\'s own end, '+s2.focus);
-   ok(s2.boxes===1&&s2.commits===1&&s2.types===1&&s2.ty.exp==='true',at+'one box, one Commit, and Type instead reads open, '+JSON.stringify({boxes:s2.boxes,commits:s2.commits,types:s2.types,exp:s2.ty&&s2.ty.exp}));
+   ok(s2.focus==='mjin',at+'and the box has the focus after the recogniser\'s own end, '+s2.focus);
+   ok(s2.mjs===1&&!s2.boxSeen&&s2.commits===1&&s2.types===1&&s2.ty.exp==='true',at+'one box, one Commit, and Type instead reads open, '+JSON.stringify({mj:s2.mjs,other:s2.boxSeen,commits:s2.commits,types:s2.types,exp:s2.ty&&s2.ty.exp}));
    /* no End key first: the caret has to be after the sentence that landed
       on the stop without anybody moving it */
-   await p.keyboard.type(TYPED,{delay:2});
-   await p.waitForTimeout(250);
+   await p.keyboard.type(TYPED.trim(),{delay:2});
+   await p.keyboard.press('Enter');
+   await p.waitForTimeout(500);
    const s3=await read(p);
-   ok(s3.text.endsWith(SAYING+TYPED)&&s3.parsed,at+'keys typed land at the end of the entry and reach the reading, '+JSON.stringify({text:s3.text,parsed:s3.parsed}));
+   ok(s3.text.indexOf(SAYING)>=0&&s3.text.trim().endsWith(TYPED.trim())&&s3.parsed,at+'keys typed land at the end of the entry and reach the reading, '+JSON.stringify({text:s3.text,parsed:s3.parsed}));
    /* THE ARROW AND THE BADGE SURVIVE THE KEYS, 13 November. stRefresh, the
       path every keystroke takes, set ap.textContent on the button it found,
       and textContent replaces every child node: each character typed threw
@@ -230,15 +239,14 @@ async function typeInGate(browser,FILE,ok,booted){
    /* on the Dashboard, where the Journal lands since 27 November, Commit is
       the imprints card's Bank button. Round 3 (21 December, rule 7 and the approved comp): the button says Bank with
       its mark and no count in its word; the count stays in its name, read off the run */
-   const want=s3.send&&s3.send.bank
-    ?{arrow:1,word:false,badge:null,name:'Imprints'+(s3.imprints?', '+s3.imprints+' to add':''),bank:true,text:'Imprints'}
-    :s3.imprints
-    ?{arrow:1,word:false,badge:String(s3.imprints),name:'Commit, '+s3.imprints+' imprints',bank:false,text:String(s3.imprints)}
-    :{arrow:1,word:false,badge:null,name:'Commit',bank:false,text:''};
+   /* the merged page's one save is Add to bank, its count in its name */
+   const want={arrow:1,word:false,badge:null,name:'Imprints'+(s3.imprints?', '+s3.imprints+' to add':''),bank:true,text:'Add to bank'};
    ok(JSON.stringify(s3.send)===JSON.stringify(want),
     at+'the arrow and its count badge survive the keys, with the name in step, '+JSON.stringify({got:s3.send,want:want}));
+   await press(p,'#mjdone',ok,at+'Done');
+   await p.waitForTimeout(300);
    await press(p,'#stapply',ok,at+'Commit');
-   await p.waitForTimeout(400);
+   await p.waitForTimeout(600);
    const s4=await read(p);
    ok(s4.entries===s0.entries+1,at+'Commit keeps the entry, entries '+s0.entries+' to '+s4.entries);
    ok(s4.chat===true&&!s4.typed&&!s4.box&&s4.text==='',at+'and the box shuts with it, chat back on, '+JSON.stringify({chat:s4.chat,typed:s4.typed,box:s4.box,text:s4.text}));
@@ -252,19 +260,25 @@ async function typeInGate(browser,FILE,ok,booted){
    await pressType(p,ok,at+'Type instead, voice idle');
    await p.waitForTimeout(150);
    const s0=await read(p);
-   ok(s0.boxSeen&&s0.focus==='sttext'&&!s0.listen,at+'Type instead with nothing recording: the box, with the focus, '+JSON.stringify({box:s0.boxSeen,focus:s0.focus,listen:s0.listen}));
+   ok(s0.mj!==null&&s0.focus==='mjin'&&!s0.listen,at+'Type instead with nothing recording: the box, with the focus, '+JSON.stringify({box:s0.mj,focus:s0.focus,listen:s0.listen}));
    await p.keyboard.type(SAID,{delay:2});
    await p.waitForTimeout(200);
    await pressType(p,ok,at+'Type instead, pressed again');
    await p.waitForTimeout(250);
    const s1=await read(p);
-   ok(s1.chat===true&&!s1.typed&&!s1.box,at+'pressed again, the box shuts and chat is back, '+JSON.stringify({chat:s1.chat,typed:s1.typed,box:s1.box}));
-   ok(s1.text===SAID&&s1.me.indexOf(SAID)>=0,at+'and the words stay in the entry, as the person\'s own turn in the thread, '+JSON.stringify({text:s1.text,me:s1.me}));
+   ok(s1.chat===true&&!s1.typed&&!s1.box&&s1.mj===null,at+'pressed again, the box shuts and chat is back, '+JSON.stringify({chat:s1.chat,typed:s1.typed,box:s1.mj}));
+   /* read before it is sent: a line not sent is not an entry, and it is not lost either */
+   ok(s1.held===SAID&&s1.text===''&&s1.me.length===0,at+'and the words wait in the Today line, unsent and not lost, '+JSON.stringify({held:s1.held,text:s1.text}));
    ok(s1.focus==='sttype'&&s1.ty.exp==='false',at+'and the focus stays on the control, now closed, '+JSON.stringify({focus:s1.focus,exp:s1.ty&&s1.ty.exp}));
    await pressType(p,ok,at+'Type instead, again');
    await p.waitForTimeout(150);
    const s2=await read(p);
-   ok(s2.boxSeen&&s2.text===SAID,at+'opened again, the box holds the same words, '+JSON.stringify({box:s2.boxSeen,text:s2.text}));
+   ok(s2.mj===SAID,at+'opened again, the box holds the same words, '+JSON.stringify({box:s2.mj}));
+   await p.keyboard.press('Enter'); await p.waitForTimeout(500);
+   await pressType(p,ok,at+'Type instead, closed after sending');
+   await p.waitForTimeout(250);
+   const s2s=await read(p);
+   ok(s2s.text===SAID&&s2s.me.indexOf(SAID)>=0,at+'and once sent they are in the entry, as the person\'s own turn in the thread, '+JSON.stringify({text:s2s.text,me:s2s.me}));
    /* CHAT FROM THE OPEN BOX IS TWO PRESSES NOW, 1 December. #stmic is
       gone, and #sttype keeps its own plain open/close job rather than
       taking on a second one (see the note at its onclick in
@@ -272,6 +286,8 @@ async function typeInGate(browser,FILE,ok,booted){
       "pressed again" step above. The circle is not drawn while typed, so
       it was not there to press either; closing the box brings it back,
       and pressing it is what starts listening, same as it always did. */
+   await pressType(p,ok,at+'Type instead, open once more');
+   await p.waitForTimeout(150);
    await press(p,'#sttype',ok,at+'Type instead, closed from the open box');
    await p.waitForTimeout(150);
    const s2b=await read(p);
@@ -305,7 +321,7 @@ async function typeInGate(browser,FILE,ok,booted){
    await pressType(p,ok,at+'Type instead, before Chat, no speech recognition');
    await p.waitForTimeout(150);
    const s0=await read(p);
-   ok(s0.typed&&s0.boxSeen,at+'Type instead opens the box on a browser with no speech recognition too, '+JSON.stringify({typed:s0.typed,box:s0.boxSeen}));
+   ok(s0.typed&&s0.mj!==null,at+'Type instead opens the box on a browser with no speech recognition too, '+JSON.stringify({typed:s0.typed,box:s0.mj}));
    /* TWO PRESSES HERE TOO, same reason as item 5 above: closing is
       #sttype's own job, and the circle it brings back is what tries
       Chat and finds no speech recognition. */
@@ -342,15 +358,23 @@ async function typeInGate(browser,FILE,ok,booted){
   /* 10, on Story: no speech recognition, then the crisis door */
   {const p=await open(browser,w,h,[[NO_SR]],FILE,booted,true);
    const errs=[]; p.on('pageerror',e=>errs.push(e.message.slice(0,160)));
-   await press(p,'.st-glow',ok,at+'Story: Chat, no speech recognition');
-   await p.waitForTimeout(200);
+   await press(p,'#strtalk',ok,at+'Story: Talk, no speech recognition');
+   await p.waitForTimeout(300);
    const s=await read(p);
-   ok(s.novoice&&s.boxSeen&&s.focus==='sttext'&&s.commits===1&&s.types===0,at+'Story, no speech recognition: the forced box opens with its Commit, '+JSON.stringify({novoice:s.novoice,box:s.boxSeen,focus:s.focus,commits:s.commits,types:s.types}));
-   await p.keyboard.type(SAID,{delay:2}); await p.waitForTimeout(200);
-   await press(p,'#stapply',ok,at+'Story: Commit, forced box');
-   await p.waitForTimeout(400);
+   const mark=await p.evaluate(()=>!!STV.mute);
+   ok(s.novoice&&mark&&!s.boxSeen&&s.commits===0&&s.types===0,at+'Story, no speech recognition: no box opens on CQ\'s screen, the mark is on Talk, '+JSON.stringify({novoice:s.novoice,mark,box:s.boxSeen}));
+   await press(p,'#stkey',ok,at+'Story: the keyboard button');
+   await p.waitForTimeout(600);
+   const k=await read(p);
+   ok(k.focus==='hubline',at+'Story: and the keyboard button opens one typing line with the focus, '+k.focus);
+   await p.keyboard.type(SAID,{delay:2}); await p.keyboard.press('Enter'); await p.waitForTimeout(800);
+   const t=await read(p);
+   ok(t.text===SAID&&t.entries===0,at+'Story: the words are held, and nothing is kept without a yes, '+JSON.stringify({text:t.text,entries:t.entries}));
+   await p.evaluate(async()=>{ setTab(TAB.REFLECT); await new Promise(r=>setTimeout(r,600)); });
+   await press(p,'#stapply',ok,at+'Journal: Add to bank, the words from Story');
+   await p.waitForTimeout(600);
    const s2=await read(p);
-   ok(s2.entries===1&&s2.novoice&&s2.boxSeen,at+'and Commit writes the entry and the box stays, '+JSON.stringify({entries:s2.entries,novoice:s2.novoice,box:s2.boxSeen}));
+   ok(s2.entries===1&&s2.novoice,at+'and Add to bank writes the entry, '+JSON.stringify({entries:s2.entries,novoice:s2.novoice,status:s2.status}));
    ok(errs.length===0,at+'no page errors on the way, '+JSON.stringify(errs));
    await p.close();}
   {const p=await open(browser,w,h,[[FAKE]],FILE,booted,true);
