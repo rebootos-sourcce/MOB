@@ -5682,7 +5682,7 @@ const kh=await page.evaluate(async()=>{
     what stands beside it, the mask hero. */
  o.hero=$('#avbody .avb-fig').getBoundingClientRect().width;
  o.half=$('#avbody .avs-fighalf').getBoundingClientRect().width;
- o.off=Math.abs(($('#avbody .avb-fig').getBoundingClientRect().left+o.hero/2)-($('#avbody .avs-fighalf').getBoundingClientRect().left+o.half/2));
+ {const f=$('#avbody .avb-fig').getBoundingClientRect(), st=$('#avbody .avs-stage').getBoundingClientRect(); o.inside=f.left>=st.left-.5&&f.right<=st.right+.5;}
  o.menu=Math.max(0,...[...host.querySelectorAll('.avmk-hero')].map(x=>x.getBoundingClientRect().width));
  /* 20 December (M1): the tags are the pills a seat row unfurls to. The Point
     section's add, take-off and found-story controls left with it (the write
@@ -5733,8 +5733,9 @@ ok(kh.rings===7&&!kh.prose,'seven points to select in the Point section, and no 
 /* 20 December: with the masks half gone (S1 to S4) the figure stands alone and centred in the
    one half there is, so "fills its half" became "stands centred in it, and is the larger
    part of it": measured 578 in 836, centred to the pixel */
-ok(kh.hero>=kh.half*0.6&&kh.off<=2,'the figure stands centred in the stage, no ring round it, figure '
- +Math.round(kh.hero)+' in a half of '+Math.round(kh.half)+', off centre '+Math.round(kh.off));
+/* 26 December (ff4163733): the figure stands left of center with the seven becoming badges to its right, so it is held inside the stage */
+ok(kh.hero>=kh.half*0.6&&kh.inside,'the figure stands in the stage with room for its badges, no ring round it, figure '
+ +Math.round(kh.hero)+' in a half of '+Math.round(kh.half));
 ok(kh.tags.includes('Sad')&&kh.tags.includes('Happy')&&kh.tags.includes('Rejection'),
  'the found tags are the fetter, its replacement state and the fetter the words named, got '+JSON.stringify(kh.tags));
 ok(!kh.tags.includes('Martyrdom')&&!kh.tags.includes('Separation'),
@@ -8023,7 +8024,10 @@ try{
       the one list of what is running, until 30 November cut it too. What runs
       is read on the Chain now, parent to child. This held a Running chip, then a
       stack bar; it holds that every Chain rung wears its mark and its name. */
-   run:[...document.querySelectorAll('#inspath .ich-r')].map(e=>!!e.querySelector('.ich-g svg,.ich-c .ich-g svg')&&!!e.querySelector('.ich-nm')),
+   /* Insight starts blank until something is picked, 26 December (f5b48f526): pick the heaviest saboteur, read, unpick */
+   run:(()=>{const q=computeSeen(); S.pin=insByW(q.sabs)[0]||insByW(q.cxs)[0]||null; if(S.pin){runDrill(S.pin); render();}
+    const a=[...document.querySelectorAll('#inspath .ich-r')].map(e=>!!e.querySelector('.ich-g svg,.ich-c .ich-g svg')&&!!e.querySelector('.ich-nm'));
+    S.pin=null; rdClose(); render(); return a;})(),
    heads:[...document.querySelectorAll('#spirit .sp-hd')].every(h=>!!h.querySelector('svg'))};
   sec.querySelector('.lsec-hd').click();
   /* a blank profile has no birth, and the summary says what unlocks it */

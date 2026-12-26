@@ -168,8 +168,8 @@
       {"n": "The night tests green", "s": "doing", "p": "Full run 26 December: 172 of 249 green, 77 red. Six fixed since. Real faults are being fixed first"},
       {"n": "Code and hardening pass", "s": "doing", "p": "Going now"},
       {"n": "Performance pass", "s": "doing", "p": "Going now. The Avatar page first, 3.5 seconds on a slow laptop"},
-      {"n": "SeaQ on the Insight panel talks in place", "s": "doing", "p": "Published 26 December, waiting to see it on the live site"},
-      {"n": "SeaQ on the Knowledge base talks in place", "s": "doing", "p": "Built and tested 26 December, publishing now"},
+      {"n": "SeaQ on the Insight panel talks in place", "s": "done", "p": "Live 26 December"},
+      {"n": "SeaQ on the Knowledge base talks in place", "s": "done", "p": "Live 26 December"},
       {"n": "Journal rows change the middle, and are wider", "s": "done", "p": "Seen on the live site, 26 December"},
       {"n": "The opening moves on by itself", "s": "done", "p": "Live 26 December"},
       {"n": "Gaps pass, every done tried again", "s": "open", "p": "By somebody who did not build it"},
@@ -292,7 +292,7 @@
       {"n": "Body page, Front and Back side by side", "s": "pick", "p": "Ships as it is. You may still change it"},
       {"n": "Haze round the Journal dial comes off", "s": "done", "p": "bf688b9f8, live 25 December"},
       {"n": "A faster intro film", "s": "pick", "p": "Ships as it is. You may still change it"},
-      {"n": "The harmonizer holds one steady tone", "s": "pick", "p": "Ships as it is. You may still change it"}
+      {"n": "The harmonizer sounds all around you", "s": "done", "p": "Your pick, clip C. Live 26 December. The Avatar tone matches it, and speakers no longer stutter"}
     ]},
     {"name": "Asked for by 4 January", "about": "Things you asked for that a tester should meet. The team gathered them from your earlier words", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "The server half of crash reports", "who": "team", "items": [
       {"n": "Insight order worked out, parent to child", "s": "done", "p": "683a8c584, held by the cascade test"},
@@ -313,7 +313,7 @@
       {"n": "Keys and the build line checked", "s": "done", "p": "Closed on the green publish of 4d4c275c8, 25 December"},
       {"n": "Alpha terms, no copying or sharing", "s": "open", "p": "Not done. A draft exists for you to read"}
     ]},
-    {"name": "Quests on the Avatar page", "about": "A small task on the Avatar page that grows the avatar. From your Avatar handshake document", "alpha": true, "status": "partial", "since": "2026-12-25", "next": "The last four connections", "who": "team", "items": [
+    {"name": "Quests on the Avatar page", "about": "A small task on the Avatar page that grows the avatar. From your Avatar handshake document", "alpha": true, "status": "building", "since": "2026-12-25", "next": "The last four connections", "who": "team", "items": [
       {"n": "Ask CQ what to work on", "s": "done", "p": "Published 26 December. Tests pass, not yet asked out loud"},
       {"n": "Say yes and the quest starts", "s": "done", "p": "Seen live 26 December: now, later in your ritual, or no. Not yet tried out loud"},
       {"n": "Gate 0, the handshake checked", "s": "done", "p": "24 December, by reading the code. 97 rows"},
@@ -327,6 +327,12 @@
       {"n": "Step 5, the quest tests run without a screen", "s": "done", "p": "quest 304 and questwire 69, none failed on trunk, 25 December"},
       {"n": "Every connection proven, with a wiring table", "s": "open", "p": "48 proven, 4 not connected yet. No builder on it right now"},
       {"n": "The quest screen, and what saves a quest", "s": "done", "p": "7fdd1762d, live. questpage test green 25 December"},
+      {"n": "Two hidden panels beside SeaQ", "s": "doing", "p": "Green, a mission, is live. Gold, something true about you, is being built"},
+      {"n": "Ask SeaQ to open the hidden panels", "s": "doing", "p": "Say it to SeaQ and page through them. Being built"},
+      {"n": "SeaQ has a ring for a new quest", "s": "done", "p": "Green. Live 26 December"},
+      {"n": "Side quests name your own saboteur", "s": "done", "p": "Slay the Negotiator, with how close you are. Live 26 December"},
+      {"n": "Your first small act comes back tomorrow", "s": "done", "p": "It used to wait a week. Live 26 December"},
+      {"n": "The app remembers yesterday", "s": "doing", "p": "Rituals that run out ask once. Badges you earned go first"},
       {"n": "CQ knows your quest and can talk about it", "s": "pick", "p": "Ships on the exam before every publish, which uses a stand in model. A real talk is optional"},
       {"n": "Real quests, no sample text", "s": "done", "p": "b118036c2, live. One main quest, two side quests, and real lines in both tests"}
     ]},
@@ -423,7 +429,7 @@
       {"n": "Seat buttons at full tap size", "s": "done", "p": "f6706e601"},
       {"n": "The new avatar design", "s": "pick", "p": "25e789af7. Ships as it is. The figure from a real scan has its own card"}
     ]},
-    {"name": "Achievements", "about": "The Achievements page under Embody. Back on the front, you did not see it on the board", "status": "building", "since": "2026-12-25", "alpha": true, "next": "Check the list against your plan", "who": "team", "items": [
+    {"name": "Achievements", "about": "The Achievements page under Embody. Back on the front, you did not see it on the board", "status": "partial", "since": "2026-12-25", "alpha": true, "next": "Check the list against your plan", "who": "team", "items": [
       {"n": "An Achievements door under Embody", "s": "done", "p": "achievements test green 23 December"},
       {"n": "The Achievements page, rings by seat", "s": "done", "p": "achievements test green 23 December"},
       {"n": "Press an icon for its meaning", "s": "done", "p": "achievements test green 23 December"},
@@ -447,7 +453,7 @@
       {"n": "The other eleven challenge stories", "s": "done", "p": "Seen live 26 December"},
       {"n": "Banners three across", "s": "done", "p": "Your pick. Seen live 26 December"},
       {"n": "85 single badges in the same look", "s": "done", "p": "Seen live 26 December. Saboteurs, seals, feelings and marks"},
-      {"n": "Finished badges play once, then freeze", "s": "doing", "p": "Your rule, 26 December. They play again under the mouse. Being built"},
+      {"n": "Finished badges play once, then freeze", "s": "done", "p": "Your rule. Live 26 December. They play again under the mouse"},
       {"n": "The moment a saboteur leaves", "s": "done", "p": "Live 26 December. You like it. The easing is being refined"}
     ]},
     {"name": "Two looks, light and dark", "about": "The pale look is live, called Snow. Its dark twin is being built", "alpha": true, "status": "live", "since": "2026-12-25", "items": [
@@ -538,7 +544,7 @@
       {"n": "Background matches the Body page", "s": "done", "p": "Seen live 26 December by the builder"},
       {"n": "Pop-up that points at the real board", "s": "done", "p": "Published 26 December. Shows the way down, limbo and the way up"},
       {"n": "The same pop-up on Field and Body", "s": "done", "p": "Your new words. Published 26 December"},
-      {"n": "The same pop-up on the other pages", "s": "doing", "p": "All 13 page pop-ups are live. Now being redone square and light blue, with your words on why each page matters"}
+      {"n": "The same pop-up on the other pages", "s": "doing", "p": "All 15 are live, square and light blue. Six are getting a better picture"}
     ]},
     {"name": "Body map", "about": "The live Body page. You, 25 December: it took a massive step backwards", "status": "problem", "next": "Five cleanup jobs nobody sees on screen", "who": "team", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Charge to body math", "s": "done", "p": "Counted done 13 December"},

@@ -64,9 +64,10 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   ok(m.length>0&&m.some(x=>x.moved)&&m.every(x=>x.moved?x.t===x.want:!x.t),at+'each address released says what it weighed before and now, off the record '+JSON.stringify(m.map(x=>x.t)));
   ok(m.length>0&&m[0].seen&&m.every(x=>x.fits),at+'on the first screen of the results, before any scrolling, whole and clear of the bars');
   ok(new RegExp('release: '+full.n+' lines').test(full.say),at+'a finished run\'s closing counts the same lines as its results: '+full.say);
-  const left=await p.evaluate(()=>{const t=()=>document.querySelector('#rel .rel-card').textContent, o={ans:compute().answered,off:/left to give you|points more in it/.test(t()),exp:/Expression/.test(t()),sig:!!document.getElementById('relrsahs'),mv:RUN.ahs0&&RUN.ahs1?ahsMove(RUN.ahs0,RUN.ahs1):null};
+  const left=await p.evaluate(()=>{const t=()=>document.querySelector('#rel .rel-card').textContent, o={ans:compute().answered,off:/left to give you|points more in it/.test(t()),exp:/Expression/.test(t()),bar:!!document.querySelector('#rel .fmla'),sig:!!document.getElementById('relrsahs'),mv:RUN.ahs0&&RUN.ahs1?ahsMove(RUN.ahs0,RUN.ahs1):null};
    if(RUN.ahs0){const k=RUN.ahs1; RUN.ahs1=Object.assign({},RUN.ahs0); relRender(); o.flat=!!document.getElementById('relrsahs'); RUN.ahs1=Object.assign({},RUN.ahs0,{hz:RUN.ahs0.hz+5}); relRender(); o.five=!!document.getElementById('relrsahs'); RUN.ahs1=k; relRender();} return o;});
-  ok(left.ans===0&&left.exp&&!left.off,at+'with no law answered the results name no points left to give '+JSON.stringify(left));
+  /* the line about Expression is gone since 25 December (56e0f6377), and the three part bar that replaced it is not drawn until there is something to read */
+  ok(left.ans===0&&!left.bar&&!left.exp&&!left.off,at+'with no law answered the results name no points left to give '+JSON.stringify(left));
   ok(left.flat!==true&&left.five!==false&&left.sig===(left.mv!=null),at+'a signature that did not move is left out, and one that did is shown');
   await p.keyboard.press('Escape'); await p.waitForTimeout(200); ok((await st()).open===false,at+'on the results Escape leaves, as it did');
   /* 5. a Quick release ends on the same results */

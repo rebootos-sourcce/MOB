@@ -1,6 +1,13 @@
 # What's running
 
-## 26 December, 08:55 UTC. The newest note, and it wins over every one below
+## 26 December, 14:30 UTC. The newest note, and it wins over every one below
+
+- **Live and seen today:** the green hidden panel beside SeaQ, which names the person's own saboteur. SeaQ's green ring. A first small act that comes back tomorrow. The harmonizer all around you, the owner's pick. A steady release tone on speakers. All 15 page pop-ups, square and light blue. A faster Compass. SeaQ stops repeating people.
+- **Being built:** the gold hidden panel, and asking SeaQ to open them. Better pictures on six pop-ups. The release ending, smoother. Proof that a saved story is never lost. The night tests still red.
+- **Next:** rituals that run out ask once to carry on, earned badges first, then one full smoke test.
+- **Waits for the owner:** should a quest day count only when you do that quest's own step.
+
+## 26 December, 08:55 UTC. Older than the note above, which wins
 
 - **Lockdown, the owner's order.** No new features. Passes: funnel, motion, layout, night tests, code and hardening, performance, gaps, cross view, then one full smoke test.
 - **MVP is not 100 percent today.** The front page and the quiz each have something overlapping on a computer. A builder has both.

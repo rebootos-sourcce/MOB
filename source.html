@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7184 487d551e 2026-12-26 13:48"><head><meta charset="utf-8">
+<html lang="en" data-build="v7200 b0ed2915 2026-12-26 14:17"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -485,10 +485,10 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
  font:14px/1.4 var(--sans);overflow-wrap:anywhere}
 #failcard[hidden]{display:none}
 #failcard small{display:block;margin-top:6px;color:var(--mid);font-size:13px}
-[data-voice="listening"]{outline:2px solid var(--gold);outline-offset:3px;animation:voiceRing 1.8s ease-in-out infinite}
-[data-voice="thinking"]{outline:2px dashed var(--gold);outline-offset:4px;animation:voiceRing 1s ease-in-out infinite}
+[data-voice="listening"]{outline:2px solid var(--gold);outline-offset:3px;animation:voiceRing 1.8s var(--ease-breath) infinite}
+[data-voice="thinking"]{outline:2px dashed var(--gold);outline-offset:4px;animation:voiceRing 1s var(--ease-breath) infinite}
 [data-voice="heard"]{outline:4px solid var(--gold);outline-offset:2px}
-[data-voice="speaking"]{outline:5px double var(--gold);outline-offset:3px;animation:voiceRing .9s ease-in-out infinite}
+[data-voice="speaking"]{outline:5px double var(--gold);outline-offset:3px;animation:voiceRing .9s var(--ease-breath) infinite}
 .st-glow[data-voice]{border-radius:50%}
 @keyframes voiceRing{0%,100%{outline-color:var(--gold)}50%{outline-color:transparent}}
 body.rm [data-voice]{animation:none}
@@ -2490,9 +2490,9 @@ a.pm-it{text-decoration:none;box-sizing:border-box}
 /* the Sound effects row is a switch: the track fills with the accent when on */
 .pm-sfx .ac-gl{color:var(--accent)}
 .pm-sw{margin-left:auto;position:relative;width:34px;height:20px;border-radius:10px;
- background:rgba(128,128,128,.28);box-shadow:inset 0 0 0 1px var(--edge-2);transition:background var(--t-element,.2s) ease}
+ background:rgba(128,128,128,.28);box-shadow:inset 0 0 0 1px var(--edge-2);transition:background var(--t-element,.2s) var(--ease-move)}
 .pm-sw i{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--ink);
- transition:transform var(--t-element,.2s) ease}
+ transition:transform var(--t-element,.2s) var(--ease-move)}
 .pm-sfx[aria-checked="true"] .pm-sw{background:var(--accent)}
 .pm-sfx[aria-checked="true"] .pm-sw i{transform:translateX(14px);background:var(--on-accent,#0B0D10)}
 body.rm .pm-sw,body.rm .pm-sw i{transition:none}
@@ -3326,7 +3326,7 @@ body.rm #insight .ins2 button,body.quiet #insight .ins2 button,body.rm #insight 
  body.itrim3 .lsec[data-rail="right"][data-sec="you"]{border-radius:10px 20px 14px 14px}
  body.itrim3 .lsec[data-rail="right"][data-sec="sel"]{border-bottom-left-radius:10px;border-bottom-right-radius:20px}}
 body.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{content:"";position:absolute;left:0;top:10px;bottom:10px;
- width:2px;border-radius:2px;background:var(--srcl);animation:itrimBreathe 5s ease-in-out infinite;pointer-events:none}
+ width:2px;border-radius:2px;background:var(--srcl);animation:itrimBreathe 5s var(--ease-breath) infinite;pointer-events:none}
 @media (prefers-reduced-motion:reduce){body.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{animation:none;opacity:.7}}
 body.rm.itrim3 .lsec[data-rail="right"][data-sec="you"]::before,
 body.quiet.itrim3 .lsec[data-rail="right"][data-sec="you"]::before{animation:none;opacity:.7}
@@ -3935,7 +3935,7 @@ body.rm .ins-dot i,body.rm .ins-pb{transition:none}
  min-height:48px;padding:0 16px;cursor:pointer;list-style:none;font-size:15px;font-weight:600;color:var(--ink)}
 .sg-fold>summary::-webkit-details-marker{display:none}
 .sg-chev{width:20px;height:20px;fill:none;stroke:var(--dim);stroke-width:1.8;stroke-linecap:round;
- stroke-linejoin:round;transition:transform .15s}
+ stroke-linejoin:round;transition:transform .15s var(--ease-out)}
 .sg-fold[open] .sg-chev{transform:rotate(180deg)}
 .sg-fold-b{padding:4px 16px 16px}
 .sg-fold-b .s-numer,.sg-fold-b .s-spirit,.sg-fold-b .s-ig{margin:0;padding:0;border:0}
@@ -5189,7 +5189,7 @@ g.stmk-t{pointer-events:bounding-box}
    color-mix(in srgb,rgb(var(--uni-amb-edge)) 46%,var(--sunk)) 55%,
    var(--sunk) 100%);
  background-size:132% 132%;
- animation:uniAmbDrift 17s ease-in-out infinite;
+ animation:uniAmbDrift 17s var(--ease-breath) infinite;
  /* TOKENS ARE LAW. --t-context (420ms) is the longest of the house's four
     named durations and the only one of the four tests/design.js's own
     "motion is named" check would pass here; a hand-picked 1.2s failed it
@@ -5685,7 +5685,7 @@ body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-inde
 .st-hello[hidden]{display:none}
 .st-hello svg{width:100%;height:100%;overflow:visible}
 .st-hello .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
- transform-origin:50% 50%;animation:sthBreathe 5.2s ease-in-out infinite}
+ transform-origin:50% 50%;animation:sthBreathe 5.2s var(--ease-breath) infinite}
 .st-hello:hover .sth-ring,.st-hello:focus-visible .sth-ring{stroke:var(--accent);opacity:.85}
 .st-hello .sth-ring2{fill:none;stroke:var(--accent);stroke-width:1;opacity:0;
  transform-origin:50% 50%;transition:opacity var(--t-surface) var(--ease-out)}
@@ -7165,13 +7165,13 @@ body.tab-story .sum-hello{display:none}
 .cqi .cqi-arc{stroke:#D6B270;stroke-width:1.6}
 .cqi .cqi-hd{fill:#F0DAAA;stroke:none}
 /* live: the core breathes while SeaQ speaks or listens, as the lens's face does (ui/storyui.js, THE FACE BREATHES WHILE LISTENING) */
-.sum-hello[aria-pressed=true] .cqi .cqi-co{animation:cqibreathe 1.6s ease-in-out infinite;transform-origin:12px 12px}
+.sum-hello[aria-pressed=true] .cqi .cqi-co{animation:cqibreathe 1.6s var(--ease-breath) infinite;transform-origin:12px 12px}
 @keyframes cqibreathe{0%,100%{opacity:.9;transform:scale(1)}50%{opacity:.45;transform:scale(1.35)}}
 body.quiet .sum-hello .cqi .cqi-co,body.rm .sum-hello .cqi .cqi-co{animation:none}
 @media (prefers-reduced-motion:reduce){.sum-hello .cqi .cqi-co{animation:none}}
 .sum-hello svg{flex:0 0 auto;width:36px;height:36px;overflow:visible}
 .sum-hello .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
- transform-origin:50% 50%;animation:sthBreathe 5.2s ease-in-out infinite}
+ transform-origin:50% 50%;animation:sthBreathe 5.2s var(--ease-breath) infinite}
 .sum-hello .sth-ring2{fill:none;stroke:var(--accent);stroke-width:1;opacity:0;
  transform-origin:50% 50%;transition:opacity var(--t-surface) var(--ease-out)}
 .sum-hello .sth-dot{fill:var(--dim);transition:fill var(--t-surface) var(--ease-out)}
@@ -7231,8 +7231,8 @@ body:not(.tab-field):not(.tab-energy):not(.tab-compass):not(.tab-intake):not(.ta
 .ins-harm[aria-pressed="true"]{--hs:color-mix(in srgb,var(--seat) 88%,var(--ink));--hl:color-mix(in srgb,var(--seat) 46%,transparent)}
 .ins-harm[aria-pressed="true"] circle{stroke-width:1.4}
 .ins-harm[aria-pressed="true"] .ihm-g2{opacity:.75}
-.ins-harm[data-harm="playing"] .ihm-g1{animation:ihmBeat1 2.4s ease-in-out infinite}
-.ins-harm[data-harm="playing"] .ihm-g2{animation:ihmBeat2 2.4s ease-in-out infinite}
+.ins-harm[data-harm="playing"] .ihm-g1{animation:ihmBeat1 2.4s var(--ease-breath) infinite}
+.ins-harm[data-harm="playing"] .ihm-g2{animation:ihmBeat2 2.4s var(--ease-breath) infinite}
 .ins-harm[data-duck]{opacity:.55}
 @keyframes ihmBeat1{0%,100%{transform:translateX(0) scale(1.08)}25%{transform:translateX(-1.6px) scale(1)}50%{transform:translateX(0) scale(.92)}75%{transform:translateX(1.6px) scale(1)}}
 @keyframes ihmBeat2{0%,100%{transform:translateX(0) scale(.92)}25%{transform:translateX(1.6px) scale(1)}50%{transform:translateX(0) scale(1.08)}75%{transform:translateX(-1.6px) scale(1)}}
@@ -7252,7 +7252,7 @@ body.tab-summary .sum-hello{display:none}
    AI's own colour at rest and not the dim default. */
 #sumhello[data-fsay=speak] .sth-ring2{stroke:var(--srcc);opacity:.4}
 #sumhello[data-fsay=listen] .sth-dot{fill:var(--srcc)}
-#sumhello[data-fsay=listen] .sth-ring2{stroke:var(--srcc);animation:sumTalkPulse 1.6s ease-in-out infinite}
+#sumhello[data-fsay=listen] .sth-ring2{stroke:var(--srcc);animation:sumTalkPulse 1.6s var(--ease-breath) infinite}
 body.quiet #sumhello[data-fsay=listen] .sth-ring2,body.rm #sumhello[data-fsay=listen] .sth-ring2{animation:none}
 @media (prefers-reduced-motion:reduce){#sumhello[data-fsay=listen] .sth-ring2{animation:none}}
 /* ---------- the Summary's own column and talk button, 27 November ----------
@@ -7313,7 +7313,7 @@ body.tab-summary:not(.lshut) #sumstack{display:block}
 .sum-talk:hover,.sum-talk:focus-visible{border-color:var(--accent)}
 .sum-talk svg{flex:0 0 auto;width:36px;height:36px;overflow:visible}
 .sum-talk .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
- transform-origin:50% 50%;animation:sthBreathe 5.2s ease-in-out infinite}
+ transform-origin:50% 50%;animation:sthBreathe 5.2s var(--ease-breath) infinite}
 .sum-talk .sth-ring2{fill:none;stroke:var(--accent);stroke-width:1;opacity:0;
  transform-origin:50% 50%;transition:opacity var(--t-surface) var(--ease-out)}
 .sum-talk .sth-dot{fill:var(--dim);transition:fill var(--t-surface) var(--ease-out)}
@@ -7324,7 +7324,7 @@ body.tab-summary:not(.lshut) #sumstack{display:block}
    outer ring pulses. Greyed: the rings dim and nothing breathes. */
 .sum-talk[data-talk=speak] .sth-ring,.sum-talk[data-talk=speak] .sth-ring2{stroke:var(--accent);opacity:.85}
 .sum-talk[data-talk=listen] .sth-dot{fill:var(--accent)}
-.sum-talk[data-talk=listen] .sth-ring2{stroke:var(--accent);animation:sumTalkPulse 1.6s ease-in-out infinite}
+.sum-talk[data-talk=listen] .sth-ring2{stroke:var(--accent);animation:sumTalkPulse 1.6s var(--ease-breath) infinite}
 .sum-talk[aria-disabled=true]{cursor:default}
 .sum-talk[aria-disabled=true] .sth-ring{stroke:var(--dim);opacity:.4;animation:none}
 .sum-talk[aria-disabled=true] .sth-ring2{opacity:0}
@@ -7477,7 +7477,7 @@ body.quiet .src-land::after,body.rm .src-land::after{animation:none}
   radial-gradient(55% 50% at 4% 20%,color-mix(in srgb,var(--tw-raise,#fff) 32%,var(--accent)) 0%,transparent 46%),
   radial-gradient(85% 78% at 4% 24%,var(--accent) 0%,transparent 62%),
   radial-gradient(100% 92% at 4% 28%,color-mix(in srgb,var(--accent) 55%,#000) 0%,transparent 78%);
- opacity:.14;animation:srcHalo 4.2s ease-in-out infinite}
+ opacity:.14;animation:srcHalo 4.2s var(--ease-breath) infinite}
 @keyframes srcHalo{0%,100%{opacity:.09;transform:scale(.94)}50%{opacity:.22;transform:scale(1)}}
 .st-glow:has(#stsrc.hear)::before{animation-duration:2.8s}
 body.quiet .st-glow::before,body.rm .st-glow::before{animation:none;opacity:.16;transform:none}
@@ -7551,7 +7551,7 @@ body.quiet .st-glow::before,body.rm .st-glow::before{animation:none;opacity:.16;
    pulse says so without a word, opacity only, never the scale micPulse
    uses: a line of text swelling and shrinking reads as broken, not alive. */
 .src-livecap{font-size:13px;color:var(--mid);line-height:1.55;margin:6px 0 0;font-style:italic;
- animation:capPulse 1.6s ease-in-out infinite}
+ animation:capPulse 1.6s var(--ease-breath) infinite}
 /* ONE LINE OF HEIGHT WITH NOTHING IN IT, 18 November. The caption prints the
    person's own words and nothing else now, so at rest it is empty; the line it
    held while it said "Listening" is kept, because it is the only thing under
@@ -7742,7 +7742,7 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
  font-family:var(--sans);font-size:16px;line-height:1.6;font-weight:var(--w-text)}
 .src-bub-src{background:var(--sunk);border:1px solid var(--edge);color:var(--ink)}
 .src-wait{display:inline-flex;align-items:center;gap:6px;min-height:24px}
-.src-wait span{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.35;animation:src-wait-pulse 1.2s ease-in-out infinite}
+.src-wait span{width:5px;height:5px;border-radius:50%;background:var(--ink);opacity:.35;animation:src-wait-pulse 1.2s var(--ease-breath) infinite}
 .src-wait span:nth-child(2){animation-delay:.16s}
 .src-wait span:nth-child(3){animation-delay:.32s}
 @keyframes src-wait-pulse{50%{opacity:.8}}
@@ -8086,7 +8086,7 @@ body.tab-achieve:has(#ach) #lcol{display:none}
 .ach-ic.match .ach-orb::after{content:'';position:absolute;inset:-5px;border-radius:50%;
  border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}
 .ach-ic.match[data-state="available"] .ach-gl{stroke:var(--c);opacity:.8}
-.ach-ic.pulse .ach-orb::after{border-width:1.5px;animation:achpulse 2.4s ease-in-out infinite}
+.ach-ic.pulse .ach-orb::after{border-width:1.5px;animation:achpulse 2.4s var(--ease-breath) infinite}
 @keyframes achpulse{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.12);opacity:.3}}
 @media (prefers-reduced-motion:reduce){.ach-ic.pulse .ach-orb::after{animation:none;border-width:2px}}
 body.rm .ach-ic.pulse .ach-orb::after,body.quiet .ach-ic.pulse .ach-orb::after{animation:none;border-width:2px}
@@ -10676,7 +10676,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .obx-pulse,.obx-surge{position:absolute;z-index:1;width:2px;height:calc(var(--fh) * .075);margin-left:-1px;
  border-radius:1px;translate:0 -50%;opacity:0;pointer-events:none;will-change:translate,opacity;
  background:linear-gradient(to top,transparent,color-mix(in srgb,var(--ink) 74%,transparent) 72%,transparent)}
-.obx-pulse{animation:obxPulseUp 4.2s 2.1s infinite backwards,obxPulseOp 4.2s 2.1s infinite backwards}
+.obx-pulse{animation:obxPulseUp 4.2s 2.1s var(--ease-breath) infinite backwards,obxPulseOp 4.2s 2.1s var(--ease-breath) infinite backwards}
 @keyframes obxPulseUp{
  0%{translate:0 -50%;animation-timing-function:cubic-bezier(.37,0,.63,1)}
  46%,100%{translate:0 calc(-50% - var(--fh) * var(--cl))}}
@@ -10719,13 +10719,13 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    animation running by its name rather than starting it again out of step. */
 .obx-sr{r:1.3px;fill:none;stroke:var(--c);stroke-width:1.3;vector-effect:non-scaling-stroke;stroke-opacity:.42;
  transform-box:fill-box;transform-origin:center;
- animation:obxSeat 4.2s infinite backwards;animation-delay:var(--pd)}
+ animation:obxSeat 4.2s var(--ease-breath) infinite backwards;animation-delay:var(--pd)}
 @keyframes obxSeat{
  0%{stroke-opacity:.42;stroke-width:1.3px;animation-timing-function:cubic-bezier(.22,1,.36,1)}
  8%{stroke-opacity:.78;stroke-width:1.7px;animation-timing-function:cubic-bezier(.37,0,.63,1)}
  34%,100%{stroke-opacity:.42;stroke-width:1.3px}}
 /* the pop lands as the spine's tip passes, --pp, from ui/onboard.js */
-.obx-in-arrive .obx-sr{animation:obxPop .44s both,obxSeat 4.2s infinite backwards;
+.obx-in-arrive .obx-sr{animation:obxPop .44s var(--ease-out) both,obxSeat 4.2s var(--ease-breath) infinite backwards;
  animation-delay:var(--pp),var(--pd)}
 /* the boot's spring, bxPop: out of rest at speed, a peak, a trough, rest */
 @keyframes obxPop{
@@ -11267,7 +11267,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    ============================================================ */
 .boot{position:fixed;inset:0;z-index:9999;background:#010207;overflow:hidden;
  touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer;
- animation:bootOut .24s ease 20s forwards}
+ animation:bootOut .24s var(--ease-move) 20s forwards}
 @keyframes bootOut{to{opacity:0;visibility:hidden}}
 .boot[data-state="film"],.boot[data-state="tune"],.boot[data-state="reduced"]{animation:none}
 [data-boot="ok"] .boot{animation:none}
@@ -11279,7 +11279,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .boot.intro-live canvas{opacity:1}
 /* the edge is closing and the page is white under Skip */
 .boot.intro-closing .intro-skip{color:var(--tw-mid,#5c5650);text-shadow:none}
-.boot.intro-still canvas{transition:opacity .35s ease}
+.boot.intro-still canvas{transition:opacity .35s var(--ease-move)}
 .boot.intro-gone{opacity:0;pointer-events:none;transition:opacity .04s linear}
 /* THE DOOR, 24 December, "fade out and then pop login". While the sheet is up
    the login card is not painted at all; a skip fades what the sheet holds to
@@ -11292,12 +11292,12 @@ body.intro-over #login>.login-card{opacity:0}
 .intro-seed{position:absolute;left:50%;top:50%;width:132px;height:132px;margin:-66px 0 0 -66px;
  padding:0;border:0;border-radius:50%;cursor:pointer;
  background:radial-gradient(closest-side,var(--tw-raise,#fff) 0,var(--tw-raise,#fff) 6%,rgba(255,236,214,.75) 10%,rgba(150,196,255,.22) 26%,rgba(96,150,255,.07) 55%,rgba(96,150,255,0) 100%);
- animation:introSeed 3.2s ease-in-out infinite}
+ animation:introSeed 3.2s var(--ease-breath) infinite}
 .intro-seed:focus-visible{outline:1px solid rgba(255,255,255,.55);outline-offset:-20px}
 @keyframes introSeed{0%,100%{transform:scale(.9);opacity:.72}50%{transform:scale(1.08);opacity:1}}
 /* the invitation, no words: a ring opens out of the point and closes back */
 .intro-seed::after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid rgba(214,241,255,.8);
- transform:scale(.2);opacity:0;animation:introPulse 3.2s ease-in-out infinite}
+ transform:scale(.2);opacity:0;animation:introPulse 3.2s var(--ease-breath) infinite}
 @keyframes introPulse{0%,8%{transform:scale(.2);opacity:0}20%{opacity:.6}52%{transform:scale(1.15);opacity:.35}
  84%{opacity:.6}96%,100%{transform:scale(.2);opacity:0}}
 /* while the file is still arriving the point stands still, first visit and
@@ -12579,8 +12579,8 @@ body.tab-quick .mid .col{display:none}
 #rel.rel-leave{animation:relBdOut var(--m-close) var(--m-ease-close) both;pointer-events:none}
 #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relCardOut var(--m-close) var(--m-ease-close) both}
 @media (prefers-reduced-motion:reduce){
- #rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relFadeIn 320ms ease-out both}
- #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relFadeOut 200ms ease-in both}}
+ #rel.rel-enter .qpop-card,#rel.rel-enter .rel-card{animation:relFadeIn 320ms var(--ease-out) both}
+ #rel.rel-leave .qpop-card,#rel.rel-leave .rel-card{animation:relFadeOut 200ms var(--ease-in) both}}
 #rel.rel.rel-qpop{background:var(--tw-wash-30,rgba(27,23,20,.30));-webkit-backdrop-filter:none;backdrop-filter:none;align-items:center;justify-content:center;padding:0}
 #rel.rel-qpop .qpop-card{position:relative;flex:none;margin:0;width:798px;height:764px;border-radius:20px;overflow:hidden;isolation:isolate;
  background:linear-gradient(180deg,var(--tw-plate-eef1f2,#EEF1F2) 0%,var(--tw-plate-eef1f2,#EEF1F2) 52%,var(--tw-plate-dde6ea,#DDE6EA) 100%);box-shadow:inset 0 0 0 1.5px var(--tw-line-b0c8d6,#B0C8D6),0 0 0 4px var(--tw-line-eaf0f4,#EAF0F4),0 18px 48px var(--tw-drop-1b1714-18,rgba(27,23,20,.18));
@@ -13434,7 +13434,7 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-arw:focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:-6px}
 .cp-dots{display:flex;justify-content:center;align-items:center}
 .cp-dot{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-8px -13px;padding:0;border:0;background:none;cursor:pointer;border-radius:14px}
-.cp-dot i{display:block;width:6px;height:6px;border-radius:3px;background:var(--tw-plate-c3beb8,#C3BEB8);overflow:hidden;transition:width .2s}
+.cp-dot i{display:block;width:6px;height:6px;border-radius:3px;background:var(--tw-plate-c3beb8,#C3BEB8);overflow:hidden;transition:width .2s var(--ease-out)}
 .cp-dot.on{margin:-8px -3px}
 .cp-dot.on i{width:26px;background:var(--tw-plate-c9dae3,#C9DAE3)}
 .cp-dot b{display:block;width:0;height:100%;border-radius:3px;background:var(--tw-acc-fill,#2F6E92)}
@@ -13780,8 +13780,8 @@ html body.tab-intake #rpanel #insight .avs-pager{margin:calc(10px*var(--tk,1)) 0
 html body.tab-intake #rpanel #insight .avs-kl svg{width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 /* the one signal: a red ring round the SeaQ pill while a question waits, pulsing on scale and opacity only */
 html body.tab-intake.avq-wait .avr-tile[data-avq=wait]{position:relative}
-html body.tab-intake.avq-wait .avr-tile[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid var(--tw-bad,#D14743);border-radius:17px;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
-html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid var(--tw-bad,#D14743);border-radius:50%;pointer-events:none;animation:avqpulse 2.4s ease-in-out infinite}
+html body.tab-intake.avq-wait .avr-tile[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid var(--tw-bad,#D14743);border-radius:17px;pointer-events:none;animation:avqpulse 2.4s var(--ease-breath) infinite}
+html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid var(--tw-bad,#D14743);border-radius:50%;pointer-events:none;animation:avqpulse 2.4s var(--ease-breath) infinite}
 @keyframes avqpulse{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.35;transform:scale(1.14)}}
 body.quiet #sumhello[data-avq=wait]::after,body.rm #sumhello[data-avq=wait]::after,body.quiet .avr-tile[data-avq=wait]::after,body.rm .avr-tile[data-avq=wait]::after{animation:none}
 @media (prefers-reduced-motion:reduce){html body.tab-intake #rpanel #sumhello[data-avq=wait]::after,html body.tab-intake .avr-tile[data-avq=wait]::after{animation:none}}
@@ -14073,13 +14073,13 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 .j3-dk{flex:none;width:28px;height:28px;border-radius:50%;background:var(--tw-raise,#FFFFFF);border:1px solid var(--tw-line-d3cfca,#D3CFCA);box-sizing:border-box;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .j3-dk svg{display:block;flex:none;overflow:visible}
 .j3-ph{font-size:14.5px;line-height:19px;font-weight:700;overflow-wrap:anywhere}
-.j3-kill{position:absolute;right:6px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tw-ink-55,rgba(27,23,20,.55));cursor:pointer;transition:color .15s,background .15s}
+.j3-kill{position:absolute;right:6px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tw-ink-55,rgba(27,23,20,.55));cursor:pointer;transition:color .15s var(--ease-move),background .15s var(--ease-move)}
 .j3-chip.lt .j3-kill{color:rgba(255,255,255,.8)}
 .j3-kill:hover,.j3-kill:focus-visible{color:var(--tw-bad,#D14743);background:var(--tw-raise,#FFFFFF);outline:none}
 .j3-meta{display:flex;flex-wrap:wrap;gap:4px;padding:5px 4px 0 6px}
 .j3-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--tw-veil-ffffff-80,rgba(255,255,255,.8));box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));font-size:12px;line-height:16px;font-weight:500;color:var(--tw-mid,#57504A)}
 .j3-cap.new .j3-chip{animation:j3in .8s cubic-bezier(.65,0,.35,1) both}
-.j3-cap.new .j3-tag{animation:j3tag .3s ease .6s both}
+.j3-cap.new .j3-tag{animation:j3tag .3s var(--ease-move) .6s both}
 .j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 @keyframes j3in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes j3tag{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
@@ -76858,6 +76858,22 @@ var RBMO={}, RB_LIVE=false, RB_WHO=null;
 var RB_ENTER=260, RB_HEAD=700, RB_CHIP=2400, RB_GHOST=2400;
 function rbStill(){var c=document.body.classList;return !!REDUCED||c.contains('quiet')||c.contains('rm');}
 function rbE3(x){return x<=0?0:x>=1?1:1-Math.pow(1-x,3);}
+/* THE NAMED CURVES, for anything drawn by hand. The same numbers as the CSS
+   tokens in shell/head.html, so a canvas and a card move the same way. out
+   arrives, in leaves, move is a slow start and a long soft stop, breath is an
+   even in and out. css holds the same four for element.animate */
+var MOTION=(function(){
+ var C={out:[.22,1,.36,1], 'in':[.4,0,1,1], move:[.4,0,.2,1], breath:[.37,0,.63,1]}, M={css:{}};
+ Object.keys(C).forEach(function(k){
+  var c=C[k], x1=c[0], y1=c[1], x2=c[2], y2=c[3];
+  M.css[k]='cubic-bezier('+c.join(',')+')';
+  M[k]=function(x){
+   if(x<=0)return 0; if(x>=1)return 1;
+   /* halving, not Newton: it cannot fail where a curve runs flat */
+   var lo=0, hi=1, u=x, i, m;
+   for(i=0;i<22;i++){ u=(lo+hi)/2; m=1-u; if(3*x1*u*m*m+3*x2*u*u*m+u*u*u<x)lo=u; else hi=u; }
+   m=1-u; return 3*y1*u*m*m+3*y2*u*u*m+u*u*u;};});
+ return M;})();
 /* WHAT CHANGED, SAID ONCE AND LET GO. The hairline where the fill stood and
    the chip are CSS animations on a negative delay, set by the time already
    spent, so a rewrite of the markup mid fade continues them and does not
@@ -133938,7 +133954,7 @@ var MOM_NOTES={k:'letgo', parts:[587,440,294].map(function(f,i){
  .concat([{w:'noise', bp:2600, q:1.6, at:MOM_AT[2]*1000, a:1, r:14, pk:0.04}])};
 /* the disc is handed back as the last light goes: it sat black and empty for
    two seconds in the first recording. CQ's line lands on the person's own disc */
-var MOM_END=4, MOM_LINE_AT=2.9;
+var MOM_END=4.2, MOM_LINE_AT=2.9;
 /* with a gone saboteur: its picture opens as the lights go, turns once, and
    CQ speaks to the finished picture */
 var MOM_BADGE_AT=2.5, MOM_END_BADGE=7.6, MOM_LINE_BADGE=4.9;
@@ -133991,49 +134007,104 @@ function momentPlaces(ev){
 function momentSize(ev){return Math.max(0.15,Math.min(1,ev.left/6));}
 
 /* one frame, t seconds in. Pure over its arguments, so the gate and a
-   recording draw exactly what a person sees. The circle never changes size */
+   recording draw exactly what a person sees. The circle never changes size.
+
+   THE BEAT OF ONE PLACE, against its note at W (MOM_AT): a small gather
+   inward (anticipation), the line snaps on the note and its halves curl back
+   to their points, the point leaves a beat later on an arc (overlapping
+   action), a heavier one later and slower (weight), with a thin smear of
+   light behind it. Then one thing at a time: the picture lets go, and only
+   then does the dark lift from the middle out and CQ's light comes back.
+   Every curve is from MOTION (ui/component.js) */
+var MOM_GATHER=0.28;
 function momentFrame(x,d,places,size,t,still,badge){
- var ease=function(v){v=Math.max(0,Math.min(1,v)); return v*v*(3-2*v);};
+ var cl=function(v){return v<0?0:v>1?1:v;};
+ var E=MOTION.out, B=MOTION.breath, M=MOTION.move, I=MOTION['in'];
  var R=d.r, end=badge?MOM_END_BADGE:MOM_END;
- var dim=still?1:ease(t/0.35)*(1-ease((t-(end-1.3))/1.3));
+ var inn=still?1:B(t/0.4);
+ /* the dark lifts over the last 1.15 s, the middle first */
+ var v=still?0:cl((t-(end-1.15))/1.15), dC=inn*(1-B(v/0.72)), dE=inn*(1-B((v-0.28)/0.72));
  x.clearRect(0,0,innerWidth,innerHeight);
- if(dim<=0)return;
+ if(inn<=0||(dC<=0&&dE<=0))return;
  x.save(); x.translate(d.x,d.y);
- x.globalAlpha=dim; x.fillStyle='#0B0F12'; x.beginPath(); x.arc(0,0,R,0,7); x.fill();
- x.globalAlpha=0.28*dim; x.strokeStyle='#8A949C'; x.lineWidth=1; x.beginPath(); x.arc(0,0,R*0.9,0,7); x.stroke();
+ /* a gradient only while the middle and the edge differ: it costs more than
+    a flat fill on a slow machine */
+ var ink=function(a){return 'rgba(11,15,18,'+a.toFixed(3)+')';}, bg=ink(dE);
+ if(dE-dC>0.01){bg=x.createRadialGradient(0,0,0,0,0,R); bg.addColorStop(0,ink(dC)); bg.addColorStop(0.45,ink((dC+dE)/2)); bg.addColorStop(1,ink(dE));}
+ x.fillStyle=bg; x.beginPath(); x.arc(0,0,R,0,7); x.fill();
+ x.globalAlpha=0.28*dE; x.strokeStyle='#8A949C'; x.lineWidth=1; x.beginPath(); x.arc(0,0,R*0.9,0,7); x.stroke();
  var n=places.length, group=function(i){return Math.floor(i*Math.min(3,n)/n);};
- var at=function(i){var p=places[i], g=group(i), go=still?0:ease((t-MOM_AT[g]-0.25)/1.7);
-  var r0=p.rad*R, r=r0+go*(R*(1.25+0.45*size)-r0), a=p.ang+go*0.35*(g%2?1:-1);
-  return {x:Math.cos(a)*r, y:Math.sin(a)*r, go:go, let_:still?0:ease((t-MOM_AT[g])/0.3)};};
+ var Rend=R*(1.25+0.45*size);
+ /* where place i is when its flight is q of the way, 0 to 1: a curve out, not
+    a spoke. Neighbouring groups turn opposite ways */
+ var pos=function(i,q,pull){
+  var p=places[i], side=group(i)%2?1:-1, r0=p.rad*R*(1-pull);
+  var a0=p.ang, a1=p.ang-side*0.22, a2=p.ang+side*0.6, r1=r0+(Rend-r0)*0.42, m=1-q;
+  return {x:m*m*r0*Math.cos(a0)+2*m*q*r1*Math.cos(a1)+q*q*Rend*Math.cos(a2),
+          y:m*m*r0*Math.sin(a0)+2*m*q*r1*Math.sin(a1)+q*q*Rend*Math.sin(a2)};};
+ var at=function(i){
+  var p=places[i], W=MOM_AT[group(i)], heavy=cl(p.drop/3);
+  var pull=still?0:0.15*B((t-(W-MOM_GATHER))/MOM_GATHER);
+  var raw=still?0:cl((t-W-0.08-0.1*heavy)/(1.6+0.4*heavy)), go=M(raw), e=pos(i,go,pull);
+  e.go=go; e.raw=raw; e.pull=pull; e.W=W; e.tense=pull/0.15;
+  e.let_=still?0:E((t-W)/0.34);
+  return e;};
  var P=[], i; for(i=0;i<n;i++)P.push(at(i));
  /* motion off with a saboteur gone: the one still is its picture */
  if(still&&badge)n=0;
- /* the shape: each side opens in the middle as its place lets go, and the
-    halves leave with their ends */
+ /* the shape: each line breaks in the middle on the first note either end
+    hears, and both halves curl back to the point that keeps them */
  x.lineCap='round';
  for(i=0;i<n;i++){ var j=(i+1)%n; if(n<2||(n===2&&i===1))break;
-  var a=P[i], b=P[j], open=Math.max(a.let_,b.let_), mx=(a.x+b.x)/2, my=(a.y+b.y)/2;
-  [[a,places[i]],[b,places[j]]].forEach(function(h){
-   var e=h[0], k=1-open*0.92, alpha=(1-e.go)*dim;
+  var a=P[i], b=P[j], W=Math.min(a.W,b.W), snap=still?0:E((t-W)/0.42), gone=still?0:B((t-W-0.14)/0.5);
+  var mx=(a.x+b.x)/2, my=(a.y+b.y)/2, tense=Math.max(a.tense,b.tense);
+  [[a,places[i],1],[b,places[j],-1]].forEach(function(h){
+   var e=h[0], alpha=(1-gone)*inn;
    if(alpha<=0.01)return;
-   x.globalAlpha=alpha*0.85; x.strokeStyle=h[1].col; x.lineWidth=1.4+2*size*(1-open*0.6);
-   x.beginPath(); x.moveTo(e.x,e.y); x.lineTo(e.x+(mx-e.x)*k,e.y+(my-e.y)*k); x.stroke();});}
+   var k=1-snap*0.9, ex=e.x+(mx-e.x)*k, ey=e.y+(my-e.y)*k;
+   var dx=ex-e.x, dy=ey-e.y, bow=Math.sin(Math.PI*snap)*0.34*h[2];
+   x.globalAlpha=alpha*(0.72+0.28*tense); x.strokeStyle=h[1].col; x.lineWidth=(1.4+2*size)*(1-0.22*tense)*(1-0.55*snap);
+   x.beginPath(); x.moveTo(e.x,e.y); x.quadraticCurveTo(e.x+dx/2-dy*bow,e.y+dy/2+dx*bow,ex,ey); x.stroke();});
+  /* the break itself: one short spark of light */
+  var sp=still?0:(t-W)/0.24;
+  if(sp>0&&sp<1){ x.globalAlpha=(1-I(sp))*0.8*inn; x.fillStyle='#fff'; x.beginPath(); x.arc(mx,my,R*(0.006+0.02*E(sp)),0,7); x.fill(); }}
  for(i=0;i<n;i++){ var p=places[i], e=P[i];
-  var rad=R*(0.022+0.022*size)*(1+0.5*Math.sin(Math.PI*e.let_))*(1-0.55*e.go), alpha=(1-ease((e.go-0.7)/0.3))*dim;
+  var rad=R*(0.022+0.022*size)*(1-0.12*e.tense*(1-e.let_))*(1+0.5*Math.sin(Math.PI*e.let_))*(1-0.55*e.go), alpha=(1-I((e.go-0.62)/0.38))*inn;
   if(alpha<=0.01)continue;
+  /* the smear: where it was a moment ago, thinner and fainter */
+  if(e.go>0){ x.fillStyle=p.col; for(var k2=3;k2>0;k2--){ var q=M(e.raw-k2*0.035); if(q>=e.go)continue;
+    var g0=pos(i,q,e.pull); x.globalAlpha=alpha*0.3/k2; x.beginPath(); x.arc(g0.x,g0.y,rad*(1-0.18*k2),0,7); x.fill(); }}
   var gl=x.createRadialGradient(e.x,e.y,0,e.x,e.y,rad*(3.4+2*Math.sin(Math.PI*e.let_)));
   gl.addColorStop(0,p.col); gl.addColorStop(1,'rgba(0,0,0,0)');
-  x.globalAlpha=alpha*0.55; x.fillStyle=gl; x.beginPath(); x.arc(e.x,e.y,rad*5.4,0,7); x.fill();
+  x.globalAlpha=alpha*(0.55+0.3*e.tense*(1-e.let_)); x.fillStyle=gl; x.beginPath(); x.arc(e.x,e.y,rad*5.4,0,7); x.fill();
   x.globalAlpha=alpha; x.fillStyle=p.col; x.beginPath(); x.arc(e.x,e.y,rad,0,7); x.fill();
   x.globalAlpha=alpha*e.let_; x.fillStyle='#fff'; x.beginPath(); x.arc(e.x,e.y,rad*0.45,0,7); x.fill();}
- /* the gone saboteur's picture opens from the middle of the same circle */
- var open_=badge?(still?1:ease((t-MOM_BADGE_AT)/0.6)):0;
- if(open_>0){
-  var u=still?2.2:Math.min(2.2,Math.max(0,t-MOM_BADGE_AT));
-  if(u!==badge.at){badge.at=u; BADGEART.frameFor(badge.id,badge.x,u);}
-  x.globalAlpha=dim; x.beginPath(); x.arc(0,0,R*open_,0,7); x.clip();
-  x.drawImage(badge.c,-R,-R,R*2,R*2);}
+ /* the gone saboteur's picture: a light gathers in the middle, then the
+    picture opens out of it inside the same circle */
+ if(badge){
+  var g=still?0:(t-(MOM_BADGE_AT-0.45))/0.9;
+  if(g>0&&g<1){ var rise=B(g/0.5), fall=B((g-0.5)/0.5), gr=R*(0.34-0.22*B(g/0.5)+0.3*fall);
+   var lg=x.createRadialGradient(0,0,0,0,0,gr); lg.addColorStop(0,'rgba(236,232,222,0.5)'); lg.addColorStop(1,'rgba(236,232,222,0)');
+   x.globalAlpha=rise*(1-fall)*dC; x.fillStyle=lg; x.beginPath(); x.arc(0,0,gr,0,7); x.fill(); }
+  var open_=still?1:M((t-MOM_BADGE_AT)/0.8);
+  var show=still?1:E((t-MOM_BADGE_AT)/0.55)*(1-B((t-(end-1.6))/0.75));
+  if(open_>0&&show>0){
+   /* the story is redrawn thirty times a second, as on the Achievements page,
+      not on every screen refresh */
+   var u=still?2.2:Math.floor(Math.min(2.2,Math.max(0,t-MOM_BADGE_AT))*30)/30;
+   if(u!==badge.at){badge.at=u; BADGEART.frameFor(badge.id,badge.x,u);}
+   x.globalAlpha=show; x.beginPath(); x.arc(0,0,R*(0.18+0.82*open_),0,7); x.clip();
+   x.drawImage(badge.c,-R,-R,R*2,R*2);}}
  x.restore();}
+
+/* the card steps aside and comes back on the same curves, a short rise under
+   it on the way in. Motion off: it is simply gone, and simply there */
+function momentCard(card,back,quick){
+ card.style.visibility=back?'':'hidden'; card.style.opacity=back?'':'0';
+ if(rbStill()||!card.animate)return;
+ var here={visibility:'visible',opacity:1,translate:'0 0'};
+ if(back)card.animate([{opacity:0,translate:'0 12px'},{opacity:1,translate:'0 0'}],{duration:quick?220:420,easing:MOTION.css.out});
+ else card.animate([here,{visibility:'visible',opacity:0,translate:'0 8px'}],{duration:220,easing:MOTION.css['in']});}
 
 /* one line from CQ, said aloud. Never the same twice running, and none when
    CQ has just cheered this release already */
@@ -134061,13 +134132,15 @@ function momentSound(){
  try{var end=sfxRender(ac,sndOut(ac),MOM_NOTES,ac.currentTime+0.005); sfxNapLater(Math.max(0,end-ac.currentTime)*1000+20000); return true;}
  catch(e){return false;}}
 
-function momentStop(){
+/* done is the moment ending by itself; anything else is a press or a new one,
+   and the card comes back quickly */
+function momentStop(done){
  var r=MOM.run; if(!r)return; MOM.run=null;
  cancelAnimationFrame(r.raf); clearTimeout(r.say); clearTimeout(r.end);
  document.removeEventListener('pointerdown',momentStop,true); document.removeEventListener('keydown',momentStop,true);
  r.cv.remove();
  /* the card comes back, on the badge this release earned if it earned one */
- if(r.card){ r.card.style.visibility=''; r.card.style.opacity='';
+ if(r.card){ momentCard(r.card,true,done!==true);
   var m=r.card.querySelector('.rel-mark'); if(m)m.scrollIntoView({block:'nearest'});}}
 function momentPlay(ev,moved,card){
  momentStop();
@@ -134078,18 +134151,18 @@ function momentPlay(ev,moved,card){
  var x=cv.getContext('2d'); if(!x)return;
  x.scale(dpr,dpr); document.body.appendChild(cv);
  /* both: the card's title sets itself visible and showed through the hiding */
- if(card){card.style.visibility='hidden'; card.style.opacity='0';}
+ if(card)momentCard(card,false);
  var still=rbStill(), places=momentPlaces(ev), size=momentSize(ev), badge=momentBadge(ev), t0=performance.now();
  var end=badge?MOM_END_BADGE:MOM_END;
  var r={cv:cv, raf:0, say:0, end:0, id:ev.id, moved:moved, card:card||null, badge:badge&&badge.id}; MOM.run=r;
  var tick=function(now){
   if(MOM.run!==r)return;
   var t=Math.max(0,(now-t0)/1000);
-  if(t>=end){momentStop(); return;}
+  if(t>=end){momentStop(true); return;}
   momentFrame(x,momentDisc(),places,size,t,false,badge);
   r.raf=requestAnimationFrame(tick);};
  /* motion off: one still, and no flying point */
- if(still){momentFrame(x,momentDisc(),places,size,0,true,badge); r.end=setTimeout(momentStop,end*1000);}
+ if(still){momentFrame(x,momentDisc(),places,size,0,true,badge); r.end=setTimeout(function(){momentStop(true);},end*1000);}
  else r.raf=requestAnimationFrame(tick);
  document.addEventListener('pointerdown',momentStop,true); document.addEventListener('keydown',momentStop,true);
  if(moved){momentSound(); r.say=setTimeout(function(){momentSay(ev);},(badge?MOM_LINE_BADGE:MOM_LINE_AT)*1000);}}
@@ -151156,7 +151229,7 @@ function kbpCss(){
   /* the icons hold NODE_STRIKE's own colour at a true neutral reading and
      mix toward --dim as a reading commits to the other pole, set per icon
      by poleDualBar's own inline style, never by a class here. */
-  '.kbp2-ic{width:17px;height:17px;flex:0 0 auto;transition:color .2s}',
+  '.kbp2-ic{width:17px;height:17px;flex:0 0 auto;transition:color .2s var(--ease-move)}',
   '.kbp2-lg .kbp2-ic{width:21px;height:21px}',
   '.kbp2-bar{position:relative;flex:1 1 auto;height:20px;min-width:40px;border-radius:5px;',
   ' background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden}',
@@ -177542,5 +177615,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014243755"></div>
+<div id="eof" hidden data-len="014248804"></div>
 </body></html>
