@@ -471,7 +471,7 @@ await run('many',async()=>{
  const col=await p.evaluate(()=>document.querySelectorAll('[data-prcol]')[3].getAttribute('data-prcol'));
  await press('[data-prcol="'+col+'"]');
  const d=await p.evaluate(k=>({pressed:document.querySelector('[data-prcol="'+k+'"]').getAttribute('aria-pressed'),
-  head:document.getElementById('prrail').innerText.indexOf(new Date(k+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))>=0}),col);
+  head:document.getElementById('prrail').innerText.indexOf(pracDate(k))>=0}),col);
  ok(d.pressed==='true'&&d.head,'a pressed day names who did what that day, '+JSON.stringify(d));
  await press('#prlist [data-prall]');
  ok(await p.evaluate(()=>document.querySelectorAll('.pr-many tbody tr').length===pracRoster().length),'Select all ticks everyone');
@@ -646,11 +646,26 @@ await run('slice 2 examples',async()=>{
  await q.fill('#pcgname','Thursday circle'); await hit('#pcgform button');
  await hit('[data-pri="'+sofia+'"]'); await hit('[data-pcg]');
  const g=await q.evaluate(()=>({row:document.querySelector('[data-pcg]').innerText.replace(/\s+/g,' '), rows:[...document.querySelectorAll('.pr-many tbody th')].map(e=>e.firstChild.textContent).join()}));
+ const look=()=>q.evaluate(()=>{const s=document.querySelector('.stage')||document.getElementById('prac').parentElement, c=getComputedStyle(s);
+  return {bg:getComputedStyle(document.getElementById('prac')).backgroundColor, frame:c.borderTopWidth+' '+c.borderTopColor,
+   rows:[...document.querySelectorAll('.pr-trk tbody tr')].map(tr=>new Set([...tr.querySelectorAll('.pr-cell')].map(e=>Math.round(e.getBoundingClientRect().top))).size),
+   key:new Set([...document.querySelectorAll('.pr-key>span')].map(e=>Math.round(e.querySelector('i').getBoundingClientRect().top-e.getBoundingClientRect().top))).size,
+   none:document.querySelectorAll('.pr-trk .st-none').length, other:document.querySelectorAll('.pr-trk .pr-cell:not(.st-none)').length};});
+ const white=await look();
+ await q.evaluate(()=>{PRAC_TICK={}; const k=PC_GROUP; PC_GROUP=null; PRAC_SEL=PEOPLE.findIndex(x=>x.nm==='Ana'); renderPrac(); window.__g=k;});
+ await q.waitForTimeout(600);
+ const one=await q.evaluate(()=>({bg:getComputedStyle(document.getElementById('prbody')).backgroundColor, frame:(c=>c.borderTopWidth+' '+c.borderTopColor)(getComputedStyle(document.querySelector('.stage')||document.getElementById('prac').parentElement))}));
+ await hit('[data-pcg]');
+ ok(white.bg==='rgb(255, 255, 255)'&&white.bg===one.bg&&white.frame===one.frame&&white.frame.indexOf('1px')===0,'the group centre is the same white and hairline as the person\'s page: '+JSON.stringify([white.bg,white.frame,one]));
+ ok(white.none>0&&white.other>0&&white.rows.every(n=>n===1)&&white.key===1,'nothing planned sits level with every other day, and in the legend: '+JSON.stringify(white));
  ok(/Thursday circle/.test(g.row)&&/example/.test(g.row)&&g.rows.split(',').sort().join()==='Ana,Derek','a group of examples is kept under People and opens the many view for its people: '+JSON.stringify(g));
  await hit('[data-prtick="ex:'+sofia+'"]'); await hit('[data-pcgkeep]');
  ok(await q.evaluate(()=>/3/.test(document.querySelector('[data-pcg] .pr-num').textContent)),'it can be changed to the three now ticked');
  await q.fill('#pctitle','Evening breath'); await q.selectOption('#pcstep','box'); await hit('#pctform button[type=submit]');
  const card=await q.evaluate(()=>(document.querySelector('#prrail .pc-card')||{}).innerText||'');
+ const said=await q.evaluate(()=>{const s=pcStore().sessions[0]; return {want:new Date(s.at).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),
+  de:(()=>{const a=Date.prototype.toLocaleString; Date.prototype.toLocaleString=function(l,o){return a.call(this,l||'de-DE',o);}; const t=pracDate(s.at,true); Date.prototype.toLocaleString=a; return t;})()};});
+ ok(card.indexOf(said.want)>=0&&/19:00/.test(said.de)&&!/PM/.test(said.de),'the time is written the device\'s own way, its order and clock: '+JSON.stringify(said));
  ok(/Evening breath/.test(card)&&/Box Breathing/i.test(card)&&/example/.test(card)&&(card.match(/No answer yet/g)||[]).length===3,'a time set on this device, marked as an example, with no invented answer: '+card.replace(/\s+/g,' '));
  await q.reload({waitUntil:'load'}); await boot(); await hit('[data-pcg]');
  ok(await q.evaluate(()=>!!document.querySelector('#prrail .pc-card')),'the group and the time are still there after a reload');
@@ -658,6 +673,8 @@ await run('slice 2 examples',async()=>{
  const phone=await q.evaluate(()=>{const all=[...document.querySelectorAll('#prrail input,#prrail select,#prrail button,#prrail textarea,[data-pcg]')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
   return {n:all.length, small:all.filter(r=>r.height<43.5||r.width<43.5).length, out:all.filter(r=>r.right>390.5||r.left<0).length};});
  ok(phone.n>6&&!phone.small&&!phone.out,'at 390 every press is 44 px and on the screen: '+JSON.stringify(phone));
+ const pw=await look();
+ ok(pw.bg==='rgb(255, 255, 255)'&&pw.frame.indexOf('1px')===0&&pw.rows.every(n=>n===1)&&pw.key===1,'white, framed and level at 390 too: '+JSON.stringify(pw));
  await q.setViewportSize({width:1600,height:1000}); await q.waitForTimeout(800);
  await hit('[data-pccancel]');
  ok(await q.evaluate(()=>!document.querySelector('[data-pccancel]')),'a time can be cancelled');

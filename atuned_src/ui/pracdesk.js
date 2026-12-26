@@ -260,7 +260,7 @@ function pracManyHtml(){
  var head=M.cols.map(function(k){
   var d=new Date(k+'T12:00');
   return '<th scope="col"><button type="button" data-prcol="'+k+'" data-foc="col:'+k+'" aria-pressed="'+(k===M.day)+'" aria-label="'+esc(pracDayWord(k))+'">'
-   +d.toLocaleDateString('en-US',{weekday:'narrow'})+'<br>'+d.getDate()+'</button></th>';}).join('');
+   +d.toLocaleDateString(undefined,{weekday:'narrow'})+'<br>'+d.getDate()+'</button></th>';}).join('');
  var rows=M.list.map(function(P){
   var a=pracAcct(P.days);
   var doing=P.days?(P.yes.length?P.yes.map(function(y){return y.name;}).join(', '):'Nothing taken on yet')
@@ -283,7 +283,7 @@ function pracManyRailHtml(){
   +(known.length?'<span class="ins-fg">'+wk+'<small> of '+known.length+'</small></span>':'')+'</div>'
   +(known.length?'<p class="pr-side pr-right">practised this week</p>':'');
  if(M.day){
-  h+='<h3 class="pr-h">'+esc(new Date(M.day+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}))+'</h3><div class="pr-rows">'
+  h+='<h3 class="pr-h">'+esc(pracDate(M.day))+'</h3><div class="pr-rows">'
    +PRAC_KEY.map(function(x){
     var who=M.list.filter(function(P){return pracStOn(P,M.day)===x[0];});
     return who.length?'<div class="pr-row"><span>'+x[1]+'</span><span class="pr-side">'+esc(who.map(function(P){return P.nm;}).join(', '))+'</span></div>':'';}).join('');
@@ -487,6 +487,8 @@ function pracDeskCss(){
    +'background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px}',
   '.pr-edit .pr-note-ta,.pr-many+* .pr-note-ta{min-height:64px}',
   /* many people */
+  /* the practitioner's centre is white in every view, inside the stage's own hairline */
+  'body.tab-prac #prac{background:var(--bg);border-radius:inherit}',
   '.pr-many{width:100%;padding:8px 2px;box-sizing:border-box}',
   '.pr-trk{width:100%;overflow-x:auto}',
   '.pr-trk table{border-collapse:separate;border-spacing:0 8px;width:100%;min-width:1118px;table-layout:fixed;font-family:var(--sans);color:var(--ink)}',
@@ -498,6 +500,8 @@ function pracDeskCss(){
   '.pr-trk tbody th{font-size:15px;font-weight:600}.pr-trk tbody th small{display:block;font-size:13px;font-weight:400;color:var(--mid);line-height:1.3}',
   '.pr-trk td{height:42px;padding:0 1px;vertical-align:middle}.pr-trk tbody th{vertical-align:middle}.pr-trk .pr-kept{width:44px;text-align:right;font-size:14px}',
   '.pr-cell{display:block;height:42px;border-radius:var(--r-xs);border:1px solid var(--edge);box-sizing:border-box}',
+  /* .st-none is also a paragraph's class elsewhere, and its 10px top margin reached these */
+  '.pr-cell.st-none{margin-top:0}',
   '.pr-trk td.at .pr-cell{box-shadow:0 0 0 2px var(--ink)}',
   '.pr-cell.st-completed{background:var(--accent);border-color:var(--accent)}',
   '.pr-cell.st-partial{background:linear-gradient(to top,var(--accent) 50%,transparent 50%);border-color:var(--accent)}',

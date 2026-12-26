@@ -46,7 +46,7 @@ function plSignedIn(){return !!((typeof authSession==='function')&&authSession()
 function plLinkOf(token){
  var base=/^https?:$/.test(location.protocol)?location.origin+location.pathname:'https://atuned.world/atuned.html';
  return base+'#prac='+token;}
-function plDate(t){var d=new Date(t); return isNaN(d)?'':d.toLocaleDateString(undefined,{day:'numeric',month:'long'});}
+function plDate(t){return pracDate(t);}
 /* the practitioner's own names for their clients, on this device only */
 function plNames(){var o=devGet('pracLiveNames'); return (o&&typeof o==='object'&&!Array.isArray(o))?o:{};}
 function plNameOf(g){var n=plNames()[g.id]; return (typeof n==='string'&&n)?n:'Client '+g.key;}

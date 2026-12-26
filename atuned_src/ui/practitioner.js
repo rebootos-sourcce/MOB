@@ -643,7 +643,7 @@ function pracAnd(list){
 var PRAC_NUMW=['no','one','two','three','four','five','six','seven','eight','nine','ten'];
 function pracNumW(n){return PRAC_NUMW[n]||String(n);}
 /* the day word, "2 October", off the day's own date and never the clock */
-function pracDayWord(k){return (typeof dlyDayWord==='function')?dlyDayWord(k):k;}
+function pracDayWord(k){return pracDate(k)||k;}
 /* the status words, one word per state, each with its meaning in the
    table under client: so a tooltip and a drill read the same sentence */
 var PRAC_ST={completed:'done', partial:'part done', skipped:'skipped', missed:'missed',

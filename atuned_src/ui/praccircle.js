@@ -83,9 +83,16 @@ function pcGroupDelete(btn,g){
   return pcDone(btn,r,'Group deleted.',function(){return pcRead().then(gone);});});}
 
 /* ---------------- times ---------------- */
-function pcWhen(at){var d=new Date(at);
- return d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})+', '
-  +d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});}
+/* every written date and time on the page and on the client's side, in the
+   device's own language, order and clock: short weekday, short month, the
+   year only when it is not this one. A day key is read at noon */
+function pracDate(t,time){
+ var d=(typeof t==='string'&&t.length===10)?new Date(t+'T12:00'):new Date(t);
+ if(isNaN(d))return '';
+ var o={weekday:'short',month:'short',day:'numeric'};
+ if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';
+ if(time){o.hour='numeric'; o.minute='2-digit';}
+ return d.toLocaleString(undefined,o);}
 function pcPracticeName(ritual){return ritual&&ritual.steps?(ritName(ritual.steps)||ritual.steps.join(', ')):'';}
 /* what is coming for these people: not cancelled, not more than a day gone */
 function pcSessionsFor(ids){
@@ -147,7 +154,7 @@ function pcGroupsHtml(){
    var next=g.ids.length?pcSessionsFor(g.ids).filter(function(s){return Date.parse(s.at)>Date.now();})[0]:null;
    return '<div class="pr-who"><span class="pr-tick"></span><button type="button" class="pr-client'+(PC_GROUP===g.id?' on':'')+'" data-pcg="'+esc(g.id)+'" data-foc="group:'+esc(g.id)+'" aria-pressed="'+(PC_GROUP===g.id)+'">'
     +'<span class="pr-num on">'+g.ids.length+'</span><span class="pr-cinfo"><span class="pr-cnm">'+esc(g.name)+(g.live?'':' <em>example</em>')+'</span>'
-    +(next?'<span class="pr-cst">next '+esc(pcWhen(next.at))+'</span>':'')+'</span></button></div>';}).join('')+'</div>';}
+    +(next?'<span class="pr-cst">next '+esc(pracDate(next.at,true))+'</span>':'')+'</span></button></div>';}).join('')+'</div>';}
 
 /* ---------------- the many view's rail ---------------- */
 function pcLineHtml(list){
@@ -183,7 +190,7 @@ function pcTimeHtml(ids){
    +(kind==='ex'?'<p class="pr-side">Kept on this device. These are worked examples.</p>':'<p class="pr-side">Each person sees it in their own time.</p>');}
  var S2=pcSessionsFor(ids);
  if(S2.length)h+='<h3 class="pr-h">Coming up</h3>'+S2.map(function(s){
-   return '<div class="pc-card"><b>'+esc(s.title)+'</b><span class="pr-side">'+esc(pcWhen(s.at)+(s.ritual?', '+pcPracticeName(s.ritual):''))+(s.live?'':', example')+'</span>'
+   return '<div class="pc-card"><b>'+esc(s.title)+'</b><span class="pr-side">'+esc(pracDate(s.at,true)+(s.ritual?', '+pcPracticeName(s.ritual):''))+(s.live?'':', example')+'</span>'
     +s.who.map(function(w){return '<div class="pr-row"><span class="pr-pl">'+esc(w.nm)+'</span><span class="pr-side">'+esc(PC_ANS[w.answer]||'No answer yet')+'</span></div>';}).join('')
     +'<button type="button" class="btn pr-wide" data-pccancel="'+esc(s.id)+'" data-foc="cancel:'+esc(s.id)+'" aria-label="Cancel '+esc(s.title)+'">Cancel</button></div>';}).join('');
  return h;}
@@ -239,7 +246,7 @@ function pracNotesHtml(key,nm){
   +'placeholder="'+(tab==='shared'?'Write to '+esc(nm||''):'Write a note')+'" aria-label="Write a note on '+esc(nm||'')+'">'+esc(PC.text)+'</textarea>'
   +'<div style="margin-top:8px"><button class="btn pri" type="submit" data-foc="notesave">Save note</button></div></form>';
  h+=pcNoteList(key,tab).map(function(n){
-   var d=new Date(n.t), when=isNaN(d)?String(n.t):d.toLocaleDateString();
+   var when=pracDate(n.t)||String(n.t);
    return '<div class="pr-note-item pc-note"><span><span class="pr-note-date">'+esc(when)+(server&&n.dev?', on this device':'')+'</span>'+esc(n.text)+'</span>'
     +'<button type="button" class="btn" data-pcndel="'+esc(n.id||n.t)+'" data-foc="ndel:'+esc(n.id||n.t)+'" aria-label="Delete this note">Delete</button></div>';}).join('')
   ||'<p class="pr-empty">No notes yet.</p>';
@@ -303,24 +310,21 @@ function pcDraftsKeep(){
    release order. Title, time, who asks and how many; never another's name.
    ============================================================ */
 function pcClientSessions(gid){
- /* the contract's session row names no grant, so under one practitioner's
-    card it is matched by the name they typed */
+ /* each row says which of the person's own connections it came through */
  var S2=(PL.mine&&PL.mine.sessions)||[];
- if(!gid)return S2;
- var g=plMineGrants().filter(function(x){return x.id===gid;})[0], who=(g&&g.prac_label)||null;
- return S2.filter(function(s){return (s.prac_label||null)===who;});}
+ return gid?S2.filter(function(s){return s.grant_id===gid;}):S2;}
 function pcClientHtml(gid){
  var h='';
  pcClientSessions(gid).forEach(function(s){
   var due=Date.parse(s.at)<=Date.now(), who=s.prac_label||'Your practitioner';
   var btn=function(a){return '<button type="button" class="btn'+(s.answer===a?' pri':'')+'" data-pcans="'+esc(s.id)+':'+a+'" aria-pressed="'+(s.answer===a)+'">'+PC_ANS[a]+'</button>';};
-  h+='<div class="pc-card pc-client" data-pcs="'+esc(s.id)+'"><b>'+esc(s.title)+'</b><span class="pr-side">'+esc(pcWhen(s.at)+'. From '+who+'. '+(s.invited===1?'Just you.':s.invited+' invited.'))+'</span>'
+  h+='<div class="pc-card pc-client" data-pcs="'+esc(s.id)+'"><b>'+esc(s.title)+'</b><span class="pr-side">'+esc(pracDate(s.at,true)+'. From '+who+'. '+(s.invited===1?'Just you.':s.invited+' invited.'))+'</span>'
    +(s.answer==='done'?'<span class="pr-side">You marked it done.</span>':'<div class="pr-two">'+btn('in')+btn('not_today')+(due?btn('done'):'')+'</div>')+'</div>';});
  var gs=plMineGrants().filter(function(g){return g.status==='active'&&(!gid||g.id===gid);});
  gs.forEach(function(g){
   var list=(PL.notesIn&&PL.notesIn[g.id])||[]; if(!list.length)return;
   h+='<div class="pc-card pc-client"><b>Notes from '+esc(g.prac_label||'your practitioner')+'</b>'+list.map(function(n){
-    return '<p class="pc-line"><span class="pr-note-date">'+esc(new Date(n.created_at).toLocaleDateString())+'</span>'+esc(n.text)+'</p>';}).join('')+'</div>';});
+    return '<p class="pc-line"><span class="pr-note-date">'+esc(pracDate(n.created_at))+'</span>'+esc(n.text)+'</p>';}).join('')+'</div>';});
  return h;}
 /* the order in the person's own record, said back to them with the way out */
 function pcOrderHtml(){
@@ -378,6 +382,11 @@ function pcCss(){
   '.pc-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--edge);border-radius:var(--r-s);padding:12px 14px;margin-bottom:10px;'
    +'font-family:var(--sans);font-size:14px;color:var(--ink)}',
   '.pc-card .pr-side{margin:0}.pc-card .btn,.pc-note .btn{min-height:44px}.pc-line{margin:0;line-height:1.45;overflow-wrap:anywhere}',
+  /* a proposal's card: the title, then its length beside it, and air above the presses */
+  '.pl-sug .rv-sgh{display:flex;align-items:center;gap:8px}.pl-sug .rv-sgs{display:inline-flex;flex:0 0 auto}',
+  '.pl-sug .rv-sgs svg{width:16px;height:16px}',
+  '.pl-sug .rv-sgt0{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:2px;min-width:0}',
+  '.pl-sug .rv-sga{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}',
   '.pc-client{background:var(--bg)}.pc-client .pr-two{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}.pc-client .pr-side{color:var(--mid);font-size:13px}',
   '.pc-order{list-style:none;margin:8px 0;padding:0}.pc-order li{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}',
   '.pc-order i{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--c);color:var(--bg);font-style:normal;font-size:13px;font-weight:600}'
