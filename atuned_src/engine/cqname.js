@@ -39,7 +39,7 @@ var CQNAME_STOP=(
 +'ugh uncertain under unsure up upset us useless '
 +'very '
 +'wait want was we weird well were what whatever when where which who why will with without wonderful work worried worse worst would wow wrong '
-+'yeah year yep yes yesterday yet you your yours '
++'hmm hm um uh yay yeah year yep yes yesterday yet you your yours '
 +'boss wife husband partner kid kids baby son daughter brother sister doctor nurse teacher student sir madam miss mister nobody stranger human person '
 +'male female woman guy girl boy later anytime whenever maybe idiot loser crazy maniac captain king queen god '
 +'taxi cab car phone email text call avatar release ritual journal dashboard body field compass mind heart').split(' ');
@@ -68,6 +68,8 @@ function cqNameRead(words,asked){
   var lw=w[i].toLowerCase();
   /* Will and May are words and names: capitalised, they are asked about */
   if(CQNAME_STOP.indexOf(lw.replace(/'/g,''))>=0&&!(CQNAME_WORDS.indexOf(lw)>=0&&w[i].charAt(0)!==lw.charAt(0)))return null;}
+ /* how they are is not what they are called, 26 December: "Hesitant." and "Small." were kept as names */
+ if(!explicit&&CQNAME_WORDS.indexOf(w[0].toLowerCase())<0&&((typeof lucNamed==='function'&&lucNamed(rest))||(typeof parseStory==='function'&&parseStory(rest).hits.length)))return null;
  var cap=w.every(function(s){return s.charAt(0)!==s.charAt(0).toLowerCase();}), low=w[0].toLowerCase();
  var suffix=CQNAME_SUFFIX.test(low);
  if(w.length>1&&!cap)return null;
