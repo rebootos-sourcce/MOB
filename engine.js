@@ -27646,6 +27646,12 @@ function validateProfile(o,ctx){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
+  /* the seats that go first in a release, said yes to from a practitioner and
+     cleared by the person (ui/praccircle.js): up to four of the seven, none twice */
+  if(o.ui.relSeats!==undefined){
+   var rs=o.ui.relSeats;
+   if(Array.isArray(rs)&&rs.length<=4&&rs.every(function(b,i){return BANDS.indexOf(b)>=0&&rs.indexOf(b)===i;}))p.ui.relSeats=rs.slice();
+   else errs.push('ui.relSeats is not a list of up to four of the seven points');}
   ['toneVolume','voiceVolume'].forEach(function(k){
    if(typeof o.ui[k]==='number'&&Number.isFinite(o.ui[k]))p.ui[k]=Math.max(0,Math.min(1,o.ui[k]));});
   /* Legacy Guided dual flags meant tone only. Never implicitly enable narration. */
@@ -33232,7 +33238,8 @@ var PRS_SHAPE={
   rituals:PRS_ARR(PRS_OBJ({steps:PRS_ARR(PRS_STR(40),12),band:PRS_STR(20),on:PRS_NUL(PRS_ARR(PRS_INT(0,6),7)),
    tm:PRS_NUL(PRS_INT(1,600)),days:PRS_INT(0,3650),active:PRS_BOOL},['steps','active']),60)},['v','loop','days']),
  ritual:PRS_OBJ({steps:PRS_ARR(PRS_STR(40),12),on:PRS_NUL(PRS_ARR(PRS_INT(0,6),7)),tm:PRS_NUL(PRS_INT(1,600)),
-  days:PRS_INT(0,365),band:PRS_STR(20),why:PRS_STR(600)},['steps'])};
+  days:PRS_INT(0,365),band:PRS_STR(20),why:PRS_STR(600),when:PRS_NUL(PRS_STR(10))},['steps']),
+ release:PRS_OBJ({order:PRS_ARR(PRS_STR(20),4),why:PRS_STR(600)},['order'])};
 function pracShapeCheck(spec,v,at,errs){
  if(v===null||v===undefined){if(!spec.nul)errs.push(at+' is required'); return;}
  if(spec.t==='str'){if(typeof v!=='string')errs.push(at+' must be text'); else if(v.length>spec.max)errs.push(at+' is longer than '+spec.max+' characters'); return;}
@@ -33269,7 +33276,17 @@ function pracPropCheck(p){
   if(!p.steps.length)e.push('ritual.steps needs at least one practice');
   p.steps.forEach(function(k,i){
    if(!PRACTICE.some(function(x){return x.k===k;}))e.push('ritual.steps['+i+'] is no practice in this build: '+k);});
-  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);}
+  if(p.band&&BANDS.indexOf(p.band)<0)e.push('ritual.band is no point: '+p.band);
+  if(p.when&&['morning','midday','evening'].indexOf(p.when)<0)e.push('ritual.when is no time of day: '+p.when);}
+ return e;}
+/* a proposed release order: one to four of the seven, none twice */
+function pracReleaseCheck(p){
+ var e=[]; pracShapeCheck(PRS_SHAPE.release,p,'release',e);
+ if(!e.length){
+  if(!p.order.length)e.push('release.order needs at least one point');
+  p.order.forEach(function(b,i){
+   if(BANDS.indexOf(b)<0)e.push('release.order['+i+'] is no point: '+b);
+   else if(p.order.indexOf(b)!==i)e.push('release.order names '+b+' twice');});}
  return e;}
 /* ============================================================
    A WORKED EXAMPLE'S BANK AND VAULT. Round QD, the owner's words: "for these
@@ -50475,7 +50492,7 @@ if(typeof module!=='undefined'&&module.exports){
                   pracexDays:pracexDays, pracexRead:pracexRead,
                   /* round PS: what a client's device shares with a practitioner, engine/pracshare.js */
                   PRACSHARE_V:PRACSHARE_V, pracShareSum:pracShareSum, pracShareBody:pracShareBody, pracShareField:pracShareField,
-                  pracShareBuild:pracShareBuild, pracShareCheck:pracShareCheck, pracPropCheck:pracPropCheck,
+                  pracShareBuild:pracShareBuild, pracShareCheck:pracShareCheck, pracPropCheck:pracPropCheck, pracReleaseCheck:pracReleaseCheck,
   /* a worked example's bank and vault, engine/exdepth.js */
                   EXDEPTH_HIST:EXDEPTH_HIST, exdepthFill:exdepthFill, exdepthHas:exdepthHas,
                   exdepthAt:exdepthAt, relQueueOf:relQueueOf, relWrite:relWrite,
@@ -54811,6 +54828,21 @@ function achMarkLive(p,now){
  var l=ledgerRead(p,now), s=streakRead(p,now), out=[];
  MARKS.forEach(function(m){var ok=false; try{ok=!!m.t(l,s,p);}catch(e){ok=false;} if(ok)out.push(m);});
  return out;}
+/* THE LADDERS, lowest step first. A live test cannot break their order, but a
+   receipt can: a mark kept from before its lower step existed, or from days
+   that have since come off the record, showed Seven days earned over Three
+   days not. A step under an earned one reads earned */
+var ACH_LADDERS=[['days3','week','days14','month','days60','season'],
+ ['first','rit5','rit10','rit25','rit50','rit100'],
+ ['told','kept','told30','told50','told100'],
+ ['released','ten','fifty'],
+ ['body1','body3','body7']];
+function achClimb(rows){
+ var by={}; rows.forEach(function(t){by[t.id]=t;});
+ ACH_LADDERS.forEach(function(L){var held=false;
+  for(var i=L.length-1;i>=0;i--){var t=by['mark:'+L[i]]; if(!t)continue;
+   if(held)t.state='earned'; else if(t.state==='earned')held=true;}});
+ return rows;}
 function achievementsRead(p,o){
  o=o||{};
  var now=o.now||Date.now(), cq=(typeof o.cq==='number'&&isFinite(o.cq))?o.cq:null;
@@ -54840,7 +54872,7 @@ function achievementsRead(p,o){
    if(r.gate.of.length&&r.gate.of.every(whole))t.state='earned';
    else if(r.gate.of.some(function(sid){return !!seals[sid.slice(6)];}))t.state='active';}
   out.push(t);});
- return out.concat(achPatRows(p));}
+ return achClimb(out).concat(achPatRows(p));}
 /* ============================================================
    EVERY EARNED MARK HOLDS, ca-15. A state mark was read off the record each
    time it was drawn, so First clearing went dark the day an axis fell back
@@ -55017,7 +55049,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
  achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal,
  /* the one read, ca-14 */
- achMarkLive:achMarkLive, achievementsRead:achievementsRead,
+ achMarkLive:achMarkLive, achievementsRead:achievementsRead, ACH_LADDERS:ACH_LADDERS,
  /* every mark holds, ca-15 */
  achMarkSource:achMarkSource, achMerge:achMerge,
  /* after the fifth level, ca-16 */
