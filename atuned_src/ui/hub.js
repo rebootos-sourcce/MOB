@@ -781,6 +781,8 @@ function hubTake(v){
  var dh=(!armed&&HUB.done&&Date.now()-HUB.done.at<3000)?hubIntent(v,{staged:true}):null;
  if(dh&&(dh.intent==='confirm'||dh.intent==='decline')&&!(HUB.set&&dh.intent!==HUB.done.intent)){   /* a setup asks its next question on the yes, so "yes" then "not now" is two answers */HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
+ /* their name, asked once or said any time (ui/cqname.js) */
+ if(!armed&&cqNameTake(v))return true;
  /* what CQ has just named stands for one turn: this one reads it, and only an answer about it keeps it */
  var onTopic=hubOnTopic(); if(HUB.topic)HUB.topic.fresh=false;
  var live=hubStaged(armed), kind0=armed&&armed.kind;
@@ -934,7 +936,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
+ if(!cqNameWants(v)&&k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;

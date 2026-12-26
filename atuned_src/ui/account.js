@@ -331,7 +331,7 @@ function accProfiles(){
    '<form id="acpform" class="ac-row ac-edit pf-edit" novalidate>'
    +'<label class="ac-rl" for="acpnm">Name</label>'
    +'<span class="pf-act"><input type="text" id="acpnm" autocomplete="off" spellcheck="false" '
-   +'value="'+esc(ownName(CURP.name))+'" placeholder="Your name">'
+   +'value="'+esc(ownName(CURP.name)||(CURP.who&&CURP.who.first)||'')+'" placeholder="Your name">'
    +'<button class="btn pri" id="acpsave" type="submit">Save</button></span></form>',
    'Every change saves as you go, under this name.');
  else h+=accGroup('This profile',
@@ -421,6 +421,8 @@ function accWhy(){
 function accProfSave(){
  var i=$('acpnm'); if(!i)return false;
  if(!profRename(i.value)){status('Not saved. '+accWhy(),'fail'); return false;}
+ /* a name changed here is what they are called from now on (ui/cqname.js) */
+ if(ownName(CURP.name)&&!cqNameKeep(CURP.name.split(/[\s,]+/)[0]))return false;
  status('Saved as '+CURP.name+'.','ok');
  accSwitched(); return true;}
 function accProfStart(){

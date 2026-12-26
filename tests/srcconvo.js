@@ -132,6 +132,8 @@ const STAND = () => {
 async function open(browser, w, h, opt) {
   const cx = await browser.newContext(Object.assign({ viewport: { width: w, height: h } }, opt || {}));
   await cx.addInitScript(STAND);
+  /* these are about the opener of somebody already asked their name (tests/cqname.js) */
+  await cx.addInitScript(() => localStorage.setItem('source.cqname', '1'));
   const p = await cx.newPage();
   p.errs = []; p.on('pageerror', e => p.errs.push(String(e && e.message || e)));
   await p.goto(FILE, { waitUntil: 'load' }); await booted(p);
