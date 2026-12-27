@@ -392,7 +392,9 @@ function thrWhere(pid,now,now2){
  if(now2)return {row:null,line:'We were on '+now2+'. Start there whenever you like.'};
  var n=thrMs(now), rows=thrLive(pid,n), up=rows.filter(function(r){return !thrResting(r,n);});
  if(up.length)rows=up;
- if(!rows.length)return {row:null,line:'Nothing is open right now.'};
+ /* an unreadable ledger read as empty, and "nothing is open" was then a claim
+    about threads nobody had looked at */
+ if(!rows.length)return {row:null,line:thrReadAll().bad?'I couldn\u2019t read your saved threads.':'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
 /* ============================================================
    PIECES AND LINKS, 27 December. "As she pulls on the thread and the threads
@@ -404,7 +406,9 @@ function thrWhere(pid,now,now2){
    l the level (1 story, 2 behavior, 3 what it protects, 4 the program, 5 the
    opposite), u the piece it was pulled from (0 for none), s open, seen or
    released, and o the opposite of that one piece, the reframe, kept only on
-   their yes. A piece's lasting name is the thread's id and its i.
+   their yes. A level 5 piece is an opposite too: it is what is kept in the old
+   piece's place, so it is never released, never counted as left and never the
+   root. A piece's lasting name is the thread's id and its i.
 
    The profile's state may carry ln: [{a,b,y,w,o}], two thread ids, y 1 for a
    yes and 0 for a no, w why it was suggested (who, feel, belief) and o on
@@ -463,15 +467,19 @@ function thrEnsureId(s,r){
  while(s.rows.some(function(x){return x.id===id;}))id+='x';
  r.id=id; r.late=1; return id;}
 function thrPieceOf(r,i){return (r&&r.pc||[]).filter(function(x){return x.i===i;})[0]||null;}
-function thrLeft(r){return (r.pc||[]).filter(function(x){return x.s!=='released';}).length;}
-/* every piece let go, the root with them. A row with no pieces is never
+/* the pieces that are there to be let go: every one but an opposite. Counting a
+   level 5 as left meant a thread could only finish by releasing the very thing
+   the person took up instead. */
+function thrOld(r){return (r.pc||[]).filter(function(x){return x.l<THR_LEVELS;});}
+function thrLeft(r){return thrOld(r).filter(function(x){return x.s!=='released';}).length;}
+/* every one of them let go, the root with them. A row with no pieces is never
    complete: thrClose shuts it, which is a different thing. */
-function thrComplete(r){return !!r.pc&&!thrLeft(r);}
-/* THE ROOT SO FAR is the deepest piece: by level, then by how far it was
-   pulled, then the newest */
+function thrComplete(r){return !!thrOld(r).length&&!thrLeft(r);}
+/* THE ROOT SO FAR is the deepest piece that can be let go: by level, then by
+   how far it was pulled, then the newest */
 function thrRoot(r){
  var far=function(x){var n=0; while(x.u&&(x=thrPieceOf(r,x.u)))n++; return n;};
- return (r.pc||[]).slice().sort(function(a,b){return b.l-a.l||far(b)-far(a)||b.i-a.i;})[0]||null;}
+ return thrOld(r).sort(function(a,b){return b.l-a.l||far(b)-far(a)||b.i-a.i;})[0]||null;}
 /* one write to one thread. f answers what to add to the result, or a string
    for a refusal, and a refusal writes nothing. */
 function thrEdit(pid,ref,own,f){
@@ -495,7 +503,7 @@ function thrPut(s,r,it,n){
  if(srcSafe(p))return 'Held';
  var pc=r.pc||[], up=it.u===undefined||it.u===null?(thrRoot(r)||{i:0}).i:it.u, par=thrPieceOf(r,up);
  if(up&&!par)return 'NoParent';
- var l=it.l===undefined||it.l===null?Math.min(THR_LEVELS,par?par.l+1:1):it.l;
+ var l=it.l===undefined||it.l===null?Math.min(THR_ROOT_L,par?par.l+1:1):it.l;
  if(!(l>=1&&l<=THR_LEVELS)||l%1)return 'BadLevel';
  var x=pc.filter(function(y){return y.s!=='released'&&y.p.toLowerCase()===p.toLowerCase();})[0], same=!!x;
  if(!x){
@@ -505,6 +513,21 @@ function thrPut(s,r,it,n){
  if(it.loss){x.loss=true; r.loss=true;}
  thrEnsureId(s,r); r.t=n; r.open=true; delete r.n; delete r.d;
  return {piece:x.i,same:same};}
+/* A PIECE OUT OF A TURN, or null. Their own words: the whole turn when it is
+   short, else the phrase the pluck would take (pluckFind). A long turn is never
+   cut at the forty eighth character, which keeps half a sentence they did not
+   mean. asked is the question the turn answered. The level is read by rule and
+   is never 5: a belief in their words is the program, a question about what it
+   protects makes it that, something they did is behavior, the rest is story. */
+function thrLevel(p,asked){
+ var d=srcDims(p).answered||{};
+ return d.belief?THR_ROOT_L:/\bprotect|keeping safe|keeps? you safe/i.test(String(asked||''))?3:d.behaviour?2:1;}
+function thrSaid(text,asked){
+ var t=String(text==null?'':text).replace(/\s+/g,' ').trim().replace(/^(?:(?:ok|okay|so|well|um|uh|and|but|yeah|yes|no|because)\b[,. ]*)+/i,'');
+ if(!t||thrAnswer(t)||pluckHold(t,{}))return null;
+ if(t.length>THR_PHRASE){var k=pluckFind(t,{}); t=k?k.quote:'';}
+ t=thrClean(t);
+ return t.split(' ').length<3?null:{p:t,l:thrLevel(t,asked)};}
 /* pulled and answered, so it is kept: the caller calls this only once the
    person has answered, the rule a thread itself is kept by */
 function thrAddPiece(pid,ref,it,now,own){var n=thrMs(now); return thrEdit(pid,ref,own,function(r,s){return thrPut(s,r,it,n);});}
@@ -526,6 +549,7 @@ function thrSee(pid,ref,i,own){
 function thrTrim(pid,ref,i,own){
  return thrEdit(pid,ref,own,function(r){
   var x=thrPieceOf(r,i); if(!x)return 'NoPiece';
+  if(x.l===THR_LEVELS)return 'Opposite';
   x.s='released';
   var done=thrComplete(r); if(done)r.open=false;
   return {complete:done,left:thrLeft(r)};});}
@@ -536,7 +560,7 @@ function thrTrim(pid,ref,i,own){
 function thrFinish(pid,ref,i,now,own){
  var r=ref?thrFind(thrState(thrReadAll(),pid),ref):null;
  if(!r||!r.pc)return thrClose(pid,ref,now,own);
- if(!thrPieceOf(r,i))return {ok:true,row:true,trimmed:false};
+ var x=thrPieceOf(r,i); if(!x||x.l===THR_LEVELS)return {ok:true,row:true,trimmed:false};
  var w=thrTrim(pid,ref,i,own);
  return w.ok?Object.assign(w,{row:true,trimmed:true}):w;}
 /* THE OPPOSITE OF A PIECE, the reframe, kept on their yes and on nothing else.
@@ -646,11 +670,12 @@ function thrGroup(pid,ref,now,ctx){
    taken out here by the brief's own strip (srcModelStrip), a held phrase never
    goes, a dropped thread and a loss they did not raise are ''. At most
    THR_LINE_MAX characters; when it will not fit, the shallow pieces go first,
-   because the root is what it is for, and then the links. */
+   because the root is what it is for, and then the links. o.may is the page's
+   own test of a phrase they asked not to have raised. */
 function thrBriefLine(pid,ref,who,o){
  var n=thrMs(o&&o.now), s=thrState(thrReadAll(),pid), r=pid&&ref?thrFind(s,ref):null;
  if(!r||!thrShown(r,n,o))return '';
- var cl=function(t){return srcSafe(t)?'':srcModelStrip(t,who).text.replace(/\s+/g,' ').trim().slice(0,THR_PHRASE);};
+ var cl=function(t){return srcSafe(t)||(o&&o.may&&!o.may(t))?'':srcModelStrip(t,who).text.replace(/\s+/g,' ').trim().slice(0,THR_PHRASE);};
  var nm=cl(r.p); if(!nm)return '';
  var size=thrSize(s,r);
  var pc=(r.pc||[]).slice().sort(function(a,b){return a.l-b.l||a.i-b.i;}).map(function(x){
@@ -661,7 +686,7 @@ function thrBriefLine(pid,ref,who,o){
   var x=thrFind(s,{id:l.a===r.id?l.b:l.a}), t=x&&thrShown(x,n,o)?cl(x.p):'';
   if(t)touch.push(t+' (same '+(l.w==='who'?'person':l.w==='feel'?'feeling':'belief')+')');});
  var say=function(){
-  return 'Open thread: '+nm+(size.length?', depth '+size.depth+' of '+THR_LEVELS+', '+size.left+' left':'')+'.'
+  return 'Open thread: '+nm+(size.length?', depth '+size.depth+' of '+THR_ROOT_L+', '+size.left+' left':'')+'.'
    +(pc.length?' Pieces, story first: '+pc.join('; ')+'.':'')
    +(touch.length?' Joined to: '+touch.join('; ')+'.':'');};
  while(say().length>THR_LINE_MAX&&pc.length>1)pc.shift();
@@ -671,6 +696,6 @@ function thrBriefLine(pid,ref,who,o){
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{thrAddPiece:thrAddPiece,thrReopen:thrReopen,thrSee:thrSee,thrTrim:thrTrim,thrFinish:thrFinish,thrReframe:thrReframe,
   thrRemove:thrRemove,thrMeasure:thrMeasure,thrLinkSuggest:thrLinkSuggest,thrLinkOffer:thrLinkOffer,thrLinkAccept:thrLinkAccept,thrLinkRefuse:thrLinkRefuse,
-  thrLinkAnswer:thrLinkAnswer,thrGroup:thrGroup,thrBriefLine:thrBriefLine,THR_PIECES:THR_PIECES,THR_LINE_MAX:THR_LINE_MAX});
+  thrLinkAnswer:thrLinkAnswer,thrGroup:thrGroup,thrSaid:thrSaid,thrLevel:thrLevel,thrBriefLine:thrBriefLine,THR_PIECES:THR_PIECES,THR_LINE_MAX:THR_LINE_MAX});
  Object.assign(module.exports,{thrRows:thrRows,thrDaySpent:thrDaySpent,thrTook:thrTook,thrDue:thrDue,thrUntook:thrUntook,thrAsked:thrAsked,THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}

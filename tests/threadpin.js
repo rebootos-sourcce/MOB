@@ -148,6 +148,45 @@ const g = t => console.log('\n=== ' + t + ' ===');
   ok(q.late === false, 'a no to a later question is not a no to the offer');
   ok(/^Not saved\./.test(q.told), 'a no the browser refuses to keep is said on screen: ' + JSON.stringify(q.told));
 
+  g('PIECES · the talk pulls them, the yes keeps them, 27 December');
+  const w = await p.evaluate(() => {
+    const who = { names: [], emails: [], ids: [] }, out = {}, now = Date.now();
+    const start = () => { thrForget(CURP.id); ST_TEXT = ''; srcFresh(); };
+    const say = (t, q) => { srcTurnCommit(t); srcThrRecord(t, t, 'moment', who); SRC_CHAT.push({ w: 'src', q: q || 'What did he say?', key: '' }); };
+    start(); say('My boss shouted at me.'); srcTurnCommit('I kept my mouth shut.'); SRC_CHAT.push({ w: 'src', q: 'What are you keeping safe there?', key: '' });
+    out.before = thrRows(CURP.id).length;
+    srcThrKeep(SRC_THR.wait);
+    const row = thrRows(CURP.id)[0];
+    out.pc = row && row.pc && row.pc.map(x => [x.p, x.l, x.u, x.s]);
+    out.last = row && SRC_THR.last[row.id];
+    const brief = srcPersonBriefNow(who, 'My boss again today.', []);
+    out.brief = brief && brief.text;
+    thrFinish(CURP.id, { id: row.id, p: row.p }, SRC_THR.last[row.id], now, true);
+    out.trim = thrRows(CURP.id)[0].pc.map(x => x.s); out.open = thrRows(CURP.id)[0].open !== false;
+    start(); say('My boss shouted at me.'); srcTurnCommit('I kept my mouth shut.'); catchDone(false, null); out.no = thrRows(CURP.id).length + SRC_THR.wait.length;
+    /* the thread symbol: keep, then the one guess about what it goes with */
+    start(); thrRecord(CURP.id, [{ id: 'tsis', p: 'the sister thing' }], { now: now - 5000, own: true });
+    thrAddPiece(CURP.id, { id: 'tsis', p: 'the sister thing' }, { p: 'I am never good enough', l: 4 }, now - 4000, true);
+    out.ask = hubThrRun({ text: 'I am never good enough', x: { k: 'thread' } });
+    out.unsure = thrMeasure(CURP.id, { id: 'tsis' }).links;
+    const link = thrLinkSuggest(CURP.id, now)[0];
+    hubThrHear('yes', 'yes', { k: 'thread', step: 'link', link: link });
+    out.yes = thrMeasure(CURP.id, { id: 'tsis' }).links;
+    const was = STORE.get(THR_KEY), line = document.getElementById('status'); line.textContent = '';
+    STORE.set(THR_KEY, 'not json {');
+    say('My boss shouted at me.'); srcTurnCommit('I kept my mouth shut.'); srcThrKeep(SRC_THR.wait);
+    out.broken = [line.textContent, STORE.get(THR_KEY), thrWhere(CURP.id, now).line];
+    STORE.set(THR_KEY, was); start(); return out; });
+  ok(w.before === 0, 'nothing is kept before the yes');
+  ok(JSON.stringify(w.pc) === JSON.stringify([['My boss shouted at me', 1, 0, 'open'], ['I kept my mouth shut', 2, 1, 'open']]) || (w.pc && w.pc.length === 2 && w.pc[1][2] === 1),
+    'the story and the answer are two pieces, the second pulled from the first: ' + JSON.stringify(w.pc));
+  ok(w.last === 2 && w.brief && /Open thread: the boss thing, depth \d of 4, 2 left\./.test(w.brief), 'the brief carries the thread and its depth: ' + (w.brief || '').slice(-260));
+  ok(JSON.stringify(w.trim) === JSON.stringify(['open', 'released']) && w.open, 'a finished release trims the newest piece of the talk and leaves the thread open: ' + JSON.stringify(w.trim));
+  ok(w.no === 0, 'a no to keeping writes and holds nothing');
+  ok(/Does it belong with "the sister thing"\?/.test(w.ask) && w.unsure === 0, 'after a keep from the symbol, one guess is asked and joins nothing: ' + w.ask);
+  ok(w.yes === 1, 'their yes joins the two');
+  ok(/could not be read/.test(w.broken[0]) && w.broken[1] === 'not json {' && /couldn.t read your saved threads/.test(w.broken[2]), 'an unreadable ledger is said as unreadable and left as it is: ' + JSON.stringify(w.broken));
+
   ok(!errs.length, 'no page errors: ' + errs.join(' | '));
   await browser.close();
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');

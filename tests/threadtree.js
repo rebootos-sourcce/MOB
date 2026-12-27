@@ -52,6 +52,7 @@ g('BROKEN · refused, never written over');
 });
 bind(); mem[E.THR_KEY] = 'not json {';
 ok(!add('tx', 'anything').ok && mem[E.THR_KEY] === 'not json {', 'nor does a piece');
+ok(/couldn.t read your saved threads/.test(E.thrWhere('a', T0).line), 'asked where we were, it says they could not be read');
 ok(E.thrForget('a').ok && mem[E.THR_KEY] === J({ by: {} }), 'deleting a profile clears an unreadable ledger, so no words stay behind');
 bind();
 mem[E.THR_KEY] = J({ by: { a: { rows: [{ p: 'the boss thing', t: T0, open: true, id: 'tb', pc: [null, 7, { i: 1, p: 'he shouted', l: 1, u: 9, t: T0, s: 'open' }, { i: 1, p: 'twice', l: 1, t: T0, s: 'open' }, { i: 2, p: 'x', l: 9, t: T0, s: 'open' }, { i: 3, p: 'y', l: 2, t: T0, s: 'gone' }, { i: 4, p: 'call 5551234', l: 2, t: T0, s: 'open' }] }], ln: 'junk' } } });
@@ -64,9 +65,10 @@ chain();
 let m = E.thrMeasure('a', R('tchoir'));
 ok(m.length === 4 && m.depth === 4 && m.root === 4 && m.left === 4 && !m.complete, 'four pieces, each pulled from the last: ' + J(m));
 ok(J(stored('tchoir').pc.map(x => [x.i, x.l, x.u, x.s])) === J([[1, 1, 0, 'open'], [2, 2, 1, 'open'], [3, 3, 2, 'open'], [4, 4, 3, 'open']]), 'level and parent follow');
-const five = add('tchoir', 'my voice is welcome', { u: 4 });
-ok(five.ok && E.thrMeasure('a', R('tchoir')).depth === 5, 'level 5 is the floor of it: ' + J(five));
-ok(add('tchoir', 'deeper still').ok && stored('tchoir').pc[5].l === 5, 'and there is no level below 5');
+const five = add('tchoir', 'my voice is welcome', { u: 4, l: 5 });
+m = E.thrMeasure('a', R('tchoir'));
+ok(five.ok && m.depth === 4 && m.root === 4 && m.left === 4 && m.length === 5, 'the opposite is kept beside it, never counted as left and never the root: ' + J(m));
+ok(add('tchoir', 'deeper still').ok && stored('tchoir').pc[5].l === 4 && stored('tchoir').pc[5].u === 4, 'a deeper pull under the program is still the program, never an opposite by default');
 const again = add('tchoir', 'I mouth the words now');
 ok(again.ok && again.same && again.piece === 2 && stored('tchoir').pc.length === 6, 'the same words are the same piece: ' + J(again));
 ok(add('tchoir', 'a side branch', { u: 1, l: 2 }).ok && stored('tchoir').pc[6].u === 1, 'a piece may be pulled from any piece');
@@ -91,6 +93,19 @@ ok(!m.complete && m.left === 1 && E.thrLive('a', T0 + 2000).length === 1, 'all b
 const last = E.thrTrim('a', R('tchoir'), 4, true);
 ok(last.complete && last.left === 0 && stored('tchoir').open === false, 'the root released too, it is complete');
 ok(E.thrLive('a', T0 + 2000).length === 0 && E.thrOffer('a', T0 + 2 * DAY, {}) === null, 'and is never offered');
+
+chain(); add('tchoir', 'my voice is welcome', { l: 5 });
+ok(E.thrTrim('a', R('tchoir'), 5, true).err === 'Opposite' && !E.thrFinish('a', R('tchoir'), 5, T0, true).trimmed && stored('tchoir').pc[4].s === 'open', 'an opposite is never released');
+[1, 2, 3].forEach(i => E.thrTrim('a', R('tchoir'), i, true));
+ok(E.thrTrim('a', R('tchoir'), 4, true).complete && stored('tchoir').open === false && E.thrMeasure('a', R('tchoir')).left === 0, 'and does not block complete');
+chain(); [1, 2, 3, 4].forEach(i => E.thrTrim('a', R('tchoir'), i, true));
+
+g('SAID · a piece out of a turn');
+const sd = E.thrSaid('So I kept my mouth shut.', '');
+ok(sd && sd.p === 'I kept my mouth shut' && sd.l < 4, 'a short turn is the piece, in their words: ' + J(sd));
+ok(E.thrSaid('I have to be perfect', '').l === 4 && E.thrSaid('the quiet one at dinner', 'What is that protecting?').l === 3, 'a belief is the program, an answer about what it protects is level 3');
+ok([' yes', 'no thanks', 'what do you mean?', 'open the map', 'I want to kill myself', 'the dog'].every(t => E.thrSaid(t, '') === null), 'a yes, a question, a command, a crisis line or two words is no piece');
+ok(E.thrSaid('well there was a great deal going on that afternoon and the bus was late and nobody rang', '') === null, 'a long turn with no phrase to take is never cut in half');
 
 g('REOPEN · a new piece on the same thread');
 const re = E.thrReopen('a', R('tchoir'), { p: 'it came back at the party' }, T0 + 3 * DAY, true);
@@ -168,7 +183,7 @@ E.thrLinkAccept('a', { a: R('tchoir'), b: R('tsis'), why: 'belief', on: 'x' }, T
 E.thrTrim('a', R('tchoir'), 2, true);
 const who = { names: ['Marigold Quill'], emails: [], ids: [] };
 let line = E.thrBriefLine('a', R('tchoir'), who, { now: T0 });
-ok(/^Open thread: the teacher thing, depth 4 of 5, 3 left\./.test(line) && line.length <= E.THR_LINE_MAX, 'name of it, depth and what is left, inside the cap: ' + line.length + ' ' + line);
+ok(/^Open thread: the teacher thing, depth 4 of 4, 3 left\./.test(line) && line.length <= E.THR_LINE_MAX, 'name of it, depth and what is left, inside the cap: ' + line.length + ' ' + line);
 ok(line.indexOf('laughed at') > 0 && /Joined to: the sister thing \(same belief\)/.test(line), 'the root and the agreed link: ' + line);
 open('tq', 'the friend thing'); add('tq', 'Marigold was left out'); add('tq', 'I wait to be asked');
 line = E.thrBriefLine('a', R('tq'), who, { now: T0 });
