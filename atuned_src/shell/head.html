@@ -15162,6 +15162,13 @@ body.tab-journey #medrail{display:block}
  html body #ana .ana-tm-cell.on-chip .ana-tm-lab{padding-left:1px;padding-right:1px}
  html body #ana .ana-tm-cell:is(.floored,.on-chip) .ana-tm-nm{font-size:11px!important}
 }
+/* a short phone has no height to spare on the Journal, which must show
+   Release whole (tests/storage.js): the sides stay 12, the height as it was */
+@media (max-width:720px) and (max-height:640px){
+ html body.tab-story.st-full:not(.tab-games) .app{padding:7px 12px;gap:6px}
+ html body.tab-story.st-full:not(.tab-games) .mid{gap:12px}
+ html body.tab-story.st-full:not(.tab-games) .app>.top{padding:3px 12px}
+}
 /* AND INSIDE THE PAGES, the second pass, 27 December, read off every page
    at 390. Phone only. */
 @media (max-width:720px){
