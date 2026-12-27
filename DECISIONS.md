@@ -10,6 +10,19 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## SeaQ's reactions and the three harmonic sounds (27 December)
+
+The owner, typed, to "Do you want the hmm and chuckle in her own speaking voice?": "Yeah. Yes, I do." And to the sound design: "Let's do it."
+
+Later the same day: "Hey, those harmonic sounds are cool. Go with it."
+
+- Laugh and quip are her own voice. So is a short "Hmm." on a weighty line that is not a painful one (team's pick). No tone under them, so nothing competes with her.
+- While a spoken reply is slow (3.5 seconds, team's pick), a soft suspended chord. Where they are weighing a choice it is the step up that waits (considering). Either stops when she speaks or they do.
+- A thread newly there: the open figure that stops short, beside its line.
+- A finished release: the same pull lands on the home note ("coming home"), in place of the closing tone and of done, never with them.
+- Never a reaction or the chord on a first telling, a loss, a hurt, a feeling just named, a complaint, a no or a safety turn. At most one spoken turn in four.
+- Every sound keeps a sign on screen (the face thinking, the thread line, Released) and obeys sound off and Quiet.
+
 ## A visual event is what appears in SeaQ's circle or through the secret doors. Ruled 27 December.
 
 His words: "that's a good word to describe what pops up in CQ or the secret doors. Visual events." A visual event on her screen carries no words in her circle. It is a team word, used in code comments, tests and hand-backs, and is never shown to a person using the app.

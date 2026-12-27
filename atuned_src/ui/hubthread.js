@@ -67,6 +67,7 @@ function hubThrNext(x){
  var said=x.said||[], rung=x.rung||0, last=said[said.length-1]||'';
  if(!x.asked&&said.length&&(rung>=4||(said.length>=3&&last.split(/\s+/).length<5))){
   var p=hubThrPhrase(x.quote||said[0]);
+  if(p&&!said.some(function(q){return cqcHurts(q)||cqgSore(q);}))sfx('thread');
   if(p)return hubThrKeep(p,Object.assign({},x,{asked:true}),'You said "'+p+'". Do you want me to keep that as a thread?');}
  if(rung===2&&/\bi wanted to say\b/i.test(said.join(' ')))rung++;
  if(rung===3&&/\bi told myself\b/i.test(said.join(' ')))rung++;

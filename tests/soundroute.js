@@ -123,14 +123,15 @@ const SESSION = () => {
       const end = async (tone, early) => { await quiet(p); return p.evaluate(async ([tn, early]) => {
         REL_WORD_S = 0.0004; REL_GAP_S = 0.001; REL_HEAD_S = 0; REL_FRAME_S = 0; loadP(0); CHARGES.forEach(c => { S.charge[c] = 7; });
         sfxSwitch(true); CURP.ui.quiet = false; CURP.ui.voice = false; CURP.ui.tone = tn; relPick(compute().carrying.slice(0, 1).map(n => n.i)); RUN.dose = 1;
-        const tones = [], c = earClose, h = earHalt; earClose = () => { tones.push('close'); }; earHalt = () => { tones.push('halt'); };
+        const tones = [], h = earHalt; earHalt = () => { tones.push('halt'); };
         document.getElementById('relgo').click(); document.getElementById('relbegin').click(); HEARD.length = 0;
         const wait = async f => { const t = Date.now(); while (!f() && Date.now() - t < 60000) await new Promise(r => setTimeout(r, 30)); };
         if (early) { await wait(() => RUN.phase === 'run' && RUN.idx >= 1); sfxMarksTake(); RUN.halted = true; relCoolDown(); }   /* what End does */
         await wait(() => RUN.phase === 'done'); await new Promise(r => setTimeout(r, 300));
-        const o = { halted: !!RUN.halted, tones: tones.slice(), heard: HEARD.slice() }; earClose = c; earHalt = h; relClose(); return o; }, [tone, early]); };
-      let a = await end(false, false); ok(!a.tones.length && a.heard.length === 1, 'finished with the tones off is one sound: ' + J(a));
-      a = await end(true, false); ok(J(a.tones) === '["close"]' && a.heard.indexOf('done') < 0, 'finished with them on is the closing tone and not done over it: ' + J(a));
+        const o = { halted: !!RUN.halted, tones: tones.slice(), heard: HEARD.slice() }; earHalt = h; relClose(); return o; }, [tone, early]); };
+      let a = await end(false, false); /* CHANGED 27 December, owner: a finished run ends on coming home, in place of the closing tone and of done */
+      ok(!a.tones.length && J(a.heard) === '["home"]', 'finished with the tones off is one sound, coming home: ' + J(a));
+      a = await end(true, false); ok(!a.tones.length && J(a.heard.filter(k => k !== 'mark')) === '["home"]', 'finished with them on is coming home, never done or a closing tone over it: ' + J(a));
       a = await end(true, true); ok(a.halted && J(a.tones) === '["halt"]' && a.heard.indexOf('done') < 0, 'ended early is its halt and never done: ' + J(a));
       a = await end(false, true); ok(a.halted && !a.tones.length && a.heard.indexOf('done') < 0, 'and with the tones off it is not told it was done: ' + J(a));
       await done(p, 'RE'); }
