@@ -384,6 +384,8 @@ BROWSER = {
     'cqname': ('node tests/cqname.js', 20),
 # Nothing on the funnel sits on anything else, 26 December (tests/funnelfit.js).
     'funnelfit': ('node tests/funnelfit.js', 20),
+    # one step of space on a phone, 27 December (tests/phonespace.js).
+    'phonespace': ('node tests/phonespace.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
     'firstsession': ('node tests/firstsession.js', 20),
 # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js).
