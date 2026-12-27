@@ -333,6 +333,8 @@ BROWSER = {
     'threadtree': ('node tests/threadtree.js', 20),
     # the quest made from joined threads, its card and its visual event, 27 December (tests/threadquest.js)
     'threadquest': ('node tests/threadquest.js', 20),
+    # every pattern has an act a person can do, 27 December (tests/acts.js)
+    'acts': ('node tests/acts.js', 5),
 # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
     'hubintent': ('node tests/hubintent.js', 20),
 # quests, 24 December (tests/quest.js), headless.

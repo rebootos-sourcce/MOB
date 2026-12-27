@@ -694,6 +694,8 @@ jobs:
           - { gate: threadtree, timeout: 20, command: node tests/threadtree.js }
           # the quest made from joined threads, 27 December (tests/threadquest.js): the yes, the card and the new quest visual event
           - { gate: threadquest, timeout: 20, command: node tests/threadquest.js }
+          # every pattern has an act a person can do, 27 December (tests/acts.js)
+          - { gate: acts, timeout: 5, command: node tests/acts.js }
           # the root energy of a name, 27 December (tests/nameroot.js)
           - { gate: nameroot, timeout: 20, command: node tests/nameroot.js }
           # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js headless, tests/hub.js real Chromium)
