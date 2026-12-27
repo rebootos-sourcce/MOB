@@ -32,22 +32,16 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
  ok(T.buy.includes(big+' in total')&&!/21,400/.test(T.buy),'Buy counts the lines the engine holds, '+big);
  ok(Math.round(lines/E.one)===54?/fifty four months/.test(T.buy):false,'and the months they take at '+E.one+' a month');
  ok(T.buy.includes(E.gift+' patterns, free')&&T.buy.includes(E.max+' patterns at most'),'and the gift and the run cap are the engine\'s, '+E.gift+' and '+E.max);
- ok(!/A hundred questions/.test(T.buy)&&/59 questions/.test(T.buy)&&/59 questions/.test(T.about)&&/59 questions/.test(T.faq),'and the number of questions agrees on every page');
- /* 2. the quiz, its result read whole, hidden panel and tips included */
- const res=async(born,ans)=>{await p.goto(at('quiz'),{waitUntil:'load'}); await p.click('#introStart');
-  return p.evaluate(a=>{for(var i=0;i<QUESTIONS.length;i++)state.answers[i]=a[1]==='NA'&&i>20?'NA':(i*7+3)%11;
-   Object.assign(state.intake,a[0]); state.intakeSkipped=!a[0].date; goToResults(); var e=document.getElementById('results');
-   var tips=[].map.call(e.querySelectorAll('[title]'),function(x){return x.title;}).join(' ');
-   var mid=['si_a','si_b','si_c','verp','arch','sab_a'].map(function(k){var c=beatContent(k);return c.eyebrow+' '+c.headline+' '+c.body;}).join(' ').replace(/<[^>]+>/g,'');
-   return {t:e.textContent+' '+tips,mid:mid,n:QUESTIONS.length};},[born,ans]);};
+ ok(!/A hundred questions/.test(T.buy)&&/42 questions/.test(T.buy)&&/42 questions/.test(T.about)&&/42 questions/.test(T.faq),'and the number of questions agrees on every page');
+ /* 2. the quiz, its opening and its ending. The 59 statement quiz and its long
+    result page are archived (archive/quiz-59/); the spoken quiz ends on two
+    lines off the answers. */
+ const answerAll=()=>p.evaluate(()=>{ const q=window.QZ3.state; for(let i=0;i<41;i++)q.v[i]=(i*7+3)%11; q.beats={B_LAWS:1,B_HALF:1,B_ARCH:1,B_EMO:1,show1:1,show2:1,show3:1}; });
+ const toEnd=async()=>{ await answerAll(); await p.click('#qz3-stop'); await p.click('#qz3-resume'); await p.waitForTimeout(1900); await p.click('#qz3-nums button:nth-child(8)'); await p.waitForFunction(()=>window.QZ3.state.on==='end'); await p.waitForTimeout(300); };
  await p.goto(at('quiz'),{waitUntil:'load'}); await p.waitForTimeout(400);
- const intro=await p.evaluate(()=>document.getElementById('intro').innerText); ok(!bad(intro),'the quiz opens in plain words: '+bad(intro));
- for(const [k,born,ans] of [['everything given',{date:'1988-04-12',time:'09:30',place:'Chicago, IL',first:'Lance',last:'Powers'}],['a date and no time',{date:'1988-04-12'}],['nothing given',{}]]){
-  const r=await res(born,ans); ok(!bad(r.t),'the result carries no builder note, '+k+': '+bad(r.t)); ok(!bad(r.mid),'nor do the screens between questions: '+bad(r.mid)); ok(r.t.includes(CARE),'and says what it is not');}
- const whole=await p.evaluate(()=>{const n=document.querySelector('#recnote'); let got=null; const o=URL.createObjectURL,c=HTMLAnchorElement.prototype.click; URL.createObjectURL=x=>{got=x;return 'blob:x';}; HTMLAnchorElement.prototype.click=function(){};
-  if(!RESULTS)return false; RESULTS.whole=true; document.getElementById('dl-json').click(); URL.createObjectURL=o; HTMLAnchorElement.prototype.click=c; return got.text();});
- const nm=await p.evaluate(()=>[quizRecord({archScores:[],sabScores:[],lawScores:[],fullName:'Test Person'}).name,quizRecord({archScores:[],sabScores:[],lawScores:[],fullName:''}).name]); ok(nm.join()==='Test,Your reading','the record the quiz hands over wears the first name typed there: '+nm);
- ok(typeof whole==='string'&&E.opens(whole),'where the link to the app cannot be made, the file it offers instead is one the app opens');
+ const intro=await p.evaluate(()=>document.getElementById('qz3').innerText); ok(intro&&!bad(intro),'the quiz opens in plain words: '+bad(intro));
+ await p.click('#qz3-ready'); await p.waitForTimeout(1900); await toEnd();
+ const end=await p.evaluate(()=>document.getElementById('qz3-end').innerText); ok(end&&!bad(end),'the ending carries no builder note: '+bad(end));
  /* 3. nothing over anything, on two phones */
  for(const [w,h] of [[390,844],[375,667],[360,740]]){
   await p.setViewportSize({width:w,height:h});
@@ -71,12 +65,11 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
   const hit=await p.evaluate(()=>{const b=document.getElementById('quizShortcut'), r=b.getBoundingClientRect(), miss={}; let n=0,bad=0; for(let y=0;y<9;y++)for(let x=0;x<19;x++){n++; const e=document.elementFromPoint(r.left+1+(r.width-2)*x/18,r.top+1+(r.height-2)*y/8); if(!e||!b.contains(e)){const c=(x===0||x===18)&&(y===0||y===8); if(c&&e&&e.contains(b))continue; bad++; const k=e?(e.id||e.textContent||e.className||e.tagName).toString().trim().slice(0,20):'off the screen'; miss[k]=(miss[k]||0)+1;}} return {n:n,bad:bad,miss:miss,h:r.height,to:b.getAttribute('href')};});
   ok(hit.bad===0&&hit.h>=44&&/quiz/.test(hit.to),w+' every one of '+hit.n+' points across Test your coherence is the button: '+JSON.stringify(hit));
   ok(await p.evaluate(()=>{const s=document.querySelector('.scene.active,.scene.is-active,.scene.on')||document.querySelectorAll('.scene')[6]; const c=s.querySelector('.care')||s.querySelector('p'); const r=c.getBoundingClientRect(), q=[].filter.call(document.querySelectorAll('a[href*="quiz"]'),e=>e.getBoundingClientRect().height>=40); return r.height>0&&q.length>0;}),w+' the last scene has its sentence and a way into the quiz');
-  await p.goto(at('quiz'),{waitUntil:'load'}); await p.waitForTimeout(500); let c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-intro.png')}); ok(c.length===0,w+' quiz, the opening: '+c.slice(0,4).join(' | '));
-  await p.click('#introStart'); await p.waitForTimeout(700); c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-q1.png')}); ok(c.length===0,w+' quiz, a question: '+c.slice(0,4).join(' | '));
-  await p.evaluate(()=>{var m=0,mi=0; QUESTIONS.forEach(function(q,i){var t=JSON.stringify(q).length; if(t>m){m=t;mi=i;} state.answers[i]=(i*7+3)%11;}); var s=STEPS.findIndex(function(x){return x.type==='q'&&x.qIndex===mi;}); showScreen(s);}); await p.waitForTimeout(500); c=await clash(); ok(c.length===0,w+' quiz, the longest question: '+c.slice(0,4).join(' | '));
-  await p.evaluate(()=>goToResults()); await p.waitForTimeout(1300); let bad2=[]; const H=await p.evaluate(()=>document.documentElement.scrollHeight);
-  for(let y=0;y<H;y+=h-120){await p.evaluate(y=>scrollTo(0,y),y); await p.waitForTimeout(60); bad2=bad2.concat(await clash());} if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-result.png'),fullPage:true});
-  ok(bad2.length===0,w+' quiz, the whole result: '+bad2.slice(0,4).join(' | '));}
+  await p.goto(at('quiz'),{waitUntil:'load'}); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForTimeout(500); let c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-intro.png')}); ok(c.length===0,w+' quiz, the opening: '+c.slice(0,4).join(' | '));
+  await p.click('#qz3-ready'); await p.waitForTimeout(1900); c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-q1.png')}); ok(c.length===0,w+' quiz, a question: '+c.slice(0,4).join(' | '));
+  await p.evaluate(()=>{ var q=window.QZ3, m=0, mi=0; q.order.forEach(function(x,i){var t=x.it.lines[x.lens][0].length; if(t>m){m=t;mi=i;}}); for(var i=0;i<mi;i++)q.state.v[i]=5; q.state.beats={B_LAWS:1,B_HALF:1,B_ARCH:1,B_EMO:1,show1:1,show2:1,show3:1}; }); await p.click('#qz3-stop'); await p.click('#qz3-resume'); await p.waitForTimeout(500); c=await clash(); ok(c.length===0,w+' quiz, the longest question: '+c.slice(0,4).join(' | '));
+  await toEnd(); c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-result.png'),fullPage:true}); ok(c.length===0,w+' quiz, the ending: '+c.slice(0,4).join(' | '));
+  await p.evaluate(()=>localStorage.clear()); }
  /* 4. the prices page opens Billing from each plan, and the mechanism page is one of the family */
  for(const w of [1600,390]){await p.setViewportSize({width:w,height:844}); await p.goto(at('buy'),{waitUntil:'load'});
   const g=await p.evaluate(()=>{const r=[].filter.call(document.querySelectorAll('.ladder tbody tr'),x=>!x.matches('.shut')); return {rows:r.length,go:r.map(x=>{const a=x.querySelector('td.go a'); if(!a)return null; const q=a.getBoundingClientRect(); return q.width>=44&&q.height>=44&&q.right<=innerWidth&&/\?billing=open$/.test(a.getAttribute('href'))&&a.getAttribute('aria-label').includes(x.querySelector('.rung').textContent);}),shut:document.querySelectorAll('.ladder .shut a').length,say:/Checkout is not open yet/.test(document.body.textContent),over:document.documentElement.scrollWidth-innerWidth};});

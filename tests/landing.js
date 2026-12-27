@@ -70,7 +70,6 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = process.env.LANDING_HTML ? path.resolve(process.env.LANDING_HTML) : path.join(ROOT, 'source.html');
-const QUIZ = path.join(ROOT, 'funnel', 'quiz.html');
 const CHROME = process.env.CHROME || require('playwright').chromium.executablePath();
 
 let PASS = 0, FAIL = 0;
@@ -94,20 +93,13 @@ const state = pg => pg.evaluate(() => ({
   kept: STORE_BOUND ? STORE.get('source.tab') : null, landed: STORE_BOUND ? STORE.get('source.landed') : null,
 }));
 
-async function payloadFromQuiz(browser) {
-  const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
-  const pg = await cx.newPage();
-  await pg.goto('file://' + QUIZ, { waitUntil: 'load' });
-  await pg.click('#introStart');
-  await pg.evaluate(() => { for (var i = 0; i < QUESTIONS.length; i++) { state.answers[i] = (i * 7 + 3) % 11; } goToResults(); });
-  await pg.waitForSelector('#toapp-record[data-ready="1"]', { timeout: 10000 });
-  const href = await pg.evaluate(() => document.getElementById('toapp-record').href);
-  await cx.close();
-  return href.split('#r=')[1];
+/* an old quiz record: the page that made it is archived (archive/quiz-59/) */
+async function payloadFromQuiz() {
+  return require('./fixtures/oldquiz.json').mixed.payload;
 }
 
 (async () => {
-  for (const f of [SRC, QUIZ]) if (!fs.existsSync(f)) { console.log(path.relative(ROOT, f) + ' is missing: build first'); process.exit(1); }
+  for (const f of [SRC]) if (!fs.existsSync(f)) { console.log(path.relative(ROOT, f) + ' is missing: build first'); process.exit(1); }
   const browser = await chromium.launch({ executablePath: CHROME });
   require('./net.js').guardBrowser(browser);
   const payload = await payloadFromQuiz(browser);

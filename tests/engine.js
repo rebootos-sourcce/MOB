@@ -15617,8 +15617,8 @@ g('RELEX · an old story is read again when the lexicon moves, quietly, and only
  const mk=(f,round)=>{const k={L:0,A:0,E:0}; const out=[]; QZ_ITEMS.forEach((it,i)=>{const lens=qzLens(it.kind,k[it.kind]++,round||1); out.push({item:it.id,ver:qzVer(it),lens,round:round||1,v:f(it,i),at:at,via:'tap',sup:false});}); return out;};
  const prof=(reads)=>{const p=JSON.parse(JSON.stringify(saveProfile(blankProfile('a4')))); p.intake.reads=reads; p.intake.rounds=[at,null,null]; return p;};
  /* the reversal is the app's own: the four reversed laws are the four SI marks */
- const revApp=(require('fs').readFileSync(__dirname+'/../funnel/quiz.html','utf8').match(/\{nm:'[^']+'[^\n]*rev:true/g)||[]).map(x=>x.match(/nm:'([^']+)'/)[1]).sort().join(), revQz=QZ_ITEMS.filter(i=>i.rev).map(i=>i.nm).sort().join();
- ok(revApp===revQz,'the v3 items reverse the same laws the existing quiz page does: '+revQz);
+ const revApp=require('./fixtures/oldquiz.json').rev.slice().sort().join(), revQz=QZ_ITEMS.filter(i=>i.rev).map(i=>i.nm).sort().join();
+ ok(revApp===revQz,'the v3 items reverse the same laws the old quiz did: '+revQz);
  ok(QZ_ITEMS.filter(i=>i.kind==='L').every(i=>SINAMES.indexOf(i.nm)>=0),'every law item names a law the engine has');
  /* all sevens: a law is 7, a reversed one 3, so the CQ is whole and exact */
  const all7=mk(()=>7);
