@@ -8136,7 +8136,7 @@ function stVoiceCan(){return typeof accTog==='function'&&typeof relVoiceCan==='f
 function stSoundBind(root,pre,repaint){
  var f;
  if((f=root.querySelector('#'+pre+'pace')))f.onchange=function(){
-  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*10)/10));
+  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*20)/20));
   RUN.speed=2.2/RUN.pace; this.value=RUN.pace;
   var me=this;
   ['strpace','qrpace'].forEach(function(id){var x=document.getElementById(id); if(x&&x!==me)x.value=RUN.pace;});};
