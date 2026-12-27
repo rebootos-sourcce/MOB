@@ -11,7 +11,8 @@ function cqNames(reply,turn){
  return cqStems(reply).some(function(w){return mine.indexOf(w)>=0;});}
 var CQS_LEAD=/^(?:(?:and|but|so|well|yeah|yes|no|okay|ok|oh|um+|uh+|er|erm|anyway|anyways|then|also|today|yesterday|tonight|this morning|last night|i mean|you know|i guess|like|basically|honestly|actually|and then|plus|see|look|listen|man|god)\b[ ,]*)+/i;
 var CQS_PAST=/\b(?:was|were|did|had|got|went|said|told|took|left|made|gave|came|felt|saw|put|sat|shut|ran|spoke|broke|forgot|lost|found|kept|sent|met|woke|ate|drove|held|quit|began|heard|yelled|[a-z]{2,}[^e\s]ed)\b/i;
-function cqSubject(text){
+function cqSubject(text){return typeof lucStory==='function'?cqSubjectRead(lucStory(text)):cqSubjectRead(text);}
+function cqSubjectRead(text){
  var t=String(text||'').replace(/[\u2018\u2019]/g,"'").replace(/["\u201c\u201d]/g,'');
  if(!t.trim()||t.length>600)return null;
  t=t.replace(/(?:,\s*)?\b(?:um+|uh+|erm|sort of|kind of|basically|literally)\b,?/gi,'').replace(/(^|,)\s*(?:you know|i mean)\b,?/gi,'$1').replace(/,\s*like,\s*/gi,' ').replace(/\b(?:just|really|totally|fucking) /gi,'').replace(/\b(\w+)( \1\b)+/gi,'$1').replace(/\.{2,}|\s-+\s|\u2014/g,', ').replace(/\s+/g,' ');

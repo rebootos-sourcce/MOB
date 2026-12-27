@@ -55,6 +55,8 @@ function cqNameRead(words,asked){
   .replace(/[.!?,;:]+$/,'').replace(/^(?:(?:um+|uh+|er+|oh|hey|hi|hiya|hello|well|so|sure|yeah|yes)\b[,.!]? )+/i,'')
   .replace(/^(?:hey|hi|hello)[,.!]? /i,'').trim();
  if(!t||t.length>60)return null;
+ /* a question is not a name, 27 December: "Beers?" was kept as one */
+ if(/\?\s*["']?$/.test(String(words).trim())&&!/^(?:call me|my name)/i.test(t))return null;
  if(asked&&CQNAME_NO.test(t.replace(/,/g,'')))return {no:true};
  var x=CQNAME_EXPLICIT.exec(t), explicit=!!x, frame='';
  if(!x&&!asked)return null;

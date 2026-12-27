@@ -801,6 +801,8 @@ function hubTake(v){
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
  /* their name, asked once or said any time (ui/cqname.js) */
  if(!armed&&cqNameTake(v))return true;
+ if(!armed&&lucWantsThread(v)&&!srcSafe(v)){hubSay(hubAskThread(),'talk'); return true;}
+ var one=!armed&&!cqNameWaiting()&&!srcSafe(v)?hubAskWord(v):''; if(one){hubSay(one,'talk'); return true;}
  /* "next", "back", "close" turn the panel they asked for (ui/secret.js) */
  if(!armed&&typeof sxHeard==='function'&&sxHeard(v))return true;
  /* what CQ has just named stands for one turn: this one reads it, and only an answer about it keeps it */
@@ -822,7 +824,7 @@ function hubTake(v){
   if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
  if(!it){var pair=hubPair(v); if(pair){hubSay(pair); hubCardPaint(); return true;}
-  var co=catchOffer(v); if(co)hubSay(co); hubCardPaint(); return !!co;}
+  var co=lucAimed(v)?'':catchOffer(v); if(co)hubSay(co); hubCardPaint(); return !!co;}
  var line='', kind='reading';
  try{
   if(kind0==='del'&&/^(?:confirm|decline|unclear)$/.test(it.intent)){
@@ -925,10 +927,6 @@ var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my 
    something when nothing is waiting. */
 function hubTap(k){
  if(HUB.story||!HUB_TAP[k]||typeof hubTry!=='function')return false;
- /* words a reload brought back are asked about first, one question at a time */
- var held=hubHeldDue();
- if(held){var n=++HUB.sayN; stSrcSpeak(held,{kind:'reading',quiet:true,onEnd:function(played,why){
-  hubHeldUnheard(played,why); if(played&&n===HUB.sayN)hubListen(n);}}); return true;}
  HUB.pressing=true; HUB.hush=true;
  try{return hubTry(HUB_TAP[k]);}finally{HUB.pressing=false; hubCardPaint();}}
 /* SHE ASKED, SO SHE LISTENS, 25 December. A press asked a question and there was nowhere to answer it but
@@ -1043,32 +1041,16 @@ function hubSizePress(n){
  var a=HUB.armed; if(!a||a.kind!=='count'||!hubStaged(a)){hubCardPaint(); return false;}
  var m=qpgMin(n); HUB.armed=null; HUB.ask=m+(m===1?' minute':' minutes');
  hubSay(hubCount(n,a)); if(HUB.armed&&!HUB.armed.heard)HUB.armed.heard=m+(m===1?' minute':' minutes'); hubCardPaint(); return true;}
-/* THE WORDS A RELOAD BROUGHT BACK ARE ASKED ABOUT ALOUD, 25 December. They came back into the entry
-   and nothing said so: the page was blank, the person told it again, and the release read it twice
-   (stHeld, ui/storyui.js). The first cure drew them on the Story page with "Keep it?" and a yes and a
-   no, and OVERRIDDEN the same day: no text on the CQ screen. So the page stays as it was and CQ asks when
-   the person next talks (stMic, ui/storyui.js). Nothing is kept without the yes, a no leaves the words
-   where they were, and a question the voice could not say is asked again next time. */
-var HUB_HELD='You were telling me this. Keep it?';
-/* the line to say, with the question armed, or '' when nothing is held */
-function hubHeldDue(){
- var h=STV.held;
- if(!h||h.asked||!CURP||h.pid!==CURP.id||h.t!==ST_TEXT||S.tab!==TABREAL(TAB.STORY)||showOnly()||HUB.armed||HUB.story||stSafe()||srcSafe(ST_TEXT)
-  ||hubKeepNoed()||!srcLineOk(HUB_HELD,{kind:'reading'}))return '';
- h.asked=true; hubKeepMark(false);
- HUB.armed={at:Date.now(),kind:'story',pid:CURP.id,n:ST_TEXT.trim().length,heard:ST_TEXT.trim(),held:true,nocard:true};
- talkrHub('',HUB_HELD); hubNote(HUB_HELD);
- return HUB_HELD;}
-function hubHeldUnheard(played,why){
- if(played||/^(?:stale|cut|talkedOver)$/.test(why||''))return;
- if(HUB.armed&&HUB.armed.held)HUB.armed=null;
- if(STV.held)STV.held.asked=false;}
+/* NOTHING REMEMBERED OPENS A TALK, his ruling, and 27 December on "You were telling me this. Keep it?": "I was telling
+   you what about what?" That line is gone. Words a reload brought back stay where they are, silent, and are not sent
+   as this talk unless they ask to go back to them (srcTalkText, ui/storyui.js). */
 /* CQ OFFERS TO KEEP A STORY BY ITSELF, 26 December. A tester told nine lines and none were kept: the
    only way in was to say "I'm done" and then yes, and nothing said so. So once a real story has gone quiet
    CQ asks, once, aloud. Nothing is kept without the yes. A no is not asked again for that story, and a
    question left unanswered is asked again only after more has been told. The mark is a hash and a length
    in this browser, never their words. */
-var HUB_KEEPQ='Thank you for telling me that. Shall I keep it?';
+/* no thank you, and only asked when what "it" is can be named, 27 December */
+var HUB_KEEPQ='Shall I keep it?';
 var HUB_KEEP_MS=15000, HUB_KEEP_KEY='source.keepasked';
 var HUB_K={t:null,at:0,away:false,tried:false};
 /* the words that would be kept, when there is enough in them to be a story; '' otherwise */
@@ -1097,15 +1079,44 @@ function hubKeepDue(){
  if(!CURP||showOnly()||S.tab!==TABREAL(TAB.STORY)||HUB.story||HUB.set||(HUB.armed&&hubStaged(HUB.armed))||hubRunning()||(typeof OB!=='undefined'&&OB.open)
   ||stSafe()||srcSafe(ST_TEXT))return '';
  var t=hubKeepStory(); if(!t)return '';
- var m=hubKeepRec(t); if(m&&(m.no||t.length<m.n+40))return '';
- var h=STV.held, held=!!(h&&h.pid===CURP.id&&h.t===ST_TEXT), line=held?HUB_HELD:HUB_KEEPQ;
- /* the question names what "that" is, 27 December */
- var sj=held?null:cqSubject(t), named=sj?sj.c.charAt(0).toUpperCase()+sj.c.slice(1)+'. '+HUB_KEEPQ:'';
- if(named&&srcLineOk(named,{kind:'reading'}))line=named;
+ /* once, never while they are complaining to her, and never about words a reload brought back */
+ var m=hubKeepRec(t), u=srcLatestUserTurn(), rd=u?lucRead(u.t,srcCqLast()).act:'';
+ if(m||rd==='complain'||rd==='correct'||(u&&lucAimed(u.t,srcCqLast())))return '';
+ var h=STV.held; if(h&&h.pid===CURP.id&&h.t===ST_TEXT)return '';
+ var sj=cqSubject(t); if(!sj)return '';
+ var line=sj.c.charAt(0).toUpperCase()+sj.c.slice(1)+'. '+HUB_KEEPQ;
  if(!srcLineOk(line,{kind:'reading'}))return '';
- if(held)h.asked=true;
- hubKeepMark(false); hubKeepArm(line,t,held);
+ hubKeepMark(false); hubKeepArm(line,t,false);
  return line;}
+/* SHE IS ASKED TO PICK, "Ask me a thread.", 27 December: one real thing from their own record, with its day and what it
+   was about, offered and never assumed; with nothing on record, the plain opener */
+var HUB_THREAD_NONE='What happened today that\u2019s still on your mind?';
+var HUB_THREAD={asked:[]};
+function hubThreadDay(t){
+ var d=new Date(t), now=new Date(); if(isNaN(d.getTime()))return '';
+ var days=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+ if(days<=0)return 'Earlier today';
+ if(days===1)return 'Yesterday';
+ return 'On '+(days<7?d.toLocaleDateString('en-US',{weekday:'long'}):d.toLocaleDateString('en-US',{month:'long',day:'numeric'}));}
+/* one word asked back that this talk never said: it is something from their record, named with its day */
+function hubAskWord(v){
+ var m=/^\s*(?:the )?([a-z][a-z'-]{3,})\s*\?\s*$/i.exec(String(v)); if(!m||!lucCore(m[1]).length)return '';
+ var w=m[1].toLowerCase(), rx=new RegExp('\\b'+w.replace(/s$/,'')+'s?\\b','i');
+ var here=SRC_CHAT.map(function(r){return r.w==='me'?r.t:r.q||'';}).concat((HUB.log||[]).map(function(x){return (x.line||'')+' '+(x.said||'');})).join(' ');
+ if(rx.test(here))return '';
+ return srcHistoryEntries().some(function(e){return e&&rx.test(lucStory(e.text));})?hubAskThread(rx):'';}
+function hubAskThread(about){
+ var all=srcHistoryEntries();
+ for(var i=all.length-1;i>=0&&HUB_THREAD.asked.length<3;i--){
+  var e=all[i]; if(!e||!e.text||srcSafe(e.text))continue;
+  var parts=lucSentences(lucStory(e.text));
+  if(about)parts=[].concat.apply([],parts.map(function(x){return x.split(/ and (?=i\b)/i);})).filter(function(x){return about.test(x);});
+  if(about&&!about.test(e.text))continue;
+  for(var k=0;k<parts.length;k++){
+   var sj=cqSubject(about?parts[k]:parts[k].split(/ (?:and|but) (?=i\b)/i)[0])||cqSubject(parts[k]); if(!sj||!/^(?:you|your \w+) \S+/i.test(sj.c))continue;
+   var day=hubThreadDay(e.t), line=day+' you told me '+sj.c.charAt(0).toLowerCase()+sj.c.slice(1)+'. Want to go there?';
+   if(day&&(about||HUB_THREAD.asked.indexOf(line)<0)&&srcLineOk(line,{kind:'reading'})){HUB_THREAD.asked.push(line); return line;}}}
+ return HUB_THREAD_NONE;}
 /* a question nobody could hear was not asked, unless the line is on screen beside their typing */
 function hubKeepUnheard(played,why){
  if(played){hubListen(HUB.sayN); return;}
