@@ -5572,6 +5572,8 @@ function srcNoAsk(cur){
     he had just said: he told it about the girl he likes and got "I'll stay with
     this thread." The rest is only for a turn that hands over nothing, a "yeah". */
  if(u&&lucCore(u.t).length>1)return false;
+ /* a yes answers her: the next question follows from it, so it is never rested (his role play asks almost every turn) */
+ if(u&&CQ_YES.test(String(u.t||'').trim().toLowerCase().replace(/[\u2018\u2019]/g,"'")))return false;
  var run=0;
  for(var i=SRC_CHAT.length-1;i>=0&&run<2;i--){var r=SRC_CHAT[i];
   /* the questions about a thread he put down do not count against the new one */
