@@ -257,6 +257,16 @@ const hear = async (p, t) => { await p.evaluate(t => __hear(t), t); await wait(p
   const gone = await p.evaluate(() => ({ offered: [...document.querySelectorAll('#ritlib option')].some(o => o.value === 'Refine CQ'), voice: hubSetRows().some(x => x.k === 'refine'), shown: ritPlans().filter(x => x.steps.join() === 'refine').some(x => ritCovers(x, ritToday0())), said: ritsayItems().length }));
   ok(!gone.offered && !gone.voice, T + 'with every question answered it is not offered, ' + JSON.stringify(gone));
   ok(!gone.shown && gone.said === 0, T + 'and a saved ritual holding it shows no empty step, ' + JSON.stringify(gone));
+  /* and the week behind it stays as it was, 27 December: a ritual started five
+     days ago and never done, with the last question answered today, then two
+     days ago */
+  const past = ago => p.evaluate(n => { const t = ritToday0(), x = CURP.practice.plans.filter(q => q.steps.join() === 'refine')[0];
+    x.from = ritDayIso(t - 5); CURP.intake.completedAt = ritDayIso(t - n);
+    const q = ritPlans().filter(y => y.steps.join() === 'refine')[0];
+    return [-5, -4, -3, -2, -1, 0, 1].map(d => ritCovers(q, t + d) ? 1 : 0).join(''); }, ago);
+  const w0 = await past(0), w2 = await past(2);
+  ok(w0 === '1111100', T + 'the past days it was not done stay on the week, and today and later drop off, ' + w0);
+  ok(w2 === '1110000', T + 'and days after the last answer do not come back as missed, ' + w2);
   ok(p.errs.length === 0, T + 'no page error, ' + p.errs.join(' | '));
   await p.cx.close(); }
 

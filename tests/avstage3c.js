@@ -99,13 +99,15 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
  ok(after.chal!=='null'&&after.chal.indexOf('ch:'+id)>=0,'the press put the day on the record, under ch:'+id+': '+after.chal);
  ok(after.days===before.days+1,'wholeDays moved by one, '+before.days+' to '+after.days+' (the defect read no move)');
  ok(after.whole!==null&&(before.whole===null||after.whole>before.whole),'the Whole moved, '+before.whole+' to '+after.whole);
- ok(Math.abs(after.cq-before.cq-1)<1e-6,'level one is one CQ point, '+before.cq.toFixed(4)+' to '+after.cq.toFixed(4));
+ /* 25 December, DECISIONS.md "Five levels": "The score does not move." A level is 13, 25, 38, 50 or 63 kept days
+    (CHAL_RULES) and the points are still three, at 21, 42 and 63 (CHAL_PAY) */
+ ok(Math.abs(after.cq-before.cq)<1e-9,'level one alone moves no CQ, '+before.cq.toFixed(4)+' to '+after.cq.toFixed(4));
  const track=id=>p.evaluate(id=>{const t=document.querySelector('#rit .r9-tile[data-id="c:'+id+'"]'); const L=t&&t.querySelector('.r9-trk');
   return L?{label:L.getAttribute('aria-label'), on:L.querySelectorAll('.r9-full').length, tip:!!L.getAttribute('data-tip')}:null;},id);
  const lv=await track(id);
- ok(lv&&/^1 of 3 levels kept/.test(lv.label)&&lv.on===1,'the tile wears level one of three: '+JSON.stringify(lv));
+ ok(lv&&/^1 of 5 levels kept/.test(lv.label)&&lv.on===1,'the tile wears level one of five: '+JSON.stringify(lv));
  ok(lv&&lv.tip,'and the track carries its meaning on hover and tap');
- ok(/Level 1 of 3\. Coherence up 1 point/.test(after.stat),'the status line names the level and the point: '+after.stat);
+ ok(/Level 1 of 5\./.test(after.stat)&&!/Coherence up/.test(after.stat),'the status line names the level, and no point where none was paid: '+after.stat);
  /* the same press again today takes it off, and the level and point with it */
  await press();
  const back=await read();
@@ -121,9 +123,19 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
  await p.evaluate(()=>{window.__cqNow=achCqNow; achCqNow=()=>50;});
  await press();
  const still=await read();
- ok(/Level 1 of 3\./.test(still.stat)&&!/Coherence up/.test(still.stat),'a level climbed with no move in CQ names no point: '+still.stat);
+ ok(/Level 1 of 5\./.test(still.stat)&&!/Coherence up/.test(still.stat),'a level climbed with no move in CQ names no point: '+still.stat);
  await press();
  await p.evaluate(()=>{achCqNow=window.__cqNow;});
+ /* THE POINT, where it is paid now: one kept day short of CHAL_PAY's first, then the press, then the day taken back */
+ const held=await p.evaluate(id=>{const r=CURP.practice.chal.find(x=>x.id==='ch:'+id), was=r?r.did.slice():[];
+  const d=pracDay(Date.now()), n=CHAL_PAY[0]-1; CURP.practice.chal=CURP.practice.chal.filter(x=>x.id!=='ch:'+id);
+  CURP.practice.chal.push({id:'ch:'+id, did:Array.from({length:n},(_,i)=>d-n+i)}); pSave(); ritRender(); return was;},id);
+ await p.waitForTimeout(800);
+ const p0=await read(); await press(); const p1=await read();
+ ok(Math.abs(p1.cq-p0.cq-1)<1e-6,'the first paid day is one CQ point, '+p0.cq.toFixed(4)+' to '+p1.cq.toFixed(4));
+ await press(); const p2=await read();
+ ok(Math.abs(p2.cq-p0.cq)<1e-9,'and taken back it takes the point, '+p2.cq.toFixed(4));
+ await p.evaluate(([id,was])=>{const r=CURP.practice.chal.find(x=>x.id==='ch:'+id); if(r)r.did=was; pSave(); ritRender();},[id,held]);
  /* a worked example: refused by name, nothing written */
  const ex=await p.evaluate(()=>{const e=PROFILES.length; const was=CURP;
   const r=(typeof ritChalMark==='function')?(()=>{const sw=S.who; S.who=1; const x=ritChalMark('cf:Fear'); S.who=sw; return x;})():null;
@@ -143,8 +155,8 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
     still counts into CQ, so it is drawn in the Challenges section with its
     days and a Stop, and Stop takes it and its days off the record */
  await p.evaluate(()=>{const d=pracDay(Date.now()), r=CURP.practice.chal.find(x=>x.id==='ch:cf:Fear');
-  const n=CHAL_RULES[CHAL_RULE][0]; r.did=Array.from({length:n},(_,i)=>d-n+i); pSave(); ritRender();});
- const pastN=await p.evaluate(()=>CHAL_RULES[CHAL_RULE][0]);
+  const n=CHAL_PAY[0]; r.did=Array.from({length:n},(_,i)=>d-n+i); pSave(); ritRender();});
+ const pastN=await p.evaluate(()=>CHAL_PAY[0]);
  await p.waitForTimeout(600);
  const past=await p.evaluate(()=>{const b=document.querySelector('[data-act="r9-stop"][data-id="ch:cf:Fear"]'), row=b&&b.closest('.r9-row');
   return row?{txt:row.textContent, cls:row.className}:null;});

@@ -72,7 +72,7 @@ function handoverInOrder(exitFirst){
  const timers=[],frames=[],seen=[];
  const h={classList:{add(){}},parentNode:{removeChild(){seen.push('removed');}}};
  const sx={left:false,t:[],h,still:false,done(){seen.push('card');}};
- const scope={SX:sx,SRC_INTRO_T:{hand:120,out:260},
+ const scope={SXI:sx,SRC_INTRO_T:{hand:120,out:260},
   SrcFace:{clear(){},give(){}},uniHandBack(){},srcVoiceCut(){},srcIntroKey(){},
   clearTimeout(){},removeEventListener(){},
   requestAnimationFrame:fn=>frames.push(fn),setTimeout:(fn,ms)=>timers.push({fn,ms})};
@@ -87,7 +87,7 @@ function handoverInOrder(exitFirst){
  if(frames.length)frames.shift()();
  ok(!seen.includes('removed')&&frames.length===1,'the face survives the first frame after both'+tag);
  if(frames.length)frames.shift()();
- ok(seen.includes('removed')&&scope.SX===null,'and is removed on the second'+tag);
+ ok(seen.includes('removed')&&scope.SXI===null,'and is removed on the second'+tag);
 }
 handoverInOrder(false);
 handoverInOrder(true);
@@ -119,11 +119,11 @@ async function openIntro(page){
 /* every caption's arrival, stamped from the intro's own start, by watching
    the class each one gains, so the gate reads the beats the page shows */
 async function watch(page){
- await page.evaluate(()=>{ const t0=SX.t0; window.__SX=[];
+ await page.evaluate(()=>{ const t0=SXI.t0; window.__SX=[];
   const mo=new MutationObserver(ms=>ms.forEach(m=>{ const e=m.target;
    if(m.attributeName!=='class'||!e.classList.contains('on')||e.__sxon)return; e.__sxon=1;
    window.__SX.push({c:e.className.split(' ')[0],k:e.dataset.k,h:e.dataset.h,t:Math.round(performance.now()-t0)}); }));
-  mo.observe(SX.h,{subtree:true,attributes:true,attributeFilter:['class']}); });}
+  mo.observe(SXI.h,{subtree:true,attributes:true,attributeFilter:['class']}); });}
 const endFrame=page=>page.evaluate(()=>({
  w:document.querySelectorAll('#srcintro .sx-w.on').length, ws:document.querySelectorAll('#srcintro .sx-w').length,
  u:document.querySelectorAll('#srcintro .sx-u.on').length, rows:document.querySelectorAll('#srcintro .sx-row.on').length,
@@ -137,7 +137,12 @@ require('./net.js').guardBrowser(browser);
    intro's point of light for a press (tests/introfilm.js holds that). These
    walks are about what comes after, so each page arrives as a returning
    device and gets the 2.4 second version. Nothing checked here changed. */
-const RETURNING=()=>{try{localStorage.setItem('source.intro.seen','1');}catch(e){}};
+/* written at the page's own first touch of the store and never at document
+   start, where Chromium can drop the store without a word (tests/seed.js) */
+const RETURNING=()=>{const d=Object.getOwnPropertyDescriptor(window,'localStorage');
+ Object.defineProperty(window,'localStorage',{configurable:true,enumerable:d.enumerable,set:d.set,
+  get:function(){Object.defineProperty(window,'localStorage',d); const s=d.get.call(window);
+   try{s.setItem('source.intro.seen','1');}catch(e){} return s;}});};
 {const np=browser.newPage.bind(browser),nc=browser.newContext.bind(browser);
  browser.newPage=async(...a)=>{const p=await np(...a);await p.addInitScript(RETURNING);return p;};
  browser.newContext=async(...a)=>{const c=await nc(...a);await c.addInitScript(RETURNING);return c;};}
@@ -262,6 +267,8 @@ for(const [W,H] of [[1600,1000],[390,844]]){
   window.__OV.push({ob:!!(OB&&OB.open),intro:i}); if(i)requestAnimationFrame(f); }; requestAnimationFrame(f); });
  await page.click('#srcintro .sx-own');
  await page.waitForTimeout(540);
+ /* a loaded machine can run the exit late; wait for it, then judge it */
+ await page.waitForFunction(()=>!document.getElementById('srcintro'),null,{timeout:8000}).catch(()=>{});
  const ov=await page.evaluate(()=>window.__OV);
  ok(ov.some(x=>x.ob&&x.intro),'the first card arrives under the face as it leaves, '+ov.filter(x=>x.ob&&x.intro).length+' frames of overlap'+at);
  const s1=await page.evaluate(()=>({ob:!!(OB&&OB.open), intro:!!document.getElementById('srcintro'), st:SrcFace.state(),
@@ -275,6 +282,7 @@ for(const [W,H] of [[1600,1000],[390,844]]){
  ok(errs.length===0,'no page errors: '+errs.join(' | ')+at);
  /* once per device: the same browser, a new arrival, opened directly again
     (srcIntroDue reads the device's own key, SRC_INTRO_KEY, set above) */
+ ok(await require('./persist.js').persisted(page,()=>localStorage.getItem('source.intro')!==null),'the device key left the page before the reload'+at);
  await page.reload({waitUntil:'load'}); await booted(page);
  await openIntro(page); await page.waitForTimeout(300);
  const s2=await page.evaluate(()=>({intro:!!document.getElementById('srcintro'), ob:!!(OB&&OB.open)}));
@@ -309,9 +317,10 @@ for(const how of ['skip','escape']){
  ok(!e.ob,how+': and not the first card');
  await page.keyboard.press('Escape'); await page.waitForTimeout(100);
  ok(!(await endFrame(page)).ob,how+': a second Escape still does not open it');
- const st=await page.evaluate(()=>({voiced:SX.voiced, playing:SX.playing}));
+ const st=await page.evaluate(()=>({voiced:SXI.voiced, playing:SXI.playing}));
  if(how==='skip')ok(st.voiced&&!st.playing,'skip before the line is silence');
  await page.click('#srcintro .sx-own'); await page.waitForTimeout(500);
+ await page.waitForFunction(()=>!document.getElementById('srcintro'),null,{timeout:8000}).catch(()=>{});
  const s=await page.evaluate(()=>({ob:!!(OB&&OB.open), st:SrcFace.state()}));
  ok(s.ob&&s.st.seats.length===0&&!s.st.reading,how+': the button still hands over, face cleared');
  await page.close();
@@ -325,7 +334,7 @@ console.log('=== 8. reduced motion is the end frame, opened directly ===');
  await openIntro(page); await page.waitForTimeout(150);
  const e=await endFrame(page);
  ok(e.w===12&&e.u===2&&e.rows===2&&e.go&&!e.ob,'reduced motion shows the end frame at once '+JSON.stringify(e));
- const v=await page.evaluate(()=>SX&&SX.voiced);
+ const v=await page.evaluate(()=>SXI&&SXI.voiced);
  ok(v,'and the voice is still asked for: sound is not motion');
  await shot(page,'phone-reduced');
  await page.click('#srcintro .sx-own'); await page.waitForTimeout(200);
