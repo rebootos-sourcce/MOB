@@ -10,6 +10,19 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## SeaQ's reactions and the three harmonic sounds (27 December)
+
+The owner, typed, to "Do you want the hmm and chuckle in her own speaking voice?": "Yeah. Yes, I do." And to the sound design: "Let's do it."
+
+Later the same day: "Hey, those harmonic sounds are cool. Go with it."
+
+- Laugh and quip are her own voice. So is a short "Hmm." on a weighty line that is not a painful one (team's pick). No tone under them, so nothing competes with her.
+- While a spoken reply is slow (3.5 seconds, team's pick), a soft suspended chord. Where they are weighing a choice it is the step up that waits (considering). Either stops when she speaks or they do.
+- A thread newly there: the open figure that stops short, beside its line.
+- A finished release: the same pull lands on the home note ("coming home"), in place of the closing tone and of done, never with them.
+- Never a reaction or the chord on a first telling, a loss, a hurt, a feeling just named, a complaint, a no or a safety turn. At most one spoken turn in four.
+- Every sound keeps a sign on screen (the face thinking, the thread line, Released) and obeys sound off and Quiet.
+
 ## SeaQ adds a pain a person tells her about to their pain map. Ruled 27 December.
 
 His words: "If someone describes their pain to CQ, I want CQ to add that to their pain map." This brings a pain map back after the painted one went on 22 December: it is a list of spots told in the talk (`painmap` on the record), not a painted layer. Nothing is kept without a yes. A missing part or side is asked once. A worked example, a safety turn, a hurt, a loss, a story being told and a turn over thirty words are never asked. `engine/painmap.js`, `ui/painui.js`, `tests/painmap.js`.

@@ -429,6 +429,7 @@ BROWSER = {
     'hubday': ('node tests/hubday.js', 20),
     'achclose': ('node tests/achclose.js', 20),
     'soundroute': ('node tests/soundroute.js', 20),
+    'seaqreact': ('node tests/seaqreact.js', 20),
     'earcon': ('node tests/earcon.js', 20),
     'discovermerge': ('node tests/discovermerge.js', 20),
     'morning': ('node tests/morning.js', 20),
