@@ -297,7 +297,7 @@ function hubRunEnd(o){
  /* A RELEASE NAMES WHAT WAS LET GO, 27 December: the feelings the receipt says it reached */
  var gone=rc?hubLetGo(rc):''; if(gone)line+=' You let go of '+gone+'.';
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
- if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
+ if(rc&&run.thr&&o.ph==='complete'){thrFinish(run.pid,run.thr,run.piece,Date.now(),!showOnly());
   /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
   if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;
   srcThrUnwait(function(x){return x.id===run.thr.id;});}
