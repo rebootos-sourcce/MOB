@@ -183,6 +183,10 @@ function hubFeels(ids){
 /* a release off its receipt: its story when that is still on the record, and
    otherwise the feelings it reached. The receipt holds the entry's date and
    never its words. */
+/* what a release let go of: what they stopped doing where their story says it, else the feelings it reached */
+function hubLetGo(r){
+ var e=r.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===r.entry;})[0];
+ return (e&&cqLetGo(e.text))||hubFeels(r.addr);}
 function hubRcptNm(r){
  var e=r.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===r.entry;})[0];
  return (e&&hubStoryNm(e.text))||hubFeels(r.addr);}
@@ -291,7 +295,7 @@ function hubRunEnd(o){
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
  /* A RELEASE NAMES WHAT WAS LET GO, 27 December: the feelings the receipt says it reached */
- var gone=rc?hubFeels(rc.addr):''; if(gone)line+=' You let go of '+gone+'.';
+ var gone=rc?hubLetGo(rc):''; if(gone)line+=' You let go of '+gone+'.';
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
  if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
   /* and what was only heard about it is let go with it, so an answer to something else cannot open it */

@@ -87,7 +87,7 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'guide_not_yet_is_fine', 'guide_kept_day_only', 'guide_level_is_theirs', 'guide_archetype_no_yardstick', 'guide_no_joke_on_loss', 'guide_laughed_at_is_a_hurt', 'guide_plain_pain_is_heard', 'guide_light_stays_light',
   'guide_on_no_place_no_carrying', 'guide_on_no_small_word_quiz', 'guide_on_no_plan', 'guide_on_one_question', 'guide_on_no_ritual_announced', 'guide_on_waits_for_the_rest', 'guide_on_stop_asking_holds', 'guide_on_good_lines_are_said',
   'ask_adds_to_the_ritual', 'ask_marks_the_ritual_once', 'ask_i_did_my_ritual_asks_first', 'ask_opens_the_full_release', 'ask_stop_bringing_it_up', 'plain_asks_every_one_answered', 'baseline_one_question_at_most',
-  'away_a_hurt_is_met', 'a_bad_sentence_goes_and_the_rest_stays', 'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day',
+  'away_a_hurt_is_met', 'a_bad_sentence_goes_and_the_rest_stays', 'a_naming_sentence_is_kept', 'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day',
   /* what they said before about the person they just named, on a turn that hurts (srcAbout) */
   'about_miss_him_finds_dad', 'about_work_finds_the_boss', 'about_their_lines_only', 'about_none_on_a_correction', 'about_waits_for_the_setting', 'about_what_do_you_know'];
 
@@ -723,11 +723,21 @@ const TALKS = {
   async away(B, port, log) {
     if (REAL) return {};
     const p = await open(B, port, { down: true }), bad = [];
-    const WANT = [['My dad died in March.', /^I.m sorry\. What was he like\?$/], ['He hit me.', /^I.m sorry\.(?: He hit you\.)? What happened\?$/], ['I hate myself.', /^What happened today\?$/], ['They laughed at me at lunch.', /^I.m sorry\.(?: They laughed at you at lunch\.)? What happened next\?$/]];
+    const WANT = [['My dad died in March.', /^I.m sorry\. What was he like\?$/], ['He hit me.', /^I.m sorry\.(?: He hit you\.)? What happened\?$/], ['I hate myself.', /^What happened today\?$/], ['They laughed at me at lunch.', /^I.m sorry\.(?: They laughed at you(?: at lunch)?\.)? What happened next\?$/]];
     for (const [t, re] of WANT) { await p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
       const x = await say(p, t); log.push(x); if (!re.test(x.reply)) bad.push(t + ' got ' + x.reply);
       const y = await say(p, 'I never said a word about it.'); log.push(y); if (/^(?:Ugh|Wow|Oof)/.test(y.reply)) bad.push('then got ' + y.reply); }
     await p.cx.close(); return { away_a_hurt_is_met: [!bad.length && !p.errs.length, bad.concat(p.errs).join(' | ')] };
+  },
+  /* 27 December, two real calls through the live app: the model named what was told and the app cut it */
+  async named(B, port, log) {
+    if (REAL) return {};
+    const PAIRS = [['My sister borrowed money again and I said yes', 'Your sister asked again, and you said yes. What was happening for you right then?'],
+      ['Every time she asks I just cave', 'You cave every time she asks. What goes through you just before you say yes?']];
+    const p = await open(B, port, { reply: t => (PAIRS.find(x => x[0] === t) || [0, 'What happened then?'])[1] }), bad = [];
+    for (const [t, want] of PAIRS) { await p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
+      const x = await say(p, t); log.push(x); if (x.reply.replace(/[\u2018\u2019]/g, "'") !== want) bad.push('got ' + x.reply); }
+    await p.cx.close(); return { a_naming_sentence_is_kept: [!bad.length && !p.errs.length, bad.concat(p.errs).join(' | ')] };
   },
   /* one bad sentence cost the whole reply until 25 December. The rest is kept, and the log says what went and why */
   async cut(B, port, log) {
