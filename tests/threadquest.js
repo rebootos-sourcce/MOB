@@ -154,10 +154,12 @@ async function page() {
     await p.waitForTimeout(1200);
     return p; };
   const yes = p => p.evaluate(G => threadQuestSaid(G, 'stage fright', 'I\u2019m a star on stage'), GROUP);
-  const see = p => p.evaluate(() => { const s = document.querySelector('#qsm'), x = document.querySelector('.sxp, .sx-host .sxp'), c = document.querySelector('#srcface').getBoundingClientRect();
+  const see = p => p.evaluate(() => { const s = document.querySelector('#qsm'), x = document.querySelector('#qwin .pp-card'), c = sxGeo();
     const r = x && x.getBoundingClientRect();
-    return { canvas: !!s, panel: !!x, text: x ? x.textContent.replace(/\s+/g, ' ').trim() : '', ph: r ? r.height : 0, face: c.height, live: (document.getElementById('qsm-live') || {}).textContent || '',
-      sounds: tqSounds.filter(k => /secret|un/.test(k)), inCircle: [...document.querySelectorAll('.mid .stage *')].some(e => /new quest/i.test(e.textContent) && !e.closest('.sr') && !e.closest('.sxp') && e.children.length === 0) }; });
+    return { canvas: !!s, clip: s ? s.style.clipPath : '', circle: c ? 'circle(' + c.rf + 'px at ' + c.x + 'px ' + c.y + 'px)' : '', win: !!x, door: !!document.querySelector('.sxp, .sxr'),
+      text: x ? x.innerText.replace(/\s+/g, ' ').trim() : '', fits: !!r && r.left >= 0 && r.right <= innerWidth + .5 && r.top >= 0 && r.bottom <= innerHeight + .5 && x.scrollWidth <= x.clientWidth + 1,
+      writes: x ? x.querySelectorAll('[data-qact]').length : 0, mark: !!(x && x.querySelector('.qst-h canvas')), live: (document.getElementById('qsm-live') || {}).textContent || '',
+      sounds: tqSounds.filter(k => /secret|un/.test(k)) }; });
   const shotCard = async (p, name) => { if (SHOTS) { await p.mouse.move(0, 0); await p.evaluate(() => { document.activeElement.blur(); document.body.click(); }); await p.evaluate(() => document.querySelector('.qtq').closest('[data-qcard]').scrollIntoView({ block: 'start' })); await p.waitForTimeout(200); await p.screenshot({ path: path.join(SHOTS, name) }); } };
   const measure = p => p.evaluate(() => { const c = document.querySelector('.qtq').closest('[data-qcard]'), r = c.getBoundingClientRect();
     const L = [...c.querySelectorAll('.qtq>li')], two = L[1].children, a = two[0].getBoundingClientRect(), b = two[1].getBoundingClientRect();
@@ -172,18 +174,20 @@ async function page() {
     ok(r.ok && r.saved, 'the yes saves first: ' + J(r));
     await p.waitForTimeout(700);
     let s = await see(p);
-    ok(s.canvas && !s.panel && !s.inCircle && /^New quest added\. /.test(s.live), 'threads first, no words in her circle, the words for a screen reader: ' + J([s.canvas, s.panel, s.live]));
+    ok(s.canvas && !s.win && /^New quest added\. /.test(s.live), 'threads first, and the words for a screen reader: ' + J([s.canvas, s.win, s.live]));
+    ok(s.clip.replace(/(\d+\.\d\d)\d+/g, '$1') === s.circle.replace(/(\d+\.\d\d)\d+/g, '$1') && !s.door, 'all of it is clipped to her circle, with no panel and no second ring: ' + s.clip);
+    await p.waitForSelector('#qwin.in', { timeout: 30000 });
     await p.waitForFunction(() => !document.querySelector('#qsm'), null, { timeout: 30000 });
     await p.waitForTimeout(600); s = await see(p);
-    ok(s.panel && /star on stage/.test(s.text) && /See it/.test(s.text) && /Dismiss/.test(s.text), 'then the green door, with the title, See it and Dismiss: ' + s.text);
-    ok(s.ph <= s.face + 1, 'no taller than her circle: ' + Math.round(s.ph) + ' of ' + Math.round(s.face));
+    ok(s.win && /star on stage/.test(s.text) && /let go of/i.test(s.text) && /See it/.test(s.text) && s.mark, 'then the quest card opens as a window, with the same symbol: ' + s.text.slice(0, 120));
+    ok(s.fits && s.writes === 0, 'it fits the screen and writes nothing: ' + J([s.fits, s.writes]));
     ok(s.sounds.join() === 'secret', 'one sound for the whole moment: ' + J(s.sounds));
     await p.waitForTimeout(1400);
-    ok((await see(p)).panel, 'and it stays until it is answered');
-    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'panel-' + w + '.png') });
+    ok((await see(p)).win, 'and it stays until they close it');
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'window-' + w + '.png') });
     await p.getByRole('button', { name: 'See it' }).click();
     await p.waitForSelector('.qtq'); await p.waitForTimeout(500);
-    ok(await p.evaluate(() => !document.querySelector('.sxr, .sxp')), 'See it leaves no ring over the card');
+    ok(await p.evaluate(() => !document.querySelector('#qwin, #qsm, .sxr, .sxp')), 'See it leaves the window behind, on the quest page');
     g('page ' + w + ' · the card');
     let m = await measure(p);
     ok(/I.m a star on stage/.test(m.words) && /let go of/i.test(m.words) && /in its place/i.test(m.words) && /In real life|Tell one|more not in this quest/.test(m.words), 'title, both columns, the rituals: ' + m.words.slice(0, 160));
@@ -207,21 +211,23 @@ async function page() {
     ok(p.errs.length === 0, 'no page error: ' + J(p.errs));
     await p.cx.close(); }
 
-  g('page · a press skips, motion off is still, Dismiss keeps the quest');
+  g('page · a press skips, motion off is still, closing keeps the quest');
   let p = await open(1600, 1000);
   await yes(p); await p.waitForTimeout(500);
   await p.mouse.click(5, 500); await p.waitForTimeout(700);
   let s = await see(p);
-  ok(!s.canvas && s.panel, 'a press goes straight to the panel');
-  await p.getByRole('button', { name: 'Dismiss' }).click(); await p.waitForTimeout(900);
-  ok(!(await see(p)).panel && await p.evaluate(() => questRuns(CURP).length === 1 && questState(questRuns(CURP)[0]).status === 'active'), 'closed, and the quest stays');
+  ok(!s.canvas && s.win, 'a press goes straight to the window, and does not shut it');
+  await p.click('#qwin .pp-x'); await p.waitForTimeout(500);
+  ok(!(await see(p)).win && await p.evaluate(() => questRuns(CURP).length === 1 && questState(questRuns(CURP)[0]).status === 'active'), 'closed, and the quest stays');
   await p.cx.close();
   p = await open(1600, 1000, { reducedMotion: 'reduce' });
   await yes(p); await p.waitForTimeout(900);
   const still = await p.evaluate(() => { const c = document.querySelector('#qsm'); if (!c) return null; const a = c.toDataURL(); return new Promise(r => setTimeout(() => r(c.toDataURL() === a), 300)); });
   ok(still === true, 'motion off: one still picture: ' + still);
   await p.waitForTimeout(1800); s = await see(p);
-  ok(!s.canvas && s.panel, 'then the panel, still');
+  ok(!s.canvas && s.win, 'then the window, still');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  ok(!(await see(p)).win, 'Escape closes it');
   await p.cx.close();
   g('page · a save that fails plays nothing and says so');
   p = await open(1600, 1000);

@@ -367,6 +367,54 @@ var PAINREG=[
   common:'plantar fasciitis, arch collapse, numbness',
   pattern:'Contact with the ground refused. The root address will not discharge.'}];
 
+/* WHAT TO CHECK AT A PART OF THE BODY. The owner's own readings, okayed one
+   part at a time on 27 December (DECISIONS.md, "What to check at a body
+   part"). Keyed on the Body page's own region names (ui/map.js, BMREG). Left is
+   the inner world, right is outer action: a row's l and r are the person's own
+   sides, and b holds for both. Every line is a question, because it is a thing
+   to check and never a finding. Only okayed parts are here: a part with no row
+   says nothing. Legs and feet are one reading, moving in a direction, and the
+   feet carry one more line. */
+var PARTCHECK=(function(){
+ var head={b:'Are you overthinking, or always on watch?'};
+ var hand={l:'In how you think: can you take something in and feel you are worth it?',
+  r:'In what you do: can you take what is handed to you, and give with nothing in the way?'};
+ var leg=[{l:'Is there a direction you want and have not admitted yet?',r:'What is stopping you from moving?'},
+  {b:'What step is waiting on you?'}];
+ var foot=leg.concat([{nm:'If your feet hurt',b:'Is there a decision you have not made? Time is part of it, and not acting now can affect you later on.'}]);
+ return {
+  'Thigh':leg,'Back of thigh':leg,'Knee':leg,'Back of knee':leg,'Shin':leg,'Calf':leg,'Ankle':leg,
+  'Foot':foot,'Heel':foot,
+  'Head':[head,{nm:'Jaw',b:'Is there something you should say and are not saying? Or is work stress making you clench?'}],
+  'Back of head':[head],
+  'Neck':[{l:'Is there a choice about yourself that you keep going around?',
+    r:'Is there a choice about something to do that you keep going around?'},
+   {nm:'Throat',b:'Do you not know which way to go?'}],
+  'Shoulder':[{l:'Inside you, have your confidence, courage or bravery shrunk, even if you act sure?',
+    r:'Out in the world, have your confidence, courage or bravery shrunk?'},
+   {b:'Shoulders curled forward can go with less confidence, pulled back with feeling proud and sure. Do you feel helpless, like you cannot lift?'}],
+  'Chest':[{l:'Are you bracing for a hurt inside you?',r:'Are you bracing for something you have to face?'},
+   {nm:'Upper chest',b:'How are your bravery and your confidence?'}],
+  'Abdomen':[{nm:'Upper belly',b:'This is the place of your own power and drive, and of anger. Confidence is made of self value, self worth, self esteem and self respect. Did something step on one of them? Do you feel small or shy, hold a grudge, or want to blow up?'}],
+  'Palm':[hand],
+  'Back of hand':[hand],
+  'Hip':[{l:'Do you feel stuck, or not safe to move on? Check what keeps spinning in your head.',
+    r:'Do you feel stuck, or not safe to move on, in something you are doing?'}],
+  'Sacrum':[{nm:'Pelvis and sacrum',b:'Do you not feel safe to say what you feel? Do you feel you never get what you want?'}],
+  'Mid back':[{b:'Is there grief here? You can grieve a failure too. Grief can lean your whole upper body forward.'}]
+ };})();
+/* The lines for a region. side is 'l' or 'r' for one side of a sided region,
+   and '' for a midline region or both sides together. */
+function partCheck(name,side){
+ var out=[];
+ (PARTCHECK[name]||[]).forEach(function(row){
+  var pre=row.nm?row.nm+', ':'';
+  if(row.l&&side!=='r')out.push({lab:pre+(row.nm?'left':'Left')+' side, inside you',text:row.l});
+  if(row.r&&side!=='l')out.push({lab:pre+(row.nm?'right':'Right')+' side, what you do',text:row.r});
+  if(row.b)out.push({lab:row.nm||(side?'Either side':'Both sides'),text:row.b});
+ });
+ return out;}
+
 /* Release audio register, derived from the canonical figure's undisplaced
    coordinates. An unmeasured address remains at its filed seat. The first
    listening QA model clamps the range to the seven anchors.
@@ -408,13 +456,13 @@ function regHeight(n){
  var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
  var y=null,source='seat-fallback';
  if(row){
-  var j=row.ids.indexOf(n.i),pts=row.h||row.v||row.f;
+  var j=row.ids.indexOf(n.i),pts=row.h||row.v||row.u||row.f;
   if(pts&&pts.length){
    var p=pts[j%pts.length];
    if(row.h){var H=ANATHEAD;y=H.ytop+(H.topZ-p[1])/((H.topZ-H.earZ)/(H.year-H.ytop));source='head-coordinate';}
    else if(row.v){var R=ANATSPINE,k=0;while(k<R.length-2&&p[0]>R[k+1][0])k++;
     var a=R[k],b=R[k+1];y=a[1]+(p[0]-a[0])*(b[1]-a[1])/(b[0]-a[0]);source='spine-coordinate';}
-   else {y=p[1];source='chart-coordinate';}
+   else {y=p[1];source=row.u?'figure-coordinate':'chart-coordinate';}
   }
  }
  return {y:y,source:source};}

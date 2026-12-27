@@ -41,7 +41,7 @@ const H=E.ANATHEAD, mm=(H.topZ-H.earZ)/(H.year-H.ytop), AT={};
 E.ANAT.forEach(r=>{let pts=null;
  if(r.h)pts=r.h.map(p=>[50-p[0]/mm,H.ytop+(H.topZ-p[1])/mm]);
  else if(r.v)pts=r.v.map(p=>[50+p[1],E.anatSpineY(p[0])]);
- else if(r.f)pts=r.f.map(p=>[p[0],p[1]]);
+ else if(r.u||r.f)pts=(r.u||r.f).map(p=>[p[0],p[1]]);
  if(pts)r.ids.forEach(id=>{(AT[id]=AT[id]||[]).push(...pts);});});
 const at=id=>AT[id]||[];
 const somatic=new Set(E.NODES.filter(n=>n.i>=1&&n.i<=108).map(n=>n.i));

@@ -78,7 +78,7 @@ function sonifyAddressKey(ids){
    releaseRegister owns their frequencies. Broad or ambiguous artwork
    titles stay unassigned. No biological frequency is inferred. */
 var SONIFY_NERVE_ROWS={
- 'Optic nerves and chiasm':'Optic chiasm, and the optic nerves that meet in it',
+ 'Optic nerves and chiasm':['Optic chiasm, on the midline','Optic nerves, one from each eye to the chiasm'],
  'Cardiac plexus, at the tracheal bifurcation, T4 to T5':'Cardiac plexus',
  'Celiac plexus and ganglia, T12 to L1':'Celiac plexus',
  'Lumbar plexus, L1 to L4, inside psoas':'Lumbar plexus, L1 to L4, beside the spine',
@@ -88,10 +88,11 @@ var SONIFY_NERVE_ROWS={
 };
 function sonifyNerve(title,mode){
  if(typeof title!=='string'||!Object.prototype.hasOwnProperty.call(SONIFY_NERVE_ROWS,title))return null;
- var row=ANAT.find(function(r){return r.s===SONIFY_NERVE_ROWS[title];});
- if(!row)return null;
- var reading=sonifyGroup(row.ids,mode);
- return reading?Object.assign({},reading,{key:'nerve:'+title,visualKey:'nerve:'+title,source:'anatomical-row',row:row.s}):null;
+ /* one title may stand on more than one row: the chiasm is one mark and its two nerves are another two */
+ var want=[].concat(SONIFY_NERVE_ROWS[title]), rows=ANAT.filter(function(r){return want.indexOf(r.s)>=0;});
+ if(rows.length!==want.length)return null;
+ var reading=sonifyGroup([].concat.apply([],rows.map(function(r){return r.ids;})),mode);
+ return reading?Object.assign({},reading,{key:'nerve:'+title,visualKey:'nerve:'+title,source:'anatomical-row',row:want.join(' and ')}):null;
 }
 function sonifyBand(band,mode){
  var b=PMBANDS.find(function(p){return p.b===band;});

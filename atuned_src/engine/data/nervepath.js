@@ -78,7 +78,7 @@ var NERVEPATH=[
    +'beside every vertebra, so T12 is on it), p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
    +'splanchnic nerves); p.279 item 24, p.280 items 2, 3 (the thoracic ganglia); p.471 item 18 (the trunk past L4 '
    +'to the promontory, in front of the sacrum)'},
- {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,{lv:8,at:72},49,62],
+ {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,{lv:8,at:72},62],
   src:'p.335 items 18, 28, 29 (cardiac branches leaving the cervical ganglia), p.278 items 4, 5 (cervical cardiac '
    +'nerves descending to the bifurcation of the trachea, where the cardiac plexus is)'},
  {nm:'Greater splanchnic nerve, to the celiac plexus',k:'auto',w:[59,34,33],
@@ -169,7 +169,10 @@ var NERVEGAP=[
    +'right, the aortic arch on the left, p.278 items 2, 16, 21) needs a distance from the midline no page gives'},
  {nm:'Sacral splanchnic nerves, to the inferior hypogastric plexus',ids:[27,3],
   why:'p.335 items 34, 35 give the two, and nothing between them'},
- {nm:'One structure, one point',ids:[10,20,2,19,3,26,49,55,33,36,65,66,71],
+ /* 27 December: 19 and 71 moved to places of their own, and no page read gives
+    a guide from there. */
+ {nm:'No guide read for these two',ids:[19,71],why:'the inferior rectal nerve and the internal laryngeal branch: a straight line would be a guess'},
+ {nm:'One structure, one point',ids:[10,20,3,26,49,55,33,36,65,66],
   why:'research.js SAME and INSIDE: these share their place, so there is no course between them to draw'}];
 /* 11 December: 73 was in this list, sharing 69's shoulder point. PR #305
    (BI3a, Heart/Throat/Crown) moved 73's own ANAT place off that point to

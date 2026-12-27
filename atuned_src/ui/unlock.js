@@ -104,17 +104,12 @@ function ulSee(id){
 /* ---------------- the motion ---------------- */
 function ulPanel(m,g,host,under){
  var gold=m.tone==='gold', ink=UL_INK[m.tone], W=SX_W, at=sxSpot(g,gold,under);
- /* quiet is drawn at its last moment and silent: a new quest's event has already
-    moved and sounded (ui/questmoment.js) */
- var H=Math.min(SX_TALL,at.cap), c=W/2, q=16, id=m.ach, single=BADGEART.single(id), still=m.still||m.quiet||rbStill();
+ var H=Math.min(SX_TALL,at.cap), c=W/2, q=16, id=m.ach, single=BADGEART.single(id), still=m.still||rbStill();
  /* laid out for a 400 tall panel. A shorter one gives up badge, not type */
- /* a new quest's card carries a picture, a title and two presses, so it is as
-    tall as those and even above and below */
- var less=m.quiet?0:Math.max(0,SX_TALL-H);
+ var less=Math.max(0,SX_TALL-H);
  var end=Math.max(.34,(152-less)/232), lifted=18+116*end, wordsAt=Math.round(36+232*end), mid=H/2;
- if(m.quiet)H=Math.min(H,wordsAt+140);
- var P=sxH('section','sxp sxp-ul'+(gold?' au':'')+(m.quiet?' quiet-q':''));
- P.setAttribute('aria-label',(m.kicker?m.kicker+', ':'')+m.title); if(!m.quiet)P.setAttribute('aria-live','polite'); host.appendChild(P);
+ var P=sxH('section','sxp sxp-ul'+(gold?' au':''));
+ P.setAttribute('aria-label',m.kicker+', '+m.title); P.setAttribute('aria-live','polite'); host.appendChild(P);
  P.style.height=H+'px';
  if(!under){P.style.left=Math.round(at.x)+'px'; P.style.top=Math.round(Math.max(at.least,Math.min(g.h-H-8,g.y-H/2)))+'px';}
  var s=sxEl('svg',{'class':'sxp-draw',width:W,height:H,'aria-hidden':'true'},P), x1=W-.5, y1=H-.5;
@@ -127,7 +122,7 @@ function ulPanel(m,g,host,under){
  cv.style.left=(c-116)+'px'; cv.setAttribute('aria-hidden','true'); P.appendChild(cv);
  var X=cv.getContext('2d'), flags=id.indexOf('seal:')===0?achSealFlags():null;
  var words=sxH('div','sxp-ulw'); words.style.top=wordsAt+'px'; P.appendChild(words);
- var ws=[['p','sxp-k',m.kicker],['h3','sxp-h',m.title],['p','sxp-l',m.line]].map(function(d){var e=sxH(d[0],d[1],d[2]); e.setAttribute('data-say','value'); if(d[2])words.appendChild(e); return e;});
+ var ws=[['p','sxp-k',m.kicker],['h3','sxp-h',m.title],['p','sxp-l',m.line]].map(function(d){var e=sxH(d[0],d[1],d[2]); e.setAttribute('data-say','value'); words.appendChild(e); return e;});
  var btns=sxH('div','sxp-btns'); P.appendChild(btns);
  var bs=m.buttons.map(function(d){
   var b=sxH('button',d.go?'sxp-pill go':'sxp-no',d.t); b.type='button'; b.setAttribute('data-sx',d.a); b.setAttribute('data-tip',d.tip);
@@ -187,7 +182,7 @@ function ulPanel(m,g,host,under){
   var br=io(seg(t,T.wind,T.snap)), ps=u>0?Math.exp(-7*u)*Math.sin(18*u)*.012:0;
   P.style.transform=t>=T.end?'':'scale('+(u<0?1-.009*br:1+ps-.009*Math.exp(-14*u))+')';}
  var ring=function(){return sfx(gold?'ungold':'ungreen');};
- if(still){seek(T.end); if(!m.still&&!m.quiet&&!rbStill())ring();}
+ if(still){seek(T.end); if(!m.still&&!rbStill())ring();}
  else{
   seek(0);
   var t0=0, heard=false;
@@ -206,7 +201,7 @@ function ulPanel(m,g,host,under){
    io_.observe(P);}
   else go();}
  /* motion off is silent motion, not silence: the sound switch is its own */
- if(still&&!m.still&&!m.quiet&&rbStill())ring();
+ if(still&&!m.still&&rbStill())ring();
  return {el:P, H:H, under:under, seek:seek, leave:function(){
   if(rbStill()){P.remove(); return 0;}
   P.style.pointerEvents='none'; SX_STOP=P;
@@ -221,7 +216,6 @@ if(typeof document!=='undefined'){
   '.sxp-ul .sxp-badge{position:absolute;width:232px;height:232px;border-radius:50%;pointer-events:none;transform-origin:50% 50%;will-change:transform}',
   '.sxp-ulw{position:absolute;left:16px;right:16px;display:flex;flex-direction:column;align-items:center}',
   '.sxp-ul .sxp-btns{position:absolute;left:20px;right:20px;bottom:8px;width:auto;gap:6px}',
-  '.sxp-ul .sxp-nav{top:12px}',
-  '.sxp-ul.quiet-q .sxp-btns{bottom:4px}'
+  '.sxp-ul .sxp-nav{top:12px}'
  ].join('\n');
  document.head.appendChild(ulCss);}
