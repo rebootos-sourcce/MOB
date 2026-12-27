@@ -168,6 +168,8 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
     ok(open3 === 'release,ritual,side', 'all three are open on this record: ' + open3);
     ok(await p.evaluate(() => !document.querySelector('.rvp,.rvc-card,#fst,[data-rv],.rvw')), 'and SeaQ\'s page draws none of them'); await shot(p, 'story-' + w);
     await p.evaluate(() => { stRender(); }); await p.waitForTimeout(300); ok(!await look(p), 'drawn again, still none');
+    /* the Journal is the same tab in Full and is not SeaQ's page */
+    if (w < 1180) { await p.evaluate(() => { setTab(TAB.REFLECT); render(); }); ok(await wait(p), 'the Journal keeps its cards on a phone'); }
     await p.evaluate(() => { setTab(TAB.INTAKE); render(); }); ok(await wait(p), 'the next page has them');
     await p.evaluate(() => { loadP(2); render(); }); await p.waitForTimeout(300); ok(!await look(p), 'a worked example has no card'); ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close();
   }

@@ -857,7 +857,7 @@ function obGiftSay(pl){
  if(!pl||!pl.ok||typeof meterBudget!=='function'||!CURP)return '';
  var al=meterBudget(CURP).allow; if(!al||!al.inGift)return '';
  return '<p class="ob-p">You have '+esc(al.say)+'. This release opens '+pl.lines+' of them. '
-  +'<span class="ob-dim">A pattern is one line you have not said before.</span></p>';}
+  +'<span class="ob-dim">A pattern is a reaction you keep having.</span></p>';}
 /* AFTER THE FIRST RELEASE, BACK TO THE FIRST RUN. Done on the release card is
    how a first release ends in the room, and the end card is what follows it.
    Read off the record and not off the release card: the walk says a hand off
@@ -1538,7 +1538,7 @@ function obMiniHow(){
 function obMiniWhy(pl,yes){
  if(pl&&pl.why==='allowance')
   return 'There are no patterns left in your allowance right now, so no new release can begin from this story. '
-   +'A pattern is one line you have not said before.';
+   +'A pattern is a reaction you keep having.';
  if(pl&&pl.why==='no new ground')
   return 'Every place '+(yes?'you said yes to':'this story touched')+' is already fully opened, so there is nothing new to release from it.';
  return '';}
@@ -1674,7 +1674,7 @@ function obEndCard(){
  if(m.gift&&!m.gift.spent&&typeof planAllowance==='function'){
   var al=planAllowance(null,m.gift.used);
   if(al&&al.inGift)gift='<p class="ob-p"><b>Gift.</b> You have '+esc(al.say)+'. '
-   +'<span class="ob-dim">A pattern is one line you have not said before.</span></p>';}
+   +'<span class="ob-dim">A pattern is a reaction you keep having.</span></p>';}
  /* the seat names on the marks, each unpacked in one sentence (round PO), and
     only the seats this release opened: a definition of a word the card does
     not print would be reading the dictionary at the person */

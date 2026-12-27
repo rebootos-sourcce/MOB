@@ -2357,6 +2357,9 @@ var AV_CSS=[
  '.avp-h b{font-size:16px;font-weight:600;color:var(--ink)}',
  '.avp-h span{font-size:14px;color:var(--dim)}',
  '.avp-vals,.avp-lines{display:flex;flex-direction:column;gap:8px}',
+ /* the rail is narrow and a one line box cut the person's own words, "a studio
+    that keeps its peop", so these grow with what is in them */
+ '.avr-bnd textarea.avp-in{display:block;resize:none;overflow:hidden;line-height:1.4;field-sizing:content;min-height:var(--tap);padding-block:10px}',
  '.avp-in{min-height:var(--tap);font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--edge-2);border-radius:var(--r-s);padding:9px 12px;width:100%;box-sizing:border-box}',
  '.avp-in:focus{border-color:var(--c,var(--accent));outline:none}',
  '.avp-in:disabled{opacity:.85;cursor:default}',
@@ -3652,8 +3655,8 @@ function avPurColHTML(){
  var dis=own?'':' disabled';
  var vals=function(k,ph,col){
   return '<div class="avp-vals" style="--c:'+col+'">'+[0,1,2].map(function(i){
-   return '<input class="avp-in" data-avpv="'+k+'" data-i="'+i+'" data-avpk="'+k+i+'" maxlength="'+(PUR_VAL_MAX-1)+'" '
-    +'value="'+esc((pu[k]&&pu[k][i])||'')+'" placeholder="'+esc(ph[i])+'" aria-label="'+(k==='soul'?'Higher purpose':'Ego\u2019s purpose')+' value '+(i+1)+'"'+dis+'>';}).join('')
+   return '<textarea rows="1" class="avp-in" data-avpv="'+k+'" data-i="'+i+'" data-avpk="'+k+i+'" maxlength="'+(PUR_VAL_MAX-1)+'" '
+    +'placeholder="'+esc(ph[i])+'" aria-label="'+(k==='soul'?'Higher purpose':'Ego\u2019s purpose')+' value '+(i+1)+'"'+dis+'>'+esc((pu[k]&&pu[k][i])||'')+'</textarea>';}).join('')
    +'</div>';};
  var rd=purposeRead(pu), say=PUR_SIDE_SAY[sel], lines=(pu.sides&&pu.sides[sel])||[];
  var h='<div class="avp-col">'
@@ -3670,8 +3673,8 @@ function avPurColHTML(){
     return '<button type="button" class="avp-sb'+(on?' av-on':'')+'" data-avside="'+k+'" aria-pressed="'+on+'" data-tip="'+esc(PUR_SIDE_SAY[k].say.charAt(0).toUpperCase()+PUR_SIDE_SAY[k].say.slice(1))+'.">'+esc(avpNm(k))+'</button>';}).join('')+'</div>'
   +'<p class="avp-say"><b>'+esc(avpNm(sel))+'</b> '+esc(say.say)+'</p>'
   +'<div class="avp-lines">'+[0,1,2,3,4].map(function(i){
-    return '<input class="avp-in" data-avpl="'+sel+'" data-i="'+i+'" data-avpk="'+sel+i+'" maxlength="'+(PUR_LINE_MAX-1)+'" '
-     +'value="'+esc(lines[i]||'')+'" placeholder="A term you keep" aria-label="'+esc(avpNm(sel))+', line '+(i+1)+'"'+dis+'>';}).join('')+'</div>'
+    return '<textarea rows="1" class="avp-in" data-avpl="'+sel+'" data-i="'+i+'" data-avpk="'+sel+i+'" maxlength="'+(PUR_LINE_MAX-1)+'" '
+     +'placeholder="A term you keep" aria-label="'+esc(avpNm(sel))+', line '+(i+1)+'"'+dis+'>'+esc(lines[i]||'')+'</textarea>';}).join('')+'</div>'
   +'</div></div>';
  return h;}
 /* the fields move into the left rail after the figure's own paint and bind, and are replaced there on the next one */
@@ -3680,7 +3683,13 @@ function avBndMount(){
  var old=el.querySelector(':scope>.avr-bnd');
  if(AV.sub!=='purpose'){if(old)old.parentNode.removeChild(old); return;}
  if(!old){old=document.createElement('div'); old.className='avr-bnd'; old.id='avbnd'; el.appendChild(old);}
- old.innerHTML=avPurColHTML(); avPurBind(old);}
+ old.innerHTML=avPurColHTML(); avPurBind(old); avPurGrow(old);}
+/* for a browser with no field-sizing */
+function avPurGrow(host){
+ if(window.CSS&&CSS.supports&&CSS.supports('field-sizing','content'))return;
+ host.querySelectorAll('textarea.avp-in').forEach(function(t){
+  var fit=function(){t.style.height='auto'; if(t.scrollHeight)t.style.height=t.scrollHeight+2+'px';};
+  t.oninput=fit; fit();});}
 /* the mode the left rail is in: the three tiles are always there; the layer row and the seats are the Avatar's, the fields
    the Boundary's, and Refine CQ shows the tiles alone */
 function avMode(){return AV.sub==='purpose'||AV.sub==='quest'?AV.sub:(AV.sub==='becoming'&&AV.face==='iq')?'iq':'avatar';}
@@ -3728,7 +3737,7 @@ function avBndRead(part){
    cap, which the field's own limit means is never met by typing. */
 function avPurSet(el){
  if(!avOwn()){status('Nothing saved on a worked example.','fail');return false;}
- var pu=CURP.purpose=CURP.purpose||purposeBlank(), v=String(el.value||'').trim();
+ var pu=CURP.purpose=CURP.purpose||purposeBlank(), v=String(el.value||'').replace(/\s*\n\s*/g,' ').trim();
  var k=el.dataset.avpv||el.dataset.avpl, isVal=!!el.dataset.avpv, max=isVal?PUR_VAL_MAX:PUR_LINE_MAX;
  var why=purposeRefuse(v,max);
  if(why){status('Not saved. That '+(isVal?'value':'line')+' '+why+'.','fail');return false;}

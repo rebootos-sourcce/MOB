@@ -28,7 +28,7 @@
    "close" said to SeaQ. Asked for, it opens at once: no chime, no beat, no
    waiting for quiet, and it does not use up the day's one gold.
    ============================================================ */
-var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
+var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, from:null, T:[], poll:0, q:false, at:'', leaving:0};
 var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304, SX_TALL=400;
 var SX_FLAG='M9.2 17.2V7.4l6.4 2.5-6.4 2.5';
 /* green is the quest ring that was already shipped; gold is the app's --au */
@@ -57,7 +57,9 @@ function sxGold(){
    green not yet told comes before a gold, and a green already told, only a
    ring by now, gives way to one */
 function sxWant(){
- if(!sxStory()||!questCalm())return null;
+ /* one thing at a time: the first visit card goes first, and what waits for it
+    is not marked as seen by waiting */
+ if(!sxStory()||!questCalm()||(typeof tutOwed==='function'&&tutOwed()))return null;
  /* a badge just won comes first, one at a time, and stays until answered */
  if(SX.id&&SX.m&&SX.m.k==='ach'){var r=secretRow(CURP,SX.id); if(!r||!r.a)return SX.m;}
  if(!sxUp()){var u=ulNext(); if(u)return u;}
@@ -211,7 +213,7 @@ function sxRing(g,tone,quiet){
  var w=Math.max(3,3*Math.min(1.25,(g.e1/1.0242)/276));
  (tone==='gold'?[[0,1.5],[5,1.5]]:[[0,w]]).forEach(function(l){sxEl('circle',{cx:g.x,cy:g.y,r:g.e1+l[0],stroke:T.ring,'stroke-width':l[1]},grp);});
  var hit=sxEl('circle',{'class':'sxr-hit',cx:g.x,cy:g.y,r:g.e1+6,tabindex:0,role:'button','aria-label':tone==='gold'?'SeaQ noticed something about you':'Something you could do'},s);
- sxClear(g,s,hit);
+ sxCut(s,g,[grp,hit]);
  hit.addEventListener('click',sxPress);
  hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); sxPress();}});
  var tl=sxLine(); if(!quiet)tl.add(grp,[{opacity:0},{opacity:1}],0,1600);
@@ -219,15 +221,20 @@ function sxRing(g,tone,quiet){
   if(rbStill()){s.remove(); return;}
   grp.animate([{opacity:1},{opacity:0}],{duration:900,easing:SX_EASE,fill:'forwards'});
   setTimeout(function(){s.remove();},920);}};}
-/* On a short phone the ring's press band reaches the two round buttons above the face, and a press on one of them
-   opened the card. The band is cut away over each, so the button keeps its whole press. */
-function sxClear(g,s,hit){
- var s0=g.st.getBoundingClientRect(), d='M-9999 -9999H9999V9999H-9999Z';
- ['strtalk','stkey'].forEach(function(id){var e=document.getElementById(id), b=e&&e.getBoundingClientRect(); if(!b||!b.width)return;
-  var r=Math.max(b.width,b.height)/2+2, x=b.left+b.width/2-s0.left-g.st.clientLeft, y=b.top+b.height/2-s0.top-g.st.clientTop;
-  d+='M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+-2*r+' 0Z';});
- sxEl('path',{d:d,'clip-rule':'evenodd'},sxEl('clipPath',{id:'sxrclear',clipPathUnits:'userSpaceOnUse'},s));
- hit.setAttribute('clip-path','url(#sxrclear)');}
+/* THE RING RAN OVER THE KEYBOARD AND VOICE BUTTONS on a short phone, and a
+   press on either went to the ring. Its own layer ties with the page's, so a
+   z-index on the buttons cannot lift them: the ring is cut away round them */
+var SX_CUT=0;
+function sxCut(s,g,els){
+ var s0=g.st.getBoundingClientRect(), holes='';
+ ['stkey','strtalk'].forEach(function(id){
+  var k=document.getElementById(id), b=k&&k.getBoundingClientRect(); if(!b||!b.width)return;
+  var r=b.width/2+2, x=b.left+b.width/2-s0.left-g.st.clientLeft, y=b.top+b.height/2-s0.top-g.st.clientTop;
+  holes+='M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+-2*r+' 0z';});
+ if(!holes)return;
+ var id='sxr-cut'+(++SX_CUT), c=sxEl('clipPath',{id:id,clipPathUnits:'userSpaceOnUse'},s);
+ sxEl('path',{'clip-rule':'evenodd',d:'M-4000 -4000h8000v8000h-8000z'+holes},c);
+ els.forEach(function(e){e.setAttribute('clip-path','url(#'+id+')');});}
 /* the panel, drawn: the pinstripe from the top middle, the mark, the words */
 /* where it stands across. It moves in toward the face to get out from under
    the round button in that corner; only where there is no room for that does
@@ -312,10 +319,28 @@ function sxWait(ms,f){var t=setTimeout(f,ms); SX.T.push(t); return t;}
 function sxDrop(){
  SX.T.forEach(clearTimeout); SX.T=[];
  if(SX.ring)SX.ring.el.remove(); if(SX.panel)SX.panel.el.remove();
+ sxBack();
  SX.ring=SX.panel=null; SX.ask=null; SX.id=SX.m=null; SX.step=''; SX.at=''; SX.leaving=0;
  document.body.classList.remove('sx-under');}
 /* where the panel goes: its side of the face, or under it when there is no room */
 function sxUnder(g,left){return rvPhone()||(left?g.x-g.out:g.w-g.x-g.out)<SX_W+16||g.h<384;}
+/* ON A PHONE THE PANEL STOOD UNDER THE FOLD: the ring lit and there was
+   nothing but white under her buttons, and nobody knows to scroll for a thing
+   they have not seen. The page eases down to it once, until the whole of it
+   and both its answers are above the page bar, and goes back when it goes.
+   The body is what scrolls there, not the window */
+function sxBring(el){
+ var b=document.body, bar=document.getElementById('secbar');
+ var foot=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect().top:innerHeight;
+ var short_=function(){return el.getBoundingClientRect().bottom-(foot-12);}, need=short_();
+ if(need<=0)return;
+ b.scrollTo({top:b.scrollTop+need, behavior:rbStill()?'auto':'smooth'});
+ /* an eased scroll can be dropped part way by a repaint under it, measured as
+    one run in three stopping after three pixels: looked at once, and finished */
+ setTimeout(function(){if(el.isConnected&&short_()>1)b.scrollTop+=short_();},900);}
+function sxBack(){
+ var y=SX.from; SX.from=null;
+ if(y!=null&&sxStory())document.body.scrollTo({top:y, behavior:rbStill()?'auto':'smooth'});}
 function sxOpen(){
  var g=sxGeo(); if(!g||!SX.m||sxUp())return;
  /* under the face on a phone: at the foot of the stage, because the Story page
@@ -324,7 +349,8 @@ function sxOpen(){
  if(under){host=sxH('div','sx-host'); g.st.appendChild(host); document.body.classList.add('sx-under');}
  if(SX.panel){SX.panel.el.remove();}
  SX.leaving=0; SX.panel=sxPanel(SX.m,g,host,under); SX.step='open';
- if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove();},ms); return ms;};}
+ if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove(); if(!sxUp())sxBack();},ms); return ms;};
+  if(SX.from==null)SX.from=document.body.scrollTop; sxBring(host);}
  if(SX.m.tone==='green'&&SX.m.k!=='ach'&&!SX.ask)SX.greened=true;
  sxShown(SX.m);
  rvSoon();}

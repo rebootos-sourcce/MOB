@@ -471,6 +471,11 @@ button{font-family:inherit}
 .qz3-ic[hidden],#qz3-micline:empty{display:none}
 .qz3-ic:disabled{opacity:.35;cursor:default}
 .qz3-ic[aria-pressed="true"]{color:var(--dim);background:var(--panel)}
+/* the retake symbol says its name on hover and on keyboard focus, which a title alone does not */
+.qz3-again{position:relative;flex:0 0 auto}
+/* under the ring and centered with it: beside it, the pair read lopsided */
+.qz3-again::after{content:attr(aria-label);position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--mid);opacity:0;pointer-events:none}
+.qz3-again:hover::after,.qz3-again:focus-visible::after{opacity:1}
 .qz3-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:899px){
 #qz3{padding:16px 24px 32px}
@@ -572,6 +577,20 @@ body{font-weight:450}
 #qz3-end .qz3-line{font-size:15px;line-height:1.35}
 #qz3-end:not([hidden]){gap:8px}
 }
+/* THE ENDING STANDS HIGHER. With the retake under the button, the ring sat on a
+   phone's foot and its name past it. The room is taken from over her circle, on
+   this pane only, so the words keep their size and the foot keeps at least the
+   side margin */
+/* the empty note took a whole gap; out of the flow it is still read out */
+#qz3-recnote:empty{position:absolute}
+@media (max-width:899px){
+#qz3 #qz3-end:not([hidden]){padding-top:max(4px,calc(var(--qz3-g) - var(--qz3-d) * .04 - 2px))}
+/* her square has clear space over the circle, and that is where the rest comes from */
+#qz3-end .qz3-dial{margin-top:-28px}
+}
+@media (min-width:900px){
+#qz3 #qz3-end:not([hidden]){padding-top:max(16px,calc(50vh - var(--qz3-d) / 2 - 158px))}
+}
 /* THE CLIP, ONE LINE DOWN THE MIDDLE, 27 December, his words: "I like
    symmetry". The clip, the words in it and each button share the page's center
    line, with the same space above as below. */
@@ -658,6 +677,7 @@ body{font-weight:450}
   <p class="qz3-line" id="qz3-more"></p>
   <a class="btn primary" id="qz3-account" href="atuned.html" aria-disabled="true" hidden>Create account</a>
   <p class="qz3-line" id="qz3-recnote" role="status"></p>
+  <button class="qz3-ic qz3-again" id="qz3-again" type="button" aria-label="Take it again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a7 7 0 1 1-1 4"/><path d="M5.5 4v5h5"/></svg></button>
  </div>
 </section>
 
@@ -6741,6 +6761,11 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
    want=!want; if(want){ if(clip)hush(); listen(); } else deaf(); talk(); });
   $('qz3-stop').addEventListener('click',pause);
   $('qz3-back').addEventListener('click',back);
+  /* A FINISHED PERSON HAD NO WAY BACK IN: every visit ran straight to the ending.
+     Only this device's answers so far are emptied. What waits for the app
+     (wait4app) is written by end() alone, so the old reading stays until the new
+     run finishes */
+  $('qz3-again').addEventListener('click',function(){ try{ localStorage.setItem(KEY,JSON.stringify({v:[],reads:[],mute:st.mute,hello:false})); }catch(e){} location.reload(); });
   $('qz3-resume').addEventListener('click',function(){ go(firstOpen()); });
   $('qz3-safeback').addEventListener('click',function(){ go(firstOpen()); });
   $('qz3-skip').addEventListener('click',function(){ if(showing)done(showing.n); });

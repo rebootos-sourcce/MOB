@@ -87,6 +87,8 @@ var TUT_STEPS=[
 function tutSeen(){
  try{ return !!(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&STORE.get(TUT_KEY)); }catch(e){ return false; }}
 function tutOpenNow(){ return !!TUT.open; }
+/* up, or about to be: nothing else is put beside SeaQ until it has had its turn */
+function tutOwed(){ return !!TUT.open||(!!TUT.armed&&!tutSeen()); }
 function tutEsc(t){ return typeof esc==='function'?esc(t):String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 function tutHtml(){
  var st=TUT_STEPS[TUT.step], last=TUT.step===TUT_STEPS.length-1, i;
@@ -123,7 +125,13 @@ function tutHits(c,w,h,b){
 function tutPlace(){
  var el=TUT.h; if(!el)return;
  var vw=document.documentElement.clientWidth, vh=window.innerHeight, m=12;
- var w=Math.min(340,vw-2*m); el.style.width=w+'px';
+ /* the phone's page bar is fixed over the foot of the window, and the card sat
+    on its icons: the floor is the bar's top, with the same space as the sides.
+    Between her row of symbols and that bar there is room for a short card
+    only, so it takes the full width and its symbols move to the button line */
+ var bar=document.getElementById('secbar'), br=bar&&getComputedStyle(bar).position==='fixed'&&bar.getBoundingClientRect();
+ var low=!!(br&&br.height&&br.top>vh/2); el.classList.toggle('low',low); if(low){vh=br.top; m=10;}
+ var w=low?vw-2*m:Math.min(340,vw-2*m); el.style.width=w+'px';
  var h=el.offsetHeight, b=tutBlocks(), cands=[], q=document.querySelector('.st-qrl');
  if(q){ var qr=q.getBoundingClientRect(); cands.push({left:(vw-w)/2,top:qr.bottom+10}); }
  if(b.disc){ cands.push({left:Math.max(m,(b.disc.x-b.disc.r-w)/2),top:b.disc.y-h/2});
@@ -159,6 +167,13 @@ function tutCss(){
   '.ftut-dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--edge-2);box-sizing:border-box}',
   '.ftut-dot.on{border-color:var(--ink);background:var(--ink)}',
   '.ftut-b{min-width:var(--tap);min-height:var(--tap);margin:0;padding:0 20px}',
+  '.ftut.low{padding:8px 12px;column-gap:8px;row-gap:2px}',
+  '.ftut.low .ftut-h{flex:1 1 100%}',
+  '.ftut.low .ftut-p{order:1}',
+  '.ftut.low .ftut-sy{order:2}',
+  '.ftut.low .ftut-ft{order:3;flex:1 1 0;min-width:0;gap:6px;margin-top:0;justify-content:flex-end}',
+  '.ftut.low .ftut-dots{gap:4px}',
+  '.ftut.low .ftut-b{padding:0 14px}',
   '@media (prefers-reduced-motion:reduce){.ftut{transition:none}}'
  ].join('\n');
  document.head.appendChild(st);}
@@ -210,6 +225,8 @@ function tutClose(how){
     press removed, and a press on Talk keeps the focus it just took */
  try{ if(how!=='used'&&TUT.from&&TUT.from.focus&&document.contains(TUT.from))TUT.from.focus({preventScroll:true}); }catch(e){}
  TUT.from=null;
+ /* whatever waited for this card may come now */
+ if(typeof sxSoon==='function')sxSoon();
  return true;}
 /* ARMED BY THE FIRST LANDING, OPENED WHEN NOTHING IS IN THE WAY. A try every
    600 ms for a minute: the sign in door, the arrive sheet, a safety line, any
