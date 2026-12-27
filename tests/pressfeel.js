@@ -11,7 +11,8 @@
    finger that drags lets go of it; a press closes a tooltip; the Account
    rings stay lit on a second press, its switches slide and the keyboard keeps
    its place; the profile menu eases. And the quiz (ATUNED_QUIZ=file): her
-   circle holds one place from the first question to the ending. */
+   circle holds one place from the first question to the ending.
+   An example clip stands alone, centered and full size. */
 const path=require('path');
 const {chromium}=require('playwright');
 const FILE=process.env.ATUNED_FILE||path.join(__dirname,'..','source.html');
@@ -157,12 +158,17 @@ const TABS=[0,15,2,5,8,9,10,12,18,19,6,4];
   const places={}, n=await p.evaluate(()=>QZ3.order.length);
   const note=(v,what)=>{(places[v]=places[v]||[]).push(what);};
   for(let k=0;k<n;k++){await at(k,false); note(await face(),'q'+(k+1));}
-  for(const k of [12,24,36]){await at(k,true); await p.waitForTimeout(300); note(await face(),'clip before q'+(k+1));
-   if(await p.isVisible('#qz3-skip'))await p.click('#qz3-skip'); await p.waitForTimeout(100);}
+  const films=[];
+  for(const k of [12,24,36]){await at(k,true); await p.waitForTimeout(700);
+   films.push(await p.evaluate(()=>{const f=document.querySelector('#qz3-showbox video,#qz3-showbox img'),r=f&&f.getBoundingClientRect(),
+     her=[...document.querySelectorAll('.qz3-face')].some(x=>x.offsetWidth);
+    return r?{off:Math.round(r.x+r.width/2-innerWidth/2),w:Math.round(r.width),h:Math.round(r.height),her}:{off:999,her};}));
+   await p.click('#qz3-skip'); await p.waitForTimeout(400); note(await face(),'back from the clip before q'+(k+1));}
+  ok(films.length===3&&films.every(f=>!f.her&&Math.abs(f.off)<=2&&(W<900?f.w>=W-50:f.h>=600)),W+' an example clip stands alone, centered, at full size',JSON.stringify(films));
   await at(n-1,false);
   await p.evaluate(()=>[...document.querySelectorAll('.qz3-n')].find(x=>x.textContent==='7').click());
   await p.waitForTimeout(3000); note(await face(),'ending');
-  ok(n===42&&Object.keys(places).length===1,W+' her circle holds one place on all '+n+' questions, the clips and the ending',
+  ok(n===42&&Object.keys(places).length===1,W+' her circle holds one place on all '+n+' questions, back from each clip, and the ending',
    Object.keys(places).map(k=>k+' x'+places[k].length+' ('+places[k][0]+')').join(' | '));
   ok(!errs.length,W+' quiz: no page errors',errs.slice(0,3).join(' | '));
   await p.context().close();
