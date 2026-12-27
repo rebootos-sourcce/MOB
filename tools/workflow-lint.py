@@ -330,6 +330,8 @@ BROWSER = {
     'threadpin': ('node tests/threadpin.js', 20),
     # threads with pieces, links and groups, 27 December (tests/threadtree.js), headless
     'threadtree': ('node tests/threadtree.js', 20),
+    # the quest made from joined threads, its card and its visual event, 27 December (tests/threadquest.js)
+    'threadquest': ('node tests/threadquest.js', 20),
 # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
     'hubintent': ('node tests/hubintent.js', 20),
 # quests, 24 December (tests/quest.js), headless.

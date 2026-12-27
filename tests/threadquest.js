@@ -47,6 +47,10 @@ const sug = plan.th.rows.filter(r => !r[4] && r[3] && !r[7]).map(r => r[3]);
 ok(sug.length === 3 && new Set(sug).size === 3 && sug.every(x => /^I am /.test(x)) && sug.every(s => /^I am /.test(s)), 'suggestions are the app\'s own install lines, none twice: ' + J(sug));
 ok(plan.def.levels[0].practices.filter(x => x.practice).every(x => E.PRACTICE.some(y => y.k === x.practice)), 'every practice is a row of the library');
 
+const five = THREE(); five.threads[0].pieces.push(PIECE(4, 'I am heard up there', 5, 3));
+const fp = E.threadQuestPlan(p, five);
+ok(!fp.def.levels[0].practices.some(x => x.k === 'release' && x.say === 'I am heard up there') && fp.th.rows[0][3] === 'I am heard up there' && fp.th.rows[0][4] === 1, 'a level 5 piece is never released: it is their own words in the place of the piece above it');
+
 g('2 · may it be offered, and no yes writes nothing');
 const before = J([mem, p.practice]);
 const may = E.threadQuestMay(p, THREE(), Date.now());

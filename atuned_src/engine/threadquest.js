@@ -24,7 +24,7 @@
    pattern (QR_EMBODY), the practices are PRACTICE rows and the
    challenge is an archetype kit's. No browser.
    ============================================================ */
-var TQ_ID='QT.', TQ_STEPS=12, TQ_RITUALS=3, TQ_DONE=4, TQ_ROOT_L=4;
+var TQ_ID='QT.', TQ_STEPS=12, TQ_RITUALS=3, TQ_DONE=4, TQ_ROOT_L=4, TQ_OPP_L=5;
 /* the one challenge for a person with no archetype read yet: an existing kit's */
 var TQ_KIT='AR09';
 
@@ -61,12 +61,17 @@ function tqReframe(cf,n){
 function tqPieces(input){
  var out=[];
  ((input&&input.threads)||[]).forEach(function(t,ti){
-  var L=(t.pieces||[]).filter(function(x){return x&&tqText(x.phrase,48)&&x.level>=1;});
+  var all=(t.pieces||[]).filter(function(x){return x&&tqText(x.phrase,48)&&x.level>=1;});
+  /* A LEVEL 5 PIECE IS AN OPPOSITE, kept in the old piece's place (the
+     ledger's rule, engine/threads.js): never released, never the root, and
+     the person's own words for the piece it was pulled from */
+  var L=all.filter(function(x){return x.level<TQ_OPP_L;}), opp={};
+  all.forEach(function(x){if(x.level>=TQ_OPP_L&&x.u)opp[x.u]=x.phrase;});
   if(!t.id||!L.length)return;
   var root=L.slice().sort(function(a,b){return b.level-a.level||b.id-a.id;})[0], up={}, x=root, d=0;
   while(x&&up[x.id]===undefined){up[x.id]=d++; var u=x.u; x=u?L.filter(function(y){return y.id===u;})[0]:null;}
   L.forEach(function(p){out.push({tid:t.id, ti:ti, thread:tqText(t.p,48), i:p.id, phrase:tqText(p.phrase,48),
-   level:p.level, own:tqText(p.opposite,48), released:p.state==='released', near:up[p.id]!==undefined?up[p.id]:10-p.level});});});
+   level:p.level, own:tqText(p.opposite||opp[p.id],48), released:p.state==='released', near:up[p.id]!==undefined?up[p.id]:10-p.level});});});
  return out.sort(function(a,b){return a.near-b.near||b.level-a.level||a.ti-b.ti||a.i-b.i;});}
 
 /* PRACTICES MATCHED TO THE PATTERN: the track its band calls for first
