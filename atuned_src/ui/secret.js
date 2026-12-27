@@ -28,7 +28,7 @@
    "close" said to SeaQ. Asked for, it opens at once: no chime, no beat, no
    waiting for quiet, and it does not use up the day's one gold.
    ============================================================ */
-var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
+var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, from:null, T:[], poll:0, q:false, at:'', leaving:0};
 var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304, SX_TALL=400;
 var SX_FLAG='M9.2 17.2V7.4l6.4 2.5-6.4 2.5';
 /* green is the quest ring that was already shipped; gold is the app's --au */
@@ -304,10 +304,28 @@ function sxWait(ms,f){var t=setTimeout(f,ms); SX.T.push(t); return t;}
 function sxDrop(){
  SX.T.forEach(clearTimeout); SX.T=[];
  if(SX.ring)SX.ring.el.remove(); if(SX.panel)SX.panel.el.remove();
+ sxBack();
  SX.ring=SX.panel=null; SX.ask=null; SX.id=SX.m=null; SX.step=''; SX.at=''; SX.leaving=0;
  document.body.classList.remove('sx-under');}
 /* where the panel goes: its side of the face, or under it when there is no room */
 function sxUnder(g,left){return rvPhone()||(left?g.x-g.out:g.w-g.x-g.out)<SX_W+16||g.h<384;}
+/* ON A PHONE THE PANEL STOOD UNDER THE FOLD: the ring lit and there was
+   nothing but white under her buttons, and nobody knows to scroll for a thing
+   they have not seen. The page eases down to it once, until the whole of it
+   and both its answers are above the page bar, and goes back when it goes.
+   The body is what scrolls there, not the window */
+function sxBring(el){
+ var b=document.body, bar=document.getElementById('secbar');
+ var foot=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect().top:innerHeight;
+ var short_=function(){return el.getBoundingClientRect().bottom-(foot-12);}, need=short_();
+ if(need<=0)return;
+ b.scrollTo({top:b.scrollTop+need, behavior:rbStill()?'auto':'smooth'});
+ /* an eased scroll can be dropped part way by a repaint under it, measured as
+    one run in three stopping after three pixels: looked at once, and finished */
+ setTimeout(function(){if(el.isConnected&&short_()>1)b.scrollTop+=short_();},900);}
+function sxBack(){
+ var y=SX.from; SX.from=null;
+ if(y!=null&&sxStory())document.body.scrollTo({top:y, behavior:rbStill()?'auto':'smooth'});}
 function sxOpen(){
  var g=sxGeo(); if(!g||!SX.m||sxUp())return;
  /* under the face on a phone: at the foot of the stage, because the Story page
@@ -316,7 +334,8 @@ function sxOpen(){
  if(under){host=sxH('div','sx-host'); g.st.appendChild(host); document.body.classList.add('sx-under');}
  if(SX.panel){SX.panel.el.remove();}
  SX.leaving=0; SX.panel=sxPanel(SX.m,g,host,under); SX.step='open';
- if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove();},ms); return ms;};}
+ if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove(); if(!sxUp())sxBack();},ms); return ms;};
+  if(SX.from==null)SX.from=document.body.scrollTop; sxBring(host);}
  if(SX.m.tone==='green'&&SX.m.k!=='ach'&&!SX.ask)SX.greened=true;
  sxShown(SX.m);
  rvSoon();}
