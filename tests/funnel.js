@@ -49,22 +49,14 @@
         file or in dist. His own words, verbatim, are why: "If I didn't
         mention it, it doesn't belong."
 
-   And the quiz, which is the only surface here with state:
+   And the quiz, which is the only surface here with state (the 59 statement
+   quiz these checks walked is archived, archive/quiz-59/; the spoken quiz's
+   own behaviour is held by tests/quizv3.js):
 
-     7  it answers from the first question to a real results screen without
-        a dead end: 59 questions (21 laws, 6 laws of action, 12 archetypes,
-        20 saboteurs, read off the page's own QUESTIONS/TOTAL_Q rather than
-        hand counted here), six interstitials, an intake screen that can be
-        skipped honestly, landing on results.
-     8  the results screen prints a real adjusted coherence number, a real
-        celestial/numerology tile (computed by the real engine, loaded as
-        ../engine.js, not a second copy of astro.js/birth.js/numerology.js),
-        and a working "Create your account" control.
-     9  that control packs a real local profile (archSeedApply for the 12
-        self-reported archetypes, sabSeedApply for the 20 self-reported
-        saboteurs, both read back off the packed record rather than assumed)
-        into a #r= link onto ../source.html, the one importer
-        (recordLinkBoot(), ui/panels.js) that route has had since round QZ.
+     7  pressed from the first question it reaches its ending, at 1600 and 390,
+        with no error and nothing sent.
+     8  the ending names no law and states no number, and its one control packs
+        the answers into a #r= link onto ../source.html.
 
    And the one piece of this that reaches into the app itself:
 
@@ -77,20 +69,16 @@
 
    And the gate the quiz owes the app:
 
-    11  a partial quiz never reaches a reading. From no answers, five, and
-        one short of TOTAL_Q, every forward control a person can press
-        leaves the page on a question: no intake, no results, no
-        state.completed and no #r= link. The crisis door in the quiz before
-        the V19 replacement walked round this, and the comment at the check
-        says how.
+    11  a partial quiz never reaches a reading. With no answers, five, and one
+        short of all, there is no ending, no control to the app and no link,
+        before and after a reload.
 
    NO COUNT IS TYPED INTO THIS FILE. Not the number of pages, not the number
    of questions, not the number of controls. Every one of them is read off
    the run and printed. This repository has been bitten nine times by a
    number typed into a gate or a document that the product then grew past,
    and CLAUDE.md records each one. The pages come off the directory and the
-   questions come off TOTAL_Q/QUESTIONS.length, read on the page, never typed
-   here.
+   questions come off QZ_ITEMS, read on the page, never typed here.
 
        NODE_PATH=$(npm root -g) node tests/funnel.js
 
@@ -99,7 +87,11 @@
    ============================================================ */
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs');
-const { walkOld } = require('./lib/quizdrive.js');
+const { walkV3 } = require('./lib/quizdrive.js');
+/* the built quiz, where her ring lies beside it */
+const DQ = 'file://' + path.resolve(__dirname, '..', 'funnel', 'dist', 'atuned-quiz.html');
+const noEars = () => { window.SpeechRecognition = window.webkitSpeechRecognition = undefined;
+  window.Audio = function () { this.pause = () => {}; this.play = () => Promise.resolve().then(() => { this.onended && this.onended(); }); }; };
 
 const DIR = path.resolve(__dirname, '..', 'funnel');
 /* the pages come off the directory rather than out of a list here, so a page
@@ -180,7 +172,8 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
         if (!/^(file:|data:|blob:|about:)/.test(u)) reqs.push(u);
       });
       page.on('pageerror', e => errs.push(String(e && e.message || e)));
-      page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
+      /* the quiz's ring.js is made by the build and lies beside the built page only */
+      page.on('console', m => { if (m.type() === 'error' && !/\/funnel\/ring\.js$/.test((m.location() || {}).url || '')) errs.push('console: ' + m.text()); });
 
       await page.goto('file://' + path.join(DIR, p), { waitUntil: 'load' });
       await page.waitForTimeout(120);
@@ -285,276 +278,52 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
     await ctx.close();
   }
 
-  /* ---------- the quiz: 59 questions to a real results screen ---------- */
+  /* ---------- the quiz: pressed to its ending ---------- */
   for (const [w, hgt] of WIDTHS) {
     console.log('\n--- the quiz, answered, @' + w + ' ---');
     const ctx = await browser.newContext({ viewport: { width: w, height: hgt } });
+    await ctx.addInitScript(noEars);
     const page = await ctx.newPage();
     const reqs = [], errs = [];
     page.on('request', r => { const u = r.url(); if (!/^(file:|data:|blob:|about:)/.test(u)) reqs.push(u); });
     page.on('pageerror', e => errs.push(String(e && e.message || e)));
-    page.on('console', m => { if (m.type() === 'error') errs.push('console: ' + m.text()); });
-    await page.goto('file://' + path.join(DIR, 'quiz.html'), { waitUntil: 'load' });
-
-    /* the shape read off the page itself, never typed here */
-    const shape = await page.evaluate(() => ({
-      total: TOTAL_Q, laws: QSI.length, verp: QVERP.length, arch: QARCH.length, sab: SABQ.length,
-      blocks: BLOCK_DEFS.map(b => b.key)
-    }));
-    console.log('  ' + shape.total + ' questions: ' + shape.laws + ' laws, ' + shape.verp
-      + ' laws of action, ' + shape.arch + ' archetypes, ' + shape.sab + ' saboteurs, blocks '
-      + shape.blocks.join(','));
-    ok(shape.total === shape.laws + shape.verp + shape.arch + shape.sab,
-      '@' + w + ': TOTAL_Q ' + shape.total + ' does not add up to its own four blocks');
-
-    await page.evaluate(() => { state.autoAdvance = false; });
-    await page.click('#introStart');
-    ok(await page.evaluate(() => STEPS[state.screen] && STEPS[state.screen].type === 'q'),
-      '@' + w + ': Begin did not land on the first question');
-
-    /* walk every step STEPS actually holds, answering every question with
-       the same mid-scale value (a real, uniform self-report, never a
-       placeholder), tapping an interstitial to skip its own timer, and
-       skipping the intake honestly -- the same path a person who gives no
-       birth data takes, which is also the one this gate can finish in a
-       few seconds rather than wait 2.5s x 6 interstitials for. */
-    const t0 = Date.now();
-    /* the walk is tests/lib/quizdrive.js, the one place the intake skip lives */
-    const dw = await walkOld(page, { value: () => 7, maxSteps: shape.total + 20 });
-    const steps = dw.steps;
-    if (dw.fell) ok(false, '@' + w + ': the walk fell off the end of STEPS at step ' + steps);
-    else if (!dw.reached && steps > shape.total + 20) ok(false, '@' + w + ': the walk did not reach results in ' + steps + ' steps');
-    const tWalk = Date.now() - t0;
-    console.log('  walked ' + steps + ' steps to results in ' + tWalk + 'ms');
-
-    const onResults = await page.evaluate(() => STEPS[state.screen] && STEPS[state.screen].type === 'results');
-    ok(onResults, '@' + w + ': the walk did not land on the results screen');
-    ok(!!(await page.evaluate(() => state.completed)), '@' + w + ': results reached but state.completed is false');
-
-    /* the results screen itself: a real coherence number, a real
-       celestial/numerology tile (not read, since the intake was
-       skipped, and the tile says so, read
-       off the page's own words, never typed here), the CTA */
-    await page.waitForTimeout(650);                 /* the CQ count-up animation */
-    const res = await page.evaluate(() => {
-      const cq = (document.getElementById('cqCount') || {}).textContent || '';
-      return {
-        cq: cq, cqIsNumber: /^\d+$/.test(cq),
-        celestialGap: /not read/i.test((document.querySelector('.tile h3') || {}).parentElement.textContent || ''),
-        toapp: !!document.getElementById('toapp-record'),
-        toappReady: document.getElementById('toapp-record') && document.getElementById('toapp-record').getAttribute('aria-disabled'),
-        text: document.body.innerText.trim().length
-      };
-    });
-    ok(res.cqIsNumber, '@' + w + ': the results screen prints coherence "' + res.cq + '", not a number');
-    ok(res.toapp, '@' + w + ': the results screen has no Create your account control');
-    ok(res.text > 0, '@' + w + ': the results screen is empty');
-
-    /* A PERSON WHO HAS ONLY DONE THE QUIZ SEES A SCORE AND A SUMMARY, NOT THE
-       LAWS. Owner, 21 December: "a person doesn't see their own CQ laws. They
-       see their CQ as a score, and a summary of what it means. They don't get
-       the laws until they sign into the software." The results screen printed
-       the lowest law by name, a tile of all 21 laws by body point, and a table
-       of every law's raw and corrected answer, and the download carried both.
-       The check reads the result screen's whole text, hidden panel included
-       (textContent), for any law name the page itself holds in QSI, so a law
-       added later is gated the moment it lands. The names come off the page. */
-    const lawLeak = await page.evaluate(() => {
-      const t = document.getElementById('results').textContent;
-      const named = QSI.map(l => l.nm).filter(n => t.indexOf(n) !== -1);
-      return {
-        named: named, icons: document.querySelectorAll('#results .lawicon').length,
-        tableHead: /Laws? of (Integrity|Action)|Laws, by body point|Lowest right now/.test(t),
-        bare112: /(^|[^\d])112([^\d]|$)/.test(t),
-        invite: /create your account/i.test(t) && !!document.getElementById('toapp-record')
-      };
-    });
-    ok(lawLeak.named.length === 0, '@' + w + ': the results screen names law(s) a quiz-only person must not see: ' + lawLeak.named.slice(0, 3).join(', '));
-    ok(lawLeak.icons === 0, '@' + w + ': the results screen draws ' + lawLeak.icons + ' per-law icon(s)');
-    ok(!lawLeak.tableHead, '@' + w + ': the results screen still carries a law list or a lowest-law line');
-    ok(!lawLeak.bare112, '@' + w + ': the results screen states a bare 112');
-    ok(lawLeak.invite, '@' + w + ': the results screen has no invitation to create an account');
-    const dl = await page.evaluate(() => {
-      let got = null;
-      const orig = URL.createObjectURL, oc = HTMLAnchorElement.prototype.click;
-      /* the stub also swallows the anchor's own click, or the fake address is
-         navigated to and the page logs a blocked local resource */
-      URL.createObjectURL = b => { got = b; return 'blob:x'; };
-      HTMLAnchorElement.prototype.click = function () {};
-      document.getElementById('dl-json').click();
-      URL.createObjectURL = orig; HTMLAnchorElement.prototype.click = oc;
-      return got ? got.text() : Promise.resolve('{}');
-    });
-    const dlKeys = Object.keys(JSON.parse(dl));
-    ok(dlKeys.indexOf('lowestLaw') === -1 && dlKeys.indexOf('rawAnswers') === -1,
-      '@' + w + ': the quiz download still carries the per-law answers (' + dlKeys.filter(k => /lowestLaw|rawAnswers/.test(k)).join(', ') + ')');
-
-    /* THE REAL ENGINE, NOT A SECOND COPY. The results screen\'s own math
-       runs through the real engine.js (loaded as a <script> before this
-       page\'s own), so a drift between V19\'s own duplicate astro/
-       numerology port and the real atuned_src/engine/astro.js, birth.js,
-       numerology.js would show up here as a thrown error or a wrong
-       function identity, not silently. */
-    const real = await page.evaluate(() => ({
-      hasRealBirthJD: typeof birthJD === 'function',
-      hasRealNumerology: typeof numerology === 'function',
-      hasArchSeedApply: typeof archSeedApply === 'function',
-      hasSabSeedApply: typeof sabSeedApply === 'function',
-      hasFUNNELQ: typeof FUNNELQ !== 'undefined' && FUNNELQ.length === 59,
-      noDuplicateJulianDay: (function(){ try{ return typeof julianDay === 'function'; }catch(e){ return false; } })()
-    }));
-    ok(real.hasRealBirthJD && real.hasRealNumerology, '@' + w + ': the real astro.js/numerology.js functions are not in scope');
-    ok(real.hasArchSeedApply && real.hasSabSeedApply, '@' + w + ': archSeedApply/sabSeedApply are not in scope');
-    ok(real.hasFUNNELQ, '@' + w + ': the real FUNNELQ (59 questions) is not in scope');
-
-    /* THE RECORD ITSELF: built, through the real functions, from this run\'s
-       own answers -- never assumed, read back off the packed profile. */
-    const rec = await page.evaluate(() => {
-      const p = quizRecord(RESULTS);
-      return {
-        arcsChanged: JSON.stringify(p.soul.arcs) !== JSON.stringify([0, 1]),
-        axesTouched: CHILD.some(c => Math.abs((p.axes[c.nm] || {}).held - AXIS_BLANK) > 1e-9),
-        lawsWritten: QSI.filter(l => p.laws[l.nm] != null).length,
-        v: p.v, name: p.name
-      };
-    });
-    ok(rec.arcsChanged, '@' + w + ': a full self-report of 7/10 on every archetype left p.soul.arcs at its blank default');
-    ok(rec.axesTouched, '@' + w + ': a full self-report of 7/10 on every saboteur left every axis at the blank');
-    ok(rec.lawsWritten === shape.laws, '@' + w + ': ' + rec.lawsWritten + ' of ' + shape.laws + ' laws written onto p.laws');
-
-    /* THE HANDOFF LINK: packed with the real engine\'s linkWrap + gzip, the
-       same route (#r= onto ../source.html, which funnel/BUILD-single.sh
-       rewrites to atuned.html in dist, APP there) recordLinkBoot() already
-       reads.
-       Pressing it arms the link asynchronously (recordLinkArm); this waits
-       for aria-disabled to clear rather than a fixed timer. */
-    /* recordLinkArm packs the link the moment the results screen itself
-       renders -- a press is how a person reaches it, never how the
-       packing starts, so this waits for it rather than clicking first:
-       a click on an already-armed real <a href> navigates at once, which
-       the dashboard-landing test below does on purpose; this part only
-       has to prove the link itself is right. */
-    await page.waitForFunction(() => {
-      const a = document.getElementById('toapp-record');
-      return a && a.getAttribute('data-ready') === '1';
-    }, null, { timeout: 8000 });
-    const href = await page.getAttribute('#toapp-record', 'href');
-    ok(/\/source\.html#r=/.test(href), '@' + w + ': Create your account packed "' + (href || '').slice(0, 60) + '", not a #r= link onto source.html');
+    await page.goto(DQ, { waitUntil: 'load' });
+    const total = await page.evaluate(() => QZ_ITEMS.length);
+    const done = await walkV3(page);
+    const end = await page.evaluate(() => ({ on: window.QZ3.state.on, text: document.getElementById('qz3-end').innerText, laws: QZ_ITEMS.filter(i => i.kind === 'L').map(i => i.nm) }));
+    ok(done.pressed === total && end.on === 'end', '@' + w + ': ' + done.pressed + ' of ' + total + ' presses, stopped on ' + end.on);
+    ok(!/\d/.test(end.text) && !end.laws.some(n => end.text.includes(n)), '@' + w + ': the ending states a number or names a law: ' + end.text);
+    await page.waitForSelector('#qz3-account[data-ready="1"]', { timeout: 8000 });
+    const href = await page.getAttribute('#qz3-account', 'href');
+    ok(/atuned\.html#r=/.test(href), '@' + w + ': Create account packed "' + (href || '').slice(0, 60) + '", not a #r= link onto the app');
+    /* her picture stood so large on a phone's ending that the one way on was
+       cut off under the fold at 390 by 844, seen on the walk of 27 December */
+    const low = await page.evaluate(() => Math.round(document.getElementById('qz3-account').getBoundingClientRect().bottom + window.scrollY));
+    ok(low <= hgt, '@' + w + ': Create account is on the first screen of the ending, its foot at ' + low + ' of ' + hgt);
+    const small = await page.evaluate(() => [...document.querySelectorAll('#qz3 a, #qz3 button')].filter(e => e.offsetParent && (e.getBoundingClientRect().height < 44 || e.getBoundingClientRect().width < 44)).map(e => e.id || e.textContent));
+    ok(small.length === 0, '@' + w + ': under 44 by 44 on the ending: ' + small.join(', '));
     ok(errs.length === 0, '@' + w + ': ' + errs.length + ' error(s) across the whole walk: ' + errs.slice(0, 3).join(' | '));
     ok(reqs.length === 0, '@' + w + ': ' + reqs.length + ' outbound request(s) across the whole walk: ' + reqs.slice(0, 3).join(' '));
     await ctx.close();
   }
 
-  /* ---------- a partial quiz never reaches a reading ----------
-     THE CRISIS DOOR WAS A WAY ROUND THE LAST QUESTION, found 18 November
-     against the quiz from before the V19 replacement (534a3572, the parent
-     of 89777423). Its "Talk it through" set STATE to 'story' with no look at
-     answered(), and that view offered "Skip to my record", which packed a #r=
-     link onto the app from 0, 5 or 20 answers out of SINAMES.length. A blank
-     or partial self report went to the app looking like a real reading.
-     The replacement at 7d474400 removed the panel and viewStory with it, and
-     its own gate is per question: Next stays disabled until the screen is
-     answered, and results are reached only from the intake screen, which
-     sits after the last question. Nothing held that. This does, against any
-     door a later pass adds back: from 0, from 5 and from one short of
-     TOTAL_Q (read off the page), it presses Next, ArrowRight, and every
-     visible enabled button except the scale and Back, until nothing moves,
-     then asserts no intake, no results, no completed flag and no #r= link.
-     One width: this is state, not layout, and the walk above covers both.
-     Checked against a known bad case first: with canAdvance() returning true
-     it fails at every count, and it passes on the code as it stands. */
   console.log('\n--- a partial quiz never reaches a reading ---');
   for (const short of ['none', 'five', 'all but one']) {
     const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+    await ctx.addInitScript(noEars);
     const page = await ctx.newPage();
-    await page.goto('file://' + path.join(DIR, 'quiz.html'), { waitUntil: 'load' });
-    const total = await page.evaluate(() => TOTAL_Q);
+    await page.goto(DQ, { waitUntil: 'load' });
+    const total = await page.evaluate(() => QZ_ITEMS.length);
     const want = short === 'none' ? 0 : short === 'five' ? 5 : total - 1;
-    await page.evaluate(() => { state.autoAdvance = false; });
-    await page.click('#introStart');
-    let given = 0;
-    while (given < want) {
-      const s = await page.evaluate(() => { const s = STEPS[state.screen]; return s ? { type: s.type, q: s.qIndex } : null; });
-      if (!s || s.type !== 'q' && s.type !== 'interstitial') break;
-      if (s.type === 'q') { await page.click('.scale-stop[data-i="' + s.q + '"][data-v="7"]'); given++; await page.click('#quizNextBtn'); }
-      else await page.evaluate(() => document.getElementById('int-' + STEPS[state.screen].afterBlock).click());
-    }
-    /* every forward route a person has, until the screen stops moving. An
-       interstitial is tapped through like the walk above does, because it
-       is a beat between blocks and not a door past a question. */
-    const pressed = new Set();
-    for (let round = 0, last = -1; round < total + 20; round++) {
-      const at = await page.evaluate(() => state.screen);
-      if (at === last) break;
-      last = at;
-      await page.evaluate(() => { const s = STEPS[state.screen]; if (s && s.type === 'interstitial') document.getElementById('int-' + s.afterBlock).click(); });
-      await page.keyboard.press('ArrowRight');
-      for (const b of await page.$$('button:visible')) {
-        const d = await b.evaluate(e => ({ id: e.id, cls: e.className, off: e.disabled, t: e.textContent.trim().slice(0, 40) }));
-        if (d.off || /scale-stop/.test(d.cls) || d.id === 'backBtn') continue;
-        pressed.add(d.id || d.t);
-        await b.click({ timeout: 1000 }).catch(() => {});
-      }
-    }
-    const end = await page.evaluate(() => ({
-      given: state.answers.filter(a => a !== null).length,
-      step: (STEPS[state.screen] || {}).type, completed: state.completed,
-      intake: document.getElementById('intake').classList.contains('active'),
-      results: document.getElementById('results').classList.contains('active'),
-      links: document.querySelectorAll('a[href*="#r="]').length
-    }));
-    console.log('  ' + end.given + ' of ' + total + ' answered, pressed ' + (pressed.size ? [...pressed].join(', ') : 'Next and ArrowRight only')
-      + ', stopped on ' + end.step);
-    ok(end.given === want, short + ': meant to answer ' + want + ', the page holds ' + end.given);
-    ok(!end.intake && !end.results && end.step === 'q',
-      short + ': ' + end.given + ' of ' + total + ' answers reached the ' + end.step + ' screen');
-    ok(!end.completed, short + ': ' + end.given + ' of ' + total + ' answers set state.completed');
-    ok(end.links === 0, short + ': ' + end.given + ' of ' + total + ' answers packed ' + end.links + ' #r= link(s) onto the app');
-    await ctx.close();
-  }
-
-  /* ---------- persisted quiz boundary and personal-name output ---------- */
-  console.log('\n--- saved quiz validity and text output ---');
-  {
-    const ctx=await browser.newContext({viewport:{width:1600,height:1000}});
-    const page=await ctx.newPage();
-    await page.goto('file://' + path.join(DIR,'quiz.html'),{waitUntil:'load'});
-    const checked=await page.evaluate(async()=>{
-      const base={screen:STEPS.length-1,answers:Array(TOTAL_Q).fill(null),shuffle:{},completed:true};
-      const write=o=>{localStorage.setItem(SAVE_KEY,JSON.stringify(o));return loadSession();};
-      const blank=write(base);
-      const invalid=['7',-1,11,{},true,1.5].every(v=>{
-        const answers=base.answers.slice();answers[0]=v;
-        return write({...base,answers})===null;
-      });
-      const legacy=base.answers.slice();legacy[0]=0;legacy[1]='NA';
-      const saved=write({...base,answers:legacy});
-      const valid=write({...base,answers:Array(TOTAL_Q).fill(0)});
-      const rejectedLink=await recordLink('source.html',{}).then(()=>false,()=>true);
-      // Keep a malformed order and a late screen, but preserve the zero score.
-      const badOrder={};BLOCK_DEFS.forEach(b=>badOrder[b.key]=Array(b.items.length).fill(0));
-      write({...base,answers:legacy,shuffle:badOrder});
-      return {blank:blank&&!blank.completed,invalid,legacy:saved&&saved.answers[0]===0&&saved.answers[1]===null&&!saved.completed,
-        valid:valid&&valid.completed,rejectedLink};
-    });
-    for(const [name,result] of Object.entries(checked))ok(result,'saved quiz boundary failed: '+name);
-    await page.reload({waitUntil:'load'});
-    await page.click('#introResume');
-    const resumed=await page.evaluate(()=>{
-      const step=STEPS[state.screen];
-      const permutations=BLOCK_DEFS.every(b=>new Set(state.shuffle[b.key]).size===b.items.length);
-      goToResults();
-      return {zero:state.answers[0]===0,permutations,question:step.type==='q'&&state.answers[step.qIndex]===null,
-        refused:!state.completed&&STEPS[state.screen].type==='q'&&!document.getElementById('results').classList.contains('active')};
-    });
-    for(const [name,result] of Object.entries(resumed))ok(result,'saved quiz resume failed: '+name);
-    const encoded=await page.evaluate(()=>{
-      const value='<span data-quiz-injection="yes">Name</span>&"\'';
-      const host=document.createElement('div');
-      host.innerHTML=esc(value);
-      return host.textContent===value&&!host.querySelector('[data-quiz-injection]');
-    });
-    ok(encoded,'personal-name output is not encoded as literal text');
+    if (want) await walkV3(page, { stopAfter: want });
+    const look = () => page.evaluate(() => ({ given: window.QZ3.state.v.filter(v => typeof v === 'number').length, on: window.QZ3.state.on,
+      way: !document.getElementById('qz3-account').hidden, links: document.querySelectorAll('a[href*="#r="]').length, wait: localStorage.getItem('atuned_quiz_waiting_v1') }));
+    let s = await look();
+    ok(s.given === want && s.on !== 'end' && !s.way && !s.links && !s.wait, short + ': ' + JSON.stringify(s));
+    await page.reload({ waitUntil: 'load' });
+    await page.click('#qz3-ready'); await page.waitForTimeout(300);
+    s = await look();
+    ok(s.on !== 'end' && !s.way && !s.links && !s.wait, short + ', after a reload: ' + JSON.stringify(s));
     await ctx.close();
   }
 
@@ -562,21 +331,9 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
   console.log('\n--- login lands on the dashboard, not Summary ---');
   {
     const APP = path.resolve(__dirname, '..', process.env.ATUNED_FILE || 'source.html');
-    /* build one real #r= link the honest way: run the quiz\'s own
-       recordLink() against a fully self-reported run, in the quiz\'s own
-       page, then hand the resulting link to the app -- never a hand built
-       payload, so this is the same bytes a person\'s own press produces. */
-    const qctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
-    const qpage = await qctx.newPage();
-    await qpage.goto('file://' + path.join(DIR, 'quiz.html'), { waitUntil: 'load' });
-    await qpage.evaluate(() => { state.autoAdvance = false; });
-    await qpage.click('#introStart');
-    await walkOld(qpage, { value: () => 7 });
-    await qpage.waitForFunction(() => document.getElementById('toapp-record').getAttribute('data-ready') === '1', null, { timeout: 8000 });
-    const link = await qpage.getAttribute('#toapp-record', 'href');
-    await qctx.close();
-    ok(/\/source\.html#r=/.test(link || ''), 'could not build a real #r= link from the quiz to test the app with: ' + (link||'').slice(0,80));
-
+    /* a record the old quiz made, which lands on the journal's dashboard as it
+       always did (the spoken quiz lands on Summary, tests/quizjoin.js) */
+    const link = '#r=' + require('./fixtures/oldquiz.json').mixed.payload;
     const hash = (link || '').split('#')[1] || '';
     const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
     const page = await ctx.newPage();
@@ -644,7 +401,8 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
       fs.copyFileSync(path.join(DIST, f), path.join(solo, f));
       const errs = [];
       page.on('pageerror', e => errs.push(String(e && e.message || e)));
-      page.on('console', mm => { if (mm.type() === 'error') errs.push('console: ' + mm.text()); });
+      /* the quiz's ring.js is a sibling by design: without it her still picture stands */
+      page.on('console', mm => { if (mm.type() === 'error' && !/ring\.js$/.test((mm.location() || {}).url || '')) errs.push('console: ' + mm.text()); });
       await page.goto('file://' + path.join(solo, f), { waitUntil: 'load' });
       await page.waitForTimeout(120);
       const mk = await page.evaluate(() => ({

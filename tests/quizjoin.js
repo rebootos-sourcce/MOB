@@ -30,10 +30,9 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
     await c.route(/^https:/, rt => { const q = rt.request(), u = new URL(q.url()), J = o => rt.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' }, contentType: 'application/json', body: JSON.stringify(o) });
       return J(u.pathname === '/v1/auth/signup' ? { token: 't'.repeat(43), account: { id: 'u1', email: 'a@b.co' } } : {}); });
     const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); return p; };
-  const quiz = async p => { await p.goto(base + 'atuned-quiz.html'); await p.click('#introStart');
-    await p.evaluate(() => { for (var i = 0; i < QUESTIONS.length; i++) state.answers[i] = (i * 7 + 3) % 11; goToResults(); });
-    await p.waitForSelector('#toapp-record[data-ready="1"]');
-    return p.evaluate(() => quizRecord(RESULTS).laws); };
+  const quiz = async p => { await p.goto(base + 'atuned-quiz.html'); await walkV3(p);
+    await p.waitForSelector('#qz3-account[data-ready="1"]');
+    return p.evaluate(() => qzLaws(window.QZ3.state.reads.filter(r => !r.sup))); };
   const up = async p => { await p.waitForFunction(() => typeof isBooted === 'function' && isBooted()); await p.evaluate(() => RECORD_LINK); await p.waitForTimeout(700); };
   const join = async p => { await p.waitForSelector('#loginmail');
     await p.evaluate(() => { document.getElementById('loginmail').value = 'a@b.co'; document.getElementById('loginpass').value = 'a long password 1'; loginSubmit('signup'); });
@@ -41,12 +40,12 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
   const at = p => p.evaluate(k => { const r = compute(); renderIntake(); return { names: PROFILES.map(x => x.name), cur: CURP.name, laws: CURP.laws, unread: r.unread, cq: r.CQ, tier: r.tier,
     intake: document.querySelector('.iqa-ht').textContent, waiting: localStorage.getItem(k), stored: localStorage.getItem(PKEY), hash: location.hash, log: MSG_LOG.map(m => m.msg) }; }, KEY);
   /* typed the way a person types it: the password, then Enter */
-  { const p = await ctx(1600); await quiz(p); await p.click('#toapp-record'); await up(p); await p.waitForSelector('#loginmail');
+  { const p = await ctx(1600); await quiz(p); await p.click('#qz3-account'); await up(p); await p.waitForSelector('#loginmail');
     await p.fill('#loginmail', 'a@b.co'); await p.fill('#loginpass', 'a long password 1'); await p.press('#loginpass', 'Enter');
     ok(await p.waitForFunction(() => !LOGIN.open, null, { timeout: 15000 }).then(() => true, () => false), 'Enter in the password makes the account'); await p.context().close(); }
   for (const w of [1600, 390]) for (const door of ['another door', 'the quiz\'s own button']) {
     const p = await ctx(w), want = await quiz(p), t = door + ' at ' + w + ': ';
-    if (door === 'another door') await p.goto(base + 'atuned.html'); else await p.click('#toapp-record');
+    if (door === 'another door') await p.goto(base + 'atuned.html'); else await p.click('#qz3-account');
     await up(p); await join(p);
     let s = await at(p);
     ok(!s.unread && s.cq > 0 && Object.keys(want).every(k => s.laws[k] === want[k]), t + 'the 21 answers are on the new account: ' + JSON.stringify({ cur: s.cur, cq: s.cq, unread: s.unread }));
@@ -64,7 +63,7 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
      held and a domain picked are read and said as before. */
   for (const w of [1600, 390]) {
     const p = await ctx(w), t = 'the 42 question quiz at ' + w + ': ';
-    await p.goto(base + 'atuned-quiz.html?quiz=3'); await walkV3(p);
+    await p.goto(base + 'atuned-quiz.html'); await walkV3(p);
     await p.waitForSelector('#qz3-account[data-ready="1"]');
     const heard = await p.textContent('#qz3-endline');
     const href = await p.getAttribute('#qz3-account', 'href');
@@ -94,7 +93,7 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
     const people = { one: i => i < 21 ? [10, 9, 8, 7, 6, 2, 1][i % 7] : i < 33 ? (i === 22 ? 10 : i === 27 ? 9 : 3) : (i === 34 ? 9 : 2),
       two: i => i < 21 ? [1, 2, 3, 5, 8, 9, 10][i % 7] : i < 33 ? (i === 30 ? 10 : i === 32 ? 8 : 2) : (i === 39 ? 10 : i === 41 ? 7 : 1) };
     for (const who of Object.keys(people)) { const p = await ctx(1600), t = 'person ' + who + ': ';
-      await p.goto(base + 'atuned-quiz.html?quiz=3'); await walkV3(p, { values: people[who] });
+      await p.goto(base + 'atuned-quiz.html'); await walkV3(p, { values: people[who] });
       await p.waitForSelector('#qz3-account[data-ready="1"]'); const href = await p.getAttribute('#qz3-account', 'href');
       await p.goto(base + 'atuned.html#r=' + href.split('#r=')[1]); await up(p);
       /* from Create account to creating one: one press, typed as a person does */
@@ -130,6 +129,10 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
       ok(q.f.every(f => f === '–') && new Set(q.v).size === 1, t + 'no archetype reads 100% off nothing measured: ' + JSON.stringify([q.f[0], q.v[0]]));
       await p.context().close(); }
     ok(seen[0].ps[1] !== seen[1].ps[1] && seen[0].f.arch.names.join() !== seen[1].f.arch.names.join() && seen[0].f.kid.names.join() !== seen[1].f.kid.names.join(), 'two very different people get different summaries'); }
+  /* a reading from the old 59 statement quiz that never landed is still taken in */
+  { const old = require('./fixtures/oldquiz.json').mixed, p = await ctx(1600); await p.goto(base + 'atuned.html'); await up(p);
+    await p.evaluate(([k, v]) => localStorage.setItem(k, v), [KEY, old.payload]); await p.goto('about:blank'); await p.goto(base + 'atuned.html'); await up(p); await join(p);
+    const s = await at(p); ok(!s.unread && !s.waiting && Object.keys(old.laws).every(k => old.laws[k] === null || s.laws[k] === old.laws[k]), 'an old quiz reading waiting in this browser lands: ' + JSON.stringify([s.cur, s.unread, !!s.waiting])); await p.context().close(); }
   { const p = await ctx(1600); await p.goto(base + 'atuned.html'); await up(p); await join(p);
     await p.evaluate(() => { CURP.laws[SI[0].nm] = 7; loadProfile(CURP); pSave(); }); const b = await at(p);
     await quiz(p); await p.goto(base + 'atuned.html'); await up(p); const s = await at(p);

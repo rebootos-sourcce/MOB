@@ -569,7 +569,7 @@ jobs:
           - { gate: storage, timeout: 20, command: node tests/storage.js }
           - { gate: safepage, timeout: 20, command: node tests/safepage.js }
           - { gate: srclinepage, timeout: 20, command: node tests/srclinepage.js }
-          # Quiz v3 slice A3: the tap only round 1 behind ?quiz=3 (funnel/quiz.html).
+          # The spoken quiz, the only quiz since 27 December (funnel/quiz.html).
           - { gate: quizv3, timeout: 20, command: node tests/quizv3.js }
           - { gate: quizvoice, timeout: 20, command: node tests/quizvoice.js }
           - { gate: srcmodelpage, timeout: 20, command: node tests/srcmodelpage.js }
@@ -758,7 +758,7 @@ jobs:
           - { gate: hubwants, timeout: 20, command: node tests/hubwants.js }
           # his voice talk of 25 December replayed: a follow up is answered from the record and the definitions, never the same line twice
           - { gate: cqfollow, timeout: 20, command: node tests/cqfollow.js }
-          # the quest on the Avatar page, 24 December: every press read back off the browser's store, the side quest asked once, the twelve from the quiz's own link
+          # the quest on the Avatar page, 24 December: every press read back off the browser's store, the side quest asked once, the twelve from the quiz's own link, an old quiz record
           - { gate: questpage, timeout: 20, command: node tests/questpage.js }
           # Refine CQ is a talk, 26 December: one question in the center, answered out loud or typed, written by the Intake page's own press
           - { gate: refine, timeout: 20, command: node tests/refine.js }
@@ -773,7 +773,6 @@ jobs:
           - { gate: talkread, timeout: 20, command: node tests/talkread.js }
           - { gate: nostaff, timeout: 20, command: node tests/nostaff.js }
           - { gate: intakequiz, timeout: 20, command: node tests/intakequiz.js }
-          - { gate: quizsigns, timeout: 20, command: node tests/quizsigns.js }
           - { gate: phoneout, timeout: 20, command: node tests/phoneout.js }
           # ADDED 25 December, the alpha must fixes.
           - { gate: keepsplace, timeout: 20, command: node tests/keepsplace.js }
