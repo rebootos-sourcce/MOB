@@ -14,6 +14,10 @@
         ATUNED_FILE=/path/to/other.html     runs it against another build, which is how each
                                             check is shown red on the build before this change
 
+   NAMED CHANGE, 27 December: the Journal's CQ is a 200px circle in the left rail. The probe distances follow
+   the circle's size, the ground is the first painted one behind it, and on that circle the orb is read only
+   on pixels it fills. No check and no limit moved.
+
    WHAT IT HOLDS (Story and Journal; 1920, 1280 and 390 wide; three people)
      E1  each star's core is at least as bright with the cloud on as off and within 4 of 255 (40 stars or more)
      E2  the centre orb the same (20 points or more)
@@ -63,12 +67,24 @@ const shot = async p => (await p.screenshot()).toString('base64');
 const outsidePoints = p => p.evaluate(() => {
   const cv = document.getElementById('srcface'), b = cv.getBoundingClientRect(), m = SrcFace.rim(), st = document.getElementById('stage').getBoundingClientRect();
   const cx = b.left + b.width / 2, cy = b.top + b.height / 2, edge = (m.on ? m.r2 : m.rf) + 6, pts = [];
-  const bare = (x, y) => { if (x < Math.max(2, st.left + 3) || y < Math.max(2, st.top + 3) || x > Math.min(innerWidth, st.right) - 3 || y > Math.min(innerHeight, st.bottom) - 3) return false;
+  const painted = e => { while (e && /rgba\(.*, 0\)$|transparent/.test(getComputedStyle(e).backgroundColor) && getComputedStyle(e).backgroundImage === 'none') e = e.parentElement; return e; };
+  /* a divider is drawn as a line, not as the ground */
+  const rules = [...document.body.querySelectorAll('*')].flatMap(e => { const c = getComputedStyle(e), q = e.getBoundingClientRect(); if (!q.width) return [];
+    const thin = q.height <= 2 ? [[q.left, q.right, q.top]] : [];
+    for (const side of ['::before', '::after']) { const p = getComputedStyle(e, side); if (p.content !== 'none' && parseFloat(p.height) <= 2) thin.push([q.left, q.right, q.top + q.height / 2, q.height / 2]); }
+    return thin.concat([['borderTopWidth', q.top], ['borderBottomWidth', q.bottom]].filter(k => parseFloat(c[k[0]]) > 0).map(k => [q.left, q.right, k[1]])); });
+  const bare = (x, y) => {
+    if (rules.some(r => x >= r[0] - 2 && x <= r[1] + 2 && Math.abs(y - r[2]) <= (r[3] || 0) + 3)) return false; if (x < Math.max(2, st.left + 3) || y < Math.max(2, st.top + 3) || x > Math.min(innerWidth, st.right) - 3 || y > Math.min(innerHeight, st.bottom) - 3) return false;
     if (Math.hypot(x - cx, y - cy) < edge) return false;
-    for (const [dx, dy] of [[0, 0], [-3, 0], [3, 0], [0, -3], [0, 3]]) { const e = document.elementFromPoint(x + dx, y + dy); if (!e || e.closest('button,input,textarea') || [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim())) return false; }
+    /* and on the same ground as the circle: another pane or a disc beside a small circle is not the cloud */
+    for (const [dx, dy] of [[0, 0], [-3, 0], [3, 0], [0, -3], [0, 3]]) { const e = document.elementFromPoint(x + dx, y + dy); if (!e || painted(e) !== painted(cv) || e.closest('button,input,textarea') || [...e.childNodes].some(c => c.nodeType === 3 && c.textContent.trim())) return false; }
     return true; };
   for (const d of [1, 14, 34, 70]) for (let k = 0; k < 36; k++) { const a = k / 36 * 6.2832, x = Math.round(cx + Math.cos(a) * (edge + d)), y = Math.round(cy + Math.sin(a) * (edge + d)); if (bare(x, y)) pts.push([x, y]); }
-  const ground = (getComputedStyle(document.getElementById('stage')).backgroundColor.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+  /* the colour the page shows there: the stage's own, or the first painted one behind the circle. Since 25
+     December the Journal's CQ is a small circle in the left rail and the stage paints nothing */
+  let gr = 'rgba(0, 0, 0, 0)', e = cv;
+  while (e && /rgba\(.*, 0\)$|transparent/.test(gr)) { e = e.parentElement; gr = e ? getComputedStyle(e).backgroundColor : 'rgb(255, 255, 255)'; }
+  const ground = (gr.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
   return { pts, ground };
 });
 const pixels = (p, b64, pts) => p.evaluate(async ([s, pts]) => { const i = new Image(); i.src = 'data:image/png;base64,' + s; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0);
@@ -83,9 +99,17 @@ const compare = (p, on, off) => p.evaluate(async ([a, b]) => {
   const diff = (x, y) => { const i = at(x, y); return Math.max(Math.abs(A.data[i] - B.data[i]), Math.abs(A.data[i + 1] - B.data[i + 1]), Math.abs(A.data[i + 2] - B.data[i + 2])); };
   const signed = (x, y) => { const i = at(x, y); let lo = 999, hi = -999; for (let k = 0; k < 3; k++) { const v = A.data[i + k] - B.data[i + k]; lo = Math.min(lo, v); hi = Math.max(hi, v); } return [lo, hi]; };
   const tally = pts => { let lo = 999, hi = -999, k = 0; pts.forEach(t => { if (!seen(t[0], t[1])) return; const q = signed(t[0], t[1]); k++; lo = Math.min(lo, q[0]); hi = Math.max(hi, q[1]); }); return { n: k, lo: k ? lo : 0, hi: k ? hi : 0 }; };
+  /* EVERY PROBE DISTANCE FOLLOWS THE CIRCLE. They were whole pixels measured on the big dial; on the 200px one
+     (Rf 98) they reached off the face and no star was ever measured */
+  const S = Rf < 120 ? Rf / 250 : 1;
   const stars = SrcFace.stars ? SrcFace.stars().map(s => [r.left + s.x / dpr, r.top + s.y / dpr]) : [];
   const core = m.core, orb = [];
-  for (let k = 0; k < 7; k++) { const a0 = core.rot + k * Math.PI * 2 / 7; for (const t of [-1, 0, 1]) orb.push([cx + Math.cos(a0) * core.pr + Math.cos(a0 + t) * core.pr * .98, cy + Math.sin(a0) * core.pr + Math.sin(a0 + t) * core.pr * .98]); }
+  /* on the small circle the orb's lines are about a pixel, and a half covered pixel shows what is behind it, as it
+     should. So it is walked finely there and only the pixels the orb itself fills are counted */
+  for (let k = 0; k < 7; k++) { const a0 = core.rot + k * Math.PI * 2 / 7; for (let j = 0; j < (S < 1 ? 60 : 3); j++) { const t = S < 1 ? j * Math.PI / 30 : j - 1;
+      const q = [cx + Math.cos(a0) * core.pr + Math.cos(a0 + t) * core.pr * .98, cy + Math.sin(a0) * core.pr + Math.sin(a0 + t) * core.pr * .98];
+      if (S < 1) { const i = at(q[0], q[1]); if (Math.max(B.data[i], B.data[i + 1], B.data[i + 2]) < 250 || orb.some(o => at(o[0], o[1]) === i)) continue; }
+      orb.push(q); } }
   /* the gold line itself: the radius that is gold at the most angles is the arc's; at each angle, its brightest pixel there.
      Not the law ticks inside it, which glow gold at a high CQ */
   const isGold = i => B.data[i] > 200 && B.data[i + 1] > 160 && B.data[i] - B.data[i + 2] > 40;
@@ -97,7 +121,7 @@ const compare = (p, on, off) => p.evaluate(async ([a, b]) => {
       if (isGold(i) && v > bv) { bv = v; best = [x, y]; } }
     if (best) ring.push(best); }
   /* round each star: how much light the cloud adds near it, against how much it adds a little further out */
-  const near = new Set(); stars.forEach(q => { for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) if (dx * dx + dy * dy <= 25) near.add(at(q[0] + dx, q[1] + dy)); });
+  const near = new Set(); stars.forEach(q => { const R5 = Math.max(2, Math.round(5 * S)); for (let dy = -R5; dy <= R5; dy++) for (let dx = -R5; dx <= R5; dx++) if (dx * dx + dy * dy <= R5 * R5) near.add(at(q[0] + dx, q[1] + dy)); });
   const med = a => { a.sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
   const lit = i => (A.data[i] + A.data[i + 1] + A.data[i + 2] - B.data[i] - B.data[i + 1] - B.data[i + 2]) / 3;
   const lum = (D, i) => { const f = v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(D[i]) + .7152 * f(D[i + 1]) + .0722 * f(D[i + 2]); };
@@ -107,7 +131,7 @@ const compare = (p, on, off) => p.evaluate(async ([a, b]) => {
   stars.forEach(q => { const diffs = [], sa = [], sb = [], far = [];
     /* opposite directions are taken together, so the cloud's own slope cancels and only a pit or a halo, which is round, is left */
     for (let k = 0; k < 16; k++) { const an = k * Math.PI / 16, I = [], O = [];
-      for (const a of [an, an + Math.PI]) { for (const d of [7, 10, 13]) I.push(sky1(q, a, d)); for (const d of [17, 20, 23]) O.push(sky1(q, a, d)); }
+      for (const a of [an, an + Math.PI]) { for (const d of [7, 10, 13]) I.push(sky1(q, a, d * S)); for (const d of [17, 20, 23]) O.push(sky1(q, a, d * S)); }
       if (I.includes(null) || O.includes(null)) continue;
       const mean = v => v.reduce((s, i) => s + lit(i), 0) / v.length;
       diffs.push(mean(I) - mean(O)); I.forEach(i => { sa.push(lum(A.data, i)); sb.push(lum(B.data, i)); }); O.forEach(i => far.push(lit(i))); }

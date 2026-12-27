@@ -104,7 +104,11 @@
       {"n": "Two threads join only when you agree", "s": "doing"},
       {"n": "Letting go trims the thread, piece by piece", "s": "doing"},
       {"n": "SeaQ follows a thread through the whole talk", "s": "doing"},
-      {"n": "SeaQ turns your threads into a quest card", "s": "doing", "p": "Patterns to let go, a reframe for each, and a few rituals"}
+      {"n": "SeaQ turns your threads into a quest card", "s": "doing", "p": "Patterns to let go, a reframe for each, and a few rituals"},
+      {"n": "Your name's meaning on the Summary", "s": "doing", "p": "One short paragraph for each part. Saved, waits for publishing"},
+      {"n": "SeaQ sees your name and birth signs", "s": "doing", "p": "Your yes, 27 December. The Privacy page says so. Waits for publishing"},
+      {"n": "SeaQ learns your body and entitlement rules", "s": "doing", "p": "Written from today's talk. You read them before they go live"},
+      {"n": "Body points move to their true places", "s": "doing", "p": "24 of 108 were wrong. Being fixed now"}
     ]},
     {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Your notes are true, two people never mix", "s": "done", "p": "d90480ff9, live. personbrief test green 25 December"},

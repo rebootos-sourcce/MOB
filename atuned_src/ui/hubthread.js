@@ -77,6 +77,14 @@ function hubThrHear(v,t,x){
  var stop=HUBS_STOP.test(t)&&!HUB_TH_DUNNO.test(t), row=x.row;
  /* a hard thing just named gets no question */
  if(PLUCK_HEAVY.test(pluckLow(v)))return 'I heard that. Take your time.';
+ /* their answer to "Does it belong with". A yes or a no is kept; anything else
+    leaves it a guess and is heard as the next thing they said */
+ if(x.step==='link'){
+  if(thrAnswer(t)){
+   var said=srcThrTold(thrLinkAnswer(CURP.id,x.link,t,Date.now(),true,srcThrOff()));
+   if(!said.ok)return 'That didn\'t save.';
+   return hubThrAsk(Object.assign({},x,{step:'stay',link:null}),(said.link==='yes'?'Okay. Those two go together.':'Okay. They stay apart.')+' Stay on it, or leave it there?');}
+  x=Object.assign({},x,{step:'stay',link:null});}
  if(HUB_TH_OWN.test(t))return hubThrAsk({step:'own'},'Sure. In a few words, what do you want to keep coming back to?');
  if(x.step==='pick'||x.step==='which'){
   if(thrAnswer(t)==='drop')return thrDrop(CURP.id,row,Date.now(),true).ok?'Dropped. I won\'t bring it up unless you do.':'That didn\'t save.';
@@ -125,6 +133,12 @@ function hubThrRun(a){
  srcThrKeep(mine,''); SRC_THR.wait=rest;
  if(!thrLive(CURP.id,Date.now()).some(function(r){return r.p.toLowerCase()===want;}))return 'That didn\'t save. We can still talk about it now.';
  HUB.did=true;
+ /* WHAT IT IS CONNECTED TO, 27 December: one guess, about the thread just kept,
+    asked here because they are already looking at their threads. It is the
+    day's one offer, and only their yes joins the two (thrLinkAnswer). */
+ var now=Date.now(), L=thrDaySpent(CURP.id,now,srcThrOff())?null:thrLinkSuggest(CURP.id,now).filter(function(l){return l.a.id===id||l.b.id===id;})[0];
+ if(L&&srcThrTold(thrOffered(CURP.id,now,true,srcThrOff())).ok)
+  return hubThrAsk(Object.assign({},a.x,{step:'link',link:L}),'Kept. Does it belong with "'+(L.a.id===id?L.b.p:L.a.p)+'"?');
  return hubThrAsk(Object.assign({},a.x,{step:'stay'}),'Kept. We can stay on it or leave it there. Which would you like?');}
 function hubThrNo(a){
  return hubThrAsk(Object.assign({},a.x,{step:'open',asked:true}),'Okay. It\'s not kept. Where do you want to go?');}
