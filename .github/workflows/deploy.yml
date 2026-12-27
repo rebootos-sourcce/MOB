@@ -941,6 +941,8 @@ jobs:
           - { gate: bodydial, timeout: 20, command: node tests/bodydial.js }
           # 27 December: what to check at a body part (tests/partcheck.js). New, so report only first.
           - { gate: partcheck, timeout: 20, command: node tests/partcheck.js }
+          # 27 December: the pain map from the talk (tests/painmap.js). New, so report only first.
+          - { gate: painmap, timeout: 20, command: node tests/painmap.js }
           - { gate: cheer, timeout: 20, command: node tests/cheer.js }
           - { gate: cqface, timeout: 20, command: node tests/cqface.js }
           - { gate: lawsee, timeout: 20, command: node tests/lawsee.js }
