@@ -200,7 +200,7 @@ function rvPaint(){
     the circle: "I don't want this panel here... Except for the secret panels
     and the buttons, there's nothing else." Nothing is dropped: what is open is
     read off the record again on every other page, and drawn there */
- if(S.tab===TABREAL(TAB.STORY))L=[];
+ if(sxStory())L=[];
  /* and the ring is asked again, because the first card closing frees a quest */
  if(typeof questRingPaint==='function')questRingPaint();
  /* the ones on the page keep their place and a new one goes under them, so
