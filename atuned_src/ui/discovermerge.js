@@ -231,6 +231,8 @@ function mjCss(){
   'body.mj #imprail{border-top:0;padding-top:0}',
   'body.mj #imprail .ir-lbl:not(.ir-lbl2){display:none}',
   'body.mj #imprail .ir-row:not(.ir-hub){height:44px;flex:none}',
+  /* the rows had fallen back to 450 with the merge: thin was what he asked to have thickened */
+  'body.mj #impsw .imps-swb,body.mj #imprail .ir-row,body.mj #imprail .ir-nm{font-weight:550}',
   /* THE CENTRE: today, then the bank, one scroll */
   'body.mj .imps-l{overflow-y:auto;scrollbar-width:none;gap:0;padding:8px 24px 24px}',
   'body.mj .imps-l>*{flex:none!important}',
@@ -330,6 +332,8 @@ function mjCss(){
   /* on a short desktop window the Release panel was squeezed until its own
      button was cut in half: it keeps its height and the column scrolls */
   '@media(min-width:1181px){',
+  /* a long Today scrolled Add to bank off the top: its heading stays while the list is up */
+  ' body.mj:not(.mjwrite) #j3host .j3-hd{position:sticky;top:-8px;z-index:4;background:#252D31;border-radius:0 0 12px 12px}',
   ' body.mj #impsr{overflow-y:auto}',
   ' html body.mj #impsr>#strel{min-height:376px}',
   '}'].join('\n');

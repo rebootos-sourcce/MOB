@@ -537,12 +537,19 @@ body{font-weight:450}
   else (function step(){ if(lock!==me)return; var t=(performance.now()-me.t0)/1000; if(t>=LOCK_END){ lockOff(); return; } seek(t); me.raf=requestAnimationFrame(step); })();
   return true; }
  var chimes=0;
- var leaving=null;
+ var leaving=null,dialTop=null;
+ function dialNow(){ return document.querySelector('#qz3 .qz3-pane:not([hidden]) > .qz3-dial'); }
  function show(pane){ if(pane!=='ask')lockOff(); var was=st.on; st.on=pane;
   if(leaving){ leaving.onfinish=null; leaving.cancel(); leaving=null; }
-  var swap=function(){ ['open','ask','pause','show','safe','end'].forEach(function(p){ $('qz3-'+p).hidden=(p!==st.on); });
-   /* the words and the controls arrive. Her circle does not fade or move,
-      except back from a clip */
+  var swap=function(){ var q=dialNow(); if(q)dialTop=q.getBoundingClientRect().top;
+   ['open','ask','pause','show','safe','end'].forEach(function(p){ $('qz3-'+p).hidden=(p!==st.on); });
+   /* the ending gives her foot room, so her circle stands higher there: it
+      travels up from where the questions held it. It used to jump */
+   var d=dialNow();
+   if(pane==='end'&&was!=='end'&&dialTop!==null&&d&&d.animate&&!calm()){ var dy=dialTop-d.getBoundingClientRect().top;
+    if(Math.abs(dy)>1)d.animate([{transform:'translateY('+dy+'px)'},{transform:'none'}],{duration:700,easing:'cubic-bezier(.45,0,.2,1)'}); }
+   /* the words and the controls arrive. Her circle does not fade, except back
+      from a clip, and moves only into the ending */
    if(was!==pane&&pane!=='safe')[].forEach.call($('qz3-'+pane).children,function(e){ if(was==='show'||!e.classList.contains('qz3-dial'))comeIn(e); }); };
   face(pane); talk();
   /* to a clip: she and the numbers fade out where they stand, then it arrives */
