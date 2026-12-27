@@ -131,11 +131,23 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
      me?" It came after a yes to a place CQ named for him; it comes now after a feeling he named himself. */
   const rowNow = () => p.evaluate(() => { const r = SRC_CHAT[SRC_CHAT.length - 1]; return r && r.w === 'src' ? { key: r.key, q: r.q, ids: r.ids } : null; });
   const line = async t => { await p.evaluate(t => { SRC_CDRAFT = t; srcChatSend(); }, t); await p.waitForTimeout(700); return rowNow(); };
-  const TALK = ['My boss shouted at me today.', 'I was furious with him.', 'I am still angry and I keep replaying it.', 'He walks past my desk every day.', 'He did it again on Friday.'];
+  const TALK = ['My boss shouted at me today.', 'I was furious with him.', 'Yes. I am still angry and I keep replaying it.', 'He walks past my desk every day.', 'He did it again on Friday.'];
   /* offered only after two answered questions, on a line that names no new feeling */
-  const fit = async id => { await own(id); let r = null; for (let i = 0; i < TALK.length; i++) { reply = i < 2 ? 'What stands out to you in that?' : 'That took a lot out of you.'; await turn(TALK[i]); r = await rowNow(); if (r && /^offer\|/.test(r.key)) break; } return r; };
+  const fit = async id => { await own(id); let r = null; for (let i = 0; i < TALK.length; i++) { reply = i === 1 ? 'Is that it, or is a thread missing?' : i < 2 ? 'What stands out to you in that?' : 'That took a lot out of you.'; await turn(TALK[i]); r = await rowNow(); if (r && /^offer\|/.test(r.key)) break; } return r; };
   const clip = () => p.evaluate(() => { stSrcSpeak = function () { return false; }; REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, 10); });
   await clip();
+
+  g('OFFER · held while SeaQ is still pulling threads, 27 December');
+  {
+    await own('mine'); const seen = [], was = sent.length;
+    const LINES = ['What is down there for you?', 'What would the water do?', 'And under that pull?'];
+    const talk = ['Let us talk about deep water.', 'I am scared of it.', 'Being pulled under.'];
+    for (let i = 0; i < talk.length; i++) { reply = LINES[i]; await turn(talk[i]); seen.push(((await rowNow()) || {}).q); }
+    ok(!seen.some(q => /Release it\?$/.test(q || '')) && sent.length >= was + 3, 'the charged word reaches the model, with no offer: ' + JSON.stringify([seen, sent.length - was]));
+    const asked = await hub('release it');
+    ok(asked && /\S/.test(asked.line) && LINES.indexOf(asked.line) < 0, 'and asking for a release is still honored: ' + JSON.stringify(asked && asked.line));
+    await hub('no');
+  }
 
   g('OFFER · Release it?, once, for the pattern CQ named');
   {
