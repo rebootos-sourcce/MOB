@@ -2452,7 +2452,7 @@ var UNPACK_BASE = {
 'release line': 'A release line is one spoken line of a release, aimed at one address, to lower the charge held there.',
 'truth line': 'A truth line is one spoken line that puts the opposite quality in at the address, where the limit was.',
 'evidence': 'Evidence is something noticed or measured after a practice that backs a pattern up or goes against it.',
-'gift:pattern': 'A pattern is one line you have not said before.',
+'gift:pattern': 'A pattern is a reaction you keep having.',
 'client:confirmed': 'Confirmed means the client said yes, this pattern is theirs, or chose a practice to work on it.',
 'client:unanswered': 'Unanswered means the instrument suggested this pattern or a practice for it, and the client has not said yes or no.',
 'client:declined': 'Declined means the client turned down a practice the instrument suggested, and the record keeps that.',
