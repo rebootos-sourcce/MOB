@@ -219,6 +219,14 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
   return o;});
  ok(OWN.own&&OWN.inRail&&OWN.rec==='dignity'&&OWN.back==='dignity'&&OWN.figText,'MODES: on the person\'s own profile a value typed in the rail is saved, shown back in the rail and drawn on the figure, '+JSON.stringify(OWN));
  ok(OWN.lineField&&OWN.side==='["I answer the phone on my terms"]'&&OWN.sideSel==='s:family','MODES: a side tab in the rail turns the fields to that side and selects it on the drawing, and its line saves, '+JSON.stringify([OWN.side,OWN.sideSel]));
+ /* a long value was cut in the rail's one line box; it takes a second line */
+ const LONG=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
+  loadP(0); AV.sub='purpose'; AV.sig=''; setTab(TAB.INTAKE); renderAvatar(); await w(600);
+  const q=()=>document.querySelector('#avrail>.avr-bnd [data-avpv="ego"][data-i="0"]');
+  q().value='a studio that keeps its people'; q().dispatchEvent(new Event('change')); await w(500);
+  const f=q(), o={v:f.value,h:f.clientHeight,sh:f.scrollHeight,sw:f.scrollWidth,cw:f.clientWidth};
+  loadP(1); AV.sub='purpose'; AV.sig=''; renderAvatar(); await w(500); return o;});
+ ok(LONG.v==='a studio that keeps its people'&&LONG.sh<=LONG.h+1&&LONG.sw<=LONG.cw+1,'MODES: a long value shows whole in its box, '+JSON.stringify(LONG));
  await wait(300);
  /* the fourteen parts */
  const PARTS=['up','dn','cu0','cu1','cu2','cd0','cd1','cd2','s:alone','s:partner','s:friends','s:coworkers','s:community','s:family'];
