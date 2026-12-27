@@ -1,6 +1,6 @@
 {
   "about": [
-    "New 27 December: meditation 160, tests/meditation.js, Meditative journeys under Play (owner). Read off a green local run; trunk has no such page.",
+    "New 27 December: meditation 176, tests/meditation.js, Meditative journeys under Play (owner). Read off a green local run; trunk has no such page.",
     "New 26 December: meter 89, tests/meter.js, the app's half of the dashboard counts, shipped switched off (ui/meter.js). Red on the build before. Read off a green local run.",
     "New 26 December: refine 39, tests/refine.js, Refine CQ as a talk (owner). Red on the build before the change. Read off a green local run.",
     "frontpage 149 to 221, the Analytics tiles filled to their printed percent (owner, 26 December).",
@@ -681,7 +681,7 @@
     "insight2": 37,
     "fieldnight": 78,
     "frontpage": 221,
-    "meditation": 160,
+    "meditation": 176,
     "affirm": 74,
     "exampleprofiles": 334,
     "psychepanel": 65,

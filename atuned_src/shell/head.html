@@ -14927,7 +14927,25 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-pick em{font-style:normal;font-size:13px}
 .med-pick[aria-pressed="true"]{border-color:#FFFFFF;background:#40454C;color:#FFFFFF}
 .med-pick.med-seat[aria-pressed="true"]{border-color:var(--c);color:var(--c)}
-.med-makev .med-arc{min-height:90px}
+.med-makev .med-arc{min-height:110px;max-height:200px}
+.med-left{position:absolute;right:0;bottom:-22px;font:600 13px var(--num,inherit);color:#A9ADB3}
+.med-makev .med-mbox{gap:20px;padding-top:0}
+.med-makev .med-mrow{width:100%;gap:12px}
+.med-makev .med-seats{gap:clamp(6px,2.4vw,28px);flex-wrap:nowrap}
+.med-makev .med-seat{width:56px;height:56px;border-radius:50%;border-color:var(--c);color:var(--c)}
+.med-makev .med-seat[aria-pressed="true"]{background:var(--c);color:#1B1714}
+.med-five{flex-wrap:nowrap;justify-content:center}
+.med-orbp{width:92px;gap:8px}
+.med-orbp i{width:56px;height:56px;border-radius:50%;border:1px solid #6B7178;display:flex;align-items:center;justify-content:center;color:#F2F0EC}
+.med-orbp em{font-style:normal;font-size:13px;font-weight:600;color:#A9ADB3}
+.med-orbp[aria-pressed="true"] i{background:#FFFFFF;border-color:#FFFFFF;color:#1B1714}
+.med-orbp[aria-pressed="true"] em{color:#FFFFFF}
+.med-arclen{column-gap:48px}
+.med-makev .med-word[aria-pressed="true"]{background:#FFFFFF;color:#1B1714}
+.med-arclen .med-mrow{width:auto}
+.med-arclen .med-len{padding:0}
+.med-arclen .med-ln{border-color:#5A6068}
+.med-arclen .med-ln[aria-pressed="true"]{background:#FFFFFF;border-color:#FFFFFF;color:#1B1714}
 .med-seg{display:none}
 .med-attv .med-picks{display:none}
 .med-phs{display:flex;gap:40px;justify-content:center;flex:none}
@@ -14950,7 +14968,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-more{position:absolute;left:12px;right:12px;bottom:112px;z-index:4;background:#2C3137;border:1px solid #4A5058;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .med-cred{align-self:center;color:#A9ADB3;font-size:13px;min-height:28px;display:flex;align-items:center}
 .med-yours-ph{display:none}
-.med-playv,.med-askv,.med-makev{padding-top:60px}
+.med-playv,.med-askv{padding-top:60px}
 @media (min-width:721px){
  .med-lab{display:flex;gap:10px;align-items:baseline}
  .med-lab .med-arcg{margin-left:auto;align-self:center}
@@ -15019,9 +15037,17 @@ body.tab-journey #medrail{display:block}
  .med-room{container-type:normal;min-height:0;flex:none}
  .med-circle{width:min(300px,100%);height:auto;aspect-ratio:1}
  .med-snd{width:46px;height:46px}
- .med-playv,.med-askv,.med-makev{padding-top:56px}
- .med-makev .med-mrow{gap:6px}
- .med-makev .med-seat{width:40px;height:40px;min-width:40px}
+ .med-playv,.med-askv{padding-top:56px}
+ .med-makev{padding:12px 10px 10px;gap:8px}
+ .med-makev .med-arc{min-height:92px;max-height:96px;padding:16px 16px 20px}
+ .med-makev .med-mbox{gap:12px}
+ .med-makev .med-mrow{gap:4px}
+ .med-makev .med-seat{width:44px;height:44px;min-width:44px}
+ .med-orbp{width:64px;gap:4px}
+ .med-orbp i{width:44px;height:44px}
+ .med-makev .med-len{gap:10px}
+ .med-playv .med-ctl{gap:8px}
+ .med-playv .med-rd{width:44px;height:44px}
  .med-attv>.med-tr{top:78px}
  body.tab-journey #medrail{display:none!important}
  body.tab-journey #lpanel{display:none!important}
