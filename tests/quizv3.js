@@ -150,7 +150,8 @@ const DIST = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || 
     ok(one((it, i) => i < 4 ? 9 : null).join() === S.NONE && E.qzLight([]).join() === S.NONE, 'few answers say so and no more');
     const hi = one((it, i) => good(it, i === 2 ? 9 : 6)); ok(hi.length === 1 && hi[0] === E.QZ_LIGHT[L[2].nm][0], 'nothing low, so only the strong one: ' + hi);
     const lines = [].concat(...Object.values(E.QZ_LIGHT));
-    ok(Object.keys(E.QZ_LIGHT).join() === L.map(x => x.nm).join() && lines.every(t => /^You said /.test(t)) && new Set(lines).size === 42, 'two fixed lines a law, 42 in all');
+    ok(Object.keys(E.QZ_LIGHT).join() === L.map(x => x.nm).join() && lines.every(t => /^(When|After) [^.]+, (you|your phone) [^.]+\.$/.test(t) && !/\bnot\b|n't|never/i.test(t)) && new Set(lines).size === 42, 'two fixed lines a law, 42 in all, each the scene and the answer with no negative to unpick');
+    ok(/lie awake/.test(E.QZ_LIGHT.Detachment[1]) && /usually skip it/.test(E.QZ_LIGHT['Non-Harm'][1]), 'a reversed law says back the thing that was asked about');
     ok(E.qzFromQuiz(reads(() => 5)) && !E.qzFromQuiz([{ round: null }]) && !E.qzFromQuiz([]), 'only the spoken quiz counts as from the quiz'); }
 
   console.log('\n--- the three shows ---');

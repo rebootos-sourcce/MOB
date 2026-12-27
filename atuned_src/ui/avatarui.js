@@ -1917,7 +1917,7 @@ var AV_CSS=[
  '#avbody .avs-fighalf{position:relative}',
  '.avbg{position:absolute;inset:0;pointer-events:none;z-index:3}',
  '.avbg-l{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;opacity:.24}',
- '.avbg-b{position:absolute;pointer-events:auto;display:grid;place-items:center;padding:0;border:1.5px solid transparent;border-radius:50%;background:transparent;cursor:pointer;--edge-2:rgba(239,237,232,.2)}',
+ '.avbg-b{position:absolute;pointer-events:auto;display:grid;place-items:center;padding:0;border:1.5px solid transparent;border-radius:50%;background:transparent;cursor:pointer;--edge-2:rgba(239,237,232,.37)}',
  '.avbg-b[data-state="earned"]{border-color:var(--c)}',
  '.avbg-b[aria-pressed="true"]{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 40%,transparent)}',
  '.avbg-b:focus-visible{outline:2px solid #EFEDE8;outline-offset:2px}',

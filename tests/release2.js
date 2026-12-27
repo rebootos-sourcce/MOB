@@ -45,7 +45,7 @@ const GSEL=['.rel-word','.rel-rail','#relbook','#relx','#relfoot button','.rel-h
  '.rel-rd li:nth-child(1)','.rel-rd li:nth-child(2)','.rel-rd li:nth-child(3)','.rel-rd li:nth-child(4)','.rel-wd',
  '.rel-prh','.rel-chips','#relrlrel .rel-ln:nth-child(1)','#relrlrel .rel-ln:nth-child(2)','#relrlref .rel-ln:nth-child(1)','#relrlref .rel-ln:nth-child(2)',
  '#relrlrel .rel-rh b','#relft .rel-pd','#relpause','#relel','.rel-cr-i[data-d="0"] .rel-cr-f','.rel-addr',
- '.rel-cl','.rel-sd','.rel-hero','.rel-hope','.rel-relh','.rel-relr:nth-child(2)','.rel-relr:nth-child(3)','.rel-relr:nth-child(4)','.rel-baseh','.rel-basev div:nth-child(1)','.rel-basev div:nth-child(3)'];
+ '.rel-cl','.rel-sd','.rel-hero','.rel-relh','.rel-relr:nth-child(2)','.rel-relr:nth-child(3)','.rel-relr:nth-child(4)','.rel-baseh','.rel-basev div:nth-child(1)','.rel-basev div:nth-child(3)'];
 const LINES=['Find a place calm and quiet.',
  'Keep your awareness inside your body to feel what your body\u2019s telling you.',
  'Say each line lightly or think it through, but follow along.',
@@ -187,7 +187,7 @@ const LINES=['Find a place calm and quiet.',
    said:RUN.tally&&(RUN.tally.said+RUN.tally.put),rows:[].slice.call(document.querySelectorAll('#rel .rel-relr .rel-relnm')).map(function(e){return e.textContent;}),log:RUN.log.map(function(x){return x.name;}),
    base:[].slice.call(document.querySelectorAll('#rel .rel-basev b')).map(function(e){return e.textContent;}),cq:[RUN.cq0,compute().CQ,compute().answered]}));
   ok(r8.hero==='Congratulations! You released '+r8.said+' lines.'&&r8.said>0&&r8.said<=100,'Results: "Congratulations! You released N lines.", N read off the run and never past a hundred (a full run reads 100, section 1): '+JSON.stringify([r8.hero,r8.said]));
-  ok(r8.hope==='We hope you feel lighter and brighter today!','and "We hope you feel lighter and brighter today!": '+r8.hope);
+  ok(!r8.hope,'and no line of hope, out since 27 December: '+r8.hope);
   ok(r8.rows.length>0&&JSON.stringify(r8.rows)===JSON.stringify(r8.log),'what was released, one row an address, each ticked: '+JSON.stringify(r8.rows));
   ok(!r8.cq[2]||(r8.base.length===2&&r8.base[0]===r8.cq[0].toFixed(2)&&r8.base[1]===r8.cq[1].toFixed(2)),'the baseline CQ, before and after, off the record: '+JSON.stringify([r8.base,r8.cq]));
   ok(!/example profile|example/i.test(seen.results.txt.split('\n').slice(0,40).join(' ')),'and no example profile note');
@@ -246,9 +246,9 @@ const LINES=['Find a place calm and quiet.',
    chk(k,'#relft .rel-pd',[339,524,120,120]); chk(k,'#relpause',[367,552,64,64]);
    chk(k,'.rel-cr-i[data-d="0"] .rel-cr-f',[667,342,48,48]);});
   chk('rest','.rel-cl',[null,104,null,64]); chk('rest','.rel-sd',[275,286,248,248]);
-  chk('results','.rel-hero',[null,144,null,38]); chk('results','.rel-hope',[null,192,null,24]); chk('results','.rel-relh',[null,250,null,14]);
-  [274,330,386].forEach((y,i)=>chk('results3','.rel-relr:nth-child('+(i+2)+')',[199,y,400,52]));
-  chk('results3','.rel-baseh',[null,470,null,14]); chk('results3','.rel-basev div:nth-child(1)',[240,496,120,50]); chk('results3','.rel-basev div:nth-child(3)',[438,496,120,50]);
+  chk('results','.rel-hero',[null,144,null,38]); /* CHANGED 27 December: the line of hope is out, so what stood under it is 34 higher */ chk('results','.rel-relh',[null,216,null,14]);
+  [240,296,352].forEach((y,i)=>chk('results3','.rel-relr:nth-child('+(i+2)+')',[199,y,400,52]));
+  chk('results3','.rel-baseh',[null,436,null,14]); chk('results3','.rel-basev div:nth-child(1)',[240,462,120,50]); chk('results3','.rel-basev div:nth-child(3)',[438,462,120,50]);
 
   /* 13 and 14. the old full screen is gone, the scrim holds the window, and the pop-up shuts on its cross and on Escape */
   await ev(page,()=>{if(RUN.open)relClose();}); await open(one,0);

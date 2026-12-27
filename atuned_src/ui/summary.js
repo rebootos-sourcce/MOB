@@ -306,7 +306,7 @@ function sumStep(f,reads){
  var at=reads.reduce(function(a,x){return x.at&&(!a||x.at<a)?x.at:a;},'');
  var done=CURP.id&&rcptOf(CURP.id).some(function(x){return x.t>=at;});
  var told=((CURP.story&&CURP.story.entries)||[]).some(function(x){return x.t>=at;});
- var hard=f.first?'time this was hard: '+esc(QZ_ING[f.first]):'thing that bothered you this week';
+ var hard=f.first?esc(QZ_ING[f.first]):'thing that bothered you this week';
  if(done){SUM_DO={go:'story',lab:'Tell SeaQ'};
   return '<b>First step done.</b> You let something go. Next, tell SeaQ about another '+hard+'.';}
  if(told){SUM_DO={go:'quick',lab:'Quick release'};

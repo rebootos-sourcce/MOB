@@ -313,9 +313,10 @@ function setTab(i){
     example left there would stand beside the Field as the person's own.
     ui/practitioner.js pracLeave empties both. */
  if(S.tab===TAB.PRACTITIONER&&i!==TAB.PRACTITIONER&&typeof pracLeave==='function')pracLeave();
- /* a journey or a training ends with its page (medLeave, ui/meditation.js) */
+ /* a training ends with its page and a journey plays on (medLeave,
+    ui/meditation.js) */
  if(S.tab===TAB.JOURNEY&&i!==TAB.JOURNEY&&typeof medLeave==='function')medLeave();
- if(S.tab===TAB.COMPASS&&i!==TAB.COMPASS&&typeof csAdvOff==='function')csAdvOff();
+ if(S.tab===TAB.COMPASS&&i!==TAB.COMPASS&&typeof csAdvOff==='function')csAdvOff(true);
  /* one asked for on SeaQ's page plays there; going anywhere but its own page ends it */
  if(S.tab===TABREAL(TAB.STORY)&&i!==S.tab&&i!==TAB.JOURNEY&&typeof MEDP!=='undefined'&&MEDP.on&&MEDP.spec&&MEDP.spec.voice)medStop();
  /* SeaQ's opened choices belong to the screen they were opened on */
@@ -1355,6 +1356,14 @@ function recordLinkInflate(bytes){
 var RECORD_LINK_LANDED=false;
 /* a quiz's record arrived with nobody signed in: the card behind it makes an account */
 var RECORD_LINK_JOIN=false;
+/* AND IT IS STILL THAT CARD WHEN THEY COME BACK, 27 December. Found walking the live site: closed at the form and
+   opened again it was a Log in form, asking for a password nobody had made yet. Kept in this browser until a sign
+   in or a sign up lands (recordJoinDone) */
+var RECORD_JOIN_KEY='source.join';
+function recordJoinHeld(){
+ try{ return typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&STORE.get(RECORD_JOIN_KEY)==='1'
+  &&!!CURP&&!compute().unread; }catch(e){ return false; }}
+function recordJoinDone(){try{ if(STORE.get(RECORD_JOIN_KEY))STORE.set(RECORD_JOIN_KEY,''); }catch(e){}}
 /* THE QUIZ, WHEN THE LINK WAS NOT THE DOOR, 25 December. Walked: finish the
    quiz, open the app from anywhere but its own button, make an account, and the
    app read "Not read yet" and "63 questions left" to a person who had answered
@@ -1431,7 +1440,8 @@ function recordLinkBoot(){
      impSay call above and the invariant recordPlanTail's own comment
      states. tests/recordlink.js's exact-text check caught it. */
   var held=typeof authSession==='function'&&authSession();
-  if(!held){ RECORD_LINK_JOIN=true; if(typeof loginRedraw==='function')loginRedraw(); }
+  if(!held){ RECORD_LINK_JOIN=true; try{ STORE.set(RECORD_JOIN_KEY,'1'); }catch(e){}
+   if(typeof loginRedraw==='function')loginRedraw(); }
   /* the import reset the plan to Free, so a signed in person's plan is read again at once. It was read by
      recordPlanTail, which left with the old wording of the line below, 26 December */
   else if(typeof authPlanRead==='function')authPlanRead();

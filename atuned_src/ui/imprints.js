@@ -405,6 +405,11 @@ function impSeedPicks(){
  if(typeof stFound==='function'){var fd=stFound(); if(fd.length&&(fd!==STV.lastFound||STV.lastOpen===true))return;}
  STV.impSeedFor=CURP;
  if(Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))return;
+ /* ONCE THEY HAVE RELEASED, NOTHING IS PUT THERE FOR THEM, 27 December. Found walking the live site: a
+    person released their boss story, came back, and Release listed Entitlement, Denial Of Light and Doubt Of
+    God. The seed was refilling the plate the run had just emptied. What is left there now is what they chose
+    and did not run, or what their own words name (mjFeed). A worked example still shows its three */
+ if(!showOnly(CURP)&&CURP.meter&&(CURP.meter.unique||[]).length)return;
  if(typeof relQueueOf!=='function')return;
  relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});
  STV.seedKey=mjPickKey();}
@@ -481,7 +486,12 @@ function impRender(){
     disagree. Set here and not in a separate reader so one render is the one
     writer, same discipline as stVaultCount is its own. */
  var bn=document.getElementById('stbn');
- if(bn){var heldAll=live.filter(function(n){return n.sq>=4;}).length; bn.textContent=heldAll?String(heldAll):'–';}
+ if(bn){var heldAll=live.filter(function(n){return n.sq>=4;}).length;
+  /* IT AGREES WITH THE BUTTON THAT SAYS "IN YOUR BANK", 27 December. A first story leaves every address under
+     the line, so the button said the story was in the bank and this row, beside it, said nothing was. With
+     nothing over the line it counts what that story put there, the ones the bank shows (impLive) */
+  if(!heldAll&&CURP&&CURP.story&&(CURP.story.entries||[]).length)heldAll=live.filter(function(n){return n.sq>0;}).length;
+  bn.textContent=heldAll?String(heldAll):'–';}
  /* THE PANEL WAS COUNTING THE CURE AS THE DISEASE.
 
     `impLive` returns everything at or above the line on EITHER side: sq is
@@ -601,8 +611,13 @@ function impRender(){
      pattern has a receipt newer than its sentence is a ring with a tick. */
   var plan=impStoryPlan(ents), tn=0, rcs=CURP&&!showOnly()?rcptOf(CURP.id,false):[];
   var relOf=function(n,t){return rcs.some(function(r){return Date.parse(r.t)>=Date.parse(t)&&(r.addr||[]).indexOf(n.i)>=0;});};
+  /* AN OLDER STORY SAYS ITS DAY, 27 December. The page is headed Today, and the next morning yesterday's
+     story stood under that heading with nothing to say it was yesterday's */
+  var said='Today';
   plan.forEach(function(g){
    nG++;
+   var day=j3When(g.t)||said;
+   if(day!==said){said=day; h+='<p class="j3-day ip-day">'+esc(day)+'</p>';}
    h+='<p class="ip-sh" data-say="reading">'+impSayHtml(g.row)+'</p><div class="ip-cloud">';
    g.pick.forEach(function(n){
     var on=!!IMP_PICK[n.i], pn=impPlain(n.k), rel=relOf(n,g.t);

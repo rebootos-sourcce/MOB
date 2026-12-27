@@ -185,10 +185,14 @@ const booted=async p=>{try{await p.waitForFunction(
   /* the merged page opens with the schedule unrolled (mjMerge, ui/discovermerge.js) */
   ok(idle.open==='1'&&idle.panel,T+'Schedule ritual is open on the merged page');
   await pg.click('#strschb'); await pg.waitForTimeout(250);
-  ok(idle.sch&&idle.hd&&idle.sch.b<=idle.hr.t+1&&idle.hr.b<=idle.hd.t&&idle.set.t>idle.hd.b,T+'Schedule, a hairline, then Release, then the settings box: '+JSON.stringify([idle.sch&&idle.sch.t,idle.hd&&idle.hd.t,idle.set&&idle.set.t]));
+  /* 27 December: on the merged page the schedule is a card of its own under Release (mjSchedPlace, ui/discovermerge.js) */
+  ok(idle.sch&&idle.plate&&idle.sch.t>=idle.plate.b-1&&!idle.hr&&idle.hd&&idle.set&&idle.set.t>idle.hd.b&&idle.go.t>=idle.set.b-1,T+'Release, its settings box and its button, then Schedule in a card under them: '+JSON.stringify([idle.hd&&idle.hd.t,idle.set&&idle.set.t,idle.go&&idle.go.t,idle.plate&&idle.plate.b,idle.sch&&idle.sch.t]));
   await pg.click('#strschb'); await pg.waitForTimeout(250);
   const op=await pg.evaluate(()=>({open:document.getElementById('strsch').dataset.open,days:document.querySelectorAll('.r11-day').length,time:!!document.getElementById('strstime')}));
   ok(op.open==='1'&&op.days===7&&op.time,T+'pressing it unrolls a day and a time: '+JSON.stringify(op));
+  const se=await pg.evaluate(()=>{const b=s=>[...document.querySelectorAll(s)].map(e=>e.getBoundingClientRect()), d=b('#mjsched .r11-day'), t=b('#strstime')[0], g=b('#strun, #strshow')[0];
+   return {l:[d[0].left,t.left,g.left].map(Math.round),r:[d[d.length-1].right,t.right,g.right].map(Math.round)};});
+  ok([se.l,se.r].every(a=>Math.max(...a)-Math.min(...a)<=1),T+'its days and time share both edges with Release now: '+se.l+' | '+se.r);
   await pg.click('#strschb'); await pg.waitForTimeout(250);
   ok(await pg.evaluate(()=>document.getElementById('strsch').dataset.open==='0'&&!document.querySelector('.r11-schp')),T+'and a second press rolls it up again');
 
@@ -198,15 +202,16 @@ const booted=async p=>{try{await p.waitForFunction(
    const plate=document.getElementById('strel').getBoundingClientRect();
    const cs=[...document.querySelectorAll('#strel .st-rq')].map(e=>{const b=e.getBoundingClientRect(), x=e.querySelector('.r11-x'), pt=e.querySelector('.r11-pt'), sd=e.querySelector('.r11-sd');
     return {l:b.left,r:b.right,h:b.height,bg:getComputedStyle(e).backgroundColor,pt:pt&&pt.textContent,x:x&&getComputedStyle(x).borderTopColor,xw:x&&getComputedStyle(x).borderTopLeftRadius,sd:sd&&getComputedStyle(sd).backgroundColor,nm:e.querySelector('.st-rq-lb').textContent};});
-   const set=document.querySelector('.r11-set').getBoundingClientRect(), sch=document.getElementById('strsch').getBoundingClientRect(), go=(document.getElementById('strun')||document.getElementById('strshow')).getBoundingClientRect();
+   const set=document.querySelector('.r11-set').getBoundingClientRect(), card=document.getElementById('mjsched').getBoundingClientRect(), go=(document.getElementById('strun')||document.getElementById('strshow')).getBoundingClientRect();
    const cnt=document.querySelector('.r11-cnt'), n=cs.length;
-   return {cs,edges:[sch.left,set.left,go.left,...cs.map(c=>c.l)].map(Math.round),redges:[sch.right,set.right,go.right,...cs.map(c=>c.r)].map(Math.round),
-    cnt:cnt&&cnt.textContent.trim(),arcs:cnt?cnt.querySelectorAll('svg circle').length:0,want:relDoseFor?Math.round(100/Math.max(1,n)):0,plate:[plate.left,plate.right]};});
+   return {cs,edges:[set.left,go.left,...cs.map(c=>c.l)].map(Math.round),redges:[set.right,go.right,...cs.map(c=>c.r)].map(Math.round),
+    cnt:cnt&&cnt.textContent.trim(),arcs:cnt?cnt.querySelectorAll('svg circle').length:0,want:relDoseFor?Math.round(100/Math.max(1,n)):0,plate:[plate.left,plate.right],card:[card.left,card.right]};});
   ok(cards.cs.length===3&&cards.cs.every(c=>c.bg==='rgb(255, 255, 255)'&&Math.round(c.h)===52),T+'each pick is a white card 52 high: '+JSON.stringify(cards.cs.map(c=>[c.nm,c.bg,c.h])));
   ok(cards.cs.every(c=>/^\d+$/.test(c.pt)&&+c.pt===cards.want),T+'each card carries its share of the count ('+cards.want+'): '+cards.cs.map(c=>c.pt));
   ok(cards.cs.every(c=>c.x==='rgb(209, 71, 67)'&&parseFloat(c.xw)>=12),T+'each card has the red-edged circle to take it out');
   ok(cards.cs.every(c=>c.sd&&c.sd!=='rgba(0, 0, 0, 0)'),T+'each card has its seat tile');
-  ok(new Set(cards.edges).size===1&&new Set(cards.redges).size===1,T+'the Schedule box, the cards, the settings and Release now share both edges: '+cards.edges+' | '+cards.redges);
+  ok(new Set(cards.edges).size===1&&new Set(cards.redges).size===1,T+'the cards, the settings and Release now share both edges: '+cards.edges+' | '+cards.redges);
+  ok(cards.card.every((x,i)=>Math.abs(x-cards.plate[i])<=1),T+'and the Schedule card is as wide as the Release panel above it: '+cards.card+' | '+cards.plate);
   ok(cards.cnt==='100'&&cards.arcs===4,T+'the pattern count is a mark (one arc a pick) and the number: '+cards.cnt+' '+cards.arcs);
 
   /* remove one with its circle: it leaves the release and stays in the bank */
@@ -253,13 +258,14 @@ const booted=async p=>{try{await p.waitForFunction(
    const sv=document.querySelector('#strel .r11-rings'), li=document.querySelector('#strel .st-rq-wrap'); li.classList.add('st-rq-av');
    const dash=getComputedStyle(li.querySelector('.r11-sd'),'::after').content;
    const tg=document.getElementById('strtone'), bg=getComputedStyle(tg).backgroundColor;
-   return {padL:cl[0].getBoundingClientRect().left-lb.left, padT:hb[0].top-lb.top, h:ip.clientHeight+'px', fs:ics.fontSize, fw:ics.fontWeight,
+   return {padL:cl[0].getBoundingClientRect().left-lb.left, today:document.querySelector('#j3host .j3-hd span').getBoundingClientRect().left-lb.left, padT:hb[0].top-document.getElementById('imp').getBoundingClientRect().top, h:ip.clientHeight+'px', fs:ics.fontSize, fw:ics.fontWeight,
     pitch:tops.length>1?tops[1]-tops[0]:0, hc:cb[0].top-(hb[0].top+hb[0].height), gap:hb[1].top-cb[0].bottom, rowGap:ics.gap,
     env:cs.getPropertyValue('--impenv').trim().slice(0,22), bgi:cs.backgroundImage.slice(0,20),
     rings:rg.length, rr:rg.map(c=>+c.getAttribute('r')), ro:rg.map(c=>+(+c.getAttribute('stroke-opacity')).toFixed(3)),
     rcol:rg[0]&&getComputedStyle(rg[0]).stroke, rz:sv&&getComputedStyle(sv).zIndex,
     dash, tone:CURP.ui.tone, tgOn:tg.getAttribute('aria-checked'), bg};});
-  ok(Math.abs(g.padL-36)<=1&&Math.abs(g.padT-32)<=1,T+'the bank holds its pills 36 in from the side and its first heading 32 down, as the comp does: '+g.padL+' and '+g.padT);
+  /* 27 December: the merged page puts Today and the bank in one room, 24 in for both, the first heading 20 under the bank's top */
+  ok(Math.abs(g.padL-24)<=1&&Math.abs(g.today-g.padL)<=1&&Math.abs(g.padT-20)<=1,T+'the bank holds its pills 24 in from the side, level with Today, and its first heading 20 down: '+g.padL+', '+g.today+' and '+g.padT);
   ok(g.h==='36px'&&g.fs==='15px'&&g.fw==='600'&&g.rowGap==='8px',T+'pills are 36 high, 15 at 600, 8 apart: '+[g.h,g.fs,g.fw,g.rowGap]);
   ok(g.pitch===44&&g.hc===10&&g.gap===22,T+'rows sit on a 44 pitch, 10 under a heading and 22 above the next, as the comp does: '+[g.pitch,g.hc,g.gap]);
   ok(/^url\("?data:image\/png/.test(g.env)&&/url/.test(g.bgi),T+'the room behind the bank is the Field\'s renderer drawn at the bank\'s size: '+g.env);
@@ -297,9 +303,10 @@ const booted=async p=>{try{await p.waitForFunction(
   await ph.waitForTimeout(1000); await ph.evaluate(()=>{setTab(TAB.IMPRINTS);}); await ph.waitForTimeout(1500);
   const q=await ph.evaluate(()=>{const r=s=>{const e=document.querySelector(s),b=e.getBoundingClientRect();return {l:b.left,r:b.right,t:b.top,w:b.width};};
    const go=document.getElementById('strun')||document.getElementById('strshow'); go.scrollIntoView(); const g=go.getBoundingClientRect();
-   return {L:r('#imprl'),C:r('#impsl'),R:r('#impsr'),sw:document.documentElement.scrollWidth,iw:innerWidth,go:{l:g.left,r:g.right,h:g.height}};});
-  ok(q.L.w<=q.iw&&q.C.w<=q.iw&&q.R.w<=q.iw&&q.C.l<=24&&q.R.l<=24,'390: the three columns stack in one column inside the screen: '+JSON.stringify([q.L,q.C,q.R]));
-  ok(q.L.t<q.C.t&&q.C.t<q.R.t&&q.sw<=q.iw,'390: rail, then bank, then Release, with no sideways scroll: '+q.sw+' of '+q.iw);
+   return {L:r('#j3host'),C:r('#strel'),R:r('#imp'),sw:document.documentElement.scrollWidth,iw:innerWidth,go:{l:g.left,r:g.right,h:g.height}};});
+  ok([q.L,q.C,q.R].every(x=>x.w>200&&x.w<=q.iw&&x.l<=40&&x.r<=q.iw),'390: today, release and the bank stack in one column inside the screen: '+JSON.stringify([q.L,q.C,q.R]));
+  /* the merged page's phone order, ui/discovermerge.js: SeaQ, today, release, then the filters and the bank */
+  ok(q.L.t<q.C.t&&q.C.t<q.R.t&&q.sw<=q.iw,'390: today, then Release, then the bank, with no sideways scroll: '+[q.L.t,q.C.t,q.R.t]+', '+q.sw+' of '+q.iw);
   ok(q.go.l>=0&&q.go.r<=q.iw&&q.go.h>=40,'390: Release now is on the screen and a full touch size: '+JSON.stringify(q.go));
   await ph.close();
  }

@@ -423,10 +423,11 @@ function medStart(spec,len){
  medClaim(); medStop(true); if(typeof medAudioShut==='function')medAudioShut();
  MEDP.ac=ac; MEDP.spec=spec; MEDP.plan=medPlan(spec,len,medOrderNow());
  MEDP.on=true; MEDP.paused=false; MEDP.pos=0; MEDP.ch=-1;
+ MEDP.pid=typeof CURP!=='undefined'&&CURP&&CURP.id;
  sndLook().then(function(on){if(on)medRebuild();});
  medBuild(0); medLayerLoad();
  MEDP.timer=setInterval(medTick,400); medTick();
- clearInterval(MEDP.ear); MEDP.ear=setInterval(medDuck,100); medDuck();
+ clearInterval(MEDP.ear); MEDP.ear=setInterval(function(){medDuck(); if(typeof medFloat==='function')medFloat();},100); medDuck();
  medRemember(spec);
  if(typeof medAudioMark==='function')medAudioMark();
  if(typeof kaTouch==='function')kaTouch();
@@ -448,6 +449,10 @@ function medDuck(){
   p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(low?MED_HEAR:1,t+(low?.15:1.2));});}
 function medTick(){
  if(!MEDP.on||MEDP.paused)return;
+ /* it is theirs: another person on this device does not inherit it. A release
+    has its own sound, so this waits while one runs */
+ if(MEDP.pid!==(typeof CURP!=='undefined'&&CURP&&CURP.id)){medStop(); return;}
+ if(typeof sfxRoomHeld==='function'&&sfxRoomHeld()){medPause(); return;}
  var p=medPos();
  /* it steps back while either of them is speaking */
  if((typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)||(typeof ST_LIVE!=='undefined'&&ST_LIVE))MEDP.g.dip(1,.35);
@@ -472,6 +477,7 @@ function medStop(quiet){
  if(MEDP.g)MEDP.g.stop();
  if(MEDP.on&&!quiet){try{speakStop();}catch(e){}}
  MEDP.g=null; MEDP.on=false; MEDP.paused=false; MEDP.pos=0;
+ if(typeof medFloat==='function')medFloat();
  if(typeof medAudioMark==='function')medAudioMark();}
 document.addEventListener('visibilitychange',function(){medTick();});
 /* A press that asks SeaQ or Listen to sound takes the speaker from us */

@@ -3264,8 +3264,8 @@ try{const nav=await page.evaluate(async()=>{
   out.searched={tab:S.tab===TAB.KNOW, q:(typeof KBX!=='undefined'&&KBX.sel===kbxFind('shame'))?'shame':KBX.sel, closed:!document.getElementById('srch').classList.contains('open')};
   setTab(TAB.FIELD); await wait();
   return out;});
- ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17,"ACHIEVE":18,"QUICK":19}',
-  /* 19, Quick, appended 20 December on his words, engine/core.js TAB; every integer before it is unmoved */
+ ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17,"ACHIEVE":18,"QUICK":19,"JOURNEY":20}',
+  /* 19, Quick, appended 20 December on his words, engine/core.js TAB; every integer before it is unmoved. 20, Meditative journeys, appended 26 December */
   'every identity integer holds its value, '+nav.tab);
  ok(JSON.stringify(nav.loopKeys)==='["discover","play","flow","embody"]'&&JSON.stringify(nav.shownKeys)===JSON.stringify(nav.loopKeys),
   'the first tier is discover, play, flow, embody, in his order, and with practitioner mode off those four are all the bar shows, '+JSON.stringify(nav.shownKeys));
@@ -3292,8 +3292,8 @@ try{const nav=await page.evaluate(async()=>{
     want the avatar left of the field, but I want it to start on the field"
     (engine/core.js, TABDEF). That Play still lands on the Field is held just
     below, in nav.first. */
- ok(nav.play==='Avatar,Field,Body,Compass / Avatar,Field,Body,Compass',
-  '22 December: Play reads Avatar, Field, Body, Compass, Energetics hidden since 21 December, in the engine and the bar alike, '+nav.play);
+ ok(nav.play==='Avatar,Field,Body,Compass,Meditative journeys / Avatar,Field,Body,Compass,Meditative journeys',
+  '22 December: Play reads Avatar, Field, Body, Compass, then Meditative journeys (26 December), Energetics hidden since 21 December, in the engine and the bar alike, '+nav.play);
  /* and Achievements last, 6 December (Compass and Achievements ca-20):
     every mark on it is a thing that happened, so it closes the section */
  ok(nav.embody==='Knowledge base,Summary,Intake,Analytics,Achievements / Knowledge base,Summary,Intake,Analytics,Achievements',
