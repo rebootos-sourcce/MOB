@@ -12,6 +12,7 @@
      size(w, h, k)           canvas pixels, and the air's share of them
      quality(n)              0 full, 1 and 2 lighter
      go(t)                   how far SeaQ has travelled into its seat, 0..1
+     centre(t)               how far down the film space SeaQ stands
      counts                  what the film draws: rings, ticks, dots
      free()                  give every GL resource back
    ============================================================ */
@@ -585,7 +586,7 @@ let LS=null;
  function restK(t,i){return i===0?seg(t,14.72,15.18,IO):seg(t,15.03+.09*(i-1),15.45+.09*(i-1),IO)}
  function rngS(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 
- return{render:draw,overlay,size,quality:n=>{QUAL=n},go:goK,
+ return{render:draw,overlay,size,quality:n=>{QUAL=n},go:goK,centre:t=>camera(t).cy,
   counts:{rings:state(12).R7.length,ticks:TICKS.length,dots:LOGO.d.length,laws:LAWS.slice(),addresses:ADDR.slice(),stars:STARS.length,seats:COL.slice()},
   free:()=>{const x=gl.getExtension('WEBGL_lose_context');VB=null;if(x)x.loseContext()}};
 }

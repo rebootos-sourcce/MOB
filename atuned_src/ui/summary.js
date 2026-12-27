@@ -627,7 +627,13 @@ function sumRender(){
  h.innerHTML='<div class="sum-wrap">'+(r.unread?sumUnread(r):sumFull(r))+'</div>';
  sumWire();
  /* the left rail's bars, off the same reading. A paint and never a write. */
- if(typeof sumStackPaint==='function')sumStackPaint(r);}
+ if(typeof sumStackPaint==='function')sumStackPaint(r);
+ /* the three parts of the 100 count and slide with the rest */
+ var fig=[];
+ [].forEach.call(h.querySelectorAll('.fmla:not([data-move])'),function(bar){
+  [].forEach.call(bar.querySelectorAll('.fmla-p'),function(p){var k=p.getAttribute('data-k'), b=p.querySelector('b'), s=bar.querySelector('.fmla-s.fmla-'+k);
+   fig.push({k:'v:'+k,el:b},{k:'w:'+k,el:s,p:'width',snap:!b||!/[0-9]/.test(b.textContent)});});});
+ figMove('sum',fig);}
 
 /* NOTHING READ YET IS ITS OWN PAGE.
 
