@@ -2345,7 +2345,9 @@ var AV_CSS=[
  '.avp-tri{fill:color-mix(in srgb,var(--c) 7%,transparent);stroke:var(--c);stroke-width:1.8;stroke-linejoin:round}',
  '.avp-cn{fill:var(--panel);stroke:var(--dim);stroke-width:1.6;stroke-dasharray:2.4 2.4}',
  '.avp-cn.lit{stroke:var(--c);stroke-width:2.6;stroke-dasharray:none}',
- '.avp-vl{font-size:12px;fill:var(--c);font-family:var(--sans);font-weight:500}',
+ '.avp-words{flex:0 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 32px;align-items:start;width:100%;max-width:480px;margin:0 auto;padding:0 8px;box-sizing:border-box}',
+ '.avp-w{display:flex;gap:8px;align-items:baseline;text-align:left;font-size:14px;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}',
+ '.avp-w::before{content:"";flex:0 0 8px;height:8px;border:2px solid var(--c);border-radius:50%;box-sizing:border-box}',
  '.avp-cl{font-size:12px;fill:var(--c);font-family:var(--sans);font-weight:600;letter-spacing:.02em}',
  '.avp-btw{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:3 4;fill:none}',
  '.avp-col{min-width:0;display:flex;flex-direction:column;gap:16px}',
@@ -2369,7 +2371,7 @@ var AV_CSS=[
  '.avp-say{margin:0;font-size:14px;color:var(--mid)}',
  '.avp-say b{color:var(--ink);font-weight:600;margin-right:4px}',
  '@media (max-width:1100px){.avp{height:auto}.avp-art{height:auto}.avp-fig{height:auto;max-width:520px}}',
- '@media (max-width:600px){.avi{justify-content:flex-start}.avi-ed{grid-template-columns:minmax(0,1fr)}.avp-sl{font-size:17px}.avp-vl{font-size:16px}}',
+ '@media (max-width:600px){.avi{justify-content:flex-start}.avi-ed{grid-template-columns:minmax(0,1fr)}.avp-sl{font-size:17px}}',
  '#avbody .avp{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;height:100%;padding:24px 0;box-sizing:border-box;text-align:center}',
  '#avbody .avp-art{flex:1 1 0;min-height:0;width:100%;height:auto;padding:0}#avbody .avp-fig{max-height:600px}',
  '#avbody .avp-disc{fill:#07080c}#avbody .avp-tick{stroke:#fff;stroke-opacity:.22;stroke-width:1.5}',
@@ -2378,7 +2380,7 @@ var AV_CSS=[
  '#avbody .avp-sl{font-size:23px;fill:#dfe4ee}#avbody .avp-side.on .avp-sl{fill:#fff}',
  '#avbody .avp-tri{fill:color-mix(in srgb,var(--c) 16%,transparent);stroke:color-mix(in srgb,var(--c) 78%,#fff);stroke-width:3}',
  '#avbody .avp-cn{fill:#07080c;stroke:#aab2c4;stroke-width:2;stroke-dasharray:none}#avbody .avp-cn.lit{fill:var(--c);stroke:#fff}',
- '#avbody .avp-cl{font:600 27px var(--sans);fill:#fff;pointer-events:none}#avbody .avp-vl{font-size:19px;fill:#fff;pointer-events:none}#avbody .avp-fz{pointer-events:none;opacity:.55}#avbody .avp-fz.full{opacity:1}',
+ '#avbody .avp-cl{font:600 27px var(--sans);fill:#fff;pointer-events:none}#avbody .avp-fz{pointer-events:none;opacity:.55}#avbody .avp-fz.full{opacity:1}',
  '#avbody .avp-tri{stroke-dasharray:1;animation:avpDraw 1.1s var(--m-ease-open) backwards}#avbody .avp-dn{animation-delay:.25s}@keyframes avpDraw{from{stroke-dashoffset:1}}',
  '@media (prefers-reduced-motion:reduce){#avbody .avp-tri{animation:none}}body.quiet #avbody .avp-tri{animation:none}',
  'body.tab-intake .stage:has(#avbody .avp){background:var(--bg,#fff)!important}','#avbody .avp-tri.on{stroke-width:6;fill:color-mix(in srgb,var(--c) 34%,transparent)}#avbody .avp-cg.on .avp-cn{stroke:#fff;stroke-width:5}','.avp-nm{margin:0;font-size:24px;font-weight:600}.avr-bnd .avp-h span,.avr-bnd .avp-say{display:none}',
@@ -3572,7 +3574,17 @@ var AVP_ANG={alone:-90, partner:-30, friends:30, family:90, coworkers:150, commu
 /* the two names he reads differently from the stored keys */
 var AVP_NM={alone:'Self',coworkers:'Work'};
 function avpNm(k){return AVP_NM[k]||PUR_SIDE_SAY[k].nm;}
-function avpShort(t,n){t=String(t||''); return t.length>n?t.slice(0,n-1)+'…':t;}
+/* THE SIX WORDS STAND UNDER THE DISC, WHOLE. They were written inside the star and cut at eleven letters ("a studio
+   t...", "money enou..."). The star has room for one short word a corner and a value runs to PUR_VAL_MAX, and on a phone
+   the disc is too small for even two lines, so they are two even columns that wrap: what you are here for on the left,
+   what the ego wants on the right, each marked in its triangle's colour */
+function avpWords(pu){
+ var cols=[['soul',seatCol('Crown'),'Higher purpose'],['ego',seatCol('Root'),'Ego\u2019s purpose']], h='';
+ var w=function(k,i){return String((pu[k]&&pu[k][i])||'').trim();};
+ for(var i=0;i<3;i++){ if(!w('soul',i)&&!w('ego',i))continue;
+  cols.forEach(function(c){var v=w(c[0],i);
+   h+=v?'<span class="avp-w" tabindex="0" style="--c:'+c[1]+'" data-tip="'+c[2]+'">'+esc(v)+'</span>':'<span></span>';});}
+ return h?'<div class="avp-words">'+h+'</div>':'';}
 function avpFigure(pu,part){
  var C=280, crown=seatCol('Crown'), root=seatCol('Root');
  var pt=function(r,d){var a=d*Math.PI/180; return [C+r*Math.cos(a), C+r*Math.sin(a)];};
@@ -3602,11 +3614,6 @@ function avpFigure(pu,part){
   return o;};
  s+='<circle cx="280" cy="280" r="86" fill="url(#avpfz)" class="avp-fz'+(purposeReady(pu)?' full':'')+'"/>';
  s+=tri(up,crown,'up','avp-up','Higher purpose')+tri(dn,root,'dn','avp-dn','Ego\u2019s purpose')+cns(up,crown,pu.soul||[],'cu',UPN)+cns(dn,root,pu.ego||[],'cd',DNN);
- var lab=function(q,v,dy){v=String(v||'').trim(); return v?'<text x="'+q[0]+'" y="'+(q[1]+dy)+'" text-anchor="middle" class="avp-vl">'+esc(avpShort(v,11))+'</text>':'';};
- var su=pu.soul||[], eg=pu.ego||[];
- /* the four side corners carry their words toward the middle: outward they ran into the side names, measured at 1440 on the
-    example, "money enough" lying across Partner and taking its press */
- s+=lab(up[0],su[0],-18)+lab(up[1],su[1],-18)+lab(up[2],su[2],-18)+lab(dn[0],eg[0],32)+lab(dn[1],eg[1],32)+lab(dn[2],eg[2],34);
  return s+'<text x="280" y="288" text-anchor="middle" class="avp-cl">Purpose</text></svg>';}
 /* ONE IDEA ON ITS OWN SHEET: a side's five terms, or one triangle's three words. The words came to the sheet because a phone
    no longer draws the rail's fields under the figure, and without it the six values had nowhere left to be typed. The name
@@ -3634,7 +3641,7 @@ function avpSheet(k){
  el.querySelector('.avps').focus({preventScroll:true});}
 function avPurposeHTML(){
  var pu=(CURP&&CURP.purpose)||purposeBlank(), own=avOwn();
- return '<section class="avp"><div class="avp-art">'+avpFigure(pu,AV.bpart||null)+'</div>'
+ return '<section class="avp"><div class="avp-art">'+avpFigure(pu,AV.bpart||null)+'</div>'+avpWords(pu)
   +'<h2 class="avp-nm">Your boundary</h2><p class="avp-one">A term is a rule you keep.</p>'
   +'<button type="button" class="avp-go" onclick="avpSheet(this.getAttribute(\'data-avk\')||AV.side||AVP_ORDER[0])">Add a term</button></section>';}
 /* THE FIELDS ARE THE LEFT RAIL'S IN BOUNDARY MODE, 22 December, owner ruling: Avatar modes. The same markup and the same

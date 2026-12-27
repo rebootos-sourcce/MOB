@@ -416,6 +416,13 @@ async function page(browser,W,H,o){
    await pg.evaluate(()=>document.activeElement.blur()); await pg.click('#paywall .fp-tap'); await pg.waitForTimeout(60);
    const t2=await pg.evaluate(()=>__pw.tip());
    ok(t2&&t2.on&&t2.text===then,tag+'and so does a press');
+   /* after some are used it says what is left, in the title and the middle of
+      the ring: it went on saying 100 */
+   const u=await pg.evaluate(()=>{ paywallClose(); const k=CURP.meter.unique, n=k.length, was=GIFT_N-n; for(let i=0;i<16;i++)k.push(meterKey(1,'Rtruth',i));
+     paywallOpen(null,null); const s=document.querySelector('#paywall .pw-sheet');
+     const o={left:was-16, title:s.querySelector('#pwt1').textContent, mid:s.querySelector('.fp-dial text').textContent, faint:s.querySelectorAll('.fp-dot.used').length, dim:getComputedStyle(s.querySelector('.fp-dot.used')||s).opacity};
+     paywallClose(); k.length=n; paywallOpen('hy',null); return o; });
+   ok(u.title===u.left+' patterns are yours'&&u.mid===String(u.left)&&u.faint===100-u.left&&+u.dim<.5,tag+'sixteen used, the sheet says the number left, '+JSON.stringify(u));
    /* one pick at a time, shown, and let go by a second press */
    const prs=()=>pg.evaluate(()=>[...document.querySelectorAll('#paywall [data-want]')].map(r=>r.getAttribute('aria-pressed')==='true'?1:0).join(''));
    await pg.click('#paywall [data-want="2"]'); const p1=await prs();

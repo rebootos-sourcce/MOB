@@ -115,7 +115,22 @@ function qzViews(p){
     24 December, which never joined the list, still counts on the load */
  var sc=iqScore(p);
  Object.keys(laws).forEach(function(nm){ p.laws[nm]=sc[nm]?sc[nm].score:laws[nm]; });
+ qzArchSeed(p);
  return p;}
+/* AND THE TWELVE ARCHETYPE ANSWERS SEED THE PICK, as the old quiz did with its
+   own (archSeedApply). The spoken quiz wrote only its readings, so nobody who
+   took it was ever asked "You agreed with these, do they fit?" (firstArchs
+   reads p.archSeed). Here and not in the quiz page, so a record already made
+   from it gets the same when it is loaded again. Only off all twelve, and only
+   once: a seed already there holds the person's own yes or no, and
+   archSeedApply leaves a pick made by hand alone. */
+function qzArchSeed(p){
+ if(p.archSeed||!qzFromQuiz(p.intake.reads))return;
+ var latest=qzLatest(p.intake.reads), got={};
+ QZ_ITEMS.forEach(function(it){ if(it.kind!=='A')return;
+  var v=QZ_LENS_LA.map(function(l){return latest[it.id+'.'+l];}).filter(Boolean);
+  if(v.length)got[it.nm]=v.reduce(function(a,r){return a+r.v;},0)/v.length/10;});
+ if(ARCH.every(function(a){return got[a.nm]!==undefined;}))archSeedApply(p,ARCH.map(function(a){return got[a.nm];}));}
 /* AN ANSWER GIVEN IN THE APP, ADDED TO THE READINGS (iqAnswer, engine/
    intake.js), so it wins on every later load. Only for a law the quiz has read:
    a law with no reading keeps its three answers in the bag, where nothing

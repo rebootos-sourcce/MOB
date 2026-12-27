@@ -82,10 +82,12 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
     ok(!/running now is|actually running|Warrior|Architect/i.test(s.sum + s.rail), t + 'no domain or archetype nobody chose is said to be running: ' + ((s.sum + s.rail).match(/.{0,60}(running|Warrior|Architect).{0,60}/i) || [''])[0]);
     ok(!/energy leans/i.test(s.sum) && !/leans (positive|negative)/.test(s.lean) && !/100/.test(s.split), t + 'no lean is read off a body nothing was read on: ' + JSON.stringify([s.lean, s.split]));
     ok(!/100/.test(s.flow) && !/Vitality[^A-Za-z]*100/.test(s.top), t + 'Vitality and Flow are not drawn full: ' + JSON.stringify([s.top, s.flow]));
-    await p.evaluate(() => { CURP.axes.Fear.held = 7; S.doms = [1]; CURP.soul = { doms: [1], arcs: [0, 1], roots: [], from: 'picked' }; loadProfile(CURP); pSave(); });
+    await p.evaluate(() => { CURP.axes.Fear.held = 7; S.doms = [1]; CURP.soul = { doms: [1], arcs: CURP.soul.arcs.slice(), roots: [], from: 'picked' }; loadProfile(CURP); pSave(); });
     s = await read();
     ok(s.felt === true && /running/i.test(s.sum) && /energy leans/i.test(s.sum), t + 'with a charge held and a domain picked both are said');
-    ok(!/Warrior/.test(s.sum), t + 'and the archetypes still are not: ' + (s.sum.match(/.{0,60}Warrior.{0,60}/) || [''])[0]);
+    /* the one said is the one their twelve answers put first, never the blank's */
+    const top = await p.evaluate(() => ARCH[(CURP.archSeed || { order: [] }).order[0]]?.nm);
+    ok(!!top && new RegExp('through [^.]*|' + top).test(s.sum) && s.sum.includes(top), t + 'and the archetype said is the one they answered: ' + top);
     ok(p.errs.length === 0, t + 'no page error ' + JSON.stringify(p.errs)); await p.context().close(); }
   /* THE PAYOFF, 25 December: the page they land on leads with what their own
      answers say, and two very different people read differently */
@@ -105,6 +107,11 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
       const x = await p.evaluate(() => { const b = document.getElementById('sumbody'), ps = Array.from(b.querySelectorAll('.s-p')).map(e => e.innerText.replace(/\s+/g, ' ').trim()), f = qzFull(CURP.intake.reads), r = compute();
         return { ps, f, text: ps.join(' | '), sabs: r.sabs.filter(s => s.named).map(s => s.nm), tip: Array.from(document.querySelectorAll('[role=tooltip]')).filter(e => e.offsetParent && getComputedStyle(e).opacity !== '0').map(e => e.textContent) }; });
       seen.push(x);
+      /* AND THE ARCHETYPE FOLLOW UP STARTS, as it did off the old quiz: the two
+         they agreed with most are offered back for a yes (firstArchs) */
+      const fu = await p.evaluate(() => ({ seed: !!CURP.archSeed, two: firstArchs(CURP).map(a => a.nm), ask: fhArch() }));
+      ok(fu.seed && fu.two.length === 2 && x.f.arch.names.every(n => fu.two.includes(n)) && /fit\?$/.test(fu.ask), t + 'the two archetypes they scored highest are offered back: ' + JSON.stringify([fu, x.f.arch.names]));
+      await p.evaluate(() => { HUB.armed = null; });
       ok(/^You said .*most of the time\.$/.test(x.ps[0]) && !/comes less often|same number/.test(x.text) && /^(Among your|Your) strongest laws: /.test(x.ps[1]) && /(Among your|Your) lowest: /i.test(x.ps[1]), t + 'it leads with their answers: ' + x.ps.slice(0, 2).join(' / '));
       ok(x.f.arch.names.length && x.f.arch.names.every(n => x.text.includes('the ' + n)) && x.f.kid.names.length && x.f.kid.names.every(n => x.text.toLowerCase().includes(n === 'Sad' ? 'sadness' : n.toLowerCase())), t + 'the archetype and childhood answers are read: ' + x.f.arch.names + ' / ' + x.f.kid.names);
       ok(/Do this first\. Tell SeaQ about one recent time this was hard: /.test(x.text), t + 'and says what to do first');
@@ -126,7 +133,7 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
       ok(kept.ok && /First step done\./.test(d.text) && !/Do this first/.test(d.text), t + 'once released, the step is done: ' + JSON.stringify(kept));
       const q = await p.evaluate(() => { setTab(TAB.INTAKE); renderIntake(); const ar = anaArchItems(compute()); return { hd: document.querySelector('.iqa-hh').textContent, f: ar.map(a => a.f), v: ar.map(a => a.v) }; });
       ok(q.hd === 'Your 42 answers are in', t + 'Intake counts the 42: ' + q.hd);
-      ok(q.f.every(f => f === '–') && new Set(q.v).size === 1, t + 'no archetype reads 100% off nothing measured: ' + JSON.stringify([q.f[0], q.v[0]]));
+      ok(q.f.every(f => f === '–'), t + 'no archetype prints a figure off nothing measured: ' + JSON.stringify([q.f[0], q.v[0]]));
       await p.context().close(); }
     ok(seen[0].ps[1] !== seen[1].ps[1] && seen[0].f.arch.names.join() !== seen[1].f.arch.names.join() && seen[0].f.kid.names.join() !== seen[1].f.kid.names.join(), 'two very different people get different summaries'); }
   /* a reading from the old 59 statement quiz that never landed is still taken in */
