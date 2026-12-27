@@ -10598,6 +10598,7 @@ var UNPACK_BASE={
  'med back':'Back to the list.',
  'med save':'Keeps this one in Yours, with its notes read from your weights each time you play it.',
  'med remove':'Takes this one out of Yours.',
+ 'med heavy pockets':'A sound made for level 4, at your root, where heavy steps grow lighter.',
  'med care':'Not while driving, and skip pulsing sound if you have epilepsy.',
  'med make your own':'Choose the places, the purpose, the sound and the arc yourself.',
  'med rest':'Rest slows down as it goes.',
@@ -26219,6 +26220,7 @@ function medShare(keys,len,weights){
    Returns {len, sec, arc, ch:[{k,nm,t0,t1,notes,beat,tempo,db,music,y,seat,say}]} */
 function medPlan(spec,len,order){
  spec=spec||{}; len=medLen(len); order=order||medOrder(null);
+ if(spec.adv)return medAdvPlan(spec.adv,len,spec.conf);
  var def=spec.id?medDef(spec.id):null, arc=(spec.arc||(def&&def.arc))==='rise'?'rise':'rest';
  var places=null;
  if(spec.places&&spec.places.length)places=spec.places.slice(0,MED_PLACES_AT[len]);
@@ -26290,6 +26292,59 @@ function medMade(ans,order){
  var seats=d.seats||[0,1,2,3,4,5,6], len=medLen(ans.len);
  return {from:d.id, art:d.art, q:d.q, nm:d.id==='money'?'More money':d.nm, arc:arc, len:len,
   places:medMine(order,seats).slice(0,3), seats:seats.slice()};}
+
+/* ============================================================
+   COMPASS ADVENTURES, 27 December. One audio adventure hidden at a level of
+   the Compass, its sound made only for that level. Level 4, Heavy Pockets, is
+   the first and the only one built; the other eight levels hold nothing and
+   say nothing. Its chord is the level's three feelings (INFERNO_FET) at the
+   level's body place, each address on its own register, so it is read off the
+   data and never typed. floor is the seat whose tone runs under it, the one
+   that carries the two ear beat (639 for level 4).
+   ============================================================ */
+var MED_ADV={4:{level:4,nm:'Heavy Pockets',q:'Free Flow',art:'ch:st:FL',seat:0,floor:3,
+ clips:['steps_401345','steps_273354','keys_485110','clock_784052']}};
+/* found once reached and found for good: the nine are climbed 9 down to 1, so
+   a level is reached when the deepest level a person is in now, or has ever
+   climbed past, is at or above it. ex is the best expression on record, from
+   now and from the history rows that already carry it. */
+function medFound(level,ex){
+ if(typeof ex!=='number'||!isFinite(ex))return false;
+ var at=circleAt(ex); return !at||level>=at.c;}
+/* the addresses of the chord, the person's heaviest first, at most eight. A
+   turn is shared by tones closer than 15 a second, which would buzz. */
+function medChord(level){
+ var a=MED_ADV[level], cfs=INFERNO_FET[level-1].parts.map(function(x){return x[0];});
+ var out=NODES.filter(function(n){return BANDS.indexOf(n.b)===a.seat&&cfs.indexOf(String(n.cf).toLowerCase())>=0;})
+  .map(function(n){var w=(S.charge[n.cf]||0)+(S.addr[n.i]||0); return {i:n.i,hz:releaseRegister(n,'harmonic').hz,w:isFinite(w)&&w>0?w:0};})
+  .sort(function(x,y){return y.w-x.w||x.i-y.i;}).slice(0,8);
+ var by=out.slice().sort(function(x,y){return x.hz-y.hz;}), g=-1;
+ by.forEach(function(v,i){if(!i||v.hz-by[i-1].hz>=15)g++; v.group=g;});
+ out.forEach(function(v){var mates=by.filter(function(x){return x.group===v.group;}); v.turns=mates.length; v.turn=mates.indexOf(v);});
+ return out;}
+/* THE PLAN, in the journey's own shape so the player, the arc and the stop all
+   work on it unchanged, plus the chord and the placed recordings. You carry,
+   you set things down, your steps lighten. conf is how strongly the level
+   holds this person, and sets how long the heavy part lasts. */
+function medAdvPlan(level,len,conf){
+ var a=MED_ADV[level], sec=len*60, c=typeof conf==='number'&&isFinite(conf)?clamp(conf,0,1):0;
+ var heavy=Math.round(sec*(.4+.2*c)), down=Math.round((sec-heavy)*.55);
+ var mk=function(k,nm,t0,t1,beat,db,y){return {k:k,nm:nm,t0:t0,t1:t1,notes:[a.floor],beat:beat,tempo:[56,56],db:db,music:'thin',y:y};};
+ var ch=[mk('heavy','Heavy',0,heavy,[10,8],-7,.92),mk('down','Set down',heavy,heavy+down,[8,7],-8,.5),mk('light','Lighter',heavy+down,sec,[9,10],-9,.14)];
+ var r=medRng(400+level), ev=[], t, i=0;
+ function put(at,clip,rate,dur,gain,x){ev.push({t:Math.round(at*100)/100,clip:clip,rate:rate,dur:dur,gain:gain,x:x,off:Math.round(r()*30*10)/10});}
+ /* steps: low, slow and near at the start, at their own speed and further off
+    by the end */
+ for(t=2;t<sec-6;i++){var u=t/sec, v=Math.max(0,(t-heavy)/(sec-heavy));
+  put(t,a.clips[i%2],Math.round((.64+.36*v)*100)/100,2.2,Math.round((.95-.6*v)*100)/100,(i%2?1:-1)*(.25+.45*v));
+  t+=2.5+1.4*u;}
+ /* keys and a clock: the things carried. Each sounds once more as it is set
+    down, quieter every time, and by the last part they are gone */
+ for(t=9;t<heavy;t+=23)put(t,a.clips[2],.76,3,.5,r()<.5?-.85:.85);
+ for(t=heavy+5,i=0;t<heavy+down-4;t+=17,i++)put(t,a.clips[2],.6,2,Math.max(.08,.42-.09*i),(i%2?-.6:.6));
+ for(t=17;t<heavy;t+=31)put(t,a.clips[3],.62,5,.3,.9);
+ ev.sort(function(x,y){return x.t-y.t;});
+ return {len:len,sec:sec,arc:'rest',places:null,ch:ch,adv:{level:level,chord:medChord(level),events:ev,clips:a.clips}};}
 
 /* ============================================================
    ATTENTION TRAINING, the planner, moved from the owner's Attention Studio
