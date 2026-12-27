@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7710 bb86ef5e 2026-12-27 11:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7715 1ba10d64 2026-12-27 11:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -116988,6 +116988,8 @@ function mjCss(){
   'body.mj #imprail{border-top:0;padding-top:0}',
   'body.mj #imprail .ir-lbl:not(.ir-lbl2){display:none}',
   'body.mj #imprail .ir-row:not(.ir-hub){height:44px;flex:none}',
+  /* the rows had fallen back to 450 with the merge: thin was what he asked to have thickened */
+  'body.mj #impsw .imps-swb,body.mj #imprail .ir-row,body.mj #imprail .ir-nm{font-weight:550}',
   /* THE CENTRE: today, then the bank, one scroll */
   'body.mj .imps-l{overflow-y:auto;scrollbar-width:none;gap:0;padding:8px 24px 24px}',
   'body.mj .imps-l>*{flex:none!important}',
@@ -117087,6 +117089,8 @@ function mjCss(){
   /* on a short desktop window the Release panel was squeezed until its own
      button was cut in half: it keeps its height and the column scrolls */
   '@media(min-width:1181px){',
+  /* a long Today scrolled Add to bank off the top: its heading stays while the list is up */
+  ' body.mj:not(.mjwrite) #j3host .j3-hd{position:sticky;top:-8px;z-index:4;background:#252D31;border-radius:0 0 12px 12px}',
   ' body.mj #impsr{overflow-y:auto}',
   ' html body.mj #impsr>#strel{min-height:376px}',
   '}'].join('\n');
@@ -183365,5 +183369,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014689757"></div>
+<div id="eof" hidden data-len="014690170"></div>
 </body></html>
