@@ -335,13 +335,20 @@ function medAudioShut(){
 function medAudioPlace(){
  var p=document.getElementById('staj'), b=document.getElementById('stcd-audio'); if(!p)return;
  if(!b){medAudioShut(); return;}
- var face=(document.getElementById('srcface')||document.getElementById('stuni')||b).getBoundingClientRect(), r=p.getBoundingClientRect();
+ var face=(document.getElementById('srcface')||document.getElementById('stuni')||b).getBoundingClientRect();
  if(window.innerWidth<=720){
   var row=b.parentElement.getBoundingClientRect();
-  p.style.left='0px'; p.style.top=Math.round(Math.min(row.bottom+12,window.innerHeight-r.height-70))+'px';}
- else{
-  p.style.left=Math.round(Math.min(face.right+56,window.innerWidth-r.width-24))+'px';
-  p.style.top=Math.round(Math.max(90,face.top+face.height/2-r.height/2))+'px';}}
+  p.style.width=''; p.style.left='0px'; p.style.top=Math.round(Math.min(row.bottom+12,window.innerHeight-p.getBoundingClientRect().height-70))+'px'; return;}
+ /* CENTRED IN THE ROOM BETWEEN HER OUTER RING AND THE FRAME, the owner: even
+    space, nothing pressed against a neighbor. The column was pushed out until
+    it touched the frame's right edge. The ring is as wide as the face box is
+    tall, and the frame is the stage */
+ var ring=face.left+face.width/2+Math.min(face.width,face.height)/2;
+ var edge=(document.getElementById('stage')||document.body).getBoundingClientRect().right;
+ var w=Math.round(Math.min(320,edge-ring-48));
+ p.style.width=w+'px';
+ p.style.left=Math.round(ring+(edge-ring-w)/2)+'px';
+ p.style.top=Math.round(Math.max(90,face.top+face.height/2-p.getBoundingClientRect().height/2))+'px';}
 function medAudioToggle(){
  if(document.getElementById('staj')){medAudioShut(); return;}
  var b=document.getElementById('stcd-audio'); if(!b)return;

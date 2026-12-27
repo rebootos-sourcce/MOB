@@ -339,6 +339,25 @@ const RENDER = async a => {
     await cx.close();
   }
 
+  console.log('=== the choices and the card beside her sit evenly ===');
+  for (const [W, H] of [[1280, 800], [1440, 900], [1920, 1080]]) {
+    const cx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' });
+    const p = await cx.newPage();
+    await p.goto(base + '/app.html?dev=1&turn=1'); await p.waitForFunction(() => document.body.classList.contains('booted'));
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); render(); });
+    await p.waitForFunction(() => !!document.querySelector('.rvp'), null, { timeout: 20000 }).catch(() => {});
+    await p.waitForTimeout(900);
+    /* the two gaps: ring to the thing, the thing to the frame */
+    const gaps = sel => p.evaluate(q => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(), f = document.getElementById('srcface').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(); return [Math.round(r.left - (f.left + f.width / 2 + Math.min(f.width, f.height) / 2)), Math.round(s.right - r.right)]; }, sel);
+    const card = await gaps('.rvp');
+    ok(card && card[0] >= 24 && card[1] >= 24 && Math.abs(card[0] - card[1]) <= 2, W + ' the first card has the same room on both sides ' + JSON.stringify(card));
+    await p.click('#stcd-audio'); await p.waitForTimeout(600);
+    const five = await gaps('#staj');
+    ok(five && five[0] >= 24 && five[1] >= 24 && Math.abs(five[0] - five[1]) <= 2, W + ' so do the five choices ' + JSON.stringify(five));
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/gap-' + W + '.png' });
+    await cx.close();
+  }
+
   await browser.close(); srv.close();
   console.log('\n===== ' + PASS + ' passed, ' + FAIL + ' failed =====');
   process.exit(FAIL ? 1 : 0);
