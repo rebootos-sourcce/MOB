@@ -384,6 +384,8 @@ BROWSER = {
     'cqname': ('node tests/cqname.js', 20),
 # Nothing on the funnel sits on anything else, 26 December (tests/funnelfit.js).
     'funnelfit': ('node tests/funnelfit.js', 20),
+    # one step of space on a phone, 27 December (tests/phonespace.js).
+    'phonespace': ('node tests/phonespace.js', 20),
 # the first session, 24 December: the first turn of the loop and its three achievements (tests/firstsession.js).
     'firstsession': ('node tests/firstsession.js', 20),
 # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js).
@@ -393,6 +395,9 @@ BROWSER = {
     'revealcardspage': ('node tests/revealcardspage.js', 20),
 # the secret panel on the Story page, 26 December: nothing until something waits, then ring, chime and panel (tests/secretpanel.js).
     'secretpanel': ('node tests/secretpanel.js', 20),
+# the Avatar's points and wire field, and a reply naming its subject: both written 26 and 27 December with no job
+    'avwire': ('node tests/avwire.js', 20),
+    'cqsubject': ('node tests/cqsubject.js', 20),
     # a law under 4 is a red light on SeaQ's circle, and brings a quest with four answers (tests/redquest.js).
     'redquest': ('node tests/redquest.js', 20),
     # a badge unlocked in the hidden panel: sides, height, one sound, both answers kept (tests/unlock.js).

@@ -821,6 +821,7 @@ function hubTake(v){
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
   deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
+  medOn:typeof medHears==='function'&&medHears(),medAsked:typeof medAsked==='function'&&medAsked(),
   offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
   if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */

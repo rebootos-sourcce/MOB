@@ -166,8 +166,9 @@ function medGraph(ac,dest,plan,o){
  /* what steps back under a spoken line: the music and the recordings dip,
     the two notes do not */
  var bedAll=gain(1,level);
- var tone=gain(o.only==='music'?0:MED_TONE_G,level);
- var music=gain(o.only==='tone'?0:MED_MUSIC_G,null);
+ /* a plain sound is the recording alone: no notes and no music unless asked */
+ var tone=gain(o.only==='music'||o.plain?0:MED_TONE_G,level);
+ var music=gain(o.only==='tone'||o.plain?0:MED_MUSIC_G,null);
  var soft=ac.createBiquadFilter();soft.type='lowpass';soft.frequency.value=3600;nodes.push(soft);
  music.connect(soft);soft.connect(bedAll);
  var orbits=[];
@@ -206,7 +207,7 @@ function medGraph(ac,dest,plan,o){
   l.start(at); r.start(at); srcs.push(l,r);});
  var adv=plan.adv&&medAdvVoices(ac,plan,{from:from,at:at,when:when,surround:surround,tone:tone,bed:bedAll,srcs:srcs,nodes:nodes,only:o.only});
  /* the hiss of the hunt, only where there is music over it */
- if(!o.only&&from<.5){
+ if(!o.only&&!o.plain&&from<.5){
   var rnd=medRng(23), hiss=medSample(ac,'hiss',2,function(d,sr,n){for(var i=0;i<n;i++)d[i]=rnd()*2-1;});
   var z=ac.createBufferSource(), q=ac.createBiquadFilter(), v=ac.createGain();
   z.buffer=hiss; z.loop=true; q.type='bandpass'; q.frequency.value=1100; q.Q.value=.6;
@@ -218,7 +219,7 @@ function medGraph(ac,dest,plan,o){
  MED_LAYERS.forEach(function(x){if(x.k&&x.k===o.layer)lay=x;});
  if(lay&&o.only!=='tone'){
   var air=ac.createBiquadFilter(); air.type='lowpass'; air.frequency.value=7000; air.connect(bedAll); nodes.push(air);
-  var bed=gain(MED_LAYER_G*(MED_LAYER_TRIM[lay.k]||1),air), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
+  var bed=gain(MED_LAYER_G*(MED_LAYER_TRIM[lay.k]||1)*(o.plain?2:1),air), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
   if(bufs.length&&lay.k==='owl')owl={bufs:bufs,bus:bed,next:Math.ceil(from/14)*14+3,i:0};
   else if(bufs.length){
    var loop=medLoopBuf(ac,bufs[0]);
@@ -394,7 +395,10 @@ function medBuild(from){
  var crossing=!!MEDP.g;
  if(crossing)MEDP.g.stop(MED_CROSS_S);
  MEDP.from=from; MEDP.at=ac.currentTime+.08;
- MEDP.g=medGraph(ac,sndOut(ac),MEDP.plan,{from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer,id:MEDP.spec.id,rise:crossing?MED_CROSS_S:undefined});
+ /* louder and softer are one knob after everything, so nothing in the mix moves */
+ if(!MEDP.knob||MEDP.knob.context!==ac){MEDP.knob=ac.createGain(); MEDP.duck=ac.createGain(); MEDP.knob.connect(MEDP.duck); MEDP.duck.connect(sndOut(ac)); MEDP.low=false;}
+ MEDP.knob.gain.value=MEDP.vol||1;
+ MEDP.g=medGraph(ac,MEDP.knob,MEDP.plan,{plain:!!MEDP.spec.plain,from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer,id:MEDP.spec.id,rise:crossing?MED_CROSS_S:undefined});
  MEDP.g.pump(from+8);}
 function medRebuild(){if(MEDP.on&&!MEDP.paused&&MEDP.g)medBuild(medPos());}
 /* the picked recording is fetched when it is first wanted and joins when it
@@ -417,13 +421,30 @@ function medStart(spec,len){
  sndLook().then(function(on){if(on)medRebuild();});
  medBuild(0); medLayerLoad();
  MEDP.timer=setInterval(medTick,400); medTick();
+ clearInterval(MEDP.ear); MEDP.ear=setInterval(medDuck,100); medDuck();
+ medRemember(spec);
+ if(typeof medAudioMark==='function')medAudioMark();
  if(typeof kaTouch==='function')kaTouch();
  return true;}
 /* the person's own seats, heaviest first, read again at every play */
 function medOrderNow(){var r=null; try{r=computeSeen();}catch(e){} return medOrder(r);}
+/* THE ROOM MUST NOT TALK TO HER. While her mic is open the whole sound steps
+   well down, and comes back when it shuts. It is asked ten times a second
+   because the tick below is too slow to be "the moment she starts listening",
+   and it reads the want as well as the fact, so it is down before the
+   recognizer has even started */
+var MED_HEAR=.12;
+function medDuck(){
+ if(!MEDP.duck)return;
+ var low=false; try{low=!!(ST_LISTEN||ST_WANT_LISTEN);}catch(e){}
+ if(low===MEDP.low)return;
+ MEDP.low=low; var p=MEDP.duck.gain, t=MEDP.duck.context.currentTime;
+ p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(low?MED_HEAR:1,t+(low?.15:1.2));}
 function medTick(){
  if(!MEDP.on||MEDP.paused)return;
  var p=medPos();
+ /* it steps back while either of them is speaking */
+ if((typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)||(typeof ST_LIVE!=='undefined'&&ST_LIVE))MEDP.g.dip(1,.35);
  MEDP.g.pump(p+(document.hidden?40:8));
  var i=medAtChapter(MEDP.plan,p);
  if(i!==MEDP.ch){MEDP.ch=i; var c=MEDP.plan.ch[i]; medLine(c);}
@@ -441,10 +462,11 @@ function medResume(){
  if(typeof kaTouch==='function')kaTouch();
  if(typeof medPaintControls==='function')medPaintControls();}
 function medStop(quiet){
- clearInterval(MEDP.timer); MEDP.timer=0;
+ clearInterval(MEDP.timer); clearInterval(MEDP.ear); MEDP.timer=0;
  if(MEDP.g)MEDP.g.stop();
  if(MEDP.on&&!quiet){try{speakStop();}catch(e){}}
- MEDP.g=null; MEDP.on=false; MEDP.paused=false; MEDP.pos=0;}
+ MEDP.g=null; MEDP.on=false; MEDP.paused=false; MEDP.pos=0;
+ if(typeof medAudioMark==='function')medAudioMark();}
 document.addEventListener('visibilitychange',function(){medTick();});
 /* A press that asks SeaQ or Listen to sound takes the speaker from us */
 document.addEventListener('click',function(e){

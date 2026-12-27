@@ -720,7 +720,7 @@ function srcShiftAsk(t){
  s=(s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim();
  return SRC_SHIFT_ASK.test(s)||SRC_SHIFT_WANT.test(s);}
 var SRC_TO_HER=/^(?: (?:ok|okay|please|just|can you|could you|will you|would you|can we|could we|shall we|lets|let us|let s|i want to|i wanna|i d like to|i would like to|i just want to|i need to|i have to|i just need to|no|nah|yes|yeah|well|so|um|uh|hey|oh|ugh|honestly|actually|look|alright|all right|now|and|but|then|cq|seaq|dude|man|i said|i mean|you can|you should|you need to|we can|we should|thats|that is|that s|im done|i am done|enough|stop|i|we|really|kind of|you know|i think|maybe|first))* $/;
-var SRC_TO_HER_AFTER=/^(?: (?:now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|anymore|any more|right now|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
+var SRC_TO_HER_AFTER=/^(?: (?:anymore|any more|right now|now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
 function srcToHer(raw,nm,at,phrase){
  var s=nm.s, pos=nm.map[at+1], seg=raw.slice(0,pos).split(/[.!?;\n,]/).pop(), before=' '+normMap(seg).s.trim()+' ';
  var rest=raw.slice(pos).split(/[.!?;\n,]/)[0], after=normMap(rest).s.trim();

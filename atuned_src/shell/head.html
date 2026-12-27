@@ -5728,6 +5728,9 @@ body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-inde
  width:40px;height:40px;border-radius:50%;background:none;border:0;padding:0;
  cursor:pointer;z-index:2;outline-offset:6px}
 .st-hello[hidden]{display:none}
+/* her face is the thing to press once it is up: this ring stayed behind it,
+   above the circle on a computer and half over it on a phone */
+.st-glow:has(#srcface:not([hidden])) .st-hello{display:none}
 .st-hello svg{width:100%;height:100%;overflow:visible}
 .st-hello .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
  transform-origin:50% 50%;animation:sthBreathe 5.2s var(--ease-breath) infinite}
@@ -15126,6 +15129,40 @@ body.tab-journey #medrail{display:block}
  .med-yours-ph button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #D8D4CF;background:none;color:inherit;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
 }
 
+/* PHONE SPACE ON ONE SCALE, 27 December. His words: phone pages "need
+   symmetry and lots of even space", "ultra clean". Measured at 390 and 375:
+   the page gutter was 7 with 6 under the bar and 13 between blocks, and four
+   pages set words flush against a card's edge. One step, 12, for the gutter,
+   the space between blocks and the inset inside a card. Phone only, so a
+   computer is untouched. Story, Journal, Games and Account keep their own shell: other
+   hands hold them.
+   tests/phonespace.js holds it. */
+@media (max-width:720px){
+ html body:not(.tab-story):not(.tab-games):not(.tab-settings) .app{padding:12px;gap:12px}
+ html body:not(.tab-story):not(.tab-games):not(.tab-settings) .mid{gap:12px}
+ html body:not(.tab-story):not(.tab-games):not(.tab-settings) .app>.top{padding:8px 12px}
+ /* words and pills stand off their card's edge, the same both sides */
+ #know #kbx>#kbxl{padding-left:11px;padding-right:11px}
+ #iqp .show-note.iqa-show{margin-left:12px;margin-right:12px}
+ #ana>.ana-wrap{padding-left:12px;padding-right:12px}
+ html body #ana>#rec{padding-left:12px;padding-right:12px;padding-bottom:12px}
+ /* Through, Held and Unbuilt in three even columns: the third had wrapped
+    onto a line of its own at the left */
+ #sum .sum-wrap>.fmla .fmla-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+ #sum .sum-wrap>.fmla .fmla-p{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:4px;min-width:0}
+ /* the Avatar's pinned switch hides what scrolls past above it */
+ body.tab-intake.avpn-on #avpn{box-shadow:0 0 0 1px var(--edge),0 6px 18px rgba(0,0,0,.28),0 -12px 0 var(--bg)}
+ /* a tap at 44 */
+ #flowleft .r9-cq.r9-cqgo{min-height:44px}
+ /* the birth date and place takes a second line rather than losing its end */
+ html body.tab-summary #lpanel #sumstack .ss-v{white-space:normal}
+ /* the smallest chart squares spell their whole name: less side padding and
+    the 11 pixel floor. !important because the chart writes 12 on the word */
+ html body #ana .ana-tm-lab{padding-left:2px;padding-right:2px}
+ html body #ana .ana-tm-cell.floored .ana-tm-lab{padding-left:1px;padding-right:1px}
+ html body #ana .ana-tm-cell.on-chip .ana-tm-lab{padding-left:2px;padding-right:2px}
+ html body #ana .ana-tm-cell:is(.floored,.on-chip) .ana-tm-nm{font-size:11px!important}
+}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333

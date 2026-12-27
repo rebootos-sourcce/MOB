@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7658 99c0cfc5 2026-12-27 09:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v7710 bb86ef5e 2026-12-27 11:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -5728,6 +5728,9 @@ body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-inde
  width:40px;height:40px;border-radius:50%;background:none;border:0;padding:0;
  cursor:pointer;z-index:2;outline-offset:6px}
 .st-hello[hidden]{display:none}
+/* her face is the thing to press once it is up: this ring stayed behind it,
+   above the circle on a computer and half over it on a phone */
+.st-glow:has(#srcface:not([hidden])) .st-hello{display:none}
 .st-hello svg{width:100%;height:100%;overflow:visible}
 .st-hello .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
  transform-origin:50% 50%;animation:sthBreathe 5.2s var(--ease-breath) infinite}
@@ -15126,6 +15129,40 @@ body.tab-journey #medrail{display:block}
  .med-yours-ph button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);background:none;color:inherit;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
 }
 
+/* PHONE SPACE ON ONE SCALE, 27 December. His words: phone pages "need
+   symmetry and lots of even space", "ultra clean". Measured at 390 and 375:
+   the page gutter was 7 with 6 under the bar and 13 between blocks, and four
+   pages set words flush against a card's edge. One step, 12, for the gutter,
+   the space between blocks and the inset inside a card. Phone only, so a
+   computer is untouched. Story, Journal, Games and Account keep their own shell: other
+   hands hold them.
+   tests/phonespace.js holds it. */
+@media (max-width:720px){
+ html body:not(.tab-story):not(.tab-games):not(.tab-settings) .app{padding:12px;gap:12px}
+ html body:not(.tab-story):not(.tab-games):not(.tab-settings) .mid{gap:12px}
+ html body:not(.tab-story):not(.tab-games):not(.tab-settings) .app>.top{padding:8px 12px}
+ /* words and pills stand off their card's edge, the same both sides */
+ #know #kbx>#kbxl{padding-left:11px;padding-right:11px}
+ #iqp .show-note.iqa-show{margin-left:12px;margin-right:12px}
+ #ana>.ana-wrap{padding-left:12px;padding-right:12px}
+ html body #ana>#rec{padding-left:12px;padding-right:12px;padding-bottom:12px}
+ /* Through, Held and Unbuilt in three even columns: the third had wrapped
+    onto a line of its own at the left */
+ #sum .sum-wrap>.fmla .fmla-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%}
+ #sum .sum-wrap>.fmla .fmla-p{flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:4px;min-width:0}
+ /* the Avatar's pinned switch hides what scrolls past above it */
+ body.tab-intake.avpn-on #avpn{box-shadow:0 0 0 1px var(--edge),0 6px 18px rgba(0,0,0,.28),0 -12px 0 var(--bg)}
+ /* a tap at 44 */
+ #flowleft .r9-cq.r9-cqgo{min-height:44px}
+ /* the birth date and place takes a second line rather than losing its end */
+ html body.tab-summary #lpanel #sumstack .ss-v{white-space:normal}
+ /* the smallest chart squares spell their whole name: less side padding and
+    the 11 pixel floor. !important because the chart writes 12 on the word */
+ html body #ana .ana-tm-lab{padding-left:2px;padding-right:2px}
+ html body #ana .ana-tm-cell.floored .ana-tm-lab{padding-left:1px;padding-right:1px}
+ html body #ana .ana-tm-cell.on-chip .ana-tm-lab{padding-left:2px;padding-right:2px}
+ html body #ana .ana-tm-cell:is(.floored,.on-chip) .ana-tm-nm{font-size:11px!important}
+}
 </style>
 <script>
 /* THE RAIL FACTOR, rule 287. --rk is 1 at a window 1440 wide or under, 1.2333
@@ -24497,7 +24534,7 @@ var SABCARD={
   op:"Safety, Joy",
   n:"Notice the pause between meaning to and starting. Separate the reasonable voice from the discomfort it is steering you around. Choose the first small motion before the argument finishes."},
  "micromanager":{
-  h:"The future feels uncertain. Something may happen, but you cannot quite predict what. That uncertainty can produce anxiety before anything has actually gone wrong. The grip tightens in an attempt to make the outcome predictable: you check, correct, and take over. For a moment, control can feel like safety and the anxiety may ease. Then the room gets smaller: less space for the people around you to move, less room in you to trust without checking first. This is one possible pattern, not an explanation for every act of control. Reflection: When you cannot predict the outcome, what do you reach for first?",
+  h:"The future feels uncertain. Something may happen, but you cannot quite predict what. That uncertainty can produce anxiety before anything has actually gone wrong. The grip tightens in an attempt to make the outcome predictable: you check, correct, and take over. For a moment, control can feel like safety and the anxiety may ease. Then the room gets smaller: less space for the people around you to move, less room in you to trust without checking first. Tightening the grip is one possible pattern, not an explanation for every act of control. Reflection: When you cannot predict the outcome, what do you reach for first?",
   a:"Control isn't the problem. It works. When the fear isn't the one holding the grip, there's a beat of calm before you act, long enough to decide instead of react. Safety becomes available without verifying everything first.",
   op:"Safety, Calm",
   n:"Notice the moment the grip tightens. Separate the real risk from the old fear running it. Choose the next move from there."},
@@ -40779,7 +40816,7 @@ var INS_KNOW='You may know this one. ';
 function insLongClauses(c){
  var F=c&&INS_FEEL[c.nm]; if(!F)return [];
  return [insClause(insSeg('You have a lot of '+insNoun(c.opp)+' now where '+insNoun(c.nm)+' was.',['S.replace.'+c.nm,'CHILD.'+c.nm+'.opp'],'mine'),0),
-  insClause(insPlain('It can run past the point where it helps. ',F.long,['INS_FEEL.'+c.nm+'.long']),0)];}
+  insClause(insPlain('Even a good thing can run past the point where it helps. ',F.long,['INS_FEEL.'+c.nm+'.long']),0)];}
 function insFetMost(){
  return CHILD.map(function(c,j){return {c:c,j:j,v:S.charge[c.nm]||0};}).filter(function(x){return x.v>0;})
   .sort(function(a,b){return (b.v-a.v)||(a.j-b.j);}).map(function(x){return x.c;})[0]||null;}
@@ -56127,7 +56164,7 @@ function srcShiftAsk(t){
  s=(s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim();
  return SRC_SHIFT_ASK.test(s)||SRC_SHIFT_WANT.test(s);}
 var SRC_TO_HER=/^(?: (?:ok|okay|please|just|can you|could you|will you|would you|can we|could we|shall we|lets|let us|let s|i want to|i wanna|i d like to|i would like to|i just want to|i need to|i have to|i just need to|no|nah|yes|yeah|well|so|um|uh|hey|oh|ugh|honestly|actually|look|alright|all right|now|and|but|then|cq|seaq|dude|man|i said|i mean|you can|you should|you need to|we can|we should|thats|that is|that s|im done|i am done|enough|stop|i|we|really|kind of|you know|i think|maybe|first))* $/;
-var SRC_TO_HER_AFTER=/^(?: (?:now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
+var SRC_TO_HER_AFTER=/^(?: (?:anymore|any more|right now|now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
 function srcToHer(raw,nm,at,phrase){
  var s=nm.s, pos=nm.map[at+1], seg=raw.slice(0,pos).split(/[.!?;\n,]/).pop(), before=' '+normMap(seg).s.trim()+' ';
  var rest=raw.slice(pos).split(/[.!?;\n,]/)[0], after=normMap(rest).s.trim();
@@ -73190,7 +73227,7 @@ var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask m
 /* WORDS AIMED AT HER, OR AT THE PEOPLE WHO BUILD HER, ARE NEVER THE STORY, 27 December, the owner's talk: "Why are we
    talking about this? We should be talking about my story." went out as a question with a topic, and an old complaint
    came back as if it were his life. One sentence at a time; words reported of somebody else are a story. */
-var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
+var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b(?! ask(?:ing)? (?:me )?about my\b)|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
 /* she is asked to pick what to talk about */
 var LUC_THREAD=/^(?:(?:please|just|okay|ok|so|well|then|now),? )*(?:ask me (?:a |about a |about )?(?:thread|something|anything|one thing|a thing)|(?:give|pull|pick|throw) me a thread|(?:give|ask) me (?:a )?(?:question )?(?:from (?:my )?(?:record|story)))\b[^?]*\??$/;
 function lucAimedOne(x){
@@ -74170,6 +74207,8 @@ function hubIntent(text,ctx){
  /* a ritual being walked through ends on a stop, a release question waiting
     inside it or not (engine/ritsay.js); a no still answers only the question */
  if(ctx.ritOn&&HUB_RITCTL[0][1].test(t))return {intent:'ritctl',arg:'stop'};
+ /* a sound is playing: "stop", "pause", "louder" are about it (engine/medsay.js) */
+ if(ctx.medOn){var mc=medsayCtl(t); if(mc)return {intent:'medctl',arg:mc};}
  /* DELETE IT? takes one clear yes and nothing softer (engine/hubdel.js) */
  if(ctx.deleting){var da=hubDelAnswer(t); if(da)return {intent:da,arg:''};}
  if(ctx.gone){var db=hubDelBack(t,text); if(db)return db;}
@@ -74388,6 +74427,40 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  HUB_RITRUN:HUB_RITRUN, HUB_RITLIST:HUB_RITLIST, ritsayAsked:ritsayAsked, ritsayPart:ritsayPart, ritsayLine:ritsayLine, ritsayPick:ritsayPick, ritsaySentences:ritsaySentences});
 
 try{window.__at&&window.__at('engine/ritsay.js');}catch(e){}
+/* ============================================================
+   ASKING SeaQ FOR A SOUND, 27 December. His words: "I should be able to ask
+   CQ for a list of my sound libraries. Or to play a sound library."
+
+   EVERY PATTERN IS THE WHOLE UTTERANCE, anchored at both ends. A person
+   telling a story says rain, sleep, wind and "I stopped" all the time, and
+   none of it may start or end a sound. ui/meditation.js resolves the name
+   against what there is to play. No browser.
+   ============================================================ */
+var MEDSAY_LIST=/^(?:(?:what (?:sounds|audio journeys|journeys) (?:do i have|have i got|are there))|(?:(?:list|show|tell)(?: me)? (?:my |the )?(?:sounds|sound library|sound libraries|audio journeys))|what can you play(?: (?:for|to) me)?|my (?:sounds|audio journeys|sound library|sound libraries))(?: please)?$/;
+var MEDSAY_GROUP=/^(?:(?:play|list|show me|tell me|the) )?(your day|your life|attention training|nature sounds|nature|saved|compass adventures|adventures)(?: please)?$/;
+var MEDSAY_PLAY=/^(?:(?:please|can you|could you|will you) )*(?:play|put on)(?: me)? (.+?)(?: for (five|ten|fifteen|twenty|5|10|15|20) (?:minutes?|min))?(?: please)?$/;
+/* words that make "play ..." somebody else's ask, or no ask at all */
+var MEDSAY_NOT=/\b(?:ritual|rituals|release|game|games|quest|affirmation|affirmations|story|it|that|this|them|tour|voice|back)\b/;
+var MEDSAY_MIN={five:5, ten:10, fifteen:15, twenty:20};
+function medsayPlay(t){
+ var m=MEDSAY_PLAY.exec(t); if(!m)return null;
+ var nm=m[1].replace(/^(?:some|the|a|an) /,'').replace(/ (?:sound|sounds|journey|audio journey|adventure)$/,'');
+ /* "I want to play with my kids" reaches here as "play with my kids" */
+ if(!nm||/^(?:with|in|on|at|to|for|outside|around)\b/.test(nm)||MEDSAY_NOT.test(nm)||nm.split(' ').length>4)return null;
+ return {name:nm, min:m[2]?(MEDSAY_MIN[m[2]]||+m[2]):0};}
+/* what may be said over a sound that is playing */
+function medsayCtl(t){
+ var m=/^(?:(?:please|ok|okay|seaq|cq) )*(louder|turn it up|softer|quieter|turn it down|pause|resume|keep going|stop)(?: (?:it|the sound|the music|the journey|playing))?(?: please)?$/.exec(t);
+ if(!m)return '';
+ return {'turn it up':'louder', quieter:'softer', 'turn it down':'softer', 'keep going':'resume'}[m[1]]||m[1];}
+cqPlug({id:'medsound',asks:[
+ {name:'medctl',kind:'read',words:function(t,raw,ctx){var c=ctx.medOn&&medsayCtl(t); return c?{arg:c}:null;}},
+ {name:'medlist',kind:'read',words:function(t){return MEDSAY_LIST.test(t)?{arg:''}:null;}},
+ {name:'medgroup',kind:'read',words:function(t,raw,ctx){var m=ctx.medAsked&&MEDSAY_GROUP.exec(t); return m?{arg:m[1]}:null;}},
+ {name:'medplay',kind:'read',words:function(t){var p=medsayPlay(t); return p?{arg:p.name+'|'+p.min}:null;}}]});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{medsayPlay:medsayPlay, medsayCtl:medsayCtl});
+
+try{window.__at&&window.__at('engine/medsay.js');}catch(e){}
 /* ============================================================
    THE ONE SHORT WARM LINE, 25 December. The owner: "when someone does
    something positive, CQ should kind of affirm that. Like, good job, you're
@@ -83233,8 +83306,9 @@ function medGraph(ac,dest,plan,o){
  /* what steps back under a spoken line: the music and the recordings dip,
     the two notes do not */
  var bedAll=gain(1,level);
- var tone=gain(o.only==='music'?0:MED_TONE_G,level);
- var music=gain(o.only==='tone'?0:MED_MUSIC_G,null);
+ /* a plain sound is the recording alone: no notes and no music unless asked */
+ var tone=gain(o.only==='music'||o.plain?0:MED_TONE_G,level);
+ var music=gain(o.only==='tone'||o.plain?0:MED_MUSIC_G,null);
  var soft=ac.createBiquadFilter();soft.type='lowpass';soft.frequency.value=3600;nodes.push(soft);
  music.connect(soft);soft.connect(bedAll);
  var orbits=[];
@@ -83273,7 +83347,7 @@ function medGraph(ac,dest,plan,o){
   l.start(at); r.start(at); srcs.push(l,r);});
  var adv=plan.adv&&medAdvVoices(ac,plan,{from:from,at:at,when:when,surround:surround,tone:tone,bed:bedAll,srcs:srcs,nodes:nodes,only:o.only});
  /* the hiss of the hunt, only where there is music over it */
- if(!o.only&&from<.5){
+ if(!o.only&&!o.plain&&from<.5){
   var rnd=medRng(23), hiss=medSample(ac,'hiss',2,function(d,sr,n){for(var i=0;i<n;i++)d[i]=rnd()*2-1;});
   var z=ac.createBufferSource(), q=ac.createBiquadFilter(), v=ac.createGain();
   z.buffer=hiss; z.loop=true; q.type='bandpass'; q.frequency.value=1100; q.Q.value=.6;
@@ -83285,7 +83359,7 @@ function medGraph(ac,dest,plan,o){
  MED_LAYERS.forEach(function(x){if(x.k&&x.k===o.layer)lay=x;});
  if(lay&&o.only!=='tone'){
   var air=ac.createBiquadFilter(); air.type='lowpass'; air.frequency.value=7000; air.connect(bedAll); nodes.push(air);
-  var bed=gain(MED_LAYER_G*(MED_LAYER_TRIM[lay.k]||1),air), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
+  var bed=gain(MED_LAYER_G*(MED_LAYER_TRIM[lay.k]||1)*(o.plain?2:1),air), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
   if(bufs.length&&lay.k==='owl')owl={bufs:bufs,bus:bed,next:Math.ceil(from/14)*14+3,i:0};
   else if(bufs.length){
    var loop=medLoopBuf(ac,bufs[0]);
@@ -83461,7 +83535,10 @@ function medBuild(from){
  var crossing=!!MEDP.g;
  if(crossing)MEDP.g.stop(MED_CROSS_S);
  MEDP.from=from; MEDP.at=ac.currentTime+.08;
- MEDP.g=medGraph(ac,sndOut(ac),MEDP.plan,{from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer,id:MEDP.spec.id,rise:crossing?MED_CROSS_S:undefined});
+ /* louder and softer are one knob after everything, so nothing in the mix moves */
+ if(!MEDP.knob||MEDP.knob.context!==ac){MEDP.knob=ac.createGain(); MEDP.duck=ac.createGain(); MEDP.knob.connect(MEDP.duck); MEDP.duck.connect(sndOut(ac)); MEDP.low=false;}
+ MEDP.knob.gain.value=MEDP.vol||1;
+ MEDP.g=medGraph(ac,MEDP.knob,MEDP.plan,{plain:!!MEDP.spec.plain,from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer,id:MEDP.spec.id,rise:crossing?MED_CROSS_S:undefined});
  MEDP.g.pump(from+8);}
 function medRebuild(){if(MEDP.on&&!MEDP.paused&&MEDP.g)medBuild(medPos());}
 /* the picked recording is fetched when it is first wanted and joins when it
@@ -83484,13 +83561,30 @@ function medStart(spec,len){
  sndLook().then(function(on){if(on)medRebuild();});
  medBuild(0); medLayerLoad();
  MEDP.timer=setInterval(medTick,400); medTick();
+ clearInterval(MEDP.ear); MEDP.ear=setInterval(medDuck,100); medDuck();
+ medRemember(spec);
+ if(typeof medAudioMark==='function')medAudioMark();
  if(typeof kaTouch==='function')kaTouch();
  return true;}
 /* the person's own seats, heaviest first, read again at every play */
 function medOrderNow(){var r=null; try{r=computeSeen();}catch(e){} return medOrder(r);}
+/* THE ROOM MUST NOT TALK TO HER. While her mic is open the whole sound steps
+   well down, and comes back when it shuts. It is asked ten times a second
+   because the tick below is too slow to be "the moment she starts listening",
+   and it reads the want as well as the fact, so it is down before the
+   recognizer has even started */
+var MED_HEAR=.12;
+function medDuck(){
+ if(!MEDP.duck)return;
+ var low=false; try{low=!!(ST_LISTEN||ST_WANT_LISTEN);}catch(e){}
+ if(low===MEDP.low)return;
+ MEDP.low=low; var p=MEDP.duck.gain, t=MEDP.duck.context.currentTime;
+ p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(low?MED_HEAR:1,t+(low?.15:1.2));}
 function medTick(){
  if(!MEDP.on||MEDP.paused)return;
  var p=medPos();
+ /* it steps back while either of them is speaking */
+ if((typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)||(typeof ST_LIVE!=='undefined'&&ST_LIVE))MEDP.g.dip(1,.35);
  MEDP.g.pump(p+(document.hidden?40:8));
  var i=medAtChapter(MEDP.plan,p);
  if(i!==MEDP.ch){MEDP.ch=i; var c=MEDP.plan.ch[i]; medLine(c);}
@@ -83508,10 +83602,11 @@ function medResume(){
  if(typeof kaTouch==='function')kaTouch();
  if(typeof medPaintControls==='function')medPaintControls();}
 function medStop(quiet){
- clearInterval(MEDP.timer); MEDP.timer=0;
+ clearInterval(MEDP.timer); clearInterval(MEDP.ear); MEDP.timer=0;
  if(MEDP.g)MEDP.g.stop();
  if(MEDP.on&&!quiet){try{speakStop();}catch(e){}}
- MEDP.g=null; MEDP.on=false; MEDP.paused=false; MEDP.pos=0;}
+ MEDP.g=null; MEDP.on=false; MEDP.paused=false; MEDP.pos=0;
+ if(typeof medAudioMark==='function')medAudioMark();}
 document.addEventListener('visibilitychange',function(){medTick();});
 /* A press that asks SeaQ or Listen to sound takes the speaker from us */
 document.addEventListener('click',function(e){
@@ -84178,7 +84273,7 @@ function medAdvPaint(){
 var MED_AUDIO=[['day','Your day','day'],['life','Your life','life'],['own','Make my own','plus'],['att','Attention training','att'],['saved','Saved','save']];
 function medAudioBtn(ring){
  return '<button type="button" class="st-qrl-btn" id="stcd-audio" aria-label="Ask SeaQ for something to listen to" aria-expanded="'+!!document.getElementById('staj')+'"'+unpAttr('cq audio',null,'Audio journey')+'>'
-  +ring+MED_I.journeys+'</svg></button>';}
+  +ring+'<g class="aj">'+(MEDP.on?MED_I.stop:MED_I.journeys)+'</g></svg></button>';}
 function medAudioShut(){
  var p=document.getElementById('staj'); if(p)p.remove();
  document.body.classList.remove('aj-open');
@@ -84219,7 +84314,7 @@ function medAudioGo(k){
 if(typeof document!=='undefined'){
  document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target:null; if(!t)return;
-  if(t.closest('#stcd-audio')){e.preventDefault(); medAudioToggle(); return;}
+  if(t.closest('#stcd-audio')){e.preventDefault(); if(MEDP.on){medStop(); medRender();} else medAudioToggle(); return;}
   /* her other buttons open their own thing, so the choices go first */
   if(t.closest('.st-qrl-btn,#strtalk,#stkey'))medAudioShut();
   var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
@@ -84269,6 +84364,88 @@ function medQuestRow(level){
   +(on?'<span class="med-days" tabindex="0" aria-label="'+n+' of 3 days" data-tip="'+esc(unpackOf('med quest days'))+'">'+dots+'</span>':medBtn('qstart',null,'med quest start',medSvg(MED_I.flag),'med-rd'))
   +(x.run?(x.st==='completed'?'':medBtn('qdelete',null,'med quest delete',medSvg(MED_I.bin),'med-rd')):medBtn('qsave',null,'med quest save',medSvg(MED_I.save),'med-rd'))
   +'</div>';}
+
+/* ---- asked for by name, by voice or typed (engine/medsay.js) ---- */
+var MED_SAID=0;
+function medHears(){return MEDP.on||(typeof MEDT!=='undefined'&&MEDT.on);}
+/* a group's name only means a group just after she has listed them */
+function medAsked(){return Date.now()-MED_SAID<60000;}
+function medRemember(spec){var k=medJrOf(spec)||(spec.plain?'plain:'+spec.layer:''); if(k)devSet('medlast',k);}
+function medPlain(k){
+ var l=MED_LAYERS.filter(function(x){return x.k===k;})[0];
+ return {nm:l.nm, q:'', art:'ch:st:NA', arc:'rest', layer:k, music:'', beat:0, plain:true, ready:true};}
+/* everything there is to play, as [what it may be called, its name, key] */
+function medNames(){
+ var out=[];
+ /* theirs first, so "my money journey" is the one they made */
+ medSaved().forEach(function(j){out.push([String(j.nm).toLowerCase(),j.nm,j.id]);});
+ MED_JOURNEYS.forEach(function(d){out.push([d.nm.toLowerCase(),d.nm,d.id]); if(d.id!==d.nm.toLowerCase())out.push([d.id,d.nm,d.id]);});
+ MED_LAYERS.forEach(function(l){if(l.k){out.push([l.nm.toLowerCase(),l.nm,'plain:'+l.k]); if(l.k!==l.nm.toLowerCase())out.push([l.k,l.nm,'plain:'+l.k]);}});
+ var best=medBestEx();
+ Object.keys(MED_ADV).forEach(function(c){if(medFound(+c,best))out.push([MED_ADV[c].nm.toLowerCase(),MED_ADV[c].nm,'adv'+c]);});
+ out.push(['birds','Birds','plain:bird'],['owls','Owl','plain:owl'],['something calm','Calm','calm'],['something relaxing','Calm','calm'],['something for sleep','Sleep','sleep'],['attention training','Attention training','att'],['attention','Attention training','att']);
+ return out;}
+function medNear(a,b){
+ var i,j,prev=[],cur;
+ for(j=0;j<=b.length;j++)prev[j]=j;
+ for(i=1;i<=a.length;i++){cur=[i]; for(j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur;}
+ return prev[b.length];}
+function medSayPlay(arg){
+ var at=String(arg).split('|'), name=at[0].replace(/^my /,''), min=+at[1]||0;
+ var all=medNames(), hit=null;
+ if(/^(?:last one|last journey|last sound|last)$/.test(name)){
+  var k=devGet('medlast'); hit=all.filter(function(x){return x[2]===k;})[0];
+  if(!hit)return 'You have not played one yet. Say what sounds do I have.';}
+ else{
+  hit=all.filter(function(x){return x[0]===name;})[0];
+  if(!hit){
+   var part=all.filter(function(x){return x[0].indexOf(name)>=0;}), names=part.map(function(x){return x[1];}).filter(function(n,i,a){return a.indexOf(n)===i;});
+   if(names.length===1)hit=part[0];
+   else if(names.length>1)return names.slice(0,2).join(' or ')+'?';
+   else{
+    var near=all.slice().sort(function(a,b){return medNear(name,a[0])-medNear(name,b[0]);}).map(function(x){return x[1];}).filter(function(n,i,a){return a.indexOf(n)===i;});
+    return 'I do not have '+name+'. The nearest are '+near[0]+' and '+near[1]+'.';}}}
+ if(min)medLenSet(min);
+ if(hit[2]==='att'){setTab(TAB.JOURNEY); MED_ACT.door('att'); return 'Attention training. Press play when you are ready.';}
+ var spec=hit[2].indexOf('plain:')===0?medPlain(hit[2].slice(6)):medJrSpec(hit[2]);
+ if(!spec)return 'That one is no longer saved.';
+ spec.voice=true; MEDV.cur=spec; MEDV.view='play';
+ /* the care note is read before the first play ever, and it is on the player */
+ if(!devGet('medcare')){setTab(TAB.JOURNEY); MEDV.cur=spec; MEDV.view='play'; medRender(); medPlay(); return hit[1]+'. Read the note first.';}
+ if(!medStart(spec,spec.adv?medAdvLen():medLenNow()))return 'This browser would not open sound.';
+ medRender(); return hit[1]+'.';}
+function medSayList(){
+ var g=['Your day','your life','attention training','nature sounds','saved'], best=medBestEx();
+ if(Object.keys(MED_ADV).some(function(c){return medFound(+c,best);}))g.push('Compass adventures');
+ MED_SAID=Date.now();
+ /* the same choices as symbols beside her circle, for a press */
+ if(S.tab===TABREAL(TAB.STORY)&&!document.getElementById('staj'))medAudioToggle();
+ return g.slice(0,-1).join(', ')+' and '+g[g.length-1]+'. Which one?';}
+function medSayGroup(k){
+ MED_SAID=Date.now();
+ var few=function(a){return a.slice(0,3).join(', ')+(a.length>3?' and more':'');};
+ var L;
+ if(k==='your day'||k==='your life'){var f=k==='your day'?'day':'life'; L=MED_JOURNEYS.filter(function(d){return d.fam===f;}).map(function(d){return d.nm;});}
+ else if(k==='nature sounds'||k==='nature')L=MED_LAYERS.filter(function(l){return l.k;}).map(function(l){return l.nm;});
+ else if(k==='saved'){L=medSaved().map(function(j){return j.nm;}); if(!L.length)return 'Nothing is saved yet.';}
+ else if(k==='attention training')return medSayPlay('attention training|0');
+ else{var best=medBestEx(); L=Object.keys(MED_ADV).filter(function(c){return medFound(+c,best);}).map(function(c){return MED_ADV[c].nm;}); if(!L.length)return 'You have not found one yet.';}
+ return few(L)+'. Say play and a name.';}
+function medSayCtl(k){
+ if(typeof MEDT!=='undefined'&&MEDT.on){ if(k==='stop'){medAttStop(); medRender(); return 'Stopped.';} if(k==='pause'||k==='resume'){medAttPause(); return '';} }
+ if(!MEDP.on)return 'Nothing is playing.';
+ if(k==='stop'){medStop(); medRender(); return 'Stopped.';}
+ if(k==='pause'){medPause(); return 'Paused.';}
+ if(k==='resume'){medResume(); return '';}
+ MEDP.vol=Math.max(.25,Math.min(1.6,(MEDP.vol||1)*(k==='louder'?1.4:1/1.4)));
+ if(MEDP.knob)MEDP.knob.gain.setTargetAtTime(MEDP.vol,MEDP.knob.context.currentTime,.1);
+ return k==='louder'?'Louder.':'Softer.';}
+cqPlug({id:'medsound',read:{medlist:medSayList, medgroup:medSayGroup, medplay:medSayPlay, medctl:medSayCtl}});
+/* while one plays, her fifth button is its stop */
+function medAudioMark(){
+ var b=document.getElementById('stcd-audio'); if(!b)return;
+ var on=MEDP.on, p=b.querySelector('g.aj'); if(p)p.innerHTML=on?MED_I.stop:MED_I.journeys;
+ b.setAttribute('aria-label',on?'Stop the sound':'Ask SeaQ for something to listen to');}
 
 /* ---- attention training ---- */
 function medAttSources(){
@@ -84388,6 +84565,8 @@ function medEnded(spec){ medRender(); if(spec&&spec.rit)ritJourneyDone(spec.rit)
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
  if(MEDV.rec!==cur){MEDV.rec=cur; MEDV.view='home'; MEDV.cur=null; MEDV.ask=null; MEDV.make=null;}
+ /* one asked for by voice is still playing: its own player, not the home page */
+ if(MEDP.on&&MEDP.spec&&MEDP.spec.voice){MEDV.cur=MEDP.spec; MEDV.view='play';}
  MEDV.care=null; medRender();}
 function medLeave(){ medStop(); medAttStop(); var h=medHost(); if(h)h.innerHTML=''; var r=document.getElementById('medrail'); if(r)r.innerHTML='';
  if(MEDV.view!=='att')MEDV.view='home'; MEDV.cur=null; MEDV.ask=null; MEDV.make=null; MEDV.care=null; MEDV.more=false;}
@@ -113483,11 +113662,12 @@ function srcPeerVoiceStyle(ticket,text,o){
  o=o||{};
  if(o.welcome&&o.rest&&!o.force&&!o.historyGrant)return 'peer_brief';
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
- /* A question reply is spoken in the peer style like every other reply,
-    22 December: peer_question was the old warm style, and a spoken question
-    in a different voice from the sentence before it is the robotic seam the
-    owner heard. */
- if(/^ask\|/.test(ticket.key||'')&&/\?$/.test(text))return 'peer';
+ /* FOUR DELIVERIES, 27 December, the owner said yes to the lifelike voice: the server now says each its own way, all
+    one friend. Something heavy from them is answered slower and softer; a line that asks, as a question; OVERRIDES the
+    22 December "a question is spoken like every other reply", when the question style was a different voice */
+ var said=srcLatestUserTurn();
+ if(said&&cqgSore(said.t))return 'peer_reflect';
+ if(/\?["\u201d]?\s*$/.test(text))return 'peer_question';
  var mark=String(ticket.sp||'');
  // Composed, vetted multi-clause replies carry a different exact marker.
  // Select delivery from that reply alone, never from an inferred feeling.
@@ -116897,6 +117077,18 @@ function mjCss(){
   ' body.mj #j3host,body.mj #imp,body.mj #impvault{box-sizing:border-box;width:100%;background:#252D31;border-radius:20px;padding:12px 16px}',
   ' body.mj #strun{position:fixed;left:16px;right:16px;bottom:max(12px,env(safe-area-inset-bottom));width:auto;z-index:30;margin:0;min-height:52px}',
   ' body.mj #strel.st-rl{-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;overflow:visible}',
+  '}',
+  /* on a short phone the five buttons under SeaQ sat behind the fixed Release
+     button: the circle gives up the height, so the row ends above it */
+  '@media(max-width:1180px) and (max-height:700px){',
+  ' body.mj #mjcq #stjr .st-uni{width:144px;height:144px;flex:0 0 144px}',
+  ' body.mj #mjcq #stjr>.st-qrl{margin-top:8px}',
+  '}',
+  /* on a short desktop window the Release panel was squeezed until its own
+     button was cut in half: it keeps its height and the column scrolls */
+  '@media(min-width:1181px){',
+  ' body.mj #impsr{overflow-y:auto}',
+  ' html body.mj #impsr>#strel{min-height:376px}',
   '}'].join('\n');
  document.head.appendChild(s);}
 
@@ -121968,6 +122160,9 @@ var AV_CSS=[
  '.avp-h b{font-size:16px;font-weight:600;color:var(--ink)}',
  '.avp-h span{font-size:14px;color:var(--dim)}',
  '.avp-vals,.avp-lines{display:flex;flex-direction:column;gap:8px}',
+ /* the rail is narrow and a one line box cut the person's own words, "a studio
+    that keeps its peop", so these grow with what is in them */
+ '.avr-bnd textarea.avp-in{display:block;resize:none;overflow:hidden;line-height:1.4;field-sizing:content;min-height:var(--tap);padding-block:10px}',
  '.avp-in{min-height:var(--tap);font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--edge-2);border-radius:var(--r-s);padding:9px 12px;width:100%;box-sizing:border-box}',
  '.avp-in:focus{border-color:var(--c,var(--accent));outline:none}',
  '.avp-in:disabled{opacity:.85;cursor:default}',
@@ -123263,8 +123458,8 @@ function avPurColHTML(){
  var dis=own?'':' disabled';
  var vals=function(k,ph,col){
   return '<div class="avp-vals" style="--c:'+col+'">'+[0,1,2].map(function(i){
-   return '<input class="avp-in" data-avpv="'+k+'" data-i="'+i+'" data-avpk="'+k+i+'" maxlength="'+(PUR_VAL_MAX-1)+'" '
-    +'value="'+esc((pu[k]&&pu[k][i])||'')+'" placeholder="'+esc(ph[i])+'" aria-label="'+(k==='soul'?'Higher purpose':'Ego\u2019s purpose')+' value '+(i+1)+'"'+dis+'>';}).join('')
+   return '<textarea rows="1" class="avp-in" data-avpv="'+k+'" data-i="'+i+'" data-avpk="'+k+i+'" maxlength="'+(PUR_VAL_MAX-1)+'" '
+    +'placeholder="'+esc(ph[i])+'" aria-label="'+(k==='soul'?'Higher purpose':'Ego\u2019s purpose')+' value '+(i+1)+'"'+dis+'>'+esc((pu[k]&&pu[k][i])||'')+'</textarea>';}).join('')
    +'</div>';};
  var rd=purposeRead(pu), say=PUR_SIDE_SAY[sel], lines=(pu.sides&&pu.sides[sel])||[];
  var h='<div class="avp-col">'
@@ -123281,8 +123476,8 @@ function avPurColHTML(){
     return '<button type="button" class="avp-sb'+(on?' av-on':'')+'" data-avside="'+k+'" aria-pressed="'+on+'" data-tip="'+esc(PUR_SIDE_SAY[k].say.charAt(0).toUpperCase()+PUR_SIDE_SAY[k].say.slice(1))+'.">'+esc(avpNm(k))+'</button>';}).join('')+'</div>'
   +'<p class="avp-say"><b>'+esc(avpNm(sel))+'</b> '+esc(say.say)+'</p>'
   +'<div class="avp-lines">'+[0,1,2,3,4].map(function(i){
-    return '<input class="avp-in" data-avpl="'+sel+'" data-i="'+i+'" data-avpk="'+sel+i+'" maxlength="'+(PUR_LINE_MAX-1)+'" '
-     +'value="'+esc(lines[i]||'')+'" placeholder="A term you keep" aria-label="'+esc(avpNm(sel))+', line '+(i+1)+'"'+dis+'>';}).join('')+'</div>'
+    return '<textarea rows="1" class="avp-in" data-avpl="'+sel+'" data-i="'+i+'" data-avpk="'+sel+i+'" maxlength="'+(PUR_LINE_MAX-1)+'" '
+     +'placeholder="A term you keep" aria-label="'+esc(avpNm(sel))+', line '+(i+1)+'"'+dis+'>'+esc(lines[i]||'')+'</textarea>';}).join('')+'</div>'
   +'</div></div>';
  return h;}
 /* the fields move into the left rail after the figure's own paint and bind, and are replaced there on the next one */
@@ -123291,7 +123486,13 @@ function avBndMount(){
  var old=el.querySelector(':scope>.avr-bnd');
  if(AV.sub!=='purpose'){if(old)old.parentNode.removeChild(old); return;}
  if(!old){old=document.createElement('div'); old.className='avr-bnd'; old.id='avbnd'; el.appendChild(old);}
- old.innerHTML=avPurColHTML(); avPurBind(old);}
+ old.innerHTML=avPurColHTML(); avPurBind(old); avPurGrow(old);}
+/* for a browser with no field-sizing */
+function avPurGrow(host){
+ if(window.CSS&&CSS.supports&&CSS.supports('field-sizing','content'))return;
+ host.querySelectorAll('textarea.avp-in').forEach(function(t){
+  var fit=function(){t.style.height='auto'; if(t.scrollHeight)t.style.height=t.scrollHeight+2+'px';};
+  t.oninput=fit; fit();});}
 /* the mode the left rail is in: the three tiles are always there; the layer row and the seats are the Avatar's, the fields
    the Boundary's, and Refine CQ shows the tiles alone */
 function avMode(){return AV.sub==='purpose'||AV.sub==='quest'?AV.sub:(AV.sub==='becoming'&&AV.face==='iq')?'iq':'avatar';}
@@ -123339,7 +123540,7 @@ function avBndRead(part){
    cap, which the field's own limit means is never met by typing. */
 function avPurSet(el){
  if(!avOwn()){status('Nothing saved on a worked example.','fail');return false;}
- var pu=CURP.purpose=CURP.purpose||purposeBlank(), v=String(el.value||'').trim();
+ var pu=CURP.purpose=CURP.purpose||purposeBlank(), v=String(el.value||'').replace(/\s*\n\s*/g,' ').trim();
  var k=el.dataset.avpv||el.dataset.avpl, isVal=!!el.dataset.avpv, max=isVal?PUR_VAL_MAX:PUR_LINE_MAX;
  var why=purposeRefuse(v,max);
  if(why){status('Not saved. That '+(isVal?'value':'line')+' '+why+'.','fail');return false;}
@@ -137398,6 +137599,7 @@ function hubTake(v){
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
   deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
+  medOn:typeof medHears==='function'&&medHears(),medAsked:typeof medAsked==='function'&&medAsked(),
   offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
   if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
@@ -157899,6 +158101,8 @@ function setTab(i){
  /* a journey or a training ends with its page (medLeave, ui/meditation.js) */
  if(S.tab===TAB.JOURNEY&&i!==TAB.JOURNEY&&typeof medLeave==='function')medLeave();
  if(S.tab===TAB.COMPASS&&i!==TAB.COMPASS&&typeof csAdvOff==='function')csAdvOff();
+ /* one asked for on SeaQ's page plays there; going anywhere but its own page ends it */
+ if(S.tab===TABREAL(TAB.STORY)&&i!==S.tab&&i!==TAB.JOURNEY&&typeof MEDP!=='undefined'&&MEDP.on&&MEDP.spec&&MEDP.spec.voice)medStop();
  /* SeaQ's opened choices belong to the screen they were opened on */
  if(i!==S.tab&&typeof medAudioShut==='function')medAudioShut();
  var medIn=i===TAB.JOURNEY&&S.tab!==TAB.JOURNEY;
@@ -160986,10 +161190,24 @@ function keepAtRisk(){
  return (KEEP.persist==='no'||KEEP.persist==='none')&&KEEP.n>=1&&!keepSignedIn();}
 /* the once line, at the save that raised the story count */
 function keepCheck(){
- if(KEEP.line)return;
- if(!KEEP.rose||!keepAtRisk()||keepSaid())return;
+ if(KEEP.line||keepSaid()||!keepAtRisk())return;
+ var due=false; try{ due=!!devGet('keepDue'); }catch(e){}
+ if(!KEEP.rose&&!due)return;
+ /* NOT ON SeaQ'S PAGE, and not counted as said there. It is owed, kept past a
+    reload, and said on the first other page (keepPlace). Account says it for
+    somebody who never leaves SeaQ (keepNoteHtml) */
+ if(keepOnSeaq()){ if(!due)try{ devSet('keepDue',1); }catch(e){} return; }
  try{ devSet('keepSaid',Date.now()); }catch(e){}
  keepShow('save');}
+/* SeaQ's page holds nothing but the circle, the secret panels and the buttons,
+   the owner's word, and this line stood under its top bar. The Journal is the
+   same tab in Full and is not that page (sxStory, ui/secret.js) */
+function keepOnSeaq(){return typeof S!=='undefined'&&typeof sxStory==='function'&&sxStory();}
+/* asked by every render: a line that is up stays off SeaQ's page, and one that
+   is owed is raised on the page just opened */
+function keepPlace(){
+ if(!KEEP.line)return keepCheck();
+ var el=document.getElementById('keepline'); if(el)el.hidden=keepOnSeaq();}
 
 /* THE LAST STEP OF THE BOOT, in ui/ui.js. From here on a write is the
    person's. What the browser already grants is read, never asked: persisted()
@@ -161091,7 +161309,7 @@ function keepShow(kind){
    :'<button type="button" class="btn" id="keepsave">Save as a file</button>')
   +'<button type="button" class="msg-b" id="keepx">Dismiss</button>';
  if(lost){ var m=document.createElement('p'); m.id='kpimpmsg'; m.className='sh-p sh-impmsg'; el.appendChild(m); }
- el.hidden=false;
+ el.hidden=keepOnSeaq();
  t.textContent=lost?KEEP_SAY_LOST:KEEP_SAY_SAVE;
  /* the one importer, under this line's own ids, so a restore here is the
     same boundary and the same failure words as the account area's */
@@ -173909,7 +174127,7 @@ function obGiftSay(pl){
  if(!pl||!pl.ok||typeof meterBudget!=='function'||!CURP)return '';
  var al=meterBudget(CURP).allow; if(!al||!al.inGift)return '';
  return '<p class="ob-p">You have '+esc(al.say)+'. This release opens '+pl.lines+' of them. '
-  +'<span class="ob-dim">A pattern is one line you have not said before.</span></p>';}
+  +'<span class="ob-dim">A pattern is a reaction you keep having.</span></p>';}
 /* AFTER THE FIRST RELEASE, BACK TO THE FIRST RUN. Done on the release card is
    how a first release ends in the room, and the end card is what follows it.
    Read off the record and not off the release card: the walk says a hand off
@@ -174590,7 +174808,7 @@ function obMiniHow(){
 function obMiniWhy(pl,yes){
  if(pl&&pl.why==='allowance')
   return 'There are no patterns left in your allowance right now, so no new release can begin from this story. '
-   +'A pattern is one line you have not said before.';
+   +'A pattern is a reaction you keep having.';
  if(pl&&pl.why==='no new ground')
   return 'Every place '+(yes?'you said yes to':'this story touched')+' is already fully opened, so there is nothing new to release from it.';
  return '';}
@@ -174726,7 +174944,7 @@ function obEndCard(){
  if(m.gift&&!m.gift.spent&&typeof planAllowance==='function'){
   var al=planAllowance(null,m.gift.used);
   if(al&&al.inGift)gift='<p class="ob-p"><b>Gift.</b> You have '+esc(al.say)+'. '
-   +'<span class="ob-dim">A pattern is one line you have not said before.</span></p>';}
+   +'<span class="ob-dim">A pattern is a reaction you keep having.</span></p>';}
  /* the seat names on the marks, each unpacked in one sentence (round PO), and
     only the seats this release opened: a definition of a word the card does
     not print would be reading the dictionary at the person */
@@ -176037,6 +176255,8 @@ var TUT_STEPS=[
 function tutSeen(){
  try{ return !!(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&STORE.get(TUT_KEY)); }catch(e){ return false; }}
 function tutOpenNow(){ return !!TUT.open; }
+/* up, or about to be: nothing else is put beside SeaQ until it has had its turn */
+function tutOwed(){ return !!TUT.open||(!!TUT.armed&&!tutSeen()); }
 function tutEsc(t){ return typeof esc==='function'?esc(t):String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 function tutHtml(){
  var st=TUT_STEPS[TUT.step], last=TUT.step===TUT_STEPS.length-1, i;
@@ -176073,7 +176293,13 @@ function tutHits(c,w,h,b){
 function tutPlace(){
  var el=TUT.h; if(!el)return;
  var vw=document.documentElement.clientWidth, vh=window.innerHeight, m=12;
- var w=Math.min(340,vw-2*m); el.style.width=w+'px';
+ /* the phone's page bar is fixed over the foot of the window, and the card sat
+    on its icons: the floor is the bar's top, with the same space as the sides.
+    Between her row of symbols and that bar there is room for a short card
+    only, so it takes the full width and its symbols move to the button line */
+ var bar=document.getElementById('secbar'), br=bar&&getComputedStyle(bar).position==='fixed'&&bar.getBoundingClientRect();
+ var low=!!(br&&br.height&&br.top>vh/2); el.classList.toggle('low',low); if(low){vh=br.top; m=10;}
+ var w=low?vw-2*m:Math.min(340,vw-2*m); el.style.width=w+'px';
  var h=el.offsetHeight, b=tutBlocks(), cands=[], q=document.querySelector('.st-qrl');
  if(q){ var qr=q.getBoundingClientRect(); cands.push({left:(vw-w)/2,top:qr.bottom+10}); }
  if(b.disc){ cands.push({left:Math.max(m,(b.disc.x-b.disc.r-w)/2),top:b.disc.y-h/2});
@@ -176109,6 +176335,13 @@ function tutCss(){
   '.ftut-dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--edge-2);box-sizing:border-box}',
   '.ftut-dot.on{border-color:var(--ink);background:var(--ink)}',
   '.ftut-b{min-width:var(--tap);min-height:var(--tap);margin:0;padding:0 20px}',
+  '.ftut.low{padding:8px 12px;column-gap:8px;row-gap:2px}',
+  '.ftut.low .ftut-h{flex:1 1 100%}',
+  '.ftut.low .ftut-p{order:1}',
+  '.ftut.low .ftut-sy{order:2}',
+  '.ftut.low .ftut-ft{order:3;flex:1 1 0;min-width:0;gap:6px;margin-top:0;justify-content:flex-end}',
+  '.ftut.low .ftut-dots{gap:4px}',
+  '.ftut.low .ftut-b{padding:0 14px}',
   '@media (prefers-reduced-motion:reduce){.ftut{transition:none}}'
  ].join('\n');
  document.head.appendChild(st);}
@@ -176160,6 +176393,8 @@ function tutClose(how){
     press removed, and a press on Talk keeps the focus it just took */
  try{ if(how!=='used'&&TUT.from&&TUT.from.focus&&document.contains(TUT.from))TUT.from.focus({preventScroll:true}); }catch(e){}
  TUT.from=null;
+ /* whatever waited for this card may come now */
+ if(typeof sxSoon==='function')sxSoon();
  return true;}
 /* ARMED BY THE FIRST LANDING, OPENED WHEN NOTHING IS IN THE WAY. A try every
    600 ms for a minute: the sign in door, the arrive sheet, a safety line, any
@@ -178822,7 +179057,7 @@ function rvPaint(){
     the circle: "I don't want this panel here... Except for the secret panels
     and the buttons, there's nothing else." Nothing is dropped: what is open is
     read off the record again on every other page, and drawn there */
- if(S.tab===TABREAL(TAB.STORY))L=[];
+ if(sxStory())L=[];
  /* and the ring is asked again, because the first card closing frees a quest */
  if(typeof questRingPaint==='function')questRingPaint();
  /* the ones on the page keep their place and a new one goes under them, so
@@ -179016,7 +179251,7 @@ try{window.__at&&window.__at('ui/revealcards.js');}catch(e){}
    "close" said to SeaQ. Asked for, it opens at once: no chime, no beat, no
    waiting for quiet, and it does not use up the day's one gold.
    ============================================================ */
-var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
+var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, from:null, T:[], poll:0, q:false, at:'', leaving:0};
 var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304, SX_TALL=400;
 var SX_FLAG='M9.2 17.2V7.4l6.4 2.5-6.4 2.5';
 /* green is the quest ring that was already shipped; gold is the app's --au */
@@ -179045,7 +179280,9 @@ function sxGold(){
    green not yet told comes before a gold, and a green already told, only a
    ring by now, gives way to one */
 function sxWant(){
- if(!sxStory()||!questCalm())return null;
+ /* one thing at a time: the first visit card goes first, and what waits for it
+    is not marked as seen by waiting */
+ if(!sxStory()||!questCalm()||(typeof tutOwed==='function'&&tutOwed()))return null;
  /* a badge just won comes first, one at a time, and stays until answered */
  if(SX.id&&SX.m&&SX.m.k==='ach'){var r=secretRow(CURP,SX.id); if(!r||!r.a)return SX.m;}
  if(!sxUp()){var u=ulNext(); if(u)return u;}
@@ -179199,6 +179436,7 @@ function sxRing(g,tone,quiet){
  var w=Math.max(3,3*Math.min(1.25,(g.e1/1.0242)/276));
  (tone==='gold'?[[0,1.5],[5,1.5]]:[[0,w]]).forEach(function(l){sxEl('circle',{cx:g.x,cy:g.y,r:g.e1+l[0],stroke:T.ring,'stroke-width':l[1]},grp);});
  var hit=sxEl('circle',{'class':'sxr-hit',cx:g.x,cy:g.y,r:g.e1+6,tabindex:0,role:'button','aria-label':tone==='gold'?'SeaQ noticed something about you':'Something you could do'},s);
+ sxCut(s,g,[grp,hit]);
  hit.addEventListener('click',sxPress);
  hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); sxPress();}});
  var tl=sxLine(); if(!quiet)tl.add(grp,[{opacity:0},{opacity:1}],0,1600);
@@ -179206,6 +179444,20 @@ function sxRing(g,tone,quiet){
   if(rbStill()){s.remove(); return;}
   grp.animate([{opacity:1},{opacity:0}],{duration:900,easing:SX_EASE,fill:'forwards'});
   setTimeout(function(){s.remove();},920);}};}
+/* THE RING RAN OVER THE KEYBOARD AND VOICE BUTTONS on a short phone, and a
+   press on either went to the ring. Its own layer ties with the page's, so a
+   z-index on the buttons cannot lift them: the ring is cut away round them */
+var SX_CUT=0;
+function sxCut(s,g,els){
+ var s0=g.st.getBoundingClientRect(), holes='';
+ ['stkey','strtalk'].forEach(function(id){
+  var k=document.getElementById(id), b=k&&k.getBoundingClientRect(); if(!b||!b.width)return;
+  var r=b.width/2+2, x=b.left+b.width/2-s0.left-g.st.clientLeft, y=b.top+b.height/2-s0.top-g.st.clientTop;
+  holes+='M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+-2*r+' 0z';});
+ if(!holes)return;
+ var id='sxr-cut'+(++SX_CUT), c=sxEl('clipPath',{id:id,clipPathUnits:'userSpaceOnUse'},s);
+ sxEl('path',{'clip-rule':'evenodd',d:'M-4000 -4000h8000v8000h-8000z'+holes},c);
+ els.forEach(function(e){e.setAttribute('clip-path','url(#'+id+')');});}
 /* the panel, drawn: the pinstripe from the top middle, the mark, the words */
 /* where it stands across. It moves in toward the face to get out from under
    the round button in that corner; only where there is no room for that does
@@ -179290,10 +179542,28 @@ function sxWait(ms,f){var t=setTimeout(f,ms); SX.T.push(t); return t;}
 function sxDrop(){
  SX.T.forEach(clearTimeout); SX.T=[];
  if(SX.ring)SX.ring.el.remove(); if(SX.panel)SX.panel.el.remove();
+ sxBack();
  SX.ring=SX.panel=null; SX.ask=null; SX.id=SX.m=null; SX.step=''; SX.at=''; SX.leaving=0;
  document.body.classList.remove('sx-under');}
 /* where the panel goes: its side of the face, or under it when there is no room */
 function sxUnder(g,left){return rvPhone()||(left?g.x-g.out:g.w-g.x-g.out)<SX_W+16||g.h<384;}
+/* ON A PHONE THE PANEL STOOD UNDER THE FOLD: the ring lit and there was
+   nothing but white under her buttons, and nobody knows to scroll for a thing
+   they have not seen. The page eases down to it once, until the whole of it
+   and both its answers are above the page bar, and goes back when it goes.
+   The body is what scrolls there, not the window */
+function sxBring(el){
+ var b=document.body, bar=document.getElementById('secbar');
+ var foot=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect().top:innerHeight;
+ var short_=function(){return el.getBoundingClientRect().bottom-(foot-12);}, need=short_();
+ if(need<=0)return;
+ b.scrollTo({top:b.scrollTop+need, behavior:rbStill()?'auto':'smooth'});
+ /* an eased scroll can be dropped part way by a repaint under it, measured as
+    one run in three stopping after three pixels: looked at once, and finished */
+ setTimeout(function(){if(el.isConnected&&short_()>1)b.scrollTop+=short_();},900);}
+function sxBack(){
+ var y=SX.from; SX.from=null;
+ if(y!=null&&sxStory())document.body.scrollTo({top:y, behavior:rbStill()?'auto':'smooth'});}
 function sxOpen(){
  var g=sxGeo(); if(!g||!SX.m||sxUp())return;
  /* under the face on a phone: at the foot of the stage, because the Story page
@@ -179302,7 +179572,8 @@ function sxOpen(){
  if(under){host=sxH('div','sx-host'); g.st.appendChild(host); document.body.classList.add('sx-under');}
  if(SX.panel){SX.panel.el.remove();}
  SX.leaving=0; SX.panel=sxPanel(SX.m,g,host,under); SX.step='open';
- if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove();},ms); return ms;};}
+ if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove(); if(!sxUp())sxBack();},ms); return ms;};
+  if(SX.from==null)SX.from=document.body.scrollTop; sxBring(host);}
  if(SX.m.tone==='green'&&SX.m.k!=='ach'&&!SX.ask)SX.greened=true;
  sxShown(SX.m);
  rvSoon();}
@@ -179503,7 +179774,9 @@ function ulAdv(level){
   buttons:[{a:'seeit', t:'See it', tip:'Opens it on your Compass.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. It stays open on your Compass.'}]};}
 function ulOpen(m){
  if(!m.adv){ulSee(m.ach); return;}
- setTab(TAB.COMPASS); render(); csAdventure(m.adv,0);}
+ setTab(TAB.COMPASS); render(); csAdventure(m.adv,0);
+  /* on a phone this landed on the map with the card far below it */
+  setTimeout(function(){var c=document.querySelector('.med-adv'); if(c&&innerWidth<=720)sxBring(c);},350);}
 /* the oldest one not yet shown. Read again only when the record has moved:
    the reading behind a row is real work */
 function ulNext(){
@@ -182162,6 +182435,7 @@ function render(){
     and nothing else in this function asks who the record belongs to. */
  const r=computeSeen();
  if(typeof rvSoon==='function')rvSoon();
+ if(typeof keepPlace==='function')keepPlace();
  /* the tier is a name for a person. it is not printed off the defaults, and it
     never appears without what it owes: the definition, the behaviour and the
     direction. Hover gives all three, the compass drill gives them in full. */
@@ -183091,5 +183365,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014670061"></div>
+<div id="eof" hidden data-len="014689757"></div>
 </body></html>
