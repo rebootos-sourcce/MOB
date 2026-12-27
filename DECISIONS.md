@@ -6536,3 +6536,10 @@ The team's picks, each open to his correction.
 ## The release speed: what reads 1 is the old 0.8 (27 December)
 
 His words: "set the release speed to, like, 0.8 and treat that point 0.8 as our 1... slowing down the release and the reframe just a bit... So it may add a bit more time, but that's okay." Release and reframe both run at 0.8 of the old pace when the control reads 1; 1.25 is the old 1. The control still reads 1 as normal. Nothing runs under half speed, and a morning keeps its own pace. `REL_BASE` and `relReal` in `ui/release.js`. A hundred patterns now read 12.5 minutes.
+
+## No release offer while SeaQ is pulling threads, 27 December
+
+Seen live: a fear, then the charged word under it, and the app answered with its own "Release it?" in place of
+going deeper. While SeaQ is writing the talk (the model is ready and they said yes to it), the app holds that offer
+until they have said yes to her picture check. Asking for a release still works at any point. Team's pick: with no
+model, the offer runs as before.

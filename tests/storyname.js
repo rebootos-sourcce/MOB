@@ -55,9 +55,9 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
   {
     ok((await fresh(TALK))[0] && await p.evaluate(() => /\n/.test(CURP.story.entries[0].text)), 'the saved talk has its line breaks');
     let l = await hear('quick release of the boss thing');
-    ok(/How long: 2, 4, 6, 8 or 10 minutes\?$/.test(l), 'found by its name: ' + l);
+    ok(/How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(l), 'found by its name: ' + l);
     l = await hear('quick release on the car thing');
-    ok(/How long: 2, 4, 6, 8 or 10 minutes\?$/.test(l), 'found by a word in its second turn: ' + l);
+    ok(/How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(l), 'found by a word in its second turn: ' + l);
     l = await hear('20');
     const r = await p.evaluate(() => ({ open: RUN.open, q: RUN.qrReady && RUN.qrReady.text, t: RUN.storyT, e: CURP.story.entries[0].t }));
     ok(r.open && /everyone\. I was so ashamed/.test(r.q || ''), 'its ready screen stands on their words, each turn its own sentence: ' + JSON.stringify(r.q));
