@@ -324,6 +324,11 @@ function medRender(){
  if(MEDV.view==='play'&&!MEDV.cur)MEDV.view='home';
  var sc=h.querySelector('.med-scroll'), y=sc?sc.scrollTop:0;
  var v=MEDV.view;
+ /* A new view starts at its top. On a phone the body is the scroller, so a
+    person who had scrolled the list met Attention with its own top bar
+    already off the screen. */
+ var was=h.getAttribute('data-view'); h.setAttribute('data-view',v);
+ if(was&&was!==v)document.body.scrollTop=document.documentElement.scrollTop=0;
  h.innerHTML=(v==='play'?medPlayHtml():v==='ask'?medAskHtml():v==='make'?medMakeHtml():v==='att'?medAttHtml():medHomeHtml())+(MEDV.care?medCareHtml():'');
  sc=h.querySelector('.med-scroll'); if(sc)sc.scrollTop=y;
  medRail();

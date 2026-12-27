@@ -14975,8 +14975,11 @@ body.tab-journey #medrail{display:block}
 @media (max-width:720px){
  body.tab-journey .stage{min-height:0;overflow:visible}
  #jrny{height:auto;min-height:calc(100dvh - 190px)}
- .med-scroll{padding:0 0 8px;overflow:visible}
+ /* the computer's even side space, kept on a phone: cards and buttons were
+    pressed against the panel's edges */
+ .med-scroll{padding:12px 14px 4px;overflow:visible}
  .med-light>.med-seg{display:grid}
+ .med-light>.med-seg{width:auto;margin:12px 14px 0}
  .med-seg{display:grid;grid-template-columns:1fr 1fr;width:100%;background:#ECEAE7;border-radius:12px;padding:4px;margin:0 0 12px;flex:none}
  .med-seg button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:#1B1714;font:600 14px inherit;cursor:pointer}
  .med-seg button[aria-pressed="true"]{background:#2F6D91;color:#FFFFFF}
@@ -14990,6 +14993,12 @@ body.tab-journey #medrail{display:block}
  .med-nd{width:40px;height:40px}
  .med-ctl{gap:12px}
  .med-rd{width:48px;height:48px}
+ /* attention sits whole between the two bars at 390 by 844: the circle takes
+    what the rest leaves, and the play row stands clear of the foot */
+ .med-attv{padding:12px 12px 10px;gap:8px}
+ .med-attv .med-ring,.med-attv .med-ring>svg:first-child{width:52px;height:52px}
+ .med-attv>.med-ctl{min-height:72px;margin-bottom:0}
+ .med-attv .med-circle{width:min(300px,100%,max(220px,calc(100dvh - 612px)))}
  .med-attv .med-picks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
  .med-phs{gap:28px}
  .med-room{container-type:normal;min-height:0;flex:none}
@@ -15001,7 +15010,8 @@ body.tab-journey #medrail{display:block}
  .med-attv>.med-tr{top:78px}
  body.tab-journey #medrail{display:none!important}
  body.tab-journey #lpanel{display:none!important}
- .med-light>.med-len{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:#FFFFFF;z-index:2;border-radius:0 0 20px 20px}
+ /* the length row follows the list. It was stuck to the foot of the screen,
+    where it cut the third row of pictures in half and hid their names */
  .med-yours-ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
  .med-yours-ph button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #D8D4CF;background:none;color:inherit;font:600 14px inherit;cursor:pointer}
 }
