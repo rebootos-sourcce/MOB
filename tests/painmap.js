@@ -10,6 +10,7 @@
                once and never guessed; a no keeps nothing
    THE HOLD    a worked example, a safety turn, a hurt, a story told and a
                long turn are never asked; a refused save says so
+   THE OFFER   one a day, shared with the threads, never on a sharp or new pain
    THE RECORD  the boundary keeps a good spot and refuses a bad one
 
         NODE_PATH=<playwright> node tests/painmap.js
@@ -115,8 +116,27 @@ const calm = p => p.evaluate(() => { HUB.armed = null; HUB.done = null; });
   const ex = await p.evaluate(() => { const own = PROFILES.indexOf(CURP), i = PEOPLE.findIndex(x => x.nm === 'Ana'); loadP(i); const hit = hubPainTake('my left hip is tight', null, false); const so = showOnly(); return { hit, so }; });
   ok(ex.so && !ex.hit, 'a worked example is not asked: ' + J(ex));
 
+  g('THE OFFER');
+  const q = await open(browser);
+  await say(q, 'my left hip is tight'); await say(q, 'yes'); await calm(q);
+  r = await say(q, 'I feel stuck at work');
+  ok(r.hit && /^This could be part of your left hip\. Do you want/.test(r.line), 'one offer, as a question: ' + r.line);
+  ok(!/your pain is|harmless|cure|heal/i.test(r.line), 'no promise and no cause: ' + r.line);
+  await calm(q);
+  r = await say(q, 'I feel stuck again today');
+  ok(!/left hip/.test(r.line), 'once a day: ' + r.line);
+  const q2 = await open(browser);
+  await say(q2, 'i have a sharp pain in my right hip'); await say(q2, 'yes'); await calm(q2);
+  r = await say(q2, 'I feel stuck at work');
+  ok(!/could be part of/.test(r.line), 'a sharp pain is never offered on: ' + r.line);
+  const q3 = await open(browser);
+  await say(q3, 'my left hip is tight'); await say(q3, 'yes'); await calm(q3);
+  r = await say(q3, 'my mom died and I feel stuck');
+  ok(!/could be part of/.test(r.line), 'never on a loss: ' + r.line);
+  ok((await q.evaluate(() => __held)).length === 0, 'no offer was held by the line check: ' + J(await q.evaluate(() => __held)));
+
   ok((await p.evaluate(() => __held)).length === 0, 'no line was held by the line check: ' + J(await p.evaluate(() => __held)));
-  for (const x of [p]) ok(!x.errs.length, 'no page errors: ' + x.errs.join(' | '));
+  for (const x of [p, q, q2, q3]) ok(!x.errs.length, 'no page errors: ' + x.errs.join(' | '));
   await browser.close();
   console.log('painmap: ' + (n - fails.length) + ' passed, ' + fails.length + ' failed'); process.exit(fails.length ? 1 : 0);
 })();

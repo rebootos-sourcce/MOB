@@ -8,7 +8,7 @@
    NEVER A GUESS. A part that could be two places ("my back", "my leg") is
    asked which. A part with two sides and no side said is asked which side.
    A pain that is sharp, new or an injury is marked quiet: it goes on the map
-   and gets no story reading. No browser. hostfree.py holds it.
+   and gets no story reading and no offer. No browser. hostfree.py holds it.
    ============================================================ */
 var PAINMAP_MAX=200;
 /* [the words a person says, the Body page region, the face, has it two sides, the noun said back] */
@@ -153,5 +153,24 @@ function painPlaces(list){
   by[k].rows.push(r);});
  out.forEach(function(p){p.rows.sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);}); p.last=p.rows[0]; p.quiet=!!p.last.quiet;});
  return out.sort(function(a,b){return Date.parse(b.last.t)-Date.parse(a.last.t);});}
+/* WHAT EACH OKAYED PART IS ABOUT, in the words a talk would use (PARTCHECK).
+   A part with no reading is not here and is never offered on. */
+var PM_ABOUT={
+ 'Head':/\b(?:overthink\w*|over thinking|worr(?:y|ied|ying)|on edge|on watch|on guard|should have said|not saying)\b/,
+ 'Neck':/\b(?:decid\w*|decision|choice|choose|choosing|which way|torn between)\b/,
+ 'Shoulder':/\b(?:confidence|confident|courage|brave|bravery|helpless|proud)\b/,
+ 'Chest':/\b(?:bracing|brace myself|brave|bravery|have to face|dreading)\b/,
+ 'Abdomen':/\b(?:disrespect\w*|respect|self worth|self esteem|not good enough|my power|angry|anger)\b/,
+ 'Palm':/\b(?:compliment|praise|accept (?:it|help)|ask for help|receiv\w*|deserv\w*|worthy)\b/,
+ 'Hip':/\b(?:stuck|move on|moving on|move forward|spinning|going in circles)\b/,
+ 'Sacrum':/\b(?:what i want|never get|express myself|say how i feel|say what i feel)\b/,
+ 'Mid back':/\b(?:failed|failure|failing)\b/,
+ 'Foot':/\b(?:direction|next step|holding me back|stopping me|putting (?:it|this) off|waiting on me)\b/};
+['Thigh','Knee','Shin','Ankle','Calf','Heel','Back of thigh','Back of knee'].forEach(function(k){PM_ABOUT[k]=PM_ABOUT.Foot;});
+PM_ABOUT['Back of head']=PM_ABOUT.Head; PM_ABOUT['Back of hand']=PM_ABOUT.Palm;
+/* the newest kept place whose reading the words touch, or null. A quiet place is never read */
+function painTouch(text,list){
+ var t=pmNorm(text); if(!t)return null;
+ return painPlaces(list).filter(function(p){return !p.quiet&&PM_ABOUT[p.reg]&&PM_ABOUT[p.reg].test(t);})[0]||null;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painRead:painRead, painNeed:painNeed, painName:painName,
- painAskLine:painAskLine, painAnswer:painAnswer, painSpot:painSpot, painSpotOk:painSpotOk, painPlaces:painPlaces});
+ painAskLine:painAskLine, painAnswer:painAnswer, painSpot:painSpot, painSpotOk:painSpotOk, painPlaces:painPlaces, painTouch:painTouch});

@@ -3,9 +3,25 @@
    short thing and keeps nothing until the yes. A worked example is never
    asked, a story, a safety turn, a hurt and a loss are left to the talk, and a
    turn over thirty words is a story and not a report.
+
+   THE ONE OFFER. Once a spot is kept, a later turn that touches what that part
+   is about may draw one offer, as a question: a release on what is held there,
+   else a ritual for the opposite act, else the quest page. It spends the same
+   one offer a day the threads do (engine/threads.js), and a sharp, new or
+   injury spot is never offered on.
    ============================================================ */
 var PAIN_KEEP=400, PAIN_WORDS=30;
 function painList(){return (CURP&&Array.isArray(CURP.painmap))?CURP.painmap:[];}
+/* the addresses standing in a kept place, heaviest first, off the Body page's
+   own regions. The figure is built the first time it is asked for */
+function painRegs(p){
+ var G=bmInit(typeof BM!=='undefined'&&BM.well||null), v=p.face==='back'?1:0;
+ var all=G.reg.filter(function(r){return r.v===v&&r.nm===p.reg;});
+ var one=(p.side==='l'||p.side==='r')?all.filter(function(r){return r.side===p.side;}):[];
+ return one.length?one:all;}
+function painHeld(p){
+ var regs=painRegs(p); if(!regs.length)return [];
+ return bmRegIds(regs).filter(function(i){var n=BY[i];return n&&n.cf&&n.sq>=1;}).slice(0,3);}
 function painQuietTalk(v){return (typeof cqgHurt==='function'&&cqgHurt(v))||(typeof cqgLoss==='function'&&cqgLoss(v));}
 function hubPainAsk(x,heard){
  var need=painNeed(x), line=painAskLine(x);
@@ -21,7 +37,24 @@ function hubPainTake(v,armed,live){
   hubPainAsk(a,armed.heard); return true;}
  if(live||String(v).trim().split(/\s+/).length>PAIN_WORDS||painQuietTalk(v))return false;
  var x=painRead(v); if(x){hubPainAsk(x,v); return true;}
- return false;}
+ return painOffer(v);}
+function painOffer(v){
+ var p=painTouch(v,painList()); if(!p)return false;
+ var now=Date.now(); if(thrDaySpent(CURP.id,now,srcThrOff()))return false;
+ var ids=painHeld(p), cf=ids.length?'':tqFeel(v), act=cf?actOfChild(cf):null, line, arm;
+ if(ids.length){
+  line='This could be part of '+p.nm+'. Do you want a short release there?';
+  arm={kind:'ask',net:{name:'pain-release',intent:'qr',arg:''},ids:ids};}
+ else if(act){
+  line='One act for this: '+act.t+' This could be part of '+p.nm+'. Do you want a ritual for it?';
+  arm={kind:'painrit'};}
+ else{
+  line='This could be part of '+p.nm+'. Do you want to see your quests?';
+  arm={kind:'ask',net:{name:'pain-quest',intent:'questshow',arg:''}};}
+ if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:'reading'}))return false;
+ if(!thrOffered(CURP.id,now,true,srcThrOff()).ok)return false;
+ HUB.armed=Object.assign({at:now,pid:CURP.id,heard:String(v).trim()},arm);
+ hubSay(line,'reading'); hubCardPaint(); return true;}
 /* the yes: the one write. A refused save puts the list back and says so */
 function painKeep(x){
  if(!CURP||showOnly())return false;
@@ -39,4 +72,5 @@ function painPaint(){if(typeof BM!=="undefined"){BM.stillKey="";BM.dirty=true;}}
 cqPlug({id:'painmap',job:{
  painadd:{run:function(a){HUB.did=painKeep(a.pain); return HUB.did?'Added to your pain map.':'That didn\'t save. Nothing changed.';},
   staged:function(){return true;}, no:'Okay. Nothing saved.'},
- painq:{staged:function(){return true;}}}});
+ painq:{staged:function(){return true;}},
+ painrit:{run:function(){hubSetPut({}); return hubSetNext({},'');}, staged:function(){return true;}, no:'Okay. Nothing changed.'}}});
