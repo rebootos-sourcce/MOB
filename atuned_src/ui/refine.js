@@ -57,6 +57,8 @@ function rqOn(){return rqMode()&&S.tab===TAB.INTAKE&&!document.hidden&&!!documen
 function rqSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
 /* the browser's recogniser, or our own ears (ui/ears.js, one listener) */
 function rqCanHear(){return !!(rqSR()||earsCan());}
+/* may the sound leave for our server: a short rest does not hide it */
+function rqSends(){return !!(earsOn()&&earsMime()&&!srcVoiceWhyNot());}
 var RQ_EARS={
  on:function(){return RQ.want&&rqOn()&&RQ.at!=null;},
  muted:function(){return RQ.talking||RQ.heard!=null;},
@@ -138,7 +140,7 @@ function rqPaint(){
  var sr=rqCanHear(), mic=$q('[data-rq="mic"]');
  mic.hidden=!sr||!q||ex; mic.setAttribute('aria-pressed',String(RQ.want)); rqName(mic,RQ.want?'Stop listening':'Listen');
  /* the quiz's own line, said once: before the first press, which opens the microphone */
- $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED.MIC:'';
+ $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED[rqSends()?'MIC_EARS':'MIC']:'';
  $q('.rq-end').hidden=!!q||!!RQ.set||(!open&&ex);
  $q('[data-rq="open"]').hidden=!open;
  $q('[data-rq="ritual"]').hidden=open||ex||!ritOwn();
