@@ -320,9 +320,9 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     await p.waitForTimeout(300);
     const r1 = await p.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').pop());
     ok(r1 && r1.q && !/^You said/.test(r1.q) && !/You said/.test(r1.q), 'the reply is not the tape recorder: ' + JSON.stringify(r1 && r1.q));
-    /* the greeting asked, so this one does not: never two questions running, 25 December */
-    ok(r1 && lists.heard.includes(r1.q), 'the greeting asked, so it is one of the warm lines that do not: ' + JSON.stringify(r1 && r1.q));
-    ok(r1 && !/\?/.test(r1.q), 'and it asks nothing');
+    /* 26 December, the owner: never left hanging. A hard first line is met and then asked one thing, even
+       straight after the greeting's own question (OVERRIDES the 25 December line here, which asked nothing). */
+    ok(r1 && /^[^?]+[.] [^.?]+\?$/.test(r1.q), 'something hard is met and then asked one thing: ' + JSON.stringify(r1 && r1.q));
     const bars = await p.evaluate(() => window.__bars.filter(b => b.k === 'fail').map(b => b.m));
     ok(!bars.length, 'with the server failing, no bar is drawn: ' + JSON.stringify(bars));
     /* a second sad turn is not the same line again */

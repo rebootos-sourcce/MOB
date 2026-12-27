@@ -290,6 +290,8 @@ function hubRunEnd(o){
  var job=rc?'I ran a quick release of '+hubRcptNm(rc)+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
+ /* A RELEASE NAMES WHAT WAS LET GO, 27 December: the feelings the receipt says it reached */
+ var gone=rc?hubFeels(rc.addr):''; if(gone)line+=' You let go of '+gone+'.';
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
  if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
   /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
@@ -1093,6 +1095,9 @@ function hubKeepDue(){
  var t=hubKeepStory(); if(!t)return '';
  var m=hubKeepRec(t); if(m&&(m.no||t.length<m.n+40))return '';
  var h=STV.held, held=!!(h&&h.pid===CURP.id&&h.t===ST_TEXT), line=held?HUB_HELD:HUB_KEEPQ;
+ /* the question names what "that" is, 27 December */
+ var sj=held?null:cqSubject(t), named=sj?sj.c.charAt(0).toUpperCase()+sj.c.slice(1)+'. '+HUB_KEEPQ:'';
+ if(named&&srcLineOk(named,{kind:'reading'}))line=named;
  if(!srcLineOk(line,{kind:'reading'}))return '';
  if(held)h.asked=true;
  hubKeepMark(false); hubKeepArm(line,t,held);
