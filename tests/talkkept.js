@@ -12,6 +12,7 @@
    ECHO     her own voice back in the clip is never a turn and cuts nothing
    TOLD     a flat or refused microphone, and sound with no words, are said
             aloud and in one short line
+   REFUSED  the server answers 429 or 503: he is told aloud and by the mark
    SAFARI   no second listener: eight seconds with no word hands listening to us
 
    WHAT THIS PROVES AND WHAT IT DOES NOT. The recogniser, the microphone and the
@@ -38,6 +39,7 @@ const PAGE = o => {
   const f0 = w.fetch; w.fetch = function (u, q) {
     const url = String(u && u.url || u); if (!/\.workers\.dev\//.test(url)) return f0.apply(this, arguments);
     const js = (b, s) => new Response(JSON.stringify(b), { status: s || 200, headers: { 'content-type': 'application/json' } });
+    if (o.hearNo && /voice\/hear$/.test(url)) { w.__heard++; return Promise.resolve(js({ error: 'no' }, o.hearNo)); }
     if (/voice\/capabilities/.test(url)) return Promise.resolve(js({ revision: 'voice-stream-mp3-1', state: 'configured-off', ears: 'ready' }));
     if (/voice\/hear$/.test(url)) { w.__heard++; return new Promise(z => setTimeout(() => z(js({ text: w.__text, words: [] })), 200)); }
     if (/voice\/synthesize/.test(url)) { const t = JSON.parse(q.body).text; w.__said.push(t); return Promise.resolve(new Response(wav(Math.min(14, t.length * 0.065)), { status: 200, headers: { 'content-type': 'audio/wav' } })); }
@@ -61,7 +63,8 @@ const PAGE = o => {
     for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
     const s = C.createBufferSource(); s.buffer = b; s.loop = true; const hiss = C.createGain(); hiss.gain.value = o.flat ? 0 : o.hush ? 0.00002 : 0.001; v.gain.value = 0;
     s.connect(v).connect(d); s.connect(hiss).connect(d); s.start(); await C.resume();
-    w.__voice = on => { v.gain.value = on ? 0.3 : 0; };
+    /* every stream open hears him: Chrome desktop holds two */
+    (w.__voices = w.__voices || []).push(v); w.__voice = on => w.__voices.forEach(g => { g.gain.value = on ? 0.3 : 0; });
     d.stream.getAudioTracks()[0].getSettings = () => ({ echoCancellation: true }); return d.stream; };
 };
 async function open(browser, o) {
@@ -155,6 +158,13 @@ const told = p => p.evaluate(() => (document.getElementById('stcant') || {}).tex
   {
     const p = await open(browser, { hush: true }); await quiet(p); await p.waitForTimeout(15000);
     ok(await p.evaluate(() => !!window.__voice && !document.getElementById('stcant')), 'a very quiet room is not called a broken microphone'); await p.cx.close();
+  }
+  g('REFUSED · the server will not turn his words into text');
+  for (const [name, o] of [['429', { hearNo: 429 }], ['503', { hearNo: 503 }], ['503 in Safari', { hearNo: 503, apple: true }]]) {
+    const p = await open(browser, o); await quiet(p); if (o.apple) await p.waitForTimeout(12000);
+    await talk(p); await p.waitForFunction(() => document.getElementById('stcant'), null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(2500);
+    const line = await told(p);
+    ok(/can.t make out your words/.test(line) && await p.evaluate(l => __said.indexOf(l) >= 0, line), name + ': he is told aloud, and the mark stays: ' + JSON.stringify(line)); await p.cx.close();
   }
   g('SAFARI · one listener at a time');
   {
