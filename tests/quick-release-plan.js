@@ -33,7 +33,7 @@ const a=new Function(native+'\n'+[
  "function planAllowance(){return {left:left};} function meterGiftAt(){return null;}",
  "function relHvStop(){} function relLvStop(){} function relRunId(){return 'fixture';} function relHush(){}",
  "function relOnField(){return null;}",
- "function relTicker(){} function relGroups(){return [];} function relRender(){}",
+ "function relTicker(){} function relGroups(){return [];} function relRender(){} function relClosePlan(){}",
  "function relRerunPlan(){return ['1:Llimit:0'];}",
  "return {RUN:RUN,CURP:CURP,sizes:REL_DOSES,cq:CQ_SIZES,doseFor:relDoseFor,pick:relPick,mode:relMode,setLeft:n=>left=n,nativeMax:RUN_MAX,disposed:()=>disposed,ids:Object.keys(BY).map(Number)};"
 ].join('\n'))();
@@ -97,7 +97,7 @@ const fence=new Function(fenceSource+'\n'+[
  "var RUN={quickLimit:null,open:true,phase:'idle',done:false,tok:0}, events=[];",
  "function showRefuse(){events.push('example-check');return false;}",
  "function relListenMode(){return !!RUN.listen;}",
- "function sfx(){events.push('begin-sound');} function relTicker(){events.push('ticker');}",
+ "function sfx(){events.push('begin-sound');} function relTicker(){events.push('ticker');} function relClosePlan(){}",
  "function clearTimeout(){events.push('timer-clear');} function relCur(){events.push('script-read');return null;}",
  "function status(t,k){events.push('status:'+k+':'+t);} function relClose(){events.push('close');RUN.open=false;RUN.phase='idle';}",
  "function relWelcome(){events.push('welcome-read');return [];}",
