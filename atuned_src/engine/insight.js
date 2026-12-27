@@ -920,7 +920,7 @@ var INS_KNOW='You may know this one. ';
 function insLongClauses(c){
  var F=c&&INS_FEEL[c.nm]; if(!F)return [];
  return [insClause(insSeg('You have a lot of '+insNoun(c.opp)+' now where '+insNoun(c.nm)+' was.',['S.replace.'+c.nm,'CHILD.'+c.nm+'.opp'],'mine'),0),
-  insClause(insPlain('It can run past the point where it helps. ',F.long,['INS_FEEL.'+c.nm+'.long']),0)];}
+  insClause(insPlain('Even a good thing can run past the point where it helps. ',F.long,['INS_FEEL.'+c.nm+'.long']),0)];}
 function insFetMost(){
  return CHILD.map(function(c,j){return {c:c,j:j,v:S.charge[c.nm]||0};}).filter(function(x){return x.v>0;})
   .sort(function(a,b){return (b.v-a.v)||(a.j-b.j);}).map(function(x){return x.c;})[0]||null;}
