@@ -10,6 +10,18 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## A visual event is what appears in SeaQ's circle or through the secret doors. Ruled 27 December.
+
+His words: "that's a good word to describe what pops up in CQ or the secret doors. Visual events." A visual event on her screen carries no words in her circle. It is a team word, used in code comments, tests and hand-backs, and is never shown to a person using the app.
+
+## SeaQ is sent what the name carries and the birth signs (27 December)
+
+Asked "May SeaQ be sent what your name carries and your birth signs, with a
+sentence saying so on the Privacy page?" His answer, typed: "Yes, turn it on".
+`SRC_BRIEF_WHOLE` is on. The line holds the energy of each name part and the
+sun, moon, rising and birth year, as a guess and never a reason she says. It
+holds no name, date, time or place. The Privacy page and the policy say so.
+
 ## A name's root energy goes on the Summary (27 December)
 
 His words, typed: "We need to do something about that name system. For capturing

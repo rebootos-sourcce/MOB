@@ -31,8 +31,8 @@ ok(!none.names.length && !Object.keys(none.signs).length && E.srcBriefWhole(none
 const line = E.srcBriefWhole(W);
 ok(!/Rosa|Garcia|1985|\d/.test(line.t) && /never a reason you say/.test(line.t), 'the line holds no name, no date and no figure: ' + line.t);
 const o = { first: 'Rosa', becoming: 'steady', whole: W };
-const off = E.srcPersonBrief(o, null, []);
-E.SRC_BRIEF_WHOLE.on = true; const on = E.srcPersonBrief(o, null, []); E.SRC_BRIEF_WHOLE.on = false;
-ok(!/Pisces/.test(off.text) && /Pisces/.test(on.text) && !/Pisces/.test(on.sure), 'off by default; on, it goes as a guess');
+const on = E.srcPersonBrief(o, null, []);
+ok(E.SRC_BRIEF_WHOLE.on && /Pisces/.test(on.text) && !/Pisces/.test(on.sure), 'it is on, and goes as a guess');
+ok(/never carries your surname/.test(require('fs').readFileSync(__dirname + '/../funnel/privacy.html', 'utf8')), 'the Privacy page says what is sent');
 console.log('\n===== ' + pass + ' passed, ' + fail + ' failed =====');
 process.exit(fail ? 1 : 0);

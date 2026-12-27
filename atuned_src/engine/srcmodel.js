@@ -450,10 +450,9 @@ function srcBriefFormula(f){
  t=t.charAt(0).toUpperCase()+t.slice(1)+'.';
  return /\d/.test(t)||!srcVetLine(t,{kind:'reading'}).ok?null:{w:w,t:t};}
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
-/* THE WHOLE PERSON'S LINE, 27 December, shipped dark. The Privacy page says the
-   brief holds no birth sign and nothing off the name but the first one, so
-   this is turned on only with a sentence there that says otherwise. */
-var SRC_BRIEF_WHOLE={on:false};
+/* THE WHOLE PERSON'S LINE, on since 27 December, the owner: "Yes, turn it on".
+   The Privacy page says what it holds. It never holds a name or a birth date. */
+var SRC_BRIEF_WHOLE={on:true};
 function srcBriefWhole(w){
  if(!w)return null;
  var g=w.signs||{}, s=[], n=(w.names||[]).map(function(x){return String(x).toLowerCase();});
