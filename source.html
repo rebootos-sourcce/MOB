@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7528 952d818d 2026-12-27 02:32"><head><meta charset="utf-8">
+<html lang="en" data-build="v7539 52650c1a 2026-12-27 03:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14927,7 +14927,25 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-pick em{font-style:normal;font-size:13px}
 .med-pick[aria-pressed="true"]{border-color:var(--tw-raise,#FFFFFF);background:#40454C;color:var(--tw-on-ink,#FFFFFF)}
 .med-pick.med-seat[aria-pressed="true"]{border-color:var(--c);color:var(--c)}
-.med-makev .med-arc{min-height:90px}
+.med-makev .med-arc{min-height:110px;max-height:200px}
+.med-left{position:absolute;right:0;bottom:-22px;font:600 13px var(--num,inherit);color:#A9ADB3}
+.med-makev .med-mbox{gap:20px;padding-top:0}
+.med-makev .med-mrow{width:100%;gap:12px}
+.med-makev .med-seats{gap:clamp(6px,2.4vw,28px);flex-wrap:nowrap}
+.med-makev .med-seat{width:56px;height:56px;border-radius:50%;border-color:var(--c);color:var(--c)}
+.med-makev .med-seat[aria-pressed="true"]{background:var(--c);color:var(--tw-ink,#1B1714)}
+.med-five{flex-wrap:nowrap;justify-content:center}
+.med-orbp{width:92px;gap:8px}
+.med-orbp i{width:56px;height:56px;border-radius:50%;border:1px solid #6B7178;display:flex;align-items:center;justify-content:center;color:#F2F0EC}
+.med-orbp em{font-style:normal;font-size:13px;font-weight:600;color:#A9ADB3}
+.med-orbp[aria-pressed="true"] i{background:var(--tw-raise,#FFFFFF);border-color:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714)}
+.med-orbp[aria-pressed="true"] em{color:var(--tw-on-ink,#FFFFFF)}
+.med-arclen{column-gap:48px}
+.med-makev .med-word[aria-pressed="true"]{background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714)}
+.med-arclen .med-mrow{width:auto}
+.med-arclen .med-len{padding:0}
+.med-arclen .med-ln{border-color:#5A6068}
+.med-arclen .med-ln[aria-pressed="true"]{background:var(--tw-raise,#FFFFFF);border-color:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714)}
 .med-seg{display:none}
 .med-attv .med-picks{display:none}
 .med-phs{display:flex;gap:40px;justify-content:center;flex:none}
@@ -14950,7 +14968,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-more{position:absolute;left:12px;right:12px;bottom:112px;z-index:4;background:#2C3137;border:1px solid #4A5058;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .med-cred{align-self:center;color:#A9ADB3;font-size:13px;min-height:28px;display:flex;align-items:center}
 .med-yours-ph{display:none}
-.med-playv,.med-askv,.med-makev{padding-top:60px}
+.med-playv,.med-askv{padding-top:60px}
 @media (min-width:721px){
  .med-lab{display:flex;gap:10px;align-items:baseline}
  .med-lab .med-arcg{margin-left:auto;align-self:center}
@@ -15019,9 +15037,17 @@ body.tab-journey #medrail{display:block}
  .med-room{container-type:normal;min-height:0;flex:none}
  .med-circle{width:min(300px,100%);height:auto;aspect-ratio:1}
  .med-snd{width:46px;height:46px}
- .med-playv,.med-askv,.med-makev{padding-top:56px}
- .med-makev .med-mrow{gap:6px}
- .med-makev .med-seat{width:40px;height:40px;min-width:40px}
+ .med-playv,.med-askv{padding-top:56px}
+ .med-makev{padding:12px 10px 10px;gap:8px}
+ .med-makev .med-arc{min-height:92px;max-height:96px;padding:16px 16px 20px}
+ .med-makev .med-mbox{gap:12px}
+ .med-makev .med-mrow{gap:4px}
+ .med-makev .med-seat{width:44px;height:44px;min-width:44px}
+ .med-orbp{width:64px;gap:4px}
+ .med-orbp i{width:44px;height:44px}
+ .med-makev .med-len{gap:10px}
+ .med-playv .med-ctl{gap:8px}
+ .med-playv .med-rd{width:44px;height:44px}
  .med-attv>.med-tr{top:78px}
  body.tab-journey #medrail{display:none!important}
  body.tab-journey #lpanel{display:none!important}
@@ -27552,10 +27578,11 @@ var UNPACK_BASE={
  'med make your own':'Choose the places, the purpose, the sound and the arc yourself.',
  'med rest':'Rest slows down as it goes.',
  'med rise':'Rise builds to a high point and then settles.',
- 'med delta':'Delta is the slowest beat, two a second, chosen for winding down to sleep.',
- 'med theta':'Theta is a slow beat, six a second, chosen for going quiet.',
- 'med alpha':'Alpha is a middle beat, ten a second, chosen for feeling easy.',
- 'med beta':'Beta is a quicker beat, sixteen a second, chosen for focus.',
+ 'med beat sleep':'Two beats a second, the slowest, chosen for winding down.',
+ 'med beat drift':'Six beats a second, slow, chosen for letting the mind wander.',
+ 'med beat calm':'Ten beats a second, chosen for settling.',
+ 'med beat focus':'Sixteen beats a second, chosen for staying on one thing.',
+ 'med beat spark':'Forty beats a second, the quickest, chosen for waking up.',
  'med pad':'Long held chords.',
  'med lofi':'A soft beat with keys and bass.',
  'med focus':'Focus means listening to the one sound named.',
@@ -41771,17 +41798,18 @@ var MED_LAYERS=[
  {k:'rain',  nm:'Rain',       clips:['rain_634745']},
  {k:'water', nm:'Water',      clips:['water_726379']},
  {k:'wind',  nm:'Wind',       clips:['wind_817192']},
- {k:'insect',nm:'Crickets',   clips:['insect_196000']},
+ {k:'insect',nm:'Night',   clips:['insect_196000']},
  {k:'bird',  nm:'Birds',      clips:['bird_2']},
  {k:'owl',   nm:'Owl',        clips:['owl_398734','owl_465697']}
 ];
-/* what a beat is for, in the person's words. One at a time, never mixed. No
-   40 a second in this version. */
+/* what a beat is for, in the person's words, his five with 40 the last. One at
+   a time, never mixed; the care note goes with every one of them. */
 var MED_BEATS=[
- {k:'sleep', nm:'Delta', hz:2},
- {k:'calm',  nm:'Theta', hz:6},
- {k:'ease',  nm:'Alpha', hz:10},
- {k:'focus', nm:'Beta',  hz:16}
+ {k:'sleep', nm:'Sleep', hz:2},
+ {k:'drift', nm:'Drift', hz:6},
+ {k:'calm',  nm:'Calm',  hz:10},
+ {k:'focus', nm:'Focus', hz:16},
+ {k:'spark', nm:'Spark', hz:40}
 ];
 /* THE CHAPTERS. beat and tempo run from the first number to the second
    across the chapter, db is below the journey's loudest, w is its share of
@@ -83490,6 +83518,12 @@ var MED_I={
  fan:'<circle cx="12" cy="12" r="1.8"/><path d="M12 10c-1-7 6-7 4-2M14 12c7-1 7 6 2 4M12 14c1 7-6 7-4 2M10 12c-7 1-7-6-2-4"/>',
  keys:'<circle cx="8" cy="9" r="4.5"/><path d="M11.5 12l8 8M16 16.5l3-3"/>', knock:'<path d="M6 21V3h12v18M14 12h.1M20 8l2-2M20 13h3"/>'};
 var MED_SOUND_I={dog:'dog',hammer:'hammer',car:'car',bird:'bird',wind:'wind',bell:'bell',steps:'steps',rain:'rain',water:'water',frog:'frog',insect:'insect',owl:'owl',wood:'wood',clock:'clock',fan:'fan',keys:'keys',knock:'knock'};
+/* a wave that quickens with the beat, and a moon for the night sound */
+var MED_W={sleep:'<path d="M4 12c2-5 6-5 8 0s6 5 8 0"/>',drift:'<path d="M4 12c1.3-5 4-5 5.3 0s4 5 5.4 0 4-5 5.3 0"/>',
+ calm:'<path d="M3 13l2.2-4 2.3 7 2.2-7 2.3 7 2.2-7 2.3 7 2.2-5 1.3 2"/>',focus:'<path d="M3 12l1.5-5 2 10 2-10 2 10 2-10 2 10 2-10 2 10 1.5-5"/>',
+ spark:'<path d="M3 10v4M6 8v8M9 5v14M12 7v10M15 5v14M18 8v8M21 10v4"/>'};
+var MED_MOON='<path d="M19 14.5A8 8 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>';
+function medLayerMark(k){return k==='insect'?MED_MOON:MED_I[k||'none'];}
 var MED_PHASES=[['focus','Focus'],['switch','Switch'],['expand','Expand']];
 var MED_AT=[['heavy','Heavy','rest'],['restless','Restless','drift'],['stuck','Stuck','hold'],['ready','Ready','rise']];
 
@@ -83557,15 +83591,18 @@ function medArcHtml(plan){
   return '<span class="med-nd'+(place?' med-seat':'')+'" data-i="'+i+'" tabindex="0" role="img" aria-label="'+esc(nm)+'" data-tip-k="'+esc(nm)+'" data-tip="'+esc(medMins(c.t1-c.t0))+'" style="left:'+p[i][0]+'%;top:'+p[i][1]+'%'+(place?';--c:'+seatCol(BANDS[c.seat]):'')+'">'+mark+'</span>';}).join('');
  var e=p[p.length-1];
  return '<div class="med-arc"><div class="med-arcin"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="med-line" d="'+medPath(p,p.length-2,1)+'"/><path class="med-done" id="meddone" d=""/></svg>'
-  +marks+'<span class="med-end" style="left:'+e[0]+'%;top:'+e[1]+'%"></span><span class="med-dot" id="meddot" hidden></span></div></div>';}
+  +marks+'<span class="med-end" style="left:'+e[0]+'%;top:'+e[1]+'%"></span><span class="med-dot" id="meddot" hidden></span><span class="med-left" id="medleft" aria-label="Time left"></span></div></div>';}
+/* quiet, at the end of the line: minutes and seconds still to come */
+function medClock(s){s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
 function medMins(s){var m=Math.round(s/30)/2; return m+(m===1?' minute':' minutes');}
 function medProgress(){
  var fill=document.getElementById('advfill');
  if(fill&&MEDP.on&&MEDP.spec&&MEDP.spec.adv)fill.style.width=(100*medPos()/MEDP.plan.sec).toFixed(1)+'%';
- var h=medHost(); if(!h||MEDV.view!=='play'||!MEDP.on||MEDP.spec!==MEDV.cur)return;
+ var h=medHost(); if(!h||(MEDV.view!=='play'&&MEDV.view!=='make')||!MEDP.on||MEDP.spec!==MEDV.cur)return;
  var dot=h.querySelector('#meddot'), done=h.querySelector('#meddone'); if(!dot||!done)return;
  var t=medPos(), i=medAtChapter(MEDP.plan,t), c=MEDP.plan.ch[i], p=medPts(MEDP.plan), u=Math.max(0,Math.min(1,(t-c.t0)/(c.t1-c.t0))), q=medSeg(p[i],p[i+1],u);
  dot.hidden=false; dot.style.left=q[0]+'%'; dot.style.top=q[1]+'%';
+ var left=h.querySelector('#medleft'); if(left)left.textContent=medClock(MEDP.plan.sec-t);
  done.setAttribute('d',medPath(p,i,u));
  var sub=h.querySelector('#medsub'), nm=c.k==='place'?BANDS[c.seat]:c.nm; if(sub&&sub.textContent!==nm)sub.textContent=nm;
  h.querySelectorAll('.med-nd').forEach(function(n){n.classList.toggle('now',+n.getAttribute('data-i')===i);});}
@@ -83601,8 +83638,10 @@ function medControlsHtml(){
  return medBtn('round',null,'med 8d',medSvg(MED_I.round),'med-rd',medRound()&&!spk)
   +medBtn('phones',null,'med headphones',medSvg(MED_I.phones),'med-rd',!spk)
   +big
+  /* stop stands beside pause, where the hand already is */
+  +(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')
   +medBtn('speakers',null,'med speakers',medSvg(MED_I.spk),'med-rd',spk)
-  +medBtn('layer',null,lay.nm,medSvg(MED_I[lay.k||'none']),'med-rd',!!lay.k);}
+  +medBtn('layer',null,lay.nm,medSvg(medLayerMark(lay.k)),'med-rd',!!lay.k);}
 function medPlayHtml(){
  var spec=MEDV.cur, on=MEDP.on&&MEDP.spec===spec, plan=on?MEDP.plan:medPlan(spec,medLenNow(),medOrderNow());
  var made=spec.made==='said';
@@ -83616,7 +83655,6 @@ function medPlayHtml(){
   +medArcHtml(plan)
   +(on?'':medLenRow(medLenNow()))
   +'<div class="med-ctl" id="medctl">'+medControlsHtml()+'</div>'
-  +(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-corner med-bl'):'')
   +medBtn('care',null,'med care',medSvg(MED_I.care),'med-corner med-br')+'</div>';}
 function medCareHtml(){
  return '<div class="med-care" role="alertdialog" aria-label="Before you play"><div>'+medSvg(MED_I.care,'med-warn')
@@ -83649,21 +83687,25 @@ function medMakeSpec(){
  var m=MEDV.make, beat=0; MED_BEATS.forEach(function(b){if(b.k===m.purpose)beat=b.hz;});
  var ref={from:'',nm:'Made by you',art:m.arc==='rise'?'ch:st:FL':'ch:st:NA',q:'',arc:m.arc,seats:m.seats.slice(),beat:beat,music:m.music,layer:m.layer};
  return medSpecOf(ref);}
+/* HIS SCREEN FIVE: the arc on top, the seven places in their own colors, the
+   five beats, the sounds, the arc and the minutes, then keep, play, ears */
 function medMakeHtml(){
- var m=MEDV.make, on=MEDP.on&&MEDP.spec===MEDV.cur, max=MED_PLACES_AT[medLenNow()];
+ var m=MEDV.make, on=MEDP.on&&MEDP.spec===MEDV.cur, max=MED_PLACES_AT[medLenNow()], spk=medSpk();
+ var pick=function(act,arg,meaning,mark,nm,sel){return medBtn(act,arg,meaning,'<i>'+medSvg(mark)+'</i><em>'+nm+'</em>','med-orbp',sel);};
  var seats=BANDS.map(function(b,i){return medBtn('mseat',i,b,medSeatSvg(i),'med-pick med-seat',m.seats.indexOf(i)>=0).replace('<button ','<button style="--c:'+seatCol(b)+'" ');}).join('');
- var beats=MED_BEATS.map(function(b){return medBtn('mbeat',b.k,'med '+b.nm.toLowerCase(),'<em>'+b.nm+'</em>','med-pick med-word',m.purpose===b.k);}).join('');
- var music=medBtn('mmusic','pad','med pad','<em>Pad</em>','med-pick med-word',m.music==='pad')+medBtn('mmusic','lofi','med lofi','<em>Lo-fi</em>','med-pick med-word',m.music==='lofi')
-  +MED_LAYERS.filter(function(l){return l.k;}).map(function(l){return medBtn('mlayer',l.k,l.nm,medSvg(MED_I[l.k]),'med-pick',m.layer===l.k);}).join('');
+ var beats=MED_BEATS.map(function(b){return pick('mbeat',b.k,'med beat '+b.k,MED_W[b.k],b.nm,m.purpose===b.k);}).join('');
+ var sounds=['rain','water','wind','insect'].map(function(k){var l=MED_LAYERS.filter(function(x){return x.k===k;})[0]; return pick('mlayer',k,l.nm,medLayerMark(k),l.nm,m.layer===k);}).join('')
+  +pick('mmusic',m.music==='lofi'?'pad':'lofi','med lofi','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" class="f"/>','Lo-fi',m.music==='lofi');
  var arcs=['rest','rise'].map(function(a){return medBtn('marc',a,'med '+a,medSvg(MED_I[a])+'<em>'+(a==='rest'?'Rest':'Rise')+'</em>','med-pick med-word',m.arc===a);}).join('');
- var row=function(nm,inner){return '<div class="med-mrow" role="group" aria-label="'+nm+'">'+inner+'</div>';};
- return '<div class="med-dark med-makev">'+medBtn('door','home','med back',medSvg(MED_I.back),'med-corner med-tl')
-  +medBtn('msave',null,'med save',medSvg(MED_I.save),'med-corner med-tr')
-  +'<div class="med-mbox">'+row('Places, up to '+max,seats)+row('Purpose',beats)+row('Sound',music)+row('Arc',arcs)+'</div>'
+ var row=function(nm,inner,cls){return '<div class="med-mrow'+(cls?' '+cls:'')+'" role="group" aria-label="'+nm+'">'+inner+'</div>';};
+ return '<div class="med-dark med-makev">'+medSeg2()
   +medArcHtml(on?MEDP.plan:medPlan(MEDV.cur,medLenNow(),medOrderNow()))
-  +medLenRow(medLenNow())
-  +'<div class="med-ctl" id="medctl">'+(on&&!MEDP.paused?medBtn('pause',null,'med pause',medSvg(MED_I.pause),'med-big'):medBtn(on?'resume':'start',null,'med play',medSvg(MED_I.play),'med-big'))+'</div>'
-  +(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-corner med-bl'):'')
+  +'<div class="med-mbox">'+row('Places, up to '+max,seats,'med-seats')+row('Purpose',beats,'med-five')+row('Sound',sounds,'med-five')
+  +'<div class="med-mrow med-arclen">'+row('Arc',arcs)+medLenRow(medLenNow())+'</div></div>'
+  +'<div class="med-ctl" id="medctl">'+medBtn('msave',null,'med save',medSvg(MED_I.save),'med-rd')
+  +(on&&!MEDP.paused?medBtn('pause',null,'med pause',medSvg(MED_I.pause),'med-big'):medBtn(on?'resume':'start',null,'med play',medSvg(MED_I.play),'med-big'))
+  +(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')
+  +medBtn(spk?'phones':'speakers',null,spk?'med speakers':'med headphones',medSvg(spk?MED_I.spk:MED_I.phones),'med-rd',!spk)+'</div>'
   +medBtn('care',null,'med care',medSvg(MED_I.care),'med-corner med-br')+'</div>';}
 /* the person changed something while making: rebuild, and if it is sounding
    it changes under their ear from the same second */
@@ -83727,9 +83769,9 @@ function medAttHtml(){
   +'<p class="med-now" id="mednow" aria-live="polite"></p>'
   +'<div class="med-ctl" id="medctl">'+medBtn('phones',null,'med headphones',medSvg(MED_I.phones),'med-rd',!spk)
   +(on&&!MEDT.paused?medBtn('attpause',null,'med pause',medSvg(MED_I.pause),'med-big'):medBtn(on?'attresume':'attstart',null,'med play',medSvg(MED_I.play),'med-big'))
+  +(on?medBtn('attstop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')
   +medBtn('speakers',null,'med speakers',medSvg(MED_I.spk),'med-rd',spk)+'</div>'
   +more+medBtn('attmore',null,'med settings',medSvg(MED_I.own),'med-corner med-bl',MEDV.more)
-  +(on?medBtn('attstop',null,'med stop',medSvg(MED_I.stop),'med-corner med-tr'):'')
   +medBtn('care',null,'med care',medSvg(MED_I.care),'med-corner med-br')+'</div>';}
 function medPaintAttArc(){
  var h=medHost(); if(!h||MEDV.view!=='att'||!MEDT.on||!MEDT.session)return;
@@ -83773,6 +83815,10 @@ function medInsight(host){
  var html='';
  if(MEDV.view==='att'){
   html=head('Sounds')+rows(medAttSources().map(function(n){return [MED_I[MED_SOUND_I[n]],MED_SOUND_NM[n],'',n];}));
+ }else if(MEDV.view==='make'&&read){
+  var seats=MEDV.make?MEDV.make.picked:[], ns=seats.map(function(s){return BANDS[s].toLowerCase()+(s===2?' plexus':'');});
+  var said=ns.length>1?ns.slice(0,-1).join(', ')+' and '+ns[ns.length-1]:ns[0];
+  if(said)html=head('Picked for you')+line('Your '+said+(ns.length>1?' hold the most, so they start picked.':' holds the most, so it starts picked.'),'SeaQ read this off your own reading.');
  }else if(MEDV.view==='play'&&MEDV.cur){
   var on=MEDP.on&&MEDP.spec===MEDV.cur, plan=on?MEDP.plan:medPlan(MEDV.cur,medLenNow(),order);
   if(!on&&plan.places&&MEDV.cur.made==='said'&&read)
@@ -83865,7 +83911,7 @@ var MED_ACT={
  ask:function(){medStop(); medAskStart();},
  ansid:function(id){MEDV.ask.ans.id=id; medAskNext();},
  ansat:function(at){MEDV.ask.ans.at=at; medAskNext();},
- own:function(){medStop(); var o=medOrderNow(); MEDV.make={seats:[o[0]],purpose:'calm',music:'lofi',layer:'',arc:'rest'}; MEDV.view='make'; MEDV.cur=medMakeSpec(); medRender();},
+ own:function(){medStop(); var o=medOrderNow().slice(0,MED_PLACES_AT[medLenNow()]); MEDV.make={seats:o.slice(),picked:o,purpose:'calm',music:'lofi',layer:'',arc:'rest'}; MEDV.view='make'; MEDV.cur=medMakeSpec(); medRender();},
  mseat:function(s){s=+s; var m=MEDV.make, i=m.seats.indexOf(s), max=MED_PLACES_AT[medLenNow()];
   if(i>=0){if(m.seats.length>1)m.seats.splice(i,1);} else {m.seats.push(s); while(m.seats.length>max)m.seats.shift();} medMakeChange();},
  mbeat:function(k){MEDV.make.purpose=k; medMakeChange();},
@@ -111919,7 +111965,7 @@ function stVoiceCant(msg){
     that cannot run */
  /* on CQ's own screen no box opens and no line is written: the mark on Talk, and the keyboard
     button stays where it is for a person who would rather type */
- if(!STV.dash&&!STV.crisis){STV.novoice=true; STV.typed=false; stRender(); stMuteMark(true); earsTell(EARS_OFF); return;}
+ if(!STV.dash&&!STV.crisis){STV.novoice=true; STV.typed=false; stRender(); stMuteMark(true); earsTell(ST_EARS.cant===EARS_DOWN?EARS_DOWN:EARS_OFF); return;}
  STV.novoice=true; STV.typed=false; STV.chat=false; STV.focus='write'; stRender();
  var ta=document.getElementById('sttext'); if(ta)ta.focus();
  status(msg,'fail');}
@@ -113909,7 +113955,7 @@ try{window.__at&&window.__at('ui/talkover.js');}catch(e){}
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
  gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
- deaf:false,ever:false,cant:'',n:null,direct:false,told:{}};
+ deaf:false,ever:false,lost:false,cant:'',n:null,direct:false,told:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -113963,7 +114009,10 @@ function earsSend(R,end){
   return authHear(b,ms,ctl.signal,EARS.give).then(function(r){
    /* a server without the route, or with the ears off, or a day spent, is
       not asked again this visit */
-   if(!r.ok&&[403,404,429,503].indexOf(r.status)>=0){ST_EARS.cap=false; earsWhy('off');}
+   if(!r.ok&&[403,404,429,503].indexOf(r.status)>=0){ST_EARS.cap=false; earsWhy('off');
+    /* and where the browser brought no words either, he is told. Here, because a clip
+       sent ahead of the turn's end is refused before the turn ever ends */
+    if(ST_EARS.deaf||!ST_EARS.ever)earsLost();}
    var w=r.ok&&r.body&&Array.isArray(r.body.words)?r.body.words:[], c=null;
    w.forEach(function(x){if(x&&typeof x.c==='number')c=c===null?x.c:Math.min(c,x.c);});
    return {ok:!!(r.ok&&r.body&&typeof r.body.text==='string'),text:r.ok&&r.body?String(r.body.text||'').trim():'',conf:c};});
@@ -114087,6 +114136,7 @@ function earsLand(text,conf){
 /* started by a press of Talk, and ends itself when Talk ends */
 function earsListen(){
  earsTold();
+ if(ST_EARS.lost&&ST_EARS.cap===false&&!ST_EARS.ever)earsTell(EARS_DOWN);
  ST_EARS.n={rec:0,at:performance.now(),open:0,quiet:0,peak:0,empty:0,tried:false,first:0,last:0,over:false};
  if(!earsCan())return;
  if(ST_EARS.cap===null)earsAsk();
@@ -114110,11 +114160,14 @@ function earsTell(msg){
  var d=document.getElementById('stcant'), b=document.getElementById('strtalk');
  ST_EARS.cant=msg; if(d)d.remove(); if(b)b.insertAdjacentHTML('afterend',earsMark());
  if(!ST_EARS.told[msg]){ST_EARS.told[msg]=1; status(msg); if(!srcVoiceWhyNot())stSrcSpeak(msg,{rest:true,kind:'reading'});}}
+/* neither the browser nor the server made words of him. Said again on the next press while that stands */
+function earsLost(){ ST_EARS.lost=true; earsTell(EARS_DOWN);}
 /* Safari gives a button no focus on a click, and focus is what opens the sentence */
 if(typeof document!=='undefined')document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#stcant'); if(b)b.focus();});
 function earsTold(){ ST_EARS.cant=''; var d=typeof document!=='undefined'&&document.getElementById('stcant'); if(d)d.remove();}
 var EARS_FLAT='I can\u2019t hear your microphone. Check it is on, or type.';
 var EARS_NOWORDS='I hear sound but no words. Come closer, or type.';
+var EARS_DOWN='I can\u2019t make out your words right now. Type instead.';
 var EARS_OFF='I can\u2019t turn your microphone on. Allow it, or type.';
 /* every word of it is in her line: it is her own voice coming back */
 function earsOfLine(t,line){
@@ -114148,9 +114201,10 @@ function earsMiss(R,now,over){
  if(String(ST_LIVE||'').trim()||now-R.loudAt<EARS.gap&&now-R.at<EARS.max)return;
  var o={first:q.first,over:q.over,own:ST_OWN};
  earsTake().got.then(function(r){
-  if(!r.ok||!ST_WANT_LISTEN||o.own!==ST_OWN||!ST_EARS.n)return;
+  if(!ST_WANT_LISTEN||o.own!==ST_OWN||!ST_EARS.n)return;
   /* the recogniser answered after all: one turn, and it is filed already */
   if(ST_EARS.n.rec>=o.first)return;
+  if(!r.ok){ if(!o.over)earsLost(); return; }
   if(!r.text){ if(!o.over&&++ST_EARS.n.empty>=2)earsTell(EARS_NOWORDS); return;}
   if(o.over||SRC_VOICE.el||ST_HUSH){ if(earsOver(r.text))earsGive(ST_REC,r); return;}
   if(!srcMicHeard(r.text))return;
@@ -114236,7 +114290,7 @@ function earsShimTurn(o,then){
   if(r.ok){ o.fail=0;
    if(!r.text){ if(!over&&ST_EARS.n&&++ST_EARS.n.empty>=2)earsTell(EARS_NOWORDS); }
    else if(!(over||ST_HUSH||SRC_VOICE.el)||earsOver(r.text)){ earsTold(); earsGive(me,r); } }
-  else if(!then&&me===ST_REC){ ST_MIC_HEARD=false; if(++o.fail>=2||!ST_EARS.cap){o.fail=0; me.say('onerror',{error:'network'}); me.end(); return;} }
+  else if(!then&&me===ST_REC){ ST_MIC_HEARD=false; if(!over)earsLost(); if(++o.fail>=2||!ST_EARS.cap){o.fail=0; me.say('onerror',{error:'network'}); me.end(); return;} }
   if(then)then(); });}
 
 try{window.__at&&window.__at('ui/ears.js');}catch(e){}
@@ -181878,5 +181932,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014571828"></div>
+<div id="eof" hidden data-len="014576105"></div>
 </body></html>
