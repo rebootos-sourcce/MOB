@@ -1862,6 +1862,8 @@ function stOfferNow(){
   if(r.w==='me'){if(r.a>=SRC_FROM&&!r.mis){turns.push(r.t); if(pend)asked++;} pend=false; after=true;}
   else{if(/^offer\|/.test(r.key||'')){at=i; after=false;} pend=!r.stand&&/\?/.test(r.q||'');}});
  if(at>=0)return after?null:SRC_CHAT[at];
+ /* while she is writing the talk, no release is offered until the picture is agreed; asking for one still works */
+ if(SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'&&!cqAgreed(SRC_CHAT.map(function(r){return r.w==='me'?{w:'me',t:r.t}:{w:'src',t:r.q||''};})))return null;
  var o=srcReleaseOffer(turns,asked), u=srcLatestUserTurn(); if(!o||!u||u.mis||!hubOfferCan(o.ids))return null;
  return {key:'offer|'+o.w, q:o.line, w:'src', ids:o.ids, heard:u.t};}
 function stPlacedNow(){
@@ -5185,14 +5187,54 @@ function srcPictureLand(raw){
  var fresh=cqNoteThread(got,SRC_CHAT.filter(function(r){return r.w==='me';}).map(function(r){return r.t;}).join(' ')).filter(function(x){return !SRC_NOTE.handed[x.p];});
  fresh.forEach(function(x){SRC_NOTE.handed[x.p]=true;});
  if(fresh.length)w.item.pc=(w.item.pc||[]).concat(fresh);}
+/* THE ONE QUEST OFFER (engine/threadquest.js): the thread this talk is on, joined to another they agreed belongs, and
+   followed to its root. Said in place of a reply on an ordinary turn, never on a hurt or a loss, once a day with the
+   thread offers. The name is theirs: what they answer is what it is called. A no is kept under their own thread's words */
+var SRC_QUEST=null;
+var SRC_QUEST_ASK='Those threads run together. If you want a quest out of them, what would you call it?';
+var SRC_QUEST_NAME='What would you call it?', SRC_QUEST_SAVED='Saved. It is in your quests.';
+function srcQuestLine(row,l){row.tq=row.tq||row.q; row.q=l; if(row.mq)row.mq=l; if(row.stand)row.stand=l;}
+function srcQuest(row,u){
+ if(u.quested||typeof threadQuestAsk!=='function'||typeof thrGroup!=='function'||typeof CURP==='undefined'||!CURP||!avOwn())return;
+ var said=String(u.t||'').trim(), low=said.toLowerCase().replace(/[\u2018\u2019]/g,"'"), words=low.split(/\s+/).length, now=Date.now();
+ var hurt=cqgLoss(u.t)||cqgSore(u.t)||CQ_HEAVY.test(low), P=SRC_QUEST;
+ if(P&&P.pid!==CURP.id)P=SRC_QUEST=null;
+ if(P&&P.turn!==u){
+  u.quested=true; if(hurt){SRC_QUEST=null; return;}
+  var g=thrGroup(P.pid,{id:P.id},now,{raised:false});
+  if(/^\W*(?:no|nah|nope|not now|not today|later)\b/.test(low)){SRC_QUEST=null; if(g.threads.length)threadQuestNo(CURP,threadQuestInput(g.threads[0].p,'',g),{}); return;}
+  if(CQ_YES.test(low)&&words<=3){P.turn=u; srcQuestLine(row,SRC_QUEST_NAME); return;}
+  SRC_QUEST=null;
+  var name=said.replace(/^(?:(?:yes|yeah|ok|okay)[,. ]+)?(?:(?:i(?:'d|\u2019d| would)? )?call it |let's call it )?/i,'').replace(/[.!]+$/,'').trim();
+  if(!name||words>7||/\?/.test(said)||srcAct(u.t)||lucHush(u.t))return;
+  if(threadQuestSaid(g,name.slice(0,48),'').ok)srcQuestLine(row,SRC_QUEST_SAVED);
+  return;}
+ if(P||hurt||srcBeatFor(u).n||!srcBeatFor(u).ask||(typeof stSafe==='function'&&stSafe()))return;
+ var ids=[SRC_THR.pin&&SRC_THR.pin.id,SRC_THR.held&&SRC_THR.held.item.id].concat((SRC_THR.told||[]).slice().reverse()).filter(Boolean);
+ for(var i=0;i<ids.length;i++){
+  var gr=thrGroup(CURP.id,{id:ids[i]},now,{raised:false});
+  if(!gr.enough||!gr.left)continue;
+  /* every other check has passed when only the name is missing */
+  if(threadQuestAsk(gr,'','').why!=='noname')continue;
+  if(!srcLineOk(SRC_QUEST_ASK,row.mCtx||srcTalkCtx({kind:'friend'})))return;
+  u.quested=true; SRC_QUEST={pid:CURP.id,id:ids[i],turn:u}; srcQuestLine(row,SRC_QUEST_ASK); thrOffered(CURP.id,now,true,srcThrOff()); return;}}
+/* never the same line twice running, unless they asked to hear it again */
+function srcNoTwice(row,u){
+ if(!row||!row.q||!/^(?:say|ask)\|/.test(row.key||'')||CQ_AGAIN.test(String(u&&u.t||'').toLowerCase()))return;
+ var fold=function(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}, at=SRC_CHAT.indexOf(row), hers=(at<0?SRC_CHAT:SRC_CHAT.slice(0,at)).filter(function(r){return r.w==='src'&&r.q;});
+ var last=hers[hers.length-1]; if(!last||fold(last.q)!==fold(row.q))return;
+ var said=hers.map(function(r){return fold(r.q);}), ctx=row.mCtx||srcTalkCtx({kind:'friend'});
+ var l=SRC_STAND.plain.concat(SRC_AFTER).filter(function(q){return said.indexOf(fold(q))<0&&srcLineOk(q,ctx);})[0];
+ if(l){row.tq=row.tq||row.q; row.q=l; if(row.mq)row.mq=l; if(row.stand)row.stand=l;}}
 /* asked to repeat, her last line comes back as it was; on a beat that asks nothing her line carries no question */
 function srcBeatLand(row){
  var u=srcLatestUserTurn(); if(!u||!row||!row.q||(typeof stSafe==='function'&&stSafe()))return;
  srcBank(row,u);
+ if(/^(?:say|ask)\|/.test(row.key||''))srcQuest(row,u);
  if(CQ_AGAIN.test(String(u.t||'').toLowerCase())){var a=srcArc(row).hers, p=a[a.length-1]; if(p){row.tq=row.q; row.q=p; if(row.mq)row.mq=p; if(row.stand)row.stand=p;} return;}
  var b=srcBeatFor(u);
- if(!cqBeatQuiet(b)||!/^(?:say|ask)\|/.test(row.key||''))return;
- var l=cqBeatCut(row.q,u.t); if(l!==row.q&&srcLineOk(l,row.mCtx||srcTalkCtx({kind:'friend'}))){row.tq=row.q; row.q=l; if(row.mq)row.mq=l; if(row.stand)row.stand=l;}}
+ if(cqBeatQuiet(b)&&/^(?:say|ask)\|/.test(row.key||'')){var l=cqBeatCut(row.q,u.t); if(l!==row.q&&srcLineOk(l,row.mCtx||srcTalkCtx({kind:'friend'}))){row.tq=row.q; row.q=l; if(row.mq)row.mq=l; if(row.stand)row.stand=l;}}
+ srcNoTwice(row,u);}
 function srcBreathFrom(u){SRC_BREATH={u:u,at:Date.now()};}
 function srcTakeBreath(say){
  var u=srcLatestUserTurn();
@@ -5642,9 +5684,10 @@ function srcTookCur(turn){
 function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
  var rest=lucStory(user.t);
- if(user.t&&(!rest||(/\?$/.test(rest)&&rest.split(/\s+/).length<=3&&rest!==user.t))&&!srcSafe(user.t)&&!stSafe()&&!srcStopAsked()){
+ /* words aimed at her go to her: the stand in below is only for when she cannot be asked, 27 December, one canned line three turns running */
+ if(user.t&&(!rest||(/\?$/.test(rest)&&rest.split(/\s+/).length<=3&&rest!==user.t))&&!srcSafe(user.t)&&!stSafe()&&!srcStopAsked()&&!(SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes')){
   var back=srcAimedLine(), bc=srcTalkCtx({kind:'friend'});
-  if(back&&srcLineOk(back,bc)){cur.tq=cur.q; cur.q=cur.stand=back; cur.mCtx=bc; return false;}}
+  if(back&&srcLineOk(back,bc)){cur.tq=cur.q; cur.q=cur.stand=back; cur.mCtx=bc; srcNoTwice(cur,user); return false;}}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
  if(SRC_MODEL.state!=='ready'||srcModelConsentNow()!=='yes'||stSafe()){
   srcModelReason(srcModelConsentNow()!=='yes'?'consent_denied':'route_ineligible');return false;}

@@ -131,11 +131,29 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
      me?" It came after a yes to a place CQ named for him; it comes now after a feeling he named himself. */
   const rowNow = () => p.evaluate(() => { const r = SRC_CHAT[SRC_CHAT.length - 1]; return r && r.w === 'src' ? { key: r.key, q: r.q, ids: r.ids } : null; });
   const line = async t => { await p.evaluate(t => { SRC_CDRAFT = t; srcChatSend(); }, t); await p.waitForTimeout(700); return rowNow(); };
-  const TALK = ['My boss shouted at me today.', 'I was furious with him.', 'I am still angry and I keep replaying it.', 'He walks past my desk every day.', 'He did it again on Friday.'];
+  const TALK = ['My boss shouted at me today.', 'I was furious with him.', 'Yes. I am still angry and I keep replaying it.', 'He walks past my desk every day.', 'He did it again on Friday.'];
   /* offered only after two answered questions, on a line that names no new feeling */
-  const fit = async id => { await own(id); let r = null; for (let i = 0; i < TALK.length; i++) { reply = i < 2 ? 'What stands out to you in that?' : 'That took a lot out of you.'; await turn(TALK[i]); r = await rowNow(); if (r && /^offer\|/.test(r.key)) break; } return r; };
+  const fit = async id => { await own(id); let r = null; for (let i = 0; i < TALK.length; i++) { reply = i === 1 ? 'Is that it, or is a thread missing?' : i < 2 ? 'What stands out to you in that?' : 'That took a lot out of you.'; await turn(TALK[i]); r = await rowNow(); if (r && /^offer\|/.test(r.key)) break; } return r; };
   const clip = () => p.evaluate(() => { stSrcSpeak = function () { return false; }; REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, 10); });
   await clip();
+
+  g('NEVER THE SAME LINE TWICE, and words aimed at her reach the model, 27 December');
+  {
+    await own('mine'); reply = 'Your story, then. What happened?'; const rows = [], was = sent.length;
+    for (const t of ['Why are we talking about this? We should be talking about my story.', 'Ask me a thread.', 'Beers?']) { await turn(t); rows.push(((await rowNow()) || {}).q); }
+    ok(sent.length >= was + 3, 'each of the three turns reaches the model: ' + (sent.length - was));
+    ok(rows.every((q, i) => q && (!i || q !== rows[i - 1])), 'and no line is said twice running: ' + JSON.stringify(rows));
+  }
+
+  g('OFFER · held while SeaQ is still pulling threads, 27 December');
+  {
+    await own('mine'); reply = 'What stands out to you in that?'; const seen = [];
+    for (const t of ['My boss shouted at me today.', 'I was furious with him.', 'I cooked for them all month.', 'He walks past my desk every day.']) { await turn(t); seen.push((await rowNow()) || {}); }
+    ok(!seen.some(r => /Release it\?$/.test(r.q || '')), 'no offer before the picture is agreed: ' + JSON.stringify(seen.map(r => r.q)));
+    const asked = await hub('release it');
+    ok(asked && /\S/.test(asked.line) && !/^What stands out/.test(asked.line), 'and asking for a release is still honored: ' + JSON.stringify(asked && asked.line));
+    await hub('no');
+  }
 
   g('OFFER · Release it?, once, for the pattern CQ named');
   {

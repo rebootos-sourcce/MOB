@@ -37,5 +37,39 @@ let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FA
   ok(r.offSend && r.bodies.length === 2 && r.bodies[0][0] === '', 'today\u2019s server is sent no picture field: ' + JSON.stringify(r.bodies));
   ok(r.bodies[1] && r.bodies[1][0] === 'talk-picture-1' && /go quiet/.test(r.bodies[1][1]), 'a server that asks is sent it: ' + JSON.stringify(r.bodies[1]));
   ok(!errs.length, 'no page error: ' + errs.join(' | '));
-  await b.close(); console.log((n - bad) + ' passed, ' + bad + ' failed'); process.exit(bad ? 1 : 0);
+  await b.close(); setImmediate(() => process.emit('cqthread')); await new Promise(z => process.once('cqquest', z));
+  console.log((n - bad) + ' passed, ' + bad + ' failed'); process.exit(bad ? 1 : 0);
+})();
+// SeaQ's one quest offer, from threads they joined. A second page.
+(async () => {
+  await new Promise(z => process.once('cqthread', z));
+  const b = await chromium.launch(), p = await b.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+  await p.goto(FILE, { waitUntil: 'load' });
+  await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 });
+  const r = await p.evaluate(() => {
+    if (typeof OB !== 'undefined' && OB.open) obClose();
+    pImport(JSON.stringify(blankProfile('Rowan'))); window.avOwn = () => true;
+    window.srcLatestUserTurn = () => SRC_CHAT.filter(x => x.w === 'me').pop() || null;
+    const PIECE = (i, p, l, u) => ({ i, p, l, u: u || 0, t: Date.now(), s: 'open' });
+    const rows = [{ p: 'the school play', id: 'tplay', t: Date.now(), open: true, pc: [PIECE(1, 'I go blank on stage', 1), PIECE(2, 'I am afraid they will laugh', 4, 1)] },
+      { p: 'the team meeting', id: 'tmeet', t: Date.now() - 1000, open: true, pc: [PIECE(1, 'my voice shakes', 1)] }];
+    const seed = () => { const all = thrReadAll(); all.by[CURP.id] = { rows: JSON.parse(JSON.stringify(rows)), offered: '' }; thrWriteAll(all);
+      thrLinkSet(CURP.id, { a: { id: 'tplay' }, b: { id: 'tmeet' }, why: THR_WHY[0] }, 1, Date.now() - 3 * 864e5, true); };
+    const turn = t => { const u = { w: 'me', t }; SRC_CHAT.push(u); const row = { w: 'src', q: 'What happened next?', key: 'say|x' }; srcBeatLand(row); srcBeatLand(row); SRC_CHAT.push(row); return row.q; };
+    const talk = () => { SRC_CHAT.length = 0; SRC_QUEST = null; SRC_THR.pin = { id: 'tplay' }; SRC_THR.held = null; SRC_THR.told = []; };
+    const out = {};
+    seed(); talk(); out.hurt = turn('My dad died and it all came back.');
+    seed(); talk(); out.offer = turn('We booked the hall for Friday.'); out.yes = turn('yes'); out.named = turn('Call it stage nerves.'); out.quests = ((CURP.practice||{}).quests||{runs:[]}).runs.length;
+    out.again = (talk(), turn('We booked the hall for Friday.'));
+    pImport(JSON.stringify(blankProfile('Sam'))); seed(); talk(); turn('We booked the hall for Friday.'); turn('no thanks'); out.no = ((CURP.practice||{}).quests||{runs:[]}).runs.map(x => x.steps.map(s => s.act).join());
+    return out;
+  });
+  ok(r.hurt === 'What happened next?', 'never on a loss turn: ' + r.hurt);
+  ok(/what would you call it\?$/.test(r.offer), 'offered on an ordinary turn: ' + r.offer);
+  ok(r.yes === 'What would you call it?', 'a bare yes is asked for the name: ' + r.yes);
+  ok(r.named === 'Saved. It is in your quests.' && r.quests === 1, 'their name saves it: ' + r.named + ' ' + r.quests);
+  ok(r.again === 'What happened next?', 'not twice: ' + r.again);
+  ok(r.no.length === 1 && !/accepted/.test(r.no[0]), 'a no is kept as a no: ' + JSON.stringify(r.no));
+  ok(!errs.length, 'no page error: ' + errs.join(' | '));
+  await b.close(); process.emit('cqquest');
 })();
