@@ -486,12 +486,12 @@ function impRender(){
     disagree. Set here and not in a separate reader so one render is the one
     writer, same discipline as stVaultCount is its own. */
  var bn=document.getElementById('stbn');
- if(bn){var heldAll=live.filter(function(n){return n.sq>=4;}).length;
-  /* IT AGREES WITH THE BUTTON THAT SAYS "IN YOUR BANK", 27 December. A first story leaves every address under
-     the line, so the button said the story was in the bank and this row, beside it, said nothing was. With
-     nothing over the line it counts what that story put there, the ones the bank shows (impLive) */
-  if(!heldAll&&CURP&&CURP.story&&(CURP.story.entries||[]).length)heldAll=live.filter(function(n){return n.sq>0;}).length;
-  bn.textContent=heldAll?String(heldAll):'–';}
+ /* IT IS WHAT THE ROW OPENS, COUNTED, 27 December. The row counted addresses (8 after one story) while a
+    press on it lands on the sentence view, which drew 4 buttons. A person counts the buttons, so the
+    figure is the buttons: impStoryPlan's picks, the same list the story view below draws */
+ var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), plan=impStoryPlan(ents);
+ if(bn){var nb=plan.reduce(function(a,g){return a+g.pick.length;},0);
+  bn.textContent=nb?String(nb):'–';}
  /* THE PANEL WAS COUNTING THE CURE AS THE DISEASE.
 
     `impLive` returns everything at or above the line on EITHER side: sq is
@@ -604,12 +604,12 @@ function impRender(){
      sentence name a hub (storySay), and the patterns the committed entry landed there (storyPlace) are the ones it
      links to. Nothing is composed but the frame of the line; the pattern is the real name. A line is a pill: a press
      picks it for the release like any other. */
-  var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
+  var nG=0;
   if(!ents.length) h+='<div class="ip-none">Nothing yet.</div>';
   /* WHAT A RELEASE ALREADY SPOKE TO SAYS SO, 25 December, from the walk after a
      first release: the page read the same before and after it. A line whose
      pattern has a receipt newer than its sentence is a ring with a tick. */
-  var plan=impStoryPlan(ents), tn=0, rcs=CURP&&!showOnly()?rcptOf(CURP.id,false):[];
+  var tn=0, rcs=CURP&&!showOnly()?rcptOf(CURP.id,false):[];
   var relOf=function(n,t){return rcs.some(function(r){return Date.parse(r.t)>=Date.parse(t)&&(r.addr||[]).indexOf(n.i)>=0;});};
   /* AN OLDER STORY SAYS ITS DAY, 27 December. The page is headed Today, and the next morning yesterday's
      story stood under that heading with nothing to say it was yesterday's */

@@ -10,6 +10,16 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## A spoken quiz finisher lands on Summary. Ruled 25 December.
+
+His words: "Get your complete summary, and see what's running you." That is
+the line at the end of the spoken questions, and the first sign in after it
+lands on Summary, which is where the line says it goes (`loginDashOverride`,
+ui/login.js). It is newer than "Every first arrival lands on Story" (22
+December) and wins for a spoken quiz finisher. OVERRIDDEN, in that one case
+only: everyone else still lands on Story, and the first tutorial card waits
+there until they reach it. `tests/quizjoin.js` holds it.
+
 ## The quiz: an archetype a person chose locks in, in her circle (26 December)
 
 His words, typed: "When the user um, answers one of their Jungian archetypes, could we do an animation showing what they've selected in the CQ window? Pretty similar to what we do with the badges now. ... It's almost like a Pavlovian reward. Like, hey, you selected the warrior. Great. Here's your little Pavlovian thing. We're gonna lock that in, right? And you get to the next screen. Right? And ultimately, we want to kind of like over time we want to refine that, right?"
