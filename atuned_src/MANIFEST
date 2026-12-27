@@ -147,6 +147,7 @@ engine/cqflow.js
 engine/hubintent.js
 engine/cqname.js
 engine/ritsay.js
+engine/medsay.js
 engine/affirm.js
 engine/morning.js
 engine/hubdel.js

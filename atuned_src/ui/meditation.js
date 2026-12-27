@@ -327,7 +327,7 @@ function medAdvPaint(){
 var MED_AUDIO=[['day','Your day','day'],['life','Your life','life'],['own','Make my own','plus'],['att','Attention training','att'],['saved','Saved','save']];
 function medAudioBtn(ring){
  return '<button type="button" class="st-qrl-btn" id="stcd-audio" aria-label="Ask SeaQ for something to listen to" aria-expanded="'+!!document.getElementById('staj')+'"'+unpAttr('cq audio',null,'Audio journey')+'>'
-  +ring+MED_I.journeys+'</svg></button>';}
+  +ring+'<g class="aj">'+(MEDP.on?MED_I.stop:MED_I.journeys)+'</g></svg></button>';}
 function medAudioShut(){
  var p=document.getElementById('staj'); if(p)p.remove();
  document.body.classList.remove('aj-open');
@@ -368,7 +368,7 @@ function medAudioGo(k){
 if(typeof document!=='undefined'){
  document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target:null; if(!t)return;
-  if(t.closest('#stcd-audio')){e.preventDefault(); medAudioToggle(); return;}
+  if(t.closest('#stcd-audio')){e.preventDefault(); if(MEDP.on){medStop(); medRender();} else medAudioToggle(); return;}
   /* her other buttons open their own thing, so the choices go first */
   if(t.closest('.st-qrl-btn,#strtalk,#stkey'))medAudioShut();
   var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
@@ -418,6 +418,88 @@ function medQuestRow(level){
   +(on?'<span class="med-days" tabindex="0" aria-label="'+n+' of 3 days" data-tip="'+esc(unpackOf('med quest days'))+'">'+dots+'</span>':medBtn('qstart',null,'med quest start',medSvg(MED_I.flag),'med-rd'))
   +(x.run?(x.st==='completed'?'':medBtn('qdelete',null,'med quest delete',medSvg(MED_I.bin),'med-rd')):medBtn('qsave',null,'med quest save',medSvg(MED_I.save),'med-rd'))
   +'</div>';}
+
+/* ---- asked for by name, by voice or typed (engine/medsay.js) ---- */
+var MED_SAID=0;
+function medHears(){return MEDP.on||(typeof MEDT!=='undefined'&&MEDT.on);}
+/* a group's name only means a group just after she has listed them */
+function medAsked(){return Date.now()-MED_SAID<60000;}
+function medRemember(spec){var k=medJrOf(spec)||(spec.plain?'plain:'+spec.layer:''); if(k)devSet('medlast',k);}
+function medPlain(k){
+ var l=MED_LAYERS.filter(function(x){return x.k===k;})[0];
+ return {nm:l.nm, q:'', art:'ch:st:NA', arc:'rest', layer:k, music:'', beat:0, plain:true, ready:true};}
+/* everything there is to play, as [what it may be called, its name, key] */
+function medNames(){
+ var out=[];
+ /* theirs first, so "my money journey" is the one they made */
+ medSaved().forEach(function(j){out.push([String(j.nm).toLowerCase(),j.nm,j.id]);});
+ MED_JOURNEYS.forEach(function(d){out.push([d.nm.toLowerCase(),d.nm,d.id]); if(d.id!==d.nm.toLowerCase())out.push([d.id,d.nm,d.id]);});
+ MED_LAYERS.forEach(function(l){if(l.k){out.push([l.nm.toLowerCase(),l.nm,'plain:'+l.k]); if(l.k!==l.nm.toLowerCase())out.push([l.k,l.nm,'plain:'+l.k]);}});
+ var best=medBestEx();
+ Object.keys(MED_ADV).forEach(function(c){if(medFound(+c,best))out.push([MED_ADV[c].nm.toLowerCase(),MED_ADV[c].nm,'adv'+c]);});
+ out.push(['birds','Birds','plain:bird'],['owls','Owl','plain:owl'],['something calm','Calm','calm'],['something relaxing','Calm','calm'],['something for sleep','Sleep','sleep'],['attention training','Attention training','att'],['attention','Attention training','att']);
+ return out;}
+function medNear(a,b){
+ var i,j,prev=[],cur;
+ for(j=0;j<=b.length;j++)prev[j]=j;
+ for(i=1;i<=a.length;i++){cur=[i]; for(j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur;}
+ return prev[b.length];}
+function medSayPlay(arg){
+ var at=String(arg).split('|'), name=at[0].replace(/^my /,''), min=+at[1]||0;
+ var all=medNames(), hit=null;
+ if(/^(?:last one|last journey|last sound|last)$/.test(name)){
+  var k=devGet('medlast'); hit=all.filter(function(x){return x[2]===k;})[0];
+  if(!hit)return 'You have not played one yet. Say what sounds do I have.';}
+ else{
+  hit=all.filter(function(x){return x[0]===name;})[0];
+  if(!hit){
+   var part=all.filter(function(x){return x[0].indexOf(name)>=0;}), names=part.map(function(x){return x[1];}).filter(function(n,i,a){return a.indexOf(n)===i;});
+   if(names.length===1)hit=part[0];
+   else if(names.length>1)return names.slice(0,2).join(' or ')+'?';
+   else{
+    var near=all.slice().sort(function(a,b){return medNear(name,a[0])-medNear(name,b[0]);}).map(function(x){return x[1];}).filter(function(n,i,a){return a.indexOf(n)===i;});
+    return 'I do not have '+name+'. The nearest are '+near[0]+' and '+near[1]+'.';}}}
+ if(min)medLenSet(min);
+ if(hit[2]==='att'){setTab(TAB.JOURNEY); MED_ACT.door('att'); return 'Attention training. Press play when you are ready.';}
+ var spec=hit[2].indexOf('plain:')===0?medPlain(hit[2].slice(6)):medJrSpec(hit[2]);
+ if(!spec)return 'That one is no longer saved.';
+ spec.voice=true; MEDV.cur=spec; MEDV.view='play';
+ /* the care note is read before the first play ever, and it is on the player */
+ if(!devGet('medcare')){setTab(TAB.JOURNEY); MEDV.cur=spec; MEDV.view='play'; medRender(); medPlay(); return hit[1]+'. Read the note first.';}
+ if(!medStart(spec,spec.adv?medAdvLen():medLenNow()))return 'This browser would not open sound.';
+ medRender(); return hit[1]+'.';}
+function medSayList(){
+ var g=['Your day','your life','attention training','nature sounds','saved'], best=medBestEx();
+ if(Object.keys(MED_ADV).some(function(c){return medFound(+c,best);}))g.push('Compass adventures');
+ MED_SAID=Date.now();
+ /* the same choices as symbols beside her circle, for a press */
+ if(S.tab===TABREAL(TAB.STORY)&&!document.getElementById('staj'))medAudioToggle();
+ return g.slice(0,-1).join(', ')+' and '+g[g.length-1]+'. Which one?';}
+function medSayGroup(k){
+ MED_SAID=Date.now();
+ var few=function(a){return a.slice(0,3).join(', ')+(a.length>3?' and more':'');};
+ var L;
+ if(k==='your day'||k==='your life'){var f=k==='your day'?'day':'life'; L=MED_JOURNEYS.filter(function(d){return d.fam===f;}).map(function(d){return d.nm;});}
+ else if(k==='nature sounds'||k==='nature')L=MED_LAYERS.filter(function(l){return l.k;}).map(function(l){return l.nm;});
+ else if(k==='saved'){L=medSaved().map(function(j){return j.nm;}); if(!L.length)return 'Nothing is saved yet.';}
+ else if(k==='attention training')return medSayPlay('attention training|0');
+ else{var best=medBestEx(); L=Object.keys(MED_ADV).filter(function(c){return medFound(+c,best);}).map(function(c){return MED_ADV[c].nm;}); if(!L.length)return 'You have not found one yet.';}
+ return few(L)+'. Say play and a name.';}
+function medSayCtl(k){
+ if(typeof MEDT!=='undefined'&&MEDT.on){ if(k==='stop'){medAttStop(); medRender(); return 'Stopped.';} if(k==='pause'||k==='resume'){medAttPause(); return '';} }
+ if(!MEDP.on)return 'Nothing is playing.';
+ if(k==='stop'){medStop(); medRender(); return 'Stopped.';}
+ if(k==='pause'){medPause(); return 'Paused.';}
+ if(k==='resume'){medResume(); return '';}
+ MEDP.vol=Math.max(.25,Math.min(1.6,(MEDP.vol||1)*(k==='louder'?1.4:1/1.4)));
+ if(MEDP.knob)MEDP.knob.gain.setTargetAtTime(MEDP.vol,MEDP.knob.context.currentTime,.1);
+ return k==='louder'?'Louder.':'Softer.';}
+cqPlug({id:'medsound',read:{medlist:medSayList, medgroup:medSayGroup, medplay:medSayPlay, medctl:medSayCtl}});
+/* while one plays, her fifth button is its stop */
+function medAudioMark(){
+ var b=document.getElementById('stcd-audio'); if(!b)return;
+ var on=MEDP.on, p=b.querySelector('g.aj'); if(p)p.innerHTML=on?MED_I.stop:MED_I.journeys;
+ b.setAttribute('aria-label',on?'Stop the sound':'Ask SeaQ for something to listen to');}
 
 /* ---- attention training ---- */
 function medAttSources(){
@@ -537,6 +619,8 @@ function medEnded(spec){ medRender(); if(spec&&spec.rit)ritJourneyDone(spec.rit)
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
  if(MEDV.rec!==cur){MEDV.rec=cur; MEDV.view='home'; MEDV.cur=null; MEDV.ask=null; MEDV.make=null;}
+ /* one asked for by voice is still playing: its own player, not the home page */
+ if(MEDP.on&&MEDP.spec&&MEDP.spec.voice){MEDV.cur=MEDP.spec; MEDV.view='play';}
  MEDV.care=null; medRender();}
 function medLeave(){ medStop(); medAttStop(); var h=medHost(); if(h)h.innerHTML=''; var r=document.getElementById('medrail'); if(r)r.innerHTML='';
  if(MEDV.view!=='att')MEDV.view='home'; MEDV.cur=null; MEDV.ask=null; MEDV.make=null; MEDV.care=null; MEDV.more=false;}
