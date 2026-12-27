@@ -2209,6 +2209,7 @@ var UNPACK_BASE = {
 'med back': 'Back to the list.',
 'med save': 'Keeps this one in Yours, with its notes read from your weights each time you play it.',
 'med remove': 'Takes this one out of Yours.',
+'med heavy pockets': 'A sound made for level 4, at your root, where heavy steps grow lighter.',
 'med care': 'Not while driving, and skip pulsing sound if you have epilepsy.',
 'med make your own': 'Choose the places, the purpose, the sound and the arc yourself.',
 'med rest': 'Rest slows down as it goes.',

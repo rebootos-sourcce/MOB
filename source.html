@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7514 86c4ff61 2026-12-27 02:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7536 1335ce46 2026-12-27 02:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14906,7 +14906,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-big .med-i{width:30px;height:30px;stroke-width:2.6}
 .med-corner{position:absolute;color:#A9ADB3}
 .med-tl{left:12px;top:12px}.med-tr{right:12px;top:12px}.med-bl{left:12px;bottom:12px}.med-br{right:12px;bottom:12px}
-.med-dark button:focus-visible,.med-light button:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
+.med-adv button:focus-visible,.med-dark button:focus-visible,.med-light button:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
 .med-care{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(16,16,16,.72);border-radius:20px}
 .med-care>div{background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);border-radius:18px;padding:24px;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .med-care .med-warn{width:36px;height:36px}
@@ -14972,11 +14972,29 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-said .srcmk{margin-right:6px}
 .med-irow{display:flex;align-items:center;gap:14px;min-height:56px;border-bottom:1px solid var(--edge,var(--tw-line-e4e1dd,#E4E1DD));font-size:14px;font-weight:600;color:var(--ink)}
 body.tab-journey #medrail{display:block}
+/* a Compass adventure's card, in the panel */
+.med-adv{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;overflow-y:auto}
+.med-adv .cp-ey,.med-adv .cp-nm{align-self:flex-start;text-align:left}
+.med-advart{width:100%;height:auto;border-radius:14px;background:#101010;flex:none}
+.med-advq{margin:0;font-size:14px;color:var(--dim)}
+.med-bars{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:76px;flex:none}
+.med-bars i{width:14px;border-radius:7px;background:var(--c);opacity:.55}
+.med-adv .med-len{gap:8px;padding:4px 0}
+.med-adv .med-ctl{gap:14px;min-height:72px}
+.med-adv .med-rd{border-color:var(--edge,var(--tw-line-d8d4cf,#D8D4CF))}
+.med-adv .med-big{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF)}
+.med-advline{width:100%;height:4px;border-radius:2px;background:var(--edge,var(--tw-plate-d8d4cf,#D8D4CF));flex:none}
+.med-advline b{display:block;height:100%;width:0;border-radius:2px;background:var(--ink)}
+.med-advcare{display:flex;flex-direction:column;align-items:center;gap:10px}
+.med-advcare p{margin:0;font-size:14px;line-height:1.45}
 @media (max-width:720px){
  body.tab-journey .stage{min-height:0;overflow:visible}
  #jrny{height:auto;min-height:calc(100dvh - 190px)}
- .med-scroll{padding:0 0 8px;overflow:visible}
+ /* the computer's even side space, kept on a phone: cards and buttons were
+    pressed against the panel's edges */
+ .med-scroll{padding:12px 14px 4px;overflow:visible}
  .med-light>.med-seg{display:grid}
+ .med-light>.med-seg{width:auto;margin:12px 14px 0}
  .med-seg{display:grid;grid-template-columns:1fr 1fr;width:100%;background:var(--tw-plate-eceae7,#ECEAE7);border-radius:12px;padding:4px;margin:0 0 12px;flex:none}
  .med-seg button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:var(--tw-ink,#1B1714);font:600 14px inherit;cursor:pointer}
  .med-seg button[aria-pressed="true"]{background:#2F6D91;color:var(--tw-on-ink,#FFFFFF)}
@@ -14990,6 +15008,12 @@ body.tab-journey #medrail{display:block}
  .med-nd{width:40px;height:40px}
  .med-ctl{gap:12px}
  .med-rd{width:48px;height:48px}
+ /* attention sits whole between the two bars at 390 by 844: the circle takes
+    what the rest leaves, and the play row stands clear of the foot */
+ .med-attv{padding:12px 12px 10px;gap:8px}
+ .med-attv .med-ring,.med-attv .med-ring>svg:first-child{width:52px;height:52px}
+ .med-attv>.med-ctl{min-height:72px;margin-bottom:0}
+ .med-attv .med-circle{width:min(300px,100%,max(220px,calc(100dvh - 612px)))}
  .med-attv .med-picks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
  .med-phs{gap:28px}
  .med-room{container-type:normal;min-height:0;flex:none}
@@ -15001,7 +15025,8 @@ body.tab-journey #medrail{display:block}
  .med-attv>.med-tr{top:78px}
  body.tab-journey #medrail{display:none!important}
  body.tab-journey #lpanel{display:none!important}
- .med-light>.med-len{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:var(--tw-raise,#FFFFFF);z-index:2;border-radius:0 0 20px 20px}
+ /* the length row follows the list. It was stuck to the foot of the screen,
+    where it cut the third row of pictures in half and hid their names */
  .med-yours-ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
  .med-yours-ph button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);background:none;color:inherit;font:600 14px inherit;cursor:pointer}
 }
@@ -15066,7 +15091,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-line-f4f8fc:#202528;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-f4f8fc:#222A2E;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-line-f4f8fc:#202528;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-f4f8fc:#222A2E;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -27522,6 +27547,7 @@ var UNPACK_BASE={
  'med back':'Back to the list.',
  'med save':'Keeps this one in Yours, with its notes read from your weights each time you play it.',
  'med remove':'Takes this one out of Yours.',
+ 'med heavy pockets':'A sound made for level 4, at your root, where heavy steps grow lighter.',
  'med care':'Not while driving, and skip pulsing sound if you have epilepsy.',
  'med make your own':'Choose the places, the purpose, the sound and the arc yourself.',
  'med rest':'Rest slows down as it goes.',
@@ -41807,6 +41833,7 @@ function medShare(keys,len,weights){
    Returns {len, sec, arc, ch:[{k,nm,t0,t1,notes,beat,tempo,db,music,y,seat,say}]} */
 function medPlan(spec,len,order){
  spec=spec||{}; len=medLen(len); order=order||medOrder(null);
+ if(spec.adv)return medAdvPlan(spec.adv,len,spec.conf);
  var def=spec.id?medDef(spec.id):null, arc=(spec.arc||(def&&def.arc))==='rise'?'rise':'rest';
  var places=null;
  if(spec.places&&spec.places.length)places=spec.places.slice(0,MED_PLACES_AT[len]);
@@ -41878,6 +41905,59 @@ function medMade(ans,order){
  var seats=d.seats||[0,1,2,3,4,5,6], len=medLen(ans.len);
  return {from:d.id, art:d.art, q:d.q, nm:d.id==='money'?'More money':d.nm, arc:arc, len:len,
   places:medMine(order,seats).slice(0,3), seats:seats.slice()};}
+
+/* ============================================================
+   COMPASS ADVENTURES, 27 December. One audio adventure hidden at a level of
+   the Compass, its sound made only for that level. Level 4, Heavy Pockets, is
+   the first and the only one built; the other eight levels hold nothing and
+   say nothing. Its chord is the level's three feelings (INFERNO_FET) at the
+   level's body place, each address on its own register, so it is read off the
+   data and never typed. floor is the seat whose tone runs under it, the one
+   that carries the two ear beat (639 for level 4).
+   ============================================================ */
+var MED_ADV={4:{level:4,nm:'Heavy Pockets',q:'Free Flow',art:'ch:st:FL',seat:0,floor:3,
+ clips:['steps_401345','steps_273354','keys_485110','clock_784052']}};
+/* found once reached and found for good: the nine are climbed 9 down to 1, so
+   a level is reached when the deepest level a person is in now, or has ever
+   climbed past, is at or above it. ex is the best expression on record, from
+   now and from the history rows that already carry it. */
+function medFound(level,ex){
+ if(typeof ex!=='number'||!isFinite(ex))return false;
+ var at=circleAt(ex); return !at||level>=at.c;}
+/* the addresses of the chord, the person's heaviest first, at most eight. A
+   turn is shared by tones closer than 15 a second, which would buzz. */
+function medChord(level){
+ var a=MED_ADV[level], cfs=INFERNO_FET[level-1].parts.map(function(x){return x[0];});
+ var out=NODES.filter(function(n){return BANDS.indexOf(n.b)===a.seat&&cfs.indexOf(String(n.cf).toLowerCase())>=0;})
+  .map(function(n){var w=(S.charge[n.cf]||0)+(S.addr[n.i]||0); return {i:n.i,hz:releaseRegister(n,'harmonic').hz,w:isFinite(w)&&w>0?w:0};})
+  .sort(function(x,y){return y.w-x.w||x.i-y.i;}).slice(0,8);
+ var by=out.slice().sort(function(x,y){return x.hz-y.hz;}), g=-1;
+ by.forEach(function(v,i){if(!i||v.hz-by[i-1].hz>=15)g++; v.group=g;});
+ out.forEach(function(v){var mates=by.filter(function(x){return x.group===v.group;}); v.turns=mates.length; v.turn=mates.indexOf(v);});
+ return out;}
+/* THE PLAN, in the journey's own shape so the player, the arc and the stop all
+   work on it unchanged, plus the chord and the placed recordings. You carry,
+   you set things down, your steps lighten. conf is how strongly the level
+   holds this person, and sets how long the heavy part lasts. */
+function medAdvPlan(level,len,conf){
+ var a=MED_ADV[level], sec=len*60, c=typeof conf==='number'&&isFinite(conf)?clamp(conf,0,1):0;
+ var heavy=Math.round(sec*(.4+.2*c)), down=Math.round((sec-heavy)*.55);
+ var mk=function(k,nm,t0,t1,beat,db,y){return {k:k,nm:nm,t0:t0,t1:t1,notes:[a.floor],beat:beat,tempo:[56,56],db:db,music:'thin',y:y};};
+ var ch=[mk('heavy','Heavy',0,heavy,[10,8],-7,.92),mk('down','Set down',heavy,heavy+down,[8,7],-8,.5),mk('light','Lighter',heavy+down,sec,[9,10],-9,.14)];
+ var r=medRng(400+level), ev=[], t, i=0;
+ function put(at,clip,rate,dur,gain,x){ev.push({t:Math.round(at*100)/100,clip:clip,rate:rate,dur:dur,gain:gain,x:x,off:Math.round(r()*30*10)/10});}
+ /* steps: low, slow and near at the start, at their own speed and further off
+    by the end */
+ for(t=2;t<sec-6;i++){var u=t/sec, v=Math.max(0,(t-heavy)/(sec-heavy));
+  put(t,a.clips[i%2],Math.round((.64+.36*v)*100)/100,2.2,Math.round((.95-.6*v)*100)/100,(i%2?1:-1)*(.25+.45*v));
+  t+=2.5+1.4*u;}
+ /* keys and a clock: the things carried. Each sounds once more as it is set
+    down, quieter every time, and by the last part they are gone */
+ for(t=9;t<heavy;t+=23)put(t,a.clips[2],.76,3,.5,r()<.5?-.85:.85);
+ for(t=heavy+5,i=0;t<heavy+down-4;t+=17,i++)put(t,a.clips[2],.6,2,Math.max(.08,.42-.09*i),(i%2?-.6:.6));
+ for(t=17;t<heavy;t+=31)put(t,a.clips[3],.62,5,.3,.9);
+ ev.sort(function(x,y){return x.t-y.t;});
+ return {len:len,sec:sec,arc:'rest',places:null,ch:ch,adv:{level:level,chord:medChord(level),events:ev,clips:a.clips}};}
 
 /* ============================================================
    ATTENTION TRAINING, the planner, moved from the owner's Attention Studio
@@ -82795,12 +82875,14 @@ function medGraph(ac,dest,plan,o){
   var swell=gain(o.spk?1-MED_SWELL/2:1,null); two.connect(swell);
   if(depth)depth.connect(swell.gain);
   var ng=gain(0,tone); swell.connect(ng);
-  medRamp(ng.gain,medCurve(plan,function(c){return c.notes.indexOf(s)<0?0:1/Math.sqrt(c.notes.length);}),from,at,function(v){return v;});
+  /* under an adventure's chord the floor tone steps back to leave it room */
+  medRamp(ng.gain,medCurve(plan,function(c){return c.notes.indexOf(s)<0?0:1/Math.sqrt(c.notes.length);}),from,at,function(v){return plan.adv?v*.6:v;});
   plan.ch.forEach(function(c,i){
    if(c.notes.indexOf(s)<0||(i&&plan.ch[i-1].notes.indexOf(s)>=0)||c.t0<from-.5)return;
    var secs=i?8:22, t0=Math.max(at,when(c.t0)), curve=medHunt(secs,i?40:96);
    [l,r].forEach(function(n){n.detune.setValueCurveAtTime(curve,t0,secs);});});
   l.start(at); r.start(at); srcs.push(l,r);});
+ var adv=plan.adv&&medAdvVoices(ac,plan,{from:from,at:at,when:when,surround:surround,tone:tone,bed:bedAll,srcs:srcs,nodes:nodes,only:o.only});
  /* the hiss of the hunt, only where there is music over it */
  if(!o.only&&from<.5){
   var rnd=medRng(23), hiss=medSample(ac,'hiss',2,function(d,sr,n){for(var i=0;i<n;i++)d[i]=rnd()*2-1;});
@@ -82864,6 +82946,7 @@ function medGraph(ac,dest,plan,o){
   pump:function(T){
    T=Math.min(T,sec);
    while(nx<bars.length&&bars[nx][0]<T){if(o.only!=='tone')bar(nx); nx++;}
+   if(adv)adv(T);
    orbits.forEach(function(x){
     while(x.done<T){x.done=Math.min(sec,x.done+2); var a=2*Math.PI*x.done/x.per+x.ph;
      x.p.positionX.linearRampToValueAtTime(x.r*Math.sin(a),when(x.done));
@@ -82875,6 +82958,49 @@ function medGraph(ac,dest,plan,o){
    try{out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(v,now); out.gain.linearRampToValueAtTime(0,now+d);}catch(e){}
    srcs.slice().forEach(function(n){try{n.stop(now+d+.02);}catch(e){}});
    setTimeout(function(){try{out.disconnect();}catch(e){}},(d+.2)*1000);}};}
+
+/* AN ADVENTURE'S OWN SOUND. The chord: one steady tone an address, the
+   heaviest loudest and in the middle, the rest softer to either side, all
+   equally soft by the end. They carry no beat, so they may sit round the head.
+   The recordings are slowed, given a room and placed one at a time, never one
+   loop laid under. Returns the function that books them up to second T. */
+function medAdvVoices(ac,plan,o){
+ var chord=plan.adv.chord, sec=plan.sec, top=chord.length?chord[0].w:0, TURN=14, side=[0,-.4,.4,-.7,.7,-.25,.25,-.9];
+ var share=1/Math.sqrt(chord.length||1);
+ chord.forEach(function(v,i){
+  var n=ac.createOscillator(), g=ac.createGain(), t=ac.createGain(), last=.5*share;
+  var first=(top>0?.45+.75*v.w/top:1)*share;
+  n.frequency.setValueAtTime(v.hz,o.at);
+  g.gain.setValueAtTime(medCurveAt([[0,first],[sec*.5,first],[sec,last]],o.from),o.at);
+  [[sec*.5,first],[sec,last]].forEach(function(q){if(q[0]>o.from)g.gain.linearRampToValueAtTime(q[1],o.when(q[0]));});
+  /* tones too close to sound together take turns, four seconds crossing */
+  if(v.turns>1){
+   var slot=Math.floor(o.from/TURN), mine=function(k){return k%v.turns===v.turn?1:0;};
+   t.gain.setValueAtTime(mine(slot),o.at);
+   for(var k=slot+1;k*TURN<sec;k++)if(mine(k)!==mine(k-1)){
+    var a=Math.max(o.at,o.when(k*TURN-2)); t.gain.setValueAtTime(mine(k-1),a); t.gain.linearRampToValueAtTime(mine(k),Math.max(a+.05,o.when(k*TURN+2)));}}
+  n.connect(g); g.connect(t);
+  if(ac.createStereoPanner){var p=ac.createStereoPanner(); p.pan.value=side[i]; t.connect(p); p.connect(o.tone); o.nodes.push(p);}
+  else t.connect(o.tone);
+  if(o.from<.5)n.detune.setValueCurveAtTime(medHunt(22,96),o.at,22);
+  n.start(o.at); o.srcs.push(n); o.nodes.push(g,t);});
+ var bus=ac.createGain(), room=ac.createConvolver(), wet=ac.createGain(), r=medRng(31);
+ room.buffer=medSample(ac,'room',1.6,function(d,sr,n){for(var i=0;i<n;i++)d[i]=(r()*2-1)*Math.pow(1-i/n,3);});
+ wet.gain.value=.35; bus.connect(o.bed); bus.connect(room); room.connect(wet); wet.connect(o.bed); o.nodes.push(bus,room,wet);
+ var ev=plan.adv.events, i=0; while(i<ev.length&&ev[i].t<o.from)i++;
+ return function(T){
+  while(i<ev.length&&ev[i].t<T){var e=ev[i++], b=MED_BUF[e.clip];
+   if(!b||o.only==='tone')continue;
+   var s=ac.createBufferSource(), v=ac.createGain(), w=o.when(e.t), len=Math.min(e.dur,b.duration/e.rate), x=null;
+   s.buffer=b; s.playbackRate.value=e.rate;
+   v.gain.setValueAtTime(0,w); v.gain.linearRampToValueAtTime(e.gain*MED_LAYER_G,w+.08);
+   v.gain.setValueAtTime(e.gain*MED_LAYER_G,w+len-.35); v.gain.linearRampToValueAtTime(0,w+len);
+   s.connect(v);
+   if(o.surround){x=medHrtf(ac); x.positionX.value=2*e.x; x.positionZ.value=-2*Math.sqrt(Math.max(0,1-e.x*e.x));}
+   else if(ac.createStereoPanner){x=ac.createStereoPanner(); x.pan.value=e.x;}
+   if(x){v.connect(x); x.connect(bus);} else v.connect(bus);
+   s.start(w,e.off%Math.max(.1,b.duration-len*e.rate),len*e.rate); s.stop(w+len+.05); o.srcs.push(s);
+   (function(s,v,x){s.onended=function(){v.disconnect(); if(x)x.disconnect(); var k=o.srcs.indexOf(s); if(k>=0)o.srcs.splice(k,1);};})(s,v,x);}};}
 
 /* ============================================================
    THE PLAYER. One journey at a time, and ONE OWNER OF THE SPEAKER: starting
@@ -82936,9 +83062,10 @@ function medRebuild(){if(MEDP.on&&!MEDP.paused&&MEDP.g)medBuild(medPos());}
    arrives */
 function medLayerLoad(){
  var lay=null; MED_LAYERS.forEach(function(x){if(x.k&&MEDP.spec&&x.k===MEDP.spec.layer)lay=x;});
- if(!lay||lay.clips.every(function(n){return MED_BUF[n];}))return;
+ var names=MEDP.plan&&MEDP.plan.adv?MEDP.plan.adv.clips:(lay?lay.clips:[]);
+ if(names.every(function(n){return MED_BUF[n];}))return;
  var spec=MEDP.spec;
- medClips(MEDP.ac,lay.clips).then(function(ok){
+ medClips(MEDP.ac,names).then(function(ok){
   if(!ok)status('That recording did not load, so this plays without it.','fail');
   if(MEDP.spec===spec)medRebuild();});}
 function medStart(spec,len){
@@ -83433,6 +83560,8 @@ function medArcHtml(plan){
   +marks+'<span class="med-end" style="left:'+e[0]+'%;top:'+e[1]+'%"></span><span class="med-dot" id="meddot" hidden></span></div></div>';}
 function medMins(s){var m=Math.round(s/30)/2; return m+(m===1?' minute':' minutes');}
 function medProgress(){
+ var fill=document.getElementById('advfill');
+ if(fill&&MEDP.on&&MEDP.spec&&MEDP.spec.adv)fill.style.width=(100*medPos()/MEDP.plan.sec).toFixed(1)+'%';
  var h=medHost(); if(!h||MEDV.view!=='play'||!MEDP.on||MEDP.spec!==MEDV.cur)return;
  var dot=h.querySelector('#meddot'), done=h.querySelector('#meddone'); if(!dot||!done)return;
  var t=medPos(), i=medAtChapter(MEDP.plan,t), c=MEDP.plan.ch[i], p=medPts(MEDP.plan), u=Math.max(0,Math.min(1,(t-c.t0)/(c.t1-c.t0))), q=medSeg(p[i],p[i+1],u);
@@ -83545,6 +83674,29 @@ function medMakeChange(){
   if(!MEDP.paused){medBuild(Math.min(at,MEDP.plan.sec-5)); medLayerLoad();} else MEDP.pos=Math.min(at,MEDP.plan.sec-5);}
  medRender();}
 
+/* ---- a Compass adventure's card, in the Compass's panel ---- */
+/* five minutes unless a person picks longer, and the pick is the card's own,
+   so it does not move the length the journeys remember */
+function medAdvLen(){return medLen(MEDV.advLen||5);}
+function medAdvSpec(level,conf){var a=MED_ADV[level];
+ if(MEDV.cur&&MEDV.cur.adv===level){MEDV.cur.conf=conf; return MEDV.cur;}
+ return {adv:level,conf:conf,nm:a.nm,q:a.q,art:a.art,layer:'',ready:true};}
+function medAdvHtml(level){
+ var a=MED_ADV[level], on=MEDP.on&&MEDP.spec&&MEDP.spec.adv===level, chord=medChord(level), top=chord.length?chord[0].w:0;
+ /* one bar an address, low tone to high, as tall as its weight */
+ var bars=chord.slice().sort(function(x,y){return x.hz-y.hz;}).map(function(v){
+  return '<i style="height:'+Math.round(36+36*(top>0?v.w/top:.5))+'px'+(top>0&&v.w===top?';opacity:1':'')+'"></i>';}).join('');
+ var big=on&&!MEDP.paused?medBtn('pause',null,'med pause',medSvg(MED_I.pause),'med-big'):medBtn(on?'resume':'advplay',null,'med play',medSvg(MED_I.play),'med-big');
+ var care=MEDV.care?'<div class="med-advcare" role="alertdialog" aria-label="Before you play"><p>'+esc(unpackOf('med care'))+'</p><button type="button" class="med-ok" data-med="careok">OK</button></div>':'';
+ return '<div class="cp med-adv"><div class="cp-ey"><span>Circle '+level+'</span></div><div class="cp-nm">'+esc(a.nm)+'</div>'
+  +'<canvas class="med-advart" data-advart="'+a.art+'" width="480" height="168" aria-hidden="true"></canvas><p class="med-advq">'+esc(a.q)+'</p>'
+  +'<div class="med-bars" role="img" aria-label="The notes of this level" style="--c:'+seatCol(BANDS[a.seat])+'">'+bars+'</div>'
+  +(on?'<div class="med-advline" aria-hidden="true"><b id="advfill"></b></div>':medLenRow(medAdvLen()))
+  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
+function medAdvPaint(){
+ var c=document.querySelector('#insight canvas[data-advart]'); if(!c||typeof BADGEART==='undefined')return;
+ BADGEART.still(c.getAttribute('data-advart'),c); medProgress();}
+
 /* ---- attention training ---- */
 function medAttSources(){
  if(MEDT.on&&MEDT.session)return MEDT.session.sources.map(function(x){return x.name;});
@@ -83631,11 +83783,18 @@ function medInsight(host){
   html=head('For today')+line('Your '+top+' holds the most today. Calm is a good place to start.','SeaQ read this off your own reading.');}
  host.innerHTML='<div class="med-ins">'+html+'</div>';}
 function medRender(){
+ /* an adventure plays from its card in the Compass's panel */
+ if(S.tab===TAB.COMPASS){if(typeof CONE!=='undefined'&&CONE.adv&&typeof csPaint==='function')csPaint(); return;}
  var h=medHost(); if(!h||S.tab!==TAB.JOURNEY)return;
  if(MEDV.view==='make'&&!MEDV.make)MEDV.view='home';
  if(MEDV.view==='play'&&!MEDV.cur)MEDV.view='home';
  var sc=h.querySelector('.med-scroll'), y=sc?sc.scrollTop:0;
  var v=MEDV.view;
+ /* A new view starts at its top. On a phone the body is the scroller, so a
+    person who had scrolled the list met Attention with its own top bar
+    already off the screen. */
+ var was=h.getAttribute('data-view'); h.setAttribute('data-view',v);
+ if(was&&was!==v)document.body.scrollTop=document.documentElement.scrollTop=0;
  h.innerHTML=(v==='play'?medPlayHtml():v==='ask'?medAskHtml():v==='make'?medMakeHtml():v==='att'?medAttHtml():medHomeHtml())+(MEDV.care?medCareHtml():'');
  sc=h.querySelector('.med-scroll'); if(sc)sc.scrollTop=y;
  medRail();
@@ -83646,8 +83805,8 @@ function medRender(){
  if(said)said.onsubmit=function(e){e.preventDefault(); var t=h.querySelector('#medsaid').value.trim(); if(!t)return;
   var got=medHear(t), a=MEDV.ask.ans; if(!got.id)got.id='calm'; for(var k in got)if(!a[k])a[k]=got[k]; medAskNext();};
  var ok=h.querySelector('.med-ok'); if(ok)ok.focus();}
-function medPaintControls(){ if(S.tab===TAB.JOURNEY)medRender(); }
-function medEnded(){ if(S.tab===TAB.JOURNEY)medRender(); }
+function medPaintControls(){ medRender(); }
+function medEnded(){ medRender(); }
 /* called by setTab on the way in, and on the way out */
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
@@ -83662,7 +83821,7 @@ function medCare(then){
  MEDV.care=then; medRender();}
 function medPlay(){
  var spec=MEDV.cur; if(!spec)return;
- medCare(function(){ if(medStart(spec,medLenNow())&&spec.guided)medGuided(spec.guided); medRender(); });}
+ medCare(function(){ if(medStart(spec,spec.adv?medAdvLen():medLenNow())&&spec.guided)medGuided(spec.guided); medRender(); });}
 /* a guided one is the same journey with a spoken track laid over it */
 function medGuided(g){
  if(g.lines){g.lines.forEach(function(l){medSay(l);}); return;}
@@ -83690,8 +83849,9 @@ var MED_ACT={
  ready:function(id){MEDV.cur=medReady(id); MEDV.view='play'; medRender(); medPlay();},
  guided:function(id){var g=MED_GUIDED.filter(function(x){return x.id===id;})[0]; if(!g)return; MEDV.cur={nm:g.nm,q:g.who||'',art:g.art,arc:g.arc||'rest',layer:'',guided:g}; MEDV.view='play'; medRender(); medPlay();},
  saved:function(id){var j=medSaved().filter(function(x){return x.id===id;})[0]; if(!j)return; medStop(); medLenSet(j.len); MEDV.cur=medSpecOf(j); MEDV.view='play'; medRender();},
- len:function(n){n=+n; if(MEDV.view==='ask'){MEDV.ask.ans.len=n; medAskNext(); return;} medLenSet(n); if(MEDV.view==='make'){medMakeChange();return;} medRender();},
+ len:function(n){n=+n; if(S.tab===TAB.COMPASS){MEDV.advLen=n; medRender(); return;} if(MEDV.view==='ask'){MEDV.ask.ans.len=n; medAskNext(); return;} medLenSet(n); if(MEDV.view==='make'){medMakeChange();return;} medRender();},
  start:function(){medPlay();},
+ advplay:function(){if(typeof CONE==='undefined'||!CONE.adv)return; MEDV.cur=medAdvSpec(CONE.adv,CONE.advConf); medPlay();},
  pause:function(){medPause();},
  resume:function(){medResume();},
  stop:function(){medStop(); medRender();},
@@ -83731,7 +83891,7 @@ var MED_ACT={
 /* a change of place, count, length or beat ends the session it would not fit */
 function medAttChange(){ if(MEDT.on)medAttStop(); medRender();}
 document.addEventListener('click',function(e){
- var b=e.target&&e.target.closest&&e.target.closest('#jrny [data-med],#medrail [data-med]');
+ var b=e.target&&e.target.closest&&e.target.closest('#jrny [data-med],#medrail [data-med],#insight [data-med]');
  if(!b)return; var f=MED_ACT[b.getAttribute('data-med')]; if(!f)return;
  if(typeof sfx==='function'&&!medLive())sfx('tap');
  f(b.getAttribute('data-arg'));});
@@ -111759,7 +111919,7 @@ function stVoiceCant(msg){
     that cannot run */
  /* on CQ's own screen no box opens and no line is written: the mark on Talk, and the keyboard
     button stays where it is for a person who would rather type */
- if(!STV.dash&&!STV.crisis){STV.novoice=true; STV.typed=false; stRender(); stMuteMark(true); earsTell(EARS_OFF); return;}
+ if(!STV.dash&&!STV.crisis){STV.novoice=true; STV.typed=false; stRender(); stMuteMark(true); earsTell(ST_EARS.cant===EARS_DOWN?EARS_DOWN:EARS_OFF); return;}
  STV.novoice=true; STV.typed=false; STV.chat=false; STV.focus='write'; stRender();
  var ta=document.getElementById('sttext'); if(ta)ta.focus();
  status(msg,'fail');}
@@ -113749,7 +113909,7 @@ try{window.__at&&window.__at('ui/talkover.js');}catch(e){}
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
  gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
- deaf:false,ever:false,cant:'',n:null,direct:false,told:{}};
+ deaf:false,ever:false,lost:false,cant:'',n:null,direct:false,told:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -113803,7 +113963,10 @@ function earsSend(R,end){
   return authHear(b,ms,ctl.signal,EARS.give).then(function(r){
    /* a server without the route, or with the ears off, or a day spent, is
       not asked again this visit */
-   if(!r.ok&&[403,404,429,503].indexOf(r.status)>=0){ST_EARS.cap=false; earsWhy('off');}
+   if(!r.ok&&[403,404,429,503].indexOf(r.status)>=0){ST_EARS.cap=false; earsWhy('off');
+    /* and where the browser brought no words either, he is told. Here, because a clip
+       sent ahead of the turn's end is refused before the turn ever ends */
+    if(ST_EARS.deaf||!ST_EARS.ever)earsLost();}
    var w=r.ok&&r.body&&Array.isArray(r.body.words)?r.body.words:[], c=null;
    w.forEach(function(x){if(x&&typeof x.c==='number')c=c===null?x.c:Math.min(c,x.c);});
    return {ok:!!(r.ok&&r.body&&typeof r.body.text==='string'),text:r.ok&&r.body?String(r.body.text||'').trim():'',conf:c};});
@@ -113927,6 +114090,7 @@ function earsLand(text,conf){
 /* started by a press of Talk, and ends itself when Talk ends */
 function earsListen(){
  earsTold();
+ if(ST_EARS.lost&&ST_EARS.cap===false&&!ST_EARS.ever)earsTell(EARS_DOWN);
  ST_EARS.n={rec:0,at:performance.now(),open:0,quiet:0,peak:0,empty:0,tried:false,first:0,last:0,over:false};
  if(!earsCan())return;
  if(ST_EARS.cap===null)earsAsk();
@@ -113950,11 +114114,14 @@ function earsTell(msg){
  var d=document.getElementById('stcant'), b=document.getElementById('strtalk');
  ST_EARS.cant=msg; if(d)d.remove(); if(b)b.insertAdjacentHTML('afterend',earsMark());
  if(!ST_EARS.told[msg]){ST_EARS.told[msg]=1; status(msg); if(!srcVoiceWhyNot())stSrcSpeak(msg,{rest:true,kind:'reading'});}}
+/* neither the browser nor the server made words of him. Said again on the next press while that stands */
+function earsLost(){ ST_EARS.lost=true; earsTell(EARS_DOWN);}
 /* Safari gives a button no focus on a click, and focus is what opens the sentence */
 if(typeof document!=='undefined')document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#stcant'); if(b)b.focus();});
 function earsTold(){ ST_EARS.cant=''; var d=typeof document!=='undefined'&&document.getElementById('stcant'); if(d)d.remove();}
 var EARS_FLAT='I can\u2019t hear your microphone. Check it is on, or type.';
 var EARS_NOWORDS='I hear sound but no words. Come closer, or type.';
+var EARS_DOWN='I can\u2019t make out your words right now. Type instead.';
 var EARS_OFF='I can\u2019t turn your microphone on. Allow it, or type.';
 /* every word of it is in her line: it is her own voice coming back */
 function earsOfLine(t,line){
@@ -113988,9 +114155,10 @@ function earsMiss(R,now,over){
  if(String(ST_LIVE||'').trim()||now-R.loudAt<EARS.gap&&now-R.at<EARS.max)return;
  var o={first:q.first,over:q.over,own:ST_OWN};
  earsTake().got.then(function(r){
-  if(!r.ok||!ST_WANT_LISTEN||o.own!==ST_OWN||!ST_EARS.n)return;
+  if(!ST_WANT_LISTEN||o.own!==ST_OWN||!ST_EARS.n)return;
   /* the recogniser answered after all: one turn, and it is filed already */
   if(ST_EARS.n.rec>=o.first)return;
+  if(!r.ok){ if(!o.over)earsLost(); return; }
   if(!r.text){ if(!o.over&&++ST_EARS.n.empty>=2)earsTell(EARS_NOWORDS); return;}
   if(o.over||SRC_VOICE.el||ST_HUSH){ if(earsOver(r.text))earsGive(ST_REC,r); return;}
   if(!srcMicHeard(r.text))return;
@@ -114076,7 +114244,7 @@ function earsShimTurn(o,then){
   if(r.ok){ o.fail=0;
    if(!r.text){ if(!over&&ST_EARS.n&&++ST_EARS.n.empty>=2)earsTell(EARS_NOWORDS); }
    else if(!(over||ST_HUSH||SRC_VOICE.el)||earsOver(r.text)){ earsTold(); earsGive(me,r); } }
-  else if(!then&&me===ST_REC){ ST_MIC_HEARD=false; if(++o.fail>=2||!ST_EARS.cap){o.fail=0; me.say('onerror',{error:'network'}); me.end(); return;} }
+  else if(!then&&me===ST_REC){ ST_MIC_HEARD=false; if(!over)earsLost(); if(++o.fail>=2||!ST_EARS.cap){o.fail=0; me.say('onerror',{error:'network'}); me.end(); return;} }
   if(then)then(); });}
 
 try{window.__at&&window.__at('ui/ears.js');}catch(e){}
@@ -145346,6 +145514,7 @@ function coneOpen(inTab){
  if(ch)ch.addEventListener('click',function(e){
   if(e.target.closest&&e.target.closest('.cb-hit'))e={target:nearHit(e,'.cb-hit')};
   var m=e.target.closest&&e.target.closest('[data-cs]'); if(m){csSelect(+m.getAttribute('data-cs')); return;}
+  var v=e.target.closest&&e.target.closest('[data-adv]'); if(v){csAdventure(+v.getAttribute('data-adv'),+v.getAttribute('data-conf')); return;}
   var n=e.target.closest&&e.target.closest('[data-circ]'); if(n){csCircle(+n.getAttribute('data-circ')); return;}
   var g=e.target.closest&&e.target.closest('[data-cl]'); if(g)clPress(g.getAttribute('data-cl'));});
  if(ch)ch.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;
@@ -145831,6 +146000,19 @@ var CL_ORDER=['Non-Harm','Patience','Temperance','Detachment','Courage','Duty','
  'Compassion','Forgiveness','Generosity','Aesthetic Beauty','Truth','Transparency','Justice',
  'Presence','Humility','Equanimity','Unity','Awareness','Nature'];
 CONE.cs=0; CONE.csSide=0; CONE.csPg=0; CONE.csKey=''; CONE.circle=null;
+CONE.adv=0; CONE.advConf=0;
+/* leaving an adventure's card ends its sound: its stop button is on the card */
+function csAdvOff(){
+ if(!CONE.adv)return; CONE.adv=0; CONE.csKey='';
+ if(typeof MEDP!=='undefined'){MEDV.care=null; if(MEDP.on&&MEDP.spec&&MEDP.spec.adv)medStop();}}
+/* the small ring beside a level, found and pressed: the panel says the
+   adventure, and on a phone the page goes to it */
+function csAdventure(level,conf){
+ if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
+ CONE.adv=level; CONE.advConf=conf||0; CONE.circle=null; CONE.csKey=''; clRender();
+ if(typeof insRefresh==='function')insRefresh();
+ var h=document.getElementById('insight');
+ if(h&&window.innerWidth<=720)h.scrollIntoView({block:'start'});}
 /* A PERSON OPENS WHERE THEY STAND, owner ruling 25 December, his words: "I should be able to click the different
    profiles and see the different nodes light up or the compass where they are on their compass". Where they stand is
    the last station of the open run from station 1; station 1 when none is open. Set once, when the person changes and
@@ -145932,7 +146114,7 @@ function csFit(){
  if(CONE.csShowRow)requestAnimationFrame(csShow);}
 function csSelect(i){
  if(i<0||i>=CL_ORDER.length)return;
- CONE.cs=i; CONE.csSide=0; CONE.circle=null; CONE.csShowRow=true;
+ csAdvOff(); CONE.cs=i; CONE.csSide=0; CONE.circle=null; CONE.csShowRow=true;
  /* the tip the press left up is over the next row: a station chosen puts it away */
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  var st=csStations()[i], bd=document.getElementById('rdrill');
@@ -145949,7 +146131,7 @@ function csSelect(i){
 function csCircle(n){
  var bd=document.getElementById('rdrill'); if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
- CONE.circle=n; clRender();
+ csAdvOff(); CONE.circle=n; clRender();
  if(typeof insRefresh==='function')insRefresh();}
 /* the plate: the Field's Insight plate with the station in it. One reading
    (story, mechanics, the challenge), the pager that turns the challenge's four
@@ -146122,6 +146304,7 @@ function csPaint(r){
  var bd=document.getElementById('rdrill');
  if(bd&&bd.innerHTML&&bd.style.display!=='none')return false;
  csWho();
+ if(CONE.adv){host.innerHTML=medAdvHtml(CONE.adv); medAdvPaint(); return true;}
  var T=csStations(); if(!T.length)return false;
  if(CONE.cs>=T.length)CONE.cs=0;
  var s=T[CONE.cs];
@@ -146561,12 +146744,15 @@ var CBOARD=(function(){
  function person(){
   var r=computeSeen(),unread=!!r.unread,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100),ex=unread?100:r.EX;
   var here=unread?null:circleAt(ex),depth=here?here.c:null;
+  /* the best expression this record has shown, now or in a history row: an
+     adventure found stays found when the reading drops */
+  var best=unread?NaN:((CURP&&CURP.history)||[]).reduce(function(m,h){return typeof h.ex==='number'&&h.ex>m?h.ex:m;},ex);
   var held=csHeld(r);
   var walk=T0.slice().sort(function(a,b){return a.at-b.at||a.i-b.i;});
   var R=buildRoad();R.T=track(R.raw,R.raw.map(function(p){return [p[0],p[1]];}));var T=R.T,L0=R.loops[0],n0=(L0.s1-L0.s0)/9;
   var circles=[];for(var i=0;i<9;i++){var c=9-i,a=L0.s0+i*n0,b=a+n0,m=a+n0/2,q=T.at(m);
    circles.push({c:c,s0:a,s1:b,m:m,x:q.x,y:q.y,col:ramp(c),held:held[c]!==undefined,conf:held[c]||0,
-    here:depth===c,behind:!unread&&(depth===null||c>depth),list:[]});}
+    here:depth===c,behind:!unread&&(depth===null||c>depth),list:[],found:!!MED_ADV[c]&&medFound(c,best)});}
   circles.forEach(function(c){c.x0=c.x;c.y0=c.y;c.id='c'+c.c;c.mass=c.held?cl(c.conf,0,1):0;c.massNow=c.mass;});
   var slots=[];[12,9].forEach(function(n,k){var lp=R.loops[k+1],len=lp.s1-lp.s0;for(var j=0;j<n;j++){var f=k===0?.074+j*.079:(j+.5)/n,s=lp.s0+f*len,q=T.at(s);slots.push({s:s,x:q.x,y:q.y,k:k});}});
   var sts=walk.map(function(s,i){var sl=slots[i],p=compassPoleOf(s.k)||{};var t=csTies(p.dn);
@@ -146747,6 +146933,24 @@ var CBOARD=(function(){
     for(var q=0;q<3;q++){var an=q*TAU/3+(still?.3:t*TAU/26+c.c),fl=still?1:.8+.2*Math.sin(t*TAU/2.8+q*2.1+c.c);ring(x,y,R+6.5*k,3.6,A(EMBER,fl),an,an+1.55);}}
    if(tied(c.c))marker(x,y,R+12*k,t);
    var rel=releaseAt[c.c];if(rel!==undefined&&!still){var v=(t-rel)/1.2;if(v>0&&v<1){var an2=-Math.PI/2;ring(x,y,R+6.5*k,2.6,A(EMBER,1-v),an2+v*3,an2+v*3+(1-v)*TAU);ring(x,y,R+8+34*EOUT(v),2*(1-v)+.3,A([255,226,210],.8*(1-v)));}}});}
+ /* THE NINE SMALL RINGS, one beside each level, toward the middle of the
+    board. Empty and silent until that level's adventure is found, then filled
+    with its picture. No lock, no count, no price. */
+ function ringAt(c){var dx=CX-c.x,dy=CY-c.y,d=Math.hypot(dx,dy)||1,o=(21+22)*KS();return {x:c.x+dx/d*o,y:c.y+dy/d*o};}
+ var ADVPIC={};
+ function advPic(level){
+  var id=MED_ADV[level].art,c=ADVPIC[id];
+  if(!c){c=ADVPIC[id]=document.createElement('canvas');c.width=300;c.height=105;BADGEART.still(id,c);}
+  return c;}
+ function advRings(){
+  var k=KS();
+  P.circles.forEach(function(c){
+   var p=ringAt(c),R=(c.found?15:8)*k;
+   disc(p.x,p.y,R+2,'#090D10');
+   if(c.found){var pic=advPic(c.c),s=2*R/pic.height;
+    g.save();g.beginPath();g.arc(p.x,p.y,R,0,TAU);g.clip();g.drawImage(pic,p.x-pic.width*s/2,p.y-R,pic.width*s,2*R);g.restore();
+    ring(p.x,p.y,R,2,'rgba(98,226,176,.95)');}
+   else ring(p.x,p.y,R,1.3,A(seatLight(c.col,.4),.6));});}
  function tied(c){if(selC)return selC===c;if(hoverC===c)return true;var id=hoverI>=0?hoverI:selI;var s=P.sts.filter(function(z){return z.i===id;})[0];return !!(s&&s.ties.indexOf(c)>=0);}
  /* the one "this is chosen" sign, for a station and for the circles tied to it */
  function marker(x,y,r,t){var sa=EOUT((t-selT)/.28);ring(x,y,r-3,1.3,'rgba(246,242,234,'+(.85*sa)+')');
@@ -146876,7 +147080,7 @@ var CBOARD=(function(){
    if(Math.hypot(px-CX,py-CY)<HR+22)n+=20;
    if(n<bn){bn=n;best={x:px,y:py,w:w,h:h};}});USED.push(best);return best;}
  function words(t,youS,a){
-  USED=[];P.sts.forEach(function(s){USED.push({x:s.x,y:s.y,w:36*KS(),h:36*KS()});});P.circles.forEach(function(c){USED.push({x:c.x,y:c.y,w:56*KS(),h:56*KS()});});
+  USED=[];P.sts.forEach(function(s){USED.push({x:s.x,y:s.y,w:36*KS(),h:36*KS()});});P.circles.forEach(function(c){USED.push({x:c.x,y:c.y,w:56*KS(),h:56*KS()});var p=ringAt(c);USED.push({x:p.x,y:p.y,w:32*KS(),h:32*KS()});});
   var q=P.R.T.at(youS);USED.push({x:q.x,y:q.y,w:44,h:44});var wo=P.R.T.at(P.R.x1);USED.push({x:wo.x,y:wo.y,w:60,h:48});
   var side=Math.abs(q.x-CX)>LOOP[0].dx-20,pref=P.depth!==null?(side?[[(q.x<CX?64:-64),0]]:[[0,q.y<CY?38:-38]]):q.y>H-M-130?[[0,40],[-74,0]]:null;
   /* the side quest's mark is claimed before You is placed, or the longer words lie over it */
@@ -146964,6 +147168,7 @@ var CBOARD=(function(){
   if(wa>0)limbo(t,wa);
   stations(t,trailTo,intro?it:undefined);
   wells(t,trailTo,intro?it:undefined);
+  advRings();
   arrival(t);
   housing(t,intro?it:undefined);
   deliveries(t);
@@ -147006,6 +147211,7 @@ var CBOARD=(function(){
    b.onpointerenter=b.onfocus=function(){hoverI=s.i;poke();};b.onpointerleave=b.onblur=function(){if(hoverI===s.i)hoverI=-1;poke();};});
   P.circles.forEach(function(c){var b=mkBtn('c'+c.c,'data-circ',c.c);
    b.onpointerenter=b.onfocus=function(){hoverC=c.c;poke();};b.onpointerleave=b.onblur=function(){if(hoverC===c.c)hoverC=0;poke();};});
+  Object.keys(MED_ADV).forEach(function(k){mkBtn('a'+k,'data-adv',k);});
   [['limbo'],['side']].forEach(function(k){k=k[0];var b=mkBtn(k,'data-cl',k);
    b.onpointerenter=b.onfocus=function(){hoverL=k;poke();};b.onpointerleave=b.onblur=function(){if(hoverL===k)hoverL='';poke();};});
   mkBtn('src','data-cl','src');}
@@ -147019,6 +147225,8 @@ var CBOARD=(function(){
    var st=(c.behind?'Behind you.':c.here?'You are in this one.':'Ahead.')+(c.held?' Still held.':'');
    setA(b,'aria-label','Circle '+c.c+'. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
    setA(b,'aria-pressed',selC===c.c?'true':'false');});
+  P.circles.forEach(function(c){var b=btns['a'+c.c]; if(!b)return; var nm=MED_ADV[c.c].nm;
+   b.hidden=!c.found;setA(b,'data-conf',c.conf);setA(b,'aria-label',nm);setA(b,'data-tip-k',nm);setA(b,'data-tip',unpackOf('med '+nm.toLowerCase()));});
   setA(btns.limbo,'aria-label','Limbo, 40 to 60');setA(btns.limbo,'data-tip-k','Limbo');
   setA(btns.limbo,'data-tip','From 40 to 60. You climb, slip back and climb again.');
   setA(btns.side,'aria-label',sideMine()?'Side quest. One is yours now.':'Side quest');setA(btns.side,'data-tip-k','Side quest');
@@ -147030,7 +147238,7 @@ var CBOARD=(function(){
   if(b._k===k)return;b._k=k;b.style.left=l+'px';b.style.top=t+'px';b.style.width=b.style.height=d+'px';}
  function placeHits(){if(!btns.src)return;var k=KS();
   P.sts.forEach(function(s){put(btns['s'+s.i],s.x,s.y,17*k);});
-  P.circles.forEach(function(c){put(btns['c'+c.c],c.x,c.y,21*k);});
+  P.circles.forEach(function(c){put(btns['c'+c.c],c.x,c.y,21*k);var a=btns['a'+c.c];if(a){var p=ringAt(c);put(a,p.x,p.y,15*k);}});
   if(LB){put(btns.limbo,(LB.lab||LB.at)[0],(LB.lab||LB.at)[1],14);btns.side.hidden=!LB.side;put(btns.side,LB.E[0],LB.E[1],17*k);}
   put(btns.src,CX,CY,FR);}
 
@@ -156606,6 +156814,7 @@ function setTab(i){
  if(S.tab===TAB.PRACTITIONER&&i!==TAB.PRACTITIONER&&typeof pracLeave==='function')pracLeave();
  /* a journey or a training ends with its page (medLeave, ui/meditation.js) */
  if(S.tab===TAB.JOURNEY&&i!==TAB.JOURNEY&&typeof medLeave==='function')medLeave();
+ if(S.tab===TAB.COMPASS&&i!==TAB.COMPASS&&typeof csAdvOff==='function')csAdvOff();
  var medIn=i===TAB.JOURNEY&&S.tab!==TAB.JOURNEY;
  S.tab=i; S.pin=null;
  if(typeof tabKeep==='function')tabKeep(S.tab);
@@ -164588,9 +164797,9 @@ try{window.__at&&window.__at('ui/talklog.js');}catch(e){}
      page carries the refund and a lawyer has read it.
    - THE GIFT SEES EVERYTHING, since PR 109 merged on 17 October: the lock
      reads it off the record's own meter (lockGift, ui/lock.js, through
-     planInGift). So a person inside the gift meets the mockup's gift state
-     here: every ring lit, no price, no press, the gift's one line in the
-     words Summary already says it in (sumGift, ui/summary.js), and Close.
+     planInGift). So a person inside the gift meets the gift state here: no
+     price, the hundred, one line saying what a pattern is, eight things a
+     person wants help with and Start free (pwGiftHtml).
    - On a worked example the sheet reads the person's own plan (showOwnPlan,
      ui/personas.js), and opening it writes nothing anywhere.
    ============================================================ */
@@ -164662,15 +164871,15 @@ var PW_W={
  signin:'Sign in', signinMeans:'Already paying? Sign in to bring your plan here.',
  stop:'Stop or change plan', stopMeans:'Opens the payment page, where you stop or change your plan.',
  close:'Close',
- /* the gift's line as Summary says it, so the gift has one wording. It is the
-    sheet's title too. The mockup's own title, "Your whole reading is open.",
-    sat above it until 16 November, when the owner read the sheet and said:
-    "'Your whole reading is open' is meaningless. It doesn't say what it does.
-    Kill that line." and that the gift line moves to the top, "so as a user, I
-    can see that this is a gift for me." It is gone from the words list so no
-    later pass can print it again by name. */
- giftTl:'Open on your gift',
- gift:function(){ return ['Your gift: '+GIFT_N+' ','patterns',', no card. Everything is open.']; },
+ /* THE GIFT'S OWN WORDS, 26 December: "I don't understand what these are
+    for." He was looking at eight rings named for layers of the reading */
+ giftTl:function(){ return GIFT_N+' patterns are yours'; },
+ giftSay:'A pattern is a reaction you keep having.',
+ giftThen:'Then 10 a week. No payment card.',
+ giftThenNm:'After the 100',
+ want:'What do you want help with',
+ start:'Start free',
+ fight:'What was your last fight about?',
  /* the same fact for somebody paying, with no claim about a card */
  giftPaid:'Your gift is not used up yet. Everything is open until it is.',
  groups:'Add groups. Lead other people through their own release.'};
@@ -164718,21 +164927,11 @@ function pwLock(){ return pwSvg(typeof LOCK_PATH!=='undefined'?LOCK_PATH:''); }
 
 /* ---- the pieces ---- */
 var PW_ID=0;
-/* tile: the gift's rings. They were real buttons drawn as bare filled discs
-   with no edge, no name and no pressed look, and the owner, 16 November: "The
-   icons and the circles, I don't know what I'm supposed to do with them. Do I
-   select them? ... They don't suggest that they're interactive." So on the
-   gift each one wears the shell's own square button, .ib (shell/head.html),
-   with its name printed under the disc and aria-pressed carrying the press,
-   which is the state .ib already draws. The cards keep the bare disc: there a
-   ring sits in a row beside a price, and nobody has asked for it to move. */
-function pwRing(pl,g,on,tl,tile){
- var id='pwr'+(++PW_ID), came=PW.k===g.k; tl=tl||pwTierLine(pl,g);
- return '<button type="button" class="pw-rg'+(tile?' ib':'')+(on?' on':'')+(came?' came':'')+'" data-k="'+esc(g.k)+'" data-tl="'+esc(tl)+'"'
-  +(tile?' aria-pressed="false"':'')
+function pwRing(pl,g,on){
+ var id='pwr'+(++PW_ID), came=PW.k===g.k, tl=pwTierLine(pl,g);
+ return '<button type="button" class="pw-rg'+(on?' on':'')+(came?' came':'')+'" data-k="'+esc(g.k)+'" data-tl="'+esc(tl)+'"'
   +' aria-label="'+esc(pwName(g)+(on?', on this tier':', not on this tier')+(came?'. '+PW_W.came:''))+'" aria-describedby="'+id+'">'
-  +'<span class="pw-dk">'+pwSvg('<path d="'+pwGlyph(g.k)+'"/>')+'</span>'
-  +(tile?'<span class="pw-rn">'+esc(pwName(g))+'</span>':'')+'</button>'
+  +'<span class="pw-dk">'+pwSvg('<path d="'+pwGlyph(g.k)+'"/>')+'</span></button>'
   +'<span class="pw-vh" id="'+id+'">'+esc(pwMean(g)+' '+tl+'.')+'</span>';}
 
 function pwCard(pl,r,pay){
@@ -164784,23 +164983,62 @@ function pwFoot(pl){
   +(typeof legalLink==='function'?legalLink('terms')+legalLink('privacy'):'')
   +'</div></div>';}
 
-/* THE GIFT: the line that says it is a gift, every ring lit, nothing to buy.
-   The line leads and is the dialog's title (pwt1), because the gift is the
-   news; it sat under the rings, below a title that said nothing it did. */
-function pwGiftHtml(pl){
- var w=PW_W.gift();
+/* THE GIFT, 26 December: "I don't understand what these are for." One picture
+   and one line say what a pattern is, then eight things people want help
+   with, and one button. What happens after the hundred is behind the hundred,
+   on hover, tap and focus. Each want opens the saboteur named beside it, at
+   its own three places; Same fights has no true match, so it names no pattern
+   and asks a question in the journal. The pick is not saved: nothing in the
+   record holds one */
+var FP_WANT=[
+ ['I worry','Worrywart','<path d="M12 12a2 2 0 112 2 4 4 0 11-4-4 6 6 0 116 6 8 8 0 01-8 0"/>'],
+ ['Running empty','Hyper-Achiever','<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3M6 11v3"/>'],
+ ['Can\u2019t say no','People-Pleaser','<circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>'],
+ ['Phone pulls me','Escapist','<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>'],
+ ['Hard on myself','Judge','<circle cx="12" cy="12" r="8"/><path d="M9 16c2-2 4-2 6 0M9 9.5h.1M15 9.5h.1"/>'],
+ ['I overthink','Overthinker','<path d="M5 14c0-8 11-10 11-3s-9 7-9 1 12-6 12 1-7 9-10 6"/>'],
+ ['Same fights','','<path d="M5 8h10l-3-3M19 16H9l3 3"/>'],
+ ['I put it off','Procrastinator','<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3.5 2"/>']];
+/* a dot a pattern, in two rings round the dark disc */
+function pwDial(){
+ var h='<svg class="fp-dial" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="70" fill="#07080c"/>', half=GIFT_N/2;
+ for(var i=0;i<GIFT_N;i++){var a=(i%half)/half*6.2832-1.5708+(i<half?0:.0628), r=i<half?82:94;
+  h+='<circle class="fp-dot" style="--i:'+i+'" cx="'+(100+r*Math.cos(a)).toFixed(1)+'" cy="'+(100+r*Math.sin(a)).toFixed(1)+'" r="2.6"/>';}
+ return h+'<text x="100" y="114" text-anchor="middle">'+GIFT_N+'</text></svg>';}
+function pwGiftHtml(){
  return '<div class="pw-sheet pw-gift" role="dialog" aria-modal="true" aria-labelledby="pwt1" tabindex="-1">'
   +'<button type="button" class="pw-x" id="pwx" aria-label="'+esc(PW_W.close)+'">'+PW_X+'</button>'
-  /* the word and the comma after it stay on one line: a button is a box, so the
-     line used to break between them and the next one began with the comma */
-  +'<h2 class="pw-t1 pw-gq" id="pwt1">'+esc(w[0])+'<span class="pw-gw"><button type="button" class="pw-gp" data-pwtip="pwngift" aria-describedby="pwngift"><span class="pw-u">'
-  +esc(w[1])+'</span></button>'+esc(w[2].slice(0,1))+'</span>'+esc(w[2].slice(1))+'</h2><span class="pw-vh" id="pwngift">'+esc(PW_W.pat)+'</span>'
-  +'<div class="pw-rgs pw-giftrgs">'+sightRows().map(function(g){return pwRing(pl,g,true,PW_W.giftTl,true);}).join('')+'</div>'
-  +'<button type="button" class="pw-go pw-gclose" data-pwact="close">'+esc(PW_W.close)+'</button></div>';}
+  +'<button type="button" class="fp-tap" data-pwtip="fpthen" aria-label="'+esc(PW_W.giftThenNm)+'" aria-describedby="fpthen">'+pwDial()+'</button>'
+  +'<span class="pw-vh" id="fpthen">'+esc(PW_W.giftThen)+'</span>'
+  +'<h2 class="fp-h" id="pwt1">'+esc(PW_W.giftTl())+'</h2>'
+  +'<p class="fp-line">'+esc(PW_W.giftSay)+'</p>'
+  +'<div class="fp-grid" role="group" aria-label="'+esc(PW_W.want)+'">'
+  +FP_WANT.map(function(w,i){return '<button type="button" class="fp-box" aria-pressed="false" data-want="'+i+'">'
+    +'<svg viewBox="0 0 24 24" aria-hidden="true">'+w[2]+'</svg><span>'+esc(w[0])+'</span></button>';}).join('')+'</div>'
+  +'<button type="button" class="pw-go fp-go" data-pwact="start">'+esc(PW_W.start)+'</button></div>';}
+/* the journal, with the one question over the line a person writes on */
+function pwAskFight(){
+ setTab(TAB.REFLECT);
+ var h=document.getElementById('mjtype')||document.getElementById('stjr'); if(!h)return;
+ var q=h.querySelector('.j3-q');
+ if(!q){q=document.createElement('p'); q.className='j3-q'; h.insertBefore(q,h.querySelector('.j3-in'));}
+ q.textContent=PW_W.fight; q.id='fpask';
+ var i=h.querySelector('#j3line'); if(i){i.setAttribute('aria-describedby','fpask'); i.focus();}}
+/* Start with nothing picked only closes, as Close did. A pick opens the first
+   release on it, twelve lines at its three places, the size the first run
+   opens at; nothing is counted until lines are said */
+function pwStart(n){
+ var w=n===null?null:FP_WANT[n];
+ paywallClose();
+ if(!w)return;
+ if(!w[1]){pwAskFight(); return;}
+ var sab=SAB_LIB_BY[KB_KEY(w[1])];
+ if(sab)relPick(sab.nids.slice(),{mini:true});}
+
 function pwHtml(){
  PW_ID=0;
  var pl=pwPlan(), rows=planLadder(pl), pay=pwPayOpen(), now=planOf(pl);
- if(pwGift())return pwGiftHtml(pl);
+ if(pwGift())return pwGiftHtml();
  /* FIVE COLUMNS, 21 November, his own words: "we should do 5 columns, right?
     So tier 0 and then tier 1, 2, 3, 4." Free used to be a quiet badge in the
     header, never a card (see the removed comment this replaces); it is now
@@ -164827,7 +165065,7 @@ function pwTipShow(el,pin){
  if(el.classList.contains('pw-rg')){
   var k=el.getAttribute('data-k'), g=sightRows().filter(function(x){return x.k===k;})[0], tl=el.getAttribute('data-tl');
   b.innerHTML='<span class="pw-r1"><b>'+esc(pwName(g))+'</b><span class="pw-tl">'
-   +(tl===PW_W.seeNow||tl===PW_W.giftTl?PW_SEES:pwLock())+'<span>'+esc(tl)+'</span></span></span><span class="pw-m">'+esc(pwMean(g))+'</span>';}
+   +(tl===PW_W.seeNow?PW_SEES:pwLock())+'<span>'+esc(tl)+'</span></span></span><span class="pw-m">'+esc(pwMean(g))+'</span>';}
  else{var src=document.getElementById(el.getAttribute('data-pwtip'));
   b.innerHTML='<span class="pw-m">'+esc(src?src.textContent:'')+'</span>';}
  b.classList.add('on'); PW.tipOn=el; PW.pin=!!pin;
@@ -164845,7 +165083,7 @@ function pwTipShow(el,pin){
  pwUnpress();
  if(PW.pin&&el.hasAttribute('aria-pressed'))el.setAttribute('aria-pressed','true');}
 function pwUnpress(){
- if(PW.el)PW.el.querySelectorAll('[aria-pressed="true"]').forEach(function(x){x.setAttribute('aria-pressed','false');});}
+ if(PW.el)PW.el.querySelectorAll('[aria-pressed="true"]:not([data-want])').forEach(function(x){x.setAttribute('aria-pressed','false');});}
 function pwTipHide(){
  if(PW.tip)PW.tip.classList.remove('on');
  if(PW.tipOn)PW.tipOn.classList.remove('tipped');
@@ -164902,9 +165140,18 @@ function pwWireOnce(){
       meets the same refusals, the same sign in rule and the same move of a
       live plan to the payment page, said through status() as before. */
    pwTipHide(); planOpen('checkout',buy.getAttribute('data-pwbuy')); return;}
+  var fp=t.closest('[data-want]');
+  if(fp){var was=fp.getAttribute('aria-pressed')==='true';
+   /* the card first: shutting it lets go of every pressed thing (pwUnpress), and shut
+      after the pick it unpicked the pick */
+   pwTipHide();
+   PW.el.querySelectorAll('[data-want]').forEach(function(o){o.setAttribute('aria-pressed',String(o===fp&&!was));});
+   return;}
   var a=t.closest('[data-pwact]');
   if(a){var w=a.getAttribute('data-pwact');
    if(w==='portal'){pwTipHide(); planOpen('portal',null); return;}
+   if(w==='start'){var on=PW.el.querySelector('[data-want][aria-pressed="true"]');
+    pwStart(on?+on.getAttribute('data-want'):null); return;}
    paywallClose();
    if(w==='close')return;
    if(w==='billing'){if(typeof planTiersOpen==='function')planTiersOpen();}
@@ -165066,39 +165313,28 @@ function pwCss(){
   '.pw-tip .pw-tl{order:2;display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}',
   '.pw-tip .pw-tl svg{width:18px;height:18px;flex:none}',
   'body.pw-on #tip{display:none!important}',
-  /* the gift: the line, six lit rings in the middle, and Close. ONE STEP OF
-     SPACE BETWEEN ALL THREE, --pw-gs, because the owner's rule of 16 November
-     is that spacing is even: the old sheet stepped 48, then 44, then 28 */
-  '.pw-sheet.pw-gift{align-items:center;justify-content:center;text-align:center;padding:16px 28px;--pw-gs:56px}',
+  /* THE GIFT: one white card in the middle, everything on one center line,
+     steps of 8. It scrolls on a screen shorter than itself and nowhere else */
+  '.pw-sheet.pw-gift{inset:0;margin:auto;box-sizing:border-box;width:min(720px,calc(100vw - 16px));height:min(680px,calc(100% - 16px));overflow:auto;',
+  ' align-items:center;justify-content:safe center;gap:16px;padding:32px 24px;text-align:center;border-radius:28px;background:var(--bg)}',
+  '.pw-gift>*{flex:0 0 auto}',
   '.pw-gift .pw-x{left:14px;top:14px}',
-  '.pw-gift .pw-t1{flex:none;font-size:44px;padding:0 52px;max-width:1000px;text-wrap:balance}',
-  '.pw-gift .pw-giftrgs{width:min(1080px,100%);gap:32px;margin-top:var(--pw-gs)}',
-  '.pw-gift .pw-gclose{margin-top:var(--pw-gs)}',
-  '.pw-gq{color:var(--ink)}',
-  '.pw-gw{white-space:nowrap}',
-  '@media(min-width:901px){.pw-gift .pw-giftrgs{grid-template-columns:repeat(4,minmax(0,1fr));width:min(760px,100%)}}',
-  /* THE GIFT'S RINGS ARE THE SHELL'S BUTTON. .ib gives the tile, its ground,
-     its hover and its pressed ring; this only says what .ib does not: an edge
-     at rest, so a tile reads as a thing to press before it is touched, the
-     disc and its name stacked inside, and the press itself. The rail's .ib
-     shrinks every mark to 18 and strokes it in --mid, so the disc's own mark
-     is restated, and its breathing ::after is the rail's grammar for a chosen
-     seat, not for a card held open. */
-  '.pw-gift .pw-rg.ib{flex-direction:column;gap:12px;padding:14px 8px;cursor:pointer;min-width:0}',
-  '.pw-gift .pw-rg.ib:not([aria-pressed=true]){border-color:var(--edge-2)}',
-  '.pw-gift .pw-rg.ib:active{transform:scale(.97)}',
-  '.pw-gift .pw-rg.ib::after{display:none}',
-  '.pw-gift .pw-rg.ib:focus-visible{border-radius:var(--r-xs)}',
-  '.pw-gift .pw-rg.ib .pw-dk{width:56%;height:auto;aspect-ratio:1;flex:none}',
-  '.pw-gift .pw-rg.ib .pw-ri{position:static;width:54%;height:54%;stroke:currentColor;stroke-width:1.8;opacity:1}',
-  '.pw-rn{font-size:16px;font-weight:500;line-height:1.2;color:var(--ink)}',
-  /* a word in a sentence that carries its meaning: 44 tall to a finger, and
-     the padding is paid back by the margin so the line it sits in keeps its
-     own spacing (measured at 390: a 44 pixel box opened the line by a third) */
-  '.pw-gp{display:inline;background:none;border:0;padding:13px 0;margin:-13px 0;min-height:0;cursor:help;color:var(--mid)!important;font-size:inherit!important;line-height:inherit}',
-  /* in the title the word is the title's ink and weight, not a grey word */
-  '.pw-gq .pw-gp{color:inherit!important;font-weight:inherit}',
-  '.pw-gift .pw-gclose{width:min(360px,100%)}',
+  '.fp-tap{display:block;border:0;background:none;padding:0;cursor:pointer;border-radius:50%}',
+  '.fp-dial{display:block;width:168px;height:168px}',
+  '.fp-dial text{fill:var(--tw-on-ink,#fff);font:600 38px var(--sans)}',
+  '.fp-dot{fill:var(--accent);animation:fpIn .3s ease-out calc(var(--i)*8ms) backwards}',
+  '@keyframes fpIn{from{opacity:0}}',
+  'body.quiet .fp-dot,body.rm .fp-dot{animation:none}',
+  '@media (prefers-reduced-motion:reduce){.fp-dot{animation:none}}',
+  '.fp-h{margin:0;font-size:26px;font-weight:600}',
+  '.fp-line{margin:0;font-size:16px;color:var(--mid)}',
+  '.fp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:100%;margin:8px 0}',
+  '.fp-box{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0;font-size:14px!important;font-weight:500;cursor:pointer}',
+  '.fp-box svg{box-sizing:border-box;width:56px;height:56px;padding:15px;border:1px solid var(--edge-2);border-radius:50%;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
+  '.fp-box:hover svg{border-color:var(--ink)}',
+  '.fp-box[aria-pressed="true"]{font-weight:600}',
+  '.fp-box[aria-pressed="true"] svg{background:var(--ink);border-color:var(--ink);stroke:var(--bg)}',
+  '.pw-gift .fp-go{width:min(326px,100%);height:52px;border-radius:26px;border:0;background:var(--ink);color:var(--bg)!important;font-size:16px;font-weight:600;cursor:pointer;margin-top:8px}',
   /* THE PHONE. The sheet is the screen; each card is one row of name and
      number beside the price, the six rings across, and the one action */
   '@media (max-width:760px){',
@@ -165163,15 +165399,12 @@ function pwCss(){
   ' .pw-tip .pw-r1 b{font-size:15px;white-space:nowrap}',
   ' .pw-tip .pw-tl{font-size:13.5px;gap:6px;white-space:nowrap}',
   ' .pw-tip .pw-tl svg{width:15px;height:15px}',
- ' .pw-sheet.pw-gift{padding:16px;--pw-gs:32px}',
- ' .pw-gift .pw-x{left:6px;top:6px}',
- ' .pw-gift .pw-t1{font-size:24px;padding:0 30px}',
- ' .pw-gift .pw-giftrgs{gap:16px;grid-template-columns:repeat(3,1fr);width:min(340px,100%)}',
- ' .pw-gift .pw-giftrgs .pw-rg{aspect-ratio:1;height:auto;gap:8px;padding:10px 4px}',
- ' .pw-gift .pw-giftrgs .pw-dk{width:50%;height:auto}',
- /* two lines kept for every name: "Hyper complexes" wraps at this width and
-    lifted its own disc above its neighbours', so a row of discs was not level */
- ' .pw-rn{font-size:13px;min-height:2.4em;display:flex;align-items:center}}'].join('\n');
+ /* the phone: two across, and it fits 390 by 844 with nothing to scroll */
+ ' .pw-sheet.pw-gift{inset:0;width:calc(100vw - 16px);height:calc(100% - 16px);padding:24px 32px;border-radius:28px;gap:12px}',
+ ' .pw-gift .pw-x{left:8px;top:8px}',
+ ' .fp-dial{width:104px;height:104px}',
+ ' .fp-h{font-size:24px}',
+ ' .fp-grid{grid-template-columns:1fr 1fr;gap:12px 16px;margin:4px 0}}'].join('\n');
  document.head.appendChild(st);}
 
 try{window.__at&&window.__at('ui/paywall.js');}catch(e){}
@@ -181653,5 +181886,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014555583"></div>
+<div id="eof" hidden data-len="014572462"></div>
 </body></html>
