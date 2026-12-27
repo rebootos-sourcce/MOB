@@ -47,9 +47,16 @@ var MED_LAYERS=[
  {k:'water', nm:'Water',      clips:['water_726379']},
  {k:'wind',  nm:'Wind',       clips:['wind_817192']},
  {k:'insect',nm:'Night',   clips:['insect_196000']},
- {k:'bird',  nm:'Birds',      clips:['bird_2']},
- {k:'owl',   nm:'Owl',        clips:['owl_398734','owl_465697']}
+ {k:'bird',  nm:'Birds',      clips:['bird_2'], under:'wind_817192'},
+ {k:'owl',   nm:'Owl',        clips:['owl_398734','owl_465697'], under:'insect_196000'}
 ];
+/* HOW LOUD EACH IS ON ITS OWN, and what lies under it. Rendered 27 December:
+   alone, night sat 13 dB under rain, birds were near nothing with four silent
+   seconds in them, and an owl left ten silent seconds between calls. So a
+   sound asked for by itself is brought up and the two that come and go get a
+   low bed. Under music nothing changes */
+var MED_PLAIN_G={rain:2, water:2, wind:2, insect:6, bird:4, owl:2};
+function medLayerClips(lay,plain){return !lay?[]:lay.clips.concat(plain&&lay.under?[lay.under]:[]);}
 /* what a beat is for, in the person's words, his five with 40 the last. One at
    a time, never mixed; the care note goes with every one of them. */
 var MED_BEATS=[

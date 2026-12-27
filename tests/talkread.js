@@ -48,7 +48,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       const b = JSON.parse(rq.postData());
       if (failing === 'half') return r.fulfill({ status: 200, headers: JSONH, body: '{"version":2,"te' }).catch(() => {});
       if (failing === 'slow') return new Promise(z => setTimeout(z, 2500)).then(() => r.abort()).catch(() => {});
-      if (failing) return r.fulfill({ status: 502, headers: JSONH, body: JSON.stringify({ error: 'x', code: 'upstream' }) }).catch(() => {});
+      if (failing) return r.fulfill({ status: failing === 500 ? 500 : 502, headers: JSONH, body: JSON.stringify({ error: 'x', code: 'upstream' }) }).catch(() => {});
       return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify({ version: 2, identityVersion: 'source-identity-1', conversationRevision: 'conversation-recovery-1',
         act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text: reply, line: reply, claims: [] }) }).catch(() => {}); });
     await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
@@ -170,6 +170,16 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
           ok(st.length >= 2 && (q.match(/\?/g) || []).length === 1 && !back && used.indexOf(q) < 0 && !/\b(chest|jaw|stomach|angry|anger|afraid|sad)\b/i.test(q), 'no reply (' + mode + '), a caring line then one question, "' + me.slice(0, 20) + '": ' + JSON.stringify(q));
           used.push(q); }
         failing = false; await p.evaluate(w => { AUTH_TALK_WAIT_MS = w; SRC_MODEL.state = 'ready'; SRC_MODEL.on = true; }, wait0);
+      }
+      /* 27 December, his walk with the written reply answering 500: "Your boss and the whole..." */
+      {
+        await p.evaluate(() => { ST_TEXT = ''; SRC_CHAT = []; srcFresh(); HUB.armed = null; setTab(TAB.STORY); render(); }); await p.waitForTimeout(900);
+        if (!(await p.$('#hubline'))) { await p.click('#stkey'); await p.waitForTimeout(300); }
+        failing = 500;
+        await type('Yesterday my boss shouted at me in front of the whole team and my chest went tight.'); await p.waitForTimeout(600);
+        const q = await p.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src' && x.q).pop(); return r ? r.q : ''; });
+        ok(/^I\u2019m sorry\. Your boss shouted at you in front of the whole team\. [^.!?]+\?$/.test(q), 'the written reply fails with 500, the whole sentence and one question: ' + JSON.stringify(q));
+        failing = false;
       }
       /* WHAT A CUT LEAVES IS A WHOLE REPLY: a bare question, a stump or a lost question is not one */
       got = await answer('The bus was late.', 'The late bus held you up. How late was it?');

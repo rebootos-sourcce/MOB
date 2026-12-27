@@ -1758,7 +1758,7 @@ function coneOpen(inTab){
  atuResize(coneLayout);}
 function coneClose(){
  CBOARD.unmount();
- CONE.open=false; CONE.tab=false; CONE.drag=null;CONE_SON_AT=null;
+ CONE.open=false; CONE.tab=false; CONE.drag=null;CONE_SON_AT=null; CONE.csPressed=false;
  if(CONE.raf)cancelAnimationFrame(CONE.raf);
  if(CONE.ro){try{CONE.ro.disconnect();}catch(e){}}
  /* both doors' hosts, since the card was in one of them */
@@ -2113,6 +2113,7 @@ function csAdvOff(){
 function csAdventure(level,conf){
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  CONE.adv=level; CONE.advConf=conf||0; CONE.circle=null; CONE.csKey=''; clRender();
+ if(typeof rvSoon==='function')rvSoon();
  if(typeof insRefresh==='function')insRefresh();
  var h=document.getElementById('insight');
  if(h&&window.innerWidth<=720)h.scrollIntoView({block:'start'});}
@@ -2217,7 +2218,7 @@ function csFit(){
  if(CONE.csShowRow)requestAnimationFrame(csShow);}
 function csSelect(i){
  if(i<0||i>=CL_ORDER.length)return;
- csAdvOff(); CONE.cs=i; CONE.csSide=0; CONE.circle=null; CONE.csShowRow=true;
+ csAdvOff(); CONE.cs=i; CONE.csSide=0; CONE.circle=null; CONE.csShowRow=true; CONE.csPressed=true; if(typeof rvSoon==='function')rvSoon();
  /* the tip the press left up is over the next row: a station chosen puts it away */
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  var st=csStations()[i], bd=document.getElementById('rdrill');
@@ -2234,7 +2235,7 @@ function csSelect(i){
 function csCircle(n){
  var bd=document.getElementById('rdrill'); if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
- csAdvOff(); CONE.circle=n; clRender();
+ csAdvOff(); CONE.circle=n; CONE.csPressed=true; clRender(); if(typeof rvSoon==='function')rvSoon();
  if(typeof insRefresh==='function')insRefresh();}
 /* the plate: the Field's Insight plate with the station in it. One reading
    (story, mechanics, the challenge), the pager that turns the challenge's four

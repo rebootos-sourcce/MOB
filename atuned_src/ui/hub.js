@@ -778,6 +778,8 @@ function hubWant(name,sent){
 function hubTry(v){
  if(!HUB.pressing&&!HUB.armed&&!HUB.set)HUB.hush=false;
  HUB.ask=String(v==null?'':v);
+ /* a talk is going: no panel walks in on it (ui/secret.js) */
+ if(typeof SX!=='undefined')SX.saidAt=Date.now();
  /* a reply still being written is for the turn before this one, 24 December */
  try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
 function hubTake(v){
@@ -800,7 +802,9 @@ function hubTake(v){
  if(dh&&(dh.intent==='confirm'||dh.intent==='decline')&&!(HUB.set&&dh.intent!==HUB.done.intent)){   /* a setup asks its next question on the yes, so "yes" then "not now" is two answers */HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
  /* their name, asked once or said any time (ui/cqname.js) */
- if(!armed&&cqNameTake(v))return true;
+ /* "yes" or "money" answering her own question about a sound is not a name */
+ var medQ=(typeof medNeed==='function'&&medNeed())||(typeof medKeepWaits==='function'&&medKeepWaits());
+ if(!armed&&!medQ&&cqNameTake(v))return true;
  var ta=!armed&&!srcSafe(v)?hubThreadAnswer(v):''; if(ta){hubSay(ta,'talk'); return true;}
  if(!armed&&lucWantsThread(v)&&!srcSafe(v)){hubSay(hubAskThread(),'talk'); return true;}
  var one=!armed&&!cqNameWaiting()&&!srcSafe(v)?hubAskWord(v):''; if(one){hubSay(one,'talk'); return true;}
@@ -822,6 +826,7 @@ function hubTake(v){
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
   deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
   medOn:typeof medHears==='function'&&medHears(),medAsked:typeof medAsked==='function'&&medAsked(),
+  medNeed:typeof medNeed==='function'?medNeed():'',medKeep:typeof medKeepWaits==='function'&&medKeepWaits(),
   offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
   if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
