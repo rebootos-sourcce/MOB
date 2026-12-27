@@ -249,9 +249,22 @@ const RENDER = async a => {
     await press('#jrny [data-med=attmore]'); await press('#jrny [data-med=attbeat][data-arg=during]');
     ok(await p.evaluate(() => !MEDT.on && MEDV.att.beatMode === 'during'), W + ' a new setting ends the run it would not fit');
     await press('#jrny [data-med=attstart]'); await p.waitForTimeout(1500);
-    ok(await p.evaluate(() => medStart({ id: 'calm', arc: 'rest' }, 5) && !MEDT.on && MEDP.on), W + ' one owner of the speaker: a journey ends training');
-    await p.evaluate(() => setTab(TAB.FIELD));
-    ok(await p.evaluate(() => !MEDP.on && !MEDT.on), W + ' leaving the page ends the sound');
+    ok(await p.evaluate(() => medStart(medReady('calm'), 5) && !MEDT.on && MEDP.on), W + ' one owner of the speaker: a journey ends training');
+    await p.evaluate(() => { medStop(); medAttStart({ scene: 'nature', level: 1, duration: 90, beatMode: 'off', hz: 10 }); }); await p.waitForTimeout(800);
+    await p.evaluate(() => setTab(TAB.FIELD)); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => !MEDT.on && !MEDP.on && !document.getElementById('medfloat')), W + ' leaving the page ends the training');
+    await p.evaluate(() => { setTab(TAB.JOURNEY); render(); medStart(medReady('calm'), 5); }); await p.waitForTimeout(400);
+    await p.evaluate(() => setTab(TAB.FIELD)); await p.waitForTimeout(700);
+    const fl = await p.evaluate(() => { const b = document.getElementById('medfloat'); if (!b) return null; const r = b.getBoundingClientRect(); return { on: MEDP.on, w: r.width, in: r.right <= innerWidth && r.bottom <= innerHeight, top: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2).closest('#medfloat') === b }; });
+    ok(fl && fl.on && fl.w >= 44 && fl.in && fl.top, W + ' a journey plays on, with a stop that follows ' + JSON.stringify(fl));
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/float-' + W + '.png' });
+    await p.evaluate(() => { setTab(TAB.JOURNEY); render(); }); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => MEDV.view === 'play' && !!document.querySelector('#jrny [data-med=stop]') && !document.getElementById('medfloat')), W + ' back on its page, its own player and one stop');
+    /* one started over another: one sound, the first gone */
+    const two = await p.evaluate(async () => { const a = MEDP.g; medStart(medReady('sleep'), 5); await new Promise(o => setTimeout(o, 1500)); return { on: MEDP.on, nm: MEDP.spec.nm, old: +a.out.gain.value.toFixed(4) }; });
+    ok(two.on && two.nm === 'Sleep' && two.old === 0, W + ' a second one ends the first ' + JSON.stringify(two));
+    const quiet = await p.evaluate(async () => { const an = MEDP.ac.createAnalyser(); an.fftSize = 2048; MEDP.duck.connect(an); const d = new Float32Array(2048), rms = () => { an.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((a, v) => a + v * v, 0) / d.length); }; await new Promise(o => setTimeout(o, 1200)); const before = rms(); medStop(); await new Promise(o => setTimeout(o, 1200)); return [before, rms()]; });
+    ok(quiet[0] > .0005 && quiet[1] < quiet[0] / 20, W + ' Stop is silent inside a second and a bit ' + quiet.map(v => v.toFixed(5)));
     ok(asked.every(u => u.startsWith('/sound/')), W + ' only recordings were asked for: ' + asked.filter(u => !u.startsWith('/sound/')).slice(0, 3));
     ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
 
@@ -265,8 +278,9 @@ const RENDER = async a => {
     await press('#insight [data-med=pause]'); ok(await p.evaluate(() => MEDP.paused), W + ' it pauses from the card');
     await press('#insight [data-med=resume]'); await press('#insight [data-med=stop]');
     ok(await p.evaluate(() => !MEDP.on && !!document.querySelector('#insight [data-med=advplay]')), W + ' and stops from the card');
-    await press('#insight [data-med=advplay]'); await p.evaluate(() => setTab(TAB.FIELD));
-    ok(await p.evaluate(() => !MEDP.on && !CONE.adv), W + ' leaving the Compass ends it');
+    await press('#insight [data-med=advplay]'); await p.evaluate(() => setTab(TAB.FIELD)); await p.waitForTimeout(700);
+    ok(await p.evaluate(() => MEDP.on && !CONE.adv && !!document.getElementById('medfloat')), W + ' leaving the Compass keeps it playing, with its stop');
+    await p.click('#medfloat'); ok(await p.evaluate(() => !MEDP.on && !document.getElementById('medfloat')), W + ' which ends it');
     await p.evaluate(() => setTab(TAB.COMPASS)); await p.waitForTimeout(1500);
     await p.evaluate(() => devSet('medcare', true)); await press('[data-adv="5"]'); await press('#insight [data-med=advplay]'); await p.waitForTimeout(1500);
     ok(await p.evaluate(() => MEDP.on && MEDP.spec.nm === 'Storm Harbor' && MEDP.plan.adv.clips.every(n => MED_BUF[n]) && !!document.querySelector('#insight [data-med=stop]')), W + ' Storm Harbor plays from its card');
