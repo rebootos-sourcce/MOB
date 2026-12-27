@@ -673,7 +673,7 @@ function profileSyncOff(){
    base is the host the path is appended to, AUTH_API unless a caller names
    another: the feedback relay is on the site's own host and not the Worker's,
    and a second fetch for it would be a second seam. */
-function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal){
+function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal,keep){
  return new Promise(function(done){
   var ctl=null, timer=null, over=false, onAbort=null;
   var end=function(r){ if(over)return; over=true; clearTimeout(timer);
@@ -705,7 +705,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
      cookie of any host's is ever sent along with it. */
   try{ req=fetch((base===undefined?AUTH_API:base)+path,{method:method, headers:h,
    body:form?body:body?JSON.stringify(body):undefined, signal:ctl?ctl.signal:undefined,
-   cache:'no-store', credentials:'omit'}); }
+   cache:'no-store', credentials:'omit', keepalive:!!keep}); }
   catch(e){ end({ok:false, status:0, body:null}); return; }
   /* the body is read as text and parsed here, because a Cloudflare error page
      in front of the Worker is HTML with a real status, and res.json() on it
@@ -763,6 +763,13 @@ function authActSend(list){
    var n=read(); n.w=n.w.filter(function(x){return x!==k;});
    if(n.a.indexOf(k)<0)n.a.push(k);
    try{ keep(n); }catch(e){} }); });}
+/* THE DASHBOARD'S BUNDLE (ui/meter.js, off until METER_ON). Rows of code,
+   band and how many, with no sign in and nothing that says who. keep lets it
+   outlive a page being closed. The real server hears only from the real site,
+   the rule the counts above keep. */
+function authMeterMay(){ return AUTH_API!==AUTH_API_LIVE||location.hostname==='atuned.world'; }
+function authMeter(rows,keep){
+ return authCall('POST','/v1/meter',{v:1,c:rows},null,false,undefined,undefined,undefined,undefined,keep); }
 /* A DAY IS COUNTED ON A PRESS AND NOT ON AN OPENING, because a crawler opens
    the page and only a person presses something on it. */
 var ACT_DAY=0;
@@ -914,6 +921,7 @@ function authEnter(route,mail,pw){
   if(typeof b.token!=='string'||!b.token)
    return {ok:false, say:'The server answered without a sign in. Nothing changed.'};
   var held=authHold(b,mail);
+  if(route==='signup'&&typeof mtJoin==='function')mtJoin();
   return {ok:true, kept:held.kept,
    say:(route==='signup'?'Account created. ':'')+'Signed in as '+held.s.email+'.'
     +(route==='signin'?authSyncNote(acc,mail):'')

@@ -59,7 +59,7 @@ function questRingHeard(text){
  var stop=stkSayIntent(text)==='stop', later=HUB_NO.test(t)||/^(?:later|maybe later|not today)$/.test(t);
  /* a saboteur's no is the card's own: it rests a week */
  if(x.pick){
-  if(stop){questRingEnd('Okay. It\'ll wait for you.'); return;}
+  if(stop){if(typeof mtAdd==='function')mtAdd('quest.answer',4); questRingEnd('Okay. It\'ll wait for you.'); return;}
   if(!later){questRingSpeak(questSabLine(x.pick),QRING_SIDE); return;}
   var out=questSabAnswer(x,'no'); questRingPaint(); questRingEnd(out); return;}
  if(/^(?:no|nope|no thanks|no thank you|i don't want it|i dont want it)$/.test(t)){
@@ -67,6 +67,7 @@ function questRingHeard(text){
   questPaint(); questRingPaint(); questRingEnd(k.ok?'Okay. It costs you nothing.':'That didn\'t save. Nothing changed.'); return;}
  if(later||stop){
   if(!stop){questRestMain(x); questRingPaint();}
+  else if(typeof mtAdd==='function')mtAdd('quest.answer',4);
   questRingEnd('Okay. It\'ll wait for you.'); return;}
  questRingSpeak('It takes about '+L.time+' minutes a day. '+L.how+'.',true);}
 function questRingAnswer(x,how){

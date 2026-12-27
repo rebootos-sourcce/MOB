@@ -109,6 +109,7 @@ function crisisPaint(){
 function crisisOpen(){
  CRISIS.back=document.activeElement||null;
  CRISIS.open=true; CRISIS.view='ask';
+ if(typeof mtSafe==='function')mtSafe();
  var h=crisisHost(); h.hidden=false; crisisPaint();}
 /* keep says the person is going on somewhere and focus goes with them: the
    button that opened the panel is on a card that is about to leave */

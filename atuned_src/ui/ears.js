@@ -48,9 +48,9 @@
    server heard others (earsEarly). OFF: every second ask is a paid model call,
    and turning it on is the owner's to say, 25 December. */
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
- gap:1100,dumb:8000,flat:8000};
+ gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
- deaf:false,ever:false,n:null,direct:false,told:{}};
+ deaf:false,ever:false,cant:'',n:null,direct:false,told:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -240,17 +240,20 @@ function earsBeside(){
  return u?!u.mobile&&u.platform!=='Android':!/Android|Mobi|iPhone|iPad/.test(n.userAgent);}
 /* a word from the browser's recogniser: it works, this once */
 function earsWord(){ ST_EARS.ever=true; if(ST_EARS.n)ST_EARS.n.rec=performance.now(); earsTold();}
-/* ONE SHORT LINE, SAID AND SHOWN, when we cannot hear him. CQ's screen carries
-   no text (25 December); this is the one thing that may stand on it, because
-   without it he talks to a page that looks as if it listens. */
+/* WHEN WE CANNOT HEAR HIM: said aloud, and shown as a crossed microphone under
+   Talk. No sentence stands on CQ's screen (25 December, tests/cqnotext.js): it
+   is on the mark, on hover, tap and focus, and in its name for a screen reader */
+function earsMark(){
+ var m=ST_EARS.cant; if(!m)return '';
+ return '<button type="button" class="st-cant" id="stcant" aria-label="'+esc(m)+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
+  +'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M4 3l16 18"/></svg><span aria-hidden="true">'+esc(m)+'</span></button>';}
 function earsTell(msg){
- var d=document.getElementById('stcant');
- if(!d){d=document.createElement('div'); d.id='stcant'; d.setAttribute('role','status');
-  d.style.cssText='position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:60;text-align:center;font-size:15px;color:var(--ink);background:var(--bg);padding:6px 10px;pointer-events:none';
-  document.body.appendChild(d);}
- d.textContent=msg;
- if(!ST_EARS.told[msg]&&!srcVoiceWhyNot()){ST_EARS.told[msg]=1; stSrcSpeak(msg,{rest:true,kind:'reading'});}}
-function earsTold(){ var d=typeof document!=='undefined'&&document.getElementById('stcant'); if(d)d.remove();}
+ var d=document.getElementById('stcant'), b=document.getElementById('strtalk');
+ ST_EARS.cant=msg; if(d)d.remove(); if(b)b.insertAdjacentHTML('afterend',earsMark());
+ if(!ST_EARS.told[msg]){ST_EARS.told[msg]=1; status(msg); if(!srcVoiceWhyNot())stSrcSpeak(msg,{rest:true,kind:'reading'});}}
+/* Safari gives a button no focus on a click, and focus is what opens the sentence */
+if(typeof document!=='undefined')document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#stcant'); if(b)b.focus();});
+function earsTold(){ ST_EARS.cant=''; var d=typeof document!=='undefined'&&document.getElementById('stcant'); if(d)d.remove();}
 var EARS_FLAT='I can\u2019t hear your microphone. Check it is on, or type.';
 var EARS_NOWORDS='I hear sound but no words. Come closer, or type.';
 var EARS_OFF='I can\u2019t turn your microphone on. Allow it, or type.';
@@ -325,8 +328,8 @@ function earsTick(){
   if(lvl>(line?overBar(s.d):Math.max(OVER.min,s.d.floor*3))){R.loudAt=now-(a.length-1-i)*20; R.loud+=20;
    /* when this stretch of his talking began, across recordings */
    var q=e.n; if(q){ if(!q.first||R.loudAt-q.last>EARS.gap){q.first=R.loudAt; q.over=over;} q.last=R.loudAt; }} });
- /* a muted or wrong microphone gives nothing at all, not even a room */
- if(e.n&&e.n.quiet>=EARS.flat&&e.n.peak<0.0001&&!e.ever){e.n.quiet=0; earsTell(EARS_FLAT);}
+ /* a muted or wrong microphone gives digital zeros. A quiet room, however quiet, is not a broken one */
+ if(e.n&&e.n.quiet>=EARS.flat&&e.n.peak<1e-7&&!e.ever){e.n.quiet=0; earsTell(EARS_FLAT);}
  if(shim)earsShimTick(shim,R,now); else earsMiss(R,now,over);
  if(e.cur!==R)return;
  /* nothing in it: start again, the new one before the old one stops so no
