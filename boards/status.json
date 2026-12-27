@@ -150,11 +150,11 @@
       {"n": "Empty pages say what fills them", "s": "done", "p": "2cdb46788 and 97215b039, live. stagetell 49 passed, 0 failed, 25 December"},
       {"n": "A next step after you see your avatar", "s": "done", "p": "97215b039, live"}
     ]},
-    {"name": "Meditative journeys", "about": "Sound journeys of 5, 10, 15 or 20 minutes, under Play. From Attention Studio. You, 26 December: get these wired in", "status": "building", "alpha": true, "since": "2026-12-26", "next": "The prototype live, 27 December", "who": "team", "items": [
+    {"name": "Meditative journeys", "about": "Sound journeys of 5, 10, 15 or 20 minutes, under Play. From Attention Studio. You, 26 December: get these wired in", "status": "building", "alpha": true, "since": "2026-12-26", "next": "The demo, 28 December", "who": "team", "items": [
       {"n": "The screens, seven of them", "s": "done", "p": "Approved by you, 26 December"},
-      {"n": "Prototype, 30 percent, 27 December", "s": "doing", "p": "Every screen opens and every button works. First version written, in testing"},
-      {"n": "12 ready journeys, Your day and Your life", "s": "doing", "p": "With your banners, at all four lengths"},
-      {"n": "Attention training", "s": "doing", "p": "Focus, Switch, Expand, with the 37 recordings and the 8D sound"},
+      {"n": "Prototype, 30 percent, 27 December", "s": "done", "p": "Live 27 December under Play. Tested on the site at both widths. Phone spacing fixes are next"},
+      {"n": "12 ready journeys, Your day and Your life", "s": "done", "p": "Live 27 December, with your banners, at 5, 10, 15 and 20 minutes"},
+      {"n": "Attention training", "s": "done", "p": "Live 27 December. Focus, Switch, Expand, with the 37 recordings and the 8D sound"},
       {"n": "Make my own, and Saved", "s": "doing", "p": "Pick the places, the beat, the sound and the length. Saved ones re-tune with you"},
       {"n": "Tell SeaQ, and the Audio journey button", "s": "doing", "p": "The fifth button under her circle. Three questions at most"},
       {"n": "Demo, 60 percent, 28 December", "s": "open", "p": "Good sound, a spoken line at each chapter, and an iPhone test with the screen locked"},
@@ -180,6 +180,8 @@
       {"n": "A red light brings a quest", "s": "done", "p": "Live 26 December, for laws under 4. Start, save, add to ritual or delete, by press or voice"},
       {"n": "Phone pages, more space", "s": "doing", "p": "Login, Account and the new screens. Even space, one line of text"},
       {"n": "A dashboard for you", "s": "done", "p": "Live 27 December, opens with your key. The app sends no counts until the Privacy page says so"},
+      {"n": "Dashboard says if SeaQ is working", "s": "done", "p": "Live 27 December. Green tick or red cross, voice left today, people and first releases"},
+      {"n": "An alarm that emails you", "s": "done", "p": "Live 27 December. SeaQ is checked every hour, the site every 15 minutes. A test alarm was sent"},
       {"n": "Sharing, with a gift", "s": "open", "p": "Counting comes with the dashboard. The share button is not built yet"},
       {"n": "First 100 people offer", "s": "open", "p": "A design on paper only. No code yet, and no page mentions it"},
       {"n": "A practitioner sees boundaries, with a yes", "s": "open", "p": "Off until the person turns it on. The plan comes to you first"}
