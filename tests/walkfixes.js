@@ -19,7 +19,7 @@ const STORY='Yesterday my boss shouted at me in front of the whole team and my c
   await p.evaluate(t=>{CURP.name='Zofia'; ST_TEXT=t; ST_PARSED=parseStory(t); stCommit(); compute(); saveYou(); pSave(); setTab(TAB.IMPRINTS);},STORY);
   await p.waitForTimeout(900);
   const bank=await p.evaluate(()=>({row:document.getElementById('stbn').textContent,pills:document.querySelectorAll('#imp .ip-ql').length,day:document.querySelectorAll('#imp .ip-day').length}));
-  ok(+bank.row>0&&bank.pills>0,at+'a first story in the bank is counted on the Bank row: '+JSON.stringify(bank));
+  ok(bank.pills>0&&+bank.row===bank.pills,at+'the Bank row says as many as pressing it shows: '+JSON.stringify(bank));
   ok(bank.day===0,at+'today\'s story needs no day over it');
   const old=await p.evaluate(()=>{const e=CURP.story.entries[CURP.story.entries.length-1]; e.t=new Date(Date.now()-864e5).toISOString(); pSave(); impRender();
    return [...document.querySelectorAll('#imp .ip-day')].map(x=>x.textContent);});
