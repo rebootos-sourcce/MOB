@@ -454,7 +454,7 @@ function medPlay(){
 function medGuided(g){
  if(g.lines){g.lines.forEach(function(l){medSay(l);}); return;}
  if(g.file){var spec=MEDP.spec, ac=MEDP.ac; medClip(ac,g.file).then(function(b){ if(MEDP.spec!==spec||!MEDP.on)return;
-   var n=ac.createBufferSource(); n.buffer=b; n.connect(MEDP.g.out); n.start(); },function(){status('The spoken track did not load, so this plays without it.','fail');});}}
+   medSpoken(MEDP.g,b); },function(){status('The spoken track did not load, so this plays without it.','fail');});}}
 /* keep it, or take it off the record. Additive, and never a point or a streak */
 function medKeep(){
  var spec=MEDV.cur; if(!spec||!spec.ref||!CURP)return;

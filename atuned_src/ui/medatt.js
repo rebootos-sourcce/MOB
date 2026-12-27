@@ -223,7 +223,7 @@ function graph(ac){
 function level(){
  var t=ctx.currentTime, n=session?session.sources.length:4;
  master.gain.setTargetAtTime(.65*1.2,t,.05);
- bus.gain.setTargetAtTime(.7*(MEDT.speaking?.56:1)*Math.sqrt(4/Math.max(4,n)),t,MEDT.speaking?.025:.12);
+ bus.gain.setTargetAtTime(.7*(MEDT.speaking?.47:1)*Math.sqrt(4/Math.max(4,n)),t,MEDT.speaking?.025:.12);
  var mode=MEDT.o.beatMode, el=MEDT.el, tone=mode!=='off'&&(mode!=='before'||el<30);
  toneBus.gain.setTargetAtTime(tone?.035*(MEDT.speaking?.4:1):0,t,.12);}
 /* the optional beat: two ears for headphones, a swell for speakers; "plain"
@@ -261,7 +261,8 @@ function tick(){
   MEDT.speaking=medSaySoft(c.text); if(typeof medPaintAttState==='function')medPaintAttState();}
  level();
  if(typeof medPaintAttArc==='function')medPaintAttArc();}
-/* the guide line in the app's own voice; the other sounds step back while it
+/* the guide line in the app's own voice (measured 1.5 dB quieter than the one
+   before it, so the step back is that much deeper); the other sounds step back while it
    is said and come up when it ends or fails */
 function medSaySoft(text){
  if(!medVoiceOn())return false;

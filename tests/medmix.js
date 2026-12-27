@@ -168,7 +168,8 @@ const TOOLS = () => {
     const e = await M.render({ spec, len: 5, from: sec - 12, secs: 13, only: 'tone' });
     out.end = M.bend(e.L, 11, 13) / M.bend(e.L, 1, 3); out.over = M.rms(e.L, 12.1, 13);
     const c = await M.render({ spec, len: 5, from: medPlan(spec, 5).ch[1].t0 - 8, secs: 16, only: 'tone' });
-    out.change = M.bend(c.L, 4, 12) / M.bend(c.L, 1, 3);
+    /* against the fuller side, since higher notes bend the wave more */
+    out.change = M.bend(c.L, 4, 12) / Math.max(M.bend(c.L, 1, 3), M.bend(c.L, 13, 15));
     return out;
   });
   ok(fades.start < 1.5 && fades.stop < 1.5 && fades.end < 1.5 && fades.change < 1.5, 'no tick at start, stop, end or a chapter change: ' + JSON.stringify(fades));
@@ -217,6 +218,15 @@ const TOOLS = () => {
     const out = { dipped, playing: MEDP.g.srcs.some(n => n.buffer === b) };
     medStop(); medVoiceOn = was; delete MED_LINES.arrive; delete MED_BUF.standin; return out;
   });
+  /* a quieter voice and a loud one must arrive at the same level over the music */
+  const even = await p.evaluate(() => {
+    const ac = new OfflineAudioContext(1, 100, 48000), mk = a => { const b = ac.createBuffer(1, 96000, 48000), d = b.getChannelData(0); for (let i = 0; i < 48000; i++) d[i] = a * Math.sin(2 * Math.PI * 300 * i / 48000); return b; };
+    const out = [.14, .14 * Math.pow(10, -1.5 / 20), .02].map(a => { const b = mk(a), l = medLineLevel(b); return { db: 20 * Math.log10(medSpeech(b).rms * l.gain), dip: 20 * Math.log10(l.dip) }; });
+    const spiky = mk(.02); spiky.getChannelData(0)[10] = .9; const l = medLineLevel(spiky);
+    return { out, spiky: 20 * Math.log10(l.dip) };
+  });
+  ok(even.out.every(x => Math.abs(x.db + 20) < .2 && Math.abs(x.dip + 6) < .2), 'a line is brought to one level whatever it was recorded at: ' + JSON.stringify(even.out));
+  ok(even.spiky < -8 && even.spiky > -11, 'and one that cannot be raised gets a deeper dip: ' + even.spiky.toFixed(1));
   ok(slot.dipped === 2 && slot.playing, 'a chapter with a line plays it and dips for its length: ' + JSON.stringify(slot));
 
   console.log('=== the bed of Heavy Pockets ===');

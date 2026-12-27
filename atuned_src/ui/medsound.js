@@ -28,8 +28,27 @@ function medNoteTrim(f){return f>528?528/f:1;}
 /* fades in seconds: stop and pause, and the crossing when a switch rebuilds */
 var MED_STOP_S=.8, MED_CROSS_S=1.2;
 /* a spoken line: the music and recordings go down six decibels and take two
-   seconds to come back */
-var MED_DIP=.5, MED_DIP_IN=.4, MED_DIP_BACK=2, MED_VOICE_G=1.25;
+   seconds to come back. The line is measured as it arrives and brought to
+   MED_LINE_RMS over the parts where someone is speaking, so a quieter voice
+   is raised; what it cannot be raised by, the music gives up instead. */
+var MED_DIP=.5, MED_DIP_IN=.4, MED_DIP_BACK=2, MED_LINE_RMS=.1;
+/* speech level (the fiftieths of a second within 20 dB of the loudest one)
+   and peak of a recording */
+function medSpeech(b){
+ var d=b.getChannelData(0), W=Math.floor(b.sampleRate*.05), v=[], peak=0, top=0, i, j;
+ for(i=0;i<d.length;i+=W){var z=0, n=Math.min(W,d.length-i); for(j=0;j<n;j++){var x=d[i+j]; z+=x*x; if(Math.abs(x)>peak)peak=Math.abs(x);} z/=n; v.push(z); if(z>top)top=z;}
+ var on=v.filter(function(z){return z>top/100;}), sum=0; on.forEach(function(z){sum+=z;});
+ return {rms:Math.sqrt(sum/(on.length||1)), peak:peak};}
+function medLineLevel(b){
+ var m=medSpeech(b);
+ if(m.rms<.0001)return {gain:1,dip:MED_DIP};
+ var gain=Math.min(MED_LINE_RMS/m.rms,.9/m.peak), short=Math.max(0,20*Math.log10(MED_LINE_RMS/(m.rms*gain)));
+ return {gain:gain, dip:Math.max(MED_DIP*Math.pow(10,-short/20),.32)};}
+/* one spoken recording over a running journey, at its measured level */
+function medSpoken(g,b){
+ var ac=g.out.context, n=ac.createBufferSource(), v=ac.createGain(), l=medLineLevel(b);
+ n.buffer=b; v.gain.value=l.gain; n.connect(v); v.connect(g.voice); g.dip(b.duration,l.dip); n.start(); g.srcs.push(n);
+ n.onended=function(){v.disconnect();};}
 /* EACH READY JOURNEY HAS ITS OWN MUSIC from the same four chords: where the
    round starts, and whether the pad is voiced close, open or low. */
 function medVoicing(id){
@@ -143,7 +162,7 @@ function medGraph(ac,dest,plan,o){
  if(when(fallAt)>at+up)out.gain.setValueAtTime(1,when(fallAt));
  out.gain.linearRampToValueAtTime(0,Math.max(at+up+.01,when(sec)));
  var level=gain(1,out);
- medRamp(level.gain,medCurve(plan,function(c){return c.db;}),from,at,function(db){return Math.pow(10,(db+3)/20);});
+ medRamp(level.gain,medCurve(plan,function(c){return c.db;}),from,at,function(db){return Math.pow(10,(db+(plan.adv?1.5:3))/20);});
  /* what steps back under a spoken line: the music and the recordings dip,
     the two notes do not */
  var bedAll=gain(1,level);
@@ -244,9 +263,9 @@ function medGraph(ac,dest,plan,o){
   play(medDrum(ac,'snare'),t0+B+.014,.17,music); play(medDrum(ac,'snare'),t0+3*B+.014,.17,music);
   for(var q=0;q<8;q++)play(medDrum(ac,'hat'),t0+Math.floor(q/2)*B+(q%2)*.58*B,q%2?.07:.047,music);}
 
- var voice=gain(MED_VOICE_G,out);
+ var voice=gain(1,out);
  return {plan:plan, out:out, at:at, from:from, surround:surround, voice:voice, srcs:srcs,
-  dip:function(secs){var t=ac.currentTime, p=bedAll.gain, down=t+MED_DIP_IN; p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(MED_DIP,down); p.setValueAtTime(MED_DIP,down+secs); p.linearRampToValueAtTime(1,down+secs+MED_DIP_BACK);},
+  dip:function(secs,to){var t=ac.currentTime, p=bedAll.gain, down=t+MED_DIP_IN, low=to||MED_DIP; p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(low,down); p.setValueAtTime(low,down+secs); p.linearRampToValueAtTime(1,down+secs+MED_DIP_BACK);},
   /* book everything that starts before journey second T */
   pump:function(T){
    T=Math.min(T,sec);
@@ -272,7 +291,7 @@ function medWeight(ac,plan,o){
  if(o.only==='tone')return;
  var c=plan.ch, pts=[[0,1],[c[0].t1,.55],[c[1].t1,.12],[Math.min(plan.sec,c[1].t1+20),0]];
  var g=ac.createGain(), lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=700; g.connect(lp); lp.connect(o.bed); o.nodes.push(g,lp);
- medRamp(g.gain,pts,o.from,o.at,function(v){return v*.075;});
+ medRamp(g.gain,pts,o.from,o.at,function(v){return v*.14;});
  [[132,1],[198,.6]].forEach(function(q){
   var n=ac.createOscillator(), v=ac.createGain(); n.type='triangle'; n.frequency.value=q[0]; v.gain.value=q[1];
   n.connect(v); v.connect(g); n.start(o.at); o.srcs.push(n); o.nodes.push(v);});}
@@ -359,7 +378,7 @@ function medLine(c){
  var g=MEDP.g, ac=MEDP.ac;
  medClip(ac,f).then(function(b){
   if(MEDP.g!==g||MEDP.paused)return;
-  var n=ac.createBufferSource(); n.buffer=b; n.connect(g.voice); g.dip(b.duration); n.start(); g.srcs.push(n);},
+  medSpoken(g,b);},
   function(){});}
 /* the guide in the app's own voice, for what is asked of a person outside a
    journey; with the voice off the symbols on screen carry it alone */
