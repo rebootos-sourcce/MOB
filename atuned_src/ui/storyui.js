@@ -3709,7 +3709,7 @@ function srcPaint(){
      srcmodel.js and would go stale the day that file's own cap changes. */
   if(fresh&&!cur.mStartup&&!toModel&&modelPlan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
-  if(fresh&&!toModel&&!cur.mp&&cur.q&&srcHanging(cur.q,(srcLatestUserTurn()||{}).t||''))srcStand(cur);
+  if(fresh&&!toModel&&!cur.mp&&cur.q)srcStand(cur);
   if(fresh&&!toModel&&cur.q&&!cur.mp){if(typeof talkLog==='function')talkLog('line',{row:cur,why:modelPlan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
@@ -4908,7 +4908,7 @@ function srcModelStartupWait(cur,turn){
   if(!toModel&&!timedOut&&plan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(toModel)cur.mStartup=false;
-  else{if(cur.q&&srcHanging(cur.q,user.t))srcStand(cur); if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q){if(typeof talkLog==='function')talkLog('line',{row:cur,why:timedOut?'startup_timeout':plan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}}
+  else{if(cur.q)srcStand(cur); if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q){if(typeof talkLog==='function')talkLog('line',{row:cur,why:timedOut?'startup_timeout':plan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}}
   // Keep the settled fallback through this repaint, then release the hold.
   // If the repaint replaced it with a deliberate new action, never speak it.
   try{srcPaint();}finally{cur.mStartup=false;}
@@ -5110,13 +5110,12 @@ function srcSubjectIn(row,q){
  var n=SRC_CHAT.filter(function(r){return r.w==='me';}).length, x=cqWithSubject(q,u.t,n-1);
  return x!==q&&srcLineOk(x,srcTalkCtx({kind:'friend'}))?x:q;}
 function srcHanging(q,turn){
- if(cqSubject(turn)&&!cqNames(q,turn))return true;
  var ss=srcSents(q), asks=/\?/.test(q), sore=cqgSore(turn);
- if(/^(?:you said\b|i hear you: )/i.test(q)||typeof fieldSaidBack==='function'&&ss.some(function(x){return fieldStems(x).length>1&&fieldSaidBack(x,turn);}))return true;
- /* something hard is met and then asked; any line with no question leaves them hanging */
+ /* the tape recorder, and their whole message read back */
+ if(/^(?:you said\b|i hear you: )/i.test(q))return true;
  /* a body question on a turn that named no feeling is not hers to ask */
  if(/^where do you feel/i.test(q)&&!lucNamed(turn))return true;
- return !asks||sore&&ss.length<2;}
+ return !asks||sore&&ss.length<2&&!/^(?:What happened today|What brought that on)\?$/.test(q);}
 /* the line that stands in, or '' to leave the row as it is. A row of its own kind (an offer, a pause, a word in doubt,
    an act) and somebody who asked for no questions are left alone. */
 function srcStandIn(row){
@@ -5148,7 +5147,8 @@ function srcMend(kept,line,turn,ctx){
   var back=lucRead(turn,ctx.prev).act||/\b(?:isn'?t|not) me\b|guess/i.test(turn.replace(/\u2019/g,"'"));
   return fresh(back?['What fits better?','What is it like for you?']:SRC_AFTER).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;}
  return kept;}
-function srcStand(row){var l=srcSubjectIn(row,srcStandIn(row)||row.q); if(l&&l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'});} return !!l;}
+function srcStand(row){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
+ var l=srcSubjectIn(row,srcHanging(row.q,u.t)&&srcStandIn(row)||row.q); if(l&&l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'});} return !!l;}
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
    set on a turn the microphone was unsure of and on an earlier turn he has now
    taken back (lucTaken). It stays on the page and in the entry, where he can
@@ -5674,8 +5674,6 @@ function srcModelLand(ticket,mt,r){
    if(!rc.line){held=rc.why; gh=cqgHold(kept,ticket.user.t,gc);}
    else{cuts=cuts.concat(rc.cuts); kept=rc.line;}}
   if(kept&&!held&&!stSafe()&&(kept==='Go on.'||cuts.some(function(c){return !/^srcStockCut/.test(c.why);})))kept=srcMend(kept,line,ticket.user.t,fctx);
-  /* a written reply is added to only where "that", "it" or "this" is all it calls their thing */
-  if(kept&&!held&&!stSafe()&&!srcAskedTurn(ticket.user.t)&&/\b(?:that|it|this)\b(?![\u2019'])/i.test(kept))kept=srcSubjectIn(row,kept);
   if(kept&&!held&&!stSafe()){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
@@ -5694,7 +5692,7 @@ function srcModelLand(ticket,mt,r){
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
    row.tq=row.q; var nl=srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
-   if(srcHanging(row.q,ticket.user.t)){var sl=srcSubjectIn(row,srcStandIn(row)||row.q); if(sl){row.q=sl; row.mq=sl;}}}}
+   if(srcHanging(row.q,ticket.user.t)){var sl=srcStandIn(row); if(sl){row.q=sl; row.mq=sl;}}}}
  if(!current)return;
  if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:kept,want:want,ctx:fctx,cuts:cuts,held:held});
  srcTimingMark('lineChecked',ticket.timing);
@@ -8143,6 +8141,8 @@ function stQrLaunch(){
      back, with the open end ringed: where the talk was left */
   +'<button type="button" class="st-qrl-btn" id="stcd-thread" aria-label="Ask SeaQ where you left off"'+unpAttr('cq thread',null,'Thread')+'>'
   +ring+'<path d="M4 18c5 0 9-2 8.500-6C12 8 7 9 8 12.500c1 3 7 2.500 9.500-4"/><circle cx="18.500" cy="6.500" r="2"/></svg></button>'
+  /* the fifth, something to listen to (ui/meditation.js) */
+  +(typeof medAudioBtn==='function'?medAudioBtn(ring):'')
   +'</div>'
   +(typeof hubLineHtml==='function'?hubLineHtml():'');}
 /* The panel is a sheet (ui/panels.js), hidden until the launcher is pressed,

@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7539 52650c1a 2026-12-27 03:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v7571 1a86eeea 2026-12-27 04:34"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2474,7 +2474,22 @@ body:not(.tab-field) .pol2{display:none}
 .pmenu{position:fixed;z-index:60;min-width:224px;padding:6px;border-radius:14px;color:var(--ink);
  background:var(--fb-glass-on,var(--panel));border:1px solid var(--edge-2);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 36px rgba(0,0,0,.32)}
-.pmenu[hidden]{display:none}
+/* it opens from the corner its button is in and shuts back into it */
+.pmenu{transform-origin:top right;transition:opacity var(--t-element) var(--ease-out),
+ transform var(--t-element) var(--ease-out),display var(--t-element) allow-discrete}
+@starting-style{.pmenu{opacity:0;transform:scale(.97)}}
+.pmenu[hidden]{display:none;opacity:0;transform:scale(.97);pointer-events:none;
+ transition:opacity var(--t-micro) var(--ease-in),transform var(--t-micro) var(--ease-in),
+ display var(--t-micro) allow-discrete}
+body.rm .pmenu,body.quiet .pmenu{transition:none}
+@media (prefers-reduced-motion:reduce){.pmenu{transition:none}}
+/* A HOVER GROUND ON THE ONES THAT HAD NONE, 27 December */
+.cp-arw{transition:background-color var(--t-micro) var(--ease-out)}
+#strel .r11-day{transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
+@media (hover:hover){
+ .cp-arw:hover{background:rgba(128,128,128,.16)}
+ #strel .r11-day:not(.on):hover{background:var(--tw-plate-efedea,#EFEDEA)}
+}
 .pm-who{padding:8px 10px 6px;font-size:14px;font-weight:600}
 .pm-who span{display:block;margin-top:2px;font-size:12px;font-weight:var(--w-text);color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .pm-it{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 10px;border:0;
@@ -4804,6 +4819,17 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
  cursor:pointer;transition:color .22s var(--ease-out),border-color .22s var(--ease-out),transform .22s var(--ease-out)}
 .st-qrl-btn:hover,.st-qrl-btn:focus-visible{color:var(--ink);border-color:var(--ink);transform:translateY(-1px);outline:none}
 .st-qrl-btn svg{display:block}
+/* the five things to listen to, opened by the fifth button and laid over the
+   page so nothing under it moves (ui/meditation.js) */
+#staj{position:fixed;z-index:45;display:flex;flex-direction:column;gap:12px;width:320px}
+#staj button{display:flex;align-items:center;gap:16px;min-height:72px;padding:0 16px;border-radius:18px;border:1px solid var(--edge-2);background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
+#staj i{width:40px;height:40px;border-radius:50%;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);display:flex;align-items:center;justify-content:center;flex:none}
+#staj button:hover,#staj button:focus-visible{border-color:var(--tw-ink,#1B1714)}
+.st-qrl-btn[aria-expanded="true"]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);border-color:var(--tw-ink,#1B1714)}
+@media (max-width:720px){
+ #staj{width:calc(100% - 32px);margin-left:16px;flex-direction:row;justify-content:space-evenly;gap:0;padding:4px 0;background:var(--tw-raise,#FFFFFF)}
+ #staj button{flex-direction:column;gap:6px;width:20%;min-height:88px;padding:4px 2px;border:0;background:none;font-size:12px;justify-content:flex-start;text-align:center}
+ #staj i{width:48px;height:48px}}
 /* the panel inside the shell sheet: a question, two even options, one line */
 .st-qrp{display:flex;flex-direction:column;gap:18px;padding:4px 2px;text-align:center}
 .st-qrp-h{font-size:17px;font-weight:600;color:var(--ink);margin:0}
@@ -10406,6 +10432,12 @@ a.legal-a{color:var(--accent);text-underline-offset:3px;display:inline-block;
  .login-card .ob-acts .btn.pri{background:#171412;border-color:#171412;color:var(--tw-on-ink,#fff)}
  .login-card .login-msg[data-kind="fail"]{color:var(--tw-art-a2332a,#A2332A)}
 }
+/* a short phone: the form is taller than the glass, so Privacy and Terms follow
+   it instead of sitting on Create account */
+@media(max-width:640px) and (max-height:700px){
+ .login-card .login-legal{position:static;flex:0 0 auto}
+ #login>.login-card{padding-bottom:16px}
+}
 /* a phone has air, 26 December: "I like symmetry and space... everything's
    just too compacted." Side 32, gap 16, button 52, text 16 */
 @media(max-width:640px){
@@ -11481,6 +11513,8 @@ body.booted{--boot-done:1}
    Muted, ring not fill, last thing in the scroll. */
 .sitefoot{padding:18px 16px 22px;text-align:center;font-family:var(--sans);
  font-size:11.5px;line-height:1.6;color:var(--tw-dim,#6b6760)}
+/* on a phone it lies behind the tab bar, which arrives after the film's landing */
+body.intro-over .sitefoot{visibility:hidden}
 .sitefoot a{color:var(--tw-dim,#6b6760);text-decoration:underline;text-decoration-color:currentColor}
 .sitefoot a:hover,.sitefoot a:focus-visible{color:#94908A}
 /* THE STORY ON THE SUMMARY. A word that named a behaviour is bold and carries
@@ -11615,7 +11649,7 @@ body.tab-settings .mid .col{display:none}
 #settings .ac-hd h2{margin:0;font-size:28px}
 #settings .ac-dial{width:144px;height:144px}
 #settings .ac-tk{fill:none;stroke:var(--dim);stroke-opacity:.55;stroke-width:6;stroke-dasharray:.8 6.74}
-#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) var(--d) backwards}
+#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) calc(var(--d) - var(--ac-age,0ms)) backwards}
 #settings .ac-mid{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 @keyframes acIn{from{opacity:0;transform:rotate(-70deg)}}
 #settings .ac-body{display:flex;flex-direction:column;align-items:stretch;gap:32px}
@@ -14580,7 +14614,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .r11-tk{position:absolute;top:14px;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:var(--tw-wash-22,rgba(27,23,20,.22));z-index:1;pointer-events:none}
 #strel .r11-tk.one{background:var(--tw-acc-fill,#2F6E92)}
 #strel .r11-tgs{display:flex;gap:8px;margin-top:2px}
-#strel .r11-tg{flex:1;height:44px;width:auto;border-radius:10px;border:1px solid var(--tw-ink,#1B1714);background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:500;padding:0;cursor:pointer;position:static}
+#strel .r11-tg{transition:background-color var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out);flex:1;height:44px;width:auto;border-radius:10px;border:1px solid var(--tw-ink,#1B1714);background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:500;padding:0;cursor:pointer;position:static}
 #strel .r11-tg.on{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF)}
 #strel .r11-tg svg{flex:none;stroke:currentColor}
 #strel .r11-tg:before,#strel .r11-tg:after,#strel .r11-tg i{content:none;display:none}
@@ -14863,7 +14897,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-mk b{font-size:16px;font-weight:600}
 .med-mk.med-own{background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714)}
 .med-fam{display:grid;grid-template-columns:1fr 1fr;background:var(--tw-plate-eceae7,#ECEAE7);border-radius:12px;padding:4px;margin:12px 0 16px}
-.med-fam button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:var(--tw-ink,#1B1714);font:600 14px inherit;cursor:pointer}
+.med-fam button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:var(--tw-ink,#1B1714);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .med-fam button[aria-pressed="true"]{background:#2F6D91;color:var(--tw-on-ink,#FFFFFF)}
 .med-face{width:44px;height:44px;border-radius:50%;background:var(--tw-plate-f4f2ef,#F4F2EF);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;color:var(--tw-ink,#1B1714)}
 .med-face svg{width:34px;height:34px}
@@ -14876,7 +14910,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-lab span{font-size:13px;color:var(--tw-dim,#6B645E);grid-column:1}
 .med-lab .med-arcg{grid-column:2;grid-row:1/3;color:var(--tw-dim,#6B645E)}
 .med-len{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 0;flex:none}
-.med-ln{width:var(--d);height:var(--d);border-radius:50%;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);background:transparent;color:inherit;font:600 var(--f) var(--num,inherit);cursor:pointer;padding:0}
+.med-ln{width:var(--d);height:var(--d);border-radius:50%;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);background:transparent;color:inherit;font-family:inherit;font-weight:600;font-size:var(--f);cursor:pointer;padding:0}
 .med-ln[aria-pressed="true"]{background:var(--tw-ink-fill,#1B1714);border-color:var(--tw-ink,#1B1714);color:var(--tw-on-ink,#FFFFFF)}
 .med-dark .med-ln{border-color:#5A6068}
 .med-dark .med-ln[aria-pressed="true"]{background:var(--tw-raise,#FFFFFF);border-color:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714)}
@@ -14911,7 +14945,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-care>div{background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);border-radius:18px;padding:24px;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .med-care .med-warn{width:36px;height:36px}
 .med-care p{margin:0;font-size:15px;line-height:1.45}
-.med-ok{min-width:120px;min-height:44px;border-radius:22px;border:0;background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);font:600 15px inherit;cursor:pointer}
+.med-ok{min-width:120px;min-height:44px;border-radius:22px;border:0;background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);font-family:inherit;font-weight:600;font-size:15px;cursor:pointer}
 .med-askbox{margin:auto;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:22px}
 .med-askbox .med-face{width:72px;height:72px}
 .med-askbox .med-face svg{width:56px;height:56px}
@@ -14928,7 +14962,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-pick[aria-pressed="true"]{border-color:var(--tw-raise,#FFFFFF);background:#40454C;color:var(--tw-on-ink,#FFFFFF)}
 .med-pick.med-seat[aria-pressed="true"]{border-color:var(--c);color:var(--c)}
 .med-makev .med-arc{min-height:110px;max-height:200px}
-.med-left{position:absolute;right:0;bottom:-22px;font:600 13px var(--num,inherit);color:#A9ADB3}
+.med-left{position:absolute;right:0;bottom:-22px;font-family:inherit;font-weight:600;font-size:13px;color:#A9ADB3}
 .med-makev .med-mbox{gap:20px;padding-top:0}
 .med-makev .med-mrow{width:100%;gap:12px}
 .med-makev .med-seats{gap:clamp(6px,2.4vw,28px);flex-wrap:nowrap}
@@ -15014,7 +15048,7 @@ body.tab-journey #medrail{display:block}
  .med-light>.med-seg{display:grid}
  .med-light>.med-seg{width:auto;margin:12px 14px 0}
  .med-seg{display:grid;grid-template-columns:1fr 1fr;width:100%;background:var(--tw-plate-eceae7,#ECEAE7);border-radius:12px;padding:4px;margin:0 0 12px;flex:none}
- .med-seg button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:var(--tw-ink,#1B1714);font:600 14px inherit;cursor:pointer}
+ .med-seg button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:var(--tw-ink,#1B1714);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
  .med-seg button[aria-pressed="true"]{background:#2F6D91;color:var(--tw-on-ink,#FFFFFF)}
  .med-grid{gap:10px}
  .med-lab b{font-size:14px}
@@ -15054,7 +15088,7 @@ body.tab-journey #medrail{display:block}
  /* the length row follows the list. It was stuck to the foot of the screen,
     where it cut the third row of pictures in half and hid their names */
  .med-yours-ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
- .med-yours-ph button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);background:none;color:inherit;font:600 14px inherit;cursor:pointer}
+ .med-yours-ph button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);background:none;color:inherit;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
 }
 
 </style>
@@ -15117,7 +15151,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-line-f4f8fc:#202528;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-f4f8fc:#222A2E;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-line-f4f8fc:#202528;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e7e4df:#222A2E;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-efedea:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-f4f8fc:#222A2E;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -27724,7 +27758,8 @@ var UNPACK_BASE={
  'cq release':'Ask SeaQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask SeaQ for today\'s ritual, by typing or by saying it.',
 'voice could not play':'Talking by voice did not work just now, so tap to try again or use the keyboard.',
-'cq thread':'Ask SeaQ where the two of you left off, by typing or by saying it.',
+'cq audio':'Ask SeaQ for something to listen to.',
+ 'cq thread':'Ask SeaQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
  'signal test':'The signal test is thinking yes, then no, and feeling what each one does in your body.',
@@ -58715,6 +58750,12 @@ function srcParrotCut(line,turn,o){
  if(!first.length||!/[a-z]/i.test(rest)||rest.split(/\s+/).length<3)return t;
  var n=first.filter(function(w){return his.indexOf(w)>=0;}).length;
  if(n/first.length<0.6||first.length-n>2)return t;
+ /* NOT ONLY A REPEAT, 26 December: "Two pages still count." and "what a lovely start to the morning" share words
+    and add something. The repeated half of a sentence goes; a sentence with something of CQ's own in it stays */
+ var adds=function(x){var a=/\b(?:counts?|okay|lovely|nice|good|great|sweet|fun|glad|brave|fair|makes sense|hard|rough|heavy|a lot|sorry)\b/i.exec(x);
+  return !!a&&String(turn).toLowerCase().indexOf(a[0].toLowerCase())<0;};
+ if(adds(m[1])){var c=m[1].lastIndexOf(', '), head=m[1].slice(0,c), tail=m[1].slice(c+2);
+  return c>0&&adds(tail)&&!adds(head)&&tail.split(/\s+/).length>2?tail.charAt(0).toUpperCase()+tail.slice(1)+' '+rest:t;}
  return rest.charAt(0).toUpperCase()+rest.slice(1);}
 
 try{window.__at&&window.__at('engine/qcheck.js');}catch(e){}
@@ -73443,6 +73484,56 @@ function lucTaken(text,prev,turns){
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{lucRead:lucRead,lucFeel:lucFeel,lucNamed:lucNamed,lucHold:lucHold,lucLine:lucLine,lucLast:lucLast,lucAim:lucAim,lucDoubt:lucDoubt,lucDoubtAnswer:lucDoubtAnswer,lucTaken:lucTaken,lucHush:lucHush,lucOwnFeels:lucOwnFeels,lucForget:lucForget,lucHeard:lucHeard,lucDenied:lucDenied,LUC_LAYER:LUC_LAYER});
 
 try{window.__at&&window.__at('engine/srclucid.js');}catch(e){}
+/* A REPLY NAMES ITS SUBJECT, 27 December. The owner: "right now the words are there. It's abstract. It has no
+   subject in the response... took care of what?" One short piece of what they told, turned to "you", taken from
+   their own words only. Nothing clean to take is null and the line stays plain: never a broken sentence. */
+var CQS_SMALL=/^(?:a|an|the|i|i'm|i've|i'd|me|my|mine|you|you're|your|he|she|they|it|it's|we|his|her|their|them|him|that|that's|this|these|those|is|are|was|were|be|been|am|do|does|did|have|has|had|not|no|yes|and|or|but|so|because|if|then|than|when|what|who|how|why|where|which|to|of|in|on|at|for|with|from|about|up|out|over|into|by|as|one|some|any|all|more|very|too|just|like|really|there|here|now|today|thing|things|something|anything|happen|happened|happens|feel|feels|felt|feeling|okay|ok|well|yeah|got|get|can|could|would|will|should|again|still|even|also|don't|didn't|can't|won't)$/;
+function cqStems(t){
+ return String(t||'').toLowerCase().replace(/\u2019/g,"'").replace(/[^a-z' ]+/g,' ').split(' ').filter(function(w){return w&&!CQS_SMALL.test(w);})
+  .map(function(w){return w.replace(/'s$/,'').replace(/(?:ing|ed|es|s)$/,'').replace(/([b-df-hj-np-tv-z])\1$/,'$1');});}
+/* does the reply name what they told: one word of substance of theirs, said in it */
+function cqNames(reply,turn){
+ var mine=cqStems(turn);
+ return cqStems(reply).some(function(w){return mine.indexOf(w)>=0;});}
+var CQS_LEAD=/^(?:(?:and|but|so|well|yeah|yes|no|okay|ok|oh|um+|uh+|er|erm|anyway|anyways|then|also|today|yesterday|tonight|this morning|last night|i mean|you know|i guess|like|basically|honestly|actually|and then|plus|see|look|listen|man|god)\b[ ,]*)+/i;
+var CQS_PAST=/\b(?:was|were|did|had|got|went|said|told|took|left|made|gave|came|felt|saw|put|sat|shut|ran|spoke|broke|forgot|lost|found|kept|sent|met|woke|ate|drove|held|quit|began|heard|yelled|[a-z]{2,}[^e\s]ed)\b/i;
+function cqSubject(text){
+ var t=String(text||'').replace(/[\u2018\u2019]/g,"'").replace(/["\u201c\u201d]/g,'');
+ if(!t.trim()||t.length>600)return null;
+ t=t.replace(/(?:,\s*)?\b(?:um+|uh+|erm|sort of|kind of|basically|literally)\b,?/gi,'').replace(/(^|,)\s*(?:you know|i mean)\b,?/gi,'$1').replace(/,\s*like,\s*/gi,' ').replace(/\b(?:just|really|totally|fucking) /gi,'').replace(/\b(\w+)( \1\b)+/gi,'$1').replace(/\.{2,}|\s-+\s|\u2014/g,', ').replace(/\s+/g,' ');
+ var parts=t.split(/(?:[.!?;,]+|\b(?:and then|but|because|so|and)\b(?= (?:i|i'm|i've|my|he|she|they|the|we)\b))/i), i;
+ for(i=0;i<parts.length;i++){
+  var c=parts[i].trim().replace(CQS_LEAD,'').trim();
+  if(!/^(?:I|I'm|I've|My|He|She|They|The|His|Her|Mum|Mom|Dad|People|Everyone|Nobody|Every time|Whenever)\b/i.test(c)&&!/^[A-Z][a-z]+ (?:[a-z]+ed|said|told|is|was|keeps|left|got|took)\b/.test(c))continue;
+  if(/\b(?:you|your|we|we're|we've|us|our)\b|\?/i.test(c))continue;
+  if(/\b(?:don't know|do not know|not sure|i think|i wonder|i suppose|never ?mind|talk about|want to (?:talk|discuss|tell|say|ask|know)|to discuss|asking me|this app|cq|seaq|kill|suicide|die|died|dead)\b/i.test(c))continue;
+  if(/^(?:i'?m|i am) (?:fine|good|okay|ok|alright|here|back|done|listening|ready)\b/i.test(c)||/^i (?:see|mean|know|guess|suppose|agree|disagree|hear)\b/i.test(c)||/^(?:that|it)\b/i.test(c))continue;
+  c=c.replace(/ (?:and|but|or|so|because|then|like|though|anyway|or something|and stuff|and everything)$/i,'').replace(/ (?:today|yesterday|again today)$/i,'');
+  var n=c.split(' ').length;
+  if(n>11){var cut=c.replace(/^(.{12,}?) (?:when|after|before|while|which|who|in front of|even though)\b.*$/i,'$1'); c=cut; n=c.split(' ').length;}
+  if(n<3||n>11)continue;
+  if(/\b(?:the|a|an|to|of|and|with|my|at|on|for|in|i|is|was|so|that|this|it|very|not|have|had|been|be|about|from|just|get|got)$/i.test(c))continue;
+  /* a verdict on themselves is never said back */
+  if(/\b(?:idiot|stupid|dumb|failure|worthless|useless|loser|pathetic|broken|burden|crazy|awful person|bad (?:person|mum|mom|dad|friend)|not (?:good )?enough|hate myself|i'?m nothing)\b/i.test(c)||typeof cqgVerdict==='function'&&cqgVerdict(c))continue;
+  if(!cqStems(c).length||/\b(?:that|it|this) (?:happened|happens)$/i.test(c))continue;
+  var low=c.replace(/^(?:My|He|She|They|The|His|Her|People|Everyone|Nobody|Every|Whenever)\b/i,function(w){return w.toLowerCase();}).replace(/\bI(?=\b)/g,'i').replace(/\bMy\b/g,'my').replace(/\bmine\b/g,'yours');
+  var you=lucYou(low).replace(/\byou\u2019re not\b/g,'you\u2019re not');
+  if(/\b(?:i|me|my)\b/i.test(you))continue;
+  return {c:you, past:CQS_PAST.test(c), pattern:/\b(?:always|every time|every single time|keep|keeps|never|over and over|all the time)\b/i.test(c)};}
+ return null;}
+/* the line with its subject in it. n turns the form, so no two turns sound alike; a pattern is said and checked */
+function cqWithSubject(line,turn,n){
+ var s=cqSubject(turn); if(!s||!line||cqNames(line,turn))return line;
+ var C=s.c.charAt(0).toUpperCase()+s.c.slice(1), ss=String(line).match(/[^.!?]+[.!?]*["\u201d]?/g)||[line];
+ ss=ss.map(function(x){return x.trim();}).filter(Boolean);
+ var q=/\?["\u201d]?$/.test(ss[ss.length-1])?ss.pop():'', lead=ss.join(' ');
+ if(s.pattern)return ((/\bsorry\b/i.test(lead)?'I\u2019m sorry. ':'')+'Did I hear that right? '+C+'.').trim();
+ /* "that" and "it" in the question now have the sentence before them to point at */
+ var k=(n||0)%3, mid=k===1?'So '+s.c+'.':C+'.';
+ if(k===2&&s.past&&/^what was that like(?: for you)?\?$/i.test(q)){mid='';q='What was it like when '+s.c+'?';}
+ return [lead,mid,q].filter(Boolean).join(' ');}
+
+try{window.__at&&window.__at('engine/cqsubject.js');}catch(e){}
 /* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
    Only what the quick release needs: the run sizes, and reading a
@@ -77999,6 +78090,50 @@ function isBooted(){
  return (typeof BOOT_LIFTED!=='undefined'&&BOOT_LIFTED)||!document.getElementById('boot');}
 function afterBoot(fn){if(isBooted()){fn();return;}
  requestAnimationFrame(function(){afterBoot(fn);});}
+/* EVERY OTHER FIGURE AND BAR MOVES ON A CHANGE TOO, 27 December. The rings
+   swept and the Field's rows, the Summary's figures and the Body's seats cut
+   in one frame: CQ 62% to 42%. Same span, curve and stagger as the ring sweep.
+   An item is {k: who it is, el, p: a CSS property for a bar and none for a
+   figure, snap: true where there is nothing to count}. The rewritten markup
+   holds the true value and it is stashed on the element before anything is
+   written over it, so a count always lands on what the renderer wrote. A dash
+   is not a number, so it is shown at once; so is a first sight. */
+var FIGM={}, FIGM_RAF=0;
+function figAt(m,now){return m.from+(m.to-m.from)*crMoAt(m,now);}
+function figPaint(m,now){
+ if(m.done||now>=m.t0+m.dur){m.done=true;
+  if(m.prop)m.el.style.setProperty(m.prop,m.raw); else m.el.textContent=m.raw;
+  if(m.prop)m.el.style.transition=m.tr; return;}
+ var s=figAt(m,now).toFixed(m.dp)+m.suf;
+ if(m.prop)m.el.style.setProperty(m.prop,s); else m.el.textContent=s;}
+function figTick(now){
+ FIGM_RAF=0; var live=false;
+ Object.keys(FIGM).forEach(function(g){Object.keys(FIGM[g]).forEach(function(k){var m=FIGM[g][k];
+  if(m.done)return; figPaint(m,now); if(!m.done)live=true;});});
+ if(live)FIGM_RAF=requestAnimationFrame(figTick);}
+function figMove(group,items){
+ var now=performance.now(), was=FIGM[group], next={}, still=rbStill()||!isBooted(), n=0, any=false;
+ items.forEach(function(it){var el=it.el; if(!el)return; any=true;
+  /* out of sight, what was last seen is kept, so a change made elsewhere moves
+     on the way back. A thing never seen is noted as it stands, to move from */
+  var hid=!el.offsetParent;
+  if(hid&&was&&was[it.k]){next[it.k]=was[it.k];return;}
+  if(el._figTo===undefined){el._figTo=it.p?el.style.getPropertyValue(it.p):el.textContent; el._figTr=el.style.transition;}
+  var raw=el._figTo, num=crMoNum(raw), m=was&&was[it.k];
+  if(!num)return;
+  var o={el:el,prop:it.p||'',raw:raw,to:num.n,dp:num.dp,suf:num.suf,dur:ENTER_SPAN,from:num.n,t0:now,done:true,tr:el._figTr};
+  if(m&&m.raw===raw){o.from=m.from;o.t0=m.t0;o.done=m.done;o.dp=m.dp;}
+  else if(!still&&!hid&&!it.snap){
+   /* from where the last move had got to; a bar that was not there grows from nothing */
+   var from=m?(m.done?m.to:figAt(m,now)):(was&&it.p?0:null);
+   if(from!==null&&from!==num.n&&(!m||m.suf===num.suf)){o.from=from;o.done=false;
+    o.t0=now+Math.min(n++,8)*ENTER_STAGGER; if(m)o.dp=Math.max(m.dp,num.dp);}}
+  if(!o.done&&still)o.done=true;
+  next[it.k]=o;
+  if(o.prop&&!o.done)el.style.transition='none';
+  if(!hid)figPaint(o,now);});
+ if(any)FIGM[group]=next;
+ if(!FIGM_RAF&&Object.keys(next).some(function(k){return !next[k].done;}))FIGM_RAF=requestAnimationFrame(figTick);}
 var CRMO={}, CRMO_RAF=0;
 function crMoNum(t){var m=/^(-?\d+(?:\.(\d+))?)(\D*)$/.exec(t||'');
  return m?{n:+m[1],dp:m[2]?m[2].length:0,suf:m[3]}:null;}
@@ -79686,7 +79821,12 @@ function fieldRows(r){
     +(fl.getAttribute('data-tip')?' data-tip-k="Flow" data-tip="'+esc(fl.getAttribute('data-tip'))+'"':'')
     +' aria-label="'+esc('Flow, '+(/[1-9]/.test(fv)?fv:'not read'))+'"><span class="fr-i" aria-hidden="true">'+rbIcon('flow')+'</span>'
     +'<span class="fr-n">Flow</span><span class="fr-v">'+esc(/[0-9]/.test(fv)&&!(r&&r.unread)?fv:'\u2013')+'</span></button>':'')
-  +'<div class="fr-sws">'+sw+'</div></div>';}
+  +'<div class="fr-sws">'+sw+'</div></div>';
+ var fig=[];
+ [].forEach.call(h.querySelectorAll('.fr-r'),function(row){
+  var nm=(row.querySelector('.fr-n')||{}).textContent, v=row.querySelector('.fr-v'), none=!v||!/[0-9]/.test(v.textContent);
+  fig.push({k:'v:'+nm,el:v},{k:'w:'+nm,el:row,p:'--w',snap:none});});
+ figMove('field',fig);}
 
 try{window.__at&&window.__at('ui/component.js');}catch(e){}
 /* ============================================================
@@ -83100,7 +83240,7 @@ function medStart(spec,len){
  var ac=sfxCtx();
  if(!ac){status('This browser would not open sound, so nothing is playing.','fail');return false;}
  if(typeof MEDT!=='undefined')medAttStop();
- medClaim(); medStop(true);
+ medClaim(); medStop(true); if(typeof medAudioShut==='function')medAudioShut();
  MEDP.ac=ac; MEDP.spec=spec; MEDP.plan=medPlan(spec,len,medOrderNow());
  MEDP.on=true; MEDP.paused=false; MEDP.pos=0; MEDP.ch=-1;
  sndLook().then(function(on){if(on)medRebuild();});
@@ -83531,10 +83671,16 @@ function medSvg(p,c){return '<svg class="med-i'+(c?' '+c:'')+'" viewBox="0 0 24 
 function medSeatSvg(s){return medSvg(SEATGLYPH[BANDS[s]]||SEATGLYPH._);}
 /* one button: an id of what it does, what it means for hover, tap and focus
    (the glossary, or a name read off a table), and its mark */
-function medBtn(act,arg,meaning,inner,cls,pressed){
+/* A hover says what a thing is, once. With no sentence in the glossary and
+   the name already printed under the symbol, it says nothing: "Wind" over
+   "Wind" sat on top of the minutes. */
+function medBtn(act,arg,meaning,inner,cls,pressed,tip){
  var nm=meaning.replace(/^med /,''); nm=nm.charAt(0).toUpperCase()+nm.slice(1);
  return '<button type="button" class="med-b'+(cls?' '+cls:'')+'" data-med="'+act+'"'+(arg===null?'':' data-arg="'+esc(arg)+'"')
-  +(pressed===undefined?'':' aria-pressed="'+!!pressed+'"')+' data-tip-k="'+esc(nm)+'" data-tip="'+esc(unpackOf(meaning)||nm)+'" aria-label="'+esc(nm)+'">'+inner+'</button>';}
+  +(pressed===undefined?'':' aria-pressed="'+!!pressed+'"')+medTip(nm,tip||unpackOf(meaning),inner)+' aria-label="'+esc(nm)+'">'+inner+'</button>';}
+function medTip(nm,says,inner){
+ if(!says&&inner.indexOf('<em>'+nm+'</em>')>=0)return '';
+ return ' data-tip-k="'+esc(nm)+'" data-tip="'+esc(says||nm)+'"';}
 function medHost(){return document.getElementById('jrny');}
 function medLenNow(){if(!MEDV.len){var v=typeof devGet==='function'?devGet('medlen'):null; MEDV.len=medLen(v);} return MEDV.len;}
 function medLenSet(n){MEDV.len=medLen(n); devSet('medlen',MEDV.len);}
@@ -83641,7 +83787,7 @@ function medControlsHtml(){
   /* stop stands beside pause, where the hand already is */
   +(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')
   +medBtn('speakers',null,'med speakers',medSvg(MED_I.spk),'med-rd',spk)
-  +medBtn('layer',null,lay.nm,medSvg(medLayerMark(lay.k)),'med-rd',!!lay.k);}
+  +medBtn('layer',null,lay.nm,medSvg(medLayerMark(lay.k)),'med-rd',!!lay.k,'A recording laid under it. Press for the next one.');}
 function medPlayHtml(){
  var spec=MEDV.cur, on=MEDP.on&&MEDP.spec===spec, plan=on?MEDP.plan:medPlan(spec,medLenNow(),medOrderNow());
  var made=spec.made==='said';
@@ -83738,6 +83884,49 @@ function medAdvHtml(level){
 function medAdvPaint(){
  var c=document.querySelector('#insight canvas[data-advart]'); if(!c||typeof BADGEART==='undefined')return;
  BADGEART.still(c.getAttribute('data-advart'),c); medProgress();}
+
+/* ---- the Audio journey button, fifth under SeaQ's circle ---- */
+/* HIS DRAWING OF 26 DECEMBER: she asks what you would like and the five
+   choices stand beside her circle, under it on a phone, each a symbol with its
+   name. They exist only after the press, are laid over the page so the circle
+   never moves, and go on a second press, Escape, or leaving the page. */
+var MED_AUDIO=[['day','Your day','day'],['life','Your life','life'],['own','Make my own','plus'],['att','Attention training','att'],['saved','Saved','save']];
+function medAudioBtn(ring){
+ return '<button type="button" class="st-qrl-btn" id="stcd-audio" aria-label="Ask SeaQ for something to listen to" aria-expanded="'+!!document.getElementById('staj')+'"'+unpAttr('cq audio',null,'Audio journey')+'>'
+  +ring+MED_I.journeys+'</svg></button>';}
+function medAudioShut(){
+ var p=document.getElementById('staj'); if(p)p.remove();
+ var b=document.getElementById('stcd-audio'); if(b)b.setAttribute('aria-expanded','false');}
+function medAudioPlace(){
+ var p=document.getElementById('staj'), b=document.getElementById('stcd-audio'); if(!p)return;
+ if(!b){medAudioShut(); return;}
+ var face=(document.getElementById('srcface')||document.getElementById('stuni')||b).getBoundingClientRect(), r=p.getBoundingClientRect();
+ if(window.innerWidth<=720){
+  var row=b.parentElement.getBoundingClientRect();
+  p.style.left='0px'; p.style.top=Math.round(Math.min(row.bottom+12,window.innerHeight-r.height-70))+'px';}
+ else{
+  p.style.left=Math.round(Math.min(face.right+56,window.innerWidth-r.width-24))+'px';
+  p.style.top=Math.round(Math.max(90,face.top+face.height/2-r.height/2))+'px';}}
+function medAudioToggle(){
+ if(document.getElementById('staj')){medAudioShut(); return;}
+ var b=document.getElementById('stcd-audio'); if(!b)return;
+ var p=document.createElement('div'); p.id='staj'; p.setAttribute('role','group'); p.setAttribute('aria-label','What would you like to listen to');
+ p.innerHTML=MED_AUDIO.map(function(a){return '<button type="button" data-aj="'+a[0]+'"><i>'+medSvg(MED_I[a[2]])+'</i><span>'+a[1]+'</span></button>';}).join('');
+ document.body.appendChild(p); b.setAttribute('aria-expanded','true'); medAudioPlace();
+ medSay('What would you like to listen to?');}
+function medAudioGo(k){
+ medAudioShut(); setTab(TAB.JOURNEY);
+ if(k==='own')MED_ACT.own();
+ else if(k==='att')MED_ACT.door('att');
+ else{ if(k==='day'||k==='life')MEDV.fam=k; MEDV.view='home'; medRender();
+  if(k==='saved'&&!medSaved().length)status('Nothing saved yet.');}}
+if(typeof document!=='undefined'){
+ document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target:null; if(!t)return;
+  if(t.closest('#stcd-audio')){e.preventDefault(); medAudioToggle(); return;}
+  var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')medAudioShut();});
+ window.addEventListener('resize',medAudioPlace);}
 
 /* ---- attention training ---- */
 function medAttSources(){
@@ -89974,10 +90163,18 @@ var TIP=(function(){
   atuResize(function(){sheet(); hide();});
   /* HOVER, WITH INTENT. A pointer crossing a rail of twenty rows must not
      fire twenty panels. */
+  /* A PRESS CLOSES THE PANEL, 27 December. Kept today opened its own
+     definition on the press and it stood over the Timer button. A control
+     pressed with a mouse says nothing more until the mouse moves off the spot,
+     which also covers the copy of the button a redraw puts under it. */
+  var SPENT=null;
+  function spent(ev){return !!SPENT&&Math.hypot(ev.clientX-SPENT.x,ev.clientY-SPENT.y)<=6;}
+  document.addEventListener('pointermove',function(ev){if(SPENT&&!spent(ev))SPENT=null;},true);
+  document.addEventListener('keydown',function(){SPENT=null;},true);
   ['pointerover','focusin','pointerdown','pointerup'].forEach(function(k){
    document.addEventListener(k,function(ev){mute(ev.target);},true);});
   document.addEventListener('pointerover',function(ev){
-   if(sheet())return;
+   if(sheet()||spent(ev))return;
    var c=carrier(ev.target);
    if(!c||popped(c)){ if(!EL||!EL.contains(ev.target))soon(); return; }
    if(c===CUR){clearTimeout(HOLD);return;}
@@ -90053,7 +90250,9 @@ var TIP=(function(){
    var c=sheet()?carrierIn(ev.target):carrier(ev.target);
    if(EL&&EL.contains(ev.target))return;
    if(!c||popped(c)){hide();return;}
-   if(!sheet())return;                    /* a fine pointer keeps hover */
+   if(!sheet()){                          /* a fine pointer keeps hover */
+    if(control(c)){clearTimeout(TO); SPENT={x:ev.clientX,y:ev.clientY}; hide();}
+    return;}
    if(control(c)){EAT=null; hide(); pressArm(c,ev); return;}
    if(c===CUR){EAT=null; hide(); return;} /* tap the same thing again and it acts */
    clearTimeout(TO); if(showFor(c))EAT=c;},true);
@@ -90082,6 +90281,7 @@ var TIP=(function(){
       tells apart. */
    var kb=true; try{kb=ev.target.matches(':focus-visible');}catch(e){}
    if(sheet()&&control(c)&&!kb)return;
+   if(SPENT&&control(c))return;
    clearTimeout(TO); showFor(c);});
   document.addEventListener('focusout',function(ev){
    if(EL&&EL.contains(ev.relatedTarget))return; soon();});
@@ -90148,6 +90348,75 @@ var TIP=(function(){
 })();
 TIP.wire();
 try{window.__at&&window.__at('ui/tip.js');}catch(e){}
+/* EVERY BUTTON ANSWERS A PRESS. 27 December. It gives a little under the
+   finger (0.97, in 120ms) and comes back on the house curve (220ms). Run by
+   element.animate with composite add, so it sits on top of whatever transform
+   the control already has, touches no rule, and leaves nothing behind: the
+   text is drawn crisp again the moment it lands.
+
+   NOT ON A SCROLL OR A DRAG. A finger waits PRESSFX_WAIT before anything
+   moves, and either one that travels PRESSFX_SLOP lets go. Still under Quiet
+   and reduced motion (rbStill). Games, the badges, the reveal panels, the
+   intro, the first run sheet and SeaQ's own circle are left as they are, and
+   so are the few controls that already had a press of their own. */
+var PRESSFX_WHAT='button,[role=button],[role=tab],[role=switch],[role=menuitem],[role=menuitemcheckbox],[role=radio],summary,a.btn,a.pm-it,.kbx-r1,.kbx-sh,.cs-r,.kb[tabindex]';
+var PRESSFX_NOT='#boot,#games,.obx,.st-glow,.ach-ic,.ach-ban,.rvc-veil,.bm-pt,.ins-pb,.ins-harm,.rb-orb,.rb-flow,.st-mini-link';
+var PRESSFX_WAIT=60, PRESSFX_SLOP=8;
+(function(){
+ var held=null;
+ function still(){ return typeof rbStill==='function'&&rbStill(); }
+ function find(t){
+  var el=t&&t.closest?t.closest(PRESSFX_WHAT):null;
+  if(!el||el.disabled||el.getAttribute('aria-disabled')==='true'||el.closest(PRESSFX_NOT))return null;
+  return el.querySelector('canvas')?null:el; }
+ /* the top menu's pills are measured off the buttons' own boxes (ui/navpour.js),
+    so there the words and the mark give and the box does not. An inline or a
+    drawn (SVG) target cannot be scaled, so it dims instead */
+ function parts(el){
+  if(el.matches('.secb,.tabtop,.qkb')&&el.children.length)return [].slice.call(el.children);
+  return [el]; }
+ function down(el){
+  return parts(el).map(function(n){
+   var dim=!(n instanceof HTMLElement)&&!(n instanceof SVGSVGElement)
+     ||(n instanceof HTMLElement&&getComputedStyle(n).display==='inline');
+   var w=n.getBoundingClientRect().width, to=dim?{opacity:.6}:{transform:'scale('+(w>240?.985:.97)+')'};
+   var from=dim?{opacity:1}:{transform:'scale(1)'};
+   var comp=dim?'replace':'add';
+   var a=n.animate([from,to],{duration:120,easing:MOTION.css.out,fill:'forwards',composite:comp});
+   a.id='pressfx';
+   return {n:n,a:a,from:from,to:to,comp:comp}; }); }
+ function up(list){
+  list.forEach(function(p){
+   p.a.finished.then(function(){
+    var b=p.n.animate([p.to,p.from],{duration:220,easing:MOTION.css.out,composite:p.comp});
+    b.id='pressfx'; p.a.cancel(); },function(){}); }); }
+ function start(){ if(held&&!held.list){ clearTimeout(held.t); held.list=down(held.el); } }
+ function end(tapped){
+  if(!held)return;
+  clearTimeout(held.t);
+  if(tapped)start();
+  if(held.list)up(held.list);
+  held=null; }
+ document.addEventListener('pointerdown',function(e){
+  end(false);
+  if(e.button!==0||still())return;
+  var el=find(e.target); if(!el)return;
+  held={el:el,id:e.pointerId,x:e.clientX,y:e.clientY,list:null,t:0};
+  if(e.pointerType==='mouse')start(); else held.t=setTimeout(start,PRESSFX_WAIT);
+ },true);
+ document.addEventListener('pointermove',function(e){
+  if(held&&e.pointerId===held.id&&Math.hypot(e.clientX-held.x,e.clientY-held.y)>PRESSFX_SLOP)end(false);},true);
+ document.addEventListener('pointerup',function(e){ if(held&&e.pointerId===held.id)end(true); },true);
+ document.addEventListener('pointercancel',function(e){ if(held&&e.pointerId===held.id)end(false); },true);
+ document.addEventListener('keydown',function(e){
+  if(e.repeat||(e.key!=='Enter'&&e.key!==' ')||still())return;
+  var el=find(e.target); if(!el||el!==e.target)return;
+  end(false); held={el:el,id:'key',list:null,t:0}; start(); },true);
+ document.addEventListener('keyup',function(e){ if(held&&held.id==='key')end(true); },true);
+ addEventListener('blur',function(){ end(false); });
+})();
+
+try{window.__at&&window.__at('ui/press.js');}catch(e){}
 /* ============================================================
    THE LOCK. What a control looks like when what it opens is above the tier a
    person is on, and the one place a surface asks whether it may draw.
@@ -90605,9 +90874,9 @@ function drawAura(r){
     to twelve steps a second as before, so the signature still holds the paint
     between steps, and pinned under reduced motion, so it paints once. */
  const rate=.09*(.6+1.8*dens), swing=.03+.06*dens;
- if(ph.at===null||REDUCED)ph.at=S.t;
+ if(ph.at===null||rbStill())ph.at=S.t;
  ph.v+=Math.max(0,S.t-ph.at)*rate; ph.at=S.t;
- const t=REDUCED?0:Math.round(ph.v*12)/12;
+ const t=rbStill()?0:Math.round(ph.v*12)/12;
  const op=((LIGHT()?.16:.15)+r.radiance*.24).toFixed(2);
  const gc=auraHue(r);
  const sig=[w,h,op,reach.toFixed(3),dens.toFixed(3),r.benign?1:0,r.darkB,
@@ -90916,7 +91185,7 @@ function coreFeather(a,len,wid,col,al){
 function coreInside(r,cr0){
  var a0=coreLayerA(0), a1=coreLayerA(1), a2=coreLayerA(2);
  if(a0+a1+a2<=0)return;
- var spin=REDUCED?0:S.t*0.05;
+ var spin=rbStill()?0:S.t*0.05;
  g.save();
  g.beginPath(); g.arc(CX,CY,cr0*0.985,0,TAU); g.clip();
  /* THE SCALE, SO A LENGTH CAN BE READ. Every feather runs from the centre out
@@ -90946,7 +91215,7 @@ function coreInside(r,cr0){
   coreFeather(i/3*TAU-Math.PI/2+FEATH.triadPh+spin*0.3, cr0*FEATH.reach*x[0], cr0*FEATH.triad, bc(x[1]), a0*0.95);});
  g.restore();}
 function solCore(r,base){
- const coh=r.CQ/100, breathe=REDUCED?0:Math.sin(S.t*1.4)*.05;
+ const coh=r.CQ/100, breathe=rbStill()?0:Math.sin(S.t*1.4)*.05;
  /* below the median the soul shrinks. above it, it grows. 50 is neutral. */
  var sz = coh<0.5 ? lerp(0.34,0.72,coh/0.5) : lerp(0.72,1.06,(coh-0.5)/0.5);
  var open=coreOpen();
@@ -91338,7 +91607,7 @@ function effView(){return layNeeds(layVisible());}
 const LAY_OUT=220, LAY_SWEEP=420;
 var LAYF={}, LAYF_LAST=0, LAY_GEST=0, LGEO={v:null,from:0,to:0,t0:0};
 function layGesture(){LAY_GEST=performance.now();}
-function layMoving(now){return !REDUCED&&(now-LAY_GEST)<600;}
+function layMoving(now){return !rbStill()&&(now-LAY_GEST)<600;}
 /* one reading per layer per frame: v is how present it is, sw how far round
    its arrival has swept, both 0 to 1 */
 function layFade(V){
@@ -91359,7 +91628,7 @@ function layFade(V){
 /* the geometry's own travel, the effective depth as a real number between the
    four the arrays are written for */
 function lGeo(L){var now=performance.now();
- if(LGEO.v===null||REDUCED||(now-LAYF_LAST)>250){LGEO={v:L,from:L,to:L,t0:now};return L;}
+ if(LGEO.v===null||rbStill()||(now-LAYF_LAST)>250){LGEO={v:L,from:L,to:L,t0:now};return L;}
  if(LGEO.to!==L){if(!layMoving(now)){LGEO={v:L,from:L,to:L,t0:now};return L;}
   LGEO.from=LGEO.v;LGEO.to=L;LGEO.t0=now;}
  var k=Math.min(1,(now-LGEO.t0)/ENTER_SPAN);
@@ -91474,7 +91743,7 @@ function enterStart(){
  ENTER_SEEN=true;
  /* null means never run, zero means run and finished. Both answer 1 from
     enterA, and only one of them is worth starting a clock for. */
- ENTER_T0=REDUCED?0:performance.now();}
+ ENTER_T0=rbStill()?0:performance.now();}
 function enterOver(){
  return ENTER_T0===null||ENTER_T0===0||(performance.now()-ENTER_T0)>ENTER_TOTAL;}
 /* how far into its own arrival one part is, 0 to 1, eased out so everything
@@ -91550,7 +91819,7 @@ function pulseRate(r){
    dashes read it too (ui/avstagefx.js), so the two pages move in one hand */
 function pulseSpeed(t){return 16+68*Math.sqrt(t);}
 function pulses(list,r){
- if(REDUCED||!list.length)return;
+ if(rbStill()||!list.length)return;
  var step=(PUL_LAST===null||S.t<PUL_LAST)?0:(S.t-PUL_LAST);
  PUL_LAST=S.t; PUL_CLK+=step*pulseRate(r);
  g.save(); g.lineCap='round';
@@ -91673,7 +91942,7 @@ function fringeStep(dt){
  for(i=0;i<N;i++){n=W[i];
   var v=+n.disp||0, tt=frStress(v);
   if(n.frT===undefined){n.frT=tt;n.frTv=0;n.frB=0;n.frBv=0;n.frPh=0;n.frPv=v;}
-  if(REDUCED){n.frT=tt;n.frTv=0;}
+  if(rbStill()){n.frT=tt;n.frTv=0;}
   else{
    if(n.frPv<=RUNHOT_AT&&v>RUNHOT_AT)n.frTv-=1.4;
    var sub=Math.max(1,Math.ceil(dt/(1/120))), sd=dt/sub;
@@ -91688,7 +91957,7 @@ function fringeStep(dt){
   dir=clamp(dir,-1.4,1.4);
   n.frDef=clamp(FR_REST*n.frStr+dir,-1.4,1.4);
   var tgt=n.frDef*U*FR_BEND; n.frTgt=tgt;
-  if(REDUCED){n.frB=tgt;n.frBv=0;}
+  if(rbStill()){n.frB=tgt;n.frBv=0;}
   else{var sub2=Math.max(1,Math.ceil(dt/(1/120))), sd2=dt/sub2;
    for(var s2=0;s2<sub2;s2++){var a2=196*(tgt-n.frB)-2*0.42*14*n.frBv;n.frBv+=a2*sd2;n.frB+=n.frBv*sd2;}
    /* the fringes travel with the direction only: a steady load stands */
@@ -91697,12 +91966,12 @@ function fringeStep(dt){
    round the ring. Under the addresses, so every word and bar reads over them. */
 function fringeDraw(shell){
  var N=W.length, z=S.zoom||1, sk=clamp((U/z)/440,0.5,1.2)*clamp(Math.sqrt(z),1,2.2);
- var t=REDUCED?0:S.t, lt=LIGHT(), half=TAU/N/2+0.002, fn=fetA(1);
+ var t=rbStill()?0:S.t, lt=LIGHT(), half=TAU/N/2+0.002, fn=fetA(1);
  g.save(); g.lineCap='butt';
  for(var i=0;i<N;i++){var n=W[i];
   if(!(n.frStr>=0.03)||enterSeat(n.b)<1)continue;
-  var gap=(10-6*n.frStr)*sk, f=REDUCED?0.5:(n.frPh-Math.floor(n.frPh));
-  var br=REDUCED?1:0.82+0.18*Math.sin(TAU*t/4.2-n.i*0.12);
+  var gap=(10-6*n.frStr)*sk, f=rbStill()?0.5:(n.frPh-Math.floor(n.frPh));
+  var br=rbStill()?1:0.82+0.18*Math.sin(TAU*t/4.2-n.i*0.12);
   /* past the held bar the fetter layer grows out of the ring, so the bands
      start where it ends rather than under it */
   var hb=(n.disp>=4)?fn*clamp(n.disp/10,0,1)*U*.075:0;
@@ -91912,7 +92181,7 @@ function drawWheel0(r,L){
      amplitude named above; 0.021 is seven tenths of it, the shape and the
      two frequencies untouched. */
   const jitOff=(x0,y0,k)=>{
-   if(REDUCED||!k||k<=JIT_AT)return null;
+   if(rbStill()||!k||k<=JIT_AT)return null;
    var s=(k-JIT_AT)/(1-JIT_AT), amp=U*0.00735*s;
    var ph=(((x0*12.9898+y0*78.233)%1)+1)%1*TAU;
    return [Math.sin(S.t*TAU*9+ph)*amp,Math.sin(S.t*TAU*11+ph*1.7)*amp];};
@@ -92330,9 +92599,17 @@ function drawWheel0(r,L){
    same thing more cheaply. With motion on, the breathing is the point and
    every frame is drawn as before. */
 var DRAW_SIG=null;
-var DISP_T=null, DISP_RATE=-Math.log(.86)*60;
+var DISP_T=null;
+/* A SPRING, SO A CHANGE STARTS FROM REST. The ease before it covered a fixed
+   share of what was left, fastest on its first frame, which is an ease out with
+   no ease in. Stiffness 200, damping 28: critically damped, no ring, lands in
+   about 420ms. Stepped by time, never by frame, so 60 and 120Hz agree. */
+function mvSpring(x,v,to,dt){
+ for(var left=dt;left>1e-9;left-=1/120){var h=Math.min(left,1/120); v+=(200*(to-x)-28*v)*h; x+=v*h;}
+ if(Math.abs(to-x)<.002&&Math.abs(v)<.02){x=to;v=0;}
+ return [x,v];}
 function drawSig(r){
- if(!REDUCED) return null;                 /* animating, always draw */
+ if(!rbStill()) return null;                 /* animating, always draw */
  var d=0; for(var i=0;i<W.length;i++)d+=W[i].sq;
  /* effView, not S.view: the cache has to miss when zoom resolves a layer */
  /* and the layer set, because two sets can need the same room: Blueprint with
@@ -92347,21 +92624,14 @@ function drawSolid(r){
  try{drawWheel(r,effView());}
  finally{INK_SOLID=false; FIELD_PAINT=false;}}
 function draw(r){
- /* The ease used to be a flat .14 of the remaining distance per frame, which
-    makes the settle a function of the display and not of the design. On the
-    120Hz panel the bead arrived in half the time it takes on the 60Hz one,
-    and on a loaded frame it crawled. Same curve, driven by elapsed time: the
-    retention is .86 per frame at 60Hz, so the rate is -ln(.86)*60, about 9.05
-    per second, and the per frame fraction is 1-e^(-rate*dt). At exactly 60Hz
-    this is .14 again, so nothing about the look moves.
-
-    dt is clamped at 100ms. A tab that was hidden for a minute reports one
+ /* dt is clamped at 100ms. A tab that was hidden for a minute reports one
     enormous frame, and without the clamp every bead would snap to its target
     in a single step, which is the jump the easing exists to prevent. */
  var t=performance.now(), dt=(DISP_T===null?1/60:(t-DISP_T)/1000);
  DISP_T=t; if(dt>.1)dt=.1; if(!(dt>0))dt=1/60;
- var k=1-Math.exp(-DISP_RATE*dt);
- W.forEach(n=>{n.disp=(n.disp===undefined?n.sq:(REDUCED?n.sq:n.disp+(n.sq-n.disp)*k));});
+ var still=rbStill();
+ W.forEach(n=>{if(n.disp===undefined||still){n.disp=n.sq;n.dv=0;return;}
+  var s=mvSpring(n.disp,n.dv||0,n.sq,dt); n.disp=s[0]; n.dv=s[1];});
  fringeStep(dt);
  var sig=drawSig(r);
  if(sig!==null&&sig===DRAW_SIG) return;    /* nothing moved and nothing will */
@@ -98467,6 +98737,8 @@ function bmRegBar(){
   h+='<div class="bm-pv" role="group" data-bmview="'+vn+'" style="--bm-mr:'+mrows+';--bm-sr:'+sd.length+'" aria-label="'+(vn==='back'?'Back':'Front')+'">'+head()
    +'<div class="bm-pg" role="group" data-bmgrp="'+vn+':mid" aria-label="'+(vn==='back'?'Back':'Front')+', midline">'+ph+'</div>'+sh+'</div>';});
  el.innerHTML=h; el.setAttribute('data-sig',sig); bmSegWire(el);
+ figMove('bodybars',[].map.call(el.querySelectorAll('.bm-pt .bm-bar'),function(i){var b=i.parentNode;
+  return {k:b.getAttribute('data-bmpart')+':'+b.getAttribute('data-bmpv')+':'+(b.getAttribute('data-bmside')||''),el:i,p:'--w'};}));
  el.querySelectorAll('[data-bmpart]').forEach(function(b){
   var pt=BMPART.filter(function(p){return p.k===b.getAttribute('data-bmpart');})[0], vn=b.getAttribute('data-bmpv'), s=b.getAttribute('data-bmside')||'';
   var regs=bmPartRegs(pt,vn).filter(function(q){return (q.side||'')===s;}), key=regs[0].key;
@@ -98909,7 +99181,8 @@ function bmSeatPills(r){
     bmDialClose();
     bmSonPress(ev,bmSonReading({},{getAttribute:function(){return key;}}));
     PMPICK=(PMPICK===key)?null:key;pmAnswer(PMPICK);BM.dirty=true;e.setAttribute('aria-pressed',String(PMPICK===key));});});}
- k.hidden=!F.length;}
+ k.hidden=!F.length;
+ figMove('bodyseats',[].map.call(k.querySelectorAll('.bm-spv'),function(v){return {k:v.closest('[data-bmseatp]').getAttribute('data-bmseatp'),el:v};}));}
 /* where the seven stand, as page pixels down the well: each at its own height on the fitted figure, so a zoomed figure
    never moves the column. Where two stand closer than a 44 target, both give way evenly */
 function bmSeatYs(){
@@ -106556,6 +106829,7 @@ function srcPaint(){
      srcmodel.js and would go stale the day that file's own cap changes. */
   if(fresh&&!cur.mStartup&&!toModel&&modelPlan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
+  if(fresh&&!toModel&&!cur.mp&&cur.q)srcStand(cur);
   if(fresh&&!toModel&&cur.q&&!cur.mp){if(typeof talkLog==='function')talkLog('line',{row:cur,why:modelPlan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
@@ -107754,7 +108028,7 @@ function srcModelStartupWait(cur,turn){
   if(!toModel&&!timedOut&&plan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(toModel)cur.mStartup=false;
-  else{if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q){if(typeof talkLog==='function')talkLog('line',{row:cur,why:timedOut?'startup_timeout':plan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}}
+  else{if(cur.q)srcStand(cur); if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q){if(typeof talkLog==='function')talkLog('line',{row:cur,why:timedOut?'startup_timeout':plan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}}
   // Keep the settled fallback through this repaint, then release the hold.
   // If the repaint replaced it with a deliberate new action, never speak it.
   try{srcPaint();}finally{cur.mStartup=false;}
@@ -107887,6 +108161,7 @@ function srcModelRowFacts(turn,cur){
   said:turn.move==='ask'?!!(q&&cur.ask&&q.indexOf(cur.ask)>=0):!!q, text:user?user.t:'', prev:srcCqLast()},srcJournalContext(user)||{});}
 function srcModelKindRow(turn,cur){return srcModelKind(srcModelRowFacts(turn,cur));}
 function srcModelCarry(from,to){
+ if(from.stand&&to.key===from.key&&!from.mq){to.tq=to.q; to.q=to.stand=from.stand; to.mCtx=from.mCtx;}
  if(!from.mt)return;
  to.mt=from.mt; to.mp=from.mp; to.mk=from.mk; to.mv2=from.mv2;
  to.mg=from.mg;to.mRecovery=from.mRecovery;to.mCancelled=from.mCancelled;to.mHistory=from.mHistory;to.mGuide=from.mGuide;to.mCtx=from.mCtx;to.hub=from.hub;to.gseat=from.gseat;
@@ -107909,7 +108184,7 @@ var SRC_FRIEND_NEUTRAL='Tell me more.';
    name it (fieldRelax, ui/stksay.js, the panel talk's own rule). A verdict, a disorder, and a feeling stated of them
    are still cut, "It's shame" with them. */
 function srcAskedTurn(t){
- return /\?\s*$/.test(String(t||'').trim())||/^\W*(?:(?:so|and|but|okay|ok)\W+)*(?:what|how|why|when|where|who|which|can you|could you|do you|does|is it|is that|are you)\b/i.test(t||'');}
+ return /\?\s*$/.test(String(t||'').trim())||/^\W*(?:(?:so|and|but|okay|ok)\W+)*(?:what|how|why|when|where|who|which|can you|could you|do you|does|is it|is that|are you|explain|tell me|show me|give me)\b/i.test(t||'');}
 function srcExplainRelax(t,ctx){
  return typeof fieldRelax==='function'&&srcSents(t).every(function(x){
   return srcVetLine(x,ctx).ok||!/^\W*it(?:'s|\u2019s| is| sounds| looks| seems)\b/i.test(x)&&fieldRelax(x,ctx);});}
@@ -107939,6 +108214,61 @@ function srcFriendNeutral(ticket,ctx){
 /* never "Tell me more." in place of an answer */
 var SRC_NO_ANSWER='I don\u2019t have a good answer for that. What made you ask?';
 var SRC_LOST=['That did not come through. Say it once more?','Still not coming through on my side.'];
+/* WITH NO REPLY FROM THE MODEL SHE STILL MEETS IT AND ASKS ONE THING, 26 December, the owner's two rules: never
+   their turn said back, never left hanging. Measured with the model off, late or cut: a hard first line got "I'm
+   sorry." and nothing after it, a plain one was said back. A short line that fits, then one plain open question,
+   none twice in a talk, and nothing in it they did not bring. */
+var SRC_STAND={
+ sore:['I\u2019m sorry. What was that like for you?','I\u2019m so sorry. What stays with you from it?','I\u2019m here with you. What would you like to say about it?','That is a lot to carry. What do you wish had happened?','I\u2019m listening. What happened next?'],
+ plain:['Okay, I\u2019m with you. What was that like for you?','I\u2019m here. What is on your mind about it?','I\u2019ve got time. What else was going on?','All right. Where would you like to start?','I\u2019m right here. What do you want me to know?','Take your time. What matters most about it?','Mm, okay. What happened next?']};
+/* THE SUBJECT, 27 December, his words: "took care of what?" (engine/cqsubject.js). The line with what they told
+   named in it, when something clean can be taken and every line check still passes it; else the line as it was.
+   A correction, a complaint, a pause, a row of its own kind and the safety path are left alone. */
+function srcSubjectIn(row,q){
+ var u=srcLatestUserTurn();
+ if(!u||u.mis||!q||!row||!/^(?:say|ask)\|/.test(row.key||'')||row.key==='say|dialogue'||stSafe()||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||srcStopAsked()||srcAct(u.t)||lucRead(u.t,srcCqLast()).act)return q;
+ var n=SRC_CHAT.filter(function(r){return r.w==='me';}).length, x=cqWithSubject(q,u.t,n-1);
+ return x!==q&&srcLineOk(x,srcTalkCtx({kind:'friend'}))?x:q;}
+function srcHanging(q,turn){
+ var ss=srcSents(q), asks=/\?/.test(q), sore=cqgSore(turn);
+ /* the tape recorder, and their whole message read back */
+ if(/^(?:you said\b|i hear you: )/i.test(q))return true;
+ /* a body question on a turn that named no feeling is not hers to ask */
+ if(/^where do you feel/i.test(q)&&!lucNamed(turn))return true;
+ return !asks||sore&&ss.length<2&&!/^(?:What happened today|What brought that on)\?$/.test(q);}
+/* the line that stands in, or '' to leave the row as it is. A row of its own kind (an offer, a pause, a word in doubt,
+   an act) and somebody who asked for no questions are left alone. */
+function srcStandIn(row){
+ var u=srcLatestUserTurn();
+ if(!u||u.mis||!row||!row.q||!/^(?:say|ask)\|/.test(row.key||'')||row.key==='say|dialogue'||stSafe()||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||srcStopAsked()||srcAct(u.t)||lucRead(u.t,srcCqLast()).act)return '';
+ var ctx=srcTalkCtx({kind:'friend'}); if(srcLineDeclined(ctx))return '';
+ var said=SRC_CHAT.filter(function(r){return r.w==='src'&&r!==row&&r.q;}).map(function(r){return r.q;}).join('\n');
+ var pool=SRC_STAND[cqgSore(u.t)?'sore':'plain'];
+ return pool.filter(function(l){return said.indexOf(l)<0&&said.indexOf(l.slice(l.indexOf('. ')+2))<0&&srcLineOk(l,ctx);})[0]||
+  pool.filter(function(l){return said.indexOf(l)<0&&srcLineOk(l,ctx);})[0]||'';}
+/* WHAT A CUT LEAVES IS STILL A WHOLE REPLY, 26 December. Taking their words back out of a reply left a bare "How
+   late was it?", which he called stern and said did not acknowledge him; a held question left a statement with
+   nothing to answer. A few words that claim nothing go in front, or one plain question behind. After a no, nothing
+   is asked. */
+var SRC_ACK={sore:['I\u2019m sorry.','That\u2019s a lot.'],feel:['I hear you.','That\u2019s a lot.','Mm, okay.'],
+ glad:['Oh, nice.','Ha, okay.'],plain:['Okay.','Got it.','Mm.','Right.','Yeah.','I see.','Oh, okay.']};
+var SRC_AFTER=['What happened next?','What was that like?','What stays with you about it?'];
+function srcMend(kept,line,turn,ctx){
+ var said=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q&&!r.mp;}).slice(-5).map(function(r){return r.q;}).join('\n');
+ var ok=function(l){return srcLineOk(l,ctx);}, fresh=function(a){return a.filter(function(x){return said.indexOf(x)<0;}).concat(a);};
+ var u=srcLatestUserTurn();
+ if(kept==='Go on.')return u&&cqgGlad(turn)?fresh(['Oh, nice. What was the best part?','Ha, okay. What made it so funny?']).filter(ok)[0]||kept:
+  fresh(SRC_STAND[cqgSore(turn)?'sore':'plain']).filter(ok)[0]||kept;
+ var ss=srcSents(kept), quiet=srcStopAsked()||srcLineDeclined(ctx);
+ if(ss.length===1&&/\?["\u201d]?$/.test(kept)){
+  var k=cqgSore(turn)?'sore':cqgGlad(turn)?'glad':lucNamed(turn,ctx.prev)?'feel':'plain';
+  return fresh(SRC_ACK[k]).map(function(a){return a+' '+kept;}).filter(ok)[0]||kept;}
+ if(!quiet&&!/\?/.test(kept)&&/\?/.test(line)&&!srcAskedTurn(turn)){
+  var back=lucRead(turn,ctx.prev).act||/\b(?:isn'?t|not) me\b|guess/i.test(turn.replace(/\u2019/g,"'"));
+  return fresh(back?['What fits better?','What is it like for you?']:SRC_AFTER).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;}
+ return kept;}
+function srcStand(row){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
+ var l=srcSubjectIn(row,srcHanging(row.q,u.t)&&srcStandIn(row)||row.q); if(l&&l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'});} return !!l;}
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
    set on a turn the microphone was unsure of and on an earlier turn he has now
    taken back (lucTaken). It stays on the page and in the entry, where he can
@@ -108392,9 +108722,10 @@ function srcModelLand(ticket,mt,r){
  else if(!r.ok&&r.code!=='cancelled')srcModelSayFail(fail);
  /* A REPLY THAT DOES NOT ARRIVE IS SAID SO, 26 December. The stand in handed a telling back to them ("Your dad
     called today.") and answered a straight question with a line about topics. Either way it did not hear them. */
- if(!r.ok&&r.code!=='cancelled'&&row.q&&!stSafe()&&(srcAskedTurn(ticket.user.t)||(typeof fieldSaidBack==='function'&&fieldSaidBack(row.q,ticket.user.t))||!cqgSore(ticket.user.t)&&SRC_QUIET_HEARD.concat(SRC_HEARD,SRC_WARM_HEARD,['What happened?']).indexOf(row.q)>=0)){
-  var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
-  if(lost){row.tq=row.q; row.q=lost; row.mCtx=lc;}}
+ if(!r.ok&&r.code!=='cancelled'&&row.q&&!stSafe()){
+  if(srcAskedTurn(ticket.user.t)){var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
+   if(lost){row.tq=row.q; row.q=row.stand=lost; row.mCtx=lc;}}
+  else srcStand(row);}
  /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
     conversation. This block used to run a model reply through the claims
     verdict, the echo check, the journal plan, the v1 claim check and the
@@ -108419,7 +108750,7 @@ function srcModelLand(ticket,mt,r){
  /* a turn that asked for something is not a story */
  var got=r.ok&&!want?catchLand(ticket.user,ticket.sent,r.raw):null;
  var line=!want&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
- if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
+ if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true})); srcStand(row);}
  var fctx=srcTalkCtx({kind:'friend'});
  if(srcAskedTurn(ticket.user.t))fctx.relax=srcExplainRelax;
  /* the brief is what the model was shown, so it is what a true personal line
@@ -108437,7 +108768,9 @@ function srcModelLand(ticket,mt,r){
   var was=srcStockCut(line), kept=srcFriendCut(was,fctx.text); if(was!==line)cuts.push({s:line.slice(0,Math.max(0,line.length-was.length)).trim(),why:'srcStockCut, a stock opening'});
   gone(was,kept,'srcFriendCut, a feeling his words do not back');
   if(kept){var pr=lucRead(ticket.user.t,fctx.prev); was=kept;
-   kept=srcParrotCut(kept,ticket.user.t,{keep:!!((ticket.guide&&ticket.guide.k)||pr.act||pr.deep||pr.hush||pr.judged||cqgSore(ticket.user.t)||lucNamed(ticket.user.t,fctx.prev)||/\?\s*$/.test(ticket.user.t))}); gone(was,kept,'srcParrotCut, it said the turn back');}
+   kept=srcParrotCut(kept,ticket.user.t,{keep:!!((ticket.guide&&ticket.guide.k)||pr.act||pr.deep||pr.hush||pr.judged||cqgSore(ticket.user.t)||lucNamed(ticket.user.t,fctx.prev)||/\?\s*$/.test(ticket.user.t))}); /* the short sentence that says what it was about stays, 27 December, unless the last reply opened the same way */
+   if(kept!==was&&cqNames(was,ticket.user.t)&&!cqNames(kept,ticket.user.t)&&(srcSents(was)[0]||'').split(/\s+/).length<=12&&!/^(?:you\b|your\b|did i hear)/i.test(srcCqLast()||''))kept=was;
+   gone(was,kept,'srcParrotCut, it said the turn back');}
   if(ticket.briefText){was=kept; kept=srcGuessCut(kept,ticket.brief,said0+(ticket.hubText?'\n'+ticket.hubText:'')); fctx.text+='\n'+ticket.briefText; gone(was,kept,'srcGuessCut, a guess said as fact');}
   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
      when the newest one in the talk it was shown landed on the record */
@@ -108460,6 +108793,7 @@ function srcModelLand(ticket,mt,r){
     if(led&&!lucWords(led).some(function(w){return w.length>4&&lucWords(rc.line).indexOf(w)>=0;})&&!may(led+' '+rc.line))rc.line=led+' '+rc.line;}
    if(!rc.line){held=rc.why; gh=cqgHold(kept,ticket.user.t,gc);}
    else{cuts=cuts.concat(rc.cuts); kept=rc.line;}}
+  if(kept&&!held&&!stSafe()&&(kept==='Go on.'||cuts.some(function(c){return !/^srcStockCut/.test(c.why);})))kept=srcMend(kept,line,ticket.user.t,fctx);
   if(kept&&!held&&!stSafe()){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
@@ -108477,7 +108811,8 @@ function srcModelLand(ticket,mt,r){
       the one neutral line that stands anyway when the second reply is held
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
-   row.tq=row.q; var nl=srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
+   row.tq=row.q; var nl=srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
+   if(srcHanging(row.q,ticket.user.t)){var sl=srcStandIn(row); if(sl){row.q=sl; row.mq=sl;}}}}
  if(!current)return;
  if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:kept,want:want,ctx:fctx,cuts:cuts,held:held});
  srcTimingMark('lineChecked',ticket.timing);
@@ -110836,17 +111171,26 @@ function stSoundBind(root,pre,repaint){
  /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
  if((f=root.querySelector('#'+pre+'tone')))f.onclick=function(){
   if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
+  var was=this.classList.contains('on'), id=this.id;
   relAudioSet('tone',!relToneOn());
   if(typeof relRender==='function')relRender();
-  if(repaint)repaint();};
+  if(repaint)repaint();
+  stSwitchBack(id,was);};
  /* VOICE, the same pair of calls as Binaural just above, writing the one
     preference the full card's own Voice switch already reads and writes
     (relVoiceWanted/relAudioSet('voice',...)), 2 December. */
  if((f=root.querySelector('#'+pre+'voice')))f.onclick=function(){
   if(typeof relVoiceWanted!=='function'||typeof relAudioSet!=='function')return;
+  var was=this.classList.contains('on'), id=this.id;
   relAudioSet('voice',!relVoiceWanted());
   if(typeof relRender==='function')relRender();
-  if(repaint)repaint();};}
+  if(repaint)repaint();
+  stSwitchBack(id,was);};}
+/* the redraw replaces the switch: it changes from where it was, and keeps the
+   keyboard (accMotionSwitch, ui/account.js) */
+function stSwitchBack(id,was){
+ var b=document.getElementById(id); if(!b)return;
+ accMotionSwitch(id,was); b.focus({preventScroll:true});}
 function stReframeDraft(){
  if(!srcHistoryAllowed(SRC_HISTORY_GRANT)||STV.unsaved||ST_TEXT.trim())return null;
  return srcCheckingReframe(CURP,STV.lastT,true);
@@ -110917,6 +111261,8 @@ function stQrLaunch(){
      back, with the open end ringed: where the talk was left */
   +'<button type="button" class="st-qrl-btn" id="stcd-thread" aria-label="Ask SeaQ where you left off"'+unpAttr('cq thread',null,'Thread')+'>'
   +ring+'<path d="M4 18c5 0 9-2 8.500-6C12 8 7 9 8 12.500c1 3 7 2.500 9.500-4"/><circle cx="18.500" cy="6.500" r="2"/></svg></button>'
+  /* the fifth, something to listen to (ui/meditation.js) */
+  +(typeof medAudioBtn==='function'?medAudioBtn(ring):'')
   +'</div>'
   +(typeof hubLineHtml==='function'?hubLineHtml():'');}
 /* The panel is a sheet (ui/panels.js), hidden until the launcher is pressed,
@@ -112925,7 +113271,7 @@ var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
-  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER].concat(SRC_LOST),
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER].concat(SRC_LOST,SRC_STAND.sore,SRC_STAND.plain),
    typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
@@ -113955,7 +114301,7 @@ try{window.__at&&window.__at('ui/talkover.js');}catch(e){}
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
  gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
- deaf:false,ever:false,lost:false,cant:'',n:null,direct:false,told:{}};
+ deaf:false,ever:false,lost:false,was:false,cant:'',n:null,direct:false,told:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -114233,8 +114579,9 @@ function earsTick(){
  var over=line||!!SRC_VOICE.el, meter=!shim&&!!s&&s===e.own;
  /* the safety line is not talked over, and nobody listens under it */
  if(!s||!e.cap||!earsCan()||(shim?!shim.rec:line&&!(ST_OVER.on||meter))||over&&(SRC_VOICE.force||stSafe())){earsDrop(); return;}
- var R=e.cur;
- if(!R||R.src!==s||R.r.state!=='recording'){earsDrop(); earsRoll(false); return;}
+ var R=e.cur, ended=e.was&&!over; e.was=over;
+ /* her line has just ended: what he says next starts a clip of its own, without her last words in it */
+ if(!R||R.src!==s||R.r.state!=='recording'||ended&&!(shim?shim.begun:R.loud>=200)){earsDrop(); earsRoll(false); return;}
  earsLevels(s,ms).forEach(function(lvl,i,a){
   if(shim||meter&&!over)overStep(s.d,lvl,20,false,false);
   if(e.n){e.n.peak=Math.max(e.n.peak,lvl); if(!over)e.n.quiet+=20;}
@@ -116652,7 +116999,13 @@ function sumRender(){
  h.innerHTML='<div class="sum-wrap">'+(r.unread?sumUnread(r):sumFull(r))+'</div>';
  sumWire();
  /* the left rail's bars, off the same reading. A paint and never a write. */
- if(typeof sumStackPaint==='function')sumStackPaint(r);}
+ if(typeof sumStackPaint==='function')sumStackPaint(r);
+ /* the three parts of the 100 count and slide with the rest */
+ var fig=[];
+ [].forEach.call(h.querySelectorAll('.fmla:not([data-move])'),function(bar){
+  [].forEach.call(bar.querySelectorAll('.fmla-p'),function(p){var k=p.getAttribute('data-k'), b=p.querySelector('b'), s=bar.querySelector('.fmla-s.fmla-'+k);
+   fig.push({k:'v:'+k,el:b},{k:'w:'+k,el:s,p:'width',snap:!b||!/[0-9]/.test(b.textContent)});});});
+ figMove('sum',fig);}
 
 /* NOTHING READ YET IS ITS OWN PAGE.
 
@@ -135939,6 +136292,8 @@ function hubRunEnd(o){
  var job=rc?'I ran a quick release of '+hubRcptNm(rc)+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
+ /* A RELEASE NAMES WHAT WAS LET GO, 27 December: the feelings the receipt says it reached */
+ var gone=rc?hubFeels(rc.addr):''; if(gone)line+=' You let go of '+gone+'.';
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
  if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
   /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
@@ -136742,6 +137097,9 @@ function hubKeepDue(){
  var t=hubKeepStory(); if(!t)return '';
  var m=hubKeepRec(t); if(m&&(m.no||t.length<m.n+40))return '';
  var h=STV.held, held=!!(h&&h.pid===CURP.id&&h.t===ST_TEXT), line=held?HUB_HELD:HUB_KEEPQ;
+ /* the question names what "that" is, 27 December */
+ var sj=held?null:cqSubject(t), named=sj?sj.c.charAt(0).toUpperCase()+sj.c.slice(1)+'. '+HUB_KEEPQ:'';
+ if(named&&srcLineOk(named,{kind:'reading'}))line=named;
  if(!srcLineOk(line,{kind:'reading'}))return '';
  if(held)h.asked=true;
  hubKeepMark(false); hubKeepArm(line,t,held);
@@ -143448,6 +143806,9 @@ function rit9Css(){
   '.r9-arw{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--tw-ink,#1B1714);cursor:pointer;position:relative}',
   '.r9-arw::before{content:"";position:absolute;width:calc(30*'+u+');height:calc(30*'+u+');min-width:30px;min-height:30px;border-radius:50%;background:var(--tw-raise,#fff)}',
   '.r9-arw svg{position:relative;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}',
+  '.r9-arw::before{transition:background-color var(--t-micro) var(--ease-out)}',
+  '.r9-tile{transition:filter var(--t-micro) var(--ease-out)}',
+  '@media (hover:hover){.r9-arw:not(:disabled):hover::before{background:var(--tw-plate-e7e4df,#E7E4DF)}.r9-tile:hover{filter:brightness(1.05)}}',
   '.r9-arw:disabled{opacity:.35;cursor:default}',
   '.r9-date{margin:0;font-size:calc(20*'+u+');font-weight:500;color:#fff}',
   '.r9-key{margin-left:auto;display:flex;flex-wrap:wrap;gap:calc(14*'+u+');font-size:calc(12*'+u+');font-weight:500;color:#C5CED2}',
@@ -144033,7 +144394,7 @@ function coneZoomAt(ns,px,py){
  var ax=px-W/2, ay=py-H/2, k=ns/CONE.zT;
  CONE.zxT=ax-(ax-CONE.zxT)*k; CONE.zyT=ay-(ay-CONE.zyT)*k; CONE.zT=ns;
  coneZClamp(W,H);
- if(REDUCED){CONE.z=CONE.zT; CONE.zx=CONE.zxT; CONE.zy=CONE.zyT;}
+ if(rbStill()){CONE.z=CONE.zT; CONE.zx=CONE.zxT; CONE.zy=CONE.zyT;}
  coneZoomPaint();}
 /* a pointer lifted. True when it ended a pinch, so the lift is not also read
    as a press on whatever node is under the last finger. */
@@ -144057,7 +144418,7 @@ addEventListener('keydown',function(e){
  else if(k==='-'||k==='_')coneZoomBy(1/1.25);});
 function coneZoomBy(k){var wh=coneWH(); coneZoomAt(CONE.zT*k,wh[0]/2,wh[1]/2);}
 function coneReframe(){CONE.zT=1; CONE.zxT=0; CONE.zyT=0;
- if(REDUCED){CONE.z=1; CONE.zx=0; CONE.zy=0;}
+ if(rbStill()){CONE.z=1; CONE.zx=0; CONE.zy=0;}
  coneZoomPaint();}
 /* the ease, a fifth of the remaining distance a frame: about the Field's
    quick settle, and it lands exactly once it is too close to see */
@@ -144221,16 +144582,16 @@ function coneMirSync(r){
   if(!o)o=arr[i]={x:v,v:0,last:v,dir:0,ph:0};
   /* direction is kept until the value changes again, as the Field keeps it */
   if(Math.abs(v-o.last)>1e-4){o.dir=v>o.last?1:-1; o.last=v;}
-  o.tgt=v; if(REDUCED)o.x=v;};
+  o.tgt=v; if(rbStill())o.x=v;};
  MIRROR.forEach(function(m,i){set(M.ax,i,coneMirPos(m));});
  BANDS.forEach(function(b,i){set(M.seat,i,coneSeatLaw(b));});
- M.cq.tgt=cq; if(REDUCED)M.cq.x=cq;
+ M.cq.tgt=cq; if(rbStill())M.cq.x=cq;
  /* whether anything has been read, so the panels print a dash and not a
     figure the person never earned, as the Field's circles do */
  M.un=!!r.unread;
  return M;}
 function coneMirStep(dt){
- var M=CONE.mir; if(!M||REDUCED)return;
+ var M=CONE.mir; if(!M||rbStill())return;
  var sp=function(o){if(o.tgt===undefined)return;
   for(var s=0;s<2;s++){var a=CONE_SPK*(o.tgt-o.x)-CONE_SPC*o.v; o.v+=a*dt/2; o.x+=o.v*dt/2;}};
  M.ax.forEach(sp); M.seat.forEach(sp); sp(M.cq);
@@ -144315,7 +144676,7 @@ function conePlan(){
  [[40,.20],[60,.12]].forEach(function(q){g.beginPath(); g.arc(cx,cy,rad(q[0]),0,TAU);
   g.strokeStyle=rgba(ink,q[1]); g.lineWidth=1; g.stroke();});
  for(var si=0;si<18;si++){
-  var ph=si*2.399963, spd=0.20+((si*37)%11)/38, sw=REDUCED?0:Math.sin(CONE.t*spd+ph);
+  var ph=si*2.399963, spd=0.20+((si*37)%11)/38, sw=rbStill()?0:Math.sin(CONE.t*spd+ph);
   var sa=ang(ph/TAU+CONE.t*.004), sr=rad(50+sw*9.2);
   g.beginPath(); g.arc(cx+Math.cos(sa)*sr,cy+Math.sin(sa)*sr,1.9*sk,0,TAU);
   g.fillStyle=rgba(ink,.30+sw*.12); g.fill();}
@@ -144342,8 +144703,8 @@ function conePlan(){
      points of a hundred, and closer together where the gap is larger */
   SE.forEach(function(q,i){var o=q.o, dev=o.x-ref, s=clamp(Math.abs(dev)/20,0,1);
    if(s<.03)return;
-   var sg=dev>=0?1:-1, f=REDUCED?.5:(o.ph-Math.floor(o.ph)), gap=(10-6*s)*sk;
-   var br=REDUCED?1:0.82+0.18*Math.sin(TAU*CONE.t/4.2-i*0.12);
+   var sg=dev>=0?1:-1, f=rbStill()?.5:(o.ph-Math.floor(o.ph)), gap=(10-6*s)*sk;
+   var br=rbStill()?1:0.82+0.18*Math.sin(TAU*CONE.t/4.2-i*0.12);
    var s0=SC.sec[q.b], t0=s0.t0+.01, t1=s0.t1-.01;
    for(var k=0;k<5;k++){
     var pos=k+f, al=Math.pow(s,1.3)*Math.sin(Math.PI*pos/5)*.9*br; if(al<.02)continue;
@@ -144663,17 +145024,17 @@ function coneRegisters(){
  var key=(CURP.id||CURP.nm||'')+'|'+S.who, fresh=key!==RGS.who; RGS.who=key;
  var sp=[0,0,0,0,0,0,0], sn=[0,0,0,0,0,0,0], ad=RGS.ad;
  for(i=0;i<ad.length;i++){var a=ad[i], pt=leverPull(a.n.sq||0);
-  if(fresh||REDUCED)a.p=pt; else a.p+=(pt-a.p)*.08;
+  if(fresh||rbStill())a.p=pt; else a.p+=(pt-a.p)*.08;
   if(a.pb<0||Math.abs(a.p-a.pb)>.004)rgsDirs(a);
   sp[a.si]+=a.p; sn[a.si]++;}
  /* each shell's radius this frame: its tone's breath, as deep as it is clear */
  var Rt=RGS.R.map(function(R,s){
-  if(REDUCED||!sn[s])return R;
+  if(rbStill()||!sn[s])return R;
   return R*(1+.03*(1-sp[s]/sn[s])*Math.sin(TAU*CONE.t/RGS.T[s]));});
  Rt.push(1);
  /* the cut faces the viewer where the view opened, and sways about it */
  if(RGS.s0===null)RGS.s0=CONE.spin;
- var yaw=CONE.spin-RGS.s0+(REDUCED?0:.45*Math.sin(CONE.t*.21)), pit=CONE.nt;
+ var yaw=CONE.spin-RGS.s0+(rbStill()?0:.45*Math.sin(CONE.t*.21)), pit=CONE.nt;
  var cy_=Math.cos(yaw), sy_=Math.sin(yaw), cp=Math.cos(pit), spn=Math.sin(pit);
  var scB=G.sc*dpr, cxB=G.cx*dpr, cyB=G.cy*dpr;
  RGS.cam={cy:cy_,sy:sy_,cp:cp,sp:spn,sc:G.sc,cx:G.cx,cyy:G.cy,Rt:Rt};
@@ -144700,10 +145061,10 @@ function coneRegisters(){
   VA.push(RGS.on[q]?(hs<0?1:(hs===q?1.35:.35))*(1+.3*sf):0);}
  LC.push(rgsSat(hot,RGS_SAT)); DC.push(LC[7]); VA.push(1);
  var sonAddr=-1,sonA=0;
- if(!REDUCED&&SONIFY_VISUAL&&SONIFY_VISUAL.key.indexOf('address:')===0){
+ if(!rbStill()&&SONIFY_VISUAL&&SONIFY_VISUAL.key.indexOf('address:')===0){
   sonA=sonifyPulse(SONIFY_VISUAL.key);if(sonA>0)sonAddr=ad.findIndex(function(a){return 'address:'+a.n.i===SONIFY_VISUAL.key;});}
- var br=REDUCED?1:.86+.14*Math.sin(TAU*CONE.t/4.2);
- var nCore=Math.round((RGS.n-RGS.tot)*CQ*CQ), tf=REDUCED?0:CONE.t/3.6;
+ var br=rbStill()?1:.86+.14*Math.sin(TAU*CONE.t/4.2);
+ var nCore=Math.round((RGS.n-RGS.tot)*CQ*CQ), tf=rbStill()?0:CONE.t/3.6;
  /* PROJECT, and bucket by depth for the back to front pass: a counting
     sort into RGS_BIN buckets, linear in the points and no garbage */
  var n=RGS.n, X=RGS.X, Y=RGS.Y, Z=RGS.Z, K=RGS.K, BN=RGS.bin, CN=RGS.cnt;
@@ -144903,7 +145264,7 @@ function coneSonReading(h){
  return h&&h.m&&h.path==null?sonifyBand(h.m.seat,sonifyMode()):null;
 }
 function coneSonPaint(){
- if(!SONIFY_VISUAL||REDUCED||!CONE.g||!CONE.hits.length)return;
+ if(!SONIFY_VISUAL||rbStill()||!CONE.g||!CONE.hits.length)return;
  var now=performance.now();if(SONIFY_VISUAL.key.indexOf('chakra:')!==0||now>=SONIFY_VISUAL.start+SONIFY_VISUAL.duration)return;
  var g=CONE.g;g.save();g.setTransform(CONE.dpr,0,0,CONE.dpr,0,0);
  CONE.hits.forEach(function(h){if(!h.m||h.path!=null)return;
@@ -144954,21 +145315,22 @@ function coneLayout(){
 function coneTick(){
  if(!CONE.open)return;
  atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
- /* EASED, NEVER SNAPPED. Ruled. Twelve per cent of the remaining distance a
-    frame settles inside about a third of a second, which is quick, and it
-    arrives rather than stopping. The target is released once it is close
-    enough to see, and the idle drift takes over again. */
+ /* EASED, NEVER SNAPPED. Ruled. On the same spring as the Field's beads
+    (mvSpring, ui/wheel.js): it starts from rest, arrives in about 420ms by
+    time and not by frame, and lets go of the target once it is close enough
+    to see, when the idle drift takes over again. */
  /* THE REGISTERS DO NOT TURN TO AN AXIS. A shell is a whole seat, so there
     is no meridian to bring round, and a name in the rail lights its seat's
     shell instead (coneRegisters). No idle drift either: the figure sways
     about its cut in its own draw, and a drift would carry the cut away. */
  var shl=CONE.shells&&!CONE.top;
  if(shl)CONE.spinTo=null;
+ if(CONE.spinTo===null||CONE.drag)CONE.spinV=0;
+ var tn=performance.now(), tdt=Math.min(.1,(tn-(CONE.spinT||tn-16))/1000); CONE.spinT=tn;
  if(CONE.spinTo!==null&&!CONE.drag){
-  var gap=CONE.spinTo-CONE.spin;
-  if(Math.abs(gap)<0.004){CONE.spin=CONE.spinTo; CONE.spinTo=null;}
-  else CONE.spin+=gap*0.12;}
- else if(!REDUCED&&!CONE.drag&&!shl)CONE.spin+=0.0022;
+  var s=mvSpring(CONE.spin,CONE.spinV||0,CONE.spinTo,tdt); CONE.spin=s[0]; CONE.spinV=s[1];
+  if(rbStill()||(Math.abs(CONE.spinTo-CONE.spin)<0.004&&Math.abs(CONE.spinV)<0.05)){CONE.spin=CONE.spinTo; CONE.spinTo=null; CONE.spinV=0;}}
+ else if(!rbStill()&&!CONE.drag&&!shl)CONE.spin+=0.0022;
  /* from above nothing turns to the front, so the lit row is the axis a
     pointer is on, or none. Lighting the row the idle spin reached would
     walk the rail round on its own with nothing on the figure moving. The
@@ -144976,7 +145338,7 @@ function coneTick(){
  if(!CONE.climb)CONE.front=CONE.hov;
  /* the figure had a spin and no clock. Anything that has to breathe rather
     than turn needs its own time, and the band of souls at the median does. */
- if(!REDUCED)CONE.t+=1/60;
+ if(!rbStill())CONE.t+=1/60;
  coneMirStep(1/60);
  if(!CONE.drag&&!CONE.pinch)coneZoomStep();
  if(!CONE.climb)coneDraw();
@@ -156861,6 +157223,8 @@ function setTab(i){
  /* a journey or a training ends with its page (medLeave, ui/meditation.js) */
  if(S.tab===TAB.JOURNEY&&i!==TAB.JOURNEY&&typeof medLeave==='function')medLeave();
  if(S.tab===TAB.COMPASS&&i!==TAB.COMPASS&&typeof csAdvOff==='function')csAdvOff();
+ /* SeaQ's opened choices belong to the screen they were opened on */
+ if(i!==S.tab&&typeof medAudioShut==='function')medAudioShut();
  var medIn=i===TAB.JOURNEY&&S.tab!==TAB.JOURNEY;
  S.tab=i; S.pin=null;
  if(typeof tabKeep==='function')tabKeep(S.tab);
@@ -158346,6 +158710,7 @@ try{window.__at&&window.__at('ui/introaudio.js');}catch(e){}
      size(w, h, k)           canvas pixels, and the air's share of them
      quality(n)              0 full, 1 and 2 lighter
      go(t)                   how far SeaQ has travelled into its seat, 0..1
+     centre(t)               how far down the film space SeaQ stands
      counts                  what the film draws: rings, ticks, dots
      free()                  give every GL resource back
    ============================================================ */
@@ -158919,7 +159284,7 @@ let LS=null;
  function restK(t,i){return i===0?seg(t,14.72,15.18,IO):seg(t,15.03+.09*(i-1),15.45+.09*(i-1),IO)}
  function rngS(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 
- return{render:draw,overlay,size,quality:n=>{QUAL=n},go:goK,
+ return{render:draw,overlay,size,quality:n=>{QUAL=n},go:goK,centre:t=>camera(t).cy,
   counts:{rings:state(12).R7.length,ticks:TICKS.length,dots:LOGO.d.length,laws:LAWS.slice(),addresses:ADDR.slice(),stars:STARS.length,seats:COL.slice()},
   free:()=>{const x=gl.getExtension('WEBGL_lose_context');VB=null;if(x)x.loseContext()}};
 }
@@ -158945,9 +159310,23 @@ try{window.__at&&window.__at('ui/introfilm.js');}catch(e){}
      the cut       the first visit plays from INTRO_FIRST_FROM, up from
                    black, to the end: about nine seconds. play('film',0) is
                    the whole film, kept for story mode.
-     returning     a second and a half: dark, a circle of light opens from
-                   SeaQ, the night closes on it, the rings rest. The last note
-                   only if sound is already allowed, and never late.
+     returning     three seconds. 27 December, the owner: "Because it's so
+                   short, it starts where the music sounds like it's actually
+                   in mid tone, so we don't get a hook tone. It sounds like
+                   it's like cut off. So maybe we make the intro a second and a
+                   half longer." It used to start 50 ms into the third of the
+                   score's four single notes. Now it starts in the breath
+                   before the first, dark, the sound up from nothing and a
+                   point of light on SeaQ's core. Each of the four notes opens
+                   the circle one step, the edge in the colour of the seat that
+                   note belongs to: the inner rings, the outer rings, the
+                   whole dial, the whole night. Then the night closes on it and the
+                   rings rest, as before.
+                   The score only if sound is already allowed, and then the
+                   film waits on its own dark, 300 ms at most, for the score
+                   to be decoded, so both set off together. Late, it joins
+                   on the start of one of the four notes still to come, never
+                   between them, and after the fourth not at all.
      skip          the Skip control and Escape in the film; any press in the
                    short one. The app within 200ms, the sound faded.
      hand off      25 December, the owner: "That alpha dissolve is what's
@@ -158993,12 +159372,22 @@ try{window.__at&&window.__at('ui/introfilm.js');}catch(e){}
    window.ATU_INTRO is what tests/introfilm.js reads.
    ============================================================ */
 var INTRO_SEEN_KEY='source.intro.seen';
-var INTRO_END=16.33, INTRO_TUNE_FROM=13.56, INTRO_TUNE_END=15.03;
+var INTRO_END=16.33, INTRO_TUNE_FROM=12.06, INTRO_TUNE_END=15.03;
 /* the ending, all in the score's seconds. The edge sets off at INTRO_EDGE_AT
    (the short one later, after its circle of light) and is on the rim at
    INTRO_LAND; the rings rest from INTRO_REST, a chime apart */
 var INTRO_EDGE_AT=13.78, INTRO_TUNE_EDGE_AT=13.92, INTRO_LAND=14.32;
-var INTRO_OPEN=[13.56,13.92];
+/* the short one's opening. INTRO_NOTES: where the four notes start in the
+   decoded score, measured to a millisecond or two; INTRO_SEATS the seat each
+   belongs to; INTRO_STEPS the circle's radius after the breath and as it rests
+   after each of the first three, film units, each in a gap between SeaQ's
+   rings. The fourth opens the whole window by INTRO_OPENED */
+var INTRO_NOTES=[12.762,13.145,13.512,13.879], INTRO_SEATS=[2,1,3,4], INTRO_STEPS=[26,122,213,322], INTRO_OPENED=14.02;
+/* the score may come up from nothing until here, and be whole for the first
+   note. After it, only on a note: this far ahead of it, over this soft edge.
+   Where sound is allowed, the short one waits this long at most, on its own
+   dark, for the score to be decoded, so the two set off together */
+var INTRO_BREATH=12.46, INTRO_CUE_MS=300, INTRO_NOTE_LEAD=.012, INTRO_NOTE_EDGE=.01;
 /* film units: SeaQ's rim, its rings, the radii their colours sit on */
 var INTRO_R=256.9, INTRO_B=[0,53,79,105,131,157,183,209,258], INTRO_LR=[47,67,92,117,143,171,198];
 var INTRO_COL=['#EF6B63','#F0A45A','#E9CC70','#62DBAA','#62C2E4','#8398EC','#AF86E6'];
@@ -159028,8 +159417,23 @@ function introBz(x1,y1,x2,y2){ return function(x){ x=Math.max(0,Math.min(1,x)); 
  for(var k=0;k<9;k++){ var m=1-u, f=3*x1*u*m*m+3*x2*u*u*m+u*u*u-x, d=3*x1*m*m+6*(x2-x1)*u*m+3*(1-x2)*u*u; if(Math.abs(d)<1e-6)break; u=Math.max(0,Math.min(1,u-f/d)); }
  var n=1-u; return 3*y1*u*n*n+3*y2*u*u*n+u*u*u; }; }
 function introSeg(t,a,b,e){ var u=Math.max(0,Math.min(1,(t-a)/(b-a))); return e?e(u):u; }
+/* where a score that is ready at `at` may enter the short one: {wait, off,
+   fade}, or null when no note is left to enter on */
+function introEntry(at){
+ if(at<=INTRO_BREATH)return {wait:0,off:at,fade:Math.min(INTRO_FADE,INTRO_NOTES[0]-.03-at)};
+ for(var i=0;i<4;i++){ var n=INTRO_NOTES[i]-INTRO_NOTE_LEAD; if(at<n)return {wait:n-at,off:n,fade:INTRO_NOTE_EDGE}; }
+ return null; }
+/* the circle at t, film units: a step to a note, a little past its rest, then
+   drawn in to it while it waits for the next, so the next has something to
+   spring from */
+function introOpenR(t,far){
+ var R=INTRO_STEPS, r=R[0]*INTRO_SHUT(introSeg(t,INTRO_TUNE_FROM,INTRO_NOTES[0]-.15));
+ for(var i=0;i<4;i++){ var T=INTRO_NOTES[i]-.03; if(t<T)break;
+  var b=i<3?R[i+1]*1.04:far; r=R[i]+(b-R[i])*INTRO_STEP(introSeg(t,T,T+.17));
+  if(i<3)r-=(b-R[i+1])*INTRO_SHUT(introSeg(t,T+.17,INTRO_NOTES[i+1]-.03)); }
+ return r; }
 function introRing(d,A,w,tau){ return d<=0?0:A*Math.exp(-d/tau)*Math.sin(d*w); }
-var INTRO_IN=introBz(.55,0,.92,.62), INTRO_OPENS=introBz(.5,0,.75,.75), INTRO_STEP=introBz(.3,.2,.3,1.25),
+var INTRO_IN=introBz(.55,0,.92,.62), INTRO_STEP=introBz(.3,.2,.3,1.25),
     INTRO_TAIL=introBz(.5,0,.6,1), INTRO_SHUT=introBz(.5,0,.6,1);
 /* the page under the film rests: ui/srcface.js, ui/ui.js loop, and whatever
    CSS is animating. A finite animation is run to its end; an endless one is
@@ -159142,6 +159546,8 @@ function introStart(){
    var at=Math.max(from,INTRO.t);
    if(INTRO.hold===null&&!hiddenNow())at=Math.max(at,from+(performance.now()-prev)/1000);
    if(at>=buf.duration)return;
+   var E=INTRO.state==='tune'?introEntry(at):{wait:0,off:at,fade:at-from>.1?INTRO_TAP_FADE:from>0?INTRO_FADE:0};
+   if(!E)return;
    /* THE FILM TAKES THE SAME DOOR AS EVERY OTHER SOUND, 25 December: it went
       straight to the speakers at the level it was mastered at, about 15 dB
       over the loudest press in the app, and was the first thing a person
@@ -159149,9 +159555,9 @@ function introStart(){
    src=ac.createBufferSource(); gain=ac.createGain(); src.buffer=buf; src.connect(gain);
    var lv=ac.createGain(); lv.gain.value=INTRO_LEVEL; gain.connect(lv);
    lv.connect(typeof sndOut==='function'?sndOut(ac):ac.destination);
-   var f=INTRO.state!=='film'?0:at-from>.1?INTRO_TAP_FADE:from>0?INTRO_FADE:0;
-   if(f){ gain.gain.setValueAtTime(0,ac.currentTime); gain.gain.linearRampToValueAtTime(1,ac.currentTime+f); }
-   src.start(0,at); t0=ac.currentTime-at; INTRO.sound=true; INTRO.joined={at:at,t0:t0,fade:f};
+   var f=E.fade, on=ac.currentTime+E.wait;
+   if(f){ gain.gain.setValueAtTime(0,on); gain.gain.linearRampToValueAtTime(1,on+f); }
+   src.start(E.wait?on:0,E.off); t0=on-E.off; INTRO.sound=true; INTRO.joined={at:E.off,t0:t0,fade:f};
    /* the shared context's idle nap (ui/sound.js) must not fall inside the
       film; it is set again as the film's own sound runs out */
    try{ clearTimeout(SFX_NAP); sfxNapLater((buf.duration-at+5)*1000); }catch(e){} };
@@ -159191,11 +159597,14 @@ function introStart(){
   if(a<1){ vw=900; vh=900/a; oy=561-vh/2; }
   else{ vh=1080; vw=1080*a; if(vw<1350){vw=1350; vh=1350/a;} oy=540-vh/2; }
   var ox=960-vw/2, s0=w/vw, x0=(960-ox)*s0, y0=(561-oy)*s0;
+  /* the short one keeps SeaQ still in its circle: the film is still lowering
+     it from the title's place, and is done by the landing */
+  var fy=INTRO.mode==='tune'?film.centre(t):561;
   var k=film.go(t), to=k>0?dial():null, T=to||{x:x0,y:y0,r:257.5*s0,dial:false};
   if(k<=0&&t>=INTRO_EDGE_AT)T.dial=false;
   var s=s0+(T.r/257.5-s0)*k, x=x0+(T.x-x0)*k, y=y0+(T.y-y0)*k;
   INTRO.landing={x:x,y:y,r:257.5*s,dial:T.dial};
-  return {V:{ox:960-x/s,oy:561-y/s,w:w/s,h:h/s,bars:a>=1.3},to:T}; }
+  return {V:{ox:960-x/s,oy:fy-y/s,w:w/s,h:h/s,bars:a>=1.3},to:T}; }
 
  /* the cut comes up from black, over the sheet's own near black, never over
     the app, and by the film's clock. The sheet stays near black until the
@@ -159286,7 +159695,7 @@ function introStart(){
   var tune=INTRO.mode==='tune', landed=t>=INTRO_LAND&&!door()&&L.dial;
   /* the top canvas is touched only while it has something on it: clearing a
      whole window every frame is most of what a video frame costs */
-  var draws=landed||S_.clip!==null||(tune&&t<INTRO_OPEN[1])||(ft>=12.36&&ft<14.3);
+  var draws=landed||S_.clip!==null||(tune&&t<INTRO_OPENED)||(ft>=12.36&&ft<14.3);
   if(draws||inked){ g2.setTransform(1,0,0,1,0,0); g2.clearRect(0,0,fx.width,fx.height); }
   inked=draws; g2.globalCompositeOperation='source-over'; g2.globalAlpha=1;
   /* the umlaut dots going home, inside whatever is left of the film */
@@ -159294,11 +159703,16 @@ function introStart(){
    if(S_.clip!==null){ disc(g2,x*d,y*d,S_.clip*d); g2.clip(); }
    film.overlay(g2,ft,v.V,{dial:v.to.dial,fade:1}); g2.restore(); }
   g2.setTransform(d,0,0,d,0,0);
-  /* the short one: dark, and a circle of light opening from SeaQ */
-  if(tune&&t<INTRO_OPEN[1]){
-   var ro=1210*INTRO_OPENS(introSeg(t,INTRO_OPEN[0],INTRO_OPEN[1]))*s;
-   g2.fillStyle=INTRO_DARK; g2.beginPath(); g2.rect(0,0,w,h); g2.arc(x,y,ro,0,Math.PI*2,true); g2.fill('evenodd');
-   if(ro>1){ g2.strokeStyle='#D6F1FF'; g2.lineWidth=2.4*s; disc(g2,x,y,ro); g2.stroke(); } }
+  /* the short one: dark, and a circle of light opening from SeaQ, a step to a
+     note. Its edge takes the note's own colour, thick on the note, thinning */
+  if(tune&&t<INTRO_OPENED){
+   /* the film draws its rings in by .86 on the way to the seat: so does this */
+   var z=s*(1-.14*film.go(ft)), ro=introOpenR(t,1.034*Math.hypot(Math.max(x,w-x),Math.max(y,h-y))/z)*z, n=3;
+   while(n>=0&&t<INTRO_NOTES[n]-.03)n--;
+   g2.save(); if(S_.clip!==null){ disc(g2,x,y,S_.clip); g2.clip(); }
+   g2.fillStyle=INTRO_DARK; g2.beginPath(); g2.rect(0,0,w,h); g2.moveTo(x+ro,y); g2.arc(x,y,ro,0,Math.PI*2,true); g2.fill('evenodd');
+   if(ro>1){ g2.strokeStyle=n<0?'#D6F1FF':INTRO_COL[INTRO_SEATS[n]]; g2.lineWidth=(2.4+(n<0?0:7*(1-introSeg(t,INTRO_NOTES[n]-.03,INTRO_NOTES[n]+.25,INTRO_SHUT))))*s; disc(g2,x,y,ro); g2.stroke(); }
+   g2.restore(); }
   if(!landed){ if(S_.clip!==null&&!S_.gone){ g2.save(); disc(g2,x,y,S_.clip); g2.clip(); bezel(g2,t,x,y,S_.clip,s); g2.restore(); } }
   else{
    var R=S_.clip+.6*s;
@@ -159418,10 +159832,12 @@ function introStart(){
   if(p.late){ if(st==='film'&&go)sound(); return; }
   if(st==='wait'){ if(go){ if(p.skip)finish('skip'); else{ play('film',INTRO_FIRST_FROM); sound(); } } return; }
   if(st==='film'){ if(go){ if(p.skip)finish('skip'); else sound(); } return; }
-  if(st==='tune')finish('skip'); }
+  if(st==='tune'||INTRO.cue)finish('skip'); }
 
- /* the returning visitor's last big note: only where the browser already
-    allows sound with no press, and only if it can still land on its beat */
+ /* the returning visitor's four notes and the landing: only where the browser
+    already allows sound with no press, never in a page nobody is looking at,
+    and only while there is a note left to enter on. Hands back the way in when
+    the score is all that is still missing */
  function lastNote(){
   if(!soundOn())return;
   try{
@@ -159429,13 +159845,14 @@ function introStart(){
    if(mine){ var A=window.AudioContext||window.webkitAudioContext; c=new A(); }
    /* an allowed context says it is running a moment after it is made, and
       the score has to be decoded: whichever comes second brings the note */
-   var due=function(){ return INTRO.state==='tune'&&INTRO.t<INTRO_LAND-.1; };
+   var due=function(){ return INTRO.state==='tune'&&!hiddenNow()&&!!introEntry(INTRO.t); };
    var go=function(){ if(c.state!=='running'||!buf||!due()||src)return; if(mine)window.__introAC=c; sound(); };
    if(c.addEventListener)c.addEventListener('statechange',go);
    decode().then(go,function(){});
    /* never allowed: the context made for the asking is let go */
    if(mine)setTimeout(function(){ if(!src&&window.__introAC!==c&&c.state!=='closed')try{c.close();}catch(e){} },1500);
-  }catch(e){} }
+   return c.state==='running'&&!hiddenNow()?go:null;
+  }catch(e){ return null; } }
 
  /* ---- the short stills for reduced motion ---- */
  function still(){
@@ -159462,13 +159879,21 @@ function introStart(){
   if(REDU&&door()){
    try{ localStorage.setItem(INTRO_SEEN_KEY,'1'); }catch(e){}
    finish('end'); return; }
+  /* the short one starts on its own: its score is decoded while the film is
+     being built, so that it is there for the breath before the first note */
+  if(seen&&!held&&!REDU&&soundOn())decode().catch(function(){});
   film=atuIntroFilm(cv); g2=fx.getContext('2d');
   INTRO.counts=film.counts;
   cv.addEventListener('webglcontextlost',function(){ if(INTRO.state!=='done')finish('context'); });
   if(REDU){ still(); return; }
   if(seen){
    if(held){ finish('skip'); return; }
-   lastNote(); play('tune',INTRO_TUNE_FROM); return; }
+   var note=lastNote(), begin=function(){
+    if(INTRO.state!=='loading')return;
+    INTRO.cue=false; play('tune',INTRO_TUNE_FROM); if(note)note(); };
+   if(note&&!buf){ INTRO.cue=true; decode().then(begin,begin); setTimeout(begin,INTRO_CUE_MS); }
+   else begin();
+   return; }
   decode().catch(function(){});
   INTRO.state='wait'; el.setAttribute('data-state','wait');
   /* the heavy work is done before the press: one frame drawn out of sight,
@@ -163506,6 +163931,34 @@ function accDial(sec){
   h+='<g class="ac-ring" style="--d:'+(i*70)+'ms"><circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+c+'" stroke-opacity=".42"/>'
    +'<circle cx="'+(100+r*Math.cos(i*2.4-1.57)).toFixed(1)+'" cy="'+(100+r*Math.sin(i*2.4-1.57)).toFixed(1)+'" r="2.4" fill="'+c+'"/></g>';});
  return h+'<g class="ac-mid" style="color:'+seatCol(sec.b)+'" transform="translate(70 70) scale(2.5)">'+sec.ic+'</g></svg>';}
+/* A REDRAW IS NOT AN ARRIVAL, 27 December. Every press rewrites this page, so
+   the dial's rings went dark and drew again, a switch was replaced before its
+   knob could slide, and a keyboard lost its place. The rings keep their own
+   clock from the arrival (--ac-age), a switch that changed is played from
+   where it was, the focus goes back to the same control, and a new section
+   fades in. Arrival is read off the body: setTab draws this before it puts
+   the tab's class on. */
+var ACC_DRAWN={at:0,sec:''};
+function accMotionSwitch(id,was){
+ var b=$(id); if(!b||b.classList.contains('on')===was)return;
+ b.classList.toggle('on',was); void b.offsetWidth; b.classList.toggle('on',!was);}
+function accMotionHold(host){
+ var f=document.activeElement, key='', sw={};
+ if(f&&host.contains(f)){
+  key=f.id?'#'+f.id:['data-acs','data-act','data-acd','data-pfo','data-pfd'].map(function(a){
+   var v=f.getAttribute(a); return v==null?'':'['+a+'="'+v+'"]';}).join('');}
+ host.querySelectorAll('.ac-sw[id]').forEach(function(b){sw[b.id]=b.classList.contains('on');});
+ var here=document.body.classList.contains(TABEXTRA[TAB.SETTINGS].cls)&&!!host.querySelector('.ac-dial');
+ if(!here)ACC_DRAWN.at=performance.now();
+ return {key:key,sw:sw,sec:here?ACC_DRAWN.sec:''};}
+function accMotionPlay(host,was){
+ host.style.setProperty('--ac-age',Math.round(performance.now()-ACC_DRAWN.at)+'ms');
+ Object.keys(was.sw).forEach(function(id){accMotionSwitch(id,was.sw[id]);});
+ if(was.key){var f=host.querySelector(was.key); if(f)f.focus({preventScroll:true});}
+ if(was.sec&&was.sec!==ACC_OPEN&&!rbStill())
+  host.querySelectorAll('.ac-pane,.ac-mid path,.ac-mid circle,.ac-mid rect').forEach(function(e){
+   e.animate([{opacity:0},{opacity:1}],{duration:220,easing:MOTION.css.out});});
+ ACC_DRAWN.sec=ACC_OPEN;}
 /* ---------- the surface ---------- */
 function renderAccount(){
  var host=$('settings'); if(!host)return;
@@ -163547,8 +164000,10 @@ function renderAccount(){
   +'<section class="ac-pane" style="--c:'+seatCol(sec.b)+'">'
   +'<div class="ac-ph">'+esc(sec.nm)+'</div>'+body+'</section>'
   +'</div></div>';
+ var was=accMotionHold(host);
  host.innerHTML=h;
- accWire();}
+ accWire();
+ accMotionPlay(host,was);}
 function accWire(){
  var host=$('settings'); if(!host)return;
  if(ACC_OPEN==='privacy'&&typeof pracPrivacyWire==='function')pracPrivacyWire(host);
@@ -167589,6 +168044,8 @@ function pracDeskCss(){
   '.pr-row{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:6px 0;border:0;border-top:1px solid var(--edge);'
    +'background:transparent;text-align:left;font-family:var(--sans);font-size:14px;color:var(--ink);box-sizing:border-box}',
   'button.pr-row,.pr-card,.pr-slot,.pr-pick button,.pr-seg button{cursor:pointer}',
+  'button.pr-row{transition:background-color var(--t-micro) var(--ease-out)}',
+  '@media (hover:hover){button.pr-row:hover{background:var(--panel-2)}}',
   '.pr-pl{flex:1 1 auto;min-width:0}.pr-pl small{display:block;font-size:13px;color:var(--dim)}',
   '.pr-side{font-size:13px;color:var(--mid);margin:4px 0;line-height:1.5}',
   '.pr-row>.pr-side{margin-left:auto;text-align:right}.pr-right{text-align:right}',
@@ -169300,6 +169757,11 @@ function ppCss(){
   '.pp{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;',
   ' background:rgba(6,8,11,.42);opacity:0;transition:opacity var(--t-element,.2s) var(--ease-out,ease)}',
   '.pp.in{opacity:1}',
+  /* the card rises in and settles out on the release card's own move */
+  '.pp .pp-card{translate:0 12px;transition:translate var(--m-open) var(--m-ease-open)}',
+  '.pp.in .pp-card{translate:none}',
+  '.pp.out{opacity:0;pointer-events:none;transition:opacity var(--m-close) var(--m-ease-close)}',
+  '.pp.out .pp-card{translate:0 8px;transition:translate var(--m-close) var(--m-ease-close)}',
   /* white paper, a thin rounded frame, one dark round instrument with a printed
      scale, and everything on one middle line */
   '.pp-card{position:relative;box-sizing:border-box;width:min(520px,100%);max-height:100%;overflow:auto;padding:32px;display:flex;flex-direction:column;align-items:center;',
@@ -169335,8 +169797,8 @@ function ppCss(){
   '.pp-x:hover,.pp-ft button:hover{color:var(--ink)}',
   '.pp button:focus-visible,.pp-stage:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
   '@media (max-width:600px){.pp-card{padding:32px 24px}.pp-picks{gap:8px}.pp-picks button{font-size:13px}}',
-  '@media (prefers-reduced-motion:reduce){.pp{transition:none}.ppa [pathLength]{animation:none}.ppa>*,.ppa g{transition:none}}',
-  'body.rm .pp,body.quiet .pp{transition:none}body.rm .ppa [pathLength],body.quiet .ppa [pathLength]{animation:none}body.rm .ppa g,body.quiet .ppa g{transition:none}'].join('\n');
+  '@media (prefers-reduced-motion:reduce){.pp{transition:none}.pp .pp-card{transition:none;translate:none}.ppa [pathLength]{animation:none}.ppa>*,.ppa g{transition:none}}',
+  'body.rm .pp,body.quiet .pp{transition:none}body.rm .pp .pp-card,body.quiet .pp .pp-card{transition:none;translate:none}body.rm .ppa [pathLength],body.quiet .ppa [pathLength]{animation:none}body.rm .ppa g,body.quiet .ppa g{transition:none}'].join('\n');
  document.head.appendChild(s);}
 /* the card a page shows now */
 function ppCard(g){
@@ -169407,11 +169869,19 @@ function pagePopOpen(asked){
     comes down unmarked and the next visit asks again */
  PP.watch=setInterval(function(){ if(pagePopKey()!==PP.key||ppBusy())pagePopClose(false); },300);
  return true;}
+/* A card the person shut leaves the way it came. It gives up its id and its
+   presses at once, so nothing waits on the fade. A card that has to yield, to
+   SeaQ or to whatever landed under it, still goes in the same frame. */
+function ppLeave(h,shut){
+ var drop=function(){ if(h.parentNode)h.parentNode.removeChild(h); };
+ if(!shut||(typeof rbStill==='function'&&rbStill())){ drop(); return; }
+ h.removeAttribute('id'); h.setAttribute('aria-hidden','true'); h.removeAttribute('role'); h.inert=true;
+ h.classList.remove('in'); h.classList.add('out'); setTimeout(drop,220);}
 function pagePopClose(seen){
  if(!PP.open)return;
  PP.open=false; clearInterval(PP.watch);
  cancelAnimationFrame(PP.raf); PP.raf=0;
- var h=document.getElementById('pgpop'); if(h)h.parentNode.removeChild(h);
+ var h=document.getElementById('pgpop'); if(h)ppLeave(h,seen);
  if(seen)PP.mem[ppPage(PP.key)]=1;
  var back=PP.back; PP.back=null;
  if(back&&back.focus&&document.contains(back))back.focus({preventScroll:true});}
@@ -179550,8 +180020,11 @@ function sumStackHtml(r){
 function sumStackPaint(r){
  var h=document.getElementById('sumstackl'); if(!h)return;
  var html=r?sumStackHtml(r):'';
- if(html===SS_LAST&&h.innerHTML)return;
- SS_LAST=html; h.innerHTML=html;}
+ if(!(html===SS_LAST&&h.innerHTML)){SS_LAST=html; h.innerHTML=html;}
+ var fig=[];
+ [].forEach.call(h.querySelectorAll('.ss-bar'),function(row){var k=row.getAttribute('data-tip-k');
+  fig.push({k:'v:'+k,el:row.querySelector('.ss-f')},{k:'w:'+k,el:row.classList.contains('ss-fill')?row:null,p:'--v'});});
+ figMove('stack',fig);}
 /* leaving the Summary empties the bars, as it empties the page: a hidden
    surface never sits in the document asserting a stale reading */
 function sumStackClear(){
@@ -181593,7 +182066,7 @@ function loop(ts){
  atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  /* nothing is drawn under the intro film, which covers it (ui/intro.js atuRest) */
  if(window.ATU_REST){ last=ts; requestAnimationFrame(loop); return; }
- if(!REDUCED)S.t+=(last?Math.min(.05,(ts-last)/1e3):0);
+ if(!rbStill())S.t+=(last?Math.min(.05,(ts-last)/1e3):0);
  last=ts; 
  /* the bars' own motion runs here and nowhere else: nothing is written when
     none of them is moving. ui/component.js, rbTick */
@@ -181932,5 +182405,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014576105"></div>
+<div id="eof" hidden data-len="014612557"></div>
 </body></html>

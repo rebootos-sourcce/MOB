@@ -383,6 +383,11 @@ function ppCss(){
   '.pp{position:fixed;inset:0;z-index:88;display:flex;align-items:center;justify-content:center;padding:8px;box-sizing:border-box;',
   ' background:rgba(6,8,11,.42);opacity:0;transition:opacity var(--t-element,.2s) var(--ease-out,ease)}',
   '.pp.in{opacity:1}',
+  /* the card rises in and settles out on the release card's own move */
+  '.pp .pp-card{translate:0 12px;transition:translate var(--m-open) var(--m-ease-open)}',
+  '.pp.in .pp-card{translate:none}',
+  '.pp.out{opacity:0;pointer-events:none;transition:opacity var(--m-close) var(--m-ease-close)}',
+  '.pp.out .pp-card{translate:0 8px;transition:translate var(--m-close) var(--m-ease-close)}',
   /* white paper, a thin rounded frame, one dark round instrument with a printed
      scale, and everything on one middle line */
   '.pp-card{position:relative;box-sizing:border-box;width:min(520px,100%);max-height:100%;overflow:auto;padding:32px;display:flex;flex-direction:column;align-items:center;',
@@ -418,8 +423,8 @@ function ppCss(){
   '.pp-x:hover,.pp-ft button:hover{color:var(--ink)}',
   '.pp button:focus-visible,.pp-stage:focus-visible{outline:2px solid var(--ink);outline-offset:2px}',
   '@media (max-width:600px){.pp-card{padding:32px 24px}.pp-picks{gap:8px}.pp-picks button{font-size:13px}}',
-  '@media (prefers-reduced-motion:reduce){.pp{transition:none}.ppa [pathLength]{animation:none}.ppa>*,.ppa g{transition:none}}',
-  'body.rm .pp,body.quiet .pp{transition:none}body.rm .ppa [pathLength],body.quiet .ppa [pathLength]{animation:none}body.rm .ppa g,body.quiet .ppa g{transition:none}'].join('\n');
+  '@media (prefers-reduced-motion:reduce){.pp{transition:none}.pp .pp-card{transition:none;translate:none}.ppa [pathLength]{animation:none}.ppa>*,.ppa g{transition:none}}',
+  'body.rm .pp,body.quiet .pp{transition:none}body.rm .pp .pp-card,body.quiet .pp .pp-card{transition:none;translate:none}body.rm .ppa [pathLength],body.quiet .ppa [pathLength]{animation:none}body.rm .ppa g,body.quiet .ppa g{transition:none}'].join('\n');
  document.head.appendChild(s);}
 /* the card a page shows now */
 function ppCard(g){
@@ -490,11 +495,19 @@ function pagePopOpen(asked){
     comes down unmarked and the next visit asks again */
  PP.watch=setInterval(function(){ if(pagePopKey()!==PP.key||ppBusy())pagePopClose(false); },300);
  return true;}
+/* A card the person shut leaves the way it came. It gives up its id and its
+   presses at once, so nothing waits on the fade. A card that has to yield, to
+   SeaQ or to whatever landed under it, still goes in the same frame. */
+function ppLeave(h,shut){
+ var drop=function(){ if(h.parentNode)h.parentNode.removeChild(h); };
+ if(!shut||(typeof rbStill==='function'&&rbStill())){ drop(); return; }
+ h.removeAttribute('id'); h.setAttribute('aria-hidden','true'); h.removeAttribute('role'); h.inert=true;
+ h.classList.remove('in'); h.classList.add('out'); setTimeout(drop,220);}
 function pagePopClose(seen){
  if(!PP.open)return;
  PP.open=false; clearInterval(PP.watch);
  cancelAnimationFrame(PP.raf); PP.raf=0;
- var h=document.getElementById('pgpop'); if(h)h.parentNode.removeChild(h);
+ var h=document.getElementById('pgpop'); if(h)ppLeave(h,seen);
  if(seen)PP.mem[ppPage(PP.key)]=1;
  var back=PP.back; PP.back=null;
  if(back&&back.focus&&document.contains(back))back.focus({preventScroll:true});}
