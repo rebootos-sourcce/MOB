@@ -219,7 +219,7 @@ for(const [W,H] of WIDTHS){
  ok(new RegExp('You have '+GIFT+' patterns left of the '+GIFT+' you were given').test(s.card),
   tag+'the card says what is left of the gift, read off the counter: '+((s.card.match(/You have [^.]*given/)||['none'])[0]));
  ok(!!plan&&new RegExp('This release opens '+plan.lines+' of them').test(s.card),tag+'and how many of them this release opens');
- ok(/A pattern is one line you have not said before/.test(s.card),tag+'and what a pattern is, beside the word (round PO)');
+ ok(/A pattern is a reaction you keep having/.test(s.card),tag+'and what a pattern is, beside the word (round PO)');
  j=await rec();
  ok(logged(j,'story_signal_confirmed'),tag+'the yes answers are on the log as confirmed');
  ok(!!(j&&j.walk&&j.walk.step==='next'&&j.walk.text===null&&j.walk.t),tag+'the walk stands at the card before the release, holding the entry and no draft: '+J(j&&j.walk&&{s:j.walk.step,t:!!j.walk.t,x:j.walk.text}));

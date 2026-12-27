@@ -363,6 +363,7 @@ require('./intro.js').pressFilm(browser); // a page with no ?dev=1 opens on the 
   {
     const { cx, pg, errs } = await fresh(browser, 'none', 390, 844);
     await open(pg);
+    await pg.evaluate(() => setTab(TAB.FIELD));
     await commit(pg, STORY3); await settle(pg);
     let s = await state(pg);
     ok(s.line.shown && LINE_SAVE.test(s.line.text), 'a browser with no way to ask shows the line after the first story');
@@ -373,6 +374,38 @@ require('./intro.js').pressFilm(browser); // a page with no ?dev=1 opens on the 
     if (btn(s, 'Dismiss')) await pg.click('#keepx');
     s = await state(pg);
     ok(!s.line.shown, 'Dismiss takes it away');
+    ok(errs.length === 0, 'nothing threw: ' + errs.slice(0, 2).join(' | '));
+    await cx.close();
+  }
+
+  /* SeaQ'S PAGE HOLDS NO LINE, the owner: "Except for the secret panels and the
+     buttons, there's nothing else." It is owed there and said on the next page */
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    console.log('\n=== SeaQ\'s page holds no line, at ' + w + ' ===');
+    const { cx, pg, errs } = await fresh(browser, 'no', w, h);
+    await open(pg);
+    await pg.evaluate(() => { setTab(TAB.STORY); render(); });
+    await commit(pg, STORY1); await settle(pg);
+    let s = await state(pg);
+    ok(!s.line.shown, w + ': a first story on SeaQ\'s page raises no line there');
+    ok(!await pg.evaluate(() => keepSaid()), w + ': and it is not counted as said');
+    await reload(pg);
+    await pg.evaluate(() => { setTab(TAB.STORY); render(); }); await settle(pg);
+    s = await state(pg);
+    ok(!s.line.shown, w + ': nor after a reload');
+    await pg.evaluate(() => setTab(TAB.REFLECT)); await settle(pg);
+    s = await state(pg);
+    ok(s.line.shown && LINE_SAVE.test(s.line.text) && !!btn(s, 'Save as a file') && !!btn(s, 'Dismiss'),
+      w + ': it is said on the next page, the Journal, same words and both buttons, even after that reload: "' + s.line.text + '"');
+    ok(await pg.evaluate(() => keepSaid()), w + ': and is counted then');
+    await pg.evaluate(() => { STV.dash = false; setTab(TAB.STORY); render(); }); await settle(pg);
+    ok(!(await state(pg)).line.shown, w + ': back on SeaQ\'s page it is gone');
+    await pg.evaluate(() => setTab(TAB.FIELD)); await settle(pg);
+    ok((await state(pg)).line.shown, w + ': and it holds on the Field until it is answered');
+    await pg.click('#keepx'); await pg.evaluate(() => setTab(TAB.REFLECT)); await settle(pg);
+    ok(!(await state(pg)).line.shown, w + ': dismissed, it does not come back');
+    const a = await account(pg);
+    ok(LINE_SAVE.test(a.text) && !!a.save, w + ': and Account still says it with its button');
     ok(errs.length === 0, 'nothing threw: ' + errs.slice(0, 2).join(' | '));
     await cx.close();
   }
@@ -435,12 +468,14 @@ require('./intro.js').pressFilm(browser); // a page with no ?dev=1 opens on the 
     console.log('\n=== the line covers nothing: ' + size + ' ===');
     const { cx, pg, errs } = await fresh(browser, 'no', w, h);
     await open(pg);
+    await pg.evaluate(() => setTab(TAB.FIELD));
     await commit(pg, STORY1); await settle(pg, 500);
     for (const [k, nm] of TABS) {
       await pg.evaluate(k => { setTab(TAB[k]); if (k === 'SETTINGS') { ACC_OPEN = 'privacy'; renderAccount(); } render(); }, k);
       await settle(pg, 400); await calm(pg);
       const up = await lineUp(pg);
-      ok(up > 0, size + ', ' + nm + ': the line is up for this check, ' + Math.round(up) + 'px tall');
+      if (k === 'STORY') ok(up === 0, size + ', SeaQ\'s page: no line on it');
+      else ok(up > 0, size + ', ' + nm + ': the line is up for this check, ' + Math.round(up) + 'px tall');
       for (const end of [false, true]) {
         /* FIXED, pre-existing, found 19 November: html.keep-flow shortens body
            below html's own full height (ui/keep.js, reserving room for the

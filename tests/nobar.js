@@ -57,7 +57,7 @@ const floating=p=>p.evaluate(()=>[...document.querySelectorAll('body *')].filter
   await p.evaluate(()=>status('Saved.'));
   ok(await p.evaluate(()=>!document.getElementById('failmark')),'and a later save clears it');
   /* the storage line */
-  await p.evaluate(()=>{ KEEP.line=null; keepShow('save'); }); await p.waitForTimeout(300);
+  await p.evaluate(()=>{ setTab(TAB.FIELD); KEEP.line=null; keepShow('save'); }); await p.waitForTimeout(300);
   const k=await p.evaluate(()=>{const r=document.getElementById('keepline').getBoundingClientRect(); return {t:r.top,b:r.bottom,h:r.height};});
   ok(k.h>0&&k.b<h*0.5,'the storage line stands under the bar, not at the foot: '+JSON.stringify(k));
   const a2=await added(); ok(!a2.length,'and nothing floats over the foot with it up: '+JSON.stringify(a2));
