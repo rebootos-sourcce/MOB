@@ -119,8 +119,10 @@ g('FINISH · what a finished release calls');
 chain();
 let f = E.thrFinish('a', R('tchoir'), undefined, T0 + 2000, true);
 ok(f.ok && !f.trimmed && stored('tchoir').open !== false && E.thrMeasure('a', R('tchoir')).left === 4, 'with no piece named nothing is trimmed and nothing closed');
+ok(E.thrOffer('a', T0 + DAY, {}) === null, 'and it rests all the same');
 f = E.thrFinish('a', R('tchoir'), 1, T0 + 2000, true);
 ok(f.ok && f.trimmed && f.left === 3, 'with one named, that one: ' + J(f));
+ok(E.thrOffer('a', T0 + DAY, {}) === null && E.thrOffer('a', T0 + 8 * DAY, {}).row.id === 'tchoir', 'the thing just let go rests a week, then the rest of the thread is still there');
 open('tplain', 'the neighbour thing');
 ok(E.thrFinish('a', R('tplain'), undefined, T0 + 2000, true).row === true && stored('tplain').open === false, 'a thread with no pieces closes as it always did');
 

@@ -2483,7 +2483,8 @@ function srcThrKeep(list,iso){
    if(srcGone().some(function(g){return lucDenied(x.p,g);}))return;
    var it={p:srcModelStrip(x.p,who).text,l:x.l,loss:item.loss}; if(up)it.u=up;
    var a=srcThrTold(thrAddPiece(h.pid,{id:item.id,p:item.p},it,Date.now(),own));
-   /* the newest one this talk kept is what a release from this talk is about */
+   /* the newest one kept is what a release from it is about. It outlives the talk:
+      saving the story starts a fresh one before the release runs */
    if(a.ok){up=a.piece; SRC_THR.last[item.id]=a.piece;}});});
  SRC_THR.wait=[];}
 function srcThrUnwait(test){SRC_THR.wait=(SRC_THR.wait||[]).filter(function(x){return !test(x.item);});}
@@ -3175,7 +3176,7 @@ function srcFresh(){if(typeof talkrSync==='function')talkrSync(); /* what was sa
  SRC_CHAT=[];SRC_CPRESS=false;SRC_CDRAFT='';
  /* a new entry is a new conversation, so it is greeted once again and the
     short lines a press said before are free to be said */
- srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;SRC_THR.held=null;SRC_THR.told=[];SRC_THR.wait=[];SRC_THR.last={};srcVoiceReconcilePeer();}
+ srcWelcomeCut();SRC_OPENED=false;SRC_WELCOME_HEARD=false;SRC_WELCOME_ATTEMPT++;SRC_SPOKEN=[];SRC_THR.pending=null;SRC_THR.awaiting=null;SRC_THR.active='';SRC_THR.pin=null;SRC_THR.first=null;SRC_THR.shut=false;SRC_THR.held=null;SRC_THR.told=[];SRC_THR.wait=[];srcVoiceReconcilePeer();}
 /* THE BUTTON'S QUESTIONS, ONE PER DIMENSION, 20.H1. It walked four of these
    by how many times it was pressed; srcNext now picks the dimension the
    entry has not answered, in the order written in engine/sourceai.js. Each

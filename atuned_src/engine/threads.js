@@ -560,9 +560,12 @@ function thrTrim(pid,ref,i,own){
 function thrFinish(pid,ref,i,now,own){
  var r=ref?thrFind(thrState(thrReadAll(),pid),ref):null;
  if(!r||!r.pc)return thrClose(pid,ref,now,own);
- var x=thrPieceOf(r,i); if(!x||x.l===THR_LEVELS)return {ok:true,row:true,trimmed:false};
- var w=thrTrim(pid,ref,i,own);
- return w.ok?Object.assign(w,{row:true,trimmed:true}):w;}
+ var x=thrPieceOf(r,i), trim=!!x&&x.l<THR_LEVELS;
+ var w=trim?thrTrim(pid,ref,i,own):{ok:true};
+ /* and one with more on it rests, as after a not now: without this the thing
+    just let go was the next thing offered, and the answer to "what were we on" */
+ if(w.ok&&!w.complete){var z=thrRest(pid,ref,now,own); if(!z.ok)return z;}
+ return w.ok?Object.assign(w,{row:true,trimmed:trim}):w;}
 /* THE OPPOSITE OF A PIECE, the reframe, kept on their yes and on nothing else.
    said is what they answered; "not entirely" is not a yes. */
 function thrReframe(pid,ref,i,phrase,said,own){
