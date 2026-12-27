@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7483 34d3449e 2026-12-27 00:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7489 aca3da69 2026-12-27 00:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -78636,8 +78636,9 @@ function voicePaint(){
  [].forEach.call(document.querySelectorAll('#strtalk,#j3talk'),function(e){
   if((e.getAttribute('data-voice')||'')===s)return;
   if(s)e.setAttribute('data-voice',s); else e.removeAttribute('data-voice');
-  if(hover&&e.tagName==='BUTTON'){ if(s)e.title=VOICE_SAY[s];
-   else if(e.classList.contains('mute'))e.title=unpackOf('voice could not play');  /* the mark keeps its meaning */
+  /* the failure mark keeps its meaning, over whatever is being said */
+  if(hover&&e.tagName==='BUTTON'){ if(e.classList.contains('mute'))e.title=unpackOf('voice could not play');
+   else if(s)e.title=VOICE_SAY[s];
    else e.removeAttribute('title'); }});
  /* speaking is heard, so only thinking is said, and the microphone's own line
     comes back when it is over */
@@ -110564,9 +110565,9 @@ function stMic(asked){
  /* and words a reload brought back are what she raises first, aloud */
  var held=typeof hubHeldDue==='function'?hubHeldDue():'';
  if(held)stSrcSpeak(held,{rest:true,kind:'reading',onEnd:hubHeldUnheard});
- /* the first press ever on this device says the Story welcome (ppHello,
-    ui/pagepop.js): the page shows no text, so it is heard */
- else{ var hi=typeof ppHello==='function'?ppHello():''; stSrcSpeak(null,hi?{rest:true,kind:'reading',hello:hi,onPlay:ppHelloHeard}:{rest:true}); }}
+ /* one short line that ends in the question, 26 December: a nine second welcome stood here and what he
+    said over it was not filed. Its words are on the guide button (ppStorySay, ui/pagepop.js) */
+ else stSrcSpeak(null,{rest:true});}
 /* SOURCE AI GREETS OUT LOUD WHEN TALK IS PRESSED, round of 29 October, his
    words: "when I hit the talk button, I want to be greeted by the AI. So I
    need to hear the voice." The voice is ElevenLabs and there is no other
@@ -111277,7 +111278,7 @@ function stSrcSpeak(line,o){
  var mayThink=!!(peerTicket&&!o.force&&!o.rest);
  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false,'stale'); return;}
  if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false,'revoked'); return;}
- var text=String(line==null?(o.hello&&!stSafe()?o.hello:srcSayNow()):line).trim(); if(!text){ fin(false,'empty'); return; }
+ var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false,'empty'); return; }
  /* THE VOICE'S OWN LOCK, Stage 5. Every line spoken is read through the one
     check first, as talk unless the caller says it is a reading (the Insight
     well, the Summary's talk, the intro's worked example). A line that is held
@@ -112124,6 +112125,10 @@ function stOverLift(){
  var o=ST_OVER; if(!o.on)return false;
  var run=o.d?o.d.run:0;
  if(ST_REC_ON&&run>=100){stOverFile(run); return true;}
+ /* words heard under the line with a voice too quiet to cut it are still his, 26 December, unless every
+    one of them is hers coming back */
+ var said=o.heldAt>=0?overWords(o.held,o.heldAt):'';
+ if(ST_REC_ON&&said&&!earsOfLine(said,SRC_VOICE.said)){stOverFile(run); return true;}
  var dirty=o.heldAt>=0; if(dirty&&typeof talkLog==='function')talkLog('gone',{v:overWords(o.held,o.heldAt),by:'stOverLift'}); o.on=false; o.held=null; o.heldAt=-1; SRC_SPEECH_AT=0;
  if(ST_REC_ON&&dirty)stOverPause();
  return ST_REC_ON;}
@@ -112179,7 +112184,7 @@ try{window.__at&&window.__at('ui/talkover.js');}catch(e){}
    server heard others (earsEarly). OFF: every second ask is a paid model call,
    and turning it on is the owner's to say, 25 December. */
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
- gap:1100,dumb:8000,flat:8000};
+ gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
  deaf:false,ever:false,cant:'',n:null,direct:false,told:{}};
 
@@ -112459,8 +112464,8 @@ function earsTick(){
   if(lvl>(line?overBar(s.d):Math.max(OVER.min,s.d.floor*3))){R.loudAt=now-(a.length-1-i)*20; R.loud+=20;
    /* when this stretch of his talking began, across recordings */
    var q=e.n; if(q){ if(!q.first||R.loudAt-q.last>EARS.gap){q.first=R.loudAt; q.over=over;} q.last=R.loudAt; }} });
- /* a muted or wrong microphone gives nothing at all, not even a room */
- if(e.n&&e.n.quiet>=EARS.flat&&e.n.peak<0.0001&&!e.ever){e.n.quiet=0; earsTell(EARS_FLAT);}
+ /* a muted or wrong microphone gives digital zeros. A quiet room, however quiet, is not a broken one */
+ if(e.n&&e.n.quiet>=EARS.flat&&e.n.peak<1e-7&&!e.ever){e.n.quiet=0; earsTell(EARS_FLAT);}
  if(shim)earsShimTick(shim,R,now); else earsMiss(R,now,over);
  if(e.cur!==R)return;
  /* nothing in it: start again, the new one before the old one stops so no
@@ -167208,23 +167213,13 @@ function ppSay(k){
  var w=PP_WORDS[k], a=w.alt, on=a&&PP_ALT[k]&&PP_ALT[k]();
  return {nm:w.nm,kick:w.kick,why:w.why,see:w.see,pts:w.pts.map(function(p,i){return on&&a[i]?a[i]:p;})}; }
 /* STORY IS HEARD, NEVER DRAWN: "There should be no text popping up ever on this
-   page." SeaQ says its line once on this device, the first time Talk is
-   pressed (stMic, ui/storyui.js). It steps aside for a kept thread, the safety
-   line and a person who has already typed, and is marked only once it plays,
-   so a voice that failed says it on the next press. The question is added only
-   if the greeting has not asked it already. Screen guides off means none */
-function ppHello(){
- var line=PP_WORDS.story.why;
- if(!ppAuto()||!guideOn()||(typeof devGet==='function'&&devGet('storyhello')))return '';
- if(srcSpokenTo()||stSafe())return '';
- if(SRC_OPENED)return line;
- return srcThrOffer()?'':'Hey. '+line+' '+SRC_OPEN; }
-/* the circle on Story says the opening line and puts nothing on screen */
+   page." Talk opens with one short line (stMic, ui/storyui.js). The card's own
+   words are behind the guide button: the circle says them and puts nothing on
+   screen */
 function ppStorySay(){
  if(guideKey()!=='discover')return false;
- if(!stSafe())stSrcSpeak('Hey. '+PP_WORDS.story.why+' '+SRC_OPEN,{rest:true,kind:'reading',onPlay:ppHelloHeard});
+ if(!stSafe())stSrcSpeak('Hey. '+PP_WORDS.story.why+' '+SRC_OPEN,{rest:true,kind:'reading'});
  return true; }
-function ppHelloHeard(){ if(typeof devSet==='function')devSet('storyhello',1); }
 var PP_ALT={quest:function(){return ppTaken();},quickpg:function(){return !ppMicOn();},
  sum:function(){return !document.querySelector('#sumbody .fmla');},prac:function(){return plSignedIn();}};
 /* THE BANK WORD, 25 December: "that should also be added to the pop up, the
@@ -180532,5 +180527,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014461705"></div>
+<div id="eof" hidden data-len="014461331"></div>
 </body></html>
