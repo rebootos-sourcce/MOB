@@ -33,7 +33,7 @@ const read = p => p.evaluate(() => { const P = document.querySelector('.sxp-ul')
 const landed = p => p.waitForFunction(() => { const b = document.querySelector('.sxp-ul [data-sx=gone]'); return b && b.style.visibility !== 'hidden' && +b.style.opacity > .7; }, null, { timeout: 90000 });
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
   g('gold on the left, then green on the right, one after the other');
   { const p = await open(browser, 1440, 900, ['shame', 'mark:aimed']);
     await landed(p);
