@@ -10,6 +10,40 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## A visual event is what appears in SeaQ's circle or through the secret doors. Ruled 27 December.
+
+His words: "that's a good word to describe what pops up in CQ or the secret doors. Visual events." A visual event on her screen carries no words in her circle. It is a team word, used in code comments, tests and hand-backs, and is never shown to a person using the app.
+
+OVERRIDDEN in part, 27 December, after he watched the first new quest event: the green door pulled open by a thread across the page is gone. His words: "I like the animation, but it doesn't need to break the CQ area. So just have it, the animation inside CQ, have the pop open the window, and with the Windows own animation." The whole event stays inside SeaQ's circle, and the quest card then opens as a window on the pop-up card's own move.
+
+## SeaQ is sent what the name carries and the birth signs (27 December)
+
+Asked "May SeaQ be sent what your name carries and your birth signs, with a
+sentence saying so on the Privacy page?" His answer, typed: "Yes, turn it on".
+`SRC_BRIEF_WHOLE` is on. The line holds the energy of each name part and the
+sun, moon, rising and birth year, as a guess and never a reason she says. It
+holds no name, date, time or place. The Privacy page and the policy say so.
+
+## A name's root energy goes on the Summary (27 December)
+
+His words, typed: "We need to do something about that name system. For capturing
+a person's root energetics and adding that to their summary." On the page that
+reads like a newspaper: "Okay, that's where that information should go." And:
+"we need rules to get the root name energetics", "it doesn't need to be long;
+just needs to be, you know, maybe a paragraph. On each part of their name."
+
+It overrides "No etymology table". The rules are at the head of
+`engine/data/nameroots.js`: a name is read in parts, its root is the old word it
+came from, a family name built on another name is a child of it, and the root
+picks one energy that is written once, never per name. A name the table does not
+hold prints nothing and is never guessed. Nothing leaves the device.
+
+Team's picks, open to his correction: which root leads where a name has two, the
+energy each root is given, and the sentence for each place in the name. Not
+built: a person typing what their own name means. The rule for it is in
+`nameRoots` (theirs beats the table) and no field writes it yet.
+`tests/nameroot.js` holds the rules.
+
 ## A spoken quiz finisher lands on Summary. Ruled 25 December.
 
 His words: "Get your complete summary, and see what's running you." That is
@@ -1816,7 +1850,8 @@ the two routes to Expression are both kept because digit summing preserves
 value mod nine, so only the master rule can separate them. When it does, the
 parts are the reading.
 
-No etymology table. A root meaning for an arbitrary name cannot be looked up on
+OVERRIDDEN, 27 December, by "A name's root energy goes on the Summary": No
+etymology table. A root meaning for an arbitrary name cannot be looked up on
 a device that makes no outbound request, and inventing one is the kind of claim
 this instrument does not make. What a name part carries is computed, not
 remembered.
@@ -6510,3 +6545,7 @@ Team's picks, open to change:
 - Each arm point names its own nerve on hover, and its load still comes from the plexus those nerves leave.
 
 Names, charge and seat are unchanged. Rows 99 and 108 stay as ruled. `tests/movedplaces.js` holds each moved row.
+
+## The release speed: what reads 1 is the old 0.8 (27 December)
+
+His words: "set the release speed to, like, 0.8 and treat that point 0.8 as our 1... slowing down the release and the reframe just a bit... So it may add a bit more time, but that's okay." Release and reframe both run at 0.8 of the old pace when the control reads 1; 1.25 is the old 1. The control still reads 1 as normal. Nothing runs under half speed, and a morning keeps its own pace. `REL_BASE` and `relReal` in `ui/release.js`. A hundred patterns now read 12.5 minutes.

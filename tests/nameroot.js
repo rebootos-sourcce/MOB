@@ -1,0 +1,38 @@
+/* The root energy of a name (engine/nameroot.js, engine/data/nameroots.js).
+   Headless. Its rules are written over the table. */
+const E = require('../engine.js');
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) pass++; else { fail++; console.log('  FAIL ', m); } };
+const keys = E.NAME_ROOTS.map(s => s.split(/[=|]/)[0]);
+ok(new Set(keys).size === keys.length, 'no name is in the table twice: ' + keys.filter((k, i) => keys.indexOf(k) !== i));
+const bad = keys.filter(k => { const h = E.nameHit(k); return !h || !h.r || !E.NAME_ENERGY[h.e]; });
+ok(!bad.length, 'every name reaches a root and an energy that exists: ' + bad);
+ok(keys.every(k => k === E.nameKey(k)), 'every name is stored the way it is looked up');
+const words = [].concat(...Object.values(E.NAME_ENERGY), ...Object.values(E.NAME_PLACE), E.NAME_ROOTS).join(' ');
+ok(!/\u2014|\u2013|architecture|journey|vibration|destiny/i.test(words), 'plain words, no dashes');
+ok(Object.values(E.NAME_ENERGY).every(e => e.length === 3 && e.every(x => x.length > 2)), 'each energy has a name, a behavior and a cost');
+const one = (w, part) => E.nameRoot(w, part);
+ok(one('José').r === one('Joseph').r, 'accents are read');
+ok(one('O\u2019Neill').r === 'champion' && one('O\'Neill').kin && one('ONEILL').kin && one('Olena', 'first') === null, 'O in front is a child of that name');
+ok(one('McDonald').kin && one('Peterson').r === 'rock', 'Mc in front and son on the end too');
+ok(one('Mason').kin === false && one('Allison').kin === false, 'a name in its own right is read as itself');
+ok(one('constructor') === null && one('Zzyx') === null && one('') === null && one(null) === null, 'an unknown name is never guessed');
+const R = E.nameRoots({ first: 'mary ann', middle: '', last: 'McDonald-Garcia' });
+ok(R.map(x => x.nm).join('|') === 'Mary|Ann|McDonald|Garcia', 'a part of two words reads each: ' + R.map(x => x.nm).join('|'));
+ok(E.nameRoots({ first: 'Rosa', last: 'O Neill' }).map(x => x.nm).join('|') === 'Rosa|O Neill', 'O typed with a space stays with its name');
+const own = E.nameRoots({ first: 'Zzyx', last: 'Garcia', means: { first: 'river that turns.' } });
+ok(own[0].own && own[0].say.indexOf('You say it means river that turns. ') === 0, 'what the person says it means wins');
+ok(E.nameRoots({ first: 'Zzyx', last: 'Qqq' }).length === 0 && E.nameRoots(null).length === 0, 'nothing known prints nothing');
+ok(R.every(x => x.say.split(/\s+/).length <= 70), 'a paragraph and no more: ' + Math.max(...R.map(x => x.say.split(/\s+/).length)));
+const W = E.wholePerson({ who: { first: 'Rosa', last: 'Garcia', born: { date: '1985-03-14', time: '04:20', place: 'Asheville, NC' } } });
+ok(W.names.length === 2 && W.signs.sun === 'Pisces' && W.signs.animal === 'Ox', 'the whole person reads the name and the birth: ' + JSON.stringify(W));
+const none = E.wholePerson({ who: { first: '', last: '' } });
+ok(!none.names.length && !Object.keys(none.signs).length && E.srcBriefWhole(none) === null, 'nothing entered is nothing said');
+const line = E.srcBriefWhole(W);
+ok(!/Rosa|Garcia|1985|\d/.test(line.t) && /never a reason you say/.test(line.t), 'the line holds no name, no date and no figure: ' + line.t);
+const o = { first: 'Rosa', becoming: 'steady', whole: W };
+const on = E.srcPersonBrief(o, null, []);
+ok(E.SRC_BRIEF_WHOLE.on && /Pisces/.test(on.text) && !/Pisces/.test(on.sure), 'it is on, and goes as a guess');
+ok(/never carries your surname/.test(require('fs').readFileSync(__dirname + '/../funnel/privacy.html', 'utf8')), 'the Privacy page says what is sent');
+console.log('\n===== ' + pass + ' passed, ' + fail + ' failed =====');
+process.exit(fail ? 1 : 0);

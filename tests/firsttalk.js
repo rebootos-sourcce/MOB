@@ -44,11 +44,11 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   /* 25 December, "no text popping up ever" on CQ's screen: the card and its
      five round buttons went with it (hubCardPaint), so the lengths are CQ's
      own question and the answer is said or typed */
-  ok(/How long: 2, 4, 6, 8 or 10 minutes\?/.test(s.talk), 'how long is asked as five lengths in minutes: ' + JSON.stringify(s.talk.slice(-160)));
+  ok(/How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?/.test(s.talk), 'how long is asked as five lengths in minutes: ' + JSON.stringify(s.talk.slice(-160)));
   ok(await p.evaluate(() => ![...document.querySelectorAll('.hubsz, #hubyes, #hubno')].some(e => e.getClientRects().length)), 'and no button of the card stands on the CQ screen');
-  await type(p, 'two minutes');
+  await type(p, 'two and a half minutes');
   let z = await p.evaluate(() => ({ tot: RUN.qrReady && RUN.qrReady.total, going: RUN.qrReady && RUN.qrReady.going, armed: HUB.armed && HUB.armed.kind }));
-  ok(z.tot === 20 && !z.going && z.armed === 'qr', 'two minutes opens the 20 line release and waits for Start: ' + JSON.stringify(z));
+  ok(z.tot === 20 && !z.going && z.armed === 'qr', 'two and a half minutes opens the 20 line release and waits for Start: ' + JSON.stringify(z));
   await p.context().close();
 
   /* IMPRINTS AFTER A RELEASE: the lines it spoke to are marked, the others are not */

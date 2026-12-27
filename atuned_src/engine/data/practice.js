@@ -15,6 +15,10 @@ var EXPR=[
    THE PRACTICE LIBRARY. Four tracks, three tiers. Tier one is what
    a first-week person can actually do.
    ============================================================ */
+/* the track each band calls for. Here and not beside ritFor, so a quest made
+   from threads matches its practices the same way (engine/threadquest.js) */
+var TRACK4BAND={Root:'Body',Sacral:'Somatic',Solar:'Somatic',Heart:'Body',
+                Throat:'Mind','3rd Eye':'Mind',Crown:'Energy'};
 var PRACTICE=[
  {k:'escan', nm:'The Emotional Scan', track:'Somatic', min:20, tier:1,
   d:'Where the nine live in your body. The first practice in the Body Tract.',

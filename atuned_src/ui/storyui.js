@@ -2445,15 +2445,19 @@ function srcOpen(){
    already begun, or the mic has been open under twenty seconds with them
    talking (thrOffer). The line goes through srcLineOk like every line CQ
    says, and a line the check holds is simply not offered. */
-var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null,shut:false,held:null,told:[],wait:[]};
+var SRC_THR={pending:null,awaiting:null,active:'',pin:null,first:null,shut:false,held:null,told:[],wait:[],last:{}};
 /* the minutes to add to UTC for the person's own day, the one place the page
    works it out for the ledger */
 function srcThrOff(){return -new Date().getTimezoneOffset();}
 /* a ledger write that did not hold is said, never swallowed. A worked example
    and a turn with nothing to keep are not failures. */
 function srcThrTold(w){
- if(w&&!w.ok&&w.err!=='Example'&&w.err!=='Nothing'&&w.err!=='NoProfile'&&typeof status==='function')
-  status('Not saved. Your browser refused the write. Your threads are as they were.','fail');
+ if(!w||w.ok||/^(?:Example|Nothing|NoProfile|NoThread|Held)$/.test(w.err||'')||typeof status!=='function')return w;
+ /* each failure by what it was: an unreadable ledger was reported as the
+    browser refusing a write it was never asked to make */
+ status(w.err==='Broken'?'Your saved threads could not be read, so nothing was changed.'
+  :w.err==='Full'?'That thread is full. The new piece was not added.'
+  :'Not saved. Your browser refused the write. Your threads are as they were.','fail');
  return w;}
 /* NOTHING IS KEPT WITHOUT A YES, 25 December, his rule. A thread the words
    found and one the model heard wait here, in page memory, one row each; the
@@ -2462,13 +2466,26 @@ function srcThrTold(w){
    touched. */
 function srcThrWait(pid,item){
  var w=SRC_THR.wait||[], old=w.filter(function(x){return x.pid===pid&&x.item.id===item.id;})[0];
- if(old){item=Object.assign({},old.item,item,{loss:!!(old.item.loss||item.loss),k:old.item.k||item.k,w:old.item.w||item.w});}
+ if(old){item=Object.assign({},old.item,item,{loss:!!(old.item.loss||item.loss),k:old.item.k||item.k,w:old.item.w||item.w,
+   pc:(old.item.pc||[]).concat(item.pc||[])});}
  SRC_THR.wait=w.filter(function(x){return x!==old;}).concat({pid:pid,item:item});
  if(SRC_THR.told.indexOf(item.id)<0)SRC_THR.told.push(item.id);}
-/* the yes. iso is the entry the story was just saved as, so each row names it */
+/* the yes. iso is the entry the story was just saved as, so each row names it.
+   The pieces they said on the way down go in under the same yes, each pulled
+   from the one before it, names taken out and what they turned down left out. */
 function srcThrKeep(list,iso){
  (list||[]).forEach(function(h){
-  srcThrTold(thrRecord(h.pid,[Object.assign({},h.item,iso?{s:iso}:{})],{now:Date.now(),own:typeof avOwn!=='function'||avOwn()}));});
+  var own=typeof avOwn!=='function'||avOwn(), item=Object.assign({},h.item,iso?{s:iso}:{}), pc=item.pc||[], up=null; delete item.pc;
+  var w=srcThrTold(thrRecord(h.pid,[item],{now:Date.now(),own:own}));
+  if(!w||!w.ok||!pc.length)return;
+  var who=srcModelWho(CURP,authSession());
+  pc.forEach(function(x){
+   if(srcGone().some(function(g){return lucDenied(x.p,g);}))return;
+   var it={p:srcModelStrip(x.p,who).text,l:x.l,loss:item.loss}; if(up)it.u=up;
+   var a=srcThrTold(thrAddPiece(h.pid,{id:item.id,p:item.p},it,Date.now(),own));
+   /* the newest one kept is what a release from it is about. It outlives the talk:
+      saving the story starts a fresh one before the release runs */
+   if(a.ok){up=a.piece; SRC_THR.last[item.id]=a.piece;}});});
  SRC_THR.wait=[];}
 function srcThrUnwait(test){SRC_THR.wait=(SRC_THR.wait||[]).filter(function(x){return !test(x.item);});}
 /* A THREAD IS HEARD ONCE THE PERSON ANSWERS, 24 December. The ledger was written
@@ -2489,6 +2506,7 @@ function srcThrSettle(v){
  var gone=h.pid!==CURP.id||!srcThrAnswered(v);
  if(!asked&&!gone)return;
  SRC_THR.held=null; if(gone)return;
+ var said=thrSaid(v,srcCqLast()); if(said)h.item.pc=(h.item.pc||[]).concat(said);
  /* the answer may be where the loss is said, so it is read with it */
  var conv=srcConvText()+'\n'+v; try{h.item.loss=h.item.loss||!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
  if(typeof avOwn!=='function'||avOwn())srcThrWait(h.pid,h.item);}
@@ -2577,7 +2595,7 @@ function srcPluckCur(turn,model){
   out=pluckStep(st,u.t,cx);
  }catch(e){SRC_PLUCK={row:u,st:st}; return null;}
  P=SRC_PLUCK={row:u,st:out.state,cur:null,note:'',more:'',asked:null,from:out.pluck?u:P.from,active:SRC_THR.active};
- if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from,out.kept.kind);
+ if(out.kept)P.more=srcPluckKeep(out.kept.p,P.from,out.kept.kind,u.t,prev&&prev.q);
  var pk=out.pluck; if(!pk)return null; P.pick=pk.quote;
  if(!pk.sure&&model){P.note=pk.quote; return null;}
  var ctx=srcTalkCtx({kind:'friend'});
@@ -2588,13 +2606,15 @@ function srcPluckCur(turn,model){
 /* ANSWERED, SO IT WAITS FOR THE YES, under the words they said. It becomes the
    pinned one, so what follows joins it and is not a second row. Hands back the
    aim for this turn. */
-function srcPluckKeep(p,from,kind){
+function srcPluckKeep(p,from,kind,answer,asked){
  try{
   p=srcModelStrip(p,srcModelWho(CURP,authSession())).text; if(!p||p.indexOf('[')>=0)return '';
   if(typeof avOwn==='function'&&!avOwn())return 'more about '+p;
   var now=Date.now(), id='pl'+thrId(now), conv=srcConvText(), loss=false;
   try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
-  srcThrWait(CURP.id,{id:id,p:p,a:'pluck',loss:loss,k:kind}); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;
+  /* the phrase is the first piece, and what they answered is pulled from it */
+  var said=answer?thrSaid(answer,asked):null;
+  srcThrWait(CURP.id,{id:id,p:p,a:'pluck',loss:loss,k:kind,pc:[{p:p,l:thrLevel(p,'')}].concat(said||[])}); SRC_THR.pin={id:id,p:p,t:now}; SRC_THR.first=from||null;
   return 'more about '+p;
  }catch(e){return '';}}
 /* THE LEDGER, WRITTEN. Called when a turn ends with something still open: the
@@ -2622,7 +2642,8 @@ function srcThrRecord(conv,text,angle,who){
   if(!SRC_THR.pin||SRC_THR.pin.id!==pin.state.id){SRC_THR.first=typeof srcLatestUserTurn==='function'?srcLatestUserTurn():null;}
   SRC_THR.pin=pin.state;
   var loss=false; try{loss=!!srcAngleLoss(conv,parseStory(conv).hits);}catch(e){}
-  SRC_THR.held={pid:CURP.id,item:{id:pin.item.id,p:pin.item.p,a:angle,loss:loss,k:sp&&sp.kind,w:thrRole(sp)}};
+  var told=thrSaid(text,typeof srcCqLast==='function'?srcCqLast():'');
+  SRC_THR.held={pid:CURP.id,item:{id:pin.item.id,p:pin.item.p,a:angle,loss:loss,k:sp&&sp.kind,w:thrRole(sp),pc:told?[told]:[]}};
  }catch(e){}}
 /* THE STORY SO FAR FOR THE MODEL, 22 December (CQ review, step 3). The request
    carries the last SRC_TALK_RECENT_MAX messages and the server will not take
@@ -5342,6 +5363,7 @@ function srcPersonBriefNow(who,userText,story){
     as if it were one, so a release of two or more lost its names. */
  T(function(){var x=cqCard('receipts').read.releases().facts, more=x?x.names.length-3:0; if(!x)return;
   o.lastRelease=[x.when.replace(/^on /,'')].concat(x.names.slice(0,3),more>0?['and '+(HUB_NUM[more]||'several')+' more']:[]).join(', ');});
+ T(function(){if(SRC_BRIEF_WHOLE.on)o.whole=wholePerson(CURP);});
  T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
   o.practice=(k.run===1?'one day':k.run+' days')+' kept'+', today '+(k.last===k.today?'done':'not done');});
  T(function(){o.turn=firstClosed(CURP,Date.now());});
@@ -5361,7 +5383,7 @@ function srcPersonBriefNow(who,userText,story){
  T(function(){o.excerpts=srcHistoryEntries().filter(function(e){return e&&e.text&&near(e.text)&&shown(e.text);}).slice(-3).reverse().map(function(e){
   var d=new Date(e.t); return {t:e.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});});
  T(function(){if(!o.excerpts||!o.excerpts.length)o.excerpts=srcAboutNow(userText);});
- T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p)&&shown(th.p))o.thread=th.p;});
+ T(function(){var th=thrLive(CURP.id,Date.now()).filter(function(x){return !x.loss;})[0];if(th&&near(th.p)&&shown(th.p)){o.thread=th.p; o.threadLine=thrBriefLine(CURP.id,th,who,{now:Date.now(),may:shown});}});
  T(function(){var e=srcHistoryEntries(),l=e[e.length-1],best='',m=0;if(!l||!near(l.text))return;
   if(l&&l.bands)Object.keys(l.bands).forEach(function(k){if(K2BAND[k]&&own(K2BAND[k])&&l.bands[k]>m){m=l.bands[k];best=seat(K2BAND[k]);}});if(best)o.topic=best;});
  /* ONE THING PER REPLY: what the last reply used is left out, unless he said it again */
@@ -8136,7 +8158,7 @@ function stVoiceCan(){return typeof accTog==='function'&&typeof relVoiceCan==='f
 function stSoundBind(root,pre,repaint){
  var f;
  if((f=root.querySelector('#'+pre+'pace')))f.onchange=function(){
-  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*10)/10));
+  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*20)/20));
   RUN.speed=2.2/RUN.pace; this.value=RUN.pace;
   var me=this;
   ['strpace','qrpace'].forEach(function(id){var x=document.getElementById(id); if(x&&x!==me)x.value=RUN.pace;});};

@@ -55,6 +55,7 @@ var HUB_SURFACE={body:'body','body map':'body',field:'field',compass:'compass',r
  imprint:'imprints',imprints:'imprints',masks:'masks'};
 function hubNorm(text){
  var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'")
+  .replace(/(\d)[.,]5\b/g,'$1 and a half')
   .replace(/\b(what|how|who|where|that|there|it|let)'s\b/g,function(m,w){return w==='let'?'let us':w+' is';})
   .replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
  var again=true;

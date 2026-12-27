@@ -79,6 +79,8 @@ function sxGold(){
    green not yet told comes before a gold, and a green already told, only a
    ring by now, gives way to one */
 function sxWant(){
+ /* nothing walks in while a new quest's picture plays or its window stands */
+ if((typeof QSM!=='undefined'&&QSM)||(typeof QSW!=='undefined'&&QSW))return null;
  /* one already up, or already told and only a ring, stays; a new one waits for
     the calm above */
  if(!sxStory()||!questCalm()||(!sxUp()&&SX.step!=='seen'&&!sxCalm()))return null;
@@ -168,6 +170,8 @@ function sxWord(v){
  if(w)return w[1];
  return SX.m&&SX.m.quest&&SX.m.buttons.length?questSaid(t):'';}
 function sxHeard(v){
+ /* a word said over the picture goes straight to the window */
+ if(typeof QSM!=='undefined'&&QSM&&QSM.cv)questMomentSkip();
  var w=sxWord(v); if(!w)return false;
  if(w==='next')sxTurn(1); else if(/^close/.test(w))sxGone(false); else if(/back$/.test(w))sxTurn(-1);
  /* by voice a delete is asked first; a yes or a no is the hub's own */
