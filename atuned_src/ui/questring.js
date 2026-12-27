@@ -71,7 +71,9 @@ function questRingHeard(text){
   questRingEnd('Okay. It\'ll wait for you.'); return;}
  questRingSpeak('It takes about '+L.time+' minutes a day. '+L.how+'.',true);}
 function questRingAnswer(x,how){
- var r=questRight(x,how); questRingPaint(); questRingEnd(r.said);}
+ var had=questRuns(CURP).length, r=questRight(x,how); questRingPaint(); questRingEnd(r.said);
+ /* their yes, saved: the visual event, unless a release has just opened */
+ if(r.ok&&!r.opened&&how!=='delete'){var run=questRuns(CURP)[had]; if(run)questMoment(run.id);}}
 function questRingEnd(said){STK_SAY.quest='said'; stkSaySpeak(fieldSayChunks(said),false);}
 if(typeof document!=='undefined'){
  var qringCss=document.createElement('style'); qringCss.id='qring-css';
