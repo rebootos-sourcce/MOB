@@ -10,6 +10,10 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## A visual event is what appears in SeaQ's circle or through the secret doors. Ruled 27 December.
+
+His words: "that's a good word to describe what pops up in CQ or the secret doors. Visual events." A visual event on her screen carries no words in her circle. It is a team word, used in code comments, tests and hand-backs, and is never shown to a person using the app.
+
 ## SeaQ is sent what the name carries and the birth signs (27 December)
 
 Asked "May SeaQ be sent what your name carries and your birth signs, with a

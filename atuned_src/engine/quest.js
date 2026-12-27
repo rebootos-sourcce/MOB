@@ -322,6 +322,8 @@ function questOffer(p,q,o){
   ||(o.after&&r.steps.some(function(s){return s.act==='offered'&&s.after&&s.after.on===o.after.on&&s.after.id===o.after.id;}));})[0];
  if(open)return questSame(p,open);
  var step={id:'offered', at:qsIso(o.now), act:'offered', by:o.by}; if(o.after)step.after={on:String(o.after.on), id:String(o.after.id)};
+ /* the threads a quest was made from (engine/threadquest.js) */
+ if(o.th)step.th=qsCopy(o.th);
  var run={id:d.id+'.'+(mine.length+1), q:d.id, qv:d.v, by:o.by, steps:[step]}; if(own)run.def=qsCopy(d);
  return questWrite(qsP(p),run,step);}
 /* THE PERSON'S YES, at the level they picked. One main quest at a time and one
@@ -500,11 +502,11 @@ function questWith(p,P){return Object.assign({},p,{practice:P});}
 /* the person's yes to a quest: offered, by whoever put it to them, and taken */
 function questTake(p,q,level,o){
  o=o||{};
- var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
+ var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after, th:o.th}); if(!f.ok)return f;
  return questAccept(questWith(p,f.practice),f.run,{by:o.by, now:o.now, level:level, start:o.start, w0:o.w0});}
 function questTurnDown(p,q,o){
  o=o||{};
- var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
+ var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after, th:o.th}); if(!f.ok)return f;
  return questDecline(questWith(p,f.practice),f.run,{by:o.by, now:o.now, gone:o.gone});}
 /* A PRACTICE THE PERSON SAYS THEY DID. It is written as the person's own
    evidence and then named by the quest, the way any other record is. A
@@ -549,9 +551,9 @@ function questRead(p,run,o){
  var d=questRunDef(run); if(!d||!questShows(d))return null;
  var s=questState(run), L=questLevelOf(d,s.level), days=questDays(p,run,o.now), today=pracDay(o.now||Date.now());
  var kept=days.indexOf(today)>=0, ix=prIndex(p.practice), e=ix.protocols[questPlanId(run.id)];
- var steps=function(v){return v?v.steps.step_ids.map(function(i){var x=ix.protocol_steps[i];
+ var steps=function(v){return v?threadQuestDone(p,run,s,v.steps.step_ids.map(function(i){var x=ix.protocol_steps[i];
   return {id:x.id, type:x.type, k:questStepKind(x.type), say:x.instruction, practice:x.practice||null,
-   done:s.refs.some(function(r){return (x.type==='release'?r.kind==='release':r.id===questPressId(today,x.id))&&questRef(p,r,r.on).day===today;})};}):[];};
+   done:s.refs.some(function(r){return (x.type==='release'?r.kind==='release':r.id===questPressId(today,x.id))&&questRef(p,r,r.on).day===today;})};})):[];};
  return {run:run.id, id:d.id, v:d.v, kind:d.kind, placeholder:d.placeholder===true, title:d.title, intention:d.intention,
   duration:d.days, level:s.level, time:L?L.time:null, how:L?L.how:null, status:s.status,
   arch:questKeepOf(d.arch,s).map(function(a){return {id:a, nm:questArchNm(a)};}), pats:questKeepOf(d.pats,s).map(questPat),
@@ -599,7 +601,7 @@ function questUnder(g,key){
 function questArchWon(p){
  var by={};
  questRuns(p).forEach(function(run){
-  var d=questRunDef(run), s=questState(run); if(!d||!questShows(d)||d.kind!=='main'||s.status!=='completed')return;
+  var d=questRunDef(run), s=questState(run); if(!d||!questShows(d)||d.kind!=='main'||s.status!=='completed'||threadQuestIs(d))return;
   var q={run:run.id, title:d.title, at:s.endedAt, kept:questDays(p,run).length, lived:s.embodiment==='confirmed'};
   questKeepOf(d.arch,s).forEach(function(a){(by[a]=by[a]||[]).push(q);});});
  return CODE_ARCH.filter(function(r){return by[r[0]];}).map(function(r){
