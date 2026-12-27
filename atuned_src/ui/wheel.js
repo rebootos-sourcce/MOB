@@ -81,9 +81,9 @@ function drawAura(r){
     to twelve steps a second as before, so the signature still holds the paint
     between steps, and pinned under reduced motion, so it paints once. */
  const rate=.09*(.6+1.8*dens), swing=.03+.06*dens;
- if(ph.at===null||REDUCED)ph.at=S.t;
+ if(ph.at===null||rbStill())ph.at=S.t;
  ph.v+=Math.max(0,S.t-ph.at)*rate; ph.at=S.t;
- const t=REDUCED?0:Math.round(ph.v*12)/12;
+ const t=rbStill()?0:Math.round(ph.v*12)/12;
  const op=((LIGHT()?.16:.15)+r.radiance*.24).toFixed(2);
  const gc=auraHue(r);
  const sig=[w,h,op,reach.toFixed(3),dens.toFixed(3),r.benign?1:0,r.darkB,
@@ -392,7 +392,7 @@ function coreFeather(a,len,wid,col,al){
 function coreInside(r,cr0){
  var a0=coreLayerA(0), a1=coreLayerA(1), a2=coreLayerA(2);
  if(a0+a1+a2<=0)return;
- var spin=REDUCED?0:S.t*0.05;
+ var spin=rbStill()?0:S.t*0.05;
  g.save();
  g.beginPath(); g.arc(CX,CY,cr0*0.985,0,TAU); g.clip();
  /* THE SCALE, SO A LENGTH CAN BE READ. Every feather runs from the centre out
@@ -422,7 +422,7 @@ function coreInside(r,cr0){
   coreFeather(i/3*TAU-Math.PI/2+FEATH.triadPh+spin*0.3, cr0*FEATH.reach*x[0], cr0*FEATH.triad, bc(x[1]), a0*0.95);});
  g.restore();}
 function solCore(r,base){
- const coh=r.CQ/100, breathe=REDUCED?0:Math.sin(S.t*1.4)*.05;
+ const coh=r.CQ/100, breathe=rbStill()?0:Math.sin(S.t*1.4)*.05;
  /* below the median the soul shrinks. above it, it grows. 50 is neutral. */
  var sz = coh<0.5 ? lerp(0.34,0.72,coh/0.5) : lerp(0.72,1.06,(coh-0.5)/0.5);
  var open=coreOpen();
@@ -814,7 +814,7 @@ function effView(){return layNeeds(layVisible());}
 const LAY_OUT=220, LAY_SWEEP=420;
 var LAYF={}, LAYF_LAST=0, LAY_GEST=0, LGEO={v:null,from:0,to:0,t0:0};
 function layGesture(){LAY_GEST=performance.now();}
-function layMoving(now){return !REDUCED&&(now-LAY_GEST)<600;}
+function layMoving(now){return !rbStill()&&(now-LAY_GEST)<600;}
 /* one reading per layer per frame: v is how present it is, sw how far round
    its arrival has swept, both 0 to 1 */
 function layFade(V){
@@ -835,7 +835,7 @@ function layFade(V){
 /* the geometry's own travel, the effective depth as a real number between the
    four the arrays are written for */
 function lGeo(L){var now=performance.now();
- if(LGEO.v===null||REDUCED||(now-LAYF_LAST)>250){LGEO={v:L,from:L,to:L,t0:now};return L;}
+ if(LGEO.v===null||rbStill()||(now-LAYF_LAST)>250){LGEO={v:L,from:L,to:L,t0:now};return L;}
  if(LGEO.to!==L){if(!layMoving(now)){LGEO={v:L,from:L,to:L,t0:now};return L;}
   LGEO.from=LGEO.v;LGEO.to=L;LGEO.t0=now;}
  var k=Math.min(1,(now-LGEO.t0)/ENTER_SPAN);
@@ -950,7 +950,7 @@ function enterStart(){
  ENTER_SEEN=true;
  /* null means never run, zero means run and finished. Both answer 1 from
     enterA, and only one of them is worth starting a clock for. */
- ENTER_T0=REDUCED?0:performance.now();}
+ ENTER_T0=rbStill()?0:performance.now();}
 function enterOver(){
  return ENTER_T0===null||ENTER_T0===0||(performance.now()-ENTER_T0)>ENTER_TOTAL;}
 /* how far into its own arrival one part is, 0 to 1, eased out so everything
@@ -1026,7 +1026,7 @@ function pulseRate(r){
    dashes read it too (ui/avstagefx.js), so the two pages move in one hand */
 function pulseSpeed(t){return 16+68*Math.sqrt(t);}
 function pulses(list,r){
- if(REDUCED||!list.length)return;
+ if(rbStill()||!list.length)return;
  var step=(PUL_LAST===null||S.t<PUL_LAST)?0:(S.t-PUL_LAST);
  PUL_LAST=S.t; PUL_CLK+=step*pulseRate(r);
  g.save(); g.lineCap='round';
@@ -1149,7 +1149,7 @@ function fringeStep(dt){
  for(i=0;i<N;i++){n=W[i];
   var v=+n.disp||0, tt=frStress(v);
   if(n.frT===undefined){n.frT=tt;n.frTv=0;n.frB=0;n.frBv=0;n.frPh=0;n.frPv=v;}
-  if(REDUCED){n.frT=tt;n.frTv=0;}
+  if(rbStill()){n.frT=tt;n.frTv=0;}
   else{
    if(n.frPv<=RUNHOT_AT&&v>RUNHOT_AT)n.frTv-=1.4;
    var sub=Math.max(1,Math.ceil(dt/(1/120))), sd=dt/sub;
@@ -1164,7 +1164,7 @@ function fringeStep(dt){
   dir=clamp(dir,-1.4,1.4);
   n.frDef=clamp(FR_REST*n.frStr+dir,-1.4,1.4);
   var tgt=n.frDef*U*FR_BEND; n.frTgt=tgt;
-  if(REDUCED){n.frB=tgt;n.frBv=0;}
+  if(rbStill()){n.frB=tgt;n.frBv=0;}
   else{var sub2=Math.max(1,Math.ceil(dt/(1/120))), sd2=dt/sub2;
    for(var s2=0;s2<sub2;s2++){var a2=196*(tgt-n.frB)-2*0.42*14*n.frBv;n.frBv+=a2*sd2;n.frB+=n.frBv*sd2;}
    /* the fringes travel with the direction only: a steady load stands */
@@ -1173,12 +1173,12 @@ function fringeStep(dt){
    round the ring. Under the addresses, so every word and bar reads over them. */
 function fringeDraw(shell){
  var N=W.length, z=S.zoom||1, sk=clamp((U/z)/440,0.5,1.2)*clamp(Math.sqrt(z),1,2.2);
- var t=REDUCED?0:S.t, lt=LIGHT(), half=TAU/N/2+0.002, fn=fetA(1);
+ var t=rbStill()?0:S.t, lt=LIGHT(), half=TAU/N/2+0.002, fn=fetA(1);
  g.save(); g.lineCap='butt';
  for(var i=0;i<N;i++){var n=W[i];
   if(!(n.frStr>=0.03)||enterSeat(n.b)<1)continue;
-  var gap=(10-6*n.frStr)*sk, f=REDUCED?0.5:(n.frPh-Math.floor(n.frPh));
-  var br=REDUCED?1:0.82+0.18*Math.sin(TAU*t/4.2-n.i*0.12);
+  var gap=(10-6*n.frStr)*sk, f=rbStill()?0.5:(n.frPh-Math.floor(n.frPh));
+  var br=rbStill()?1:0.82+0.18*Math.sin(TAU*t/4.2-n.i*0.12);
   /* past the held bar the fetter layer grows out of the ring, so the bands
      start where it ends rather than under it */
   var hb=(n.disp>=4)?fn*clamp(n.disp/10,0,1)*U*.075:0;
@@ -1388,7 +1388,7 @@ function drawWheel0(r,L){
      amplitude named above; 0.021 is seven tenths of it, the shape and the
      two frequencies untouched. */
   const jitOff=(x0,y0,k)=>{
-   if(REDUCED||!k||k<=JIT_AT)return null;
+   if(rbStill()||!k||k<=JIT_AT)return null;
    var s=(k-JIT_AT)/(1-JIT_AT), amp=U*0.00735*s;
    var ph=(((x0*12.9898+y0*78.233)%1)+1)%1*TAU;
    return [Math.sin(S.t*TAU*9+ph)*amp,Math.sin(S.t*TAU*11+ph*1.7)*amp];};
@@ -1806,9 +1806,17 @@ function drawWheel0(r,L){
    same thing more cheaply. With motion on, the breathing is the point and
    every frame is drawn as before. */
 var DRAW_SIG=null;
-var DISP_T=null, DISP_RATE=-Math.log(.86)*60;
+var DISP_T=null;
+/* A SPRING, SO A CHANGE STARTS FROM REST. The ease before it covered a fixed
+   share of what was left, fastest on its first frame, which is an ease out with
+   no ease in. Stiffness 200, damping 28: critically damped, no ring, lands in
+   about 420ms. Stepped by time, never by frame, so 60 and 120Hz agree. */
+function mvSpring(x,v,to,dt){
+ for(var left=dt;left>1e-9;left-=1/120){var h=Math.min(left,1/120); v+=(200*(to-x)-28*v)*h; x+=v*h;}
+ if(Math.abs(to-x)<.002&&Math.abs(v)<.02){x=to;v=0;}
+ return [x,v];}
 function drawSig(r){
- if(!REDUCED) return null;                 /* animating, always draw */
+ if(!rbStill()) return null;                 /* animating, always draw */
  var d=0; for(var i=0;i<W.length;i++)d+=W[i].sq;
  /* effView, not S.view: the cache has to miss when zoom resolves a layer */
  /* and the layer set, because two sets can need the same room: Blueprint with
@@ -1823,21 +1831,14 @@ function drawSolid(r){
  try{drawWheel(r,effView());}
  finally{INK_SOLID=false; FIELD_PAINT=false;}}
 function draw(r){
- /* The ease used to be a flat .14 of the remaining distance per frame, which
-    makes the settle a function of the display and not of the design. On the
-    120Hz panel the bead arrived in half the time it takes on the 60Hz one,
-    and on a loaded frame it crawled. Same curve, driven by elapsed time: the
-    retention is .86 per frame at 60Hz, so the rate is -ln(.86)*60, about 9.05
-    per second, and the per frame fraction is 1-e^(-rate*dt). At exactly 60Hz
-    this is .14 again, so nothing about the look moves.
-
-    dt is clamped at 100ms. A tab that was hidden for a minute reports one
+ /* dt is clamped at 100ms. A tab that was hidden for a minute reports one
     enormous frame, and without the clamp every bead would snap to its target
     in a single step, which is the jump the easing exists to prevent. */
  var t=performance.now(), dt=(DISP_T===null?1/60:(t-DISP_T)/1000);
  DISP_T=t; if(dt>.1)dt=.1; if(!(dt>0))dt=1/60;
- var k=1-Math.exp(-DISP_RATE*dt);
- W.forEach(n=>{n.disp=(n.disp===undefined?n.sq:(REDUCED?n.sq:n.disp+(n.sq-n.disp)*k));});
+ var still=rbStill();
+ W.forEach(n=>{if(n.disp===undefined||still){n.disp=n.sq;n.dv=0;return;}
+  var s=mvSpring(n.disp,n.dv||0,n.sq,dt); n.disp=s[0]; n.dv=s[1];});
  fringeStep(dt);
  var sig=drawSig(r);
  if(sig!==null&&sig===DRAW_SIG) return;    /* nothing moved and nothing will */

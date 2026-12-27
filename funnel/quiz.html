@@ -272,32 +272,32 @@ body{font-weight:450}
 #qz3 .intro-top{text-align:left;justify-content:flex-start}
 }
 /* ONE SEAT FOR HER, 27 December: her circle holds one place on every
-   question, every example clip, the pause and the ending. Every one of those
-   panes starts from the top and opens with the same square the numbers stand
-   round, so a longer question or a late button moves only what is under her.
-   Ready glides her there once (boot, below). */
+   question, the pause and the ending. Every one of those panes starts from the
+   top and opens with the same square the numbers stand round, so a longer
+   question or a late button moves only what is under her. Ready glides her
+   there once (boot, below). An example clip stands alone in the middle: she
+   fades out where she is, and fades back in the same place after it. */
 #qz3{--qz3-d:min(480px,calc(100vw - 48px),52vh)}
 .qz3-dial{width:var(--qz3-d)}
 .qz3-seat{margin-bottom:calc(var(--qz3-d) * -.175)}
-#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-show:not([hidden]),#qz3-end:not([hidden]){justify-content:flex-start}
+#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){justify-content:flex-start}
 @media (min-width:900px){
-#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-show:not([hidden]),#qz3-end:not([hidden]){padding-top:max(16px,calc(50vh - var(--qz3-d) / 2 - 130px))}
+#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){padding-top:max(16px,calc(50vh - var(--qz3-d) / 2 - 130px))}
 #qz3-end:not([hidden]){gap:16px}
-#qz3-showbox video,#qz3-showbox img{max-height:max(260px,calc(100vh - var(--qz3-d) - 120px))}
-}
-@media (min-width:1200px){
-/* room beside her: the clip stands to the right at its own size */
-#qz3-show:not([hidden]){position:relative}
-#qz3-showbox{position:absolute;right:var(--gut);top:50%;transform:translateY(-50%);width:min(460px,calc(50vw - var(--qz3-d) / 2 - var(--gut) - 24px))}
-#qz3-showbox video,#qz3-showbox img{width:100%;max-height:none}
-#qz3-show .qz3-ctl{margin-top:calc(var(--qz3-d) * .175 + 24px)}
 }
 @media (max-width:899px){
-#qz3-end:not([hidden]),#qz3-show:not([hidden]){gap:14px}
-#qz3-showbox video,#qz3-showbox img{max-height:max(240px,calc(100svh - 170px - var(--qz3-d) * .825))}
+#qz3-end:not([hidden]){gap:14px}
 /* the tallest question's height, so the two buttons under it hold still too */
 .qz3-q{min-height:150px}
 }
+/* THE CLIP, ONE LINE DOWN THE MIDDLE, 27 December, his words: "I like
+   symmetry". The clip, the words in it and each button share the page's center
+   line, with the same space above as below. */
+#qz3-show:not([hidden]){position:fixed;inset:0;min-height:0;box-sizing:border-box;justify-content:center;align-items:center;gap:24px;padding:12px 24px}
+#qz3-show .qz3-ctl{display:flex;flex-direction:column;align-items:center;gap:12px}
+/* four round corners: its caption strip is white on a white page, so a hair
+   line draws the edge */
+#qz3-showbox video,#qz3-showbox img{border-radius:12px;box-shadow:0 0 0 1px var(--edge-2)}
 #qz3-account{animation:qz3In .22s cubic-bezier(.22,1,.36,1)}
 @keyframes qz3In{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#qz3-account{animation:none}}
@@ -342,7 +342,6 @@ body{font-weight:450}
   <button class="btn primary" id="qz3-resume" type="button">Continue</button>
  </div>
  <div id="qz3-show" class="qz3-pane" hidden>
-  <div class="qz3-dial qz3-seat"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
   <div id="qz3-showbox"></div>
   <div class="qz3-ctl">
    <button class="btn" id="qz3-skip" type="button">Skip</button>
@@ -496,9 +495,20 @@ body{font-weight:450}
   else (function step(){ if(lock!==me)return; var t=(performance.now()-me.t0)/1000; if(t>=LOCK_END){ lockOff(); return; } seek(t); me.raf=requestAnimationFrame(step); })();
   return true; }
  var chimes=0;
- function show(pane){ if(pane!=='ask')lockOff(); var was=st.on; st.on=pane; ['open','ask','pause','show','safe','end'].forEach(function(p){ $('qz3-'+p).hidden=(p!==pane); }); face(pane);
-  /* the words and the controls arrive; her circle does not fade or move */
-  if(was!==pane&&pane!=='safe')[].forEach.call($('qz3-'+pane).children,function(e){ if(!e.classList.contains('qz3-dial'))comeIn(e); }); }
+ var leaving=null;
+ function show(pane){ if(pane!=='ask')lockOff(); var was=st.on; st.on=pane;
+  if(leaving){ leaving.onfinish=null; leaving.cancel(); leaving=null; }
+  var swap=function(){ ['open','ask','pause','show','safe','end'].forEach(function(p){ $('qz3-'+p).hidden=(p!==st.on); });
+   /* the words and the controls arrive. Her circle does not fade or move,
+      except back from a clip */
+   if(was!==pane&&pane!=='safe')[].forEach.call($('qz3-'+pane).children,function(e){ if(was==='show'||!e.classList.contains('qz3-dial'))comeIn(e); }); };
+  face(pane);
+  /* to a clip: she and the numbers fade out where they stand, then it arrives */
+  var ask=$('qz3-ask');
+  if(pane==='show'&&!ask.hidden&&ask.animate&&!calm()){
+   leaving=ask.animate([{opacity:1},{opacity:0}],{duration:220,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+   leaving.onfinish=function(){ swap(); leaving.cancel(); leaving=null; }; }
+  else swap(); }
  function comeIn(e){ if(e.animate&&!calm())e.animate([{opacity:0},{opacity:1}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'}); }
  /* Ready: she goes from where she greeted to her seat, once */
  function glide(from){ var f=$('qz3-'+st.on).querySelector('.qz3-face'); if(!f||!f.animate||calm()||!from.width)return;
