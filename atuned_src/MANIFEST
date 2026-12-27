@@ -143,6 +143,8 @@ engine/relex.js
 engine/cqplug.js
 engine/srclucid.js
 engine/cqsubject.js
+engine/cqdrift.js
+engine/cqbeat.js
 engine/cqflow.js
 engine/hubintent.js
 engine/cqname.js

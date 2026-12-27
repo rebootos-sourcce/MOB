@@ -50,7 +50,10 @@ const booted = async p => {
 /* TODAY'S WORDS, 26 and 27 December: with no written reply she says the whole sentence and then asks one open
    thing, so what was held as the line is held as the sentence word for word, with one of these behind it */
 const OPEN_QS = ['What happened next?', 'What was that like?', 'What stays with you about it?', 'What was going on just before?',
-  'How was it afterwards?', 'What made today the day?', 'What was on your mind then?', 'How do you feel about it now?'];
+  'How was it afterwards?', 'What made today the day?', 'What was on your mind then?', 'How do you feel about it now?',
+  'What did it cost you?', 'What did you want instead?', 'Where did that one start?', 'What did you do with it?', 'Who pays for that?', 'What got in the way?', 'What is that protecting?',
+  'What does leaving it give you?', 'Who put that one there?', 'What would be there if you had?', 'What is that for?', 'Who was that for?', 'Where did you learn that?', 'What were you keeping safe?',
+  'Is that how you meant it to go?', 'What did you need then?'];
 const asksOne = (line, want) => String(line).indexOf(want + ' ') === 0 && OPEN_QS.indexOf(String(line).slice(want.length + 1)) >= 0;
 /* or the sentence alone, where no question belongs */
 const says = (line, want) => line === want || asksOne(line, want);

@@ -63,7 +63,7 @@ function srcModelAct(o){
 /* the longest window a v2 call carries, mirrored against the server's own
    TALK_RECENT_MAX (reboot-os src/talk.js) so a longer window is trimmed on
    the device rather than refused by the server after it was already built */
-var SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1', SRC_TALK_CLAIMS_REVISION='conversation-claims-1', SRC_TALK_WANTS_REVISION='talk-wants-1';
+var SRC_TALK_WINDOW_MAX=60, SRC_TALK_RECENT_MAX=8, SRC_TALK_RECOVERY_REVISION='conversation-recovery-1', SRC_TALK_CLAIMS_REVISION='conversation-claims-1', SRC_TALK_WANTS_REVISION='talk-wants-1';
 /* one SRC_CHAT row, reduced and already redacted. 'me' row (a person's own
    turn, storyui.js's own naming) becomes speaker 'them': from the model's
    side, the person speaking is always "they". A 'src' row (Source AI's own
@@ -121,7 +121,8 @@ function srcDoneClaim(line){
    Preserve real repeated utterances by matching the current row by identity,
    not by string. Scan a bounded window and do not cross the subject boundary. */
 function srcTalkRecent(chat,cur,who,max,current,from,recovery){
- max=typeof max==='number'&&max>=0?Math.min(SRC_TALK_RECENT_MAX,Math.floor(max)):SRC_TALK_RECENT_MAX;
+ /* more than 8 only when the server said it takes them (recentMax), so an older server is sent what it always was */
+ max=typeof max==='number'&&max>=0?Math.min(SRC_TALK_WINDOW_MAX,Math.floor(max)):SRC_TALK_RECENT_MAX;
  if(!max||!Array.isArray(chat))return [];
  var upto=chat.indexOf(cur);
  if(upto<0)return [];
@@ -130,7 +131,7 @@ function srcTalkRecent(chat,cur,who,max,current,from,recovery){
  if(i<0||i>=upto||chat[i].w!=='me')return [];
  if(typeof from==='number'&&from>0&&typeof chat[i].a==='number'&&chat[i].a<=from)return [];
  var out=[], boundary=typeof from==='number'&&from>0?from:null, pending=[];
- for(var k=i-1;k>=0&&i-k<=SRC_TALK_RECENT_MAX*4;k--){
+ for(var k=i-1;k>=0&&i-k<=max*4;k--){
   var r=chat[k]; if(!r)continue;
   if(r.w==='me'&&r.mis){pending=[];continue;}
   if(r.w==='me'){

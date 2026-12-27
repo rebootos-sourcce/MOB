@@ -1695,7 +1695,8 @@ function authTalkState(){
    /* the reply may name what the person asked for, 24 December (CQ design D2).
       Only a server that says so is sent the names. */
    wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION,
-   catchReady:b.catchRevision===CATCH_REVISION};
+   catchReady:b.catchRevision===CATCH_REVISION,
+   recentMax:typeof b.recentMax==='number'&&b.recentMax>8?Math.floor(b.recentMax):0};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?

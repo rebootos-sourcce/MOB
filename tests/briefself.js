@@ -1,0 +1,26 @@
+// THEIR BOUNDARIES, SABOTEURS AND ARCHETYPE IN THE NOTES (srcBriefSelf), shipped dark. Headless, on engine.js.
+const path=require('path'); const E=require(path.join(__dirname,'..','engine.js'));
+let bad=0,n=0; const ok=(c,m)=>{n++; if(!c){bad++; console.log('FAIL '+m);}};
+const self={bounds:{family:['No calls after nine','I do not lend money to family'],coworkers:['Weekends are mine']},sabSaid:['Pleaser','Perfectionist','Judge'],sabRead:['Avoider'],archYes:['Sage'],archRead:['Warrior'],archNo:false};
+const brief=(said,x)=>E.srcPersonBrief({cq:61,self:x||self,said:said},'',[]);
+ok(E.SRC_BRIEF_SELF.on===false,'it ships off');
+ok(!/boundary|Saboteurs|Archetype/.test(brief('why do I always say yes to my mum?').text),'off, nothing of it goes');
+E.SRC_BRIEF_SELF.on=true;
+let b=brief('why do I always say yes to my mum?').text;
+ok(/From their record:.*boundary for family: \u201cNo calls after nine\u201d/.test(b),'the boundary for who they name: '+b);
+ok(!/Weekends are mine/.test(b),'no other side');
+ok(/Saboteurs they ticked as sounding like them: Pleaser and Perfectionist\./.test(b),'two ticked saboteurs');
+ok(!/Avoider/.test(b),'a reading does not go beside what they ticked');
+b=brief('I keep doing this',Object.assign({},self,{sabSaid:[]})).text;
+ok(/Guesses, not confirmed:.*A saboteur the app reads: Avoider\./.test(b),'an unticked one is a guess: '+b);
+ok(/Archetypes they said fit them: Sage\./.test(brief('tell me about me').text),'a confirmed archetype');
+ok(/Guesses, not confirmed:.*archetype the app reads: Warrior/.test(brief('who am I?',Object.assign({},self,{archYes:[]})).text),'a read archetype is a guess');
+ok(!/rchetype/.test(brief('who am I?',Object.assign({},self,{archNo:true})).text),'turned down never goes');
+ok(!/boundary|Saboteurs|Archetype/.test(brief('I went to the shop').text),'a turn about none of it sends none of it');
+const long={bounds:{family:['x'.repeat(190),'y'.repeat(190)]},sabSaid:['Hyper-Achiever','Hyper-Rational'],archYes:['Sage','Warrior'],sabRead:[],archRead:[]};
+const r=brief('why do I always do this about me and my mum',long);
+const extra=r.parts.filter(p=>['bound','sab','sabg','arch','archg'].includes(p.k)).reduce((a,p)=>a+p.t.length,0);
+ok(extra>0&&extra<=300,'within the cap: '+extra);
+ok(r.text.length<=1400,'the whole note stays bounded: '+r.text.length);
+E.SRC_BRIEF_SELF.on=false;
+console.log((n-bad)+' passed, '+bad+' failed'); process.exit(bad?1:0);

@@ -56,9 +56,9 @@ function cqPiece(s){
 /* the openers and questions turn with what they told, and none runs twice together */
 var CQS_SAY={
  sore:{o:['I\u2019m sorry.','Oh\u2026 that\u2019s hard.','Ouch.','That\u2019s a rough one.'],q:['How are you holding up?','What stays with you most?','What was the worst part?','What do you wish had happened?','Where does it leave you?']},
- other:{o:['Oh.','Hm.','Huh.'],q:['How did that land with you?','What did you do next?','What did you want to say?','How did you take it?','Was that expected?']},
- miss:{o:['Ah.','Oh.','Mm.'],q:['What got in the way?','What did you try?','What happens now?','What would have helped?','How much does it matter to you?']},
- own:{o:['Okay.','Right.','Mm.'],q:['What was going on just before?','How was it afterwards?','What made today the day?','What happened next?','What was on your mind then?','How do you feel about it now?']}};
+ other:{o:['Oh.','Hm.','Huh.'],q:['What did it cost you?','What did you want instead?','Where did that one start?','What did you do with it?','Who pays for that?']},
+ miss:{o:['Ah.','Oh.','Mm.'],q:['What got in the way?','What is that protecting?','What does leaving it give you?','Who put that one there?','What would be there if you had?']},
+ own:{o:['Okay.','Right.','Mm.'],q:['What is that for?','Who was that for?','What did it cost you?','Where did you learn that?','What were you keeping safe?','Is that how you meant it to go?']}};
 function cqFirst(x){return String(x||'').split(/(?<=[.?!])\s/)[0];}
 /* a whole reply that names it: said is the talk's earlier lines, newest last; n turns "often no opener" */
 /* said: the talk's earlier replies; earlier: what they said before in THIS talk and nothing else */
