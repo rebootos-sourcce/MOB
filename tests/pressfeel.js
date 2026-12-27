@@ -12,7 +12,8 @@
    rings stay lit on a second press, its switches slide and the keyboard keeps
    its place; the profile menu eases. And the quiz (ATUNED_QUIZ=file): her
    circle holds one place from the first question to the ending.
-   An example clip stands alone, centered and full size. */
+   An example clip stands alone, full size, with its buttons and her circle
+   on the page's center line, at three sizes. */
 const path=require('path');
 const {chromium}=require('playwright');
 const FILE=process.env.ATUNED_FILE||path.join(__dirname,'..','source.html');
@@ -137,7 +138,7 @@ const TABS=[0,15,2,5,8,9,10,12,18,19,6,4];
  /* THE SPOKEN QUIZ: her circle holds one place on every question, every
     example clip and the ending, and Ready glides her there once */
  const QUIZ=process.env.ATUNED_QUIZ||path.join(__dirname,'..','funnel','dist','atuned-quiz.html');
- for(const [W,H] of [[1440,900],[390,844]]){
+ for(const [W,H] of [[1440,900],[1280,720],[390,844]]){
   const p=await (await b.newContext({viewport:{width:W,height:H}})).newPage();
   const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.route(/^https?:|\.mp3$/,r=>r.abort());
@@ -160,11 +161,23 @@ const TABS=[0,15,2,5,8,9,10,12,18,19,6,4];
   for(let k=0;k<n;k++){await at(k,false); note(await face(),'q'+(k+1));}
   const films=[];
   for(const k of [12,24,36]){await at(k,true); await p.waitForTimeout(700);
-   films.push(await p.evaluate(()=>{const f=document.querySelector('#qz3-showbox video,#qz3-showbox img'),r=f&&f.getBoundingClientRect(),
-     her=[...document.querySelectorAll('.qz3-face')].some(x=>x.offsetWidth);
-    return r?{off:Math.round(r.x+r.width/2-innerWidth/2),w:Math.round(r.width),h:Math.round(r.height),her}:{off:999,her};}));
+   films.push(await p.evaluate(()=>{const f=document.querySelector('#qz3-showbox video,#qz3-showbox img');
+    if(!f)return {bad:'no film'};
+    const r=f.getBoundingClientRect(), mid=document.documentElement.clientWidth/2,
+     b=[...document.querySelectorAll('#qz3-show button')].filter(x=>x.offsetWidth).map(x=>x.getBoundingClientRect()),
+     off=x=>Math.round((x.x+x.width/2-mid)*10)/10, low=Math.max(...b.map(x=>x.bottom));
+    const cs=getComputedStyle(f);
+    return {round:['TopLeft','TopRight','BottomLeft','BottomRight'].map(c=>cs['border'+c+'Radius']).join(' '),edge:cs.boxShadow!=='none',
+     off:[off(r),...b.map(off)],w:Math.round(r.width),h:Math.round(r.height),
+     top:Math.round(r.top),under:Math.round(innerHeight-low),her:[...document.querySelectorAll('.qz3-face')].some(x=>x.offsetWidth)};}));
    await p.click('#qz3-skip'); await p.waitForTimeout(400); note(await face(),'back from the clip before q'+(k+1));}
-  ok(films.length===3&&films.every(f=>!f.her&&Math.abs(f.off)<=2&&(W<900?f.w>=W-50:f.h>=600)),W+' an example clip stands alone, centered, at full size',JSON.stringify(films));
+  const her=await p.evaluate(()=>{const r=document.querySelector('#qz3-ask .qz3-face').getBoundingClientRect();
+   return Math.round((r.x+r.width/2-document.documentElement.clientWidth/2)*10)/10;});
+  ok(Math.abs(her)<=1&&films.length===3&&films.every(f=>!f.bad&&f.off.every(x=>Math.abs(x)<=1)),
+   W+' her circle, each clip with its words, and its buttons share the page center line',JSON.stringify({her,films}));
+  ok(films.every(f=>!f.bad&&!f.her&&Math.abs(f.top-f.under)<=1&&f.under>=0&&(W<900?f.w>=W-50:f.h>=H*.7)),
+   W+' each clip stands alone at full size with the same space above as below',JSON.stringify(films));
+  ok(films.every(f=>!f.bad&&f.round==='12px 12px 12px 12px'&&f.edge),W+' all four corners of each clip are round, with an edge that shows them',JSON.stringify(films.map(f=>[f.round,f.edge])));
   await at(n-1,false);
   await p.evaluate(()=>[...document.querySelectorAll('.qz3-n')].find(x=>x.textContent==='7').click());
   await p.waitForTimeout(3000); note(await face(),'ending');

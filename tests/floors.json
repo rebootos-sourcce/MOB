@@ -1,5 +1,6 @@
 {
   "about": [
+    "pressfeel 34 to 44, 27 December: clip, words, buttons and circle within 1px of the page center, same space above and below, at 1440, 1280x720 and 390. Read off a green local run.",
     "pressfeel 32 to 34, 27 December: an example clip stands alone, centered and full size, at 1440 and 390. Read off a green local run.",
     "New 27 December: motion 64, tests/motion.js, figures and bars move on a change, the page pop-up card moves in and out, a bead starts from rest and Quiet is still (owner). Red on the build before. Read off a green local run.",
     "pressfeel 26 to 32, 27 December: the quiz circle holds one place on every question, clip and the ending at 1440 and 390. Red on the quiz before. Read off a green local run.",
@@ -529,7 +530,7 @@
     "unpack": 822,
     "layer-observatory": 50,
     "meter": 89,
-    "pressfeel": 34,
+    "pressfeel": 44,
     "recordlink": 75,
     "srcthread": 40,
     "valuefelt": 7,
