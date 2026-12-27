@@ -925,7 +925,7 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     ok(live.spokeW>0&&live.spokeMs>0,tag+'lines played to their end through the studio voice path '+JSON.stringify({w:live.spokeW,ms:Math.round(live.spokeMs)}));
     ok(live.bed&&live.followed>0&&Math.abs(live.carrier-live.want)<0.5,tag+'the binaural bed sounds at the live address\'s own frequency '+JSON.stringify({carrier:live.carrier,want:live.want}));
     ok(live.live==='off',tag+'a speaking session keeps its screen reader line quiet so it does not talk over the voice');
-    ok(live.rate===null||Math.abs(live.rate-1.8)<0.01,tag+'the voice plays at the Speed set, clamped where speakStudio clamps it '+live.rate);
+    ok(live.rate===null||Math.abs(live.rate-1.6)<0.01,tag+'the voice plays at the Speed set, 2 shown being 1.6 spoken (REL_BASE) '+live.rate);
     /* a redraw while it plays leaves the tone alone */
     const kept=await p.evaluate(()=>{relRender();return bedState().on;});
     ok(kept,tag+'a redraw under the session does not stop the tone');
