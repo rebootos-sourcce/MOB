@@ -57,7 +57,7 @@ const say = async (p, t) => { await p.evaluate(t => { __said.length = 0; __hear(
 const st = p => p.evaluate(() => ({ tab: S.tab, phase: STK_SAY.phase, said: __said.slice(), txt: ST_TEXT, chat: SRC_CHAT.length, ents: ((CURP.story || {}).entries || []).length }));
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
   try {
     await Promise.all([
       (async () => {

@@ -62,6 +62,9 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   try{await pg.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
   /* BR5 is read on a person who carries both an archetype and a saboteur: one with only one of them has no tabs to press */
   await pg.evaluate(()=>{loadP(PERSON('Ana'));setTab(TAB.ENERGY);}); await pg.waitForTimeout(900);
+  /* CHANGED 26 December, owner: the panel starts blank and nothing is picked for a person, so the heaviest saboteur that
+     pairs with an archetype is picked here, which the panel used to do by itself */
+  await pg.evaluate(()=>{const r=computeSeen(),o=(r.sabs||[]).find(o=>{const p=insPairOf({kind:'sab',nm:o.nm},r,insCtx());return p&&!p.solo;});if(o){INS_SEL={kind:'sab',nm:o.nm};render();}}); await pg.waitForTimeout(400);
   const tabs=await pg.evaluate(()=>[...document.querySelectorAll('#rpanel .ins2-tab')].map(e=>{const q=e.getBoundingClientRect();return {w:q.width,h:q.height};}));
   await pg.evaluate(()=>{loadP(PERSON('Lance 15'));setTab(TAB.ENERGY);});
   await pg.waitForTimeout(2200);
@@ -199,7 +202,10 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      icons:cells.filter(c=>c.querySelector('svg')&&cs(c.querySelector('svg')).display!=='none').length,
      ch:{bg:cs(ch).backgroundColor,sh:cs(ch).boxShadow,pill:!!pill,low:pr?pr.bottom>cr.bottom:false,right:pr?Math.abs(pr.right-cr.right)<=6:false,pbg:pill?cs(pill).backgroundColor:null},
      nc:{bg:cs(nc).backgroundColor,sh:cs(nc).boxShadow,pill:!!nc.querySelector('.fb-v')||!!nc.querySelector('.bm-bar'),col:cs(nc).color}};}).catch(e=>({err:String(e.message).slice(0,90)}));
-   const v8=await v8f(); await pg.evaluate(()=>bmSetFace('back')); await pg.waitForTimeout(400); const v8k=await v8f(); await pg.evaluate(()=>bmSetFace('front')); await pg.waitForTimeout(400);
+   /* CHANGED 27 December, approved motion: a bar seen for the first time grows from nothing, so it is read once it has
+    landed (figMove's own state), never part way */
+   const landed=()=>pg.waitForFunction(()=>Object.values(FIGM.bodybars||{}).every(o=>o.done),null,{timeout:8000}).catch(()=>{});
+   await landed(); const v8=await v8f(); await pg.evaluate(()=>bmSetFace('back')); await pg.waitForTimeout(400); await landed(); const v8k=await v8f(); await pg.evaluate(()=>bmSetFace('front')); await pg.waitForTimeout(400);
    if(!v8.err&&!v8k.err){Object.assign(v8.grp,v8k.grp);v8.pv=v8.pv.concat(v8k.pv);v8.barBad=v8.barBad.concat(v8k.barBad);v8.nBar+=v8k.nBar;v8.nRead+=v8k.nRead;v8.icons+=v8k.icons;}
    ok(!v8.err,'BR8: '+tag+'the parts can be read, '+(v8.err||''));
    if(!v8.err){

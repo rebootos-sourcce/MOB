@@ -43,7 +43,9 @@ function ulAdv(level){
   buttons:[{a:'seeit', t:'See it', tip:'Opens it on your Compass.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. It stays open on your Compass.'}]};}
 function ulOpen(m){
  if(!m.adv){ulSee(m.ach); return;}
- setTab(TAB.COMPASS); render(); csAdventure(m.adv,0);}
+ setTab(TAB.COMPASS); render(); csAdventure(m.adv,0);
+  /* on a phone this landed on the map with the card far below it */
+  setTimeout(function(){var c=document.querySelector('.med-adv'); if(c&&innerWidth<=720)sxBring(c);},350);}
 /* the oldest one not yet shown. Read again only when the record has moved:
    the reading behind a row is real work */
 function ulNext(){

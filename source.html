@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7678 9f26042a 2026-12-27 10:49"><head><meta charset="utf-8">
+<html lang="en" data-build="v7688 2af4ae55 2026-12-27 11:04"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -122149,7 +122149,7 @@ var AV_CSS=[
  '.avp-vals,.avp-lines{display:flex;flex-direction:column;gap:8px}',
  /* the rail is narrow and a one line box cut the person's own words, "a studio
     that keeps its peop", so these grow with what is in them */
- '.avr-bnd textarea.avp-in{display:block;resize:none;overflow:hidden;line-height:1.4;field-sizing:content}',
+ '.avr-bnd textarea.avp-in{display:block;resize:none;overflow:hidden;line-height:1.4;field-sizing:content;min-height:var(--tap);padding-block:10px}',
  '.avp-in{min-height:var(--tap);font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--edge-2);border-radius:var(--r-s);padding:9px 12px;width:100%;box-sizing:border-box}',
  '.avp-in:focus{border-color:var(--c,var(--accent));outline:none}',
  '.avp-in:disabled{opacity:.85;cursor:default}',
@@ -179238,7 +179238,7 @@ try{window.__at&&window.__at('ui/revealcards.js');}catch(e){}
    "close" said to SeaQ. Asked for, it opens at once: no chime, no beat, no
    waiting for quiet, and it does not use up the day's one gold.
    ============================================================ */
-var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
+var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, from:null, T:[], poll:0, q:false, at:'', leaving:0};
 var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304, SX_TALL=400;
 var SX_FLAG='M9.2 17.2V7.4l6.4 2.5-6.4 2.5';
 /* green is the quest ring that was already shipped; gold is the app's --au */
@@ -179529,10 +179529,28 @@ function sxWait(ms,f){var t=setTimeout(f,ms); SX.T.push(t); return t;}
 function sxDrop(){
  SX.T.forEach(clearTimeout); SX.T=[];
  if(SX.ring)SX.ring.el.remove(); if(SX.panel)SX.panel.el.remove();
+ sxBack();
  SX.ring=SX.panel=null; SX.ask=null; SX.id=SX.m=null; SX.step=''; SX.at=''; SX.leaving=0;
  document.body.classList.remove('sx-under');}
 /* where the panel goes: its side of the face, or under it when there is no room */
 function sxUnder(g,left){return rvPhone()||(left?g.x-g.out:g.w-g.x-g.out)<SX_W+16||g.h<384;}
+/* ON A PHONE THE PANEL STOOD UNDER THE FOLD: the ring lit and there was
+   nothing but white under her buttons, and nobody knows to scroll for a thing
+   they have not seen. The page eases down to it once, until the whole of it
+   and both its answers are above the page bar, and goes back when it goes.
+   The body is what scrolls there, not the window */
+function sxBring(el){
+ var b=document.body, bar=document.getElementById('secbar');
+ var foot=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect().top:innerHeight;
+ var short_=function(){return el.getBoundingClientRect().bottom-(foot-12);}, need=short_();
+ if(need<=0)return;
+ b.scrollTo({top:b.scrollTop+need, behavior:rbStill()?'auto':'smooth'});
+ /* an eased scroll can be dropped part way by a repaint under it, measured as
+    one run in three stopping after three pixels: looked at once, and finished */
+ setTimeout(function(){if(el.isConnected&&short_()>1)b.scrollTop+=short_();},900);}
+function sxBack(){
+ var y=SX.from; SX.from=null;
+ if(y!=null&&sxStory())document.body.scrollTo({top:y, behavior:rbStill()?'auto':'smooth'});}
 function sxOpen(){
  var g=sxGeo(); if(!g||!SX.m||sxUp())return;
  /* under the face on a phone: at the foot of the stage, because the Story page
@@ -179541,7 +179559,8 @@ function sxOpen(){
  if(under){host=sxH('div','sx-host'); g.st.appendChild(host); document.body.classList.add('sx-under');}
  if(SX.panel){SX.panel.el.remove();}
  SX.leaving=0; SX.panel=sxPanel(SX.m,g,host,under); SX.step='open';
- if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove();},ms); return ms;};}
+ if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove(); if(!sxUp())sxBack();},ms); return ms;};
+  if(SX.from==null)SX.from=document.body.scrollTop; sxBring(host);}
  if(SX.m.tone==='green'&&SX.m.k!=='ach'&&!SX.ask)SX.greened=true;
  sxShown(SX.m);
  rvSoon();}
@@ -179742,7 +179761,9 @@ function ulAdv(level){
   buttons:[{a:'seeit', t:'See it', tip:'Opens it on your Compass.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. It stays open on your Compass.'}]};}
 function ulOpen(m){
  if(!m.adv){ulSee(m.ach); return;}
- setTab(TAB.COMPASS); render(); csAdventure(m.adv,0);}
+ setTab(TAB.COMPASS); render(); csAdventure(m.adv,0);
+  /* on a phone this landed on the map with the card far below it */
+  setTimeout(function(){var c=document.querySelector('.med-adv'); if(c&&innerWidth<=720)sxBring(c);},350);}
 /* the oldest one not yet shown. Read again only when the record has moved:
    the reading behind a row is real work */
 function ulNext(){
@@ -183331,5 +183352,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014687375"></div>
+<div id="eof" hidden data-len="014688816"></div>
 </body></html>
