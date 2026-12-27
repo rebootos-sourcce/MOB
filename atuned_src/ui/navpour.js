@@ -40,17 +40,8 @@ var NavPour=(function(){
  var RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
  var top=null,bar=null,sbar=null,svg=null,el={},ghost=null;
  var on=false,anim=null,rowOff=0,cur=null,looping=false;
- function bez(x1,y1,x2,y2){
-  function B(a,b,u){return 3*a*u*(1-u)*(1-u)+3*b*u*u*(1-u)+u*u*u;}
-  return function(t){
-   if(t<=0)return 0; if(t>=1)return 1;
-   var lo=0,hi=1,u=t;
-   for(var i=0;i<26;i++){u=(lo+hi)/2; if(B(x1,x2,u)<t)lo=u; else hi=u;}
-   return B(y1,y2,u);};}
- /* the four curves are the sheet's own tokens (shell/head.html), read once */
- function tok(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).match(/-?[\d.]+/g);
-  return v&&v.length===4?bez(+v[0],+v[1],+v[2],+v[3]):function(t){return cl01(t);};}
- var E={move:tok('--ease-move'),out:tok('--ease-out'),inn:tok('--ease-in'),land:tok('--ease-land'),
+ /* the four curves are the sheet's own, read once for every script (MOTION, ui/component.js) */
+ var E={move:MOTION.move,out:MOTION.out,inn:MOTION['in'],land:MOTION.land,
   lin:function(t){return Math.max(0,Math.min(1,t));}};
  function seg(e,t0,t1,f){return f(Math.max(0,Math.min(1,(e-t0)/(t1-t0))));}
  function lerp(a,b,u){return a+(b-a)*u;}

@@ -125,7 +125,7 @@ function anaHist(){
    4000ms linear for the afterglow's fade. A pure resize (the window, not
    the record) repaints with neither: see the `animate` argument below. */
 var ANA_TM_RM=(typeof matchMedia==='function')&&(function(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}());
-var ANA_TM_EASE='cubic-bezier(.22,1,.36,1)';
+var ANA_TM_EASE=MOTION.css.out;
 var ANA_TM_PREV={};
 var ANA_TM_RO=null;
 /* THE SIZE EACH LENS WAS LAST PAINTED AT. ResizeObserver calls back once for

@@ -971,12 +971,17 @@ var RBMO={}, RB_LIVE=false, RB_WHO=null;
 var RB_ENTER=260, RB_HEAD=700, RB_CHIP=2400, RB_GHOST=2400;
 function rbStill(){var c=document.body.classList;return !!REDUCED||c.contains('quiet')||c.contains('rm');}
 function rbE3(x){return x<=0?0:x>=1?1:1-Math.pow(1-x,3);}
-/* THE NAMED CURVES, for anything drawn by hand. The same numbers as the CSS
-   tokens in shell/head.html, so a canvas and a card move the same way. out
-   arrives, in leaves, move is a slow start and a long soft stop, breath is an
-   even in and out. css holds the same four for element.animate */
+/* THE NAMED CURVES, for anything drawn by hand, READ OFF THE SHEET'S OWN
+   TOKENS (shell/head.html), so a canvas, a script and a card move the same way
+   and one edit there retimes all three. out arrives, in leaves, move is a slow
+   start and a long soft stop, land overshoots once, breath is an even in and
+   out. MOTION.css holds the same five for element.animate. No sheet, no curve:
+   the move is then even. */
 var MOTION=(function(){
- var C={out:[.22,1,.36,1], 'in':[.4,0,1,1], move:[.4,0,.2,1], breath:[.37,0,.63,1]}, M={css:{}};
+ var C={}, M={css:{}};
+ ['out','in','move','land','breath'].forEach(function(k){var v=null;
+  try{v=getComputedStyle(document.documentElement).getPropertyValue('--ease-'+k).match(/-?[\d.]+/g);}catch(e){}
+  C[k]=(v&&v.length===4)?v.map(Number):[0,0,1,1];});
  Object.keys(C).forEach(function(k){
   var c=C[k], x1=c[0], y1=c[1], x2=c[2], y2=c[3];
   M.css[k]='cubic-bezier('+c.join(',')+')';
