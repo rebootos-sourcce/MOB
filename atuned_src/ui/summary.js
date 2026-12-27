@@ -173,7 +173,9 @@ function sumStoryParts(r){
         the ledger cannot show. Round J13. */
      ? sumK('differ')+'Those agree.'
      : sumK('differ')+'The '+unp('blueprint')+' says '+rootB(elRoot)+'. Your energy runs '+rootB(rootNow)+'. These differ.')+'</span>'));
- }else if(!quiz||rootNow||arch){
+ /* off the quiz with no domain, the archetypes alone add nothing here: the
+    lead already names them, and this block opened on what is missing */
+ }else if(!quiz||rootNow){
   p.push(sumK('blueprint')+'There is no birth data on file, so the spiritual layer is not in this reading. '
    +'Date, time and place would put it in.'
    +(rootNow||arch?' '+sumK('running',rootNow?rootPlain(rootNow)||'':'')+'What is running now is '+(rootNow?rootB(rootNow)+(arch?', through ':''):'')+(arch?archB(arch):'')

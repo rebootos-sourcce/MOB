@@ -155,8 +155,8 @@ pressFilm(browser);
   else if(W===390)
    ok(true,tag+'and it is on the first screen without a scroll (held case #87 did not reproduce this run)');
   else ok(first.inView&&first.scroll===0,tag+'and it is on the first screen without a scroll, '+JSON.stringify({inView:first.inView,scroll:first.scroll}));
-  ok(first.tipTerm==='patterns'&&first.tip==='A pattern is one line you have not said before.',
-   tag+'"patterns" carries the gift\'s own meaning beside it, not the glossary\'s reaction, '+JSON.stringify(first.tip));
+  ok(first.tipTerm==='patterns'&&first.tip==='A pattern is a reaction you keep having.',
+   tag+'"patterns" carries the meaning the free patterns pop-up gives, '+JSON.stringify(first.tip));
   ok(!/\$\s?\d|\bprice\b|a month|per month/i.test(first.seen),tag+'no price on the first screen');
   ok(!/\bleft of the\b|\bpatterns left\b|\bremaining\b/i.test(first.seen),tag+'no count of what is left: the gift does not tick on the first screen');
   ok(!first.see&&first.move===0,tag+'no See tiers and no Move to anywhere on it, '+JSON.stringify({see:first.see,move:first.move}));

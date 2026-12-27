@@ -173,11 +173,12 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       }
       /* WHAT A CUT LEAVES IS A WHOLE REPLY: a bare question, a stump or a lost question is not one */
       got = await answer('The bus was late.', 'The late bus held you up. How late was it?');
-      ok(/^[^?]{2,20}[.] How late was it\?$/.test(got) && !/bus/.test(got), 'their words are taken out and a few of hers stand in front: ' + JSON.stringify(got));
+      /* 27 December, the owner: a sentence that names what they told is kept, OVERRIDES the cut held here */
+      ok(got === 'The late bus held you up. How late was it?', 'a sentence that names it is kept: ' + JSON.stringify(got));
       got = await answer('I read two pages.', 'Two pages still count. What were you reading?');
       ok(got === 'Two pages still count. What were you reading?', 'a sentence that adds something is kept: ' + JSON.stringify(got));
       got = await answer('I planted tomatoes on the balcony this morning.', 'Tomatoes on the balcony, what a lovely start to the morning. What made you choose them?');
-      ok(got === 'What a lovely start to the morning. What made you choose them?', 'only the repeated half goes: ' + JSON.stringify(got));
+      ok(got === 'Tomatoes on the balcony, what a lovely start to the morning. What made you choose them?', 'the naming half stays too: ' + JSON.stringify(got));
       got = await answer('That isn\u2019t me.', 'You\u2019re right. I got that wrong. What about Restless doesn\u2019t fit you?');
       ok(/I got that wrong\. .+\?$/.test(got) && !/Restless/.test(got), 'a held question is replaced by a plain one: ' + JSON.stringify(got));
       got = await answer('I burned the lasagna again, we laughed so hard.', 'I hear you: \u201cI burned the lasagna again, we laughed so hard\u201d.');

@@ -32,7 +32,17 @@ function cqNameQuestion(){
  if(CQN.done===CURP.id)return '';
  if(CQN.out!==CURP.id){if(cqNameAsked())return ''; CQN.out=CURP.id;}
  return CQN_ASK;}
-function cqNameWaiting(){return !!CURP&&CQN.out===CURP.id&&CQN.done!==CURP.id;}
+/* THE NEXT THING SAID AFTER IT AND NOTHING LATER, 27 December: the question was still open turns into a talk, a one word
+   answer to another question became his name, and "Good to meet you, Beers." was said. Any other line of hers closes it */
+function cqNameWaiting(){
+ if(!CURP||CQN.out!==CURP.id||CQN.done===CURP.id)return false;
+ var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&!r.mp;});
+ var last=said.length?said[said.length-1].q:'';
+ return last?last===CQN_ASK||last===CQN_AGAIN:CQN.heard===CURP.id;}
+/* a word she has just used is not their name */
+function cqNameHers(name){
+ var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&r.q!==CQN_ASK&&r.q!==CQN_AGAIN;}).slice(-3);
+ return said.some(function(r){return new RegExp('\\b'+name+'\\b','i').test(r.q);});}
 /* what these words would do to the name: null when they are not about it */
 function cqNameMeans(v){
  if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||HUB.story||HUB.armed||HUB.set||HUB.pressing)return null;
@@ -44,6 +54,7 @@ function cqNameMeans(v){
   if(/^(?:no|nope|nah)\b/i.test(s))return fix&&fix.name?{name:fix.name,sure:true,asked:true}:{no:true};
   return fix;}
  var waiting=cqNameWaiting(), r=cqNameRead(v,waiting);
+ if(r&&waiting&&r.name&&!/^(?:please |just )?(?:call me|my name)/i.test(String(v).trim())&&cqNameHers(r.name))return null;
  if(r)r.asked=waiting;
  return r;}
 /* asked by the doors that only hand hub requests on. Words that are not about
@@ -53,8 +64,9 @@ function cqNameWants(v){
  cqNamePassed(); return false;}
 function cqNamePassed(){
  CQN.pend=null;
- if(!cqNameWaiting())return;
- if(CQN.heard===CURP.id||SRC_CHAT.some(function(r){return r.q===CQN_ASK;})){CQN.done=CURP.id; cqNameSpend();}}
+ if(!CURP||CQN.out!==CURP.id||CQN.done===CURP.id)return;
+ var seen=CQN.heard===CURP.id||SRC_CHAT.some(function(r){return r.q===CQN_ASK;});
+ CQN.done=CURP.id; if(seen)cqNameSpend();}
 function cqNameKeep(name){
  var w=CURP.who||(CURP.who={}), was=w.first;
  w.first=name;

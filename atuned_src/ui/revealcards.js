@@ -77,7 +77,8 @@ function rvOf(c){
  if(c.k==='ritual')return {nm:'Carry on?', kind:'Ritual', term:'ritual', ic:RV_IC.ritual, c:RV_COL.ritual,
   about:ritName(c.plan.steps)+(c.plan.days===7?', for another week.':', for another '+c.plan.days+' days.'), to:[], no:'No', go:'Yes'};
  if(c.k==='release'){
-  var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry)];
+  var mine=lucStory(c.entry.text); if(!mine)return null;
+  var said=storyOpen(mine), t=[rvStoryMark(c.entry)];
   if(c.ref)t.push({ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''});
   c.places.slice(0,1).forEach(function(b){t.push({ic:RV_IC.place, nm:(PMBANDS.filter(function(x){return x.b===b;})[0]||{nm:b}).nm, t:'Place', tip:'You named this place in the story, or said yes to it.', go:'place', a:b});});
   return {nm:c.ref?rvCap(c.thread):'Let some of it go?', kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0])+' min', ic:RV_IC.release, c:RV_COL.release,

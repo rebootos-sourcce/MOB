@@ -330,6 +330,18 @@ font-display:swap;src:url(data:font/woff2;base64,d09GMgABAAAAAHn0ABQAAAAA+5wAAHm
     fixed regardless, so the next theme does not have to rediscover it. */
  --uni-well:#0D1014; --uni-well-ink:#DCE4EC;
 }
+/* every control eases its hover and press color the same way. Zero weight, so
+   a control with a transition of its own keeps it */
+:where(button,[role=button],[role=tab],[role=switch],[role=menuitem],summary,a.btn){
+ transition:color var(--t-micro) var(--ease-out),background-color var(--t-micro) var(--ease-out),
+  border-color var(--t-micro) var(--ease-out),box-shadow var(--t-micro) var(--ease-out)}
+/* signing in, waiting: the pressed buttons breathe. Nothing under half a second */
+.ac-wait{animation:acwait calc(var(--t-breath) / 3) var(--ease-breath) .5s infinite alternate}
+@keyframes acwait{to{opacity:.25}}
+body.quiet .ac-wait,body.rm .ac-wait{animation:none}
+@media (prefers-reduced-motion:reduce){.ac-wait{animation:none}
+ :where(button,[role=button],[role=tab],[role=switch],[role=menuitem],summary,a.btn){transition:none}}
+
 
 /* Glass blue takes the same denser ground on the Field, in its own tint: the
    same two steps of white at .86 and .72, with the red lowered by ten and the
@@ -7187,7 +7199,7 @@ body.tab-story .sum-hello{display:none}
  margin:0 0 16px;padding:8px 12px;border:1px solid var(--edge);border-radius:12px;
  background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;
  text-align:left;cursor:pointer;outline-offset:4px;
- transition:border-color var(--t-surface) var(--ease-out)}
+ transition:border-color var(--t-micro) var(--ease-out)}
 .sum-hello:hover,.sum-hello:focus-visible{border-color:var(--accent)}
 /* THE DOOR WEARS THE LENS, rule 303: one face for every copy (ui/inforail.js seaqIcon). 22 at 1440, 22 x 1.07 = 23.54 at 1920 */
 .sum-hello svg.cqi:not(#_){display:block;flex:none;width:calc(22px * var(--tk,1));height:calc(22px * var(--tk,1));overflow:visible;fill:none;stroke-linecap:round}
@@ -7342,7 +7354,7 @@ body.tab-summary:not(.lshut) #sumstack{display:block}
  padding:4px 14px 4px 8px;border:1px solid var(--edge);border-radius:12px;
  background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;
  cursor:pointer;outline-offset:4px;
- transition:border-color var(--t-surface) var(--ease-out)}
+ transition:border-color var(--t-micro) var(--ease-out)}
 .sum-talk:hover,.sum-talk:focus-visible{border-color:var(--accent)}
 .sum-talk svg{flex:0 0 auto;width:36px;height:36px;overflow:visible}
 .sum-talk .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;

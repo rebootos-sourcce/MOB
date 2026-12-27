@@ -127,6 +127,30 @@ var LUC_AT_CQ=/^(?:because |and |so |well )*(?:(?:you should|shouldn't you|aren'
    is what goes back to him. */
 var LUC_AGAIN=/^i (?:just |already )?(?:said|told you)(?: that)? i (?:(felt|feel|was feeling|am feeling)|was|am|'m)(?: so| really| very| just| pretty)? ([a-z']+)(?:,? (?:dude|man|bro|cq|again|already|okay|ok))*$/;
 var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask me|ask|can you ask(?: me)?|can i (?:have|get)|do you have|got|let's have) (?:for )?(?:a |an |some |something |one )?)?(?:much |way |even )?(?:(?:deeper|better|harder) questions?|(?:something )?deeper)(?: (?:from you|than that|than this|please|now|about (?:that|this|it)))*$|^(?:(?:can|could) (?:you|we) |let's |i (?:want|need) to |let us )?(?:(?:go|dig|get|look) (?:a (?:little |bit )+)?(?:deeper|further|into (?:it|that|this))|dig (?:right )?in)(?: (?:on|into|with) (?:that|this|it))?(?: (?:please|now|than that))*$/;
+/* WORDS AIMED AT HER, OR AT THE PEOPLE WHO BUILD HER, ARE NEVER THE STORY, 27 December, the owner's talk: "Why are we
+   talking about this? We should be talking about my story." went out as a question with a topic, and an old complaint
+   came back as if it were his life. One sentence at a time; words reported of somebody else are a story. */
+var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
+/* she is asked to pick what to talk about */
+var LUC_THREAD=/^(?:(?:please|just|okay|ok|so|well|then|now),? )*(?:ask me (?:a |about a |about )?(?:thread|something|anything|one thing|a thing)|(?:give|pull|pick|throw) me a thread|(?:give|ask) me (?:a )?(?:question )?(?:from (?:my )?(?:record|story)))\b[^?]*\??$/;
+function lucAimedOne(x){
+ var c=lucNorm(x).trim().replace(/[.!]+$/,'');
+ if(!c||/\b(?:said|told|asked|yelled|texted) (?:him|her|them|me)\b|\b(?:he|she|they|mum|mom|dad) (?:said|says|told|asked)\b/.test(c))return false;
+ return LUC_AIM.test(c)||LUC_THREAD.test(c);}
+function lucSentences(t){return String(t==null?'':t).match(/[^.!?\n]+[.!?]*|\n/g)||[];}
+/* true when nothing they said here is theirs: all of it was aimed at her. A short question made of her own last words
+   ("Note-taking request?", "Beers?") is about her line, not about them */
+function lucAimed(t,prev){
+ var x=String(t||'').trim();
+ if(prev&&/\?$/.test(x)&&x.split(/\s+/).length<=4){
+  var ws=lucCore(x), pw=lucCore(prev); if(ws.length&&ws.every(function(w){return pw.indexOf(w)>=0;}))return true;}
+ return lucSentences(x).some(function(s){return lucAimedOne(s);});}
+function lucWantsThread(t){return lucSentences(t).some(function(s){return LUC_THREAD.test(lucNorm(s).trim().replace(/[.!]+$/,''));});}
+/* their words with what was aimed at her left out, on the way to anything that is kept, sent or named. A sentence
+   the safety read stops is never dropped */
+function lucStory(t){
+ var all=lucSentences(t), keep=all.filter(function(s){return s==='\n'||!lucAimedOne(s)||(typeof srcSafe==='function'&&srcSafe(s));});
+ return keep.length===all.length?String(t==null?'':t):keep.join('').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();}
 /* prev is CQ's line before this turn, when there is one: "I didn't say I was
    tired" is a correction when CQ just said tired, and a story when it did not */
 function lucRead(text,prev){
@@ -161,6 +185,7 @@ function lucRead(text,prev){
   if(/^you (?:got|heard|have) (?:that|it|me|my words?) (?:all )?wrong\b|^you misheard\b/.test(c)){out.act='correct'; return;}
   if(LUC_HOW.test(c)){out.how=true; if(!out.act)out.act='complain'; return;}
   if(LUC_COMPLAIN.test(c)){if(!out.act)out.act='complain'; return;}
+  if(lucAimedOne(c)){if(!out.act)out.act='complain'; return;}
   if(LUC_DEEP.test(c))out.deep=true;});
  var fs=lucFeel(text), no={}; fs.forEach(function(x){if(x.no||out.denied.indexOf(x.w)>=0)no[x.f]=1;});
  out.off=no; out.feel=fs.filter(function(x){return x.self&&!no[x.f];}); out.all=fs;

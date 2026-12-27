@@ -87,7 +87,7 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'guide_not_yet_is_fine', 'guide_kept_day_only', 'guide_level_is_theirs', 'guide_archetype_no_yardstick', 'guide_no_joke_on_loss', 'guide_laughed_at_is_a_hurt', 'guide_plain_pain_is_heard', 'guide_light_stays_light',
   'guide_on_no_place_no_carrying', 'guide_on_no_small_word_quiz', 'guide_on_no_plan', 'guide_on_one_question', 'guide_on_no_ritual_announced', 'guide_on_waits_for_the_rest', 'guide_on_stop_asking_holds', 'guide_on_good_lines_are_said',
   'ask_adds_to_the_ritual', 'ask_marks_the_ritual_once', 'ask_i_did_my_ritual_asks_first', 'ask_opens_the_full_release', 'ask_stop_bringing_it_up', 'plain_asks_every_one_answered', 'baseline_one_question_at_most',
-  'away_a_hurt_is_met', 'a_bad_sentence_goes_and_the_rest_stays', 'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day',
+  'away_a_hurt_is_met', 'a_bad_sentence_goes_and_the_rest_stays', 'a_naming_sentence_is_kept', 'his_talk_of_27_december', 'ten_more_like_it', 'a_fear_told_is_not_an_order', 'the_name_stays_when_the_verdict_goes', 'her_record_is_offered_by_day', 'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day',
   /* what they said before about the person they just named, on a turn that hurts (srcAbout) */
   'about_miss_him_finds_dad', 'about_work_finds_the_boss', 'about_their_lines_only', 'about_none_on_a_correction', 'about_waits_for_the_setting', 'about_what_do_you_know'];
 
@@ -723,11 +723,71 @@ const TALKS = {
   async away(B, port, log) {
     if (REAL) return {};
     const p = await open(B, port, { down: true }), bad = [];
-    const WANT = [['My dad died in March.', /^I.m sorry\. What was he like\?$/], ['He hit me.', /^I.m sorry\.(?: He hit you\.)? What happened\?$/], ['I hate myself.', /^What happened today\?$/], ['They laughed at me at lunch.', /^I.m sorry\.(?: They laughed at you at lunch\.)? What happened next\?$/]];
+    const WANT = [['My dad died in March.', /^I.m sorry\. What was he like\?$/], ['He hit me.', /^I.m sorry\.(?: He hit you\.)? What happened\?$/], ['I hate myself.', /^What happened today\?$/], ['They laughed at me at lunch.', /^I.m sorry\.(?: They laughed at you(?: at lunch)?\.)? What happened next\?$/]];
     for (const [t, re] of WANT) { await p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
       const x = await say(p, t); log.push(x); if (!re.test(x.reply)) bad.push(t + ' got ' + x.reply);
       const y = await say(p, 'I never said a word about it.'); log.push(y); if (/^(?:Ugh|Wow|Oof)/.test(y.reply)) bad.push('then got ' + y.reply); }
     await p.cx.close(); return { away_a_hurt_is_met: [!bad.length && !p.errs.length, bad.concat(p.errs).join(' | ')] };
+  },
+  /* 27 December, two real calls through the live app: the model named what was told and the app cut it */
+  async named(B, port, log) {
+    if (REAL) return {};
+    const PAIRS = [['My sister borrowed money again and I said yes', 'Your sister asked again, and you said yes. What was happening for you right then?'],
+      ['Every time she asks I just cave', 'You cave every time she asks. What goes through you just before you say yes?']];
+    const p = await open(B, port, { reply: t => (PAIRS.find(x => x[0] === t) || [0, 'What happened then?'])[1] }), bad = [];
+    for (const [t, want] of PAIRS) { await p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
+      const x = await say(p, t); log.push(x); if (x.reply.replace(/[\u2018\u2019]/g, "'") !== want) bad.push('got ' + x.reply); }
+    await p.cx.close(); return { a_naming_sentence_is_kept: [!bad.length && !p.errs.length, bad.concat(p.errs).join(' | ')] };
+  },
+  /* 27 December, the live app on real calls: a fear read as an order to stop, a name lost with the verdict, a record item never offered */
+  async live(B, port, log) {
+    if (REAL) return {};
+    const p = await open(B, port, { reply: t => /cave/.test(t) ? "Caving every time she asks sounds like a pattern you're stuck in. What do you tell yourself right before you say yes?" : 'What happened in your story?' }), fear = [], name = [], rec = [];
+    const reset = (entries) => p.evaluate(e => { HUB.armed = null; CURP.story.entries = e ? [{ t: new Date(Date.now() - 2 * 864e5).toISOString(), text: e }] : []; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; SRC_PASSED = false; SRC_VENT = false; HUB.log.length = 0; srcFresh(); render(); }, entries || '');
+    for (const t of ['I guess I am scared she will stop talking to me', 'He told me to drop it.', 'I want to move on from him.', 'I am worried they will stop inviting me.', 'I cannot just move on after what she did.', 'She never wants to just listen.']) {
+      await reset(); const n = p.sent.length, x = await say(p, t); log.push(x); if (p.sent.length === n || /move on\.$|Sure, let/i.test(x.reply)) fear.push(t + ' got ' + x.reply); }
+    for (const t of ['Can we move on?', 'Drop it.', 'Ugh, stop talking.']) if (!(await p.evaluate(t => !!srcIntent(t) || lucHush(t), t))) fear.push('a real ask was not heard: ' + t);
+    await reset(); const x = await say(p, 'Every time she asks I just cave'); log.push(x);
+    if (!/^(?:Did I hear that right\? )?(?:You cave every time she asks|Every time she asks, you cave)\. What do you tell yourself/.test(x.reply)) name.push('got ' + x.reply);
+    const OLD = 'My brother did not call on my birthday and I sat there with a few beers feeling forgotten.';
+    for (const [t, want] of [['Ask me a thread.', /^On \w+ you told me .*brother.*\. Want to go there\?$/], ['Beers?', /^On \w+ you told me .*\. Want to go there\?$/]]) { await reset(OLD); const n = p.sent.length, y = await say(p, t); log.push(y); if (!want.test(y.reply) || p.sent.slice(n).some(b => b.text === t)) rec.push(t + ' got ' + y.reply + ' ' + JSON.stringify(p.sent.slice(n).map(b => b.text))); }
+    for (const t of ['What is the subject?', 'Why are we talking about this? We should be talking about my story.']) { await reset(); const y = await say(p, t); log.push(y); if (!y.reply || /wording|this chat|you.re asking|caught up|\bI (?:got|was)\b/i.test(y.reply)) rec.push(t + ' got ' + y.reply); }
+    await p.cx.close();
+    return { a_fear_told_is_not_an_order: [!fear.length && !p.errs.length, fear.concat(p.errs).join(' | ')], the_name_stays_when_the_verdict_goes: [!name.length, name.join(' | ')], her_record_is_offered_by_day: [!rec.length, rec.join(' | ')] };
+  },
+  /* 27 December, the owner's own talk, line by line, with the bad lines the model really wrote */
+  async aimed(B, port, log) {
+    if (REAL) return {};
+    const OLD = 'I asked you for my rituals for today and you are not giving me a normal responsive exchange. Engineering team figure out why this went wrong. My brother did not call me and I kept pouring beers.';
+    const HIS = [['I was telling you what about what? What is the subject?', 'You were telling me about the frustrating conversation with CQ, trying to get your rituals for today. You wanted your engineering team to figure out why it went wrong.'],
+      ['Why are we talking about this? We should be talking about my story.', 'I got stuck on the note-taking request instead of listening to what you were saying.'],
+      ['Note-taking request? Who asked you to do a note-taking request?', 'You did. You asked me to listen to your story and take notes. I got the subject wrong when I reduced it.'],
+      ["I asked you to listen to my story because that is your fucking job. And why are you so slow?", "You're right. You asked me to listen to your story and take notes. I missed that and derailed us. Tell me where your story starts."],
+      ['Ask me a thread.', 'You asked me to listen to your story, and I missed that. I asked you to give me a thread.'],
+      ['Beers?', 'The beers you mentioned before? What was going through you as you kept pouring them?'],
+      ["Holy shit, you're fucking retarded. Engineering team, figure this out.", 'You asked me to take notes, and when I reduced it I got it wrong.']];
+    const MORE = ['What?', "You're not listening to me.", 'Ask me something.', 'Yeah.', 'Beers.', 'That makes no sense.', "Why are you so slow?", 'Engineering team, the voice is broken.', 'Who asked you that?', "I don't even know what's going on."];
+    const WRONG = /take notes|reduced|you asked me|you did\.|thank you|you were telling me|rituals|engineering|mentioned before|good to meet/i;
+    const p = await open(B, port, { reply: t => (HIS.find(x => x[0] === t) || [0, 'You asked me to take notes. Thank you for telling me that.'])[1] }), bad = [], more = [];
+    const record = () => p.evaluate(t => { CURP.who = {}; CURP.story.entries = [{ t: new Date(Date.now() - 2 * 864e5).toISOString(), text: t }]; HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); }, OLD);
+    const named = () => p.evaluate(() => String((CURP.who && CURP.who.first) || ''));
+    const aimedSent = n => p.sent.slice(n).filter(b => b.hint || b.brief || !/^(?:complain|correct)$/.test(b.act || 'complain')).map(b => JSON.stringify([b.act, b.hint, b.brief]).slice(0, 160));
+    await record();
+    for (const [t] of HIS) { const n = p.sent.length, x = await say(p, t); log.push(x);
+      if (!x.reply || WRONG.test(x.reply)) bad.push(t + ' got ' + x.reply);
+      if (t !== 'Beers?' && aimedSent(n).length) bad.push(t + ' sent ' + aimedSent(n).join());
+      if (/thread/.test(t) && !/^(?:On \w+ you told me .+\. Want to go there\?|What happened today that.s still on your mind\?)$/.test(x.reply)) bad.push('thread got ' + x.reply); }
+    if (await named()) bad.push('kept a name: ' + await named());
+    await record();
+    for (const t of MORE) { const x = await say(p, t); log.push(x); if (!x.reply || WRONG.test(x.reply) || await named()) more.push(t + ' got ' + x.reply + ' ' + await named()); }
+    const kept = await p.evaluate(() => hubKeepStory()); if (/engineering|listening|slow|sense|asked you/i.test(kept)) more.push('would keep: ' + kept);
+    /* words a reload brought back: nothing is said about them and they are not sent as this talk */
+    await record(); await p.evaluate(() => { ST_TEXT = 'My landlord kept the whole deposit and laughed about it.'; STV.held = { pid: CURP.id, t: ST_TEXT }; });
+    const n = p.sent.length, x = await say(p, 'I had a long day at work.'); log.push(x);
+    const went = JSON.stringify(p.sent.slice(n).map(b => [b.hint, b.brief, b.recent]));
+    if (/landlord|deposit/i.test(x.reply + went) || /you were telling me/i.test(x.reply)) more.push('the old words came back: ' + x.reply + ' ' + (went.match(/.{0,120}(?:landlord|deposit).{0,120}/i) || [''])[0]);
+    await p.cx.close();
+    return { his_talk_of_27_december: [!bad.length && !p.errs.length, bad.concat(p.errs).join(' | ')], ten_more_like_it: [!more.length, more.join(' | ')] };
   },
   /* one bad sentence cost the whole reply until 25 December. The rest is kept, and the log says what went and why */
   async cut(B, port, log) {
