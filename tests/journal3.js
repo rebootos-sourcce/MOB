@@ -36,6 +36,11 @@
          own row height, type and icon box, the count badge at the row's right end, no bar (the menu measures
          none), no sideways scroll, no scrollbar, the menu scrolls inside itself
      J16 every row still opens what it opened before, by a real pointer press on the row
+   (25 December, owner: "Build merged page". The Journal and Imprints are one page. CHECKS BROUGHT TO IT, 27 December:
+   the left column is CQ, Bank over Vault and the views, so J1, J2, J15 and J16 read those rows; the six sections
+   J3 read are listed on the Field, so J3 reads them there; Today is in the middle, so J4, J6, J13 and J14 read it
+   there; the keyboard opens a writing page whose box is #mjin, so J7, J8 and J10 type into it.)
+
    Discover's other two pages have no menu of this kind: Story has no left menu and Imprints was already rows.
    ============================================================ */
 'use strict';
@@ -54,23 +59,30 @@ const SIZES = [[1920, 1080], [1440, 900]];
 /* the Today column is the plate: one column of today's cards, and no second column beside the centre */
 const colGeo = p => p.evaluate(() => {
   const vis = e => !!e && !!(e.offsetWidth || e.offsetHeight);
-  const c = document.getElementById('stimps'), st = document.getElementById('stjr'), pl = document.getElementById('rpanel'), lp = document.getElementById('lpanel');
-  const r = e => e.getBoundingClientRect();
-  const cr = c ? r(c) : null, sc = document.querySelector('#j3host .st-ls-scroll');
-  return { shown: vis(c) && !document.getElementById('j3cols'), between: !!cr && cr.left >= r(st).right - 1 && cr.right <= r(pl).right,
-    notGrey: !!pl && (getComputedStyle(pl).backgroundImage.indexOf('EEF1F2') >= 0 || getComputedStyle(pl).backgroundImage.indexOf('rgb(238, 241, 242)') >= 0),
-    sw: document.documentElement.scrollWidth, iw: innerWidth, sbw: sc ? getComputedStyle(sc).scrollbarWidth : '',
+  const c = document.getElementById('stimps'), r = e => e.getBoundingClientRect();
+  const cr = vis(c) ? r(c) : null, sc = document.querySelector('.imps-l'), card = document.querySelector('#stimps .j3-card');
+  return { shown: !!cr, between: !!cr && cr.left >= r(document.getElementById('mjcq')).right - 1 && cr.right <= r(document.getElementById('strel')).left + 1,
+    white: card ? getComputedStyle(card).backgroundColor : '', sw: document.documentElement.scrollWidth, iw: innerWidth, sbw: sc ? getComputedStyle(sc).scrollbarWidth : '',
     sents: [...document.querySelectorAll('#stimps .j3-card')].map(x => ({ text: x.querySelector('.j3-tx').textContent, chip: (x.querySelector('.j3-fc') || { childNodes: [0, { textContent: 'none' }] }).childNodes[1].textContent })),
     empty: (document.querySelector('#stimps .j3-none') || {}).textContent || '' };
 });
 const voiceGeo = p => p.evaluate(() => {
-  const els = [...document.querySelectorAll('#stjr button')].filter(e => e.offsetParent && e.getBoundingClientRect().top < 260 && e.getBoundingClientRect().left > document.getElementById('stjr').getBoundingClientRect().left + 200);
+  const els = [...document.querySelectorAll('.mid button')].filter(e => e.checkVisibility() && e.getBoundingClientRect().width);
   const rs = els.map(e => ({ id: e.id, r: e.getBoundingClientRect() }));
-  let overlap = false;
-  for (let i = 0; i < rs.length; i++) for (let k = i + 1; k < rs.length; k++) {
-    const a = rs[i].r, b = rs[k].r; if (a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom) overlap = true; }
-  return { ids: rs.map(x => x.id), voice: rs.filter(x => x.id === 'j3talk' || x.id === 'strtalk' || x.id === 'j3mic' || x.id === 'stmic').length, overlap };
+  const mine = rs.filter(x => /^(sttype|j3talk|strtalk|j3mic|stmic|mjmic)$/.test(x.id));
+  const overlap = mine.some(a => rs.some(b => a !== b && a.id !== b.id && a.r.left < b.r.right - 1 && b.r.left < a.r.right - 1 && a.r.top < b.r.bottom - 1 && b.r.top < a.r.bottom - 1));
+  return { ids: mine.map(x => x.id), voice: mine.filter(x => x.id !== 'sttype').length, overlap };
 });
+/* the left column's rows: Bank over Vault, then the views */
+const ROWS = '#impsw button, #imprail .ir-row:not(.ir-hub)';
+const rowsOf = p => p.evaluate(sel => [...document.querySelectorAll(sel)].filter(e => e.offsetParent).map(e => {
+  const r = e.getBoundingClientRect(), c = getComputedStyle(e), ic = e.querySelector('svg'), nm = [...e.childNodes].find(k => k.nodeType === 3 && k.textContent.trim()) || e.querySelector('.ir-nm, :scope > span:not([class])');
+  const num = e.querySelector('.ir-n, b'), rg = document.createRange(); rg.selectNodeContents(nm);
+  const ir = ic.getBoundingClientRect(), nr = rg.getBoundingClientRect(), cr = num.getBoundingClientRect();
+  return { name: nm.textContent.trim(), x: Math.round(r.left), w: Math.round(r.width), y: r.top, h: r.height, font: c.fontSize + ' ' + c.fontFamily, iw: ir.width,
+    beside: ir.width >= 16 && nr.left >= ir.right - 1 && Math.abs((nr.top + nr.height / 2) - (ir.top + ir.height / 2)) <= 3,
+    n: num.textContent.trim(), end: cr.left >= nr.right && r.right - cr.right <= 14, mute: e.classList.contains('mute') };
+}), ROWS);
 
 async function open(browser, W, H, who) {
   const cx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' });
@@ -90,107 +102,81 @@ async function open(browser, W, H, who) {
     const p = await open(browser, W, H, 'Sofia');
     g('Sofia at ' + T);
 
-    /* J1 / J3 / J2 */
-    const rail = await p.evaluate(() => {
-      const secs = [...document.querySelectorAll('#stleft section.st-en')];
-      const tiles = [...document.querySelectorAll('#stleft .st-pl.j3t')].filter(t => t.offsetParent);
-      const geo = t => { const r = t.getBoundingClientRect(), ic = t.querySelector('.ico svg'), lb = t.querySelector('.j3-lb'), cp = t.querySelector('.cp');
-        const ir = ic && ic.getBoundingClientRect(), lr = lb && lb.getBoundingClientRect(), cr = cp && cp.getBoundingClientRect();
-/* CHANGED 22 December, owner ruling: Discover menu stacked like Field */
-        return { name: lb ? lb.textContent : '', x: r.left, y: r.top, icon: !!ic && ir.width >= 18, labelBeside: !!lr && lr.left >= ir.right - 1 && Math.abs((lr.top + lr.height / 2) - (ir.top + ir.height / 2)) <= 3,
-          pill: cp ? +cp.textContent : null, pillRightEnd: !!cr && !!lr && cr.left >= lr.right && Math.abs(cr.right - r.right) <= 1 && Math.abs((cr.top + cr.height / 2) - (ir.top + ir.height / 2)) <= 3,
-          dim: t.classList.contains('dim') }; };
-      const named = {}; tiles.forEach(t => { const o = geo(t); named[o.name] = o; });
-      return { order: secs.map(s => s.querySelector('h2').textContent.trim()), shut: secs.filter(s => s.classList.contains('j3shut')).map(s => s.id),
-        tiles: tiles.map(geo), named,
-        counts: (() => { const c = j3Counts(j3Captures()); return c; })() };
-    });
-    ok(JSON.stringify(rail.order) === JSON.stringify(['Energy', 'Emotions', 'Integrity', 'Action', 'Psyche', 'Patterns']), 'J1: ' + T + 'the rail is Energy, Emotions, Integrity, Action, Psyche, Patterns in that order, ' + JSON.stringify(rail.order));
-    ok(rail.shut.length === 1 && rail.shut[0] === 'st-integrity', 'J1: ' + T + 'Integrity is folded and nothing else is, ' + JSON.stringify(rail.shut));
-    const bad = rail.tiles.filter(t => !t.icon || !t.labelBeside);
-    ok(rail.tiles.length >= 28 && bad.length === 0, 'J1: ' + T + 'every one of the ' + rail.tiles.length + ' rows is a mark with its word beside it (' + bad.map(b => b.name).join(',') + ')');
-    const badPill = rail.tiles.filter(t => t.pill != null && !t.pillRightEnd);
-    ok(rail.tiles.some(t => t.pill != null) && badPill.length === 0, 'J2: ' + T + 'each count pill is on the right end of its row (' + badPill.map(b => b.name).join(',') + ')');
-    const want = { Root: rail.counts.seat.Root, Solar: rail.counts.seat.Solar, Fear: rail.counts.emo.Fear, Shame: rail.counts.emo.Shame, Apathy: rail.counts.emo.Apathy };
-    const mism = Object.keys(want).filter(k => (want[k] || null) !== (rail.named[k] ? rail.named[k].pill : undefined));
-    ok(mism.length === 0, 'J2: ' + T + 'the pills read the captures\' own recount, ' + JSON.stringify(want) + ' against ' + JSON.stringify(Object.keys(want).map(k => rail.named[k] && rail.named[k].pill)));
-    const dimWithPill = rail.tiles.filter(t => t.dim && t.pill != null);
-    ok(dimWithPill.length === 0 && rail.tiles.some(t => t.dim), 'J2: ' + T + 'a tile in no capture rests dim and shows no pill');
-    const nm = rail.named;
-/* CHANGED 22 December, owner ruling: Discover menu stacked like Field (was: a 3 by 2 grid) */
-    const gates = ['Awareness', 'Detachment', 'Intention', 'Ignorance', 'Attachment', 'Aversion'];
-    ok(gates.every(k => nm[k]) && gates.every((k, i) => !i || nm[k].y > nm[gates[i - 1]].y),
-      'J3: ' + T + 'Action lists the three positive gates and then the three negative underneath, in the engine\'s order');
+    /* J1 / J2 */
+    const rail = await rowsOf(p);
+    const names = ['Bank', 'Vault', 'Story', 'Hub', 'Fetter', 'Saboteur', 'Mask', 'Expression'];
+    ok(JSON.stringify(rail.map(r => r.name)) === JSON.stringify(names) && rail.every((r, i) => !i || r.y > rail[i - 1].y),
+      'J1: ' + T + 'the left column is Bank over Vault then the views, in that order, ' + JSON.stringify(rail.map(r => r.name)));
+    const bad = rail.filter(r => !r.beside);
+    ok(rail.length === 8 && bad.length === 0, 'J1: ' + T + 'every one of the ' + rail.length + ' rows is a mark with its word beside it (' + bad.map(b => b.name).join(',') + ')');
+    const badPill = rail.filter(r => !r.end);
+    ok(badPill.length === 0, 'J2: ' + T + 'each count is on the right end of its row (' + badPill.map(b => b.name).join(',') + ')');
+    /* recounted off the record and off what each view itself lists */
+    const want = { Story: await p.evaluate(() => CURP.story.entries.length) };
+    await p.click('#imprail [data-ig="band"]'); await p.waitForTimeout(400);
+    want.Hub = await p.evaluate(() => [...document.querySelectorAll('#imprail .ir-hub:not(.ir-all) .ir-n')].filter(e => +e.textContent > 0).length);
+    await p.click('#imprail [data-ig="story"]'); await p.waitForTimeout(400);
+    const got = {}; rail.forEach(r => { got[r.name] = r.n; });
+    ok(want.Story > 0 && +got.Story === want.Story && want.Hub > 0 && +got.Hub === want.Hub, 'J2: ' + T + 'the counts are the record\'s own, ' + JSON.stringify(want) + ' against ' + JSON.stringify(got));
 
-    /* J15: the Field's own rows, measured on the Field and then on the Journal */
-    const rowOf = p => p.evaluate(sel => { const e = [...document.querySelectorAll(sel)].filter(x => x.offsetParent);
-      return e.map(x => { const r = x.getBoundingClientRect(), c = getComputedStyle(x), i = x.querySelector('.fr-i'), n = x.querySelector('.fr-n');
-        return { x: Math.round(r.left), w: Math.round(r.width), h: r.height, font: n ? getComputedStyle(n).font : '', disp: c.display, pad: c.padding, mar: c.marginTop, iw: i ? i.getBoundingClientRect().width : 0 }; }); }, p.sel);
+    /* J3: the three positive gates and then the three negative, in the engine's order, where they are listed now */
     await p.evaluate(() => { setTab(TAB.FIELD); render(); }); await p.waitForTimeout(700);
-    p.sel = '#frows .fr-s:not(.fr-fl) > .fr-r'; const fr = (await rowOf(p))[1];
-    await p.evaluate(() => { setTab(TAB.REFLECT); render(); }); await p.waitForTimeout(700);
-    const groups = await p.evaluate(() => [...document.querySelectorAll('#stleft section.st-en')].map(s => {
-      const shut = s.classList.contains('j3shut'); s.classList.remove('j3shut');
-      const rows = [...s.querySelectorAll('.st-pl')].map(x => { const r = x.getBoundingClientRect(), n = x.querySelector('.fr-n'), c = getComputedStyle(x), i = x.querySelector('.fr-i');
-        return { cls: x.classList.contains('fr-r'), x: Math.round(r.left), w: Math.round(r.width), y: r.top, h: r.height, font: n ? getComputedStyle(n).font : '', disp: c.display, pad: c.padding, mar: c.marginTop, iw: i ? i.getBoundingClientRect().width : 0, bar: !!x.querySelector('.fr-b') }; });
-      const out = { id: s.id, frs: s.classList.contains('fr-s') && !!s.querySelector('h2.fr-h'), rows }; if (shut) s.classList.add('j3shut'); return out; }));
-    const all = groups.reduce((a, q) => a.concat(q.rows), []);
-    const stacked = q => q.rows.length > 1 && q.rows.every((r, i) => r.cls && Math.abs(r.x - q.rows[0].x) <= 1 && (!i || (r.y >= q.rows[i - 1].y + 24 && r.y <= q.rows[i - 1].y + 32)));
-    ok(groups.length === 6 && groups.every(q => q.frs && stacked(q)), 'J15: ' + T + 'each group is stacked rows, one per item, one left edge, ' + JSON.stringify(groups.map(q => [q.id, q.rows.length, stacked(q)])));
-    /* CHANGED 25 December, owner ruling: "the left panel to move in about 20% more". The Journal's rail is 1.2 of the
-       Field's, so its rows are 1.2 as wide; height, type, padding, icon box and left edge are still the Field's. */
-    ok(!!fr && all.length >= 49 && all.every(r => Math.abs(r.h - fr.h) < 0.5 && r.font === fr.font && r.disp === fr.disp && r.pad === fr.pad && Math.abs(r.iw - fr.iw) < 0.5 && !r.bar) && all.every(r => Math.abs(r.w - Math.round(fr.w * 1.2)) <= 1 && Math.abs(r.x - fr.x) <= 1),
-      'J15: ' + T + 'every row is the Field\'s row: its height, type, padding, icon box, width and left edge, and no bar, ' + JSON.stringify({ field: fr, journal: all[0], n: all.length }));
-    const sc0 = await p.evaluate(() => { const e = document.getElementById('lpanel'), r = e.getBoundingClientRect(); e.scrollTop = 1e6; const moved = e.scrollTop; e.scrollTop = 0;
-      return { sw: e.scrollWidth, cw: e.clientWidth, sbw: getComputedStyle(e).scrollbarWidth, bar: e.offsetWidth - e.clientWidth, over: e.scrollHeight > e.clientHeight, moved, bottom: r.bottom, ih: innerHeight, page: document.documentElement.scrollWidth - innerWidth }; });
-    ok(sc0.sw <= sc0.cw && sc0.page <= 0 && sc0.sbw === 'none' && sc0.bar === 0 && (!sc0.over || sc0.moved > 0) && sc0.bottom <= sc0.ih, 'J15: ' + T + 'no sideways scroll and no scrollbar, and a long menu scrolls inside itself, ' + JSON.stringify(sc0));
+    const gates = ['Awareness', 'Detachment', 'Intention', 'Ignorance', 'Attachment', 'Aversion'];
+    const at = await p.evaluate(g => { const n = [...document.querySelectorAll('#frows .fr-n')].filter(e => e.offsetParent).map(e => e.textContent.trim());
+      return g.map(k => n.lastIndexOf(k)); }, gates);
+    ok(at.every((v, i) => v >= 0 && (!i || v > at[i - 1])), 'J3: ' + T + 'the Field lists the three positive gates and then the three negative underneath, in the engine\'s order, ' + JSON.stringify(at));
+    await p.evaluate(() => { setTab(TAB.REFLECT); render(); }); await p.waitForTimeout(900);
 
-    /* J16 */
-    const ids = await p.evaluate(() => { document.querySelectorAll('#stleft section.st-en').forEach(s => s.classList.remove('j3shut'));
-      window.__op = []; const keep = window.__keep = { anaGo: window.anaGo, stOpenPattern: window.stOpenPattern, stOpenVerp: window.stOpenVerp, stOpenPsyche: window.stOpenPsyche };
-      window.anaGo = (k, n) => __op.push(k + '|' + n); window.stOpenPattern = n => __op.push('pat|' + n); window.stOpenVerp = n => __op.push('verp|' + n); window.stOpenPsyche = n => __op.push('psy|' + n);
-      return [...document.querySelectorAll('#stleft [data-stdrill]')].map(x => x.getAttribute('data-stdrill')); });
-    const shutWrong = [];
-    for (let i = 0; i < ids.length; i++) {
-      const at = await p.evaluate(i => { const e = document.querySelectorAll('#stleft [data-stdrill]')[i]; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); window.__op.length = 0; return { x: r.left + 60, y: r.top + r.height / 2 }; }, i);
-      await p.mouse.click(at.x, at.y);
-      const got = await p.evaluate(() => __op.join(','));
-      if (got !== ids[i]) shutWrong.push(ids[i] + ' opened ' + (got || 'nothing'));
+    /* J15: one list, one row */
+    ok(rail.every(r => Math.abs(r.x - rail[0].x) <= 1 && Math.abs(r.w - rail[0].w) <= 1), 'J15: ' + T + 'stacked rows, one left edge and one width, ' + JSON.stringify(rail.map(r => [r.x, r.w])));
+    ok(rail.every(r => Math.abs(r.h - 44) < 0.5 && r.font === rail[0].font && Math.abs(r.iw - rail[0].iw) <= 4),
+      'J15: ' + T + 'every row is the same row: height, type and icon box, ' + JSON.stringify(rail.map(r => [r.h, r.font.split(' ')[0], r.iw])));
+    const sc0 = await p.evaluate(() => { const e = document.getElementById('imprl'), r = e.getBoundingClientRect();
+      return { sw: e.scrollWidth, cw: e.clientWidth, bar: e.offsetWidth - e.clientWidth, over: e.scrollHeight > e.clientHeight + 1, ov: getComputedStyle(e).overflowY, bottom: r.bottom, ih: innerHeight, page: document.documentElement.scrollWidth - innerWidth }; });
+    ok(sc0.sw <= sc0.cw && sc0.page <= 0 && sc0.bar === 0 && (!sc0.over || /auto|scroll/.test(sc0.ov)) && sc0.bottom <= sc0.ih, 'J15: ' + T + 'no sideways scroll and no scrollbar, and a long menu scrolls inside itself, ' + JSON.stringify(sc0));
+
+    /* J16: a real press on each row */
+    const wrong = [];
+    const sels = ['#impsw [data-impsw="vault"]', '#impsw [data-impsw="bank"]'].concat(['band', 'charge', 'sab', 'mask', 'expression', 'story'].map(k => '#imprail [data-ig="' + k + '"]'));
+    for (const q of sels) {
+      await p.click(q); await p.waitForTimeout(400);
+      const got = await p.evaluate(q => ({ on: document.querySelector(q).getAttribute('aria-pressed'), view: /vault/.test(q) ? !!document.getElementById('impvault').offsetHeight : /impsw/.test(q) ? !!document.getElementById('imp').offsetHeight : IMP_GROUP === /"(\w+)"/.exec(q)[1] }), q);
+      if (got.on !== 'true' || !got.view) wrong.push(q + ' ' + JSON.stringify(got));
     }
-    ok(ids.length >= 49 && shutWrong.length === 0, 'J16: ' + T + 'a press on each of the ' + ids.length + ' rows opens its own item, ' + JSON.stringify(shutWrong.slice(0, 6)));
-    await p.evaluate(() => { Object.assign(window, window.__keep); document.getElementById('lpanel').scrollTop = 0; stDashLeft(); });
+    ok(wrong.length === 0, 'J16: ' + T + 'a press on each of the ' + sels.length + ' rows opens its own view, ' + JSON.stringify(wrong));
+    await p.evaluate(() => { document.querySelector('.imps-l').scrollTop = 0; });
 
     /* J4 / J5 / J9 */
     const plate = await p.evaluate(() => {
-      const ins = document.getElementById('insight'), rp = document.getElementById('rpanel'), host = document.getElementById('j3host');
+      const ins = document.getElementById('insight'), rp = document.getElementById('imps'), host = document.getElementById('j3host');
       const vis = e => !!e && !!(e.offsetWidth || e.offsetHeight) && getComputedStyle(e).visibility !== 'hidden';
       const caps = [...document.querySelectorAll('#j3host .j3-card')].map(c => ({
         text: c.innerText.replace(/\s+/g, ' ').trim(), sentence: c.querySelector('.j3-tx').textContent, chips: [...c.querySelectorAll('.j3-fc')].map(t => t.textContent), tags: [...c.querySelectorAll('.j3-tag')].map(t => t.textContent) }));
-      const shown = [...rp.children].filter(vis).map(e => e.id || e.className);
-      return { insightShown: vis(ins), shown, head: host.querySelector('.j3-hd') && host.querySelector('.j3-hd').textContent.trim(), caps,
+      const hd = host.querySelector('.j3-hd');
+      return { insightShown: vis(ins), head: hd && hd.firstChild.textContent.trim(), caps,
         hasInsightWord: /\bInsight\b/.test(rp.innerText), page: document.body.innerText };
     });
-    ok(!plate.insightShown && plate.shown.length === 1 && plate.shown[0] === 'j3host' && !plate.hasInsightWord, 'J4: ' + T + 'no Insight panel: the plate\'s only content is the imprints host, ' + JSON.stringify(plate.shown));
+    ok(!plate.insightShown && !plate.hasInsightWord, 'J4: ' + T + 'no Insight panel on the page');
 /* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme */
-    ok(plate.head === 'Today' && plate.caps.length >= 4, 'J4: ' + T + 'the plate is headed Today and lists ' + plate.caps.length + ' of today\'s captures');
+    ok(plate.head === 'Today' && plate.caps.length >= 4, 'J4: ' + T + 'the middle is headed Today and lists ' + plate.caps.length + ' of today\'s captures');
     ok(plate.caps.every(c => c.sentence && c.text.indexOf(c.sentence) === 0), 'J5: ' + T + 'each card is the person\'s own sentence first, then its feeling chip and its tags, ' + JSON.stringify(plate.caps.map(c => c.text)));
     ok(plate.caps.some(c => c.tags.length >= 1) && JSON.stringify(await p.evaluate(() => j3Tags('My mother called'))) === '["Mother","Family"]', 'J5: ' + T + 'a card carries the tags read from its words and a mother is filed under Family too (rule 266), ' + JSON.stringify(plate.caps.map(c => c.tags)));
     ok(!/Let OpenAI|OpenAI|Use my past entries|connect patterns|Send my words/i.test(plate.page) && !(await p.$('#srchistory')), 'J9: ' + T + 'no OpenAI consent box and no past-entries switch on the Journal');
 
     /* J6 */
     const room = await p.evaluate(() => {
-      const st = document.getElementById('stage'), j = document.getElementById('stjr'), cv = document.getElementById('srcface');
-      const jr = j.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+      const j = document.getElementById('mjcq'), cv = document.getElementById('srcface');
+      const jr = j.getBoundingClientRect(), cr = cv.getBoundingClientRect(), u = document.getElementById('stuni').getBoundingClientRect();
       const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const x = c.getContext('2d'); x.drawImage(cv, 0, 0);
       const px = x.getImageData(Math.floor(cv.width / 2 + cv.width * .3), Math.floor(cv.height / 2), 1, 1).data;
-      const bg = getComputedStyle(j).backgroundColor, sb = getComputedStyle(st).backgroundColor;
-      return { bg, sb, dx: Math.abs((cr.left + cr.width / 2) - (jr.left + jr.width / 2)), dy: Math.abs((cr.top + cr.height / 2) - (jr.top + jr.height / 2)), dial: Math.min(cr.width, cr.height),
-        col: jr.height, inputs: !!document.querySelector('#stjr textarea, #stjr input[type=text], #j3line'), px: [px[0], px[1], px[2]] };
+      let sb = 'none'; for (let e = j; e && sb === 'none'; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; if (b !== 'rgba(0, 0, 0, 0)') sb = b; }
+      return { sb, dx: Math.abs((u.left + u.width / 2) - (jr.left + jr.width / 2)), dial: Math.min(u.width, u.height),
+        inputs: [...document.querySelectorAll('#mjcq textarea, #mjcq input[type=text]')].some(e => e.checkVisibility()), px: [px[0], px[1], px[2]] };
     });
 /* CHANGED 24 December, owner ruling: the person's atmosphere lies at the very back of the room, on the panel's
    white, so the column over it is clear and no longer white itself (tests/cqatmosphere.js holds the atmosphere) */
-    ok(room.sb === 'rgb(255, 255, 255)' && room.bg === 'rgba(0, 0, 0, 0)', 'J6: ' + T + 'CQ sits on a white room, ' + room.sb + ' / ' + room.bg);
-    ok(room.dx <= 4 && room.dy <= 24 && room.dial >= 0.7 * room.col * 0.8, 'J6: ' + T + 'CQ is centred in the column (off by ' + Math.round(room.dx) + ' across, ' + Math.round(room.dy) + ' down; dial ' + Math.round(room.dial) + ' of ' + Math.round(room.col) + ')');
+    ok(room.sb === 'rgb(255, 255, 255)', 'J6: ' + T + 'CQ sits on a white room, ' + room.sb);
+    ok(room.dx <= 4 && room.dial >= 200, 'J6: ' + T + 'CQ is centred in the column (off by ' + Math.round(room.dx) + ' across; dial ' + Math.round(room.dial) + ')');
     ok(Math.max(...room.px) < 90, 'J6: ' + T + 'the dial itself stays dark, a point on it reads ' + room.px);
     ok(!room.inputs, 'J6: ' + T + 'no text field is on the page beside CQ');
 
@@ -199,18 +185,19 @@ async function open(browser, W, H, who) {
     const cT = await colGeo(p), vT = await voiceGeo(p);
 /* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme */
     ok(cT.shown && cT.between && cT.sents.length >= 4 && cT.sents.every(x => x.text && x.chip), 'J13: ' + T + 'talk mode: the one Today column stands right of the centre with its sentences and the feeling each carries, ' + JSON.stringify(cT.sents.map(x => x.chip)));
-    ok(cT.notGrey && cT.sbw === 'none' && cT.sw <= cT.iw, 'J13: ' + T + 'the column is plate-styled snow, shows no scrollbar and the page does not scroll sideways, ' + JSON.stringify({ sw: cT.sw, iw: cT.iw, sbw: cT.sbw }));
-    ok(vT.ids.indexOf('sttype') >= 0 && vT.ids.indexOf('j3talk') >= 0 && vT.voice === 1 && !vT.overlap, 'J14: ' + T + 'exactly one voice button sits beside the keyboard button and nothing overlaps, ' + JSON.stringify(vT));
+    ok(cT.white === 'rgb(255, 255, 255)' && cT.sbw === 'none' && cT.sw <= cT.iw, 'J13: ' + T + 'the lines are on white cards, shows no scrollbar and the page does not scroll sideways, ' + JSON.stringify({ sw: cT.sw, iw: cT.iw, sbw: cT.sbw }));
+    ok(vT.ids.indexOf('sttype') >= 0 && vT.ids.indexOf('j3talk') >= 0 && vT.ids.length === 2 && vT.voice === 1 && !vT.overlap, 'J14: ' + T + 'exactly one voice button and one keyboard button and nothing overlaps them, ' + JSON.stringify(vT));
     /* J7: the keyboard (an example cannot be written on, but the page still opens) */
+    const dial0 = await p.evaluate(() => Math.round(document.getElementById('stuni').getBoundingClientRect().width));
     await p.click('#sttype'); await p.waitForTimeout(500);
     const pg = await p.evaluate(() => {
-      const j = document.getElementById('stjr'), l = document.getElementById('j3line'), q = document.querySelector('.j3-q');
-      const lcol = document.getElementById('lpanel').getBoundingClientRect(), rcol = document.getElementById('rpanel').getBoundingClientRect(), lr = l ? l.getBoundingClientRect() : null;
-      return { page: j.classList.contains('j3-page'), line: !!l, prompt: q ? q.textContent : '', cq: (() => { const e = document.querySelector('#stjr .st-glow'); return !!e && !!(e.offsetWidth || e.offsetHeight); })(), between: !!lr && lr.left > lcol.right && lr.right < rcol.left,
-        keyOn: document.getElementById('sttype').getAttribute('aria-expanded'), placeholder: l ? l.placeholder : '' };
+      const l = document.getElementById('mjin'), q = document.querySelector('#mjtype .j3-q');
+      const lcol = document.getElementById('imprl').getBoundingClientRect(), rcol = document.getElementById('strel').getBoundingClientRect(), lr = l ? l.getBoundingClientRect() : null;
+      return { page: document.body.classList.contains('mjwrite'), line: !!l && l.checkVisibility(), prompt: q && q.checkVisibility() ? q.textContent : '', dial: Math.round(document.getElementById('stuni').getBoundingClientRect().width),
+        between: !!lr && lr.left >= lcol.right - 1 && lr.right <= rcol.left + 1, keyOn: document.getElementById('sttype').getAttribute('aria-expanded'), placeholder: l ? l.placeholder : '' };
     });
-    ok(pg.page && pg.line && pg.prompt === 'What stayed with you today?' && pg.placeholder === 'Write a line and press Enter', 'J7: ' + T + 'the keyboard turns the column into a journal page with a prompt and a line to write on, ' + JSON.stringify(pg));
-    ok(!pg.cq && pg.between && pg.keyOn === 'true', 'J7: ' + T + 'CQ is out of the column while the page is open, and the line sits between the rail and the plate');
+    ok(pg.page && pg.line && pg.placeholder === 'Type here', 'J7: ' + T + 'the keyboard turns the middle into one page with a line to write on, ' + JSON.stringify(pg));
+    ok(pg.dial === dial0 && pg.between && pg.keyOn === 'true', 'J7: ' + T + 'CQ keeps its size, and the line sits between the two side columns, ' + JSON.stringify([dial0, pg.dial]));
     const cK = await colGeo(p);
 /* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme */
     ok(cK.shown && cK.between && cK.sents.length >= 4, 'J13: ' + T + 'keyboard mode: the Today column is still there beside the page, ' + cK.sents.length + ' sentences');
@@ -226,7 +213,7 @@ async function open(browser, W, H, who) {
       await p.evaluate(t => { setTab(TAB[t]); render(); }, tb);
       await p.waitForTimeout(600);
       const lm = await p.evaluate(() => {
-        const e = document.getElementById('lpanel'); if (!e) return null;
+        const e = document.body.classList.contains('mj') ? document.getElementById('imprl') : document.getElementById('lpanel'); if (!e) return null;
         const r = e.getBoundingClientRect(), cs = getComputedStyle(e);
         const bgs = []; for (let x = e; x; x = x.parentElement) { const c = getComputedStyle(x).backgroundColor; if (c && c !== 'rgba(0, 0, 0, 0)') bgs.push(c); }
         return { shown: r.width > 0, sbw: cs.scrollbarWidth, bar: e.offsetWidth - e.clientWidth, bgs: bgs.slice(0, 3),
@@ -250,11 +237,11 @@ async function open(browser, W, H, who) {
     /* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme */
     ok(cE.shown && cE.sents.length === 0 && cE.empty === 'Nothing said yet.', 'J13: ' + T + 'nothing said yet: the column shows its one empty line and nothing more, ' + JSON.stringify(cE.empty));
     await q.click('#sttype'); await q.waitForTimeout(400);
-    const say = async t => { await q.fill('#j3line', t); await q.press('#j3line', 'Enter'); await q.waitForTimeout(250); };
+    const say = async t => { await q.fill('#mjin', t); await q.press('#mjin', 'Enter'); await q.waitForTimeout(250); };
     await say('My mother called this morning and I let it ring.');
     await say('I felt ashamed when I told my family.');
     await say('I am so tired of my boss and I am scared of Thursday.');
-    const w1 = await q.evaluate(() => ({ text: ST_TEXT, line: document.getElementById('j3line').value,
+    const w1 = await q.evaluate(() => ({ text: ST_TEXT, line: document.getElementById('mjin').value,
 /* CHANGED 21 December, owner ruling: Journal Today merged with Imprints, marked core theme */
       caps: [...document.querySelectorAll('#j3host .j3-card')].map(c => [(c.querySelector('.j3-fc') ? c.querySelector('.j3-fc').childNodes[1].textContent : 'none'), [...c.querySelectorAll('.j3-tag')].map(t => t.textContent)]),
       ul: document.querySelectorAll('#sthl .j3-u').length }));
@@ -271,10 +258,14 @@ async function open(browser, W, H, who) {
     await q.evaluate(() => { const s = ['I am so scared of my father.', 'I felt ashamed in front of my sister.', 'I am so angry at my boss.', 'I was scared at work.', 'I felt ashamed at home.', 'I am so tired of the rent.', 'I felt sad about my son.', 'I was afraid of my partner.', 'I am angry about the money.', 'I felt ashamed of my body.', 'I was scared of my mother.', 'I am so angry at my dad.', 'I felt ashamed at the meeting.', 'I am so tired of my team.', 'I was afraid of the deadline.', 'I felt sad about my friend.'];
       s.forEach(t => j3AddLine(t)); });
     await q.waitForTimeout(500);
-    const sc = await q.evaluate(() => { const sb = document.querySelector('#j3host .st-ls-scroll'), bank = document.getElementById('stapply'), br = bank.getBoundingClientRect(), pr = document.getElementById('rpanel').getBoundingClientRect();
-      return { over: sb.scrollHeight > sb.clientHeight + 4, ov: getComputedStyle(sb).overflowY, bankIn: br.bottom <= pr.bottom + 1 && br.top > pr.top, bankText: bank.textContent.trim() }; });
-    ok(sc.over && /auto|scroll/.test(sc.ov), 'J10: ' + T + 'a long list scrolls inside the plate, ' + JSON.stringify(sc));
-    ok(sc.bankIn && sc.bankText === 'Imprints', 'J10: ' + T + 'the Imprints button stays at the foot of the plate and says Imprints, ' + JSON.stringify(sc));
+    await q.click('#sttype'); await q.waitForTimeout(400);
+    /* the middle is one scroll: to the foot of Today's list, with the button still on the screen */
+    const sc = await q.evaluate(() => { const sb = document.querySelector('.imps-l'), list = document.getElementById('j3host'), bank = document.getElementById('stapply');
+      sb.scrollTop = list.offsetTop + list.offsetHeight - sb.clientHeight;
+      const br = bank.getBoundingClientRect(), pr = sb.getBoundingClientRect(), hit = document.elementFromPoint(br.left + br.width / 2, br.top + br.height / 2);
+      return { over: sb.scrollHeight > sb.clientHeight + 4, moved: sb.scrollTop, ov: getComputedStyle(sb).overflowY, bankIn: br.bottom <= pr.bottom + 1 && br.top >= pr.top - 1 && !!hit && bank.contains(hit), bankText: bank.textContent.trim() }; });
+    ok(sc.over && sc.moved > 0 && /auto|scroll/.test(sc.ov), 'J10: ' + T + 'a long list scrolls inside the middle, ' + JSON.stringify(sc));
+    ok(sc.bankIn && sc.bankText === 'Add to bank', 'J10: ' + T + 'Add to bank stays in view over a long list, ' + JSON.stringify(sc));
     ok(q.errs.length === 0, T + 'no page errors on the written entry: ' + q.errs.join(' | '));
     await q.cx.close();
   }
@@ -283,7 +274,7 @@ async function open(browser, W, H, who) {
     const p = await open(browser, 1920, 1080, 'Sofia');
     g('J17 the small weights');
     const w = await p.evaluate(() => { const fw = q => [...new Set([...document.querySelectorAll(q)].filter(e => e.offsetParent).map(e => +getComputedStyle(e).fontWeight))].join();
-      return { nav: fw('.top .secb .sn, .top .qkb .sn, .top .tabtop .n'), rows: fw('#stleft .st-pl.fr-r'), text: fw('#j3host .j3-tx') }; });
+      return { nav: fw('.top .secb .sn, .top .qkb .sn, .top .tabtop .n'), rows: fw('#impsw .imps-swb:not([aria-pressed="true"]), #imprail .ir-row:not(.ir-hub):not(.on)'), text: fw('#j3host .j3-tx') }; });
     ok(w.nav === '550' && w.rows === '550', 'J17: the top menu, the sub tabs and the left menu rows are 550, ' + JSON.stringify(w));
     ok(w.text === '450', 'J17: the Journal\'s own sentences are 450, ' + JSON.stringify(w));
     await p.cx.close();

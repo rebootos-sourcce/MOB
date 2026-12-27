@@ -15134,17 +15134,16 @@ body.tab-journey #medrail{display:block}
    the page gutter was 7 with 6 under the bar and 13 between blocks, and four
    pages set words flush against a card's edge. One step, 12, for the gutter,
    the space between blocks and the inset inside a card. Phone only, so a
-   computer is untouched. Story, Journal, Games and Account keep their own shell: other
-   hands hold them.
+   computer is untouched. The Story page and Games keep their own shell, by ruling.
    tests/phonespace.js holds it. */
 @media (max-width:720px){
- html body:not(.tab-story):not(.tab-games):not(.tab-settings) .app{padding:12px;gap:12px}
- html body:not(.tab-story):not(.tab-games):not(.tab-settings) .mid{gap:12px}
- html body:not(.tab-story):not(.tab-games):not(.tab-settings) .app>.top{padding:8px 12px}
+ html body:not(.tab-games):not(.tab-story:not(.st-full)) .app{padding:12px;gap:12px}
+ html body:not(.tab-games):not(.tab-story:not(.st-full)) .mid{gap:12px}
+ html body:not(.tab-games):not(.tab-story:not(.st-full)) .app>.top{padding:8px 12px}
  /* words and pills stand off their card's edge, the same both sides */
  #know #kbx>#kbxl{padding-left:11px;padding-right:11px}
  #iqp .show-note.iqa-show{margin-left:12px;margin-right:12px}
- #ana>.ana-wrap{padding-left:12px;padding-right:12px}
+ html body #ana>.ana-wrap{padding-left:12px;padding-right:12px}
  html body #ana>#rec{padding-left:12px;padding-right:12px;padding-bottom:12px}
  /* Through, Held and Unbuilt in three even columns: the third had wrapped
     onto a line of its own at the left */
@@ -15160,8 +15159,40 @@ body.tab-journey #medrail{display:block}
     the 11 pixel floor. !important because the chart writes 12 on the word */
  html body #ana .ana-tm-lab{padding-left:2px;padding-right:2px}
  html body #ana .ana-tm-cell.floored .ana-tm-lab{padding-left:1px;padding-right:1px}
- html body #ana .ana-tm-cell.on-chip .ana-tm-lab{padding-left:2px;padding-right:2px}
+ html body #ana .ana-tm-cell.on-chip .ana-tm-lab{padding-left:1px;padding-right:1px}
  html body #ana .ana-tm-cell:is(.floored,.on-chip) .ana-tm-nm{font-size:11px!important}
+}
+/* a short phone has no height to spare on the Journal, which must show
+   Release whole (tests/storage.js): the sides stay 12, the height as it was */
+@media (max-width:720px) and (max-height:640px){
+ html body.tab-story.st-full:not(.tab-games) .app{padding:7px 12px;gap:6px}
+ html body.tab-story.st-full:not(.tab-games) .mid{gap:12px}
+ html body.tab-story.st-full:not(.tab-games) .app>.top{padding:3px 12px}
+}
+/* AND INSIDE THE PAGES, the second pass, 27 December, read off every page
+   at 390. Phone only. */
+@media (max-width:720px){
+ /* the Compass map takes the frame's rounding, no square corner past it */
+ html body #cone.tabmode{border-radius:15px;overflow:hidden}
+ /* the Avatar's figure has no square box, and its seven badges a full step */
+ html body #avbody .avb-fig .avf{border-radius:16px}
+ html body #avbody .avs-fighalf .avbg.row{margin-top:12px;margin-bottom:48px}
+ /* the light behind the Body's seats fades out before the panel's side */
+ html body #emap #bmcv{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9px,#000 calc(100% - 9px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 9px,#000 calc(100% - 9px),transparent)}
+ /* one inset for the chart panels, and the dark plate stays off the fill */
+ html body #ana .ana-tm-cell.on-chip .ana-tm-lab{top:calc(50% - 4px);gap:1px;padding-top:2px;padding-bottom:2px}
+ html body #ach>.ach{padding-left:12px;padding-right:12px}
+ /* and their badges keep four to a row */
+ html body #ach .ach-band{padding-left:12px;padding-right:12px}
+ /* the two ways in: one line each, equal halves */
+ html body #jrny .med-mk{white-space:nowrap;gap:8px;padding-left:8px;padding-right:8px}
+ /* the week's small words at the page's small size, 12 */
+ html body #rit :is(.r9-legd,.r9-tsub,.r9-k,.r9-dn,.r9-tl,.r9-bk){font-size:12px}
+ /* Insight: no empty strip between its name and what it says */
+ html body #rpanel .lsec-bd:has(>#insharm){padding-top:0}
+ html body #rpanel .lsec:has(#rdrill-none)>.lsec-bd{padding-top:0}
+ html body #rpanel #rdrill-none{margin-top:0}
 }
 </style>
 <script>
