@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7726 05944d7e 2026-12-27 12:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7739 14dea72e 2026-12-27 12:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -84338,7 +84338,7 @@ function medAdvPaint(){
 var MED_AUDIO=[['day','Your day','day'],['life','Your life','life'],['own','Make my own','plus'],['att','Attention training','att'],['saved','Saved','save']];
 function medAudioBtn(ring){
  return '<button type="button" class="st-qrl-btn" id="stcd-audio" aria-label="Ask SeaQ for something to listen to" aria-expanded="'+!!document.getElementById('staj')+'"'+unpAttr('cq audio',null,'Audio journey')+'>'
-  +ring+'<g class="aj">'+(MEDP.on?MED_I.stop:MED_I.journeys)+'</g></svg></button>';}
+  +ring+'<g data-aj>'+(MEDP.on?MED_I.stop:MED_I.journeys)+'</g></svg></button>';}
 function medAudioShut(){
  var p=document.getElementById('staj'); if(p)p.remove();
  document.body.classList.remove('aj-open');
@@ -84509,7 +84509,7 @@ cqPlug({id:'medsound',read:{medlist:medSayList, medgroup:medSayGroup, medplay:me
 /* while one plays, her fifth button is its stop */
 function medAudioMark(){
  var b=document.getElementById('stcd-audio'); if(!b)return;
- var on=MEDP.on, p=b.querySelector('g.aj'); if(p)p.innerHTML=on?MED_I.stop:MED_I.journeys;
+ var on=MEDP.on, p=b.querySelector('g[data-aj]'); if(p)p.innerHTML=on?MED_I.stop:MED_I.journeys;
  b.setAttribute('aria-label',on?'Stop the sound':'Ask SeaQ for something to listen to');}
 
 /* ---- attention training ---- */
@@ -183441,5 +183441,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014695315"></div>
+<div id="eof" hidden data-len="014695318"></div>
 </body></html>
