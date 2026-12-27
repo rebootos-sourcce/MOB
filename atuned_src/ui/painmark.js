@@ -52,7 +52,7 @@ function painPlace(key){return painPlaces(painList()).filter(function(p){return 
    off the part's own reading; a sharp or new one gets no reading */
 function painTalk(p){
  var head='You told me about '+p.nm+' on '+painDay(p.last.t)+'.';
- if(p.quiet)return head+' Has someone looked at it yet?';
+ if(p.quiet)return head+' What happened to '+p.nm+'?';
  var L=partCheck(p.reg,p.side==='l'||p.side==='r'?p.side:'');
  var q=L.length?L[0].text.slice(0,L[0].text.indexOf('?')+1):'';
  var line=q?head+' Here is something to check. '+q:'';
