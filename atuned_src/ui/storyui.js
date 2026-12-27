@@ -7989,17 +7989,26 @@ function stSoundBind(root,pre,repaint){
  /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
  if((f=root.querySelector('#'+pre+'tone')))f.onclick=function(){
   if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
+  var was=this.classList.contains('on'), id=this.id;
   relAudioSet('tone',!relToneOn());
   if(typeof relRender==='function')relRender();
-  if(repaint)repaint();};
+  if(repaint)repaint();
+  stSwitchBack(id,was);};
  /* VOICE, the same pair of calls as Binaural just above, writing the one
     preference the full card's own Voice switch already reads and writes
     (relVoiceWanted/relAudioSet('voice',...)), 2 December. */
  if((f=root.querySelector('#'+pre+'voice')))f.onclick=function(){
   if(typeof relVoiceWanted!=='function'||typeof relAudioSet!=='function')return;
+  var was=this.classList.contains('on'), id=this.id;
   relAudioSet('voice',!relVoiceWanted());
   if(typeof relRender==='function')relRender();
-  if(repaint)repaint();};}
+  if(repaint)repaint();
+  stSwitchBack(id,was);};}
+/* the redraw replaces the switch: it changes from where it was, and keeps the
+   keyboard (accMotionSwitch, ui/account.js) */
+function stSwitchBack(id,was){
+ var b=document.getElementById(id); if(!b)return;
+ accMotionSwitch(id,was); b.focus({preventScroll:true});}
 function stReframeDraft(){
  if(!srcHistoryAllowed(SRC_HISTORY_GRANT)||STV.unsaved||ST_TEXT.trim())return null;
  return srcCheckingReframe(CURP,STV.lastT,true);

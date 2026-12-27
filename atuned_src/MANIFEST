@@ -178,6 +178,7 @@ ui/uni.js
 ui/srcface.js
 ui/unicloud.js
 ui/tip.js
+ui/press.js
 ui/lock.js
 ui/wheel.js
 ui/rings.js
