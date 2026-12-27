@@ -82,15 +82,13 @@ function fsEarned(p,keys){
  got.forEach(function(x){if(FS.got.indexOf(x)<0)FS.got.push(x);});
  if(FS.up)fsClose(true);
  FS.wait=true; FS.since=Date.now(); fsTick();}
-/* THE FIRST SCREEN, asked by every paint of the Story page (stRender) */
+/* asked by every paint of the Story page (stRender). IT RAISES NO CARD. It put
+   "Tell your first story" beside the circle, and the owner has ruled that
+   SeaQ's page draws no card at all (ui/revealcards.js). A card raised and not
+   drawn would still have held the first visit pop-up back, unseen */
 function fsLand(){
  /* this page writes its host whole, so the cards standing in it are put back */
- if(typeof rvSoon==='function')rvSoon();
- if(fsOff()||!fsMine()||FS.wait||FS.up||FS.greeted[CURP.id]||S.tab!==TABREAL(TAB.STORY)||fsTalking())return;
- var d=firstRead(CURP,Date.now()).done;
- if(d.discover||d.play||d.flow||d.embody)return;
- if(FS.pid!==CURP.id){FS.pid=CURP.id; FS.step='story'; FS.got=[];}
- FS.hello=true; FS.wait=true; FS.greeted[CURP.id]=true; fsTick();}
+ if(typeof rvSoon==='function')rvSoon();}
 /* they have started, so nothing needs to tell them to */
 function fsTalking(){
  return !!(String(ST_TEXT||'').trim()||ST_LISTEN||ST_WANT_LISTEN||HUB.typing||SRC_CHAT.some(function(r){return r&&r.w==='me';}));}

@@ -76,7 +76,7 @@ function revealMaterialise(el,o){if(rvmStill())return Promise.resolve();
 /* the reverse: ink out, lines back to the corner they came from, then the room closes. The caller removes el when it resolves */
 function revealDematerialise(el){if(rvmStill())return Promise.resolve();
  var T=RVM_T.out,L=[],pan=el.closest('.rvp'),fr=pan.classList.contains('framed')&&pan.querySelector('.rvc-frame'),solo=pan.querySelectorAll('.r11-sch').length===1,R=T[0]*.5+T[1];
- if(!pan.classList.contains('rvc-solo'))rvmRoom(L,el,pan,0,1,R*.92,T[2],RVM_MOVE);var g=rvmRig(el);
+ rvmRoom(L,el,pan,0,1,R*.92,T[2],RVM_MOVE);var g=rvmRig(el);
  var off=function(e,d,t){rvmA(L,e,[{opacity:1},{opacity:0}],d,t,RVM_IN);},up=function(e){rvmA(L,e,[{opacity:0},{opacity:1}],0,T[0],RVM_OUT);};
  g.text.forEach(function(t){off(t.e,0,T[0]);t.v.forEach(function(x){up(x);rvmA(L,x,[{strokeDashoffset:0},{strokeDashoffset:85}],T[0]*.5,T[1]*.8,RVM_IN);});});
  g.ml.concat(g.btn.map(function(b){return b.e;})).forEach(function(e){off(e,0,T[0]);});

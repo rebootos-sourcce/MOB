@@ -139,7 +139,12 @@ async function page() {
     await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 }); await p.waitForTimeout(500);
     await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); stSrcSpeak = function () { return false; }; REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, 10); setTab(TAB.STORY); render(); if (document.activeElement) document.activeElement.blur(); }); await p.waitForTimeout(300); };
   const tell = (p, t) => p.evaluate(t => { ST_TEXT = t; ST_PARSED = parseStory(t); const r = stCommit(); return { ok: r.ok, saved: r.saved }; }, t);
-  const card = async (p, ms) => { try { await p.waitForSelector('#fst', { timeout: ms || 6000 }); /* drawn, and on a phone brought where it can be seen */ for (let i = 0, q = 0; i < 60 && q < 3; i++) { q = await p.evaluate(() => { if (RV.run === 'wait') RV.el.scrollIntoView({ block: 'center', behavior: 'instant' }); return !RV.run && !RV.q; }) ? q + 1 : 0; await p.waitForTimeout(100); } await p.waitForTimeout(200); } catch (e) { return null; }
+  /* SEAQ'S PAGE DRAWS NO CARD, the owner's word: "I don't want this panel here".
+     The step is still owed and is drawn on the next page, so it is looked for there */
+  const away = async p => { if (!await p.evaluate(() => S.tab === TABREAL(TAB.STORY))) return;
+    await p.waitForTimeout(700); ok(!await p.$('#fst,.rvp,[data-rv]'), 'SeaQ\'s page draws no card');
+    await p.evaluate(() => { setTab(TAB.INTAKE); render(); }); };
+  const card = async (p, ms) => { try { await away(p); await p.waitForSelector('#fst', { timeout: ms || 6000 }); /* drawn, and on a phone brought where it can be seen */ for (let i = 0, q = 0; i < 60 && q < 3; i++) { q = await p.evaluate(() => { if (RV.run === 'wait') RV.el.scrollIntoView({ block: 'center', behavior: 'instant' }); return !RV.run && !RV.q; }) ? q + 1 : 0; await p.waitForTimeout(100); } await p.waitForTimeout(200); } catch (e) { return null; }
     const foc = await p.evaluate(() => document.querySelector('.rvp').contains(document.activeElement));
     /* folded under the three symbols on a phone's Story page, and opened by its own top row */
     if (await p.evaluate(() => document.getElementById('fst').dataset.open !== '1')) { await p.click('#fst .r11-schb'); await p.waitForTimeout(400); }
@@ -169,9 +174,8 @@ async function page() {
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     const shot = async (p, nm) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, nm + '-' + w + '.png') }); };
     g('WALK at ' + w); const p = await open(w, h);
-    let c = await card(p); ok(c && c.head === 'Tell your first story' && c.go === 'Talk', 'the first screen says the one thing to do: ' + J(c && c.text));
-    if (c) { form(c, 'the first screen'); await shot(p, '0-landing'); }
-    const s = await tell(p, T); ok(s.ok && s.saved, 'the story is kept');
+    await none(p, 'the first screen has no card'); ok(await p.evaluate(() => !FS.up && !FS.wait && !!document.getElementById('strtalk')), 'and none is held unseen: Talk is there to press'); await shot(p, '0-landing');
+    let c; const s = await tell(p, T); ok(s.ok && s.saved, 'the story is kept');
     c = await card(p); ok(c && c.got === 'First story' && c.head === 'Your first release' && c.go === 'Release it', 'First story, and the release is next: ' + J(c && c.text));
     if (!c) { await p.cx.close(); continue; }
     form(c, 'first story'); await shot(p, '1-first-story');
@@ -220,7 +224,7 @@ async function page() {
 
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     g('THE WALK OF 24 DECEMBER at ' + w + ': a typed story, the release mark, the smallest size, Begin by hand, Done'); const p = await open(w, h);
-    ok(await card(p), 'the first card is there'); await p.click('#stkey'); await p.waitForTimeout(700); ok(!await p.$('#fst'), 'the first card goes as they start to type');
+    await none(p, 'no card before they start'); await p.click('#stkey'); await p.waitForTimeout(700); ok(!await p.$('#fst'), 'and none as they start to type');
     await p.fill('#hubline', T); await p.press('#hubline', 'Enter'); await p.waitForFunction(() => /My boss/.test(ST_TEXT), null, { timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(500);
     const a = await p.evaluate(() => { hubTap('release'); const x = HUB.log.slice(-1)[0].line; hubTry(String(CQ_SIZES[0])); return { x, ids: RUN.qrReady && RUN.qrReady.ids, text: RUN.qrReady && RUN.qrReady.text, y: HUB.log.slice(-1)[0].line }; });
@@ -237,15 +241,17 @@ async function page() {
     const pt = await p.evaluate(() => pointsRead(CURP, Date.now()).n); ok(c && pt > 1 && c.text.indexOf(pt + ' points') > 0, 'and the points the record holds: ' + pt);
     /* the notice that the record lives in this browser arrives after the card, and took the card up over the bar on a phone */
     await p.waitForFunction(() => { const k = document.getElementById('keepline'); return k && k.offsetHeight; }, null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(900);
+    /* on a narrow screen it is a block in the page under the figure, so it is brought to it */
+    if (w < 901) await p.evaluate(() => { const x = document.getElementById('fst'); if (x) x.scrollIntoView({ block: 'nearest', behavior: 'instant' }); });
     const e2 = await card(p); ok(e2 && e2.near.some(x => x[0] === 'notice') && e2.r.y >= 12 && e2.r.y + e2.r.h <= e2.vh - 12, 'the ending stays in sight once the notice is up: ' + J(e2 && e2.r)); if (e2) stand(e2, 'the ending at ' + w);
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, '7-ending-' + w + '.png') });
     ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close();
   }
-  { g('ARRIVAL'); const p = await open(1600, 1000); await card(p); await p.evaluate(() => { window.SEEN = ''; const t = document.getElementById('strtalk'); t.addEventListener('click', () => { SEEN = 'talk'; }, true); }); await p.click('#fstgo'); await p.waitForTimeout(600);
-    const st = await p.evaluate(() => ({ seen: SEEN, card: !!document.getElementById('fst'), on: !!(ST_LISTEN || ST_WANT_LISTEN), box: !!document.getElementById('sttext'), typing: HUB.typing }));
-    ok(!st.card && st.seen === 'talk', 'its press is the press of Talk, and the card is gone: ' + J(st));
-    await p.cx.close(); }
-  { const p = await open(1600, 1000); await card(p); await p.click('#fstx'); await p.evaluate(() => { stRender(); setTab(TAB.RITUAL); setTab(TAB.STORY); }); await none(p, 'closed, it does not come back in the same visit');
+  { g('ARRIVAL'); for (const [w, h] of [[1440, 900], [390, 844]]) { const p = await open(w, h); await p.waitForTimeout(6000);
+      ok(!await p.$('#fst,.rvp,[data-rv]'), w + ': a new person lands on SeaQ with no card, six seconds on');
+      await tell(p, T); await p.waitForTimeout(1500); ok(!await p.$('#fst,.rvp,[data-rv]'), w + ': and none after their first story');
+      ok(!!await card(p), w + ': it is on the next page'); await p.click('#fstx'); await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.evaluate(() => { setTab(TAB.RITUAL); }); await none(p, 'closed, it does not come back in the same visit'); await p.cx.close(); } }
+  { const p = await open(1600, 1000);
     const t = await p.evaluate(() => { LOGIN.open = true; TUT.armed = true; TUT.tries = 100; const st = window.setTimeout; window.setTimeout = () => 0; const seen = tutSeen; tutSeen = () => false; for (let i = 0; i < 5; i++) tutTry(); const r = { armed: TUT.armed, tries: TUT.tries }; window.setTimeout = st; tutSeen = seen; TUT.armed = false; LOGIN.open = false; return r; });
     ok(t.armed && t.tries === 100, 'the sign up card does not spend the tutorial\'s minute: ' + J(t)); await p.cx.close(); }
 
