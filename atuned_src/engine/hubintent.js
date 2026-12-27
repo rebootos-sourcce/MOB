@@ -427,6 +427,10 @@ function hubIntent(text,ctx){
  if(ctx.ritOn&&HUB_RITCTL[0][1].test(t))return {intent:'ritctl',arg:'stop'};
  /* a sound is playing: "stop", "pause", "louder" are about it (engine/medsay.js) */
  if(ctx.medOn){var mc=medsayCtl(t); if(mc)return {intent:'medctl',arg:mc};}
+ /* she asked whether to keep the one just played, or one of her three
+    questions about what to play is waiting (engine/medsay.js) */
+ if(ctx.medKeep&&!ctx.staged){if(HUB_YES.test(t))return {intent:'medkeep',arg:'yes'}; if(HUB_NO.test(t))return {intent:'medkeep',arg:''};}
+ if(ctx.medNeed){var ma=medtellAnswer(t,ctx.medNeed); if(ma)return {intent:'medans',arg:JSON.stringify(ma)};}
  /* DELETE IT? takes one clear yes and nothing softer (engine/hubdel.js) */
  if(ctx.deleting){var da=hubDelAnswer(t); if(da)return {intent:da,arg:''};}
  if(ctx.gone){var db=hubDelBack(t,text); if(db)return db;}

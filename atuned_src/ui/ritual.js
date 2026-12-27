@@ -380,6 +380,15 @@ function ritOften(on){
 /* the timer a ritual runs for, its own when one was set */
 function ritTm(p){return (p&&p.tm)||ritMin(p&&p.steps)||1;}
 function ritCovers(p,day){
+ /* a ritual that is one Refine question has nothing to ask once every one is
+    answered. From the day the last one was answered it steps out quietly and
+    only the days it was done show. The days before stay as they were, a missed
+    one included, 27 December: answering today does not rewrite last week */
+ if(p.steps&&p.steps.join()==='refine'&&typeof rqOpen==='function'&&!rqOpen()){
+  var had=ritEntryFor(p,day); if(had&&ritIsDone(had.x))return true;
+  var full=CURP.intake&&CURP.intake.completedAt, end=ritToday0();
+  if(full&&pracDay(full)<end)end=pracDay(full);
+  if(day>=end)return false;}
  var s=ritStart0(p);
  /* a day set Once is on the plan whatever its weekday and its span say, and
     before the plan's own first day too: a Tuesday plan with today dropped on
@@ -822,6 +831,19 @@ function ritJourneyDone(id){
  if(!p)return false;
  var e=ritEntryFor(p,today); if(e&&ritIsDone(e.x))return false;
  var ok=ritWrite(function(){ritMarkOn(p,today); return null;},'Played to the end. Done for today.');
+ if(ok){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);
+  if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||today));}
+ return ok;}
+/* AN ANSWERED QUESTION IS THE STEP DONE, the way a journey played to its end
+   is (ritJourneyDone above, the same words apart from what happened): only a
+   ritual that is the question and nothing else, and it counts once */
+function ritRefineDone(id){
+ if(!ritOwn())return false;
+ var today=ritToday0();
+ var p=ritPlans().filter(function(x){return x.id===id&&x.steps.join()==='refine'&&ritActive(x,today);})[0];
+ if(!p)return false;
+ var e=ritEntryFor(p,today); if(e&&ritIsDone(e.x))return false;
+ var ok=ritWrite(function(){ritMarkOn(p,today); return null;},'Answered. Done for today.');
  if(ok){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);
   if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||today));}
  return ok;}

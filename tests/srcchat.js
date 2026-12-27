@@ -47,6 +47,14 @@ const booted = async p => {
   await p.waitForTimeout(600);
   await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose(); }).catch(() => {});
   await p.waitForTimeout(120); };
+/* TODAY'S WORDS, 26 and 27 December: with no written reply she says the whole sentence and then asks one open
+   thing, so what was held as the line is held as the sentence word for word, with one of these behind it */
+const OPEN_QS = ['What happened next?', 'What was that like?', 'What stays with you about it?', 'What was going on just before?',
+  'How was it afterwards?', 'What made today the day?', 'What was on your mind then?', 'How do you feel about it now?'];
+const asksOne = (line, want) => String(line).indexOf(want + ' ') === 0 && OPEN_QS.indexOf(String(line).slice(want.length + 1)) >= 0;
+/* or the sentence alone, where no question belongs */
+const says = (line, want) => line === want || asksOne(line, want);
+const oneQ = q => (String(q).match(/\?/g) || []).length <= 1;
 const shot = async (p, nm) => { if (SHOTS) { await p.mouse.move(1, 1); await p.waitForTimeout(1800); await p.screenshot({ path: path.join(SHOTS, nm) }); console.log('  shot  ' + nm); } };
 
 /* THE STATE BEHIND THE CONVERSATION, NOT A THREAD ON SCREEN, 10 November.
@@ -427,15 +435,17 @@ require('./net.js').guardBrowser(browser);
       seen.push(await q.evaluate(n => SRC_CHAT.slice(n).filter(r => r.w === 'src').map(r => ({ q: r.q || '', ask: /^ask\|/.test(r.key || '') })), n));
     }
     if (model === null) {
-      const rows = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => r.q || ''));
-      const twice = rows.filter((r, i) => i && /\?/.test(r) && /\?/.test(rows[i - 1]));
-      ok(!twice.length, 'with the warm leads asking, never two Source AI rows in a row that end on a question: ' + JSON.stringify(twice));
+      const rows = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => ({ q: r.q || '', ask: /^ask\|/.test(r.key || '') })));
+      const twice = rows.filter((r, i) => !oneQ(r.q) || i && r.ask && rows[i - 1].ask);
+      ok(!twice.length, 'with the warm leads asking, one question a reply and never her sniffer question twice running: ' + JSON.stringify(twice));
     } else if (/\?/.test(model)) {
       /* "You said X. Release it?" is the offer of 24 December, made once a talk after two answered questions */
       const offers = seen.flat().filter(r => /^You said \u201c[^\u201d]+\u201d Release it\?$/.test(r.q));
       ok(offers.length <= 1, 'a release is offered at most once in the talk: ' + JSON.stringify(offers));
-      const bad = seen.flat().filter(r => offers.indexOf(r) < 0 && (r.ask || /\?/.test(r.q)));
-      ok(!bad.length, 'after a model question the reply asks nothing and is not a device ask: ' + JSON.stringify(bad));
+      /* 26 December: never left hanging, so the reply may ask; 22 December holds, one question and never her own
+         sniffer question on top of the model's */
+      const bad = seen.flat().filter(r => offers.indexOf(r) < 0 && (r.ask || !oneQ(r.q)));
+      ok(!bad.length, 'after a model question the reply asks one thing at most and is not a device ask: ' + JSON.stringify(bad));
     } else {
       ok(seen.flat().some(r => r.ask), 'after a model statement the device question still can fire: ' + JSON.stringify(seen.flat()));
     }
@@ -600,6 +610,8 @@ require('./net.js').guardBrowser(browser);
       await p.waitForFunction(() => !SRC_VOICE.pendingPeer && !SRC_VOICE.heldPeer || performance.now() - SRC_VOICE.askedAt > 1600, null, { timeout: 8000 }).catch(() => {});
       const a = await srcRows(p), sa = await shown(p);
       const heard = await say(p, t);
+      /* her voice takes a breath before answering something heavy (SRC_BREATH_MS), so wait it out */
+      await p.waitForTimeout(await p.evaluate(() => SRC_BREATH_MS));
       const b = await srcRows(p), sb = await shown(p);
       out.push({ t, heard, added: b.length - a.length, onScreen: sb - sa, rows: b.slice(a.length) });
     }
@@ -1047,7 +1059,7 @@ require('./net.js').guardBrowser(browser);
         await p.waitForTimeout(120);
       }
       const answer=await p.evaluate(()=>SRC_CHAT.filter(r=>r.w==='src').pop());
-      ok(answer&&answer.q===test.want&&/^contrast\|/.test(answer.sp||''),
+      ok(answer&&asksOne(answer.q,test.want)&&/^contrast\|/.test(answer.sp||''),
         'latest grounded contrast reaches actual chat: '+JSON.stringify({input:test.input,answer}));
       await p.cx.close();
     }
@@ -1603,7 +1615,10 @@ require('./net.js').guardBrowser(browser);
       if (WHERE.test(t3.q) && /^ask\|/.test(t3.key)) break;
       t3 = await turn(f); }
     ok(WHERE.test(t3.q) && /^ask\|/.test(t3.key), 'three things said and the feeling came back: now it asks where, in his document\'s own words: ' + JSON.stringify(t3.q));
-    ok(t3.all.length < 2 || !/\?/.test(t3.all[t3.all.indexOf(t3.q) - 1] || ''), 'and never straight after a reply that asked: ' + JSON.stringify(t3.all));
+    /* every device reply asks one open thing now (26 December), so what is held is that her body question is never
+       straight after another of her own checked questions, and never a second question in one reply */
+    const own3 = await q.evaluate(() => SRC_CHAT.filter(r => r.w === 'src').map(r => /^ask\|/.test(r.key || '')));
+    ok(oneQ(t3.q) && own3.every((a, i) => !i || !(a && own3[i - 1])), 'and never straight after a checked question of her own: ' + JSON.stringify(t3.all));
     const ready = await q.evaluate(() => SRC_PLACE_READY && SRC_PLACE_READY.ok);
     ok(ready, 'and the decision it made is the engine\'s, srcPlaceReady');
     const t4 = await turn('It sits in my upper belly, like a knot.');
@@ -1704,8 +1719,8 @@ require('./net.js').guardBrowser(browser);
     /* CHANGED 22 December, the owner's 21 December order "start warm and friendly" (srcWarmLead, TALKFIX 1.3): the lead is a
        warm line from SRC_WARM_ASK or SRC_WARM_HEARD and no longer "You said “word”.", which he heard as a tape recorder. The
        claim and guess checks are kept as they were. */
-    const warmFirst = await q.evaluate(f => SRC_WARM_ASK.indexOf(f) >= 0 || SRC_WARM_HEARD.indexOf(f) >= 0, first);
-    ok(warmFirst && !/carrying that/.test(first) && !/My guess|\bsits\b|lands/.test(first),
+    /* 27 December: the reply names what they told and asks one thing, "You were afraid. ..." */
+    ok(asksOne(first, 'You were afraid.') && !/carrying that/.test(first) && !/My guess|\bsits\b|lands/.test(first),
       'the first reply about a seat is a warm line, with no claim that they carry it and no guessed place: ' + JSON.stringify(first));
     const r2 = await said('It kept me up.');
     const r3 = await said('I felt so guilty about it.');
@@ -1890,22 +1905,22 @@ require('./net.js').guardBrowser(browser);
       'whole events, mixed preferences and adjacent intentions remain grounded: '+JSON.stringify({event,adjacent,mixed}));
     const spokenPairs=await pooled(2,[["I wanted to call my sister, but I got distracted."],["I was going to take the train, but I missed it."],["I want to be close to my family and I also need space."]],replay);
     const spokenExpected=["You wanted to call your sister, but you got distracted.","You were going to take the train, but you missed it.","You want to be close to your family, and you also need space."];
-    ok(spokenPairs.every((x,i)=>valid(x)&&x.rows[0].line===spokenExpected[i]),
+    ok(spokenPairs.every((x,i)=>valid(x)&&asksOne(x.rows[0].line,spokenExpected[i])),
       'accepted clause pairs speak in ordinary second-person phrasing: '+JSON.stringify(spokenPairs));
     const relations=await pooled(2,[["I used to want to leave, but now I want to stay."],["I said I was fine when I was actually upset."],["I finally sent the application after putting it off all week."],["Part of me wants to stay and part of me wants to leave."],["My friend said she felt angry."],["My teacher asked me if I was ready."]],replay);
     const relationExpected=["You used to want to leave. Now you want to stay.","You said you were fine, but you were actually upset.","You finally sent the application after putting it off all week.","Part of you wants to stay, and part of you wants to leave.","Your friend said she felt angry.","Your teacher asked you if you were ready."];
-    ok(relations.every((x,i)=>valid(x)&&x.rows[0].line===relationExpected[i]),
+    ok(relations.every((x,i)=>valid(x)&&asksOne(x.rows[0].line,relationExpected[i])),
       'explicit relationships preserve time, intention, output and attribution: '+JSON.stringify(relations));
     const linked=await pooled(2,[["I used to want to leave.","But now I want to stay."],["I used to feel worried.","Now I feel relieved."],["I felt afraid yesterday.","But now I am ready."],["I was upset earlier.","Now I feel calmer."],["I said I was fine.","But I was actually upset."],["I said I was okay.","But I was actually worried."],["I told myself I'd speak up.","Then I couldn't get a word out."],["I told myself I would ask for help.","Then I could not say anything."]],replay);
     const linkedExpected=["You used to want to leave. Now you want to stay.","You used to feel worried. Now you feel relieved.","You felt afraid yesterday. Now you are ready.","You were upset earlier. Now you feel calmer.","You said you were fine, but you were actually upset.","You said you were okay, but you were actually worried.","You told yourself you’d speak up, then you couldn't get a word out.","You told yourself you’d ask for help, then you could not say anything."];
     const boundary=await replay(['I used to feel worried.','Can we talk about something else?','Now I feel relieved.']);
-    ok(linked.every((x,i)=>valid(x)&&x.rows[1].line===linkedExpected[i])&&valid(boundary)&&!boundary.rows[2].line.includes('used to feel worried'),
+    ok(linked.every((x,i)=>valid(x)&&says(x.rows[1].line,linkedExpected[i]))&&valid(boundary)&&!boundary.rows[2].line.includes('used to feel worried'),
       'adjacent explicit relationships link only within the current scope: '+JSON.stringify({linked,boundary}));
     const attribution=await replay(['My friend said she felt angry.','I was not angry.','She asked me if I was tired.']);
-    ok(valid(attribution)&&attribution.rows[2].line==='She asked if you were tired.',
+    ok(valid(attribution)&&asksOne(attribution.rows[2].line,'She asked if you were tired.'),
       'reported question retains the pronoun without guessing its referent: '+JSON.stringify(attribution));
     const social=await replay(['Hi.','How are you?',"I don't know yet."]);
-    ok(valid(social)&&/still here|same as ever/i.test(social.rows[1].line)&&social.rows[2].line==='You don’t know yet.'&&!social.rows[2].line.includes('?'),
+    ok(valid(social)&&/still here|same as ever/i.test(social.rows[1].line)&&asksOne(social.rows[2].line,'You don’t know yet.'),
       'social courtesy and uncertainty receive relevant nonprompting replies: '+JSON.stringify(social));
     const correct=await replay(['I feel tense when the phone rings.',"No, that doesn't fit.",'I want to leave that unanswered.']);
     ok(valid(correct)&&correct.rows[1].key==='act|reject'&&/drop|set.*down/i.test(correct.rows[1].line)&&correct.rows[1].verdicts>correct.rows[0].verdicts&&correct.rows[2].key==='act|decline_question'&&!correct.rows[2].scope.passed&&correct.rows[2].verdicts===correct.rows[1].verdicts,
@@ -1932,7 +1947,7 @@ require('./net.js').guardBrowser(browser);
     const state=await replay079(['I felt nervous about the recital.','I feel nervous about the recital.','Now I feel relieved about the recital.']);
     const shifted=await replay079(['I wanted to restore the dresser.','I started restoring the dresser.','Can we talk about something else?','I finished it.']);
     const valid=x=>!x.errors.length&&x.rows.every(r=>r.committed&&r.retained);
-    ok([task,state,shifted].every(valid)&&task.rows[2].line==='You wanted to restore the dresser. You got started, and you’ve finished it.'&&state.rows[2].line==='You felt nervous about the recital. Now you feel relieved.'&&!shifted.rows[3].line.includes('dresser'),
+    ok([task,state,shifted].every(valid)&&says(task.rows[2].line,'You wanted to restore the dresser. You got started, and you’ve finished it.')&&says(state.rows[2].line,'You felt nervous about the recital. Now you feel relieved.')&&!shifted.rows[3].line.includes('dresser'),
       'discourse composes exact task trajectory and explicit affect transition without crossing topic reset: '+JSON.stringify({task,state,shifted}));
   }
 
@@ -1953,7 +1968,7 @@ require('./net.js').guardBrowser(browser);
     const task=await replay080(['I planned to replace the filter.','I finished replacing the filter.']);
     const attributed=await replay080(['I felt worried about the ferry.','Actually, my sister felt worried about the ferry.']);
     const valid=x=>!x.errors.length&&x.rows.every(r=>r.committed&&r.retained);
-    ok([corrected,task,attributed].every(valid)&&corrected.rows[1].line==='Got it. You felt relieved about the session.'&&task.rows[1].line==='You planned to replace the filter, and you’ve finished it.'&&attributed.rows[1].line==='Your sister felt worried about the ferry.'&&corrected.rows[0].verdicts===corrected.rows[1].verdicts,
+    ok([corrected,task,attributed].every(valid)&&says(corrected.rows[1].line,'Got it. You felt relieved about the session.')&&says(task.rows[1].line,'You planned to replace the filter, and you’ve finished it.')&&says(attributed.rows[1].line,'Your sister felt worried about the ferry.')&&corrected.rows[0].verdicts===corrected.rows[1].verdicts,
       'explicit proposition correction and named-task continuity are conversational, not record mutations: '+JSON.stringify({corrected,task,attributed}));
   }
 
@@ -1965,12 +1980,12 @@ require('./net.js').guardBrowser(browser);
       const inputs=['I planned to restore the chair.','I started restoring the chair.','I continued restoring the chair.','I continued restoring the chair.','I finished it.'];
       const rows=[];
       for(const input of inputs) rows.push(await p.evaluate(input=>{const committed=srcTurnCommit(input),r=SRC_CHAT.filter(x=>x.w==='src').pop();return {committed,line:r?.q||'',sp:r?.sp||''};},input));
-      ok(rows.every(r=>r.committed)&&rows[4].line==='You planned to restore the chair. You kept working on it, and you’ve finished it.'&&!p.errs.length,'sustained five-turn trajectory remains grounded: '+JSON.stringify(rows));
+      ok(rows.every(r=>r.committed)&&says(rows[4].line,'You planned to restore the chair. You kept working on it, and you’ve finished it.')&&!p.errs.length,'sustained five-turn trajectory remains grounded: '+JSON.stringify(rows));
     }finally{await p.cx.close();}
     const q=await open(browser,1600,1000);
     try{
       const lines=await q.evaluate(()=>{srcTurnCommit('I feel worried about the concert.');srcTurnCommit('I feel glad about the concert?');return SRC_CHAT.filter(x=>x.w==='src').map(x=>x.q);});
-      ok(lines.at(-1)==='I’m not sure if you mean you feel glad about the concert.'&&!q.errs.length,'question-shaped affect is not asserted: '+JSON.stringify(lines));
+      ok(says(lines.at(-1),'I’m not sure if you mean you feel glad about the concert.')&&!q.errs.length,'question-shaped affect is not asserted: '+JSON.stringify(lines));
     }finally{await q.cx.close();}
   }
 
@@ -2004,7 +2019,7 @@ require('./net.js').guardBrowser(browser);
     const results=[];
     for(const input of [a,b,c,d])results.push(await correctionTalk(input));
     const [transition,revision,boundary,other]=results.map(r=>r.rows.at(-1));
-    const exact=(r,line,kind)=>r.line===line&&r.sp.startsWith('contrast|discourse|'+kind+'|')&&r.voice.length===1&&r.voice[0]===line;
+    const exact=(r,line,kind)=>says(r.line,line)&&r.sp.startsWith('contrast|discourse|'+kind+'|')&&r.voice.length===1&&r.voice[0]===r.line;
     const valid=(x,inputs)=>!x.errors.length&&x.rows.length===inputs.length&&x.rows.every((r,i)=>r.sent&&r.text===inputs.slice(0,i+1).join('\n'));
     ok(results.every((r,i)=>valid(r,[a,b,c,d][i])),'all finalized microphone turns land once with exact wording: '+JSON.stringify(results));
     ok(exact(transition,'You felt worried about the invoice. Now you feel relieved.','transition')&&

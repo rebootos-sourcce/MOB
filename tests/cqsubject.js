@@ -39,6 +39,13 @@ const TURNS = require('./data/cqsubject-turns.json');
   const pc = await p.evaluate(() => ['My sister borrowed money again and I said yes', 'Every time she asks I just cave'].map(t => cqCompose(t, false, [], 0)));
   ok(/said yes/.test(pc[0]) && !/borrow/.test(pc[0]), 'the point is what they did, not the first clause: ' + pc[0]);
   ok(/Every time she asks, you cave\./.test(pc[1]), 'the comma: ' + pc[1]);
+  /* the four he still saw clipped on the live build, 27 December: each is a whole sentence with "you" in it */
+  const seen = [['I sat there and smiled.', 'You sat there and smiled.'],
+    ['I am scared she will stop talking to me', 'You are scared she will stop talking to you.'],
+    ['Every time she asks I just cave', 'Every time she asks, you cave.'],
+    ['My boss gave my work to somebody else.', 'Your boss gave your work to somebody else.']];
+  for (const [said, want] of seen) { const line = await p.evaluate(t => cqCompose(t, false, [], 0, []), said);
+    ok(line.includes(want) && !/Did I hear that right/.test(line), 'a whole sentence, never a clipped one: ' + JSON.stringify([said, line])); }
   /* three talks of five turns: no opener or question twice together, no question twice at all, never a turn read back whole */
   const TALKS = require('./data/cqsubject-talks.json');
   for (let k = 0; k < TALKS.length; k++) {

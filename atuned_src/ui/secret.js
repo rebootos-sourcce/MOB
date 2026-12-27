@@ -35,6 +35,28 @@ var SX_FLAG='M9.2 17.2V7.4l6.4 2.5-6.4 2.5';
 var SX_TONE={green:{ring:'#2FB584', mark:'#2A7A5C'}, gold:{ring:'#8A6B24', mark:'#8A6B24'}};
 if(typeof SRC_TAP_SKIP==='string')SRC_TAP_SKIP+=',.sxp,.sxr';
 
+/* NOT BEFORE THEY HAVE DONE SOMETHING, AND NOT OVER A TALK. A walk of the live
+   site on 27 December found "You unlocked" landing on SeaQ's first question,
+   and on a phone right after sign up. So a panel that nobody asked for waits
+   until one thing is finished (a story kept, a release, a ritual step), never
+   in the visit that had the first cards, and never while an answer is being
+   waited for. Waiting spends nothing: none is marked as seen here */
+var SX_QUIET_MS=120000;
+function sxDone(){
+ var p=CURP; if(!p)return false;
+ return !!(p.story&&p.story.entries&&p.story.entries.length)||rcptOf(p.id,false).length>0
+  ||(p.rituals||[]).some(function(x){return ritIsDone(x);});}
+function sxTalking(){
+ try{
+  if(HUB.story||HUB.set||HUB.draft||(HUB.armed&&hubStaged(HUB.armed)))return true;
+  if(ST_LISTEN||ST_WANT_LISTEN||SRC_MODEL.pending||SRC_THR.awaiting)return true;
+  if(typeof medNeed==='function'&&(medNeed()||medKeepWaits()))return true;
+  if(typeof CQN!=='undefined'&&CQN.pend)return true;
+ }catch(e){}
+ return !!SX.saidAt&&Date.now()-SX.saidAt<SX_QUIET_MS;}
+function sxCalm(){
+ if(typeof tutOwed==='function'&&tutOwed()){SX.firstVisit=true; return false;}
+ return !SX.firstVisit&&sxDone()&&!sxTalking();}
 function sxStory(){return S.tab===TABREAL(TAB.STORY)&&!(typeof STV!=='undefined'&&STV&&STV.dash);}
 function sxUp(){return !!SX.panel&&!SX.leaving;}
 /* AN ANSWER IS NOT FOLLOWED BY THE NEXT ASK. After one, nothing more is put
@@ -57,9 +79,9 @@ function sxGold(){
    green not yet told comes before a gold, and a green already told, only a
    ring by now, gives way to one */
 function sxWant(){
- /* one thing at a time: the first visit card goes first, and what waits for it
-    is not marked as seen by waiting */
- if(!sxStory()||!questCalm()||(typeof tutOwed==='function'&&tutOwed()))return null;
+ /* one already up, or already told and only a ring, stays; a new one waits for
+    the calm above */
+ if(!sxStory()||!questCalm()||(!sxUp()&&SX.step!=='seen'&&!sxCalm()))return null;
  /* a badge just won comes first, one at a time, and stays until answered */
  if(SX.id&&SX.m&&SX.m.k==='ach'){var r=secretRow(CURP,SX.id); if(!r||!r.a)return SX.m;}
  if(!sxUp()){var u=ulNext(); if(u)return u;}
