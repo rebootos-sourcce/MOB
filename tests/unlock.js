@@ -15,7 +15,7 @@ async function open(browser, w, h, keys, o) {
   const p = await cx.newPage(); p.cx = cx; p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await p.route(/^https?:/, r => r.abort());
   await p.goto(FILE); await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 120000 });
-  await p.evaluate(() => { window.medBestEx = () => 0; }); /* the Compass adventure's own panel (ui/unlock.js) is tests/meditation.js's to hold; here it is turned off so the panel under test stands alone */
+  await p.evaluate(() => { window.medBestEx = () => 0; window.sxDone = () => true; /* the wait for a first finished thing is meditation.js's too */ }); /* the Compass adventure's own panel (ui/unlock.js) is tests/meditation.js's to hold; here it is turned off so the panel under test stands alone */
   await p.evaluate(keys => { if (typeof OB !== 'undefined' && OB.open) obClose();
     window.__rang = []; const was = sfx; sfx = function (n) { if (/^un|^mark$|^secret$/.test(n)) window.__rang.push(n); return was.apply(this, arguments); };
     const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';

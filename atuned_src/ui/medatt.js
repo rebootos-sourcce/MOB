@@ -217,7 +217,9 @@ function graph(ac){
  master=ac.createGain(); master.gain.value=0; bus=ac.createGain(); toneBus=ac.createGain(); toneBus.gain.value=0;
  var lim=ac.createDynamicsCompressor(); lim.threshold.value=-10; lim.knee.value=3; lim.ratio.value=8; lim.attack.value=.003; lim.release.value=.12;
  var hp=ac.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=45; hp.Q.value=.707;
- bus.connect(hp); hp.connect(master); toneBus.connect(master); master.connect(lim); lim.connect(sndOut(ac));
+ bus.connect(hp); hp.connect(master); toneBus.connect(master); master.connect(lim);
+ /* her open mic turns the training down like any other sound (medDuck) */
+ MEDT.duck=ac.createGain(); MEDT.low=false; lim.connect(MEDT.duck); MEDT.duck.connect(sndOut(ac));
  reverbSend=ac.createGain(); reverbReturn=ac.createGain(); reverbReturn.gain.value=0; reverbReturn.connect(bus);
  convolver=null; roomKey=''; roomIRs.clear();}
 function level(){
@@ -251,6 +253,7 @@ function schedule(){
   var e=plan[planIndex++], skip=Math.max(0,el-e.t); if(skip<e.duration-.08)hit(e,t0+Math.max(e.t,el+.015),skip);}
  if(playing.length>60)playing=playing.filter(function(v){return v.end>ctx.currentTime;});}
 function tick(){
+ medDuck();
  if(!MEDT.on||MEDT.paused||MEDT.loading)return;
  MEDT.el=elapsed();
  if(MEDT.el>=session.total){stop(); MEDT.done=true; if(typeof medPaintAtt==='function')medPaintAtt(); return;}
