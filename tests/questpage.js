@@ -59,7 +59,7 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   await goQuest(p);
   const c0 = await card(p, 'main'), s0 = await card(p, 'side');
   ok(/Keep your word to yourself/.test(c0) && /says tomorrow/.test(c0) && /One small thing\./.test(c0) && !/sample/i.test(c0) && /21 days/.test(c0) && /Rebel/.test(c0) && /Negotiator/.test(c0), 'the quest shows its title, intention, days, archetype and pattern, and no sample: ' + c0.slice(0, 120));
-  ok(/Nothing here yet\. One comes after a release/.test(s0), 'the side card is empty and names what puts one there');
+  ok(/Nothing here yet\. Take the main quest first/.test(s0), 'the side card is empty and names what puts one there');
   const lv = await p.evaluate(() => [...document.querySelectorAll('[data-qcard=main] [data-qlv]')].map(b => b.getAttribute('data-tip')));
   ok(lv.length === 3 && lv.every(t => /minutes a day/.test(t)), 'three levels, each with its preview on hover and tap');
   await press(p, 'main', '[data-qlv="3"]'); const c3 = await card(p, 'main');

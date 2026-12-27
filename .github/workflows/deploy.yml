@@ -788,6 +788,7 @@ jobs:
           - { gate: phoneout, timeout: 20, command: node tests/phoneout.js }
           # ADDED 25 December, the alpha must fixes.
           - { gate: keepsplace, timeout: 20, command: node tests/keepsplace.js }
+          - { gate: walkfixes, timeout: 20, command: node tests/walkfixes.js }
           - { gate: relends, timeout: 20, command: node tests/relends.js }
           - { gate: releasebegin, timeout: 20, command: node tests/releasebegin.js }
           - { gate: openpages, timeout: 20, command: node tests/openpages.js }

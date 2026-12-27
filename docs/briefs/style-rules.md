@@ -18,7 +18,7 @@ Straight edges is what caught the old street shot. Flat color is what caught the
 - No art enlarged into blocks.
 - One clear main light, one coloured edge light, small background lamps. You can point to each source.
 - Slightly hotter key on shoulder and phone top: each reads 150+ when the face is about 185.
-- Calm until it isn't. Fincher blocking, Elmes light. Not campy or childish. At most one sound-effect word in a film.
+- Calm until it isn't. Fincher blocking, Elmes light. Not campy or childish. Sound words are part of the look, two to four in a film.
 
 ## Environments
 - Pass the style check.

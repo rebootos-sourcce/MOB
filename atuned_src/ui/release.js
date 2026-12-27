@@ -5560,7 +5560,6 @@ function relResults(){
     (QA 20 December, rule 6: the word and the number must agree). */
  out+='<div class="rel-hero rel-node">'+(RUN.halted?'':'Congratulations! ')
   +'You released '+(t.said+t.put)+(t.said+t.put===1?' line.':' lines.')+'</div>'
-  +'<div class="rel-hope">We hope you feel lighter and brighter today!</div>'
   /* ENDED EARLY, said under the hero in one quiet line, real counts only; a finished run prints nothing here */
   +relEndNote()+(typeof qrMarkClosing==='function'?qrMarkClosing():'');
  var said=relEntry();

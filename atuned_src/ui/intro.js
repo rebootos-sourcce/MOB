@@ -584,6 +584,11 @@ function introStart(){
   window.__introPress=press;
   document.addEventListener('visibilitychange',vis);
   face();
+  /* NO FILM BETWEEN THE QUIZ AND THE FORM, 27 December. A person who pressed Create account at the end of the
+     quiz met a black screen with one light for five seconds: the film's first frame, waiting for a press it
+     would take after INTRO_IDLE_MS. Somebody arriving with their answers goes straight on. It is not marked
+     seen, so the film is still theirs on a later visit */
+  if(typeof RECORD_LINK!=='undefined'&&RECORD_LINK){ finish('end'); return; }
   if(REDU&&door()){
    try{ localStorage.setItem(INTRO_SEEN_KEY,'1'); }catch(e){}
    finish('end'); return; }

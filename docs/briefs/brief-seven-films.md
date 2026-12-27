@@ -1,6 +1,6 @@
 # Production bible: seven films and the funnel
 
-26 December 2026. Current. The page with pictures, sounds, the film and the animatics is https://atuned.world/show/production. Both are written from the same source, so they match.
+26 December 2026, look and pacing corrected 27 December. The locked film brief is [film-brief.md](film-brief.md); where they disagree, that one wins. The page with pictures, sounds, the film and the animatics is https://atuned.world/show/production. Both are written from the same source, so they match.
 
 **Everyone building films, pages, sound or characters works from this.** It replaces the cut structure in earlier film scripts for films 1 to 4. The approved character art, places and light from those rounds stay.
 
@@ -41,7 +41,7 @@ People watch, recognize one of them, take the quiz, and get their own summary.
 ## Look
 
 - Outside: painted, with newsprint dots and film grain at 27 percent. Slightly hotter key on the shoulder and the top edge of the phone. People hold nearly still. The world behind them moves in real depth and never loops back and forth.
-- Inside: the color drops away and only their outline is left. Then simple, flat, moving lines, each with a job, a weight and a personality. If it needs a label to be understood, redraw it.
+- Inside: their own painting fades into the dark. On top of it, simple clean vector lines, each with a job, a weight and a personality. If it needs a label to be understood, redraw it.
 - Pop-ups: comic lettering for sounds (BRRP), message balloons for texts.
 - Camera: placed and still, in the manner of David Fincher. Light by way of Frederick Elmes. Hold a shot until something changes, then cut on the sound. Never go back to a shot we have already used.
 - Faces: nobody acts with their face, and we never cut to someone already upset. The place, the hands, the outline and the thing inside do the acting.
@@ -52,14 +52,17 @@ People watch, recognize one of them, take the quiz, and get their own summary.
 
 Taken from Maya’s opening frame. Everyone is built from the same eight parts. Every frame is measured with [style_check.py](style_check.py) before it ships; the rules are in [style-rules.md](style-rules.md).
 
-- **Big flat shapes.** No black outlines. Edges come from one color meeting another.
+- **Painted light.** Soft falloff, brush you can see, no black outlines.
 - **Two edge lights.** Hot color on the window side, cold blue on the other. Never just one.
 - **Hair is one dark shape.** Loose strands and ink dots inside it. No shine lines.
-- **Hot skin.** Peach and coral, three tones, against nearly black clothes.
+- **Hot skin.** Peach and coral, painted, with one clean shadow edge, against nearly black clothes.
 - **Two sizes of dot.** Fine dots on the person, big dots on the world behind.
 - **Color slips on the lights.** Red and blue come apart on the bright things only. Never on a face.
 - **Two slashes of sign light.** Upper left, on the wall. It is the family mark. Every room has it.
-- **The world is cut paper.** Flat towers, small lit squares, four or five big round lights.
+- **The world is painted in layers.** Haze between them, small lit windows, four or five big round lights, and it moves.
+- **Sound words.** Two to four a film, bursting off the thing that makes the noise. BRRP off Maya’s phone is the measure.
+- **The room says the opposite.** Two or more readable things in every place, clear in the opening and there again when the feeling takes over.
+- **Room to land.** After a line that makes a point, a second and a half with nothing new.
 
 ## Every character: color, light, sound, and the room that says the opposite
 
@@ -235,7 +238,7 @@ Shame. Character approved. Animatic made.
 - **Wants:** To be seen for how good she is.
 - **The old thing:** Being told once that she got lucky, and believing it.
 - **What happens:** A pink note on her screen: “HR. 4 pm.”
-- **What it tells them:** They finally figured me out.
+- **What it tells them:** I’m not as good as they think. And now they know.
 - **What was real:** You’re getting a raise.
 - **What stays:** She says her idea out loud before any good news comes. A second note from HR lands. She lets it sit, then asks what it’s about.
 - **Inside:** Two knots tied in a bow, with a voice
@@ -249,7 +252,7 @@ Shame. Character approved. Animatic made.
 | 0.0 | Wide | She has the best idea in the room and she knows it. | Clarinet-like bowed line over finger snaps. |  |
 | 3.0 | Insert | A calendar card drops onto the screen. | A bright bell. The snaps stop. | Meeting with HR. 4 pm. |
 | 4.2 | Close | Her smile stays up a second too long. | One held violin. |  |
-| 5.8 | Wide, time passing | The clock runs. People blur past. She does not move. The coffee goes cold. | Ticking woodblocks that slowly fall out of step. | They finally figured me out. |
+| 5.8 | Wide, time passing | The clock runs. People blur past. She does not move. The coffee goes cold. | Ticking woodblocks that slowly fall out of step. | I’m not as good as they think. And now they know. |
 | 9.2 | Inside | Dark. Her outline. One knot low down, one behind her eyes. A thread goes looking, finds the other end, and ties itself in a bow. | A low cello asks. A high violin answers. Then they play together, slightly out of tune. |  |
 | 13.6 | Inside | The thread stands up and becomes a tiny Amara with her arms folded. It talks. Real Amara’s mouth moves with it. | Her tune, played badly on a muted violin. The hum has three voices. | Stay small. They’ll find out. |
 | 17.2 | Insert | The door opens. HR is grinning. | Snap. Everything cuts. | You’re getting a raise. |
