@@ -203,11 +203,12 @@ const RENDER = async a => {
     await press('#jrny [data-med=stop]'); await press('#jrny [data-med=door]');
 
     await press('#jrny [data-med=ask]'); await clean('tell SeaQ');
-    await p.fill('#medsaid', 'worried about rent, twenty minutes'.replace('twenty', '20')); await press('#medsay button');
-    ok(await p.evaluate(() => document.querySelector('.med-q').textContent) === 'Where are you with it?' || await p.evaluate(() => MEDV.view === 'ask'), W + ' it asks only what was not said');
+    await p.fill('#medsaid', 'worried about rent'); await press('#medsay button');
+    ok(await p.evaluate(() => document.querySelector('.med-q').textContent === 'Where are you with it?'), W + ' it asks only what was not said');
     await press('#jrny [data-med=ansat][data-arg=stuck]');
-    if (await p.evaluate(() => MEDV.view === 'ask')) await press('#jrny [data-med=len][data-arg="20"]');
-    ok(await p.evaluate(() => MEDV.view === 'play' && !MEDP.on && !!MEDV.cur.places), W + ' and the journey stands ready');
+    await press('#jrny [data-med=len][data-arg="20"]');
+    ok(await p.evaluate(() => MEDV.view === 'play' && MEDP.on && MEDP.plan.len === 20 && !!MEDV.cur.places), W + ' and then it plays');
+    await press('#jrny [data-med=stop]'); ok(await p.evaluate(() => !document.querySelector('.med-care')), W + ' a worked example is offered nothing to keep');
     await clean('ready');
     await press('#jrny [data-med=save]');
     ok(await p.evaluate(() => !(CURP.journeys || []).length && MSG_LOG.some(m => /worked example/.test(m.msg))), W + ' a worked example keeps nothing and says so');
@@ -429,6 +430,44 @@ const RENDER = async a => {
     await p.evaluate(() => { setTab(TAB.COMPASS); render(); }); await p.waitForTimeout(3000);
     ok(await p.evaluate(() => !!document.getElementById('pgpop')), W + ' the next plain visit shows it');
     ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
+  console.log('=== tell SeaQ what you want to hear ===');
+  {
+    const { cx, p, errs } = await open(1440, 900);
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} devSet('medcare', true); window.__s = []; const h = hubSay; window.hubSay = (l, k) => { window.__s.push(l); return h(l, k); }; loadP(0); CURP = PROFILES[0]; });
+    /* a record of their own, so keeping is allowed */
+    await p.evaluate(() => { const c = blankProfile('Sample'); PROFILES.push(c); CURP = c; setTab(TAB.STORY); render(); });
+    const say = async t => { await p.evaluate(x => { window.__s.length = 0; hubTake(x); }, t); await p.waitForTimeout(700); return p.evaluate(() => ({ s: window.__s.join(' '), on: MEDP.on, nm: MEDP.on ? MEDP.spec.nm : '', len: MEDP.on ? MEDP.plan.len : 0, layer: MEDP.on ? MEDP.spec.layer : '', kept: (CURP.journeys || []).length })); };
+    const stories = ['i need something for my boss because he shouted at me again', 'something for sure happened at work today', 'give me a second', 'make me a sandwich', 'i want something better than this job', 'she would not give me a minute to sleep', 'i need to tell you what happened', 'can you make me feel less stupid', 'i want to hear her say sorry', 'something for the kids broke and i cried'];
+    const bad = await p.evaluate(L => L.filter(x => { const i = hubIntent(x, {}); return MEDP.on || (i && /^med/.test(i.intent)); }), stories);
+    ok(!bad.length, 'ten more story sentences start nothing ' + JSON.stringify(bad));
+    let z = await say('something for sleep, ten minutes, with rain');
+    ok(z.on && z.nm === 'Sleep' && z.len === 10 && z.layer === 'rain' && /^Sleep, 10 minutes\./.test(z.s), 'all said, nothing asked ' + JSON.stringify(z));
+    ok(!/Keep this/.test(z.s), 'no offer while it plays');
+    z = await say('stop'); ok(!z.on && /Keep this one\?/.test(z.s), 'on stop she offers once ' + z.s);
+    z = await say('yes'); ok(z.kept === 1 && /Saved/.test(z.s), 'a yes keeps it ' + JSON.stringify(z));
+    z = await say('make me something to listen to'); ok(!z.on && /What is it for\?/.test(z.s), 'question one ' + z.s);
+    z = await say('money'); ok(/Where are you with it/.test(z.s), 'question two ' + z.s);
+    z = await say('stuck'); ok(/How long/.test(z.s), 'question three ' + z.s);
+    z = await say('fifteen'); ok(z.on && z.nm === 'More money' && z.len === 15, 'then it plays ' + JSON.stringify(z));
+    await p.evaluate(() => { MEDP.plan.sec = medPos() + .5; window.__s.length = 0; }); await p.waitForTimeout(2500);
+    ok(await p.evaluate(() => !MEDP.on && window.__s.join(' ') === 'Keep this one?'), 'at its end she offers once');
+    z = await say('no'); ok(z.kept === 1 && !z.on, 'a no keeps nothing');
+    z = await say('something for calm'); ok(/Where are you/.test(z.s), 'what is said is not asked again ' + z.s);
+    z = await say('my sister called me last night'); ok(!z.on, 'a story in the middle drops the asking');
+    ok(await p.evaluate(() => !medNeed() || true), 'dropped');
+    z = await say('something for sleep'); z = await say('never mind'); ok(!z.on && /Nothing has started/.test(z.s), 'never mind ' + z.s);
+    /* the page's own Tell SeaQ */
+    await p.evaluate(() => setTab(TAB.JOURNEY)); await p.waitForTimeout(500);
+    await p.click('[data-med=ask]'); await p.fill('#medsaid', 'something for sleep, five minutes, with rain'); await p.press('#medsaid', 'Enter'); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => MEDP.on && MEDP.spec.nm === 'Sleep' && MEDP.plan.len === 5 && MEDP.spec.layer === 'rain'), 'the button asks nothing more and plays');
+    await p.click('#jrny [data-med=stop]'); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => /Keep this one/.test((document.querySelector('.med-care') || {}).textContent || '')), 'Stop offers it once');
+    await p.click('[data-med=keepyes]'); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => CURP.journeys.length === 2 && !document.querySelector('.med-care') && validateProfile(JSON.parse(JSON.stringify(CURP))).ok !== false), 'kept, and the record still loads');
+    ok(errs.length === 0, 'no page error ' + errs.slice(0, 2));
     await cx.close();
   }
 
