@@ -14983,6 +14983,9 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-corner{position:absolute;color:#A9ADB3}
 .med-tl{left:12px;top:12px}.med-tr{right:12px;top:12px}.med-bl{left:12px;bottom:12px}.med-br{right:12px;bottom:12px}
 .med-adv button:focus-visible,.med-dark button:focus-visible,.med-light button:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
+#medfloat{position:fixed;right:16px;bottom:16px;z-index:60;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:#1d1b19;border:1px solid #d9d6d2;box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer;padding:0}
+@media (max-width:900px){html>body.medfl{padding-bottom:calc(141px + env(safe-area-inset-bottom,0px));scroll-padding-bottom:calc(148px + env(safe-area-inset-bottom,0px))}}
+@media (min-width:901px){body.medfl #rpanel{padding-bottom:72px}}
 .med-care{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(16,16,16,.72);border-radius:20px}
 .med-care>div{background:#FFFFFF;color:#1B1714;border-radius:18px;padding:24px;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .med-care .med-warn{width:36px;height:36px}

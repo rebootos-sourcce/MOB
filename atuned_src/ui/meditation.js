@@ -676,11 +676,50 @@ function medEnded(spec){ medOfferSay(spec); medRender(); if(spec&&spec.rit)ritJo
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
  if(MEDV.rec!==cur){MEDV.rec=cur; MEDV.view='home'; MEDV.cur=null; MEDV.ask=null; MEDV.make=null;}
- /* one asked for by voice is still playing: its own player, not the home page */
- if(MEDP.on&&MEDP.spec&&MEDP.spec.voice){MEDV.cur=MEDP.spec; MEDV.view='play';}
+ /* one is still playing: its own player, not the home page */
+ if(MEDP.on&&MEDP.spec&&!MEDP.spec.adv){MEDV.cur=MEDP.spec; MEDV.view='play';}
  MEDV.care=null; MEDV.keepq=false; medRender();}
-function medLeave(){ medStop(); medAttStop(); var h=medHost(); if(h)h.innerHTML=''; var r=document.getElementById('medrail'); if(r)r.innerHTML='';
+/* A JOURNEY PLAYS ON WHEN THE PAGE CHANGES; the training is watched, so it
+   ends. 27 December: a person looking something up lost twenty minutes */
+function medLeave(){ medAttStop(); var h=medHost(); if(h)h.innerHTML=''; var r=document.getElementById('medrail'); if(r)r.innerHTML='';
  if(MEDV.view!=='att')MEDV.view='home'; MEDV.cur=null; MEDV.ask=null; MEDV.make=null; MEDV.care=null; MEDV.more=false;}
+
+/* THE STOP THAT FOLLOWS. Shown only while something plays and no stop for it
+   is on the screen, so there is never a sound with no way to end it */
+function medFloat(){
+ var b=document.getElementById('medfloat'), show=MEDP.on;
+ if(show){
+  var at=document.querySelectorAll('#jrny [data-med=stop],#insight [data-med=stop],[aria-label="Stop the sound"]:not(#medfloat)');
+  show=![].some.call(at,function(e){return e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden';});}
+ /* the page is given room at its end while it shows (head.html, body.medfl) */
+ document.body.classList.toggle('medfl',!!show);
+ if(!show){if(b)b.remove(); return;}
+ if(b){medFloatPlace(b); return;}
+ b=document.createElement('button'); b.id='medfloat'; b.type='button';
+ b.setAttribute('aria-label','Stop the sound'); b.title='Stop the sound';
+ b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+ b.onclick=function(){medStopAsked(); medFloat();};
+ document.body.appendChild(b); medFloatPlace(b,true);}
+/* EVEN SPACE FROM BOTH EDGES, AND NEVER OVER A BUTTON. Its own place is 16
+   from the right and 16 above the page bar. Where a button rests under that
+   place it takes the next clear one above. Read only once the page holds
+   still, so it does not hop while a finger is moving the page */
+var MEDF={t:0,y:0};
+function medFloatPlace(b,now){
+ var y=document.body.scrollTop||document.documentElement.scrollTop||0, still=y===MEDF.y; MEDF.y=y;
+ if(!now&&(!still||Date.now()-MEDF.t<400))return;
+ MEDF.t=Date.now();
+ var bar=document.getElementById('secbar'), base=16;
+ if(bar&&getComputedStyle(bar).position==='fixed'){var r=bar.getBoundingClientRect(); if(r.height&&r.top>innerHeight/2)base=innerHeight-r.top+16;}
+ var x1=innerWidth-64, at=base;
+ function over(low){
+  var top=innerHeight-low-48;
+  for(var i=0;i<=2;i++)for(var j=0;j<=2;j++){
+   var el=document.elementsFromPoint(x1+1+i*23,top+1+j*23).filter(function(e){return e!==b&&!b.contains(e);})[0];
+   if(el&&el.closest('button,a[href],input,select,textarea,summary,[role=button],[data-med],[data-a]'))return true;}
+  return false;}
+ for(var k=0;k<8&&base+k*56<innerHeight/2;k++)if(!over(base+k*56)){at=base+k*56; break;}
+ b.style.bottom=at+'px';}
 
 /* THE CARE NOTE, once before the first play, and on the warning sign after */
 function medCare(then){

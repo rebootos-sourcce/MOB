@@ -52,8 +52,10 @@ function kaLive(){
   if(typeof RUN!=='undefined'&&RUN&&RUN.open&&RUN.phase==='run'&&!RUN.paused&&typeof relListenMode==='function'&&relListenMode())return true;
  }catch(e){}
  return false;}
+/* a journey's own name, held while it is paused too */
 function kaTitle(){
- try{ if(typeof medLive==='function'&&medLive())return 'Atuned sound'; }catch(e){}
+ try{ if(typeof MEDP!=='undefined'&&MEDP.on&&MEDP.spec&&MEDP.spec.nm)return String(MEDP.spec.nm); }catch(e){}
+ try{ if(typeof MEDT!=='undefined'&&MEDT.on)return 'Attention training'; }catch(e){}
  try{ if(typeof RUN!=='undefined'&&RUN&&RUN.open&&RUN.phase==='run')return 'Atuned release'; }catch(e){}
  return 'Atuned listen';}
 function kaWake(){
@@ -84,23 +86,50 @@ function kaHold(stop){
   KA.paused=false; KA.back=false; kaDrop(); return;}
  try{ KA.back=!!(typeof INSH!=='undefined'&&INSH.on); if(KA.back)insHarmTurn(false); }catch(e){}
  try{ if(KA.el)KA.el.pause(); }catch(e){}
- try{ var r=BED_AC&&BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}}
+ /* a journey fades out before the device is let go, or the fade is a cut */
+ var quiet=function(){ try{ if(!KA.paused)return; var r=BED_AC&&BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}};
+ if(KA.med)setTimeout(quiet,(MED_STOP_S+.1)*1000); else quiet();}
 function kaPlay(){
  KA.paused=false; mornLock(true);
  try{ if(KA.back&&typeof insHarmTurn==='function')insHarmTurn(true); }catch(e){}
  KA.back=false;
- try{ if(KA.med){KA.med=false; if(MEDT.on)medAttResume(); else medResume();} }catch(e){}
+ try{ if(kaRest()){KA.med=false; medResume();} else if(KA.med){KA.med=false; if(MEDT.on)medAttResume();} }catch(e){}
  kaCheck();}
+/* OUR MARK, the seven arcs, drawn once as a picture: a lock screen takes a
+   raster and not the line drawing */
+var KA_ART;
+function kaArt(){
+ if(KA_ART!==undefined)return KA_ART;
+ KA_ART='';
+ try{
+  var c=document.createElement('canvas'), g; c.width=c.height=512; g=c.getContext('2d');
+  g.fillStyle='#fff'; g.fillRect(0,0,512,512);
+  g.translate(256,256); g.scale(1.9,1.9); g.lineWidth=37.5;
+  ['#D6524C','#D8924E','#DABF6A','#5FD5A6','#5EBBDB','#7D93E0','#A77EDB'].forEach(function(col,i){
+   var a=Math.PI/2-i*2*Math.PI/7;
+   g.strokeStyle=col; g.beginPath(); g.arc(0,0,81.25,a,a-2*Math.PI/7,true); g.stroke();});
+  KA_ART=c.toDataURL('image/png');
+ }catch(e){}
+ return KA_ART;}
+/* paused in the app, or from the lock screen, and nothing else sounding */
+function kaRest(){
+ try{ return typeof MEDP!=='undefined'&&MEDP.on&&MEDP.paused; }catch(e){ return false; }}
 function kaMedia(on){
  var ms=null; try{ ms=navigator.mediaSession; }catch(e){}
  if(!ms)return;
  try{
   if(on){
-   if(typeof MediaMetadata==='function')ms.metadata=new MediaMetadata({title:kaTitle(),artist:'Atuned'});
+   /* made again only when the name changes, or a phone redraws the picture
+      every second */
+   var t=kaTitle();
+   if(typeof MediaMetadata==='function'&&(!ms.metadata||ms.metadata.title!==t)){
+    var art=kaArt(), m={title:t,artist:'Atuned'};
+    if(art)m.artwork=[{src:art,sizes:'512x512',type:'image/png'}];
+    ms.metadata=new MediaMetadata(m);}
    if(!KA.ms){ KA.ms=true;
     [['play',kaPlay],['pause',function(){kaHold(false);}],['stop',function(){kaHold(true);}]].forEach(function(a){
      try{ ms.setActionHandler(a[0],a[1]); }catch(e){}});}
-   ms.playbackState=KA.paused?'paused':'playing';
+   ms.playbackState=KA.paused||(kaRest()&&!kaLive())?'paused':'playing';
   }else{
    ms.metadata=null; ms.playbackState='none';
    if(KA.ms){ KA.ms=false;
@@ -133,6 +162,10 @@ function kaDrop(keepTick){
  KA.el=null; KA.dst=null; KA.osc=null; KA.ac=null;
  if(!keepTick){ if(KA.tick!==null){ clearInterval(KA.tick); KA.tick=null; } KA.idle=0; kaMedia(false); }}
 function kaCheck(){
+ /* play pressed in the app lets go of a pause held from the lock screen */
+ try{ if(KA.paused&&KA.med&&typeof medLive==='function'&&medLive()){ KA.paused=false; KA.med=false; } }catch(e){}
+ /* a paused journey keeps its card, so play can be pressed from there */
+ if(!KA.paused&&kaRest()&&!kaLive()){ KA.idle=0; if(KA.ms)kaMedia(true); return true; }
  if(KA.paused){
   if(Date.now()-KA.since>KA_HELD_MS){ KA.paused=false; KA.back=false; kaDrop(); return false; }
   kaMedia(true); return true;}

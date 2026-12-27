@@ -2104,10 +2104,11 @@ var CL_ORDER=['Non-Harm','Patience','Temperance','Detachment','Courage','Duty','
  'Presence','Humility','Equanimity','Unity','Awareness','Nature'];
 CONE.cs=0; CONE.csSide=0; CONE.csPg=0; CONE.csKey=''; CONE.circle=null;
 CONE.adv=0; CONE.advConf=0;
-/* leaving an adventure's card ends its sound: its stop button is on the card */
-function csAdvOff(){
+/* another station pressed ends the adventure's sound with its card. Another
+   page does not (keep): it plays on, and the round stop button follows them */
+function csAdvOff(keep){
  if(!CONE.adv)return; CONE.adv=0; CONE.csKey='';
- if(typeof MEDP!=='undefined'){MEDV.care=null; if(MEDP.on&&MEDP.spec&&MEDP.spec.adv)medStop();}}
+ if(typeof MEDP!=='undefined'){MEDV.care=null; if(!keep&&MEDP.on&&MEDP.spec&&MEDP.spec.adv)medStop();}}
 /* the small ring beside a level, found and pressed: the panel says the
    adventure, and on a phone the page goes to it */
 function csAdventure(level,conf){

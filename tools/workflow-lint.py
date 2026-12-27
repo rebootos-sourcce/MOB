@@ -435,6 +435,7 @@ BROWSER = {
     'phoneout': ('node tests/phoneout.js', 20),
 # the alpha must fixes, 25 December.
     'keepsplace': ('node tests/keepsplace.js', 20),
+    'walkfixes': ('node tests/walkfixes.js', 20),
     'relends': ('node tests/relends.js', 20),
     'releasebegin': ('node tests/releasebegin.js', 20),
     'openpages': ('node tests/openpages.js', 20),
