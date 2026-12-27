@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7658 99c0cfc5 2026-12-27 09:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v7661 d532d44d 2026-12-27 09:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -113483,11 +113483,12 @@ function srcPeerVoiceStyle(ticket,text,o){
  o=o||{};
  if(o.welcome&&o.rest&&!o.force&&!o.historyGrant)return 'peer_brief';
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
- /* A question reply is spoken in the peer style like every other reply,
-    22 December: peer_question was the old warm style, and a spoken question
-    in a different voice from the sentence before it is the robotic seam the
-    owner heard. */
- if(/^ask\|/.test(ticket.key||'')&&/\?$/.test(text))return 'peer';
+ /* FOUR DELIVERIES, 27 December, the owner said yes to the lifelike voice: the server now says each its own way, all
+    one friend. Something heavy from them is answered slower and softer; a line that asks, as a question; OVERRIDES the
+    22 December "a question is spoken like every other reply", when the question style was a different voice */
+ var said=srcLatestUserTurn();
+ if(said&&cqgSore(said.t))return 'peer_reflect';
+ if(/\?["\u201d]?\s*$/.test(text))return 'peer_question';
  var mark=String(ticket.sp||'');
  // Composed, vetted multi-clause replies carry a different exact marker.
  // Select delivery from that reply alone, never from an inferred feeling.
@@ -183091,5 +183092,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014670061"></div>
+<div id="eof" hidden data-len="014670235"></div>
 </body></html>
