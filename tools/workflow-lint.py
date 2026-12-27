@@ -328,6 +328,8 @@ BROWSER = {
 # the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
     'talklag': ('node tests/talklag.js', 40),
     'threadpin': ('node tests/threadpin.js', 20),
+    # threads with pieces, links and groups, 27 December (tests/threadtree.js), headless
+    'threadtree': ('node tests/threadtree.js', 20),
 # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
     'hubintent': ('node tests/hubintent.js', 20),
 # quests, 24 December (tests/quest.js), headless.
