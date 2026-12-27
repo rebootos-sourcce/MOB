@@ -188,56 +188,27 @@ const say = async (p, t) => { await p.fill('#j3line', t); await p.press('#j3line
   await p.keyboard.press('Escape');
   await p.evaluate(() => { JR3.mk = {}; stListPaint(); });
 
-  g('M7 Generate (example)');
-  const gen0 = await p.evaluate(() => { const b = document.getElementById('j3gen'), r = b.getBoundingClientRect(), k = document.getElementById('stapply').getBoundingClientRect(); return { dis: b.disabled, w: Math.round(r.width), bw: Math.round(k.width), op: getComputedStyle(b).opacity, bg: getComputedStyle(b).backgroundColor }; });
-  ok(!gen0.dis && gen0.w > gen0.bw * 1.6 && gen0.bg === 'rgb(27, 23, 20)', 'M7: with feelings marked Generate is the larger, dark primary beside Bank, ' + JSON.stringify(gen0));
-  await p.click('#j3gen'); await p.waitForTimeout(700);
-  const qr = await p.evaluate(() => ({ pop: !!document.querySelector('#rel .qpop-card'), rq: RUN.qrReady && { text: RUN.qrReady.text, marks: RUN.qrReady.marks }, want: j3Marks() }));
-  ok(qr.pop && qr.rq && qr.rq.text === qr.want.text && JSON.stringify(qr.rq.marks.map(m => [m.feeling, m.score, m.subject])) === JSON.stringify(qr.want.marks.map(m => [m.feeling, m.score, m.subject])), 'M7: Generate opens the centred Quick release pop-up on the bold words with the marks, ' + JSON.stringify(qr.rq));
-  g('M9 the ready pop-up shows the bar');
-  const bar = await p.evaluate(() => { const b = document.querySelector('#rel .qpop-card .mk-bar'); if (!b) return null; const q = document.querySelector('#rel .qpop-subj').getBoundingClientRect(), r = b.getBoundingClientRect(), row = document.querySelector('#rel .qpop-rows').getBoundingClientRect();
-    const top = qrTopMark(RUN.qrReady.marks); return { label: b.getAttribute('aria-label'), num: b.querySelector('b').textContent, fill: b.querySelector('i').style.getPropertyValue('--w'), col: b.querySelector('i').style.getPropertyValue('--c'), under: r.top >= q.bottom - 1 && r.bottom <= row.top + 1, topScore: top.score, topFeel: top.feeling, seat: seatCol(top.band), text: document.querySelector('#rel .qpop-card').innerText }; });
-  ok(bar && bar.label === bar.topFeel + ', ' + bar.topScore && bar.num === String(bar.topScore) && bar.fill === bar.topScore * 10 + '%' && bar.col === bar.seat && bar.under, 'M9: under the person\'s quote a bar in the feeling\'s seat colour filled to its own score with the number beside it, ' + JSON.stringify(bar));
-  ok(bar && !/out of 10|of ten|intensity|score/i.test(bar.text), 'M9: and no summary text beside it (rule 7)');
-  const closing = await p.evaluate(() => { const h = qrMarkClosing(); const d = document.createElement('div'); d.innerHTML = h; return { has: !!d.querySelector('.rel-mk .mk-bar'), quote: (d.querySelector('.rel-mkq') || {}).textContent, text: RUN.qrMarks && RUN.qrMarks.text }; });
-  ok(closing.has && closing.quote === '\u201C' + closing.text + '\u201D', 'M9: the Release closing card carries the same bar under the same quote, ' + JSON.stringify(closing));
-  ok(/relEndNote\(\)\+\(typeof qrMarkClosing==='function'\?qrMarkClosing\(\):''\)/.test(read('atuned_src/ui/release.js')), 'M9: rule 2: relResults (the closing card) calls qrMarkClosing');
-  await p.evaluate(() => relClose()); await p.waitForTimeout(300);
   ok(p.errs.length === 0, 'no page errors on the example: ' + p.errs.join(' | '));
   await p.cx.close();
 
-  /* ---- a real record: typing, Generate, Bank, Quick ---- */
+  /* ---- a real record: typing, Bank, Quick ---- */
   const q = await OPEN(browser, 0);
   g('M7 / M8 a real record: the two owner sentences');
-  const dis = await q.evaluate(() => { const b = document.getElementById('j3gen'); return { dis: b.disabled, op: getComputedStyle(b).opacity, empty: document.querySelector('#stimps .j3-none').innerText.trim(), glyph: !!document.querySelector('#stimps .j3-none svg') }; });
-  ok(dis.dis && +dis.op === 0.4 && dis.empty === 'Nothing said yet.' && dis.glyph, 'M7: nothing said: Generate is disabled at 40% and the column is one glyph and "Nothing said yet.", ' + JSON.stringify(dis));
-  await q.click('#sttype'); await q.waitForTimeout(400);
+  /* CHANGED 25 December, owner ruling: Today and Imprints are one page, and its one way on is Add to bank; the
+     Journal draws no Generate, so Quick release is reached from the Quick page */
+  const dis = await q.evaluate(() => ({ gen: !!document.getElementById('j3gen'), empty: document.querySelector('#stimps .j3-none').innerText.trim(), glyph: !!document.querySelector('#stimps .j3-none svg') }));
+  ok(!dis.gen && dis.empty === 'Nothing said yet.' && dis.glyph, 'M7: nothing said: the column is one glyph and "Nothing said yet.", ' + JSON.stringify(dis));
+  if (!(await q.isVisible('#j3line'))) { await q.click('#sttype'); await q.waitForTimeout(400); }
   await say(q, 'I keep my voice small and feel ashamed.');
   await say(q, "I'm really tired of asking my family for permission to live.");
   const rc = await cards(q);
   const ownSj = rc.map(c => c.sj.join('|'));
   ok(rc.some(c => c.sj.join() === 'voice small' && c.fl.join() === 'ashamed') && rc.some(c => c.sj.join() === 'asking my family for permission to live' && c.fl.join() === 'tired of' && c.md.join() === 'really'), 'M5: typed in the Journal, the two owner sentences mark their feeling, degree word and verbatim subject, ' + JSON.stringify(rc));
-  const gen1 = await q.evaluate(() => ({ dis: document.getElementById('j3gen').disabled, mk: j3Marks() }));
-  ok(!gen1.dis && gen1.mk.marks.length >= 2, 'M7: once one card has a feeling Generate is enabled, ' + JSON.stringify(gen1.mk.marks));
+  const gen1 = await q.evaluate(() => ({ mk: j3Marks() }));
+  ok(gen1.mk.marks.length >= 2, 'M7: both cards with a feeling are marks, ' + JSON.stringify(gen1.mk.marks));
   const own = gen1.mk.marks;
   ok(own.some(m => m.feeling === 'Ashamed' && m.subject === 'voice small' && typeof m.score === 'number') && own.some(m => m.feeling === 'Tired' && m.subject === 'asking my family for permission to live' && m.score === 10), 'M7: the marks the page holds are feeling, the engine\'s 0 to 10 and the verbatim subject, ' + JSON.stringify(own));
   ok(/voice small/.test(gen1.mk.text) && /really tired of asking my family for permission to live/.test(gen1.mk.text) && !/\bI\b/.test(gen1.mk.text.replace(/I'm/g, '')), 'M7: the words that go to Quick release are the person\'s own bold words, ' + gen1.mk.text);
-
-  /* Generate on the real record */
-  await q.click('#j3gen'); await q.waitForTimeout(700);
-  const real = await q.evaluate(() => {
-    const rq = RUN.qrReady, out = { pop: !!document.querySelector('#rel .qpop-card'), text: rq && rq.text, marks: rq && rq.marks, bar: !!document.querySelector('#rel .mk-bar') };
-    const plan = qrNativePassPlan(RUN, CURP); out.plan = !!plan;
-    if (plan) {
-      const topS = qrTopMark(rq.marks).score, run = pk => { const o = qrCompose({ version: 2, requestId: 'm', text: rq.text, dose: plan.dose, steps: plan.steps }, { mode: 'text', peak: pk });
-        if (!o) return null; const b = Object.values(o.prov).map(p => p.band); return [Math.min(...b), Math.max(...b)]; };
-      out.topScore = topS; out.peak = qrPeakOf(topS); out.bands = run(qrPeakOf(topS)); out.low = run(qrPeakOf(3)); out.none = run(undefined);
-    }
-    return out;
-  });
-  ok(real.pop && real.bar && real.marks && real.marks.length >= 2 && real.marks.every(m => m.feeling && m.subject && typeof m.score === 'number'), 'M8: Quick release receives feeling, score and subject for each mark, ' + JSON.stringify(real.marks));
-  ok(real.plan && real.peak === 4 && real.bands && real.bands[0] === 0 && real.bands[1] === real.peak && real.low && real.low[1] === 1 && real.none && real.none[1] === 4, 'M8: the run\'s peak band follows the score: ' + real.topScore + ' gives peak ' + real.peak + ' (bands ' + JSON.stringify(real.bands) + '), a 3 gives ' + JSON.stringify(real.low) + ', no score the whole climb ' + JSON.stringify(real.none));
-  await q.evaluate(() => relClose()); await q.waitForTimeout(300);
 
   /* Bank carries the marks */
   const preBank = await q.evaluate(() => ({ marks: j3Marks(), txt: ST_TEXT }));
@@ -250,6 +221,27 @@ const say = async (p, t) => { await p.fill('#j3line', t); await p.press('#j3line
   await q.click('#qpg-go'); await q.waitForTimeout(800);
   const qk = await q.evaluate(() => ({ pop: !!document.querySelector('#rel .qpop-card'), marks: RUN.qrReady && RUN.qrReady.marks, bar: !!document.querySelector('#rel .mk-bar'), text: RUN.qrReady && RUN.qrReady.text }));
   ok(qk.pop && qk.bar && qk.marks && qk.marks.length === preBank.marks.marks.length && qk.marks.every((m, i) => m.feeling === preBank.marks.marks[i].feeling && m.score === preBank.marks.marks[i].score && m.subject === preBank.marks.marks[i].subject), 'M8: Generate on the Quick page carries the banked feeling, score and subject into the pop-up with its bar, ' + JSON.stringify(qk.marks));
+  const real = await q.evaluate(() => {
+    const rq = RUN.qrReady, out = { pop: !!document.querySelector('#rel .qpop-card'), text: rq && rq.text, marks: rq && rq.marks, bar: !!document.querySelector('#rel .mk-bar') };
+    const plan = qrNativePassPlan(RUN, CURP); out.plan = !!plan;
+    if (plan) {
+      const topS = qrTopMark(rq.marks).score, run = pk => { const o = qrCompose({ version: 2, requestId: 'm', text: rq.text, dose: plan.dose, steps: plan.steps }, { mode: 'text', peak: pk });
+        if (!o) return null; const b = Object.values(o.prov).map(p => p.band); return [Math.min(...b), Math.max(...b)]; };
+      out.topScore = topS; out.peak = qrPeakOf(topS); out.bands = run(qrPeakOf(topS)); out.low = run(qrPeakOf(3)); out.none = run(undefined);
+    }
+    return out;
+  });
+  ok(real.pop && real.bar && real.marks && real.marks.length >= 2 && real.marks.every(m => m.feeling && m.subject && typeof m.score === 'number'), 'M8: Quick release receives feeling, score and subject for each mark, ' + JSON.stringify(real.marks));
+  ok(real.plan && real.peak === 4 && real.bands && real.bands[0] === 0 && real.bands[1] === real.peak && real.low && real.low[1] === 1 && real.none && real.none[1] === 4, 'M8: the run\'s peak band follows the score: ' + real.topScore + ' gives peak ' + real.peak + ' (bands ' + JSON.stringify(real.bands) + '), a 3 gives ' + JSON.stringify(real.low) + ', no score the whole climb ' + JSON.stringify(real.none));
+
+  g('M9 the ready pop-up shows the bar');
+  const bar = await q.evaluate(() => { const b = document.querySelector('#rel .qpop-card .mk-bar'); if (!b) return null; const q = document.querySelector('#rel .qpop-subj').getBoundingClientRect(), r = b.getBoundingClientRect(), row = document.querySelector('#rel .qpop-rows').getBoundingClientRect();
+    const top = qrTopMark(RUN.qrReady.marks); return { label: b.getAttribute('aria-label'), num: b.querySelector('b').textContent, fill: b.querySelector('i').style.getPropertyValue('--w'), col: b.querySelector('i').style.getPropertyValue('--c'), under: r.top >= q.bottom - 1 && r.bottom <= row.top + 1, topScore: top.score, topFeel: top.feeling, seat: seatCol(top.band), text: document.querySelector('#rel .qpop-card').innerText }; });
+  ok(bar && bar.label === bar.topFeel + ', ' + bar.topScore && bar.num === String(bar.topScore) && bar.fill === bar.topScore * 10 + '%' && bar.col === bar.seat && bar.under, 'M9: under the person\'s quote a bar in the feeling\'s seat colour filled to its own score with the number beside it, ' + JSON.stringify(bar));
+  ok(bar && !/out of 10|of ten|intensity|score/i.test(bar.text), 'M9: and no summary text beside it (rule 7)');
+  const closing = await q.evaluate(() => { const h = qrMarkClosing(); const d = document.createElement('div'); d.innerHTML = h; return { has: !!d.querySelector('.rel-mk .mk-bar'), quote: (d.querySelector('.rel-mkq') || {}).textContent, text: RUN.qrMarks && RUN.qrMarks.text }; });
+  ok(closing.has && closing.quote === '\u201C' + closing.text + '\u201D', 'M9: the Release closing card carries the same bar under the same quote, ' + JSON.stringify(closing));
+  ok(/relEndNote\(\)\+\(typeof qrMarkClosing==='function'\?qrMarkClosing\(\):''\)/.test(read('atuned_src/ui/release.js')), 'M9: rule 2: relResults (the closing card) calls qrMarkClosing');
   await q.evaluate(() => relClose()); await q.waitForTimeout(300);
   await q.evaluate(() => { document.getElementById('qpg-text').value += ' and the rent'; QPG.text = document.getElementById('qpg-text').value; });
   await q.click('#qpg-go'); await q.waitForTimeout(800);
