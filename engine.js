@@ -5335,6 +5335,54 @@ var PAINREG=[
   common:'plantar fasciitis, arch collapse, numbness',
   pattern:'Contact with the ground refused. The root address will not discharge.'}];
 
+/* WHAT TO CHECK AT A PART OF THE BODY. The owner's own readings, okayed one
+   part at a time on 27 December (DECISIONS.md, "What to check at a body
+   part"). Keyed on the Body page's own region names (ui/map.js, BMREG). Left is
+   the inner world, right is outer action: a row's l and r are the person's own
+   sides, and b holds for both. Every line is a question, because it is a thing
+   to check and never a finding. Only okayed parts are here: a part with no row
+   says nothing. Legs and feet are one reading, moving in a direction, and the
+   feet carry one more line. */
+var PARTCHECK=(function(){
+ var head={b:'Are you overthinking, or always on watch?'};
+ var hand={l:'In how you think: can you take something in and feel you are worth it?',
+  r:'In what you do: can you take what is handed to you, and give with nothing in the way?'};
+ var leg=[{l:'Is there a direction you want and have not admitted yet?',r:'What is stopping you from moving?'},
+  {b:'What step is waiting on you?'}];
+ var foot=leg.concat([{nm:'If your feet hurt',b:'Is there a decision you have not made? Time is part of it, and not acting now can affect you later on.'}]);
+ return {
+  'Thigh':leg,'Back of thigh':leg,'Knee':leg,'Back of knee':leg,'Shin':leg,'Calf':leg,'Ankle':leg,
+  'Foot':foot,'Heel':foot,
+  'Head':[head,{nm:'Jaw',b:'Is there something you should say and are not saying? Or is work stress making you clench?'}],
+  'Back of head':[head],
+  'Neck':[{l:'Is there a choice about yourself that you keep going around?',
+    r:'Is there a choice about something to do that you keep going around?'},
+   {nm:'Throat',b:'Do you not know which way to go?'}],
+  'Shoulder':[{l:'Inside you, have your confidence, courage or bravery shrunk, even if you act sure?',
+    r:'Out in the world, have your confidence, courage or bravery shrunk?'},
+   {b:'Shoulders curled forward can go with less confidence, pulled back with feeling proud and sure. Do you feel helpless, like you cannot lift?'}],
+  'Chest':[{l:'Are you bracing for a hurt inside you?',r:'Are you bracing for something you have to face?'},
+   {nm:'Upper chest',b:'How are your bravery and your confidence?'}],
+  'Abdomen':[{nm:'Upper belly',b:'This is the place of your own power and drive, and of anger. Confidence is made of self value, self worth, self esteem and self respect. Did something step on one of them? Do you feel small or shy, hold a grudge, or want to blow up?'}],
+  'Palm':[hand],
+  'Back of hand':[hand],
+  'Hip':[{l:'Do you feel stuck, or not safe to move on? Check what keeps spinning in your head.',
+    r:'Do you feel stuck, or not safe to move on, in something you are doing?'}],
+  'Sacrum':[{nm:'Pelvis and sacrum',b:'Do you not feel safe to say what you feel? Do you feel you never get what you want?'}],
+  'Mid back':[{b:'Is there grief here? You can grieve a failure too. Grief can lean your whole upper body forward.'}]
+ };})();
+/* The lines for a region. side is 'l' or 'r' for one side of a sided region,
+   and '' for a midline region or both sides together. */
+function partCheck(name,side){
+ var out=[];
+ (PARTCHECK[name]||[]).forEach(function(row){
+  var pre=row.nm?row.nm+', ':'';
+  if(row.l&&side!=='r')out.push({lab:pre+(row.nm?'left':'Left')+' side, inside you',text:row.l});
+  if(row.r&&side!=='l')out.push({lab:pre+(row.nm?'right':'Right')+' side, what you do',text:row.r});
+  if(row.b)out.push({lab:row.nm||(side?'Either side':'Both sides'),text:row.b});
+ });
+ return out;}
+
 /* Release audio register, derived from the canonical figure's undisplaced
    coordinates. An unmeasured address remains at its filed seat. The first
    listening QA model clamps the range to the seven anchors.
@@ -39417,6 +39465,14 @@ function srcPlaceReady(L,text,target,o){
    ids are the patterns the engine reads for that word in that turn, said nowhere, so a release offered on a yes is
    of those and no others. Null when there is nothing to offer. */
 var SRC_OFFER_ASKS=2;
+/* NOT WHILE SHE IS STILL PULLING THREADS, 27 December, seen live: a fear, then the charged word under it, and the app
+   put Release it? in place of going deeper. Is the picture agreed: her check answered yes. turns: [{w:'me'|'src', t}] */
+function srcPictureAgreed(turns){
+ var asked=false, yes=false;
+ (turns||[]).forEach(function(r){var t=String(r.t||'').toLowerCase().replace(/[\u2018\u2019]/g,"'");
+  if(r.w==='src')asked=/\bis that it\b|\bis it off\b|\bis (?:a|that a) thread missing\b|\bor is a thread missing\b/.test(t);
+  else{if(asked&&/^\W*(?:(?:yes|yeah|yep|yup|exactly|correct|right|that's it|that is it|that's right|not off|pretty much)\b)/.test(t))yes=true; asked=false;}});
+ return yes;}
 function srcReleaseOffer(turns,asked){
  var n=(turns||[]).length, last=n?String(turns[n-1]||''):'', rd=lucRead(last);
  if(n<=SRC_OFFER_ASKS||asked<SRC_OFFER_ASKS||srcSafe(turns.join('\n'))||rd.act||rd.deep||rd.feel.length||/\?\s*$/.test(last))return null;
@@ -51430,7 +51486,7 @@ if(typeof module!=='undefined'&&module.exports){
                   cardLine:cardLine, cardDepth:cardDepth, axLine:axLine, addrLine:addrLine, relLine:relLine, c3Band:c3Band,
                   C3_SIDE:C3_SIDE, C3_MOD:C3_MOD, C3_STATE:C3_STATE, C3_SEATBODY:C3_SEATBODY, C3_EASE:C3_EASE,
                   C3_TRIG:C3_TRIG, C3_CARDTH:C3_CARDTH, C3_IDENT:C3_IDENT, C3_TFRAME:C3_TFRAME, C3_SHORT:C3_SHORT,
-                  C3_GEN_TIP:C3_GEN_TIP, storyPlaces:storyPlaces, srcReleaseOffer:srcReleaseOffer, srcShiftAsk:srcShiftAsk, srcPlaceGuess:srcPlaceGuess, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3Arc:c3Arc, c3Top:c3Top, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
+                  C3_GEN_TIP:C3_GEN_TIP, storyPlaces:storyPlaces, srcReleaseOffer:srcReleaseOffer, srcPictureAgreed:srcPictureAgreed, srcShiftAsk:srcShiftAsk, srcPlaceGuess:srcPlaceGuess, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3Arc:c3Arc, c3Top:c3Top, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
                   HARM_AX:HARM_AX, HARM_FILM:HARM_FILM, KB_RENAME:KB_RENAME, KB_KEY:KB_KEY, INFER_NOUN:INFER_NOUN, INFER_NM:INFER_NM, inferNm:inferNm, sabFrom:sabFrom,
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
@@ -51442,7 +51498,7 @@ if(typeof module!=='undefined'&&module.exports){
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
-                  PAINREG:PAINREG, PEOPLE:PEOPLE, LAWSET:LAWSET, BIRTH:BIRTH,
+                  PAINREG:PAINREG, PARTCHECK:PARTCHECK, partCheck:partCheck, PEOPLE:PEOPLE, LAWSET:LAWSET, BIRTH:BIRTH,
                   LEX:LEX, ADJ2CHG:ADJ2CHG, WHEEL_FAMILY:WHEEL_FAMILY, PHRASES:PHRASES, LEXPLAIN:LEXPLAIN, plainSpans:plainSpans, VERP:VERP,
                   NERVEBR:NERVEBR, BODYPATH:BODYPATH, TAB:TAB,
   /* the ladder */MARKS:MARKS, FIELD_FIRST:FIELD_FIRST, centresAt:centresAt, ladderRead:ladderRead, EMB_METRIC:EMB_METRIC, embodyKeys:embodyKeys, embodyAddr:embodyAddr, embodyRead:embodyRead, embodyDid:embodyDid, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
@@ -58328,7 +58384,7 @@ var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask m
 /* WORDS AIMED AT HER, OR AT THE PEOPLE WHO BUILD HER, ARE NEVER THE STORY, 27 December, the owner's talk: "Why are we
    talking about this? We should be talking about my story." went out as a question with a topic, and an old complaint
    came back as if it were his life. One sentence at a time; words reported of somebody else are a story. */
-var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b(?! ask(?:ing)? (?:me )?about my\b)|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
+var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b(?! ask(?:ing)? (?:me )?about my\b)|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b(?! (?:yourself|himself|herself|themselves)\b)|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
 /* she is asked to pick what to talk about */
 var LUC_THREAD=/^(?:(?:please|just|okay|ok|so|well|then|now),? )*(?:ask me (?:a |about a |about )?(?:thread|something|anything|one thing|a thing)|(?:give|pull|pick|throw) me a thread|(?:give|ask) me (?:a )?(?:question )?(?:from (?:my )?(?:record|story)))\b[^?]*\??$/;
 function lucAimedOne(x){
