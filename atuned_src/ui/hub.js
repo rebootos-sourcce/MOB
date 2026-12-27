@@ -801,6 +801,7 @@ function hubTake(v){
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
  /* their name, asked once or said any time (ui/cqname.js) */
  if(!armed&&cqNameTake(v))return true;
+ var ta=!armed&&!srcSafe(v)?hubThreadAnswer(v):''; if(ta){hubSay(ta,'talk'); return true;}
  if(!armed&&lucWantsThread(v)&&!srcSafe(v)){hubSay(hubAskThread(),'talk'); return true;}
  var one=!armed&&!cqNameWaiting()&&!srcSafe(v)?hubAskWord(v):''; if(one){hubSay(one,'talk'); return true;}
  /* "next", "back", "close" turn the panel they asked for (ui/secret.js) */
@@ -1091,7 +1092,7 @@ function hubKeepDue(){
 /* SHE IS ASKED TO PICK, "Ask me a thread.", 27 December: one real thing from their own record, with its day and what it
    was about, offered and never assumed; with nothing on record, the plain opener */
 var HUB_THREAD_NONE='What happened today that\u2019s still on your mind?';
-var HUB_THREAD={asked:[]};
+var HUB_THREAD={asked:[],wait:null,open:null};
 function hubThreadDay(t){
  var d=new Date(t), now=new Date(); if(isNaN(d.getTime()))return '';
  var days=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
@@ -1105,6 +1106,23 @@ function hubAskWord(v){
  var here=SRC_CHAT.map(function(r){return r.w==='me'?r.t:r.q||'';}).concat((HUB.log||[]).map(function(x){return (x.line||'')+' '+(x.said||'');})).join(' ');
  if(rx.test(here))return '';
  return srcHistoryEntries().some(function(e){return e&&rx.test(lucStory(e.text));})?hubAskThread(rx):'';}
+/* A YES OPENS IT, 27 December, on the live app: "Want to go there?" then "Yes" got "Okay." and nothing. A yes asks one
+   thing about that same entry, which is then part of this talk; a no gets another one or the plain opener */
+function hubThreadAnswer(v){
+ var w=HUB_THREAD.wait, mine=HUB.log.filter(function(r){return !!CURP&&r.pid===CURP.id&&r.line;}), last=mine.length?mine[mine.length-1].line:'';
+ var rows=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q&&!r.mp;}), asked=rows.length?rows[rows.length-1].q:'';
+ var x=lucNorm(v).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim(), short=x.split(' ').length<=5;
+ var yes=short&&(cqgYes(v)||/^(?:yes|yeah|yep|yup|sure|ok|okay|alright|please|go on|go ahead|let's)\b/.test(x)&&!/\bnot\b/.test(x)), no=short&&/^(?:no|nope|nah|not)\b/.test(x);
+ if(/Do you want to tell me about it\?$/.test(asked||last))return yes?'I\u2019m listening. Start wherever you like.':'';
+ if(!w||!CURP||w.pid!==CURP.id||last.indexOf(w.line)<0)return '';
+ HUB_THREAD.wait=null;
+ if(no){var next=hubAskThread(); return 'Okay. '+next;}
+ if(!yes)return '';
+ HUB_THREAD.open={pid:CURP.id,text:w.text};
+ var parts=w.text.split(/[.!?\n]+| and (?=i\b)| but (?=i\b)/i), other='';
+ for(var i=0;i<parts.length&&!other;i++){var s=cqSubject(parts[i]); if(s&&/^you \S+/i.test(s.c)&&s.c.toLowerCase()!==w.said.toLowerCase())other=s.c;}
+ var q=(other||w.said); q=q.charAt(0).toUpperCase()+q.slice(1)+'. What did you tell yourself?';
+ return srcLineOk(q,{kind:'reading'})?q:'What happened then?';}
 function hubAskThread(about){
  var all=srcHistoryEntries();
  for(var i=all.length-1;i>=0&&HUB_THREAD.asked.length<3;i--){
@@ -1115,7 +1133,8 @@ function hubAskThread(about){
   for(var k=0;k<parts.length;k++){
    var sj=cqSubject(about?parts[k]:parts[k].split(/ (?:and|but) (?=i\b)/i)[0])||cqSubject(parts[k]); if(!sj||!/^(?:you|your \w+) \S+/i.test(sj.c))continue;
    var day=hubThreadDay(e.t), line=day+' you told me '+sj.c.charAt(0).toLowerCase()+sj.c.slice(1)+'. Want to go there?';
-   if(day&&(about||HUB_THREAD.asked.indexOf(line)<0)&&srcLineOk(line,{kind:'reading'})){HUB_THREAD.asked.push(line); return line;}}}
+   if(day&&(about||HUB_THREAD.asked.indexOf(line)<0)&&srcLineOk(line,{kind:'reading'})){HUB_THREAD.asked.push(line);
+    HUB_THREAD.wait={pid:CURP.id,line:line,text:lucStory(e.text),said:sj.c}; return line;}}}
  return HUB_THREAD_NONE;}
 /* a question nobody could hear was not asked, unless the line is on screen beside their typing */
 function hubKeepUnheard(played,why){
