@@ -46,6 +46,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       const rq = r.request(); if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
       if (!/reply$/.test(rq.url())) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(CAPS) });
       const b = JSON.parse(rq.postData());
+      if (failing === 'half') return r.fulfill({ status: 200, headers: JSONH, body: '{"version":2,"te' }).catch(() => {});
+      if (failing === 'slow') return new Promise(z => setTimeout(z, 2500)).then(() => r.abort()).catch(() => {});
       if (failing) return r.fulfill({ status: 502, headers: JSONH, body: JSON.stringify({ error: 'x', code: 'upstream' }) }).catch(() => {});
       return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify({ version: 2, identityVersion: 'source-identity-1', conversationRevision: 'conversation-recovery-1',
         act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text: reply, line: reply, claims: [] }) }).catch(() => {}); });
@@ -147,9 +149,37 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       ok(got && !/narcissist|tell me more/i.test(got), 'a held answer to a question is never "Tell me more.": ' + JSON.stringify(got));
       /* a reply that does not arrive is said so: the stand in was their own turn back, or an answer to nothing */
       failing = true;
-      for (const me of ['My dad called today', 'What should I say to him?']) {
-        got = await answer(me, 'x'); ok(/^(That did not come through\. Say it once more\?|Still not coming through on my side\.)$/.test(got), 'a reply that failed, "' + me + '": ' + JSON.stringify(got)); }
+      got = await answer('What should I say to him?', 'x'); ok(/^(That did not come through\. Say it once more\?|Still not coming through on my side\.)$/.test(got), 'a question whose reply failed: ' + JSON.stringify(got));
       failing = false;
+      /* NO REPLY FROM THE MODEL, 26 December: a hard first line got "I'm sorry." and silence, a plain one was said back */
+      const wait0 = await p.evaluate(() => AUTH_TALK_WAIT_MS);
+      for (const mode of ['off', 'slow', 'half', true]) {
+        const used = [];
+        await p.evaluate(() => { ST_TEXT = ''; SRC_CHAT = []; srcFresh(); HUB.armed = null; setTab(TAB.STORY); render(); }); await p.waitForTimeout(900);
+        if (!(await p.$('#hubline'))) { await p.click('#stkey'); await p.waitForTimeout(300); }
+        failing = mode === 'off' ? false : mode;
+        await p.evaluate(([m]) => { if (m === 'off') { SRC_MODEL.state = 'configured-off'; SRC_MODEL.on = false; SRC_MODEL.probe = Promise.resolve(); } if (m === 'slow') AUTH_TALK_WAIT_MS = 900; }, [mode]);
+        for (const me of ['My boss shouted at me in front of everyone, and I felt ashamed', 'Then I went back to my desk and worked late', 'My sister rang about the weekend']) {
+          await type(me); await p.waitForTimeout(mode === 'slow' ? 2200 : 200);
+          const [q, key] = await p.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src' && x.q).pop(); return r ? [r.q, r.key] : ['', '']; });
+          if (/^offer\|/.test(key)) continue; /* the release offer is its own line, said with a model too */
+          const st = q.match(/[^.!?]+[.!?]+/g) || [];
+          const back = st.some(x => !/\?/.test(x) && /\b(boss|shouted|ashamed|desk|worked|sister|rang|weekend)\b/i.test(x));
+          ok(st.length >= 2 && (q.match(/\?/g) || []).length === 1 && !back && used.indexOf(q) < 0 && !/\b(chest|jaw|stomach|angry|anger|afraid|sad)\b/i.test(q), 'no reply (' + mode + '), a caring line then one question, "' + me.slice(0, 20) + '": ' + JSON.stringify(q));
+          used.push(q); }
+        failing = false; await p.evaluate(w => { AUTH_TALK_WAIT_MS = w; SRC_MODEL.state = 'ready'; SRC_MODEL.on = true; }, wait0);
+      }
+      /* WHAT A CUT LEAVES IS A WHOLE REPLY: a bare question, a stump or a lost question is not one */
+      got = await answer('The bus was late.', 'The late bus held you up. How late was it?');
+      ok(/^[^?]{2,20}[.] How late was it\?$/.test(got) && !/bus/.test(got), 'their words are taken out and a few of hers stand in front: ' + JSON.stringify(got));
+      got = await answer('I read two pages.', 'Two pages still count. What were you reading?');
+      ok(got === 'Two pages still count. What were you reading?', 'a sentence that adds something is kept: ' + JSON.stringify(got));
+      got = await answer('I planted tomatoes on the balcony this morning.', 'Tomatoes on the balcony, what a lovely start to the morning. What made you choose them?');
+      ok(got === 'What a lovely start to the morning. What made you choose them?', 'only the repeated half goes: ' + JSON.stringify(got));
+      got = await answer('That isn\u2019t me.', 'You\u2019re right. I got that wrong. What about Restless doesn\u2019t fit you?');
+      ok(/I got that wrong\. .+\?$/.test(got) && !/Restless/.test(got), 'a held question is replaced by a plain one: ' + JSON.stringify(got));
+      got = await answer('I burned the lasagna again, we laughed so hard.', 'I hear you: \u201cI burned the lasagna again, we laughed so hard\u201d.');
+      ok(/\?$/.test(got) && !/lasagna/.test(got), 'a reply that was only their words is never "Go on.": ' + JSON.stringify(got));
       got = await p.evaluate(() => srcGuessCut('Try asking, \u201cWhat happened next?\u201d It helps.', { sure: '', parts: [] }, ''));
       ok(got === 'Try asking, \u201cWhat happened next?\u201d It helps.', 'the guess cut leaves a closing quote where it was: ' + JSON.stringify(got));
     }
