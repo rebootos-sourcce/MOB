@@ -89,12 +89,12 @@ const own = p => p.evaluate(() => { loadP(0); setTab(TAB.REFLECT); render(); });
     const mic = await box(p, '#mjcq #j3talk'), orb = await box(p, '#stuni'), cl = await box(p, '#imprl');
     ok(mic.w >= 44 && Math.abs((mic.x + mic.w) - (cl.x + cl.w)) <= 1 && mic.y < orb.y + 40 && mic.x >= orb.x + orb.w,
       'Talk is in the upper right corner of the column and not over the circle: ' + JSON.stringify([mic, orb]));
-    console.log('\n=== CQ\'s four symbols, under CQ ===');
+    console.log('\n=== CQ\'s five symbols, under CQ ===');
     const four = await p.evaluate(() => [...document.querySelectorAll('#mjcq .st-qrl .st-qrl-btn')].map(e => { const r = e.getBoundingClientRect(); return { id: e.id, x: r.x + r.width / 2, y: r.y | 0, w: r.width }; }));
     const colx = await box(p, '#imprl');
     const gaps = four.slice(1).map((f, i) => Math.round(f.x - four[i].x));
-    ok(four.length === 4 && four.every(f => f.y === four[0].y && f.w >= 44) && Math.max(...gaps) - Math.min(...gaps) <= 1
-      && Math.abs((four[0].x + four[3].x) / 2 - (colx.x + colx.w / 2)) <= 1, 'four in one row, evenly spread and centred: ' + JSON.stringify([four.map(f => f.id), gaps]));
+    ok(four.length === 5 && four.every(f => f.y === four[0].y && f.w >= 44) && Math.max(...gaps) - Math.min(...gaps) <= 1
+      && Math.abs((four[0].x + four[4].x) / 2 - (colx.x + colx.w / 2)) <= 1, 'five in one row, evenly spread and centred: ' + JSON.stringify([four.map(f => f.id), gaps]));
     const snap = () => p.evaluate(() => JSON.stringify(['#stuni', '#mjcq .st-qrl', '#impsw', '#imprail', '#impsl', '#impsr'].map(q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.x | 0, r.y | 0, r.width | 0, r.height | 0]; })));
     const s0 = await snap(); let same = true;
     for (const id of four.map(f => f.id)) { await p.click('#' + id); await p.waitForTimeout(700); if ((await snap()) !== s0) same = false; }

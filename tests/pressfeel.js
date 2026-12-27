@@ -10,7 +10,8 @@
    the main pages moves (or dims) within 100ms; none does under Quiet, and a
    finger that drags lets go of it; a press closes a tooltip; the Account
    rings stay lit on a second press, its switches slide and the keyboard keeps
-   its place; the profile menu eases. */
+   its place; the profile menu eases. And the quiz (ATUNED_QUIZ=file): her
+   circle holds one place from the first question to the ending. */
 const path=require('path');
 const {chromium}=require('playwright');
 const FILE=process.env.ATUNED_FILE||path.join(__dirname,'..','source.html');
@@ -118,14 +119,52 @@ const TABS=[0,15,2,5,8,9,10,12,18,19,6,4];
    W+' arriving on Account still draws the rings');
   /* the profile menu */
   await go(2);
+  /* every frame for 400ms each way, so a slow machine cannot sample too early */
   const pm=await p.evaluate(async()=>{
-   const q=()=>{const m=document.querySelector('#profmenu');return m?+getComputedStyle(m).opacity*(getComputedStyle(m).display==='none'?0:1):-1;};
-   document.querySelector('#profbtn').click(); await new Promise(r=>setTimeout(r,60)); const mid=q();
-   await new Promise(r=>setTimeout(r,400)); const full=q();
-   document.querySelector('#profbtn').click(); await new Promise(r=>setTimeout(r,40)); const out=q();
-   await new Promise(r=>setTimeout(r,400)); return {mid,full,out,end:q()};});
-  ok(pm.mid>0&&pm.mid<1&&pm.full===1&&pm.out>0&&pm.out<1&&pm.end<=0,W+' the profile menu eases in and out',JSON.stringify(pm));
+   const q=()=>{const m=document.querySelector('#profmenu');if(!m)return -1;const c=getComputedStyle(m);
+    return c.display==='none'?0:+c.opacity;};
+   const watch=()=>new Promise(res=>{const v=[],t0=performance.now();(function f(){v.push(q());
+    performance.now()-t0<500?requestAnimationFrame(f):res(v);})();});
+   document.querySelector('#profbtn').click(); const i=await watch();
+   document.querySelector('#profbtn').click(); const o=await watch();
+   const mid=v=>v.filter(x=>x>0&&x<1).length;
+   return {in:mid(i),open:i[i.length-1],out:mid(o),end:o[o.length-1]};});
+  ok(pm.in>0&&pm.open===1&&pm.out>0&&pm.end===0,W+' the profile menu eases in and out',JSON.stringify(pm));
   ok(!errs.length,W+' no page errors',errs.slice(0,3).join(' | '));
+  await p.context().close();
+ }
+ /* THE SPOKEN QUIZ: her circle holds one place on every question, every
+    example clip and the ending, and Ready glides her there once */
+ const QUIZ=process.env.ATUNED_QUIZ||path.join(__dirname,'..','funnel','dist','atuned-quiz.html');
+ for(const [W,H] of [[1440,900],[390,844]]){
+  const p=await (await b.newContext({viewport:{width:W,height:H}})).newPage();
+  const errs=[]; p.on('pageerror',e=>errs.push(e.message));
+  await p.route(/^https?:|\.mp3$/,r=>r.abort());
+  await p.goto('file://'+path.resolve(QUIZ)); await p.waitForTimeout(1200);
+  const face=()=>p.evaluate(()=>{const f=document.querySelector('#qz3-'+QZ3.state.on+' .qz3-face');
+   if(!f||!f.offsetWidth)return QZ3.state.on+': no circle';
+   const r=f.getBoundingClientRect(); return [r.x,r.y,r.width].map(Math.round).join();});
+  const glides=await p.evaluate(async()=>{document.getElementById('qz3-ready').click(); await new Promise(r=>setTimeout(r,30));
+   const f=document.querySelector('#qz3-ask .qz3-face'); return f.getAnimations().length;});
+  ok(glides===1,W+' Ready glides her to her seat',String(glides));
+  await p.waitForTimeout(700);
+  /* stand on question k, through the page's own pause and continue */
+  const at=async(k,clips)=>{await p.evaluate(([k,clips])=>{const s=QZ3.state;
+    for(let j=0;j<QZ3.order.length;j++)s.v[j]=j<k?6:null;
+    s.beats.show1=s.beats.show2=s.beats.show3=!clips;
+    document.getElementById('qz3-stop').click(); document.getElementById('qz3-resume').click();},[k,clips]);
+   await p.waitForTimeout(60);};
+  const places={}, n=await p.evaluate(()=>QZ3.order.length);
+  const note=(v,what)=>{(places[v]=places[v]||[]).push(what);};
+  for(let k=0;k<n;k++){await at(k,false); note(await face(),'q'+(k+1));}
+  for(const k of [12,24,36]){await at(k,true); await p.waitForTimeout(300); note(await face(),'clip before q'+(k+1));
+   if(await p.isVisible('#qz3-skip'))await p.click('#qz3-skip'); await p.waitForTimeout(100);}
+  await at(n-1,false);
+  await p.evaluate(()=>[...document.querySelectorAll('.qz3-n')].find(x=>x.textContent==='7').click());
+  await p.waitForTimeout(3000); note(await face(),'ending');
+  ok(n===42&&Object.keys(places).length===1,W+' her circle holds one place on all '+n+' questions, the clips and the ending',
+   Object.keys(places).map(k=>k+' x'+places[k].length+' ('+places[k][0]+')').join(' | '));
+  ok(!errs.length,W+' quiz: no page errors',errs.slice(0,3).join(' | '));
   await p.context().close();
  }
  await b.close();
