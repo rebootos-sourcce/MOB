@@ -101,23 +101,15 @@ function rvHtml(c){
    +'<div class="rvc-b"><button type="button" class="rvc-no'+(f?' fst-x':'')+'"'+(f?' id="fstx"':'')+' data-rvact="no">'+esc(o.no)+'</button>'
    +(o.mid?'<button type="button" class="rvc-mid" data-rvact="mid">'+esc(o.mid)+'</button>':'')
    +(o.go?'<button type="button" class="rvc-go'+(f?' fst-go':'')+'"'+(f?' id="fstgo"':'')+' data-rvact="go">'+esc(o.go)+'</button>':'')+'</div></div>':'')+'</section>';}
-/* where the cards go on the page on show: the foot of the right panel; on the
-   Story page, which has none, the space right of the circle; on a phone, the
-   page itself. Nowhere, on a page with no room made for them, and then they
-   wait for the next one. */
+/* where the cards go on the page on show: the foot of the right panel, or on a
+   narrow screen the page itself. Nowhere, on a page with no room made for them,
+   and then they wait for the next one. SeaQ's page draws none at all (rvPaint). */
 function rvPlace(){
- var ph=rvPhone(), stage=document.querySelector('.mid>.stage'), rc=document.getElementById('rcol'), rp=document.getElementById('rpanel');
- var story=S.tab===TABREAL(TAB.STORY)&&!(typeof STV!=='undefined'&&STV&&STV.dash);
- if(story){
-  var d=tutBlocks().disc, s=stage&&stage.getBoundingClientRect(), qr=document.querySelector('#story .st-qrl');
-  if(!d||!s)return null;
-  if(!ph&&s.right-d.x-d.r>=RV_SOLO+32)return {k:'solo', el:stage};
-  return qr&&qr.offsetWidth?{k:'under', el:qr, stage:stage}:null;}
+ var stage=document.querySelector('.mid>.stage'), rc=document.getElementById('rcol'), rp=document.getElementById('rpanel');
  /* under 1180 the page is one column and the right panel goes below or away
     (head.html), so there the cards stand under the figure as on a phone */
  if(!matchMedia('(max-width:1180px)').matches)return rc&&rp&&rc.offsetWidth&&rp.offsetWidth?{k:'rail', el:rc}:null;
  return stage&&stage.offsetWidth?{k:'page', el:stage}:null;}
-var RV_SOLO=323;
 /* the rail's plate is left exactly as it is. The first build moved its border
    to the column so the two could share one frame, which made Insight two pixels
    narrower and rewrapped every line in it as the card arrived. So the cards
@@ -143,22 +135,11 @@ function rvFrame(on){
  w.style.setProperty('--rvh',Math.round(rp.clientHeight*.66)+'px');
  return w.firstChild;}
 function rvMount(P){
- var el=RV.el, st=document.querySelector('.mid>.stage'), f=rvFrame(P.k==='rail'), rp=document.getElementById('rpanel');
+ var el=RV.el, f=rvFrame(P.k==='rail'), rp=document.getElementById('rpanel');
  el.className='rvp rvc-'+P.k+(f?'':' framed')+(el.classList.contains('rvc-hold')?' rvc-hold':''); el.style.cssText='';
- document.body.classList.toggle('rvc-under',P.k==='under');
  if(f){if(el.parentNode!==f)f.appendChild(el);
   ['padding-bottom','scroll-padding-bottom'].forEach(function(k){rp.style.setProperty(k,el.offsetHeight+'px','important');});}
- else if(P.k==='solo'){if(el.parentNode!==P.el)P.el.appendChild(el);}
- else{if(P.el.nextElementSibling!==el)P.el.after(el); if(P.k==='page')el.style.order=getComputedStyle(P.el).order;}
- if(P.k==='solo'){
-  var r=st.getBoundingClientRect(), d=tutBlocks().disc, h=el.offsetHeight, room=st.clientHeight-32, qr=document.querySelector('#story .st-qrl');
-  /* taller than the page beside the circle: they go under it, as on a phone */
-  if(h>room&&qr&&qr.offsetWidth)return rvMount({k:'under', el:qr});
-  el.style.left=Math.round((d.x+d.r+r.right)/2-r.left-st.clientLeft-RV_SOLO/2)+'px';
-  /* and below the talk button, which a tall card ran under on a short window */
-  var x=(d.x+d.r+r.right)/2-RV_SOLO/2, k=document.getElementById('strtalk'), b=k&&k.getBoundingClientRect(),
-   least=b&&b.width&&b.left<x+RV_SOLO+8&&b.right>x-8?Math.round(b.bottom-r.top-st.clientTop+12):16;
-  el.style.top=Math.max(least,Math.round(d.y-r.top-st.clientTop-h/2))+'px';}
+ else{if(P.el.nextElementSibling!==el)P.el.after(el); el.style.order=getComputedStyle(P.el).order;}
 }
 /* NOTHING NEW IS NOTHING AT ALL, his correction the same day: "I mean like
    fucking invisible", "I didn't even know there was text there". So there is
@@ -177,9 +158,9 @@ function rvReveal(n,whole){
  var P=RV.el.classList, seen=function(held){
   heard();
   RV.run='in'; RV.runId=n.dataset.rv; RV.tab=S.tab;
-  revealMaterialise(n,{ground:whole, room:!P.contains('rvc-solo')&&!held}).then(function(){RV.run=null; rvSoon();});};
+  revealMaterialise(n,{ground:whole, room:!held}).then(function(){RV.run=null; rvSoon();});};
  if(rbStill()){heard(); rvSoon(); return;}
- if(P.contains('rvc-rail')||P.contains('rvc-solo')||typeof IntersectionObserver!=='function'){seen(); return;}
+ if(P.contains('rvc-rail')||typeof IntersectionObserver!=='function'){seen(); return;}
  var b=n.getBoundingClientRect(); if(b.top<innerHeight-b.height*.35&&b.bottom>b.height*.35){seen(); return;}
  /* a first session's ending is brought into sight, as it was before it was a
     card here: they have just finished, and what comes next is the only thing
@@ -215,13 +196,11 @@ function rvPaint(){
  if(RV.run&&(RV.tab!==S.tab||RV.pid!==pid||!RV.el||!RV.el.isConnected))rvStop();
  if(RV.pid!==pid){RV.pid=pid; RV.up={}; RV.sel=null;}
  var L=own?openedRead(CURP,now,{first:fsCard(), all:true, rested:rvRested()}).cards:[];
- /* BESIDE SeaQ THERE IS ONE CARD AT A TIME, 26 December, by rank and not by
-    age: the first session's, then what they told before today, then a ritual
-    run out, then a quest. Every other page keeps the stack in its panel. */
- /* AND A QUEST IS NOT A CARD HERE, 26 December: it is the secret panel's
-    (ui/secret.js), and drawn in both it was said twice. Nothing stands beside
-    that panel either while it is open. */
- if(S.tab===TABREAL(TAB.STORY))L=sxUp()?[]:L.filter(function(c){return c.k!=='side'&&c.k!=='ritual';}).sort(function(a,b){return RV_RANK[a.k]-RV_RANK[b.k];}).slice(0,1);
+ /* SeaQ'S PAGE HAS NO CARD, EVER. The owner, over "Let some of it go?" beside
+    the circle: "I don't want this panel here... Except for the secret panels
+    and the buttons, there's nothing else." Nothing is dropped: what is open is
+    read off the record again on every other page, and drawn there */
+ if(S.tab===TABREAL(TAB.STORY))L=[];
  /* and the ring is asked again, because the first card closing frees a quest */
  if(typeof questRingPaint==='function')questRingPaint();
  /* the ones on the page keep their place and a new one goes under them, so
@@ -241,22 +220,19 @@ function rvPaint(){
  if(news)RV.fresh=news;
  clearTimeout(RV.t); if(hold)RV.t=setTimeout(rvSoon,500);
  RV.cards=L;
- var inside=!!(RV.foc||(RV.el&&RV.el.contains(document.activeElement))), 
-  /* on a phone's Story page a card arrives folded, so it fits under the circle.
-     A first session's ending is the step they are on, and it comes open. */
-  fold=rvPhone()&&S.tab===TABREAL(TAB.STORY)&&(FS.hello||!L.some(function(c){return c.k==='first';}));
+ var inside=!!(RV.foc||(RV.el&&RV.el.contains(document.activeElement)));
  RV.foc=false;
  /* a new one opens itself only where none is open. One that opened over a card
     being read would take the words, and the press, from under them. */
- if(news&&!RV.sel&&!inside&&RV.shut!==S.tab)RV.sel=fold?'':news;
+ if(news&&!RV.sel&&!inside&&RV.shut!==S.tab)RV.sel=news;
  if(RV.sel&&!L.some(function(c){return c.id===RV.sel;}))RV.sel=null;
- if(RV.sel===null)RV.sel=L.length&&!fold&&RV.shut!==S.tab?L[0].id:'';
- var html=L.map(rvHtml).join(''), key=[html,innerWidth,innerHeight,document.body.className.replace(/ ?rvc-(?:on|under)/g,'')].join('|');
+ if(RV.sel===null)RV.sel=L.length&&RV.shut!==S.tab?L[0].id:'';
+ var html=L.map(rvHtml).join(''), key=[html,innerWidth,innerHeight,document.body.className.replace(/ ?rvc-on/g,'')].join('|');
  if(key===RV.key&&(!L.length||(RV.el&&RV.el.isConnected)))return;
  rvCss();
  /* the panel is measured as the page draws it and not as the cards left it */
  var P=L.length?rvPlace():null; RV.key=key;
- if(!L.length||!P){if(RV.el)RV.el.remove(); rvFrame(false); if(more)rvSoon(); document.body.classList.remove('rvc-under'); if(!L.length&&RV.el){RV.el=null; RV.html='';} return;}
+ if(!L.length||!P){if(RV.el)RV.el.remove(); rvFrame(false); if(more)rvSoon(); if(!L.length&&RV.el){RV.el=null; RV.html='';} return;}
  if(!RV.el){RV.whole=true; RV.el=document.createElement('section'); RV.el.setAttribute('role','region'); RV.el.setAttribute('aria-label','New'); RV.el.addEventListener('click',rvClick); RV.html='';}
  /* heard when a card arrives and not each time one is folded */
  RV.el.setAttribute('aria-live',news?'polite':'off');
@@ -375,15 +351,13 @@ function rvCss(){
   '.rvc-div{position:absolute;left:20px;right:20px;top:0;height:1px;background:rgba(20,23,28,.11);transform-origin:0 50%}',
   '.rvp{position:relative}.rvp>.r11-sch{position:relative;z-index:1}.rvc-hold{opacity:0}.rvc-rail>.rvc-frame{display:none}',
   '.rvp.rvc-rail{padding:18px 20px 20px;max-height:var(--rvh);overflow-y:auto;scrollbar-width:none;pointer-events:auto}',
-  '.rvc-frame{position:absolute;inset:0;border-radius:16px;border:1px solid rgb(176,200,214);background:linear-gradient(180deg,#EEF1F2,#E3EAEE);transform-origin:50% 0}.rvc-solo>.rvc-frame{border-radius:20px}',
-  '.rvp.rvc-solo{position:absolute;z-index:6;width:'+RV_SOLO+'px;padding:20px}.rvp.rvc-page,.rvp.rvc-under{padding:16px}',
+  '.rvc-frame{position:absolute;inset:0;border-radius:16px;border:1px solid rgb(176,200,214);background:linear-gradient(180deg,#EEF1F2,#E3EAEE);transform-origin:50% 0}',
+  '.rvp.rvc-page{padding:16px}',
   /* or the browser holds its place by the page below and the card opens out of sight */
   'body:has(.rvp.framed .rvm),body:has(.rvc-hold){overflow-anchor:none}',
   /* only while it draws: the real boxes are bare and the drawing behind them carries the paint */
   '.rvm{position:absolute;inset:0;pointer-events:none;z-index:0}.rvm svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke:var(--rvm-line,#2F6E92);stroke-width:1}.rvm b{position:absolute;box-sizing:border-box;overflow:hidden}.rvm b>i{position:absolute;inset:-1px}',
   '.rvm-on,.rvm-on .rvc-ti,.rvm-on .rvc-to button,.rvm-on .rvc-b button{background:none!important;border-color:transparent!important;box-shadow:none!important;transition:none!important}',
-  '.rvp.rvc-under{margin:24px auto 15px;width:calc(100% - 30px);max-width:420px}',
-  'body.rvc-under .mid>.stage{height:auto!important}',
   '@media(prefers-reduced-motion:reduce){.rvp .r11-chev{transition:none}}',
   'body.quiet .rvp .r11-chev,body.rm .rvp .r11-chev{transition:none}'
  ].join('\n');

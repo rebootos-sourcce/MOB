@@ -177,7 +177,7 @@ cqPlug({id:'secrets',
 function sxQuiet(){
  if(document.visibilityState==='hidden')return false;
  if(sfxYesHeld()||sfxRoomHeld()||rvBusy()||sfxFirstRun()||!questCalm())return false;
- if((typeof RUN!=='undefined'&&RUN&&RUN.open)||FS.up||FS.wait||RV.cards.length)return false;
+ if((typeof RUN!=='undefined'&&RUN&&RUN.open)||FS.wait||RV.cards.length)return false;
  var f=window.SrcFace&&SrcFace.state(); if(f&&(f.speaking||f.thinking))return false;
  var e=((CURP.story&&CURP.story.entries)||[]).slice(-1)[0];
  if(e&&Date.now()-e.t<600000&&srcAngleLoss(e.text,parseStory(e.text).hits))return false;
