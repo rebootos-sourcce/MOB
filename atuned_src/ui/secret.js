@@ -28,7 +28,7 @@
    "close" said to SeaQ. Asked for, it opens at once: no chime, no beat, no
    waiting for quiet, and it does not use up the day's one gold.
    ============================================================ */
-var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, from:null, T:[], poll:0, q:false, at:'', leaving:0, qn:null};
+var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, from:null, T:[], poll:0, q:false, at:'', leaving:0};
 var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304, SX_TALL=400;
 var SX_FLAG='M9.2 17.2V7.4l6.4 2.5-6.4 2.5';
 /* green is the quest ring that was already shipped; gold is the app's --au */
@@ -79,11 +79,8 @@ function sxGold(){
    green not yet told comes before a gold, and a green already told, only a
    ring by now, gives way to one */
 function sxWant(){
- /* a quest they have just said yes to (ui/questmoment.js): nothing else walks
-    in while its picture plays, and its door then stands until it is answered,
-    over a talk too */
- if(typeof QSM!=='undefined'&&QSM&&!QSM.door)return null;
- if(SX.qn&&CURP&&SX.qn.pid===CURP.id)return sxStory()&&questCalm()?SX.qn:null;
+ /* nothing walks in while a new quest's picture plays or its window stands */
+ if((typeof QSM!=='undefined'&&QSM)||(typeof QSW!=='undefined'&&QSW))return null;
  /* one already up, or already told and only a ring, stays; a new one waits for
     the calm above */
  if(!sxStory()||!questCalm()||(!sxUp()&&SX.step!=='seen'&&!sxCalm()))return null;
@@ -173,7 +170,7 @@ function sxWord(v){
  if(w)return w[1];
  return SX.m&&SX.m.quest&&SX.m.buttons.length?questSaid(t):'';}
 function sxHeard(v){
- /* a word said over the picture goes straight to the door */
+ /* a word said over the picture goes straight to the window */
  if(typeof QSM!=='undefined'&&QSM&&QSM.cv)questMomentSkip();
  var w=sxWord(v); if(!w)return false;
  if(w==='next')sxTurn(1); else if(/^close/.test(w))sxGone(false); else if(/back$/.test(w))sxTurn(-1);
@@ -279,7 +276,7 @@ function sxSpot(g,gold,under){
    else{least=b.bottom-s0.top+8; cap=Math.min(cap,Math.floor(g.y+g.rf-least));}}}
  return {x:x, least:least, cap:cap};}
 function sxPanel(m,g,host,under){
- if(m.k==='ach'||m.k==='quest')return ulPanel(m,g,host,under);
+ if(m.k==='ach')return ulPanel(m,g,host,under);
  var gold=m.tone==='gold', T=SX_TONE[m.tone];
  var P=sxH('section','sxp'+(g.compact?' compact':'')+(gold?' au':''));
  P.setAttribute('aria-label',m.kicker); P.setAttribute('aria-live','polite'); host.appendChild(P);
@@ -384,8 +381,6 @@ function sxOpen(){
  sxShown(SX.m);
  rvSoon();}
 function sxShown(m){
- /* a new quest is on the record as itself */
- if(m.k==='quest')return;
  /* one with a day on it is already on the record */
  if(!avOwn()||m.day||!secretShow(CURP,{id:m.id, k:m.k, n:m.title||m.x.nm||'', l:m.line, asked:!!SX.ask}))return;
  /* a browser that would not keep it opens it again after a reload, and pSave
@@ -439,7 +434,6 @@ function sxGone(all){
  SX.T.forEach(clearTimeout); SX.T=[];
  /* closing a badge's panel, by Escape or the ring, is Dismiss */
  if(!SX.ask&&!all&&p&&SX.m&&SX.m.k==='ach'){if(secretAnswer(CURP,SX.m.id))pSave(); all=true;}
- if(SX.m&&SX.m.k==='quest'){SX.qn=null; all=true;}
  /* closing what they asked for takes the ring with it; what still waits draws
     its own again */
  if(SX.ask){all=true; SX.ask=null;}
@@ -454,13 +448,6 @@ function sxPress(){
    given, and the panel goes only once it has saved */
 function sxAnswer(a){
  var m=SX.m; if(!m||!SX.panel)return 'Nothing changed.';
- if(m.k==='quest'){
-  SX.after=sxMark();
-  /* See it leaves the Story page, so the ring goes now and not over a fade
-     the next page would show */
-  if(a==='seeit'){SX.qn=null; sxDrop(); threadQuestShow(m.run);}
-  else sxGone(true);
-  return;}
  if(m.k==='ach'){
   if(secretAnswer(CURP,m.id))pSave();
   SX.after=sxMark(); sxGone(true);

@@ -14,6 +14,8 @@ An open item under a decision is named as open.
 
 His words: "that's a good word to describe what pops up in CQ or the secret doors. Visual events." A visual event on her screen carries no words in her circle. It is a team word, used in code comments, tests and hand-backs, and is never shown to a person using the app.
 
+OVERRIDDEN in part, 27 December, after he watched the first new quest event: the green door pulled open by a thread across the page is gone. His words: "I like the animation, but it doesn't need to break the CQ area. So just have it, the animation inside CQ, have the pop open the window, and with the Windows own animation." The whole event stays inside SeaQ's circle, and the quest card then opens as a window on the pop-up card's own move.
+
 ## SeaQ is sent what the name carries and the birth signs (27 December)
 
 Asked "May SeaQ be sent what your name carries and your birth signs, with a
