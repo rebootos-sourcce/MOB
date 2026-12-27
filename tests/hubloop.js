@@ -147,11 +147,13 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
 
   g('OFFER · held while SeaQ is still pulling threads, 27 December');
   {
-    await own('mine'); reply = 'What stands out to you in that?'; const seen = [];
-    for (const t of ['My boss shouted at me today.', 'I was furious with him.', 'I cooked for them all month.', 'He walks past my desk every day.']) { await turn(t); seen.push((await rowNow()) || {}); }
-    ok(!seen.some(r => /Release it\?$/.test(r.q || '')), 'no offer before the picture is agreed: ' + JSON.stringify(seen.map(r => r.q)));
+    await own('mine'); const seen = [], was = sent.length;
+    const LINES = ['What is down there for you?', 'What would the water do?', 'And under that pull?'];
+    const talk = ['Let us talk about deep water.', 'I am scared of it.', 'Being pulled under.'];
+    for (let i = 0; i < talk.length; i++) { reply = LINES[i]; await turn(talk[i]); seen.push(((await rowNow()) || {}).q); }
+    ok(!seen.some(q => /Release it\?$/.test(q || '')) && sent.length >= was + 3, 'the charged word reaches the model, with no offer: ' + JSON.stringify([seen, sent.length - was]));
     const asked = await hub('release it');
-    ok(asked && /\S/.test(asked.line) && !/^What stands out/.test(asked.line), 'and asking for a release is still honored: ' + JSON.stringify(asked && asked.line));
+    ok(asked && /\S/.test(asked.line) && LINES.indexOf(asked.line) < 0, 'and asking for a release is still honored: ' + JSON.stringify(asked && asked.line));
     await hub('no');
   }
 
@@ -166,7 +168,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     /* REPLACED 24 December, owner: "without judgment". This held the line to the names of the patterns ("pride,
        arrogance and competition"). It is held to the person's own phrase, and to none of those names. The ids are
        still held to the ones CQ found, three checks down. */
-    ok(/^That's \u201cMy boss shouted at me today\u201d(?:, and you said \u201c[^\u201d]+\u201d)?\. How long: 2, 4, 6, 8 or 10 minutes\?$/.test(a.line) && names.length > 0 && names.every(k => a.line.toLowerCase().indexOf(k) < 0), 'the yes asks how many, by his own phrase and by no pattern: ' + JSON.stringify([a.line, names]));
+    ok(/^That's \u201cMy boss shouted at me today\u201d(?:, and you said \u201c[^\u201d]+\u201d)?\. How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(a.line) && names.length > 0 && names.every(k => a.line.toLowerCase().indexOf(k) < 0), 'the yes asks how many, by his own phrase and by no pattern: ' + JSON.stringify([a.line, names]));
     const b = await hub('20'), st = await p.evaluate(() => ({ ids: RUN.qrReady && RUN.qrReady.ids, going: !!(RUN.qrReady && RUN.qrReady.going), n: CURP.story.entries.length }));
     ok(/up to 20 lines\. I'll keep your story first\. Start\?$/.test(b.line) && JSON.stringify(st.ids) === JSON.stringify(f.ids) && !st.going && st.n === 0, 'the size stages exactly it, and says the story is kept first: ' + JSON.stringify([b.line, st]));
 

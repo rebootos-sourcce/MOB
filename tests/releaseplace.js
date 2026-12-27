@@ -27,6 +27,9 @@ ok(!!told&&told.line==='You said \u201cangry.\u201d Release it?','after two ques
 const feels=Object.keys(E.CHG2FET).map(k=>E.CHG2FET[k].toLowerCase());
 const flaws=told?E.NODES.map(n=>n.k.toLowerCase().replace(/\s*\([^)]*\)/g,'')).filter(k=>feels.indexOf(k)<0&&new RegExp('\\b'+k.replace(/[^a-z ]/g,'.')+'\\b').test(told.line.toLowerCase())):['no line'];
 ok(flaws.length===0,'and no address name is in it: '+JSON.stringify(flaws));
+ok(!E.srcPictureAgreed([{w:'me',t:'Being pulled under.'}]),'a picture nobody agreed');
+ok(E.srcPictureAgreed([{w:'src',t:'The water, then the pull. Is that it, or is a thread missing?'},{w:'me',t:'Yes, that is it.'}]),'their yes to the picture');
+ok(!E.srcPictureAgreed([{w:'src',t:'Is it off?'},{w:'me',t:'No, not that.'}]),'a no agrees nothing');
 ok(!E.srcReleaseOffer(['I am furious with my boss.'],0),'never on the first turn');
 ok(!E.srcReleaseOffer(conv,1),'one question is not enough');
 ok(!E.srcReleaseOffer(['I am furious.'],2),'never from a single sentence');

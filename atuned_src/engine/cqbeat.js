@@ -62,15 +62,9 @@ function cqBeatCut(line,turn){
 var CQ_BODY=/\b(chest|throat|stomach|gut|belly|jaw|shoulders?|neck|back|hips?|heart|head|legs?|hands?|solar plexus)\b/g;
 var CQ_OFFER=/\bcreate a protocol\b|\bmake (?:this|that) a release\b/;
 var CQ_NOLAND=/^\W*(?:nothing|no\b|nope|not really|not sure|not much|meh|i don't know|i dunno|flat|weird|it doesn't)/;
-/* rules 25 and 43: has the picture been agreed? Her check ("is that it", "is it off", "a thread missing") answered
-   yes, or a line they tried and said how it felt. turns: [{w:'me'|'src', t}] */
-var CQ_PICTURE_ASK=/\bis that it\b|\bis it off\b|\bis (?:a|that a) thread missing\b|\bor is a thread missing\b/;
-function cqAgreed(turns){
- var asked=false, yes=false;
- (turns||[]).forEach(function(r){var t=cqBeatFold(r.t);
-  if(r.w==='src')asked=CQ_PICTURE_ASK.test(t);
-  else{if(asked&&(CQ_YES.test(t)||/^\W*(?:not off|that's right|right|correct)\b/.test(t)))yes=true; asked=false;}});
- return yes||cqLanded(turns)===true;}
+/* rules 25 and 43: is the picture agreed? Her check answered yes (srcPictureAgreed, sourceai.js), or a line they tried
+   and said how it felt */
+function cqAgreed(turns){return srcPictureAgreed(turns)||cqLanded(turns)===true;}
 /* did the line land: true or false once they answered "How does it feel?", null before that. turns: [{w:'me'|'src', t}] */
 function cqLanded(turns){
  var asked=false, out=null;

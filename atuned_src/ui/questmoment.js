@@ -4,24 +4,25 @@
    her screen it carries no words in her circle. His words: "it doesn't have to
    be a text. Make it visual... Let's tantalize people. Let's dazzle them."
 
-   One picture, one thing at a time: threads of light swim in, one for each
-   thread of the quest, weave and pull tight into the quest's own symbol, it
-   lights, the red quest ring goes round once, the symbol leans right and one
-   thread pulls the green door open (ui/secret.js), where the same symbol
-   waits. SeaQ does not move: this is one canvas over her, gone when it ends.
+   One picture, one thing at a time, ALL OF IT INSIDE HER CIRCLE: threads of
+   light swim in, one for each thread of the quest, weave and pull tight into
+   the quest's own symbol, it lights and the red quest ring goes round once.
+   Then the quest's card opens as a window, on the move every pop-up card here
+   uses, and the picture eases away behind it. His words on the first cut,
+   which pulled a door open with a thread across the page: "I like the
+   animation, but it doesn't need to break the CQ area." So the one canvas is
+   clipped to her circle, and nothing flies out of it. SeaQ does not move.
 
    Only after a yes that has saved, once for each quest and never again on
-   this device (qmoment). A press, a key or a word skips to the panel. Motion
-   off is the finished symbol fading in, then the panel, still. The one sound
+   this device (qmoment). A press, a key or a word skips to the window. Motion
+   off is the finished symbol fading in, then the window, still. The one sound
    is the hidden panel's own chime, a breath in and one note, timed so the note
-   lands on the bloom; the panel then opens silent.
-
-   The one exception to "not over a talk" (sxTalking): they have just said yes.
+   lands on the bloom; the window opens silent.
    ============================================================ */
 var QSM=null;
-/* seconds: gather, weave, the breath, bloom, lean, door, end */
-var QSM_T={weave:1.15, breath:1.9, bloom:2.25, lean:3.0, door:3.4, end:4.5};
-var QSM_RED=[223,71,67], QSM_GREEN=[47,181,132];
+/* seconds: gather, weave, the breath, bloom, the window, end */
+var QSM_T={weave:1.15, breath:1.9, bloom:2.25, open:3.5, end:4.1};
+var QSM_RED=[223,71,67];
 /* one colour a thread, off the seven seats and in an order where neighbours
    read apart */
 var QSM_HUE=[[73,189,226],[222,190,89],[169,122,227],[82,215,164],[220,144,68],[119,145,239],[223,71,67]];
@@ -39,7 +40,7 @@ function questMoment(run){
  questMomentStop();
  var th=threadQuestTh(r);
  QSM={pid:CURP.id, run:run, title:d.title, art:'mark:'+(d.kind==='main'?'mainquest':'sidequest'),
-  n:Math.max(2,Math.min(7,th?th.ids.length:3)), door:false, t0:0, raf:0, cv:null, poll:0};
+  n:Math.max(2,Math.min(7,th?th.ids.length:3)), open:false, t0:0, raf:0, cv:null, poll:0};
  var live=document.getElementById('qsm-live');
  if(!live){live=document.createElement('div'); live.id='qsm-live'; live.className='sr'; live.setAttribute('role','status'); document.body.appendChild(live);}
  live.textContent='';
@@ -47,7 +48,7 @@ function questMoment(run){
  qsmTry(); return true;}
 /* her circle is on the Story page: it waits there for them */
 function qsmTry(){
- var q=QSM; if(!q||q.cv||q.door)return;
+ var q=QSM; if(!q||q.cv||q.open)return;
  clearTimeout(q.poll);
  if(!CURP||CURP.id!==q.pid){questMomentStop(); return;}
  var g=S.tab===TABREAL(TAB.STORY)&&sxStory()?sxGeo():null;
@@ -56,18 +57,15 @@ function qsmTry(){
  var dpr=Math.min(2,window.devicePixelRatio||1), cv=document.createElement('canvas');
  cv.id='qsm'; cv.setAttribute('aria-hidden','true');
  cv.width=Math.round(g.w*dpr); cv.height=Math.round(g.h*dpr);
- cv.style.cssText='position:absolute;left:0;top:0;width:'+g.w+'px;height:'+g.h+'px;pointer-events:none;z-index:5';
+ /* clipped to her circle, so no line, spark or glow can leave it */
+ cv.style.cssText='position:absolute;left:0;top:0;width:'+g.w+'px;height:'+g.h+'px;pointer-events:none;z-index:5;clip-path:circle('+g.rf+'px at '+g.x+'px '+g.y+'px)';
  g.st.appendChild(cv);
  q.cv=cv; q.g=g; q.dpr=dpr; q.S=Math.round(g.rf*1.18);
  q.sym=document.createElement('canvas'); q.sym.width=q.sym.height=Math.round(q.S*dpr);
- q.under=sxUnder(g,false);
- /* where the door will stand, for the thread that pulls it */
- var sp=q.under?null:sxSpot(g,false,false);
- q.door0=q.under?{x:g.x, y:Math.min(g.h-4,g.y+g.rf)}:{x:sp.x, y:g.y};
  window.addEventListener('pointerdown',questMomentSkip,true);
  window.addEventListener('keydown',questMomentSkip,true);
  if(rbStill()){
-  qsmDraw(q,QSM_T.lean); cv.style.opacity='0'; cv.animate([{opacity:0},{opacity:1}],{duration:700,fill:'forwards'});
+  qsmDraw(q,QSM_T.open); cv.style.opacity='0'; cv.animate([{opacity:0},{opacity:1}],{duration:700,fill:'forwards'});
   sfx('secret'); q.poll=setTimeout(questMomentSkip,1800); return;}
  var chimed=false;
  var step=function(now){
@@ -76,7 +74,7 @@ function qsmTry(){
   var t=(now-q.t0)/1000;
   /* the chime's note is 0.42 s into it, so the note and the bloom are one */
   if(!chimed&&t>=QSM_T.bloom-.42){chimed=true; if(t<QSM_T.bloom)sfx('secret');}
-  if(!q.door&&t>=QSM_T.door)qsmDoor(q,true);
+  if(!q.open&&t>=QSM_T.open){q.open=true; questWinOpen(q.run);}
   qsmDraw(q,t);
   if(t<QSM_T.end)q.raf=requestAnimationFrame(step); else qsmClear(q);};
  q.raf=requestAnimationFrame(step);}
@@ -87,26 +85,67 @@ function qsmClear(q){
  if(q.cv)q.cv.remove(); q.cv=null; q.sym=null;
  if(QSM===q)QSM=null;}
 function questMomentStop(){if(QSM)qsmClear(QSM);}
-/* straight to the panel */
+/* straight to the window */
 function questMomentSkip(){
  var q=QSM; if(!q||!q.cv)return;
- if(!q.door)qsmDoor(q,false);
- qsmClear(q);}
-/* THE GREEN DOOR, the hidden panel with the same symbol in it */
-function qsmDoor(q,pulled){
- q.door=true;
- SX.qn={id:'new:'+q.run, pid:q.pid, run:q.run, k:'quest', ach:q.art, tone:'green', quiet:true, kicker:'', term:'quest', title:q.title, line:'',
-  buttons:[{a:'seeit', t:'See it', tip:'Opens the quest.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. The quest stays in your quests.'}]};
- var g=sxGeo(); if(!g||!sxStory())return;
- sxDrop(); SX.id=SX.qn.id; SX.m=SX.qn; SX.pid=q.pid; SX.ring=sxRing(g,'green',true); SX.step='open';
- sxOpen(); SX.at=[g.x,g.y,g.e1,g.w,g.h].map(Math.round).join();
- sxSoon();
- if(!SX.panel)return;
- var el=SX.panel.el, sec=el.classList.contains('sxp')?el:el.querySelector('.sxp');
- q.sec=sec; q.box=null;
- if(sec){var a=sec.getBoundingClientRect(), s=g.st.getBoundingClientRect();
-  q.box={x:a.left-s.left-g.st.clientLeft, y:a.top-s.top-g.st.clientTop, w:a.width, h:a.height};}
- if(sec&&pulled&&!rbStill())sec.animate([{clipPath:q.under?'inset(0 0 100% 0 round 16px)':'inset(0 100% 0 0 round 16px)'},{clipPath:'inset(0 0 0 0 round 16px)'}],{duration:800,easing:SX_EASE,fill:'backwards'});}
+ var open=!q.open; q.open=true;
+ qsmClear(q);
+ if(open)questWinOpen(q.run);}
+/* ---------------- the window ----------------
+   The quest's card, on the pop-up card's own frame and move (ui/pagepop.js),
+   read only: every press of the quest is on its own page, one press away. */
+var QSW=null;
+var QSW_CSS=[
+ '.pp.qwin .pp-card{width:min(720px,100%);padding:24px;align-items:stretch;text-align:left;gap:16px}',
+ '.qwin .qst{display:block;padding:0;flex:none}',
+ '.qwin .qst-c{padding:0;background:none;box-shadow:none}',
+ '.qwin .qst-h{padding-right:48px}',
+ '.qwin canvas{width:56px;height:56px;border-radius:50%;background:#07090E;flex:none}',
+ /* See it stays in reach while a tall card scrolls under it */
+ '.qwin .qwin-f{position:sticky;bottom:-24px;margin-bottom:-24px;padding:8px 0 24px;display:flex;flex-direction:column;background:var(--bg,#fff)}',
+ '.qwin .pp-ok{margin:0}'
+].join('\n');
+function questWinCss(){
+ ppCss(); questCss(); if(typeof tqCss==='function')tqCss();
+ if(document.getElementById('qwin-css'))return;
+ var s=document.createElement('style'); s.id='qwin-css'; s.textContent=QSW_CSS; document.head.appendChild(s);}
+function questWinCard(r,d){
+ var x={r:r,d:d};
+ if(threadQuestIs(d))return threadQuestHTML(x,d.kind,'win');
+ var t=questRead(CURP,r);
+ return questHead(d.kind,'')+'<h3 class="qst-t">'+esc(d.title)+'</h3><p class="qst-p">'+esc(d.intention)+'</p>'
+  +'<ul class="qst-l">'+t.practices.map(function(y){return '<li>'+avSvg(QST_IC[y.type==='release'?'release':y.k]||QST_IC.practice)+'<span>'+esc(y.say)+'</span><span></span></li>';}).join('')+'</ul>';}
+function questWinOpen(run){
+ var r=questRun(CURP,run), d=questRunDef(r); if(!d)return;
+ questWinClose(false); questWinCss(); pagePopQuiet();
+ var h=document.createElement('div');
+ h.id='qwin'; h.className='pp qwin';
+ h.setAttribute('role','dialog'); h.setAttribute('aria-modal','true'); h.setAttribute('aria-label',d.title);
+ h.innerHTML='<div class="pp-card" tabindex="-1">'
+  +'<button type="button" class="pp-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
+  +'<div class="qst"><div class="qst-c">'+questWinCard(r,d)+'</div></div>'
+  +'<div class="qwin-f"><button type="button" class="pp-ok" data-qwin="see">See it</button></div></div>';
+ /* the same symbol her circle just drew, in the card's head */
+ var art='mark:'+(d.kind==='main'?'mainquest':'sidequest'), head=h.querySelector('.qst-h');
+ if(head&&typeof BADGEART!=='undefined'&&BADGEART.has(art)){
+  var cv=document.createElement('canvas'); cv.width=cv.height=112; cv.setAttribute('aria-hidden','true');
+  if(head.firstElementChild&&head.firstElementChild.tagName.toLowerCase()==='svg')head.firstElementChild.remove();
+  head.insertBefore(cv,head.firstChild); BADGEART.frameFor(art,cv.getContext('2d'),2.2);}
+ QSW={pid:CURP.id, run:run, back:document.activeElement, watch:0};
+ document.body.appendChild(h);
+ h.querySelector('.pp-x').onclick=function(){questWinClose(true);};
+ h.querySelector('[data-qwin=see]').onclick=function(){questWinClose(true); threadQuestShow(run);};
+ h.addEventListener('click',function(e){if(e.target===h)questWinClose(true);});
+ h.addEventListener('keydown',function(e){if(e.key==='Escape'){e.stopPropagation(); questWinClose(true);}});
+ h.querySelector('.pp-card').focus({preventScroll:true});
+ if(rbStill())h.classList.add('in');
+ else requestAnimationFrame(function(){h.classList.add('in');});
+ QSW.watch=setInterval(function(){ if(!CURP||CURP.id!==QSW.pid||S.tab!==TABREAL(TAB.STORY))questWinClose(false); },300);}
+function questWinClose(shut){
+ var w=QSW; if(!w)return;
+ QSW=null; clearInterval(w.watch);
+ var h=document.getElementById('qwin'); if(h)ppLeave(h,shut);
+ if(shut&&w.back&&w.back.focus&&document.contains(w.back))w.back.focus({preventScroll:true});}
 
 /* ---------------- the picture, a pure function of the seconds ---------------- */
 /* one thread's head at time t: in from the rim on a curve, then round the
@@ -157,9 +196,9 @@ function qsmDraw(q,t){
  var X=q.cv.getContext('2d'), g=q.g, T=QSM_T, S=q.S;
  var col=q.art==='mark:mainquest'?[189,180,235]:[122,170,245];
  X.setTransform(q.dpr,0,0,q.dpr,0,0); X.clearRect(0,0,g.w,g.h); X.lineCap='round';
- var gone=qsmIO(qsmSeg(t,T.door+.1,T.door+.8));
+ var gone=qsmIO(qsmSeg(t,T.open,T.end));
  /* her circle quietens so there is one thing to look at */
- var dim=qsmIO(qsmSeg(t,0,.55))*(1-qsmIO(qsmSeg(t,T.door+.2,T.end-.1)));
+ var dim=qsmIO(qsmSeg(t,0,.55))*(1-gone);
  qsmGlow(X,g.x,g.y,g.rf,[3,5,9],.92*dim);
  X.fillStyle=qsmRGB([3,5,9],.5*dim); X.beginPath(); X.arc(g.x,g.y,g.rf-2,0,7); X.fill();
  X.globalCompositeOperation='lighter';
@@ -169,8 +208,8 @@ function qsmDraw(q,t){
  qsmGlow(X,g.x,g.y,S*.4,[255,244,224],.7*knot);
  X.globalCompositeOperation='source-over';
  /* the symbol, opening out of the knot and lit from the inside */
- var up=qsmIO(qsmSeg(t,T.bloom-.08,T.bloom+.55)), lean=qsmIO(qsmSeg(t,T.lean,T.door+.15));
- var sx=g.x+(q.under?0:g.rf*.4*lean), sy=g.y+(q.under?g.rf*.3*lean:0), size=S*(.42+.58*up)*(1-.18*lean)*(1-.12*gone);
+ var up=qsmIO(qsmSeg(t,T.bloom-.08,T.bloom+.55));
+ var sx=g.x, sy=g.y, size=S*(.42+.58*up)*(1-.12*gone);
  if(up>0&&gone<1){
   var A=up*(1-gone);
   X.globalCompositeOperation='lighter';
@@ -184,7 +223,7 @@ function qsmDraw(q,t){
   Y.setTransform(1,0,0,1,0,0); Y.globalCompositeOperation='destination-in';
   var m=Y.createRadialGradient(D/2,D/2,D*.4,D/2,D/2,D*.485); m.addColorStop(0,'#000'); m.addColorStop(1,'rgba(0,0,0,0)');
   Y.fillStyle=m; Y.fillRect(0,0,D,D); Y.globalCompositeOperation='source-over';
-  X.save(); X.translate(sx,sy); X.rotate(.07*lean*(1-gone)); X.globalAlpha=A; X.globalCompositeOperation='screen'; X.drawImage(q.sym,-size/2,-size/2,size,size); X.restore();
+  X.save(); X.translate(sx,sy); X.globalAlpha=A; X.globalCompositeOperation='screen'; X.drawImage(q.sym,-size/2,-size/2,size,size); X.restore();
   X.globalCompositeOperation='lighter';
   qsmGlow(X,sx,sy,size*.3,[255,246,228],.32*Math.sin(Math.PI*qsmSeg(t,T.bloom-.05,T.bloom+.75))*A);
   X.globalCompositeOperation='source-over';}
@@ -195,26 +234,13 @@ function qsmDraw(q,t){
   [[14,.06],[5,.14],[1.2,.55]].forEach(function(l){X.strokeStyle=qsmRGB([236,240,255],l[1]*wa); X.lineWidth=l[0]; X.beginPath(); X.arc(g.x,g.y,wr,0,7); X.stroke();});}
  var v=t-(T.bloom+.05);
  if(v>0&&v<1.4)for(var i=0;i<26;i++){
-  var a=i/26*6.283+qsmRnd(i+3)*.5, far=S*.5+g.rf*(.16+.4*qsmRnd(i+11))*(1-Math.exp(-2.6*v)), life=.7+.7*qsmRnd(i+21), k=v/life;
+  var a=i/26*6.283+qsmRnd(i+3)*.5, far=S*.45+g.rf*(.1+.28*qsmRnd(i+11))*(1-Math.exp(-2.6*v)), life=.7+.7*qsmRnd(i+21), k=v/life;
   if(k>=1)continue;
   var px=g.x+Math.cos(a)*far, py=g.y+Math.sin(a)*far+14*v*v;
   qsmGlow(X,px,py,5+4*qsmRnd(i),i%3?col:[255,222,160],(1-k)*(1-k)*.85);}
  /* the quest ring, red, once round */
- var rr=qsmIO(qsmSeg(t,T.bloom+.02,T.bloom+.85)), fade=1-qsmIO(qsmSeg(t,T.door+.2,T.end-.15));
+ var rr=qsmIO(qsmSeg(t,T.bloom+.02,T.bloom+.85)), fade=1-gone;
  if(rr>0&&fade>0){var R=g.rf-7, e=-1.5708+6.2832*Math.min(.9999,rr);
   [[10,.1],[5,.28],[2.4,.95]].forEach(function(l){X.strokeStyle=qsmRGB(QSM_RED,l[1]*fade); X.lineWidth=l[0]; X.beginPath(); X.arc(g.x,g.y,R,-1.5708,e); X.stroke();});
   if(rr<1)qsmGlow(X,g.x+Math.cos(e)*R,g.y+Math.sin(e)*R,16,[255,150,130],.9);}
- /* one thread of light from the symbol to the door's near edge. It goes taut as
-    the door opens, and never crosses into it: the panel has no ground of its own */
- var reach=qsmIO(qsmSeg(t,T.lean+.08,T.door)), off=1-qsmIO(qsmSeg(t,T.door+.55,T.end-.05));
- if(reach>0&&off>0){
-  var pull=qsmIO(qsmSeg(t,T.door,T.door+.8)), b=q.box, P0=[sx+(q.under?0:size*.46), sy+(q.under?size*.46:0)];
-  var P3=q.under?[b?b.x+b.w/2:q.door0.x, b?b.y:q.door0.y]:[b?b.x:q.door0.x, q.door0.y];
-  var bow=q.under?[60,0]:[0,-54*(1-pull*.7)];
-  var C1=[P0[0]+(P3[0]-P0[0])*.35+bow[0], P0[1]+(P3[1]-P0[1])*.35+bow[1]], C2=[P0[0]+(P3[0]-P0[0])*.7-bow[0]*.5, P0[1]+(P3[1]-P0[1])*.7-bow[1]*.35];
-  var at=function(u){var m=1-u; return [0,1].map(function(k){return m*m*m*P0[k]+3*m*m*u*C1[k]+3*m*u*u*C2[k]+u*u*u*P3[k];});};
-  [[9,.09,QSM_GREEN],[3,.45,QSM_GREEN],[1,.95,[232,255,244]]].forEach(function(l){
-   X.strokeStyle=qsmRGB(l[2],l[1]*off); X.lineWidth=l[0]; X.beginPath(); X.moveTo(P0[0],P0[1]);
-   for(var j=1;j<=40;j++){var p=at(reach*j/40); X.lineTo(p[0],p[1]);} X.stroke();});
-  var head=at(reach); qsmGlow(X,head[0],head[1],16,[190,255,224],.9*off);}
  X.globalCompositeOperation='source-over';}

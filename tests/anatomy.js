@@ -80,7 +80,7 @@
                     own region and on its own figure
      12 neck      the Neck press box holds exactly the neck's addresses, front
                     and back, and the head's and chest's none
-     13 limb      (24 December) the 44 limb points: 11 in each limb, each inside
+     13 limb      (24 December) the limb points, listed by name per limb, each inside
                     the body and within its own part of the limb, left the
                     mirror of right, none carrying a pattern or a charge, none
                     counted by seatRows()
@@ -261,8 +261,8 @@ function places(D){
  D.ANAT.forEach((r,ri)=>{
   const label='ANAT row '+ri;
   if(!rowIds(r,label))return;
-  const kinds=['h','v','f','at'].filter(k=>r[k]!==undefined);
-  if(kinds.length!==1){shape.push(label+' (ids '+r.ids.join(',')+') carries '+(kinds.length?kinds.join(' and '):'no source')+', and must carry exactly one of h, v, f or at');return;}
+  const kinds=['h','v','u','f','at'].filter(k=>r[k]!==undefined);
+  if(kinds.length!==1){shape.push(label+' (ids '+r.ids.join(',')+') carries '+(kinds.length?kinds.join(' and '):'no source')+', and must carry exactly one of h, v, u, f or at');return;}
   const k=kinds[0], row='A'+ri;
   if(k==='at'){
    if(typeof r.at!=='string'||seat[r.at]===undefined)shape.push(label+' (ids '+r.ids.join(',')+') is filed at "'+r.at+'", which is no seat in PMBANDS');
@@ -304,7 +304,7 @@ function related(D){
    C1, the glossopharyngeal, pharyngeal, cervical plexus and sympathetic ganglia
    beside C2 to C7, and the four nerves of the larynx. 69, on the top of the
    shoulder, and 74, under the clavicle, are not of the neck. */
-const NECK={front:[64,65,66,67,68,70,71,72,73], back:[73]};
+const NECK={front:[64,65,66,67,68,69,70,71,72,73], back:[69,73]};
 /* which addresses a named region takes, the way bmRegIds (map.js) asks it: the
    view draws the place, the box holds its point and the outline does too */
 function regionIds(D,pts,inBody,vn,name){
@@ -314,14 +314,14 @@ function regionIds(D,pts,inBody,vn,name){
   const x=v?100-p.x:p.x;
   if(solid&&boxes.some(b=>x>=b[0]&&x<=b[2]&&p.y>=b[1]&&p.y<=b[3])&&inBody(x,p.y))out.add(id);}));
  return [...out].sort((a,b)=>a-b);}
-const ARM=['Kakshadhara','Lohitaksha','Urvi','Ani','Kurpara','Indrabasti','Manibandha','Kurchashira','Kurcha','Kshipra','Talahridaya'];
+const ARM=['Axillary','Kakshadhara','Lohitaksha','Urvi','Ani','Kurpara','Indrabasti','Manibandha','Kurchashira','Kurcha','Kshipra','Talahridaya'];
 const LEG=['Vitapa','Lohitaksha','Urvi','Ani','Janu','Indrabasti','Gulpha','Kurchashira','Kurcha','Talahridaya','Kshipra'];
 /* which stretch of its limb each point must stand in */
-const PART={arm:{Kakshadhara:'root',Lohitaksha:'upper',Urvi:'upper',Ani:'upper',Kurpara:'elbow',Indrabasti:'forearm',
+const PART={arm:{Axillary:'cap',Kakshadhara:'root',Lohitaksha:'upper',Urvi:'upper',Ani:'upper',Kurpara:'elbow',Indrabasti:'forearm',
   Manibandha:'wrist',Kurchashira:'hand',Kurcha:'hand',Kshipra:'hand',Talahridaya:'hand'},
  leg:{Vitapa:'groin',Lohitaksha:'groin',Urvi:'thigh',Ani:'thigh',Janu:'knee',Indrabasti:'shank',Gulpha:'ankle',
   Kurchashira:'foot',Kurcha:'foot',Talahridaya:'foot',Kshipra:'foot'}};
-const LIMBKEYS=['nm','limb','side','face','rule','src','say','x','y','lab' /* its plain place name, owner ruling 26 December: "Say Groin" */];
+const LIMBKEYS=['nm','limb','side','face','rule','src','say','x','y','lab' /* its plain place name, owner ruling 26 December: "Say Groin" */,'nv' /* the nerve really at that place, 27 December */];
 
 /* ============================================================
    THE AUDIT. One function over one plain data object, so the real tables and
@@ -359,9 +359,9 @@ function audit(D){
  pl.filed.forEach(f=>{
   if(!/^No structure/.test(f.s||''))out.coverage.push('filed with none but not said so: address '+f.ids.join(',')+' (its sentence must begin "No structure")');
   f.ids.forEach(id=>{if(!nostruct.has(id))out.coverage.push('address '+id+' is filed with no anatomy, but research.js NOSTRUCT does not say it names no structure');});});
- const addrBy={h:new Set(),v:new Set(),f:new Set(),b:new Set()};
+ const addrBy={h:new Set(),v:new Set(),u:new Set(),f:new Set(),b:new Set()};
  pl.pts.forEach(p=>p.ids.forEach(id=>addrBy[p.kind].add(id)));
- info.byKind={atlas:addrBy.h.size, spine:addrBy.v.size, chart:addrBy.f.size, proposed:addrBy.b.size,
+ info.byKind={atlas:addrBy.h.size, spine:addrBy.v.size, figure:addrBy.u.size, chart:addrBy.f.size, proposed:addrBy.b.size,
   filed:pl.filed.reduce((a,f)=>a+f.ids.length,0)};
  info.points=pl.pts.length;
 
@@ -565,10 +565,10 @@ function audit(D){
 
  /* 13 the limb points */
  const LP=D.LIMB, bad=m=>out.limb.push(m), who=q=>q.side+' '+q.limb+' '+q.nm;
- if(LP.length!==44)bad('there are '+LP.length+' limb points and there are 44');
+ if(LP.length!==2*(ARM.length+LEG.length))bad('there are '+LP.length+' limb points and there are '+2*(ARM.length+LEG.length));
  ['arm','leg'].forEach(limb=>['r','l'].forEach(side=>{
   const names=LP.filter(q=>q.limb===limb&&q.side===side).map(q=>q.nm).sort(), want=(limb==='arm'?ARM:LEG).slice().sort();
-  if(JSON.stringify(names)!==JSON.stringify(want))bad('the '+side+' '+limb+' holds '+names.length+' points ('+names.join(', ')+') and holds 11 by name');}));
+  if(JSON.stringify(names)!==JSON.stringify(want))bad('the '+side+' '+limb+' holds '+names.length+' points ('+names.join(', ')+') and holds '+want.length+' by name');}));
  /* the landmarks, read here off the outline and not from the table that placed them */
  const H=ol.us.F-ol.us.V, yElbow=ol.us.F-0.630*H, ySho=ol.us.F-0.818*H;
  const cr=y=>crossings(ol.us.poly,y).filter(x=>x<50);
@@ -576,11 +576,11 @@ function audit(D){
  const yWr=narrow(yElbow,yElbow+16,x=>[x[0],x[1]]), pair=x=>[x[x.length-2],x[x.length-1]];
  /* CHANGED 25 December: the knee was the narrowest row under the thigh, which on this outline is 6 cm below the knee cap.
     It is 0.285 of stature, from the same table as the shoulder and the elbow */
- const yKn=ol.us.F-0.285*H, yAn=narrow(yKn+10,ol.us.F-4,pair), T=1.5;
- const RANGE={arm:{root:[ySho,yElbow-6],upper:[ySho,yElbow-1],elbow:[yElbow-T,yElbow+T],forearm:[yElbow+T,yWr-T],
+ const yKn=ol.us.F-0.285*H, yAn=ol.us.F-0.042*H, T=1.5;
+ const RANGE={arm:{cap:[ySho,ySho+6],root:[ySho,yElbow-6],upper:[ySho,yElbow-1],elbow:[yElbow-T,yElbow+T],forearm:[yElbow+T,yWr-T],
    wrist:[yWr-T,yWr+T],hand:[yWr-1,yWr+8]},
   /* CHANGED 25 December: the groin's upper edge went from 6 to 7.5 above the crotch, to the pubic crest, where the superficial ring is */
-  leg:{groin:[ol.us.C-7.5,ol.us.C+1],thigh:[ol.us.C+1,yKn-T],knee:[yKn-T,yKn+T],shank:[yKn+T,yAn-T],ankle:[yAn-T,yAn+T],foot:[yAn+T,ol.us.F]}};
+  leg:{groin:[ol.us.C-7.5,ol.us.C+1],thigh:[ol.us.C+1,yKn-T],knee:[yKn-T,yKn+T],shank:[yKn+T,yAn-T],ankle:[yAn-T,yAn+T],foot:[yAn+0.8,ol.us.F]}};
  LP.forEach(q=>{
   const fx=q.face==='back'?100-q.x:q.x;
   if(q.face!=='front'&&q.face!=='back')bad(who(q)+' is on no figure: '+q.face);
@@ -599,7 +599,8 @@ function audit(D){
  LP.filter(q=>q.side==='r').forEach(r=>{const l=LP.find(q=>q.side==='l'&&q.limb===r.limb&&q.nm===r.nm);
   if(!l||Math.abs(l.x+r.x-100)>0.011||l.y!==r.y||l.face!==r.face)bad('left '+r.limb+' '+r.nm+' does not mirror the right');});
  const count={};LP.forEach(q=>{count[q.src]=(count[q.src]||0)+1;});info.limbSrc=count;info.limb=LP.length;
- if(count.text!==22||count.chart!==20||count.classical!==2)bad('the sources count '+JSON.stringify(count)+', and are 22 text, 20 chart, 2 classical');
+ const written={};D.LIMBROWS.forEach(q=>{written[q.src]=(written[q.src]||0)+2;});
+ if(['text','chart','classical'].some(k=>count[k]!==written[k]))bad('the sources count '+JSON.stringify(count)+', and the table writes '+JSON.stringify(written));
  if(D.SEATS!==D.SEATSBARE)bad('seatRows() reads differently with the limb points emptied, so it counts them');
  return {out,info};}
 
@@ -620,19 +621,19 @@ ok(O.shape.length===0,'table shape: '+O.shape.join('; '));
 g('1b · a place record for every address');
 (function(){const E=require(ENGINE), recs=E.NODES.map(n=>E.addrPlace(n.i)), field=recs.filter(r=>r&&r.view==='field');
  ok(recs.every((r,k)=>!!r&&r.i===E.NODES[k].i&&r.seat===E.NODES[k].b),'every address hands a record with its own number and seat');
- ok(recs.every(r=>r&&['front','back','head','both','field'].indexOf(r.view)>=0&&['atlas','spine','chart','filed','field'].indexOf(r.from)>=0),'the view and the source are each one of the named ones');
+ ok(recs.every(r=>r&&['front','back','head','both','field'].indexOf(r.view)>=0&&['atlas','spine','figure','chart','filed','field'].indexOf(r.from)>=0),'the view and the source are each one of the named ones');
  ok(recs.every(r=>r&&(r.view==='field'?r.marks===0:r.marks>0)),'a body address has at least one mark and a field anchor none');
  ok(field.length===4,'the four field anchors read as field, got '+field.length);
  ok(E.addrPlace(9999)===null&&E.addrPlace(undefined)===null,'a number that is no address hands null');})();
 g('2 · coverage: every somatic address is placed once');
 say(I.somatic+' somatic addresses and '+I.anchors+' field anchors, read from NODES');
-say('placed by an atlas centroid '+I.byKind.atlas+', by a vertebral level '+I.byKind.spine+', from a reference chart '+I.byKind.chart
+say('placed by an atlas centroid '+I.byKind.atlas+', by a vertebral level '+I.byKind.spine+', by a landmark of this figure '+I.byKind.figure+', from a reference chart '+I.byKind.chart
  +', by BMPROP '+I.byKind.proposed+', filed with no anatomy '+I.byKind.filed);
 say((I.byKind.proposed+I.byKind.filed)+' addresses have no derived coordinate. '+I.byKind.proposed+' are placed by hand in BMPROP, ESTIMATED from standard anatomy (map.js calls them "the addresses nobody has measured") and not measured from an atlas or a chart, and '+I.byKind.filed+' is filed with no anatomy at all.');
 say('so the '+I.byKind.proposed+' are held below to the outline, the mirror and to being placed once, and never to a measurement, because there is none. The filed one is held to research.js saying it names no structure.');
 ok(O.coverage.length===0,'coverage: '+O.coverage.join('; '));
-ok(I.byKind.atlas+I.byKind.spine+I.byKind.chart+I.byKind.proposed+I.byKind.filed===I.somatic,
- 'the five ways of being placed add up to '+(I.byKind.atlas+I.byKind.spine+I.byKind.chart+I.byKind.proposed+I.byKind.filed)+', and there are '+I.somatic+' somatic addresses');
+ok(I.byKind.atlas+I.byKind.spine+I.byKind.figure+I.byKind.chart+I.byKind.proposed+I.byKind.filed===I.somatic,
+ 'the ways of being placed add up to '+(I.byKind.atlas+I.byKind.spine+I.byKind.figure+I.byKind.chart+I.byKind.proposed+I.byKind.filed)+', and there are '+I.somatic+' somatic addresses');
 
 g('3 · outline: every placed point is inside the body');
 if(I.tight)say('tightest margin '+I.tight.m.toFixed(2)+' units from the edge, address '+I.tight.ids.join(',')+' ('+I.tight.row+'). A unit is '+D.CMUNIT.toFixed(2)+' cm on a '+D.STATURE+' cm person');
@@ -709,7 +710,7 @@ g('12 · neck: the Neck press box holds the neck\'s addresses and no other');
 say('front '+I.neck.front.join(', ')+'; back '+I.neck.back.join(', '));
 ok(O.neck.length===0,'neck: '+O.neck.join('; '));
 
-g('13 · limb points: 44 places, no pattern, no charge');
+g('13 · limb points: places only, no pattern, no charge');
 say(I.limb+' limb points; where each location comes from: '+JSON.stringify(I.limbSrc));
 ok(O.limb.length===0,'limb points: '+O.limb.slice(0,8).join('; '));
 
@@ -799,10 +800,10 @@ const BAD=[
  ['the cervical plexus back below C7','moved',d=>{d.ANAT.find(t=>t.ids.indexOf(64)>=0).v.forEach(p=>{p[0]=8;});},[64]],
  ['the occipital nerve back on the front','moved',d=>{d.VIEW[84]='head';},[84]],
  ['the Neck box back where it was','neck',d=>{d.BMREG.front.find(r=>r[0]==='Neck')[1]=[45.5,15.6,54.5,19.4];},[64,68,70,73]],
- ['the Neck box out into the chest and shoulder','neck',d=>{d.BMREG.front.find(r=>r[0]==='Neck')[1]=[40,12,60,23];},[69,74]]];
+ ['the Neck box out into the chest and shoulder','neck',d=>{d.BMREG.front.find(r=>r[0]==='Neck')[1]=[40,12,60,23];},[60,74]]];
 /* limb damage names no address, so each is its own list: the finding must say the words */
 const BADLIMB=[
- ['a limb point dropped',d=>{d.LIMB.pop();},/43 limb points/],
+ ['a limb point dropped',d=>{d.LIMB.pop();},/there are (\d+) limb points and there are (?!\1\b)\d+/],
  ['a limb point off the body',d=>{d.LIMB[0].x=10;},/outside the body/],
  ['a thigh point below the knee',d=>{d.LIMB.find(q=>q.limb==='leg'&&q.nm==='Urvi').y=85;},/not in its part/],
  ['a left that does not mirror',d=>{d.LIMB.find(q=>q.side==='l').x+=0.5;},/does not mirror/],

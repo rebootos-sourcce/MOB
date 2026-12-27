@@ -117,7 +117,14 @@ var ANATSPINE=[[1,13],[7,19],[11,24.2],[19,37],[20,38.6],[23,43.4],[25,46.6],[30
 var ANAT=[
  /* 3rd Eye. The chiasm is the brow line, which is where the seat's own text
     puts it: between the eyebrows. */
- {s:'Optic chiasm, and the optic nerves that meet in it', ids:[79,76], h:[[0.5,-19.4]]},
+ {s:'Optic chiasm, on the midline', ids:[79], h:[[0.5,-19.4]]},
+ /* MOVED 27 December. Cranial nerves come in pairs, one each side (StatPearls
+    NBK470353), so two nerves are two marks. The sideways millimetres here and
+    on 77, 78 and 81 are the team's pick: no page read gives a number. */
+ {s:'Optic nerves, one from each eye to the chiasm', ids:[76], h:[[28,-38],[-28,-38]]},
+ {s:'Oculomotor nerves, one each side, from the midbrain to the eye', ids:[77], h:[[12,-28],[-12,-28]]},
+ {s:'Abducens nerves, one each side, from the pons to the eye', ids:[78], h:[[10,-46],[-10,-46]]},
+ {s:'Trigeminal nerves, one each side, to the ganglion on the petrous bone (StatPearls NBK482283)', ids:[81], h:[[28,-47],[-28,-47]]},
  {s:'Lateral geniculate', ids:[83], h:[[24.8,-8.5],[-22.4,-9.4]]},
  {s:'Visual cortex', ids:[82], h:[[-8.3,3.5],[14.0,3.6]]},
  /* 85 was filed as "cortical visual pathway" and is named the optic radiation
@@ -133,7 +140,9 @@ var ANAT=[
  /* the occipital nerve is a scalp nerve and no brain atlas holds it. It
     rises at the back of the skull beside the inion, and Colin27 measures the
     inion (Iz) at z -23.1. */
- {s:'Occipital nerve, at the inion', ids:[84], h:[[0.0,-23.1]]},
+ /* MOVED 27 December from one midline mark at the inion: each nerve comes up
+    about 2.3 cm out and 1.6 cm below the bump (PMC5772481). */
+ {s:'Greater occipital nerves, one each side, below the inion', ids:[84], h:[[23,-40],[-23,-40]]},
  /* Crown */
  {s:'Top of the brain on the midline, under the superior sagittal sinus', ids:[107], h:[[2.0,77.0]]},
  {s:'Parietal lobe', ids:[91], h:[[34.4,42.6],[-34.4,42.3]]},
@@ -173,12 +182,14 @@ var ANAT=[
     left one, and an atlas centroid stands where it was measured, so one
     point is not a half lost. The right one needs that pass's measurement,
     which is not in this repository. */
- {s:'Amygdala, the left one, as the second pass measured it', ids:[98], h:[[-23.0,-18.1]]},
+ /* The right one ADDED 27 December as the left one's mirror. Two outside atlases
+    agree: Neuromorphometrics puts it at x 22, z -20, AAL at x 27, z -19. */
+ {s:'Amygdala, one each side', ids:[98], h:[[-23.0,-18.1],[23.0,-18.1]]},
  /* the brainstem, upper part the midbrain. The oculomotor nerve leaves the
     midbrain and the dorsal raphe sits in it. The abducens and trigeminal
     nerves leave the pons, inside the reticular formation's own span. */
- {s:'Midbrain: dorsal raphe, oculomotor nerve', ids:[92,77], h:[[0.5,-16.5]]},
- {s:'Brainstem: reticular formation, trigeminal and abducens nerves', ids:[96,81,78], h:[[0.6,-34.0]]},
+ {s:'Midbrain: dorsal raphe', ids:[92], h:[[0.5,-16.5]]},
+ {s:'Brainstem: reticular formation', ids:[96], h:[[0.6,-34.0]]},
  /* 108 named the Ascension Column until 12 December, which is not anatomy
     (BQ), and the owner ruled the name off for good (nodes.js, n null). It
     stands where it is filed. */
@@ -191,7 +202,9 @@ var ANAT=[
     point, a branch on the place it reaches, and research.js INSIDE says so.
     The sentence is not widened to say so: sonification.js SONIFY_NERVE_ROWS
     finds this row by its exact s, so s is identity here and stays. */
- {s:'Cardiac plexus', ids:[49,55], v:[[11.5,0]]},
+ /* 62 MOVED here 27 December from the heart's own nerves: the middle cervical
+    cardiac nerve ends in the deep cardiac plexus (Elsevier anatomy entry). */
+ {s:'Cardiac plexus', ids:[49,55,62], v:[[11.5,0]]},
  {s:'Celiac plexus', ids:[33,36], v:[[19.5,0]]},
  /* the level is the atlas's: Rohen 7e p.470 gives the lumbar plexus as L1 to
     L4, and 21.5 is the middle of 20 and 23. The 2.2 either side of the
@@ -267,7 +280,7 @@ var ANAT=[
     label), so the level is read and not extrapolated, and the point is on
     the midline, so no offset is typed. It sat on 69's shoulder point while
     it carried 69's own nerve under its other name. */
- {s:'Spinal root of the accessory nerve, at C1 just below the foramen magnum it rises through', ids:[73], v:[[1,0]]},
+ {s:'Spinal roots of the accessory nerve, one each side of the cord at C1', ids:[73], v:[[1,-0.6],[1,0.6]]},
  /* 74 at the first rib, which is where the subclavius rises to the clavicle
     and the nerve to it, off the upper trunk of the brachial plexus, meets it
     (p.413, the plexus dissected behind the clavicle). The nerve itself is not
@@ -275,7 +288,8 @@ var ANAT=[
     plexus's, not the nerve's. CHANGED 25 December: the rib's front end, under
     the clavicle, is level with T3 (level 10) and not with T1, where its back
     end is, so the mark no longer sits on the collarbone's own line. */
- {s:'Nerve to subclavius, at the first rib under the clavicle', ids:[74], v:[[10,-5.6],[10,5.6]]},
+ /* MOVED 27 December up to the collarbone, where the subclavius muscle it ends in lies. */
+ {s:'Nerve to subclavius, at the middle of the collarbone', ids:[74], u:[[45.7,21.4],[54.3,21.4]]},
  /* 57, the phrenic nerves, C3 to C5 by root but drawn where they run, down
     each side of the pericardium, so at the cardiac level, T4 to T5, the
     Heart seat's own knot. */
@@ -346,7 +360,9 @@ var ANAT=[
  /* 41, the splenic plexus. p.279 labels the splenic artery and splenic
     plexus (20) leaving the celiac trunk and celiac plexus (21) for the
     spleen (18), so it stands at the celiac level, 19.5, on the left. */
- {s:'Splenic plexus, along the splenic artery from the celiac trunk', ids:[41], v:[[19.5,6.8]]},
+ /* MOVED 27 December in from 13 cm: the spleen stands about 4.5 to 6 cm left of
+    the midline (anatomyatlases.org, Spleen). */
+ {s:'Splenic plexus, along the splenic artery to the spleen', ids:[41], v:[[19.5,2.9]]},
  /* 42, the pancreatic plexus. No page read labels the plexus itself, so the
     landmark is the organ, as 74's is the muscle: p.325's horizontal section
     is printed as "at the level of 12th thoracic vertebra" and carries the
@@ -362,7 +378,9 @@ var ANAT=[
     level of the diaphragm" (C). The oesophageal opening is at T10, 17,
     standard and not printed. The branches leave the trunk there for the
     liver, on the right. */
- {s:'Hepatic branches of the anterior vagal trunk, at the oesophageal opening, T10', ids:[47], v:[[17,-4.8]]},
+ /* MOVED 27 December from 9 cm out at T10: they run from the food pipe opening
+    across the lesser omentum to the liver hilum; this is the middle of that run. */
+ {s:'Hepatic branches of the anterior vagal trunk, across the lesser omentum', ids:[47], v:[[18.5,-1.2]]},
  /* 35, the aortic plexus on the front of the abdominal aorta, between the
     superior and inferior mesenteric arteries: p.335 labels both ganglia on
     the aorta (10 and 25) and p.328 both arteries (2 and 25). The superior
@@ -383,7 +401,7 @@ var ANAT=[
     oesophageal plexus since 11 December, which is what the two nerves form
     on exactly this stretch (p.275, p.276, p.278 to 280); the place is the
     one it always was. */
- {s:'The oesophageal plexus, the two vagus nerves round the oesophagus between the aortic arch and the diaphragm', ids:[51], v:[[14.25,-1.2],[14.25,1.2]]},
+ {s:'The oesophageal plexus, one net round the food pipe on the midline', ids:[51], v:[[14.25,0.4]]},
  /* 61, the pulmonary branches of the vagus. p.278 labels them (5) at the
     bifurcation of the trachea (6), the lung roots, which is T4 to T5, the
     Heart knot. */
@@ -400,7 +418,9 @@ var ANAT=[
     the sternal angle, level with T4 behind, and below the clavicle it is a
     little above that, 10.5 on this count. T2, where the rib starts at the
     back, would draw this above the collarbone. */
- {s:'Pectoral nerves, under the clavicle at the second rib', ids:[60], v:[[10.5,-6.5],[10.5,6.5]]},
+ /* MOVED 27 December: about 8 cm from the middle of the breastbone and 3 cm under
+    the collarbone (Ozel 2011; 6 to 10 cm from the joint, Taylor and Francis). */
+ {s:'Pectoral nerves, under the collarbone', ids:[60], u:[[45.6,22.9],[54.4,22.9]]},
  /* 7, the iliohypogastric nerve (named so in nodes.js since 29 November). p.470
     labels its anterior cutaneous branch (23) on the lower abdominal wall,
     and p.472's photograph labels the anterior superior iliac spine (5) at
@@ -452,8 +472,8 @@ var ANAT=[
     Every row here is an address a chart point stands for through anatomy, the
     reason for each in proto/anatomy-ref/match.js, and nothing already placed
     by the atlas or the spine moved: those measured on or near the charts. */
- {s:'Hridaya: the heart\'s own nerves, pericardial, great cardiac, coronary',
-  ids:[53,62,63], c:['m.hridaya','112.sternal'], f:[[50,27.95]]},
+ {s:'Hridaya: the heart\'s own nerves, pericardial, coronary',
+  ids:[53,63], c:['m.hridaya','112.sternal'], f:[[50,27.95]]},
  {s:'Kakshadhara, the front of the armpit: the brachial plexus',
   ids:[75], c:['m.kaksha','112.axilla'], f:[[41.4,26.59],[58.6,26.59]]},
  /* CHANGED 25 December: off the 112 chart's neck mark, which stood at the
@@ -461,7 +481,10 @@ var ANAT=[
     the vocal folds sit in its lower half, C5 to C6 (5.75 on this count, under
     the Adam's apple); the offset from the midline is the chart's own, 1.4. */
  {s:'Manya, the vocal cords: the vagus in the neck and the larynx\'s own nerves',
-  ids:[65,66,67,71], v:[[5.75,-1.4],[5.75,1.4]]},
+  ids:[65,66,67], v:[[5.75,-1.4],[5.75,1.4]]},
+ /* 71 MOVED 27 December to the membrane it pierces, between the hyoid (C3) and
+    the thyroid cartilage (C4 to C5). */
+ {s:'Internal branch of the superior laryngeal nerve, at the thyrohyoid membrane', ids:[71], v:[[4,-0.9],[4,0.9]]},
  {s:'Stanamula, the space between the ribs under the breast: the intercostal nerves',
   ids:[54], c:['m.stanamula','112.breast'], f:[[44.99,31.07],[55.01,31.07]]},
  /* 31, the ilio-inguinal nerve (named so in nodes.js since 29 November),
@@ -482,8 +505,9 @@ var ANAT=[
     figure's own, which slopes more; walked in to where a mark is on the body.
     73 left this row 11 December, for the accessory nerve's spinal root at
     C1 (the neck rows above). */
- {s:'Amsa, the top of the shoulder on the trapezius: the accessory nerve',
-  ids:[69], c:['m.amsa','112.trapezius'], f:[[42.7,22.03],[57.3,22.03]]},
+ /* 69 MOVED 27 December off the Amsa chart mark, out by the shoulder tip: the
+    nerve reaches the trapezius 2 to 9 cm above the collarbone (StatPearls NBK551521). */
+ {s:'Accessory nerve, side of the neck, where it reaches the trapezius', ids:[69], u:[[46,19.3],[54,19.3]]},
  {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves',
   ids:[50], c:['m.brihati','112.T4'], f:[[49.37,28.3],[50.63,28.3]]},
  /* CHANGED 25 December: off the two charts' flank mark, which stood at the
@@ -493,7 +517,8 @@ var ANAT=[
     at T12, standard and not printed. Out from the midline 3.4, the distance
     the approved nerve art draws its renal plexuses at. */
  {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-3.4],[20.5,3.4]]},
- {s:'The adrenal and its suprarenal plexus, on the upper pole of the kidney at T12', ids:[43,45], v:[[19,-3.4],[19,3.4]]},
+ /* MOVED 27 December in from 6 cm: the gland sits above and to the inner side of the kidney. */
+ {s:'The adrenal and its suprarenal plexus, above the kidney toward the spine, at T12', ids:[43,45], v:[[19,-2.8],[19,2.8]]},
  /* CHANGED 25 December: off the charts' mark, which stood under the drawn
     navel. The navel on this figure is at 42.3, 22.31 on this count. */
  {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], v:[[22.31,0]]},
@@ -505,20 +530,35 @@ var ANAT=[
     file's own rule, a part inside the structure that holds it, it stands
     where 3 and 26 stand, as 29, the ganglia inside the plexus, already does.
     research.js INSIDE carries the relation. */
- {s:'Basti, above the pubic bone: the hypogastric plexuses, the pelvic splanchnic nerves that drive the bladder, the ganglia inside the plexus, and its uterovaginal part',
-  ids:[3,26,5,24,21,30,29,25], c:['m.basti','112.belly'], f:[[50,47.7]]},
+ /* THE PELVIS, SPLIT 27 December. These stood as one mark on the midline above
+    the pubic bone. Each is a pair, one each side. The inferior hypogastric
+    plexuses lie beside the rectum (StatPearls, article 23489), the pelvic
+    splanchnic nerves run to them from S2 to S4, and the uterovaginal or
+    prostatic plexus is their part at the cervix or prostate. The sideways
+    distances are the team's pick. */
+ {s:'Inferior hypogastric plexuses and their ganglia, beside the rectum', ids:[3,26,29], v:[[28,-1.5],[28,1.5]]},
+ {s:'Pelvic splanchnic nerves and the sacral outflow, S2 to S4', ids:[5,24,21,30], v:[[27.6,-1.1],[27.6,1.1]]},
+ {s:'Uterovaginal or prostatic plexus', ids:[25], v:[[28.7,-0.9],[28.7,0.9]]},
  /* CHANGED 25 December: 22 stood with Basti above the pubic bone. The superior
     hypogastric plexus lies in front of the fifth lumbar vertebra and the
     sacral promontory, below where the aorta splits (p.335 item 13, p.472 item
     13), 24.5 on this count, where the nerve art draws it. */
  {s:'Superior hypogastric plexus, in front of L5 and the sacral promontory', ids:[22], v:[[24.5,0]]},
- {s:'Guda: the pudendal nerve, its perineal branch, its dorsal nerve and its inferior rectal nerve',
-  ids:[2,19,11,32], c:['m.guda'], f:[[50,53.93]]},
- {s:'The pelvic floor: the nerve to levator ani', ids:[12], c:['112.floor','m.guda'], f:[[50,52.28]]},
+ /* SPLIT 27 December: the pudendal nerve and its branches are two, one each
+    side, and the inferior rectal branch runs behind (StatPearls NBK554736).
+    The dorsal nerve runs beside the midline and stays one mark. */
+ {s:'Pudendal nerve and its perineal branch, one each side', ids:[2,11], u:[[48.6,53.2],[51.4,53.2]]},
+ {s:'Inferior rectal nerves, one each side, to the anal sphincter', ids:[19], u:[[48.9,53.9],[51.1,53.9]]},
+ {s:'Guda: the dorsal nerve of the penis or clitoris', ids:[32], c:['m.guda'], f:[[50,53.93]]},
+ /* SPLIT 27 December: S3 to S5 branches run on top of the floor, each side. */
+ {s:'The pelvic floor: the nerve to levator ani, one each side', ids:[12], u:[[48.5,52.3],[51.5,52.3]]},
  /* CHANGED 25 December: off the charts' mark, about 3 cm under the dimples.
     The dimples are level with S2, 26 on this count; 2.5 out is the chart's. */
- {s:'Kukundara, the dimples over the sacroiliac joints: the sacral plexus and its roots',
-  ids:[17,28,4,13], v:[[26,-2.5],[26,2.5]]},
+ {s:'Kukundara, the dimples over the sacroiliac joints: the sacral plexus', ids:[17], v:[[26,-2.5],[26,2.5]]},
+ /* MOVED 27 December: the foramina stand about 2.3 cm from the midline (cadaver study, at S3). */
+ {s:'Sacral nerve roots and their ganglia, at the sacral foramina', ids:[4,13], v:[[26,-1.25],[26,1.25]]},
+ /* MOVED 27 December up onto the wing of the sacrum, which it crosses (StatPearls, article 24483). */
+ {s:'Lumbosacral trunk, over the wing of the sacrum', ids:[28], v:[[24.8,-2.5],[24.8,2.5]]},
  /* CHANGED 25 December: the chart's mark stood on the fold under the buttock.
     The sciatic nerve and the inferior gluteal nerve come out below piriformis
     at the middle of the buttock (p.482, the triangle between the posterior
@@ -536,7 +576,7 @@ var ANAT=[
    scalp nerve at the back of the head, and the 3rd Eye's "inside the skull"
    rule was drawing it on the face. So BMBACK is asked before that rule.
    CHANGED 25 December: 82, the visual cortex, joined it, the back of the brain. */
-var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,82,84], BMBOTH=[69,73];
+var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,82,84,19], BMBOTH=[69,73];
 function bmView(id){var n=BY[id];
  if(BMBACK.indexOf(id)>=0)return 'back';
  if(n.b==='Crown'||n.b==='3rd Eye')return 'head';
@@ -556,6 +596,6 @@ function bmView(id){var n=BY[id];
 function addrPlace(id){
  var n=BY[id]; if(!n)return null;
  for(var i=0;i<ANAT.length;i++){var r=ANAT[i]; if(r.ids.indexOf(n.i)<0)continue;
-  var p=r.h||r.v||r.f;
-  return {i:n.i, seat:n.b, view:bmView(n.i), marks:p?p.length:1, from:r.h?'atlas':r.v?'spine':r.f?'chart':'filed'};}
+  var p=r.h||r.v||r.u||r.f;
+  return {i:n.i, seat:n.b, view:bmView(n.i), marks:p?p.length:1, from:r.h?'atlas':r.v?'spine':r.u?'figure':r.f?'chart':'filed'};}
  return {i:n.i, seat:n.b, view:'field', marks:0, from:'field'};}

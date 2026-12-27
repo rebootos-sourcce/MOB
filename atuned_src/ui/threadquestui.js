@@ -41,6 +41,9 @@ function tqTick(run,id,done,say){
  return '<button type="button" class="qst-k" data-qact="did" data-qrun="'+esc(run)+'" data-qarg="'+esc(id)+'" aria-pressed="'+done+'" aria-label="'+esc((done?'Done. ':'Mark done. ')+say)+'"'
   +questTip(done?'Done':'Mark done',done?'This one is on your record.':'Press it when you have done it.')+'>'+ritTickHtml(done,'currentColor')+'</button>';}
 function tqMarked(label){return '<span class="qst-k" role="img" aria-label="'+label+'">'+ritTickHtml(true,'currentColor')+'</span>';}
+/* the act for the feeling a phrase carries, on hover and focus, never a line on the card */
+function tqAct(phrase){
+ var f=tqFeel(phrase), a=f?actOfChild(f):null; return a?' tabindex="0"'+questTip('Do this instead',a.t):'';}
 function tqRow(c,r,live,open){
  var left=r.released?tqMarked('Released')
   :live?tqRound('tqgo',c.run,r.phrase,avSvg(QST_IC.release),'Release. '+tqCap(r.phrase),'Opens Quick release with these words. Nothing starts until you press Go.')
@@ -57,12 +60,14 @@ function tqRow(c,r,live,open){
    +(open&&at>=0?'<button type="button" class="qtq-w" data-qact="tqedit" data-qrun="'+esc(c.run)+'" data-qarg="'+at+'">'+esc(r.reframe)+'</button>':'<span>'+esc(r.reframe)+'</span>')
    +(open&&r.stepId?tqTick(c.run,r.stepId,r.refDone,r.reframe):'');}
  if(!right)right=r.released?'<span data-say="empty">\u2013</span>':'<span data-say="empty">Not read yet</span>';
- return '<li><div class="qtq-c'+(r.released?' qtq-gone':'')+'">'+left+'<span>'+esc(tqCap(r.phrase))+'</span></div><div class="qtq-c">'+right+'</div></li>';}
-/* one card, whatever state the run is in; saved is the one opened in the list */
+ return '<li><div class="qtq-c'+(r.released?' qtq-gone':'')+'">'+left+'<span'+tqAct(r.phrase)+'>'+esc(tqCap(r.phrase))+'</span></div><div class="qtq-c">'+right+'</div></li>';}
+/* one card, whatever state the run is in; saved is the one opened in the list,
+   'win' the one a new quest's window shows, read only (ui/questmoment.js) */
 function threadQuestHTML(x,kind,saved){
  tqCss(); questCss();
  var c=threadQuestCard(CURP,x.r); if(!c)return '';
- var st=c.status, live=st==='active', done=st==='completed', open=live||st==='paused';
+ var win=saved==='win'; if(win)saved=false;
+ var st=c.status, live=!win&&st==='active', done=st==='completed', open=!win&&(st==='active'||st==='paused');
  var h=saved?'':questHead(kind,done?'Finished':st==='paused'?'Paused':c.pct+'%');
  if(!saved)h+='<h3 class="qst-t">'+esc(c.title)+'</h3>';
  if(c.name!==c.title)h+='<p class="qst-p" data-say="name">'+esc(c.name)+'</p>';
@@ -73,7 +78,7 @@ function threadQuestHTML(x,kind,saved){
   var nm=y.k==='challenge'?'In real life':'Ritual';
   return '<li>'+avSvg(QST_IC[y.k]||QST_IC.practice)+'<span tabindex="0"'+questTip(nm,y.k==='challenge'?'One thing to do out in your day.':'A practice from your library.')+'>'+esc(y.say)+'</span>'
    +(open?tqTick(c.run,y.id,y.done,y.say):y.done?tqMarked('Done'):'<span></span>')+'</li>';}).join('')+'</ul>';
- if(!saved)h+='<div class="qst-b qst-f">'+(done?''
+ if(!saved&&!win)h+='<div class="qst-b qst-f">'+(done?''
   :(live&&c.done===c.total?questBtn('finish','Finish',c.run,true):'')+(live?questBtn('pause','Pause',c.run):questBtn('resume','Resume',c.run,true))+questBtn('stop','Stop',c.run))+'</div>';
  return h;}
 /* SEE IT, from the panel and from SeaQ: the quest page with this one in front */

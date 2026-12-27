@@ -63,7 +63,7 @@ function runSonificationContract(E){
  eq(E.sonifyAddressKey([1]),'address:1','single address parity');
  eq(E.sonifyAddressKey([3,1,3]),'addresses:1,3','group canonical key');
  var nerveCases=[
- ['Optic nerves and chiasm',[76,79]],['Cardiac plexus, at the tracheal bifurcation, T4 to T5',[49,55]],
+ ['Optic nerves and chiasm',[76,79]],['Cardiac plexus, at the tracheal bifurcation, T4 to T5',[49,55,62]],
  ['Celiac plexus and ganglia, T12 to L1',[33,36]],['Lumbar plexus, L1 to L4, inside psoas',[1]],
  ['Cauda equina, the L2 to S5 roots below the cord',[8]],['Phrenic nerve, C3 to C5, to the diaphragm',[57]],
  ['Inferior mesenteric plexus, L3',[44]]];

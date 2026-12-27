@@ -5555,6 +5555,10 @@ function relNextBtn(){
 function relNextGo(k){
  relClose();
  if(k==='quest'){setTab(TAB.INTAKE); avSub('quest');} else setTab(TAB.RITUAL);}
+/* the act for one address of a finished run, on the words it was moved toward */
+function relActTip(name){
+ var a=actOfAddr(NODES.filter(function(n){return n.k===name;})[0]);
+ return a?' tabindex="0" data-tip-k="Do this instead" data-tip="'+esc(a.t)+'"':'';}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
  /* 1. the congratulations, and a mark if this run earned one */
@@ -5686,7 +5690,7 @@ function relResults(){
     +nerve5Html(x.sq1)+'</span>':'<span class="rel-nv"></span>';
   out+='<div class="rel-row'+(x.cleared?' cleared':'')+'">'
    +cr(x.band,(x.w0||0)*10,{size:'xs',raw:x.w0+' '+x.d,title:x.name+' · '+x.band+' · '+x.w0})
-   +'<span>'+esc(x.name)+'<em style="display:block">toward '+esc(x.opp||'no pole')+'</em></span>'
+   +'<span>'+esc(x.name)+'<em style="display:block"'+relActTip(x.name)+'>toward '+esc(x.opp||'no pole')+'</em></span>'
    +nvs
    +'<span class="seg"><button type="button" data-relfelt="'+i+'" aria-pressed="'+(!!x.felt)
     +'" aria-label="Heavy at '+esc(x.name)+'">Heavy</button></span></div>';});
