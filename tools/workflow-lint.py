@@ -327,6 +327,7 @@ BROWSER = {
     'ears': ('node tests/ears.js', 20),
 # the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
     'talklag': ('node tests/talklag.js', 40),
+    'nameroot': ('node tests/nameroot.js', 20),
     'threadpin': ('node tests/threadpin.js', 20),
 # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
     'hubintent': ('node tests/hubintent.js', 20),
@@ -410,6 +411,8 @@ BROWSER = {
     'avthen': ('node tests/avthen.js', 20),
 # a story kept, then the whole browser dies, 26 December (tests/killkeep.js).
     'killkeep': ('node tests/killkeep.js', 10),
+# a page from a file that starts with an empty store, 27 December (tests/emptystart.js).
+    'emptystart': ('node tests/emptystart.js', 10),
 # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
 # CQ's daily summary is the Summary page's own words, spoken and never drawn, 25 December (tests/hubday.js).

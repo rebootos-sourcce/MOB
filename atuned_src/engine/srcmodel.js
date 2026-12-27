@@ -420,10 +420,23 @@ function srcBriefFormula(f){
  t=t.charAt(0).toUpperCase()+t.slice(1)+'.';
  return /\d/.test(t)||!srcVetLine(t,{kind:'reading'}).ok?null:{w:w,t:t};}
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
+/* THE WHOLE PERSON'S LINE, 27 December, shipped dark. The Privacy page says the
+   brief holds no birth sign and nothing off the name but the first one, so
+   this is turned on only with a sentence there that says otherwise. */
+var SRC_BRIEF_WHOLE={on:false};
+function srcBriefWhole(w){
+ if(!w)return null;
+ var g=w.signs||{}, s=[], n=(w.names||[]).map(function(x){return String(x).toLowerCase();});
+ if(n.length)s.push('their name carries '+srcBriefList(n));
+ var sg=[g.sun&&'sun in '+g.sun,g.moon&&'moon in '+g.moon,g.rising&&g.rising+' rising',g.animal&&'born in a '+(g.element?g.element+' ':'')+g.animal+' year'].filter(Boolean);
+ if(sg.length)s.push(sg.join(', '));
+ if(!s.length)return null;
+ return {w:[g.sun,g.moon,g.rising].filter(Boolean),
+  t:'Quiet guides to how their energy moves, never a reason you say to them: '+s.join('; ')+'.'};}
 var SRC_BRIEF_ORDER=['name','top','cq','formula','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
-var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
+var SRC_BRIEF_GUESS=['feel','heard','week','topic','whole'];
 var SRC_BRIEF_REC=['top','cq','formula','laws','last','practice','ritual','quest','turn','change','tests'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
@@ -571,6 +584,7 @@ function srcPersonBrief(o,who,skip){
  var mem=function(n){var r=mm.slice(0,n); return {w:r.reduce(function(a,x){return a.concat(x.w);},[]),
   t:'You remember, from what they kept and released: '+r.map(function(x){return x.t;}).join('; ')+'. Never list this or open with it. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};};
  if(mm.length)P.mem=mem(mm.length);
+ var wh=SRC_BRIEF_WHOLE.on&&srcBriefWhole(o.whole); if(wh)P.whole=wh;
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything

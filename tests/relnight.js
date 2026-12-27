@@ -10,7 +10,7 @@
    section:
 
      1  both pop-ups open: Release now on a worked example opens the Welcome,
-        and the Quick page opens its own. The Welcome dial reads 10:00 for a
+        and the Quick page opens its own. The Welcome dial reads 12:30 for a
         hundred patterns, the time is the patterns times the spacing and
         nothing else, and there is no End session link beside Begin.
      2  a Quick run is the approved Release shell: five step dots, the two
@@ -123,7 +123,7 @@ const OWN_INIT = () => { window.OWN = function () { loadP(0); CHARGES.forEach(fu
       relOpen([one.i]);
       return { n: RUN.plan.length * RUN.dose, ring: (document.querySelector('#rel .rel-wd b') || {}).textContent };
     });
-    ok(t10.n === 100 && t10.ring === '10:00', 'a hundred patterns read 10:00 on the Welcome dial, ' + J(t10));
+    ok(t10.n === 100 && t10.ring === '12:30', 'a hundred patterns read 12:30 on the Welcome dial, at the 0.8 the owner made our 1 (27 December), ' + J(t10));
     await ev(page, () => relClose());
     const q = await ev(page, () => {
       var i = PEOPLE.findIndex(p => /Sofia/.test(p.nm)); loadP(i); setTab(TAB.QUICK); render();

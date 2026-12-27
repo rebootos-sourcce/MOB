@@ -118,7 +118,7 @@ function layout(T, B, phone, stacked) {
       const read = () => p.evaluate(() => ({ list: [...document.querySelectorAll('#qpg-stops [role=radio]')].map(b => +b.getAttribute('data-total')), doses: REL_DOSES.slice(),
         txt: [...document.querySelectorAll('#qpg-stops [role=radio]')].map(b => b.textContent), aria: [...document.querySelectorAll('#qpg-stops [role=radio]')].map(b => b.getAttribute('aria-label')),
         group: document.getElementById('qpg-stops').getAttribute('aria-label'), tip: document.getElementById('qpg-stops').title, head: document.querySelector('.qpg-lab').textContent, speed: RUN.speed,
-        want: REL_DOSES.map(d => String(Math.round(d * REL_SPACE_W * REL_WORD_S / Math.max(.5, Math.min(2, Math.round(22 / (RUN.speed || 2.2)) / 10)) / 6) / 10)) }));
+        want: REL_DOSES.map(d => String(Math.round(d * REL_SPACE_W * REL_WORD_S / Math.max(.5, .8 * Math.max(.5, Math.min(2, Math.round(220 / (RUN.speed || 2.2)) / 100))) / 6) / 10)) }));
       const a = await read();
       ok(a.list.join() === a.doses.join() && a.list.length > 0, 'F4: the stops are REL_DOSES, ' + a.list.join(' '));
       ok(a.head === 'Minutes' && a.txt.join() === a.want.join() && a.aria.every((v, i) => v === 'Up to ' + a.want[i] + ' minutes') && /^Up to [\d.]+ minutes$/.test(a.group) && a.tip === a.group, 'F4: under "Minutes" each reads its real time, ' + a.txt.join(' ') + ', and the names say Up to, ' + JSON.stringify(a.group));
@@ -128,6 +128,8 @@ function layout(T, B, phone, stacked) {
       /* and they are the pace a run really opens at: open one, and read the run's own spacing */
       await p.fill('#qpg-text', SAID); await p.click('#qpg-go'); await p.waitForSelector('.qpop-card');
       const r = await p.evaluate(() => ({ pace: RUN.pace, want: REL_DOSES.map(d => String(Math.round(d * relSpace() / 6) / 10)) }));
+      const real = await p.evaluate(() => { const o = RUN.morn; const a = [relReal(1), relReal(1.25), relReal(.5)]; RUN.morn = {}; a.push(relReal(1)); RUN.morn = o; return a; });
+      ok(real.map(x => +x.toFixed(2)).join() === '0.8,1,0.5,1', 'F4: 1 shown is 0.8 spoken, 1.25 is the old 1, nothing goes under half, and a morning keeps its own, ' + JSON.stringify(real));
       ok(r.pace === 1.5 && r.want.join() === b.join(), 'F4: a run opened at that speed holds each line as the labels were worked, ' + JSON.stringify(r));
       await p.evaluate(() => { relClose(); RUN.speed = window.__sp; qpgRender(); });
       await p.waitForTimeout(400); await p.fill('#qpg-text', '');

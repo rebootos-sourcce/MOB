@@ -1874,7 +1874,7 @@ step('first profile',function(){loadP(0);});
 /* A saved record is the person's own state, so it wins over the demo "You"
    that loadP(0) just installed. Nothing read the store at boot before, so a
    reload always came back to the demo. */
-step('the stored record',function(){
+function storedRecord(){
  try{ PROFILES=pStore(); }catch(e){ PROFILES=[]; }
  var blank=!PROFILES.length;
  /* A STORE THE BROWSER CLEARED IS NOT A FIRST VISIT, M9. A marker over an
@@ -1882,7 +1882,7 @@ step('the stored record',function(){
     made in memory and nothing is written over the evidence until the person
     writes something; ui/keep.js says so once the boot sheet lifts and offers
     the import. With no marker this is exactly the first visit it always was. */
- if(blank){ if(typeof keepLost==='function'&&keepLost())keepBlank('You'); else pNew('You'); }
+ if(blank){ if(typeof keepLost==='function'&&keepLost())keepBlank('You'); else keepFirst('You'); }
  /* AN EMPTY LIST IS TWO DIFFERENT THINGS, AND ONLY ONE OF THEM IS SILENT.
     A first visit gets a blank "You" and nothing to say. A store pStore could
     not read also arrives here as an empty list, and it used to get the same
@@ -1946,7 +1946,9 @@ step('the stored record',function(){
  /* the bar's own entry names the record just pointed at, round RB */
  if(typeof pselOwnSync==='function')pselOwnSync();
  syncCh(); syncLw(); syncSoul();
-});
+}
+/* named, because ui/keep.js runs it again when it puts a record into a page that started without one */
+step('the stored record',storedRecord);
 /* A RECORD CARRIED IN FROM THE QUIZ, round QZ, ui/panels.js recordLinkBoot.
    After the stored record and not before it: pImport adds to PROFILES, and the
    step above replaces PROFILES with what is on the disk, so a record loaded

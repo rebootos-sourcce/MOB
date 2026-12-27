@@ -94,22 +94,24 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
     ok(!/before I leave/.test(r.draft), 'and an answer about when stays off the story: ' + JSON.stringify(r.draft)); await q.context().close();
     q = await open(); await q.click('#stcd-thread'); await q.waitForTimeout(900); await type(q, DAY); r = await see(q);
     ok(r.draft.split(DAY).length === 2, 'and one told to the Thread question is kept once: ' + JSON.stringify(r.draft)); await q.context().close(); }
-  /* THE RELOAD */
+  /* THE RELOAD. 27 December (4511eb817), the owner's ruling on "You were telling me this. Keep it?": the line is gone.
+     Words a reload brought back stay where they are and are not spoken of; they are kept when the person asks. */
   const back = async () => { const q = await open(); await type(q, STORY); await q.reload(); await boot(q);
     await q.evaluate(() => { if (S.tab !== TAB.STORY) setTab(TAB.STORY); });
-    /* 26 December, 7e9d50d1d: the offer is made after a press and a quiet
-       spell, as CQ's own line, and it is answered by saying or typing */
-    await q.click('#stkey'); await q.waitForFunction(() => /Keep it\?/.test((document.getElementById('cqread') || {}).innerText || ''), null, { timeout: 30000 }).catch(() => {}); return q; };
+    await q.click('#stkey'); return q; };
   p = await back(); s = await see(p);
-  ok(/You were telling me this\. Keep it\?\s*$/.test(s.talk) && s.armed === 'story' && s.draft === STORY, 'a reload keeps the held words and CQ asks to keep them: ' + JSON.stringify([s.talk, s.draft]));
-  await p.waitForTimeout(2500); s = await see(p); ok(s.talk.split('Keep it?').length === 2, 'it is asked once: ' + JSON.stringify(s.talk));
+  ok(s.draft === STORY && !s.kept.length, 'a reload keeps the held words, and keeps nothing unasked: ' + JSON.stringify([s.draft, s.kept]));
+  /* past the quiet spell that offers a new story, shortened here */
+  await p.evaluate(() => { HUB_KEEP_MS = 900; }); await p.waitForTimeout(3000); s = await see(p);
+  ok(!/Keep (it|this)\?|telling me this/i.test(s.talk) && !s.armed, 'and CQ does not bring them up: ' + JSON.stringify([s.talk, s.armed]));
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-held.png' });
-  await type(p, 'no'); s = await see(p); ok(s.draft === STORY && !s.kept.length, 'a no loses nothing: ' + JSON.stringify([s.draft, s.kept]));
   await type(p, STORY); s = await see(p); ok(s.draft === STORY, 'told again it is one story: ' + JSON.stringify(s.draft));
   await type(p, 'Then he left.'); s = await see(p); ok(s.draft === STORY + '\nThen he left.', 'and the next thing said is added: ' + JSON.stringify(s.draft));
   await p.reload(); await boot(p); s = await see(p); ok(s.draft === STORY + '\nThen he left.', 'both are held through another reload');
   await p.context().close();
-  p = await back(); await type(p, 'yes'); s = await see(p);
+  p = await back(); await type(p, 'save this story'); s = await see(p);
+  ok(s.armed === 'story' && !s.kept.length, 'asked to save them, it asks first: ' + JSON.stringify([s.armed, s.kept]));
+  await type(p, 'yes'); s = await see(p);
   ok(s.kept.length === 1 && s.kept[0] === STORY && !s.draft, 'a yes keeps it, once: ' + JSON.stringify([s.kept, s.draft]));
   await p.reload(); await boot(p); s = await see(p); ok(s.kept.length === 1 && !s.draft && !/telling me this/.test(s.talk), 'kept, it is not asked about again');
   await p.context().close();
