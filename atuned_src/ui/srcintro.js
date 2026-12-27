@@ -65,7 +65,7 @@ var SRC_INTRO_L1='This is Source. It reads what you write.';
 var SRC_INTRO_EB='An example, not yours.';
 /* ms from the start, the spec's, ahead of the face's own clock taking over */
 var SRC_INTRO_T={cue:600, l1:1250, read:2850, go:10400, out:260, hand:120};
-var SX=null;
+var SXI=null;
 function srcIntroDue(){
  if(typeof DEV_SKIP!=='undefined'&&DEV_SKIP)return false;
  if(!window.SrcFace||typeof SrcFace.take!=='function'||typeof SrcFace.plan!=='function')return false;
@@ -103,7 +103,7 @@ function srcIntroRows(pl){
  return rows.join('');}
 function srcIntro(done){
  done=typeof done==='function'?done:function(){};
- if(SX||!srcIntroDue()){ if(!SX)done(); return; }
+ if(SXI||!srcIntroDue()){ if(!SXI)done(); return; }
  var pl=SrcFace.plan(SRC_INTRO_EX), sent=srcIntroSentence(pl);
  if(!sent||!pl.hits.length){ done(); return; }
  try{ STORE.set(SRC_INTRO_KEY,'1'); }catch(e){ done(); return; }
@@ -121,13 +121,13 @@ function srcIntro(done){
   +'<div class="sx-go"><button type="button" class="btn pri sx-own">Write your own</button></div>'
   +'</div></div>';
  document.body.appendChild(h);
- SX={h:h, done:done, pl:pl, t:[], t0:performance.now(), end:false, rows:false, go:false,
+ SXI={h:h, done:done, pl:pl, t:[], t0:performance.now(), end:false, rows:false, go:false,
   voiced:false, playing:false, spoke:false, left:false, still:still};
  SrcFace.take(h.querySelector('.sx-face'));
  h.querySelector('.sx-skip').addEventListener('click',srcIntroSkip);
  h.querySelector('.sx-own').addEventListener('click',srcIntroLeave);
  addEventListener('keydown',srcIntroKey,true);
- var q=function(f,ms){ SX.t.push(setTimeout(f,ms)); };
+ var q=function(f,ms){ SXI.t.push(setTimeout(f,ms)); };
  if(still){ srcIntroEnd(); srcIntroRead(); srcIntroSpeak(); srcIntroGo(); return; }
  /* the focus goes into the stage and not onto Skip: a ring round Skip on
     the first frame was the loudest thing on the screen, measured on the
@@ -139,44 +139,44 @@ function srcIntro(done){
   srcIntroOn('.sx-ex'); srcIntroRead(); },SRC_INTRO_T.read);
  /* a voice that never started brings the button here; one that is playing
     brings it at its own end */
- q(function(){ if(!SX.playing)srcIntroGo(); },SRC_INTRO_T.go);}
-function srcIntroOn(sel){ if(!SX)return; [].forEach.call(SX.h.querySelectorAll(sel),function(e){ e.classList.add('on'); }); }
+ q(function(){ if(!SXI.playing)srcIntroGo(); },SRC_INTRO_T.go);}
+function srcIntroOn(sel){ if(!SXI)return; [].forEach.call(SXI.h.querySelectorAll(sel),function(e){ e.classList.add('on'); }); }
 /* the reading, on the face's own clock, its hooks the captions */
 function srcIntroRead(){
- if(!SX)return;
+ if(!SXI)return;
  SrcFace.read(SRC_INTRO_EX,{
-  onWord:function(w){ if(!SX)return; var e=SX.h.querySelector('.sx-w[data-k="'+w.k+'"]'); if(e)e.classList.add('on'); },
-  onHit:function(x){ if(!SX)return; var i=-1; SX.pl.hits.forEach(function(y,j){ if(y.k===x.k&&y.ring===x.ring)i=j; });
-   var u=SX.h.querySelector('.sx-u[data-h="'+i+'"]'); if(u)u.classList.add('on'); },
-  onHold:function(){ if(!SX)return; srcIntroOn('.sx-row'); SX.rows=true; srcIntroSpeak(); }});}
+  onWord:function(w){ if(!SXI)return; var e=SXI.h.querySelector('.sx-w[data-k="'+w.k+'"]'); if(e)e.classList.add('on'); },
+  onHit:function(x){ if(!SXI)return; var i=-1; SXI.pl.hits.forEach(function(y,j){ if(y.k===x.k&&y.ring===x.ring)i=j; });
+   var u=SXI.h.querySelector('.sx-u[data-h="'+i+'"]'); if(u)u.classList.add('on'); },
+  onHold:function(){ if(!SXI)return; srcIntroOn('.sx-row'); SXI.rows=true; srcIntroSpeak(); }});}
 function srcIntroSpeak(){
- if(!SX||SX.voiced)return; SX.voiced=true;
+ if(!SXI||SXI.voiced)return; SXI.voiced=true;
  if(typeof stSrcSpeak!=='function'){ return; }
  stSrcSpeak(SRC_INTRO_SAY,{quiet:true, kind:'reading',
-  onPlay:function(){ if(SX)SX.playing=true; },
-  onEnd:function(played){ if(!SX)return; SX.playing=false; SX.spoke=!!played;
+  onPlay:function(){ if(SXI)SXI.playing=true; },
+  onEnd:function(played){ if(!SXI)return; SXI.playing=false; SXI.spoke=!!played;
    /* a line that failed before 10.4 waits for the fallback, so a voice that
       cannot reach the server never brings the button early */
-   if(played||performance.now()-SX.t0>=SRC_INTRO_T.go)srcIntroGo(); }});}
+   if(played||performance.now()-SXI.t0>=SRC_INTRO_T.go)srcIntroGo(); }});}
 /* the end frame: every word, both underlines, both rows, line one gone */
 function srcIntroEnd(){
- if(!SX)return; SX.end=true;
- var l=SX.h.querySelector('.sx-l1'); l.classList.remove('on'); l.classList.add('off');
- srcIntroOn('.sx-ex,.sx-w,.sx-u,.sx-row'); SX.rows=true;}
+ if(!SXI)return; SXI.end=true;
+ var l=SXI.h.querySelector('.sx-l1'); l.classList.remove('on'); l.classList.add('off');
+ srcIntroOn('.sx-ex,.sx-w,.sx-u,.sx-row'); SXI.rows=true;}
 function srcIntroGo(){
- if(!SX||SX.go)return; SX.go=true; srcIntroOn('.sx-go');
- var b=SX.h.querySelector('.sx-own'); if(b)b.focus({preventScroll:true});}
+ if(!SXI||SXI.go)return; SXI.go=true; srcIntroOn('.sx-go');
+ var b=SXI.h.querySelector('.sx-own'); if(b)b.focus({preventScroll:true});}
 function srcIntroSkip(){
- if(!SX||SX.left)return;
- SX.t.forEach(clearTimeout); SX.t=[];
+ if(!SXI||SXI.left)return;
+ SXI.t.forEach(clearTimeout); SXI.t=[];
  /* a skip is silence: the line is not spoken after it, and one still
     waiting on the server is dropped. A line already playing finishes,
     the way a press in the middle of a sentence would not cut it either. */
- if(!SX.playing){ var asked=SX.voiced; SX.voiced=true; if(asked&&typeof srcVoiceCut==='function')srcVoiceCut(); }
- if(!SX.end){ var started=!!SX.h.querySelector('.sx-w.on'); if(!started)srcIntroRead(); srcIntroEnd(); }
+ if(!SXI.playing){ var asked=SXI.voiced; SXI.voiced=true; if(asked&&typeof srcVoiceCut==='function')srcVoiceCut(); }
+ if(!SXI.end){ var started=!!SXI.h.querySelector('.sx-w.on'); if(!started)srcIntroRead(); srcIntroEnd(); }
  srcIntroGo();}
 function srcIntroKey(e){
- if(!SX||e.key!=='Escape')return;
+ if(!SXI||e.key!=='Escape')return;
  e.stopPropagation(); if(e.cancelable)e.preventDefault();
  srcIntroSkip();}
 /* THE HAND OVER. The face leaves on the ease in over 260ms, and the first
@@ -184,7 +184,7 @@ function srcIntroKey(e){
    and the ground never shows the Journal between them. Only then is the face
    cleared and given back. */
 function srcIntroLeave(){
- if(!SX||SX.left)return; var sx=SX; sx.left=true;
+ if(!SXI||SXI.left)return; var sx=SXI; sx.left=true;
  sx.t.forEach(clearTimeout); sx.t=[];
  removeEventListener('keydown',srcIntroKey,true);
  if(typeof srcVoiceCut==='function')srcVoiceCut();
@@ -192,7 +192,7 @@ function srcIntroLeave(){
   try{ SrcFace.clear(); SrcFace.give(); }catch(e){}
   try{ if(typeof uniHandBack==='function')uniHandBack(); }catch(e){}
   if(sx.h.parentNode)sx.h.parentNode.removeChild(sx.h);
-  if(SX===sx)SX=null; };
+  if(SXI===sx)SXI=null; };
  if(sx.still){ sx.done(); fin(); return; }
  sx.h.classList.add('sx-out');
  /* The hand and out timers were independent, so on a loaded machine both

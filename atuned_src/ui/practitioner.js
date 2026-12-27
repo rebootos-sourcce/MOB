@@ -172,6 +172,8 @@ function pracCss(){
   /* the pills carry the dark stage's tokens inline; on paper they take the page's own */
   '#prbody.pr-paper .bm-seatp{--ink:inherit!important;--mid:inherit!important;--dim:inherit!important;--accent:inherit!important;--edge:inherit!important;--edge-2:inherit!important;--fb-glass:#FFFFFF!important;--fb-glass-on:#FFFFFF!important;--fb-shade:transparent!important;--fb-pillbg:#FFFFFF!important}',
   '#prbody.pr-paper .bm-spn,#prbody.pr-paper .bm-spv{color:var(--ink)!important;text-shadow:none!important}',
+  /* the seat marks on a white pill: the seat's hue, deepened to 3 to 1 (tests/darktwin.js) */
+  '#prbody.pr-paper .bm-spg{stroke:color-mix(in srgb,var(--g) 72%,black)}',
   '#prac:has(#prbody){padding:0}#prac:has(#prbody) .pr-centre{padding:0;gap:0;border-radius:inherit}.pr-centre:has(#prbody){max-width:none}',
   '#prbody .bm-top,#prbody .bm-fit{display:none}',
   /* the Body page's own phone height for its well (#emap, shell/head.html) */

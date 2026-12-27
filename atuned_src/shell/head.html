@@ -14714,7 +14714,12 @@ html body.tab-questions #stage svg [stroke$="6f88" i]{stroke:rgb(139,176,189)}
 html body.tab-questions #stage svg [stroke$="4b47" i]{stroke:rgb(200,156,154)}
 html body.tab-questions #stage svg [stroke$="7a5c" i]{stroke:rgb(138,182,165)}
 html body.snowdark #sttype#sttype svg{color:var(--ink);stroke:var(--ink)}
-html body.snowdark.tab-compass #rpanel #insharm svg.ihz-g{color:#7EB8D4;stroke:#7EB8D4}
+html body.snowdark:is(.tab-compass,.tab-journey) #rpanel #insharm svg.ihz-g{color:#7EB8D4;stroke:#7EB8D4}
+/* 27 December, tests/darktwin.js, Meditative journeys in the twin only. SeaQ's button turns pale there, so its word is
+   dark ink; the face mark had no fill of its own and stayed black; the pressed tab keeps white on its blue. */
+html body.snowdark #jrny .med-mk:not(.med-own){color:var(--tw-on-ink,inherit)}
+html body.snowdark #jrny .med-face svg{fill:currentColor}
+html body.snowdark #jrny :is(.med-fam,.med-seg) button[aria-pressed="true"]{color:white}
 html body:is(.tab-summary,.tab-questions) #lfold{display:none}
 html body:is(.tab-summary,.tab-questions) #lpanel #sumstack{margin:0;padding:0}
 html body.tab-summary #lpanel #sumstack .ss-hd{margin:0;height:44px;display:flex;align-items:center;padding:0 0 0 2px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
@@ -14978,6 +14983,8 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-corner{position:absolute;color:#A9ADB3}
 .med-tl{left:12px;top:12px}.med-tr{right:12px;top:12px}.med-bl{left:12px;bottom:12px}.med-br{right:12px;bottom:12px}
 .med-adv button:focus-visible,.med-dark button:focus-visible,.med-light button:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
+#medfloat{position:fixed;right:16px;bottom:16px;z-index:60;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;color:#1d1b19;border:1px solid #d9d6d2;box-shadow:0 4px 14px rgba(0,0,0,.14);cursor:pointer;padding:0}
+@media (max-width:720px){#medfloat{bottom:calc(76px + env(safe-area-inset-bottom))}}
 .med-care{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(16,16,16,.72);border-radius:20px}
 .med-care>div{background:#FFFFFF;color:#1B1714;border-radius:18px;padding:24px;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .med-care .med-warn{width:36px;height:36px}

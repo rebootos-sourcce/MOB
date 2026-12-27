@@ -116,6 +116,10 @@ function pbPaper(g){
  ['createRadialGradient','createLinearGradient'].forEach(function(k){
   g[k]=function(){var G=P[k].apply(this,arguments), add=G.addColorStop;
    G.addColorStop=function(at,col){add.call(G,at,pbInk(col,true));}; return G;};});}
+/* the look can change under a figure that is kept: the pens go back to their own ink */
+function pbUnpaper(g){
+ if(!g||!g.pbPaper)return; g.pbPaper=false;
+ ['fillStyle','strokeStyle','globalCompositeOperation','createRadialGradient','createLinearGradient'].forEach(function(k){delete g[k];});}
 /* the dial's dimming of the rest of the figure is its own cached canvas: on
    paper it washes toward white */
 var PB_VEIL=bmDialVeil;
@@ -176,7 +180,8 @@ function pracBodyMount(chost,d,reduced){
  if(!dial){dial=document.createElement('canvas'); dial.id='bmdial'; dial.setAttribute('aria-hidden','true');
   dial.style.cssText='position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:4';
   BM.well.appendChild(dial);}
- if(PB.paper){pbPaper(BM.ctx); pbPaper(BM.sctx); pbPaper(dial.getContext('2d')); BM.stillKey=''; BM.dirty=true;}}
+ if(PB.paper){pbPaper(BM.ctx); pbPaper(BM.sctx); pbPaper(dial.getContext('2d')); BM.stillKey=''; BM.dirty=true;}
+ else if(BM.ctx&&BM.ctx.pbPaper){pbUnpaper(BM.ctx); pbUnpaper(BM.sctx); pbUnpaper(dial.getContext('2d')); BodyDial.veil={}; BM.stillKey=''; BM.dirty=true;}}
 /* the renderer is handed back clean: its own views, no host */
 function pracBodyDrop(){
  if(PB_HOST){

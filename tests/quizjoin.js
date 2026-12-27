@@ -55,6 +55,32 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
     await p.goto(base + 'atuned.html'); await up(p); s = await at(p);
     ok(s.names.filter(x => x === 'Your reading').length === 1 && !s.unread, t + 'opened again, it is there once: ' + JSON.stringify(s.names));
     ok(p.errs.length === 0, t + 'no page error ' + JSON.stringify(p.errs)); await p.context().close(); }
+  /* LEFT AT THE SIGN UP FORM, 27 December. Found walking the live site: closed
+     before the account was made and opened again, it was a Log in form with no
+     word about their answers, and after making the account the first card never
+     came, on that visit or any other */
+  for (const w of [1600, 390]) {
+    const p = await ctx(w), t = 'left at the form at ' + w + ': ';
+    await quiz(p); await p.click('#qz3-account'); await up(p); await p.waitForSelector('#loginmail');
+    await p.goto('about:blank'); await p.goto(base + 'atuned.html'); await up(p); await p.waitForSelector('#loginmail');
+    const card = await p.evaluate(() => ({ h: (document.querySelector('.login-card h2') || {}).textContent || '', first: document.querySelector('.login-card .ob-acts button').id, text: document.querySelector('.login-card').innerText }));
+    ok(card.h === 'Create account' && card.first === 'loginb-new' && /Your answers are here\./.test(card.text), t + 'it is still Create account, and says their answers are here: ' + JSON.stringify(card));
+    await join(p);
+    ok(await p.evaluate(() => S.tab === TAB.SUMMARY && !compute().unread), t + 'and the account lands where it would have, on their answers');
+    await p.evaluate(() => setTab(TAB.STORY));
+    ok(await p.waitForSelector('#ftut', { timeout: 20000 }).then(() => true, () => false), t + 'the first card comes once they are in');
+    await p.context().close(); }
+  /* and closed again before the card was seen: it comes on the next visit, once */
+  { const p = await ctx(1600), t = 'closed before the first card: ';
+    await quiz(p); await p.click('#qz3-account'); await up(p); await join(p);
+    await p.goto('about:blank'); await p.goto(base + 'atuned.html'); await up(p);
+    ok(await p.evaluate(() => !LOGIN.open), t + 'a signed in person meets no form');
+    await p.evaluate(() => setTab(TAB.STORY));
+    ok(await p.waitForSelector('#ftut', { timeout: 20000 }).then(() => true, () => false), t + 'the card still comes');
+    await p.click('#ftut button'); await p.evaluate(() => tutClose('x'));
+    await p.goto('about:blank'); await p.goto(base + 'atuned.html'); await up(p); await p.evaluate(() => setTab(TAB.STORY)); await p.waitForTimeout(2500);
+    ok(!(await p.$('#ftut')), t + 'and once closed it does not come back');
+    await p.context().close(); }
   /* AND IT SHOWS ONLY WHAT WAS ANSWERED, 25 December. A new account made from
      the 42 question quiz read "What is running now is Architect, through
      Warrior" (the blank's own domain and archetypes), "Your energy leans
@@ -73,8 +99,8 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
        the weak habit once, under what to do first */
     const land = await p.evaluate(() => ({ sum: S.tab === TAB.SUMMARY, open: LOGIN.open, shown: !!(document.getElementById('sumbody') || {}).offsetParent, text: (document.getElementById('sumbody') || {}).innerText || '' }));
     ok(land.sum && land.shown && !land.open, t + 'the account lands on the Summary page: ' + JSON.stringify([land.sum, land.shown, land.open, await p.evaluate(() => [S.tab, RECORD_LINK_LANDED, STORE.get(TAB_LANDED_KEY), CURP.name, (CURP.intake.reads || []).length, CURP.intake.reads[0] && CURP.intake.reads[0].round, MSG_LOG.map(m => m.msg)])]));
-    { const m = heard.match(/^(You said .+?\.) You said (.+) comes less often\./), text = land.text.replace(/\s+/g, ' ');
-      ok(!!m && text.includes(m[1]) && text.includes('this was hard: ' + m[2] + '.') && text.split(m[2]).length === 2, t + 'what she said at the end is in the complete summary, the weak habit once: ' + heard); }
+    { const m = heard.match(/^((?:When|After) .+?\.) ((?:When|After) .+?\.)/), text = land.text.replace(/\s+/g, ' ');
+      ok(!!m && text.includes(m[1]) && !text.includes(m[2]) && /Tell SeaQ about one recent /.test(text), t + 'what she said at the end is in the complete summary, the weak habit once, under what to do first: ' + heard); }
     const read = () => p.evaluate(() => { setTab(TAB.SUM); render(); const r = compute(), q = id => (document.getElementById(id) || {}).textContent || '';
       return { sum: q('sumbody'), rail: q('sumstackl'), top: q('keytop'), flow: q('keylo'), split: q('pol'), lean: (document.getElementById('polbar') || { getAttribute: () => '' }).getAttribute('data-tip') || '', cq: r.CQ, felt: r.felt }; });
     let s = await read();
@@ -112,9 +138,9 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
       const fu = await p.evaluate(() => ({ seed: !!CURP.archSeed, two: firstArchs(CURP).map(a => a.nm), ask: fhArch() }));
       ok(fu.seed && fu.two.length === 2 && x.f.arch.names.every(n => fu.two.includes(n)) && /fit\?$/.test(fu.ask), t + 'the two archetypes they scored highest are offered back: ' + JSON.stringify([fu, x.f.arch.names]));
       await p.evaluate(() => { HUB.armed = null; });
-      ok(/^You said .*most of the time\.$/.test(x.ps[0]) && !/comes less often|same number/.test(x.text) && /^(Among your|Your) strongest laws: /.test(x.ps[1]) && /(Among your|Your) lowest: /i.test(x.ps[1]), t + 'it leads with their answers: ' + x.ps.slice(0, 2).join(' / '));
+      ok(/^(When|After) .+, (you|your phone) .*(usually|seldom) .+\.$/.test(x.ps[0]) && !/less than half|same number/.test(x.text) && /^(Among your|Your) strongest laws: /.test(x.ps[1]) && /(Among your|Your) lowest: /i.test(x.ps[1]), t + 'it leads with their answers: ' + x.ps.slice(0, 2).join(' / '));
       ok(x.f.arch.names.length && x.f.arch.names.every(n => x.text.includes('the ' + n)) && x.f.kid.names.length && x.f.kid.names.every(n => x.text.toLowerCase().includes(n === 'Sad' ? 'sadness' : n.toLowerCase())), t + 'the archetype and childhood answers are read: ' + x.f.arch.names + ' / ' + x.f.kid.names);
-      ok(/Do this first\. Tell SeaQ about one recent time this was hard: /.test(x.text), t + 'and says what to do first');
+      ok(/Do this first\. Tell SeaQ about one recent [a-z]/.test(x.text), t + 'and says what to do first');
       ok(!/no birth data|Nothing is held|No avatar|saboteur/i.test(x.text) && /^Add your birth date and who you want to become/.test(x.ps[x.ps.length - 1]) && !x.sabs.length, t + 'what is missing is one last invitation, and no saboteur: ' + x.ps.slice(-1));
       /* nobody is called Web, and nobody is greeted by a name they never gave */
       const nm = await p.evaluate(() => [relHelloName(), sumRealName(), document.getElementById('psel').selectedOptions[0].textContent, /\bWeb\b/.test(document.body.innerText)]);
