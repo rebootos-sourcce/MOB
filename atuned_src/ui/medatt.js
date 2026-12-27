@@ -19,7 +19,7 @@ var MEDATT=(function(){
 const MEDBEDS=new Set(['wind','rain','water','insect','clock','fan']);
 const TARGET_DELAY=MED_CUE_WAIT;
 const LIBRARY=new Map();
-let ctx=null,master=null,bus=null,toneBus=null,reverbSend=null,reverbReturn=null,convolver=null,session=null,t0=0,playing=[],plan=[],planIndex=0,timer=0,ambientNodes=[],tones=[],ticket=0,prev=null;
+let ctx=null,master=null,bus=null,toneBus=null,reverbSend=null,reverbReturn=null,convolver=null,session=null,t0=0,playing=[],plan=[],planIndex=0,timer=0,ambientNodes=[],tones=[],ticket=0,prev=null,toneOut=null;
 /* PORTED */
 function makePlan(s, library){
  const r=medRng(s.seed^0x9e3779b9),start=s.mode==='prelude'?30:0,events=[];
@@ -207,7 +207,8 @@ function startAmbientBed(){stopAmbientBed();if(!session||!bus||!stage)return;use
 /* END of the ported code */
 /* the frames the planner reads to know a recording is audible in a window */
 function clip(name){
- var buf=MED_BUF[name], d=buf.getChannelData(0), size=Math.round(buf.sampleRate*.05), frames=[];
+ var buf=MED_BUF[name]; if(/^(wind|rain|insect)_/.test(name))buf=medLoopBuf(ctx,buf);
+ var d=buf.getChannelData(0), size=Math.round(buf.sampleRate*.05), frames=[];
  for(var i=0;i<d.length;i+=size){var ss=0,n=Math.min(size,d.length-i); for(var j=0;j<n;j++)ss+=d[i+j]*d[i+j]; frames.push(Math.sqrt(ss/n));}
  return {id:name,buffer:buf,frames:frames};}
 function stopAmbientBed(){ambientNodes.forEach(function(n){try{n.stop();}catch(e){}}); ambientNodes=[];}
@@ -230,15 +231,19 @@ function level(){
 function startTones(){
  stopTones(); if(MEDT.o.beatMode==='off')return;
  var f=MEDT.o.beatMode==='plain'?0:MEDT.o.hz, spk=medSpkNow(ctx), two=ctx.createChannelMerger(2), sw=ctx.createGain();
- two.connect(sw); sw.connect(toneBus);
+ toneOut=ctx.createGain(); toneOut.gain.setValueAtTime(0,ctx.currentTime); toneOut.gain.linearRampToValueAtTime(1,ctx.currentTime+.25);
+ two.connect(sw); sw.connect(toneOut); toneOut.connect(toneBus);
  for(var i=0;i<2;i++){var n=ctx.createOscillator(); n.frequency.value=320+(i&&!spk?f:0); n.connect(two,0,i); n.start(); tones.push(n);}
  if(spk&&f){sw.gain.value=.75; var lfo=ctx.createOscillator(), d=ctx.createGain(); lfo.frequency.value=f; d.gain.value=.25; lfo.connect(d); d.connect(sw.gain); lfo.start(); tones.push(lfo);}}
 function medSpkNow(ac){return !!sndSpk(ac);}
-function stopTones(){tones.forEach(function(n){try{n.stop();}catch(e){}}); tones=[];}
+function stopTones(){
+ var at=ctx?ctx.currentTime:0;
+ if(toneOut){toneOut.gain.setValueAtTime(toneOut.gain.value,at); toneOut.gain.linearRampToValueAtTime(0,at+.25); toneOut=null;}
+ tones.forEach(function(n){try{n.stop(at+.3);}catch(e){}}); tones=[];}
 function silence(){
- var at=ctx&&ctx.state==='running'?ctx.currentTime+.09:0;
+ var at=ctx&&ctx.state==='running'?ctx.currentTime+.3:0;
  playing.forEach(function(v){v.nodes.forEach(function(n){try{n.stop(at);}catch(e){}});}); playing=[];
- stopAmbientBed(); stopTones();}
+ ambientNodes=[]; stopTones();}
 function elapsed(){return Math.max(0,ctx.currentTime-t0);}
 function schedule(){
  var el=MEDT.el, ahead=document.hidden?30:.6;
@@ -303,13 +308,13 @@ function remix(){if(MEDT.on&&!MEDT.paused&&!MEDT.loading)startTones();}
 function check(){
  var ac=sfxCtx(); if(!ac||!ac.createStereoPanner)return false;
  [0,1].forEach(function(i){var o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner(),at=ac.currentTime+.02+i*.85;
-  p.pan.value=i?1:-1; g.gain.value=.05; o.frequency.value=440; o.connect(g); g.connect(p); p.connect(sndOut(ac)); o.start(at); o.stop(at+.45);});
+  p.pan.value=i?1:-1; g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(.05,at+.03); g.gain.setValueAtTime(.05,at+.38); g.gain.linearRampToValueAtTime(0,at+.45); o.frequency.value=440; o.connect(g); g.connect(p); p.connect(sndOut(ac)); o.start(at); o.stop(at+.45);});
  return true;}
 /* one sound on its own, to hear what it is before a session */
 function preview(name){
  var ac=sfxCtx(); if(!ac)return;
- if(prev){try{prev.stop();}catch(e){} prev=null;}
- medClip(ac,MED_CLIPS[name][0]).then(function(b){var n=ac.createBufferSource(),g=ac.createGain(); g.gain.value=.7; n.buffer=b; n.connect(g); g.connect(sndOut(ac)); n.start(0,0,Math.min(5,b.duration)); prev=n;},
+ if(prev){var was=prev, t=ac.currentTime; prev=null; try{was.g.gain.cancelScheduledValues(t); was.g.gain.setValueAtTime(was.g.gain.value,t); was.g.gain.linearRampToValueAtTime(0,t+.2); was.n.stop(t+.22);}catch(e){}}
+ medClip(ac,MED_CLIPS[name][0]).then(function(b){var n=ac.createBufferSource(),g=ac.createGain(); var t=ac.currentTime, len=Math.min(5,b.duration); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.7,t+.05); g.gain.setValueAtTime(.7,t+len-.4); g.gain.linearRampToValueAtTime(0,t+len); n.buffer=b; n.connect(g); g.connect(sndOut(ac)); n.start(t,0,len); prev={n:n,g:g};},
   function(){status('That recording did not load.','fail');});}
 return {start:start,pause:pause,resume:resume,stop:stop,remix:remix,check:check,preview:preview,
  /* for the gate */
