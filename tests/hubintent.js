@@ -202,7 +202,7 @@ eq('quick release on my anger 25', {}, { intent: 'qr', arg: 'my anger', n: 25 })
 eq('quick release on the boss one', {}, { intent: 'qr', arg: 'the boss one' });
 eq('Run a quick release, tell me where my avatar is', {}, { intent: 'qr', arg: '', then: { intent: 'avatar', arg: '' } });
 all('avatar', ['tell me where my avatar is', 'where is my avatar', 'where is the avatar']);
-[['ten', 10], ['25', 25], ['twenty five', 25], ['fifty lines please', 50], ['a hundred', 100], ['make it one hundred', 100], ['two hundred', 200]].forEach(([t, v]) => {
+[['ten', 10], ['25', 25], ['twenty five', 25], ['fifty lines please', 50], ['a hundred', 100], ['make it one hundred', 100], ['two hundred', 200], ['two and a half minutes', 2.5], ['2.5 minutes', 2.5], ['seven point five', 7.5], ['12.5', 12.5]].forEach(([t, v]) => {
   eq(t, { counting: true }, { intent: 'count', arg: v }); eq(t, { staged: true }, { intent: 'count', arg: v }); ok(hubIntent(t, {}) === null, 'with nothing waiting "' + t + '" is ordinary speech'); });
 all('decline', ['no', 'stop', 'never mind'], { counting: true });
 all('challenges', ['what challenges are on my avatar', 'what are my challenges for my avatar', "tell me what's on my challenges for my avatar", 'my avatar challenges']);

@@ -21,8 +21,10 @@ function cqValue(s){
  if(t>=0)return (t+2)*10+(w[1]?CQ_ONES.indexOf(w[1]):0);
  return CQ_ONES.indexOf(s);}
 /* a whole turn that is a number: "fifty", "make it 25 lines", "ten please" */
-var CQ_COUNT=new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?('+CQ_NUMRX+')(?:\\s+(?:lines?|patterns?|minutes?|mins?|of them|of those))?(?:\\s+(?:please|now|then))?$');
-function cqCount(t){var m=CQ_COUNT.exec(String(t||'')); return m?cqValue(m[1]):null;}
+/* half minutes too, 27 December: the sizes read 2.5 to 12.5 minutes since the release speed changed, and a
+   size CQ offers has to be one a person can say back */
+var CQ_COUNT=new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?('+CQ_NUMRX+')( and a half| point five)?(?:\\s+(?:lines?|patterns?|minutes?|mins?|of them|of those))?(?:\\s+(?:please|now|then))?$');
+function cqCount(t){var m=CQ_COUNT.exec(String(t||'')); return m?cqValue(m[1])+(m[2]?.5:0):null;}
 /* a number at the end of a request: "fear 25", "with ten patterns". A small
    spoken number with no "lines" after it stays words ("the boss one"). */
 var CQ_TAIL=new RegExp('^(.*?)(?:^|\\s+)(?:(?:with|for|at|of)\\s+)?('+CQ_NUMRX+')(\\s+(?:lines?|patterns?))?(?:\\s+(?:please|now|today))?$');
