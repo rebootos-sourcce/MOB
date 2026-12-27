@@ -1860,7 +1860,7 @@ function stOfferNow(){
  if(SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE)return null;
  SRC_CHAT.forEach(function(r,i){
   if(r.w==='me'){if(r.a>=SRC_FROM&&!r.mis){turns.push(r.t); if(pend)asked++;} pend=false; after=true;}
-  else{if(/^offer\|/.test(r.key||'')){at=i; after=false;} pend=/\?/.test(r.q||'');}});
+  else{if(/^offer\|/.test(r.key||'')){at=i; after=false;} pend=!r.stand&&/\?/.test(r.q||'');}});
  if(at>=0)return after?null:SRC_CHAT[at];
  var o=srcReleaseOffer(turns,asked), u=srcLatestUserTurn(); if(!o||!u||u.mis||!hubOfferCan(o.ids))return null;
  return {key:'offer|'+o.w, q:o.line, w:'src', ids:o.ids, heard:u.t};}
@@ -3719,7 +3719,7 @@ function srcPaint(){
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(fresh&&!toModel&&!cur.mp&&cur.q)srcStand(cur);
   if(fresh&&!toModel&&cur.q&&!cur.mp){if(typeof talkLog==='function')talkLog('line',{row:cur,why:modelPlan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}
-  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});});}
+  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck||cur.stand?cur.mCtx:undefined});});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
      person finishing, the Apple-grade bar that there is never dead air while
      Source AI thinks. A model round trip is a real wait of seconds, so the
@@ -4920,7 +4920,7 @@ function srcModelStartupWait(cur,turn){
   // Keep the settled fallback through this repaint, then release the hold.
   // If the repaint replaced it with a deliberate new action, never speak it.
   try{srcPaint();}finally{cur.mStartup=false;}
-  if(!toModel&&ST_WANT_LISTEN&&!STV.typed&&SRC_CHAT[SRC_CHAT.length-1]===cur&&!cur.mp){var ticket=srcPeerVoiceTicket(cur);if(ticket)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});});}
+  if(!toModel&&ST_WANT_LISTEN&&!STV.typed&&SRC_CHAT[SRC_CHAT.length-1]===cur&&!cur.mp){var ticket=srcPeerVoiceTicket(cur);if(ticket)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.stand?cur.mCtx:undefined});});}
  }
  timer=setTimeout(function(){finish(true);},SRC_STARTUP_WAIT_MS);
  Promise.resolve(probe).then(function(){finish(false);},function(){finish(false);});
@@ -5109,7 +5109,7 @@ var SRC_LOST=['That did not come through. Say it once more?','Still not coming t
    none twice in a talk, and nothing in it they did not bring. */
 var SRC_STAND={
  sore:['I\u2019m sorry. What was that like for you?','I\u2019m so sorry. What stays with you from it?','I\u2019m here with you. What would you like to say about it?','That is a lot to carry. What do you wish had happened?','I\u2019m listening. What happened next?'],
- plain:['Okay, I\u2019m with you. What was that like for you?','I\u2019m here. What is on your mind about it?','I\u2019ve got time. What else was going on?','All right. Where would you like to start?','I\u2019m right here. What do you want me to know?','Take your time. What matters most about it?','Mm, okay. What happened next?']};
+ plain:['Okay, I\u2019m with you. What was that like for you?','I\u2019m still here. What is on your mind about it?','I\u2019ve got time. What else was going on?','All right. Where would you like to start?','I\u2019m right here. What do you want me to know?','Take your time. What matters most about it?','Mm, okay. What happened next?']};
 /* THE SUBJECT, 27 December, his words: "took care of what?" (engine/cqsubject.js). The line with what they told
    named in it, when something clean can be taken and every line check still passes it; else the line as it was.
    A correction, a complaint, a pause, a row of its own kind and the safety path are left alone. */
@@ -5163,7 +5163,7 @@ function srcSubjectIn(row,q){
 function srcHanging(q,turn){
  var ss=srcSents(q), asks=/\?/.test(q), sore=cqgSore(turn);
  /* the tape recorder, and their whole message read back */
- if(/^(?:you said\b|i hear you: )/i.test(q))return true;
+ if(/^(?:you said [\u201c"]|i hear you: )/i.test(q))return true;
  /* a body question on a turn that named no feeling is not hers to ask */
  if(/^where do you feel/i.test(q)&&!lucNamed(turn))return true;
  return !asks||sore&&ss.length<2&&!/^(?:What happened today|What brought that on)\?$/.test(q);}
@@ -5174,8 +5174,15 @@ function srcStandIn(row){
  var u=srcLatestUserTurn();
  if(!u||u.mis||!row||!row.q||!/^(?:say|ask)\|/.test(row.key||'')||row.key==='say|dialogue'||stSafe()||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||srcStopAsked()||srcAct(u.t)||lucRead(u.t,srcCqLast()).act)return '';
  var ctx=srcTalkCtx({kind:'friend'}); if(srcLineDeclined(ctx))return '';
+ /* once her questions have run out and she has said so, she listens and asks nothing */
+ if(SRC_CHAT.some(function(r){return r.w==='src'&&r.q===SRC_SPACE&&/^ask\|/.test(r.key||'');}))return '';
  var said=SRC_CHAT.filter(function(r){return r.w==='src'&&r!==row&&r.q;}).map(function(r){return r.q;}).join('\n');
  var lines=SRC_CHAT.filter(function(r){return r.w==='src'&&r!==row&&r.q;}).map(function(r){return r.q;});
+ /* A WHOLE SENTENCE SHE BUILT FROM THEIR WORDS STAYS, with one question behind it: it was being traded for a
+    clipped piece of itself ("Stayed quiet." for "You meant to speak, but you stayed quiet.") */
+ if(!/\?/.test(row.q)&&!/^(?:you said [\u201c"]|i hear you: )/i.test(row.q)&&(row.sp||srcNaming(row.q,u.t))&&/\byou/i.test(row.q)){
+  var qs=SRC_AFTER.concat(CQS_SAY.own.q), from=lines.length%qs.length;
+  return qs.slice(from).concat(qs.slice(0,from)).map(function(q){return row.q+' '+q;}).filter(function(l){return said.indexOf(l.slice(row.q.length+1))<0&&srcLineOk(l,ctx);})[0]||'';}
  /* mid telling, she only says she is there and lets them go on; never twice running */
  if(/(?:\b(?:and|but|so|because)|\.\.\.|\u2026|,)\s*$/i.test(u.t)&&SRC_BACKCH.indexOf(lines[lines.length-1])<0)return SRC_BACKCH[lines.length%2];
  var own=cqCompose(u.t,cqgSore(u.t),lines,lines.length,srcMine(u).filter(function(t){return t!==u.t;})); if(own&&srcLineOk(own,ctx))return own;
@@ -5209,6 +5216,9 @@ function srcMend(kept,line,turn,ctx){
   return fresh(back?['What fits better?','What is it like for you?']:SRC_AFTER).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;}
  return kept;}
 function srcStand(row){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
+ /* HER OWN CHECKED QUESTION STANDS, 27 December: the stand-in was writing over it, so with no written reply she
+    stopped asking where in the body and nothing could be placed */
+ if(/^ask\|/.test(row.key||'')&&!(/^where do you feel/i.test(row.q)&&!lucNamed(u.t)))return true;
  var l=srcHanging(row.q,u.t)&&srcStandIn(row)||row.q; if(SRC_BACKCH.indexOf(l)<0)l=srcSubjectIn(row,l); if(l&&l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'});} return !!l;}
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
    set on a turn the microphone was unsure of and on an earlier turn he has now
@@ -6723,7 +6733,8 @@ function srcAskStepsAside(turn,heard){
  if(latest.a>0&&SRC_FROM===latest.a)return true;
  for(var i=SRC_CHAT.indexOf(latest)-1;i>=0;i--){var r=SRC_CHAT[i];
   if(r.w!=='src')continue;
-  if(/^ask\|/.test(r.key||'')||/\?\s*$/.test(r.q||''))return true;
+  /* a stand-in's open question is no reason to hold hers back: with one on every turn she would never ask */
+  if(/^ask\|/.test(r.key||'')||!r.stand&&/\?\s*$/.test(r.q||''))return true;
   break;}
  if(/^(?:contrast|event|whole)\|/.test(srcHeardLines(false).sp||''))return true;
  /* 19 December: a stance the person just stated in a whole sentence ("I
@@ -10633,7 +10644,7 @@ var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
    first sound and 5 to 7 on a sentence left open. The unchanged words wait is
    only safe this short because words after a take no longer restart the
    reply (srcTurnJoin, SRC_LEFTOVER_MAX). */
-var ST_EARLY_MS=500, ST_EARLY_OPEN_MS=850, SRC_LEFTOVER_MAX=2, ST_EARLY_AGAIN='', ST_EARLY_T=0, ST_REC_EARLY={}, ST_REC_TOOK={}, ST_LIVE_IDX=[];
+var ST_EARLY_MS=650, ST_EARLY_OPEN_MS=850, SRC_LEFTOVER_MAX=2, ST_EARLY_AGAIN='', ST_EARLY_T=0, ST_REC_EARLY={}, ST_REC_TOOK={}, ST_LIVE_IDX=[];
 /* A SIGN THAT HE WAS HEARD, 350 ms AFTER THE WORDS STOP CHANGING, 20 December,
    CQ felt speed. Measured in tests/talkheard.js against the build from before
    this: from the last interim word the page showed nothing at all until the
