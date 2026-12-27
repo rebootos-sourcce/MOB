@@ -686,6 +686,8 @@ jobs:
           - { gate: talklag, timeout: 40, command: node tests/talklag.js }
           # one story is one thread, 22 December (tests/threadpin.js)
           - { gate: threadpin, timeout: 20, command: node tests/threadpin.js }
+          # threads that go down to the root, 27 December (tests/threadtree.js): pieces, agreed links, groups, nothing written over
+          - { gate: threadtree, timeout: 20, command: node tests/threadtree.js }
           # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js headless, tests/hub.js real Chromium)
           - { gate: hub, timeout: 20, command: node tests/hub.js }
           # delete by voice, 24 December, owner ruling (tests/hubdel.js): one clear yes, the item's own writer, and a story with delete words starts nothing
@@ -749,6 +751,8 @@ jobs:
           - { gate: avthen, timeout: 20, command: node tests/avthen.js }
           # kept means kept, 26 December: the browser is crashed right after the app says it saved
           - { gate: killkeep, timeout: 10, command: node tests/killkeep.js }
+          # a start that reads the store as empty, 27 December: the record comes back and no blank is written over it
+          - { gate: emptystart, timeout: 10, command: node tests/emptystart.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # CQ's daily summary, 25 December: the Summary page's own words a view at a time, only when asked (tests/hubday.js)
           - { gate: hubday, timeout: 20, command: node tests/hubday.js }
