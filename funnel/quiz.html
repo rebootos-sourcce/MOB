@@ -38,7 +38,6 @@
     /* motion, same real canonical system as the quiz:
        atuned/docs/bibles/ANIMATION_BIBLE.md, one universal easing curve
        and the real named duration scale, not invented here. */
-    --ease:cubic-bezier(.2,.8,.2,1);
     --t-settle:.55s; --t-pulse:2.4s; --t-sheen:3.4s; --t-build:24s;
     --t-s3bolt:4.5s; --t-s3loc:40.5s;
     --t-s4:20s;
@@ -63,7 +62,6 @@ html,body{
  --accent:#7EB8D4; --on-accent:#0B1418;
  --sans:'Inter','Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif;
  --r:16px; --r-s:11px; --r-xs:8px;
- --ease:cubic-bezier(.2,.8,.2,1);
  --t-tap:.2s; --t-ui:.28s; --t-settle:.55s;
  color-scheme: dark;
 }
@@ -93,7 +91,6 @@ a{color:inherit}
     atuned/docs/bibles/ANIMATION_BIBLE.md -- one universal easing
     curve and the real named duration scale, matched by job (the
     bible's own "Use" column), not invented here. */
- --ease:cubic-bezier(.2,.8,.2,1);
  /* the house's own named curves, read out of MOB's atuned_src. The saboteur
     marks reference these; without them the whole animation shorthand is
     invalid and every mark silently renders still, which is exactly what
@@ -283,14 +280,14 @@ body{font-weight:450}
 #qz3-open:not([hidden]),#qz3-ask:not([hidden]){min-height:100vh;box-sizing:border-box;gap:24px}
 @media (min-width:900px){#qz3-open:not([hidden]){display:flex;flex-direction:column;align-items:center;padding-left:90px;padding-right:90px;padding-bottom:32px}}
 /* the hello: her circle and one line. The numbers come when she explains them */
-#qz3-nums,.qz3-end{transition:opacity .32s cubic-bezier(.22,1,.36,1),visibility .32s}
+#qz3-nums,.qz3-end{transition:opacity .32s var(--ease-out),visibility .32s}
 .qz3-hello:not(.qz3-scale) #qz3-nums,.qz3-hello:not(.qz3-scale) .qz3-end{opacity:0;visibility:hidden}
 .qz3-hello #qz3-back,.qz3-hello #qz3-stop{visibility:hidden}
 #qz3-next{display:none}
 .qz3-hello #qz3-next{display:inline-flex}
 .qz3-hello.qz3-try #qz3-next{visibility:hidden}
 /* TALK, top right, the Story screen's own mark, size and states */
-#qz3-talk{position:fixed;top:38px;right:26px;z-index:30;box-sizing:border-box;width:52px;height:52px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;background:#fff;color:#6F675F;border:1px solid #D3CFCA;transition:background .22s cubic-bezier(.22,1,.36,1),color .22s cubic-bezier(.22,1,.36,1),border-color .22s cubic-bezier(.22,1,.36,1)}
+#qz3-talk{position:fixed;top:38px;right:26px;z-index:30;box-sizing:border-box;width:52px;height:52px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;background:#fff;color:#6F675F;border:1px solid #D3CFCA;transition:background .22s var(--ease-out),color .22s var(--ease-out),border-color .22s var(--ease-out)}
 #qz3-talk[hidden]{display:none}
 #qz3-talk svg{fill:currentColor}
 #qz3-talk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -298,7 +295,7 @@ body{font-weight:450}
 #qz3-talk.cant{opacity:.45}
 #qz3-talk.cant::after{content:'';position:absolute;width:30px;height:1.5px;background:currentColor;transform:rotate(-45deg)}
 @media (prefers-reduced-motion:reduce){#qz3-nums,.qz3-end,#qz3-talk{transition:none}}
-#qz3-account{animation:qz3In .22s cubic-bezier(.22,1,.36,1)}
+#qz3-account{animation:qz3In .22s var(--ease-out)}
 @keyframes qz3In{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#qz3-account{animation:none}}
 </style>

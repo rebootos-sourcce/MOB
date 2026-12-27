@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7579 8d3f498c 2026-12-27 04:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v7602 e6583128 2026-12-27 06:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -1611,7 +1611,7 @@ body:not(.tab-field) #frend{display:none!important}
 #frend.off-character .T-sup,#frend.off-character [data-call=chains],
 #frend.off-archetypes .L-archetypes,#frend.off-domains .L-domains{
  opacity:0;visibility:hidden;pointer-events:none!important;
- transition:opacity var(--t-element) cubic-bezier(.55,.085,.68,.53),visibility 0s linear var(--t-element)}
+ transition:opacity var(--t-element) var(--ease-in),visibility 0s linear var(--t-element)}
 /* A LAYER ARRIVES AND LEAVES, FJ in TASKS.md: "where are my animations?" It
    was display:none, which cannot be animated, so a switch was a cut. Now the
    layer fades out in 220ms on an ease in, a quadratic one, the canvas's own
@@ -1641,7 +1641,7 @@ body:not(.tab-field) #frend{display:none!important}
 #frend .frcq{transform-box:fill-box;transform-origin:center;transform:scale(calc(1 - .55 * var(--frfo,0)))}
 #frend .frcq-bk{opacity:calc(var(--frfo,0) * .86)}
 #frend [data-call],#frend .frnm{opacity:var(--fztx,1);transition:opacity var(--t-micro) var(--ease-out),visibility 0s linear 0s}
-#frend.notext [data-call],#frend.notext .frnm{visibility:hidden;transition:opacity var(--t-micro) cubic-bezier(.55,.085,.68,.53),visibility 0s linear var(--t-micro)}
+#frend.notext [data-call],#frend.notext .frnm{visibility:hidden;transition:opacity var(--t-micro) var(--ease-in),visibility 0s linear var(--t-micro)}
 /* the names a zoom brings in, set level beside their marks in page pixels, so
    eleven pixels is eleven pixels at any zoom and never under the floor */
 .frnm{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -3260,7 +3260,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"
 #insight .ins2 .ins2-tab:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #insight .ins2 .ins2-tab[aria-pressed=true]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#fff)}
 #insight .ins2-hd{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
-#insight .ins2-art{flex:none;width:44px;height:44px;fill:none;stroke:none;animation:ins2Art .52s cubic-bezier(.65,0,.35,1) both}
+#insight .ins2-art{flex:none;width:44px;height:44px;fill:none;stroke:none;animation:ins2Art .52s var(--ease-breath) both}
 #insight .ins2-sign path:first-child{fill:none;stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 @keyframes ins2Art{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 #insight .ins2-kd{display:block;margin:0 0 5px;font-size:13px;font-weight:400;line-height:1;letter-spacing:0;color:var(--tw-mid,#57504A)}
@@ -3279,7 +3279,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"
 /* THE HEADSET CALLS, 25 December, owner: "instead of the circles that look like sound waves in the background ... have it animate
    sound waves ... to show this is summoning our attention". Two arcs leave each ear, the near one first, on one slow ease in and
    out, then rest for over half the round. While Listen is on they keep going without the rest. Still for a calm body */
-#rpanel #insharm .ihz-w{fill:none;stroke:var(--hzm,currentColor)!important;stroke-width:1.7;stroke-linecap:round;opacity:.28;transform-box:view-box;transform-origin:16px 12px;animation:ihzCall 4.2s cubic-bezier(.65,0,.35,1) infinite}
+#rpanel #insharm .ihz-w{fill:none;stroke:var(--hzm,currentColor)!important;stroke-width:1.7;stroke-linecap:round;opacity:.28;transform-box:view-box;transform-origin:16px 12px;animation:ihzCall 4.2s var(--ease-breath) infinite}
 #rpanel #insharm .ihz-w2{animation-delay:.22s}
 #rpanel #insharm .ihz-h{fill:none;stroke:currentColor!important;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #rpanel #insharm .ihz-e{fill:currentColor!important}
@@ -3996,7 +3996,7 @@ body.rm .ins-dot i,body.rm .ins-pb{transition:none}
 .cn-b{background:transparent;border:1px solid var(--edge);color:var(--mid);
  border-radius:var(--r-xs);padding:7px 13px;font-family:var(--sans);font-size:12.5px;
  cursor:pointer;min-height:var(--tap);display:inline-flex;align-items:center;
- transition:background .12s cubic-bezier(.22,1,.36,1), color var(--t-micro) var(--ease-out), border-color var(--t-micro) var(--ease-out)}
+ transition:background .12s var(--ease-out), color var(--t-micro) var(--ease-out), border-color var(--t-micro) var(--ease-out)}
 .cn-b:hover{background:var(--panel-2);color:var(--ink)}
 .cn-b.on{border-color:var(--accent);color:var(--accent);font-weight:500}
 
@@ -4825,6 +4825,7 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
 #staj button{display:flex;align-items:center;gap:16px;min-height:72px;padding:0 16px;border-radius:18px;border:1px solid var(--edge-2);background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
 #staj i{width:40px;height:40px;border-radius:50%;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);display:flex;align-items:center;justify-content:center;flex:none}
 #staj button:hover,#staj button:focus-visible{border-color:var(--tw-ink,#1B1714)}
+body.aj-open .rvw,body.aj-open .rvp,body.aj-open .sxp,body.aj-open .sxr,body.aj-open .sx-host,body.aj-open #ftut{visibility:hidden!important}
 .st-qrl-btn[aria-expanded="true"]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);border-color:var(--tw-ink,#1B1714)}
 @media (max-width:720px){
  #staj{width:calc(100% - 32px);margin-left:16px;flex-direction:row;justify-content:space-evenly;gap:0;padding:4px 0;background:var(--tw-raise,#FFFFFF)}
@@ -8579,7 +8580,7 @@ body.snow .rel{background:var(--tw-veil-eef1f2-82,rgba(238,241,242,.82))}
    true widths, three equal keys under it, the same space above and below */
 .fmla{width:100%;max-width:440px;margin:20px auto}
 .fmla-t{display:flex;height:12px;overflow:hidden;border-radius:6px;box-shadow:inset 0 0 0 1px var(--edge-2)}
-.fmla-s{display:block;flex:none;height:100%;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.fmla-s{display:block;flex:none;height:100%;transition:width .9s var(--ease-move)}
 .fmla-through{background:var(--good)}.fmla-held{background:var(--sacral)}.fmla-unbuilt{background:transparent}
 .fmla-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .fmla-p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;border-radius:var(--r-s);cursor:help}
@@ -10603,7 +10604,7 @@ body.snow .obx-sr{stroke-opacity:.72}
 .ob-loop-d{fill:var(--sunk);stroke:var(--accent);stroke-width:1.4;stroke-opacity:.7}
 .ob-loop-g{fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linecap:round;
  stroke-linejoin:round}
-.ob-loop-n{opacity:0;animation:obLoopIn .42s cubic-bezier(.22,1,.36,1) both}
+.ob-loop-n{opacity:0;animation:obLoopIn .42s var(--ease-out) both}
 @keyframes obLoopIn{0%{opacity:0}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ob-loop-n{animation:none;opacity:1}}
 .ob-loopr{list-style:none;margin:0;padding:0;display:grid;
@@ -10697,7 +10698,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    shrinking while the body held still, which is a camera pulling back from
    a figure that is supposed to be arriving. Now every depth comes forward
    and the nearer moves more: far 2 per cent, the ring 4, the body 6. */
-.obx-in-arrive .obx-far{animation:obxBloom 1.6s cubic-bezier(.22,1,.36,1) both}
+.obx-in-arrive .obx-far{animation:obxBloom 1.6s var(--ease-out) both}
 @keyframes obxBloom{from{opacity:0;scale:.98}to{opacity:1;scale:1}}
 /* the edges fall away, so the eye starts where the body is */
 .obx-vig{inset:0;z-index:0;
@@ -10721,15 +10722,15 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 /* the arrival: the addresses come in clockwise from twelve, five
    milliseconds apart, so the ring is one sweep and not a scatter (the boot's
    throw runs three apart over the same 112); then the gold closes round them */
-.obx-in-arrive .obx-tk{animation:obxTick .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.3s + var(--s) * 5ms)}
+.obx-in-arrive .obx-tk{animation:obxTick .5s var(--ease-out) both;animation-delay:calc(.3s + var(--s) * 5ms)}
 @keyframes obxTick{from{opacity:0}to{opacity:.52}}
 /* and the ring winds into place while they arrive: the boot's own drift,
    bxDrift, -24 degrees to rest, on the child so the pose's eighth of a turn
    per step, on the parent, is never touched. The progress the ring carries
    is its parent's rotation, and that does not move here. */
-.obx-in-arrive .obx-ringsv{animation:obxWind 1.8s cubic-bezier(.22,1,.36,1) .1s backwards}
+.obx-in-arrive .obx-ringsv{animation:obxWind 1.8s var(--ease-out) .1s backwards}
 @keyframes obxWind{from{rotate:-24deg;scale:.96}to{rotate:0deg;scale:1}}
-.obx-in-arrive .obx-halo{animation:obxHalo .96s cubic-bezier(.45,0,.15,1) .86s both}
+.obx-in-arrive .obx-halo{animation:obxHalo .96s var(--ease-breath) .86s both}
 @keyframes obxHalo{0%{opacity:0;stroke-dasharray:0 100}6%{opacity:.42}100%{opacity:.42;stroke-dasharray:100 100}}
 /* ---- near: the body ---- */
 .obx-near{left:0;top:0;z-index:2;width:calc(var(--fh) * 68 / 102);height:var(--fh);
@@ -10739,7 +10740,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 /* the body's own part of the push in: from 94 per cent of its pose. Only a
    from, so it lands on whatever the pose says without this rule knowing it,
    and backwards and not both, so nothing holds the pose once it has landed */
-.obx-in-arrive .obx-near{animation:obxPush 1.6s cubic-bezier(.22,1,.36,1) backwards}
+.obx-in-arrive .obx-near{animation:obxPush 1.6s var(--ease-out) backwards}
 @keyframes obxPush{from{scale:calc(var(--fs) * .94)}}
 /* THE BREATH, round QI. The whole figure, names and lights with it, so
    nothing it carries slides off its seat. Wider more than taller, because a
@@ -10785,14 +10786,14 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    gradient, same width, so the swap is not a thing anyone can see. */
 .obx-draw{display:none;fill:none;stroke:url(#obxSkS);stroke-width:1.66}
 .obx-in-arrive .obx-draw{display:inline;
- animation:obxOutline 1s cubic-bezier(.45,0,.15,1) .6s backwards,obxPenOff 1ms 1.6s forwards}
+ animation:obxOutline 1s var(--ease-breath) .6s backwards,obxPenOff 1ms 1.6s forwards}
 @keyframes obxOutline{from{stroke-dasharray:0 100 0}to{stroke-dasharray:50 0 50}}
 @keyframes obxPenOff{to{opacity:0}}
 .obx-in-arrive .obx-skin{animation:obxRimOff 1ms 1.6s backwards,
- obxFill .7s cubic-bezier(.22,1,.36,1) 1.15s backwards}
+ obxFill .7s var(--ease-out) 1.15s backwards}
 @keyframes obxRimOff{from{stroke-opacity:0}to{stroke-opacity:0}}
 @keyframes obxFill{from{fill-opacity:0}to{fill-opacity:1}}
-.obx-in-arrive .obx-ax{animation:obxAx .6s cubic-bezier(.45,0,.55,1) .12s backwards}
+.obx-in-arrive .obx-ax{animation:obxAx .6s var(--ease-breath) .12s backwards}
 @keyframes obxAx{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 /* THE PULSE, the wheel's thread pulse carried onto the spine: a thin line of
    ink with its tail below it, climbing from the root seat to the crown seat
@@ -10815,8 +10816,8 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 /* THE STEP'S PULSE: the same line, once, quick, in the direction of the
    step. 560ms, inside the body's own 640 move, from 60ms so it reads as a
    consequence of the press and not as the press. */
-.obx[data-dir=fwd] .obx-surge.go{animation:obxSurgeUp .56s cubic-bezier(.45,0,.55,1) 60ms both,obxSurgeOp .56s 60ms both}
-.obx[data-dir=back] .obx-surge.go{animation:obxSurgeDn .56s cubic-bezier(.45,0,.55,1) 60ms both,obxSurgeOp .56s 60ms both}
+.obx[data-dir=fwd] .obx-surge.go{animation:obxSurgeUp .56s var(--ease-breath) 60ms both,obxSurgeOp .56s 60ms both}
+.obx[data-dir=back] .obx-surge.go{animation:obxSurgeDn .56s var(--ease-breath) 60ms both,obxSurgeOp .56s 60ms both}
 @keyframes obxSurgeUp{from{translate:0 -50%}to{translate:0 calc(-50% - var(--fh) * var(--cl))}}
 @keyframes obxSurgeDn{from{translate:0 calc(-50% - var(--fh) * var(--cl))}to{translate:0 -50%}}
 @keyframes obxSurgeOp{
@@ -10884,7 +10885,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .obx-wave{position:absolute;width:calc(var(--fh) * .07);height:calc(var(--fh) * .07);
  left:calc(var(--fh) * -.035);top:calc(var(--fh) * -.035);border-radius:50%;
  border:1.5px solid var(--c);opacity:0}
-.obx-glow.on.ign .obx-wave{animation:obxWave .96s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--ig,0ms)}
+.obx-glow.on.ign .obx-wave{animation:obxWave .96s var(--ease-out) both;animation-delay:var(--ig,0ms)}
 @keyframes obxWave{0%{opacity:.85;scale:.3}100%{opacity:0;scale:3.2}}
 /* THE NAMES, in pixels at every size. Shown where the step is about the
    seats, and otherwise only beside a seat that carries a reading. The
@@ -10925,7 +10926,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    from: measured, the seven names went from 1 to 0 in one frame on Arrive to
    Ask. Backwards holds only the hidden start through the delay; the end is
    the base rule's own 1, which the fade then has to leave from. */
-.obx-in-arrive .obx-fn{animation:obxName .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(1.05s + var(--i) * 60ms)}
+.obx-in-arrive .obx-fn{animation:obxName .5s var(--ease-out) backwards;animation-delay:calc(1.05s + var(--i) * 60ms)}
 /* THE NAMES COME IN AFTER THE BODY HAS LANDED, on the step that is about the
    body. Measured at 390 on Feel to Body: the names began their fade at 0ms
    while the body was still the half scale emblem, so for the first 160ms
@@ -11130,12 +11131,12 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    --dy carries the sign. The headline rises out of its own line a word at a
    time. Only a change of step adds .obx-enter: a redraw on the same step,
    an answer on the mirror, does not move a thing. ---- */
-.obx-enter .obx-in>*{animation:obxRise .44s cubic-bezier(.22,1,.36,1) both;
+.obx-enter .obx-in>*{animation:obxRise .44s var(--ease-out) both;
  animation-delay:calc(var(--d0) + var(--si,0) * 70ms)}
 .obx-enter .obx-in>.ob-h,.obx-enter .obx-in>.ob-seats{animation:none}
-.obx-enter .ob-h .obx-w{animation:obxWord .56s cubic-bezier(.22,1,.36,1) both;
+.obx-enter .ob-h .obx-w{animation:obxWord .56s var(--ease-out) both;
  animation-delay:calc(var(--d0) + 60ms + var(--wi,0) * 45ms)}
-.obx-enter .ob-seats>.ob-seat{animation:obxRise .4s cubic-bezier(.22,1,.36,1) both;
+.obx-enter .ob-seats>.ob-seat{animation:obxRise .4s var(--ease-out) both;
  animation-delay:calc(var(--d0) + var(--si,0) * 70ms + var(--ci,0) * 28ms)}
 @keyframes obxRise{from{opacity:0;translate:0 calc(var(--dy) * 26px)}to{opacity:1;translate:0 0}}
 @keyframes obxWord{from{translate:0 calc(var(--dy) * 112%)}to{translate:0 0}}
@@ -11262,7 +11263,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .obx .ob-g b{font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--dim)}
 .obx .ob-g span{font-size:1em;line-height:1.5;color:var(--ink);max-width:46ch}
 .obx-enter .obx-in>.ob-grid{animation:none}
-.obx-enter .ob-grid>.ob-g{animation:obxRise .44s cubic-bezier(.22,1,.36,1) both;
+.obx-enter .ob-grid>.ob-g{animation:obxRise .44s var(--ease-out) both;
  animation-delay:calc(var(--d0) + var(--si,0) * 70ms + var(--ci,0) * 80ms)}
 @media(max-width:899px){
  .obx .ob-grid{margin:18px 0 14px}
@@ -11443,9 +11444,24 @@ body.booted{--boot-done:1}
  .intro-seed,.intro-seed::after{animation:none}}
 /* the tab entrance. six pixels, one context step. see setTab for why the
    class is removed and the layout read before it is put back. */
-@keyframes tabIn{from{opacity:0;transform:translateY(6px)}
+@keyframes tabIn{from{opacity:0;transform:translateY(var(--tab-rise,6px))}
  to{opacity:1;transform:none}}
 .tabin{animation:tabIn var(--m-open) var(--m-ease-open) both}
+/* SeaQ's circle does not move when its page arrives: a fade and no rise */
+@keyframes pgIn{from{opacity:0}}
+@keyframes pgOut{to{opacity:0}}
+#story{--tab-rise:0px}
+/* ONE PAGE HANDS OVER TO THE NEXT, pageSwap in ui/panels.js. Named only while
+   it runs, so nothing on the page carries a transition name at rest. The
+   header is not captured: it stays live for the pour. Nothing waits on it,
+   a press goes straight through. */
+html.vtp{view-transition-name:none}
+html.vtp .mid{view-transition-name:page}
+html.vtp::view-transition{pointer-events:none}
+html.vtp::view-transition-group(page){animation:none}
+html.vtp::view-transition-old(page){animation:pgOut var(--t-micro) var(--ease-in) both;mix-blend-mode:normal}
+html.vtp::view-transition-new(page){animation:tabIn var(--t-micro) var(--ease-out) both;mix-blend-mode:normal}
+html.vtp.vtp-still::view-transition-new(page){animation-name:pgIn}
 /* PAINT TO SELECT. A region is nearly invisible until it is pointed at, which
    is what makes the figure a surface to paint on rather than a diagram with
    nine boxes drawn on it. The selected one holds a low wash so the person can
@@ -12287,24 +12303,24 @@ body.rail2 .rbar .rb-row,body.rail2 .rbar::before{pointer-events:none}
 .sx:focus{outline:none}
 .sx-col{display:flex;flex-direction:column;align-items:center;gap:22px;width:min(560px,100%);margin:auto}
 .sx-face{position:relative;width:min(86vw,420px,52vh);aspect-ratio:1;flex:0 0 auto;
- animation:sxIn 600ms cubic-bezier(.22,1,.36,1) both}
+ animation:sxIn 600ms var(--ease-out) both}
 .sx-face canvas{position:absolute;inset:0;width:100%;height:100%}
 @keyframes sxIn{from{scale:.94;opacity:0}to{scale:1;opacity:1}}
 .sx-text{display:grid;justify-items:center;gap:16px;width:100%;text-align:center}
 .sx-slot{display:grid;width:100%}
 .sx-slot>*{grid-area:1/1;margin:0}
 .sx-l1,.sx-ex,.sx-row,.sx-go{opacity:0;translate:0 8px;
- transition:opacity 220ms cubic-bezier(.22,1,.36,1),translate 220ms cubic-bezier(.22,1,.36,1)}
+ transition:opacity 220ms var(--ease-out),translate 220ms var(--ease-out)}
 .sx-l1{align-self:center;font-size:17px;line-height:1.45;color:rgba(239,237,232,.92)}
 .sx-l1.on,.sx-ex.on,.sx-row.on,.sx-go.on{opacity:1;translate:0 0}
-.sx-l1.off{opacity:0;translate:0 0;transition:opacity 180ms cubic-bezier(.4,0,1,1)}
+.sx-l1.off{opacity:0;translate:0 0;transition:opacity 180ms var(--ease-in)}
 .sx-eb{margin:0 0 6px;font-size:12px;color:rgba(239,237,232,.55)}
 .sx-s{margin:0;font-size:17px;line-height:1.5;color:rgba(239,237,232,.92)}
-.sx-w{opacity:0;transition:opacity 160ms cubic-bezier(.22,1,.36,1)}
+.sx-w{opacity:0;transition:opacity 160ms var(--ease-out)}
 .sx-w.on{opacity:1}
 .sx-u{position:relative;white-space:nowrap}
 .sx-u::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:1.5px;background:var(--sc);
- scale:0 1;transform-origin:left center;transition:scale 150ms cubic-bezier(.22,1,.36,1)}
+ scale:0 1;transform-origin:left center;transition:scale 150ms var(--ease-out)}
 .sx-u.on::after{scale:1 1}
 .sx-rows{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .sx-row{font-size:14px;color:rgba(239,237,232,.72);display:flex;align-items:center;justify-content:center;gap:10px}
@@ -12313,10 +12329,10 @@ body.rail2 .rbar .rb-row,body.rail2 .rbar::before{pointer-events:none}
 .sx-go{translate:0 6px;min-height:54px}
 .sx-go .btn{visibility:hidden}
 .sx-go.on .btn{visibility:visible}
-.sx.sx-out .sx-col{scale:.96;opacity:0;transition:scale 260ms cubic-bezier(.4,0,1,1),opacity 260ms cubic-bezier(.4,0,1,1)}
+.sx.sx-out .sx-col{scale:.96;opacity:0;transition:scale 260ms var(--ease-in),opacity 260ms var(--ease-in)}
 /* the ground holds until the first card is under it, 120ms into the exit,
    and only then thins, so the Journal behind both never shows between them */
-.sx.sx-out{background-color:rgba(6,6,10,0);transition:background-color 140ms cubic-bezier(.4,0,1,1) 120ms}
+.sx.sx-out{background-color:rgba(6,6,10,0);transition:background-color 140ms var(--ease-in) 120ms}
 
 /* STILL, the end frame and nothing on the way to it. Set by the script from
    rbStill (ui/component.js), which also answers the person's own quiet
@@ -12986,7 +13002,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
    the negative margins hold the pitch, so the drawing is where it was and only the part a finger can land on grows */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ins-dot{flex:0 0 44px;width:44px;height:44px;margin:-8px -7px;min-width:0;border-radius:22px;color:inherit}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ins-dot i{position:relative;z-index:1;box-sizing:border-box;width:8px!important;height:8px!important;border:1.5px solid var(--tw-line-b9c3c9,#B9C3C9)!important;border-radius:50%!important;background:var(--tw-plate-eef1f2,#EEF1F2);transform:none!important;
- transition:width 320ms cubic-bezier(.22,1,.36,1),background-color 320ms cubic-bezier(.22,1,.36,1)}
+ transition:width 320ms var(--ease-out),background-color 320ms var(--ease-out)}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ins-dot:hover i{border-color:var(--tw-dim,#8F8881)!important}
 /* the dots are joined by a hairline from one centre to the next, behind the open rings */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ins-dot+.ins-dot::before{content:"";position:absolute;left:-8px;right:50%;top:50%;height:1px;background:var(--tw-plate-b9c3c9,#B9C3C9)}
@@ -14084,7 +14100,7 @@ html body.tab-energy #bmov .fb-grp{grid-template-columns:repeat(3,minmax(0,1fr))
 html body.tab-energy :is(#bmview,#bmov) .fb-b{flex:none;width:auto;min-width:0;max-width:none;height:var(--bmt);min-height:0;
  padding:6px 3px;gap:calc(5px * var(--tk));justify-content:center;border:0;border-radius:12px;background:var(--tw-raise,#FFFFFF);
  box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));color:var(--tw-ink,#1B1714);
- transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1),color 160ms cubic-bezier(.4,0,.2,1)}
+ transition:background-color 160ms var(--ease-move),box-shadow 160ms var(--ease-move),color 160ms var(--ease-move)}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:hover{background:var(--tw-raise,#FFFFFF);box-shadow:inset 0 0 0 1px var(--tw-hair-30,rgba(27,23,20,.30))}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:active{transform:none}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:2px}
@@ -14130,7 +14146,7 @@ html body.tab-energy #bmregs .bm-ph{justify-content:flex-start;gap:6px;min-heigh
 html body.tab-energy #bmregs .bm-pl{align-self:end;padding:0 0 1px 1px;font-size:calc(11px * var(--tk));line-height:calc(14px * var(--tk));font-weight:600;
  letter-spacing:.04em;color:var(--tw-dim,#6F675F)}
 html body.tab-energy #bmregs .bm-pt{flex-direction:row;gap:0;padding:0 1px;border:0;border-radius:10px;background:var(--tw-raise,#FFFFFF);width:auto;height:auto;min-width:0;min-height:0;
- box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));color:var(--tw-ink,#1B1714);transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1)}
+ box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));color:var(--tw-ink,#1B1714);transition:background-color 160ms var(--ease-move),box-shadow 160ms var(--ease-move)}
 html body.tab-energy #bmregs .bm-pt svg{display:none!important}
 /* under 1700 the two panels stand one above the other, each the rail's full width, so a word keeps its room (Sacrum clipped three across at 1440); the rail scrolls there as it always has */
 @media (max-width:1699px){html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:18px}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(var(--bm-mr,2),minmax(44px,auto)) auto repeat(var(--bm-sr,10),minmax(44px,auto))}html body.tab-energy #bmregs .bm-pv+.bm-pv::before{display:none}}
@@ -14178,9 +14194,9 @@ html body.tab-energy #bmov .bm-ovrow .fb-gl svg,html body.tab-energy #bmov .bm-o
  width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
 html body.tab-energy #bmov .bm-ovrow .fb-nm{flex:1 1 auto;min-width:0;text-align:left;text-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
  font-size:calc(13.5px * var(--tk));line-height:calc(16px * var(--tk));padding:0;height:auto}
-html body.tab-energy #bmov .bm-sw{flex:none;position:relative;width:28px;height:16px;border-radius:9px;background:var(--tw-plate-e3e7ea,#E3E7EA);transition:background-color 160ms cubic-bezier(.4,0,.2,1)}
+html body.tab-energy #bmov .bm-sw{flex:none;position:relative;width:28px;height:16px;border-radius:9px;background:var(--tw-plate-e3e7ea,#E3E7EA);transition:background-color 160ms var(--ease-move)}
 html body.tab-energy #bmov .bm-sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--tw-raise,#FFFFFF);
- box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left 160ms cubic-bezier(.4,0,.2,1)}
+ box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left 160ms var(--ease-move)}
 html body.tab-energy #bmov .bm-ovrow.on .bm-sw{background:var(--tw-ink-fill,#16181D)}
 html body.tab-energy #bmov .bm-ovrow.on .bm-sw::after{left:14px}
 /* the 34 high row is the desk's; on a touch width it keeps the 44 tap floor */
@@ -14205,7 +14221,7 @@ html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:ho
 /* the well */
 html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;height:44px;border:0;border-radius:999px;background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);
  display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;
- touch-action:manipulation;transition:background-color 160ms cubic-bezier(.4,0,.2,1),opacity 160ms cubic-bezier(.4,0,.2,1)}
+ touch-action:manipulation;transition:background-color 160ms var(--ease-move),opacity 160ms var(--ease-move)}
 html body.tab-energy .pm-well .bm-ctl svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk));fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html body.tab-energy .pm-well .bm-ctl:hover{background:var(--panel)}
 html body.tab-energy .pm-well .bm-ctl:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
@@ -14299,7 +14315,7 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 .j3-kill:hover,.j3-kill:focus-visible{color:var(--tw-bad,#D14743);background:var(--tw-raise,#FFFFFF);outline:none}
 .j3-meta{display:flex;flex-wrap:wrap;gap:4px;padding:5px 4px 0 6px}
 .j3-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--tw-veil-ffffff-80,rgba(255,255,255,.8));box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));font-size:12px;line-height:16px;font-weight:500;color:var(--tw-mid,#57504A)}
-.j3-cap.new .j3-chip{animation:j3in .8s cubic-bezier(.65,0,.35,1) both}
+.j3-cap.new .j3-chip{animation:j3in .8s var(--ease-breath) both}
 .j3-cap.new .j3-tag{animation:j3tag .3s var(--ease-move) .6s both}
 .j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 @keyframes j3in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
@@ -14404,7 +14420,7 @@ body #stleft .st-pl.j3t{position:relative;display:flex;align-items:center;justif
 body #stleft .st-pl.j3t::before,body #stleft .st-pl.j3t::after{display:none}
 body #stleft .st-pl-row .st-pl.j3t:hover{background:none}
 body #stleft .st-pl.j3t .ico{position:relative;flex:none}
-body #stleft .st-pl.j3t .ico svg{display:block;width:20px;height:20px;fill:initial;stroke:none;opacity:1;overflow:visible;transform:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+body #stleft .st-pl.j3t .ico svg{display:block;width:20px;height:20px;fill:initial;stroke:none;opacity:1;overflow:visible;transform:none;transition:transform .25s var(--ease-land)}
 body #stleft .st-pl.j3t:hover .ico svg{transform:translateY(-1px) scale(1.06)}
 body #stleft .st-pl.j3t.lit{color:var(--tw-ink,#1B1714)}
 body #stleft .st-pl.j3t.dim{color:var(--tw-dim,#A49B92)}
@@ -27490,6 +27506,9 @@ const QZ_FIXED={
  OPEN_WHY:'About five minutes.',
  /* said before the microphone opens */
  MIC:'If you speak, your browser may send the sound to the company that makes it. We keep only your number.',
+ /* Refine CQ, where our own ears listen too. The owner, 27 December: "Change
+    the sentence." */
+ MIC_EARS:'If you speak, your voice goes through our server to ElevenLabs, which turns it into text. Your browser\'s maker may hear it too. We keep only your number.',
  MIC_NO:'Press your number.',
  ASK_TWO:'I heard two numbers. Which one?',
  ASK_RANGE:'Zero to ten.',
@@ -27607,6 +27626,7 @@ var UNPACK_BASE={
  'med back':'Back to the list.',
  'med save':'Keeps this one in Yours, with its notes read from your weights each time you play it.',
  'med remove':'Takes this one out of Yours.',
+ 'med ritual':'Put it in a ritual, where playing it to the end counts that day as done.',
  'med heavy pockets':'A sound made for level 4, at your root, where heavy steps grow lighter.',
  'med care':'Not while driving, and skip pulsing sound if you have epilepsy.',
  'med make your own':'Choose the places, the purpose, the sound and the arc yourself.',
@@ -47219,7 +47239,7 @@ function ritExOk(a){
    one every other day for ten years. A row is one per challenge plus the
    affirmations. Refused over the ceiling, never truncated. */
 var PR_PLANS_CAP=2000, PR_SCHED_CAP=400;
-var PR_PLAN_KEYS=['id','steps','when','where','days','from','stop','band','track','rel','tc','tags','on','tm','at','ex'];
+var PR_PLAN_KEYS=['id','steps','when','where','days','from','stop','band','track','rel','tc','tags','on','tm','at','ex','jr'];
 var PR_SCHED_KEYS=['id','kind','on','at','from','days','ex','miss','ack','ans'];
 function prKeysOnly(errs,path,x,keys){
  Object.keys(x).forEach(function(k){if(keys.indexOf(k)<0)errs.push(path+' may not carry '+k);});}
@@ -47262,7 +47282,10 @@ function practicePlanCheck(errs,path,p){
  if(p.tm!=null&&(typeof p.tm!=='number'||p.tm<1||p.tm>RIT_MIN_MAX||Math.floor(p.tm)!==p.tm))
   errs.push(path+'.tm is '+JSON.stringify(p.tm)+', not a whole number of minutes from 1 to '+RIT_MIN_MAX);
  if(p.at!=null&&!ritAtOk(p.at))errs.push(path+'.at is '+JSON.stringify(p.at)+', not a time of day, 00:00 to 23:59');
- if(p.ex!=null&&!ritExOk(p.ex))errs.push(path+'.ex is not a list of distinct day numbers, a year at most');}
+ if(p.ex!=null&&!ritExOk(p.ex))errs.push(path+'.ex is not a list of distinct day numbers, a year at most');
+ /* jr, the journey a listening ritual plays. A key and not a table lookup, so
+    a journey renamed or retired later never sets a record aside */
+ if(p.jr!=null&&!(typeof p.jr==='string'&&/^[a-z0-9]{1,24}$/.test(p.jr)))errs.push(path+'.jr is '+JSON.stringify(p.jr)+', not the name of a journey');}
 function practiceSchedCheck(errs,path,r){
  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(path+' is not an object'); return;}
  prKeysOnly(errs,path,r,PR_SCHED_KEYS);
@@ -78527,12 +78550,17 @@ var RBMO={}, RB_LIVE=false, RB_WHO=null;
 var RB_ENTER=260, RB_HEAD=700, RB_CHIP=2400, RB_GHOST=2400;
 function rbStill(){var c=document.body.classList;return !!REDUCED||c.contains('quiet')||c.contains('rm');}
 function rbE3(x){return x<=0?0:x>=1?1:1-Math.pow(1-x,3);}
-/* THE NAMED CURVES, for anything drawn by hand. The same numbers as the CSS
-   tokens in shell/head.html, so a canvas and a card move the same way. out
-   arrives, in leaves, move is a slow start and a long soft stop, breath is an
-   even in and out. css holds the same four for element.animate */
+/* THE NAMED CURVES, for anything drawn by hand, READ OFF THE SHEET'S OWN
+   TOKENS (shell/head.html), so a canvas, a script and a card move the same way
+   and one edit there retimes all three. out arrives, in leaves, move is a slow
+   start and a long soft stop, land overshoots once, breath is an even in and
+   out. MOTION.css holds the same five for element.animate. No sheet, no curve:
+   the move is then even. */
 var MOTION=(function(){
- var C={out:[.22,1,.36,1], 'in':[.4,0,1,1], move:[.4,0,.2,1], breath:[.37,0,.63,1]}, M={css:{}};
+ var C={}, M={css:{}};
+ ['out','in','move','land','breath'].forEach(function(k){var v=null;
+  try{v=getComputedStyle(document.documentElement).getPropertyValue('--ease-'+k).match(/-?[\d.]+/g);}catch(e){}
+  C[k]=(v&&v.length===4)?v.map(Number):[0,0,1,1];});
  Object.keys(C).forEach(function(k){
   var c=C[k], x1=c[0], y1=c[1], x2=c[2], y2=c[3];
   M.css[k]='cubic-bezier('+c.join(',')+')';
@@ -83256,7 +83284,7 @@ function medTick(){
  MEDP.g.pump(p+(document.hidden?40:8));
  var i=medAtChapter(MEDP.plan,p);
  if(i!==MEDP.ch){MEDP.ch=i; var c=MEDP.plan.ch[i]; medLine(c);}
- if(p>=MEDP.plan.sec-.05){medStop(); if(typeof medEnded==='function')medEnded(); return;}
+ if(p>=MEDP.plan.sec-.05){var done=MEDP.spec; medStop(); if(typeof medEnded==='function')medEnded(done); return;}
  if(typeof medProgress==='function')medProgress();}
 function medPause(){
  if(typeof MEDT!=='undefined'&&MEDT.on)medAttPause();
@@ -83642,7 +83670,7 @@ var MED_I={
  round:'<ellipse cx="12" cy="13" rx="10" ry="5"/><circle cx="12" cy="9.5" r="2.6"/><circle cx="21" cy="11" r="1.6" class="f"/>',
  pause:'<path d="M9 7v10M15 7v10"/>', play:'<path d="M8 5.5l11 6.5-11 6.5z" class="f"/>', stop:'<rect x="7" y="7" width="10" height="10" rx="1.5" class="f"/>',
  care:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.2v.1"/>', back:'<path d="M15 5l-7 7 7 7"/>', go:'<path d="M5 12h13M13 6l6 6-6 6"/>',
- save:'<path d="M6 4h12v16l-6-4-6 4z"/>', saved:'<path d="M6 4h12v16l-6-4-6 4z" class="f"/>', bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+ save:'<path d="M6 4h12v16l-6-4-6 4z"/>', saved:'<path d="M6 4h12v16l-6-4-6 4z" class="f"/>', ritual:'<path d="M5 6h14v13H5zM8 4v4M16 4v4M5 10h14M12 12v5M9.500 14.500h5"/>', bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
  none:'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
  street:'<path d="M7 21L10 3M17 21L14 3M12 6v2M12 11v3M12 17v3"/>', nature:'<path d="M5 19C5 9 11 5 20 4c0 10-6 15-12 14M5 20c3-6 6-8 10-10"/>', interior:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
  bird:'<path d="M3 9c4 0 6 2 9 6 3-4 5-6 9-6-2 0-5-2-9 3C8 7 5 9 3 9z"/>', water:'<path d="M12 3.5c3.6 4.6 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.4-6.4 6-11z"/>',
@@ -83701,6 +83729,46 @@ function medSpecOf(j){
  return s;}
 function medReady(id){var d=medDef(id); return {id:d.id, nm:d.nm, q:d.q, art:d.art, arc:d.arc, layer:devGet('medlayer')||'', ready:true};}
 function medSaved(){return (typeof CURP!=='undefined'&&CURP&&CURP.journeys)||[];}
+
+/* ---- a journey as a ritual step. jr on the plan is its key: a ready one's
+   id, adv4, or a saved one's id ---- */
+function medJrList(){
+ var out=MED_JOURNEYS.map(function(d){return [d.id,d.nm];});
+ var best=medBestEx();
+ Object.keys(MED_ADV).forEach(function(c){if(medFound(+c,best))out.push(['adv'+c,MED_ADV[c].nm]);});
+ medSaved().forEach(function(j){out.push([j.id,j.nm]);});
+ return out;}
+function medBestEx(){
+ var best=0; try{best=computeSeen().EX||0;}catch(e){}
+ ((typeof CURP!=='undefined'&&CURP&&CURP.history)||[]).forEach(function(h){if(h&&h.ex>best)best=h.ex;});
+ return best;}
+function medJrName(k){var x=medJrList().filter(function(a){return a[0]===k;})[0]; return x?x[1]:'';}
+function medJrOf(spec){
+ if(!spec)return '';
+ if(spec.adv)return 'adv'+spec.adv;
+ if(spec.ready&&spec.id)return spec.id;
+ return spec.saved||'';}
+function medJrSpec(k){
+ var a=/^adv(\d)$/.exec(k);
+ if(a)return MED_ADV[+a[1]]?{adv:+a[1],conf:0,nm:MED_ADV[a[1]].nm,q:MED_ADV[a[1]].q,art:MED_ADV[a[1]].art,layer:'',ready:true}:null;
+ if(medDef(k))return medReady(k);
+ var j=medSaved().filter(function(x){return x.id===k;})[0]; return j?medSpecOf(j):null;}
+/* pressed on the ritual: the same player, holding which ritual asked, at the
+   minutes the ritual carries */
+function medFromRitual(id){
+ var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p||!p.jr)return;
+ var spec=medJrSpec(p.jr);
+ if(!spec){status('That journey is no longer saved. Edit the ritual and pick another.','fail'); return;}
+ spec.rit=p.id;
+ var len=medLen(p.tm);
+ setTab(TAB.JOURNEY); medLenSet(len); if(spec.adv)MEDV.advLen=len;
+ MEDV.cur=spec; MEDV.view='play'; medRender(); medPlay();}
+/* from the player: the ritual's own New pop-up, filled in */
+function medToRitual(){
+ var spec=MEDV.cur, k=medJrOf(spec); if(!k)return;
+ var len=spec.adv?medAdvLen():medLenNow();
+ medStop(); setTab(TAB.RITUAL); render();
+ rit9PopOpen({kind:rit9KindOfStep('listen'), nm:ritPr('listen').nm, tm:String(len), jr:k});}
 
 /* ---- the art: the achievement picture, finished and still ---- */
 var MED_ART={};
@@ -83796,6 +83864,7 @@ function medPlayHtml(){
  return '<div class="med-dark med-playv">'
   +medBtn('door','home','med back',medSvg(MED_I.back),'med-corner med-tl')
   +(spec.ref?medBtn(kept?'drop':'save',null,kept?'med remove':'med save',medSvg(kept?MED_I.bin:MED_I.save),'med-corner med-tr'):'')
+  +(medJrOf(spec)&&!spec.rit?medBtn('toritual',null,'med ritual',medSvg(MED_I.ritual),'med-corner med-bl'):'')
   +'<div class="med-banner">'+medArt(spec.art,window.innerWidth<=720?688:1280)+'</div>'
   +'<div class="med-title"><b>'+esc(spec.nm)+'</b><span id="medsub">'+sub+'</span></div>'
   +medArcHtml(plan)
@@ -83867,7 +83936,7 @@ function medMakeChange(){
    so it does not move the length the journeys remember */
 function medAdvLen(){return medLen(MEDV.advLen||5);}
 function medAdvSpec(level,conf){var a=MED_ADV[level];
- if(MEDV.cur&&MEDV.cur.adv===level){MEDV.cur.conf=conf; return MEDV.cur;}
+ if(MEDV.cur&&MEDV.cur.adv===level){MEDV.cur.conf=conf; delete MEDV.cur.rit; return MEDV.cur;}
  return {adv:level,conf:conf,nm:a.nm,q:a.q,art:a.art,layer:'',ready:true};}
 function medAdvHtml(level){
  var a=MED_ADV[level], on=MEDP.on&&MEDP.spec&&MEDP.spec.adv===level, chord=medChord(level), top=chord.length?chord[0].w:0;
@@ -83880,7 +83949,7 @@ function medAdvHtml(level){
   +'<canvas class="med-advart" data-advart="'+a.art+'" width="480" height="168" aria-hidden="true"></canvas><p class="med-advq">'+esc(a.q)+'</p>'
   +'<div class="med-bars" role="img" aria-label="The notes of this level" style="--c:'+seatCol(BANDS[a.seat])+'">'+bars+'</div>'
   +(on?'<div class="med-advline" aria-hidden="true"><b id="advfill"></b></div>':medLenRow(medAdvLen()))
-  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
+  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('toritual',null,'med ritual',medSvg(MED_I.ritual),'med-rd')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
 function medAdvPaint(){
  var c=document.querySelector('#insight canvas[data-advart]'); if(!c||typeof BADGEART==='undefined')return;
  BADGEART.still(c.getAttribute('data-advart'),c); medProgress();}
@@ -83896,6 +83965,7 @@ function medAudioBtn(ring){
   +ring+MED_I.journeys+'</svg></button>';}
 function medAudioShut(){
  var p=document.getElementById('staj'); if(p)p.remove();
+ document.body.classList.remove('aj-open');
  var b=document.getElementById('stcd-audio'); if(b)b.setAttribute('aria-expanded','false');}
 function medAudioPlace(){
  var p=document.getElementById('staj'), b=document.getElementById('stcd-audio'); if(!p)return;
@@ -83912,6 +83982,9 @@ function medAudioToggle(){
  var b=document.getElementById('stcd-audio'); if(!b)return;
  var p=document.createElement('div'); p.id='staj'; p.setAttribute('role','group'); p.setAttribute('aria-label','What would you like to listen to');
  p.innerHTML=MED_AUDIO.map(function(a){return '<button type="button" data-aj="'+a[0]+'"><i>'+medSvg(MED_I[a[2]])+'</i><span>'+a[1]+'</span></button>';}).join('');
+ /* one thing beside her at a time: whatever card or panel is there, or comes
+    while the choices are open, is put away until they shut (head.html) */
+ document.body.classList.add('aj-open');
  document.body.appendChild(p); b.setAttribute('aria-expanded','true'); medAudioPlace();
  medSay('What would you like to listen to?');}
 function medAudioGo(k){
@@ -83924,6 +83997,8 @@ if(typeof document!=='undefined'){
  document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target:null; if(!t)return;
   if(t.closest('#stcd-audio')){e.preventDefault(); medAudioToggle(); return;}
+  /* her other buttons open their own thing, so the choices go first */
+  if(t.closest('.st-qrl-btn,#strtalk,#stkey'))medAudioShut();
   var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')medAudioShut();});
  window.addEventListener('resize',medAudioPlace);}
@@ -84041,7 +84116,7 @@ function medRender(){
   var got=medHear(t), a=MEDV.ask.ans; if(!got.id)got.id='calm'; for(var k in got)if(!a[k])a[k]=got[k]; medAskNext();};
  var ok=h.querySelector('.med-ok'); if(ok)ok.focus();}
 function medPaintControls(){ medRender(); }
-function medEnded(){ medRender(); }
+function medEnded(spec){ medRender(); if(spec&&spec.rit)ritJourneyDone(spec.rit); }
 /* called by setTab on the way in, and on the way out */
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
@@ -84079,6 +84154,7 @@ function medDrop(){
  spec.saved=''; status('Removed.'); medRender();}
 
 var MED_ACT={
+ toritual:function(){if(typeof CONE!=='undefined'&&S.tab===TAB.COMPASS&&CONE.adv)MEDV.cur=medAdvSpec(CONE.adv,CONE.advConf); medToRitual();},
  fam:function(v){MEDV.fam=v; medRender();},
  door:function(v){ if(MEDP.on&&v!==MEDV.view)medStop(); if(MEDT.on&&v!=='att')medAttStop(); MEDV.view=v; MEDV.cur=null; MEDV.ask=null; MEDV.make=null; MEDV.more=false; medRender();},
  ready:function(id){MEDV.cur=medReady(id); MEDV.view='play'; medRender(); medPlay();},
@@ -93896,10 +93972,10 @@ function ringsDraw(r){
   FR_LAST=FVIEW+'|'+W_+'x'+H_;
   host.innerHTML=frSvg(M)+frFlowSvg(M)+frNamesHtml(M);
   if(ghost){host.insertBefore(ghost,host.firstChild);
-   ghost.animate([{opacity:1},{opacity:0}],{duration:220,easing:'cubic-bezier(.55,.085,.68,.53)',fill:'forwards'})
+   ghost.animate([{opacity:1},{opacity:0}],{duration:220,easing:MOTION.css['in'],fill:'forwards'})
     .onfinish=function(){ghost.remove();};
    var nv=host.querySelector('.frsvg');
-   if(nv)nv.animate([{opacity:0},{opacity:1}],{duration:ENTER_SPAN,easing:'cubic-bezier(.22,1,.36,1)'});}
+   if(nv)nv.animate([{opacity:0},{opacity:1}],{duration:ENTER_SPAN,easing:MOTION.css.out});}
   FR_HIT=M.hit;
   /* the rebuild wrote a new picture, so the zoom goes back on the new one,
      held inside a box that may have changed under it */
@@ -114301,7 +114377,7 @@ try{window.__at&&window.__at('ui/talkover.js');}catch(e){}
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
  gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
- deaf:false,ever:false,lost:false,was:false,cant:'',n:null,direct:false,told:{}};
+ deaf:false,ever:false,lost:false,was:false,use:null,q:null,cant:'',n:null,direct:false,told:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -114481,7 +114557,7 @@ function earsLand(text,conf){
 /* ---------- the clock ---------- */
 /* started by a press of Talk, and ends itself when Talk ends */
 function earsListen(){
- earsTold();
+ ST_EARS.use=null; earsTold();
  if(ST_EARS.lost&&ST_EARS.cap===false&&!ST_EARS.ever)earsTell(EARS_DOWN);
  ST_EARS.n={rec:0,at:performance.now(),open:0,quiet:0,peak:0,empty:0,tried:false,first:0,last:0,over:false};
  if(!earsCan())return;
@@ -114503,6 +114579,8 @@ function earsMark(){
  return '<button type="button" class="st-cant" id="stcant" aria-label="'+esc(m)+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
   +'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M4 3l16 18"/></svg><span aria-hidden="true">'+esc(m)+'</span></button>';}
 function earsTell(msg){
+ /* another screen is listening (earsUse): it says it in its own place */
+ var u=ST_EARS.use; if(u){ if(!ST_EARS.told[msg]){ST_EARS.told[msg]=1; u.tell(msg);} return; }
  var d=document.getElementById('stcant'), b=document.getElementById('strtalk');
  ST_EARS.cant=msg; if(d)d.remove(); if(b)b.insertAdjacentHTML('afterend',earsMark());
  if(!ST_EARS.told[msg]){ST_EARS.told[msg]=1; status(msg); if(!srcVoiceWhyNot())stSrcSpeak(msg,{rest:true,kind:'reading'});}}
@@ -114573,6 +114651,7 @@ function earsLevels(s,ms){
  return out;}
 function earsTick(){
  var e=ST_EARS, now=performance.now(), ms=now-e.last, line=ST_HUSH; e.last=now;
+ if(e.use){ if(!ST_WANT_LISTEN){earsUseTick(e.use,now,ms); return;} e.use=null; }
  if(ST_WANT_LISTEN)earsWatch(e,now,ms,line);
  if(!ST_WANT_LISTEN){ earsLand(''); if(!(e.own&&e.own.busy)){earsDrop(); earsClose(); clearInterval(e.t); e.t=0;} return; }
  var s=earsStream(), shim=ST_REC instanceof earsShim&&e.own&&e.own.stream?e.own:null;
@@ -114595,6 +114674,53 @@ function earsTick(){
  /* nothing in it: start again, the new one before the old one stops so no
     sound falls between them */
  if(!String(ST_LIVE||'').trim()&&now-R.at>(line?EARS.under:EARS.rest)&&now-R.loudAt>(line?300:3500)&&!(shim?shim.begun:R.loud>=200)){earsRoll(false); earsStop(R);}}
+
+/* ---------- the same ears for another screen ---------- */
+/* ONE LISTENER, 26 December. Talk is its first user and Refine CQ (ui/refine.js)
+   its second: the same microphone, clip, server, switch and spoken lines. The
+   screen says when it is listening (on), when she is talking (muted), what its
+   own recogniser is (rec, null where there is none), and takes the words
+   (heard) and the failures (tell). Talk's own turn taking is not touched. */
+function earsUse(u){
+ var e=ST_EARS;
+ if(e.use!==u){ e.use=u; e.q={open:0,quiet:0,peak:0,tried:false,first:0,last:0,rec:-1}; }
+ if(e.cap===null)earsAsk();
+ if(!e.t){e.last=performance.now(); e.t=setInterval(earsTick,EARS.step);}}
+/* a word from that screen's recogniser */
+function earsUseWord(){ ST_EARS.ever=true; if(ST_EARS.q)ST_EARS.q.rec=performance.now();}
+function earsUseEnd(){
+ var e=ST_EARS; e.use=null; earsDrop(); earsClose(); clearInterval(e.t); e.t=0;}
+function earsUseTick(u,now,ms){
+ var e=ST_EARS, q=e.q;
+ if(!u.on()){earsUseEnd(); return;}
+ if(!e.cap||!earsCan()||u.muted()){earsDrop(); q.first=0; return;}
+ var rec=u.rec();
+ /* one listener at a time on a phone and in Safari: its recogniser is left
+    alone until it has brought nothing for eight seconds */
+ if(!earsBeside()&&!e.deaf){ if(q.rec<0&&(q.open+=ms)>=EARS.dumb){e.deaf=true; u.drop();} return; }
+ var s=e.own;
+ if(!s||!s.stream){ if(!q.tried){q.tried=true; earsOpen().catch(function(){earsTell(EARS_OFF);});} return; }
+ s.track.enabled=true;
+ var R=e.cur;
+ if(!R||R.src!==s||R.r.state!=='recording'){earsDrop(); earsRoll(false); return;}
+ earsLevels(s,ms).forEach(function(lvl,i,a){
+  overStep(s.d,lvl,20,false,false); q.peak=Math.max(q.peak,lvl); q.quiet+=20;
+  if(lvl>Math.max(OVER.min,s.d.floor*3)){ R.loudAt=now-(a.length-1-i)*20; R.loud+=20;
+   if(!q.first||R.loudAt-q.last>EARS.gap)q.first=R.loudAt; q.last=R.loudAt; } });
+ if(q.quiet>=EARS.flat&&q.peak<1e-7&&!e.ever){q.quiet=0; earsTell(EARS_FLAT);}
+ if(R.loud>=200&&(now-R.loudAt>=(rec?EARS.gap:EARS.quiet)||now-R.at>EARS.max)){
+  var first=q.first; q.first=0;
+  if(q.rec>=first){R.loud=0; return;}
+  earsTake().got.then(function(r){
+   if(e.use!==u||!u.on()||q.rec>=first)return;
+   if(!r.ok){earsLost(); return;}
+   /* a number is one word; three of hers in a row are her voice coming back */
+   if(!r.text||r.text.split(/\s+/).length>2&&earsOfLine(r.text,SRC_VOICE.said))return;
+   if(rec){e.deaf=true; u.drop();}
+   u.heard(r.text);});
+  return;}
+ if(R.loud&&R.loud<200&&now-R.loudAt>600)R.loud=0;
+ if(!R.loud&&now-R.at>EARS.rest){earsRoll(false); earsStop(R);}}
 
 /* ---------- a browser with no recogniser ---------- */
 /* The same shape as the browser's own, so everything built on one (the hold
@@ -117824,7 +117950,7 @@ function anaHist(){
    4000ms linear for the afterglow's fade. A pure resize (the window, not
    the record) repaints with neither: see the `animate` argument below. */
 var ANA_TM_RM=(typeof matchMedia==='function')&&(function(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}());
-var ANA_TM_EASE='cubic-bezier(.22,1,.36,1)';
+var ANA_TM_EASE=MOTION.css.out;
 var ANA_TM_PREV={};
 var ANA_TM_RO=null;
 /* THE SIZE EACH LENS WAS LAST PAINTED AT. ResizeObserver calls back once for
@@ -125934,6 +126060,17 @@ function rqDial(){
 function rqMode(){return typeof avMode==='function'&&avMode()==='iq';}
 function rqOn(){return rqMode()&&S.tab===TAB.INTAKE&&!document.hidden&&!!document.getElementById('avcq');}
 function rqSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
+/* the browser's recogniser, or our own ears (ui/ears.js, one listener) */
+function rqCanHear(){return !!(rqSR()||earsCan());}
+/* may the sound leave for our server: a short rest does not hide it */
+function rqSends(){return !!(earsOn()&&earsMime()&&!srcVoiceWhyNot());}
+var RQ_EARS={
+ on:function(){return RQ.want&&rqOn()&&RQ.at!=null;},
+ muted:function(){return RQ.talking||RQ.heard!=null;},
+ rec:function(){return RQ.rec;},
+ drop:function(){rqDeaf();},
+ heard:function(t){rqHear(t);},
+ tell:function(m){RQ.note=m; rqPaint(); rqSpeak(m);}};
 /* the sixty three, as answer indexes in the order they are asked */
 function rqOrder(){
  var out=[]; iqBodyOrder().forEach(function(li){for(var t=0;t<3;t++)out.push(li*3+t);}); return out;}
@@ -126005,10 +126142,10 @@ function rqPaint(){
  h.querySelectorAll('.rq-n').forEach(function(b){
   b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===held)); b.disabled=!q||ex;});
  $q('.rq-say').textContent=ex?showLine('intake'):RQ.note||(RQ.want&&q?'Listening.':'');
- var sr=!!rqSR(), mic=$q('[data-rq="mic"]');
+ var sr=rqCanHear(), mic=$q('[data-rq="mic"]');
  mic.hidden=!sr||!q||ex; mic.setAttribute('aria-pressed',String(RQ.want)); rqName(mic,RQ.want?'Stop listening':'Listen');
  /* the quiz's own line, said once: before the first press, which opens the microphone */
- $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED.MIC:'';
+ $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED[rqSends()?'MIC_EARS':'MIC']:'';
  $q('.rq-end').hidden=!!q||!!RQ.set||(!open&&ex);
  $q('[data-rq="open"]').hidden=!open;
  $q('[data-rq="ritual"]').hidden=open||ex||!ritOwn();
@@ -126061,11 +126198,13 @@ function rqAsk(){
 function rqDeaf(){ var r=RQ.rec; RQ.rec=null; if(r){r.onend=r.onresult=r.onerror=null; try{r.abort();}catch(e){}} }
 function rqListen(){
  var SR=rqSR();
- if(!RQ.want||RQ.rec||RQ.talking||!SR||!rqOn()||RQ.at==null)return;
+ if(!RQ.want||RQ.talking||!rqOn()||RQ.at==null)return;
+ if(earsCan())earsUse(RQ_EARS);
+ if(RQ.rec||!SR||ST_EARS.deaf)return;
  var r; try{r=new SR();}catch(e){rqNoMic(); return;}
  RQ.rec=r; r.lang='en-US'; r.interimResults=true; r.continuous=true; r.maxAlternatives=1;
  r.onresult=function(ev){
-  RQ.net=0;
+  RQ.net=0; earsUseWord();
   if(!rqOn()){rqLeave(); return;}
   for(var i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)rqHear(ev.results[i][0].transcript);};
  r.onerror=function(ev){var e=ev&&ev.error;
@@ -126137,7 +126276,7 @@ function rqAnswer(v,a){
 function rqTap(v){
  if(RQ.at==null)return;
  RQ.armed=true; RQ.pressed=true; rqHush();
- if(!RQ.want&&!RQ.off&&rqSR())RQ.want=true;
+ if(!RQ.want&&!RQ.off&&rqCanHear())RQ.want=true;
  var f=document.activeElement; if(f&&f.classList&&f.classList.contains('rq-n'))RQ.focus=v;
  rqAnswer(v,RQ.at); rqListen();}
 function rqPress(k){
@@ -134498,11 +134637,15 @@ var RIT_EX={};
    rebuilt through it, so nothing lands on the record that its closed key set
    would refuse. */
 function ritPlanShape(p){
- return {id:p.id, steps:p.steps.slice(), when:p.when||'', where:p.where||'',
+ var o={id:p.id, steps:p.steps.slice(), when:p.when||'', where:p.where||'',
   days:p.days, from:p.from, stop:p.stop||null, band:p.band||'', track:p.track||'',
   rel:(p.rel==null?null:p.rel), tc:(p.tc==null?null:p.tc),
   tags:(p.tags||[]).slice(), on:(p.on?p.on.slice().sort():null), tm:(p.tm==null?null:p.tm),
-  at:(p.at==null?null:p.at), ex:(p.ex?p.ex.slice().sort(function(a,b){return a-b;}):null)};}
+  at:(p.at==null?null:p.at), ex:(p.ex?p.ex.slice().sort(function(a,b){return a-b;}):null)};
+ /* written only when set: a null on every plan would have a tab still open on
+    the build before this one refuse the whole record */
+ if(p.jr!=null)o.jr=p.jr;
+ return o;}
 function ritPlans(){
  if(!CURP||!CURP.id)return [];
  ritAdopt();
@@ -134720,6 +134863,8 @@ function ritStartPlan(q,msg){
    if(same.days){var need=q.days?fd-ritStart0(same)+q.days:0;
     if(!need||need>same.days)same.days=need;}
    if(q.rel!=null)same.rel=q.rel;
+   /* one listening ritual, holding one journey: the newest pick */
+   if(q.jr)same.jr=q.jr;
    if(q.tc)same.tc=q.tc;
    /* a wake carries what the builder set and keeps what it did not: a
       release schedule that sets none of the three leaves them as they were */
@@ -134733,7 +134878,7 @@ function ritStartPlan(q,msg){
   else plans.push({id:id, steps:steps, when:q.when||'', where:q.where||'', days:q.days,
    from:now, stop:null, band:q.band||'', track:track, rel:(q.rel==null?null:q.rel),
    tc:q.tc||null, tags:(q.tags&&q.tags.length?q.tags.slice():null),
-   on:(q.on?q.on.slice():null), tm:(q.tm||null), at:(q.at||null)});
+   on:(q.on?q.on.slice():null), tm:(q.tm||null), at:(q.at||null), jr:(q.jr||null)});
   /* today goes on the record as set only when the plan starts today: a
      Thursday ritual added on a Monday is not a Monday left undone */
   /* AND ONLY WHEN TODAY IS ONE OF ITS DAYS, 20 November. A Tuesday and
@@ -135032,6 +135177,22 @@ function ritRelDone(ids){
   'Release finished. '+(nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]+' are':nm[0]+' is')+' done for today.');
  if(ok)hit.forEach(function(p){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);});
  return ok?hit.length:0;}
+/* A JOURNEY THAT RAN TO ITS REAL END IS THE STEP DONE, the owner's yes of 27
+   December. ui/meditation.js calls this from the sound clock's end only, so a
+   stopped or half heard one never arrives. Only a ritual that is the
+   listening and nothing else: with other steps beside it the journey is not
+   the whole ritual, and Kept stays the person's press. A day already done is
+   left alone, so it counts once. */
+function ritJourneyDone(id){
+ if(!ritOwn())return false;
+ var today=ritToday0();
+ var p=ritPlans().filter(function(x){return x.id===id&&x.jr&&x.steps.join()==='listen'&&ritActive(x,today);})[0];
+ if(!p)return false;
+ var e=ritEntryFor(p,today); if(e&&ritIsDone(e.x))return false;
+ var ok=ritWrite(function(){ritMarkOn(p,today); return null;},'Played to the end. Done for today.');
+ if(ok){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);
+  if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||today));}
+ return ok;}
 /* ritMove is gone, 21 November, with the Today list's Move up: order
    inside a day is by kind now (ui/ritweek.js), so a stored order moved
    nothing a person could see. */
@@ -140046,11 +140207,11 @@ function ritStageCss(){
   '.rv-hc .btn{flex:0 0 auto}',
   /* arrival: the readings draw in once, when the page is arrived at. Only
      strokes move, never text, so nothing a person reads is ever half there */
-  '.rv-arrive .rv-cy-a{animation:rvDraw .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.15s + var(--i,0) * 70ms)}',
-  '.rv-arrive .rv-cy.rv-cur .rv-cy-a{animation:rvDraw .9s cubic-bezier(.22,1,.36,1) both,rvGlow var(--t-breath) var(--ease-breath) 1.2s infinite alternate}',
+  '.rv-arrive .rv-cy-a{animation:rvDraw .9s var(--ease-out) both;animation-delay:calc(.15s + var(--i,0) * 70ms)}',
+  '.rv-arrive .rv-cy.rv-cur .rv-cy-a{animation:rvDraw .9s var(--ease-out) both,rvGlow var(--t-breath) var(--ease-breath) 1.2s infinite alternate}',
   '@keyframes rvDraw{from{stroke-dasharray:0 1}to{stroke-dasharray:1 0}}',
-  '.rv-arrive .rv-sbt i{animation:rvGrow .8s cubic-bezier(.22,1,.36,1) both}',
-  '.rv-arrive .rv-wkb i{animation:rvRise .8s cubic-bezier(.22,1,.36,1) both}',
+  '.rv-arrive .rv-sbt i{animation:rvGrow .8s var(--ease-out) both}',
+  '.rv-arrive .rv-wkb i{animation:rvRise .8s var(--ease-out) both}',
   '@keyframes rvGrow{from{transform:scaleX(0)}} @keyframes rvRise{from{transform:scaleY(0)}}',
   '.rv-sbt i{transform-origin:left center} .rv-wkb i{transform-origin:bottom center}',
   /* ---- ROUND QS: symbol first, the tell on the press ---- */
@@ -140155,11 +140316,11 @@ function ritStageCss(){
      cube, a beat later and with more overshoot, because they are the news.
      Under reduced motion shell/head.html stills every animation and the end
      state is what is drawn. */
-  '.rv-arrive .rv-cb{animation:rvCube .24s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i,0) * 32ms)}',
+  '.rv-arrive .rv-cb{animation:rvCube .24s var(--ease-land) both;animation-delay:calc(var(--i,0) * 32ms)}',
   '@keyframes rvCube{from{opacity:0;transform:translateY(6px) scale(.72)}}',
-  '.rv-arrive .rv-cbm{animation:rvPin .32s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i,0) * 32ms + 260ms + var(--k,0) * 80ms)}',
+  '.rv-arrive .rv-cbm{animation:rvPin .32s var(--ease-land) both;animation-delay:calc(var(--i,0) * 32ms + 260ms + var(--k,0) * 80ms)}',
   '@keyframes rvPin{from{opacity:0;transform:scale(.2)}}',
-  '.rv-arrive .rv-avs{animation:rvCube .26s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(120ms + var(--i,0) * 70ms)}'
+  '.rv-arrive .rv-avs{animation:rvCube .26s var(--ease-out) both;animation-delay:calc(120ms + var(--i,0) * 70ms)}'
   /* NO REDUCED MOTION RULE HERE, and that is on purpose: shell/head.html
      already stills every animation in the product under
      prefers-reduced-motion, '*{animation:none!important}'. A second rule
@@ -141548,6 +141709,7 @@ function ritRunActs(p,today){
  return '<div class="rv-prun" role="group" aria-label="Running">'
   +ritTimerHtml(p).replace('data-act="timer"','data-sh="ptimer"')
   +(p.rel!=null&&BY[p.rel]&&BY[p.rel].sq>=4?'<button type="button" class="btn" data-sh="prel" data-n="'+p.rel+'">Release now</button>':'')
+  +(p.jr?'<button type="button" class="btn" data-sh="pjr" data-id="'+p.id+'">'+esc('Play '+(medJrName(p.jr)||'the journey'))+'</button>':'')
   +'<button type="button" class="btn" data-sh="pstop" data-id="'+p.id+'">Stop</button></div>';}
 /* a said or a did ring in a pop-up, the Today list's own press, today only */
 function ritPopTick(kind,id,line,on,col,ai){
@@ -141798,6 +141960,7 @@ function ritBankAct(a,b){
      the pop-up is redrawn from a fresh read below. */
   case 'said': case 'did': ritDayMark(a,b.getAttribute('data-id')); break;
   case 'ptimer': ritTimer(b.getAttribute('data-id')); return;
+  case 'pjr': ritBankShut(); medFromRitual(b.getAttribute('data-id')); return;
   case 'pstop': ritBankShut(); ritStop(b.getAttribute('data-id')); return;
   case 'prel': ritBankShut(); if(typeof relOpen==='function')relOpen([+b.getAttribute('data-n')]); return;
   case 'why': {var bc=ritBecoming(); ritBankShut(); if(bc)ritStartFor(bc,+b.getAttribute('data-d')); return;}
@@ -143422,6 +143585,7 @@ function rit9SumHtml(P){
   +rvTip(P.nm,'Everything for '+P.nm+': its days, its timer, and stopping it.')+'>'+esc(P.nm)+'</button></h4></div>'+(P.line?'<p class="r9-sl">'+esc(P.line)+'</p>':'')
   +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)+rit9KvHtml('Status',P.shut)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
+  +(P.t==='plan'&&P.p.jr&&P.live?'<button type="button" class="btn pri r9-refine" data-act="r9-jr" data-id="'+esc(P.p.id)+'">'+esc('Play '+(medJrName(P.p.jr)||'the journey'))+'</button>':'')
   +(P.t==='plan'&&P.p.steps.indexOf('refine')>=0?'<button type="button" class="btn pri r9-refine" data-act="r9-refine">Answer three</button>':'')
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
 /* EVERYTHING ELSE A RITUAL HAD IS ONE PRESS AWAY, NOT CUT. The comp's
@@ -143489,7 +143653,7 @@ function rit9PopOpen(o){
     empty New ritual names the practice called for, in its kind, and a person
     picks the days and adds it, or types another */
  if(!o.nm&&!o.kind&&!o.edit){var c0=ritRead().c.called; if(c0){o.nm=c0.nm; o.kind=rit9KindOfStep(c0.k);}}
- RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null};
+ RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null, jr:o.jr||''};
  rit9PopPaint(); var f=document.getElementById('ritname'); if(f)f.focus();}
 function rit9PopShut(){
  RIT9.pop=null; rit9PopPaint();
@@ -143502,7 +143666,8 @@ function rit9PopShut(){
 function rit9PopRead(){
  var P=RIT9.pop; if(!P)return;
  var v=function(id){var e=document.getElementById(id); return e?e.value:'';};
- P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');}
+ P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');
+ if(document.getElementById('ritjr'))P.jr=v('ritjr');}
 function rit9PopHtml(st){
  var P=RIT9.pop, fit=rit9Fit(st);
  var kinds=RIT_KINDS.filter(function(K){return K.k!=='msr';}).map(function(K){
@@ -143526,6 +143691,9 @@ function rit9PopHtml(st){
      what is being added. Its press is affirmui.js's own, below. */
   +(aff&&typeof affDoorHtml==='function'?affDoorHtml('ritual'):'')+'</div></div>'
   +'<datalist id="ritlib">'+list+'</datalist>'
+  /* which journey, shown only while the practice is the listening one */
+  +(rit9Listens(P)?'<label class="r9-f"><span class="r9-leg">Journey</span><select id="ritjr"><option value="">None</option>'
+    +medJrList().map(function(j){return '<option value="'+esc(j[0])+'"'+(P.jr===j[0]?' selected':'')+'>'+esc(j[1])+'</option>';}).join('')+'</select></label>':'')
   +'<div class="r9-f"><span class="r9-leg">Kind</span><div class="r9-chips" role="group" aria-label="Kind">'+kinds+'</div></div>'
   +'<div class="r9-f"><span class="r9-leg">Days</span><div class="r9-days" role="group" aria-label="Days">'+days+'</div></div>'
   +'<div class="r9-two"><label class="r9-f"><span class="r9-leg">Time</span><input type="time" id="ritat" value="'+esc(P.at)+'"></label>'
@@ -143533,12 +143701,16 @@ function rit9PopHtml(st){
   +'<label class="r9-f"><span class="r9-leg">Where</span><input type="text" id="ritwhere" maxlength="'+RIT_PLAN_MAX+'" placeholder="In bed, the car, the studio" value="'+esc(P.where)+'"'+(aff?' disabled':'')+'></label>'
   +'<div class="r9-pa"><button type="button" class="r9-ghost" data-act="r9-shut">Cancel</button>'
   +'<button type="button" class="r9-add" data-act="r9-add">'+ritIc(P.edit?'check':'plus')+'<span>'+(P.edit?'Save':'Add to my week')+'</span></button></div></div></div>';}
+function rit9Listens(P){return P.kind!=='aff'&&String(P.nm||'').trim().toLowerCase()===ritPr('listen').nm.toLowerCase();}
 function rit9PopPaint(){
  var h=document.getElementById('rit9pop');
  if(!RIT9.pop){if(h)h.remove(); return;}
  if(!h){h=document.createElement('div'); h.id='rit9pop'; document.body.appendChild(h);
   h.addEventListener('click',rit9PopClick);}
- h.innerHTML=rit9PopHtml(ritRead());}
+ h.innerHTML=rit9PopHtml(ritRead());
+ /* a name typed or picked opens or shuts the Journey field */
+ var n=document.getElementById('ritname');
+ if(n)n.addEventListener('change',function(){rit9PopRead(); if(!!document.getElementById('ritjr')!==rit9Listens(RIT9.pop))rit9PopPaint();});}
 function rit9PopClick(ev){
  var b=ev.target.closest&&ev.target.closest('[data-act]'); if(!b)return;
  var a=b.getAttribute('data-act'), id=b.getAttribute('data-id'), P=RIT9.pop; if(!P)return;
@@ -143587,7 +143759,7 @@ function rit9Add(){
  if(P.edit)return rit9SaveEdit(P,p,on,tm);
  var S=ritWhenSpan(W,today), seat=st.r.unread?'':st.c.band;
  var ok=ritStartPlan({steps:[p.k], band:seat, track:p.track, tags:seat?[seat]:null, at:W.at||null, tm:tm||null,
-  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true, rel:P.rel},
+  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true, rel:P.rel, jr:p.k==='listen'?P.jr:''},
   'Added. '+p.nm+', '+ritWhenSay(W,S.from,today)+'.');
  if(ok)RIT9.pick='k:'+p.k;
  return ok;}
@@ -143602,12 +143774,13 @@ function rit9EditOpen(id){
  var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return;
  var pr=ritPr(p.steps[0])||{};
  rit9PopOpen({edit:id, kind:rit9KindOfStep(p.steps[0]), nm:pr.nm||'', on:p.on?p.on.slice():[0,1,2,3,4,5,6],
-  at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||''});}
+  at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||'', jr:p.jr||''});}
 function rit9SaveEdit(P,pr,on,tm){
  var id=P.edit, today=ritToday0(), steps=[pr.k];
  return ritWrite(function(plans){
   var p=plans.filter(function(x){return x.id===id;})[0]; if(!p)throw new Error('gone');
   var e=ritEntryFor(p,today);
+  if(pr.k==='listen'&&P.jr)p.jr=P.jr; else delete p.jr;
   p.steps=steps; p.on=on; p.at=P.at||null; p.tm=tm||null; p.where=String(P.where||'').trim();
   if(e&&!ritIsDone(e.x)){e.x.steps=steps; e.x.min=ritMin(steps); e.x.where=p.where;}
   return plans;},'Saved. '+pr.nm+'.');}
@@ -143674,6 +143847,7 @@ function rit9Click(ev){
   case 'r9-bank': {var bx=(RIT.sug||[])[+id]; if(bx)ritBankOpen({t:'sug', x:bx}); return;}
   case 'r9-open': rit9Open(); return;
   case 'r9-refine': rqRitual(); return;
+  case 'r9-jr': medFromRitual(id); return;
   case 'r9-sugadd': {var sx=(RIT.sug||[])[+id]; if(!sx)return;
    if(ritBankAdd(sx,ritWhen0()))RIT9.pick='k:'+sx.k; ritRender(); return;}
   case 'r9-chal': {if(b.getAttribute('aria-pressed')==='true'){RIT9.pick=id; ritRender(); return;}
@@ -143901,7 +144075,7 @@ function rit9Css(){
   '.rit-from{margin:-6px 0 0;font-size:13px;color:var(--tw-dim,#6F675F)}',
   '.r9-f{display:flex;flex-direction:column;gap:6px;min-width:0}',
   '.r9-f>.r9-leg{margin:0;color:var(--tw-dim,#6F675F)}',
-  '.r9-f input{height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--tw-line-d3cfca,#D3CFCA);border-radius:10px;background:var(--tw-raise,#fff);color:var(--tw-ink,#1B1714);font:inherit;font-size:14px;width:100%}',
+  '.r9-f input,.r9-f select{height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--tw-line-d3cfca,#D3CFCA);border-radius:10px;background:var(--tw-raise,#fff);color:var(--tw-ink,#1B1714);font:inherit;font-size:14px;width:100%}',
   '.r9-nmr{display:flex;gap:8px;align-items:center}',
   '.r9-nmr .aff-door{flex:0 0 auto;min-height:44px}',
   '.r9-f input:disabled{background:var(--tw-plate-f4f2f0,#F4F2F0);color:var(--tw-dim,#6F675F)}',
@@ -157151,9 +157325,51 @@ function tabLandFirst(){
    result, lands on the Avatar, where its tools are moving. setTabHeld is the
    one door that still opens the page itself, for its own code and its gates;
    nothing a person presses calls it. */
+/* A PRESS ANSWERS AT ONCE, AND THE PAGE FOLLOWS, 27 December. setTab builds
+   the whole page before anything paints, up to 440ms on Intake, so a press
+   showed nothing until it was over. A press on the bar lights its door now and
+   builds on the frame after. setTab itself stays as it was, in the same call,
+   for every drill, restore and door that is not a press on the bar.
+   PAGE_SEQ: any later setTab cancels a press still waiting. */
+var PAGE_SEQ=0;
+function tabPaint(i){
+ var lit=tabLit(i);
+ document.querySelectorAll('.tabtop').forEach(function(x){
+  x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===lit);});
+ secPaint(i);
+ /* the Quick item is a menu entry, not a section, so secPaint does not light it */
+ var qkb=$('quickgo'); if(qkb)qkb.setAttribute('aria-pressed',String(i===TAB.QUICK));}
+function pageTo(k){
+ if(k===TAB.REFLECT&&typeof STV!=='undefined'&&STV)STV.dash=true;
+ var to=TABREAL(k);
+ if(to===S.tab){setTab(k);return;}
+ tabPaint(to);
+ var seq=++PAGE_SEQ;
+ requestAnimationFrame(function(){setTimeout(function(){
+  if(seq===PAGE_SEQ)pageSwap(function(){if(seq===PAGE_SEQ)setTab(k);},to);},0);});}
+/* THE OLD PAGE AND THE NEW ONE HAND OVER TOGETHER, rails and middle as one
+   picture, the header left live for the pour. A view transition holds the old
+   page as a still while the new one is built under it, so nothing jumps: the
+   old goes on --ease-in as the new arrives on --ease-out, both over --t-micro
+   and at the same time. It was 220 in, and the picture the browser takes costs
+   a few frames, so the shorter rise keeps the new page no later than a cut. A plain cut
+   where the browser has none, and when motion is off. */
+function pageSwap(build,to){
+ if(!document.startViewTransition||rbStill()){build();return;}
+ var root=document.documentElement, ran=false;
+ var off=function(){root.classList.remove('vtp','vtp-still');};
+ root.classList.add('vtp');
+ /* arriving on SeaQ's page is a fade only, so the circle does not rise */
+ if(to===TAB.STORY)root.classList.add('vtp-still');
+ var vt=document.startViewTransition(function(){ran=true; build();
+  /* the transition is the arrival, so the page's own rise is not owed as well */
+  document.querySelectorAll('.tabin').forEach(function(e){e.classList.remove('tabin');});});
+ vt.ready.catch(function(){});
+ vt.finished.then(off,function(){off(); if(!ran)build();});}
 var TAB_HELD_OPEN=false;
 function setTabHeld(i){TAB_HELD_OPEN=true; try{setTab(i);}finally{TAB_HELD_OPEN=false;}}
 function setTab(i){
+ PAGE_SEQ++;
  if(typeof hubLeave==='function')hubLeave();
  if(typeof TIP!=='undefined')TIP.hide();
  /* A FOLDED SURFACE RESOLVES TO ITS PARENT. Analytics and Games came off the
@@ -157359,12 +157575,7 @@ function setTab(i){
   var e=$(id); if(e)e.style.display=(i===TAB.FIELD)?'':'none';});
  /* pressed state read off each button's own integer, never off its position
     in a list that could be a different length than TABDEF. */
- var lit=tabLit(i);
- document.querySelectorAll('.tabtop').forEach(function(x){
-  x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===lit);});
- secPaint(i);
- /* the Quick item is a menu entry, not a section, so secPaint does not light it */
- var qkb=$('quickgo'); if(qkb)qkb.setAttribute('aria-pressed',String(i===TAB.QUICK));
+ tabPaint(i);
  phNavPaint();
  if(i===TAB.QUICK&&typeof qpgRender==='function')qpgRender();
  if(i===TAB.JOURNEY&&typeof medEnter==='function'){ if(medIn)medEnter(); else medRender(); }
@@ -157557,7 +157768,7 @@ function tabTop(i){
    /* and the Avatar door is the Avatar, 11 December, his words: "Avatar is
       automatic when you click the link" (avSubsPill, ui/avatarui.js) */
    if(k===TAB.INTAKE&&typeof AV!=='undefined'&&AV&&AV.sub!=='becoming'){AV.sub='becoming'; AV.sig='';}
-   setTab(k);});});
+   pageTo(k);});});
 }());
 /* WHICH DOOR READS AS PRESSED, 4 December. Story and Reflect are one page,
    S.tab 0 for both, so the integer alone cannot say which door a person is
@@ -157655,7 +157866,7 @@ function secGo(sec){
     alone decided this until the strip's order and its landing parted. */
  if(k===undefined){var inSec=TABDEF.filter(function(T){return T.sec===sec;}),
   f=inSec.filter(function(T){return T.home;})[0]||inSec[0]; if(!f)return; k=f.k;}
- setTab(k);}
+ pageTo(k);}
 (function(){
  var sb=$('secbar'); if(!sb)return;
  sb.querySelectorAll('.secb').forEach(function(b){
@@ -159958,17 +160169,8 @@ var NavPour=(function(){
  var RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
  var top=null,bar=null,sbar=null,svg=null,el={},ghost=null;
  var on=false,anim=null,rowOff=0,cur=null,looping=false;
- function bez(x1,y1,x2,y2){
-  function B(a,b,u){return 3*a*u*(1-u)*(1-u)+3*b*u*u*(1-u)+u*u*u;}
-  return function(t){
-   if(t<=0)return 0; if(t>=1)return 1;
-   var lo=0,hi=1,u=t;
-   for(var i=0;i<26;i++){u=(lo+hi)/2; if(B(x1,x2,u)<t)lo=u; else hi=u;}
-   return B(y1,y2,u);};}
- /* the four curves are the sheet's own tokens (shell/head.html), read once */
- function tok(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).match(/-?[\d.]+/g);
-  return v&&v.length===4?bez(+v[0],+v[1],+v[2],+v[3]):function(t){return cl01(t);};}
- var E={move:tok('--ease-move'),out:tok('--ease-out'),inn:tok('--ease-in'),land:tok('--ease-land'),
+ /* the four curves are the sheet's own, read once for every script (MOTION, ui/component.js) */
+ var E={move:MOTION.move,out:MOTION.out,inn:MOTION['in'],land:MOTION.land,
   lin:function(t){return Math.max(0,Math.min(1,t));}};
  function seg(e,t0,t1,f){return f(Math.max(0,Math.min(1,(e-t0)/(t1-t0))));}
  function lerp(a,b,u){return a+(b-a)*u;}
@@ -172087,7 +172289,7 @@ try{window.__at&&window.__at('ui/railtiles.js');}catch(e){}
    of these: tiles and rows in place, no pop, no cascade.
    ============================================================ */
 var RM={seen:false,waiting:false,seenAt:0};
-var RM_OUT='cubic-bezier(.22,1,.36,1)', RM_IN='cubic-bezier(.4,0,1,1)';
+var RM_OUT=MOTION.css.out, RM_IN=MOTION.css['in'];
 function rmRailOpen(){var p=document.getElementById('lpanel');
  return !!(p&&p.offsetParent&&!document.body.classList.contains('lshut'));}
 /* a tile pressed. Called from the three handlers in ui/panels.js after the
@@ -172102,7 +172304,7 @@ function railPick(btn,kind){
     screen. */
  var cap=kind==='kb'?null:document.getElementById(kind==='arch'?'capA':'capD');
  if(rbStill()||!btn.animate)return;
- var land='cubic-bezier(.34,1.56,.64,1)';
+ var land=MOTION.css.land;
  if(sel){
   btn.animate([{transform:'scale(1)',offset:0,easing:RM_IN},{transform:'scale(.9)',offset:.2,easing:RM_OUT},
    {transform:'scale(1.08)',offset:.58,easing:RM_OUT},{transform:'scale(1)',offset:1}],{duration:300,easing:'linear'});
@@ -172902,9 +173104,9 @@ function obPosePlay(h,from,dir){
   if(L.back){
    /* the backswing: against the direction of travel, and drawn in */
    var s0=parseFloat(a.scale)||1, sB=s0*0.98;
-   kf=[Object.assign({},A,{easing:'cubic-bezier(.45,0,.55,1)'}),
-    Object.assign({},A,{offset:.16, scale:String(sB), easing:'cubic-bezier(.22,1,.36,1)'}),Z];
-  } else kf=[Object.assign({},A,{easing:'cubic-bezier(.22,1,.36,1)'}),Z];
+   kf=[Object.assign({},A,{easing:MOTION.css.breath}),
+    Object.assign({},A,{offset:.16, scale:String(sB), easing:MOTION.css.out}),Z];
+  } else kf=[Object.assign({},A,{easing:MOTION.css.out}),Z];
   try{ b.e.animate(kf,{duration:L.ms}); }catch(e){}});}
 /* THE GHOST. The outgoing card, copied where it stands and made inert: no id,
    no data-ob attribute, no pointer, hidden from the accessibility tree. It is
@@ -172933,7 +173135,7 @@ function obGhost(h,old,dir){
  var gone=function(){ if(g.parentNode)g.parentNode.removeChild(g); }, an=null;
  try{
   an=g.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 '+(-36*dir)+'px'}],
-   {duration:obGhostMs(),easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+   {duration:obGhostMs(),easing:MOTION.css['in'],fill:'forwards'});
   an.onfinish=gone; an.oncancel=gone;
  }catch(e){ gone(); }
  /* the fallback only for an exit that is not alive: one that is still
@@ -173034,11 +173236,11 @@ function obPushOut(h){
  if(obCalm())return;
  try{
   var n=h.querySelector('.obx-near'), r=h.querySelector('.obx-ring');
-  if(n)n.animate([{scale:getComputedStyle(n).scale,opacity:1,easing:'cubic-bezier(.45,0,.55,1)'},
-   {offset:.26,scale:String((parseFloat(getComputedStyle(n).scale)||1)*.972),opacity:1,easing:'cubic-bezier(.4,0,1,1)'},
+  if(n)n.animate([{scale:getComputedStyle(n).scale,opacity:1,easing:MOTION.css.breath},
+   {offset:.26,scale:String((parseFloat(getComputedStyle(n).scale)||1)*.972),opacity:1,easing:MOTION.css['in']},
    {scale:String((parseFloat(getComputedStyle(n).scale)||1)*1.45),opacity:0}],{duration:460,fill:'forwards'});
   if(r)r.animate([{opacity:getComputedStyle(r).opacity},{opacity:0,scale:String((parseFloat(getComputedStyle(r).scale)||1)*1.12)}],
-   {duration:420,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+   {duration:420,easing:MOTION.css['in'],fill:'forwards'});
  }catch(e){}}
 /* how is why the sheet is going: 'release' is the hand off to the first
    release, which is not the end of the first run, so the run is not marked
@@ -182405,5 +182607,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014612557"></div>
+<div id="eof" hidden data-len="014624461"></div>
 </body></html>

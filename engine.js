@@ -10483,6 +10483,9 @@ const QZ_FIXED={
  OPEN_WHY:'About five minutes.',
  /* said before the microphone opens */
  MIC:'If you speak, your browser may send the sound to the company that makes it. We keep only your number.',
+ /* Refine CQ, where our own ears listen too. The owner, 27 December: "Change
+    the sentence." */
+ MIC_EARS:'If you speak, your voice goes through our server to ElevenLabs, which turns it into text. Your browser\'s maker may hear it too. We keep only your number.',
  MIC_NO:'Press your number.',
  ASK_TWO:'I heard two numbers. Which one?',
  ASK_RANGE:'Zero to ten.',
@@ -10598,6 +10601,7 @@ var UNPACK_BASE={
  'med back':'Back to the list.',
  'med save':'Keeps this one in Yours, with its notes read from your weights each time you play it.',
  'med remove':'Takes this one out of Yours.',
+ 'med ritual':'Put it in a ritual, where playing it to the end counts that day as done.',
  'med heavy pockets':'A sound made for level 4, at your root, where heavy steps grow lighter.',
  'med care':'Not while driving, and skip pulsing sound if you have epilepsy.',
  'med make your own':'Choose the places, the purpose, the sound and the arc yourself.',
@@ -31534,7 +31538,7 @@ function ritExOk(a){
    one every other day for ten years. A row is one per challenge plus the
    affirmations. Refused over the ceiling, never truncated. */
 var PR_PLANS_CAP=2000, PR_SCHED_CAP=400;
-var PR_PLAN_KEYS=['id','steps','when','where','days','from','stop','band','track','rel','tc','tags','on','tm','at','ex'];
+var PR_PLAN_KEYS=['id','steps','when','where','days','from','stop','band','track','rel','tc','tags','on','tm','at','ex','jr'];
 var PR_SCHED_KEYS=['id','kind','on','at','from','days','ex','miss','ack','ans'];
 function prKeysOnly(errs,path,x,keys){
  Object.keys(x).forEach(function(k){if(keys.indexOf(k)<0)errs.push(path+' may not carry '+k);});}
@@ -31577,7 +31581,10 @@ function practicePlanCheck(errs,path,p){
  if(p.tm!=null&&(typeof p.tm!=='number'||p.tm<1||p.tm>RIT_MIN_MAX||Math.floor(p.tm)!==p.tm))
   errs.push(path+'.tm is '+JSON.stringify(p.tm)+', not a whole number of minutes from 1 to '+RIT_MIN_MAX);
  if(p.at!=null&&!ritAtOk(p.at))errs.push(path+'.at is '+JSON.stringify(p.at)+', not a time of day, 00:00 to 23:59');
- if(p.ex!=null&&!ritExOk(p.ex))errs.push(path+'.ex is not a list of distinct day numbers, a year at most');}
+ if(p.ex!=null&&!ritExOk(p.ex))errs.push(path+'.ex is not a list of distinct day numbers, a year at most');
+ /* jr, the journey a listening ritual plays. A key and not a table lookup, so
+    a journey renamed or retired later never sets a record aside */
+ if(p.jr!=null&&!(typeof p.jr==='string'&&/^[a-z0-9]{1,24}$/.test(p.jr)))errs.push(path+'.jr is '+JSON.stringify(p.jr)+', not the name of a journey');}
 function practiceSchedCheck(errs,path,r){
  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(path+' is not an object'); return;}
  prKeysOnly(errs,path,r,PR_SCHED_KEYS);

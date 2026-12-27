@@ -1254,10 +1254,10 @@ function ringsDraw(r){
   FR_LAST=FVIEW+'|'+W_+'x'+H_;
   host.innerHTML=frSvg(M)+frFlowSvg(M)+frNamesHtml(M);
   if(ghost){host.insertBefore(ghost,host.firstChild);
-   ghost.animate([{opacity:1},{opacity:0}],{duration:220,easing:'cubic-bezier(.55,.085,.68,.53)',fill:'forwards'})
+   ghost.animate([{opacity:1},{opacity:0}],{duration:220,easing:MOTION.css['in'],fill:'forwards'})
     .onfinish=function(){ghost.remove();};
    var nv=host.querySelector('.frsvg');
-   if(nv)nv.animate([{opacity:0},{opacity:1}],{duration:ENTER_SPAN,easing:'cubic-bezier(.22,1,.36,1)'});}
+   if(nv)nv.animate([{opacity:0},{opacity:1}],{duration:ENTER_SPAN,easing:MOTION.css.out});}
   FR_HIT=M.hit;
   /* the rebuild wrote a new picture, so the zoom goes back on the new one,
      held inside a box that may have changed under it */

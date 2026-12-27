@@ -320,7 +320,6 @@
     /* motion, same real canonical system as the quiz:
        atuned/docs/bibles/ANIMATION_BIBLE.md, one universal easing curve
        and the real named duration scale, not invented here. */
-    --ease:cubic-bezier(.2,.8,.2,1);
     --t-settle:.55s; --t-pulse:2.4s; --t-sheen:3.4s; --t-build:24s;
     --t-s3bolt:4.5s; --t-s3loc:40.5s;
     --t-s4:20s;
@@ -620,7 +619,7 @@
     justify-content:center;
     cursor:pointer;
     margin:0 22px;
-    transition:border-color .2s ease, color .2s ease, background .2s ease;
+    transition:border-color .2s var(--ease-out), color .2s var(--ease-out), background .2s var(--ease-out);
   }
   #stageFunnel .nav-btn:hover{
     border-color:var(--accent-soft);
@@ -671,7 +670,7 @@
     height:5px;
     border-radius:50%;
     background:var(--line);
-    transition:background .3s ease, transform .3s ease;
+    transition:background .3s var(--ease-out), transform .3s var(--ease-out);
     /* now a <button>, so its UA chrome has to be cleared back to the mark it
        has always been visually */
     padding:0;
@@ -734,7 +733,7 @@
     font-weight:600;
     text-decoration:none;
     white-space:nowrap;
-    transition:border-color .2s ease;
+    transition:border-color .2s var(--ease-out);
   }
   .quiz-always:hover,.quiz-always:focus-visible{border-color:var(--accent);}
   @media (max-width:880px){ .quiz-always{right:24px;} }
@@ -751,7 +750,7 @@
     text-decoration:none;
     border-bottom:1px solid var(--line);
     padding-bottom:4px;
-    transition:color .2s ease, border-color .2s ease;
+    transition:color .2s var(--ease-out), border-color .2s var(--ease-out);
   }
   .quiz-secondary:hover{
     color:var(--text);
@@ -807,7 +806,7 @@
     align-items:center;
     justify-content:center;
     cursor:pointer;
-    transition:border-color .2s ease, color .2s ease;
+    transition:border-color .2s var(--ease-out), color .2s var(--ease-out);
   }
   .back-icon-btn:hover{
     border-color:var(--accent-soft);
@@ -828,7 +827,7 @@
     letter-spacing:.14em;
     
     font-weight:600;
-    transition:background .2s ease, transform .2s ease;
+    transition:background .2s var(--ease-out), transform .2s var(--ease-out);
   }
   .primary-cta:hover{
     background:var(--accent-glow);
@@ -837,7 +836,7 @@
   .primary-cta svg{width:14px;height:14px;}
 
   /* ---------- scene visuals: shared ---------- */
-  .pulse{animation:pulseFade 2.6s ease-in-out infinite;}
+  .pulse{animation:pulseFade 2.6s var(--ease-breath) infinite;}
   @keyframes pulseFade{
     0%,100%{opacity:.25;}
     50%{opacity:1;}
@@ -849,7 +848,7 @@
     to{stroke-dashoffset:-240;}
   }
   .glow-breathe{
-    animation:glowBreathe 3.2s ease-in-out infinite;
+    animation:glowBreathe 3.2s var(--ease-breath) infinite;
   }
   @keyframes glowBreathe{
     0%,100%{opacity:.55;r:5;}
@@ -934,9 +933,9 @@
     90%{opacity:0;transform:scale(.85);}
     94%,100%{opacity:0;transform:scale(.8);}
   }
-  .pill-ping{animation:pillPing 1.9s ease-in-out infinite;}
+  .pill-ping{animation:pillPing 1.9s var(--ease-breath) infinite;}
   @keyframes pillPing{0%{transform:scale(.4);opacity:.6;} 100%{transform:scale(2.4);opacity:0;}}
-  .s2bolt{animation:boltFlicker var(--t-pulse) ease-in-out infinite;}
+  .s2bolt{animation:boltFlicker var(--t-pulse) var(--ease-breath) infinite;}
   @keyframes boltFlicker{
     0%{opacity:.45;}
     6%{opacity:.9;}
@@ -1252,7 +1251,7 @@
      that, around the node and the nerves, showing inflammation
      buildup." A slow ambient breathe, not a staged sequence -- this
      scene depicts a held collapsed state, not a beat-by-beat build. */
-  .s5heat{animation:s5HeatPulse 3.6s ease-in-out infinite;}
+  .s5heat{animation:s5HeatPulse 3.6s var(--ease-breath) infinite;}
   @keyframes s5HeatPulse{0%,100%{opacity:.55;} 50%{opacity:1;}}
   /* scene 5's peripheral background, direct instruction: "the cycling
      house business family." Three real shapes already drawn for scene
@@ -1529,7 +1528,6 @@
  --accent:#7EB8D4; --on-accent:#0B1418;
  --sans:'Inter','Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif;
  --r:16px; --r-s:11px; --r-xs:8px;
- --ease:cubic-bezier(.2,.8,.2,1);
  --t-tap:.2s; --t-ui:.28s; --t-settle:.55s;
  color-scheme: dark;
 }
@@ -1613,7 +1611,6 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
     atuned/docs/bibles/ANIMATION_BIBLE.md -- one universal easing
     curve and the real named duration scale, matched by job (the
     bible's own "Use" column), not invented here. */
- --ease:cubic-bezier(.2,.8,.2,1);
  /* the house's own named curves, read out of MOB's atuned_src. The saboteur
     marks reference these; without them the whole animation shorthand is
     invalid and every mark silently renders still, which is exactly what

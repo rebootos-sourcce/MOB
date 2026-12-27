@@ -318,7 +318,6 @@
     /* motion, same real canonical system as the quiz:
        atuned/docs/bibles/ANIMATION_BIBLE.md, one universal easing curve
        and the real named duration scale, not invented here. */
-    --ease:cubic-bezier(.2,.8,.2,1);
     --t-settle:.55s; --t-pulse:2.4s; --t-sheen:3.4s; --t-build:24s;
     --t-s3bolt:4.5s; --t-s3loc:40.5s;
     --t-s4:20s;
@@ -343,7 +342,6 @@ html,body{
  --accent:#7EB8D4; --on-accent:#0B1418;
  --sans:'Inter','Inter Tight',system-ui,-apple-system,'Segoe UI',sans-serif;
  --r:16px; --r-s:11px; --r-xs:8px;
- --ease:cubic-bezier(.2,.8,.2,1);
  --t-tap:.2s; --t-ui:.28s; --t-settle:.55s;
  color-scheme: dark;
 }
@@ -373,7 +371,6 @@ a{color:inherit}
     atuned/docs/bibles/ANIMATION_BIBLE.md -- one universal easing
     curve and the real named duration scale, matched by job (the
     bible's own "Use" column), not invented here. */
- --ease:cubic-bezier(.2,.8,.2,1);
  /* the house's own named curves, read out of MOB's atuned_src. The saboteur
     marks reference these; without them the whole animation shorthand is
     invalid and every mark silently renders still, which is exactly what
@@ -570,7 +567,15 @@ body{font-weight:450}
 /* the tallest question's height, so the two buttons under it hold still too */
 .qz3-q{min-height:150px}
 }
-#qz3-account{animation:qz3In .22s cubic-bezier(.22,1,.36,1)}
+/* THE CLIP, ONE LINE DOWN THE MIDDLE, 27 December, his words: "I like
+   symmetry". The clip, the words in it and each button share the page's center
+   line, with the same space above as below. */
+#qz3-show:not([hidden]){position:fixed;inset:0;min-height:0;box-sizing:border-box;justify-content:center;align-items:center;gap:24px;padding:12px 24px}
+#qz3-show .qz3-ctl{display:flex;flex-direction:column;align-items:center;gap:12px}
+/* four round corners: its caption strip is white on a white page, so a hair
+   line draws the edge */
+#qz3-showbox video,#qz3-showbox img{border-radius:12px;box-shadow:0 0 0 1px var(--edge-2)}
+#qz3-account{animation:qz3In .22s var(--ease-out)}
 @keyframes qz3In{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#qz3-account{animation:none}}
 /* the front page hands over to the quiz rather than cutting to it */
@@ -3176,6 +3181,7 @@ const QZ_FIXED = {
 OPEN: 'I\'m SeaQ. I\'ll ask, you give me a number. Say it or press it.',
 OPEN_WHY: 'About five minutes.',
 MIC: 'If you speak, your browser may send the sound to the company that makes it. We keep only your number.',
+MIC_EARS: 'If you speak, your voice goes through our server to ElevenLabs, which turns it into text. Your browser\'s maker may hear it too. We keep only your number.',
 MIC_NO: 'Press your number.',
 ASK_TWO: 'I heard two numbers. Which one?',
 ASK_RANGE: 'Zero to ten.',

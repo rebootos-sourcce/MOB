@@ -407,6 +407,7 @@ function rit9SumHtml(P){
   +rvTip(P.nm,'Everything for '+P.nm+': its days, its timer, and stopping it.')+'>'+esc(P.nm)+'</button></h4></div>'+(P.line?'<p class="r9-sl">'+esc(P.line)+'</p>':'')
   +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)+rit9KvHtml('Status',P.shut)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
+  +(P.t==='plan'&&P.p.jr&&P.live?'<button type="button" class="btn pri r9-refine" data-act="r9-jr" data-id="'+esc(P.p.id)+'">'+esc('Play '+(medJrName(P.p.jr)||'the journey'))+'</button>':'')
   +(P.t==='plan'&&P.p.steps.indexOf('refine')>=0?'<button type="button" class="btn pri r9-refine" data-act="r9-refine">Answer three</button>':'')
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
 /* EVERYTHING ELSE A RITUAL HAD IS ONE PRESS AWAY, NOT CUT. The comp's
@@ -474,7 +475,7 @@ function rit9PopOpen(o){
     empty New ritual names the practice called for, in its kind, and a person
     picks the days and adds it, or types another */
  if(!o.nm&&!o.kind&&!o.edit){var c0=ritRead().c.called; if(c0){o.nm=c0.nm; o.kind=rit9KindOfStep(c0.k);}}
- RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null};
+ RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null, jr:o.jr||''};
  rit9PopPaint(); var f=document.getElementById('ritname'); if(f)f.focus();}
 function rit9PopShut(){
  RIT9.pop=null; rit9PopPaint();
@@ -487,7 +488,8 @@ function rit9PopShut(){
 function rit9PopRead(){
  var P=RIT9.pop; if(!P)return;
  var v=function(id){var e=document.getElementById(id); return e?e.value:'';};
- P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');}
+ P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');
+ if(document.getElementById('ritjr'))P.jr=v('ritjr');}
 function rit9PopHtml(st){
  var P=RIT9.pop, fit=rit9Fit(st);
  var kinds=RIT_KINDS.filter(function(K){return K.k!=='msr';}).map(function(K){
@@ -511,6 +513,9 @@ function rit9PopHtml(st){
      what is being added. Its press is affirmui.js's own, below. */
   +(aff&&typeof affDoorHtml==='function'?affDoorHtml('ritual'):'')+'</div></div>'
   +'<datalist id="ritlib">'+list+'</datalist>'
+  /* which journey, shown only while the practice is the listening one */
+  +(rit9Listens(P)?'<label class="r9-f"><span class="r9-leg">Journey</span><select id="ritjr"><option value="">None</option>'
+    +medJrList().map(function(j){return '<option value="'+esc(j[0])+'"'+(P.jr===j[0]?' selected':'')+'>'+esc(j[1])+'</option>';}).join('')+'</select></label>':'')
   +'<div class="r9-f"><span class="r9-leg">Kind</span><div class="r9-chips" role="group" aria-label="Kind">'+kinds+'</div></div>'
   +'<div class="r9-f"><span class="r9-leg">Days</span><div class="r9-days" role="group" aria-label="Days">'+days+'</div></div>'
   +'<div class="r9-two"><label class="r9-f"><span class="r9-leg">Time</span><input type="time" id="ritat" value="'+esc(P.at)+'"></label>'
@@ -518,12 +523,16 @@ function rit9PopHtml(st){
   +'<label class="r9-f"><span class="r9-leg">Where</span><input type="text" id="ritwhere" maxlength="'+RIT_PLAN_MAX+'" placeholder="In bed, the car, the studio" value="'+esc(P.where)+'"'+(aff?' disabled':'')+'></label>'
   +'<div class="r9-pa"><button type="button" class="r9-ghost" data-act="r9-shut">Cancel</button>'
   +'<button type="button" class="r9-add" data-act="r9-add">'+ritIc(P.edit?'check':'plus')+'<span>'+(P.edit?'Save':'Add to my week')+'</span></button></div></div></div>';}
+function rit9Listens(P){return P.kind!=='aff'&&String(P.nm||'').trim().toLowerCase()===ritPr('listen').nm.toLowerCase();}
 function rit9PopPaint(){
  var h=document.getElementById('rit9pop');
  if(!RIT9.pop){if(h)h.remove(); return;}
  if(!h){h=document.createElement('div'); h.id='rit9pop'; document.body.appendChild(h);
   h.addEventListener('click',rit9PopClick);}
- h.innerHTML=rit9PopHtml(ritRead());}
+ h.innerHTML=rit9PopHtml(ritRead());
+ /* a name typed or picked opens or shuts the Journey field */
+ var n=document.getElementById('ritname');
+ if(n)n.addEventListener('change',function(){rit9PopRead(); if(!!document.getElementById('ritjr')!==rit9Listens(RIT9.pop))rit9PopPaint();});}
 function rit9PopClick(ev){
  var b=ev.target.closest&&ev.target.closest('[data-act]'); if(!b)return;
  var a=b.getAttribute('data-act'), id=b.getAttribute('data-id'), P=RIT9.pop; if(!P)return;
@@ -572,7 +581,7 @@ function rit9Add(){
  if(P.edit)return rit9SaveEdit(P,p,on,tm);
  var S=ritWhenSpan(W,today), seat=st.r.unread?'':st.c.band;
  var ok=ritStartPlan({steps:[p.k], band:seat, track:p.track, tags:seat?[seat]:null, at:W.at||null, tm:tm||null,
-  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true, rel:P.rel},
+  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true, rel:P.rel, jr:p.k==='listen'?P.jr:''},
   'Added. '+p.nm+', '+ritWhenSay(W,S.from,today)+'.');
  if(ok)RIT9.pick='k:'+p.k;
  return ok;}
@@ -587,12 +596,13 @@ function rit9EditOpen(id){
  var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return;
  var pr=ritPr(p.steps[0])||{};
  rit9PopOpen({edit:id, kind:rit9KindOfStep(p.steps[0]), nm:pr.nm||'', on:p.on?p.on.slice():[0,1,2,3,4,5,6],
-  at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||''});}
+  at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||'', jr:p.jr||''});}
 function rit9SaveEdit(P,pr,on,tm){
  var id=P.edit, today=ritToday0(), steps=[pr.k];
  return ritWrite(function(plans){
   var p=plans.filter(function(x){return x.id===id;})[0]; if(!p)throw new Error('gone');
   var e=ritEntryFor(p,today);
+  if(pr.k==='listen'&&P.jr)p.jr=P.jr; else delete p.jr;
   p.steps=steps; p.on=on; p.at=P.at||null; p.tm=tm||null; p.where=String(P.where||'').trim();
   if(e&&!ritIsDone(e.x)){e.x.steps=steps; e.x.min=ritMin(steps); e.x.where=p.where;}
   return plans;},'Saved. '+pr.nm+'.');}
@@ -659,6 +669,7 @@ function rit9Click(ev){
   case 'r9-bank': {var bx=(RIT.sug||[])[+id]; if(bx)ritBankOpen({t:'sug', x:bx}); return;}
   case 'r9-open': rit9Open(); return;
   case 'r9-refine': rqRitual(); return;
+  case 'r9-jr': medFromRitual(id); return;
   case 'r9-sugadd': {var sx=(RIT.sug||[])[+id]; if(!sx)return;
    if(ritBankAdd(sx,ritWhen0()))RIT9.pick='k:'+sx.k; ritRender(); return;}
   case 'r9-chal': {if(b.getAttribute('aria-pressed')==='true'){RIT9.pick=id; ritRender(); return;}
@@ -886,7 +897,7 @@ function rit9Css(){
   '.rit-from{margin:-6px 0 0;font-size:13px;color:#6F675F}',
   '.r9-f{display:flex;flex-direction:column;gap:6px;min-width:0}',
   '.r9-f>.r9-leg{margin:0;color:#6F675F}',
-  '.r9-f input{height:44px;box-sizing:border-box;padding:0 12px;border:1px solid #D3CFCA;border-radius:10px;background:#fff;color:#1B1714;font:inherit;font-size:14px;width:100%}',
+  '.r9-f input,.r9-f select{height:44px;box-sizing:border-box;padding:0 12px;border:1px solid #D3CFCA;border-radius:10px;background:#fff;color:#1B1714;font:inherit;font-size:14px;width:100%}',
   '.r9-nmr{display:flex;gap:8px;align-items:center}',
   '.r9-nmr .aff-door{flex:0 0 auto;min-height:44px}',
   '.r9-f input:disabled{background:#F4F2F0;color:#6F675F}',

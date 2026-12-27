@@ -2536,6 +2536,7 @@ const QZ_FIXED = {
 OPEN: 'I\'m SeaQ. I\'ll ask, you give me a number. Say it or press it.',
 OPEN_WHY: 'About five minutes.',
 MIC: 'If you speak, your browser may send the sound to the company that makes it. We keep only your number.',
+MIC_EARS: 'If you speak, your voice goes through our server to ElevenLabs, which turns it into text. Your browser\'s maker may hear it too. We keep only your number.',
 MIC_NO: 'Press your number.',
 ASK_TWO: 'I heard two numbers. Which one?',
 ASK_RANGE: 'Zero to ten.',
