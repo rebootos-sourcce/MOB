@@ -136,7 +136,9 @@ async function refuseCase(browser, file, payload) {
   await pg.goto('file://' + file + '?dev=1', { waitUntil: 'load' });
   await booted(pg);
   /* the first boot wrote the person's own blank record to the store, so a
-     refusal has real stored bytes to leave alone */
+     refusal has real stored bytes to leave alone. It lands a moment after the
+     start, once the second copy has been looked at (ui/keep.js, keepFirst) */
+  await pg.waitForFunction(() => !!localStorage.getItem('source.profiles'), null, { timeout: 30000 });
   const before = await appState(pg);
   const r = await openLink(pg, withPayload(file, payload, true));
   r.before = before;
@@ -339,6 +341,7 @@ require('./net.js').guardBrowser(browser);
     await cx2.addInitScript(() => { delete window.DecompressionStream; });
     const pg2 = await cx2.newPage();
     await pg2.goto('file://' + SRC + '?dev=1', { waitUntil: 'load' }); await booted(pg2);
+    await pg2.waitForFunction(() => !!localStorage.getItem('source.profiles'), null, { timeout: 30000 });
     const before = await appState(pg2);
     const r = await openLink(pg2, withPayload(SRC, payload, true));
     const ln = r.line || {};
