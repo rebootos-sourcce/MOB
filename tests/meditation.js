@@ -156,9 +156,8 @@ const RENDER = async a => {
       ok(r.small.length === 0, W + ' ' + nm + ' buttons too small: ' + r.small.slice(0, 3));
       ok(r.wide <= 1, W + ' ' + nm + ' does not run off sideways: ' + r.wide);
     };
-    ok(await p.evaluate(() => document.querySelectorAll('#jrny .med-card').length) === 10, W + ' ten ready journeys');
-    await p.waitForTimeout(900);
-    ok(await p.evaluate(() => [...document.querySelectorAll('#jrny .med-art')].every(c => c.getContext('2d').getImageData(c.width / 2 | 0, c.height / 2 | 0, 1, 1).data[3] > 0)), W + ' every card has its picture');
+    for (const fam of ['life', 'day']) { await press('#jrny [data-med=fam][data-arg=' + fam + ']'); ok(await p.evaluate(() => document.querySelectorAll('#jrny .med-card').length) === 6, W + ' six ready journeys in your ' + fam); await p.waitForTimeout(900);
+      ok(await p.evaluate(() => [...document.querySelectorAll('#jrny .med-art')].every(c => c.getContext('2d').getImageData(c.width / 2 | 0, c.height / 2 | 0, 1, 1).data[3] > 0)), W + ' every card has its picture, ' + fam); }
     await clean('home');
     await press('#jrny [data-med=len][data-arg="5"]');
     await press('#jrny [data-med=ready][data-arg=interview]');

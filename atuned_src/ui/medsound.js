@@ -98,6 +98,16 @@ function medRamp(param,pts,from,at,fn){
  pts.forEach(function(p){if(p[0]>from)param.linearRampToValueAtTime(fn(p[1]),at+p[0]-from);});}
 function medHrtf(ac){var p=ac.createPanner();p.panningModel='HRTF';p.distanceModel='inverse';p.refDistance=1;p.rolloffFactor=0;return p;}
 
+/* TUNING IN, his choice of 27 December: every note finds its station like a
+   radio, at the start and again where a chapter brings a new note. Both ears
+   are bent by the same cents, so the beat between them rides along. The hunt
+   closes in on each pass, a little hiss fades with it, both under the music
+   and never alone. */
+function medHunt(secs,cents){
+ var n=48, c=new Float32Array(n);
+ for(var i=0;i<n;i++){var p=i/(n-1); c[i]=cents*Math.pow(1-p,1.7)*Math.sin(p*secs*.86+.6);}
+ c[n-1]=0; return c;}
+
 /* BUILD the journey from second o.from into dest, at sound card second o.at.
    o: {spk, surround, layer (MED_LAYERS key), only ('tone' or 'music', for
    the gate), rise (seconds to come up)} */
@@ -114,10 +124,13 @@ function medGraph(ac,dest,plan,o){
  out.gain.linearRampToValueAtTime(0,Math.max(at+up+.01,when(sec)));
  var level=gain(1,out);
  medRamp(level.gain,medCurve(plan,function(c){return c.db;}),from,at,function(db){return Math.pow(10,(db+3)/20);});
+ /* what steps back under a spoken line: the music and the recordings dip,
+    the two notes do not */
+ var bedAll=gain(1,level);
  var tone=gain(o.only==='music'?0:MED_TONE_G,level);
  var music=gain(o.only==='tone'?0:MED_MUSIC_G,null);
  var soft=ac.createBiquadFilter();soft.type='lowpass';soft.frequency.value=3600;nodes.push(soft);
- music.connect(soft);soft.connect(level);
+ music.connect(soft);soft.connect(bedAll);
  var orbits=[];
  function orbit(to,period,phase,radius){
   var p=medHrtf(ac);p.connect(to);nodes.push(p);
@@ -144,13 +157,24 @@ function medGraph(ac,dest,plan,o){
   if(depth)depth.connect(swell.gain);
   var ng=gain(0,tone); swell.connect(ng);
   medRamp(ng.gain,medCurve(plan,function(c){return c.notes.indexOf(s)<0?0:1/Math.sqrt(c.notes.length);}),from,at,function(v){return v;});
+  plan.ch.forEach(function(c,i){
+   if(c.notes.indexOf(s)<0||(i&&plan.ch[i-1].notes.indexOf(s)>=0)||c.t0<from-.5)return;
+   var secs=i?8:22, t0=Math.max(at,when(c.t0)), curve=medHunt(secs,i?40:96);
+   [l,r].forEach(function(n){n.detune.setValueCurveAtTime(curve,t0,secs);});});
   l.start(at); r.start(at); srcs.push(l,r);});
+ /* the hiss of the hunt, only where there is music over it */
+ if(!o.only&&from<.5){
+  var rnd=medRng(23), hiss=medSample(ac,'hiss',2,function(d,sr,n){for(var i=0;i<n;i++)d[i]=rnd()*2-1;});
+  var z=ac.createBufferSource(), q=ac.createBiquadFilter(), v=ac.createGain();
+  z.buffer=hiss; z.loop=true; q.type='bandpass'; q.frequency.value=1100; q.Q.value=.6;
+  v.gain.setValueAtTime(.012,at); v.gain.linearRampToValueAtTime(0,at+20);
+  z.connect(q); q.connect(v); v.connect(level); z.start(at); z.stop(at+20.1); srcs.push(z); nodes.push(q,v);}
 
  /* THE RECORDING a person laid under it */
  var lay=null, owl=null;
  MED_LAYERS.forEach(function(x){if(x.k&&x.k===o.layer)lay=x;});
  if(lay&&o.only!=='tone'){
-  var bed=gain(MED_LAYER_G,level), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
+  var bed=gain(MED_LAYER_G,bedAll), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
   if(bufs.length&&lay.k==='owl')owl={bufs:bufs,bus:bed,next:Math.ceil(from/14)*14+3,i:0};
   else if(bufs.length){
    var loop=medLoopBuf(ac,bufs[0]);
@@ -195,7 +219,8 @@ function medGraph(ac,dest,plan,o){
   play(medDrum(ac,'snare'),t0+B+.014,.17,music); play(medDrum(ac,'snare'),t0+3*B+.014,.17,music);
   for(var q=0;q<8;q++)play(medDrum(ac,'hat'),t0+Math.floor(q/2)*B+(q%2)*.58*B,q%2?.07:.047,music);}
 
- return {plan:plan, out:out, at:at, from:from, surround:surround,
+ return {plan:plan, out:out, at:at, from:from, surround:surround, voice:out, srcs:srcs,
+  dip:function(secs){var t=ac.currentTime, p=bedAll.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(.45,t+.4); p.setValueAtTime(.45,t+.4+secs); p.linearRampToValueAtTime(1,t+1.6+secs);},
   /* book everything that starts before journey second T */
   pump:function(T){
    T=Math.min(T,sec);
@@ -237,8 +262,23 @@ function medSpkSet(on){var ok=sndSpkSet(on); medRebuild(); if(typeof MEDT!=='und
 function medRoundSet(on){var r=devSet('medflat',!on); medRebuild(); return r.ok;}
 function medVoiceOn(){
  try{return relVoiceCan()&&relAudioPrefs().voice!==false&&devGet('medquiet')!==true;}catch(e){return false;}}
-/* the short guide lines go through the app's own voice; with the voice off
-   the symbols on screen carry it alone */
+/* A CHAPTER'S ONE LINE, the slot for it. His ruling, 27 December: SeaQ says
+   one line at the start of each chapter and then stays quiet, with the music
+   dipped under it, and no line is recorded or bought until he says so. So a
+   journey asks the server's voice for nothing: it plays a recording named
+   here by chapter (a file in sound/, without .mp3), and a chapter with none
+   is silent. */
+var MED_LINES={};
+function medLine(c){
+ var f=MED_LINES[c.k==='place'?'place'+c.seat:c.k];
+ if(!f||!medVoiceOn()||!MEDP.g)return;
+ var g=MEDP.g, ac=MEDP.ac;
+ medClip(ac,f).then(function(b){
+  if(MEDP.g!==g||MEDP.paused)return;
+  var n=ac.createBufferSource(); n.buffer=b; n.connect(g.voice); g.dip(b.duration); n.start(); g.srcs.push(n);},
+  function(){});}
+/* the guide in the app's own voice, for what is asked of a person outside a
+   journey; with the voice off the symbols on screen carry it alone */
 function medSay(text){
  if(!text||!medVoiceOn())return false;
  return speakStudio(text,1,undefined,null,function(){});}
@@ -281,7 +321,7 @@ function medTick(){
  var p=medPos();
  MEDP.g.pump(p+(document.hidden?40:8));
  var i=medAtChapter(MEDP.plan,p);
- if(i!==MEDP.ch){MEDP.ch=i; var c=MEDP.plan.ch[i]; medSay(c.say||(c.k==='place'?BANDS[c.seat]+'.':''));}
+ if(i!==MEDP.ch){MEDP.ch=i; var c=MEDP.plan.ch[i]; medLine(c);}
  if(p>=MEDP.plan.sec-.05){medStop(); if(typeof medEnded==='function')medEnded(); return;}
  if(typeof medProgress==='function')medProgress();}
 function medPause(){

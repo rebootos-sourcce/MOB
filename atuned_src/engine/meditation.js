@@ -26,9 +26,11 @@ var MED_JOURNEYS=[
  {id:'work',      fam:'day', nm:'Work',      q:'Clarity',        art:'ch:st:SA', arc:'rise'},
  {id:'interview', fam:'day', nm:'Interview', q:'Grounded Fire',  art:'ch:st:CH', arc:'rise'},
  {id:'money',     fam:'life',nm:'Money',     q:'Free Flow',      art:'ch:st:FL', arc:'rise', seats:[0,2,3,1]},
- {id:'love',      fam:'life',nm:'Love',      q:'Compassion',     art:'ch:st:TR', arc:'rise', seats:[3,1,4,0]},
+ {id:'love',      fam:'life',nm:'Love',      q:'Compassion',     art:'ch:st:TR', arc:'rest', seats:[3,1,4,0]},
  {id:'confidence',fam:'life',nm:'Confidence',q:'Responsibility', art:'ch:st:PO', arc:'rise', seats:[2,0,4,5]},
- {id:'purpose',   fam:'life',nm:'Purpose',   q:'Duty',           art:'ch:st:AL', arc:'rise', seats:[5,6,2,3]}
+ {id:'purpose',   fam:'life',nm:'Purpose',   q:'Duty',           art:'ch:st:AL', arc:'rise', seats:[5,6,2,3]},
+ {id:'habits',    fam:'life',nm:'Habits',    q:'Transmutation',  art:'ch:st:RE', arc:'rise', seats:[1,0,2,3]},
+ {id:'speaking',  fam:'life',nm:'Speaking up',q:'Truth',         art:'ch:st:TU', arc:'rise', seats:[4,2,3,0]}
 ];
 function medDef(id){for(var i=0;i<MED_JOURNEYS.length;i++)if(MED_JOURNEYS[i].id===id)return MED_JOURNEYS[i];return null;}
 /* GUIDED MEDITATIONS, the frame only, his words: "We'll add some content for
@@ -160,7 +162,7 @@ function medCurveAt(pts,t){
 /* WHAT A PERSON SAID, read for the three questions, so none already answered
    is asked again. No model: plain words only. */
 var MED_HEARD={
- id:[['sleep',/sleep|insomnia|awake|bed\b|tired/],['anxious',/anxi|panic|nervous|worr|stress|bus\b/],['grief',/grie|loss|lost (my|our|a)|died|miss (him|her|them)/],['interview',/interview|hard talk|meeting with|presentation|speech/],['money',/money|rent|debt|pay\b|salary|afford|income|broke\b/],['love',/love|relationship|partner|marriage|dating|breakup/],['confidence',/confiden|doubt|not good enough|shy/],['purpose',/purpose|meaning|direction|what am i doing/],['work',/work|job|focus|concentrat|deadline|study/],['calm',/calm|relax|quiet|peace/]],
+ id:[['sleep',/sleep|insomnia|awake|bed\b|tired/],['anxious',/anxi|panic|nervous|worr|stress|bus\b/],['grief',/grie|loss|lost (my|our|a)|died|miss (him|her|them)/],['interview',/interview|hard talk|meeting with|presentation|speech/],['habits',/habit|smok|drink|scroll|addict|procrastinat/],['speaking',/speak up|speaking up|say no|voice|boundar|stand up for/],['money',/money|rent|debt|pay\b|salary|afford|income|broke\b/],['love',/love|relationship|partner|marriage|dating|breakup/],['confidence',/confiden|doubt|not good enough|shy/],['purpose',/purpose|meaning|direction|what am i doing/],['work',/work|job|focus|concentrat|deadline|study/],['calm',/calm|relax|quiet|peace/]],
  at:[['heavy',/heavy|drained|exhaust|low\b|sad\b/],['restless',/restless|racing|on edge|wired|can.?t stop|anxious/],['stuck',/stuck|frozen|same|nothing (moves|changes)/],['ready',/ready|excited|want|looking forward/]]
 };
 function medHear(text){

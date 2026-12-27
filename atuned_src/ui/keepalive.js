@@ -53,7 +53,7 @@ function kaLive(){
  }catch(e){}
  return false;}
 function kaTitle(){
- try{ if(typeof medLive==='function'&&medLive())return 'Atuned journey'; }catch(e){}
+ try{ if(typeof medLive==='function'&&medLive())return 'Atuned sound'; }catch(e){}
  try{ if(typeof RUN!=='undefined'&&RUN&&RUN.open&&RUN.phase==='run')return 'Atuned release'; }catch(e){}
  return 'Atuned listen';}
 function kaWake(){
