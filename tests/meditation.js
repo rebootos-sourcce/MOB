@@ -369,6 +369,25 @@ const RENDER = async a => {
       window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; setTab(TAB.STORY); render(); });
     await p.waitForFunction(() => !!document.querySelector('.sxp [data-sx=seeit]'), null, { timeout: 20000 }).catch(() => {});
     ok(await p.evaluate(() => /Heavy Pockets/.test((document.querySelector('.sxp') || {}).textContent || '')), W + ' the green panel names the adventure');
+    /* on a phone the whole panel and both answers, above the page bar, and the
+       page back where it was on Dismiss */
+    if (W < 500) for (const [w2, h2] of [[390, 844], [375, 667]]) {
+      await p.setViewportSize({ width: w2, height: h2 }); await p.evaluate(() => { sxDrop(); document.body.scrollTop = 0; if (CURP.secrets) CURP.secrets = []; UL.advAt = 0; sxSoon(); });
+      await p.waitForSelector('.sxp [data-sx=gone]', { state: 'attached', timeout: 20000 }); await p.waitForFunction(() => { const P = document.querySelector('.sxp'); return P && P.getBoundingClientRect().bottom <= document.getElementById('secbar').getBoundingClientRect().top; }, null, { timeout: 8000 }).catch(() => {});
+      const fit = await p.evaluate(() => { const P = document.querySelector('.sxp').getBoundingClientRect(), bar = document.getElementById('secbar').getBoundingClientRect(); return [Math.round(P.top), Math.round(P.bottom), Math.round(bar.top), document.body.scrollTop]; });
+      ok(fit[0] >= 0 && fit[1] <= fit[2], w2 + 'x' + h2 + ' the whole panel is in sight ' + fit);
+      await p.evaluate(() => document.querySelector('.sxp [data-sx=gone]').click()); await p.waitForTimeout(2500);
+      ok(await p.evaluate(() => document.body.scrollTop === 0 && !document.querySelector('.sxp')), w2 + 'x' + h2 + ' Dismiss puts the page back');
+      await p.evaluate(() => { sxDrop(); if (CURP.secrets) CURP.secrets = []; UL.advAt = 0; sxSoon(); });
+      await p.waitForSelector('.sxp [data-sx=seeit]', { state: 'attached', timeout: 20000 }); await p.waitForTimeout(800);
+      if (h2 === 667) { await p.evaluate(() => document.querySelector('.sxp [data-sx=seeit]').click()); await p.waitForTimeout(2000);
+        const c = await p.evaluate(() => { const r = document.querySelector('.med-adv').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), Math.round(document.getElementById('secbar').getBoundingClientRect().top)]; });
+        ok(c[0] >= 0 && c[1] <= c[2], w2 + 'x' + h2 + ' See it lands with the card in sight ' + c);
+        await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => { setTab(TAB.STORY); render(); sxDrop(); if (CURP.secrets) CURP.secrets = []; UL.advAt = 0; sxSoon(); });
+        await p.waitForSelector('.sxp [data-sx=seeit]', { state: 'attached', timeout: 20000 }); }
+      else await p.evaluate(() => { document.querySelector('.sxp [data-sx=gone]').click(); });
+      if (h2 === 844) await p.waitForTimeout(2500);
+    }
     if (process.env.SHOTS) { await p.waitForTimeout(6500); await p.screenshot({ path: process.env.SHOTS + '/panel-' + W + '.png' }); }
     await p.evaluate(() => document.querySelector('.sxp [data-sx=seeit]').click()); await p.waitForTimeout(1500);
     ok(await p.evaluate(() => S.tab === TAB.COMPASS && CONE.adv === 4 && !!secretRow(CURP, 'adv:4').a && !ulNext()), W + ' See it opens it, and the panel is kept as seen');
