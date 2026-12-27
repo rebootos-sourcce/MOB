@@ -1,8 +1,13 @@
-/* QUIZ V3 SLICE A3, THE TAP ONLY ROUND 1, 21 December. funnel/quiz.html?quiz=3
-   asks the 42 items of engine/data/quizcq.js on a two row 0 to 10 control, one
-   line at a time and the page without that query is untouched. Held here:
+/* THE QUIZ, SPOKEN. funnel/quiz.html asks the 42 items of engine/data/quizcq.js.
+   It is the only quiz since 27 December: the 59 statement one is archived
+   (archive/quiz-59/). Held here:
 
-     dark       no query: the old intro stands, the v3 pane is hidden, no QZ3
+     front      every address of the page opens it (none, ?quiz=3, any other),
+                and a half finished old quiz in this browser starts it clean,
+                with the old answers and a waiting old record left where they are
+     door       the finished record waits in this browser for any door into the app
+     stuck      a line that never loads does not keep the microphone shut, and a
+                browser with no ears is told to press
      spoken     25 December: no plain row of numbers. A number said is shown and the
                 next comes by itself; no eight, go back, say it again, pause;
                 a number can be pressed too, round her (26 December);
@@ -25,28 +30,26 @@ const { chromium } = require('playwright');
 const path = require('path');
 const E = require(path.resolve(process.env.ENGINE || 'engine.js'));
 let P = 0, F = 0; const ok = (c, m) => { if (c) P++; else { F++; console.log('  FAIL  ' + m); } };
-const URL = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || path.join('funnel', 'quiz.html'));
 /* the built page, where ring.js lies beside it */
-const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.html');
+const DIST = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || 'funnel/dist/atuned-quiz.html');
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath() });
-  const open = async (q, w) => {
-    const ctx = await browser.newContext({ viewport: { width: w || 1200, height: 900 } });
-    const page = await ctx.newPage(); page.net = []; page.errs = [];
-    page.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) page.net.push(r.url()); });
-    page.on('pageerror', e => page.errs.push(String(e)));
-    await page.goto(URL + (q || ''), { waitUntil: 'load' });
-    page.ctx = ctx; return page;
-  };
   const names = E.QZ_ITEMS.map(i => i.nm);
   const lineOf = (i) => { const o = []; const k = { L: 0, A: 0, E: 0 }; E.QZ_ITEMS.forEach(it => { o.push({ it, lens: E.qzLens(it.kind, k[it.kind]++, 1) }); }); return o[E.qzAskOrder()[i]]; };
 
-  console.log('\n--- dark: no query, nothing changes ---');
-  { const p = await open('');
-    const s = await p.evaluate(() => ({ intro: getComputedStyle(document.getElementById('intro')).display, qz: document.getElementById('qz3').hidden, api: typeof window.QZ3 }));
-    ok(s.intro !== 'none' && s.qz === true && s.api === 'undefined', 'the default quiz keeps its intro and the v3 pane stays hidden: ' + JSON.stringify(s));
-    await p.ctx.close(); }
+  console.log('\n--- every address opens it, over a half finished old quiz ---');
+  for (const q of ['', '?quiz=3', '?quiz=2', '?quiz=old&from=x']) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { if (sessionStorage.getItem('pre')) return; sessionStorage.setItem('pre', '1');
+      localStorage.setItem('atuned_quiz_session_v2', JSON.stringify({ screen: 9, answers: [7, 7, 7], completed: false }));
+      localStorage.setItem('atuned_quiz_waiting_v1', 'an-old-record'); });
+    const p = await ctx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e)));
+    await p.goto(DIST + q, { waitUntil: 'load' });
+    const s = await p.evaluate(() => ({ api: typeof window.QZ3, on: window.QZ3 && window.QZ3.state.on, qz: document.getElementById('qz3').hidden, old: !!document.getElementById('intro') || !!document.getElementById('main'), line: document.getElementById('qz3-openline').textContent,
+      v2: !!localStorage.getItem('atuned_quiz_session_v2'), wait: localStorage.getItem('atuned_quiz_waiting_v1') }));
+    ok(s.api === 'object' && s.on === 'open' && !s.qz && !s.old && s.line === E.QZ_FIXED.OPEN && s.v2 && s.wait === 'an-old-record' && p.errs.length === 0, '"' + q + '" opens the spoken quiz from the start and leaves the old answers: ' + JSON.stringify([s, p.errs]));
+    await ctx.close(); }
 
   /* a stand in for the browser's recogniser: the page starts it, the test says
      things through it. refuse makes start() answer not-allowed. */
@@ -62,7 +65,7 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     const page = await ctx.newPage(); page.net = []; page.errs = [];
     page.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) page.net.push(r.url()); });
     page.on('pageerror', e => page.errs.push(String(e)));
-    await page.goto(DIST + '?quiz=3', { waitUntil: 'load' }); await page.waitForFunction(() => !!window.SrcFace, null, { timeout: 20000 }).catch(() => {}); page.ctx = ctx; return page; };
+    await page.goto(DIST, { waitUntil: 'load' }); await page.waitForFunction(() => !!window.SrcFace, null, { timeout: 20000 }).catch(() => {}); page.ctx = ctx; return page; };
   /* a show in the way is skipped, as a person would */
   const settled = async p => { for (;;) { const h = await p.waitForFunction(() => { const q = window.QZ3.state; return q.on === 'show' ? 'show' : q.on === 'end' || (q.on === 'ask' && !q.beating && !q.showing) ? 'ok' : false; }, null, { timeout: 20000 });
     if (await h.jsonValue() === 'ok') return; await p.click('#qz3-skip', { timeout: 2000 }).catch(() => {}); } };
@@ -76,8 +79,8 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
 
   console.log('\n--- spoken: the screen, the mic line, the number, the corrections ---');
   { const p = await ears();
-    const o = await p.evaluate(() => ({ intro: getComputedStyle(document.getElementById('intro')).display, open: document.getElementById('qz3-openline').textContent + ' ' + document.getElementById('qz3-openwhy').textContent, mic: document.getElementById('qz3-micline').textContent, starts: window.__ears.starts, stops: document.querySelectorAll('.qz3-stop').length }));
-    ok(o.intro === 'none' && /Say it or press it/.test(o.open) && o.open === E.QZ_FIXED.OPEN + ' ' + E.QZ_FIXED.OPEN_WHY && /About five minutes\./.test(o.open), 'the opening, and the old intro hidden: ' + o.open);
+    const o = await p.evaluate(() => ({ open: document.getElementById('qz3-openline').textContent + ' ' + document.getElementById('qz3-openwhy').textContent, mic: document.getElementById('qz3-micline').textContent, starts: window.__ears.starts, stops: document.querySelectorAll('.qz3-stop').length }));
+    ok(/Say it or press it/.test(o.open) && o.open === E.QZ_FIXED.OPEN + ' ' + E.QZ_FIXED.OPEN_WHY && /About five minutes\./.test(o.open), 'the opening: ' + o.open);
     ok(o.mic === E.QZ_FIXED.MIC && /browser/.test(o.mic) && o.starts === 0, 'the line about the browser stands before any microphone opens: ' + o.mic);
     await p.click('#qz3-ready'); await settled(p);
     let s = await now(p); const w0 = lineOf(0);
@@ -115,6 +118,14 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
     ok((await p.textContent('#qz3-openline')) === E.QZ_FIXED.OPEN_BACK, 'a reload picks up where it left off');
     ok(p.net.length === 0 && p.errs.length === 0, 'no request left the page and no page error: ' + JSON.stringify(p.net.concat(p.errs)));
     await p.ctx.close(); }
+
+  console.log('\n--- stuck: a line that never loads, and no ears ---');
+  { const p = await ears(); await p.evaluate(() => { window.Audio = function () { this.pause = () => {}; this.play = () => new Promise(() => {}); }; });
+    await p.click('#qz3-ready');
+    const heard = await p.waitForFunction(() => !!window.__ears.live, null, { timeout: 15000 }).then(() => true, () => false);
+    ok(heard && p.errs.length === 0, 'her line never loads and the microphone still opens'); await p.ctx.close();
+    const n = await ears({ none: true }); await n.click('#qz3-ready'); await settled(n);
+    ok((await n.textContent('#qz3-say')) === E.QZ_FIXED.MIC_NO, 'a browser with no speech tool is told to press: ' + await n.textContent('#qz3-say')); await n.ctx.close(); }
 
   console.log('\n--- no microphone ---');
   for (const [nm, o] of [['refused', { refuse: true, w: 390 }], ['missing', { none: true, w: 390 }]]) {
@@ -173,6 +184,7 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
 
   console.log('\n--- a full walk of 42, readings, the end ---');
   { const p = await ears({ w: 390 });
+    await p.evaluate(() => localStorage.setItem('atuned_quiz_waiting_v1', 'an-old-record'));
     const seen = { text: [], beats: [] };
     await p.click('#qz3-ready');
     /* every frame of the walk: which names are on screen, and under what */
@@ -210,6 +222,9 @@ const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.
       const href = await p.getAttribute('#qz3-account', 'href');
       const hash = href.split('#r=')[1];
       ok(!!hash, 'the button carries the record in the address');
+      const kept = await p.evaluate(() => [localStorage.getItem('atuned_quiz_waiting_v1'), localStorage.getItem('atuned_quiz_waiting_old_v1')]);
+      ok(kept[0] === hash, 'and the same record waits in this browser, for any door into the app');
+      ok(kept[1] === 'an-old-record', 'a record that was already waiting is set aside, not written over: ' + kept[1]);
       const bytes = E.linkUnwrap(hash), rec = JSON.parse(require('zlib').gunzipSync(Buffer.from(bytes)).toString('utf8'));
       const vr2 = E.validateProfile(rec);
       ok(vr2.ok && vr2.profile.intake.reads.length === 42, 'the record in the link passes the boundary with 42 readings: ' + JSON.stringify(vr2.errs));

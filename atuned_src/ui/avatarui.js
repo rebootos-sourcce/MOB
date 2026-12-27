@@ -2369,7 +2369,27 @@ var AV_CSS=[
  '.avp-say{margin:0;font-size:14px;color:var(--mid)}',
  '.avp-say b{color:var(--ink);font-weight:600;margin-right:4px}',
  '@media (max-width:1100px){.avp{height:auto}.avp-art{height:auto}.avp-fig{height:auto;max-width:520px}}',
- '@media (max-width:600px){.avi{justify-content:flex-start}.avi-ed{grid-template-columns:minmax(0,1fr)}.avp-sl{font-size:17px}.avp-vl{font-size:16px}}'].join('\n');
+ '@media (max-width:600px){.avi{justify-content:flex-start}.avi-ed{grid-template-columns:minmax(0,1fr)}.avp-sl{font-size:17px}.avp-vl{font-size:16px}}',
+ '#avbody .avp{display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;height:100%;padding:24px 0;box-sizing:border-box;text-align:center}',
+ '#avbody .avp-art{flex:1 1 0;min-height:0;width:100%;height:auto;padding:0}#avbody .avp-fig{max-height:600px}',
+ '#avbody .avp-disc{fill:#07080c}#avbody .avp-tick{stroke:#fff;stroke-opacity:.22;stroke-width:1.5}',
+ '#avbody .avp-trk{stroke:#fff;opacity:.14;stroke-width:22}#avbody .avp-side.on .avp-trk,#avbody .avp-side:focus-visible .avp-trk{stroke:#fff;opacity:.34;stroke-width:26}',
+ '#avbody .avp-tk{fill:none;stroke:#8d95a8;stroke-width:2;stroke-dasharray:none}#avbody .avp-tk.lit{fill:#fff;stroke:#fff}',
+ '#avbody .avp-sl{font-size:23px;fill:#dfe4ee}#avbody .avp-side.on .avp-sl{fill:#fff}',
+ '#avbody .avp-tri{fill:color-mix(in srgb,var(--c) 16%,transparent);stroke:color-mix(in srgb,var(--c) 78%,#fff);stroke-width:3}',
+ '#avbody .avp-cn{fill:#07080c;stroke:#aab2c4;stroke-width:2;stroke-dasharray:none}#avbody .avp-cn.lit{fill:var(--c);stroke:#fff}',
+ '#avbody .avp-cl{font:600 27px var(--sans);fill:#fff;pointer-events:none}#avbody .avp-vl{font-size:19px;fill:#fff;pointer-events:none}#avbody .avp-fz{pointer-events:none;opacity:.55}#avbody .avp-fz.full{opacity:1}',
+ '#avbody .avp-tri{stroke-dasharray:1;animation:avpDraw 1.1s var(--m-ease-open) backwards}#avbody .avp-dn{animation-delay:.25s}@keyframes avpDraw{from{stroke-dashoffset:1}}',
+ '@media (prefers-reduced-motion:reduce){#avbody .avp-tri{animation:none}}body.quiet #avbody .avp-tri{animation:none}',
+ 'body.tab-intake .stage:has(#avbody .avp){background:var(--bg,#fff)!important}','#avbody .avp-tri.on{stroke-width:6;fill:color-mix(in srgb,var(--c) 34%,transparent)}#avbody .avp-cg.on .avp-cn{stroke:#fff;stroke-width:5}','.avp-nm{margin:0;font-size:24px;font-weight:600}.avr-bnd .avp-h span,.avr-bnd .avp-say{display:none}',
+ '.avp-one{margin:0;font-size:16px;color:var(--mid)}',
+ '.avp-go{flex:0 0 auto;width:min(326px,100%);height:52px;border-radius:999px;border:0;background:var(--ink);color:var(--bg,#fff);font:600 16px var(--sans);cursor:pointer}',
+ '#avpsheet{position:fixed;inset:0;z-index:80;background:rgba(7,8,12,.55);display:flex;align-items:center;justify-content:center}',
+ '.avps{box-sizing:border-box;width:min(440px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;background:var(--bg,#fff);border-radius:28px;padding:32px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}',
+ '.avps h2{margin:0;font-size:24px}.avps p{margin:0;color:var(--mid);font-size:16px}.avps .avp-lines{display:flex;flex-direction:column;gap:16px;width:100%;margin:16px 0}',
+ '.avps .avp-in{box-sizing:border-box;width:100%;height:52px;border:1px solid var(--edge-2);border-radius:999px;background:transparent;color:var(--ink);font:16px var(--sans);padding:0 24px}',
+ '@media (max-width:600px){html body.tab-intake #avrail>.avr-bnd,html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays{display:none}#avbody .avp{gap:16px;padding:32px 16px;min-height:600px}#avbody .avp-art{flex:0 0 auto;height:358px}html body.tab-intake #iq:has(.avp){overflow:visible}}',
+].join('\n');
 function avCss(){
  if(document.getElementById('avs-css'))return;
  var s=document.createElement('style'); s.id='avs-css'; s.textContent=AV_CSS;
@@ -3547,74 +3567,76 @@ function avIdBind(host){
      no count      a facet's five marks are lit or not. Nothing prints a
                    number against thirty, the standing ruling.
    ============================================================ */
-var AVP_ORDER=['alone','partner','friends','coworkers','community','family'];
-var AVP_ANG={alone:-90, partner:-30, friends:30, coworkers:90, community:150, family:210};
+var AVP_ORDER=['alone','partner','friends','family','coworkers','community'];
+var AVP_ANG={alone:-90, partner:-30, friends:30, family:90, coworkers:150, community:210};
+/* the two names he reads differently from the stored keys */
+var AVP_NM={alone:'Self',coworkers:'Work'};
+function avpNm(k){return AVP_NM[k]||PUR_SIDE_SAY[k].nm;}
 function avpShort(t,n){t=String(t||''); return t.length>n?t.slice(0,n-1)+'…':t;}
 function avpFigure(pu,part){
- var cx=280, cy=262, R=204, crown=seatCol('Crown'), root=seatCol('Root');
- var pt=function(r,deg){var a=deg*Math.PI/180; return [cx+r*Math.cos(a), cy+r*Math.sin(a)];};
+ var C=280, crown=seatCol('Crown'), root=seatCol('Root');
+ var pt=function(r,d){var a=d*Math.PI/180; return [C+r*Math.cos(a), C+r*Math.sin(a)];};
  var f=function(n){return n.toFixed(1);};
- var arc=function(r,d0,d1){var a=pt(r,d0), b=pt(r,d1);
-  return 'M'+f(a[0])+' '+f(a[1])+'A'+r+' '+r+' 0 0 1 '+f(b[0])+' '+f(b[1]);};
- var s='<svg class="avp-fig" viewBox="0 0 560 524" role="group" aria-label="Your purpose map: two interlocking triangles, and the six sides of the boundary around them">';
- /* the boundary, six facets of five marks */
+ var arc=function(r,d0,d1){var a=pt(r,d0), b=pt(r,d1); return 'M'+f(a[0])+' '+f(a[1])+'A'+r+' '+r+' 0 0 1 '+f(b[0])+' '+f(b[1]);};
+ var s='<svg class="avp-fig" viewBox="0 0 560 560" role="group" aria-label="Your boundary: two triangles around your purpose, and six sides">'
+  +'<defs><radialGradient id="avpfz"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".45" stop-color="#cfd8ff" stop-opacity=".22"/><stop offset="1" stop-color="#cfd8ff" stop-opacity="0"/></radialGradient></defs>'
+  +'<circle cx="280" cy="280" r="278" class="avp-disc"/>';
+ for(var t=0;t<72;t++){var a=pt(268,t*5), b=pt(t%12?262:256,t*5); s+='<path class="avp-tick" d="M'+f(a[0])+' '+f(a[1])+'L'+f(b[0])+' '+f(b[1])+'"/>';}
  AVP_ORDER.forEach(function(k){
   var c=AVP_ANG[k], on=part==='s:'+k, lines=((pu.sides&&pu.sides[k])||[]).filter(function(x){return x&&String(x).trim();});
-  var say=PUR_SIDE_SAY[k];
   s+='<g class="avp-side'+(on?' on':'')+'" data-avside="'+k+'" data-avpart="s:'+k+'" role="button" tabindex="0" aria-pressed="'+on+'" '
-   +'aria-label="'+esc(say.nm+', '+say.say)+'">'
-   +'<path d="'+arc(R,c-27,c+27)+'" class="avp-hit"/>'
-   +'<path d="'+arc(R,c-26,c+26)+'" class="avp-trk"/>';
-  [-18,-9,0,9,18].forEach(function(o,i){var q=pt(R,c+o), lit=i<lines.length;
-   s+='<circle cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="6" class="avp-tk'+(lit?' lit':'')+'"/>';});
-  var lp=pt(R+26,c), anc=Math.abs(Math.cos(c*Math.PI/180))<0.2?'middle':(Math.cos(c*Math.PI/180)>0?'start':'end');
-  s+='<text x="'+f(lp[0])+'" y="'+f(lp[1]+5)+'" text-anchor="'+anc+'" class="avp-sl">'+esc(say.nm)+'</text></g>';});
- /* THE TWO TRIANGLES INTERLOCK, AVF-36, 11 December, the V14 review. They
-    stood apart, up's base at 240 and down's at 284, the gap of limbo his
-    round HS description drew, and the review read a six sided ring round two
-    loose triangles as a hexagon missing its star. Now they are one hexagram
-    on the ring's own centre: each a triangle on the circle of radius HX, up
-    at -90, 30 and 150 degrees and down at 90, 210 and 330, so the two cross
-    and the six corners stand where the ring's six sides point. The apexes
-    keep their places, 128 and 396, so the figure is the same height. What
-    each corner reads does not move: up is soul, apex then left then right,
-    down is ego, left then right then apex, as before. HX is the team's pick,
-    open to correction. */
- var HX=134, hx=Math.round(HX*Math.sqrt(3)/2), hy=HX/2;
- var up=[[cx,cy-HX],[cx-hx,cy+hy],[cx+hx,cy+hy]], dn=[[cx-hx,cy-hy],[cx+hx,cy-hy],[cx,cy+HX]];
- /* 22 DECEMBER, owner ruling: Avatar modes. Every part of the figure is a control: the up triangle, the down triangle,
-    each of the six corners and (above) each of the six sides, fourteen in all. The triangles are drawn first and the
-    corners over both, so a corner is always the nearer target. A selected part is drawn in its seat colour. */
- var UPN=['Spirit, value 1','Spirit, value 2','Spirit, value 3'], DNN=['Body, value 1','Body, value 2','Body, value 3'];
+   +'aria-label="'+esc(avpNm(k)+', '+PUR_SIDE_SAY[k].say)+'" data-tip-k="'+esc(avpNm(k))+'" data-tip="'+esc(PUR_SIDE_SAY[k].say.charAt(0).toUpperCase()+PUR_SIDE_SAY[k].say.slice(1))+'.">'
+   +'<path d="'+arc(228,c-27,c+27)+'" class="avp-hit"/><path d="'+arc(244,c-24,c+24)+'" class="avp-trk"/>';
+  [-16,-8,0,8,16].forEach(function(o,i){var q=pt(244,c+o); s+='<circle cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="7" class="avp-tk'+(i<lines.length?' lit':'')+'"/>';});
+  var lp=pt(172,c);
+  s+='<text x="'+f(lp[0])+'" y="'+f(lp[1]+9)+'" text-anchor="middle" class="avp-sl">'+esc(avpNm(k))+'</text></g>';});
+ var HX=112, hx=Math.round(HX*Math.sqrt(3)/2), hy=HX/2;
+ var up=[[C,C-HX],[C-hx,C+hy],[C+hx,C+hy]], dn=[[C-hx,C-hy],[C+hx,C-hy],[C,C+HX]];
+ var UPN=['Higher purpose, value 1','Higher purpose, value 2','Higher purpose, value 3'], DNN=['Ego\u2019s purpose, value 1','Ego\u2019s purpose, value 2','Ego\u2019s purpose, value 3'];
  var tri=function(P,col,key,cls,nm){var on=part===key;
-  return '<path d="M'+P.map(function(q){return q[0]+' '+q[1];}).join('L')+'Z" class="avp-tri '+cls+(on?' on':'')+'" style="--c:'+col+'" data-avpart="'+key+'" role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+nm+' triangle"/>';};
+  return '<path pathLength="1" d="M'+P.map(function(q){return q[0]+' '+q[1];}).join('L')+'Z" class="avp-tri '+cls+(on?' on':'')+'" style="--c:'+col+'" data-avpart="'+key+'" role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+nm+'" data-tip-k="'+nm+'" data-tip="'+(key==='up'?'The triangle that points up. What you are here for.':'The triangle that points down. What the ego wants.')+'"/>';};
  var cns=function(P,col,vals,pre,nms){var o='';
   P.forEach(function(q,i){var v=String(vals[i]||'').trim(), key=pre+i, on=part===key;
-   o+='<g class="avp-cg'+(on?' on':'')+'" data-avpart="'+key+'" role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+nms[i]+'" style="--c:'+col+'">'
-    +'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="20" class="avp-ch"/>'
-    +'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="8" class="avp-cn'+(v?' lit':'')+'"/></g>';});
+   o+='<g class="avp-cg'+(on?' on':'')+'" data-avpart="'+key+'" role="button" tabindex="0" aria-pressed="'+on+'" aria-label="'+nms[i]+'" data-tip="'+nms[i]+'" style="--c:'+col+'">'
+    +'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="22" class="avp-ch"/><circle cx="'+q[0]+'" cy="'+q[1]+'" r="8" class="avp-cn'+(v?' lit':'')+'"/></g>';});
   return o;};
- s+=tri(up,crown,'up','avp-up','Spirit')+tri(dn,root,'dn','avp-dn','Body')+cns(up,crown,pu.soul||[],'cu',UPN)+cns(dn,root,pu.ego||[],'cd',DNN);
- /* the values at their corners, short on the figure and whole in the fields */
- var lab=function(q,v,anc,dy,col,n){v=String(v||'').trim(); if(!v)return '';
-  return '<text x="'+q[0]+'" y="'+(q[1]+dy)+'" text-anchor="'+anc+'" class="avp-vl" style="--c:'+col+'">'+esc(avpShort(v,n||(anc==='middle'?20:13)))+'</text>';};
+ s+='<circle cx="280" cy="280" r="86" fill="url(#avpfz)" class="avp-fz'+(purposeReady(pu)?' full':'')+'"/>';
+ s+=tri(up,crown,'up','avp-up','Higher purpose')+tri(dn,root,'dn','avp-dn','Ego\u2019s purpose')+cns(up,crown,pu.soul||[],'cu',UPN)+cns(dn,root,pu.ego||[],'cd',DNN);
+ var lab=function(q,v,dy){v=String(v||'').trim(); return v?'<text x="'+q[0]+'" y="'+(q[1]+dy)+'" text-anchor="middle" class="avp-vl">'+esc(avpShort(v,11))+'</text>':'';};
  var su=pu.soul||[], eg=pu.ego||[];
- /* the four side corners are labelled under or over the corner and not
-    beside it: out to the side, measured at 1600, a long value ran into the
-    ring's own marks, because the star's corners stand 36 further out than
-    the old bases did */
- s+=lab(up[0],su[0],'middle',-18,crown)+lab(up[1],su[1],'middle',26,crown,13)+lab(up[2],su[2],'middle',26,crown,13);
- s+=lab(dn[0],eg[0],'middle',-16,root,13)+lab(dn[1],eg[1],'middle',-16,root,13)+lab(dn[2],eg[2],'middle',28,root);
- var ready=purposeReady(pu);
- /* the two words inside the star's own hexagon, which runs 195 to 329, and
-    the ready line between them, shortened to the room the crossing leaves */
- s+='<text x="280" y="240" text-anchor="middle" class="avp-cl" style="--c:'+crown+'">Spirit</text>'
-  +'<text x="280" y="296" text-anchor="middle" class="avp-cl" style="--c:'+root+'">Body</text>';
- if(ready)s+='<path d="M280 248V282" class="avp-btw"/>';
- return s+'</svg>';}
+ /* the four side corners carry their words toward the middle: outward they ran into the side names, measured at 1440 on the
+    example, "money enough" lying across Partner and taking its press */
+ s+=lab(up[0],su[0],-18)+lab(up[1],su[1],-18)+lab(up[2],su[2],-18)+lab(dn[0],eg[0],32)+lab(dn[1],eg[1],32)+lab(dn[2],eg[2],34);
+ return s+'<text x="280" y="288" text-anchor="middle" class="avp-cl">Purpose</text></svg>';}
+/* ONE IDEA ON ITS OWN SHEET: a side's five terms, or one triangle's three words. The words came to the sheet because a phone
+   no longer draws the rail's fields under the figure, and without it the six values had nowhere left to be typed. The name
+   carries the meaning, so a phone reaches it by a tap on the name */
+function avpSheet(k){
+ var old=document.getElementById('avpsheet'); if(old)old.parentNode.removeChild(old);
+ if(!k)return;
+ var pu=(CURP&&CURP.purpose)||purposeBlank(), own=avOwn(), v=k==='soul'||k==='ego';
+ var nm=v?(k==='soul'?'Higher purpose':'Ego\u2019s purpose'):avpNm(k), L=(v?pu[k]:(pu.sides&&pu.sides[k]))||[];
+ var say=v?(k==='soul'?PUR_SOUL:PUR_EGO):PUR_SIDE_SAY[k].say.charAt(0).toUpperCase()+PUR_SIDE_SAY[k].say.slice(1)+'.';
+ var rd=v?purposeRead(pu):null;
+ var el=document.createElement('div'); el.id='avpsheet';
+ el.innerHTML='<div class="avps" role="dialog" aria-modal="true" aria-labelledby="avpsh" tabindex="-1"><h2 id="avpsh" tabindex="0" data-tip-k="'+esc(nm)+'" data-tip="'+esc(say)+'">'+esc(nm)+'</h2>'
+  +(own?'':'<p>A worked example. Nothing here is saved.</p>')
+  +'<div class="avp-lines">'+(v?[0,1,2]:[0,1,2,3,4]).map(function(i){
+    return '<input class="avp-in" '+(v?'data-avpv':'data-avpl')+'="'+k+'" data-i="'+i+'" data-avpk="'+(v?k+i:'s'+k+i)+'" maxlength="'+((v?PUR_VAL_MAX:PUR_LINE_MAX)-1)+'" value="'+esc(L[i]||'')+'" '
+     +'placeholder="'+(v?'Word '+(i+1):i?'Term '+(i+1):'Example: gym, one hour a day')+'" aria-label="'+esc(nm)+(v?', value ':', term ')+(i+1)+'"'+(own?'':' disabled')+'>';}).join('')+'</div>'
+  +(rd?'<p>'+esc(k==='soul'?rd.higher:rd.earthly)+'</p><p>'+esc(rd.between)+'</p>':'')
+  +'<button type="button" class="avp-go">Done</button></div>';
+ document.body.appendChild(el); avPurBind(el);
+ var done=function(){var a=document.activeElement; if(a&&el.contains(a))a.blur(); setTimeout(function(){avpSheet(null);},30);};
+ el.querySelector('.avp-go').onclick=done;
+ el.onclick=function(e){if(e.target===el)done();};
+ el.onkeydown=function(e){if(e.key==='Escape')done();};
+ el.querySelector('.avps').focus({preventScroll:true});}
 function avPurposeHTML(){
  var pu=(CURP&&CURP.purpose)||purposeBlank(), own=avOwn();
- return '<section class="avp"><div class="avp-art">'+avpFigure(pu,AV.bpart||null)+'</div></section>';}
+ return '<section class="avp"><div class="avp-art">'+avpFigure(pu,AV.bpart||null)+'</div>'
+  +'<h2 class="avp-nm">Your boundary</h2><p class="avp-one">A term is a rule you keep.</p>'
+  +'<button type="button" class="avp-go" onclick="avpSheet(this.getAttribute(\'data-avk\')||AV.side||AVP_ORDER[0])">Add a term</button></section>';}
 /* THE FIELDS ARE THE LEFT RAIL'S IN BOUNDARY MODE, 22 December, owner ruling: Avatar modes. The same markup and the same
    handlers as before, drawn with the figure and then moved into #avbnd (avBndMount), so nothing about saving changed. */
 function avPurColHTML(){
@@ -3624,25 +3646,25 @@ function avPurColHTML(){
  var vals=function(k,ph,col){
   return '<div class="avp-vals" style="--c:'+col+'">'+[0,1,2].map(function(i){
    return '<input class="avp-in" data-avpv="'+k+'" data-i="'+i+'" data-avpk="'+k+i+'" maxlength="'+(PUR_VAL_MAX-1)+'" '
-    +'value="'+esc((pu[k]&&pu[k][i])||'')+'" placeholder="'+esc(ph[i])+'" aria-label="'+(k==='soul'?'Spirit':'Body')+' value '+(i+1)+'"'+dis+'>';}).join('')
+    +'value="'+esc((pu[k]&&pu[k][i])||'')+'" placeholder="'+esc(ph[i])+'" aria-label="'+(k==='soul'?'Higher purpose':'Ego\u2019s purpose')+' value '+(i+1)+'"'+dis+'>';}).join('')
    +'</div>';};
  var rd=purposeRead(pu), say=PUR_SIDE_SAY[sel], lines=(pu.sides&&pu.sides[sel])||[];
  var h='<div class="avp-col">'
   +(own?'':'<p class="avp-note">A worked example. Nothing here is saved.</p>')
-  +'<div class="avp-blk" style="--c:'+seatCol('Crown')+'"><div class="avp-h"><b>Spirit</b><span>what moves you in the spirit</span></div>'
+  +'<div class="avp-blk" style="--c:'+seatCol('Crown')+'"><div class="avp-h"><b tabindex="0" data-tip="What moves you in the spirit.">Higher purpose</b><span>what moves you in the spirit</span></div>'
   +vals('soul',['freedom','knowledge','wisdom'],seatCol('Crown'))+'</div>'
-  +'<div class="avp-blk" style="--c:'+seatCol('Root')+'"><div class="avp-h"><b>Body</b><span>what drives you on the earth</span></div>'
+  +'<div class="avp-blk" style="--c:'+seatCol('Root')+'"><div class="avp-h"><b tabindex="0" data-tip="What drives you on the earth.">Ego\u2019s purpose</b><span>what drives you on the earth</span></div>'
   +vals('ego',['health','family','financial stability'],seatCol('Root'))+'</div>'
   +(rd?'<div class="avp-read"><p><span>In the spirit</span><b>'+esc(rd.higher)+'</b></p>'
     +'<p><span>On the earth</span><b>'+esc(rd.earthly)+'</b></p>'
     +'<p class="avp-btwl">'+esc(rd.between)+'</p></div>':'')
-  +'<div class="avp-blk avp-bd"><div class="avp-h"><b>Boundary</b><span>what is yours to protect, side by side</span></div>'
+  +'<div class="avp-blk avp-bd"><div class="avp-h"><b tabindex="0" data-tip="What is yours to protect, side by side.">Boundary</b><span>what is yours to protect, side by side</span></div>'
   +'<div class="avp-sides" role="group" aria-label="The six sides">'+AVP_ORDER.map(function(k){var on=k===sel;
-    return '<button type="button" class="avp-sb'+(on?' av-on':'')+'" data-avside="'+k+'" aria-pressed="'+on+'">'+esc(PUR_SIDE_SAY[k].nm)+'</button>';}).join('')+'</div>'
-  +'<p class="avp-say"><b>'+esc(say.nm)+'</b> '+esc(say.say)+'</p>'
+    return '<button type="button" class="avp-sb'+(on?' av-on':'')+'" data-avside="'+k+'" aria-pressed="'+on+'" data-tip="'+esc(PUR_SIDE_SAY[k].say.charAt(0).toUpperCase()+PUR_SIDE_SAY[k].say.slice(1))+'.">'+esc(avpNm(k))+'</button>';}).join('')+'</div>'
+  +'<p class="avp-say"><b>'+esc(avpNm(sel))+'</b> '+esc(say.say)+'</p>'
   +'<div class="avp-lines">'+[0,1,2,3,4].map(function(i){
     return '<input class="avp-in" data-avpl="'+sel+'" data-i="'+i+'" data-avpk="'+sel+i+'" maxlength="'+(PUR_LINE_MAX-1)+'" '
-     +'value="'+esc(lines[i]||'')+'" placeholder="A line you keep" aria-label="'+esc(say.nm)+', line '+(i+1)+'"'+dis+'>';}).join('')+'</div>'
+     +'value="'+esc(lines[i]||'')+'" placeholder="A term you keep" aria-label="'+esc(avpNm(sel))+', line '+(i+1)+'"'+dis+'>';}).join('')+'</div>'
   +'</div></div>';
  return h;}
 /* the fields move into the left rail after the figure's own paint and bind, and are replaced there on the next one */
@@ -3667,7 +3689,14 @@ function avBndPick(part){
   g.classList.toggle('on',on); g.setAttribute('aria-pressed',String(on));});
  if(turned){var b=document.getElementById('avbnd'), c=b&&b.querySelector('.avp-col');
   if(c){var t=document.createElement('div'); t.innerHTML=avPurColHTML(); c.parentNode.replaceChild(t.firstChild,c); avPurBind(b);}}
- avsPanePaint();}
+ avsPanePaint();
+ if(m&&PUR_SIDES.indexOf(m[1])>=0&&window.innerWidth<=600)avpSheet(m[1]);
+ /* a phone has no hover and no rail under the figure: a corner opens its triangle's three words, and a tapped triangle says its
+    name and meaning in the two lines already there, with the one button turned to that triangle's words */
+ if(/^c[ud]/.test(part)&&window.innerWidth<=600)avpSheet(part.charAt(1)==='u'?'soul':'ego');
+ if(window.innerWidth<=600){var h=document.querySelector('#avbody .avp-nm'), l=document.querySelector('#avbody .avp-one'), g=document.querySelector('#avbody .avp>.avp-go'), up=part==='up';
+  if(h&&l&&g){ if(up||part==='dn'){h.textContent=up?'Higher purpose':'Ego\u2019s purpose'; l.textContent=up?'What you are here for.':'What the ego wants.'; g.textContent='Add your words'; g.setAttribute('data-avk',up?'soul':'ego');}
+   else{h.textContent='Your boundary'; l.textContent='A term is a rule you keep.'; g.textContent='Add a term'; g.removeAttribute('data-avk');}}}}
 /* what the right rail reads for a part: the engine's own lines for it (PUR_SOUL, PUR_EGO, PUR_SIDE_SAY, purposeRead) and the
    person's own entries, and nothing else. A corner has no line of its own in the engine, so it reads its name and the word
    the person put there. */
@@ -3677,12 +3706,12 @@ function avBndRead(part){
  var nm, kl, col='var(--tw-ink,#1B1714)', body='';
  var mm=/^s:(.+)$/.exec(part);
  if(part==='up'||part==='dn'){var up=part==='up', v=w(up?pu.soul:pu.ego);
-  nm=kl=up?'Spirit':'Body'; col=seatCol(up?'Crown':'Root');
+  nm=kl=up?'Higher purpose':'Ego\u2019s purpose'; col=seatCol(up?'Crown':'Root');
   body=P(up?PUR_SOUL:PUR_EGO)+(rd?P(up?rd.higher:rd.earthly)+P(rd.between):P(v.length?v.join(', '):none));}
  else if(/^c[ud][0-2]$/.test(part)){var u=part.charAt(1)==='u', i=+part.charAt(2), val=String((u?pu.soul:pu.ego)&&(u?pu.soul:pu.ego)[i]||'').trim();
-  kl=u?'Spirit':'Body'; nm=kl+', value '+(i+1); col=seatCol(u?'Crown':'Root'); body=P(val||none);}
+  kl=u?'Higher purpose':'Ego\u2019s purpose'; nm=kl+', value '+(i+1); col=seatCol(u?'Crown':'Root'); body=P(val||none);}
  else if(mm&&PUR_SIDE_SAY[mm[1]]){var sy=PUR_SIDE_SAY[mm[1]], L=w(pu.sides&&pu.sides[mm[1]]);
-  kl='Boundary'; nm=sy.nm; body=P(sy.say.charAt(0).toUpperCase()+sy.say.slice(1)+'.')+(L.length?L.map(P).join(''):P(none));}
+  kl='Boundary'; nm=avpNm(mm[1]); body=P(sy.say.charAt(0).toUpperCase()+sy.say.slice(1)+'.')+(L.length?L.map(P).join(''):P(none));}
  else return '';
  return '<div class="ins-kl avs-kl" style="--c:'+col+'">'+avSvg(AV_SUBIC.purpose)+'<span>'+esc(kl)+'</span></div>'
   +'<div class="ins-id avs-id" style="--c:'+col+'"><span class="ins-idt"><span class="ins-nm avs-nm">'+esc(nm)+'</span></span></div>'
@@ -3719,7 +3748,7 @@ function avPurBind(host){
    /* the next field the person moved to keeps the caret through the repaint */
    setTimeout(function(){var a=document.activeElement, k=a&&a.dataset?a.dataset.avpk:null;
     renderAvatar();
-    if(k){var n=document.querySelector('[data-avpk="'+k+'"]'); if(n)n.focus();}},0);};
+    if(k){var n=(document.getElementById('avpsheet')||document).querySelector('[data-avpk="'+k+'"]'); if(n)n.focus();}},0);};
   el.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault(); el.blur();}};});}
 
 /* avMasksHTML and avMasksBind, the Masks pill's row of five and its text

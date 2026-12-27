@@ -1,18 +1,14 @@
 /* THE INTAKE KNOWS WHAT THE QUIZ MEASURED, 24 December. A person came from the
    quiz's score to "No laws measured yet", a dash and an empty ring, because the
    header counted this page's own answers and not the laws on the record. The
-   record comes through the real link: the quiz page is answered, and its own
-   link opens the app. Run: node tests/intakequiz.js (ATUNED_FILE the build). */
+   record comes through the real link, one the old quiz made (fixtures/oldquiz.json). Run: node tests/intakequiz.js (ATUNED_FILE the build). */
 const path=require('path'); const {chromium}=require('playwright');
 const APP='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
-const QUIZ='file://'+path.resolve(process.env.QUIZ_HTML||path.join(__dirname,'..','funnel','quiz.html'));
 let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FAIL  '+m);}};
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()});
- const q=await (await b.newContext()).newPage(); await q.goto(QUIZ); await q.click('#introStart');
- await q.evaluate(()=>{for(var i=0;i<QUESTIONS.length;i++)state.answers[i]=(i*7+3)%11; goToResults();});
- await q.waitForSelector('#toapp-record[data-ready="1"]',{timeout:15000});
- const link=(await q.evaluate(()=>document.getElementById('toapp-record').href)).split('#r=')[1];
+/* an old quiz record: the page that made it is archived (archive/quiz-59/) */
+ const link=require('./fixtures/oldquiz.json').mixed.payload;
  const hero=async(w,h,hash)=>{
   const p=await (await b.newContext({viewport:{width:w,height:h}})).newPage();
   await p.goto(APP+(hash?'#r='+hash:''),{waitUntil:'load'});

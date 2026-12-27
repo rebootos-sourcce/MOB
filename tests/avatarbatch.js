@@ -141,7 +141,7 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  ok(/^\w+day \d+ \w+$/.test(Rt.whole0)&&Rt.throat==='Throat'&&Rt.third==='Third eye'&&Rt.whole1===Rt.whole0,'RIGHT: the plate reads Whole (the day), then Throat, then Third eye, then Whole again, '+[Rt.whole0,Rt.throat,Rt.third,Rt.whole1]);
  ok(Rt.throatB&&Rt.throatB!==Rt.whole0b&&Rt.thirdB!==Rt.throatB&&Rt.whole1b===Rt.whole0b,'RIGHT: each reads its own text, and Whole reads the same as it did');
  ok(Rt.xf&&Rt.xfGone&&Rt.xfIds===0,'RIGHT: the old reading fades out under the new, with no duplicate ids, and is gone after, '+JSON.stringify([Rt.xf,Rt.xfGone,Rt.xfIds]));
- ok(Rt.onB.nm==='Spirit, value 1'&&Rt.onB.sub==='purpose'&&Rt.onB.avp,'RIGHT: on the Boundary view a press on a part changes the plate and leaves the centre on Boundary, '+JSON.stringify([Rt.onB.nm,Rt.onB.sub,Rt.onB.avp]));
+ ok(Rt.onB.nm==='Higher purpose, value 1'&&Rt.onB.sub==='purpose'&&Rt.onB.avp,'RIGHT: on the Boundary view a press on a part changes the plate and leaves the centre on Boundary, '+JSON.stringify([Rt.onB.nm,Rt.onB.sub,Rt.onB.avp]));
 
  console.log('\n=== the tags wear the chakra colours ===');
  const T=await p.evaluate(async({SEATS})=>{const w=t=>new Promise(r=>setTimeout(r,t));
@@ -171,7 +171,8 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
    const g=document.querySelector('#avbody [data-avpart="'+part+'"]'); if(!g)return null;
    const fig=document.querySelector('#avbody .avp-fig'), m=fig.getScreenCTM();
    const at=(x,y)=>({x:m.a*x+m.e,y:m.d*y+m.f});
-   if(part==='up')return at(280,160);
+   /* CHANGED 26 December, Boundary version A: the figure is drawn on a square dial, so a point inside one triangle only moved */
+   if(part==='up')return at(280,200);
    if(part==='dn')return at(280,362);
    const el=part[0]==='s'?g.querySelectorAll('.avp-tk')[2]:g.querySelector('.avp-cn'); const r=el.getBoundingClientRect();
    return {x:r.x+r.width/2,y:r.y+r.height/2};},part);
@@ -197,9 +198,12 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  ok(R1.bnd&&R1.bndIn==='6/5/6'&&R1.bndTop>=R1.tilesBottom,'MODES: the Boundary fields stand in the left rail under the tiles: six values, five lines, six side tabs, '+JSON.stringify([R1.bnd,R1.bndIn,R1.bndTop,R1.tilesBottom]));
  const C1=await p.evaluate(()=>{const iq=document.getElementById('iq').getBoundingClientRect(), f=document.querySelector('#avbody .avp-fig').getBoundingClientRect(), a=document.getElementById('avbody');
   return {fields:a.querySelectorAll('input,textarea,.avp-col,.avp-read,.avp-sb').length,fig:a.querySelectorAll('.avp-fig').length,hdr:a.querySelectorAll('.av-hd,.avs-subs').length,
-   w:f.width/iq.width,h:f.height/iq.height,inside:f.left>=iq.left-1&&f.right<=iq.right+1&&f.top>=iq.top-1&&f.bottom<=iq.bottom+1};});
+   w:f.width/iq.width,h:f.height/iq.height,inside:f.left>=iq.left-1&&f.right<=iq.right+1&&f.top>=iq.top-1&&f.bottom<=iq.bottom+1,
+   /* CHANGED 26 December, Boundary version A: the drawing shares the panel with its name, its line and its one button, so the
+      height that must fill the panel is the drawing through the button, with the drawing still most of it */
+   stack:(a.querySelector('.avp>.avp-go').getBoundingClientRect().bottom-a.querySelector('.avp-art').getBoundingClientRect().top)/iq.height};});
  ok(C1.fields===0&&C1.fig===1&&C1.hdr===0,'CENTRE: in Boundary the centre holds the drawing alone, no fields, no header, '+JSON.stringify(C1));
- ok(C1.h>=0.9&&C1.w>=0.85&&C1.inside,'CENTRE: and the drawing fills the panel, '+Math.round(C1.w*100)+'% wide and '+Math.round(C1.h*100)+'% tall, inside it');
+ ok(C1.stack>=0.9&&C1.h>=0.6&&C1.w>=0.85&&C1.inside,'CENTRE: and the drawing with its name and button fills the panel, '+Math.round(C1.w*100)+'% wide and '+Math.round(C1.stack*100)+'% tall, the drawing '+Math.round(C1.h*100)+'%, inside it');
  /* the moved fields still save, on the person's own profile (a worked example refuses every write, by design) */
  const OWN=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
   loadP(0); AV.sub='purpose'; AV.sig=''; setTab(TAB.INTAKE); renderAvatar(); await w(600);
@@ -247,7 +251,7 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
   const col=seatCol('Crown'), kl=document.querySelector('#insight .avs-kl'); avBndPick('up'); await w(300); o.col=getComputedStyle(document.querySelector('#insight .avs-kl')).getPropertyValue('--c').trim()===col||document.querySelector('#insight .avs-kl').getAttribute('style').indexOf(col)>=0;
   return o;});
  ok(CP.up.indexOf(CP.soul)>=0&&CP.dn.indexOf(CP.ego)>=0&&CP.alone.indexOf(CP.say)>=0&&CP.soul.length>10,'PARTS: the triangles read the engine\'s own lines (PUR_SOUL, PUR_EGO) and a side its meaning (PUR_SIDE_SAY), '+JSON.stringify(CP));
- ok(CP.col,'PARTS: the Spirit reading wears the Crown colour');
+ ok(CP.col,'PARTS: the Higher purpose reading wears the Crown colour');
  /* Refine CQ */
  await p.click('#avrail [data-avtile="questions"]'); await wait(900);
  const R2=await rail(), Q=await p.evaluate(()=>({cq:!!document.querySelector('#avbody #avcq .rq-line'),one:document.querySelectorAll('#avcq .rq-line').length===1,rows:[...document.querySelectorAll('#avcq .iq-n,#avcq [data-avdil],#avcq #iqbody')].length,
@@ -324,6 +328,49 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  ok(RM.xf&&RM.xf.i==='avsIn'&&RM.xf.o==='avsOut','REDUCED: the plate\'s crossfade is opacity and stays, '+JSON.stringify(RM.xf));
  ok(rerr.length===0,'REDUCED: no page error, '+rerr.join(' | '));
  await rc.close();
+
+ /* Boundary version A, 26 December: the names on screen changed and nothing kept did, and a phone, which no longer draws the
+    rail's fields under the figure, still writes every field the old Boundary held */
+ console.log('\n=== Boundary: old records, and a phone ===');
+ const hc=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+ await hc.addInitScript(require('./seed.js').FULL_SIGHT);
+ const hp=await hc.newPage(); const herr=[]; hp.on('pageerror',e=>herr.push(String(e.message)));
+ await hp.goto('file://'+FILE+'?dev=1'); await booted(hp); await wait(300);
+ const OLD={soul:['freedom','knowledge','wisdom'],ego:['health','family','money'],sides:{partner:['p1'],family:['f1'],friends:['r1'],community:['m1'],coworkers:['w1'],alone:['a1']}};
+ const OK_=await hp.evaluate(async(OLD)=>{const w=t=>new Promise(r=>setTimeout(r,t));
+  loadP(0); CURP.purpose=JSON.parse(JSON.stringify(OLD)); const saved=pExport(); const v=validateProfile(JSON.parse(saved));
+  AV.sub='purpose'; AV.sig=''; setTab(TAB.INTAKE); renderAvatar(); await w(700);
+  const fig=[...document.querySelectorAll('#avbody .avp-fig text')].map(e=>e.textContent);
+  return {keys:PUR_SIDES.join(),kept:JSON.stringify(JSON.parse(saved).purpose),ok:v&&v.ok!==false,fig:fig.join('|')};},OLD);
+ ok(OK_.keys==='partner,family,friends,community,coworkers,alone','OLD: the six stored side keys are unchanged, '+OK_.keys);
+ ok(OK_.ok&&OK_.kept===JSON.stringify(OLD),'OLD: a record written before loads and saves the same purpose, '+OK_.kept);
+ ok(/(^|\|)Self(\||$)/.test(OK_.fig)&&/(^|\|)Work(\||$)/.test(OK_.fig)&&!/Spirit|(^|\|)Body(\||$)|Alone|Coworkers/.test(OK_.fig),'OLD: the figure says Self and Work, never the old names, '+OK_.fig);
+ const tapOn=async q=>{await hp.locator(q).first().tap(); await wait(500);};
+ const sheet=()=>hp.evaluate(()=>{const e=document.getElementById('avpsheet'); return e&&{h:e.querySelector('h2').textContent,tip:e.querySelector('h2').getAttribute('data-tip'),v:[...e.querySelectorAll('input')].map(i=>i.value)};});
+ await tapOn('#avbody [data-avside="alone"] .avp-sl');
+ const S1=await sheet(); ok(S1&&S1.h==='Self'&&S1.v.length===5&&S1.v[0]==='a1','PHONE: tapping a side opens its five fields with what was kept, '+JSON.stringify(S1));
+ await tapOn('#avpsh');
+ ok(S1&&await hp.evaluate(t=>{const e=document.getElementById('tip'); return !!e&&e.classList.contains('on')&&e.textContent.indexOf(t)>=0;},S1.tip),'PHONE: and its meaning is reached by a tap on its name');
+ await hp.fill('#avpsheet [data-i="1"]','gym at seven'); await hp.locator('#avpsheet .avp-go').tap(); await wait(400);
+ ok(await hp.evaluate(()=>!document.getElementById('avpsheet')&&CURP.purpose.sides.alone[1]==='gym at seven'),'PHONE: a term typed on the sheet is saved and Done puts it away');
+ await hp.evaluate(()=>{const e=document.getElementById('tip'); if(e)e.classList.remove('on'); avBndPick('up');}); await wait(300);
+ const U=await hp.evaluate(()=>[document.querySelector('#avbody .avp-nm').textContent,document.querySelector('#avbody .avp-one').textContent,document.querySelector('#avbody .avp>.avp-go').textContent]);
+ ok(U.join('|')==='Higher purpose|What you are here for.|Add your words','PHONE: a tapped triangle says its name and meaning, and the button turns to its words, '+U.join('|'));
+ await tapOn('#avbody .avp>.avp-go');
+ const S2=await sheet(); ok(S2&&S2.h==='Higher purpose'&&S2.v.join()==='freedom,knowledge,wisdom','PHONE: which opens the three words, '+JSON.stringify(S2));
+ await hp.fill('#avpsheet [data-i="0"]','dignity'); await hp.locator('#avpsheet .avp-go').tap(); await wait(400);
+ await hp.evaluate(()=>avBndPick('cd1')); await wait(400);
+ const S3=await sheet(); ok(S3&&S3.h==='Ego\u2019s purpose'&&S3.v.length===3,'PHONE: a corner opens its triangle\'s words, '+JSON.stringify(S3));
+ ok(await hp.evaluate(()=>CURP.purpose.soul[0]==='dignity'),'PHONE: and a value typed there is saved');
+ ok(herr.length===0,'PHONE: no page error, '+herr.join(' | '));
+ for(const w of [[1440,900],[390,844]]){
+  await hp.setViewportSize({width:w[0],height:w[1]});
+  const lie=await hp.evaluate(async()=>{const wt=t=>new Promise(r=>setTimeout(r,t)); avpSheet(null); loadP(3); AV.sub='purpose'; AV.sig=''; setTab(TAB.INTAKE); renderAvatar(); await wt(900);
+   const t=[...document.querySelectorAll('#avbody .avp-fig text')].map(e=>({s:e.textContent,r:e.getBoundingClientRect()})), o=[];
+   t.forEach((a,i)=>t.slice(i+1).forEach(b=>{ if(Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left)>1&&Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top)>2)o.push(a.s+' / '+b.s); }));
+   return {n:t.length,o};});
+  ok(lie.n===13&&lie.o.length===0,'FIGURE '+w[0]+': the six names, the six values and Purpose, none on another, '+JSON.stringify(lie)); }
+ await hc.close();
  await b.close();
  console.log('\n'+PASS+' passed, '+FAIL+' failed'); process.exit(FAIL?1:0);
 })();

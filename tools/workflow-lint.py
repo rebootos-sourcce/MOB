@@ -422,7 +422,6 @@ BROWSER = {
     'talkread': ('node tests/talkread.js', 20),
     'nostaff': ('node tests/nostaff.js', 20),
     'intakequiz': ('node tests/intakequiz.js', 20),
-    'quizsigns': ('node tests/quizsigns.js', 20),
     'phoneout': ('node tests/phoneout.js', 20),
 # the alpha must fixes, 25 December.
     'keepsplace': ('node tests/keepsplace.js', 20),

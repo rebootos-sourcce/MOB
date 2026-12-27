@@ -118,7 +118,7 @@ if (here/'voice').is_dir():
     (here/'dist'/'voice').mkdir(exist_ok=True)
     for f in sorted((here/'voice').iterdir()): (here/'dist'/'voice'/f.name).write_bytes(f.read_bytes())
 # HER RING FOR THE SPOKEN QUESTIONS, 25 December: the app's own circle as one
-# file beside the quiz, loaded only behind ?quiz=3, after the page. Its own cut
+# file beside the quiz, loaded by it after the page. Its own cut
 # of the engine, shut in a function so it cannot collide with the page's.
 reng, _n2, _k2 = quizshake.shake(here/'..'/'atuned_src', quizshake.read_roots(here/'ring-keep.txt'),
                                  {'engine/data/recdepth.js', 'engine/data/recdepth_scoped.js'})

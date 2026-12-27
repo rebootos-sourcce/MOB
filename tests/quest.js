@@ -112,8 +112,7 @@ g('SHIPPED · the rows a person is handed are real');
  const K=SHIPPED[1], KF=['purpose','gift','shadow','belief','truth','practice','challenge'];
  ok(K.map(k=>k.a).join()===E.ARCH.map(a=>E.questArch(a.nm)).join()&&K.every(k=>KF.every(f=>k[f]&&/[.]$/.test(k[f])&&k[f].length<=90)),'a starter kit ships for each of the twelve, whole, in their order');
  ok(new Set(K.flatMap(k=>KF.map(f=>k[f]))).size===K.length*KF.length,'and no line is used twice');
- const QZ=require('fs').readFileSync(path.join(__dirname,'../funnel/quiz.html'),'utf8'), ask=QZ.slice(QZ.indexOf('const QARCH = ['),QZ.indexOf('if(QARCH.length!==12)'));
- ok(E.ARCH_ASK.length===12&&J([...ask.matchAll(/\bst:("(?:[^"\\]|\\.)*")/g)].map(m=>JSON.parse(m[1])))===J(E.ARCH_ASK),'the app asks the quiz\'s own twelve statements, word for word and in the same order');
+ ok(E.ARCH_ASK.length===12&&J(require('./fixtures/oldquiz.json').arch.map(a=>a.full.st))===J(E.ARCH_ASK),'the app asks the twelve statements an old quiz record was scored on, word for word and in the same order');
  ok(D.filter(d=>d.kind==='main').every(d=>d.levels.length===3&&d.evidence.days===21),'a main quest has three sizes to pick from and is kept in 21 days');
  /* somebody took a sample on while it was live: it blocks nothing */
  const {p}=taken(1), held=E.QUEST_DEFS.splice(0,E.QUEST_DEFS.length,...JSON.parse(J(D))), id=D.filter(d=>d.kind==='main')[0].id;
