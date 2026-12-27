@@ -238,6 +238,14 @@ const DIST = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || 
         const sym = await a.evaluate(() => { const b = document.getElementById('qz3-again'); b.focus({ focusVisible: true }); const r = b.getBoundingClientRect();
           return { nm: b.getAttribute('aria-label'), text: b.textContent.trim(), w: r.width, h: r.height, tip: getComputedStyle(b, '::after').content, side: document.documentElement.scrollWidth - innerWidth }; });
         await a.waitForTimeout(200);
+        /* the name sits under the ring, both on the middle, and the foot keeps the side margin */
+        for (const [w, h] of [[390, 844], [375, 667], [1440, 900]]) {
+          await a.setViewportSize({ width: w, height: h }); await a.waitForTimeout(400);
+          const f = await a.evaluate(() => { const b = document.getElementById('qz3-again'), r = b.getBoundingClientRect(), s = getComputedStyle(b, '::after'), logo = [...document.querySelectorAll('img,svg')].find(e => e.getBoundingClientRect().width > 60).getBoundingClientRect();
+            const top = r.top + b.clientTop + parseFloat(s.top), mid = r.left + r.width / 2;
+            return { off: Math.abs(mid - document.documentElement.clientWidth / 2), under: top >= r.bottom, centered: Math.abs(parseFloat(s.left) - b.clientWidth / 2) < 1, foot: innerHeight - (top + parseFloat(s.height)), side: logo.left }; });
+          ok(f.off < 1 && f.under && f.centered && f.foot >= f.side, w + 'x' + h + ': the retake and its name are centered, with room under them: ' + JSON.stringify(f)); }
+        await a.setViewportSize({ width: 390, height: 844 });
         ok(sym.nm === 'Take it again' && !sym.text && sym.w >= 44 && sym.h >= 44 && sym.tip.includes('Take it again') && sym.side <= 0, 'a finished person has a retake, one symbol with its name: ' + JSON.stringify(sym));
         if (process.env.SHOTS) { await a.screenshot({ path: process.env.SHOTS + '/retake-390.png' }); await a.setViewportSize({ width: 1440, height: 900 }); await a.screenshot({ path: process.env.SHOTS + '/retake-1440.png' }); }
         /* reaching the ending packs the finished answers again, so what waits is read now */

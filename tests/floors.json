@@ -1,5 +1,6 @@
 {
   "about": [
+    "New 27 December: phonespace 122, tests/phonespace.js: on a phone one 12 step for the page gutter and under the top bar, words in a card off both edges alike, no sideways scroll, no cut chart word. 84 failed on the build before. Read off a green local run.",
     "pressfeel 50 to 62, 27 December: the quiz on a phone has even space and nothing within 16px of the logo or Talk, at six sizes. Read off a green local run.",
     "pressfeel 44 to 47 and quizvoice to 20, 27 December: the quiz says hello before it asks, with a practice number that is never kept, and Talk stands top right. Read off green local runs.",
     "pressfeel 34 to 44, 27 December: clip, words, buttons and circle within 1px of the page center, same space above and below, at 1440, 1280x720 and 390. Read off a green local run.",
@@ -653,6 +654,7 @@
     "storyname": 77,
     "cqname": 47,
     "funnelfit": 42,
+    "phonespace": 122,
     "hubfirst": 45,
     "quizjoin": 72,
     "relfelt": 124,
