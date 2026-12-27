@@ -28,8 +28,9 @@ function cqSubjectRead(text){
   if(/^(?:i'?m|i am) (?:fine|good|okay|ok|alright|here|back|done|listening|ready)\b/i.test(c)||/^i (?:see|mean|know|guess|suppose|agree|disagree|hear)\b/i.test(c)||/^(?:that|it)\b/i.test(c))continue;
   c=c.replace(/ (?:after|before|like) (?:that|this)$/i,'').replace(/ (?:and|but|or|so|because|then|like|though|anyway|or something|and stuff|and everything)$/i,'').replace(/ (?:today|yesterday|again today)$/i,'');
   var n=c.split(' ').length;
-  if(n>11){var cut=c.replace(/^(.{12,}?) (?:when|after|before|while|which|who|in front of|even though)\b.*$/i,'$1'); c=cut; n=c.split(' ').length;}
-  if(n<3||n>11)continue;
+  /* a whole sentence is kept whole: "my boss shouted at me in front of the whole team" came back as "Your boss and the whole..." */
+  if(n>14){var cut=c.replace(/^(.{12,}?) (?:when|after|before|while|which|who|even though)\b.*$/i,'$1'); c=cut; n=c.split(' ').length;}
+  if(n<3||n>14)continue;
   if(/\b(?:the|a|an|to|of|and|with|my|at|on|for|in|i|is|was|so|that|this|it|very|not|have|had|been|be|about|from|just|get|got)$/i.test(c))continue;
   /* a verdict on themselves is never said back */
   if(/\b(?:idiot|stupid|dumb|failure|worthless|useless|loser|pathetic|broken|burden|crazy|awful person|bad (?:person|mum|mom|dad|friend)|not (?:good )?enough|hate myself|i'?m nothing)\b/i.test(c)||typeof cqgVerdict==='function'&&cqgVerdict(c))continue;
@@ -42,7 +43,7 @@ function cqSubjectRead(text){
  return null;}
 /* A WHOLE SENTENCE WITH "YOU" IN IT, 27 December, the owner hates a clipped one: who did what, as they told it.
    Only the tail that places it goes (when, how long). No "you" in it is nothing to say, and the line stays plain. */
-var CQS_TAIL=/\s+(?:last night|this morning|this afternoon|this week|today|yesterday|tonight|again|twice|once more|all (?:week|day|morning|night)|for (?:a|an|\w+) (?:year|week|month|day|hour)s?|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|in front of \w+|at (?:dinner|lunch|work|midnight|night)|in (?:the )?(?:car|meetings|the meeting)|on the way to \w+|without asking)$/i;
+var CQS_TAIL=/\s+(?:last night|this morning|this afternoon|this week|today|yesterday|tonight|again|twice|once more|all (?:week|day|morning|night)|for (?:a|an|\w+) (?:year|week|month|day|hour)s?|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|at (?:dinner|lunch|work|midnight|night)|in (?:the )?(?:car|meetings|the meeting)|on the way to \w+|without asking)$/i;
 /* {p: the sentence, without its full stop} */
 function cqPiece(s){
  var c=s.c, m;
@@ -76,8 +77,8 @@ function cqCompose(turn,sore,said,n,earlier){
  var q=Q.filter(function(x){return all.indexOf(x)<0;}); q=(q.length?q:Q.filter(function(x){return prev.indexOf(x)<0;}))[0];
  var o=sore||(n||0)%3===2?S.o.filter(function(x){return cqFirst(prev)!==x&&all.indexOf(x)<0;})[0]||'':'';
  if(back)return back+' '+P+'. '+q;
- /* heavy: the thing said, then a breath */
- return [o,P+(sore?'\u2026':'.'),q].filter(Boolean).join(' ');}
+ /* the sentence ends like one: trailing dots read as cut off, and the breath before a heavy reply is SRC_BREATH_MS */
+ return [o,P+'.',q].filter(Boolean).join(' ');}
 /* a release named by what they stopped doing, from their own story: "saying yes to everything"; '' when it can not
    be said cleanly, and the feelings the receipt reached are named instead */
 var CQS_ING={say:'saying',put:'putting',take:'taking',give:'giving',let:'letting',do:'doing',avoid:'avoiding',check:'checking',apologise:'apologising',apologize:'apologizing',skip:'skipping',work:'working',carry:'carrying',cave:'caving',hide:'hiding',snap:'snapping',shout:'shouting',drink:'drinking',eat:'eating',agree:'agreeing',pretend:'pretending',blame:'blaming',chase:'chasing',worry:'worrying'};

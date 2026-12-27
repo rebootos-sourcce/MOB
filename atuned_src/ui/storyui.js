@@ -5218,7 +5218,7 @@ function srcMend(kept,line,turn,ctx){
 function srcStand(row){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
  /* HER OWN CHECKED QUESTION STANDS, 27 December: the stand-in was writing over it, so with no written reply she
     stopped asking where in the body and nothing could be placed */
- if(/^ask\|/.test(row.key||'')&&!(/^where do you feel/i.test(row.q)&&!lucNamed(u.t)&&!parseStory(u.t).imprints.length))return true;
+ if(/^ask\|/.test(row.key||'')&&row.q.indexOf(row.key.split('|').slice(3).join('|'))>=0&&!(/^where do you feel/i.test(row.q)&&!lucNamed(u.t)&&!parseStory(u.t).imprints.length))return true;
  var l=srcHanging(row.q,u.t)&&srcStandIn(row)||row.q; if(SRC_BACKCH.indexOf(l)<0)l=srcSubjectIn(row,l); if(l&&l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'});} return !!l;}
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
    set on a turn the microphone was unsure of and on an earlier turn he has now
