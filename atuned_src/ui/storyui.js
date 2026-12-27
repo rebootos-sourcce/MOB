@@ -5182,7 +5182,7 @@ function srcPictureLand(raw){
  SRC_NOTE.pieces=got;
  if(typeof SRC_THR==='undefined')return;
  var w=SRC_THR.held||(SRC_THR.wait||[]).filter(function(x){return x.pid===SRC_NOTE.pid;}).pop(); if(!w||!w.item)return;
- var fresh=cqNoteThread(got).filter(function(x){return !SRC_NOTE.handed[x.p];});
+ var fresh=cqNoteThread(got,SRC_CHAT.filter(function(r){return r.w==='me';}).map(function(r){return r.t;}).join(' ')).filter(function(x){return !SRC_NOTE.handed[x.p];});
  fresh.forEach(function(x){SRC_NOTE.handed[x.p]=true;});
  if(fresh.length)w.item.pc=(w.item.pc||[]).concat(fresh);}
 /* asked to repeat, her last line comes back as it was; on a beat that asks nothing her line carries no question */
