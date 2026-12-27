@@ -68,7 +68,7 @@ const RENDER = async a => {
         const pl = medPlan({ id: d.id }, n, medOrder(null));
         const sum = pl.ch[pl.ch.length - 1].t1;
         if (sum !== n * 60) bad.push(d.id + ' ' + n + ' runs ' + sum);
-        pl.ch.forEach((c, i) => { if (c.t1 - c.t0 < 25) bad.push(d.id + ' ' + n + ' chapter ' + i + ' is ' + (c.t1 - c.t0)); if (i && c.t0 !== pl.ch[i - 1].t1) bad.push(d.id + ' gap'); if (!c.notes.length || c.beat.some(b => b >= 40)) bad.push(d.id + ' notes or beat'); });
+        pl.ch.forEach((c, i) => { if (c.t1 - c.t0 < 25) bad.push(d.id + ' ' + n + ' chapter ' + i + ' is ' + (c.t1 - c.t0)); if (i && c.t0 !== pl.ch[i - 1].t1) bad.push(d.id + ' gap'); if (!c.notes.length || c.beat.some(b => b > 16)) bad.push(d.id + ' notes or beat'); });
         if (d.seats && pl.places.length !== MED_PLACES_AT[n]) bad.push(d.id + ' ' + n + ' places ' + pl.places.length);
       }));
       const r = { unread: false, seats: [0, 1, 2, 3, 4, 5, 6].map(i => ({ weight: i === 4 ? 9 : i })) };
@@ -221,10 +221,16 @@ const RENDER = async a => {
     await press('#jrny [data-med=door]');
 
     await press('#jrny [data-med=own]'); await clean('make');
+    { const q = await p.evaluate(() => [MED_BEATS.map(b => b.hz).join(), document.querySelectorAll('#jrny .med-orbp').length, document.querySelectorAll('#jrny button.med-seat').length, MEDV.make.seats.length, MED_PLACES_AT[medLenNow()]].join(' ')); ok(/^2,6,10,16,40 10 7 (\d) \1$/.test(q), W + ' make shows seven places, five beats and five sounds, the heaviest picked: ' + q); }
+    await press('#jrny [data-med=mbeat][data-arg=spark]');
+    ok(await p.evaluate(() => medPlan(MEDV.cur, 10).ch[1].beat[0] === 40), W + ' Spark carries forty a second');
     for (const s of ['mseat][data-arg="3"', 'mbeat][data-arg=focus', 'mmusic][data-arg=pad', 'mlayer][data-arg=water', 'marc][data-arg=rise']) await press('#jrny [data-med=' + s + ']');
     await press('#jrny [data-med=start]'); await press('#jrny [data-med=mbeat][data-arg=calm]');
-    ok(await p.evaluate(() => MEDP.on && MEDP.spec === MEDV.cur && MEDP.plan.ch[1].beat[0] === 6), W + ' a change is heard while it plays');
-    await press('#jrny [data-med=stop]'); await press('#jrny [data-med=door]');
+    ok(await p.evaluate(() => MEDP.on && MEDP.spec === MEDV.cur && MEDP.plan.ch[1].beat[0] === 10), W + ' a change is heard while it plays');
+    ok(await p.evaluate(() => { const a = document.querySelector('#jrny [data-med=pause]').getBoundingClientRect(), b = document.querySelector('#jrny [data-med=stop]').getBoundingClientRect(); return Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 3 && b.left - a.right < 40 && b.left >= a.right; }), W + ' stop stands beside pause');
+    await p.waitForTimeout(800); ok(await p.evaluate(() => /^\d+:\d\d$/.test(document.getElementById('medleft').textContent)), W + ' the time left is on the arc');
+    await clean('making');
+    await press('#jrny [data-med=stop]'); await door('home');
 
     await door('att'); await clean('attention');
     if (W < 500) { const q = await p.evaluate(() => { const x = [...document.querySelectorAll('button')].find(e => e.textContent.trim() === 'Dismiss' && e.offsetParent); if (x) x.click(); document.body.scrollTop = 0; const r = document.getElementById('medctl').getBoundingClientRect(); return { top: document.querySelector('#jrny .med-attv').getBoundingClientRect().top, ctl: r.bottom, h: innerHeight }; }); ok(q.ctl <= q.h - 70, 'on a phone attention sits whole above the bottom bar: ' + JSON.stringify(q)); }
