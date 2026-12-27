@@ -2200,6 +2200,37 @@ return null;
 }
 function xwIsChallenge(id) { var r = xwOf(id); return !!(r && r.label === 'challenge'); }
 var UNPACK_BASE = {
+'med 8d': '8D moves the background sounds slowly around your head on headphones, and the two notes stay still, one in each ear.',
+'med headphones': 'Headphones give each ear its own note, a few beats a second apart.',
+'med speakers': 'Speakers carry both notes and swell them together at the same pace.',
+'med play': 'Plays from where the dot stands.',
+'med pause': 'Pauses here and keeps your place.',
+'med stop': 'Ends it, and playing again starts from the beginning.',
+'med back': 'Back to the list.',
+'med save': 'Keeps this one in Yours, with its notes read from your weights each time you play it.',
+'med remove': 'Takes this one out of Yours.',
+'med heavy pockets': 'A sound made for level 4, at your root, where heavy steps grow lighter.',
+'med care': 'Not while driving, and skip pulsing sound if you have epilepsy.',
+'med make your own': 'Choose the places, the purpose, the sound and the arc yourself.',
+'med rest': 'Rest slows down as it goes.',
+'med rise': 'Rise builds to a high point and then settles.',
+'med delta': 'Delta is the slowest beat, two a second, chosen for winding down to sleep.',
+'med theta': 'Theta is a slow beat, six a second, chosen for going quiet.',
+'med alpha': 'Alpha is a middle beat, ten a second, chosen for feeling easy.',
+'med beta': 'Beta is a quicker beat, sixteen a second, chosen for focus.',
+'med pad': 'Long held chords.',
+'med lofi': 'A soft beat with keys and bass.',
+'med focus': 'Focus means listening to the one sound named.',
+'med switch': 'Switch means moving your listening to the next sound each time one is named.',
+'med expand': 'Expand means hearing all the sounds at once.',
+'med hear': 'Press to hear this sound on its own.',
+'med settings': 'Length, beat, spoken guide and a left and right check.',
+'med voice': 'The guide is spoken when this is on, and when it is off the lit sound shows what to listen to.',
+'med stereo check': 'Plays a note in the left ear and then the right.',
+'med beat off': 'No tone under the sounds.',
+'med beat during': 'A quiet two ear tone under the sounds for the whole session.',
+'med beat before': 'The quiet tone plays for thirty seconds before the exercise begins.',
+'med beat plain': 'The same tone in both ears with no beat, to compare against.',
 'blueprint': 'Blueprint is the pattern you started with, before life added anything.',
 'symbolic reading': 'A symbolic reading is a meaning an old system gives to a date or a name, and nothing in your body is measured to get it.',
 'running': 'Running is what is acting in you now, as against what you were born with.',
@@ -3391,7 +3422,8 @@ IMPRINTS: 15,
 ENERGETICS: 16,
 REFLECT: 17,
 ACHIEVE: 18,
-QUICK: 19 };
+QUICK: 19,
+JOURNEY: 20 };
 const TABEXTRA = {};
 TABEXTRA[TAB.SETTINGS] = { k: TAB.SETTINGS, id: 'settings', nm: 'Settings', cls: 'tab-settings' };
 TABEXTRA[TAB.QUICK] = { k: TAB.QUICK, id: 'quickpg', nm: 'Quick', cls: 'tab-quick' };

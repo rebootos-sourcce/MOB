@@ -32,7 +32,7 @@ const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'source.html');
-const QUIZ = path.join(ROOT, 'funnel', 'quiz.html');
+const { walkV3 } = require('./lib/quizdrive.js');
 const DISTQ = path.join(ROOT, 'funnel', 'dist', 'atuned-quiz.html');
 const E = require(path.join(ROOT, 'engine.js'));
 const SHOTS = process.env.SHOTS || '';
@@ -42,54 +42,25 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
 const booted = pg => pg.waitForFunction(() => typeof isBooted === 'function' && isBooted(), null, { timeout: 30000 });
 const shot = async (pg, nm) => { if (SHOTS) { await pg.screenshot({ path: path.join(SHOTS, nm) }); console.log('  shot  ' + nm); } };
 
-/* a real set of answers: every question answered, spread across the scale.
-   THE QUIZ IS THE 59 QUESTION ONE, 12 November: it opens on an intro
-   (#introStart), holds its answers in state.answers (0 to 10, by QUESTIONS
-   index), builds its results with goToResults(), which sets RESULTS, and
-   arms the link on #toapp-record from the results screen's own CTA tile. The
-   old QQ/A/STATE/#tolink surface went with the old quiz. */
+/* TWO RECORDS. The old 59 statement quiz is archived (archive/quiz-59/), and a
+   record it made must still open, so one comes from the fixture taken off that
+   page. The other is made here by the quiz that ships: the built page, 42
+   numbers pressed, its own Create account link. */
+const OLD = require('./fixtures/oldquiz.json').mixed;
 async function quizLink(browser, file, w, h, nm) {
   const cx = await browser.newContext({ viewport: { width: w, height: h } });
+  await cx.addInitScript(() => { window.SpeechRecognition = window.webkitSpeechRecognition = undefined;
+    window.Audio = function () { this.pause = () => {}; this.play = () => Promise.resolve().then(() => { this.onended && this.onended(); }); }; });
   const pg = await cx.newPage();
   const errs = []; pg.on('pageerror', e => errs.push(String(e && e.message || e)));
   await pg.goto('file://' + file, { waitUntil: 'load' });
-  await pg.click('#introStart');
-  /* the door's own address is the anchor's href before the packing lands on
-     it, so it is read in the same breath as goToResults(), ahead of the
-     asynchronous arm */
-  const door = await pg.evaluate(() => {
-    for (var i = 0; i < QUESTIONS.length; i++) state.answers[i] = (i * 7 + 3) % 11;
-    goToResults();
-    return document.getElementById('toapp-record').href;
-  });
-  await pg.waitForSelector('#toapp-record[data-ready="1"]', { timeout: 10000 });
-  const o = await pg.evaluate(() => ({
-    href: document.getElementById('toapp-record').href,
-    json: recordJSON(RESULTS),
-    /* quizRecord(RESULTS) itself, the quiz's own arithmetic written onto a
-       fresh profile, read apart from the JSON the link carries, so a test can
-       tell what the quiz scored from whatever the record-building step did
-       to it afterward. Caught a real bug this way twice: saveProfile reads
-       the engine's shared working state, not its own argument, so a record
-       passed through it on a page that never loaded it into that state came
-       back with saveProfile's zero defaults in it, not what the person
-       actually scored. The 11 November quiz had exactly that (recordJSON
-       wrapped quizRecord in saveProfile) and p.axes and p.soul.arcs arrived
-       in the app as zeros; recordJSON serialises quizRecord directly now. */
-    scoredLaws: quizRecord(RESULTS).laws,
-    scoredAxes: quizRecord(RESULTS).axes,
-    scoredArcs: quizRecord(RESULTS).soul.arcs,
-    say: (document.querySelector('.tile.cta') || {}).textContent || '',
-    note: (document.getElementById('recnote') || {}).textContent || '',
-    tag: document.getElementById('toapp-record').tagName
-  }));
+  const door = await pg.evaluate(() => document.getElementById('qz3-account').href);
+  await walkV3(pg);
+  await pg.waitForSelector('#qz3-account[data-ready="1"]', { timeout: 10000 });
+  const o = await pg.evaluate(() => ({ href: document.getElementById('qz3-account').href, reads: window.QZ3.state.reads.filter(r => !r.sup),
+    note: document.getElementById('qz3-recnote').textContent, tag: document.getElementById('qz3-account').tagName }));
   o.door = door;
-  if (nm) {
-    /* the CTA tile from its heading, so the shot shows the control with the
-       words that explain it */
-    await pg.evaluate(() => { const d = document.querySelector('.tile.cta'); scrollTo(0, d.getBoundingClientRect().top + scrollY - 120); });
-    await shot(pg, nm);
-  }
+  if (nm) await shot(pg, nm);
   o.errs = errs;
   await cx.close();
   return o;
@@ -176,7 +147,7 @@ async function refuseCase(browser, file, payload) {
 }
 
 (async () => {
-  for (const f of [SRC, QUIZ, DISTQ]) if (!fs.existsSync(f)) {
+  for (const f of [SRC, DISTQ]) if (!fs.existsSync(f)) {
     console.log(path.relative(ROOT, f) + ' is missing: run ./atuned_src/BUILD.sh, BUILD-engine.sh and funnel/BUILD-single.sh');
     process.exit(1); }
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
@@ -186,47 +157,30 @@ require('./net.js').guardBrowser(browser);
   const html = fs.readFileSync(SRC, 'utf8');
 
   console.log('\n=== the quiz builds the link ===');
-  const q = await quizLink(browser, QUIZ, 1600, 1000, 'quiz-link-1600.png');
-  const q390 = await quizLink(browser, QUIZ, 390, 844, 'quiz-link-390.png');
+  const q = await quizLink(browser, DISTQ, 1600, 1000, 'quiz-link-1600.png');
+  const q390 = await quizLink(browser, DISTQ, 390, 844, 'quiz-link-390.png');
+  const unz = h => zlib.gunzipSync(Buffer.from(E.linkUnwrap(h.split('#r=')[1]))).toString('utf8');
   ok(q.tag === 'A', 'the control is a link, an a, so it can be opened in a new tab and shows where it goes');
   ok(q.href.indexOf(q.door.split('#')[0] + '#r=' + E.LINK_V + '.') === 0,
     'the link is the door\'s own address with the record after #r=, ' + q.href.slice(0, 60) + '...');
-  const payload = q.href.split('#r=')[1];
-  const back = E.linkUnwrap(payload);
-  const text = back ? zlib.gunzipSync(Buffer.from(back)).toString('utf8') : '';
-  /* recordJSON mints a new id and time on each call, and the two self-report
-     seeds stamp their own time (p.archSeed.at, p.sabSeed.at, engine/archseed.js
-     and engine/sabseed.js), so the file a person saves and the link differ
-     there and must agree everywhere else */
-  const strip = o => { ['id', 'created', 'updated'].forEach(k => delete o[k]);
-    ['archSeed', 'sabSeed'].forEach(k => { if (o[k] && typeof o[k] === 'object') delete o[k].at; }); return o; };
-  const bare = t => { try { return JSON.stringify(strip(JSON.parse(t))); } catch (e) { return 'unreadable'; } };
-  ok(text.length > 500 && bare(text) === bare(q.json),
-    'and it carries the record recordJSON gives the file, ' + text.length + ' bytes, apart from its own id and times');
-  console.log('  record ' + q.json.length + ' bytes as JSON, link ' + q.href.length
-    + ' characters, of which ' + payload.length + ' are the record');
-  ok(q.href.length < 4000, 'the whole link stays short enough for any browser and any messenger, '
-    + q.href.length + ' characters');
-  /* THE WORDS BESIDE THE CONTROL, 12 November: the old quiz's #linksay line
-     ("after the # mark", "never sends", "clears it") went with the old door.
-     The new CTA tile carries the one claim that still stands beside the
-     control, that the record stays on this device; the note under it
-     (#recnote) is empty once the link is armed and only speaks when the
-     packing is slow or impossible (recordLinkArm, funnel/quiz.html). That the
-     app clears the address is held below, on the app, where it happens. */
-  /* RE-RULED 21 DECEMBER (ff103c815, the quiz result shows the score and the account opens the laws): the tile no
-     longer says "nothing leaves this browser", which the accounts product made untrue. It says the score comes
-     with the person and signing in opens the laws behind it, and it must not make the old claim again. */
-  ok(/Your score comes with you/.test(q.say) && !/nothing leaves this browser/.test(q.say) && q.note === '',
-    'the tile beside it says, in plain words, that the score comes with the person, makes no claim that nothing leaves the browser, and the note under the armed link is silent');
-  /* not the same bytes: every record is minted with its own id and times, so
-     two packings of one set of answers differ there and nowhere else */
-  {
-    const unpack = h => strip(JSON.parse(zlib.gunzipSync(Buffer.from(E.linkUnwrap(h.split('#r=')[1]))).toString('utf8')));
-    const a = unpack(q.href), b = unpack(q390.href);
-    ok(JSON.stringify(a) === JSON.stringify(b), 'the same answers make the same record at 390, apart from its own id and times');
-  }
+  const made = JSON.parse(unz(q.href));
+  ok(JSON.stringify(made.intake.reads) === JSON.stringify(q.reads) && q.reads.length === 42, 'and it carries the 42 answers as given');
+  console.log('  link ' + q.href.length + ' characters');
+  ok(q.href.length < 4000, 'the whole link stays short enough for any browser and any messenger, ' + q.href.length + ' characters');
+  ok(q.note === '', 'the note under the armed link is silent');
+  { const vals = h => JSON.stringify(JSON.parse(unz(h)).intake.reads.map(r => [r.item, r.lens, r.v]));
+    ok(vals(q.href) === vals(q390.href), 'the same answers make the same readings at 390'); }
   ok(q.errs.length === 0 && q390.errs.length === 0, 'the quiz threw nothing: ' + q.errs.concat(q390.errs).slice(0, 2).join(' | '));
+  /* the old quiz's record, the one the checks below turn over */
+  const payload = OLD.payload, oldText = zlib.gunzipSync(Buffer.from(E.linkUnwrap(payload))).toString('utf8');
+
+  console.log('\n=== a record from the spoken quiz opens in the app ===');
+  for (const [w, h] of [[1600, 1000], [390, 844]]) {
+    const r = await loadCase(browser, SRC, q.href.split('#r=')[1], w, h);
+    ok(r.name === 'Your reading' && r.st.names.length === r.before.names.length + 1 && r.st.hash === '' && r.errs.length === 0,
+      '@' + w + ': loaded once, off the address, no error: ' + JSON.stringify([r.name, r.errs.slice(0, 2)]));
+    ok(JSON.parse(r.rec).laws.Truth !== undefined && r.cq > 0, '@' + w + ': and the app reads the laws off the answers, coherence ' + r.cq);
+  }
 
   console.log('\n=== known bad copies first: the checks below can fail ===');
   {
@@ -255,7 +209,7 @@ require('./net.js').guardBrowser(browser);
       '@' + w + ': the record loaded and is the open profile, ' + JSON.stringify(r.st.curName));
     ok(r.st.names.length === r.before.names.length + 1,
       '@' + w + ': as one new record, ' + r.before.names.length + ' before, ' + r.st.names.length + ' after');
-    const want = JSON.parse(q.json);
+    const want = JSON.parse(oldText);
     ok(r.rec === JSON.stringify({ laws: want.laws, axes: want.axes, arcs: want.soul.arcs }),
       '@' + w + ': the laws, charges and archetype pick the app holds are the ones the record carried');
     /* THE REAL CHECK. want.laws/want.axes/want.soul.arcs above come from the
@@ -265,8 +219,8 @@ require('./net.js').guardBrowser(browser);
        quizRecord(RESULTS) directly, the quiz's own arithmetic, read before
        anything downstream can touch it. The axes and the archetype pick are
        the two fields the saveProfile bug of 11 November zeroed. */
-    ok(r.rec === JSON.stringify({ laws: q.scoredLaws, axes: q.scoredAxes, arcs: q.scoredArcs }),
-      '@' + w + ': and they are what the quiz actually scored, not some other record-building default');
+    ok(r.rec === JSON.stringify({ laws: OLD.laws, axes: OLD.axes, arcs: OLD.arcs }),
+      '@' + w + ': and they are what the old quiz scored');
     const ln = r.line || {};
     ok(/^Your answers are here\. Create an account to keep them\.$/.test(ln.shown || '') && ln.lifted && !ln.shownKind,
       '@' + w + ': status() says so on screen once the boot sheet has lifted, showed ' + JSON.stringify(ln.shown));
@@ -319,12 +273,12 @@ require('./net.js').guardBrowser(browser);
     ['carrying characters a link never has', E.LINK_V + '.' + payload.slice(2, 40) + '!!' + payload.slice(40), /damaged/],
     ['not JSON once unpacked', gz('this is not a record'), /not valid JSON/],
     ['a record the boundary refuses', gz('{"v":2,"name":"broken","avatar":"not an object"}'), /avatar/],
-    ['a record with a charge of 9999', gz((() => { const p = JSON.parse(q.json); p.axes.Fear.held = 9999; return JSON.stringify(p); })()), /9999/],
+    ['a record with a charge of 9999', gz((() => { const p = JSON.parse(oldText); p.axes.Fear.held = 9999; return JSON.stringify(p); })()), /9999/],
     /* the birth date and time have a shape, and markup or an impossible day
        in either is refused at the boundary before it is stored or drawn */
-    ['a record whose birth date is markup', gz(bornAs(q.json, XSS, '10:00')), /who\.born\.date/],
-    ['a record whose birth date is 30 February', gz(bornAs(q.json, '2001-02-30', '')), /who\.born\.date/],
-    ['a record whose birth time is 25:30', gz(bornAs(q.json, '1988-07-14', '25:30')), /who\.born\.time/]];
+    ['a record whose birth date is markup', gz(bornAs(oldText, XSS, '10:00')), /who\.born\.date/],
+    ['a record whose birth date is 30 February', gz(bornAs(oldText, '2001-02-30', '')), /who\.born\.date/],
+    ['a record whose birth time is 25:30', gz(bornAs(oldText, '1988-07-14', '25:30')), /who\.born\.time/]];
   for (const [nm, pl, want] of cases) {
     const r = await refuseCase(browser, SRC, pl);
     ok(r.name === null && !r.moved,
@@ -349,7 +303,7 @@ require('./net.js').guardBrowser(browser);
     const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
     const pg = await cx.newPage();
     await pg.goto('file://' + SRC + '?dev=1', { waitUntil: 'load' }); await booted(pg);
-    const r = await openLink(pg, withPayload(SRC, gz(bornAs(q.json, XSS, XSS)), true));
+    const r = await openLink(pg, withPayload(SRC, gz(bornAs(oldText, XSS, XSS)), true));
     await pg.waitForTimeout(800);
     const ran = await pg.evaluate(() => window.__xss || 0);
     ok(r.name === null && ran === 0, 'a link with markup in the birth date is not loaded and its script never ran, ran ' + ran);
@@ -369,21 +323,16 @@ require('./net.js').guardBrowser(browser);
   console.log('\n=== a browser without the streams says so, on both pages ===');
   {
     /* the quiz: no CompressionStream, so no link. The control must go, not
-       sit there promising the record, and the note must say what to do. */
+       sit there promising the record, and the note must say so. */
     const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
-    await cx.addInitScript(() => { delete window.CompressionStream; });
+    await cx.addInitScript(() => { delete window.CompressionStream; window.SpeechRecognition = window.webkitSpeechRecognition = undefined;
+      window.Audio = function () { this.pause = () => {}; this.play = () => Promise.resolve().then(() => { this.onended && this.onended(); }); }; });
     const pg = await cx.newPage();
-    await pg.goto('file://' + QUIZ, { waitUntil: 'load' });
-    await pg.click('#introStart');
-    await pg.evaluate(() => { for (var i = 0; i < QUESTIONS.length; i++) state.answers[i] = 2; goToResults(); });
-    /* recordLinkArm (funnel/quiz.html): the packing rejects without the
-       stream, the link is hidden and #recnote points at the JSON download */
-    await pg.waitForFunction(() => /cannot pack/.test((document.getElementById('recnote') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
-    const o = await pg.evaluate(() => ({
-      shown: !!document.getElementById('toapp-record').getClientRects().length,
-      note: document.getElementById('recnote').textContent, save: !!document.getElementById('dl-json').getClientRects().length }));
-    ok(!o.shown && o.save && /Download it as JSON instead/.test(o.note),
-      'the quiz hides the link and points at the JSON download, said ' + JSON.stringify(o.note));
+    await pg.goto('file://' + DISTQ, { waitUntil: 'load' });
+    await walkV3(pg);
+    await pg.waitForFunction(() => /cannot pack/.test(document.getElementById('qz3-recnote').textContent), null, { timeout: 8000 }).catch(() => {});
+    const o = await pg.evaluate(() => ({ shown: !!document.getElementById('qz3-account').getClientRects().length, note: document.getElementById('qz3-recnote').textContent }));
+    ok(!o.shown && /cannot pack/.test(o.note), 'the quiz hides the link and says why, said ' + JSON.stringify(o.note));
     await cx.close();
     /* the app: no DecompressionStream, so a good link cannot be unpacked */
     const cx2 = await browser.newContext({ viewport: { width: 1600, height: 1000 } });

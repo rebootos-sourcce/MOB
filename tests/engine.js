@@ -7879,8 +7879,9 @@ g('LL · practitioner mode, the switch and its integer');
     appended 27 November when Discover split in two. Reflect, 17, appended 4
     December, the Full view's own door beside Story, folded onto 0.
     Achievements, 18, appended 6 December, Compass and Achievements Phase 2.
-    Quick, 19, appended 20 December, the Quick Release page (host #quickpg). */
- ok(JSON.stringify(E.TAB)==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17,"ACHIEVE":18,"QUICK":19}',
+    Quick, 19, appended 20 December, the Quick Release page (host #quickpg).
+    Journey, 20, appended 26 December, Meditative journeys (host #jrny). */
+ ok(JSON.stringify(E.TAB)==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17,"ACHIEVE":18,"QUICK":19,"JOURNEY":20}',
   'Practitioner is 12 and every integer before it holds its value, '+JSON.stringify(E.TAB));
 }
 
@@ -15616,8 +15617,8 @@ g('RELEX · an old story is read again when the lexicon moves, quietly, and only
  const mk=(f,round)=>{const k={L:0,A:0,E:0}; const out=[]; QZ_ITEMS.forEach((it,i)=>{const lens=qzLens(it.kind,k[it.kind]++,round||1); out.push({item:it.id,ver:qzVer(it),lens,round:round||1,v:f(it,i),at:at,via:'tap',sup:false});}); return out;};
  const prof=(reads)=>{const p=JSON.parse(JSON.stringify(saveProfile(blankProfile('a4')))); p.intake.reads=reads; p.intake.rounds=[at,null,null]; return p;};
  /* the reversal is the app's own: the four reversed laws are the four SI marks */
- const revApp=(require('fs').readFileSync(__dirname+'/../funnel/quiz.html','utf8').match(/\{nm:'[^']+'[^\n]*rev:true/g)||[]).map(x=>x.match(/nm:'([^']+)'/)[1]).sort().join(), revQz=QZ_ITEMS.filter(i=>i.rev).map(i=>i.nm).sort().join();
- ok(revApp===revQz,'the v3 items reverse the same laws the existing quiz page does: '+revQz);
+ const revApp=require('./fixtures/oldquiz.json').rev.slice().sort().join(), revQz=QZ_ITEMS.filter(i=>i.rev).map(i=>i.nm).sort().join();
+ ok(revApp===revQz,'the v3 items reverse the same laws the old quiz did: '+revQz);
  ok(QZ_ITEMS.filter(i=>i.kind==='L').every(i=>SINAMES.indexOf(i.nm)>=0),'every law item names a law the engine has');
  /* all sevens: a law is 7, a reversed one 3, so the CQ is whole and exact */
  const all7=mk(()=>7);

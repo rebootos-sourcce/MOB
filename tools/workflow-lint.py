@@ -172,6 +172,8 @@ BROWSER = {
     'fieldnight': ('node tests/fieldnight.js', 20),
 # the Summary as a newspaper front page, 26 December (tests/frontpage.js).
     'frontpage': ('node tests/frontpage.js', 20),
+# Meditative journeys, 26 December (tests/meditation.js).
+    'meditation': ('node tests/meditation.js', 20),
 # Summary, Intake, Analytics and Achievements in the Field's family (tests/embodyskin.js), built 21 December, shipped 25 December.
     'embodyskin': ('node tests/embodyskin.js', 20),
     'insharm': ('node tests/insharm.js', 20),
@@ -420,7 +422,6 @@ BROWSER = {
     'talkread': ('node tests/talkread.js', 20),
     'nostaff': ('node tests/nostaff.js', 20),
     'intakequiz': ('node tests/intakequiz.js', 20),
-    'quizsigns': ('node tests/quizsigns.js', 20),
     'phoneout': ('node tests/phoneout.js', 20),
 # the alpha must fixes, 25 December.
     'keepsplace': ('node tests/keepsplace.js', 20),

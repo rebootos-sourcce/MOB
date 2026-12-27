@@ -2155,6 +2155,10 @@ function validateProfile(o,ctx){
     here and not inside the meter block because it is bounded by heavy, which
     that block has finished writing by now. */
  if(o.meter&&typeof o.meter==='object')meterLedgerCheck(errs,p,o.meter);
+ /* KEPT JOURNEYS, through their own boundary (medValidate, engine/
+    meditation.js), for the reason the hit log below has one: a key this
+    function does not copy is dropped with ok true. */
+ if(o.journeys!==undefined&&o.journeys!==null)p.journeys=medValidate(errs,o.journeys);
  /* THE RELEASE HIT LOG, through its own boundary (relHitValidate, engine/
     relhit.js), the same way and for the same reason as the journey. Without
     this line the key was not refused, it was dropped: validateProfile builds

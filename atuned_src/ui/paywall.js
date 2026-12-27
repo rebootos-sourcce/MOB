@@ -70,9 +70,9 @@
      page carries the refund and a lawyer has read it.
    - THE GIFT SEES EVERYTHING, since PR 109 merged on 17 October: the lock
      reads it off the record's own meter (lockGift, ui/lock.js, through
-     planInGift). So a person inside the gift meets the mockup's gift state
-     here: every ring lit, no price, no press, the gift's one line in the
-     words Summary already says it in (sumGift, ui/summary.js), and Close.
+     planInGift). So a person inside the gift meets the gift state here: no
+     price, the hundred, one line saying what a pattern is, eight things a
+     person wants help with and Start free (pwGiftHtml).
    - On a worked example the sheet reads the person's own plan (showOwnPlan,
      ui/personas.js), and opening it writes nothing anywhere.
    ============================================================ */
@@ -144,15 +144,15 @@ var PW_W={
  signin:'Sign in', signinMeans:'Already paying? Sign in to bring your plan here.',
  stop:'Stop or change plan', stopMeans:'Opens the payment page, where you stop or change your plan.',
  close:'Close',
- /* the gift's line as Summary says it, so the gift has one wording. It is the
-    sheet's title too. The mockup's own title, "Your whole reading is open.",
-    sat above it until 16 November, when the owner read the sheet and said:
-    "'Your whole reading is open' is meaningless. It doesn't say what it does.
-    Kill that line." and that the gift line moves to the top, "so as a user, I
-    can see that this is a gift for me." It is gone from the words list so no
-    later pass can print it again by name. */
- giftTl:'Open on your gift',
- gift:function(){ return ['Your gift: '+GIFT_N+' ','patterns',', no card. Everything is open.']; },
+ /* THE GIFT'S OWN WORDS, 26 December: "I don't understand what these are
+    for." He was looking at eight rings named for layers of the reading */
+ giftTl:function(){ return GIFT_N+' patterns are yours'; },
+ giftSay:'A pattern is a reaction you keep having.',
+ giftThen:'Then 10 a week. No payment card.',
+ giftThenNm:'After the 100',
+ want:'What do you want help with',
+ start:'Start free',
+ fight:'What was your last fight about?',
  /* the same fact for somebody paying, with no claim about a card */
  giftPaid:'Your gift is not used up yet. Everything is open until it is.',
  groups:'Add groups. Lead other people through their own release.'};
@@ -200,21 +200,11 @@ function pwLock(){ return pwSvg(typeof LOCK_PATH!=='undefined'?LOCK_PATH:''); }
 
 /* ---- the pieces ---- */
 var PW_ID=0;
-/* tile: the gift's rings. They were real buttons drawn as bare filled discs
-   with no edge, no name and no pressed look, and the owner, 16 November: "The
-   icons and the circles, I don't know what I'm supposed to do with them. Do I
-   select them? ... They don't suggest that they're interactive." So on the
-   gift each one wears the shell's own square button, .ib (shell/head.html),
-   with its name printed under the disc and aria-pressed carrying the press,
-   which is the state .ib already draws. The cards keep the bare disc: there a
-   ring sits in a row beside a price, and nobody has asked for it to move. */
-function pwRing(pl,g,on,tl,tile){
- var id='pwr'+(++PW_ID), came=PW.k===g.k; tl=tl||pwTierLine(pl,g);
- return '<button type="button" class="pw-rg'+(tile?' ib':'')+(on?' on':'')+(came?' came':'')+'" data-k="'+esc(g.k)+'" data-tl="'+esc(tl)+'"'
-  +(tile?' aria-pressed="false"':'')
+function pwRing(pl,g,on){
+ var id='pwr'+(++PW_ID), came=PW.k===g.k, tl=pwTierLine(pl,g);
+ return '<button type="button" class="pw-rg'+(on?' on':'')+(came?' came':'')+'" data-k="'+esc(g.k)+'" data-tl="'+esc(tl)+'"'
   +' aria-label="'+esc(pwName(g)+(on?', on this tier':', not on this tier')+(came?'. '+PW_W.came:''))+'" aria-describedby="'+id+'">'
-  +'<span class="pw-dk">'+pwSvg('<path d="'+pwGlyph(g.k)+'"/>')+'</span>'
-  +(tile?'<span class="pw-rn">'+esc(pwName(g))+'</span>':'')+'</button>'
+  +'<span class="pw-dk">'+pwSvg('<path d="'+pwGlyph(g.k)+'"/>')+'</span></button>'
   +'<span class="pw-vh" id="'+id+'">'+esc(pwMean(g)+' '+tl+'.')+'</span>';}
 
 function pwCard(pl,r,pay){
@@ -266,23 +256,62 @@ function pwFoot(pl){
   +(typeof legalLink==='function'?legalLink('terms')+legalLink('privacy'):'')
   +'</div></div>';}
 
-/* THE GIFT: the line that says it is a gift, every ring lit, nothing to buy.
-   The line leads and is the dialog's title (pwt1), because the gift is the
-   news; it sat under the rings, below a title that said nothing it did. */
-function pwGiftHtml(pl){
- var w=PW_W.gift();
+/* THE GIFT, 26 December: "I don't understand what these are for." One picture
+   and one line say what a pattern is, then eight things people want help
+   with, and one button. What happens after the hundred is behind the hundred,
+   on hover, tap and focus. Each want opens the saboteur named beside it, at
+   its own three places; Same fights has no true match, so it names no pattern
+   and asks a question in the journal. The pick is not saved: nothing in the
+   record holds one */
+var FP_WANT=[
+ ['I worry','Worrywart','<path d="M12 12a2 2 0 112 2 4 4 0 11-4-4 6 6 0 116 6 8 8 0 01-8 0"/>'],
+ ['Running empty','Hyper-Achiever','<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3M6 11v3"/>'],
+ ['Can\u2019t say no','People-Pleaser','<circle cx="12" cy="12" r="8"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/>'],
+ ['Phone pulls me','Escapist','<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 17.5h2"/>'],
+ ['Hard on myself','Judge','<circle cx="12" cy="12" r="8"/><path d="M9 16c2-2 4-2 6 0M9 9.5h.1M15 9.5h.1"/>'],
+ ['I overthink','Overthinker','<path d="M5 14c0-8 11-10 11-3s-9 7-9 1 12-6 12 1-7 9-10 6"/>'],
+ ['Same fights','','<path d="M5 8h10l-3-3M19 16H9l3 3"/>'],
+ ['I put it off','Procrastinator','<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3.5 2"/>']];
+/* a dot a pattern, in two rings round the dark disc */
+function pwDial(){
+ var h='<svg class="fp-dial" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="70" fill="#07080c"/>', half=GIFT_N/2;
+ for(var i=0;i<GIFT_N;i++){var a=(i%half)/half*6.2832-1.5708+(i<half?0:.0628), r=i<half?82:94;
+  h+='<circle class="fp-dot" style="--i:'+i+'" cx="'+(100+r*Math.cos(a)).toFixed(1)+'" cy="'+(100+r*Math.sin(a)).toFixed(1)+'" r="2.6"/>';}
+ return h+'<text x="100" y="114" text-anchor="middle">'+GIFT_N+'</text></svg>';}
+function pwGiftHtml(){
  return '<div class="pw-sheet pw-gift" role="dialog" aria-modal="true" aria-labelledby="pwt1" tabindex="-1">'
   +'<button type="button" class="pw-x" id="pwx" aria-label="'+esc(PW_W.close)+'">'+PW_X+'</button>'
-  /* the word and the comma after it stay on one line: a button is a box, so the
-     line used to break between them and the next one began with the comma */
-  +'<h2 class="pw-t1 pw-gq" id="pwt1">'+esc(w[0])+'<span class="pw-gw"><button type="button" class="pw-gp" data-pwtip="pwngift" aria-describedby="pwngift"><span class="pw-u">'
-  +esc(w[1])+'</span></button>'+esc(w[2].slice(0,1))+'</span>'+esc(w[2].slice(1))+'</h2><span class="pw-vh" id="pwngift">'+esc(PW_W.pat)+'</span>'
-  +'<div class="pw-rgs pw-giftrgs">'+sightRows().map(function(g){return pwRing(pl,g,true,PW_W.giftTl,true);}).join('')+'</div>'
-  +'<button type="button" class="pw-go pw-gclose" data-pwact="close">'+esc(PW_W.close)+'</button></div>';}
+  +'<button type="button" class="fp-tap" data-pwtip="fpthen" aria-label="'+esc(PW_W.giftThenNm)+'" aria-describedby="fpthen">'+pwDial()+'</button>'
+  +'<span class="pw-vh" id="fpthen">'+esc(PW_W.giftThen)+'</span>'
+  +'<h2 class="fp-h" id="pwt1">'+esc(PW_W.giftTl())+'</h2>'
+  +'<p class="fp-line">'+esc(PW_W.giftSay)+'</p>'
+  +'<div class="fp-grid" role="group" aria-label="'+esc(PW_W.want)+'">'
+  +FP_WANT.map(function(w,i){return '<button type="button" class="fp-box" aria-pressed="false" data-want="'+i+'">'
+    +'<svg viewBox="0 0 24 24" aria-hidden="true">'+w[2]+'</svg><span>'+esc(w[0])+'</span></button>';}).join('')+'</div>'
+  +'<button type="button" class="pw-go fp-go" data-pwact="start">'+esc(PW_W.start)+'</button></div>';}
+/* the journal, with the one question over the line a person writes on */
+function pwAskFight(){
+ setTab(TAB.REFLECT);
+ var h=document.getElementById('mjtype')||document.getElementById('stjr'); if(!h)return;
+ var q=h.querySelector('.j3-q');
+ if(!q){q=document.createElement('p'); q.className='j3-q'; h.insertBefore(q,h.querySelector('.j3-in'));}
+ q.textContent=PW_W.fight; q.id='fpask';
+ var i=h.querySelector('#j3line'); if(i){i.setAttribute('aria-describedby','fpask'); i.focus();}}
+/* Start with nothing picked only closes, as Close did. A pick opens the first
+   release on it, twelve lines at its three places, the size the first run
+   opens at; nothing is counted until lines are said */
+function pwStart(n){
+ var w=n===null?null:FP_WANT[n];
+ paywallClose();
+ if(!w)return;
+ if(!w[1]){pwAskFight(); return;}
+ var sab=SAB_LIB_BY[KB_KEY(w[1])];
+ if(sab)relPick(sab.nids.slice(),{mini:true});}
+
 function pwHtml(){
  PW_ID=0;
  var pl=pwPlan(), rows=planLadder(pl), pay=pwPayOpen(), now=planOf(pl);
- if(pwGift())return pwGiftHtml(pl);
+ if(pwGift())return pwGiftHtml();
  /* FIVE COLUMNS, 21 November, his own words: "we should do 5 columns, right?
     So tier 0 and then tier 1, 2, 3, 4." Free used to be a quiet badge in the
     header, never a card (see the removed comment this replaces); it is now
@@ -309,7 +338,7 @@ function pwTipShow(el,pin){
  if(el.classList.contains('pw-rg')){
   var k=el.getAttribute('data-k'), g=sightRows().filter(function(x){return x.k===k;})[0], tl=el.getAttribute('data-tl');
   b.innerHTML='<span class="pw-r1"><b>'+esc(pwName(g))+'</b><span class="pw-tl">'
-   +(tl===PW_W.seeNow||tl===PW_W.giftTl?PW_SEES:pwLock())+'<span>'+esc(tl)+'</span></span></span><span class="pw-m">'+esc(pwMean(g))+'</span>';}
+   +(tl===PW_W.seeNow?PW_SEES:pwLock())+'<span>'+esc(tl)+'</span></span></span><span class="pw-m">'+esc(pwMean(g))+'</span>';}
  else{var src=document.getElementById(el.getAttribute('data-pwtip'));
   b.innerHTML='<span class="pw-m">'+esc(src?src.textContent:'')+'</span>';}
  b.classList.add('on'); PW.tipOn=el; PW.pin=!!pin;
@@ -327,7 +356,7 @@ function pwTipShow(el,pin){
  pwUnpress();
  if(PW.pin&&el.hasAttribute('aria-pressed'))el.setAttribute('aria-pressed','true');}
 function pwUnpress(){
- if(PW.el)PW.el.querySelectorAll('[aria-pressed="true"]').forEach(function(x){x.setAttribute('aria-pressed','false');});}
+ if(PW.el)PW.el.querySelectorAll('[aria-pressed="true"]:not([data-want])').forEach(function(x){x.setAttribute('aria-pressed','false');});}
 function pwTipHide(){
  if(PW.tip)PW.tip.classList.remove('on');
  if(PW.tipOn)PW.tipOn.classList.remove('tipped');
@@ -384,9 +413,18 @@ function pwWireOnce(){
       meets the same refusals, the same sign in rule and the same move of a
       live plan to the payment page, said through status() as before. */
    pwTipHide(); planOpen('checkout',buy.getAttribute('data-pwbuy')); return;}
+  var fp=t.closest('[data-want]');
+  if(fp){var was=fp.getAttribute('aria-pressed')==='true';
+   /* the card first: shutting it lets go of every pressed thing (pwUnpress), and shut
+      after the pick it unpicked the pick */
+   pwTipHide();
+   PW.el.querySelectorAll('[data-want]').forEach(function(o){o.setAttribute('aria-pressed',String(o===fp&&!was));});
+   return;}
   var a=t.closest('[data-pwact]');
   if(a){var w=a.getAttribute('data-pwact');
    if(w==='portal'){pwTipHide(); planOpen('portal',null); return;}
+   if(w==='start'){var on=PW.el.querySelector('[data-want][aria-pressed="true"]');
+    pwStart(on?+on.getAttribute('data-want'):null); return;}
    paywallClose();
    if(w==='close')return;
    if(w==='billing'){if(typeof planTiersOpen==='function')planTiersOpen();}
@@ -548,39 +586,28 @@ function pwCss(){
   '.pw-tip .pw-tl{order:2;display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}',
   '.pw-tip .pw-tl svg{width:18px;height:18px;flex:none}',
   'body.pw-on #tip{display:none!important}',
-  /* the gift: the line, six lit rings in the middle, and Close. ONE STEP OF
-     SPACE BETWEEN ALL THREE, --pw-gs, because the owner's rule of 16 November
-     is that spacing is even: the old sheet stepped 48, then 44, then 28 */
-  '.pw-sheet.pw-gift{align-items:center;justify-content:center;text-align:center;padding:16px 28px;--pw-gs:56px}',
+  /* THE GIFT: one white card in the middle, everything on one center line,
+     steps of 8. It scrolls on a screen shorter than itself and nowhere else */
+  '.pw-sheet.pw-gift{inset:0;margin:auto;box-sizing:border-box;width:min(720px,calc(100vw - 16px));height:min(680px,calc(100% - 16px));overflow:auto;',
+  ' align-items:center;justify-content:safe center;gap:16px;padding:32px 24px;text-align:center;border-radius:28px;background:var(--bg)}',
+  '.pw-gift>*{flex:0 0 auto}',
   '.pw-gift .pw-x{left:14px;top:14px}',
-  '.pw-gift .pw-t1{flex:none;font-size:44px;padding:0 52px;max-width:1000px;text-wrap:balance}',
-  '.pw-gift .pw-giftrgs{width:min(1080px,100%);gap:32px;margin-top:var(--pw-gs)}',
-  '.pw-gift .pw-gclose{margin-top:var(--pw-gs)}',
-  '.pw-gq{color:var(--ink)}',
-  '.pw-gw{white-space:nowrap}',
-  '@media(min-width:901px){.pw-gift .pw-giftrgs{grid-template-columns:repeat(4,minmax(0,1fr));width:min(760px,100%)}}',
-  /* THE GIFT'S RINGS ARE THE SHELL'S BUTTON. .ib gives the tile, its ground,
-     its hover and its pressed ring; this only says what .ib does not: an edge
-     at rest, so a tile reads as a thing to press before it is touched, the
-     disc and its name stacked inside, and the press itself. The rail's .ib
-     shrinks every mark to 18 and strokes it in --mid, so the disc's own mark
-     is restated, and its breathing ::after is the rail's grammar for a chosen
-     seat, not for a card held open. */
-  '.pw-gift .pw-rg.ib{flex-direction:column;gap:12px;padding:14px 8px;cursor:pointer;min-width:0}',
-  '.pw-gift .pw-rg.ib:not([aria-pressed=true]){border-color:var(--edge-2)}',
-  '.pw-gift .pw-rg.ib:active{transform:scale(.97)}',
-  '.pw-gift .pw-rg.ib::after{display:none}',
-  '.pw-gift .pw-rg.ib:focus-visible{border-radius:var(--r-xs)}',
-  '.pw-gift .pw-rg.ib .pw-dk{width:56%;height:auto;aspect-ratio:1;flex:none}',
-  '.pw-gift .pw-rg.ib .pw-ri{position:static;width:54%;height:54%;stroke:currentColor;stroke-width:1.8;opacity:1}',
-  '.pw-rn{font-size:16px;font-weight:500;line-height:1.2;color:var(--ink)}',
-  /* a word in a sentence that carries its meaning: 44 tall to a finger, and
-     the padding is paid back by the margin so the line it sits in keeps its
-     own spacing (measured at 390: a 44 pixel box opened the line by a third) */
-  '.pw-gp{display:inline;background:none;border:0;padding:13px 0;margin:-13px 0;min-height:0;cursor:help;color:var(--mid)!important;font-size:inherit!important;line-height:inherit}',
-  /* in the title the word is the title's ink and weight, not a grey word */
-  '.pw-gq .pw-gp{color:inherit!important;font-weight:inherit}',
-  '.pw-gift .pw-gclose{width:min(360px,100%)}',
+  '.fp-tap{display:block;border:0;background:none;padding:0;cursor:pointer;border-radius:50%}',
+  '.fp-dial{display:block;width:168px;height:168px}',
+  '.fp-dial text{fill:#fff;font:600 38px var(--sans)}',
+  '.fp-dot{fill:var(--accent);animation:fpIn .3s ease-out calc(var(--i)*8ms) backwards}',
+  '@keyframes fpIn{from{opacity:0}}',
+  'body.quiet .fp-dot,body.rm .fp-dot{animation:none}',
+  '@media (prefers-reduced-motion:reduce){.fp-dot{animation:none}}',
+  '.fp-h{margin:0;font-size:26px;font-weight:600}',
+  '.fp-line{margin:0;font-size:16px;color:var(--mid)}',
+  '.fp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:100%;margin:8px 0}',
+  '.fp-box{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0;font-size:14px!important;font-weight:500;cursor:pointer}',
+  '.fp-box svg{box-sizing:border-box;width:56px;height:56px;padding:15px;border:1px solid var(--edge-2);border-radius:50%;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}',
+  '.fp-box:hover svg{border-color:var(--ink)}',
+  '.fp-box[aria-pressed="true"]{font-weight:600}',
+  '.fp-box[aria-pressed="true"] svg{background:var(--ink);border-color:var(--ink);stroke:var(--bg)}',
+  '.pw-gift .fp-go{width:min(326px,100%);height:52px;border-radius:26px;border:0;background:var(--ink);color:var(--bg)!important;font-size:16px;font-weight:600;cursor:pointer;margin-top:8px}',
   /* THE PHONE. The sheet is the screen; each card is one row of name and
      number beside the price, the six rings across, and the one action */
   '@media (max-width:760px){',
@@ -645,13 +672,10 @@ function pwCss(){
   ' .pw-tip .pw-r1 b{font-size:15px;white-space:nowrap}',
   ' .pw-tip .pw-tl{font-size:13.5px;gap:6px;white-space:nowrap}',
   ' .pw-tip .pw-tl svg{width:15px;height:15px}',
- ' .pw-sheet.pw-gift{padding:16px;--pw-gs:32px}',
- ' .pw-gift .pw-x{left:6px;top:6px}',
- ' .pw-gift .pw-t1{font-size:24px;padding:0 30px}',
- ' .pw-gift .pw-giftrgs{gap:16px;grid-template-columns:repeat(3,1fr);width:min(340px,100%)}',
- ' .pw-gift .pw-giftrgs .pw-rg{aspect-ratio:1;height:auto;gap:8px;padding:10px 4px}',
- ' .pw-gift .pw-giftrgs .pw-dk{width:50%;height:auto}',
- /* two lines kept for every name: "Hyper complexes" wraps at this width and
-    lifted its own disc above its neighbours', so a row of discs was not level */
- ' .pw-rn{font-size:13px;min-height:2.4em;display:flex;align-items:center}}'].join('\n');
+ /* the phone: two across, and it fits 390 by 844 with nothing to scroll */
+ ' .pw-sheet.pw-gift{inset:0;width:calc(100vw - 16px);height:calc(100% - 16px);padding:24px 32px;border-radius:28px;gap:12px}',
+ ' .pw-gift .pw-x{left:8px;top:8px}',
+ ' .fp-dial{width:104px;height:104px}',
+ ' .fp-h{font-size:24px}',
+ ' .fp-grid{grid-template-columns:1fr 1fr;gap:12px 16px;margin:4px 0}}'].join('\n');
  document.head.appendChild(st);}

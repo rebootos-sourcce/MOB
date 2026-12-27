@@ -857,7 +857,7 @@ async function gate(browser,file,ok){
    out.push({nm:t.nm, aside:t.k===TAB.STORY||t.k===TAB.REFLECT||t.k===TAB.SUMMARY, col:vis(document.getElementById('rcol')), first:secs.length?secs[0].getAttribute('data-sec'):'',
     hello:vis(h), helloFirst:vis(h)?(function(){const k=[...you.querySelector('.lsec-bd').children].filter(vis); /* the harmonic stands first only on the Play surfaces since 13 December
      (OFF ON EVERY ARRIVAL, ui/insharm.js); elsewhere Source AI's ring is first */
-    const play=[TAB.FIELD,TAB.ENERGY,TAB.COMPASS,TAB.INTAKE,TAB.ENERGETICS].indexOf(TABREAL(t.k))>=0;
+    const play=[TAB.FIELD,TAB.ENERGY,TAB.COMPASS,TAB.INTAKE,TAB.ENERGETICS,TAB.JOURNEY].indexOf(TABREAL(t.k))>=0;
     return play?(!!k[0]&&k[0].id==='insharm'&&k[1]===h):(!!k[0]&&k[0]===h&&!vis(document.getElementById('insharm')));})():null,
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length, /* CHANGED 21 December, owner report: Insight chain and liquid dots */
