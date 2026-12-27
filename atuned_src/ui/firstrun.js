@@ -58,6 +58,8 @@
    transition at all.
    ============================================================ */
 var TUT_KEY='source.tutorial.seen';
+/* armed and not yet closed, 27 December: a visit that ended first left the card unshown for good */
+var TUT_DUE_KEY='source.tutorial.due';
 var TUT={open:false,step:0,armed:false,tries:0,t:0,h:null,from:null};
 /* the marks are the Story page's own, copied by value from stTalkBtn, stKeyBtn
    and stQrLaunch (ui/storyui.js), and tests/firstrun.js compares them with the
@@ -235,7 +237,11 @@ function tutClose(how){
 function tutArm(){
  if(typeof document==='undefined'||TUT.armed||TUT.open||tutSeen())return false;
  if(typeof DEV_SKIP!=='undefined'&&DEV_SKIP&&!/(?:^|[?&])tour=1(?:&|$)/.test(location.search||''))return false;
+ try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(TUT_DUE_KEY,'1'); }catch(e){}
  TUT.armed=true; TUT.tries=0; tutTry(); return true;}
+/* at boot: a card still owed from an earlier visit */
+function tutBoot(){
+ try{ if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&STORE.get(TUT_DUE_KEY)==='1')tutArm(); }catch(e){}}
 function tutBusy(){
  try{
   if(typeof isBooted==='function'&&!isBooted())return true;
@@ -256,7 +262,9 @@ function tutBusy(){
    Measured on the live site, 101 tries spent at the door twice out of twice.
    So the minute counts only once the page is theirs. */
 function tutDoor(){
- try{ return (typeof isBooted==='function'&&!isBooted())||(typeof LOGIN!=='undefined'&&!!LOGIN.open)||(typeof OB!=='undefined'&&!!OB.open); }
+ /* nor is another page: a quiz finisher lands on Summary, and the card is for Story whenever they get there */
+ try{ return (typeof isBooted==='function'&&!isBooted())||(typeof LOGIN!=='undefined'&&!!LOGIN.open)||(typeof OB!=='undefined'&&!!OB.open)
+   ||(typeof S!=='undefined'&&S.tab!==TABREAL(TAB.STORY)); }
  catch(e){ return false; }}
 function tutTry(){
  if(!TUT.armed)return;

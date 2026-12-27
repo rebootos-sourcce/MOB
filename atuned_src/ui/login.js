@@ -181,7 +181,8 @@ function loginCard(mail){
      engine/srcmodel.js): the ruling is on pause for the MVP, so the box
      starts ticked and a person's untick is still a no. Saved on this device when the account is made
      (loginSubmit), and changed later in Settings, Privacy. */
-  +(landed?'<label class="ob-dim"><input id="loginpast" type="checkbox"'+(SRC_TALK_MODEL_ENABLED?' checked':'')+'> Use my past entries to connect patterns</label>':'')
+  /* and only somebody who has entries is asked about them, 27 December: a brand new person was */
+  +(landed&&srcPastEntries().length?'<label class="ob-dim"><input id="loginpast" type="checkbox"'+(SRC_TALK_MODEL_ENABLED?' checked':'')+'> Use my past entries to connect patterns</label>':'')
   /* ENTER MAKES THE ACCOUNT, 26 December. A form of two fields with no submit
      button is never submitted by Enter, so a person who typed a password and
      pressed it got nothing at all. */
@@ -432,7 +433,7 @@ function loginSubmit(route){
  authEnter(route,m?m.value.trim():'',p?p.value:'').then(function(r){
   LOGIN.busy=false; loginBusy(false);
   if(!r.ok){ loginSay(r.say,'fail'); return; }
-  loginClose(); status(r.say,r.kept?'ok':'fail');
+  loginClose(); status(r.say,r.kept?'ok':'fail'); recordJoinDone();
   if(wantPast&&typeof srcPastSet==='function')srcPastSet(true,true);
   if(loginDashOverride())return;
   loginEnter(); });}
@@ -458,9 +459,15 @@ function loginBoot(){
     walking them in as whoever this browser last held would leave that
     request unanswered. The token is already off the address by now. */
  if(typeof authResetHeld==='function'&&authResetHeld()){ loginNewOpen(); return; }
+ /* a first card that was due and never seen is due again (ui/firstrun.js) */
+ if(typeof tutBoot==='function')tutBoot();
  if(DEV_SKIP)return;
- if(typeof authSession==='function'&&authSession()){ loginEnter(); return; }
- loginOpen();}
+ if(typeof authSession==='function'&&authSession()){ recordJoinDone(); loginEnter(); return; }
+ /* they left at the form last time, with their answers on the record (recordJoinHeld) */
+ var join=recordJoinHeld();
+ if(join){ RECORD_LINK_JOIN=true; RECORD_LINK_LANDED=true; }
+ loginOpen();
+ if(join)recordLinkSay('Your answers are here. Create an account to keep them.');}
 /* WHAT HAPPENS BEHIND THE DOOR, whichever way through it a person came:
    a sign in, a new account, or continuing without one.
 
