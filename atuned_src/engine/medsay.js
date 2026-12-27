@@ -24,9 +24,62 @@ function medsayCtl(t){
  var m=/^(?:(?:please|ok|okay|seaq|cq) )*(louder|turn it up|softer|quieter|turn it down|pause|resume|keep going|stop)(?: (?:it|the sound|the music|the journey|playing))?(?: please)?$/.exec(t);
  if(!m)return '';
  return {'turn it up':'louder', quieter:'softer', 'turn it down':'softer', 'keep going':'resume'}[m[1]]||m[1];}
+/* TELL SeaQ WHAT YOU WANT TO HEAR, 27 December. Three questions at most, one
+   at a time, and none for a thing already said. Every way in is the whole
+   utterance, and what is left after the subject, the minutes and the sound
+   are taken out has to be almost nothing: "something for sure happened at
+   work today" is a story and starts nothing. No model: plain words only */
+var MEDTELL_IN=[
+ /^(?:tell (?:you|seaq) what i want to hear|i want to tell (?:you|seaq) what i want to hear|i want to hear something|i want something to listen to|give me something to listen to|make me something to listen to)$/,
+ /^(?:(?:please|can you|could you|will you|seaq|ok) )*(?:make|build|create|play|pick|give) me (?:a|an|some|something)\b(.*)$/,
+ /^(?:i (?:want|need|would like) )?something (?:for|to help(?: me)?(?: with)?|to listen to)\b(.*)$/];
+var MEDTELL_FILL=/\b(?:(?:five|ten|fifteen|twenty|5|10|15|20) ?(?:minutes?|mins?)|rain|water|wind|night|crickets|birds|owls?|with|for|to|help|me|my|a|an|the|some|and|of|please|sound|sounds|journey|audio|something|listen|sleep|sleeping|calm|calming|relax|work|focus|money|love|confidence|purpose|habits|grief|anxiety|anxious|nerves|stress|interview|speaking up|heavy|restless|stuck|ready)\b/g;
+function medtellStart(t){
+ for(var i=0;i<MEDTELL_IN.length;i++){
+  var m=MEDTELL_IN[i].exec(t); if(!m)continue;
+  var rest=String(m[1]||'').trim();
+  if(rest&&rest.replace(MEDTELL_FILL,' ').split(' ').filter(Boolean).length>2)return null;
+  var got=medHear(rest); got.layer=medtellLayer(rest);
+  /* "give me a second" asks for no sound: a making phrase has to name one */
+  if(i===1&&!got.id&&!got.len&&!got.layer&&!/something to (?:listen|hear)|(?:journey|sound)\b/.test(t))return null;
+  return got;}
+ return null;}
+function medtellLayer(s){
+ var m=/\b(rain|water|wind|night|crickets|birds|owls?)\b/.exec(s); if(!m)return '';
+ return {night:'insect',crickets:'insect',birds:'bird',owls:'owl'}[m[1]]||m[1];}
+/* what is still to be asked. Someone who named what it is for and how long
+   has said enough: where they are comes from the journey */
+function medtellNext(a,whole){
+ if(!a.id)return 'id';
+ if(!a.at&&!(whole&&a.len))return 'at';
+ return a.len?'':'len';}
+var MEDTELL_Q={id:'What is it for?', at:'Where are you with it: heavy, restless, stuck or ready?', len:'How long: five, ten, fifteen or twenty minutes?'};
+/* an answer to the one question that is waiting, or null when the words are
+   about something else, which ends the asking */
+function medtellAnswer(t,need){
+ if(/^(?:never mind|nevermind|cancel|stop|no thanks|not now|forget it)$/.test(t))return {cancel:true};
+ if(t.split(' ').length>8)return null;
+ var got=medHear(t), out={};
+ if(need==='len'){
+  var m=/^(?:(?:about|make it|say) )?(five|ten|fifteen|twenty|5|10|15|20)(?: (?:minutes?|mins?))?(?: please)?$/.exec(t);
+  if(m)out.len=+m[1]||{five:5,ten:10,fifteen:15,twenty:20}[m[1]];
+  else if(got.len)out.len=got.len; else return null;}
+ else if(need==='at'){if(got.at)out.at=got.at; else return null;}
+ else{
+  if(got.id)out.id=got.id;
+  else if(/^(?:anything|you choose|you pick|i do not know|i don't know|not sure|whatever)$/.test(t))out.id='calm';
+  else return null;}
+ if(got.len&&!out.len)out.len=got.len;
+ var l=medtellLayer(t); if(l)out.layer=l;
+ return out;}
 cqPlug({id:'medsound',asks:[
+ /* these two are answers to her own questions, so hubintent.js decides when
+    they are meant and no words of their own find them */
+ {name:'medans',kind:'read',words:function(){return null;}},
+ {name:'medkeep',kind:'read',words:function(){return null;}},
+ {name:'medtell',kind:'read',words:function(t){var g=medtellStart(t); return g?{arg:JSON.stringify(g)}:null;}},
  {name:'medctl',kind:'read',words:function(t,raw,ctx){var c=ctx.medOn&&medsayCtl(t); return c?{arg:c}:null;}},
  {name:'medlist',kind:'read',words:function(t){return MEDSAY_LIST.test(t)?{arg:''}:null;}},
  {name:'medgroup',kind:'read',words:function(t,raw,ctx){var m=ctx.medAsked&&MEDSAY_GROUP.exec(t); return m?{arg:m[1]}:null;}},
  {name:'medplay',kind:'read',words:function(t){var p=medsayPlay(t); return p?{arg:p.name+'|'+p.min}:null;}}]});
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{medsayPlay:medsayPlay, medsayCtl:medsayCtl});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{medsayPlay:medsayPlay, medsayCtl:medsayCtl, medtellStart:medtellStart, medtellAnswer:medtellAnswer, medtellNext:medtellNext});

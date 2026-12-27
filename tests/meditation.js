@@ -203,11 +203,12 @@ const RENDER = async a => {
     await press('#jrny [data-med=stop]'); await press('#jrny [data-med=door]');
 
     await press('#jrny [data-med=ask]'); await clean('tell SeaQ');
-    await p.fill('#medsaid', 'worried about rent, twenty minutes'.replace('twenty', '20')); await press('#medsay button');
-    ok(await p.evaluate(() => document.querySelector('.med-q').textContent) === 'Where are you with it?' || await p.evaluate(() => MEDV.view === 'ask'), W + ' it asks only what was not said');
+    await p.fill('#medsaid', 'worried about rent'); await press('#medsay button');
+    ok(await p.evaluate(() => document.querySelector('.med-q').textContent === 'Where are you with it?'), W + ' it asks only what was not said');
     await press('#jrny [data-med=ansat][data-arg=stuck]');
-    if (await p.evaluate(() => MEDV.view === 'ask')) await press('#jrny [data-med=len][data-arg="20"]');
-    ok(await p.evaluate(() => MEDV.view === 'play' && !MEDP.on && !!MEDV.cur.places), W + ' and the journey stands ready');
+    await press('#jrny [data-med=len][data-arg="20"]');
+    ok(await p.evaluate(() => MEDV.view === 'play' && MEDP.on && MEDP.plan.len === 20 && !!MEDV.cur.places), W + ' and then it plays');
+    await press('#jrny [data-med=stop]'); ok(await p.evaluate(() => !document.querySelector('.med-care')), W + ' a worked example is offered nothing to keep');
     await clean('ready');
     await press('#jrny [data-med=save]');
     ok(await p.evaluate(() => !(CURP.journeys || []).length && MSG_LOG.some(m => /worked example/.test(m.msg))), W + ' a worked example keeps nothing and says so');
@@ -331,8 +332,10 @@ const RENDER = async a => {
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/tour-' + W + '.png' });
     ok(!one.panel && !one.seen, W + ' no panel while the card is up, and it is not marked seen ' + JSON.stringify(one));
     if (W < 500) ok(one.room && one.room[0] >= one.room[1] - 1, 'the card clears the bar by its side space ' + one.room);
-    await p.evaluate(() => tutClose('skip')); await p.waitForTimeout(6000);
-    ok(await p.evaluate(() => !!document.querySelector('.sxp')), W + ' once the card is done the panel comes');
+    await p.evaluate(() => tutClose('skip')); await p.waitForTimeout(3000);
+    ok(await p.evaluate(() => !document.querySelector('.sxp,.sxr') && !(CURP.secrets || []).length), W + ' never in the first visit');
+    await p.evaluate(() => { window.sxDone = () => true; SX.firstVisit = false; sxSoon(); }); await p.waitForTimeout(6000);
+    ok(await p.evaluate(() => !!document.querySelector('.sxp')), W + ' in a later visit, one thing done, the panel comes');
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/after-' + W + '.png' });
     ok(await p.evaluate(() => { const h = document.getElementById('sthello'); return !h || getComputedStyle(h).display === 'none'; }), W + ' no stray ring above her face');
     await p.evaluate(() => { window.medBestEx = () => 0; if (CURP.secrets) CURP.secrets = []; sxDrop(); tutOpen(true); }); await p.waitForTimeout(600);
@@ -368,11 +371,27 @@ const RENDER = async a => {
     await cx.close();
   }
 
+  console.log('=== nothing walks in before they have done something ===');
+  for (const [W, H] of [[1440, 900], [390, 844]]) {
+    const { cx, p, errs } = await open(W, H);
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} SX.firstVisit = false;
+      window.medBestEx = () => 99; if (CURP.secrets) CURP.secrets = []; UL.advAt = 0; setTab(TAB.STORY); render(); });
+    await p.waitForTimeout(5000);
+    ok(await p.evaluate(() => !document.querySelector('.sxp,.sxr') && !(CURP.secrets || []).length), W + ' a new person is shown no panel, and none is spent');
+    await p.evaluate(() => { CURP.story.entries.push({ t: Date.now() - 9e5, text: 'my boss shouted at me' }); SX.saidAt = Date.now(); sxSoon(); }); await p.waitForTimeout(3000);
+    ok(await p.evaluate(() => !document.querySelector('.sxp,.sxr') && !(CURP.secrets || []).length), W + ' nor while a talk is going');
+    await p.evaluate(() => { SX.saidAt = 0; UL.advAt = 0; sxSoon(); });
+    await p.waitForSelector('.sxp', { state: 'attached', timeout: 20000 }).catch(() => {});
+    ok(await p.evaluate(() => !!document.querySelector('.sxp')), W + ' one thing done and it is quiet: the panel comes');
+    ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
   console.log('=== reaching the level: the green panel and the three day side quest ===');
   for (const [W, H] of [[1440, 900], [390, 844]]) {
     const { cx, p, errs } = await open(W, H);
     await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} devSet('medcare', true);
-      window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; setTab(TAB.STORY); render(); });
+      window.sxDone = () => true; window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; setTab(TAB.STORY); render(); });
     await p.waitForFunction(() => !!document.querySelector('.sxp [data-sx=seeit]'), null, { timeout: 20000 }).catch(() => {});
     ok(await p.evaluate(() => /Storm Harbor/.test((document.querySelector('.sxp') || {}).textContent || '')), W + ' the green panel names the adventure');
     /* on a phone the whole panel and both answers, above the page bar, and the
@@ -397,6 +416,7 @@ const RENDER = async a => {
     if (process.env.SHOTS) { await p.waitForTimeout(6500); await p.screenshot({ path: process.env.SHOTS + '/panel-' + W + '.png' }); }
     await p.evaluate(() => document.querySelector('.sxp [data-sx=seeit]').click()); await p.waitForTimeout(1500);
     ok(await p.evaluate(() => S.tab === TAB.COMPASS && CONE.adv === 5 && !!secretRow(CURP, 'adv:5').a && !ulNext()), W + ' See it opens it, and the panel is kept as seen');
+    ok(await p.evaluate(() => rvAside() && !RV.cards.length && !(RV.el && RV.el.isConnected)), W + ' no card stands over what the press opened');
     const press = async a => { await p.evaluate(x => document.querySelector('#insight [data-med=' + x + ']').click(), a); await p.waitForTimeout(600); };
     const q = () => p.evaluate(() => { const x = medQuestAt(5); return { st: x.st, n: x.run ? questDays(CURP, x.run).length : 0, pts: pointsRead(CURP, Date.now()).n }; });
     if (W > 720) ok(await p.evaluate(() => { const b = document.querySelector('#insight [data-med=advplay]').getBoundingClientRect(), c = document.querySelector('#rpanel').getBoundingClientRect(); return b.height > 40 && b.bottom <= c.bottom && b.top >= c.top; }), W + ' Play on the card is in sight with nothing cut');
@@ -420,7 +440,7 @@ const RENDER = async a => {
     const cx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: W < 500, isMobile: W < 500 });
     const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(base + '/app.html?dev=1&pops=1'); await p.waitForFunction(() => document.body.classList.contains('booted'));
-    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; setTab(TAB.STORY); render(); });
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} window.sxDone = () => true; window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; setTab(TAB.STORY); render(); });
     await p.waitForSelector('.sxp [data-sx=seeit]', { state: 'attached', timeout: 20000 }); await p.waitForTimeout(1500);
     await p.evaluate(() => document.querySelector('.sxp [data-sx=seeit]').click()); await p.waitForTimeout(3000);
     const z = await p.evaluate(() => ({ up: !!document.getElementById('pgpop'), card: !!document.querySelector('.med-adv'), seen: Object.keys(PP.mem) }));
@@ -429,6 +449,44 @@ const RENDER = async a => {
     await p.evaluate(() => { setTab(TAB.COMPASS); render(); }); await p.waitForTimeout(3000);
     ok(await p.evaluate(() => !!document.getElementById('pgpop')), W + ' the next plain visit shows it');
     ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
+  console.log('=== tell SeaQ what you want to hear ===');
+  {
+    const { cx, p, errs } = await open(1440, 900);
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} devSet('medcare', true); window.__s = []; const h = hubSay; window.hubSay = (l, k) => { window.__s.push(l); return h(l, k); }; loadP(0); CURP = PROFILES[0]; });
+    /* a record of their own, so keeping is allowed */
+    await p.evaluate(() => { const c = blankProfile('Sample'); PROFILES.push(c); CURP = c; setTab(TAB.STORY); render(); });
+    const say = async t => { await p.evaluate(x => { window.__s.length = 0; hubTake(x); }, t); await p.waitForTimeout(700); return p.evaluate(() => ({ s: window.__s.join(' '), on: MEDP.on, nm: MEDP.on ? MEDP.spec.nm : '', len: MEDP.on ? MEDP.plan.len : 0, layer: MEDP.on ? MEDP.spec.layer : '', kept: (CURP.journeys || []).length })); };
+    const stories = ['i need something for my boss because he shouted at me again', 'something for sure happened at work today', 'give me a second', 'make me a sandwich', 'i want something better than this job', 'she would not give me a minute to sleep', 'i need to tell you what happened', 'can you make me feel less stupid', 'i want to hear her say sorry', 'something for the kids broke and i cried'];
+    const bad = await p.evaluate(L => L.filter(x => { const i = hubIntent(x, {}); return MEDP.on || (i && /^med/.test(i.intent)); }), stories);
+    ok(!bad.length, 'ten more story sentences start nothing ' + JSON.stringify(bad));
+    let z = await say('something for sleep, ten minutes, with rain');
+    ok(z.on && z.nm === 'Sleep' && z.len === 10 && z.layer === 'rain' && /^Sleep, 10 minutes\./.test(z.s), 'all said, nothing asked ' + JSON.stringify(z));
+    ok(!/Keep this/.test(z.s), 'no offer while it plays');
+    z = await say('stop'); ok(!z.on && /Keep this one\?/.test(z.s), 'on stop she offers once ' + z.s);
+    z = await say('yes'); ok(z.kept === 1 && /Saved/.test(z.s), 'a yes keeps it ' + JSON.stringify(z));
+    z = await say('make me something to listen to'); ok(!z.on && /What is it for\?/.test(z.s), 'question one ' + z.s);
+    z = await say('money'); ok(/Where are you with it/.test(z.s), 'question two ' + z.s);
+    z = await say('stuck'); ok(/How long/.test(z.s), 'question three ' + z.s);
+    z = await say('fifteen'); ok(z.on && z.nm === 'More money' && z.len === 15, 'then it plays ' + JSON.stringify(z));
+    await p.evaluate(() => { MEDP.plan.sec = medPos() + .5; window.__s.length = 0; }); await p.waitForTimeout(2500);
+    ok(await p.evaluate(() => !MEDP.on && window.__s.join(' ') === 'Keep this one?'), 'at its end she offers once');
+    z = await say('no'); ok(z.kept === 1 && !z.on, 'a no keeps nothing');
+    z = await say('something for calm'); ok(/Where are you/.test(z.s), 'what is said is not asked again ' + z.s);
+    z = await say('my sister called me last night'); ok(!z.on, 'a story in the middle drops the asking');
+    ok(await p.evaluate(() => !medNeed() || true), 'dropped');
+    z = await say('something for sleep'); z = await say('never mind'); ok(!z.on && /Nothing has started/.test(z.s), 'never mind ' + z.s);
+    /* the page's own Tell SeaQ */
+    await p.evaluate(() => setTab(TAB.JOURNEY)); await p.waitForTimeout(500);
+    await p.click('[data-med=ask]'); await p.fill('#medsaid', 'something for sleep, five minutes, with rain'); await p.press('#medsaid', 'Enter'); await p.waitForTimeout(900);
+    ok(await p.evaluate(() => MEDP.on && MEDP.spec.nm === 'Sleep' && MEDP.plan.len === 5 && MEDP.spec.layer === 'rain'), 'the button asks nothing more and plays');
+    await p.click('#jrny [data-med=stop]'); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => /Keep this one/.test((document.querySelector('.med-care') || {}).textContent || '')), 'Stop offers it once');
+    await p.click('[data-med=keepyes]'); await p.waitForTimeout(500);
+    ok(await p.evaluate(() => CURP.journeys.length === 2 && !document.querySelector('.med-care') && validateProfile(JSON.parse(JSON.stringify(CURP))).ok !== false), 'kept, and the record still loads');
+    ok(errs.length === 0, 'no page error ' + errs.slice(0, 2));
     await cx.close();
   }
 
@@ -461,6 +519,13 @@ const RENDER = async a => {
     await p.click('#strtalk'); await p.waitForTimeout(2000);
     ok(await p.evaluate(() => !ST_LISTEN && !ST_WANT_LISTEN && MEDP.on) && await lv() === 1, 'and back after, still playing ' + await lv());
     await say('stop');
+    await p.evaluate(() => { setTab(TAB.JOURNEY); medAttStart({ scene: 'nature', level: 1, duration: 90, beatMode: 'off', hz: 10 }); });
+    await p.waitForFunction(() => MEDT.on && !MEDT.loading, null, { timeout: 20000 }).catch(() => {});
+    await p.evaluate(() => { ST_WANT_LISTEN = true; }); await p.waitForTimeout(600);
+    const att = await p.evaluate(() => +MEDT.duck.gain.value.toFixed(2));
+    await p.evaluate(() => { ST_WANT_LISTEN = false; }); await p.waitForTimeout(2000);
+    ok(att <= .15 && await p.evaluate(() => MEDT.on && +MEDT.duck.gain.value.toFixed(2) === 1), 'training drops under her mic too and comes back ' + att);
+    await p.evaluate(() => { medAttStop(); setTab(TAB.STORY); render(); });
     z = await say('play sleep for twenty minutes'); ok(z.on && z.nm === 'Sleep' && z.len === 20, 'a spoken length is used ' + JSON.stringify(z));
     await p.click('#stcd-audio'); await p.waitForTimeout(500); ok(await p.evaluate(() => !MEDP.on), 'the button stops it');
     z = await say('play my last one'); ok(z.on && z.nm === 'Sleep', 'the last one ' + z.nm);

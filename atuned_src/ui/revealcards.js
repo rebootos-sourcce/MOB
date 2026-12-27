@@ -188,6 +188,12 @@ function rvSoon(){
  Promise.resolve().then(function(){RV.q=false; rvPaint();});}
 /* their last Not now to a typed story, kept by this browser */
 function rvRested(){var r=devGet('storyrest'); return r&&CURP&&r.p===CURP.id?r:null;}
+/* WHAT A PRESS OPENED WINS. A card at the foot of the panel stood over the
+   Play button of the adventure or station just pressed, so it steps aside and
+   waits; nothing is spent by waiting */
+function rvAside(){
+ if(typeof CONE!=='undefined'&&S.tab===TAB.COMPASS&&(CONE.adv||CONE.csPressed))return true;
+ return S.tab===TAB.JOURNEY&&typeof MEDV!=='undefined'&&!!MEDV.cur;}
 function rvPaint(){
  /* the secret panel looks after this has decided what else is up (ui/secret.js) */
  sxSoon();
@@ -200,7 +206,7 @@ function rvPaint(){
     the circle: "I don't want this panel here... Except for the secret panels
     and the buttons, there's nothing else." Nothing is dropped: what is open is
     read off the record again on every other page, and drawn there */
- if(sxStory())L=[];
+ if(sxStory()||rvAside())L=[];
  /* and the ring is asked again, because the first card closing frees a quest */
  if(typeof questRingPaint==='function')questRingPaint();
  /* the ones on the page keep their place and a new one goes under them, so
