@@ -1616,6 +1616,7 @@ function coneOpen(inTab){
  if(ch)ch.addEventListener('click',function(e){
   if(e.target.closest&&e.target.closest('.cb-hit'))e={target:nearHit(e,'.cb-hit')};
   var m=e.target.closest&&e.target.closest('[data-cs]'); if(m){csSelect(+m.getAttribute('data-cs')); return;}
+  var v=e.target.closest&&e.target.closest('[data-adv]'); if(v){csAdventure(+v.getAttribute('data-adv'),+v.getAttribute('data-conf')); return;}
   var n=e.target.closest&&e.target.closest('[data-circ]'); if(n){csCircle(+n.getAttribute('data-circ')); return;}
   var g=e.target.closest&&e.target.closest('[data-cl]'); if(g)clPress(g.getAttribute('data-cl'));});
  if(ch)ch.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;
@@ -2101,6 +2102,19 @@ var CL_ORDER=['Non-Harm','Patience','Temperance','Detachment','Courage','Duty','
  'Compassion','Forgiveness','Generosity','Aesthetic Beauty','Truth','Transparency','Justice',
  'Presence','Humility','Equanimity','Unity','Awareness','Nature'];
 CONE.cs=0; CONE.csSide=0; CONE.csPg=0; CONE.csKey=''; CONE.circle=null;
+CONE.adv=0; CONE.advConf=0;
+/* leaving an adventure's card ends its sound: its stop button is on the card */
+function csAdvOff(){
+ if(!CONE.adv)return; CONE.adv=0; CONE.csKey='';
+ if(typeof MEDP!=='undefined'){MEDV.care=null; if(MEDP.on&&MEDP.spec&&MEDP.spec.adv)medStop();}}
+/* the small ring beside a level, found and pressed: the panel says the
+   adventure, and on a phone the page goes to it */
+function csAdventure(level,conf){
+ if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
+ CONE.adv=level; CONE.advConf=conf||0; CONE.circle=null; CONE.csKey=''; clRender();
+ if(typeof insRefresh==='function')insRefresh();
+ var h=document.getElementById('insight');
+ if(h&&window.innerWidth<=720)h.scrollIntoView({block:'start'});}
 /* A PERSON OPENS WHERE THEY STAND, owner ruling 25 December, his words: "I should be able to click the different
    profiles and see the different nodes light up or the compass where they are on their compass". Where they stand is
    the last station of the open run from station 1; station 1 when none is open. Set once, when the person changes and
@@ -2202,7 +2216,7 @@ function csFit(){
  if(CONE.csShowRow)requestAnimationFrame(csShow);}
 function csSelect(i){
  if(i<0||i>=CL_ORDER.length)return;
- CONE.cs=i; CONE.csSide=0; CONE.circle=null; CONE.csShowRow=true;
+ csAdvOff(); CONE.cs=i; CONE.csSide=0; CONE.circle=null; CONE.csShowRow=true;
  /* the tip the press left up is over the next row: a station chosen puts it away */
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  var st=csStations()[i], bd=document.getElementById('rdrill');
@@ -2219,7 +2233,7 @@ function csSelect(i){
 function csCircle(n){
  var bd=document.getElementById('rdrill'); if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
- CONE.circle=n; clRender();
+ csAdvOff(); CONE.circle=n; clRender();
  if(typeof insRefresh==='function')insRefresh();}
 /* the plate: the Field's Insight plate with the station in it. One reading
    (story, mechanics, the challenge), the pager that turns the challenge's four
@@ -2392,6 +2406,7 @@ function csPaint(r){
  var bd=document.getElementById('rdrill');
  if(bd&&bd.innerHTML&&bd.style.display!=='none')return false;
  csWho();
+ if(CONE.adv){host.innerHTML=medAdvHtml(CONE.adv); medAdvPaint(); return true;}
  var T=csStations(); if(!T.length)return false;
  if(CONE.cs>=T.length)CONE.cs=0;
  var s=T[CONE.cs];

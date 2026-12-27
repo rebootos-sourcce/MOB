@@ -121,6 +121,8 @@ function medArcHtml(plan){
   +marks+'<span class="med-end" style="left:'+e[0]+'%;top:'+e[1]+'%"></span><span class="med-dot" id="meddot" hidden></span></div></div>';}
 function medMins(s){var m=Math.round(s/30)/2; return m+(m===1?' minute':' minutes');}
 function medProgress(){
+ var fill=document.getElementById('advfill');
+ if(fill&&MEDP.on&&MEDP.spec&&MEDP.spec.adv)fill.style.width=(100*medPos()/MEDP.plan.sec).toFixed(1)+'%';
  var h=medHost(); if(!h||MEDV.view!=='play'||!MEDP.on||MEDP.spec!==MEDV.cur)return;
  var dot=h.querySelector('#meddot'), done=h.querySelector('#meddone'); if(!dot||!done)return;
  var t=medPos(), i=medAtChapter(MEDP.plan,t), c=MEDP.plan.ch[i], p=medPts(MEDP.plan), u=Math.max(0,Math.min(1,(t-c.t0)/(c.t1-c.t0))), q=medSeg(p[i],p[i+1],u);
@@ -233,6 +235,29 @@ function medMakeChange(){
   if(!MEDP.paused){medBuild(Math.min(at,MEDP.plan.sec-5)); medLayerLoad();} else MEDP.pos=Math.min(at,MEDP.plan.sec-5);}
  medRender();}
 
+/* ---- a Compass adventure's card, in the Compass's panel ---- */
+/* five minutes unless a person picks longer, and the pick is the card's own,
+   so it does not move the length the journeys remember */
+function medAdvLen(){return medLen(MEDV.advLen||5);}
+function medAdvSpec(level,conf){var a=MED_ADV[level];
+ if(MEDV.cur&&MEDV.cur.adv===level){MEDV.cur.conf=conf; return MEDV.cur;}
+ return {adv:level,conf:conf,nm:a.nm,q:a.q,art:a.art,layer:'',ready:true};}
+function medAdvHtml(level){
+ var a=MED_ADV[level], on=MEDP.on&&MEDP.spec&&MEDP.spec.adv===level, chord=medChord(level), top=chord.length?chord[0].w:0;
+ /* one bar an address, low tone to high, as tall as its weight */
+ var bars=chord.slice().sort(function(x,y){return x.hz-y.hz;}).map(function(v){
+  return '<i style="height:'+Math.round(36+36*(top>0?v.w/top:.5))+'px'+(top>0&&v.w===top?';opacity:1':'')+'"></i>';}).join('');
+ var big=on&&!MEDP.paused?medBtn('pause',null,'med pause',medSvg(MED_I.pause),'med-big'):medBtn(on?'resume':'advplay',null,'med play',medSvg(MED_I.play),'med-big');
+ var care=MEDV.care?'<div class="med-advcare" role="alertdialog" aria-label="Before you play"><p>'+esc(unpackOf('med care'))+'</p><button type="button" class="med-ok" data-med="careok">OK</button></div>':'';
+ return '<div class="cp med-adv"><div class="cp-ey"><span>Circle '+level+'</span></div><div class="cp-nm">'+esc(a.nm)+'</div>'
+  +'<canvas class="med-advart" data-advart="'+a.art+'" width="480" height="168" aria-hidden="true"></canvas><p class="med-advq">'+esc(a.q)+'</p>'
+  +'<div class="med-bars" role="img" aria-label="The notes of this level" style="--c:'+seatCol(BANDS[a.seat])+'">'+bars+'</div>'
+  +(on?'<div class="med-advline" aria-hidden="true"><b id="advfill"></b></div>':medLenRow(medAdvLen()))
+  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
+function medAdvPaint(){
+ var c=document.querySelector('#insight canvas[data-advart]'); if(!c||typeof BADGEART==='undefined')return;
+ BADGEART.still(c.getAttribute('data-advart'),c); medProgress();}
+
 /* ---- attention training ---- */
 function medAttSources(){
  if(MEDT.on&&MEDT.session)return MEDT.session.sources.map(function(x){return x.name;});
@@ -319,11 +344,18 @@ function medInsight(host){
   html=head('For today')+line('Your '+top+' holds the most today. Calm is a good place to start.','SeaQ read this off your own reading.');}
  host.innerHTML='<div class="med-ins">'+html+'</div>';}
 function medRender(){
+ /* an adventure plays from its card in the Compass's panel */
+ if(S.tab===TAB.COMPASS){if(typeof CONE!=='undefined'&&CONE.adv&&typeof csPaint==='function')csPaint(); return;}
  var h=medHost(); if(!h||S.tab!==TAB.JOURNEY)return;
  if(MEDV.view==='make'&&!MEDV.make)MEDV.view='home';
  if(MEDV.view==='play'&&!MEDV.cur)MEDV.view='home';
  var sc=h.querySelector('.med-scroll'), y=sc?sc.scrollTop:0;
  var v=MEDV.view;
+ /* A new view starts at its top. On a phone the body is the scroller, so a
+    person who had scrolled the list met Attention with its own top bar
+    already off the screen. */
+ var was=h.getAttribute('data-view'); h.setAttribute('data-view',v);
+ if(was&&was!==v)document.body.scrollTop=document.documentElement.scrollTop=0;
  h.innerHTML=(v==='play'?medPlayHtml():v==='ask'?medAskHtml():v==='make'?medMakeHtml():v==='att'?medAttHtml():medHomeHtml())+(MEDV.care?medCareHtml():'');
  sc=h.querySelector('.med-scroll'); if(sc)sc.scrollTop=y;
  medRail();
@@ -334,8 +366,8 @@ function medRender(){
  if(said)said.onsubmit=function(e){e.preventDefault(); var t=h.querySelector('#medsaid').value.trim(); if(!t)return;
   var got=medHear(t), a=MEDV.ask.ans; if(!got.id)got.id='calm'; for(var k in got)if(!a[k])a[k]=got[k]; medAskNext();};
  var ok=h.querySelector('.med-ok'); if(ok)ok.focus();}
-function medPaintControls(){ if(S.tab===TAB.JOURNEY)medRender(); }
-function medEnded(){ if(S.tab===TAB.JOURNEY)medRender(); }
+function medPaintControls(){ medRender(); }
+function medEnded(){ medRender(); }
 /* called by setTab on the way in, and on the way out */
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
@@ -350,7 +382,7 @@ function medCare(then){
  MEDV.care=then; medRender();}
 function medPlay(){
  var spec=MEDV.cur; if(!spec)return;
- medCare(function(){ if(medStart(spec,medLenNow())&&spec.guided)medGuided(spec.guided); medRender(); });}
+ medCare(function(){ if(medStart(spec,spec.adv?medAdvLen():medLenNow())&&spec.guided)medGuided(spec.guided); medRender(); });}
 /* a guided one is the same journey with a spoken track laid over it */
 function medGuided(g){
  if(g.lines){g.lines.forEach(function(l){medSay(l);}); return;}
@@ -378,8 +410,9 @@ var MED_ACT={
  ready:function(id){MEDV.cur=medReady(id); MEDV.view='play'; medRender(); medPlay();},
  guided:function(id){var g=MED_GUIDED.filter(function(x){return x.id===id;})[0]; if(!g)return; MEDV.cur={nm:g.nm,q:g.who||'',art:g.art,arc:g.arc||'rest',layer:'',guided:g}; MEDV.view='play'; medRender(); medPlay();},
  saved:function(id){var j=medSaved().filter(function(x){return x.id===id;})[0]; if(!j)return; medStop(); medLenSet(j.len); MEDV.cur=medSpecOf(j); MEDV.view='play'; medRender();},
- len:function(n){n=+n; if(MEDV.view==='ask'){MEDV.ask.ans.len=n; medAskNext(); return;} medLenSet(n); if(MEDV.view==='make'){medMakeChange();return;} medRender();},
+ len:function(n){n=+n; if(S.tab===TAB.COMPASS){MEDV.advLen=n; medRender(); return;} if(MEDV.view==='ask'){MEDV.ask.ans.len=n; medAskNext(); return;} medLenSet(n); if(MEDV.view==='make'){medMakeChange();return;} medRender();},
  start:function(){medPlay();},
+ advplay:function(){if(typeof CONE==='undefined'||!CONE.adv)return; MEDV.cur=medAdvSpec(CONE.adv,CONE.advConf); medPlay();},
  pause:function(){medPause();},
  resume:function(){medResume();},
  stop:function(){medStop(); medRender();},
@@ -419,7 +452,7 @@ var MED_ACT={
 /* a change of place, count, length or beat ends the session it would not fit */
 function medAttChange(){ if(MEDT.on)medAttStop(); medRender();}
 document.addEventListener('click',function(e){
- var b=e.target&&e.target.closest&&e.target.closest('#jrny [data-med],#medrail [data-med]');
+ var b=e.target&&e.target.closest&&e.target.closest('#jrny [data-med],#medrail [data-med],#insight [data-med]');
  if(!b)return; var f=MED_ACT[b.getAttribute('data-med')]; if(!f)return;
  if(typeof sfx==='function'&&!medLive())sfx('tap');
  f(b.getAttribute('data-arg'));});

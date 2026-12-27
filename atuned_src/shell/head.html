@@ -14906,7 +14906,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-big .med-i{width:30px;height:30px;stroke-width:2.6}
 .med-corner{position:absolute;color:#A9ADB3}
 .med-tl{left:12px;top:12px}.med-tr{right:12px;top:12px}.med-bl{left:12px;bottom:12px}.med-br{right:12px;bottom:12px}
-.med-dark button:focus-visible,.med-light button:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
+.med-adv button:focus-visible,.med-dark button:focus-visible,.med-light button:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
 .med-care{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(16,16,16,.72);border-radius:20px}
 .med-care>div{background:#FFFFFF;color:#1B1714;border-radius:18px;padding:24px;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .med-care .med-warn{width:36px;height:36px}
@@ -14972,11 +14972,29 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-said .srcmk{margin-right:6px}
 .med-irow{display:flex;align-items:center;gap:14px;min-height:56px;border-bottom:1px solid var(--edge,#E4E1DD);font-size:14px;font-weight:600;color:var(--ink)}
 body.tab-journey #medrail{display:block}
+/* a Compass adventure's card, in the panel */
+.med-adv{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;overflow-y:auto}
+.med-adv .cp-ey,.med-adv .cp-nm{align-self:flex-start;text-align:left}
+.med-advart{width:100%;height:auto;border-radius:14px;background:#101010;flex:none}
+.med-advq{margin:0;font-size:14px;color:var(--dim)}
+.med-bars{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:76px;flex:none}
+.med-bars i{width:14px;border-radius:7px;background:var(--c);opacity:.55}
+.med-adv .med-len{gap:8px;padding:4px 0}
+.med-adv .med-ctl{gap:14px;min-height:72px}
+.med-adv .med-rd{border-color:var(--edge,#D8D4CF)}
+.med-adv .med-big{background:#1B1714;color:#FFFFFF}
+.med-advline{width:100%;height:4px;border-radius:2px;background:var(--edge,#D8D4CF);flex:none}
+.med-advline b{display:block;height:100%;width:0;border-radius:2px;background:var(--ink)}
+.med-advcare{display:flex;flex-direction:column;align-items:center;gap:10px}
+.med-advcare p{margin:0;font-size:14px;line-height:1.45}
 @media (max-width:720px){
  body.tab-journey .stage{min-height:0;overflow:visible}
  #jrny{height:auto;min-height:calc(100dvh - 190px)}
- .med-scroll{padding:0 0 8px;overflow:visible}
+ /* the computer's even side space, kept on a phone: cards and buttons were
+    pressed against the panel's edges */
+ .med-scroll{padding:12px 14px 4px;overflow:visible}
  .med-light>.med-seg{display:grid}
+ .med-light>.med-seg{width:auto;margin:12px 14px 0}
  .med-seg{display:grid;grid-template-columns:1fr 1fr;width:100%;background:#ECEAE7;border-radius:12px;padding:4px;margin:0 0 12px;flex:none}
  .med-seg button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:#1B1714;font:600 14px inherit;cursor:pointer}
  .med-seg button[aria-pressed="true"]{background:#2F6D91;color:#FFFFFF}
@@ -14990,6 +15008,12 @@ body.tab-journey #medrail{display:block}
  .med-nd{width:40px;height:40px}
  .med-ctl{gap:12px}
  .med-rd{width:48px;height:48px}
+ /* attention sits whole between the two bars at 390 by 844: the circle takes
+    what the rest leaves, and the play row stands clear of the foot */
+ .med-attv{padding:12px 12px 10px;gap:8px}
+ .med-attv .med-ring,.med-attv .med-ring>svg:first-child{width:52px;height:52px}
+ .med-attv>.med-ctl{min-height:72px;margin-bottom:0}
+ .med-attv .med-circle{width:min(300px,100%,max(220px,calc(100dvh - 612px)))}
  .med-attv .med-picks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
  .med-phs{gap:28px}
  .med-room{container-type:normal;min-height:0;flex:none}
@@ -15001,7 +15025,8 @@ body.tab-journey #medrail{display:block}
  .med-attv>.med-tr{top:78px}
  body.tab-journey #medrail{display:none!important}
  body.tab-journey #lpanel{display:none!important}
- .med-light>.med-len{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:#FFFFFF;z-index:2;border-radius:0 0 20px 20px}
+ /* the length row follows the list. It was stuck to the foot of the screen,
+    where it cut the third row of pictures in half and hid their names */
  .med-yours-ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
  .med-yours-ph button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #D8D4CF;background:none;color:inherit;font:600 14px inherit;cursor:pointer}
 }
