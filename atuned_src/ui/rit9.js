@@ -75,9 +75,10 @@ function rit9SegCol(s){
  if(s.sc&&s.sc.kind==='chal'){var c=rit9ChalOf(String(s.sc.id).slice(3)); if(c)return c.col;}
  return ritKindCol(s.kind||ritKindOf(s.sc?s:(s.p||s.x)));}
 function rit9SegKey(s){return s.sc?'s:'+s.sc.id:'k:'+ritKey((s.p||s.x).steps);}
-function rit9Fit(st){
+/* held is the practice a ritual being edited already has */
+function rit9Fit(st,held){
  var tier=st.c&&st.c.tier||1;
- return PRACTICE.filter(function(p){return p.tier<=tier;});}
+ return PRACTICE.filter(function(p){return p.tier<=tier&&(p.k!=='refine'||held==='refine'||rqOpen());});}
 
 /* ---------------- the left rail ---------------- */
 function rit9Row(o){
@@ -408,7 +409,7 @@ function rit9SumHtml(P){
   +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)+rit9KvHtml('Status',P.shut)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
   +(P.t==='plan'&&P.p.jr&&P.live?'<button type="button" class="btn pri r9-refine" data-act="r9-jr" data-id="'+esc(P.p.id)+'">'+esc('Play '+(medJrName(P.p.jr)||'the journey'))+'</button>':'')
-  +(P.t==='plan'&&P.p.steps.indexOf('refine')>=0?'<button type="button" class="btn pri r9-refine" data-act="r9-refine">Answer three</button>':'')
+  +(P.t==='plan'&&P.live&&!P.kept&&P.p.steps.indexOf('refine')>=0&&rqOpen()?'<button type="button" class="btn pri r9-refine" data-act="r9-refine" data-id="'+esc(P.p.id)+'">Answer</button>':'')
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
 /* EVERYTHING ELSE A RITUAL HAD IS ONE PRESS AWAY, NOT CUT. The comp's
    summary carries a name, a line, three facts and How. The block pop-up of
@@ -475,7 +476,7 @@ function rit9PopOpen(o){
     empty New ritual names the practice called for, in its kind, and a person
     picks the days and adds it, or types another */
  if(!o.nm&&!o.kind&&!o.edit){var c0=ritRead().c.called; if(c0){o.nm=c0.nm; o.kind=rit9KindOfStep(c0.k);}}
- RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null, jr:o.jr||''};
+ RIT9.pop={held:o.held||'', kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null, jr:o.jr||''};
  rit9PopPaint(); var f=document.getElementById('ritname'); if(f)f.focus();}
 function rit9PopShut(){
  RIT9.pop=null; rit9PopPaint();
@@ -491,7 +492,7 @@ function rit9PopRead(){
  P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');
  if(document.getElementById('ritjr'))P.jr=v('ritjr');}
 function rit9PopHtml(st){
- var P=RIT9.pop, fit=rit9Fit(st);
+ var P=RIT9.pop, fit=rit9Fit(st,P.held);
  var kinds=RIT_KINDS.filter(function(K){return K.k!=='msr';}).map(function(K){
   var on=P.kind===K.k;
   return '<button type="button" class="r9-chip'+(on?' r9-on':'')+'" style="--c:'+ritKindCol(K.k)+'" data-act="r9-pk" data-id="'+K.k+'" aria-pressed="'+on+'"'+rvTip(K.nm,K.says)+'>'+esc(K.nm)+'</button>';}).join('');
@@ -572,7 +573,7 @@ function rit9Add(){
  var on=P.on.length===7?null:P.on.slice().sort(), W={on:on, at:P.at||'', rep:RIT9_REP};
  if(P.kind==='aff')return ritSchedSet('aff','aff',W,null,'Added. Affirmations');
  var want=String(P.nm||'').trim().toLowerCase();
- var p=rit9Fit(st).filter(function(x){return x.nm.toLowerCase()===want&&rit9KindOfStep(x.k)===P.kind;})[0];
+ var p=rit9Fit(st,P.held).filter(function(x){return x.nm.toLowerCase()===want&&rit9KindOfStep(x.k)===P.kind;})[0];
  if(!p){status(want?'"'+String(P.nm).trim()+'" is not in the library for '+rit9Kind(P.kind).nm.toLowerCase()+'. Pick one from the list. Nothing was added.'
    :'Pick a practice from the list. Nothing was added.','fail'); return false;}
  var tm=Math.round(+P.tm||0);
@@ -595,7 +596,7 @@ function rit9Add(){
 function rit9EditOpen(id){
  var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return;
  var pr=ritPr(p.steps[0])||{};
- rit9PopOpen({edit:id, kind:rit9KindOfStep(p.steps[0]), nm:pr.nm||'', on:p.on?p.on.slice():[0,1,2,3,4,5,6],
+ rit9PopOpen({edit:id, held:p.steps[0], kind:rit9KindOfStep(p.steps[0]), nm:pr.nm||'', on:p.on?p.on.slice():[0,1,2,3,4,5,6],
   at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||'', jr:p.jr||''});}
 function rit9SaveEdit(P,pr,on,tm){
  var id=P.edit, today=ritToday0(), steps=[pr.k];
@@ -668,7 +669,7 @@ function rit9Click(ev){
   case 'law-open': ritBankOpen({t:'law', li:+b.getAttribute('data-wlaw'), W:{}}); return;
   case 'r9-bank': {var bx=(RIT.sug||[])[+id]; if(bx)ritBankOpen({t:'sug', x:bx}); return;}
   case 'r9-open': rit9Open(); return;
-  case 'r9-refine': rqRitual(); return;
+  case 'r9-refine': rqRitual(id); return;
   case 'r9-jr': medFromRitual(id); return;
   case 'r9-sugadd': {var sx=(RIT.sug||[])[+id]; if(!sx)return;
    if(ritBankAdd(sx,ritWhen0()))RIT9.pick='k:'+sx.k; ritRender(); return;}

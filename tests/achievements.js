@@ -193,8 +193,11 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
     it (#rdrill .cone-rec #ldach) are gone from the Compass. The door is the bar's own Achievements button, which
     is on the Compass as on every page; this presses it from the Compass and lands on the page. */
  await p.evaluate(()=>{rdClose(); setTab(TAB.STORY); setTab(TAB.COMPASS);}); await p.waitForTimeout(1200);
- const door=await p.evaluate(()=>{if(S.tab!==TAB.COMPASS)return false; const d=document.querySelector('.tabtop[data-tabk="'+TAB.ACHIEVE+'"]'); if(!d)return false; d.click(); return S.tab===TAB.ACHIEVE;});
- ok(door,'the bar carries a door to Achievements, pressed from the Compass');
+ /* CHANGED 27 December: the bar shows one section's pages at a time, and Achievements stands under Embody, so the door
+   is the section's word and then the page's, both pressed as a person does */
+const door=await p.evaluate(async()=>{if(S.tab!==TAB.COMPASS)return false; const sec=document.querySelector('#secbar .secb[data-sec="embody"]'); if(!sec)return false; sec.click(); await new Promise(r=>setTimeout(r,500));
+ const d=document.querySelector('.tabtop[data-tabk="'+TAB.ACHIEVE+'"]'); if(!d||!d.offsetParent)return false; d.click(); return S.tab===TAB.ACHIEVE;});
+ok(door,'the bar carries a door to Achievements, pressed from the Compass');
  await p.waitForTimeout(800);
  /* 11. one recommended target pulses, and stops while a card is open */
  await p.evaluate(()=>{if(typeof rdClose==='function')rdClose();}); await p.waitForTimeout(500);

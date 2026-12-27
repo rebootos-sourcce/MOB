@@ -169,7 +169,7 @@ const booted=async p=>{try{await p.waitForFunction(
    const card=document.getElementById('kbxc'), e=KBX.sel==='cq'?null:HARM.filter(x=>x.c===KBX.sel)[0];
    const rec=e&&typeof lawRecOf==='function'?lawRecOf(e.c):null, end=t=>/[.!?]$/.test(String(t).trim())?String(t).trim():String(t).trim()+'.';
    /* on the nine architectures the block holds the feeling itself, so it is not called the opposite */
-   const ol=e.a==='emotion'?'When it is held':'Opposite';
+   const ol=e&&e.a==='emotion'?'When it is held':'Opposite';
    const h1=card.querySelector('h1'), ld=card.querySelector('.kbx-ld'), lbs=[...card.querySelectorAll('.kbx-lb')].map(x=>x.textContent);
    const ps=[...card.querySelectorAll('.kbx-pr p')].map(x=>x.textContent);
    if(!e)return {formula:true,h1:h1&&h1.textContent,hero:!!card.querySelector('.kbx-hero svg'),terms:card.querySelectorAll('.kbx-tm>div').length,
