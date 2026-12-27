@@ -8141,6 +8141,8 @@ function stQrLaunch(){
      back, with the open end ringed: where the talk was left */
   +'<button type="button" class="st-qrl-btn" id="stcd-thread" aria-label="Ask SeaQ where you left off"'+unpAttr('cq thread',null,'Thread')+'>'
   +ring+'<path d="M4 18c5 0 9-2 8.500-6C12 8 7 9 8 12.500c1 3 7 2.500 9.500-4"/><circle cx="18.500" cy="6.500" r="2"/></svg></button>'
+  /* the fifth, something to listen to (ui/meditation.js) */
+  +(typeof medAudioBtn==='function'?medAudioBtn(ring):'')
   +'</div>'
   +(typeof hubLineHtml==='function'?hubLineHtml():'');}
 /* The panel is a sheet (ui/panels.js), hidden until the launcher is pressed,

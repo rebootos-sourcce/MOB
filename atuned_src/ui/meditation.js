@@ -64,10 +64,16 @@ function medSvg(p,c){return '<svg class="med-i'+(c?' '+c:'')+'" viewBox="0 0 24 
 function medSeatSvg(s){return medSvg(SEATGLYPH[BANDS[s]]||SEATGLYPH._);}
 /* one button: an id of what it does, what it means for hover, tap and focus
    (the glossary, or a name read off a table), and its mark */
-function medBtn(act,arg,meaning,inner,cls,pressed){
+/* A hover says what a thing is, once. With no sentence in the glossary and
+   the name already printed under the symbol, it says nothing: "Wind" over
+   "Wind" sat on top of the minutes. */
+function medBtn(act,arg,meaning,inner,cls,pressed,tip){
  var nm=meaning.replace(/^med /,''); nm=nm.charAt(0).toUpperCase()+nm.slice(1);
  return '<button type="button" class="med-b'+(cls?' '+cls:'')+'" data-med="'+act+'"'+(arg===null?'':' data-arg="'+esc(arg)+'"')
-  +(pressed===undefined?'':' aria-pressed="'+!!pressed+'"')+' data-tip-k="'+esc(nm)+'" data-tip="'+esc(unpackOf(meaning)||nm)+'" aria-label="'+esc(nm)+'">'+inner+'</button>';}
+  +(pressed===undefined?'':' aria-pressed="'+!!pressed+'"')+medTip(nm,tip||unpackOf(meaning),inner)+' aria-label="'+esc(nm)+'">'+inner+'</button>';}
+function medTip(nm,says,inner){
+ if(!says&&inner.indexOf('<em>'+nm+'</em>')>=0)return '';
+ return ' data-tip-k="'+esc(nm)+'" data-tip="'+esc(says||nm)+'"';}
 function medHost(){return document.getElementById('jrny');}
 function medLenNow(){if(!MEDV.len){var v=typeof devGet==='function'?devGet('medlen'):null; MEDV.len=medLen(v);} return MEDV.len;}
 function medLenSet(n){MEDV.len=medLen(n); devSet('medlen',MEDV.len);}
@@ -174,7 +180,7 @@ function medControlsHtml(){
   /* stop stands beside pause, where the hand already is */
   +(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')
   +medBtn('speakers',null,'med speakers',medSvg(MED_I.spk),'med-rd',spk)
-  +medBtn('layer',null,lay.nm,medSvg(medLayerMark(lay.k)),'med-rd',!!lay.k);}
+  +medBtn('layer',null,lay.nm,medSvg(medLayerMark(lay.k)),'med-rd',!!lay.k,'A recording laid under it. Press for the next one.');}
 function medPlayHtml(){
  var spec=MEDV.cur, on=MEDP.on&&MEDP.spec===spec, plan=on?MEDP.plan:medPlan(spec,medLenNow(),medOrderNow());
  var made=spec.made==='said';
@@ -271,6 +277,49 @@ function medAdvHtml(level){
 function medAdvPaint(){
  var c=document.querySelector('#insight canvas[data-advart]'); if(!c||typeof BADGEART==='undefined')return;
  BADGEART.still(c.getAttribute('data-advart'),c); medProgress();}
+
+/* ---- the Audio journey button, fifth under SeaQ's circle ---- */
+/* HIS DRAWING OF 26 DECEMBER: she asks what you would like and the five
+   choices stand beside her circle, under it on a phone, each a symbol with its
+   name. They exist only after the press, are laid over the page so the circle
+   never moves, and go on a second press, Escape, or leaving the page. */
+var MED_AUDIO=[['day','Your day','day'],['life','Your life','life'],['own','Make my own','plus'],['att','Attention training','att'],['saved','Saved','save']];
+function medAudioBtn(ring){
+ return '<button type="button" class="st-qrl-btn" id="stcd-audio" aria-label="Ask SeaQ for something to listen to" aria-expanded="'+!!document.getElementById('staj')+'"'+unpAttr('cq audio',null,'Audio journey')+'>'
+  +ring+MED_I.journeys+'</svg></button>';}
+function medAudioShut(){
+ var p=document.getElementById('staj'); if(p)p.remove();
+ var b=document.getElementById('stcd-audio'); if(b)b.setAttribute('aria-expanded','false');}
+function medAudioPlace(){
+ var p=document.getElementById('staj'), b=document.getElementById('stcd-audio'); if(!p)return;
+ if(!b){medAudioShut(); return;}
+ var face=(document.getElementById('srcface')||document.getElementById('stuni')||b).getBoundingClientRect(), r=p.getBoundingClientRect();
+ if(window.innerWidth<=720){
+  var row=b.parentElement.getBoundingClientRect();
+  p.style.left='0px'; p.style.top=Math.round(Math.min(row.bottom+12,window.innerHeight-r.height-70))+'px';}
+ else{
+  p.style.left=Math.round(Math.min(face.right+56,window.innerWidth-r.width-24))+'px';
+  p.style.top=Math.round(Math.max(90,face.top+face.height/2-r.height/2))+'px';}}
+function medAudioToggle(){
+ if(document.getElementById('staj')){medAudioShut(); return;}
+ var b=document.getElementById('stcd-audio'); if(!b)return;
+ var p=document.createElement('div'); p.id='staj'; p.setAttribute('role','group'); p.setAttribute('aria-label','What would you like to listen to');
+ p.innerHTML=MED_AUDIO.map(function(a){return '<button type="button" data-aj="'+a[0]+'"><i>'+medSvg(MED_I[a[2]])+'</i><span>'+a[1]+'</span></button>';}).join('');
+ document.body.appendChild(p); b.setAttribute('aria-expanded','true'); medAudioPlace();
+ medSay('What would you like to listen to?');}
+function medAudioGo(k){
+ medAudioShut(); setTab(TAB.JOURNEY);
+ if(k==='own')MED_ACT.own();
+ else if(k==='att')MED_ACT.door('att');
+ else{ if(k==='day'||k==='life')MEDV.fam=k; MEDV.view='home'; medRender();
+  if(k==='saved'&&!medSaved().length)status('Nothing saved yet.');}}
+if(typeof document!=='undefined'){
+ document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target:null; if(!t)return;
+  if(t.closest('#stcd-audio')){e.preventDefault(); medAudioToggle(); return;}
+  var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')medAudioShut();});
+ window.addEventListener('resize',medAudioPlace);}
 
 /* ---- attention training ---- */
 function medAttSources(){
