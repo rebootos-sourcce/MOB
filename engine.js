@@ -11083,12 +11083,11 @@ var UNPACK_BASE={
  'release line':'A release line is one spoken line of a release, aimed at one address, to lower the charge held there.',
  'truth line':'A truth line is one spoken line that puts the opposite quality in at the address, where the limit was.',
  'evidence':'Evidence is something noticed or measured after a practice that backs a pattern up or goes against it.',
- /* THE WORD THE GIFT AND THE ALLOWANCE COUNT IN. A hundred patterns of the gift
-    are a hundred lines, not a hundred reactions, so the sentence above is the
-    wrong one beside "Your gift: 100 patterns" on Summary. This is the gift's
-    own sentence, the one the first release card already prints beside the
-    count (obGiftSay, ui/onboard.js), so it is said one way. */
- 'gift:pattern':'A pattern is one line you have not said before.',
+ /* THE GIFT'S OWN ENTRY, for Summary's gift line and Quick's allowance. It
+    said "one line you have not said before" while the free patterns pop-up,
+    under the same "100 patterns", said a reaction you keep having. One word,
+    one meaning: the pop-up's. */
+ 'gift:pattern':'A pattern is a reaction you keep having.',
  /* THE SAME WORDS, READ BY A PRACTITIONER ABOUT A CLIENT, round QB (ui/
     practitioner.js). The entries above speak to the person about themselves,
     "you said yes", and on the practitioner's page the reader is somebody
@@ -34568,7 +34567,22 @@ function qzViews(p){
     24 December, which never joined the list, still counts on the load */
  var sc=iqScore(p);
  Object.keys(laws).forEach(function(nm){ p.laws[nm]=sc[nm]?sc[nm].score:laws[nm]; });
+ qzArchSeed(p);
  return p;}
+/* AND THE TWELVE ARCHETYPE ANSWERS SEED THE PICK, as the old quiz did with its
+   own (archSeedApply). The spoken quiz wrote only its readings, so nobody who
+   took it was ever asked "You agreed with these, do they fit?" (firstArchs
+   reads p.archSeed). Here and not in the quiz page, so a record already made
+   from it gets the same when it is loaded again. Only off all twelve, and only
+   once: a seed already there holds the person's own yes or no, and
+   archSeedApply leaves a pick made by hand alone. */
+function qzArchSeed(p){
+ if(p.archSeed||!qzFromQuiz(p.intake.reads))return;
+ var latest=qzLatest(p.intake.reads), got={};
+ QZ_ITEMS.forEach(function(it){ if(it.kind!=='A')return;
+  var v=QZ_LENS_LA.map(function(l){return latest[it.id+'.'+l];}).filter(Boolean);
+  if(v.length)got[it.nm]=v.reduce(function(a,r){return a+r.v;},0)/v.length/10;});
+ if(ARCH.every(function(a){return got[a.nm]!==undefined;}))archSeedApply(p,ARCH.map(function(a){return got[a.nm];}));}
 /* AN ANSWER GIVEN IN THE APP, ADDED TO THE READINGS (iqAnswer, engine/
    intake.js), so it wins on every later load. Only for a law the quiz has read:
    a law with no reading keeps its three answers in the bag, where nothing
