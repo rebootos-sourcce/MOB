@@ -6,6 +6,7 @@
    the landing and the quiz overlapped on a phone.
    Run: node tests/plainpages.js [--shots DIR]. PAGES_DIR names another copy of
    funnel/dist, ENGINE_JS another engine; red on 2198ae458's pages. */
+const { skipHello } = require('./lib/quizdrive.js');
 const path=require('path'),fs=require('fs'),vm=require('vm'); const {chromium}=require('playwright');
 const DIR=path.resolve(process.env.PAGES_DIR||path.join(__dirname,'..','funnel','dist'));
 const SH=process.argv.indexOf('--shots')>0?process.argv[process.argv.indexOf('--shots')+1]:null;
@@ -40,7 +41,7 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
  const toEnd=async()=>{ await answerAll(); await p.click('#qz3-stop'); await p.click('#qz3-resume'); await p.waitForTimeout(1900); await p.click('#qz3-nums button:nth-child(8)'); await p.waitForFunction(()=>window.QZ3.state.on==='end'); await p.waitForTimeout(300); };
  await p.goto(at('quiz'),{waitUntil:'load'}); await p.waitForTimeout(400);
  const intro=await p.evaluate(()=>document.getElementById('qz3').innerText); ok(intro&&!bad(intro),'the quiz opens in plain words: '+bad(intro));
- await p.click('#qz3-ready'); await p.waitForTimeout(1900); await toEnd();
+ await p.click('#qz3-ready'); await skipHello(p); await p.waitForTimeout(1900); await toEnd();
  const end=await p.evaluate(()=>document.getElementById('qz3-end').innerText); ok(end&&!bad(end),'the ending carries no builder note: '+bad(end));
  /* 3. nothing over anything, on two phones */
  for(const [w,h] of [[390,844],[375,667],[360,740]]){
@@ -66,7 +67,7 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
   ok(hit.bad===0&&hit.h>=44&&/quiz/.test(hit.to),w+' every one of '+hit.n+' points across Test your coherence is the button: '+JSON.stringify(hit));
   ok(await p.evaluate(()=>{const s=document.querySelector('.scene.active,.scene.is-active,.scene.on')||document.querySelectorAll('.scene')[6]; const c=s.querySelector('.care')||s.querySelector('p'); const r=c.getBoundingClientRect(), q=[].filter.call(document.querySelectorAll('a[href*="quiz"]'),e=>e.getBoundingClientRect().height>=40); return r.height>0&&q.length>0;}),w+' the last scene has its sentence and a way into the quiz');
   await p.goto(at('quiz'),{waitUntil:'load'}); await p.evaluate(()=>localStorage.clear()); await p.reload(); await p.waitForTimeout(500); let c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-intro.png')}); ok(c.length===0,w+' quiz, the opening: '+c.slice(0,4).join(' | '));
-  await p.click('#qz3-ready'); await p.waitForTimeout(1900); c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-q1.png')}); ok(c.length===0,w+' quiz, a question: '+c.slice(0,4).join(' | '));
+  await p.click('#qz3-ready'); await skipHello(p); await p.waitForTimeout(1900); c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-q1.png')}); ok(c.length===0,w+' quiz, a question: '+c.slice(0,4).join(' | '));
   await p.evaluate(()=>{ var q=window.QZ3, m=0, mi=0; q.order.forEach(function(x,i){var t=x.it.lines[x.lens][0].length; if(t>m){m=t;mi=i;}}); for(var i=0;i<mi;i++)q.state.v[i]=5; q.state.beats={B_LAWS:1,B_HALF:1,B_ARCH:1,B_EMO:1,show1:1,show2:1,show3:1}; }); await p.click('#qz3-stop'); await p.click('#qz3-resume'); await p.waitForTimeout(500); c=await clash(); ok(c.length===0,w+' quiz, the longest question: '+c.slice(0,4).join(' | '));
   await toEnd(); c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-result.png'),fullPage:true}); ok(c.length===0,w+' quiz, the ending: '+c.slice(0,4).join(' | '));
   await p.evaluate(()=>localStorage.clear()); }

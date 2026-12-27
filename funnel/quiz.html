@@ -164,27 +164,15 @@ button{font-family:inherit}
    gutter, art where the figure stands, the headline in the front page's weight.
    The art is the app's own dial, so the step leads on to the app. Both quiz
    starts wear it. */
-#qz3-open .qz3-face{position:relative}
-#qz3-open .qz3-face::before{content:'';position:absolute;inset:-6%;border-radius:50%;pointer-events:none;
- background:repeating-conic-gradient(var(--edge-2) 0 .3deg,transparent .3deg 3deg);
- -webkit-mask-image:radial-gradient(closest-side,transparent 95.5%,#000 96%);mask-image:radial-gradient(closest-side,transparent 95.5%,#000 96%)}
-#qz3-open .qz3-line{text-wrap:pretty}
 #qz3-ready{min-height:52px;padding:0 40px;border-radius:999px}
 @media (min-width:900px){
 #qz3{max-width:none!important;width:100%!important;margin:0!important;padding-left:0!important;padding-right:0!important}
 #qz3 .intro-top{position:fixed}
-#qz3-open:not([hidden]){position:relative;display:grid;grid-template-columns:460px 1fr;grid-auto-rows:min-content;align-content:center;justify-items:start;text-align:left;
-  column-gap:40px;row-gap:24px;width:100%;box-sizing:border-box;min-height:calc(100vh - 110px);padding:0 90px}
-#qz3-open>*{grid-column:1;margin:0}
 #qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]),#qz3-safe:not([hidden]),#qz3-show:not([hidden]){min-height:100vh;box-sizing:border-box;justify-content:center;padding:32px 90px}
 #qz3-ask>*,#qz3-pause>*,#qz3-end>*,#qz3-safe>*{max-width:640px}
-#qz3-open .qz3-face{position:absolute;width:min(560px,44vw,70vh,calc(100vw - 720px));right:calc(90px + 2vw);top:50%;transform:translateY(-50%)}
 }
 @media (max-width:899px){
-#qz3-open .qz3-face{width:min(240px,30vh)}
 }
-#qz3-open #qz3-openline{font-size:30px;line-height:1.3;font-weight:400;text-wrap:balance}
-#qz3-open .qz3-line{font-size:17px;line-height:1.5;font-weight:400}
 /* THE NUMBERS STAND ROUND HER, 26 December: "you should be able to speak or
    press a number." Eleven of the twelve places of a clock, zero at seven and ten
    at five, so both sides match and every number is 48 to a finger. */
@@ -211,8 +199,6 @@ button{font-family:inherit}
 #qz3 .intro-top{width:100%;margin-bottom:8px;text-align:center;justify-content:center}
 .qz3-pane:not([hidden]){min-height:calc(100svh - 116px);justify-content:center;gap:32px;padding:0}
 #qz3-ask:not([hidden]){gap:24px}
-#qz3-open #qz3-openline{font-size:26px}
-#qz3-open .qz3-face{margin-bottom:16px}
 }
 /* AN ARCHETYPE, LOCKED IN, 26 December: inside her circle, on its own dark, so
    the circle neither moves nor changes size */
@@ -256,15 +242,11 @@ body{font-weight:450}
 .btn.primary:hover{box-shadow:none;background:#245876}
 .qz3-line{font-size:21px}
 .qz3-small{font-size:16px;color:var(--mid);opacity:1}
-#qz3-open #qz3-openline{font-size:clamp(28px,2.4vw,46px);font-weight:600;line-height:1.1;letter-spacing:-.03em}
-#qz3-open .qz3-line{font-size:19px}
 .qz3-q .qz3-line{font-size:clamp(22px,1.7vw,32px);font-weight:600;line-height:1.3;letter-spacing:-.015em}
 .qz3-n{font-weight:600;font-size:18px}
 .qz3-end{font-size:16px}
 @media (min-width:900px){
 .intro-top{top:12px;left:clamp(20px,3vw,56px)}
-#qz3-open .qz3-face{width:min(720px,42vw,72vh);right:var(--gut)}
-#qz3-open:not([hidden]){grid-template-columns:min(560px,40vw) 1fr;padding:0 var(--gut)}
 }
 @media (max-width:899px){
 .intro-top{top:12px}
@@ -274,15 +256,15 @@ body{font-weight:450}
 /* ONE SEAT FOR HER, 27 December: her circle holds one place on every
    question, the pause and the ending. Every one of those panes starts from the
    top and opens with the same square the numbers stand round, so a longer
-   question or a late button moves only what is under her. Ready glides her
-   there once (boot, below). An example clip stands alone in the middle: she
+   question or a late button moves only what is under her. She is in that place from the
+   first screen. An example clip stands alone in the middle: she
    fades out where she is, and fades back in the same place after it. */
 #qz3{--qz3-d:min(480px,calc(100vw - 48px),52vh)}
 .qz3-dial{width:var(--qz3-d)}
 .qz3-seat{margin-bottom:calc(var(--qz3-d) * -.175)}
-#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){justify-content:flex-start}
+#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){justify-content:flex-start}
 @media (min-width:900px){
-#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){padding-top:max(16px,calc(50vh - var(--qz3-d) / 2 - 130px))}
+#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){padding-top:max(16px,calc(50vh - var(--qz3-d) / 2 - 130px))}
 #qz3-end:not([hidden]){gap:16px}
 }
 @media (max-width:899px){
@@ -298,13 +280,27 @@ body{font-weight:450}
 /* four round corners: its caption strip is white on a white page, so a hair
    line draws the edge */
 #qz3-showbox video,#qz3-showbox img{border-radius:12px;box-shadow:0 0 0 1px var(--edge-2)}
+#qz3-open:not([hidden]),#qz3-ask:not([hidden]){min-height:100vh;box-sizing:border-box;gap:24px}
+@media (min-width:900px){#qz3-open:not([hidden]){display:flex;flex-direction:column;align-items:center;padding-left:90px;padding-right:90px;padding-bottom:32px}}
+/* the hello: her circle and one line. The numbers come when she explains them */
+#qz3-nums,.qz3-end{transition:opacity .32s cubic-bezier(.22,1,.36,1),visibility .32s}
+.qz3-hello:not(.qz3-scale) #qz3-nums,.qz3-hello:not(.qz3-scale) .qz3-end{opacity:0;visibility:hidden}
+.qz3-hello #qz3-back,.qz3-hello #qz3-stop{visibility:hidden}
+#qz3-next{display:none}
+.qz3-hello #qz3-next{display:inline-flex}
+.qz3-hello.qz3-try #qz3-next{visibility:hidden}
+/* TALK, top right, the Story screen's own mark, size and states */
+#qz3-talk{position:fixed;top:38px;right:26px;z-index:30;box-sizing:border-box;width:52px;height:52px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;background:#fff;color:#6F675F;border:1px solid #D3CFCA;transition:background .22s cubic-bezier(.22,1,.36,1),color .22s cubic-bezier(.22,1,.36,1),border-color .22s cubic-bezier(.22,1,.36,1)}
+#qz3-talk[hidden]{display:none}
+#qz3-talk svg{fill:currentColor}
+#qz3-talk:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#qz3-talk[aria-pressed="true"]{background:#000;border-color:#000;color:var(--alarm)}
+#qz3-talk.cant{opacity:.45}
+#qz3-talk.cant::after{content:'';position:absolute;width:30px;height:1.5px;background:currentColor;transform:rotate(-45deg)}
+@media (prefers-reduced-motion:reduce){#qz3-nums,.qz3-end,#qz3-talk{transition:none}}
 #qz3-account{animation:qz3In .22s cubic-bezier(.22,1,.36,1)}
 @keyframes qz3In{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){#qz3-account{animation:none}}
-/* the front page hands over to the quiz rather than cutting to it */
-@view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.32s;animation-timing-function:cubic-bezier(.4,0,.2,1)}
-@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 </style>
 </head>
 <body>
@@ -314,12 +310,12 @@ body{font-weight:450}
 <script>/* her still picture; BUILD-single.sh puts the picture itself here */var CQ_STILL="cq-still.webp";</script>
 <section id="qz3" hidden aria-label="Quiz">
  <div class="intro-top"><a class="wm" href="index.html" aria-label="Atüned"><svg viewBox="40 60 3920 770" aria-hidden="true"><path fill="#2F6E92" d="M325 805Q250 805 190 768Q131 732 96 669Q61 606 61 527Q61 447 98 384Q134 321 197 285Q260 248 339 248Q417 248 479 285Q542 321 578 384Q615 447 615 527L580 540Q580 615 547 675Q513 735 456 770Q398 805 325 805ZM339 725Q393 725 436 699Q479 674 504 628Q529 583 529 527Q529 470 504 425Q479 380 436 354Q393 328 339 328Q285 328 241 354Q198 380 172 425Q147 470 147 527Q147 583 172 628Q198 674 241 699Q285 725 339 725ZM571 800Q551 800 539 788Q526 776 526 756V594L545 502L615 527V756Q615 776 603 788Q590 800 571 800ZM1028 800Q976 800 936 775Q895 750 871 706Q848 662 848 607V123Q848 104 860 91Q872 79 891 79Q911 79 923 91Q935 104 935 123V607Q935 652 962 682Q988 712 1028 712H1058Q1075 712 1086 725Q1098 737 1098 756Q1098 776 1083 788Q1069 800 1048 800ZM792 349Q774 349 762 338Q751 327 751 312Q751 294 762 284Q774 273 792 273H1035Q1053 273 1065 284Q1076 294 1076 312Q1076 327 1065 338Q1053 349 1035 349ZM1512 806Q1442 806 1387 776Q1332 747 1300 690Q1268 633 1268 550V297Q1268 278 1280 265Q1293 253 1312 253Q1331 253 1343 265Q1356 278 1356 297V550Q1356 609 1378 648Q1401 686 1439 705Q1478 724 1526 724Q1572 724 1609 706Q1646 688 1667 656Q1689 625 1689 586H1747Q1746 649 1715 698Q1684 748 1631 777Q1578 806 1512 806ZM1733 800Q1713 800 1701 788Q1689 775 1689 755V297Q1689 277 1701 265Q1713 253 1733 253Q1753 253 1765 265Q1777 277 1777 297V755Q1777 775 1765 788Q1753 800 1733 800ZM2478 800Q2458 800 2446 788Q2433 775 2433 756V503Q2433 443 2411 405Q2389 367 2350 348Q2312 329 2263 329Q2218 329 2181 347Q2144 365 2122 396Q2101 427 2101 467H2042Q2043 404 2074 354Q2106 305 2159 276Q2212 247 2277 247Q2347 247 2402 277Q2458 306 2490 363Q2522 420 2522 503V756Q2522 775 2509 788Q2497 800 2478 800ZM2057 800Q2037 800 2024 788Q2012 776 2012 756V298Q2012 277 2024 265Q2037 253 2057 253Q2076 253 2088 265Q2101 277 2101 298V756Q2101 776 2088 788Q2076 800 2057 800ZM2998 805Q2916 805 2853 769Q2789 734 2753 671Q2717 608 2717 527Q2717 445 2751 382Q2785 320 2845 284Q2905 248 2983 248Q3060 248 3116 283Q3173 317 3203 378Q3233 439 3233 517Q3233 535 3222 546Q3210 557 3193 557H2778V485H3196L3153 515Q3154 461 3133 418Q3112 375 3074 350Q3036 325 2983 325Q2926 325 2884 351Q2842 377 2820 423Q2798 469 2798 527Q2798 585 2824 630Q2849 676 2894 702Q2940 728 2998 728Q3032 728 3066 716Q3101 704 3122 686Q3135 677 3151 676Q3166 676 3178 685Q3193 698 3193 714Q3194 730 3180 741Q3146 769 3095 787Q3045 805 2998 805ZM3667 805Q3588 805 3525 768Q3462 732 3426 669Q3389 606 3389 526Q3389 447 3424 384Q3459 321 3518 285Q3578 248 3653 248Q3716 248 3768 275Q3821 302 3854 346V64Q3854 43 3867 31Q3879 19 3899 19Q3918 19 3931 31Q3943 43 3943 64V528Q3942 607 3906 669Q3869 732 3807 768Q3745 805 3667 805ZM3667 725Q3721 725 3764 699Q3807 673 3832 628Q3857 583 3857 526Q3857 469 3832 424Q3807 379 3764 354Q3721 328 3667 328Q3613 328 3569 354Q3526 379 3500 424Q3475 469 3475 526Q3475 583 3500 628Q3526 673 3569 699Q3613 725 3667 725Z"/><circle cx="1331" cy="118" r="52" fill="#1B1714"/><circle cx="1724" cy="118" r="52" fill="#1B1714"/></svg></a></div>
+ <button id="qz3-talk" type="button" aria-pressed="false" aria-label="Talk to SeaQ" title="Talk to SeaQ"><svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/><rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/><rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>
  <div id="qz3-open" class="qz3-pane">
-  <div class="qz3-face" hidden><img alt="SeaQ"></div>
-  <p class="qz3-line" id="qz3-openline"></p>
-  <p class="qz3-line" id="qz3-openwhy"></p>
-  <p class="qz3-small" id="qz3-micline"></p>
+  <div class="qz3-dial qz3-seat"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
+  <div class="qz3-q"><p class="qz3-line" id="qz3-openline"></p></div>
   <button class="btn primary" id="qz3-ready" type="button">Ready</button>
+  <p class="qz3-small" id="qz3-micline"></p>
  </div>
  <div id="qz3-ask" class="qz3-pane" hidden>
   <div class="qz3-dial" id="qz3-dial">
@@ -330,6 +326,7 @@ body{font-weight:450}
   <div class="qz3-q"><p class="qz3-small" id="qz3-beat" hidden></p><p class="qz3-line" id="qz3-line"></p></div>
   <p class="qz3-sr" id="qz3-heard" aria-live="polite"></p>
   <p class="qz3-small" id="qz3-say" role="status"></p>
+  <button class="btn primary" id="qz3-next" type="button">Next</button>
   <div class="qz3-bar">
    <button class="qz3-ic" id="qz3-back" type="button" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
    <button class="qz3-ic" id="qz3-mute" type="button" aria-pressed="false" aria-label="Sound off" title="Sound off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 3.5v-11L8 10z"/><path d="M15.5 9.5a4 4 0 010 5"/></svg></button>
@@ -398,7 +395,8 @@ body{font-weight:450}
  /* the lines she says out loud, recorded 26 December on his yes, voice/<id>.mp3.
     voice/lines.json holds the words each one says; tests/quizvoice.js fails
     when a question's words move and its recording does not. */
- var CLIPS=('OPEN OPEN_BACK B_LAWS B_HALF B_ARCH B_EMO ASK_TWO ASK_RANGE ASK_SHORT q_L01_left q_L02_right q_L03_neutral q_L04_left '
+ var CLIPS=('OPEN_1 OPEN_2 OPEN_3 OPEN_4 OPEN_5 WARM_LOW WARM_MIDDLE WARM_HIGH REACT_1 REACT_2 REACT_3 REACT_4 REACT_5 REACT_6 '
+  +'OPEN_BACK B_HALF B_ARCH B_EMO ASK_TWO ASK_RANGE ASK_SHORT q_L01_left q_L02_right q_L03_neutral q_L04_left '
   +'q_L05_right q_L06_neutral q_L07_left q_L08_right q_L09_neutral q_L10_left q_L11_right q_L12_neutral q_L13_left '
   +'q_L14_right q_L15_neutral q_L16_left q_L17_right q_L18_neutral q_L19_left q_L20_right q_L21_neutral q_A01_left '
   +'q_A02_right q_A03_neutral q_A04_left q_A05_right q_A06_neutral q_A07_left q_A08_right q_A09_neutral q_A10_left '
@@ -410,7 +408,10 @@ body{font-weight:450}
  /* asked round her circle; each item keeps its own lens, so only the order moves */
  var order=qzAskOrder().map(function(i){return lensed[i];});
  /* the act beats: before L01, after L11 (so before L12), before A01, before E01 */
- var BEAT={0:'B_LAWS',11:'B_HALF',21:'B_ARCH',33:'B_EMO'};
+ var BEAT={11:'B_HALF',21:'B_ARCH',33:'B_EMO'};
+ /* she says a little something after these answers, about one in six: never the
+    first or last of a part, never into a part line or a clip */
+ var REACT=[2,7,14,18,25,30,37];
  var st={at:0, v:[], reads:[], mute:false, beats:{}, last:-1, on:'open'};
  var timer=null, SR=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, want=false, clip=null, netFails=0;
  function now(){ return new Date().toISOString(); }
@@ -418,9 +419,9 @@ body{font-weight:450}
   try{ var o=JSON.parse(localStorage.getItem(KEY)||'null');
    if(o&&Array.isArray(o.v)&&Array.isArray(o.reads)&&o.v.length<=N){ st.reads=o.reads;
     /* by item, never by position: the order they are asked in has moved once */
-    st.v=order.map(function(c){ var r=o.reads.filter(function(x){return x&&x.item===c.it.id&&x.lens===c.lens&&x.round===1&&!x.sup;}).pop(); return r&&r.v%1===0&&r.v>=0&&r.v<=10?r.v:null; }); st.mute=o.mute===true; return true; } }catch(e){}
+    st.v=order.map(function(c){ var r=o.reads.filter(function(x){return x&&x.item===c.it.id&&x.lens===c.lens&&x.round===1&&!x.sup;}).pop(); return r&&r.v%1===0&&r.v>=0&&r.v<=10?r.v:null; }); st.mute=o.mute===true; st.helloDone=o.hello===true; return true; } }catch(e){}
   return false; }
- function save(){ try{ localStorage.setItem(KEY,JSON.stringify({v:st.v,reads:st.reads,mute:st.mute})); }catch(e){ note('This browser did not keep that answer.'); } }
+ function save(){ try{ localStorage.setItem(KEY,JSON.stringify({v:st.v,reads:st.reads,mute:st.mute,hello:st.helloDone})); }catch(e){ note('This browser did not keep that answer.'); } }
  function firstOpen(){ for(var i=0;i<N;i++) if(typeof st.v[i]!=='number') return i; return N; }
  /* AN ARCHETYPE, LOCKED IN, 26 December. The owner: "could we do an animation
     showing what they've selected in the CQ window? Pretty similar to what we
@@ -502,7 +503,7 @@ body{font-weight:450}
    /* the words and the controls arrive. Her circle does not fade or move,
       except back from a clip */
    if(was!==pane&&pane!=='safe')[].forEach.call($('qz3-'+pane).children,function(e){ if(was==='show'||!e.classList.contains('qz3-dial'))comeIn(e); }); };
-  face(pane);
+  face(pane); talk();
   /* to a clip: she and the numbers fade out where they stand, then it arrives */
   var ask=$('qz3-ask');
   if(pane==='show'&&!ask.hidden&&ask.animate&&!calm()){
@@ -510,10 +511,6 @@ body{font-weight:450}
    leaving.onfinish=function(){ swap(); leaving.cancel(); leaving=null; }; }
   else swap(); }
  function comeIn(e){ if(e.animate&&!calm())e.animate([{opacity:0},{opacity:1}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'}); }
- /* Ready: she goes from where she greeted to her seat, once */
- function glide(from){ var f=$('qz3-'+st.on).querySelector('.qz3-face'); if(!f||!f.animate||calm()||!from.width)return;
-  var to=f.getBoundingClientRect(); if(!to.width)return;
-  f.animate([{transformOrigin:'0 0',transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px) scale('+(from.width/to.width)+')'},{transformOrigin:'0 0',transform:'none'}],{duration:420,easing:'cubic-bezier(.4,0,.2,1)'}); }
  function note(t){ $('qz3-say').textContent=t||''; }
  /* HER RING, 25 December. The app's own circle and its answer calls
     (SrcFace.answer) from ring.js; the still stands until it lands. No
@@ -528,26 +525,34 @@ body{font-weight:450}
  var box=null, turn=0;
  function hush(){ turn++; if(clip){ clip=null; try{box.pause();}catch(e){} } }
  function ahead(i){ var c=order[i], id=c&&qid(i); if(!st.mute&&id&&CLIPS.indexOf(id)>=0&&!ahead[id]){ ahead[id]=1; try{ var n=new Audio(); n.preload='auto'; n.src='voice/'+id+'.mp3'; }catch(e){} } }
+ var after=null;
  function voice(){
+  var next=after, t0=Date.now(), failed=false; after=null;
+  /* what follows her line: soon after she finishes, or after time to read it */
+  var on=function(read){ if(!next)return; var my=turn; clearTimeout(timer); timer=setTimeout(function(){ if(my===turn)next(); },read?Math.max(800,Math.max(2500,65*$('qz3-line').textContent.length)-(Date.now()-t0)):600); };
   var all=(st.pre||[]).concat([].slice.call(arguments)); [].push.apply(said,all);
   var ids=all.filter(function(id){return CLIPS.indexOf(id)>=0;}); st.pre=null;
   hush();
   if(ids.length)$('qz3-mute').hidden=false;
-  if(st.mute||!ids.length){ listen(); return; }
+  if(st.mute||!ids.length){ listen(); on(true); return; }
   /* the microphone is shut while she talks, so she never answers herself */
   deaf(); var my=turn; box=box||new Audio();
   (function play(n){
    if(my!==turn)return;
-   if(n>=ids.length){ clip=null; listen(); return; }
+   if(n>=ids.length){ clip=null; listen(); on(failed); return; }
    /* a line that neither plays nor fails, on a slow line or a dead one, kept
       the microphone shut for good: five seconds without sound and she stops
       talking and listens, the words being on the screen already */
    clip=box; var gone=false, stall=0, done=function(){ if(!gone&&my===turn){ gone=true; clearTimeout(stall); play(n+1); } };
-   var wait=function(){ clearTimeout(stall); stall=setTimeout(function(){ if(!gone&&my===turn){ gone=true; hush(); listen(); } },5000); };
-   box.onended=done; box.onerror=done; box.ontimeupdate=wait; box.src='voice/'+ids[n]+'.mp3'; wait();
-   var p=box.play(); if(p&&p.catch)p.catch(done); })(0); }
+   var wait=function(){ clearTimeout(stall); stall=setTimeout(function(){ if(!gone&&my===turn){ gone=true; hush(); listen(); on(true); } },5000); };
+   box.onended=done; box.onerror=function(){ failed=true; done(); }; box.ontimeupdate=wait; box.src='voice/'+ids[n]+'.mp3'; wait();
+   var p=box.play(); if(p&&p.catch)p.catch(function(){ failed=true; done(); }); })(0); }
  function say(key){ note(F[key]); voice(key); }
  /* ---- the ears ---- */
+ var micDead=!SR;
+ function talk(){
+  var b=$('qz3-talk'), on=!micDead&&want, say=micDead?F.MIC_NO:on?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ';
+  b.hidden=st.on==='end'||st.on==='safe'; b.classList.toggle('cant',micDead); b.setAttribute('aria-pressed',String(on)); b.setAttribute('aria-label',say); b.title=say; }
  function deaf(){ var r=rec; rec=null; if(r){ r.onend=r.onresult=r.onerror=null; try{r.abort();}catch(e){} } ring('hear',false); }
  function listen(){
   if(!want||rec||clip||!SR||(st.on!=='ask'&&st.on!=='show'))return;
@@ -558,10 +563,10 @@ body{font-weight:450}
    if(e==='not-allowed'||e==='service-not-allowed'||e==='audio-capture'||e==='language-not-supported'||(e==='network'&&++netFails>2))noMic(); };
   r.onend=function(){ if(rec===r){ rec=null; setTimeout(listen,250); } };
   try{ r.start(); ring('hear',true); }catch(e){ rec=null; noMic(); } }
- function noMic(){ want=false; deaf(); note(F.MIC_NO); }
+ function noMic(){ want=false; micDead=true; deaf(); note(F.MIC_NO); talk(); }
  /* what zero and ten mean, at the two ends of the dial */
- var ENDS={L:['Never','Always'],A:['Not me','Me'],E:['Nothing','A lot']};
- function dial(){ var v=st.v[st.at]; [].forEach.call($('qz3-nums').children,function(b){ b.setAttribute('aria-pressed',String(+b.textContent===v)); }); }
+ var ENDS={L:['Never','Always'],A:['Not me','So me'],E:['Not one bit','A whole lot']};
+ function dial(none){ var v=none?null:st.v[st.at]; [].forEach.call($('qz3-nums').children,function(b){ b.setAttribute('aria-pressed',String(+b.textContent===v)); }); }
  function hear(text){
   /* over a clip only a skip and the safety stop are heard */
   if(st.on==='show'){ if(srcSafe(text)){ var s=showing&&showing.n; if(s){ var v=vids[s]; if(v){ v.onerror=v.onended=null; try{v.pause();}catch(e){} } showing=null; } safe(); return; }
@@ -570,6 +575,7 @@ body{font-weight:450}
   /* the same stop the app puts on typed and spoken words (srcSafe) */
   if(srcSafe(text)){ safe(); return; }
   var h=qzHeard(text), cur=order[st.at]; if(!cur)return;
+  if(hi){ if(h&&h.k==='num')practice(h.v); else if(text.trim())onward(); return; }
   if(h&&h.k==='back'){ back(); return; }
   if(h&&h.k==='again'){ note(''); lockOff(); paint(); voice(qid(st.at)); return; }
   if(h&&h.k==='pause'){ pause(); return; }
@@ -577,6 +583,23 @@ body{font-weight:450}
   if(h&&h.k==='fix'){ var i=st.showing?st.at:st.last; if(i<0||typeof st.v[i]!=='number')i=st.at; answer(h.v,'voice',i); return; }
   if(h&&h.k==='num'){ answer(h.v,'voice',st.at); return; }
   say(h&&h.k==='two'?'ASK_TWO':h&&h.k==='range'?'ASK_RANGE':'ASK_SHORT'); }
+ /* THE HELLO. 1 to 3 and 5 move on by themselves when she finishes, or at a
+    press or a word. 4 waits for a number, and 6 is her answer to it. Nothing
+    here is scored or saved. */
+ var hi=0;
+ function hello(n){
+  hush(); hi=n; st.showing=false; st.beating=false; show('ask'); note('');
+  var ask=$('qz3-ask'); ask.classList.add('qz3-hello'); ask.classList.toggle('qz3-scale',n>=3); ask.classList.toggle('qz3-try',n===4||n===6);
+  if(n<6)line(F['OPEN_'+n]);
+  $('qz3-lo').textContent=ENDS.L[0]; $('qz3-hi').textContent=ENDS.L[1]; $('qz3-beat').hidden=true; $('qz3-heard').textContent='';
+  if(n!==6){ dial(true); after=n===4?null:onward; voice('OPEN_'+n); } }
+ function onward(){ if(hi===6)hello(5); else if(hi===5){ st.helloDone=true; save(); go(0); } else if(hi&&hi<4)hello(hi+1); }
+ function practice(v){
+  if(hi!==4){ onward(); return; }
+  var k=v<4?'WARM_LOW':v<7?'WARM_MIDDLE':'WARM_HIGH';
+  hello(6); line(F[k]); [].forEach.call($('qz3-nums').children,function(b){ b.setAttribute('aria-pressed',String(+b.textContent===v)); });
+  after=onward; voice(k); }
+ function line(t){ var e=$('qz3-line'); if(e.textContent!==t)comeIn(e); e.textContent=t; e.removeAttribute('data-item'); }
  function qid(i){ return 'q_'+order[i].it.id+'_'+order[i].lens; }
  function paint(){
   var cur=order[st.at]; if(!cur){ end(); return; }
@@ -587,7 +610,7 @@ body{font-weight:450}
   $('qz3-heard').textContent=typeof st.v[st.at]==='number'?String(st.v[st.at]):'';
   $('qz3-back').disabled=st.at===0;
   $('qz3-beat').hidden=true; dial();
-  $('qz3-lo').textContent=ENDS[cur.it.kind][0]; $('qz3-hi').textContent=ENDS[cur.it.kind][1];
+  ENDS[cur.it.kind].forEach(function(t,k){ var e=$(k?'qz3-hi':'qz3-lo'); if(e.textContent!==t){ comeIn(e); e.textContent=t; } });
  }
  /* THE THREE SHOWS: an example person after answers 12, 24 and 36, fetched
     three questions ahead, always skippable, passed over if it will not play;
@@ -628,7 +651,8 @@ body{font-weight:450}
   var v=vids[n]; if(v){ v.onerror=v.onended=v.onplaying=null; try{v.pause();}catch(e){} }
   $('qz3-showbox').textContent=''; deaf(); go(i); }
  function go(i){
-  clearTimeout(timer); unname(); st.at=i; save(); note('');
+  clearTimeout(timer); unname(); hi=0; $('qz3-ask').classList.remove('qz3-hello','qz3-scale','qz3-try'); st.at=i; save(); note('');
+  var said=st.react; st.react=null;
   if(i>=N){ end(); return; }
   var s=SHOWS[i];
   if(s&&typeof st.v[i]!=='number'&&!st.beats['show'+s]){ st.beats['show'+s]=true; hush(); play(s,i); return; }
@@ -639,7 +663,7 @@ body{font-weight:450}
   if(key&&typeof st.v[i]!=='number'&&!st.beats[key]){ st.beats[key]=true; paint(); st.beating=true;
    $('qz3-beat').textContent=F[key]; $('qz3-beat').hidden=false; $('qz3-line').textContent=''; voice(key,qid(i));
    timer=setTimeout(paint,BEATMS); }
-  else{ $('qz3-beat').hidden=true; paint(); voice(qid(i)); }
+  else{ $('qz3-beat').hidden=true; paint(); if(said){ $('qz3-beat').textContent=F[said]; $('qz3-beat').hidden=false; st.pre=[said]; } voice(qid(i)); }
   /* a browser with no speech tool was only ever told to say it or press it */
   if(!SR&&!st.told){ st.told=true; note(F.MIC_NO); } }
  function back(){ lockOff(); var i=Math.max(0,st.showing?st.at:st.at-1); $('qz3-beat').hidden=true; mark(i,null); go(i); }
@@ -649,6 +673,7 @@ body{font-weight:450}
   lockOff();
   /* a changed answer retires the old reading, it never edits it */
   if(st.v[i]!==v){
+   var at=REACT.indexOf(i); if(at>=0&&typeof st.v[i]!=='number'&&i===st.at)st.react='REACT_'+(at%6+1);
    st.reads.forEach(function(r){ if(r.item===cur.it.id&&r.lens===cur.lens&&r.round===1&&!r.sup) r.sup=true; });
    st.reads.push({item:cur.it.id, ver:qzVer(cur.it), lens:cur.lens, round:1, v:v, at:now(), via:via, sup:false});
    st.v[i]=v; save(); mark(i,v); }
@@ -711,14 +736,22 @@ body{font-weight:450}
   js.onload=function(){ st.v.forEach(function(v,i){ if(typeof v==='number')mark(i,v,{quiet:true}); }); face(st.on); if(rec)ring('hear',true); };
   document.head.appendChild(js);
   var had=load(); var first=firstOpen(), from=first<N?first:N;
-  $('qz3-openline').textContent=had&&first<N&&first>0?F.OPEN_BACK:F.OPEN;
-  $('qz3-openwhy').textContent=had&&first<N&&first>0?'':F.OPEN_WHY;
+  var again=had&&(from>0||st.helloDone);
+  $('qz3-openline').textContent=again?F.OPEN_BACK:F.OPEN_1;
   $('qz3-micline').textContent=SR?F.MIC:'';
   for(var k=0;k<=10;k++){ var b=document.createElement('button'), a=(210+30*k)*Math.PI/180; b.type='button'; b.className='qz3-n'; b.textContent=String(k); b.setAttribute('aria-pressed','false');
    b.style.left=(50+46*Math.sin(a)).toFixed(3)+'%'; b.style.top=(50-46*Math.cos(a)).toFixed(3)+'%';
-   b.addEventListener('click',function(){ wakeSound(); if(!st.beating&&!st.showing)answer(+this.textContent,'tap',st.at); }); $('qz3-nums').appendChild(b); }
+   b.addEventListener('click',function(){ wakeSound(); if(hi){ practice(+this.textContent); return; } if(!st.beating&&!st.showing)answer(+this.textContent,'tap',st.at); }); $('qz3-nums').appendChild(b); }
   show('open');
-  $('qz3-ready').addEventListener('click',function(){ wakeSound(); want=!!SR; st.pre=had&&from>0?['OPEN_BACK']:['OPEN']; var was=$('qz3-open').querySelector('.qz3-face').getBoundingClientRect(); go(from); glide(was); });
+  var ready=function(){ wakeSound(); want=!micDead;
+   if(!again){ hello(1); return; }
+   st.pre=['OPEN_BACK']; go(from); };
+  $('qz3-ready').addEventListener('click',ready);
+  $('qz3-next').addEventListener('click',function(){ wakeSound(); onward(); });
+  $('qz3-talk').addEventListener('click',function(){ wakeSound();
+   if(micDead){ note(F.MIC_NO); return; }
+   if(st.on==='open'){ ready(); return; }
+   want=!want; if(want){ if(clip)hush(); listen(); } else deaf(); talk(); });
   $('qz3-stop').addEventListener('click',pause);
   $('qz3-back').addEventListener('click',back);
   $('qz3-resume').addEventListener('click',function(){ go(firstOpen()); });
@@ -726,7 +759,7 @@ body{font-weight:450}
   $('qz3-skip').addEventListener('click',function(){ if(showing)done(showing.n); });
   $('qz3-sound').addEventListener('click',function(){ var v=showing&&vids[showing.n]; if(!v)return;
    v.muted=!v.muted; st.mute=v.muted; save(); this.textContent=v.muted?'Sound on':'Sound off'; if(v.muted)listen(); else deaf(); });
-  $('qz3-mute').addEventListener('click',function(){ st.mute=!st.mute; save(); var b=$('qz3-mute'), t=st.mute?'Sound on':'Sound off'; b.setAttribute('aria-pressed',String(st.mute)); b.setAttribute('aria-label',t); b.title=t; if(st.mute){ hush(); if(lock&&lock.bus){ try{lock.bus.disconnect();}catch(e){} } listen(); } else if(st.on==='ask'&&!st.showing&&!st.beating)voice(qid(st.at)); });
+  $('qz3-mute').addEventListener('click',function(){ st.mute=!st.mute; save(); var b=$('qz3-mute'), t=st.mute?'Sound on':'Sound off'; b.setAttribute('aria-pressed',String(st.mute)); b.setAttribute('aria-label',t); b.title=t; if(st.mute){ hush(); if(lock&&lock.bus){ try{lock.bus.disconnect();}catch(e){} } listen(); } else if(hi)hello(hi<6?hi:5); else if(st.on==='ask'&&!st.showing&&!st.beating)voice(qid(st.at)); });
   window.QZ3={state:st, lock:function(){ return lock&&{nm:lock.nm,gone:lock.gone,ringing:!!lock.bus}; }, chimes:function(){ return chimes; }, rings:rings, said:said, shows:shows, order:order};
  }
  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',boot); else boot();

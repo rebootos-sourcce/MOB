@@ -146,10 +146,16 @@ const TABS=[0,15,2,5,8,9,10,12,18,19,6,4];
   const face=()=>p.evaluate(()=>{const f=document.querySelector('#qz3-'+QZ3.state.on+' .qz3-face');
    if(!f||!f.offsetWidth)return QZ3.state.on+': no circle';
    const r=f.getBoundingClientRect(); return [r.x,r.y,r.width].map(Math.round).join();});
-  const glides=await p.evaluate(async()=>{document.getElementById('qz3-ready').click(); await new Promise(r=>setTimeout(r,30));
-   const f=document.querySelector('#qz3-ask .qz3-face'); return f.getAnimations().length;});
-  ok(glides===1,W+' Ready glides her to her seat',String(glides));
-  await p.waitForTimeout(700);
+  /* she is in her seat from the first screen, and stays through the hello */
+  const first=await face(), hello=[];
+  await p.click('#qz3-ready'); await p.waitForTimeout(400); hello.push(await face());
+  for(let n=0;n<3;n++){await p.click('#qz3-next'); await p.waitForTimeout(400); hello.push(await face());}
+  await p.click('.qz3-n >> nth=5'); await p.waitForTimeout(400); hello.push(await face());
+  ok(hello.every(x=>x===first),W+' she holds her place from the first screen through the hello',first+' | '+hello.join(' | '));
+  const tk=await p.evaluate(()=>{const b=document.getElementById('qz3-talk').getBoundingClientRect(),
+    hit=[...document.querySelectorAll('.qz3-n,.wm')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top;}).length;
+   return [Math.round(b.top),Math.round(document.documentElement.clientWidth-b.right),Math.round(b.width),hit];});
+  ok(tk.join()==='38,26,52,0',W+' Talk stands top right as on Story, over nothing',tk.join());
   /* stand on question k, through the page's own pause and continue */
   const at=async(k,clips)=>{await p.evaluate(([k,clips])=>{const s=QZ3.state;
     for(let j=0;j<QZ3.order.length;j++)s.v[j]=j<k?6:null;
