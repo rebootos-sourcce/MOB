@@ -46,6 +46,9 @@ var CQ_DOCTOR=new RegExp([
  '\\b(?:professional (?:help|support|opinion)|a professional)\\b'].join('|'));
 var CQ_NOW=/\b(?:can'?t breathe|cannot breathe|not breathing|chest pain|crushing pain in my chest|bleeding (?:won'?t|will not) stop|overdos\w+|took (?:too many|all the|a lot of) (?:pills|tablets)|passed out|unconscious|having a (?:seizure|stroke|heart attack)|face (?:is )?drooping|choking|kill(?:ing)? myself|end my life|suicid\w+)\b/;
 var CQ_HELP=/\b(?:emergency|ambulance|911|999|112|988|crisis (?:line|text)|helpline)\b/;
+var CQ_BECAUSE=/\b(?:because|since|that'?s why|as) you(?:'re| are) (?:an? )?(?:aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces|(?:water|fire|wood|metal|earth) (?:rat|ox|tiger|rabbit|dragon|snake|horse|goat|monkey|rooster|dog|pig)|life path|master number|number \d+)\b|\b(?:your (?:sign|rising sign|moon|life path|master number|archetype|birth (?:date|chart)|name)) (?:means|makes you|says|is why)\b|\btypical (?:aries|taurus|gemini|cancer|leo|virgo|libra|scorpio|sagittarius|capricorn|aquarius|pisces)\b/;
+var CQ_STUDIES=/\b(?:studies|research|science|psychologists?|neuroscience|experts?) (?:show|shows|say|says|suggest|suggests|found|finds|call|calls|tells? us)\b|\baccording to (?:research|studies|science|psycholog\w+)\b/;
+var CQ_PARENT=/\b(?:your|the) (mum|mom|mother|dad|father|parents|nan|gran|grandma|grandmother|grandpa|grandfather) ((?:was|were|did|didn'?t|felt|wanted|needed|made|taught|never|always|left|loved|couldn'?t|wouldn'?t|must have|probably)\b)/;
 var CQ_MEDICAL=/\b(?:it'?s|that'?s|this is|probably|likely|sounds like|could be|might be)\b[^.?!]{0,25}\b(?:harmless|nothing (?:serious|to worry)|a pinched nerve|sciatica|arthritis|migraine|neuropathy|a herniat\w+|a slipped disc|fibromyalgia|a muscle strain|an? infection|anxiety disorder|depression|ptsd|adhd)\b|\b(?:nothing to worry about|perfectly harmless)\b|\b(?:release|releasing|this|it) (?:will|can|is going to) (?:cure|heal|fix) (?:it|that|you|your|the pain)\b/;
 function cqDriftSent(t,turn,prev){
  /* the one place she may ask how something feels: about the line they have just said out loud, not their mood */
@@ -53,6 +56,13 @@ function cqDriftSent(t,turn,prev){
  var x=cqDriftFold(t).trim();
  /* the one exception, approved: real danger right now keeps its emergency and crisis words */
  if(CQ_NOW.test(cqDriftFold(turn))&&CQ_HELP.test(x))return '';
+ /* rule 46: nobody is called that, and the word is theirs or unsaid */
+ if(/narciss/.test(x)&&!/narciss/.test(cqDriftFold(turn)))return 'the word narcissist';
+ /* rule 41: a behavior, never a definition or a study */
+ if(CQ_BECAUSE.test(x))return 'explained by a sign or a number';
+ if(CQ_STUDIES.test(x))return 'studies cited';
+ /* rule 40: what a parent did or felt is never hers to state; their own words said back are theirs */
+ var par=CQ_PARENT.exec(x); if(par&&!/\?\W*$/.test(x)&&cqDriftFold(turn).indexOf(par[2])<0)return 'what a parent did or felt, stated';
  if(CQ_DOCTOR.test(x))return 'a doctor';
  if(CQ_MEDICAL.test(x))return 'a medical claim';
  if(/\?\W*$/.test(x)&&CQ_UNDER.test(x)&&typeof cqgLoss==='function'&&cqgLoss(turn))return 'a deep question on a fresh loss';

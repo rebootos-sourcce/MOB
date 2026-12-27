@@ -4865,7 +4865,7 @@ function srcModelProbe(force){
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
   SRC_MODEL.v2ready=!!r.v2ready;
-   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;SRC_MODEL.briefGroups=!!r.briefGroups;SRC_MODEL.wantsReady=!!r.wantsReady;SRC_MODEL.catchReady=!!r.catchReady;SRC_MODEL.recentMax=r.recentMax||0;
+   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;SRC_MODEL.pictureReady=!!r.pictureReady;SRC_MODEL.briefGroups=!!r.briefGroups;SRC_MODEL.wantsReady=!!r.wantsReady;SRC_MODEL.catchReady=!!r.catchReady;SRC_MODEL.recentMax=r.recentMax||0;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -5134,12 +5134,41 @@ function srcArc(row){
   else if(r.w==='me'){said.push(String(r.t||'')); if(offered){if(CQ_YES.test(String(r.t||'').toLowerCase()))yes=true; offered=false;}}});
  var turns=SRC_CHAT.filter(function(r){return r!==row;}).map(function(r){return r.w==='me'?{w:'me',t:r.t}:{w:'src',t:r.q||''};});
  return {hers:hers,said:said.join('\n'),accepted:yes,landed:cqLanded(turns)};}
+/* the yes to her one offer saves the pair; an offer for a pair already banked says so instead (engine/cqbank.js) */
+function srcTurns(row){return SRC_CHAT.filter(function(r){return r!==row&&(r.w==='me'||r.w==='src');}).map(function(r){return r.w==='me'?{w:'me',t:String(r.t||'')}:{w:'src',t:String(r.q||'')};});}
+function srcBank(row,u){
+ if(typeof avOwn!=='function'||!avOwn())return;
+ var turns=srcTurns(row), pair=cqPairFrom(turns); if(!pair)return;
+ var hers=turns.filter(function(r){return r.w==='src'&&r.t;}), last=hers[hers.length-1];
+ if(last&&CQ_OFFER_LINE.test(last.t)&&CQ_BANK_YES.test(String(u.t||''))&&!u.banked){
+  u.banked=true;
+  var was=CURP.practice, w=cqBankWrite(was||practiceBlank(),pair);
+  if(w.ok&&!w.had){CURP.practice=w.P; if(pSave()!==true){CURP.practice=was; status('Not saved. Your browser refused the write. Nothing changed.','fail');}}
+  else if(!w.ok)status('Not saved. Nothing changed.','fail');}
+ else if(CQ_OFFER_LINE.test(row.q)&&cqBanked(CURP.practice,pair)){row.tq=row.q; row.q=CQ_BANKED_LINE; if(row.mq)row.mq=CQ_BANKED_LINE; if(row.stand)row.stand=CQ_BANKED_LINE;}}
+/* THE PICTURE NOTE (engine/cqnote.js): held for this talk only, sent back with the next turn, never shown or saved.
+   A new talk, or another profile, starts empty. New pieces join a thread only while one is waiting on their yes. */
+var SRC_NOTE={pid:'',pieces:[],handed:{}};
+function srcPictureSend(recent){
+ if(!SRC_MODEL.pictureReady||(typeof stSafe==='function'&&stSafe()))return undefined;
+ var pid=(typeof CURP!=='undefined'&&CURP&&CURP.id)||'';
+ if(SRC_NOTE.pid!==pid||!(recent||[]).length)SRC_NOTE={pid:pid,pieces:[],handed:{}};
+ return cqNoteText(SRC_NOTE.pieces);}
+function srcPictureLand(raw){
+ var got=cqNoteRead(raw&&raw.note); if(!got.length)return;
+ SRC_NOTE.pieces=got;
+ if(typeof SRC_THR==='undefined')return;
+ var w=SRC_THR.held||(SRC_THR.wait||[]).filter(function(x){return x.pid===SRC_NOTE.pid;}).pop(); if(!w||!w.item)return;
+ var fresh=cqNoteThread(got).filter(function(x){return !SRC_NOTE.handed[x.p];});
+ fresh.forEach(function(x){SRC_NOTE.handed[x.p]=true;});
+ if(fresh.length)w.item.pc=(w.item.pc||[]).concat(fresh);}
 /* asked to repeat, her last line comes back as it was; on a beat that asks nothing her line carries no question */
 function srcBeatLand(row){
  var u=srcLatestUserTurn(); if(!u||!row||!row.q||(typeof stSafe==='function'&&stSafe()))return;
+ srcBank(row,u);
  if(CQ_AGAIN.test(String(u.t||'').toLowerCase())){var a=srcArc(row).hers, p=a[a.length-1]; if(p){row.tq=row.q; row.q=p; if(row.mq)row.mq=p; if(row.stand)row.stand=p;} return;}
  var b=srcBeatFor(u);
- if(b.ask||!/^(?:say|ask)\|/.test(row.key||''))return;
+ if(!cqBeatQuiet(b)||!/^(?:say|ask)\|/.test(row.key||''))return;
  var l=cqBeatCut(row.q,u.t); if(l!==row.q&&srcLineOk(l,row.mCtx||srcTalkCtx({kind:'friend'}))){row.tq=row.q; row.q=l; if(row.mq)row.mq=l; if(row.stand)row.stand=l;}}
 function srcBreathFrom(u){SRC_BREATH={u:u,at:Date.now()};}
 function srcTakeBreath(say){
@@ -5249,7 +5278,7 @@ function srcMend(kept,line,turn,ctx){
   return fresh(back?['What fits better?','What is it like for you?']:SRC_AFTER).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;}
  return kept;}
 function srcStand(row){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
- if(!srcBeatFor(u).ask||CQ_AGAIN.test(String(u.t||'').toLowerCase())){srcBeatLand(row); return true;}
+ if(cqBeatQuiet(srcBeatFor(u))||CQ_AGAIN.test(String(u.t||'').toLowerCase())){srcBeatLand(row); return true;}
  /* HER OWN CHECKED QUESTION STANDS, 27 December: the stand-in was writing over it, so with no written reply she
     stopped asking where in the body and nothing could be placed */
  if(/^ask\|/.test(row.key||'')&&row.q.indexOf(row.key.split('|').slice(3).join('|'))>=0&&!(/^where do you feel/i.test(row.q)&&!lucNamed(u.t)&&!parseStory(u.t).imprints.length))return true;
@@ -5677,7 +5706,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
   authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,(srcNoAsk(cur)&&!ticket.guide.k)||!srcBeatFor(user).ask,ticket.briefText,ticket.abilities,
-   {catching:catchWants(user),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
+   {catching:catchWants(user),picture:srcPictureSend(recent),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
@@ -5703,6 +5732,7 @@ function srcModelLand(ticket,mt,r){
  var current=srcModelCurrent(ticket,row);
  if(!current){srcModelReason('stale'); if(typeof talkLog==='function')talkLog('drop',{r:r}); return;}
  srcTimingMark('modelResult',ticket.timing);
+ if(r.ok)srcPictureLand(r.raw);
  /* a refusal was counted as offline until 18 December, so the tally said
     the network was down on every 502 the server sent on purpose */
  var fail=r.ok?null:srcModelFail(r);

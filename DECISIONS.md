@@ -6489,3 +6489,15 @@ The team's picks, each open to his correction.
 - **Save** keeps it in a Saved list on the quest page, with no ring. A saved side quest still holds the one side place, so no new one is offered until it is started and done, or deleted.
 - **Add to ritual** writes a week of the practice the law's seat calls for, through the ritual's own writer, and keeps the quest in Saved. The card's "Add to my ritual" now does the same.
 - **Delete** is for good. Said aloud, SeaQ asks first.
+
+## SeaQ rules 1 to 47: the team's picks, 27 December
+
+Built on branches, not live. The owner reads the plain rules file before anything goes on the server.
+
+- SeaQ asks one short question on most turns. She takes the question away only when the person asked to be heard or to stop, after a loss or the thing under everything, and on a light turn that needs none. A heavy turn keeps its pause and may still ask. This replaces "something heavy lands: say it back and wait" wherever the two disagree. Team's pick.
+- After a loss she is told not to ask. If one gentle question still comes, the app leaves it, because the held exam checks ask for it. The app removes a question only while their body is moving or their list is unfinished. Team's pick.
+- "Here's what I see" is held until the person has told at least three things. The check counts tellings, not whether they say the same thing. Team's pick.
+- The fork, part jobs and two-sides cards ask, and never tell. Mid back has no card until he decides what it is about.
+- One yes to "Do you want to create a protocol that's added to your bank?" saves the let-go line and its opposite as one release and reframe protocol on the practice record. A no saves nothing. The same pair is never saved twice. Team's pick of store.
+- The picture note (pieces with level 1 to 5 and parent) is held for one talk, never shown or saved. Levels 1 to 3 must be their own words.
+- From a talk, SeaQ is not told a saboteur, complex or hyper complex. A few sentences cannot support that reading. She gets the ones already on their map, through the notes.
