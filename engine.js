@@ -5023,15 +5023,16 @@ var PRACTICE=[
   d:'Concentration training. Hold one image.',
   how:'Hold the image of a flame for ten to fifteen minutes. When it slips, rebuild it. '
    +'This is training, not release.'},
- /* THREE OF THE SIXTY THREE, AS A RITUAL, 26 December. His words: "Those could
-    be moved to the rituals, like things to do to continue refining your
-    avatar's coherence." It writes no question: the press opens the Refine CQ
-    talk on three of the app's own (ui/refine.js). Last in the list, so it is
-    never the practice a seat calls for ahead of one already there. own: it is
-    the person's to add and no seat calls for it (ritFor). */
- {own:1, k:'refine', nm:'Refine CQ, three questions', track:'Somatic', min:3, tier:1,
-  d:'Three of your CQ questions, answered with SeaQ.',
-  how:'Press Answer three here, or open Refine CQ on the Avatar page.'}
+ /* A REFINE QUESTION, AS A STEP, 26 December. His words: "Those could be moved
+    to the rituals, like things to do to continue refining your avatar's
+    coherence." It writes no question: when its turn comes SeaQ asks one of the
+    app's own that has no answer yet (ui/refine.js), and answering it is the
+    step done. With none left it is not offered (ritRefineOpen). Last in the
+    list, so it is never the practice a seat calls for ahead of one already
+    there. own: it is the person's to add and no seat calls for it (ritFor). */
+ {own:1, k:'refine', nm:'Refine CQ', track:'Somatic', min:1, tier:1,
+  d:'One CQ question, answered with SeaQ.',
+  how:'Press Answer on the ritual, or open Refine CQ on the Avatar page.'}
 ];
 var PTRACK={Mind:'#7B97E2',Body:'#68CBA4',Energy:'#AF89D6',Somatic:'#DBBF68'};
 

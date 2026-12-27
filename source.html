@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7726 05944d7e 2026-12-27 12:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7743 c8ef04bc 2026-12-27 12:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -22093,15 +22093,16 @@ var PRACTICE=[
   d:'Concentration training. Hold one image.',
   how:'Hold the image of a flame for ten to fifteen minutes. When it slips, rebuild it. '
    +'This is training, not release.'},
- /* THREE OF THE SIXTY THREE, AS A RITUAL, 26 December. His words: "Those could
-    be moved to the rituals, like things to do to continue refining your
-    avatar's coherence." It writes no question: the press opens the Refine CQ
-    talk on three of the app's own (ui/refine.js). Last in the list, so it is
-    never the practice a seat calls for ahead of one already there. own: it is
-    the person's to add and no seat calls for it (ritFor). */
- {own:1, k:'refine', nm:'Refine CQ, three questions', track:'Somatic', min:3, tier:1,
-  d:'Three of your CQ questions, answered with SeaQ.',
-  how:'Press Answer three here, or open Refine CQ on the Avatar page.'}
+ /* A REFINE QUESTION, AS A STEP, 26 December. His words: "Those could be moved
+    to the rituals, like things to do to continue refining your avatar's
+    coherence." It writes no question: when its turn comes SeaQ asks one of the
+    app's own that has no answer yet (ui/refine.js), and answering it is the
+    step done. With none left it is not offered (ritRefineOpen). Last in the
+    list, so it is never the practice a seat calls for ahead of one already
+    there. own: it is the person's to add and no seat calls for it (ritFor). */
+ {own:1, k:'refine', nm:'Refine CQ', track:'Somatic', min:1, tier:1,
+  d:'One CQ question, answered with SeaQ.',
+  how:'Press Answer on the ritual, or open Refine CQ on the Avatar page.'}
 ];
 var PTRACK={Mind:'#7B97E2',Body:'#68CBA4',Energy:'#AF89D6',Somatic:'#DBBF68'};
 
@@ -84338,7 +84339,7 @@ function medAdvPaint(){
 var MED_AUDIO=[['day','Your day','day'],['life','Your life','life'],['own','Make my own','plus'],['att','Attention training','att'],['saved','Saved','save']];
 function medAudioBtn(ring){
  return '<button type="button" class="st-qrl-btn" id="stcd-audio" aria-label="Ask SeaQ for something to listen to" aria-expanded="'+!!document.getElementById('staj')+'"'+unpAttr('cq audio',null,'Audio journey')+'>'
-  +ring+'<g class="aj">'+(MEDP.on?MED_I.stop:MED_I.journeys)+'</g></svg></button>';}
+  +ring+'<g data-aj>'+(MEDP.on?MED_I.stop:MED_I.journeys)+'</g></svg></button>';}
 function medAudioShut(){
  var p=document.getElementById('staj'); if(p)p.remove();
  document.body.classList.remove('aj-open');
@@ -84509,7 +84510,7 @@ cqPlug({id:'medsound',read:{medlist:medSayList, medgroup:medSayGroup, medplay:me
 /* while one plays, her fifth button is its stop */
 function medAudioMark(){
  var b=document.getElementById('stcd-audio'); if(!b)return;
- var on=MEDP.on, p=b.querySelector('g.aj'); if(p)p.innerHTML=on?MED_I.stop:MED_I.journeys;
+ var on=MEDP.on, p=b.querySelector('g[data-aj]'); if(p)p.innerHTML=on?MED_I.stop:MED_I.journeys;
  b.setAttribute('aria-label',on?'Stop the sound':'Ask SeaQ for something to listen to');}
 
 /* ---- attention training ---- */
@@ -126715,7 +126716,7 @@ try{window.__at&&window.__at('ui/intakeui.js');}catch(e){}
 
    The state lives here and not in the page, because renderAvatar rewrites its
    host on every saved answer and an open microphone has to outlive that. */
-var RQ={who:null, set:null, at:null, revisit:false, skip:{}, miss:{}, last:null, heard:null, note:'',
+var RQ={who:null, set:null, at:null, revisit:false, skip:{}, miss:{}, rit:null, last:null, heard:null, note:'',
  want:false, off:false, pressed:false, more:false, focus:null, armed:false, said:null, talking:false, rec:null, net:0, t:0};
 /* how long a number stands before the next question, the quiz's own SHOW */
 var RQ_SHOW=1100;
@@ -126774,26 +126775,31 @@ function rqNow(){
  if(RQ.at==null||(!RQ.revisit&&RQ.heard==null&&rqHas(p,RQ.at)))RQ.at=rqNext(p,-1);
  return RQ.at;}
 
-/* THE RITUAL'S THREE: the next three with no answer, and where fewer are
-   left, the questions of the lowest laws again, which is where there is most
-   to refine. Going back over an answer is the same press, so nothing is new. */
-function rqThree(){
- var p=iqEnsure(), o=rqOrder(), out=o.filter(function(a){return !rqHas(p,a);}).slice(0,3);
- if(out.length<3){var sc=iqScore(p), of=function(a){var s=sc[SI[Math.floor(a/3)].nm]; return s?s.score:11;};
-  o.slice().sort(function(a,b){return of(a)-of(b);}).forEach(function(a){if(out.length<3&&out.indexOf(a)<0)out.push(a);});}
- return out;}
-/* the questions being walked: the ritual's three, or all of them */
+/* is any of the sixty three still without an answer */
+function rqOpen(){var p=iqEnsure(); return rqOrder().some(function(a){return !rqHas(p,a);});}
+/* the questions being walked: the ritual's one, or all of them */
 function rqList(){return RQ.set||rqOrder();}
 function rqAfter(a){
  var p=iqEnsure();
  return RQ.set?(RQ.set[RQ.set.indexOf(a)+1]!=null?RQ.set[RQ.set.indexOf(a)+1]:null):rqNext(p,rqOrder().indexOf(a));}
-/* the press on the ritual's own summary */
-function rqRitual(){ AV.face='iq'; rqArm(true); setTab(TAB.INTAKE); render(); }
+/* THE RITUAL'S STEP: one question with no answer, on the talk as it is. id is
+   the ritual, marked done when the answer is saved (ritRefineDone). voice says
+   the ritual is being talked through, so the number can be said */
+function rqRitual(id,voice){
+ if(!rqOpen())return false;
+ AV.face='iq'; rqArm(); rqNow();
+ var a=rqNext(iqEnsure(),-1); RQ.set=[a]; RQ.at=a; RQ.rit=id||null;
+ if(voice&&rqCanHear())RQ.want=true;
+ /* drawn again: coming back to a talk already on the page left the last
+    question's words standing over the new one */
+ setTab(TAB.INTAKE); render(); renderAvatar(); return true;}
+/* the ritual's question is still standing on the screen */
+function rqAsking(id){return RQ.rit===id&&rqMode()&&S.tab===TAB.INTAKE&&RQ.at!=null;}
 function rqPlan(){
  var k=ritKey(['refine']), today=ritToday0();
  if(ritPlans().some(function(x){return ritKey(x.steps)===k&&ritActive(x,today);})){
   RQ.note='Already on your rituals.'; rqPaint(); return;}
- var ok=ritStartPlan({steps:['refine'], days:0, on:[ritWd(today)]},'Added. Refine CQ, three questions, once a week.');
+ var ok=ritStartPlan({steps:['refine'], days:0, on:[ritWd(today)]},'Added. Refine CQ, once a week.');
  RQ.note=ok===false?'Not saved. Nothing was added.':'On your rituals, once a week.'; rqPaint();}
 
 /* ---------------- the screen ---------------- */
@@ -126803,7 +126809,7 @@ function rqHTML(){
   +'<div class="rq-q"><p class="rq-line" aria-live="polite"></p></div>'
   +'<p class="rq-heard rq-sr" aria-live="polite"></p><p class="rq-say" role="status"></p>'
   +'<div class="rq-bar rq-end" hidden><button type="button" class="btn pri" data-rq="open">Answer the open ones</button>'
-  +'<button type="button" class="btn pri" data-rq="ritual">Add three a week to my rituals</button></div>'
+  +'<button type="button" class="btn pri" data-rq="ritual">Add one a week to my rituals</button></div>'
   +'<div class="rq-bar rq-tools">'+rqTool('back','Go back')+rqTool('mic','Listen')+rqTool('voice','Voice on')
   +rqTool('skip','Skip')+rqTool('done','Done for now')+rqTool('more','More')+'</div>'
   +'<div class="rq-bar rq-more" hidden><button type="button" class="rq-a" data-rq="all" data-tip-t="All questions" data-tip="Every question, to read or change.">All questions</button>'
@@ -126816,7 +126822,7 @@ function rqPaint(){
  var p=iqEnsure(), a=rqNow(), q=a==null?null:iqList()[a], ex=showOnly();
  var open=rqOrder().some(function(i){return !rqHas(p,i);});
  var $q=function(s){return h.querySelector(s);};
- $q('.rq-line').textContent=q?q.q:RQ.set?'That is your three.':open?'Some are still open.':'That is every question.';
+ $q('.rq-line').textContent=q?q.q:RQ.set?(rqHas(p,RQ.set[0])?'Answered.':'Left for later.'):open?'Some are still open.':'That is every question.';
  if(q)$q('.rq-line').setAttribute('data-a',a); else $q('.rq-line').removeAttribute('data-a');
  var held=q?(RQ.heard!=null?RQ.heard:p.intake.answers[a]):null;
  held=held==null?null:Math.round(held);
@@ -126832,7 +126838,9 @@ function rqPaint(){
  $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED[rqSends()?'MIC_EARS':'MIC']:'';
  $q('.rq-end').hidden=!!q||!!RQ.set||(!open&&ex);
  $q('[data-rq="open"]').hidden=!open;
- $q('[data-rq="ritual"]').hidden=open||ex||!ritOwn();
+ /* offered while a question is still open: with every one answered the ritual
+    would hold a step with nothing to ask */
+ $q('[data-rq="ritual"]').hidden=!open||ex||!ritOwn();
  var back=$q('[data-rq="back"]'), at=q?rqList().indexOf(a):rqList().length;
  back.disabled=at<=0; rqName(back,q?'Go back':'Go back over them');
  $q('[data-rq="skip"]').hidden=!q;
@@ -126855,9 +126863,8 @@ function rqBind(host){
  if(RQ.armed)rqAsk();
  if(RQ.focus!=null){var n=h.querySelector('.rq-n[data-v="'+RQ.focus+'"]'); RQ.focus=null; if(n)n.focus({preventScroll:true});}}
 /* the person opened it: she may speak, and a phone is brought up to it */
-function rqArm(three){
- RQ.set=null; RQ.armed=true; RQ.off=false; RQ.pressed=false; RQ.more=false; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
- if(three===true){rqNow(); RQ.set=rqThree(); RQ.at=RQ.set[0];}
+function rqArm(){
+ RQ.set=null; RQ.rit=null; RQ.armed=true; RQ.off=false; RQ.pressed=false; RQ.more=false; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
  if(innerWidth<=900)requestAnimationFrame(function(){var h=document.getElementById('avcq'); if(h)h.scrollIntoView({block:'start'});});}
 function rqLeave(){
  if(!RQ.armed&&!RQ.want&&!RQ.talking&&!RQ.rec)return;
@@ -126949,6 +126956,7 @@ function rqAnswer(v,a){
   Object.keys(w[1]).forEach(function(k){S.law[k]=w[1][k];}); syncLw();
   RQ.note='Not saved. Storage is full or blocked.'; render(); rqPaint(); return;}
  RQ.miss[a]=0;
+ if(RQ.rit&&RQ.set&&RQ.set[0]===a)ritRefineDone(RQ.rit);
  var here=a===RQ.at;
  RQ.last=a; RQ.note=here?'':'Changed the one before to '+v+'.';
  if(here)RQ.heard=v;
@@ -126982,9 +126990,9 @@ function rqPress(k){
  if(k==='open'){RQ.skip={}; RQ.miss={}; rqGo(rqNext(iqEnsure(),-1));}}
 /* back to the Avatar, the keyboard on the tile that opens this */
 function rqClose(){
- var three=!!RQ.set;
- rqLeave(); AV.face='story'; RQ.set=null;
- if(three){setTab(TAB.RITUAL); render(); return;}
+ var ritual=!!RQ.set;
+ rqLeave(); AV.face='story'; RQ.set=null; RQ.rit=null;
+ if(ritual){setTab(TAB.RITUAL); render(); return;}
  renderAvatar();
  var t=document.querySelector('#avrail [data-avtile="questions"]'); if(t)t.focus();}
 /* on the way up, so a card over the talk (the written question, the help
@@ -135432,6 +135440,10 @@ function ritOften(on){
 /* the timer a ritual runs for, its own when one was set */
 function ritTm(p){return (p&&p.tm)||ritMin(p&&p.steps)||1;}
 function ritCovers(p,day){
+ /* a ritual that is one Refine question has nothing to ask once every one is
+    answered. It steps out quietly: only the days it was done still show */
+ if(p.steps&&p.steps.join()==='refine'&&typeof rqOpen==='function'&&!rqOpen()){
+  var had=ritEntryFor(p,day); return !!(had&&ritIsDone(had.x));}
  var s=ritStart0(p);
  /* a day set Once is on the plan whatever its weekday and its span say, and
     before the plan's own first day too: a Tuesday plan with today dropped on
@@ -135874,6 +135886,19 @@ function ritJourneyDone(id){
  if(!p)return false;
  var e=ritEntryFor(p,today); if(e&&ritIsDone(e.x))return false;
  var ok=ritWrite(function(){ritMarkOn(p,today); return null;},'Played to the end. Done for today.');
+ if(ok){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);
+  if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||today));}
+ return ok;}
+/* AN ANSWERED QUESTION IS THE STEP DONE, the way a journey played to its end
+   is (ritJourneyDone above, the same words apart from what happened): only a
+   ritual that is the question and nothing else, and it counts once */
+function ritRefineDone(id){
+ if(!ritOwn())return false;
+ var today=ritToday0();
+ var p=ritPlans().filter(function(x){return x.id===id&&x.steps.join()==='refine'&&ritActive(x,today);})[0];
+ if(!p)return false;
+ var e=ritEntryFor(p,today); if(e&&ritIsDone(e.x))return false;
+ var ok=ritWrite(function(){ritMarkOn(p,today); return null;},'Answered. Done for today.');
  if(ok){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);
   if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||today));}
  return ok;}
@@ -138204,10 +138229,12 @@ function ritsayItems(){
  var today=ritToday0(), out=[];
  ritPlans().forEach(function(p){
   if(!ritCovers(p,today))return;
-  var e=ritEntryFor(p,today), steps=p.steps.map(ritPr).filter(Boolean);
-  out.push({nm:ritName(p.steps)||'A ritual', at:p.at||'', when:p.when||'', part:ritsayPart(p.at,p.when),
+  var e=ritEntryFor(p,today), steps=p.steps.map(ritPr).filter(Boolean)
+   .filter(function(s){return s.k!=='refine'||rqOpen();});
+  if(!steps.length)return;
+  out.push({id:p.id, nm:ritName(p.steps)||'A ritual', at:p.at||'', when:p.when||'', part:ritsayPart(p.at,p.when),
    done:!!(e&&ritIsDone(e.x)), min:ritTm(p), rel:p.rel, kind:ritKindOf(p),
-   steps:steps.map(function(s){return {nm:s.nm, min:steps.length===1?ritTm(p):s.min, say:ritsaySentences(s.nm+'. '+(s.how||s.d||''))};})});});
+   steps:steps.map(function(s){return {k:s.k, nm:s.nm, min:steps.length===1?ritTm(p):s.min, say:ritsaySentences(s.nm+'. '+(s.how||s.d||''))};})});});
  ritSched().forEach(function(r){
   if(!ritSchedCovers(r,today))return;
   var nm, say=[], done, M=ritMore();
@@ -138260,6 +138287,8 @@ function ritsayGo(a){
   var lead=n?'Next, ':'First, ';
   if(x.rel!=null){q.push({say:[lead+'the release.','Say yes to open it.'], hold:0, rel:x.rel}); return;}
   x.steps.forEach(function(s,k){
+   /* her one question, on the Refine talk; the walk waits for it */
+   if(s.k==='refine'){q.push({say:[(n||k?'Next, ':'First, ')+s.nm+'.'], hold:0, rel:null, refine:x.id}); return;}
    q.push({say:[(n||k?'Next, ':'First, ')+s.nm+(s.min?', '+s.min+(s.min===1?' minute.':' minutes.'):'.')].concat(s.say.slice(x.kind==='aff'?0:1)),
     hold:s.min*60000, rel:null});});});
  q.push({say:['That is today\'s ritual.','Go on with your day.'], hold:0, rel:null});
@@ -138289,6 +138318,14 @@ function ritsayTick(){
  var s=P.q[P.i];
  if(!s){ritsayEnd(); return;}
  if(P.j<s.say.length){ritsaySpeak(s.say[P.j]); return;}
+ if(s.refine){
+  if(!P.ref){
+   /* one microphone: hers passes to the question, and the walk no longer reads
+      a quiet talk as a person who wants quiet */
+   var talk=P.talk; if(talk){P.talk=false; if(ST_LISTEN)stMic();}
+   if(rqRitual(s.refine,talk)){P.ref=true; ritsayNext(1500); return;}}
+  else if(rqAsking(s.refine)){ritsayNext(700); return;}
+  P.ref=false; P.i++; P.j=0; ritsayNext(RITSAY_GAP); return;}
  if(s.rel!=null){
   /* the yes to this opens the ordinary release on that place; no says skip */
   if(!P.rel){P.rel='asked'; var r=hubQuick('',true,undefined,[s.rel],true); hubSay(typeof r==='string'?r:r&&r.say); hubCardPaint();}
@@ -138321,7 +138358,7 @@ function hubRitCtl(k){
   if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
   return 'Stopped.';}
  if(k==='pause'){ritsayHush(); if(P.left!==null)P.left-=Date.now()-P.at; P.paused=true; return 'Paused.';}
- if(k==='skip'){ritsayHush(); HUB.armed=null; P.rel=false; P.i++; P.j=0; P.left=null; P.paused=false; ritsayNext(RITSAY_GAP); return 'Skipped.';}
+ if(k==='skip'){ritsayHush(); HUB.armed=null; P.rel=false; P.ref=false; P.i++; P.j=0; P.left=null; P.paused=false; ritsayNext(RITSAY_GAP); return 'Skipped.';}
  P.paused=false; P.talk=typeof ST_LISTEN!=='undefined'&&!!ST_LISTEN; P.at=Date.now(); ritsayNext(RITSAY_GAP);
  return 'Carrying on.';}
 /* THE CARD: each step, its time of day, its minutes, and the total. A step
@@ -143984,9 +144021,10 @@ function rit9SegCol(s){
  if(s.sc&&s.sc.kind==='chal'){var c=rit9ChalOf(String(s.sc.id).slice(3)); if(c)return c.col;}
  return ritKindCol(s.kind||ritKindOf(s.sc?s:(s.p||s.x)));}
 function rit9SegKey(s){return s.sc?'s:'+s.sc.id:'k:'+ritKey((s.p||s.x).steps);}
-function rit9Fit(st){
+/* held is the practice a ritual being edited already has */
+function rit9Fit(st,held){
  var tier=st.c&&st.c.tier||1;
- return PRACTICE.filter(function(p){return p.tier<=tier;});}
+ return PRACTICE.filter(function(p){return p.tier<=tier&&(p.k!=='refine'||held==='refine'||rqOpen());});}
 
 /* ---------------- the left rail ---------------- */
 function rit9Row(o){
@@ -144317,7 +144355,7 @@ function rit9SumHtml(P){
   +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)+rit9KvHtml('Status',P.shut)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
   +(P.t==='plan'&&P.p.jr&&P.live?'<button type="button" class="btn pri r9-refine" data-act="r9-jr" data-id="'+esc(P.p.id)+'">'+esc('Play '+(medJrName(P.p.jr)||'the journey'))+'</button>':'')
-  +(P.t==='plan'&&P.p.steps.indexOf('refine')>=0?'<button type="button" class="btn pri r9-refine" data-act="r9-refine">Answer three</button>':'')
+  +(P.t==='plan'&&P.live&&!P.kept&&P.p.steps.indexOf('refine')>=0&&rqOpen()?'<button type="button" class="btn pri r9-refine" data-act="r9-refine" data-id="'+esc(P.p.id)+'">Answer</button>':'')
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
 /* EVERYTHING ELSE A RITUAL HAD IS ONE PRESS AWAY, NOT CUT. The comp's
    summary carries a name, a line, three facts and How. The block pop-up of
@@ -144384,7 +144422,7 @@ function rit9PopOpen(o){
     empty New ritual names the practice called for, in its kind, and a person
     picks the days and adds it, or types another */
  if(!o.nm&&!o.kind&&!o.edit){var c0=ritRead().c.called; if(c0){o.nm=c0.nm; o.kind=rit9KindOfStep(c0.k);}}
- RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null, jr:o.jr||''};
+ RIT9.pop={held:o.held||'', kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null, jr:o.jr||''};
  rit9PopPaint(); var f=document.getElementById('ritname'); if(f)f.focus();}
 function rit9PopShut(){
  RIT9.pop=null; rit9PopPaint();
@@ -144400,7 +144438,7 @@ function rit9PopRead(){
  P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');
  if(document.getElementById('ritjr'))P.jr=v('ritjr');}
 function rit9PopHtml(st){
- var P=RIT9.pop, fit=rit9Fit(st);
+ var P=RIT9.pop, fit=rit9Fit(st,P.held);
  var kinds=RIT_KINDS.filter(function(K){return K.k!=='msr';}).map(function(K){
   var on=P.kind===K.k;
   return '<button type="button" class="r9-chip'+(on?' r9-on':'')+'" style="--c:'+ritKindCol(K.k)+'" data-act="r9-pk" data-id="'+K.k+'" aria-pressed="'+on+'"'+rvTip(K.nm,K.says)+'>'+esc(K.nm)+'</button>';}).join('');
@@ -144481,7 +144519,7 @@ function rit9Add(){
  var on=P.on.length===7?null:P.on.slice().sort(), W={on:on, at:P.at||'', rep:RIT9_REP};
  if(P.kind==='aff')return ritSchedSet('aff','aff',W,null,'Added. Affirmations');
  var want=String(P.nm||'').trim().toLowerCase();
- var p=rit9Fit(st).filter(function(x){return x.nm.toLowerCase()===want&&rit9KindOfStep(x.k)===P.kind;})[0];
+ var p=rit9Fit(st,P.held).filter(function(x){return x.nm.toLowerCase()===want&&rit9KindOfStep(x.k)===P.kind;})[0];
  if(!p){status(want?'"'+String(P.nm).trim()+'" is not in the library for '+rit9Kind(P.kind).nm.toLowerCase()+'. Pick one from the list. Nothing was added.'
    :'Pick a practice from the list. Nothing was added.','fail'); return false;}
  var tm=Math.round(+P.tm||0);
@@ -144504,7 +144542,7 @@ function rit9Add(){
 function rit9EditOpen(id){
  var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return;
  var pr=ritPr(p.steps[0])||{};
- rit9PopOpen({edit:id, kind:rit9KindOfStep(p.steps[0]), nm:pr.nm||'', on:p.on?p.on.slice():[0,1,2,3,4,5,6],
+ rit9PopOpen({edit:id, held:p.steps[0], kind:rit9KindOfStep(p.steps[0]), nm:pr.nm||'', on:p.on?p.on.slice():[0,1,2,3,4,5,6],
   at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||'', jr:p.jr||''});}
 function rit9SaveEdit(P,pr,on,tm){
  var id=P.edit, today=ritToday0(), steps=[pr.k];
@@ -144577,7 +144615,7 @@ function rit9Click(ev){
   case 'law-open': ritBankOpen({t:'law', li:+b.getAttribute('data-wlaw'), W:{}}); return;
   case 'r9-bank': {var bx=(RIT.sug||[])[+id]; if(bx)ritBankOpen({t:'sug', x:bx}); return;}
   case 'r9-open': rit9Open(); return;
-  case 'r9-refine': rqRitual(); return;
+  case 'r9-refine': rqRitual(id); return;
   case 'r9-jr': medFromRitual(id); return;
   case 'r9-sugadd': {var sx=(RIT.sug||[])[+id]; if(!sx)return;
    if(ritBankAdd(sx,ritWhen0()))RIT9.pick='k:'+sx.k; ritRender(); return;}
@@ -183441,5 +183479,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014695315"></div>
+<div id="eof" hidden data-len="014697701"></div>
 </body></html>
