@@ -185,13 +185,21 @@ const covered = (pg, scope) => pg.evaluate(scope => {
     if (line && line.contains(el)) return;
     const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.pointerEvents === 'none') return;
     const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
-    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    /* CHANGED 27 December: SeaQ's ring (ui/secret.js) is a ring, its middle is the face's own, so its press is read on the
+       ring itself, at any of eight points round it */
+    const ring = el.classList.contains('sxr-hit');
+    let x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (ring) for (let a = 0; a < 8; a++) { const px = x + (r.width / 2 - 1) * Math.sin(a * Math.PI / 4), py = r.top + r.height / 2 - (r.height / 2 - 1) * Math.cos(a * Math.PI / 4);
+      if (document.elementFromPoint(px, py) === el) { x = px; y = py; break; } }
     if (x < 0 || y < 0 || x >= vw || y >= vh || clipped(el, x, y)) return;
     out.n++;
     const h = document.elementFromPoint(x, y);
     if (h === el || el.contains(h)) return;
     const said = name(el) + ' "' + (el.textContent || el.value || '').trim().slice(0, 20) + '" at ' + Math.round(y) + 'px under ' + name(h);
-    if (h && h.closest('#avpn') && !el.closest('#avpn')) under.push([el, said]); else out.bad.push(said); });
+    /* and, 27 December, a phone's section bar (#secbar), fixed at the foot: the same rule, what passes under it is held to
+       being brought clear */
+    const bar = h && h.closest('#avpn,#secbar');
+    if (bar && !bar.contains(el)) under.push([el, said]); else out.bad.push(said); });
   /* THE AVATAR'S PANE SWITCH IS STICKY ON A PHONE (#avpn, head.html), so what
      has scrolled past passes under it by design. Such a control is held to
      being brought clear: put at the middle of the window it must take the
