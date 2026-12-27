@@ -227,6 +227,7 @@ ui/relwrite.js
 ui/ritual.js
 ui/hub.js
 ui/painui.js
+ui/painmark.js
 ui/cqname.js
 ui/ritsay.js
 ui/affirm.js

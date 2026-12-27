@@ -11,6 +11,8 @@
    THE HOLD    a worked example, a safety turn, a hurt, a story told and a
                long turn are never asked; a refused save says so
    THE OFFER   one a day, shared with the threads, never on a sharp or new pain
+   THE MARKERS on the Body, front and back, the person's own left, 44px, a press
+               opens the spot, nothing speaks by itself, still under reduced motion
    THE RECORD  the boundary keeps a good spot and refuses a bad one
 
         NODE_PATH=<playwright> node tests/painmap.js
@@ -51,12 +53,12 @@ if (E.painRead) {
   ok(!E.validateProfile(Object.assign(E.blankProfile('A'), { painmap: [{ reg: 'Hip' }] })).ok, 'a bad spot is refused by name');
 }
 
-async function open(browser) {
-  const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
+async function open(browser, still) {
+  const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, reducedMotion: still ? 'reduce' : 'no-preference' });
   await cx.route(/\.workers\.dev\//, r => r.fulfill({ status: 404, body: '{}', headers: { 'access-control-allow-origin': '*' } }));
   await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
   await cx.addInitScript(() => { window.SRC_VOICE_STANDIN = true; window.SRC_NOD_STANDIN = true; });
-  const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
+  const p = await cx.newPage(); p.cx = cx; p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
   await p.goto(FILE); await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 }); await p.waitForTimeout(500);
   await p.evaluate(() => {
     if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose();
@@ -134,6 +136,50 @@ const calm = p => p.evaluate(() => { HUB.armed = null; HUB.done = null; });
   r = await say(q3, 'my mom died and I feel stuck');
   ok(!/could be part of/.test(r.line), 'never on a loss: ' + r.line);
   ok((await q.evaluate(() => __held)).length === 0, 'no offer was held by the line check: ' + J(await q.evaluate(() => __held)));
+
+  g('THE MARKERS');
+  for (const [w, h] of [[1600, 1000], [390, 844]]) {
+    const m = await open(browser); await m.setViewportSize({ width: w, height: h });
+    const spots = [['my left hip is tight', ['yes']], ['i have a sharp pain in my right knee', ['yes']], ['my mid back aches', ['yes']]];
+    for (const [t, more] of spots) { await say(m, t); for (const a of more) await say(m, a); await calm(m); }
+    const toBody = () => m.evaluate(() => { setTab(TAB.ENERGY); render(); });
+    await toBody(); await m.waitForTimeout(1500);
+    const at = () => m.evaluate(() => [...document.querySelectorAll('#bmpain .bm-pn')].map(b => { const r = b.getBoundingClientRect(), c = BM.well.getBoundingClientRect(); return { k: b.getAttribute('data-pain'), w: r.width, h: r.height, x: r.left + r.width / 2 - c.left, tip: b.getAttribute('data-tip'), t: b.getAttribute('data-tip-t') }; }));
+    let q = await at(); const keys = q.map(x => x.k).sort();
+    ok(w > 700 ? J(keys) === J(['back:Mid back:', 'front:Hip:l', 'front:Knee:r']) || q.length >= 3 : q.length === 2, w + ': a marker for each spot on the faces shown: ' + J(keys));
+    ok(q.length && q.every(x => x.w >= 44 && x.h >= 44), w + ': each target is 44px: ' + J(q.map(x => [x.w, x.h])));
+    const mid = await m.evaluate(() => bmW2S((BMG.bbox[0] + BMG.bbox[2]) / 2, 50, 0)[0]);
+    const hip = q.find(x => x.k === 'front:Hip:l'), knee = q.find(x => x.k === 'front:Knee:r');
+    ok(hip && knee && hip.x > mid && knee.x < mid, w + ': the person\'s left is the viewer\'s right on the front: ' + J([mid, hip && hip.x, knee && knee.x]));
+    ok(hip && hip.t === 'Left hip' && /^Tight\. Told once, /.test(hip.tip), w + ': the words are on the marker: ' + J(hip && [hip.t, hip.tip]));
+    const before = await m.evaluate(() => __said.length);
+    await m.focus('#bmpain [data-pain="front:Hip:l"]'); await m.keyboard.press('Enter'); await m.waitForTimeout(500);
+    const open1 = await m.evaluate(() => ({ t: document.getElementById('rdrill').textContent, n: __said.length, talk: !!document.getElementById('bmpntalk'), rit: !!document.getElementById('bmpnrit'), off: !!document.getElementById('bmpnoff'), mark: !!document.querySelector('#bmpntalk .src-mk') }));
+    ok(open1.t.includes('Left hip') && open1.t.includes('my left hip is tight') && open1.t.includes('Something to check') && open1.talk && open1.mark && open1.rit && open1.off, w + ': the press opens what is kept: ' + open1.t.slice(0, 200));
+    ok(open1.n === before, w + ': nothing speaks by itself');
+    await m.evaluate(() => document.getElementById('bmpntalk').click()); await m.waitForTimeout(400);
+    const talk = await m.evaluate(n => __said.slice(n).join(' '), before);
+    ok(/^You told me about your left hip on .+\. Here is something to check\. .+\?$/.test(talk), w + ': the mark starts her talking: ' + talk);
+    await m.evaluate(() => { rdClose(); painOpen('front:Knee:r'); });
+    const sharp = await m.evaluate(() => document.getElementById('rdrill').textContent);
+    ok(!sharp.includes('Something to check') && !sharp.includes('Linked patterns') && !(await m.$('#bmpnrel')), w + ': a sharp spot gets no reading');
+    await m.evaluate(() => { rdClose(); painOpen('front:Hip:l'); });
+    await m.evaluate(() => document.getElementById('bmpnoff').click());
+    ok((await map(m)).length === 3, w + ': one press takes nothing off');
+    await m.evaluate(() => document.getElementById('bmpnoff').click()); await m.waitForTimeout(400);
+    q = await at(); ok((await map(m)).length === 2 && !q.some(x => x.k === 'front:Hip:l'), w + ': the second takes it off the map and the figure');
+    await m.evaluate(() => painOpen('front:Knee:r'));
+    await m.evaluate(() => document.getElementById('bmpnrit').click()); await m.waitForTimeout(500);
+    ok(await m.evaluate(() => S.tab === TAB.RITUAL && /New ritual/.test(document.body.innerText)), w + ': set up a ritual opens the new ritual card');
+    ok(!m.errs.length, w + ': no page errors: ' + m.errs.join(' | '));
+    ok((await m.evaluate(() => __held)).length === 0, w + ': no line held: ' + J(await m.evaluate(() => __held)));
+    await m.cx.close();
+  }
+  const s1 = await open(browser, true);
+  await say(s1, 'my left hip is tight'); await say(s1, 'yes'); await s1.evaluate(() => { setTab(TAB.ENERGY); render(); }); await s1.waitForTimeout(1500);
+  const px = () => s1.evaluate(() => { const b = document.querySelector('#bmpain .bm-pn').getBoundingClientRect(), c = BM.cv.getBoundingClientRect(), d = BM.dpr;
+    return Array.from(BM.ctx.getImageData((b.left - c.left) * d, (b.top - c.top) * d, 44 * d, 44 * d).data).join(); });
+  const one = await px(); await s1.waitForTimeout(700); ok(one === await px(), 'motion off: the marker holds still');
 
   ok((await p.evaluate(() => __held)).length === 0, 'no line was held by the line check: ' + J(await p.evaluate(() => __held)));
   for (const x of [p, q, q2, q3]) ok(!x.errs.length, 'no page errors: ' + x.errs.join(' | '));
