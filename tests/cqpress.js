@@ -21,8 +21,8 @@
      MASK      no "words hidden" mark on the talk page
      LISTEN    after a press, once CQ has asked, the microphone opens where the browser has already granted
                it, Talk shows it and one tap stops it; where it has not, nothing asks for it
-     HELD      words a reload brought back draw nothing; CQ asks about them aloud when the person next
-               talks, a yes keeps them once, a no loses nothing
+     HELD      words a reload brought back draw nothing; no remembered line opens the next talk, nothing
+               is kept unasked and nothing told is lost
    ============================================================ */
 'use strict';
 const path = require('path'), fs = require('fs');
@@ -198,13 +198,14 @@ async function press(p, sel) {
     const n0 = p.asked.length;
     await p.click('#strtalk'); await p.waitForTimeout(1500);
     s = await at(); z = await look(p);
-    ok(p.asked.slice(n0).some(x => /Keep it\?/.test(x)) && s.armed && !s.kept.length, 'HELD ' + W + ' ' + say + ': when they next talk she asks aloud, and nothing is kept yet: ' + JSON.stringify([p.asked.slice(n0), s]));
-    ok(!z.words.length, 'HELD ' + W + ' ' + say + ': no text on the screen while she asks: ' + JSON.stringify(z.words));
+    /* CHANGED 27 December, owner: no remembered line opens a talk, so she no longer asks about the held words. What
+       this still holds: nothing is kept unasked, and nothing told is lost */
+    ok(p.asked.length > n0 && !p.asked.slice(n0).some(x => /Keep it\?/.test(x)) && !s.armed && !s.kept.length && s.text.indexOf(STORY) === 0, 'HELD ' + W + ' ' + say + ': when they next talk no remembered line opens it, and nothing is kept: ' + JSON.stringify([p.asked.slice(n0), s]));
+    ok(!z.words.length, 'HELD ' + W + ' ' + say + ': no text on the screen while she talks: ' + JSON.stringify(z.words));
     await p.waitForFunction(() => window.__mic.live() && !SRC_VOICE.el && !ST_HUSH && !SRC_VOICE.tail, null, { timeout: 15000 }).catch(() => {});
     await p.evaluate(w => window.__mic.say(w), say); await p.waitForTimeout(1500);
     s = await at();
-    if (say === 'yes') ok(s.kept.length === 1 && s.kept[0] === STORY && !s.text, 'HELD ' + W + ': a yes keeps it, once: ' + JSON.stringify(s));
-    else ok(!s.kept.length && s.text === STORY, 'HELD ' + W + ': a no loses nothing: ' + JSON.stringify(s));
+    ok(!s.kept.length && s.text.indexOf(STORY) === 0, 'HELD ' + W + ': a bare ' + say + ' to no question keeps nothing and loses nothing: ' + JSON.stringify(s));
     await p.cx.close();
   }
   await browser.close();
