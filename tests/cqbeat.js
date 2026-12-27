@@ -27,6 +27,7 @@ ok(!E.cqLeading('Who comes to mind?'),'an open one stands');
 const line='Try this: I\u2019m letting go of believing I have to carry it all.';
 ok(E.cqArc('Here\u2019s what I see: you go first. Is it off?',{said:'i go quiet at dinner\nyes'})==='a read before three tellings','no read on one telling');
 ok(!E.cqArc('Here\u2019s what I see: you go first. Is it off?',{said:'i go quiet at dinner\ni did it again at work\nsame with my sister too'}),'three tellings, a read');
+ok(!E.cqArc('A neck turns the head. What are you deciding?',{said:'my neck is stiff'}),'the job of a part is not a place they did not name');
 ok(E.cqArc(line,{hers:[line,line],said:''})==='a third let-go line','no third let-go line');
 ok(!E.cqArc(line,{hers:[line],said:''}),'two is allowed');
 ok(E.cqArc('What would you do instead?',{hers:[line],said:'no',accepted:false}),'no opposite after a no');

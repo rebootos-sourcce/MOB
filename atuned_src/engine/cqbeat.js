@@ -67,7 +67,7 @@ function cqLanded(turns){
  var asked=false, out=null;
  (turns||[]).forEach(function(r){var t=cqBeatFold(r.t);
   if(r.w==='src'){if(/\bhow does (?:it|that) feel\b/.test(t))asked=true; else if(/letting go of believing/.test(t))out=null;}
-  else if(asked){out=!CQ_NOLAND.test(t); asked=false;}});
+  else if(asked){out=!CQ_NOLAND.test(t)||/\b(?:lighter|relief|relieved)\b/.test(t); asked=false;}});
  return out;}
 var CQ_HERO=/\byou(?:'re| are) (?:the |a |an )?(hero|victim|martyr|rescuer|pleaser|perfectionist)\b/;
 function cqArc(line,o){
@@ -84,7 +84,7 @@ function cqArc(line,o){
  var places=x.match(CQ_BODY)||[];
  /* "back" is a place only as theirs or hers: coming back is not one */
  for(var i=0;i<places.length;i++){var p=places[i];
-  if((p==='back'||p==='head'||p==='heart'||p==='hand'||p==='hands')&&!new RegExp('\\b(?:your|the) '+p+'\\b(?! of)').test(x))continue;
+  if((p==='back'||p==='head'||p==='heart'||p==='hand'||p==='hands')&&!new RegExp('\\b(?:'+(p==='head'?'your':'your|the')+') '+p+'\\b(?! of)').test(x))continue;
   if(said.indexOf(p.replace(/s$/,''))<0)return 'a body place they did not name';}
  var w=/\b(?:authentic (?:nature|self)|unconditioned)\b/.exec(x); if(w&&said.indexOf(w[0])<0)return 'her own goal words';
  return '';}

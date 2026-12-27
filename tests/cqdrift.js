@@ -28,6 +28,7 @@ const fine=[
  ['I\u2019m letting go of believing I have to shrink to keep the peace.','yes']];
 fine.forEach(f=>ok(!D.cqDriftSent(f[0],f[1]),'wrongly held ('+D.cqDriftSent(f[0],f[1])+'): '+f[0]));
 ok(D.cqDriftSent('Who put that one there, and what does it give you?','my dog died'),'a deep question on a fresh loss is held');
+ok(D.cqOneQ('I or it? What do you mean?')==='I or it? What do you mean?','a word query is not trimmed into one');
 ok(D.cqOneQ('You said yes. Who was there? What was it for?')==='You said yes. What was it for?','one question, the last one');
 ok(D.cqDriftWhole('Black holes are regions of spacetime where gravity is so strong that nothing, not even light or other radiation, can escape from them once it has crossed the boundary that is called the event horizon.','explain black holes'),'an encyclopedia answer is held');
 ok(!D.cqDriftWhole('Mostly a huge asteroid, about 66 million years ago. I\u2019m built for your story, though. Anything on your mind today?','why did the dinosaurs die out'),'a short fact with a turn stands');

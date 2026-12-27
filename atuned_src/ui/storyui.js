@@ -5133,7 +5133,9 @@ function srcArc(row){
   if(r.w==='src'&&r.q){hers.push(r.q); if(/letting go of believing/i.test(r.q))offered=true;}
   else if(r.w==='me'){said.push(String(r.t||'')); if(offered){if(CQ_YES.test(String(r.t||'').toLowerCase()))yes=true; offered=false;}}});
  var turns=SRC_CHAT.filter(function(r){return r!==row;}).map(function(r){return r.w==='me'?{w:'me',t:r.t}:{w:'src',t:r.q||''};});
- return {hers:hers,said:said.join('\n'),accepted:yes,landed:cqLanded(turns)};}
+ /* saying the line out loud and telling how it felt is a yes too */
+ var landed=cqLanded(turns);
+ return {hers:hers,said:said.join('\n'),accepted:yes||landed===true,landed:landed};}
 /* the yes to her one offer saves the pair; an offer for a pair already banked says so instead (engine/cqbank.js) */
 function srcTurns(row){return SRC_CHAT.filter(function(r){return r!==row&&(r.w==='me'||r.w==='src');}).map(function(r){return r.w==='me'?{w:'me',t:String(r.t||'')}:{w:'src',t:String(r.q||'')};});}
 function srcBank(row,u){

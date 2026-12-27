@@ -30,7 +30,8 @@ var CQ_HARMED=/\b(?:hit|hits|hurt|hurts|shouted at|yelled at|screamed at|abused|
 /* one question a reply: the last one asked stays, the others go */
 function cqOneQ(line){
  var ss=String(line==null?'':line).match(/[^.!?]+[.!?]*["\u201d]?\s*/g)||[], q=ss.filter(function(x){return /\?["\u201d]?\s*$/.test(x);});
- if(q.length<2)return String(line==null?'':line);
+ /* a reply that queries their words is left whole for the older checks, which drop it and ask properly */
+ if(q.length<2||q.some(function(x){return /\bwhat do you mean\b|^\W*\w+,? or \w+\?/i.test(x);}))return String(line==null?'':line);
  var last=q[q.length-1];
  return ss.filter(function(x){return q.indexOf(x)<0||x===last;}).map(function(x){return x.trim();}).join(' ');}
 /* one sentence: '' when it may stand, else why it is cut */
