@@ -1611,7 +1611,7 @@ body:not(.tab-field) #frend{display:none!important}
 #frend.off-character .T-sup,#frend.off-character [data-call=chains],
 #frend.off-archetypes .L-archetypes,#frend.off-domains .L-domains{
  opacity:0;visibility:hidden;pointer-events:none!important;
- transition:opacity var(--t-element) cubic-bezier(.55,.085,.68,.53),visibility 0s linear var(--t-element)}
+ transition:opacity var(--t-element) var(--ease-in),visibility 0s linear var(--t-element)}
 /* A LAYER ARRIVES AND LEAVES, FJ in TASKS.md: "where are my animations?" It
    was display:none, which cannot be animated, so a switch was a cut. Now the
    layer fades out in 220ms on an ease in, a quadratic one, the canvas's own
@@ -1641,7 +1641,7 @@ body:not(.tab-field) #frend{display:none!important}
 #frend .frcq{transform-box:fill-box;transform-origin:center;transform:scale(calc(1 - .55 * var(--frfo,0)))}
 #frend .frcq-bk{opacity:calc(var(--frfo,0) * .86)}
 #frend [data-call],#frend .frnm{opacity:var(--fztx,1);transition:opacity var(--t-micro) var(--ease-out),visibility 0s linear 0s}
-#frend.notext [data-call],#frend.notext .frnm{visibility:hidden;transition:opacity var(--t-micro) cubic-bezier(.55,.085,.68,.53),visibility 0s linear var(--t-micro)}
+#frend.notext [data-call],#frend.notext .frnm{visibility:hidden;transition:opacity var(--t-micro) var(--ease-in),visibility 0s linear var(--t-micro)}
 /* the names a zoom brings in, set level beside their marks in page pixels, so
    eleven pixels is eleven pixels at any zoom and never under the floor */
 .frnm{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -3260,7 +3260,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"
 #insight .ins2 .ins2-tab:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #insight .ins2 .ins2-tab[aria-pressed=true]{background:#1B1714;color:#fff}
 #insight .ins2-hd{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
-#insight .ins2-art{flex:none;width:44px;height:44px;fill:none;stroke:none;animation:ins2Art .52s cubic-bezier(.65,0,.35,1) both}
+#insight .ins2-art{flex:none;width:44px;height:44px;fill:none;stroke:none;animation:ins2Art .52s var(--ease-breath) both}
 #insight .ins2-sign path:first-child{fill:none;stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 @keyframes ins2Art{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 #insight .ins2-kd{display:block;margin:0 0 5px;font-size:13px;font-weight:400;line-height:1;letter-spacing:0;color:#57504A}
@@ -3279,7 +3279,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"
 /* THE HEADSET CALLS, 25 December, owner: "instead of the circles that look like sound waves in the background ... have it animate
    sound waves ... to show this is summoning our attention". Two arcs leave each ear, the near one first, on one slow ease in and
    out, then rest for over half the round. While Listen is on they keep going without the rest. Still for a calm body */
-#rpanel #insharm .ihz-w{fill:none;stroke:var(--hzm,currentColor)!important;stroke-width:1.7;stroke-linecap:round;opacity:.28;transform-box:view-box;transform-origin:16px 12px;animation:ihzCall 4.2s cubic-bezier(.65,0,.35,1) infinite}
+#rpanel #insharm .ihz-w{fill:none;stroke:var(--hzm,currentColor)!important;stroke-width:1.7;stroke-linecap:round;opacity:.28;transform-box:view-box;transform-origin:16px 12px;animation:ihzCall 4.2s var(--ease-breath) infinite}
 #rpanel #insharm .ihz-w2{animation-delay:.22s}
 #rpanel #insharm .ihz-h{fill:none;stroke:currentColor!important;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #rpanel #insharm .ihz-e{fill:currentColor!important}
@@ -3996,7 +3996,7 @@ body.rm .ins-dot i,body.rm .ins-pb{transition:none}
 .cn-b{background:transparent;border:1px solid var(--edge);color:var(--mid);
  border-radius:var(--r-xs);padding:7px 13px;font-family:var(--sans);font-size:12.5px;
  cursor:pointer;min-height:var(--tap);display:inline-flex;align-items:center;
- transition:background .12s cubic-bezier(.22,1,.36,1), color var(--t-micro) var(--ease-out), border-color var(--t-micro) var(--ease-out)}
+ transition:background .12s var(--ease-out), color var(--t-micro) var(--ease-out), border-color var(--t-micro) var(--ease-out)}
 .cn-b:hover{background:var(--panel-2);color:var(--ink)}
 .cn-b.on{border-color:var(--accent);color:var(--accent);font-weight:500}
 
@@ -8580,7 +8580,7 @@ body.snow .rel{background:rgba(238,241,242,.82)}
    true widths, three equal keys under it, the same space above and below */
 .fmla{width:100%;max-width:440px;margin:20px auto}
 .fmla-t{display:flex;height:12px;overflow:hidden;border-radius:6px;box-shadow:inset 0 0 0 1px var(--edge-2)}
-.fmla-s{display:block;flex:none;height:100%;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.fmla-s{display:block;flex:none;height:100%;transition:width .9s var(--ease-move)}
 .fmla-through{background:var(--good)}.fmla-held{background:var(--sacral)}.fmla-unbuilt{background:transparent}
 .fmla-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .fmla-p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;border-radius:var(--r-s);cursor:help}
@@ -10604,7 +10604,7 @@ body.snow .obx-sr{stroke-opacity:.72}
 .ob-loop-d{fill:var(--sunk);stroke:var(--accent);stroke-width:1.4;stroke-opacity:.7}
 .ob-loop-g{fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linecap:round;
  stroke-linejoin:round}
-.ob-loop-n{opacity:0;animation:obLoopIn .42s cubic-bezier(.22,1,.36,1) both}
+.ob-loop-n{opacity:0;animation:obLoopIn .42s var(--ease-out) both}
 @keyframes obLoopIn{0%{opacity:0}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ob-loop-n{animation:none;opacity:1}}
 .ob-loopr{list-style:none;margin:0;padding:0;display:grid;
@@ -10698,7 +10698,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    shrinking while the body held still, which is a camera pulling back from
    a figure that is supposed to be arriving. Now every depth comes forward
    and the nearer moves more: far 2 per cent, the ring 4, the body 6. */
-.obx-in-arrive .obx-far{animation:obxBloom 1.6s cubic-bezier(.22,1,.36,1) both}
+.obx-in-arrive .obx-far{animation:obxBloom 1.6s var(--ease-out) both}
 @keyframes obxBloom{from{opacity:0;scale:.98}to{opacity:1;scale:1}}
 /* the edges fall away, so the eye starts where the body is */
 .obx-vig{inset:0;z-index:0;
@@ -10722,15 +10722,15 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 /* the arrival: the addresses come in clockwise from twelve, five
    milliseconds apart, so the ring is one sweep and not a scatter (the boot's
    throw runs three apart over the same 112); then the gold closes round them */
-.obx-in-arrive .obx-tk{animation:obxTick .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.3s + var(--s) * 5ms)}
+.obx-in-arrive .obx-tk{animation:obxTick .5s var(--ease-out) both;animation-delay:calc(.3s + var(--s) * 5ms)}
 @keyframes obxTick{from{opacity:0}to{opacity:.52}}
 /* and the ring winds into place while they arrive: the boot's own drift,
    bxDrift, -24 degrees to rest, on the child so the pose's eighth of a turn
    per step, on the parent, is never touched. The progress the ring carries
    is its parent's rotation, and that does not move here. */
-.obx-in-arrive .obx-ringsv{animation:obxWind 1.8s cubic-bezier(.22,1,.36,1) .1s backwards}
+.obx-in-arrive .obx-ringsv{animation:obxWind 1.8s var(--ease-out) .1s backwards}
 @keyframes obxWind{from{rotate:-24deg;scale:.96}to{rotate:0deg;scale:1}}
-.obx-in-arrive .obx-halo{animation:obxHalo .96s cubic-bezier(.45,0,.15,1) .86s both}
+.obx-in-arrive .obx-halo{animation:obxHalo .96s var(--ease-breath) .86s both}
 @keyframes obxHalo{0%{opacity:0;stroke-dasharray:0 100}6%{opacity:.42}100%{opacity:.42;stroke-dasharray:100 100}}
 /* ---- near: the body ---- */
 .obx-near{left:0;top:0;z-index:2;width:calc(var(--fh) * 68 / 102);height:var(--fh);
@@ -10740,7 +10740,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 /* the body's own part of the push in: from 94 per cent of its pose. Only a
    from, so it lands on whatever the pose says without this rule knowing it,
    and backwards and not both, so nothing holds the pose once it has landed */
-.obx-in-arrive .obx-near{animation:obxPush 1.6s cubic-bezier(.22,1,.36,1) backwards}
+.obx-in-arrive .obx-near{animation:obxPush 1.6s var(--ease-out) backwards}
 @keyframes obxPush{from{scale:calc(var(--fs) * .94)}}
 /* THE BREATH, round QI. The whole figure, names and lights with it, so
    nothing it carries slides off its seat. Wider more than taller, because a
@@ -10786,14 +10786,14 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    gradient, same width, so the swap is not a thing anyone can see. */
 .obx-draw{display:none;fill:none;stroke:url(#obxSkS);stroke-width:1.66}
 .obx-in-arrive .obx-draw{display:inline;
- animation:obxOutline 1s cubic-bezier(.45,0,.15,1) .6s backwards,obxPenOff 1ms 1.6s forwards}
+ animation:obxOutline 1s var(--ease-breath) .6s backwards,obxPenOff 1ms 1.6s forwards}
 @keyframes obxOutline{from{stroke-dasharray:0 100 0}to{stroke-dasharray:50 0 50}}
 @keyframes obxPenOff{to{opacity:0}}
 .obx-in-arrive .obx-skin{animation:obxRimOff 1ms 1.6s backwards,
- obxFill .7s cubic-bezier(.22,1,.36,1) 1.15s backwards}
+ obxFill .7s var(--ease-out) 1.15s backwards}
 @keyframes obxRimOff{from{stroke-opacity:0}to{stroke-opacity:0}}
 @keyframes obxFill{from{fill-opacity:0}to{fill-opacity:1}}
-.obx-in-arrive .obx-ax{animation:obxAx .6s cubic-bezier(.45,0,.55,1) .12s backwards}
+.obx-in-arrive .obx-ax{animation:obxAx .6s var(--ease-breath) .12s backwards}
 @keyframes obxAx{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 /* THE PULSE, the wheel's thread pulse carried onto the spine: a thin line of
    ink with its tail below it, climbing from the root seat to the crown seat
@@ -10816,8 +10816,8 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 /* THE STEP'S PULSE: the same line, once, quick, in the direction of the
    step. 560ms, inside the body's own 640 move, from 60ms so it reads as a
    consequence of the press and not as the press. */
-.obx[data-dir=fwd] .obx-surge.go{animation:obxSurgeUp .56s cubic-bezier(.45,0,.55,1) 60ms both,obxSurgeOp .56s 60ms both}
-.obx[data-dir=back] .obx-surge.go{animation:obxSurgeDn .56s cubic-bezier(.45,0,.55,1) 60ms both,obxSurgeOp .56s 60ms both}
+.obx[data-dir=fwd] .obx-surge.go{animation:obxSurgeUp .56s var(--ease-breath) 60ms both,obxSurgeOp .56s 60ms both}
+.obx[data-dir=back] .obx-surge.go{animation:obxSurgeDn .56s var(--ease-breath) 60ms both,obxSurgeOp .56s 60ms both}
 @keyframes obxSurgeUp{from{translate:0 -50%}to{translate:0 calc(-50% - var(--fh) * var(--cl))}}
 @keyframes obxSurgeDn{from{translate:0 calc(-50% - var(--fh) * var(--cl))}to{translate:0 -50%}}
 @keyframes obxSurgeOp{
@@ -10885,7 +10885,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .obx-wave{position:absolute;width:calc(var(--fh) * .07);height:calc(var(--fh) * .07);
  left:calc(var(--fh) * -.035);top:calc(var(--fh) * -.035);border-radius:50%;
  border:1.5px solid var(--c);opacity:0}
-.obx-glow.on.ign .obx-wave{animation:obxWave .96s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--ig,0ms)}
+.obx-glow.on.ign .obx-wave{animation:obxWave .96s var(--ease-out) both;animation-delay:var(--ig,0ms)}
 @keyframes obxWave{0%{opacity:.85;scale:.3}100%{opacity:0;scale:3.2}}
 /* THE NAMES, in pixels at every size. Shown where the step is about the
    seats, and otherwise only beside a seat that carries a reading. The
@@ -10926,7 +10926,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    from: measured, the seven names went from 1 to 0 in one frame on Arrive to
    Ask. Backwards holds only the hidden start through the delay; the end is
    the base rule's own 1, which the fade then has to leave from. */
-.obx-in-arrive .obx-fn{animation:obxName .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(1.05s + var(--i) * 60ms)}
+.obx-in-arrive .obx-fn{animation:obxName .5s var(--ease-out) backwards;animation-delay:calc(1.05s + var(--i) * 60ms)}
 /* THE NAMES COME IN AFTER THE BODY HAS LANDED, on the step that is about the
    body. Measured at 390 on Feel to Body: the names began their fade at 0ms
    while the body was still the half scale emblem, so for the first 160ms
@@ -11131,12 +11131,12 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    --dy carries the sign. The headline rises out of its own line a word at a
    time. Only a change of step adds .obx-enter: a redraw on the same step,
    an answer on the mirror, does not move a thing. ---- */
-.obx-enter .obx-in>*{animation:obxRise .44s cubic-bezier(.22,1,.36,1) both;
+.obx-enter .obx-in>*{animation:obxRise .44s var(--ease-out) both;
  animation-delay:calc(var(--d0) + var(--si,0) * 70ms)}
 .obx-enter .obx-in>.ob-h,.obx-enter .obx-in>.ob-seats{animation:none}
-.obx-enter .ob-h .obx-w{animation:obxWord .56s cubic-bezier(.22,1,.36,1) both;
+.obx-enter .ob-h .obx-w{animation:obxWord .56s var(--ease-out) both;
  animation-delay:calc(var(--d0) + 60ms + var(--wi,0) * 45ms)}
-.obx-enter .ob-seats>.ob-seat{animation:obxRise .4s cubic-bezier(.22,1,.36,1) both;
+.obx-enter .ob-seats>.ob-seat{animation:obxRise .4s var(--ease-out) both;
  animation-delay:calc(var(--d0) + var(--si,0) * 70ms + var(--ci,0) * 28ms)}
 @keyframes obxRise{from{opacity:0;translate:0 calc(var(--dy) * 26px)}to{opacity:1;translate:0 0}}
 @keyframes obxWord{from{translate:0 calc(var(--dy) * 112%)}to{translate:0 0}}
@@ -11263,7 +11263,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .obx .ob-g b{font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--dim)}
 .obx .ob-g span{font-size:1em;line-height:1.5;color:var(--ink);max-width:46ch}
 .obx-enter .obx-in>.ob-grid{animation:none}
-.obx-enter .ob-grid>.ob-g{animation:obxRise .44s cubic-bezier(.22,1,.36,1) both;
+.obx-enter .ob-grid>.ob-g{animation:obxRise .44s var(--ease-out) both;
  animation-delay:calc(var(--d0) + var(--si,0) * 70ms + var(--ci,0) * 80ms)}
 @media(max-width:899px){
  .obx .ob-grid{margin:18px 0 14px}
@@ -12303,24 +12303,24 @@ body.rail2 .rbar .rb-row,body.rail2 .rbar::before{pointer-events:none}
 .sx:focus{outline:none}
 .sx-col{display:flex;flex-direction:column;align-items:center;gap:22px;width:min(560px,100%);margin:auto}
 .sx-face{position:relative;width:min(86vw,420px,52vh);aspect-ratio:1;flex:0 0 auto;
- animation:sxIn 600ms cubic-bezier(.22,1,.36,1) both}
+ animation:sxIn 600ms var(--ease-out) both}
 .sx-face canvas{position:absolute;inset:0;width:100%;height:100%}
 @keyframes sxIn{from{scale:.94;opacity:0}to{scale:1;opacity:1}}
 .sx-text{display:grid;justify-items:center;gap:16px;width:100%;text-align:center}
 .sx-slot{display:grid;width:100%}
 .sx-slot>*{grid-area:1/1;margin:0}
 .sx-l1,.sx-ex,.sx-row,.sx-go{opacity:0;translate:0 8px;
- transition:opacity 220ms cubic-bezier(.22,1,.36,1),translate 220ms cubic-bezier(.22,1,.36,1)}
+ transition:opacity 220ms var(--ease-out),translate 220ms var(--ease-out)}
 .sx-l1{align-self:center;font-size:17px;line-height:1.45;color:rgba(239,237,232,.92)}
 .sx-l1.on,.sx-ex.on,.sx-row.on,.sx-go.on{opacity:1;translate:0 0}
-.sx-l1.off{opacity:0;translate:0 0;transition:opacity 180ms cubic-bezier(.4,0,1,1)}
+.sx-l1.off{opacity:0;translate:0 0;transition:opacity 180ms var(--ease-in)}
 .sx-eb{margin:0 0 6px;font-size:12px;color:rgba(239,237,232,.55)}
 .sx-s{margin:0;font-size:17px;line-height:1.5;color:rgba(239,237,232,.92)}
-.sx-w{opacity:0;transition:opacity 160ms cubic-bezier(.22,1,.36,1)}
+.sx-w{opacity:0;transition:opacity 160ms var(--ease-out)}
 .sx-w.on{opacity:1}
 .sx-u{position:relative;white-space:nowrap}
 .sx-u::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:1.5px;background:var(--sc);
- scale:0 1;transform-origin:left center;transition:scale 150ms cubic-bezier(.22,1,.36,1)}
+ scale:0 1;transform-origin:left center;transition:scale 150ms var(--ease-out)}
 .sx-u.on::after{scale:1 1}
 .sx-rows{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .sx-row{font-size:14px;color:rgba(239,237,232,.72);display:flex;align-items:center;justify-content:center;gap:10px}
@@ -12329,10 +12329,10 @@ body.rail2 .rbar .rb-row,body.rail2 .rbar::before{pointer-events:none}
 .sx-go{translate:0 6px;min-height:54px}
 .sx-go .btn{visibility:hidden}
 .sx-go.on .btn{visibility:visible}
-.sx.sx-out .sx-col{scale:.96;opacity:0;transition:scale 260ms cubic-bezier(.4,0,1,1),opacity 260ms cubic-bezier(.4,0,1,1)}
+.sx.sx-out .sx-col{scale:.96;opacity:0;transition:scale 260ms var(--ease-in),opacity 260ms var(--ease-in)}
 /* the ground holds until the first card is under it, 120ms into the exit,
    and only then thins, so the Journal behind both never shows between them */
-.sx.sx-out{background-color:rgba(6,6,10,0);transition:background-color 140ms cubic-bezier(.4,0,1,1) 120ms}
+.sx.sx-out{background-color:rgba(6,6,10,0);transition:background-color 140ms var(--ease-in) 120ms}
 
 /* STILL, the end frame and nothing on the way to it. Set by the script from
    rbStill (ui/component.js), which also answers the person's own quiet
@@ -13002,7 +13002,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
    the negative margins hold the pitch, so the drawing is where it was and only the part a finger can land on grows */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ins-dot{flex:0 0 44px;width:44px;height:44px;margin:-8px -7px;min-width:0;border-radius:22px;color:inherit}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ins-dot i{position:relative;z-index:1;box-sizing:border-box;width:8px!important;height:8px!important;border:1.5px solid #B9C3C9!important;border-radius:50%!important;background:#EEF1F2;transform:none!important;
- transition:width 320ms cubic-bezier(.22,1,.36,1),background-color 320ms cubic-bezier(.22,1,.36,1)}
+ transition:width 320ms var(--ease-out),background-color 320ms var(--ease-out)}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ins-dot:hover i{border-color:#8F8881!important}
 /* the dots are joined by a hairline from one centre to the next, behind the open rings */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ins-dot+.ins-dot::before{content:"";position:absolute;left:-8px;right:50%;top:50%;height:1px;background:#B9C3C9}
@@ -14100,7 +14100,7 @@ html body.tab-energy #bmov .fb-grp{grid-template-columns:repeat(3,minmax(0,1fr))
 html body.tab-energy :is(#bmview,#bmov) .fb-b{flex:none;width:auto;min-width:0;max-width:none;height:var(--bmt);min-height:0;
  padding:6px 3px;gap:calc(5px * var(--tk));justify-content:center;border:0;border-radius:12px;background:#FFFFFF;
  box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;
- transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1),color 160ms cubic-bezier(.4,0,.2,1)}
+ transition:background-color 160ms var(--ease-move),box-shadow 160ms var(--ease-move),color 160ms var(--ease-move)}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.30)}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:active{transform:none}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
@@ -14146,7 +14146,7 @@ html body.tab-energy #bmregs .bm-ph{justify-content:flex-start;gap:6px;min-heigh
 html body.tab-energy #bmregs .bm-pl{align-self:end;padding:0 0 1px 1px;font-size:calc(11px * var(--tk));line-height:calc(14px * var(--tk));font-weight:600;
  letter-spacing:.04em;color:#6F675F}
 html body.tab-energy #bmregs .bm-pt{flex-direction:row;gap:0;padding:0 1px;border:0;border-radius:10px;background:#FFFFFF;width:auto;height:auto;min-width:0;min-height:0;
- box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1)}
+ box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:#1B1714;transition:background-color 160ms var(--ease-move),box-shadow 160ms var(--ease-move)}
 html body.tab-energy #bmregs .bm-pt svg{display:none!important}
 /* under 1700 the two panels stand one above the other, each the rail's full width, so a word keeps its room (Sacrum clipped three across at 1440); the rail scrolls there as it always has */
 @media (max-width:1699px){html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:18px}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(var(--bm-mr,2),minmax(44px,auto)) auto repeat(var(--bm-sr,10),minmax(44px,auto))}html body.tab-energy #bmregs .bm-pv+.bm-pv::before{display:none}}
@@ -14194,9 +14194,9 @@ html body.tab-energy #bmov .bm-ovrow .fb-gl svg,html body.tab-energy #bmov .bm-o
  width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
 html body.tab-energy #bmov .bm-ovrow .fb-nm{flex:1 1 auto;min-width:0;text-align:left;text-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
  font-size:calc(13.5px * var(--tk));line-height:calc(16px * var(--tk));padding:0;height:auto}
-html body.tab-energy #bmov .bm-sw{flex:none;position:relative;width:28px;height:16px;border-radius:9px;background:#E3E7EA;transition:background-color 160ms cubic-bezier(.4,0,.2,1)}
+html body.tab-energy #bmov .bm-sw{flex:none;position:relative;width:28px;height:16px;border-radius:9px;background:#E3E7EA;transition:background-color 160ms var(--ease-move)}
 html body.tab-energy #bmov .bm-sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#FFFFFF;
- box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left 160ms cubic-bezier(.4,0,.2,1)}
+ box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left 160ms var(--ease-move)}
 html body.tab-energy #bmov .bm-ovrow.on .bm-sw{background:#16181D}
 html body.tab-energy #bmov .bm-ovrow.on .bm-sw::after{left:14px}
 /* the 34 high row is the desk's; on a touch width it keeps the 44 tap floor */
@@ -14221,7 +14221,7 @@ html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:ho
 /* the well */
 html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;height:44px;border:0;border-radius:999px;background:#FFFFFF;color:#1B1714;
  display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;
- touch-action:manipulation;transition:background-color 160ms cubic-bezier(.4,0,.2,1),opacity 160ms cubic-bezier(.4,0,.2,1)}
+ touch-action:manipulation;transition:background-color 160ms var(--ease-move),opacity 160ms var(--ease-move)}
 html body.tab-energy .pm-well .bm-ctl svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk));fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html body.tab-energy .pm-well .bm-ctl:hover{background:var(--panel)}
 html body.tab-energy .pm-well .bm-ctl:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
@@ -14315,7 +14315,7 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 .j3-kill:hover,.j3-kill:focus-visible{color:#D14743;background:#FFFFFF;outline:none}
 .j3-meta{display:flex;flex-wrap:wrap;gap:4px;padding:5px 4px 0 6px}
 .j3-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);font-size:12px;line-height:16px;font-weight:500;color:#57504A}
-.j3-cap.new .j3-chip{animation:j3in .8s cubic-bezier(.65,0,.35,1) both}
+.j3-cap.new .j3-chip{animation:j3in .8s var(--ease-breath) both}
 .j3-cap.new .j3-tag{animation:j3tag .3s var(--ease-move) .6s both}
 .j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 @keyframes j3in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
@@ -14420,7 +14420,7 @@ body #stleft .st-pl.j3t{position:relative;display:flex;align-items:center;justif
 body #stleft .st-pl.j3t::before,body #stleft .st-pl.j3t::after{display:none}
 body #stleft .st-pl-row .st-pl.j3t:hover{background:none}
 body #stleft .st-pl.j3t .ico{position:relative;flex:none}
-body #stleft .st-pl.j3t .ico svg{display:block;width:20px;height:20px;fill:initial;stroke:none;opacity:1;overflow:visible;transform:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+body #stleft .st-pl.j3t .ico svg{display:block;width:20px;height:20px;fill:initial;stroke:none;opacity:1;overflow:visible;transform:none;transition:transform .25s var(--ease-land)}
 body #stleft .st-pl.j3t:hover .ico svg{transform:translateY(-1px) scale(1.06)}
 body #stleft .st-pl.j3t.lit{color:#1B1714}
 body #stleft .st-pl.j3t.dim{color:#A49B92}

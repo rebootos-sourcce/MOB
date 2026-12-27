@@ -2,7 +2,7 @@
   "about": [
     "pressfeel 34 to 44, 27 December: clip, words, buttons and circle within 1px of the page center, same space above and below, at 1440, 1280x720 and 390. Read off a green local run.",
     "pressfeel 32 to 34, 27 December: an example clip stands alone, centered and full size, at 1440 and 390. Read off a green local run.",
-    "New 27 December: motion 76, tests/motion.js, page changes hand over (push two), figures and bars move on a change, the page pop-up card moves in and out, a bead starts from rest and Quiet is still (owner). Red on the build before. Read off a green local run.",
+    "New 27 December: motion 78, tests/motion.js, no token curve typed by hand (push three), page changes hand over (push two), figures and bars move on a change, the page pop-up card moves in and out, a bead starts from rest and Quiet is still (owner). Red on the build before. Read off a green local run.",
     "pressfeel 26 to 32, 27 December: the quiz circle holds one place on every question, clip and the ending at 1440 and 390. Red on the quiz before. Read off a green local run.",
     "New 27 December: pressfeel 26, tests/pressfeel.js, a press answers on every kind of button and a redraw is not an arrival (owner, ease in and ease out). Red 13 on the build before. Read off a green local run.",
     "New 27 December: meditation 176, tests/meditation.js, Meditative journeys under Play (owner). Read off a green local run; trunk has no such page.",
@@ -688,7 +688,7 @@
     "fieldnight": 78,
     "frontpage": 221,
     "meditation": 214,
-    "motion": 76,
+    "motion": 78,
     "affirm": 74,
     "exampleprofiles": 334,
     "psychepanel": 65,

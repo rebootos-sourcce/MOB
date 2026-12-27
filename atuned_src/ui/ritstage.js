@@ -382,11 +382,11 @@ function ritStageCss(){
   '.rv-hc .btn{flex:0 0 auto}',
   /* arrival: the readings draw in once, when the page is arrived at. Only
      strokes move, never text, so nothing a person reads is ever half there */
-  '.rv-arrive .rv-cy-a{animation:rvDraw .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.15s + var(--i,0) * 70ms)}',
-  '.rv-arrive .rv-cy.rv-cur .rv-cy-a{animation:rvDraw .9s cubic-bezier(.22,1,.36,1) both,rvGlow var(--t-breath) var(--ease-breath) 1.2s infinite alternate}',
+  '.rv-arrive .rv-cy-a{animation:rvDraw .9s var(--ease-out) both;animation-delay:calc(.15s + var(--i,0) * 70ms)}',
+  '.rv-arrive .rv-cy.rv-cur .rv-cy-a{animation:rvDraw .9s var(--ease-out) both,rvGlow var(--t-breath) var(--ease-breath) 1.2s infinite alternate}',
   '@keyframes rvDraw{from{stroke-dasharray:0 1}to{stroke-dasharray:1 0}}',
-  '.rv-arrive .rv-sbt i{animation:rvGrow .8s cubic-bezier(.22,1,.36,1) both}',
-  '.rv-arrive .rv-wkb i{animation:rvRise .8s cubic-bezier(.22,1,.36,1) both}',
+  '.rv-arrive .rv-sbt i{animation:rvGrow .8s var(--ease-out) both}',
+  '.rv-arrive .rv-wkb i{animation:rvRise .8s var(--ease-out) both}',
   '@keyframes rvGrow{from{transform:scaleX(0)}} @keyframes rvRise{from{transform:scaleY(0)}}',
   '.rv-sbt i{transform-origin:left center} .rv-wkb i{transform-origin:bottom center}',
   /* ---- ROUND QS: symbol first, the tell on the press ---- */
@@ -491,11 +491,11 @@ function ritStageCss(){
      cube, a beat later and with more overshoot, because they are the news.
      Under reduced motion shell/head.html stills every animation and the end
      state is what is drawn. */
-  '.rv-arrive .rv-cb{animation:rvCube .24s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i,0) * 32ms)}',
+  '.rv-arrive .rv-cb{animation:rvCube .24s var(--ease-land) both;animation-delay:calc(var(--i,0) * 32ms)}',
   '@keyframes rvCube{from{opacity:0;transform:translateY(6px) scale(.72)}}',
-  '.rv-arrive .rv-cbm{animation:rvPin .32s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i,0) * 32ms + 260ms + var(--k,0) * 80ms)}',
+  '.rv-arrive .rv-cbm{animation:rvPin .32s var(--ease-land) both;animation-delay:calc(var(--i,0) * 32ms + 260ms + var(--k,0) * 80ms)}',
   '@keyframes rvPin{from{opacity:0;transform:scale(.2)}}',
-  '.rv-arrive .rv-avs{animation:rvCube .26s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(120ms + var(--i,0) * 70ms)}'
+  '.rv-arrive .rv-avs{animation:rvCube .26s var(--ease-out) both;animation-delay:calc(120ms + var(--i,0) * 70ms)}'
   /* NO REDUCED MOTION RULE HERE, and that is on purpose: shell/head.html
      already stills every animation in the product under
      prefers-reduced-motion, '*{animation:none!important}'. A second rule
