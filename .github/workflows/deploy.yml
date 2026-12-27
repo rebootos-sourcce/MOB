@@ -1673,6 +1673,8 @@ jobs:
           # exact file.
           cp atuned-slim.html deploy/atuned.html
           cp funnel/dist/atuned-funnel.html deploy/index.html
+          # 27 December, his ruling: atuned.world opens on the seven story funnel. The old front page stays at /atuned-funnel.
+          sed -E -e 's#(src|poster)="([a-z0-9_-]+\.(webp|mp4))"#\1="show/\2"#g' -e 's#<meta name="(robots|claude:search)"[^>]*>##g' funnel/dist/show/funnel.html > deploy/index.html
       # THE STATUS PAGE, atuned.world/status, 12 December. It replaces the
       # retired claude.ai board as the owner's bookmark: drawn here from
       # boards/status.json by tools/status-page.js, so it is published by the
