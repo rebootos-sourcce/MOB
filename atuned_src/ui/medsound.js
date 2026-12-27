@@ -353,7 +353,7 @@ function medStart(spec,len){
  var ac=sfxCtx();
  if(!ac){status('This browser would not open sound, so nothing is playing.','fail');return false;}
  if(typeof MEDT!=='undefined')medAttStop();
- medClaim(); medStop(true);
+ medClaim(); medStop(true); if(typeof medAudioShut==='function')medAudioShut();
  MEDP.ac=ac; MEDP.spec=spec; MEDP.plan=medPlan(spec,len,medOrderNow());
  MEDP.on=true; MEDP.paused=false; MEDP.pos=0; MEDP.ch=-1;
  sndLook().then(function(on){if(on)medRebuild();});

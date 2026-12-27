@@ -201,7 +201,8 @@ var UNPACK_BASE={
  'cq release':'Ask SeaQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask SeaQ for today\'s ritual, by typing or by saying it.',
 'voice could not play':'Talking by voice did not work just now, so tap to try again or use the keyboard.',
-'cq thread':'Ask SeaQ where the two of you left off, by typing or by saying it.',
+'cq audio':'Ask SeaQ for something to listen to.',
+ 'cq thread':'Ask SeaQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
  'signal test':'The signal test is thinking yes, then no, and feeling what each one does in your body.',
