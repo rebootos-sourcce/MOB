@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7630 8bfae191 2026-12-27 07:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7636 068e2bd2 2026-12-27 07:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -56101,6 +56101,15 @@ function srcShiftAsk(t){
  var s=String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").trim(); if(/^["\u201c]/.test(s))return false;
  s=(s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim();
  return SRC_SHIFT_ASK.test(s)||SRC_SHIFT_WANT.test(s);}
+var SRC_TO_HER=/^(?: (?:ok|okay|please|just|can you|could you|will you|would you|can we|could we|shall we|lets|let us|let s|i want to|i wanna|i d like to|i would like to|i just want to|i need to|i have to|i just need to|no|nah|yes|yeah|well|so|um|uh|hey|oh|ugh|honestly|actually|look|alright|all right|now|and|but|then|cq|seaq|dude|man|i said|i mean|you can|you should|you need to|we can|we should|thats|that is|that s|im done|i am done|enough|stop|i|we|really|kind of|you know|i think|maybe|first))* $/;
+var SRC_TO_HER_AFTER=/^(?: (?:now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
+function srcToHer(raw,nm,at,phrase){
+ var s=nm.s, pos=nm.map[at+1], seg=raw.slice(0,pos).split(/[.!?;\n,]/).pop(), before=' '+normMap(seg).s.trim()+' ';
+ var rest=raw.slice(pos).split(/[.!?;\n,]/)[0], after=normMap(rest).s.trim();
+ after=' '+after.slice(Math.min(after.length,phrase.length)).trim()+' ';
+ var fix=function(x){return x.replace(/\s+/g,' ');};
+ if(!SRC_TO_HER.test(fix(before))&&fix(before)!==' ')return false;
+ return fix(after)===' '||SRC_TO_HER_AFTER.test(fix(after));}
 function srcIntent(turn){
  if(srcShiftAsk(turn))return {intent:'shift',cue:'new thread'};
  var raw=String(turn||''), nm=normMap(raw), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
@@ -56159,6 +56168,10 @@ function srcIntent(turn){
    while(at>=0&&(clause(at).reported||srcPeerReportedAfter(raw,nm,at,list[j])||(k==='shift'&&srcPeerDeclinesShift(s,at,clause(at).floor))))at=s.indexOf(c,at+1);
    if(at<0)continue;
    if(SRC_INTENT_MAXW[list[j]]&&clause(at).words>SRC_INTENT_MAXW[list[j]])continue;
+   /* TOLD, NOT ASKED, 27 December: "I guess I am scared she will stop talking to me" was read as an order to stop,
+      shown "Sure, let's move on." and never answered. Stop, move on, drop it and their kind are a request only when
+      nothing stands before them but what leads into asking her, and nothing follows but the same */
+   if((k==='move_on'||k==='vent')&&!srcToHer(raw,nm,at,list[j]))continue;
    /* the phrases that carry their own no are read as said; the others are
       set aside when a no stands before them, except clarify's, above */
    if(k!=='clarify'&&!/^(dont|do not)/.test(list[j])&&srcNegated(s,at+1,clause(at).floor))continue;
@@ -73149,6 +73162,30 @@ var LUC_AT_CQ=/^(?:because |and |so |well )*(?:(?:you should|shouldn't you|aren'
    is what goes back to him. */
 var LUC_AGAIN=/^i (?:just |already )?(?:said|told you)(?: that)? i (?:(felt|feel|was feeling|am feeling)|was|am|'m)(?: so| really| very| just| pretty)? ([a-z']+)(?:,? (?:dude|man|bro|cq|again|already|okay|ok))*$/;
 var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask me|ask|can you ask(?: me)?|can i (?:have|get)|do you have|got|let's have) (?:for )?(?:a |an |some |something |one )?)?(?:much |way |even )?(?:(?:deeper|better|harder) questions?|(?:something )?deeper)(?: (?:from you|than that|than this|please|now|about (?:that|this|it)))*$|^(?:(?:can|could) (?:you|we) |let's |i (?:want|need) to |let us )?(?:(?:go|dig|get|look) (?:a (?:little |bit )+)?(?:deeper|further|into (?:it|that|this))|dig (?:right )?in)(?: (?:on|into|with) (?:that|this|it))?(?: (?:please|now|than that))*$/;
+/* WORDS AIMED AT HER, OR AT THE PEOPLE WHO BUILD HER, ARE NEVER THE STORY, 27 December, the owner's talk: "Why are we
+   talking about this? We should be talking about my story." went out as a question with a topic, and an old complaint
+   came back as if it were his life. One sentence at a time; words reported of somebody else are a story. */
+var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
+/* she is asked to pick what to talk about */
+var LUC_THREAD=/^(?:(?:please|just|okay|ok|so|well|then|now),? )*(?:ask me (?:a |about a |about )?(?:thread|something|anything|one thing|a thing)|(?:give|pull|pick|throw) me a thread|(?:give|ask) me (?:a )?(?:question )?(?:from (?:my )?(?:record|story)))\b[^?]*\??$/;
+function lucAimedOne(x){
+ var c=lucNorm(x).trim().replace(/[.!]+$/,'');
+ if(!c||/\b(?:said|told|asked|yelled|texted) (?:him|her|them|me)\b|\b(?:he|she|they|mum|mom|dad) (?:said|says|told|asked)\b/.test(c))return false;
+ return LUC_AIM.test(c)||LUC_THREAD.test(c);}
+function lucSentences(t){return String(t==null?'':t).match(/[^.!?\n]+[.!?]*|\n/g)||[];}
+/* true when nothing they said here is theirs: all of it was aimed at her. A short question made of her own last words
+   ("Note-taking request?", "Beers?") is about her line, not about them */
+function lucAimed(t,prev){
+ var x=String(t||'').trim();
+ if(prev&&/\?$/.test(x)&&x.split(/\s+/).length<=4){
+  var ws=lucCore(x), pw=lucCore(prev); if(ws.length&&ws.every(function(w){return pw.indexOf(w)>=0;}))return true;}
+ return lucSentences(x).some(function(s){return lucAimedOne(s);});}
+function lucWantsThread(t){return lucSentences(t).some(function(s){return LUC_THREAD.test(lucNorm(s).trim().replace(/[.!]+$/,''));});}
+/* their words with what was aimed at her left out, on the way to anything that is kept, sent or named. A sentence
+   the safety read stops is never dropped */
+function lucStory(t){
+ var all=lucSentences(t), keep=all.filter(function(s){return s==='\n'||!lucAimedOne(s)||(typeof srcSafe==='function'&&srcSafe(s));});
+ return keep.length===all.length?String(t==null?'':t):keep.join('').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();}
 /* prev is CQ's line before this turn, when there is one: "I didn't say I was
    tired" is a correction when CQ just said tired, and a story when it did not */
 function lucRead(text,prev){
@@ -73183,6 +73220,7 @@ function lucRead(text,prev){
   if(/^you (?:got|heard|have) (?:that|it|me|my words?) (?:all )?wrong\b|^you misheard\b/.test(c)){out.act='correct'; return;}
   if(LUC_HOW.test(c)){out.how=true; if(!out.act)out.act='complain'; return;}
   if(LUC_COMPLAIN.test(c)){if(!out.act)out.act='complain'; return;}
+  if(lucAimedOne(c)){if(!out.act)out.act='complain'; return;}
   if(LUC_DEEP.test(c))out.deep=true;});
  var fs=lucFeel(text), no={}; fs.forEach(function(x){if(x.no||out.denied.indexOf(x.w)>=0)no[x.f]=1;});
  out.off=no; out.feel=fs.filter(function(x){return x.self&&!no[x.f];}); out.all=fs;
@@ -73544,18 +73582,22 @@ function cqNames(reply,turn){
  return cqStems(reply).some(function(w){return mine.indexOf(w)>=0;});}
 var CQS_LEAD=/^(?:(?:and|but|so|well|yeah|yes|no|okay|ok|oh|um+|uh+|er|erm|anyway|anyways|then|also|today|yesterday|tonight|this morning|last night|i mean|you know|i guess|like|basically|honestly|actually|and then|plus|see|look|listen|man|god)\b[ ,]*)+/i;
 var CQS_PAST=/\b(?:was|were|did|had|got|went|said|told|took|left|made|gave|came|felt|saw|put|sat|shut|ran|spoke|broke|forgot|lost|found|kept|sent|met|woke|ate|drove|held|quit|began|heard|yelled|[a-z]{2,}[^e\s]ed)\b/i;
-function cqSubject(text){
+function cqSubject(text){return typeof lucStory==='function'?cqSubjectRead(lucStory(text)):cqSubjectRead(text);}
+function cqSubjectRead(text){
  var t=String(text||'').replace(/[\u2018\u2019]/g,"'").replace(/["\u201c\u201d]/g,'');
  if(!t.trim()||t.length>600)return null;
  t=t.replace(/(?:,\s*)?\b(?:um+|uh+|erm|sort of|kind of|basically|literally)\b,?/gi,'').replace(/(^|,)\s*(?:you know|i mean)\b,?/gi,'$1').replace(/,\s*like,\s*/gi,' ').replace(/\b(?:just|really|totally|fucking) /gi,'').replace(/\b(\w+)( \1\b)+/gi,'$1').replace(/\.{2,}|\s-+\s|\u2014/g,', ').replace(/\s+/g,' ');
  var parts=t.split(/(?:[.!?;,]+|\b(?:and then|but|because|so|and)\b(?= (?:i|i'm|i've|my|he|she|they|the|we)\b))/i), i;
+ /* THE POINT, NOT THE FIRST CLAUSE: what they did or did not do after "and I" or "but I" is usually it */
+ var after=/\b(?:and|but)\s+(?:then\s+)?(?=i\b)/i.exec(t);
+ if(after&&!/\b(?:every time|whenever)\b/i.test(t))parts=t.slice(after.index+after[0].length).split(/[.!?;,]+/).concat(parts);
  for(i=0;i<parts.length;i++){
   var c=parts[i].trim().replace(CQS_LEAD,'').trim();
   if(!/^(?:I|I'm|I've|My|He|She|They|The|His|Her|Mum|Mom|Dad|People|Everyone|Nobody|Every time|Whenever)\b/i.test(c)&&!/^[A-Z][a-z]+ (?:[a-z]+ed|said|told|is|was|keeps|left|got|took)\b/.test(c))continue;
   if(/\b(?:you|your|we|we're|we've|us|our)\b|\?/i.test(c))continue;
   if(/\b(?:don't know|do not know|not sure|i think|i wonder|i suppose|never ?mind|talk about|want to (?:talk|discuss|tell|say|ask|know)|to discuss|asking me|this app|cq|seaq|kill|suicide|die|died|dead)\b/i.test(c))continue;
   if(/^(?:i'?m|i am) (?:fine|good|okay|ok|alright|here|back|done|listening|ready)\b/i.test(c)||/^i (?:see|mean|know|guess|suppose|agree|disagree|hear)\b/i.test(c)||/^(?:that|it)\b/i.test(c))continue;
-  c=c.replace(/ (?:and|but|or|so|because|then|like|though|anyway|or something|and stuff|and everything)$/i,'').replace(/ (?:today|yesterday|again today)$/i,'');
+  c=c.replace(/ (?:after|before|like) (?:that|this)$/i,'').replace(/ (?:and|but|or|so|because|then|like|though|anyway|or something|and stuff|and everything)$/i,'').replace(/ (?:today|yesterday|again today)$/i,'');
   var n=c.split(' ').length;
   if(n>11){var cut=c.replace(/^(.{12,}?) (?:when|after|before|while|which|who|in front of|even though)\b.*$/i,'$1'); c=cut; n=c.split(' ').length;}
   if(n<3||n>11)continue;
@@ -73563,22 +73605,81 @@ function cqSubject(text){
   /* a verdict on themselves is never said back */
   if(/\b(?:idiot|stupid|dumb|failure|worthless|useless|loser|pathetic|broken|burden|crazy|awful person|bad (?:person|mum|mom|dad|friend)|not (?:good )?enough|hate myself|i'?m nothing)\b/i.test(c)||typeof cqgVerdict==='function'&&cqgVerdict(c))continue;
   if(!cqStems(c).length||/\b(?:that|it|this) (?:happened|happens)$/i.test(c))continue;
+  c=c.replace(/^((?:every time|whenever)\b.+?)\s+(?=(?:I|I'm|I've|my)\b)/i,'$1, ');
   var low=c.replace(/^(?:My|He|She|They|The|His|Her|People|Everyone|Nobody|Every|Whenever)\b/i,function(w){return w.toLowerCase();}).replace(/\bI(?=\b)/g,'i').replace(/\bMy\b/g,'my').replace(/\bmine\b/g,'yours');
   var you=lucYou(low).replace(/\byou\u2019re not\b/g,'you\u2019re not');
   if(/\b(?:i|me|my)\b/i.test(you))continue;
-  return {c:you, past:CQS_PAST.test(c), pattern:/\b(?:always|every time|every single time|keep|keeps|never|over and over|all the time)\b/i.test(c)};}
+  return {c:you, n:t.replace(CQS_LEAD,'').trim().split(' ').length, past:CQS_PAST.test(c), pattern:/\b(?:always|every time|whenever|every single time|keep|keeps|never|over and over|all the time)\b/i.test(c)};}
  return null;}
-/* the line with its subject in it. n turns the form, so no two turns sound alike; a pattern is said and checked */
+/* ONE SHORT PIECE, NEVER THE WHOLE TURN. The tail that only places it goes (when, where, how long); where nothing
+   can go, "you" goes ("Skipped the gym."), or the thing it was about stands alone ("Your birthday."). */
+var CQS_TAIL=/\s+(?:last night|this morning|this afternoon|this week|today|yesterday|tonight|again|twice|once more|all (?:week|day|morning|night)|for (?:a|an|\w+) (?:year|week|month|day|hour)s?|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|in front of \w+|at (?:dinner|lunch|work|midnight|night)|in (?:the )?(?:car|meetings|the meeting)|on the way to \w+|without asking)$/i;
+/* {p: the piece} */
+function cqPiece(s){
+ var c=s.c, m;
+ if(s.pattern)return {p:c};
+ m=/^(.+?) (?:when|because|while|after|before|even though) .+$/i.exec(c); if(m&&m[1].split(' ').length>=4)c=m[1];
+ while(CQS_TAIL.test(c)&&c.replace(CQS_TAIL,'').split(' ').length>=2)c=c.replace(CQS_TAIL,'');
+ /* already a part of what they told */
+ if(c.split(' ').length<s.n-1&&c.split(' ').length<=9)return {p:c};
+ if(/^you(?:\u2019re|\u2019ve)? /i.test(c)){
+  if(c===s.c)c=c.replace(/^you(?:\u2019re|\u2019ve)? (?:finally )?/i,'');
+  return {p:c.split(' ').length>9?c.split(' ').slice(0,8).join(' ').replace(/ (?:the|a|an|to|of|and|with|your|at|on|for|in)$/i,''):c};}
+ if(c!==s.c&&c.split(' ').length<=9)return {p:c};
+ /* someone else's act: who and the thing it was about, never the whole of it */
+ var who=/^((?:your|the) (?!\w+ing\b)\w+) /i.exec(c), what=/ ((?:your|the|a|an) (?!lot\b|bit\b|way\b)\w+)(?= |$)/i.exec(c);
+ if(what)return {p:who&&who[1]!==what[1]?who[1]+' and '+what[1]:what[1]};
+ if(who)return {p:who[1]};
+ if(/^(?:he|she|they) /i.test(c)&&c.split(' ').length>4)return {p:c.replace(/^\w+ /,'')};
+ return {p:''};}
+/* the openers and questions turn with what they told, and none runs twice together */
+var CQS_SAY={
+ sore:{o:['I\u2019m sorry.','Oh\u2026 that\u2019s hard.','Ouch.','That\u2019s a rough one.'],q:['How are you holding up?','What stays with you most?','What was the worst part?','What do you wish had happened?','Where does it leave you?']},
+ other:{o:['Oh.','Hm.','Huh.'],q:['How did that land with you?','What did you do next?','What did you want to say?','How did you take it?','Was that expected?']},
+ miss:{o:['Ah.','Oh.','Mm.'],q:['What got in the way?','What did you try?','What happens now?','What would have helped?','How much does it matter to you?']},
+ own:{o:['Okay.','Right.','Mm.'],q:['What was going on just before?','How was it afterwards?','What made today the day?','What happened next?','What was on your mind then?','How do you feel about it now?']}};
+function cqFirst(x){return String(x||'').split(/(?<=[.?!])\s/)[0];}
+/* a whole reply that names it: said is the talk's earlier lines, newest last; n turns "often no opener" */
+/* said: the talk's earlier replies; earlier: what they said before in THIS talk and nothing else */
+function cqCompose(turn,sore,said,n,earlier){
+ var s=cqSubject(turn); if(!s)return '';
+ var p=cqPiece(s).p, P=p.charAt(0).toUpperCase()+p.slice(1), prev=(said&&said[said.length-1])||'', all=(said||[]).join('\n');
+ if(!p)return '';
+ /* SHE CAN BRING ONE THING BACK, from this talk only and once: the same person again, or the same thing again,
+    checked and never declared */
+ var mine=cqStems(s.c), rep=(earlier||[]).some(function(t){var o=cqSubject(t); return !!o&&mine.length>1&&mine.filter(function(w){return cqStems(o.c).indexOf(w)>=0;}).length>=Math.max(2,mine.length-1);});
+ if(rep&&!s.pattern&&all.indexOf('Is that a pattern?')<0)return 'That\u2019s come up twice now\u2026 '+P+'. Is that a pattern?';
+ var who=/^your (\w+)\b/i.exec(s.c), back=who&&(earlier||[]).some(function(t){return new RegExp('\\bmy '+who[1]+'\\b','i').test(t);})&&all.indexOf('That\u2019s your '+who[1]+' again.')<0?'That\u2019s your '+who[1]+' again.':'';
+ if(s.pattern){var f=['Did I hear that right? '+P+'.',P+'. Have I got that right?','So this keeps happening: '+p+'. Is that right?'];
+  return f.filter(function(x){return all.indexOf(x.slice(0,14))<0;})[0]||f[(n||0)%f.length];}
+ var k=sore?'sore':/^you(?:\u2019ve)? (?:\w+ )?(?:didn\u2019t|couldn\u2019t|can\u2019t|haven\u2019t|won\u2019t|never|missed|failed|forgot)\b/i.test(s.c)?'miss':/^you\b/i.test(s.c)?'own':'other', S=CQS_SAY[k];
+ /* each turn starts the list somewhere else, so first turns do not all ask the same thing */
+ var at=String(turn).length%S.q.length, Q=S.q.slice(at).concat(S.q.slice(0,at));
+ var q=Q.filter(function(x){return all.indexOf(x)<0;}); q=(q.length?q:Q.filter(function(x){return prev.indexOf(x)<0;}))[0];
+ var o=sore||(n||0)%3===2?S.o.filter(function(x){return cqFirst(prev)!==x&&all.indexOf(x)<0;})[0]||'':'';
+ if(back)return back+' '+P+'. '+q;
+ /* heavy: the thing said, then a breath */
+ return [o,P+(sore?'\u2026':'.'),q].filter(Boolean).join(' ');}
+/* a release named by what they stopped doing, from their own story: "saying yes to everything"; '' when it can not
+   be said cleanly, and the feelings the receipt reached are named instead */
+var CQS_ING={say:'saying',put:'putting',take:'taking',give:'giving',let:'letting',do:'doing',avoid:'avoiding',check:'checking',apologise:'apologising',apologize:'apologizing',skip:'skipping',work:'working',carry:'carrying',cave:'caving',hide:'hiding',snap:'snapping',shout:'shouting',drink:'drinking',eat:'eating',agree:'agreeing',pretend:'pretending',blame:'blaming',chase:'chasing',worry:'worrying'};
+function cqLetGo(text){
+ var parts=String(text||'').split(/[.!?;,]+|\b(?:and|but|because)\b/i), i;
+ for(i=0;i<parts.length;i++){
+  var s=cqSubject(parts[i]); if(!s)continue;
+  var m=/^you (?:always |never |just |keep )?([a-z]+)( .+)?$/i.exec(s.c), v=m&&m[1].toLowerCase(); if(!m)continue;
+  var ing=/ing$/.test(v)&&/\bkeep /i.test(s.c)?v:CQS_ING[v];
+  if(ing)return ing+(m[2]||'').replace(/ when .+$/i,'');}
+ return '';}
+/* a line that is kept gets the piece put before it */
 function cqWithSubject(line,turn,n){
  var s=cqSubject(turn); if(!s||!line||cqNames(line,turn))return line;
- var C=s.c.charAt(0).toUpperCase()+s.c.slice(1), ss=String(line).match(/[^.!?]+[.!?]*["\u201d]?/g)||[line];
+ var p=cqPiece(s).p; if(!p)return line;
+ var P=p.charAt(0).toUpperCase()+p.slice(1), ss=String(line).match(/[^.!?]+[.!?]*["\u201d]?/g)||[line];
  ss=ss.map(function(x){return x.trim();}).filter(Boolean);
  var q=/\?["\u201d]?$/.test(ss[ss.length-1])?ss.pop():'', lead=ss.join(' ');
- if(s.pattern)return ((/\bsorry\b/i.test(lead)?'I\u2019m sorry. ':'')+'Did I hear that right? '+C+'.').trim();
- /* "that" and "it" in the question now have the sentence before them to point at */
- var k=(n||0)%3, mid=k===1?'So '+s.c+'.':C+'.';
- if(k===2&&s.past&&/^what was that like(?: for you)?\?$/i.test(q)){mid='';q='What was it like when '+s.c+'?';}
- return [lead,mid,q].filter(Boolean).join(' ');}
+ if(s.pattern)return ((/\bsorry\b/i.test(lead)?'I\u2019m sorry. ':'')+'Did I hear that right? '+P+'.').trim();
+ return [lead,P+'.',q].filter(Boolean).join(' ');}
 
 try{window.__at&&window.__at('engine/cqsubject.js');}catch(e){}
 /* ============================================================
@@ -74153,6 +74254,8 @@ function cqNameRead(words,asked){
   .replace(/[.!?,;:]+$/,'').replace(/^(?:(?:um+|uh+|er+|oh|hey|hi|hiya|hello|well|so|sure|yeah|yes)\b[,.!]? )+/i,'')
   .replace(/^(?:hey|hi|hello)[,.!]? /i,'').trim();
  if(!t||t.length>60)return null;
+ /* a question is not a name, 27 December: "Beers?" was kept as one */
+ if(/\?\s*["']?$/.test(String(words).trim())&&!/^(?:call me|my name)/i.test(t))return null;
  if(asked&&CQNAME_NO.test(t.replace(/,/g,'')))return {no:true};
  var x=CQNAME_EXPLICIT.exec(t), explicit=!!x, frame='';
  if(!x&&!asked)return null;
@@ -105235,7 +105338,7 @@ function stSaid(){
  SRC_CHAT.forEach(function(r){
   if(r.w!=='me'||!r.sent||r.a<at||t.slice(r.a,r.b)!==r.t||srcSafe(r.t)||!hubAside(r.t))return;
   out.push(t.slice(at,r.a)); at=r.b;});
- var said=at?out.concat(t.slice(at)).map(function(x){return x.trim();}).filter(Boolean).join('\n'):t;
+ var said=lucStory(at?out.concat(t.slice(at)).map(function(x){return x.trim();}).filter(Boolean).join('\n'):t);
  /* and a line of small talk is left out wherever it was said (hubSmall, engine/hubintent.js), after a reload too */
  var L=said.split('\n'), kept=L.filter(function(x){return !hubSmall(x);});
  return kept.length===L.length?said:kept.join('\n');}
@@ -105990,7 +106093,7 @@ function srcThreadStory(recent,who){
   var inWin={}; (Array.isArray(recent)?recent:[]).forEach(function(x){if(x&&x.speaker==='them')inWin[x.text]=1;});
   return me.slice(from).filter(function(r){
    if(r===cur)return false;
-   var tr=srcTalkTurn(r,who); return !!tr&&!inWin[tr.text];}).map(function(r){return r.t;});
+   var tr=srcTalkTurn(r,who); return !!tr&&!inWin[tr.text];}).map(function(r){return srcHeldOld(r.t)?'':lucStory(r.t);}).filter(Boolean);
  }catch(e){return [];}}
 /* SIMPLE, STRAIGHTFORWARD, DEEP. His three words for what the page should
    ask. Each is a physical event a person can answer from memory, the shape
@@ -106327,6 +106430,14 @@ var SRC_SAFE_UP=false;
 function srcConvText(){
  if(SRC_FROM>ST_TEXT.length)SRC_FROM=0;
  return SRC_FROM?ST_TEXT.slice(SRC_FROM):ST_TEXT;}
+/* what this talk is about, for the model: words a reload brought back are not part of it until they ask to go back,
+   and words aimed at her never are */
+function srcHeldOld(x){var h=STV.held; return !!(h&&!h.back&&h.t&&CURP&&h.pid===CURP.id&&x&&h.t.indexOf(String(x).trim())>=0);}
+function srcTalkText(){
+ var h=STV.held, t=srcConvText(), u=srcLatestUserTurn();
+ if(h&&u&&/\b(?:go back to|what i was (?:telling|saying)|where (?:was i|were we))\b/i.test(u.t))h.back=true;
+ if(h&&!h.back&&h.t&&CURP&&h.pid===CURP.id&&ST_TEXT.indexOf(h.t)===0)t=ST_TEXT.slice(Math.max(SRC_FROM,h.t.length));
+ return lucStory(t);}
 /* THE STOP READS THE WHOLE ENTRY, 3 November. A change of subject moves
    what Source AI reads, and it must never move the stop: "can we talk about
    something else", said straight after the words, put SRC_FROM past them and
@@ -107061,7 +107172,7 @@ function srcPaint(){
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(fresh&&!toModel&&!cur.mp&&cur.q)srcStand(cur);
   if(fresh&&!toModel&&cur.q&&!cur.mp){if(typeof talkLog==='function')talkLog('line',{row:cur,why:modelPlan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}
-  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});}
+  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
      person finishing, the Apple-grade bar that there is never dead air while
      Source AI thinks. A model round trip is a real wait of seconds, so the
@@ -108262,7 +108373,7 @@ function srcModelStartupWait(cur,turn){
   // Keep the settled fallback through this repaint, then release the hold.
   // If the repaint replaced it with a deliberate new action, never speak it.
   try{srcPaint();}finally{cur.mStartup=false;}
-  if(!toModel&&ST_WANT_LISTEN&&!STV.typed&&SRC_CHAT[SRC_CHAT.length-1]===cur&&!cur.mp){var ticket=srcPeerVoiceTicket(cur);if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});}
+  if(!toModel&&ST_WANT_LISTEN&&!STV.typed&&SRC_CHAT[SRC_CHAT.length-1]===cur&&!cur.mp){var ticket=srcPeerVoiceTicket(cur);if(ticket)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});});}
  }
  timer=setTimeout(function(){finish(true);},SRC_STARTUP_WAIT_MS);
  Promise.resolve(probe).then(function(){finish(false);},function(){finish(false);});
@@ -108437,6 +108548,7 @@ function srcTurnRead(){var u=srcLatestUserTurn(); return lucRead(u?u.t:'',srcCqL
 function srcStopAsked(){return SRC_CHAT.some(function(r){return r.w==='me'&&SRC_STOP_ASK.test(String(r.t||'').replace(/[\u2018\u2019]/g,"'"));})&&srcNoAsk(null);}
 function srcFriendNeutral(ticket,ctx){
  var u=srcLatestUserTurn(), said=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q&&!r.mp;}).slice(-8).map(function(r){return r.q;});
+ if(lucAimed(ctx.last,ctx.prev)&&!srcStopAsked()&&!srcLineDeclined(ctx)){var back=srcAimedLine(); if(srcLineOk(back,ctx))return back;}
  var ls=lucLine({text:ctx.last,prev:ctx.prev,turns:srcMine(u),said:said,quiet:srcStopAsked()||srcLineDeclined(ctx)});
  for(var i=0;i<ls.length;i++)if(srcLineOk(ls[i],ctx))return ls[i];
  if(lucRead(ctx.last,ctx.prev).act)return 'Yeah, fair. This is about you.';
@@ -108454,6 +108566,45 @@ var SRC_STAND={
 /* THE SUBJECT, 27 December, his words: "took care of what?" (engine/cqsubject.js). The line with what they told
    named in it, when something clean can be taken and every line check still passes it; else the line as it was.
    A correction, a complaint, a pause, a row of its own kind and the safety path are left alone. */
+/* A BREATH BEFORE SOMETHING HEAVY, 27 December, the owner: subtleties, pauses, lifelike. Only her voice waits; the
+   words are on the screen at once. A stop, a correction, a plain command and anything light are not held. If they
+   start again while she waits, their new turn drops this line, and stSrcSpeak itself never talks over them. */
+var SRC_BREATH_MS=750, SRC_BREATH={u:null,at:0};
+function srcBreathFrom(u){SRC_BREATH={u:u,at:Date.now()};}
+function srcTakeBreath(say){
+ var u=srcLatestUserTurn();
+ if(!u||!cqgSore(u.t)||stSafe()||srcAct(u.t)||lucRead(u.t,srcCqLast()).act||/^\W*(?:stop|wait|no\b|open|show|run|start|save|delete|go to)/i.test(u.t))return say();
+ if(u!==SRC_BREATH.u)SRC_BREATH={u:u,at:Date.now()};
+ var wait=SRC_BREATH_MS-(Date.now()-SRC_BREATH.at); if(wait<=0)return say();
+ setTimeout(function(){if(srcLatestUserTurn()===u)say();},wait);}
+/* SHE DOES NOT TELL THEM WHAT THEY SAID WHEN THEY DID NOT, 27 December: "You asked me to take notes", "when I reduced
+   it", and then she argued for it. A claim about what they asked or said must be in their own words from this talk; an
+   older thing needs its day; and of herself she says one short thing at most */
+function srcSaidNot(t,said){
+ var x=String(t).replace(/[\u2018\u2019]/g,"'"), mine=cqStems(said);
+ if(/\bmentioned (?:before|earlier|last time)\b|\b(?:you|we) (?:mentioned|talked about|were on) .*\b(?:before|earlier|last time)\b/i.test(x)&&!/\b(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday|yesterday|january|february|march|april|june|july|august|september|october|november|december)\b/i.test(x))return 'an older thing with no day';
+ /* what they asked of her, or were telling her */
+ var m=/\byou(?:'ve| have| had)? (?:(?:asked|told|wanted) (?:me|us|your)|were (?:telling|asking) me)\b([^.!?]*)/i.exec(x);
+ if(m){var w=cqStems(m[1]).filter(function(v){return !/^(?:want|about|story|that|this|what|your|the)$/.test(v);});
+  if(w.length&&w.filter(function(v){return mine.indexOf(v)>=0;}).length<w.length*0.7)return 'she says they asked or said what they did not';}
+ return '';}
+/* a sentence about herself, past a few words of owning it */
+function srcAboutSelf(t){return /^(?:(?:and|but|so|okay|yes|you're right)[,.]? )*(?:i|my)\b/i.test(String(t).replace(/[\u2018\u2019]/g,"'"))&&String(t).trim().split(/\s+/).length>6&&!/\?\s*$/.test(t);}
+/* after words aimed at her: a few words to own it, then back to the last thing that was theirs, or the plain opener */
+function srcAimedLine(){
+ var mine=srcMine(null).slice(0,-1), said=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q;}).map(function(r){return r.q;}).join(' '), sj=null;
+ for(var i=mine.length-1;i>=0&&!sj;i--)if(!lucAimed(mine[i])){var c=cqSubject(mine[i]); if(c&&/^(?:you|your \w+) \S+/i.test(c.c))sj=c;}
+ var own=['Sorry.','Fair.','My mistake.','Okay.'].filter(function(o){return said.indexOf(o)<0;})[0]||'';
+ var back=sj?sj.c.charAt(0).toUpperCase()+sj.c.slice(1)+'. What happened next?':HUB_THREAD_NONE;
+ if(sj&&said.indexOf(back)>=0)back=HUB_THREAD_NONE;
+ return (own+' '+back).trim();}
+function srcWordForWord(line,turn){
+ var mine=cqStems(turn), op=cqStems(srcSents(line)[0]||'');
+ return String(turn).trim().split(/\s+/).length>=15&&mine.filter(function(w){return op.indexOf(w)>=0;}).length>=mine.length*0.8;}
+/* it says back what they told, turned to "you", and asks nothing */
+function srcNaming(t,turn){
+ var its=cqStems(t), mine=cqStems(turn), n=its.filter(function(w){return mine.indexOf(w)>=0;}).length;
+ return !/\?/.test(t)&&/\byour?\b/i.test(t)&&n>0&&n>=its.length/2;}
 function srcSubjectIn(row,q){
  var u=srcLatestUserTurn();
  if(!u||u.mis||!q||!row||!/^(?:say|ask)\|/.test(row.key||'')||row.key==='say|dialogue'||stSafe()||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||srcStopAsked()||srcAct(u.t)||lucRead(u.t,srcCqLast()).act)return q;
@@ -108468,12 +108619,19 @@ function srcHanging(q,turn){
  return !asks||sore&&ss.length<2&&!/^(?:What happened today|What brought that on)\?$/.test(q);}
 /* the line that stands in, or '' to leave the row as it is. A row of its own kind (an offer, a pause, a word in doubt,
    an act) and somebody who asked for no questions are left alone. */
+var SRC_BACKCH=['Mm.','Huh.'];
 function srcStandIn(row){
  var u=srcLatestUserTurn();
  if(!u||u.mis||!row||!row.q||!/^(?:say|ask)\|/.test(row.key||'')||row.key==='say|dialogue'||stSafe()||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||srcStopAsked()||srcAct(u.t)||lucRead(u.t,srcCqLast()).act)return '';
  var ctx=srcTalkCtx({kind:'friend'}); if(srcLineDeclined(ctx))return '';
  var said=SRC_CHAT.filter(function(r){return r.w==='src'&&r!==row&&r.q;}).map(function(r){return r.q;}).join('\n');
+ var lines=SRC_CHAT.filter(function(r){return r.w==='src'&&r!==row&&r.q;}).map(function(r){return r.q;});
+ /* mid telling, she only says she is there and lets them go on; never twice running */
+ if(/(?:\b(?:and|but|so|because)|\.\.\.|\u2026|,)\s*$/i.test(u.t)&&SRC_BACKCH.indexOf(lines[lines.length-1])<0)return SRC_BACKCH[lines.length%2];
+ var own=cqCompose(u.t,cqgSore(u.t),lines,lines.length,srcMine(u).filter(function(t){return t!==u.t;})); if(own&&srcLineOk(own,ctx))return own;
  var pool=SRC_STAND[cqgSore(u.t)?'sore':'plain'];
+ /* the pool is walked from a new place each turn, so no talk opens the same way every time */
+ var at=lines.length%pool.length; pool=pool.slice(at).concat(pool.slice(0,at));
  return pool.filter(function(l){return said.indexOf(l)<0&&said.indexOf(l.slice(l.indexOf('. ')+2))<0&&srcLineOk(l,ctx);})[0]||
   pool.filter(function(l){return said.indexOf(l)<0&&srcLineOk(l,ctx);})[0]||'';}
 /* WHAT A CUT LEAVES IS STILL A WHOLE REPLY, 26 December. Taking their words back out of a reply left a bare "How
@@ -108493,12 +108651,15 @@ function srcMend(kept,line,turn,ctx){
  if(ss.length===1&&/\?["\u201d]?$/.test(kept)){
   var k=cqgSore(turn)?'sore':cqgGlad(turn)?'glad':lucNamed(turn,ctx.prev)?'feel':'plain';
   return fresh(SRC_ACK[k]).map(function(a){return a+' '+kept;}).filter(ok)[0]||kept;}
- if(!quiet&&!/\?/.test(kept)&&/\?/.test(line)&&!srcAskedTurn(turn)){
+ /* never a stump: after a no nothing is asked, and it still does not stop dead */
+ if(quiet&&!/\?/.test(kept)&&ss.length===1)return ok(kept+' Take your time.')?kept+' Take your time.':kept;
+ if(srcAskedTurn(turn)&&!/\?/.test(kept))return fresh(['Which moment comes to mind?','Want to try it on one moment?']).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;
+ if(!quiet&&!/\?/.test(kept)){
   var back=lucRead(turn,ctx.prev).act||/\b(?:isn'?t|not) me\b|guess/i.test(turn.replace(/\u2019/g,"'"));
   return fresh(back?['What fits better?','What is it like for you?']:SRC_AFTER).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;}
  return kept;}
 function srcStand(row){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
- var l=srcSubjectIn(row,srcHanging(row.q,u.t)&&srcStandIn(row)||row.q); if(l&&l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'});} return !!l;}
+ var l=srcHanging(row.q,u.t)&&srcStandIn(row)||row.q; if(SRC_BACKCH.indexOf(l)<0)l=srcSubjectIn(row,l); if(l&&l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'});} return !!l;}
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
    set on a turn the microphone was unsure of and on an earlier turn he has now
    taken back (lucTaken). It stays on the page and in the entry, where he can
@@ -108585,7 +108746,7 @@ var SRC_BRIEF_LAST=null, SRC_BRIEF_USED=[];
 /* their own older lines about who or what this turn names (srcAbout), with the day. None unless past entries are on */
 function srcAboutNow(text){
  var u=srcLatestUserTurn();
- return srcAbout(text,srcMine(u),srcHistoryEntries()).filter(function(r){return typeof memShown!=='function'||memShown(r.text,text);})
+ return srcAbout(text,srcMine(u),srcHistoryEntries()).map(function(r){return {t:r.t,text:lucStory(r.text)};}).filter(function(r){return !!r.text;}).filter(function(r){return typeof memShown!=='function'||memShown(r.text,text);})
   .map(function(r){var d=new Date(r.t); return {t:r.text,d:isNaN(d.getTime())?'':d.toLocaleDateString('en-GB',{day:'numeric',month:'long'})};});}
 function srcPersonBriefNow(who,userText,story){
  var r=null,o={};
@@ -108667,6 +108828,8 @@ function srcDeepAim(){return lucAim(srcMine(srcLatestUserTurn()),SRC_DEEP_N++);}
 var SRC_TOPIC_UPSET=/\b(not listening|aren'?t listening|don'?t listen|never listen|not (even )?hearing|stop (asking|with the questions)|(don'?t|do not|quit|no need to) ask|no more questions|too many questions|quit (it|asking)|stop it)\b/i;
 var SRC_TOPIC_OF={trigger:'how it started',behaviour:'what they did next',goal:'what they wanted'};
 function srcModelTopic(cur,plan,text,turn,who){
+ /* a turn aimed at her carries no topic and no notes: it is about her, not about them */
+ if(lucAimed(text,srcCqLast())){cur.hintTopic=''; return '';}
  if(cur.hintTopic!==undefined)return cur.hintTopic;
  var t=String(text||''), act=plan&&plan.act||'', topic='';
  /* THE ANSWER TO THE OFFER, 22 December (engine/threads.js). A yes opens this
@@ -108716,7 +108879,7 @@ function srcModelTopic(cur,plan,text,turn,who){
  var upset=act==='complain'||act==='correct'||SRC_TOPIC_UPSET.test(t.replace(/[‘’]/g,"'"))||
   (typeof srcRecoveryAct==='function'&&/^(complain|correct)$/.test(srcRecoveryAct({act:act,text:t,prev:srcCqLast()})));
  if(!upset){
-  var conv=srcConvText(), ready=null;
+  var conv=srcTalkText(), ready=null;
   try{ready=turn&&turn.seat?srcPlaceReady(srcLedgerNow(),conv,turn.seat,{passed:SRC_PASSED}):null;}catch(e){}
   if(ready&&ready.ok){topic='where they feel it in their body'; SRC_DK.push('a:body');}
   else{
@@ -108823,6 +108986,10 @@ function srcTookCur(turn){
  return T.cur;}
 function srcModelAsk(cur,kind,turn,plan,tries){
  var user=srcLatestUserTurn(); if(!user||!kind){srcModelReason('route_ineligible');return false;}
+ var rest=lucStory(user.t);
+ if(user.t&&(!rest||(/\?$/.test(rest)&&rest.split(/\s+/).length<=3&&rest!==user.t))&&!srcSafe(user.t)&&!stSafe()&&!srcStopAsked()){
+  var back=srcAimedLine(), bc=srcTalkCtx({kind:'friend'});
+  if(back&&srcLineOk(back,bc)){cur.tq=cur.q; cur.q=cur.stand=back; cur.mCtx=bc; return false;}}
  var ticket=srcPeerVoiceTicket(cur); if(!ticket)return false;
  if(SRC_MODEL.state!=='ready'||srcModelConsentNow()!=='yes'||stSafe()){
   srcModelReason(srcModelConsentNow()!=='yes'?'consent_denied':'route_ineligible');return false;}
@@ -108846,7 +109013,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  /* the one turn a v1 reply was written against: authTalk sends the model
     this current utterance and no prior turns, so srcModelLand grounds the
     v1 reply's claims about the person against exactly it. */
- ticket.sent=sent.text;
+ ticket.sent=sent.text; srcBreathFrom(user);
  if(srcModelConsentNow()!=='yes'||ticket.generation!==SRC_MODEL.generation||
     ticket.session!==authSession()||stSafe()){
   cur.mp=false;SRC_MODEL.pending=null;srcModelReason('stale');return false;}
@@ -108874,6 +109041,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
  var recent=ticket.scopeSession?srcTalkRecent(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT,cur,who,undefined,user,SRC_FROM,recovery):[];
+ recent=recent.filter(function(r){return r.speaker!=='them'||r.hub||!srcHeldOld(r.text);});
  var jobs=recent.filter(function(r){return r.job!==undefined;}), told=recent.filter(function(r){return r.hub&&r.speaker==='me';});
  ticket.did=!!jobs.length&&jobs[jobs.length-1].job===true;   /* the newest job in the window has its save */
  ticket.hubText=told.map(function(r){return r.text;}).join('\n');
@@ -108892,7 +109060,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  /* THE PERSON BRIEF, only on a server that names it, under the session yes,
     rebuilt this turn. None on a blank profile, an example or the safety door. */
  ticket.brief=null;
- if(SRC_MODEL.briefReady&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by)){
+ if(SRC_MODEL.briefReady&&!lucAimed(user.t,srcCqLast())&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by)){
   /* THE NOTES STAY OUT OF A TURN THAT NAMES A FEELING, CORRECTS OR COMPLAINS,
      24 December: his own earlier words of this story are all that goes */
   var rn=lucRead(sent.text,srcCqLast()), tale=catchStory(srcThreadStory(recent,who),recent,who);
@@ -108998,8 +109166,10 @@ function srcModelLand(ticket,mt,r){
   var was=srcStockCut(line), kept=srcFriendCut(was,fctx.text); if(was!==line)cuts.push({s:line.slice(0,Math.max(0,line.length-was.length)).trim(),why:'srcStockCut, a stock opening'});
   gone(was,kept,'srcFriendCut, a feeling his words do not back');
   if(kept){var pr=lucRead(ticket.user.t,fctx.prev); was=kept;
-   kept=srcParrotCut(kept,ticket.user.t,{keep:!!((ticket.guide&&ticket.guide.k)||pr.act||pr.deep||pr.hush||pr.judged||cqgSore(ticket.user.t)||lucNamed(ticket.user.t,fctx.prev)||/\?\s*$/.test(ticket.user.t))}); /* the short sentence that says what it was about stays, 27 December, unless the last reply opened the same way */
-   if(kept!==was&&cqNames(was,ticket.user.t)&&!cqNames(kept,ticket.user.t)&&(srcSents(was)[0]||'').split(/\s+/).length<=12&&!/^(?:you\b|your\b|did i hear)/i.test(srcCqLast()||''))kept=was;
+   kept=srcParrotCut(kept,ticket.user.t,{keep:!!((ticket.guide&&ticket.guide.k)||pr.act||pr.deep||pr.hush||pr.judged||cqgSore(ticket.user.t)||lucNamed(ticket.user.t,fctx.prev)||/\?\s*$/.test(ticket.user.t))}); /* A SENTENCE THAT NAMES WHAT THEY TOLD IS KEPT, 27 December, a real call: "You cave every time she asks." was cut
+      as a repeat and the reply lost its subject. OVERRIDES the 26 December cut. Only their long telling read back
+      nearly word for word still goes. */
+   if(kept!==was&&!srcWordForWord(was,ticket.user.t))kept=was;
    gone(was,kept,'srcParrotCut, it said the turn back');}
   if(ticket.briefText){was=kept; kept=srcGuessCut(kept,ticket.brief,said0+(ticket.hubText?'\n'+ticket.hubText:'')); fctx.text+='\n'+ticket.briefText; gone(was,kept,'srcGuessCut, a guess said as fact');}
   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
@@ -109013,7 +109183,11 @@ function srcModelLand(ticket,mt,r){
    var lr=lucRead(ticket.user.t,fctx.prev), one=!!(lr.act||lr.deep);
    var may=function(t){
     var h=cqgHold(t,ticket.user.t,gc), v; if(h)return {why:'cqgHold, '+h.why,whole:one||h.whole};
-    if(!srcLineOk(t,fctx)){v=srcVetLine(t,fctx); return {whole:one,why:'srcVetLine, '+(v.fails||[]).map(function(f){return 'rule '+f.n+' ('+f.rule+'): '+f.why;}).join('; ')};}
+    var inv=srcSaidNot(t,srcMine(null).join('\n')); if(inv)return {why:'srcSaidNot, '+inv,whole:false};
+    if(lr.act==='complain'&&srcAboutSelf(t))return {why:'a second thing about herself',whole:false};
+    if(!srcLineOk(t,fctx)){v=srcVetLine(t,fctx);
+     /* rule 17 reads a named telling as a pattern claimed about them; what they told, named, is not one */
+     if(!(srcNaming(t,ticket.user.t)&&(v.fails||[]).length&&v.fails.every(function(f){return f.n===17;})))return {whole:one,why:'srcVetLine, '+(v.fails||[]).map(function(f){return 'rule '+f.n+' ('+f.rule+'): '+f.why;}).join('; ')};}
     return !ticket.briefText||srcBriefGround(t,ticket.briefText,fctx.text)?'':{whole:one,why:'srcBriefGround: a number or a day that is in neither his words nor the notes'};};
    var rc=srcReplyCut(kept,may);
    /* a hurt that is left with a bare question keeps the few words that meet it, from the line that would have stood in */
@@ -109024,6 +109198,12 @@ function srcModelLand(ticket,mt,r){
    if(!rc.line){held=rc.why; gh=cqgHold(kept,ticket.user.t,gc);}
    else{cuts=cuts.concat(rc.cuts); kept=rc.line;}}
   if(kept&&!held&&!stSafe()&&(kept==='Go on.'||cuts.some(function(c){return !/^srcStockCut/.test(c.why);})))kept=srcMend(kept,line,ticket.user.t,fctx);
+  /* THE VERDICT GOES AND THE NAME STAYS, 27 December: "Caving every time she asks sounds like a pattern..." was cut
+     and shown as "Okay." The sentence that named them is put back in their own words */
+  if(kept&&!held&&!stSafe()&&!cqNames(kept,ticket.user.t)&&cuts.some(function(c){return !/^srcStockCut/.test(c.why)&&cqNames(c.s,ticket.user.t);})){
+   var pc=cqSubject(ticket.user.t)?cqPiece(cqSubject(ticket.user.t)).p:'';
+   pc=pc.replace(/^(every time|whenever) (.+?), (you .+)$/i,function(m,a,b,c){return c+' '+a.toLowerCase()+' '+b;}).replace(/[.!?]+$/,'');
+   if(pc){var named=pc.charAt(0).toUpperCase()+pc.slice(1)+'. '+kept.replace(/^(?:okay|ok|mm|yeah|right)[.,]\s*/i,''); if(srcLineOk(named,fctx)||srcNaming(pc+'.',ticket.user.t))kept=named;}}
   if(kept&&!held&&!stSafe()){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
@@ -109057,7 +109237,7 @@ function srcModelLand(ticket,mt,r){
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
  var t2=ST_WANT_LISTEN&&!STV.typed?srcPeerVoiceTicket(row):null;
- if(t2)stSrcSpeak(srcVoiceOwn(row),{peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe});
+ if(t2)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(row),{peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe});});
  /* THE ORB STOPS THINKING WHEN THE REPLY LANDS, unless a voice is about to
     carry it. A spoken reply keeps the breath through synthesis and hands off
     to the voice's own start (ui/srcface.js think, cleared on playing), so
@@ -112907,12 +113087,9 @@ function stMic(asked){
     leaves the circle exactly as it was at rest for twenty seconds. */
  /* opened by CQ after its own question (hubListen, ui/hub.js): nothing more is said over the answer */
  if(asked===true)return;
- /* and words a reload brought back are what she raises first, aloud */
- var held=typeof hubHeldDue==='function'?hubHeldDue():'';
- if(held)stSrcSpeak(held,{rest:true,kind:'reading',onEnd:hubHeldUnheard});
  /* one short line that ends in the question, 26 December: a nine second welcome stood here and what he
     said over it was not filed. Its words are on the guide button (ppStorySay, ui/pagepop.js) */
- else stSrcSpeak(null,{rest:true});}
+ stSrcSpeak(null,{rest:true});}
 /* SOURCE AI GREETS OUT LOUD WHEN TALK IS PRESSED, round of 29 October, his
    words: "when I hit the talk button, I want to be greeted by the AI. So I
    need to hear the voice." The voice is ElevenLabs and there is no other
@@ -113124,7 +113301,7 @@ function srcFirstTap(e){
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
  if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
-  /* a held entry is asked about when they talk (hubHeldDue), never greeted over by a first tap */
+  /* words a reload brought back stay silent, and a first tap does not greet over them */
   if(SRC_OPENED||srcSpokenTo()||STV.held||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
   if(typeof tutOpenNow==='function'&&tutOpenNow())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
@@ -113501,7 +113678,7 @@ var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
-  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER].concat(SRC_LOST,SRC_STAND.sore,SRC_STAND.plain),
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER].concat(SRC_LOST,SRC_STAND.sore,SRC_STAND.plain,SRC_BACKCH),
    typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
@@ -136500,6 +136677,10 @@ function hubFeels(ids){
 /* a release off its receipt: its story when that is still on the record, and
    otherwise the feelings it reached. The receipt holds the entry's date and
    never its words. */
+/* what a release let go of: what they stopped doing where their story says it, else the feelings it reached */
+function hubLetGo(r){
+ var e=r.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===r.entry;})[0];
+ return (e&&cqLetGo(e.text))||hubFeels(r.addr);}
 function hubRcptNm(r){
  var e=r.entry&&((CURP.story&&CURP.story.entries)||[]).filter(function(x){return x&&x.t===r.entry;})[0];
  return (e&&hubStoryNm(e.text))||hubFeels(r.addr);}
@@ -136608,7 +136789,7 @@ function hubRunEnd(o){
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
  /* A RELEASE NAMES WHAT WAS LET GO, 27 December: the feelings the receipt says it reached */
- var gone=rc?hubFeels(rc.addr):''; if(gone)line+=' You let go of '+gone+'.';
+ var gone=rc?hubLetGo(rc):''; if(gone)line+=' You let go of '+gone+'.';
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
  if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
   /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
@@ -137114,6 +137295,8 @@ function hubTake(v){
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
  /* their name, asked once or said any time (ui/cqname.js) */
  if(!armed&&cqNameTake(v))return true;
+ if(!armed&&lucWantsThread(v)&&!srcSafe(v)){hubSay(hubAskThread(),'talk'); return true;}
+ var one=!armed&&!cqNameWaiting()&&!srcSafe(v)?hubAskWord(v):''; if(one){hubSay(one,'talk'); return true;}
  /* "next", "back", "close" turn the panel they asked for (ui/secret.js) */
  if(!armed&&typeof sxHeard==='function'&&sxHeard(v))return true;
  /* what CQ has just named stands for one turn: this one reads it, and only an answer about it keeps it */
@@ -137135,7 +137318,7 @@ function hubTake(v){
   if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
  if(!it){var pair=hubPair(v); if(pair){hubSay(pair); hubCardPaint(); return true;}
-  var co=catchOffer(v); if(co)hubSay(co); hubCardPaint(); return !!co;}
+  var co=lucAimed(v)?'':catchOffer(v); if(co)hubSay(co); hubCardPaint(); return !!co;}
  var line='', kind='reading';
  try{
   if(kind0==='del'&&/^(?:confirm|decline|unclear)$/.test(it.intent)){
@@ -137238,10 +137421,6 @@ var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my 
    something when nothing is waiting. */
 function hubTap(k){
  if(HUB.story||!HUB_TAP[k]||typeof hubTry!=='function')return false;
- /* words a reload brought back are asked about first, one question at a time */
- var held=hubHeldDue();
- if(held){var n=++HUB.sayN; stSrcSpeak(held,{kind:'reading',quiet:true,onEnd:function(played,why){
-  hubHeldUnheard(played,why); if(played&&n===HUB.sayN)hubListen(n);}}); return true;}
  HUB.pressing=true; HUB.hush=true;
  try{return hubTry(HUB_TAP[k]);}finally{HUB.pressing=false; hubCardPaint();}}
 /* SHE ASKED, SO SHE LISTENS, 25 December. A press asked a question and there was nowhere to answer it but
@@ -137356,32 +137535,16 @@ function hubSizePress(n){
  var a=HUB.armed; if(!a||a.kind!=='count'||!hubStaged(a)){hubCardPaint(); return false;}
  var m=qpgMin(n); HUB.armed=null; HUB.ask=m+(m===1?' minute':' minutes');
  hubSay(hubCount(n,a)); if(HUB.armed&&!HUB.armed.heard)HUB.armed.heard=m+(m===1?' minute':' minutes'); hubCardPaint(); return true;}
-/* THE WORDS A RELOAD BROUGHT BACK ARE ASKED ABOUT ALOUD, 25 December. They came back into the entry
-   and nothing said so: the page was blank, the person told it again, and the release read it twice
-   (stHeld, ui/storyui.js). The first cure drew them on the Story page with "Keep it?" and a yes and a
-   no, and OVERRIDDEN the same day: no text on the CQ screen. So the page stays as it was and CQ asks when
-   the person next talks (stMic, ui/storyui.js). Nothing is kept without the yes, a no leaves the words
-   where they were, and a question the voice could not say is asked again next time. */
-var HUB_HELD='You were telling me this. Keep it?';
-/* the line to say, with the question armed, or '' when nothing is held */
-function hubHeldDue(){
- var h=STV.held;
- if(!h||h.asked||!CURP||h.pid!==CURP.id||h.t!==ST_TEXT||S.tab!==TABREAL(TAB.STORY)||showOnly()||HUB.armed||HUB.story||stSafe()||srcSafe(ST_TEXT)
-  ||hubKeepNoed()||!srcLineOk(HUB_HELD,{kind:'reading'}))return '';
- h.asked=true; hubKeepMark(false);
- HUB.armed={at:Date.now(),kind:'story',pid:CURP.id,n:ST_TEXT.trim().length,heard:ST_TEXT.trim(),held:true,nocard:true};
- talkrHub('',HUB_HELD); hubNote(HUB_HELD);
- return HUB_HELD;}
-function hubHeldUnheard(played,why){
- if(played||/^(?:stale|cut|talkedOver)$/.test(why||''))return;
- if(HUB.armed&&HUB.armed.held)HUB.armed=null;
- if(STV.held)STV.held.asked=false;}
+/* NOTHING REMEMBERED OPENS A TALK, his ruling, and 27 December on "You were telling me this. Keep it?": "I was telling
+   you what about what?" That line is gone. Words a reload brought back stay where they are, silent, and are not sent
+   as this talk unless they ask to go back to them (srcTalkText, ui/storyui.js). */
 /* CQ OFFERS TO KEEP A STORY BY ITSELF, 26 December. A tester told nine lines and none were kept: the
    only way in was to say "I'm done" and then yes, and nothing said so. So once a real story has gone quiet
    CQ asks, once, aloud. Nothing is kept without the yes. A no is not asked again for that story, and a
    question left unanswered is asked again only after more has been told. The mark is a hash and a length
    in this browser, never their words. */
-var HUB_KEEPQ='Thank you for telling me that. Shall I keep it?';
+/* no thank you, and only asked when what "it" is can be named, 27 December */
+var HUB_KEEPQ='Shall I keep it?';
 var HUB_KEEP_MS=15000, HUB_KEEP_KEY='source.keepasked';
 var HUB_K={t:null,at:0,away:false,tried:false};
 /* the words that would be kept, when there is enough in them to be a story; '' otherwise */
@@ -137410,15 +137573,44 @@ function hubKeepDue(){
  if(!CURP||showOnly()||S.tab!==TABREAL(TAB.STORY)||HUB.story||HUB.set||(HUB.armed&&hubStaged(HUB.armed))||hubRunning()||(typeof OB!=='undefined'&&OB.open)
   ||stSafe()||srcSafe(ST_TEXT))return '';
  var t=hubKeepStory(); if(!t)return '';
- var m=hubKeepRec(t); if(m&&(m.no||t.length<m.n+40))return '';
- var h=STV.held, held=!!(h&&h.pid===CURP.id&&h.t===ST_TEXT), line=held?HUB_HELD:HUB_KEEPQ;
- /* the question names what "that" is, 27 December */
- var sj=held?null:cqSubject(t), named=sj?sj.c.charAt(0).toUpperCase()+sj.c.slice(1)+'. '+HUB_KEEPQ:'';
- if(named&&srcLineOk(named,{kind:'reading'}))line=named;
+ /* once, never while they are complaining to her, and never about words a reload brought back */
+ var m=hubKeepRec(t), u=srcLatestUserTurn(), rd=u?lucRead(u.t,srcCqLast()).act:'';
+ if(m||rd==='complain'||rd==='correct'||(u&&lucAimed(u.t,srcCqLast())))return '';
+ var h=STV.held; if(h&&h.pid===CURP.id&&h.t===ST_TEXT)return '';
+ var sj=cqSubject(t); if(!sj)return '';
+ var line=sj.c.charAt(0).toUpperCase()+sj.c.slice(1)+'. '+HUB_KEEPQ;
  if(!srcLineOk(line,{kind:'reading'}))return '';
- if(held)h.asked=true;
- hubKeepMark(false); hubKeepArm(line,t,held);
+ hubKeepMark(false); hubKeepArm(line,t,false);
  return line;}
+/* SHE IS ASKED TO PICK, "Ask me a thread.", 27 December: one real thing from their own record, with its day and what it
+   was about, offered and never assumed; with nothing on record, the plain opener */
+var HUB_THREAD_NONE='What happened today that\u2019s still on your mind?';
+var HUB_THREAD={asked:[]};
+function hubThreadDay(t){
+ var d=new Date(t), now=new Date(); if(isNaN(d.getTime()))return '';
+ var days=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+ if(days<=0)return 'Earlier today';
+ if(days===1)return 'Yesterday';
+ return 'On '+(days<7?d.toLocaleDateString('en-US',{weekday:'long'}):d.toLocaleDateString('en-US',{month:'long',day:'numeric'}));}
+/* one word asked back that this talk never said: it is something from their record, named with its day */
+function hubAskWord(v){
+ var m=/^\s*(?:the )?([a-z][a-z'-]{3,})\s*\?\s*$/i.exec(String(v)); if(!m||!lucCore(m[1]).length)return '';
+ var w=m[1].toLowerCase(), rx=new RegExp('\\b'+w.replace(/s$/,'')+'s?\\b','i');
+ var here=SRC_CHAT.map(function(r){return r.w==='me'?r.t:r.q||'';}).concat((HUB.log||[]).map(function(x){return (x.line||'')+' '+(x.said||'');})).join(' ');
+ if(rx.test(here))return '';
+ return srcHistoryEntries().some(function(e){return e&&rx.test(lucStory(e.text));})?hubAskThread(rx):'';}
+function hubAskThread(about){
+ var all=srcHistoryEntries();
+ for(var i=all.length-1;i>=0&&HUB_THREAD.asked.length<3;i--){
+  var e=all[i]; if(!e||!e.text||srcSafe(e.text))continue;
+  var parts=lucSentences(lucStory(e.text));
+  if(about)parts=[].concat.apply([],parts.map(function(x){return x.split(/ and (?=i\b)/i);})).filter(function(x){return about.test(x);});
+  if(about&&!about.test(e.text))continue;
+  for(var k=0;k<parts.length;k++){
+   var sj=cqSubject(about?parts[k]:parts[k].split(/ (?:and|but) (?=i\b)/i)[0])||cqSubject(parts[k]); if(!sj||!/^(?:you|your \w+) \S+/i.test(sj.c))continue;
+   var day=hubThreadDay(e.t), line=day+' you told me '+sj.c.charAt(0).toLowerCase()+sj.c.slice(1)+'. Want to go there?';
+   if(day&&(about||HUB_THREAD.asked.indexOf(line)<0)&&srcLineOk(line,{kind:'reading'})){HUB_THREAD.asked.push(line); return line;}}}
+ return HUB_THREAD_NONE;}
 /* a question nobody could hear was not asked, unless the line is on screen beside their typing */
 function hubKeepUnheard(played,why){
  if(played){hubListen(HUB.sayN); return;}
@@ -137556,7 +137748,17 @@ function cqNameQuestion(){
  if(CQN.done===CURP.id)return '';
  if(CQN.out!==CURP.id){if(cqNameAsked())return ''; CQN.out=CURP.id;}
  return CQN_ASK;}
-function cqNameWaiting(){return !!CURP&&CQN.out===CURP.id&&CQN.done!==CURP.id;}
+/* THE NEXT THING SAID AFTER IT AND NOTHING LATER, 27 December: the question was still open turns into a talk, a one word
+   answer to another question became his name, and "Good to meet you, Beers." was said. Any other line of hers closes it */
+function cqNameWaiting(){
+ if(!CURP||CQN.out!==CURP.id||CQN.done===CURP.id)return false;
+ var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&!r.mp;});
+ var last=said.length?said[said.length-1].q:'';
+ return last?last===CQN_ASK||last===CQN_AGAIN:CQN.heard===CURP.id;}
+/* a word she has just used is not their name */
+function cqNameHers(name){
+ var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&r.q!==CQN_ASK&&r.q!==CQN_AGAIN;}).slice(-3);
+ return said.some(function(r){return new RegExp('\\b'+name+'\\b','i').test(r.q);});}
 /* what these words would do to the name: null when they are not about it */
 function cqNameMeans(v){
  if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||HUB.story||HUB.armed||HUB.set||HUB.pressing)return null;
@@ -137568,6 +137770,7 @@ function cqNameMeans(v){
   if(/^(?:no|nope|nah)\b/i.test(s))return fix&&fix.name?{name:fix.name,sure:true,asked:true}:{no:true};
   return fix;}
  var waiting=cqNameWaiting(), r=cqNameRead(v,waiting);
+ if(r&&waiting&&r.name&&!/^(?:please |just )?(?:call me|my name)/i.test(String(v).trim())&&cqNameHers(r.name))return null;
  if(r)r.asked=waiting;
  return r;}
 /* asked by the doors that only hand hub requests on. Words that are not about
@@ -137577,8 +137780,9 @@ function cqNameWants(v){
  cqNamePassed(); return false;}
 function cqNamePassed(){
  CQN.pend=null;
- if(!cqNameWaiting())return;
- if(CQN.heard===CURP.id||SRC_CHAT.some(function(r){return r.q===CQN_ASK;})){CQN.done=CURP.id; cqNameSpend();}}
+ if(!CURP||CQN.out!==CURP.id||CQN.done===CURP.id)return;
+ var seen=CQN.heard===CURP.id||SRC_CHAT.some(function(r){return r.q===CQN_ASK;});
+ CQN.done=CURP.id; if(seen)cqNameSpend();}
 function cqNameKeep(name){
  var w=CURP.who||(CURP.who={}), was=w.first;
  w.first=name;
@@ -139590,7 +139794,7 @@ function catchMis(row){
 /* whether this turn asks the model to listen for one */
 function catchWants(row){return !!(SRC_MODEL.catchReady&&row&&!stSafe()&&!showOnly()&&!catchMis(row));}
 function catchLand(row,sent,raw){
- var c=raw&&raw.catch; if(!c||!row)return null;
+ var c=raw&&raw.catch; if(!c||!row||lucAimed(row.t))return null;
  catchSync();
  var r; try{r=catchTake(c,{turn:row.t,sent:sent,mis:catchMis(row),safe:stSafe(),example:showOnly()});}catch(e){r={ok:false,why:'error'};}
  var k=r.ok&&catchLow(r.quote);
@@ -178367,7 +178571,8 @@ function rvOf(c){
  if(c.k==='ritual')return {nm:'Carry on?', kind:'Ritual', term:'ritual', ic:RV_IC.ritual, c:RV_COL.ritual,
   about:ritName(c.plan.steps)+(c.plan.days===7?', for another week.':', for another '+c.plan.days+' days.'), to:[], no:'No', go:'Yes'};
  if(c.k==='release'){
-  var said=storyOpen(c.entry.text), t=[rvStoryMark(c.entry)];
+  var mine=lucStory(c.entry.text); if(!mine)return null;
+  var said=storyOpen(mine), t=[rvStoryMark(c.entry)];
   if(c.ref)t.push({ic:RV_IC.thread, nm:c.thread, t:'Story thread', tip:unpackOf('story thread'), go:'thread', a:c.ref.id||''});
   c.places.slice(0,1).forEach(function(b){t.push({ic:RV_IC.place, nm:(PMBANDS.filter(function(x){return x.b===b;})[0]||{nm:b}).nm, t:'Place', tip:'You named this place in the story, or said yes to it.', go:'place', a:b});});
   return {nm:c.ref?rvCap(c.thread):'Let some of it go?', kind:'Release', term:'release', v:qpgMin(CQ_SIZES[0])+' min', ic:RV_IC.release, c:RV_COL.release,
@@ -182733,5 +182938,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014637722"></div>
+<div id="eof" hidden data-len="014658995"></div>
 </body></html>

@@ -40358,6 +40358,15 @@ function srcShiftAsk(t){
  var s=String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").trim(); if(/^["\u201c]/.test(s))return false;
  s=(s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim();
  return SRC_SHIFT_ASK.test(s)||SRC_SHIFT_WANT.test(s);}
+var SRC_TO_HER=/^(?: (?:ok|okay|please|just|can you|could you|will you|would you|can we|could we|shall we|lets|let us|let s|i want to|i wanna|i d like to|i would like to|i just want to|i need to|i have to|i just need to|no|nah|yes|yeah|well|so|um|uh|hey|oh|ugh|honestly|actually|look|alright|all right|now|and|but|then|cq|seaq|dude|man|i said|i mean|you can|you should|you need to|we can|we should|thats|that is|that s|im done|i am done|enough|stop|i|we|really|kind of|you know|i think|maybe|first))* $/;
+var SRC_TO_HER_AFTER=/^(?: (?:now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
+function srcToHer(raw,nm,at,phrase){
+ var s=nm.s, pos=nm.map[at+1], seg=raw.slice(0,pos).split(/[.!?;\n,]/).pop(), before=' '+normMap(seg).s.trim()+' ';
+ var rest=raw.slice(pos).split(/[.!?;\n,]/)[0], after=normMap(rest).s.trim();
+ after=' '+after.slice(Math.min(after.length,phrase.length)).trim()+' ';
+ var fix=function(x){return x.replace(/\s+/g,' ');};
+ if(!SRC_TO_HER.test(fix(before))&&fix(before)!==' ')return false;
+ return fix(after)===' '||SRC_TO_HER_AFTER.test(fix(after));}
 function srcIntent(turn){
  if(srcShiftAsk(turn))return {intent:'shift',cue:'new thread'};
  var raw=String(turn||''), nm=normMap(raw), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
@@ -40416,6 +40425,10 @@ function srcIntent(turn){
    while(at>=0&&(clause(at).reported||srcPeerReportedAfter(raw,nm,at,list[j])||(k==='shift'&&srcPeerDeclinesShift(s,at,clause(at).floor))))at=s.indexOf(c,at+1);
    if(at<0)continue;
    if(SRC_INTENT_MAXW[list[j]]&&clause(at).words>SRC_INTENT_MAXW[list[j]])continue;
+   /* TOLD, NOT ASKED, 27 December: "I guess I am scared she will stop talking to me" was read as an order to stop,
+      shown "Sure, let's move on." and never answered. Stop, move on, drop it and their kind are a request only when
+      nothing stands before them but what leads into asking her, and nothing follows but the same */
+   if((k==='move_on'||k==='vent')&&!srcToHer(raw,nm,at,list[j]))continue;
    /* the phrases that carry their own no are read as said; the others are
       set aside when a no stands before them, except clarify's, above */
    if(k!=='clarify'&&!/^(dont|do not)/.test(list[j])&&srcNegated(s,at+1,clause(at).floor))continue;
@@ -57694,6 +57707,30 @@ var LUC_AT_CQ=/^(?:because |and |so |well )*(?:(?:you should|shouldn't you|aren'
    is what goes back to him. */
 var LUC_AGAIN=/^i (?:just |already )?(?:said|told you)(?: that)? i (?:(felt|feel|was feeling|am feeling)|was|am|'m)(?: so| really| very| just| pretty)? ([a-z']+)(?:,? (?:dude|man|bro|cq|again|already|okay|ok))*$/;
 var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask me|ask|can you ask(?: me)?|can i (?:have|get)|do you have|got|let's have) (?:for )?(?:a |an |some |something |one )?)?(?:much |way |even )?(?:(?:deeper|better|harder) questions?|(?:something )?deeper)(?: (?:from you|than that|than this|please|now|about (?:that|this|it)))*$|^(?:(?:can|could) (?:you|we) |let's |i (?:want|need) to |let us )?(?:(?:go|dig|get|look) (?:a (?:little |bit )+)?(?:deeper|further|into (?:it|that|this))|dig (?:right )?in)(?: (?:on|into|with) (?:that|this|it))?(?: (?:please|now|than that))*$/;
+/* WORDS AIMED AT HER, OR AT THE PEOPLE WHO BUILD HER, ARE NEVER THE STORY, 27 December, the owner's talk: "Why are we
+   talking about this? We should be talking about my story." went out as a question with a topic, and an old complaint
+   came back as if it were his life. One sentence at a time; words reported of somebody else are a story. */
+var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
+/* she is asked to pick what to talk about */
+var LUC_THREAD=/^(?:(?:please|just|okay|ok|so|well|then|now),? )*(?:ask me (?:a |about a |about )?(?:thread|something|anything|one thing|a thing)|(?:give|pull|pick|throw) me a thread|(?:give|ask) me (?:a )?(?:question )?(?:from (?:my )?(?:record|story)))\b[^?]*\??$/;
+function lucAimedOne(x){
+ var c=lucNorm(x).trim().replace(/[.!]+$/,'');
+ if(!c||/\b(?:said|told|asked|yelled|texted) (?:him|her|them|me)\b|\b(?:he|she|they|mum|mom|dad) (?:said|says|told|asked)\b/.test(c))return false;
+ return LUC_AIM.test(c)||LUC_THREAD.test(c);}
+function lucSentences(t){return String(t==null?'':t).match(/[^.!?\n]+[.!?]*|\n/g)||[];}
+/* true when nothing they said here is theirs: all of it was aimed at her. A short question made of her own last words
+   ("Note-taking request?", "Beers?") is about her line, not about them */
+function lucAimed(t,prev){
+ var x=String(t||'').trim();
+ if(prev&&/\?$/.test(x)&&x.split(/\s+/).length<=4){
+  var ws=lucCore(x), pw=lucCore(prev); if(ws.length&&ws.every(function(w){return pw.indexOf(w)>=0;}))return true;}
+ return lucSentences(x).some(function(s){return lucAimedOne(s);});}
+function lucWantsThread(t){return lucSentences(t).some(function(s){return LUC_THREAD.test(lucNorm(s).trim().replace(/[.!]+$/,''));});}
+/* their words with what was aimed at her left out, on the way to anything that is kept, sent or named. A sentence
+   the safety read stops is never dropped */
+function lucStory(t){
+ var all=lucSentences(t), keep=all.filter(function(s){return s==='\n'||!lucAimedOne(s)||(typeof srcSafe==='function'&&srcSafe(s));});
+ return keep.length===all.length?String(t==null?'':t):keep.join('').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').trim();}
 /* prev is CQ's line before this turn, when there is one: "I didn't say I was
    tired" is a correction when CQ just said tired, and a story when it did not */
 function lucRead(text,prev){
@@ -57728,6 +57765,7 @@ function lucRead(text,prev){
   if(/^you (?:got|heard|have) (?:that|it|me|my words?) (?:all )?wrong\b|^you misheard\b/.test(c)){out.act='correct'; return;}
   if(LUC_HOW.test(c)){out.how=true; if(!out.act)out.act='complain'; return;}
   if(LUC_COMPLAIN.test(c)){if(!out.act)out.act='complain'; return;}
+  if(lucAimedOne(c)){if(!out.act)out.act='complain'; return;}
   if(LUC_DEEP.test(c))out.deep=true;});
  var fs=lucFeel(text), no={}; fs.forEach(function(x){if(x.no||out.denied.indexOf(x.w)>=0)no[x.f]=1;});
  out.off=no; out.feel=fs.filter(function(x){return x.self&&!no[x.f];}); out.all=fs;
@@ -58087,18 +58125,22 @@ function cqNames(reply,turn){
  return cqStems(reply).some(function(w){return mine.indexOf(w)>=0;});}
 var CQS_LEAD=/^(?:(?:and|but|so|well|yeah|yes|no|okay|ok|oh|um+|uh+|er|erm|anyway|anyways|then|also|today|yesterday|tonight|this morning|last night|i mean|you know|i guess|like|basically|honestly|actually|and then|plus|see|look|listen|man|god)\b[ ,]*)+/i;
 var CQS_PAST=/\b(?:was|were|did|had|got|went|said|told|took|left|made|gave|came|felt|saw|put|sat|shut|ran|spoke|broke|forgot|lost|found|kept|sent|met|woke|ate|drove|held|quit|began|heard|yelled|[a-z]{2,}[^e\s]ed)\b/i;
-function cqSubject(text){
+function cqSubject(text){return typeof lucStory==='function'?cqSubjectRead(lucStory(text)):cqSubjectRead(text);}
+function cqSubjectRead(text){
  var t=String(text||'').replace(/[\u2018\u2019]/g,"'").replace(/["\u201c\u201d]/g,'');
  if(!t.trim()||t.length>600)return null;
  t=t.replace(/(?:,\s*)?\b(?:um+|uh+|erm|sort of|kind of|basically|literally)\b,?/gi,'').replace(/(^|,)\s*(?:you know|i mean)\b,?/gi,'$1').replace(/,\s*like,\s*/gi,' ').replace(/\b(?:just|really|totally|fucking) /gi,'').replace(/\b(\w+)( \1\b)+/gi,'$1').replace(/\.{2,}|\s-+\s|\u2014/g,', ').replace(/\s+/g,' ');
  var parts=t.split(/(?:[.!?;,]+|\b(?:and then|but|because|so|and)\b(?= (?:i|i'm|i've|my|he|she|they|the|we)\b))/i), i;
+ /* THE POINT, NOT THE FIRST CLAUSE: what they did or did not do after "and I" or "but I" is usually it */
+ var after=/\b(?:and|but)\s+(?:then\s+)?(?=i\b)/i.exec(t);
+ if(after&&!/\b(?:every time|whenever)\b/i.test(t))parts=t.slice(after.index+after[0].length).split(/[.!?;,]+/).concat(parts);
  for(i=0;i<parts.length;i++){
   var c=parts[i].trim().replace(CQS_LEAD,'').trim();
   if(!/^(?:I|I'm|I've|My|He|She|They|The|His|Her|Mum|Mom|Dad|People|Everyone|Nobody|Every time|Whenever)\b/i.test(c)&&!/^[A-Z][a-z]+ (?:[a-z]+ed|said|told|is|was|keeps|left|got|took)\b/.test(c))continue;
   if(/\b(?:you|your|we|we're|we've|us|our)\b|\?/i.test(c))continue;
   if(/\b(?:don't know|do not know|not sure|i think|i wonder|i suppose|never ?mind|talk about|want to (?:talk|discuss|tell|say|ask|know)|to discuss|asking me|this app|cq|seaq|kill|suicide|die|died|dead)\b/i.test(c))continue;
   if(/^(?:i'?m|i am) (?:fine|good|okay|ok|alright|here|back|done|listening|ready)\b/i.test(c)||/^i (?:see|mean|know|guess|suppose|agree|disagree|hear)\b/i.test(c)||/^(?:that|it)\b/i.test(c))continue;
-  c=c.replace(/ (?:and|but|or|so|because|then|like|though|anyway|or something|and stuff|and everything)$/i,'').replace(/ (?:today|yesterday|again today)$/i,'');
+  c=c.replace(/ (?:after|before|like) (?:that|this)$/i,'').replace(/ (?:and|but|or|so|because|then|like|though|anyway|or something|and stuff|and everything)$/i,'').replace(/ (?:today|yesterday|again today)$/i,'');
   var n=c.split(' ').length;
   if(n>11){var cut=c.replace(/^(.{12,}?) (?:when|after|before|while|which|who|in front of|even though)\b.*$/i,'$1'); c=cut; n=c.split(' ').length;}
   if(n<3||n>11)continue;
@@ -58106,22 +58148,81 @@ function cqSubject(text){
   /* a verdict on themselves is never said back */
   if(/\b(?:idiot|stupid|dumb|failure|worthless|useless|loser|pathetic|broken|burden|crazy|awful person|bad (?:person|mum|mom|dad|friend)|not (?:good )?enough|hate myself|i'?m nothing)\b/i.test(c)||typeof cqgVerdict==='function'&&cqgVerdict(c))continue;
   if(!cqStems(c).length||/\b(?:that|it|this) (?:happened|happens)$/i.test(c))continue;
+  c=c.replace(/^((?:every time|whenever)\b.+?)\s+(?=(?:I|I'm|I've|my)\b)/i,'$1, ');
   var low=c.replace(/^(?:My|He|She|They|The|His|Her|People|Everyone|Nobody|Every|Whenever)\b/i,function(w){return w.toLowerCase();}).replace(/\bI(?=\b)/g,'i').replace(/\bMy\b/g,'my').replace(/\bmine\b/g,'yours');
   var you=lucYou(low).replace(/\byou\u2019re not\b/g,'you\u2019re not');
   if(/\b(?:i|me|my)\b/i.test(you))continue;
-  return {c:you, past:CQS_PAST.test(c), pattern:/\b(?:always|every time|every single time|keep|keeps|never|over and over|all the time)\b/i.test(c)};}
+  return {c:you, n:t.replace(CQS_LEAD,'').trim().split(' ').length, past:CQS_PAST.test(c), pattern:/\b(?:always|every time|whenever|every single time|keep|keeps|never|over and over|all the time)\b/i.test(c)};}
  return null;}
-/* the line with its subject in it. n turns the form, so no two turns sound alike; a pattern is said and checked */
+/* ONE SHORT PIECE, NEVER THE WHOLE TURN. The tail that only places it goes (when, where, how long); where nothing
+   can go, "you" goes ("Skipped the gym."), or the thing it was about stands alone ("Your birthday."). */
+var CQS_TAIL=/\s+(?:last night|this morning|this afternoon|this week|today|yesterday|tonight|again|twice|once more|all (?:week|day|morning|night)|for (?:a|an|\w+) (?:year|week|month|day|hour)s?|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|in front of \w+|at (?:dinner|lunch|work|midnight|night)|in (?:the )?(?:car|meetings|the meeting)|on the way to \w+|without asking)$/i;
+/* {p: the piece} */
+function cqPiece(s){
+ var c=s.c, m;
+ if(s.pattern)return {p:c};
+ m=/^(.+?) (?:when|because|while|after|before|even though) .+$/i.exec(c); if(m&&m[1].split(' ').length>=4)c=m[1];
+ while(CQS_TAIL.test(c)&&c.replace(CQS_TAIL,'').split(' ').length>=2)c=c.replace(CQS_TAIL,'');
+ /* already a part of what they told */
+ if(c.split(' ').length<s.n-1&&c.split(' ').length<=9)return {p:c};
+ if(/^you(?:\u2019re|\u2019ve)? /i.test(c)){
+  if(c===s.c)c=c.replace(/^you(?:\u2019re|\u2019ve)? (?:finally )?/i,'');
+  return {p:c.split(' ').length>9?c.split(' ').slice(0,8).join(' ').replace(/ (?:the|a|an|to|of|and|with|your|at|on|for|in)$/i,''):c};}
+ if(c!==s.c&&c.split(' ').length<=9)return {p:c};
+ /* someone else's act: who and the thing it was about, never the whole of it */
+ var who=/^((?:your|the) (?!\w+ing\b)\w+) /i.exec(c), what=/ ((?:your|the|a|an) (?!lot\b|bit\b|way\b)\w+)(?= |$)/i.exec(c);
+ if(what)return {p:who&&who[1]!==what[1]?who[1]+' and '+what[1]:what[1]};
+ if(who)return {p:who[1]};
+ if(/^(?:he|she|they) /i.test(c)&&c.split(' ').length>4)return {p:c.replace(/^\w+ /,'')};
+ return {p:''};}
+/* the openers and questions turn with what they told, and none runs twice together */
+var CQS_SAY={
+ sore:{o:['I\u2019m sorry.','Oh\u2026 that\u2019s hard.','Ouch.','That\u2019s a rough one.'],q:['How are you holding up?','What stays with you most?','What was the worst part?','What do you wish had happened?','Where does it leave you?']},
+ other:{o:['Oh.','Hm.','Huh.'],q:['How did that land with you?','What did you do next?','What did you want to say?','How did you take it?','Was that expected?']},
+ miss:{o:['Ah.','Oh.','Mm.'],q:['What got in the way?','What did you try?','What happens now?','What would have helped?','How much does it matter to you?']},
+ own:{o:['Okay.','Right.','Mm.'],q:['What was going on just before?','How was it afterwards?','What made today the day?','What happened next?','What was on your mind then?','How do you feel about it now?']}};
+function cqFirst(x){return String(x||'').split(/(?<=[.?!])\s/)[0];}
+/* a whole reply that names it: said is the talk's earlier lines, newest last; n turns "often no opener" */
+/* said: the talk's earlier replies; earlier: what they said before in THIS talk and nothing else */
+function cqCompose(turn,sore,said,n,earlier){
+ var s=cqSubject(turn); if(!s)return '';
+ var p=cqPiece(s).p, P=p.charAt(0).toUpperCase()+p.slice(1), prev=(said&&said[said.length-1])||'', all=(said||[]).join('\n');
+ if(!p)return '';
+ /* SHE CAN BRING ONE THING BACK, from this talk only and once: the same person again, or the same thing again,
+    checked and never declared */
+ var mine=cqStems(s.c), rep=(earlier||[]).some(function(t){var o=cqSubject(t); return !!o&&mine.length>1&&mine.filter(function(w){return cqStems(o.c).indexOf(w)>=0;}).length>=Math.max(2,mine.length-1);});
+ if(rep&&!s.pattern&&all.indexOf('Is that a pattern?')<0)return 'That\u2019s come up twice now\u2026 '+P+'. Is that a pattern?';
+ var who=/^your (\w+)\b/i.exec(s.c), back=who&&(earlier||[]).some(function(t){return new RegExp('\\bmy '+who[1]+'\\b','i').test(t);})&&all.indexOf('That\u2019s your '+who[1]+' again.')<0?'That\u2019s your '+who[1]+' again.':'';
+ if(s.pattern){var f=['Did I hear that right? '+P+'.',P+'. Have I got that right?','So this keeps happening: '+p+'. Is that right?'];
+  return f.filter(function(x){return all.indexOf(x.slice(0,14))<0;})[0]||f[(n||0)%f.length];}
+ var k=sore?'sore':/^you(?:\u2019ve)? (?:\w+ )?(?:didn\u2019t|couldn\u2019t|can\u2019t|haven\u2019t|won\u2019t|never|missed|failed|forgot)\b/i.test(s.c)?'miss':/^you\b/i.test(s.c)?'own':'other', S=CQS_SAY[k];
+ /* each turn starts the list somewhere else, so first turns do not all ask the same thing */
+ var at=String(turn).length%S.q.length, Q=S.q.slice(at).concat(S.q.slice(0,at));
+ var q=Q.filter(function(x){return all.indexOf(x)<0;}); q=(q.length?q:Q.filter(function(x){return prev.indexOf(x)<0;}))[0];
+ var o=sore||(n||0)%3===2?S.o.filter(function(x){return cqFirst(prev)!==x&&all.indexOf(x)<0;})[0]||'':'';
+ if(back)return back+' '+P+'. '+q;
+ /* heavy: the thing said, then a breath */
+ return [o,P+(sore?'\u2026':'.'),q].filter(Boolean).join(' ');}
+/* a release named by what they stopped doing, from their own story: "saying yes to everything"; '' when it can not
+   be said cleanly, and the feelings the receipt reached are named instead */
+var CQS_ING={say:'saying',put:'putting',take:'taking',give:'giving',let:'letting',do:'doing',avoid:'avoiding',check:'checking',apologise:'apologising',apologize:'apologizing',skip:'skipping',work:'working',carry:'carrying',cave:'caving',hide:'hiding',snap:'snapping',shout:'shouting',drink:'drinking',eat:'eating',agree:'agreeing',pretend:'pretending',blame:'blaming',chase:'chasing',worry:'worrying'};
+function cqLetGo(text){
+ var parts=String(text||'').split(/[.!?;,]+|\b(?:and|but|because)\b/i), i;
+ for(i=0;i<parts.length;i++){
+  var s=cqSubject(parts[i]); if(!s)continue;
+  var m=/^you (?:always |never |just |keep )?([a-z]+)( .+)?$/i.exec(s.c), v=m&&m[1].toLowerCase(); if(!m)continue;
+  var ing=/ing$/.test(v)&&/\bkeep /i.test(s.c)?v:CQS_ING[v];
+  if(ing)return ing+(m[2]||'').replace(/ when .+$/i,'');}
+ return '';}
+/* a line that is kept gets the piece put before it */
 function cqWithSubject(line,turn,n){
  var s=cqSubject(turn); if(!s||!line||cqNames(line,turn))return line;
- var C=s.c.charAt(0).toUpperCase()+s.c.slice(1), ss=String(line).match(/[^.!?]+[.!?]*["\u201d]?/g)||[line];
+ var p=cqPiece(s).p; if(!p)return line;
+ var P=p.charAt(0).toUpperCase()+p.slice(1), ss=String(line).match(/[^.!?]+[.!?]*["\u201d]?/g)||[line];
  ss=ss.map(function(x){return x.trim();}).filter(Boolean);
  var q=/\?["\u201d]?$/.test(ss[ss.length-1])?ss.pop():'', lead=ss.join(' ');
- if(s.pattern)return ((/\bsorry\b/i.test(lead)?'I\u2019m sorry. ':'')+'Did I hear that right? '+C+'.').trim();
- /* "that" and "it" in the question now have the sentence before them to point at */
- var k=(n||0)%3, mid=k===1?'So '+s.c+'.':C+'.';
- if(k===2&&s.past&&/^what was that like(?: for you)?\?$/i.test(q)){mid='';q='What was it like when '+s.c+'?';}
- return [lead,mid,q].filter(Boolean).join(' ');}
+ if(s.pattern)return ((/\bsorry\b/i.test(lead)?'I\u2019m sorry. ':'')+'Did I hear that right? '+P+'.').trim();
+ return [lead,P+'.',q].filter(Boolean).join(' ');}
 /* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
    Only what the quick release needs: the run sizes, and reading a
@@ -58690,6 +58791,8 @@ function cqNameRead(words,asked){
   .replace(/[.!?,;:]+$/,'').replace(/^(?:(?:um+|uh+|er+|oh|hey|hi|hiya|hello|well|so|sure|yeah|yes)\b[,.!]? )+/i,'')
   .replace(/^(?:hey|hi|hello)[,.!]? /i,'').trim();
  if(!t||t.length>60)return null;
+ /* a question is not a name, 27 December: "Beers?" was kept as one */
+ if(/\?\s*["']?$/.test(String(words).trim())&&!/^(?:call me|my name)/i.test(t))return null;
  if(asked&&CQNAME_NO.test(t.replace(/,/g,'')))return {no:true};
  var x=CQNAME_EXPLICIT.exec(t), explicit=!!x, frame='';
  if(!x&&!asked)return null;
