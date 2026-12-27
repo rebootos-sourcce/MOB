@@ -79,6 +79,33 @@ const SWITCH='loadP(6); render();';
   ok(out.length>3&&out[out.length-1]-out[0]>2,'the pop-up card settles out'+at+', '+out.length+' frames');
   ok(fr[fr.length-1]===null,'and then it is gone'+at);
   ok(await p.evaluate(()=>!document.getElementById('pgpop')&&!PP.open),'and it gave up its id at once'+at);
+  /* A PAGE CHANGE: the pressed door lights before the page is built, the old
+     page and the new hand over together, and nothing is left behind */
+  const PRESS=to=>p.evaluate(to=>new Promise(res=>{ const btn=document.querySelector('#tabbar [data-tabk="'+TAB[to]+'"]');
+    const o={parts:[],circle:[]}, t0=performance.now(); btn.click();
+    o.lit=btn.getAttribute('aria-pressed')==='true'; o.builtAtOnce=S.tab===TAB[to];
+    const f=()=>{ for(const a of document.getAnimations()){ const q=a.effect&&a.effect.pseudoElement;
+        if(q&&/view-transition-(old|new)\(page\)/.test(q)&&!o.parts.includes(q))o.parts.push(q); }
+      const c=document.getElementById('srcface');
+      if(c&&S.tab===TAB.STORY){ const r=c.getBoundingClientRect(); if(r.width){ const k=[r.x,r.y,r.width,r.height].map(Math.round).join(); if(!o.circle.includes(k))o.circle.push(k); } }
+      if(performance.now()-t0<1100)return requestAnimationFrame(f);
+      o.built=S.tab===TAB[to]; o.left=document.documentElement.className.includes('vtp'); o.rising=document.querySelectorAll('.tabin').length;
+      res(o); };
+    requestAnimationFrame(f); }),to);
+  await go(p,'SUMMARY');
+  let pg=await PRESS('FIELD');
+  ok(pg.lit&&!pg.builtAtOnce&&pg.built,'a press lights its door before the page is built'+at+', '+JSON.stringify(pg));
+  ok(pg.parts.length===2,'the old page and the new one hand over together'+at+', '+pg.parts.join(' '));
+  ok(!pg.left,'and no transition name is left on the page'+at);
+  await go(p,'FIELD');
+  pg=await PRESS('STORY');
+  ok(pg.built&&pg.circle.length===1,'arriving on Story, the circle stands in one place'+at+', '+JSON.stringify(pg.circle));
+  await go(p,'SUMMARY'); await p.evaluate(()=>document.body.classList.add('quiet'));
+  pg=await PRESS('FIELD');
+  ok(pg.built&&!pg.parts.length,'with Quiet on the page is a plain cut'+at+', '+pg.parts.join(' '));
+  await p.evaluate(()=>document.body.classList.remove('quiet'));
+  /* a drill, a door or a restore still changes the page in the same call */
+  ok(await p.evaluate(()=>{ setTab(TAB.SUMMARY); return S.tab===TAB.SUMMARY; }),'setTab itself still answers at once'+at);
   /* a bead starts from rest */
   if(w>900){
    await go(p,'FIELD');
