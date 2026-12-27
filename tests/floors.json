@@ -1,5 +1,9 @@
 {
   "about": [
+    "pressfeel 32 to 34, 27 December: an example clip stands alone, centered and full size, at 1440 and 390. Read off a green local run.",
+    "New 27 December: motion 64, tests/motion.js, figures and bars move on a change, the page pop-up card moves in and out, a bead starts from rest and Quiet is still (owner). Red on the build before. Read off a green local run.",
+    "pressfeel 26 to 32, 27 December: the quiz circle holds one place on every question, clip and the ending at 1440 and 390. Red on the quiz before. Read off a green local run.",
+    "New 27 December: pressfeel 26, tests/pressfeel.js, a press answers on every kind of button and a redraw is not an arrival (owner, ease in and ease out). Red 13 on the build before. Read off a green local run.",
     "New 27 December: meditation 176, tests/meditation.js, Meditative journeys under Play (owner). Read off a green local run; trunk has no such page.",
     "New 26 December: meter 89, tests/meter.js, the app's half of the dashboard counts, shipped switched off (ui/meter.js). Red on the build before. Read off a green local run.",
     "New 26 December: refine 39, tests/refine.js, Refine CQ as a talk (owner). Red on the build before the change. Read off a green local run.",
@@ -525,6 +529,7 @@
     "unpack": 822,
     "layer-observatory": 50,
     "meter": 89,
+    "pressfeel": 34,
     "recordlink": 75,
     "srcthread": 40,
     "valuefelt": 7,
@@ -682,6 +687,7 @@
     "fieldnight": 78,
     "frontpage": 221,
     "meditation": 176,
+    "motion": 64,
     "affirm": 74,
     "exampleprofiles": 334,
     "psychepanel": 65,

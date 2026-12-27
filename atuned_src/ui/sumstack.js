@@ -148,8 +148,11 @@ function sumStackHtml(r){
 function sumStackPaint(r){
  var h=document.getElementById('sumstackl'); if(!h)return;
  var html=r?sumStackHtml(r):'';
- if(html===SS_LAST&&h.innerHTML)return;
- SS_LAST=html; h.innerHTML=html;}
+ if(!(html===SS_LAST&&h.innerHTML)){SS_LAST=html; h.innerHTML=html;}
+ var fig=[];
+ [].forEach.call(h.querySelectorAll('.ss-bar'),function(row){var k=row.getAttribute('data-tip-k');
+  fig.push({k:'v:'+k,el:row.querySelector('.ss-f')},{k:'w:'+k,el:row.classList.contains('ss-fill')?row:null,p:'--v'});});
+ figMove('stack',fig);}
 /* leaving the Summary empties the bars, as it empties the page: a hidden
    surface never sits in the document asserting a stale reading */
 function sumStackClear(){

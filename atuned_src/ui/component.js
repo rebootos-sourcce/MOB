@@ -534,6 +534,50 @@ function isBooted(){
  return (typeof BOOT_LIFTED!=='undefined'&&BOOT_LIFTED)||!document.getElementById('boot');}
 function afterBoot(fn){if(isBooted()){fn();return;}
  requestAnimationFrame(function(){afterBoot(fn);});}
+/* EVERY OTHER FIGURE AND BAR MOVES ON A CHANGE TOO, 27 December. The rings
+   swept and the Field's rows, the Summary's figures and the Body's seats cut
+   in one frame: CQ 62% to 42%. Same span, curve and stagger as the ring sweep.
+   An item is {k: who it is, el, p: a CSS property for a bar and none for a
+   figure, snap: true where there is nothing to count}. The rewritten markup
+   holds the true value and it is stashed on the element before anything is
+   written over it, so a count always lands on what the renderer wrote. A dash
+   is not a number, so it is shown at once; so is a first sight. */
+var FIGM={}, FIGM_RAF=0;
+function figAt(m,now){return m.from+(m.to-m.from)*crMoAt(m,now);}
+function figPaint(m,now){
+ if(m.done||now>=m.t0+m.dur){m.done=true;
+  if(m.prop)m.el.style.setProperty(m.prop,m.raw); else m.el.textContent=m.raw;
+  if(m.prop)m.el.style.transition=m.tr; return;}
+ var s=figAt(m,now).toFixed(m.dp)+m.suf;
+ if(m.prop)m.el.style.setProperty(m.prop,s); else m.el.textContent=s;}
+function figTick(now){
+ FIGM_RAF=0; var live=false;
+ Object.keys(FIGM).forEach(function(g){Object.keys(FIGM[g]).forEach(function(k){var m=FIGM[g][k];
+  if(m.done)return; figPaint(m,now); if(!m.done)live=true;});});
+ if(live)FIGM_RAF=requestAnimationFrame(figTick);}
+function figMove(group,items){
+ var now=performance.now(), was=FIGM[group], next={}, still=rbStill()||!isBooted(), n=0, any=false;
+ items.forEach(function(it){var el=it.el; if(!el)return; any=true;
+  /* out of sight, what was last seen is kept, so a change made elsewhere moves
+     on the way back. A thing never seen is noted as it stands, to move from */
+  var hid=!el.offsetParent;
+  if(hid&&was&&was[it.k]){next[it.k]=was[it.k];return;}
+  if(el._figTo===undefined){el._figTo=it.p?el.style.getPropertyValue(it.p):el.textContent; el._figTr=el.style.transition;}
+  var raw=el._figTo, num=crMoNum(raw), m=was&&was[it.k];
+  if(!num)return;
+  var o={el:el,prop:it.p||'',raw:raw,to:num.n,dp:num.dp,suf:num.suf,dur:ENTER_SPAN,from:num.n,t0:now,done:true,tr:el._figTr};
+  if(m&&m.raw===raw){o.from=m.from;o.t0=m.t0;o.done=m.done;o.dp=m.dp;}
+  else if(!still&&!hid&&!it.snap){
+   /* from where the last move had got to; a bar that was not there grows from nothing */
+   var from=m?(m.done?m.to:figAt(m,now)):(was&&it.p?0:null);
+   if(from!==null&&from!==num.n&&(!m||m.suf===num.suf)){o.from=from;o.done=false;
+    o.t0=now+Math.min(n++,8)*ENTER_STAGGER; if(m)o.dp=Math.max(m.dp,num.dp);}}
+  if(!o.done&&still)o.done=true;
+  next[it.k]=o;
+  if(o.prop&&!o.done)el.style.transition='none';
+  if(!hid)figPaint(o,now);});
+ if(any)FIGM[group]=next;
+ if(!FIGM_RAF&&Object.keys(next).some(function(k){return !next[k].done;}))FIGM_RAF=requestAnimationFrame(figTick);}
 var CRMO={}, CRMO_RAF=0;
 function crMoNum(t){var m=/^(-?\d+(?:\.(\d+))?)(\D*)$/.exec(t||'');
  return m?{n:+m[1],dp:m[2]?m[2].length:0,suf:m[3]}:null;}
@@ -2221,4 +2265,9 @@ function fieldRows(r){
     +(fl.getAttribute('data-tip')?' data-tip-k="Flow" data-tip="'+esc(fl.getAttribute('data-tip'))+'"':'')
     +' aria-label="'+esc('Flow, '+(/[1-9]/.test(fv)?fv:'not read'))+'"><span class="fr-i" aria-hidden="true">'+rbIcon('flow')+'</span>'
     +'<span class="fr-n">Flow</span><span class="fr-v">'+esc(/[0-9]/.test(fv)&&!(r&&r.unread)?fv:'\u2013')+'</span></button>':'')
-  +'<div class="fr-sws">'+sw+'</div></div>';}
+  +'<div class="fr-sws">'+sw+'</div></div>';
+ var fig=[];
+ [].forEach.call(h.querySelectorAll('.fr-r'),function(row){
+  var nm=(row.querySelector('.fr-n')||{}).textContent, v=row.querySelector('.fr-v'), none=!v||!/[0-9]/.test(v.textContent);
+  fig.push({k:'v:'+nm,el:v},{k:'w:'+nm,el:row,p:'--w',snap:none});});
+ figMove('field',fig);}

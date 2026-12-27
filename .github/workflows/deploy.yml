@@ -909,6 +909,7 @@ jobs:
           - { gate: unpack, timeout: 20, command: node tests/unpack.js }
           - { gate: layer-observatory, timeout: 20, command: node tests/layer-observatory.js }
           - { gate: meter, timeout: 15, command: node tests/meter.js }
+          - { gate: pressfeel, timeout: 15, command: node tests/pressfeel.js }
           - { gate: recordlink, timeout: 20, command: node tests/recordlink.js }
           # 26 December: written and run by no job. Each passed on the trunk of that day.
           - { gate: achladder, timeout: 20, command: node tests/achladder.js }
@@ -972,6 +973,8 @@ jobs:
           - { gate: laws13, timeout: 20, command: node tests/laws13.js }
           # 26 December: one saved release, one event (tests/relevent.js). New, so report only first.
           - { gate: relevent, timeout: 20, command: node tests/relevent.js }
+          # 27 December: figures and bars move on a change, the pop-up card moves in and out, Quiet is still (tests/motion.js). New, so report only first.
+          - { gate: motion, timeout: 20, command: node tests/motion.js }
           # 26 December: the moment a release lands (tests/moment.js, ui/moment.js). New, so report only first.
           - { gate: moment, timeout: 20, command: node tests/moment.js }
           # 27 November: what a client's device shares with a practitioner
