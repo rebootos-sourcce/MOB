@@ -64,7 +64,7 @@ function sxWant(){
  if(SX.id&&SX.m&&SX.m.tone==='gold')return goldOf(CURP,SX.id)?SX.m:null;
  var g=sxNow();
  if(g&&!secretSeen(CURP,g.id))return g;
- return (!SX.greened&&sxGold())||g;}
+ return (!SX.greened&&sxGold())||g||ulAdvNext();}
 /* what is waiting to be done, as the panel says it, or null */
 function sxNow(){
  var x=questRingDue(); return x&&sxStory()&&SX.after!==sxMark()?sxGreenSay(x):null;}
@@ -389,7 +389,7 @@ function sxAnswer(a){
  if(m.k==='ach'){
   if(secretAnswer(CURP,m.id))pSave();
   SX.after=sxMark(); sxGone(true);
-  if(a==='seeit')ulSee(m.ach);
+  if(a==='seeit')ulOpen(m);
   return;}
  if(a==='show'){
   var x=m.x;

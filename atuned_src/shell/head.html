@@ -4825,7 +4825,13 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
 #staj button{display:flex;align-items:center;gap:16px;min-height:72px;padding:0 16px;border-radius:18px;border:1px solid var(--edge-2);background:#FFFFFF;color:#1B1714;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
 #staj i{width:40px;height:40px;border-radius:50%;border:1px solid #D8D4CF;display:flex;align-items:center;justify-content:center;flex:none}
 #staj button:hover,#staj button:focus-visible{border-color:#1B1714}
-body.aj-open .rvw,body.aj-open .rvp,body.aj-open .sxp,body.aj-open .sxr,body.aj-open .sx-host,body.aj-open #ftut{visibility:hidden!important}
+body.aj-open .sxp,body.aj-open .sxr,body.aj-open .sx-host,body.aj-open #ftut{visibility:hidden!important}
+/* the adventure's card has the panel to itself: Where to start under it left it
+   a short window that cut off the minutes and Play */
+.lsec-bd:has(.med-adv) #start{display:none}
+.med-days{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px}
+.med-days i{width:12px;height:12px;border-radius:50%;border:1.5px solid currentColor}
+.med-days i.on{background:currentColor}
 .st-qrl-btn[aria-expanded="true"]{background:#1B1714;color:#FFFFFF;border-color:#1B1714}
 @media (max-width:720px){
  #staj{width:calc(100% - 32px);margin-left:16px;flex-direction:row;justify-content:space-evenly;gap:0;padding:4px 0;background:#FFFFFF}
@@ -15047,7 +15053,8 @@ body.tab-journey #medrail{display:block}
 .med-advq{margin:0;font-size:14px;color:var(--dim)}
 .med-bars{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:76px;flex:none}
 .med-bars i{width:14px;border-radius:7px;background:var(--c);opacity:.55}
-.med-adv .med-len{gap:8px;padding:4px 0}
+.med-adv .med-len{gap:4px;padding:4px 0;align-self:stretch}
+.med-adv .med-ln{width:min(var(--d),23%);height:auto;aspect-ratio:1;min-width:44px;min-height:0;flex:0 1 auto;padding:0}
 .med-adv .med-ctl{gap:14px;min-height:72px}
 .med-adv .med-rd{border-color:var(--edge,#D8D4CF)}
 .med-adv .med-big{background:#1B1714;color:#FFFFFF}

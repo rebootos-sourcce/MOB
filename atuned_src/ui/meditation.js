@@ -35,7 +35,7 @@ var MED_I={
  round:'<ellipse cx="12" cy="13" rx="10" ry="5"/><circle cx="12" cy="9.5" r="2.6"/><circle cx="21" cy="11" r="1.6" class="f"/>',
  pause:'<path d="M9 7v10M15 7v10"/>', play:'<path d="M8 5.5l11 6.5-11 6.5z" class="f"/>', stop:'<rect x="7" y="7" width="10" height="10" rx="1.5" class="f"/>',
  care:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.2v.1"/>', back:'<path d="M15 5l-7 7 7 7"/>', go:'<path d="M5 12h13M13 6l6 6-6 6"/>',
- save:'<path d="M6 4h12v16l-6-4-6 4z"/>', saved:'<path d="M6 4h12v16l-6-4-6 4z" class="f"/>', ritual:'<path d="M5 6h14v13H5zM8 4v4M16 4v4M5 10h14M12 12v5M9.500 14.500h5"/>', bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+ save:'<path d="M6 4h12v16l-6-4-6 4z"/>', saved:'<path d="M6 4h12v16l-6-4-6 4z" class="f"/>', flag:'<path d="M6 21V4h11l-2.500 4 2.500 4H6"/>', ritual:'<path d="M5 6h14v13H5zM8 4v4M16 4v4M5 10h14M12 12v5M9.500 14.500h5"/>', bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
  none:'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
  street:'<path d="M7 21L10 3M17 21L14 3M12 6v2M12 11v3M12 17v3"/>', nature:'<path d="M5 19C5 9 11 5 20 4c0 10-6 15-12 14M5 20c3-6 6-8 10-10"/>', interior:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
  bird:'<path d="M3 9c4 0 6 2 9 6 3-4 5-6 9-6-2 0-5-2-9 3C8 7 5 9 3 9z"/>', water:'<path d="M12 3.5c3.6 4.6 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.4-6.4 6-11z"/>',
@@ -314,7 +314,7 @@ function medAdvHtml(level){
   +'<canvas class="med-advart" data-advart="'+a.art+'" width="480" height="168" aria-hidden="true"></canvas><p class="med-advq">'+esc(a.q)+'</p>'
   +'<div class="med-bars" role="img" aria-label="The notes of this level" style="--c:'+seatCol(BANDS[a.seat])+'">'+bars+'</div>'
   +(on?'<div class="med-advline" aria-hidden="true"><b id="advfill"></b></div>':medLenRow(medAdvLen()))
-  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('toritual',null,'med ritual',medSvg(MED_I.ritual),'med-rd')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
+  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('toritual',null,'med ritual',medSvg(MED_I.ritual),'med-rd')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+(care?'':medQuestRow(level))+'</div>';}
 function medAdvPaint(){
  var c=document.querySelector('#insight canvas[data-advart]'); if(!c||typeof BADGEART==='undefined')return;
  BADGEART.still(c.getAttribute('data-advart'),c); medProgress();}
@@ -374,6 +374,50 @@ if(typeof document!=='undefined'){
   var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')medAudioShut();});
  window.addEventListener('resize',medAudioPlace);}
+
+/* ---- an adventure as a side quest: play it to the end on three days ---- */
+function medQuestDef(level){
+ var a=MED_ADV[level], two=primaryTwo(CURP).two[0];
+ return {id:'QA.adv'+level, v:1, kind:'side', from:'generated', title:a.nm, intention:'Play it to the end on three days.',
+  arch:[questArch(two?two.nm:ARCH[0].nm)], pats:[], days:21,
+  levels:[{n:1, time:5, how:'Listen to the end', practices:[{k:'practice', practice:'listen', say:'Play '+a.nm+' to the end.'}]}],
+  evidence:{days:3}, after:{on:'ritual'}};}
+/* the newest run of it, and where that stands; '' when there is none open */
+function medQuestAt(level){
+ var L=questRuns(CURP).filter(function(r){return r.q==='QA.adv'+level;}), run=L.length?L[L.length-1]:null;
+ var st=run?questState(run).status:'';
+ if(st==='declined'||st==='cancelled'){st=''; run=null;}
+ return {run:run, st:st};}
+function medQuestDo(how){
+ var level=typeof CONE!=='undefined'&&CONE.adv; if(!level||!avOwn())return;
+ var x=medQuestAt(level), by={by:'person'}, r;
+ if(how==='delete'){if(!x.run)return; r=x.st==='offered'?questDecline(CURP,x.run.id,{by:'person', gone:true}):questCancel(CURP,x.run.id,{by:'person', gone:true});}
+ else if(x.run&&x.st==='accepted'){
+  if(how!=='start')return;
+  if(questActive(CURP,'side').length){status('Another side quest is on. This one waits as saved.'); return;}
+  r=questStart(CURP,x.run.id,by);}
+ else if(!x.run)r=questTake(CURP,medQuestDef(level),1,{from:'rule', by:'person', start:how==='start'&&!questActive(CURP,'side').length});
+ else return;
+ if(!questKeep(CURP,r).ok){status('That did not save. Nothing changed.','fail'); return;}
+ var now=medQuestAt(level).st;
+ status(how==='delete'?'Deleted.':now==='active'?'Your side quest is on.':how==='start'?'Another side quest is on. This one waits as saved.':'Saved. It is on your quest page.');
+ questPaint(); medRender();}
+/* a real end counts the day, once; the quest store keeps one a day */
+function medQuestKept(level){
+ if(!avOwn())return;
+ var q=medQuestAt(level); if(q.st!=='active')return;
+ var t=questRead(CURP,q.run), x=t&&t.practices[0]; if(!x||x.done)return;
+ if(!questKeep(CURP,questPress(CURP,q.run.id,x.id,{by:'person'})).ok){status('That did not save. Your side quest did not take the day.','fail'); return;}
+ questPaint(); medRender();}
+function medQuestRow(level){
+ if(!avOwn())return '';
+ var x=medQuestAt(level), on=x.st==='active'||x.st==='paused'||x.st==='completed';
+ var n=x.run?Math.min(3,questDays(CURP,x.run).length):0, dots='';
+ for(var i=0;i<3;i++)dots+='<i'+(i<n?' class="on"':'')+'></i>';
+ return '<div class="med-ctl med-advq3" role="group" aria-label="Side quest">'
+  +(on?'<span class="med-days" tabindex="0" aria-label="'+n+' of 3 days" data-tip="'+esc(unpackOf('med quest days'))+'">'+dots+'</span>':medBtn('qstart',null,'med quest start',medSvg(MED_I.flag),'med-rd'))
+  +(x.run?(x.st==='completed'?'':medBtn('qdelete',null,'med quest delete',medSvg(MED_I.bin),'med-rd')):medBtn('qsave',null,'med quest save',medSvg(MED_I.save),'med-rd'))
+  +'</div>';}
 
 /* ---- attention training ---- */
 function medAttSources(){
@@ -488,7 +532,7 @@ function medRender(){
   var got=medHear(t), a=MEDV.ask.ans; if(!got.id)got.id='calm'; for(var k in got)if(!a[k])a[k]=got[k]; medAskNext();};
  var ok=h.querySelector('.med-ok'); if(ok)ok.focus();}
 function medPaintControls(){ medRender(); }
-function medEnded(spec){ medRender(); if(spec&&spec.rit)ritJourneyDone(spec.rit); }
+function medEnded(spec){ medRender(); if(spec&&spec.rit)ritJourneyDone(spec.rit); if(spec&&spec.adv)medQuestKept(spec.adv); }
 /* called by setTab on the way in, and on the way out */
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
@@ -526,6 +570,7 @@ function medDrop(){
  spec.saved=''; status('Removed.'); medRender();}
 
 var MED_ACT={
+ qstart:function(){medQuestDo('start');}, qsave:function(){medQuestDo('save');}, qdelete:function(){medQuestDo('delete');},
  toritual:function(){if(typeof CONE!=='undefined'&&S.tab===TAB.COMPASS&&CONE.adv)MEDV.cur=medAdvSpec(CONE.adv,CONE.advConf); medToRitual();},
  fam:function(v){MEDV.fam=v; medRender();},
  door:function(v){ if(MEDP.on&&v!==MEDV.view)medStop(); if(MEDT.on&&v!=='att')medAttStop(); MEDV.view=v; MEDV.cur=null; MEDV.ask=null; MEDV.make=null; MEDV.more=false; medRender();},
