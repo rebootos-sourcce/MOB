@@ -67,7 +67,7 @@ const layout = p => p.evaluate(() => {
 const hear = async (p, t) => { await p.evaluate(t => __hear(t), t); await wait(p, 500); };
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 
   console.log('\n=== one question in the centre ===');
   let p = await open(b, 1440, 900);

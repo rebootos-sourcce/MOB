@@ -233,9 +233,8 @@ graded('r06')(async (p, browser) => {
   await press(q); await press(q); await press(q);
   const s = await said(q), opener = await q.evaluate(() => SRC_OPEN);
   ok(/I keep replaying the argument/.test(back.text), 'r06 the reload brought the draft back into the entry, the precondition, ' + JSON.stringify(back));
-  /* 26 December: CQ first offers to keep what was being told (HUB_HELD, ui/hub.js), and greets on the next press */
-  const held = await q.evaluate(() => HUB_HELD);
-  ok(s.length === 2 && s[0] === held && s[1].indexOf('Hey, Theo.') === 0, 'r06 a reload is a new session: the told words are offered first, then one greeting, and no third line, ' + JSON.stringify(s));
+  /* CHANGED 27 December, owner: no remembered line opens a talk, so the told words are not offered back first */
+  ok(s[0].indexOf('Hey, Theo.') === 0 && s.filter(x => /^Hey,/.test(x)).length === 1 && !s.some(x => /replaying/i.test(x)), 'r06 a reload is a new session: one greeting, first, and no remembered line, ' + JSON.stringify(s));
   ok(!q.errs.length, 'r06 no page errors: ' + q.errs.join(' | '));
   await q.cx.close();
 });

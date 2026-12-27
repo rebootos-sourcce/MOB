@@ -428,6 +428,16 @@ const RENDER = async a => {
     z = await say('softer'); ok(z.vol < 1.05, 'softer ' + z.vol);
     z = await say('pause'); ok(z.paused, 'pause'); z = await say('resume'); ok(!z.paused && z.on, 'resume');
     z = await say('stop'); ok(!z.on && /Stopped/.test(z.s), 'she hears stop ' + z.s);
+    /* her mic over a playing sound, with a stand in for the browser's ear */
+    await p.evaluate(() => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { setTimeout(() => this.onstart && this.onstart(), 40); } stop() { setTimeout(() => this.onend && this.onend(), 40); } abort() { this.stop(); } }; });
+    await say('play rain'); await p.waitForTimeout(800);
+    const lv = () => p.evaluate(() => +MEDP.duck.gain.value.toFixed(2));
+    ok(await lv() === 1, 'full while her mic is shut');
+    await p.click('#strtalk'); await p.waitForTimeout(450); const low = await lv();
+    ok(await p.evaluate(() => !!(ST_LISTEN || ST_WANT_LISTEN)) && low <= .15, 'well down the moment she listens ' + low);
+    await p.click('#strtalk'); await p.waitForTimeout(2000);
+    ok(await p.evaluate(() => !ST_LISTEN && !ST_WANT_LISTEN && MEDP.on) && await lv() === 1, 'and back after, still playing ' + await lv());
+    await say('stop');
     z = await say('play sleep for twenty minutes'); ok(z.on && z.nm === 'Sleep' && z.len === 20, 'a spoken length is used ' + JSON.stringify(z));
     await p.click('#stcd-audio'); await p.waitForTimeout(500); ok(await p.evaluate(() => !MEDP.on), 'the button stops it');
     z = await say('play my last one'); ok(z.on && z.nm === 'Sleep', 'the last one ' + z.nm);

@@ -30,7 +30,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const booted = p => p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 });
 
 async function open(dir) {
-  const cx = await chromium.launchPersistentContext(dir, {});
+  const cx = await chromium.launchPersistentContext(dir, {executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
   const p = cx.pages()[0] || await cx.newPage(); p.errs = []; p.loads = 0;
   p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
   p.on('load', () => p.loads++);

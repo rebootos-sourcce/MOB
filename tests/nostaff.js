@@ -17,7 +17,8 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
    var opts=[].map.call(document.querySelectorAll('#psel option'),function(e){return e.textContent;});
    var pw=document.getElementById('pwrap');
    PRAC_BOOTED=false; pracSwitch(true); setTab(TAB.PRACTITIONER);
-   var prac=(document.getElementById('prlist')||{}).textContent+' '+(document.getElementById('prac')||{}).textContent;
+   /* CHANGED 27 December: a row now opens with its number, so the words are read as laid out, not run together */
+   var prac=(document.getElementById('prlist')||{}).innerText+' '+(document.getElementById('prac')||{}).innerText;
    return {names:names.length,opts:opts.length,groups:document.querySelectorAll('#psel optgroup').length,
     loader:pw?getComputedStyle(pw).display!=='none':false,
     skip:DEV_SKIP,prac:names.filter(function(n){return new RegExp('\\b'+n+'\\b').test(prac);}),example:/example/i.test(prac),sel:PRAC_SEL};});

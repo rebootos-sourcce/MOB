@@ -373,6 +373,10 @@ const OWN_INIT = () => { window.OWN = function () { loadP(0); CHARGES.forEach(fu
         if (b.closest('.rel-log')) return;
         n++;
         /* lines and result rows answer through the card's one delegated press; every other button carries its own handler */
+        /* CHANGED 27 December: Speakers (ui/insharm.js) answers through one press listener on the document, so it is held
+           to that: a press must flip what it says */
+        if (b.id === 'relspk') { var was = b.getAttribute('aria-pressed'); b.click(); var now = document.getElementById('relspk').getAttribute('aria-pressed');
+          if (now === was) bad.push('no handler: relspk'); document.getElementById('relspk').click(); return; }
         var delegated = !!b.closest('[data-relh],[data-relhit],#relqr,#relcarl');
         if (!delegated && typeof b.onclick !== 'function') bad.push('no handler: ' + (b.id || b.textContent.trim().slice(0, 30)));
         if (r.left < -1 || r.right > innerWidth + 1) bad.push('outside: ' + (b.id || b.textContent.trim().slice(0, 30)) + ' ' + Math.round(r.left) + '-' + Math.round(r.right) + ' in ' + innerWidth);
