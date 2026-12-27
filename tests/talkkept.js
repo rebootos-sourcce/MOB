@@ -41,7 +41,7 @@ const PAGE = o => {
     const js = (b, s) => new Response(JSON.stringify(b), { status: s || 200, headers: { 'content-type': 'application/json' } });
     if (o.hearNo && /voice\/hear$/.test(url)) { w.__heard++; return Promise.resolve(js({ error: 'no' }, o.hearNo)); }
     if (/voice\/capabilities/.test(url)) return Promise.resolve(js({ revision: 'voice-stream-mp3-1', state: 'configured-off', ears: 'ready' }));
-    if (/voice\/hear$/.test(url)) { w.__heard++; return new Promise(z => setTimeout(() => z(js({ text: w.__text, words: [] })), 200)); }
+    if (/voice\/hear$/.test(url)) { w.__heard++; if (q.body && q.body.get) w.__ms = +q.body.get('ms'); if (w.__ms) w.__from = performance.now() - w.__ms; return new Promise(z => setTimeout(() => z(js({ text: w.__text, words: [] })), 200)); }
     if (/voice\/synthesize/.test(url)) { const t = JSON.parse(q.body).text; w.__said.push(t); return Promise.resolve(new Response(wav(Math.min(14, t.length * 0.065)), { status: 200, headers: { 'content-type': 'audio/wav' } })); }
     return Promise.resolve(js({}, 404)); };
   class SR { constructor() { w.__made.push(this); this.on = false; this.results = []; }
@@ -143,6 +143,15 @@ const told = p => p.evaluate(() => (document.getElementById('stcant') || {}).tex
     await p.waitForFunction(() => window.__voice && SRC_VOICE.el, null, { timeout: 9000 }).catch(() => {});
     await p.evaluate(l => stSrcSpeak(l, { rest: true }), LINE); await p.waitForTimeout(900); await talk(p); await p.waitForTimeout(2500);
     ok((await me(p)).length === 0 && await p.evaluate(() => __heard > 0 && !!SRC_VOICE.el), 'the clip went, nothing was filed and the line plays on: ' + JSON.stringify(await me(p))); await p.cx.close();
+  }
+  {
+    const p = await open(browser); await quiet(p);
+    await p.evaluate(() => { EARS.under = EARS.rest = 60000; let was = false; const t = setInterval(() => { const on = !!(SRC_VOICE.el || ST_HUSH); if (was && !on) { window.__end = performance.now(); clearInterval(t); } was = on; }, 10); stSrcSpeak('Take your time with this one, and tell me where in the day it starts for you, and who was there.', { rest: true }); });
+    await p.waitForFunction(() => ST_HUSH, null, { timeout: 9000 }).catch(() => {});
+    await p.waitForFunction(() => !SRC_VOICE.el && !ST_HUSH && !SRC_VOICE.tail, null, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(500); await talk(p, 800);
+    await p.waitForFunction(() => SRC_CHAT.some(x => x.w === 'me'), null, { timeout: 7000 }).catch(() => {});
+    const early = await p.evaluate(() => Math.round(window.__end - window.__from));
+    ok(early < 120, 'the clip of what he says after a line starts when the line has ended, so her last words are not in it: ' + early + ' ms before its end'); await p.cx.close();
   }
   g('TOLD · when he cannot be heard');
   for (const [name, o, want] of [['a flat microphone', { flat: true }, /can.t hear your microphone/], ['a refused microphone', { refuse: true }, /turn your microphone on/], ['sound with no words', { text: '' }, /sound but no words/]]) {

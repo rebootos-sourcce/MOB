@@ -50,7 +50,7 @@
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
  gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
- deaf:false,ever:false,lost:false,cant:'',n:null,direct:false,told:{}};
+ deaf:false,ever:false,lost:false,was:false,cant:'',n:null,direct:false,told:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -328,8 +328,9 @@ function earsTick(){
  var over=line||!!SRC_VOICE.el, meter=!shim&&!!s&&s===e.own;
  /* the safety line is not talked over, and nobody listens under it */
  if(!s||!e.cap||!earsCan()||(shim?!shim.rec:line&&!(ST_OVER.on||meter))||over&&(SRC_VOICE.force||stSafe())){earsDrop(); return;}
- var R=e.cur;
- if(!R||R.src!==s||R.r.state!=='recording'){earsDrop(); earsRoll(false); return;}
+ var R=e.cur, ended=e.was&&!over; e.was=over;
+ /* her line has just ended: what he says next starts a clip of its own, without her last words in it */
+ if(!R||R.src!==s||R.r.state!=='recording'||ended&&!(shim?shim.begun:R.loud>=200)){earsDrop(); earsRoll(false); return;}
  earsLevels(s,ms).forEach(function(lvl,i,a){
   if(shim||meter&&!over)overStep(s.d,lvl,20,false,false);
   if(e.n){e.n.peak=Math.max(e.n.peak,lvl); if(!over)e.n.quiet+=20;}
