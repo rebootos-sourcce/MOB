@@ -10,6 +10,10 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## SeaQ adds a pain a person tells her about to their pain map. Ruled 27 December.
+
+His words: "If someone describes their pain to CQ, I want CQ to add that to their pain map." This brings a pain map back after the painted one went on 22 December: it is a list of spots told in the talk (`painmap` on the record), not a painted layer. Nothing is kept without a yes. A missing part or side is asked once. A worked example, a safety turn, a hurt, a loss, a story being told and a turn over thirty words are never asked. `engine/painmap.js`, `ui/painui.js`, `tests/painmap.js`.
+
 ## What to check at a body part. Ruled 27 December.
 
 The owner walked the body part by part and okayed each. The meanings live in `PARTCHECK` (`atuned_src/engine/data/practice.js`) and reach a person on the Body page, on hover over a part button and in the answer a press opens, under "Something to check". Left is the inner world, right is outer action. Every line is a question to check, never a diagnosis. `tests/partcheck.js` holds it.

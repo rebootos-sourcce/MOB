@@ -147,6 +147,7 @@ engine/cqplug.js
 engine/srclucid.js
 engine/cqsubject.js
 engine/cqflow.js
+engine/painmap.js
 engine/hubintent.js
 engine/cqname.js
 engine/ritsay.js
@@ -224,6 +225,7 @@ ui/quickrelease.js
 ui/relwrite.js
 ui/ritual.js
 ui/hub.js
+ui/painui.js
 ui/cqname.js
 ui/ritsay.js
 ui/affirm.js

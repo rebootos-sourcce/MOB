@@ -236,6 +236,8 @@ BROWSER = {
     'bodydial': ('node tests/bodydial.js', 20),
 # what to check at a body part, the owner's okayed readings, 27 December (tests/partcheck.js). Report only until three green runs.
     'partcheck': ('node tests/partcheck.js', 20),
+# the pain map from the talk, 27 December (tests/painmap.js). Report only until three green runs.
+    'painmap': ('node tests/painmap.js', 20),
     'cheer': ('node tests/cheer.js', 20),
     'cqface': ('node tests/cqface.js', 20),
     'lawsee': ('node tests/lawsee.js', 20),
