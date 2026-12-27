@@ -381,9 +381,14 @@ function ritOften(on){
 function ritTm(p){return (p&&p.tm)||ritMin(p&&p.steps)||1;}
 function ritCovers(p,day){
  /* a ritual that is one Refine question has nothing to ask once every one is
-    answered. It steps out quietly: only the days it was done still show */
+    answered. From the day the last one was answered it steps out quietly and
+    only the days it was done show. The days before stay as they were, a missed
+    one included, 27 December: answering today does not rewrite last week */
  if(p.steps&&p.steps.join()==='refine'&&typeof rqOpen==='function'&&!rqOpen()){
-  var had=ritEntryFor(p,day); return !!(had&&ritIsDone(had.x));}
+  var had=ritEntryFor(p,day); if(had&&ritIsDone(had.x))return true;
+  var full=CURP.intake&&CURP.intake.completedAt, end=ritToday0();
+  if(full&&pracDay(full)<end)end=pracDay(full);
+  if(day>=end)return false;}
  var s=ritStart0(p);
  /* a day set Once is on the plan whatever its weekday and its span say, and
     before the plan's own first day too: a Tuesday plan with today dropped on
