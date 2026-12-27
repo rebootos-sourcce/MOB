@@ -1862,6 +1862,8 @@ function stOfferNow(){
   if(r.w==='me'){if(r.a>=SRC_FROM&&!r.mis){turns.push(r.t); if(pend)asked++;} pend=false; after=true;}
   else{if(/^offer\|/.test(r.key||'')){at=i; after=false;} pend=!r.stand&&/\?/.test(r.q||'');}});
  if(at>=0)return after?null:SRC_CHAT[at];
+ /* while she is writing the talk, no release is offered until the picture is agreed; asking for one still works */
+ if(SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'&&!srcPictureAgreed(SRC_CHAT.map(function(r){return r.w==='me'?{w:'me',t:r.t}:{w:'src',t:r.q||''};})))return null;
  var o=srcReleaseOffer(turns,asked), u=srcLatestUserTurn(); if(!o||!u||u.mis||!hubOfferCan(o.ids))return null;
  return {key:'offer|'+o.w, q:o.line, w:'src', ids:o.ids, heard:u.t};}
 function stPlacedNow(){
