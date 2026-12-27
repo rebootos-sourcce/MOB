@@ -617,7 +617,8 @@ async function flowGate(browser,FILE,ok,booted){
    const seatOfText=t=>{const tl={}; parseStory(t).imprints.forEach(x=>{if(x&&x.band)tl[x.band]=(tl[x.band]||0)+(x.amt||1);});
     let b=null,v=0; Object.keys(tl).forEach(k=>{if(tl[k]>v){v=tl[k];b=k;}}); return b;};
    const r=compute(), tier=r.DQ>=70?1:(r.DQ>=40?2:3);
-   const light=seat=>{const tr=TRACK4BAND[seat]; const fit=PRACTICE.filter(p=>p.tier<=tier&&!p.tc);
+   const light=seat=>{const tr=TRACK4BAND[seat]; /* a practice of its own (own, Refine CQ) is never what a seat calls for (ritRead). NAMED CHANGE, 27 December */
+    const fit=PRACTICE.filter(p=>p.tier<=tier&&!p.tc&&!p.own);
     const f=fit.filter(p=>p.track===tr); const set=f.length?f:fit;
     return set.slice().sort((a,b)=>(a.min-b.min)||(a.tier-b.tier))[0].nm;};
    const avSeats=CURP.avatar.pairs.map(p=>seatOfText(p.notbe)).filter(b=>b&&W.some(n=>n.b===b&&n.sq>0));
@@ -1542,7 +1543,7 @@ async function flowGate(browser,FILE,ok,booted){
   /* the Library counts by kind what this load can take, worked out here off
      the practice table, the tier and the kind map */
   const ls=await pg.evaluate(async()=>{const st=ritRead(), tier=st.c&&st.c.tier||1;
-   const want={}; PRACTICE.filter(p=>p.tier<=tier).forEach(p=>{const k=RIT_KIND_OF[p.k]||'med'; if(k!=='aff'&&k!=='msr')want[k]=(want[k]||0)+1;});
+   const want={}; PRACTICE.filter(p=>p.tier<=tier&&(p.k!=='refine'||rqOpen())).forEach(p=>{const k=RIT_KIND_OF[p.k]||'med'; if(k!=='aff'&&k!=='msr')want[k]=(want[k]||0)+1;});
    const got={}; document.querySelectorAll('#flowleft .r9-lib').forEach(r=>{got[r.getAttribute('data-id')]=+r.querySelector('.r9-cnt').textContent;});
    document.getElementById('ritnew').click(); await new Promise(z=>setTimeout(z,150));
    const P=document.getElementById('rit9pop'), add=P&&P.querySelector('[data-act="r9-add"]'), r=add?add.getBoundingClientRect():null;

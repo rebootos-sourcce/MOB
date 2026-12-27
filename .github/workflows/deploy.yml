@@ -690,6 +690,8 @@ jobs:
           - { gate: threadtree, timeout: 20, command: node tests/threadtree.js }
           # the quest made from joined threads, 27 December (tests/threadquest.js): the yes, the card and the new quest visual event
           - { gate: threadquest, timeout: 20, command: node tests/threadquest.js }
+          # the root energy of a name, 27 December (tests/nameroot.js)
+          - { gate: nameroot, timeout: 20, command: node tests/nameroot.js }
           # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js headless, tests/hub.js real Chromium)
           - { gate: hub, timeout: 20, command: node tests/hub.js }
           # delete by voice, 24 December, owner ruling (tests/hubdel.js): one clear yes, the item's own writer, and a story with delete words starts nothing

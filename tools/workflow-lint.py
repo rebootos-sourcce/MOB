@@ -327,6 +327,7 @@ BROWSER = {
     'ears': ('node tests/ears.js', 20),
 # the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
     'talklag': ('node tests/talklag.js', 40),
+    'nameroot': ('node tests/nameroot.js', 20),
     'threadpin': ('node tests/threadpin.js', 20),
     # threads with pieces, links and groups, 27 December (tests/threadtree.js), headless
     'threadtree': ('node tests/threadtree.js', 20),

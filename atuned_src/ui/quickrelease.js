@@ -1391,7 +1391,7 @@ function qpgIc(k){
    the start, it'll show me like 2 minutes and then the number of patterns." The run's own clock, a line every
    relSpace() seconds: minutes of a session of this many lines at the speed set now, to one decimal. The pace is the one relPick
    opens the next run at (ui/release.js, the same expression; tests/quickf.js F4 holds the two together) */
-function qpgPace(){return Math.max(0.5,Math.min(2,Math.round(22/(RUN.speed||2.2))/10));}
+function qpgPace(){return Math.max(0.5,Math.min(2,Math.round(220/(RUN.speed||2.2))/100));}
 function qpgMin(lines){return Math.round(lines*relSpace(qpgPace())/6)/10;}
 function qpgUpTo(lines){var m=qpgMin(lines);return 'Up to '+m+(m===1?' minute':' minutes');}
 /* the two sound buttons say what they are and whether this device can play them */

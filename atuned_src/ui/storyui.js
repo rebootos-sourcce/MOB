@@ -5363,6 +5363,7 @@ function srcPersonBriefNow(who,userText,story){
     as if it were one, so a release of two or more lost its names. */
  T(function(){var x=cqCard('receipts').read.releases().facts, more=x?x.names.length-3:0; if(!x)return;
   o.lastRelease=[x.when.replace(/^on /,'')].concat(x.names.slice(0,3),more>0?['and '+(HUB_NUM[more]||'several')+' more']:[]).join(', ');});
+ T(function(){if(SRC_BRIEF_WHOLE.on)o.whole=wholePerson(CURP);});
  T(function(){var k=streakRead(CURP,Date.now());if(!k||!k.run)return;
   o.practice=(k.run===1?'one day':k.run+' days')+' kept'+', today '+(k.last===k.today?'done':'not done');});
  T(function(){o.turn=firstClosed(CURP,Date.now());});
@@ -8157,7 +8158,7 @@ function stVoiceCan(){return typeof accTog==='function'&&typeof relVoiceCan==='f
 function stSoundBind(root,pre,repaint){
  var f;
  if((f=root.querySelector('#'+pre+'pace')))f.onchange=function(){
-  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*10)/10));
+  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*20)/20));
   RUN.speed=2.2/RUN.pace; this.value=RUN.pace;
   var me=this;
   ['strpace','qrpace'].forEach(function(id){var x=document.getElementById(id); if(x&&x!==me)x.value=RUN.pace;});};
