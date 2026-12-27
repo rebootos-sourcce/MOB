@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 27 December: refine 57 to 85, a Refine CQ question as a ritual step, at 1440 and 390 (owner, 26 December). Read off a green local run.",
     "Raised 27 December: phonespace 122 to 159, inside the pages on a phone (map and figure rounding, badge space, chart and card insets, one line journeys, 12 pixel week words, no empty strip in Insight) and Journal and Account on the same step. Read off a green local run.",
     "New 27 December: phonespace 122, tests/phonespace.js: on a phone one 12 step for the page gutter and under the top bar, words in a card off both edges alike, no sideways scroll, no cut chart word. 84 failed on the build before. Read off a green local run.",
     "pressfeel 50 to 62, 27 December: the quiz on a phone has even space and nothing within 16px of the logo or Talk, at six sizes. Read off a green local run.",
@@ -682,7 +683,7 @@
     "hubwants": 31,
     "cqfollow": 17,
     "questpage": 124,
-    "refine": 57,
+    "refine": 85,
     "keepoffer": 36,
     "listening": 33,
     "releasewrite": 63,

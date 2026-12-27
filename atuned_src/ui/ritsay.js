@@ -23,10 +23,12 @@ function ritsayItems(){
  var today=ritToday0(), out=[];
  ritPlans().forEach(function(p){
   if(!ritCovers(p,today))return;
-  var e=ritEntryFor(p,today), steps=p.steps.map(ritPr).filter(Boolean);
-  out.push({nm:ritName(p.steps)||'A ritual', at:p.at||'', when:p.when||'', part:ritsayPart(p.at,p.when),
+  var e=ritEntryFor(p,today), steps=p.steps.map(ritPr).filter(Boolean)
+   .filter(function(s){return s.k!=='refine'||rqOpen();});
+  if(!steps.length)return;
+  out.push({id:p.id, nm:ritName(p.steps)||'A ritual', at:p.at||'', when:p.when||'', part:ritsayPart(p.at,p.when),
    done:!!(e&&ritIsDone(e.x)), min:ritTm(p), rel:p.rel, kind:ritKindOf(p),
-   steps:steps.map(function(s){return {nm:s.nm, min:steps.length===1?ritTm(p):s.min, say:ritsaySentences(s.nm+'. '+(s.how||s.d||''))};})});});
+   steps:steps.map(function(s){return {k:s.k, nm:s.nm, min:steps.length===1?ritTm(p):s.min, say:ritsaySentences(s.nm+'. '+(s.how||s.d||''))};})});});
  ritSched().forEach(function(r){
   if(!ritSchedCovers(r,today))return;
   var nm, say=[], done, M=ritMore();
@@ -79,6 +81,8 @@ function ritsayGo(a){
   var lead=n?'Next, ':'First, ';
   if(x.rel!=null){q.push({say:[lead+'the release.','Say yes to open it.'], hold:0, rel:x.rel}); return;}
   x.steps.forEach(function(s,k){
+   /* her one question, on the Refine talk; the walk waits for it */
+   if(s.k==='refine'){q.push({say:[(n||k?'Next, ':'First, ')+s.nm+'.'], hold:0, rel:null, refine:x.id}); return;}
    q.push({say:[(n||k?'Next, ':'First, ')+s.nm+(s.min?', '+s.min+(s.min===1?' minute.':' minutes.'):'.')].concat(s.say.slice(x.kind==='aff'?0:1)),
     hold:s.min*60000, rel:null});});});
  q.push({say:['That is today\'s ritual.','Go on with your day.'], hold:0, rel:null});
@@ -108,6 +112,14 @@ function ritsayTick(){
  var s=P.q[P.i];
  if(!s){ritsayEnd(); return;}
  if(P.j<s.say.length){ritsaySpeak(s.say[P.j]); return;}
+ if(s.refine){
+  if(!P.ref){
+   /* one microphone: hers passes to the question, and the walk no longer reads
+      a quiet talk as a person who wants quiet */
+   var talk=P.talk; if(talk){P.talk=false; if(ST_LISTEN)stMic();}
+   if(rqRitual(s.refine,talk)){P.ref=true; ritsayNext(1500); return;}}
+  else if(rqAsking(s.refine)){ritsayNext(700); return;}
+  P.ref=false; P.i++; P.j=0; ritsayNext(RITSAY_GAP); return;}
  if(s.rel!=null){
   /* the yes to this opens the ordinary release on that place; no says skip */
   if(!P.rel){P.rel='asked'; var r=hubQuick('',true,undefined,[s.rel],true); hubSay(typeof r==='string'?r:r&&r.say); hubCardPaint();}
@@ -140,7 +152,7 @@ function hubRitCtl(k){
   if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
   return 'Stopped.';}
  if(k==='pause'){ritsayHush(); if(P.left!==null)P.left-=Date.now()-P.at; P.paused=true; return 'Paused.';}
- if(k==='skip'){ritsayHush(); HUB.armed=null; P.rel=false; P.i++; P.j=0; P.left=null; P.paused=false; ritsayNext(RITSAY_GAP); return 'Skipped.';}
+ if(k==='skip'){ritsayHush(); HUB.armed=null; P.rel=false; P.ref=false; P.i++; P.j=0; P.left=null; P.paused=false; ritsayNext(RITSAY_GAP); return 'Skipped.';}
  P.paused=false; P.talk=typeof ST_LISTEN!=='undefined'&&!!ST_LISTEN; P.at=Date.now(); ritsayNext(RITSAY_GAP);
  return 'Carrying on.';}
 /* THE CARD: each step, its time of day, its minutes, and the total. A step
