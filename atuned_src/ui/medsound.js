@@ -219,7 +219,10 @@ function medGraph(ac,dest,plan,o){
  MED_LAYERS.forEach(function(x){if(x.k&&x.k===o.layer)lay=x;});
  if(lay&&o.only!=='tone'){
   var air=ac.createBiquadFilter(); air.type='lowpass'; air.frequency.value=7000; air.connect(bedAll); nodes.push(air);
-  var bed=gain(MED_LAYER_G*(MED_LAYER_TRIM[lay.k]||1)*(o.plain?2:1),air), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
+  var bed=gain(MED_LAYER_G*(MED_LAYER_TRIM[lay.k]||1)*(o.plain?MED_PLAIN_G[lay.k]:1),air), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
+  if(o.plain&&lay.under&&MED_BUF[lay.under]){
+   var low=ac.createBufferSource(); low.buffer=medLoopBuf(ac,MED_BUF[lay.under]); low.loop=true; srcs.push(low);
+   var lv=gain(lay.k==='owl'?1.5:.5,bedAll); low.connect(lv); low.start(at,from%low.buffer.duration);}
   if(bufs.length&&lay.k==='owl')owl={bufs:bufs,bus:bed,next:Math.ceil(from/14)*14+3,i:0};
   else if(bufs.length){
    var loop=medLoopBuf(ac,bufs[0]);
@@ -407,7 +410,7 @@ function medRebuild(){if(MEDP.on&&!MEDP.paused&&MEDP.g)medBuild(medPos());}
    arrives */
 function medLayerLoad(){
  var lay=null; MED_LAYERS.forEach(function(x){if(x.k&&MEDP.spec&&x.k===MEDP.spec.layer)lay=x;});
- var names=MEDP.plan&&MEDP.plan.adv?MEDP.plan.adv.clips:(lay?lay.clips:[]);
+ var names=(MEDP.plan&&MEDP.plan.adv?MEDP.plan.adv.clips:[]).concat(medLayerClips(lay,MEDP.spec&&MEDP.spec.plain));
  if(names.every(function(n){return MED_BUF[n];}))return;
  var spec=MEDP.spec;
  medClips(MEDP.ac,names).then(function(ok){
@@ -437,11 +440,12 @@ function medOrderNow(){var r=null; try{r=computeSeen();}catch(e){} return medOrd
    recognizer has even started */
 var MED_HEAR=.12;
 function medDuck(){
- if(!MEDP.duck)return;
  var low=false; try{low=!!(ST_LISTEN||ST_WANT_LISTEN);}catch(e){}
- if(low===MEDP.low)return;
- MEDP.low=low; var p=MEDP.duck.gain, t=MEDP.duck.context.currentTime;
- p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(low?MED_HEAR:1,t+(low?.15:1.2));}
+ /* a journey's and the training's, whichever is up */
+ [MEDP,typeof MEDT!=='undefined'?MEDT:null].forEach(function(o){
+  if(!o||!o.duck||low===o.low)return;
+  o.low=low; var p=o.duck.gain, t=o.duck.context.currentTime;
+  p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(low?MED_HEAR:1,t+(low?.15:1.2));});}
 function medTick(){
  if(!MEDP.on||MEDP.paused)return;
  var p=medPos();

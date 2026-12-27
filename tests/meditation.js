@@ -500,6 +500,13 @@ const RENDER = async a => {
     await p.click('#strtalk'); await p.waitForTimeout(2000);
     ok(await p.evaluate(() => !ST_LISTEN && !ST_WANT_LISTEN && MEDP.on) && await lv() === 1, 'and back after, still playing ' + await lv());
     await say('stop');
+    await p.evaluate(() => { setTab(TAB.JOURNEY); medAttStart({ scene: 'nature', level: 1, duration: 90, beatMode: 'off', hz: 10 }); });
+    await p.waitForFunction(() => MEDT.on && !MEDT.loading, null, { timeout: 20000 }).catch(() => {});
+    await p.evaluate(() => { ST_WANT_LISTEN = true; }); await p.waitForTimeout(600);
+    const att = await p.evaluate(() => +MEDT.duck.gain.value.toFixed(2));
+    await p.evaluate(() => { ST_WANT_LISTEN = false; }); await p.waitForTimeout(2000);
+    ok(att <= .15 && await p.evaluate(() => MEDT.on && +MEDT.duck.gain.value.toFixed(2) === 1), 'training drops under her mic too and comes back ' + att);
+    await p.evaluate(() => { medAttStop(); setTab(TAB.STORY); render(); });
     z = await say('play sleep for twenty minutes'); ok(z.on && z.nm === 'Sleep' && z.len === 20, 'a spoken length is used ' + JSON.stringify(z));
     await p.click('#stcd-audio'); await p.waitForTimeout(500); ok(await p.evaluate(() => !MEDP.on), 'the button stops it');
     z = await say('play my last one'); ok(z.on && z.nm === 'Sleep', 'the last one ' + z.nm);
