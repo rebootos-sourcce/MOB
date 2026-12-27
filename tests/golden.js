@@ -91,7 +91,7 @@
 const { chromium } = require('playwright');
 /* the intro between the door and the first card, walked: tests/intro.js */
 const { throughIntro, pressFilm } = require('./intro.js');
-const { walkOld } = require('./lib/quizdrive.js');
+const { walkV3 } = require('./lib/quizdrive.js');
 const fs = require('fs'), path = require('path'), os = require('os'), http = require('http'), zlib = require('zlib');
 const ROOT = path.resolve(__dirname, '..');
 const APP = path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.html'));
@@ -297,7 +297,10 @@ function fakeWorker(origin, giftAt) {
 function serve(dir) {
   const strays = [];
   const srv = http.createServer((q, s) => {
-    const f = path.join(dir, path.basename(decodeURIComponent(new URL(q.url, 'http://x').pathname)));
+    const p = decodeURIComponent(new URL(q.url, 'http://x').pathname), f = path.join(dir, path.basename(p));
+    /* what the quiz ships beside itself: her ring, her lines, the three shows */
+    const beside = /^\/(ring\.js|(voice|show)\/[\w.-]+)$/.test(p) && path.join(dir, p);
+    if (beside && fs.existsSync(beside)) { s.writeHead(200, { 'content-type': { '.js': 'text/javascript', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.webp': 'image/webp' }[path.extname(p)] || 'application/octet-stream' }); s.end(fs.readFileSync(beside)); return; }
     if (/\.html$/.test(f) && fs.existsSync(f)) { s.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' }); s.end(fs.readFileSync(f)); return; }
     strays.push(q.url); s.writeHead(404); s.end('not here');
   });
@@ -402,6 +405,8 @@ async function door(browser, SITE, cut, giftAt) {
   /* the files the owner ships, side by side, under the names the funnel's own links use */
   fs.copyFileSync(LAND, path.join(tmp, 'atuned-funnel.html'));
   fs.copyFileSync(QUIZ, path.join(tmp, 'atuned-quiz.html'));
+  /* what the quiz asks its own address for: her ring, her lines, the three shows */
+  ['ring.js', 'voice', 'show'].forEach(f => fs.cpSync(path.join(path.dirname(QUIZ), f), path.join(tmp, f), { recursive: true }));
   fs.copyFileSync(APP, path.join(tmp, 'atuned.html'));
   const site = await serve(tmp);
   const SITE = site.origin, cut = [];
@@ -433,31 +438,27 @@ pressFilm(browser);
     await toQuiz.click();
     await page.waitForURL(/atuned-quiz\.html/, { timeout: 10000 }).catch(() => {});
   }
-  await page.click('#introStart').catch(() => {});
-  await page.evaluate(() => { state.autoAdvance = false; });
-  const total = await page.evaluate(() => (typeof QUESTIONS !== 'undefined' ? QUESTIONS.length : 0));
+  const total = await page.evaluate(() => (typeof QZ_ITEMS !== 'undefined' ? QZ_ITEMS.length : 0));
   ok(total > 0, 'the quiz opens with its questions, ' + total);
-  const gw = await walkOld(page, { value: n => (n * 7 + 3) % 11, maxSteps: total + 20 });
-  const pressed = gw.pressed;
-  const qa = await page.evaluate(() => ({ answered: state.answers.filter(a => a !== null).length, screenType: (STEPS[state.screen] || {}).type }));
-  ok(qa.answered === total && pressed === total, 'every question is answered by pressing its own button: ' + qa.answered + ' of ' + total + ', ' + pressed + ' presses');
-  ok(qa.screenType === 'results', 'the last answer opens the reading, state ' + qa.screenType);
-  /* the full tile, not the bare #cqCount span: the figure's own "/ 100"
-     denominator sits in a sibling span, so reading the tile keeps the
-     printed text honestly non-bare the way reading the span alone would not. */
-  const quizCQ = await Q.settled('.cq-big');
-  ok(num(quizCQ) != null, 'the reading prints a coherence figure, ' + J(quizCQ));
-  const ready = await page.waitForSelector('#toapp-record[data-ready="1"]', { timeout: 10000 }).then(() => true, () => false);
-  ok(ready, 'its door packs the record into Open the app with my record');
-  const link = await page.evaluate(() => { const a = document.getElementById('toapp-record'); return a ? a.href : ''; });
+  const pressed = (await walkV3(page)).pressed;
+  const atEnd = await page.evaluate(() => window.QZ3.state.on);
+  ok(pressed === total, 'every question is answered by pressing its number: ' + pressed + ' of ' + total);
+  ok(atEnd === 'end', 'the last answer opens the ending, state ' + atEnd);
+  ok(!/\d/.test(await page.innerText('#qz3-end')), 'the ending states no number');
+  const ready = await page.waitForSelector('#qz3-account[data-ready="1"]', { timeout: 10000 }).then(() => true, () => false);
+  ok(ready, 'its door packs the record into Create account');
+  const link = await page.evaluate(() => { const a = document.getElementById('qz3-account'); return a ? a.href : ''; });
   const quizSent = wq.st.reqs.length + cut.length;
   ok(quizSent === 0, 'and the funnel sent nothing to any server on the way: ' + quizSent);
   let carried = null;
   try { carried = JSON.parse(zlib.gunzipSync(Buffer.from(E.linkUnwrap(link.split('#r=')[1]))).toString('utf8')); } catch (e) { carried = null; }
-  ok(!!carried && !!carried.laws, 'the link carries a whole record with its laws: ' + (carried ? Object.keys(carried.laws || {}).length + ' laws' : 'unreadable'));
+  ok(!!carried && !!carried.intake && carried.intake.reads.length === total, 'the link carries a whole record with its answers: ' + (carried && carried.intake ? carried.intake.reads.length : 'unreadable'));
+  /* the spoken quiz writes answers and no laws: the engine reads the laws off them, and so does this */
+  const quizCQ = carried && carried.intake ? String(E.qzCQ(carried.intake.reads)) : '';
+  if (carried && carried.intake) carried.laws = Object.assign({}, carried.laws, E.qzLaws(carried.intake.reads));
 
   station(2, 'Q: the record goes from the quiz to the app');
-  await Q.click('#toapp-record');
+  await Q.click('#qz3-account');
   await page.waitForURL(/atuned\.html/, { timeout: 15000 }).catch(() => {});
   await Q.booted();
   const landed = await page.evaluate(() => (typeof RECORD_LINK !== 'undefined' && RECORD_LINK)
@@ -472,8 +473,8 @@ pressFilm(browser);
   ok(await page.evaluate(() => location.hash === ''), 'and the record is off the address bar');
   ok(!!carried && J(sv.rec && sv.rec.laws) === J(carried.laws), 'the laws saved are the laws the quiz scored');
   const cqArrive = L.CQ;
-  ok(Math.round(cqArrive) === num(quizCQ), 'the app reads the coherence the quiz printed: app ' + Math.round(cqArrive) + ', quiz ' + num(quizCQ),
-    'one coherence figure in the quiz and another in the app');
+  ok(Math.round(cqArrive) === num(quizCQ), 'the app reads the coherence the answers make: app ' + Math.round(cqArrive) + ', quiz ' + num(quizCQ),
+    'the answers read one way at the door and another in the app');
   await Q.reload();
   L = await Q.live(); sv = await Q.saved();
   ok(L.name === landed && sv.open === L.id, 'after a reload the same record is open, ' + J(L.name), 'their own blank profile instead of the reading');
@@ -542,7 +543,7 @@ pressFilm(browser);
      now fail even when the reading is right. The numeric value still has
      to agree; each side's own non-bare printing is asserted separately. */
   ok(!plate.complete || (num(fieldCQ) === num(quizCQ) && num(fieldCQ) === num(plate.want)),
-    'the quiz printed the same coherence value the Field prints for the same record: quiz ' + J(quizCQ) + ', Field ' + J(fieldCQ) + ', registry ' + J(plate.want),
+    'the Field prints the coherence the answers make: answers ' + J(quizCQ) + ', Field ' + J(fieldCQ) + ', registry ' + J(plate.want),
     'two figures for one reading, a press apart');
   /* NOBODY CALLED WEB. 31 October, the QA walk's F3: the quiz names the
      record it hands over "Web reading", a label for the record, and the plate
