@@ -2474,7 +2474,22 @@ body:not(.tab-field) .pol2{display:none}
 .pmenu{position:fixed;z-index:60;min-width:224px;padding:6px;border-radius:14px;color:var(--ink);
  background:var(--fb-glass-on,var(--panel));border:1px solid var(--edge-2);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 36px rgba(0,0,0,.32)}
-.pmenu[hidden]{display:none}
+/* it opens from the corner its button is in and shuts back into it */
+.pmenu{transform-origin:top right;transition:opacity var(--t-element) var(--ease-out),
+ transform var(--t-element) var(--ease-out),display var(--t-element) allow-discrete}
+@starting-style{.pmenu{opacity:0;transform:scale(.97)}}
+.pmenu[hidden]{display:none;opacity:0;transform:scale(.97);pointer-events:none;
+ transition:opacity var(--t-micro) var(--ease-in),transform var(--t-micro) var(--ease-in),
+ display var(--t-micro) allow-discrete}
+body.rm .pmenu,body.quiet .pmenu{transition:none}
+@media (prefers-reduced-motion:reduce){.pmenu{transition:none}}
+/* A HOVER GROUND ON THE ONES THAT HAD NONE, 27 December */
+.cp-arw{transition:background-color var(--t-micro) var(--ease-out)}
+#strel .r11-day{transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
+@media (hover:hover){
+ .cp-arw:hover{background:rgba(128,128,128,.16)}
+ #strel .r11-day:not(.on):hover{background:#EFEDEA}
+}
 .pm-who{padding:8px 10px 6px;font-size:14px;font-weight:600}
 .pm-who span{display:block;margin-top:2px;font-size:12px;font-weight:var(--w-text);color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .pm-it{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 10px;border:0;
@@ -11626,7 +11641,7 @@ body.tab-settings .mid .col{display:none}
 #settings .ac-hd h2{margin:0;font-size:28px}
 #settings .ac-dial{width:144px;height:144px}
 #settings .ac-tk{fill:none;stroke:var(--dim);stroke-opacity:.55;stroke-width:6;stroke-dasharray:.8 6.74}
-#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) var(--d) backwards}
+#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) calc(var(--d) - var(--ac-age,0ms)) backwards}
 #settings .ac-mid{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 @keyframes acIn{from{opacity:0;transform:rotate(-70deg)}}
 #settings .ac-body{display:flex;flex-direction:column;align-items:stretch;gap:32px}
@@ -14591,7 +14606,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .r11-tk{position:absolute;top:14px;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:rgba(27,23,20,.22);z-index:1;pointer-events:none}
 #strel .r11-tk.one{background:#2F6E92}
 #strel .r11-tgs{display:flex;gap:8px;margin-top:2px}
-#strel .r11-tg{flex:1;height:44px;width:auto;border-radius:10px;border:1px solid #1B1714;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:500;padding:0;cursor:pointer;position:static}
+#strel .r11-tg{transition:background-color var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out);flex:1;height:44px;width:auto;border-radius:10px;border:1px solid #1B1714;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:500;padding:0;cursor:pointer;position:static}
 #strel .r11-tg.on{background:#1B1714;color:#FFFFFF}
 #strel .r11-tg svg{flex:none;stroke:currentColor}
 #strel .r11-tg:before,#strel .r11-tg:after,#strel .r11-tg i{content:none;display:none}

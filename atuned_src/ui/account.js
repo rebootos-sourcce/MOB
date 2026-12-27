@@ -834,6 +834,34 @@ function accDial(sec){
   h+='<g class="ac-ring" style="--d:'+(i*70)+'ms"><circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+c+'" stroke-opacity=".42"/>'
    +'<circle cx="'+(100+r*Math.cos(i*2.4-1.57)).toFixed(1)+'" cy="'+(100+r*Math.sin(i*2.4-1.57)).toFixed(1)+'" r="2.4" fill="'+c+'"/></g>';});
  return h+'<g class="ac-mid" style="color:'+seatCol(sec.b)+'" transform="translate(70 70) scale(2.5)">'+sec.ic+'</g></svg>';}
+/* A REDRAW IS NOT AN ARRIVAL, 27 December. Every press rewrites this page, so
+   the dial's rings went dark and drew again, a switch was replaced before its
+   knob could slide, and a keyboard lost its place. The rings keep their own
+   clock from the arrival (--ac-age), a switch that changed is played from
+   where it was, the focus goes back to the same control, and a new section
+   fades in. Arrival is read off the body: setTab draws this before it puts
+   the tab's class on. */
+var ACC_DRAWN={at:0,sec:''};
+function accMotionSwitch(id,was){
+ var b=$(id); if(!b||b.classList.contains('on')===was)return;
+ b.classList.toggle('on',was); void b.offsetWidth; b.classList.toggle('on',!was);}
+function accMotionHold(host){
+ var f=document.activeElement, key='', sw={};
+ if(f&&host.contains(f)){
+  key=f.id?'#'+f.id:['data-acs','data-act','data-acd','data-pfo','data-pfd'].map(function(a){
+   var v=f.getAttribute(a); return v==null?'':'['+a+'="'+v+'"]';}).join('');}
+ host.querySelectorAll('.ac-sw[id]').forEach(function(b){sw[b.id]=b.classList.contains('on');});
+ var here=document.body.classList.contains(TABEXTRA[TAB.SETTINGS].cls)&&!!host.querySelector('.ac-dial');
+ if(!here)ACC_DRAWN.at=performance.now();
+ return {key:key,sw:sw,sec:here?ACC_DRAWN.sec:''};}
+function accMotionPlay(host,was){
+ host.style.setProperty('--ac-age',Math.round(performance.now()-ACC_DRAWN.at)+'ms');
+ Object.keys(was.sw).forEach(function(id){accMotionSwitch(id,was.sw[id]);});
+ if(was.key){var f=host.querySelector(was.key); if(f)f.focus({preventScroll:true});}
+ if(was.sec&&was.sec!==ACC_OPEN&&!rbStill())
+  host.querySelectorAll('.ac-pane,.ac-mid path,.ac-mid circle,.ac-mid rect').forEach(function(e){
+   e.animate([{opacity:0},{opacity:1}],{duration:220,easing:MOTION.css.out});});
+ ACC_DRAWN.sec=ACC_OPEN;}
 /* ---------- the surface ---------- */
 function renderAccount(){
  var host=$('settings'); if(!host)return;
@@ -875,8 +903,10 @@ function renderAccount(){
   +'<section class="ac-pane" style="--c:'+seatCol(sec.b)+'">'
   +'<div class="ac-ph">'+esc(sec.nm)+'</div>'+body+'</section>'
   +'</div></div>';
+ var was=accMotionHold(host);
  host.innerHTML=h;
- accWire();}
+ accWire();
+ accMotionPlay(host,was);}
 function accWire(){
  var host=$('settings'); if(!host)return;
  if(ACC_OPEN==='privacy'&&typeof pracPrivacyWire==='function')pracPrivacyWire(host);
