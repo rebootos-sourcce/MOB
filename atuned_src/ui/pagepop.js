@@ -107,9 +107,11 @@ var PP_PAGES={
   alt:{q:'Did it today?',picks:[
   ['Today','It is on. Do the thing in your day.','check',function(){return ppPoint(ppEl('.qst-c [data-qact="did"]')||ppEl('.qst-c .qst-k'));}]]}},
  quickpg:{nm:'Quick',why:'Some thoughts follow you from room to room like a hungry cat. Bring that one here. Name it, give it a few minutes, and loosen its grip.',
-  q:'How many minutes?',picks:[2,4,6,10].map(function(n,i){
-   return [n+' min','Type what is bothering you.','m'+i,function(){
-    return ppPress(ppEl('#qpg-stops button',String(n)))&&ppPoint(ppEl('#qpg-text'));}]; })},
+  /* the lengths are the Quick page's own (REL_DOSES read by qpgMin), asked when the card opens since the pace
+     can change; a card holds four answers, so ppDoses picks four of them */
+  q:'How many minutes?',get picks(){ return ppDoses().map(function(d,i){
+   return [qpgMin(d)+' min','Type what is bothering you.','m'+i,function(){
+    return ppPress(ppEl('#qpg-stops [data-total="'+d+'"]'))&&ppPoint(ppEl('#qpg-text'));}]; }); }},
  field:{nm:'Field',why:'Ever had the same argument with three different people? Something under it is running the show. See what feeds it, and you can stop chasing fights.',
   q:'Where do you want to look?',picks:[
   ['Life themes','The outer ring, like duty and power.','outer',function(){return ppWheelOpen('dom');}],
@@ -203,6 +205,8 @@ function ppBankAsk(el,say){
  if(!q)return;
  q.call(navigator.permissions,{name:'microphone'}).then(function(st){
   if(st&&st.state==='denied')el.textContent=(say||ppBankSay)(false);},function(){});}
+/* the three shortest release lengths and the longest */
+function ppDoses(){return REL_DOSES.slice(0,3).concat(REL_DOSES[REL_DOSES.length-1]);}
 /* guideKey() to entry. Story and the Journal are two entries now; the Journal
    and Imprints are one page to the owner and take one. The Avatar's faces are
    one page */
@@ -306,7 +310,7 @@ function ppArtSvg(page){
   o+=P('M91 100l7 7 13-14'); }
  else if(page==='quickpg'){
   o+=P('M106 66L82 106h18l-6 30 26-42h-19z')+C(100,100,76,' class="ppa-soft"');
-  [2,4,6,10].forEach(function(m,k){ a(k,arc(56+k*7,0,m*34)); }); }
+  ppDoses().forEach(function(d,k){ a(k,arc(56+k*7,0,Math.round(d/REL_DOSES[REL_DOSES.length-1]*340))); }); }
  else if(page==='field'){
   var k; var s='';
   for(k=0;k<10;k++)s+=arc(78,k*36+3,k*36+33); a(0,s);
