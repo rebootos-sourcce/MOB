@@ -57,7 +57,9 @@ function sxGold(){
    green not yet told comes before a gold, and a green already told, only a
    ring by now, gives way to one */
 function sxWant(){
- if(!sxStory()||!questCalm())return null;
+ /* one thing at a time: the first visit card goes first, and what waits for it
+    is not marked as seen by waiting */
+ if(!sxStory()||!questCalm()||(typeof tutOwed==='function'&&tutOwed()))return null;
  /* a badge just won comes first, one at a time, and stays until answered */
  if(SX.id&&SX.m&&SX.m.k==='ach'){var r=secretRow(CURP,SX.id); if(!r||!r.a)return SX.m;}
  if(!sxUp()){var u=ulNext(); if(u)return u;}
