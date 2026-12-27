@@ -43329,7 +43329,7 @@ function srcFriendCut(line,text){
   if(srcGuessed(t,said))return;
   out.push(t);});
  return out.join(' ');}
-var SRC_FORMS=[['anger','angry'],['anxiety','anxious'],['shame','ashamed'],['guilt','guilty'],['sadness','sad'],['jealousy','jealous']];
+var SRC_FORMS=[['anger','angry'],['anxiety','anxious'],['shame','ashamed'],['guilt','guilty'],['sadness','sad'],['jealousy','jealous'],['fear','fears','scared','afraid','frightened']];
 function srcVetLineAt(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).replace(/\s+/g,' ').trim(), kind=ctx.kind||'talk', on=SRC_LINE_KIND[kind];
