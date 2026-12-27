@@ -26317,15 +26317,20 @@ function medMade(ans,order){
 
 /* ============================================================
    COMPASS ADVENTURES, 27 December. One audio adventure hidden at a level of
-   the Compass, its sound made only for that level. Level 4, Heavy Pockets, is
-   the first and the only one built; the other eight levels hold nothing and
+   the Compass, its sound made only for that level. Level 4, Heavy Pockets, and
+   level 5, Storm Harbor, are built; the other seven levels hold nothing and
    say nothing. Its chord is the level's three feelings (INFERNO_FET) at the
    level's body place, each address on its own register, so it is read off the
    data and never typed. floor is the seat whose tone runs under it, the one
    that carries the two ear beat (639 for level 4).
    ============================================================ */
 var MED_ADV={4:{level:4,nm:'Heavy Pockets',q:'Free Flow',art:'ch:st:FL',seat:0,floor:3,
- clips:['steps_401345','steps_273354','keys_485110','clock_784052']}};
+ clips:['steps_401345','steps_273354','keys_485110','clock_784052']},
+ /* three rains, wind, a bell slowed into a buoy, level water, and gravel under
+    the last steps. The drawing (GAME.md) also wants low waves and the library
+    has none, so none are faked */
+ 5:{level:5,nm:'Storm Harbor',q:'Grounded Fire',art:'ch:st:CH',seat:2,floor:2,
+ clips:['rain_634745','rain_166426','rain_766183','wind_817192','wind_336652','bell_758067','water_726379','steps_401345']}};
 /* found once reached and found for good: the nine are climbed 9 down to 1, so
    a level is reached when the deepest level a person is in now, or has ever
    climbed past, is at or above it. ex is the best expression on record, from
@@ -26351,6 +26356,7 @@ function medChord(level){
 function medAdvPlan(level,len,conf){
  var a=MED_ADV[level], sec=len*60, c=typeof conf==='number'&&isFinite(conf)?clamp(conf,0,1):0;
  var heavy=Math.round(sec*(.4+.2*c)), down=Math.round((sec-heavy)*.55);
+ if(level===5)return medHarborPlan(level,len,sec,heavy,down);
  var mk=function(k,nm,t0,t1,beat,db,y){return {k:k,nm:nm,t0:t0,t1:t1,notes:[a.floor],beat:beat,tempo:[56,56],db:db,music:'thin',y:y};};
  var ch=[mk('heavy','Heavy',0,heavy,[10,8],-7,.92),mk('down','Set down',heavy,heavy+down,[8,7],-8,.5),mk('light','Lighter',heavy+down,sec,[9,10],-9,.14)];
  var r=medRng(400+level), ev=[], t, i=0;
@@ -26365,6 +26371,32 @@ function medAdvPlan(level,len,conf){
  for(t=9;t<heavy;t+=23)put(t,a.clips[2],.76,3,.5,r()<.5?-.85:.85);
  for(t=heavy+5,i=0;t<heavy+down-4;t+=17,i++)put(t,a.clips[2],.6,2,Math.max(.08,.42-.09*i),(i%2?-.6:.6));
  for(t=17;t<heavy;t+=31)put(t,a.clips[3],.62,5,.3,.9);
+ ev.sort(function(x,y){return x.t-y.t;});
+ return {len:len,sec:sec,arc:'rest',places:null,ch:ch,adv:{level:level,chord:medChord(level),events:ev,clips:a.clips}};}
+
+/* STORM HARBOR: rain, thinner rain, level water. The rain is long pieces laid
+   over one another with slow edges, so it is weather and never a run of starts.
+   The buoy keeps its own slow time, and the last half minute is steps on
+   gravel, walking away from the water */
+function medHarborPlan(level,len,sec,heavy,down){
+ var a=MED_ADV[level], mk=function(k,nm,t0,t1,beat,db,y){return {k:k,nm:nm,t0:t0,t1:t1,notes:[a.floor],beat:beat,tempo:[56,56],db:db,music:'thin',y:y};};
+ var ch=[mk('storm','Storm',0,heavy,[10,9],-7,.92),mk('thin','Thinner rain',heavy,heavy+down,[9,8],-8,.5),mk('level','Level water',heavy+down,sec,[8,8],-9,.14)];
+ var r=medRng(400+level), ev=[], t, i;
+ function put(at,clip,rate,dur,gain,x,fade){ev.push({t:Math.round(at*100)/100,clip:clip,rate:rate,dur:dur,gain:Math.round(gain*100)/100,x:x,off:Math.round(r()*200)/10,fade:fade});}
+ var side=[-.6,.6,0], end=heavy+down;
+ /* three rains in the storm, two as it thins, one as the water levels */
+ for(t=0,i=0;t<end+(sec-end)*.5;t+=6,i++){
+  var u=t<heavy?0:Math.min(1,(t-heavy)/down);
+  if(t>=heavy&&i%3===2)continue;
+  if(t>=end&&i%3!==0)continue;
+  put(t,a.clips[i%3],1,16,(.6-.35*u)*(t>=end?.6:1),side[i%3],4);}
+ /* wind in the storm only */
+ for(t=4;t<heavy-12;t+=21)put(t,a.clips[t%2?3:4],.85,9,.55,r()<.5?-.9:.9,3);
+ /* the buoy */
+ for(t=12,i=0;t<sec-35;t+=t<heavy?19:t<end?29:41,i++)put(t,a.clips[5],.6,8,t<heavy?.4:t<end?.28:.18,i%2?.7:-.7,.3);
+ /* the water comes up under the last of the rain and stays */
+ for(t=end-8;t<sec-6;t+=22)put(t,a.clips[6],1,28,.5,0,6);
+ for(t=sec-28,i=0;t<sec-6;t+=2.6,i++)put(t,a.clips[7],.82,2.2,.5-.035*i,(i%2?.3:-.3)+.04*i,0);
  ev.sort(function(x,y){return x.t-y.t;});
  return {len:len,sec:sec,arc:'rest',places:null,ch:ch,adv:{level:level,chord:medChord(level),events:ev,clips:a.clips}};}
 

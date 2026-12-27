@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7721 f2c54bd0 2026-12-27 12:02"><head><meta charset="utf-8">
+<html lang="en" data-build="v7726 05944d7e 2026-12-27 12:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -42093,15 +42093,20 @@ function medMade(ans,order){
 
 /* ============================================================
    COMPASS ADVENTURES, 27 December. One audio adventure hidden at a level of
-   the Compass, its sound made only for that level. Level 4, Heavy Pockets, is
-   the first and the only one built; the other eight levels hold nothing and
+   the Compass, its sound made only for that level. Level 4, Heavy Pockets, and
+   level 5, Storm Harbor, are built; the other seven levels hold nothing and
    say nothing. Its chord is the level's three feelings (INFERNO_FET) at the
    level's body place, each address on its own register, so it is read off the
    data and never typed. floor is the seat whose tone runs under it, the one
    that carries the two ear beat (639 for level 4).
    ============================================================ */
 var MED_ADV={4:{level:4,nm:'Heavy Pockets',q:'Free Flow',art:'ch:st:FL',seat:0,floor:3,
- clips:['steps_401345','steps_273354','keys_485110','clock_784052']}};
+ clips:['steps_401345','steps_273354','keys_485110','clock_784052']},
+ /* three rains, wind, a bell slowed into a buoy, level water, and gravel under
+    the last steps. The drawing (GAME.md) also wants low waves and the library
+    has none, so none are faked */
+ 5:{level:5,nm:'Storm Harbor',q:'Grounded Fire',art:'ch:st:CH',seat:2,floor:2,
+ clips:['rain_634745','rain_166426','rain_766183','wind_817192','wind_336652','bell_758067','water_726379','steps_401345']}};
 /* found once reached and found for good: the nine are climbed 9 down to 1, so
    a level is reached when the deepest level a person is in now, or has ever
    climbed past, is at or above it. ex is the best expression on record, from
@@ -42127,6 +42132,7 @@ function medChord(level){
 function medAdvPlan(level,len,conf){
  var a=MED_ADV[level], sec=len*60, c=typeof conf==='number'&&isFinite(conf)?clamp(conf,0,1):0;
  var heavy=Math.round(sec*(.4+.2*c)), down=Math.round((sec-heavy)*.55);
+ if(level===5)return medHarborPlan(level,len,sec,heavy,down);
  var mk=function(k,nm,t0,t1,beat,db,y){return {k:k,nm:nm,t0:t0,t1:t1,notes:[a.floor],beat:beat,tempo:[56,56],db:db,music:'thin',y:y};};
  var ch=[mk('heavy','Heavy',0,heavy,[10,8],-7,.92),mk('down','Set down',heavy,heavy+down,[8,7],-8,.5),mk('light','Lighter',heavy+down,sec,[9,10],-9,.14)];
  var r=medRng(400+level), ev=[], t, i=0;
@@ -42141,6 +42147,32 @@ function medAdvPlan(level,len,conf){
  for(t=9;t<heavy;t+=23)put(t,a.clips[2],.76,3,.5,r()<.5?-.85:.85);
  for(t=heavy+5,i=0;t<heavy+down-4;t+=17,i++)put(t,a.clips[2],.6,2,Math.max(.08,.42-.09*i),(i%2?-.6:.6));
  for(t=17;t<heavy;t+=31)put(t,a.clips[3],.62,5,.3,.9);
+ ev.sort(function(x,y){return x.t-y.t;});
+ return {len:len,sec:sec,arc:'rest',places:null,ch:ch,adv:{level:level,chord:medChord(level),events:ev,clips:a.clips}};}
+
+/* STORM HARBOR: rain, thinner rain, level water. The rain is long pieces laid
+   over one another with slow edges, so it is weather and never a run of starts.
+   The buoy keeps its own slow time, and the last half minute is steps on
+   gravel, walking away from the water */
+function medHarborPlan(level,len,sec,heavy,down){
+ var a=MED_ADV[level], mk=function(k,nm,t0,t1,beat,db,y){return {k:k,nm:nm,t0:t0,t1:t1,notes:[a.floor],beat:beat,tempo:[56,56],db:db,music:'thin',y:y};};
+ var ch=[mk('storm','Storm',0,heavy,[10,9],-7,.92),mk('thin','Thinner rain',heavy,heavy+down,[9,8],-8,.5),mk('level','Level water',heavy+down,sec,[8,8],-9,.14)];
+ var r=medRng(400+level), ev=[], t, i;
+ function put(at,clip,rate,dur,gain,x,fade){ev.push({t:Math.round(at*100)/100,clip:clip,rate:rate,dur:dur,gain:Math.round(gain*100)/100,x:x,off:Math.round(r()*200)/10,fade:fade});}
+ var side=[-.6,.6,0], end=heavy+down;
+ /* three rains in the storm, two as it thins, one as the water levels */
+ for(t=0,i=0;t<end+(sec-end)*.5;t+=6,i++){
+  var u=t<heavy?0:Math.min(1,(t-heavy)/down);
+  if(t>=heavy&&i%3===2)continue;
+  if(t>=end&&i%3!==0)continue;
+  put(t,a.clips[i%3],1,16,(.6-.35*u)*(t>=end?.6:1),side[i%3],4);}
+ /* wind in the storm only */
+ for(t=4;t<heavy-12;t+=21)put(t,a.clips[t%2?3:4],.85,9,.55,r()<.5?-.9:.9,3);
+ /* the buoy */
+ for(t=12,i=0;t<sec-35;t+=t<heavy?19:t<end?29:41,i++)put(t,a.clips[5],.6,8,t<heavy?.4:t<end?.28:.18,i%2?.7:-.7,.3);
+ /* the water comes up under the last of the rain and stays */
+ for(t=end-8;t<sec-6;t+=22)put(t,a.clips[6],1,28,.5,0,6);
+ for(t=sec-28,i=0;t<sec-6;t+=2.6,i++)put(t,a.clips[7],.82,2.2,.5-.035*i,(i%2?.3:-.3)+.04*i,0);
  ev.sort(function(x,y){return x.t-y.t;});
  return {len:len,sec:sec,arc:'rest',places:null,ch:ch,adv:{level:level,chord:medChord(level),events:ev,clips:a.clips}};}
 
@@ -83502,9 +83534,11 @@ function medAdvVoices(ac,plan,o){
   while(i<ev.length&&ev[i].t<T){var e=ev[i++], b=MED_BUF[e.clip];
    if(!b||o.only==='tone')continue;
    var s=ac.createBufferSource(), v=ac.createGain(), w=o.when(e.t), len=Math.min(e.dur,b.duration/e.rate), x=null;
+   /* a long piece of weather names its own slow edges */
+   var fi=Math.min(e.fade||.08,len/2), fo=Math.min(e.fade||.35,len/2);
    s.buffer=b; s.playbackRate.value=e.rate;
-   v.gain.setValueAtTime(0,w); v.gain.linearRampToValueAtTime(e.gain*MED_LAYER_G,w+.08);
-   v.gain.setValueAtTime(e.gain*MED_LAYER_G,w+len-.35); v.gain.linearRampToValueAtTime(0,w+len);
+   v.gain.setValueAtTime(0,w); v.gain.linearRampToValueAtTime(e.gain*MED_LAYER_G,w+fi);
+   v.gain.setValueAtTime(e.gain*MED_LAYER_G,w+len-fo); v.gain.linearRampToValueAtTime(0,w+len);
    s.connect(v);
    if(o.surround){x=medHrtf(ac); x.positionX.value=2*e.x; x.positionZ.value=-2*Math.sqrt(Math.max(0,1-e.x*e.x));}
    else if(ac.createStereoPanner){x=ac.createStereoPanner(); x.pan.value=e.x;}
@@ -139420,7 +139454,7 @@ function questRelease(id){
   var x=q.kind==='saboteur'&&questPickRead(CURP,q.nm);
   if(x&&x.bite&&x.bite.ids.length){ids=x.bite.ids.slice(); return true;}
   return false;});
- if(ids)relOpen(ids); else setTab(TAB.QUICK);}
+ if(ids)relOpen(ids); else{if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.QUICK);}}
 function questPickGo(id){
  var run=questRun(CURP,id), d=questRunDef(run); if(!questPickIs(d))return;
  var nm=questPickNm(d), x=questPickRead(CURP,nm);
@@ -139473,7 +139507,7 @@ cqPlug({id:'quest',
    var w=questWhy(CURP,x.r.id,questRdNow())[0];
    return w?w.nm+'. '+questReason(w):'Nothing on your record points to it yet.';},
   questshow:function(){
-   setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest');
+   if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest');
    return questWaiting()?'Here it is. Do you wish to take it?':'Here is your quest page.';}},
  job:{
   qpick:{run:questPickNow, staged:function(){return questCalm();}, no:questPickNo},
@@ -147655,7 +147689,7 @@ function csWire(){
 function clPress(k){
  /* limbo is circle 1 by name, so its label opens that circle; the pocket opens the quests */
  if(k==='limbo'){csCircle(1); return;}
- if(k==='side'){setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
+ if(k==='side'){if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
  CONE.clSel=k; clRender();
  /* the rail lights the axis the station stands on, the real rail's own row */
  var ax=-1; MIRROR.forEach(function(m,i){if(m.k===k)ax=i;});
@@ -170837,7 +170871,11 @@ function pagePopVisit(){
  if(PP.open&&k!==PP.key)pagePopClose(false);
  if(g===PP.at)return;
  PP.at=g; clearTimeout(PP.t);
- if(g)PP.t=setTimeout(ppTry,600);}
+ if(g&&Date.now()>(PP.quiet||0))PP.t=setTimeout(ppTry,600);}
+/* SENT THERE BY A BUTTON, a person came for the thing that sent them, and the
+   page's own first card opened on top of it. That arrival asks nothing and
+   spends nothing: the card waits for their next plain visit */
+function pagePopQuiet(){PP.quiet=Date.now()+2500; if(PP.open)pagePopClose(false); clearTimeout(PP.t);}
 function ppTry(){
  var k=pagePopKey();
  if(!k||ppPage(k)!==PP.at)return;
@@ -179180,6 +179218,7 @@ function rvAnswer(c,yes,act){
   if(RUN.open)RUN.storyT=c.entry.t;}}
 /* through to the thing itself, not to the page it lives on */
 function rvTo(m){
+ if(typeof pagePopQuiet==='function')pagePopQuiet();
  if(m.go==='ach'||m.go==='points'){setTab(TAB.ACHIEVE); render(); return;}
  if(m.go==='story'){
   setTab(TAB.REFLECT); render();
@@ -179808,6 +179847,7 @@ function ulAdv(level){
  return {id:'adv:'+level, ach:a.art, adv:level, k:'ach', tone:'green', kicker:'You unlocked', term:'mark', title:a.nm, line:'An adventure on your Compass.',
   buttons:[{a:'seeit', t:'See it', tip:'Opens it on your Compass.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. It stays open on your Compass.'}]};}
 function ulOpen(m){
+ if(typeof pagePopQuiet==='function')pagePopQuiet();
  if(!m.adv){ulSee(m.ach); return;}
  setTab(TAB.COMPASS); render(); csAdventure(m.adv,0);
   /* on a phone this landed on the map with the card far below it */
@@ -179834,7 +179874,8 @@ function ulAdvNext(){
  if(secretList(p).some(function(r){return pracDay(r.t)===day;}))return null;
  if(UL.advFor!==p.id||Date.now()-UL.advAt>20000){
   UL.advFor=p.id; UL.advAt=Date.now(); UL.adv=null;
-  Object.keys(MED_ADV).some(function(c){
+  /* the nine are climbed 9 down to 1, so the one reached first is told first */
+  Object.keys(MED_ADV).sort(function(x,y){return y-x;}).some(function(c){
    if(secretRow(p,'adv:'+c)||!medFound(+c,medBestEx()))return false;
    UL.adv=ulAdv(+c); return !!UL.adv;});}
  return UL.adv&&!secretRow(p,UL.adv.id)?UL.adv:null;}
@@ -183400,5 +183441,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014692190"></div>
+<div id="eof" hidden data-len="014695315"></div>
 </body></html>
