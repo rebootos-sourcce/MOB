@@ -191,6 +191,11 @@ button{font-family:inherit}
 .qz3-ic[hidden],#qz3-micline:empty{display:none}
 .qz3-ic:disabled{opacity:.35;cursor:default}
 .qz3-ic[aria-pressed="true"]{color:var(--dim);background:var(--panel)}
+/* the retake symbol says its name on hover and on keyboard focus, which a title alone does not */
+.qz3-again{position:relative;flex:0 0 auto;margin-top:-8px}
+/* beside it, not under: under, the name fell past the foot of a phone screen */
+.qz3-again::after{content:attr(aria-label);position:absolute;top:50%;left:calc(100% + 12px);transform:translateY(-50%);white-space:nowrap;font-size:13px;color:var(--mid);opacity:0;pointer-events:none}
+.qz3-again:hover::after,.qz3-again:focus-visible::after{opacity:1}
 .qz3-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:899px){
 #qz3{padding:16px 24px 32px}
@@ -378,6 +383,7 @@ body{font-weight:450}
   <p class="qz3-line" id="qz3-more"></p>
   <a class="btn primary" id="qz3-account" href="../source.html" aria-disabled="true" hidden>Create account</a>
   <p class="qz3-line" id="qz3-recnote" role="status"></p>
+  <button class="qz3-ic qz3-again" id="qz3-again" type="button" aria-label="Take it again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a7 7 0 1 1-1 4"/><path d="M5.5 4v5h5"/></svg></button>
  </div>
 </section>
 
@@ -775,6 +781,11 @@ body{font-weight:450}
    want=!want; if(want){ if(clip)hush(); listen(); } else deaf(); talk(); });
   $('qz3-stop').addEventListener('click',pause);
   $('qz3-back').addEventListener('click',back);
+  /* A FINISHED PERSON HAD NO WAY BACK IN: every visit ran straight to the ending.
+     Only this device's answers so far are emptied. What waits for the app
+     (wait4app) is written by end() alone, so the old reading stays until the new
+     run finishes */
+  $('qz3-again').addEventListener('click',function(){ try{ localStorage.setItem(KEY,JSON.stringify({v:[],reads:[],mute:st.mute,hello:false})); }catch(e){} location.reload(); });
   $('qz3-resume').addEventListener('click',function(){ go(firstOpen()); });
   $('qz3-safeback').addEventListener('click',function(){ go(firstOpen()); });
   $('qz3-skip').addEventListener('click',function(){ if(showing)done(showing.n); });

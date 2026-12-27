@@ -215,7 +215,7 @@ const DIST = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || 
     ok(said.slice(-4).join() === said.slice(-4).filter(Boolean).join() && said.slice(-2).join() === 'account,invite' && /^light_[a-z_]+_strong$/.test(said[said.length - 4]) && /_look$/.test(said[said.length - 3]), 'the ending lines have their ids: ' + said.slice(-4));
     ok(rv.acct === E.QZ_LIGHT_SAY.ACCOUNT && /isn't in your profile yet/.test(rv.acct), 'it says it is not in a profile yet');
     ok(rv.more === "Get your complete summary, and see what's running you.", 'the invitation in his words');
-    ok(rv.btn === 'Create account' && rv.btns === 1, 'one button: ' + rv.btn);
+    ok(rv.btn === 'Create account' && rv.btns === 2, 'one button, and the retake symbol: ' + rv.btn);
     ok(!/\d/.test(rv.text) && !/urgent|left|expire|now or|before/i.test(rv.text), 'no score, no countdown: ' + rv.text);
     ok(rv.face && rv.laws === 21, 'her ring stands there with the 21 laws lit');
     { const leak2 = names.filter(n => new RegExp('\\b' + n.replace(/-/g, '[- ]') + '\\b').test(rv.text));
@@ -228,6 +228,34 @@ const DIST = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || 
       const kept = await p.evaluate(() => [localStorage.getItem('atuned_quiz_waiting_v1'), localStorage.getItem('atuned_quiz_waiting_old_v1')]);
       ok(kept[0] === hash, 'and the same record waits in this browser, for any door into the app');
       ok(kept[1] === 'an-old-record', 'a record that was already waiting is set aside, not written over: ' + kept[1]);
+      /* TAKE IT AGAIN, on a copy of this device's store so the walk goes on untouched */
+      { const store = await p.evaluate(() => JSON.parse(JSON.stringify(localStorage))), url = p.url();
+        const q = await p.context().browser().newContext({ viewport: { width: 390, height: 844 } }), a = await q.newPage(), errs = [];
+        a.on('pageerror', e => errs.push(e.message));
+        await a.goto(url, { waitUntil: 'load' });
+        await a.evaluate(s => { localStorage.clear(); for (const k in s) localStorage.setItem(k, s[k]); }, store); await a.reload({ waitUntil: 'load' });
+        await a.click('#qz3-ready'); await a.waitForFunction(() => window.QZ3.state.on === 'end');
+        const sym = await a.evaluate(() => { const b = document.getElementById('qz3-again'); b.focus({ focusVisible: true }); const r = b.getBoundingClientRect();
+          return { nm: b.getAttribute('aria-label'), text: b.textContent.trim(), w: r.width, h: r.height, tip: getComputedStyle(b, '::after').content, side: document.documentElement.scrollWidth - innerWidth }; });
+        await a.waitForTimeout(200);
+        ok(sym.nm === 'Take it again' && !sym.text && sym.w >= 44 && sym.h >= 44 && sym.tip.includes('Take it again') && sym.side <= 0, 'a finished person has a retake, one symbol with its name: ' + JSON.stringify(sym));
+        if (process.env.SHOTS) { await a.screenshot({ path: process.env.SHOTS + '/retake-390.png' }); await a.setViewportSize({ width: 1440, height: 900 }); await a.screenshot({ path: process.env.SHOTS + '/retake-1440.png' }); }
+        /* reaching the ending packs the finished answers again, so what waits is read now */
+        await a.waitForFunction(() => document.getElementById('qz3-account').getAttribute('data-ready') === '1');
+        const kept1 = await a.evaluate(() => localStorage.getItem('atuned_quiz_waiting_v1'));
+        await Promise.all([a.waitForNavigation({ waitUntil: 'load' }), a.click('#qz3-again')]);
+        const two = await a.evaluate(() => ({ on: window.QZ3.state.on, n: window.QZ3.state.reads.length, wait: localStorage.getItem('atuned_quiz_waiting_v1') }));
+        ok(two.on === 'open' && two.n === 0 && two.wait === kept1, 'it starts over, and the finished answers still wait: ' + JSON.stringify([two.on, two.n, two.wait === kept1]));
+        /* the new run, all but its last answer, then the last */
+        await a.evaluate(s => { const o = JSON.parse(s); o.reads = o.reads.filter(r => !r.sup); o.reads.pop(); o.reads.forEach(r => { r.v = (r.v + 1) % 11; }); o.v = o.reads.map(r => r.v); localStorage.setItem('atuned_quiz_session_v3', JSON.stringify(o)); }, store.atuned_quiz_session_v3);
+        await a.reload({ waitUntil: 'load' }); await a.click('#qz3-ready');
+        await a.waitForFunction(() => window.QZ3.state.on === 'ask' && !window.QZ3.state.beating && !window.QZ3.state.showing, null, { timeout: 20000 });
+        ok(await a.evaluate(() => localStorage.getItem('atuned_quiz_waiting_v1')) === kept1, 'and they still wait with one answer to go');
+        await a.click('.qz3-n >> text="4"');
+        await a.waitForFunction(h => localStorage.getItem('atuned_quiz_waiting_v1') !== h, kept1, { timeout: 20000 }).catch(() => {});
+        const done = await a.evaluate(() => ({ on: window.QZ3.state.on, wait: localStorage.getItem('atuned_quiz_waiting_v1') }));
+        ok(done.on === 'end' && done.wait !== kept1, 'the new run replaces them when it finishes');
+        ok(!errs.length, 'no page error on the way: ' + errs.join()); await q.close(); }
       const bytes = E.linkUnwrap(hash), rec = JSON.parse(require('zlib').gunzipSync(Buffer.from(bytes)).toString('utf8'));
       const vr2 = E.validateProfile(rec);
       ok(vr2.ok && vr2.profile.intake.reads.length === 42, 'the record in the link passes the boundary with 42 readings: ' + JSON.stringify(vr2.errs));
