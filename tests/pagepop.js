@@ -34,7 +34,8 @@ const TABOF={journal:'REFLECT',avatar:'INTAKE',quest:'INTAKE',quickpg:'QUICK',fi
 const DID={
  journal:[()=>/j3line|sttype/.test(document.activeElement.id)],
  avatar:[()=>AV.sub==='becoming',()=>AV.sub==='becoming',()=>AV.sub==='purpose',()=>AV.sub==='quest'],
- quickpg:[0,1,2,3].map(()=>()=>document.activeElement.id==='qpg-text'),
+ /* each answer is a length the Quick page offers, and Start leaves that one set */
+ quickpg:[0,1,2,4].map(i=>new Function('return document.activeElement.id==="qpg-text"&&QPG.total===REL_DOSES['+i+']&&document.querySelector("#qpg-stops [aria-checked=true]").textContent===String(qpgMin(QPG.total))')),
  field:[0,1,2].map(()=>()=>document.getElementById('rpanel').textContent.trim().length>20),
  emap:['head','neck','chest','belly'].map(k=>new Function('return !!document.querySelector(\'.bm-pt.on[data-bmpart="'+k+'"]\')')),
  rit:[()=>!!document.querySelector('.r9-pop')],
@@ -82,6 +83,7 @@ async function cards(p,W,H,who){
   ok(o.ok==='Start', nm+': one Start');
   ok(o.n>=1&&o.n<=4&&o.marks&&o.size, nm+': up to four answers, each a ring with a mark, 44 px '+JSON.stringify(o.names));
   ok(o.tips, nm+': each answer carries its meaning behind hover, hold and focus');
+  if(g==='quickpg')ok(await p.evaluate(n=>{const m=REL_DOSES.map(d=>qpgMin(d)+' min'); return n.join()===m.slice(0,3).concat(m[m.length-1]).join();},o.names), nm+': the answers are the release lengths '+JSON.stringify(o.names));
   ok(o.gaps.every(x=>Math.abs(x-o.gaps[0])<=1)&&o.widths.every(x=>Math.abs(x-o.widths[0])<=1), nm+': the answers are evenly spaced '+JSON.stringify([o.gaps,o.widths]));
   ok(o.mids.every(x=>x<1.5), nm+': art, name, question, answers and Start on one middle line '+JSON.stringify(o.mids));
   ok(o.body?o.lit>50:o.art===o.names.map((x,i)=>i).join()||(g==='quickpg'||o.art!==null&&o.art.split(',').length>=o.n), nm+': its own art, a part for each answer '+JSON.stringify([o.art,o.lit]));

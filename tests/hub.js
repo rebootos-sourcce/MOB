@@ -109,9 +109,9 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const p = await start(browser);
     await say(p, 'let us do a quick release on the boss thing');
     const r0 = await rel(p), s0 = await said(p);
-    ok(s0.length === 1 && /^That's .+\. How long: 2, 4, 6, 8 or 10 minutes\?$/.test(s0[0]) && !r0.open, 'CQ names what it found and asks how many, nothing open yet: ' + JSON.stringify([r0.open, s0]));
+    ok(s0.length === 1 && /^That's .+\. How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(s0[0]) && !r0.open, 'CQ names what it found and asks how many, nothing open yet: ' + JSON.stringify([r0.open, s0]));
     await say(p, 'seven');
-    ok((await said(p))[1] === 'I can run 2, 4, 6, 8 or 10 minutes. Which one?' && !(await rel(p)).open, 'a number it cannot run is answered: ' + JSON.stringify(await said(p)));
+    ok((await said(p))[1] === 'I can run 2.5, 5, 7.5, 10 or 12.5 minutes. Which one?' && !(await rel(p)).open, 'a number it cannot run is answered: ' + JSON.stringify(await said(p)));
     await p.evaluate(() => { window.__said.length = 0; });
     await say(p, 'forty');
     const r = await rel(p), s = await said(p);
@@ -150,9 +150,9 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
     await say(p, 'quick release');
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How long: 2, 4, 6, 8 or 10 minutes\?$/.test(s[0] || ''), 'with no story named it takes the heaviest and says so, by name: ' + JSON.stringify([r.staged, s]));
+    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(s[0] || ''), 'with no story named it takes the heaviest and says so, by name: ' + JSON.stringify([r.staged, s]));
     /* 26 December: nothing said is never quoted back as the person's words. The stand in word "release" was */
-    await say(p, '2');
+    await say(p, 'two and a half minutes');
     const un = await p.evaluate(() => ({ open: RUN.open, t: RUN.qrReady && RUN.qrReady.text, typed: relTyped(), subj: ((document.querySelector('.qpop-subj') || {}).textContent || '').trim() }));
     ok(un.open && un.t === 'fear and shame' && un.typed === '' && un.subj === 'Releasing fear and shame', 'nothing named: the release carries the feeling, unquoted, and calls nothing their words: ' + JSON.stringify(un));
     await p.cx.close();
@@ -616,7 +616,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { window.__said.length = 0; });
     await p.click('#stqrlaunch'); await p.waitForTimeout(500);
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How long: 2, 4, 6, 8 or 10 minutes\?$/.test(s[0] || ''), 'the release tap stages exactly what "quick release" stages: ' + JSON.stringify([r.staged, s]));
+    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(s[0] || ''), 'the release tap stages exactly what "quick release" stages: ' + JSON.stringify([r.staged, s]));
     ok(!(await rel(p)).going && p.asks.length === 0, 'and starts nothing before the yes');
     await p.cx.close();
   }
@@ -655,7 +655,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; });
     await say(p, 'Run a quick release, tell me where my avatar is');
     let s = await said(p);
-    ok(/avatar/i.test(s[0] || '') && /How long: 2, 4, 6, 8 or 10 minutes\?$/.test(s[0] || ''), 'the avatar is answered first, then the job asks how many: ' + JSON.stringify(s));
+    ok(/avatar/i.test(s[0] || '') && /How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(s[0] || ''), 'the avatar is answered first, then the job asks how many: ' + JSON.stringify(s));
     await say(p, '20');
     await p.evaluate(() => { REL_REVIEWED_CLOCK.set = (fn) => setTimeout(fn, 20); });
     await p.evaluate(() => { window.__said.length = 0; });

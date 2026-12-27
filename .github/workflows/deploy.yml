@@ -770,6 +770,8 @@ jobs:
           - { gate: achclose, timeout: 20, command: node tests/achclose.js }
           # one sound for one thing, 25 December: the microphone after a sound, Listen under a voice, award cards, the end of a release (tests/soundroute.js)
           - { gate: soundroute, timeout: 20, command: node tests/soundroute.js }
+          # her chuckle and hmm, the chord on a slow reply, the thread tone and coming home, 27 December (tests/seaqreact.js)
+          - { gate: seaqreact, timeout: 20, command: node tests/seaqreact.js }
           # the yes sounds, 25 December: the schedule, held on heavy moments and under CQ, never on a refused save (tests/earcon.js)
           - { gate: earcon, timeout: 20, command: node tests/earcon.js }
           # the morning, 25 December: the day's places sized to the minutes, First morning once (tests/morning.js)
@@ -941,6 +943,8 @@ jobs:
           - { gate: bodydial, timeout: 20, command: node tests/bodydial.js }
           # 27 December: what to check at a body part (tests/partcheck.js). New, so report only first.
           - { gate: partcheck, timeout: 20, command: node tests/partcheck.js }
+          # 27 December: the pain map from the talk (tests/painmap.js). New, so report only first.
+          - { gate: painmap, timeout: 20, command: node tests/painmap.js }
           - { gate: cheer, timeout: 20, command: node tests/cheer.js }
           - { gate: cqface, timeout: 20, command: node tests/cqface.js }
           - { gate: lawsee, timeout: 20, command: node tests/lawsee.js }

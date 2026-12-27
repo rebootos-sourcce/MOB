@@ -10622,7 +10622,8 @@ function stSrcSpeak(line,o){
    var begun=false, begin=function(){ if(begun)return; begun=true; clearTimeout(nodT);
     ['ended','pause','error'].forEach(function(k){nodEl.removeEventListener(k,begin);});
     if(SRC_VOICE.el===a&&seq===SRC_VOICE.seq)start(); };
-   var nodT=setTimeout(begin,SRC_NOD_WAIT_MS);
+   /* a chuckle or a hmm (ui/srcreact.js) is let finish: it is about a second, and talked over it is noise */
+   var nodT=setTimeout(begin,SRC_NOD.react?1500:SRC_NOD_WAIT_MS);
    ['ended','pause','error'].forEach(function(k){nodEl.addEventListener(k,begin);});
   } else start();
   function start(){

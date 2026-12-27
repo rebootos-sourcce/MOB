@@ -273,10 +273,6 @@ function earTurn(side,truth){
 function earCross(){
  tone({f0:587,a:25,ms:220,lp:2800,peak:0.09,partial:2,partialGain:0.08,pan:0});
  tone({f0:880,a:25,ms:420,lp:2800,peak:0.09,partial:2,partialGain:0.08,pan:0,at:0.13});}
-/* CLOSE. The cooldown opens. One low note with a fifth over it, a 2.4 second
-   decay and the darkest filter in the family. */
-function earClose(){
- tone({f0:392,a:40,hold:200,ms:2400,lp:1600,peak:0.07,partial:1.5,partialGain:0.14,pan:0});}
 /* HALT. End pressed. The only mark whose pitch goes nowhere. */
 function earHalt(){
  tone({f0:330,a:6,ms:260,lp:1200,peak:0.05,pan:0});}
@@ -959,11 +955,15 @@ function sfxCard(keys){
  return true;}
 /* A RELEASE ENDS ON ONE SOUND, 25 December. The closing tone and done were
    struck together, two notes on one pitch, and a run ended early sounded its
-   halt and then done over it. A finished run is its closing tone, or done with
-   the tones off; an early end is its halt or nothing. An award the run
-   earned is still heard, either way. */
-function sfxRunEnd(early,toned){
- return (early||toned)&&!sfxMarkWaits()?false:sfx('done',true);}
+   halt and then done over it. A finished run is coming home (27 December, in
+   place of the closing tone and of done, never with them); an early end is its
+   halt or nothing. An award the run earned is still heard, after home has
+   rung, or at once on an early end. */
+function sfxRunEnd(early){
+ if(early)return sfxMarkWaits()?sfx('done',true):false;
+ var k=sfx('home',true);
+ if(sfxMarkWaits()){if(!k)return sfx('done',true); var who=CURP.id; setTimeout(function(){if(CURP&&CURP.id===who)sfx('done',true);},SFX_BY.home.max);}
+ return k;}
 /* THE PRESS LISTENER. Capture phase, so it runs before the press's own
    handler. It records that a press happened, and only when the switch is on
    does it do anything more: wakes the context inside the press, which is the
@@ -1092,7 +1092,7 @@ function sfx(name,room,reading,hit){
  /* a harmonic press is a bloom, not a fitting: see sfxBloomRow. null for a
     reading it cannot sound, which then falls to the fitting and its own
     refusals exactly as before */
- var bloom=(name==='field'&&reading&&!sfxPulseOn())?sfxBloomRow(reading):null;
+ var bloom=x.harm?x:(name==='field'&&reading&&!sfxPulseOn())?sfxBloomRow(reading):null;
  if(!bloom&&reading&&(name==='spark'||name==='field'))x=sonifyFitting(x,reading);
  var now=Date.now();
  if(now-(SFX_LAST[x.k]||-1e9)<x.gap)return false;
@@ -1879,6 +1879,29 @@ var BLOOM_ATTACK=220, BLOOM_STRUM=80, BLOOM_HOLD=900, BLOOM_REL=1600, BLOOM_PEAK
     BLOOM_ECHO_S=0.31, BLOOM_ECHO_FB=0.38, BLOOM_ECHO_LP=2200, BLOOM_WET=0.5, BLOOM_FADE=0.18,
     BLOOM_VISUAL_MS=700;
 var SFX_BLOOM_LIVE=[], SFX_BLOOM_RETIRED=0;
+/* FOUR HARMONIC ROWS, 27 December, the owner: "Let's do it." A thread newly
+   there is the open figure that stops short, a high note left hanging over
+   home; a reply that is slow is a soft suspended chord, or a step up that waits
+   where a choice is being weighed; a finished release is
+   the same pull landing on the home note. In the press's own voice (the bloom's
+   envelope, its two overtones, two ears and the echo) on the seat pitches, 396
+   home. They run past SFX_MAX_MS, so each is long and carries its own length.
+   Each keeps a sign on screen: the thread line, the face thinking, Released.
+   notes are [hertz, ms from the start, envelope length, weight]. */
+function sfxHarmRow(o,gain,notes){
+ var tot=notes.reduce(function(a,n){return a+(n[3]||1);},0), base=gain*BLOOM_PEAK/(1+BLOOM_H2+BLOOM_H3);
+ var row=Object.assign({long:true, harm:true, bloom:true, parts:[], partsR:[], hz:[], pk:[]},o);
+ notes.forEach(function(n){
+  var k=n[2]||1, pk=base*(n[3]||1)/tot;
+  row.hz.push(n[0]); row.pk.push(pk);
+  [[1,1],[2,BLOOM_H2],[3,BLOOM_H3]].forEach(function(h){
+   var q={w:'sine',at:n[1],a:BLOOM_ATTACK*k,h:BLOOM_HOLD*k,r:BLOOM_REL*k,pk:pk*h[1],lp:BLOOM_LP};
+   row.parts.push(Object.assign({f:n[0]*h[0]},q)); row.partsR.push(Object.assign({f:(n[0]+BLOOM_EAR_HZ)*h[0]},q));});});
+ SFX.push(row); SFX_BY[row.k]=row; return row;}
+sfxHarmRow({k:'thread', at:'a story thread newly there, beside its line', max:3200, ceil:0.1, gap:4000, buzz:[8,430,14]},1,[[396,0],[741,450]]);
+sfxHarmRow({k:'think', at:'a spoken reply that is slow, while SeaQ thinks', max:2900, ceil:0.1, gap:8000},0.9,[[396,0],[528,80]]);
+sfxHarmRow({k:'weigh', at:'a slow reply to a choice they are weighing', max:3200, ceil:0.1, gap:8000},1.15,[[417,0],[528,420]]);
+sfxHarmRow({k:'home', at:'a release finished, the thread coming home', max:3200, ceil:0.1, gap:2000, buzz:[90]},1.3,[[528,0,0.35,0.7],[396,420]]);
 /* THE PULSE IS KEPT AS A CHOICE, 21 December. The owner wants to hear both
    before he picks, so the old press (sonifyFitting's 105 ms blip) stays
    in the file and a device setting, tonepulse, chooses it. Unset reads as the
