@@ -45,87 +45,87 @@ var IQ_ASK={
  Truth:[
   "When your boss asks if you checked the numbers and you didn't, how often do you admit it?",
   "When you haven't read your friend's story and she'd never guess, how often do you tell her?",
-  "When your dad asks what time you got in, how often do you tell him the real time without thinking?"],
+  "When your boss asks what time you got in, how often do you give the real time without thinking?"],
  Transparency:[
-  "When your new team laughs at a show you love, how often do you still say you love it?",
-  "When your date thinks you love camping and would not find out, how often do you say you don't?",
+  "When a new group laughs at a show you love, how often do you still say you love it?",
+  "When a new friend thinks you love camping and would not find out, how often do you say you don't?",
   "When a neighbor knocks and your place is messy, how often do you let them in without thinking?"],
  Justice:[
   "When your rent is due and you split tips with a coworker, how often do you hand over half?",
   "When a cashier hands you too much change and nobody saw, how often do you give it back?",
-  "When you're done with your brother's charger, how often do you take it back to him without thinking?"],
+  "When you're done with a friend's charger, how often do you take it back without thinking?"],
  Humility:[
-  "When your little brother proves you wrong in front of your friends, how often do you say he's right?",
-  "When you're alone and see Mom was right in an old fight, how often do you change your mind?",
+  "When a friend proves you wrong in front of everyone, how often do you say they're right?",
+  "When you're alone and see someone you love was right in a fight, how often do you change your mind?",
   "When your friend says there's a faster way there, how often do you just try it without thinking?"],
  Unity:[
-  "When your teammate is swamped at closing time, how often do you stay like the mess is yours too?",
+  "When your coworker is swamped at closing time, how often do you stay like the mess is yours?",
   "When a stranger's papers blow past you on an empty street, how often do you chase them like yours?",
   "When your neighbor's trash can tips over, how often do you pick it up like yours without thinking?"],
  Awareness:[
-  "When you're fighting with your partner and want to win, how often do you hear yourself getting loud?",
+  "When you're arguing with someone you love and want to win, how often do you hear yourself getting loud?",
   "When you're home alone eating chips in front of a show, how often do you notice each handful?",
-  "When you're driving your friend your usual way, how often do you notice your speed without trying?"],
+  "When you're walking with a friend you know well, how often do you notice your pace without trying?"],
  Nature:[
-  "When your son gets a haircut you hate right before family photos, how often do you leave it alone?",
-  "When you could refold your roommate's towels and they'd never know, how often do you leave them?",
+  "When a friend gets a haircut you hate right before a party, how often do you leave it alone?",
+  "When you could redo a coworker's tidy shelf and they'd never know, how often do you leave it?",
   "When your friend tells a very slow story, how often do you let her finish without thinking?"],
  Presence:[
-  "When your mom calls upset while your friends wait outside, how often does your mind stay with her?",
-  "When your grandpa tells a long story on the phone and can't see you, how often do you keep listening?",
+  "When someone you love calls upset while your friends wait, how often does your mind stay with them?",
+  "When a neighbor tells a long story on the phone and can't see you, how often do you keep listening?",
   "When your friend is talking over lunch, how often does your mind stay at the table without trying?"],
  Equanimity:[
-  "When your car won't start and you'll lose a day's pay, how often do you stay calm?",
+  "When your bus breaks down and you'll lose a day's pay, how often do you stay calm?",
   "When you spill coffee on your papers and nobody's home to hear, how often do you stay calm?",
-  "When your kid changes the plan at breakfast, how often do you stay calm without trying?"],
+  "When a friend changes your breakfast plans, how often do you stay calm without trying?"],
  Compassion:[
   "When your friend cries about her job and you're late, how often do you listen without fixing it?",
-  "When your brother sends a sad voice note, and he'd never know you skipped, how often do you listen?",
-  "When your partner had a rotten day, how often do you just feel for them, not fix it, without thinking?"],
+  "When a friend sends a sad voice note and would never know you skipped, how often do you listen?",
+  "When your friend has a bad day, how often do you just feel for them, not fix it, without thinking?"],
  Forgiveness:[
   "When your friend never paid you back or said sorry, how often do you drop it anyway?",
   "When a coworker was rude and you could quietly get even, how often do you drop it?",
-  "When your sister snaps at you at breakfast, how often is it gone by dinner without trying?"],
+  "When someone in your family snaps at you at breakfast, how often is it gone by dinner without trying?"],
  Generosity:[
   "When your friend needs a ride on your day off, how often do you drive and never bring it up?",
   "When you could leave groceries for a broke neighbor with no name on them, how often do you leave them?",
   "When you're making coffee and a coworker walks in, how often do you pour them one without thinking?"],
  'Aesthetic Beauty':[
   "When you're worn out and your friend's cake needs frosting, how often do you do it with care?",
-  "When you paint a shelf for your dad, how often do you paint the back he'll never see?",
-  "When you make your kid's lunch on a school day, how often do you make it nice without thinking?"],
+  "When you paint a shelf for a friend, how often do you paint the back they'll never see?",
+  "When you make lunch for someone on a busy day, how often do you make it nice without thinking?"],
  Courage:[
   "When you want a raise and your boss might say no, how often do you ask her?",
   "When you get a scary bank letter and no one knows, how often do you open it that day?",
   "When someone you've been dodging calls, how often do you pick up without thinking?"],
  Duty:[
-  "When it's your night to cook and friends invite you out, how often do you stay and cook?",
+  "When you promised to cook for a friend and others invite you out, how often do you cook?",
   "When it's your turn to clean the break room and nobody checks, how often do you clean it?",
-  "When your dog waits by the door for his walk, how often do you take him without thinking?"],
+  "When a neighbor's package sits in your way, how often do you take it to their door without thinking?"],
  Responsibility:[
-  "When Mom blames your brother for a mess you both made, how often do you say you helped?",
-  "When your team runs late and nobody can tell you were slow too, how often do you say so?",
+  "When your boss blames a coworker for a mess you both made, how often do you say you helped?",
+  "When your group runs late and nobody can tell you were slow too, how often do you say so?",
   "When you misread the map and you both get lost, how often do you say so without thinking?"],
  Accountability:[
-  "When you scratch your friend's car and fixing it won't be cheap, how often do you tell her?",
-  "When you break your roommate's mug and they blame the cat, how often do you say it was you?",
-  "When you forgot to text your sister back, how often do you tell her you forgot without thinking?"],
+  "When you crack your friend's phone and fixing it won't be cheap, how often do you tell her?",
+  "When you break a coworker's mug and they blame someone else, how often do you say it was you?",
+  "When you forgot to text a friend back, how often do you tell them you forgot without thinking?"],
  Temperance:[
-  "When you're full and Grandma will be hurt if you say no, how often do you stop?",
+  "When you're full and your friend will be hurt if you say no, how often do you stop?",
   "When you're alone with a bag of cookies and nobody's counting, how often do you stop when you've had enough?",
   "When your show ends and the next one starts itself, how often do you turn it off without thinking?"],
  Detachment:[
   "When you worked weeks for a job someone else got, how often do you leave it at that?",
   "When you don't make the team and nobody knows you tried, how often do you leave it be?",
-  "When your aunt picks a different place to eat than yours, how often are you fine without trying?"],
+  "When a friend picks a different place to eat than yours, how often are you fine without trying?"],
  'Non-Harm':[
-  "When parking close would block your neighbor, how often do you park far and walk?",
+  "When the short way cuts through your neighbor's new grass, how often do you walk the long way?",
   "When your bin is full and you could sneak trash into your neighbor's, how often do you keep it?",
-  "When your roommate is asleep and you want music, how often do you grab headphones without thinking?"],
+  "When someone nearby is asleep and you want music, how often do you grab headphones without thinking?"],
  Patience:[
   "When you're starving and your friend is still getting dressed, how often do you wait without sighing?",
   "When you're home alone on hold with the bank, how often do you wait without grumbling?",
-  "When your grandma counts out coins at the store, how often do you just wait without thinking?"]};
+  "When the person ahead of you slowly counts out coins, how often do you just wait without thinking?"]};
 function iqList(){ var out=[];
  SI.forEach(function(l,li){ Q3.forEach(function(t,ti){
   out.push({law:l.nm, band:l.b, side:t.k, i:li*3+ti, block:li,

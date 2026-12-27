@@ -344,9 +344,9 @@ const QZ_LIGHT={}, QZ_ING={};
  ['Duty','When you see two kids fighting, you','usually step in','step in less than half the time','time you saw two kids fighting'],
  ['Responsibility','When a project flops and some of it is yours, you','usually say which part','say which part less than half the time','project that flopped, partly on you'],
  ['Accountability','When you goof at work, you','usually tell someone','tell someone less than half the time','goof you made at work'],
- ['Temperance','When your plate is clean and the pot is still full, you','seldom go back for seconds','usually go back for seconds','time you went back for seconds'],
+ ['Temperance','When your plate is clean and the pot is still full, you','seldom go back for seconds','usually go back for seconds','meal where there was plenty left in the pot'],
  ['Detachment','After hard work comes to nothing, you','seldom lie awake over it','usually lie awake over it','time your hard work came to nothing'],
- ['Non-Harm','When skipping a step at work would stick someone else with it, you','seldom skip it','usually skip it','step at work someone else could get stuck with'],
+ ['Non-Harm','When skipping a step at work would stick someone else with it, you','seldom skip it','usually skip it','time you could have skipped a step at work'],
  ['Patience','When you are stuck in a slow line, you','usually wait without a fuss','wait without a fuss less than half the time','time you were stuck in a slow line']
 ].forEach(function(x){ QZ_ING[x[0]]=x[4]; QZ_LIGHT[x[0]]=[x[1]+' '+x[2]+'.', x[1]+' '+x[3]+'.']; });
 const QZ_LIGHT_SAY={
