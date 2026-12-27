@@ -5091,6 +5091,7 @@ function srcFriendNeutral(ticket,ctx){
  return srcAskedTurn(ctx.last)?SRC_NO_ANSWER:SRC_FRIEND_NEUTRAL;}
 /* never "Tell me more." in place of an answer */
 var SRC_NO_ANSWER='I don\u2019t have a good answer for that. What made you ask?';
+var SRC_LOST=['That did not come through. Say it once more?','Still not coming through on my side.'];
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
    set on a turn the microphone was unsure of and on an earlier turn he has now
    taken back (lucTaken). It stays on the page and in the entry, where he can
@@ -5542,6 +5543,11 @@ function srcModelLand(ticket,mt,r){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
   srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelSayFail(fail);
+ /* A REPLY THAT DOES NOT ARRIVE IS SAID SO, 26 December. The stand in handed a telling back to them ("Your dad
+    called today.") and answered a straight question with a line about topics. Either way it did not hear them. */
+ if(!r.ok&&r.code!=='cancelled'&&row.q&&!stSafe()&&(srcAskedTurn(ticket.user.t)||(typeof fieldSaidBack==='function'&&fieldSaidBack(row.q,ticket.user.t))||!cqgSore(ticket.user.t)&&SRC_QUIET_HEARD.concat(SRC_HEARD,SRC_WARM_HEARD,['What happened?']).indexOf(row.q)>=0)){
+  var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
+  if(lost){row.tq=row.q; row.q=lost; row.mCtx=lc;}}
  /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
     conversation. This block used to run a model reply through the claims
     verdict, the echo check, the journal plan, the v1 claim check and the
@@ -9481,9 +9487,9 @@ function stMic(asked){
  /* and words a reload brought back are what she raises first, aloud */
  var held=typeof hubHeldDue==='function'?hubHeldDue():'';
  if(held)stSrcSpeak(held,{rest:true,kind:'reading',onEnd:hubHeldUnheard});
- /* the first press ever on this device says the Story welcome (ppHello,
-    ui/pagepop.js): the page shows no text, so it is heard */
- else{ var hi=typeof ppHello==='function'?ppHello():''; stSrcSpeak(null,hi?{rest:true,kind:'reading',hello:hi,onPlay:ppHelloHeard}:{rest:true}); }}
+ /* one short line that ends in the question, 26 December: a nine second welcome stood here and what he
+    said over it was not filed. Its words are on the guide button (ppStorySay, ui/pagepop.js) */
+ else stSrcSpeak(null,{rest:true});}
 /* SOURCE AI GREETS OUT LOUD WHEN TALK IS PRESSED, round of 29 October, his
    words: "when I hit the talk button, I want to be greeted by the AI. So I
    need to hear the voice." The voice is ElevenLabs and there is no other
@@ -10072,7 +10078,7 @@ var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
-  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER],
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER].concat(SRC_LOST),
    typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
@@ -10194,7 +10200,7 @@ function stSrcSpeak(line,o){
  var mayThink=!!(peerTicket&&!o.force&&!o.rest);
  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false,'stale'); return;}
  if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false,'revoked'); return;}
- var text=String(line==null?(o.hello&&!stSafe()?o.hello:srcSayNow()):line).trim(); if(!text){ fin(false,'empty'); return; }
+ var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false,'empty'); return; }
  /* THE VOICE'S OWN LOCK, Stage 5. Every line spoken is read through the one
     check first, as talk unless the caller says it is a reading (the Insight
     well, the Summary's talk, the intro's worked example). A line that is held

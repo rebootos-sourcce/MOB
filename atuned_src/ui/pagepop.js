@@ -165,23 +165,13 @@ var PP_PAGES={
   ['Letting go','Turn a card. Say its line.','cards',function(){return ppDeal('The letting go run');}],
   ['The match','Turn a card. Find its pair.','pair',function(){return ppDeal('The match');}]]}};
 /* STORY IS HEARD, NEVER DRAWN: "There should be no text popping up ever on this
-   page." SeaQ says its line once on this device, the first time Talk is
-   pressed (stMic, ui/storyui.js). It steps aside for a kept thread, the safety
-   line and a person who has already typed, and is marked only once it plays,
-   so a voice that failed says it on the next press. The question is added only
-   if the greeting has not asked it already. Screen guides off means none */
-function ppHello(){
- var line=PP_PAGES.story.why;
- if(!ppAuto()||!guideOn()||(typeof devGet==='function'&&devGet('storyhello')))return '';
- if(srcSpokenTo()||stSafe())return '';
- if(SRC_OPENED)return line;
- return srcThrOffer()?'':'Hey. '+line+' '+SRC_OPEN; }
-/* the circle on Story says the opening line and puts nothing on screen */
+   page." Talk opens with one short line (stMic, ui/storyui.js). The page's own
+   words are behind the guide button: the circle says them and puts nothing on
+   screen */
 function ppStorySay(){
  if(guideKey()!=='discover')return false;
- if(!stSafe())stSrcSpeak('Hey. '+PP_PAGES.story.why+' '+SRC_OPEN,{rest:true,kind:'reading',onPlay:ppHelloHeard});
+ if(!stSafe())stSrcSpeak('Hey. '+PP_PAGES.story.why+' '+SRC_OPEN,{rest:true,kind:'reading'});
  return true; }
-function ppHelloHeard(){ if(typeof devSet==='function')devSet('storyhello',1); }
 var PP_ALT={quest:function(){return !!document.querySelector('.qst-c .qst-k');}};
 /* THE BANK WORD, 25 December: "that should also be added to the pop up, the
    tutorial pop up for the release." It stood on the Journal and Body page

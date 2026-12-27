@@ -762,6 +762,8 @@ jobs:
           - { gate: questpage, timeout: 20, command: node tests/questpage.js }
           # Refine CQ is a talk, 26 December: one question in the center, answered out loud or typed, written by the Intake page's own press
           - { gate: refine, timeout: 20, command: node tests/refine.js }
+          # Meditative journeys, 26 December: the plan at each length, the sound measured, attention training, every screen at both widths
+          - { gate: meditation, timeout: 20, command: node tests/meditation.js }
           - { gate: keepoffer, timeout: 20, command: node tests/keepoffer.js }
           - { gate: cqexam, timeout: 20, command: node tools/cqexam.js --gate }
           - { gate: personbrief, timeout: 20, command: node tests/personbrief.js }
@@ -1630,6 +1632,7 @@ jobs:
           cp funnel/dist/ring.js deploy/
           cp -r funnel/dist/show deploy/
           if [ -d funnel/dist/voice ]; then cp -r funnel/dist/voice deploy/; fi
+          if [ -d sound ]; then cp -r sound deploy/; fi
           # THE SLIM BUILD IS WHAT SHIPS, 20 December. source.html is the build
           # with every comment in it, 10.98 MB; BUILD.sh writes atuned-slim.html
           # beside it with only the comments taken out (tools/slim.py), 6.44 MB,

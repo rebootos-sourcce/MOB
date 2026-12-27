@@ -228,6 +228,10 @@ function stOverLift(){
  var o=ST_OVER; if(!o.on)return false;
  var run=o.d?o.d.run:0;
  if(ST_REC_ON&&run>=100){stOverFile(run); return true;}
+ /* words heard under the line with a voice too quiet to cut it are still his, 26 December, unless every
+    one of them is hers coming back */
+ var said=o.heldAt>=0?overWords(o.held,o.heldAt):'';
+ if(ST_REC_ON&&said&&!earsOfLine(said,SRC_VOICE.said)){stOverFile(run); return true;}
  var dirty=o.heldAt>=0; if(dirty&&typeof talkLog==='function')talkLog('gone',{v:overWords(o.held,o.heldAt),by:'stOverLift'}); o.on=false; o.held=null; o.heldAt=-1; SRC_SPEECH_AT=0;
  if(ST_REC_ON&&dirty)stOverPause();
  return ST_REC_ON;}

@@ -45,8 +45,8 @@ const NAV=()=>{
  const nav=()=>p.evaluate(NAV);
  const FIVE=['Quick','Discover','Play','Flow','Embody'];
  const PAGES=[['QUICK','Quick',[]],['STORY','Discover',['Story','Journal']],['REFLECT','Discover',['Story','Journal']],
-  ['INTAKE','Play',['Avatar','Field','Body','Compass']],['FIELD','Play',['Avatar','Field','Body','Compass']],
-  ['ENERGY','Play',['Avatar','Field','Body','Compass']],['COMPASS','Play',['Avatar','Field','Body','Compass']],
+  ['INTAKE','Play',['Avatar','Field','Body','Compass','Meditative journeys']],['FIELD','Play',['Avatar','Field','Body','Compass','Meditative journeys']],
+  ['ENERGY','Play',['Avatar','Field','Body','Compass','Meditative journeys']],['COMPASS','Play',['Avatar','Field','Body','Compass','Meditative journeys']],
   ['RITUAL','Flow',[]],['KNOW','Embody',null],['SUMMARY','Embody',null],['QUESTIONS','Embody',null],['ANALYTICS','Embody',null],['ACHIEVE','Embody',null],
   ['SETTINGS',null,[]],['PRACTITIONER',null,[]]];
  const EMB=['Knowledge base','Summary','Intake','Analytics','Achievements'];

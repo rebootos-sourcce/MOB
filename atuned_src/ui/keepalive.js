@@ -43,6 +43,8 @@ var KA_IDLE_MS=4000, KA_TICK_MS=1000, KA_HELD_MS=1800000;
    heard between lines. */
 function kaLive(){
  try{
+  /* a journey or a training that is sounding (ui/medsound.js) */
+  if(typeof medLive==='function'&&medLive())return true;
   if(typeof insHarmLive==='function'&&insHarmLive())return true;
   if(typeof sndHarmLive==='function'&&sndHarmLive())return true;
   if(typeof BED!=='undefined'&&BED)return true;
@@ -51,6 +53,7 @@ function kaLive(){
  }catch(e){}
  return false;}
 function kaTitle(){
+ try{ if(typeof medLive==='function'&&medLive())return 'Atuned sound'; }catch(e){}
  try{ if(typeof RUN!=='undefined'&&RUN&&RUN.open&&RUN.phase==='run')return 'Atuned release'; }catch(e){}
  return 'Atuned listen';}
 function kaWake(){
@@ -72,6 +75,9 @@ function kaWake(){
 function kaHold(stop){
  mornLock(false); /* a morning's lines wait with the sound (ui/morning.js) */
  KA.paused=true; KA.since=Date.now();
+ /* a journey ends its own sources on a pause and builds them again on play,
+    since a press elsewhere can wake the shared context (ui/medsound.js) */
+ KA.med=false; try{ if(typeof medLive==='function'&&medLive()){ if(stop){medStop(); medAttStop(); if(typeof medPaintControls==='function')medPaintControls();} else {KA.med=true; medPause();} } }catch(e){}
  if(stop){
   try{ if(typeof insHarmTurn==='function'&&typeof INSH!=='undefined'&&INSH.on)insHarmTurn(false); }catch(e){}
   try{ if(typeof avhStop==='function')avhStop('stop'); }catch(e){}
@@ -82,7 +88,9 @@ function kaHold(stop){
 function kaPlay(){
  KA.paused=false; mornLock(true);
  try{ if(KA.back&&typeof insHarmTurn==='function')insHarmTurn(true); }catch(e){}
- KA.back=false; kaCheck();}
+ KA.back=false;
+ try{ if(KA.med){KA.med=false; if(MEDT.on)medAttResume(); else medResume();} }catch(e){}
+ kaCheck();}
 function kaMedia(on){
  var ms=null; try{ ms=navigator.mediaSession; }catch(e){}
  if(!ms)return;

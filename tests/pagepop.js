@@ -221,17 +221,15 @@ async function held(b,errs){
   await p.emulateMedia({reducedMotion:'reduce'}); await away(); await go(3);
   ok(await up()&&await p.evaluate(()=>getComputedStyle(document.getElementById('pgpop')).transitionDuration)==='0s', 'reduced motion: no transition');
   await p.emulateMedia({reducedMotion:'no-preference'});
-  /* the Story line is spoken on the first press to talk, once, never drawn */
+  /* Talk opens short; the Story words are behind the guide button, 26 December */
   const hello=await p.evaluate(()=>{ try{
-    devSet('storyhello',0); setTab(TAB.STORY); render(); const was=SRC_OPENED; SRC_OPENED=false;
-    const a=ppHello(); SRC_OPENED=true; const b=ppHello(); SRC_OPENED=false;
-    const wired=/ppHello\(\)/.test(String(stMic)); ppHelloHeard(); const c=ppHello(); devSet('storyhello',0);
-    guideSwitch(false); const d=ppHello(); guideSwitch(true); SRC_OPENED=was;
-    return {a,b,c,d,wired,ok:srcLineOk(a,{kind:'reading'})}; }catch(e){ return {err:e.message}; }});
-  ok(/^Hey\. You have won/.test(hello.a)&&/What.s going on\?$/.test(hello.a), 'the first press says the line, then asks '+JSON.stringify(hello));
-  ok(/^You have won.*happened next\.$/.test(hello.b), 'after a greeting the question is not asked twice');
-  ok(hello.ok&&hello.wired, 'the line passes the line check and Talk asks for it');
-  ok(hello.c===''&&hello.d==='', 'once heard it is not said again, and Screen guides off says nothing');
+    setTab(TAB.STORY); render(); const real=stSrcSpeak; let said=''; stSrcSpeak=l=>{said=l;};
+    const took=ppStorySay(); stSrcSpeak=real;
+    return {said,took,ok:srcLineOk(said,{kind:'reading'}),asks:/ppStorySay\(|ppHello\(|PP_PAGES\./.test(String(stMic)),open:srcOpen()}; }catch(e){ return {err:e.message}; }});
+  ok(hello.took&&/You have won/.test(hello.said), 'the guide button says the Story words '+JSON.stringify(hello));
+  ok(hello.ok, 'and the line passes the line check');
+  ok(hello.asks===false, 'the first press of Talk does not say them');
+  ok(!!hello.open&&hello.open.length<=50&&/\?$/.test(hello.open), 'it opens with one short line that ends in the question');
   /* SAY BANK, 25 December, "that should also be added to the pop up". On the
      release's own cards (Quick's page card, and the release's first card),
      never on a page card with no release in sight, and never a word nobody is
