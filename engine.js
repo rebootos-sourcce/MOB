@@ -42445,6 +42445,7 @@ function srcFriendCut(line,text){
   if(srcGuessed(t,said))return;
   out.push(t);});
  return out.join(' ');}
+var SRC_FORMS=[['anger','angry'],['anxiety','anxious'],['shame','ashamed'],['guilt','guilty'],['sadness','sad'],['jealousy','jealous']];
 function srcVetLineAt(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).replace(/\s+/g,' ').trim(), kind=ctx.kind||'talk', on=SRC_LINE_KIND[kind];
@@ -42536,6 +42537,8 @@ function srcVetLineAt(line,ctx){
  var pat=notSaid(qcFind(ow,srcLineCanon()).concat(qcFind(nb,SRC_LINE_PATTERN)).concat(qcFind(nb,SRC_LINE_HEAVY))
   .concat(kind==='friend'?qcFind(nb,SRC_LINE_DISORDER).concat(qcFind(nb,SRC_JUDGE)):[]));
  if(kind==='friend')pat=pat.filter(function(w){return SRC_LINE_EVERYDAY.indexOf(w)<0;});
+ /* their own feeling in another form is their word: "angry" said, "that anger" answered, 26 December */
+ if(kind==='friend')pat=pat.filter(function(w){return !SRC_FORMS.some(function(f){return f.indexOf(w)>=0&&qcFind(said,f).length;});});
  if(pat.indexOf('hit you')>=0&&!qcFind(nb.replace(QC_HIT_IDIOM,' '),['hit you']).length)
   pat=pat.filter(function(w){return w!=='hit you';});
  /* he said "he hit me", so "I'm sorry he hit you" is his own word turned round, 25 December */
@@ -43481,8 +43484,8 @@ function srcGuessCut(line,brief,said){
  var fold=function(t){return ' '+String(t==null?'':t).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim()+' ';};
  var sure=fold((brief&&brief.sure||'')+' '+String(said||'')), ws=[];
  ((brief&&brief.parts)||[]).forEach(function(x){if(x.g==='guess')x.w.forEach(function(w){if(sure.indexOf(fold(w))<0)ws.push(fold(w));});});
- return (String(line==null?'':line).match(/[^.!?]+[.!?]*/g)||[]).map(function(x){return x.trim();}).filter(function(x){
-  return x&&(/\?$/.test(x)||!ws.some(function(w){return fold(x).indexOf(w)>=0;}));}).join(' ');}
+ return (String(line==null?'':line).match(/[^.!?]+[.!?]*["\u201d\u2019]?/g)||[]).map(function(x){return x.trim();}).filter(function(x){
+  return x&&(/\?["\u201d\u2019]?$/.test(x)||!ws.some(function(w){return fold(x).indexOf(w)>=0;}));}).join(' ');}
 /* the guesses a reply asked about, by their own words, longest first. Pure. */
 function srcGuessAsked(line,brief){
  var fold=function(t){return ' '+String(t==null?'':t).toLowerCase().replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim()+' ';};
@@ -56255,6 +56258,12 @@ function confirmEmbodiment(p,id,yes,o){
  if(typeof yes!=='boolean')return qsNo('the answer is yes or not yet');
  return questAct(p,id,yes?'lived_yes':'lived_no',o,function(s){return s.embodiment===(yes?'confirmed':'unknown');});}
 
+/* a host that wants to see what a save added binds itself here (ui/meter.js,
+   the dashboard's counts). It is told after the write has landed and never
+   before, and a fault in it never turns a saved quest into a failed one. */
+var QUEST_KEPT=null;
+function bindQuestKept(f){QUEST_KEPT=f;}
+
 /* THE ONE THAT SAVES. Takes what a writer above answered, puts it on the
    record and writes the record once. saved is true only when the write
    landed; a refused one puts the record back as it stood and says why. */
@@ -56264,6 +56273,7 @@ function questKeep(p,res){
  if(p!==CURP)return {ok:false, saved:false, err:'that is not the open record'};
  var held=p.practice; p.practice=res.practice;
  if(!pSave()){p.practice=held; return {ok:false, saved:false, err:SAVE_ERR||'error'};}
+ if(QUEST_KEPT)try{QUEST_KEPT(held,res.practice);}catch(e){}
  return {ok:true, saved:true, same:false, run:res.run};}
 
 /* ---------------- a side quest appearing ----------------
@@ -58248,7 +58258,7 @@ var CQNAME_STOP=(
 +'ugh uncertain under unsure up upset us useless '
 +'very '
 +'wait want was we weird well were what whatever when where which who why will with without wonderful work worried worse worst would wow wrong '
-+'yeah year yep yes yesterday yet you your yours '
++'hmm hm um uh yay yeah year yep yes yesterday yet you your yours '
 +'boss wife husband partner kid kids baby son daughter brother sister doctor nurse teacher student sir madam miss mister nobody stranger human person '
 +'male female woman guy girl boy later anytime whenever maybe idiot loser crazy maniac captain king queen god '
 +'taxi cab car phone email text call avatar release ritual journal dashboard body field compass mind heart').split(' ');
@@ -58277,6 +58287,8 @@ function cqNameRead(words,asked){
   var lw=w[i].toLowerCase();
   /* Will and May are words and names: capitalised, they are asked about */
   if(CQNAME_STOP.indexOf(lw.replace(/'/g,''))>=0&&!(CQNAME_WORDS.indexOf(lw)>=0&&w[i].charAt(0)!==lw.charAt(0)))return null;}
+ /* how they are is not what they are called, 26 December: "Hesitant." and "Small." were kept as names */
+ if(!explicit&&CQNAME_WORDS.indexOf(w[0].toLowerCase())<0&&((typeof lucNamed==='function'&&lucNamed(rest))||(typeof parseStory==='function'&&parseStory(rest).hits.length)))return null;
  var cap=w.every(function(s){return s.charAt(0)!==s.charAt(0).toLowerCase();}), low=w[0].toLowerCase();
  var suffix=CQNAME_SUFFIX.test(low);
  if(w.length>1&&!cap)return null;

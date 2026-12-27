@@ -563,7 +563,9 @@ function ritSchedSet(id,kind,W,miss,msg){
    miss:miss||(was&&was.miss)||null, ack:was?was.ack:null, ans:was?was.ans:[]});
   return rows;},msg+', '+ritWhenSay(W,S.from,today)+'.');}
 function ritSchedStop(id,msg){
- return ritSchedWrite(function(rows){return rows.filter(function(r){return r.id!==id;});},msg);}
+ var was=ritSchedOf(id), ok=ritSchedWrite(function(rows){return rows.filter(function(r){return r.id!==id;});},msg);
+ if(ok&&was&&typeof mtRitQuit==='function')mtRitQuit(was.from);
+ return ok;}
 /* one day on an affirmation or challenge row, from a drop on the week */
 function ritSchedOnce(id,d,nm){
  var today=ritToday0(), r=ritSchedOf(id); if(!r)return false;

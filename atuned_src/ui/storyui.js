@@ -1388,7 +1388,7 @@ function stTalkBtn(){
   +'"'+(STV.mute?' title="'+esc(unpackOf('voice could not play'))+'"':'')+' aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ')+'">'
   +'<svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
   +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
-  +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'; }
+  +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'+earsMark(); }
 /* THE KEYBOARD ON THE RESTING STORY PAGE, 22 December. A UX review of 0c1ac6dd9
    found that in public, with no microphone or no wish to speak, a person could
    not operate CQ at all: the resting page had Talk and nothing to type with, and
@@ -2059,6 +2059,7 @@ function stCommit(chime){
  /* a new entry is a new conversation, so moving on from the last one does
     not silence the next. */
  var text=ST_TEXT;
+ if(!again&&typeof mtStory==='function')mtStory(text,safe);
  if(j3m&&typeof j3BankApply==='function')j3BankApply(j3m);
  ST_TEXT='';ST_PARSED=null;ST_HELLO_ON=false;SRC_PASSED=false;if(typeof srcFresh==='function')srcFresh();STV.lastFound=kept;STV.lastT=entT;STV.lastOpen=!!kept.length;
  /* the line stays where it was once the box empties, see stSafe */
@@ -5090,6 +5091,7 @@ function srcFriendNeutral(ticket,ctx){
  return srcAskedTurn(ctx.last)?SRC_NO_ANSWER:SRC_FRIEND_NEUTRAL;}
 /* never "Tell me more." in place of an answer */
 var SRC_NO_ANSWER='I don\u2019t have a good answer for that. What made you ask?';
+var SRC_LOST=['That did not come through. Say it once more?','Still not coming through on my side.'];
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
    set on a turn the microphone was unsure of and on an earlier turn he has now
    taken back (lucTaken). It stays on the page and in the entry, where he can
@@ -5541,6 +5543,11 @@ function srcModelLand(ticket,mt,r){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
   srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelSayFail(fail);
+ /* A REPLY THAT DOES NOT ARRIVE IS SAID SO, 26 December. The stand in handed a telling back to them ("Your dad
+    called today.") and answered a straight question with a line about topics. Either way it did not hear them. */
+ if(!r.ok&&r.code!=='cancelled'&&row.q&&!stSafe()&&(srcAskedTurn(ticket.user.t)||(typeof fieldSaidBack==='function'&&fieldSaidBack(row.q,ticket.user.t))||!cqgSore(ticket.user.t)&&SRC_QUIET_HEARD.concat(SRC_HEARD,SRC_WARM_HEARD,['What happened?']).indexOf(row.q)>=0)){
+  var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
+  if(lost){row.tq=row.q; row.q=lost; row.mCtx=lc;}}
  /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
     conversation. This block used to run a model reply through the claims
     verdict, the echo check, the journal plan, the v1 claim check and the
@@ -6726,6 +6733,7 @@ function uniApply(parsed,reading){
 function srcTurnCommit(v,timing){
  v=String(v||'').trim(); if(!v)return false;
  stHeldAgain(v);
+ if(typeof mtSaidTurn==='function')mtSaidTurn(v);
  if(SRC_TIMING.active&&SRC_TIMING.active!==timing)srcTimingMark('superseded');
  var it=srcIntentLand(v);
  srcThrTurn(v);
@@ -9021,6 +9029,7 @@ function micSay(msg){ var e=document.getElementById('micsay'); if(e)e.textConten
 function stMicAnnounce(){
  if(!!ST_LISTEN===ST_MIC_SAID)return;
  ST_MIC_SAID=!!ST_LISTEN;
+ if(typeof mtMic==='function')mtMic(ST_MIC_SAID);
  micSay(ST_MIC_SAID?'Microphone open.':'Microphone closed.'); }
 /* THREE ERRORS THAT MEAN THIS DEVICE CANNOT BE HEARD, 3 November, the second
    half of the fix below. The browser has a recogniser and the page is secure,
@@ -9188,7 +9197,7 @@ function stMic(asked){
     Preserve the existing stop-listening press when no peer audio is playing,
     and never use this shortcut for a safety or explicitly requested line. */
  if(srcPeerBargeIn())return;
- if(ST_REC&&ST_LISTEN){ ST_WANT_LISTEN=false; srcWelcomeCut();srcVoiceReconcilePeer();srcNodStop();clearTimeout(ST_EARLY_T);
+ if(ST_REC&&ST_LISTEN){ if(typeof mtPress==='function')mtPress(); ST_WANT_LISTEN=false; srcWelcomeCut();srcVoiceReconcilePeer();srcNodStop();clearTimeout(ST_EARLY_T);
   if(ST_REC_ON)try{ST_REC.stop();}catch(e){try{if(typeof ST_REC.abort==='function')ST_REC.abort();}catch(ignore){}}
   ST_LISTEN=false; ST_LISTEN_T0=null; stMicSilentDisarm(); stRender(); return; }
  /* Chat pressed from a box Type instead opened goes back to the
@@ -9435,6 +9444,7 @@ function stMic(asked){
      it the plain way, and a real failure is said by that one */
   if(ST_OVER.fed===rec&&code!=='aborted'){ stOverClose(); ST_OVER.off=true; return; }
   ST_WANT_LISTEN=false; ST_LISTEN=false; ST_LISTEN_T0=null; ST_LIVE=''; stMicSilentDisarm();
+  if(code==='not-allowed'&&typeof mtRefused==='function')mtRefused();
   /* the recording failed, so its own failure line must not land on top of
      the one this error already wrote (measured 3 November: "could not
      speak that line" overwrote "no microphone found"). The greeting
@@ -10068,7 +10078,7 @@ var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
-  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER],
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER].concat(SRC_LOST),
    typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));

@@ -88,6 +88,12 @@ const ASK = 'Hey. What should I call you?';
 
     p = await fresh(); await look(p);
     await p.evaluate(() => SRC_CHAT.push({ w: 'src', q: CQN_ASK, key: 'open|t' }));
+    /* a feeling in one word is their answer to CQ and never their name, 26 December: "Hesitant." was kept as it */
+    for (const t of ['Hesitant.', 'Small.', 'Frustrated.', 'Hmm.']) {
+      p = await fresh(); await look(p);
+      ok(await say(p, t) === false, '"' + t + '" is not taken: it goes on as their words');
+      ok(!(await look(p)).first, 'and no name is kept from "' + t + '"');
+    }
     ok(await say(p, "I'm tired") === false, '"I\'m tired" is not taken: it goes on as their words');
     r = await look(p);
     ok(!r.first && r.open === 'Hey. What’s going on?', 'nothing kept, and the question is spent: ' + JSON.stringify(r));

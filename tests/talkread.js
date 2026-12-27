@@ -40,12 +40,13 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     console.log('\n=== ' + w + ' by ' + h + ' ===');
     const cx = await browser.newContext({ viewport: { width: w, height: h } });
-    let reply = 'What stands out to you in that?';
+    let reply = 'What stands out to you in that?', failing = false;
     await cx.route(/\.workers\.dev\/v[12]\/voice\//, r => { return r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: CORS }) : r.fulfill({ status: 404, headers: CORS, body: '{}' }); });
     await cx.route(/\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/(?:capabilities|reply))$/, r => {
       const rq = r.request(); if (rq.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
       if (!/reply$/.test(rq.url())) return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify(CAPS) });
       const b = JSON.parse(rq.postData());
+      if (failing) return r.fulfill({ status: 502, headers: JSONH, body: JSON.stringify({ error: 'x', code: 'upstream' }) }).catch(() => {});
       return r.fulfill({ status: 200, headers: JSONH, body: JSON.stringify({ version: 2, identityVersion: 'source-identity-1', conversationRevision: 'conversation-recovery-1',
         act: b.act, requestId: '3f2b8c1e-5d4a-4b6e-9a1c-0d2e3f4a5b6c', left: 500, text: reply, line: reply, claims: [] }) }).catch(() => {}); });
     await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
@@ -144,6 +145,11 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       ok(!/shame/i.test(got) && got, 'a feeling they did not name is still cut on a telling: ' + JSON.stringify(got));
       got = await answer('Why do I do this?', 'You are a narcissist.');
       ok(got && !/narcissist|tell me more/i.test(got), 'a held answer to a question is never "Tell me more.": ' + JSON.stringify(got));
+      /* a reply that does not arrive is said so: the stand in was their own turn back, or an answer to nothing */
+      failing = true;
+      for (const me of ['My dad called today', 'What should I say to him?']) {
+        got = await answer(me, 'x'); ok(/^(That did not come through\. Say it once more\?|Still not coming through on my side\.)$/.test(got), 'a reply that failed, "' + me + '": ' + JSON.stringify(got)); }
+      failing = false;
       got = await p.evaluate(() => srcGuessCut('Try asking, \u201cWhat happened next?\u201d It helps.', { sure: '', parts: [] }, ''));
       ok(got === 'Try asking, \u201cWhat happened next?\u201d It helps.', 'the guess cut leaves a closing quote where it was: ' + JSON.stringify(got));
     }

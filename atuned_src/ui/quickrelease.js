@@ -956,6 +956,8 @@ function qrSettleRun(runId,plan,dose,obs,profile){
  if(showRefuse('release'))return {ok:false,code:'authority'};
  var b=meterBudget(CURP);
  if(!b.allow)return {ok:false,code:'authority'};
+ if(typeof mtAdd==='function'){ if(obs.phase==='complete')mtAdd('rel.done',0);
+  else mtRelStop(/truth/.test(plan[Math.floor(obs.acknowledged/dose)]||''),obs.acknowledged%dose); }
  var before=null; try{before=JSON.stringify(CURP);}catch(e){return {ok:false,code:'save-refused'};}
  var reached={}; st.keys.forEach(function(k){reached[String(k).split(':')[0]]=1;});
  var queue=(RUN.queue||[]).filter(function(n){return reached[n.i];});

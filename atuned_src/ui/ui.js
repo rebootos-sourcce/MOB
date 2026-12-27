@@ -1800,6 +1800,8 @@ bindPlan(function(what,tier){
 bindSend(authFeedback);
 /* and the core journey's steps, the same way (ui/auth.js, authActs) */
 bindActs(authActs); authActWatch();
+/* where this browser came from, before anything below writes to it (ui/meter.js, off) */
+step('the door',function(){ mtBoot(); });
 /* One delegated handler for every address row the drills render, so a row
    opens the address it names instead of being a dead end. */
 document.addEventListener('click',function(e){
@@ -2000,6 +2002,7 @@ step('an interrupted release',function(){if(typeof relResume==='function')relRes
    throws costs the memory and not the start up. */
 step('lighting',function(){var k=(typeof lightRead==='function')?lightRead():null; setLighting(k===null?LIGHT_HOME:k,true);});
 step('opening surface',function(){var k=(typeof tabRead==='function')?tabRead():null; setTab(k===null?TABHOME:k);});
+step('the counts',function(){ mtOpen(); });
 /* LOGIN, AFTER THE BOOT SHEET HAS GONE so the two do not stack. Round MH
    and MI, ui/login.js: the login screen is the return door, met on every
    boot, and onboarding behind it is still met once, gated on its own flag

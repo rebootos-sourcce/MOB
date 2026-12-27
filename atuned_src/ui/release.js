@@ -768,6 +768,7 @@ function relPick(nodeIds,from){
  /* a new pick is a deliberate act, so a run left journalled is not settled */
  relJournalClear(RUN.jpid); RUN.jpid=null;
  relReviewedDispose(); mornDrop();
+ if(typeof mtTalkEnd==='function')mtTalkEnd(3);
  /* a new run is a new session: a microphone still listening for the last
     card's row would mark a pattern this run never presented */
  relHvStop();
@@ -2455,6 +2456,9 @@ function relCoolDown(){
      names its own reason, because a write that fails without a word is the
      silent failure this codebase forbids by name. */
   return false; }
+ /* the dashboard's count (ui/meter.js): finished, or the word lit where it stopped */
+ if(typeof mtAdd==='function'){ if(!RUN.halted)mtAdd('rel.done',1);
+  else{var at=relAt(RUN.idx); if(at)mtRelStop(at.ch[2]==='truth',RUN.pass);}}
  /* expression before and after, because it is what a release moves visibly.
     CQ is the 21 laws, and since the correction of 25 September a release lifts
     the laws at its seat a little (releaseWork below), 0.14 of CQ for a full

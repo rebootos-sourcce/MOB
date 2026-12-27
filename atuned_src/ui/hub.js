@@ -1134,7 +1134,7 @@ function hubMornWhy(){
  return line;}
 /* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
    here is rebuilt on each stRender, so nothing is bound to the node. */
-var CQ_KEEP='#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox,.rvp';
+var CQ_KEEP='#stcant,#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox,.rvp';
 function hubCss(){
  if(typeof document==='undefined'||document.getElementById('hub-css'))return;
  var st=document.createElement('style'); st.id='hub-css';
@@ -1164,6 +1164,9 @@ function hubCss(){
   '#story:has(.rvp) .st-tbox{height:auto;margin-top:12px;display:flex;flex-direction:column}',
   '#story:has(.rvp) .st-tbox .cq-read{order:-1}',
   '#story:has(.rvp) .st-tbox :is(.st-hline,.cq-read){position:static;margin:8px auto 0}',
+  '.st-cant{position:absolute;top:96px;right:26px;z-index:4;width:52px;height:52px;border:0;background:none;padding:0;color:#B4642C;cursor:pointer;display:flex;align-items:center;justify-content:center}',
+  '.st-cant span{position:absolute;right:100%;top:50%;transform:translateY(-50%);width:max-content;max-width:240px;font-size:14px;color:var(--ink);background:var(--bg,#fff);padding:6px 10px;opacity:0;pointer-events:none}',
+  '.st-cant:is(:hover,:focus,:focus-visible) span{opacity:1}',
   '.st-rtalk.mute::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;border:2px solid #B4642C}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
