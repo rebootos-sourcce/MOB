@@ -539,7 +539,11 @@ function pagePopVisit(){
  if(PP.open&&k!==PP.key)pagePopClose(false);
  if(g===PP.at)return;
  PP.at=g; clearTimeout(PP.t);
- if(g)PP.t=setTimeout(ppTry,600);}
+ if(g&&Date.now()>(PP.quiet||0))PP.t=setTimeout(ppTry,600);}
+/* SENT THERE BY A BUTTON, a person came for the thing that sent them, and the
+   page's own first card opened on top of it. That arrival asks nothing and
+   spends nothing: the card waits for their next plain visit */
+function pagePopQuiet(){PP.quiet=Date.now()+2500; if(PP.open)pagePopClose(false); clearTimeout(PP.t);}
 function ppTry(){
  var k=pagePopKey();
  if(!k||ppPage(k)!==PP.at)return;

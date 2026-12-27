@@ -331,9 +331,11 @@ function medAdvVoices(ac,plan,o){
   while(i<ev.length&&ev[i].t<T){var e=ev[i++], b=MED_BUF[e.clip];
    if(!b||o.only==='tone')continue;
    var s=ac.createBufferSource(), v=ac.createGain(), w=o.when(e.t), len=Math.min(e.dur,b.duration/e.rate), x=null;
+   /* a long piece of weather names its own slow edges */
+   var fi=Math.min(e.fade||.08,len/2), fo=Math.min(e.fade||.35,len/2);
    s.buffer=b; s.playbackRate.value=e.rate;
-   v.gain.setValueAtTime(0,w); v.gain.linearRampToValueAtTime(e.gain*MED_LAYER_G,w+.08);
-   v.gain.setValueAtTime(e.gain*MED_LAYER_G,w+len-.35); v.gain.linearRampToValueAtTime(0,w+len);
+   v.gain.setValueAtTime(0,w); v.gain.linearRampToValueAtTime(e.gain*MED_LAYER_G,w+fi);
+   v.gain.setValueAtTime(e.gain*MED_LAYER_G,w+len-fo); v.gain.linearRampToValueAtTime(0,w+len);
    s.connect(v);
    if(o.surround){x=medHrtf(ac); x.positionX.value=2*e.x; x.positionZ.value=-2*Math.sqrt(Math.max(0,1-e.x*e.x));}
    else if(ac.createStereoPanner){x=ac.createStereoPanner(); x.pan.value=e.x;}
