@@ -48,7 +48,7 @@
    server heard others (earsEarly). OFF: every second ask is a paid model call,
    and turning it on is the owner's to say, 25 December. */
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
- gap:1100,dumb:8000,flat:8000};
+ gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
  deaf:false,ever:false,cant:'',n:null,direct:false,told:{}};
 
@@ -328,8 +328,8 @@ function earsTick(){
   if(lvl>(line?overBar(s.d):Math.max(OVER.min,s.d.floor*3))){R.loudAt=now-(a.length-1-i)*20; R.loud+=20;
    /* when this stretch of his talking began, across recordings */
    var q=e.n; if(q){ if(!q.first||R.loudAt-q.last>EARS.gap){q.first=R.loudAt; q.over=over;} q.last=R.loudAt; }} });
- /* a muted or wrong microphone gives nothing at all, not even a room */
- if(e.n&&e.n.quiet>=EARS.flat&&e.n.peak<0.0001&&!e.ever){e.n.quiet=0; earsTell(EARS_FLAT);}
+ /* a muted or wrong microphone gives digital zeros. A quiet room, however quiet, is not a broken one */
+ if(e.n&&e.n.quiet>=EARS.flat&&e.n.peak<1e-7&&!e.ever){e.n.quiet=0; earsTell(EARS_FLAT);}
  if(shim)earsShimTick(shim,R,now); else earsMiss(R,now,over);
  if(e.cur!==R)return;
  /* nothing in it: start again, the new one before the old one stops so no

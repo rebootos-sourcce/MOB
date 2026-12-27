@@ -818,6 +818,7 @@ var LCOL_BESIDE='(min-width:1181px)';
 function colKey(){
  if(typeof TAB==='undefined'||!S)return 'lcol';
  if(S.tab===TAB.COMPASS)return 'lcolc';
+ if(S.tab===TAB.JOURNEY)return 'lcolj';
  if(S.tab===TAB.ENERGETICS)return 'lcolen';
  if(S.tab===TAB.RITUAL)return 'lcolf';
  if(S.tab===TAB.KNOW)return 'lcolk';
