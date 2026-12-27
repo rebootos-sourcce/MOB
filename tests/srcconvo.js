@@ -383,7 +383,9 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     ok(new Set(all).size === all.length, 'and no line twice at all in fourteen turns: ' + JSON.stringify(all.filter((x, i) => all.indexOf(x) !== i)));
     ok(!all.some(x => /I.m listening/.test(x)), 'and "I\'m listening" is not what it says to a turn with nothing in it: ' + JSON.stringify(all.filter(x => /listening/i.test(x))));
     const by = k => (asked.find(a => a.kind === k) || { said: [''] }).said[0];
-    ok(/“my boss”/i.test(asked[5].said[0]) && /“I left”/.test(asked[6].said[0]), 'what it can say back of what was said, it does, in the person\'s own words: ' + JSON.stringify([asked[5].said[0], asked[6].said[0]]));
+    /* 26 December, the owner: never their turn said back and never left hanging. This held the say-back
+       ("You said ...") and is turned round. */
+    ok([asked[5].said[0], asked[6].said[0]].every(x => /\?$/.test(x) && !/you said|i hear you:|my boss|I left/i.test(x)), 'a story turn gets a line and one question, never their words back: ' + JSON.stringify([asked[5].said[0], asked[6].said[0]]));
     ok(r.src.some(x => x.k === 'act|complain') && r.src.some(x => x.k === 'act|thanks') && r.src.some(x => x.k === 'act|bye') && r.src.some(x => x.k === 'act|check') && r.src.some(x => x.k === 'act|greet'),
       'a complaint that it repeats, a thanks, a goodbye, a check and a greeting are each answered as what they are: ' + JSON.stringify(r.src.map(x => x.k)));
     ok(/repeat|already|again|that one/i.test(by('complain')), 'the complaint is taken and not argued with: ' + JSON.stringify(by('complain')));

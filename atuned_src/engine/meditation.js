@@ -46,17 +46,18 @@ var MED_LAYERS=[
  {k:'rain',  nm:'Rain',       clips:['rain_634745']},
  {k:'water', nm:'Water',      clips:['water_726379']},
  {k:'wind',  nm:'Wind',       clips:['wind_817192']},
- {k:'insect',nm:'Crickets',   clips:['insect_196000']},
+ {k:'insect',nm:'Night',   clips:['insect_196000']},
  {k:'bird',  nm:'Birds',      clips:['bird_2']},
  {k:'owl',   nm:'Owl',        clips:['owl_398734','owl_465697']}
 ];
-/* what a beat is for, in the person's words. One at a time, never mixed. No
-   40 a second in this version. */
+/* what a beat is for, in the person's words, his five with 40 the last. One at
+   a time, never mixed; the care note goes with every one of them. */
 var MED_BEATS=[
- {k:'sleep', nm:'Delta', hz:2},
- {k:'calm',  nm:'Theta', hz:6},
- {k:'ease',  nm:'Alpha', hz:10},
- {k:'focus', nm:'Beta',  hz:16}
+ {k:'sleep', nm:'Sleep', hz:2},
+ {k:'drift', nm:'Drift', hz:6},
+ {k:'calm',  nm:'Calm',  hz:10},
+ {k:'focus', nm:'Focus', hz:16},
+ {k:'spark', nm:'Spark', hz:40}
 ];
 /* THE CHAPTERS. beat and tempo run from the first number to the second
    across the chapter, db is below the journey's loudest, w is its share of

@@ -274,6 +274,8 @@ function setTab(i){
  /* a journey or a training ends with its page (medLeave, ui/meditation.js) */
  if(S.tab===TAB.JOURNEY&&i!==TAB.JOURNEY&&typeof medLeave==='function')medLeave();
  if(S.tab===TAB.COMPASS&&i!==TAB.COMPASS&&typeof csAdvOff==='function')csAdvOff();
+ /* SeaQ's opened choices belong to the screen they were opened on */
+ if(i!==S.tab&&typeof medAudioShut==='function')medAudioShut();
  var medIn=i===TAB.JOURNEY&&S.tab!==TAB.JOURNEY;
  S.tab=i; S.pin=null;
  if(typeof tabKeep==='function')tabKeep(S.tab);
