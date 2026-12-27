@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7472 97074935 2026-12-26 23:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v7483 34d3449e 2026-12-27 00:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -73436,7 +73436,7 @@ var CQNAME_STOP=(
 +'ugh uncertain under unsure up upset us useless '
 +'very '
 +'wait want was we weird well were what whatever when where which who why will with without wonderful work worried worse worst would wow wrong '
-+'yeah year yep yes yesterday yet you your yours '
++'hmm hm um uh yay yeah year yep yes yesterday yet you your yours '
 +'boss wife husband partner kid kids baby son daughter brother sister doctor nurse teacher student sir madam miss mister nobody stranger human person '
 +'male female woman guy girl boy later anytime whenever maybe idiot loser crazy maniac captain king queen god '
 +'taxi cab car phone email text call avatar release ritual journal dashboard body field compass mind heart').split(' ');
@@ -73465,6 +73465,8 @@ function cqNameRead(words,asked){
   var lw=w[i].toLowerCase();
   /* Will and May are words and names: capitalised, they are asked about */
   if(CQNAME_STOP.indexOf(lw.replace(/'/g,''))>=0&&!(CQNAME_WORDS.indexOf(lw)>=0&&w[i].charAt(0)!==lw.charAt(0)))return null;}
+ /* how they are is not what they are called, 26 December: "Hesitant." and "Small." were kept as names */
+ if(!explicit&&CQNAME_WORDS.indexOf(w[0].toLowerCase())<0&&((typeof lucNamed==='function'&&lucNamed(rest))||(typeof parseStory==='function'&&parseStory(rest).hits.length)))return null;
  var cap=w.every(function(s){return s.charAt(0)!==s.charAt(0).toLowerCase();}), low=w[0].toLowerCase();
  var suffix=CQNAME_SUFFIX.test(low);
  if(w.length>1&&!cap)return null;
@@ -106166,6 +106168,7 @@ function srcFriendNeutral(ticket,ctx){
  return srcAskedTurn(ctx.last)?SRC_NO_ANSWER:SRC_FRIEND_NEUTRAL;}
 /* never "Tell me more." in place of an answer */
 var SRC_NO_ANSWER='I don\u2019t have a good answer for that. What made you ask?';
+var SRC_LOST=['That did not come through. Say it once more?','Still not coming through on my side.'];
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
    set on a turn the microphone was unsure of and on an earlier turn he has now
    taken back (lucTaken). It stays on the page and in the entry, where he can
@@ -106617,6 +106620,11 @@ function srcModelLand(ticket,mt,r){
   SRC_MODEL.on=false;SRC_MODEL.by='';SRC_MODEL.state='consent-required';
   srcModelInvalidate();srcModelTell('provider',SRC_MODEL_SAY.provider);}
  else if(!r.ok&&r.code!=='cancelled')srcModelSayFail(fail);
+ /* A REPLY THAT DOES NOT ARRIVE IS SAID SO, 26 December. The stand in handed a telling back to them ("Your dad
+    called today.") and answered a straight question with a line about topics. Either way it did not hear them. */
+ if(!r.ok&&r.code!=='cancelled'&&row.q&&!stSafe()&&(srcAskedTurn(ticket.user.t)||(typeof fieldSaidBack==='function'&&fieldSaidBack(row.q,ticket.user.t))||!cqgSore(ticket.user.t)&&SRC_QUIET_HEARD.concat(SRC_HEARD,SRC_WARM_HEARD,['What happened?']).indexOf(row.q)>=0)){
+  var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
+  if(lost){row.tq=row.q; row.q=lost; row.mCtx=lc;}}
  /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
     conversation. This block used to run a model reply through the claims
     verdict, the echo check, the journal plan, the v1 claim check and the
@@ -111147,7 +111155,7 @@ var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
-  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER],
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER].concat(SRC_LOST),
    typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
@@ -180524,5 +180532,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014460630"></div>
+<div id="eof" hidden data-len="014461705"></div>
 </body></html>

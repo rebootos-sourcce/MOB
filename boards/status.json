@@ -150,6 +150,17 @@
       {"n": "Empty pages say what fills them", "s": "done", "p": "2cdb46788 and 97215b039, live. stagetell 49 passed, 0 failed, 25 December"},
       {"n": "A next step after you see your avatar", "s": "done", "p": "97215b039, live"}
     ]},
+    {"name": "Meditative journeys", "about": "Sound journeys of 5, 10, 15 or 20 minutes, under Play. From Attention Studio. You, 26 December: get these wired in", "status": "building", "alpha": true, "since": "2026-12-26", "next": "The prototype live, 27 December", "who": "team", "items": [
+      {"n": "The screens, seven of them", "s": "done", "p": "Approved by you, 26 December"},
+      {"n": "Prototype, 30 percent, 27 December", "s": "doing", "p": "Every screen opens and every button works. First version written, in testing"},
+      {"n": "12 ready journeys, Your day and Your life", "s": "doing", "p": "With your banners, at all four lengths"},
+      {"n": "Attention training", "s": "doing", "p": "Focus, Switch, Expand, with the 37 recordings and the 8D sound"},
+      {"n": "Make my own, and Saved", "s": "doing", "p": "Pick the places, the beat, the sound and the length. Saved ones re-tune with you"},
+      {"n": "Tell SeaQ, and the Audio journey button", "s": "doing", "p": "The fifth button under her circle. Three questions at most"},
+      {"n": "Demo, 60 percent, 28 December", "s": "open", "p": "Good sound, a spoken line at each chapter, and an iPhone test with the screen locked"},
+      {"n": "MVP, 80 percent, 30 December", "s": "open", "p": "Custom journeys spoken for you, full tests, real phones. If not solid, the demo stays up for the alpha"},
+      {"n": "Guided meditations", "s": "open", "p": "The frame is being set up. You bring the content later"}
+    ]},
     {"name": "Asked for on 26 December", "about": "Your notes from today, one line each", "status": "building", "alpha": true, "since": "2026-12-26", "next": "The new screens", "who": "team", "items": [
       {"n": "Old buttons off the Field on a phone", "s": "done", "p": "Live 26 December"},
       {"n": "A symbol plays, then what you unlocked", "s": "done", "p": "Live 26 December, tested on the site. Gold on the left, green on the right"},
@@ -167,7 +178,6 @@
       {"n": "Phone pages, more space", "s": "doing", "p": "Login, Account and the new screens. Even space, one line of text"},
       {"n": "A dashboard for you", "s": "doing", "p": "Look drawn, page built and tested, not live yet. The counting inside the app is being made, switched off"},
       {"n": "Sharing, with a gift", "s": "open", "p": "Counting comes with the dashboard. The share button is not built yet"},
-      {"n": "Meditative journeys, under Play", "s": "doing", "p": "5, 10, 15 or 20 minutes, with your banners and the attention training. Being designed, nothing built until you say go"},
       {"n": "First 100 people offer", "s": "open", "p": "A design on paper only. No code yet, and no page mentions it"},
       {"n": "A practitioner sees boundaries, with a yes", "s": "open", "p": "Off until the person turns it on. The plan comes to you first"}
     ]},
