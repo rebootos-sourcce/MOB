@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7596 026ce99f 2026-12-27 05:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v7602 e6583128 2026-12-27 06:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -4825,6 +4825,7 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
 #staj button{display:flex;align-items:center;gap:16px;min-height:72px;padding:0 16px;border-radius:18px;border:1px solid var(--edge-2);background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
 #staj i{width:40px;height:40px;border-radius:50%;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);display:flex;align-items:center;justify-content:center;flex:none}
 #staj button:hover,#staj button:focus-visible{border-color:var(--tw-ink,#1B1714)}
+body.aj-open .rvw,body.aj-open .rvp,body.aj-open .sxp,body.aj-open .sxr,body.aj-open .sx-host,body.aj-open #ftut{visibility:hidden!important}
 .st-qrl-btn[aria-expanded="true"]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);border-color:var(--tw-ink,#1B1714)}
 @media (max-width:720px){
  #staj{width:calc(100% - 32px);margin-left:16px;flex-direction:row;justify-content:space-evenly;gap:0;padding:4px 0;background:var(--tw-raise,#FFFFFF)}
@@ -27625,6 +27626,7 @@ var UNPACK_BASE={
  'med back':'Back to the list.',
  'med save':'Keeps this one in Yours, with its notes read from your weights each time you play it.',
  'med remove':'Takes this one out of Yours.',
+ 'med ritual':'Put it in a ritual, where playing it to the end counts that day as done.',
  'med heavy pockets':'A sound made for level 4, at your root, where heavy steps grow lighter.',
  'med care':'Not while driving, and skip pulsing sound if you have epilepsy.',
  'med make your own':'Choose the places, the purpose, the sound and the arc yourself.',
@@ -47237,7 +47239,7 @@ function ritExOk(a){
    one every other day for ten years. A row is one per challenge plus the
    affirmations. Refused over the ceiling, never truncated. */
 var PR_PLANS_CAP=2000, PR_SCHED_CAP=400;
-var PR_PLAN_KEYS=['id','steps','when','where','days','from','stop','band','track','rel','tc','tags','on','tm','at','ex'];
+var PR_PLAN_KEYS=['id','steps','when','where','days','from','stop','band','track','rel','tc','tags','on','tm','at','ex','jr'];
 var PR_SCHED_KEYS=['id','kind','on','at','from','days','ex','miss','ack','ans'];
 function prKeysOnly(errs,path,x,keys){
  Object.keys(x).forEach(function(k){if(keys.indexOf(k)<0)errs.push(path+' may not carry '+k);});}
@@ -47280,7 +47282,10 @@ function practicePlanCheck(errs,path,p){
  if(p.tm!=null&&(typeof p.tm!=='number'||p.tm<1||p.tm>RIT_MIN_MAX||Math.floor(p.tm)!==p.tm))
   errs.push(path+'.tm is '+JSON.stringify(p.tm)+', not a whole number of minutes from 1 to '+RIT_MIN_MAX);
  if(p.at!=null&&!ritAtOk(p.at))errs.push(path+'.at is '+JSON.stringify(p.at)+', not a time of day, 00:00 to 23:59');
- if(p.ex!=null&&!ritExOk(p.ex))errs.push(path+'.ex is not a list of distinct day numbers, a year at most');}
+ if(p.ex!=null&&!ritExOk(p.ex))errs.push(path+'.ex is not a list of distinct day numbers, a year at most');
+ /* jr, the journey a listening ritual plays. A key and not a table lookup, so
+    a journey renamed or retired later never sets a record aside */
+ if(p.jr!=null&&!(typeof p.jr==='string'&&/^[a-z0-9]{1,24}$/.test(p.jr)))errs.push(path+'.jr is '+JSON.stringify(p.jr)+', not the name of a journey');}
 function practiceSchedCheck(errs,path,r){
  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(path+' is not an object'); return;}
  prKeysOnly(errs,path,r,PR_SCHED_KEYS);
@@ -83279,7 +83284,7 @@ function medTick(){
  MEDP.g.pump(p+(document.hidden?40:8));
  var i=medAtChapter(MEDP.plan,p);
  if(i!==MEDP.ch){MEDP.ch=i; var c=MEDP.plan.ch[i]; medLine(c);}
- if(p>=MEDP.plan.sec-.05){medStop(); if(typeof medEnded==='function')medEnded(); return;}
+ if(p>=MEDP.plan.sec-.05){var done=MEDP.spec; medStop(); if(typeof medEnded==='function')medEnded(done); return;}
  if(typeof medProgress==='function')medProgress();}
 function medPause(){
  if(typeof MEDT!=='undefined'&&MEDT.on)medAttPause();
@@ -83665,7 +83670,7 @@ var MED_I={
  round:'<ellipse cx="12" cy="13" rx="10" ry="5"/><circle cx="12" cy="9.5" r="2.6"/><circle cx="21" cy="11" r="1.6" class="f"/>',
  pause:'<path d="M9 7v10M15 7v10"/>', play:'<path d="M8 5.5l11 6.5-11 6.5z" class="f"/>', stop:'<rect x="7" y="7" width="10" height="10" rx="1.5" class="f"/>',
  care:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.2v.1"/>', back:'<path d="M15 5l-7 7 7 7"/>', go:'<path d="M5 12h13M13 6l6 6-6 6"/>',
- save:'<path d="M6 4h12v16l-6-4-6 4z"/>', saved:'<path d="M6 4h12v16l-6-4-6 4z" class="f"/>', bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+ save:'<path d="M6 4h12v16l-6-4-6 4z"/>', saved:'<path d="M6 4h12v16l-6-4-6 4z" class="f"/>', ritual:'<path d="M5 6h14v13H5zM8 4v4M16 4v4M5 10h14M12 12v5M9.500 14.500h5"/>', bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
  none:'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
  street:'<path d="M7 21L10 3M17 21L14 3M12 6v2M12 11v3M12 17v3"/>', nature:'<path d="M5 19C5 9 11 5 20 4c0 10-6 15-12 14M5 20c3-6 6-8 10-10"/>', interior:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
  bird:'<path d="M3 9c4 0 6 2 9 6 3-4 5-6 9-6-2 0-5-2-9 3C8 7 5 9 3 9z"/>', water:'<path d="M12 3.5c3.6 4.6 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.4-6.4 6-11z"/>',
@@ -83724,6 +83729,46 @@ function medSpecOf(j){
  return s;}
 function medReady(id){var d=medDef(id); return {id:d.id, nm:d.nm, q:d.q, art:d.art, arc:d.arc, layer:devGet('medlayer')||'', ready:true};}
 function medSaved(){return (typeof CURP!=='undefined'&&CURP&&CURP.journeys)||[];}
+
+/* ---- a journey as a ritual step. jr on the plan is its key: a ready one's
+   id, adv4, or a saved one's id ---- */
+function medJrList(){
+ var out=MED_JOURNEYS.map(function(d){return [d.id,d.nm];});
+ var best=medBestEx();
+ Object.keys(MED_ADV).forEach(function(c){if(medFound(+c,best))out.push(['adv'+c,MED_ADV[c].nm]);});
+ medSaved().forEach(function(j){out.push([j.id,j.nm]);});
+ return out;}
+function medBestEx(){
+ var best=0; try{best=computeSeen().EX||0;}catch(e){}
+ ((typeof CURP!=='undefined'&&CURP&&CURP.history)||[]).forEach(function(h){if(h&&h.ex>best)best=h.ex;});
+ return best;}
+function medJrName(k){var x=medJrList().filter(function(a){return a[0]===k;})[0]; return x?x[1]:'';}
+function medJrOf(spec){
+ if(!spec)return '';
+ if(spec.adv)return 'adv'+spec.adv;
+ if(spec.ready&&spec.id)return spec.id;
+ return spec.saved||'';}
+function medJrSpec(k){
+ var a=/^adv(\d)$/.exec(k);
+ if(a)return MED_ADV[+a[1]]?{adv:+a[1],conf:0,nm:MED_ADV[a[1]].nm,q:MED_ADV[a[1]].q,art:MED_ADV[a[1]].art,layer:'',ready:true}:null;
+ if(medDef(k))return medReady(k);
+ var j=medSaved().filter(function(x){return x.id===k;})[0]; return j?medSpecOf(j):null;}
+/* pressed on the ritual: the same player, holding which ritual asked, at the
+   minutes the ritual carries */
+function medFromRitual(id){
+ var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p||!p.jr)return;
+ var spec=medJrSpec(p.jr);
+ if(!spec){status('That journey is no longer saved. Edit the ritual and pick another.','fail'); return;}
+ spec.rit=p.id;
+ var len=medLen(p.tm);
+ setTab(TAB.JOURNEY); medLenSet(len); if(spec.adv)MEDV.advLen=len;
+ MEDV.cur=spec; MEDV.view='play'; medRender(); medPlay();}
+/* from the player: the ritual's own New pop-up, filled in */
+function medToRitual(){
+ var spec=MEDV.cur, k=medJrOf(spec); if(!k)return;
+ var len=spec.adv?medAdvLen():medLenNow();
+ medStop(); setTab(TAB.RITUAL); render();
+ rit9PopOpen({kind:rit9KindOfStep('listen'), nm:ritPr('listen').nm, tm:String(len), jr:k});}
 
 /* ---- the art: the achievement picture, finished and still ---- */
 var MED_ART={};
@@ -83819,6 +83864,7 @@ function medPlayHtml(){
  return '<div class="med-dark med-playv">'
   +medBtn('door','home','med back',medSvg(MED_I.back),'med-corner med-tl')
   +(spec.ref?medBtn(kept?'drop':'save',null,kept?'med remove':'med save',medSvg(kept?MED_I.bin:MED_I.save),'med-corner med-tr'):'')
+  +(medJrOf(spec)&&!spec.rit?medBtn('toritual',null,'med ritual',medSvg(MED_I.ritual),'med-corner med-bl'):'')
   +'<div class="med-banner">'+medArt(spec.art,window.innerWidth<=720?688:1280)+'</div>'
   +'<div class="med-title"><b>'+esc(spec.nm)+'</b><span id="medsub">'+sub+'</span></div>'
   +medArcHtml(plan)
@@ -83890,7 +83936,7 @@ function medMakeChange(){
    so it does not move the length the journeys remember */
 function medAdvLen(){return medLen(MEDV.advLen||5);}
 function medAdvSpec(level,conf){var a=MED_ADV[level];
- if(MEDV.cur&&MEDV.cur.adv===level){MEDV.cur.conf=conf; return MEDV.cur;}
+ if(MEDV.cur&&MEDV.cur.adv===level){MEDV.cur.conf=conf; delete MEDV.cur.rit; return MEDV.cur;}
  return {adv:level,conf:conf,nm:a.nm,q:a.q,art:a.art,layer:'',ready:true};}
 function medAdvHtml(level){
  var a=MED_ADV[level], on=MEDP.on&&MEDP.spec&&MEDP.spec.adv===level, chord=medChord(level), top=chord.length?chord[0].w:0;
@@ -83903,7 +83949,7 @@ function medAdvHtml(level){
   +'<canvas class="med-advart" data-advart="'+a.art+'" width="480" height="168" aria-hidden="true"></canvas><p class="med-advq">'+esc(a.q)+'</p>'
   +'<div class="med-bars" role="img" aria-label="The notes of this level" style="--c:'+seatCol(BANDS[a.seat])+'">'+bars+'</div>'
   +(on?'<div class="med-advline" aria-hidden="true"><b id="advfill"></b></div>':medLenRow(medAdvLen()))
-  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
+  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('toritual',null,'med ritual',medSvg(MED_I.ritual),'med-rd')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
 function medAdvPaint(){
  var c=document.querySelector('#insight canvas[data-advart]'); if(!c||typeof BADGEART==='undefined')return;
  BADGEART.still(c.getAttribute('data-advart'),c); medProgress();}
@@ -83919,6 +83965,7 @@ function medAudioBtn(ring){
   +ring+MED_I.journeys+'</svg></button>';}
 function medAudioShut(){
  var p=document.getElementById('staj'); if(p)p.remove();
+ document.body.classList.remove('aj-open');
  var b=document.getElementById('stcd-audio'); if(b)b.setAttribute('aria-expanded','false');}
 function medAudioPlace(){
  var p=document.getElementById('staj'), b=document.getElementById('stcd-audio'); if(!p)return;
@@ -83935,6 +83982,9 @@ function medAudioToggle(){
  var b=document.getElementById('stcd-audio'); if(!b)return;
  var p=document.createElement('div'); p.id='staj'; p.setAttribute('role','group'); p.setAttribute('aria-label','What would you like to listen to');
  p.innerHTML=MED_AUDIO.map(function(a){return '<button type="button" data-aj="'+a[0]+'"><i>'+medSvg(MED_I[a[2]])+'</i><span>'+a[1]+'</span></button>';}).join('');
+ /* one thing beside her at a time: whatever card or panel is there, or comes
+    while the choices are open, is put away until they shut (head.html) */
+ document.body.classList.add('aj-open');
  document.body.appendChild(p); b.setAttribute('aria-expanded','true'); medAudioPlace();
  medSay('What would you like to listen to?');}
 function medAudioGo(k){
@@ -83947,6 +83997,8 @@ if(typeof document!=='undefined'){
  document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target:null; if(!t)return;
   if(t.closest('#stcd-audio')){e.preventDefault(); medAudioToggle(); return;}
+  /* her other buttons open their own thing, so the choices go first */
+  if(t.closest('.st-qrl-btn,#strtalk,#stkey'))medAudioShut();
   var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')medAudioShut();});
  window.addEventListener('resize',medAudioPlace);}
@@ -84064,7 +84116,7 @@ function medRender(){
   var got=medHear(t), a=MEDV.ask.ans; if(!got.id)got.id='calm'; for(var k in got)if(!a[k])a[k]=got[k]; medAskNext();};
  var ok=h.querySelector('.med-ok'); if(ok)ok.focus();}
 function medPaintControls(){ medRender(); }
-function medEnded(){ medRender(); }
+function medEnded(spec){ medRender(); if(spec&&spec.rit)ritJourneyDone(spec.rit); }
 /* called by setTab on the way in, and on the way out */
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
@@ -84102,6 +84154,7 @@ function medDrop(){
  spec.saved=''; status('Removed.'); medRender();}
 
 var MED_ACT={
+ toritual:function(){if(typeof CONE!=='undefined'&&S.tab===TAB.COMPASS&&CONE.adv)MEDV.cur=medAdvSpec(CONE.adv,CONE.advConf); medToRitual();},
  fam:function(v){MEDV.fam=v; medRender();},
  door:function(v){ if(MEDP.on&&v!==MEDV.view)medStop(); if(MEDT.on&&v!=='att')medAttStop(); MEDV.view=v; MEDV.cur=null; MEDV.ask=null; MEDV.make=null; MEDV.more=false; medRender();},
  ready:function(id){MEDV.cur=medReady(id); MEDV.view='play'; medRender(); medPlay();},
@@ -134584,11 +134637,15 @@ var RIT_EX={};
    rebuilt through it, so nothing lands on the record that its closed key set
    would refuse. */
 function ritPlanShape(p){
- return {id:p.id, steps:p.steps.slice(), when:p.when||'', where:p.where||'',
+ var o={id:p.id, steps:p.steps.slice(), when:p.when||'', where:p.where||'',
   days:p.days, from:p.from, stop:p.stop||null, band:p.band||'', track:p.track||'',
   rel:(p.rel==null?null:p.rel), tc:(p.tc==null?null:p.tc),
   tags:(p.tags||[]).slice(), on:(p.on?p.on.slice().sort():null), tm:(p.tm==null?null:p.tm),
-  at:(p.at==null?null:p.at), ex:(p.ex?p.ex.slice().sort(function(a,b){return a-b;}):null)};}
+  at:(p.at==null?null:p.at), ex:(p.ex?p.ex.slice().sort(function(a,b){return a-b;}):null)};
+ /* written only when set: a null on every plan would have a tab still open on
+    the build before this one refuse the whole record */
+ if(p.jr!=null)o.jr=p.jr;
+ return o;}
 function ritPlans(){
  if(!CURP||!CURP.id)return [];
  ritAdopt();
@@ -134806,6 +134863,8 @@ function ritStartPlan(q,msg){
    if(same.days){var need=q.days?fd-ritStart0(same)+q.days:0;
     if(!need||need>same.days)same.days=need;}
    if(q.rel!=null)same.rel=q.rel;
+   /* one listening ritual, holding one journey: the newest pick */
+   if(q.jr)same.jr=q.jr;
    if(q.tc)same.tc=q.tc;
    /* a wake carries what the builder set and keeps what it did not: a
       release schedule that sets none of the three leaves them as they were */
@@ -134819,7 +134878,7 @@ function ritStartPlan(q,msg){
   else plans.push({id:id, steps:steps, when:q.when||'', where:q.where||'', days:q.days,
    from:now, stop:null, band:q.band||'', track:track, rel:(q.rel==null?null:q.rel),
    tc:q.tc||null, tags:(q.tags&&q.tags.length?q.tags.slice():null),
-   on:(q.on?q.on.slice():null), tm:(q.tm||null), at:(q.at||null)});
+   on:(q.on?q.on.slice():null), tm:(q.tm||null), at:(q.at||null), jr:(q.jr||null)});
   /* today goes on the record as set only when the plan starts today: a
      Thursday ritual added on a Monday is not a Monday left undone */
   /* AND ONLY WHEN TODAY IS ONE OF ITS DAYS, 20 November. A Tuesday and
@@ -135118,6 +135177,22 @@ function ritRelDone(ids){
   'Release finished. '+(nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]+' are':nm[0]+' is')+' done for today.');
  if(ok)hit.forEach(function(p){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);});
  return ok?hit.length:0;}
+/* A JOURNEY THAT RAN TO ITS REAL END IS THE STEP DONE, the owner's yes of 27
+   December. ui/meditation.js calls this from the sound clock's end only, so a
+   stopped or half heard one never arrives. Only a ritual that is the
+   listening and nothing else: with other steps beside it the journey is not
+   the whole ritual, and Kept stays the person's press. A day already done is
+   left alone, so it counts once. */
+function ritJourneyDone(id){
+ if(!ritOwn())return false;
+ var today=ritToday0();
+ var p=ritPlans().filter(function(x){return x.id===id&&x.jr&&x.steps.join()==='listen'&&ritActive(x,today);})[0];
+ if(!p)return false;
+ var e=ritEntryFor(p,today); if(e&&ritIsDone(e.x))return false;
+ var ok=ritWrite(function(){ritMarkOn(p,today); return null;},'Played to the end. Done for today.');
+ if(ok){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);
+  if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||today));}
+ return ok;}
 /* ritMove is gone, 21 November, with the Today list's Move up: order
    inside a day is by kind now (ui/ritweek.js), so a stored order moved
    nothing a person could see. */
@@ -141634,6 +141709,7 @@ function ritRunActs(p,today){
  return '<div class="rv-prun" role="group" aria-label="Running">'
   +ritTimerHtml(p).replace('data-act="timer"','data-sh="ptimer"')
   +(p.rel!=null&&BY[p.rel]&&BY[p.rel].sq>=4?'<button type="button" class="btn" data-sh="prel" data-n="'+p.rel+'">Release now</button>':'')
+  +(p.jr?'<button type="button" class="btn" data-sh="pjr" data-id="'+p.id+'">'+esc('Play '+(medJrName(p.jr)||'the journey'))+'</button>':'')
   +'<button type="button" class="btn" data-sh="pstop" data-id="'+p.id+'">Stop</button></div>';}
 /* a said or a did ring in a pop-up, the Today list's own press, today only */
 function ritPopTick(kind,id,line,on,col,ai){
@@ -141884,6 +141960,7 @@ function ritBankAct(a,b){
      the pop-up is redrawn from a fresh read below. */
   case 'said': case 'did': ritDayMark(a,b.getAttribute('data-id')); break;
   case 'ptimer': ritTimer(b.getAttribute('data-id')); return;
+  case 'pjr': ritBankShut(); medFromRitual(b.getAttribute('data-id')); return;
   case 'pstop': ritBankShut(); ritStop(b.getAttribute('data-id')); return;
   case 'prel': ritBankShut(); if(typeof relOpen==='function')relOpen([+b.getAttribute('data-n')]); return;
   case 'why': {var bc=ritBecoming(); ritBankShut(); if(bc)ritStartFor(bc,+b.getAttribute('data-d')); return;}
@@ -143508,6 +143585,7 @@ function rit9SumHtml(P){
   +rvTip(P.nm,'Everything for '+P.nm+': its days, its timer, and stopping it.')+'>'+esc(P.nm)+'</button></h4></div>'+(P.line?'<p class="r9-sl">'+esc(P.line)+'</p>':'')
   +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)+rit9KvHtml('Status',P.shut)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
+  +(P.t==='plan'&&P.p.jr&&P.live?'<button type="button" class="btn pri r9-refine" data-act="r9-jr" data-id="'+esc(P.p.id)+'">'+esc('Play '+(medJrName(P.p.jr)||'the journey'))+'</button>':'')
   +(P.t==='plan'&&P.p.steps.indexOf('refine')>=0?'<button type="button" class="btn pri r9-refine" data-act="r9-refine">Answer three</button>':'')
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
 /* EVERYTHING ELSE A RITUAL HAD IS ONE PRESS AWAY, NOT CUT. The comp's
@@ -143575,7 +143653,7 @@ function rit9PopOpen(o){
     empty New ritual names the practice called for, in its kind, and a person
     picks the days and adds it, or types another */
  if(!o.nm&&!o.kind&&!o.edit){var c0=ritRead().c.called; if(c0){o.nm=c0.nm; o.kind=rit9KindOfStep(c0.k);}}
- RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null};
+ RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null, jr:o.jr||''};
  rit9PopPaint(); var f=document.getElementById('ritname'); if(f)f.focus();}
 function rit9PopShut(){
  RIT9.pop=null; rit9PopPaint();
@@ -143588,7 +143666,8 @@ function rit9PopShut(){
 function rit9PopRead(){
  var P=RIT9.pop; if(!P)return;
  var v=function(id){var e=document.getElementById(id); return e?e.value:'';};
- P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');}
+ P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');
+ if(document.getElementById('ritjr'))P.jr=v('ritjr');}
 function rit9PopHtml(st){
  var P=RIT9.pop, fit=rit9Fit(st);
  var kinds=RIT_KINDS.filter(function(K){return K.k!=='msr';}).map(function(K){
@@ -143612,6 +143691,9 @@ function rit9PopHtml(st){
      what is being added. Its press is affirmui.js's own, below. */
   +(aff&&typeof affDoorHtml==='function'?affDoorHtml('ritual'):'')+'</div></div>'
   +'<datalist id="ritlib">'+list+'</datalist>'
+  /* which journey, shown only while the practice is the listening one */
+  +(rit9Listens(P)?'<label class="r9-f"><span class="r9-leg">Journey</span><select id="ritjr"><option value="">None</option>'
+    +medJrList().map(function(j){return '<option value="'+esc(j[0])+'"'+(P.jr===j[0]?' selected':'')+'>'+esc(j[1])+'</option>';}).join('')+'</select></label>':'')
   +'<div class="r9-f"><span class="r9-leg">Kind</span><div class="r9-chips" role="group" aria-label="Kind">'+kinds+'</div></div>'
   +'<div class="r9-f"><span class="r9-leg">Days</span><div class="r9-days" role="group" aria-label="Days">'+days+'</div></div>'
   +'<div class="r9-two"><label class="r9-f"><span class="r9-leg">Time</span><input type="time" id="ritat" value="'+esc(P.at)+'"></label>'
@@ -143619,12 +143701,16 @@ function rit9PopHtml(st){
   +'<label class="r9-f"><span class="r9-leg">Where</span><input type="text" id="ritwhere" maxlength="'+RIT_PLAN_MAX+'" placeholder="In bed, the car, the studio" value="'+esc(P.where)+'"'+(aff?' disabled':'')+'></label>'
   +'<div class="r9-pa"><button type="button" class="r9-ghost" data-act="r9-shut">Cancel</button>'
   +'<button type="button" class="r9-add" data-act="r9-add">'+ritIc(P.edit?'check':'plus')+'<span>'+(P.edit?'Save':'Add to my week')+'</span></button></div></div></div>';}
+function rit9Listens(P){return P.kind!=='aff'&&String(P.nm||'').trim().toLowerCase()===ritPr('listen').nm.toLowerCase();}
 function rit9PopPaint(){
  var h=document.getElementById('rit9pop');
  if(!RIT9.pop){if(h)h.remove(); return;}
  if(!h){h=document.createElement('div'); h.id='rit9pop'; document.body.appendChild(h);
   h.addEventListener('click',rit9PopClick);}
- h.innerHTML=rit9PopHtml(ritRead());}
+ h.innerHTML=rit9PopHtml(ritRead());
+ /* a name typed or picked opens or shuts the Journey field */
+ var n=document.getElementById('ritname');
+ if(n)n.addEventListener('change',function(){rit9PopRead(); if(!!document.getElementById('ritjr')!==rit9Listens(RIT9.pop))rit9PopPaint();});}
 function rit9PopClick(ev){
  var b=ev.target.closest&&ev.target.closest('[data-act]'); if(!b)return;
  var a=b.getAttribute('data-act'), id=b.getAttribute('data-id'), P=RIT9.pop; if(!P)return;
@@ -143673,7 +143759,7 @@ function rit9Add(){
  if(P.edit)return rit9SaveEdit(P,p,on,tm);
  var S=ritWhenSpan(W,today), seat=st.r.unread?'':st.c.band;
  var ok=ritStartPlan({steps:[p.k], band:seat, track:p.track, tags:seat?[seat]:null, at:W.at||null, tm:tm||null,
-  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true, rel:P.rel},
+  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true, rel:P.rel, jr:p.k==='listen'?P.jr:''},
   'Added. '+p.nm+', '+ritWhenSay(W,S.from,today)+'.');
  if(ok)RIT9.pick='k:'+p.k;
  return ok;}
@@ -143688,12 +143774,13 @@ function rit9EditOpen(id){
  var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return;
  var pr=ritPr(p.steps[0])||{};
  rit9PopOpen({edit:id, kind:rit9KindOfStep(p.steps[0]), nm:pr.nm||'', on:p.on?p.on.slice():[0,1,2,3,4,5,6],
-  at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||''});}
+  at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||'', jr:p.jr||''});}
 function rit9SaveEdit(P,pr,on,tm){
  var id=P.edit, today=ritToday0(), steps=[pr.k];
  return ritWrite(function(plans){
   var p=plans.filter(function(x){return x.id===id;})[0]; if(!p)throw new Error('gone');
   var e=ritEntryFor(p,today);
+  if(pr.k==='listen'&&P.jr)p.jr=P.jr; else delete p.jr;
   p.steps=steps; p.on=on; p.at=P.at||null; p.tm=tm||null; p.where=String(P.where||'').trim();
   if(e&&!ritIsDone(e.x)){e.x.steps=steps; e.x.min=ritMin(steps); e.x.where=p.where;}
   return plans;},'Saved. '+pr.nm+'.');}
@@ -143760,6 +143847,7 @@ function rit9Click(ev){
   case 'r9-bank': {var bx=(RIT.sug||[])[+id]; if(bx)ritBankOpen({t:'sug', x:bx}); return;}
   case 'r9-open': rit9Open(); return;
   case 'r9-refine': rqRitual(); return;
+  case 'r9-jr': medFromRitual(id); return;
   case 'r9-sugadd': {var sx=(RIT.sug||[])[+id]; if(!sx)return;
    if(ritBankAdd(sx,ritWhen0()))RIT9.pick='k:'+sx.k; ritRender(); return;}
   case 'r9-chal': {if(b.getAttribute('aria-pressed')==='true'){RIT9.pick=id; ritRender(); return;}
@@ -143987,7 +144075,7 @@ function rit9Css(){
   '.rit-from{margin:-6px 0 0;font-size:13px;color:var(--tw-dim,#6F675F)}',
   '.r9-f{display:flex;flex-direction:column;gap:6px;min-width:0}',
   '.r9-f>.r9-leg{margin:0;color:var(--tw-dim,#6F675F)}',
-  '.r9-f input{height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--tw-line-d3cfca,#D3CFCA);border-radius:10px;background:var(--tw-raise,#fff);color:var(--tw-ink,#1B1714);font:inherit;font-size:14px;width:100%}',
+  '.r9-f input,.r9-f select{height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--tw-line-d3cfca,#D3CFCA);border-radius:10px;background:var(--tw-raise,#fff);color:var(--tw-ink,#1B1714);font:inherit;font-size:14px;width:100%}',
   '.r9-nmr{display:flex;gap:8px;align-items:center}',
   '.r9-nmr .aff-door{flex:0 0 auto;min-height:44px}',
   '.r9-f input:disabled{background:var(--tw-plate-f4f2f0,#F4F2F0);color:var(--tw-dim,#6F675F)}',
@@ -182519,5 +182607,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014618478"></div>
+<div id="eof" hidden data-len="014624461"></div>
 </body></html>
