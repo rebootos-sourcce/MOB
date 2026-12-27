@@ -2359,7 +2359,7 @@ var AV_CSS=[
  '.avp-vals,.avp-lines{display:flex;flex-direction:column;gap:8px}',
  /* the rail is narrow and a one line box cut the person's own words, "a studio
     that keeps its peop", so these grow with what is in them */
- '.avr-bnd textarea.avp-in{display:block;resize:none;overflow:hidden;line-height:1.4;field-sizing:content}',
+ '.avr-bnd textarea.avp-in{display:block;resize:none;overflow:hidden;line-height:1.4;field-sizing:content;min-height:var(--tap);padding-block:10px}',
  '.avp-in{min-height:var(--tap);font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--edge-2);border-radius:var(--r-s);padding:9px 12px;width:100%;box-sizing:border-box}',
  '.avp-in:focus{border-color:var(--c,var(--accent));outline:none}',
  '.avp-in:disabled{opacity:.85;cursor:default}',

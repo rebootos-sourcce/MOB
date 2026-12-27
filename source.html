@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7678 9f26042a 2026-12-27 10:49"><head><meta charset="utf-8">
+<html lang="en" data-build="v7743 c8ef04bc 2026-12-27 12:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -15134,17 +15134,16 @@ body.tab-journey #medrail{display:block}
    the page gutter was 7 with 6 under the bar and 13 between blocks, and four
    pages set words flush against a card's edge. One step, 12, for the gutter,
    the space between blocks and the inset inside a card. Phone only, so a
-   computer is untouched. Story, Journal, Games and Account keep their own shell: other
-   hands hold them.
+   computer is untouched. The Story page and Games keep their own shell, by ruling.
    tests/phonespace.js holds it. */
 @media (max-width:720px){
- html body:not(.tab-story):not(.tab-games):not(.tab-settings) .app{padding:12px;gap:12px}
- html body:not(.tab-story):not(.tab-games):not(.tab-settings) .mid{gap:12px}
- html body:not(.tab-story):not(.tab-games):not(.tab-settings) .app>.top{padding:8px 12px}
+ html body:not(.tab-games):not(.tab-story:not(.st-full)) .app{padding:12px;gap:12px}
+ html body:not(.tab-games):not(.tab-story:not(.st-full)) .mid{gap:12px}
+ html body:not(.tab-games):not(.tab-story:not(.st-full)) .app>.top{padding:8px 12px}
  /* words and pills stand off their card's edge, the same both sides */
  #know #kbx>#kbxl{padding-left:11px;padding-right:11px}
  #iqp .show-note.iqa-show{margin-left:12px;margin-right:12px}
- #ana>.ana-wrap{padding-left:12px;padding-right:12px}
+ html body #ana>.ana-wrap{padding-left:12px;padding-right:12px}
  html body #ana>#rec{padding-left:12px;padding-right:12px;padding-bottom:12px}
  /* Through, Held and Unbuilt in three even columns: the third had wrapped
     onto a line of its own at the left */
@@ -15160,8 +15159,40 @@ body.tab-journey #medrail{display:block}
     the 11 pixel floor. !important because the chart writes 12 on the word */
  html body #ana .ana-tm-lab{padding-left:2px;padding-right:2px}
  html body #ana .ana-tm-cell.floored .ana-tm-lab{padding-left:1px;padding-right:1px}
- html body #ana .ana-tm-cell.on-chip .ana-tm-lab{padding-left:2px;padding-right:2px}
+ html body #ana .ana-tm-cell.on-chip .ana-tm-lab{padding-left:1px;padding-right:1px}
  html body #ana .ana-tm-cell:is(.floored,.on-chip) .ana-tm-nm{font-size:11px!important}
+}
+/* a short phone has no height to spare on the Journal, which must show
+   Release whole (tests/storage.js): the sides stay 12, the height as it was */
+@media (max-width:720px) and (max-height:640px){
+ html body.tab-story.st-full:not(.tab-games) .app{padding:7px 12px;gap:6px}
+ html body.tab-story.st-full:not(.tab-games) .mid{gap:12px}
+ html body.tab-story.st-full:not(.tab-games) .app>.top{padding:3px 12px}
+}
+/* AND INSIDE THE PAGES, the second pass, 27 December, read off every page
+   at 390. Phone only. */
+@media (max-width:720px){
+ /* the Compass map takes the frame's rounding, no square corner past it */
+ html body #cone.tabmode{border-radius:15px;overflow:hidden}
+ /* the Avatar's figure has no square box, and its seven badges a full step */
+ html body #avbody .avb-fig .avf{border-radius:16px}
+ html body #avbody .avs-fighalf .avbg.row{margin-top:12px;margin-bottom:48px}
+ /* the light behind the Body's seats fades out before the panel's side */
+ html body #emap #bmcv{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9px,#000 calc(100% - 9px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 9px,#000 calc(100% - 9px),transparent)}
+ /* one inset for the chart panels, and the dark plate stays off the fill */
+ html body #ana .ana-tm-cell.on-chip .ana-tm-lab{top:calc(50% - 4px);gap:1px;padding-top:2px;padding-bottom:2px}
+ html body #ach>.ach{padding-left:12px;padding-right:12px}
+ /* and their badges keep four to a row */
+ html body #ach .ach-band{padding-left:12px;padding-right:12px}
+ /* the two ways in: one line each, equal halves */
+ html body #jrny .med-mk{white-space:nowrap;gap:8px;padding-left:8px;padding-right:8px}
+ /* the week's small words at the page's small size, 12 */
+ html body #rit :is(.r9-legd,.r9-tsub,.r9-k,.r9-dn,.r9-tl,.r9-bk){font-size:12px}
+ /* Insight: no empty strip between its name and what it says */
+ html body #rpanel .lsec-bd:has(>#insharm){padding-top:0}
+ html body #rpanel .lsec:has(#rdrill-none)>.lsec-bd{padding-top:0}
+ html body #rpanel #rdrill-none{margin-top:0}
 }
 </style>
 <script>
@@ -22062,15 +22093,16 @@ var PRACTICE=[
   d:'Concentration training. Hold one image.',
   how:'Hold the image of a flame for ten to fifteen minutes. When it slips, rebuild it. '
    +'This is training, not release.'},
- /* THREE OF THE SIXTY THREE, AS A RITUAL, 26 December. His words: "Those could
-    be moved to the rituals, like things to do to continue refining your
-    avatar's coherence." It writes no question: the press opens the Refine CQ
-    talk on three of the app's own (ui/refine.js). Last in the list, so it is
-    never the practice a seat calls for ahead of one already there. own: it is
-    the person's to add and no seat calls for it (ritFor). */
- {own:1, k:'refine', nm:'Refine CQ, three questions', track:'Somatic', min:3, tier:1,
-  d:'Three of your CQ questions, answered with SeaQ.',
-  how:'Press Answer three here, or open Refine CQ on the Avatar page.'}
+ /* A REFINE QUESTION, AS A STEP, 26 December. His words: "Those could be moved
+    to the rituals, like things to do to continue refining your avatar's
+    coherence." It writes no question: when its turn comes SeaQ asks one of the
+    app's own that has no answer yet (ui/refine.js), and answering it is the
+    step done. With none left it is not offered (ritRefineOpen). Last in the
+    list, so it is never the practice a seat calls for ahead of one already
+    there. own: it is the person's to add and no seat calls for it (ritFor). */
+ {own:1, k:'refine', nm:'Refine CQ', track:'Somatic', min:1, tier:1,
+  d:'One CQ question, answered with SeaQ.',
+  how:'Press Answer on the ritual, or open Refine CQ on the Avatar page.'}
 ];
 var PTRACK={Mind:'#7B97E2',Body:'#68CBA4',Energy:'#AF89D6',Somatic:'#DBBF68'};
 
@@ -24534,7 +24566,7 @@ var SABCARD={
   op:"Safety, Joy",
   n:"Notice the pause between meaning to and starting. Separate the reasonable voice from the discomfort it is steering you around. Choose the first small motion before the argument finishes."},
  "micromanager":{
-  h:"The future feels uncertain. Something may happen, but you cannot quite predict what. That uncertainty can produce anxiety before anything has actually gone wrong. The grip tightens in an attempt to make the outcome predictable: you check, correct, and take over. For a moment, control can feel like safety and the anxiety may ease. Then the room gets smaller: less space for the people around you to move, less room in you to trust without checking first. This is one possible pattern, not an explanation for every act of control. Reflection: When you cannot predict the outcome, what do you reach for first?",
+  h:"The future feels uncertain. Something may happen, but you cannot quite predict what. That uncertainty can produce anxiety before anything has actually gone wrong. The grip tightens in an attempt to make the outcome predictable: you check, correct, and take over. For a moment, control can feel like safety and the anxiety may ease. Then the room gets smaller: less space for the people around you to move, less room in you to trust without checking first. Tightening the grip is one possible pattern, not an explanation for every act of control. Reflection: When you cannot predict the outcome, what do you reach for first?",
   a:"Control isn't the problem. It works. When the fear isn't the one holding the grip, there's a beat of calm before you act, long enough to decide instead of react. Safety becomes available without verifying everything first.",
   op:"Safety, Calm",
   n:"Notice the moment the grip tightens. Separate the real risk from the old fear running it. Choose the next move from there."},
@@ -40816,7 +40848,7 @@ var INS_KNOW='You may know this one. ';
 function insLongClauses(c){
  var F=c&&INS_FEEL[c.nm]; if(!F)return [];
  return [insClause(insSeg('You have a lot of '+insNoun(c.opp)+' now where '+insNoun(c.nm)+' was.',['S.replace.'+c.nm,'CHILD.'+c.nm+'.opp'],'mine'),0),
-  insClause(insPlain('It can run past the point where it helps. ',F.long,['INS_FEEL.'+c.nm+'.long']),0)];}
+  insClause(insPlain('Even a good thing can run past the point where it helps. ',F.long,['INS_FEEL.'+c.nm+'.long']),0)];}
 function insFetMost(){
  return CHILD.map(function(c,j){return {c:c,j:j,v:S.charge[c.nm]||0};}).filter(function(x){return x.v>0;})
   .sort(function(a,b){return (b.v-a.v)||(a.j-b.j);}).map(function(x){return x.c;})[0]||null;}
@@ -42062,15 +42094,20 @@ function medMade(ans,order){
 
 /* ============================================================
    COMPASS ADVENTURES, 27 December. One audio adventure hidden at a level of
-   the Compass, its sound made only for that level. Level 4, Heavy Pockets, is
-   the first and the only one built; the other eight levels hold nothing and
+   the Compass, its sound made only for that level. Level 4, Heavy Pockets, and
+   level 5, Storm Harbor, are built; the other seven levels hold nothing and
    say nothing. Its chord is the level's three feelings (INFERNO_FET) at the
    level's body place, each address on its own register, so it is read off the
    data and never typed. floor is the seat whose tone runs under it, the one
    that carries the two ear beat (639 for level 4).
    ============================================================ */
 var MED_ADV={4:{level:4,nm:'Heavy Pockets',q:'Free Flow',art:'ch:st:FL',seat:0,floor:3,
- clips:['steps_401345','steps_273354','keys_485110','clock_784052']}};
+ clips:['steps_401345','steps_273354','keys_485110','clock_784052']},
+ /* three rains, wind, a bell slowed into a buoy, level water, and gravel under
+    the last steps. The drawing (GAME.md) also wants low waves and the library
+    has none, so none are faked */
+ 5:{level:5,nm:'Storm Harbor',q:'Grounded Fire',art:'ch:st:CH',seat:2,floor:2,
+ clips:['rain_634745','rain_166426','rain_766183','wind_817192','wind_336652','bell_758067','water_726379','steps_401345']}};
 /* found once reached and found for good: the nine are climbed 9 down to 1, so
    a level is reached when the deepest level a person is in now, or has ever
    climbed past, is at or above it. ex is the best expression on record, from
@@ -42096,6 +42133,7 @@ function medChord(level){
 function medAdvPlan(level,len,conf){
  var a=MED_ADV[level], sec=len*60, c=typeof conf==='number'&&isFinite(conf)?clamp(conf,0,1):0;
  var heavy=Math.round(sec*(.4+.2*c)), down=Math.round((sec-heavy)*.55);
+ if(level===5)return medHarborPlan(level,len,sec,heavy,down);
  var mk=function(k,nm,t0,t1,beat,db,y){return {k:k,nm:nm,t0:t0,t1:t1,notes:[a.floor],beat:beat,tempo:[56,56],db:db,music:'thin',y:y};};
  var ch=[mk('heavy','Heavy',0,heavy,[10,8],-7,.92),mk('down','Set down',heavy,heavy+down,[8,7],-8,.5),mk('light','Lighter',heavy+down,sec,[9,10],-9,.14)];
  var r=medRng(400+level), ev=[], t, i=0;
@@ -42110,6 +42148,32 @@ function medAdvPlan(level,len,conf){
  for(t=9;t<heavy;t+=23)put(t,a.clips[2],.76,3,.5,r()<.5?-.85:.85);
  for(t=heavy+5,i=0;t<heavy+down-4;t+=17,i++)put(t,a.clips[2],.6,2,Math.max(.08,.42-.09*i),(i%2?-.6:.6));
  for(t=17;t<heavy;t+=31)put(t,a.clips[3],.62,5,.3,.9);
+ ev.sort(function(x,y){return x.t-y.t;});
+ return {len:len,sec:sec,arc:'rest',places:null,ch:ch,adv:{level:level,chord:medChord(level),events:ev,clips:a.clips}};}
+
+/* STORM HARBOR: rain, thinner rain, level water. The rain is long pieces laid
+   over one another with slow edges, so it is weather and never a run of starts.
+   The buoy keeps its own slow time, and the last half minute is steps on
+   gravel, walking away from the water */
+function medHarborPlan(level,len,sec,heavy,down){
+ var a=MED_ADV[level], mk=function(k,nm,t0,t1,beat,db,y){return {k:k,nm:nm,t0:t0,t1:t1,notes:[a.floor],beat:beat,tempo:[56,56],db:db,music:'thin',y:y};};
+ var ch=[mk('storm','Storm',0,heavy,[10,9],-7,.92),mk('thin','Thinner rain',heavy,heavy+down,[9,8],-8,.5),mk('level','Level water',heavy+down,sec,[8,8],-9,.14)];
+ var r=medRng(400+level), ev=[], t, i;
+ function put(at,clip,rate,dur,gain,x,fade){ev.push({t:Math.round(at*100)/100,clip:clip,rate:rate,dur:dur,gain:Math.round(gain*100)/100,x:x,off:Math.round(r()*200)/10,fade:fade});}
+ var side=[-.6,.6,0], end=heavy+down;
+ /* three rains in the storm, two as it thins, one as the water levels */
+ for(t=0,i=0;t<end+(sec-end)*.5;t+=6,i++){
+  var u=t<heavy?0:Math.min(1,(t-heavy)/down);
+  if(t>=heavy&&i%3===2)continue;
+  if(t>=end&&i%3!==0)continue;
+  put(t,a.clips[i%3],1,16,(.6-.35*u)*(t>=end?.6:1),side[i%3],4);}
+ /* wind in the storm only */
+ for(t=4;t<heavy-12;t+=21)put(t,a.clips[t%2?3:4],.85,9,.55,r()<.5?-.9:.9,3);
+ /* the buoy */
+ for(t=12,i=0;t<sec-35;t+=t<heavy?19:t<end?29:41,i++)put(t,a.clips[5],.6,8,t<heavy?.4:t<end?.28:.18,i%2?.7:-.7,.3);
+ /* the water comes up under the last of the rain and stays */
+ for(t=end-8;t<sec-6;t+=22)put(t,a.clips[6],1,28,.5,0,6);
+ for(t=sec-28,i=0;t<sec-6;t+=2.6,i++)put(t,a.clips[7],.82,2.2,.5-.035*i,(i%2?.3:-.3)+.04*i,0);
  ev.sort(function(x,y){return x.t-y.t;});
  return {len:len,sec:sec,arc:'rest',places:null,ch:ch,adv:{level:level,chord:medChord(level),events:ev,clips:a.clips}};}
 
@@ -56164,7 +56228,7 @@ function srcShiftAsk(t){
  s=(s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim();
  return SRC_SHIFT_ASK.test(s)||SRC_SHIFT_WANT.test(s);}
 var SRC_TO_HER=/^(?: (?:ok|okay|please|just|can you|could you|will you|would you|can we|could we|shall we|lets|let us|let s|i want to|i wanna|i d like to|i would like to|i just want to|i need to|i have to|i just need to|no|nah|yes|yeah|well|so|um|uh|hey|oh|ugh|honestly|actually|look|alright|all right|now|and|but|then|cq|seaq|dude|man|i said|i mean|you can|you should|you need to|we can|we should|thats|that is|that s|im done|i am done|enough|stop|i|we|really|kind of|you know|i think|maybe|first))* $/;
-var SRC_TO_HER_AFTER=/^(?: (?:now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
+var SRC_TO_HER_AFTER=/^(?: (?:anymore|any more|right now|now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
 function srcToHer(raw,nm,at,phrase){
  var s=nm.s, pos=nm.map[at+1], seg=raw.slice(0,pos).split(/[.!?;\n,]/).pop(), before=' '+normMap(seg).s.trim()+' ';
  var rest=raw.slice(pos).split(/[.!?;\n,]/)[0], after=normMap(rest).s.trim();
@@ -73227,7 +73291,7 @@ var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask m
 /* WORDS AIMED AT HER, OR AT THE PEOPLE WHO BUILD HER, ARE NEVER THE STORY, 27 December, the owner's talk: "Why are we
    talking about this? We should be talking about my story." went out as a question with a topic, and an old complaint
    came back as if it were his life. One sentence at a time; words reported of somebody else are a story. */
-var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
+var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b(?! ask(?:ing)? (?:me )?about my\b)|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
 /* she is asked to pick what to talk about */
 var LUC_THREAD=/^(?:(?:please|just|okay|ok|so|well|then|now),? )*(?:ask me (?:a |about a |about )?(?:thread|something|anything|one thing|a thing)|(?:give|pull|pick|throw) me a thread|(?:give|ask) me (?:a )?(?:question )?(?:from (?:my )?(?:record|story)))\b[^?]*\??$/;
 function lucAimedOne(x){
@@ -83471,9 +83535,11 @@ function medAdvVoices(ac,plan,o){
   while(i<ev.length&&ev[i].t<T){var e=ev[i++], b=MED_BUF[e.clip];
    if(!b||o.only==='tone')continue;
    var s=ac.createBufferSource(), v=ac.createGain(), w=o.when(e.t), len=Math.min(e.dur,b.duration/e.rate), x=null;
+   /* a long piece of weather names its own slow edges */
+   var fi=Math.min(e.fade||.08,len/2), fo=Math.min(e.fade||.35,len/2);
    s.buffer=b; s.playbackRate.value=e.rate;
-   v.gain.setValueAtTime(0,w); v.gain.linearRampToValueAtTime(e.gain*MED_LAYER_G,w+.08);
-   v.gain.setValueAtTime(e.gain*MED_LAYER_G,w+len-.35); v.gain.linearRampToValueAtTime(0,w+len);
+   v.gain.setValueAtTime(0,w); v.gain.linearRampToValueAtTime(e.gain*MED_LAYER_G,w+fi);
+   v.gain.setValueAtTime(e.gain*MED_LAYER_G,w+len-fo); v.gain.linearRampToValueAtTime(0,w+len);
    s.connect(v);
    if(o.surround){x=medHrtf(ac); x.positionX.value=2*e.x; x.positionZ.value=-2*Math.sqrt(Math.max(0,1-e.x*e.x));}
    else if(ac.createStereoPanner){x=ac.createStereoPanner(); x.pan.value=e.x;}
@@ -83536,7 +83602,7 @@ function medBuild(from){
  if(crossing)MEDP.g.stop(MED_CROSS_S);
  MEDP.from=from; MEDP.at=ac.currentTime+.08;
  /* louder and softer are one knob after everything, so nothing in the mix moves */
- if(!MEDP.knob||MEDP.knob.context!==ac){MEDP.knob=ac.createGain(); MEDP.knob.connect(sndOut(ac));}
+ if(!MEDP.knob||MEDP.knob.context!==ac){MEDP.knob=ac.createGain(); MEDP.duck=ac.createGain(); MEDP.knob.connect(MEDP.duck); MEDP.duck.connect(sndOut(ac)); MEDP.low=false;}
  MEDP.knob.gain.value=MEDP.vol||1;
  MEDP.g=medGraph(ac,MEDP.knob,MEDP.plan,{plain:!!MEDP.spec.plain,from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer,id:MEDP.spec.id,rise:crossing?MED_CROSS_S:undefined});
  MEDP.g.pump(from+8);}
@@ -83561,12 +83627,25 @@ function medStart(spec,len){
  sndLook().then(function(on){if(on)medRebuild();});
  medBuild(0); medLayerLoad();
  MEDP.timer=setInterval(medTick,400); medTick();
+ clearInterval(MEDP.ear); MEDP.ear=setInterval(medDuck,100); medDuck();
  medRemember(spec);
  if(typeof medAudioMark==='function')medAudioMark();
  if(typeof kaTouch==='function')kaTouch();
  return true;}
 /* the person's own seats, heaviest first, read again at every play */
 function medOrderNow(){var r=null; try{r=computeSeen();}catch(e){} return medOrder(r);}
+/* THE ROOM MUST NOT TALK TO HER. While her mic is open the whole sound steps
+   well down, and comes back when it shuts. It is asked ten times a second
+   because the tick below is too slow to be "the moment she starts listening",
+   and it reads the want as well as the fact, so it is down before the
+   recognizer has even started */
+var MED_HEAR=.12;
+function medDuck(){
+ if(!MEDP.duck)return;
+ var low=false; try{low=!!(ST_LISTEN||ST_WANT_LISTEN);}catch(e){}
+ if(low===MEDP.low)return;
+ MEDP.low=low; var p=MEDP.duck.gain, t=MEDP.duck.context.currentTime;
+ p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(low?MED_HEAR:1,t+(low?.15:1.2));}
 function medTick(){
  if(!MEDP.on||MEDP.paused)return;
  var p=medPos();
@@ -83589,7 +83668,7 @@ function medResume(){
  if(typeof kaTouch==='function')kaTouch();
  if(typeof medPaintControls==='function')medPaintControls();}
 function medStop(quiet){
- clearInterval(MEDP.timer); MEDP.timer=0;
+ clearInterval(MEDP.timer); clearInterval(MEDP.ear); MEDP.timer=0;
  if(MEDP.g)MEDP.g.stop();
  if(MEDP.on&&!quiet){try{speakStop();}catch(e){}}
  MEDP.g=null; MEDP.on=false; MEDP.paused=false; MEDP.pos=0;
@@ -84260,7 +84339,7 @@ function medAdvPaint(){
 var MED_AUDIO=[['day','Your day','day'],['life','Your life','life'],['own','Make my own','plus'],['att','Attention training','att'],['saved','Saved','save']];
 function medAudioBtn(ring){
  return '<button type="button" class="st-qrl-btn" id="stcd-audio" aria-label="Ask SeaQ for something to listen to" aria-expanded="'+!!document.getElementById('staj')+'"'+unpAttr('cq audio',null,'Audio journey')+'>'
-  +ring+'<g class="aj">'+(MEDP.on?MED_I.stop:MED_I.journeys)+'</g></svg></button>';}
+  +ring+'<g data-aj>'+(MEDP.on?MED_I.stop:MED_I.journeys)+'</g></svg></button>';}
 function medAudioShut(){
  var p=document.getElementById('staj'); if(p)p.remove();
  document.body.classList.remove('aj-open');
@@ -84431,7 +84510,7 @@ cqPlug({id:'medsound',read:{medlist:medSayList, medgroup:medSayGroup, medplay:me
 /* while one plays, her fifth button is its stop */
 function medAudioMark(){
  var b=document.getElementById('stcd-audio'); if(!b)return;
- var on=MEDP.on, p=b.querySelector('g.aj'); if(p)p.innerHTML=on?MED_I.stop:MED_I.journeys;
+ var on=MEDP.on, p=b.querySelector('g[data-aj]'); if(p)p.innerHTML=on?MED_I.stop:MED_I.journeys;
  b.setAttribute('aria-label',on?'Stop the sound':'Ask SeaQ for something to listen to');}
 
 /* ---- attention training ---- */
@@ -116975,6 +117054,8 @@ function mjCss(){
   'body.mj #imprail{border-top:0;padding-top:0}',
   'body.mj #imprail .ir-lbl:not(.ir-lbl2){display:none}',
   'body.mj #imprail .ir-row:not(.ir-hub){height:44px;flex:none}',
+  /* the rows had fallen back to 450 with the merge: thin was what he asked to have thickened */
+  'body.mj #impsw .imps-swb,body.mj #imprail .ir-row,body.mj #imprail .ir-nm{font-weight:550}',
   /* THE CENTRE: today, then the bank, one scroll */
   'body.mj .imps-l{overflow-y:auto;scrollbar-width:none;gap:0;padding:8px 24px 24px}',
   'body.mj .imps-l>*{flex:none!important}',
@@ -117074,6 +117155,8 @@ function mjCss(){
   /* on a short desktop window the Release panel was squeezed until its own
      button was cut in half: it keeps its height and the column scrolls */
   '@media(min-width:1181px){',
+  /* a long Today scrolled Add to bank off the top: its heading stays while the list is up */
+  ' body.mj:not(.mjwrite) #j3host .j3-hd{position:sticky;top:-8px;z-index:4;background:#252D31;border-radius:0 0 12px 12px}',
   ' body.mj #impsr{overflow-y:auto}',
   ' html body.mj #impsr>#strel{min-height:376px}',
   '}'].join('\n');
@@ -122149,7 +122232,7 @@ var AV_CSS=[
  '.avp-vals,.avp-lines{display:flex;flex-direction:column;gap:8px}',
  /* the rail is narrow and a one line box cut the person's own words, "a studio
     that keeps its peop", so these grow with what is in them */
- '.avr-bnd textarea.avp-in{display:block;resize:none;overflow:hidden;line-height:1.4;field-sizing:content}',
+ '.avr-bnd textarea.avp-in{display:block;resize:none;overflow:hidden;line-height:1.4;field-sizing:content;min-height:var(--tap);padding-block:10px}',
  '.avp-in{min-height:var(--tap);font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--edge-2);border-radius:var(--r-s);padding:9px 12px;width:100%;box-sizing:border-box}',
  '.avp-in:focus{border-color:var(--c,var(--accent));outline:none}',
  '.avp-in:disabled{opacity:.85;cursor:default}',
@@ -126633,7 +126716,7 @@ try{window.__at&&window.__at('ui/intakeui.js');}catch(e){}
 
    The state lives here and not in the page, because renderAvatar rewrites its
    host on every saved answer and an open microphone has to outlive that. */
-var RQ={who:null, set:null, at:null, revisit:false, skip:{}, miss:{}, last:null, heard:null, note:'',
+var RQ={who:null, set:null, at:null, revisit:false, skip:{}, miss:{}, rit:null, last:null, heard:null, note:'',
  want:false, off:false, pressed:false, more:false, focus:null, armed:false, said:null, talking:false, rec:null, net:0, t:0};
 /* how long a number stands before the next question, the quiz's own SHOW */
 var RQ_SHOW=1100;
@@ -126692,26 +126775,31 @@ function rqNow(){
  if(RQ.at==null||(!RQ.revisit&&RQ.heard==null&&rqHas(p,RQ.at)))RQ.at=rqNext(p,-1);
  return RQ.at;}
 
-/* THE RITUAL'S THREE: the next three with no answer, and where fewer are
-   left, the questions of the lowest laws again, which is where there is most
-   to refine. Going back over an answer is the same press, so nothing is new. */
-function rqThree(){
- var p=iqEnsure(), o=rqOrder(), out=o.filter(function(a){return !rqHas(p,a);}).slice(0,3);
- if(out.length<3){var sc=iqScore(p), of=function(a){var s=sc[SI[Math.floor(a/3)].nm]; return s?s.score:11;};
-  o.slice().sort(function(a,b){return of(a)-of(b);}).forEach(function(a){if(out.length<3&&out.indexOf(a)<0)out.push(a);});}
- return out;}
-/* the questions being walked: the ritual's three, or all of them */
+/* is any of the sixty three still without an answer */
+function rqOpen(){var p=iqEnsure(); return rqOrder().some(function(a){return !rqHas(p,a);});}
+/* the questions being walked: the ritual's one, or all of them */
 function rqList(){return RQ.set||rqOrder();}
 function rqAfter(a){
  var p=iqEnsure();
  return RQ.set?(RQ.set[RQ.set.indexOf(a)+1]!=null?RQ.set[RQ.set.indexOf(a)+1]:null):rqNext(p,rqOrder().indexOf(a));}
-/* the press on the ritual's own summary */
-function rqRitual(){ AV.face='iq'; rqArm(true); setTab(TAB.INTAKE); render(); }
+/* THE RITUAL'S STEP: one question with no answer, on the talk as it is. id is
+   the ritual, marked done when the answer is saved (ritRefineDone). voice says
+   the ritual is being talked through, so the number can be said */
+function rqRitual(id,voice){
+ if(!rqOpen())return false;
+ AV.face='iq'; rqArm(); rqNow();
+ var a=rqNext(iqEnsure(),-1); RQ.set=[a]; RQ.at=a; RQ.rit=id||null;
+ if(voice&&rqCanHear())RQ.want=true;
+ /* drawn again: coming back to a talk already on the page left the last
+    question's words standing over the new one */
+ setTab(TAB.INTAKE); render(); renderAvatar(); return true;}
+/* the ritual's question is still standing on the screen */
+function rqAsking(id){return RQ.rit===id&&rqMode()&&S.tab===TAB.INTAKE&&RQ.at!=null;}
 function rqPlan(){
  var k=ritKey(['refine']), today=ritToday0();
  if(ritPlans().some(function(x){return ritKey(x.steps)===k&&ritActive(x,today);})){
   RQ.note='Already on your rituals.'; rqPaint(); return;}
- var ok=ritStartPlan({steps:['refine'], days:0, on:[ritWd(today)]},'Added. Refine CQ, three questions, once a week.');
+ var ok=ritStartPlan({steps:['refine'], days:0, on:[ritWd(today)]},'Added. Refine CQ, once a week.');
  RQ.note=ok===false?'Not saved. Nothing was added.':'On your rituals, once a week.'; rqPaint();}
 
 /* ---------------- the screen ---------------- */
@@ -126721,7 +126809,7 @@ function rqHTML(){
   +'<div class="rq-q"><p class="rq-line" aria-live="polite"></p></div>'
   +'<p class="rq-heard rq-sr" aria-live="polite"></p><p class="rq-say" role="status"></p>'
   +'<div class="rq-bar rq-end" hidden><button type="button" class="btn pri" data-rq="open">Answer the open ones</button>'
-  +'<button type="button" class="btn pri" data-rq="ritual">Add three a week to my rituals</button></div>'
+  +'<button type="button" class="btn pri" data-rq="ritual">Add one a week to my rituals</button></div>'
   +'<div class="rq-bar rq-tools">'+rqTool('back','Go back')+rqTool('mic','Listen')+rqTool('voice','Voice on')
   +rqTool('skip','Skip')+rqTool('done','Done for now')+rqTool('more','More')+'</div>'
   +'<div class="rq-bar rq-more" hidden><button type="button" class="rq-a" data-rq="all" data-tip-t="All questions" data-tip="Every question, to read or change.">All questions</button>'
@@ -126734,7 +126822,7 @@ function rqPaint(){
  var p=iqEnsure(), a=rqNow(), q=a==null?null:iqList()[a], ex=showOnly();
  var open=rqOrder().some(function(i){return !rqHas(p,i);});
  var $q=function(s){return h.querySelector(s);};
- $q('.rq-line').textContent=q?q.q:RQ.set?'That is your three.':open?'Some are still open.':'That is every question.';
+ $q('.rq-line').textContent=q?q.q:RQ.set?(rqHas(p,RQ.set[0])?'Answered.':'Left for later.'):open?'Some are still open.':'That is every question.';
  if(q)$q('.rq-line').setAttribute('data-a',a); else $q('.rq-line').removeAttribute('data-a');
  var held=q?(RQ.heard!=null?RQ.heard:p.intake.answers[a]):null;
  held=held==null?null:Math.round(held);
@@ -126750,7 +126838,9 @@ function rqPaint(){
  $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED[rqSends()?'MIC_EARS':'MIC']:'';
  $q('.rq-end').hidden=!!q||!!RQ.set||(!open&&ex);
  $q('[data-rq="open"]').hidden=!open;
- $q('[data-rq="ritual"]').hidden=open||ex||!ritOwn();
+ /* offered while a question is still open: with every one answered the ritual
+    would hold a step with nothing to ask */
+ $q('[data-rq="ritual"]').hidden=!open||ex||!ritOwn();
  var back=$q('[data-rq="back"]'), at=q?rqList().indexOf(a):rqList().length;
  back.disabled=at<=0; rqName(back,q?'Go back':'Go back over them');
  $q('[data-rq="skip"]').hidden=!q;
@@ -126773,9 +126863,8 @@ function rqBind(host){
  if(RQ.armed)rqAsk();
  if(RQ.focus!=null){var n=h.querySelector('.rq-n[data-v="'+RQ.focus+'"]'); RQ.focus=null; if(n)n.focus({preventScroll:true});}}
 /* the person opened it: she may speak, and a phone is brought up to it */
-function rqArm(three){
- RQ.set=null; RQ.armed=true; RQ.off=false; RQ.pressed=false; RQ.more=false; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
- if(three===true){rqNow(); RQ.set=rqThree(); RQ.at=RQ.set[0];}
+function rqArm(){
+ RQ.set=null; RQ.rit=null; RQ.armed=true; RQ.off=false; RQ.pressed=false; RQ.more=false; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
  if(innerWidth<=900)requestAnimationFrame(function(){var h=document.getElementById('avcq'); if(h)h.scrollIntoView({block:'start'});});}
 function rqLeave(){
  if(!RQ.armed&&!RQ.want&&!RQ.talking&&!RQ.rec)return;
@@ -126867,6 +126956,7 @@ function rqAnswer(v,a){
   Object.keys(w[1]).forEach(function(k){S.law[k]=w[1][k];}); syncLw();
   RQ.note='Not saved. Storage is full or blocked.'; render(); rqPaint(); return;}
  RQ.miss[a]=0;
+ if(RQ.rit&&RQ.set&&RQ.set[0]===a)ritRefineDone(RQ.rit);
  var here=a===RQ.at;
  RQ.last=a; RQ.note=here?'':'Changed the one before to '+v+'.';
  if(here)RQ.heard=v;
@@ -126900,9 +126990,9 @@ function rqPress(k){
  if(k==='open'){RQ.skip={}; RQ.miss={}; rqGo(rqNext(iqEnsure(),-1));}}
 /* back to the Avatar, the keyboard on the tile that opens this */
 function rqClose(){
- var three=!!RQ.set;
- rqLeave(); AV.face='story'; RQ.set=null;
- if(three){setTab(TAB.RITUAL); render(); return;}
+ var ritual=!!RQ.set;
+ rqLeave(); AV.face='story'; RQ.set=null; RQ.rit=null;
+ if(ritual){setTab(TAB.RITUAL); render(); return;}
  renderAvatar();
  var t=document.querySelector('#avrail [data-avtile="questions"]'); if(t)t.focus();}
 /* on the way up, so a card over the talk (the written question, the help
@@ -135350,6 +135440,10 @@ function ritOften(on){
 /* the timer a ritual runs for, its own when one was set */
 function ritTm(p){return (p&&p.tm)||ritMin(p&&p.steps)||1;}
 function ritCovers(p,day){
+ /* a ritual that is one Refine question has nothing to ask once every one is
+    answered. It steps out quietly: only the days it was done still show */
+ if(p.steps&&p.steps.join()==='refine'&&typeof rqOpen==='function'&&!rqOpen()){
+  var had=ritEntryFor(p,day); return !!(had&&ritIsDone(had.x));}
  var s=ritStart0(p);
  /* a day set Once is on the plan whatever its weekday and its span say, and
     before the plan's own first day too: a Tuesday plan with today dropped on
@@ -135792,6 +135886,19 @@ function ritJourneyDone(id){
  if(!p)return false;
  var e=ritEntryFor(p,today); if(e&&ritIsDone(e.x))return false;
  var ok=ritWrite(function(){ritMarkOn(p,today); return null;},'Played to the end. Done for today.');
+ if(ok){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);
+  if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||today));}
+ return ok;}
+/* AN ANSWERED QUESTION IS THE STEP DONE, the way a journey played to its end
+   is (ritJourneyDone above, the same words apart from what happened): only a
+   ritual that is the question and nothing else, and it counts once */
+function ritRefineDone(id){
+ if(!ritOwn())return false;
+ var today=ritToday0();
+ var p=ritPlans().filter(function(x){return x.id===id&&x.steps.join()==='refine'&&ritActive(x,today);})[0];
+ if(!p)return false;
+ var e=ritEntryFor(p,today); if(e&&ritIsDone(e.x))return false;
+ var ok=ritWrite(function(){ritMarkOn(p,today); return null;},'Answered. Done for today.');
  if(ok){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);
   if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||today));}
  return ok;}
@@ -138122,10 +138229,12 @@ function ritsayItems(){
  var today=ritToday0(), out=[];
  ritPlans().forEach(function(p){
   if(!ritCovers(p,today))return;
-  var e=ritEntryFor(p,today), steps=p.steps.map(ritPr).filter(Boolean);
-  out.push({nm:ritName(p.steps)||'A ritual', at:p.at||'', when:p.when||'', part:ritsayPart(p.at,p.when),
+  var e=ritEntryFor(p,today), steps=p.steps.map(ritPr).filter(Boolean)
+   .filter(function(s){return s.k!=='refine'||rqOpen();});
+  if(!steps.length)return;
+  out.push({id:p.id, nm:ritName(p.steps)||'A ritual', at:p.at||'', when:p.when||'', part:ritsayPart(p.at,p.when),
    done:!!(e&&ritIsDone(e.x)), min:ritTm(p), rel:p.rel, kind:ritKindOf(p),
-   steps:steps.map(function(s){return {nm:s.nm, min:steps.length===1?ritTm(p):s.min, say:ritsaySentences(s.nm+'. '+(s.how||s.d||''))};})});});
+   steps:steps.map(function(s){return {k:s.k, nm:s.nm, min:steps.length===1?ritTm(p):s.min, say:ritsaySentences(s.nm+'. '+(s.how||s.d||''))};})});});
  ritSched().forEach(function(r){
   if(!ritSchedCovers(r,today))return;
   var nm, say=[], done, M=ritMore();
@@ -138178,6 +138287,8 @@ function ritsayGo(a){
   var lead=n?'Next, ':'First, ';
   if(x.rel!=null){q.push({say:[lead+'the release.','Say yes to open it.'], hold:0, rel:x.rel}); return;}
   x.steps.forEach(function(s,k){
+   /* her one question, on the Refine talk; the walk waits for it */
+   if(s.k==='refine'){q.push({say:[(n||k?'Next, ':'First, ')+s.nm+'.'], hold:0, rel:null, refine:x.id}); return;}
    q.push({say:[(n||k?'Next, ':'First, ')+s.nm+(s.min?', '+s.min+(s.min===1?' minute.':' minutes.'):'.')].concat(s.say.slice(x.kind==='aff'?0:1)),
     hold:s.min*60000, rel:null});});});
  q.push({say:['That is today\'s ritual.','Go on with your day.'], hold:0, rel:null});
@@ -138207,6 +138318,14 @@ function ritsayTick(){
  var s=P.q[P.i];
  if(!s){ritsayEnd(); return;}
  if(P.j<s.say.length){ritsaySpeak(s.say[P.j]); return;}
+ if(s.refine){
+  if(!P.ref){
+   /* one microphone: hers passes to the question, and the walk no longer reads
+      a quiet talk as a person who wants quiet */
+   var talk=P.talk; if(talk){P.talk=false; if(ST_LISTEN)stMic();}
+   if(rqRitual(s.refine,talk)){P.ref=true; ritsayNext(1500); return;}}
+  else if(rqAsking(s.refine)){ritsayNext(700); return;}
+  P.ref=false; P.i++; P.j=0; ritsayNext(RITSAY_GAP); return;}
  if(s.rel!=null){
   /* the yes to this opens the ordinary release on that place; no says skip */
   if(!P.rel){P.rel='asked'; var r=hubQuick('',true,undefined,[s.rel],true); hubSay(typeof r==='string'?r:r&&r.say); hubCardPaint();}
@@ -138239,7 +138358,7 @@ function hubRitCtl(k){
   if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
   return 'Stopped.';}
  if(k==='pause'){ritsayHush(); if(P.left!==null)P.left-=Date.now()-P.at; P.paused=true; return 'Paused.';}
- if(k==='skip'){ritsayHush(); HUB.armed=null; P.rel=false; P.i++; P.j=0; P.left=null; P.paused=false; ritsayNext(RITSAY_GAP); return 'Skipped.';}
+ if(k==='skip'){ritsayHush(); HUB.armed=null; P.rel=false; P.ref=false; P.i++; P.j=0; P.left=null; P.paused=false; ritsayNext(RITSAY_GAP); return 'Skipped.';}
  P.paused=false; P.talk=typeof ST_LISTEN!=='undefined'&&!!ST_LISTEN; P.at=Date.now(); ritsayNext(RITSAY_GAP);
  return 'Carrying on.';}
 /* THE CARD: each step, its time of day, its minutes, and the total. A step
@@ -139372,7 +139491,7 @@ function questRelease(id){
   var x=q.kind==='saboteur'&&questPickRead(CURP,q.nm);
   if(x&&x.bite&&x.bite.ids.length){ids=x.bite.ids.slice(); return true;}
   return false;});
- if(ids)relOpen(ids); else setTab(TAB.QUICK);}
+ if(ids)relOpen(ids); else{if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.QUICK);}}
 function questPickGo(id){
  var run=questRun(CURP,id), d=questRunDef(run); if(!questPickIs(d))return;
  var nm=questPickNm(d), x=questPickRead(CURP,nm);
@@ -139425,7 +139544,7 @@ cqPlug({id:'quest',
    var w=questWhy(CURP,x.r.id,questRdNow())[0];
    return w?w.nm+'. '+questReason(w):'Nothing on your record points to it yet.';},
   questshow:function(){
-   setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest');
+   if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest');
    return questWaiting()?'Here it is. Do you wish to take it?':'Here is your quest page.';}},
  job:{
   qpick:{run:questPickNow, staged:function(){return questCalm();}, no:questPickNo},
@@ -143902,9 +144021,10 @@ function rit9SegCol(s){
  if(s.sc&&s.sc.kind==='chal'){var c=rit9ChalOf(String(s.sc.id).slice(3)); if(c)return c.col;}
  return ritKindCol(s.kind||ritKindOf(s.sc?s:(s.p||s.x)));}
 function rit9SegKey(s){return s.sc?'s:'+s.sc.id:'k:'+ritKey((s.p||s.x).steps);}
-function rit9Fit(st){
+/* held is the practice a ritual being edited already has */
+function rit9Fit(st,held){
  var tier=st.c&&st.c.tier||1;
- return PRACTICE.filter(function(p){return p.tier<=tier;});}
+ return PRACTICE.filter(function(p){return p.tier<=tier&&(p.k!=='refine'||held==='refine'||rqOpen());});}
 
 /* ---------------- the left rail ---------------- */
 function rit9Row(o){
@@ -144235,7 +144355,7 @@ function rit9SumHtml(P){
   +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)+rit9KvHtml('Status',P.shut)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
   +(P.t==='plan'&&P.p.jr&&P.live?'<button type="button" class="btn pri r9-refine" data-act="r9-jr" data-id="'+esc(P.p.id)+'">'+esc('Play '+(medJrName(P.p.jr)||'the journey'))+'</button>':'')
-  +(P.t==='plan'&&P.p.steps.indexOf('refine')>=0?'<button type="button" class="btn pri r9-refine" data-act="r9-refine">Answer three</button>':'')
+  +(P.t==='plan'&&P.live&&!P.kept&&P.p.steps.indexOf('refine')>=0&&rqOpen()?'<button type="button" class="btn pri r9-refine" data-act="r9-refine" data-id="'+esc(P.p.id)+'">Answer</button>':'')
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
 /* EVERYTHING ELSE A RITUAL HAD IS ONE PRESS AWAY, NOT CUT. The comp's
    summary carries a name, a line, three facts and How. The block pop-up of
@@ -144302,7 +144422,7 @@ function rit9PopOpen(o){
     empty New ritual names the practice called for, in its kind, and a person
     picks the days and adds it, or types another */
  if(!o.nm&&!o.kind&&!o.edit){var c0=ritRead().c.called; if(c0){o.nm=c0.nm; o.kind=rit9KindOfStep(c0.k);}}
- RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null, jr:o.jr||''};
+ RIT9.pop={held:o.held||'', kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null, jr:o.jr||''};
  rit9PopPaint(); var f=document.getElementById('ritname'); if(f)f.focus();}
 function rit9PopShut(){
  RIT9.pop=null; rit9PopPaint();
@@ -144318,7 +144438,7 @@ function rit9PopRead(){
  P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');
  if(document.getElementById('ritjr'))P.jr=v('ritjr');}
 function rit9PopHtml(st){
- var P=RIT9.pop, fit=rit9Fit(st);
+ var P=RIT9.pop, fit=rit9Fit(st,P.held);
  var kinds=RIT_KINDS.filter(function(K){return K.k!=='msr';}).map(function(K){
   var on=P.kind===K.k;
   return '<button type="button" class="r9-chip'+(on?' r9-on':'')+'" style="--c:'+ritKindCol(K.k)+'" data-act="r9-pk" data-id="'+K.k+'" aria-pressed="'+on+'"'+rvTip(K.nm,K.says)+'>'+esc(K.nm)+'</button>';}).join('');
@@ -144399,7 +144519,7 @@ function rit9Add(){
  var on=P.on.length===7?null:P.on.slice().sort(), W={on:on, at:P.at||'', rep:RIT9_REP};
  if(P.kind==='aff')return ritSchedSet('aff','aff',W,null,'Added. Affirmations');
  var want=String(P.nm||'').trim().toLowerCase();
- var p=rit9Fit(st).filter(function(x){return x.nm.toLowerCase()===want&&rit9KindOfStep(x.k)===P.kind;})[0];
+ var p=rit9Fit(st,P.held).filter(function(x){return x.nm.toLowerCase()===want&&rit9KindOfStep(x.k)===P.kind;})[0];
  if(!p){status(want?'"'+String(P.nm).trim()+'" is not in the library for '+rit9Kind(P.kind).nm.toLowerCase()+'. Pick one from the list. Nothing was added.'
    :'Pick a practice from the list. Nothing was added.','fail'); return false;}
  var tm=Math.round(+P.tm||0);
@@ -144422,7 +144542,7 @@ function rit9Add(){
 function rit9EditOpen(id){
  var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return;
  var pr=ritPr(p.steps[0])||{};
- rit9PopOpen({edit:id, kind:rit9KindOfStep(p.steps[0]), nm:pr.nm||'', on:p.on?p.on.slice():[0,1,2,3,4,5,6],
+ rit9PopOpen({edit:id, held:p.steps[0], kind:rit9KindOfStep(p.steps[0]), nm:pr.nm||'', on:p.on?p.on.slice():[0,1,2,3,4,5,6],
   at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||'', jr:p.jr||''});}
 function rit9SaveEdit(P,pr,on,tm){
  var id=P.edit, today=ritToday0(), steps=[pr.k];
@@ -144495,7 +144615,7 @@ function rit9Click(ev){
   case 'law-open': ritBankOpen({t:'law', li:+b.getAttribute('data-wlaw'), W:{}}); return;
   case 'r9-bank': {var bx=(RIT.sug||[])[+id]; if(bx)ritBankOpen({t:'sug', x:bx}); return;}
   case 'r9-open': rit9Open(); return;
-  case 'r9-refine': rqRitual(); return;
+  case 'r9-refine': rqRitual(id); return;
   case 'r9-jr': medFromRitual(id); return;
   case 'r9-sugadd': {var sx=(RIT.sug||[])[+id]; if(!sx)return;
    if(ritBankAdd(sx,ritWhen0()))RIT9.pick='k:'+sx.k; ritRender(); return;}
@@ -147607,7 +147727,7 @@ function csWire(){
 function clPress(k){
  /* limbo is circle 1 by name, so its label opens that circle; the pocket opens the quests */
  if(k==='limbo'){csCircle(1); return;}
- if(k==='side'){setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
+ if(k==='side'){if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
  CONE.clSel=k; clRender();
  /* the rail lights the axis the station stands on, the real rail's own row */
  var ax=-1; MIRROR.forEach(function(m,i){if(m.k===k)ax=i;});
@@ -170789,7 +170909,11 @@ function pagePopVisit(){
  if(PP.open&&k!==PP.key)pagePopClose(false);
  if(g===PP.at)return;
  PP.at=g; clearTimeout(PP.t);
- if(g)PP.t=setTimeout(ppTry,600);}
+ if(g&&Date.now()>(PP.quiet||0))PP.t=setTimeout(ppTry,600);}
+/* SENT THERE BY A BUTTON, a person came for the thing that sent them, and the
+   page's own first card opened on top of it. That arrival asks nothing and
+   spends nothing: the card waits for their next plain visit */
+function pagePopQuiet(){PP.quiet=Date.now()+2500; if(PP.open)pagePopClose(false); clearTimeout(PP.t);}
 function ppTry(){
  var k=pagePopKey();
  if(!k||ppPage(k)!==PP.at)return;
@@ -179132,6 +179256,7 @@ function rvAnswer(c,yes,act){
   if(RUN.open)RUN.storyT=c.entry.t;}}
 /* through to the thing itself, not to the page it lives on */
 function rvTo(m){
+ if(typeof pagePopQuiet==='function')pagePopQuiet();
  if(m.go==='ach'||m.go==='points'){setTab(TAB.ACHIEVE); render(); return;}
  if(m.go==='story'){
   setTab(TAB.REFLECT); render();
@@ -179238,7 +179363,7 @@ try{window.__at&&window.__at('ui/revealcards.js');}catch(e){}
    "close" said to SeaQ. Asked for, it opens at once: no chime, no beat, no
    waiting for quiet, and it does not use up the day's one gold.
    ============================================================ */
-var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, T:[], poll:0, q:false, at:'', leaving:0};
+var SX={after:'', ask:null, greened:false, goldKey:'', gold:null, id:null, m:null, pid:null, step:'', ring:null, ringKind:'', panel:null, from:null, T:[], poll:0, q:false, at:'', leaving:0};
 var SX_NS='http://www.w3.org/2000/svg', SX_EASE='cubic-bezier(.45,0,.55,1)', SX_W=304, SX_TALL=400;
 var SX_FLAG='M9.2 17.2V7.4l6.4 2.5-6.4 2.5';
 /* green is the quest ring that was already shipped; gold is the app's --au */
@@ -179529,10 +179654,28 @@ function sxWait(ms,f){var t=setTimeout(f,ms); SX.T.push(t); return t;}
 function sxDrop(){
  SX.T.forEach(clearTimeout); SX.T=[];
  if(SX.ring)SX.ring.el.remove(); if(SX.panel)SX.panel.el.remove();
+ sxBack();
  SX.ring=SX.panel=null; SX.ask=null; SX.id=SX.m=null; SX.step=''; SX.at=''; SX.leaving=0;
  document.body.classList.remove('sx-under');}
 /* where the panel goes: its side of the face, or under it when there is no room */
 function sxUnder(g,left){return rvPhone()||(left?g.x-g.out:g.w-g.x-g.out)<SX_W+16||g.h<384;}
+/* ON A PHONE THE PANEL STOOD UNDER THE FOLD: the ring lit and there was
+   nothing but white under her buttons, and nobody knows to scroll for a thing
+   they have not seen. The page eases down to it once, until the whole of it
+   and both its answers are above the page bar, and goes back when it goes.
+   The body is what scrolls there, not the window */
+function sxBring(el){
+ var b=document.body, bar=document.getElementById('secbar');
+ var foot=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect().top:innerHeight;
+ var short_=function(){return el.getBoundingClientRect().bottom-(foot-12);}, need=short_();
+ if(need<=0)return;
+ b.scrollTo({top:b.scrollTop+need, behavior:rbStill()?'auto':'smooth'});
+ /* an eased scroll can be dropped part way by a repaint under it, measured as
+    one run in three stopping after three pixels: looked at once, and finished */
+ setTimeout(function(){if(el.isConnected&&short_()>1)b.scrollTop+=short_();},900);}
+function sxBack(){
+ var y=SX.from; SX.from=null;
+ if(y!=null&&sxStory())document.body.scrollTo({top:y, behavior:rbStill()?'auto':'smooth'});}
 function sxOpen(){
  var g=sxGeo(); if(!g||!SX.m||sxUp())return;
  /* under the face on a phone: at the foot of the stage, because the Story page
@@ -179541,7 +179684,8 @@ function sxOpen(){
  if(under){host=sxH('div','sx-host'); g.st.appendChild(host); document.body.classList.add('sx-under');}
  if(SX.panel){SX.panel.el.remove();}
  SX.leaving=0; SX.panel=sxPanel(SX.m,g,host,under); SX.step='open';
- if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove();},ms); return ms;};}
+ if(under){var q=SX.panel, gone=q.leave; q.el=host; q.leave=function(){var ms=gone(); setTimeout(function(){host.remove(); if(!sxUp())sxBack();},ms); return ms;};
+  if(SX.from==null)SX.from=document.body.scrollTop; sxBring(host);}
  if(SX.m.tone==='green'&&SX.m.k!=='ach'&&!SX.ask)SX.greened=true;
  sxShown(SX.m);
  rvSoon();}
@@ -179741,8 +179885,11 @@ function ulAdv(level){
  return {id:'adv:'+level, ach:a.art, adv:level, k:'ach', tone:'green', kicker:'You unlocked', term:'mark', title:a.nm, line:'An adventure on your Compass.',
   buttons:[{a:'seeit', t:'See it', tip:'Opens it on your Compass.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. It stays open on your Compass.'}]};}
 function ulOpen(m){
+ if(typeof pagePopQuiet==='function')pagePopQuiet();
  if(!m.adv){ulSee(m.ach); return;}
- setTab(TAB.COMPASS); render(); csAdventure(m.adv,0);}
+ setTab(TAB.COMPASS); render(); csAdventure(m.adv,0);
+  /* on a phone this landed on the map with the card far below it */
+  setTimeout(function(){var c=document.querySelector('.med-adv'); if(c&&innerWidth<=720)sxBring(c);},350);}
 /* the oldest one not yet shown. Read again only when the record has moved:
    the reading behind a row is real work */
 function ulNext(){
@@ -179765,7 +179912,8 @@ function ulAdvNext(){
  if(secretList(p).some(function(r){return pracDay(r.t)===day;}))return null;
  if(UL.advFor!==p.id||Date.now()-UL.advAt>20000){
   UL.advFor=p.id; UL.advAt=Date.now(); UL.adv=null;
-  Object.keys(MED_ADV).some(function(c){
+  /* the nine are climbed 9 down to 1, so the one reached first is told first */
+  Object.keys(MED_ADV).sort(function(x,y){return y-x;}).some(function(c){
    if(secretRow(p,'adv:'+c)||!medFound(+c,medBestEx()))return false;
    UL.adv=ulAdv(+c); return !!UL.adv;});}
  return UL.adv&&!secretRow(p,UL.adv.id)?UL.adv:null;}
@@ -183331,5 +183479,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014687375"></div>
+<div id="eof" hidden data-len="014697701"></div>
 </body></html>

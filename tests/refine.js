@@ -67,7 +67,7 @@ const layout = p => p.evaluate(() => {
 const hear = async (p, t) => { await p.evaluate(t => __hear(t), t); await wait(p, 500); };
 
 (async () => {
-  const b = await chromium.launch();
+  const b = await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
 
   console.log('\n=== one question in the centre ===');
   let p = await open(b, 1440, 900);
@@ -193,36 +193,72 @@ const hear = async (p, t) => { await p.evaluate(t => __hear(t), t); await wait(p
   ok(p.errs.length === 0, 'no page error, ' + p.errs.join(' | '));
   await p.cx.close();
 
-  console.log('\n=== three of them on a ritual ===');
-  p = await open(b, 1440, 900);
-  /* her own record, not a worked example, with every question answered */
-  await p.evaluate(() => { const o = JSON.parse(JSON.stringify(CURP)); o.id = 'rqown'; o.name = 'Zofia'; delete o.ex; delete o.example; delete o.showonly; o.rituals = [];
+  /* A REFINE QUESTION AS A RITUAL STEP, 27 December, CHANGED from "three of
+     them": one question with no answer, and answering it is the step done */
+  for (const [W, H] of [[1440, 900], [390, 844]]) {
+  const T = W + ': ';
+  console.log('\n=== a step on a ritual, ' + W + ' ===');
+  p = await open(b, W, H);
+  /* her own record, not a worked example, with two questions still open */
+  const own = open2 => p.evaluate(n => { const o = JSON.parse(JSON.stringify(CURP)); window.__n = (window.__n || 0) + 1; o.id = 'rqown' + window.__n; o.name = 'Zofia'; delete o.ex; delete o.example; delete o.showonly; o.rituals = []; delete o.practice; o.intake.answers = {};
     PROFILES.push(o); CURP = o; loadProfile(CURP); S.who = 0;
-    for (let i = 0; i < 63; i++) iqAnswer(CURP, i, i < 3 ? 2 : 6); iqApply(CURP); pSave(); setTab(TAB.INTAKE); AV.face = 'story'; renderAvatar(); });
-  await tile(p);
-  await p.click('#avcq [data-rq="ritual"]'); await wait(p, 600);
-  const plan = () => p.evaluate(() => ritPlans().filter(x => x.steps.join() === 'refine').map(x => x.on && x.on.length));
-  ok(JSON.stringify(await plan()) === '[1]' && (await see(p)).say === 'On your rituals, once a week.', 'the end offers it as a ritual, one day a week, ' + JSON.stringify([await plan(), (await see(p)).say]));
-  await p.click('#avcq [data-rq="ritual"]'); await wait(p);
-  ok((await plan()).length === 1 && (await see(p)).say === 'Already on your rituals.', 'and pressing again adds no second one');
-  await boot(p);
-  const kept = await p.evaluate(() => { const i = PROFILES.findIndex(x => x.id === 'rqown'); if (i < 0) return null; CURP = PROFILES[i]; loadProfile(CURP); S.who = 0; setTab(TAB.RITUAL); render();
-    return ritPlans().filter(x => x.steps.join() === 'refine').length; });
-  await wait(p, 600);
-  ok(kept === 1, 'it is on the record after a reload, ' + kept);
-  ok(await p.evaluate(() => !!document.querySelector('[data-act="r9-refine"]')), 'the ritual page carries the press to answer three');
+    for (let i = 0; i < 63 - n; i++) iqAnswer(CURP, i, 6); iqApply(CURP); pSave(); setTab(TAB.RITUAL); render(); if (typeof pagePopSeenAll === 'function') pagePopSeenAll(); }, open2);
+  await own(2); await wait(p, 600);
+  /* the builder offers it, and adds it with the days picked */
+  await p.evaluate(() => rit9PopOpen({ kind: 'med' }));
+  ok(await p.evaluate(() => [...document.querySelectorAll('#ritlib option')].some(o => o.value === 'Refine CQ')), T + 'New ritual offers Refine CQ with the other steps');
+  await p.fill('#ritname', 'Refine CQ');
+  for (let d = 0; d < 7; d++) await p.click('#rit9pop [data-act="r9-pd"][data-id="' + d + '"]');
+  await p.click('#rit9pop [data-act="r9-add"]'); await wait(p, 600);
+  const mine = () => p.evaluate(() => { const x = ritPlans().filter(q => q.steps.join() === 'refine')[0]; if (!x) return null; const e = ritEntryFor(x, ritToday0()); return { id: x.id, done: !!(e && ritIsDone(e.x)), shown: ritCovers(x, ritToday0()) }; });
+  let m0 = await mine();
+  ok(m0 && !m0.done && m0.shown, T + 'it is on the week and not done, ' + JSON.stringify(m0));
+  const answer = () => p.evaluate(() => { const b = document.querySelector('[data-act="r9-refine"]'); return b ? b.textContent : null; });
+  ok(await answer() === 'Answer', T + 'the ritual carries the press to answer');
+  /* skipped is not done */
   await p.click('[data-act="r9-refine"]'); await wait(p, 700);
   s = await see(p);
-  const three = await p.evaluate(() => RQ.set && RQ.set.slice());
-  ok(s.on && three && three.length === 3 && s.at === three[0] && three.every(a => s.A[a] === 2) && s.heard === '2',
-    'it opens the talk on three of the lowest, showing the answer held, ' + JSON.stringify([three, s.at, s.heard]));
-  for (const v of [4, 5, 6]) await tap(p, v);
-  s = await see(p);
-  ok(s.q === 'That is your three.' && three.every((a, i) => s.A[a] === 4 + i), 'three answers are written and it stops at three, ' + JSON.stringify([s.q, three.map(a => s.A[a])]));
+  ok(s.on && s.at === s.first && await p.evaluate(() => RQ.set.length === 1), T + 'it asks one question, the first with no answer, on the Refine screen, ' + s.at);
+  await p.click('#avcq [data-rq="skip"]'); await wait(p, 500);
+  ok((await see(p)).q === 'Left for later.' && !(await mine()).done, T + 'skipped, it is not done');
   await p.click('#avcq [data-rq="done"]'); await wait(p, 600);
-  ok(await p.evaluate(() => S.tab === TAB.RITUAL), 'Done goes back to the ritual');
-  ok(p.errs.length === 0, 'no page error, ' + p.errs.join(' | '));
-  await p.cx.close();
+  ok(await p.evaluate(() => S.tab === TAB.RITUAL) && !(await mine()).done, T + 'Done goes back to the ritual, still not done');
+  /* answered is done, and the answer is where Refine puts it */
+  await p.click('[data-act="r9-refine"]'); await wait(p, 700);
+  const a = (await see(p)).at; await tap(p, 7);
+  s = await see(p);
+  ok(s.A[a] === 7 && s.q === 'Answered.' && (await mine()).done, T + 'answered: the number is kept and the step is done, ' + JSON.stringify([s.A[a], s.q]));
+  await p.click('#avcq [data-rq="done"]'); await wait(p, 600);
+  ok(await answer() === null, T + 'and it is not asked again today');
+  ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), T + 'no sideways scroll');
+  /* by voice, in the walk through the ritual: asked when its turn comes */
+  await own(2); await wait(p, 300);
+  await p.evaluate(() => { ritStartPlan({ steps: ['refine'], days: 0, on: [ritWd(ritToday0())] }, 'Added.'); ritsayStart([], false); const x = ritsayItems(); ritsayGo({ items: x }); });
+  await p.waitForFunction(() => RQ.rit && S.tab === TAB.INTAKE && !!document.getElementById('avcq'), null, { timeout: 20000 });
+  s = await see(p);
+  ok(s.at === s.first && s.said.includes(s.q), T + 'its turn comes and SeaQ reads the question, ' + JSON.stringify(s.said.slice(-2)));
+  await wait(p, 300); await tap(p, 8);
+  await p.waitForFunction(() => !HUB.rit, null, { timeout: 30000 });
+  ok((await mine()).done, T + 'answered in the walk, it is done, and the walk goes on to its end');
+  /* asked for by name, and saved only on a yes */
+  await own(2); await wait(p, 300);
+  const talk = async t => { await p.evaluate(t => { __said.length = 0; hubTry(t); }, t); await wait(p, 300); return p.evaluate(() => (HUB.armed && HUB.armed.line) || (HUB.set && HUB.set.line) || __said.join(' ')); };
+  const q1 = await talk('add refine to my morning ritual');
+  ok(!(await mine()), T + 'asking to add it saves nothing yet, ' + JSON.stringify(q1));
+  const q2 = await talk('every day'), q3 = await talk('seven in the morning');
+  ok(!(await mine()) && /Refine CQ/.test(q3), T + 'SeaQ reads it back before saving, ' + JSON.stringify([q2, q3]));
+  await talk('yes'); await wait(p, 500);
+  ok(!!(await mine()), T + 'and saves it on the yes');
+  /* an old record's entry still loads */
+  ok(await p.evaluate(() => { const o = JSON.parse(JSON.stringify(CURP)); o.rituals = [{ t: new Date().toISOString(), steps: ['refine'], min: 3, when: '', where: '', done: new Date().toISOString() }]; return validateProfile(o).errs || []; }).then(e => { if (e.length) console.log('DBG', e.join(' | ')); return !e.length; }), T + 'a record saved when it was three questions still loads');
+  /* every question answered: not offered, and a saved one steps out */
+  await own(0); await wait(p, 300);
+  await p.evaluate(() => { ritStartPlan({ steps: ['refine'], days: 0, on: [0, 1, 2, 3, 4, 5, 6] }, 'Added.'); rit9PopOpen({ kind: 'med' }); });
+  const gone = await p.evaluate(() => ({ offered: [...document.querySelectorAll('#ritlib option')].some(o => o.value === 'Refine CQ'), voice: hubSetRows().some(x => x.k === 'refine'), shown: ritPlans().filter(x => x.steps.join() === 'refine').some(x => ritCovers(x, ritToday0())), said: ritsayItems().length }));
+  ok(!gone.offered && !gone.voice, T + 'with every question answered it is not offered, ' + JSON.stringify(gone));
+  ok(!gone.shown && gone.said === 0, T + 'and a saved ritual holding it shows no empty step, ' + JSON.stringify(gone));
+  ok(p.errs.length === 0, T + 'no page error, ' + p.errs.join(' | '));
+  await p.cx.close(); }
 
   console.log('\n=== on a phone ===');
   p = await open(b, 390, 844);

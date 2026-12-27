@@ -511,7 +511,7 @@ function questRelease(id){
   var x=q.kind==='saboteur'&&questPickRead(CURP,q.nm);
   if(x&&x.bite&&x.bite.ids.length){ids=x.bite.ids.slice(); return true;}
   return false;});
- if(ids)relOpen(ids); else setTab(TAB.QUICK);}
+ if(ids)relOpen(ids); else{if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.QUICK);}}
 function questPickGo(id){
  var run=questRun(CURP,id), d=questRunDef(run); if(!questPickIs(d))return;
  var nm=questPickNm(d), x=questPickRead(CURP,nm);
@@ -564,7 +564,7 @@ cqPlug({id:'quest',
    var w=questWhy(CURP,x.r.id,questRdNow())[0];
    return w?w.nm+'. '+questReason(w):'Nothing on your record points to it yet.';},
   questshow:function(){
-   setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest');
+   if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest');
    return questWaiting()?'Here it is. Do you wish to take it?':'Here is your quest page.';}},
  job:{
   qpick:{run:questPickNow, staged:function(){return questCalm();}, no:questPickNo},

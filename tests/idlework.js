@@ -18,7 +18,7 @@ const ok=(c,m)=>{if(c)pass++;else{fail++;console.log('  FAIL '+m);}};
  const sheet=['head.html','dark.html'].map(f=>fs.readFileSync(path.resolve('atuned_src/shell',f),'utf8')).join('\n');
  ok(!/:has\([^)]*\[style/.test(sheet.replace(/\/\*[\s\S]*?\*\//g,'')),'no :has() rule asks about an inline style');
 
- const b=await chromium.launch(), p=await b.newPage({viewport:{width:1440,height:900}});
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()}), p=await b.newPage({viewport:{width:1440,height:900}});
  const errs=[]; p.on('pageerror',e=>errs.push(e.message));
  await p.goto(FILE+'?dev=1'); await p.waitForFunction(()=>document.documentElement.getAttribute('data-boot')==='ok');
  await p.waitForTimeout(1500); await p.evaluate(()=>loadP(8)); await p.waitForTimeout(600);

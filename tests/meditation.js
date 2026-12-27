@@ -108,9 +108,11 @@ const RENDER = async a => {
         const last = pl.ch[pl.ch.length - 1].t0; if (pl.adv.events.some(e => e.t >= last && !/^steps/.test(e.clip))) bad.push(m + ' something is still carried at the end'); });
       return { bad, n: chord.length, mine: chord.every(v => want.includes(v.hz)), sorted: chord.every((v, i) => !i || chord[i - 1].w >= v.w),
         turns: chord.every(a => chord.every(b => a === b || a.group === b.group || Math.abs(a.hz - b.hz) >= 15)),
+        harbor: (() => { const bad5 = []; MED_LENS.forEach(m => { const pl = medPlan({ adv: 5, conf: .5 }, m); if (pl.ch[pl.ch.length - 1].t1 !== m * 60 || !pl.adv.events.length || pl.adv.events.some(e => !(e.t >= 0 && e.t < pl.sec && e.gain > 0) || !MED_ADV[5].clips.includes(e.clip))) bad5.push(m); if (!pl.adv.events.some(e => /^steps/.test(e.clip) && e.t > pl.sec - 30)) bad5.push(m + ' no steps'); }); const c5 = medChord(5), want5 = NODES.filter(n => n.b === 'Solar').map(n => releaseRegister(n, 'harmonic').hz); return { bad5, n: c5.length, mine: c5.every(v => want5.includes(v.hz)) }; })(),
         found: [medFound(4, 41), medFound(4, 0), medFound(9, 0), medFound(4, 25), medFound(4, NaN)] };
     });
     ok(adv.bad.length === 0, 'the adventure at every length: ' + adv.bad.slice(0, 3));
+    ok(!adv.harbor.bad5.length && adv.harbor.n > 3 && adv.harbor.n <= 8 && adv.harbor.mine, 'Storm Harbor at every length, on its own recordings, ending on gravel: ' + JSON.stringify(adv.harbor));
     ok(adv.n > 3 && adv.n <= 8 && adv.mine && adv.sorted, 'its chord is the level\'s own addresses, heaviest first: ' + adv.n);
     ok(adv.turns, 'tones closer than fifteen a second share a turn');
     ok(adv.found.join() === 'true,false,true,true,false', 'found when the level is reached: ' + adv.found);
@@ -254,7 +256,7 @@ const RENDER = async a => {
 
     /* the adventure, found at its level's ring and played from the panel */
     await p.evaluate(() => { devSet('medcare', false); setTab(TAB.COMPASS); }); await p.waitForTimeout(2500);
-    ok(await p.evaluate(() => { const b = [...document.querySelectorAll('[data-adv]')]; return b.length === 1 && !b[0].hidden && b[0].getBoundingClientRect().width >= 43 && b[0].getAttribute('data-tip-k') === 'Heavy Pockets'; }), W + ' level 4 has its ring, found, and the other eight offer nothing');
+    ok(await p.evaluate(() => { const b = [...document.querySelectorAll('[data-adv]')]; return b.length === 2 && b.every(x => !x.hidden && x.getBoundingClientRect().width >= 43) && b.map(x => x.getAttribute('data-tip-k')).sort().join() === 'Heavy Pockets,Storm Harbor'; }), W + ' levels 4 and 5 have their rings, found, and the other seven offer nothing');
     await press('[data-adv="4"]');
     ok(await p.evaluate(() => (document.querySelector('#insight .med-adv .cp-nm') || {}).textContent === 'Heavy Pockets' && !MEDP.on), W + ' pressing it says the adventure and plays nothing yet');
     await press('#insight [data-med=advplay]'); await press('#insight .med-ok'); await p.waitForTimeout(1500);
@@ -264,6 +266,10 @@ const RENDER = async a => {
     ok(await p.evaluate(() => !MEDP.on && !!document.querySelector('#insight [data-med=advplay]')), W + ' and stops from the card');
     await press('#insight [data-med=advplay]'); await p.evaluate(() => setTab(TAB.FIELD));
     ok(await p.evaluate(() => !MEDP.on && !CONE.adv), W + ' leaving the Compass ends it');
+    await p.evaluate(() => setTab(TAB.COMPASS)); await p.waitForTimeout(1500);
+    await p.evaluate(() => devSet('medcare', true)); await press('[data-adv="5"]'); await press('#insight [data-med=advplay]'); await p.waitForTimeout(1500);
+    ok(await p.evaluate(() => MEDP.on && MEDP.spec.nm === 'Storm Harbor' && MEDP.plan.adv.clips.every(n => MED_BUF[n]) && !!document.querySelector('#insight [data-med=stop]')), W + ' Storm Harbor plays from its card');
+    await p.evaluate(() => { medStop(); medRender(); });
     /* recordings that are not there: said once, nothing breaks */
     await p.route('**/sound/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html>' }));
     await p.evaluate(() => { for (const k in MED_BUF) delete MED_BUF[k]; setTab(TAB.JOURNEY); MEDV.view = 'att'; MEDV.att.beatMode = 'off'; medRender(); });
@@ -368,12 +374,31 @@ const RENDER = async a => {
     await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} devSet('medcare', true);
       window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; setTab(TAB.STORY); render(); });
     await p.waitForFunction(() => !!document.querySelector('.sxp [data-sx=seeit]'), null, { timeout: 20000 }).catch(() => {});
-    ok(await p.evaluate(() => /Heavy Pockets/.test((document.querySelector('.sxp') || {}).textContent || '')), W + ' the green panel names the adventure');
+    ok(await p.evaluate(() => /Storm Harbor/.test((document.querySelector('.sxp') || {}).textContent || '')), W + ' the green panel names the adventure');
+    /* on a phone the whole panel and both answers, above the page bar, and the
+       page back where it was on Dismiss */
+    if (W < 500) for (const [w2, h2] of [[390, 844], [375, 667]]) {
+      await p.setViewportSize({ width: w2, height: h2 }); await p.evaluate(() => { sxDrop(); document.body.scrollTop = 0; if (CURP.secrets) CURP.secrets = []; UL.advAt = 0; sxSoon(); });
+      await p.waitForSelector('.sxp [data-sx=gone]', { state: 'attached', timeout: 20000 }); await p.waitForFunction(() => { const P = document.querySelector('.sxp'); return P && P.getBoundingClientRect().bottom <= document.getElementById('secbar').getBoundingClientRect().top; }, null, { timeout: 8000 }).catch(() => {});
+      const fit = await p.evaluate(() => { const P = document.querySelector('.sxp').getBoundingClientRect(), bar = document.getElementById('secbar').getBoundingClientRect(); return [Math.round(P.top), Math.round(P.bottom), Math.round(bar.top), document.body.scrollTop]; });
+      ok(fit[0] >= 0 && fit[1] <= fit[2], w2 + 'x' + h2 + ' the whole panel is in sight ' + fit);
+      await p.evaluate(() => document.querySelector('.sxp [data-sx=gone]').click()); await p.waitForTimeout(2500);
+      ok(await p.evaluate(() => document.body.scrollTop === 0 && !document.querySelector('.sxp')), w2 + 'x' + h2 + ' Dismiss puts the page back');
+      await p.evaluate(() => { sxDrop(); if (CURP.secrets) CURP.secrets = []; UL.advAt = 0; sxSoon(); });
+      await p.waitForSelector('.sxp [data-sx=seeit]', { state: 'attached', timeout: 20000 }); await p.waitForTimeout(800);
+      if (h2 === 667) { await p.evaluate(() => document.querySelector('.sxp [data-sx=seeit]').click()); await p.waitForTimeout(2000);
+        const c = await p.evaluate(() => { const r = document.querySelector('.med-adv').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), Math.round(document.getElementById('secbar').getBoundingClientRect().top)]; });
+        ok(c[0] >= 0 && c[1] <= c[2], w2 + 'x' + h2 + ' See it lands with the card in sight ' + c);
+        await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => { setTab(TAB.STORY); render(); sxDrop(); if (CURP.secrets) CURP.secrets = []; UL.advAt = 0; sxSoon(); });
+        await p.waitForSelector('.sxp [data-sx=seeit]', { state: 'attached', timeout: 20000 }); }
+      else await p.evaluate(() => { document.querySelector('.sxp [data-sx=gone]').click(); });
+      if (h2 === 844) await p.waitForTimeout(2500);
+    }
     if (process.env.SHOTS) { await p.waitForTimeout(6500); await p.screenshot({ path: process.env.SHOTS + '/panel-' + W + '.png' }); }
     await p.evaluate(() => document.querySelector('.sxp [data-sx=seeit]').click()); await p.waitForTimeout(1500);
-    ok(await p.evaluate(() => S.tab === TAB.COMPASS && CONE.adv === 4 && !!secretRow(CURP, 'adv:4').a && !ulNext()), W + ' See it opens it, and the panel is kept as seen');
+    ok(await p.evaluate(() => S.tab === TAB.COMPASS && CONE.adv === 5 && !!secretRow(CURP, 'adv:5').a && !ulNext()), W + ' See it opens it, and the panel is kept as seen');
     const press = async a => { await p.evaluate(x => document.querySelector('#insight [data-med=' + x + ']').click(), a); await p.waitForTimeout(600); };
-    const q = () => p.evaluate(() => { const x = medQuestAt(4); return { st: x.st, n: x.run ? questDays(CURP, x.run).length : 0, pts: pointsRead(CURP, Date.now()).n }; });
+    const q = () => p.evaluate(() => { const x = medQuestAt(5); return { st: x.st, n: x.run ? questDays(CURP, x.run).length : 0, pts: pointsRead(CURP, Date.now()).n }; });
     if (W > 720) ok(await p.evaluate(() => { const b = document.querySelector('#insight [data-med=advplay]').getBoundingClientRect(), c = document.querySelector('#rpanel').getBoundingClientRect(); return b.height > 40 && b.bottom <= c.bottom && b.top >= c.top; }), W + ' Play on the card is in sight with nothing cut');
     await press('qsave'); let z = await q(); ok(z.st === 'accepted', W + ' Save keeps it for later ' + JSON.stringify(z));
     await press('qdelete'); ok((await q()).st === '', W + ' Delete takes it off');
@@ -386,6 +411,23 @@ const RENDER = async a => {
     z = await q(); ok(z.n === 1, W + ' played to the end counts one day, once ' + JSON.stringify(z));
     ok(await p.evaluate(() => document.querySelectorAll('#insight .med-days i.on').length === 1), W + ' and the card shows one of three');
     ok(await p.evaluate(() => { const c = JSON.parse(JSON.stringify(CURP)); return validateProfile(c).ok !== false; }), W + ' the record still loads');
+    ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
+  console.log('=== sent to a page by a button: its first card waits ===');
+  for (const [W, H] of [[1440, 900], [390, 844]]) {
+    const cx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: W < 500, isMobile: W < 500 });
+    const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto(base + '/app.html?dev=1&pops=1'); await p.waitForFunction(() => document.body.classList.contains('booted'));
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; setTab(TAB.STORY); render(); });
+    await p.waitForSelector('.sxp [data-sx=seeit]', { state: 'attached', timeout: 20000 }); await p.waitForTimeout(1500);
+    await p.evaluate(() => document.querySelector('.sxp [data-sx=seeit]').click()); await p.waitForTimeout(3000);
+    const z = await p.evaluate(() => ({ up: !!document.getElementById('pgpop'), card: !!document.querySelector('.med-adv'), seen: Object.keys(PP.mem) }));
+    ok(!z.up && z.card && !z.seen.length, W + ' See it lands with no page card over the adventure, none marked seen ' + JSON.stringify(z));
+    await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(800);
+    await p.evaluate(() => { setTab(TAB.COMPASS); render(); }); await p.waitForTimeout(3000);
+    ok(await p.evaluate(() => !!document.getElementById('pgpop')), W + ' the next plain visit shows it');
     ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
     await cx.close();
   }
@@ -409,6 +451,16 @@ const RENDER = async a => {
     z = await say('softer'); ok(z.vol < 1.05, 'softer ' + z.vol);
     z = await say('pause'); ok(z.paused, 'pause'); z = await say('resume'); ok(!z.paused && z.on, 'resume');
     z = await say('stop'); ok(!z.on && /Stopped/.test(z.s), 'she hears stop ' + z.s);
+    /* her mic over a playing sound, with a stand in for the browser's ear */
+    await p.evaluate(() => { window.SpeechRecognition = window.webkitSpeechRecognition = class { start() { setTimeout(() => this.onstart && this.onstart(), 40); } stop() { setTimeout(() => this.onend && this.onend(), 40); } abort() { this.stop(); } }; });
+    await say('play rain'); await p.waitForTimeout(800);
+    const lv = () => p.evaluate(() => +MEDP.duck.gain.value.toFixed(2));
+    ok(await lv() === 1, 'full while her mic is shut');
+    await p.click('#strtalk'); await p.waitForTimeout(450); const low = await lv();
+    ok(await p.evaluate(() => !!(ST_LISTEN || ST_WANT_LISTEN)) && low <= .15, 'well down the moment she listens ' + low);
+    await p.click('#strtalk'); await p.waitForTimeout(2000);
+    ok(await p.evaluate(() => !ST_LISTEN && !ST_WANT_LISTEN && MEDP.on) && await lv() === 1, 'and back after, still playing ' + await lv());
+    await say('stop');
     z = await say('play sleep for twenty minutes'); ok(z.on && z.nm === 'Sleep' && z.len === 20, 'a spoken length is used ' + JSON.stringify(z));
     await p.click('#stcd-audio'); await p.waitForTimeout(500); ok(await p.evaluate(() => !MEDP.on), 'the button stops it');
     z = await say('play my last one'); ok(z.on && z.nm === 'Sleep', 'the last one ' + z.nm);

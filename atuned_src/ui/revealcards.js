@@ -288,6 +288,7 @@ function rvAnswer(c,yes,act){
   if(RUN.open)RUN.storyT=c.entry.t;}}
 /* through to the thing itself, not to the page it lives on */
 function rvTo(m){
+ if(typeof pagePopQuiet==='function')pagePopQuiet();
  if(m.go==='ach'||m.go==='points'){setTab(TAB.ACHIEVE); render(); return;}
  if(m.go==='story'){
   setTab(TAB.REFLECT); render();

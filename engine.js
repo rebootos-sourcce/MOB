@@ -5023,15 +5023,16 @@ var PRACTICE=[
   d:'Concentration training. Hold one image.',
   how:'Hold the image of a flame for ten to fifteen minutes. When it slips, rebuild it. '
    +'This is training, not release.'},
- /* THREE OF THE SIXTY THREE, AS A RITUAL, 26 December. His words: "Those could
-    be moved to the rituals, like things to do to continue refining your
-    avatar's coherence." It writes no question: the press opens the Refine CQ
-    talk on three of the app's own (ui/refine.js). Last in the list, so it is
-    never the practice a seat calls for ahead of one already there. own: it is
-    the person's to add and no seat calls for it (ritFor). */
- {own:1, k:'refine', nm:'Refine CQ, three questions', track:'Somatic', min:3, tier:1,
-  d:'Three of your CQ questions, answered with SeaQ.',
-  how:'Press Answer three here, or open Refine CQ on the Avatar page.'}
+ /* A REFINE QUESTION, AS A STEP, 26 December. His words: "Those could be moved
+    to the rituals, like things to do to continue refining your avatar's
+    coherence." It writes no question: when its turn comes SeaQ asks one of the
+    app's own that has no answer yet (ui/refine.js), and answering it is the
+    step done. With none left it is not offered (ritRefineOpen). Last in the
+    list, so it is never the practice a seat calls for ahead of one already
+    there. own: it is the person's to add and no seat calls for it (ritFor). */
+ {own:1, k:'refine', nm:'Refine CQ', track:'Somatic', min:1, tier:1,
+  d:'One CQ question, answered with SeaQ.',
+  how:'Press Answer on the ritual, or open Refine CQ on the Avatar page.'}
 ];
 var PTRACK={Mind:'#7B97E2',Body:'#68CBA4',Energy:'#AF89D6',Somatic:'#DBBF68'};
 
@@ -7471,7 +7472,7 @@ var SABCARD={
   op:"Safety, Joy",
   n:"Notice the pause between meaning to and starting. Separate the reasonable voice from the discomfort it is steering you around. Choose the first small motion before the argument finishes."},
  "micromanager":{
-  h:"The future feels uncertain. Something may happen, but you cannot quite predict what. That uncertainty can produce anxiety before anything has actually gone wrong. The grip tightens in an attempt to make the outcome predictable: you check, correct, and take over. For a moment, control can feel like safety and the anxiety may ease. Then the room gets smaller: less space for the people around you to move, less room in you to trust without checking first. This is one possible pattern, not an explanation for every act of control. Reflection: When you cannot predict the outcome, what do you reach for first?",
+  h:"The future feels uncertain. Something may happen, but you cannot quite predict what. That uncertainty can produce anxiety before anything has actually gone wrong. The grip tightens in an attempt to make the outcome predictable: you check, correct, and take over. For a moment, control can feel like safety and the anxiety may ease. Then the room gets smaller: less space for the people around you to move, less room in you to trust without checking first. Tightening the grip is one possible pattern, not an explanation for every act of control. Reflection: When you cannot predict the outcome, what do you reach for first?",
   a:"Control isn't the problem. It works. When the fear isn't the one holding the grip, there's a beat of calm before you act, long enough to decide instead of react. Safety becomes available without verifying everything first.",
   op:"Safety, Calm",
   n:"Notice the moment the grip tightens. Separate the real risk from the old fear running it. Choose the next move from there."},
@@ -25073,7 +25074,7 @@ var INS_KNOW='You may know this one. ';
 function insLongClauses(c){
  var F=c&&INS_FEEL[c.nm]; if(!F)return [];
  return [insClause(insSeg('You have a lot of '+insNoun(c.opp)+' now where '+insNoun(c.nm)+' was.',['S.replace.'+c.nm,'CHILD.'+c.nm+'.opp'],'mine'),0),
-  insClause(insPlain('It can run past the point where it helps. ',F.long,['INS_FEEL.'+c.nm+'.long']),0)];}
+  insClause(insPlain('Even a good thing can run past the point where it helps. ',F.long,['INS_FEEL.'+c.nm+'.long']),0)];}
 function insFetMost(){
  return CHILD.map(function(c,j){return {c:c,j:j,v:S.charge[c.nm]||0};}).filter(function(x){return x.v>0;})
   .sort(function(a,b){return (b.v-a.v)||(a.j-b.j);}).map(function(x){return x.c;})[0]||null;}
@@ -26317,15 +26318,20 @@ function medMade(ans,order){
 
 /* ============================================================
    COMPASS ADVENTURES, 27 December. One audio adventure hidden at a level of
-   the Compass, its sound made only for that level. Level 4, Heavy Pockets, is
-   the first and the only one built; the other eight levels hold nothing and
+   the Compass, its sound made only for that level. Level 4, Heavy Pockets, and
+   level 5, Storm Harbor, are built; the other seven levels hold nothing and
    say nothing. Its chord is the level's three feelings (INFERNO_FET) at the
    level's body place, each address on its own register, so it is read off the
    data and never typed. floor is the seat whose tone runs under it, the one
    that carries the two ear beat (639 for level 4).
    ============================================================ */
 var MED_ADV={4:{level:4,nm:'Heavy Pockets',q:'Free Flow',art:'ch:st:FL',seat:0,floor:3,
- clips:['steps_401345','steps_273354','keys_485110','clock_784052']}};
+ clips:['steps_401345','steps_273354','keys_485110','clock_784052']},
+ /* three rains, wind, a bell slowed into a buoy, level water, and gravel under
+    the last steps. The drawing (GAME.md) also wants low waves and the library
+    has none, so none are faked */
+ 5:{level:5,nm:'Storm Harbor',q:'Grounded Fire',art:'ch:st:CH',seat:2,floor:2,
+ clips:['rain_634745','rain_166426','rain_766183','wind_817192','wind_336652','bell_758067','water_726379','steps_401345']}};
 /* found once reached and found for good: the nine are climbed 9 down to 1, so
    a level is reached when the deepest level a person is in now, or has ever
    climbed past, is at or above it. ex is the best expression on record, from
@@ -26351,6 +26357,7 @@ function medChord(level){
 function medAdvPlan(level,len,conf){
  var a=MED_ADV[level], sec=len*60, c=typeof conf==='number'&&isFinite(conf)?clamp(conf,0,1):0;
  var heavy=Math.round(sec*(.4+.2*c)), down=Math.round((sec-heavy)*.55);
+ if(level===5)return medHarborPlan(level,len,sec,heavy,down);
  var mk=function(k,nm,t0,t1,beat,db,y){return {k:k,nm:nm,t0:t0,t1:t1,notes:[a.floor],beat:beat,tempo:[56,56],db:db,music:'thin',y:y};};
  var ch=[mk('heavy','Heavy',0,heavy,[10,8],-7,.92),mk('down','Set down',heavy,heavy+down,[8,7],-8,.5),mk('light','Lighter',heavy+down,sec,[9,10],-9,.14)];
  var r=medRng(400+level), ev=[], t, i=0;
@@ -26365,6 +26372,32 @@ function medAdvPlan(level,len,conf){
  for(t=9;t<heavy;t+=23)put(t,a.clips[2],.76,3,.5,r()<.5?-.85:.85);
  for(t=heavy+5,i=0;t<heavy+down-4;t+=17,i++)put(t,a.clips[2],.6,2,Math.max(.08,.42-.09*i),(i%2?-.6:.6));
  for(t=17;t<heavy;t+=31)put(t,a.clips[3],.62,5,.3,.9);
+ ev.sort(function(x,y){return x.t-y.t;});
+ return {len:len,sec:sec,arc:'rest',places:null,ch:ch,adv:{level:level,chord:medChord(level),events:ev,clips:a.clips}};}
+
+/* STORM HARBOR: rain, thinner rain, level water. The rain is long pieces laid
+   over one another with slow edges, so it is weather and never a run of starts.
+   The buoy keeps its own slow time, and the last half minute is steps on
+   gravel, walking away from the water */
+function medHarborPlan(level,len,sec,heavy,down){
+ var a=MED_ADV[level], mk=function(k,nm,t0,t1,beat,db,y){return {k:k,nm:nm,t0:t0,t1:t1,notes:[a.floor],beat:beat,tempo:[56,56],db:db,music:'thin',y:y};};
+ var ch=[mk('storm','Storm',0,heavy,[10,9],-7,.92),mk('thin','Thinner rain',heavy,heavy+down,[9,8],-8,.5),mk('level','Level water',heavy+down,sec,[8,8],-9,.14)];
+ var r=medRng(400+level), ev=[], t, i;
+ function put(at,clip,rate,dur,gain,x,fade){ev.push({t:Math.round(at*100)/100,clip:clip,rate:rate,dur:dur,gain:Math.round(gain*100)/100,x:x,off:Math.round(r()*200)/10,fade:fade});}
+ var side=[-.6,.6,0], end=heavy+down;
+ /* three rains in the storm, two as it thins, one as the water levels */
+ for(t=0,i=0;t<end+(sec-end)*.5;t+=6,i++){
+  var u=t<heavy?0:Math.min(1,(t-heavy)/down);
+  if(t>=heavy&&i%3===2)continue;
+  if(t>=end&&i%3!==0)continue;
+  put(t,a.clips[i%3],1,16,(.6-.35*u)*(t>=end?.6:1),side[i%3],4);}
+ /* wind in the storm only */
+ for(t=4;t<heavy-12;t+=21)put(t,a.clips[t%2?3:4],.85,9,.55,r()<.5?-.9:.9,3);
+ /* the buoy */
+ for(t=12,i=0;t<sec-35;t+=t<heavy?19:t<end?29:41,i++)put(t,a.clips[5],.6,8,t<heavy?.4:t<end?.28:.18,i%2?.7:-.7,.3);
+ /* the water comes up under the last of the rain and stays */
+ for(t=end-8;t<sec-6;t+=22)put(t,a.clips[6],1,28,.5,0,6);
+ for(t=sec-28,i=0;t<sec-6;t+=2.6,i++)put(t,a.clips[7],.82,2.2,.5-.035*i,(i%2?.3:-.3)+.04*i,0);
  ev.sort(function(x,y){return x.t-y.t;});
  return {len:len,sec:sec,arc:'rest',places:null,ch:ch,adv:{level:level,chord:medChord(level),events:ev,clips:a.clips}};}
 
@@ -40377,7 +40410,7 @@ function srcShiftAsk(t){
  s=(s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim();
  return SRC_SHIFT_ASK.test(s)||SRC_SHIFT_WANT.test(s);}
 var SRC_TO_HER=/^(?: (?:ok|okay|please|just|can you|could you|will you|would you|can we|could we|shall we|lets|let us|let s|i want to|i wanna|i d like to|i would like to|i just want to|i need to|i have to|i just need to|no|nah|yes|yeah|well|so|um|uh|hey|oh|ugh|honestly|actually|look|alright|all right|now|and|but|then|cq|seaq|dude|man|i said|i mean|you can|you should|you need to|we can|we should|thats|that is|that s|im done|i am done|enough|stop|i|we|really|kind of|you know|i think|maybe|first))* $/;
-var SRC_TO_HER_AFTER=/^(?: (?:now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
+var SRC_TO_HER_AFTER=/^(?: (?:anymore|any more|right now|now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
 function srcToHer(raw,nm,at,phrase){
  var s=nm.s, pos=nm.map[at+1], seg=raw.slice(0,pos).split(/[.!?;\n,]/).pop(), before=' '+normMap(seg).s.trim()+' ';
  var rest=raw.slice(pos).split(/[.!?;\n,]/)[0], after=normMap(rest).s.trim();
@@ -57728,7 +57761,7 @@ var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask m
 /* WORDS AIMED AT HER, OR AT THE PEOPLE WHO BUILD HER, ARE NEVER THE STORY, 27 December, the owner's talk: "Why are we
    talking about this? We should be talking about my story." went out as a question with a topic, and an old complaint
    came back as if it were his life. One sentence at a time; words reported of somebody else are a story. */
-var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
+var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b(?! ask(?:ing)? (?:me )?about my\b)|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
 /* she is asked to pick what to talk about */
 var LUC_THREAD=/^(?:(?:please|just|okay|ok|so|well|then|now),? )*(?:ask me (?:a |about a |about )?(?:thread|something|anything|one thing|a thing)|(?:give|pull|pick|throw) me a thread|(?:give|ask) me (?:a )?(?:question )?(?:from (?:my )?(?:record|story)))\b[^?]*\??$/;
 function lucAimedOne(x){

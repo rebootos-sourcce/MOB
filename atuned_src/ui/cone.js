@@ -2479,7 +2479,7 @@ function csWire(){
 function clPress(k){
  /* limbo is circle 1 by name, so its label opens that circle; the pocket opens the quests */
  if(k==='limbo'){csCircle(1); return;}
- if(k==='side'){setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
+ if(k==='side'){if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
  CONE.clSel=k; clRender();
  /* the rail lights the axis the station stands on, the real rail's own row */
  var ax=-1; MIRROR.forEach(function(m,i){if(m.k===k)ax=i;});

@@ -331,9 +331,11 @@ function medAdvVoices(ac,plan,o){
   while(i<ev.length&&ev[i].t<T){var e=ev[i++], b=MED_BUF[e.clip];
    if(!b||o.only==='tone')continue;
    var s=ac.createBufferSource(), v=ac.createGain(), w=o.when(e.t), len=Math.min(e.dur,b.duration/e.rate), x=null;
+   /* a long piece of weather names its own slow edges */
+   var fi=Math.min(e.fade||.08,len/2), fo=Math.min(e.fade||.35,len/2);
    s.buffer=b; s.playbackRate.value=e.rate;
-   v.gain.setValueAtTime(0,w); v.gain.linearRampToValueAtTime(e.gain*MED_LAYER_G,w+.08);
-   v.gain.setValueAtTime(e.gain*MED_LAYER_G,w+len-.35); v.gain.linearRampToValueAtTime(0,w+len);
+   v.gain.setValueAtTime(0,w); v.gain.linearRampToValueAtTime(e.gain*MED_LAYER_G,w+fi);
+   v.gain.setValueAtTime(e.gain*MED_LAYER_G,w+len-fo); v.gain.linearRampToValueAtTime(0,w+len);
    s.connect(v);
    if(o.surround){x=medHrtf(ac); x.positionX.value=2*e.x; x.positionZ.value=-2*Math.sqrt(Math.max(0,1-e.x*e.x));}
    else if(ac.createStereoPanner){x=ac.createStereoPanner(); x.pan.value=e.x;}
@@ -396,7 +398,7 @@ function medBuild(from){
  if(crossing)MEDP.g.stop(MED_CROSS_S);
  MEDP.from=from; MEDP.at=ac.currentTime+.08;
  /* louder and softer are one knob after everything, so nothing in the mix moves */
- if(!MEDP.knob||MEDP.knob.context!==ac){MEDP.knob=ac.createGain(); MEDP.knob.connect(sndOut(ac));}
+ if(!MEDP.knob||MEDP.knob.context!==ac){MEDP.knob=ac.createGain(); MEDP.duck=ac.createGain(); MEDP.knob.connect(MEDP.duck); MEDP.duck.connect(sndOut(ac)); MEDP.low=false;}
  MEDP.knob.gain.value=MEDP.vol||1;
  MEDP.g=medGraph(ac,MEDP.knob,MEDP.plan,{plain:!!MEDP.spec.plain,from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer,id:MEDP.spec.id,rise:crossing?MED_CROSS_S:undefined});
  MEDP.g.pump(from+8);}
@@ -421,12 +423,25 @@ function medStart(spec,len){
  sndLook().then(function(on){if(on)medRebuild();});
  medBuild(0); medLayerLoad();
  MEDP.timer=setInterval(medTick,400); medTick();
+ clearInterval(MEDP.ear); MEDP.ear=setInterval(medDuck,100); medDuck();
  medRemember(spec);
  if(typeof medAudioMark==='function')medAudioMark();
  if(typeof kaTouch==='function')kaTouch();
  return true;}
 /* the person's own seats, heaviest first, read again at every play */
 function medOrderNow(){var r=null; try{r=computeSeen();}catch(e){} return medOrder(r);}
+/* THE ROOM MUST NOT TALK TO HER. While her mic is open the whole sound steps
+   well down, and comes back when it shuts. It is asked ten times a second
+   because the tick below is too slow to be "the moment she starts listening",
+   and it reads the want as well as the fact, so it is down before the
+   recognizer has even started */
+var MED_HEAR=.12;
+function medDuck(){
+ if(!MEDP.duck)return;
+ var low=false; try{low=!!(ST_LISTEN||ST_WANT_LISTEN);}catch(e){}
+ if(low===MEDP.low)return;
+ MEDP.low=low; var p=MEDP.duck.gain, t=MEDP.duck.context.currentTime;
+ p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(low?MED_HEAR:1,t+(low?.15:1.2));}
 function medTick(){
  if(!MEDP.on||MEDP.paused)return;
  var p=medPos();
@@ -449,7 +464,7 @@ function medResume(){
  if(typeof kaTouch==='function')kaTouch();
  if(typeof medPaintControls==='function')medPaintControls();}
 function medStop(quiet){
- clearInterval(MEDP.timer); MEDP.timer=0;
+ clearInterval(MEDP.timer); clearInterval(MEDP.ear); MEDP.timer=0;
  if(MEDP.g)MEDP.g.stop();
  if(MEDP.on&&!quiet){try{speakStop();}catch(e){}}
  MEDP.g=null; MEDP.on=false; MEDP.paused=false; MEDP.pos=0;
