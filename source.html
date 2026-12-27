@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7845 2075e3a4 2026-12-27 21:31"><head><meta charset="utf-8">
+<html lang="en" data-build="v7852 aa81f1ce 2026-12-27 22:04"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -44468,6 +44468,11 @@ function validateProfile(o,ctx){
      &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a))&&(r.w===undefined||day(r.w));}))
    p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; if(r.asked===true)x.asked=true; if(r.w)x.w=r.w; return x;});
   else errs.push('secrets is not a list of what was shown');}
+ /* the pain map (engine/painmap.js): only what a yes kept. Absent is none */
+ if(o.painmap!==undefined){
+  if(Array.isArray(o.painmap)&&o.painmap.length<=400&&o.painmap.every(painSpotOk))
+   p.painmap=o.painmap.map(function(r){var x={id:r.id,t:r.t,reg:r.reg,face:r.face,side:r.side,nm:r.nm,feel:r.feel,said:r.said}; if(r.quiet)x.quiet=true; return x;});
+  else errs.push('painmap is not a list of pain spots');}
  if(o.plan&&typeof o.plan==='object'){
   if(typeof o.plan.tier==='string'){
    if(PLAN_BY[o.plan.tier])p.plan.tier=o.plan.tier;
@@ -72236,6 +72241,7 @@ var JN_TREE={kids:{
  rituals:jnList({id:function(r){return ladderRitKey(r);}, row:jnRitual, sort:jnWhen('t')}),
  /* shown in either place is shown, and an answer in either stands */
  secrets:jnList({id:jnBy('id'), sort:jnWhen('t'), row:function(x,y){return y.a&&!x.a?y:x.a&&!y.a?x:String(y.w||'')>String(x.w||'')?y:x;}}),
+ painmap:jnList({id:jnBy('id'), sort:jnWhen('t'), gone:true}),
  history:jnList({id:jnBy('t'), sort:jnWhen('t'), two:jnSame}),
  timeline:jnList({id:jnBy('w'), at:jnBy('t'), sort:jnBy('w')}),
  intake:{kids:{done:jnSet(), rounds:jnPlaces,
@@ -74486,6 +74492,184 @@ if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{CQ_SIZES:CQ_SIZES,cqCount:cqCount,cqSplitCount:cqSplitCount});}
 
 try{window.__at&&window.__at('engine/cqflow.js');}catch(e){}
+/* ============================================================
+   THE PAIN MAP, 27 December. The owner: "If someone describes their pain to
+   CQ, I want CQ to add that to their pain map." This reads the words and
+   nothing else. It decides whether a turn tells of a pain in the person's
+   own body, where, on which side, and what it feels like. Nothing is kept
+   here: SeaQ asks first, and only a yes writes a spot (ui/painui.js).
+
+   NEVER A GUESS. A part that could be two places ("my back", "my leg") is
+   asked which. A part with two sides and no side said is asked which side.
+   A pain that is sharp, new or an injury is marked quiet: it goes on the map
+   and gets no story reading and no offer. No browser. hostfree.py holds it.
+   ============================================================ */
+var PAINMAP_MAX=200;
+/* [the words a person says, the Body page region, the face, has it two sides, the noun said back] */
+var PM_PARTS=[
+ ['back of (?:my |the )?neck','Back of neck','back',0,'back of your neck'],
+ ['back of (?:my |the )?head','Back of head','back',0,'back of your head'],
+ ['back of (?:my |the )?hands?','Back of hand','back',1,'back of your %s hand'],
+ ['back of (?:my |the )?knees?','Back of knee','back',1,'back of your %s knee'],
+ ['back of (?:my |the )?thighs?','Back of thigh','back',1,'back of your %s thigh'],
+ ['upper back','Upper back','back',0,'upper back'],
+ ['(?:mid|middle)(?: of (?:my |the )?)? ?back','Mid back','back',0,'mid back'],
+ ['(?:low|lower)(?: of (?:my |the )?)? ?back','Low back','back',0,'low back'],
+ ['(?:head|forehead|temples?|skull)','Head','front',0,'head'],
+ ['jaws?','Head','front',0,'jaw'],
+ ['neck','Neck','front',0,'neck'],
+ ['throat','Neck','front',0,'throat'],
+ ['shoulders?','Shoulder','front',1,'%s shoulder'],
+ ['(?:chest|ribs?|rib cage)','Chest','front',0,'chest'],
+ ['(?:stomach|belly|abdomen|gut|solar plexus)','Abdomen','front',0,'belly'],
+ ['upper arms?','Upper arm','front',1,'%s upper arm'],
+ ['(?:forearms?|wrists?)','Forearm','front',1,'%s forearm'],
+ ['(?:hands?|palms?|fingers?|thumbs?)','Palm','front',1,'%s hand'],
+ ['hips?','Hip','front',1,'%s hip'],
+ ['(?:pelvis|sacrum|tail ?bone)','Sacrum','back',0,'pelvis'],
+ ['(?:butt|buttocks?|glutes?)','Buttock','back',1,'%s butt'],
+ ['(?:traps?)','Trap','back',1,'%s trap'],
+ ['(?:hamstrings?)','Back of thigh','back',1,'back of your %s thigh'],
+ ['thighs?','Thigh','front',1,'%s thigh'],
+ ['knees?','Knee','front',1,'%s knee'],
+ ['shins?','Shin','front',1,'%s shin'],
+ ['(?:calf|calves)','Calf','back',1,'%s calf'],
+ ['ankles?','Ankle','front',1,'%s ankle'],
+ ['(?:foot|feet|toes?|arch(?:es)?)','Foot','front',1,'%s foot'],
+ ['heels?','Heel','back',1,'%s heel']];
+/* said this way the part could be two places, so which one is asked */
+var PM_VAGUE={back:'Which part of your back: upper, mid or low?',
+ leg:'Which part of your leg: thigh, knee, shin, ankle or foot?',
+ arm:'Which part of your arm: the upper arm or the forearm?'};
+var PM_VAGUE_RX={back:'back(?! of)',leg:'legs?',arm:'(?:arms?|elbows?)'};
+var PM_FEEL='tight|tightness|sharp|dull|numb|numbness|electric|heavy|stiff|sore|aching|aches|ache|burning|throbbing|tense|tingling|cramping|cramp|pinched';
+var PM_PAIN=new RegExp('\\b(?:'+PM_FEEL+'|hurts?|hurting|pain|painful|headache)\\b');
+/* said of somebody else, turned into a joke, or said to be over */
+var PM_IDIOM=/\bpain in (?:the|my) (?:neck|butt|ass|backside)\b|\bhead over heels\b|\bcold feet\b/;
+var PM_GONE=/\b(?:no longer|not|never|isn't|isnt|doesn't|doesnt|don't|dont|stopped)\b[^.]{0,24}\b(?:hurt|hurts|hurting|pain|sore|tight|ache|aching)\b|\b(?:pain|ache|tightness|soreness)\b[^.]{0,16}\b(?:gone|went away|stopped)\b/;
+var PM_QUIET=/\b(?:suddenly|today|this morning|yesterday|last night|tonight|just (?:now|started)|brand new|new pain|out of nowhere|fell|fall|fallen|twisted|sprain\w*|broke|broken|bruise\w*|injur\w*|accident|crash\w*|pulled (?:a|my)|surgery|operation|swollen|swelling|bleeding|cut)\b/;
+function pmNorm(t){return String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9'.!?;]+/g,' ').replace(/\s+/g,' ').trim();}
+/* the word a person uses for the feeling, or '' for plain pain */
+function pmFeel(c){
+ var m=new RegExp('\\b('+PM_FEEL+')\\b').exec(c); if(!m)return '';
+ var f=m[1];
+ return f==='tightness'?'tight':f==='numbness'?'numb':f==='aches'||f==='ache'?'aching':f==='cramping'||f==='cramp'?'cramping':f;}
+/* MY part, or a pain in the part. "my mom's hip" and "her knee" are not theirs */
+function pmFind(c,rx){
+ if(rx.indexOf('back of')===0)return new RegExp('\\bback of my (?:(left|right) )?'+rx.slice(rx.indexOf(')?')+2)+'\\b').exec(c)
+   ||new RegExp('\\bmy '+rx+'\\b').exec(c);
+ var mine=new RegExp('\\bmy (?:(left|right|both|whole|own|lower|upper) ){0,2}(?:side of my )?'+rx+'\\b').exec(c);
+ if(mine)return mine;
+ var side=new RegExp('\\b(?:(left|right) side of my |both of my )'+rx+'\\b').exec(c);
+ if(side)return side;
+ return new RegExp('\\b(?:hurts?|pain|ache|aching|tight(?:ness)?|sore|numb|stiff|tense|tension|heavy|burning|throbbing)(?: \\w+)? (?:in|on|at) (?:the |my )?(?:(left|right|both) )?'+rx+'\\b').exec(c)
+  ||new RegExp('\\b(?:i have|i\'ve got|i got|i feel|there is|there\'s)(?: a| an| this)?(?: (?:'+PM_FEEL+'|bad|little|weird))? (?:(left|right) )?'+rx+'\\b (?:pain|ache|tightness)').exec(c);}
+function pmSide(c,word){
+ if(/\bboth\b/.test(c)||new RegExp('\\bmy '+word+'s\\b').test(c)&&/^(?:shoulder|hip|hand|knee|shin|ankle|thigh|forearm|trap|heel)$/.test(word)||/\bmy (?:feet|calves)\b/.test(c))return 'both';
+ var m=/\b(left|right)\b(?! (?:now|after|before|away|here|there|when|since|as)\b)/.exec(c);
+ return m?m[1].charAt(0):'';}
+/* one reading off a turn, or null when it tells of no pain of theirs */
+function painRead(text){
+ var parts=pmNorm(text).split(/[.!?;]+/);
+ for(var i=0;i<parts.length;i++){
+  var c=parts[i].trim(); if(!c||!PM_PAIN.test(c)||PM_IDIOM.test(c)||PM_GONE.test(c))continue;
+  var hit=null;
+  for(var j=0;j<PM_PARTS.length&&!hit;j++){var p=PM_PARTS[j];
+   if(pmFind(c,p[0]))hit={row:j,w:p[4]};}
+  var vague='';
+  if(!hit){
+   if(/\bbackache\b/.test(c))vague='back';
+   else if(/\bheadache\b/.test(c)&&/\b(?:i|my)\b/.test(c))hit={row:8};
+   else Object.keys(PM_VAGUE_RX).forEach(function(k){if(!vague&&pmFind(c,PM_VAGUE_RX[k]))vague=k;});}
+  if(!hit&&!vague)continue;
+  var all=pmNorm(text), x={feel:pmFeel(c), said:String(text).replace(/\s+/g,' ').trim().slice(0,PAINMAP_MAX), quiet:false, vague:vague};
+  x.quiet=x.feel==='sharp'||PM_QUIET.test(all);
+  if(hit)pmSpot(x,hit.row,c);
+  else x.side=pmSide(c,'~');
+  return x;}
+ return null;}
+function pmSpot(x,row,c){
+ var p=PM_PARTS[row];
+ x.vague=''; x.row=row; x.reg=p[1]; x.face=p[2];
+ /* a midline part keeps a side only when one was said beside it */
+ var s=pmSide(c,p[4].replace(/.*%s /,''));
+ x.side=s||x.side||'';
+ if(!p[3]&&x.side==='both')x.side='';
+ return x;}
+/* what is still to ask: 'part', 'side' or '' when it can be offered */
+function painNeed(x){return x.vague?'part':(PM_PARTS[x.row][3]&&!x.side)?'side':'';}
+/* "your left hip", as a person would say it back */
+function painName(x){
+ var p=PM_PARTS[x.row], side=x.side==='l'?'left':x.side==='r'?'right':'', nm=p[4];
+ if(p[3]){
+  if(x.side==='both')nm=nm.replace('%s ','').replace(/(hand|knee|thigh|shoulder|forearm|hip|trap|heel|shin|ankle|upper arm)$/,'$1s').replace(/foot$/,'feet').replace(/calf$/,'calves').replace(/butt$/,'butt');
+  else nm=nm.replace('%s',side);}
+ else if(side)return 'the '+side+' side of your '+nm;
+ nm=nm.replace(/\s+/g,' ').trim();
+ return /^back of/.test(nm)?'the '+nm:'your '+nm;}
+function painAskLine(x){
+ var n=painNeed(x);
+ if(n==='part')return PM_VAGUE[x.vague];
+ if(n==='side')return 'Is it your left or right '+PM_PARTS[x.row][4].replace(/.*%s /,'')+'?';
+ return 'Add '+painName(x)+' to your pain map?';}
+/* the answer to the one question, or null when the words are not an answer */
+function painAnswer(x,text){
+ var t=pmNorm(text).replace(/[.!?;]/g,'').trim(); if(!t||t.split(' ').length>8)return null;
+ var y=Object.assign({},x), n=painNeed(x);
+ if(n==='side'){
+  var m=/^(?:it is |it's |its )?(?:my |the )?(left|right|both)(?: one| side| of them)?$/.exec(t)||/^(?:my |the )?(both)\b/.exec(t)||/^(?:my )(left|right)\b/.exec(t);
+  if(!m)return null; y.side=m[1]==='both'?'both':m[1].charAt(0); return y;}
+ if(n==='part'){
+  var lead=x.vague==='back'?/^(?:it is |it's |its )?(?:my |the )?(upper|mid|middle|low|lower)(?: back| one| part)?$/.exec(t):null;
+  var said=lead?(lead[1]+' back'):t.replace(/^(?:it is |it's |its )?(?:my |the )?(?:(left|right) )?/,'');
+  for(var j=0;j<PM_PARTS.length;j++)if(new RegExp('^'+PM_PARTS[j][0]+'$').test(said)){
+   var s=/\b(left|right)\b/.exec(t); if(s)y.side=s[1].charAt(0);
+   return pmSpot(y,j,t);}
+  return null;}
+ return null;}
+/* a spot as the record keeps it, on a yes */
+function painSpot(x,now){
+ var at=new Date(now||Date.now());
+ var o={id:'pm'+at.getTime().toString(36)+Math.random().toString(36).slice(2,6), t:at.toISOString(), reg:x.reg, face:x.face, side:x.side, nm:painName(x), feel:x.feel, said:x.said};
+ if(x.quiet)o.quiet=true;
+ return o;}
+/* the boundary's test for one kept spot */
+function painSpotOk(r){
+ return !!r&&typeof r==='object'&&typeof r.id==='string'&&r.id.length<=40&&typeof r.t==='string'&&!isNaN(Date.parse(r.t))
+  &&PM_PARTS.some(function(p){return p[1]===r.reg;})&&(r.face==='front'||r.face==='back')&&['','l','r','both'].indexOf(r.side)>=0
+  &&typeof r.nm==='string'&&r.nm.length<=80&&typeof r.feel==='string'&&r.feel.length<=20&&typeof r.said==='string'&&r.said.length<=PAINMAP_MAX
+  &&(r.quiet===undefined||r.quiet===true);}
+/* the spots gathered by place, newest told first: a place is a region and a side */
+function painPlaces(list){
+ var by={}, out=[];
+ (list||[]).forEach(function(r){var k=r.face+':'+r.reg+':'+r.side;
+  if(!by[k]){by[k]={key:k, reg:r.reg, face:r.face, side:r.side, nm:r.nm, rows:[]}; out.push(by[k]);}
+  by[k].rows.push(r);});
+ out.forEach(function(p){p.rows.sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);}); p.last=p.rows[0]; p.quiet=!!p.last.quiet;});
+ return out.sort(function(a,b){return Date.parse(b.last.t)-Date.parse(a.last.t);});}
+/* WHAT EACH OKAYED PART IS ABOUT, in the words a talk would use (PARTCHECK).
+   A part with no reading is not here and is never offered on. */
+var PM_ABOUT={
+ 'Head':/\b(?:overthink\w*|over thinking|worr(?:y|ied|ying)|on edge|on watch|on guard|should have said|not saying)\b/,
+ 'Neck':/\b(?:decid\w*|decision|choice|choose|choosing|which way|torn between)\b/,
+ 'Shoulder':/\b(?:confidence|confident|courage|brave|bravery|helpless|proud)\b/,
+ 'Chest':/\b(?:bracing|brace myself|brave|bravery|have to face|dreading)\b/,
+ 'Abdomen':/\b(?:disrespect\w*|respect|self worth|self esteem|not good enough|my power|angry|anger)\b/,
+ 'Palm':/\b(?:compliment|praise|accept (?:it|help)|ask for help|receiv\w*|deserv\w*|worthy)\b/,
+ 'Hip':/\b(?:stuck|move on|moving on|move forward|spinning|going in circles)\b/,
+ 'Sacrum':/\b(?:what i want|never get|express myself|say how i feel|say what i feel)\b/,
+ 'Mid back':/\b(?:failed|failure|failing)\b/,
+ 'Foot':/\b(?:direction|next step|holding me back|stopping me|putting (?:it|this) off|waiting on me)\b/};
+['Thigh','Knee','Shin','Ankle','Calf','Heel','Back of thigh','Back of knee'].forEach(function(k){PM_ABOUT[k]=PM_ABOUT.Foot;});
+PM_ABOUT['Back of head']=PM_ABOUT.Head; PM_ABOUT['Back of hand']=PM_ABOUT.Palm;
+/* the newest kept place whose reading the words touch, or null. A quiet place is never read */
+function painTouch(text,list){
+ var t=pmNorm(text); if(!t)return null;
+ return painPlaces(list).filter(function(p){return !p.quiet&&PM_ABOUT[p.reg]&&PM_ABOUT[p.reg].test(t);})[0]||null;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painRead:painRead, painNeed:painNeed, painName:painName,
+ painAskLine:painAskLine, painAnswer:painAnswer, painSpot:painSpot, painSpotOk:painSpotOk, painPlaces:painPlaces, painTouch:painTouch});
+
+try{window.__at&&window.__at('engine/painmap.js');}catch(e){}
 /* ============================================================
    THE HUB'S EARS, 22 December. The owner's vision, his words: "If I never
    went to any other screen, I could run a release from here, a quick
@@ -139245,7 +139429,8 @@ function hubTake(v){
   offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
   if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
- if(!it){var pair=hubPair(v); if(pair){hubSay(pair); hubCardPaint(); return true;}
+ if(!it){if(hubPainTake(v,armed,live))return true;
+  var pair=hubPair(v); if(pair){hubSay(pair); hubCardPaint(); return true;}
   var co=lucAimed(v)?'':catchOffer(v); if(co)hubSay(co); hubCardPaint(); return !!co;}
  var line='', kind='reading';
  try{
@@ -139376,7 +139561,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&k!=='which'&&k!=='set'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
+ if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&k!=='which'&&k!=='set'&&k!=='painq'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;
@@ -139660,6 +139845,84 @@ if(typeof document!=='undefined'){
   else if(e.key==='Escape'){HUB.typing=false; HUB.focus=false; if(typeof stRender==='function')stRender(); var k=document.getElementById('stkey'); if(k)k.focus();}});}
 
 try{window.__at&&window.__at('ui/hub.js');}catch(e){}
+/* ============================================================
+   THE PAIN MAP, SeaQ's side (engine/painmap.js reads the words). She asks one
+   short thing and keeps nothing until the yes. A worked example is never
+   asked, a story, a safety turn, a hurt and a loss are left to the talk, and a
+   turn over thirty words is a story and not a report.
+
+   THE ONE OFFER. Once a spot is kept, a later turn that touches what that part
+   is about may draw one offer, as a question: a release on what is held there,
+   else a ritual for the opposite act, else the quest page. It spends the same
+   one offer a day the threads do (engine/threads.js), and a sharp, new or
+   injury spot is never offered on.
+   ============================================================ */
+var PAIN_KEEP=400, PAIN_WORDS=30;
+function painList(){return (CURP&&Array.isArray(CURP.painmap))?CURP.painmap:[];}
+/* the addresses standing in a kept place, heaviest first, off the Body page's
+   own regions. The figure is built the first time it is asked for */
+function painRegs(p){
+ var G=bmInit(typeof BM!=='undefined'&&BM.well||null), v=p.face==='back'?1:0;
+ var all=G.reg.filter(function(r){return r.v===v&&r.nm===p.reg;});
+ var one=(p.side==='l'||p.side==='r')?all.filter(function(r){return r.side===p.side;}):[];
+ return one.length?one:all;}
+function painHeld(p){
+ var regs=painRegs(p); if(!regs.length)return [];
+ return bmRegIds(regs).filter(function(i){var n=BY[i];return n&&n.cf&&n.sq>=1;}).slice(0,3);}
+function painQuietTalk(v){return (typeof cqgHurt==='function'&&cqgHurt(v))||(typeof cqgLoss==='function'&&cqgLoss(v));}
+function hubPainAsk(x,heard){
+ var need=painNeed(x), line=painAskLine(x);
+ HUB.armed={at:Date.now(),kind:need?'painq':'painadd',pid:CURP.id,pain:x,heard:String(heard).trim(),nocard:!!need};
+ hubSay(line,'reading'); hubCardPaint();}
+/* true when the turn was about their pain map and has been answered */
+function hubPainTake(v,armed,live){
+ if(!CURP||showOnly()||hubBusy()||srcSafe(v))return false;
+ var k=live&&armed?armed.kind:'';
+ if(k==='painq'){
+  if(HUB_NO.test(hubNorm(v))){hubSay('Okay. Nothing saved.','reading'); hubCardPaint(); return true;}
+  var a=painAnswer(armed.pain,v); if(!a)return false;
+  hubPainAsk(a,armed.heard); return true;}
+ if(live||String(v).trim().split(/\s+/).length>PAIN_WORDS||painQuietTalk(v))return false;
+ var x=painRead(v); if(x){hubPainAsk(x,v); return true;}
+ return painOffer(v);}
+function painOffer(v){
+ var p=painTouch(v,painList()); if(!p)return false;
+ var now=Date.now(); if(thrDaySpent(CURP.id,now,srcThrOff()))return false;
+ var ids=painHeld(p), cf=ids.length?'':tqFeel(v), act=cf?actOfChild(cf):null, line, arm;
+ if(ids.length){
+  line='This could be part of '+p.nm+'. Do you want a short release there?';
+  arm={kind:'ask',net:{name:'pain-release',intent:'qr',arg:''},ids:ids};}
+ else if(act){
+  line='One act for this: '+act.t+' This could be part of '+p.nm+'. Do you want a ritual for it?';
+  arm={kind:'painrit'};}
+ else{
+  line='This could be part of '+p.nm+'. Do you want to see your quests?';
+  arm={kind:'ask',net:{name:'pain-quest',intent:'questshow',arg:''}};}
+ if(typeof srcLineOk==='function'&&!srcLineOk(line,{kind:'reading'}))return false;
+ if(!thrOffered(CURP.id,now,true,srcThrOff()).ok)return false;
+ HUB.armed=Object.assign({at:now,pid:CURP.id,heard:String(v).trim()},arm);
+ hubSay(line,'reading'); hubCardPaint(); return true;}
+/* the yes: the one write. A refused save puts the list back and says so */
+function painKeep(x){
+ if(!CURP||showOnly())return false;
+ var was=CURP.painmap;
+ CURP.painmap=painList().concat([painSpot(x,Date.now())]).slice(-PAIN_KEEP);
+ if(pSave()!==true){if(was===undefined)delete CURP.painmap; else CURP.painmap=was; return false;}
+ painPaint(); return true;}
+function painDrop(ids){
+ if(!CURP||showOnly())return false;
+ var was=CURP.painmap;
+ CURP.painmap=painList().filter(function(r){return ids.indexOf(r.id)<0;});
+ if(pSave()!==true){CURP.painmap=was; return false;}
+ painPaint(); return true;}
+function painPaint(){if(typeof BM!=="undefined"){BM.stillKey="";BM.dirty=true;}}
+cqPlug({id:'painmap',job:{
+ painadd:{run:function(a){HUB.did=painKeep(a.pain); return HUB.did?'Added to your pain map.':'That didn\'t save. Nothing changed.';},
+  staged:function(){return true;}, no:'Okay. Nothing saved.'},
+ painq:{staged:function(){return true;}},
+ painrit:{run:function(){hubSetPut({}); return hubSetNext({},'');}, staged:function(){return true;}, no:'Okay. Nothing changed.'}}});
+
+try{window.__at&&window.__at('ui/painui.js');}catch(e){}
 /* ============================================================
    CQ ASKS WHAT TO CALL THEM, ONCE. engine/cqname.js has the ruling and reads
    the answer. The question is the opener the first time there is no name, so
@@ -172273,9 +172536,11 @@ var PP_PAGES={
   alt:{q:'Did it today?',picks:[
   ['Today','It is on. Do the thing in your day.','check',function(){return ppPoint(ppEl('.qst-c [data-qact="did"]')||ppEl('.qst-c .qst-k'));}]]}},
  quickpg:{nm:'Quick',why:'Some thoughts follow you from room to room like a hungry cat. Bring that one here. Name it, give it a few minutes, and loosen its grip.',
-  q:'How many minutes?',picks:[2,4,6,10].map(function(n,i){
-   return [n+' min','Type what is bothering you.','m'+i,function(){
-    return ppPress(ppEl('#qpg-stops button',String(n)))&&ppPoint(ppEl('#qpg-text'));}]; })},
+  /* the lengths are the Quick page's own (REL_DOSES read by qpgMin), asked when the card opens since the pace
+     can change; a card holds four answers, so ppDoses picks four of them */
+  q:'How many minutes?',get picks(){ return ppDoses().map(function(d,i){
+   return [qpgMin(d)+' min','Type what is bothering you.','m'+i,function(){
+    return ppPress(ppEl('#qpg-stops [data-total="'+d+'"]'))&&ppPoint(ppEl('#qpg-text'));}]; }); }},
  field:{nm:'Field',why:'Ever had the same argument with three different people? Something under it is running the show. See what feeds it, and you can stop chasing fights.',
   q:'Where do you want to look?',picks:[
   ['Life themes','The outer ring, like duty and power.','outer',function(){return ppWheelOpen('dom');}],
@@ -172369,6 +172634,8 @@ function ppBankAsk(el,say){
  if(!q)return;
  q.call(navigator.permissions,{name:'microphone'}).then(function(st){
   if(st&&st.state==='denied')el.textContent=(say||ppBankSay)(false);},function(){});}
+/* the three shortest release lengths and the longest */
+function ppDoses(){return REL_DOSES.slice(0,3).concat(REL_DOSES[REL_DOSES.length-1]);}
 /* guideKey() to entry. Story and the Journal are two entries now; the Journal
    and Imprints are one page to the owner and take one. The Avatar's faces are
    one page */
@@ -172472,7 +172739,7 @@ function ppArtSvg(page){
   o+=P('M91 100l7 7 13-14'); }
  else if(page==='quickpg'){
   o+=P('M106 66L82 106h18l-6 30 26-42h-19z')+C(100,100,76,' class="ppa-soft"');
-  [2,4,6,10].forEach(function(m,k){ a(k,arc(56+k*7,0,m*34)); }); }
+  ppDoses().forEach(function(d,k){ a(k,arc(56+k*7,0,Math.round(d/REL_DOSES[REL_DOSES.length-1]*340))); }); }
  else if(page==='field'){
   var k; var s='';
   for(k=0;k<10;k++)s+=arc(78,k*36+3,k*36+33); a(0,s);
@@ -185574,5 +185841,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014867731"></div>
+<div id="eof" hidden data-len="014885225"></div>
 </body></html>
