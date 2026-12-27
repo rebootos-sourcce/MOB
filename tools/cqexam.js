@@ -718,11 +718,12 @@ const TALKS = {
     out.ask_opens_the_full_release = [/^That's .*anger.*\. Open the full release\?$/.test(f1) && !f0 && f.open && f.phase === 'welcome' && f.quick === null && !f.log && /^It's open/.test(f2) && p.sent.length === n && !p.errs.length, J([f1, f0, f2, f, p.errs])];
     await p.cx.close(); return out;
   },
+  /* 27 December: a reply names its subject, so the piece they told may stand before the question */
   /* the server away: a loss, a hurt or a verdict got "Ugh." and "Wow, okay." until 25 December */
   async away(B, port, log) {
     if (REAL) return {};
     const p = await open(B, port, { down: true }), bad = [];
-    const WANT = [['My dad died in March.', /^I.m sorry\. What was he like\?$/], ['He hit me.', /^I.m sorry\. What happened\?$/], ['I hate myself.', /^What happened today\?$/], ['They laughed at me at lunch.', /^I.m sorry\. What happened next\?$/]];
+    const WANT = [['My dad died in March.', /^I.m sorry\. What was he like\?$/], ['He hit me.', /^I.m sorry\.(?: He hit you\.)? What happened\?$/], ['I hate myself.', /^What happened today\?$/], ['They laughed at me at lunch.', /^I.m sorry\.(?: They laughed at you at lunch\.)? What happened next\?$/]];
     for (const [t, re] of WANT) { await p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
       const x = await say(p, t); log.push(x); if (!re.test(x.reply)) bad.push(t + ' got ' + x.reply);
       const y = await say(p, 'I never said a word about it.'); log.push(y); if (/^(?:Ugh|Wow|Oof)/.test(y.reply)) bad.push('then got ' + y.reply); }
@@ -733,7 +734,7 @@ const TALKS = {
     if (REAL) return {};
     const p = await open(B, port, { reply: t => /sister/.test(t) ? 'Maybe she was busy, but you noticed. When did it start?' : 'You never got to call him back. What do you wish you’d said?' }), bad = [];
     await p.evaluate(() => talkLogSet(true));
-    const x = await say(p, 'My sister never calls me back.'); log.push(x); if (x.reply !== 'When did it start?') bad.push('got ' + x.reply);
+    const x = await say(p, 'My sister never calls me back.'); log.push(x); if (!/^(?:[A-Z][a-z ,]{0,10}\. )?When did it start\?$/.test(x.reply)) bad.push('got ' + x.reply); /* 26 December: a few words may stand before a bare question */
     const t = await p.evaluate(() => talkLogText(talkLogLast())); if (!/The model wrote: .Maybe she was busy/.test(t) || !/Cut: .Maybe she was busy, but you noticed\.., by cqgHold, guesses at somebody else/.test(t)) bad.push('the log: ' + t.slice(-500));
     const y = await say(p, 'My dad died and I never called him back.'); log.push(y); if (!/^You never got to call him back\. What do you wish/.test(y.reply)) bad.push('got ' + y.reply);
     await p.cx.close(); return { a_bad_sentence_goes_and_the_rest_stays: [!bad.length && !p.errs.length, bad.concat(p.errs).join(' | ')] };
