@@ -13,6 +13,7 @@
    TOLD     a flat or refused microphone, and sound with no words, are said
             aloud and in one short line
    REFUSED  the server answers 429 or 503: he is told aloud and by the mark
+   REFINE   Refine CQ hears a number by the same ears
    SAFARI   no second listener: eight seconds with no word hands listening to us
 
    WHAT THIS PROVES AND WHAT IT DOES NOT. The recogniser, the microphone and the
@@ -50,7 +51,8 @@ const PAGE = o => {
     _end() { if (!this.on) return; this.on = false; setTimeout(() => this.onend && this.onend(), 5); }
     stop() { this._end(); } abort() { if (this.on && this.onerror) this.onerror({ error: 'aborted' }); this._end(); } }
   SR.prototype.onaudiostart = null;
-  w.SpeechRecognition = w.webkitSpeechRecognition = SR;
+  if (!o.none) w.SpeechRecognition = w.webkitSpeechRecognition = SR;
+  else { delete w.SpeechRecognition; delete w.webkitSpeechRecognition; Object.defineProperty(w, 'webkitSpeechRecognition', { value: undefined }); Object.defineProperty(w, 'SpeechRecognition', { value: undefined }); }
   w.__hear = t => { const r = w.__made[w.__made.length - 1]; if (!r || !r.on) return false; const x = { 0: { transcript: t }, isFinal: true, length: 1 }; r.results.push(x);
     r.onresult({ resultIndex: r.results.length - 1, results: Object.assign({ length: r.results.length }, r.results) }); return true; };
   Object.defineProperty(navigator, 'userAgentData', { configurable: true, value: o.chrome ? { mobile: false, platform: 'macOS' } : undefined });
@@ -174,6 +176,24 @@ const told = p => p.evaluate(() => (document.getElementById('stcant') || {}).tex
     await talk(p); await p.waitForFunction(() => document.getElementById('stcant'), null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(2500);
     const line = await told(p);
     ok(/can.t make out your words/.test(line) && await p.evaluate(l => __said.indexOf(l) >= 0, line), name + ': he is told aloud, and the mark stays: ' + JSON.stringify(line)); await p.cx.close();
+  }
+  g('REFINE · the same ears on Refine CQ');
+  const refine = async o => {
+    const p = await open(browser, o); await quiet(p);
+    await p.evaluate(() => { stMic(); srcVoiceStop(); loadP(0); setTab(TAB.INTAKE); AV.sub = 'becoming'; AV.face = 'story'; renderAvatar(); });
+    await p.waitForTimeout(400); await p.evaluate(() => document.querySelector('#avrail [data-avtile="questions"]').click()); await p.waitForTimeout(800);
+    await p.click('#avcq [data-rq="mic"]'); return p; };
+  const answers = p => p.evaluate(() => Object.values((CURP.intake || {}).answers || {}).filter(x => x != null).map(Math.round));
+  for (const [name, o] of [['a recogniser that brings nothing', { text: 'seven' }], ['no recogniser', { text: 'seven', none: true }]]) {
+    const p = await refine(o); await quiet(p); const was = (await answers(p)).length; await talk(p, 700);
+    await p.waitForFunction(n => Object.values((CURP.intake || {}).answers || {}).filter(x => x != null).length > n, was, { timeout: 7000 }).catch(() => {});
+    const now = await answers(p); ok(now.length === was + 1 && now.indexOf(7) >= 0, name + ': a number said aloud is written: ' + was + ' to ' + now.length);
+    ok(!p.errs.length, name + ': no page error ' + JSON.stringify(p.errs)); await p.cx.close();
+  }
+  {
+    const p = await refine({ hearNo: 503 }); await quiet(p); await talk(p, 700);
+    await p.waitForFunction(() => /make out your words/.test((document.querySelector('#avcq .rq-say') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(800);
+    ok(await p.evaluate(() => /make out your words/.test(document.querySelector('#avcq .rq-say').textContent) && __said.some(x => /make out your words/.test(x))), 'the server refuses: said aloud and on the line under the question'); await p.cx.close();
   }
   g('SAFARI · one listener at a time');
   {
