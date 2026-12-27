@@ -1187,7 +1187,7 @@ require('./net.js').guardBrowser(browser);
        /* 22 December: a question is spoken in the peer style like every other reply (srcPeerVoiceStyle, ui/storyui.js:
           peer_question was the old warm style, and a question in a different voice from the sentence before it is the
           seam the owner heard), so the expectation is peer, not peer_question */
-       [{key:'ask|heart|why',q:question},question,{},'peer'],
+       [{key:'ask|heart|why',q:question},question,{},'peer_question'],
        [{key:'act|ask',q:'You can change your mind.'},'You can change your mind.',{},'peer_brief'],
        [{key:'say|',q:'You came home early and cooked lunch.'},'You came home early and cooked lunch.',{},'peer'],
        [null,q,{},'frame'],[{key:'say|',q},q,{force:true},'frame'],

@@ -9960,11 +9960,12 @@ function srcPeerVoiceStyle(ticket,text,o){
  o=o||{};
  if(o.welcome&&o.rest&&!o.force&&!o.historyGrant)return 'peer_brief';
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
- /* A question reply is spoken in the peer style like every other reply,
-    22 December: peer_question was the old warm style, and a spoken question
-    in a different voice from the sentence before it is the robotic seam the
-    owner heard. */
- if(/^ask\|/.test(ticket.key||'')&&/\?$/.test(text))return 'peer';
+ /* FOUR DELIVERIES, 27 December, the owner said yes to the lifelike voice: the server now says each its own way, all
+    one friend. Something heavy from them is answered slower and softer; a line that asks, as a question; OVERRIDES the
+    22 December "a question is spoken like every other reply", when the question style was a different voice */
+ var said=srcLatestUserTurn();
+ if(said&&cqgSore(said.t))return 'peer_reflect';
+ if(/\?["\u201d]?\s*$/.test(text))return 'peer_question';
  var mark=String(ticket.sp||'');
  // Composed, vetted multi-clause replies carry a different exact marker.
  // Select delivery from that reply alone, never from an inferred feeling.
