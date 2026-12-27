@@ -1,5 +1,6 @@
 {
   "about": [
+    "pressfeel 32 to 34, 27 December: an example clip stands alone, centered and full size, at 1440 and 390. Read off a green local run.",
     "pressfeel 26 to 32, 27 December: the quiz circle holds one place on every question, clip and the ending at 1440 and 390. Red on the quiz before. Read off a green local run.",
     "New 27 December: pressfeel 26, tests/pressfeel.js, a press answers on every kind of button and a redraw is not an arrival (owner, ease in and ease out). Red 13 on the build before. Read off a green local run.",
     "New 27 December: meditation 176, tests/meditation.js, Meditative journeys under Play (owner). Read off a green local run; trunk has no such page.",
@@ -527,7 +528,7 @@
     "unpack": 822,
     "layer-observatory": 50,
     "meter": 89,
-    "pressfeel": 32,
+    "pressfeel": 34,
     "recordlink": 75,
     "srcthread": 40,
     "valuefelt": 7,
