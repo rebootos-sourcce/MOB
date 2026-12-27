@@ -149,12 +149,15 @@ var CBOARD=(function(){
  function person(){
   var r=computeSeen(),unread=!!r.unread,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100),ex=unread?100:r.EX;
   var here=unread?null:circleAt(ex),depth=here?here.c:null;
+  /* the best expression this record has shown, now or in a history row: an
+     adventure found stays found when the reading drops */
+  var best=unread?NaN:((CURP&&CURP.history)||[]).reduce(function(m,h){return typeof h.ex==='number'&&h.ex>m?h.ex:m;},ex);
   var held=csHeld(r);
   var walk=T0.slice().sort(function(a,b){return a.at-b.at||a.i-b.i;});
   var R=buildRoad();R.T=track(R.raw,R.raw.map(function(p){return [p[0],p[1]];}));var T=R.T,L0=R.loops[0],n0=(L0.s1-L0.s0)/9;
   var circles=[];for(var i=0;i<9;i++){var c=9-i,a=L0.s0+i*n0,b=a+n0,m=a+n0/2,q=T.at(m);
    circles.push({c:c,s0:a,s1:b,m:m,x:q.x,y:q.y,col:ramp(c),held:held[c]!==undefined,conf:held[c]||0,
-    here:depth===c,behind:!unread&&(depth===null||c>depth),list:[]});}
+    here:depth===c,behind:!unread&&(depth===null||c>depth),list:[],found:!!MED_ADV[c]&&medFound(c,best)});}
   circles.forEach(function(c){c.x0=c.x;c.y0=c.y;c.id='c'+c.c;c.mass=c.held?cl(c.conf,0,1):0;c.massNow=c.mass;});
   var slots=[];[12,9].forEach(function(n,k){var lp=R.loops[k+1],len=lp.s1-lp.s0;for(var j=0;j<n;j++){var f=k===0?.074+j*.079:(j+.5)/n,s=lp.s0+f*len,q=T.at(s);slots.push({s:s,x:q.x,y:q.y,k:k});}});
   var sts=walk.map(function(s,i){var sl=slots[i],p=compassPoleOf(s.k)||{};var t=csTies(p.dn);
@@ -335,6 +338,24 @@ var CBOARD=(function(){
     for(var q=0;q<3;q++){var an=q*TAU/3+(still?.3:t*TAU/26+c.c),fl=still?1:.8+.2*Math.sin(t*TAU/2.8+q*2.1+c.c);ring(x,y,R+6.5*k,3.6,A(EMBER,fl),an,an+1.55);}}
    if(tied(c.c))marker(x,y,R+12*k,t);
    var rel=releaseAt[c.c];if(rel!==undefined&&!still){var v=(t-rel)/1.2;if(v>0&&v<1){var an2=-Math.PI/2;ring(x,y,R+6.5*k,2.6,A(EMBER,1-v),an2+v*3,an2+v*3+(1-v)*TAU);ring(x,y,R+8+34*EOUT(v),2*(1-v)+.3,A([255,226,210],.8*(1-v)));}}});}
+ /* THE NINE SMALL RINGS, one beside each level, toward the middle of the
+    board. Empty and silent until that level's adventure is found, then filled
+    with its picture. No lock, no count, no price. */
+ function ringAt(c){var dx=CX-c.x,dy=CY-c.y,d=Math.hypot(dx,dy)||1,o=(21+22)*KS();return {x:c.x+dx/d*o,y:c.y+dy/d*o};}
+ var ADVPIC={};
+ function advPic(level){
+  var id=MED_ADV[level].art,c=ADVPIC[id];
+  if(!c){c=ADVPIC[id]=document.createElement('canvas');c.width=300;c.height=105;BADGEART.still(id,c);}
+  return c;}
+ function advRings(){
+  var k=KS();
+  P.circles.forEach(function(c){
+   var p=ringAt(c),R=(c.found?15:8)*k;
+   disc(p.x,p.y,R+2,'#090D10');
+   if(c.found){var pic=advPic(c.c),s=2*R/pic.height;
+    g.save();g.beginPath();g.arc(p.x,p.y,R,0,TAU);g.clip();g.drawImage(pic,p.x-pic.width*s/2,p.y-R,pic.width*s,2*R);g.restore();
+    ring(p.x,p.y,R,2,'rgba(98,226,176,.95)');}
+   else ring(p.x,p.y,R,1.3,A(seatLight(c.col,.4),.6));});}
  function tied(c){if(selC)return selC===c;if(hoverC===c)return true;var id=hoverI>=0?hoverI:selI;var s=P.sts.filter(function(z){return z.i===id;})[0];return !!(s&&s.ties.indexOf(c)>=0);}
  /* the one "this is chosen" sign, for a station and for the circles tied to it */
  function marker(x,y,r,t){var sa=EOUT((t-selT)/.28);ring(x,y,r-3,1.3,'rgba(246,242,234,'+(.85*sa)+')');
@@ -464,7 +485,7 @@ var CBOARD=(function(){
    if(Math.hypot(px-CX,py-CY)<HR+22)n+=20;
    if(n<bn){bn=n;best={x:px,y:py,w:w,h:h};}});USED.push(best);return best;}
  function words(t,youS,a){
-  USED=[];P.sts.forEach(function(s){USED.push({x:s.x,y:s.y,w:36*KS(),h:36*KS()});});P.circles.forEach(function(c){USED.push({x:c.x,y:c.y,w:56*KS(),h:56*KS()});});
+  USED=[];P.sts.forEach(function(s){USED.push({x:s.x,y:s.y,w:36*KS(),h:36*KS()});});P.circles.forEach(function(c){USED.push({x:c.x,y:c.y,w:56*KS(),h:56*KS()});var p=ringAt(c);USED.push({x:p.x,y:p.y,w:32*KS(),h:32*KS()});});
   var q=P.R.T.at(youS);USED.push({x:q.x,y:q.y,w:44,h:44});var wo=P.R.T.at(P.R.x1);USED.push({x:wo.x,y:wo.y,w:60,h:48});
   var side=Math.abs(q.x-CX)>LOOP[0].dx-20,pref=P.depth!==null?(side?[[(q.x<CX?64:-64),0]]:[[0,q.y<CY?38:-38]]):q.y>H-M-130?[[0,40],[-74,0]]:null;
   /* the side quest's mark is claimed before You is placed, or the longer words lie over it */
@@ -552,6 +573,7 @@ var CBOARD=(function(){
   if(wa>0)limbo(t,wa);
   stations(t,trailTo,intro?it:undefined);
   wells(t,trailTo,intro?it:undefined);
+  advRings();
   arrival(t);
   housing(t,intro?it:undefined);
   deliveries(t);
@@ -594,6 +616,7 @@ var CBOARD=(function(){
    b.onpointerenter=b.onfocus=function(){hoverI=s.i;poke();};b.onpointerleave=b.onblur=function(){if(hoverI===s.i)hoverI=-1;poke();};});
   P.circles.forEach(function(c){var b=mkBtn('c'+c.c,'data-circ',c.c);
    b.onpointerenter=b.onfocus=function(){hoverC=c.c;poke();};b.onpointerleave=b.onblur=function(){if(hoverC===c.c)hoverC=0;poke();};});
+  Object.keys(MED_ADV).forEach(function(k){mkBtn('a'+k,'data-adv',k);});
   [['limbo'],['side']].forEach(function(k){k=k[0];var b=mkBtn(k,'data-cl',k);
    b.onpointerenter=b.onfocus=function(){hoverL=k;poke();};b.onpointerleave=b.onblur=function(){if(hoverL===k)hoverL='';poke();};});
   mkBtn('src','data-cl','src');}
@@ -607,6 +630,8 @@ var CBOARD=(function(){
    var st=(c.behind?'Behind you.':c.here?'You are in this one.':'Ahead.')+(c.held?' Still held.':'');
    setA(b,'aria-label','Circle '+c.c+'. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
    setA(b,'aria-pressed',selC===c.c?'true':'false');});
+  P.circles.forEach(function(c){var b=btns['a'+c.c]; if(!b)return; var nm=MED_ADV[c.c].nm;
+   b.hidden=!c.found;setA(b,'data-conf',c.conf);setA(b,'aria-label',nm);setA(b,'data-tip-k',nm);setA(b,'data-tip',unpackOf('med '+nm.toLowerCase()));});
   setA(btns.limbo,'aria-label','Limbo, 40 to 60');setA(btns.limbo,'data-tip-k','Limbo');
   setA(btns.limbo,'data-tip','From 40 to 60. You climb, slip back and climb again.');
   setA(btns.side,'aria-label',sideMine()?'Side quest. One is yours now.':'Side quest');setA(btns.side,'data-tip-k','Side quest');
@@ -618,7 +643,7 @@ var CBOARD=(function(){
   if(b._k===k)return;b._k=k;b.style.left=l+'px';b.style.top=t+'px';b.style.width=b.style.height=d+'px';}
  function placeHits(){if(!btns.src)return;var k=KS();
   P.sts.forEach(function(s){put(btns['s'+s.i],s.x,s.y,17*k);});
-  P.circles.forEach(function(c){put(btns['c'+c.c],c.x,c.y,21*k);});
+  P.circles.forEach(function(c){put(btns['c'+c.c],c.x,c.y,21*k);var a=btns['a'+c.c];if(a){var p=ringAt(c);put(a,p.x,p.y,15*k);}});
   if(LB){put(btns.limbo,(LB.lab||LB.at)[0],(LB.lab||LB.at)[1],14);btns.side.hidden=!LB.side;put(btns.side,LB.E[0],LB.E[1],17*k);}
   put(btns.src,CX,CY,FR);}
 
