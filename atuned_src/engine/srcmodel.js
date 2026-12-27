@@ -577,7 +577,8 @@ function srcPersonBrief(o,who,skip){
  /* THE OPEN THREAD, 22 December (engine/threads.js): one phrase, the one the
     next offer would name, cut with the same strip as the rest. It sits ahead
     of the stack, the week and the topic, so the cut takes those first. */
- var th=cl(o.thread,60); if(th)P.thread={w:[th],t:'Open thread: '+th+'.'};
+ /* 27 December: with its pieces, depth and agreed links where the page has them (thrBriefLine) */
+ var th=cl(o.thread,60), tl=th?cl(o.threadLine,THR_LINE_MAX):''; if(th)P.thread={w:[th],t:tl||'Open thread: '+th+'.'};
  /* WHAT THEY ASKED CQ TO REMEMBER, 25 December (memBrief, engine/memory.js): only
     what today's words name, three at the most, each kept on their own yes */
  var mm=(Array.isArray(o.memory)?o.memory:[]).slice(0,3).map(function(x){return {w:x.w||[],t:cl(x.t,120)};}).filter(function(x){return x.t;});
