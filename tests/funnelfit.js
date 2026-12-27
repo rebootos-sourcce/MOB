@@ -49,11 +49,11 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
 
     await p.goto(url('atuned-quiz.html'), { waitUntil: 'load' }); await p.waitForTimeout(900);
     const q = await p.evaluate(() => {
-      const a = document.querySelector('#intro .wm').getBoundingClientRect(), b = document.querySelector('#intro .intro-head');
+      const a = document.querySelector('#qz3 .intro-top .wm').getBoundingClientRect(), b = document.querySelector('#qz3-openline');
       const g = document.createRange(); g.selectNodeContents(b); const t = g.getBoundingClientRect();
       return { hit: a.left < t.right && t.left < a.right && a.top < t.bottom && t.top < a.bottom, wm: Math.round(a.bottom), head: Math.round(t.top) };
     });
-    ok(!q.hit, 'the quiz: "Before you start" is clear of the wordmark (wordmark ends ' + q.wm + ', title starts ' + q.head + ')');
+    ok(!q.hit, 'the quiz: the first line is clear of the wordmark (wordmark ends ' + q.wm + ', title starts ' + q.head + ')');
 
     for (const f of ['privacy.html', 'terms.html', 'consumer-health-data.html']) {
       await p.goto(url(f), { waitUntil: 'load' });

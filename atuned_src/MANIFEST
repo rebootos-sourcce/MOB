@@ -62,6 +62,7 @@ engine/trace.js
 engine/tracesummary.js
 engine/traceedit.js
 engine/insight.js
+engine/meditation.js
 engine/schema.js
 engine/journey.js
 engine/relhit.js
@@ -171,6 +172,9 @@ ui/sound.js
 ui/instrument.js
 ui/insharm.js
 ui/keepalive.js
+ui/medsound.js
+ui/medatt.js
+ui/meditation.js
 ui/uni.js
 ui/srcface.js
 ui/unicloud.js

@@ -48,9 +48,9 @@
    server heard others (earsEarly). OFF: every second ask is a paid model call,
    and turning it on is the owner's to say, 25 December. */
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
- gap:1100,dumb:8000,flat:8000};
+ gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
- deaf:false,ever:false,cant:'',n:null,direct:false,told:{}};
+ deaf:false,ever:false,lost:false,cant:'',n:null,direct:false,told:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -104,7 +104,10 @@ function earsSend(R,end){
   return authHear(b,ms,ctl.signal,EARS.give).then(function(r){
    /* a server without the route, or with the ears off, or a day spent, is
       not asked again this visit */
-   if(!r.ok&&[403,404,429,503].indexOf(r.status)>=0){ST_EARS.cap=false; earsWhy('off');}
+   if(!r.ok&&[403,404,429,503].indexOf(r.status)>=0){ST_EARS.cap=false; earsWhy('off');
+    /* and where the browser brought no words either, he is told. Here, because a clip
+       sent ahead of the turn's end is refused before the turn ever ends */
+    if(ST_EARS.deaf||!ST_EARS.ever)earsLost();}
    var w=r.ok&&r.body&&Array.isArray(r.body.words)?r.body.words:[], c=null;
    w.forEach(function(x){if(x&&typeof x.c==='number')c=c===null?x.c:Math.min(c,x.c);});
    return {ok:!!(r.ok&&r.body&&typeof r.body.text==='string'),text:r.ok&&r.body?String(r.body.text||'').trim():'',conf:c};});
@@ -228,6 +231,7 @@ function earsLand(text,conf){
 /* started by a press of Talk, and ends itself when Talk ends */
 function earsListen(){
  earsTold();
+ if(ST_EARS.lost&&ST_EARS.cap===false&&!ST_EARS.ever)earsTell(EARS_DOWN);
  ST_EARS.n={rec:0,at:performance.now(),open:0,quiet:0,peak:0,empty:0,tried:false,first:0,last:0,over:false};
  if(!earsCan())return;
  if(ST_EARS.cap===null)earsAsk();
@@ -251,11 +255,14 @@ function earsTell(msg){
  var d=document.getElementById('stcant'), b=document.getElementById('strtalk');
  ST_EARS.cant=msg; if(d)d.remove(); if(b)b.insertAdjacentHTML('afterend',earsMark());
  if(!ST_EARS.told[msg]){ST_EARS.told[msg]=1; status(msg); if(!srcVoiceWhyNot())stSrcSpeak(msg,{rest:true,kind:'reading'});}}
+/* neither the browser nor the server made words of him. Said again on the next press while that stands */
+function earsLost(){ ST_EARS.lost=true; earsTell(EARS_DOWN);}
 /* Safari gives a button no focus on a click, and focus is what opens the sentence */
 if(typeof document!=='undefined')document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('#stcant'); if(b)b.focus();});
 function earsTold(){ ST_EARS.cant=''; var d=typeof document!=='undefined'&&document.getElementById('stcant'); if(d)d.remove();}
 var EARS_FLAT='I can\u2019t hear your microphone. Check it is on, or type.';
 var EARS_NOWORDS='I hear sound but no words. Come closer, or type.';
+var EARS_DOWN='I can\u2019t make out your words right now. Type instead.';
 var EARS_OFF='I can\u2019t turn your microphone on. Allow it, or type.';
 /* every word of it is in her line: it is her own voice coming back */
 function earsOfLine(t,line){
@@ -289,9 +296,10 @@ function earsMiss(R,now,over){
  if(String(ST_LIVE||'').trim()||now-R.loudAt<EARS.gap&&now-R.at<EARS.max)return;
  var o={first:q.first,over:q.over,own:ST_OWN};
  earsTake().got.then(function(r){
-  if(!r.ok||!ST_WANT_LISTEN||o.own!==ST_OWN||!ST_EARS.n)return;
+  if(!ST_WANT_LISTEN||o.own!==ST_OWN||!ST_EARS.n)return;
   /* the recogniser answered after all: one turn, and it is filed already */
   if(ST_EARS.n.rec>=o.first)return;
+  if(!r.ok){ if(!o.over)earsLost(); return; }
   if(!r.text){ if(!o.over&&++ST_EARS.n.empty>=2)earsTell(EARS_NOWORDS); return;}
   if(o.over||SRC_VOICE.el||ST_HUSH){ if(earsOver(r.text))earsGive(ST_REC,r); return;}
   if(!srcMicHeard(r.text))return;
@@ -328,8 +336,8 @@ function earsTick(){
   if(lvl>(line?overBar(s.d):Math.max(OVER.min,s.d.floor*3))){R.loudAt=now-(a.length-1-i)*20; R.loud+=20;
    /* when this stretch of his talking began, across recordings */
    var q=e.n; if(q){ if(!q.first||R.loudAt-q.last>EARS.gap){q.first=R.loudAt; q.over=over;} q.last=R.loudAt; }} });
- /* a muted or wrong microphone gives nothing at all, not even a room */
- if(e.n&&e.n.quiet>=EARS.flat&&e.n.peak<0.0001&&!e.ever){e.n.quiet=0; earsTell(EARS_FLAT);}
+ /* a muted or wrong microphone gives digital zeros. A quiet room, however quiet, is not a broken one */
+ if(e.n&&e.n.quiet>=EARS.flat&&e.n.peak<1e-7&&!e.ever){e.n.quiet=0; earsTell(EARS_FLAT);}
  if(shim)earsShimTick(shim,R,now); else earsMiss(R,now,over);
  if(e.cur!==R)return;
  /* nothing in it: start again, the new one before the old one stops so no
@@ -377,5 +385,5 @@ function earsShimTurn(o,then){
   if(r.ok){ o.fail=0;
    if(!r.text){ if(!over&&ST_EARS.n&&++ST_EARS.n.empty>=2)earsTell(EARS_NOWORDS); }
    else if(!(over||ST_HUSH||SRC_VOICE.el)||earsOver(r.text)){ earsTold(); earsGive(me,r); } }
-  else if(!then&&me===ST_REC){ ST_MIC_HEARD=false; if(++o.fail>=2||!ST_EARS.cap){o.fail=0; me.say('onerror',{error:'network'}); me.end(); return;} }
+  else if(!then&&me===ST_REC){ ST_MIC_HEARD=false; if(!over)earsLost(); if(++o.fail>=2||!ST_EARS.cap){o.fail=0; me.say('onerror',{error:'network'}); me.end(); return;} }
   if(then)then(); });}

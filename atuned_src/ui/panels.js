@@ -271,6 +271,10 @@ function setTab(i){
     example left there would stand beside the Field as the person's own.
     ui/practitioner.js pracLeave empties both. */
  if(S.tab===TAB.PRACTITIONER&&i!==TAB.PRACTITIONER&&typeof pracLeave==='function')pracLeave();
+ /* a journey or a training ends with its page (medLeave, ui/meditation.js) */
+ if(S.tab===TAB.JOURNEY&&i!==TAB.JOURNEY&&typeof medLeave==='function')medLeave();
+ if(S.tab===TAB.COMPASS&&i!==TAB.COMPASS&&typeof csAdvOff==='function')csAdvOff();
+ var medIn=i===TAB.JOURNEY&&S.tab!==TAB.JOURNEY;
  S.tab=i; S.pin=null;
  if(typeof tabKeep==='function')tabKeep(S.tab);
  /* the cards that open move with the person, ui/revealcards.js */
@@ -412,6 +416,7 @@ function setTab(i){
  var qkb=$('quickgo'); if(qkb)qkb.setAttribute('aria-pressed',String(i===TAB.QUICK));
  phNavPaint();
  if(i===TAB.QUICK&&typeof qpgRender==='function')qpgRender();
+ if(i===TAB.JOURNEY&&typeof medEnter==='function'){ if(medIn)medEnter(); else medRender(); }
  /* THE RAIL OPENS WHAT THE SURFACE IS ABOUT.
 
     The Body page's whole reading is flow through the seven seats, and the

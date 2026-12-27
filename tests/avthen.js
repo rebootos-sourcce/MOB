@@ -37,8 +37,8 @@ function headless() {
   ok(!E.firstThen(p, [Object.assign({}, rc[0], { halted: true })], now).now.feels.length, 'a release ended early is not counted as one');
 
   g('THE TWO OFFERED BACK');
-  const src = fs.readFileSync(path.join(ROOT, 'funnel', 'quiz.html'), 'utf8'), b = src.slice(src.indexOf('const QARCH = [')), quiz = eval(b.slice(14, b.indexOf('\n];') + 2));
-  ok(quiz.length === 12 && quiz.every(q => E.ARCH_SAID[q.nm] === q.st) && Object.keys(E.ARCH_SAID).length === 12, 'the twelve sentences are the quiz\'s own, word for word');
+  const quiz = require('./fixtures/oldquiz.json').arch.map(a => a.full);
+  ok(quiz.length === 12 && quiz.every(q => E.ARCH_SAID[q.nm] === q.st) && Object.keys(E.ARCH_SAID).length === 12, 'the twelve sentences are the ones an old quiz record was scored on, word for word');
   const q = v => { const r = E.blankProfile('Q'); r.archSeed = { at: iso(0), vals: v, order: [0, 1, 2, 3] }; return r; }, V = (...a) => Array.from({ length: 12 }, (_, i) => a[i] || .1);
   ok(E.firstArchs(q(V(.9, .8))).length === 2, 'two clear ones are offered'); ok(E.firstArchs(q(V(.9, .9))).length === 0, 'a tie names nobody'); ok(E.firstArchs(q(V(.9, .4))).length === 0, 'a sentence they did not agree with is not said to be one');
   ok(!E.firstArchs(E.blankProfile('B')).length, 'no quiz, nobody');
@@ -94,11 +94,6 @@ async function page() {
     const due = await p.evaluate(() => { const now = new Date().toISOString(); CURP.story.entries.push({ t: now, text: 'My sister rang and I felt guilty.', imprints: 1, bands: {} }); CURP.achieve = { v: 1, marks: ['told', 'released', 'first'].map(k => ({ k: 'mark:' + k, at: null, v: 1, ev: ['state:' + k] })) }; fsHush(); const d = ftFirstDue(); fsGo('closed'); return d; });
     await p.waitForTimeout(2500); const s = await p.evaluate(() => ({ then: !!document.getElementById('avthen'), test: !!document.getElementById('ft'), due: ftFirstDue() }));
     ok(due && s.then && !s.test && s.due, 'a person told they can stop is not handed a test: it is still due next visit: ' + J(s)); }
-  g('THE QUIZ INTRODUCES SEAQ');
-  for (const [w, h] of [[1600, 1000], [390, 844]]) { const p = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage(); await p.goto('file://' + path.resolve(process.env.QUIZ_HTML || path.join(ROOT, 'funnel', 'quiz.html'))); await p.click('#introStart');
-    const r = await p.evaluate(() => { for (let i = 0; i < QUESTIONS.length; i++) state.answers[i] = (i * 7 + 3) % 11; state.intakeSkipped = true; goToResults(); const e = document.querySelectorAll('.seaq-hi'), b = document.getElementById('toapp-record'); if (!e.length) return null; e[0].scrollIntoView({ block: 'center' }); const a = e[0].getBoundingClientRect(), c = b.getBoundingClientRect(); return { n: e.length, t: e[0].textContent.trim(), above: a.bottom <= c.top, same: e[0].closest('.tile') === b.closest('.tile'), in: a.left >= 0 && a.right <= innerWidth, btn: e[0].querySelectorAll('button,a').length }; });
-    ok(r && r.n === 1 && r.t === 'I\u2019m SeaQ. I\u2019ll be with you inside.' && r.above && r.same && r.in && !r.btn, w + ': one line, once, over Create your account: ' + J(r));
-    if (process.env.AT_SHOTS) await p.screenshot({ path: path.join(process.env.AT_SHOTS, 'quiz-' + w + '.png') }); }
   await browser.close();
 }
 (async () => { headless(); await page(); console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed'); if (fails.length) { console.log(fails.map(f => '  - ' + f).join('\n')); process.exit(1); } })()

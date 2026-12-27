@@ -9182,7 +9182,7 @@ function stVoiceCant(msg){
     that cannot run */
  /* on CQ's own screen no box opens and no line is written: the mark on Talk, and the keyboard
     button stays where it is for a person who would rather type */
- if(!STV.dash&&!STV.crisis){STV.novoice=true; STV.typed=false; stRender(); stMuteMark(true); earsTell(EARS_OFF); return;}
+ if(!STV.dash&&!STV.crisis){STV.novoice=true; STV.typed=false; stRender(); stMuteMark(true); earsTell(ST_EARS.cant===EARS_DOWN?EARS_DOWN:EARS_OFF); return;}
  STV.novoice=true; STV.typed=false; STV.chat=false; STV.focus='write'; stRender();
  var ta=document.getElementById('sttext'); if(ta)ta.focus();
  status(msg,'fail');}
@@ -9551,9 +9551,9 @@ function stMic(asked){
  /* and words a reload brought back are what she raises first, aloud */
  var held=typeof hubHeldDue==='function'?hubHeldDue():'';
  if(held)stSrcSpeak(held,{rest:true,kind:'reading',onEnd:hubHeldUnheard});
- /* the first press ever on this device says the Story welcome (ppHello,
-    ui/pagepop.js): the page shows no text, so it is heard */
- else{ var hi=typeof ppHello==='function'?ppHello():''; stSrcSpeak(null,hi?{rest:true,kind:'reading',hello:hi,onPlay:ppHelloHeard}:{rest:true}); }}
+ /* one short line that ends in the question, 26 December: a nine second welcome stood here and what he
+    said over it was not filed. Its words are on the guide button (ppStorySay, ui/pagepop.js) */
+ else stSrcSpeak(null,{rest:true});}
 /* SOURCE AI GREETS OUT LOUD WHEN TALK IS PRESSED, round of 29 October, his
    words: "when I hit the talk button, I want to be greeted by the AI. So I
    need to hear the voice." The voice is ElevenLabs and there is no other
@@ -10264,7 +10264,7 @@ function stSrcSpeak(line,o){
  var mayThink=!!(peerTicket&&!o.force&&!o.rest);
  if(peerTicket&&!o.force&&!srcPeerVoiceCurrent(peerTicket)){fin(false,'stale'); return;}
  if(historyGrant&&!srcHistoryAllowed(historyGrant)){fin(false,'revoked'); return;}
- var text=String(line==null?(o.hello&&!stSafe()?o.hello:srcSayNow()):line).trim(); if(!text){ fin(false,'empty'); return; }
+ var text=String(line==null?srcSayNow():line).trim(); if(!text){ fin(false,'empty'); return; }
  /* THE VOICE'S OWN LOCK, Stage 5. Every line spoken is read through the one
     check first, as talk unless the caller says it is a reading (the Insight
     well, the Summary's talk, the intro's worked example). A line that is held

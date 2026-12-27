@@ -4,12 +4,15 @@
    "It didn't acknowledge me, and it didn't hear anything."
    node tests/talkkept.js
 
+   WELCOME  the first press on a new device says one short line that ends in the
+            question, and words too quiet to cut a line are filed when it ends
    DEAF     a recogniser that says it started and brings nothing: his words
             still land, waiting or said over a line, and it is not waited for again
    ONCE     a recogniser that works: one turn, and no clip of ours is filed
    ECHO     her own voice back in the clip is never a turn and cuts nothing
    TOLD     a flat or refused microphone, and sound with no words, are said
             aloud and in one short line
+   REFUSED  the server answers 429 or 503: he is told aloud and by the mark
    SAFARI   no second listener: eight seconds with no word hands listening to us
 
    WHAT THIS PROVES AND WHAT IT DOES NOT. The recogniser, the microphone and the
@@ -36,6 +39,7 @@ const PAGE = o => {
   const f0 = w.fetch; w.fetch = function (u, q) {
     const url = String(u && u.url || u); if (!/\.workers\.dev\//.test(url)) return f0.apply(this, arguments);
     const js = (b, s) => new Response(JSON.stringify(b), { status: s || 200, headers: { 'content-type': 'application/json' } });
+    if (o.hearNo && /voice\/hear$/.test(url)) { w.__heard++; return Promise.resolve(js({ error: 'no' }, o.hearNo)); }
     if (/voice\/capabilities/.test(url)) return Promise.resolve(js({ revision: 'voice-stream-mp3-1', state: 'configured-off', ears: 'ready' }));
     if (/voice\/hear$/.test(url)) { w.__heard++; return new Promise(z => setTimeout(() => z(js({ text: w.__text, words: [] })), 200)); }
     if (/voice\/synthesize/.test(url)) { const t = JSON.parse(q.body).text; w.__said.push(t); return Promise.resolve(new Response(wav(Math.min(14, t.length * 0.065)), { status: 200, headers: { 'content-type': 'audio/wav' } })); }
@@ -49,7 +53,7 @@ const PAGE = o => {
   w.SpeechRecognition = w.webkitSpeechRecognition = SR;
   w.__hear = t => { const r = w.__made[w.__made.length - 1]; if (!r || !r.on) return false; const x = { 0: { transcript: t }, isFinal: true, length: 1 }; r.results.push(x);
     r.onresult({ resultIndex: r.results.length - 1, results: Object.assign({ length: r.results.length }, r.results) }); return true; };
-  Object.defineProperty(navigator, 'userAgentData', { configurable: true, value: undefined });
+  Object.defineProperty(navigator, 'userAgentData', { configurable: true, value: o.chrome ? { mobile: false, platform: 'macOS' } : undefined });
   if (!o.prompt) navigator.permissions.query = () => Promise.resolve({ state: 'granted', onchange: null });
   if (o.apple) Object.defineProperty(navigator, 'vendor', { configurable: true, value: 'Apple Computer, Inc.' });
   /* a room with a faint hiss, or none at all when flat, and his voice on __voice */
@@ -57,10 +61,11 @@ const PAGE = o => {
     if (o.refuse) throw new DOMException('no', 'NotAllowedError');
     const C = new AudioContext(), d = C.createMediaStreamDestination(), v = C.createGain(), b = C.createBuffer(1, C.sampleRate, C.sampleRate), x = b.getChannelData(0);
     for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1;
-    const s = C.createBufferSource(); s.buffer = b; s.loop = true; const hiss = C.createGain(); hiss.gain.value = o.flat ? 0 : 0.001; v.gain.value = 0;
+    const s = C.createBufferSource(); s.buffer = b; s.loop = true; const hiss = C.createGain(); hiss.gain.value = o.flat ? 0 : o.hush ? 0.00002 : 0.001; v.gain.value = 0;
     s.connect(v).connect(d); s.connect(hiss).connect(d); s.start(); await C.resume();
-    w.__voice = on => { v.gain.value = on ? 0.3 : 0; };
-    return d.stream; };
+    /* every stream open hears him: Chrome desktop holds two */
+    (w.__voices = w.__voices || []).push(v); w.__voice = on => w.__voices.forEach(g => { g.gain.value = on ? 0.3 : 0; });
+    d.stream.getAudioTracks()[0].getSettings = () => ({ echoCancellation: true }); return d.stream; };
 };
 async function open(browser, o) {
   o = o || {};
@@ -68,7 +73,7 @@ async function open(browser, o) {
   await cx.addInitScript(PAGE, o); await cx.addInitScript(LCOL_SEED); await cx.addInitScript(FULL_SIGHT);
   await cx.addInitScript(() => { window.SRC_VOICE_STANDIN = true; });
   const p = await cx.newPage(); p.cx = cx; p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
-  await p.goto(FILE, { waitUntil: 'load' });
+  await p.goto(FILE + (o.pops ? '&pops=1' : ''), { waitUntil: 'load' });
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 }).catch(() => {});
   await p.waitForTimeout(600);
   await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); render(); CURP.who = CURP.who || {}; CURP.who.first = 'Lance'; stMic(); });
@@ -84,6 +89,25 @@ const told = p => p.evaluate(() => (document.getElementById('stcant') || {}).tex
   guardBrowser(browser);
 
   const WORDS = 'My boss shouted at me in the kitchen.';
+  g('WELCOME · the first press on a new device');
+  {
+    const p = await open(browser, { pops: true });
+    await p.waitForFunction(() => __said.length, null, { timeout: 8000 }).catch(() => {});
+    const line = await p.evaluate(() => __said[0] || '');
+    ok(line.length > 0 && line.length <= 50 && /\?$/.test(line), 'one short line that ends in the question: ' + JSON.stringify(line));
+    await p.cx.close();
+  }
+  g('QUIET · words with a voice too quiet to cut the line');
+  {
+    const LINE = 'Take your time with this one, and tell me where in the day it starts for you, and who was there.';
+    const p = await open(browser, { chrome: true, text: 'my father walked out before the cake' }); await quiet(p);
+    await p.evaluate(l => stSrcSpeak(l, { rest: true }), LINE);
+    await p.waitForFunction(() => ST_HUSH && ST_OVER.on, null, { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(1500);
+    const heard = await p.evaluate(() => __hear('my father walked out before the cake'));
+    await quiet(p);
+    ok(heard && (await me(p)).join() === 'my father walked out before the cake', 'they are his turn when the line is over: ' + heard + ' ' + JSON.stringify(await me(p))); await p.cx.close();
+  }
+
   g('DEAF · a recogniser that brings nothing');
   for (const over of [false, true]) {
     const p = await open(browser);
@@ -124,12 +148,23 @@ const told = p => p.evaluate(() => (document.getElementById('stcant') || {}).tex
   for (const [name, o, want] of [['a flat microphone', { flat: true }, /can.t hear your microphone/], ['a refused microphone', { refuse: true }, /turn your microphone on/], ['sound with no words', { text: '' }, /sound but no words/]]) {
     const p = await open(browser, o); await quiet(p);
     if (o.text === '') for (let i = 0; i < 2; i++) { await talk(p); await p.waitForTimeout(2500); }
-    await p.waitForFunction(() => document.getElementById('stcant'), null, { timeout: 16000 }).catch(() => {});
+    await p.waitForFunction(() => document.getElementById('stcant'), null, { timeout: 22000 }).catch(() => {});
     const line = await told(p), shown = () => p.evaluate(() => { const e = document.querySelector('#stcant span'); return !!e && +getComputedStyle(e).opacity > 0; });
     ok(want.test(line) && !(await shown()), name + ': a crossed microphone, and no sentence standing on the screen: ' + JSON.stringify(line));
     await p.hover('#stcant').catch(() => {}); ok(await shown() && await p.evaluate(l => (document.getElementById('stcant') || { getAttribute: () => '' }).getAttribute('aria-label') === l, line), name + ': the sentence is on the mark, on hover and by name');
     await p.mouse.move(1, 1); await p.click('#stcant').catch(() => {}); ok(await shown(), name + ': and on a tap');
     await p.waitForTimeout(600); ok(await p.evaluate(l => !!l && __said.indexOf(l) >= 0, line), name + ': and it is said aloud'); await p.cx.close();
+  }
+  {
+    const p = await open(browser, { hush: true }); await quiet(p); await p.waitForTimeout(15000);
+    ok(await p.evaluate(() => !!window.__voice && !document.getElementById('stcant')), 'a very quiet room is not called a broken microphone'); await p.cx.close();
+  }
+  g('REFUSED · the server will not turn his words into text');
+  for (const [name, o] of [['429', { hearNo: 429 }], ['503', { hearNo: 503 }], ['503 in Safari', { hearNo: 503, apple: true }]]) {
+    const p = await open(browser, o); await quiet(p); if (o.apple) await p.waitForTimeout(12000);
+    await talk(p); await p.waitForFunction(() => document.getElementById('stcant'), null, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(2500);
+    const line = await told(p);
+    ok(/can.t make out your words/.test(line) && await p.evaluate(l => __said.indexOf(l) >= 0, line), name + ': he is told aloud, and the mark stays: ' + JSON.stringify(line)); await p.cx.close();
   }
   g('SAFARI · one listener at a time');
   {

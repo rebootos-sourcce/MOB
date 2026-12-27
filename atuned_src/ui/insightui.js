@@ -656,6 +656,10 @@ function railInsight(r){
     what it writes. Every other Avatar view reads a selection as before. */
  if(typeof TAB!=='undefined'&&S.tab===TAB.INTAKE&&typeof avAiPaint==='function'&&avAiPaint()){
   INS_OUT=null; INS_KEY=''; if(slot)slot.innerHTML=''; return;}
+ /* ON MEDITATIVE JOURNEYS THE PANEL IS THE NOTES OF THIS ONE (medInsight,
+    ui/meditation.js): names and marks, never a reading beside them */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.JOURNEY&&typeof medInsight==='function'){
+  INS_OUT=null; INS_KEY=''; medInsight(host); if(slot)slot.innerHTML=''; return;}
  r=r||computeSeen();
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing

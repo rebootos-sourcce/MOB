@@ -21,7 +21,6 @@ const { guardBrowser } = require('./net.js');
 const { FULL_SIGHT, LCOL_SEED } = require('./seed.js');
 const ROOT = path.join(__dirname, '..');
 const APP = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.html'));
-const QUIZ = 'file://' + path.join(ROOT, 'funnel', 'quiz.html');
 let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
 const g = t => console.log('\n=== ' + t + ' ===');
@@ -180,12 +179,8 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
     ok(t.errs.length === 0, at + 'no error on the page: ' + J(t.errs)); await t.cx.close(); }
 
   g('7 · the twelve, from the quiz to the rail');
-  const q = await browser.newContext(), qp = await q.newPage(); await qp.goto(QUIZ, { waitUntil: 'load' }); await qp.click('#introStart');
-  /* every answer is set, and two archetypes are answered above the rest */
-  const want = await qp.evaluate(() => { for (var i = 0; i < QUESTIONS.length; i++) state.answers[i] = (i * 7 + 3) % 5 + 1;
-    goToResults(); return null; });
-  await qp.waitForSelector('#toapp-record[data-ready="1"]', { timeout: 20000 });
-  const link = await qp.evaluate(() => ({ hash: new URL(document.getElementById('toapp-record').href).hash, vals: quizRecord(RESULTS).archSeed.vals })); await q.close();
+  /* an old quiz record, every answer set and two archetypes above the rest (fixtures/oldquiz.json) */
+  const old = require('./fixtures/oldquiz.json').low, link = { hash: '#r=' + old.payload, vals: old.archVals };
   const r = await open(browser, 1600, 1000, APP + '?dev=1' + link.hash);
   await r.waitForFunction(() => CURP && CURP.archSeed && CURP.archSeed.vals, null, { timeout: 20000 }).catch(() => {});
   const got = await r.evaluate(() => ({ vals: CURP.archSeed && CURP.archSeed.vals, two: primaryTwo(CURP) }));

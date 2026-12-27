@@ -1,0 +1,279 @@
+/* Meditative journeys, under Play (26 December). The plan at every length, the
+   sound measured off an OfflineAudioContext (right notes, right beat, the
+   notes well under the music, no clipping, chapters that cross and never step,
+   a stop that is silent, 8D that leaves the two ears alone), attention
+   training on the owner's recordings, and every screen at 1440 and 390.
+
+   Served over http on purpose: the recordings are plain files beside the app,
+   and a file address cannot fetch them. */
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path'), http = require('http');
+const ROOT = path.resolve(__dirname, '..');
+const APP = path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.html'));
+let PASS = 0, FAIL = 0;
+const ok = (c, m) => { if (c) PASS++; else { FAIL++; console.log('  FAIL ' + m); } };
+const srv = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]);
+  const f = u === '/app.html' ? APP : path.join(ROOT, path.normalize(u));
+  const good = (u === '/app.html' || f.startsWith(path.join(ROOT, 'sound') + path.sep)) && fs.existsSync(f);
+  /* a missing page answers 200 with html on the real host, so it does here */
+  if (!good) { r.writeHead(200, { 'content-type': 'text/html' }); return r.end('<!doctype html>'); }
+  r.writeHead(200, { 'content-type': f.endsWith('.mp3') ? 'audio/mpeg' : 'text/html; charset=utf-8' });
+  fs.createReadStream(f).pipe(r);
+});
+
+/* in the page: render a journey offline and hand back measures of it */
+const RENDER = async a => {
+  const sr = 22050, ac = new OfflineAudioContext(2, Math.ceil(a.secs * sr), sr);
+  const plan = medPlan(a.spec, a.len, medOrder(null));
+  if (a.layer) await medClips(ac, MED_LAYERS.filter(l => l.k === a.layer)[0].clips);
+  const g = medGraph(ac, ac.destination, plan, { from: a.from, at: 0, spk: !!a.spk, surround: !!a.surround, only: a.only, layer: a.layer, rise: .2 });
+  g.pump(a.from + a.secs + 4);
+  if (a.stopAt) ac.suspend(a.stopAt).then(() => { g.stop(.4); ac.resume(); });
+  const buf = await ac.startRendering();
+  const L = buf.getChannelData(0), R = buf.getChannelData(1);
+  const rms = (d, s, e) => { let x = 0; const i0 = Math.floor(s * sr), i1 = Math.min(d.length, Math.floor(e * sr)); for (let i = i0; i < i1; i++) x += d[i] * d[i]; return Math.sqrt(x / Math.max(1, i1 - i0)); };
+  const power = (d, hz, s, e) => { const i0 = Math.floor(s * sr), n = Math.floor(e * sr) - i0; let re = 0, im = 0; for (let i = 0; i < n; i++) { const w = .5 - .5 * Math.cos(2 * Math.PI * i / n), p = 2 * Math.PI * hz * i / sr; re += d[i0 + i] * w * Math.cos(p); im += d[i0 + i] * w * Math.sin(p); } return 4 * Math.hypot(re, im) / n; };
+  /* the loudest frequency near hz, to a tenth */
+  const peakAt = (d, hz, s, e) => { let best = 0, at = 0; for (let f = hz - 15; f <= hz + 15; f += .1) { const p = power(d, f, s, e); if (p > best) { best = p; at = f; } } return { hz: at, amp: best }; };
+  let peak = 0; for (let i = 0; i < L.length; i++) peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i]));
+  const out = { peak, rms: rms(L, 1, a.secs - 1), after: a.stopAt ? Math.max(rms(L, a.stopAt + .6, a.secs), rms(R, a.stopAt + .6, a.secs)) : 0 };
+  if (a.hz) { out.l = peakAt(L, a.hz, 2, 6); out.r = peakAt(R, a.hz, 2, 6); out.cross = power(L, out.r.hz, 2, 6); }
+  if (a.steps) { let prev = null, worst = 1; for (let t = 1; t + .5 < a.secs - 1; t += .5) { const v = rms(L, t, t + .5); if (prev !== null) worst = Math.max(worst, v / prev, prev / v); prev = v; } out.worst = worst; }
+  return out;
+};
+
+(async () => {
+  await new Promise(o => srv.listen(0, o));
+  const base = 'http://localhost:' + srv.address().port;
+  const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath(), args: ['--autoplay-policy=no-user-gesture-required'] });
+  require('./net.js').guardBrowser(browser);
+
+  const open = async (W, H) => {
+    const cx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: W < 500, isMobile: W < 500 });
+    const p = await cx.newPage(); const errs = [], asked = [];
+    p.on('pageerror', e => errs.push(e.message));
+    p.on('request', r => { const u = r.url(); if (u.startsWith(base) && !u.startsWith(base + '/app.html')) asked.push(u.slice(base.length)); });
+    await p.goto(base + '/app.html?dev=1'); await p.waitForFunction(() => document.body.classList.contains('booted'));
+    return { cx, p, errs, asked };
+  };
+
+  console.log('=== the plan ===');
+  {
+    const { cx, p, errs, asked } = await open(1440, 900);
+    ok(asked.filter(u => u.startsWith('/sound/')).length === 0, 'no recording is asked for at boot');
+    const t = await p.evaluate(() => {
+      const bad = [];
+      MED_JOURNEYS.forEach(d => MED_LENS.forEach(n => {
+        const pl = medPlan({ id: d.id }, n, medOrder(null));
+        const sum = pl.ch[pl.ch.length - 1].t1;
+        if (sum !== n * 60) bad.push(d.id + ' ' + n + ' runs ' + sum);
+        pl.ch.forEach((c, i) => { if (c.t1 - c.t0 < 25) bad.push(d.id + ' ' + n + ' chapter ' + i + ' is ' + (c.t1 - c.t0)); if (i && c.t0 !== pl.ch[i - 1].t1) bad.push(d.id + ' gap'); if (!c.notes.length || c.beat.some(b => b > 16)) bad.push(d.id + ' notes or beat'); });
+        if (d.seats && pl.places.length !== MED_PLACES_AT[n]) bad.push(d.id + ' ' + n + ' places ' + pl.places.length);
+      }));
+      const r = { unread: false, seats: [0, 1, 2, 3, 4, 5, 6].map(i => ({ weight: i === 4 ? 9 : i })) };
+      const heavy = medOrder(r);
+      const nine = [2, 5, 9, 12].map(() => 0);
+      return { bad, heavy: heavy[0], money: medPlan({ id: 'money' }, 20, heavy).places, five: medPlan({ id: 'money' }, 5, heavy).ch.length, twenty: medPlan({ id: 'sleep' }, 20).ch.length, short: medPlan({ id: 'sleep' }, 5).ch.length,
+        heard: medHear('I cannot stop worrying, ten minutes please'), made: medMade({ id: 'money', at: 'stuck', len: 20 }, heavy),
+        nine };
+    });
+    ok(t.bad.length === 0, 'every journey at every length: ' + t.bad.slice(0, 4).join('; '));
+    ok(t.heavy === 4 && t.money.length === 3, 'places follow the weights, three at twenty minutes: ' + t.money);
+    ok(t.short < t.twenty, 'a short one has fewer chapters');
+    ok(t.heard.id === 'anxious' && t.heard.len === 10, 'what was said is heard: ' + JSON.stringify(t.heard));
+    ok(t.made.nm === 'More money' && t.made.arc === 'rise' && t.made.places.length === 3, 'three answers make a journey');
+
+    console.log('=== the record ===');
+    const rec = await p.evaluate(() => {
+      const c = blankProfile('Sample'); c.journeys = [{ id: 'jabc', nm: 'More money', from: 'money', art: 'ch:st:FL', q: 'Free Flow', arc: 'rise', seats: [0, 2, 3], beat: 0, music: '', layer: '', len: 20, made: '2026-12-26T00:00:00Z' }];
+      const good = validateProfile(JSON.parse(JSON.stringify(c)));
+      const bad = k => { const x = JSON.parse(JSON.stringify(c)); Object.assign(x.journeys[0], k); return validateProfile(x); };
+      const plain = validateProfile(JSON.parse(JSON.stringify(blankProfile('x'))));
+      const flat = a => JSON.stringify(a.map(j => Object.keys(j).sort().map(k => [k, j[k]])));
+      return { good: good.ok, kept: good.ok && flat(good.profile.journeys) === flat(c.journeys), plain: plain.ok && plain.profile.journeys === undefined,
+        refused: [bad({ len: 7 }), bad({ seats: [9] }), bad({ arc: 'up' }), bad({ points: 5 }), bad({ art: '<b>' })].map(v => v.ok) };
+    });
+    ok(rec.good && rec.kept, 'a kept journey reads back as it went in');
+    ok(rec.plain, 'a record that never kept one gains nothing');
+    ok(rec.refused.every(v => v === false), 'a wrong field is refused: ' + rec.refused);
+
+    console.log('=== the Compass adventure ===');
+    const adv = await p.evaluate(() => {
+      loadP(3);
+      const chord = medChord(4), want = NODES.filter(n => n.b === 'Root' && ['anger', 'apathy', 'fear'].includes(String(n.cf).toLowerCase())).map(n => releaseRegister(n, 'harmonic').hz);
+      const bad = [];
+      MED_LENS.forEach(m => { const pl = medPlan({ adv: 4, conf: .5 }, m); if (pl.sec !== m * 60 || pl.ch[pl.ch.length - 1].t1 !== m * 60) bad.push(m + ' runs ' + pl.sec);
+        if (!pl.adv.events.length || pl.adv.events.some(e => !(e.t >= 0 && e.t < pl.sec) || !MED_ADV[4].clips.includes(e.clip))) bad.push(m + ' events');
+        const last = pl.ch[pl.ch.length - 1].t0; if (pl.adv.events.some(e => e.t >= last && !/^steps/.test(e.clip))) bad.push(m + ' something is still carried at the end'); });
+      return { bad, n: chord.length, mine: chord.every(v => want.includes(v.hz)), sorted: chord.every((v, i) => !i || chord[i - 1].w >= v.w),
+        turns: chord.every(a => chord.every(b => a === b || a.group === b.group || Math.abs(a.hz - b.hz) >= 15)),
+        found: [medFound(4, 41), medFound(4, 0), medFound(9, 0), medFound(4, 25), medFound(4, NaN)] };
+    });
+    ok(adv.bad.length === 0, 'the adventure at every length: ' + adv.bad.slice(0, 3));
+    ok(adv.n > 3 && adv.n <= 8 && adv.mine && adv.sorted, 'its chord is the level\'s own addresses, heaviest first: ' + adv.n);
+    ok(adv.turns, 'tones closer than fifteen a second share a turn');
+    ok(adv.found.join() === 'true,false,true,true,false', 'found when the level is reached: ' + adv.found);
+    const af = await p.evaluate(RENDER, { spec: { adv: 4, conf: .5 }, len: 5, from: 20, secs: 30, surround: true });
+    const at = await p.evaluate(RENDER, { spec: { adv: 4, conf: .5 }, len: 5, from: 20, secs: 30, only: 'tone' });
+    ok(af.peak > .02 && af.peak < .98 && at.rms > 0 && at.rms < af.rms * .5, 'it sounds, never clips, and the tones sit under: ' + [af.peak.toFixed(2), (20 * Math.log10(af.rms / at.rms)).toFixed(1)]);
+
+    console.log('=== the sound, measured ===');
+    const rest = { id: 'calm' };
+    /* the first chapter of a five minute rest holds ten a second on 396 */
+    const flat = await p.evaluate(RENDER, { spec: rest, len: 5, from: 20, secs: 8, only: 'tone', hz: 396 });
+    ok(Math.abs(flat.l.hz - 396) < .3, 'the left ear carries the note: ' + flat.l.hz.toFixed(1));
+    ok(Math.abs(flat.r.hz - flat.l.hz - 10) < .5, 'and the right is ten above it: ' + (flat.r.hz - flat.l.hz).toFixed(1));
+    ok(flat.cross < flat.l.amp * .02, 'neither ear carries the other note: ' + (flat.cross / flat.l.amp).toFixed(4));
+    const round = await p.evaluate(RENDER, { spec: rest, len: 5, from: 20, secs: 8, only: 'tone', hz: 396, surround: true });
+    ok(round.l.hz === flat.l.hz && round.r.hz === flat.r.hz && Math.abs(round.l.amp / flat.l.amp - 1) < .001 && Math.abs(round.r.amp / flat.r.amp - 1) < .001 && round.cross < round.l.amp * .02,
+      '8D leaves both notes exactly as they were: ' + [round.l.amp / flat.l.amp, round.r.amp / flat.r.amp]);
+    const spk = await p.evaluate(RENDER, { spec: rest, len: 5, from: 20, secs: 8, only: 'tone', hz: 396, spk: true });
+    ok(Math.abs(spk.l.hz - 396) < .3 && Math.abs(spk.r.hz - 396) < .3, 'speakers carry the same note both sides: ' + spk.r.hz.toFixed(1));
+    for (const spec of [{ id: 'calm' }, { id: 'interview' }]) {
+      const n = spec.id === 'calm' ? 20 : 100;
+      const tone = await p.evaluate(RENDER, { spec, len: 5, from: n, secs: 20, only: 'tone' });
+      const music = await p.evaluate(RENDER, { spec, len: 5, from: n, secs: 20, only: 'music' });
+      const db = 20 * Math.log10(music.rms / tone.rms);
+      console.log('  ' + spec.id + ': notes ' + db.toFixed(1) + ' dB under the music');
+      ok(db > 8 && db < 15, spec.id + ': the notes sit about eleven under the music: ' + db.toFixed(1));
+    }
+    const full = await p.evaluate(RENDER, { spec: { id: 'interview' }, len: 5, from: 130, secs: 25, surround: true, layer: 'rain' });
+    ok(full.peak > .02 && full.peak < .98, 'loud enough and never clipping at the peak of a rise, peak ' + full.peak.toFixed(3));
+    const cross = await p.evaluate(RENDER, { spec: rest, len: 5, from: 75, secs: 40, only: 'tone', steps: true });
+    ok(cross.worst < 1.6, 'a chapter crosses into the next without a step: ' + cross.worst.toFixed(2));
+    const stop = await p.evaluate(RENDER, { spec: rest, len: 5, from: 20, secs: 8, stopAt: 3, surround: true, layer: 'water' });
+    ok(stop.after < 1e-5, 'stop is silent: ' + stop.after);
+    const loop = await p.evaluate(async () => {
+      const ac = new OfflineAudioContext(1, 100, 22050); await medClips(ac, ['rain_634745', 'wind_817192', 'water_726379']);
+      return ['rain_634745', 'wind_817192', 'water_726379'].map(n => { const d = medLoopBuf(ac, MED_BUF[n]).getChannelData(0); let big = 0; for (let i = 1; i < d.length; i++) big = Math.max(big, Math.abs(d[i] - d[i - 1])); return Math.abs(d[0] - d[d.length - 1]) <= big; });
+    });
+    ok(loop.every(Boolean), 'a recording loops without a click: ' + loop);
+    ok(asked.length > 0 && asked.every(u => u.startsWith('/sound/')), 'the only requests are for our own recordings: ' + asked.filter(u => !u.startsWith('/sound/')).slice(0, 3));
+    const names = await p.evaluate(() => [].concat(...Object.values(MED_CLIPS), ...MED_LAYERS.map(l => l.clips)));
+    ok(names.every(n => fs.existsSync(path.join(ROOT, 'sound', n + '.mp3'))), 'every recording named is there');
+    ok(errs.length === 0, 'no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
+  for (const [W, H] of [[1440, 900], [390, 844]]) {
+    console.log('=== the screens at ' + W + ' ===');
+    const { cx, p, errs, asked } = await open(W, H);
+    await p.evaluate(() => { loadP(3); setTab(TAB.JOURNEY); }); await p.waitForTimeout(600);
+    const press = async s => { try { await p.click(s, { timeout: 6000 }); } catch (e) { ok(false, W + ' could not press ' + s + ' ' + e.message.split('\n').filter(l => /intercepts|not visible|outside/.test(l)).slice(0, 2).join(' ')); } await p.waitForTimeout(250); };
+    const door = v => press((W < 500 ? '#jrny .med-seg ' : '#medrail ') + '[data-arg=' + v + ']');
+    const clean = async nm => {
+      const r = await p.evaluate(() => {
+        const list = [...document.querySelectorAll('#jrny button,#medrail button')].filter(b => b.offsetParent && !b.closest('.med-care,.med-more'));
+        const over = [], small = [], box = b => b.getBoundingClientRect();
+        const covered = !!document.querySelector('.med-care,.med-more');
+        list.forEach((a, i) => { const x = box(a); if (x.width < 39 || x.height < 39) small.push(a.getAttribute('aria-label') || a.textContent); if (covered || a.closest('.med-len')) return;
+          list.slice(i + 1).forEach(b => { if (a.contains(b) || b.contains(a)) return; const y = box(b); const scrolled = a.closest('.med-scroll') || b.closest('.med-scroll'); if (!scrolled && Math.min(x.right, y.right) - Math.max(x.left, y.left) > 2 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 2) over.push((a.getAttribute('aria-label') || a.textContent) + ' over ' + (b.getAttribute('aria-label') || b.textContent)); }); });
+        return { n: list.length, over, small, wide: document.documentElement.scrollWidth - innerWidth };
+      });
+      ok(r.n > 0, W + ' ' + nm + ' has something to press');
+      ok(r.over.length === 0, W + ' ' + nm + ' overlaps: ' + r.over.slice(0, 3));
+      ok(r.small.length === 0, W + ' ' + nm + ' buttons too small: ' + r.small.slice(0, 3));
+      ok(r.wide <= 1, W + ' ' + nm + ' does not run off sideways: ' + r.wide);
+    };
+    for (const fam of ['life', 'day']) { await press('#jrny [data-med=fam][data-arg=' + fam + ']'); ok(await p.evaluate(() => document.querySelectorAll('#jrny .med-card').length) === 6, W + ' six ready journeys in your ' + fam); await p.waitForTimeout(900);
+      ok(await p.evaluate(() => [...document.querySelectorAll('#jrny .med-art')].every(c => c.getContext('2d').getImageData(c.width / 2 | 0, c.height / 2 | 0, 1, 1).data[3] > 0)), W + ' every card has its picture, ' + fam); }
+    await clean('home');
+    if (W < 500) ok(await p.evaluate(() => { const c = [...document.querySelectorAll('#jrny .med-card')], l = document.querySelector('#jrny .med-light>.med-len').getBoundingClientRect(), box = document.querySelector('#jrny .med-light').getBoundingClientRect();
+      return c.every(e => { const r = e.getBoundingClientRect(); return r.bottom <= l.top + 1 && r.left - box.left >= 12 && box.right - r.right >= 12; }); }), 'on a phone no card is cut at rest and none touches the edge');
+    await press('#jrny [data-med=len][data-arg="5"]');
+    await press('#jrny [data-med=ready][data-arg=interview]');
+    ok(await p.evaluate(() => !!document.querySelector('.med-care') && !MEDP.on), W + ' the care note comes before the first play');
+    await press('.med-ok'); await p.waitForTimeout(1200);
+    let s = await p.evaluate(() => ({ on: MEDP.on, pos: medPos(), len: MEDP.plan.len, awake: medLive() }));
+    ok(s.on && s.pos > .5 && s.len === 5 && s.awake, W + ' it plays on the sound clock at the chosen length: ' + JSON.stringify(s));
+    await clean('playing');
+    await press('#jrny [data-med=pause]'); const a = await p.evaluate(() => medPos()); await p.waitForTimeout(600);
+    ok(await p.evaluate(a => MEDP.paused && medPos() === a && !MEDP.g, a), W + ' pause holds the place and ends the sound');
+    await press('#jrny [data-med=resume]'); ok(await p.evaluate(a => !MEDP.paused && medPos() >= a, a), W + ' and play goes on from it');
+    for (const k of ['round', 'round', 'speakers', 'round', 'phones', 'layer']) await press('#jrny [data-med=' + k + ']');
+    await p.waitForTimeout(600);
+    ok(await p.evaluate(() => MEDP.on && !MEDP.paused && MEDV.cur.layer === 'rain' && !!MED_BUF.rain_634745 && devGet('medflat') !== true), W + ' the switches work while it plays');
+    await press('#jrny [data-med=care]');
+    await press('#jrny [data-med=stop]'); ok(await p.evaluate(() => !MEDP.on && !MEDP.g), W + ' stop ends it');
+    await press('#jrny [data-med=door]');
+    await press('#jrny [data-med=ready][data-arg=calm]'); ok(await p.evaluate(() => MEDP.on && !document.querySelector('.med-care')), W + ' the care note is shown once');
+    await press('#jrny [data-med=stop]'); await press('#jrny [data-med=door]');
+
+    await press('#jrny [data-med=ask]'); await clean('tell SeaQ');
+    await p.fill('#medsaid', 'worried about rent, twenty minutes'.replace('twenty', '20')); await press('#medsay button');
+    ok(await p.evaluate(() => document.querySelector('.med-q').textContent) === 'Where are you with it?' || await p.evaluate(() => MEDV.view === 'ask'), W + ' it asks only what was not said');
+    await press('#jrny [data-med=ansat][data-arg=stuck]');
+    if (await p.evaluate(() => MEDV.view === 'ask')) await press('#jrny [data-med=len][data-arg="20"]');
+    ok(await p.evaluate(() => MEDV.view === 'play' && !MEDP.on && !!MEDV.cur.places), W + ' and the journey stands ready');
+    await clean('ready');
+    await press('#jrny [data-med=save]');
+    ok(await p.evaluate(() => !(CURP.journeys || []).length && MSG_LOG.some(m => /worked example/.test(m.msg))), W + ' a worked example keeps nothing and says so');
+    await p.evaluate(() => { const c = JSON.parse(JSON.stringify(CURP)); c.id = 'pmedgate'; c.name = 'Sample'; PROFILES.push(c); CURP = c; });
+    const before = await p.evaluate(() => JSON.stringify([CURP.pts, CURP.streak, CURP.points, CURP.marks]));
+    await press('#jrny [data-med=save]');
+    ok(await p.evaluate(() => CURP.journeys.length === 1), W + ' a record of its own keeps it');
+    ok(await p.evaluate(b => JSON.stringify([CURP.pts, CURP.streak, CURP.points, CURP.marks]) === b, before), W + ' and no point or streak moves');
+    await press('#jrny [data-med=door]');
+    await press(W < 500 ? '#jrny .med-yours-ph [data-med=saved]' : '#medrail [data-med=saved]');
+    ok(await p.evaluate(() => MEDV.view === 'play' && !!MEDV.cur.saved), W + ' it opens from Yours');
+    await press('#jrny [data-med=drop]'); ok(await p.evaluate(() => CURP.journeys.length === 0), W + ' and can be taken off');
+    await press('#jrny [data-med=door]');
+
+    await press('#jrny [data-med=own]'); await clean('make');
+    { const q = await p.evaluate(() => [MED_BEATS.map(b => b.hz).join(), document.querySelectorAll('#jrny .med-orbp').length, document.querySelectorAll('#jrny button.med-seat').length, MEDV.make.seats.length, MED_PLACES_AT[medLenNow()]].join(' ')); ok(/^2,6,10,16,40 10 7 (\d) \1$/.test(q), W + ' make shows seven places, five beats and five sounds, the heaviest picked: ' + q); }
+    await press('#jrny [data-med=mbeat][data-arg=spark]');
+    ok(await p.evaluate(() => medPlan(MEDV.cur, 10).ch[1].beat[0] === 40), W + ' Spark carries forty a second');
+    for (const s of ['mseat][data-arg="3"', 'mbeat][data-arg=focus', 'mmusic][data-arg=pad', 'mlayer][data-arg=water', 'marc][data-arg=rise']) await press('#jrny [data-med=' + s + ']');
+    await press('#jrny [data-med=start]'); await press('#jrny [data-med=mbeat][data-arg=calm]');
+    ok(await p.evaluate(() => MEDP.on && MEDP.spec === MEDV.cur && MEDP.plan.ch[1].beat[0] === 10), W + ' a change is heard while it plays');
+    ok(await p.evaluate(() => { const a = document.querySelector('#jrny [data-med=pause]').getBoundingClientRect(), b = document.querySelector('#jrny [data-med=stop]').getBoundingClientRect(); return Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 3 && b.left - a.right < 40 && b.left >= a.right; }), W + ' stop stands beside pause');
+    await p.waitForTimeout(800); ok(await p.evaluate(() => /^\d+:\d\d$/.test(document.getElementById('medleft').textContent)), W + ' the time left is on the arc');
+    await clean('making');
+    await press('#jrny [data-med=stop]'); await door('home');
+
+    await door('att'); await clean('attention');
+    if (W < 500) { const q = await p.evaluate(() => { const x = [...document.querySelectorAll('button')].find(e => e.textContent.trim() === 'Dismiss' && e.offsetParent); if (x) x.click(); document.body.scrollTop = 0; const r = document.getElementById('medctl').getBoundingClientRect(); return { top: document.querySelector('#jrny .med-attv').getBoundingClientRect().top, ctl: r.bottom, h: innerHeight }; }); ok(q.ctl <= q.h - 70, 'on a phone attention sits whole above the bottom bar: ' + JSON.stringify(q)); }
+    await press('#jrny [data-med=attstart]'); await p.waitForTimeout(6000);
+    s = await p.evaluate(() => ({ on: MEDT.on, el: MEDT.el, load: MEDT.loading, target: MEDT.target, peek: MEDATT.peek(), lit: document.querySelectorAll('.med-snd.now').length, now: document.getElementById('mednow').textContent }));
+    ok(s.on && !s.load && s.el > 2 && s.peek.events > 40 && s.peek.playing > 0, W + ' training plays the recordings: ' + [s.el, s.peek.events, s.peek.playing]);
+    ok(s.target && s.lit === 1 && s.now.length > 2, W + ' the sound asked for is lit and named: ' + s.now);
+    const clear = await p.evaluate(() => { const a = document.getElementById('mednow').getBoundingClientRect(), b = document.getElementById('medctl').getBoundingClientRect(); return a.bottom <= b.top + 1; });
+    ok(clear, W + ' the name is clear of the pause button');
+    await clean('training');
+    await press('#jrny [data-med=attpause]'); ok(await p.evaluate(() => MEDT.paused && !medLive()), W + ' training pauses');
+    await press('#jrny [data-med=attresume]'); ok(await p.evaluate(() => !MEDT.paused), W + ' and resumes');
+    await press('#jrny [data-med=attmore]'); await press('#jrny [data-med=attbeat][data-arg=during]');
+    ok(await p.evaluate(() => !MEDT.on && MEDV.att.beatMode === 'during'), W + ' a new setting ends the run it would not fit');
+    await press('#jrny [data-med=attstart]'); await p.waitForTimeout(1500);
+    ok(await p.evaluate(() => medStart({ id: 'calm', arc: 'rest' }, 5) && !MEDT.on && MEDP.on), W + ' one owner of the speaker: a journey ends training');
+    await p.evaluate(() => setTab(TAB.FIELD));
+    ok(await p.evaluate(() => !MEDP.on && !MEDT.on), W + ' leaving the page ends the sound');
+    ok(asked.every(u => u.startsWith('/sound/')), W + ' only recordings were asked for: ' + asked.filter(u => !u.startsWith('/sound/')).slice(0, 3));
+    ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
+
+    /* the adventure, found at its level's ring and played from the panel */
+    await p.evaluate(() => { devSet('medcare', false); setTab(TAB.COMPASS); }); await p.waitForTimeout(2500);
+    ok(await p.evaluate(() => { const b = [...document.querySelectorAll('[data-adv]')]; return b.length === 1 && !b[0].hidden && b[0].getBoundingClientRect().width >= 43 && b[0].getAttribute('data-tip-k') === 'Heavy Pockets'; }), W + ' level 4 has its ring, found, and the other eight offer nothing');
+    await press('[data-adv="4"]');
+    ok(await p.evaluate(() => (document.querySelector('#insight .med-adv .cp-nm') || {}).textContent === 'Heavy Pockets' && !MEDP.on), W + ' pressing it says the adventure and plays nothing yet');
+    await press('#insight [data-med=advplay]'); await press('#insight .med-ok'); await p.waitForTimeout(1500);
+    ok(await p.evaluate(() => MEDP.on && MEDP.plan.len === 5 && medPos() > .5 && MEDP.plan.adv.clips.every(n => MED_BUF[n])), W + ' it plays five minutes with its own recordings');
+    await press('#insight [data-med=pause]'); ok(await p.evaluate(() => MEDP.paused), W + ' it pauses from the card');
+    await press('#insight [data-med=resume]'); await press('#insight [data-med=stop]');
+    ok(await p.evaluate(() => !MEDP.on && !!document.querySelector('#insight [data-med=advplay]')), W + ' and stops from the card');
+    await press('#insight [data-med=advplay]'); await p.evaluate(() => setTab(TAB.FIELD));
+    ok(await p.evaluate(() => !MEDP.on && !CONE.adv), W + ' leaving the Compass ends it');
+    /* recordings that are not there: said once, nothing breaks */
+    await p.route('**/sound/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html>' }));
+    await p.evaluate(() => { for (const k in MED_BUF) delete MED_BUF[k]; setTab(TAB.JOURNEY); MEDV.view = 'att'; MEDV.att.beatMode = 'off'; medRender(); });
+    await press('#jrny [data-med=attstart]'); await p.waitForTimeout(800);
+    ok(await p.evaluate(() => !MEDT.on && MSG_LOG.some(m => /recordings did not load/.test(m.msg))), W + ' missing recordings are said, not swallowed');
+    ok(errs.length === 0, W + ' still no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
+  await browser.close(); srv.close();
+  console.log('\n===== ' + PASS + ' passed, ' + FAIL + ' failed =====');
+  process.exit(FAIL ? 1 : 0);
+})();
