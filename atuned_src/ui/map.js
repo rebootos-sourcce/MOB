@@ -3647,6 +3647,15 @@ function bmRegIds(list){
  var ids=[];here.forEach(function(p){p.ids.forEach(function(i){if(ids.indexOf(i)<0)ids.push(i);});});
  ids.sort(function(a,c){return (BY[c].sq||0)-(BY[a].sq||0);});
  return ids;}
+/* The answer's "Something to check" block, and the same lines for a part button's tooltip. A part with no reading
+   gives nothing at all. */
+function bmCheckHtml(nm,side){
+ var L=partCheck(nm,side); if(!L.length)return '';
+ return '<div class="bm-chk"><div class="pm-eye" style="margin-top:14px">Something to check</div>'
+  +L.map(function(x){return '<div class="pm-dm" style="margin-top:6px"><b>'+esc(x.lab)+'.</b> '+esc(x.text)+'</div>';}).join('')+'</div>';}
+function bmCheckTip(nm,side){
+ var L=partCheck(nm,side); if(!L.length)return '';
+ return ' Something to check. '+L.map(function(x){return x.lab+': '+x.text;}).join(' ');}
 function bmRegionDrill(list){
  if(!list||!list.length)return;
  var G=BMG,r=list[0],v=r.v,pair=list.length>1;
@@ -3681,6 +3690,8 @@ function bmRegionDrill(list){
  /* CHANGED 22 December, owner ruling: the two figures that only painting filled, painted and heaviest, went with the
     pain map, and so did its summary. */
  var eye=function(t){return '<div class="pm-eye" style="margin-top:14px">'+t+'</div>';};
+ /* what to check here, the owner's readings for the parts he okayed (PARTCHECK) */
+ h+=bmCheckHtml(r.nm,pair?'':r.side);
  if(pr)h+=eye('Commonly presents as')
   +'<div class="pm-dm" style="color:var(--mid)">'+esc(pr.common)+'.</div>'
   +eye('The pattern under it')
@@ -4018,7 +4029,7 @@ function bmRegBar(){
    pill='<i class="bm-bar" style="--c:'+insFlowSw(top.b)+';--w:'+wp+'%" data-bmw="'+wp+'"></i>';
    say=', charge '+fp;}
   var tip=u('charge')+(top?' The heaviest address here, '+(/_Unnamed$/.test(top.k)?'an address with no name yet':top.k)
-     +', holds '+fmtPct('charge',top.sq)+' of the most it could.':' Nothing is held here.');
+     +', holds '+fmtPct('charge',top.sq)+' of the most it could.':' Nothing is held here.')+bmCheckTip(regs[0].nm,s);
   /* nc: a part with nothing held keeps its tile and says so in a quieter word (CSS, body.tab-energy) */
   var nc=!top;
   return '<button type="button" class="bm-pt'+(on?' on':'')+(nc?' nc':'')+'" aria-pressed="'+on+'" data-bmpart="'+pt.k+'" data-bmpv="'+vn+'"'

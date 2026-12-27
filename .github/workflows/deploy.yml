@@ -939,6 +939,8 @@ jobs:
           - { gate: achpattern, timeout: 20, command: node tests/achpattern.js }
           - { gate: avease, timeout: 20, command: node tests/avease.js }
           - { gate: bodydial, timeout: 20, command: node tests/bodydial.js }
+          # 27 December: what to check at a body part (tests/partcheck.js). New, so report only first.
+          - { gate: partcheck, timeout: 20, command: node tests/partcheck.js }
           - { gate: cheer, timeout: 20, command: node tests/cheer.js }
           - { gate: cqface, timeout: 20, command: node tests/cqface.js }
           - { gate: lawsee, timeout: 20, command: node tests/lawsee.js }

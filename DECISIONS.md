@@ -10,6 +10,25 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## What to check at a body part. Ruled 27 December.
+
+The owner walked the body part by part and okayed each. The meanings live in `PARTCHECK` (`atuned_src/engine/data/practice.js`) and reach a person on the Body page, on hover over a part button and in the answer a press opens, under "Something to check". Left is the inner world, right is outer action. Every line is a question to check, never a diagnosis. `tests/partcheck.js` holds it.
+
+His words, part by part:
+
+- Throat: "So if the throat is the home to will, directed will, it's basically saying, I don't know which way to go. So left is internal world, right is action."
+- Shoulder: "when our shoulders start to close and curl forward, we're signaling a lack of confidence. Even though we may display confidence... bravery, confidence has been diminished... When we're feeling prideful and confident, the shoulders pull back... It's an expression of expansion, of confidence, courage, bravery." And: "Helplessness. That's a good one. For the shoulders." "Right. Unable to lift."
+- Chest: "And the chest is too with the bravery and confidence. It's there too. It crosses the upper chest."
+- Hands: both are receiving and giving, by doing or by thinking; "I'll do better next time" after praise is rejecting the gift.
+- Hips and pelvis: unable to move forward, not safe to move forward, left and right; left is spinning and thinking. Pelvis is not safe expressing myself, or "I never get the things that I want".
+- Mid back: "the sadness bends the body forward, and then the grief is the kind of upper back, mid upper back leaning forward."
+- Jaw: "I'm not saying the thing I should say. And so the clenchedness is the vehicle, or I'm so stressed from my work that the clenchedness is the vehicle."
+- Solar plexus: "home of our personal power... self value, self worth, self esteem, self respect... If any of those are violated, we feel small, insecure, shy, and we may harbor resentment and want to explode".
+- Head: "you're describing hypervigilance. That's pretty appropriate."
+- Legs and feet: moving in a direction. Left is the direction you want and have not admitted, right is what is stopping you. Feet hurting is a decision not made, and not acting affects you later on. On the first wording: "That does sound good, but it also sounds like time pressure." Then: "No, if it's not a typical thing, just rushing pressure, that's fine. That's good language." The question offered with it: "What step is waiting on you?"
+
+Left open: the draft rows he did not mark (upper arm, forearm, abdomen, thigh, knee, shin and ankle on their own, the back rows other than mid back, stomach, spine, the feeling words) stay out of the app. The existing "Commonly presents as" line on the same panel names illnesses; it was not touched.
+
 ## A visual event is what appears in SeaQ's circle or through the secret doors. Ruled 27 December.
 
 His words: "that's a good word to describe what pops up in CQ or the secret doors. Visual events." A visual event on her screen carries no words in her circle. It is a team word, used in code comments, tests and hand-backs, and is never shown to a person using the app.
