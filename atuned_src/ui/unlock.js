@@ -42,6 +42,7 @@ function ulAdv(level){
  return {id:'adv:'+level, ach:a.art, adv:level, k:'ach', tone:'green', kicker:'You unlocked', term:'mark', title:a.nm, line:'An adventure on your Compass.',
   buttons:[{a:'seeit', t:'See it', tip:'Opens it on your Compass.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. It stays open on your Compass.'}]};}
 function ulOpen(m){
+ if(typeof pagePopQuiet==='function')pagePopQuiet();
  if(!m.adv){ulSee(m.ach); return;}
  setTab(TAB.COMPASS); render(); csAdventure(m.adv,0);
   /* on a phone this landed on the map with the card far below it */
@@ -68,7 +69,8 @@ function ulAdvNext(){
  if(secretList(p).some(function(r){return pracDay(r.t)===day;}))return null;
  if(UL.advFor!==p.id||Date.now()-UL.advAt>20000){
   UL.advFor=p.id; UL.advAt=Date.now(); UL.adv=null;
-  Object.keys(MED_ADV).some(function(c){
+  /* the nine are climbed 9 down to 1, so the one reached first is told first */
+  Object.keys(MED_ADV).sort(function(x,y){return y-x;}).some(function(c){
    if(secretRow(p,'adv:'+c)||!medFound(+c,medBestEx()))return false;
    UL.adv=ulAdv(+c); return !!UL.adv;});}
  return UL.adv&&!secretRow(p,UL.adv.id)?UL.adv:null;}

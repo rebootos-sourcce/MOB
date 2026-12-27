@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 27 December: phonespace 122 to 159, inside the pages on a phone (map and figure rounding, badge space, chart and card insets, one line journeys, 12 pixel week words, no empty strip in Insight) and Journal and Account on the same step. Read off a green local run.",
     "New 27 December: phonespace 122, tests/phonespace.js: on a phone one 12 step for the page gutter and under the top bar, words in a card off both edges alike, no sideways scroll, no cut chart word. 84 failed on the build before. Read off a green local run.",
     "pressfeel 50 to 62, 27 December: the quiz on a phone has even space and nothing within 16px of the logo or Talk, at six sizes. Read off a green local run.",
     "pressfeel 44 to 47 and quizvoice to 20, 27 December: the quiz says hello before it asks, with a practice number that is never kept, and Talk stands top right. Read off green local runs.",
@@ -654,7 +655,7 @@
     "storyname": 77,
     "cqname": 47,
     "funnelfit": 42,
-    "phonespace": 122,
+    "phonespace": 159,
     "hubfirst": 45,
     "quizjoin": 72,
     "relfelt": 124,
@@ -694,7 +695,7 @@
     "insight2": 37,
     "fieldnight": 78,
     "frontpage": 221,
-    "meditation": 264,
+    "meditation": 276,
     "medmix": 45,
     "motion": 78,
     "affirm": 74,

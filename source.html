@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7688 2af4ae55 2026-12-27 11:04"><head><meta charset="utf-8">
+<html lang="en" data-build="v7721 f2c54bd0 2026-12-27 12:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -15134,17 +15134,16 @@ body.tab-journey #medrail{display:block}
    the page gutter was 7 with 6 under the bar and 13 between blocks, and four
    pages set words flush against a card's edge. One step, 12, for the gutter,
    the space between blocks and the inset inside a card. Phone only, so a
-   computer is untouched. Story, Journal, Games and Account keep their own shell: other
-   hands hold them.
+   computer is untouched. The Story page and Games keep their own shell, by ruling.
    tests/phonespace.js holds it. */
 @media (max-width:720px){
- html body:not(.tab-story):not(.tab-games):not(.tab-settings) .app{padding:12px;gap:12px}
- html body:not(.tab-story):not(.tab-games):not(.tab-settings) .mid{gap:12px}
- html body:not(.tab-story):not(.tab-games):not(.tab-settings) .app>.top{padding:8px 12px}
+ html body:not(.tab-games):not(.tab-story:not(.st-full)) .app{padding:12px;gap:12px}
+ html body:not(.tab-games):not(.tab-story:not(.st-full)) .mid{gap:12px}
+ html body:not(.tab-games):not(.tab-story:not(.st-full)) .app>.top{padding:8px 12px}
  /* words and pills stand off their card's edge, the same both sides */
  #know #kbx>#kbxl{padding-left:11px;padding-right:11px}
  #iqp .show-note.iqa-show{margin-left:12px;margin-right:12px}
- #ana>.ana-wrap{padding-left:12px;padding-right:12px}
+ html body #ana>.ana-wrap{padding-left:12px;padding-right:12px}
  html body #ana>#rec{padding-left:12px;padding-right:12px;padding-bottom:12px}
  /* Through, Held and Unbuilt in three even columns: the third had wrapped
     onto a line of its own at the left */
@@ -15160,8 +15159,40 @@ body.tab-journey #medrail{display:block}
     the 11 pixel floor. !important because the chart writes 12 on the word */
  html body #ana .ana-tm-lab{padding-left:2px;padding-right:2px}
  html body #ana .ana-tm-cell.floored .ana-tm-lab{padding-left:1px;padding-right:1px}
- html body #ana .ana-tm-cell.on-chip .ana-tm-lab{padding-left:2px;padding-right:2px}
+ html body #ana .ana-tm-cell.on-chip .ana-tm-lab{padding-left:1px;padding-right:1px}
  html body #ana .ana-tm-cell:is(.floored,.on-chip) .ana-tm-nm{font-size:11px!important}
+}
+/* a short phone has no height to spare on the Journal, which must show
+   Release whole (tests/storage.js): the sides stay 12, the height as it was */
+@media (max-width:720px) and (max-height:640px){
+ html body.tab-story.st-full:not(.tab-games) .app{padding:7px 12px;gap:6px}
+ html body.tab-story.st-full:not(.tab-games) .mid{gap:12px}
+ html body.tab-story.st-full:not(.tab-games) .app>.top{padding:3px 12px}
+}
+/* AND INSIDE THE PAGES, the second pass, 27 December, read off every page
+   at 390. Phone only. */
+@media (max-width:720px){
+ /* the Compass map takes the frame's rounding, no square corner past it */
+ html body #cone.tabmode{border-radius:15px;overflow:hidden}
+ /* the Avatar's figure has no square box, and its seven badges a full step */
+ html body #avbody .avb-fig .avf{border-radius:16px}
+ html body #avbody .avs-fighalf .avbg.row{margin-top:12px;margin-bottom:48px}
+ /* the light behind the Body's seats fades out before the panel's side */
+ html body #emap #bmcv{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9px,#000 calc(100% - 9px),transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 9px,#000 calc(100% - 9px),transparent)}
+ /* one inset for the chart panels, and the dark plate stays off the fill */
+ html body #ana .ana-tm-cell.on-chip .ana-tm-lab{top:calc(50% - 4px);gap:1px;padding-top:2px;padding-bottom:2px}
+ html body #ach>.ach{padding-left:12px;padding-right:12px}
+ /* and their badges keep four to a row */
+ html body #ach .ach-band{padding-left:12px;padding-right:12px}
+ /* the two ways in: one line each, equal halves */
+ html body #jrny .med-mk{white-space:nowrap;gap:8px;padding-left:8px;padding-right:8px}
+ /* the week's small words at the page's small size, 12 */
+ html body #rit :is(.r9-legd,.r9-tsub,.r9-k,.r9-dn,.r9-tl,.r9-bk){font-size:12px}
+ /* Insight: no empty strip between its name and what it says */
+ html body #rpanel .lsec-bd:has(>#insharm){padding-top:0}
+ html body #rpanel .lsec:has(#rdrill-none)>.lsec-bd{padding-top:0}
+ html body #rpanel #rdrill-none{margin-top:0}
 }
 </style>
 <script>
@@ -24534,7 +24565,7 @@ var SABCARD={
   op:"Safety, Joy",
   n:"Notice the pause between meaning to and starting. Separate the reasonable voice from the discomfort it is steering you around. Choose the first small motion before the argument finishes."},
  "micromanager":{
-  h:"The future feels uncertain. Something may happen, but you cannot quite predict what. That uncertainty can produce anxiety before anything has actually gone wrong. The grip tightens in an attempt to make the outcome predictable: you check, correct, and take over. For a moment, control can feel like safety and the anxiety may ease. Then the room gets smaller: less space for the people around you to move, less room in you to trust without checking first. This is one possible pattern, not an explanation for every act of control. Reflection: When you cannot predict the outcome, what do you reach for first?",
+  h:"The future feels uncertain. Something may happen, but you cannot quite predict what. That uncertainty can produce anxiety before anything has actually gone wrong. The grip tightens in an attempt to make the outcome predictable: you check, correct, and take over. For a moment, control can feel like safety and the anxiety may ease. Then the room gets smaller: less space for the people around you to move, less room in you to trust without checking first. Tightening the grip is one possible pattern, not an explanation for every act of control. Reflection: When you cannot predict the outcome, what do you reach for first?",
   a:"Control isn't the problem. It works. When the fear isn't the one holding the grip, there's a beat of calm before you act, long enough to decide instead of react. Safety becomes available without verifying everything first.",
   op:"Safety, Calm",
   n:"Notice the moment the grip tightens. Separate the real risk from the old fear running it. Choose the next move from there."},
@@ -40816,7 +40847,7 @@ var INS_KNOW='You may know this one. ';
 function insLongClauses(c){
  var F=c&&INS_FEEL[c.nm]; if(!F)return [];
  return [insClause(insSeg('You have a lot of '+insNoun(c.opp)+' now where '+insNoun(c.nm)+' was.',['S.replace.'+c.nm,'CHILD.'+c.nm+'.opp'],'mine'),0),
-  insClause(insPlain('It can run past the point where it helps. ',F.long,['INS_FEEL.'+c.nm+'.long']),0)];}
+  insClause(insPlain('Even a good thing can run past the point where it helps. ',F.long,['INS_FEEL.'+c.nm+'.long']),0)];}
 function insFetMost(){
  return CHILD.map(function(c,j){return {c:c,j:j,v:S.charge[c.nm]||0};}).filter(function(x){return x.v>0;})
   .sort(function(a,b){return (b.v-a.v)||(a.j-b.j);}).map(function(x){return x.c;})[0]||null;}
@@ -56164,7 +56195,7 @@ function srcShiftAsk(t){
  s=(s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim();
  return SRC_SHIFT_ASK.test(s)||SRC_SHIFT_WANT.test(s);}
 var SRC_TO_HER=/^(?: (?:ok|okay|please|just|can you|could you|will you|would you|can we|could we|shall we|lets|let us|let s|i want to|i wanna|i d like to|i would like to|i just want to|i need to|i have to|i just need to|no|nah|yes|yeah|well|so|um|uh|hey|oh|ugh|honestly|actually|look|alright|all right|now|and|but|then|cq|seaq|dude|man|i said|i mean|you can|you should|you need to|we can|we should|thats|that is|that s|im done|i am done|enough|stop|i|we|really|kind of|you know|i think|maybe|first))* $/;
-var SRC_TO_HER_AFTER=/^(?: (?:now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
+var SRC_TO_HER_AFTER=/^(?: (?:anymore|any more|right now|now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
 function srcToHer(raw,nm,at,phrase){
  var s=nm.s, pos=nm.map[at+1], seg=raw.slice(0,pos).split(/[.!?;\n,]/).pop(), before=' '+normMap(seg).s.trim()+' ';
  var rest=raw.slice(pos).split(/[.!?;\n,]/)[0], after=normMap(rest).s.trim();
@@ -73227,7 +73258,7 @@ var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask m
 /* WORDS AIMED AT HER, OR AT THE PEOPLE WHO BUILD HER, ARE NEVER THE STORY, 27 December, the owner's talk: "Why are we
    talking about this? We should be talking about my story." went out as a question with a topic, and an old complaint
    came back as if it were his life. One sentence at a time; words reported of somebody else are a story. */
-var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
+var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b(?! ask(?:ing)? (?:me )?about my\b)|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
 /* she is asked to pick what to talk about */
 var LUC_THREAD=/^(?:(?:please|just|okay|ok|so|well|then|now),? )*(?:ask me (?:a |about a |about )?(?:thread|something|anything|one thing|a thing)|(?:give|pull|pick|throw) me a thread|(?:give|ask) me (?:a )?(?:question )?(?:from (?:my )?(?:record|story)))\b[^?]*\??$/;
 function lucAimedOne(x){
@@ -83536,7 +83567,7 @@ function medBuild(from){
  if(crossing)MEDP.g.stop(MED_CROSS_S);
  MEDP.from=from; MEDP.at=ac.currentTime+.08;
  /* louder and softer are one knob after everything, so nothing in the mix moves */
- if(!MEDP.knob||MEDP.knob.context!==ac){MEDP.knob=ac.createGain(); MEDP.knob.connect(sndOut(ac));}
+ if(!MEDP.knob||MEDP.knob.context!==ac){MEDP.knob=ac.createGain(); MEDP.duck=ac.createGain(); MEDP.knob.connect(MEDP.duck); MEDP.duck.connect(sndOut(ac)); MEDP.low=false;}
  MEDP.knob.gain.value=MEDP.vol||1;
  MEDP.g=medGraph(ac,MEDP.knob,MEDP.plan,{plain:!!MEDP.spec.plain,from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer,id:MEDP.spec.id,rise:crossing?MED_CROSS_S:undefined});
  MEDP.g.pump(from+8);}
@@ -83561,12 +83592,25 @@ function medStart(spec,len){
  sndLook().then(function(on){if(on)medRebuild();});
  medBuild(0); medLayerLoad();
  MEDP.timer=setInterval(medTick,400); medTick();
+ clearInterval(MEDP.ear); MEDP.ear=setInterval(medDuck,100); medDuck();
  medRemember(spec);
  if(typeof medAudioMark==='function')medAudioMark();
  if(typeof kaTouch==='function')kaTouch();
  return true;}
 /* the person's own seats, heaviest first, read again at every play */
 function medOrderNow(){var r=null; try{r=computeSeen();}catch(e){} return medOrder(r);}
+/* THE ROOM MUST NOT TALK TO HER. While her mic is open the whole sound steps
+   well down, and comes back when it shuts. It is asked ten times a second
+   because the tick below is too slow to be "the moment she starts listening",
+   and it reads the want as well as the fact, so it is down before the
+   recognizer has even started */
+var MED_HEAR=.12;
+function medDuck(){
+ if(!MEDP.duck)return;
+ var low=false; try{low=!!(ST_LISTEN||ST_WANT_LISTEN);}catch(e){}
+ if(low===MEDP.low)return;
+ MEDP.low=low; var p=MEDP.duck.gain, t=MEDP.duck.context.currentTime;
+ p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(low?MED_HEAR:1,t+(low?.15:1.2));}
 function medTick(){
  if(!MEDP.on||MEDP.paused)return;
  var p=medPos();
@@ -83589,7 +83633,7 @@ function medResume(){
  if(typeof kaTouch==='function')kaTouch();
  if(typeof medPaintControls==='function')medPaintControls();}
 function medStop(quiet){
- clearInterval(MEDP.timer); MEDP.timer=0;
+ clearInterval(MEDP.timer); clearInterval(MEDP.ear); MEDP.timer=0;
  if(MEDP.g)MEDP.g.stop();
  if(MEDP.on&&!quiet){try{speakStop();}catch(e){}}
  MEDP.g=null; MEDP.on=false; MEDP.paused=false; MEDP.pos=0;
@@ -116975,6 +117019,8 @@ function mjCss(){
   'body.mj #imprail{border-top:0;padding-top:0}',
   'body.mj #imprail .ir-lbl:not(.ir-lbl2){display:none}',
   'body.mj #imprail .ir-row:not(.ir-hub){height:44px;flex:none}',
+  /* the rows had fallen back to 450 with the merge: thin was what he asked to have thickened */
+  'body.mj #impsw .imps-swb,body.mj #imprail .ir-row,body.mj #imprail .ir-nm{font-weight:550}',
   /* THE CENTRE: today, then the bank, one scroll */
   'body.mj .imps-l{overflow-y:auto;scrollbar-width:none;gap:0;padding:8px 24px 24px}',
   'body.mj .imps-l>*{flex:none!important}',
@@ -117074,6 +117120,8 @@ function mjCss(){
   /* on a short desktop window the Release panel was squeezed until its own
      button was cut in half: it keeps its height and the column scrolls */
   '@media(min-width:1181px){',
+  /* a long Today scrolled Add to bank off the top: its heading stays while the list is up */
+  ' body.mj:not(.mjwrite) #j3host .j3-hd{position:sticky;top:-8px;z-index:4;background:#252D31;border-radius:0 0 12px 12px}',
   ' body.mj #impsr{overflow-y:auto}',
   ' html body.mj #impsr>#strel{min-height:376px}',
   '}'].join('\n');
@@ -183352,5 +183400,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014688816"></div>
+<div id="eof" hidden data-len="014692190"></div>
 </body></html>
