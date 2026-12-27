@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7579 8d3f498c 2026-12-27 04:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v7618 e0053247 2026-12-27 06:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -1611,7 +1611,7 @@ body:not(.tab-field) #frend{display:none!important}
 #frend.off-character .T-sup,#frend.off-character [data-call=chains],
 #frend.off-archetypes .L-archetypes,#frend.off-domains .L-domains{
  opacity:0;visibility:hidden;pointer-events:none!important;
- transition:opacity var(--t-element) cubic-bezier(.55,.085,.68,.53),visibility 0s linear var(--t-element)}
+ transition:opacity var(--t-element) var(--ease-in),visibility 0s linear var(--t-element)}
 /* A LAYER ARRIVES AND LEAVES, FJ in TASKS.md: "where are my animations?" It
    was display:none, which cannot be animated, so a switch was a cut. Now the
    layer fades out in 220ms on an ease in, a quadratic one, the canvas's own
@@ -1641,7 +1641,7 @@ body:not(.tab-field) #frend{display:none!important}
 #frend .frcq{transform-box:fill-box;transform-origin:center;transform:scale(calc(1 - .55 * var(--frfo,0)))}
 #frend .frcq-bk{opacity:calc(var(--frfo,0) * .86)}
 #frend [data-call],#frend .frnm{opacity:var(--fztx,1);transition:opacity var(--t-micro) var(--ease-out),visibility 0s linear 0s}
-#frend.notext [data-call],#frend.notext .frnm{visibility:hidden;transition:opacity var(--t-micro) cubic-bezier(.55,.085,.68,.53),visibility 0s linear var(--t-micro)}
+#frend.notext [data-call],#frend.notext .frnm{visibility:hidden;transition:opacity var(--t-micro) var(--ease-in),visibility 0s linear var(--t-micro)}
 /* the names a zoom brings in, set level beside their marks in page pixels, so
    eleven pixels is eleven pixels at any zoom and never under the floor */
 .frnm{position:absolute;inset:0;pointer-events:none;overflow:hidden}
@@ -3260,7 +3260,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"
 #insight .ins2 .ins2-tab:focus-visible{outline:2px solid var(--c);outline-offset:2px}
 #insight .ins2 .ins2-tab[aria-pressed=true]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#fff)}
 #insight .ins2-hd{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
-#insight .ins2-art{flex:none;width:44px;height:44px;fill:none;stroke:none;animation:ins2Art .52s cubic-bezier(.65,0,.35,1) both}
+#insight .ins2-art{flex:none;width:44px;height:44px;fill:none;stroke:none;animation:ins2Art .52s var(--ease-breath) both}
 #insight .ins2-sign path:first-child{fill:none;stroke:var(--cd);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 @keyframes ins2Art{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
 #insight .ins2-kd{display:block;margin:0 0 5px;font-size:13px;font-weight:400;line-height:1;letter-spacing:0;color:var(--tw-mid,#57504A)}
@@ -3279,7 +3279,7 @@ body:not(.tab-intake) #rpanel:has(#insight:empty):has(#rdrill-none[data-d="none"
 /* THE HEADSET CALLS, 25 December, owner: "instead of the circles that look like sound waves in the background ... have it animate
    sound waves ... to show this is summoning our attention". Two arcs leave each ear, the near one first, on one slow ease in and
    out, then rest for over half the round. While Listen is on they keep going without the rest. Still for a calm body */
-#rpanel #insharm .ihz-w{fill:none;stroke:var(--hzm,currentColor)!important;stroke-width:1.7;stroke-linecap:round;opacity:.28;transform-box:view-box;transform-origin:16px 12px;animation:ihzCall 4.2s cubic-bezier(.65,0,.35,1) infinite}
+#rpanel #insharm .ihz-w{fill:none;stroke:var(--hzm,currentColor)!important;stroke-width:1.7;stroke-linecap:round;opacity:.28;transform-box:view-box;transform-origin:16px 12px;animation:ihzCall 4.2s var(--ease-breath) infinite}
 #rpanel #insharm .ihz-w2{animation-delay:.22s}
 #rpanel #insharm .ihz-h{fill:none;stroke:currentColor!important;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #rpanel #insharm .ihz-e{fill:currentColor!important}
@@ -3996,7 +3996,7 @@ body.rm .ins-dot i,body.rm .ins-pb{transition:none}
 .cn-b{background:transparent;border:1px solid var(--edge);color:var(--mid);
  border-radius:var(--r-xs);padding:7px 13px;font-family:var(--sans);font-size:12.5px;
  cursor:pointer;min-height:var(--tap);display:inline-flex;align-items:center;
- transition:background .12s cubic-bezier(.22,1,.36,1), color var(--t-micro) var(--ease-out), border-color var(--t-micro) var(--ease-out)}
+ transition:background .12s var(--ease-out), color var(--t-micro) var(--ease-out), border-color var(--t-micro) var(--ease-out)}
 .cn-b:hover{background:var(--panel-2);color:var(--ink)}
 .cn-b.on{border-color:var(--accent);color:var(--accent);font-weight:500}
 
@@ -4825,6 +4825,7 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
 #staj button{display:flex;align-items:center;gap:16px;min-height:72px;padding:0 16px;border-radius:18px;border:1px solid var(--edge-2);background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
 #staj i{width:40px;height:40px;border-radius:50%;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);display:flex;align-items:center;justify-content:center;flex:none}
 #staj button:hover,#staj button:focus-visible{border-color:var(--tw-ink,#1B1714)}
+body.aj-open .rvw,body.aj-open .rvp,body.aj-open .sxp,body.aj-open .sxr,body.aj-open .sx-host,body.aj-open #ftut{visibility:hidden!important}
 .st-qrl-btn[aria-expanded="true"]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);border-color:var(--tw-ink,#1B1714)}
 @media (max-width:720px){
  #staj{width:calc(100% - 32px);margin-left:16px;flex-direction:row;justify-content:space-evenly;gap:0;padding:4px 0;background:var(--tw-raise,#FFFFFF)}
@@ -8579,7 +8580,7 @@ body.snow .rel{background:var(--tw-veil-eef1f2-82,rgba(238,241,242,.82))}
    true widths, three equal keys under it, the same space above and below */
 .fmla{width:100%;max-width:440px;margin:20px auto}
 .fmla-t{display:flex;height:12px;overflow:hidden;border-radius:6px;box-shadow:inset 0 0 0 1px var(--edge-2)}
-.fmla-s{display:block;flex:none;height:100%;transition:width .9s cubic-bezier(.4,0,.2,1)}
+.fmla-s{display:block;flex:none;height:100%;transition:width .9s var(--ease-move)}
 .fmla-through{background:var(--good)}.fmla-held{background:var(--sacral)}.fmla-unbuilt{background:transparent}
 .fmla-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .fmla-p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;border-radius:var(--r-s);cursor:help}
@@ -10603,7 +10604,7 @@ body.snow .obx-sr{stroke-opacity:.72}
 .ob-loop-d{fill:var(--sunk);stroke:var(--accent);stroke-width:1.4;stroke-opacity:.7}
 .ob-loop-g{fill:none;stroke:var(--accent);stroke-width:1.9;stroke-linecap:round;
  stroke-linejoin:round}
-.ob-loop-n{opacity:0;animation:obLoopIn .42s cubic-bezier(.22,1,.36,1) both}
+.ob-loop-n{opacity:0;animation:obLoopIn .42s var(--ease-out) both}
 @keyframes obLoopIn{0%{opacity:0}100%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.ob-loop-n{animation:none;opacity:1}}
 .ob-loopr{list-style:none;margin:0;padding:0;display:grid;
@@ -10697,7 +10698,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    shrinking while the body held still, which is a camera pulling back from
    a figure that is supposed to be arriving. Now every depth comes forward
    and the nearer moves more: far 2 per cent, the ring 4, the body 6. */
-.obx-in-arrive .obx-far{animation:obxBloom 1.6s cubic-bezier(.22,1,.36,1) both}
+.obx-in-arrive .obx-far{animation:obxBloom 1.6s var(--ease-out) both}
 @keyframes obxBloom{from{opacity:0;scale:.98}to{opacity:1;scale:1}}
 /* the edges fall away, so the eye starts where the body is */
 .obx-vig{inset:0;z-index:0;
@@ -10721,15 +10722,15 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 /* the arrival: the addresses come in clockwise from twelve, five
    milliseconds apart, so the ring is one sweep and not a scatter (the boot's
    throw runs three apart over the same 112); then the gold closes round them */
-.obx-in-arrive .obx-tk{animation:obxTick .5s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.3s + var(--s) * 5ms)}
+.obx-in-arrive .obx-tk{animation:obxTick .5s var(--ease-out) both;animation-delay:calc(.3s + var(--s) * 5ms)}
 @keyframes obxTick{from{opacity:0}to{opacity:.52}}
 /* and the ring winds into place while they arrive: the boot's own drift,
    bxDrift, -24 degrees to rest, on the child so the pose's eighth of a turn
    per step, on the parent, is never touched. The progress the ring carries
    is its parent's rotation, and that does not move here. */
-.obx-in-arrive .obx-ringsv{animation:obxWind 1.8s cubic-bezier(.22,1,.36,1) .1s backwards}
+.obx-in-arrive .obx-ringsv{animation:obxWind 1.8s var(--ease-out) .1s backwards}
 @keyframes obxWind{from{rotate:-24deg;scale:.96}to{rotate:0deg;scale:1}}
-.obx-in-arrive .obx-halo{animation:obxHalo .96s cubic-bezier(.45,0,.15,1) .86s both}
+.obx-in-arrive .obx-halo{animation:obxHalo .96s var(--ease-breath) .86s both}
 @keyframes obxHalo{0%{opacity:0;stroke-dasharray:0 100}6%{opacity:.42}100%{opacity:.42;stroke-dasharray:100 100}}
 /* ---- near: the body ---- */
 .obx-near{left:0;top:0;z-index:2;width:calc(var(--fh) * 68 / 102);height:var(--fh);
@@ -10739,7 +10740,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 /* the body's own part of the push in: from 94 per cent of its pose. Only a
    from, so it lands on whatever the pose says without this rule knowing it,
    and backwards and not both, so nothing holds the pose once it has landed */
-.obx-in-arrive .obx-near{animation:obxPush 1.6s cubic-bezier(.22,1,.36,1) backwards}
+.obx-in-arrive .obx-near{animation:obxPush 1.6s var(--ease-out) backwards}
 @keyframes obxPush{from{scale:calc(var(--fs) * .94)}}
 /* THE BREATH, round QI. The whole figure, names and lights with it, so
    nothing it carries slides off its seat. Wider more than taller, because a
@@ -10785,14 +10786,14 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    gradient, same width, so the swap is not a thing anyone can see. */
 .obx-draw{display:none;fill:none;stroke:url(#obxSkS);stroke-width:1.66}
 .obx-in-arrive .obx-draw{display:inline;
- animation:obxOutline 1s cubic-bezier(.45,0,.15,1) .6s backwards,obxPenOff 1ms 1.6s forwards}
+ animation:obxOutline 1s var(--ease-breath) .6s backwards,obxPenOff 1ms 1.6s forwards}
 @keyframes obxOutline{from{stroke-dasharray:0 100 0}to{stroke-dasharray:50 0 50}}
 @keyframes obxPenOff{to{opacity:0}}
 .obx-in-arrive .obx-skin{animation:obxRimOff 1ms 1.6s backwards,
- obxFill .7s cubic-bezier(.22,1,.36,1) 1.15s backwards}
+ obxFill .7s var(--ease-out) 1.15s backwards}
 @keyframes obxRimOff{from{stroke-opacity:0}to{stroke-opacity:0}}
 @keyframes obxFill{from{fill-opacity:0}to{fill-opacity:1}}
-.obx-in-arrive .obx-ax{animation:obxAx .6s cubic-bezier(.45,0,.55,1) .12s backwards}
+.obx-in-arrive .obx-ax{animation:obxAx .6s var(--ease-breath) .12s backwards}
 @keyframes obxAx{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
 /* THE PULSE, the wheel's thread pulse carried onto the spine: a thin line of
    ink with its tail below it, climbing from the root seat to the crown seat
@@ -10815,8 +10816,8 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 /* THE STEP'S PULSE: the same line, once, quick, in the direction of the
    step. 560ms, inside the body's own 640 move, from 60ms so it reads as a
    consequence of the press and not as the press. */
-.obx[data-dir=fwd] .obx-surge.go{animation:obxSurgeUp .56s cubic-bezier(.45,0,.55,1) 60ms both,obxSurgeOp .56s 60ms both}
-.obx[data-dir=back] .obx-surge.go{animation:obxSurgeDn .56s cubic-bezier(.45,0,.55,1) 60ms both,obxSurgeOp .56s 60ms both}
+.obx[data-dir=fwd] .obx-surge.go{animation:obxSurgeUp .56s var(--ease-breath) 60ms both,obxSurgeOp .56s 60ms both}
+.obx[data-dir=back] .obx-surge.go{animation:obxSurgeDn .56s var(--ease-breath) 60ms both,obxSurgeOp .56s 60ms both}
 @keyframes obxSurgeUp{from{translate:0 -50%}to{translate:0 calc(-50% - var(--fh) * var(--cl))}}
 @keyframes obxSurgeDn{from{translate:0 calc(-50% - var(--fh) * var(--cl))}to{translate:0 -50%}}
 @keyframes obxSurgeOp{
@@ -10884,7 +10885,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .obx-wave{position:absolute;width:calc(var(--fh) * .07);height:calc(var(--fh) * .07);
  left:calc(var(--fh) * -.035);top:calc(var(--fh) * -.035);border-radius:50%;
  border:1.5px solid var(--c);opacity:0}
-.obx-glow.on.ign .obx-wave{animation:obxWave .96s cubic-bezier(.22,1,.36,1) both;animation-delay:var(--ig,0ms)}
+.obx-glow.on.ign .obx-wave{animation:obxWave .96s var(--ease-out) both;animation-delay:var(--ig,0ms)}
 @keyframes obxWave{0%{opacity:.85;scale:.3}100%{opacity:0;scale:3.2}}
 /* THE NAMES, in pixels at every size. Shown where the step is about the
    seats, and otherwise only beside a seat that carries a reading. The
@@ -10925,7 +10926,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    from: measured, the seven names went from 1 to 0 in one frame on Arrive to
    Ask. Backwards holds only the hidden start through the delay; the end is
    the base rule's own 1, which the fade then has to leave from. */
-.obx-in-arrive .obx-fn{animation:obxName .5s cubic-bezier(.22,1,.36,1) backwards;animation-delay:calc(1.05s + var(--i) * 60ms)}
+.obx-in-arrive .obx-fn{animation:obxName .5s var(--ease-out) backwards;animation-delay:calc(1.05s + var(--i) * 60ms)}
 /* THE NAMES COME IN AFTER THE BODY HAS LANDED, on the step that is about the
    body. Measured at 390 on Feel to Body: the names began their fade at 0ms
    while the body was still the half scale emblem, so for the first 160ms
@@ -11130,12 +11131,12 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
    --dy carries the sign. The headline rises out of its own line a word at a
    time. Only a change of step adds .obx-enter: a redraw on the same step,
    an answer on the mirror, does not move a thing. ---- */
-.obx-enter .obx-in>*{animation:obxRise .44s cubic-bezier(.22,1,.36,1) both;
+.obx-enter .obx-in>*{animation:obxRise .44s var(--ease-out) both;
  animation-delay:calc(var(--d0) + var(--si,0) * 70ms)}
 .obx-enter .obx-in>.ob-h,.obx-enter .obx-in>.ob-seats{animation:none}
-.obx-enter .ob-h .obx-w{animation:obxWord .56s cubic-bezier(.22,1,.36,1) both;
+.obx-enter .ob-h .obx-w{animation:obxWord .56s var(--ease-out) both;
  animation-delay:calc(var(--d0) + 60ms + var(--wi,0) * 45ms)}
-.obx-enter .ob-seats>.ob-seat{animation:obxRise .4s cubic-bezier(.22,1,.36,1) both;
+.obx-enter .ob-seats>.ob-seat{animation:obxRise .4s var(--ease-out) both;
  animation-delay:calc(var(--d0) + var(--si,0) * 70ms + var(--ci,0) * 28ms)}
 @keyframes obxRise{from{opacity:0;translate:0 calc(var(--dy) * 26px)}to{opacity:1;translate:0 0}}
 @keyframes obxWord{from{translate:0 calc(var(--dy) * 112%)}to{translate:0 0}}
@@ -11262,7 +11263,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 .obx .ob-g b{font-size:12.5px;font-weight:600;letter-spacing:.04em;color:var(--dim)}
 .obx .ob-g span{font-size:1em;line-height:1.5;color:var(--ink);max-width:46ch}
 .obx-enter .obx-in>.ob-grid{animation:none}
-.obx-enter .ob-grid>.ob-g{animation:obxRise .44s cubic-bezier(.22,1,.36,1) both;
+.obx-enter .ob-grid>.ob-g{animation:obxRise .44s var(--ease-out) both;
  animation-delay:calc(var(--d0) + var(--si,0) * 70ms + var(--ci,0) * 80ms)}
 @media(max-width:899px){
  .obx .ob-grid{margin:18px 0 14px}
@@ -11443,9 +11444,24 @@ body.booted{--boot-done:1}
  .intro-seed,.intro-seed::after{animation:none}}
 /* the tab entrance. six pixels, one context step. see setTab for why the
    class is removed and the layout read before it is put back. */
-@keyframes tabIn{from{opacity:0;transform:translateY(6px)}
+@keyframes tabIn{from{opacity:0;transform:translateY(var(--tab-rise,6px))}
  to{opacity:1;transform:none}}
 .tabin{animation:tabIn var(--m-open) var(--m-ease-open) both}
+/* SeaQ's circle does not move when its page arrives: a fade and no rise */
+@keyframes pgIn{from{opacity:0}}
+@keyframes pgOut{to{opacity:0}}
+#story{--tab-rise:0px}
+/* ONE PAGE HANDS OVER TO THE NEXT, pageSwap in ui/panels.js. Named only while
+   it runs, so nothing on the page carries a transition name at rest. The
+   header is not captured: it stays live for the pour. Nothing waits on it,
+   a press goes straight through. */
+html.vtp{view-transition-name:none}
+html.vtp .mid{view-transition-name:page}
+html.vtp::view-transition{pointer-events:none}
+html.vtp::view-transition-group(page){animation:none}
+html.vtp::view-transition-old(page){animation:pgOut var(--t-micro) var(--ease-in) both;mix-blend-mode:normal}
+html.vtp::view-transition-new(page){animation:tabIn var(--t-micro) var(--ease-out) both;mix-blend-mode:normal}
+html.vtp.vtp-still::view-transition-new(page){animation-name:pgIn}
 /* PAINT TO SELECT. A region is nearly invisible until it is pointed at, which
    is what makes the figure a surface to paint on rather than a diagram with
    nine boxes drawn on it. The selected one holds a low wash so the person can
@@ -12287,24 +12303,24 @@ body.rail2 .rbar .rb-row,body.rail2 .rbar::before{pointer-events:none}
 .sx:focus{outline:none}
 .sx-col{display:flex;flex-direction:column;align-items:center;gap:22px;width:min(560px,100%);margin:auto}
 .sx-face{position:relative;width:min(86vw,420px,52vh);aspect-ratio:1;flex:0 0 auto;
- animation:sxIn 600ms cubic-bezier(.22,1,.36,1) both}
+ animation:sxIn 600ms var(--ease-out) both}
 .sx-face canvas{position:absolute;inset:0;width:100%;height:100%}
 @keyframes sxIn{from{scale:.94;opacity:0}to{scale:1;opacity:1}}
 .sx-text{display:grid;justify-items:center;gap:16px;width:100%;text-align:center}
 .sx-slot{display:grid;width:100%}
 .sx-slot>*{grid-area:1/1;margin:0}
 .sx-l1,.sx-ex,.sx-row,.sx-go{opacity:0;translate:0 8px;
- transition:opacity 220ms cubic-bezier(.22,1,.36,1),translate 220ms cubic-bezier(.22,1,.36,1)}
+ transition:opacity 220ms var(--ease-out),translate 220ms var(--ease-out)}
 .sx-l1{align-self:center;font-size:17px;line-height:1.45;color:rgba(239,237,232,.92)}
 .sx-l1.on,.sx-ex.on,.sx-row.on,.sx-go.on{opacity:1;translate:0 0}
-.sx-l1.off{opacity:0;translate:0 0;transition:opacity 180ms cubic-bezier(.4,0,1,1)}
+.sx-l1.off{opacity:0;translate:0 0;transition:opacity 180ms var(--ease-in)}
 .sx-eb{margin:0 0 6px;font-size:12px;color:rgba(239,237,232,.55)}
 .sx-s{margin:0;font-size:17px;line-height:1.5;color:rgba(239,237,232,.92)}
-.sx-w{opacity:0;transition:opacity 160ms cubic-bezier(.22,1,.36,1)}
+.sx-w{opacity:0;transition:opacity 160ms var(--ease-out)}
 .sx-w.on{opacity:1}
 .sx-u{position:relative;white-space:nowrap}
 .sx-u::after{content:'';position:absolute;left:0;right:0;bottom:-3px;height:1.5px;background:var(--sc);
- scale:0 1;transform-origin:left center;transition:scale 150ms cubic-bezier(.22,1,.36,1)}
+ scale:0 1;transform-origin:left center;transition:scale 150ms var(--ease-out)}
 .sx-u.on::after{scale:1 1}
 .sx-rows{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .sx-row{font-size:14px;color:rgba(239,237,232,.72);display:flex;align-items:center;justify-content:center;gap:10px}
@@ -12313,10 +12329,10 @@ body.rail2 .rbar .rb-row,body.rail2 .rbar::before{pointer-events:none}
 .sx-go{translate:0 6px;min-height:54px}
 .sx-go .btn{visibility:hidden}
 .sx-go.on .btn{visibility:visible}
-.sx.sx-out .sx-col{scale:.96;opacity:0;transition:scale 260ms cubic-bezier(.4,0,1,1),opacity 260ms cubic-bezier(.4,0,1,1)}
+.sx.sx-out .sx-col{scale:.96;opacity:0;transition:scale 260ms var(--ease-in),opacity 260ms var(--ease-in)}
 /* the ground holds until the first card is under it, 120ms into the exit,
    and only then thins, so the Journal behind both never shows between them */
-.sx.sx-out{background-color:rgba(6,6,10,0);transition:background-color 140ms cubic-bezier(.4,0,1,1) 120ms}
+.sx.sx-out{background-color:rgba(6,6,10,0);transition:background-color 140ms var(--ease-in) 120ms}
 
 /* STILL, the end frame and nothing on the way to it. Set by the script from
    rbStill (ui/component.js), which also answers the person's own quiet
@@ -12986,7 +13002,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
    the negative margins hold the pitch, so the drawing is where it was and only the part a finger can land on grows */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ins-dot{flex:0 0 44px;width:44px;height:44px;margin:-8px -7px;min-width:0;border-radius:22px;color:inherit}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ins-dot i{position:relative;z-index:1;box-sizing:border-box;width:8px!important;height:8px!important;border:1.5px solid var(--tw-line-b9c3c9,#B9C3C9)!important;border-radius:50%!important;background:var(--tw-plate-eef1f2,#EEF1F2);transform:none!important;
- transition:width 320ms cubic-bezier(.22,1,.36,1),background-color 320ms cubic-bezier(.22,1,.36,1)}
+ transition:width 320ms var(--ease-out),background-color 320ms var(--ease-out)}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ins-dot:hover i{border-color:var(--tw-dim,#8F8881)!important}
 /* the dots are joined by a hairline from one centre to the next, behind the open rings */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ins-dot+.ins-dot::before{content:"";position:absolute;left:-8px;right:50%;top:50%;height:1px;background:var(--tw-plate-b9c3c9,#B9C3C9)}
@@ -14084,7 +14100,7 @@ html body.tab-energy #bmov .fb-grp{grid-template-columns:repeat(3,minmax(0,1fr))
 html body.tab-energy :is(#bmview,#bmov) .fb-b{flex:none;width:auto;min-width:0;max-width:none;height:var(--bmt);min-height:0;
  padding:6px 3px;gap:calc(5px * var(--tk));justify-content:center;border:0;border-radius:12px;background:var(--tw-raise,#FFFFFF);
  box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));color:var(--tw-ink,#1B1714);
- transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1),color 160ms cubic-bezier(.4,0,.2,1)}
+ transition:background-color 160ms var(--ease-move),box-shadow 160ms var(--ease-move),color 160ms var(--ease-move)}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:hover{background:var(--tw-raise,#FFFFFF);box-shadow:inset 0 0 0 1px var(--tw-hair-30,rgba(27,23,20,.30))}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:active{transform:none}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:2px}
@@ -14130,7 +14146,7 @@ html body.tab-energy #bmregs .bm-ph{justify-content:flex-start;gap:6px;min-heigh
 html body.tab-energy #bmregs .bm-pl{align-self:end;padding:0 0 1px 1px;font-size:calc(11px * var(--tk));line-height:calc(14px * var(--tk));font-weight:600;
  letter-spacing:.04em;color:var(--tw-dim,#6F675F)}
 html body.tab-energy #bmregs .bm-pt{flex-direction:row;gap:0;padding:0 1px;border:0;border-radius:10px;background:var(--tw-raise,#FFFFFF);width:auto;height:auto;min-width:0;min-height:0;
- box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));color:var(--tw-ink,#1B1714);transition:background-color 160ms cubic-bezier(.4,0,.2,1),box-shadow 160ms cubic-bezier(.4,0,.2,1)}
+ box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));color:var(--tw-ink,#1B1714);transition:background-color 160ms var(--ease-move),box-shadow 160ms var(--ease-move)}
 html body.tab-energy #bmregs .bm-pt svg{display:none!important}
 /* under 1700 the two panels stand one above the other, each the rail's full width, so a word keeps its room (Sacrum clipped three across at 1440); the rail scrolls there as it always has */
 @media (max-width:1699px){html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:18px}html body.tab-energy #bmregs .bm-pv{grid-template-rows:auto repeat(var(--bm-mr,2),minmax(44px,auto)) auto repeat(var(--bm-sr,10),minmax(44px,auto))}html body.tab-energy #bmregs .bm-pv+.bm-pv::before{display:none}}
@@ -14178,9 +14194,9 @@ html body.tab-energy #bmov .bm-ovrow .fb-gl svg,html body.tab-energy #bmov .bm-o
  width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
 html body.tab-energy #bmov .bm-ovrow .fb-nm{flex:1 1 auto;min-width:0;text-align:left;text-wrap:nowrap;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
  font-size:calc(13.5px * var(--tk));line-height:calc(16px * var(--tk));padding:0;height:auto}
-html body.tab-energy #bmov .bm-sw{flex:none;position:relative;width:28px;height:16px;border-radius:9px;background:var(--tw-plate-e3e7ea,#E3E7EA);transition:background-color 160ms cubic-bezier(.4,0,.2,1)}
+html body.tab-energy #bmov .bm-sw{flex:none;position:relative;width:28px;height:16px;border-radius:9px;background:var(--tw-plate-e3e7ea,#E3E7EA);transition:background-color 160ms var(--ease-move)}
 html body.tab-energy #bmov .bm-sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--tw-raise,#FFFFFF);
- box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left 160ms cubic-bezier(.4,0,.2,1)}
+ box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left 160ms var(--ease-move)}
 html body.tab-energy #bmov .bm-ovrow.on .bm-sw{background:var(--tw-ink-fill,#16181D)}
 html body.tab-energy #bmov .bm-ovrow.on .bm-sw::after{left:14px}
 /* the 34 high row is the desk's; on a touch width it keeps the 44 tap floor */
@@ -14205,7 +14221,7 @@ html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:ho
 /* the well */
 html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;height:44px;border:0;border-radius:999px;background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);
  display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;
- touch-action:manipulation;transition:background-color 160ms cubic-bezier(.4,0,.2,1),opacity 160ms cubic-bezier(.4,0,.2,1)}
+ touch-action:manipulation;transition:background-color 160ms var(--ease-move),opacity 160ms var(--ease-move)}
 html body.tab-energy .pm-well .bm-ctl svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk));fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 html body.tab-energy .pm-well .bm-ctl:hover{background:var(--panel)}
 html body.tab-energy .pm-well .bm-ctl:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
@@ -14299,7 +14315,7 @@ body.tab-story.st-full .st-colb .st-lsbank:disabled{opacity:.45;cursor:default}
 .j3-kill:hover,.j3-kill:focus-visible{color:var(--tw-bad,#D14743);background:var(--tw-raise,#FFFFFF);outline:none}
 .j3-meta{display:flex;flex-wrap:wrap;gap:4px;padding:5px 4px 0 6px}
 .j3-tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--tw-veil-ffffff-80,rgba(255,255,255,.8));box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));font-size:12px;line-height:16px;font-weight:500;color:var(--tw-mid,#57504A)}
-.j3-cap.new .j3-chip{animation:j3in .8s cubic-bezier(.65,0,.35,1) both}
+.j3-cap.new .j3-chip{animation:j3in .8s var(--ease-breath) both}
 .j3-cap.new .j3-tag{animation:j3tag .3s var(--ease-move) .6s both}
 .j3-cap.gone{opacity:0;transform:translateX(24px);transition:opacity var(--m-panel) var(--m-ease-close),transform var(--m-panel) var(--m-ease-close)}
 @keyframes j3in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
@@ -14404,7 +14420,7 @@ body #stleft .st-pl.j3t{position:relative;display:flex;align-items:center;justif
 body #stleft .st-pl.j3t::before,body #stleft .st-pl.j3t::after{display:none}
 body #stleft .st-pl-row .st-pl.j3t:hover{background:none}
 body #stleft .st-pl.j3t .ico{position:relative;flex:none}
-body #stleft .st-pl.j3t .ico svg{display:block;width:20px;height:20px;fill:initial;stroke:none;opacity:1;overflow:visible;transform:none;transition:transform .25s cubic-bezier(.34,1.56,.64,1)}
+body #stleft .st-pl.j3t .ico svg{display:block;width:20px;height:20px;fill:initial;stroke:none;opacity:1;overflow:visible;transform:none;transition:transform .25s var(--ease-land)}
 body #stleft .st-pl.j3t:hover .ico svg{transform:translateY(-1px) scale(1.06)}
 body #stleft .st-pl.j3t.lit{color:var(--tw-ink,#1B1714)}
 body #stleft .st-pl.j3t.dim{color:var(--tw-dim,#A49B92)}
@@ -27150,299 +27166,299 @@ try{window.__at&&window.__at('engine/data/intakemore.js');}catch(e){}
    Generated once from the reviewed set; edit by hand from here on. */
 const QZ_ITEMS=[
  {id:'L01', kind:'L', nm:'Truth', rev:0, lines:{
-   left:['Your boss asks what went wrong, and the honest answer is awkward. When it costs you, how often do you give the honest answer?',
-    'Your boss asks what went wrong. When it costs you, how often do you give the honest answer?'],
-   right:['Your boss asks what went wrong, and the honest answer is awkward. When nobody would know, how often do you give the honest answer?',
-    'Your boss asks what went wrong. When nobody would know, how often do you give the honest answer?'],
-   neutral:['Your boss asks what went wrong, and the honest answer is awkward. On an ordinary day, how often do you give the honest answer?',
-    'Your boss asks what went wrong. On an ordinary day, how often do you give the honest answer?']}},
+   left:['Your boss asks what went wrong, and the true answer is awkward. Saying it could look pretty bad. How often do you tell it straight?',
+    'Your boss asks what went wrong. The truth looks bad. How often do you tell it straight?'],
+   right:['Your boss asks what went wrong, and the true answer is awkward. No one else could ever check your story... How often do you tell it straight?',
+    'Your boss asks what went wrong. No one could ever check. How often do you tell it straight?'],
+   neutral:['Your boss asks what went wrong, and the true answer is awkward. You\'re both holding coffee by the printer. How often do you tell it straight?',
+    'Your boss asks what went wrong. You\'re both holding coffee. How often do you tell it straight?']}},
  {id:'L02', kind:'L', nm:'Transparency', rev:0, lines:{
-   left:['A friend asks how you are, and things are not great. When it costs you, how often do you give the real answer?',
-    'A friend asks how you are. When it costs you, how often do you give the real answer?'],
-   right:['A friend asks how you are, and things are not great. When nobody would know, how often do you give the real answer?',
-    'A friend asks how you are. When nobody would know, how often do you give the real answer?'],
-   neutral:['A friend asks how you are, and things are not great. On an ordinary day, how often do you give the real answer?',
-    'A friend asks how you are. On an ordinary day, how often do you give the real answer?']}},
+   left:['A friend asks how you are, and it\'s been rough. You\'re late, and the truth takes a while. How often do you say how you really are?',
+    'A friend asks how you\'ve been. You\'re already running late. How often do you say how you really are?'],
+   right:['A friend asks how you are, and it\'s been rough. A quick thumbs-up would fool them. How often do you say how you really are?',
+    'A friend asks how you\'ve been. A thumbs-up would fool them. How often do you say how you really are?'],
+   neutral:['A friend asks how you are, and it\'s been rough. You\'re both waiting for the same bus. How often do you say how you really are?',
+    'A friend asks how you\'ve been. You\'re both at the bus stop. How often do you say how you really are?']}},
  {id:'L03', kind:'L', nm:'Justice', rev:0, lines:{
-   left:['A coworker did the work and you got the thanks. When it costs you, how often do you say whose work it was?',
-    'You got thanked for a coworker\'s work. When it costs you, how often do you say whose work it was?'],
-   right:['A coworker did the work and you got the thanks. When nobody would know, how often do you say whose work it was?',
-    'You got thanked for a coworker\'s work. When nobody would know, how often do you say whose work it was?'],
-   neutral:['A coworker did the work and you got the thanks. On an ordinary day, how often do you say whose work it was?',
-    'You got thanked for a coworker\'s work. On an ordinary day, how often do you say whose work it was?']}},
+   left:['You\'re getting thanked for something a coworker actually did. Speaking up means losing the gold star. How often do you say it was them?',
+    'You got your coworker\'s thank-you. You\'d lose the gold star. How often do you say it was them?'],
+   right:['You\'re getting thanked for something a coworker actually did. They\'re off today and won\'t ever hear. How often do you say it was them?',
+    'You got your coworker\'s thank-you. They\'ll never hear about it. How often do you say it was them?'],
+   neutral:['You\'re getting thanked for something a coworker actually did. The whole team\'s there, eating bagels. How often do you say it was them?',
+    'You got your coworker\'s thank-you. The team\'s eating bagels. How often do you say it was them?']}},
  {id:'L04', kind:'L', nm:'Unity', rev:0, lines:{
-   left:['A stranger\'s car is stuck in the snow. When it costs you, how often do you stop and help push?',
-    'A stranger\'s car is stuck. When it costs you, how often do you stop and help push?'],
-   right:['A stranger\'s car is stuck in the snow. When nobody would know, how often do you stop and help push?',
-    'A stranger\'s car is stuck. When nobody would know, how often do you stop and help push?'],
-   neutral:['A stranger\'s car is stuck in the snow. On an ordinary day, how often do you stop and help push?',
-    'A stranger\'s car is stuck. On an ordinary day, how often do you stop and help push?']}},
+   left:['You see a stranger\'s car spinning its wheels in the snow. Helping means running late. How often do you stop and push?',
+    'You see a stranger\'s car stuck. Helping means running late. How often do you stop and push?'],
+   right:['You see a stranger\'s car spinning its wheels in the snow. No one else is around to see you pass. How often do you stop and push?',
+    'You see a stranger\'s car stuck. No one would see you pass. How often do you stop and push?'],
+   neutral:['You see a stranger\'s car spinning its wheels in the snow. You\'re walking home with a bag of groceries. How often do you stop and push?',
+    'You see a stranger\'s car stuck. You\'ve got your groceries. How often do you stop and push?']}},
  {id:'L05', kind:'L', nm:'Awareness', rev:0, lines:{
-   left:['You\'re up late, scrolling on your phone. When it costs you, how often do you put the phone down?',
-    'You\'re up late on your phone. When it costs you, how often do you put the phone down?'],
-   right:['You\'re up late, scrolling on your phone. When nobody would know, how often do you put the phone down?',
-    'You\'re up late on your phone. When nobody would know, how often do you put the phone down?'],
-   neutral:['You\'re up late, scrolling on your phone. On an ordinary day, how often do you put the phone down?',
-    'You\'re up late on your phone. On an ordinary day, how often do you put the phone down?']}},
+   left:['It\'s late, you\'re in bed, and your phone\'s still going. Stopping now means missing the good part. How often do you put it down?',
+    'You\'re up late on your phone. You\'d miss the good part. How often do you put it down?'],
+   right:['It\'s late, you\'re in bed, and your phone\'s still going. Everyone else is asleep and none the wiser... How often do you put it down?',
+    'You\'re up late on your phone. Everyone else is asleep. How often do you put it down?'],
+   neutral:['It\'s late, you\'re in bed, and your phone\'s still going. Your charger\'s plugged in right by the pillow. How often do you put it down?',
+    'You\'re up late on your phone. Your charger\'s by the pillow. How often do you put it down?']}},
  {id:'L06', kind:'L', nm:'Nature', rev:0, lines:{
-   left:['Rain wrecks the plans you made for the day. When it costs you, how often do you go with it?',
-    'Rain wrecks your plans. When it costs you, how often do you go with it?'],
-   right:['Rain wrecks the plans you made for the day. When nobody would know, how often do you go with it?',
-    'Rain wrecks your plans. When nobody would know, how often do you go with it?'],
-   neutral:['Rain wrecks the plans you made for the day. On an ordinary day, how often do you go with it?',
-    'Rain wrecks your plans. On an ordinary day, how often do you go with it?']}},
+   left:['You had the whole day planned, and then it pours. You already paid for the tickets. How often do you just go with it?',
+    'Your plans just got rained out. You already paid. How often do you just go with it?'],
+   right:['You had the whole day planned, and then it pours. Nobody\'s around to see you sulk... How often do you just go with it?',
+    'Your plans just got rained out. Nobody would see you sulk. How often do you just go with it?'],
+   neutral:['You had the whole day planned, and then it pours. Your shoes were already on by the door. How often do you just go with it?',
+    'Your plans just got rained out. Your shoes were already on. How often do you just go with it?']}},
  {id:'L07', kind:'L', nm:'Presence', rev:0, lines:{
-   left:['A friend is telling you something hard, and your phone keeps buzzing. When it costs you, how often do you stay with them, phone down?',
-    'A friend is telling you something hard. When it costs you, how often do you stay with them, phone down?'],
-   right:['A friend is telling you something hard, and your phone keeps buzzing. When nobody would know, how often do you stay with them, phone down?',
-    'A friend is telling you something hard. When nobody would know, how often do you stay with them, phone down?'],
-   neutral:['A friend is telling you something hard, and your phone keeps buzzing. On an ordinary day, how often do you stay with them, phone down?',
-    'A friend is telling you something hard. On an ordinary day, how often do you stay with them, phone down?']}},
+   left:['Your friend\'s telling you something hard, and your phone keeps buzzing. Those buzzes could be plans you\'re missing. How often does your phone stay down?',
+    'Your friend\'s opening up, phone buzzing. You might miss some plans. How often does your phone stay down?'],
+   right:['Your friend\'s telling you something hard, and your phone keeps buzzing. They\'re looking away and wouldn\'t catch you peeking. How often does your phone stay down?',
+    'Your friend\'s opening up, phone buzzing. They wouldn\'t catch you peeking. How often does your phone stay down?'],
+   neutral:['Your friend\'s telling you something hard, and your phone keeps buzzing. You\'re both on the couch with a bag of chips. How often does your phone stay down?',
+    'Your friend\'s opening up, phone buzzing. You\'ve got chips on the couch. How often does your phone stay down?']}},
  {id:'L08', kind:'L', nm:'Humility', rev:1, lines:{
-   left:['You\'re sure you\'re right in an argument. When it costs you, how often do you dig in without checking?',
-    'You\'re sure you\'re right. When it costs you, how often do you dig in without checking?'],
-   right:['You\'re sure you\'re right in an argument. When nobody would know, how often do you dig in without checking?',
-    'You\'re sure you\'re right. When nobody would know, how often do you dig in without checking?'],
-   neutral:['You\'re sure you\'re right in an argument. On an ordinary day, how often do you dig in without checking?',
-    'You\'re sure you\'re right. On an ordinary day, how often do you dig in without checking?']}},
+   left:['You\'re mid-argument and sure you\'re right. Being wrong here would be pretty awkward. How often do you dig in without checking?',
+    'You\'re sure you\'re right. Being wrong would sting. How often do you dig in without checking?'],
+   right:['You\'re mid-argument and totally sure you\'re right. Nobody else is around to fact-check you. How often do you dig in without checking?',
+    'You\'re sure you\'re right. Nobody can fact-check you. How often do you dig in without checking?'],
+   neutral:['You\'re mid-argument and totally sure you\'re right. It\'s about who left the milk out. How often do you dig in without checking?',
+    'You\'re sure you\'re right. It\'s about the milk. How often do you dig in without checking?']}},
  {id:'L09', kind:'L', nm:'Equanimity', rev:0, lines:{
-   left:['Someone cuts you off in traffic. When it costs you, how often do you shrug it off?',
-    'Someone cuts you off in traffic. When it costs you, how often do you shrug it off?'],
-   right:['Someone cuts you off in traffic. When nobody would know, how often do you shrug it off?',
-    'Someone cuts you off in traffic. When nobody would know, how often do you shrug it off?'],
-   neutral:['Someone cuts you off in traffic. On an ordinary day, how often do you shrug it off?',
-    'Someone cuts you off in traffic. On an ordinary day, how often do you shrug it off?']}},
+   left:['You\'re on the road, and someone swerves right in front of you. Now you\'re stuck behind them and running late. How often do you shrug it off?',
+    'Someone cuts you off in traffic. Now you\'re running late. How often do you shrug it off?'],
+   right:['You\'re on the road, and someone swerves right in front of you. The windows are up, so nobody would hear a thing. How often do you shrug it off?',
+    'Someone cuts you off in traffic. Nobody would hear you yell. How often do you shrug it off?'],
+   neutral:['You\'re on the road, and someone swerves right in front of you. Your favorite song\'s on. How often do you shrug it off?',
+    'Someone cuts you off in traffic. Your song\'s on. How often do you shrug it off?']}},
  {id:'L10', kind:'L', nm:'Compassion', rev:0, lines:{
-   left:['Someone you don\'t like is having a rough week. When it costs you, how often do you show them some kindness?',
-    'Someone you don\'t like has a rough week. When it costs you, how often do you show them some kindness?'],
-   right:['Someone you don\'t like is having a rough week. When nobody would know, how often do you show them some kindness?',
-    'Someone you don\'t like has a rough week. When nobody would know, how often do you show them some kindness?'],
-   neutral:['Someone you don\'t like is having a rough week. On an ordinary day, how often do you show them some kindness?',
-    'Someone you don\'t like has a rough week. On an ordinary day, how often do you show them some kindness?']}},
+   left:['Someone you can\'t stand at work is having a rough week. Being nice would eat up your lunch break. How often are you kind to them?',
+    'Your least favorite person is having a bad week. Kindness costs your lunch break. How often are you kind to them?'],
+   right:['Someone you can\'t stand at work is having a rough week. It could stay a secret. How often are you kind to them?',
+    'Your least favorite person is having a bad week. It could stay secret. How often are you kind to them?'],
+   neutral:['Someone you can\'t stand at work is having a rough week. You\'re both filling water bottles at the sink. How often are you kind to them?',
+    'Your least favorite person is having a bad week. You\'re both at the sink. How often are you kind to them?']}},
  {id:'L11', kind:'L', nm:'Forgiveness', rev:0, lines:{
-   left:['Someone lets you down. When it costs you, how often do you put it down overnight?',
-    'Someone lets you down. When it costs you, how often do you put it down overnight?'],
-   right:['Someone lets you down. When nobody would know, how often do you put it down overnight?',
-    'Someone lets you down. When nobody would know, how often do you put it down overnight?'],
-   neutral:['Someone lets you down. On an ordinary day, how often do you put it down overnight?',
-    'Someone lets you down. On an ordinary day, how often do you put it down overnight?']}},
+   left:['Your friend promised to show up... and didn\'t. So now the whole job is yours. How often are you cool with them by tomorrow?',
+    'Your friend really lets you down. Now the whole job is yours. How often are you cool with them by tomorrow?'],
+   right:['Your friend promised to show up... and didn\'t. They have no clue you even noticed. How often are you cool with them by tomorrow?',
+    'Your friend really lets you down. They don\'t know you noticed. How often are you cool with them by tomorrow?'],
+   neutral:['Your friend promised to show up... and didn\'t. Your snacks are already out on the table. How often are you cool with them by tomorrow?',
+    'Your friend really lets you down. Your snacks are out. How often are you cool with them by tomorrow?']}},
  {id:'L12', kind:'L', nm:'Generosity', rev:0, lines:{
-   left:['Someone on the street asks you for a few dollars. When it costs you, how often do you give it?',
-    'Someone asks you for a few dollars. When it costs you, how often do you give it?'],
-   right:['Someone on the street asks you for a few dollars. When nobody would know, how often do you give it?',
-    'Someone asks you for a few dollars. When nobody would know, how often do you give it?'],
-   neutral:['Someone on the street asks you for a few dollars. On an ordinary day, how often do you give it?',
-    'Someone asks you for a few dollars. On an ordinary day, how often do you give it?']}},
+   left:['As you leave a shop, a stranger asks for a few bucks. It\'s the money you saved for a treat. How often do you hand it over?',
+    'A stranger asks you for a few bucks. It\'s your treat money. How often do you hand it over?'],
+   right:['As you leave a shop, a stranger asks for a few bucks. No one you know is anywhere nearby. How often do you hand it over?',
+    'A stranger asks you for a few bucks. No one you know is around. How often do you hand it over?'],
+   neutral:['As you leave a shop, a stranger asks for a few bucks. There\'s change in your hand from buying gum. How often do you hand it over?',
+    'A stranger asks you for a few bucks. You\'ve got gum change. How often do you hand it over?']}},
  {id:'L13', kind:'L', nm:'Aesthetic Beauty', rev:0, lines:{
-   left:['A job is finished, but it isn\'t done well. When it costs you, how often do you do it over properly?',
-    'A job is done, but not well. When it costs you, how often do you do it over properly?'],
-   right:['A job is finished, but it isn\'t done well. When nobody would know, how often do you do it over properly?',
-    'A job is done, but not well. When nobody would know, how often do you do it over properly?'],
-   neutral:['A job is finished, but it isn\'t done well. On an ordinary day, how often do you do it over properly?',
-    'A job is done, but not well. On an ordinary day, how often do you do it over properly?']}},
+   left:['You just finished a job, and honestly... it\'s kind of sloppy. Redoing it means giving up your evening. How often do you do it over?',
+    'You finished, but it\'s sloppy. Redoing it eats your evening. How often do you do it over?'],
+   right:['You just finished a job, and honestly, it\'s kind of sloppy. No one would ever spot the sloppy bits. How often do you do it over?',
+    'You finished, but it\'s sloppy. No one would ever notice. How often do you do it over?'],
+   neutral:['You just finished a job, and honestly, it\'s kind of sloppy. Your jacket\'s on the chair and the radio\'s on. How often do you do it over?',
+    'You finished, but it\'s sloppy. Your radio\'s still on. How often do you do it over?']}},
  {id:'L14', kind:'L', nm:'Courage', rev:0, lines:{
-   left:['There\'s a hard talk that is overdue. When it costs you, how often do you start it yourself?',
-    'A hard talk is overdue. When it costs you, how often do you start it yourself?'],
-   right:['There\'s a hard talk that is overdue. When nobody would know, how often do you start it yourself?',
-    'A hard talk is overdue. When nobody would know, how often do you start it yourself?'],
-   neutral:['There\'s a hard talk that is overdue. On an ordinary day, how often do you start it yourself?',
-    'A hard talk is overdue. On an ordinary day, how often do you start it yourself?']}},
+   left:['You\'ve got an awkward talk you keep putting off. Bringing it up could make things weird for a while. How often do you start it?',
+    'You owe someone a hard talk. It could get weird. How often do you start it?'],
+   right:['You\'ve got an awkward talk you keep putting off. If you skip it... no one will ever know. How often do you start it?',
+    'You owe someone a hard talk. Skip it and no one knows. How often do you start it?'],
+   neutral:['You\'ve got an awkward talk you keep putting off. They\'re right there, making a sandwich. How often do you start it?',
+    'You owe someone a hard talk. They\'re making a sandwich. How often do you start it?']}},
  {id:'L15', kind:'L', nm:'Duty', rev:0, lines:{
-   left:['Two kids are fighting on the sidewalk. When it costs you, how often do you step in and break it up?',
-    'Two kids are fighting. When it costs you, how often do you step in and break it up?'],
-   right:['Two kids are fighting on the sidewalk. When nobody would know, how often do you step in and break it up?',
-    'Two kids are fighting. When nobody would know, how often do you step in and break it up?'],
-   neutral:['Two kids are fighting on the sidewalk. On an ordinary day, how often do you step in and break it up?',
-    'Two kids are fighting. On an ordinary day, how often do you step in and break it up?']}},
+   left:['You spot two little kids going at it on the sidewalk. Stopping means missing your bus. How often do you step in?',
+    'You see two kids fighting. Stopping means missing your bus. How often do you step in?'],
+   right:['You spot two little kids going at it on the sidewalk. There\'s no one else around to see what you do. How often do you step in?',
+    'You see two kids fighting. No one else is watching. How often do you step in?'],
+   neutral:['You spot two little kids going at it on the sidewalk. You\'ve got the dog on a leash. How often do you step in?',
+    'You see two kids fighting. You\'ve got the dog with you. How often do you step in?']}},
  {id:'L16', kind:'L', nm:'Responsibility', rev:0, lines:{
-   left:['A project at work failed, and part of it was yours. When it costs you, how often do you own your part?',
-    'A project failed, partly yours. When it costs you, how often do you own your part?'],
-   right:['A project at work failed, and part of it was yours. When nobody would know, how often do you own your part?',
-    'A project failed, partly yours. When nobody would know, how often do you own your part?'],
-   neutral:['A project at work failed, and part of it was yours. On an ordinary day, how often do you own your part?',
-    'A project failed, partly yours. On an ordinary day, how often do you own your part?']}},
+   left:['Your team project flops, and part of that is on you. Saying so could cost you the next big one. How often do you say which part was yours?',
+    'Your project flopped, partly you. It could cost you. How often do you say which part was yours?'],
+   right:['Your team project flops, and part of that is on you. Nobody can tell which part was whose. How often do you say which part was yours?',
+    'Your project flopped, partly you. Nobody can tell who did what. How often do you say which part was yours?'],
+   neutral:['Your team project flops, and part of that is on you. Everyone\'s at the table with their laptops open. How often do you say which part was yours?',
+    'Your project flopped, partly you. Laptops are open around you. How often do you say which part was yours?']}},
  {id:'L17', kind:'L', nm:'Accountability', rev:0, lines:{
-   left:['You made a mistake at work. When it costs you, how often do you tell someone about it?',
-    'You made a mistake at work. When it costs you, how often do you tell someone about it?'],
-   right:['You made a mistake at work. When nobody would know, how often do you tell someone about it?',
-    'You made a mistake at work. When nobody would know, how often do you tell someone about it?'],
-   neutral:['You made a mistake at work. On an ordinary day, how often do you tell someone about it?',
-    'You made a mistake at work. On an ordinary day, how often do you tell someone about it?']}},
+   left:['You\'re at work and you realize you messed something up. Telling someone means staying late to fix it. How often do you tell someone?',
+    'You just goofed at work. Telling means staying late. How often do you tell someone?'],
+   right:['You\'re at work and you realize you messed something up. You could quietly patch it and no one would know. How often do you tell someone?',
+    'You just goofed at work. No one would ever know. How often do you tell someone?'],
+   neutral:['You\'re at work and you realize you messed something up. Your half a sandwich is sitting by the keyboard. How often do you tell someone?',
+    'You just goofed at work. Your sandwich is right there. How often do you tell someone?']}},
  {id:'L18', kind:'L', nm:'Temperance', rev:1, lines:{
-   left:['Your plate is clean and there\'s more on the stove. When it costs you, how often do you go back for seconds?',
-    'Your plate is clean. When it costs you, how often do you go back for seconds?'],
-   right:['Your plate is clean and there\'s more on the stove. When nobody would know, how often do you go back for seconds?',
-    'Your plate is clean. When nobody would know, how often do you go back for seconds?'],
-   neutral:['Your plate is clean and there\'s more on the stove. On an ordinary day, how often do you go back for seconds?',
-    'Your plate is clean. On an ordinary day, how often do you go back for seconds?']}},
+   left:['You clean your plate, and there\'s plenty more on the stove. Those leftovers were going to be tomorrow\'s lunch. How often do you go back for seconds?',
+    'Your plate\'s clean, pot\'s still full. That\'s tomorrow\'s lunch. How often do you go back for seconds?'],
+   right:['You clean your plate, and there\'s plenty more on the stove. Everyone\'s left the kitchen... How often do you go back for seconds?',
+    'Your plate\'s clean, pot\'s still full. The kitchen\'s all yours. How often do you go back for seconds?'],
+   neutral:['You clean your plate, and there\'s plenty more on the stove. Your cousin\'s telling a story across the table. How often do you go back for seconds?',
+    'Your plate\'s clean, pot\'s still full. Your cousin\'s still talking. How often do you go back for seconds?']}},
  {id:'L19', kind:'L', nm:'Detachment', rev:1, lines:{
-   left:['You worked hard on something and it went the other way. When it costs you, how often do you lie awake that night?',
-    'It went the other way. When it costs you, how often do you lie awake that night?'],
-   right:['You worked hard on something and it went the other way. When nobody would know, how often do you lie awake that night?',
-    'It went the other way. When nobody would know, how often do you lie awake that night?'],
-   neutral:['You worked hard on something and it went the other way. On an ordinary day, how often do you lie awake that night?',
-    'It went the other way. On an ordinary day, how often do you lie awake that night?']}},
+   left:['You gave something your all, and it still didn\'t go your way. There\'s a super early alarm tomorrow. How often do you lie awake thinking about it?',
+    'Your hard work didn\'t pay off. The alarm\'s set super early. How often do you lie awake thinking about it?'],
+   right:['You gave something your all, and it still didn\'t go your way. To everyone else, you seem totally fine. How often do you lie awake thinking about it?',
+    'Your hard work didn\'t pay off. It doesn\'t show one bit. How often do you lie awake thinking about it?'],
+   neutral:['You gave something your all, and it still didn\'t go your way. Your pajamas are on and the lamp\'s off. How often do you lie awake thinking about it?',
+    'Your hard work didn\'t pay off. Your lamp\'s off. How often do you lie awake thinking about it?']}},
  {id:'L20', kind:'L', nm:'Non-Harm', rev:1, lines:{
-   left:['Cutting a corner would save you time, and someone else would pay for it. When it costs you, how often do you cut the corner?',
-    'A shortcut would cost someone else. When it costs you, how often do you cut the corner?'],
-   right:['Cutting a corner would save you time, and someone else would pay for it. When nobody would know, how often do you cut the corner?',
-    'A shortcut would cost someone else. When nobody would know, how often do you cut the corner?'],
-   neutral:['Cutting a corner would save you time, and someone else would pay for it. On an ordinary day, how often do you cut the corner?',
-    'A shortcut would cost someone else. On an ordinary day, how often do you cut the corner?']}},
+   left:['You\'re behind at work and could skip a step. The next person gets stuck, and doing it right means no lunch. How often do you skip it?',
+    'You could skip a step at work. Someone else gets stuck, but you\'d get lunch. How often do you skip it?'],
+   right:['You\'re behind at work and could skip a step. The next person gets stuck, and nobody would trace it to you. How often do you skip it?',
+    'You could skip a step at work. Someone else gets stuck, and nobody would know. How often do you skip it?'],
+   neutral:['You\'re behind at work and could skip a step. The next person gets stuck, while your coffee goes cold. How often do you skip it?',
+    'You could skip a step at work. Someone else gets stuck with it. How often do you skip it?']}},
  {id:'L21', kind:'L', nm:'Patience', rev:0, lines:{
-   left:['The line at the shop barely moves. When it costs you, how often do you wait without a fuss?',
-    'The line barely moves. When it costs you, how often do you wait without a fuss?'],
-   right:['The line at the shop barely moves. When nobody would know, how often do you wait without a fuss?',
-    'The line barely moves. When nobody would know, how often do you wait without a fuss?'],
-   neutral:['The line at the shop barely moves. On an ordinary day, how often do you wait without a fuss?',
-    'The line barely moves. On an ordinary day, how often do you wait without a fuss?']}},
+   left:['You\'re in a checkout line that\'s barely crawling. Your ice cream is melting. How often do you wait without a fuss?',
+    'You\'re stuck in a slow line. Your ice cream\'s melting. How often do you wait without a fuss?'],
+   right:['You\'re in a checkout line that\'s barely crawling. You don\'t know a soul in there. How often do you wait without a fuss?',
+    'You\'re stuck in a slow line. You don\'t know a soul. How often do you wait without a fuss?'],
+   neutral:['You\'re in a checkout line that\'s barely crawling. You\'re holding milk and a box of cereal. How often do you wait without a fuss?',
+    'You\'re stuck in a slow line. You\'re holding the milk. How often do you wait without a fuss?']}},
  {id:'A01', kind:'A', nm:'Warrior', rev:0, lines:{
-   left:['When it costs you, you act first and sort it out after. How like you is that?',
-    'When it costs you, you act first, sort it out after. How like you is that?'],
-   right:['When nobody would know, you act first and sort it out after. How like you is that?',
-    'When nobody would know, you act first, sort it out after. How like you is that?'],
-   neutral:['On an ordinary day, you act first and sort it out after. How like you is that?',
-    'On an ordinary day, you act first, sort it out after. How like you is that?']}},
+   left:['Your group chat blows up because someone needs help. Jumping in could eat your night. How much is it like you to jump in first, think later?',
+    'Your group chat has an emergency. It could eat your night. How much is it like you to jump in first, think later?'],
+   right:['Your group chat blows up because someone needs help. Nobody would know you helped. How much is it like you to jump in first, think later?',
+    'Your group chat has an emergency. No one would know it was you. How much is it like you to jump in first, think later?'],
+   neutral:['Your group chat blows up because someone needs help. It\'s about who\'s got a ride to practice. How much is it like you to jump in first, think later?',
+    'Your group chat has an emergency. Someone needs a ride. How much is it like you to jump in first, think later?']}},
  {id:'A02', kind:'A', nm:'Sage', rev:0, lines:{
-   left:['When it costs you, you hold off until you\'ve worked out what\'s true. How like you is that?',
-    'When it costs you, you work out what\'s true first. How like you is that?'],
-   right:['When nobody would know, you hold off until you\'ve worked out what\'s true. How like you is that?',
-    'When nobody would know, you work out what\'s true first. How like you is that?'],
-   neutral:['On an ordinary day, you hold off until you\'ve worked out what\'s true. How like you is that?',
-    'On an ordinary day, you work out what\'s true first. How like you is that?']}},
+   left:['You hear a wild story about someone you know. Waiting means missing your turn to weigh in. How much is it like you to check first?',
+    'You hear some juicy news. Waiting costs you your say. How much is it like you to check first?'],
+   right:['You hear a wild story about someone you know. Nobody would know if you just believed it. How much is it like you to check first?',
+    'You hear some juicy news. Nobody\'s checking on you. How much is it like you to check first?'],
+   neutral:['You hear a wild story about someone you know. Your friend\'s telling it over a plate of fries. How much is it like you to check first?',
+    'You hear some juicy news. It comes with fries. How much is it like you to check first?']}},
  {id:'A03', kind:'A', nm:'Rebel', rev:0, lines:{
-   left:['When it costs you, you push back on a rule you didn\'t pick. How like you is that?',
-    'When it costs you, you push back on a rule. How like you is that?'],
-   right:['When nobody would know, you push back on a rule you didn\'t pick. How like you is that?',
-    'When nobody would know, you push back on a rule. How like you is that?'],
-   neutral:['On an ordinary day, you push back on a rule you didn\'t pick. How like you is that?',
-    'On an ordinary day, you push back on a rule. How like you is that?']}},
+   left:['You run into a rule that makes zero sense to you. Pushing back could get you on someone\'s bad side. How much is pushing back on it like you?',
+    'You hit a silly rule. Pushing back could cost you. How much is pushing back on it like you?'],
+   right:['You run into a rule that makes zero sense to you. You could quietly break it and never get caught. How much is pushing back on it like you?',
+    'You hit a silly rule. You\'d never get caught. How much is pushing back on it like you?'],
+   neutral:['You run into a rule that makes zero sense to you. The sign\'s taped up right by the door. How much is pushing back on it like you?',
+    'You hit a silly rule. There\'s a sign by the door. How much is pushing back on it like you?']}},
  {id:'A04', kind:'A', nm:'Caregiver', rev:0, lines:{
-   left:['When it costs you, you drop your own plans to help someone. How like you is that?',
-    'When it costs you, you drop your plans to help. How like you is that?'],
-   right:['When nobody would know, you drop your own plans to help someone. How like you is that?',
-    'When nobody would know, you drop your plans to help. How like you is that?'],
-   neutral:['On an ordinary day, you drop your own plans to help someone. How like you is that?',
-    'On an ordinary day, you drop your plans to help. How like you is that?']}},
+   left:['You\'ve got plans, and then a friend texts that they need a hand. Going means missing something you really wanted. How much is dropping your plans like you?',
+    'Your friend needs a hand. You\'d miss something fun. How much is dropping your plans like you?'],
+   right:['You\'ve got plans, and then a friend texts that they need a hand. No one would hear that you skipped it. How much is dropping your plans like you?',
+    'Your friend needs a hand. No one else would know. How much is dropping your plans like you?'],
+   neutral:['You\'ve got plans, and then a friend texts that they need a hand. Your plan was laundry and a show. How much is dropping your plans like you?',
+    'Your friend needs a hand. Your plan was laundry. How much is dropping your plans like you?']}},
  {id:'A05', kind:'A', nm:'Creator', rev:0, lines:{
-   left:['When it costs you, you build the thing that\'s missing yourself. How like you is that?',
-    'When it costs you, you build what\'s missing. How like you is that?'],
-   right:['When nobody would know, you build the thing that\'s missing yourself. How like you is that?',
-    'When nobody would know, you build what\'s missing. How like you is that?'],
-   neutral:['On an ordinary day, you build the thing that\'s missing yourself. How like you is that?',
-    'On an ordinary day, you build what\'s missing. How like you is that?']}},
+   left:['You wish something existed, and it just doesn\'t. Making it would eat your whole weekend. How much is building it yourself like you?',
+    'You need a thing nobody\'s made. It\'d eat your weekend. How much is building it yourself like you?'],
+   right:['You wish something existed, and it just doesn\'t. You might never show it to anyone. How much is building it yourself like you?',
+    'You need a thing nobody\'s made. No one would ever see it. How much is building it yourself like you?'],
+   neutral:['You wish something existed, and it just doesn\'t. You\'re standing there with your hands full. How much is building it yourself like you?',
+    'You need a thing nobody\'s made. Your hands are full. How much is building it yourself like you?']}},
  {id:'A06', kind:'A', nm:'Magician', rev:0, lines:{
-   left:['When it costs you, you change the setup so the problem stops coming back. How like you is that?',
-    'When it costs you, you change the setup. How like you is that?'],
-   right:['When nobody would know, you change the setup so the problem stops coming back. How like you is that?',
-    'When nobody would know, you change the setup. How like you is that?'],
-   neutral:['On an ordinary day, you change the setup so the problem stops coming back. How like you is that?',
-    'On an ordinary day, you change the setup. How like you is that?']}},
+   left:['At your place, the same problem keeps popping up. Really fixing it would take up your Saturday. How much is changing the whole setup like you?',
+    'Your same old problem is back. The real fix takes all Saturday. How much is changing the whole setup like you?'],
+   right:['At your place, the same problem keeps popping up. No one would ever know you fixed it. How much is changing the whole setup like you?',
+    'Your same old problem is back. No one would know it was you. How much is changing the whole setup like you?'],
+   neutral:['At your place, the same problem keeps popping up. You\'ve got a toothbrush in your mouth when it happens. How much is changing the whole setup like you?',
+    'Your same old problem is back. You\'re holding a toothbrush. How much is changing the whole setup like you?']}},
  {id:'A07', kind:'A', nm:'Ruler', rev:0, lines:{
-   left:['When it costs you, you take charge and set the plan for the group. How like you is that?',
-    'When it costs you, you take charge. How like you is that?'],
-   right:['When nobody would know, you take charge and set the plan for the group. How like you is that?',
-    'When nobody would know, you take charge. How like you is that?'],
-   neutral:['On an ordinary day, you take charge and set the plan for the group. How like you is that?',
-    'On an ordinary day, you take charge. How like you is that?']}},
+   left:['You\'re with a group, and nobody can decide what to do. If your plan flops, they\'ll blame you. How much is taking charge like you?',
+    'Your group can\'t decide anything. A flop would be on you. How much is taking charge like you?'],
+   right:['You\'re with a group, and nobody can decide what to do. You could steer it so smoothly nobody notices. How much is taking charge like you?',
+    'Your group can\'t decide anything. You could steer it secretly. How much is taking charge like you?'],
+   neutral:['You\'re with a group, and nobody can decide what to do. Your friends are sitting on the curb with their phones. How much is taking charge like you?',
+    'Your group can\'t decide anything. Everyone\'s on their phones. How much is taking charge like you?']}},
  {id:'A08', kind:'A', nm:'Explorer', rev:0, lines:{
-   left:['When it costs you, you leave the known path to see what\'s past it. How like you is that?',
-    'When it costs you, you leave the known path. How like you is that?'],
-   right:['When nobody would know, you leave the known path to see what\'s past it. How like you is that?',
-    'When nobody would know, you leave the known path. How like you is that?'],
-   neutral:['On an ordinary day, you leave the known path to see what\'s past it. How like you is that?',
-    'On an ordinary day, you leave the known path. How like you is that?']}},
+   left:['You know your way home, but one street is brand new to you. Trying it might mean running late. How much is taking the new way like you?',
+    'You spot a street you\'ve never tried. It might mean running late. How much is taking the new way like you?'],
+   right:['You know your way home, but one street is brand new to you. Nobody would know which way you went. How much is taking the new way like you?',
+    'You spot a street you\'ve never tried. Nobody would ever know. How much is taking the new way like you?'],
+   neutral:['You know your way home, but one street is brand new to you. You\'ve got your headphones on. How much is taking the new way like you?',
+    'You spot a street you\'ve never tried. Your headphones are on. How much is taking the new way like you?']}},
  {id:'A09', kind:'A', nm:'Lover', rev:0, lines:{
-   left:['When it costs you, you move closer to someone and say what\'s real. How like you is that?',
-    'When it costs you, you move closer and say what\'s real. How like you is that?'],
-   right:['When nobody would know, you move closer to someone and say what\'s real. How like you is that?',
-    'When nobody would know, you move closer and say what\'s real. How like you is that?'],
-   neutral:['On an ordinary day, you move closer to someone and say what\'s real. How like you is that?',
-    'On an ordinary day, you move closer and say what\'s real. How like you is that?']}},
+   left:['You really care about someone, and you haven\'t said it lately. Saying it could get super awkward. How much is telling them like you?',
+    'Your favorite person\'s right there. It could get awkward. How much is telling them like you?'],
+   right:['You really care about someone, and you haven\'t said it lately. It\'d stay just between you two. How much is telling them like you?',
+    'Your favorite person\'s right there. It\'d stay between you two. How much is telling them like you?'],
+   neutral:['You really care about someone, and you haven\'t said it lately. They\'re right next to you, folding towels. How much is telling them like you?',
+    'Your favorite person\'s right there. They\'re folding towels. How much is telling them like you?']}},
  {id:'A10', kind:'A', nm:'Jester', rev:0, lines:{
-   left:['When it costs you, you crack a joke when the room goes quiet. How like you is that?',
-    'When it costs you, you crack a joke in a quiet room. How like you is that?'],
-   right:['When nobody would know, you crack a joke when the room goes quiet. How like you is that?',
-    'When nobody would know, you crack a joke in a quiet room. How like you is that?'],
-   neutral:['On an ordinary day, you crack a joke when the room goes quiet. How like you is that?',
-    'On an ordinary day, you crack a joke in a quiet room. How like you is that?']}},
+   left:['You\'re in a room that\'s gone painfully quiet. If the joke flops, that\'s on you. How much is cracking a joke like you?',
+    'Your whole table just went quiet. A flop would sting. How much is cracking a joke like you?'],
+   right:['You\'re in a room that\'s gone painfully quiet. Only one sleepy person would even hear it. How much is cracking a joke like you?',
+    'Your whole table just went quiet. Barely anyone would hear. How much is cracking a joke like you?'],
+   neutral:['You\'re in a room that\'s gone painfully quiet. Someone\'s stirring coffee, and that\'s the only sound. How much is cracking a joke like you?',
+    'Your whole table just went quiet. You can hear a spoon. How much is cracking a joke like you?']}},
  {id:'A11', kind:'A', nm:'Everyman', rev:0, lines:{
-   left:['When it costs you, you go with the group\'s plan to keep everyone together. How like you is that?',
-    'When it costs you, you go with the group. How like you is that?'],
-   right:['When nobody would know, you go with the group\'s plan to keep everyone together. How like you is that?',
-    'When nobody would know, you go with the group. How like you is that?'],
-   neutral:['On an ordinary day, you go with the group\'s plan to keep everyone together. How like you is that?',
-    'On an ordinary day, you go with the group. How like you is that?']}},
+   left:['Your friends pick a plan that isn\'t your favorite. Going along means missing what you wanted. How much is going along with them like you?',
+    'Your friends pick a so-so plan. You\'d miss your pick. How much is going along with them like you?'],
+   right:['Your friends pick a plan that isn\'t your favorite. They\'d never guess you wanted something else. How much is going along with them like you?',
+    'Your friends pick a so-so plan. They\'d never guess. How much is going along with them like you?'],
+   neutral:['Your friends pick a plan that isn\'t your favorite. Your shoes are on and everyone\'s by the door. How much is going along with them like you?',
+    'Your friends pick a so-so plan. Everyone\'s by the door. How much is going along with them like you?']}},
  {id:'A12', kind:'A', nm:'Innocent', rev:0, lines:{
-   left:['When it costs you, you take what people tell you at their word. How like you is that?',
-    'When it costs you, you take people at their word. How like you is that?'],
-   right:['When nobody would know, you take what people tell you at their word. How like you is that?',
-    'When nobody would know, you take people at their word. How like you is that?'],
-   neutral:['On an ordinary day, you take what people tell you at their word. How like you is that?',
-    'On an ordinary day, you take people at their word. How like you is that?']}},
+   left:['Someone tells you something, and you could double-check it on your phone. If it\'s wrong, you lose some money. How much is just believing them like you?',
+    'You could double-check what someone said. Being wrong costs you money. How much is just believing them like you?'],
+   right:['Someone tells you something, and you could double-check it on your phone. Nobody would know whether you looked. How much is just believing them like you?',
+    'You could double-check what someone said. Nobody would see you check. How much is just believing them like you?'],
+   neutral:['Someone tells you something, and you could double-check it on your phone. Your friend says it while tying a shoe. How much is just believing them like you?',
+    'You could double-check what someone said. Your friend\'s tying a shoe. How much is just believing them like you?']}},
  {id:'E01', kind:'E', nm:'Fear', rev:0, lines:{
-   body:['As a kid, you get lost in a crowded shop. Picturing it now, how much does your body react?',
-    'As a kid, you get lost in a shop. How much does your body react now?'],
-   act:['As a kid, you get lost in a crowded shop. Picturing it now, how strong is the pull to do something?',
-    'As a kid, you get lost in a shop. How strong is the pull to act now?'],
-   stays:['As a kid, you get lost in a crowded shop. Picturing it now, how long does it stay with you?',
-    'As a kid, you get lost in a shop. How long does it stay with you now?']}},
+   body:['As a kid, you got lost for a minute by the cereal aisle. How big did that feel?',
+    'As a kid, you got lost in a store. How big did that feel?'],
+   act:['As a kid, you got lost for a minute by the cereal aisle. How badly did you want to run and look?',
+    'As a kid, you got lost in a store. How badly did you want to run and look?'],
+   stays:['As a kid, you got lost for a minute by the cereal aisle. How long did it stick with you?',
+    'As a kid, you got lost in a store. How long did it stick with you?']}},
  {id:'E02', kind:'E', nm:'Anger', rev:0, lines:{
-   body:['As a kid, someone takes your turn and nobody stops them. Picturing it now, how much does your body react?',
-    'As a kid, someone takes your turn. How much does your body react now?'],
-   act:['As a kid, someone takes your turn and nobody stops them. Picturing it now, how strong is the pull to do something?',
-    'As a kid, someone takes your turn. How strong is the pull to act now?'],
-   stays:['As a kid, someone takes your turn and nobody stops them. Picturing it now, how long does it stay with you?',
-    'As a kid, someone takes your turn. How long does it stay with you now?']}},
+   body:['One time when you were little, someone grabbed your turn and got away with it. How mad did you get?',
+    'Someone took your turn when you were little. How mad did you get?'],
+   act:['One time when you were little, someone grabbed your turn and got away with it. How badly did you want to take it back?',
+    'Someone took your turn when you were little. How badly did you want to take it back?'],
+   stays:['One time when you were little, someone grabbed your turn and got away with it. How long did you stay mad?',
+    'Someone took your turn when you were little. How long did you stay mad?']}},
  {id:'E03', kind:'E', nm:'Shame', rev:0, lines:{
-   body:['As a kid, you get picked last for a team. Picturing it now, how much does your body react?',
-    'As a kid, you get picked last. How much does your body react now?'],
-   act:['As a kid, you get picked last for a team. Picturing it now, how strong is the pull to do something?',
-    'As a kid, you get picked last. How strong is the pull to act now?'],
-   stays:['As a kid, you get picked last for a team. Picturing it now, how long does it stay with you?',
-    'As a kid, you get picked last. How long does it stay with you now?']}},
+   body:['When you were a kid, the teams got picked... and you went last. How big did that feel?',
+    'When you were little, you got picked last. How big did that feel?'],
+   act:['When you were a kid, the teams got picked... and you went last. How badly did you want to do something about it?',
+    'When you were little, you got picked last. How badly did you want to do something about it?'],
+   stays:['When you were a kid, the teams got picked... and you went last. How long did that one hang around?',
+    'When you were little, you got picked last. How long did that one hang around?']}},
  {id:'E04', kind:'E', nm:'Disgust', rev:0, lines:{
-   body:['As a kid, you\'re made to eat something that smells wrong. Picturing it now, how much does your body react?',
-    'As a kid, you\'re made to eat something gross. How much does your body react now?'],
-   act:['As a kid, you\'re made to eat something that smells wrong. Picturing it now, how strong is the pull to do something?',
-    'As a kid, you\'re made to eat something gross. How strong is the pull to act now?'],
-   stays:['As a kid, you\'re made to eat something that smells wrong. Picturing it now, how long does it stay with you?',
-    'As a kid, you\'re made to eat something gross. How long does it stay with you now?']}},
+   body:['At dinner when you were small, something on your plate smelled really weird. How much did it get to you?',
+    'Your dinner smelled really weird when you were little. How much did it get to you?'],
+   act:['At dinner when you were small, something on your plate smelled really weird. How badly did you want to push it away?',
+    'Your dinner smelled really weird when you were little. How badly did you want to push it away?'],
+   stays:['At dinner when you were small, something on your plate smelled really weird. How long did that yuck stick around?',
+    'Your dinner smelled really weird when you were little. How long did that yuck stick around?']}},
  {id:'E05', kind:'E', nm:'Apathy', rev:0, lines:{
-   body:['As a kid, you keep asking for something and nobody answers. Picturing it now, how much does your body react?',
-    'As a kid, nobody answers you. How much does your body react now?'],
-   act:['As a kid, you keep asking for something and nobody answers. Picturing it now, how strong is the pull to do something?',
-    'As a kid, nobody answers you. How strong is the pull to act now?'],
-   stays:['As a kid, you keep asking for something and nobody answers. Picturing it now, how long does it stay with you?',
-    'As a kid, nobody answers you. How long does it stay with you now?']}},
+   body:['Little you kept asking for something, and nobody even looked up. How big did that feel?',
+    'Little you asked, and nobody answered. How big did that feel?'],
+   act:['Little you kept asking for something, and nobody even looked up. How badly did you want to get louder?',
+    'Little you asked, and nobody answered. How badly did you want to get louder?'],
+   stays:['Little you kept asking for something, and nobody even looked up. How long did it bug you?',
+    'Little you asked, and nobody answered. How long did it bug you?']}},
  {id:'E06', kind:'E', nm:'Shock', rev:0, lines:{
-   body:['As a kid, you\'re told you\'re moving to a new town next week. Picturing it now, how much does your body react?',
-    'As a kid, you hear you\'re moving next week. How much does your body react now?'],
-   act:['As a kid, you\'re told you\'re moving to a new town next week. Picturing it now, how strong is the pull to do something?',
-    'As a kid, you hear you\'re moving next week. How strong is the pull to act now?'],
-   stays:['As a kid, you\'re told you\'re moving to a new town next week. Picturing it now, how long does it stay with you?',
-    'As a kid, you hear you\'re moving next week. How long does it stay with you now?']}},
+   body:['Kid you found out you were all moving to a new town next week. How big was that news?',
+    'Kid you found out you were moving. How big was that news?'],
+   act:['Kid you found out you were all moving to a new town next week. How badly did you want to do something about it?',
+    'Kid you found out you were moving. How badly did you want to do something about it?'],
+   stays:['Kid you found out you were all moving to a new town next week. How long did it stay on your mind?',
+    'Kid you found out you were moving. How long did it stay on your mind?']}},
  {id:'E07', kind:'E', nm:'Sad', rev:0, lines:{
-   body:['As a kid, you want the toy in the shop window and the answer is no. Picturing it now, how much does your body react?',
-    'As a kid, the answer is no. How much does your body react now?'],
-   act:['As a kid, you want the toy in the shop window and the answer is no. Picturing it now, how strong is the pull to do something?',
-    'As a kid, the answer is no. How strong is the pull to act now?'],
-   stays:['As a kid, you want the toy in the shop window and the answer is no. Picturing it now, how long does it stay with you?',
-    'As a kid, the answer is no. How long does it stay with you now?']}},
+   body:['Kid you spotted the best toy in the window, and the answer was... no. How big did that no feel?',
+    'Kid you wanted a toy. It was a no. How big did that no feel?'],
+   act:['Kid you spotted the best toy in the window, and the answer was... no. How badly did you want to keep asking?',
+    'Kid you wanted a toy. It was a no. How badly did you want to keep asking?'],
+   stays:['Kid you spotted the best toy in the window, and the answer was... no. How long were you bummed?',
+    'Kid you wanted a toy. It was a no. How long were you bummed?']}},
  {id:'E08', kind:'E', nm:'Surprise', rev:0, lines:{
-   body:['As a kid, someone jumps out at you from behind a door. Picturing it now, how much does your body react?',
-    'As a kid, someone jumps out at you. How much does your body react now?'],
-   act:['As a kid, someone jumps out at you from behind a door. Picturing it now, how strong is the pull to do something?',
-    'As a kid, someone jumps out at you. How strong is the pull to act now?'],
-   stays:['As a kid, someone jumps out at you from behind a door. Picturing it now, how long does it stay with you?',
-    'As a kid, someone jumps out at you. How long does it stay with you now?']}},
+   body:['Back when you were small, someone leapt out from behind a door. How big was that jolt?',
+    'Back when you were small, someone went boo. How big was that jolt?'],
+   act:['Back when you were small, someone leapt out from behind a door. How badly did you want to get them back?',
+    'Back when you were small, someone went boo. How badly did you want to get them back?'],
+   stays:['Back when you were small, someone leapt out from behind a door. How long until you shook it off?',
+    'Back when you were small, someone went boo. How long until you shook it off?']}},
  {id:'E09', kind:'E', nm:'Anticipation', rev:0, lines:{
-   body:['As a kid, it\'s the night before your birthday. Picturing it now, how much does your body react?',
-    'As a kid, it\'s the night before your birthday. How much does your body react now?'],
-   act:['As a kid, it\'s the night before your birthday. Picturing it now, how strong is the pull to do something?',
-    'As a kid, it\'s the night before your birthday. How strong is the pull to act now?'],
-   stays:['As a kid, it\'s the night before your birthday. Picturing it now, how long does it stay with you?',
-    'As a kid, it\'s the night before your birthday. How long does it stay with you now?']}}];
+   body:['You were little and wide awake the night before your birthday. How big was that buzz?',
+    'It was your birthday eve, and you were little. How big was that buzz?'],
+   act:['You were little and wide awake the night before your birthday. How badly did you want to sneak a peek?',
+    'It was your birthday eve, and you were little. How badly did you want to sneak a peek?'],
+   stays:['You were little and wide awake the night before your birthday. How long did that buzz keep you up?',
+    'It was your birthday eve, and you were little. How long did that buzz keep you up?']}}];
 /* THE FIXED LINES, by key: the opening, the beats between acts, the
    acknowledgements, the asks for a number again, the close, the two result
    slots and the sign up line. */
@@ -27483,24 +27499,39 @@ const QZ_LIGHT_SAY={
  ACCOUNT:'This isn\'t in your profile yet. Create an account and I\'ll add it, so we can keep going from here.',
  MORE:'Get your complete summary, and see what\'s running you.'};
 const QZ_FIXED={
- /* ONE LINE, 26 December, over the four things of the day before: "It needs to
-    be as frictionless as possible. We're not trying to like bombard people
-    with a lot of text." */
- OPEN:'I\'m SeaQ. I\'ll ask, you give me a number. Say it or press it.',
- OPEN_WHY:'About five minutes.',
+ /* THE HELLO, 27 December, the owner: the quiz shot words at him "before
+    greeting me, before getting me onboarded". Five lines, one at a time, then
+    the questions. OPEN_4 is a practice one, never scored or saved. */
+ OPEN_1:'Hey, I\'m SeaQ. Glad you\'re here.',
+ OPEN_2:'I\'ll tell you some small moments, the kind that happen in a normal week. You tell me how often you\'d do the thing.',
+ OPEN_3:'Zero is never. Ten is every single time. Say it, or press it.',
+ OPEN_4:'Let\'s warm up. It\'s Monday... your alarm goes off, and you hit snooze. How often is that you?',
+ OPEN_5:'Good. Now the real ones. There\'s no right number... just yours.',
+ WARM_LOW:'Up and at \'em, mostly. Your snooze button barely knows you.',
+ WARM_MIDDLE:'So some Mondays you win, and some Mondays the pillow does.',
+ WARM_HIGH:'Ha... you and that snooze button go way back.',
+ REACT_1:'Mm. Okay.',
+ REACT_2:'Got it.',
+ REACT_3:'Huh. Okay.',
+ REACT_4:'Fair.',
+ REACT_5:'I\'m with you.',
+ REACT_6:'Yep, heard you.',
  /* said before the microphone opens */
  MIC:'If you speak, your browser may send the sound to the company that makes it. We keep only your number.',
+ /* Refine CQ, where our own ears listen too. The owner, 27 December: "Change
+    the sentence." */
+ MIC_EARS:'If you speak, your voice goes through our server to ElevenLabs, which turns it into text. Your browser\'s maker may hear it too. We keep only your number.',
  MIC_NO:'Press your number.',
  ASK_TWO:'I heard two numbers. Which one?',
  ASK_RANGE:'Zero to ten.',
- OPEN_BACK:'Picking up where you left off.',
+ OPEN_BACK:'Hey, you\'re back. We\'ll pick up right where you left off.',
  PAUSE:'Paused. Pick up when you like.',
- B_LAWS:'First, what you do when it counts. Zero means never. Ten means always.',
+ B_LAWS:'Here we go: stuff from a normal week. Zero is never, ten is every single time.',
  B_HALF:'That\'s about half.',
- B_ARCH:'Now, who you lean toward. Zero is not me. Ten is me.',
- B_EMO:'Last nine, from when you were a kid. Zero is nothing. Ten is a lot.',
- B_EMO2:'From when you were a kid. Zero is no pull. Ten is a strong pull.',
- B_EMO3:'From when you were a kid. Zero is gone at once. Ten is it stays all day.',
+ B_ARCH:'Now, a different kind of question. Zero is not me at all. Ten is so me.',
+ B_EMO:'Back to when you were a kid. Zero is not one bit, ten is a whole lot.',
+ B_EMO2:'Back to kid you. This time zero means you\'d have just sat there, ten means you really wanted to act.',
+ B_EMO3:'Same kid, new question: how long. Zero is gone in a blink, ten is all day.',
  ACK1:'Got it.',
  ACK2:'Okay.',
  ACK3:'Mm, okay.',
@@ -27514,7 +27545,7 @@ const QZ_FIXED={
  R1_COST:'You gave your highest numbers to the questions where it cost you.',
  R1_UNSEEN:'You gave your highest numbers to the questions where nobody would know.',
  R1_ORD:'You gave your highest numbers to the questions about an ordinary day.',
- K_Fear:'Your biggest number as a kid was getting lost in the shop.',
+ K_Fear:'Your biggest number as a kid was getting lost by the cereal aisle.',
  K_Anger:'Your biggest number as a kid was someone taking your turn.',
  K_Shame:'Your biggest number as a kid was getting picked last.',
  K_Disgust:'Your biggest number as a kid was the food that smelled wrong.',
@@ -27607,6 +27638,7 @@ var UNPACK_BASE={
  'med back':'Back to the list.',
  'med save':'Keeps this one in Yours, with its notes read from your weights each time you play it.',
  'med remove':'Takes this one out of Yours.',
+ 'med ritual':'Put it in a ritual, where playing it to the end counts that day as done.',
  'med heavy pockets':'A sound made for level 4, at your root, where heavy steps grow lighter.',
  'med care':'Not while driving, and skip pulsing sound if you have epilepsy.',
  'med make your own':'Choose the places, the purpose, the sound and the arc yourself.',
@@ -47219,7 +47251,7 @@ function ritExOk(a){
    one every other day for ten years. A row is one per challenge plus the
    affirmations. Refused over the ceiling, never truncated. */
 var PR_PLANS_CAP=2000, PR_SCHED_CAP=400;
-var PR_PLAN_KEYS=['id','steps','when','where','days','from','stop','band','track','rel','tc','tags','on','tm','at','ex'];
+var PR_PLAN_KEYS=['id','steps','when','where','days','from','stop','band','track','rel','tc','tags','on','tm','at','ex','jr'];
 var PR_SCHED_KEYS=['id','kind','on','at','from','days','ex','miss','ack','ans'];
 function prKeysOnly(errs,path,x,keys){
  Object.keys(x).forEach(function(k){if(keys.indexOf(k)<0)errs.push(path+' may not carry '+k);});}
@@ -47262,7 +47294,10 @@ function practicePlanCheck(errs,path,p){
  if(p.tm!=null&&(typeof p.tm!=='number'||p.tm<1||p.tm>RIT_MIN_MAX||Math.floor(p.tm)!==p.tm))
   errs.push(path+'.tm is '+JSON.stringify(p.tm)+', not a whole number of minutes from 1 to '+RIT_MIN_MAX);
  if(p.at!=null&&!ritAtOk(p.at))errs.push(path+'.at is '+JSON.stringify(p.at)+', not a time of day, 00:00 to 23:59');
- if(p.ex!=null&&!ritExOk(p.ex))errs.push(path+'.ex is not a list of distinct day numbers, a year at most');}
+ if(p.ex!=null&&!ritExOk(p.ex))errs.push(path+'.ex is not a list of distinct day numbers, a year at most');
+ /* jr, the journey a listening ritual plays. A key and not a table lookup, so
+    a journey renamed or retired later never sets a record aside */
+ if(p.jr!=null&&!(typeof p.jr==='string'&&/^[a-z0-9]{1,24}$/.test(p.jr)))errs.push(path+'.jr is '+JSON.stringify(p.jr)+', not the name of a journey');}
 function practiceSchedCheck(errs,path,r){
  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(path+' is not an object'); return;}
  prKeysOnly(errs,path,r,PR_SCHED_KEYS);
@@ -78527,12 +78562,17 @@ var RBMO={}, RB_LIVE=false, RB_WHO=null;
 var RB_ENTER=260, RB_HEAD=700, RB_CHIP=2400, RB_GHOST=2400;
 function rbStill(){var c=document.body.classList;return !!REDUCED||c.contains('quiet')||c.contains('rm');}
 function rbE3(x){return x<=0?0:x>=1?1:1-Math.pow(1-x,3);}
-/* THE NAMED CURVES, for anything drawn by hand. The same numbers as the CSS
-   tokens in shell/head.html, so a canvas and a card move the same way. out
-   arrives, in leaves, move is a slow start and a long soft stop, breath is an
-   even in and out. css holds the same four for element.animate */
+/* THE NAMED CURVES, for anything drawn by hand, READ OFF THE SHEET'S OWN
+   TOKENS (shell/head.html), so a canvas, a script and a card move the same way
+   and one edit there retimes all three. out arrives, in leaves, move is a slow
+   start and a long soft stop, land overshoots once, breath is an even in and
+   out. MOTION.css holds the same five for element.animate. No sheet, no curve:
+   the move is then even. */
 var MOTION=(function(){
- var C={out:[.22,1,.36,1], 'in':[.4,0,1,1], move:[.4,0,.2,1], breath:[.37,0,.63,1]}, M={css:{}};
+ var C={}, M={css:{}};
+ ['out','in','move','land','breath'].forEach(function(k){var v=null;
+  try{v=getComputedStyle(document.documentElement).getPropertyValue('--ease-'+k).match(/-?[\d.]+/g);}catch(e){}
+  C[k]=(v&&v.length===4)?v.map(Number):[0,0,1,1];});
  Object.keys(C).forEach(function(k){
   var c=C[k], x1=c[0], y1=c[1], x2=c[2], y2=c[3];
   M.css[k]='cubic-bezier('+c.join(',')+')';
@@ -82907,6 +82947,42 @@ try{window.__at&&window.__at('ui/keepalive.js');}catch(e){}
    asked for only when a journey or a training that wants one starts.
    ============================================================ */
 var MED_TONE_G=.034, MED_MUSIC_G=.62, MED_LAYER_G=.55, MED_SWELL=.5;
+/* LEVELS, measured on rendered sound (tests/medmix.js). A note above 528 is
+   turned down by the ratio, since 700 to 1000 is where a small speaker is
+   sharpest. Rain, wind and above all crickets sit high and are trimmed. */
+var MED_LAYER_TRIM={rain:.75,wind:.85,insect:.5};
+function medNoteTrim(f){return f>528?528/f:1;}
+/* fades in seconds: stop and pause, and the crossing when a switch rebuilds */
+var MED_STOP_S=.8, MED_CROSS_S=1.2;
+/* a spoken line: the music and recordings go down six decibels and take two
+   seconds to come back. The line is measured as it arrives and brought to
+   MED_LINE_RMS over the parts where someone is speaking, so a quieter voice
+   is raised; what it cannot be raised by, the music gives up instead. */
+var MED_DIP=.5, MED_DIP_IN=.4, MED_DIP_BACK=2, MED_LINE_RMS=.1;
+/* speech level (the fiftieths of a second within 20 dB of the loudest one)
+   and peak of a recording */
+function medSpeech(b){
+ var d=b.getChannelData(0), W=Math.floor(b.sampleRate*.05), v=[], peak=0, top=0, i, j;
+ for(i=0;i<d.length;i+=W){var z=0, n=Math.min(W,d.length-i); for(j=0;j<n;j++){var x=d[i+j]; z+=x*x; if(Math.abs(x)>peak)peak=Math.abs(x);} z/=n; v.push(z); if(z>top)top=z;}
+ var on=v.filter(function(z){return z>top/100;}), sum=0; on.forEach(function(z){sum+=z;});
+ return {rms:Math.sqrt(sum/(on.length||1)), peak:peak};}
+function medLineLevel(b){
+ var m=medSpeech(b);
+ if(m.rms<.0001)return {gain:1,dip:MED_DIP};
+ var gain=Math.min(MED_LINE_RMS/m.rms,.9/m.peak), short=Math.max(0,20*Math.log10(MED_LINE_RMS/(m.rms*gain)));
+ return {gain:gain, dip:Math.max(MED_DIP*Math.pow(10,-short/20),.32)};}
+/* one spoken recording over a running journey, at its measured level */
+function medSpoken(g,b){
+ var ac=g.out.context, n=ac.createBufferSource(), v=ac.createGain(), l=medLineLevel(b);
+ n.buffer=b; v.gain.value=l.gain; n.connect(v); v.connect(g.voice); g.dip(b.duration,l.dip); n.start(); g.srcs.push(n);
+ n.onended=function(){v.disconnect();};}
+/* EACH READY JOURNEY HAS ITS OWN MUSIC from the same four chords: where the
+   round starts, and whether the pad is voiced close, open or low. */
+function medVoicing(id){
+ var i=-1; MED_JOURNEYS.forEach(function(d,k){if(d.id===id)i=k;});
+ return i<0?{start:0,shape:0}:{start:i%4,shape:Math.floor(i/4)};}
+function medPadNotes(notes,shape){
+ return notes.map(function(s,k){return shape===1&&k===0?s+12:(shape===2&&k===notes.length-1?s-12:s);});}
 /* chords in C minor with C set to 528, so 396, 528 and 639 sit in key:
    [bass, four chord notes], semitones from 528; and a sparse tune */
 var MED_CHORDS=[[-31,[-16,-12,-9,-5]],[-36,[-14,-9,-5,-2]],[-28,[-16,-12,-9,-2]],[-33,[-14,-9,-5,0]]];
@@ -82966,12 +83042,15 @@ function medClip(ac,name){
  .then(function(b){MED_BUF[name]=medLevel(ac,b); delete MED_WANT[name]; return MED_BUF[name];},
   function(e){delete MED_WANT[name]; throw e;});
  MED_WANT[name]=p; return p;}
+/* every recording starts and ends at nothing, so none can tick when it is
+   played once. A loop crosses its end into its start, so this leaves no dip. */
 function medLevel(ac,input){
  var out=ac.createBuffer(1,input.length,input.sampleRate), d=out.getChannelData(0), len=d.length, c, i;
  for(c=0;c<input.numberOfChannels;c++){var a=input.getChannelData(c); for(i=0;i<len;i++)d[i]+=a[i]/input.numberOfChannels;}
  var peak=0, ss=0; for(i=0;i<len;i++){var v=Math.abs(d[i]); if(v>peak)peak=v; ss+=d[i]*d[i];}
  if(peak<.0001)return out;
  var g=Math.min(.65/peak,.08/Math.sqrt(ss/len),4); for(i=0;i<len;i++)d[i]*=g;
+ var e=Math.min(Math.floor(.015*input.sampleRate),len>>1); for(i=0;i<e;i++){d[i]*=i/e; d[len-1-i]*=i/e;}
  return out;}
 /* resolves true when every one arrived; a miss plays on without it */
 function medClips(ac,names){
@@ -82999,7 +83078,7 @@ function medHunt(secs,cents){
    o: {spk, surround, layer (MED_LAYERS key), only ('tone' or 'music', for
    the gate), rise (seconds to come up)} */
 function medGraph(ac,dest,plan,o){
- var from=o.from||0, at=o.at===undefined?ac.currentTime+.05:o.at, sec=plan.sec, surround=!!o.surround&&!o.spk;
+ var from=o.from||0, at=o.at===undefined?ac.currentTime+.05:o.at, sec=plan.sec, surround=!!o.surround&&!o.spk, voicing=medVoicing(o.id);
  var srcs=[], nodes=[];
  function gain(v,to){var g=ac.createGain();g.gain.value=v;if(to)g.connect(to);nodes.push(g);return g;}
  function when(t){return at+t-from;}
@@ -83010,7 +83089,7 @@ function medGraph(ac,dest,plan,o){
  if(when(fallAt)>at+up)out.gain.setValueAtTime(1,when(fallAt));
  out.gain.linearRampToValueAtTime(0,Math.max(at+up+.01,when(sec)));
  var level=gain(1,out);
- medRamp(level.gain,medCurve(plan,function(c){return c.db;}),from,at,function(db){return Math.pow(10,(db+3)/20);});
+ medRamp(level.gain,medCurve(plan,function(c){return c.db;}),from,at,function(db){return Math.pow(10,(db+(plan.adv?1.5:3))/20);});
  /* what steps back under a spoken line: the music and the recordings dip,
     the two notes do not */
  var bedAll=gain(1,level);
@@ -83034,7 +83113,9 @@ function medGraph(ac,dest,plan,o){
  var beat=medCurve(plan,function(c,e){return c.beat[e];});
  var lfo=null, depth=null;
  if(o.spk){lfo=ac.createOscillator(); medRamp(lfo.frequency,beat,from,at,function(v){return v;});
-  depth=gain(MED_SWELL/2,null); lfo.connect(depth); lfo.start(at); srcs.push(lfo);}
+  depth=gain(MED_SWELL/2,null); lfo.connect(depth); lfo.start(at); srcs.push(lfo);
+  /* tuning in is one steady tone: the swell arrives once it has settled */
+  if(from<18){depth.gain.setValueAtTime(0,at); depth.gain.setValueAtTime(0,when(18)); depth.gain.linearRampToValueAtTime(MED_SWELL/2,when(26));}}
  bands.forEach(function(s){
   var f=MED_HZ[s], two=ac.createChannelMerger(2); nodes.push(two);
   var l=ac.createOscillator(), r=ac.createOscillator(); l.frequency.setValueAtTime(f,at);
@@ -83044,7 +83125,7 @@ function medGraph(ac,dest,plan,o){
   if(depth)depth.connect(swell.gain);
   var ng=gain(0,tone); swell.connect(ng);
   /* under an adventure's chord the floor tone steps back to leave it room */
-  medRamp(ng.gain,medCurve(plan,function(c){return c.notes.indexOf(s)<0?0:1/Math.sqrt(c.notes.length);}),from,at,function(v){return plan.adv?v*.6:v;});
+  medRamp(ng.gain,medCurve(plan,function(c){return c.notes.indexOf(s)<0?0:1/Math.sqrt(c.notes.length);}),from,at,function(v){return (plan.adv?v*.6:v)*medNoteTrim(f);});
   plan.ch.forEach(function(c,i){
    if(c.notes.indexOf(s)<0||(i&&plan.ch[i-1].notes.indexOf(s)>=0)||c.t0<from-.5)return;
    var secs=i?8:22, t0=Math.max(at,when(c.t0)), curve=medHunt(secs,i?40:96);
@@ -83063,7 +83144,8 @@ function medGraph(ac,dest,plan,o){
  var lay=null, owl=null;
  MED_LAYERS.forEach(function(x){if(x.k&&x.k===o.layer)lay=x;});
  if(lay&&o.only!=='tone'){
-  var bed=gain(MED_LAYER_G,bedAll), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
+  var air=ac.createBiquadFilter(); air.type='lowpass'; air.frequency.value=7000; air.connect(bedAll); nodes.push(air);
+  var bed=gain(MED_LAYER_G*(MED_LAYER_TRIM[lay.k]||1),air), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
   if(bufs.length&&lay.k==='owl')owl={bufs:bufs,bus:bed,next:Math.ceil(from/14)*14+3,i:0};
   else if(bufs.length){
    var loop=medLoopBuf(ac,bufs[0]);
@@ -83094,9 +83176,9 @@ function medGraph(ac,dest,plan,o){
    var n=ac.createOscillator(); n.type=w[0]; n.frequency.value=medF(semi)*w[1]; n.connect(e); n.start(a); n.stop(end+.05); srcs.push(n);
    n.onended=function(){var i=srcs.indexOf(n); if(i>=0)srcs.splice(i,1); if(w[0]==='triangle')e.disconnect();};});}
  function bar(i){
-  var t0=bars[i][0], len=bars[i][1], B=len/4, c=MED_CHORDS[i%4], kind=plan.ch[medAtChapter(plan,t0+.01)].music;
+  var t0=bars[i][0], len=bars[i][1], B=len/4, c=MED_CHORDS[(i+voicing.start)%4], kind=plan.ch[medAtChapter(plan,t0+.01)].music;
   if(kind!=='lofi'){
-   var notes=kind==='thin'?[c[1][0],c[1][2]]:c[1];
+   var notes=medPadNotes(kind==='thin'?[c[1][0],c[1][2]]:c[1],voicing.shape);
    notes.forEach(function(s){pad(s,t0,len,kind==='thin'?.11:.072);});
    if(kind==='pad')play(medBass(ac,c[0]),t0,.16,music);
    return;}
@@ -83108,8 +83190,9 @@ function medGraph(ac,dest,plan,o){
   play(medDrum(ac,'snare'),t0+B+.014,.17,music); play(medDrum(ac,'snare'),t0+3*B+.014,.17,music);
   for(var q=0;q<8;q++)play(medDrum(ac,'hat'),t0+Math.floor(q/2)*B+(q%2)*.58*B,q%2?.07:.047,music);}
 
- return {plan:plan, out:out, at:at, from:from, surround:surround, voice:out, srcs:srcs,
-  dip:function(secs){var t=ac.currentTime, p=bedAll.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(.45,t+.4); p.setValueAtTime(.45,t+.4+secs); p.linearRampToValueAtTime(1,t+1.6+secs);},
+ var voice=gain(1,out);
+ return {plan:plan, out:out, at:at, from:from, surround:surround, voice:voice, srcs:srcs,
+  dip:function(secs,to){var t=ac.currentTime, p=bedAll.gain, down=t+MED_DIP_IN, low=to||MED_DIP; p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(low,down); p.setValueAtTime(low,down+secs); p.linearRampToValueAtTime(1,down+secs+MED_DIP_BACK);},
   /* book everything that starts before journey second T */
   pump:function(T){
    T=Math.min(T,sec);
@@ -83122,10 +83205,23 @@ function medGraph(ac,dest,plan,o){
    while(owl&&owl.next<T){play(owl.bufs[owl.i%owl.bufs.length],owl.next,.9,owl.bus); owl.i++; owl.next+=14;}},
   /* down over `fade` seconds and every source ended */
   stop:function(fade){
-   var now=ac.currentTime, d=fade===undefined?.4:fade, v=out.gain.value;
+   var now=ac.currentTime, d=fade===undefined?MED_STOP_S:fade, v=out.gain.value;
    try{out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(v,now); out.gain.linearRampToValueAtTime(0,now+d);}catch(e){}
    srcs.slice().forEach(function(n){try{n.stop(now+d+.02);}catch(e){}});
    setTimeout(function(){try{out.disconnect();}catch(e){}},(d+.2)*1000);}};}
+
+/* THE WEIGHT under an adventure: two low notes, C and the G above it, whole
+   at the start, half as heavy once the first part is over, nearly gone when
+   the things are set down and gone in the last part. Triangles, so a phone
+   still hears their upper notes. */
+function medWeight(ac,plan,o){
+ if(o.only==='tone')return;
+ var c=plan.ch, pts=[[0,1],[c[0].t1,.55],[c[1].t1,.12],[Math.min(plan.sec,c[1].t1+20),0]];
+ var g=ac.createGain(), lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=700; g.connect(lp); lp.connect(o.bed); o.nodes.push(g,lp);
+ medRamp(g.gain,pts,o.from,o.at,function(v){return v*.14;});
+ [[132,1],[198,.6]].forEach(function(q){
+  var n=ac.createOscillator(), v=ac.createGain(); n.type='triangle'; n.frequency.value=q[0]; v.gain.value=q[1];
+  n.connect(v); v.connect(g); n.start(o.at); o.srcs.push(n); o.nodes.push(v);});}
 
 /* AN ADVENTURE'S OWN SOUND. The chord: one steady tone an address, the
    heaviest loudest and in the middle, the rest softer to either side, all
@@ -83133,6 +83229,7 @@ function medGraph(ac,dest,plan,o){
    The recordings are slowed, given a room and placed one at a time, never one
    loop laid under. Returns the function that books them up to second T. */
 function medAdvVoices(ac,plan,o){
+ medWeight(ac,plan,o);
  var chord=plan.adv.chord, sec=plan.sec, top=chord.length?chord[0].w:0, TURN=14, side=[0,-.4,.4,-.7,.7,-.25,.25,-.9];
  var share=1/Math.sqrt(chord.length||1);
  chord.forEach(function(v,i){
@@ -83208,7 +83305,7 @@ function medLine(c){
  var g=MEDP.g, ac=MEDP.ac;
  medClip(ac,f).then(function(b){
   if(MEDP.g!==g||MEDP.paused)return;
-  var n=ac.createBufferSource(); n.buffer=b; n.connect(g.voice); g.dip(b.duration); n.start(); g.srcs.push(n);},
+  medSpoken(g,b);},
   function(){});}
 /* the guide in the app's own voice, for what is asked of a person outside a
    journey; with the voice off the symbols on screen carry it alone */
@@ -83221,9 +83318,10 @@ function medPos(){
  return Math.min(MEDP.plan.sec,MEDP.from+Math.max(0,MEDP.ac.currentTime-MEDP.at));}
 function medBuild(from){
  var ac=MEDP.ac;
- if(MEDP.g)MEDP.g.stop(.4);
+ var crossing=!!MEDP.g;
+ if(crossing)MEDP.g.stop(MED_CROSS_S);
  MEDP.from=from; MEDP.at=ac.currentTime+.08;
- MEDP.g=medGraph(ac,sndOut(ac),MEDP.plan,{from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer});
+ MEDP.g=medGraph(ac,sndOut(ac),MEDP.plan,{from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer,id:MEDP.spec.id,rise:crossing?MED_CROSS_S:undefined});
  MEDP.g.pump(from+8);}
 function medRebuild(){if(MEDP.on&&!MEDP.paused&&MEDP.g)medBuild(medPos());}
 /* the picked recording is fetched when it is first wanted and joins when it
@@ -83256,12 +83354,12 @@ function medTick(){
  MEDP.g.pump(p+(document.hidden?40:8));
  var i=medAtChapter(MEDP.plan,p);
  if(i!==MEDP.ch){MEDP.ch=i; var c=MEDP.plan.ch[i]; medLine(c);}
- if(p>=MEDP.plan.sec-.05){medStop(); if(typeof medEnded==='function')medEnded(); return;}
+ if(p>=MEDP.plan.sec-.05){var done=MEDP.spec; medStop(); if(typeof medEnded==='function')medEnded(done); return;}
  if(typeof medProgress==='function')medProgress();}
 function medPause(){
  if(typeof MEDT!=='undefined'&&MEDT.on)medAttPause();
  if(!MEDP.on||MEDP.paused)return;
- MEDP.pos=medPos(); MEDP.paused=true; MEDP.g.stop(.3); MEDP.g=null;
+ MEDP.pos=medPos(); MEDP.paused=true; MEDP.g.stop(MED_STOP_S); MEDP.g=null;
  try{speakStop();}catch(e){}
  if(typeof medPaintControls==='function')medPaintControls();}
 function medResume(){
@@ -83271,7 +83369,7 @@ function medResume(){
  if(typeof medPaintControls==='function')medPaintControls();}
 function medStop(quiet){
  clearInterval(MEDP.timer); MEDP.timer=0;
- if(MEDP.g)MEDP.g.stop(.4);
+ if(MEDP.g)MEDP.g.stop();
  if(MEDP.on&&!quiet){try{speakStop();}catch(e){}}
  MEDP.g=null; MEDP.on=false; MEDP.paused=false; MEDP.pos=0;}
 document.addEventListener('visibilitychange',function(){medTick();});
@@ -83302,7 +83400,7 @@ var MEDATT=(function(){
 const MEDBEDS=new Set(['wind','rain','water','insect','clock','fan']);
 const TARGET_DELAY=MED_CUE_WAIT;
 const LIBRARY=new Map();
-let ctx=null,master=null,bus=null,toneBus=null,reverbSend=null,reverbReturn=null,convolver=null,session=null,t0=0,playing=[],plan=[],planIndex=0,timer=0,ambientNodes=[],tones=[],ticket=0,prev=null;
+let ctx=null,master=null,bus=null,toneBus=null,reverbSend=null,reverbReturn=null,convolver=null,session=null,t0=0,playing=[],plan=[],planIndex=0,timer=0,ambientNodes=[],tones=[],ticket=0,prev=null,toneOut=null;
 /* PORTED */
 function makePlan(s, library){
  const r=medRng(s.seed^0x9e3779b9),start=s.mode==='prelude'?30:0,events=[];
@@ -83490,7 +83588,8 @@ function startAmbientBed(){stopAmbientBed();if(!session||!bus||!stage)return;use
 /* END of the ported code */
 /* the frames the planner reads to know a recording is audible in a window */
 function clip(name){
- var buf=MED_BUF[name], d=buf.getChannelData(0), size=Math.round(buf.sampleRate*.05), frames=[];
+ var buf=MED_BUF[name]; if(/^(wind|rain|insect)_/.test(name))buf=medLoopBuf(ctx,buf);
+ var d=buf.getChannelData(0), size=Math.round(buf.sampleRate*.05), frames=[];
  for(var i=0;i<d.length;i+=size){var ss=0,n=Math.min(size,d.length-i); for(var j=0;j<n;j++)ss+=d[i+j]*d[i+j]; frames.push(Math.sqrt(ss/n));}
  return {id:name,buffer:buf,frames:frames};}
 function stopAmbientBed(){ambientNodes.forEach(function(n){try{n.stop();}catch(e){}}); ambientNodes=[];}
@@ -83505,7 +83604,7 @@ function graph(ac){
 function level(){
  var t=ctx.currentTime, n=session?session.sources.length:4;
  master.gain.setTargetAtTime(.65*1.2,t,.05);
- bus.gain.setTargetAtTime(.7*(MEDT.speaking?.56:1)*Math.sqrt(4/Math.max(4,n)),t,MEDT.speaking?.025:.12);
+ bus.gain.setTargetAtTime(.7*(MEDT.speaking?.47:1)*Math.sqrt(4/Math.max(4,n)),t,MEDT.speaking?.025:.12);
  var mode=MEDT.o.beatMode, el=MEDT.el, tone=mode!=='off'&&(mode!=='before'||el<30);
  toneBus.gain.setTargetAtTime(tone?.035*(MEDT.speaking?.4:1):0,t,.12);}
 /* the optional beat: two ears for headphones, a swell for speakers; "plain"
@@ -83513,15 +83612,19 @@ function level(){
 function startTones(){
  stopTones(); if(MEDT.o.beatMode==='off')return;
  var f=MEDT.o.beatMode==='plain'?0:MEDT.o.hz, spk=medSpkNow(ctx), two=ctx.createChannelMerger(2), sw=ctx.createGain();
- two.connect(sw); sw.connect(toneBus);
+ toneOut=ctx.createGain(); toneOut.gain.setValueAtTime(0,ctx.currentTime); toneOut.gain.linearRampToValueAtTime(1,ctx.currentTime+.25);
+ two.connect(sw); sw.connect(toneOut); toneOut.connect(toneBus);
  for(var i=0;i<2;i++){var n=ctx.createOscillator(); n.frequency.value=320+(i&&!spk?f:0); n.connect(two,0,i); n.start(); tones.push(n);}
  if(spk&&f){sw.gain.value=.75; var lfo=ctx.createOscillator(), d=ctx.createGain(); lfo.frequency.value=f; d.gain.value=.25; lfo.connect(d); d.connect(sw.gain); lfo.start(); tones.push(lfo);}}
 function medSpkNow(ac){return !!sndSpk(ac);}
-function stopTones(){tones.forEach(function(n){try{n.stop();}catch(e){}}); tones=[];}
+function stopTones(){
+ var at=ctx?ctx.currentTime:0;
+ if(toneOut){toneOut.gain.setValueAtTime(toneOut.gain.value,at); toneOut.gain.linearRampToValueAtTime(0,at+.25); toneOut=null;}
+ tones.forEach(function(n){try{n.stop(at+.3);}catch(e){}}); tones=[];}
 function silence(){
- var at=ctx&&ctx.state==='running'?ctx.currentTime+.09:0;
+ var at=ctx&&ctx.state==='running'?ctx.currentTime+.3:0;
  playing.forEach(function(v){v.nodes.forEach(function(n){try{n.stop(at);}catch(e){}});}); playing=[];
- stopAmbientBed(); stopTones();}
+ ambientNodes=[]; stopTones();}
 function elapsed(){return Math.max(0,ctx.currentTime-t0);}
 function schedule(){
  var el=MEDT.el, ahead=document.hidden?30:.6;
@@ -83539,7 +83642,8 @@ function tick(){
   MEDT.speaking=medSaySoft(c.text); if(typeof medPaintAttState==='function')medPaintAttState();}
  level();
  if(typeof medPaintAttArc==='function')medPaintAttArc();}
-/* the guide line in the app's own voice; the other sounds step back while it
+/* the guide line in the app's own voice (measured 1.5 dB quieter than the one
+   before it, so the step back is that much deeper); the other sounds step back while it
    is said and come up when it ends or fails */
 function medSaySoft(text){
  if(!medVoiceOn())return false;
@@ -83586,13 +83690,13 @@ function remix(){if(MEDT.on&&!MEDT.paused&&!MEDT.loading)startTones();}
 function check(){
  var ac=sfxCtx(); if(!ac||!ac.createStereoPanner)return false;
  [0,1].forEach(function(i){var o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner(),at=ac.currentTime+.02+i*.85;
-  p.pan.value=i?1:-1; g.gain.value=.05; o.frequency.value=440; o.connect(g); g.connect(p); p.connect(sndOut(ac)); o.start(at); o.stop(at+.45);});
+  p.pan.value=i?1:-1; g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(.05,at+.03); g.gain.setValueAtTime(.05,at+.38); g.gain.linearRampToValueAtTime(0,at+.45); o.frequency.value=440; o.connect(g); g.connect(p); p.connect(sndOut(ac)); o.start(at); o.stop(at+.45);});
  return true;}
 /* one sound on its own, to hear what it is before a session */
 function preview(name){
  var ac=sfxCtx(); if(!ac)return;
- if(prev){try{prev.stop();}catch(e){} prev=null;}
- medClip(ac,MED_CLIPS[name][0]).then(function(b){var n=ac.createBufferSource(),g=ac.createGain(); g.gain.value=.7; n.buffer=b; n.connect(g); g.connect(sndOut(ac)); n.start(0,0,Math.min(5,b.duration)); prev=n;},
+ if(prev){var was=prev, t=ac.currentTime; prev=null; try{was.g.gain.cancelScheduledValues(t); was.g.gain.setValueAtTime(was.g.gain.value,t); was.g.gain.linearRampToValueAtTime(0,t+.2); was.n.stop(t+.22);}catch(e){}}
+ medClip(ac,MED_CLIPS[name][0]).then(function(b){var n=ac.createBufferSource(),g=ac.createGain(); var t=ac.currentTime, len=Math.min(5,b.duration); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.7,t+.05); g.gain.setValueAtTime(.7,t+len-.4); g.gain.linearRampToValueAtTime(0,t+len); n.buffer=b; n.connect(g); g.connect(sndOut(ac)); n.start(t,0,len); prev={n:n,g:g};},
   function(){status('That recording did not load.','fail');});}
 return {start:start,pause:pause,resume:resume,stop:stop,remix:remix,check:check,preview:preview,
  /* for the gate */
@@ -83642,7 +83746,7 @@ var MED_I={
  round:'<ellipse cx="12" cy="13" rx="10" ry="5"/><circle cx="12" cy="9.5" r="2.6"/><circle cx="21" cy="11" r="1.6" class="f"/>',
  pause:'<path d="M9 7v10M15 7v10"/>', play:'<path d="M8 5.5l11 6.5-11 6.5z" class="f"/>', stop:'<rect x="7" y="7" width="10" height="10" rx="1.5" class="f"/>',
  care:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.2v.1"/>', back:'<path d="M15 5l-7 7 7 7"/>', go:'<path d="M5 12h13M13 6l6 6-6 6"/>',
- save:'<path d="M6 4h12v16l-6-4-6 4z"/>', saved:'<path d="M6 4h12v16l-6-4-6 4z" class="f"/>', bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+ save:'<path d="M6 4h12v16l-6-4-6 4z"/>', saved:'<path d="M6 4h12v16l-6-4-6 4z" class="f"/>', ritual:'<path d="M5 6h14v13H5zM8 4v4M16 4v4M5 10h14M12 12v5M9.500 14.500h5"/>', bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
  none:'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
  street:'<path d="M7 21L10 3M17 21L14 3M12 6v2M12 11v3M12 17v3"/>', nature:'<path d="M5 19C5 9 11 5 20 4c0 10-6 15-12 14M5 20c3-6 6-8 10-10"/>', interior:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
  bird:'<path d="M3 9c4 0 6 2 9 6 3-4 5-6 9-6-2 0-5-2-9 3C8 7 5 9 3 9z"/>', water:'<path d="M12 3.5c3.6 4.6 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.4-6.4 6-11z"/>',
@@ -83701,6 +83805,46 @@ function medSpecOf(j){
  return s;}
 function medReady(id){var d=medDef(id); return {id:d.id, nm:d.nm, q:d.q, art:d.art, arc:d.arc, layer:devGet('medlayer')||'', ready:true};}
 function medSaved(){return (typeof CURP!=='undefined'&&CURP&&CURP.journeys)||[];}
+
+/* ---- a journey as a ritual step. jr on the plan is its key: a ready one's
+   id, adv4, or a saved one's id ---- */
+function medJrList(){
+ var out=MED_JOURNEYS.map(function(d){return [d.id,d.nm];});
+ var best=medBestEx();
+ Object.keys(MED_ADV).forEach(function(c){if(medFound(+c,best))out.push(['adv'+c,MED_ADV[c].nm]);});
+ medSaved().forEach(function(j){out.push([j.id,j.nm]);});
+ return out;}
+function medBestEx(){
+ var best=0; try{best=computeSeen().EX||0;}catch(e){}
+ ((typeof CURP!=='undefined'&&CURP&&CURP.history)||[]).forEach(function(h){if(h&&h.ex>best)best=h.ex;});
+ return best;}
+function medJrName(k){var x=medJrList().filter(function(a){return a[0]===k;})[0]; return x?x[1]:'';}
+function medJrOf(spec){
+ if(!spec)return '';
+ if(spec.adv)return 'adv'+spec.adv;
+ if(spec.ready&&spec.id)return spec.id;
+ return spec.saved||'';}
+function medJrSpec(k){
+ var a=/^adv(\d)$/.exec(k);
+ if(a)return MED_ADV[+a[1]]?{adv:+a[1],conf:0,nm:MED_ADV[a[1]].nm,q:MED_ADV[a[1]].q,art:MED_ADV[a[1]].art,layer:'',ready:true}:null;
+ if(medDef(k))return medReady(k);
+ var j=medSaved().filter(function(x){return x.id===k;})[0]; return j?medSpecOf(j):null;}
+/* pressed on the ritual: the same player, holding which ritual asked, at the
+   minutes the ritual carries */
+function medFromRitual(id){
+ var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p||!p.jr)return;
+ var spec=medJrSpec(p.jr);
+ if(!spec){status('That journey is no longer saved. Edit the ritual and pick another.','fail'); return;}
+ spec.rit=p.id;
+ var len=medLen(p.tm);
+ setTab(TAB.JOURNEY); medLenSet(len); if(spec.adv)MEDV.advLen=len;
+ MEDV.cur=spec; MEDV.view='play'; medRender(); medPlay();}
+/* from the player: the ritual's own New pop-up, filled in */
+function medToRitual(){
+ var spec=MEDV.cur, k=medJrOf(spec); if(!k)return;
+ var len=spec.adv?medAdvLen():medLenNow();
+ medStop(); setTab(TAB.RITUAL); render();
+ rit9PopOpen({kind:rit9KindOfStep('listen'), nm:ritPr('listen').nm, tm:String(len), jr:k});}
 
 /* ---- the art: the achievement picture, finished and still ---- */
 var MED_ART={};
@@ -83796,6 +83940,7 @@ function medPlayHtml(){
  return '<div class="med-dark med-playv">'
   +medBtn('door','home','med back',medSvg(MED_I.back),'med-corner med-tl')
   +(spec.ref?medBtn(kept?'drop':'save',null,kept?'med remove':'med save',medSvg(kept?MED_I.bin:MED_I.save),'med-corner med-tr'):'')
+  +(medJrOf(spec)&&!spec.rit?medBtn('toritual',null,'med ritual',medSvg(MED_I.ritual),'med-corner med-bl'):'')
   +'<div class="med-banner">'+medArt(spec.art,window.innerWidth<=720?688:1280)+'</div>'
   +'<div class="med-title"><b>'+esc(spec.nm)+'</b><span id="medsub">'+sub+'</span></div>'
   +medArcHtml(plan)
@@ -83867,7 +84012,7 @@ function medMakeChange(){
    so it does not move the length the journeys remember */
 function medAdvLen(){return medLen(MEDV.advLen||5);}
 function medAdvSpec(level,conf){var a=MED_ADV[level];
- if(MEDV.cur&&MEDV.cur.adv===level){MEDV.cur.conf=conf; return MEDV.cur;}
+ if(MEDV.cur&&MEDV.cur.adv===level){MEDV.cur.conf=conf; delete MEDV.cur.rit; return MEDV.cur;}
  return {adv:level,conf:conf,nm:a.nm,q:a.q,art:a.art,layer:'',ready:true};}
 function medAdvHtml(level){
  var a=MED_ADV[level], on=MEDP.on&&MEDP.spec&&MEDP.spec.adv===level, chord=medChord(level), top=chord.length?chord[0].w:0;
@@ -83880,7 +84025,7 @@ function medAdvHtml(level){
   +'<canvas class="med-advart" data-advart="'+a.art+'" width="480" height="168" aria-hidden="true"></canvas><p class="med-advq">'+esc(a.q)+'</p>'
   +'<div class="med-bars" role="img" aria-label="The notes of this level" style="--c:'+seatCol(BANDS[a.seat])+'">'+bars+'</div>'
   +(on?'<div class="med-advline" aria-hidden="true"><b id="advfill"></b></div>':medLenRow(medAdvLen()))
-  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
+  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('toritual',null,'med ritual',medSvg(MED_I.ritual),'med-rd')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
 function medAdvPaint(){
  var c=document.querySelector('#insight canvas[data-advart]'); if(!c||typeof BADGEART==='undefined')return;
  BADGEART.still(c.getAttribute('data-advart'),c); medProgress();}
@@ -83896,6 +84041,7 @@ function medAudioBtn(ring){
   +ring+MED_I.journeys+'</svg></button>';}
 function medAudioShut(){
  var p=document.getElementById('staj'); if(p)p.remove();
+ document.body.classList.remove('aj-open');
  var b=document.getElementById('stcd-audio'); if(b)b.setAttribute('aria-expanded','false');}
 function medAudioPlace(){
  var p=document.getElementById('staj'), b=document.getElementById('stcd-audio'); if(!p)return;
@@ -83912,6 +84058,9 @@ function medAudioToggle(){
  var b=document.getElementById('stcd-audio'); if(!b)return;
  var p=document.createElement('div'); p.id='staj'; p.setAttribute('role','group'); p.setAttribute('aria-label','What would you like to listen to');
  p.innerHTML=MED_AUDIO.map(function(a){return '<button type="button" data-aj="'+a[0]+'"><i>'+medSvg(MED_I[a[2]])+'</i><span>'+a[1]+'</span></button>';}).join('');
+ /* one thing beside her at a time: whatever card or panel is there, or comes
+    while the choices are open, is put away until they shut (head.html) */
+ document.body.classList.add('aj-open');
  document.body.appendChild(p); b.setAttribute('aria-expanded','true'); medAudioPlace();
  medSay('What would you like to listen to?');}
 function medAudioGo(k){
@@ -83924,6 +84073,8 @@ if(typeof document!=='undefined'){
  document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target:null; if(!t)return;
   if(t.closest('#stcd-audio')){e.preventDefault(); medAudioToggle(); return;}
+  /* her other buttons open their own thing, so the choices go first */
+  if(t.closest('.st-qrl-btn,#strtalk,#stkey'))medAudioShut();
   var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')medAudioShut();});
  window.addEventListener('resize',medAudioPlace);}
@@ -84041,7 +84192,7 @@ function medRender(){
   var got=medHear(t), a=MEDV.ask.ans; if(!got.id)got.id='calm'; for(var k in got)if(!a[k])a[k]=got[k]; medAskNext();};
  var ok=h.querySelector('.med-ok'); if(ok)ok.focus();}
 function medPaintControls(){ medRender(); }
-function medEnded(){ medRender(); }
+function medEnded(spec){ medRender(); if(spec&&spec.rit)ritJourneyDone(spec.rit); }
 /* called by setTab on the way in, and on the way out */
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
@@ -84061,7 +84212,7 @@ function medPlay(){
 function medGuided(g){
  if(g.lines){g.lines.forEach(function(l){medSay(l);}); return;}
  if(g.file){var spec=MEDP.spec, ac=MEDP.ac; medClip(ac,g.file).then(function(b){ if(MEDP.spec!==spec||!MEDP.on)return;
-   var n=ac.createBufferSource(); n.buffer=b; n.connect(MEDP.g.out); n.start(); },function(){status('The spoken track did not load, so this plays without it.','fail');});}}
+   medSpoken(MEDP.g,b); },function(){status('The spoken track did not load, so this plays without it.','fail');});}}
 /* keep it, or take it off the record. Additive, and never a point or a streak */
 function medKeep(){
  var spec=MEDV.cur; if(!spec||!spec.ref||!CURP)return;
@@ -84079,6 +84230,7 @@ function medDrop(){
  spec.saved=''; status('Removed.'); medRender();}
 
 var MED_ACT={
+ toritual:function(){if(typeof CONE!=='undefined'&&S.tab===TAB.COMPASS&&CONE.adv)MEDV.cur=medAdvSpec(CONE.adv,CONE.advConf); medToRitual();},
  fam:function(v){MEDV.fam=v; medRender();},
  door:function(v){ if(MEDP.on&&v!==MEDV.view)medStop(); if(MEDT.on&&v!=='att')medAttStop(); MEDV.view=v; MEDV.cur=null; MEDV.ask=null; MEDV.make=null; MEDV.more=false; medRender();},
  ready:function(id){MEDV.cur=medReady(id); MEDV.view='play'; medRender(); medPlay();},
@@ -93896,10 +94048,10 @@ function ringsDraw(r){
   FR_LAST=FVIEW+'|'+W_+'x'+H_;
   host.innerHTML=frSvg(M)+frFlowSvg(M)+frNamesHtml(M);
   if(ghost){host.insertBefore(ghost,host.firstChild);
-   ghost.animate([{opacity:1},{opacity:0}],{duration:220,easing:'cubic-bezier(.55,.085,.68,.53)',fill:'forwards'})
+   ghost.animate([{opacity:1},{opacity:0}],{duration:220,easing:MOTION.css['in'],fill:'forwards'})
     .onfinish=function(){ghost.remove();};
    var nv=host.querySelector('.frsvg');
-   if(nv)nv.animate([{opacity:0},{opacity:1}],{duration:ENTER_SPAN,easing:'cubic-bezier(.22,1,.36,1)'});}
+   if(nv)nv.animate([{opacity:0},{opacity:1}],{duration:ENTER_SPAN,easing:MOTION.css.out});}
   FR_HIT=M.hit;
   /* the rebuild wrote a new picture, so the zoom goes back on the new one,
      held inside a box that may have changed under it */
@@ -114301,7 +114453,7 @@ try{window.__at&&window.__at('ui/talkover.js');}catch(e){}
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
  gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
- deaf:false,ever:false,lost:false,was:false,cant:'',n:null,direct:false,told:{}};
+ deaf:false,ever:false,lost:false,was:false,use:null,q:null,cant:'',n:null,direct:false,told:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -114481,7 +114633,7 @@ function earsLand(text,conf){
 /* ---------- the clock ---------- */
 /* started by a press of Talk, and ends itself when Talk ends */
 function earsListen(){
- earsTold();
+ ST_EARS.use=null; earsTold();
  if(ST_EARS.lost&&ST_EARS.cap===false&&!ST_EARS.ever)earsTell(EARS_DOWN);
  ST_EARS.n={rec:0,at:performance.now(),open:0,quiet:0,peak:0,empty:0,tried:false,first:0,last:0,over:false};
  if(!earsCan())return;
@@ -114503,6 +114655,8 @@ function earsMark(){
  return '<button type="button" class="st-cant" id="stcant" aria-label="'+esc(m)+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
   +'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M4 3l16 18"/></svg><span aria-hidden="true">'+esc(m)+'</span></button>';}
 function earsTell(msg){
+ /* another screen is listening (earsUse): it says it in its own place */
+ var u=ST_EARS.use; if(u){ if(!ST_EARS.told[msg]){ST_EARS.told[msg]=1; u.tell(msg);} return; }
  var d=document.getElementById('stcant'), b=document.getElementById('strtalk');
  ST_EARS.cant=msg; if(d)d.remove(); if(b)b.insertAdjacentHTML('afterend',earsMark());
  if(!ST_EARS.told[msg]){ST_EARS.told[msg]=1; status(msg); if(!srcVoiceWhyNot())stSrcSpeak(msg,{rest:true,kind:'reading'});}}
@@ -114573,6 +114727,7 @@ function earsLevels(s,ms){
  return out;}
 function earsTick(){
  var e=ST_EARS, now=performance.now(), ms=now-e.last, line=ST_HUSH; e.last=now;
+ if(e.use){ if(!ST_WANT_LISTEN){earsUseTick(e.use,now,ms); return;} e.use=null; }
  if(ST_WANT_LISTEN)earsWatch(e,now,ms,line);
  if(!ST_WANT_LISTEN){ earsLand(''); if(!(e.own&&e.own.busy)){earsDrop(); earsClose(); clearInterval(e.t); e.t=0;} return; }
  var s=earsStream(), shim=ST_REC instanceof earsShim&&e.own&&e.own.stream?e.own:null;
@@ -114595,6 +114750,53 @@ function earsTick(){
  /* nothing in it: start again, the new one before the old one stops so no
     sound falls between them */
  if(!String(ST_LIVE||'').trim()&&now-R.at>(line?EARS.under:EARS.rest)&&now-R.loudAt>(line?300:3500)&&!(shim?shim.begun:R.loud>=200)){earsRoll(false); earsStop(R);}}
+
+/* ---------- the same ears for another screen ---------- */
+/* ONE LISTENER, 26 December. Talk is its first user and Refine CQ (ui/refine.js)
+   its second: the same microphone, clip, server, switch and spoken lines. The
+   screen says when it is listening (on), when she is talking (muted), what its
+   own recogniser is (rec, null where there is none), and takes the words
+   (heard) and the failures (tell). Talk's own turn taking is not touched. */
+function earsUse(u){
+ var e=ST_EARS;
+ if(e.use!==u){ e.use=u; e.q={open:0,quiet:0,peak:0,tried:false,first:0,last:0,rec:-1}; }
+ if(e.cap===null)earsAsk();
+ if(!e.t){e.last=performance.now(); e.t=setInterval(earsTick,EARS.step);}}
+/* a word from that screen's recogniser */
+function earsUseWord(){ ST_EARS.ever=true; if(ST_EARS.q)ST_EARS.q.rec=performance.now();}
+function earsUseEnd(){
+ var e=ST_EARS; e.use=null; earsDrop(); earsClose(); clearInterval(e.t); e.t=0;}
+function earsUseTick(u,now,ms){
+ var e=ST_EARS, q=e.q;
+ if(!u.on()){earsUseEnd(); return;}
+ if(!e.cap||!earsCan()||u.muted()){earsDrop(); q.first=0; return;}
+ var rec=u.rec();
+ /* one listener at a time on a phone and in Safari: its recogniser is left
+    alone until it has brought nothing for eight seconds */
+ if(!earsBeside()&&!e.deaf){ if(q.rec<0&&(q.open+=ms)>=EARS.dumb){e.deaf=true; u.drop();} return; }
+ var s=e.own;
+ if(!s||!s.stream){ if(!q.tried){q.tried=true; earsOpen().catch(function(){earsTell(EARS_OFF);});} return; }
+ s.track.enabled=true;
+ var R=e.cur;
+ if(!R||R.src!==s||R.r.state!=='recording'){earsDrop(); earsRoll(false); return;}
+ earsLevels(s,ms).forEach(function(lvl,i,a){
+  overStep(s.d,lvl,20,false,false); q.peak=Math.max(q.peak,lvl); q.quiet+=20;
+  if(lvl>Math.max(OVER.min,s.d.floor*3)){ R.loudAt=now-(a.length-1-i)*20; R.loud+=20;
+   if(!q.first||R.loudAt-q.last>EARS.gap)q.first=R.loudAt; q.last=R.loudAt; } });
+ if(q.quiet>=EARS.flat&&q.peak<1e-7&&!e.ever){q.quiet=0; earsTell(EARS_FLAT);}
+ if(R.loud>=200&&(now-R.loudAt>=(rec?EARS.gap:EARS.quiet)||now-R.at>EARS.max)){
+  var first=q.first; q.first=0;
+  if(q.rec>=first){R.loud=0; return;}
+  earsTake().got.then(function(r){
+   if(e.use!==u||!u.on()||q.rec>=first)return;
+   if(!r.ok){earsLost(); return;}
+   /* a number is one word; three of hers in a row are her voice coming back */
+   if(!r.text||r.text.split(/\s+/).length>2&&earsOfLine(r.text,SRC_VOICE.said))return;
+   if(rec){e.deaf=true; u.drop();}
+   u.heard(r.text);});
+  return;}
+ if(R.loud&&R.loud<200&&now-R.loudAt>600)R.loud=0;
+ if(!R.loud&&now-R.at>EARS.rest){earsRoll(false); earsStop(R);}}
 
 /* ---------- a browser with no recogniser ---------- */
 /* The same shape as the browser's own, so everything built on one (the hold
@@ -117824,7 +118026,7 @@ function anaHist(){
    4000ms linear for the afterglow's fade. A pure resize (the window, not
    the record) repaints with neither: see the `animate` argument below. */
 var ANA_TM_RM=(typeof matchMedia==='function')&&(function(){try{return matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}());
-var ANA_TM_EASE='cubic-bezier(.22,1,.36,1)';
+var ANA_TM_EASE=MOTION.css.out;
 var ANA_TM_PREV={};
 var ANA_TM_RO=null;
 /* THE SIZE EACH LENS WAS LAST PAINTED AT. ResizeObserver calls back once for
@@ -125934,6 +126136,17 @@ function rqDial(){
 function rqMode(){return typeof avMode==='function'&&avMode()==='iq';}
 function rqOn(){return rqMode()&&S.tab===TAB.INTAKE&&!document.hidden&&!!document.getElementById('avcq');}
 function rqSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
+/* the browser's recogniser, or our own ears (ui/ears.js, one listener) */
+function rqCanHear(){return !!(rqSR()||earsCan());}
+/* may the sound leave for our server: a short rest does not hide it */
+function rqSends(){return !!(earsOn()&&earsMime()&&!srcVoiceWhyNot());}
+var RQ_EARS={
+ on:function(){return RQ.want&&rqOn()&&RQ.at!=null;},
+ muted:function(){return RQ.talking||RQ.heard!=null;},
+ rec:function(){return RQ.rec;},
+ drop:function(){rqDeaf();},
+ heard:function(t){rqHear(t);},
+ tell:function(m){RQ.note=m; rqPaint(); rqSpeak(m);}};
 /* the sixty three, as answer indexes in the order they are asked */
 function rqOrder(){
  var out=[]; iqBodyOrder().forEach(function(li){for(var t=0;t<3;t++)out.push(li*3+t);}); return out;}
@@ -126005,10 +126218,10 @@ function rqPaint(){
  h.querySelectorAll('.rq-n').forEach(function(b){
   b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===held)); b.disabled=!q||ex;});
  $q('.rq-say').textContent=ex?showLine('intake'):RQ.note||(RQ.want&&q?'Listening.':'');
- var sr=!!rqSR(), mic=$q('[data-rq="mic"]');
+ var sr=rqCanHear(), mic=$q('[data-rq="mic"]');
  mic.hidden=!sr||!q||ex; mic.setAttribute('aria-pressed',String(RQ.want)); rqName(mic,RQ.want?'Stop listening':'Listen');
  /* the quiz's own line, said once: before the first press, which opens the microphone */
- $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED.MIC:'';
+ $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED[rqSends()?'MIC_EARS':'MIC']:'';
  $q('.rq-end').hidden=!!q||!!RQ.set||(!open&&ex);
  $q('[data-rq="open"]').hidden=!open;
  $q('[data-rq="ritual"]').hidden=open||ex||!ritOwn();
@@ -126061,11 +126274,13 @@ function rqAsk(){
 function rqDeaf(){ var r=RQ.rec; RQ.rec=null; if(r){r.onend=r.onresult=r.onerror=null; try{r.abort();}catch(e){}} }
 function rqListen(){
  var SR=rqSR();
- if(!RQ.want||RQ.rec||RQ.talking||!SR||!rqOn()||RQ.at==null)return;
+ if(!RQ.want||RQ.talking||!rqOn()||RQ.at==null)return;
+ if(earsCan())earsUse(RQ_EARS);
+ if(RQ.rec||!SR||ST_EARS.deaf)return;
  var r; try{r=new SR();}catch(e){rqNoMic(); return;}
  RQ.rec=r; r.lang='en-US'; r.interimResults=true; r.continuous=true; r.maxAlternatives=1;
  r.onresult=function(ev){
-  RQ.net=0;
+  RQ.net=0; earsUseWord();
   if(!rqOn()){rqLeave(); return;}
   for(var i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)rqHear(ev.results[i][0].transcript);};
  r.onerror=function(ev){var e=ev&&ev.error;
@@ -126137,7 +126352,7 @@ function rqAnswer(v,a){
 function rqTap(v){
  if(RQ.at==null)return;
  RQ.armed=true; RQ.pressed=true; rqHush();
- if(!RQ.want&&!RQ.off&&rqSR())RQ.want=true;
+ if(!RQ.want&&!RQ.off&&rqCanHear())RQ.want=true;
  var f=document.activeElement; if(f&&f.classList&&f.classList.contains('rq-n'))RQ.focus=v;
  rqAnswer(v,RQ.at); rqListen();}
 function rqPress(k){
@@ -134498,11 +134713,15 @@ var RIT_EX={};
    rebuilt through it, so nothing lands on the record that its closed key set
    would refuse. */
 function ritPlanShape(p){
- return {id:p.id, steps:p.steps.slice(), when:p.when||'', where:p.where||'',
+ var o={id:p.id, steps:p.steps.slice(), when:p.when||'', where:p.where||'',
   days:p.days, from:p.from, stop:p.stop||null, band:p.band||'', track:p.track||'',
   rel:(p.rel==null?null:p.rel), tc:(p.tc==null?null:p.tc),
   tags:(p.tags||[]).slice(), on:(p.on?p.on.slice().sort():null), tm:(p.tm==null?null:p.tm),
-  at:(p.at==null?null:p.at), ex:(p.ex?p.ex.slice().sort(function(a,b){return a-b;}):null)};}
+  at:(p.at==null?null:p.at), ex:(p.ex?p.ex.slice().sort(function(a,b){return a-b;}):null)};
+ /* written only when set: a null on every plan would have a tab still open on
+    the build before this one refuse the whole record */
+ if(p.jr!=null)o.jr=p.jr;
+ return o;}
 function ritPlans(){
  if(!CURP||!CURP.id)return [];
  ritAdopt();
@@ -134720,6 +134939,8 @@ function ritStartPlan(q,msg){
    if(same.days){var need=q.days?fd-ritStart0(same)+q.days:0;
     if(!need||need>same.days)same.days=need;}
    if(q.rel!=null)same.rel=q.rel;
+   /* one listening ritual, holding one journey: the newest pick */
+   if(q.jr)same.jr=q.jr;
    if(q.tc)same.tc=q.tc;
    /* a wake carries what the builder set and keeps what it did not: a
       release schedule that sets none of the three leaves them as they were */
@@ -134733,7 +134954,7 @@ function ritStartPlan(q,msg){
   else plans.push({id:id, steps:steps, when:q.when||'', where:q.where||'', days:q.days,
    from:now, stop:null, band:q.band||'', track:track, rel:(q.rel==null?null:q.rel),
    tc:q.tc||null, tags:(q.tags&&q.tags.length?q.tags.slice():null),
-   on:(q.on?q.on.slice():null), tm:(q.tm||null), at:(q.at||null)});
+   on:(q.on?q.on.slice():null), tm:(q.tm||null), at:(q.at||null), jr:(q.jr||null)});
   /* today goes on the record as set only when the plan starts today: a
      Thursday ritual added on a Monday is not a Monday left undone */
   /* AND ONLY WHEN TODAY IS ONE OF ITS DAYS, 20 November. A Tuesday and
@@ -135032,6 +135253,22 @@ function ritRelDone(ids){
   'Release finished. '+(nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]+' are':nm[0]+' is')+' done for today.');
  if(ok)hit.forEach(function(p){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);});
  return ok?hit.length:0;}
+/* A JOURNEY THAT RAN TO ITS REAL END IS THE STEP DONE, the owner's yes of 27
+   December. ui/meditation.js calls this from the sound clock's end only, so a
+   stopped or half heard one never arrives. Only a ritual that is the
+   listening and nothing else: with other steps beside it the journey is not
+   the whole ritual, and Kept stays the person's press. A day already done is
+   left alone, so it counts once. */
+function ritJourneyDone(id){
+ if(!ritOwn())return false;
+ var today=ritToday0();
+ var p=ritPlans().filter(function(x){return x.id===id&&x.jr&&x.steps.join()==='listen'&&ritActive(x,today);})[0];
+ if(!p)return false;
+ var e=ritEntryFor(p,today); if(e&&ritIsDone(e.x))return false;
+ var ok=ritWrite(function(){ritMarkOn(p,today); return null;},'Played to the end. Done for today.');
+ if(ok){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);
+  if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||today));}
+ return ok;}
 /* ritMove is gone, 21 November, with the Today list's Move up: order
    inside a day is by kind now (ui/ritweek.js), so a stored order moved
    nothing a person could see. */
@@ -140046,11 +140283,11 @@ function ritStageCss(){
   '.rv-hc .btn{flex:0 0 auto}',
   /* arrival: the readings draw in once, when the page is arrived at. Only
      strokes move, never text, so nothing a person reads is ever half there */
-  '.rv-arrive .rv-cy-a{animation:rvDraw .9s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(.15s + var(--i,0) * 70ms)}',
-  '.rv-arrive .rv-cy.rv-cur .rv-cy-a{animation:rvDraw .9s cubic-bezier(.22,1,.36,1) both,rvGlow var(--t-breath) var(--ease-breath) 1.2s infinite alternate}',
+  '.rv-arrive .rv-cy-a{animation:rvDraw .9s var(--ease-out) both;animation-delay:calc(.15s + var(--i,0) * 70ms)}',
+  '.rv-arrive .rv-cy.rv-cur .rv-cy-a{animation:rvDraw .9s var(--ease-out) both,rvGlow var(--t-breath) var(--ease-breath) 1.2s infinite alternate}',
   '@keyframes rvDraw{from{stroke-dasharray:0 1}to{stroke-dasharray:1 0}}',
-  '.rv-arrive .rv-sbt i{animation:rvGrow .8s cubic-bezier(.22,1,.36,1) both}',
-  '.rv-arrive .rv-wkb i{animation:rvRise .8s cubic-bezier(.22,1,.36,1) both}',
+  '.rv-arrive .rv-sbt i{animation:rvGrow .8s var(--ease-out) both}',
+  '.rv-arrive .rv-wkb i{animation:rvRise .8s var(--ease-out) both}',
   '@keyframes rvGrow{from{transform:scaleX(0)}} @keyframes rvRise{from{transform:scaleY(0)}}',
   '.rv-sbt i{transform-origin:left center} .rv-wkb i{transform-origin:bottom center}',
   /* ---- ROUND QS: symbol first, the tell on the press ---- */
@@ -140155,11 +140392,11 @@ function ritStageCss(){
      cube, a beat later and with more overshoot, because they are the news.
      Under reduced motion shell/head.html stills every animation and the end
      state is what is drawn. */
-  '.rv-arrive .rv-cb{animation:rvCube .24s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i,0) * 32ms)}',
+  '.rv-arrive .rv-cb{animation:rvCube .24s var(--ease-land) both;animation-delay:calc(var(--i,0) * 32ms)}',
   '@keyframes rvCube{from{opacity:0;transform:translateY(6px) scale(.72)}}',
-  '.rv-arrive .rv-cbm{animation:rvPin .32s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--i,0) * 32ms + 260ms + var(--k,0) * 80ms)}',
+  '.rv-arrive .rv-cbm{animation:rvPin .32s var(--ease-land) both;animation-delay:calc(var(--i,0) * 32ms + 260ms + var(--k,0) * 80ms)}',
   '@keyframes rvPin{from{opacity:0;transform:scale(.2)}}',
-  '.rv-arrive .rv-avs{animation:rvCube .26s cubic-bezier(.22,1,.36,1) both;animation-delay:calc(120ms + var(--i,0) * 70ms)}'
+  '.rv-arrive .rv-avs{animation:rvCube .26s var(--ease-out) both;animation-delay:calc(120ms + var(--i,0) * 70ms)}'
   /* NO REDUCED MOTION RULE HERE, and that is on purpose: shell/head.html
      already stills every animation in the product under
      prefers-reduced-motion, '*{animation:none!important}'. A second rule
@@ -141548,6 +141785,7 @@ function ritRunActs(p,today){
  return '<div class="rv-prun" role="group" aria-label="Running">'
   +ritTimerHtml(p).replace('data-act="timer"','data-sh="ptimer"')
   +(p.rel!=null&&BY[p.rel]&&BY[p.rel].sq>=4?'<button type="button" class="btn" data-sh="prel" data-n="'+p.rel+'">Release now</button>':'')
+  +(p.jr?'<button type="button" class="btn" data-sh="pjr" data-id="'+p.id+'">'+esc('Play '+(medJrName(p.jr)||'the journey'))+'</button>':'')
   +'<button type="button" class="btn" data-sh="pstop" data-id="'+p.id+'">Stop</button></div>';}
 /* a said or a did ring in a pop-up, the Today list's own press, today only */
 function ritPopTick(kind,id,line,on,col,ai){
@@ -141798,6 +142036,7 @@ function ritBankAct(a,b){
      the pop-up is redrawn from a fresh read below. */
   case 'said': case 'did': ritDayMark(a,b.getAttribute('data-id')); break;
   case 'ptimer': ritTimer(b.getAttribute('data-id')); return;
+  case 'pjr': ritBankShut(); medFromRitual(b.getAttribute('data-id')); return;
   case 'pstop': ritBankShut(); ritStop(b.getAttribute('data-id')); return;
   case 'prel': ritBankShut(); if(typeof relOpen==='function')relOpen([+b.getAttribute('data-n')]); return;
   case 'why': {var bc=ritBecoming(); ritBankShut(); if(bc)ritStartFor(bc,+b.getAttribute('data-d')); return;}
@@ -143422,6 +143661,7 @@ function rit9SumHtml(P){
   +rvTip(P.nm,'Everything for '+P.nm+': its days, its timer, and stopping it.')+'>'+esc(P.nm)+'</button></h4></div>'+(P.line?'<p class="r9-sl">'+esc(P.line)+'</p>':'')
   +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)+rit9KvHtml('Status',P.shut)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
+  +(P.t==='plan'&&P.p.jr&&P.live?'<button type="button" class="btn pri r9-refine" data-act="r9-jr" data-id="'+esc(P.p.id)+'">'+esc('Play '+(medJrName(P.p.jr)||'the journey'))+'</button>':'')
   +(P.t==='plan'&&P.p.steps.indexOf('refine')>=0?'<button type="button" class="btn pri r9-refine" data-act="r9-refine">Answer three</button>':'')
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
 /* EVERYTHING ELSE A RITUAL HAD IS ONE PRESS AWAY, NOT CUT. The comp's
@@ -143489,7 +143729,7 @@ function rit9PopOpen(o){
     empty New ritual names the practice called for, in its kind, and a person
     picks the days and adds it, or types another */
  if(!o.nm&&!o.kind&&!o.edit){var c0=ritRead().c.called; if(c0){o.nm=c0.nm; o.kind=rit9KindOfStep(c0.k);}}
- RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null};
+ RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null, jr:o.jr||''};
  rit9PopPaint(); var f=document.getElementById('ritname'); if(f)f.focus();}
 function rit9PopShut(){
  RIT9.pop=null; rit9PopPaint();
@@ -143502,7 +143742,8 @@ function rit9PopShut(){
 function rit9PopRead(){
  var P=RIT9.pop; if(!P)return;
  var v=function(id){var e=document.getElementById(id); return e?e.value:'';};
- P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');}
+ P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');
+ if(document.getElementById('ritjr'))P.jr=v('ritjr');}
 function rit9PopHtml(st){
  var P=RIT9.pop, fit=rit9Fit(st);
  var kinds=RIT_KINDS.filter(function(K){return K.k!=='msr';}).map(function(K){
@@ -143526,6 +143767,9 @@ function rit9PopHtml(st){
      what is being added. Its press is affirmui.js's own, below. */
   +(aff&&typeof affDoorHtml==='function'?affDoorHtml('ritual'):'')+'</div></div>'
   +'<datalist id="ritlib">'+list+'</datalist>'
+  /* which journey, shown only while the practice is the listening one */
+  +(rit9Listens(P)?'<label class="r9-f"><span class="r9-leg">Journey</span><select id="ritjr"><option value="">None</option>'
+    +medJrList().map(function(j){return '<option value="'+esc(j[0])+'"'+(P.jr===j[0]?' selected':'')+'>'+esc(j[1])+'</option>';}).join('')+'</select></label>':'')
   +'<div class="r9-f"><span class="r9-leg">Kind</span><div class="r9-chips" role="group" aria-label="Kind">'+kinds+'</div></div>'
   +'<div class="r9-f"><span class="r9-leg">Days</span><div class="r9-days" role="group" aria-label="Days">'+days+'</div></div>'
   +'<div class="r9-two"><label class="r9-f"><span class="r9-leg">Time</span><input type="time" id="ritat" value="'+esc(P.at)+'"></label>'
@@ -143533,12 +143777,16 @@ function rit9PopHtml(st){
   +'<label class="r9-f"><span class="r9-leg">Where</span><input type="text" id="ritwhere" maxlength="'+RIT_PLAN_MAX+'" placeholder="In bed, the car, the studio" value="'+esc(P.where)+'"'+(aff?' disabled':'')+'></label>'
   +'<div class="r9-pa"><button type="button" class="r9-ghost" data-act="r9-shut">Cancel</button>'
   +'<button type="button" class="r9-add" data-act="r9-add">'+ritIc(P.edit?'check':'plus')+'<span>'+(P.edit?'Save':'Add to my week')+'</span></button></div></div></div>';}
+function rit9Listens(P){return P.kind!=='aff'&&String(P.nm||'').trim().toLowerCase()===ritPr('listen').nm.toLowerCase();}
 function rit9PopPaint(){
  var h=document.getElementById('rit9pop');
  if(!RIT9.pop){if(h)h.remove(); return;}
  if(!h){h=document.createElement('div'); h.id='rit9pop'; document.body.appendChild(h);
   h.addEventListener('click',rit9PopClick);}
- h.innerHTML=rit9PopHtml(ritRead());}
+ h.innerHTML=rit9PopHtml(ritRead());
+ /* a name typed or picked opens or shuts the Journey field */
+ var n=document.getElementById('ritname');
+ if(n)n.addEventListener('change',function(){rit9PopRead(); if(!!document.getElementById('ritjr')!==rit9Listens(RIT9.pop))rit9PopPaint();});}
 function rit9PopClick(ev){
  var b=ev.target.closest&&ev.target.closest('[data-act]'); if(!b)return;
  var a=b.getAttribute('data-act'), id=b.getAttribute('data-id'), P=RIT9.pop; if(!P)return;
@@ -143587,7 +143835,7 @@ function rit9Add(){
  if(P.edit)return rit9SaveEdit(P,p,on,tm);
  var S=ritWhenSpan(W,today), seat=st.r.unread?'':st.c.band;
  var ok=ritStartPlan({steps:[p.k], band:seat, track:p.track, tags:seat?[seat]:null, at:W.at||null, tm:tm||null,
-  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true, rel:P.rel},
+  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true, rel:P.rel, jr:p.k==='listen'?P.jr:''},
   'Added. '+p.nm+', '+ritWhenSay(W,S.from,today)+'.');
  if(ok)RIT9.pick='k:'+p.k;
  return ok;}
@@ -143602,12 +143850,13 @@ function rit9EditOpen(id){
  var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return;
  var pr=ritPr(p.steps[0])||{};
  rit9PopOpen({edit:id, kind:rit9KindOfStep(p.steps[0]), nm:pr.nm||'', on:p.on?p.on.slice():[0,1,2,3,4,5,6],
-  at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||''});}
+  at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||'', jr:p.jr||''});}
 function rit9SaveEdit(P,pr,on,tm){
  var id=P.edit, today=ritToday0(), steps=[pr.k];
  return ritWrite(function(plans){
   var p=plans.filter(function(x){return x.id===id;})[0]; if(!p)throw new Error('gone');
   var e=ritEntryFor(p,today);
+  if(pr.k==='listen'&&P.jr)p.jr=P.jr; else delete p.jr;
   p.steps=steps; p.on=on; p.at=P.at||null; p.tm=tm||null; p.where=String(P.where||'').trim();
   if(e&&!ritIsDone(e.x)){e.x.steps=steps; e.x.min=ritMin(steps); e.x.where=p.where;}
   return plans;},'Saved. '+pr.nm+'.');}
@@ -143674,6 +143923,7 @@ function rit9Click(ev){
   case 'r9-bank': {var bx=(RIT.sug||[])[+id]; if(bx)ritBankOpen({t:'sug', x:bx}); return;}
   case 'r9-open': rit9Open(); return;
   case 'r9-refine': rqRitual(); return;
+  case 'r9-jr': medFromRitual(id); return;
   case 'r9-sugadd': {var sx=(RIT.sug||[])[+id]; if(!sx)return;
    if(ritBankAdd(sx,ritWhen0()))RIT9.pick='k:'+sx.k; ritRender(); return;}
   case 'r9-chal': {if(b.getAttribute('aria-pressed')==='true'){RIT9.pick=id; ritRender(); return;}
@@ -143901,7 +144151,7 @@ function rit9Css(){
   '.rit-from{margin:-6px 0 0;font-size:13px;color:var(--tw-dim,#6F675F)}',
   '.r9-f{display:flex;flex-direction:column;gap:6px;min-width:0}',
   '.r9-f>.r9-leg{margin:0;color:var(--tw-dim,#6F675F)}',
-  '.r9-f input{height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--tw-line-d3cfca,#D3CFCA);border-radius:10px;background:var(--tw-raise,#fff);color:var(--tw-ink,#1B1714);font:inherit;font-size:14px;width:100%}',
+  '.r9-f input,.r9-f select{height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--tw-line-d3cfca,#D3CFCA);border-radius:10px;background:var(--tw-raise,#fff);color:var(--tw-ink,#1B1714);font:inherit;font-size:14px;width:100%}',
   '.r9-nmr{display:flex;gap:8px;align-items:center}',
   '.r9-nmr .aff-door{flex:0 0 auto;min-height:44px}',
   '.r9-f input:disabled{background:var(--tw-plate-f4f2f0,#F4F2F0);color:var(--tw-dim,#6F675F)}',
@@ -157151,9 +157401,51 @@ function tabLandFirst(){
    result, lands on the Avatar, where its tools are moving. setTabHeld is the
    one door that still opens the page itself, for its own code and its gates;
    nothing a person presses calls it. */
+/* A PRESS ANSWERS AT ONCE, AND THE PAGE FOLLOWS, 27 December. setTab builds
+   the whole page before anything paints, up to 440ms on Intake, so a press
+   showed nothing until it was over. A press on the bar lights its door now and
+   builds on the frame after. setTab itself stays as it was, in the same call,
+   for every drill, restore and door that is not a press on the bar.
+   PAGE_SEQ: any later setTab cancels a press still waiting. */
+var PAGE_SEQ=0;
+function tabPaint(i){
+ var lit=tabLit(i);
+ document.querySelectorAll('.tabtop').forEach(function(x){
+  x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===lit);});
+ secPaint(i);
+ /* the Quick item is a menu entry, not a section, so secPaint does not light it */
+ var qkb=$('quickgo'); if(qkb)qkb.setAttribute('aria-pressed',String(i===TAB.QUICK));}
+function pageTo(k){
+ if(k===TAB.REFLECT&&typeof STV!=='undefined'&&STV)STV.dash=true;
+ var to=TABREAL(k);
+ if(to===S.tab){setTab(k);return;}
+ tabPaint(to);
+ var seq=++PAGE_SEQ;
+ requestAnimationFrame(function(){setTimeout(function(){
+  if(seq===PAGE_SEQ)pageSwap(function(){if(seq===PAGE_SEQ)setTab(k);},to);},0);});}
+/* THE OLD PAGE AND THE NEW ONE HAND OVER TOGETHER, rails and middle as one
+   picture, the header left live for the pour. A view transition holds the old
+   page as a still while the new one is built under it, so nothing jumps: the
+   old goes on --ease-in as the new arrives on --ease-out, both over --t-micro
+   and at the same time. It was 220 in, and the picture the browser takes costs
+   a few frames, so the shorter rise keeps the new page no later than a cut. A plain cut
+   where the browser has none, and when motion is off. */
+function pageSwap(build,to){
+ if(!document.startViewTransition||rbStill()){build();return;}
+ var root=document.documentElement, ran=false;
+ var off=function(){root.classList.remove('vtp','vtp-still');};
+ root.classList.add('vtp');
+ /* arriving on SeaQ's page is a fade only, so the circle does not rise */
+ if(to===TAB.STORY)root.classList.add('vtp-still');
+ var vt=document.startViewTransition(function(){ran=true; build();
+  /* the transition is the arrival, so the page's own rise is not owed as well */
+  document.querySelectorAll('.tabin').forEach(function(e){e.classList.remove('tabin');});});
+ vt.ready.catch(function(){});
+ vt.finished.then(off,function(){off(); if(!ran)build();});}
 var TAB_HELD_OPEN=false;
 function setTabHeld(i){TAB_HELD_OPEN=true; try{setTab(i);}finally{TAB_HELD_OPEN=false;}}
 function setTab(i){
+ PAGE_SEQ++;
  if(typeof hubLeave==='function')hubLeave();
  if(typeof TIP!=='undefined')TIP.hide();
  /* A FOLDED SURFACE RESOLVES TO ITS PARENT. Analytics and Games came off the
@@ -157359,12 +157651,7 @@ function setTab(i){
   var e=$(id); if(e)e.style.display=(i===TAB.FIELD)?'':'none';});
  /* pressed state read off each button's own integer, never off its position
     in a list that could be a different length than TABDEF. */
- var lit=tabLit(i);
- document.querySelectorAll('.tabtop').forEach(function(x){
-  x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===lit);});
- secPaint(i);
- /* the Quick item is a menu entry, not a section, so secPaint does not light it */
- var qkb=$('quickgo'); if(qkb)qkb.setAttribute('aria-pressed',String(i===TAB.QUICK));
+ tabPaint(i);
  phNavPaint();
  if(i===TAB.QUICK&&typeof qpgRender==='function')qpgRender();
  if(i===TAB.JOURNEY&&typeof medEnter==='function'){ if(medIn)medEnter(); else medRender(); }
@@ -157557,7 +157844,7 @@ function tabTop(i){
    /* and the Avatar door is the Avatar, 11 December, his words: "Avatar is
       automatic when you click the link" (avSubsPill, ui/avatarui.js) */
    if(k===TAB.INTAKE&&typeof AV!=='undefined'&&AV&&AV.sub!=='becoming'){AV.sub='becoming'; AV.sig='';}
-   setTab(k);});});
+   pageTo(k);});});
 }());
 /* WHICH DOOR READS AS PRESSED, 4 December. Story and Reflect are one page,
    S.tab 0 for both, so the integer alone cannot say which door a person is
@@ -157655,7 +157942,7 @@ function secGo(sec){
     alone decided this until the strip's order and its landing parted. */
  if(k===undefined){var inSec=TABDEF.filter(function(T){return T.sec===sec;}),
   f=inSec.filter(function(T){return T.home;})[0]||inSec[0]; if(!f)return; k=f.k;}
- setTab(k);}
+ pageTo(k);}
 (function(){
  var sb=$('secbar'); if(!sb)return;
  sb.querySelectorAll('.secb').forEach(function(b){
@@ -159958,17 +160245,8 @@ var NavPour=(function(){
  var RM=window.matchMedia?matchMedia('(prefers-reduced-motion: reduce)'):{matches:false};
  var top=null,bar=null,sbar=null,svg=null,el={},ghost=null;
  var on=false,anim=null,rowOff=0,cur=null,looping=false;
- function bez(x1,y1,x2,y2){
-  function B(a,b,u){return 3*a*u*(1-u)*(1-u)+3*b*u*u*(1-u)+u*u*u;}
-  return function(t){
-   if(t<=0)return 0; if(t>=1)return 1;
-   var lo=0,hi=1,u=t;
-   for(var i=0;i<26;i++){u=(lo+hi)/2; if(B(x1,x2,u)<t)lo=u; else hi=u;}
-   return B(y1,y2,u);};}
- /* the four curves are the sheet's own tokens (shell/head.html), read once */
- function tok(n){var v=getComputedStyle(document.documentElement).getPropertyValue(n).match(/-?[\d.]+/g);
-  return v&&v.length===4?bez(+v[0],+v[1],+v[2],+v[3]):function(t){return cl01(t);};}
- var E={move:tok('--ease-move'),out:tok('--ease-out'),inn:tok('--ease-in'),land:tok('--ease-land'),
+ /* the four curves are the sheet's own, read once for every script (MOTION, ui/component.js) */
+ var E={move:MOTION.move,out:MOTION.out,inn:MOTION['in'],land:MOTION.land,
   lin:function(t){return Math.max(0,Math.min(1,t));}};
  function seg(e,t0,t1,f){return f(Math.max(0,Math.min(1,(e-t0)/(t1-t0))));}
  function lerp(a,b,u){return a+(b-a)*u;}
@@ -172087,7 +172365,7 @@ try{window.__at&&window.__at('ui/railtiles.js');}catch(e){}
    of these: tiles and rows in place, no pop, no cascade.
    ============================================================ */
 var RM={seen:false,waiting:false,seenAt:0};
-var RM_OUT='cubic-bezier(.22,1,.36,1)', RM_IN='cubic-bezier(.4,0,1,1)';
+var RM_OUT=MOTION.css.out, RM_IN=MOTION.css['in'];
 function rmRailOpen(){var p=document.getElementById('lpanel');
  return !!(p&&p.offsetParent&&!document.body.classList.contains('lshut'));}
 /* a tile pressed. Called from the three handlers in ui/panels.js after the
@@ -172102,7 +172380,7 @@ function railPick(btn,kind){
     screen. */
  var cap=kind==='kb'?null:document.getElementById(kind==='arch'?'capA':'capD');
  if(rbStill()||!btn.animate)return;
- var land='cubic-bezier(.34,1.56,.64,1)';
+ var land=MOTION.css.land;
  if(sel){
   btn.animate([{transform:'scale(1)',offset:0,easing:RM_IN},{transform:'scale(.9)',offset:.2,easing:RM_OUT},
    {transform:'scale(1.08)',offset:.58,easing:RM_OUT},{transform:'scale(1)',offset:1}],{duration:300,easing:'linear'});
@@ -172902,9 +173180,9 @@ function obPosePlay(h,from,dir){
   if(L.back){
    /* the backswing: against the direction of travel, and drawn in */
    var s0=parseFloat(a.scale)||1, sB=s0*0.98;
-   kf=[Object.assign({},A,{easing:'cubic-bezier(.45,0,.55,1)'}),
-    Object.assign({},A,{offset:.16, scale:String(sB), easing:'cubic-bezier(.22,1,.36,1)'}),Z];
-  } else kf=[Object.assign({},A,{easing:'cubic-bezier(.22,1,.36,1)'}),Z];
+   kf=[Object.assign({},A,{easing:MOTION.css.breath}),
+    Object.assign({},A,{offset:.16, scale:String(sB), easing:MOTION.css.out}),Z];
+  } else kf=[Object.assign({},A,{easing:MOTION.css.out}),Z];
   try{ b.e.animate(kf,{duration:L.ms}); }catch(e){}});}
 /* THE GHOST. The outgoing card, copied where it stands and made inert: no id,
    no data-ob attribute, no pointer, hidden from the accessibility tree. It is
@@ -172933,7 +173211,7 @@ function obGhost(h,old,dir){
  var gone=function(){ if(g.parentNode)g.parentNode.removeChild(g); }, an=null;
  try{
   an=g.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 '+(-36*dir)+'px'}],
-   {duration:obGhostMs(),easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+   {duration:obGhostMs(),easing:MOTION.css['in'],fill:'forwards'});
   an.onfinish=gone; an.oncancel=gone;
  }catch(e){ gone(); }
  /* the fallback only for an exit that is not alive: one that is still
@@ -173034,11 +173312,11 @@ function obPushOut(h){
  if(obCalm())return;
  try{
   var n=h.querySelector('.obx-near'), r=h.querySelector('.obx-ring');
-  if(n)n.animate([{scale:getComputedStyle(n).scale,opacity:1,easing:'cubic-bezier(.45,0,.55,1)'},
-   {offset:.26,scale:String((parseFloat(getComputedStyle(n).scale)||1)*.972),opacity:1,easing:'cubic-bezier(.4,0,1,1)'},
+  if(n)n.animate([{scale:getComputedStyle(n).scale,opacity:1,easing:MOTION.css.breath},
+   {offset:.26,scale:String((parseFloat(getComputedStyle(n).scale)||1)*.972),opacity:1,easing:MOTION.css['in']},
    {scale:String((parseFloat(getComputedStyle(n).scale)||1)*1.45),opacity:0}],{duration:460,fill:'forwards'});
   if(r)r.animate([{opacity:getComputedStyle(r).opacity},{opacity:0,scale:String((parseFloat(getComputedStyle(r).scale)||1)*1.12)}],
-   {duration:420,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+   {duration:420,easing:MOTION.css['in'],fill:'forwards'});
  }catch(e){}}
 /* how is why the sheet is going: 'release' is the hand off to the first
    release, which is not the end of the first run, so the run is not marked
@@ -182405,5 +182683,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014612557"></div>
+<div id="eof" hidden data-len="014635214"></div>
 </body></html>

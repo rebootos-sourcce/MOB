@@ -287,6 +287,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     search result, an in-app link all end in setTab) lands on the Avatar. The page itself is kept: setTabHeld still opens it.
     CHANGED 22 December, owner ruling: "I want the avatar left of the field, but I want it to start on the field." The order is
     Avatar, Field, Body, Compass, and what sits under the Play pill's centre is the lit Field, not the row's left edge. */
+ /* CHANGED 27 December: Meditative journeys is the fifth, after Compass, the owner asked for it under Play. */
  { const c=await browser.newContext({viewport:{width:1920,height:1080}});const q=await c.newPage();
   await q.goto(FILE,{timeout:90000});try{await q.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:30000});}catch(e){}
   await q.waitForTimeout(800);
@@ -311,8 +312,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    setTab(TAB.FIELD);(typeof setTabHeld==='function'?setTabHeld:setTab)(TAB.ENERGETICS); await new Promise(z=>setTimeout(z,300));
    out.kept2=S.tab===TAB.ENERGETICS&&document.body.classList.contains('tab-energetics'); setTab(TAB.FIELD);
    return out;});
-  ok(JSON.stringify(r.names)==='["Avatar","Field","Body","Compass"]'&&!r.anyEn,'NP18: Play shows four sub-tabs and no Energetics, '+JSON.stringify([r.names,r.anyEn]));
-  ok(r.gapSpread<=1.5&&r.off<=2,'NP18: the four are evenly spaced and the Field sits under the Play pill, gap spread '+r.gapSpread.toFixed(2)+', off centre '+r.off.toFixed(2));
+  ok(JSON.stringify(r.names)==='["Avatar","Field","Body","Compass","Meditative journeys"]'&&!r.anyEn,'NP18: Play shows five sub-tabs and no Energetics, '+JSON.stringify([r.names,r.anyEn]));
+  ok(r.gapSpread<=1.5&&r.off<=2,'NP18: the five are evenly spaced and the Field sits under the Play pill, gap spread '+r.gapSpread.toFixed(2)+', off centre '+r.off.toFixed(2));
   ok(r.reached.every(x=>x.tab&&x.cls&&x.host==='none'),'NP18: a request for Energetics lands on the Avatar and the Energetics host stays hidden, '+JSON.stringify(r.reached));
   ok(r.kept===null&&r.kept2,'NP18: it is never remembered as the tab to reopen, and its page is kept and still opens through setTabHeld, '+JSON.stringify([r.kept,r.kept2]));
   await c.close();}

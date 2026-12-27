@@ -202,9 +202,51 @@ function tabLandFirst(){
    result, lands on the Avatar, where its tools are moving. setTabHeld is the
    one door that still opens the page itself, for its own code and its gates;
    nothing a person presses calls it. */
+/* A PRESS ANSWERS AT ONCE, AND THE PAGE FOLLOWS, 27 December. setTab builds
+   the whole page before anything paints, up to 440ms on Intake, so a press
+   showed nothing until it was over. A press on the bar lights its door now and
+   builds on the frame after. setTab itself stays as it was, in the same call,
+   for every drill, restore and door that is not a press on the bar.
+   PAGE_SEQ: any later setTab cancels a press still waiting. */
+var PAGE_SEQ=0;
+function tabPaint(i){
+ var lit=tabLit(i);
+ document.querySelectorAll('.tabtop').forEach(function(x){
+  x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===lit);});
+ secPaint(i);
+ /* the Quick item is a menu entry, not a section, so secPaint does not light it */
+ var qkb=$('quickgo'); if(qkb)qkb.setAttribute('aria-pressed',String(i===TAB.QUICK));}
+function pageTo(k){
+ if(k===TAB.REFLECT&&typeof STV!=='undefined'&&STV)STV.dash=true;
+ var to=TABREAL(k);
+ if(to===S.tab){setTab(k);return;}
+ tabPaint(to);
+ var seq=++PAGE_SEQ;
+ requestAnimationFrame(function(){setTimeout(function(){
+  if(seq===PAGE_SEQ)pageSwap(function(){if(seq===PAGE_SEQ)setTab(k);},to);},0);});}
+/* THE OLD PAGE AND THE NEW ONE HAND OVER TOGETHER, rails and middle as one
+   picture, the header left live for the pour. A view transition holds the old
+   page as a still while the new one is built under it, so nothing jumps: the
+   old goes on --ease-in as the new arrives on --ease-out, both over --t-micro
+   and at the same time. It was 220 in, and the picture the browser takes costs
+   a few frames, so the shorter rise keeps the new page no later than a cut. A plain cut
+   where the browser has none, and when motion is off. */
+function pageSwap(build,to){
+ if(!document.startViewTransition||rbStill()){build();return;}
+ var root=document.documentElement, ran=false;
+ var off=function(){root.classList.remove('vtp','vtp-still');};
+ root.classList.add('vtp');
+ /* arriving on SeaQ's page is a fade only, so the circle does not rise */
+ if(to===TAB.STORY)root.classList.add('vtp-still');
+ var vt=document.startViewTransition(function(){ran=true; build();
+  /* the transition is the arrival, so the page's own rise is not owed as well */
+  document.querySelectorAll('.tabin').forEach(function(e){e.classList.remove('tabin');});});
+ vt.ready.catch(function(){});
+ vt.finished.then(off,function(){off(); if(!ran)build();});}
 var TAB_HELD_OPEN=false;
 function setTabHeld(i){TAB_HELD_OPEN=true; try{setTab(i);}finally{TAB_HELD_OPEN=false;}}
 function setTab(i){
+ PAGE_SEQ++;
  if(typeof hubLeave==='function')hubLeave();
  if(typeof TIP!=='undefined')TIP.hide();
  /* A FOLDED SURFACE RESOLVES TO ITS PARENT. Analytics and Games came off the
@@ -410,12 +452,7 @@ function setTab(i){
   var e=$(id); if(e)e.style.display=(i===TAB.FIELD)?'':'none';});
  /* pressed state read off each button's own integer, never off its position
     in a list that could be a different length than TABDEF. */
- var lit=tabLit(i);
- document.querySelectorAll('.tabtop').forEach(function(x){
-  x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===lit);});
- secPaint(i);
- /* the Quick item is a menu entry, not a section, so secPaint does not light it */
- var qkb=$('quickgo'); if(qkb)qkb.setAttribute('aria-pressed',String(i===TAB.QUICK));
+ tabPaint(i);
  phNavPaint();
  if(i===TAB.QUICK&&typeof qpgRender==='function')qpgRender();
  if(i===TAB.JOURNEY&&typeof medEnter==='function'){ if(medIn)medEnter(); else medRender(); }
@@ -608,7 +645,7 @@ function tabTop(i){
    /* and the Avatar door is the Avatar, 11 December, his words: "Avatar is
       automatic when you click the link" (avSubsPill, ui/avatarui.js) */
    if(k===TAB.INTAKE&&typeof AV!=='undefined'&&AV&&AV.sub!=='becoming'){AV.sub='becoming'; AV.sig='';}
-   setTab(k);});});
+   pageTo(k);});});
 }());
 /* WHICH DOOR READS AS PRESSED, 4 December. Story and Reflect are one page,
    S.tab 0 for both, so the integer alone cannot say which door a person is
@@ -706,7 +743,7 @@ function secGo(sec){
     alone decided this until the strip's order and its landing parted. */
  if(k===undefined){var inSec=TABDEF.filter(function(T){return T.sec===sec;}),
   f=inSec.filter(function(T){return T.home;})[0]||inSec[0]; if(!f)return; k=f.k;}
- setTab(k);}
+ pageTo(k);}
 (function(){
  var sb=$('secbar'); if(!sb)return;
  sb.querySelectorAll('.secb').forEach(function(b){

@@ -177,6 +177,8 @@ BROWSER = {
     'motion': ('node tests/motion.js', 20),
 # Meditative journeys, 26 December (tests/meditation.js).
     'meditation': ('node tests/meditation.js', 20),
+# the journeys' sound, measured (tests/medmix.js).
+    'medmix': ('node tests/medmix.js', 20),
 # Summary, Intake, Analytics and Achievements in the Field's family (tests/embodyskin.js), built 21 December, shipped 25 December.
     'embodyskin': ('node tests/embodyskin.js', 20),
     'insharm': ('node tests/insharm.js', 20),
