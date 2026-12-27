@@ -59,7 +59,9 @@ const ROUTE={
   const phone=W<=720, ROW='#profmenu [data-pmph="guidebtn"]';
   const menu=()=>p.evaluate(()=>{ profMenuShut(); profMenu(); });
   const door=async()=>{ if(!phone)return p.evaluate(()=>{ const x=document.getElementById('guidebtn'); return x&&!x.hidden&&x.getClientRects().length?(r=>[r.width,r.height])(x.getBoundingClientRect()):null; });
-   await menu(); const r=await p.evaluate(s=>{ const x=document.querySelector(s); return x&&x.getClientRects().length?(r=>[r.width,r.height])(x.getBoundingClientRect()):null; },ROW);
+   /* CHANGED 27 December, approved motion: the menu grows into place, so the row is sized once it has landed */
+   await menu(); await p.waitForFunction(()=>{const m=document.getElementById('profmenu'); return !m||!m.getAnimations({subtree:true}).some(a=>a.playState==='running');},null,{timeout:3000}).catch(()=>{});
+   const r=await p.evaluate(s=>{ const x=document.querySelector(s); return x&&x.getClientRects().length?(r=>[r.width,r.height])(x.getBoundingClientRect()):null; },ROW);
    await p.evaluate(()=>profMenuShut()); return r; };
   const shown=async()=>!!(await door());
   const tapDoor=async()=>{ if(!phone)return p.click('#guidebtn'); await menu(); await p.click(ROW); };

@@ -78,7 +78,7 @@ const MODEL = 'Sure, I have that right here for you.';
   const record = () => p.evaluate(() => {
     const plain = c => { c = JSON.parse(JSON.stringify(c)); delete c.updated; if (c.story) { delete c.story.reply; delete c.story.text; delete c.story.draft; } return c; };
     const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); o[k] = localStorage.getItem(k); }
-    delete o['source.profiles.saved']; delete o['source.profiles.threads']; delete o['source.tab'];
+    delete o['source.profiles.saved']; delete o['source.profiles.stamp']; delete o['source.profiles.threads']; delete o['source.tab'];
     Object.keys(o).forEach(k => { if (/srcModelMonth/.test(k + o[k].slice(0, 200))) delete o[k]; });
     if (o['source.profiles']) o['source.profiles'] = JSON.parse(o['source.profiles']).map(plain);
     return JSON.stringify([plain(CURP), o, rcptRead(), RUN.open && !(RUN.qrReady && !RUN.qrReady.going)]); });

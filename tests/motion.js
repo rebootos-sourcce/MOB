@@ -61,7 +61,7 @@ function copies(){
 (async()=>{
  const typed=copies();
  ok(!typed.length,'no token curve is typed by hand, '+typed.length+': '+typed.slice(0,6).join(' | '));
- const b=await chromium.launch();
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
  { const p=await open(b,1440,900);
    const d=await p.evaluate(()=>['out','in','move','land','breath'].filter(k=>{
      const v=getComputedStyle(document.documentElement).getPropertyValue('--ease-'+k).match(/-?[\d.]+/g).map(Number);

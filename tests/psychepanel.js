@@ -169,7 +169,8 @@ window.__shown=function(el){return !!el&&getComputedStyle(el).display!=='none'&&
   const F=await page.evaluate(()=>{
    var asked={}, orig=window.unpackOf;
    window.unpackOf=function(t,c){var k=unpackKey(t,c); if(k)asked[k]=1; return orig.apply(this,arguments);};
-   try{setTab(TAB.FIELD); render();}finally{window.unpackOf=orig;}
+   /* CHANGED 26 December, owner: the panel starts blank and the Chain waits for a pick, so one is picked */
+   try{setTab(TAB.FIELD); const o=(computeSeen().sabs||[])[0]; if(o)INS_SEL={kind:'sab',nm:o.nm}; render();}finally{window.unpackOf=orig; INS_SEL=null;}
    return {inTable:Object.prototype.hasOwnProperty.call(unpackAll(),'chain'), asked:!!asked.chain};});
   ok(F.inTable&&F.asked,'F '+W+': the chain\'s entry is in the table and the page asks for it, drawing the Field\'s rail, '+J(F));
   ok(errs.length===0,'A '+W+': no page error, saw '+J(errs.slice(0,3)));
