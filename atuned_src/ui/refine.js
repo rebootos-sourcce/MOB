@@ -55,6 +55,17 @@ function rqDial(){
 function rqMode(){return typeof avMode==='function'&&avMode()==='iq';}
 function rqOn(){return rqMode()&&S.tab===TAB.INTAKE&&!document.hidden&&!!document.getElementById('avcq');}
 function rqSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
+/* the browser's recogniser, or our own ears (ui/ears.js, one listener) */
+function rqCanHear(){return !!(rqSR()||earsCan());}
+/* may the sound leave for our server: a short rest does not hide it */
+function rqSends(){return !!(earsOn()&&earsMime()&&!srcVoiceWhyNot());}
+var RQ_EARS={
+ on:function(){return RQ.want&&rqOn()&&RQ.at!=null;},
+ muted:function(){return RQ.talking||RQ.heard!=null;},
+ rec:function(){return RQ.rec;},
+ drop:function(){rqDeaf();},
+ heard:function(t){rqHear(t);},
+ tell:function(m){RQ.note=m; rqPaint(); rqSpeak(m);}};
 /* the sixty three, as answer indexes in the order they are asked */
 function rqOrder(){
  var out=[]; iqBodyOrder().forEach(function(li){for(var t=0;t<3;t++)out.push(li*3+t);}); return out;}
@@ -126,10 +137,10 @@ function rqPaint(){
  h.querySelectorAll('.rq-n').forEach(function(b){
   b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===held)); b.disabled=!q||ex;});
  $q('.rq-say').textContent=ex?showLine('intake'):RQ.note||(RQ.want&&q?'Listening.':'');
- var sr=!!rqSR(), mic=$q('[data-rq="mic"]');
+ var sr=rqCanHear(), mic=$q('[data-rq="mic"]');
  mic.hidden=!sr||!q||ex; mic.setAttribute('aria-pressed',String(RQ.want)); rqName(mic,RQ.want?'Stop listening':'Listen');
  /* the quiz's own line, said once: before the first press, which opens the microphone */
- $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED.MIC:'';
+ $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED[rqSends()?'MIC_EARS':'MIC']:'';
  $q('.rq-end').hidden=!!q||!!RQ.set||(!open&&ex);
  $q('[data-rq="open"]').hidden=!open;
  $q('[data-rq="ritual"]').hidden=open||ex||!ritOwn();
@@ -182,11 +193,13 @@ function rqAsk(){
 function rqDeaf(){ var r=RQ.rec; RQ.rec=null; if(r){r.onend=r.onresult=r.onerror=null; try{r.abort();}catch(e){}} }
 function rqListen(){
  var SR=rqSR();
- if(!RQ.want||RQ.rec||RQ.talking||!SR||!rqOn()||RQ.at==null)return;
+ if(!RQ.want||RQ.talking||!rqOn()||RQ.at==null)return;
+ if(earsCan())earsUse(RQ_EARS);
+ if(RQ.rec||!SR||ST_EARS.deaf)return;
  var r; try{r=new SR();}catch(e){rqNoMic(); return;}
  RQ.rec=r; r.lang='en-US'; r.interimResults=true; r.continuous=true; r.maxAlternatives=1;
  r.onresult=function(ev){
-  RQ.net=0;
+  RQ.net=0; earsUseWord();
   if(!rqOn()){rqLeave(); return;}
   for(var i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)rqHear(ev.results[i][0].transcript);};
  r.onerror=function(ev){var e=ev&&ev.error;
@@ -258,7 +271,7 @@ function rqAnswer(v,a){
 function rqTap(v){
  if(RQ.at==null)return;
  RQ.armed=true; RQ.pressed=true; rqHush();
- if(!RQ.want&&!RQ.off&&rqSR())RQ.want=true;
+ if(!RQ.want&&!RQ.off&&rqCanHear())RQ.want=true;
  var f=document.activeElement; if(f&&f.classList&&f.classList.contains('rq-n'))RQ.focus=v;
  rqAnswer(v,RQ.at); rqListen();}
 function rqPress(k){
