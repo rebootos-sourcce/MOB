@@ -26,8 +26,8 @@ const APP=path.resolve(process.env.ATUNED_FILE||'source.html');
 let pass=0, fail=0;
 const ok=(c,m)=>{ if(c)pass++; else{fail++; console.log('  FAIL '+m);} };
 const booted=p=>p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),null,{timeout:30000});
-const PAGES=['journal','avatar','quest','quickpg','field','emap','cone','rit','know','sum','iqp','ana','ach','prac','games'];
-const TABOF={journal:'REFLECT',avatar:'INTAKE',quest:'INTAKE',quickpg:'QUICK',field:'FIELD',emap:'ENERGY',cone:'COMPASS',rit:'RITUAL',know:'KNOW',sum:'SUMMARY',iqp:'QUESTIONS',ana:'ANALYTICS',ach:'ACHIEVE',prac:'PRACTITIONER',games:'GAMES'};
+const PAGES=['journal','avatar','quest','quickpg','field','emap','cone','rit','know','sum','iqp','ana','ach','prac','games','jrny'];
+const TABOF={journal:'REFLECT',avatar:'INTAKE',quest:'INTAKE',quickpg:'QUICK',field:'FIELD',emap:'ENERGY',cone:'COMPASS',rit:'RITUAL',know:'KNOW',sum:'SUMMARY',iqp:'QUESTIONS',ana:'ANALYTICS',ach:'ACHIEVE',prac:'PRACTITIONER',games:'GAMES',jrny:'JOURNEY'};
 /* what Start must have done, per page and answer, read off the page under the
    card. Where an entry is missing, the answer's own report is the check: it
    returns false when there was nothing to land on */
@@ -39,9 +39,12 @@ const DID={
  emap:['head','neck','chest','belly'].map(k=>new Function('return !!document.querySelector(\'.bm-pt.on[data-bmpart="'+k+'"]\')')),
  rit:[()=>!!document.querySelector('.r9-pop')],
  know:[0,1,2,3].map(()=>()=>!!document.querySelector('#kbxl .kbx-sh[aria-expanded="true"]')),
+ /* the journey named is the one on the player */
+ jrny:['sleep','anxious','calm','work'].map(k=>new Function('return MEDV.view==="play"&&MEDV.cur&&MEDV.cur.id==="'+k+'"')),
  games:[()=>document.querySelectorAll('#games .gm-card').length>0,()=>document.querySelectorAll('#games .gm-card, #games .mt-card').length>0]};
 async function show(p,g){
  await p.evaluate(async([g,t])=>{ const w=ms=>new Promise(r=>setTimeout(r,ms));
+  if(typeof MEDP!=='undefined'){ if(MEDP.on)medStop(); MEDV.care=null; MEDV.view='home'; MEDV.cur=null; }
   if(PP.open)pagePopClose(false); if(RUN.open)relClose(); if(GD.open)guideShut();
   if(typeof RIT9!=='undefined'&&RIT9.pop){ const x=document.getElementById('rit9pop'); if(x)x.remove(); RIT9.pop=null; }
   if(t==='INTAKE'){ AV.sub='becoming'; AV.face='story'; }
