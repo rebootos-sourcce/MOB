@@ -223,7 +223,8 @@ function questReason(w){
 function questNoneHTML(kind){
  var has=questList(kind).length, main=kind==='main';
  return questHead(kind)+'<p class="qst-p" data-say="empty">'+(!has?'Nothing here yet.':main?'No quest on. Choose one to start.'
-   :'Nothing here yet. One comes after a release.')+'</p>'
+   :'Nothing here yet. '+(questRuns(CURP).some(function(r){var d=questRunDef(r);
+    return d&&d.kind==='main'&&questState(r).acceptedAt;})?'One comes after a release.':'Take the main quest first.'))+'</p>'
   +(main&&has?'<div class="qst-b qst-f">'+questBtn('again','Choose a quest','',true)+'</div>':'')
   +(main?'':'<div class="qst-b qst-f">'+questFindBtn()+'</div>');}
 /* WHEN THE WRITTEN ONES RUN OUT, the side card was a sentence and nothing to

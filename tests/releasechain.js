@@ -416,7 +416,10 @@ const ev = async (page, fn, arg) => { try { return await page.evaluate(fn, arg);
       {
         const b = await ev(page, () => {
           Object.keys(IMP_PICK).forEach(function (k) { delete IMP_PICK[k]; }); STV.impSeedFor = null; IMP_GROUP = 'story';
-          setTab(TAB.IMPRINTS); render();
+          /* the engine fills it only for a record that has never released (27 December, tests/relflush.js
+             holds the other half), so the runs above are set aside while it is drawn */
+          var ran = CURP.meter.unique; CURP.meter.unique = [];
+          setTab(TAB.IMPRINTS); render(); CURP.meter.unique = ran;
           var rings = [].slice.call(document.querySelectorAll('#strel .st-rq')).map(function (e) { return +e.getAttribute('data-addr'); }).sort(function (a, c) { return a - c; });
           var q = relQueueOf(3).map(function (n) { return n.i; }).sort(function (a, c) { return a - c; });
           var g = document.getElementById('strun'); var o = { rings: rings, q: q, off: !!(g && g.disabled), view: IMP_GROUP };
