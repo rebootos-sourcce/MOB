@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7661 d532d44d 2026-12-27 09:31"><head><meta charset="utf-8">
+<html lang="en" data-build="v7665 b9432ee5 2026-12-27 09:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -160987,10 +160987,24 @@ function keepAtRisk(){
  return (KEEP.persist==='no'||KEEP.persist==='none')&&KEEP.n>=1&&!keepSignedIn();}
 /* the once line, at the save that raised the story count */
 function keepCheck(){
- if(KEEP.line)return;
- if(!KEEP.rose||!keepAtRisk()||keepSaid())return;
+ if(KEEP.line||keepSaid()||!keepAtRisk())return;
+ var due=false; try{ due=!!devGet('keepDue'); }catch(e){}
+ if(!KEEP.rose&&!due)return;
+ /* NOT ON SeaQ'S PAGE, and not counted as said there. It is owed, kept past a
+    reload, and said on the first other page (keepPlace). Account says it for
+    somebody who never leaves SeaQ (keepNoteHtml) */
+ if(keepOnSeaq()){ if(!due)try{ devSet('keepDue',1); }catch(e){} return; }
  try{ devSet('keepSaid',Date.now()); }catch(e){}
  keepShow('save');}
+/* SeaQ's page holds nothing but the circle, the secret panels and the buttons,
+   the owner's word, and this line stood under its top bar. The Journal is the
+   same tab in Full and is not that page (sxStory, ui/secret.js) */
+function keepOnSeaq(){return typeof S!=='undefined'&&typeof sxStory==='function'&&sxStory();}
+/* asked by every render: a line that is up stays off SeaQ's page, and one that
+   is owed is raised on the page just opened */
+function keepPlace(){
+ if(!KEEP.line)return keepCheck();
+ var el=document.getElementById('keepline'); if(el)el.hidden=keepOnSeaq();}
 
 /* THE LAST STEP OF THE BOOT, in ui/ui.js. From here on a write is the
    person's. What the browser already grants is read, never asked: persisted()
@@ -161092,7 +161106,7 @@ function keepShow(kind){
    :'<button type="button" class="btn" id="keepsave">Save as a file</button>')
   +'<button type="button" class="msg-b" id="keepx">Dismiss</button>';
  if(lost){ var m=document.createElement('p'); m.id='kpimpmsg'; m.className='sh-p sh-impmsg'; el.appendChild(m); }
- el.hidden=false;
+ el.hidden=keepOnSeaq();
  t.textContent=lost?KEEP_SAY_LOST:KEEP_SAY_SAVE;
  /* the one importer, under this line's own ids, so a restore here is the
     same boundary and the same failure words as the account area's */
@@ -173910,7 +173924,7 @@ function obGiftSay(pl){
  if(!pl||!pl.ok||typeof meterBudget!=='function'||!CURP)return '';
  var al=meterBudget(CURP).allow; if(!al||!al.inGift)return '';
  return '<p class="ob-p">You have '+esc(al.say)+'. This release opens '+pl.lines+' of them. '
-  +'<span class="ob-dim">A pattern is one line you have not said before.</span></p>';}
+  +'<span class="ob-dim">A pattern is a reaction you keep having.</span></p>';}
 /* AFTER THE FIRST RELEASE, BACK TO THE FIRST RUN. Done on the release card is
    how a first release ends in the room, and the end card is what follows it.
    Read off the record and not off the release card: the walk says a hand off
@@ -174591,7 +174605,7 @@ function obMiniHow(){
 function obMiniWhy(pl,yes){
  if(pl&&pl.why==='allowance')
   return 'There are no patterns left in your allowance right now, so no new release can begin from this story. '
-   +'A pattern is one line you have not said before.';
+   +'A pattern is a reaction you keep having.';
  if(pl&&pl.why==='no new ground')
   return 'Every place '+(yes?'you said yes to':'this story touched')+' is already fully opened, so there is nothing new to release from it.';
  return '';}
@@ -174727,7 +174741,7 @@ function obEndCard(){
  if(m.gift&&!m.gift.spent&&typeof planAllowance==='function'){
   var al=planAllowance(null,m.gift.used);
   if(al&&al.inGift)gift='<p class="ob-p"><b>Gift.</b> You have '+esc(al.say)+'. '
-   +'<span class="ob-dim">A pattern is one line you have not said before.</span></p>';}
+   +'<span class="ob-dim">A pattern is a reaction you keep having.</span></p>';}
  /* the seat names on the marks, each unpacked in one sentence (round PO), and
     only the seats this release opened: a definition of a word the card does
     not print would be reading the dictionary at the person */
@@ -178823,7 +178837,7 @@ function rvPaint(){
     the circle: "I don't want this panel here... Except for the secret panels
     and the buttons, there's nothing else." Nothing is dropped: what is open is
     read off the record again on every other page, and drawn there */
- if(S.tab===TABREAL(TAB.STORY))L=[];
+ if(sxStory())L=[];
  /* and the ring is asked again, because the first card closing frees a quest */
  if(typeof questRingPaint==='function')questRingPaint();
  /* the ones on the page keep their place and a new one goes under them, so
@@ -182163,6 +182177,7 @@ function render(){
     and nothing else in this function asks who the record belongs to. */
  const r=computeSeen();
  if(typeof rvSoon==='function')rvSoon();
+ if(typeof keepPlace==='function')keepPlace();
  /* the tier is a name for a person. it is not printed off the defaults, and it
     never appears without what it owes: the definition, the behaviour and the
     direction. Hover gives all three, the compass drill gives them in full. */
@@ -183092,5 +183107,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014670235"></div>
+<div id="eof" hidden data-len="014671182"></div>
 </body></html>
