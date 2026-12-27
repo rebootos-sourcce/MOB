@@ -269,11 +269,15 @@ var RIT_EX={};
    rebuilt through it, so nothing lands on the record that its closed key set
    would refuse. */
 function ritPlanShape(p){
- return {id:p.id, steps:p.steps.slice(), when:p.when||'', where:p.where||'',
+ var o={id:p.id, steps:p.steps.slice(), when:p.when||'', where:p.where||'',
   days:p.days, from:p.from, stop:p.stop||null, band:p.band||'', track:p.track||'',
   rel:(p.rel==null?null:p.rel), tc:(p.tc==null?null:p.tc),
   tags:(p.tags||[]).slice(), on:(p.on?p.on.slice().sort():null), tm:(p.tm==null?null:p.tm),
-  at:(p.at==null?null:p.at), ex:(p.ex?p.ex.slice().sort(function(a,b){return a-b;}):null)};}
+  at:(p.at==null?null:p.at), ex:(p.ex?p.ex.slice().sort(function(a,b){return a-b;}):null)};
+ /* written only when set: a null on every plan would have a tab still open on
+    the build before this one refuse the whole record */
+ if(p.jr!=null)o.jr=p.jr;
+ return o;}
 function ritPlans(){
  if(!CURP||!CURP.id)return [];
  ritAdopt();
@@ -491,6 +495,8 @@ function ritStartPlan(q,msg){
    if(same.days){var need=q.days?fd-ritStart0(same)+q.days:0;
     if(!need||need>same.days)same.days=need;}
    if(q.rel!=null)same.rel=q.rel;
+   /* one listening ritual, holding one journey: the newest pick */
+   if(q.jr)same.jr=q.jr;
    if(q.tc)same.tc=q.tc;
    /* a wake carries what the builder set and keeps what it did not: a
       release schedule that sets none of the three leaves them as they were */
@@ -504,7 +510,7 @@ function ritStartPlan(q,msg){
   else plans.push({id:id, steps:steps, when:q.when||'', where:q.where||'', days:q.days,
    from:now, stop:null, band:q.band||'', track:track, rel:(q.rel==null?null:q.rel),
    tc:q.tc||null, tags:(q.tags&&q.tags.length?q.tags.slice():null),
-   on:(q.on?q.on.slice():null), tm:(q.tm||null), at:(q.at||null)});
+   on:(q.on?q.on.slice():null), tm:(q.tm||null), at:(q.at||null), jr:(q.jr||null)});
   /* today goes on the record as set only when the plan starts today: a
      Thursday ritual added on a Monday is not a Monday left undone */
   /* AND ONLY WHEN TODAY IS ONE OF ITS DAYS, 20 November. A Tuesday and
@@ -803,6 +809,22 @@ function ritRelDone(ids){
   'Release finished. '+(nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]+' are':nm[0]+' is')+' done for today.');
  if(ok)hit.forEach(function(p){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);});
  return ok?hit.length:0;}
+/* A JOURNEY THAT RAN TO ITS REAL END IS THE STEP DONE, the owner's yes of 27
+   December. ui/meditation.js calls this from the sound clock's end only, so a
+   stopped or half heard one never arrives. Only a ritual that is the
+   listening and nothing else: with other steps beside it the journey is not
+   the whole ritual, and Kept stays the person's press. A day already done is
+   left alone, so it counts once. */
+function ritJourneyDone(id){
+ if(!ritOwn())return false;
+ var today=ritToday0();
+ var p=ritPlans().filter(function(x){return x.id===id&&x.jr&&x.steps.join()==='listen'&&ritActive(x,today);})[0];
+ if(!p)return false;
+ var e=ritEntryFor(p,today); if(e&&ritIsDone(e.x))return false;
+ var ok=ritWrite(function(){ritMarkOn(p,today); return null;},'Played to the end. Done for today.');
+ if(ok){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);
+  if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||today));}
+ return ok;}
 /* ritMove is gone, 21 November, with the Today list's Move up: order
    inside a day is by kind now (ui/ritweek.js), so a stored order moved
    nothing a person could see. */

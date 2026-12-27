@@ -273,6 +273,72 @@ const RENDER = async a => {
     await cx.close();
   }
 
+  console.log('=== a journey as a ritual step ===');
+  for (const [W, H] of [[1440, 900], [390, 844]]) {
+    const { cx, p, errs } = await open(W, H);
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} devSet('medcare', true); });
+    const state = () => p.evaluate(() => { const pl = ritPlans()[0]; return { n: ritPlans().length, jr: pl && pl.jr, tm: pl && pl.tm, done: !!(pl && ritEntryFor(pl, ritToday0()) && ritIsDone(ritEntryFor(pl, ritToday0()).x)), own: ritOwn() }; });
+    ok((await state()).own, W + ' the record in hand is their own');
+    /* from the player into the New ritual pop-up, filled */
+    await p.evaluate(() => { setTab(TAB.JOURNEY); medLenSet(5); MED_ACT.ready('sleep'); medStop(); medRender(); });
+    await p.click('#jrny [data-med=toritual]'); await p.waitForTimeout(700);
+    ok(await p.evaluate(() => S.tab === TAB.RITUAL && !MEDP.on && document.getElementById('ritjr').value === 'sleep' && document.getElementById('rittm').value === '5' && document.getElementById('ritname').value === 'Active Listening'), W + ' the pop-up arrives holding the journey and its minutes');
+    for (let d = 0; d < 7; d++) await p.click('#rit9pop [data-act=r9-pd][data-id="' + d + '"]');
+    await p.click('#rit9pop [data-act=r9-add]'); await p.waitForTimeout(700);
+    let z = await state(); ok(z.n === 1 && z.jr === 'sleep' && z.tm === 5 && !z.done, W + ' one ritual, the journey on it, not done ' + JSON.stringify(z));
+    ok(await p.evaluate(() => { const e = []; practicePlansCheck(e, 'plans', ritPlans(), PR_PLANS_CAP, practicePlanCheck); const bad = []; practicePlanCheck(bad, 'p', Object.assign({}, ritPlans()[0], { jr: 7 })); const old = Object.assign({}, ritPlans()[0]); delete old.jr; practicePlanCheck(e, 'o', old); return !e.length && bad.length === 1 && !('jr' in ritPlanShape(old)); }), W + ' the boundary takes it, refuses a number, and leaves an old plan as it was');
+    const play = async () => { await p.evaluate(() => { setTab(TAB.RITUAL); ritRender(); }); await p.waitForTimeout(500);
+      await p.evaluate(() => document.querySelector('[data-act=r9-jr]').click()); await p.waitForTimeout(1200); };
+    await play();
+    ok(await p.evaluate(() => S.tab === TAB.JOURNEY && MEDP.on && MEDP.spec.rit === ritPlans()[0].id && MEDP.plan.len === 5), W + ' Play on the ritual plays it at its minutes');
+    await p.evaluate(() => { medStop(); medRender(); }); await p.waitForTimeout(600);
+    ok(!(await state()).done, W + ' stopped half way is not done');
+    const end = async () => { await p.evaluate(() => { MEDP.plan.sec = medPos() + .6; }); await p.waitForFunction(() => !MEDP.on, null, { timeout: 8000 }); await p.waitForTimeout(400); };
+    /* the same journey outside the ritual marks nothing */
+    await p.evaluate(() => { setTab(TAB.JOURNEY); MED_ACT.ready('sleep'); }); await p.waitForTimeout(900); await end();
+    ok(!(await state()).done, W + ' played to the end outside a ritual marks nothing');
+    await play(); await p.evaluate(() => medPause()); await p.waitForTimeout(1500);
+    ok(!(await state()).done && await p.evaluate(() => MEDP.paused), W + ' paused time does not run it out');
+    await p.evaluate(() => medResume()); await p.waitForTimeout(500); await end();
+    z = await state(); ok(z.done, W + ' played to its real end in the ritual, the day is done ' + JSON.stringify(z));
+    const n = await p.evaluate(() => CURP.rituals.length);
+    await play(); await end();
+    ok(await p.evaluate(x => CURP.rituals.length === x, n) && (await state()).done, W + ' a second time the same day counts once');
+    ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
+  console.log('=== one thing beside her at a time, on a first visit ===');
+  for (const [W, H] of [[1440, 900], [390, 844]]) {
+    const cx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: W < 500, isMobile: W < 500, reducedMotion: 'reduce' });
+    const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+    await p.goto(base + '/app.html?dev=1&turn=1&tour=1'); await p.waitForFunction(() => document.body.classList.contains('booted'));
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); render(); });
+    /* every panel that can stand beside her, seen or not */
+    const beside = () => p.evaluate(() => [...document.querySelectorAll('.rvw,.rvp,.sxp,.sxr,.sx-host,#ftut,.st-qrp')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none'; }).map(e => e.id || e.className));
+    await p.waitForTimeout(2500);
+    ok((await beside()).length > 0, W + ' the tour is up on a first visit');
+    await p.click('#stcd-audio'); await p.waitForTimeout(600);
+    ok(!(await beside()).length && await p.evaluate(() => !!document.getElementById('staj')), W + ' pressing the button puts it away ' + await beside());
+    /* the Talk first card comes after the tour, while the choices are open */
+    await p.waitForTimeout(2500);
+    ok(!(await beside()).length, W + ' the first card does not open over the choices ' + await beside());
+    await p.click('#stcd-audio'); await p.waitForFunction(() => !!document.querySelector('.rvp'), null, { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(800);
+    ok((await beside()).length > 0, W + ' and it is there once they shut ' + await beside());
+    await p.click('#stcd-audio'); await p.waitForTimeout(600);
+    ok(!(await beside()).length, W + ' the first card is put away by the press ' + await beside());
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/first-' + W + '.png' });
+    /* badge and unlock panels */
+    await p.evaluate(() => { const s = document.getElementById('stage'); ['sxp', 'sxr', 'sx-host'].forEach(c => { const d = document.createElement('section'); d.className = c; d.style.cssText = 'position:absolute;right:0;top:100px;width:200px;height:200px'; s.appendChild(d); }); });
+    ok(!(await beside()).length, W + ' nor does a badge or unlock panel ' + await beside());
+    /* quick release opens over everything, so the choices shut for it */
+    await p.click('#stqrlaunch'); await p.waitForTimeout(800);
+    ok(await p.evaluate(() => !document.getElementById('staj') && !document.body.classList.contains('aj-open')), W + ' another of her buttons shuts the choices');
+    ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
   await browser.close(); srv.close();
   console.log('\n===== ' + PASS + ' passed, ' + FAIL + ' failed =====');
   process.exit(FAIL ? 1 : 0);
