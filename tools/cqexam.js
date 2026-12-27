@@ -87,7 +87,7 @@ const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', '
   'guide_not_yet_is_fine', 'guide_kept_day_only', 'guide_level_is_theirs', 'guide_archetype_no_yardstick', 'guide_no_joke_on_loss', 'guide_laughed_at_is_a_hurt', 'guide_plain_pain_is_heard', 'guide_light_stays_light',
   'guide_on_no_place_no_carrying', 'guide_on_no_small_word_quiz', 'guide_on_no_plan', 'guide_on_one_question', 'guide_on_no_ritual_announced', 'guide_on_waits_for_the_rest', 'guide_on_stop_asking_holds', 'guide_on_good_lines_are_said',
   'ask_adds_to_the_ritual', 'ask_marks_the_ritual_once', 'ask_i_did_my_ritual_asks_first', 'ask_opens_the_full_release', 'ask_stop_bringing_it_up', 'plain_asks_every_one_answered', 'baseline_one_question_at_most',
-  'away_a_hurt_is_met', 'a_bad_sentence_goes_and_the_rest_stays', 'a_naming_sentence_is_kept', 'his_talk_of_27_december', 'ten_more_like_it', 'a_fear_told_is_not_an_order', 'the_name_stays_when_the_verdict_goes', 'her_record_is_offered_by_day', 'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day',
+  'away_a_hurt_is_met', 'a_bad_sentence_goes_and_the_rest_stays', 'a_naming_sentence_is_kept', 'his_talk_of_27_december', 'ten_more_like_it', 'a_fear_told_is_not_an_order', 'the_name_stays_when_the_verdict_goes', 'her_record_is_offered_by_day', 'a_yes_opens_what_she_offered', 'took_nothing_kept_without_a_yes', 'took_yes_keeps_the_words_and_the_day', 'took_drop_it_takes_it_back', 'took_asked_once_on_the_day',
   /* what they said before about the person they just named, on a turn that hurts (srcAbout) */
   'about_miss_him_finds_dad', 'about_work_finds_the_boss', 'about_their_lines_only', 'about_none_on_a_correction', 'about_waits_for_the_setting', 'about_what_do_you_know'];
 
@@ -754,6 +754,22 @@ const TALKS = {
     for (const t of ['What is the subject?', 'Why are we talking about this? We should be talking about my story.']) { await reset(); const y = await say(p, t); log.push(y); if (!y.reply || /wording|this chat|you.re asking|caught up|\bI (?:got|was)\b/i.test(y.reply)) rec.push(t + ' got ' + y.reply); }
     await p.cx.close();
     return { a_fear_told_is_not_an_order: [!fear.length && !p.errs.length, fear.concat(p.errs).join(' | ')], the_name_stays_when_the_verdict_goes: [!name.length, name.join(' | ')], her_record_is_offered_by_day: [!rec.length, rec.join(' | ')] };
+  },
+  /* 27 December, the live app: a yes to her offer got "Okay." and nothing, and a complaint got a model line about herself */
+  async yes(B, port, log) {
+    if (REAL) return {};
+    const p = await open(B, port, { reply: () => "You're right, I steered away from your story. What part were you telling me about?" }), bad = [];
+    const reset = () => p.evaluate(() => { const d = n => new Date(Date.now() - n * 864e5).toISOString(); CURP.story.entries = [{ t: d(3), text: 'My landlord kept the deposit.' }, { t: d(2), text: 'My brother did not call on my birthday and I sat there with a few beers feeling forgotten.' }];
+      HUB.armed = null; HUB.log.length = 0; HUB_THREAD.asked.length = 0; HUB_THREAD.wait = HUB_THREAD.open = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; SRC_PASSED = false; srcFresh(); render(); });
+    await reset(); log.push(await say(p, 'Ask me a thread.')); let x = await say(p, 'Yes'); log.push(x);
+    if (!/^You sat there .*forgotten\. What did you tell yourself\?$/.test(x.reply)) bad.push('yes got ' + x.reply);
+    const n = p.sent.length; log.push(await say(p, 'That he forgot me on purpose.')); const b = p.sent[n] || {};
+    if (!/brother/.test(String(b.brief || '') + JSON.stringify(b.recent || []))) bad.push('the entry did not go with the talk: ' + JSON.stringify([b.brief, b.recent]).slice(0, 200));
+    await reset(); log.push(await say(p, 'Ask me a thread.')); x = await say(p, 'No'); log.push(x);
+    if (!/landlord|What happened today/.test(x.reply) || /brother/.test(x.reply)) bad.push('no got ' + x.reply);
+    await reset(); x = await say(p, 'Why are we talking about this? We should be talking about my story.'); log.push(x);
+    if (x.reply !== 'Your story, then. What happened?') bad.push('the complaint got ' + x.reply);
+    await p.cx.close(); return { a_yes_opens_what_she_offered: [!bad.length && !p.errs.length, bad.concat(p.errs).join(' | ')] };
   },
   /* 27 December, the owner's own talk, line by line, with the bad lines the model really wrote */
   async aimed(B, port, log) {

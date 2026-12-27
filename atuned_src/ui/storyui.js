@@ -5142,7 +5142,10 @@ function srcAimedLine(){
  var mine=srcMine(null).slice(0,-1), said=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q;}).map(function(r){return r.q;}).join(' '), sj=null;
  for(var i=mine.length-1;i>=0&&!sj;i--)if(!lucAimed(mine[i])){var c=cqSubject(mine[i]); if(c&&/^(?:you|your \w+) \S+/i.test(c.c))sj=c;}
  var own=['Sorry.','Fair.','My mistake.','Okay.'].filter(function(o){return said.indexOf(o)<0;})[0]||'';
- var back=sj?sj.c.charAt(0).toUpperCase()+sj.c.slice(1)+'. What happened next?':HUB_THREAD_NONE;
+ var u=srcLatestUserTurn();
+ var back=sj?sj.c.charAt(0).toUpperCase()+sj.c.slice(1)+'. What happened next?':u&&/\bmy story\b/i.test(u.t)?'Your story, then. What happened?':HUB_THREAD_NONE;
+ /* nothing told yet and they asked for their story: said as it is, with no sorry in front */
+ if(!sj&&back!==HUB_THREAD_NONE&&said.indexOf(back)<0)return back;
  if(sj&&said.indexOf(back)>=0)back=HUB_THREAD_NONE;
  return (own+' '+back).trim();}
 function srcWordForWord(line,turn){
@@ -5200,7 +5203,7 @@ function srcMend(kept,line,turn,ctx){
   return fresh(SRC_ACK[k]).map(function(a){return a+' '+kept;}).filter(ok)[0]||kept;}
  /* never a stump: after a no nothing is asked, and it still does not stop dead */
  if(quiet&&!/\?/.test(kept)&&ss.length===1)return ok(kept+' Take your time.')?kept+' Take your time.':kept;
- if(srcAskedTurn(turn)&&!/\?/.test(kept))return fresh(['Which moment comes to mind?','Want to try it on one moment?']).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;
+ if(srcAskedTurn(turn)&&!/\?/.test(kept))return fresh(['Which moment comes to mind?','What did you notice first?']).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;
  if(!quiet&&!/\?/.test(kept)){
   var back=lucRead(turn,ctx.prev).act||/\b(?:isn'?t|not) me\b|guess/i.test(turn.replace(/\u2019/g,"'"));
   return fresh(back?['What fits better?','What is it like for you?']:SRC_AFTER).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;}
@@ -5613,6 +5616,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
   var rn=lucRead(sent.text,srcCqLast()), tale=catchStory(srcThreadStory(recent,who),recent,who);
   /* AND WHEN IT NAMES A FEELING, WHAT THEY SAID BEFORE ABOUT THAT PERSON OR THING, 25 December (move 5 of getting CQ
      to an A): two of their own dated lines at most, and nothing the app worked out. A correction or a complaint gets none */
+  if(HUB_THREAD.open&&CURP&&HUB_THREAD.open.pid===CURP.id)tale=[HUB_THREAD.open.text].concat(tale);
   var shut=rn.act||rn.deep||srcShiftAsk(sent.text)||srcPutsRight(sent.text), hurt=!shut&&srcNamesFeeling(sent.text,rn), near=hurt?srcAboutNow(sent.text):[];
   try{ticket.brief=shut||hurt?(tale.length||near.length?srcPersonBrief({story:tale,excerpts:near},who,[]):null):srcPersonBriefNow(who,sent.text,tale);}catch(e){ticket.brief=null;}}
  /* a guess goes only to a server that says it knows one from a fact; an older
@@ -10628,7 +10632,7 @@ var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
    first sound and 5 to 7 on a sentence left open. The unchanged words wait is
    only safe this short because words after a take no longer restart the
    reply (srcTurnJoin, SRC_LEFTOVER_MAX). */
-var ST_EARLY_MS=650, ST_EARLY_OPEN_MS=700, SRC_LEFTOVER_MAX=2, ST_EARLY_AGAIN='', ST_EARLY_T=0, ST_REC_EARLY={}, ST_REC_TOOK={}, ST_LIVE_IDX=[];
+var ST_EARLY_MS=500, ST_EARLY_OPEN_MS=850, SRC_LEFTOVER_MAX=2, ST_EARLY_AGAIN='', ST_EARLY_T=0, ST_REC_EARLY={}, ST_REC_TOOK={}, ST_LIVE_IDX=[];
 /* A SIGN THAT HE WAS HEARD, 350 ms AFTER THE WORDS STOP CHANGING, 20 December,
    CQ felt speed. Measured in tests/talkheard.js against the build from before
    this: from the last interim word the page showed nothing at all until the
