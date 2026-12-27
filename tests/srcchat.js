@@ -188,6 +188,8 @@ const say = async (p, t) => {
   await p.waitForTimeout(250);
   return r;
 };
+/* how long her pause before this reply is held, so a check reads the voice after it was asked for */
+const breath = () => { const u = srcLatestUserTurn(); return Math.max(SRC_BREATH_MS, u && u.beat ? u.beat.n * CQ_BEAT_MS : 0); };
 /* every line the page asks the voice for, read off the request itself. The
    route is answered by net.js with a short silent sound, so this is the real
    authVoice path, never a stand-in for it. */
@@ -613,8 +615,8 @@ require('./net.js').guardBrowser(browser);
       await p.waitForFunction(() => !SRC_VOICE.pendingPeer && !SRC_VOICE.heldPeer || performance.now() - SRC_VOICE.askedAt > 1600, null, { timeout: 8000 }).catch(() => {});
       const a = await srcRows(p), sa = await shown(p);
       const heard = await say(p, t);
-      /* her voice takes a breath before answering something heavy (SRC_BREATH_MS), so wait it out */
-      await p.waitForTimeout(await p.evaluate(() => SRC_BREATH_MS));
+      /* her voice takes a breath before answering something heavy, one to three beats (engine/cqbeat.js), so wait it out */
+      await p.waitForTimeout(await p.evaluate(breath));
       const b = await srcRows(p), sb = await shown(p);
       out.push({ t, heard, added: b.length - a.length, onScreen: sb - sa, rows: b.slice(a.length) });
     }
@@ -2006,6 +2008,7 @@ require('./net.js').guardBrowser(browser);
           const before=p.voice.length;
           const sent=await say(p,input);
           await p.waitForFunction(()=>__mic.live()&&!ST_HUSH,null,{timeout:15000});
+          await p.waitForTimeout(await p.evaluate(breath));
           const row=await p.evaluate(()=>{
             const r=SRC_CHAT.filter(x=>x.w==='src').pop();
             return {line:r?.q||'',sp:r?.sp||'',text:ST_TEXT,verdicts:JSON.stringify(SRC_VERDICTS),from:SRC_FROM};
