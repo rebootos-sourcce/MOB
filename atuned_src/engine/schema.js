@@ -1845,6 +1845,11 @@ function validateProfile(o,ctx){
      &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a))&&(r.w===undefined||day(r.w));}))
    p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; if(r.asked===true)x.asked=true; if(r.w)x.w=r.w; return x;});
   else errs.push('secrets is not a list of what was shown');}
+ /* the pain map (engine/painmap.js): only what a yes kept. Absent is none */
+ if(o.painmap!==undefined){
+  if(Array.isArray(o.painmap)&&o.painmap.length<=400&&o.painmap.every(painSpotOk))
+   p.painmap=o.painmap.map(function(r){var x={id:r.id,t:r.t,reg:r.reg,face:r.face,side:r.side,nm:r.nm,feel:r.feel,said:r.said}; if(r.quiet)x.quiet=true; return x;});
+  else errs.push('painmap is not a list of pain spots');}
  if(o.plan&&typeof o.plan==='object'){
   if(typeof o.plan.tier==='string'){
    if(PLAN_BY[o.plan.tier])p.plan.tier=o.plan.tier;

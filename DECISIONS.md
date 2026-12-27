@@ -10,6 +10,27 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## SeaQ's reactions and the three harmonic sounds (27 December)
+
+The owner, typed, to "Do you want the hmm and chuckle in her own speaking voice?": "Yeah. Yes, I do." And to the sound design: "Let's do it."
+
+Later the same day: "Hey, those harmonic sounds are cool. Go with it."
+
+- Laugh and quip are her own voice. So is a short "Hmm." on a weighty line that is not a painful one (team's pick). No tone under them, so nothing competes with her.
+- While a spoken reply is slow (3.5 seconds, team's pick), a soft suspended chord. Where they are weighing a choice it is the step up that waits (considering). Either stops when she speaks or they do.
+- A thread newly there: the open figure that stops short, beside its line.
+- A finished release: the same pull lands on the home note ("coming home"), in place of the closing tone and of done, never with them.
+- Never a reaction or the chord on a first telling, a loss, a hurt, a feeling just named, a complaint, a no or a safety turn. At most one spoken turn in four.
+- Every sound keeps a sign on screen (the face thinking, the thread line, Released) and obeys sound off and Quiet.
+
+## SeaQ adds a pain a person tells her about to their pain map. Ruled 27 December.
+
+His words: "If someone describes their pain to CQ, I want CQ to add that to their pain map." This brings a pain map back after the painted one went on 22 December: it is a list of spots told in the talk (`painmap` on the record), not a painted layer. Nothing is kept without a yes. A missing part or side is asked once. A worked example, a safety turn, a hurt, a loss, a story being told and a turn over thirty words are never asked. `engine/painmap.js`, `ui/painui.js`, `tests/painmap.js`.
+
+His words on what follows: "we want to make sure that there's like a protocol set up for that. So start sniffing for people's stories where it may be associated with this particular region of the body. And then she can offer quests to like help that or, offer rituals to help that. Or a release protocol, who knows?" So a later turn that touches what a kept part is about may draw one offer, worded as a question: a release on what is held there, else a ritual for the opposite act, else the quests page. It spends the same one offer a day the threads do. A sharp, new or injury pain is kept and never offered on.
+
+His words on the figure: "the pain map is also showing a heat map. So we can show the heat map and then do like a marker on the pain map showing where the pattern has been identified by the user and we're now kind of keeping track on that and maybe we can use some type of our you know animation that we have around the chakras where it's something's compressed and it's got these telemetry lines coming out." And: "If I click on it, then maybe it'll be like I can get my summary of what's going on inside of it. I can click source icon and have it talk me through it, or I can run my releases or my or set up a ritual." So each kept spot is marked on the Body figure with the compressed centre's own rings (`bmDrawWell`), tighter and faster the more often it was told, still under reduced motion, over the unchanged heat. A press opens the spot in the answer panel: what was said, the part's reading to check, the patterns held there, the SeaQ mark to talk it through, a release where something is held, a new ritual, and taking it off (two presses). `ui/painmark.js`.
+
 ## What to check at a body part. Ruled 27 December.
 
 The owner walked the body part by part and okayed each. The meanings live in `PARTCHECK` (`atuned_src/engine/data/practice.js`) and reach a person on the Body page, on hover over a part button and in the answer a press opens, under "Something to check". Left is the inner world, right is outer action. Every line is a question to check, never a diagnosis. `tests/partcheck.js` holds it.

@@ -760,7 +760,14 @@ var ANATSPINE=[[1,13],[7,19],[11,24.2],[19,37],[20,38.6],[23,43.4],[25,46.6],[30
 var ANAT=[
  /* 3rd Eye. The chiasm is the brow line, which is where the seat's own text
     puts it: between the eyebrows. */
- {s:'Optic chiasm, and the optic nerves that meet in it', ids:[79,76], h:[[0.5,-19.4]]},
+ {s:'Optic chiasm, on the midline', ids:[79], h:[[0.5,-19.4]]},
+ /* MOVED 27 December. Cranial nerves come in pairs, one each side (StatPearls
+    NBK470353), so two nerves are two marks. The sideways millimetres here and
+    on 77, 78 and 81 are the team's pick: no page read gives a number. */
+ {s:'Optic nerves, one from each eye to the chiasm', ids:[76], h:[[28,-38],[-28,-38]]},
+ {s:'Oculomotor nerves, one each side, from the midbrain to the eye', ids:[77], h:[[12,-28],[-12,-28]]},
+ {s:'Abducens nerves, one each side, from the pons to the eye', ids:[78], h:[[10,-46],[-10,-46]]},
+ {s:'Trigeminal nerves, one each side, to the ganglion on the petrous bone (StatPearls NBK482283)', ids:[81], h:[[28,-47],[-28,-47]]},
  {s:'Lateral geniculate', ids:[83], h:[[24.8,-8.5],[-22.4,-9.4]]},
  {s:'Visual cortex', ids:[82], h:[[-8.3,3.5],[14.0,3.6]]},
  /* 85 was filed as "cortical visual pathway" and is named the optic radiation
@@ -776,7 +783,9 @@ var ANAT=[
  /* the occipital nerve is a scalp nerve and no brain atlas holds it. It
     rises at the back of the skull beside the inion, and Colin27 measures the
     inion (Iz) at z -23.1. */
- {s:'Occipital nerve, at the inion', ids:[84], h:[[0.0,-23.1]]},
+ /* MOVED 27 December from one midline mark at the inion: each nerve comes up
+    about 2.3 cm out and 1.6 cm below the bump (PMC5772481). */
+ {s:'Greater occipital nerves, one each side, below the inion', ids:[84], h:[[23,-40],[-23,-40]]},
  /* Crown */
  {s:'Top of the brain on the midline, under the superior sagittal sinus', ids:[107], h:[[2.0,77.0]]},
  {s:'Parietal lobe', ids:[91], h:[[34.4,42.6],[-34.4,42.3]]},
@@ -816,12 +825,14 @@ var ANAT=[
     left one, and an atlas centroid stands where it was measured, so one
     point is not a half lost. The right one needs that pass's measurement,
     which is not in this repository. */
- {s:'Amygdala, the left one, as the second pass measured it', ids:[98], h:[[-23.0,-18.1]]},
+ /* The right one ADDED 27 December as the left one's mirror. Two outside atlases
+    agree: Neuromorphometrics puts it at x 22, z -20, AAL at x 27, z -19. */
+ {s:'Amygdala, one each side', ids:[98], h:[[-23.0,-18.1],[23.0,-18.1]]},
  /* the brainstem, upper part the midbrain. The oculomotor nerve leaves the
     midbrain and the dorsal raphe sits in it. The abducens and trigeminal
     nerves leave the pons, inside the reticular formation's own span. */
- {s:'Midbrain: dorsal raphe, oculomotor nerve', ids:[92,77], h:[[0.5,-16.5]]},
- {s:'Brainstem: reticular formation, trigeminal and abducens nerves', ids:[96,81,78], h:[[0.6,-34.0]]},
+ {s:'Midbrain: dorsal raphe', ids:[92], h:[[0.5,-16.5]]},
+ {s:'Brainstem: reticular formation', ids:[96], h:[[0.6,-34.0]]},
  /* 108 named the Ascension Column until 12 December, which is not anatomy
     (BQ), and the owner ruled the name off for good (nodes.js, n null). It
     stands where it is filed. */
@@ -834,7 +845,9 @@ var ANAT=[
     point, a branch on the place it reaches, and research.js INSIDE says so.
     The sentence is not widened to say so: sonification.js SONIFY_NERVE_ROWS
     finds this row by its exact s, so s is identity here and stays. */
- {s:'Cardiac plexus', ids:[49,55], v:[[11.5,0]]},
+ /* 62 MOVED here 27 December from the heart's own nerves: the middle cervical
+    cardiac nerve ends in the deep cardiac plexus (Elsevier anatomy entry). */
+ {s:'Cardiac plexus', ids:[49,55,62], v:[[11.5,0]]},
  {s:'Celiac plexus', ids:[33,36], v:[[19.5,0]]},
  /* the level is the atlas's: Rohen 7e p.470 gives the lumbar plexus as L1 to
     L4, and 21.5 is the middle of 20 and 23. The 2.2 either side of the
@@ -910,7 +923,7 @@ var ANAT=[
     label), so the level is read and not extrapolated, and the point is on
     the midline, so no offset is typed. It sat on 69's shoulder point while
     it carried 69's own nerve under its other name. */
- {s:'Spinal root of the accessory nerve, at C1 just below the foramen magnum it rises through', ids:[73], v:[[1,0]]},
+ {s:'Spinal roots of the accessory nerve, one each side of the cord at C1', ids:[73], v:[[1,-0.6],[1,0.6]]},
  /* 74 at the first rib, which is where the subclavius rises to the clavicle
     and the nerve to it, off the upper trunk of the brachial plexus, meets it
     (p.413, the plexus dissected behind the clavicle). The nerve itself is not
@@ -918,7 +931,8 @@ var ANAT=[
     plexus's, not the nerve's. CHANGED 25 December: the rib's front end, under
     the clavicle, is level with T3 (level 10) and not with T1, where its back
     end is, so the mark no longer sits on the collarbone's own line. */
- {s:'Nerve to subclavius, at the first rib under the clavicle', ids:[74], v:[[10,-5.6],[10,5.6]]},
+ /* MOVED 27 December up to the collarbone, where the subclavius muscle it ends in lies. */
+ {s:'Nerve to subclavius, at the middle of the collarbone', ids:[74], u:[[45.7,21.4],[54.3,21.4]]},
  /* 57, the phrenic nerves, C3 to C5 by root but drawn where they run, down
     each side of the pericardium, so at the cardiac level, T4 to T5, the
     Heart seat's own knot. */
@@ -989,7 +1003,9 @@ var ANAT=[
  /* 41, the splenic plexus. p.279 labels the splenic artery and splenic
     plexus (20) leaving the celiac trunk and celiac plexus (21) for the
     spleen (18), so it stands at the celiac level, 19.5, on the left. */
- {s:'Splenic plexus, along the splenic artery from the celiac trunk', ids:[41], v:[[19.5,6.8]]},
+ /* MOVED 27 December in from 13 cm: the spleen stands about 4.5 to 6 cm left of
+    the midline (anatomyatlases.org, Spleen). */
+ {s:'Splenic plexus, along the splenic artery to the spleen', ids:[41], v:[[19.5,2.9]]},
  /* 42, the pancreatic plexus. No page read labels the plexus itself, so the
     landmark is the organ, as 74's is the muscle: p.325's horizontal section
     is printed as "at the level of 12th thoracic vertebra" and carries the
@@ -1005,7 +1021,9 @@ var ANAT=[
     level of the diaphragm" (C). The oesophageal opening is at T10, 17,
     standard and not printed. The branches leave the trunk there for the
     liver, on the right. */
- {s:'Hepatic branches of the anterior vagal trunk, at the oesophageal opening, T10', ids:[47], v:[[17,-4.8]]},
+ /* MOVED 27 December from 9 cm out at T10: they run from the food pipe opening
+    across the lesser omentum to the liver hilum; this is the middle of that run. */
+ {s:'Hepatic branches of the anterior vagal trunk, across the lesser omentum', ids:[47], v:[[18.5,-1.2]]},
  /* 35, the aortic plexus on the front of the abdominal aorta, between the
     superior and inferior mesenteric arteries: p.335 labels both ganglia on
     the aorta (10 and 25) and p.328 both arteries (2 and 25). The superior
@@ -1026,7 +1044,7 @@ var ANAT=[
     oesophageal plexus since 11 December, which is what the two nerves form
     on exactly this stretch (p.275, p.276, p.278 to 280); the place is the
     one it always was. */
- {s:'The oesophageal plexus, the two vagus nerves round the oesophagus between the aortic arch and the diaphragm', ids:[51], v:[[14.25,-1.2],[14.25,1.2]]},
+ {s:'The oesophageal plexus, one net round the food pipe on the midline', ids:[51], v:[[14.25,0.4]]},
  /* 61, the pulmonary branches of the vagus. p.278 labels them (5) at the
     bifurcation of the trachea (6), the lung roots, which is T4 to T5, the
     Heart knot. */
@@ -1043,7 +1061,9 @@ var ANAT=[
     the sternal angle, level with T4 behind, and below the clavicle it is a
     little above that, 10.5 on this count. T2, where the rib starts at the
     back, would draw this above the collarbone. */
- {s:'Pectoral nerves, under the clavicle at the second rib', ids:[60], v:[[10.5,-6.5],[10.5,6.5]]},
+ /* MOVED 27 December: about 8 cm from the middle of the breastbone and 3 cm under
+    the collarbone (Ozel 2011; 6 to 10 cm from the joint, Taylor and Francis). */
+ {s:'Pectoral nerves, under the collarbone', ids:[60], u:[[45.6,22.9],[54.4,22.9]]},
  /* 7, the iliohypogastric nerve (named so in nodes.js since 29 November). p.470
     labels its anterior cutaneous branch (23) on the lower abdominal wall,
     and p.472's photograph labels the anterior superior iliac spine (5) at
@@ -1095,8 +1115,8 @@ var ANAT=[
     Every row here is an address a chart point stands for through anatomy, the
     reason for each in proto/anatomy-ref/match.js, and nothing already placed
     by the atlas or the spine moved: those measured on or near the charts. */
- {s:'Hridaya: the heart\'s own nerves, pericardial, great cardiac, coronary',
-  ids:[53,62,63], c:['m.hridaya','112.sternal'], f:[[50,27.95]]},
+ {s:'Hridaya: the heart\'s own nerves, pericardial, coronary',
+  ids:[53,63], c:['m.hridaya','112.sternal'], f:[[50,27.95]]},
  {s:'Kakshadhara, the front of the armpit: the brachial plexus',
   ids:[75], c:['m.kaksha','112.axilla'], f:[[41.4,26.59],[58.6,26.59]]},
  /* CHANGED 25 December: off the 112 chart's neck mark, which stood at the
@@ -1104,7 +1124,10 @@ var ANAT=[
     the vocal folds sit in its lower half, C5 to C6 (5.75 on this count, under
     the Adam's apple); the offset from the midline is the chart's own, 1.4. */
  {s:'Manya, the vocal cords: the vagus in the neck and the larynx\'s own nerves',
-  ids:[65,66,67,71], v:[[5.75,-1.4],[5.75,1.4]]},
+  ids:[65,66,67], v:[[5.75,-1.4],[5.75,1.4]]},
+ /* 71 MOVED 27 December to the membrane it pierces, between the hyoid (C3) and
+    the thyroid cartilage (C4 to C5). */
+ {s:'Internal branch of the superior laryngeal nerve, at the thyrohyoid membrane', ids:[71], v:[[4,-0.9],[4,0.9]]},
  {s:'Stanamula, the space between the ribs under the breast: the intercostal nerves',
   ids:[54], c:['m.stanamula','112.breast'], f:[[44.99,31.07],[55.01,31.07]]},
  /* 31, the ilio-inguinal nerve (named so in nodes.js since 29 November),
@@ -1125,8 +1148,9 @@ var ANAT=[
     figure's own, which slopes more; walked in to where a mark is on the body.
     73 left this row 11 December, for the accessory nerve's spinal root at
     C1 (the neck rows above). */
- {s:'Amsa, the top of the shoulder on the trapezius: the accessory nerve',
-  ids:[69], c:['m.amsa','112.trapezius'], f:[[42.7,22.03],[57.3,22.03]]},
+ /* 69 MOVED 27 December off the Amsa chart mark, out by the shoulder tip: the
+    nerve reaches the trapezius 2 to 9 cm above the collarbone (StatPearls NBK551521). */
+ {s:'Accessory nerve, side of the neck, where it reaches the trapezius', ids:[69], u:[[46,19.3],[54,19.3]]},
  {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves',
   ids:[50], c:['m.brihati','112.T4'], f:[[49.37,28.3],[50.63,28.3]]},
  /* CHANGED 25 December: off the two charts' flank mark, which stood at the
@@ -1136,7 +1160,8 @@ var ANAT=[
     at T12, standard and not printed. Out from the midline 3.4, the distance
     the approved nerve art draws its renal plexuses at. */
  {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-3.4],[20.5,3.4]]},
- {s:'The adrenal and its suprarenal plexus, on the upper pole of the kidney at T12', ids:[43,45], v:[[19,-3.4],[19,3.4]]},
+ /* MOVED 27 December in from 6 cm: the gland sits above and to the inner side of the kidney. */
+ {s:'The adrenal and its suprarenal plexus, above the kidney toward the spine, at T12', ids:[43,45], v:[[19,-2.8],[19,2.8]]},
  /* CHANGED 25 December: off the charts' mark, which stood under the drawn
     navel. The navel on this figure is at 42.3, 22.31 on this count. */
  {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], v:[[22.31,0]]},
@@ -1148,20 +1173,35 @@ var ANAT=[
     file's own rule, a part inside the structure that holds it, it stands
     where 3 and 26 stand, as 29, the ganglia inside the plexus, already does.
     research.js INSIDE carries the relation. */
- {s:'Basti, above the pubic bone: the hypogastric plexuses, the pelvic splanchnic nerves that drive the bladder, the ganglia inside the plexus, and its uterovaginal part',
-  ids:[3,26,5,24,21,30,29,25], c:['m.basti','112.belly'], f:[[50,47.7]]},
+ /* THE PELVIS, SPLIT 27 December. These stood as one mark on the midline above
+    the pubic bone. Each is a pair, one each side. The inferior hypogastric
+    plexuses lie beside the rectum (StatPearls, article 23489), the pelvic
+    splanchnic nerves run to them from S2 to S4, and the uterovaginal or
+    prostatic plexus is their part at the cervix or prostate. The sideways
+    distances are the team's pick. */
+ {s:'Inferior hypogastric plexuses and their ganglia, beside the rectum', ids:[3,26,29], v:[[28,-1.5],[28,1.5]]},
+ {s:'Pelvic splanchnic nerves and the sacral outflow, S2 to S4', ids:[5,24,21,30], v:[[27.6,-1.1],[27.6,1.1]]},
+ {s:'Uterovaginal or prostatic plexus', ids:[25], v:[[28.7,-0.9],[28.7,0.9]]},
  /* CHANGED 25 December: 22 stood with Basti above the pubic bone. The superior
     hypogastric plexus lies in front of the fifth lumbar vertebra and the
     sacral promontory, below where the aorta splits (p.335 item 13, p.472 item
     13), 24.5 on this count, where the nerve art draws it. */
  {s:'Superior hypogastric plexus, in front of L5 and the sacral promontory', ids:[22], v:[[24.5,0]]},
- {s:'Guda: the pudendal nerve, its perineal branch, its dorsal nerve and its inferior rectal nerve',
-  ids:[2,19,11,32], c:['m.guda'], f:[[50,53.93]]},
- {s:'The pelvic floor: the nerve to levator ani', ids:[12], c:['112.floor','m.guda'], f:[[50,52.28]]},
+ /* SPLIT 27 December: the pudendal nerve and its branches are two, one each
+    side, and the inferior rectal branch runs behind (StatPearls NBK554736).
+    The dorsal nerve runs beside the midline and stays one mark. */
+ {s:'Pudendal nerve and its perineal branch, one each side', ids:[2,11], u:[[48.6,53.2],[51.4,53.2]]},
+ {s:'Inferior rectal nerves, one each side, to the anal sphincter', ids:[19], u:[[48.9,53.9],[51.1,53.9]]},
+ {s:'Guda: the dorsal nerve of the penis or clitoris', ids:[32], c:['m.guda'], f:[[50,53.93]]},
+ /* SPLIT 27 December: S3 to S5 branches run on top of the floor, each side. */
+ {s:'The pelvic floor: the nerve to levator ani, one each side', ids:[12], u:[[48.5,52.3],[51.5,52.3]]},
  /* CHANGED 25 December: off the charts' mark, about 3 cm under the dimples.
     The dimples are level with S2, 26 on this count; 2.5 out is the chart's. */
- {s:'Kukundara, the dimples over the sacroiliac joints: the sacral plexus and its roots',
-  ids:[17,28,4,13], v:[[26,-2.5],[26,2.5]]},
+ {s:'Kukundara, the dimples over the sacroiliac joints: the sacral plexus', ids:[17], v:[[26,-2.5],[26,2.5]]},
+ /* MOVED 27 December: the foramina stand about 2.3 cm from the midline (cadaver study, at S3). */
+ {s:'Sacral nerve roots and their ganglia, at the sacral foramina', ids:[4,13], v:[[26,-1.25],[26,1.25]]},
+ /* MOVED 27 December up onto the wing of the sacrum, which it crosses (StatPearls, article 24483). */
+ {s:'Lumbosacral trunk, over the wing of the sacrum', ids:[28], v:[[24.8,-2.5],[24.8,2.5]]},
  /* CHANGED 25 December: the chart's mark stood on the fold under the buttock.
     The sciatic nerve and the inferior gluteal nerve come out below piriformis
     at the middle of the buttock (p.482, the triangle between the posterior
@@ -1179,7 +1219,7 @@ var ANAT=[
    scalp nerve at the back of the head, and the 3rd Eye's "inside the skull"
    rule was drawing it on the face. So BMBACK is asked before that rule.
    CHANGED 25 December: 82, the visual cortex, joined it, the back of the brain. */
-var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,82,84], BMBOTH=[69,73];
+var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,82,84,19], BMBOTH=[69,73];
 function bmView(id){var n=BY[id];
  if(BMBACK.indexOf(id)>=0)return 'back';
  if(n.b==='Crown'||n.b==='3rd Eye')return 'head';
@@ -1199,8 +1239,8 @@ function bmView(id){var n=BY[id];
 function addrPlace(id){
  var n=BY[id]; if(!n)return null;
  for(var i=0;i<ANAT.length;i++){var r=ANAT[i]; if(r.ids.indexOf(n.i)<0)continue;
-  var p=r.h||r.v||r.f;
-  return {i:n.i, seat:n.b, view:bmView(n.i), marks:p?p.length:1, from:r.h?'atlas':r.v?'spine':r.f?'chart':'filed'};}
+  var p=r.h||r.v||r.u||r.f;
+  return {i:n.i, seat:n.b, view:bmView(n.i), marks:p?p.length:1, from:r.h?'atlas':r.v?'spine':r.u?'figure':r.f?'chart':'filed'};}
  return {i:n.i, seat:n.b, view:'field', marks:0, from:'field'};}
 /* ============================================================
    NERVE PATHS BETWEEN ADDRESSES. Pass 6 of the anatomy skill
@@ -1282,7 +1322,7 @@ var NERVEPATH=[
    +'beside every vertebra, so T12 is on it), p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
    +'splanchnic nerves); p.279 item 24, p.280 items 2, 3 (the thoracic ganglia); p.471 item 18 (the trunk past L4 '
    +'to the promontory, in front of the sacrum)'},
- {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,{lv:8,at:72},49,62],
+ {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,{lv:8,at:72},62],
   src:'p.335 items 18, 28, 29 (cardiac branches leaving the cervical ganglia), p.278 items 4, 5 (cervical cardiac '
    +'nerves descending to the bifurcation of the trachea, where the cardiac plexus is)'},
  {nm:'Greater splanchnic nerve, to the celiac plexus',k:'auto',w:[59,34,33],
@@ -1373,7 +1413,10 @@ var NERVEGAP=[
    +'right, the aortic arch on the left, p.278 items 2, 16, 21) needs a distance from the midline no page gives'},
  {nm:'Sacral splanchnic nerves, to the inferior hypogastric plexus',ids:[27,3],
   why:'p.335 items 34, 35 give the two, and nothing between them'},
- {nm:'One structure, one point',ids:[10,20,2,19,3,26,49,55,33,36,65,66,71],
+ /* 27 December: 19 and 71 moved to places of their own, and no page read gives
+    a guide from there. */
+ {nm:'No guide read for these two',ids:[19,71],why:'the inferior rectal nerve and the internal laryngeal branch: a straight line would be a guess'},
+ {nm:'One structure, one point',ids:[10,20,3,26,49,55,33,36,65,66],
   why:'research.js SAME and INSIDE: these share their place, so there is no course between them to draw'}];
 /* 11 December: 73 was in this list, sharing 69's shoulder point. PR #305
    (BI3a, Heart/Throat/Crown) moved 73's own ANAT place off that point to
@@ -1424,11 +1467,11 @@ function nervePathBez(P){
   out.push([p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y]);}
  return out;}
 /* ============================================================
-   THE 44 LIMB MARMA POINTS, PLACES ONLY. The owner, 24 December: "if you get
+   THE LIMB MARMA POINTS, PLACES ONLY. The owner, 24 December: "if you get
    them placed, we can figure out what they are later on. Just get the accurate
    location and we'll figure out the word later on."
 
-   Eleven points in each limb, 22 written here once and mirrored. A row carries
+   The points of each limb are written here once and mirrored. A row carries
    its name (nm, an internal key), the plain place a person reads (lab, owner
    ruling: "Say Groin"), its limb, the figure it is drawn on, the rule that places it, where
    that location comes from, and the plain words for the location. It carries no
@@ -1458,38 +1501,46 @@ function nervePathBez(P){
    silhouette shows neither, and the knee (0.285) from the same table. Three finger breadths (3 angula) is taken as 6 cm
    on a 175 cm person.
    ============================================================ */
+/* CHANGED 27 December. A twelfth point in each arm, the shoulder, the team's
+   pick (DECISIONS.md): the axillary nerve, C5 to C6, where it turns round the
+   top of the arm bone, 5 to 7 cm under the shoulder tip. And each arm point
+   names in nv the nerve really at that place; the load it shows still comes
+   from the address on the plexus those nerves leave. */
 var LIMBPTS=[
- {nm:'Kakshadhara', lab:'Front of the armpit', limb:'arm', face:'front', src:'text', say:'the front of the armpit',
+ {nm:'Axillary', lab:'Shoulder', nv:'axillary nerve', limb:'arm', face:'back', src:'text', say:'the outer side of the shoulder',
+  rule:'5 cm below the top of the shoulder, on the outer side of the arm bone',
+  at:function(L){var y=L.shoulder+5*L.angula3/6; return [L.row(y,'arm')[0]+1.6, y];}},
+ {nm:'Kakshadhara', lab:'Front of the armpit', nv:'brachial plexus', limb:'arm', face:'front', src:'text', say:'the front of the armpit',
   rule:'the front of the armpit, where the marma chart draws it (ANAT, m.kaksha)',
   at:function(L){return L.kaksha;}},
- {nm:'Lohitaksha', lab:'Top of the arm', limb:'arm', face:'front', src:'text', say:'the root of the arm, at the armpit',
+ {nm:'Lohitaksha', lab:'Top of the arm', nv:'medial cutaneous nerve of the arm', limb:'arm', face:'front', src:'text', say:'the root of the arm, at the armpit',
   rule:'just below the armpit: half way from the armpit point to the middle of the upper arm, on the inner side',
   at:function(L){var y=(L.kaksha[1]+(L.shoulder+L.elbow)/2)/2; return [(L.arm(y)+L.kaksha[0])/2, y];}},
- {nm:'Urvi', lab:'Middle of the upper arm', limb:'arm', face:'front', src:'classical', say:'the middle of the upper arm',
+ {nm:'Urvi', lab:'Middle of the upper arm', nv:'musculocutaneous', limb:'arm', face:'front', src:'classical', say:'the middle of the upper arm',
   rule:'half way from the shoulder to the elbow, on the middle of the arm',
   at:function(L){var y=(L.shoulder+L.elbow)/2; return [L.arm(y), y];}},
- {nm:'Ani', lab:'Above the elbow', limb:'arm', face:'front', src:'text', say:'three finger breadths above the elbow',
+ {nm:'Ani', lab:'Above the elbow', nv:'musculocutaneous, with the median beside it', limb:'arm', face:'front', src:'text', say:'three finger breadths above the elbow',
   rule:'3 angula above the elbow, toward the shoulder',
   at:function(L){var y=L.elbow-L.angula3; return [L.arm(y), y];}},
- {nm:'Kurpara', lab:'Inner elbow', limb:'arm', face:'front', src:'text', say:'the inner elbow',
+ {nm:'Kurpara', lab:'Inner elbow', nv:'median', limb:'arm', face:'front', src:'text', say:'the inner elbow',
   rule:'elbow height, half way from the middle of the arm to its inner (little finger) edge',
   at:function(L){return [(L.arm(L.elbow)+L.row(L.elbow,'arm')[1])/2, L.elbow];}},
- {nm:'Indrabasti', lab:'Middle of the forearm', limb:'arm', face:'front', src:'chart', say:'the middle of the forearm',
+ {nm:'Indrabasti', lab:'Middle of the forearm', nv:'median', limb:'arm', face:'front', src:'chart', say:'the middle of the forearm',
   rule:'half way from the elbow to the wrist',
   at:function(L){var y=(L.elbow+L.wrist)/2; return [L.arm(y), y];}},
- {nm:'Manibandha', lab:'Wrist', limb:'arm', face:'front', src:'chart', say:'the wrist joint',
+ {nm:'Manibandha', lab:'Wrist', nv:'median and ulnar', limb:'arm', face:'front', src:'chart', say:'the wrist joint',
   rule:'the narrowest point of the outline between forearm and hand',
   at:function(L){return [L.arm(L.wrist), L.wrist];}},
- {nm:'Kurchashira', lab:'Below the wrist', limb:'arm', face:'front', src:'chart', say:'below the wrist, at the root of the thumb',
+ {nm:'Kurchashira', lab:'Below the wrist', nv:'radial', limb:'arm', face:'front', src:'chart', say:'below the wrist, at the root of the thumb',
   rule:'just past the wrist, half way from the middle of the wrist to the thumb edge',
   at:function(L){var y=L.wrist+0.7; return [(L.arm(y)+L.row(y,'arm')[0])/2, y];}},
- {nm:'Kurcha', lab:'Base of the thumb', limb:'arm', face:'front', src:'chart', say:'the base of the thumb',
+ {nm:'Kurcha', lab:'Base of the thumb', nv:'median', limb:'arm', face:'front', src:'chart', say:'the base of the thumb',
   rule:'six tenths of the way from the wrist to the thumb web, on the thumb pad',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.6);}},
- {nm:'Kshipra', lab:'Between thumb and index finger', limb:'arm', face:'front', src:'text', say:'between the thumb and the index finger',
+ {nm:'Kshipra', lab:'Between thumb and index finger', nv:'median and radial', limb:'arm', face:'front', src:'text', say:'between the thumb and the index finger',
   rule:'the notch of the outline between thumb and index finger, a tenth back toward the wrist',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.9);}},
- {nm:'Talahridaya', lab:'Center of the palm', limb:'arm', face:'front', src:'text', say:'the center of the palm',
+ {nm:'Talahridaya', lab:'Center of the palm', nv:'median and ulnar', limb:'arm', face:'front', src:'text', say:'the center of the palm',
   rule:'half way from the wrist to the root of the middle finger',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], limbBetween(L.webs[1],L.webs[2],0.5), 0.5);}},
  {nm:'Vitapa', lab:'Groin', limb:'leg', face:'front', src:'text', say:'the groin, between the thigh and the genitals',
@@ -1511,11 +1562,11 @@ var LIMBPTS=[
   rule:'0.26 of knee to ankle below the knee, as the marma chart draws it',
   at:function(L){var y=L.knee+0.26*(L.ankle-L.knee); return [L.leg(y), y];}},
  {nm:'Gulpha', lab:'Ankle', limb:'leg', face:'back', src:'chart', say:'the ankle joint',
-  rule:'the narrowest point of the outline above the foot',
+  rule:'0.042 of stature above the sole, the height of the ankle bone',
   at:function(L){return [L.leg(L.ankle), L.ankle];}},
  {nm:'Kurchashira', lab:'Below the ankle', limb:'leg', face:'front', src:'chart', say:'below the ankle',
   rule:'just below the ankle, half way from the middle to the outer edge',
-  at:function(L){var y=L.ankle+2; return [(L.leg(y)+L.row(y,'leg')[0])/2, y];}},
+  at:function(L){var y=L.ankle+1.2; return [(L.leg(y)+L.row(y,'leg')[0])/2, y];}},
  {nm:'Kurcha', lab:'Top of the foot', limb:'leg', face:'front', src:'chart', say:'the top of the foot',
   rule:'half way from the ankle to the first web of the toes',
   at:function(L){return limbBetween([L.leg(L.ankle),L.ankle], L.toeWeb, 0.5);}},
@@ -1556,7 +1607,10 @@ function limbLandmarks(){
  /* CHANGED 25 December: the knee was the outline's narrowest row under the
     thigh, which on this figure is below the knee cap, 6 cm too low. It is a
     share of stature, as the shoulder and elbow are. */
- var knee=sole-0.285*H, ankle=narrowest(knee+10,sole-4,'leg');
+ /* CHANGED 27 December: the ankle was the narrowest row of the shin, 17 cm above
+    the sole. The outer ankle bone stands 7.3 cm up on a 175.6 cm man (ANSUR II
+    lateral malleolus height), 0.042 of stature. */
+ var knee=sole-0.285*H, ankle=sole-0.042*H;
  /* a web is a vertex higher than both its neighbours: between two fingers, or two toes */
  var high=function(j){return P[j][1]<P[j-1][1]&&P[j][1]<P[j+1][1];};
  var wx=row(wrist,'arm')[1], webs=[], toes=[];
@@ -1574,13 +1628,13 @@ function limbLandmarks(){
   arm:function(y){return y<a0?x0+slope*(y-a0):mid(y,'arm');},
   leg:function(y){return mid(y,'leg');}});}
 
-/* all 44 in figure units: each row on the person's right, then its mirror on their left */
+/* all of them in figure units: each row on the person's right, then its mirror on their left */
 var _limbPts=null;
 function limbPoints(){
  if(_limbPts)return _limbPts;
  var L=limbLandmarks(), out=[];
  ['r','l'].forEach(function(side){LIMBPTS.forEach(function(q){var p=q.at(L), x=Math.round(p[0]*100)/100;
-  out.push({nm:q.nm,lab:q.lab,limb:q.limb,side:side,face:q.face,rule:q.rule,src:q.src,say:q.say,
+  out.push({nm:q.nm,lab:q.lab,nv:q.nv||'',limb:q.limb,side:side,face:q.face,rule:q.rule,src:q.src,say:q.say,
    x:side==='r'?x:Math.round((100-x)*100)/100, y:Math.round(p[1]*100)/100});});});
  return (_limbPts=out);}
 /* 72 branches traced off the nerve artwork. each draws at the opacity its own
@@ -5281,6 +5335,54 @@ var PAINREG=[
   common:'plantar fasciitis, arch collapse, numbness',
   pattern:'Contact with the ground refused. The root address will not discharge.'}];
 
+/* WHAT TO CHECK AT A PART OF THE BODY. The owner's own readings, okayed one
+   part at a time on 27 December (DECISIONS.md, "What to check at a body
+   part"). Keyed on the Body page's own region names (ui/map.js, BMREG). Left is
+   the inner world, right is outer action: a row's l and r are the person's own
+   sides, and b holds for both. Every line is a question, because it is a thing
+   to check and never a finding. Only okayed parts are here: a part with no row
+   says nothing. Legs and feet are one reading, moving in a direction, and the
+   feet carry one more line. */
+var PARTCHECK=(function(){
+ var head={b:'Are you overthinking, or always on watch?'};
+ var hand={l:'In how you think: can you take something in and feel you are worth it?',
+  r:'In what you do: can you take what is handed to you, and give with nothing in the way?'};
+ var leg=[{l:'Is there a direction you want and have not admitted yet?',r:'What is stopping you from moving?'},
+  {b:'What step is waiting on you?'}];
+ var foot=leg.concat([{nm:'If your feet hurt',b:'Is there a decision you have not made? Time is part of it, and not acting now can affect you later on.'}]);
+ return {
+  'Thigh':leg,'Back of thigh':leg,'Knee':leg,'Back of knee':leg,'Shin':leg,'Calf':leg,'Ankle':leg,
+  'Foot':foot,'Heel':foot,
+  'Head':[head,{nm:'Jaw',b:'Is there something you should say and are not saying? Or is work stress making you clench?'}],
+  'Back of head':[head],
+  'Neck':[{l:'Is there a choice about yourself that you keep going around?',
+    r:'Is there a choice about something to do that you keep going around?'},
+   {nm:'Throat',b:'Do you not know which way to go?'}],
+  'Shoulder':[{l:'Inside you, have your confidence, courage or bravery shrunk, even if you act sure?',
+    r:'Out in the world, have your confidence, courage or bravery shrunk?'},
+   {b:'Shoulders curled forward can go with less confidence, pulled back with feeling proud and sure. Do you feel helpless, like you cannot lift?'}],
+  'Chest':[{l:'Are you bracing for a hurt inside you?',r:'Are you bracing for something you have to face?'},
+   {nm:'Upper chest',b:'How are your bravery and your confidence?'}],
+  'Abdomen':[{nm:'Upper belly',b:'This is the place of your own power and drive, and of anger. Confidence is made of self value, self worth, self esteem and self respect. Did something step on one of them? Do you feel small or shy, hold a grudge, or want to blow up?'}],
+  'Palm':[hand],
+  'Back of hand':[hand],
+  'Hip':[{l:'Do you feel stuck, or not safe to move on? Check what keeps spinning in your head.',
+    r:'Do you feel stuck, or not safe to move on, in something you are doing?'}],
+  'Sacrum':[{nm:'Pelvis and sacrum',b:'Do you not feel safe to say what you feel? Do you feel you never get what you want?'}],
+  'Mid back':[{b:'Is there grief here? You can grieve a failure too. Grief can lean your whole upper body forward.'}]
+ };})();
+/* The lines for a region. side is 'l' or 'r' for one side of a sided region,
+   and '' for a midline region or both sides together. */
+function partCheck(name,side){
+ var out=[];
+ (PARTCHECK[name]||[]).forEach(function(row){
+  var pre=row.nm?row.nm+', ':'';
+  if(row.l&&side!=='r')out.push({lab:pre+(row.nm?'left':'Left')+' side, inside you',text:row.l});
+  if(row.r&&side!=='l')out.push({lab:pre+(row.nm?'right':'Right')+' side, what you do',text:row.r});
+  if(row.b)out.push({lab:row.nm||(side?'Either side':'Both sides'),text:row.b});
+ });
+ return out;}
+
 /* Release audio register, derived from the canonical figure's undisplaced
    coordinates. An unmeasured address remains at its filed seat. The first
    listening QA model clamps the range to the seven anchors.
@@ -5322,13 +5424,13 @@ function regHeight(n){
  var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
  var y=null,source='seat-fallback';
  if(row){
-  var j=row.ids.indexOf(n.i),pts=row.h||row.v||row.f;
+  var j=row.ids.indexOf(n.i),pts=row.h||row.v||row.u||row.f;
   if(pts&&pts.length){
    var p=pts[j%pts.length];
    if(row.h){var H=ANATHEAD;y=H.ytop+(H.topZ-p[1])/((H.topZ-H.earZ)/(H.year-H.ytop));source='head-coordinate';}
    else if(row.v){var R=ANATSPINE,k=0;while(k<R.length-2&&p[0]>R[k+1][0])k++;
     var a=R[k],b=R[k+1];y=a[1]+(p[0]-a[0])*(b[1]-a[1])/(b[0]-a[0]);source='spine-coordinate';}
-   else {y=p[1];source='chart-coordinate';}
+   else {y=p[1];source=row.u?'figure-coordinate':'chart-coordinate';}
   }
  }
  return {y:y,source:source};}
@@ -15419,6 +15521,234 @@ var EVERY_FORMS={exhausted:'exhausting',petrified:'petrifying',cheated:'cheats',
  misery:'miseries',humiliated:'humiliating humiliates',overwhelmed:'overwhelms',despair:'despairs despaired',
  screaming:'screamed screams'};
 /* ============================================================
+   ACTS · the one thing a person can DO instead, for every pattern the engine
+   can name. The owner, 27 December: "That's what CQ should do towards every
+   fetter, every saboteur, complex, hyper complex, super complex. And even the
+   masks... make sure that we're showing people the opposite behavior is
+   required for upregulation. And releasing the old patterns is what helps you
+   become the better version of yourself." His worked example: entitlement
+   turns into asking plainly, giving without keeping a tally, receiving what
+   comes as a gift.
+
+   An opposite used to be a feeling word (CHILD's opp) or nothing. A row here
+   is an act: short, plain, never saying the person is wrong. Where the book or
+   his own words are already a plain act they are not copied here: engine/acts.js
+   reads them where they live (DESCENT say.back, and the SABDEF lines named in
+   ACT_KEPT). tests/acts.js fails the day any item in any family has no act.
+   Addresses are keyed by storage index with the name beside it, as ADDR_SAY is.
+   ============================================================ */
+const ACT_ADDR={
+ 1:{k:'Fear', act:'Name the thing you fear out loud, then take one small step toward it.'},
+ 2:{k:'Shame', act:'Stand up straight and tell one safe person the thing you have been hiding.'},
+ 3:{k:'Guilt', act:'Say sorry once, fix what you can, and then leave it.'},
+ 4:{k:'Control', act:'Let one other person decide one thing, and go along with it.'},
+ 5:{k:'Insecurity', act:'Do one small thing on your own before you ask anyone about it.'},
+ 6:{k:'Victimhood', act:'Pick one part you can change and do it today.'},
+ 7:{k:'Scarcity', act:'Give one small thing away today and do not ask for it back.'},
+ 8:{k:'Entitlement (Root)', act:'Ask plainly for what you want, and be ready to hear no.'},
+ 9:{k:'Possession', act:'Lend or give away one thing you have been gripping.'},
+ 10:{k:'Lethargy', act:'Stand up and move for two minutes, then start the first small job.'},
+ 11:{k:'Resistance', act:'Try the new way one time before you say no to it.'},
+ 12:{k:'Compulsion', act:'Wait five minutes before you do the ritual, and breathe out slowly while you wait.'},
+ 13:{k:'Disconnection', act:'Press your feet on the floor and name five things you can see.'},
+ 14:{k:'Escapism', act:'Stay with the hard thing for two minutes, then tell someone what it was.'},
+ 15:{k:'Panic', act:'Breathe out slowly three times before you do anything.'},
+ 16:{k:'Collapse', act:'Sit up, put both feet down, and do one job for yourself.'},
+ 17:{k:'Addiction', act:'Drink water and wait ten minutes before you act on the pull.'},
+ 18:{k:'Lust', act:'Look at their face and ask one question about their life.'},
+ 19:{k:'Envy', act:'Tell the person you are glad for them, and name what you want for yourself.'},
+ 20:{k:'Jealousy', act:'Say you feel scared of losing them, and ask instead of checking.'},
+ 21:{k:'Co-Dependency', act:'Do one thing you like by yourself before you help them.'},
+ 22:{k:'Shame Of Desire', act:'Write down one thing you want, in plain words, and read it out loud.'},
+ 23:{k:'Hypersexuality', act:'Ask for time or talk when what you want is to feel wanted.'},
+ 24:{k:'Avoidance Of Pleasure', act:'Eat one thing slowly and let yourself enjoy every bite.'},
+ 25:{k:'Manipulation Through Emotion', act:'Say what you want in a calm voice, and let them answer freely.'},
+ 26:{k:'Oversensitivity', act:'Count to ten, then ask what they meant.'},
+ 27:{k:'Fantasy', act:'Do one real thing toward the story, today.'},
+ 28:{k:'Infatuation', act:'Ask them about something you do not know yet, and believe the answer.'},
+ 29:{k:'Obsession', act:'Set a timer, then switch to a different task when it rings.'},
+ 30:{k:'Guilt Of Pleasure', act:'Enjoy one good thing to the end without paying for it after.'},
+ 31:{k:'Need For Approval', act:'Make one small choice without asking what anyone thinks.'},
+ 32:{k:'Excess Emotion', act:'Breathe out slowly, then say the feeling in one short sentence.'},
+ 33:{k:'Pride', act:'Ask someone to teach you one thing.'},
+ 34:{k:'Arrogance', act:'Ask what others think before you say what you think.'},
+ 35:{k:'Competition', act:'Help the other person with one thing.'},
+ 36:{k:'Anger', act:'Walk for five minutes, then say what you need without raising your voice.'},
+ 37:{k:'Judgment', act:'Find one good reason they might have done it.'},
+ 38:{k:'Entitlement', act:'Ask plainly: "I called you a bunch and never heard back. Did I do something? Can we talk?"'},
+ 39:{k:'Rebellion', act:'Say what you want instead, not only what you are against.'},
+ 40:{k:'Perfectionism', act:'Finish it at good enough and hand it in.'},
+ 41:{k:'Force', act:'Stop pushing for one minute and ask what the other person needs.'},
+ 42:{k:'Rigidity', act:'Let one small thing be done another way, and leave it.'},
+ 43:{k:'Resentment (Solar)', act:'Tell the person what bothered you, one time, then drop it.'},
+ 44:{k:'Unworthiness', act:'Say "thank you" to praise and add nothing after it.'},
+ 45:{k:'Anxiety', act:'Name what is true right now, then do the next small step.'},
+ 46:{k:'Self-Judgment (Solar)', act:'Say to yourself what you would say to a good friend.'},
+ 47:{k:'Need To Win', act:'Let the other person have the last word.'},
+ 48:{k:'Superiority', act:'Sit with someone as an equal and ask what they know.'},
+ 49:{k:'Hatred', act:'Write the hurt down, then tear it up and do one kind thing for yourself.'},
+ 50:{k:'Resentment (Heart)', act:'Say "that hurt me" to the person, or to a safe person first.'},
+ 51:{k:'Self-Judgment (Heart)', act:'Forgive yourself out loud for one thing, then make it right if you can.'},
+ 52:{k:'Betrayal', act:'Trust a safe person with one small thing and watch what they do.'},
+ 53:{k:'Separation', act:'Send one message to someone you have been keeping out.'},
+ 54:{k:'Martyrdom', act:'Say no to one thing you would have done with a grudge.'},
+ 55:{k:'Longing', act:'Give your full attention to the person who is here now.'},
+ 56:{k:'Closed Heart', act:'Tell someone one true thing about how you feel.'},
+ 57:{k:'Manipulative Kindness', act:'Give one thing and ask for nothing back.'},
+ 58:{k:'Expectation', act:'Ask for what you want out loud before you expect it.'},
+ 59:{k:'Blame', act:'Say your own part first.'},
+ 60:{k:'False Love', act:'Ask them who they are today, and listen to the whole answer.'},
+ 61:{k:'Rejection', act:'Invite one person in, even if they might say no.'},
+ 62:{k:'Avoidance Of Grief', act:'Sit with a photo or a memory of what you lost and let the tears come.'},
+ 63:{k:'Need To Be Needed', act:'Rest for one hour while someone else handles it.'},
+ 64:{k:'Deceit', act:'Tell the true story, the same way, to everyone.'},
+ 65:{k:'Self-Silencing', act:'Say one thing you have been holding back.'},
+ 66:{k:'People Pleasing', act:'Say what you want to eat, do, or watch before anyone else picks.'},
+ 67:{k:'Lying', act:'Tell one true thing you were going to cover up.'},
+ 68:{k:'Interrupting', act:'Let them finish, wait one breath, then answer.'},
+ 69:{k:'Comparison', act:'Make one thing your own way and do not check anyone else\'s.'},
+ 70:{k:'Excuse', act:'Say "I did that" and stop there.'},
+ 71:{k:'Stage Performing', act:'Say one plain thing in your normal voice.'},
+ 72:{k:'Speaking To Be Right', act:'Ask a question and listen for what is right in their answer.'},
+ 73:{k:'Manic Expression', act:'Stop talking, breathe out, and count to ten.'},
+ 74:{k:'Talking To Avoid Feeling', act:'Stay quiet for one minute and find where you feel it.'},
+ 75:{k:'Spiritual Language To Manipulate', act:'Say what you want in everyday words.'},
+ 76:{k:'Delusion', act:'Check one fact with someone you trust.'},
+ 77:{k:'Cynicism', act:'Look for one good thing and say it out loud.'},
+ 78:{k:'Distrust', act:'Take one person at their word one time, on something small.'},
+ 79:{k:'Hypervigilance', act:'Find one thing that is safe and look at it for a full minute.'},
+ 80:{k:'Dogma', act:'Ask someone who disagrees why, and repeat it back before you answer.'},
+ 81:{k:'Overanalysis', act:'Pick one option in five minutes and try it.'},
+ 82:{k:'Projection', act:'Ask yourself where you do the same thing, and own that part.'},
+ 83:{k:'Paranoia', act:'Write what you saw, then write two other reasons it could have happened.'},
+ 84:{k:'Distortion', act:'Ask someone else what they saw before you act.'},
+ 85:{k:'Doubt', act:'Write down your first answer and act on it once.'},
+ 86:{k:'Idealism', act:'Say what is good about it just as it is, then fix one thing.'},
+ 87:{k:'Lack Of Discernment', act:'Ask one hard question before you say yes.'},
+ 88:{k:'Doubt Of God', act:'Sit quietly for five minutes and ask your question out loud.'},
+ 89:{k:'Hubris', act:'Ask for help with one thing you have been doing alone.'},
+ 90:{k:'Spiritual Pride', act:'Do a plain chore for someone and tell no one.'},
+ 91:{k:'Nihilism', act:'Do one small thing that helps one person, today.'},
+ 92:{k:'Spiritual Escapism', act:'Stay in the room and answer the hard thing first, then meditate.'},
+ 93:{k:'False Humility', act:'Say what you did well, plainly, once.'},
+ 94:{k:'Seeking Validation', act:'Do one good thing and do not show anyone.'},
+ 95:{k:'Savior Complex', act:'Ask "do you want help?" and accept no.'},
+ 96:{k:'Condemnation', act:'Let them explain before you decide anything.'},
+ 97:{k:'Need To Be Special', act:'Join in with something everyone does, and enjoy it.'},
+ 98:{k:'Unworthy Of God', act:'Sit in a quiet place and say "I belong here" three times.'},
+ 99:{k:'Defiance', act:'Follow one good instruction all the way, then say how it went.'},
+ 100:{k:'Denial Of Truth', act:'Say out loud the thing you already know.'},
+ 101:{k:'Rejection Of Spirit', act:'Go outside, look up, and give thanks for one thing.'},
+ 102:{k:'Fear Of God', act:'Sit still for one minute and let something good reach you.'},
+ 103:{k:'Anger At God', act:'Say the anger out loud or write it, all of it, then breathe out.'},
+ 104:{k:'Forgetfulness', act:'Write three things that matter to you and read them in the morning.'},
+ 105:{k:'Denial Of Light', act:'Look at the thing you were shown and name one part of it.'},
+ 106:{k:'Rejection Of Unity', act:'Join one group or meal and stay to the end.'},
+ 107:{k:'Self-Exclusion', act:'Walk into the circle and say hello first.'},
+ 108:{k:'Restless', act:'Stop when you arrive and enjoy it for five minutes.'},
+ 109:{k:'Sol Star', act:'Write who you want to be in one line, and do one thing that fits it.'},
+ 110:{k:'Stellar Gateway', act:'Sit quietly for five minutes with no screen.'},
+ 111:{k:'Earth Star', act:'Stand barefoot on the floor or ground for two minutes.'},
+ 112:{k:'Gaia Gateway', act:'Go outside and walk slowly for ten minutes.'}};
+const ACT_CHILD={
+ 'Fear':'Name what you fear, then take one small step toward it.',
+ 'Anger':'Breathe out slowly, then say what you need without raising your voice.',
+ 'Shame':'Tell one safe person the thing you have been hiding.',
+ 'Disgust':'Get close enough to learn one new thing about it before you decide.',
+ 'Apathy':'Stand up, move for two minutes, and do one small job.',
+ 'Sad':'Let yourself cry, then tell someone what you lost.',
+ 'Shock':'Press your feet down, look around the room, and say where you are.',
+ 'Surprise':'Take one breath before you answer.',
+ 'Anticipation':'Do the next small step now and leave the rest for later.'};
+const ACT_SAB={
+ 'micromanager':'Hand one job to someone else and let them do it their way.',
+ 'victim':'Pick one thing you can change and do it today.',
+ 'perfectionist':'Set a finish time, and hand it in when the time comes.',
+ 'pleaser':'Say what you want or where your limit is, once, with no sorry.',
+ 'hyper achiever':'Rest for one hour and make nothing.',
+ 'hyper vigilant':'Find one thing that is safe and look at it for one minute.',
+ 'judge':'Find one thing that is right about it and say it out loud.',
+ 'worrywart':'Say the worst thing that could happen, then one thing you would do about it.',
+ 'loner':'Ask one person to spend time with you.',
+ 'nihilist':'Do one thing worth doing, even if you do not feel it matters.',
+ 'aggressor':'Wait five seconds, then say what you are scared of before you say anything else.',
+ 'imposter':'Say one thing you know that the room does not.',
+ 'negotiator':'Start before the argument in your head is done. Do the first small step.',
+ 'restless':'Stay with this one thing twice as long as you want to.',
+ 'stickler':'Let one rule bend where it is only fear, and see what happens.',
+ 'hyper rational':'Say how you feel before you explain anything.',
+ 'deflector':'Answer the question that was asked. Wait ten seconds first if you need to.',
+ 'dramatizer':'Say it again at half the size.',
+ 'people pleaser':'Say the honest answer, even if they may not like it.',
+ 'skeptic':'Give the new idea one day before you turn it down.',
+ 'dreamer':'Do one real step today.',
+ 'martyr':'Say no to help you do not want to give. Give only what you choose.',
+ 'cynic':'Find one good thing about it and say it out loud.',
+ 'manipulator':'Ask for what you need in plain words, one time.',
+ 'overthinker':'Pick a time to decide, and decide then.',
+ 'escapist':'Stay with the feeling for two minutes and say what it is.',
+ 'catastrophizer':'Say only what is happening right now.',
+ 'enabler':'Say what you see, one time, and let them handle their part.',
+ 'control freak':'Let your jaw, shoulders, and belly go soft, and breathe out.',
+ 'seducer':'Ask for what you want in plain words instead of charming your way to it.',
+ 'rival':'Cheer for the other person, then work on your own thing.',
+ 'one upper':'Let their story be the big one. Ask what happened next.',
+ 'heartbroken':'Cry for what you lost, then call one person.',
+ 'indispensable':'Teach someone else to do your job and let them.',
+ 'spin doctor':'Tell what happened the plain way, with your part in it.',
+ 'god wrestler':'Ask for help, then stop arguing for one quiet minute.',
+ 'lost soul':'Sit quietly for five minutes and ask what you care about.',
+ 'hijacked':'Press your feet down and name three things you can see.',
+ 'entitled':'Ask plainly, give without keeping count, and take what comes as a gift.',
+ 'fixated':'Put it down, do something else for ten minutes, then look again.',
+ 'raw nerve':'Take one breath before you answer anything that surprises you.',
+ 'rescuer':'Ask if they want help, and wait for a yes.',
+ 'never enough':'Name one thing you did today and stop there.',
+ 'untethered':'Touch something solid and say your name and where you are.',
+ 'uprooted':'Stand with both feet flat and feel the floor for one minute.'};
+const ACT_CX={
+ 'dominance enforcement':'Say why it matters to you, then ask what they would do.',
+ 'blame displacement':'Say what happened, then your own part, before you name anyone.',
+ 'superiority persecution':'Ask for the thing you need, and give the other person the same fairness you want.',
+ 'narcissistic':'Say one thing they did well, and add nothing after it.',
+ 'machiavellian tactics':'Say your goal to everyone it touches. Leave them room to say no.',
+ 'antisocial':'Fix what you broke, and let someone check that you did.',
+ 'oscillation':'Keep the same bedtime and meals this week, on high days and low ones.',
+ 'abandonment reactivity':'Say "I am scared of losing you" and then ask what they meant.',
+ 'rigidity':'Say what the rule is for, then try one other way to get there.',
+ 'attention seeking':'Ask someone about their day and listen until they are done.',
+ 'threat scanning':'Stay where you are for five more minutes and watch what really happens.',
+ 'collapse':'Pick one small step you can do today, and tell someone you did it.',
+ 'scatter':'Pick one thing, set a ten minute timer, and stay with it.',
+ 'anticipatory freeze':'Set a start time and do the first two minutes.',
+ 'catastrophic bracing':'Say the worst case, then the most likely one, out loud.',
+ 'meaning withdrawal':'Do one thing you used to like, even a small one.',
+ 'retreat':'Stay in the room and say one thing to someone.',
+ 'cold analysis':'Say back how the other person feels before you say what you think.',
+ 'self erasure':'Pick something small for yourself and say it out loud.',
+ 'sacrificial ledger':'Say what you need in return before you give.',
+ 'exploitation':'Tell them what you want and what it costs them, then let them choose.',
+ 'standard enforcement':'Fix the work together and leave the person out of it.',
+ 'imposture':'Write down one thing you did well and show one person you trust.'};
+const ACT_HYPER={
+ 'Grandiosity':'Ask for feedback and say thank you to one thing you did not like hearing.',
+ 'Predatory':'Stop, and write down what it costs the other person before you move.',
+ 'Numbness':'Feel one thing on purpose: cold water, a warm cup, a song.',
+ 'Mania':'Sit down, slow your breathing, and wait a day before the big plan.',
+ 'Indiscriminate':'Pick one limit and keep it today.',
+ 'Enabling':'Let them do their own part, even if it goes slowly.',
+ 'Self-erasure':'Say what you want before you ask what they want.',
+ 'Enmeshment':'Spend one hour on something that is only yours.'};
+const ACT_MASK={
+ 'Child':'Say what you want before someone else picks for you.',
+ 'Preteen':'Say the thing first, then look around the room.',
+ 'Teen':'Say what the problem is and leave the person out of it.',
+ 'Adult':'Say what it cost you and ask for help with one part.',
+ 'Professional':'Say "I don\'t know yet" once and stay with how that feels.',
+ 'Ideological':'Ask one question about what is happening right now before you answer.'};
+/* the book's own interrupt lines that are already a plain act, read off SABDEF */
+const ACT_KEPT=['procrastinator','pessimist','avoider','innocent'];
+/* ============================================================
    THE PERCENT. One formula and one table for every score, weight and measure
    a person reads, so that "6.2" becomes "62%" by one rule everywhere and not
    by forty renderers each deciding their own scale.
@@ -24328,7 +24658,8 @@ var INS_SRC_WORDS={SABDEF:'the saboteur record',SABCARD:'the saboteur card',HCX_
  HCXCARD:'the hyper complex card',CHILD:'the child emotion table',AFFIRM:'the affirmation table',
  CHALLENGE:'the daily challenge table',DOMDEF:'the domain record',APC:'the point record',HARM:'the law record',
  ARCH:'the archetype record',MASKS:'the mask record',NODES:'the address table',FAM_POLE:'the family table',
- CRISIS_SAY:'the safety line',VERP:'the Laws of Action record',TIER_BY:'the coherence word record'};
+ CRISIS_SAY:'the safety line',ACT_ADDR:'the act table',ACT_CHILD:'the act table',ACT_SAB:'the act table',
+ ACT_CX:'the act table',ACT_HYPER:'the act table',DESCENT:'the way down record',VERP:'the Laws of Action record',TIER_BY:'the coherence word record'};
 
 /* ---------- small helpers ---------- */
 function insArt(w){return /^[aeiou]/i.test(w)?'an':'a';}
@@ -24666,6 +24997,7 @@ function insightResolve(path,r,o){
  var T={S:S,SABDEF:SABDEF,SABCARD:SABCARD,HCXCARD:HCXCARD,DOMDEF:DOMDEF,AFFIRM:AFFIRM,CHALLENGE:CHALLENGE,
   FAM_POLE:FAM_POLE,CRISIS_SAY:CRISIS_SAY,HCX_LIB:HCX_LIB,CHILD:CHILD,NODES:NODES,DOMAINS:DOMAINS,ARCH:ARCH,INS_FEEL:INS_FEEL,
   MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r,
+  ACT_ADDR:ACT_ADDR,ACT_CHILD:ACT_CHILD,ACT_SAB:ACT_SAB,ACT_CX:ACT_CX,ACT_HYPER:ACT_HYPER,DESCENT:DESCENT,
   DEEP_PSYCHE:(typeof DEEP_PSYCHE!=='undefined')?DEEP_PSYCHE:undefined};
  if(!(root in T))return undefined;
  cur=T[root];
@@ -25655,6 +25987,9 @@ function insInvGap(why,kind){
    R03 rules it out of the inversion's prose. Addresses and patterns still read this. */
 function insInvFetSeg(c,first){
  return insClause(insSeg(c.opp+' is the opposite of '+c.nm+'.',['CHILD.'+c.nm+'.opp'],'mine'),first?0:1);}
+/* THE ONE THING TO DO INSTEAD (engine/acts.js), beside every opposite this register names */
+/* an act the check on a SeaQ line would hold is left to the drill, where it stands as the table's own */
+function insActInto(cl,a){if(a&&insOk(a.t)&&!INS_INV_BAN.test(a.t)&&srcVetLine('Do this instead: '+a.t,{kind:'reading'}).ok)cl.push(insClause(insSeg('Do this instead: '+a.t,[a.src],'model'),1));}
 /* the release clause, only where a release is on offer and the safety check is off */
 function insInvRoom(lead,rel,safe){
  if(safe||!rel||!rel.ok)return [];
@@ -25685,6 +26020,7 @@ function insInvAddr(n,rel,safe){
  if(!c)return insInvGap('No child emotion is mapped to this address yet, so no opposite is on file for it.');
  var cl=[insClause(insSeg('This address carries '+c.nm+'.',['NODES.'+n.i+'.cf'],'mine'),0)];
  insInvFet(c,rel,safe).forEach(function(x){cl.push(x);});
+ insActInto(cl,actOfAddr(n));
  return cl;}
 function insInvPattern(o,r,rel,safe){
  if(o.over)return insInvGap('This is already the opposite, pushed past where it helps. No further opposite is on file for it.');
@@ -25707,6 +26043,7 @@ function insInvPattern(o,r,rel,safe){
  /* the opposites of the child emotions it runs on, the heaviest held first */
  insFets(o).slice(0,2).forEach(function(c,i){cl.push(insInvFetSeg(c,!cl.length&&i===0));});
  if(!cl.length)return insInvGap('No opposite is on file for this pattern yet.');
+ insActInto(cl,actOfPattern(o));
  insInvRoom('Where it is held, a release may make room for what sits on the other side.',rel,safe).forEach(function(x){cl.push(x);});
  return cl;}
 /* the fifth register, for any selection: the opposite on file, or one honest
@@ -25727,6 +26064,7 @@ function insInversion(sel,r,rel,safe,ev){
  else if(sel.kind==='fet'){
   var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0];
   cl=c?insPolesFet(c,rel,safe):insInvGap('No opposite is on file for this child emotion yet.');
+  if(c)insActInto(cl,actOfChild(c.nm));
   at=insInvAt(c,ev);}
  else if(sel.kind==='addr'||(sel.kind==='atom'&&sel.i!=null)){
   var n=BY[sel.i]; cl=n?insInvAddr(n,rel,safe):insInvGap('No opposite is on file for this address yet.');
@@ -28328,6 +28666,11 @@ function validateProfile(o,ctx){
      &&typeof r.n==='string'&&r.n.length<=120&&typeof r.l==='string'&&r.l.length<=240&&(r.a===undefined||day(r.a))&&(r.w===undefined||day(r.w));}))
    p.secrets=o.secrets.map(function(r){var x={id:r.id,k:r.k,t:r.t,n:r.n,l:r.l}; if(r.a)x.a=r.a; if(r.asked===true)x.asked=true; if(r.w)x.w=r.w; return x;});
   else errs.push('secrets is not a list of what was shown');}
+ /* the pain map (engine/painmap.js): only what a yes kept. Absent is none */
+ if(o.painmap!==undefined){
+  if(Array.isArray(o.painmap)&&o.painmap.length<=400&&o.painmap.every(painSpotOk))
+   p.painmap=o.painmap.map(function(r){var x={id:r.id,t:r.t,reg:r.reg,face:r.face,side:r.side,nm:r.nm,feel:r.feel,said:r.said}; if(r.quiet)x.quiet=true; return x;});
+  else errs.push('painmap is not a list of pain spots');}
  if(o.plan&&typeof o.plan==='object'){
   if(typeof o.plan.tier==='string'){
    if(PLAN_BY[o.plan.tier])p.plan.tier=o.plan.tier;
@@ -39127,6 +39470,14 @@ function srcPlaceReady(L,text,target,o){
    ids are the patterns the engine reads for that word in that turn, said nowhere, so a release offered on a yes is
    of those and no others. Null when there is nothing to offer. */
 var SRC_OFFER_ASKS=2;
+/* NOT WHILE SHE IS STILL PULLING THREADS, 27 December, seen live: a fear, then the charged word under it, and the app
+   put Release it? in place of going deeper. Is the picture agreed: her check answered yes. turns: [{w:'me'|'src', t}] */
+function srcPictureAgreed(turns){
+ var asked=false, yes=false;
+ (turns||[]).forEach(function(r){var t=String(r.t||'').toLowerCase().replace(/[\u2018\u2019]/g,"'");
+  if(r.w==='src')asked=/\bis that it\b|\bis it off\b|\bis (?:a|that a) thread missing\b|\bor is a thread missing\b/.test(t);
+  else{if(asked&&/^\W*(?:(?:yes|yeah|yep|yup|exactly|correct|right|that's it|that is it|that's right|not off|pretty much)\b)/.test(t))yes=true; asked=false;}});
+ return yes;}
 function srcReleaseOffer(turns,asked){
  var n=(turns||[]).length, last=n?String(turns[n-1]||''):'', rd=lucRead(last);
  if(n<=SRC_OFFER_ASKS||asked<SRC_OFFER_ASKS||srcSafe(turns.join('\n'))||rd.act||rd.deep||rd.feel.length||/\?\s*$/.test(last))return null;
@@ -50492,7 +50843,7 @@ function sonifyAddressKey(ids){
    releaseRegister owns their frequencies. Broad or ambiguous artwork
    titles stay unassigned. No biological frequency is inferred. */
 var SONIFY_NERVE_ROWS={
- 'Optic nerves and chiasm':'Optic chiasm, and the optic nerves that meet in it',
+ 'Optic nerves and chiasm':['Optic chiasm, on the midline','Optic nerves, one from each eye to the chiasm'],
  'Cardiac plexus, at the tracheal bifurcation, T4 to T5':'Cardiac plexus',
  'Celiac plexus and ganglia, T12 to L1':'Celiac plexus',
  'Lumbar plexus, L1 to L4, inside psoas':'Lumbar plexus, L1 to L4, beside the spine',
@@ -50502,10 +50853,11 @@ var SONIFY_NERVE_ROWS={
 };
 function sonifyNerve(title,mode){
  if(typeof title!=='string'||!Object.prototype.hasOwnProperty.call(SONIFY_NERVE_ROWS,title))return null;
- var row=ANAT.find(function(r){return r.s===SONIFY_NERVE_ROWS[title];});
- if(!row)return null;
- var reading=sonifyGroup(row.ids,mode);
- return reading?Object.assign({},reading,{key:'nerve:'+title,visualKey:'nerve:'+title,source:'anatomical-row',row:row.s}):null;
+ /* one title may stand on more than one row: the chiasm is one mark and its two nerves are another two */
+ var want=[].concat(SONIFY_NERVE_ROWS[title]), rows=ANAT.filter(function(r){return want.indexOf(r.s)>=0;});
+ if(rows.length!==want.length)return null;
+ var reading=sonifyGroup([].concat.apply([],rows.map(function(r){return r.ids;})),mode);
+ return reading?Object.assign({},reading,{key:'nerve:'+title,visualKey:'nerve:'+title,source:'anatomical-row',row:want.join(' and ')}):null;
 }
 function sonifyBand(band,mode){
  var b=PMBANDS.find(function(p){return p.b===band;});
@@ -51139,7 +51491,7 @@ if(typeof module!=='undefined'&&module.exports){
                   cardLine:cardLine, cardDepth:cardDepth, axLine:axLine, addrLine:addrLine, relLine:relLine, c3Band:c3Band,
                   C3_SIDE:C3_SIDE, C3_MOD:C3_MOD, C3_STATE:C3_STATE, C3_SEATBODY:C3_SEATBODY, C3_EASE:C3_EASE,
                   C3_TRIG:C3_TRIG, C3_CARDTH:C3_CARDTH, C3_IDENT:C3_IDENT, C3_TFRAME:C3_TFRAME, C3_SHORT:C3_SHORT,
-                  C3_GEN_TIP:C3_GEN_TIP, storyPlaces:storyPlaces, srcReleaseOffer:srcReleaseOffer, srcShiftAsk:srcShiftAsk, srcPlaceGuess:srcPlaceGuess, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3Arc:c3Arc, c3Top:c3Top, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
+                  C3_GEN_TIP:C3_GEN_TIP, storyPlaces:storyPlaces, srcReleaseOffer:srcReleaseOffer, srcPictureAgreed:srcPictureAgreed, srcShiftAsk:srcShiftAsk, srcPlaceGuess:srcPlaceGuess, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3Arc:c3Arc, c3Top:c3Top, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
                   HARM_AX:HARM_AX, HARM_FILM:HARM_FILM, KB_RENAME:KB_RENAME, KB_KEY:KB_KEY, INFER_NOUN:INFER_NOUN, INFER_NM:INFER_NM, inferNm:inferNm, sabFrom:sabFrom,
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
@@ -51151,7 +51503,7 @@ if(typeof module!=='undefined'&&module.exports){
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
-                  PAINREG:PAINREG, PEOPLE:PEOPLE, LAWSET:LAWSET, BIRTH:BIRTH,
+                  PAINREG:PAINREG, PARTCHECK:PARTCHECK, partCheck:partCheck, PEOPLE:PEOPLE, LAWSET:LAWSET, BIRTH:BIRTH,
                   LEX:LEX, ADJ2CHG:ADJ2CHG, WHEEL_FAMILY:WHEEL_FAMILY, PHRASES:PHRASES, LEXPLAIN:LEXPLAIN, plainSpans:plainSpans, VERP:VERP,
                   NERVEBR:NERVEBR, BODYPATH:BODYPATH, TAB:TAB,
   /* the ladder */MARKS:MARKS, FIELD_FIRST:FIELD_FIRST, centresAt:centresAt, ladderRead:ladderRead, EMB_METRIC:EMB_METRIC, embodyKeys:embodyKeys, embodyAddr:embodyAddr, embodyRead:embodyRead, embodyDid:embodyDid, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
@@ -56347,6 +56699,7 @@ var JN_TREE={kids:{
  rituals:jnList({id:function(r){return ladderRitKey(r);}, row:jnRitual, sort:jnWhen('t')}),
  /* shown in either place is shown, and an answer in either stands */
  secrets:jnList({id:jnBy('id'), sort:jnWhen('t'), row:function(x,y){return y.a&&!x.a?y:x.a&&!y.a?x:String(y.w||'')>String(x.w||'')?y:x;}}),
+ painmap:jnList({id:jnBy('id'), sort:jnWhen('t'), gone:true}),
  history:jnList({id:jnBy('t'), sort:jnWhen('t'), two:jnSame}),
  timeline:jnList({id:jnBy('w'), at:jnBy('t'), sort:jnBy('w')}),
  intake:{kids:{done:jnSet(), rounds:jnPlaces,
@@ -58037,7 +58390,7 @@ var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask m
 /* WORDS AIMED AT HER, OR AT THE PEOPLE WHO BUILD HER, ARE NEVER THE STORY, 27 December, the owner's talk: "Why are we
    talking about this? We should be talking about my story." went out as a question with a topic, and an old complaint
    came back as if it were his life. One sentence at a time; words reported of somebody else are a story. */
-var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b(?! ask(?:ing)? (?:me )?about my\b)|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
+var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b(?! ask(?:ing)? (?:me )?about my\b)|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b(?! (?:yourself|himself|herself|themselves)\b)|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
 /* she is asked to pick what to talk about */
 var LUC_THREAD=/^(?:(?:please|just|okay|ok|so|well|then|now),? )*(?:ask me (?:a |about a |about )?(?:thread|something|anything|one thing|a thing)|(?:give|pull|pick|throw) me a thread|(?:give|ask) me (?:a )?(?:question )?(?:from (?:my )?(?:record|story)))\b[^?]*\??$/;
 function lucAimedOne(x){
@@ -58562,8 +58915,10 @@ function cqValue(s){
  if(t>=0)return (t+2)*10+(w[1]?CQ_ONES.indexOf(w[1]):0);
  return CQ_ONES.indexOf(s);}
 /* a whole turn that is a number: "fifty", "make it 25 lines", "ten please" */
-var CQ_COUNT=new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?('+CQ_NUMRX+')(?:\\s+(?:lines?|patterns?|minutes?|mins?|of them|of those))?(?:\\s+(?:please|now|then))?$');
-function cqCount(t){var m=CQ_COUNT.exec(String(t||'')); return m?cqValue(m[1]):null;}
+/* half minutes too, 27 December: the sizes read 2.5 to 12.5 minutes since the release speed changed, and a
+   size CQ offers has to be one a person can say back */
+var CQ_COUNT=new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?('+CQ_NUMRX+')( and a half| point five)?(?:\\s+(?:lines?|patterns?|minutes?|mins?|of them|of those))?(?:\\s+(?:please|now|then))?$');
+function cqCount(t){var m=CQ_COUNT.exec(String(t||'')); return m?cqValue(m[1])+(m[2]?.5:0):null;}
 /* a number at the end of a request: "fear 25", "with ten patterns". A small
    spoken number with no "lines" after it stays words ("the boss one"). */
 var CQ_TAIL=new RegExp('^(.*?)(?:^|\\s+)(?:(?:with|for|at|of)\\s+)?('+CQ_NUMRX+')(\\s+(?:lines?|patterns?))?(?:\\s+(?:please|now|today))?$');
@@ -58573,6 +58928,182 @@ function cqSplitCount(rest){
  return {rest:m[1].trim(),n:cqValue(m[2])};}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{CQ_SIZES:CQ_SIZES,cqCount:cqCount,cqSplitCount:cqSplitCount});}
+/* ============================================================
+   THE PAIN MAP, 27 December. The owner: "If someone describes their pain to
+   CQ, I want CQ to add that to their pain map." This reads the words and
+   nothing else. It decides whether a turn tells of a pain in the person's
+   own body, where, on which side, and what it feels like. Nothing is kept
+   here: SeaQ asks first, and only a yes writes a spot (ui/painui.js).
+
+   NEVER A GUESS. A part that could be two places ("my back", "my leg") is
+   asked which. A part with two sides and no side said is asked which side.
+   A pain that is sharp, new or an injury is marked quiet: it goes on the map
+   and gets no story reading and no offer. No browser. hostfree.py holds it.
+   ============================================================ */
+var PAINMAP_MAX=200;
+/* [the words a person says, the Body page region, the face, has it two sides, the noun said back] */
+var PM_PARTS=[
+ ['back of (?:my |the )?neck','Back of neck','back',0,'back of your neck'],
+ ['back of (?:my |the )?head','Back of head','back',0,'back of your head'],
+ ['back of (?:my |the )?hands?','Back of hand','back',1,'back of your %s hand'],
+ ['back of (?:my |the )?knees?','Back of knee','back',1,'back of your %s knee'],
+ ['back of (?:my |the )?thighs?','Back of thigh','back',1,'back of your %s thigh'],
+ ['upper back','Upper back','back',0,'upper back'],
+ ['(?:mid|middle)(?: of (?:my |the )?)? ?back','Mid back','back',0,'mid back'],
+ ['(?:low|lower)(?: of (?:my |the )?)? ?back','Low back','back',0,'low back'],
+ ['(?:head|forehead|temples?|skull)','Head','front',0,'head'],
+ ['jaws?','Head','front',0,'jaw'],
+ ['neck','Neck','front',0,'neck'],
+ ['throat','Neck','front',0,'throat'],
+ ['shoulders?','Shoulder','front',1,'%s shoulder'],
+ ['(?:chest|ribs?|rib cage)','Chest','front',0,'chest'],
+ ['(?:stomach|belly|abdomen|gut|solar plexus)','Abdomen','front',0,'belly'],
+ ['upper arms?','Upper arm','front',1,'%s upper arm'],
+ ['(?:forearms?|wrists?)','Forearm','front',1,'%s forearm'],
+ ['(?:hands?|palms?|fingers?|thumbs?)','Palm','front',1,'%s hand'],
+ ['hips?','Hip','front',1,'%s hip'],
+ ['(?:pelvis|sacrum|tail ?bone)','Sacrum','back',0,'pelvis'],
+ ['(?:butt|buttocks?|glutes?)','Buttock','back',1,'%s butt'],
+ ['(?:traps?)','Trap','back',1,'%s trap'],
+ ['(?:hamstrings?)','Back of thigh','back',1,'back of your %s thigh'],
+ ['thighs?','Thigh','front',1,'%s thigh'],
+ ['knees?','Knee','front',1,'%s knee'],
+ ['shins?','Shin','front',1,'%s shin'],
+ ['(?:calf|calves)','Calf','back',1,'%s calf'],
+ ['ankles?','Ankle','front',1,'%s ankle'],
+ ['(?:foot|feet|toes?|arch(?:es)?)','Foot','front',1,'%s foot'],
+ ['heels?','Heel','back',1,'%s heel']];
+/* said this way the part could be two places, so which one is asked */
+var PM_VAGUE={back:'Which part of your back: upper, mid or low?',
+ leg:'Which part of your leg: thigh, knee, shin, ankle or foot?',
+ arm:'Which part of your arm: the upper arm or the forearm?'};
+var PM_VAGUE_RX={back:'back(?! of)',leg:'legs?',arm:'(?:arms?|elbows?)'};
+var PM_FEEL='tight|tightness|sharp|dull|numb|numbness|electric|heavy|stiff|sore|aching|aches|ache|burning|throbbing|tense|tingling|cramping|cramp|pinched';
+var PM_PAIN=new RegExp('\\b(?:'+PM_FEEL+'|hurts?|hurting|pain|painful|headache)\\b');
+/* said of somebody else, turned into a joke, or said to be over */
+var PM_IDIOM=/\bpain in (?:the|my) (?:neck|butt|ass|backside)\b|\bhead over heels\b|\bcold feet\b/;
+var PM_GONE=/\b(?:no longer|not|never|isn't|isnt|doesn't|doesnt|don't|dont|stopped)\b[^.]{0,24}\b(?:hurt|hurts|hurting|pain|sore|tight|ache|aching)\b|\b(?:pain|ache|tightness|soreness)\b[^.]{0,16}\b(?:gone|went away|stopped)\b/;
+var PM_QUIET=/\b(?:suddenly|today|this morning|yesterday|last night|tonight|just (?:now|started)|brand new|new pain|out of nowhere|fell|fall|fallen|twisted|sprain\w*|broke|broken|bruise\w*|injur\w*|accident|crash\w*|pulled (?:a|my)|surgery|operation|swollen|swelling|bleeding|cut)\b/;
+function pmNorm(t){return String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/[^a-z0-9'.!?;]+/g,' ').replace(/\s+/g,' ').trim();}
+/* the word a person uses for the feeling, or '' for plain pain */
+function pmFeel(c){
+ var m=new RegExp('\\b('+PM_FEEL+')\\b').exec(c); if(!m)return '';
+ var f=m[1];
+ return f==='tightness'?'tight':f==='numbness'?'numb':f==='aches'||f==='ache'?'aching':f==='cramping'||f==='cramp'?'cramping':f;}
+/* MY part, or a pain in the part. "my mom's hip" and "her knee" are not theirs */
+function pmFind(c,rx){
+ if(rx.indexOf('back of')===0)return new RegExp('\\bback of my (?:(left|right) )?'+rx.slice(rx.indexOf(')?')+2)+'\\b').exec(c)
+   ||new RegExp('\\bmy '+rx+'\\b').exec(c);
+ var mine=new RegExp('\\bmy (?:(left|right|both|whole|own|lower|upper) ){0,2}(?:side of my )?'+rx+'\\b').exec(c);
+ if(mine)return mine;
+ var side=new RegExp('\\b(?:(left|right) side of my |both of my )'+rx+'\\b').exec(c);
+ if(side)return side;
+ return new RegExp('\\b(?:hurts?|pain|ache|aching|tight(?:ness)?|sore|numb|stiff|tense|tension|heavy|burning|throbbing)(?: \\w+)? (?:in|on|at) (?:the |my )?(?:(left|right|both) )?'+rx+'\\b').exec(c)
+  ||new RegExp('\\b(?:i have|i\'ve got|i got|i feel|there is|there\'s)(?: a| an| this)?(?: (?:'+PM_FEEL+'|bad|little|weird))? (?:(left|right) )?'+rx+'\\b (?:pain|ache|tightness)').exec(c);}
+function pmSide(c,word){
+ if(/\bboth\b/.test(c)||new RegExp('\\bmy '+word+'s\\b').test(c)&&/^(?:shoulder|hip|hand|knee|shin|ankle|thigh|forearm|trap|heel)$/.test(word)||/\bmy (?:feet|calves)\b/.test(c))return 'both';
+ var m=/\b(left|right)\b(?! (?:now|after|before|away|here|there|when|since|as)\b)/.exec(c);
+ return m?m[1].charAt(0):'';}
+/* one reading off a turn, or null when it tells of no pain of theirs */
+function painRead(text){
+ var parts=pmNorm(text).split(/[.!?;]+/);
+ for(var i=0;i<parts.length;i++){
+  var c=parts[i].trim(); if(!c||!PM_PAIN.test(c)||PM_IDIOM.test(c)||PM_GONE.test(c))continue;
+  var hit=null;
+  for(var j=0;j<PM_PARTS.length&&!hit;j++){var p=PM_PARTS[j];
+   if(pmFind(c,p[0]))hit={row:j,w:p[4]};}
+  var vague='';
+  if(!hit){
+   if(/\bbackache\b/.test(c))vague='back';
+   else if(/\bheadache\b/.test(c)&&/\b(?:i|my)\b/.test(c))hit={row:8};
+   else Object.keys(PM_VAGUE_RX).forEach(function(k){if(!vague&&pmFind(c,PM_VAGUE_RX[k]))vague=k;});}
+  if(!hit&&!vague)continue;
+  var all=pmNorm(text), x={feel:pmFeel(c), said:String(text).replace(/\s+/g,' ').trim().slice(0,PAINMAP_MAX), quiet:false, vague:vague};
+  x.quiet=x.feel==='sharp'||PM_QUIET.test(all);
+  if(hit)pmSpot(x,hit.row,c);
+  else x.side=pmSide(c,'~');
+  return x;}
+ return null;}
+function pmSpot(x,row,c){
+ var p=PM_PARTS[row];
+ x.vague=''; x.row=row; x.reg=p[1]; x.face=p[2];
+ /* a midline part keeps a side only when one was said beside it */
+ var s=pmSide(c,p[4].replace(/.*%s /,''));
+ x.side=s||x.side||'';
+ if(!p[3]&&x.side==='both')x.side='';
+ return x;}
+/* what is still to ask: 'part', 'side' or '' when it can be offered */
+function painNeed(x){return x.vague?'part':(PM_PARTS[x.row][3]&&!x.side)?'side':'';}
+/* "your left hip", as a person would say it back */
+function painName(x){
+ var p=PM_PARTS[x.row], side=x.side==='l'?'left':x.side==='r'?'right':'', nm=p[4];
+ if(p[3]){
+  if(x.side==='both')nm=nm.replace('%s ','').replace(/(hand|knee|thigh|shoulder|forearm|hip|trap|heel|shin|ankle|upper arm)$/,'$1s').replace(/foot$/,'feet').replace(/calf$/,'calves').replace(/butt$/,'butt');
+  else nm=nm.replace('%s',side);}
+ else if(side)return 'the '+side+' side of your '+nm;
+ nm=nm.replace(/\s+/g,' ').trim();
+ return /^back of/.test(nm)?'the '+nm:'your '+nm;}
+function painAskLine(x){
+ var n=painNeed(x);
+ if(n==='part')return PM_VAGUE[x.vague];
+ if(n==='side')return 'Is it your left or right '+PM_PARTS[x.row][4].replace(/.*%s /,'')+'?';
+ return 'Add '+painName(x)+' to your pain map?';}
+/* the answer to the one question, or null when the words are not an answer */
+function painAnswer(x,text){
+ var t=pmNorm(text).replace(/[.!?;]/g,'').trim(); if(!t||t.split(' ').length>8)return null;
+ var y=Object.assign({},x), n=painNeed(x);
+ if(n==='side'){
+  var m=/^(?:it is |it's |its )?(?:my |the )?(left|right|both)(?: one| side| of them)?$/.exec(t)||/^(?:my |the )?(both)\b/.exec(t)||/^(?:my )(left|right)\b/.exec(t);
+  if(!m)return null; y.side=m[1]==='both'?'both':m[1].charAt(0); return y;}
+ if(n==='part'){
+  var lead=x.vague==='back'?/^(?:it is |it's |its )?(?:my |the )?(upper|mid|middle|low|lower)(?: back| one| part)?$/.exec(t):null;
+  var said=lead?(lead[1]+' back'):t.replace(/^(?:it is |it's |its )?(?:my |the )?(?:(left|right) )?/,'');
+  for(var j=0;j<PM_PARTS.length;j++)if(new RegExp('^'+PM_PARTS[j][0]+'$').test(said)){
+   var s=/\b(left|right)\b/.exec(t); if(s)y.side=s[1].charAt(0);
+   return pmSpot(y,j,t);}
+  return null;}
+ return null;}
+/* a spot as the record keeps it, on a yes */
+function painSpot(x,now){
+ var at=new Date(now||Date.now());
+ var o={id:'pm'+at.getTime().toString(36)+Math.random().toString(36).slice(2,6), t:at.toISOString(), reg:x.reg, face:x.face, side:x.side, nm:painName(x), feel:x.feel, said:x.said};
+ if(x.quiet)o.quiet=true;
+ return o;}
+/* the boundary's test for one kept spot */
+function painSpotOk(r){
+ return !!r&&typeof r==='object'&&typeof r.id==='string'&&r.id.length<=40&&typeof r.t==='string'&&!isNaN(Date.parse(r.t))
+  &&PM_PARTS.some(function(p){return p[1]===r.reg;})&&(r.face==='front'||r.face==='back')&&['','l','r','both'].indexOf(r.side)>=0
+  &&typeof r.nm==='string'&&r.nm.length<=80&&typeof r.feel==='string'&&r.feel.length<=20&&typeof r.said==='string'&&r.said.length<=PAINMAP_MAX
+  &&(r.quiet===undefined||r.quiet===true);}
+/* the spots gathered by place, newest told first: a place is a region and a side */
+function painPlaces(list){
+ var by={}, out=[];
+ (list||[]).forEach(function(r){var k=r.face+':'+r.reg+':'+r.side;
+  if(!by[k]){by[k]={key:k, reg:r.reg, face:r.face, side:r.side, nm:r.nm, rows:[]}; out.push(by[k]);}
+  by[k].rows.push(r);});
+ out.forEach(function(p){p.rows.sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);}); p.last=p.rows[0]; p.quiet=!!p.last.quiet;});
+ return out.sort(function(a,b){return Date.parse(b.last.t)-Date.parse(a.last.t);});}
+/* WHAT EACH OKAYED PART IS ABOUT, in the words a talk would use (PARTCHECK).
+   A part with no reading is not here and is never offered on. */
+var PM_ABOUT={
+ 'Head':/\b(?:overthink\w*|over thinking|worr(?:y|ied|ying)|on edge|on watch|on guard|should have said|not saying)\b/,
+ 'Neck':/\b(?:decid\w*|decision|choice|choose|choosing|which way|torn between)\b/,
+ 'Shoulder':/\b(?:confidence|confident|courage|brave|bravery|helpless|proud)\b/,
+ 'Chest':/\b(?:bracing|brace myself|brave|bravery|have to face|dreading)\b/,
+ 'Abdomen':/\b(?:disrespect\w*|respect|self worth|self esteem|not good enough|my power|angry|anger)\b/,
+ 'Palm':/\b(?:compliment|praise|accept (?:it|help)|ask for help|receiv\w*|deserv\w*|worthy)\b/,
+ 'Hip':/\b(?:stuck|move on|moving on|move forward|spinning|going in circles)\b/,
+ 'Sacrum':/\b(?:what i want|never get|express myself|say how i feel|say what i feel)\b/,
+ 'Mid back':/\b(?:failed|failure|failing)\b/,
+ 'Foot':/\b(?:direction|next step|holding me back|stopping me|putting (?:it|this) off|waiting on me)\b/};
+['Thigh','Knee','Shin','Ankle','Calf','Heel','Back of thigh','Back of knee'].forEach(function(k){PM_ABOUT[k]=PM_ABOUT.Foot;});
+PM_ABOUT['Back of head']=PM_ABOUT.Head; PM_ABOUT['Back of hand']=PM_ABOUT.Palm;
+/* the newest kept place whose reading the words touch, or null. A quiet place is never read */
+function painTouch(text,list){
+ var t=pmNorm(text); if(!t)return null;
+ return painPlaces(list).filter(function(p){return !p.quiet&&PM_ABOUT[p.reg]&&PM_ABOUT[p.reg].test(t);})[0]||null;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painRead:painRead, painNeed:painNeed, painName:painName,
+ painAskLine:painAskLine, painAnswer:painAnswer, painSpot:painSpot, painSpotOk:painSpotOk, painPlaces:painPlaces, painTouch:painTouch});
 /* ============================================================
    THE HUB'S EARS, 22 December. The owner's vision, his words: "If I never
    went to any other screen, I could run a release from here, a quick
@@ -58630,6 +59161,7 @@ var HUB_SURFACE={body:'body','body map':'body',field:'field',compass:'compass',r
  imprint:'imprints',imprints:'imprints',masks:'masks'};
 function hubNorm(text){
  var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'")
+  .replace(/(\d)[.,]5\b/g,'$1 and a half')
   .replace(/\b(what|how|who|where|that|there|it|let)'s\b/g,function(m,w){return w==='let'?'let us':w+' is';})
   .replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
  var again=true;
@@ -60646,6 +61178,43 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{thr
  threadQuestInput:threadQuestInput, threadQuestPlan:threadQuestPlan, threadQuestMay:threadQuestMay, threadQuestYes:threadQuestYes,
  threadQuestNo:threadQuestNo, threadQuestCard:threadQuestCard, threadQuestReword:threadQuestReword, threadQuestReleased:threadQuestReleased,
  threadQuestHas:threadQuestHas, TQ_STEPS:TQ_STEPS});
+/* ============================================================
+   THE ACT FOR A PATTERN. One door onto engine/data/acts.js, so every surface
+   asks the same question the same way. Each answer is {t, src}: the act and
+   the table path it was read from, or null where nothing is named. A pattern
+   the engine composes (a pair of saboteurs, two hyper complexes) has no row of
+   its own and takes its heaviest part's; one driven past where it helps takes
+   its overshoot family's. No browser.
+   ============================================================ */
+function actRow(t,src){return t?{t:t,src:src}:null;}
+function actOfAddr(n){var r=n&&ACT_ADDR[n.i]; return r?actRow(r.act,'ACT_ADDR.'+n.i+'.act'):null;}
+function actOfChild(nm){return actRow(ACT_CHILD[nm],'ACT_CHILD.'+nm);}
+function actOfMask(nm){return actRow(ACT_MASK[nm],'ACT_MASK.'+nm);}
+/* a named step on the way down already carries his way back, a plain act */
+function actBack(nm,kind){
+ var d=DESCENT.filter(function(x){return x.nm===nm&&x.kind===kind;})[0];
+ return d&&d.say?actRow(d.say.back,'DESCENT.'+nm+'.say.back'):null;}
+function actOfSab(nm){
+ var k=KB_KEY(nm);
+ if(ACT_KEPT.indexOf(k)>=0&&SABDEF[k])return actRow(SABDEF[k].i,'SABDEF.'+k+'.i');
+ return actRow(ACT_SAB[k],'ACT_SAB.'+k);}
+function actOfHyper(nm){return actBack(nm,'hyper complex')||actRow(ACT_HYPER[nm],'ACT_HYPER.'+nm);}
+/* o is a pattern off compute(), or {kind, nm} from a list */
+function actOfPattern(o){
+ if(!o||!o.nm)return null;
+ var nm=String(o.nm).replace(/ overshot$/,'');
+ if(o.kind==='sup'&&o.named)return actBack(o.named,'super complex');
+ if(o.over&&o.hcx&&ACT_HYPER[o.hcx])return actOfHyper(o.hcx);
+ var own=o.kind==='sab'?actOfSab(nm)
+  :o.kind==='cx'?actRow(ACT_CX[KB_KEY(nm)],'ACT_CX.'+KB_KEY(nm))||actBack(nm,'complex')
+  :o.kind==='hy'?actOfHyper(nm)
+  :actBack(nm,'super complex');
+ if(own)return own;
+ var top=(o.parts||[]).slice().sort(function(a,b){return (b.w||0)-(a.w||0);})[0];
+ return top?actOfPattern(top):null;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{ACT_ADDR:ACT_ADDR, ACT_CHILD:ACT_CHILD, ACT_SAB:ACT_SAB, ACT_CX:ACT_CX,
+ ACT_HYPER:ACT_HYPER, ACT_MASK:ACT_MASK, ACT_KEPT:ACT_KEPT, actOfAddr:actOfAddr, actOfChild:actOfChild,
+ actOfMask:actOfMask, actOfSab:actOfSab, actOfHyper:actOfHyper, actOfPattern:actOfPattern});
 /* ============================================================
    THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
    ocean of questions. So the threads is really about plucking on something

@@ -1195,7 +1195,8 @@ function relMark(kind,side,truth){
  var snd=relToneOn()&&typeof tone==='function';
  if(kind==='turn'){ if(snd)earTurn(side,truth); if(relBuzzOn())buzz([12]); }
  else if(kind==='cross'){ if(snd)earCross(); if(relBuzzOn())buzz([30,60,30]); }
- else if(kind==='close'){ if(snd)earClose(); if(relBuzzOn())buzz([90]); }
+ /* the finished run's sound is sfxRunEnd's (ui/sound.js); this is its body half */
+ else if(kind==='close'){ if(relBuzzOn())buzz([90]); }
  else if(kind==='halt'){ if(snd)earHalt(); if(relBuzzOn())buzz([20,40,20]); }}
 function relBoundary(){
  if(RUN.phase!=='run'||RUN.pass!==0)return;
@@ -2766,7 +2767,7 @@ function relCoolDown(){
     room argument lets it through the release's own hold. */
  /* a run settled at boot (relResume) is not heard ending: nobody pressed
     anything, and relResume says what was kept in its own words */
- if(!RUN.resumed&&typeof sfxRunEnd==='function')sfxRunEnd(RUN.halted,relToneOn());
+ if(!RUN.resumed&&typeof sfxRunEnd==='function')sfxRunEnd(RUN.halted);
  if(!RUN.resumed&&RUN.saved&&RUN.halted&&reach<planN&&typeof status==='function')
   status(RUN.rerun?'Rerun ended early. A rerun costs nothing.'
    :'Release ended early. You were charged only for the lines you reached.');

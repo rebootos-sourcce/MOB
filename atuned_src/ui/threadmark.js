@@ -17,6 +17,18 @@
    hello, his 24 December ruling: nothing is brought up without the press.
    ============================================================ */
 var THRM_SAY='A story thread is waiting. Press to open it.';
+/* one soft tone when a thread is newly there, beside the line (sfx 'thread').
+   The first look at a person is silent: that thread is not news. Never after
+   a turn that was a loss or a hurt. */
+var THRM_HEARD={pid:null, id:''};
+function thrMarkTone(row){
+ var pid=typeof CURP!=='undefined'&&CURP?CURP.id:null, id=row?String(row.id||row.p):'';
+ if(THRM_HEARD.pid!==pid){THRM_HEARD={pid:pid, id:id}; return false;}
+ if(!row||THRM_HEARD.id===id)return false;
+ THRM_HEARD.id=id;
+ var said=typeof srcLatestUserTurn==='function'?srcLatestUserTurn():null;
+ if(said&&(cqcHurts(said.t)||cqgSore(said.t)))return false;
+ return sfx('thread')==='thread';}
 function thrMarkRow(){
  if(typeof CURP==='undefined'||!CURP||showOnly()||(typeof avOwn==='function'&&!avOwn()))return null;
  if((typeof stSafe==='function'&&stSafe())||hubBusy())return null;
@@ -24,8 +36,9 @@ function thrMarkRow(){
  return o&&o.row;}
 function thrMarkPaint(){
  if(typeof document==='undefined')return;
- var on=!!thrMarkRow();
- document.querySelectorAll('.sum-hello').forEach(function(b){
+ var row=thrMarkRow(), on=!!row, doors=document.querySelectorAll('.sum-hello');
+ if(doors.length)thrMarkTone(row);
+ doors.forEach(function(b){
   var m=b.querySelector('svg.thrm');
   if(!on){
    if(!b.hasAttribute('data-thread'))return;

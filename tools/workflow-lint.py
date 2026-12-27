@@ -236,6 +236,8 @@ BROWSER = {
     'bodydial': ('node tests/bodydial.js', 20),
 # what to check at a body part, the owner's okayed readings, 27 December (tests/partcheck.js). Report only until three green runs.
     'partcheck': ('node tests/partcheck.js', 20),
+# the pain map from the talk, 27 December (tests/painmap.js). Report only until three green runs.
+    'painmap': ('node tests/painmap.js', 20),
     'cheer': ('node tests/cheer.js', 20),
     'cqface': ('node tests/cqface.js', 20),
     'lawsee': ('node tests/lawsee.js', 20),
@@ -427,6 +429,7 @@ BROWSER = {
     'hubday': ('node tests/hubday.js', 20),
     'achclose': ('node tests/achclose.js', 20),
     'soundroute': ('node tests/soundroute.js', 20),
+    'seaqreact': ('node tests/seaqreact.js', 20),
     'earcon': ('node tests/earcon.js', 20),
     'discovermerge': ('node tests/discovermerge.js', 20),
     'morning': ('node tests/morning.js', 20),

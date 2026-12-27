@@ -5930,7 +5930,11 @@ function srcModelLand(ticket,mt,r){
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
    row.tq=row.q; var nl=/chore done/.test(held)?CQ_CHORE_LINE:srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
-   if(srcHanging(row.q,ticket.user.t)){var sl=srcStandIn(row); if(sl){row.q=sl; row.mq=sl;}}}}
+   if(srcHanging(row.q,ticket.user.t)){var sl=srcStandIn(row); if(sl){row.q=sl; row.mq=sl;}}
+   /* the stand in still names a few words they gave her: "Being eaten. What happened?" */
+   var few=String(ticket.user.t).trim().replace(/[.!]+$/,'');
+   if(!stSafe()&&few.split(/\s+/).length<=4&&!/\?|^(?:i|i'm|i\u2019m|my|you|we|he|she|they|it|yes|yeah|no|nope|nah|okay|ok|not|nothing|maybe|sure|so|and|but|what|why|how)\b/i.test(few)&&!lucRead(ticket.user.t,fctx.prev).act&&!cqNames(row.q,ticket.user.t)){
+    var nq=few.charAt(0).toUpperCase()+few.slice(1)+'. '+row.q; if(srcLineOk(nq,fctx)||srcNaming(few+'.',ticket.user.t)){row.q=nq; row.mq=nq;}}}}
  if(current)srcBeatLand(row);
  if(!current)return;
  if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:kept,want:want,ctx:fctx,cuts:cuts,held:held});
@@ -10742,7 +10746,8 @@ function stSrcSpeak(line,o){
    var begun=false, begin=function(){ if(begun)return; begun=true; clearTimeout(nodT);
     ['ended','pause','error'].forEach(function(k){nodEl.removeEventListener(k,begin);});
     if(SRC_VOICE.el===a&&seq===SRC_VOICE.seq)start(); };
-   var nodT=setTimeout(begin,SRC_NOD_WAIT_MS);
+   /* a chuckle or a hmm (ui/srcreact.js) is let finish: it is about a second, and talked over it is noise */
+   var nodT=setTimeout(begin,SRC_NOD.react?1500:SRC_NOD_WAIT_MS);
    ['ended','pause','error'].forEach(function(k){nodEl.addEventListener(k,begin);});
   } else start();
   function start(){

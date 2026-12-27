@@ -101,6 +101,7 @@ function srcNodMount(v,c){
    that carries sound is kept. */
 function srcNodWarm(){
  var v=srcNodVoice();
+ if(typeof srcReactWarm==='function')srcReactWarm();
  if(SRC_NOD.voice===v&&SRC_NOD.clips&&SRC_NOD.clips.some(Boolean))return;
  var held=srcNodRead(v); if(held){srcNodMount(v,held);return;}
  if(SRC_NOD.loading||typeof authVoice!=='function'||srcVoiceWhyNot())return;
@@ -207,11 +208,14 @@ function srcNodPick(){
 /* the turn just made turned quiet, or became a safety turn: the nod that
    went out ahead of it (speed, 19 December) stops */
 function srcNodAfter(played){
+ if(typeof srcReactHush==='function'&&(SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED||stSafe())){clearTimeout(SRC_REACT.wait); srcReactHush(); if(SRC_NOD.react)srcNodStop();}
  if(played&&(SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED||stSafe()))srcNodStop();}
 /* AND IT WAITS OUT THE PAUSE LIKE EVERY OTHER SOUND CQ MAKES, 25 December: it
    played 846 ms after the last word of a long telling. Words or a sound that
    come first end the wait, and nothing is said. */
 function srcNodSay(v,timing){
+ clearTimeout(SRC_NOD.wait);
+ if(typeof srcReactTurn==='function'&&srcReactTurn(v))return true;
  var why=srcNodWhyNot(v), said=ST_SAID_AT, ms=cqPauseMs(v)-(said?performance.now()-said:0);
  if(why||ms<=0)return srcNodPlay(v,timing);
  clearTimeout(SRC_NOD.wait);
@@ -229,7 +233,7 @@ function srcNodPlay(v,timing){
  if(!why&&!srcLineOk(line,srcTalkCtx()))why='held';
  if(why){SRC_NOD.why[why]=(SRC_NOD.why[why]||0)+1;return false;}
  var clip=SRC_NOD.clips[k], a=clip.a;
- SRC_NOD.last=k; SRC_NOD.said=line; SRC_NOD.at=performance.now(); SRC_NOD.endAt=0; SRC_NOD.el=a;
+ SRC_NOD.last=k; SRC_NOD.react=false; SRC_NOD.said=line; SRC_NOD.at=performance.now(); SRC_NOD.endAt=0; SRC_NOD.el=a;
  SRC_NOD.log.push(line); if(SRC_NOD.log.length>40)SRC_NOD.log.shift();
  SRC_NOD.why.played=(SRC_NOD.why.played||0)+1; if(typeof talkLog==='function')talkLog('nod',{v:line});
  a.onended=function(){if(SRC_NOD.el===a){SRC_NOD.el=null;SRC_NOD.endAt=performance.now();}

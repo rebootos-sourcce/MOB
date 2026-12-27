@@ -112,7 +112,7 @@ async function soundGate(browser,FILE,ok,booted){
   function judge(x,m){var bad=[];
    if(!(x.ceil<=SFX_CEIL))bad.push('ceiling '+x.ceil+' over SFX_CEIL');
    /* one row may run past it, the secret panel's chime, and only that far */
-   if(!(x.max<=(x.long&&x.k==='secret'?1350:x.long&&x.panel?3300:SFX_MAX_MS)))bad.push('cap '+x.max+' over SFX_MAX_MS');
+   if(!(x.max<=(x.long&&x.k==='secret'?1350:x.long&&x.panel?3300:x.long&&x.harm?3200:SFX_MAX_MS)))bad.push('cap '+x.max+' over SFX_MAX_MS');
    if(!(sfxLen(x)<=x.max))bad.push('declared '+sfxLen(x)+' over cap '+x.max);
    if(!(m.peak<=x.ceil))bad.push('peak '+m.peak.toFixed(4)+' over its ceiling '+x.ceil);
    if(!(m.ms<=x.max))bad.push('rang '+m.ms.toFixed(0)+' ms over its cap '+x.max);
@@ -154,7 +154,9 @@ async function soundGate(browser,FILE,ok,booted){
    chime, which he settled on 26 December: it answers no press and marks no
    act, so it is not one of the family a person learns, and it is counted out
    by name. Any other new row still meets the bound. */
-var FIT=T.n-T.rows.filter(function(r){return r.k==='secret'||/^un(gold|green)$/.test(r.k);}).length;
+/* 27 December, the owner's "Let's do it": thread, think, weigh and home are the
+   long harmonic sounds, counted out by name as the chime is */
+var FIT=T.n-T.rows.filter(function(r){return r.k==='secret'||/^(?:un(?:gold|green)|thread|think|weigh|home)$/.test(r.k);}).length;
 ok(FIT>=2&&FIT<=10,'between two and ten fittings, the size of a family a person can learn, got '+FIT);
  console.log('  name     peak    dBFS   rms dBFS  length  cap   <150Hz  >4kHz  centroid');
  T.rows.forEach(r=>{
@@ -598,14 +600,15 @@ ok(FIT>=2&&FIT<=10,'between two and ten fittings, the size of a family a person 
  if(rs.go){
   /* THE ROOM LETS TWO THROUGH, since 2 October: begin on the press that starts
      the run and done where it closes, the two boundaries the owner asked to
-     hear. Everything else a probe fires inside the run, a keep, an undo, a
+     hear. CHANGED 27 December, owner: the close is coming home, in place of done.
+     Everything else a probe fires inside the run, a keep, an undo, a
      mark, a time and a refusal at every phase, is still held, so the rule
      the gate was written for holds in the same words: nothing but the two
      boundaries, one each. */
   ok(new Set(rs.probes.map(p=>p.ph)).size===4&&rs.probes.every(p=>p.r===false&&p.atm.every(v=>v===false))&&rs.played===2
-   &&rs.keys.indexOf('begin')>=0&&rs.keys.some(k=>k==='done'||k==='mark')&&rs.keys.length===2&&!rs.bed,
+   &&rs.keys.indexOf('begin')>=0&&rs.keys.some(k=>k==='home'||k==='mark')&&rs.keys.length===2&&!rs.bed,
    'a release run with voice and tone off, the fittings switched on, and a fitting and a refusal fired at '
-   +rs.probes.length+' steps of it, sounds only its own two boundaries, begin and done: '+rs.made+' nodes, '
+   +rs.probes.length+' steps of it, sounds only its own two boundaries, begin and coming home: '+rs.made+' nodes, '
    +rs.played+' played, '+rs.keys.join('+')+', phases '
    +[...new Set(rs.probes.map(p=>p.ph))].join(' ')+', in '+rs.ms+' ms');
   ok(rs.after==='done','and once the run has closed, and a press, the interface sounds again, '+rs.after);
@@ -938,7 +941,7 @@ async function atmGate(browser,FILE,ok,booted){
   var M=window.__M, seats=['Root','Sacral','Solar','Heart','Throat','3rd Eye','Crown'], scale=seats.map(function(s){return seatHz(s);});
   function judge(x,m,db){var bad=[];
    /* one row may run past it, the secret panel's chime, and only that far */
-   if(!(x.max<=(x.long&&x.k==='secret'?1350:x.long&&x.panel?3300:SFX_MAX_MS)))bad.push('cap '+x.max+' over SFX_MAX_MS');
+   if(!(x.max<=(x.long&&x.k==='secret'?1350:x.long&&x.panel?3300:x.long&&x.harm?3200:SFX_MAX_MS)))bad.push('cap '+x.max+' over SFX_MAX_MS');
    if(!(sfxLen(x)<=x.max))bad.push('declared '+sfxLen(x)+' over cap '+x.max);
    if(!(m.ms<=x.max))bad.push('rang '+m.ms.toFixed(0)+' ms over its cap '+x.max);
    if(!(m.db<=db+1.5))bad.push('peak '+m.db.toFixed(1)+' over its level '+db);
@@ -1465,7 +1468,8 @@ async function atmGate(browser,FILE,ok,booted){
   await pg.waitForFunction(()=>RUN.phase==='done'&&RUN.cool>=COOLING.length,null,{timeout:60000}).catch(()=>{});
   await pg.evaluate(()=>relClose()); }
  ok(runGo&&inRun&&inRun.ph==='run'&&inRun.why==='release'&&inRun.atm===0,'inside a release, a real hover and a real press on a control sound nothing, '+JSON.stringify(inRun));
- await pg.waitForTimeout(800);
+ /* 3600, was 800, 27 December: an award the run earned is heard after coming home has rung */
+ await pg.waitForTimeout(3600);
 
  /* ---------- the switch itself ---------- */
  await pg.evaluate(()=>{ loadP(0); CURP.ui.sfxoff=false; CURP.ui.quiet=false; setTab(TAB.SETTINGS); if(typeof ACC_OPEN!=='undefined')ACC_OPEN='display'; renderAccount(); });
