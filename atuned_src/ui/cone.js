@@ -89,7 +89,7 @@ function coneZoomAt(ns,px,py){
  var ax=px-W/2, ay=py-H/2, k=ns/CONE.zT;
  CONE.zxT=ax-(ax-CONE.zxT)*k; CONE.zyT=ay-(ay-CONE.zyT)*k; CONE.zT=ns;
  coneZClamp(W,H);
- if(REDUCED){CONE.z=CONE.zT; CONE.zx=CONE.zxT; CONE.zy=CONE.zyT;}
+ if(rbStill()){CONE.z=CONE.zT; CONE.zx=CONE.zxT; CONE.zy=CONE.zyT;}
  coneZoomPaint();}
 /* a pointer lifted. True when it ended a pinch, so the lift is not also read
    as a press on whatever node is under the last finger. */
@@ -113,7 +113,7 @@ addEventListener('keydown',function(e){
  else if(k==='-'||k==='_')coneZoomBy(1/1.25);});
 function coneZoomBy(k){var wh=coneWH(); coneZoomAt(CONE.zT*k,wh[0]/2,wh[1]/2);}
 function coneReframe(){CONE.zT=1; CONE.zxT=0; CONE.zyT=0;
- if(REDUCED){CONE.z=1; CONE.zx=0; CONE.zy=0;}
+ if(rbStill()){CONE.z=1; CONE.zx=0; CONE.zy=0;}
  coneZoomPaint();}
 /* the ease, a fifth of the remaining distance a frame: about the Field's
    quick settle, and it lands exactly once it is too close to see */
@@ -277,16 +277,16 @@ function coneMirSync(r){
   if(!o)o=arr[i]={x:v,v:0,last:v,dir:0,ph:0};
   /* direction is kept until the value changes again, as the Field keeps it */
   if(Math.abs(v-o.last)>1e-4){o.dir=v>o.last?1:-1; o.last=v;}
-  o.tgt=v; if(REDUCED)o.x=v;};
+  o.tgt=v; if(rbStill())o.x=v;};
  MIRROR.forEach(function(m,i){set(M.ax,i,coneMirPos(m));});
  BANDS.forEach(function(b,i){set(M.seat,i,coneSeatLaw(b));});
- M.cq.tgt=cq; if(REDUCED)M.cq.x=cq;
+ M.cq.tgt=cq; if(rbStill())M.cq.x=cq;
  /* whether anything has been read, so the panels print a dash and not a
     figure the person never earned, as the Field's circles do */
  M.un=!!r.unread;
  return M;}
 function coneMirStep(dt){
- var M=CONE.mir; if(!M||REDUCED)return;
+ var M=CONE.mir; if(!M||rbStill())return;
  var sp=function(o){if(o.tgt===undefined)return;
   for(var s=0;s<2;s++){var a=CONE_SPK*(o.tgt-o.x)-CONE_SPC*o.v; o.v+=a*dt/2; o.x+=o.v*dt/2;}};
  M.ax.forEach(sp); M.seat.forEach(sp); sp(M.cq);
@@ -371,7 +371,7 @@ function conePlan(){
  [[40,.20],[60,.12]].forEach(function(q){g.beginPath(); g.arc(cx,cy,rad(q[0]),0,TAU);
   g.strokeStyle=rgba(ink,q[1]); g.lineWidth=1; g.stroke();});
  for(var si=0;si<18;si++){
-  var ph=si*2.399963, spd=0.20+((si*37)%11)/38, sw=REDUCED?0:Math.sin(CONE.t*spd+ph);
+  var ph=si*2.399963, spd=0.20+((si*37)%11)/38, sw=rbStill()?0:Math.sin(CONE.t*spd+ph);
   var sa=ang(ph/TAU+CONE.t*.004), sr=rad(50+sw*9.2);
   g.beginPath(); g.arc(cx+Math.cos(sa)*sr,cy+Math.sin(sa)*sr,1.9*sk,0,TAU);
   g.fillStyle=rgba(ink,.30+sw*.12); g.fill();}
@@ -398,8 +398,8 @@ function conePlan(){
      points of a hundred, and closer together where the gap is larger */
   SE.forEach(function(q,i){var o=q.o, dev=o.x-ref, s=clamp(Math.abs(dev)/20,0,1);
    if(s<.03)return;
-   var sg=dev>=0?1:-1, f=REDUCED?.5:(o.ph-Math.floor(o.ph)), gap=(10-6*s)*sk;
-   var br=REDUCED?1:0.82+0.18*Math.sin(TAU*CONE.t/4.2-i*0.12);
+   var sg=dev>=0?1:-1, f=rbStill()?.5:(o.ph-Math.floor(o.ph)), gap=(10-6*s)*sk;
+   var br=rbStill()?1:0.82+0.18*Math.sin(TAU*CONE.t/4.2-i*0.12);
    var s0=SC.sec[q.b], t0=s0.t0+.01, t1=s0.t1-.01;
    for(var k=0;k<5;k++){
     var pos=k+f, al=Math.pow(s,1.3)*Math.sin(Math.PI*pos/5)*.9*br; if(al<.02)continue;
@@ -719,17 +719,17 @@ function coneRegisters(){
  var key=(CURP.id||CURP.nm||'')+'|'+S.who, fresh=key!==RGS.who; RGS.who=key;
  var sp=[0,0,0,0,0,0,0], sn=[0,0,0,0,0,0,0], ad=RGS.ad;
  for(i=0;i<ad.length;i++){var a=ad[i], pt=leverPull(a.n.sq||0);
-  if(fresh||REDUCED)a.p=pt; else a.p+=(pt-a.p)*.08;
+  if(fresh||rbStill())a.p=pt; else a.p+=(pt-a.p)*.08;
   if(a.pb<0||Math.abs(a.p-a.pb)>.004)rgsDirs(a);
   sp[a.si]+=a.p; sn[a.si]++;}
  /* each shell's radius this frame: its tone's breath, as deep as it is clear */
  var Rt=RGS.R.map(function(R,s){
-  if(REDUCED||!sn[s])return R;
+  if(rbStill()||!sn[s])return R;
   return R*(1+.03*(1-sp[s]/sn[s])*Math.sin(TAU*CONE.t/RGS.T[s]));});
  Rt.push(1);
  /* the cut faces the viewer where the view opened, and sways about it */
  if(RGS.s0===null)RGS.s0=CONE.spin;
- var yaw=CONE.spin-RGS.s0+(REDUCED?0:.45*Math.sin(CONE.t*.21)), pit=CONE.nt;
+ var yaw=CONE.spin-RGS.s0+(rbStill()?0:.45*Math.sin(CONE.t*.21)), pit=CONE.nt;
  var cy_=Math.cos(yaw), sy_=Math.sin(yaw), cp=Math.cos(pit), spn=Math.sin(pit);
  var scB=G.sc*dpr, cxB=G.cx*dpr, cyB=G.cy*dpr;
  RGS.cam={cy:cy_,sy:sy_,cp:cp,sp:spn,sc:G.sc,cx:G.cx,cyy:G.cy,Rt:Rt};
@@ -756,10 +756,10 @@ function coneRegisters(){
   VA.push(RGS.on[q]?(hs<0?1:(hs===q?1.35:.35))*(1+.3*sf):0);}
  LC.push(rgsSat(hot,RGS_SAT)); DC.push(LC[7]); VA.push(1);
  var sonAddr=-1,sonA=0;
- if(!REDUCED&&SONIFY_VISUAL&&SONIFY_VISUAL.key.indexOf('address:')===0){
+ if(!rbStill()&&SONIFY_VISUAL&&SONIFY_VISUAL.key.indexOf('address:')===0){
   sonA=sonifyPulse(SONIFY_VISUAL.key);if(sonA>0)sonAddr=ad.findIndex(function(a){return 'address:'+a.n.i===SONIFY_VISUAL.key;});}
- var br=REDUCED?1:.86+.14*Math.sin(TAU*CONE.t/4.2);
- var nCore=Math.round((RGS.n-RGS.tot)*CQ*CQ), tf=REDUCED?0:CONE.t/3.6;
+ var br=rbStill()?1:.86+.14*Math.sin(TAU*CONE.t/4.2);
+ var nCore=Math.round((RGS.n-RGS.tot)*CQ*CQ), tf=rbStill()?0:CONE.t/3.6;
  /* PROJECT, and bucket by depth for the back to front pass: a counting
     sort into RGS_BIN buckets, linear in the points and no garbage */
  var n=RGS.n, X=RGS.X, Y=RGS.Y, Z=RGS.Z, K=RGS.K, BN=RGS.bin, CN=RGS.cnt;
@@ -959,7 +959,7 @@ function coneSonReading(h){
  return h&&h.m&&h.path==null?sonifyBand(h.m.seat,sonifyMode()):null;
 }
 function coneSonPaint(){
- if(!SONIFY_VISUAL||REDUCED||!CONE.g||!CONE.hits.length)return;
+ if(!SONIFY_VISUAL||rbStill()||!CONE.g||!CONE.hits.length)return;
  var now=performance.now();if(SONIFY_VISUAL.key.indexOf('chakra:')!==0||now>=SONIFY_VISUAL.start+SONIFY_VISUAL.duration)return;
  var g=CONE.g;g.save();g.setTransform(CONE.dpr,0,0,CONE.dpr,0,0);
  CONE.hits.forEach(function(h){if(!h.m||h.path!=null)return;
@@ -1010,21 +1010,22 @@ function coneLayout(){
 function coneTick(){
  if(!CONE.open)return;
  atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
- /* EASED, NEVER SNAPPED. Ruled. Twelve per cent of the remaining distance a
-    frame settles inside about a third of a second, which is quick, and it
-    arrives rather than stopping. The target is released once it is close
-    enough to see, and the idle drift takes over again. */
+ /* EASED, NEVER SNAPPED. Ruled. On the same spring as the Field's beads
+    (mvSpring, ui/wheel.js): it starts from rest, arrives in about 420ms by
+    time and not by frame, and lets go of the target once it is close enough
+    to see, when the idle drift takes over again. */
  /* THE REGISTERS DO NOT TURN TO AN AXIS. A shell is a whole seat, so there
     is no meridian to bring round, and a name in the rail lights its seat's
     shell instead (coneRegisters). No idle drift either: the figure sways
     about its cut in its own draw, and a drift would carry the cut away. */
  var shl=CONE.shells&&!CONE.top;
  if(shl)CONE.spinTo=null;
+ if(CONE.spinTo===null||CONE.drag)CONE.spinV=0;
+ var tn=performance.now(), tdt=Math.min(.1,(tn-(CONE.spinT||tn-16))/1000); CONE.spinT=tn;
  if(CONE.spinTo!==null&&!CONE.drag){
-  var gap=CONE.spinTo-CONE.spin;
-  if(Math.abs(gap)<0.004){CONE.spin=CONE.spinTo; CONE.spinTo=null;}
-  else CONE.spin+=gap*0.12;}
- else if(!REDUCED&&!CONE.drag&&!shl)CONE.spin+=0.0022;
+  var s=mvSpring(CONE.spin,CONE.spinV||0,CONE.spinTo,tdt); CONE.spin=s[0]; CONE.spinV=s[1];
+  if(rbStill()||(Math.abs(CONE.spinTo-CONE.spin)<0.004&&Math.abs(CONE.spinV)<0.05)){CONE.spin=CONE.spinTo; CONE.spinTo=null; CONE.spinV=0;}}
+ else if(!rbStill()&&!CONE.drag&&!shl)CONE.spin+=0.0022;
  /* from above nothing turns to the front, so the lit row is the axis a
     pointer is on, or none. Lighting the row the idle spin reached would
     walk the rail round on its own with nothing on the figure moving. The
@@ -1032,7 +1033,7 @@ function coneTick(){
  if(!CONE.climb)CONE.front=CONE.hov;
  /* the figure had a spin and no clock. Anything that has to breathe rather
     than turn needs its own time, and the band of souls at the median does. */
- if(!REDUCED)CONE.t+=1/60;
+ if(!rbStill())CONE.t+=1/60;
  coneMirStep(1/60);
  if(!CONE.drag&&!CONE.pinch)coneZoomStep();
  if(!CONE.climb)coneDraw();

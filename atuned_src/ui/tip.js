@@ -412,10 +412,18 @@ var TIP=(function(){
   atuResize(function(){sheet(); hide();});
   /* HOVER, WITH INTENT. A pointer crossing a rail of twenty rows must not
      fire twenty panels. */
+  /* A PRESS CLOSES THE PANEL, 27 December. Kept today opened its own
+     definition on the press and it stood over the Timer button. A control
+     pressed with a mouse says nothing more until the mouse moves off the spot,
+     which also covers the copy of the button a redraw puts under it. */
+  var SPENT=null;
+  function spent(ev){return !!SPENT&&Math.hypot(ev.clientX-SPENT.x,ev.clientY-SPENT.y)<=6;}
+  document.addEventListener('pointermove',function(ev){if(SPENT&&!spent(ev))SPENT=null;},true);
+  document.addEventListener('keydown',function(){SPENT=null;},true);
   ['pointerover','focusin','pointerdown','pointerup'].forEach(function(k){
    document.addEventListener(k,function(ev){mute(ev.target);},true);});
   document.addEventListener('pointerover',function(ev){
-   if(sheet())return;
+   if(sheet()||spent(ev))return;
    var c=carrier(ev.target);
    if(!c||popped(c)){ if(!EL||!EL.contains(ev.target))soon(); return; }
    if(c===CUR){clearTimeout(HOLD);return;}
@@ -491,7 +499,9 @@ var TIP=(function(){
    var c=sheet()?carrierIn(ev.target):carrier(ev.target);
    if(EL&&EL.contains(ev.target))return;
    if(!c||popped(c)){hide();return;}
-   if(!sheet())return;                    /* a fine pointer keeps hover */
+   if(!sheet()){                          /* a fine pointer keeps hover */
+    if(control(c)){clearTimeout(TO); SPENT={x:ev.clientX,y:ev.clientY}; hide();}
+    return;}
    if(control(c)){EAT=null; hide(); pressArm(c,ev); return;}
    if(c===CUR){EAT=null; hide(); return;} /* tap the same thing again and it acts */
    clearTimeout(TO); if(showFor(c))EAT=c;},true);
@@ -520,6 +530,7 @@ var TIP=(function(){
       tells apart. */
    var kb=true; try{kb=ev.target.matches(':focus-visible');}catch(e){}
    if(sheet()&&control(c)&&!kb)return;
+   if(SPENT&&control(c))return;
    clearTimeout(TO); showFor(c);});
   document.addEventListener('focusout',function(ev){
    if(EL&&EL.contains(ev.relatedTarget))return; soon();});

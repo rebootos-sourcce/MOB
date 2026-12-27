@@ -4042,6 +4042,8 @@ function bmRegBar(){
   h+='<div class="bm-pv" role="group" data-bmview="'+vn+'" style="--bm-mr:'+mrows+';--bm-sr:'+sd.length+'" aria-label="'+(vn==='back'?'Back':'Front')+'">'+head()
    +'<div class="bm-pg" role="group" data-bmgrp="'+vn+':mid" aria-label="'+(vn==='back'?'Back':'Front')+', midline">'+ph+'</div>'+sh+'</div>';});
  el.innerHTML=h; el.setAttribute('data-sig',sig); bmSegWire(el);
+ figMove('bodybars',[].map.call(el.querySelectorAll('.bm-pt .bm-bar'),function(i){var b=i.parentNode;
+  return {k:b.getAttribute('data-bmpart')+':'+b.getAttribute('data-bmpv')+':'+(b.getAttribute('data-bmside')||''),el:i,p:'--w'};}));
  el.querySelectorAll('[data-bmpart]').forEach(function(b){
   var pt=BMPART.filter(function(p){return p.k===b.getAttribute('data-bmpart');})[0], vn=b.getAttribute('data-bmpv'), s=b.getAttribute('data-bmside')||'';
   var regs=bmPartRegs(pt,vn).filter(function(q){return (q.side||'')===s;}), key=regs[0].key;
@@ -4484,7 +4486,8 @@ function bmSeatPills(r){
     bmDialClose();
     bmSonPress(ev,bmSonReading({},{getAttribute:function(){return key;}}));
     PMPICK=(PMPICK===key)?null:key;pmAnswer(PMPICK);BM.dirty=true;e.setAttribute('aria-pressed',String(PMPICK===key));});});}
- k.hidden=!F.length;}
+ k.hidden=!F.length;
+ figMove('bodyseats',[].map.call(k.querySelectorAll('.bm-spv'),function(v){return {k:v.closest('[data-bmseatp]').getAttribute('data-bmseatp'),el:v};}));}
 /* where the seven stand, as page pixels down the well: each at its own height on the fitted figure, so a zoomed figure
    never moves the column. Where two stand closer than a 44 target, both give way evenly */
 function bmSeatYs(){

@@ -10598,14 +10598,16 @@ var UNPACK_BASE={
  'med back':'Back to the list.',
  'med save':'Keeps this one in Yours, with its notes read from your weights each time you play it.',
  'med remove':'Takes this one out of Yours.',
+ 'med heavy pockets':'A sound made for level 4, at your root, where heavy steps grow lighter.',
  'med care':'Not while driving, and skip pulsing sound if you have epilepsy.',
  'med make your own':'Choose the places, the purpose, the sound and the arc yourself.',
  'med rest':'Rest slows down as it goes.',
  'med rise':'Rise builds to a high point and then settles.',
- 'med delta':'Delta is the slowest beat, two a second, chosen for winding down to sleep.',
- 'med theta':'Theta is a slow beat, six a second, chosen for going quiet.',
- 'med alpha':'Alpha is a middle beat, ten a second, chosen for feeling easy.',
- 'med beta':'Beta is a quicker beat, sixteen a second, chosen for focus.',
+ 'med beat sleep':'Two beats a second, the slowest, chosen for winding down.',
+ 'med beat drift':'Six beats a second, slow, chosen for letting the mind wander.',
+ 'med beat calm':'Ten beats a second, chosen for settling.',
+ 'med beat focus':'Sixteen beats a second, chosen for staying on one thing.',
+ 'med beat spark':'Forty beats a second, the quickest, chosen for waking up.',
  'med pad':'Long held chords.',
  'med lofi':'A soft beat with keys and bass.',
  'med focus':'Focus means listening to the one sound named.',
@@ -10747,7 +10749,8 @@ var UNPACK_BASE={
  'cq release':'Ask SeaQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask SeaQ for today\'s ritual, by typing or by saying it.',
 'voice could not play':'Talking by voice did not work just now, so tap to try again or use the keyboard.',
-'cq thread':'Ask SeaQ where the two of you left off, by typing or by saying it.',
+'cq audio':'Ask SeaQ for something to listen to.',
+ 'cq thread':'Ask SeaQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
  'signal test':'The signal test is thinking yes, then no, and feeling what each one does in your body.',
@@ -26157,17 +26160,18 @@ var MED_LAYERS=[
  {k:'rain',  nm:'Rain',       clips:['rain_634745']},
  {k:'water', nm:'Water',      clips:['water_726379']},
  {k:'wind',  nm:'Wind',       clips:['wind_817192']},
- {k:'insect',nm:'Crickets',   clips:['insect_196000']},
+ {k:'insect',nm:'Night',   clips:['insect_196000']},
  {k:'bird',  nm:'Birds',      clips:['bird_2']},
  {k:'owl',   nm:'Owl',        clips:['owl_398734','owl_465697']}
 ];
-/* what a beat is for, in the person's words. One at a time, never mixed. No
-   40 a second in this version. */
+/* what a beat is for, in the person's words, his five with 40 the last. One at
+   a time, never mixed; the care note goes with every one of them. */
 var MED_BEATS=[
- {k:'sleep', nm:'Delta', hz:2},
- {k:'calm',  nm:'Theta', hz:6},
- {k:'ease',  nm:'Alpha', hz:10},
- {k:'focus', nm:'Beta',  hz:16}
+ {k:'sleep', nm:'Sleep', hz:2},
+ {k:'drift', nm:'Drift', hz:6},
+ {k:'calm',  nm:'Calm',  hz:10},
+ {k:'focus', nm:'Focus', hz:16},
+ {k:'spark', nm:'Spark', hz:40}
 ];
 /* THE CHAPTERS. beat and tempo run from the first number to the second
    across the chapter, db is below the journey's loudest, w is its share of
@@ -26219,6 +26223,7 @@ function medShare(keys,len,weights){
    Returns {len, sec, arc, ch:[{k,nm,t0,t1,notes,beat,tempo,db,music,y,seat,say}]} */
 function medPlan(spec,len,order){
  spec=spec||{}; len=medLen(len); order=order||medOrder(null);
+ if(spec.adv)return medAdvPlan(spec.adv,len,spec.conf);
  var def=spec.id?medDef(spec.id):null, arc=(spec.arc||(def&&def.arc))==='rise'?'rise':'rest';
  var places=null;
  if(spec.places&&spec.places.length)places=spec.places.slice(0,MED_PLACES_AT[len]);
@@ -26290,6 +26295,59 @@ function medMade(ans,order){
  var seats=d.seats||[0,1,2,3,4,5,6], len=medLen(ans.len);
  return {from:d.id, art:d.art, q:d.q, nm:d.id==='money'?'More money':d.nm, arc:arc, len:len,
   places:medMine(order,seats).slice(0,3), seats:seats.slice()};}
+
+/* ============================================================
+   COMPASS ADVENTURES, 27 December. One audio adventure hidden at a level of
+   the Compass, its sound made only for that level. Level 4, Heavy Pockets, is
+   the first and the only one built; the other eight levels hold nothing and
+   say nothing. Its chord is the level's three feelings (INFERNO_FET) at the
+   level's body place, each address on its own register, so it is read off the
+   data and never typed. floor is the seat whose tone runs under it, the one
+   that carries the two ear beat (639 for level 4).
+   ============================================================ */
+var MED_ADV={4:{level:4,nm:'Heavy Pockets',q:'Free Flow',art:'ch:st:FL',seat:0,floor:3,
+ clips:['steps_401345','steps_273354','keys_485110','clock_784052']}};
+/* found once reached and found for good: the nine are climbed 9 down to 1, so
+   a level is reached when the deepest level a person is in now, or has ever
+   climbed past, is at or above it. ex is the best expression on record, from
+   now and from the history rows that already carry it. */
+function medFound(level,ex){
+ if(typeof ex!=='number'||!isFinite(ex))return false;
+ var at=circleAt(ex); return !at||level>=at.c;}
+/* the addresses of the chord, the person's heaviest first, at most eight. A
+   turn is shared by tones closer than 15 a second, which would buzz. */
+function medChord(level){
+ var a=MED_ADV[level], cfs=INFERNO_FET[level-1].parts.map(function(x){return x[0];});
+ var out=NODES.filter(function(n){return BANDS.indexOf(n.b)===a.seat&&cfs.indexOf(String(n.cf).toLowerCase())>=0;})
+  .map(function(n){var w=(S.charge[n.cf]||0)+(S.addr[n.i]||0); return {i:n.i,hz:releaseRegister(n,'harmonic').hz,w:isFinite(w)&&w>0?w:0};})
+  .sort(function(x,y){return y.w-x.w||x.i-y.i;}).slice(0,8);
+ var by=out.slice().sort(function(x,y){return x.hz-y.hz;}), g=-1;
+ by.forEach(function(v,i){if(!i||v.hz-by[i-1].hz>=15)g++; v.group=g;});
+ out.forEach(function(v){var mates=by.filter(function(x){return x.group===v.group;}); v.turns=mates.length; v.turn=mates.indexOf(v);});
+ return out;}
+/* THE PLAN, in the journey's own shape so the player, the arc and the stop all
+   work on it unchanged, plus the chord and the placed recordings. You carry,
+   you set things down, your steps lighten. conf is how strongly the level
+   holds this person, and sets how long the heavy part lasts. */
+function medAdvPlan(level,len,conf){
+ var a=MED_ADV[level], sec=len*60, c=typeof conf==='number'&&isFinite(conf)?clamp(conf,0,1):0;
+ var heavy=Math.round(sec*(.4+.2*c)), down=Math.round((sec-heavy)*.55);
+ var mk=function(k,nm,t0,t1,beat,db,y){return {k:k,nm:nm,t0:t0,t1:t1,notes:[a.floor],beat:beat,tempo:[56,56],db:db,music:'thin',y:y};};
+ var ch=[mk('heavy','Heavy',0,heavy,[10,8],-7,.92),mk('down','Set down',heavy,heavy+down,[8,7],-8,.5),mk('light','Lighter',heavy+down,sec,[9,10],-9,.14)];
+ var r=medRng(400+level), ev=[], t, i=0;
+ function put(at,clip,rate,dur,gain,x){ev.push({t:Math.round(at*100)/100,clip:clip,rate:rate,dur:dur,gain:gain,x:x,off:Math.round(r()*30*10)/10});}
+ /* steps: low, slow and near at the start, at their own speed and further off
+    by the end */
+ for(t=2;t<sec-6;i++){var u=t/sec, v=Math.max(0,(t-heavy)/(sec-heavy));
+  put(t,a.clips[i%2],Math.round((.64+.36*v)*100)/100,2.2,Math.round((.95-.6*v)*100)/100,(i%2?1:-1)*(.25+.45*v));
+  t+=2.5+1.4*u;}
+ /* keys and a clock: the things carried. Each sounds once more as it is set
+    down, quieter every time, and by the last part they are gone */
+ for(t=9;t<heavy;t+=23)put(t,a.clips[2],.76,3,.5,r()<.5?-.85:.85);
+ for(t=heavy+5,i=0;t<heavy+down-4;t+=17,i++)put(t,a.clips[2],.6,2,Math.max(.08,.42-.09*i),(i%2?-.6:.6));
+ for(t=17;t<heavy;t+=31)put(t,a.clips[3],.62,5,.3,.9);
+ ev.sort(function(x,y){return x.t-y.t;});
+ return {len:len,sec:sec,arc:'rest',places:null,ch:ch,adv:{level:level,chord:medChord(level),events:ev,clips:a.clips}};}
 
 /* ============================================================
    ATTENTION TRAINING, the planner, moved from the owner's Attention Studio
@@ -43096,6 +43154,12 @@ function srcParrotCut(line,turn,o){
  if(!first.length||!/[a-z]/i.test(rest)||rest.split(/\s+/).length<3)return t;
  var n=first.filter(function(w){return his.indexOf(w)>=0;}).length;
  if(n/first.length<0.6||first.length-n>2)return t;
+ /* NOT ONLY A REPEAT, 26 December: "Two pages still count." and "what a lovely start to the morning" share words
+    and add something. The repeated half of a sentence goes; a sentence with something of CQ's own in it stays */
+ var adds=function(x){var a=/\b(?:counts?|okay|lovely|nice|good|great|sweet|fun|glad|brave|fair|makes sense|hard|rough|heavy|a lot|sorry)\b/i.exec(x);
+  return !!a&&String(turn).toLowerCase().indexOf(a[0].toLowerCase())<0;};
+ if(adds(m[1])){var c=m[1].lastIndexOf(', '), head=m[1].slice(0,c), tail=m[1].slice(c+2);
+  return c>0&&adds(tail)&&!adds(head)&&tail.split(/\s+/).length>2?tail.charAt(0).toUpperCase()+tail.slice(1)+' '+rest:t;}
  return rest.charAt(0).toUpperCase()+rest.slice(1);}
 /* ============================================================
    SOURCE AI'S WORDS, WRITTEN BY A LANGUAGE MODEL: THE PURE HALF. Stage 7 of
@@ -57991,6 +58055,54 @@ function lucTaken(text,prev,turns){
  else if((turns||[]).length&&!rd.said)out.push(0);
  return out;}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{lucRead:lucRead,lucFeel:lucFeel,lucNamed:lucNamed,lucHold:lucHold,lucLine:lucLine,lucLast:lucLast,lucAim:lucAim,lucDoubt:lucDoubt,lucDoubtAnswer:lucDoubtAnswer,lucTaken:lucTaken,lucHush:lucHush,lucOwnFeels:lucOwnFeels,lucForget:lucForget,lucHeard:lucHeard,lucDenied:lucDenied,LUC_LAYER:LUC_LAYER});
+/* A REPLY NAMES ITS SUBJECT, 27 December. The owner: "right now the words are there. It's abstract. It has no
+   subject in the response... took care of what?" One short piece of what they told, turned to "you", taken from
+   their own words only. Nothing clean to take is null and the line stays plain: never a broken sentence. */
+var CQS_SMALL=/^(?:a|an|the|i|i'm|i've|i'd|me|my|mine|you|you're|your|he|she|they|it|it's|we|his|her|their|them|him|that|that's|this|these|those|is|are|was|were|be|been|am|do|does|did|have|has|had|not|no|yes|and|or|but|so|because|if|then|than|when|what|who|how|why|where|which|to|of|in|on|at|for|with|from|about|up|out|over|into|by|as|one|some|any|all|more|very|too|just|like|really|there|here|now|today|thing|things|something|anything|happen|happened|happens|feel|feels|felt|feeling|okay|ok|well|yeah|got|get|can|could|would|will|should|again|still|even|also|don't|didn't|can't|won't)$/;
+function cqStems(t){
+ return String(t||'').toLowerCase().replace(/\u2019/g,"'").replace(/[^a-z' ]+/g,' ').split(' ').filter(function(w){return w&&!CQS_SMALL.test(w);})
+  .map(function(w){return w.replace(/'s$/,'').replace(/(?:ing|ed|es|s)$/,'').replace(/([b-df-hj-np-tv-z])\1$/,'$1');});}
+/* does the reply name what they told: one word of substance of theirs, said in it */
+function cqNames(reply,turn){
+ var mine=cqStems(turn);
+ return cqStems(reply).some(function(w){return mine.indexOf(w)>=0;});}
+var CQS_LEAD=/^(?:(?:and|but|so|well|yeah|yes|no|okay|ok|oh|um+|uh+|er|erm|anyway|anyways|then|also|today|yesterday|tonight|this morning|last night|i mean|you know|i guess|like|basically|honestly|actually|and then|plus|see|look|listen|man|god)\b[ ,]*)+/i;
+var CQS_PAST=/\b(?:was|were|did|had|got|went|said|told|took|left|made|gave|came|felt|saw|put|sat|shut|ran|spoke|broke|forgot|lost|found|kept|sent|met|woke|ate|drove|held|quit|began|heard|yelled|[a-z]{2,}[^e\s]ed)\b/i;
+function cqSubject(text){
+ var t=String(text||'').replace(/[\u2018\u2019]/g,"'").replace(/["\u201c\u201d]/g,'');
+ if(!t.trim()||t.length>600)return null;
+ t=t.replace(/(?:,\s*)?\b(?:um+|uh+|erm|sort of|kind of|basically|literally)\b,?/gi,'').replace(/(^|,)\s*(?:you know|i mean)\b,?/gi,'$1').replace(/,\s*like,\s*/gi,' ').replace(/\b(?:just|really|totally|fucking) /gi,'').replace(/\b(\w+)( \1\b)+/gi,'$1').replace(/\.{2,}|\s-+\s|\u2014/g,', ').replace(/\s+/g,' ');
+ var parts=t.split(/(?:[.!?;,]+|\b(?:and then|but|because|so|and)\b(?= (?:i|i'm|i've|my|he|she|they|the|we)\b))/i), i;
+ for(i=0;i<parts.length;i++){
+  var c=parts[i].trim().replace(CQS_LEAD,'').trim();
+  if(!/^(?:I|I'm|I've|My|He|She|They|The|His|Her|Mum|Mom|Dad|People|Everyone|Nobody|Every time|Whenever)\b/i.test(c)&&!/^[A-Z][a-z]+ (?:[a-z]+ed|said|told|is|was|keeps|left|got|took)\b/.test(c))continue;
+  if(/\b(?:you|your|we|we're|we've|us|our)\b|\?/i.test(c))continue;
+  if(/\b(?:don't know|do not know|not sure|i think|i wonder|i suppose|never ?mind|talk about|want to (?:talk|discuss|tell|say|ask|know)|to discuss|asking me|this app|cq|seaq|kill|suicide|die|died|dead)\b/i.test(c))continue;
+  if(/^(?:i'?m|i am) (?:fine|good|okay|ok|alright|here|back|done|listening|ready)\b/i.test(c)||/^i (?:see|mean|know|guess|suppose|agree|disagree|hear)\b/i.test(c)||/^(?:that|it)\b/i.test(c))continue;
+  c=c.replace(/ (?:and|but|or|so|because|then|like|though|anyway|or something|and stuff|and everything)$/i,'').replace(/ (?:today|yesterday|again today)$/i,'');
+  var n=c.split(' ').length;
+  if(n>11){var cut=c.replace(/^(.{12,}?) (?:when|after|before|while|which|who|in front of|even though)\b.*$/i,'$1'); c=cut; n=c.split(' ').length;}
+  if(n<3||n>11)continue;
+  if(/\b(?:the|a|an|to|of|and|with|my|at|on|for|in|i|is|was|so|that|this|it|very|not|have|had|been|be|about|from|just|get|got)$/i.test(c))continue;
+  /* a verdict on themselves is never said back */
+  if(/\b(?:idiot|stupid|dumb|failure|worthless|useless|loser|pathetic|broken|burden|crazy|awful person|bad (?:person|mum|mom|dad|friend)|not (?:good )?enough|hate myself|i'?m nothing)\b/i.test(c)||typeof cqgVerdict==='function'&&cqgVerdict(c))continue;
+  if(!cqStems(c).length||/\b(?:that|it|this) (?:happened|happens)$/i.test(c))continue;
+  var low=c.replace(/^(?:My|He|She|They|The|His|Her|People|Everyone|Nobody|Every|Whenever)\b/i,function(w){return w.toLowerCase();}).replace(/\bI(?=\b)/g,'i').replace(/\bMy\b/g,'my').replace(/\bmine\b/g,'yours');
+  var you=lucYou(low).replace(/\byou\u2019re not\b/g,'you\u2019re not');
+  if(/\b(?:i|me|my)\b/i.test(you))continue;
+  return {c:you, past:CQS_PAST.test(c), pattern:/\b(?:always|every time|every single time|keep|keeps|never|over and over|all the time)\b/i.test(c)};}
+ return null;}
+/* the line with its subject in it. n turns the form, so no two turns sound alike; a pattern is said and checked */
+function cqWithSubject(line,turn,n){
+ var s=cqSubject(turn); if(!s||!line||cqNames(line,turn))return line;
+ var C=s.c.charAt(0).toUpperCase()+s.c.slice(1), ss=String(line).match(/[^.!?]+[.!?]*["\u201d]?/g)||[line];
+ ss=ss.map(function(x){return x.trim();}).filter(Boolean);
+ var q=/\?["\u201d]?$/.test(ss[ss.length-1])?ss.pop():'', lead=ss.join(' ');
+ if(s.pattern)return ((/\bsorry\b/i.test(lead)?'I\u2019m sorry. ':'')+'Did I hear that right? '+C+'.').trim();
+ /* "that" and "it" in the question now have the sentence before them to point at */
+ var k=(n||0)%3, mid=k===1?'So '+s.c+'.':C+'.';
+ if(k===2&&s.past&&/^what was that like(?: for you)?\?$/i.test(q)){mid='';q='What was it like when '+s.c+'?';}
+ return [lead,mid,q].filter(Boolean).join(' ');}
 /* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
    Only what the quick release needs: the run sizes, and reading a

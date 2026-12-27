@@ -2474,7 +2474,22 @@ body:not(.tab-field) .pol2{display:none}
 .pmenu{position:fixed;z-index:60;min-width:224px;padding:6px;border-radius:14px;color:var(--ink);
  background:var(--fb-glass-on,var(--panel));border:1px solid var(--edge-2);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 36px rgba(0,0,0,.32)}
-.pmenu[hidden]{display:none}
+/* it opens from the corner its button is in and shuts back into it */
+.pmenu{transform-origin:top right;transition:opacity var(--t-element) var(--ease-out),
+ transform var(--t-element) var(--ease-out),display var(--t-element) allow-discrete}
+@starting-style{.pmenu{opacity:0;transform:scale(.97)}}
+.pmenu[hidden]{display:none;opacity:0;transform:scale(.97);pointer-events:none;
+ transition:opacity var(--t-micro) var(--ease-in),transform var(--t-micro) var(--ease-in),
+ display var(--t-micro) allow-discrete}
+body.rm .pmenu,body.quiet .pmenu{transition:none}
+@media (prefers-reduced-motion:reduce){.pmenu{transition:none}}
+/* A HOVER GROUND ON THE ONES THAT HAD NONE, 27 December */
+.cp-arw{transition:background-color var(--t-micro) var(--ease-out)}
+#strel .r11-day{transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
+@media (hover:hover){
+ .cp-arw:hover{background:rgba(128,128,128,.16)}
+ #strel .r11-day:not(.on):hover{background:#EFEDEA}
+}
 .pm-who{padding:8px 10px 6px;font-size:14px;font-weight:600}
 .pm-who span{display:block;margin-top:2px;font-size:12px;font-weight:var(--w-text);color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .pm-it{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 10px;border:0;
@@ -4804,6 +4819,17 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
  cursor:pointer;transition:color .22s var(--ease-out),border-color .22s var(--ease-out),transform .22s var(--ease-out)}
 .st-qrl-btn:hover,.st-qrl-btn:focus-visible{color:var(--ink);border-color:var(--ink);transform:translateY(-1px);outline:none}
 .st-qrl-btn svg{display:block}
+/* the five things to listen to, opened by the fifth button and laid over the
+   page so nothing under it moves (ui/meditation.js) */
+#staj{position:fixed;z-index:45;display:flex;flex-direction:column;gap:12px;width:320px}
+#staj button{display:flex;align-items:center;gap:16px;min-height:72px;padding:0 16px;border-radius:18px;border:1px solid var(--edge-2);background:#FFFFFF;color:#1B1714;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
+#staj i{width:40px;height:40px;border-radius:50%;border:1px solid #D8D4CF;display:flex;align-items:center;justify-content:center;flex:none}
+#staj button:hover,#staj button:focus-visible{border-color:#1B1714}
+.st-qrl-btn[aria-expanded="true"]{background:#1B1714;color:#FFFFFF;border-color:#1B1714}
+@media (max-width:720px){
+ #staj{width:calc(100% - 32px);margin-left:16px;flex-direction:row;justify-content:space-evenly;gap:0;padding:4px 0;background:#FFFFFF}
+ #staj button{flex-direction:column;gap:6px;width:20%;min-height:88px;padding:4px 2px;border:0;background:none;font-size:12px;justify-content:flex-start;text-align:center}
+ #staj i{width:48px;height:48px}}
 /* the panel inside the shell sheet: a question, two even options, one line */
 .st-qrp{display:flex;flex-direction:column;gap:18px;padding:4px 2px;text-align:center}
 .st-qrp-h{font-size:17px;font-weight:600;color:var(--ink);margin:0}
@@ -10406,6 +10432,12 @@ a.legal-a{color:var(--accent);text-underline-offset:3px;display:inline-block;
  .login-card .ob-acts .btn.pri{background:#171412;border-color:#171412;color:#fff}
  .login-card .login-msg[data-kind="fail"]{color:#A2332A}
 }
+/* a short phone: the form is taller than the glass, so Privacy and Terms follow
+   it instead of sitting on Create account */
+@media(max-width:640px) and (max-height:700px){
+ .login-card .login-legal{position:static;flex:0 0 auto}
+ #login>.login-card{padding-bottom:16px}
+}
 /* a phone has air, 26 December: "I like symmetry and space... everything's
    just too compacted." Side 32, gap 16, button 52, text 16 */
 @media(max-width:640px){
@@ -11481,6 +11513,8 @@ body.booted{--boot-done:1}
    Muted, ring not fill, last thing in the scroll. */
 .sitefoot{padding:18px 16px 22px;text-align:center;font-family:var(--sans);
  font-size:11.5px;line-height:1.6;color:#6b6760}
+/* on a phone it lies behind the tab bar, which arrives after the film's landing */
+body.intro-over .sitefoot{visibility:hidden}
 .sitefoot a{color:#6b6760;text-decoration:underline;text-decoration-color:currentColor}
 .sitefoot a:hover,.sitefoot a:focus-visible{color:#94908A}
 /* THE STORY ON THE SUMMARY. A word that named a behaviour is bold and carries
@@ -11615,7 +11649,7 @@ body.tab-settings .mid .col{display:none}
 #settings .ac-hd h2{margin:0;font-size:28px}
 #settings .ac-dial{width:144px;height:144px}
 #settings .ac-tk{fill:none;stroke:var(--dim);stroke-opacity:.55;stroke-width:6;stroke-dasharray:.8 6.74}
-#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) var(--d) backwards}
+#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) calc(var(--d) - var(--ac-age,0ms)) backwards}
 #settings .ac-mid{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 @keyframes acIn{from{opacity:0;transform:rotate(-70deg)}}
 #settings .ac-body{display:flex;flex-direction:column;align-items:stretch;gap:32px}
@@ -14580,7 +14614,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .r11-tk{position:absolute;top:14px;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:rgba(27,23,20,.22);z-index:1;pointer-events:none}
 #strel .r11-tk.one{background:#2F6E92}
 #strel .r11-tgs{display:flex;gap:8px;margin-top:2px}
-#strel .r11-tg{flex:1;height:44px;width:auto;border-radius:10px;border:1px solid #1B1714;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:500;padding:0;cursor:pointer;position:static}
+#strel .r11-tg{transition:background-color var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out);flex:1;height:44px;width:auto;border-radius:10px;border:1px solid #1B1714;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:500;padding:0;cursor:pointer;position:static}
 #strel .r11-tg.on{background:#1B1714;color:#FFFFFF}
 #strel .r11-tg svg{flex:none;stroke:currentColor}
 #strel .r11-tg:before,#strel .r11-tg:after,#strel .r11-tg i{content:none;display:none}
@@ -14863,7 +14897,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-mk b{font-size:16px;font-weight:600}
 .med-mk.med-own{background:#FFFFFF;color:#1B1714}
 .med-fam{display:grid;grid-template-columns:1fr 1fr;background:#ECEAE7;border-radius:12px;padding:4px;margin:12px 0 16px}
-.med-fam button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:#1B1714;font:600 14px inherit;cursor:pointer}
+.med-fam button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:#1B1714;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .med-fam button[aria-pressed="true"]{background:#2F6D91;color:#FFFFFF}
 .med-face{width:44px;height:44px;border-radius:50%;background:#F4F2EF;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;color:#1B1714}
 .med-face svg{width:34px;height:34px}
@@ -14876,7 +14910,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-lab span{font-size:13px;color:#6B645E;grid-column:1}
 .med-lab .med-arcg{grid-column:2;grid-row:1/3;color:#6B645E}
 .med-len{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 0;flex:none}
-.med-ln{width:var(--d);height:var(--d);border-radius:50%;border:1px solid #D8D4CF;background:transparent;color:inherit;font:600 var(--f) var(--num,inherit);cursor:pointer;padding:0}
+.med-ln{width:var(--d);height:var(--d);border-radius:50%;border:1px solid #D8D4CF;background:transparent;color:inherit;font-family:inherit;font-weight:600;font-size:var(--f);cursor:pointer;padding:0}
 .med-ln[aria-pressed="true"]{background:#1B1714;border-color:#1B1714;color:#FFFFFF}
 .med-dark .med-ln{border-color:#5A6068}
 .med-dark .med-ln[aria-pressed="true"]{background:#FFFFFF;border-color:#FFFFFF;color:#1B1714}
@@ -14911,7 +14945,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-care>div{background:#FFFFFF;color:#1B1714;border-radius:18px;padding:24px;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .med-care .med-warn{width:36px;height:36px}
 .med-care p{margin:0;font-size:15px;line-height:1.45}
-.med-ok{min-width:120px;min-height:44px;border-radius:22px;border:0;background:#1B1714;color:#FFFFFF;font:600 15px inherit;cursor:pointer}
+.med-ok{min-width:120px;min-height:44px;border-radius:22px;border:0;background:#1B1714;color:#FFFFFF;font-family:inherit;font-weight:600;font-size:15px;cursor:pointer}
 .med-askbox{margin:auto;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:22px}
 .med-askbox .med-face{width:72px;height:72px}
 .med-askbox .med-face svg{width:56px;height:56px}
@@ -14927,7 +14961,25 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-pick em{font-style:normal;font-size:13px}
 .med-pick[aria-pressed="true"]{border-color:#FFFFFF;background:#40454C;color:#FFFFFF}
 .med-pick.med-seat[aria-pressed="true"]{border-color:var(--c);color:var(--c)}
-.med-makev .med-arc{min-height:90px}
+.med-makev .med-arc{min-height:110px;max-height:200px}
+.med-left{position:absolute;right:0;bottom:-22px;font-family:inherit;font-weight:600;font-size:13px;color:#A9ADB3}
+.med-makev .med-mbox{gap:20px;padding-top:0}
+.med-makev .med-mrow{width:100%;gap:12px}
+.med-makev .med-seats{gap:clamp(6px,2.4vw,28px);flex-wrap:nowrap}
+.med-makev .med-seat{width:56px;height:56px;border-radius:50%;border-color:var(--c);color:var(--c)}
+.med-makev .med-seat[aria-pressed="true"]{background:var(--c);color:#1B1714}
+.med-five{flex-wrap:nowrap;justify-content:center}
+.med-orbp{width:92px;gap:8px}
+.med-orbp i{width:56px;height:56px;border-radius:50%;border:1px solid #6B7178;display:flex;align-items:center;justify-content:center;color:#F2F0EC}
+.med-orbp em{font-style:normal;font-size:13px;font-weight:600;color:#A9ADB3}
+.med-orbp[aria-pressed="true"] i{background:#FFFFFF;border-color:#FFFFFF;color:#1B1714}
+.med-orbp[aria-pressed="true"] em{color:#FFFFFF}
+.med-arclen{column-gap:48px}
+.med-makev .med-word[aria-pressed="true"]{background:#FFFFFF;color:#1B1714}
+.med-arclen .med-mrow{width:auto}
+.med-arclen .med-len{padding:0}
+.med-arclen .med-ln{border-color:#5A6068}
+.med-arclen .med-ln[aria-pressed="true"]{background:#FFFFFF;border-color:#FFFFFF;color:#1B1714}
 .med-seg{display:none}
 .med-attv .med-picks{display:none}
 .med-phs{display:flex;gap:40px;justify-content:center;flex:none}
@@ -14950,7 +15002,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-more{position:absolute;left:12px;right:12px;bottom:112px;z-index:4;background:#2C3137;border:1px solid #4A5058;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .med-cred{align-self:center;color:#A9ADB3;font-size:13px;min-height:28px;display:flex;align-items:center}
 .med-yours-ph{display:none}
-.med-playv,.med-askv,.med-makev{padding-top:60px}
+.med-playv,.med-askv{padding-top:60px}
 @media (min-width:721px){
  .med-lab{display:flex;gap:10px;align-items:baseline}
  .med-lab .med-arcg{margin-left:auto;align-self:center}
@@ -14996,7 +15048,7 @@ body.tab-journey #medrail{display:block}
  .med-light>.med-seg{display:grid}
  .med-light>.med-seg{width:auto;margin:12px 14px 0}
  .med-seg{display:grid;grid-template-columns:1fr 1fr;width:100%;background:#ECEAE7;border-radius:12px;padding:4px;margin:0 0 12px;flex:none}
- .med-seg button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:#1B1714;font:600 14px inherit;cursor:pointer}
+ .med-seg button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:#1B1714;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
  .med-seg button[aria-pressed="true"]{background:#2F6D91;color:#FFFFFF}
  .med-grid{gap:10px}
  .med-lab b{font-size:14px}
@@ -15019,16 +15071,24 @@ body.tab-journey #medrail{display:block}
  .med-room{container-type:normal;min-height:0;flex:none}
  .med-circle{width:min(300px,100%);height:auto;aspect-ratio:1}
  .med-snd{width:46px;height:46px}
- .med-playv,.med-askv,.med-makev{padding-top:56px}
- .med-makev .med-mrow{gap:6px}
- .med-makev .med-seat{width:40px;height:40px;min-width:40px}
+ .med-playv,.med-askv{padding-top:56px}
+ .med-makev{padding:12px 10px 10px;gap:8px}
+ .med-makev .med-arc{min-height:92px;max-height:96px;padding:16px 16px 20px}
+ .med-makev .med-mbox{gap:12px}
+ .med-makev .med-mrow{gap:4px}
+ .med-makev .med-seat{width:44px;height:44px;min-width:44px}
+ .med-orbp{width:64px;gap:4px}
+ .med-orbp i{width:44px;height:44px}
+ .med-makev .med-len{gap:10px}
+ .med-playv .med-ctl{gap:8px}
+ .med-playv .med-rd{width:44px;height:44px}
  .med-attv>.med-tr{top:78px}
  body.tab-journey #medrail{display:none!important}
  body.tab-journey #lpanel{display:none!important}
  /* the length row follows the list. It was stuck to the foot of the screen,
     where it cut the third row of pictures in half and hid their names */
  .med-yours-ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
- .med-yours-ph button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #D8D4CF;background:none;color:inherit;font:600 14px inherit;cursor:pointer}
+ .med-yours-ph button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #D8D4CF;background:none;color:inherit;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
 }
 
 </style>

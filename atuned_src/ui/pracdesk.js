@@ -420,6 +420,8 @@ function pracDeskCss(){
   '.pr-row{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:6px 0;border:0;border-top:1px solid var(--edge);'
    +'background:transparent;text-align:left;font-family:var(--sans);font-size:14px;color:var(--ink);box-sizing:border-box}',
   'button.pr-row,.pr-card,.pr-slot,.pr-pick button,.pr-seg button{cursor:pointer}',
+  'button.pr-row{transition:background-color var(--t-micro) var(--ease-out)}',
+  '@media (hover:hover){button.pr-row:hover{background:var(--panel-2)}}',
   '.pr-pl{flex:1 1 auto;min-width:0}.pr-pl small{display:block;font-size:13px;color:var(--dim)}',
   '.pr-side{font-size:13px;color:var(--mid);margin:4px 0;line-height:1.5}',
   '.pr-row>.pr-side{margin-left:auto;text-align:right}.pr-right{text-align:right}',

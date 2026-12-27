@@ -111,6 +111,7 @@ BROWSER = {
     'storage':       ('node tests/storage.js', 20),
     'firstrelease':  ('node tests/firstrelease.js', 20),
     'landing':       ('node tests/landing.js', 20),
+    'pressfeel':     ('node tests/pressfeel.js', 15),
     'paytest':       ('node tests/paytest.js', 20),
     'quit':          ('node tests/quit.js', 20),
     'voice':         ('node tests/voice.js', 20),
@@ -172,6 +173,8 @@ BROWSER = {
     'fieldnight': ('node tests/fieldnight.js', 20),
 # the Summary as a newspaper front page, 26 December (tests/frontpage.js).
     'frontpage': ('node tests/frontpage.js', 20),
+# How things move, 27 December (tests/motion.js).
+    'motion': ('node tests/motion.js', 20),
 # Meditative journeys, 26 December (tests/meditation.js).
     'meditation': ('node tests/meditation.js', 20),
 # Summary, Intake, Analytics and Achievements in the Field's family (tests/embodyskin.js), built 21 December, shipped 25 December.
