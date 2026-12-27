@@ -404,13 +404,13 @@ function regHeight(n){
  var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
  var y=null,source='seat-fallback';
  if(row){
-  var j=row.ids.indexOf(n.i),pts=row.h||row.v||row.f;
+  var j=row.ids.indexOf(n.i),pts=row.h||row.v||row.u||row.f;
   if(pts&&pts.length){
    var p=pts[j%pts.length];
    if(row.h){var H=ANATHEAD;y=H.ytop+(H.topZ-p[1])/((H.topZ-H.earZ)/(H.year-H.ytop));source='head-coordinate';}
    else if(row.v){var R=ANATSPINE,k=0;while(k<R.length-2&&p[0]>R[k+1][0])k++;
     var a=R[k],b=R[k+1];y=a[1]+(p[0]-a[0])*(b[1]-a[1])/(b[0]-a[0]);source='spine-coordinate';}
-   else {y=p[1];source='chart-coordinate';}
+   else {y=p[1];source=row.u?'figure-coordinate':'chart-coordinate';}
   }
  }
  return {y:y,source:source};}

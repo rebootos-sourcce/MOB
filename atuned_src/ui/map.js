@@ -51,7 +51,8 @@ function pmAnat(){
   var pts=row.h?row.h.map(function(p){return {x:50-p[0]/mm,y:H.ytop+(H.topZ-p[1])/mm};})
    :row.v?row.v.map(function(p){return {x:50+p[1],y:spine(p[0])};})
    /* a chart place is already in figure units; its source is its c */
-   :row.f?row.f.map(function(p){return {x:p[0],y:p[1]};})
+   /* u and f are both already in figure units: u by the figure's own landmarks, f off a chart */
+   :(row.u||row.f)?(row.u||row.f).map(function(p){return {x:p[0],y:p[1]};})
    :[{x:50,y:PMYP[row.at]}];
   var at=pts.map(function(){return [];});
   row.ids.forEach(function(id,j){at[j%pts.length].push(id);});
@@ -60,7 +61,7 @@ function pmAnat(){
       by side in a ring it drew a face on Heart and on Solar, so a torso pair
       stands on the diagonal. The head keeps its level pairs: nothing rings
       them there. */
-   var c=pts[pi], n=ids.length, a0=(n%2)?-Math.PI/2:((row.v||row.f)?-Math.PI/4:Math.PI);
+   var c=pts[pi], n=ids.length, a0=(n%2)?-Math.PI/2:((row.v||row.u||row.f)?-Math.PI/4:Math.PI);
    ids.forEach(function(id,j){
     var t=a0+j*2*Math.PI/n, r=(n>1)?PMSPREAD:0;
     out[id]={x:c.x+Math.cos(t)*r, y:c.y+Math.sin(t)*r, hx:c.x, hy:c.y};});});});
@@ -1371,12 +1372,12 @@ var BMREG={front:[["Head",[43,2,57,12]],
  ["Thigh",[50,57,60,68],"l"],
  ["Knee",[40,68,50,74],"r"],
  ["Knee",[50,68,60,74],"l"],
- ["Shin",[40,74,50,88],"r"],
- ["Shin",[50,74,60,88],"l"],
- ["Ankle",[40,88,50,92.5],"r"],
- ["Ankle",[50,88,60,92.5],"l"],
- ["Foot",[38,92.5,50,99],"r"],
- ["Foot",[50,92.5,62,99],"l"]],
+ ["Shin",[40,74,50,91.5],"r"],
+ ["Shin",[50,74,60,91.5],"l"],
+ ["Ankle",[40,91.5,50,95.5],"r"],
+ ["Ankle",[50,91.5,60,95.5],"l"],
+ ["Foot",[38,95.5,50,99],"r"],
+ ["Foot",[50,95.5,62,99],"l"]],
 back:[["Back of head",[43,2,57,12]],
  ["Back of neck",[45.5,12,54.5,21]],
  ["Upper back",[41,24.5,59,33]],
@@ -1518,6 +1519,7 @@ function bmPlaces(){
  ANAT.forEach(function(row){
   if(row.h)add(row.ids,bmEven(row.h.map(function(p){return [50-p[0]/mm,H.ytop+(H.topZ-p[1])/mm];})),'atlas');
   else if(row.v)add(row.ids,row.v.map(function(p){return [50+p[1],spine(p[0])];}),'spine');
+  else if(row.u)add(row.ids,row.u,'figure');
   else if(row.f)add(row.ids,row.f,'chart');
   else add(row.ids,[[50,PMYP[row.at]]],'seat');});
  BMPROP.forEach(function(r){add(r.ids,r.pts,'proposed');});
@@ -1577,13 +1579,13 @@ var BMRAMP=[[0,[178,122,84],0],[.14,[186,128,88],.22],[.4,[209,146,85],.52],[.7,
 /* each region's line to the spine: the nerve it rides, matched against the
    figure's own titles, and the level it enters at */
 var BMROUTE={
- front:{'Head':['Brainstem','C1'],'Neck':['Phrenic','C4'],'Chest':['Intercostal','T4'],'Abdomen':['Intercostal','T10'],
-  'Shoulder':['Phrenic','C5'],'Upper arm':['Median','C7'],'Forearm':['Median','C7'],'Palm':['Median','C7'],
-  'Hip':['Femoral','L3'],'Thigh':['Femoral','L3'],'Knee':['Saphenous','L3'],'Shin':['Deep fibular','L5'],'Ankle':['Deep fibular','L5'],'Foot':['Deep fibular','L5']},
- back:{'Back of head':['Greater occipital','C2'],'Back of neck':['Cervical plexus','C3'],'Upper back':['Spinal nerves','T4'],
+ front:{'Head':['Trigeminal','C1'],'Neck':['Transverse cervical','C3'],'Chest':['Intercostal','T4'],'Abdomen':['Intercostal','T10'],
+  'Shoulder':['Axillary','C5'],'Upper arm':['Musculocutaneous','C6'],'Forearm':['Median','C7'],'Palm':['Median','C7'],
+  'Hip':['Femoral','L3'],'Thigh':['Femoral','L3'],'Knee':['Saphenous','L3'],'Shin':['Deep fibular','L5'],'Ankle':['Deep fibular','L5'],'Foot':['Superficial fibular','L5']},
+ back:{'Back of head':['Greater occipital','C2'],'Back of neck':['Third occipital','C3'],'Upper back':['Spinal nerves','T4'],
   'Mid back':['Spinal nerves','T8'],'Low back':['Spinal nerves','L3'],'Sacrum':['Sacral plexus','S2'],'Trap':['Cervical plexus','C3'],
-  'Upper arm':['Axillary','C5'],'Forearm':['Radial','C7'],'Back of hand':['Radial','C7'],'Buttock':['Gluteal','L5'],
-  'Back of thigh':['Sciatic','L5'],'Back of knee':['Common fibular','L5'],'Calf':['Tibial','S1'],'Heel':['Tibial','S1']}};
+  'Upper arm':['Radial','C6'],'Forearm':['Radial','C7'],'Back of hand':['Radial','C7'],'Buttock':['Gluteal','L5'],
+  'Back of thigh':['Sciatic','L5'],'Back of knee':['Tibial','S1'],'Calf':['Tibial','S1'],'Heel':['Tibial','S1']}};
 /* the 48 regions onto the nine PAINREG lines, which are the only symptom and
    pattern text the engine carries today */
 var BMPAINMAP={'Head':'head','Back of head':'head','Neck':'throat','Back of neck':'throat','Shoulder':'shoulders','Trap':'shoulders',
@@ -1731,7 +1733,8 @@ function bmRoutes(G,host){
    pts.push([(1-t)*(1-t)*e[0]+2*(1-t)*t*mx+t*t*sp[0],(1-t)*(1-t)*e[1]+2*(1-t)*t*my+t*t*sp[1]]);}
   r.route=pts.map(function(q){return [q[0]+bmVX(r.v),q[1]];});
   r.samp=bmWithLen(r.route); r.routeLen=r.samp[r.samp.length-1][2];
-  r.nerve=best&&best.d<9?best.s.nm:null; r.level=rt[1];});}
+  /* a nerve the figure draws no line for is still named: the route runs straight to its level */
+  r.nerve=best&&best.d<9?best.s.nm:rt[0]+' nerve'; r.level=rt[1];});}
 function bmWithLen(P){var L=0,o=[];
  for(var i=0;i<P.length;i++){if(i)L+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);o.push([P[i][0],P[i][1],L]);}return o;}
 /* THE 2D FIGURE IS BACK, 25 December, owner: the 3D figure was worse than the 2D. */
@@ -3001,14 +3004,17 @@ function bmLimbAt(q,v){
   s=[n[0]+dx/d*min,n[1]+dy/d*min];});
  return s;}
 /* the nerve that feeds a point, by the address table's own names for it */
+/* CHANGED 27 December: the front of the thigh is fed by the lumbar plexus only
+   (the femoral nerve comes from it; the lumbosacral trunk goes down the back),
+   and the groin by the genitofemoral and ilio-inguinal nerves, not the obturator. */
 var BMFEED={
  arm:{say:'Brachial Plexus',n:['Brachial Plexus']},
- thigh:{say:'Lumbar Plexus and Lumbosacral Trunk',n:['Lumbar Plexus','Lumbosacral Trunk']},
- inner:{say:'Obturator Nerve',n:['Anterior Branch of the Obturator Nerve','Posterior Branch of the Obturator Nerve']},
+ thigh:{say:'Lumbar Plexus',n:['Lumbar Plexus']},
+ groin:{say:'Genitofemoral and Ilio-inguinal Nerves',n:['Genitofemoral Nerve','Ilio-inguinal Nerve']},
  lower:{say:'Sciatic Nerve and Sacral Plexus',n:['Sciatic Nerve','Sacral Plexus']}};
 function bmLimbNerve(q){
  if(q.limb==='arm')return BMFEED.arm;
- if(q.nm==='Vitapa')return BMFEED.inner;
+ if(q.nm==='Vitapa')return BMFEED.groin;
  /* the front of the thigh and the knee; Indrabasti and everything under it, and the back of the leg */
  return /^(Lohitaksha|Urvi|Ani|Janu)$/.test(q.nm)?BMFEED.thigh:BMFEED.lower;}
 /* {say, ids, ch, id}: ch the heaviest charge among them and id the address holding it; read only */
@@ -3036,7 +3042,7 @@ function bmLimbFill(g,s,d,ch,col){
  g.save();g.clip();g.fillStyle=col;g.fillRect(s[0]-d,s[1]+d-h,2*d,h);g.restore();}
 /* a marker's own words: its name and where it is, and when it holds a load, the nerve and pattern it takes it from */
 function bmLimbTip(q){var w=bmLimbLoad(q);
- return {t:q.lab,b:(q.side==='r'?'Right ':'Left ')+q.limb+'.'
+ return {t:q.lab,b:(q.side==='r'?'Right ':'Left ')+q.limb+'.'+(q.nv?' Nerve here: '+q.nv+'.':'')
   +(w.ch>0?' Load from '+BY[w.id].k+', on the '+w.say+'.':'')};}
 /* THE ADDRESSES, AT THEIR CHARGE. A ring and the charge arc round it, the
    product's own reading circle: a faint track, and an arc filled to sq over

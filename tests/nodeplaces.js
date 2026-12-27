@@ -6,7 +6,7 @@
    put in the right place", and before that "dead accurate chart grade".
 
    Every marker the Body page draws on its 2D figure is held to a landmark
-   region of that figure: the 108 addresses, the 44 limb points, the 361
+   region of that figure: the 108 addresses, the limb points, the 361
    meridian points, the seven seats, the named ganglion dots of the nerve art,
    and the five mask patches. A region is a height band, a distance from the
    midline, a side of the person and a figure (front or back). The bands come
@@ -45,7 +45,7 @@ const f2=v=>(+v).toFixed(2);
    S1 46.6, the tailbone 52. */
 const LM={vertex:4.45, brow:10.1, eyes:10.8, nose:12.6, mouth:13.9, chin:15.5, larynx:17, C7:19, notch:21.4,
  clavicle:22.2, T4:24.2, nipple:29.5, xiphoid:32.5, T12:37, L1:38.6, navel:42.3, L4:43.4, asis:45.8, S1:46.6,
- pubis:50.5, coccyx:52, glutealFold:55.8, crotch:56.7, knee:71.2, ankle:91, sole:97.9};
+ pubis:50.5, coccyx:52, glutealFold:55.8, crotch:56.7, knee:71.2, ankle:93.9, sole:97.9};
 
 /* ---------- reading the product ---------- */
 const ctx={module:{exports:{}}}; vm.createContext(ctx);
@@ -79,7 +79,7 @@ const spine=lv=>{const R=E.ANATSPINE;let i=0;while(i<R.length-2&&lv>R[i+1][0])i+
  const a=R[i],b=R[i+1];return a[1]+(lv-a[0])*(b[1]-a[1])/(b[0]-a[0]);};
 const AT={};
 E.ANAT.forEach(r=>{const pts=r.h?r.h.map(p=>[50-p[0]/mm,H.ytop+(H.topZ-p[1])/mm])
-  :r.v?r.v.map(p=>[50+p[1],spine(p[0])]):r.f?r.f:[[50,seatY[r.at]]];
+  :r.v?r.v.map(p=>[50+p[1],spine(p[0])]):r.u?r.u:r.f?r.f:[[50,seatY[r.at]]];
  r.ids.forEach(id=>{(AT[id]=AT[id]||[]).push(...pts);});});
 
 /* ---------- the 108 addresses ----------
@@ -97,49 +97,52 @@ const ADDR=[
  ['head',8,10.5,         0,.8,'m',[80,105,101,90],'the pineal region'],
  ['head',9,11,           0,2,'p',[83],'the lateral geniculate'],
  ['head',9,11,           0,.8,'m',[103,86,100],'the hypothalamus'],
- ['head',9.5,LM.eyes+.7, 0,.8,'m',[79,76,92,77],'the optic chiasm and the midbrain, at eye height'],
+ ['head',9.5,LM.eyes+.7, 0,.8,'m',[79,92],'the optic chiasm and the midbrain, at eye height'],
+ ['head',9.5,LM.eyes+.7, .5,1.8,'p',[76,77],'the optic and oculomotor nerves, one each side'],
  ['head',9.5,11.5,       .8,2.5,'p',[104],'the hippocampus'],
- ['head',9.5,11.5,       .5,2.5,'l',[98],'the left amygdala'],
+ ['head',9.5,11.5,       .5,2.5,'p',[98],'the amygdala, one each side'],
  ['head',9.5,12,         1.5,3,'p',[102],'the temporal lobe, beside the ear'],
- ['head',10.5,LM.nose,   0,.8,'m',[96,81,78],'the brainstem, between eye and nose height'],
+ ['head',10.5,LM.nose,   0,.8,'m',[96],'the brainstem, between eye and nose height'],
+ ['head',10.5,LM.nose,   .3,1.8,'p',[81,78],'the trigeminal and abducens nerves, one each side of the brainstem'],
  ['back',7,11,           0,1.5,'p',[82],'the visual cortex, at the back of the head'],
- ['back',9,13,           0,.8,'m',[84],'the greater occipital nerve, at the bump at the back of the skull'],
+ ['back',11,12.5,        .8,1.6,'p',[84],'the greater occipital nerves, 2.3 cm out and 1.6 cm under the bump'],
  /* neck and shoulder */
- ['both',12,14,          0,.8,'m',[73],'the accessory root at C1'],
+ ['both',12,14,          .3,1,'p',[73],'the accessory roots, each side of the cord at C1'],
  ['front',13.5,16,       1.5,3.5,'p',[70],'glossopharyngeal, below the angle of the jaw'],
  ['front',13.5,16,       .5,2,'p',[68],'the pharyngeal plexus, C2 to C3'],
  ['front',13.5,16.5,     2,3.5,'p',[64],'the cervical plexus beside C3'],
  ['front',14,LM.C7,      1,3,'p',[72],'the cervical sympathetic chain, C2 to C7'],
- ['front',17.2,18.2,      .5,2.5,'p',[65,66,67,71],'the vocal cords, at the larynx, C5 to C6'],
- ['both',20,23.5,        5,9,'p',[69],'the top of the shoulder on the trapezius'],
+ ['front',17.2,18.2,      .5,2.5,'p',[65,66,67],'the vocal cords, at the larynx, C5 to C6'],
+ ['front',15.5,16.5,     .8,2,'p',[71],'the thyrohyoid membrane, between the hyoid and the thyroid cartilage'],
+ ['both',18.5,21,        3,5,'p',[69],'the side of the neck, 2 to 9 cm over the collarbone'],
  /* chest */
- ['front',LM.clavicle+.3,25, 4,8,'p',[74,60],'under the collarbone'],
- ['front',23.4,26.5,     0,.8,'m',[49,55],'the cardiac plexus, T4 to T5, where the windpipe divides'],
+ ['front',20.8,22,       4,7,'p',[74],'the middle of the collarbone'],
+ ['front',22.5,23.5,     3.5,5.5,'p',[60],'3 cm under the collarbone, 8 cm from the middle'],
+ ['front',23.4,26.5,     0,.8,'m',[49,55,62],'the cardiac plexus, T4 to T5, where the windpipe divides'],
  ['front',23.4,27,       1.5,4,'p',[61,58],'the roots of the lungs, T4 to T5'],
  ['front',23.4,27,       3,6,'p',[57],'the phrenic nerves beside the pericardium, T4 to T5'],
  ['front',25,31,         0,.8,'m',[53,63],'the heart\'s own nerves'],
- ['front',20,31,         0,.8,'m',[62],'the middle cervical cardiac nerve, between neck and heart'],
  ['front',25,31,         7,10,'p',[75],'the front of the armpit'],
  ['front',30,33.5,       3,7,'p',[54],'between the ribs under the breast'],
  ['front',27,33,         6.5,9,'p',[56],'the side of the chest'],
- ['front',25,LM.xiphoid, .5,2,'p',[51],'round the oesophagus, aortic arch to diaphragm'],
+ ['front',25,LM.xiphoid, 0,.8,'m',[51],'round the oesophagus, aortic arch to diaphragm'],
  ['front',27,36,         .5,2,'l',[52],'the descending aorta, left of the spine'],
  ['back',24,31,          0,2,'p',[50],'beside the spine between the shoulder blades'],
  ['back',27,31,          1,3,'p',[59],'the chain beside the seventh thoracic vertebra'],
  /* upper abdomen */
  ['front',29.5,35.5,     1,3,'p',[34],'the greater splanchnic, through the diaphragm'],
  ['front',LM.xiphoid+.5,36, 1,3,'p',[46],'under the tip of the breastbone'],
- ['front',32,36,         3,6,'r',[47],'the hepatic branches, at the diaphragm on the liver\'s side'],
+ ['front',34,36.5,       .8,2,'r',[47],'the hepatic branches, across the lesser omentum to the liver'],
  ['front',35,39,         1.5,4,'p',[37],'the lesser splanchnic at T12'],
  ['front',36.5,39,       0,.8,'m',[33,36],'the celiac plexus, T12 to L1'],
  ['front',36,39,         2,5,'r',[48],'the hepatic plexus'],
  ['front',36,40,         1,4,'l',[42],'over the pancreas at T12'],
- ['front',35,39,         4,9,'l',[41],'along the splenic artery to the spleen'],
+ ['front',35,39,         2,4,'l',[41],'along the splenic artery to the spleen'],
  ['front',37,40,         .5,2,'l',[40],'on the aorta at L1'],
  ['front',39,42,         .5,2,'l',[35],'on the aorta at L2'],
  ['front',40,LM.L4,      .8,3,'p',[15],'beside the lumbar bodies at L3'],
  ['front',LM.navel-.3,LM.navel+.3, 0,.8,'m',[44],'on the drawn navel'],
- ['back',34,38,          2,5,'p',[43,45],'above the kidneys: the adrenal at T12'],
+ ['back',34,38,          2,3.5,'p',[43,45],'above the kidneys: the adrenal at T12'],
  ['back',37,41.5,        2,5,'p',[38],'at the kidneys, L1 to L2'],
  ['back',37.5,41,        .5,1.8,'p',[39],'where the renal arteries leave the aorta'],
  ['back',37,40,          0,.8,'m',[16],'the end of the cord at L1'],
@@ -148,14 +151,20 @@ const ADDR=[
  ['back',40,47,          0,.8,'m',[8],'the cauda equina'],
  ['front',44.5,47,       4.5,7,'p',[7],'inside the front hip point'],
  ['front',44,47,         0,.8,'m',[22],'the superior hypogastric plexus, in front of L5 and S1'],
- ['front',LM.asis,LM.pubis+.5, 0,.8,'m',[3,26,5,24,21,30,29,25],'above the pubic bone'],
+ ['front',LM.asis,LM.pubis+.5, 1,2,'p',[3,26,29],'the inferior hypogastric plexuses, beside the rectum'],
+ ['front',LM.asis,LM.pubis+.5, .8,1.5,'p',[5,24,21,30],'the pelvic splanchnic nerves, each side'],
+ ['front',LM.asis,LM.pubis+.5, .5,1.2,'p',[25],'the uterovaginal or prostatic plexus, each side'],
  ['front',LM.S1,51.5,    1,3,'p',[23],'the pudendal plexus, S2 to S4'],
  ['front',49.5,52,       2,4.5,'p',[10,20],'the obturator canal under the pubic bone'],
  ['front',49.5,50.5,     .8,2,'p',[18,31],'the superficial inguinal ring, at the pubic crest'],
- ['front',50.5,54.5,     0,.8,'m',[12],'the pelvic floor'],
- ['front',51,LM.glutealFold, 0,.8,'m',[2,19,11,32],'the perineum and the genitals'],
+ ['front',50.5,54.5,     1,2,'p',[12],'the pelvic floor, each side'],
+ ['front',51,LM.glutealFold, 1,2,'p',[2,11],'the pudendal and perineal nerves, each side'],
+ ['back',51,LM.glutealFold, .7,1.5,'p',[19],'the inferior rectal nerves, behind, each side'],
+ ['front',51,LM.glutealFold, 0,.8,'m',[32],'the dorsal nerve, beside the midline'],
  ['back',48.5,49.6,      .8,2.5,'p',[27],'in front of the middle of the sacrum'],
- ['back',47.2,48.2,      1.5,4,'p',[17,28,4,13],'the sacroiliac dimples, level with S2'],
+ ['back',47.2,48.2,      1.5,4,'p',[17],'the sacroiliac dimples, level with S2'],
+ ['back',47.2,48.2,      .8,1.6,'p',[4,13],'the sacral foramina, level with S2'],
+ ['back',45.8,46.8,      1.5,4,'p',[28],'over the wing of the sacrum'],
  ['back',50.5,LM.coccyx+2, 0,.8,'m',[6],'the tailbone'],
  ['back',49,53,          3.5,8,'p',[14,9],'the middle of the buttock, above the fold']];
 const UNSOURCED=[99,108];
@@ -179,15 +188,15 @@ UNSOURCED.forEach(id=>ok(BY[id].n===null,'address '+id+' is listed unsourced and
 say(held.size+' held, '+UNSOURCED.length+' unsourced ('+UNSOURCED.join(', ')+')');
 
 /* ---------- the limb points: [figure, top, bottom] by their own words ---------- */
-g('2  the 44 limb points');
-const LIMB={'arm Kakshadhara':['front',25,31],'arm Lohitaksha':['front',26.5,32],'arm Urvi':['front',28,32],
+g('2  the limb points');
+const LIMB={'arm Axillary':['back',22,26],'arm Kakshadhara':['front',25,31],'arm Lohitaksha':['front',26.5,32],'arm Urvi':['front',28,32],
  'arm Ani':['front',34,37],'arm Kurpara':['front',37.5,40],'arm Indrabasti':['front',42,47],'arm Manibandha':['front',49,52],
  'arm Kurchashira':['front',49.5,52],'arm Kurcha':['front',51.5,54],'arm Kshipra':['front',52.5,55.5],
  'arm Talahridaya':['front',52,56],
  'leg Vitapa':['front',49.5,50.5],'leg Lohitaksha':['front',52.9,53.9],'leg Urvi':['front',58,64],
  'leg Ani':['front',66.5,69.2],'leg Janu':['front',LM.knee-1.2,LM.knee+1.2],'leg Indrabasti':['back',73.5,82],
- 'leg Gulpha':['back',88,92],'leg Kurchashira':['front',90,93.5],'leg Kurcha':['front',92,95.5],
- 'leg Talahridaya':['front',93,96.5],'leg Kshipra':['front',95,LM.sole]};
+ 'leg Gulpha':['back',93,95],'leg Kurchashira':['front',94.6,95.6],'leg Kurcha':['front',95.3,96.2],
+ 'leg Talahridaya':['front',96,97],'leg Kshipra':['front',96.3,LM.sole]};
 E.LIMB.forEach(q=>{const r=LIMB[q.limb+' '+q.nm], tag=q.side+' '+q.limb+' '+q.nm+' ('+q.say+')';
  if(!r){ok(false,tag+': no region');return;}
  ok(q.face===r[0],tag+': on the '+q.face+', belongs on the '+r[0]);

@@ -6982,7 +6982,7 @@ g('40 · the seat tone is the seat\'s own, and it is off until turned on');
 
  /* Register contract: provenance is part of the result, not merely a label.
     Keep the two models separate and never guess a missing anatomical point. */
- const sources=/^(head-coordinate|spine-coordinate|chart-coordinate)(-clamped)?$/;
+ const sources=/^(head-coordinate|spine-coordinate|figure-coordinate|chart-coordinate)(-clamped)?$/;
  const anchors=E.PMBANDS.map(b=>({y:b.yp,hz:E.seatHz(b.b)})).sort((a,b)=>a.y-b.y);
  const low=Math.min(...anchors.map(a=>a.hz)),high=Math.max(...anchors.map(a=>a.hz));
  ok(anchors.length===7&&anchors.every((a,i)=>Number.isFinite(a.y)&&Number.isFinite(a.hz)&&

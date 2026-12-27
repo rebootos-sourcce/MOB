@@ -6499,3 +6499,14 @@ The team's picks, each open to his correction.
 - **Save** keeps it in a Saved list on the quest page, with no ring. A saved side quest still holds the one side place, so no new one is offered until it is started and done, or deleted.
 - **Add to ritual** writes a week of the practice the law's seat calls for, through the ritual's own writer, and keeps the quest in Saved. The card's "Add to my ritual" now does the same.
 - **Delete** is for good. Said aloud, SeaQ asks first.
+
+## Body map places moved onto landmarks, and a shoulder point. 27 December
+
+His bar for the places: "Those should be dead accurate." Every row the audit graded wrong or close moved to its own landmark. The approved figure is not redrawn: its trunk is long for a real body, so a place is set against the bone or level beside it.
+
+Team's picks, open to change:
+- A shoulder point in each arm (axillary nerve, C5 to C6). It is not a classical marma. It is fed by the brachial plexus, like the other arm points.
+- How far out the paired marks stand where no page read gives a distance: the cranial nerves in the head, the pelvic plexuses, the pudendal branches, the accessory roots.
+- Each arm point names its own nerve on hover, and its load still comes from the plexus those nerves leave.
+
+Names, charge and seat are unchanged. Rows 99 and 108 stay as ruled. `tests/movedplaces.js` holds each moved row.

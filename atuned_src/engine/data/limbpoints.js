@@ -1,9 +1,9 @@
 /* ============================================================
-   THE 44 LIMB MARMA POINTS, PLACES ONLY. The owner, 24 December: "if you get
+   THE LIMB MARMA POINTS, PLACES ONLY. The owner, 24 December: "if you get
    them placed, we can figure out what they are later on. Just get the accurate
    location and we'll figure out the word later on."
 
-   Eleven points in each limb, 22 written here once and mirrored. A row carries
+   The points of each limb are written here once and mirrored. A row carries
    its name (nm, an internal key), the plain place a person reads (lab, owner
    ruling: "Say Groin"), its limb, the figure it is drawn on, the rule that places it, where
    that location comes from, and the plain words for the location. It carries no
@@ -33,38 +33,46 @@
    silhouette shows neither, and the knee (0.285) from the same table. Three finger breadths (3 angula) is taken as 6 cm
    on a 175 cm person.
    ============================================================ */
+/* CHANGED 27 December. A twelfth point in each arm, the shoulder, the team's
+   pick (DECISIONS.md): the axillary nerve, C5 to C6, where it turns round the
+   top of the arm bone, 5 to 7 cm under the shoulder tip. And each arm point
+   names in nv the nerve really at that place; the load it shows still comes
+   from the address on the plexus those nerves leave. */
 var LIMBPTS=[
- {nm:'Kakshadhara', lab:'Front of the armpit', limb:'arm', face:'front', src:'text', say:'the front of the armpit',
+ {nm:'Axillary', lab:'Shoulder', nv:'axillary nerve', limb:'arm', face:'back', src:'text', say:'the outer side of the shoulder',
+  rule:'5 cm below the top of the shoulder, on the outer side of the arm bone',
+  at:function(L){var y=L.shoulder+5*L.angula3/6; return [L.row(y,'arm')[0]+1.6, y];}},
+ {nm:'Kakshadhara', lab:'Front of the armpit', nv:'brachial plexus', limb:'arm', face:'front', src:'text', say:'the front of the armpit',
   rule:'the front of the armpit, where the marma chart draws it (ANAT, m.kaksha)',
   at:function(L){return L.kaksha;}},
- {nm:'Lohitaksha', lab:'Top of the arm', limb:'arm', face:'front', src:'text', say:'the root of the arm, at the armpit',
+ {nm:'Lohitaksha', lab:'Top of the arm', nv:'medial cutaneous nerve of the arm', limb:'arm', face:'front', src:'text', say:'the root of the arm, at the armpit',
   rule:'just below the armpit: half way from the armpit point to the middle of the upper arm, on the inner side',
   at:function(L){var y=(L.kaksha[1]+(L.shoulder+L.elbow)/2)/2; return [(L.arm(y)+L.kaksha[0])/2, y];}},
- {nm:'Urvi', lab:'Middle of the upper arm', limb:'arm', face:'front', src:'classical', say:'the middle of the upper arm',
+ {nm:'Urvi', lab:'Middle of the upper arm', nv:'musculocutaneous', limb:'arm', face:'front', src:'classical', say:'the middle of the upper arm',
   rule:'half way from the shoulder to the elbow, on the middle of the arm',
   at:function(L){var y=(L.shoulder+L.elbow)/2; return [L.arm(y), y];}},
- {nm:'Ani', lab:'Above the elbow', limb:'arm', face:'front', src:'text', say:'three finger breadths above the elbow',
+ {nm:'Ani', lab:'Above the elbow', nv:'musculocutaneous, with the median beside it', limb:'arm', face:'front', src:'text', say:'three finger breadths above the elbow',
   rule:'3 angula above the elbow, toward the shoulder',
   at:function(L){var y=L.elbow-L.angula3; return [L.arm(y), y];}},
- {nm:'Kurpara', lab:'Inner elbow', limb:'arm', face:'front', src:'text', say:'the inner elbow',
+ {nm:'Kurpara', lab:'Inner elbow', nv:'median', limb:'arm', face:'front', src:'text', say:'the inner elbow',
   rule:'elbow height, half way from the middle of the arm to its inner (little finger) edge',
   at:function(L){return [(L.arm(L.elbow)+L.row(L.elbow,'arm')[1])/2, L.elbow];}},
- {nm:'Indrabasti', lab:'Middle of the forearm', limb:'arm', face:'front', src:'chart', say:'the middle of the forearm',
+ {nm:'Indrabasti', lab:'Middle of the forearm', nv:'median', limb:'arm', face:'front', src:'chart', say:'the middle of the forearm',
   rule:'half way from the elbow to the wrist',
   at:function(L){var y=(L.elbow+L.wrist)/2; return [L.arm(y), y];}},
- {nm:'Manibandha', lab:'Wrist', limb:'arm', face:'front', src:'chart', say:'the wrist joint',
+ {nm:'Manibandha', lab:'Wrist', nv:'median and ulnar', limb:'arm', face:'front', src:'chart', say:'the wrist joint',
   rule:'the narrowest point of the outline between forearm and hand',
   at:function(L){return [L.arm(L.wrist), L.wrist];}},
- {nm:'Kurchashira', lab:'Below the wrist', limb:'arm', face:'front', src:'chart', say:'below the wrist, at the root of the thumb',
+ {nm:'Kurchashira', lab:'Below the wrist', nv:'radial', limb:'arm', face:'front', src:'chart', say:'below the wrist, at the root of the thumb',
   rule:'just past the wrist, half way from the middle of the wrist to the thumb edge',
   at:function(L){var y=L.wrist+0.7; return [(L.arm(y)+L.row(y,'arm')[0])/2, y];}},
- {nm:'Kurcha', lab:'Base of the thumb', limb:'arm', face:'front', src:'chart', say:'the base of the thumb',
+ {nm:'Kurcha', lab:'Base of the thumb', nv:'median', limb:'arm', face:'front', src:'chart', say:'the base of the thumb',
   rule:'six tenths of the way from the wrist to the thumb web, on the thumb pad',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.6);}},
- {nm:'Kshipra', lab:'Between thumb and index finger', limb:'arm', face:'front', src:'text', say:'between the thumb and the index finger',
+ {nm:'Kshipra', lab:'Between thumb and index finger', nv:'median and radial', limb:'arm', face:'front', src:'text', say:'between the thumb and the index finger',
   rule:'the notch of the outline between thumb and index finger, a tenth back toward the wrist',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.9);}},
- {nm:'Talahridaya', lab:'Center of the palm', limb:'arm', face:'front', src:'text', say:'the center of the palm',
+ {nm:'Talahridaya', lab:'Center of the palm', nv:'median and ulnar', limb:'arm', face:'front', src:'text', say:'the center of the palm',
   rule:'half way from the wrist to the root of the middle finger',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], limbBetween(L.webs[1],L.webs[2],0.5), 0.5);}},
  {nm:'Vitapa', lab:'Groin', limb:'leg', face:'front', src:'text', say:'the groin, between the thigh and the genitals',
@@ -86,11 +94,11 @@ var LIMBPTS=[
   rule:'0.26 of knee to ankle below the knee, as the marma chart draws it',
   at:function(L){var y=L.knee+0.26*(L.ankle-L.knee); return [L.leg(y), y];}},
  {nm:'Gulpha', lab:'Ankle', limb:'leg', face:'back', src:'chart', say:'the ankle joint',
-  rule:'the narrowest point of the outline above the foot',
+  rule:'0.042 of stature above the sole, the height of the ankle bone',
   at:function(L){return [L.leg(L.ankle), L.ankle];}},
  {nm:'Kurchashira', lab:'Below the ankle', limb:'leg', face:'front', src:'chart', say:'below the ankle',
   rule:'just below the ankle, half way from the middle to the outer edge',
-  at:function(L){var y=L.ankle+2; return [(L.leg(y)+L.row(y,'leg')[0])/2, y];}},
+  at:function(L){var y=L.ankle+1.2; return [(L.leg(y)+L.row(y,'leg')[0])/2, y];}},
  {nm:'Kurcha', lab:'Top of the foot', limb:'leg', face:'front', src:'chart', say:'the top of the foot',
   rule:'half way from the ankle to the first web of the toes',
   at:function(L){return limbBetween([L.leg(L.ankle),L.ankle], L.toeWeb, 0.5);}},
@@ -131,7 +139,10 @@ function limbLandmarks(){
  /* CHANGED 25 December: the knee was the outline's narrowest row under the
     thigh, which on this figure is below the knee cap, 6 cm too low. It is a
     share of stature, as the shoulder and elbow are. */
- var knee=sole-0.285*H, ankle=narrowest(knee+10,sole-4,'leg');
+ /* CHANGED 27 December: the ankle was the narrowest row of the shin, 17 cm above
+    the sole. The outer ankle bone stands 7.3 cm up on a 175.6 cm man (ANSUR II
+    lateral malleolus height), 0.042 of stature. */
+ var knee=sole-0.285*H, ankle=sole-0.042*H;
  /* a web is a vertex higher than both its neighbours: between two fingers, or two toes */
  var high=function(j){return P[j][1]<P[j-1][1]&&P[j][1]<P[j+1][1];};
  var wx=row(wrist,'arm')[1], webs=[], toes=[];
@@ -149,12 +160,12 @@ function limbLandmarks(){
   arm:function(y){return y<a0?x0+slope*(y-a0):mid(y,'arm');},
   leg:function(y){return mid(y,'leg');}});}
 
-/* all 44 in figure units: each row on the person's right, then its mirror on their left */
+/* all of them in figure units: each row on the person's right, then its mirror on their left */
 var _limbPts=null;
 function limbPoints(){
  if(_limbPts)return _limbPts;
  var L=limbLandmarks(), out=[];
  ['r','l'].forEach(function(side){LIMBPTS.forEach(function(q){var p=q.at(L), x=Math.round(p[0]*100)/100;
-  out.push({nm:q.nm,lab:q.lab,limb:q.limb,side:side,face:q.face,rule:q.rule,src:q.src,say:q.say,
+  out.push({nm:q.nm,lab:q.lab,nv:q.nv||'',limb:q.limb,side:side,face:q.face,rule:q.rule,src:q.src,say:q.say,
    x:side==='r'?x:Math.round((100-x)*100)/100, y:Math.round(p[1]*100)/100});});});
  return (_limbPts=out);}

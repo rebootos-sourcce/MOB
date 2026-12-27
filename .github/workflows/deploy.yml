@@ -262,6 +262,10 @@ jobs:
       # to a landmark region of the 2D figure. Node only, under a second.
       - name: node places gate, every mark on the figure in its own region
         run: node tests/nodeplaces.js 2>&1 | tee "$RUNNER_TEMP/gates/nodeplaces.log"
+      # THE PLACES MOVED ON 27 DECEMBER, each held to the bone, level or
+      # neighbour it was moved onto. Node only, under a second.
+      - name: moved places gate, each moved mark on its landmark
+        run: node tests/movedplaces.js 2>&1 | tee "$RUNNER_TEMP/gates/movedplaces.log"
       # THE NERVE PATHS BETWEEN ADDRESSES, 11 December. NERVEPATH draws curves
       # through ANAT's places and atlas levels; without this a waypoint that
       # stops being placed, a curve that leaves the body or a two point
