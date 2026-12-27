@@ -48,7 +48,11 @@ async function show(p,g){
   setTab(TAB[t]); render();
   if(g==='quest'){ AV.sub='quest'; renderAvatar('centre'); renderAvatar(); }
   await w(350); pagePopOpen(true); },[g,TABOF[g]]);
- await p.waitForTimeout(250); }
+ await p.waitForTimeout(250); await rest(p); }
+/* the card rises in since 27 December, so it is measured once it has arrived */
+const rest=p=>p.evaluate(()=>Promise.all(document.getAnimations()
+ .filter(a=>a.effect&&a.effect.target&&a.effect.target.closest&&a.effect.target.closest('#pgpop')&&a.transitionProperty==='translate')
+ .map(a=>a.finished.catch(()=>{}))));
 const keeps=p=>p.evaluate(()=>JSON.stringify([S.charge,S.law,S.doms,S.arcs,(CURP.rituals||[]).length,((CURP.story||{}).entries||[]).length,CURP.purpose]));
 /* every card, every answer, on one record */
 async function cards(p,W,H,who){
