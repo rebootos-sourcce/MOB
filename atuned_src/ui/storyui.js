@@ -3719,7 +3719,7 @@ function srcPaint(){
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(fresh&&!toModel&&!cur.mp&&cur.q)srcStand(cur);
   if(fresh&&!toModel&&cur.q&&!cur.mp){if(typeof talkLog==='function')talkLog('line',{row:cur,why:modelPlan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}
-  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck||cur.stand?cur.mCtx:undefined});});}
+  if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
      person finishing, the Apple-grade bar that there is never dead air while
      Source AI thinks. A model round trip is a real wait of seconds, so the
@@ -4920,7 +4920,7 @@ function srcModelStartupWait(cur,turn){
   // Keep the settled fallback through this repaint, then release the hold.
   // If the repaint replaced it with a deliberate new action, never speak it.
   try{srcPaint();}finally{cur.mStartup=false;}
-  if(!toModel&&ST_WANT_LISTEN&&!STV.typed&&SRC_CHAT[SRC_CHAT.length-1]===cur&&!cur.mp){var ticket=srcPeerVoiceTicket(cur);if(ticket)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.stand?cur.mCtx:undefined});});}
+  if(!toModel&&ST_WANT_LISTEN&&!STV.typed&&SRC_CHAT[SRC_CHAT.length-1]===cur&&!cur.mp){var ticket=srcPeerVoiceTicket(cur);if(ticket)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket});});}
  }
  timer=setTimeout(function(){finish(true);},SRC_STARTUP_WAIT_MS);
  Promise.resolve(probe).then(function(){finish(false);},function(){finish(false);});
@@ -10372,7 +10372,10 @@ function stSrcSpeak(line,o){
     spoken straight, because a fault in the check may only ever silence
     Source AI, never the door to help. */
  var thrLine=(line==null&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
- if(!o.force&&!o.own&&!stSafe()&&!srcLineOk(text,thrLine?SRC_THR.pending.ctx||SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
+ /* a stand in is spoken through the context it was drawn with, however it is asked for: read as anything else it
+    was on the screen and never heard */
+ var stood=SRC_CHAT.filter(function(r){return r.stand&&r.q===text;})[0];
+ if(!o.force&&!o.own&&!stSafe()&&!(stood&&srcLineOk(text,stood.mCtx))&&!srcLineOk(text,thrLine?SRC_THR.pending.ctx||SRC_THR_CTX:o.modelContext||(o.kind==='model'?srcTalkCtx({kind:'model'}):
   o.kind&&o.kind!=='talk'?{kind:o.kind}:srcTalkCtx()))){ fin(false,'held'); return; }
  /* a press with no line given speaks what srcSayNow chose: if that was the
     opener and the voice never plays it, the next press may say it again,
