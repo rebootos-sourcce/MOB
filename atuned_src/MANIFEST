@@ -98,6 +98,8 @@ engine/srcthread.js
 engine/astro.js
 engine/birth.js
 engine/numerology.js
+engine/data/nameroots.js
+engine/nameroot.js
 engine/overlap.js
 engine/seed.js
 engine/read.js

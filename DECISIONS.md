@@ -10,6 +10,26 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## A name's root energy goes on the Summary (27 December)
+
+His words, typed: "We need to do something about that name system. For capturing
+a person's root energetics and adding that to their summary." On the page that
+reads like a newspaper: "Okay, that's where that information should go." And:
+"we need rules to get the root name energetics", "it doesn't need to be long;
+just needs to be, you know, maybe a paragraph. On each part of their name."
+
+It overrides "No etymology table". The rules are at the head of
+`engine/data/nameroots.js`: a name is read in parts, its root is the old word it
+came from, a family name built on another name is a child of it, and the root
+picks one energy that is written once, never per name. A name the table does not
+hold prints nothing and is never guessed. Nothing leaves the device.
+
+Team's picks, open to his correction: which root leads where a name has two, the
+energy each root is given, and the sentence for each place in the name. Not
+built: a person typing what their own name means. The rule for it is in
+`nameRoots` (theirs beats the table) and no field writes it yet.
+`tests/nameroot.js` holds the rules.
+
 ## A spoken quiz finisher lands on Summary. Ruled 25 December.
 
 His words: "Get your complete summary, and see what's running you." That is
@@ -1816,7 +1836,8 @@ the two routes to Expression are both kept because digit summing preserves
 value mod nine, so only the master rule can separate them. When it does, the
 parts are the reading.
 
-No etymology table. A root meaning for an arbitrary name cannot be looked up on
+OVERRIDDEN, 27 December, by "A name's root energy goes on the Summary": No
+etymology table. A root meaning for an arbitrary name cannot be looked up on
 a device that makes no outbound request, and inventing one is the kind of claim
 this instrument does not make. What a name part carries is computed, not
 remembered.

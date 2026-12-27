@@ -14762,6 +14762,18 @@ html body.tab-summary #sum .sum-wrap{max-width:1120px;margin:0 auto;padding:24px
 #sum .sum-wrap>.fmla .fmla-k{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0;width:auto}
 #sum .sum-wrap>.fmla .fmla-p{display:flex;flex-direction:row;align-items:baseline;gap:8px;margin:0;text-align:left}
 #sum .sum-wrap>.fmla .fmla-p b{font-size:16px;line-height:24px;margin:0}
+/* the name's columns, 27 December: even columns, one rule between them */
+#sum .sg-names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;margin:24px 0 0;padding:0 0 24px;border-bottom:1px solid var(--ink)}
+#sum .sg-names[data-n="1"]{grid-template-columns:minmax(0,1fr)}
+#sum .sg-names[data-n="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#sum .sg-nm{position:relative;min-width:0}
+#sum .sg-nm+.sg-nm::before{content:"";position:absolute;left:-24px;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--ink) 24%,transparent)}
+#sum .sg-nm h2{display:flex;flex-direction:column;gap:4px;margin:0 0 12px;font-weight:600}
+#sum .sg-nm-n{font-size:26px;line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
+#sum .sg-nm-e{font-size:14px;line-height:1.3;color:var(--ink)}
+#sum .sg-nm p{margin:0;font-size:15px;line-height:1.6;color:var(--ink)}
+@container (max-width:640px){#sum .sg-names,#sum .sg-names[data-n]{grid-template-columns:minmax(0,1fr);gap:32px}
+ #sum .sg-nm+.sg-nm::before{left:0;right:0;bottom:auto;top:-16px;width:auto;height:1px}}
 #sum .sum-talkp{margin:16px 0 0}
 #sum .sg-story,#sum .s-readbox{background:none;border:0;box-shadow:none;padding:0;margin:0;border-radius:0}
 /* the grid: lead across two, the star plate beside it, three columns under */

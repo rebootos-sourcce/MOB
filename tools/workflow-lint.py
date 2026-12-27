@@ -327,6 +327,7 @@ BROWSER = {
     'ears': ('node tests/ears.js', 20),
 # the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
     'talklag': ('node tests/talklag.js', 40),
+    'nameroot': ('node tests/nameroot.js', 20),
     'threadpin': ('node tests/threadpin.js', 20),
 # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
     'hubintent': ('node tests/hubintent.js', 20),

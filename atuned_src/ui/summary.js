@@ -671,7 +671,7 @@ function sumUnread(r){
     that stood beside the doors is struck (27 November), and the birth's own
     marks are the left rail's bars. Nothing here is read off the field, so
     nothing here is a reading. */
- return sumWho(r,B,false)+hero+(B.sp?'<div class="np np-solo">'+sumPlate(B)+'</div>':'');}
+ return sumWho(r,B,false)+sumNames()+hero+(B.sp?'<div class="np np-solo">'+sumPlate(B)+'</div>':'');}
 
 /* ============================================================
    THE SUMMARY, REBUILT. Named wrong four times and this is the correction.
@@ -724,10 +724,8 @@ function sumUnread(r){
                                           LP_RUNS, HD_LINE_RUNS
      the name's number                    NUM_CORE ex, so and pe
 
-   A name's etymology is not here and is not coming from here: DECISIONS.md
-   rules it out, because a meaning for an arbitrary name cannot be looked up on
-   a device that makes no request, and inventing one is a claim this
-   instrument does not make. What a name carries is its number.
+   the name's root                      engine/data/nameroots.js, sumNames below
+   A name that table does not hold has no root here and is never guessed.
 
    Nothing prints off a default. The block reads only what the person entered,
    a name and a birth, so it is the same on a profile that has been read and on
@@ -786,6 +784,18 @@ function sumWho(r,B,full){
   +(typeof sumTalkBtn==='function'?sumTalkBtn(r):'')
   +'<div class="np-date"><span class="s-pwho">'+((B.full&&B.full!==first)?esc(B.full):'')+'</span><time>'+esc(day)+'</time></div>'
   +line+'</header>'+(full?sumGift():'');}
+/* THE ROOT ENERGY OF THE NAME, owner, 27 December: "that's where that
+   information should go", the page that reads like a newspaper, and "maybe a
+   paragraph. On each part of their name." One column a part, straight under
+   the masthead: the energy's name, the part, the root and the paragraph. The
+   rules and the table are engine/data/nameroots.js. A name nobody entered, or
+   one the table does not hold, draws nothing. */
+function sumNames(){
+ var R=nameRoots(CURP&&CURP.who); if(!R.length)return '';
+ return '<section class="sg-names" data-grp="names" data-n="'+Math.min(R.length,3)+'">'+R.map(function(x){
+  return '<article class="sg-nm"><h2><span class="sg-nm-n">'+esc(x.nm)+'</span>'
+   +(x.label?'<span class="sg-nm-e">'+esc(x.label)+'</span>':'')+'</h2>'
+   +'<p>'+esc(x.say)+'</p></article>';}).join('')+'</section>';}
 /* THE BAND AND THE GIFT, MOVED OFF THE NAME AND INTO THE INFORMATION COLUMN.
    Read once, at the top of the drivers card (sg-side), next to "What drives
    it" rather than crowding the plate. Both pieces are unchanged, only their
@@ -1001,7 +1011,7 @@ function sumFull(r){
     button that asked for it. */
  /* THE THREE PARTS, under the name, 25 December: why the score is not 100.
     Nothing draws for a reading that is not complete. */
- return sumWho(r,B,true)
+ return sumWho(r,B,true)+sumNames()
   +formulaBarHtml(formulaRead(r))
   +'<section id="sumtalk" class="sum-talkp" aria-live="polite">'+(typeof sumTalkPanel==='function'?sumTalkPanel():'')+'</section>'
   +'<section class="sg-card sg-story" data-grp="story"><div class="s-readbox sg-flat">'+sumStory(r)+'</div></section>';}

@@ -686,6 +686,8 @@ jobs:
           - { gate: talklag, timeout: 40, command: node tests/talklag.js }
           # one story is one thread, 22 December (tests/threadpin.js)
           - { gate: threadpin, timeout: 20, command: node tests/threadpin.js }
+          # the root energy of a name, 27 December (tests/nameroot.js)
+          - { gate: nameroot, timeout: 20, command: node tests/nameroot.js }
           # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js headless, tests/hub.js real Chromium)
           - { gate: hub, timeout: 20, command: node tests/hub.js }
           # delete by voice, 24 December, owner ruling (tests/hubdel.js): one clear yes, the item's own writer, and a story with delete words starts nothing
