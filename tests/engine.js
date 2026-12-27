@@ -75,7 +75,11 @@ g('1b · every table keyed by law agrees with SI');
   ok(new Set(qs.map(q=>q.q)).size===qs.length,'no question is asked twice');
   const quiz=[];E.QZ_ITEMS.forEach(it=>Object.values(it.lines).forEach(l=>quiz.push(l[0],l[1])));
   ok(quiz.length>0&&!qs.some(q=>quiz.indexOf(q.q)>=0),'none repeats a quiz line word for word');
-  ok(!qs.some(q=>/most people|doctor/i.test(q.q)),'and none says most people');}
+  ok(!qs.some(q=>/most people|doctor/i.test(q.q)),'and none says most people');
+  /* nobody has to have one of these to answer, and nobody who lost one is
+     asked about them */
+  const own=qs.filter(q=>/\b(son|daughter|child|children|kids?|pet|dog|cat|partner|car|driving|parking|dad|mom|mother|father|parents?|grandpa|grandma|brother|sister|aunt|roommate|husband|wife)\b/i.test(q.q));
+  ok(own.length===0,'no question assumes a child, a pet, a partner, a car or a living parent: '+JSON.stringify(own.map(q=>q.q)));}
 }
 
 g('1 · data integrity');

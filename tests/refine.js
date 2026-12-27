@@ -96,7 +96,7 @@ const hear = async (p, t) => { await p.evaluate(t => __hear(t), t); await wait(p
     earsOn = () => true; earsMime = () => 'audio/webm'; srcVoiceWhyNot = () => ''; const on = say(); earsOn = () => false; const off = say(); [earsOn, earsMime, srcVoiceWhyNot] = was; rqPaint(); return { on, off }; });
   ok(!!L.priv && both.on[0] && /our server to ElevenLabs/.test(both.on[1]) && /only your number/.test(both.on[1]) && !both.off[0] && /company that makes it/.test(both.off[1]) && !/ElevenLabs/.test(both.off[1]),
     'the microphone sentence stands before the first press, and names who hears it: ' + JSON.stringify(both));
-  ok(s.said.length === 1 && s.said[0] === s.q, 'SeaQ says the question once, ' + JSON.stringify(s.said));
+  ok(s.said.length === 1 && s.said[0] === 'Zero is never. Ten is always. ' + s.q, 'SeaQ says the scale and then the question, once, ' + JSON.stringify(s.said));
   ok(s.mic === 0, 'and no microphone opens before the first press');
 
   console.log('\n=== a press ===');
@@ -149,6 +149,7 @@ const hear = async (p, t) => { await p.evaluate(t => __hear(t), t); await wait(p
   ok(await p.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-avtile') === 'questions'), 'and the keyboard is on the tile that opens it');
   await tile(p); s = await see(p);
   ok(s.on && s.at === s.a2, 'opening it again carries on from the first not answered');
+  ok(s.said.filter(t => /Zero is never/.test(t)).length === 1 && s.said[s.said.length - 1] === s.q, 'and the scale is not said again in this visit, ' + JSON.stringify(s.said.slice(-2)));
   /* the pointer rests where an icon was, and its tip would take the first Escape */
   await p.mouse.move(5, 5); await wait(p);
   await p.keyboard.press('Escape'); await wait(p);
@@ -236,7 +237,8 @@ const hear = async (p, t) => { await p.evaluate(t => __hear(t), t); await wait(p
   await p.evaluate(() => { ritStartPlan({ steps: ['refine'], days: 0, on: [ritWd(ritToday0())] }, 'Added.'); ritsayStart([], false); const x = ritsayItems(); ritsayGo({ items: x }); });
   await p.waitForFunction(() => RQ.rit && S.tab === TAB.INTAKE && !!document.getElementById('avcq'), null, { timeout: 20000 });
   s = await see(p);
-  ok(s.at === s.first && s.said.includes(s.q), T + 'its turn comes and SeaQ reads the question, ' + JSON.stringify(s.said.slice(-2)));
+  ok(s.at === s.first && s.said.some(t => t.endsWith(s.q)) && s.said.filter(t => /^Zero is never\. Ten is always\. /.test(t)).length === 1 && !/Zero is never/.test(await p.evaluate(() => document.getElementById('avcq').innerText)),
+    T + 'its turn comes and SeaQ reads the question, the scale said once in the visit and never on screen, ' + JSON.stringify(s.said.slice(-2)));
   await wait(p, 300); await tap(p, 8);
   await p.waitForFunction(() => !HUB.rit, null, { timeout: 30000 });
   ok((await mine()).done, T + 'answered in the walk, it is done, and the walk goes on to its end');
