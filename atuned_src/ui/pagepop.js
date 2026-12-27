@@ -131,6 +131,16 @@ var PP_PAGES={
   ['New ritual','Pick something small, then days and a time.','plus',function(){return ppPress(ppEl('#ritnew'));}],
   ['Morning','Start your day with it.','sun',function(){return ppPress(ppEl('#ritmorn'));}],
   ['Kept today','Done it? Press Kept today.','check',function(){return ppPoint(ppEl('.r9-kept'))||ppPoint(ppEl('.r9-bk'))||ppPoint(ppEl('#ritnew'));}]]},
+ /* a ready made journey each, and Start opens it playing. MED_ACT.ready is the
+    press the page's own picks make, the care note first on a first play. No
+    line here says a sound mends anything */
+ jrny:{nm:'Meditative journeys',why:'You lie down tired and your head keeps the meeting going. Pick one, close your eyes, and give your ears something else to follow.',
+  q:'Which one now?',picks:[
+  ['Sleep','For lying down at night.','moon','sleep'],
+  ['Anxious','For when you are wound up.','limbo','anxious'],
+  ['Calm','For a quiet few minutes.','rings','calm'],
+  ['Work','For the job in front of you.','up','work']].map(function(p){
+   return [p[0],p[1],p[2],function(){ if(typeof MED_ACT==='undefined')return false; MED_ACT.ready(p[3]); return true; }]; })},
  know:{nm:'Knowledge base',why:'You know that little drop after saying something not quite true? You already live by laws like that. Here they are, written down.',
   q:'Which laws first?',picks:['Nature','Human Nature','Moral Integrity','Expression'].map(function(n,i){
    return [n,'What each law says, and its opposite.','b'+i,function(){
@@ -256,6 +266,7 @@ var PP_ICO={
  up:'<path d="M12 19V6M7 11l5-5 5 5"/>', down:'<path d="M12 5v13M7 13l5 5 5-5"/>', limbo:'<path d="M4 9c3-4 5 4 8 0s5 4 8 0M4 16c3-4 5 4 8 0s5 4 8 0"/>',
  grow:'<path d="M12 20v-8M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 10c0-3 3-6 7-6 0 4-3 6-7 6z"/>', drop:'<path d="M12 4c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z"/>',
  rings:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>', flag:'<path d="M7 20V5M7 5h11l-3 4 3 4H7"/>',
+ moon:'<path d="M15 4a8 8 0 1 0 5 11 7 7 0 0 1-5-11z"/>',
  check:'<path d="M5 13l4 4 10-10"/>', plus:'<path d="M12 6v12M6 12h12"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5"/>',
  l1:'<path d="M7 18v-4"/><path d="M12 18v-1M17 18v-1"/>', l2:'<path d="M7 18v-4M12 18v-8"/><path d="M17 18v-1"/>', l3:'<path d="M7 18v-4M12 18v-8M17 18V6"/>',
  m0:'<circle cx="12" cy="12" r="8"/><path d="M12 12V4M12 12l7-2.5"/>', m1:'<circle cx="12" cy="12" r="8"/><path d="M12 12V4M12 12l6.5 4.5"/>',
@@ -326,6 +337,12 @@ function ppArtSvg(page){
   a(0,P('M58 40h26v44l-13-10-13 10z')+P('M116 40h26v44l-13-10-13 10z'));
   a(1,C(62,120,13)+C(100,120,13)+C(138,120,13));
   a(2,C(81,152,13)+C(119,152,13)+P('M75 152l4 4 8-9M113 152l4 4 8-9')); }
+ else if(page==='jrny'){
+  o+=C(100,100,78,' class="ppa-soft"');
+  a(0,P('M112 44a26 26 0 1 0 14 36 22 22 0 0 1-14-36z'));
+  a(1,P('M36 108c6-18 10-18 16 0s10 18 16 0 10-18 16 0'));
+  a(2,C(136,108,10)+C(136,108,20));
+  a(3,P('M70 160h60M84 148h32M96 136h8')); }
  else if(page==='prac'){
   o+=C(100,100,14);
   a(0,C(100,42,10)+P('M100 82V56M93 64l7-8 7 8'));

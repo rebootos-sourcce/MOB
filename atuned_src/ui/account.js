@@ -1020,7 +1020,7 @@ function accWire(){
    cannot send a second request under the first one's answer. */
 var ACC_BUSY=false, ACC_GONE=null;
 function accBusy(on){
- ['acgo','acnew','acout','acdelacc'].forEach(function(id){ var b=$(id); if(b)b.disabled=!!on; });}
+ ['acgo','acnew','acout','acdelacc'].forEach(function(id){ var b=$(id); if(b){ b.disabled=!!on; b.classList.toggle('ac-wait',!!on); } });}
 function accEnter(route){
  if(ACC_BUSY||typeof authEnter!=='function')return false;
  var m=$('acmail'), pw=$('acpass');

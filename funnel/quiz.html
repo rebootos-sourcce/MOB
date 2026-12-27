@@ -177,7 +177,8 @@ button{font-family:inherit}
 .qz3-dial{position:relative;width:min(480px,calc(100vw - 48px),52vh);aspect-ratio:1;flex:none;margin-bottom:12px}
 .qz3-dial .qz3-face{position:absolute;inset:17.5%;width:auto}
 .qz3-n{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border-radius:50%;border:1px solid var(--edge-2);background:var(--bg);color:var(--ink);font:500 17px/1 var(--sans);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
-.qz3-n:hover{border-color:var(--accent);color:var(--accent)}
+@media (hover:hover){.qz3-n:hover{border-color:var(--accent);color:var(--accent)}}
+.qz3-n,.qz3-ic,.btn{transition:color var(--t-micro,120ms) var(--ease-out),background-color var(--t-micro,120ms) var(--ease-out),border-color var(--t-micro,120ms) var(--ease-out)}
 .qz3-n[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:scale(1.12)}
 .qz3-end{position:absolute;top:calc(89.8% + 28px);width:96px;margin-left:-48px;text-align:center;font-size:14px;color:var(--mid)}
 #qz3-lo{left:27%}
@@ -190,6 +191,11 @@ button{font-family:inherit}
 .qz3-ic[hidden],#qz3-micline:empty{display:none}
 .qz3-ic:disabled{opacity:.35;cursor:default}
 .qz3-ic[aria-pressed="true"]{color:var(--dim);background:var(--panel)}
+/* the retake symbol says its name on hover and on keyboard focus, which a title alone does not */
+.qz3-again{position:relative;flex:0 0 auto}
+/* under the ring and centered with it: beside it, the pair read lopsided */
+.qz3-again::after{content:attr(aria-label);position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--mid);opacity:0;pointer-events:none}
+.qz3-again:hover::after,.qz3-again:focus-visible::after{opacity:1}
 .qz3-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:899px){
 #qz3{padding:16px 24px 32px}
@@ -269,6 +275,42 @@ body{font-weight:450}
 /* the tallest question's height, so the two buttons under it hold still too */
 .qz3-q{min-height:150px}
 }
+/* EVEN SPACE ON A PHONE, 27 December. The whole block stands lower: the space
+   over the 5 is the space between the numbers and the words, and nothing comes
+   within 16px of the logo or of Talk (which ends at 90). The circle gives up
+   size on a short phone so the buttons stay on the screen. */
+@media (max-width:899px){
+#qz3{--qz3-d:min(480px,calc(100vw - 48px),max(290px,calc((100svh - 432px) * 1.16)));--qz3-g:clamp(16px,calc((100svh - var(--qz3-d) * .858 - 384px) / 3),64px)}
+#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){min-height:calc(100svh - 68px);padding-top:calc(var(--qz3-g) + 46px - var(--qz3-d) * .04)}
+#qz3-open:not([hidden]),#qz3-ask:not([hidden]){gap:24px}
+#qz3-open .qz3-dial,#qz3-ask .qz3-dial{margin-bottom:calc(var(--qz3-g) + 24px - var(--qz3-d) * .102)}
+.qz3-q{justify-content:flex-start}
+#qz3-say:empty{display:none}
+/* the ending keeps her place, so its words are smaller to keep the button up */
+#qz3-end:not([hidden]){gap:12px}
+#qz3-end .qz3-line{font-size:17px;line-height:1.45}
+#qz3-open .qz3-q{min-height:0}
+}
+@media (max-width:899px) and (max-height:700px){
+.qz3-q{min-height:132px}
+#qz3 .qz3-q .qz3-line,#qz3-open #qz3-openline{font-size:19px;line-height:1.35}
+#qz3-end .qz3-line{font-size:15px;line-height:1.35}
+#qz3-end:not([hidden]){gap:8px}
+}
+/* THE ENDING STANDS HIGHER. With the retake under the button, the ring sat on a
+   phone's foot and its name past it. The room is taken from over her circle, on
+   this pane only, so the words keep their size and the foot keeps at least the
+   side margin */
+/* the empty note took a whole gap; out of the flow it is still read out */
+#qz3-recnote:empty{position:absolute}
+@media (max-width:899px){
+#qz3 #qz3-end:not([hidden]){padding-top:max(4px,calc(var(--qz3-g) - var(--qz3-d) * .04 - 2px))}
+/* her square has clear space over the circle, and that is where the rest comes from */
+#qz3-end .qz3-dial{margin-top:-28px}
+}
+@media (min-width:900px){
+#qz3 #qz3-end:not([hidden]){padding-top:max(16px,calc(50vh - var(--qz3-d) / 2 - 158px))}
+}
 /* THE CLIP, ONE LINE DOWN THE MIDDLE, 27 December, his words: "I like
    symmetry". The clip, the words in it and each button share the page's center
    line, with the same space above as below. */
@@ -282,7 +324,8 @@ body{font-weight:450}
 /* the hello: her circle and one line. The numbers come when she explains them */
 #qz3-nums,.qz3-end{transition:opacity .32s var(--ease-out),visibility .32s}
 .qz3-hello:not(.qz3-scale) #qz3-nums,.qz3-hello:not(.qz3-scale) .qz3-end{opacity:0;visibility:hidden}
-.qz3-hello #qz3-back,.qz3-hello #qz3-stop{visibility:hidden}
+.qz3-hello #qz3-back{visibility:hidden}
+.qz3-hello #qz3-stop{display:none}
 #qz3-next{display:none}
 .qz3-hello #qz3-next{display:inline-flex}
 .qz3-hello.qz3-try #qz3-next{visibility:hidden}
@@ -323,9 +366,9 @@ body{font-weight:450}
   <div class="qz3-q"><p class="qz3-small" id="qz3-beat" hidden></p><p class="qz3-line" id="qz3-line"></p></div>
   <p class="qz3-sr" id="qz3-heard" aria-live="polite"></p>
   <p class="qz3-small" id="qz3-say" role="status"></p>
-  <button class="btn primary" id="qz3-next" type="button">Next</button>
   <div class="qz3-bar">
    <button class="qz3-ic" id="qz3-back" type="button" aria-label="Back" title="Back"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button>
+   <button class="btn primary" id="qz3-next" type="button">Next</button>
    <button class="qz3-ic" id="qz3-mute" type="button" aria-pressed="false" aria-label="Sound off" title="Sound off" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10v4h3l4 3.5v-11L8 10z"/><path d="M15.5 9.5a4 4 0 010 5"/></svg></button>
    <button class="qz3-ic" id="qz3-stop" type="button" aria-label="Pause" title="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5v11M15 6.5v11"/></svg></button>
   </div>
@@ -354,6 +397,7 @@ body{font-weight:450}
   <p class="qz3-line" id="qz3-more"></p>
   <a class="btn primary" id="qz3-account" href="../source.html" aria-disabled="true" hidden>Create account</a>
   <p class="qz3-line" id="qz3-recnote" role="status"></p>
+  <button class="qz3-ic qz3-again" id="qz3-again" type="button" aria-label="Take it again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8.5a7 7 0 1 1-1 4"/><path d="M5.5 4v5h5"/></svg></button>
  </div>
 </section>
 
@@ -751,6 +795,11 @@ body{font-weight:450}
    want=!want; if(want){ if(clip)hush(); listen(); } else deaf(); talk(); });
   $('qz3-stop').addEventListener('click',pause);
   $('qz3-back').addEventListener('click',back);
+  /* A FINISHED PERSON HAD NO WAY BACK IN: every visit ran straight to the ending.
+     Only this device's answers so far are emptied. What waits for the app
+     (wait4app) is written by end() alone, so the old reading stays until the new
+     run finishes */
+  $('qz3-again').addEventListener('click',function(){ try{ localStorage.setItem(KEY,JSON.stringify({v:[],reads:[],mute:st.mute,hello:false})); }catch(e){} location.reload(); });
   $('qz3-resume').addEventListener('click',function(){ go(firstOpen()); });
   $('qz3-safeback').addEventListener('click',function(){ go(firstOpen()); });
   $('qz3-skip').addEventListener('click',function(){ if(showing)done(showing.n); });

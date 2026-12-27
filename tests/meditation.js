@@ -316,18 +316,25 @@ const RENDER = async a => {
     await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); render(); });
     /* every panel that can stand beside her, seen or not */
     const beside = () => p.evaluate(() => [...document.querySelectorAll('.rvw,.rvp,.sxp,.sxr,.sx-host,#ftut,.st-qrp')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden' && getComputedStyle(e).display !== 'none'; }).map(e => e.id || e.className));
-    await p.waitForTimeout(2500);
+    await p.waitForTimeout(1500);
+    await p.evaluate(() => tutOpen(true)); await p.waitForTimeout(600);
     ok((await beside()).length > 0, W + ' the tour is up on a first visit');
+    /* the adventure's panel waits for the card, and the card clears the phone's bar */
+    await p.evaluate(() => { window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; sxSoon(); }); await p.waitForTimeout(3500);
+    const one = await p.evaluate(() => { const c = document.getElementById('ftut').getBoundingClientRect(), b = document.getElementById('secbar'), r = b && getComputedStyle(b).position === 'fixed' && b.getBoundingClientRect(); return { panel: !!document.querySelector('.sxp,.sxr'), seen: (CURP.secrets || []).length, room: r && r.top > innerHeight / 2 ? [Math.round(r.top - c.bottom), Math.round(c.left)] : null }; });
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/tour-' + W + '.png' });
+    ok(!one.panel && !one.seen, W + ' no panel while the card is up, and it is not marked seen ' + JSON.stringify(one));
+    if (W < 500) ok(one.room && one.room[0] >= one.room[1] - 1, 'the card clears the bar by its side space ' + one.room);
+    await p.evaluate(() => tutClose('skip')); await p.waitForTimeout(6000);
+    ok(await p.evaluate(() => !!document.querySelector('.sxp')), W + ' once the card is done the panel comes');
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/after-' + W + '.png' });
+    ok(await p.evaluate(() => { const h = document.getElementById('sthello'); return !h || getComputedStyle(h).display === 'none'; }), W + ' no stray ring above her face');
+    await p.evaluate(() => { window.medBestEx = () => 0; if (CURP.secrets) CURP.secrets = []; sxDrop(); tutOpen(true); }); await p.waitForTimeout(600);
     await p.click('#stcd-audio'); await p.waitForTimeout(600);
     ok(!(await beside()).length && await p.evaluate(() => !!document.getElementById('staj')), W + ' pressing the button puts it away ' + await beside());
-    /* the Talk first card comes after the tour, while the choices are open */
+    /* SeaQ's page draws no card at all, the owner's ruling, so none comes after */
     await p.waitForTimeout(2500);
-    ok(!(await beside()).length, W + ' the first card does not open over the choices ' + await beside());
-    await p.click('#stcd-audio'); await p.waitForFunction(() => !!document.querySelector('.rvp'), null, { timeout: 15000 }).catch(() => {});
-    await p.waitForTimeout(800);
-    ok((await beside()).length > 0, W + ' and it is there once they shut ' + await beside());
-    await p.click('#stcd-audio'); await p.waitForTimeout(600);
-    ok(!(await beside()).length, W + ' the first card is put away by the press ' + await beside());
+    ok(!(await beside()).length, W + ' and nothing comes up over the choices ' + await beside());
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/first-' + W + '.png' });
     /* badge and unlock panels */
     await p.evaluate(() => { const s = document.getElementById('stage'); ['sxp', 'sxr', 'sx-host'].forEach(c => { const d = document.createElement('section'); d.className = c; d.style.cssText = 'position:absolute;right:0;top:100px;width:200px;height:200px'; s.appendChild(d); }); });
@@ -336,6 +343,80 @@ const RENDER = async a => {
     await p.click('#stqrlaunch'); await p.waitForTimeout(800);
     ok(await p.evaluate(() => !document.getElementById('staj') && !document.body.classList.contains('aj-open')), W + ' another of her buttons shuts the choices');
     ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
+  console.log('=== the choices beside her sit evenly ===');
+  for (const [W, H] of [[1280, 800], [1440, 900], [1920, 1080]]) {
+    const cx = await browser.newContext({ viewport: { width: W, height: H }, reducedMotion: 'reduce' });
+    const p = await cx.newPage();
+    await p.goto(base + '/app.html?dev=1&turn=1'); await p.waitForFunction(() => document.body.classList.contains('booted'));
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); render(); });
+    await p.waitForTimeout(900);
+    /* the two gaps: ring to the thing, the thing to the frame */
+    const gaps = sel => p.evaluate(q => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(), f = document.getElementById('srcface').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(); return [Math.round(r.left - (f.left + f.width / 2 + Math.min(f.width, f.height) / 2)), Math.round(s.right - r.right)]; }, sel);
+    await p.click('#stcd-audio'); await p.waitForTimeout(600);
+    const five = await gaps('#staj');
+    ok(five && five[0] >= 24 && five[1] >= 24 && Math.abs(five[0] - five[1]) <= 2, W + ' the five choices have the same room on both sides ' + JSON.stringify(five));
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/gap-' + W + '.png' });
+    await cx.close();
+  }
+
+  console.log('=== reaching the level: the green panel and the three day side quest ===');
+  for (const [W, H] of [[1440, 900], [390, 844]]) {
+    const { cx, p, errs } = await open(W, H);
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} devSet('medcare', true);
+      window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; setTab(TAB.STORY); render(); });
+    await p.waitForFunction(() => !!document.querySelector('.sxp [data-sx=seeit]'), null, { timeout: 20000 }).catch(() => {});
+    ok(await p.evaluate(() => /Heavy Pockets/.test((document.querySelector('.sxp') || {}).textContent || '')), W + ' the green panel names the adventure');
+    if (process.env.SHOTS) { await p.waitForTimeout(6500); await p.screenshot({ path: process.env.SHOTS + '/panel-' + W + '.png' }); }
+    await p.evaluate(() => document.querySelector('.sxp [data-sx=seeit]').click()); await p.waitForTimeout(1500);
+    ok(await p.evaluate(() => S.tab === TAB.COMPASS && CONE.adv === 4 && !!secretRow(CURP, 'adv:4').a && !ulNext()), W + ' See it opens it, and the panel is kept as seen');
+    const press = async a => { await p.evaluate(x => document.querySelector('#insight [data-med=' + x + ']').click(), a); await p.waitForTimeout(600); };
+    const q = () => p.evaluate(() => { const x = medQuestAt(4); return { st: x.st, n: x.run ? questDays(CURP, x.run).length : 0, pts: pointsRead(CURP, Date.now()).n }; });
+    if (W > 720) ok(await p.evaluate(() => { const b = document.querySelector('#insight [data-med=advplay]').getBoundingClientRect(), c = document.querySelector('#rpanel').getBoundingClientRect(); return b.height > 40 && b.bottom <= c.bottom && b.top >= c.top; }), W + ' Play on the card is in sight with nothing cut');
+    await press('qsave'); let z = await q(); ok(z.st === 'accepted', W + ' Save keeps it for later ' + JSON.stringify(z));
+    await press('qdelete'); ok((await q()).st === '', W + ' Delete takes it off');
+    const pts = (await q()).pts;
+    await press('qstart'); ok((await q()).st === 'active', W + ' Start puts it on');
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/quest-' + W + '.png' });
+    await press('advplay'); await p.waitForTimeout(800); await p.evaluate(() => { medStop(); medRender(); });
+    ok((await q()).n === 0, W + ' stopped half way counts no day');
+    for (let i = 0; i < 2; i++) { await press('advplay'); await p.waitForTimeout(800); await p.evaluate(() => { MEDP.plan.sec = medPos() + .5; }); await p.waitForFunction(() => !MEDP.on, null, { timeout: 8000 }); await p.waitForTimeout(500); }
+    z = await q(); ok(z.n === 1, W + ' played to the end counts one day, once ' + JSON.stringify(z));
+    ok(await p.evaluate(() => document.querySelectorAll('#insight .med-days i.on').length === 1), W + ' and the card shows one of three');
+    ok(await p.evaluate(() => { const c = JSON.parse(JSON.stringify(CURP)); return validateProfile(c).ok !== false; }), W + ' the record still loads');
+    ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
+  console.log('=== asked for by name ===');
+  {
+    const { cx, p, errs } = await open(1440, 900);
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} devSet('medcare', true); window.__s = []; const h = hubSay; window.hubSay = (l, k) => { window.__s.push(l); return h(l, k); }; setTab(TAB.STORY); render(); });
+    const say = async t => { await p.evaluate(x => { window.__s.length = 0; hubTake(x); }, t); await p.waitForTimeout(700); return p.evaluate(() => ({ s: window.__s.join(' '), on: MEDP.on, nm: MEDP.on ? MEDP.spec.nm : '', tab: S.tab, paused: MEDP.paused, len: MEDP.on ? MEDP.plan.len : 0, vol: MEDP.vol || 1, entries: ((CURP.story || {}).entries || []).length })); };
+    const stories = ['it was raining when she left', 'i could not sleep last night', 'we played in the rain as kids', 'my boss said play nice', 'i want to play with my kids more', 'the wind knocked the fence down and i lost it', 'i stopped at the water and cried', 'he would not stop', 'sleep has been bad since the move', 'i had to pause and breathe before i spoke'];
+    const bad = await p.evaluate(L => L.filter(x => { const i = hubIntent(x, { medAsked: true }); return MEDP.on || (i && /^med/.test(i.intent)); }), stories);
+    ok(!bad.length, 'ten story sentences start nothing ' + JSON.stringify(bad));
+    let z = await say('what sounds do i have');
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/list.png' });
+    ok(/Your day, your life, attention training, nature sounds and saved/.test(z.s) && !z.on && await p.evaluate(() => !!document.getElementById('staj')), 'the list is the groups, with the symbols beside her ' + z.s);
+    z = await say('nature sounds'); ok(/Rain, Water, Wind/.test(z.s) && !z.on, 'a group names a few ' + z.s);
+    z = await say('play rain'); ok(z.on && z.nm === 'Rain' && z.s === 'Rain.' && z.tab === await p.evaluate(() => TABREAL(TAB.STORY)), 'play rain starts at once on her page and she names it ' + JSON.stringify(z));
+    ok(await p.evaluate(() => MEDP.spec.plain && document.getElementById('stcd-audio').getAttribute('aria-label') === 'Stop the sound' && !document.getElementById('staj')), 'it is the plain sound and her button is its stop');
+    if (process.env.SHOTS) { await p.screenshot({ path: process.env.SHOTS + '/rain.png' }); await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(900); await p.screenshot({ path: process.env.SHOTS + '/rain-390.png' }); await p.setViewportSize({ width: 1440, height: 900 }); await p.waitForTimeout(600); }
+    z = await say('louder'); ok(z.vol > 1.2, 'louder ' + z.vol);
+    z = await say('softer'); ok(z.vol < 1.05, 'softer ' + z.vol);
+    z = await say('pause'); ok(z.paused, 'pause'); z = await say('resume'); ok(!z.paused && z.on, 'resume');
+    z = await say('stop'); ok(!z.on && /Stopped/.test(z.s), 'she hears stop ' + z.s);
+    z = await say('play sleep for twenty minutes'); ok(z.on && z.nm === 'Sleep' && z.len === 20, 'a spoken length is used ' + JSON.stringify(z));
+    await p.click('#stcd-audio'); await p.waitForTimeout(500); ok(await p.evaluate(() => !MEDP.on), 'the button stops it');
+    z = await say('play my last one'); ok(z.on && z.nm === 'Sleep', 'the last one ' + z.nm);
+    z = await say('play something calm'); ok(z.nm === 'Calm', 'something calm ' + z.nm);
+    z = await say('play rainn sounds'); ok(/do not have rainn.*Rain/.test(z.s) && z.nm === 'Calm', 'an unknown one says the nearest two ' + z.s);
+    z = await say('yes'); ok(z.entries === 0, 'a yes afterwards saves nothing');
+    await p.evaluate(() => setTab(TAB.FIELD)); await p.waitForTimeout(300); ok(await p.evaluate(() => !MEDP.on), 'leaving her page for another ends it');
+    ok(errs.length === 0, 'no page error ' + errs.slice(0, 2));
     await cx.close();
   }
 

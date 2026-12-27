@@ -27,6 +27,7 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
   const boot = async (p, first) => {
     if (first) await p.goto(FILE, { waitUntil: 'load' }); else await p.reload({ waitUntil: 'load' });
     await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 });
+  await p.evaluate(() => { window.medBestEx = () => 0; }); /* the Compass adventure's own panel (ui/unlock.js) is tests/meditation.js's to hold; here it is turned off so the panel under test stands alone */
     await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); render(); }); };
   /* their own saboteur, the main quest already turned down (unless it is kept), and then one release */
   const own = (p, release, main) => p.evaluate(([release, main]) => { const x = PEOPLE.find(y => y.nm === 'Diane'), r = blankProfile(); r.name = 'Kit';

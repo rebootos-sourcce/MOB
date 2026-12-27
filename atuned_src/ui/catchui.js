@@ -35,7 +35,7 @@ function catchMis(row){
 /* whether this turn asks the model to listen for one */
 function catchWants(row){return !!(SRC_MODEL.catchReady&&row&&!stSafe()&&!showOnly()&&!catchMis(row));}
 function catchLand(row,sent,raw){
- var c=raw&&raw.catch; if(!c||!row)return null;
+ var c=raw&&raw.catch; if(!c||!row||lucAimed(row.t))return null;
  catchSync();
  var r; try{r=catchTake(c,{turn:row.t,sent:sent,mis:catchMis(row),safe:stSafe(),example:showOnly()});}catch(e){r={ok:false,why:'error'};}
  var k=r.ok&&catchLow(r.quote);

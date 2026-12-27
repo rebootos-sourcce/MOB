@@ -14,7 +14,8 @@
             screen reader. His correction the same day: "I mean like fucking
             invisible", "I didn't even know there was text there"
    PLACE    at the foot of the panel with Insight still above it, over nothing;
-            right of the circle on Story; in the page on a phone
+            in the page on a phone. None at all on SeaQ's page, the
+            owner's word: "I don't want this panel here"
    CARD     the same edge, corner, fill, type and padding as the Imprints card
    QUIET    no focus taken, waits while a person types, no movement when they
             asked for none
@@ -72,7 +73,7 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     const ph = w < 901;
     g('A QUEST at ' + w); let p = await open(w, h);
-    const bare = () => p.evaluate(() => { const q = [...document.querySelectorAll('.rvp,.rvc-card,#fst,[data-rv],[id^="rv"]:not(style)')]; return { n: q.length, on: document.body.classList.contains('rvc-on') || document.body.classList.contains('rvc-under'), new: [...document.querySelectorAll('[aria-label="New"]')].length, kids: [...document.getElementById('rcol').children].map(e => e.id).join(), inl: document.getElementById('rpanel').getAttribute('style') || '' }; });
+    const bare = () => p.evaluate(() => { const q = [...document.querySelectorAll('.rvp,.rvc-card,#fst,[data-rv],[id^="rv"]:not(style)')]; return { n: q.length, on: document.body.classList.contains('rvc-on'), new: [...document.querySelectorAll('[aria-label="New"]')].length, kids: [...document.getElementById('rcol').children].map(e => e.id).join(), inl: document.getElementById('rpanel').getAttribute('style') || '' }; });
     const px = () => p.evaluate(() => { const e = document.getElementById('rcol').getBoundingClientRect(); return { x: Math.round(e.x), y: Math.round(e.y), width: Math.round(e.width), height: Math.round(e.height) }; }), pic = async () => { const b = await px(); return b.width && b.y >= 0 && b.y + b.height <= h ? (await p.screenshot({ clip: b, animations: 'disabled' })).toString('base64') : ''; };
     const frozen = () => p.evaluate(() => { const s = document.createElement('style'); s.id = 'stilltest'; s.textContent = '*,*::before,*::after{animation:none!important;transition:none!important}'; document.head.appendChild(s); });
     let a = await bare(); ok(!a.n && !a.on && !a.new && a.kids === 'rpanel' && !/important/.test(a.inl), 'nothing new: no box, no frame, no hint and nothing for a screen reader: ' + J(a));
@@ -119,11 +120,9 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
     await p.evaluate(() => { STORE.set = window.SET; }); await press(p, 'no'); await p.waitForTimeout(100); await still(p); await p.waitForTimeout(100); ok(!await look(p) && await p.evaluate(() => questState(questRuns(CURP).filter(r => r.q === 'QU004')[0]).status === 'declined' && /QU004/.test(localStorage.getItem('source.profiles'))), 'No is on the record and the card is gone');
     ok(await p.evaluate(() => !questWaiting()), 'and the quest page has nothing left to ask'); ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close();
 
-    /* Story too: it has no right panel, so there the card brings its own ground */
-    for (const on of ['INTAKE', 'STORY']) { g('IT MATERIALISES on ' + (on === 'STORY' ? 'Story' : 'Avatar') + ' at ' + w); p = await open(w, h); await p.evaluate(on => { setTab(TAB[on]); render(); T.quest(); FS.got = []; fsHush(); window.SEEN = []; const L = [];
+    for (const on of ['INTAKE']) { g('IT MATERIALISES on Avatar at ' + w); p = await open(w, h); await p.evaluate(on => { setTab(TAB[on]); render(); T.quest(); FS.got = []; fsHush(); window.SEEN = []; const L = [];
       const f = () => { const m = document.querySelector('.rvm'), t = document.querySelector('.rvp .rvc-nm'); if (m && SEEN.length < 400) { const A = document.getAnimations().filter(a => a.id === 'rvm'); SEEN.push({ t: performance.now(), n: A.length, stroke: A.some(a => 'strokeDashoffset' in a.effect.getKeyframes()[0]), slide: A.some(a => /translate/.test(a.effect.getKeyframes()[0].transform || '') && a.effect.target.closest('.r11-sch')), ink: t ? +getComputedStyle(t).opacity : -1, foc: RV.el.contains(document.activeElement), hid: m.getAttribute('aria-hidden'), btn: !!document.querySelector('.rvp [data-rvact="go"],.rvp [data-open="0"] [data-rvact="fold"]') }); } requestAnimationFrame(f); }; f();
-      /* Story has no quest card, the quest is the secret panel's there, so a release is drawn */
-      if (on === 'STORY') T.thread('plm', 'my throat closed up', T.story(Date.now() - 864e5 * 3, 'My boss shouted at me and I felt afraid. My throat closed up.')); else T.rel('release_page0009', Date.now() - 5e6); }, on); await wait(p);
+      T.rel('release_page0009', Date.now() - 5e6); }, on); await wait(p);
     const S0 = await p.evaluate(() => SEEN); ok(S0.length > 1 && S0.every(x => x.stroke && !x.slide) && S0[0].ink === 0, 'its lines are drawn first, its words are not there yet, and the card itself never travels: ' + J(S0.slice(0, 1)));
     /* a generous floor: this machine has no graphics card and eight other jobs. A real laptop is the test of how it looks. */
     const ms = S0.length ? S0[S0.length - 1].t - S0[0].t : 0; ok(S0.length >= 2 && ms > 300 && ms < 5000, 'drawn over ' + S0.length + ' frames in ' + Math.round(ms) + ' ms');
@@ -156,17 +155,27 @@ const FROZE = 'My boss shouted at me and I felt afraid. My throat closed up.';
     ok(!await look(p) && await p.evaluate(() => document.activeElement.id === 'typing'), 'it waits while they type'); await p.evaluate(() => { document.getElementById('typing').remove(); });
     try { await p.waitForSelector('.rvp', { timeout: 3000 }); } catch (e) {} c = await look(p); ok(c && c.anim === 'none' && !await p.evaluate(() => document.querySelector('.rvm') || document.getAnimations().some(a => a.id === 'rvm') || getComputedStyle(document.querySelector('.rvp .r11-sch')).animationName !== 'none'), 'then it is there, with no movement when they asked for none: ' + J(c && c.anim));
     ok(await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.rvp .r11-chev')).transitionDuration) === 0), 'and its arrow does not turn');
-    g('STORY at ' + w); await p.evaluate(() => { T.thread('plq', 'my throat closed up', T.story(Date.now() - 864e5 * 3, 'My boss shouted at me and I felt afraid. My throat closed up.')); setTab(TAB.STORY); render(); }); await p.waitForTimeout(500); c = await look(p);
-    if (!ph) { ok(c && /rvc-solo/.test(c.cls) && c.r.r <= c.st.r - 15 && c.r.y >= c.st.y && c.r.b <= c.st.b, 'right of the circle and inside the frame: ' + J(c && [c.r, c.st]));
-      ok(c && !await p.evaluate(() => { const r = document.querySelector('.rvp').getBoundingClientRect(); return tutHits({ left: r.left, top: r.top }, r.width, r.height, tutBlocks()); }), 'over nothing the page is asking for'); }
-    else ok(c && /rvc-under/.test(c.cls) && c.pos === 'relative' && c.r.w > 300 && await p.evaluate(() => { const q = document.querySelector('.st-qrl').getBoundingClientRect(), r = document.querySelector('.rvp').getBoundingClientRect(); return r.top >= q.bottom; }), 'under the three symbols, in the page: ' + J(c && [c.cls, c.r]));
-    await shot(p, 'story-' + w); await p.evaluate(() => { stRender(); }); await p.waitForTimeout(200); ok((await look(p) || { cards: [] }).cards.length === 1, 'the Story page is drawn again and it is still there');
-    if (ph) { await p.evaluate(() => { setTab(TAB.INTAKE); render(); }); await p.waitForTimeout(200); ok(await p.evaluate(() => document.querySelectorAll('.rvp').length === 1 && !document.body.classList.contains('rvc-under')), 'and moves on with the person'); }
+    /* SeaQ'S PAGE, with a release, a quest and a ritual run out all open: no
+       card of any kind, at any size, however long it stands there. Each is
+       still on the record and drawn on the next page */
+    g('STORY at ' + w); await p.evaluate(() => { T.thread('plq', 'my throat closed up', T.story(Date.now() - 864e5 * 3, 'My boss shouted at me and I felt afraid. My throat closed up.')); T.quest(); T.rel('release_page0008', Date.now() - 6e4);
+      const day = n => new Date(Date.now() - 864e5 * n).toISOString(), ymd = n => { const d = new Date(Date.now() - 864e5 * n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      /* a week's ritual done once, run out since (tests/revealcards.js) */
+      const ago = n => new Date(Date.now() - 864e5 * n).toISOString();
+      CURP.practice = CURP.practice || practiceBlank(); CURP.practice.plans = [{ id: 'r1', steps: ['box'], when: '', where: '', days: 7, from: ago(9), stop: null, band: '', track: '', rel: null, tc: null, tags: [], on: null, tm: null, at: null, ex: null }]; CURP.rituals = [{ t: ago(8), steps: ['box'], min: 5, done: true }]; pSave();
+      setTab(TAB.STORY); render(); }); await p.waitForTimeout(1800);
+    const open3 = await p.evaluate(() => openedRead(CURP, Date.now(), { first: null, all: true }).cards.map(c => c.k).sort().join());
+    ok(open3 === 'release,ritual,side', 'all three are open on this record: ' + open3);
+    ok(await p.evaluate(() => !document.querySelector('.rvp,.rvc-card,#fst,[data-rv],.rvw')), 'and SeaQ\'s page draws none of them'); await shot(p, 'story-' + w);
+    await p.evaluate(() => { stRender(); }); await p.waitForTimeout(300); ok(!await look(p), 'drawn again, still none');
+    /* the Journal is the same tab in Full and is not SeaQ's page */
+    if (w < 1180) { await p.evaluate(() => { setTab(TAB.REFLECT); render(); }); ok(await wait(p), 'the Journal keeps its cards on a phone'); }
+    await p.evaluate(() => { setTab(TAB.INTAKE); render(); }); ok(await wait(p), 'the next page has them');
     await p.evaluate(() => { loadP(2); render(); }); await p.waitForTimeout(300); ok(!await look(p), 'a worked example has no card'); ok(!p.errs.length, 'no page error: ' + J(p.errs)); await p.cx.close();
   }
-  { g('SHORT AND NARROW SCREENS'); for (const [w, h] of [[1600, 700], [1280, 800], [1024, 768]]) { const p = await open(w, h); await p.evaluate(() => { T.quest(); T.rel('release_page0005', Date.now() - 5e6); }); await hush(p); await wait(p); const c = await look(p);
+  { g('SHORT AND NARROW SCREENS'); for (const [w, h] of [[1440, 900], [1920, 1080], [1600, 700], [1280, 800], [1024, 768]]) { const p = await open(w, h); await p.evaluate(() => { T.quest(); T.rel('release_page0005', Date.now() - 5e6); }); await hush(p); await wait(p); const c = await look(p);
     ok(c && c.side <= c.vw && (w > 1180 ? c.r.y - c.rp.y >= 150 && c.r.b <= c.rp.b + 1 : c.pos === 'relative' && c.r.y >= c.st.b - 1), w + ' by ' + h + ': Insight and the card share the panel, or the card is in the page: ' + J(c && [c.cls, c.rp.h, c.r, c.rc.h])); await shot(p, 'avatar-' + w + 'x' + h);
-    await p.evaluate(() => { T.thread('pls', 'my throat closed up', T.story(Date.now() - 864e5 * 3, 'My boss shouted at me and I felt afraid. My throat closed up.')); setTab(TAB.STORY); render(); }); await p.waitForTimeout(1500); const s = await look(p); ok(s && !await p.evaluate(() => { const r = document.querySelector('.rvp').getBoundingClientRect(); return tutHits({ left: r.left, top: r.top }, r.width, r.height, tutBlocks()); }), w + ' by ' + h + ' on Story: over nothing: ' + J(s && [s.cls, s.r, await p.evaluate(() => { const b = tutBlocks(); return [b.disc, b.rs.map(r => [r.left, r.top, r.right, r.bottom].map(Math.round))]; })])); await shot(p, 'story-' + w + 'x' + h); await p.cx.close(); } }
+    await p.evaluate(() => { T.thread('pls', 'my throat closed up', T.story(Date.now() - 864e5 * 3, 'My boss shouted at me and I felt afraid. My throat closed up.')); setTab(TAB.STORY); render(); }); await p.waitForTimeout(1500); ok(!await look(p), w + ' by ' + h + ' on Story: no card'); await shot(p, 'story-' + w + 'x' + h); await p.cx.close(); } }
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   if (fails.length) { console.log(fails.map(f => '  - ' + f).join('\n')); process.exit(1); }

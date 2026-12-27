@@ -57,14 +57,16 @@ function sxGold(){
    green not yet told comes before a gold, and a green already told, only a
    ring by now, gives way to one */
 function sxWant(){
- if(!sxStory()||!questCalm())return null;
+ /* one thing at a time: the first visit card goes first, and what waits for it
+    is not marked as seen by waiting */
+ if(!sxStory()||!questCalm()||(typeof tutOwed==='function'&&tutOwed()))return null;
  /* a badge just won comes first, one at a time, and stays until answered */
  if(SX.id&&SX.m&&SX.m.k==='ach'){var r=secretRow(CURP,SX.id); if(!r||!r.a)return SX.m;}
  if(!sxUp()){var u=ulNext(); if(u)return u;}
  if(SX.id&&SX.m&&SX.m.tone==='gold')return goldOf(CURP,SX.id)?SX.m:null;
  var g=sxNow();
  if(g&&!secretSeen(CURP,g.id))return g;
- return (!SX.greened&&sxGold())||g;}
+ return (!SX.greened&&sxGold())||g||ulAdvNext();}
 /* what is waiting to be done, as the panel says it, or null */
 function sxNow(){
  var x=questRingDue(); return x&&sxStory()&&SX.after!==sxMark()?sxGreenSay(x):null;}
@@ -177,7 +179,7 @@ cqPlug({id:'secrets',
 function sxQuiet(){
  if(document.visibilityState==='hidden')return false;
  if(sfxYesHeld()||sfxRoomHeld()||rvBusy()||sfxFirstRun()||!questCalm())return false;
- if((typeof RUN!=='undefined'&&RUN&&RUN.open)||FS.up||FS.wait||RV.cards.length)return false;
+ if((typeof RUN!=='undefined'&&RUN&&RUN.open)||FS.wait||RV.cards.length)return false;
  var f=window.SrcFace&&SrcFace.state(); if(f&&(f.speaking||f.thinking))return false;
  var e=((CURP.story&&CURP.story.entries)||[]).slice(-1)[0];
  if(e&&Date.now()-e.t<600000&&srcAngleLoss(e.text,parseStory(e.text).hits))return false;
@@ -211,6 +213,7 @@ function sxRing(g,tone,quiet){
  var w=Math.max(3,3*Math.min(1.25,(g.e1/1.0242)/276));
  (tone==='gold'?[[0,1.5],[5,1.5]]:[[0,w]]).forEach(function(l){sxEl('circle',{cx:g.x,cy:g.y,r:g.e1+l[0],stroke:T.ring,'stroke-width':l[1]},grp);});
  var hit=sxEl('circle',{'class':'sxr-hit',cx:g.x,cy:g.y,r:g.e1+6,tabindex:0,role:'button','aria-label':tone==='gold'?'SeaQ noticed something about you':'Something you could do'},s);
+ sxCut(s,g,[grp,hit]);
  hit.addEventListener('click',sxPress);
  hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); sxPress();}});
  var tl=sxLine(); if(!quiet)tl.add(grp,[{opacity:0},{opacity:1}],0,1600);
@@ -218,6 +221,20 @@ function sxRing(g,tone,quiet){
   if(rbStill()){s.remove(); return;}
   grp.animate([{opacity:1},{opacity:0}],{duration:900,easing:SX_EASE,fill:'forwards'});
   setTimeout(function(){s.remove();},920);}};}
+/* THE RING RAN OVER THE KEYBOARD AND VOICE BUTTONS on a short phone, and a
+   press on either went to the ring. Its own layer ties with the page's, so a
+   z-index on the buttons cannot lift them: the ring is cut away round them */
+var SX_CUT=0;
+function sxCut(s,g,els){
+ var s0=g.st.getBoundingClientRect(), holes='';
+ ['stkey','strtalk'].forEach(function(id){
+  var k=document.getElementById(id), b=k&&k.getBoundingClientRect(); if(!b||!b.width)return;
+  var r=b.width/2+2, x=b.left+b.width/2-s0.left-g.st.clientLeft, y=b.top+b.height/2-s0.top-g.st.clientTop;
+  holes+='M'+(x-r)+' '+y+'a'+r+' '+r+' 0 1 0 '+2*r+' 0a'+r+' '+r+' 0 1 0 '+-2*r+' 0z';});
+ if(!holes)return;
+ var id='sxr-cut'+(++SX_CUT), c=sxEl('clipPath',{id:id,clipPathUnits:'userSpaceOnUse'},s);
+ sxEl('path',{'clip-rule':'evenodd',d:'M-4000 -4000h8000v8000h-8000z'+holes},c);
+ els.forEach(function(e){e.setAttribute('clip-path','url(#'+id+')');});}
 /* the panel, drawn: the pinstripe from the top middle, the mark, the words */
 /* where it stands across. It moves in toward the face to get out from under
    the round button in that corner; only where there is no room for that does
@@ -389,7 +406,7 @@ function sxAnswer(a){
  if(m.k==='ach'){
   if(secretAnswer(CURP,m.id))pSave();
   SX.after=sxMark(); sxGone(true);
-  if(a==='seeit')ulSee(m.ach);
+  if(a==='seeit')ulOpen(m);
   return;}
  if(a==='show'){
   var x=m.x;

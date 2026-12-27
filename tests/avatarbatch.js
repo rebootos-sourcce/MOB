@@ -210,7 +210,7 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
   const o={own:avOwn()}, f=document.querySelector('#avrail>.avr-bnd [data-avpv="soul"][data-i="0"]'); o.inRail=!!f&&!document.querySelector('#avbody [data-avpv]');
   f.value='dignity'; f.dispatchEvent(new Event('change')); await w(300);
   o.rec=CURP.purpose.soul[0]; o.back=document.querySelector('#avrail>.avr-bnd [data-avpv="soul"][data-i="0"]').value;
-  o.figText=[...document.querySelectorAll('#avbody .avp-fig text')].some(t=>/dignity/.test(t.textContent));
+  o.figText=[...document.querySelectorAll('#avbody .avp-words .avp-w')].some(t=>t.textContent==='dignity');
   const l=document.querySelector('#avrail>.avr-bnd [data-avside="family"]'); l.click(); await w(400);
   const ln=document.querySelector('#avrail>.avr-bnd [data-avpl="family"][data-i="0"]'); o.lineField=!!ln;
   ln.value='I answer the phone on my terms'; ln.dispatchEvent(new Event('change')); await w(300);
@@ -219,6 +219,14 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
   return o;});
  ok(OWN.own&&OWN.inRail&&OWN.rec==='dignity'&&OWN.back==='dignity'&&OWN.figText,'MODES: on the person\'s own profile a value typed in the rail is saved, shown back in the rail and drawn on the figure, '+JSON.stringify(OWN));
  ok(OWN.lineField&&OWN.side==='["I answer the phone on my terms"]'&&OWN.sideSel==='s:family','MODES: a side tab in the rail turns the fields to that side and selects it on the drawing, and its line saves, '+JSON.stringify([OWN.side,OWN.sideSel]));
+ /* a long value was cut in the rail's one line box; it takes a second line */
+ const LONG=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));
+  loadP(0); AV.sub='purpose'; AV.sig=''; setTab(TAB.INTAKE); renderAvatar(); await w(600);
+  const q=()=>document.querySelector('#avrail>.avr-bnd [data-avpv="ego"][data-i="0"]');
+  q().value='a studio that keeps its people'; q().dispatchEvent(new Event('change')); await w(500);
+  const f=q(), o={v:f.value,h:f.clientHeight,sh:f.scrollHeight,sw:f.scrollWidth,cw:f.clientWidth};
+  loadP(1); AV.sub='purpose'; AV.sig=''; renderAvatar(); await w(500); return o;});
+ ok(LONG.v==='a studio that keeps its people'&&LONG.sh<=LONG.h+1&&LONG.sw<=LONG.cw+1,'MODES: a long value shows whole in its box, '+JSON.stringify(LONG));
  await wait(300);
  /* the fourteen parts */
  const PARTS=['up','dn','cu0','cu1','cu2','cd0','cd1','cd2','s:alone','s:partner','s:friends','s:coworkers','s:community','s:family'];
@@ -340,7 +348,7 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  const OK_=await hp.evaluate(async(OLD)=>{const w=t=>new Promise(r=>setTimeout(r,t));
   loadP(0); CURP.purpose=JSON.parse(JSON.stringify(OLD)); const saved=pExport(); const v=validateProfile(JSON.parse(saved));
   AV.sub='purpose'; AV.sig=''; setTab(TAB.INTAKE); renderAvatar(); await w(700);
-  const fig=[...document.querySelectorAll('#avbody .avp-fig text')].map(e=>e.textContent);
+  const fig=[...document.querySelectorAll('#avbody .avp-fig text,#avbody .avp-w')].map(e=>e.textContent);
   return {keys:PUR_SIDES.join(),kept:JSON.stringify(JSON.parse(saved).purpose),ok:v&&v.ok!==false,fig:fig.join('|')};},OLD);
  ok(OK_.keys==='partner,family,friends,community,coworkers,alone','OLD: the six stored side keys are unchanged, '+OK_.keys);
  ok(OK_.ok&&OK_.kept===JSON.stringify(OLD),'OLD: a record written before loads and saves the same purpose, '+OK_.kept);
@@ -366,10 +374,10 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  for(const w of [[1440,900],[390,844]]){
   await hp.setViewportSize({width:w[0],height:w[1]});
   const lie=await hp.evaluate(async()=>{const wt=t=>new Promise(r=>setTimeout(r,t)); avpSheet(null); loadP(3); AV.sub='purpose'; AV.sig=''; setTab(TAB.INTAKE); renderAvatar(); await wt(900);
-   const t=[...document.querySelectorAll('#avbody .avp-fig text')].map(e=>({s:e.textContent,r:e.getBoundingClientRect()})), o=[];
+   const t=[...document.querySelectorAll('#avbody .avp-fig text,#avbody .avp-w')].map(e=>({s:e.textContent,r:e.getBoundingClientRect()})), o=[];
    t.forEach((a,i)=>t.slice(i+1).forEach(b=>{ if(Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left)>1&&Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top)>2)o.push(a.s+' / '+b.s); }));
-   return {n:t.length,o};});
-  ok(lie.n===13&&lie.o.length===0,'FIGURE '+w[0]+': the six names, the six values and Purpose, none on another, '+JSON.stringify(lie)); }
+   return {n:t.length,o,cut:t.filter(a=>/\u2026/.test(a.s)).length};});
+  ok(lie.n===13&&lie.o.length===0&&lie.cut===0,'FIGURE '+w[0]+': the six names, the six values whole under the disc and Purpose, none on another, '+JSON.stringify(lie)); }
  await hc.close();
  await b.close();
  console.log('\n'+PASS+' passed, '+FAIL+' failed'); process.exit(FAIL?1:0);

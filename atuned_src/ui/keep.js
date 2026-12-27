@@ -118,10 +118,24 @@ function keepAtRisk(){
  return (KEEP.persist==='no'||KEEP.persist==='none')&&KEEP.n>=1&&!keepSignedIn();}
 /* the once line, at the save that raised the story count */
 function keepCheck(){
- if(KEEP.line)return;
- if(!KEEP.rose||!keepAtRisk()||keepSaid())return;
+ if(KEEP.line||keepSaid()||!keepAtRisk())return;
+ var due=false; try{ due=!!devGet('keepDue'); }catch(e){}
+ if(!KEEP.rose&&!due)return;
+ /* NOT ON SeaQ'S PAGE, and not counted as said there. It is owed, kept past a
+    reload, and said on the first other page (keepPlace). Account says it for
+    somebody who never leaves SeaQ (keepNoteHtml) */
+ if(keepOnSeaq()){ if(!due)try{ devSet('keepDue',1); }catch(e){} return; }
  try{ devSet('keepSaid',Date.now()); }catch(e){}
  keepShow('save');}
+/* SeaQ's page holds nothing but the circle, the secret panels and the buttons,
+   the owner's word, and this line stood under its top bar. The Journal is the
+   same tab in Full and is not that page (sxStory, ui/secret.js) */
+function keepOnSeaq(){return typeof S!=='undefined'&&typeof sxStory==='function'&&sxStory();}
+/* asked by every render: a line that is up stays off SeaQ's page, and one that
+   is owed is raised on the page just opened */
+function keepPlace(){
+ if(!KEEP.line)return keepCheck();
+ var el=document.getElementById('keepline'); if(el)el.hidden=keepOnSeaq();}
 
 /* THE LAST STEP OF THE BOOT, in ui/ui.js. From here on a write is the
    person's. What the browser already grants is read, never asked: persisted()
@@ -223,7 +237,7 @@ function keepShow(kind){
    :'<button type="button" class="btn" id="keepsave">Save as a file</button>')
   +'<button type="button" class="msg-b" id="keepx">Dismiss</button>';
  if(lost){ var m=document.createElement('p'); m.id='kpimpmsg'; m.className='sh-p sh-impmsg'; el.appendChild(m); }
- el.hidden=false;
+ el.hidden=keepOnSeaq();
  t.textContent=lost?KEEP_SAY_LOST:KEEP_SAY_SAVE;
  /* the one importer, under this line's own ids, so a restore here is the
     same boundary and the same failure words as the account area's */

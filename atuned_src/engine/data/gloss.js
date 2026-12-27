@@ -51,6 +51,10 @@ var UNPACK_BASE={
  'med save':'Keeps this one in Yours, with its notes read from your weights each time you play it.',
  'med remove':'Takes this one out of Yours.',
  'med ritual':'Put it in a ritual, where playing it to the end counts that day as done.',
+ 'med quest start':'Make it a side quest, played to the end on three days.',
+ 'med quest save':'Keep it for later on your quest page.',
+ 'med quest delete':'Take this side quest off.',
+ 'med quest days':'Days you have played it to the end, of three.',
  'med heavy pockets':'A sound made for level 4, at your root, where heavy steps grow lighter.',
  'med care':'Not while driving, and skip pulsing sound if you have epilepsy.',
  'med make your own':'Choose the places, the purpose, the sound and the arc yourself.',
@@ -520,12 +524,11 @@ var UNPACK_BASE={
  'release line':'A release line is one spoken line of a release, aimed at one address, to lower the charge held there.',
  'truth line':'A truth line is one spoken line that puts the opposite quality in at the address, where the limit was.',
  'evidence':'Evidence is something noticed or measured after a practice that backs a pattern up or goes against it.',
- /* THE WORD THE GIFT AND THE ALLOWANCE COUNT IN. A hundred patterns of the gift
-    are a hundred lines, not a hundred reactions, so the sentence above is the
-    wrong one beside "Your gift: 100 patterns" on Summary. This is the gift's
-    own sentence, the one the first release card already prints beside the
-    count (obGiftSay, ui/onboard.js), so it is said one way. */
- 'gift:pattern':'A pattern is one line you have not said before.',
+ /* THE GIFT'S OWN ENTRY, for Summary's gift line and Quick's allowance. It
+    said "one line you have not said before" while the free patterns pop-up,
+    under the same "100 patterns", said a reaction you keep having. One word,
+    one meaning: the pop-up's. */
+ 'gift:pattern':'A pattern is a reaction you keep having.',
  /* THE SAME WORDS, READ BY A PRACTITIONER ABOUT A CLIENT, round QB (ui/
     practitioner.js). The entries above speak to the person about themselves,
     "you said yes", and on the practitioner's page the reader is somebody

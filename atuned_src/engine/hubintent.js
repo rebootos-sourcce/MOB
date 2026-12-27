@@ -425,6 +425,8 @@ function hubIntent(text,ctx){
  /* a ritual being walked through ends on a stop, a release question waiting
     inside it or not (engine/ritsay.js); a no still answers only the question */
  if(ctx.ritOn&&HUB_RITCTL[0][1].test(t))return {intent:'ritctl',arg:'stop'};
+ /* a sound is playing: "stop", "pause", "louder" are about it (engine/medsay.js) */
+ if(ctx.medOn){var mc=medsayCtl(t); if(mc)return {intent:'medctl',arg:mc};}
  /* DELETE IT? takes one clear yes and nothing softer (engine/hubdel.js) */
  if(ctx.deleting){var da=hubDelAnswer(t); if(da)return {intent:da,arg:''};}
  if(ctx.gone){var db=hubDelBack(t,text); if(db)return db;}

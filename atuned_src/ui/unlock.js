@@ -16,7 +16,7 @@
    days (achUnlocks, engine/achieve.js). Shown once, and either answer is
    kept on the record (p.secrets, k 'ach').
    ============================================================ */
-var UL={key:'', next:null};
+var UL={key:'', next:null, advFor:'', advAt:0, adv:null};
 var UL_SOFT=.6;
 var UL_INK={gold:'#8A6B24', green:'#2FB584'};
 function ulPictured(id){return typeof BADGEART!=='undefined'&&BADGEART.has(id);}
@@ -34,6 +34,16 @@ function ulSay(t,side){
  else line='Your reading no longer shows it.';
  return {id:'ach:'+t.id, ach:t.id, k:'ach', tone:side, kicker:'You unlocked', term:'mark', title:title, line:line,
   buttons:[{a:'seeit', t:'See it', tip:'Opens it on your achievements.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. The badge stays yours.'}]};}
+/* A COMPASS ADVENTURE REACHED, the same panel: its picture, its name, See it
+   or Dismiss. It waits behind any badge, and is kept on the record by its own
+   name so it opens once */
+function ulAdv(level){
+ var a=typeof MED_ADV!=='undefined'?MED_ADV[level]:null; if(!a||!ulPictured(a.art))return null;
+ return {id:'adv:'+level, ach:a.art, adv:level, k:'ach', tone:'green', kicker:'You unlocked', term:'mark', title:a.nm, line:'An adventure on your Compass.',
+  buttons:[{a:'seeit', t:'See it', tip:'Opens it on your Compass.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. It stays open on your Compass.'}]};}
+function ulOpen(m){
+ if(!m.adv){ulSee(m.ach); return;}
+ setTab(TAB.COMPASS); render(); csAdventure(m.adv,0);}
 /* the oldest one not yet shown. Read again only when the record has moved:
    the reading behind a row is real work */
 function ulNext(){
@@ -46,8 +56,23 @@ function ulNext(){
    if(!ulPictured(x.t.id)||secretRow(p,'ach:'+x.t.id))return false;
    UL.next=ulSay(x.t,x.side); return true;});}
  return UL.next;}
+/* the level reached can move with no row written, so it is asked again after a
+   while and not keyed like the badges, and not on every paint: it is a reading */
+function ulAdvNext(){
+ var p=CURP; if(!p||!avOwn()||typeof MED_ADV==='undefined')return null;
+ /* one panel a day, and this one is last in line: nothing walks in behind a
+    badge or a quest they have just answered */
+ var day=pracDay(Date.now());
+ if(secretList(p).some(function(r){return pracDay(r.t)===day;}))return null;
+ if(UL.advFor!==p.id||Date.now()-UL.advAt>20000){
+  UL.advFor=p.id; UL.advAt=Date.now(); UL.adv=null;
+  Object.keys(MED_ADV).some(function(c){
+   if(secretRow(p,'adv:'+c)||!medFound(+c,medBestEx()))return false;
+   UL.adv=ulAdv(+c); return !!UL.adv;});}
+ return UL.adv&&!secretRow(p,UL.adv.id)?UL.adv:null;}
 /* one they have already seen, asked for again */
 function ulPast(r){
+ if(r.id.indexOf('adv:')===0){var v=ulAdv(+r.id.slice(4)); if(v){v.still=true; if(r.a)v.day=r.a; v.buttons=v.buttons.slice(0,1);} return v;}
  var id=r.id.slice(4), t=achOne(id); if(!t||!ulPictured(id))return null;
  var m=ulSay(t,/^(saboteur|fetter|whole|found|cx|hy)$/.test(t.kind)?'gold':'green');
  m.still=true; if(r.a)m.day=r.a; m.buttons=m.buttons.slice(0,1);
@@ -97,7 +122,7 @@ function ulPanel(m,g,host,under){
  var btns=sxH('div','sxp-btns'); P.appendChild(btns);
  var bs=m.buttons.map(function(d){
   var b=sxH('button',d.go?'sxp-pill go':'sxp-no',d.t); b.type='button'; b.setAttribute('data-sx',d.a); b.setAttribute('data-tip',d.tip);
-  b.addEventListener('click',function(){if(m.still){sxGone(false); ulSee(id);} else sxAnswer(d.a);}); btns.appendChild(b); return b;});
+  b.addEventListener('click',function(){if(m.still){sxGone(false); ulOpen(m);} else sxAnswer(d.a);}); btns.appendChild(b); return b;});
  if(m.day){var dy=sxH('p','sxp-day',new Date(m.day).toLocaleDateString('en-US',{month:'long',day:'numeric'})); dy.setAttribute('data-say','value'); btns.appendChild(dy);}
  if(SX.ask&&SX.ask.L.length>1)sxNav(P);
  var cl=function(x){return x<0?0:x>1?1:x;}, io=function(x){x=cl(x); return x*x*x*(x*(6*x-15)+10);}, inn=function(x){x=cl(x); return x*x;}, out=function(x){return 1-Math.pow(1-cl(x),4);};
