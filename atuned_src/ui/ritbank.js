@@ -363,6 +363,7 @@ function ritRunActs(p,today){
  return '<div class="rv-prun" role="group" aria-label="Running">'
   +ritTimerHtml(p).replace('data-act="timer"','data-sh="ptimer"')
   +(p.rel!=null&&BY[p.rel]&&BY[p.rel].sq>=4?'<button type="button" class="btn" data-sh="prel" data-n="'+p.rel+'">Release now</button>':'')
+  +(p.jr?'<button type="button" class="btn" data-sh="pjr" data-id="'+p.id+'">'+esc('Play '+(medJrName(p.jr)||'the journey'))+'</button>':'')
   +'<button type="button" class="btn" data-sh="pstop" data-id="'+p.id+'">Stop</button></div>';}
 /* a said or a did ring in a pop-up, the Today list's own press, today only */
 function ritPopTick(kind,id,line,on,col,ai){
@@ -613,6 +614,7 @@ function ritBankAct(a,b){
      the pop-up is redrawn from a fresh read below. */
   case 'said': case 'did': ritDayMark(a,b.getAttribute('data-id')); break;
   case 'ptimer': ritTimer(b.getAttribute('data-id')); return;
+  case 'pjr': ritBankShut(); medFromRitual(b.getAttribute('data-id')); return;
   case 'pstop': ritBankShut(); ritStop(b.getAttribute('data-id')); return;
   case 'prel': ritBankShut(); if(typeof relOpen==='function')relOpen([+b.getAttribute('data-n')]); return;
   case 'why': {var bc=ritBecoming(); ritBankShut(); if(bc)ritStartFor(bc,+b.getAttribute('data-d')); return;}

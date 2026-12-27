@@ -91,7 +91,11 @@ const hear = async (p, t) => { await p.evaluate(t => __hear(t), t); await wait(p
   ok(!shape.box && L.small === 0, 'no number box, and every press is 44');
   ok(!L.words.length && L.tips, 'the presses under it are quiet icons with their meaning on hover and tap, ' + JSON.stringify(L.words));
   ok(!/All questions|In your own words/.test(L.text), 'the two other ways in are folded away');
-  ok(/company that makes it/.test(L.priv), 'the microphone sentence stands before the first press');
+  /* the sentence is true both ways: it names our server and ElevenLabs only where the sound goes there */
+  const both = await p.evaluate(() => { const say = () => { rqPaint(); return [rqSends(), document.querySelector('.rq-privacy').textContent]; }, was = [earsOn, earsMime, srcVoiceWhyNot];
+    earsOn = () => true; earsMime = () => 'audio/webm'; srcVoiceWhyNot = () => ''; const on = say(); earsOn = () => false; const off = say(); [earsOn, earsMime, srcVoiceWhyNot] = was; rqPaint(); return { on, off }; });
+  ok(!!L.priv && both.on[0] && /our server to ElevenLabs/.test(both.on[1]) && /only your number/.test(both.on[1]) && !both.off[0] && /company that makes it/.test(both.off[1]) && !/ElevenLabs/.test(both.off[1]),
+    'the microphone sentence stands before the first press, and names who hears it: ' + JSON.stringify(both));
   ok(s.said.length === 1 && s.said[0] === s.q, 'SeaQ says the question once, ' + JSON.stringify(s.said));
   ok(s.mic === 0, 'and no microphone opens before the first press');
 

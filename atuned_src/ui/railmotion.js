@@ -36,7 +36,7 @@
    of these: tiles and rows in place, no pop, no cascade.
    ============================================================ */
 var RM={seen:false,waiting:false,seenAt:0};
-var RM_OUT='cubic-bezier(.22,1,.36,1)', RM_IN='cubic-bezier(.4,0,1,1)';
+var RM_OUT=MOTION.css.out, RM_IN=MOTION.css['in'];
 function rmRailOpen(){var p=document.getElementById('lpanel');
  return !!(p&&p.offsetParent&&!document.body.classList.contains('lshut'));}
 /* a tile pressed. Called from the three handlers in ui/panels.js after the
@@ -51,7 +51,7 @@ function railPick(btn,kind){
     screen. */
  var cap=kind==='kb'?null:document.getElementById(kind==='arch'?'capA':'capD');
  if(rbStill()||!btn.animate)return;
- var land='cubic-bezier(.34,1.56,.64,1)';
+ var land=MOTION.css.land;
  if(sel){
   btn.animate([{transform:'scale(1)',offset:0,easing:RM_IN},{transform:'scale(.9)',offset:.2,easing:RM_OUT},
    {transform:'scale(1.08)',offset:.58,easing:RM_OUT},{transform:'scale(1)',offset:1}],{duration:300,easing:'linear'});

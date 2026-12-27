@@ -369,7 +369,7 @@ function medTick(){
  MEDP.g.pump(p+(document.hidden?40:8));
  var i=medAtChapter(MEDP.plan,p);
  if(i!==MEDP.ch){MEDP.ch=i; var c=MEDP.plan.ch[i]; medLine(c);}
- if(p>=MEDP.plan.sec-.05){medStop(); if(typeof medEnded==='function')medEnded(); return;}
+ if(p>=MEDP.plan.sec-.05){var done=MEDP.spec; medStop(); if(typeof medEnded==='function')medEnded(done); return;}
  if(typeof medProgress==='function')medProgress();}
 function medPause(){
  if(typeof MEDT!=='undefined'&&MEDT.on)medAttPause();
