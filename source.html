@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7642 3e813114 2026-12-27 08:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7654 6dd9bb53 2026-12-27 08:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -4837,7 +4837,13 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
 #staj button{display:flex;align-items:center;gap:16px;min-height:72px;padding:0 16px;border-radius:18px;border:1px solid var(--edge-2);background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
 #staj i{width:40px;height:40px;border-radius:50%;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);display:flex;align-items:center;justify-content:center;flex:none}
 #staj button:hover,#staj button:focus-visible{border-color:var(--tw-ink,#1B1714)}
-body.aj-open .rvw,body.aj-open .rvp,body.aj-open .sxp,body.aj-open .sxr,body.aj-open .sx-host,body.aj-open #ftut{visibility:hidden!important}
+body.aj-open .sxp,body.aj-open .sxr,body.aj-open .sx-host,body.aj-open #ftut{visibility:hidden!important}
+/* the adventure's card has the panel to itself: Where to start under it left it
+   a short window that cut off the minutes and Play */
+.lsec-bd:has(.med-adv) #start{display:none}
+.med-days{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px}
+.med-days i{width:12px;height:12px;border-radius:50%;border:1.5px solid currentColor}
+.med-days i.on{background:currentColor}
 .st-qrl-btn[aria-expanded="true"]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);border-color:var(--tw-ink,#1B1714)}
 @media (max-width:720px){
  #staj{width:calc(100% - 32px);margin-left:16px;flex-direction:row;justify-content:space-evenly;gap:0;padding:4px 0;background:var(--tw-raise,#FFFFFF)}
@@ -15059,7 +15065,8 @@ body.tab-journey #medrail{display:block}
 .med-advq{margin:0;font-size:14px;color:var(--dim)}
 .med-bars{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:76px;flex:none}
 .med-bars i{width:14px;border-radius:7px;background:var(--c);opacity:.55}
-.med-adv .med-len{gap:8px;padding:4px 0}
+.med-adv .med-len{gap:4px;padding:4px 0;align-self:stretch}
+.med-adv .med-ln{width:min(var(--d),23%);height:auto;aspect-ratio:1;min-width:44px;min-height:0;flex:0 1 auto;padding:0}
 .med-adv .med-ctl{gap:14px;min-height:72px}
 .med-adv .med-rd{border-color:var(--edge,var(--tw-line-d8d4cf,#D8D4CF))}
 .med-adv .med-big{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF)}
@@ -27651,6 +27658,10 @@ var UNPACK_BASE={
  'med save':'Keeps this one in Yours, with its notes read from your weights each time you play it.',
  'med remove':'Takes this one out of Yours.',
  'med ritual':'Put it in a ritual, where playing it to the end counts that day as done.',
+ 'med quest start':'Make it a side quest, played to the end on three days.',
+ 'med quest save':'Keep it for later on your quest page.',
+ 'med quest delete':'Take this side quest off.',
+ 'med quest days':'Days you have played it to the end, of three.',
  'med heavy pockets':'A sound made for level 4, at your root, where heavy steps grow lighter.',
  'med care':'Not while driving, and skip pulsing sound if you have epilepsy.',
  'med make your own':'Choose the places, the purpose, the sound and the arc yourself.',
@@ -83875,7 +83886,7 @@ var MED_I={
  round:'<ellipse cx="12" cy="13" rx="10" ry="5"/><circle cx="12" cy="9.5" r="2.6"/><circle cx="21" cy="11" r="1.6" class="f"/>',
  pause:'<path d="M9 7v10M15 7v10"/>', play:'<path d="M8 5.5l11 6.5-11 6.5z" class="f"/>', stop:'<rect x="7" y="7" width="10" height="10" rx="1.5" class="f"/>',
  care:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.2v.1"/>', back:'<path d="M15 5l-7 7 7 7"/>', go:'<path d="M5 12h13M13 6l6 6-6 6"/>',
- save:'<path d="M6 4h12v16l-6-4-6 4z"/>', saved:'<path d="M6 4h12v16l-6-4-6 4z" class="f"/>', ritual:'<path d="M5 6h14v13H5zM8 4v4M16 4v4M5 10h14M12 12v5M9.500 14.500h5"/>', bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+ save:'<path d="M6 4h12v16l-6-4-6 4z"/>', saved:'<path d="M6 4h12v16l-6-4-6 4z" class="f"/>', flag:'<path d="M6 21V4h11l-2.500 4 2.500 4H6"/>', ritual:'<path d="M5 6h14v13H5zM8 4v4M16 4v4M5 10h14M12 12v5M9.500 14.500h5"/>', bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
  none:'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
  street:'<path d="M7 21L10 3M17 21L14 3M12 6v2M12 11v3M12 17v3"/>', nature:'<path d="M5 19C5 9 11 5 20 4c0 10-6 15-12 14M5 20c3-6 6-8 10-10"/>', interior:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
  bird:'<path d="M3 9c4 0 6 2 9 6 3-4 5-6 9-6-2 0-5-2-9 3C8 7 5 9 3 9z"/>', water:'<path d="M12 3.5c3.6 4.6 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.4-6.4 6-11z"/>',
@@ -84154,7 +84165,7 @@ function medAdvHtml(level){
   +'<canvas class="med-advart" data-advart="'+a.art+'" width="480" height="168" aria-hidden="true"></canvas><p class="med-advq">'+esc(a.q)+'</p>'
   +'<div class="med-bars" role="img" aria-label="The notes of this level" style="--c:'+seatCol(BANDS[a.seat])+'">'+bars+'</div>'
   +(on?'<div class="med-advline" aria-hidden="true"><b id="advfill"></b></div>':medLenRow(medAdvLen()))
-  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('toritual',null,'med ritual',medSvg(MED_I.ritual),'med-rd')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
+  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('toritual',null,'med ritual',medSvg(MED_I.ritual),'med-rd')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+(care?'':medQuestRow(level))+'</div>';}
 function medAdvPaint(){
  var c=document.querySelector('#insight canvas[data-advart]'); if(!c||typeof BADGEART==='undefined')return;
  BADGEART.still(c.getAttribute('data-advart'),c); medProgress();}
@@ -84214,6 +84225,50 @@ if(typeof document!=='undefined'){
   var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')medAudioShut();});
  window.addEventListener('resize',medAudioPlace);}
+
+/* ---- an adventure as a side quest: play it to the end on three days ---- */
+function medQuestDef(level){
+ var a=MED_ADV[level], two=primaryTwo(CURP).two[0];
+ return {id:'QA.adv'+level, v:1, kind:'side', from:'generated', title:a.nm, intention:'Play it to the end on three days.',
+  arch:[questArch(two?two.nm:ARCH[0].nm)], pats:[], days:21,
+  levels:[{n:1, time:5, how:'Listen to the end', practices:[{k:'practice', practice:'listen', say:'Play '+a.nm+' to the end.'}]}],
+  evidence:{days:3}, after:{on:'ritual'}};}
+/* the newest run of it, and where that stands; '' when there is none open */
+function medQuestAt(level){
+ var L=questRuns(CURP).filter(function(r){return r.q==='QA.adv'+level;}), run=L.length?L[L.length-1]:null;
+ var st=run?questState(run).status:'';
+ if(st==='declined'||st==='cancelled'){st=''; run=null;}
+ return {run:run, st:st};}
+function medQuestDo(how){
+ var level=typeof CONE!=='undefined'&&CONE.adv; if(!level||!avOwn())return;
+ var x=medQuestAt(level), by={by:'person'}, r;
+ if(how==='delete'){if(!x.run)return; r=x.st==='offered'?questDecline(CURP,x.run.id,{by:'person', gone:true}):questCancel(CURP,x.run.id,{by:'person', gone:true});}
+ else if(x.run&&x.st==='accepted'){
+  if(how!=='start')return;
+  if(questActive(CURP,'side').length){status('Another side quest is on. This one waits as saved.'); return;}
+  r=questStart(CURP,x.run.id,by);}
+ else if(!x.run)r=questTake(CURP,medQuestDef(level),1,{from:'rule', by:'person', start:how==='start'&&!questActive(CURP,'side').length});
+ else return;
+ if(!questKeep(CURP,r).ok){status('That did not save. Nothing changed.','fail'); return;}
+ var now=medQuestAt(level).st;
+ status(how==='delete'?'Deleted.':now==='active'?'Your side quest is on.':how==='start'?'Another side quest is on. This one waits as saved.':'Saved. It is on your quest page.');
+ questPaint(); medRender();}
+/* a real end counts the day, once; the quest store keeps one a day */
+function medQuestKept(level){
+ if(!avOwn())return;
+ var q=medQuestAt(level); if(q.st!=='active')return;
+ var t=questRead(CURP,q.run), x=t&&t.practices[0]; if(!x||x.done)return;
+ if(!questKeep(CURP,questPress(CURP,q.run.id,x.id,{by:'person'})).ok){status('That did not save. Your side quest did not take the day.','fail'); return;}
+ questPaint(); medRender();}
+function medQuestRow(level){
+ if(!avOwn())return '';
+ var x=medQuestAt(level), on=x.st==='active'||x.st==='paused'||x.st==='completed';
+ var n=x.run?Math.min(3,questDays(CURP,x.run).length):0, dots='';
+ for(var i=0;i<3;i++)dots+='<i'+(i<n?' class="on"':'')+'></i>';
+ return '<div class="med-ctl med-advq3" role="group" aria-label="Side quest">'
+  +(on?'<span class="med-days" tabindex="0" aria-label="'+n+' of 3 days" data-tip="'+esc(unpackOf('med quest days'))+'">'+dots+'</span>':medBtn('qstart',null,'med quest start',medSvg(MED_I.flag),'med-rd'))
+  +(x.run?(x.st==='completed'?'':medBtn('qdelete',null,'med quest delete',medSvg(MED_I.bin),'med-rd')):medBtn('qsave',null,'med quest save',medSvg(MED_I.save),'med-rd'))
+  +'</div>';}
 
 /* ---- attention training ---- */
 function medAttSources(){
@@ -84328,7 +84383,7 @@ function medRender(){
   var got=medHear(t), a=MEDV.ask.ans; if(!got.id)got.id='calm'; for(var k in got)if(!a[k])a[k]=got[k]; medAskNext();};
  var ok=h.querySelector('.med-ok'); if(ok)ok.focus();}
 function medPaintControls(){ medRender(); }
-function medEnded(spec){ medRender(); if(spec&&spec.rit)ritJourneyDone(spec.rit); }
+function medEnded(spec){ medRender(); if(spec&&spec.rit)ritJourneyDone(spec.rit); if(spec&&spec.adv)medQuestKept(spec.adv); }
 /* called by setTab on the way in, and on the way out */
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
@@ -84366,6 +84421,7 @@ function medDrop(){
  spec.saved=''; status('Removed.'); medRender();}
 
 var MED_ACT={
+ qstart:function(){medQuestDo('start');}, qsave:function(){medQuestDo('save');}, qdelete:function(){medQuestDo('delete');},
  toritual:function(){if(typeof CONE!=='undefined'&&S.tab===TAB.COMPASS&&CONE.adv)MEDV.cur=medAdvSpec(CONE.adv,CONE.advConf); medToRitual();},
  fam:function(v){MEDV.fam=v; medRender();},
  door:function(v){ if(MEDP.on&&v!==MEDV.view)medStop(); if(MEDT.on&&v!=='att')medAttStop(); MEDV.view=v; MEDV.cur=null; MEDV.ask=null; MEDV.make=null; MEDV.more=false; medRender();},
@@ -108609,7 +108665,10 @@ function srcAimedLine(){
  var mine=srcMine(null).slice(0,-1), said=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q;}).map(function(r){return r.q;}).join(' '), sj=null;
  for(var i=mine.length-1;i>=0&&!sj;i--)if(!lucAimed(mine[i])){var c=cqSubject(mine[i]); if(c&&/^(?:you|your \w+) \S+/i.test(c.c))sj=c;}
  var own=['Sorry.','Fair.','My mistake.','Okay.'].filter(function(o){return said.indexOf(o)<0;})[0]||'';
- var back=sj?sj.c.charAt(0).toUpperCase()+sj.c.slice(1)+'. What happened next?':HUB_THREAD_NONE;
+ var u=srcLatestUserTurn();
+ var back=sj?sj.c.charAt(0).toUpperCase()+sj.c.slice(1)+'. What happened next?':u&&/\bmy story\b/i.test(u.t)?'Your story, then. What happened?':HUB_THREAD_NONE;
+ /* nothing told yet and they asked for their story: said as it is, with no sorry in front */
+ if(!sj&&back!==HUB_THREAD_NONE&&said.indexOf(back)<0)return back;
  if(sj&&said.indexOf(back)>=0)back=HUB_THREAD_NONE;
  return (own+' '+back).trim();}
 function srcWordForWord(line,turn){
@@ -108667,7 +108726,7 @@ function srcMend(kept,line,turn,ctx){
   return fresh(SRC_ACK[k]).map(function(a){return a+' '+kept;}).filter(ok)[0]||kept;}
  /* never a stump: after a no nothing is asked, and it still does not stop dead */
  if(quiet&&!/\?/.test(kept)&&ss.length===1)return ok(kept+' Take your time.')?kept+' Take your time.':kept;
- if(srcAskedTurn(turn)&&!/\?/.test(kept))return fresh(['Which moment comes to mind?','Want to try it on one moment?']).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;
+ if(srcAskedTurn(turn)&&!/\?/.test(kept))return fresh(['Which moment comes to mind?','What did you notice first?']).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;
  if(!quiet&&!/\?/.test(kept)){
   var back=lucRead(turn,ctx.prev).act||/\b(?:isn'?t|not) me\b|guess/i.test(turn.replace(/\u2019/g,"'"));
   return fresh(back?['What fits better?','What is it like for you?']:SRC_AFTER).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;}
@@ -109080,6 +109139,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
   var rn=lucRead(sent.text,srcCqLast()), tale=catchStory(srcThreadStory(recent,who),recent,who);
   /* AND WHEN IT NAMES A FEELING, WHAT THEY SAID BEFORE ABOUT THAT PERSON OR THING, 25 December (move 5 of getting CQ
      to an A): two of their own dated lines at most, and nothing the app worked out. A correction or a complaint gets none */
+  if(HUB_THREAD.open&&CURP&&HUB_THREAD.open.pid===CURP.id)tale=[HUB_THREAD.open.text].concat(tale);
   var shut=rn.act||rn.deep||srcShiftAsk(sent.text)||srcPutsRight(sent.text), hurt=!shut&&srcNamesFeeling(sent.text,rn), near=hurt?srcAboutNow(sent.text):[];
   try{ticket.brief=shut||hurt?(tale.length||near.length?srcPersonBrief({story:tale,excerpts:near},who,[]):null):srcPersonBriefNow(who,sent.text,tale);}catch(e){ticket.brief=null;}}
  /* a guess goes only to a server that says it knows one from a fact; an older
@@ -114095,7 +114155,7 @@ var ST_HUSH=false, ST_REC_ON=false, ST_REC_DONE={};
    first sound and 5 to 7 on a sentence left open. The unchanged words wait is
    only safe this short because words after a take no longer restart the
    reply (srcTurnJoin, SRC_LEFTOVER_MAX). */
-var ST_EARLY_MS=650, ST_EARLY_OPEN_MS=700, SRC_LEFTOVER_MAX=2, ST_EARLY_AGAIN='', ST_EARLY_T=0, ST_REC_EARLY={}, ST_REC_TOOK={}, ST_LIVE_IDX=[];
+var ST_EARLY_MS=500, ST_EARLY_OPEN_MS=850, SRC_LEFTOVER_MAX=2, ST_EARLY_AGAIN='', ST_EARLY_T=0, ST_REC_EARLY={}, ST_REC_TOOK={}, ST_LIVE_IDX=[];
 /* A SIGN THAT HE WAS HEARD, 350 ms AFTER THE WORDS STOP CHANGING, 20 December,
    CQ felt speed. Measured in tests/talkheard.js against the build from before
    this: from the last interim word the page showed nothing at all until the
@@ -137318,6 +137378,7 @@ function hubTake(v){
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
  /* their name, asked once or said any time (ui/cqname.js) */
  if(!armed&&cqNameTake(v))return true;
+ var ta=!armed&&!srcSafe(v)?hubThreadAnswer(v):''; if(ta){hubSay(ta,'talk'); return true;}
  if(!armed&&lucWantsThread(v)&&!srcSafe(v)){hubSay(hubAskThread(),'talk'); return true;}
  var one=!armed&&!cqNameWaiting()&&!srcSafe(v)?hubAskWord(v):''; if(one){hubSay(one,'talk'); return true;}
  /* "next", "back", "close" turn the panel they asked for (ui/secret.js) */
@@ -137608,7 +137669,7 @@ function hubKeepDue(){
 /* SHE IS ASKED TO PICK, "Ask me a thread.", 27 December: one real thing from their own record, with its day and what it
    was about, offered and never assumed; with nothing on record, the plain opener */
 var HUB_THREAD_NONE='What happened today that\u2019s still on your mind?';
-var HUB_THREAD={asked:[]};
+var HUB_THREAD={asked:[],wait:null,open:null};
 function hubThreadDay(t){
  var d=new Date(t), now=new Date(); if(isNaN(d.getTime()))return '';
  var days=Math.round((new Date(now.getFullYear(),now.getMonth(),now.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
@@ -137622,6 +137683,23 @@ function hubAskWord(v){
  var here=SRC_CHAT.map(function(r){return r.w==='me'?r.t:r.q||'';}).concat((HUB.log||[]).map(function(x){return (x.line||'')+' '+(x.said||'');})).join(' ');
  if(rx.test(here))return '';
  return srcHistoryEntries().some(function(e){return e&&rx.test(lucStory(e.text));})?hubAskThread(rx):'';}
+/* A YES OPENS IT, 27 December, on the live app: "Want to go there?" then "Yes" got "Okay." and nothing. A yes asks one
+   thing about that same entry, which is then part of this talk; a no gets another one or the plain opener */
+function hubThreadAnswer(v){
+ var w=HUB_THREAD.wait, mine=HUB.log.filter(function(r){return !!CURP&&r.pid===CURP.id&&r.line;}), last=mine.length?mine[mine.length-1].line:'';
+ var rows=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q&&!r.mp;}), asked=rows.length?rows[rows.length-1].q:'';
+ var x=lucNorm(v).replace(/[^a-z' ]+/g,' ').replace(/\s+/g,' ').trim(), short=x.split(' ').length<=5;
+ var yes=short&&(cqgYes(v)||/^(?:yes|yeah|yep|yup|sure|ok|okay|alright|please|go on|go ahead|let's)\b/.test(x)&&!/\bnot\b/.test(x)), no=short&&/^(?:no|nope|nah|not)\b/.test(x);
+ if(/Do you want to tell me about it\?$/.test(asked||last))return yes?'I\u2019m listening. Start wherever you like.':'';
+ if(!w||!CURP||w.pid!==CURP.id||last.indexOf(w.line)<0)return '';
+ HUB_THREAD.wait=null;
+ if(no){var next=hubAskThread(); return 'Okay. '+next;}
+ if(!yes)return '';
+ HUB_THREAD.open={pid:CURP.id,text:w.text};
+ var parts=w.text.split(/[.!?\n]+| and (?=i\b)| but (?=i\b)/i), other='';
+ for(var i=0;i<parts.length&&!other;i++){var s=cqSubject(parts[i]); if(s&&/^you \S+/i.test(s.c)&&s.c.toLowerCase()!==w.said.toLowerCase())other=s.c;}
+ var q=(other||w.said); q=q.charAt(0).toUpperCase()+q.slice(1)+'. What did you tell yourself?';
+ return srcLineOk(q,{kind:'reading'})?q:'What happened then?';}
 function hubAskThread(about){
  var all=srcHistoryEntries();
  for(var i=all.length-1;i>=0&&HUB_THREAD.asked.length<3;i--){
@@ -137632,7 +137710,8 @@ function hubAskThread(about){
   for(var k=0;k<parts.length;k++){
    var sj=cqSubject(about?parts[k]:parts[k].split(/ (?:and|but) (?=i\b)/i)[0])||cqSubject(parts[k]); if(!sj||!/^(?:you|your \w+) \S+/i.test(sj.c))continue;
    var day=hubThreadDay(e.t), line=day+' you told me '+sj.c.charAt(0).toLowerCase()+sj.c.slice(1)+'. Want to go there?';
-   if(day&&(about||HUB_THREAD.asked.indexOf(line)<0)&&srcLineOk(line,{kind:'reading'})){HUB_THREAD.asked.push(line); return line;}}}
+   if(day&&(about||HUB_THREAD.asked.indexOf(line)<0)&&srcLineOk(line,{kind:'reading'})){HUB_THREAD.asked.push(line);
+    HUB_THREAD.wait={pid:CURP.id,line:line,text:lucStory(e.text),said:sj.c}; return line;}}}
  return HUB_THREAD_NONE;}
 /* a question nobody could hear was not asked, unless the line is on screen beside their typing */
 function hubKeepUnheard(played,why){
@@ -170097,6 +170176,16 @@ var PP_PAGES={
   ['New ritual','Pick something small, then days and a time.','plus',function(){return ppPress(ppEl('#ritnew'));}],
   ['Morning','Start your day with it.','sun',function(){return ppPress(ppEl('#ritmorn'));}],
   ['Kept today','Done it? Press Kept today.','check',function(){return ppPoint(ppEl('.r9-kept'))||ppPoint(ppEl('.r9-bk'))||ppPoint(ppEl('#ritnew'));}]]},
+ /* a ready made journey each, and Start opens it playing. MED_ACT.ready is the
+    press the page's own picks make, the care note first on a first play. No
+    line here says a sound mends anything */
+ jrny:{nm:'Meditative journeys',why:'You lie down tired and your head keeps the meeting going. Pick one, close your eyes, and give your ears something else to follow.',
+  q:'Which one now?',picks:[
+  ['Sleep','For lying down at night.','moon','sleep'],
+  ['Anxious','For when you are wound up.','limbo','anxious'],
+  ['Calm','For a quiet few minutes.','rings','calm'],
+  ['Work','For the job in front of you.','up','work']].map(function(p){
+   return [p[0],p[1],p[2],function(){ if(typeof MED_ACT==='undefined')return false; MED_ACT.ready(p[3]); return true; }]; })},
  know:{nm:'Knowledge base',why:'You know that little drop after saying something not quite true? You already live by laws like that. Here they are, written down.',
   q:'Which laws first?',picks:['Nature','Human Nature','Moral Integrity','Expression'].map(function(n,i){
    return [n,'What each law says, and its opposite.','b'+i,function(){
@@ -170222,6 +170311,7 @@ var PP_ICO={
  up:'<path d="M12 19V6M7 11l5-5 5 5"/>', down:'<path d="M12 5v13M7 13l5 5 5-5"/>', limbo:'<path d="M4 9c3-4 5 4 8 0s5 4 8 0M4 16c3-4 5 4 8 0s5 4 8 0"/>',
  grow:'<path d="M12 20v-8M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 10c0-3 3-6 7-6 0 4-3 6-7 6z"/>', drop:'<path d="M12 4c4 5 6 8 6 11a6 6 0 01-12 0c0-3 2-6 6-11z"/>',
  rings:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>', flag:'<path d="M7 20V5M7 5h11l-3 4 3 4H7"/>',
+ moon:'<path d="M15 4a8 8 0 1 0 5 11 7 7 0 0 1-5-11z"/>',
  check:'<path d="M5 13l4 4 10-10"/>', plus:'<path d="M12 6v12M6 12h12"/>', sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.5 1.5M16.9 16.9l1.5 1.5M5.6 18.4l1.5-1.5M16.9 7.1l1.5-1.5"/>',
  l1:'<path d="M7 18v-4"/><path d="M12 18v-1M17 18v-1"/>', l2:'<path d="M7 18v-4M12 18v-8"/><path d="M17 18v-1"/>', l3:'<path d="M7 18v-4M12 18v-8M17 18V6"/>',
  m0:'<circle cx="12" cy="12" r="8"/><path d="M12 12V4M12 12l7-2.5"/>', m1:'<circle cx="12" cy="12" r="8"/><path d="M12 12V4M12 12l6.5 4.5"/>',
@@ -170292,6 +170382,12 @@ function ppArtSvg(page){
   a(0,P('M58 40h26v44l-13-10-13 10z')+P('M116 40h26v44l-13-10-13 10z'));
   a(1,C(62,120,13)+C(100,120,13)+C(138,120,13));
   a(2,C(81,152,13)+C(119,152,13)+P('M75 152l4 4 8-9M113 152l4 4 8-9')); }
+ else if(page==='jrny'){
+  o+=C(100,100,78,' class="ppa-soft"');
+  a(0,P('M112 44a26 26 0 1 0 14 36 22 22 0 0 1-14-36z'));
+  a(1,P('M36 108c6-18 10-18 16 0s10 18 16 0 10-18 16 0'));
+  a(2,C(136,108,10)+C(136,108,20));
+  a(3,P('M70 160h60M84 148h32M96 136h8')); }
  else if(page==='prac'){
   o+=C(100,100,14);
   a(0,C(100,42,10)+P('M100 82V56M93 64l7-8 7 8'));
@@ -178956,7 +179052,7 @@ function sxWant(){
  if(SX.id&&SX.m&&SX.m.tone==='gold')return goldOf(CURP,SX.id)?SX.m:null;
  var g=sxNow();
  if(g&&!secretSeen(CURP,g.id))return g;
- return (!SX.greened&&sxGold())||g;}
+ return (!SX.greened&&sxGold())||g||ulAdvNext();}
 /* what is waiting to be done, as the panel says it, or null */
 function sxNow(){
  var x=questRingDue(); return x&&sxStory()&&SX.after!==sxMark()?sxGreenSay(x):null;}
@@ -179281,7 +179377,7 @@ function sxAnswer(a){
  if(m.k==='ach'){
   if(secretAnswer(CURP,m.id))pSave();
   SX.after=sxMark(); sxGone(true);
-  if(a==='seeit')ulSee(m.ach);
+  if(a==='seeit')ulOpen(m);
   return;}
  if(a==='show'){
   var x=m.x;
@@ -179380,7 +179476,7 @@ try{window.__at&&window.__at('ui/secret.js');}catch(e){}
    days (achUnlocks, engine/achieve.js). Shown once, and either answer is
    kept on the record (p.secrets, k 'ach').
    ============================================================ */
-var UL={key:'', next:null};
+var UL={key:'', next:null, advFor:'', advAt:0, adv:null};
 var UL_SOFT=.6;
 var UL_INK={gold:'#8A6B24', green:'#2FB584'};
 function ulPictured(id){return typeof BADGEART!=='undefined'&&BADGEART.has(id);}
@@ -179398,6 +179494,16 @@ function ulSay(t,side){
  else line='Your reading no longer shows it.';
  return {id:'ach:'+t.id, ach:t.id, k:'ach', tone:side, kicker:'You unlocked', term:'mark', title:title, line:line,
   buttons:[{a:'seeit', t:'See it', tip:'Opens it on your achievements.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. The badge stays yours.'}]};}
+/* A COMPASS ADVENTURE REACHED, the same panel: its picture, its name, See it
+   or Dismiss. It waits behind any badge, and is kept on the record by its own
+   name so it opens once */
+function ulAdv(level){
+ var a=typeof MED_ADV!=='undefined'?MED_ADV[level]:null; if(!a||!ulPictured(a.art))return null;
+ return {id:'adv:'+level, ach:a.art, adv:level, k:'ach', tone:'green', kicker:'You unlocked', term:'mark', title:a.nm, line:'An adventure on your Compass.',
+  buttons:[{a:'seeit', t:'See it', tip:'Opens it on your Compass.', go:1}, {a:'gone', t:'Dismiss', tip:'Closes this. It stays open on your Compass.'}]};}
+function ulOpen(m){
+ if(!m.adv){ulSee(m.ach); return;}
+ setTab(TAB.COMPASS); render(); csAdventure(m.adv,0);}
 /* the oldest one not yet shown. Read again only when the record has moved:
    the reading behind a row is real work */
 function ulNext(){
@@ -179410,8 +179516,23 @@ function ulNext(){
    if(!ulPictured(x.t.id)||secretRow(p,'ach:'+x.t.id))return false;
    UL.next=ulSay(x.t,x.side); return true;});}
  return UL.next;}
+/* the level reached can move with no row written, so it is asked again after a
+   while and not keyed like the badges, and not on every paint: it is a reading */
+function ulAdvNext(){
+ var p=CURP; if(!p||!avOwn()||typeof MED_ADV==='undefined')return null;
+ /* one panel a day, and this one is last in line: nothing walks in behind a
+    badge or a quest they have just answered */
+ var day=pracDay(Date.now());
+ if(secretList(p).some(function(r){return pracDay(r.t)===day;}))return null;
+ if(UL.advFor!==p.id||Date.now()-UL.advAt>20000){
+  UL.advFor=p.id; UL.advAt=Date.now(); UL.adv=null;
+  Object.keys(MED_ADV).some(function(c){
+   if(secretRow(p,'adv:'+c)||!medFound(+c,medBestEx()))return false;
+   UL.adv=ulAdv(+c); return !!UL.adv;});}
+ return UL.adv&&!secretRow(p,UL.adv.id)?UL.adv:null;}
 /* one they have already seen, asked for again */
 function ulPast(r){
+ if(r.id.indexOf('adv:')===0){var v=ulAdv(+r.id.slice(4)); if(v){v.still=true; if(r.a)v.day=r.a; v.buttons=v.buttons.slice(0,1);} return v;}
  var id=r.id.slice(4), t=achOne(id); if(!t||!ulPictured(id))return null;
  var m=ulSay(t,/^(saboteur|fetter|whole|found|cx|hy)$/.test(t.kind)?'gold':'green');
  m.still=true; if(r.a)m.day=r.a; m.buttons=m.buttons.slice(0,1);
@@ -179461,7 +179582,7 @@ function ulPanel(m,g,host,under){
  var btns=sxH('div','sxp-btns'); P.appendChild(btns);
  var bs=m.buttons.map(function(d){
   var b=sxH('button',d.go?'sxp-pill go':'sxp-no',d.t); b.type='button'; b.setAttribute('data-sx',d.a); b.setAttribute('data-tip',d.tip);
-  b.addEventListener('click',function(){if(m.still){sxGone(false); ulSee(id);} else sxAnswer(d.a);}); btns.appendChild(b); return b;});
+  b.addEventListener('click',function(){if(m.still){sxGone(false); ulOpen(m);} else sxAnswer(d.a);}); btns.appendChild(b); return b;});
  if(m.day){var dy=sxH('p','sxp-day',new Date(m.day).toLocaleDateString('en-US',{month:'long',day:'numeric'})); dy.setAttribute('data-say','value'); btns.appendChild(dy);}
  if(SX.ask&&SX.ask.L.length>1)sxNav(P);
  var cl=function(x){return x<0?0:x>1?1:x;}, io=function(x){x=cl(x); return x*x*x*(x*(6*x-15)+10);}, inn=function(x){x=cl(x); return x*x;}, out=function(x){return 1-Math.pow(1-cl(x),4);};
@@ -182970,5 +183091,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014661198"></div>
+<div id="eof" hidden data-len="014670061"></div>
 </body></html>
