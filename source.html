@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7579 8d3f498c 2026-12-27 04:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v7593 a5b8133b 2026-12-27 05:18"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -11443,9 +11443,24 @@ body.booted{--boot-done:1}
  .intro-seed,.intro-seed::after{animation:none}}
 /* the tab entrance. six pixels, one context step. see setTab for why the
    class is removed and the layout read before it is put back. */
-@keyframes tabIn{from{opacity:0;transform:translateY(6px)}
+@keyframes tabIn{from{opacity:0;transform:translateY(var(--tab-rise,6px))}
  to{opacity:1;transform:none}}
 .tabin{animation:tabIn var(--m-open) var(--m-ease-open) both}
+/* SeaQ's circle does not move when its page arrives: a fade and no rise */
+@keyframes pgIn{from{opacity:0}}
+@keyframes pgOut{to{opacity:0}}
+#story{--tab-rise:0px}
+/* ONE PAGE HANDS OVER TO THE NEXT, pageSwap in ui/panels.js. Named only while
+   it runs, so nothing on the page carries a transition name at rest. The
+   header is not captured: it stays live for the pour. Nothing waits on it,
+   a press goes straight through. */
+html.vtp{view-transition-name:none}
+html.vtp .mid{view-transition-name:page}
+html.vtp::view-transition{pointer-events:none}
+html.vtp::view-transition-group(page){animation:none}
+html.vtp::view-transition-old(page){animation:pgOut var(--t-micro) var(--ease-in) both;mix-blend-mode:normal}
+html.vtp::view-transition-new(page){animation:tabIn var(--t-micro) var(--ease-out) both;mix-blend-mode:normal}
+html.vtp.vtp-still::view-transition-new(page){animation-name:pgIn}
 /* PAINT TO SELECT. A region is nearly invisible until it is pointed at, which
    is what makes the figure a surface to paint on rather than a diagram with
    nine boxes drawn on it. The selected one holds a low wash so the person can
@@ -27490,6 +27505,9 @@ const QZ_FIXED={
  OPEN_WHY:'About five minutes.',
  /* said before the microphone opens */
  MIC:'If you speak, your browser may send the sound to the company that makes it. We keep only your number.',
+ /* Refine CQ, where our own ears listen too. The owner, 27 December: "Change
+    the sentence." */
+ MIC_EARS:'If you speak, your voice goes through our server to ElevenLabs, which turns it into text. Your browser\'s maker may hear it too. We keep only your number.',
  MIC_NO:'Press your number.',
  ASK_TWO:'I heard two numbers. Which one?',
  ASK_RANGE:'Zero to ten.',
@@ -114301,7 +114319,7 @@ try{window.__at&&window.__at('ui/talkover.js');}catch(e){}
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
  gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
- deaf:false,ever:false,lost:false,was:false,cant:'',n:null,direct:false,told:{}};
+ deaf:false,ever:false,lost:false,was:false,use:null,q:null,cant:'',n:null,direct:false,told:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -114481,7 +114499,7 @@ function earsLand(text,conf){
 /* ---------- the clock ---------- */
 /* started by a press of Talk, and ends itself when Talk ends */
 function earsListen(){
- earsTold();
+ ST_EARS.use=null; earsTold();
  if(ST_EARS.lost&&ST_EARS.cap===false&&!ST_EARS.ever)earsTell(EARS_DOWN);
  ST_EARS.n={rec:0,at:performance.now(),open:0,quiet:0,peak:0,empty:0,tried:false,first:0,last:0,over:false};
  if(!earsCan())return;
@@ -114503,6 +114521,8 @@ function earsMark(){
  return '<button type="button" class="st-cant" id="stcant" aria-label="'+esc(m)+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
   +'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M4 3l16 18"/></svg><span aria-hidden="true">'+esc(m)+'</span></button>';}
 function earsTell(msg){
+ /* another screen is listening (earsUse): it says it in its own place */
+ var u=ST_EARS.use; if(u){ if(!ST_EARS.told[msg]){ST_EARS.told[msg]=1; u.tell(msg);} return; }
  var d=document.getElementById('stcant'), b=document.getElementById('strtalk');
  ST_EARS.cant=msg; if(d)d.remove(); if(b)b.insertAdjacentHTML('afterend',earsMark());
  if(!ST_EARS.told[msg]){ST_EARS.told[msg]=1; status(msg); if(!srcVoiceWhyNot())stSrcSpeak(msg,{rest:true,kind:'reading'});}}
@@ -114573,6 +114593,7 @@ function earsLevels(s,ms){
  return out;}
 function earsTick(){
  var e=ST_EARS, now=performance.now(), ms=now-e.last, line=ST_HUSH; e.last=now;
+ if(e.use){ if(!ST_WANT_LISTEN){earsUseTick(e.use,now,ms); return;} e.use=null; }
  if(ST_WANT_LISTEN)earsWatch(e,now,ms,line);
  if(!ST_WANT_LISTEN){ earsLand(''); if(!(e.own&&e.own.busy)){earsDrop(); earsClose(); clearInterval(e.t); e.t=0;} return; }
  var s=earsStream(), shim=ST_REC instanceof earsShim&&e.own&&e.own.stream?e.own:null;
@@ -114595,6 +114616,53 @@ function earsTick(){
  /* nothing in it: start again, the new one before the old one stops so no
     sound falls between them */
  if(!String(ST_LIVE||'').trim()&&now-R.at>(line?EARS.under:EARS.rest)&&now-R.loudAt>(line?300:3500)&&!(shim?shim.begun:R.loud>=200)){earsRoll(false); earsStop(R);}}
+
+/* ---------- the same ears for another screen ---------- */
+/* ONE LISTENER, 26 December. Talk is its first user and Refine CQ (ui/refine.js)
+   its second: the same microphone, clip, server, switch and spoken lines. The
+   screen says when it is listening (on), when she is talking (muted), what its
+   own recogniser is (rec, null where there is none), and takes the words
+   (heard) and the failures (tell). Talk's own turn taking is not touched. */
+function earsUse(u){
+ var e=ST_EARS;
+ if(e.use!==u){ e.use=u; e.q={open:0,quiet:0,peak:0,tried:false,first:0,last:0,rec:-1}; }
+ if(e.cap===null)earsAsk();
+ if(!e.t){e.last=performance.now(); e.t=setInterval(earsTick,EARS.step);}}
+/* a word from that screen's recogniser */
+function earsUseWord(){ ST_EARS.ever=true; if(ST_EARS.q)ST_EARS.q.rec=performance.now();}
+function earsUseEnd(){
+ var e=ST_EARS; e.use=null; earsDrop(); earsClose(); clearInterval(e.t); e.t=0;}
+function earsUseTick(u,now,ms){
+ var e=ST_EARS, q=e.q;
+ if(!u.on()){earsUseEnd(); return;}
+ if(!e.cap||!earsCan()||u.muted()){earsDrop(); q.first=0; return;}
+ var rec=u.rec();
+ /* one listener at a time on a phone and in Safari: its recogniser is left
+    alone until it has brought nothing for eight seconds */
+ if(!earsBeside()&&!e.deaf){ if(q.rec<0&&(q.open+=ms)>=EARS.dumb){e.deaf=true; u.drop();} return; }
+ var s=e.own;
+ if(!s||!s.stream){ if(!q.tried){q.tried=true; earsOpen().catch(function(){earsTell(EARS_OFF);});} return; }
+ s.track.enabled=true;
+ var R=e.cur;
+ if(!R||R.src!==s||R.r.state!=='recording'){earsDrop(); earsRoll(false); return;}
+ earsLevels(s,ms).forEach(function(lvl,i,a){
+  overStep(s.d,lvl,20,false,false); q.peak=Math.max(q.peak,lvl); q.quiet+=20;
+  if(lvl>Math.max(OVER.min,s.d.floor*3)){ R.loudAt=now-(a.length-1-i)*20; R.loud+=20;
+   if(!q.first||R.loudAt-q.last>EARS.gap)q.first=R.loudAt; q.last=R.loudAt; } });
+ if(q.quiet>=EARS.flat&&q.peak<1e-7&&!e.ever){q.quiet=0; earsTell(EARS_FLAT);}
+ if(R.loud>=200&&(now-R.loudAt>=(rec?EARS.gap:EARS.quiet)||now-R.at>EARS.max)){
+  var first=q.first; q.first=0;
+  if(q.rec>=first){R.loud=0; return;}
+  earsTake().got.then(function(r){
+   if(e.use!==u||!u.on()||q.rec>=first)return;
+   if(!r.ok){earsLost(); return;}
+   /* a number is one word; three of hers in a row are her voice coming back */
+   if(!r.text||r.text.split(/\s+/).length>2&&earsOfLine(r.text,SRC_VOICE.said))return;
+   if(rec){e.deaf=true; u.drop();}
+   u.heard(r.text);});
+  return;}
+ if(R.loud&&R.loud<200&&now-R.loudAt>600)R.loud=0;
+ if(!R.loud&&now-R.at>EARS.rest){earsRoll(false); earsStop(R);}}
 
 /* ---------- a browser with no recogniser ---------- */
 /* The same shape as the browser's own, so everything built on one (the hold
@@ -125934,6 +126002,17 @@ function rqDial(){
 function rqMode(){return typeof avMode==='function'&&avMode()==='iq';}
 function rqOn(){return rqMode()&&S.tab===TAB.INTAKE&&!document.hidden&&!!document.getElementById('avcq');}
 function rqSR(){return window.SpeechRecognition||window.webkitSpeechRecognition||null;}
+/* the browser's recogniser, or our own ears (ui/ears.js, one listener) */
+function rqCanHear(){return !!(rqSR()||earsCan());}
+/* may the sound leave for our server: a short rest does not hide it */
+function rqSends(){return !!(earsOn()&&earsMime()&&!srcVoiceWhyNot());}
+var RQ_EARS={
+ on:function(){return RQ.want&&rqOn()&&RQ.at!=null;},
+ muted:function(){return RQ.talking||RQ.heard!=null;},
+ rec:function(){return RQ.rec;},
+ drop:function(){rqDeaf();},
+ heard:function(t){rqHear(t);},
+ tell:function(m){RQ.note=m; rqPaint(); rqSpeak(m);}};
 /* the sixty three, as answer indexes in the order they are asked */
 function rqOrder(){
  var out=[]; iqBodyOrder().forEach(function(li){for(var t=0;t<3;t++)out.push(li*3+t);}); return out;}
@@ -126005,10 +126084,10 @@ function rqPaint(){
  h.querySelectorAll('.rq-n').forEach(function(b){
   b.setAttribute('aria-pressed',String(+b.getAttribute('data-v')===held)); b.disabled=!q||ex;});
  $q('.rq-say').textContent=ex?showLine('intake'):RQ.note||(RQ.want&&q?'Listening.':'');
- var sr=!!rqSR(), mic=$q('[data-rq="mic"]');
+ var sr=rqCanHear(), mic=$q('[data-rq="mic"]');
  mic.hidden=!sr||!q||ex; mic.setAttribute('aria-pressed',String(RQ.want)); rqName(mic,RQ.want?'Stop listening':'Listen');
  /* the quiz's own line, said once: before the first press, which opens the microphone */
- $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED.MIC:'';
+ $q('.rq-privacy').textContent=q&&sr&&!ex&&!RQ.pressed?QZ_FIXED[rqSends()?'MIC_EARS':'MIC']:'';
  $q('.rq-end').hidden=!!q||!!RQ.set||(!open&&ex);
  $q('[data-rq="open"]').hidden=!open;
  $q('[data-rq="ritual"]').hidden=open||ex||!ritOwn();
@@ -126061,11 +126140,13 @@ function rqAsk(){
 function rqDeaf(){ var r=RQ.rec; RQ.rec=null; if(r){r.onend=r.onresult=r.onerror=null; try{r.abort();}catch(e){}} }
 function rqListen(){
  var SR=rqSR();
- if(!RQ.want||RQ.rec||RQ.talking||!SR||!rqOn()||RQ.at==null)return;
+ if(!RQ.want||RQ.talking||!rqOn()||RQ.at==null)return;
+ if(earsCan())earsUse(RQ_EARS);
+ if(RQ.rec||!SR||ST_EARS.deaf)return;
  var r; try{r=new SR();}catch(e){rqNoMic(); return;}
  RQ.rec=r; r.lang='en-US'; r.interimResults=true; r.continuous=true; r.maxAlternatives=1;
  r.onresult=function(ev){
-  RQ.net=0;
+  RQ.net=0; earsUseWord();
   if(!rqOn()){rqLeave(); return;}
   for(var i=ev.resultIndex;i<ev.results.length;i++)if(ev.results[i].isFinal)rqHear(ev.results[i][0].transcript);};
  r.onerror=function(ev){var e=ev&&ev.error;
@@ -126137,7 +126218,7 @@ function rqAnswer(v,a){
 function rqTap(v){
  if(RQ.at==null)return;
  RQ.armed=true; RQ.pressed=true; rqHush();
- if(!RQ.want&&!RQ.off&&rqSR())RQ.want=true;
+ if(!RQ.want&&!RQ.off&&rqCanHear())RQ.want=true;
  var f=document.activeElement; if(f&&f.classList&&f.classList.contains('rq-n'))RQ.focus=v;
  rqAnswer(v,RQ.at); rqListen();}
 function rqPress(k){
@@ -157151,9 +157232,51 @@ function tabLandFirst(){
    result, lands on the Avatar, where its tools are moving. setTabHeld is the
    one door that still opens the page itself, for its own code and its gates;
    nothing a person presses calls it. */
+/* A PRESS ANSWERS AT ONCE, AND THE PAGE FOLLOWS, 27 December. setTab builds
+   the whole page before anything paints, up to 440ms on Intake, so a press
+   showed nothing until it was over. A press on the bar lights its door now and
+   builds on the frame after. setTab itself stays as it was, in the same call,
+   for every drill, restore and door that is not a press on the bar.
+   PAGE_SEQ: any later setTab cancels a press still waiting. */
+var PAGE_SEQ=0;
+function tabPaint(i){
+ var lit=tabLit(i);
+ document.querySelectorAll('.tabtop').forEach(function(x){
+  x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===lit);});
+ secPaint(i);
+ /* the Quick item is a menu entry, not a section, so secPaint does not light it */
+ var qkb=$('quickgo'); if(qkb)qkb.setAttribute('aria-pressed',String(i===TAB.QUICK));}
+function pageTo(k){
+ if(k===TAB.REFLECT&&typeof STV!=='undefined'&&STV)STV.dash=true;
+ var to=TABREAL(k);
+ if(to===S.tab){setTab(k);return;}
+ tabPaint(to);
+ var seq=++PAGE_SEQ;
+ requestAnimationFrame(function(){setTimeout(function(){
+  if(seq===PAGE_SEQ)pageSwap(function(){if(seq===PAGE_SEQ)setTab(k);},to);},0);});}
+/* THE OLD PAGE AND THE NEW ONE HAND OVER TOGETHER, rails and middle as one
+   picture, the header left live for the pour. A view transition holds the old
+   page as a still while the new one is built under it, so nothing jumps: the
+   old goes on --ease-in as the new arrives on --ease-out, both over --t-micro
+   and at the same time. It was 220 in, and the picture the browser takes costs
+   a few frames, so the shorter rise keeps the new page no later than a cut. A plain cut
+   where the browser has none, and when motion is off. */
+function pageSwap(build,to){
+ if(!document.startViewTransition||rbStill()){build();return;}
+ var root=document.documentElement, ran=false;
+ var off=function(){root.classList.remove('vtp','vtp-still');};
+ root.classList.add('vtp');
+ /* arriving on SeaQ's page is a fade only, so the circle does not rise */
+ if(to===TAB.STORY)root.classList.add('vtp-still');
+ var vt=document.startViewTransition(function(){ran=true; build();
+  /* the transition is the arrival, so the page's own rise is not owed as well */
+  document.querySelectorAll('.tabin').forEach(function(e){e.classList.remove('tabin');});});
+ vt.ready.catch(function(){});
+ vt.finished.then(off,function(){off(); if(!ran)build();});}
 var TAB_HELD_OPEN=false;
 function setTabHeld(i){TAB_HELD_OPEN=true; try{setTab(i);}finally{TAB_HELD_OPEN=false;}}
 function setTab(i){
+ PAGE_SEQ++;
  if(typeof hubLeave==='function')hubLeave();
  if(typeof TIP!=='undefined')TIP.hide();
  /* A FOLDED SURFACE RESOLVES TO ITS PARENT. Analytics and Games came off the
@@ -157359,12 +157482,7 @@ function setTab(i){
   var e=$(id); if(e)e.style.display=(i===TAB.FIELD)?'':'none';});
  /* pressed state read off each button's own integer, never off its position
     in a list that could be a different length than TABDEF. */
- var lit=tabLit(i);
- document.querySelectorAll('.tabtop').forEach(function(x){
-  x.setAttribute('aria-pressed',+x.getAttribute('data-tabk')===lit);});
- secPaint(i);
- /* the Quick item is a menu entry, not a section, so secPaint does not light it */
- var qkb=$('quickgo'); if(qkb)qkb.setAttribute('aria-pressed',String(i===TAB.QUICK));
+ tabPaint(i);
  phNavPaint();
  if(i===TAB.QUICK&&typeof qpgRender==='function')qpgRender();
  if(i===TAB.JOURNEY&&typeof medEnter==='function'){ if(medIn)medEnter(); else medRender(); }
@@ -157557,7 +157675,7 @@ function tabTop(i){
    /* and the Avatar door is the Avatar, 11 December, his words: "Avatar is
       automatic when you click the link" (avSubsPill, ui/avatarui.js) */
    if(k===TAB.INTAKE&&typeof AV!=='undefined'&&AV&&AV.sub!=='becoming'){AV.sub='becoming'; AV.sig='';}
-   setTab(k);});});
+   pageTo(k);});});
 }());
 /* WHICH DOOR READS AS PRESSED, 4 December. Story and Reflect are one page,
    S.tab 0 for both, so the integer alone cannot say which door a person is
@@ -157655,7 +157773,7 @@ function secGo(sec){
     alone decided this until the strip's order and its landing parted. */
  if(k===undefined){var inSec=TABDEF.filter(function(T){return T.sec===sec;}),
   f=inSec.filter(function(T){return T.home;})[0]||inSec[0]; if(!f)return; k=f.k;}
- setTab(k);}
+ pageTo(k);}
 (function(){
  var sb=$('secbar'); if(!sb)return;
  sb.querySelectorAll('.secb').forEach(function(b){
@@ -182405,5 +182523,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014612557"></div>
+<div id="eof" hidden data-len="014619293"></div>
 </body></html>

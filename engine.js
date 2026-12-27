@@ -10483,6 +10483,9 @@ const QZ_FIXED={
  OPEN_WHY:'About five minutes.',
  /* said before the microphone opens */
  MIC:'If you speak, your browser may send the sound to the company that makes it. We keep only your number.',
+ /* Refine CQ, where our own ears listen too. The owner, 27 December: "Change
+    the sentence." */
+ MIC_EARS:'If you speak, your voice goes through our server to ElevenLabs, which turns it into text. Your browser\'s maker may hear it too. We keep only your number.',
  MIC_NO:'Press your number.',
  ASK_TWO:'I heard two numbers. Which one?',
  ASK_RANGE:'Zero to ten.',
