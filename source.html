@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7661 d532d44d 2026-12-27 09:31"><head><meta charset="utf-8">
+<html lang="en" data-build="v7669 f03e9128 2026-12-27 10:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -5728,6 +5728,9 @@ body.tab-story:not(.st-full) #stdash{position:absolute;top:20px;left:72px;z-inde
  width:40px;height:40px;border-radius:50%;background:none;border:0;padding:0;
  cursor:pointer;z-index:2;outline-offset:6px}
 .st-hello[hidden]{display:none}
+/* her face is the thing to press once it is up: this ring stayed behind it,
+   above the circle on a computer and half over it on a phone */
+.st-glow:has(#srcface:not([hidden])) .st-hello{display:none}
 .st-hello svg{width:100%;height:100%;overflow:visible}
 .st-hello .sth-ring{fill:none;stroke:var(--dim);stroke-width:1.6;opacity:.55;
  transform-origin:50% 50%;animation:sthBreathe 5.2s var(--ease-breath) infinite}
@@ -74170,6 +74173,8 @@ function hubIntent(text,ctx){
  /* a ritual being walked through ends on a stop, a release question waiting
     inside it or not (engine/ritsay.js); a no still answers only the question */
  if(ctx.ritOn&&HUB_RITCTL[0][1].test(t))return {intent:'ritctl',arg:'stop'};
+ /* a sound is playing: "stop", "pause", "louder" are about it (engine/medsay.js) */
+ if(ctx.medOn){var mc=medsayCtl(t); if(mc)return {intent:'medctl',arg:mc};}
  /* DELETE IT? takes one clear yes and nothing softer (engine/hubdel.js) */
  if(ctx.deleting){var da=hubDelAnswer(t); if(da)return {intent:da,arg:''};}
  if(ctx.gone){var db=hubDelBack(t,text); if(db)return db;}
@@ -74388,6 +74393,40 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{
  HUB_RITRUN:HUB_RITRUN, HUB_RITLIST:HUB_RITLIST, ritsayAsked:ritsayAsked, ritsayPart:ritsayPart, ritsayLine:ritsayLine, ritsayPick:ritsayPick, ritsaySentences:ritsaySentences});
 
 try{window.__at&&window.__at('engine/ritsay.js');}catch(e){}
+/* ============================================================
+   ASKING SeaQ FOR A SOUND, 27 December. His words: "I should be able to ask
+   CQ for a list of my sound libraries. Or to play a sound library."
+
+   EVERY PATTERN IS THE WHOLE UTTERANCE, anchored at both ends. A person
+   telling a story says rain, sleep, wind and "I stopped" all the time, and
+   none of it may start or end a sound. ui/meditation.js resolves the name
+   against what there is to play. No browser.
+   ============================================================ */
+var MEDSAY_LIST=/^(?:(?:what (?:sounds|audio journeys|journeys) (?:do i have|have i got|are there))|(?:(?:list|show|tell)(?: me)? (?:my |the )?(?:sounds|sound library|sound libraries|audio journeys))|what can you play(?: (?:for|to) me)?|my (?:sounds|audio journeys|sound library|sound libraries))(?: please)?$/;
+var MEDSAY_GROUP=/^(?:(?:play|list|show me|tell me|the) )?(your day|your life|attention training|nature sounds|nature|saved|compass adventures|adventures)(?: please)?$/;
+var MEDSAY_PLAY=/^(?:(?:please|can you|could you|will you) )*(?:play|put on)(?: me)? (.+?)(?: for (five|ten|fifteen|twenty|5|10|15|20) (?:minutes?|min))?(?: please)?$/;
+/* words that make "play ..." somebody else's ask, or no ask at all */
+var MEDSAY_NOT=/\b(?:ritual|rituals|release|game|games|quest|affirmation|affirmations|story|it|that|this|them|tour|voice|back)\b/;
+var MEDSAY_MIN={five:5, ten:10, fifteen:15, twenty:20};
+function medsayPlay(t){
+ var m=MEDSAY_PLAY.exec(t); if(!m)return null;
+ var nm=m[1].replace(/^(?:some|the|a|an) /,'').replace(/ (?:sound|sounds|journey|audio journey|adventure)$/,'');
+ /* "I want to play with my kids" reaches here as "play with my kids" */
+ if(!nm||/^(?:with|in|on|at|to|for|outside|around)\b/.test(nm)||MEDSAY_NOT.test(nm)||nm.split(' ').length>4)return null;
+ return {name:nm, min:m[2]?(MEDSAY_MIN[m[2]]||+m[2]):0};}
+/* what may be said over a sound that is playing */
+function medsayCtl(t){
+ var m=/^(?:(?:please|ok|okay|seaq|cq) )*(louder|turn it up|softer|quieter|turn it down|pause|resume|keep going|stop)(?: (?:it|the sound|the music|the journey|playing))?(?: please)?$/.exec(t);
+ if(!m)return '';
+ return {'turn it up':'louder', quieter:'softer', 'turn it down':'softer', 'keep going':'resume'}[m[1]]||m[1];}
+cqPlug({id:'medsound',asks:[
+ {name:'medctl',kind:'read',words:function(t,raw,ctx){var c=ctx.medOn&&medsayCtl(t); return c?{arg:c}:null;}},
+ {name:'medlist',kind:'read',words:function(t){return MEDSAY_LIST.test(t)?{arg:''}:null;}},
+ {name:'medgroup',kind:'read',words:function(t,raw,ctx){var m=ctx.medAsked&&MEDSAY_GROUP.exec(t); return m?{arg:m[1]}:null;}},
+ {name:'medplay',kind:'read',words:function(t){var p=medsayPlay(t); return p?{arg:p.name+'|'+p.min}:null;}}]});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{medsayPlay:medsayPlay, medsayCtl:medsayCtl});
+
+try{window.__at&&window.__at('engine/medsay.js');}catch(e){}
 /* ============================================================
    THE ONE SHORT WARM LINE, 25 December. The owner: "when someone does
    something positive, CQ should kind of affirm that. Like, good job, you're
@@ -83233,8 +83272,9 @@ function medGraph(ac,dest,plan,o){
  /* what steps back under a spoken line: the music and the recordings dip,
     the two notes do not */
  var bedAll=gain(1,level);
- var tone=gain(o.only==='music'?0:MED_TONE_G,level);
- var music=gain(o.only==='tone'?0:MED_MUSIC_G,null);
+ /* a plain sound is the recording alone: no notes and no music unless asked */
+ var tone=gain(o.only==='music'||o.plain?0:MED_TONE_G,level);
+ var music=gain(o.only==='tone'||o.plain?0:MED_MUSIC_G,null);
  var soft=ac.createBiquadFilter();soft.type='lowpass';soft.frequency.value=3600;nodes.push(soft);
  music.connect(soft);soft.connect(bedAll);
  var orbits=[];
@@ -83273,7 +83313,7 @@ function medGraph(ac,dest,plan,o){
   l.start(at); r.start(at); srcs.push(l,r);});
  var adv=plan.adv&&medAdvVoices(ac,plan,{from:from,at:at,when:when,surround:surround,tone:tone,bed:bedAll,srcs:srcs,nodes:nodes,only:o.only});
  /* the hiss of the hunt, only where there is music over it */
- if(!o.only&&from<.5){
+ if(!o.only&&!o.plain&&from<.5){
   var rnd=medRng(23), hiss=medSample(ac,'hiss',2,function(d,sr,n){for(var i=0;i<n;i++)d[i]=rnd()*2-1;});
   var z=ac.createBufferSource(), q=ac.createBiquadFilter(), v=ac.createGain();
   z.buffer=hiss; z.loop=true; q.type='bandpass'; q.frequency.value=1100; q.Q.value=.6;
@@ -83285,7 +83325,7 @@ function medGraph(ac,dest,plan,o){
  MED_LAYERS.forEach(function(x){if(x.k&&x.k===o.layer)lay=x;});
  if(lay&&o.only!=='tone'){
   var air=ac.createBiquadFilter(); air.type='lowpass'; air.frequency.value=7000; air.connect(bedAll); nodes.push(air);
-  var bed=gain(MED_LAYER_G*(MED_LAYER_TRIM[lay.k]||1),air), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
+  var bed=gain(MED_LAYER_G*(MED_LAYER_TRIM[lay.k]||1)*(o.plain?2:1),air), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
   if(bufs.length&&lay.k==='owl')owl={bufs:bufs,bus:bed,next:Math.ceil(from/14)*14+3,i:0};
   else if(bufs.length){
    var loop=medLoopBuf(ac,bufs[0]);
@@ -83461,7 +83501,10 @@ function medBuild(from){
  var crossing=!!MEDP.g;
  if(crossing)MEDP.g.stop(MED_CROSS_S);
  MEDP.from=from; MEDP.at=ac.currentTime+.08;
- MEDP.g=medGraph(ac,sndOut(ac),MEDP.plan,{from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer,id:MEDP.spec.id,rise:crossing?MED_CROSS_S:undefined});
+ /* louder and softer are one knob after everything, so nothing in the mix moves */
+ if(!MEDP.knob||MEDP.knob.context!==ac){MEDP.knob=ac.createGain(); MEDP.knob.connect(sndOut(ac));}
+ MEDP.knob.gain.value=MEDP.vol||1;
+ MEDP.g=medGraph(ac,MEDP.knob,MEDP.plan,{plain:!!MEDP.spec.plain,from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer,id:MEDP.spec.id,rise:crossing?MED_CROSS_S:undefined});
  MEDP.g.pump(from+8);}
 function medRebuild(){if(MEDP.on&&!MEDP.paused&&MEDP.g)medBuild(medPos());}
 /* the picked recording is fetched when it is first wanted and joins when it
@@ -83484,6 +83527,8 @@ function medStart(spec,len){
  sndLook().then(function(on){if(on)medRebuild();});
  medBuild(0); medLayerLoad();
  MEDP.timer=setInterval(medTick,400); medTick();
+ medRemember(spec);
+ if(typeof medAudioMark==='function')medAudioMark();
  if(typeof kaTouch==='function')kaTouch();
  return true;}
 /* the person's own seats, heaviest first, read again at every play */
@@ -83491,6 +83536,8 @@ function medOrderNow(){var r=null; try{r=computeSeen();}catch(e){} return medOrd
 function medTick(){
  if(!MEDP.on||MEDP.paused)return;
  var p=medPos();
+ /* it steps back while either of them is speaking */
+ if((typeof SRC_VOICE!=='undefined'&&SRC_VOICE.el)||(typeof ST_LIVE!=='undefined'&&ST_LIVE))MEDP.g.dip(1,.35);
  MEDP.g.pump(p+(document.hidden?40:8));
  var i=medAtChapter(MEDP.plan,p);
  if(i!==MEDP.ch){MEDP.ch=i; var c=MEDP.plan.ch[i]; medLine(c);}
@@ -83511,7 +83558,8 @@ function medStop(quiet){
  clearInterval(MEDP.timer); MEDP.timer=0;
  if(MEDP.g)MEDP.g.stop();
  if(MEDP.on&&!quiet){try{speakStop();}catch(e){}}
- MEDP.g=null; MEDP.on=false; MEDP.paused=false; MEDP.pos=0;}
+ MEDP.g=null; MEDP.on=false; MEDP.paused=false; MEDP.pos=0;
+ if(typeof medAudioMark==='function')medAudioMark();}
 document.addEventListener('visibilitychange',function(){medTick();});
 /* A press that asks SeaQ or Listen to sound takes the speaker from us */
 document.addEventListener('click',function(e){
@@ -84178,7 +84226,7 @@ function medAdvPaint(){
 var MED_AUDIO=[['day','Your day','day'],['life','Your life','life'],['own','Make my own','plus'],['att','Attention training','att'],['saved','Saved','save']];
 function medAudioBtn(ring){
  return '<button type="button" class="st-qrl-btn" id="stcd-audio" aria-label="Ask SeaQ for something to listen to" aria-expanded="'+!!document.getElementById('staj')+'"'+unpAttr('cq audio',null,'Audio journey')+'>'
-  +ring+MED_I.journeys+'</svg></button>';}
+  +ring+'<g class="aj">'+(MEDP.on?MED_I.stop:MED_I.journeys)+'</g></svg></button>';}
 function medAudioShut(){
  var p=document.getElementById('staj'); if(p)p.remove();
  document.body.classList.remove('aj-open');
@@ -84219,7 +84267,7 @@ function medAudioGo(k){
 if(typeof document!=='undefined'){
  document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target:null; if(!t)return;
-  if(t.closest('#stcd-audio')){e.preventDefault(); medAudioToggle(); return;}
+  if(t.closest('#stcd-audio')){e.preventDefault(); if(MEDP.on){medStop(); medRender();} else medAudioToggle(); return;}
   /* her other buttons open their own thing, so the choices go first */
   if(t.closest('.st-qrl-btn,#strtalk,#stkey'))medAudioShut();
   var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
@@ -84269,6 +84317,88 @@ function medQuestRow(level){
   +(on?'<span class="med-days" tabindex="0" aria-label="'+n+' of 3 days" data-tip="'+esc(unpackOf('med quest days'))+'">'+dots+'</span>':medBtn('qstart',null,'med quest start',medSvg(MED_I.flag),'med-rd'))
   +(x.run?(x.st==='completed'?'':medBtn('qdelete',null,'med quest delete',medSvg(MED_I.bin),'med-rd')):medBtn('qsave',null,'med quest save',medSvg(MED_I.save),'med-rd'))
   +'</div>';}
+
+/* ---- asked for by name, by voice or typed (engine/medsay.js) ---- */
+var MED_SAID=0;
+function medHears(){return MEDP.on||(typeof MEDT!=='undefined'&&MEDT.on);}
+/* a group's name only means a group just after she has listed them */
+function medAsked(){return Date.now()-MED_SAID<60000;}
+function medRemember(spec){var k=medJrOf(spec)||(spec.plain?'plain:'+spec.layer:''); if(k)devSet('medlast',k);}
+function medPlain(k){
+ var l=MED_LAYERS.filter(function(x){return x.k===k;})[0];
+ return {nm:l.nm, q:'', art:'ch:st:NA', arc:'rest', layer:k, music:'', beat:0, plain:true, ready:true};}
+/* everything there is to play, as [what it may be called, its name, key] */
+function medNames(){
+ var out=[];
+ /* theirs first, so "my money journey" is the one they made */
+ medSaved().forEach(function(j){out.push([String(j.nm).toLowerCase(),j.nm,j.id]);});
+ MED_JOURNEYS.forEach(function(d){out.push([d.nm.toLowerCase(),d.nm,d.id]); if(d.id!==d.nm.toLowerCase())out.push([d.id,d.nm,d.id]);});
+ MED_LAYERS.forEach(function(l){if(l.k){out.push([l.nm.toLowerCase(),l.nm,'plain:'+l.k]); if(l.k!==l.nm.toLowerCase())out.push([l.k,l.nm,'plain:'+l.k]);}});
+ var best=medBestEx();
+ Object.keys(MED_ADV).forEach(function(c){if(medFound(+c,best))out.push([MED_ADV[c].nm.toLowerCase(),MED_ADV[c].nm,'adv'+c]);});
+ out.push(['birds','Birds','plain:bird'],['owls','Owl','plain:owl'],['something calm','Calm','calm'],['something relaxing','Calm','calm'],['something for sleep','Sleep','sleep'],['attention training','Attention training','att'],['attention','Attention training','att']);
+ return out;}
+function medNear(a,b){
+ var i,j,prev=[],cur;
+ for(j=0;j<=b.length;j++)prev[j]=j;
+ for(i=1;i<=a.length;i++){cur=[i]; for(j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur;}
+ return prev[b.length];}
+function medSayPlay(arg){
+ var at=String(arg).split('|'), name=at[0].replace(/^my /,''), min=+at[1]||0;
+ var all=medNames(), hit=null;
+ if(/^(?:last one|last journey|last sound|last)$/.test(name)){
+  var k=devGet('medlast'); hit=all.filter(function(x){return x[2]===k;})[0];
+  if(!hit)return 'You have not played one yet. Say what sounds do I have.';}
+ else{
+  hit=all.filter(function(x){return x[0]===name;})[0];
+  if(!hit){
+   var part=all.filter(function(x){return x[0].indexOf(name)>=0;}), names=part.map(function(x){return x[1];}).filter(function(n,i,a){return a.indexOf(n)===i;});
+   if(names.length===1)hit=part[0];
+   else if(names.length>1)return names.slice(0,2).join(' or ')+'?';
+   else{
+    var near=all.slice().sort(function(a,b){return medNear(name,a[0])-medNear(name,b[0]);}).map(function(x){return x[1];}).filter(function(n,i,a){return a.indexOf(n)===i;});
+    return 'I do not have '+name+'. The nearest are '+near[0]+' and '+near[1]+'.';}}}
+ if(min)medLenSet(min);
+ if(hit[2]==='att'){setTab(TAB.JOURNEY); MED_ACT.door('att'); return 'Attention training. Press play when you are ready.';}
+ var spec=hit[2].indexOf('plain:')===0?medPlain(hit[2].slice(6)):medJrSpec(hit[2]);
+ if(!spec)return 'That one is no longer saved.';
+ spec.voice=true; MEDV.cur=spec; MEDV.view='play';
+ /* the care note is read before the first play ever, and it is on the player */
+ if(!devGet('medcare')){setTab(TAB.JOURNEY); MEDV.cur=spec; MEDV.view='play'; medRender(); medPlay(); return hit[1]+'. Read the note first.';}
+ if(!medStart(spec,spec.adv?medAdvLen():medLenNow()))return 'This browser would not open sound.';
+ medRender(); return hit[1]+'.';}
+function medSayList(){
+ var g=['Your day','your life','attention training','nature sounds','saved'], best=medBestEx();
+ if(Object.keys(MED_ADV).some(function(c){return medFound(+c,best);}))g.push('Compass adventures');
+ MED_SAID=Date.now();
+ /* the same choices as symbols beside her circle, for a press */
+ if(S.tab===TABREAL(TAB.STORY)&&!document.getElementById('staj'))medAudioToggle();
+ return g.slice(0,-1).join(', ')+' and '+g[g.length-1]+'. Which one?';}
+function medSayGroup(k){
+ MED_SAID=Date.now();
+ var few=function(a){return a.slice(0,3).join(', ')+(a.length>3?' and more':'');};
+ var L;
+ if(k==='your day'||k==='your life'){var f=k==='your day'?'day':'life'; L=MED_JOURNEYS.filter(function(d){return d.fam===f;}).map(function(d){return d.nm;});}
+ else if(k==='nature sounds'||k==='nature')L=MED_LAYERS.filter(function(l){return l.k;}).map(function(l){return l.nm;});
+ else if(k==='saved'){L=medSaved().map(function(j){return j.nm;}); if(!L.length)return 'Nothing is saved yet.';}
+ else if(k==='attention training')return medSayPlay('attention training|0');
+ else{var best=medBestEx(); L=Object.keys(MED_ADV).filter(function(c){return medFound(+c,best);}).map(function(c){return MED_ADV[c].nm;}); if(!L.length)return 'You have not found one yet.';}
+ return few(L)+'. Say play and a name.';}
+function medSayCtl(k){
+ if(typeof MEDT!=='undefined'&&MEDT.on){ if(k==='stop'){medAttStop(); medRender(); return 'Stopped.';} if(k==='pause'||k==='resume'){medAttPause(); return '';} }
+ if(!MEDP.on)return 'Nothing is playing.';
+ if(k==='stop'){medStop(); medRender(); return 'Stopped.';}
+ if(k==='pause'){medPause(); return 'Paused.';}
+ if(k==='resume'){medResume(); return '';}
+ MEDP.vol=Math.max(.25,Math.min(1.6,(MEDP.vol||1)*(k==='louder'?1.4:1/1.4)));
+ if(MEDP.knob)MEDP.knob.gain.setTargetAtTime(MEDP.vol,MEDP.knob.context.currentTime,.1);
+ return k==='louder'?'Louder.':'Softer.';}
+cqPlug({id:'medsound',read:{medlist:medSayList, medgroup:medSayGroup, medplay:medSayPlay, medctl:medSayCtl}});
+/* while one plays, her fifth button is its stop */
+function medAudioMark(){
+ var b=document.getElementById('stcd-audio'); if(!b)return;
+ var on=MEDP.on, p=b.querySelector('g.aj'); if(p)p.innerHTML=on?MED_I.stop:MED_I.journeys;
+ b.setAttribute('aria-label',on?'Stop the sound':'Ask SeaQ for something to listen to');}
 
 /* ---- attention training ---- */
 function medAttSources(){
@@ -84388,6 +84518,8 @@ function medEnded(spec){ medRender(); if(spec&&spec.rit)ritJourneyDone(spec.rit)
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
  if(MEDV.rec!==cur){MEDV.rec=cur; MEDV.view='home'; MEDV.cur=null; MEDV.ask=null; MEDV.make=null;}
+ /* one asked for by voice is still playing: its own player, not the home page */
+ if(MEDP.on&&MEDP.spec&&MEDP.spec.voice){MEDV.cur=MEDP.spec; MEDV.view='play';}
  MEDV.care=null; medRender();}
 function medLeave(){ medStop(); medAttStop(); var h=medHost(); if(h)h.innerHTML=''; var r=document.getElementById('medrail'); if(r)r.innerHTML='';
  if(MEDV.view!=='att')MEDV.view='home'; MEDV.cur=null; MEDV.ask=null; MEDV.make=null; MEDV.care=null; MEDV.more=false;}
@@ -137399,6 +137531,7 @@ function hubTake(v){
  var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
   deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
+  medOn:typeof medHears==='function'&&medHears(),medAsked:typeof medAsked==='function'&&medAsked(),
   offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
   if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
@@ -157900,6 +158033,8 @@ function setTab(i){
  /* a journey or a training ends with its page (medLeave, ui/meditation.js) */
  if(S.tab===TAB.JOURNEY&&i!==TAB.JOURNEY&&typeof medLeave==='function')medLeave();
  if(S.tab===TAB.COMPASS&&i!==TAB.COMPASS&&typeof csAdvOff==='function')csAdvOff();
+ /* one asked for on SeaQ's page plays there; going anywhere but its own page ends it */
+ if(S.tab===TABREAL(TAB.STORY)&&i!==S.tab&&i!==TAB.JOURNEY&&typeof MEDP!=='undefined'&&MEDP.on&&MEDP.spec&&MEDP.spec.voice)medStop();
  /* SeaQ's opened choices belong to the screen they were opened on */
  if(i!==S.tab&&typeof medAudioShut==='function')medAudioShut();
  var medIn=i===TAB.JOURNEY&&S.tab!==TAB.JOURNEY;
@@ -160987,10 +161122,24 @@ function keepAtRisk(){
  return (KEEP.persist==='no'||KEEP.persist==='none')&&KEEP.n>=1&&!keepSignedIn();}
 /* the once line, at the save that raised the story count */
 function keepCheck(){
- if(KEEP.line)return;
- if(!KEEP.rose||!keepAtRisk()||keepSaid())return;
+ if(KEEP.line||keepSaid()||!keepAtRisk())return;
+ var due=false; try{ due=!!devGet('keepDue'); }catch(e){}
+ if(!KEEP.rose&&!due)return;
+ /* NOT ON SeaQ'S PAGE, and not counted as said there. It is owed, kept past a
+    reload, and said on the first other page (keepPlace). Account says it for
+    somebody who never leaves SeaQ (keepNoteHtml) */
+ if(keepOnSeaq()){ if(!due)try{ devSet('keepDue',1); }catch(e){} return; }
  try{ devSet('keepSaid',Date.now()); }catch(e){}
  keepShow('save');}
+/* SeaQ's page holds nothing but the circle, the secret panels and the buttons,
+   the owner's word, and this line stood under its top bar. The Journal is the
+   same tab in Full and is not that page (sxStory, ui/secret.js) */
+function keepOnSeaq(){return typeof S!=='undefined'&&typeof sxStory==='function'&&sxStory();}
+/* asked by every render: a line that is up stays off SeaQ's page, and one that
+   is owed is raised on the page just opened */
+function keepPlace(){
+ if(!KEEP.line)return keepCheck();
+ var el=document.getElementById('keepline'); if(el)el.hidden=keepOnSeaq();}
 
 /* THE LAST STEP OF THE BOOT, in ui/ui.js. From here on a write is the
    person's. What the browser already grants is read, never asked: persisted()
@@ -161092,7 +161241,7 @@ function keepShow(kind){
    :'<button type="button" class="btn" id="keepsave">Save as a file</button>')
   +'<button type="button" class="msg-b" id="keepx">Dismiss</button>';
  if(lost){ var m=document.createElement('p'); m.id='kpimpmsg'; m.className='sh-p sh-impmsg'; el.appendChild(m); }
- el.hidden=false;
+ el.hidden=keepOnSeaq();
  t.textContent=lost?KEEP_SAY_LOST:KEEP_SAY_SAVE;
  /* the one importer, under this line's own ids, so a restore here is the
     same boundary and the same failure words as the account area's */
@@ -173910,7 +174059,7 @@ function obGiftSay(pl){
  if(!pl||!pl.ok||typeof meterBudget!=='function'||!CURP)return '';
  var al=meterBudget(CURP).allow; if(!al||!al.inGift)return '';
  return '<p class="ob-p">You have '+esc(al.say)+'. This release opens '+pl.lines+' of them. '
-  +'<span class="ob-dim">A pattern is one line you have not said before.</span></p>';}
+  +'<span class="ob-dim">A pattern is a reaction you keep having.</span></p>';}
 /* AFTER THE FIRST RELEASE, BACK TO THE FIRST RUN. Done on the release card is
    how a first release ends in the room, and the end card is what follows it.
    Read off the record and not off the release card: the walk says a hand off
@@ -174591,7 +174740,7 @@ function obMiniHow(){
 function obMiniWhy(pl,yes){
  if(pl&&pl.why==='allowance')
   return 'There are no patterns left in your allowance right now, so no new release can begin from this story. '
-   +'A pattern is one line you have not said before.';
+   +'A pattern is a reaction you keep having.';
  if(pl&&pl.why==='no new ground')
   return 'Every place '+(yes?'you said yes to':'this story touched')+' is already fully opened, so there is nothing new to release from it.';
  return '';}
@@ -174727,7 +174876,7 @@ function obEndCard(){
  if(m.gift&&!m.gift.spent&&typeof planAllowance==='function'){
   var al=planAllowance(null,m.gift.used);
   if(al&&al.inGift)gift='<p class="ob-p"><b>Gift.</b> You have '+esc(al.say)+'. '
-   +'<span class="ob-dim">A pattern is one line you have not said before.</span></p>';}
+   +'<span class="ob-dim">A pattern is a reaction you keep having.</span></p>';}
  /* the seat names on the marks, each unpacked in one sentence (round PO), and
     only the seats this release opened: a definition of a word the card does
     not print would be reading the dictionary at the person */
@@ -176038,6 +176187,8 @@ var TUT_STEPS=[
 function tutSeen(){
  try{ return !!(typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&STORE.get(TUT_KEY)); }catch(e){ return false; }}
 function tutOpenNow(){ return !!TUT.open; }
+/* up, or about to be: nothing else is put beside SeaQ until it has had its turn */
+function tutOwed(){ return !!TUT.open||(!!TUT.armed&&!tutSeen()); }
 function tutEsc(t){ return typeof esc==='function'?esc(t):String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
 function tutHtml(){
  var st=TUT_STEPS[TUT.step], last=TUT.step===TUT_STEPS.length-1, i;
@@ -176074,7 +176225,13 @@ function tutHits(c,w,h,b){
 function tutPlace(){
  var el=TUT.h; if(!el)return;
  var vw=document.documentElement.clientWidth, vh=window.innerHeight, m=12;
- var w=Math.min(340,vw-2*m); el.style.width=w+'px';
+ /* the phone's page bar is fixed over the foot of the window, and the card sat
+    on its icons: the floor is the bar's top, with the same space as the sides.
+    Between her row of symbols and that bar there is room for a short card
+    only, so it takes the full width and its symbols move to the button line */
+ var bar=document.getElementById('secbar'), br=bar&&getComputedStyle(bar).position==='fixed'&&bar.getBoundingClientRect();
+ var low=!!(br&&br.height&&br.top>vh/2); el.classList.toggle('low',low); if(low){vh=br.top; m=10;}
+ var w=low?vw-2*m:Math.min(340,vw-2*m); el.style.width=w+'px';
  var h=el.offsetHeight, b=tutBlocks(), cands=[], q=document.querySelector('.st-qrl');
  if(q){ var qr=q.getBoundingClientRect(); cands.push({left:(vw-w)/2,top:qr.bottom+10}); }
  if(b.disc){ cands.push({left:Math.max(m,(b.disc.x-b.disc.r-w)/2),top:b.disc.y-h/2});
@@ -176110,6 +176267,13 @@ function tutCss(){
   '.ftut-dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--edge-2);box-sizing:border-box}',
   '.ftut-dot.on{border-color:var(--ink);background:var(--ink)}',
   '.ftut-b{min-width:var(--tap);min-height:var(--tap);margin:0;padding:0 20px}',
+  '.ftut.low{padding:8px 12px;column-gap:8px;row-gap:2px}',
+  '.ftut.low .ftut-h{flex:1 1 100%}',
+  '.ftut.low .ftut-p{order:1}',
+  '.ftut.low .ftut-sy{order:2}',
+  '.ftut.low .ftut-ft{order:3;flex:1 1 0;min-width:0;gap:6px;margin-top:0;justify-content:flex-end}',
+  '.ftut.low .ftut-dots{gap:4px}',
+  '.ftut.low .ftut-b{padding:0 14px}',
   '@media (prefers-reduced-motion:reduce){.ftut{transition:none}}'
  ].join('\n');
  document.head.appendChild(st);}
@@ -176161,6 +176325,8 @@ function tutClose(how){
     press removed, and a press on Talk keeps the focus it just took */
  try{ if(how!=='used'&&TUT.from&&TUT.from.focus&&document.contains(TUT.from))TUT.from.focus({preventScroll:true}); }catch(e){}
  TUT.from=null;
+ /* whatever waited for this card may come now */
+ if(typeof sxSoon==='function')sxSoon();
  return true;}
 /* ARMED BY THE FIRST LANDING, OPENED WHEN NOTHING IS IN THE WAY. A try every
    600 ms for a minute: the sign in door, the arrive sheet, a safety line, any
@@ -178823,7 +178989,7 @@ function rvPaint(){
     the circle: "I don't want this panel here... Except for the secret panels
     and the buttons, there's nothing else." Nothing is dropped: what is open is
     read off the record again on every other page, and drawn there */
- if(S.tab===TABREAL(TAB.STORY))L=[];
+ if(sxStory())L=[];
  /* and the ring is asked again, because the first card closing frees a quest */
  if(typeof questRingPaint==='function')questRingPaint();
  /* the ones on the page keep their place and a new one goes under them, so
@@ -179046,7 +179212,9 @@ function sxGold(){
    green not yet told comes before a gold, and a green already told, only a
    ring by now, gives way to one */
 function sxWant(){
- if(!sxStory()||!questCalm())return null;
+ /* one thing at a time: the first visit card goes first, and what waits for it
+    is not marked as seen by waiting */
+ if(!sxStory()||!questCalm()||(typeof tutOwed==='function'&&tutOwed()))return null;
  /* a badge just won comes first, one at a time, and stays until answered */
  if(SX.id&&SX.m&&SX.m.k==='ach'){var r=secretRow(CURP,SX.id); if(!r||!r.a)return SX.m;}
  if(!sxUp()){var u=ulNext(); if(u)return u;}
@@ -182163,6 +182331,7 @@ function render(){
     and nothing else in this function asks who the record belongs to. */
  const r=computeSeen();
  if(typeof rvSoon==='function')rvSoon();
+ if(typeof keepPlace==='function')keepPlace();
  /* the tier is a name for a person. it is not printed off the defaults, and it
     never appears without what it owes: the definition, the behaviour and the
     direction. Hover gives all three, the compass drill gives them in full. */
@@ -183092,5 +183261,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014670235"></div>
+<div id="eof" hidden data-len="014682802"></div>
 </body></html>
