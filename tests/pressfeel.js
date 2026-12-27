@@ -135,6 +135,34 @@ const TABS=[0,15,2,5,8,9,10,12,18,19,6,4];
   ok(!errs.length,W+' no page errors',errs.slice(0,3).join(' | '));
   await p.context().close();
  }
+ /* A PHONE KEEPS NO HOVER, and a keyboard keeps its place through a redraw */
+ {
+  const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+  const p=await c.newPage(); await p.route(/^https?:/,r=>r.abort());
+  await p.goto('file://'+path.resolve(FILE)); await p.waitForTimeout(1500);
+  const left=await p.evaluate(()=>{const bad=[]; const walk=h=>[].forEach.call(h.cssRules,r=>{
+    if(r.media&&/hover/.test(r.media.mediaText))return;
+    if(!r.selectorText){ if(r.cssRules&&!r.name)walk(r); return; }
+    const own=hoverfxSplit(r.selectorText).some(hoverfxOwn);
+    if(own&&[].some.call(r.style,x=>/^(transform|translate|box-shadow|background|color)/.test(x)))bad.push(r.selectorText);});
+   [].forEach.call(document.styleSheets,walk); return {none:matchMedia('(hover: none)').matches,n:bad.length,first:bad.slice(0,3)};}).catch(e=>({error:String(e).slice(0,80)}));
+  ok(left.none&&left.n===0,'phone: no hover can be left stuck after a tap',JSON.stringify(left));
+  await c.close();
+  const k=await (await b.newContext({viewport:{width:1440,height:900}})).newPage(); await k.route(/^https?:/,r=>r.abort());
+  await k.goto('file://'+path.resolve(FILE)); await k.waitForTimeout(1500);
+  const kept=await k.evaluate(async()=>{const h=document.createElement('div');document.body.appendChild(h);
+   const draw=()=>{h.innerHTML='<button data-kk="a">a</button><button data-kk="b">b</button>';
+    h.querySelectorAll('button').forEach(x=>x.onclick=draw);}; draw();
+   const b=h.querySelector('[data-kk="b"]'); b.focus();
+   b.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); b.click();
+   await new Promise(r=>setTimeout(r,200));
+   return document.activeElement&&document.activeElement.getAttribute('data-kk');});
+  ok(kept==='b','the keyboard keeps its place through a redraw',String(kept));
+  const ease=await k.evaluate(()=>{const x=document.createElement('button');document.body.appendChild(x);
+   return getComputedStyle(x).transitionDuration.split(',')[0];});
+  ok(ease==='0.12s','a button with no rule of its own still eases its color',ease);
+  await k.context().close();
+ }
  /* THE SPOKEN QUIZ: her circle holds one place on every question, every
     example clip and the ending, and Ready glides her there once */
  const QUIZ=process.env.ATUNED_QUIZ||path.join(__dirname,'..','funnel','dist','atuned-quiz.html');
@@ -190,6 +218,25 @@ const TABS=[0,15,2,5,8,9,10,12,18,19,6,4];
   ok(n===42&&Object.keys(places).length===1,W+' her circle holds one place on all '+n+' questions, back from each clip, and the ending',
    Object.keys(places).map(k=>k+' x'+places[k].length+' ('+places[k][0]+')').join(' | '));
   ok(!errs.length,W+' quiz: no page errors',errs.slice(0,3).join(' | '));
+  await p.context().close();
+ }
+ /* even space on a phone, tall and short */
+ for(const [W,H] of [[360,800],[390,844],[430,932],[360,667],[390,667],[430,667]]){
+  const p=await (await b.newContext({viewport:{width:W,height:H}})).newPage(); await p.route(/^https?:|\.mp3$/,r=>r.abort());
+  await p.goto('file://'+path.resolve(QUIZ)); await p.waitForTimeout(900);
+  const first=await p.evaluate(()=>Math.round(innerHeight-document.getElementById('qz3-micline').getBoundingClientRect().bottom));
+  await p.click('#qz3-ready'); await p.waitForTimeout(500);
+  const hi=await p.evaluate(()=>Math.round(innerHeight-document.getElementById('qz3-next').getBoundingClientRect().bottom));
+  ok(first>=0&&hi>=0,W+'x'+H+' phone: the first screen and the hello fit',JSON.stringify({first,hi}));
+  await p.evaluate(()=>{const s=QZ3.state;s.helloDone=true;for(let j=0;j<6;j++)s.v[j]=5;document.getElementById('qz3-stop').click();document.getElementById('qz3-resume').click();});
+  await p.waitForTimeout(700);
+  const m=await p.evaluate(()=>{const R=e=>e.getBoundingClientRect(), id=x=>R(document.getElementById(x)),
+    nums=[...document.querySelectorAll('#qz3-ask .qz3-n')].map(R), head=[R(document.querySelector('#qz3 .wm')),id('qz3-talk')];
+   const far=(a,c)=>Math.hypot(Math.max(0,a.left-c.right,c.left-a.right),Math.max(0,a.top-c.bottom,c.top-a.bottom));
+   return {near:Math.round(Math.min(...nums.map(n=>Math.min(...head.map(h=>far(n,h)))))),
+    over:Math.round(Math.min(...nums.map(n=>n.top))-Math.max(...head.map(h=>h.bottom))),
+    under:Math.round(id('qz3-line').top-id('qz3-hi').bottom),foot:Math.round(innerHeight-id('qz3-stop').bottom)};});
+  ok(m.near>=16&&Math.abs(m.over-m.under)<=4&&m.foot>=0,W+'x'+H+' phone: even space over the numbers and under them, clear of the logo and Talk, buttons on screen',JSON.stringify(m));
   await p.context().close();
  }
  await b.close();
