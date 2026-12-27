@@ -667,7 +667,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.waitForFunction(() => window.__said.some(x => /^Congratulations/.test(x)), null, { timeout: 60000 }).catch(() => {});
     s = await said(p);
     const c = s.filter(x => /^Congratulations/.test(x));
-    ok(c.length === 1 && /You finished your release\. Now rest for five minutes\./.test(c[0]), 'congratulations and the rest, once: ' + JSON.stringify(s));
+    ok(c.length === 1 && /You finished your release\.(?: You let go of [^.]+\.)? Now rest for five minutes\./.test(c[0]), 'congratulations and the rest, once: ' + JSON.stringify(s));
     await p.evaluate(() => { window.__said.length = 0; document.getElementById('relqrdone').click(); });
     await p.waitForTimeout(500);
     ok((await said(p))[0] === 'What changed?', 'then what changed: ' + JSON.stringify(await said(p)));

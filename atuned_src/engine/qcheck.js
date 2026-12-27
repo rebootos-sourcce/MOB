@@ -1400,4 +1400,10 @@ function srcParrotCut(line,turn,o){
  if(!first.length||!/[a-z]/i.test(rest)||rest.split(/\s+/).length<3)return t;
  var n=first.filter(function(w){return his.indexOf(w)>=0;}).length;
  if(n/first.length<0.6||first.length-n>2)return t;
+ /* NOT ONLY A REPEAT, 26 December: "Two pages still count." and "what a lovely start to the morning" share words
+    and add something. The repeated half of a sentence goes; a sentence with something of CQ's own in it stays */
+ var adds=function(x){var a=/\b(?:counts?|okay|lovely|nice|good|great|sweet|fun|glad|brave|fair|makes sense|hard|rough|heavy|a lot|sorry)\b/i.exec(x);
+  return !!a&&String(turn).toLowerCase().indexOf(a[0].toLowerCase())<0;};
+ if(adds(m[1])){var c=m[1].lastIndexOf(', '), head=m[1].slice(0,c), tail=m[1].slice(c+2);
+  return c>0&&adds(tail)&&!adds(head)&&tail.split(/\s+/).length>2?tail.charAt(0).toUpperCase()+tail.slice(1)+' '+rest:t;}
  return rest.charAt(0).toUpperCase()+rest.slice(1);}

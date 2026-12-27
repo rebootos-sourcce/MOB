@@ -2474,7 +2474,22 @@ body:not(.tab-field) .pol2{display:none}
 .pmenu{position:fixed;z-index:60;min-width:224px;padding:6px;border-radius:14px;color:var(--ink);
  background:var(--fb-glass-on,var(--panel));border:1px solid var(--edge-2);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 36px rgba(0,0,0,.32)}
-.pmenu[hidden]{display:none}
+/* it opens from the corner its button is in and shuts back into it */
+.pmenu{transform-origin:top right;transition:opacity var(--t-element) var(--ease-out),
+ transform var(--t-element) var(--ease-out),display var(--t-element) allow-discrete}
+@starting-style{.pmenu{opacity:0;transform:scale(.97)}}
+.pmenu[hidden]{display:none;opacity:0;transform:scale(.97);pointer-events:none;
+ transition:opacity var(--t-micro) var(--ease-in),transform var(--t-micro) var(--ease-in),
+ display var(--t-micro) allow-discrete}
+body.rm .pmenu,body.quiet .pmenu{transition:none}
+@media (prefers-reduced-motion:reduce){.pmenu{transition:none}}
+/* A HOVER GROUND ON THE ONES THAT HAD NONE, 27 December */
+.cp-arw{transition:background-color var(--t-micro) var(--ease-out)}
+#strel .r11-day{transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
+@media (hover:hover){
+ .cp-arw:hover{background:rgba(128,128,128,.16)}
+ #strel .r11-day:not(.on):hover{background:#EFEDEA}
+}
 .pm-who{padding:8px 10px 6px;font-size:14px;font-weight:600}
 .pm-who span{display:block;margin-top:2px;font-size:12px;font-weight:var(--w-text);color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .pm-it{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 10px;border:0;
@@ -11623,7 +11638,7 @@ body.tab-settings .mid .col{display:none}
 #settings .ac-hd h2{margin:0;font-size:28px}
 #settings .ac-dial{width:144px;height:144px}
 #settings .ac-tk{fill:none;stroke:var(--dim);stroke-opacity:.55;stroke-width:6;stroke-dasharray:.8 6.74}
-#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) var(--d) backwards}
+#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) calc(var(--d) - var(--ac-age,0ms)) backwards}
 #settings .ac-mid{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 @keyframes acIn{from{opacity:0;transform:rotate(-70deg)}}
 #settings .ac-body{display:flex;flex-direction:column;align-items:stretch;gap:32px}
@@ -14588,7 +14603,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .r11-tk{position:absolute;top:14px;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:rgba(27,23,20,.22);z-index:1;pointer-events:none}
 #strel .r11-tk.one{background:#2F6E92}
 #strel .r11-tgs{display:flex;gap:8px;margin-top:2px}
-#strel .r11-tg{flex:1;height:44px;width:auto;border-radius:10px;border:1px solid #1B1714;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:500;padding:0;cursor:pointer;position:static}
+#strel .r11-tg{transition:background-color var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out);flex:1;height:44px;width:auto;border-radius:10px;border:1px solid #1B1714;background:#FFFFFF;color:#1B1714;display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:500;padding:0;cursor:pointer;position:static}
 #strel .r11-tg.on{background:#1B1714;color:#FFFFFF}
 #strel .r11-tg svg{flex:none;stroke:currentColor}
 #strel .r11-tg:before,#strel .r11-tg:after,#strel .r11-tg i{content:none;display:none}
@@ -14914,7 +14929,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-big .med-i{width:30px;height:30px;stroke-width:2.6}
 .med-corner{position:absolute;color:#A9ADB3}
 .med-tl{left:12px;top:12px}.med-tr{right:12px;top:12px}.med-bl{left:12px;bottom:12px}.med-br{right:12px;bottom:12px}
-.med-dark button:focus-visible,.med-light button:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
+.med-adv button:focus-visible,.med-dark button:focus-visible,.med-light button:focus-visible{outline:2px solid #7EB8D4;outline-offset:2px}
 .med-care{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(16,16,16,.72);border-radius:20px}
 .med-care>div{background:#FFFFFF;color:#1B1714;border-radius:18px;padding:24px;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .med-care .med-warn{width:36px;height:36px}
@@ -14935,7 +14950,25 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-pick em{font-style:normal;font-size:13px}
 .med-pick[aria-pressed="true"]{border-color:#FFFFFF;background:#40454C;color:#FFFFFF}
 .med-pick.med-seat[aria-pressed="true"]{border-color:var(--c);color:var(--c)}
-.med-makev .med-arc{min-height:90px}
+.med-makev .med-arc{min-height:110px;max-height:200px}
+.med-left{position:absolute;right:0;bottom:-22px;font:600 13px var(--num,inherit);color:#A9ADB3}
+.med-makev .med-mbox{gap:20px;padding-top:0}
+.med-makev .med-mrow{width:100%;gap:12px}
+.med-makev .med-seats{gap:clamp(6px,2.4vw,28px);flex-wrap:nowrap}
+.med-makev .med-seat{width:56px;height:56px;border-radius:50%;border-color:var(--c);color:var(--c)}
+.med-makev .med-seat[aria-pressed="true"]{background:var(--c);color:#1B1714}
+.med-five{flex-wrap:nowrap;justify-content:center}
+.med-orbp{width:92px;gap:8px}
+.med-orbp i{width:56px;height:56px;border-radius:50%;border:1px solid #6B7178;display:flex;align-items:center;justify-content:center;color:#F2F0EC}
+.med-orbp em{font-style:normal;font-size:13px;font-weight:600;color:#A9ADB3}
+.med-orbp[aria-pressed="true"] i{background:#FFFFFF;border-color:#FFFFFF;color:#1B1714}
+.med-orbp[aria-pressed="true"] em{color:#FFFFFF}
+.med-arclen{column-gap:48px}
+.med-makev .med-word[aria-pressed="true"]{background:#FFFFFF;color:#1B1714}
+.med-arclen .med-mrow{width:auto}
+.med-arclen .med-len{padding:0}
+.med-arclen .med-ln{border-color:#5A6068}
+.med-arclen .med-ln[aria-pressed="true"]{background:#FFFFFF;border-color:#FFFFFF;color:#1B1714}
 .med-seg{display:none}
 .med-attv .med-picks{display:none}
 .med-phs{display:flex;gap:40px;justify-content:center;flex:none}
@@ -14958,7 +14991,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-more{position:absolute;left:12px;right:12px;bottom:112px;z-index:4;background:#2C3137;border:1px solid #4A5058;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .med-cred{align-self:center;color:#A9ADB3;font-size:13px;min-height:28px;display:flex;align-items:center}
 .med-yours-ph{display:none}
-.med-playv,.med-askv,.med-makev{padding-top:60px}
+.med-playv,.med-askv{padding-top:60px}
 @media (min-width:721px){
  .med-lab{display:flex;gap:10px;align-items:baseline}
  .med-lab .med-arcg{margin-left:auto;align-self:center}
@@ -14980,11 +15013,29 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-said .srcmk{margin-right:6px}
 .med-irow{display:flex;align-items:center;gap:14px;min-height:56px;border-bottom:1px solid var(--edge,#E4E1DD);font-size:14px;font-weight:600;color:var(--ink)}
 body.tab-journey #medrail{display:block}
+/* a Compass adventure's card, in the panel */
+.med-adv{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;overflow-y:auto}
+.med-adv .cp-ey,.med-adv .cp-nm{align-self:flex-start;text-align:left}
+.med-advart{width:100%;height:auto;border-radius:14px;background:#101010;flex:none}
+.med-advq{margin:0;font-size:14px;color:var(--dim)}
+.med-bars{display:flex;align-items:flex-end;justify-content:center;gap:10px;min-height:76px;flex:none}
+.med-bars i{width:14px;border-radius:7px;background:var(--c);opacity:.55}
+.med-adv .med-len{gap:8px;padding:4px 0}
+.med-adv .med-ctl{gap:14px;min-height:72px}
+.med-adv .med-rd{border-color:var(--edge,#D8D4CF)}
+.med-adv .med-big{background:#1B1714;color:#FFFFFF}
+.med-advline{width:100%;height:4px;border-radius:2px;background:var(--edge,#D8D4CF);flex:none}
+.med-advline b{display:block;height:100%;width:0;border-radius:2px;background:var(--ink)}
+.med-advcare{display:flex;flex-direction:column;align-items:center;gap:10px}
+.med-advcare p{margin:0;font-size:14px;line-height:1.45}
 @media (max-width:720px){
  body.tab-journey .stage{min-height:0;overflow:visible}
  #jrny{height:auto;min-height:calc(100dvh - 190px)}
- .med-scroll{padding:0 0 8px;overflow:visible}
+ /* the computer's even side space, kept on a phone: cards and buttons were
+    pressed against the panel's edges */
+ .med-scroll{padding:12px 14px 4px;overflow:visible}
  .med-light>.med-seg{display:grid}
+ .med-light>.med-seg{width:auto;margin:12px 14px 0}
  .med-seg{display:grid;grid-template-columns:1fr 1fr;width:100%;background:#ECEAE7;border-radius:12px;padding:4px;margin:0 0 12px;flex:none}
  .med-seg button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:#1B1714;font:600 14px inherit;cursor:pointer}
  .med-seg button[aria-pressed="true"]{background:#2F6D91;color:#FFFFFF}
@@ -14998,18 +15049,33 @@ body.tab-journey #medrail{display:block}
  .med-nd{width:40px;height:40px}
  .med-ctl{gap:12px}
  .med-rd{width:48px;height:48px}
+ /* attention sits whole between the two bars at 390 by 844: the circle takes
+    what the rest leaves, and the play row stands clear of the foot */
+ .med-attv{padding:12px 12px 10px;gap:8px}
+ .med-attv .med-ring,.med-attv .med-ring>svg:first-child{width:52px;height:52px}
+ .med-attv>.med-ctl{min-height:72px;margin-bottom:0}
+ .med-attv .med-circle{width:min(300px,100%,max(220px,calc(100dvh - 612px)))}
  .med-attv .med-picks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
  .med-phs{gap:28px}
  .med-room{container-type:normal;min-height:0;flex:none}
  .med-circle{width:min(300px,100%);height:auto;aspect-ratio:1}
  .med-snd{width:46px;height:46px}
- .med-playv,.med-askv,.med-makev{padding-top:56px}
- .med-makev .med-mrow{gap:6px}
- .med-makev .med-seat{width:40px;height:40px;min-width:40px}
+ .med-playv,.med-askv{padding-top:56px}
+ .med-makev{padding:12px 10px 10px;gap:8px}
+ .med-makev .med-arc{min-height:92px;max-height:96px;padding:16px 16px 20px}
+ .med-makev .med-mbox{gap:12px}
+ .med-makev .med-mrow{gap:4px}
+ .med-makev .med-seat{width:44px;height:44px;min-width:44px}
+ .med-orbp{width:64px;gap:4px}
+ .med-orbp i{width:44px;height:44px}
+ .med-makev .med-len{gap:10px}
+ .med-playv .med-ctl{gap:8px}
+ .med-playv .med-rd{width:44px;height:44px}
  .med-attv>.med-tr{top:78px}
  body.tab-journey #medrail{display:none!important}
  body.tab-journey #lpanel{display:none!important}
- .med-light>.med-len{position:sticky;bottom:calc(72px + env(safe-area-inset-bottom));background:#FFFFFF;z-index:2;border-radius:0 0 20px 20px}
+ /* the length row follows the list. It was stuck to the foot of the screen,
+    where it cut the third row of pictures in half and hid their names */
  .med-yours-ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
  .med-yours-ph button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid #D8D4CF;background:none;color:inherit;font:600 14px inherit;cursor:pointer}
 }

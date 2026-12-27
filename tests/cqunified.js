@@ -2,7 +2,9 @@
    ONE COHERENCE FORMULA, ON EVERY SURFACE. 20 December, the coherence audit
    (the owner: "the coherence formula must be unified across all systems").
    node tests/cqunified.js, from the repo root, NODE_PATH at a playwright
-   install, against engine.js, source.html and funnel/quiz.html.
+   install, against engine.js, source.html and funnel/quiz.html. The 59 statement
+   quiz printed a CQ and was held here to the app's; it is archived, and the
+   spoken quiz prints no number (tests/quizv3.js holds that).
 
    THE RULINGS IT HOLDS (DECISIONS.md, mob-canon 1.3):
      CQ  the 21 laws, each 0 to 10, summed over 210, times 100. Nothing divides
@@ -133,7 +135,6 @@ g('3 · the rail\'s far end is Shadow, and nothing says DQ is 100 less CQ');
 g('4 · the funnel asks the engine, and has no second CQ');
 const funnelSrc=bare('funnel/quiz.html');
 ok(!/adjustedCQ|0\.815|partialCQ/.test(funnelSrc),'the funnel carries no 18.5 percent cut and no partialCQ in code');
-ok(/function quizCQ\(/.test(funnelSrc)&&/cqFigure\(/.test(funnelSrc),'the teaching screens ask the engine through quizCQ and cqFigure');
 
 (async()=>{
  let chromium;
@@ -143,40 +144,6 @@ ok(/function quizCQ\(/.test(funnelSrc)&&/cqFigure\(/.test(funnelSrc),'the teachi
   const browser=await chromium.launch({executablePath:CHROME});
   try{ require('./net.js').guardBrowser(browser); }catch(e){}
   const SEED=require('./seed.js');
-
-  g('5 · the funnel: seven laws at 8 never reads 65, and the screens and the result agree');
-  {
-   const ctx=await browser.newContext({viewport:{width:1600,height:1000}});
-   const pg=await ctx.newPage(); const err=[]; pg.on('pageerror',e=>err.push(e.message));
-   await pg.goto('file://'+path.resolve('funnel/quiz.html'),{waitUntil:'load'});
-   const out=await pg.evaluate(()=>{
-    const set=(n,v)=>{state.answers.fill(null);for(let i=0;i<n;i++)state.answers[i]=v;};
-    const o={};
-    set(7,8); o.seven=quizCQ(7); o.sevenBody=beatContent('si_a').body;
-    set(14,8); o.fourteenBody=beatContent('si_b').body;
-    set(21,5); o.all5=computeAll().rawCQ; o.all5Body=beatContent('si_c'); o.all5Q=quizCQ(21).figure;
-    /* a mixed reading with reverse scored laws, the record the app would import */
-    const mix=[]; for(let i=0;i<QSI.length;i++)mix.push((i*7+3)%11);
-    state.answers.fill(null); for(let i=0;i<21;i++)state.answers[i]=mix[i];
-    const r=computeAll(); o.mixRaw=r.rawCQ; o.mixRecord=quizRecord(r).laws; o.mixBody=beatContent('si_c').body;
-    o.hasAdj=('adjustedCQ' in r); o.panel=resultsHTML(r);
-    return o;});
-   ok(out.seven.figure===null,'seven laws: the engine gives no figure, '+out.seven.figure);
-   ok(out.seven.reading.CQ>26&&out.seven.reading.CQ<27,'the app computes 27 for seven laws at 8, '+out.seven.reading.CQ.toFixed(2));
-   ok(!/\b65\b/.test(out.sevenBody)&&!/<b>\d+<\/b>/.test(out.sevenBody),'the seven law screen prints no number and not 65, '+JSON.stringify(out.sevenBody));
-   ok(/Not enough yet/.test(out.sevenBody),'it says the ring\'s own word');
-   ok(!/<b>\d+<\/b>/.test(out.fourteenBody),'the fourteen law screen prints no number');
-   ok(out.all5===50&&out.all5Q===50,'twenty-one at 5: the result screen and the engine both read 50, '+out.all5+' and '+out.all5Q);
-   ok(new RegExp('<b>50</b>').test(out.all5Body.body),'the screen headed your number prints 50, not 41, '+JSON.stringify(out.all5Body.body));
-   ok(!/before adjustment/.test(out.all5Body.headline),'the screen no longer says "before adjustment"');
-   ok(out.hasAdj===false&&!/18\.5|discount/i.test(out.panel),'the result carries no adjusted figure and its panel prints no discount');
-   const pr=blankProfile('mix'); Object.keys(out.mixRecord).forEach(k=>{pr.laws[k]=out.mixRecord[k];});
-   loadProfile(pr); const app=compute();
-   ok(Math.round(app.CQ)===out.mixRaw,'a mixed record: the result screen reads '+out.mixRaw+' and the app computes '+app.CQ.toFixed(2));
-   ok(new RegExp('<b>'+out.mixRaw+'</b>').test(out.mixBody),'and the screen before it prints the same '+out.mixRaw);
-   ok(err.length===0,'no page error, '+err.join(' | '));
-   await ctx.close();
-  }
 
   g('6 · one law answered at 10: the six surfaces say the ring\'s word and never 5');
   {

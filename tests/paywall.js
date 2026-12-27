@@ -380,59 +380,66 @@ async function page(browser,W,H,o){
    ok(P.err.length===0,tag+'no page errors, '+P.err.slice(0,2).join(' | '));
    await P.ctx.close();}
 
-  /* THE GIFT, the mockup's gift state: every ring lit, no price, no press, the
-     gift's one line in Summary's words, Close. Read off the lock's own answer */
+  /* THE GIFT, 26 December: "I don't understand what these are for." No price,
+     the hundred, one line, eight wants and Start free. Read off the lock's own
+     answer. The rings and the long title this measured are gone from the
+     sheet; what was held about them (fits, targets, contrast, pressed state,
+     the card behind a symbol, nothing written or sent) is held about what
+     stands there now */
   {const P=await page(browser,W,H,{tier:'free',signed:false,pay:true,gift:true}), pg=P.pg, tag='@'+W+' gift: ';
    const before=await pg.evaluate(()=>JSON.stringify(Object.assign({},localStorage)));
    const g=await pg.evaluate(()=>{
     const inGift=lockGift(); paywallOpen('hy',null);
-    const s=document.querySelector('#paywall .pw-sheet'), t=s.textContent.replace(/\s+/g,' ');
-    return {inGift, gift:s.classList.contains('pw-gift'), k:PW.k, door:PW.door,
-     rings:s.querySelectorAll('.pw-rg').length, lit:s.querySelectorAll('.pw-rg.on').length, want:sightRows().length,
-     tl:[...s.querySelectorAll('.pw-rg')].every(r=>r.getAttribute('data-tl')==='Open on your gift'),
+    const s=document.querySelector('#paywall .pw-sheet'), t=s.textContent.replace(/\s+/g,' '), r=s.getBoundingClientRect();
+    const boxes=[...s.querySelectorAll('[data-want]')], mid=e=>{const b=e.getBoundingClientRect(); return b.left+b.width/2-(r.left+r.width/2);};
+    return {inGift, gift:s.classList.contains('pw-gift'), k:PW.k, door:PW.door, n:boxes.length,
+     names:boxes.map(b=>b.textContent).join('|'), up:boxes.every(b=>b.getAttribute('aria-pressed')==='false'),
      buy:s.querySelectorAll('[data-pwbuy]').length, price:/\$\d/.test(t), soon:/Opens soon/.test(t),
-     line:(s.querySelector('.pw-gq')||{}).textContent, want2:'Your gift: '+GIFT_N+' patterns, no card. Everything is open.',
-     title:(s.querySelector('#pwt1')||{}).textContent, words:__pw.words(),
-     /* the line leads: nothing a person can see sits above it but Close */
-     lead:(()=>{const q=s.querySelector('.pw-gq').getBoundingClientRect().top;
-      return [...s.querySelectorAll('.pw-rg,.pw-gclose')].every(e=>e.getBoundingClientRect().top>q);})(),
-     dead:/whole reading is open/i.test(t),
-     /* the rings read as buttons: the shell's .ib, a name a person can see,
-        and a pressed state that starts released */
-     tiles:[...s.querySelectorAll('.pw-rg')].every(r=>r.classList.contains('ib')&&r.getAttribute('aria-pressed')==='false'
-      &&__pw.vis(r.querySelector('.pw-rn'))&&r.querySelector('.pw-rn').textContent.trim().length>0)};});
+     title:(s.querySelector('#pwt1')||{}).textContent, want:GIFT_N+' patterns are yours', line:s.querySelector('.fp-line').textContent,
+     go:[...s.querySelectorAll('[data-pwact="start"]')].map(e=>e.textContent).join(), dots:s.querySelectorAll('.fp-dot').length, N:GIFT_N,
+     mids:['.fp-tap','#pwt1','.fp-line','.fp-grid','.fp-go'].map(q=>Math.round(Math.abs(mid(s.querySelector(q))))),
+     over:s.scrollHeight-s.clientHeight, side:s.scrollWidth-s.clientWidth};});
    ok(g.inGift&&g.gift&&g.k===null&&g.door===null,tag+'a person inside the gift meets the gift state, with nothing marked, '+JSON.stringify(g));
-   ok(g.rings===g.want&&g.lit===g.want&&g.tl,tag+'every ring SIGHT draws is lit and says it is open on the gift, '+g.lit+' of '+g.rings);
-   ok(g.buy===0&&!g.price&&!g.soon,tag+'no price, no press and no Opens soon: there is nothing to buy');
-   /* RULED 16 NOVEMBER, the owner: the gift line "moves to the top, so as a
-      user, I can see that this is a gift for me", and "'Your whole reading is
-      open' is meaningless ... Kill that line." The line is the title now. */
-   ok(g.line===g.want2&&g.title===g.want2&&g.lead&&!g.dead,tag+'the gift\'s one line, in Summary\'s words, is the title and leads the sheet, and the dead title is gone, '+JSON.stringify([g.title,g.line,g.lead,g.dead]));
-   ok(g.tiles,tag+'every ring is the shell\'s .ib button with its name shown and aria-pressed released');
+   ok(g.n===8&&g.up&&g.names==='I worry|Running empty|Can\u2019t say no|Phone pulls me|Hard on myself|I overthink|Same fights|I put it off',tag+'eight wants, none picked, '+g.names);
+   ok(g.buy===0&&!g.price&&!g.soon,tag+'no price, no press to buy and no Opens soon');
+   ok(g.title===g.want&&g.line==='A pattern is a reaction you keep having.'&&g.go==='Start free'&&g.dots===g.N,tag+'the hundred, one line and one Start free, '+JSON.stringify([g.title,g.line,g.go,g.dots]));
+   ok(g.mids.every(x=>x<2),tag+'all on one middle line '+JSON.stringify(g.mids));
+   ok(g.over<1&&g.side<1,tag+'nothing to scroll, not by a pixel, '+JSON.stringify([g.over,g.side]));
    const bad=await pg.evaluate(()=>__pw.fit()), small=await pg.evaluate(m=>__pw.targets(m),TAP), cn=await pg.evaluate(()=>__pw.contrast());
    ok(bad.length===0,tag+'fits one screen, '+bad.slice(0,3).join(' | '));
    ok(small.length===0,tag+'every target is at least '+TAP+', '+small.slice(0,3).join(' | '));
    ok(cn.lowT.length===0&&cn.lowM.length===0,tag+'text and marks hold their floors, lowest text '+cn.minT.toFixed(2)+', mark '+cn.minM.toFixed(2));
-   await pg.focus('#paywall .pw-rg >> nth=0'); await pg.waitForTimeout(40);
+   const then='Then 10 a week. No payment card.';
+   await pg.focus('#paywall .fp-tap'); await pg.waitForTimeout(40);
    const t1=await pg.evaluate(()=>__pw.tip());
-   ok(t1&&/Open on your gift/.test(t1.text)&&t1.on,tag+'a ring\'s card says it is open on the gift, '+(t1&&t1.text));
-   await pg.focus('#paywall .pw-gp'); await pg.waitForTimeout(40);
+   ok(t1&&t1.on&&t1.text===then,tag+'focus on the hundred says what comes after, '+(t1&&t1.text));
+   await pg.evaluate(()=>document.activeElement.blur()); await pg.click('#paywall .fp-tap'); await pg.waitForTimeout(60);
    const t2=await pg.evaluate(()=>__pw.tip());
-   ok(t2&&t2.text===await pg.evaluate(()=>PW_W.pat),tag+'the word patterns carries what a pattern is');
-   /* a press holds the ring's card and the ring says it is pressed; a second
-      press lets both go, and only the one pressed ring is ever pressed */
-   const prs=()=>pg.evaluate(()=>[...document.querySelectorAll('#paywall .pw-rg')].map(r=>r.getAttribute('aria-pressed')).join(''));
-   await pg.click('#paywall .pw-rg >> nth=2'); await pg.waitForTimeout(60);
-   const p1=await prs(), pt=await pg.evaluate(()=>__pw.tip());
-   await pg.click('#paywall .pw-rg >> nth=2'); await pg.waitForTimeout(60);
-   const p2=await prs();
-   const want=Array.from({length:g.rings},(_,i)=>i===2?'true':'false').join('');
-   ok(p1===want&&pt&&/Open on your gift/.test(pt.text)&&p2===Array(g.rings).fill('false').join(''),
-    tag+'a press shows pressed and holds its card, a second press releases it, '+JSON.stringify([p1,p2]));
-   await pg.click('#paywall .pw-gclose'); await pg.waitForTimeout(60);
-   ok(!(await pg.evaluate(()=>paywallIsOpen())),tag+'Close shuts it');
+   ok(t2&&t2.on&&t2.text===then,tag+'and so does a press');
+   /* one pick at a time, shown, and let go by a second press */
+   const prs=()=>pg.evaluate(()=>[...document.querySelectorAll('#paywall [data-want]')].map(r=>r.getAttribute('aria-pressed')==='true'?1:0).join(''));
+   await pg.click('#paywall [data-want="2"]'); const p1=await prs();
+   await pg.click('#paywall [data-want="5"]'); const p2=await prs();
+   await pg.click('#paywall [data-want="5"]'); const p3=await prs();
+   ok(p1==='00100000'&&p2==='00000100'&&p3==='00000000',tag+'one pick at a time, and a second press lets it go, '+[p1,p2,p3]);
+   await pg.click('#paywall [data-pwact="start"]'); await pg.waitForTimeout(60);
+   ok(!(await pg.evaluate(()=>paywallIsOpen()||RUN.open)),tag+'Start with nothing picked only shuts it');
    const after=await pg.evaluate(()=>JSON.stringify(Object.assign({},localStorage)));
-   ok(after===before&&P.req.length===0&&P.err.length===0,tag+'wrote nothing, sent nothing, no page errors, '+P.err.slice(0,2).join(' | '));
+   ok(after===before&&P.req.length===0,tag+'opening, picking and an empty Start wrote nothing and sent nothing');
+   /* each want opens the first release on its own saboteur's places */
+   const SABS=['Worrywart','Hyper-Achiever','People-Pleaser','Escapist','Judge','Overthinker',null,'Procrastinator'];
+   for(let i=0;i<8;i++){ if(!SABS[i])continue;
+    const o=await pg.evaluate(async([i,nm])=>{ paywallOpen(null,null); const m=JSON.stringify(CURP.meter);
+      document.querySelector('#paywall [data-want="'+i+'"]').click(); document.querySelector('#paywall [data-pwact="start"]').click();
+      const got=(RUN.pick||[]).map(n=>n.i).sort((a,b)=>a-b).join(), want=SAB_LIB_BY[KB_KEY(nm)].nids.slice().sort((a,b)=>a-b).join();
+      const r={open:RUN.open,mini:RUN.mini,got,want,free:JSON.stringify(CURP.meter)===m,sheet:paywallIsOpen()}; relClose(); return r; },[i,SABS[i]]);
+    ok(o.open&&o.mini&&!o.sheet&&o.got===o.want&&o.want.length>0,tag+'a pick opens the first release on the '+SABS[i]+' places, '+JSON.stringify(o));
+    ok(o.free,tag+SABS[i]+': opening it charges nothing'); }
+   await pg.evaluate(()=>{ paywallOpen(null,null); document.querySelector('#paywall [data-want="6"]').click(); document.querySelector('#paywall [data-pwact="start"]').click(); });
+   await pg.waitForTimeout(400);
+   const f=await pg.evaluate(()=>({run:RUN.open,sheet:paywallIsOpen(),tab:!!document.querySelector('#mjtype #fpask')&&document.getElementById('fpask').getClientRects().length>0,q:(document.getElementById('fpask')||{}).textContent,at:document.activeElement.id}));
+   ok(!f.run&&!f.sheet&&f.tab&&f.q==='What was your last fight about?'&&f.at==='j3line',tag+'Same fights asks about the last fight in the journal and names no pattern, '+JSON.stringify(f));
+   ok(P.err.length===0,tag+'no page errors, '+P.err.slice(0,2).join(' | '));
    await P.ctx.close();}
 
   /* 4c. A PAYER STILL INSIDE THE GIFT, 24 October (P3-6 of the 23 October QA

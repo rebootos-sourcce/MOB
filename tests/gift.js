@@ -51,7 +51,6 @@ const {chromium}=require('playwright');
 const { throughIntro, pressFilm }=require('./intro.js');
 const ROOT=path.resolve(__dirname,'..');
 const SRC=path.resolve(process.env.ATUNED_FILE||path.join(ROOT,'source.html'));
-const QUIZ=path.join(ROOT,'funnel','quiz.html');
 const CHROME=process.env.CHROME||require('playwright').chromium.executablePath();
 let PASS=0,FAIL=0,HELD=0;
 /* HELD, the same mechanism BUILD.sh's CLAIMS GATE already uses for a known,
@@ -61,16 +60,10 @@ const held=(m)=>{ HELD++; console.log('  HELD '+m); };
 const ok=(c,m)=>{ if(c){PASS++;} else {FAIL++; console.log('  FAIL '+m);} };
 
 /* the record a new person arrives with: the quiz's own link, as landing.js makes it */
-async function payloadFromQuiz(browser){
- const cx=await browser.newContext({viewport:{width:1600,height:1000}});
- const pg=await cx.newPage();
- await pg.goto('file://'+QUIZ,{waitUntil:'load'});
- await pg.click('#introStart');
- await pg.evaluate(()=>{ for(var i=0;i<QUESTIONS.length;i++){ state.answers[i]=(i*7+3)%11; } goToResults(); });
- await pg.waitForSelector('#toapp-record[data-ready="1"]',{timeout:10000});
- const href=await pg.evaluate(()=>document.getElementById('toapp-record').href);
- await cx.close();
- return href.split('#r=')[1];}
+/* an old quiz record: the page that made it is archived (archive/quiz-59/) */
+async function payloadFromQuiz() {
+  return require('./fixtures/oldquiz.json').mixed.payload;
+}
 
 /* what carries a lock on screen right now. A lock on a surface that is not
    showing is repainted when it shows, so only what is drawn is counted. */
@@ -96,7 +89,7 @@ async function arrive(browser,payload,W,H){
  return {cx,pg,err,phone};}
 
 (async()=>{
- for(const f of [SRC,QUIZ])if(!fs.existsSync(f)){console.log(path.relative(ROOT,f)+' is missing: build first'); process.exit(1);}
+ for(const f of [SRC])if(!fs.existsSync(f)){console.log(path.relative(ROOT,f)+' is missing: build first'); process.exit(1);}
  const browser=await chromium.launch({executablePath:CHROME});
 pressFilm(browser);
  require('./net.js').guardBrowser(browser);

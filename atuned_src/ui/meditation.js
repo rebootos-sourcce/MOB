@@ -51,6 +51,12 @@ var MED_I={
  fan:'<circle cx="12" cy="12" r="1.8"/><path d="M12 10c-1-7 6-7 4-2M14 12c7-1 7 6 2 4M12 14c1 7-6 7-4 2M10 12c-7 1-7-6-2-4"/>',
  keys:'<circle cx="8" cy="9" r="4.5"/><path d="M11.5 12l8 8M16 16.5l3-3"/>', knock:'<path d="M6 21V3h12v18M14 12h.1M20 8l2-2M20 13h3"/>'};
 var MED_SOUND_I={dog:'dog',hammer:'hammer',car:'car',bird:'bird',wind:'wind',bell:'bell',steps:'steps',rain:'rain',water:'water',frog:'frog',insect:'insect',owl:'owl',wood:'wood',clock:'clock',fan:'fan',keys:'keys',knock:'knock'};
+/* a wave that quickens with the beat, and a moon for the night sound */
+var MED_W={sleep:'<path d="M4 12c2-5 6-5 8 0s6 5 8 0"/>',drift:'<path d="M4 12c1.3-5 4-5 5.3 0s4 5 5.4 0 4-5 5.3 0"/>',
+ calm:'<path d="M3 13l2.2-4 2.3 7 2.2-7 2.3 7 2.2-7 2.3 7 2.2-5 1.3 2"/>',focus:'<path d="M3 12l1.5-5 2 10 2-10 2 10 2-10 2 10 2-10 2 10 1.5-5"/>',
+ spark:'<path d="M3 10v4M6 8v8M9 5v14M12 7v10M15 5v14M18 8v8M21 10v4"/>'};
+var MED_MOON='<path d="M19 14.5A8 8 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/>';
+function medLayerMark(k){return k==='insect'?MED_MOON:MED_I[k||'none'];}
 var MED_PHASES=[['focus','Focus'],['switch','Switch'],['expand','Expand']];
 var MED_AT=[['heavy','Heavy','rest'],['restless','Restless','drift'],['stuck','Stuck','hold'],['ready','Ready','rise']];
 
@@ -118,13 +124,18 @@ function medArcHtml(plan){
   return '<span class="med-nd'+(place?' med-seat':'')+'" data-i="'+i+'" tabindex="0" role="img" aria-label="'+esc(nm)+'" data-tip-k="'+esc(nm)+'" data-tip="'+esc(medMins(c.t1-c.t0))+'" style="left:'+p[i][0]+'%;top:'+p[i][1]+'%'+(place?';--c:'+seatCol(BANDS[c.seat]):'')+'">'+mark+'</span>';}).join('');
  var e=p[p.length-1];
  return '<div class="med-arc"><div class="med-arcin"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="med-line" d="'+medPath(p,p.length-2,1)+'"/><path class="med-done" id="meddone" d=""/></svg>'
-  +marks+'<span class="med-end" style="left:'+e[0]+'%;top:'+e[1]+'%"></span><span class="med-dot" id="meddot" hidden></span></div></div>';}
+  +marks+'<span class="med-end" style="left:'+e[0]+'%;top:'+e[1]+'%"></span><span class="med-dot" id="meddot" hidden></span><span class="med-left" id="medleft" aria-label="Time left"></span></div></div>';}
+/* quiet, at the end of the line: minutes and seconds still to come */
+function medClock(s){s=Math.max(0,Math.ceil(s)); return Math.floor(s/60)+':'+('0'+s%60).slice(-2);}
 function medMins(s){var m=Math.round(s/30)/2; return m+(m===1?' minute':' minutes');}
 function medProgress(){
- var h=medHost(); if(!h||MEDV.view!=='play'||!MEDP.on||MEDP.spec!==MEDV.cur)return;
+ var fill=document.getElementById('advfill');
+ if(fill&&MEDP.on&&MEDP.spec&&MEDP.spec.adv)fill.style.width=(100*medPos()/MEDP.plan.sec).toFixed(1)+'%';
+ var h=medHost(); if(!h||(MEDV.view!=='play'&&MEDV.view!=='make')||!MEDP.on||MEDP.spec!==MEDV.cur)return;
  var dot=h.querySelector('#meddot'), done=h.querySelector('#meddone'); if(!dot||!done)return;
  var t=medPos(), i=medAtChapter(MEDP.plan,t), c=MEDP.plan.ch[i], p=medPts(MEDP.plan), u=Math.max(0,Math.min(1,(t-c.t0)/(c.t1-c.t0))), q=medSeg(p[i],p[i+1],u);
  dot.hidden=false; dot.style.left=q[0]+'%'; dot.style.top=q[1]+'%';
+ var left=h.querySelector('#medleft'); if(left)left.textContent=medClock(MEDP.plan.sec-t);
  done.setAttribute('d',medPath(p,i,u));
  var sub=h.querySelector('#medsub'), nm=c.k==='place'?BANDS[c.seat]:c.nm; if(sub&&sub.textContent!==nm)sub.textContent=nm;
  h.querySelectorAll('.med-nd').forEach(function(n){n.classList.toggle('now',+n.getAttribute('data-i')===i);});}
@@ -160,8 +171,10 @@ function medControlsHtml(){
  return medBtn('round',null,'med 8d',medSvg(MED_I.round),'med-rd',medRound()&&!spk)
   +medBtn('phones',null,'med headphones',medSvg(MED_I.phones),'med-rd',!spk)
   +big
+  /* stop stands beside pause, where the hand already is */
+  +(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')
   +medBtn('speakers',null,'med speakers',medSvg(MED_I.spk),'med-rd',spk)
-  +medBtn('layer',null,lay.nm,medSvg(MED_I[lay.k||'none']),'med-rd',!!lay.k);}
+  +medBtn('layer',null,lay.nm,medSvg(medLayerMark(lay.k)),'med-rd',!!lay.k);}
 function medPlayHtml(){
  var spec=MEDV.cur, on=MEDP.on&&MEDP.spec===spec, plan=on?MEDP.plan:medPlan(spec,medLenNow(),medOrderNow());
  var made=spec.made==='said';
@@ -175,7 +188,6 @@ function medPlayHtml(){
   +medArcHtml(plan)
   +(on?'':medLenRow(medLenNow()))
   +'<div class="med-ctl" id="medctl">'+medControlsHtml()+'</div>'
-  +(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-corner med-bl'):'')
   +medBtn('care',null,'med care',medSvg(MED_I.care),'med-corner med-br')+'</div>';}
 function medCareHtml(){
  return '<div class="med-care" role="alertdialog" aria-label="Before you play"><div>'+medSvg(MED_I.care,'med-warn')
@@ -208,21 +220,25 @@ function medMakeSpec(){
  var m=MEDV.make, beat=0; MED_BEATS.forEach(function(b){if(b.k===m.purpose)beat=b.hz;});
  var ref={from:'',nm:'Made by you',art:m.arc==='rise'?'ch:st:FL':'ch:st:NA',q:'',arc:m.arc,seats:m.seats.slice(),beat:beat,music:m.music,layer:m.layer};
  return medSpecOf(ref);}
+/* HIS SCREEN FIVE: the arc on top, the seven places in their own colors, the
+   five beats, the sounds, the arc and the minutes, then keep, play, ears */
 function medMakeHtml(){
- var m=MEDV.make, on=MEDP.on&&MEDP.spec===MEDV.cur, max=MED_PLACES_AT[medLenNow()];
+ var m=MEDV.make, on=MEDP.on&&MEDP.spec===MEDV.cur, max=MED_PLACES_AT[medLenNow()], spk=medSpk();
+ var pick=function(act,arg,meaning,mark,nm,sel){return medBtn(act,arg,meaning,'<i>'+medSvg(mark)+'</i><em>'+nm+'</em>','med-orbp',sel);};
  var seats=BANDS.map(function(b,i){return medBtn('mseat',i,b,medSeatSvg(i),'med-pick med-seat',m.seats.indexOf(i)>=0).replace('<button ','<button style="--c:'+seatCol(b)+'" ');}).join('');
- var beats=MED_BEATS.map(function(b){return medBtn('mbeat',b.k,'med '+b.nm.toLowerCase(),'<em>'+b.nm+'</em>','med-pick med-word',m.purpose===b.k);}).join('');
- var music=medBtn('mmusic','pad','med pad','<em>Pad</em>','med-pick med-word',m.music==='pad')+medBtn('mmusic','lofi','med lofi','<em>Lo-fi</em>','med-pick med-word',m.music==='lofi')
-  +MED_LAYERS.filter(function(l){return l.k;}).map(function(l){return medBtn('mlayer',l.k,l.nm,medSvg(MED_I[l.k]),'med-pick',m.layer===l.k);}).join('');
+ var beats=MED_BEATS.map(function(b){return pick('mbeat',b.k,'med beat '+b.k,MED_W[b.k],b.nm,m.purpose===b.k);}).join('');
+ var sounds=['rain','water','wind','insect'].map(function(k){var l=MED_LAYERS.filter(function(x){return x.k===k;})[0]; return pick('mlayer',k,l.nm,medLayerMark(k),l.nm,m.layer===k);}).join('')
+  +pick('mmusic',m.music==='lofi'?'pad':'lofi','med lofi','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" class="f"/>','Lo-fi',m.music==='lofi');
  var arcs=['rest','rise'].map(function(a){return medBtn('marc',a,'med '+a,medSvg(MED_I[a])+'<em>'+(a==='rest'?'Rest':'Rise')+'</em>','med-pick med-word',m.arc===a);}).join('');
- var row=function(nm,inner){return '<div class="med-mrow" role="group" aria-label="'+nm+'">'+inner+'</div>';};
- return '<div class="med-dark med-makev">'+medBtn('door','home','med back',medSvg(MED_I.back),'med-corner med-tl')
-  +medBtn('msave',null,'med save',medSvg(MED_I.save),'med-corner med-tr')
-  +'<div class="med-mbox">'+row('Places, up to '+max,seats)+row('Purpose',beats)+row('Sound',music)+row('Arc',arcs)+'</div>'
+ var row=function(nm,inner,cls){return '<div class="med-mrow'+(cls?' '+cls:'')+'" role="group" aria-label="'+nm+'">'+inner+'</div>';};
+ return '<div class="med-dark med-makev">'+medSeg2()
   +medArcHtml(on?MEDP.plan:medPlan(MEDV.cur,medLenNow(),medOrderNow()))
-  +medLenRow(medLenNow())
-  +'<div class="med-ctl" id="medctl">'+(on&&!MEDP.paused?medBtn('pause',null,'med pause',medSvg(MED_I.pause),'med-big'):medBtn(on?'resume':'start',null,'med play',medSvg(MED_I.play),'med-big'))+'</div>'
-  +(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-corner med-bl'):'')
+  +'<div class="med-mbox">'+row('Places, up to '+max,seats,'med-seats')+row('Purpose',beats,'med-five')+row('Sound',sounds,'med-five')
+  +'<div class="med-mrow med-arclen">'+row('Arc',arcs)+medLenRow(medLenNow())+'</div></div>'
+  +'<div class="med-ctl" id="medctl">'+medBtn('msave',null,'med save',medSvg(MED_I.save),'med-rd')
+  +(on&&!MEDP.paused?medBtn('pause',null,'med pause',medSvg(MED_I.pause),'med-big'):medBtn(on?'resume':'start',null,'med play',medSvg(MED_I.play),'med-big'))
+  +(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')
+  +medBtn(spk?'phones':'speakers',null,spk?'med speakers':'med headphones',medSvg(spk?MED_I.spk:MED_I.phones),'med-rd',!spk)+'</div>'
   +medBtn('care',null,'med care',medSvg(MED_I.care),'med-corner med-br')+'</div>';}
 /* the person changed something while making: rebuild, and if it is sounding
    it changes under their ear from the same second */
@@ -232,6 +248,29 @@ function medMakeChange(){
  if(on){var at=medPos(); MEDP.spec=MEDV.cur; MEDP.plan=medPlan(MEDV.cur,medLenNow(),medOrderNow()); MEDP.ch=-1;
   if(!MEDP.paused){medBuild(Math.min(at,MEDP.plan.sec-5)); medLayerLoad();} else MEDP.pos=Math.min(at,MEDP.plan.sec-5);}
  medRender();}
+
+/* ---- a Compass adventure's card, in the Compass's panel ---- */
+/* five minutes unless a person picks longer, and the pick is the card's own,
+   so it does not move the length the journeys remember */
+function medAdvLen(){return medLen(MEDV.advLen||5);}
+function medAdvSpec(level,conf){var a=MED_ADV[level];
+ if(MEDV.cur&&MEDV.cur.adv===level){MEDV.cur.conf=conf; return MEDV.cur;}
+ return {adv:level,conf:conf,nm:a.nm,q:a.q,art:a.art,layer:'',ready:true};}
+function medAdvHtml(level){
+ var a=MED_ADV[level], on=MEDP.on&&MEDP.spec&&MEDP.spec.adv===level, chord=medChord(level), top=chord.length?chord[0].w:0;
+ /* one bar an address, low tone to high, as tall as its weight */
+ var bars=chord.slice().sort(function(x,y){return x.hz-y.hz;}).map(function(v){
+  return '<i style="height:'+Math.round(36+36*(top>0?v.w/top:.5))+'px'+(top>0&&v.w===top?';opacity:1':'')+'"></i>';}).join('');
+ var big=on&&!MEDP.paused?medBtn('pause',null,'med pause',medSvg(MED_I.pause),'med-big'):medBtn(on?'resume':'advplay',null,'med play',medSvg(MED_I.play),'med-big');
+ var care=MEDV.care?'<div class="med-advcare" role="alertdialog" aria-label="Before you play"><p>'+esc(unpackOf('med care'))+'</p><button type="button" class="med-ok" data-med="careok">OK</button></div>':'';
+ return '<div class="cp med-adv"><div class="cp-ey"><span>Circle '+level+'</span></div><div class="cp-nm">'+esc(a.nm)+'</div>'
+  +'<canvas class="med-advart" data-advart="'+a.art+'" width="480" height="168" aria-hidden="true"></canvas><p class="med-advq">'+esc(a.q)+'</p>'
+  +'<div class="med-bars" role="img" aria-label="The notes of this level" style="--c:'+seatCol(BANDS[a.seat])+'">'+bars+'</div>'
+  +(on?'<div class="med-advline" aria-hidden="true"><b id="advfill"></b></div>':medLenRow(medAdvLen()))
+  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
+function medAdvPaint(){
+ var c=document.querySelector('#insight canvas[data-advart]'); if(!c||typeof BADGEART==='undefined')return;
+ BADGEART.still(c.getAttribute('data-advart'),c); medProgress();}
 
 /* ---- attention training ---- */
 function medAttSources(){
@@ -263,9 +302,9 @@ function medAttHtml(){
   +'<p class="med-now" id="mednow" aria-live="polite"></p>'
   +'<div class="med-ctl" id="medctl">'+medBtn('phones',null,'med headphones',medSvg(MED_I.phones),'med-rd',!spk)
   +(on&&!MEDT.paused?medBtn('attpause',null,'med pause',medSvg(MED_I.pause),'med-big'):medBtn(on?'attresume':'attstart',null,'med play',medSvg(MED_I.play),'med-big'))
+  +(on?medBtn('attstop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')
   +medBtn('speakers',null,'med speakers',medSvg(MED_I.spk),'med-rd',spk)+'</div>'
   +more+medBtn('attmore',null,'med settings',medSvg(MED_I.own),'med-corner med-bl',MEDV.more)
-  +(on?medBtn('attstop',null,'med stop',medSvg(MED_I.stop),'med-corner med-tr'):'')
   +medBtn('care',null,'med care',medSvg(MED_I.care),'med-corner med-br')+'</div>';}
 function medPaintAttArc(){
  var h=medHost(); if(!h||MEDV.view!=='att'||!MEDT.on||!MEDT.session)return;
@@ -309,6 +348,10 @@ function medInsight(host){
  var html='';
  if(MEDV.view==='att'){
   html=head('Sounds')+rows(medAttSources().map(function(n){return [MED_I[MED_SOUND_I[n]],MED_SOUND_NM[n],'',n];}));
+ }else if(MEDV.view==='make'&&read){
+  var seats=MEDV.make?MEDV.make.picked:[], ns=seats.map(function(s){return BANDS[s].toLowerCase()+(s===2?' plexus':'');});
+  var said=ns.length>1?ns.slice(0,-1).join(', ')+' and '+ns[ns.length-1]:ns[0];
+  if(said)html=head('Picked for you')+line('Your '+said+(ns.length>1?' hold the most, so they start picked.':' holds the most, so it starts picked.'),'SeaQ read this off your own reading.');
  }else if(MEDV.view==='play'&&MEDV.cur){
   var on=MEDP.on&&MEDP.spec===MEDV.cur, plan=on?MEDP.plan:medPlan(MEDV.cur,medLenNow(),order);
   if(!on&&plan.places&&MEDV.cur.made==='said'&&read)
@@ -319,11 +362,18 @@ function medInsight(host){
   html=head('For today')+line('Your '+top+' holds the most today. Calm is a good place to start.','SeaQ read this off your own reading.');}
  host.innerHTML='<div class="med-ins">'+html+'</div>';}
 function medRender(){
+ /* an adventure plays from its card in the Compass's panel */
+ if(S.tab===TAB.COMPASS){if(typeof CONE!=='undefined'&&CONE.adv&&typeof csPaint==='function')csPaint(); return;}
  var h=medHost(); if(!h||S.tab!==TAB.JOURNEY)return;
  if(MEDV.view==='make'&&!MEDV.make)MEDV.view='home';
  if(MEDV.view==='play'&&!MEDV.cur)MEDV.view='home';
  var sc=h.querySelector('.med-scroll'), y=sc?sc.scrollTop:0;
  var v=MEDV.view;
+ /* A new view starts at its top. On a phone the body is the scroller, so a
+    person who had scrolled the list met Attention with its own top bar
+    already off the screen. */
+ var was=h.getAttribute('data-view'); h.setAttribute('data-view',v);
+ if(was&&was!==v)document.body.scrollTop=document.documentElement.scrollTop=0;
  h.innerHTML=(v==='play'?medPlayHtml():v==='ask'?medAskHtml():v==='make'?medMakeHtml():v==='att'?medAttHtml():medHomeHtml())+(MEDV.care?medCareHtml():'');
  sc=h.querySelector('.med-scroll'); if(sc)sc.scrollTop=y;
  medRail();
@@ -334,8 +384,8 @@ function medRender(){
  if(said)said.onsubmit=function(e){e.preventDefault(); var t=h.querySelector('#medsaid').value.trim(); if(!t)return;
   var got=medHear(t), a=MEDV.ask.ans; if(!got.id)got.id='calm'; for(var k in got)if(!a[k])a[k]=got[k]; medAskNext();};
  var ok=h.querySelector('.med-ok'); if(ok)ok.focus();}
-function medPaintControls(){ if(S.tab===TAB.JOURNEY)medRender(); }
-function medEnded(){ if(S.tab===TAB.JOURNEY)medRender(); }
+function medPaintControls(){ medRender(); }
+function medEnded(){ medRender(); }
 /* called by setTab on the way in, and on the way out */
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
@@ -350,7 +400,7 @@ function medCare(then){
  MEDV.care=then; medRender();}
 function medPlay(){
  var spec=MEDV.cur; if(!spec)return;
- medCare(function(){ if(medStart(spec,medLenNow())&&spec.guided)medGuided(spec.guided); medRender(); });}
+ medCare(function(){ if(medStart(spec,spec.adv?medAdvLen():medLenNow())&&spec.guided)medGuided(spec.guided); medRender(); });}
 /* a guided one is the same journey with a spoken track laid over it */
 function medGuided(g){
  if(g.lines){g.lines.forEach(function(l){medSay(l);}); return;}
@@ -378,8 +428,9 @@ var MED_ACT={
  ready:function(id){MEDV.cur=medReady(id); MEDV.view='play'; medRender(); medPlay();},
  guided:function(id){var g=MED_GUIDED.filter(function(x){return x.id===id;})[0]; if(!g)return; MEDV.cur={nm:g.nm,q:g.who||'',art:g.art,arc:g.arc||'rest',layer:'',guided:g}; MEDV.view='play'; medRender(); medPlay();},
  saved:function(id){var j=medSaved().filter(function(x){return x.id===id;})[0]; if(!j)return; medStop(); medLenSet(j.len); MEDV.cur=medSpecOf(j); MEDV.view='play'; medRender();},
- len:function(n){n=+n; if(MEDV.view==='ask'){MEDV.ask.ans.len=n; medAskNext(); return;} medLenSet(n); if(MEDV.view==='make'){medMakeChange();return;} medRender();},
+ len:function(n){n=+n; if(S.tab===TAB.COMPASS){MEDV.advLen=n; medRender(); return;} if(MEDV.view==='ask'){MEDV.ask.ans.len=n; medAskNext(); return;} medLenSet(n); if(MEDV.view==='make'){medMakeChange();return;} medRender();},
  start:function(){medPlay();},
+ advplay:function(){if(typeof CONE==='undefined'||!CONE.adv)return; MEDV.cur=medAdvSpec(CONE.adv,CONE.advConf); medPlay();},
  pause:function(){medPause();},
  resume:function(){medResume();},
  stop:function(){medStop(); medRender();},
@@ -393,7 +444,7 @@ var MED_ACT={
  ask:function(){medStop(); medAskStart();},
  ansid:function(id){MEDV.ask.ans.id=id; medAskNext();},
  ansat:function(at){MEDV.ask.ans.at=at; medAskNext();},
- own:function(){medStop(); var o=medOrderNow(); MEDV.make={seats:[o[0]],purpose:'calm',music:'lofi',layer:'',arc:'rest'}; MEDV.view='make'; MEDV.cur=medMakeSpec(); medRender();},
+ own:function(){medStop(); var o=medOrderNow().slice(0,MED_PLACES_AT[medLenNow()]); MEDV.make={seats:o.slice(),picked:o,purpose:'calm',music:'lofi',layer:'',arc:'rest'}; MEDV.view='make'; MEDV.cur=medMakeSpec(); medRender();},
  mseat:function(s){s=+s; var m=MEDV.make, i=m.seats.indexOf(s), max=MED_PLACES_AT[medLenNow()];
   if(i>=0){if(m.seats.length>1)m.seats.splice(i,1);} else {m.seats.push(s); while(m.seats.length>max)m.seats.shift();} medMakeChange();},
  mbeat:function(k){MEDV.make.purpose=k; medMakeChange();},
@@ -419,7 +470,7 @@ var MED_ACT={
 /* a change of place, count, length or beat ends the session it would not fit */
 function medAttChange(){ if(MEDT.on)medAttStop(); medRender();}
 document.addEventListener('click',function(e){
- var b=e.target&&e.target.closest&&e.target.closest('#jrny [data-med],#medrail [data-med]');
+ var b=e.target&&e.target.closest&&e.target.closest('#jrny [data-med],#medrail [data-med],#insight [data-med]');
  if(!b)return; var f=MED_ACT[b.getAttribute('data-med')]; if(!f)return;
  if(typeof sfx==='function'&&!medLive())sfx('tap');
  f(b.getAttribute('data-arg'));});

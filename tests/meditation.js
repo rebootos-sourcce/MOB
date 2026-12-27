@@ -68,7 +68,7 @@ const RENDER = async a => {
         const pl = medPlan({ id: d.id }, n, medOrder(null));
         const sum = pl.ch[pl.ch.length - 1].t1;
         if (sum !== n * 60) bad.push(d.id + ' ' + n + ' runs ' + sum);
-        pl.ch.forEach((c, i) => { if (c.t1 - c.t0 < 25) bad.push(d.id + ' ' + n + ' chapter ' + i + ' is ' + (c.t1 - c.t0)); if (i && c.t0 !== pl.ch[i - 1].t1) bad.push(d.id + ' gap'); if (!c.notes.length || c.beat.some(b => b >= 40)) bad.push(d.id + ' notes or beat'); });
+        pl.ch.forEach((c, i) => { if (c.t1 - c.t0 < 25) bad.push(d.id + ' ' + n + ' chapter ' + i + ' is ' + (c.t1 - c.t0)); if (i && c.t0 !== pl.ch[i - 1].t1) bad.push(d.id + ' gap'); if (!c.notes.length || c.beat.some(b => b > 16)) bad.push(d.id + ' notes or beat'); });
         if (d.seats && pl.places.length !== MED_PLACES_AT[n]) bad.push(d.id + ' ' + n + ' places ' + pl.places.length);
       }));
       const r = { unread: false, seats: [0, 1, 2, 3, 4, 5, 6].map(i => ({ weight: i === 4 ? 9 : i })) };
@@ -97,6 +97,26 @@ const RENDER = async a => {
     ok(rec.good && rec.kept, 'a kept journey reads back as it went in');
     ok(rec.plain, 'a record that never kept one gains nothing');
     ok(rec.refused.every(v => v === false), 'a wrong field is refused: ' + rec.refused);
+
+    console.log('=== the Compass adventure ===');
+    const adv = await p.evaluate(() => {
+      loadP(3);
+      const chord = medChord(4), want = NODES.filter(n => n.b === 'Root' && ['anger', 'apathy', 'fear'].includes(String(n.cf).toLowerCase())).map(n => releaseRegister(n, 'harmonic').hz);
+      const bad = [];
+      MED_LENS.forEach(m => { const pl = medPlan({ adv: 4, conf: .5 }, m); if (pl.sec !== m * 60 || pl.ch[pl.ch.length - 1].t1 !== m * 60) bad.push(m + ' runs ' + pl.sec);
+        if (!pl.adv.events.length || pl.adv.events.some(e => !(e.t >= 0 && e.t < pl.sec) || !MED_ADV[4].clips.includes(e.clip))) bad.push(m + ' events');
+        const last = pl.ch[pl.ch.length - 1].t0; if (pl.adv.events.some(e => e.t >= last && !/^steps/.test(e.clip))) bad.push(m + ' something is still carried at the end'); });
+      return { bad, n: chord.length, mine: chord.every(v => want.includes(v.hz)), sorted: chord.every((v, i) => !i || chord[i - 1].w >= v.w),
+        turns: chord.every(a => chord.every(b => a === b || a.group === b.group || Math.abs(a.hz - b.hz) >= 15)),
+        found: [medFound(4, 41), medFound(4, 0), medFound(9, 0), medFound(4, 25), medFound(4, NaN)] };
+    });
+    ok(adv.bad.length === 0, 'the adventure at every length: ' + adv.bad.slice(0, 3));
+    ok(adv.n > 3 && adv.n <= 8 && adv.mine && adv.sorted, 'its chord is the level\'s own addresses, heaviest first: ' + adv.n);
+    ok(adv.turns, 'tones closer than fifteen a second share a turn');
+    ok(adv.found.join() === 'true,false,true,true,false', 'found when the level is reached: ' + adv.found);
+    const af = await p.evaluate(RENDER, { spec: { adv: 4, conf: .5 }, len: 5, from: 20, secs: 30, surround: true });
+    const at = await p.evaluate(RENDER, { spec: { adv: 4, conf: .5 }, len: 5, from: 20, secs: 30, only: 'tone' });
+    ok(af.peak > .02 && af.peak < .98 && at.rms > 0 && at.rms < af.rms * .5, 'it sounds, never clips, and the tones sit under: ' + [af.peak.toFixed(2), (20 * Math.log10(af.rms / at.rms)).toFixed(1)]);
 
     console.log('=== the sound, measured ===');
     const rest = { id: 'calm' };
@@ -159,6 +179,8 @@ const RENDER = async a => {
     for (const fam of ['life', 'day']) { await press('#jrny [data-med=fam][data-arg=' + fam + ']'); ok(await p.evaluate(() => document.querySelectorAll('#jrny .med-card').length) === 6, W + ' six ready journeys in your ' + fam); await p.waitForTimeout(900);
       ok(await p.evaluate(() => [...document.querySelectorAll('#jrny .med-art')].every(c => c.getContext('2d').getImageData(c.width / 2 | 0, c.height / 2 | 0, 1, 1).data[3] > 0)), W + ' every card has its picture, ' + fam); }
     await clean('home');
+    if (W < 500) ok(await p.evaluate(() => { const c = [...document.querySelectorAll('#jrny .med-card')], l = document.querySelector('#jrny .med-light>.med-len').getBoundingClientRect(), box = document.querySelector('#jrny .med-light').getBoundingClientRect();
+      return c.every(e => { const r = e.getBoundingClientRect(); return r.bottom <= l.top + 1 && r.left - box.left >= 12 && box.right - r.right >= 12; }); }), 'on a phone no card is cut at rest and none touches the edge');
     await press('#jrny [data-med=len][data-arg="5"]');
     await press('#jrny [data-med=ready][data-arg=interview]');
     ok(await p.evaluate(() => !!document.querySelector('.med-care') && !MEDP.on), W + ' the care note comes before the first play');
@@ -199,12 +221,19 @@ const RENDER = async a => {
     await press('#jrny [data-med=door]');
 
     await press('#jrny [data-med=own]'); await clean('make');
+    { const q = await p.evaluate(() => [MED_BEATS.map(b => b.hz).join(), document.querySelectorAll('#jrny .med-orbp').length, document.querySelectorAll('#jrny button.med-seat').length, MEDV.make.seats.length, MED_PLACES_AT[medLenNow()]].join(' ')); ok(/^2,6,10,16,40 10 7 (\d) \1$/.test(q), W + ' make shows seven places, five beats and five sounds, the heaviest picked: ' + q); }
+    await press('#jrny [data-med=mbeat][data-arg=spark]');
+    ok(await p.evaluate(() => medPlan(MEDV.cur, 10).ch[1].beat[0] === 40), W + ' Spark carries forty a second');
     for (const s of ['mseat][data-arg="3"', 'mbeat][data-arg=focus', 'mmusic][data-arg=pad', 'mlayer][data-arg=water', 'marc][data-arg=rise']) await press('#jrny [data-med=' + s + ']');
     await press('#jrny [data-med=start]'); await press('#jrny [data-med=mbeat][data-arg=calm]');
-    ok(await p.evaluate(() => MEDP.on && MEDP.spec === MEDV.cur && MEDP.plan.ch[1].beat[0] === 6), W + ' a change is heard while it plays');
-    await press('#jrny [data-med=stop]'); await press('#jrny [data-med=door]');
+    ok(await p.evaluate(() => MEDP.on && MEDP.spec === MEDV.cur && MEDP.plan.ch[1].beat[0] === 10), W + ' a change is heard while it plays');
+    ok(await p.evaluate(() => { const a = document.querySelector('#jrny [data-med=pause]').getBoundingClientRect(), b = document.querySelector('#jrny [data-med=stop]').getBoundingClientRect(); return Math.abs(a.top + a.height / 2 - b.top - b.height / 2) < 3 && b.left - a.right < 40 && b.left >= a.right; }), W + ' stop stands beside pause');
+    await p.waitForTimeout(800); ok(await p.evaluate(() => /^\d+:\d\d$/.test(document.getElementById('medleft').textContent)), W + ' the time left is on the arc');
+    await clean('making');
+    await press('#jrny [data-med=stop]'); await door('home');
 
     await door('att'); await clean('attention');
+    if (W < 500) { const q = await p.evaluate(() => { const x = [...document.querySelectorAll('button')].find(e => e.textContent.trim() === 'Dismiss' && e.offsetParent); if (x) x.click(); document.body.scrollTop = 0; const r = document.getElementById('medctl').getBoundingClientRect(); return { top: document.querySelector('#jrny .med-attv').getBoundingClientRect().top, ctl: r.bottom, h: innerHeight }; }); ok(q.ctl <= q.h - 70, 'on a phone attention sits whole above the bottom bar: ' + JSON.stringify(q)); }
     await press('#jrny [data-med=attstart]'); await p.waitForTimeout(6000);
     s = await p.evaluate(() => ({ on: MEDT.on, el: MEDT.el, load: MEDT.loading, target: MEDT.target, peek: MEDATT.peek(), lit: document.querySelectorAll('.med-snd.now').length, now: document.getElementById('mednow').textContent }));
     ok(s.on && !s.load && s.el > 2 && s.peek.events > 40 && s.peek.playing > 0, W + ' training plays the recordings: ' + [s.el, s.peek.events, s.peek.playing]);
@@ -223,6 +252,18 @@ const RENDER = async a => {
     ok(asked.every(u => u.startsWith('/sound/')), W + ' only recordings were asked for: ' + asked.filter(u => !u.startsWith('/sound/')).slice(0, 3));
     ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
 
+    /* the adventure, found at its level's ring and played from the panel */
+    await p.evaluate(() => { devSet('medcare', false); setTab(TAB.COMPASS); }); await p.waitForTimeout(2500);
+    ok(await p.evaluate(() => { const b = [...document.querySelectorAll('[data-adv]')]; return b.length === 1 && !b[0].hidden && b[0].getBoundingClientRect().width >= 43 && b[0].getAttribute('data-tip-k') === 'Heavy Pockets'; }), W + ' level 4 has its ring, found, and the other eight offer nothing');
+    await press('[data-adv="4"]');
+    ok(await p.evaluate(() => (document.querySelector('#insight .med-adv .cp-nm') || {}).textContent === 'Heavy Pockets' && !MEDP.on), W + ' pressing it says the adventure and plays nothing yet');
+    await press('#insight [data-med=advplay]'); await press('#insight .med-ok'); await p.waitForTimeout(1500);
+    ok(await p.evaluate(() => MEDP.on && MEDP.plan.len === 5 && medPos() > .5 && MEDP.plan.adv.clips.every(n => MED_BUF[n])), W + ' it plays five minutes with its own recordings');
+    await press('#insight [data-med=pause]'); ok(await p.evaluate(() => MEDP.paused), W + ' it pauses from the card');
+    await press('#insight [data-med=resume]'); await press('#insight [data-med=stop]');
+    ok(await p.evaluate(() => !MEDP.on && !!document.querySelector('#insight [data-med=advplay]')), W + ' and stops from the card');
+    await press('#insight [data-med=advplay]'); await p.evaluate(() => setTab(TAB.FIELD));
+    ok(await p.evaluate(() => !MEDP.on && !CONE.adv), W + ' leaving the Compass ends it');
     /* recordings that are not there: said once, nothing breaks */
     await p.route('**/sound/**', r => r.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html>' }));
     await p.evaluate(() => { for (const k in MED_BUF) delete MED_BUF[k]; setTab(TAB.JOURNEY); MEDV.view = 'att'; MEDV.att.beatMode = 'off'; medRender(); });

@@ -156,12 +156,14 @@ function medGraph(ac,dest,plan,o){
   var swell=gain(o.spk?1-MED_SWELL/2:1,null); two.connect(swell);
   if(depth)depth.connect(swell.gain);
   var ng=gain(0,tone); swell.connect(ng);
-  medRamp(ng.gain,medCurve(plan,function(c){return c.notes.indexOf(s)<0?0:1/Math.sqrt(c.notes.length);}),from,at,function(v){return v;});
+  /* under an adventure's chord the floor tone steps back to leave it room */
+  medRamp(ng.gain,medCurve(plan,function(c){return c.notes.indexOf(s)<0?0:1/Math.sqrt(c.notes.length);}),from,at,function(v){return plan.adv?v*.6:v;});
   plan.ch.forEach(function(c,i){
    if(c.notes.indexOf(s)<0||(i&&plan.ch[i-1].notes.indexOf(s)>=0)||c.t0<from-.5)return;
    var secs=i?8:22, t0=Math.max(at,when(c.t0)), curve=medHunt(secs,i?40:96);
    [l,r].forEach(function(n){n.detune.setValueCurveAtTime(curve,t0,secs);});});
   l.start(at); r.start(at); srcs.push(l,r);});
+ var adv=plan.adv&&medAdvVoices(ac,plan,{from:from,at:at,when:when,surround:surround,tone:tone,bed:bedAll,srcs:srcs,nodes:nodes,only:o.only});
  /* the hiss of the hunt, only where there is music over it */
  if(!o.only&&from<.5){
   var rnd=medRng(23), hiss=medSample(ac,'hiss',2,function(d,sr,n){for(var i=0;i<n;i++)d[i]=rnd()*2-1;});
@@ -225,6 +227,7 @@ function medGraph(ac,dest,plan,o){
   pump:function(T){
    T=Math.min(T,sec);
    while(nx<bars.length&&bars[nx][0]<T){if(o.only!=='tone')bar(nx); nx++;}
+   if(adv)adv(T);
    orbits.forEach(function(x){
     while(x.done<T){x.done=Math.min(sec,x.done+2); var a=2*Math.PI*x.done/x.per+x.ph;
      x.p.positionX.linearRampToValueAtTime(x.r*Math.sin(a),when(x.done));
@@ -236,6 +239,49 @@ function medGraph(ac,dest,plan,o){
    try{out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(v,now); out.gain.linearRampToValueAtTime(0,now+d);}catch(e){}
    srcs.slice().forEach(function(n){try{n.stop(now+d+.02);}catch(e){}});
    setTimeout(function(){try{out.disconnect();}catch(e){}},(d+.2)*1000);}};}
+
+/* AN ADVENTURE'S OWN SOUND. The chord: one steady tone an address, the
+   heaviest loudest and in the middle, the rest softer to either side, all
+   equally soft by the end. They carry no beat, so they may sit round the head.
+   The recordings are slowed, given a room and placed one at a time, never one
+   loop laid under. Returns the function that books them up to second T. */
+function medAdvVoices(ac,plan,o){
+ var chord=plan.adv.chord, sec=plan.sec, top=chord.length?chord[0].w:0, TURN=14, side=[0,-.4,.4,-.7,.7,-.25,.25,-.9];
+ var share=1/Math.sqrt(chord.length||1);
+ chord.forEach(function(v,i){
+  var n=ac.createOscillator(), g=ac.createGain(), t=ac.createGain(), last=.5*share;
+  var first=(top>0?.45+.75*v.w/top:1)*share;
+  n.frequency.setValueAtTime(v.hz,o.at);
+  g.gain.setValueAtTime(medCurveAt([[0,first],[sec*.5,first],[sec,last]],o.from),o.at);
+  [[sec*.5,first],[sec,last]].forEach(function(q){if(q[0]>o.from)g.gain.linearRampToValueAtTime(q[1],o.when(q[0]));});
+  /* tones too close to sound together take turns, four seconds crossing */
+  if(v.turns>1){
+   var slot=Math.floor(o.from/TURN), mine=function(k){return k%v.turns===v.turn?1:0;};
+   t.gain.setValueAtTime(mine(slot),o.at);
+   for(var k=slot+1;k*TURN<sec;k++)if(mine(k)!==mine(k-1)){
+    var a=Math.max(o.at,o.when(k*TURN-2)); t.gain.setValueAtTime(mine(k-1),a); t.gain.linearRampToValueAtTime(mine(k),Math.max(a+.05,o.when(k*TURN+2)));}}
+  n.connect(g); g.connect(t);
+  if(ac.createStereoPanner){var p=ac.createStereoPanner(); p.pan.value=side[i]; t.connect(p); p.connect(o.tone); o.nodes.push(p);}
+  else t.connect(o.tone);
+  if(o.from<.5)n.detune.setValueCurveAtTime(medHunt(22,96),o.at,22);
+  n.start(o.at); o.srcs.push(n); o.nodes.push(g,t);});
+ var bus=ac.createGain(), room=ac.createConvolver(), wet=ac.createGain(), r=medRng(31);
+ room.buffer=medSample(ac,'room',1.6,function(d,sr,n){for(var i=0;i<n;i++)d[i]=(r()*2-1)*Math.pow(1-i/n,3);});
+ wet.gain.value=.35; bus.connect(o.bed); bus.connect(room); room.connect(wet); wet.connect(o.bed); o.nodes.push(bus,room,wet);
+ var ev=plan.adv.events, i=0; while(i<ev.length&&ev[i].t<o.from)i++;
+ return function(T){
+  while(i<ev.length&&ev[i].t<T){var e=ev[i++], b=MED_BUF[e.clip];
+   if(!b||o.only==='tone')continue;
+   var s=ac.createBufferSource(), v=ac.createGain(), w=o.when(e.t), len=Math.min(e.dur,b.duration/e.rate), x=null;
+   s.buffer=b; s.playbackRate.value=e.rate;
+   v.gain.setValueAtTime(0,w); v.gain.linearRampToValueAtTime(e.gain*MED_LAYER_G,w+.08);
+   v.gain.setValueAtTime(e.gain*MED_LAYER_G,w+len-.35); v.gain.linearRampToValueAtTime(0,w+len);
+   s.connect(v);
+   if(o.surround){x=medHrtf(ac); x.positionX.value=2*e.x; x.positionZ.value=-2*Math.sqrt(Math.max(0,1-e.x*e.x));}
+   else if(ac.createStereoPanner){x=ac.createStereoPanner(); x.pan.value=e.x;}
+   if(x){v.connect(x); x.connect(bus);} else v.connect(bus);
+   s.start(w,e.off%Math.max(.1,b.duration-len*e.rate),len*e.rate); s.stop(w+len+.05); o.srcs.push(s);
+   (function(s,v,x){s.onended=function(){v.disconnect(); if(x)x.disconnect(); var k=o.srcs.indexOf(s); if(k>=0)o.srcs.splice(k,1);};})(s,v,x);}};}
 
 /* ============================================================
    THE PLAYER. One journey at a time, and ONE OWNER OF THE SPEAKER: starting
@@ -297,9 +343,10 @@ function medRebuild(){if(MEDP.on&&!MEDP.paused&&MEDP.g)medBuild(medPos());}
    arrives */
 function medLayerLoad(){
  var lay=null; MED_LAYERS.forEach(function(x){if(x.k&&MEDP.spec&&x.k===MEDP.spec.layer)lay=x;});
- if(!lay||lay.clips.every(function(n){return MED_BUF[n];}))return;
+ var names=MEDP.plan&&MEDP.plan.adv?MEDP.plan.adv.clips:(lay?lay.clips:[]);
+ if(names.every(function(n){return MED_BUF[n];}))return;
  var spec=MEDP.spec;
- medClips(MEDP.ac,lay.clips).then(function(ok){
+ medClips(MEDP.ac,names).then(function(ok){
   if(!ok)status('That recording did not load, so this plays without it.','fail');
   if(MEDP.spec===spec)medRebuild();});}
 function medStart(spec,len){

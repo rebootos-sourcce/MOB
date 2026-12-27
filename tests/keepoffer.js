@@ -34,7 +34,7 @@ const STORY = 'Yesterday my boss yelled at me in front of the whole team and I f
   const look = p => p.evaluate(() => ({ said: SAID.slice(), armed: HUB.armed && HUB.armed.kind, kept: (CURP.story.entries || []).map(e => e.text), box: ST_TEXT, draft: CURP.story.draft || '' }));
   const quiet = p => p.waitForTimeout(3200);
   const ASK = 'Thank you for telling me that. Shall I keep it?';
-  const asked = x => x.said.filter(l => l === ASK).length;
+  const asked = x => x.said.filter(l => l.endsWith(ASK)).length;
 
   for (const [vw, vh] of [[1600, 1000], [390, 844]]) {
     const p = await open(vw, vh), at = vw + ': ';

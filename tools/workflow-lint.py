@@ -111,6 +111,7 @@ BROWSER = {
     'storage':       ('node tests/storage.js', 20),
     'firstrelease':  ('node tests/firstrelease.js', 20),
     'landing':       ('node tests/landing.js', 20),
+    'pressfeel':     ('node tests/pressfeel.js', 15),
     'paytest':       ('node tests/paytest.js', 20),
     'quit':          ('node tests/quit.js', 20),
     'voice':         ('node tests/voice.js', 20),
@@ -422,7 +423,6 @@ BROWSER = {
     'talkread': ('node tests/talkread.js', 20),
     'nostaff': ('node tests/nostaff.js', 20),
     'intakequiz': ('node tests/intakequiz.js', 20),
-    'quizsigns': ('node tests/quizsigns.js', 20),
     'phoneout': ('node tests/phoneout.js', 20),
 # the alpha must fixes, 25 December.
     'keepsplace': ('node tests/keepsplace.js', 20),

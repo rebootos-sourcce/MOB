@@ -43,7 +43,6 @@ const { chromium } = require('playwright');
 const { guardBrowser } = require('./net.js');
 const ROOT = path.resolve(__dirname, '..');
 const APP = path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.html'));
-const QUIZ = path.join(ROOT, 'funnel', 'quiz.html');
 /* tour=1 is the gate's way in: the card is never armed under dev=1 without it,
    the way srcIntro is never played there */
 const URL = 'file://' + APP + '?dev=1&tour=1';
@@ -53,16 +52,9 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
 const g = t => console.log('\n=== ' + t + ' ===');
 const booted = p => p.waitForFunction(() => typeof isBooted === 'function' && isBooted(), null, { timeout: 30000 });
 
-async function payloadFromQuiz(browser) {
-  const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
-  const pg = await cx.newPage();
-  await pg.goto('file://' + QUIZ, { waitUntil: 'load' });
-  await pg.click('#introStart');
-  await pg.evaluate(() => { for (var i = 0; i < QUESTIONS.length; i++) { state.answers[i] = (i * 7 + 3) % 11; } goToResults(); });
-  await pg.waitForSelector('#toapp-record[data-ready="1"]', { timeout: 10000 });
-  const href = await pg.evaluate(() => document.getElementById('toapp-record').href);
-  await cx.close();
-  return href.split('#r=')[1];
+/* an old quiz record: the page that made it is archived (archive/quiz-59/) */
+async function payloadFromQuiz() {
+  return require('./fixtures/oldquiz.json').mixed.payload;
 }
 
 /* a fresh browser, the card's page open on a quiz link, speech recorded where
