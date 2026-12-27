@@ -1,0 +1,41 @@
+Recordings used by Meditative journeys and attention training. Each is CC0-1.0 (free for any use),
+as listed by its author on Freesound. Changes: mono, at most 40 seconds, re-encoded.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+dog_2.mp3 | R24-15-Dog Barking.wav | craigsmith | https://freesound.org/people/craigsmith/sounds/479638
+dog_3.mp3 | A dog barking (close recording) | felix.blume | https://freesound.org/people/felix.blume/sounds/199261
+hammer_2.mp3 | hammer v1.wav | blukotek | https://freesound.org/people/blukotek/sounds/337816
+hammer_3.mp3 | Outside Hammer | sgrowe | https://freesound.org/people/sgrowe/sounds/342542
+car_1.mp3 | PassingCars02.wav | Pingel | https://freesound.org/people/Pingel/sounds/3183
+car_2.mp3 | PassingCar02.wav | Pingel | https://freesound.org/people/Pingel/sounds/3180
+car_3.mp3 | Car passing by.wav | 961_Studios | https://freesound.org/people/961_Studios/sounds/244407
+bird_2.mp3 | Bird call funny | exorsten | https://freesound.org/people/exorsten/sounds/613846
+bird_3.mp3 | Bird call - set of three | majkanolan | https://freesound.org/people/majkanolan/sounds/394239
+wind_336652.mp3 | Wind blowing through leaves by giddster | giddster | https://freesound.org/people/giddster/sounds/336652/
+wind_817192.mp3 | Wind Through Leaves by craigsmith | craigsmith | https://freesound.org/people/craigsmith/sounds/817192/
+bell_758067.mp3 | Old school bicycle bell by cabled_mess | cabled_mess | https://freesound.org/people/cabled_mess/sounds/758067/
+bell_789743.mp3 | bicycle-bell by nolan.creative | nolan.creative | https://freesound.org/people/nolan.creative/sounds/789743/
+steps_401345.mp3 | SFX_Steps_Gravel_Walk.wav by GiocoSound | GiocoSound | https://freesound.org/people/GiocoSound/sounds/401345/
+steps_273354.mp3 | Footsteps in Gravel by petebuchwald | petebuchwald | https://freesound.org/people/petebuchwald/sounds/273354/
+rain_166426.mp3 | Rain recording by Bradovic | Bradovic | https://freesound.org/people/Bradovic/sounds/166426/
+water_726379.mp3 | Water Stream from the Creek by lsedelmeier | lsedelmeier | https://freesound.org/people/lsedelmeier/sounds/726379/
+water_584269.mp3 | Small brook, stream, water sound by SamsterBirdies | SamsterBirdies | https://freesound.org/people/SamsterBirdies/sounds/584269/
+frog_536759.mp3 | Frog.ogg by egomassive | egomassive | https://freesound.org/people/egomassive/sounds/536759/
+frog_802737.mp3 | Small Frog Croaks by clif_creates | clif_creates | https://freesound.org/people/clif_creates/sounds/802737/
+insect_196000.mp3 | Crickets Chirping.wav by ProductionNow | ProductionNow | https://freesound.org/people/ProductionNow/sounds/196000/
+insect_719067.mp3 | Crickets chirping by giddster | giddster | https://freesound.org/people/giddster/sounds/719067/
+owl_465697.mp3 | Owl Hoot by Breviceps | Breviceps | https://freesound.org/people/Breviceps/sounds/465697/
+wood_437360.mp3 | Twigs snapping by giddster | giddster | https://freesound.org/people/giddster/sounds/437360/
+wood_437354.mp3 | Twigs snapping 2 by giddster | giddster | https://freesound.org/people/giddster/sounds/437354/
+clock_784052.mp3 | Mechanical clock ticking 2 by LukaCafuka | LukaCafuka | https://freesound.org/people/LukaCafuka/sounds/784052/
+clock_639497.mp3 | Wall clock tick.wav by itinerantmonk108 | itinerantmonk108 | https://freesound.org/people/itinerantmonk108/sounds/639497/
+fan_170869.mp3 | Electric Fan 02 by unfa | unfa | https://freesound.org/people/unfa/sounds/170869/
+fan_170870.mp3 | Electric Fan 01 by unfa | unfa | https://freesound.org/people/unfa/sounds/170870/
+keys_485110.mp3 | Keys Jingling 1_1 by Joao_Janz | Joao_Janz | https://freesound.org/people/Joao_Janz/sounds/485110/
+keys_485112.mp3 | Keys Jingling 1_7 by Joao_Janz | Joao_Janz | https://freesound.org/people/Joao_Janz/sounds/485112/
+knock_181923.mp3 | Door Knocks.wav by CapsLok | CapsLok | https://freesound.org/people/CapsLok/sounds/181923/
+knock_174640.mp3 | Door Knocking by altfuture | altfuture | https://freesound.org/people/altfuture/sounds/174640/
+rain_766183.mp3 | Rain ambience by MattyCauldron | MattyCauldron | https://freesound.org/people/MattyCauldron/sounds/766183/
+rain_634745.mp3 | Rainy Ambience Sampler5.mp3 by WKG-518 | WKG-518 | https://freesound.org/people/WKG-518/sounds/634745/
+rain_869849.mp3 | Rain_Hitting_Window_7 by SignatureSoundsOrg | SignatureSoundsOrg | https://freesound.org/people/SignatureSoundsOrg/sounds/869849/
+owl_398734.mp3 | owl.wav by Anthousai | Anthousai | https://freesound.org/people/Anthousai/sounds/398734/

@@ -260,6 +260,10 @@ var BADGEART=(function(){
   has:function(id){return !!(pics[id]||later[id]);},
   name:function(id){return (pics[id]||later[id]||{}).nm||'';}, ids:names,
   built:function(){return Object.keys(pics);},
+  /* the finished picture, bare, scaled into another page's canvas: no ring,
+     no level, no motion (Meditative journeys, ui/meditation.js) */
+  still:function(id,c){var p=get(id), x=c.getContext('2d'), k=c.width/W; p.c=null;
+   x.setTransform(k,0,0,k,0,0); p.frame(x,W,H,p.level(5)); x.setTransform(1,0,0,1,0,0);},
   banner:banner, card:card, play:play, tile:tile, end:end, forget:forget,
   mode:function(){var e=lead(); return e?e.mode:'';},
   /* the pressed one only: a press on a banner the mouse has set playing must
