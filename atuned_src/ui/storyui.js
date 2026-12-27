@@ -5101,7 +5101,16 @@ var SRC_LOST=['That did not come through. Say it once more?','Still not coming t
 var SRC_STAND={
  sore:['I\u2019m sorry. What was that like for you?','I\u2019m so sorry. What stays with you from it?','I\u2019m here with you. What would you like to say about it?','That is a lot to carry. What do you wish had happened?','I\u2019m listening. What happened next?'],
  plain:['Okay, I\u2019m with you. What was that like for you?','I\u2019m here. What is on your mind about it?','I\u2019ve got time. What else was going on?','All right. Where would you like to start?','I\u2019m right here. What do you want me to know?','Take your time. What matters most about it?','Mm, okay. What happened next?']};
+/* THE SUBJECT, 27 December, his words: "took care of what?" (engine/cqsubject.js). The line with what they told
+   named in it, when something clean can be taken and every line check still passes it; else the line as it was.
+   A correction, a complaint, a pause, a row of its own kind and the safety path are left alone. */
+function srcSubjectIn(row,q){
+ var u=srcLatestUserTurn();
+ if(!u||u.mis||!q||!row||!/^(?:say|ask)\|/.test(row.key||'')||row.key==='say|dialogue'||stSafe()||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||srcStopAsked()||srcAct(u.t)||lucRead(u.t,srcCqLast()).act)return q;
+ var n=SRC_CHAT.filter(function(r){return r.w==='me';}).length, x=cqWithSubject(q,u.t,n-1);
+ return x!==q&&srcLineOk(x,srcTalkCtx({kind:'friend'}))?x:q;}
 function srcHanging(q,turn){
+ if(cqSubject(turn)&&!cqNames(q,turn))return true;
  var ss=srcSents(q), asks=/\?/.test(q), sore=cqgSore(turn);
  if(/^(?:you said\b|i hear you: )/i.test(q)||typeof fieldSaidBack==='function'&&ss.some(function(x){return fieldStems(x).length>1&&fieldSaidBack(x,turn);}))return true;
  /* something hard is met and then asked; any line with no question leaves them hanging */
@@ -5139,7 +5148,7 @@ function srcMend(kept,line,turn,ctx){
   var back=lucRead(turn,ctx.prev).act||/\b(?:isn'?t|not) me\b|guess/i.test(turn.replace(/\u2019/g,"'"));
   return fresh(back?['What fits better?','What is it like for you?']:SRC_AFTER).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;}
  return kept;}
-function srcStand(row){var l=srcStandIn(row); if(l){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'});} return !!l;}
+function srcStand(row){var l=srcSubjectIn(row,srcStandIn(row)||row.q); if(l&&l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'});} return !!l;}
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
    set on a turn the microphone was unsure of and on an earlier turn he has now
    taken back (lucTaken). It stays on the page and in the entry, where he can
@@ -5639,7 +5648,9 @@ function srcModelLand(ticket,mt,r){
   var was=srcStockCut(line), kept=srcFriendCut(was,fctx.text); if(was!==line)cuts.push({s:line.slice(0,Math.max(0,line.length-was.length)).trim(),why:'srcStockCut, a stock opening'});
   gone(was,kept,'srcFriendCut, a feeling his words do not back');
   if(kept){var pr=lucRead(ticket.user.t,fctx.prev); was=kept;
-   kept=srcParrotCut(kept,ticket.user.t,{keep:!!((ticket.guide&&ticket.guide.k)||pr.act||pr.deep||pr.hush||pr.judged||cqgSore(ticket.user.t)||lucNamed(ticket.user.t,fctx.prev)||/\?\s*$/.test(ticket.user.t))}); gone(was,kept,'srcParrotCut, it said the turn back');}
+   kept=srcParrotCut(kept,ticket.user.t,{keep:!!((ticket.guide&&ticket.guide.k)||pr.act||pr.deep||pr.hush||pr.judged||cqgSore(ticket.user.t)||lucNamed(ticket.user.t,fctx.prev)||/\?\s*$/.test(ticket.user.t))}); /* the short sentence that says what it was about stays, 27 December, unless the last reply opened the same way */
+   if(kept!==was&&cqNames(was,ticket.user.t)&&!cqNames(kept,ticket.user.t)&&(srcSents(was)[0]||'').split(/\s+/).length<=12&&!/^(?:you\b|your\b|did i hear)/i.test(srcCqLast()||''))kept=was;
+   gone(was,kept,'srcParrotCut, it said the turn back');}
   if(ticket.briefText){was=kept; kept=srcGuessCut(kept,ticket.brief,said0+(ticket.hubText?'\n'+ticket.hubText:'')); fctx.text+='\n'+ticket.briefText; gone(was,kept,'srcGuessCut, a guess said as fact');}
   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
      when the newest one in the talk it was shown landed on the record */
@@ -5663,6 +5674,8 @@ function srcModelLand(ticket,mt,r){
    if(!rc.line){held=rc.why; gh=cqgHold(kept,ticket.user.t,gc);}
    else{cuts=cuts.concat(rc.cuts); kept=rc.line;}}
   if(kept&&!held&&!stSafe()&&(kept==='Go on.'||cuts.some(function(c){return !/^srcStockCut/.test(c.why);})))kept=srcMend(kept,line,ticket.user.t,fctx);
+  /* a written reply is added to only where "that", "it" or "this" is all it calls their thing */
+  if(kept&&!held&&!stSafe()&&!srcAskedTurn(ticket.user.t)&&/\b(?:that|it|this)\b(?![\u2019'])/i.test(kept))kept=srcSubjectIn(row,kept);
   if(kept&&!held&&!stSafe()){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
@@ -5681,7 +5694,7 @@ function srcModelLand(ticket,mt,r){
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
    row.tq=row.q; var nl=srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
-   if(srcHanging(row.q,ticket.user.t)){var sl=srcStandIn(row); if(sl){row.q=sl; row.mq=sl;}}}}
+   if(srcHanging(row.q,ticket.user.t)){var sl=srcSubjectIn(row,srcStandIn(row)||row.q); if(sl){row.q=sl; row.mq=sl;}}}}
  if(!current)return;
  if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:kept,want:want,ctx:fctx,cuts:cuts,held:held});
  srcTimingMark('lineChecked',ticket.timing);

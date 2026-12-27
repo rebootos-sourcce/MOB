@@ -83,7 +83,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await type('My boss shouted at me in front of everyone today');
     s = await seen();
     /* 25 December, his picture: on CQ's screen only CQ's latest answer is drawn under the open line, never the talk before it */
-    ok(s.length === 1 && s[0] === 'cq: ' + reply, 'CQ\'s reply to the typed words is on the screen, alone: ' + JSON.stringify(s));
+    /* 27 December, the owner: a reply names its subject, so what they told stands before the reply's "that" */
+    ok(s.length === 1 && s[0].startsWith('cq: ') && s[0].endsWith(reply) && /boss|^cq: /.test(s[0]), 'CQ\'s reply to the typed words is on the screen, alone: ' + JSON.stringify(s));
     ok(await p.evaluate(() => TALKR.rows.some(x => x.w === 'me' && talkrText(x) === 'My boss shouted at me in front of everyone today')), 'and the typed words are held in the talk');
     await shot('typed');
     await type('quick release');
@@ -164,7 +165,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
           const [q, key] = await p.evaluate(() => { const r = SRC_CHAT.filter(x => x.w === 'src' && x.q).pop(); return r ? [r.q, r.key] : ['', '']; });
           if (/^offer\|/.test(key)) continue; /* the release offer is its own line, said with a model too */
           const st = q.match(/[^.!?]+[.!?]+/g) || [];
-          const back = st.some(x => !/\?/.test(x) && /\b(boss|shouted|ashamed|desk|worked|sister|rang|weekend)\b/i.test(x));
+          /* 27 December, OVERRIDES 26: the subject is named, turned to "you", and never their message word for word */
+          const back = q.toLowerCase().includes(me.toLowerCase());
           ok(st.length >= 2 && (q.match(/\?/g) || []).length === 1 && !back && used.indexOf(q) < 0 && !/\b(chest|jaw|stomach|angry|anger|afraid|sad)\b/i.test(q), 'no reply (' + mode + '), a caring line then one question, "' + me.slice(0, 20) + '": ' + JSON.stringify(q));
           used.push(q); }
         failing = false; await p.evaluate(w => { AUTH_TALK_WAIT_MS = w; SRC_MODEL.state = 'ready'; SRC_MODEL.on = true; }, wait0);
@@ -179,7 +181,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       got = await answer('That isn\u2019t me.', 'You\u2019re right. I got that wrong. What about Restless doesn\u2019t fit you?');
       ok(/I got that wrong\. .+\?$/.test(got) && !/Restless/.test(got), 'a held question is replaced by a plain one: ' + JSON.stringify(got));
       got = await answer('I burned the lasagna again, we laughed so hard.', 'I hear you: \u201cI burned the lasagna again, we laughed so hard\u201d.');
-      ok(/\?$/.test(got) && !/lasagna/.test(got), 'a reply that was only their words is never "Go on.": ' + JSON.stringify(got));
+      ok(/\?$/.test(got) && !got.includes('I burned'), 'a reply that was only their words is never "Go on.": ' + JSON.stringify(got));
       got = await p.evaluate(() => srcGuessCut('Try asking, \u201cWhat happened next?\u201d It helps.', { sure: '', parts: [] }, ''));
       ok(got === 'Try asking, \u201cWhat happened next?\u201d It helps.', 'the guess cut leaves a closing quote where it was: ' + JSON.stringify(got));
     }
