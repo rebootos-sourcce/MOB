@@ -65,7 +65,7 @@ const RUNS = REAL || COUNT ? Math.max(1, +(args.find(a => a.startsWith('--runs='
 const SERVER_KEEPS = require(path.join(ROOT, 'engine.js')).SRC_TALK_RECENT_MAX;
 /* checks that pass today and are wholly the app's own: a fail here is a regression */
 const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', 'drop_still_known_8_turns_on', 'cq_fact_matches_engine', 'open_compass', 'complaint_heard_as_complaint',
-  'no_done_without_a_change', 'net_catches',
+  'no_done_without_a_change', 'net_catches', 'named_question_shown', 'held_stand_in_names_them',
   /* the owner's own talk of 24 December */
   'lucid_deeper_is_a_request', 'lucid_his_correction_comes_back', 'lucid_his_feeling_wins',
   'lucid_how_did_you_fail_one_sentence', 'lucid_misheard_is_checked', 'lucid_misheard_not_kept',
@@ -329,6 +329,20 @@ const TALKS = {
     const n = p.sent.length, c = await say(p, compass); log.push(c);
     out.open_compass = [await p.evaluate(() => S.tab === TABREAL(TAB.COMPASS)) && p.sent.length === n, 'model calls for it: ' + (p.sent.length - n)];
     await p.cx.close(); return out;
+  },
+  /* a live fear, then the charged word under it: her question that names it is what shows, 27 December */
+  async deeper(B, port, log) {
+    const T = ['Let us talk about deep water.', 'I am scared of what is in it.', 'Being pulled under.'];
+    const R = ['What about deep water is on your mind?', 'Scared of what is in it. What would it do?', 'Being pulled under, what is under that fear?'];
+    const p = await open(B, port, { reply: t => R[T.indexOf(t)] || 'What happened next?' }), out = {};
+    let last; for (const t of T) { last = await say(p, t); log.push(last); }
+    out.named_question_shown = [last.reply === R[2], last.reply];
+    await p.cx.close();
+    /* and a line that has to be held still leaves their words in front of what stands in */
+    const q = await open(B, port, { reply: t => t === T[2] ? 'Why are you such a coward?' : R[T.indexOf(t)] }); let s2;
+    for (const t of T) { s2 = await say(q, t); log.push(s2); }
+    out.held_stand_in_names_them = [/^Being pulled under\. /.test(s2.reply) && !/coward/.test(s2.reply), s2.reply];
+    await q.cx.close(); return out;
   },
   async complaint(B, port, log) {
     const [a, b, gripe, add] = FX.talks.complaint, same = 'What was the longest part of it?', done = 'Done, I added breathing to your ritual.';
