@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7596 026ce99f 2026-12-27 05:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v7612 a5ee1845 2026-12-27 06:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -4825,6 +4825,7 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
 #staj button{display:flex;align-items:center;gap:16px;min-height:72px;padding:0 16px;border-radius:18px;border:1px solid var(--edge-2);background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
 #staj i{width:40px;height:40px;border-radius:50%;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);display:flex;align-items:center;justify-content:center;flex:none}
 #staj button:hover,#staj button:focus-visible{border-color:var(--tw-ink,#1B1714)}
+body.aj-open .rvw,body.aj-open .rvp,body.aj-open .sxp,body.aj-open .sxr,body.aj-open .sx-host,body.aj-open #ftut{visibility:hidden!important}
 .st-qrl-btn[aria-expanded="true"]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);border-color:var(--tw-ink,#1B1714)}
 @media (max-width:720px){
  #staj{width:calc(100% - 32px);margin-left:16px;flex-direction:row;justify-content:space-evenly;gap:0;padding:4px 0;background:var(--tw-raise,#FFFFFF)}
@@ -27625,6 +27626,7 @@ var UNPACK_BASE={
  'med back':'Back to the list.',
  'med save':'Keeps this one in Yours, with its notes read from your weights each time you play it.',
  'med remove':'Takes this one out of Yours.',
+ 'med ritual':'Put it in a ritual, where playing it to the end counts that day as done.',
  'med heavy pockets':'A sound made for level 4, at your root, where heavy steps grow lighter.',
  'med care':'Not while driving, and skip pulsing sound if you have epilepsy.',
  'med make your own':'Choose the places, the purpose, the sound and the arc yourself.',
@@ -47237,7 +47239,7 @@ function ritExOk(a){
    one every other day for ten years. A row is one per challenge plus the
    affirmations. Refused over the ceiling, never truncated. */
 var PR_PLANS_CAP=2000, PR_SCHED_CAP=400;
-var PR_PLAN_KEYS=['id','steps','when','where','days','from','stop','band','track','rel','tc','tags','on','tm','at','ex'];
+var PR_PLAN_KEYS=['id','steps','when','where','days','from','stop','band','track','rel','tc','tags','on','tm','at','ex','jr'];
 var PR_SCHED_KEYS=['id','kind','on','at','from','days','ex','miss','ack','ans'];
 function prKeysOnly(errs,path,x,keys){
  Object.keys(x).forEach(function(k){if(keys.indexOf(k)<0)errs.push(path+' may not carry '+k);});}
@@ -47280,7 +47282,10 @@ function practicePlanCheck(errs,path,p){
  if(p.tm!=null&&(typeof p.tm!=='number'||p.tm<1||p.tm>RIT_MIN_MAX||Math.floor(p.tm)!==p.tm))
   errs.push(path+'.tm is '+JSON.stringify(p.tm)+', not a whole number of minutes from 1 to '+RIT_MIN_MAX);
  if(p.at!=null&&!ritAtOk(p.at))errs.push(path+'.at is '+JSON.stringify(p.at)+', not a time of day, 00:00 to 23:59');
- if(p.ex!=null&&!ritExOk(p.ex))errs.push(path+'.ex is not a list of distinct day numbers, a year at most');}
+ if(p.ex!=null&&!ritExOk(p.ex))errs.push(path+'.ex is not a list of distinct day numbers, a year at most');
+ /* jr, the journey a listening ritual plays. A key and not a table lookup, so
+    a journey renamed or retired later never sets a record aside */
+ if(p.jr!=null&&!(typeof p.jr==='string'&&/^[a-z0-9]{1,24}$/.test(p.jr)))errs.push(path+'.jr is '+JSON.stringify(p.jr)+', not the name of a journey');}
 function practiceSchedCheck(errs,path,r){
  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(path+' is not an object'); return;}
  prKeysOnly(errs,path,r,PR_SCHED_KEYS);
@@ -82930,6 +82935,42 @@ try{window.__at&&window.__at('ui/keepalive.js');}catch(e){}
    asked for only when a journey or a training that wants one starts.
    ============================================================ */
 var MED_TONE_G=.034, MED_MUSIC_G=.62, MED_LAYER_G=.55, MED_SWELL=.5;
+/* LEVELS, measured on rendered sound (tests/medmix.js). A note above 528 is
+   turned down by the ratio, since 700 to 1000 is where a small speaker is
+   sharpest. Rain, wind and above all crickets sit high and are trimmed. */
+var MED_LAYER_TRIM={rain:.75,wind:.85,insect:.5};
+function medNoteTrim(f){return f>528?528/f:1;}
+/* fades in seconds: stop and pause, and the crossing when a switch rebuilds */
+var MED_STOP_S=.8, MED_CROSS_S=1.2;
+/* a spoken line: the music and recordings go down six decibels and take two
+   seconds to come back. The line is measured as it arrives and brought to
+   MED_LINE_RMS over the parts where someone is speaking, so a quieter voice
+   is raised; what it cannot be raised by, the music gives up instead. */
+var MED_DIP=.5, MED_DIP_IN=.4, MED_DIP_BACK=2, MED_LINE_RMS=.1;
+/* speech level (the fiftieths of a second within 20 dB of the loudest one)
+   and peak of a recording */
+function medSpeech(b){
+ var d=b.getChannelData(0), W=Math.floor(b.sampleRate*.05), v=[], peak=0, top=0, i, j;
+ for(i=0;i<d.length;i+=W){var z=0, n=Math.min(W,d.length-i); for(j=0;j<n;j++){var x=d[i+j]; z+=x*x; if(Math.abs(x)>peak)peak=Math.abs(x);} z/=n; v.push(z); if(z>top)top=z;}
+ var on=v.filter(function(z){return z>top/100;}), sum=0; on.forEach(function(z){sum+=z;});
+ return {rms:Math.sqrt(sum/(on.length||1)), peak:peak};}
+function medLineLevel(b){
+ var m=medSpeech(b);
+ if(m.rms<.0001)return {gain:1,dip:MED_DIP};
+ var gain=Math.min(MED_LINE_RMS/m.rms,.9/m.peak), short=Math.max(0,20*Math.log10(MED_LINE_RMS/(m.rms*gain)));
+ return {gain:gain, dip:Math.max(MED_DIP*Math.pow(10,-short/20),.32)};}
+/* one spoken recording over a running journey, at its measured level */
+function medSpoken(g,b){
+ var ac=g.out.context, n=ac.createBufferSource(), v=ac.createGain(), l=medLineLevel(b);
+ n.buffer=b; v.gain.value=l.gain; n.connect(v); v.connect(g.voice); g.dip(b.duration,l.dip); n.start(); g.srcs.push(n);
+ n.onended=function(){v.disconnect();};}
+/* EACH READY JOURNEY HAS ITS OWN MUSIC from the same four chords: where the
+   round starts, and whether the pad is voiced close, open or low. */
+function medVoicing(id){
+ var i=-1; MED_JOURNEYS.forEach(function(d,k){if(d.id===id)i=k;});
+ return i<0?{start:0,shape:0}:{start:i%4,shape:Math.floor(i/4)};}
+function medPadNotes(notes,shape){
+ return notes.map(function(s,k){return shape===1&&k===0?s+12:(shape===2&&k===notes.length-1?s-12:s);});}
 /* chords in C minor with C set to 528, so 396, 528 and 639 sit in key:
    [bass, four chord notes], semitones from 528; and a sparse tune */
 var MED_CHORDS=[[-31,[-16,-12,-9,-5]],[-36,[-14,-9,-5,-2]],[-28,[-16,-12,-9,-2]],[-33,[-14,-9,-5,0]]];
@@ -82989,12 +83030,15 @@ function medClip(ac,name){
  .then(function(b){MED_BUF[name]=medLevel(ac,b); delete MED_WANT[name]; return MED_BUF[name];},
   function(e){delete MED_WANT[name]; throw e;});
  MED_WANT[name]=p; return p;}
+/* every recording starts and ends at nothing, so none can tick when it is
+   played once. A loop crosses its end into its start, so this leaves no dip. */
 function medLevel(ac,input){
  var out=ac.createBuffer(1,input.length,input.sampleRate), d=out.getChannelData(0), len=d.length, c, i;
  for(c=0;c<input.numberOfChannels;c++){var a=input.getChannelData(c); for(i=0;i<len;i++)d[i]+=a[i]/input.numberOfChannels;}
  var peak=0, ss=0; for(i=0;i<len;i++){var v=Math.abs(d[i]); if(v>peak)peak=v; ss+=d[i]*d[i];}
  if(peak<.0001)return out;
  var g=Math.min(.65/peak,.08/Math.sqrt(ss/len),4); for(i=0;i<len;i++)d[i]*=g;
+ var e=Math.min(Math.floor(.015*input.sampleRate),len>>1); for(i=0;i<e;i++){d[i]*=i/e; d[len-1-i]*=i/e;}
  return out;}
 /* resolves true when every one arrived; a miss plays on without it */
 function medClips(ac,names){
@@ -83022,7 +83066,7 @@ function medHunt(secs,cents){
    o: {spk, surround, layer (MED_LAYERS key), only ('tone' or 'music', for
    the gate), rise (seconds to come up)} */
 function medGraph(ac,dest,plan,o){
- var from=o.from||0, at=o.at===undefined?ac.currentTime+.05:o.at, sec=plan.sec, surround=!!o.surround&&!o.spk;
+ var from=o.from||0, at=o.at===undefined?ac.currentTime+.05:o.at, sec=plan.sec, surround=!!o.surround&&!o.spk, voicing=medVoicing(o.id);
  var srcs=[], nodes=[];
  function gain(v,to){var g=ac.createGain();g.gain.value=v;if(to)g.connect(to);nodes.push(g);return g;}
  function when(t){return at+t-from;}
@@ -83033,7 +83077,7 @@ function medGraph(ac,dest,plan,o){
  if(when(fallAt)>at+up)out.gain.setValueAtTime(1,when(fallAt));
  out.gain.linearRampToValueAtTime(0,Math.max(at+up+.01,when(sec)));
  var level=gain(1,out);
- medRamp(level.gain,medCurve(plan,function(c){return c.db;}),from,at,function(db){return Math.pow(10,(db+3)/20);});
+ medRamp(level.gain,medCurve(plan,function(c){return c.db;}),from,at,function(db){return Math.pow(10,(db+(plan.adv?1.5:3))/20);});
  /* what steps back under a spoken line: the music and the recordings dip,
     the two notes do not */
  var bedAll=gain(1,level);
@@ -83057,7 +83101,9 @@ function medGraph(ac,dest,plan,o){
  var beat=medCurve(plan,function(c,e){return c.beat[e];});
  var lfo=null, depth=null;
  if(o.spk){lfo=ac.createOscillator(); medRamp(lfo.frequency,beat,from,at,function(v){return v;});
-  depth=gain(MED_SWELL/2,null); lfo.connect(depth); lfo.start(at); srcs.push(lfo);}
+  depth=gain(MED_SWELL/2,null); lfo.connect(depth); lfo.start(at); srcs.push(lfo);
+  /* tuning in is one steady tone: the swell arrives once it has settled */
+  if(from<18){depth.gain.setValueAtTime(0,at); depth.gain.setValueAtTime(0,when(18)); depth.gain.linearRampToValueAtTime(MED_SWELL/2,when(26));}}
  bands.forEach(function(s){
   var f=MED_HZ[s], two=ac.createChannelMerger(2); nodes.push(two);
   var l=ac.createOscillator(), r=ac.createOscillator(); l.frequency.setValueAtTime(f,at);
@@ -83067,7 +83113,7 @@ function medGraph(ac,dest,plan,o){
   if(depth)depth.connect(swell.gain);
   var ng=gain(0,tone); swell.connect(ng);
   /* under an adventure's chord the floor tone steps back to leave it room */
-  medRamp(ng.gain,medCurve(plan,function(c){return c.notes.indexOf(s)<0?0:1/Math.sqrt(c.notes.length);}),from,at,function(v){return plan.adv?v*.6:v;});
+  medRamp(ng.gain,medCurve(plan,function(c){return c.notes.indexOf(s)<0?0:1/Math.sqrt(c.notes.length);}),from,at,function(v){return (plan.adv?v*.6:v)*medNoteTrim(f);});
   plan.ch.forEach(function(c,i){
    if(c.notes.indexOf(s)<0||(i&&plan.ch[i-1].notes.indexOf(s)>=0)||c.t0<from-.5)return;
    var secs=i?8:22, t0=Math.max(at,when(c.t0)), curve=medHunt(secs,i?40:96);
@@ -83086,7 +83132,8 @@ function medGraph(ac,dest,plan,o){
  var lay=null, owl=null;
  MED_LAYERS.forEach(function(x){if(x.k&&x.k===o.layer)lay=x;});
  if(lay&&o.only!=='tone'){
-  var bed=gain(MED_LAYER_G,bedAll), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
+  var air=ac.createBiquadFilter(); air.type='lowpass'; air.frequency.value=7000; air.connect(bedAll); nodes.push(air);
+  var bed=gain(MED_LAYER_G*(MED_LAYER_TRIM[lay.k]||1),air), bufs=lay.clips.map(function(n){return MED_BUF[n];}).filter(Boolean);
   if(bufs.length&&lay.k==='owl')owl={bufs:bufs,bus:bed,next:Math.ceil(from/14)*14+3,i:0};
   else if(bufs.length){
    var loop=medLoopBuf(ac,bufs[0]);
@@ -83117,9 +83164,9 @@ function medGraph(ac,dest,plan,o){
    var n=ac.createOscillator(); n.type=w[0]; n.frequency.value=medF(semi)*w[1]; n.connect(e); n.start(a); n.stop(end+.05); srcs.push(n);
    n.onended=function(){var i=srcs.indexOf(n); if(i>=0)srcs.splice(i,1); if(w[0]==='triangle')e.disconnect();};});}
  function bar(i){
-  var t0=bars[i][0], len=bars[i][1], B=len/4, c=MED_CHORDS[i%4], kind=plan.ch[medAtChapter(plan,t0+.01)].music;
+  var t0=bars[i][0], len=bars[i][1], B=len/4, c=MED_CHORDS[(i+voicing.start)%4], kind=plan.ch[medAtChapter(plan,t0+.01)].music;
   if(kind!=='lofi'){
-   var notes=kind==='thin'?[c[1][0],c[1][2]]:c[1];
+   var notes=medPadNotes(kind==='thin'?[c[1][0],c[1][2]]:c[1],voicing.shape);
    notes.forEach(function(s){pad(s,t0,len,kind==='thin'?.11:.072);});
    if(kind==='pad')play(medBass(ac,c[0]),t0,.16,music);
    return;}
@@ -83131,8 +83178,9 @@ function medGraph(ac,dest,plan,o){
   play(medDrum(ac,'snare'),t0+B+.014,.17,music); play(medDrum(ac,'snare'),t0+3*B+.014,.17,music);
   for(var q=0;q<8;q++)play(medDrum(ac,'hat'),t0+Math.floor(q/2)*B+(q%2)*.58*B,q%2?.07:.047,music);}
 
- return {plan:plan, out:out, at:at, from:from, surround:surround, voice:out, srcs:srcs,
-  dip:function(secs){var t=ac.currentTime, p=bedAll.gain; p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(.45,t+.4); p.setValueAtTime(.45,t+.4+secs); p.linearRampToValueAtTime(1,t+1.6+secs);},
+ var voice=gain(1,out);
+ return {plan:plan, out:out, at:at, from:from, surround:surround, voice:voice, srcs:srcs,
+  dip:function(secs,to){var t=ac.currentTime, p=bedAll.gain, down=t+MED_DIP_IN, low=to||MED_DIP; p.cancelScheduledValues(t); p.setValueAtTime(p.value,t); p.linearRampToValueAtTime(low,down); p.setValueAtTime(low,down+secs); p.linearRampToValueAtTime(1,down+secs+MED_DIP_BACK);},
   /* book everything that starts before journey second T */
   pump:function(T){
    T=Math.min(T,sec);
@@ -83145,10 +83193,23 @@ function medGraph(ac,dest,plan,o){
    while(owl&&owl.next<T){play(owl.bufs[owl.i%owl.bufs.length],owl.next,.9,owl.bus); owl.i++; owl.next+=14;}},
   /* down over `fade` seconds and every source ended */
   stop:function(fade){
-   var now=ac.currentTime, d=fade===undefined?.4:fade, v=out.gain.value;
+   var now=ac.currentTime, d=fade===undefined?MED_STOP_S:fade, v=out.gain.value;
    try{out.gain.cancelScheduledValues(now); out.gain.setValueAtTime(v,now); out.gain.linearRampToValueAtTime(0,now+d);}catch(e){}
    srcs.slice().forEach(function(n){try{n.stop(now+d+.02);}catch(e){}});
    setTimeout(function(){try{out.disconnect();}catch(e){}},(d+.2)*1000);}};}
+
+/* THE WEIGHT under an adventure: two low notes, C and the G above it, whole
+   at the start, half as heavy once the first part is over, nearly gone when
+   the things are set down and gone in the last part. Triangles, so a phone
+   still hears their upper notes. */
+function medWeight(ac,plan,o){
+ if(o.only==='tone')return;
+ var c=plan.ch, pts=[[0,1],[c[0].t1,.55],[c[1].t1,.12],[Math.min(plan.sec,c[1].t1+20),0]];
+ var g=ac.createGain(), lp=ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=700; g.connect(lp); lp.connect(o.bed); o.nodes.push(g,lp);
+ medRamp(g.gain,pts,o.from,o.at,function(v){return v*.14;});
+ [[132,1],[198,.6]].forEach(function(q){
+  var n=ac.createOscillator(), v=ac.createGain(); n.type='triangle'; n.frequency.value=q[0]; v.gain.value=q[1];
+  n.connect(v); v.connect(g); n.start(o.at); o.srcs.push(n); o.nodes.push(v);});}
 
 /* AN ADVENTURE'S OWN SOUND. The chord: one steady tone an address, the
    heaviest loudest and in the middle, the rest softer to either side, all
@@ -83156,6 +83217,7 @@ function medGraph(ac,dest,plan,o){
    The recordings are slowed, given a room and placed one at a time, never one
    loop laid under. Returns the function that books them up to second T. */
 function medAdvVoices(ac,plan,o){
+ medWeight(ac,plan,o);
  var chord=plan.adv.chord, sec=plan.sec, top=chord.length?chord[0].w:0, TURN=14, side=[0,-.4,.4,-.7,.7,-.25,.25,-.9];
  var share=1/Math.sqrt(chord.length||1);
  chord.forEach(function(v,i){
@@ -83231,7 +83293,7 @@ function medLine(c){
  var g=MEDP.g, ac=MEDP.ac;
  medClip(ac,f).then(function(b){
   if(MEDP.g!==g||MEDP.paused)return;
-  var n=ac.createBufferSource(); n.buffer=b; n.connect(g.voice); g.dip(b.duration); n.start(); g.srcs.push(n);},
+  medSpoken(g,b);},
   function(){});}
 /* the guide in the app's own voice, for what is asked of a person outside a
    journey; with the voice off the symbols on screen carry it alone */
@@ -83244,9 +83306,10 @@ function medPos(){
  return Math.min(MEDP.plan.sec,MEDP.from+Math.max(0,MEDP.ac.currentTime-MEDP.at));}
 function medBuild(from){
  var ac=MEDP.ac;
- if(MEDP.g)MEDP.g.stop(.4);
+ var crossing=!!MEDP.g;
+ if(crossing)MEDP.g.stop(MED_CROSS_S);
  MEDP.from=from; MEDP.at=ac.currentTime+.08;
- MEDP.g=medGraph(ac,sndOut(ac),MEDP.plan,{from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer});
+ MEDP.g=medGraph(ac,sndOut(ac),MEDP.plan,{from:from,at:MEDP.at,spk:medSpk(),surround:medRound(),layer:MEDP.spec.layer,id:MEDP.spec.id,rise:crossing?MED_CROSS_S:undefined});
  MEDP.g.pump(from+8);}
 function medRebuild(){if(MEDP.on&&!MEDP.paused&&MEDP.g)medBuild(medPos());}
 /* the picked recording is fetched when it is first wanted and joins when it
@@ -83279,12 +83342,12 @@ function medTick(){
  MEDP.g.pump(p+(document.hidden?40:8));
  var i=medAtChapter(MEDP.plan,p);
  if(i!==MEDP.ch){MEDP.ch=i; var c=MEDP.plan.ch[i]; medLine(c);}
- if(p>=MEDP.plan.sec-.05){medStop(); if(typeof medEnded==='function')medEnded(); return;}
+ if(p>=MEDP.plan.sec-.05){var done=MEDP.spec; medStop(); if(typeof medEnded==='function')medEnded(done); return;}
  if(typeof medProgress==='function')medProgress();}
 function medPause(){
  if(typeof MEDT!=='undefined'&&MEDT.on)medAttPause();
  if(!MEDP.on||MEDP.paused)return;
- MEDP.pos=medPos(); MEDP.paused=true; MEDP.g.stop(.3); MEDP.g=null;
+ MEDP.pos=medPos(); MEDP.paused=true; MEDP.g.stop(MED_STOP_S); MEDP.g=null;
  try{speakStop();}catch(e){}
  if(typeof medPaintControls==='function')medPaintControls();}
 function medResume(){
@@ -83294,7 +83357,7 @@ function medResume(){
  if(typeof medPaintControls==='function')medPaintControls();}
 function medStop(quiet){
  clearInterval(MEDP.timer); MEDP.timer=0;
- if(MEDP.g)MEDP.g.stop(.4);
+ if(MEDP.g)MEDP.g.stop();
  if(MEDP.on&&!quiet){try{speakStop();}catch(e){}}
  MEDP.g=null; MEDP.on=false; MEDP.paused=false; MEDP.pos=0;}
 document.addEventListener('visibilitychange',function(){medTick();});
@@ -83325,7 +83388,7 @@ var MEDATT=(function(){
 const MEDBEDS=new Set(['wind','rain','water','insect','clock','fan']);
 const TARGET_DELAY=MED_CUE_WAIT;
 const LIBRARY=new Map();
-let ctx=null,master=null,bus=null,toneBus=null,reverbSend=null,reverbReturn=null,convolver=null,session=null,t0=0,playing=[],plan=[],planIndex=0,timer=0,ambientNodes=[],tones=[],ticket=0,prev=null;
+let ctx=null,master=null,bus=null,toneBus=null,reverbSend=null,reverbReturn=null,convolver=null,session=null,t0=0,playing=[],plan=[],planIndex=0,timer=0,ambientNodes=[],tones=[],ticket=0,prev=null,toneOut=null;
 /* PORTED */
 function makePlan(s, library){
  const r=medRng(s.seed^0x9e3779b9),start=s.mode==='prelude'?30:0,events=[];
@@ -83513,7 +83576,8 @@ function startAmbientBed(){stopAmbientBed();if(!session||!bus||!stage)return;use
 /* END of the ported code */
 /* the frames the planner reads to know a recording is audible in a window */
 function clip(name){
- var buf=MED_BUF[name], d=buf.getChannelData(0), size=Math.round(buf.sampleRate*.05), frames=[];
+ var buf=MED_BUF[name]; if(/^(wind|rain|insect)_/.test(name))buf=medLoopBuf(ctx,buf);
+ var d=buf.getChannelData(0), size=Math.round(buf.sampleRate*.05), frames=[];
  for(var i=0;i<d.length;i+=size){var ss=0,n=Math.min(size,d.length-i); for(var j=0;j<n;j++)ss+=d[i+j]*d[i+j]; frames.push(Math.sqrt(ss/n));}
  return {id:name,buffer:buf,frames:frames};}
 function stopAmbientBed(){ambientNodes.forEach(function(n){try{n.stop();}catch(e){}}); ambientNodes=[];}
@@ -83528,7 +83592,7 @@ function graph(ac){
 function level(){
  var t=ctx.currentTime, n=session?session.sources.length:4;
  master.gain.setTargetAtTime(.65*1.2,t,.05);
- bus.gain.setTargetAtTime(.7*(MEDT.speaking?.56:1)*Math.sqrt(4/Math.max(4,n)),t,MEDT.speaking?.025:.12);
+ bus.gain.setTargetAtTime(.7*(MEDT.speaking?.47:1)*Math.sqrt(4/Math.max(4,n)),t,MEDT.speaking?.025:.12);
  var mode=MEDT.o.beatMode, el=MEDT.el, tone=mode!=='off'&&(mode!=='before'||el<30);
  toneBus.gain.setTargetAtTime(tone?.035*(MEDT.speaking?.4:1):0,t,.12);}
 /* the optional beat: two ears for headphones, a swell for speakers; "plain"
@@ -83536,15 +83600,19 @@ function level(){
 function startTones(){
  stopTones(); if(MEDT.o.beatMode==='off')return;
  var f=MEDT.o.beatMode==='plain'?0:MEDT.o.hz, spk=medSpkNow(ctx), two=ctx.createChannelMerger(2), sw=ctx.createGain();
- two.connect(sw); sw.connect(toneBus);
+ toneOut=ctx.createGain(); toneOut.gain.setValueAtTime(0,ctx.currentTime); toneOut.gain.linearRampToValueAtTime(1,ctx.currentTime+.25);
+ two.connect(sw); sw.connect(toneOut); toneOut.connect(toneBus);
  for(var i=0;i<2;i++){var n=ctx.createOscillator(); n.frequency.value=320+(i&&!spk?f:0); n.connect(two,0,i); n.start(); tones.push(n);}
  if(spk&&f){sw.gain.value=.75; var lfo=ctx.createOscillator(), d=ctx.createGain(); lfo.frequency.value=f; d.gain.value=.25; lfo.connect(d); d.connect(sw.gain); lfo.start(); tones.push(lfo);}}
 function medSpkNow(ac){return !!sndSpk(ac);}
-function stopTones(){tones.forEach(function(n){try{n.stop();}catch(e){}}); tones=[];}
+function stopTones(){
+ var at=ctx?ctx.currentTime:0;
+ if(toneOut){toneOut.gain.setValueAtTime(toneOut.gain.value,at); toneOut.gain.linearRampToValueAtTime(0,at+.25); toneOut=null;}
+ tones.forEach(function(n){try{n.stop(at+.3);}catch(e){}}); tones=[];}
 function silence(){
- var at=ctx&&ctx.state==='running'?ctx.currentTime+.09:0;
+ var at=ctx&&ctx.state==='running'?ctx.currentTime+.3:0;
  playing.forEach(function(v){v.nodes.forEach(function(n){try{n.stop(at);}catch(e){}});}); playing=[];
- stopAmbientBed(); stopTones();}
+ ambientNodes=[]; stopTones();}
 function elapsed(){return Math.max(0,ctx.currentTime-t0);}
 function schedule(){
  var el=MEDT.el, ahead=document.hidden?30:.6;
@@ -83562,7 +83630,8 @@ function tick(){
   MEDT.speaking=medSaySoft(c.text); if(typeof medPaintAttState==='function')medPaintAttState();}
  level();
  if(typeof medPaintAttArc==='function')medPaintAttArc();}
-/* the guide line in the app's own voice; the other sounds step back while it
+/* the guide line in the app's own voice (measured 1.5 dB quieter than the one
+   before it, so the step back is that much deeper); the other sounds step back while it
    is said and come up when it ends or fails */
 function medSaySoft(text){
  if(!medVoiceOn())return false;
@@ -83609,13 +83678,13 @@ function remix(){if(MEDT.on&&!MEDT.paused&&!MEDT.loading)startTones();}
 function check(){
  var ac=sfxCtx(); if(!ac||!ac.createStereoPanner)return false;
  [0,1].forEach(function(i){var o=ac.createOscillator(),g=ac.createGain(),p=ac.createStereoPanner(),at=ac.currentTime+.02+i*.85;
-  p.pan.value=i?1:-1; g.gain.value=.05; o.frequency.value=440; o.connect(g); g.connect(p); p.connect(sndOut(ac)); o.start(at); o.stop(at+.45);});
+  p.pan.value=i?1:-1; g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(.05,at+.03); g.gain.setValueAtTime(.05,at+.38); g.gain.linearRampToValueAtTime(0,at+.45); o.frequency.value=440; o.connect(g); g.connect(p); p.connect(sndOut(ac)); o.start(at); o.stop(at+.45);});
  return true;}
 /* one sound on its own, to hear what it is before a session */
 function preview(name){
  var ac=sfxCtx(); if(!ac)return;
- if(prev){try{prev.stop();}catch(e){} prev=null;}
- medClip(ac,MED_CLIPS[name][0]).then(function(b){var n=ac.createBufferSource(),g=ac.createGain(); g.gain.value=.7; n.buffer=b; n.connect(g); g.connect(sndOut(ac)); n.start(0,0,Math.min(5,b.duration)); prev=n;},
+ if(prev){var was=prev, t=ac.currentTime; prev=null; try{was.g.gain.cancelScheduledValues(t); was.g.gain.setValueAtTime(was.g.gain.value,t); was.g.gain.linearRampToValueAtTime(0,t+.2); was.n.stop(t+.22);}catch(e){}}
+ medClip(ac,MED_CLIPS[name][0]).then(function(b){var n=ac.createBufferSource(),g=ac.createGain(); var t=ac.currentTime, len=Math.min(5,b.duration); g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.7,t+.05); g.gain.setValueAtTime(.7,t+len-.4); g.gain.linearRampToValueAtTime(0,t+len); n.buffer=b; n.connect(g); g.connect(sndOut(ac)); n.start(t,0,len); prev={n:n,g:g};},
   function(){status('That recording did not load.','fail');});}
 return {start:start,pause:pause,resume:resume,stop:stop,remix:remix,check:check,preview:preview,
  /* for the gate */
@@ -83665,7 +83734,7 @@ var MED_I={
  round:'<ellipse cx="12" cy="13" rx="10" ry="5"/><circle cx="12" cy="9.5" r="2.6"/><circle cx="21" cy="11" r="1.6" class="f"/>',
  pause:'<path d="M9 7v10M15 7v10"/>', play:'<path d="M8 5.5l11 6.5-11 6.5z" class="f"/>', stop:'<rect x="7" y="7" width="10" height="10" rx="1.5" class="f"/>',
  care:'<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.2v.1"/>', back:'<path d="M15 5l-7 7 7 7"/>', go:'<path d="M5 12h13M13 6l6 6-6 6"/>',
- save:'<path d="M6 4h12v16l-6-4-6 4z"/>', saved:'<path d="M6 4h12v16l-6-4-6 4z" class="f"/>', bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
+ save:'<path d="M6 4h12v16l-6-4-6 4z"/>', saved:'<path d="M6 4h12v16l-6-4-6 4z" class="f"/>', ritual:'<path d="M5 6h14v13H5zM8 4v4M16 4v4M5 10h14M12 12v5M9.500 14.500h5"/>', bin:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>',
  none:'<circle cx="12" cy="12" r="8"/><path d="M6.5 17.5l11-11"/>',
  street:'<path d="M7 21L10 3M17 21L14 3M12 6v2M12 11v3M12 17v3"/>', nature:'<path d="M5 19C5 9 11 5 20 4c0 10-6 15-12 14M5 20c3-6 6-8 10-10"/>', interior:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-5h4v5"/>',
  bird:'<path d="M3 9c4 0 6 2 9 6 3-4 5-6 9-6-2 0-5-2-9 3C8 7 5 9 3 9z"/>', water:'<path d="M12 3.5c3.6 4.6 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.4-6.4 6-11z"/>',
@@ -83724,6 +83793,46 @@ function medSpecOf(j){
  return s;}
 function medReady(id){var d=medDef(id); return {id:d.id, nm:d.nm, q:d.q, art:d.art, arc:d.arc, layer:devGet('medlayer')||'', ready:true};}
 function medSaved(){return (typeof CURP!=='undefined'&&CURP&&CURP.journeys)||[];}
+
+/* ---- a journey as a ritual step. jr on the plan is its key: a ready one's
+   id, adv4, or a saved one's id ---- */
+function medJrList(){
+ var out=MED_JOURNEYS.map(function(d){return [d.id,d.nm];});
+ var best=medBestEx();
+ Object.keys(MED_ADV).forEach(function(c){if(medFound(+c,best))out.push(['adv'+c,MED_ADV[c].nm]);});
+ medSaved().forEach(function(j){out.push([j.id,j.nm]);});
+ return out;}
+function medBestEx(){
+ var best=0; try{best=computeSeen().EX||0;}catch(e){}
+ ((typeof CURP!=='undefined'&&CURP&&CURP.history)||[]).forEach(function(h){if(h&&h.ex>best)best=h.ex;});
+ return best;}
+function medJrName(k){var x=medJrList().filter(function(a){return a[0]===k;})[0]; return x?x[1]:'';}
+function medJrOf(spec){
+ if(!spec)return '';
+ if(spec.adv)return 'adv'+spec.adv;
+ if(spec.ready&&spec.id)return spec.id;
+ return spec.saved||'';}
+function medJrSpec(k){
+ var a=/^adv(\d)$/.exec(k);
+ if(a)return MED_ADV[+a[1]]?{adv:+a[1],conf:0,nm:MED_ADV[a[1]].nm,q:MED_ADV[a[1]].q,art:MED_ADV[a[1]].art,layer:'',ready:true}:null;
+ if(medDef(k))return medReady(k);
+ var j=medSaved().filter(function(x){return x.id===k;})[0]; return j?medSpecOf(j):null;}
+/* pressed on the ritual: the same player, holding which ritual asked, at the
+   minutes the ritual carries */
+function medFromRitual(id){
+ var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p||!p.jr)return;
+ var spec=medJrSpec(p.jr);
+ if(!spec){status('That journey is no longer saved. Edit the ritual and pick another.','fail'); return;}
+ spec.rit=p.id;
+ var len=medLen(p.tm);
+ setTab(TAB.JOURNEY); medLenSet(len); if(spec.adv)MEDV.advLen=len;
+ MEDV.cur=spec; MEDV.view='play'; medRender(); medPlay();}
+/* from the player: the ritual's own New pop-up, filled in */
+function medToRitual(){
+ var spec=MEDV.cur, k=medJrOf(spec); if(!k)return;
+ var len=spec.adv?medAdvLen():medLenNow();
+ medStop(); setTab(TAB.RITUAL); render();
+ rit9PopOpen({kind:rit9KindOfStep('listen'), nm:ritPr('listen').nm, tm:String(len), jr:k});}
 
 /* ---- the art: the achievement picture, finished and still ---- */
 var MED_ART={};
@@ -83819,6 +83928,7 @@ function medPlayHtml(){
  return '<div class="med-dark med-playv">'
   +medBtn('door','home','med back',medSvg(MED_I.back),'med-corner med-tl')
   +(spec.ref?medBtn(kept?'drop':'save',null,kept?'med remove':'med save',medSvg(kept?MED_I.bin:MED_I.save),'med-corner med-tr'):'')
+  +(medJrOf(spec)&&!spec.rit?medBtn('toritual',null,'med ritual',medSvg(MED_I.ritual),'med-corner med-bl'):'')
   +'<div class="med-banner">'+medArt(spec.art,window.innerWidth<=720?688:1280)+'</div>'
   +'<div class="med-title"><b>'+esc(spec.nm)+'</b><span id="medsub">'+sub+'</span></div>'
   +medArcHtml(plan)
@@ -83890,7 +84000,7 @@ function medMakeChange(){
    so it does not move the length the journeys remember */
 function medAdvLen(){return medLen(MEDV.advLen||5);}
 function medAdvSpec(level,conf){var a=MED_ADV[level];
- if(MEDV.cur&&MEDV.cur.adv===level){MEDV.cur.conf=conf; return MEDV.cur;}
+ if(MEDV.cur&&MEDV.cur.adv===level){MEDV.cur.conf=conf; delete MEDV.cur.rit; return MEDV.cur;}
  return {adv:level,conf:conf,nm:a.nm,q:a.q,art:a.art,layer:'',ready:true};}
 function medAdvHtml(level){
  var a=MED_ADV[level], on=MEDP.on&&MEDP.spec&&MEDP.spec.adv===level, chord=medChord(level), top=chord.length?chord[0].w:0;
@@ -83903,7 +84013,7 @@ function medAdvHtml(level){
   +'<canvas class="med-advart" data-advart="'+a.art+'" width="480" height="168" aria-hidden="true"></canvas><p class="med-advq">'+esc(a.q)+'</p>'
   +'<div class="med-bars" role="img" aria-label="The notes of this level" style="--c:'+seatCol(BANDS[a.seat])+'">'+bars+'</div>'
   +(on?'<div class="med-advline" aria-hidden="true"><b id="advfill"></b></div>':medLenRow(medAdvLen()))
-  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
+  +(care||'<div class="med-ctl">'+big+(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')+medBtn('toritual',null,'med ritual',medSvg(MED_I.ritual),'med-rd')+medBtn('care',null,'med care',medSvg(MED_I.care),'med-rd')+'</div>')+'</div>';}
 function medAdvPaint(){
  var c=document.querySelector('#insight canvas[data-advart]'); if(!c||typeof BADGEART==='undefined')return;
  BADGEART.still(c.getAttribute('data-advart'),c); medProgress();}
@@ -83919,6 +84029,7 @@ function medAudioBtn(ring){
   +ring+MED_I.journeys+'</svg></button>';}
 function medAudioShut(){
  var p=document.getElementById('staj'); if(p)p.remove();
+ document.body.classList.remove('aj-open');
  var b=document.getElementById('stcd-audio'); if(b)b.setAttribute('aria-expanded','false');}
 function medAudioPlace(){
  var p=document.getElementById('staj'), b=document.getElementById('stcd-audio'); if(!p)return;
@@ -83935,6 +84046,9 @@ function medAudioToggle(){
  var b=document.getElementById('stcd-audio'); if(!b)return;
  var p=document.createElement('div'); p.id='staj'; p.setAttribute('role','group'); p.setAttribute('aria-label','What would you like to listen to');
  p.innerHTML=MED_AUDIO.map(function(a){return '<button type="button" data-aj="'+a[0]+'"><i>'+medSvg(MED_I[a[2]])+'</i><span>'+a[1]+'</span></button>';}).join('');
+ /* one thing beside her at a time: whatever card or panel is there, or comes
+    while the choices are open, is put away until they shut (head.html) */
+ document.body.classList.add('aj-open');
  document.body.appendChild(p); b.setAttribute('aria-expanded','true'); medAudioPlace();
  medSay('What would you like to listen to?');}
 function medAudioGo(k){
@@ -83947,6 +84061,8 @@ if(typeof document!=='undefined'){
  document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target:null; if(!t)return;
   if(t.closest('#stcd-audio')){e.preventDefault(); medAudioToggle(); return;}
+  /* her other buttons open their own thing, so the choices go first */
+  if(t.closest('.st-qrl-btn,#strtalk,#stkey'))medAudioShut();
   var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
  document.addEventListener('keydown',function(e){if(e.key==='Escape')medAudioShut();});
  window.addEventListener('resize',medAudioPlace);}
@@ -84064,7 +84180,7 @@ function medRender(){
   var got=medHear(t), a=MEDV.ask.ans; if(!got.id)got.id='calm'; for(var k in got)if(!a[k])a[k]=got[k]; medAskNext();};
  var ok=h.querySelector('.med-ok'); if(ok)ok.focus();}
 function medPaintControls(){ medRender(); }
-function medEnded(){ medRender(); }
+function medEnded(spec){ medRender(); if(spec&&spec.rit)ritJourneyDone(spec.rit); }
 /* called by setTab on the way in, and on the way out */
 function medEnter(){
  var cur=typeof CURP!=='undefined'?CURP:null;
@@ -84084,7 +84200,7 @@ function medPlay(){
 function medGuided(g){
  if(g.lines){g.lines.forEach(function(l){medSay(l);}); return;}
  if(g.file){var spec=MEDP.spec, ac=MEDP.ac; medClip(ac,g.file).then(function(b){ if(MEDP.spec!==spec||!MEDP.on)return;
-   var n=ac.createBufferSource(); n.buffer=b; n.connect(MEDP.g.out); n.start(); },function(){status('The spoken track did not load, so this plays without it.','fail');});}}
+   medSpoken(MEDP.g,b); },function(){status('The spoken track did not load, so this plays without it.','fail');});}}
 /* keep it, or take it off the record. Additive, and never a point or a streak */
 function medKeep(){
  var spec=MEDV.cur; if(!spec||!spec.ref||!CURP)return;
@@ -84102,6 +84218,7 @@ function medDrop(){
  spec.saved=''; status('Removed.'); medRender();}
 
 var MED_ACT={
+ toritual:function(){if(typeof CONE!=='undefined'&&S.tab===TAB.COMPASS&&CONE.adv)MEDV.cur=medAdvSpec(CONE.adv,CONE.advConf); medToRitual();},
  fam:function(v){MEDV.fam=v; medRender();},
  door:function(v){ if(MEDP.on&&v!==MEDV.view)medStop(); if(MEDT.on&&v!=='att')medAttStop(); MEDV.view=v; MEDV.cur=null; MEDV.ask=null; MEDV.make=null; MEDV.more=false; medRender();},
  ready:function(id){MEDV.cur=medReady(id); MEDV.view='play'; medRender(); medPlay();},
@@ -134584,11 +134701,15 @@ var RIT_EX={};
    rebuilt through it, so nothing lands on the record that its closed key set
    would refuse. */
 function ritPlanShape(p){
- return {id:p.id, steps:p.steps.slice(), when:p.when||'', where:p.where||'',
+ var o={id:p.id, steps:p.steps.slice(), when:p.when||'', where:p.where||'',
   days:p.days, from:p.from, stop:p.stop||null, band:p.band||'', track:p.track||'',
   rel:(p.rel==null?null:p.rel), tc:(p.tc==null?null:p.tc),
   tags:(p.tags||[]).slice(), on:(p.on?p.on.slice().sort():null), tm:(p.tm==null?null:p.tm),
-  at:(p.at==null?null:p.at), ex:(p.ex?p.ex.slice().sort(function(a,b){return a-b;}):null)};}
+  at:(p.at==null?null:p.at), ex:(p.ex?p.ex.slice().sort(function(a,b){return a-b;}):null)};
+ /* written only when set: a null on every plan would have a tab still open on
+    the build before this one refuse the whole record */
+ if(p.jr!=null)o.jr=p.jr;
+ return o;}
 function ritPlans(){
  if(!CURP||!CURP.id)return [];
  ritAdopt();
@@ -134806,6 +134927,8 @@ function ritStartPlan(q,msg){
    if(same.days){var need=q.days?fd-ritStart0(same)+q.days:0;
     if(!need||need>same.days)same.days=need;}
    if(q.rel!=null)same.rel=q.rel;
+   /* one listening ritual, holding one journey: the newest pick */
+   if(q.jr)same.jr=q.jr;
    if(q.tc)same.tc=q.tc;
    /* a wake carries what the builder set and keeps what it did not: a
       release schedule that sets none of the three leaves them as they were */
@@ -134819,7 +134942,7 @@ function ritStartPlan(q,msg){
   else plans.push({id:id, steps:steps, when:q.when||'', where:q.where||'', days:q.days,
    from:now, stop:null, band:q.band||'', track:track, rel:(q.rel==null?null:q.rel),
    tc:q.tc||null, tags:(q.tags&&q.tags.length?q.tags.slice():null),
-   on:(q.on?q.on.slice():null), tm:(q.tm||null), at:(q.at||null)});
+   on:(q.on?q.on.slice():null), tm:(q.tm||null), at:(q.at||null), jr:(q.jr||null)});
   /* today goes on the record as set only when the plan starts today: a
      Thursday ritual added on a Monday is not a Monday left undone */
   /* AND ONLY WHEN TODAY IS ONE OF ITS DAYS, 20 November. A Tuesday and
@@ -135118,6 +135241,22 @@ function ritRelDone(ids){
   'Release finished. '+(nm.length>1?nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]+' are':nm[0]+' is')+' done for today.');
  if(ok)hit.forEach(function(p){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);});
  return ok?hit.length:0;}
+/* A JOURNEY THAT RAN TO ITS REAL END IS THE STEP DONE, the owner's yes of 27
+   December. ui/meditation.js calls this from the sound clock's end only, so a
+   stopped or half heard one never arrives. Only a ritual that is the
+   listening and nothing else: with other steps beside it the journey is not
+   the whole ritual, and Kept stays the person's press. A day already done is
+   left alone, so it counts once. */
+function ritJourneyDone(id){
+ if(!ritOwn())return false;
+ var today=ritToday0();
+ var p=ritPlans().filter(function(x){return x.id===id&&x.jr&&x.steps.join()==='listen'&&ritActive(x,today);})[0];
+ if(!p)return false;
+ var e=ritEntryFor(p,today); if(e&&ritIsDone(e.x))return false;
+ var ok=ritWrite(function(){ritMarkOn(p,today); return null;},'Played to the end. Done for today.');
+ if(ok){var q=ritEntryFor(p,today); if(q)questNamed('ritual',q.x.t);
+  if(typeof sfxYes==='function')sfxYes('ritual','r:'+((q&&q.x.t)||today));}
+ return ok;}
 /* ritMove is gone, 21 November, with the Today list's Move up: order
    inside a day is by kind now (ui/ritweek.js), so a stored order moved
    nothing a person could see. */
@@ -141634,6 +141773,7 @@ function ritRunActs(p,today){
  return '<div class="rv-prun" role="group" aria-label="Running">'
   +ritTimerHtml(p).replace('data-act="timer"','data-sh="ptimer"')
   +(p.rel!=null&&BY[p.rel]&&BY[p.rel].sq>=4?'<button type="button" class="btn" data-sh="prel" data-n="'+p.rel+'">Release now</button>':'')
+  +(p.jr?'<button type="button" class="btn" data-sh="pjr" data-id="'+p.id+'">'+esc('Play '+(medJrName(p.jr)||'the journey'))+'</button>':'')
   +'<button type="button" class="btn" data-sh="pstop" data-id="'+p.id+'">Stop</button></div>';}
 /* a said or a did ring in a pop-up, the Today list's own press, today only */
 function ritPopTick(kind,id,line,on,col,ai){
@@ -141884,6 +142024,7 @@ function ritBankAct(a,b){
      the pop-up is redrawn from a fresh read below. */
   case 'said': case 'did': ritDayMark(a,b.getAttribute('data-id')); break;
   case 'ptimer': ritTimer(b.getAttribute('data-id')); return;
+  case 'pjr': ritBankShut(); medFromRitual(b.getAttribute('data-id')); return;
   case 'pstop': ritBankShut(); ritStop(b.getAttribute('data-id')); return;
   case 'prel': ritBankShut(); if(typeof relOpen==='function')relOpen([+b.getAttribute('data-n')]); return;
   case 'why': {var bc=ritBecoming(); ritBankShut(); if(bc)ritStartFor(bc,+b.getAttribute('data-d')); return;}
@@ -143508,6 +143649,7 @@ function rit9SumHtml(P){
   +rvTip(P.nm,'Everything for '+P.nm+': its days, its timer, and stopping it.')+'>'+esc(P.nm)+'</button></h4></div>'+(P.line?'<p class="r9-sl">'+esc(P.line)+'</p>':'')
   +'<div class="r9-kvs">'+rit9KvHtml('When',P.when)+rit9KvHtml('Where',P.where)+rit9KvHtml('Status',P.shut)
   +rit9KvHtml(P.t==='chal'?'Level':'How long',P.tm)+'</div>'
+  +(P.t==='plan'&&P.p.jr&&P.live?'<button type="button" class="btn pri r9-refine" data-act="r9-jr" data-id="'+esc(P.p.id)+'">'+esc('Play '+(medJrName(P.p.jr)||'the journey'))+'</button>':'')
   +(P.t==='plan'&&P.p.steps.indexOf('refine')>=0?'<button type="button" class="btn pri r9-refine" data-act="r9-refine">Answer three</button>':'')
   +(P.how?'<details class="r9-how"><summary>How</summary><p>'+esc(P.how)+'</p></details>':'')+'</div>';}
 /* EVERYTHING ELSE A RITUAL HAD IS ONE PRESS AWAY, NOT CUT. The comp's
@@ -143575,7 +143717,7 @@ function rit9PopOpen(o){
     empty New ritual names the practice called for, in its kind, and a person
     picks the days and adds it, or types another */
  if(!o.nm&&!o.kind&&!o.edit){var c0=ritRead().c.called; if(c0){o.nm=c0.nm; o.kind=rit9KindOfStep(c0.k);}}
- RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null};
+ RIT9.pop={kind:o.kind||'act', nm:o.nm||'', on:o.on?o.on.slice():[], at:o.at||'', tm:o.tm||'', where:o.where||'', from:o.from||null, rel:o.rel==null?null:o.rel, edit:o.edit||null, jr:o.jr||''};
  rit9PopPaint(); var f=document.getElementById('ritname'); if(f)f.focus();}
 function rit9PopShut(){
  RIT9.pop=null; rit9PopPaint();
@@ -143588,7 +143730,8 @@ function rit9PopShut(){
 function rit9PopRead(){
  var P=RIT9.pop; if(!P)return;
  var v=function(id){var e=document.getElementById(id); return e?e.value:'';};
- P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');}
+ P.nm=v('ritname'); P.at=v('ritat'); P.tm=v('rittm'); P.where=v('ritwhere');
+ if(document.getElementById('ritjr'))P.jr=v('ritjr');}
 function rit9PopHtml(st){
  var P=RIT9.pop, fit=rit9Fit(st);
  var kinds=RIT_KINDS.filter(function(K){return K.k!=='msr';}).map(function(K){
@@ -143612,6 +143755,9 @@ function rit9PopHtml(st){
      what is being added. Its press is affirmui.js's own, below. */
   +(aff&&typeof affDoorHtml==='function'?affDoorHtml('ritual'):'')+'</div></div>'
   +'<datalist id="ritlib">'+list+'</datalist>'
+  /* which journey, shown only while the practice is the listening one */
+  +(rit9Listens(P)?'<label class="r9-f"><span class="r9-leg">Journey</span><select id="ritjr"><option value="">None</option>'
+    +medJrList().map(function(j){return '<option value="'+esc(j[0])+'"'+(P.jr===j[0]?' selected':'')+'>'+esc(j[1])+'</option>';}).join('')+'</select></label>':'')
   +'<div class="r9-f"><span class="r9-leg">Kind</span><div class="r9-chips" role="group" aria-label="Kind">'+kinds+'</div></div>'
   +'<div class="r9-f"><span class="r9-leg">Days</span><div class="r9-days" role="group" aria-label="Days">'+days+'</div></div>'
   +'<div class="r9-two"><label class="r9-f"><span class="r9-leg">Time</span><input type="time" id="ritat" value="'+esc(P.at)+'"></label>'
@@ -143619,12 +143765,16 @@ function rit9PopHtml(st){
   +'<label class="r9-f"><span class="r9-leg">Where</span><input type="text" id="ritwhere" maxlength="'+RIT_PLAN_MAX+'" placeholder="In bed, the car, the studio" value="'+esc(P.where)+'"'+(aff?' disabled':'')+'></label>'
   +'<div class="r9-pa"><button type="button" class="r9-ghost" data-act="r9-shut">Cancel</button>'
   +'<button type="button" class="r9-add" data-act="r9-add">'+ritIc(P.edit?'check':'plus')+'<span>'+(P.edit?'Save':'Add to my week')+'</span></button></div></div></div>';}
+function rit9Listens(P){return P.kind!=='aff'&&String(P.nm||'').trim().toLowerCase()===ritPr('listen').nm.toLowerCase();}
 function rit9PopPaint(){
  var h=document.getElementById('rit9pop');
  if(!RIT9.pop){if(h)h.remove(); return;}
  if(!h){h=document.createElement('div'); h.id='rit9pop'; document.body.appendChild(h);
   h.addEventListener('click',rit9PopClick);}
- h.innerHTML=rit9PopHtml(ritRead());}
+ h.innerHTML=rit9PopHtml(ritRead());
+ /* a name typed or picked opens or shuts the Journey field */
+ var n=document.getElementById('ritname');
+ if(n)n.addEventListener('change',function(){rit9PopRead(); if(!!document.getElementById('ritjr')!==rit9Listens(RIT9.pop))rit9PopPaint();});}
 function rit9PopClick(ev){
  var b=ev.target.closest&&ev.target.closest('[data-act]'); if(!b)return;
  var a=b.getAttribute('data-act'), id=b.getAttribute('data-id'), P=RIT9.pop; if(!P)return;
@@ -143673,7 +143823,7 @@ function rit9Add(){
  if(P.edit)return rit9SaveEdit(P,p,on,tm);
  var S=ritWhenSpan(W,today), seat=st.r.unread?'':st.c.band;
  var ok=ritStartPlan({steps:[p.k], band:seat, track:p.track, tags:seat?[seat]:null, at:W.at||null, tm:tm||null,
-  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true, rel:P.rel},
+  where:String(P.where||'').trim(), on:on, days:S.days, fromDay:S.from, join:true, rel:P.rel, jr:p.k==='listen'?P.jr:''},
   'Added. '+p.nm+', '+ritWhenSay(W,S.from,today)+'.');
  if(ok)RIT9.pick='k:'+p.k;
  return ok;}
@@ -143688,12 +143838,13 @@ function rit9EditOpen(id){
  var p=ritPlans().filter(function(x){return x.id===id;})[0]; if(!p)return;
  var pr=ritPr(p.steps[0])||{};
  rit9PopOpen({edit:id, kind:rit9KindOfStep(p.steps[0]), nm:pr.nm||'', on:p.on?p.on.slice():[0,1,2,3,4,5,6],
-  at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||''});}
+  at:p.at||'', tm:p.tm?String(p.tm):'', where:p.where||'', jr:p.jr||''});}
 function rit9SaveEdit(P,pr,on,tm){
  var id=P.edit, today=ritToday0(), steps=[pr.k];
  return ritWrite(function(plans){
   var p=plans.filter(function(x){return x.id===id;})[0]; if(!p)throw new Error('gone');
   var e=ritEntryFor(p,today);
+  if(pr.k==='listen'&&P.jr)p.jr=P.jr; else delete p.jr;
   p.steps=steps; p.on=on; p.at=P.at||null; p.tm=tm||null; p.where=String(P.where||'').trim();
   if(e&&!ritIsDone(e.x)){e.x.steps=steps; e.x.min=ritMin(steps); e.x.where=p.where;}
   return plans;},'Saved. '+pr.nm+'.');}
@@ -143760,6 +143911,7 @@ function rit9Click(ev){
   case 'r9-bank': {var bx=(RIT.sug||[])[+id]; if(bx)ritBankOpen({t:'sug', x:bx}); return;}
   case 'r9-open': rit9Open(); return;
   case 'r9-refine': rqRitual(); return;
+  case 'r9-jr': medFromRitual(id); return;
   case 'r9-sugadd': {var sx=(RIT.sug||[])[+id]; if(!sx)return;
    if(ritBankAdd(sx,ritWhen0()))RIT9.pick='k:'+sx.k; ritRender(); return;}
   case 'r9-chal': {if(b.getAttribute('aria-pressed')==='true'){RIT9.pick=id; ritRender(); return;}
@@ -143987,7 +144139,7 @@ function rit9Css(){
   '.rit-from{margin:-6px 0 0;font-size:13px;color:var(--tw-dim,#6F675F)}',
   '.r9-f{display:flex;flex-direction:column;gap:6px;min-width:0}',
   '.r9-f>.r9-leg{margin:0;color:var(--tw-dim,#6F675F)}',
-  '.r9-f input{height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--tw-line-d3cfca,#D3CFCA);border-radius:10px;background:var(--tw-raise,#fff);color:var(--tw-ink,#1B1714);font:inherit;font-size:14px;width:100%}',
+  '.r9-f input,.r9-f select{height:44px;box-sizing:border-box;padding:0 12px;border:1px solid var(--tw-line-d3cfca,#D3CFCA);border-radius:10px;background:var(--tw-raise,#fff);color:var(--tw-ink,#1B1714);font:inherit;font-size:14px;width:100%}',
   '.r9-nmr{display:flex;gap:8px;align-items:center}',
   '.r9-nmr .aff-door{flex:0 0 auto;min-height:44px}',
   '.r9-f input:disabled{background:var(--tw-plate-f4f2f0,#F4F2F0);color:var(--tw-dim,#6F675F)}',
@@ -182519,5 +182671,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014618478"></div>
+<div id="eof" hidden data-len="014629476"></div>
 </body></html>
