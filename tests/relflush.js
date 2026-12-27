@@ -25,8 +25,8 @@
      a Quick Release, through qrSettleRun, the writer the Quick journey commits
        through (relCoolDown refuses a quick run), does the same;
      a save the browser refused leaves the plate as it was;
-     and after a reload the record still holds what was released and the plate,
-       reseeded as it always is (impSeedPicks), does not offer it again.
+     and after a release, in the same visit and after a reload, the plate is
+       not refilled (impSeedPicks).
    ============================================================ */
 const {chromium}=require('playwright');
 const path=require('path');
@@ -125,18 +125,17 @@ const booted=async p=>{try{await p.waitForFunction(
      once more: those are the addresses a plate that forgot the release would put straight back */
   const reopen=async()=>{await pg.reload({waitUntil:'load'}); await booted(pg);
    await pg.evaluate(()=>{if(typeof obClose==='function')obClose(); setTab(TAB.IMPRINTS);}); await pg.waitForTimeout(900); return plate();};
-  /* the two picks step 6 left are kept over a reload now (impPickSync, 25 December), so they are taken off as a
-     finished run takes them off, and the page seeds its three */
+  /* CHANGED 27 December: after a release the plate is empty, or holds what is left of the person's own
+     picks. It is never refilled with three of the engine's choosing (found walking the live site) */
   await pg.evaluate(()=>{relPick(Object.keys(IMP_PICK).map(Number));}); await walk(); await back();
-  const seed=await reopen();
-  const ran=seed.cards.slice();
+  /* a visit that has not offered anything yet, the case the walk met straight after its first release */
+  await pg.evaluate(()=>{STV.impSeedFor=null;});
+  const same=await back();
+  ok(same.cards.length===0&&same.picks.length===0,T+'AFTER A RELEASE: nothing the person did not choose is put on the plate: '+JSON.stringify(same));
   const before=await pg.evaluate(()=>(CURP.meter.unique||[]).length);
-  await pg.evaluate(ids=>{relPick(ids);},ran);
-  await walk();
-  const after=await pg.evaluate(()=>(CURP.meter.unique||[]).length);
   const p7=await reopen(), kept=await pg.evaluate(()=>(CURP.meter.unique||[]).length);
-  ok(ran.length===3&&after>before&&kept===after,T+'RELOAD: the record still holds what was released: '+JSON.stringify([ran,before,after,kept]));
-  ok(p7.cards.length===3&&p7.cards.every(c=>ran.indexOf(c)<0)&&p7.picks.every(c=>ran.indexOf(c)<0),T+'RELOAD: the reseeded plate holds none of the addresses that ran, and still offers three open ones: '+JSON.stringify([p7,ran]));
+  ok(before>0&&kept===before,T+'RELOAD: the record still holds what was released: '+JSON.stringify([before,kept]));
+  ok(p7.cards.length===0&&p7.picks.length===0&&p7.runOff,T+'RELOAD: the plate is still empty and Release is off: '+JSON.stringify(p7));
   }catch(e){FAIL++;console.log('  FAIL '+T+'threw '+e.message);}
   await pg.close();
  }

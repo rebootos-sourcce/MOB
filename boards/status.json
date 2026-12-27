@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "alpha": "2027-01-04",
   "you": [
     {"n": "Switch payments to live", "why": "Payments still run in test mode. The steps are written out for you", "p0": true},
@@ -98,6 +98,17 @@
       {"n": "A typed command is never kept as story", "s": "done", "p": "b304e4dad, live 25 December"},
       {"n": "CQ checks its own conduct against the 21 laws", "s": "done", "p": "2c3bf740b, live."},
       {"n": "CQ waits through your pause", "s": "done", "p": "e9d54c995, live. talkjudge 327 passed, 0 failed, 25 December"}
+    ]},
+    {"name": "Threads to the root, and the quest they make", "about": "A thread is kept, followed down, linked and trimmed. Threads that belong together become one quest", "status": "building", "next": "The store and the card are built side by side, then SeaQ is joined to both", "who": "team", "alpha": true, "since": "2026-12-27", "items": [
+      {"n": "A thread keeps every piece, down to the root", "s": "doing"},
+      {"n": "Two threads join only when you agree", "s": "doing"},
+      {"n": "Letting go trims the thread, piece by piece", "s": "doing"},
+      {"n": "SeaQ follows a thread through the whole talk", "s": "doing"},
+      {"n": "SeaQ turns your threads into a quest card", "s": "doing", "p": "Patterns to let go, a reframe for each, and a few rituals"},
+      {"n": "Your name's meaning on the Summary", "s": "doing", "p": "One short paragraph for each part. Saved, waits for publishing"},
+      {"n": "SeaQ sees your name and birth signs", "s": "doing", "p": "Your yes, 27 December. The Privacy page says so. Waits for publishing"},
+      {"n": "SeaQ learns your body and entitlement rules", "s": "doing", "p": "Written from today's talk. You read them before they go live"},
+      {"n": "Body points move to their true places", "s": "doing", "p": "24 of 108 were wrong. Being fixed now"}
     ]},
     {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Your notes are true, two people never mix", "s": "done", "p": "d90480ff9, live. personbrief test green 25 December"},
@@ -513,7 +524,6 @@
     {"name": "Promised for after the alpha opens", "about": "Things you asked for that wait until the alpha is open", "status": "held", "next": "Pick the first three once the alpha is open", "who": "team", "items": [
       {"n": "Names a pattern as a question", "s": "open", "p": "The finder is built, nothing calls it"},
       {"n": "The bank of deep questions", "s": "open", "p": "On a side copy, never joined"},
-      {"n": "Threads that go down to the root", "s": "open"},
       {"n": "Sore spot named in talk opens on the body", "s": "open", "p": "On a side copy, with tests"},
       {"n": "CQ starts a ritual and sets the avatar", "s": "open"},
       {"n": "The left panel lights up while you talk", "s": "open"},

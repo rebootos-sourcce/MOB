@@ -64,7 +64,22 @@ g('1b · every table keyed by law agrees with SI');
    new RegExp('do you '+String(q.law).toLowerCase()+'\\b').test(q.q.toLowerCase()));
   ok(verbIsName.length===0,
    'no question uses the law name as its verb, '+verbIsName.length+' do'
-   +(verbIsName[0]?': '+JSON.stringify(verbIsName[0].q):''));}
+   +(verbIsName[0]?': '+JSON.stringify(verbIsName[0].q):''));
+  /* 27 December: each question is one short spoken scene with somebody in it,
+     never a stem in a frame, and never a quiz line over again */
+  const words=q=>q.q.split(/\s+/).length;
+  const shape=qs.filter(q=>!(words(q)<=20&&/^When .*\byou.*, how (often|many)[^.?!]*\?$/.test(q.q)));
+  ok(shape.length===0,'every question is one sentence of twenty words or fewer that ends on how often: '+JSON.stringify(shape.map(q=>q.q)));
+  const habit=qs.filter(q=>(q.side==='neutral')!==/without (thinking|trying)\?$/.test(q.q));
+  ok(habit.length===0,'the ordinary day, and only it, asks what is done without deciding to: '+JSON.stringify(habit.map(q=>q.q)));
+  ok(new Set(qs.map(q=>q.q)).size===qs.length,'no question is asked twice');
+  const quiz=[];E.QZ_ITEMS.forEach(it=>Object.values(it.lines).forEach(l=>quiz.push(l[0],l[1])));
+  ok(quiz.length>0&&!qs.some(q=>quiz.indexOf(q.q)>=0),'none repeats a quiz line word for word');
+  ok(!qs.some(q=>/most people|doctor/i.test(q.q)),'and none says most people');
+  /* nobody has to have one of these to answer, and nobody who lost one is
+     asked about them */
+  const own=qs.filter(q=>/\b(son|daughter|child|children|kids?|pet|dog|cat|partner|car|driving|parking|dad|mom|mother|father|parents?|grandpa|grandma|brother|sister|aunt|roommate|husband|wife)\b/i.test(q.q));
+  ok(own.length===0,'no question assumes a child, a pet, a partner, a car or a living parent: '+JSON.stringify(own.map(q=>q.q)));}
 }
 
 g('1 · data integrity');

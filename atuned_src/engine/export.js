@@ -354,6 +354,8 @@ if(typeof module!=='undefined'&&module.exports){
                      a page could test them. */
                   masterNumber:masterNumber, chineseElement:chineseElement,
                   hdOf:hdOf, geneKey:geneKey,
+  /* the root energy of a name */NAME_ENERGY:NAME_ENERGY, NAME_PLACE:NAME_PLACE, NAME_ROOTS:NAME_ROOTS,
+  nameKey:nameKey, nameHit:nameHit, nameRoot:nameRoot, nameRoots:nameRoots, wholePerson:wholePerson, SRC_BRIEF_WHOLE:SRC_BRIEF_WHOLE, srcBriefWhole:srcBriefWhole,
   /* numerology */numerology:numerology, numerologyOf:numerologyOf,
                   numReduce:numReduce, numIsVowel:numIsVowel, numSum:numSum,
                   numAcross:numAcross, numParts:numParts, numSays:numSays,

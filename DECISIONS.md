@@ -10,6 +10,36 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## A name's root energy goes on the Summary (27 December)
+
+His words, typed: "We need to do something about that name system. For capturing
+a person's root energetics and adding that to their summary." On the page that
+reads like a newspaper: "Okay, that's where that information should go." And:
+"we need rules to get the root name energetics", "it doesn't need to be long;
+just needs to be, you know, maybe a paragraph. On each part of their name."
+
+It overrides "No etymology table". The rules are at the head of
+`engine/data/nameroots.js`: a name is read in parts, its root is the old word it
+came from, a family name built on another name is a child of it, and the root
+picks one energy that is written once, never per name. A name the table does not
+hold prints nothing and is never guessed. Nothing leaves the device.
+
+Team's picks, open to his correction: which root leads where a name has two, the
+energy each root is given, and the sentence for each place in the name. Not
+built: a person typing what their own name means. The rule for it is in
+`nameRoots` (theirs beats the table) and no field writes it yet.
+`tests/nameroot.js` holds the rules.
+
+## A spoken quiz finisher lands on Summary. Ruled 25 December.
+
+His words: "Get your complete summary, and see what's running you." That is
+the line at the end of the spoken questions, and the first sign in after it
+lands on Summary, which is where the line says it goes (`loginDashOverride`,
+ui/login.js). It is newer than "Every first arrival lands on Story" (22
+December) and wins for a spoken quiz finisher. OVERRIDDEN, in that one case
+only: everyone else still lands on Story, and the first tutorial card waits
+there until they reach it. `tests/quizjoin.js` holds it.
+
 ## The quiz: an archetype a person chose locks in, in her circle (26 December)
 
 His words, typed: "When the user um, answers one of their Jungian archetypes, could we do an animation showing what they've selected in the CQ window? Pretty similar to what we do with the badges now. ... It's almost like a Pavlovian reward. Like, hey, you selected the warrior. Great. Here's your little Pavlovian thing. We're gonna lock that in, right? And you get to the next screen. Right? And ultimately, we want to kind of like over time we want to refine that, right?"
@@ -1806,7 +1836,8 @@ the two routes to Expression are both kept because digit summing preserves
 value mod nine, so only the master rule can separate them. When it does, the
 parts are the reading.
 
-No etymology table. A root meaning for an arbitrary name cannot be looked up on
+OVERRIDDEN, 27 December, by "A name's root energy goes on the Summary": No
+etymology table. A root meaning for an arbitrary name cannot be looked up on
 a device that makes no outbound request, and inventing one is the kind of claim
 this instrument does not make. What a name part carries is computed, not
 remembered.
@@ -6501,3 +6532,7 @@ Built on branches, not live. The owner reads the plain rules file before anythin
 - One yes to "Do you want to create a protocol that's added to your bank?" saves the let-go line and its opposite as one release and reframe protocol on the practice record. A no saves nothing. The same pair is never saved twice. Team's pick of store.
 - The picture note (pieces with level 1 to 5 and parent) is held for one talk, never shown or saved. Levels 1 to 3 must be their own words.
 - From a talk, SeaQ is not told a saboteur, complex or hyper complex. A few sentences cannot support that reading. She gets the ones already on their map, through the notes.
+
+## The release speed: what reads 1 is the old 0.8 (27 December)
+
+His words: "set the release speed to, like, 0.8 and treat that point 0.8 as our 1... slowing down the release and the reframe just a bit... So it may add a bit more time, but that's okay." Release and reframe both run at 0.8 of the old pace when the control reads 1; 1.25 is the old 1. The control still reads 1 as normal. Nothing runs under half speed, and a morning keeps its own pace. `REL_BASE` and `relReal` in `ui/release.js`. A hundred patterns now read 12.5 minutes.

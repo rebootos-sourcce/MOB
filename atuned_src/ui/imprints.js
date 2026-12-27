@@ -405,6 +405,11 @@ function impSeedPicks(){
  if(typeof stFound==='function'){var fd=stFound(); if(fd.length&&(fd!==STV.lastFound||STV.lastOpen===true))return;}
  STV.impSeedFor=CURP;
  if(Object.keys(IMP_PICK).some(function(k){return IMP_PICK[k];}))return;
+ /* ONCE THEY HAVE RELEASED, NOTHING IS PUT THERE FOR THEM, 27 December. Found walking the live site: a
+    person released their boss story, came back, and Release listed Entitlement, Denial Of Light and Doubt Of
+    God. The seed was refilling the plate the run had just emptied. What is left there now is what they chose
+    and did not run, or what their own words name (mjFeed). A worked example still shows its three */
+ if(!showOnly(CURP)&&CURP.meter&&(CURP.meter.unique||[]).length)return;
  if(typeof relQueueOf!=='function')return;
  relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});
  STV.seedKey=mjPickKey();}
@@ -481,7 +486,12 @@ function impRender(){
     disagree. Set here and not in a separate reader so one render is the one
     writer, same discipline as stVaultCount is its own. */
  var bn=document.getElementById('stbn');
- if(bn){var heldAll=live.filter(function(n){return n.sq>=4;}).length; bn.textContent=heldAll?String(heldAll):'–';}
+ /* IT IS WHAT THE ROW OPENS, COUNTED, 27 December. The row counted addresses (8 after one story) while a
+    press on it lands on the sentence view, which drew 4 buttons. A person counts the buttons, so the
+    figure is the buttons: impStoryPlan's picks, the same list the story view below draws */
+ var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), plan=impStoryPlan(ents);
+ if(bn){var nb=plan.reduce(function(a,g){return a+g.pick.length;},0);
+  bn.textContent=nb?String(nb):'–';}
  /* THE PANEL WAS COUNTING THE CURE AS THE DISEASE.
 
     `impLive` returns everything at or above the line on EITHER side: sq is
@@ -594,15 +604,20 @@ function impRender(){
      sentence name a hub (storySay), and the patterns the committed entry landed there (storyPlace) are the ones it
      links to. Nothing is composed but the frame of the line; the pattern is the real name. A line is a pill: a press
      picks it for the release like any other. */
-  var ents=((CURP&&CURP.story&&CURP.story.entries)||[]), nG=0;
+  var nG=0;
   if(!ents.length) h+='<div class="ip-none">Nothing yet.</div>';
   /* WHAT A RELEASE ALREADY SPOKE TO SAYS SO, 25 December, from the walk after a
      first release: the page read the same before and after it. A line whose
      pattern has a receipt newer than its sentence is a ring with a tick. */
-  var plan=impStoryPlan(ents), tn=0, rcs=CURP&&!showOnly()?rcptOf(CURP.id,false):[];
+  var tn=0, rcs=CURP&&!showOnly()?rcptOf(CURP.id,false):[];
   var relOf=function(n,t){return rcs.some(function(r){return Date.parse(r.t)>=Date.parse(t)&&(r.addr||[]).indexOf(n.i)>=0;});};
+  /* AN OLDER STORY SAYS ITS DAY, 27 December. The page is headed Today, and the next morning yesterday's
+     story stood under that heading with nothing to say it was yesterday's */
+  var said='Today';
   plan.forEach(function(g){
    nG++;
+   var day=j3When(g.t)||said;
+   if(day!==said){said=day; h+='<p class="j3-day ip-day">'+esc(day)+'</p>';}
    h+='<p class="ip-sh" data-say="reading">'+impSayHtml(g.row)+'</p><div class="ip-cloud">';
    g.pick.forEach(function(n){
     var on=!!IMP_PICK[n.i], pn=impPlain(n.k), rel=relOf(n,g.t);

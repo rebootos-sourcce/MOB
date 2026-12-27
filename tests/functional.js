@@ -662,10 +662,11 @@ try{
    b.click(); await fr(); o.ov[k]={was:was,now:now,back:b.getAttribute('aria-pressed'),kept:kept,d:d};}
   o.keptAfter=STORE.get('chov');
   /* THE PICK IS THE PROFILE'S. James picks Adult; somebody who never picked
-     opens on Child; James comes back on Adult. */
+     opens on the mask carrying the most on their reading (26 December, ui/character.js chLast; Child only where
+     nothing is read); James comes back on Adult. */
   host.querySelector('[data-chmask="Adult"]').click(); await fr();
   loadP(PERSON('Derek')); render(); await fr();
-  o.derek={kept:(CURP.ui&&CURP.ui.chmask)||null,on:on()};
+  o.derek={kept:(CURP.ui&&CURP.ui.chmask)||null,on:on(),lead:maskLead(compute())||MASKS_READ[0].nm};
   loadP(PERSON('James')); render(); await fr();
   o.jamesBack=on();
   /* RUNS UNDER LEFT THE RAIL'S CARD, 18 November. It was a row in a saboteur's
@@ -698,7 +699,7 @@ try{
   'and each press is kept under chov, '+[ms.ov.cloud.kept,ms.ov.torus.kept,ms.ov.heat.kept,ms.keptAfter].join(' | '));
  ok(ms.ov.cloud.d>2000&&ms.ov.torus.d>2000&&ms.ov.heat.d>2000,
   'and each reaches the drawing, pixels changed: cloud '+ms.ov.cloud.d+', torus '+ms.ov.torus.d+', heat '+ms.ov.heat.d);
- ok(!ms.derek.kept&&ms.derek.on==='Child'&&ms.jamesBack==='Adult',
+ ok(!ms.derek.kept&&ms.derek.on===ms.derek.lead&&ms.derek.on!=='Adult'&&ms.jamesBack==='Adult',
   '5dcb45d: the pick is the profile\'s own, Derek who never picked opens on '+ms.derek.on+' after James picked Adult, James comes back on '+ms.jamesBack);
  ok(ms.ru.gone,
   'a saboteur\'s card in the rail carries no Runs under and no Made of, and lists its addresses as rows, '+JSON.stringify({sab:ms.ru.sab}));
@@ -2112,12 +2113,16 @@ try{const cdp=await touchCtx.newCDPSession(touchPg);
   await touchPg.waitForTimeout(300);
   return touchPg.evaluate(()=>{const t=document.getElementById('tip'),d=document.getElementById('rdrill');
    return {tip:!!(t&&t.classList.contains('on')),drill:d.style.display!=='none'&&(d.textContent||'').trim().length>0};});};
- /* the DQ row left the dock on 1 December, so the bar held is Flow's */
- for(const sel of ['#fdock .kb[data-q=cq]','#fdock .kb[data-q=flow]','#accbtn']){
+ /* the DQ row left the dock on 1 December, so the bar held is Flow's.
+    NAMED CHANGE, 27 December: a phone draws no dial since 26 December, so the two readings are held on the slim
+    rows that replaced them, by the same finger, at the narrowest width that draws them */
+ await touchPg.setViewportSize({width:901,height:1000}); await touchPg.evaluate(()=>render()); await touchPg.waitForTimeout(400);
+ for(const sel of ['#frows .fr-r[data-q=cq]','#frows .fr-fl button[data-q=flow]','#accbtn']){
   const tap=await hold(sel,60), held=await hold(sel,1650);
   ok(tap.drill&&!tap.tip,sel+': a tap opens the reading and no definition, '+JSON.stringify(tap));
   ok(held.tip&&!held.drill,sel+': a hold of 1.5s opens the definition, keeps it, and opens nothing else, '+JSON.stringify(held));}
  await touchPg.evaluate(()=>{rdClose();TIP.hide();});
+ await touchPg.setViewportSize({width:390,height:844}); await touchPg.evaluate(()=>render()); await touchPg.waitForTimeout(400);
 
  /* the bar on a phone: collapsed to one tab, the loader, search (help's old
     place, KC; help itself is on the profile page) and the person
@@ -3264,8 +3269,8 @@ try{const nav=await page.evaluate(async()=>{
   out.searched={tab:S.tab===TAB.KNOW, q:(typeof KBX!=='undefined'&&KBX.sel===kbxFind('shame'))?'shame':KBX.sel, closed:!document.getElementById('srch').classList.contains('open')};
   setTab(TAB.FIELD); await wait();
   return out;});
- ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17,"ACHIEVE":18,"QUICK":19}',
-  /* 19, Quick, appended 20 December on his words, engine/core.js TAB; every integer before it is unmoved */
+ ok(nav.tab==='{"STORY":0,"SUMMARY":1,"FIELD":2,"ENERGY":3,"ANALYTICS":4,"INTAKE":5,"KNOW":6,"GAMES":7,"COMPASS":8,"SETTINGS":9,"RITUAL":10,"MASKS":11,"PRACTITIONER":12,"QUESTIONS":13,"ACCOUNT":14,"IMPRINTS":15,"ENERGETICS":16,"REFLECT":17,"ACHIEVE":18,"QUICK":19,"JOURNEY":20}',
+  /* 19, Quick, appended 20 December on his words, engine/core.js TAB; every integer before it is unmoved. 20, Meditative journeys, appended 26 December */
   'every identity integer holds its value, '+nav.tab);
  ok(JSON.stringify(nav.loopKeys)==='["discover","play","flow","embody"]'&&JSON.stringify(nav.shownKeys)===JSON.stringify(nav.loopKeys),
   'the first tier is discover, play, flow, embody, in his order, and with practitioner mode off those four are all the bar shows, '+JSON.stringify(nav.shownKeys));
@@ -3292,8 +3297,8 @@ try{const nav=await page.evaluate(async()=>{
     want the avatar left of the field, but I want it to start on the field"
     (engine/core.js, TABDEF). That Play still lands on the Field is held just
     below, in nav.first. */
- ok(nav.play==='Avatar,Field,Body,Compass / Avatar,Field,Body,Compass',
-  '22 December: Play reads Avatar, Field, Body, Compass, Energetics hidden since 21 December, in the engine and the bar alike, '+nav.play);
+ ok(nav.play==='Avatar,Field,Body,Compass,Meditative journeys / Avatar,Field,Body,Compass,Meditative journeys',
+  '22 December: Play reads Avatar, Field, Body, Compass, then Meditative journeys (26 December), Energetics hidden since 21 December, in the engine and the bar alike, '+nav.play);
  /* and Achievements last, 6 December (Compass and Achievements ca-20):
     every mark on it is a thing that happened, so it closes the section */
  ok(nav.embody==='Knowledge base,Summary,Intake,Analytics,Achievements / Knowledge base,Summary,Intake,Analytics,Achievements',
@@ -6604,8 +6609,12 @@ try{
   'and the bar prints no figure at all, only its two words and dashes, got '+JSON.stringify(dial.blank.text));
  ok(dial.blank.fill===false,'and lays no colour');
  ok(dial.blank.mid===true,'and keeps its track, so the bar is still a bar');
- ok(dial.blank.h>0,'and keeps its height, which the Field\'s layout is measured '
-  +'against, got '+dial.blank.h);
+ /* NAMED CHANGE, 27 December: the dial is drawn at no width now; its height is held on the two slim rows that
+    stand in its place above 900 */
+ await pd.setViewportSize({width:901,height:1000});
+ const prow=await pd.evaluate(async()=>{loadP(0);setTab(TAB.FIELD);render(); await new Promise(r=>setTimeout(r,260));
+  return [...document.querySelectorAll('#frows .fr-r[data-q=lean]')].map(e=>({h:Math.round(e.getBoundingClientRect().height),v:e.querySelector('.fr-v').textContent,t:e.querySelector('.fr-b').getBoundingClientRect().width}));});
+ ok(prow.length===2&&prow.every(x=>x.h>=44&&x.v==='\u2013'&&x.t>0),'and keeps its height, its dash and its track on both rows, '+JSON.stringify(prow));
  ok(/[Nn]othing read yet/.test(dial.blank.title),
   'and says so where a person can ask, got '+JSON.stringify(dial.blank.title));
  ok(/[Nn]othing read yet/.test(dial.blank.pol),
@@ -7747,8 +7756,6 @@ try{
  ok(dock.inLeft&&!dock.inStage&&dock.keylo,'the readings sit at the head of the left rail and none of them along the stage\'s foot');
  ok(JSON.stringify(dock.bar.names)==='["Flow"]',
   '1 December: Flow is the one amount left as a bar, the DQ row is gone, '+JSON.stringify(dock.bar.names));
- ok(JSON.stringify(dock.bar.orbNames)==='["Vitality","Awareness","Will","Radiance"]'&&dock.bar.orbOneRow&&dock.bar.orbTap,
-  '1 December: the four are buttons 2 by 2, in reading order, each at the 44px floor, '+JSON.stringify(dock.bar.orbNames));
  ok(dock.bar.orbFills.every(Boolean)&&dock.bar.orbColours.every(Boolean),
   'OG, OT: each ring is filled to its own figure in its element\'s colour, radiance in light, '+JSON.stringify([dock.bar.orbFills,dock.bar.orbColours]));
  ok(dock.bar.orbEdges&&dock.bar.orbEdges.every(x=>Math.abs(x)<1),
@@ -7758,19 +7765,32 @@ try{
     never enters this list; see tests/railmenu.js RM1/RM4 for that check. */
  ok(JSON.stringify(dock.bar.pairNames)==='[["CQ","Shadow"],["Positive","Negative"],["Masculine","Feminine"]]', /* the right end is the line's own complement and never DQ, so it stopped wearing DQ's letters (ui/ui.js, 'rail:shadow') */
   '30 October: three pairs, and the coherence pair reads CQ at one end and Shadow at the other, '+JSON.stringify(dock.bar.pairNames));
- ok(dock.bar.stacked&&dock.bar.oneColumn,'r1: every bar stacked one on top of the next, in one column of one width, '+JSON.stringify({stacked:dock.bar.stacked,oneColumn:dock.bar.oneColumn}));
  ok(dock.bar.tall>=44,'r1: every row at the 44px floor, '+JSON.stringify(dock.bar.heights));
  ok(dock.bar.fills.every(Boolean),'OG, r1: every amount is filled to its own figure, and Flow is its cells, '+JSON.stringify(dock.bar.fills));
  ok(dock.bar.colours.every(Boolean),'OT, r1: flow\'s mark in the ink, '+JSON.stringify(dock.bar.colours));
  ok(dock.bar.inside&&dock.bar.twice===0,'r1: the name and the number sit on one line above the track, never inside a fill and never drawn twice, '+JSON.stringify({inside:dock.bar.inside,twice:dock.bar.twice}));
  ok(dock.bar.pairInside,'r1: in every pair both poles\' marks and words sit on the row\'s line, each at its own end, with one figure between them');
- ok(!dock.bar.wire&&dock.bar.gutter!==null&&dock.bar.gutter<=1,'RB, RZ: the unnamed wire beside the bars is gone and its gutter with it, '+JSON.stringify({wire:dock.bar.wire,gutter:dock.bar.gutter}));
  ok(!dock.sq&&dock.sqElsewhere,'SQ is off the dock and only off the dock: the bar\'s Addresses circle still says SQ');
  ok(dock.acc.inStage&&!dock.acc.inLeft&&dock.acc.lowerLeft,
   'LR: accuracy lies on the stage in its lower left and not in the rail, '+JSON.stringify(dock.acc));
  ok(dock.acc.level<1&&dock.acc.mirror<1,
   'LR: accuracy\'s circle is level with the lowest zoom circle and as far in from the left as zoom is from the right, '+JSON.stringify(dock.acc));
  ok(dock.acc.overlay,'LR: and it is in OVERLAY, so the wheel measures its radius against it');
+
+ /* NAMED CHANGE, 27 December. The dials above are built and read by the page but drawn at no width (26 December on
+    a phone, the slim rows above 900 since 19 December), so what is measured in pixels is measured on the rows. */
+ const rowsAt=async fn=>{await fp.setViewportSize({width:901,height:1000}); await fp.evaluate(()=>render()); await fp.waitForTimeout(300);
+  const out=await fp.evaluate(fn); await fp.setViewportSize({width:900,height:1000}); await fp.evaluate(()=>render()); await fp.waitForTimeout(300); return out;};
+ const slim=()=>rowsAt(()=>{const f=document.getElementById('frows'), rr=[...f.querySelectorAll('.fr-r')].map(e=>{const r=e.getBoundingClientRect(),n=e.querySelector('.fr-n').getBoundingClientRect();
+   return {nm:e.querySelector('.fr-n').textContent,v:e.querySelector('.fr-v').textContent,w:parseFloat(e.style.getPropertyValue('--w'))||0,h:r.height,l:Math.round(r.left),wd:Math.round(r.width),nt:n.top,nb:n.bottom};});
+  return {rr,gutter:rr.length?Math.round(rr[0].l-f.getBoundingClientRect().left):null,wire:!!f.querySelector('.rw-bus,.rw-rad'),
+   sw:[...f.querySelectorAll('.fr-sw')].map(e=>Math.round(e.getBoundingClientRect().height)),wave:f.querySelectorAll('path.wv,.rb-wave').length};});
+ const sl=await slim(), four=sl.rr.filter(x=>/^(Vitality|Awareness|Will|Radiance)$/.test(x.nm)).slice(0,4);
+ ok(four.map(x=>x.nm).join()==='Vitality,Awareness,Will,Radiance'&&four.every(x=>x.h>=44&&x.wd>=44),
+  '1 December: the four are buttons, in reading order, each at the 44px floor, '+JSON.stringify(four.map(x=>[x.nm,x.h,x.wd])));
+ ok(sl.rr.length===17&&sl.rr.every((r,i)=>!i||r.nt>=sl.rr[i-1].nb)&&new Set(sl.rr.map(r=>r.l)).size===1&&new Set(sl.rr.map(r=>r.wd)).size===1,
+  'r1: every row stacked one on top of the next, in one column of one width, '+sl.rr.length);
+ ok(!sl.wire&&sl.gutter!==null&&sl.gutter<=1,'RB, RZ: the unnamed wire beside the rows is gone and its gutter with it, '+JSON.stringify({wire:sl.wire,gutter:sl.gutter}));
 
  /* THE CIRCLES MOVE INTO A CHANGED VALUE rather than snapping, EZ: "I want to
     be able to see the animations on these." Sampled a frame after a load that
@@ -7840,12 +7860,24 @@ try{
   await new Promise(r=>setTimeout(r,ENTER_SPAN+120));
   const end=parseFloat(bar().style.width);
   return {shown,laid,swept,seen:seen.length,was,goal2,mid2,end,cqWas,cqFrom,cqTo,cqWant:compute().CQ};});
- ok(mo.shown,'the vitality row is on screen, so the sweep below is measurable at all');
- ok(mo.shown&&mo.laid&&Math.abs(mo.goal2-mo.was)>1,
-  'a changed vitality is laid out as a sweep and not a snap: from '+mo.was.toFixed(1)+' toward '+mo.goal2.toFixed(1)
-  +(mo.swept?', seen part way at '+mo.mid2.toFixed(1):', and the paint between the two went by in under a frame'));
- ok(Math.abs(mo.cqFrom-mo.cqWas)<0.5&&Math.abs(mo.cqTo-mo.cqWant)<0.05&&Math.abs(mo.cqTo-mo.cqWas)>1,
-  'RB: the CQ pole sweeps too, leaving from '+mo.cqFrom.toFixed(1)+' for '+mo.cqTo.toFixed(1));
+ /* NAMED CHANGE, 27 December: the dials are drawn nowhere, so the sweep is held on the rows, which move through
+    figMove (ui/component.js, fieldRows). Read in the same task as the render, so it cannot be late: a sweep still
+    shows the old figure there and a snap already shows the new one. */
+ const moRows=await rowsAt(async()=>{
+  /* rest is watched and not timed: the tween steps by frames, which a loaded machine hands out slowly */
+  const rest=async()=>{let was='', same=0; for(let i=0;i<300&&same<6;i++){await new Promise(r=>setTimeout(r,100));
+    const now=[...document.querySelectorAll('#frows .fr-r')].map(e=>e.querySelector('.fr-v').textContent+e.style.getPropertyValue('--w')).join(); same=now===was?same+1:0; was=now;}};
+  const read=()=>{const q=n=>[...document.querySelectorAll('#frows .fr-r')].find(e=>e.querySelector('.fr-n').textContent===n);
+    const cq=q('CQ'), v=q('Vitality'); return {on:!!v&&v.getClientRects().length>0,cq:parseFloat(cq.querySelector('.fr-v').textContent),v:parseFloat(v.style.getPropertyValue('--w'))};};
+  loadP(PERSON('Marcus'));render(); await rest(); const a=read(), aw=Math.round(compute().CQ);
+  loadP(PERSON('James'));render(); const from=read(); await rest(); return {a,from,b:read(),aw,bw:Math.round(compute().CQ)};});
+ ok(moRows.a.on&&moRows.b.on,'the vitality row is on screen, so what follows is measured on what a person sees');
+ ok(Math.abs(moRows.a.v-moRows.b.v)>1&&Math.abs(moRows.from.v-moRows.a.v)<1&&Math.abs(moRows.b.v-mo.goal2)<0.6,
+  'a changed vitality is laid out as a sweep and not a snap: leaves from '+moRows.from.v+' and lands on '+moRows.b.v);
+ /* on its way and not yet there: loadP renders once and render() again, so the first read can be a step along */
+ ok(moRows.a.cq===moRows.aw&&moRows.b.cq===moRows.bw&&moRows.aw!==moRows.bw&&moRows.from.cq!==moRows.b.cq
+  &&(moRows.from.cq-moRows.b.cq)*(moRows.a.cq-moRows.from.cq)>=0,
+  'RB: the CQ row sweeps too, leaving from '+moRows.from.cq+' for '+moRows.b.cq);
  ok(Math.abs(mo.end-mo.goal2)<0.05,'and lands exactly on its value, '+mo.end.toFixed(2)+' against '+mo.goal2.toFixed(2));
 
  /* ROUND OM AND OO, THE LEFT MENU RE-CUT. His words: "For coherence and
@@ -7906,7 +7938,8 @@ try{
     buttons and not rows, same as the four orbs above and DQ still no row
     of its own. */
  ok(om.rows===4&&om.hashes===0&&om.cohName==='CQ,Shadow'&&!om.dqRow,'30 October, 2 December: four rows, no hash column, coherence is CQ against Shadow and DQ is no row of its own, '+JSON.stringify([om.rows,om.hashes,om.cohName,om.dqRow]));
- ok(om.cells===7&&om.wave===0&&om.flTall>=44,'r1: Flow is seven cells, one a seat, and the wave is gone, '+JSON.stringify({cells:om.cells,wave:om.wave,tall:om.flTall}));
+ const slOm=await slim();
+ ok(om.cells===7&&slOm.sw.length===7&&slOm.wave===0&&slOm.sw.every(h=>h>=44),'r1: Flow is seven cells, one a seat, and the wave is gone, '+JSON.stringify({cells:om.cells,drawn:slOm.sw,wave:slOm.wave}));
  ok(om.healthyEnd===0&&Math.abs(om.tomEnd-(100-om.tomFlow))<0.1,
   'OM, r1: a healthy chain\'s step ends at the top, and a heavy person\'s ends at what reaches the crown, '+JSON.stringify({healthy:om.healthyEnd,tomas:om.tomEnd,flow:+om.tomFlow.toFixed(2)}));
  ok(om.dials&&!om.oldSection,'OM, RB: orientation and balance sit in the block with the readings, their old section is gone, and so is the switch between two dial designs');
@@ -8534,10 +8567,11 @@ try{
     and hides CQ and DQ behind an empty card. It lands open there. */
  const narrow=await land(390,844);
  const g=await narrow.pg.evaluate(()=>({lshut:document.body.classList.contains('lshut'),stored:STORE.get('lcol'),
-  dock:!!document.getElementById('fdock').offsetParent,
+  dock:[...document.querySelectorAll('#fdock .rb-orb,#fdock .rb2,#frows .fr-r')].filter(x=>x.getClientRects().length).length,
   bar:[...document.querySelectorAll('#fbar .fb-b')].filter(x=>x.offsetParent).length}));
  /* CHANGED 25 December: no glass bar on the Field at any width, round 14 as approved 19 December */
- ok(!g.lshut&&g.stored===null&&g.dock&&g.bar===0,'at 390 the column lands open with the readings in view, and no glass bar is drawn, '+JSON.stringify(g));
+ /* NAMED CHANGE, 27 December: and no dial or slim row either, on his word of 26 December */
+ ok(!g.lshut&&g.stored===null&&g.dock===0&&g.bar===0,'at 390 the column lands open, and no dial, slim row or glass bar is drawn, '+JSON.stringify(g));
  ok(narrow.err.length===0,'GO at 390: no errors, '+narrow.err.join(' | '));
  await narrow.cx.close();
 }catch(e){await threw(e);}

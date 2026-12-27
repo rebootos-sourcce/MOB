@@ -817,7 +817,7 @@ function relPick(nodeIds,from){
     #strun handler) must still close the SAME flag if it happens to match
     the entry still open there. */
  if(RUN.storyT&&typeof STV!=='undefined'&&RUN.storyT===STV.lastT)STV.lastOpen=false;
- RUN.pace=Math.max(0.5,Math.min(2,Math.round(22/(RUN.speed||2.2))/10));
+ RUN.pace=Math.max(0.5,Math.min(2,Math.round(220/(RUN.speed||2.2))/100));
  RUN.plan=relPlan(); RUN.queue=relReached(RUN.pick,RUN.plan);
  /* the setup carousel opens on its first group, and on stories when any of
     what was picked came from one; the toggle is the person's after that */
@@ -1023,12 +1023,19 @@ function relBeat(ms,gap){return Math.max(gap-ms,REL_GAP_S*1000);}
    and would otherwise sit through two hundred four second lines. */
 var REL_SPACE_W=15;
 /* a pace may be handed in: the Quick page asks what a line will hold at the pace the next run opens at */
-function relSpace(pace){return REL_SPACE_W*REL_WORD_S/Math.max(0.5,pace||RUN.pace);}
+/* THE SPEED A PERSON READS AS 1 IS 0.8 OF THE VOICE'S OWN, 27 December, the owner: "treat that point 0.8 as our 1 ...
+   slowing down the release and the reframe just a bit will allow a person to connect to the words and feel them a bit
+   more. So it may add a bit more time, but that's okay." RUN.pace stays the number shown; this is what is spoken and
+   counted, so the voice, the spacing and the time shown move together. 1.25 shown is the old 1. A morning was planned
+   to a number of minutes and keeps its own. Never under half, where a voice stops sounding like one. */
+var REL_BASE=0.8;
+function relReal(pace){return Math.max(0.5,(pace||RUN.pace||1)*(RUN.morn?1:REL_BASE));}
+function relSpace(pace){return REL_SPACE_W*REL_WORD_S/relReal(pace);}
 function relWords(t){return String(t||'').trim().split(/\s+/).length;}
 function relSec(st){
  if(!st)return 0;
  if(st.guided)return Math.max(3.5,relWords(st.text)*0.3);
- var per=RUN.spokeW>=20?RUN.spokeMs/RUN.spokeW/1000:REL_WORD_S/Math.max(0.5,RUN.pace);
+ var per=RUN.spokeW>=20?RUN.spokeMs/RUN.spokeW/1000:REL_WORD_S/relReal();
  var s=relWords(st.text)*per+REL_GAP_S;
  if(st.kind==='head')s+=REL_HEAD_S;
  if(st.kind==='welcome'||st.kind==='open'||st.kind==='cool')s+=REL_FRAME_S;
@@ -1064,8 +1071,8 @@ function relSecFrom(from,reviewedStep){
  for(i=c0;i<COOLING.length;i++)s+=relSec({kind:'cool',text:COOLING[i]});
  return s;}
 /* THE DIAL'S TIME, 21 December, ruled from the approved comps (release4, quick2):
-   a hundred patterns read 10:00. Every pattern holds the card for the spacing,
-   relSpace(), six seconds at pace 1 (the list spacing of 27 September), so the
+   a hundred patterns read 10:00, and 12:30 since 27 December (REL_BASE). Every pattern holds the card for the spacing,
+   relSpace(), seven and a half seconds at pace 1 (the list spacing of 27 September), so the
    time on the Welcome and on the run's dial is the patterns still to say times
    the spacing and nothing else: no head's extra seconds, no opening line, no
    rest, which has its own five minutes. relSecFrom stays the exact script
@@ -1158,7 +1165,7 @@ function relStudioLostSay(st){
 function relSay(st,onend,onfail){
  if(!relVoiceOn()||RUN.studioLost)return false;
  var style=(st.kind==='head'||st.kind==='pass')?'list':'frame', tok=RUN.tok;
- return (RUN.morn?mornVoice:speakStudio)(st.text,RUN.pace,style,onend,function(why){
+ return (RUN.morn?mornVoice:speakStudio)(st.text,relReal(),style,onend,function(why){
   if(tok!==RUN.tok)return;
   RUN.studioLost=true; if(RUN.morn)RUN.morn.why=why;
   /* said and not redrawn: the switch still says what the person chose, and a
@@ -2342,7 +2349,7 @@ function relAskVoiceCan(){
 function relAskSpeak(){
  if(!relAskVoiceCan())return false;
  var seq=++REL_LV.seq;
- return speakStudio(REL_ASK_Q,RUN.pace,'frame',function(){
+ return speakStudio(REL_ASK_Q,relReal(),'frame',function(){
   if(seq===REL_LV.seq)relAskListen();},function(){
   if(seq===REL_LV.seq&&typeof status==='function')status('The voice could not ask, so the question is on the card.');});}
 function relAskListen(){
@@ -5560,7 +5567,6 @@ function relResults(){
     (QA 20 December, rule 6: the word and the number must agree). */
  out+='<div class="rel-hero rel-node">'+(RUN.halted?'':'Congratulations! ')
   +'You released '+(t.said+t.put)+(t.said+t.put===1?' line.':' lines.')+'</div>'
-  +'<div class="rel-hope">We hope you feel lighter and brighter today!</div>'
   /* ENDED EARLY, said under the hero in one quiet line, real counts only; a finished run prints nothing here */
   +relEndNote()+(typeof qrMarkClosing==='function'?qrMarkClosing():'');
  var said=relEntry();
@@ -5951,7 +5957,7 @@ function relRender(){
      where no run begins (showOnly, ruled 16 October), they are not offered:
      the voice switch there was a preference save the example refused */
   else if(!showOnly())body+='<div class="rel-fields">'
-    +'<label class="rel-field"><span>Run speed</span><input type="number" id="relpace" min="0.5" max="2" step="0.1" value="'
+    +'<label class="rel-field"><span>Run speed</span><input type="number" id="relpace" min="0.5" max="2" step="0.05" value="'
      +RUN.pace+'"></label>'
     /* PATTERNS, round of 29 October, overriding 17 October's own ruling
        (kept for the record: that round called it Times said rather than
@@ -6105,7 +6111,7 @@ function relRender(){
   var x=RUN.log[+this.getAttribute('data-relfelt')]; if(!x)return;
   x.felt=!x.felt; this.setAttribute('aria-pressed',String(x.felt));};});
  if((b=document.getElementById('relpace')))b.onchange=function(){
-  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*10)/10));relRender();};
+  RUN.pace=Math.max(0.5,Math.min(2,Math.round((+this.value||1)*20)/20));relRender();};
  /* Guided and Audiobook both permit narration with acoustic sound.
     An acoustic change never restarts the spoken line. */
  if((b=document.getElementById('reltone')))b.onclick=function(){relAudioSet('tone',!relToneOn());relRender();};

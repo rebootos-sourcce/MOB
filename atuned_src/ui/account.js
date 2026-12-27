@@ -1039,6 +1039,11 @@ function accEnter(route){
    page on that section, then Settings, which opens the single page where it
    was left, and Sign out only while signed in. The rows are read off ACC_SECS
    and not typed, so a new section appears here the moment it exists. */
+/* THE TWO WORKSHOP ROWS ARE THE OWNER'S, 27 December. Talk test and Message log stood in every person's
+   menu. They show on the owner's own route (#mvpa, the server's word, planOwnerOn) and on a local build
+   opened with ?dev=1, which is where their gates run */
+function profOwnerTools(){
+ return (typeof planOwnerOn==='function'&&planOwnerOn())||(typeof DEV_SKIP!=='undefined'&&!!DEV_SKIP);}
 function profMenuShut(){
  var m=document.getElementById('profmenu'), b=document.getElementById('profbtn');
  if(m)m.hidden=true; if(b)b.setAttribute('aria-expanded','false');}
@@ -1140,18 +1145,18 @@ function profMenu(){
   /* THE LOG IS REACHABLE WHEN NOTHING IS ON SCREEN. The dock shows for three
      seconds, so its Log button is only there while a message is, and a person
      who looked away needs a door that does not depend on timing. */
-  +'<button type="button" role="menuitem" class="pm-it" data-pmlog="1">'
+  +(profOwnerTools()?'<button type="button" role="menuitem" class="pm-it" data-pmlog="1">'
   +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5h14M5 12h14M5 17.5h9"/></svg></span>'
-  +'<span>Message log</span></button>'
+  +'<span>Message log</span></button>':'')
   /* THE TALK TEST, 18 December, his order: three buttons inside the app that
      ask the model a fixed sentence and play the answer, reached without a
      key. Here because this menu is the one the profile button opens, so the
      panel is two presses from any tab (ui/talktest.js has the rest). A ring
      with the voice's two arcs beside it, stroke only. */
-  +'<button type="button" role="menuitem" class="pm-it" data-pmtalk="1">'
+  +(profOwnerTools()?'<button type="button" role="menuitem" class="pm-it" data-pmtalk="1">'
   +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="4.5"/>'
   +'<path d="M16 9a4 4 0 010 6M18.6 6.6a7.4 7.4 0 010 10.8"/></svg></span>'
-  +'<span>Talk test</span></button>'
+  +'<span>Talk test</span></button>':'')
   /* REMOVED, 11 November, his ruling: "if you can't fix it in 1 batch, turn
      it off in 1 batch." Unlike the other six places this door stood, this
      row was its own static markup calling crisisOpen() directly rather than

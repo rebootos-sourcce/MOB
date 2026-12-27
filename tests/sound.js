@@ -822,7 +822,9 @@ async function atmGate(browser,FILE,ok,booted){
     the way, which is the hover doing its job, so a check that counts what a
     press sounds brings the pointer to rest on the control first, lets the
     tick land, and then presses where it already is. */
- const settle=async sel=>{ const bb=await (await pg.$(sel)).boundingBox(); const x=bb.x+bb.width/2, y=bb.y+bb.height/2;
+ /* the control is brought on screen first: Settings grew rows above the Sound switches, and a mouse cannot press
+  below the fold */
+ const settle=async sel=>{ const el=await pg.$(sel); await el.scrollIntoViewIfNeeded(); await pg.waitForTimeout(120); const bb=await el.boundingBox(); const x=bb.x+bb.width/2, y=bb.y+bb.height/2;
   await pg.mouse.move(x,y,{steps:2}); await pg.waitForTimeout(160); return {x,y}; };
  const press=async()=>{ await pg.mouse.down(); await pg.mouse.up(); };
 

@@ -12,7 +12,8 @@
 
    RECORD   newest first, at most three a turn, twelve in all, one row per
             phrase, a phrase that carries a number or an email is not a row
-   EXPIRY   thirty days, and an expired row is never offered or briefed
+   EXPIRY   thirty days for a finished or dropped row; an unfinished one stays
+            (27 December)
    OFFER    one thread, once a day, in the friend voice; never in the first
             twenty seconds of a mic open if the person has started talking;
             never a loss thread unless the person raised it
@@ -68,12 +69,13 @@ rec('p1', [row('the boss thing')]); rec('p2', [row('the sister thing')]);
 ok(E.thrLive('p1', T0).length === 1 && E.thrLive('p2', T0)[0].p === 'the sister thing', 'each profile keeps its own');
 ok(Object.keys(mem).every(k => k.indexOf('source.profiles') === 0), 'and only under source.profiles: ' + Object.keys(mem));
 
-g('EXPIRY · thirty days');
+g('EXPIRY · thirty days, for what is finished or dropped');
 bind();
 rec('a', [row('the boss thing')], T0);
 ok(E.thrLive('a', T0 + 29 * DAY).length === 1, 'day 29 is live');
-ok(E.thrLive('a', T0 + 31 * DAY).length === 0, 'day 31 is gone');
-ok(E.thrOffer('a', T0 + 31 * DAY, {}) === null, 'and is never offered');
+ok(E.thrLive('a', T0 + 31 * DAY).length === 1, 'day 31, still unfinished, is still there (27 December)');
+E.thrDrop('a', 'the boss thing', T0 + 1000, true);
+ok(E.thrOffer('a', T0 + 31 * DAY, {}) === null, 'a dropped one is never offered');
 rec('a', [row('the sister thing')], T0 + 31 * DAY);
 ok(JSON.stringify(mem).indexOf('boss') < 0, 'an expired row is dropped from the store on the next write');
 

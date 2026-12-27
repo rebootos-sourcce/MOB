@@ -192,10 +192,17 @@ function rqSpeak(text){
  var n=RQ.n=(RQ.n||0)+1;
  /* own: the app's written questions, not a sentence CQ composed */
  stSrcSpeak(text,{own:true, quiet:true, onEnd:function(){ if(n!==RQ.n)return; RQ.talking=false; rqListen(); }});}
-/* each question is said once */
+/* each question is said once. Before the first one she says out loud in this
+   visit she says what the numbers mean, 27 December, and not again: a person
+   talking a ritual through may never look at the two ends of the dial. It is
+   spoken only, so nothing is added to the screen */
+var RQ_SCALE='Zero is never. Ten is always.', rqScaled=false;
 function rqAsk(){
  var a=RQ.at; if(a==null||RQ.heard!=null||RQ.said===a){rqListen(); return;}
- RQ.said=a; rqSpeak(iqList()[a].q);}
+ RQ.said=a;
+ var first=!rqScaled&&devGet('rqquiet')!==true&&rqAloud();
+ if(first)rqScaled=true;
+ rqSpeak((first?RQ_SCALE+' ':'')+iqList()[a].q);}
 function rqDeaf(){ var r=RQ.rec; RQ.rec=null; if(r){r.onend=r.onresult=r.onerror=null; try{r.abort();}catch(e){}} }
 function rqListen(){
  var SR=rqSR();

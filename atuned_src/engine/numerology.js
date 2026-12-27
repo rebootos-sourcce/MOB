@@ -35,9 +35,7 @@
    consonant Y. The rule is one line and it is written down, which
    is more than most tables that use it can say.
 
-   No etymology table. A root meaning for an arbitrary name cannot
-   be looked up on a device that makes no outbound request, and
-   inventing one is the kind of claim this instrument does not make.
+   The root a name comes from is engine/nameroot.js, since 27 December.
    What a name part carries is its own number, its cornerstone and
    its capstone, and those are computed rather than remembered.
    ============================================================ */
