@@ -50,7 +50,7 @@
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
  gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
- deaf:false,ever:false,lost:false,was:false,cant:'',n:null,direct:false,told:{}};
+ deaf:false,ever:false,lost:false,was:false,use:null,q:null,cant:'',n:null,direct:false,told:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -230,7 +230,7 @@ function earsLand(text,conf){
 /* ---------- the clock ---------- */
 /* started by a press of Talk, and ends itself when Talk ends */
 function earsListen(){
- earsTold();
+ ST_EARS.use=null; earsTold();
  if(ST_EARS.lost&&ST_EARS.cap===false&&!ST_EARS.ever)earsTell(EARS_DOWN);
  ST_EARS.n={rec:0,at:performance.now(),open:0,quiet:0,peak:0,empty:0,tried:false,first:0,last:0,over:false};
  if(!earsCan())return;
@@ -252,6 +252,8 @@ function earsMark(){
  return '<button type="button" class="st-cant" id="stcant" aria-label="'+esc(m)+'"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">'
   +'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M4 3l16 18"/></svg><span aria-hidden="true">'+esc(m)+'</span></button>';}
 function earsTell(msg){
+ /* another screen is listening (earsUse): it says it in its own place */
+ var u=ST_EARS.use; if(u){ if(!ST_EARS.told[msg]){ST_EARS.told[msg]=1; u.tell(msg);} return; }
  var d=document.getElementById('stcant'), b=document.getElementById('strtalk');
  ST_EARS.cant=msg; if(d)d.remove(); if(b)b.insertAdjacentHTML('afterend',earsMark());
  if(!ST_EARS.told[msg]){ST_EARS.told[msg]=1; status(msg); if(!srcVoiceWhyNot())stSrcSpeak(msg,{rest:true,kind:'reading'});}}
@@ -322,6 +324,7 @@ function earsLevels(s,ms){
  return out;}
 function earsTick(){
  var e=ST_EARS, now=performance.now(), ms=now-e.last, line=ST_HUSH; e.last=now;
+ if(e.use){ if(!ST_WANT_LISTEN){earsUseTick(e.use,now,ms); return;} e.use=null; }
  if(ST_WANT_LISTEN)earsWatch(e,now,ms,line);
  if(!ST_WANT_LISTEN){ earsLand(''); if(!(e.own&&e.own.busy)){earsDrop(); earsClose(); clearInterval(e.t); e.t=0;} return; }
  var s=earsStream(), shim=ST_REC instanceof earsShim&&e.own&&e.own.stream?e.own:null;
@@ -344,6 +347,53 @@ function earsTick(){
  /* nothing in it: start again, the new one before the old one stops so no
     sound falls between them */
  if(!String(ST_LIVE||'').trim()&&now-R.at>(line?EARS.under:EARS.rest)&&now-R.loudAt>(line?300:3500)&&!(shim?shim.begun:R.loud>=200)){earsRoll(false); earsStop(R);}}
+
+/* ---------- the same ears for another screen ---------- */
+/* ONE LISTENER, 26 December. Talk is its first user and Refine CQ (ui/refine.js)
+   its second: the same microphone, clip, server, switch and spoken lines. The
+   screen says when it is listening (on), when she is talking (muted), what its
+   own recogniser is (rec, null where there is none), and takes the words
+   (heard) and the failures (tell). Talk's own turn taking is not touched. */
+function earsUse(u){
+ var e=ST_EARS;
+ if(e.use!==u){ e.use=u; e.q={open:0,quiet:0,peak:0,tried:false,first:0,last:0,rec:-1}; }
+ if(e.cap===null)earsAsk();
+ if(!e.t){e.last=performance.now(); e.t=setInterval(earsTick,EARS.step);}}
+/* a word from that screen's recogniser */
+function earsUseWord(){ ST_EARS.ever=true; if(ST_EARS.q)ST_EARS.q.rec=performance.now();}
+function earsUseEnd(){
+ var e=ST_EARS; e.use=null; earsDrop(); earsClose(); clearInterval(e.t); e.t=0;}
+function earsUseTick(u,now,ms){
+ var e=ST_EARS, q=e.q;
+ if(!u.on()){earsUseEnd(); return;}
+ if(!e.cap||!earsCan()||u.muted()){earsDrop(); q.first=0; return;}
+ var rec=u.rec();
+ /* one listener at a time on a phone and in Safari: its recogniser is left
+    alone until it has brought nothing for eight seconds */
+ if(!earsBeside()&&!e.deaf){ if(q.rec<0&&(q.open+=ms)>=EARS.dumb){e.deaf=true; u.drop();} return; }
+ var s=e.own;
+ if(!s||!s.stream){ if(!q.tried){q.tried=true; earsOpen().catch(function(){earsTell(EARS_OFF);});} return; }
+ s.track.enabled=true;
+ var R=e.cur;
+ if(!R||R.src!==s||R.r.state!=='recording'){earsDrop(); earsRoll(false); return;}
+ earsLevels(s,ms).forEach(function(lvl,i,a){
+  overStep(s.d,lvl,20,false,false); q.peak=Math.max(q.peak,lvl); q.quiet+=20;
+  if(lvl>Math.max(OVER.min,s.d.floor*3)){ R.loudAt=now-(a.length-1-i)*20; R.loud+=20;
+   if(!q.first||R.loudAt-q.last>EARS.gap)q.first=R.loudAt; q.last=R.loudAt; } });
+ if(q.quiet>=EARS.flat&&q.peak<1e-7&&!e.ever){q.quiet=0; earsTell(EARS_FLAT);}
+ if(R.loud>=200&&(now-R.loudAt>=(rec?EARS.gap:EARS.quiet)||now-R.at>EARS.max)){
+  var first=q.first; q.first=0;
+  if(q.rec>=first){R.loud=0; return;}
+  earsTake().got.then(function(r){
+   if(e.use!==u||!u.on()||q.rec>=first)return;
+   if(!r.ok){earsLost(); return;}
+   /* a number is one word; three of hers in a row are her voice coming back */
+   if(!r.text||r.text.split(/\s+/).length>2&&earsOfLine(r.text,SRC_VOICE.said))return;
+   if(rec){e.deaf=true; u.drop();}
+   u.heard(r.text);});
+  return;}
+ if(R.loud&&R.loud<200&&now-R.loudAt>600)R.loud=0;
+ if(!R.loud&&now-R.at>EARS.rest){earsRoll(false); earsStop(R);}}
 
 /* ---------- a browser with no recogniser ---------- */
 /* The same shape as the browser's own, so everything built on one (the hold
