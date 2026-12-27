@@ -719,6 +719,15 @@ function srcShiftAsk(t){
  var s=String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").trim(); if(/^["\u201c]/.test(s))return false;
  s=(s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim();
  return SRC_SHIFT_ASK.test(s)||SRC_SHIFT_WANT.test(s);}
+var SRC_TO_HER=/^(?: (?:ok|okay|please|just|can you|could you|will you|would you|can we|could we|shall we|lets|let us|let s|i want to|i wanna|i d like to|i would like to|i just want to|i need to|i have to|i just need to|no|nah|yes|yeah|well|so|um|uh|hey|oh|ugh|honestly|actually|look|alright|all right|now|and|but|then|cq|seaq|dude|man|i said|i mean|you can|you should|you need to|we can|we should|thats|that is|that s|im done|i am done|enough|stop|i|we|really|kind of|you know|i think|maybe|first))* $/;
+var SRC_TO_HER_AFTER=/^(?: (?:now|please|cq|seaq|then|okay|ok|for now|for a minute|for a second|dude|man|already|it|that|this|from (?:that|this|it)|with (?:that|this|it)|on from (?:that|this|it)|about (?:that|this|it)|talking|asking(?: me)?|questions?|the questions?|here|today|and listen|i need to vent|let me vent|i just need to vent|me))* $/;
+function srcToHer(raw,nm,at,phrase){
+ var s=nm.s, pos=nm.map[at+1], seg=raw.slice(0,pos).split(/[.!?;\n,]/).pop(), before=' '+normMap(seg).s.trim()+' ';
+ var rest=raw.slice(pos).split(/[.!?;\n,]/)[0], after=normMap(rest).s.trim();
+ after=' '+after.slice(Math.min(after.length,phrase.length)).trim()+' ';
+ var fix=function(x){return x.replace(/\s+/g,' ');};
+ if(!SRC_TO_HER.test(fix(before))&&fix(before)!==' ')return false;
+ return fix(after)===' '||SRC_TO_HER_AFTER.test(fix(after));}
 function srcIntent(turn){
  if(srcShiftAsk(turn))return {intent:'shift',cue:'new thread'};
  var raw=String(turn||''), nm=normMap(raw), s=nm.s, words=s.trim()?s.trim().split(' ').length:0;
@@ -777,6 +786,10 @@ function srcIntent(turn){
    while(at>=0&&(clause(at).reported||srcPeerReportedAfter(raw,nm,at,list[j])||(k==='shift'&&srcPeerDeclinesShift(s,at,clause(at).floor))))at=s.indexOf(c,at+1);
    if(at<0)continue;
    if(SRC_INTENT_MAXW[list[j]]&&clause(at).words>SRC_INTENT_MAXW[list[j]])continue;
+   /* TOLD, NOT ASKED, 27 December: "I guess I am scared she will stop talking to me" was read as an order to stop,
+      shown "Sure, let's move on." and never answered. Stop, move on, drop it and their kind are a request only when
+      nothing stands before them but what leads into asking her, and nothing follows but the same */
+   if((k==='move_on'||k==='vent')&&!srcToHer(raw,nm,at,list[j]))continue;
    /* the phrases that carry their own no are read as said; the others are
       set aside when a no stands before them, except clarify's, above */
    if(k!=='clarify'&&!/^(dont|do not)/.test(list[j])&&srcNegated(s,at+1,clause(at).floor))continue;
