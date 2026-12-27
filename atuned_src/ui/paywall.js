@@ -146,7 +146,9 @@ var PW_W={
  close:'Close',
  /* THE GIFT'S OWN WORDS, 26 December: "I don't understand what these are
     for." He was looking at eight rings named for layers of the reading */
- giftTl:function(){ return GIFT_N+' patterns are yours'; },
+ /* the number left, not the number given: this said "100 patterns are yours"
+    to somebody who had used some of them */
+ giftTl:function(n){ return n+(n===1?' pattern is yours':' patterns are yours'); },
  giftSay:'A pattern is a reaction you keep having.',
  giftThen:'Then 10 a week. No payment card.',
  giftThenNm:'After the 100',
@@ -272,18 +274,24 @@ var FP_WANT=[
  ['I overthink','Overthinker','<path d="M5 14c0-8 11-10 11-3s-9 7-9 1 12-6 12 1-7 9-10 6"/>'],
  ['Same fights','','<path d="M5 8h10l-3-3M19 16H9l3 3"/>'],
  ['I put it off','Procrastinator','<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3.5 2"/>']];
-/* a dot a pattern, in two rings round the dark disc */
-function pwDial(){
+/* what is left of the gift on the person's own record; on a worked example
+   that is not the record on screen (showOwnGift) */
+function pwGiftLeft(){
+ var own=(typeof showOnly==='function'&&showOnly()&&typeof PROF_BY!=='undefined')?PROF_BY[PEOPLE[0].nm]:CURP;
+ return Math.max(0,GIFT_N-((own&&own.meter&&own.meter.unique)||[]).length);}
+/* a dot a pattern, in two rings round the dark disc; a used one is faint */
+function pwDial(left){
  var h='<svg class="fp-dial" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="70" fill="#07080c"/>', half=GIFT_N/2;
  for(var i=0;i<GIFT_N;i++){var a=(i%half)/half*6.2832-1.5708+(i<half?0:.0628), r=i<half?82:94;
-  h+='<circle class="fp-dot" style="--i:'+i+'" cx="'+(100+r*Math.cos(a)).toFixed(1)+'" cy="'+(100+r*Math.sin(a)).toFixed(1)+'" r="2.6"/>';}
- return h+'<text x="100" y="114" text-anchor="middle">'+GIFT_N+'</text></svg>';}
+  h+='<circle class="fp-dot'+(i<left?'':' used')+'" style="--i:'+i+'" cx="'+(100+r*Math.cos(a)).toFixed(1)+'" cy="'+(100+r*Math.sin(a)).toFixed(1)+'" r="2.6"/>';}
+ return h+'<text x="100" y="114" text-anchor="middle">'+left+'</text></svg>';}
 function pwGiftHtml(){
+ var left=pwGiftLeft();
  return '<div class="pw-sheet pw-gift" role="dialog" aria-modal="true" aria-labelledby="pwt1" tabindex="-1">'
   +'<button type="button" class="pw-x" id="pwx" aria-label="'+esc(PW_W.close)+'">'+PW_X+'</button>'
-  +'<button type="button" class="fp-tap" data-pwtip="fpthen" aria-label="'+esc(PW_W.giftThenNm)+'" aria-describedby="fpthen">'+pwDial()+'</button>'
+  +'<button type="button" class="fp-tap" data-pwtip="fpthen" aria-label="'+esc(PW_W.giftThenNm)+'" aria-describedby="fpthen">'+pwDial(left)+'</button>'
   +'<span class="pw-vh" id="fpthen">'+esc(PW_W.giftThen)+'</span>'
-  +'<h2 class="fp-h" id="pwt1">'+esc(PW_W.giftTl())+'</h2>'
+  +'<h2 class="fp-h" id="pwt1">'+esc(PW_W.giftTl(left))+'</h2>'
   +'<p class="fp-line">'+esc(PW_W.giftSay)+'</p>'
   +'<div class="fp-grid" role="group" aria-label="'+esc(PW_W.want)+'">'
   +FP_WANT.map(function(w,i){return '<button type="button" class="fp-box" aria-pressed="false" data-want="'+i+'">'
@@ -596,6 +604,7 @@ function pwCss(){
   '.fp-dial{display:block;width:168px;height:168px}',
   '.fp-dial text{fill:#fff;font:600 38px var(--sans)}',
   '.fp-dot{fill:var(--accent);animation:fpIn .3s ease-out calc(var(--i)*8ms) backwards}',
+  '.fp-dot.used{opacity:.22}',
   '@keyframes fpIn{from{opacity:0}}',
   'body.quiet .fp-dot,body.rm .fp-dot{animation:none}',
   '@media (prefers-reduced-motion:reduce){.fp-dot{animation:none}}',
