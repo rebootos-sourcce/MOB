@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7852 aa81f1ce 2026-12-27 22:04"><head><meta charset="utf-8">
+<html lang="en" data-build="v7858 4a1d48c6 2026-12-27 22:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -5128,6 +5128,11 @@ g.stmk-t{pointer-events:bounding-box}
 .bm-hubp{position:absolute;inset:0;z-index:3;pointer-events:none}
 .bm-hb{position:absolute;width:24px;height:24px;border:0;padding:0;border-radius:50%;background:transparent;pointer-events:none}
 .bm-hb:focus-visible{outline:2px solid var(--tw-line-eef1f4,#EEF1F4);outline-offset:2px}
+.bm-pn{position:absolute;width:44px;height:44px;border:0;padding:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer}
+.bm-pn:hover{box-shadow:inset 0 0 0 1px rgba(238,241,244,.55)}
+.bm-pn:focus-visible{outline:2px solid var(--tw-line-eef1f4,#EEF1F4);outline-offset:2px}
+.bm-pn-acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.bm-pn-acts .btn{min-height:44px}
 .bm-seatp{position:absolute;inset:0;z-index:3;pointer-events:none}
 .bm-seatp[hidden],.bm-seatp.off{display:none}
 /* the seven seats' targets on the figure's spine: 44 by 44, the seat's mark inside the ring the canvas draws (bmSeatPos) */
@@ -81905,10 +81910,6 @@ function earTurn(side,truth){
 function earCross(){
  tone({f0:587,a:25,ms:220,lp:2800,peak:0.09,partial:2,partialGain:0.08,pan:0});
  tone({f0:880,a:25,ms:420,lp:2800,peak:0.09,partial:2,partialGain:0.08,pan:0,at:0.13});}
-/* CLOSE. The cooldown opens. One low note with a fifth over it, a 2.4 second
-   decay and the darkest filter in the family. */
-function earClose(){
- tone({f0:392,a:40,hold:200,ms:2400,lp:1600,peak:0.07,partial:1.5,partialGain:0.14,pan:0});}
 /* HALT. End pressed. The only mark whose pitch goes nowhere. */
 function earHalt(){
  tone({f0:330,a:6,ms:260,lp:1200,peak:0.05,pan:0});}
@@ -82591,11 +82592,15 @@ function sfxCard(keys){
  return true;}
 /* A RELEASE ENDS ON ONE SOUND, 25 December. The closing tone and done were
    struck together, two notes on one pitch, and a run ended early sounded its
-   halt and then done over it. A finished run is its closing tone, or done with
-   the tones off; an early end is its halt or nothing. An award the run
-   earned is still heard, either way. */
-function sfxRunEnd(early,toned){
- return (early||toned)&&!sfxMarkWaits()?false:sfx('done',true);}
+   halt and then done over it. A finished run is coming home (27 December, in
+   place of the closing tone and of done, never with them); an early end is its
+   halt or nothing. An award the run earned is still heard, after home has
+   rung, or at once on an early end. */
+function sfxRunEnd(early){
+ if(early)return sfxMarkWaits()?sfx('done',true):false;
+ var k=sfx('home',true);
+ if(sfxMarkWaits()){if(!k)return sfx('done',true); var who=CURP.id; setTimeout(function(){if(CURP&&CURP.id===who)sfx('done',true);},SFX_BY.home.max);}
+ return k;}
 /* THE PRESS LISTENER. Capture phase, so it runs before the press's own
    handler. It records that a press happened, and only when the switch is on
    does it do anything more: wakes the context inside the press, which is the
@@ -82724,7 +82729,7 @@ function sfx(name,room,reading,hit){
  /* a harmonic press is a bloom, not a fitting: see sfxBloomRow. null for a
     reading it cannot sound, which then falls to the fitting and its own
     refusals exactly as before */
- var bloom=(name==='field'&&reading&&!sfxPulseOn())?sfxBloomRow(reading):null;
+ var bloom=x.harm?x:(name==='field'&&reading&&!sfxPulseOn())?sfxBloomRow(reading):null;
  if(!bloom&&reading&&(name==='spark'||name==='field'))x=sonifyFitting(x,reading);
  var now=Date.now();
  if(now-(SFX_LAST[x.k]||-1e9)<x.gap)return false;
@@ -83511,6 +83516,29 @@ var BLOOM_ATTACK=220, BLOOM_STRUM=80, BLOOM_HOLD=900, BLOOM_REL=1600, BLOOM_PEAK
     BLOOM_ECHO_S=0.31, BLOOM_ECHO_FB=0.38, BLOOM_ECHO_LP=2200, BLOOM_WET=0.5, BLOOM_FADE=0.18,
     BLOOM_VISUAL_MS=700;
 var SFX_BLOOM_LIVE=[], SFX_BLOOM_RETIRED=0;
+/* FOUR HARMONIC ROWS, 27 December, the owner: "Let's do it." A thread newly
+   there is the open figure that stops short, a high note left hanging over
+   home; a reply that is slow is a soft suspended chord, or a step up that waits
+   where a choice is being weighed; a finished release is
+   the same pull landing on the home note. In the press's own voice (the bloom's
+   envelope, its two overtones, two ears and the echo) on the seat pitches, 396
+   home. They run past SFX_MAX_MS, so each is long and carries its own length.
+   Each keeps a sign on screen: the thread line, the face thinking, Released.
+   notes are [hertz, ms from the start, envelope length, weight]. */
+function sfxHarmRow(o,gain,notes){
+ var tot=notes.reduce(function(a,n){return a+(n[3]||1);},0), base=gain*BLOOM_PEAK/(1+BLOOM_H2+BLOOM_H3);
+ var row=Object.assign({long:true, harm:true, bloom:true, parts:[], partsR:[], hz:[], pk:[]},o);
+ notes.forEach(function(n){
+  var k=n[2]||1, pk=base*(n[3]||1)/tot;
+  row.hz.push(n[0]); row.pk.push(pk);
+  [[1,1],[2,BLOOM_H2],[3,BLOOM_H3]].forEach(function(h){
+   var q={w:'sine',at:n[1],a:BLOOM_ATTACK*k,h:BLOOM_HOLD*k,r:BLOOM_REL*k,pk:pk*h[1],lp:BLOOM_LP};
+   row.parts.push(Object.assign({f:n[0]*h[0]},q)); row.partsR.push(Object.assign({f:(n[0]+BLOOM_EAR_HZ)*h[0]},q));});});
+ SFX.push(row); SFX_BY[row.k]=row; return row;}
+sfxHarmRow({k:'thread', at:'a story thread newly there, beside its line', max:3200, ceil:0.1, gap:4000, buzz:[8,430,14]},1,[[396,0],[741,450]]);
+sfxHarmRow({k:'think', at:'a spoken reply that is slow, while SeaQ thinks', max:2900, ceil:0.1, gap:8000},0.9,[[396,0],[528,80]]);
+sfxHarmRow({k:'weigh', at:'a slow reply to a choice they are weighing', max:3200, ceil:0.1, gap:8000},1.15,[[417,0],[528,420]]);
+sfxHarmRow({k:'home', at:'a release finished, the thread coming home', max:3200, ceil:0.1, gap:2000, buzz:[90]},1.3,[[528,0,0.35,0.7],[396,420]]);
 /* THE PULSE IS KEPT AS A CHOICE, 21 December. The owner wants to hear both
    before he picks, so the old press (sonifyFitting's 105 ms blip) stays
    in the file and a device setting, tonepulse, chooses it. Unset reads as the
@@ -99767,7 +99795,7 @@ function bmFrame(now){
   &&now-(BM.touched||0)>600
   &&!(SONIFY_VISUAL&&now<SONIFY_VISUAL.start+SONIFY_VISUAL.duration+100)){BM.raf=requestAnimationFrame(bmFrame);return;}
  BM.moves=false; BM.drawnAt=now;
- bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmHubKeys();bmFitPaint();bmDialDraw();
+ bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmHubKeys();bmPainKeys();bmFitPaint();bmDialDraw();
  BM.raf=requestAnimationFrame(bmFrame);}
 /* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
    there. A real ratio, never a label: 1.0x until a region is opened. */
@@ -99847,6 +99875,8 @@ function bmDraw(dt){
   /* the masks over the seats: a patch sits on the spine where a seat's disc is, and a person who turns Masks on is asking to
      see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
   bmDrawMasks(g,vs,dt);
+  /* the spots a person told SeaQ about, over the figure and under the names (ui/painmark.js) */
+  bmDrawPain(g,vs);
   if(!bmOne()&&P.cam.z<P.z0*1.3)bmLabels(g,vs);
   /* CHANGED 24 December, owner ruling, his words: "Saboteur animation should be on top of everything". The lines and
      their pulses are the last thing painted on a figure, at full alpha, over the nodes, hubs, seats, masks and names */
@@ -116045,7 +116075,8 @@ function stSrcSpeak(line,o){
    var begun=false, begin=function(){ if(begun)return; begun=true; clearTimeout(nodT);
     ['ended','pause','error'].forEach(function(k){nodEl.removeEventListener(k,begin);});
     if(SRC_VOICE.el===a&&seq===SRC_VOICE.seq)start(); };
-   var nodT=setTimeout(begin,SRC_NOD_WAIT_MS);
+   /* a chuckle or a hmm (ui/srcreact.js) is let finish: it is about a second, and talked over it is noise */
+   var nodT=setTimeout(begin,SRC_NOD.react?1500:SRC_NOD_WAIT_MS);
    ['ended','pause','error'].forEach(function(k){nodEl.addEventListener(k,begin);});
   } else start();
   function start(){
@@ -117218,6 +117249,7 @@ function srcNodMount(v,c){
    that carries sound is kept. */
 function srcNodWarm(){
  var v=srcNodVoice();
+ if(typeof srcReactWarm==='function')srcReactWarm();
  if(SRC_NOD.voice===v&&SRC_NOD.clips&&SRC_NOD.clips.some(Boolean))return;
  var held=srcNodRead(v); if(held){srcNodMount(v,held);return;}
  if(SRC_NOD.loading||typeof authVoice!=='function'||srcVoiceWhyNot())return;
@@ -117324,11 +117356,14 @@ function srcNodPick(){
 /* the turn just made turned quiet, or became a safety turn: the nod that
    went out ahead of it (speed, 19 December) stops */
 function srcNodAfter(played){
+ if(typeof srcReactHush==='function'&&(SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED||stSafe())){clearTimeout(SRC_REACT.wait); srcReactHush(); if(SRC_NOD.react)srcNodStop();}
  if(played&&(SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED||stSafe()))srcNodStop();}
 /* AND IT WAITS OUT THE PAUSE LIKE EVERY OTHER SOUND CQ MAKES, 25 December: it
    played 846 ms after the last word of a long telling. Words or a sound that
    come first end the wait, and nothing is said. */
 function srcNodSay(v,timing){
+ clearTimeout(SRC_NOD.wait);
+ if(typeof srcReactTurn==='function'&&srcReactTurn(v))return true;
  var why=srcNodWhyNot(v), said=ST_SAID_AT, ms=cqPauseMs(v)-(said?performance.now()-said:0);
  if(why||ms<=0)return srcNodPlay(v,timing);
  clearTimeout(SRC_NOD.wait);
@@ -117346,7 +117381,7 @@ function srcNodPlay(v,timing){
  if(!why&&!srcLineOk(line,srcTalkCtx()))why='held';
  if(why){SRC_NOD.why[why]=(SRC_NOD.why[why]||0)+1;return false;}
  var clip=SRC_NOD.clips[k], a=clip.a;
- SRC_NOD.last=k; SRC_NOD.said=line; SRC_NOD.at=performance.now(); SRC_NOD.endAt=0; SRC_NOD.el=a;
+ SRC_NOD.last=k; SRC_NOD.react=false; SRC_NOD.said=line; SRC_NOD.at=performance.now(); SRC_NOD.endAt=0; SRC_NOD.el=a;
  SRC_NOD.log.push(line); if(SRC_NOD.log.length>40)SRC_NOD.log.shift();
  SRC_NOD.why.played=(SRC_NOD.why.played||0)+1; if(typeof talkLog==='function')talkLog('nod',{v:line});
  a.onended=function(){if(SRC_NOD.el===a){SRC_NOD.el=null;SRC_NOD.endAt=performance.now();}
@@ -117358,6 +117393,157 @@ function srcNodPlay(v,timing){
  return true;}
 
 try{window.__at&&window.__at('ui/srcnod.js');}catch(e){}
+/* ============================================================
+   REACTIONS, 27 December. The owner said yes to the hmm and the chuckle in
+   her own speaking voice, and then to the sound design: a soft suspended
+   chord while she thinks, her voice for the laugh and the quip.
+
+   THE VOICE HALF is four short lines in the chosen voice, fetched and kept
+   the way the acknowledgements are (ui/srcnod.js), and said in the nod's
+   place: a chuckle or a quip only after a turn that was plainly light or
+   joking, "Hmm." only on a weighty line that is not a painful one. THE TONE
+   HALF is one chord while a reply is slow (sfx 'think', ui/sound.js), or the
+   step up that waits where they are weighing a choice (sfx 'weigh'). It stops
+   the moment she speaks or they do. The face's own thinking state is its sign
+   on screen.
+
+   NEVER on a first telling, a loss, a hurt, a feeling just named, a
+   complaint, a no or a safety turn, for either half (srcReactBarred). At
+   most one turn in four carries either one. A clip that came back silent or
+   failed is left out and nothing is said about it.
+   ============================================================ */
+var SRC_REACT_KINDS={
+ laugh:{line:'Heh.', style:'peer_laugh'},
+ quip:{line:'Oh, that\u2019s good.', style:'peer_brief'},
+ ponder:{line:'Hmm.', style:'peer_reflect'}};
+var SRC_REACT_KEY='source.react1.', SRC_REACT_EVERY=4, SRC_REACT_SLOW_MS=3500, SRC_REACT_DAY=864e5;
+var SRC_REACT={turn:0, last:-99, kind:'', voice:'', clips:{}, loading:false, wait:0, slow:0, watch:0, chord:null, why:{}};
+var SRC_REACT_JOKE=/\b(?:just kidding|only joking|i'm joking|i am joking|pun intended|no pun)\b/,
+    SRC_REACT_LAUGH=/\b(?:ha(?:ha)+|lol|lmao|hilarious|so funny|so silly|cracked (?:me|us) up|cracked up|(?:we|i) (?:all |both |just )?laughed|(?:couldn't|could not) stop laughing)\b/,
+    SRC_REACT_CONSIDER=/\b(?:should i|trying to decide|have to decide|need to decide|deciding (?:whether|if|between)|what (?:do|would) you (?:think|do))\b/,
+    SRC_REACT_PONDER=/\b(?:i(?:'ve| have) been thinking|i keep wondering|i(?:'ve| have) been wondering|i wonder (?:if|whether|why))\b/;
+/* what they said before this turn, newest first */
+function srcReactBefore(){
+ return SRC_CHAT.filter(function(r){return r.w==='me';}).map(function(r){return String(r.t||'');}).reverse();}
+/* '' when this turn may carry a reaction at all, else why not. t is the turn
+   and before is what they said ahead of it. */
+function srcReactBarred(t,before){
+ t=String(t||''); var n=lucNorm(t), prev=srcCqLast();
+ if(srcSafe(t)||stSafe())return 'safe';
+ if(SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED)return 'quiet';
+ if(!before.length||CQG_FIRST.test(n))return 'first';
+ var rd=lucRead(t,prev);
+ if(rd.act||rd.judged||rd.hush||rd.deep||SRC_TOPIC_UPSET.test(t))return 'complaint';
+ if(/^\W*(?:no|nope|nah)\b/i.test(t)||SRC_PULL_RX.test(t)||/^(?:no|drop)$/.test(thrAnswer(t)))return 'no';
+ if([t].concat(before.slice(0,3)).some(function(x){return cqcHurts(x)||cqgSore(x);})||lucNamed(t,prev))return 'hurt';
+ if(srcIntent(t)||srcAct(t))return 'act';
+ if(cqPauseMs(t)===CQ_PAUSE.open)return 'open';
+ return '';}
+/* which voice reaction the words ask for, or '' */
+function srcReactKind(t){
+ var n=lucNorm(t);
+ if(CQG_SOUR.test(n))return '';
+ if(SRC_REACT_JOKE.test(n))return 'quip';
+ if(SRC_REACT_LAUGH.test(n))return 'laugh';
+ if(SRC_REACT_CONSIDER.test(n))return 'consider';
+ if(SRC_REACT_PONDER.test(n))return 'ponder';
+ return '';}
+function srcReactDue(){return SRC_REACT.turn-SRC_REACT.last>=SRC_REACT_EVERY;}
+function srcReactCount(why){SRC_REACT.why[why]=(SRC_REACT.why[why]||0)+1;}
+/* ---- the clips ---- */
+function srcReactRead(v){
+ try{var o=JSON.parse(localStorage.getItem(SRC_REACT_KEY+v)||'null'); if(o&&typeof o==='object')return o;}catch(e){}
+ return {};}
+function srcReactMount(x){
+ try{var a=new Audio(URL.createObjectURL(srcNodBlob(x.b)));}catch(e){return null;}
+ a.preload='auto';
+ if(typeof sndDuckEl==='function')try{sndDuckEl(a);}catch(e){}
+ var park=function(){try{a.currentTime=x.l||0;}catch(e){}};
+ if(a.readyState>=1)park(); else a.addEventListener('loadedmetadata',park,{once:true});
+ try{a.load();}catch(e){}
+ return {a:a,l:x.l||0};}
+/* one line from the voice route. A server that does not know a style refuses
+   it uncharged, and the line is asked for in the light one instead */
+function srcReactFetch(k,v){
+ var x=SRC_REACT_KINDS[k];
+ return Promise.resolve(authVoice(x.line,x.style,v)).then(function(r){
+  if(r&&!r.ok&&r.status===400&&x.style!=='peer_brief')return Promise.resolve(authVoice(x.line,'peer_brief',v)).then(function(q){return {r:q,s:'peer_brief'};});
+  return {r:r,s:x.style};}).then(function(o){
+  if(!o.r||!o.r.ok||!o.r.blob)return null;
+  return o.r.blob.arrayBuffer().then(function(buf){
+   return Promise.resolve(typeof sndClipLead==='function'?sndClipLead(buf.slice(0)):null).then(function(m){
+    return m&&m.sound?{t:x.line,b:srcNodB64(buf),l:m.lead,s:o.s,at:Date.now()}:null;});});
+ }).catch(function(){return null;});}
+function srcReactWarm(){
+ var v=srcNodVoice();
+ if(SRC_REACT.voice!==v){SRC_REACT.voice=v; SRC_REACT.clips={};}
+ if(SRC_REACT.loading||typeof authVoice!=='function'||srcVoiceWhyNot())return;
+ /* a gate's stand-in voice is asked only when the gate says so, as srcNodWarm */
+ if(SRC_VOICE_STANDIN&&!(typeof window!=='undefined'&&window.SRC_REACT_STANDIN===true))return;
+ var held=srcReactRead(v), want=[];
+ Object.keys(SRC_REACT_KINDS).forEach(function(k){
+  var h=held[k], x=SRC_REACT_KINDS[k], ok=h&&h.b&&h.t===x.line;
+  if(ok&&!SRC_REACT.clips[k])SRC_REACT.clips[k]=srcReactMount(h);
+  /* a stand-in style is asked again a day later, for the day the server has the real one */
+  if(!ok||h.s!==x.style&&Date.now()-h.at>SRC_REACT_DAY)want.push(k);});
+ if(!want.length)return;
+ SRC_REACT.loading=true;
+ setTimeout(function(){
+  Promise.all(want.map(function(k){return srcReactFetch(k,v).then(function(c){
+   if(!c||srcNodVoice()!==v)return;
+   held[k]=c; SRC_REACT.clips[k]=srcReactMount(c);});})).then(function(){
+   SRC_REACT.loading=false;
+   try{localStorage.setItem(SRC_REACT_KEY+v,JSON.stringify(held));}catch(e){}},function(){SRC_REACT.loading=false;});},600);}
+/* ---- saying one ---- */
+function srcReactPlay(k){
+ var clip=SRC_REACT.clips[k], line=SRC_REACT_KINDS[k].line;
+ if(!clip||SRC_REACT.voice!==srcNodVoice()){srcReactCount('cold'); return false;}
+ if(SRC_VOICE.el||ST_HUSH||SRC_NOD.el){srcReactCount('busy'); return false;}
+ var ctx=srcTalkCtx();
+ if(!srcLineOk(line,ctx)||cqgHold(line,ctx.last,{turns:srcReactBefore()})){srcReactCount('held'); return false;}
+ var a=clip.a;
+ SRC_NOD.said=line; SRC_NOD.at=performance.now(); SRC_NOD.endAt=0; SRC_NOD.el=a; SRC_NOD.react=true;
+ a.onended=function(){if(SRC_NOD.el===a){SRC_NOD.el=null;SRC_NOD.endAt=performance.now();}
+  try{a.currentTime=clip.l;}catch(e){}};
+ try{a.currentTime=clip.l;}catch(e){}
+ var p; try{p=a.play();}catch(e){srcNodStop(); return false;}
+ if(p&&p.catch)p.catch(function(){if(SRC_NOD.el===a)srcNodStop();});
+ SRC_REACT.last=SRC_REACT.turn; srcReactCount(k); if(typeof talkLog==='function')talkLog('nod',{v:line});
+ return true;}
+/* ---- the chord while a reply is slow ---- */
+function srcReactHush(){
+ clearTimeout(SRC_REACT.slow); clearInterval(SRC_REACT.watch); SRC_REACT.slow=SRC_REACT.watch=0;
+ var e=SRC_REACT.chord; SRC_REACT.chord=null;
+ if(e)sfxBloomLet(e,0.08);}
+function srcReactMoved(said){
+ return ST_SAID_AT!==said||SRC_SPEECH_AT>said||!!String(ST_LIVE||'').trim()||!ST_WANT_LISTEN||stSafe()||SRC_VENT||SRC_LISTEN_PAUSE;}
+function srcReactSlow(said){
+ SRC_REACT.slow=0;
+ if(srcReactMoved(said)||!srcReactDue()||SRC_VOICE.el||SRC_NOD.el||!(SRC_MODEL.pending||SRC_VOICE.pendingAbort))return false;
+ var tone=SRC_REACT.kind==='consider'?'weigh':'think';
+ if(sfx(tone)!==tone)return false;
+ SRC_REACT.last=SRC_REACT.turn; SRC_REACT.chord=SFX_BLOOM_LIVE[SFX_BLOOM_LIVE.length-1]||null; srcReactCount(tone);
+ var n=0;
+ SRC_REACT.watch=setInterval(function(){if(++n>30||SRC_VOICE.el||SRC_NOD.el||srcReactMoved(said))srcReactHush();},100);
+ return true;}
+/* every spoken turn, from srcNodSay. true when a reaction takes the nod's place */
+function srcReactTurn(v){
+ SRC_REACT.turn++; srcReactHush(); clearTimeout(SRC_REACT.wait);
+ var t=String(v||'').trim(), said=ST_SAID_AT;
+ if(!ST_WANT_LISTEN||!ST_LISTEN||STV.typed||!STV.chat||!stMine())return false;
+ var why=srcReactBarred(t,srcReactBefore());
+ if(why){srcReactCount(why); return false;}
+ SRC_REACT.slow=setTimeout(function(){srcReactSlow(said);},SRC_REACT_SLOW_MS);
+ var k=SRC_REACT.kind=srcReactKind(t);
+ /* a choice being weighed has no line of hers: its sound is the tone, on a slow reply */
+ if(!SRC_REACT_KINDS[k]||!srcReactDue()||!SRC_REACT.clips[k])return false;
+ /* it waits out the pause like the nod does, and words that come first end it */
+ SRC_REACT.wait=setTimeout(function(){
+  if(srcReactMoved(said)||SRC_VOICE.heldPeer)return srcReactCount('spoke');
+  srcReactPlay(k);},Math.max(0,cqPauseMs(t)-(said?performance.now()-said:0)));
+ return true;}
+
+try{window.__at&&window.__at('ui/srcreact.js');}catch(e){}
 /* ============================================================
    THE JOURNAL'S FULL VIEW. Ruled 2 November, his words: "use a left menu
    and the right menu." Recorded in DECISIONS.md under that date.
@@ -129924,7 +130110,8 @@ function relMark(kind,side,truth){
  var snd=relToneOn()&&typeof tone==='function';
  if(kind==='turn'){ if(snd)earTurn(side,truth); if(relBuzzOn())buzz([12]); }
  else if(kind==='cross'){ if(snd)earCross(); if(relBuzzOn())buzz([30,60,30]); }
- else if(kind==='close'){ if(snd)earClose(); if(relBuzzOn())buzz([90]); }
+ /* the finished run's sound is sfxRunEnd's (ui/sound.js); this is its body half */
+ else if(kind==='close'){ if(relBuzzOn())buzz([90]); }
  else if(kind==='halt'){ if(snd)earHalt(); if(relBuzzOn())buzz([20,40,20]); }}
 function relBoundary(){
  if(RUN.phase!=='run'||RUN.pass!==0)return;
@@ -131495,7 +131682,7 @@ function relCoolDown(){
     room argument lets it through the release's own hold. */
  /* a run settled at boot (relResume) is not heard ending: nobody pressed
     anything, and relResume says what was kept in its own words */
- if(!RUN.resumed&&typeof sfxRunEnd==='function')sfxRunEnd(RUN.halted,relToneOn());
+ if(!RUN.resumed&&typeof sfxRunEnd==='function')sfxRunEnd(RUN.halted);
  if(!RUN.resumed&&RUN.saved&&RUN.halted&&reach<planN&&typeof status==='function')
   status(RUN.rerun?'Rerun ended early. A rerun costs nothing.'
    :'Release ended early. You were charged only for the lines you reached.');
@@ -139924,6 +140111,94 @@ cqPlug({id:'painmap',job:{
 
 try{window.__at&&window.__at('ui/painui.js');}catch(e){}
 /* ============================================================
+   THE PAIN MAP ON THE BODY. A marker at each spot a person told SeaQ about
+   (CURP.painmap, ui/painui.js), on the front or the back and on their own
+   left or right. The heat map under it is unchanged.
+
+   THE LOOK IS THE COMPRESSED CENTRE'S (bmDrawWell, ui/bodyseats.js), a little
+   smaller: the same rings falling to a point, and nothing new drawn. A spot
+   told more often draws tighter and faster. Still, the rings hold.
+
+   Over each one stands a 44px button: its words on hover, tap and focus, and
+   a press opens what is kept about that spot in the answer panel. Nothing
+   speaks or opens by itself.
+   ============================================================ */
+function painSpots(vs){
+ var out=[]; if(!BM.bar||!BMG||!painList().length)return out;
+ painPlaces(painList()).forEach(function(p){painRegs(p).forEach(function(r){
+  if(vs.indexOf(r.v)<0)return;
+  out.push({p:p,v:r.v,x:r.cx+bmVX(r.v),y:r.cy});});});
+ return out;}
+/* the seat band the spot stands beside, for the ring's colour */
+function painBand(y){
+ return Object.keys(PMYP).reduce(function(a,k){return Math.abs(PMYP[k]-y)<Math.abs(PMYP[a]-y)?k:a;});}
+function painPass(n){return clamp(.56-.08*n,.2,.48);}
+function bmDrawPain(g,vs){
+ painSpots(vs).forEach(function(s){
+  bmTf(g); bmDrawWell(g,s.x,{y:s.y,pass:painPass(s.p.rows.length),b:painBand(s.y)},BMPX*(BM.phone?1:.85));});
+ bmTf(g);}
+function painDay(t){
+ try{return new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'long'});}catch(e){return '';}}
+function painTitle(p){var s=p.nm.replace(/^(?:your|the) /,''); return s.charAt(0).toUpperCase()+s.slice(1);}
+function painTip(p){
+ var n=p.rows.length, f=p.last.feel;
+ return (f?f.charAt(0).toUpperCase()+f.slice(1)+'. ':'')+'Told '+(n===1?'once, ':n+' times, last ')+painDay(p.last.t)+'.';}
+function bmPainKeys(){
+ var well=BM.well; if(!well||!BM.bar)return;
+ var k=well.querySelector('#bmpain');
+ var list=[]; for(var i=0,n=bmPanN();i<n;i++)painSpots(bmPanViews(i)).forEach(function(s){
+  var at=bmW2S(s.x,s.y,i), P=BM.pan[i];
+  if(at[0]>=P.x0&&at[0]<=P.x0+P.w&&at[1]>=0&&at[1]<=BM.H)list.push({s:s,at:at});});
+ if(!k){ if(!list.length)return; k=document.createElement('div'); k.id='bmpain'; k.className='bm-hubp'; well.appendChild(k);}
+ var key=list.map(function(q){return q.s.p.key+'@'+q.s.v+'*'+q.s.p.rows.length;}).join('|');
+ if(key!==k.getAttribute('data-for')){k.setAttribute('data-for',key); k.textContent='';
+  list.forEach(function(q){var p=q.s.p, b=document.createElement('button'); b.type='button'; b.className='bm-pn';
+   b.setAttribute('data-pain',p.key);
+   b.setAttribute('aria-label',painTitle(p)+', on your pain map. '+painTip(p));
+   b.setAttribute('data-tip-t',painTitle(p)); b.setAttribute('data-tip',painTip(p));
+   b.addEventListener('click',function(){painOpen(p.key);});
+   k.appendChild(b);});}
+ list.forEach(function(q,i){var b=k.children[i]; b.style.left=(q.at[0]-22).toFixed(1)+'px'; b.style.top=(q.at[1]-22).toFixed(1)+'px';});}
+function painPlace(key){return painPlaces(painList()).filter(function(p){return p.key===key;})[0]||null;}
+/* what SeaQ says when asked to talk a spot through. The question goes last,
+   off the part's own reading; a sharp or new one gets no reading */
+function painTalk(p){
+ var head='You told me about '+p.nm+' on '+painDay(p.last.t)+'.';
+ if(p.quiet)return head+' Has someone looked at it yet?';
+ var L=partCheck(p.reg,p.side==='l'||p.side==='r'?p.side:'');
+ var q=L.length?L[0].text.slice(0,L[0].text.indexOf('?')+1):'';
+ var line=q?head+' Here is something to check. '+q:'';
+ /* a reading's question the line check holds is left in the panel, unsaid */
+ return line&&srcVetLine(line,{kind:'reading'}).ok?line:head+' What was going on around that time?';}
+function painOpen(key){
+ var p=painPlace(key); if(!p)return;
+ var eye=function(t){return '<div class="pm-eye" style="margin-top:14px">'+t+'</div>';};
+ var ids=p.quiet?[]:painHeld(p), say=painTalk(p), mark=typeof srcLineOk!=='function'||srcLineOk(say,{kind:'reading'});
+ var h='<div class="pm-eye">'+(p.face==='back'?'Back':'Front')+'</div><div class="pm-dn">'+esc(painTitle(p))+'</div>'
+  +'<div class="pm-dm">'+esc(painTip(p))+(p.rows.length>1?' First '+esc(painDay(p.rows[p.rows.length-1].t))+'.':'')+'</div>'
+  +eye('What you said')
+  +p.rows.slice(0,3).map(function(r){return '<div class="pm-dm" style="margin-top:6px"><b>'+esc(painDay(r.t))+'.</b> '+esc(r.said)+'</div>';}).join('')
+  +(p.quiet?'':bmCheckHtml(p.reg,p.side==='l'||p.side==='r'?p.side:''))
+  +(ids.length?eye('Linked patterns')+'<div class="pm-dm">'+esc(bmAnd(ids.map(function(i){return BY[i].k;})))+'</div>':'')
+  +'<div class="bm-pn-acts">'
+  +(mark?'<button type="button" class="btn" id="bmpntalk">'+srcMark()+' Talk it through</button>':'')
+  +(ids.length?'<button type="button" class="btn pri" id="bmpnrel">Let this go</button>':'')
+  +'<button type="button" class="btn" id="bmpnrit">Set up a ritual</button>'
+  +'<button type="button" class="btn" id="bmpnoff">Take off the map</button></div>';
+ rdShell(h);
+ var el=function(id){return document.getElementById(id);};
+ /* on a phone the answer panel stands under the figure, so it is brought up */
+ if(BM.phone&&el('rdrill'))el('rdrill').scrollIntoView({block:'start'});
+ var t=el('bmpntalk'); if(t)t.onclick=function(){hubSay(say,'reading');};
+ var r=el('bmpnrel'); if(r)r.onclick=function(){rdClose(); relOpen(ids);};
+ var u=el('bmpnrit'); if(u)u.onclick=function(){rdClose(); setTab(TAB.RITUAL); rit9PopOpen();};
+ var o=el('bmpnoff'); if(o)o.onclick=function(){
+  if(!o.getAttribute('data-sure')){o.setAttribute('data-sure','1'); o.textContent='Take it off for good?'; return;}
+  if(painDrop(p.rows.map(function(x){return x.id;}))){rdClose(); status('Taken off your pain map.');}
+  else status('That didn\'t save. Nothing changed.','fail');};}
+
+try{window.__at&&window.__at('ui/painmark.js');}catch(e){}
+/* ============================================================
    CQ ASKS WHAT TO CALL THEM, ONCE. engine/cqname.js has the ruling and reads
    the answer. The question is the opener the first time there is no name, so
    nothing is added to CQ's screen. It is spent when it was heard or they have
@@ -142044,6 +142319,7 @@ function hubThrNext(x){
  var said=x.said||[], rung=x.rung||0, last=said[said.length-1]||'';
  if(!x.asked&&said.length&&(rung>=4||(said.length>=3&&last.split(/\s+/).length<5))){
   var p=hubThrPhrase(x.quote||said[0]);
+  if(p&&!said.some(function(q){return cqcHurts(q)||cqgSore(q);}))sfx('thread');
   if(p)return hubThrKeep(p,Object.assign({},x,{asked:true}),'You said "'+p+'". Do you want me to keep that as a thread?');}
  if(rung===2&&/\bi wanted to say\b/i.test(said.join(' ')))rung++;
  if(rung===3&&/\bi told myself\b/i.test(said.join(' ')))rung++;
@@ -180904,6 +181180,18 @@ try{window.__at&&window.__at('ui/questring.js');}catch(e){}
    hello, his 24 December ruling: nothing is brought up without the press.
    ============================================================ */
 var THRM_SAY='A story thread is waiting. Press to open it.';
+/* one soft tone when a thread is newly there, beside the line (sfx 'thread').
+   The first look at a person is silent: that thread is not news. Never after
+   a turn that was a loss or a hurt. */
+var THRM_HEARD={pid:null, id:''};
+function thrMarkTone(row){
+ var pid=typeof CURP!=='undefined'&&CURP?CURP.id:null, id=row?String(row.id||row.p):'';
+ if(THRM_HEARD.pid!==pid){THRM_HEARD={pid:pid, id:id}; return false;}
+ if(!row||THRM_HEARD.id===id)return false;
+ THRM_HEARD.id=id;
+ var said=typeof srcLatestUserTurn==='function'?srcLatestUserTurn():null;
+ if(said&&(cqcHurts(said.t)||cqgSore(said.t)))return false;
+ return sfx('thread')==='thread';}
 function thrMarkRow(){
  if(typeof CURP==='undefined'||!CURP||showOnly()||(typeof avOwn==='function'&&!avOwn()))return null;
  if((typeof stSafe==='function'&&stSafe())||hubBusy())return null;
@@ -180911,8 +181199,9 @@ function thrMarkRow(){
  return o&&o.row;}
 function thrMarkPaint(){
  if(typeof document==='undefined')return;
- var on=!!thrMarkRow();
- document.querySelectorAll('.sum-hello').forEach(function(b){
+ var row=thrMarkRow(), on=!!row, doors=document.querySelectorAll('.sum-hello');
+ if(doors.length)thrMarkTone(row);
+ doors.forEach(function(b){
   var m=b.querySelector('svg.thrm');
   if(!on){
    if(!b.hasAttribute('data-thread'))return;
@@ -185841,5 +186130,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014885225"></div>
+<div id="eof" hidden data-len="014903953"></div>
 </body></html>
