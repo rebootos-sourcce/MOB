@@ -176,10 +176,13 @@ function questSavedHTML(){
   +L.map(function(x){
    var id=x.r.id, on=QST.saved===id;
    return '<li><button type="button" class="qst-svn" data-qact="saved" data-qrun="'+esc(id)+'" data-qarg="'+esc(id)+'" aria-expanded="'+on+'">'+esc(x.d.title)+'</button>'
-    +(on?'<div class="qst-b">'+questBtn('sstart','Start',id,true,'It starts today.',id)+questBtn('sritual','Add to ritual',id,false,'A week of rituals, each day.',id)
+    /* a threads quest opens whole, and its rituals are already listed on it */
+    +(on&&threadQuestIs(x.d)?threadQuestHTML(x,x.d.kind,true):'')
+    +(on?'<div class="qst-b">'+questBtn('sstart','Start',id,true,'It starts today.',id)+(threadQuestIs(x.d)?'':questBtn('sritual','Add to ritual',id,false,'A week of rituals, each day.',id))
       +questBtn('sdelete','Delete',id,false,'It is not offered again.',id)+'</div>':'')+'</li>';}).join('')+'</ul></article>';}
 /* one that was taken: today's part, the level, and the person's own switches */
 function questRunHTML(x,kind){
+ if(threadQuestIs(questRunDef(x.r)))return threadQuestHTML(x,kind);
  var t=questRead(CURP,x.r), id=x.r.id, st=x.s.status, live=st==='active', done=st==='completed', h;
  var mine=questPickIs(questRunDef(x.r)), law=questLawIs(questRunDef(x.r)), far=mine?questPickFar(x.r):'', waits=st==='accepted';
  h=questHead(kind,done?'Finished':mine?(far||(waits?'Saved for later':live?'On':'Paused')):live?'Day '+t.n+' of '+t.m:waits?'Saved for later':'Paused');
@@ -366,6 +369,18 @@ var QST_DO={
   else if(typeof sfxYes==='function')sfxYes('ritual','landed:'+id);},
  notme:function(id,code){questSave(function(p){return questCorrect(p,id,code,QST_ME);},'Taken off this quest.');},
  saved:function(id){QST.saved=QST.saved===id?null:id;},
+ /* a threads quest: the piece's words go into Quick release, and a finished
+    release of them trims that piece (questNamed) */
+ tqgo:function(run,phrase){
+  if(typeof pagePopQuiet==='function')pagePopQuiet(); qpgDraft(phrase); setTab(TAB.QUICK); render(); return null;},
+ tqedit:function(id,at){QST.edit={run:id,at:+at}; setTimeout(function(){var i=document.getElementById('qtq-in'); if(i)i.focus();},0);},
+ tqsave:function(id,at){
+  var i=document.getElementById('qtq-in'), v=i?i.value.trim():''; if(!v){QST.edit=null; return;}
+  var row=threadQuestCard(CURP,questRun(CURP,id)).rows.filter(function(r){return r.at===+at;})[0];
+  if(!questSave(function(p){return threadQuestReword(p,id,+at,v);},'Changed.'))return;
+  QST.edit=null;
+  /* and on the thread itself, where the ledger can hold it */
+  if(row&&typeof thrReframe==='function')thrReframe(CURP.id,{id:row.tid},row.i,v,'yes',true);},
  sstart:function(id){
   if(questPickIs(questRunDef(questRun(CURP,id)))){questPickGo(id); return;}
   questSave(function(p){return questStart(p,id,QST_ME);},'It is on. Day 1 is today.');},
@@ -382,6 +397,11 @@ function questPaint(){
 /* the presses, one listener on the page's own host */
 function questBind(host){
  if(host._qst)return; host._qst=1;
+ host.addEventListener('keydown',function(e){
+  if(e.target.id!=='qtq-in')return;
+  var b=e.target.parentNode.querySelector('[data-qact=tqsave]');
+  if(e.key==='Enter'){e.preventDefault(); b.click();}
+  else if(e.key==='Escape'){QST.edit=null; questPaint();}});
  host.addEventListener('click',function(e){
   var b=e.target.closest&&e.target.closest('[data-qact],[data-qlv],[data-qsel]'); if(!b)return;
   var d=b.dataset, at, card=b.closest('[data-qcard]'), kind=card?card.dataset.qcard:'main';
@@ -402,6 +422,10 @@ function questBind(host){
    no point is paid here. */
 function questNamed(kind,id){
  if(!avOwn()||id===undefined||id===null)return;
+ /* a release of a thread piece's own words trims that piece. Quick release
+    still holds the words that were run when it calls this */
+ if(kind==='release'&&typeof qpgDraft==='function'&&threadQuestReleased(CURP,qpgDraft()).failed)
+  status('That release is on your record. The thread did not save.','fail');
  ['main','side'].forEach(function(k){
   var run=questActive(CURP,k)[0]; if(!run)return;
   var r=questDid(CURP,run.id,{kind:kind,id:id},{by:'rule'});
@@ -559,7 +583,7 @@ cqPlug({id:'quest',
    var t=questToday(CURP), x=questCardRun('main');
    if(!t)return x&&x.s.status==='paused'?'Your quest is paused.':'You have no quest on. You can choose one on your Avatar page.';
    var left=t.practices.filter(function(s){return !s.done;});
-   return {say:'It is '+t.title+'. Day '+t.n+' of '+t.m+'. '+(left.length?'Today: '+left[0].say:'Today is done.'), facts:questBrief(CURP)};},
+   return {say:'It is '+t.title+'. Day '+t.n+' of '+t.m+'. '+(left.length?'Today: '+(left[0].k==='release'&&threadQuestIs(questRunDef(x.r))?'let go of '+left[0].say:left[0].say):'Today is done.'), facts:questBrief(CURP)};},
   questwhy:function(){
    var x=avOwn()&&questCardRun('main'); if(!x)return 'You have no quest on.';
    var w=questWhy(CURP,x.r.id,questRdNow())[0];

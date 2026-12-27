@@ -234,6 +234,8 @@ BROWSER = {
     'achpattern': ('node tests/achpattern.js', 20),
     'avease': ('node tests/avease.js', 20),
     'bodydial': ('node tests/bodydial.js', 20),
+# what to check at a body part, the owner's okayed readings, 27 December (tests/partcheck.js). Report only until three green runs.
+    'partcheck': ('node tests/partcheck.js', 20),
     'cheer': ('node tests/cheer.js', 20),
     'cqface': ('node tests/cqface.js', 20),
     'lawsee': ('node tests/lawsee.js', 20),
@@ -327,7 +329,14 @@ BROWSER = {
     'ears': ('node tests/ears.js', 20),
 # the CQ lag (tests/talklag.js) and one story as one thread (tests/threadpin.js), 22 December.
     'talklag': ('node tests/talklag.js', 40),
+    'nameroot': ('node tests/nameroot.js', 20),
     'threadpin': ('node tests/threadpin.js', 20),
+    # threads with pieces, links and groups, 27 December (tests/threadtree.js), headless
+    'threadtree': ('node tests/threadtree.js', 20),
+    # the quest made from joined threads, its card and its visual event, 27 December (tests/threadquest.js)
+    'threadquest': ('node tests/threadquest.js', 20),
+    # every pattern has an act a person can do, 27 December (tests/acts.js)
+    'acts': ('node tests/acts.js', 5),
 # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js, tests/hub.js).
     'hubintent': ('node tests/hubintent.js', 20),
 # quests, 24 December (tests/quest.js), headless.

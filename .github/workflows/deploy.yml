@@ -262,6 +262,10 @@ jobs:
       # to a landmark region of the 2D figure. Node only, under a second.
       - name: node places gate, every mark on the figure in its own region
         run: node tests/nodeplaces.js 2>&1 | tee "$RUNNER_TEMP/gates/nodeplaces.log"
+      # THE PLACES MOVED ON 27 DECEMBER, each held to the bone, level or
+      # neighbour it was moved onto. Node only, under a second.
+      - name: moved places gate, each moved mark on its landmark
+        run: node tests/movedplaces.js 2>&1 | tee "$RUNNER_TEMP/gates/movedplaces.log"
       # THE NERVE PATHS BETWEEN ADDRESSES, 11 December. NERVEPATH draws curves
       # through ANAT's places and atlas levels; without this a waypoint that
       # stops being placed, a curve that leaves the body or a two point
@@ -686,6 +690,14 @@ jobs:
           - { gate: talklag, timeout: 40, command: node tests/talklag.js }
           # one story is one thread, 22 December (tests/threadpin.js)
           - { gate: threadpin, timeout: 20, command: node tests/threadpin.js }
+          # threads that go down to the root, 27 December (tests/threadtree.js): pieces, agreed links, groups, nothing written over
+          - { gate: threadtree, timeout: 20, command: node tests/threadtree.js }
+          # the quest made from joined threads, 27 December (tests/threadquest.js): the yes, the card and the new quest visual event
+          - { gate: threadquest, timeout: 20, command: node tests/threadquest.js }
+          # every pattern has an act a person can do, 27 December (tests/acts.js)
+          - { gate: acts, timeout: 5, command: node tests/acts.js }
+          # the root energy of a name, 27 December (tests/nameroot.js)
+          - { gate: nameroot, timeout: 20, command: node tests/nameroot.js }
           # the hub, 22 December: CQ runs a fixed list of requests (tests/hubintent.js headless, tests/hub.js real Chromium)
           - { gate: hub, timeout: 20, command: node tests/hub.js }
           # delete by voice, 24 December, owner ruling (tests/hubdel.js): one clear yes, the item's own writer, and a story with delete words starts nothing
@@ -927,6 +939,8 @@ jobs:
           - { gate: achpattern, timeout: 20, command: node tests/achpattern.js }
           - { gate: avease, timeout: 20, command: node tests/avease.js }
           - { gate: bodydial, timeout: 20, command: node tests/bodydial.js }
+          # 27 December: what to check at a body part (tests/partcheck.js). New, so report only first.
+          - { gate: partcheck, timeout: 20, command: node tests/partcheck.js }
           - { gate: cheer, timeout: 20, command: node tests/cheer.js }
           - { gate: cqface, timeout: 20, command: node tests/cqface.js }
           - { gate: lawsee, timeout: 20, command: node tests/lawsee.js }

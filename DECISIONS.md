@@ -10,6 +10,59 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## What to check at a body part. Ruled 27 December.
+
+The owner walked the body part by part and okayed each. The meanings live in `PARTCHECK` (`atuned_src/engine/data/practice.js`) and reach a person on the Body page, on hover over a part button and in the answer a press opens, under "Something to check". Left is the inner world, right is outer action. Every line is a question to check, never a diagnosis. `tests/partcheck.js` holds it.
+
+His words, part by part:
+
+- Throat: "So if the throat is the home to will, directed will, it's basically saying, I don't know which way to go. So left is internal world, right is action."
+- Shoulder: "when our shoulders start to close and curl forward, we're signaling a lack of confidence. Even though we may display confidence... bravery, confidence has been diminished... When we're feeling prideful and confident, the shoulders pull back... It's an expression of expansion, of confidence, courage, bravery." And: "Helplessness. That's a good one. For the shoulders." "Right. Unable to lift."
+- Chest: "And the chest is too with the bravery and confidence. It's there too. It crosses the upper chest."
+- Hands: both are receiving and giving, by doing or by thinking; "I'll do better next time" after praise is rejecting the gift.
+- Hips and pelvis: unable to move forward, not safe to move forward, left and right; left is spinning and thinking. Pelvis is not safe expressing myself, or "I never get the things that I want".
+- Mid back: "the sadness bends the body forward, and then the grief is the kind of upper back, mid upper back leaning forward."
+- Jaw: "I'm not saying the thing I should say. And so the clenchedness is the vehicle, or I'm so stressed from my work that the clenchedness is the vehicle."
+- Solar plexus: "home of our personal power... self value, self worth, self esteem, self respect... If any of those are violated, we feel small, insecure, shy, and we may harbor resentment and want to explode".
+- Head: "you're describing hypervigilance. That's pretty appropriate."
+- Legs and feet: moving in a direction. Left is the direction you want and have not admitted, right is what is stopping you. Feet hurting is a decision not made, and not acting affects you later on. On the first wording: "That does sound good, but it also sounds like time pressure." Then: "No, if it's not a typical thing, just rushing pressure, that's fine. That's good language." The question offered with it: "What step is waiting on you?"
+
+Left open: the draft rows he did not mark (upper arm, forearm, abdomen, thigh, knee, shin and ankle on their own, the back rows other than mid back, stomach, spine, the feeling words) stay out of the app. The existing "Commonly presents as" line on the same panel names illnesses; it was not touched.
+
+## A visual event is what appears in SeaQ's circle or through the secret doors. Ruled 27 December.
+
+His words: "that's a good word to describe what pops up in CQ or the secret doors. Visual events." A visual event on her screen carries no words in her circle. It is a team word, used in code comments, tests and hand-backs, and is never shown to a person using the app.
+
+OVERRIDDEN in part, 27 December, after he watched the first new quest event: the green door pulled open by a thread across the page is gone. His words: "I like the animation, but it doesn't need to break the CQ area. So just have it, the animation inside CQ, have the pop open the window, and with the Windows own animation." The whole event stays inside SeaQ's circle, and the quest card then opens as a window on the pop-up card's own move.
+
+## SeaQ is sent what the name carries and the birth signs (27 December)
+
+Asked "May SeaQ be sent what your name carries and your birth signs, with a
+sentence saying so on the Privacy page?" His answer, typed: "Yes, turn it on".
+`SRC_BRIEF_WHOLE` is on. The line holds the energy of each name part and the
+sun, moon, rising and birth year, as a guess and never a reason she says. It
+holds no name, date, time or place. The Privacy page and the policy say so.
+
+## A name's root energy goes on the Summary (27 December)
+
+His words, typed: "We need to do something about that name system. For capturing
+a person's root energetics and adding that to their summary." On the page that
+reads like a newspaper: "Okay, that's where that information should go." And:
+"we need rules to get the root name energetics", "it doesn't need to be long;
+just needs to be, you know, maybe a paragraph. On each part of their name."
+
+It overrides "No etymology table". The rules are at the head of
+`engine/data/nameroots.js`: a name is read in parts, its root is the old word it
+came from, a family name built on another name is a child of it, and the root
+picks one energy that is written once, never per name. A name the table does not
+hold prints nothing and is never guessed. Nothing leaves the device.
+
+Team's picks, open to his correction: which root leads where a name has two, the
+energy each root is given, and the sentence for each place in the name. Not
+built: a person typing what their own name means. The rule for it is in
+`nameRoots` (theirs beats the table) and no field writes it yet.
+`tests/nameroot.js` holds the rules.
+
 ## A spoken quiz finisher lands on Summary. Ruled 25 December.
 
 His words: "Get your complete summary, and see what's running you." That is
@@ -1816,7 +1869,8 @@ the two routes to Expression are both kept because digit summing preserves
 value mod nine, so only the master rule can separate them. When it does, the
 parts are the reading.
 
-No etymology table. A root meaning for an arbitrary name cannot be looked up on
+OVERRIDDEN, 27 December, by "A name's root energy goes on the Summary": No
+etymology table. A root meaning for an arbitrary name cannot be looked up on
 a device that makes no outbound request, and inventing one is the kind of claim
 this instrument does not make. What a name part carries is computed, not
 remembered.
@@ -6499,3 +6553,18 @@ The team's picks, each open to his correction.
 - **Save** keeps it in a Saved list on the quest page, with no ring. A saved side quest still holds the one side place, so no new one is offered until it is started and done, or deleted.
 - **Add to ritual** writes a week of the practice the law's seat calls for, through the ritual's own writer, and keeps the quest in Saved. The card's "Add to my ritual" now does the same.
 - **Delete** is for good. Said aloud, SeaQ asks first.
+
+## Body map places moved onto landmarks, and a shoulder point. 27 December
+
+His bar for the places: "Those should be dead accurate." Every row the audit graded wrong or close moved to its own landmark. The approved figure is not redrawn: its trunk is long for a real body, so a place is set against the bone or level beside it.
+
+Team's picks, open to change:
+- A shoulder point in each arm (axillary nerve, C5 to C6). It is not a classical marma. It is fed by the brachial plexus, like the other arm points.
+- How far out the paired marks stand where no page read gives a distance: the cranial nerves in the head, the pelvic plexuses, the pudendal branches, the accessory roots.
+- Each arm point names its own nerve on hover, and its load still comes from the plexus those nerves leave.
+
+Names, charge and seat are unchanged. Rows 99 and 108 stay as ruled. `tests/movedplaces.js` holds each moved row.
+
+## The release speed: what reads 1 is the old 0.8 (27 December)
+
+His words: "set the release speed to, like, 0.8 and treat that point 0.8 as our 1... slowing down the release and the reframe just a bit... So it may add a bit more time, but that's okay." Release and reframe both run at 0.8 of the old pace when the control reads 1; 1.25 is the old 1. The control still reads 1 as normal. Nothing runs under half speed, and a morning keeps its own pace. `REL_BASE` and `relReal` in `ui/release.js`. A hundred patterns now read 12.5 minutes.

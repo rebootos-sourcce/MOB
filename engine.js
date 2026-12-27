@@ -760,7 +760,14 @@ var ANATSPINE=[[1,13],[7,19],[11,24.2],[19,37],[20,38.6],[23,43.4],[25,46.6],[30
 var ANAT=[
  /* 3rd Eye. The chiasm is the brow line, which is where the seat's own text
     puts it: between the eyebrows. */
- {s:'Optic chiasm, and the optic nerves that meet in it', ids:[79,76], h:[[0.5,-19.4]]},
+ {s:'Optic chiasm, on the midline', ids:[79], h:[[0.5,-19.4]]},
+ /* MOVED 27 December. Cranial nerves come in pairs, one each side (StatPearls
+    NBK470353), so two nerves are two marks. The sideways millimetres here and
+    on 77, 78 and 81 are the team's pick: no page read gives a number. */
+ {s:'Optic nerves, one from each eye to the chiasm', ids:[76], h:[[28,-38],[-28,-38]]},
+ {s:'Oculomotor nerves, one each side, from the midbrain to the eye', ids:[77], h:[[12,-28],[-12,-28]]},
+ {s:'Abducens nerves, one each side, from the pons to the eye', ids:[78], h:[[10,-46],[-10,-46]]},
+ {s:'Trigeminal nerves, one each side, to the ganglion on the petrous bone (StatPearls NBK482283)', ids:[81], h:[[28,-47],[-28,-47]]},
  {s:'Lateral geniculate', ids:[83], h:[[24.8,-8.5],[-22.4,-9.4]]},
  {s:'Visual cortex', ids:[82], h:[[-8.3,3.5],[14.0,3.6]]},
  /* 85 was filed as "cortical visual pathway" and is named the optic radiation
@@ -776,7 +783,9 @@ var ANAT=[
  /* the occipital nerve is a scalp nerve and no brain atlas holds it. It
     rises at the back of the skull beside the inion, and Colin27 measures the
     inion (Iz) at z -23.1. */
- {s:'Occipital nerve, at the inion', ids:[84], h:[[0.0,-23.1]]},
+ /* MOVED 27 December from one midline mark at the inion: each nerve comes up
+    about 2.3 cm out and 1.6 cm below the bump (PMC5772481). */
+ {s:'Greater occipital nerves, one each side, below the inion', ids:[84], h:[[23,-40],[-23,-40]]},
  /* Crown */
  {s:'Top of the brain on the midline, under the superior sagittal sinus', ids:[107], h:[[2.0,77.0]]},
  {s:'Parietal lobe', ids:[91], h:[[34.4,42.6],[-34.4,42.3]]},
@@ -816,12 +825,14 @@ var ANAT=[
     left one, and an atlas centroid stands where it was measured, so one
     point is not a half lost. The right one needs that pass's measurement,
     which is not in this repository. */
- {s:'Amygdala, the left one, as the second pass measured it', ids:[98], h:[[-23.0,-18.1]]},
+ /* The right one ADDED 27 December as the left one's mirror. Two outside atlases
+    agree: Neuromorphometrics puts it at x 22, z -20, AAL at x 27, z -19. */
+ {s:'Amygdala, one each side', ids:[98], h:[[-23.0,-18.1],[23.0,-18.1]]},
  /* the brainstem, upper part the midbrain. The oculomotor nerve leaves the
     midbrain and the dorsal raphe sits in it. The abducens and trigeminal
     nerves leave the pons, inside the reticular formation's own span. */
- {s:'Midbrain: dorsal raphe, oculomotor nerve', ids:[92,77], h:[[0.5,-16.5]]},
- {s:'Brainstem: reticular formation, trigeminal and abducens nerves', ids:[96,81,78], h:[[0.6,-34.0]]},
+ {s:'Midbrain: dorsal raphe', ids:[92], h:[[0.5,-16.5]]},
+ {s:'Brainstem: reticular formation', ids:[96], h:[[0.6,-34.0]]},
  /* 108 named the Ascension Column until 12 December, which is not anatomy
     (BQ), and the owner ruled the name off for good (nodes.js, n null). It
     stands where it is filed. */
@@ -834,7 +845,9 @@ var ANAT=[
     point, a branch on the place it reaches, and research.js INSIDE says so.
     The sentence is not widened to say so: sonification.js SONIFY_NERVE_ROWS
     finds this row by its exact s, so s is identity here and stays. */
- {s:'Cardiac plexus', ids:[49,55], v:[[11.5,0]]},
+ /* 62 MOVED here 27 December from the heart's own nerves: the middle cervical
+    cardiac nerve ends in the deep cardiac plexus (Elsevier anatomy entry). */
+ {s:'Cardiac plexus', ids:[49,55,62], v:[[11.5,0]]},
  {s:'Celiac plexus', ids:[33,36], v:[[19.5,0]]},
  /* the level is the atlas's: Rohen 7e p.470 gives the lumbar plexus as L1 to
     L4, and 21.5 is the middle of 20 and 23. The 2.2 either side of the
@@ -910,7 +923,7 @@ var ANAT=[
     label), so the level is read and not extrapolated, and the point is on
     the midline, so no offset is typed. It sat on 69's shoulder point while
     it carried 69's own nerve under its other name. */
- {s:'Spinal root of the accessory nerve, at C1 just below the foramen magnum it rises through', ids:[73], v:[[1,0]]},
+ {s:'Spinal roots of the accessory nerve, one each side of the cord at C1', ids:[73], v:[[1,-0.6],[1,0.6]]},
  /* 74 at the first rib, which is where the subclavius rises to the clavicle
     and the nerve to it, off the upper trunk of the brachial plexus, meets it
     (p.413, the plexus dissected behind the clavicle). The nerve itself is not
@@ -918,7 +931,8 @@ var ANAT=[
     plexus's, not the nerve's. CHANGED 25 December: the rib's front end, under
     the clavicle, is level with T3 (level 10) and not with T1, where its back
     end is, so the mark no longer sits on the collarbone's own line. */
- {s:'Nerve to subclavius, at the first rib under the clavicle', ids:[74], v:[[10,-5.6],[10,5.6]]},
+ /* MOVED 27 December up to the collarbone, where the subclavius muscle it ends in lies. */
+ {s:'Nerve to subclavius, at the middle of the collarbone', ids:[74], u:[[45.7,21.4],[54.3,21.4]]},
  /* 57, the phrenic nerves, C3 to C5 by root but drawn where they run, down
     each side of the pericardium, so at the cardiac level, T4 to T5, the
     Heart seat's own knot. */
@@ -989,7 +1003,9 @@ var ANAT=[
  /* 41, the splenic plexus. p.279 labels the splenic artery and splenic
     plexus (20) leaving the celiac trunk and celiac plexus (21) for the
     spleen (18), so it stands at the celiac level, 19.5, on the left. */
- {s:'Splenic plexus, along the splenic artery from the celiac trunk', ids:[41], v:[[19.5,6.8]]},
+ /* MOVED 27 December in from 13 cm: the spleen stands about 4.5 to 6 cm left of
+    the midline (anatomyatlases.org, Spleen). */
+ {s:'Splenic plexus, along the splenic artery to the spleen', ids:[41], v:[[19.5,2.9]]},
  /* 42, the pancreatic plexus. No page read labels the plexus itself, so the
     landmark is the organ, as 74's is the muscle: p.325's horizontal section
     is printed as "at the level of 12th thoracic vertebra" and carries the
@@ -1005,7 +1021,9 @@ var ANAT=[
     level of the diaphragm" (C). The oesophageal opening is at T10, 17,
     standard and not printed. The branches leave the trunk there for the
     liver, on the right. */
- {s:'Hepatic branches of the anterior vagal trunk, at the oesophageal opening, T10', ids:[47], v:[[17,-4.8]]},
+ /* MOVED 27 December from 9 cm out at T10: they run from the food pipe opening
+    across the lesser omentum to the liver hilum; this is the middle of that run. */
+ {s:'Hepatic branches of the anterior vagal trunk, across the lesser omentum', ids:[47], v:[[18.5,-1.2]]},
  /* 35, the aortic plexus on the front of the abdominal aorta, between the
     superior and inferior mesenteric arteries: p.335 labels both ganglia on
     the aorta (10 and 25) and p.328 both arteries (2 and 25). The superior
@@ -1026,7 +1044,7 @@ var ANAT=[
     oesophageal plexus since 11 December, which is what the two nerves form
     on exactly this stretch (p.275, p.276, p.278 to 280); the place is the
     one it always was. */
- {s:'The oesophageal plexus, the two vagus nerves round the oesophagus between the aortic arch and the diaphragm', ids:[51], v:[[14.25,-1.2],[14.25,1.2]]},
+ {s:'The oesophageal plexus, one net round the food pipe on the midline', ids:[51], v:[[14.25,0.4]]},
  /* 61, the pulmonary branches of the vagus. p.278 labels them (5) at the
     bifurcation of the trachea (6), the lung roots, which is T4 to T5, the
     Heart knot. */
@@ -1043,7 +1061,9 @@ var ANAT=[
     the sternal angle, level with T4 behind, and below the clavicle it is a
     little above that, 10.5 on this count. T2, where the rib starts at the
     back, would draw this above the collarbone. */
- {s:'Pectoral nerves, under the clavicle at the second rib', ids:[60], v:[[10.5,-6.5],[10.5,6.5]]},
+ /* MOVED 27 December: about 8 cm from the middle of the breastbone and 3 cm under
+    the collarbone (Ozel 2011; 6 to 10 cm from the joint, Taylor and Francis). */
+ {s:'Pectoral nerves, under the collarbone', ids:[60], u:[[45.6,22.9],[54.4,22.9]]},
  /* 7, the iliohypogastric nerve (named so in nodes.js since 29 November). p.470
     labels its anterior cutaneous branch (23) on the lower abdominal wall,
     and p.472's photograph labels the anterior superior iliac spine (5) at
@@ -1095,8 +1115,8 @@ var ANAT=[
     Every row here is an address a chart point stands for through anatomy, the
     reason for each in proto/anatomy-ref/match.js, and nothing already placed
     by the atlas or the spine moved: those measured on or near the charts. */
- {s:'Hridaya: the heart\'s own nerves, pericardial, great cardiac, coronary',
-  ids:[53,62,63], c:['m.hridaya','112.sternal'], f:[[50,27.95]]},
+ {s:'Hridaya: the heart\'s own nerves, pericardial, coronary',
+  ids:[53,63], c:['m.hridaya','112.sternal'], f:[[50,27.95]]},
  {s:'Kakshadhara, the front of the armpit: the brachial plexus',
   ids:[75], c:['m.kaksha','112.axilla'], f:[[41.4,26.59],[58.6,26.59]]},
  /* CHANGED 25 December: off the 112 chart's neck mark, which stood at the
@@ -1104,7 +1124,10 @@ var ANAT=[
     the vocal folds sit in its lower half, C5 to C6 (5.75 on this count, under
     the Adam's apple); the offset from the midline is the chart's own, 1.4. */
  {s:'Manya, the vocal cords: the vagus in the neck and the larynx\'s own nerves',
-  ids:[65,66,67,71], v:[[5.75,-1.4],[5.75,1.4]]},
+  ids:[65,66,67], v:[[5.75,-1.4],[5.75,1.4]]},
+ /* 71 MOVED 27 December to the membrane it pierces, between the hyoid (C3) and
+    the thyroid cartilage (C4 to C5). */
+ {s:'Internal branch of the superior laryngeal nerve, at the thyrohyoid membrane', ids:[71], v:[[4,-0.9],[4,0.9]]},
  {s:'Stanamula, the space between the ribs under the breast: the intercostal nerves',
   ids:[54], c:['m.stanamula','112.breast'], f:[[44.99,31.07],[55.01,31.07]]},
  /* 31, the ilio-inguinal nerve (named so in nodes.js since 29 November),
@@ -1125,8 +1148,9 @@ var ANAT=[
     figure's own, which slopes more; walked in to where a mark is on the body.
     73 left this row 11 December, for the accessory nerve's spinal root at
     C1 (the neck rows above). */
- {s:'Amsa, the top of the shoulder on the trapezius: the accessory nerve',
-  ids:[69], c:['m.amsa','112.trapezius'], f:[[42.7,22.03],[57.3,22.03]]},
+ /* 69 MOVED 27 December off the Amsa chart mark, out by the shoulder tip: the
+    nerve reaches the trapezius 2 to 9 cm above the collarbone (StatPearls NBK551521). */
+ {s:'Accessory nerve, side of the neck, where it reaches the trapezius', ids:[69], u:[[46,19.3],[54,19.3]]},
  {s:'Brihati, beside the spine between the shoulder blades: thoracic nerves',
   ids:[50], c:['m.brihati','112.T4'], f:[[49.37,28.3],[50.63,28.3]]},
  /* CHANGED 25 December: off the two charts' flank mark, which stood at the
@@ -1136,7 +1160,8 @@ var ANAT=[
     at T12, standard and not printed. Out from the midline 3.4, the distance
     the approved nerve art draws its renal plexuses at. */
  {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-3.4],[20.5,3.4]]},
- {s:'The adrenal and its suprarenal plexus, on the upper pole of the kidney at T12', ids:[43,45], v:[[19,-3.4],[19,3.4]]},
+ /* MOVED 27 December in from 6 cm: the gland sits above and to the inner side of the kidney. */
+ {s:'The adrenal and its suprarenal plexus, above the kidney toward the spine, at T12', ids:[43,45], v:[[19,-2.8],[19,2.8]]},
  /* CHANGED 25 December: off the charts' mark, which stood under the drawn
     navel. The navel on this figure is at 42.3, 22.31 on this count. */
  {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], v:[[22.31,0]]},
@@ -1148,20 +1173,35 @@ var ANAT=[
     file's own rule, a part inside the structure that holds it, it stands
     where 3 and 26 stand, as 29, the ganglia inside the plexus, already does.
     research.js INSIDE carries the relation. */
- {s:'Basti, above the pubic bone: the hypogastric plexuses, the pelvic splanchnic nerves that drive the bladder, the ganglia inside the plexus, and its uterovaginal part',
-  ids:[3,26,5,24,21,30,29,25], c:['m.basti','112.belly'], f:[[50,47.7]]},
+ /* THE PELVIS, SPLIT 27 December. These stood as one mark on the midline above
+    the pubic bone. Each is a pair, one each side. The inferior hypogastric
+    plexuses lie beside the rectum (StatPearls, article 23489), the pelvic
+    splanchnic nerves run to them from S2 to S4, and the uterovaginal or
+    prostatic plexus is their part at the cervix or prostate. The sideways
+    distances are the team's pick. */
+ {s:'Inferior hypogastric plexuses and their ganglia, beside the rectum', ids:[3,26,29], v:[[28,-1.5],[28,1.5]]},
+ {s:'Pelvic splanchnic nerves and the sacral outflow, S2 to S4', ids:[5,24,21,30], v:[[27.6,-1.1],[27.6,1.1]]},
+ {s:'Uterovaginal or prostatic plexus', ids:[25], v:[[28.7,-0.9],[28.7,0.9]]},
  /* CHANGED 25 December: 22 stood with Basti above the pubic bone. The superior
     hypogastric plexus lies in front of the fifth lumbar vertebra and the
     sacral promontory, below where the aorta splits (p.335 item 13, p.472 item
     13), 24.5 on this count, where the nerve art draws it. */
  {s:'Superior hypogastric plexus, in front of L5 and the sacral promontory', ids:[22], v:[[24.5,0]]},
- {s:'Guda: the pudendal nerve, its perineal branch, its dorsal nerve and its inferior rectal nerve',
-  ids:[2,19,11,32], c:['m.guda'], f:[[50,53.93]]},
- {s:'The pelvic floor: the nerve to levator ani', ids:[12], c:['112.floor','m.guda'], f:[[50,52.28]]},
+ /* SPLIT 27 December: the pudendal nerve and its branches are two, one each
+    side, and the inferior rectal branch runs behind (StatPearls NBK554736).
+    The dorsal nerve runs beside the midline and stays one mark. */
+ {s:'Pudendal nerve and its perineal branch, one each side', ids:[2,11], u:[[48.6,53.2],[51.4,53.2]]},
+ {s:'Inferior rectal nerves, one each side, to the anal sphincter', ids:[19], u:[[48.9,53.9],[51.1,53.9]]},
+ {s:'Guda: the dorsal nerve of the penis or clitoris', ids:[32], c:['m.guda'], f:[[50,53.93]]},
+ /* SPLIT 27 December: S3 to S5 branches run on top of the floor, each side. */
+ {s:'The pelvic floor: the nerve to levator ani, one each side', ids:[12], u:[[48.5,52.3],[51.5,52.3]]},
  /* CHANGED 25 December: off the charts' mark, about 3 cm under the dimples.
     The dimples are level with S2, 26 on this count; 2.5 out is the chart's. */
- {s:'Kukundara, the dimples over the sacroiliac joints: the sacral plexus and its roots',
-  ids:[17,28,4,13], v:[[26,-2.5],[26,2.5]]},
+ {s:'Kukundara, the dimples over the sacroiliac joints: the sacral plexus', ids:[17], v:[[26,-2.5],[26,2.5]]},
+ /* MOVED 27 December: the foramina stand about 2.3 cm from the midline (cadaver study, at S3). */
+ {s:'Sacral nerve roots and their ganglia, at the sacral foramina', ids:[4,13], v:[[26,-1.25],[26,1.25]]},
+ /* MOVED 27 December up onto the wing of the sacrum, which it crosses (StatPearls, article 24483). */
+ {s:'Lumbosacral trunk, over the wing of the sacrum', ids:[28], v:[[24.8,-2.5],[24.8,2.5]]},
  /* CHANGED 25 December: the chart's mark stood on the fold under the buttock.
     The sciatic nerve and the inferior gluteal nerve come out below piriformis
     at the middle of the buttock (p.482, the triangle between the posterior
@@ -1179,7 +1219,7 @@ var ANAT=[
    scalp nerve at the back of the head, and the 3rd Eye's "inside the skull"
    rule was drawing it on the face. So BMBACK is asked before that rule.
    CHANGED 25 December: 82, the visual cortex, joined it, the back of the brain. */
-var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,82,84], BMBOTH=[69,73];
+var BMBACK=[50,59,38,39,43,45,17,28,4,13,14,9,6,1,8,16,27,82,84,19], BMBOTH=[69,73];
 function bmView(id){var n=BY[id];
  if(BMBACK.indexOf(id)>=0)return 'back';
  if(n.b==='Crown'||n.b==='3rd Eye')return 'head';
@@ -1199,8 +1239,8 @@ function bmView(id){var n=BY[id];
 function addrPlace(id){
  var n=BY[id]; if(!n)return null;
  for(var i=0;i<ANAT.length;i++){var r=ANAT[i]; if(r.ids.indexOf(n.i)<0)continue;
-  var p=r.h||r.v||r.f;
-  return {i:n.i, seat:n.b, view:bmView(n.i), marks:p?p.length:1, from:r.h?'atlas':r.v?'spine':r.f?'chart':'filed'};}
+  var p=r.h||r.v||r.u||r.f;
+  return {i:n.i, seat:n.b, view:bmView(n.i), marks:p?p.length:1, from:r.h?'atlas':r.v?'spine':r.u?'figure':r.f?'chart':'filed'};}
  return {i:n.i, seat:n.b, view:'field', marks:0, from:'field'};}
 /* ============================================================
    NERVE PATHS BETWEEN ADDRESSES. Pass 6 of the anatomy skill
@@ -1282,7 +1322,7 @@ var NERVEPATH=[
    +'beside every vertebra, so T12 is on it), p.335 items 5, 27, 29, 30 (the trunk and its three cervical ganglia), 45, 60 (its lumbar part), 34 (sacral '
    +'splanchnic nerves); p.279 item 24, p.280 items 2, 3 (the thoracic ganglia); p.471 item 18 (the trunk past L4 '
    +'to the promontory, in front of the sacrum)'},
- {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,{lv:8,at:72},49,62],
+ {nm:'Middle cervical cardiac nerve, to the cardiac plexus',k:'auto',w:[72,{lv:8,at:72},62],
   src:'p.335 items 18, 28, 29 (cardiac branches leaving the cervical ganglia), p.278 items 4, 5 (cervical cardiac '
    +'nerves descending to the bifurcation of the trachea, where the cardiac plexus is)'},
  {nm:'Greater splanchnic nerve, to the celiac plexus',k:'auto',w:[59,34,33],
@@ -1373,7 +1413,10 @@ var NERVEGAP=[
    +'right, the aortic arch on the left, p.278 items 2, 16, 21) needs a distance from the midline no page gives'},
  {nm:'Sacral splanchnic nerves, to the inferior hypogastric plexus',ids:[27,3],
   why:'p.335 items 34, 35 give the two, and nothing between them'},
- {nm:'One structure, one point',ids:[10,20,2,19,3,26,49,55,33,36,65,66,71],
+ /* 27 December: 19 and 71 moved to places of their own, and no page read gives
+    a guide from there. */
+ {nm:'No guide read for these two',ids:[19,71],why:'the inferior rectal nerve and the internal laryngeal branch: a straight line would be a guess'},
+ {nm:'One structure, one point',ids:[10,20,3,26,49,55,33,36,65,66],
   why:'research.js SAME and INSIDE: these share their place, so there is no course between them to draw'}];
 /* 11 December: 73 was in this list, sharing 69's shoulder point. PR #305
    (BI3a, Heart/Throat/Crown) moved 73's own ANAT place off that point to
@@ -1424,11 +1467,11 @@ function nervePathBez(P){
   out.push([p1.x+(p2.x-p0.x)/6,p1.y+(p2.y-p0.y)/6,p2.x-(p3.x-p1.x)/6,p2.y-(p3.y-p1.y)/6,p2.x,p2.y]);}
  return out;}
 /* ============================================================
-   THE 44 LIMB MARMA POINTS, PLACES ONLY. The owner, 24 December: "if you get
+   THE LIMB MARMA POINTS, PLACES ONLY. The owner, 24 December: "if you get
    them placed, we can figure out what they are later on. Just get the accurate
    location and we'll figure out the word later on."
 
-   Eleven points in each limb, 22 written here once and mirrored. A row carries
+   The points of each limb are written here once and mirrored. A row carries
    its name (nm, an internal key), the plain place a person reads (lab, owner
    ruling: "Say Groin"), its limb, the figure it is drawn on, the rule that places it, where
    that location comes from, and the plain words for the location. It carries no
@@ -1458,38 +1501,46 @@ function nervePathBez(P){
    silhouette shows neither, and the knee (0.285) from the same table. Three finger breadths (3 angula) is taken as 6 cm
    on a 175 cm person.
    ============================================================ */
+/* CHANGED 27 December. A twelfth point in each arm, the shoulder, the team's
+   pick (DECISIONS.md): the axillary nerve, C5 to C6, where it turns round the
+   top of the arm bone, 5 to 7 cm under the shoulder tip. And each arm point
+   names in nv the nerve really at that place; the load it shows still comes
+   from the address on the plexus those nerves leave. */
 var LIMBPTS=[
- {nm:'Kakshadhara', lab:'Front of the armpit', limb:'arm', face:'front', src:'text', say:'the front of the armpit',
+ {nm:'Axillary', lab:'Shoulder', nv:'axillary nerve', limb:'arm', face:'back', src:'text', say:'the outer side of the shoulder',
+  rule:'5 cm below the top of the shoulder, on the outer side of the arm bone',
+  at:function(L){var y=L.shoulder+5*L.angula3/6; return [L.row(y,'arm')[0]+1.6, y];}},
+ {nm:'Kakshadhara', lab:'Front of the armpit', nv:'brachial plexus', limb:'arm', face:'front', src:'text', say:'the front of the armpit',
   rule:'the front of the armpit, where the marma chart draws it (ANAT, m.kaksha)',
   at:function(L){return L.kaksha;}},
- {nm:'Lohitaksha', lab:'Top of the arm', limb:'arm', face:'front', src:'text', say:'the root of the arm, at the armpit',
+ {nm:'Lohitaksha', lab:'Top of the arm', nv:'medial cutaneous nerve of the arm', limb:'arm', face:'front', src:'text', say:'the root of the arm, at the armpit',
   rule:'just below the armpit: half way from the armpit point to the middle of the upper arm, on the inner side',
   at:function(L){var y=(L.kaksha[1]+(L.shoulder+L.elbow)/2)/2; return [(L.arm(y)+L.kaksha[0])/2, y];}},
- {nm:'Urvi', lab:'Middle of the upper arm', limb:'arm', face:'front', src:'classical', say:'the middle of the upper arm',
+ {nm:'Urvi', lab:'Middle of the upper arm', nv:'musculocutaneous', limb:'arm', face:'front', src:'classical', say:'the middle of the upper arm',
   rule:'half way from the shoulder to the elbow, on the middle of the arm',
   at:function(L){var y=(L.shoulder+L.elbow)/2; return [L.arm(y), y];}},
- {nm:'Ani', lab:'Above the elbow', limb:'arm', face:'front', src:'text', say:'three finger breadths above the elbow',
+ {nm:'Ani', lab:'Above the elbow', nv:'musculocutaneous, with the median beside it', limb:'arm', face:'front', src:'text', say:'three finger breadths above the elbow',
   rule:'3 angula above the elbow, toward the shoulder',
   at:function(L){var y=L.elbow-L.angula3; return [L.arm(y), y];}},
- {nm:'Kurpara', lab:'Inner elbow', limb:'arm', face:'front', src:'text', say:'the inner elbow',
+ {nm:'Kurpara', lab:'Inner elbow', nv:'median', limb:'arm', face:'front', src:'text', say:'the inner elbow',
   rule:'elbow height, half way from the middle of the arm to its inner (little finger) edge',
   at:function(L){return [(L.arm(L.elbow)+L.row(L.elbow,'arm')[1])/2, L.elbow];}},
- {nm:'Indrabasti', lab:'Middle of the forearm', limb:'arm', face:'front', src:'chart', say:'the middle of the forearm',
+ {nm:'Indrabasti', lab:'Middle of the forearm', nv:'median', limb:'arm', face:'front', src:'chart', say:'the middle of the forearm',
   rule:'half way from the elbow to the wrist',
   at:function(L){var y=(L.elbow+L.wrist)/2; return [L.arm(y), y];}},
- {nm:'Manibandha', lab:'Wrist', limb:'arm', face:'front', src:'chart', say:'the wrist joint',
+ {nm:'Manibandha', lab:'Wrist', nv:'median and ulnar', limb:'arm', face:'front', src:'chart', say:'the wrist joint',
   rule:'the narrowest point of the outline between forearm and hand',
   at:function(L){return [L.arm(L.wrist), L.wrist];}},
- {nm:'Kurchashira', lab:'Below the wrist', limb:'arm', face:'front', src:'chart', say:'below the wrist, at the root of the thumb',
+ {nm:'Kurchashira', lab:'Below the wrist', nv:'radial', limb:'arm', face:'front', src:'chart', say:'below the wrist, at the root of the thumb',
   rule:'just past the wrist, half way from the middle of the wrist to the thumb edge',
   at:function(L){var y=L.wrist+0.7; return [(L.arm(y)+L.row(y,'arm')[0])/2, y];}},
- {nm:'Kurcha', lab:'Base of the thumb', limb:'arm', face:'front', src:'chart', say:'the base of the thumb',
+ {nm:'Kurcha', lab:'Base of the thumb', nv:'median', limb:'arm', face:'front', src:'chart', say:'the base of the thumb',
   rule:'six tenths of the way from the wrist to the thumb web, on the thumb pad',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.6);}},
- {nm:'Kshipra', lab:'Between thumb and index finger', limb:'arm', face:'front', src:'text', say:'between the thumb and the index finger',
+ {nm:'Kshipra', lab:'Between thumb and index finger', nv:'median and radial', limb:'arm', face:'front', src:'text', say:'between the thumb and the index finger',
   rule:'the notch of the outline between thumb and index finger, a tenth back toward the wrist',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], L.webs[0], 0.9);}},
- {nm:'Talahridaya', lab:'Center of the palm', limb:'arm', face:'front', src:'text', say:'the center of the palm',
+ {nm:'Talahridaya', lab:'Center of the palm', nv:'median and ulnar', limb:'arm', face:'front', src:'text', say:'the center of the palm',
   rule:'half way from the wrist to the root of the middle finger',
   at:function(L){return limbBetween([L.arm(L.wrist),L.wrist], limbBetween(L.webs[1],L.webs[2],0.5), 0.5);}},
  {nm:'Vitapa', lab:'Groin', limb:'leg', face:'front', src:'text', say:'the groin, between the thigh and the genitals',
@@ -1511,11 +1562,11 @@ var LIMBPTS=[
   rule:'0.26 of knee to ankle below the knee, as the marma chart draws it',
   at:function(L){var y=L.knee+0.26*(L.ankle-L.knee); return [L.leg(y), y];}},
  {nm:'Gulpha', lab:'Ankle', limb:'leg', face:'back', src:'chart', say:'the ankle joint',
-  rule:'the narrowest point of the outline above the foot',
+  rule:'0.042 of stature above the sole, the height of the ankle bone',
   at:function(L){return [L.leg(L.ankle), L.ankle];}},
  {nm:'Kurchashira', lab:'Below the ankle', limb:'leg', face:'front', src:'chart', say:'below the ankle',
   rule:'just below the ankle, half way from the middle to the outer edge',
-  at:function(L){var y=L.ankle+2; return [(L.leg(y)+L.row(y,'leg')[0])/2, y];}},
+  at:function(L){var y=L.ankle+1.2; return [(L.leg(y)+L.row(y,'leg')[0])/2, y];}},
  {nm:'Kurcha', lab:'Top of the foot', limb:'leg', face:'front', src:'chart', say:'the top of the foot',
   rule:'half way from the ankle to the first web of the toes',
   at:function(L){return limbBetween([L.leg(L.ankle),L.ankle], L.toeWeb, 0.5);}},
@@ -1556,7 +1607,10 @@ function limbLandmarks(){
  /* CHANGED 25 December: the knee was the outline's narrowest row under the
     thigh, which on this figure is below the knee cap, 6 cm too low. It is a
     share of stature, as the shoulder and elbow are. */
- var knee=sole-0.285*H, ankle=narrowest(knee+10,sole-4,'leg');
+ /* CHANGED 27 December: the ankle was the narrowest row of the shin, 17 cm above
+    the sole. The outer ankle bone stands 7.3 cm up on a 175.6 cm man (ANSUR II
+    lateral malleolus height), 0.042 of stature. */
+ var knee=sole-0.285*H, ankle=sole-0.042*H;
  /* a web is a vertex higher than both its neighbours: between two fingers, or two toes */
  var high=function(j){return P[j][1]<P[j-1][1]&&P[j][1]<P[j+1][1];};
  var wx=row(wrist,'arm')[1], webs=[], toes=[];
@@ -1574,13 +1628,13 @@ function limbLandmarks(){
   arm:function(y){return y<a0?x0+slope*(y-a0):mid(y,'arm');},
   leg:function(y){return mid(y,'leg');}});}
 
-/* all 44 in figure units: each row on the person's right, then its mirror on their left */
+/* all of them in figure units: each row on the person's right, then its mirror on their left */
 var _limbPts=null;
 function limbPoints(){
  if(_limbPts)return _limbPts;
  var L=limbLandmarks(), out=[];
  ['r','l'].forEach(function(side){LIMBPTS.forEach(function(q){var p=q.at(L), x=Math.round(p[0]*100)/100;
-  out.push({nm:q.nm,lab:q.lab,limb:q.limb,side:side,face:q.face,rule:q.rule,src:q.src,say:q.say,
+  out.push({nm:q.nm,lab:q.lab,nv:q.nv||'',limb:q.limb,side:side,face:q.face,rule:q.rule,src:q.src,say:q.say,
    x:side==='r'?x:Math.round((100-x)*100)/100, y:Math.round(p[1]*100)/100});});});
  return (_limbPts=out);}
 /* 72 branches traced off the nerve artwork. each draws at the opacity its own
@@ -4929,6 +4983,10 @@ var EXPR=[
    THE PRACTICE LIBRARY. Four tracks, three tiers. Tier one is what
    a first-week person can actually do.
    ============================================================ */
+/* the track each band calls for. Here and not beside ritFor, so a quest made
+   from threads matches its practices the same way (engine/threadquest.js) */
+var TRACK4BAND={Root:'Body',Sacral:'Somatic',Solar:'Somatic',Heart:'Body',
+                Throat:'Mind','3rd Eye':'Mind',Crown:'Energy'};
 var PRACTICE=[
  {k:'escan', nm:'The Emotional Scan', track:'Somatic', min:20, tier:1,
   d:'Where the nine live in your body. The first practice in the Body Tract.',
@@ -5277,6 +5335,54 @@ var PAINREG=[
   common:'plantar fasciitis, arch collapse, numbness',
   pattern:'Contact with the ground refused. The root address will not discharge.'}];
 
+/* WHAT TO CHECK AT A PART OF THE BODY. The owner's own readings, okayed one
+   part at a time on 27 December (DECISIONS.md, "What to check at a body
+   part"). Keyed on the Body page's own region names (ui/map.js, BMREG). Left is
+   the inner world, right is outer action: a row's l and r are the person's own
+   sides, and b holds for both. Every line is a question, because it is a thing
+   to check and never a finding. Only okayed parts are here: a part with no row
+   says nothing. Legs and feet are one reading, moving in a direction, and the
+   feet carry one more line. */
+var PARTCHECK=(function(){
+ var head={b:'Are you overthinking, or always on watch?'};
+ var hand={l:'In how you think: can you take something in and feel you are worth it?',
+  r:'In what you do: can you take what is handed to you, and give with nothing in the way?'};
+ var leg=[{l:'Is there a direction you want and have not admitted yet?',r:'What is stopping you from moving?'},
+  {b:'What step is waiting on you?'}];
+ var foot=leg.concat([{nm:'If your feet hurt',b:'Is there a decision you have not made? Time is part of it, and not acting now can affect you later on.'}]);
+ return {
+  'Thigh':leg,'Back of thigh':leg,'Knee':leg,'Back of knee':leg,'Shin':leg,'Calf':leg,'Ankle':leg,
+  'Foot':foot,'Heel':foot,
+  'Head':[head,{nm:'Jaw',b:'Is there something you should say and are not saying? Or is work stress making you clench?'}],
+  'Back of head':[head],
+  'Neck':[{l:'Is there a choice about yourself that you keep going around?',
+    r:'Is there a choice about something to do that you keep going around?'},
+   {nm:'Throat',b:'Do you not know which way to go?'}],
+  'Shoulder':[{l:'Inside you, have your confidence, courage or bravery shrunk, even if you act sure?',
+    r:'Out in the world, have your confidence, courage or bravery shrunk?'},
+   {b:'Shoulders curled forward can go with less confidence, pulled back with feeling proud and sure. Do you feel helpless, like you cannot lift?'}],
+  'Chest':[{l:'Are you bracing for a hurt inside you?',r:'Are you bracing for something you have to face?'},
+   {nm:'Upper chest',b:'How are your bravery and your confidence?'}],
+  'Abdomen':[{nm:'Upper belly',b:'This is the place of your own power and drive, and of anger. Confidence is made of self value, self worth, self esteem and self respect. Did something step on one of them? Do you feel small or shy, hold a grudge, or want to blow up?'}],
+  'Palm':[hand],
+  'Back of hand':[hand],
+  'Hip':[{l:'Do you feel stuck, or not safe to move on? Check what keeps spinning in your head.',
+    r:'Do you feel stuck, or not safe to move on, in something you are doing?'}],
+  'Sacrum':[{nm:'Pelvis and sacrum',b:'Do you not feel safe to say what you feel? Do you feel you never get what you want?'}],
+  'Mid back':[{b:'Is there grief here? You can grieve a failure too. Grief can lean your whole upper body forward.'}]
+ };})();
+/* The lines for a region. side is 'l' or 'r' for one side of a sided region,
+   and '' for a midline region or both sides together. */
+function partCheck(name,side){
+ var out=[];
+ (PARTCHECK[name]||[]).forEach(function(row){
+  var pre=row.nm?row.nm+', ':'';
+  if(row.l&&side!=='r')out.push({lab:pre+(row.nm?'left':'Left')+' side, inside you',text:row.l});
+  if(row.r&&side!=='l')out.push({lab:pre+(row.nm?'right':'Right')+' side, what you do',text:row.r});
+  if(row.b)out.push({lab:row.nm||(side?'Either side':'Both sides'),text:row.b});
+ });
+ return out;}
+
 /* Release audio register, derived from the canonical figure's undisplaced
    coordinates. An unmeasured address remains at its filed seat. The first
    listening QA model clamps the range to the seven anchors.
@@ -5318,13 +5424,13 @@ function regHeight(n){
  var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
  var y=null,source='seat-fallback';
  if(row){
-  var j=row.ids.indexOf(n.i),pts=row.h||row.v||row.f;
+  var j=row.ids.indexOf(n.i),pts=row.h||row.v||row.u||row.f;
   if(pts&&pts.length){
    var p=pts[j%pts.length];
    if(row.h){var H=ANATHEAD;y=H.ytop+(H.topZ-p[1])/((H.topZ-H.earZ)/(H.year-H.ytop));source='head-coordinate';}
    else if(row.v){var R=ANATSPINE,k=0;while(k<R.length-2&&p[0]>R[k+1][0])k++;
     var a=R[k],b=R[k+1];y=a[1]+(p[0]-a[0])*(b[1]-a[1])/(b[0]-a[0]);source='spine-coordinate';}
-   else {y=p[1];source='chart-coordinate';}
+   else {y=p[1];source=row.u?'figure-coordinate':'chart-coordinate';}
   }
  }
  return {y:y,source:source};}
@@ -10442,34 +10548,40 @@ const QZ_ITEMS=[
    slots and the sign up line. */
 /* THE LIGHT SUMMARY, 25 December. His words: "Get your complete summary, and
    see what's running you." Two lines at the end of the spoken questions, one
-   law held strongly and one to look at, each a fixed line so it can be
-   recorded once. [strong, to look at]. Every line starts "You said", because
-   a number they said is all it stands on. qzLight picks; the Summary page
-   prints the same lines. */
+   law held strongly and one to look at, off a number they gave. qzLight picks;
+   the Summary page prints the same lines.
+   SAID BACK PLAINLY, 27 December. Found walking the live site: "You said you
+   sleep well when your hard work does not pay off", to a person who was asked
+   how often they lie awake, and "You said not cutting corners when someone else
+   would pay for it comes less often", which is three negatives in one line. So
+   each line is the question's own scene and their own answer to it, in the
+   words they were asked with, and a reversed law says the thing they were asked
+   about. Each row: law, scene, the line when it is held, the line when it is
+   not, and the moment to tell SeaQ about. */
 const QZ_LIGHT={}, QZ_ING={};
 [
- ['Truth','you give the honest answer','giving the honest answer'],
- ['Transparency','you tell a friend how you really are','telling a friend how you really are'],
- ['Justice','you say who really did the work','saying who really did the work'],
- ['Unity','you stop to help a stranger who is stuck','stopping to help a stranger who is stuck'],
- ['Awareness','you put the phone down at night','putting the phone down at night'],
- ['Nature','you go with it when rain wrecks your plans','going with it when rain wrecks your plans'],
- ['Presence','you put your phone away when a friend needs you','putting your phone away when a friend needs you'],
- ['Humility','you check you are right before you dig in','checking you are right before you dig in'],
- ['Equanimity','you shrug it off when someone cuts you off','shrugging it off when someone cuts you off'],
- ['Compassion','you are kind to someone you do not like','being kind to someone you do not like'],
- ['Forgiveness','you let it go by the next day when someone lets you down','letting it go by the next day when someone lets you down'],
- ['Generosity','you give a few dollars when someone asks','giving a few dollars when someone asks'],
- ['Aesthetic Beauty','you redo a job until it is done well','redoing a job until it is done well'],
- ['Courage','you start the hard talk yourself','starting the hard talk yourself'],
- ['Duty','you step in when kids are fighting','stepping in when kids are fighting'],
- ['Responsibility','you own your part when a project fails','owning your part when a project fails'],
- ['Accountability','you tell someone when you make a mistake','telling someone when you make a mistake'],
- ['Temperance','you stop at one plate','stopping at one plate'],
- ['Detachment','you sleep well when your hard work does not pay off','sleeping well when your hard work does not pay off'],
- ['Non-Harm','you do not cut corners when someone else would pay for it','not cutting corners when someone else would pay for it'],
- ['Patience','you wait in a slow line without a fuss','waiting in a slow line without a fuss']
-].forEach(function(x){ QZ_ING[x[0]]=x[2]; QZ_LIGHT[x[0]]=['You said '+x[1]+', most of the time.','You said '+x[2]+' comes less often. That one is worth a look.']; });
+ ['Truth','When your boss asks what went wrong, you','usually tell it straight','tell it straight less than half the time','time your boss asked what went wrong'],
+ ['Transparency','When a friend asks how you have been, you','usually say how you really are','say how you really are less than half the time','time a friend asked how you were'],
+ ['Justice','When you get thanked for a coworker\'s work, you','usually say it was them','say it was them less than half the time','time you got thanked for work someone else did'],
+ ['Unity','When a stranger\'s car is stuck, you','usually stop and push','stop and push less than half the time','time a stranger needed a push'],
+ ['Awareness','When you are up late on your phone, you','usually put it down','put it down less than half the time','night you stayed up on your phone'],
+ ['Nature','When rain wrecks your plans, you','usually just go with it','just go with it less than half the time','time rain wrecked your plans'],
+ ['Presence','When a friend opens up and your phone buzzes, your phone','usually stays down','stays down less than half the time','time your phone buzzed while a friend was opening up'],
+ ['Humility','When you are sure you are right, you','usually check before you dig in','usually dig in without checking','time you were sure you were right'],
+ ['Equanimity','When someone cuts you off in traffic, you','usually shrug it off','shrug it off less than half the time','time someone cut you off in traffic'],
+ ['Compassion','When someone you dislike has a bad week, you','are usually kind to them','are kind to them less than half the time','time someone you dislike had a bad week'],
+ ['Forgiveness','When a friend really lets you down, you','are usually cool with them by the next day','are cool with them by the next day less than half the time','time a friend let you down'],
+ ['Generosity','When a stranger asks you for a few dollars, you','usually hand it over','hand it over less than half the time','time a stranger asked you for money'],
+ ['Aesthetic Beauty','When a job comes out sloppy, you','usually do it over','do it over less than half the time','job you finished that came out sloppy'],
+ ['Courage','When you owe someone a hard talk, you','usually start it','start it less than half the time','hard talk you have been putting off'],
+ ['Duty','When you see two kids fighting, you','usually step in','step in less than half the time','time you saw two kids fighting'],
+ ['Responsibility','When a project flops and some of it is yours, you','usually say which part','say which part less than half the time','project that flopped, partly on you'],
+ ['Accountability','When you goof at work, you','usually tell someone','tell someone less than half the time','goof you made at work'],
+ ['Temperance','When your plate is clean and the pot is still full, you','seldom go back for seconds','usually go back for seconds','meal where there was plenty left in the pot'],
+ ['Detachment','After hard work comes to nothing, you','seldom lie awake over it','usually lie awake over it','time your hard work came to nothing'],
+ ['Non-Harm','When skipping a step at work would stick someone else with it, you','seldom skip it','usually skip it','time you could have skipped a step at work'],
+ ['Patience','When you are stuck in a slow line, you','usually wait without a fuss','wait without a fuss less than half the time','time you were stuck in a slow line']
+].forEach(function(x){ QZ_ING[x[0]]=x[4]; QZ_LIGHT[x[0]]=[x[1]+' '+x[2]+'.', x[1]+' '+x[3]+'.']; });
 const QZ_LIGHT_SAY={
  FLAT:'You gave every one the same number, so nothing stands out yet.',
  MID:'Your numbers sit close to the middle, so nothing stands out yet.',
@@ -15408,6 +15520,234 @@ var EVERY_FORMS={exhausted:'exhausting',petrified:'petrifying',cheated:'cheats',
  panicked:'panicking panics',frightened:'frightens',scared:'scares scaring',embarrassed:'embarrasses',
  misery:'miseries',humiliated:'humiliating humiliates',overwhelmed:'overwhelms',despair:'despairs despaired',
  screaming:'screamed screams'};
+/* ============================================================
+   ACTS · the one thing a person can DO instead, for every pattern the engine
+   can name. The owner, 27 December: "That's what CQ should do towards every
+   fetter, every saboteur, complex, hyper complex, super complex. And even the
+   masks... make sure that we're showing people the opposite behavior is
+   required for upregulation. And releasing the old patterns is what helps you
+   become the better version of yourself." His worked example: entitlement
+   turns into asking plainly, giving without keeping a tally, receiving what
+   comes as a gift.
+
+   An opposite used to be a feeling word (CHILD's opp) or nothing. A row here
+   is an act: short, plain, never saying the person is wrong. Where the book or
+   his own words are already a plain act they are not copied here: engine/acts.js
+   reads them where they live (DESCENT say.back, and the SABDEF lines named in
+   ACT_KEPT). tests/acts.js fails the day any item in any family has no act.
+   Addresses are keyed by storage index with the name beside it, as ADDR_SAY is.
+   ============================================================ */
+const ACT_ADDR={
+ 1:{k:'Fear', act:'Name the thing you fear out loud, then take one small step toward it.'},
+ 2:{k:'Shame', act:'Stand up straight and tell one safe person the thing you have been hiding.'},
+ 3:{k:'Guilt', act:'Say sorry once, fix what you can, and then leave it.'},
+ 4:{k:'Control', act:'Let one other person decide one thing, and go along with it.'},
+ 5:{k:'Insecurity', act:'Do one small thing on your own before you ask anyone about it.'},
+ 6:{k:'Victimhood', act:'Pick one part you can change and do it today.'},
+ 7:{k:'Scarcity', act:'Give one small thing away today and do not ask for it back.'},
+ 8:{k:'Entitlement (Root)', act:'Ask plainly for what you want, and be ready to hear no.'},
+ 9:{k:'Possession', act:'Lend or give away one thing you have been gripping.'},
+ 10:{k:'Lethargy', act:'Stand up and move for two minutes, then start the first small job.'},
+ 11:{k:'Resistance', act:'Try the new way one time before you say no to it.'},
+ 12:{k:'Compulsion', act:'Wait five minutes before you do the ritual, and breathe out slowly while you wait.'},
+ 13:{k:'Disconnection', act:'Press your feet on the floor and name five things you can see.'},
+ 14:{k:'Escapism', act:'Stay with the hard thing for two minutes, then tell someone what it was.'},
+ 15:{k:'Panic', act:'Breathe out slowly three times before you do anything.'},
+ 16:{k:'Collapse', act:'Sit up, put both feet down, and do one job for yourself.'},
+ 17:{k:'Addiction', act:'Drink water and wait ten minutes before you act on the pull.'},
+ 18:{k:'Lust', act:'Look at their face and ask one question about their life.'},
+ 19:{k:'Envy', act:'Tell the person you are glad for them, and name what you want for yourself.'},
+ 20:{k:'Jealousy', act:'Say you feel scared of losing them, and ask instead of checking.'},
+ 21:{k:'Co-Dependency', act:'Do one thing you like by yourself before you help them.'},
+ 22:{k:'Shame Of Desire', act:'Write down one thing you want, in plain words, and read it out loud.'},
+ 23:{k:'Hypersexuality', act:'Ask for time or talk when what you want is to feel wanted.'},
+ 24:{k:'Avoidance Of Pleasure', act:'Eat one thing slowly and let yourself enjoy every bite.'},
+ 25:{k:'Manipulation Through Emotion', act:'Say what you want in a calm voice, and let them answer freely.'},
+ 26:{k:'Oversensitivity', act:'Count to ten, then ask what they meant.'},
+ 27:{k:'Fantasy', act:'Do one real thing toward the story, today.'},
+ 28:{k:'Infatuation', act:'Ask them about something you do not know yet, and believe the answer.'},
+ 29:{k:'Obsession', act:'Set a timer, then switch to a different task when it rings.'},
+ 30:{k:'Guilt Of Pleasure', act:'Enjoy one good thing to the end without paying for it after.'},
+ 31:{k:'Need For Approval', act:'Make one small choice without asking what anyone thinks.'},
+ 32:{k:'Excess Emotion', act:'Breathe out slowly, then say the feeling in one short sentence.'},
+ 33:{k:'Pride', act:'Ask someone to teach you one thing.'},
+ 34:{k:'Arrogance', act:'Ask what others think before you say what you think.'},
+ 35:{k:'Competition', act:'Help the other person with one thing.'},
+ 36:{k:'Anger', act:'Walk for five minutes, then say what you need without raising your voice.'},
+ 37:{k:'Judgment', act:'Find one good reason they might have done it.'},
+ 38:{k:'Entitlement', act:'Ask plainly: "I called you a bunch and never heard back. Did I do something? Can we talk?"'},
+ 39:{k:'Rebellion', act:'Say what you want instead, not only what you are against.'},
+ 40:{k:'Perfectionism', act:'Finish it at good enough and hand it in.'},
+ 41:{k:'Force', act:'Stop pushing for one minute and ask what the other person needs.'},
+ 42:{k:'Rigidity', act:'Let one small thing be done another way, and leave it.'},
+ 43:{k:'Resentment (Solar)', act:'Tell the person what bothered you, one time, then drop it.'},
+ 44:{k:'Unworthiness', act:'Say "thank you" to praise and add nothing after it.'},
+ 45:{k:'Anxiety', act:'Name what is true right now, then do the next small step.'},
+ 46:{k:'Self-Judgment (Solar)', act:'Say to yourself what you would say to a good friend.'},
+ 47:{k:'Need To Win', act:'Let the other person have the last word.'},
+ 48:{k:'Superiority', act:'Sit with someone as an equal and ask what they know.'},
+ 49:{k:'Hatred', act:'Write the hurt down, then tear it up and do one kind thing for yourself.'},
+ 50:{k:'Resentment (Heart)', act:'Say "that hurt me" to the person, or to a safe person first.'},
+ 51:{k:'Self-Judgment (Heart)', act:'Forgive yourself out loud for one thing, then make it right if you can.'},
+ 52:{k:'Betrayal', act:'Trust a safe person with one small thing and watch what they do.'},
+ 53:{k:'Separation', act:'Send one message to someone you have been keeping out.'},
+ 54:{k:'Martyrdom', act:'Say no to one thing you would have done with a grudge.'},
+ 55:{k:'Longing', act:'Give your full attention to the person who is here now.'},
+ 56:{k:'Closed Heart', act:'Tell someone one true thing about how you feel.'},
+ 57:{k:'Manipulative Kindness', act:'Give one thing and ask for nothing back.'},
+ 58:{k:'Expectation', act:'Ask for what you want out loud before you expect it.'},
+ 59:{k:'Blame', act:'Say your own part first.'},
+ 60:{k:'False Love', act:'Ask them who they are today, and listen to the whole answer.'},
+ 61:{k:'Rejection', act:'Invite one person in, even if they might say no.'},
+ 62:{k:'Avoidance Of Grief', act:'Sit with a photo or a memory of what you lost and let the tears come.'},
+ 63:{k:'Need To Be Needed', act:'Rest for one hour while someone else handles it.'},
+ 64:{k:'Deceit', act:'Tell the true story, the same way, to everyone.'},
+ 65:{k:'Self-Silencing', act:'Say one thing you have been holding back.'},
+ 66:{k:'People Pleasing', act:'Say what you want to eat, do, or watch before anyone else picks.'},
+ 67:{k:'Lying', act:'Tell one true thing you were going to cover up.'},
+ 68:{k:'Interrupting', act:'Let them finish, wait one breath, then answer.'},
+ 69:{k:'Comparison', act:'Make one thing your own way and do not check anyone else\'s.'},
+ 70:{k:'Excuse', act:'Say "I did that" and stop there.'},
+ 71:{k:'Stage Performing', act:'Say one plain thing in your normal voice.'},
+ 72:{k:'Speaking To Be Right', act:'Ask a question and listen for what is right in their answer.'},
+ 73:{k:'Manic Expression', act:'Stop talking, breathe out, and count to ten.'},
+ 74:{k:'Talking To Avoid Feeling', act:'Stay quiet for one minute and find where you feel it.'},
+ 75:{k:'Spiritual Language To Manipulate', act:'Say what you want in everyday words.'},
+ 76:{k:'Delusion', act:'Check one fact with someone you trust.'},
+ 77:{k:'Cynicism', act:'Look for one good thing and say it out loud.'},
+ 78:{k:'Distrust', act:'Take one person at their word one time, on something small.'},
+ 79:{k:'Hypervigilance', act:'Find one thing that is safe and look at it for a full minute.'},
+ 80:{k:'Dogma', act:'Ask someone who disagrees why, and repeat it back before you answer.'},
+ 81:{k:'Overanalysis', act:'Pick one option in five minutes and try it.'},
+ 82:{k:'Projection', act:'Ask yourself where you do the same thing, and own that part.'},
+ 83:{k:'Paranoia', act:'Write what you saw, then write two other reasons it could have happened.'},
+ 84:{k:'Distortion', act:'Ask someone else what they saw before you act.'},
+ 85:{k:'Doubt', act:'Write down your first answer and act on it once.'},
+ 86:{k:'Idealism', act:'Say what is good about it just as it is, then fix one thing.'},
+ 87:{k:'Lack Of Discernment', act:'Ask one hard question before you say yes.'},
+ 88:{k:'Doubt Of God', act:'Sit quietly for five minutes and ask your question out loud.'},
+ 89:{k:'Hubris', act:'Ask for help with one thing you have been doing alone.'},
+ 90:{k:'Spiritual Pride', act:'Do a plain chore for someone and tell no one.'},
+ 91:{k:'Nihilism', act:'Do one small thing that helps one person, today.'},
+ 92:{k:'Spiritual Escapism', act:'Stay in the room and answer the hard thing first, then meditate.'},
+ 93:{k:'False Humility', act:'Say what you did well, plainly, once.'},
+ 94:{k:'Seeking Validation', act:'Do one good thing and do not show anyone.'},
+ 95:{k:'Savior Complex', act:'Ask "do you want help?" and accept no.'},
+ 96:{k:'Condemnation', act:'Let them explain before you decide anything.'},
+ 97:{k:'Need To Be Special', act:'Join in with something everyone does, and enjoy it.'},
+ 98:{k:'Unworthy Of God', act:'Sit in a quiet place and say "I belong here" three times.'},
+ 99:{k:'Defiance', act:'Follow one good instruction all the way, then say how it went.'},
+ 100:{k:'Denial Of Truth', act:'Say out loud the thing you already know.'},
+ 101:{k:'Rejection Of Spirit', act:'Go outside, look up, and give thanks for one thing.'},
+ 102:{k:'Fear Of God', act:'Sit still for one minute and let something good reach you.'},
+ 103:{k:'Anger At God', act:'Say the anger out loud or write it, all of it, then breathe out.'},
+ 104:{k:'Forgetfulness', act:'Write three things that matter to you and read them in the morning.'},
+ 105:{k:'Denial Of Light', act:'Look at the thing you were shown and name one part of it.'},
+ 106:{k:'Rejection Of Unity', act:'Join one group or meal and stay to the end.'},
+ 107:{k:'Self-Exclusion', act:'Walk into the circle and say hello first.'},
+ 108:{k:'Restless', act:'Stop when you arrive and enjoy it for five minutes.'},
+ 109:{k:'Sol Star', act:'Write who you want to be in one line, and do one thing that fits it.'},
+ 110:{k:'Stellar Gateway', act:'Sit quietly for five minutes with no screen.'},
+ 111:{k:'Earth Star', act:'Stand barefoot on the floor or ground for two minutes.'},
+ 112:{k:'Gaia Gateway', act:'Go outside and walk slowly for ten minutes.'}};
+const ACT_CHILD={
+ 'Fear':'Name what you fear, then take one small step toward it.',
+ 'Anger':'Breathe out slowly, then say what you need without raising your voice.',
+ 'Shame':'Tell one safe person the thing you have been hiding.',
+ 'Disgust':'Get close enough to learn one new thing about it before you decide.',
+ 'Apathy':'Stand up, move for two minutes, and do one small job.',
+ 'Sad':'Let yourself cry, then tell someone what you lost.',
+ 'Shock':'Press your feet down, look around the room, and say where you are.',
+ 'Surprise':'Take one breath before you answer.',
+ 'Anticipation':'Do the next small step now and leave the rest for later.'};
+const ACT_SAB={
+ 'micromanager':'Hand one job to someone else and let them do it their way.',
+ 'victim':'Pick one thing you can change and do it today.',
+ 'perfectionist':'Set a finish time, and hand it in when the time comes.',
+ 'pleaser':'Say what you want or where your limit is, once, with no sorry.',
+ 'hyper achiever':'Rest for one hour and make nothing.',
+ 'hyper vigilant':'Find one thing that is safe and look at it for one minute.',
+ 'judge':'Find one thing that is right about it and say it out loud.',
+ 'worrywart':'Say the worst thing that could happen, then one thing you would do about it.',
+ 'loner':'Ask one person to spend time with you.',
+ 'nihilist':'Do one thing worth doing, even if you do not feel it matters.',
+ 'aggressor':'Wait five seconds, then say what you are scared of before you say anything else.',
+ 'imposter':'Say one thing you know that the room does not.',
+ 'negotiator':'Start before the argument in your head is done. Do the first small step.',
+ 'restless':'Stay with this one thing twice as long as you want to.',
+ 'stickler':'Let one rule bend where it is only fear, and see what happens.',
+ 'hyper rational':'Say how you feel before you explain anything.',
+ 'deflector':'Answer the question that was asked. Wait ten seconds first if you need to.',
+ 'dramatizer':'Say it again at half the size.',
+ 'people pleaser':'Say the honest answer, even if they may not like it.',
+ 'skeptic':'Give the new idea one day before you turn it down.',
+ 'dreamer':'Do one real step today.',
+ 'martyr':'Say no to help you do not want to give. Give only what you choose.',
+ 'cynic':'Find one good thing about it and say it out loud.',
+ 'manipulator':'Ask for what you need in plain words, one time.',
+ 'overthinker':'Pick a time to decide, and decide then.',
+ 'escapist':'Stay with the feeling for two minutes and say what it is.',
+ 'catastrophizer':'Say only what is happening right now.',
+ 'enabler':'Say what you see, one time, and let them handle their part.',
+ 'control freak':'Let your jaw, shoulders, and belly go soft, and breathe out.',
+ 'seducer':'Ask for what you want in plain words instead of charming your way to it.',
+ 'rival':'Cheer for the other person, then work on your own thing.',
+ 'one upper':'Let their story be the big one. Ask what happened next.',
+ 'heartbroken':'Cry for what you lost, then call one person.',
+ 'indispensable':'Teach someone else to do your job and let them.',
+ 'spin doctor':'Tell what happened the plain way, with your part in it.',
+ 'god wrestler':'Ask for help, then stop arguing for one quiet minute.',
+ 'lost soul':'Sit quietly for five minutes and ask what you care about.',
+ 'hijacked':'Press your feet down and name three things you can see.',
+ 'entitled':'Ask plainly, give without keeping count, and take what comes as a gift.',
+ 'fixated':'Put it down, do something else for ten minutes, then look again.',
+ 'raw nerve':'Take one breath before you answer anything that surprises you.',
+ 'rescuer':'Ask if they want help, and wait for a yes.',
+ 'never enough':'Name one thing you did today and stop there.',
+ 'untethered':'Touch something solid and say your name and where you are.',
+ 'uprooted':'Stand with both feet flat and feel the floor for one minute.'};
+const ACT_CX={
+ 'dominance enforcement':'Say why it matters to you, then ask what they would do.',
+ 'blame displacement':'Say what happened, then your own part, before you name anyone.',
+ 'superiority persecution':'Ask for the thing you need, and give the other person the same fairness you want.',
+ 'narcissistic':'Say one thing they did well, and add nothing after it.',
+ 'machiavellian tactics':'Say your goal to everyone it touches. Leave them room to say no.',
+ 'antisocial':'Fix what you broke, and let someone check that you did.',
+ 'oscillation':'Keep the same bedtime and meals this week, on high days and low ones.',
+ 'abandonment reactivity':'Say "I am scared of losing you" and then ask what they meant.',
+ 'rigidity':'Say what the rule is for, then try one other way to get there.',
+ 'attention seeking':'Ask someone about their day and listen until they are done.',
+ 'threat scanning':'Stay where you are for five more minutes and watch what really happens.',
+ 'collapse':'Pick one small step you can do today, and tell someone you did it.',
+ 'scatter':'Pick one thing, set a ten minute timer, and stay with it.',
+ 'anticipatory freeze':'Set a start time and do the first two minutes.',
+ 'catastrophic bracing':'Say the worst case, then the most likely one, out loud.',
+ 'meaning withdrawal':'Do one thing you used to like, even a small one.',
+ 'retreat':'Stay in the room and say one thing to someone.',
+ 'cold analysis':'Say back how the other person feels before you say what you think.',
+ 'self erasure':'Pick something small for yourself and say it out loud.',
+ 'sacrificial ledger':'Say what you need in return before you give.',
+ 'exploitation':'Tell them what you want and what it costs them, then let them choose.',
+ 'standard enforcement':'Fix the work together and leave the person out of it.',
+ 'imposture':'Write down one thing you did well and show one person you trust.'};
+const ACT_HYPER={
+ 'Grandiosity':'Ask for feedback and say thank you to one thing you did not like hearing.',
+ 'Predatory':'Stop, and write down what it costs the other person before you move.',
+ 'Numbness':'Feel one thing on purpose: cold water, a warm cup, a song.',
+ 'Mania':'Sit down, slow your breathing, and wait a day before the big plan.',
+ 'Indiscriminate':'Pick one limit and keep it today.',
+ 'Enabling':'Let them do their own part, even if it goes slowly.',
+ 'Self-erasure':'Say what you want before you ask what they want.',
+ 'Enmeshment':'Spend one hour on something that is only yours.'};
+const ACT_MASK={
+ 'Child':'Say what you want before someone else picks for you.',
+ 'Preteen':'Say the thing first, then look around the room.',
+ 'Teen':'Say what the problem is and leave the person out of it.',
+ 'Adult':'Say what it cost you and ask for help with one part.',
+ 'Professional':'Say "I don\'t know yet" once and stay with how that feels.',
+ 'Ideological':'Ask one question about what is happening right now before you answer.'};
+/* the book's own interrupt lines that are already a plain act, read off SABDEF */
+const ACT_KEPT=['procrastinator','pessimist','avoider','innocent'];
 /* ============================================================
    THE PERCENT. One formula and one table for every score, weight and measure
    a person reads, so that "6.2" becomes "62%" by one rule everywhere and not
@@ -24318,7 +24658,8 @@ var INS_SRC_WORDS={SABDEF:'the saboteur record',SABCARD:'the saboteur card',HCX_
  HCXCARD:'the hyper complex card',CHILD:'the child emotion table',AFFIRM:'the affirmation table',
  CHALLENGE:'the daily challenge table',DOMDEF:'the domain record',APC:'the point record',HARM:'the law record',
  ARCH:'the archetype record',MASKS:'the mask record',NODES:'the address table',FAM_POLE:'the family table',
- CRISIS_SAY:'the safety line',VERP:'the Laws of Action record',TIER_BY:'the coherence word record'};
+ CRISIS_SAY:'the safety line',ACT_ADDR:'the act table',ACT_CHILD:'the act table',ACT_SAB:'the act table',
+ ACT_CX:'the act table',ACT_HYPER:'the act table',DESCENT:'the way down record',VERP:'the Laws of Action record',TIER_BY:'the coherence word record'};
 
 /* ---------- small helpers ---------- */
 function insArt(w){return /^[aeiou]/i.test(w)?'an':'a';}
@@ -24656,6 +24997,7 @@ function insightResolve(path,r,o){
  var T={S:S,SABDEF:SABDEF,SABCARD:SABCARD,HCXCARD:HCXCARD,DOMDEF:DOMDEF,AFFIRM:AFFIRM,CHALLENGE:CHALLENGE,
   FAM_POLE:FAM_POLE,CRISIS_SAY:CRISIS_SAY,HCX_LIB:HCX_LIB,CHILD:CHILD,NODES:NODES,DOMAINS:DOMAINS,ARCH:ARCH,INS_FEEL:INS_FEEL,
   MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r,
+  ACT_ADDR:ACT_ADDR,ACT_CHILD:ACT_CHILD,ACT_SAB:ACT_SAB,ACT_CX:ACT_CX,ACT_HYPER:ACT_HYPER,DESCENT:DESCENT,
   DEEP_PSYCHE:(typeof DEEP_PSYCHE!=='undefined')?DEEP_PSYCHE:undefined};
  if(!(root in T))return undefined;
  cur=T[root];
@@ -25645,6 +25987,9 @@ function insInvGap(why,kind){
    R03 rules it out of the inversion's prose. Addresses and patterns still read this. */
 function insInvFetSeg(c,first){
  return insClause(insSeg(c.opp+' is the opposite of '+c.nm+'.',['CHILD.'+c.nm+'.opp'],'mine'),first?0:1);}
+/* THE ONE THING TO DO INSTEAD (engine/acts.js), beside every opposite this register names */
+/* an act the check on a SeaQ line would hold is left to the drill, where it stands as the table's own */
+function insActInto(cl,a){if(a&&insOk(a.t)&&!INS_INV_BAN.test(a.t)&&srcVetLine('Do this instead: '+a.t,{kind:'reading'}).ok)cl.push(insClause(insSeg('Do this instead: '+a.t,[a.src],'model'),1));}
 /* the release clause, only where a release is on offer and the safety check is off */
 function insInvRoom(lead,rel,safe){
  if(safe||!rel||!rel.ok)return [];
@@ -25675,6 +26020,7 @@ function insInvAddr(n,rel,safe){
  if(!c)return insInvGap('No child emotion is mapped to this address yet, so no opposite is on file for it.');
  var cl=[insClause(insSeg('This address carries '+c.nm+'.',['NODES.'+n.i+'.cf'],'mine'),0)];
  insInvFet(c,rel,safe).forEach(function(x){cl.push(x);});
+ insActInto(cl,actOfAddr(n));
  return cl;}
 function insInvPattern(o,r,rel,safe){
  if(o.over)return insInvGap('This is already the opposite, pushed past where it helps. No further opposite is on file for it.');
@@ -25697,6 +26043,7 @@ function insInvPattern(o,r,rel,safe){
  /* the opposites of the child emotions it runs on, the heaviest held first */
  insFets(o).slice(0,2).forEach(function(c,i){cl.push(insInvFetSeg(c,!cl.length&&i===0));});
  if(!cl.length)return insInvGap('No opposite is on file for this pattern yet.');
+ insActInto(cl,actOfPattern(o));
  insInvRoom('Where it is held, a release may make room for what sits on the other side.',rel,safe).forEach(function(x){cl.push(x);});
  return cl;}
 /* the fifth register, for any selection: the opposite on file, or one honest
@@ -25717,6 +26064,7 @@ function insInversion(sel,r,rel,safe,ev){
  else if(sel.kind==='fet'){
   var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0];
   cl=c?insPolesFet(c,rel,safe):insInvGap('No opposite is on file for this child emotion yet.');
+  if(c)insActInto(cl,actOfChild(c.nm));
   at=insInvAt(c,ev);}
  else if(sel.kind==='addr'||(sel.kind==='atom'&&sel.i!=null)){
   var n=BY[sel.i]; cl=n?insInvAddr(n,rel,safe):insInvGap('No opposite is on file for this address yet.');
@@ -26181,9 +26529,16 @@ var MED_LAYERS=[
  {k:'water', nm:'Water',      clips:['water_726379']},
  {k:'wind',  nm:'Wind',       clips:['wind_817192']},
  {k:'insect',nm:'Night',   clips:['insect_196000']},
- {k:'bird',  nm:'Birds',      clips:['bird_2']},
- {k:'owl',   nm:'Owl',        clips:['owl_398734','owl_465697']}
+ {k:'bird',  nm:'Birds',      clips:['bird_2'], under:'wind_817192'},
+ {k:'owl',   nm:'Owl',        clips:['owl_398734','owl_465697'], under:'insect_196000'}
 ];
+/* HOW LOUD EACH IS ON ITS OWN, and what lies under it. Rendered 27 December:
+   alone, night sat 13 dB under rain, birds were near nothing with four silent
+   seconds in them, and an owl left ten silent seconds between calls. So a
+   sound asked for by itself is brought up and the two that come and go get a
+   low bed. Under music nothing changes */
+var MED_PLAIN_G={rain:2, water:2, wind:2, insect:6, bird:4, owl:2};
+function medLayerClips(lay,plain){return !lay?[]:lay.clips.concat(plain&&lay.under?[lay.under]:[]);}
 /* what a beat is for, in the person's words, his five with 40 the last. One at
    a time, never mixed; the care note goes with every one of them. */
 var MED_BEATS=[
@@ -34081,10 +34436,9 @@ function exdepthFill(rec,p,now){
    Blocked into 21 units of three. Resumable. Live partial CQ.
    Every completed law is its own finding.
    ============================================================ */
-var Q3=[
- {k:'left',   q:'When it costs you something, how often do you STEM?'},
- {k:'right',  q:'When nobody would know, how often do you STEM?'},
- {k:'neutral',q:'On an ordinary day, how often do you STEM without deciding to?'}];
+/* left: it costs you something. right: nobody would know. neutral: an ordinary
+   day, done without deciding to. */
+var Q3=[{k:'left'},{k:'right'},{k:'neutral'}];
 var IQ_STEM={
  Truth:'say the true thing', Transparency:'let yourself be seen as you are',
  /* JUSTICE AND HUMILITY WERE RENAMED AND THIS TABLE WAS MISSED, so six of the
@@ -34112,14 +34466,105 @@ var IQ_STEM={
  Accountability:'name it out loud to someone', Temperance:'stop at enough',
  Detachment:'let the outcome be the outcome', 'Non-Harm':'take the option that costs others least',
  Patience:'wait without leaking'};
+/* THE SIXTY THREE AS A PERSON HEARS THEM, 27 December. His words on Refine:
+   "the same thing as the questions when a person goes through the funnel". A
+   stem dropped into three frames asked nothing a person could picture, so each
+   question is its own small scene with somebody in it, in the order of Q3: it
+   costs you, nobody would know, an ordinary day. 0 is never and 10 is always,
+   and 10 is the healthy end for all twenty one, the four the quiz asks the
+   other way round included, because iqScore reverses nothing. Words only:
+   ids, order and scoring are untouched. */
+var IQ_ASK={
+ Truth:[
+  "When your boss asks if you checked the numbers and you didn't, how often do you admit it?",
+  "When you haven't read your friend's story and she'd never guess, how often do you tell her?",
+  "When your boss asks what time you got in, how often do you give the real time without thinking?"],
+ Transparency:[
+  "When a new group laughs at a show you love, how often do you still say you love it?",
+  "When a new friend thinks you love camping and would not find out, how often do you say you don't?",
+  "When a neighbor knocks and your place is messy, how often do you let them in without thinking?"],
+ Justice:[
+  "When your rent is due and you split tips with a coworker, how often do you hand over half?",
+  "When a cashier hands you too much change and nobody saw, how often do you give it back?",
+  "When you're done with a friend's charger, how often do you take it back without thinking?"],
+ Humility:[
+  "When a friend proves you wrong in front of everyone, how often do you say they're right?",
+  "When you're alone and see someone you love was right in a fight, how often do you change your mind?",
+  "When your friend says there's a faster way there, how often do you just try it without thinking?"],
+ Unity:[
+  "When your coworker is swamped at closing time, how often do you stay like the mess is yours?",
+  "When a stranger's papers blow past you on an empty street, how often do you chase them like yours?",
+  "When your neighbor's trash can tips over, how often do you pick it up like yours without thinking?"],
+ Awareness:[
+  "When you're arguing with someone you love and want to win, how often do you hear yourself getting loud?",
+  "When you're home alone eating chips in front of a show, how often do you notice each handful?",
+  "When you're walking with a friend you know well, how often do you notice your pace without trying?"],
+ Nature:[
+  "When a friend gets a haircut you hate right before a party, how often do you leave it alone?",
+  "When you could redo a coworker's tidy shelf and they'd never know, how often do you leave it?",
+  "When your friend tells a very slow story, how often do you let her finish without thinking?"],
+ Presence:[
+  "When someone you love calls upset while your friends wait, how often does your mind stay with them?",
+  "When a neighbor tells a long story on the phone and can't see you, how often do you keep listening?",
+  "When your friend is talking over lunch, how often does your mind stay at the table without trying?"],
+ Equanimity:[
+  "When your bus breaks down and you'll lose a day's pay, how often do you stay calm?",
+  "When you spill coffee on your papers and nobody's home to hear, how often do you stay calm?",
+  "When a friend changes your breakfast plans, how often do you stay calm without trying?"],
+ Compassion:[
+  "When your friend cries about her job and you're late, how often do you listen without fixing it?",
+  "When a friend sends a sad voice note and would never know you skipped, how often do you listen?",
+  "When your friend has a bad day, how often do you just feel for them, not fix it, without thinking?"],
+ Forgiveness:[
+  "When your friend never paid you back or said sorry, how often do you drop it anyway?",
+  "When a coworker was rude and you could quietly get even, how often do you drop it?",
+  "When someone in your family snaps at you at breakfast, how often is it gone by dinner without trying?"],
+ Generosity:[
+  "When your friend needs a ride on your day off, how often do you drive and never bring it up?",
+  "When you could leave groceries for a broke neighbor with no name on them, how often do you leave them?",
+  "When you're making coffee and a coworker walks in, how often do you pour them one without thinking?"],
+ 'Aesthetic Beauty':[
+  "When you're worn out and your friend's cake needs frosting, how often do you do it with care?",
+  "When you paint a shelf for a friend, how often do you paint the back they'll never see?",
+  "When you make lunch for someone on a busy day, how often do you make it nice without thinking?"],
+ Courage:[
+  "When you want a raise and your boss might say no, how often do you ask her?",
+  "When you get a scary bank letter and no one knows, how often do you open it that day?",
+  "When someone you've been dodging calls, how often do you pick up without thinking?"],
+ Duty:[
+  "When you promised to cook for a friend and others invite you out, how often do you cook?",
+  "When it's your turn to clean the break room and nobody checks, how often do you clean it?",
+  "When a neighbor's package sits in your way, how often do you take it to their door without thinking?"],
+ Responsibility:[
+  "When your boss blames a coworker for a mess you both made, how often do you say you helped?",
+  "When your group runs late and nobody can tell you were slow too, how often do you say so?",
+  "When you misread the map and you both get lost, how often do you say so without thinking?"],
+ Accountability:[
+  "When you crack your friend's phone and fixing it won't be cheap, how often do you tell her?",
+  "When you break a coworker's mug and they blame someone else, how often do you say it was you?",
+  "When you forgot to text a friend back, how often do you tell them you forgot without thinking?"],
+ Temperance:[
+  "When you're full and your friend will be hurt if you say no, how often do you stop?",
+  "When you're alone with a bag of cookies and nobody's counting, how often do you stop when you've had enough?",
+  "When your show ends and the next one starts itself, how often do you turn it off without thinking?"],
+ Detachment:[
+  "When you worked weeks for a job someone else got, how often do you leave it at that?",
+  "When you don't make the team and nobody knows you tried, how often do you leave it be?",
+  "When a friend picks a different place to eat than yours, how often are you fine without trying?"],
+ 'Non-Harm':[
+  "When the short way cuts through your neighbor's new grass, how often do you walk the long way?",
+  "When your bin is full and you could sneak trash into your neighbor's, how often do you keep it?",
+  "When someone nearby is asleep and you want music, how often do you grab headphones without thinking?"],
+ Patience:[
+  "When you're starving and your friend is still getting dressed, how often do you wait without sighing?",
+  "When you're home alone on hold with the bank, how often do you wait without grumbling?",
+  "When the person ahead of you slowly counts out coins, how often do you just wait without thinking?"]};
 function iqList(){ var out=[];
  SI.forEach(function(l,li){ Q3.forEach(function(t,ti){
   out.push({law:l.nm, band:l.b, side:t.k, i:li*3+ti, block:li,
-   /* NO FALLBACK. See the note on the table above: the fallback substituted the
-      law's own name as a verb, which reads as a sentence and therefore hid a
-      missed rename for as long as it existed. A missing phrase is a defect and
-      has to look like one. */
-   q:t.q.replace('STEM',IQ_STEM[l.nm])});});});
+   /* NO FALLBACK. See the note on IQ_STEM above: a law with no questions has
+      to throw and not read like a broken sentence. */
+   q:IQ_ASK[l.nm][ti]});});});
  return out;}
 function iqScore(p){
  if(!p||!p.intake||!p.intake.answers)return {};
@@ -43666,10 +44111,22 @@ function srcBriefFormula(f){
  t=t.charAt(0).toUpperCase()+t.slice(1)+'.';
  return /\d/.test(t)||!srcVetLine(t,{kind:'reading'}).ok?null:{w:w,t:t};}
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
+/* THE WHOLE PERSON'S LINE, on since 27 December, the owner: "Yes, turn it on".
+   The Privacy page says what it holds. It never holds a name or a birth date. */
+var SRC_BRIEF_WHOLE={on:true};
+function srcBriefWhole(w){
+ if(!w)return null;
+ var g=w.signs||{}, s=[], n=(w.names||[]).map(function(x){return String(x).toLowerCase();});
+ if(n.length)s.push('their name carries '+srcBriefList(n));
+ var sg=[g.sun&&'sun in '+g.sun,g.moon&&'moon in '+g.moon,g.rising&&g.rising+' rising',g.animal&&'born in a '+(g.element?g.element+' ':'')+g.animal+' year'].filter(Boolean);
+ if(sg.length)s.push(sg.join(', '));
+ if(!s.length)return null;
+ return {w:[g.sun,g.moon,g.rising].filter(Boolean),
+  t:'Quiet guides to how their energy moves, never a reason you say to them: '+s.join('; ')+'.'};}
 var SRC_BRIEF_ORDER=['name','top','cq','formula','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
-var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
+var SRC_BRIEF_GUESS=['feel','heard','week','topic','whole'];
 var SRC_BRIEF_REC=['top','cq','formula','laws','last','practice','ritual','quest','turn','change','tests'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
@@ -43810,13 +44267,15 @@ function srcPersonBrief(o,who,skip){
  /* THE OPEN THREAD, 22 December (engine/threads.js): one phrase, the one the
     next offer would name, cut with the same strip as the rest. It sits ahead
     of the stack, the week and the topic, so the cut takes those first. */
- var th=cl(o.thread,60); if(th)P.thread={w:[th],t:'Open thread: '+th+'.'};
+ /* 27 December: with its pieces, depth and agreed links where the page has them (thrBriefLine) */
+ var th=cl(o.thread,60), tl=th?cl(o.threadLine,THR_LINE_MAX):''; if(th)P.thread={w:[th],t:tl||'Open thread: '+th+'.'};
  /* WHAT THEY ASKED CQ TO REMEMBER, 25 December (memBrief, engine/memory.js): only
     what today's words name, three at the most, each kept on their own yes */
  var mm=(Array.isArray(o.memory)?o.memory:[]).slice(0,3).map(function(x){return {w:x.w||[],t:cl(x.t,120)};}).filter(function(x){return x.t;});
  var mem=function(n){var r=mm.slice(0,n); return {w:r.reduce(function(a,x){return a.concat(x.w);},[]),
   t:'You remember, from what they kept and released: '+r.map(function(x){return x.t;}).join('; ')+'. Never list this or open with it. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};};
  if(mm.length)P.mem=mem(mm.length);
+ var wh=SRC_BRIEF_WHOLE.on&&srcBriefWhole(o.whole); if(wh)P.whole=wh;
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything
@@ -45558,9 +46017,7 @@ function converge(name,r,sp){
    consonant Y. The rule is one line and it is written down, which
    is more than most tables that use it can say.
 
-   No etymology table. A root meaning for an arbitrary name cannot
-   be looked up on a device that makes no outbound request, and
-   inventing one is the kind of claim this instrument does not make.
+   The root a name comes from is engine/nameroot.js, since 27 December.
    What a name part carries is its own number, its cornerstone and
    its capstone, and those are computed rather than remembered.
    ============================================================ */
@@ -45739,6 +46196,159 @@ function numerologyOf(name,p){
  var bd=(p&&p.who&&p.who.born&&p.who.born.date)
   ||((typeof BIRTH!=='undefined'&&BIRTH[name]&&BIRTH[name].d)||null);
  return numerology(full,bd);}
+/* ============================================================
+   NAME ROOTS. Owner, 27 December: "We need to do something about that name
+   system. For capturing a person's root energetics and adding that to their
+   summary", and "it doesn't need to be long... maybe a paragraph. On each part
+   of their name." He asked for it first on 1 October. This overrides "No
+   etymology table" for the names below and for no others.
+
+   THE RULES, and nameroots() in engine/nameroot.js is where they run.
+     1  A name is read in its parts: first, middle, last.
+     2  A part's root is the old word it came from, out of the table below.
+        One root leads. A second real root is said once, as "It can also mean".
+     3  A family name built on another name is read as that name. O, Mc, Mac
+        and Fitz in front, and son or sen on the end, mean a child of it.
+     4  The root picks one energy out of NAME_ENERGY. The energy says how that
+        root behaves and what it does when it runs hot. It is written once per
+        energy and never per name, so two names with one root never disagree.
+     5  The part's place says when it is felt: the first is the one people
+        call, the middle runs underneath, the last came down the family.
+     6  What the person says their own name means beats the table.
+     7  A name the table does not hold prints nothing and is never guessed.
+
+   The roots are the ones standard name dictionaries give. The energies are the
+   team's reading of those roots, open to the owner's correction.
+   ============================================================ */
+/* energy: [the name of it, how it behaves, when it runs hot] */
+var NAME_ENERGY={
+ pierce:['Cuts through','It gets to the point fast and goes through what stops other people.','it cuts the people it meant to reach.'],
+ win:['Champion','It steps forward and stands for the others, so people hand it the hard part.','it fights battles that belong to somebody else.'],
+ rise:['Stands tall','It lifts the head and holds itself to a higher mark. People look up when it walks in.','it cannot be seen getting something wrong.'],
+ lead:['Leads','It decides, and other people move with it.','it carries the whole thing alone and calls that strength.'],
+ protect:['Protects','It stands between people and harm, often before they notice any.','it guards a door that nobody is at.'],
+ build:['Builds','It works on a thing until the thing stands up by itself.','it keeps working so nobody can ask how it is.'],
+ fight:['Fights','It pushes back fast, and pressure wakes it up.','everything looks like a fight.'],
+ endure:['Endures','It is still standing after other people sit down.','it never says when it hurts.'],
+ gift:['Gift','It arrives as something people are glad of, and it wants to be worth that.','it keeps earning a place it already has.'],
+ give:['Gives','It hands things over easily: time, food, money, care.','it runs out and tells nobody.'],
+ devote:['Devoted','When it gives its word to something, it stays.','it stays long after the thing stopped being good for it.'],
+ light:['Light','It makes things clear. A room gets easier to see in.','it shines for other people and sits in the dark at home.'],
+ see:['Sees','It notices what other people step over, and it thinks before it moves.','it watches life from the side.'],
+ love:['Love','It goes toward people warmly, and they open up.','it trades itself away to be liked.'],
+ peace:['Peace','It lowers the noise in a room.','it swallows the argument, and the argument stays in the body.'],
+ joy:['Joy','It lifts things. People laugh sooner around it.','it makes a joke so nobody sees the heavy part.'],
+ pure:['Clean','It wants things honest, and it can tell when they are not.','nothing it does feels clean enough.'],
+ grow:['Grows','It looks after things and gives them time, and they get bigger.','it tends everybody and nobody tends it.'],
+ land:['Grounded','It belongs somewhere, and people rest against that.','it stays put when it is time to go.'],
+ water:['Flows','It moves around what blocks it and gets there anyway.','it takes the shape of whoever is in the room.'],
+ free:['Free','It needs room, and it chooses for itself.','it leaves before anybody can hold it.'],
+ speak:['Carries the word','It brings the message, and people hear it.','it says everybody else\u2019s truth and skips its own.'],
+ mend:['Mends','People bring it what is broken.','it fixes other people so it never has to look at itself.'],
+ begin:['Begins again','It starts over well. An ending does not finish it.','it starts again when staying would have been harder.'],
+ shift:['Takes the place','It finds another way in. The one who came last ends up first.','it feels like it took a place that was not its own.'],
+ join:['Joins','It connects people, and it feels it when one is missing.','it loses track of where it ends and they start.'],
+ beauty:['Beauty','It notices what is lovely and makes more of it.','it feels looked at and never known.'],
+ honor:['Honor','It treats what matters with care and expects the same back.','a small slight stays with it for days.'],
+ prosper:['Prospers','It knows what things are worth and makes more of them.','enough keeps moving further away.'],
+ wild:['Instinct','It answers before thinking does, and the first answer is usually right.','it bites first.'],
+ hear:['Hears','It hears what people mean under what they say.','it listens so long that nobody hears it.']};
+/* the part's place in the name, rule 5 */
+var NAME_PLACE={first:'It is the one people call you by, so it goes in first.',
+ middle:'It runs underneath and comes out when you need it.',
+ last:'It came down through your family, so it was running before you had a say.'};
+/* name=another spelling of it, or name|root|energy|a second root.
+   Lower case, no accents, no marks. */
+var NAME_ROOTS=[
+'aaron|high mountain, exalted|rise','abel|breath|peace','abigail|my father\u2019s joy|joy','abby=abigail','abraham|father of many|lead','adam|earth, made from the ground|land','ada|noble|rise','adele=ada','adelaide=ada','adeline=ada','adrian|from Hadria, by the water|water','adriana=adrian','agnes|pure|pure','aidan|little fire|light','aiden=aidan','ahmed|the most praised|honor','ahmad=ahmed','aisha|alive, living well|joy','alan|handsome, or little rock|endure','allen=alan','albert|noble and bright|light','alexander|defender of people|protect','alex=alexander','alexandra=alexander','alexandria=alexander','alexis=alexander','alejandro=alexander','alejandra=alexander','alessandro=alexander','alexa=alexander','sasha=alexander','sandra=alexander','lex=alexander','xander=alexander','alfred|counsel from the elves, wise advice|see','ali|high, exalted|rise','alice|noble|rise','alicia=alice','alison=alice','allison=alice','alyssa=alice','alma|soul|love|nourishing','alvin|noble friend|join','amanda|worthy of love|love','amber|the golden stone|light','amelia|work|build','amy|beloved|love','amir|prince, commander|lead','amira=amir','ana=anna','anna|grace|gift','ann=anna','anne=anna','annie=anna','hannah=anna','hanna=anna','anita=anna','nancy=anna','nina=anna','anastasia|rising again|begin','andrew|brave|endure','andre=andrew','andrea=andrew','andreas=andrew','andres=andrew','andy=andrew','drew=andrew','angela|messenger|speak','angel=angela','angelica=angela','angelina=angela','angelo=angela','anthony|beyond price|prosper','antonio=anthony','anton=anthony','antonia=anthony','tony=anthony','april|to open|begin','ariana|most holy|devote','ariadne=ariana','ariel|lion of God|wild','arnold|strong as an eagle|wild','arthur|bear|wild','asher|happy, blessed|joy','ashley|clearing of ash trees|land','audrey|noble strength|endure','august|great, honored|honor','augustus=august','austin=august','aurora|dawn|begin','ava|life, or bird|free','avery|counsel from the elves|see',
+'barbara|from another land|free','barry|spear|pierce','beatrice|she who brings joy|joy','beatriz=beatrice','bella|beautiful|beauty','benjamin|son of the right hand|devote','ben=benjamin','benedict|blessed|gift','bernard|brave as a bear|wild','beth=elizabeth','bethany|house of figs|grow','beverly|beaver stream|water','bianca|white, clear|pure','blake|dark, or bright|light','blanca=bianca','bonnie|good, pretty|joy','bradley|broad clearing|land','brad=bradley','brandon|hill with broom growing on it|land','brenda|sword|pierce','brendan|prince|lead','brian|high, noble|rise','bryan=brian','brianna=brian','bridget|the exalted one|rise','brigid=bridget','brittany|from Britain|land','brooke|small stream|water','bruce|from the brushwood|land','bruno|brown, like a bear|wild',
+'caleb|devoted, whole hearted|devote','calvin|bald|pure','cameron|crooked nose|wild','camila|one who serves at the altar|devote','camille=camila','carl|free man|free','carla=carl','karl=carl','carlos=carl','carol=carl','caroline=carl','carolina=carl','carolyn=carl','carrie=carl','charles=carl','charlie=carl','charlotte=carl','carter|one who moves goods by cart|give','carmen|song|joy|garden','casey|watchful|protect','cassandra|one who shines over men|speak','catherine|pure|pure','katherine=catherine','kathryn=catherine','kathleen=catherine','kate=catherine','katie=catherine','kathy=catherine','cathy=catherine','katrina=catherine','karen=catherine','karin=catherine','katarina=catherine','caitlin=catherine','kaitlyn=catherine','cecilia|blind, seeing another way|see','celeste|of the sky|rise','cesar|long haired, later emperor|lead','caesar=cesar','chad|battle|fight','chelsea|chalk landing place|land','cheryl|dear|love','chloe|young green shoot|grow','christian|follower of the anointed one|devote','christina=christian','christine=christian','cristina=christian','kristen=christian','kristin=christian','kristina=christian','christopher|one who carries the anointed one|devote','chris=christopher','cindy=cynthia','clara|clear, bright|light','claire=clara','clare=clara','clarence|clear, bright|light','claudia|limping, going at its own pace|endure','claude=claudia','clayton|town on clay|land','clifford|crossing by a cliff|land','clive|cliff|endure','cody|helpful, a helper\u2019s child|give','colin|young one|begin|victory of the people','colleen|girl|begin','connor|lover of hounds|wild','conor=connor','constance|steady|endure','cooper|barrel maker|build','corey|hollow, a deep place|land','craig|rock|endure','crystal|clear ice|pure','curtis|courteous|honor','cynthia|from the moon goddess\u2019s mountain|light',
+'daisy|the day\u2019s eye|light','dakota|friend, ally|join','dale|valley|land','damian|to tame|peace','damon=damian','dana|from Denmark|land','daniel|God is my judge|honor','danielle=daniel','daniela=daniel','dan=daniel','daphne|laurel tree|win','darius|holds on to what is good|protect','darren|great|rise','david|beloved|love','dave=david','dawn|daybreak|begin','dean|valley, or church leader|lead','deborah|bee|build','debra=deborah','debbie=deborah','denise|follower of the god of wine|joy','dennis=denise','derek|ruler of the people|lead','derrick=derek','theodoric=derek','desmond|from south Munster|land','diana|shining, of the sky|light','diane=diana','diego|supplanter, one who takes the place|shift|taught','dominic|belonging to the Lord|devote','dominique=dominic','donald|ruler of the world|lead','donna|lady of the house|lead','dorothy|gift of God|gift','dorothea=dorothy','theodore=dorothy','theo=dorothy','fyodor=dorothy','teodoro=dorothy','douglas|dark river|water','doug=douglas','duncan|dark warrior|fight','dustin|valiant stone|fight','dylan|great tide, son of the sea|water',
+'earl|nobleman, warrior|lead','edgar|spear of fortune|prosper','edith|wealth won in battle|prosper','edmund|protector of fortune|protect','edward|guardian of fortune|protect','eduardo=edward','ed=edward','eddie=edward','edwin|friend of fortune|prosper','eileen|bird, or beloved|love','aileen=eileen','elaine=helen','eleanor|bright, shining|light|the other one','elena=helen','helena=helen','helen|torch, bright|light','ellen=helen','elliot=elijah','elijah|my God is the Lord|devote','elias=elijah','eli|high, ascended|rise','ellie=eleanor','elizabeth|God is my promise|devote','elisabeth=elizabeth','eliza=elizabeth','elise=elizabeth','lisa=elizabeth','liz=elizabeth','betty=elizabeth','isabel=elizabeth','isabella=elizabeth','isabelle=elizabeth','elsa=elizabeth','lily|the lily flower|pure','lilly=lily','lillian=lily','ella|other, or all|join','emily|rival, eager to equal|fight','emilia=emily','emilio=emily','emma|whole|join','emmanuel|God is with us|devote','manuel=emmanuel','emmett|whole, universal|join','eric|ever ruler|lead','erik=eric','erica=eric','erika=eric','erin|Ireland|land','ernest|serious, resolute|devote','esther|star|light','ethan|solid, enduring|endure','eugene|well born|rise','eva=eve','eve|life|joy','evelyn|wished for|love','evan=john','ezra|help|give',
+'faith|trust|devote','fatima|one who weans, who lets go|free','felicia|happy, lucky|joy','felicity=felicia','felix=felicia','fernando|brave traveler|free','ferdinand=fernando','fiona|fair, white|pure','finn|fair, white|pure','fletcher|arrow maker|build','florence|in bloom|grow','flora=florence','frances|free one|free','francis=frances','francesca=frances','francisco=frances','frank=frances','franklin=frances','francesco=frances','frederick|peaceful ruler|peace','fred=frederick','frida=frederick','federico=frederick',
+'gabriel|God is my strength|endure','gabriella=gabriel','gabrielle=gabriel','gabriela=gabriel','gail=abigail','gareth|gentle|peace','gary|spear|pierce','gavin|white hawk|wild','gemma|precious stone|beauty','genevieve|woman of the people|join','geoffrey|peace of the land|peace','jeffrey=geoffrey','jeff=geoffrey','george|one who works the earth|grow','georgia=george','georgina=george','jorge=george','gerald|rules with the spear|pierce','geraldine=gerald','gerard|brave with the spear|pierce','gideon|one who cuts down|pierce','gilbert|bright promise|light','gina=regina','giovanni=john','giuseppe=joseph','glen|valley|land','glenn=glen','gloria|glory|honor','gordon|great hill|land','grace|grace, a gift not earned|gift','graham|gravel homestead|land','grant|great, tall|rise','gregory|watchful|protect','greg=gregory','gus=august','guy|wood, or guide|lead',
+'harold|leader of the army|lead','harry=henry','harriet=henry','henry|ruler of the home|lead','henrietta=henry','enrique=henry','hazel|the hazel tree|grow','heather|the moorland flower|endure','heidi=ada','hector|holds fast|endure','heloise=louis','herbert|bright army|light','holly|the holly tree|endure','hope|hope|begin','howard|high guardian|protect','hugh|mind, heart, spirit|see','hugo=hugh','hunter|one who hunts|wild','hassan|handsome, good|beauty','hussein=hassan',
+'ian=john','ibrahim=abraham','ida|work|build','imani|faith|devote','ingrid|beautiful as spring|beauty','irene|peace|peace','iris|rainbow|join','isaac|he will laugh|joy','isaiah|God saves|mend','ismail|God hears|hear','ishmael=ismail','ivan=john','ivy|the ivy plant, holding on|devote',
+'jacob|one who takes the place, holds the heel|shift','jake=jacob','james=jacob','jamie=jacob','jim=jacob','jimmy=jacob','jaime=jacob','santiago=jacob','jacqueline=jacob','jack=john','jackson|son of Jack|gift','jade|the green stone|protect','jamal|beauty|beauty','jared|coming down|give','jasmine|the jasmine flower|beauty','yasmin=jasmine','jason|healer|mend','jasper|keeper of treasure|protect','caspar=jasper','javier|new house|begin','xavier=javier','jean=john','jane=john','janet=john','janice=john','joan=john','joanna=john','joanne=john','juan=john','juana=john','johanna=john','johan=john','hans=john','john|God is gracious|gift','johnny=john','jon=john','sean=john','shawn=john','shane=john','shauna=john','jonah|dove|peace','jonathan|God has given|gift','jenna=jennifer','jennifer|white and smooth, a white wave|water','jenny=jennifer','guinevere=jennifer','gwen|white, blessed|pure','gwendolyn=gwen','jeremy|God lifts up|rise','jeremiah=jeremy','jerome|sacred name|devote','jesse|gift|gift','jessica|one who sees ahead|see','joel|the Lord is God|devote','jocelyn|from the Gauts, a people of the north|join','jordan|flowing down|water','joseph|he will add|grow','jose=joseph','josephine=joseph','joe=joseph','josie=joseph','joshua|God saves|mend','josh=joshua','jesus=joshua','joy|joy|joy','joyce|lord, leader|lead','judith|woman of Judea, praised|honor','judy=judith','jude|praised|honor','judah=jude','julia|young, soft bearded|begin','julian=julia','julie=julia','juliet=julia','julius=julia','julio=julia','justin|just, fair|honor','justine=justin','justice=justin',
+'kai|sea|water','kaya|older sister who is wise|see','kareem|generous|give','karim=kareem','keith|wood|land','kelly|bright headed, or warrior|fight','kelsey|ship victory|win','kendra|knowing|see','kenneth|handsome, born of fire|beauty','ken=kenneth','kevin|gentle birth|peace','khalid|lasting for ever|endure','kimberly|royal clearing|land','kim=kimberly','kyle|narrow channel|water','kylie|a boomerang, one that returns|begin','kurt|bold counsel|see','conrad=kurt',
+'lance|spear, to pierce|pierce|land','lancelot=lance','lara=laura','larry=laura','laura|laurel, the winner\u2019s leaf|win','lauren=laura','lawrence=laura','laurence=laura','lorenzo=laura','layla|night|see','leila=layla','leah|weary, still going|endure','lena=helen','leo|lion|wild','leon=leo','leonard|brave as a lion|wild','leonardo=leonard','leslie|garden of holly|grow','levi|joined|join','liam=william','linda|gentle, or beautiful|beauty','lindsay|island of linden trees|land','lindsey=lindsay','lionel=leo','logan|small hollow|land','lois|better, more pleasing|joy','lola=dolores','dolores|sorrows|endure','loretta=laura','louis|famous in battle|fight','luis=louis','louise=louis','luisa=louis','lewis=louis','lucas|from Lucania, light|light','luke=lucas','luca=lucas','lucy|light|light','lucia=lucy','lucille=lucy','lucius=lucy','luna|moon|light','lydia|from Lydia|land','lyle|from the island|land','lynn|lake|water','lynne=lynn',
+'mabel|worthy of love|love','mackenzie|child of the handsome one|beauty','madeline|from Magdala, the tower|rise','madeleine=madeline','magdalena=madeline','madison|child of the mighty in battle|fight','malcolm|follower of Saint Columba, the dove|peace','malik|king|lead','marcus|of Mars, the god of war|fight','mark=marcus','marc=marcus','marco=marcus','marcos=marcus','marcia=marcus','martin=marcus','martina=marcus','mario=marcus','margaret|pearl|beauty','margarita=margaret','margot=margaret','greta=margaret','megan=margaret','meghan=margaret','peggy=margaret','maggie=margaret','marjorie=margaret','rita=margaret','maria=mary','marie=mary','mary|wished for child, or rebellious|love|a drop of the sea','marian=mary','marianne=mary','marion=mary','mariah=mary','miriam=mary','maryam=mary','mia=mary','molly=mary','maura=mary','maureen=mary','marilyn=mary','marina|of the sea|water','marlon|little hawk|wild','marshall|one who tends horses|lead','martha|lady of the house|lead','mason|one who builds in stone|build','matthew|gift of God|gift','matt=matthew','matteo=matthew','mateo=matthew','matilda|mighty in battle|fight','maurice|dark skinned|endure','max=maximus','maximus|the greatest|rise','maxwell|Mack\u2019s spring|water','maya|water, or dream|water','melanie|black, dark|see','melissa|honey bee|build','mercedes|mercies|give','michael|who is like God|honor','michelle=michael','micah=michael','mike=michael','miguel=michael','mikhail=michael','michaela=michael','mitchell=michael','mila|dear, gracious|love','miles|gracious, or soldier|fight','milo=miles','minnie=william','miranda|worthy of wonder|beauty','mohammed|praised|honor','muhammad=mohammed','mohamed=mohammed','monica|one who advises|see','morgan|sea born|water','moses|drawn out of the water|water','musa=moses','murray|settlement by the sea|water','myra|perfumed oil|mend',
+'nadia|hope|begin','naomi|pleasant|joy','natalie|birthday|begin','natalia=natalie','natasha=natalie','noel=natalie','noelle=natalie','nathan|he gave|gift','nathaniel=nathan','nate=nathan','neil|champion|win|cloud','neal=neil','niall=neil','neill=neil','nelson=neil','nia|purpose, or bright|light','nicholas|victory of the people|win','nicole=nicholas','nicolas=nicholas','nick=nicholas','nikolai=nicholas','nora=honor','honor|honor|honor','noah|rest, comfort|peace','noor|light|light','nur=noor','norman|northman|free',
+'olga=helga','helga|holy, blessed|devote','olivia|olive tree|peace','oliver=olivia','omar|long lived, flourishing|prosper','umar=omar','oscar|spear of the gods|pierce','otis|wealth|prosper','otto=otis','owen|well born, noble|rise|young warrior','eoin=john',
+'paige|young helper|give','pamela|all sweetness|love','parker|keeper of the park|protect','patricia|noble born|rise','patrick=patricia','patrice=patricia','pat=patricia','paul|small, humble|peace','paula=paul','pablo=paul','pauline=paul','paolo=paul','pearl|pearl|beauty','penelope|weaver|build','percival|one who pierces the valley|pierce','perry|pear tree|grow','peter|rock|endure','pedro=peter','pierre=peter','pete=peter','petra=peter','philip|lover of horses|wild','phillip=philip','phil=philip','phoebe|bright|light','phyllis|green leaves|grow','piper|one who plays the pipe|joy','preston|priest\u2019s town|devote','priscilla|ancient, venerable|honor','priya|beloved|love',
+'quentin|the fifth|join','quinn|chief, counsel|lead',
+'rachel|ewe, gentle one|peace','raquel=rachel','ralph|wolf counsel|wild','ramon=raymond','randolph|shield wolf|protect','randy=randolph','raphael|God heals|mend','rafael=raphael','raymond|wise protector|protect','ray=raymond','raven|the raven|see','rebecca|to bind, to join|join','becky=rebecca','regina|queen|lead','reina=regina','reginald|ruler\u2019s counsel|lead','reynaldo=reginald','ronald=reginald','ron=reginald','ronnie=reginald','reid|red haired|fight','reuben|look, a son|see','rhys|full of fire|fight','reese=rhys','renee|born again|begin','rene=renee','renata=renee','richard|strong ruler|lead','ricardo=richard','rick=richard','riley|brave|endure','robert|bright fame|light','roberta=robert','roberto=robert','robin=robert','rob=robert','bob=robert','rupert=robert','roderick|famous ruler|lead','rodrigo=roderick','rodney|island clearing|land','roger|famous spear|pierce','roland|famous land|land','rory|red king|lead','rosa=rose','rose|the rose|beauty','rosemary|dew of the sea|water','rosalind=rose','ross|headland|land','roy|king, or red|lead','ruby|red stone|love','russell|little red one|fight','ruth|friend, companion|join','ryan|little king|lead',
+'sabrina|the river Severn|water','salma|safe, at peace|peace','salim=salma','salome=solomon','samantha=samuel','samuel|God has heard|hear','sam=samuel','sarah|princess|lead','sara=sarah','sally=sarah','savannah|open grassland|free','scarlett|bright red cloth|beauty','scott|from Scotland|land','sebastian|honored|honor','selena|moon|light','serena|calm|peace','sergio|one who serves|devote','sergei=sergio','seth|appointed, put in place|honor','shannon|old river|water','sharon|the fertile plain|grow','shirley|bright clearing|light','sheila=cecilia','sidney|wide island|land','sydney=sidney','sienna|earth red|land','sierra|mountain range|rise','silas|of the forest|wild','sylvia=silas','silvia=silas','simon|he has heard|hear','simone=simon','shimon=simon','skylar|scholar|see','solomon|peace|peace','sofia=sophia','sophia|wisdom|see','sophie=sophia','stacy=anastasia','stanley|stony clearing|land','stella|star|light','estelle=stella','stephen|crown|win','steven=stephen','stephanie=stephen','esteban=stephen','stefan=stephen','steve=stephen','stuart|keeper of the house|protect','stewart=stuart','susan|lily|pure','susanna=susan','suzanne=susan',
+'tamara|date palm|grow','tara|hill, or star|rise','tariq|the morning star, he who knocks|light','taylor|one who cuts cloth|build','teresa|harvester|grow','theresa=teresa','tessa=teresa','terrence|smooth, polished|honor','terry=terrence','thomas|twin|join','tom=thomas','tomas=thomas','tomasz=thomas','tiffany|God made visible|light','timothy|honoring God|honor','tim=timothy','tina=christian','tobias|God is good|joy','toby=tobias','todd|fox|wild','tracy|from Thrace|fight','trevor|large settlement|land','tristan|noise, tumult|fight','troy|from Troyes, a foot soldier|fight','tyler|one who lays tiles|build','tyrone|land of Owen|land',
+'ulysses|wrathful|fight','uma|light, peace|peace','ursula|little bear|wild',
+'valerie|strong, healthy|endure','valentina=valerie','valentin=valerie','vanessa|a butterfly|free','vera|faith|devote','veronica|true image, or she who brings victory|win','victor|winner|win','victoria=victor','vicky=victor','vincent|conquering|win','vince=vincent','violet|the violet|beauty','virginia|maiden|pure','vivian|alive|joy','viviana=vivian','vladimir|great ruler|lead',
+'walter|ruler of the army|lead','warren|game park, or guard|protect','wayne|wagon maker|build','wendy|friend|join','wesley|west clearing|land','whitney|white island|land','william|determined protector|protect','will=william','bill=william','willem=william','guillermo=william','wilma=william','billy=william','winston|joyful stone|joy','wolfgang|path of the wolf|wild','wren|the wren|free','wyatt|brave in war|fight',
+'yara|water lady|water','yusuf=joseph','yvonne|yew, the bow wood|endure','yvette=yvonne','yves=yvonne',
+'zachary|God remembers|hear','zach=zachary','zara|blossom, princess|beauty','zoe|life|joy','zoey=zoe','zainab|a fragrant tree|grow','cora|maiden|begin',
+'adams|child of Adam, the earth|land','aguilar|place of eagles|wild','alvarez|child of Alvaro, guardian of all|protect','anderson|child of Andrew, brave|endure','bailey|one who runs the estate|lead','baker|one who bakes bread|give','barnes|by the barns|grow','bell|bell, or handsome|speak','bennett|blessed|gift','brooks|by the stream|water','brown|brown, the earth\u2019s color|land','bryant|high, noble|rise','burns|by the stream|water','butler|keeper of the bottles|give','campbell|crooked mouth|speak','carpenter|one who builds in wood|build','castillo|castle|protect','castro|fort|protect','chan|old, lasting|endure','chavez|keys|protect','chen|old, to lay out|endure','clark|one who writes, a scholar|see','clarke=clark','cohen|priest|devote','coleman|little dove|peace','collins|child of Nicholas, victory of the people|win','cook|one who feeds others|give','cox|young one, leader of men|lead','cruz|cross|devote','davies|child of David, beloved|love','davis=davies','diaz|child of Diego|shift','edwards|child of Edward, guardian of fortune|protect','ellis|my God is the Lord|devote','evans|child of John, God is gracious|gift','farmer|one who works the land|grow','fernandez|child of Fernando, brave traveler|free','fisher|one who lives by the water|water','flores|flowers|grow','foster|one who raises others\u2019 children|give','fox|the fox|wild','garcia|bear|wild|young','gomez|man|endure','gonzales=gonzalez','gonzalez|child of Gonzalo, safe in battle|fight','gray|gray|see','green|by the village green|grow','griffin|strong lord|lead','gupta|one who protects|protect','gutierrez|child of Gutierre, ruler of the army|lead','hall|the great house|give','harris|child of Henry, ruler of the home|lead','harrison=harris','henderson|child of Henry, ruler of the home|lead','hernandez|child of Fernando, brave traveler|free','hill|by the hill|land','hughes|child of Hugh, mind and heart|see','hywel|eminent|rise','howell=hywel','jenkins|child of young John, God is gracious|gift','jimenez|child of Simon, he has heard|hear','jones|child of John, God is gracious|gift','kaur|princess|lead','khan|ruler|lead','king|king|lead','knight|knight, one who serves in arms|protect','kowalski|smith, one who works iron|build','kumar|prince, young one|begin','lee|a clearing, or the plum tree|grow','li=lee','lopez|child of Lope, the wolf|wild','martinez|child of Martin, of Mars|fight','mendoza|cold mountain|rise','miller|one who grinds grain|give','moore|by the open moor|land','morales|mulberry trees|grow','moreno|dark haired|endure','morris|dark skinned|endure','murphy|sea warrior|fight','myers|one who runs the estate|lead','nguyen|an old string instrument|joy','ortiz|child of Fortun, fortune|prosper','patel|head of the village|lead','perez|child of Peter, the rock|endure','perkins|child of little Peter, the rock|endure','phillips|child of Philip, lover of horses|wild','porter|keeper of the gate|protect','powell|child of Hywel, eminent, exalted|rise','price|child of Rhys, full of fire|fight','ramirez|child of Ramiro, famous counsel|see','ramos|branches|grow','reed|red haired|fight','reyes|kings|lead','reynolds|child of Reynold, ruler\u2019s counsel|lead','richardson|child of Richard, strong ruler|lead','rivera|riverbank|water','roberts|child of Robert, bright fame|light','robinson|child of Robin, bright fame|light','rodriguez|child of Rodrigo, famous ruler|lead','rogers|child of Roger, famous spear|pierce','romero|pilgrim to Rome|devote','rossi|red haired|fight','ruiz|child of Ruy, famous ruler|lead','sanchez|child of Sancho, holy|devote','sanders|child of Alexander, defender of people|protect','schmidt=smith','schneider|one who cuts cloth|build','sharma|joy, shelter|joy','silva|forest|wild','singh|lion|wild','smith|one who works metal|build','stevens|child of Stephen, the crown|win','stone|stone|endure','sullivan|dark eyed|see','torres|towers|rise','turner|one who shapes wood|build','vargas|steep slope|land','vasquez|child of Vasco, the Basque|land','walker|one who works cloth by walking on it|build','wallace|the stranger, from Wales|free','wang|king|lead','ward|guard|protect','watson|child of Walter, ruler of the army|lead','weber|weaver|build','west|from the west|free','white|white, fair|pure','williams|child of William, determined protector|protect','wilson=williams','wong=wang','wood|by the wood|land','woods=wood','wright|maker, builder|build','young|the younger one|begin','zhang|one who draws the bow|pierce'];
+/* THE ROOT ENERGY OF A NAME. The rules are written over the table in
+   engine/data/nameroots.js. Pure: a name in, one row a part out. */
+var NAME_IX=null;
+function nameIx(){
+ if(NAME_IX)return NAME_IX;
+ NAME_IX={};
+ NAME_ROOTS.forEach(function(s){var e=s.indexOf('=');
+  if(e>0){NAME_IX[s.slice(0,e)]={to:s.slice(e+1)};return;}
+  var c=s.split('|'); NAME_IX[c[0]]={r:c[1],e:c[2],alt:c[3]||''};});
+ return NAME_IX;}
+/* lower case, accents off, letters only. An own property only, so a person
+   called Constructor is not handed the language's own word */
+function nameKey(w){return String(w||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z]/g,'');}
+function nameHit(k){
+ var ix=nameIx(), has=function(x){return Object.prototype.hasOwnProperty.call(ix,x);};
+ if(!has(k))return null;
+ var h=ix[k]; if(h.to)h=has(h.to)?ix[h.to]:null;
+ return h&&h.r?h:null;}
+/* one word of a name to its root, or null. Rule 3: a family name built on
+   another name is a child of it */
+function nameRoot(w,part){
+ var k=nameKey(w), h=nameHit(k), m;
+ if(h)return {r:h.r,e:h.e,alt:h.alt,kin:false};
+ var tries=[];
+ /* a first name takes the front only where it is marked: Olena is not O Lena */
+ if((m=(part==='first'?/^\s*(?:o['\u2019]|mc|mac|fitz)\s?([A-Za-z\u00c0-\u024f].*)$/i:/^\s*(?:o|mc|mac|fitz)['\u2019\s]?([A-Za-z\u00c0-\u024f].*)$/i).exec(String(w||''))))tries.push(nameKey(m[1]));
+ if((m=/^(.{3,})s[oe]n$/.exec(k)))tries.push(m[1],m[1].replace(/s$/,''));
+ for(var i=0;i<tries.length;i++){h=tries[i].length>2?nameHit(tries[i]):null;
+  if(h)return {r:h.r,e:h.e,alt:h.alt,kin:true,of:tries[i].charAt(0).toUpperCase()+tries[i].slice(1)};}
+ return null;}
+function nameSpell(w){w=String(w||'').trim(); return w===w.toLowerCase()||w===w.toUpperCase()?w.toLowerCase().replace(/(^|['\u2019\s-])([a-z\u00e0-\u024f])/g,function(a,b,c){return b+c.toUpperCase();}):w;}
+/* THE WHOLE NAME. who is {first,middle,last,means:{first,middle,last}}. Each
+   part known gives {part,nm,root,energy,label,say,own}; a part not known gives
+   nothing (rule 7), and a part the person has given a meaning for says theirs
+   (rule 6). A part of two words reads as one name first, then word by word. */
+function nameRoots(who){
+ if(!who)return [];
+ var out=[], mean=who.means||{};
+ ['first','middle','last'].forEach(function(part){
+  var raw=String(who[part]||'').trim(); if(!raw)return;
+  var own=String(mean[part]||'').trim().replace(/[.\s]+$/,'');
+  if(own){out.push({part:part,nm:nameSpell(raw),root:own,energy:null,label:'',own:true,
+   say:'You say it means '+own+'. '+NAME_PLACE[part]});return;}
+  var words=nameRoot(raw,part)?[raw]:raw.split(/[\s-]+/);
+  for(var i=0;i<words.length;i++){
+   /* O Neill and Mc Donald typed with a space are one name */
+   if(/^(o|mc|mac|fitz)['\u2019]?$/i.test(words[i])&&words[i+1])words.splice(i,2,words[i]+' '+words[i+1]);
+   var h=nameRoot(words[i],part); if(!h)continue;
+   var en=NAME_ENERGY[h.e], nm=nameSpell(words[i]);
+   out.push({part:part,nm:nm,root:h.r,energy:h.e,label:en[0],own:false,
+    say:nm+' means '+(h.kin?'child of '+h.of+', ':'')+h.r+'.'+(h.alt?' It can also mean '+h.alt+'.':'')+' '+en[1]+' '+NAME_PLACE[part]+' When it runs hot, '+en[2]});}});
+ return out;}
+/* THE WHOLE PERSON, owner, 27 December: "So CQ should be able to like see all of
+   that as a whole person." One read of what a record holds about who somebody
+   is: what each part of the name carries, and the signs off the birth. A
+   part not entered is not there, and no default stands in for it. The name
+   itself never leaves this: only what it carries. Pure. */
+function wholePerson(p){
+ var who=(p&&p.who)||{}, out={names:nameRoots(who).map(function(x){return x.label;}).filter(Boolean),signs:{}};
+ var b=bornAsBirth(p), s=b&&b.d?spiritualOf(b):null;
+ if(s)[['sun','sun'],['moon','moon'],['rising','rising'],['animal','chinese'],['element','celem']].forEach(function(k){
+  if(s[k[1]])out.signs[k[0]]=s[k[1]];});
+ return out;}
 /* ============================================================
    WHERE THE FOUR SYSTEMS MEET. FV in TASKS.md, his words: "take a
    look at all the behavioral energetics where they overlap, because
@@ -50220,7 +50830,7 @@ function sonifyAddressKey(ids){
    releaseRegister owns their frequencies. Broad or ambiguous artwork
    titles stay unassigned. No biological frequency is inferred. */
 var SONIFY_NERVE_ROWS={
- 'Optic nerves and chiasm':'Optic chiasm, and the optic nerves that meet in it',
+ 'Optic nerves and chiasm':['Optic chiasm, on the midline','Optic nerves, one from each eye to the chiasm'],
  'Cardiac plexus, at the tracheal bifurcation, T4 to T5':'Cardiac plexus',
  'Celiac plexus and ganglia, T12 to L1':'Celiac plexus',
  'Lumbar plexus, L1 to L4, inside psoas':'Lumbar plexus, L1 to L4, beside the spine',
@@ -50230,10 +50840,11 @@ var SONIFY_NERVE_ROWS={
 };
 function sonifyNerve(title,mode){
  if(typeof title!=='string'||!Object.prototype.hasOwnProperty.call(SONIFY_NERVE_ROWS,title))return null;
- var row=ANAT.find(function(r){return r.s===SONIFY_NERVE_ROWS[title];});
- if(!row)return null;
- var reading=sonifyGroup(row.ids,mode);
- return reading?Object.assign({},reading,{key:'nerve:'+title,visualKey:'nerve:'+title,source:'anatomical-row',row:row.s}):null;
+ /* one title may stand on more than one row: the chiasm is one mark and its two nerves are another two */
+ var want=[].concat(SONIFY_NERVE_ROWS[title]), rows=ANAT.filter(function(r){return want.indexOf(r.s)>=0;});
+ if(rows.length!==want.length)return null;
+ var reading=sonifyGroup([].concat.apply([],rows.map(function(r){return r.ids;})),mode);
+ return reading?Object.assign({},reading,{key:'nerve:'+title,visualKey:'nerve:'+title,source:'anatomical-row',row:want.join(' and ')}):null;
 }
 function sonifyBand(band,mode){
  var b=PMBANDS.find(function(p){return p.b===band;});
@@ -50879,7 +51490,7 @@ if(typeof module!=='undefined'&&module.exports){
                   TEACHER_PRACTICE:TEACHER_PRACTICE, BECOMING:BECOMING, becomingOf:becomingOf, becomingSteps:becomingSteps,
                   TEACHER_RECIPES:TEACHER_RECIPES, RECIPE_STEPS:RECIPE_STEPS, recipeOf:recipeOf,
                   recipeRitual:recipeRitual, recipeSteps:recipeSteps,
-                  PAINREG:PAINREG, PEOPLE:PEOPLE, LAWSET:LAWSET, BIRTH:BIRTH,
+                  PAINREG:PAINREG, PARTCHECK:PARTCHECK, partCheck:partCheck, PEOPLE:PEOPLE, LAWSET:LAWSET, BIRTH:BIRTH,
                   LEX:LEX, ADJ2CHG:ADJ2CHG, WHEEL_FAMILY:WHEEL_FAMILY, PHRASES:PHRASES, LEXPLAIN:LEXPLAIN, plainSpans:plainSpans, VERP:VERP,
                   NERVEBR:NERVEBR, BODYPATH:BODYPATH, TAB:TAB,
   /* the ladder */MARKS:MARKS, FIELD_FIRST:FIELD_FIRST, centresAt:centresAt, ladderRead:ladderRead, EMB_METRIC:EMB_METRIC, embodyKeys:embodyKeys, embodyAddr:embodyAddr, embodyRead:embodyRead, embodyDid:embodyDid, markDays:markDays, BACK_GAP:BACK_GAP, ledgerRead:ledgerRead,
@@ -51082,6 +51693,8 @@ if(typeof module!=='undefined'&&module.exports){
                      a page could test them. */
                   masterNumber:masterNumber, chineseElement:chineseElement,
                   hdOf:hdOf, geneKey:geneKey,
+  /* the root energy of a name */NAME_ENERGY:NAME_ENERGY, NAME_PLACE:NAME_PLACE, NAME_ROOTS:NAME_ROOTS,
+  nameKey:nameKey, nameHit:nameHit, nameRoot:nameRoot, nameRoots:nameRoots, wholePerson:wholePerson, SRC_BRIEF_WHOLE:SRC_BRIEF_WHOLE, srcBriefWhole:srcBriefWhole,
   /* numerology */numerology:numerology, numerologyOf:numerologyOf,
                   numReduce:numReduce, numIsVowel:numIsVowel, numSum:numSum,
                   numAcross:numAcross, numParts:numParts, numSays:numSays,
@@ -56585,6 +57198,8 @@ function questOffer(p,q,o){
   ||(o.after&&r.steps.some(function(s){return s.act==='offered'&&s.after&&s.after.on===o.after.on&&s.after.id===o.after.id;}));})[0];
  if(open)return questSame(p,open);
  var step={id:'offered', at:qsIso(o.now), act:'offered', by:o.by}; if(o.after)step.after={on:String(o.after.on), id:String(o.after.id)};
+ /* the threads a quest was made from (engine/threadquest.js) */
+ if(o.th)step.th=qsCopy(o.th);
  var run={id:d.id+'.'+(mine.length+1), q:d.id, qv:d.v, by:o.by, steps:[step]}; if(own)run.def=qsCopy(d);
  return questWrite(qsP(p),run,step);}
 /* THE PERSON'S YES, at the level they picked. One main quest at a time and one
@@ -56763,11 +57378,11 @@ function questWith(p,P){return Object.assign({},p,{practice:P});}
 /* the person's yes to a quest: offered, by whoever put it to them, and taken */
 function questTake(p,q,level,o){
  o=o||{};
- var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
+ var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after, th:o.th}); if(!f.ok)return f;
  return questAccept(questWith(p,f.practice),f.run,{by:o.by, now:o.now, level:level, start:o.start, w0:o.w0});}
 function questTurnDown(p,q,o){
  o=o||{};
- var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after}); if(!f.ok)return f;
+ var f=questOffer(p,q,{by:o.from||'person', now:o.now, after:o.after, th:o.th}); if(!f.ok)return f;
  return questDecline(questWith(p,f.practice),f.run,{by:o.by, now:o.now, gone:o.gone});}
 /* A PRACTICE THE PERSON SAYS THEY DID. It is written as the person's own
    evidence and then named by the quest, the way any other record is. A
@@ -56812,9 +57427,9 @@ function questRead(p,run,o){
  var d=questRunDef(run); if(!d||!questShows(d))return null;
  var s=questState(run), L=questLevelOf(d,s.level), days=questDays(p,run,o.now), today=pracDay(o.now||Date.now());
  var kept=days.indexOf(today)>=0, ix=prIndex(p.practice), e=ix.protocols[questPlanId(run.id)];
- var steps=function(v){return v?v.steps.step_ids.map(function(i){var x=ix.protocol_steps[i];
+ var steps=function(v){return v?threadQuestDone(p,run,s,v.steps.step_ids.map(function(i){var x=ix.protocol_steps[i];
   return {id:x.id, type:x.type, k:questStepKind(x.type), say:x.instruction, practice:x.practice||null,
-   done:s.refs.some(function(r){return (x.type==='release'?r.kind==='release':r.id===questPressId(today,x.id))&&questRef(p,r,r.on).day===today;})};}):[];};
+   done:s.refs.some(function(r){return (x.type==='release'?r.kind==='release':r.id===questPressId(today,x.id))&&questRef(p,r,r.on).day===today;})};})):[];};
  return {run:run.id, id:d.id, v:d.v, kind:d.kind, placeholder:d.placeholder===true, title:d.title, intention:d.intention,
   duration:d.days, level:s.level, time:L?L.time:null, how:L?L.how:null, status:s.status,
   arch:questKeepOf(d.arch,s).map(function(a){return {id:a, nm:questArchNm(a)};}), pats:questKeepOf(d.pats,s).map(questPat),
@@ -56862,7 +57477,7 @@ function questUnder(g,key){
 function questArchWon(p){
  var by={};
  questRuns(p).forEach(function(run){
-  var d=questRunDef(run), s=questState(run); if(!d||!questShows(d)||d.kind!=='main'||s.status!=='completed')return;
+  var d=questRunDef(run), s=questState(run); if(!d||!questShows(d)||d.kind!=='main'||s.status!=='completed'||threadQuestIs(d))return;
   var q={run:run.id, title:d.title, at:s.endedAt, kept:questDays(p,run).length, lived:s.embodiment==='confirmed'};
   questKeepOf(d.arch,s).forEach(function(a){(by[a]=by[a]||[]).push(q);});});
  return CODE_ARCH.filter(function(r){return by[r[0]];}).map(function(r){
@@ -58193,8 +58808,9 @@ function cqSubjectRead(text){
   if(/^(?:i'?m|i am) (?:fine|good|okay|ok|alright|here|back|done|listening|ready)\b/i.test(c)||/^i (?:see|mean|know|guess|suppose|agree|disagree|hear)\b/i.test(c)||/^(?:that|it)\b/i.test(c))continue;
   c=c.replace(/ (?:after|before|like) (?:that|this)$/i,'').replace(/ (?:and|but|or|so|because|then|like|though|anyway|or something|and stuff|and everything)$/i,'').replace(/ (?:today|yesterday|again today)$/i,'');
   var n=c.split(' ').length;
-  if(n>11){var cut=c.replace(/^(.{12,}?) (?:when|after|before|while|which|who|in front of|even though)\b.*$/i,'$1'); c=cut; n=c.split(' ').length;}
-  if(n<3||n>11)continue;
+  /* a whole sentence is kept whole: "my boss shouted at me in front of the whole team" came back as "Your boss and the whole..." */
+  if(n>14){var cut=c.replace(/^(.{12,}?) (?:when|after|before|while|which|who|even though)\b.*$/i,'$1'); c=cut; n=c.split(' ').length;}
+  if(n<3||n>14)continue;
   if(/\b(?:the|a|an|to|of|and|with|my|at|on|for|in|i|is|was|so|that|this|it|very|not|have|had|been|be|about|from|just|get|got)$/i.test(c))continue;
   /* a verdict on themselves is never said back */
   if(/\b(?:idiot|stupid|dumb|failure|worthless|useless|loser|pathetic|broken|burden|crazy|awful person|bad (?:person|mum|mom|dad|friend)|not (?:good )?enough|hate myself|i'?m nothing)\b/i.test(c)||typeof cqgVerdict==='function'&&cqgVerdict(c))continue;
@@ -58205,27 +58821,18 @@ function cqSubjectRead(text){
   if(/\b(?:i|me|my)\b/i.test(you))continue;
   return {c:you, n:t.replace(CQS_LEAD,'').trim().split(' ').length, past:CQS_PAST.test(c), pattern:/\b(?:always|every time|whenever|every single time|keep|keeps|never|over and over|all the time)\b/i.test(c)};}
  return null;}
-/* ONE SHORT PIECE, NEVER THE WHOLE TURN. The tail that only places it goes (when, where, how long); where nothing
-   can go, "you" goes ("Skipped the gym."), or the thing it was about stands alone ("Your birthday."). */
-var CQS_TAIL=/\s+(?:last night|this morning|this afternoon|this week|today|yesterday|tonight|again|twice|once more|all (?:week|day|morning|night)|for (?:a|an|\w+) (?:year|week|month|day|hour)s?|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|in front of \w+|at (?:dinner|lunch|work|midnight|night)|in (?:the )?(?:car|meetings|the meeting)|on the way to \w+|without asking)$/i;
-/* {p: the piece} */
+/* A WHOLE SENTENCE WITH "YOU" IN IT, 27 December, the owner hates a clipped one: who did what, as they told it.
+   Only the tail that places it goes (when, how long). No "you" in it is nothing to say, and the line stays plain. */
+var CQS_TAIL=/\s+(?:last night|this morning|this afternoon|this week|today|yesterday|tonight|again|twice|once more|all (?:week|day|morning|night)|for (?:a|an|\w+) (?:year|week|month|day|hour)s?|on (?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|at (?:dinner|lunch|work|midnight|night)|in (?:the )?(?:car|meetings|the meeting)|on the way to \w+|without asking)$/i;
+/* {p: the sentence, without its full stop} */
 function cqPiece(s){
  var c=s.c, m;
- if(s.pattern)return {p:c};
- m=/^(.+?) (?:when|because|while|after|before|even though) .+$/i.exec(c); if(m&&m[1].split(' ').length>=4)c=m[1];
- while(CQS_TAIL.test(c)&&c.replace(CQS_TAIL,'').split(' ').length>=2)c=c.replace(CQS_TAIL,'');
- /* already a part of what they told */
- if(c.split(' ').length<s.n-1&&c.split(' ').length<=9)return {p:c};
- if(/^you(?:\u2019re|\u2019ve)? /i.test(c)){
-  if(c===s.c)c=c.replace(/^you(?:\u2019re|\u2019ve)? (?:finally )?/i,'');
-  return {p:c.split(' ').length>9?c.split(' ').slice(0,8).join(' ').replace(/ (?:the|a|an|to|of|and|with|your|at|on|for|in)$/i,''):c};}
- if(c!==s.c&&c.split(' ').length<=9)return {p:c};
- /* someone else's act: who and the thing it was about, never the whole of it */
- var who=/^((?:your|the) (?!\w+ing\b)\w+) /i.exec(c), what=/ ((?:your|the|a|an) (?!lot\b|bit\b|way\b)\w+)(?= |$)/i.exec(c);
- if(what)return {p:who&&who[1]!==what[1]?who[1]+' and '+what[1]:what[1]};
- if(who)return {p:who[1]};
- if(/^(?:he|she|they) /i.test(c)&&c.split(' ').length>4)return {p:c.replace(/^\w+ /,'')};
- return {p:''};}
+ if(!s.pattern){
+  m=/^(.+?) (?:when|because|while|after|before|even though) .+$/i.exec(c); if(m&&m[1].split(' ').length>=4&&/\byou/i.test(m[1]))c=m[1];
+  while(CQS_TAIL.test(c)&&c.replace(CQS_TAIL,'').split(' ').length>=3)c=c.replace(CQS_TAIL,'');}
+ /* a list of people or things is not a sentence */
+ if(!/\byou(?:r|rs|rself|\u2019(?:re|ve|d|ll))?\b/i.test(c)||/^(?:your|the) \w+(?: and (?:your|the) \w+)+$/i.test(c))return {p:''};
+ return {p:c};}
 /* the openers and questions turn with what they told, and none runs twice together */
 var CQS_SAY={
  sore:{o:['I\u2019m sorry.','Oh\u2026 that\u2019s hard.','Ouch.','That\u2019s a rough one.'],q:['How are you holding up?','What stays with you most?','What was the worst part?','What do you wish had happened?','Where does it leave you?']},
@@ -58244,16 +58851,14 @@ function cqCompose(turn,sore,said,n,earlier){
  var mine=cqStems(s.c), rep=(earlier||[]).some(function(t){var o=cqSubject(t); return !!o&&mine.length>1&&mine.filter(function(w){return cqStems(o.c).indexOf(w)>=0;}).length>=Math.max(2,mine.length-1);});
  if(rep&&!s.pattern&&all.indexOf('Is that a pattern?')<0)return 'That\u2019s come up twice now\u2026 '+P+'. Is that a pattern?';
  var who=/^your (\w+)\b/i.exec(s.c), back=who&&(earlier||[]).some(function(t){return new RegExp('\\bmy '+who[1]+'\\b','i').test(t);})&&all.indexOf('That\u2019s your '+who[1]+' again.')<0?'That\u2019s your '+who[1]+' again.':'';
- if(s.pattern){var f=['Did I hear that right? '+P+'.',P+'. Have I got that right?','So this keeps happening: '+p+'. Is that right?'];
-  return f.filter(function(x){return all.indexOf(x.slice(0,14))<0;})[0]||f[(n||0)%f.length];}
  var k=sore?'sore':/^you(?:\u2019ve)? (?:\w+ )?(?:didn\u2019t|couldn\u2019t|can\u2019t|haven\u2019t|won\u2019t|never|missed|failed|forgot)\b/i.test(s.c)?'miss':/^you\b/i.test(s.c)?'own':'other', S=CQS_SAY[k];
  /* each turn starts the list somewhere else, so first turns do not all ask the same thing */
  var at=String(turn).length%S.q.length, Q=S.q.slice(at).concat(S.q.slice(0,at));
  var q=Q.filter(function(x){return all.indexOf(x)<0;}); q=(q.length?q:Q.filter(function(x){return prev.indexOf(x)<0;}))[0];
  var o=sore||(n||0)%3===2?S.o.filter(function(x){return cqFirst(prev)!==x&&all.indexOf(x)<0;})[0]||'':'';
  if(back)return back+' '+P+'. '+q;
- /* heavy: the thing said, then a breath */
- return [o,P+(sore?'\u2026':'.'),q].filter(Boolean).join(' ');}
+ /* the sentence ends like one: trailing dots read as cut off, and the breath before a heavy reply is SRC_BREATH_MS */
+ return [o,P+'.',q].filter(Boolean).join(' ');}
 /* a release named by what they stopped doing, from their own story: "saying yes to everything"; '' when it can not
    be said cleanly, and the feelings the receipt reached are named instead */
 var CQS_ING={say:'saying',put:'putting',take:'taking',give:'giving',let:'letting',do:'doing',avoid:'avoiding',check:'checking',apologise:'apologising',apologize:'apologizing',skip:'skipping',work:'working',carry:'carrying',cave:'caving',hide:'hiding',snap:'snapping',shout:'shouting',drink:'drinking',eat:'eating',agree:'agreeing',pretend:'pretending',blame:'blaming',chase:'chasing',worry:'worrying'};
@@ -58272,7 +58877,6 @@ function cqWithSubject(line,turn,n){
  var P=p.charAt(0).toUpperCase()+p.slice(1), ss=String(line).match(/[^.!?]+[.!?]*["\u201d]?/g)||[line];
  ss=ss.map(function(x){return x.trim();}).filter(Boolean);
  var q=/\?["\u201d]?$/.test(ss[ss.length-1])?ss.pop():'', lead=ss.join(' ');
- if(s.pattern)return ((/\bsorry\b/i.test(lead)?'I\u2019m sorry. ':'')+'Did I hear that right? '+P+'.').trim();
  return [lead,P+'.',q].filter(Boolean).join(' ');}
 /* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
@@ -58297,8 +58901,10 @@ function cqValue(s){
  if(t>=0)return (t+2)*10+(w[1]?CQ_ONES.indexOf(w[1]):0);
  return CQ_ONES.indexOf(s);}
 /* a whole turn that is a number: "fifty", "make it 25 lines", "ten please" */
-var CQ_COUNT=new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?('+CQ_NUMRX+')(?:\\s+(?:lines?|patterns?|minutes?|mins?|of them|of those))?(?:\\s+(?:please|now|then))?$');
-function cqCount(t){var m=CQ_COUNT.exec(String(t||'')); return m?cqValue(m[1]):null;}
+/* half minutes too, 27 December: the sizes read 2.5 to 12.5 minutes since the release speed changed, and a
+   size CQ offers has to be one a person can say back */
+var CQ_COUNT=new RegExp('^(?:(?:make it|do|go with|i will take|i\'ll take|i want|how about|maybe)\\s+)?('+CQ_NUMRX+')( and a half| point five)?(?:\\s+(?:lines?|patterns?|minutes?|mins?|of them|of those))?(?:\\s+(?:please|now|then))?$');
+function cqCount(t){var m=CQ_COUNT.exec(String(t||'')); return m?cqValue(m[1])+(m[2]?.5:0):null;}
 /* a number at the end of a request: "fear 25", "with ten patterns". A small
    spoken number with no "lines" after it stays words ("the boss one"). */
 var CQ_TAIL=new RegExp('^(.*?)(?:^|\\s+)(?:(?:with|for|at|of)\\s+)?('+CQ_NUMRX+')(\\s+(?:lines?|patterns?))?(?:\\s+(?:please|now|today))?$');
@@ -58365,6 +58971,7 @@ var HUB_SURFACE={body:'body','body map':'body',field:'field',compass:'compass',r
  imprint:'imprints',imprints:'imprints',masks:'masks'};
 function hubNorm(text){
  var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'")
+  .replace(/(\d)[.,]5\b/g,'$1 and a half')
   .replace(/\b(what|how|who|where|that|there|it|let)'s\b/g,function(m,w){return w==='let'?'let us':w+' is';})
   .replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();
  var again=true;
@@ -58737,6 +59344,10 @@ function hubIntent(text,ctx){
  if(ctx.ritOn&&HUB_RITCTL[0][1].test(t))return {intent:'ritctl',arg:'stop'};
  /* a sound is playing: "stop", "pause", "louder" are about it (engine/medsay.js) */
  if(ctx.medOn){var mc=medsayCtl(t); if(mc)return {intent:'medctl',arg:mc};}
+ /* she asked whether to keep the one just played, or one of her three
+    questions about what to play is waiting (engine/medsay.js) */
+ if(ctx.medKeep&&!ctx.staged){if(HUB_YES.test(t))return {intent:'medkeep',arg:'yes'}; if(HUB_NO.test(t))return {intent:'medkeep',arg:''};}
+ if(ctx.medNeed){var ma=medtellAnswer(t,ctx.medNeed); if(ma)return {intent:'medans',arg:JSON.stringify(ma)};}
  /* DELETE IT? takes one clear yes and nothing softer (engine/hubdel.js) */
  if(ctx.deleting){var da=hubDelAnswer(t); if(da)return {intent:da,arg:''};}
  if(ctx.gone){var db=hubDelBack(t,text); if(db)return db;}
@@ -58975,12 +59586,65 @@ function medsayCtl(t){
  var m=/^(?:(?:please|ok|okay|seaq|cq) )*(louder|turn it up|softer|quieter|turn it down|pause|resume|keep going|stop)(?: (?:it|the sound|the music|the journey|playing))?(?: please)?$/.exec(t);
  if(!m)return '';
  return {'turn it up':'louder', quieter:'softer', 'turn it down':'softer', 'keep going':'resume'}[m[1]]||m[1];}
+/* TELL SeaQ WHAT YOU WANT TO HEAR, 27 December. Three questions at most, one
+   at a time, and none for a thing already said. Every way in is the whole
+   utterance, and what is left after the subject, the minutes and the sound
+   are taken out has to be almost nothing: "something for sure happened at
+   work today" is a story and starts nothing. No model: plain words only */
+var MEDTELL_IN=[
+ /^(?:tell (?:you|seaq) what i want to hear|i want to tell (?:you|seaq) what i want to hear|i want to hear something|i want something to listen to|give me something to listen to|make me something to listen to)$/,
+ /^(?:(?:please|can you|could you|will you|seaq|ok) )*(?:make|build|create|play|pick|give) me (?:a|an|some|something)\b(.*)$/,
+ /^(?:i (?:want|need|would like) )?something (?:for|to help(?: me)?(?: with)?|to listen to)\b(.*)$/];
+var MEDTELL_FILL=/\b(?:(?:five|ten|fifteen|twenty|5|10|15|20) ?(?:minutes?|mins?)|rain|water|wind|night|crickets|birds|owls?|with|for|to|help|me|my|a|an|the|some|and|of|please|sound|sounds|journey|audio|something|listen|sleep|sleeping|calm|calming|relax|work|focus|money|love|confidence|purpose|habits|grief|anxiety|anxious|nerves|stress|interview|speaking up|heavy|restless|stuck|ready)\b/g;
+function medtellStart(t){
+ for(var i=0;i<MEDTELL_IN.length;i++){
+  var m=MEDTELL_IN[i].exec(t); if(!m)continue;
+  var rest=String(m[1]||'').trim();
+  if(rest&&rest.replace(MEDTELL_FILL,' ').split(' ').filter(Boolean).length>2)return null;
+  var got=medHear(rest); got.layer=medtellLayer(rest);
+  /* "give me a second" asks for no sound: a making phrase has to name one */
+  if(i===1&&!got.id&&!got.len&&!got.layer&&!/something to (?:listen|hear)|(?:journey|sound)\b/.test(t))return null;
+  return got;}
+ return null;}
+function medtellLayer(s){
+ var m=/\b(rain|water|wind|night|crickets|birds|owls?)\b/.exec(s); if(!m)return '';
+ return {night:'insect',crickets:'insect',birds:'bird',owls:'owl'}[m[1]]||m[1];}
+/* what is still to be asked. Someone who named what it is for and how long
+   has said enough: where they are comes from the journey */
+function medtellNext(a,whole){
+ if(!a.id)return 'id';
+ if(!a.at&&!(whole&&a.len))return 'at';
+ return a.len?'':'len';}
+var MEDTELL_Q={id:'What is it for?', at:'Where are you with it: heavy, restless, stuck or ready?', len:'How long: five, ten, fifteen or twenty minutes?'};
+/* an answer to the one question that is waiting, or null when the words are
+   about something else, which ends the asking */
+function medtellAnswer(t,need){
+ if(/^(?:never mind|nevermind|cancel|stop|no thanks|not now|forget it)$/.test(t))return {cancel:true};
+ if(t.split(' ').length>8)return null;
+ var got=medHear(t), out={};
+ if(need==='len'){
+  var m=/^(?:(?:about|make it|say) )?(five|ten|fifteen|twenty|5|10|15|20)(?: (?:minutes?|mins?))?(?: please)?$/.exec(t);
+  if(m)out.len=+m[1]||{five:5,ten:10,fifteen:15,twenty:20}[m[1]];
+  else if(got.len)out.len=got.len; else return null;}
+ else if(need==='at'){if(got.at)out.at=got.at; else return null;}
+ else{
+  if(got.id)out.id=got.id;
+  else if(/^(?:anything|you choose|you pick|i do not know|i don't know|not sure|whatever)$/.test(t))out.id='calm';
+  else return null;}
+ if(got.len&&!out.len)out.len=got.len;
+ var l=medtellLayer(t); if(l)out.layer=l;
+ return out;}
 cqPlug({id:'medsound',asks:[
+ /* these two are answers to her own questions, so hubintent.js decides when
+    they are meant and no words of their own find them */
+ {name:'medans',kind:'read',words:function(){return null;}},
+ {name:'medkeep',kind:'read',words:function(){return null;}},
+ {name:'medtell',kind:'read',words:function(t){var g=medtellStart(t); return g?{arg:JSON.stringify(g)}:null;}},
  {name:'medctl',kind:'read',words:function(t,raw,ctx){var c=ctx.medOn&&medsayCtl(t); return c?{arg:c}:null;}},
  {name:'medlist',kind:'read',words:function(t){return MEDSAY_LIST.test(t)?{arg:''}:null;}},
  {name:'medgroup',kind:'read',words:function(t,raw,ctx){var m=ctx.medAsked&&MEDSAY_GROUP.exec(t); return m?{arg:m[1]}:null;}},
  {name:'medplay',kind:'read',words:function(t){var p=medsayPlay(t); return p?{arg:p.name+'|'+p.min}:null;}}]});
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{medsayPlay:medsayPlay, medsayCtl:medsayCtl});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{medsayPlay:medsayPlay, medsayCtl:medsayCtl, medtellStart:medtellStart, medtellAnswer:medtellAnswer, medtellNext:medtellNext});
 /* ============================================================
    THE ONE SHORT WARM LINE, 25 December. The owner: "when someone does
    something positive, CQ should kind of affirm that. Like, good job, you're
@@ -59413,7 +60077,8 @@ if(typeof module!=='undefined'&&module.exports){
 
    THE RULES THE OWNER WOULD NOT WANT BROKEN, each one held by tests/threads.js:
      twelve rows at most, three kept from any one turn, newest first, one row
-     per phrase whatever its case; thirty days and a row is gone; one offer a
+     per phrase whatever its case; a row that is finished or dropped is gone
+     after thirty days and an unfinished one stays (27 December); one offer a
      day, and an offer that was only asked about is not spent until it is
      said (thrOffered); a no rests THAT ONE THREAD for seven days and "drop it"
      drops that one until the person raises it (24 December, it used to quiet
@@ -59424,6 +60089,11 @@ if(typeof module!=='undefined'&&module.exports){
      about last week talks over it. The offer is one question. It replaces
      the conversation's first line and never adds a second opener, which
      tests/srcconvo.js section 5 still holds.
+   THREADS GO DOWN TO THE ROOT, 27 December, his words: "to get to the base,
+   get to the root". A row may also hold pieces, each pulled from another, and
+   the ledger holds the links a person agreed or refused between two rows.
+   Same store, no second one; a row with no pieces is exactly the old row.
+
    A WORKED EXAMPLE NEVER WRITES. The caller says whether the record is the
    person's own (o.own), as thrRecord, thrDecline and thrOffered all take it:
    a demonstration is read and never marked, the same ruling as avOwn.
@@ -59455,13 +60125,18 @@ var THR_GAP_MS=6*36e5;
    from before 24 December has no `at` and one `no` for the whole profile, and
    thrState reads both: nothing is rewritten until the next write. */
 function thrReadAll(){
+ var t='';
  try{
-  var t=STORE.get(THR_KEY), o=t?JSON.parse(t):null;
+  t=STORE.get(THR_KEY); var o=t?JSON.parse(t):null;
   if(o&&typeof o==='object'&&!Array.isArray(o)&&o.by&&typeof o.by==='object'&&!Array.isArray(o.by))return o;
  }catch(e){}
- return {by:{}};}
+ /* bad is something stored that is not a ledger. It read as empty, and the next
+    write then put an empty ledger over it: one stray character and every thread
+    on the device was gone without a word. It reads as empty and refuses. */
+ return t?{by:{},bad:true}:{by:{}};}
 function thrWriteAll(all){
  if(!STORE_BOUND)return {ok:false,err:'NoStore'};
+ if(all.bad)return {ok:false,err:'Broken'};
  var txt=JSON.stringify(all);
  try{
   STORE.set(THR_KEY,txt);
@@ -59474,6 +60149,8 @@ function thrState(all,pid){
  if(!s||typeof s!=='object'||Array.isArray(s))s={rows:[],offered:'',no:0};
  if(!Array.isArray(s.rows))s.rows=[];
  s.rows=s.rows.filter(function(r){return r&&typeof r.p==='string'&&r.p&&isFinite(r.t);});
+ s.rows.forEach(thrPieces);
+ if(s.ln!==undefined)thrPrune(s);
  /* the old no was about whichever row was on offer when it was said, which
     was the newest one that was not a loss. It rests that row and no other. */
  if(s.no){
@@ -59487,13 +60164,18 @@ function thrDropped(r){return !!r.d&&r.t<=r.d;}
 function thrResting(r,n){return !!r.n&&r.t<=r.n&&n-r.n<THR_NO_DAYS*864e5;}
 function thrQuiet(r,n){return thrDropped(r)||thrResting(r,n);}
 /* THE ONE ROW A CALLER MEANS. A row is its id. Its phrase finds it only when
-   it has no id (a row from before ids), because two boss stories are both
-   "the boss thing". A bare phrase means the newest row under it. */
+   it has no id (a row from before ids) or was given one late (thrEnsureId),
+   because two boss stories are both "the boss thing". A bare phrase means the
+   newest row under it. */
 function thrFind(s,ref){
  var id=ref&&typeof ref==='object'?ref.id:'', p=String(ref&&typeof ref==='object'?ref.p:ref||'').toLowerCase();
- return s.rows.filter(function(r){return id?r.id===id:r.p.toLowerCase()===p&&(typeof ref!=='object'||!r.id);})[0]||null;}
-/* a row is live for thirty days from the last time it was said */
-function thrFresh(r,now){return now-r.t<=THR_DAYS*864e5;}
+ return s.rows.filter(function(r){return id?r.id===id:r.p.toLowerCase()===p&&(typeof ref!=='object'||!r.id||!!r.late);})[0]||null;}
+/* a row is live for thirty days from the last time it was said, and an
+   UNFINISHED one for as long as it is unfinished (27 December): a thread a
+   person is half way down was deleted on day thirty one, which is losing track
+   of the one thing this is for. Unfinished is open, or holding pieces, and not
+   dropped. */
+function thrFresh(r,now){return now-r.t<=THR_DAYS*864e5||(!thrDropped(r)&&(r.open!==false||!!r.pc));}
 /* the phrase as kept: spaces folded, edge punctuation off, cut at a word. Empty
    means it is not a thread: a digit run (a phone number, an id), an at sign,
    or nothing. */
@@ -59574,7 +60256,8 @@ function thrRecord(pid,items,o){
     stays set, so saying the phrase again cannot make a loss offerable */
  var kept=s.rows.filter(function(r){return thrFresh(r,now)&&gone.indexOf(r)<0;});
  s.rows.forEach(function(r){var k=r.p.toLowerCase(); if(seen[k]&&r.loss)take.forEach(function(x){if(x.p.toLowerCase()===k)x.loss=true;});});
- s.rows=take.concat(kept).slice(0,THR_MAX);
+ s.rows=thrCut(take.concat(kept),take);
+ thrPrune(s);
  all.by[pid]=s;
  var w=thrWriteAll(all); return w.ok?{ok:true,kept:s.rows.length,left:left}:w;}
 /* ONE STORY IS ONE THREAD, 22 December (CQ review, step 3). The ledger took a
@@ -59645,7 +60328,7 @@ function thrOffer(pid,now,ctx){
  if(ctx.said&&(typeof ctx.micMs!=='number'||ctx.micMs<THR_MIC_MS))return null;
  var shut=function(r){return s.rows.some(function(x){
   return x.p.toLowerCase()===r.p.toLowerCase()&&((x.loss&&!ctx.raised)||(thrDropped(x)&&r.t<=x.d)||(thrResting(x,n)&&r.t<=x.n));});};
- var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&!shut(r);});
+ var rows=s.rows.filter(function(r){return thrFresh(r,n)&&r.open!==false&&!thrComplete(r)&&!shut(r);});
  if(!rows.length)return null;
  return {row:rows[0], line:'Last time you were on '+rows[0].p+'. Want to pick that up?'};}
 /* every row, a dropped and a resting one included, and whether today's one offer
@@ -59657,7 +60340,7 @@ function thrTouch(pid,o,f){
  o=o||{};
  if(!pid)return {ok:false,err:'NoProfile'};
  if(o.own===false||o.own===0)return {ok:false,err:'Example'};
- var all=thrReadAll(), s=thrState(all,pid); f(s); all.by[pid]=s; return thrWriteAll(all);}
+ var all=thrReadAll(), s=thrState(all,pid); f(s); thrPrune(s); all.by[pid]=s; return thrWriteAll(all);}
 /* the day is spent. Every answer spends it too: a person who talks over the
    offer to say no has had it, whether or not the voice finished. */
 function thrSpend(s,n,off){s.offered=thrDay(n,off); s.at=n; if(s.took)s.took=thrTooks(s,n);}
@@ -59747,6 +60430,9 @@ function thrAnswer(text){
 function thrForget(pid){
  if(!STORE_BOUND||!pid)return {ok:false,err:'NoStore'};
  var all=thrReadAll();
+ /* one that cannot be read cannot be split by profile, and a deleted profile's
+    words may not stay in it, so the whole of it goes */
+ if(all.bad){var c=thrWriteAll({by:{}}); return c.ok?{ok:true,gone:0}:c;}
  if(!all.by[pid])return {ok:true,gone:0};
  var gone=thrState(all,pid).rows.length; delete all.by[pid];
  var w=thrWriteAll(all); return w.ok?{ok:true,gone:gone}:w;}
@@ -59760,11 +60446,585 @@ function thrWhere(pid,now,now2){
  if(now2)return {row:null,line:'We were on '+now2+'. Start there whenever you like.'};
  var n=thrMs(now), rows=thrLive(pid,n), up=rows.filter(function(r){return !thrResting(r,n);});
  if(up.length)rows=up;
- if(!rows.length)return {row:null,line:'Nothing is open right now.'};
+ /* an unreadable ledger read as empty, and "nothing is open" was then a claim
+    about threads nobody had looked at */
+ if(!rows.length)return {row:null,line:thrReadAll().bad?'I couldn\u2019t read your saved threads.':'Nothing is open right now.'};
  return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
+/* ============================================================
+   PIECES AND LINKS, 27 December. "As she pulls on the thread and the threads
+   get longer, she sees not only the length but what they're connected to...
+   when a person acknowledges or releases, then she can start trimming."
+
+   A row may carry pc, its pieces: {i, p, l, u, t, s, o, loss}. i is its number
+   inside the thread and is never used twice, p the person's own short phrase,
+   l the level (1 story, 2 behavior, 3 what it protects, 4 the program, 5 the
+   opposite), u the piece it was pulled from (0 for none), s open, seen or
+   released, and o the opposite of that one piece, the reframe, kept only on
+   their yes. A level 5 piece is an opposite too: it is what is kept in the old
+   piece's place, so it is never released, never counted as left and never the
+   root. A piece's lasting name is the thread's id and its i.
+
+   The profile's state may carry ln: [{a,b,y,w,o}], two thread ids, y 1 for a
+   yes and 0 for a no, w why it was suggested (who, feel, belief) and o on
+   what. A suggestion is worked out and never stored: only an answer is, so a
+   guess can never be read back as a fact.
+
+   Length, depth, what is left and whether it is complete are worked out and
+   never stored.
+
+   SIZE. Twelve threads, twenty four pieces in one, forty eight characters a
+   phrase, one link to a pair. A full thread refuses a new piece and says so,
+   because dropping an old one in silence is the loss this was built against.
+   ============================================================ */
+var THR_PIECES=24, THR_LEVELS=5, THR_ROOT_L=4, THR_LINE_MAX=240;
+var THR_STATES=['open','seen','released'], THR_WHY=['who','feel','belief'];
+/* what is stored is checked on the way in, as a row is. A parent must be a
+   piece already passed, so there can be no loop to walk round for ever. */
+function thrPieces(r){
+ if(r.pc===undefined)return;
+ var have={};
+ r.pc=(Array.isArray(r.pc)?r.pc:[]).filter(function(x){
+  if(!x||!(x.i>0)||x.i%1||have[x.i]||typeof x.p!=='string'||!thrClean(x.p)||!isFinite(x.t)||
+     !(x.l>=1&&x.l<=THR_LEVELS)||x.l%1||THR_STATES.indexOf(x.s)<0)return false;
+  x.p=thrClean(x.p); if(!have[x.u])x.u=0;
+  if(x.o!==undefined&&(typeof x.o!=='string'||!(x.o=thrClean(x.o))))delete x.o;
+  return (have[x.i]=true);}).slice(0,THR_PIECES);
+ if(!r.pc.length)delete r.pc;}
+/* a link lives only while both its threads do. Run after every write, because
+   Remove in Settings filters rows by phrase and knows nothing of links. */
+function thrPrune(s){
+ if(s.ln===undefined)return;
+ var has={}, seen={}; s.rows.forEach(function(r){if(r.id)has[r.id]=true;});
+ s.ln=(Array.isArray(s.ln)?s.ln:[]).filter(function(l){
+  if(!l||l.a===l.b||!has[l.a]||!has[l.b]||(l.y!==0&&l.y!==1))return false;
+  var k=thrPair(l.a,l.b); if(seen[k])return false; return (seen[k]=true);});
+ if(!s.ln.length)delete s.ln;}
+function thrPair(a,b){return a<b?a+' '+b:b+' '+a;}
+/* WHICH ROW GOES WHEN THERE ARE TOO MANY. It was the oldest, which was right
+   while everything left on day thirty one. Unfinished threads stay now, so the
+   oldest is often the one followed furthest: a dropped one goes first, then a
+   finished one, then one never pulled on, and only then the oldest with pieces.
+   keep is what this write is writing, which never goes. */
+function thrCut(rows,keep){
+ var rank=function(r){return thrDropped(r)?0:r.open===false||thrComplete(r)?1:r.pc?3:2;};
+ while(rows.length>THR_MAX){
+  var out=null;
+  rows.forEach(function(r){if(keep.indexOf(r)<0&&(!out||rank(r)<rank(out)||(rank(r)===rank(out)&&r.t<=out.t)))out=r;});
+  if(!out)break;
+  rows.splice(rows.indexOf(out),1);}
+ return rows;}
+/* a row from before ids gets one the first time it is pulled on or linked, and
+   keeps it. late says the caller may still name it by its phrase. */
+function thrEnsureId(s,r){
+ if(r.id)return r.id;
+ var id='o'+Math.floor(r.t).toString(36);
+ while(s.rows.some(function(x){return x.id===id;}))id+='x';
+ r.id=id; r.late=1; return id;}
+function thrPieceOf(r,i){return (r&&r.pc||[]).filter(function(x){return x.i===i;})[0]||null;}
+/* the pieces that are there to be let go: every one but an opposite. Counting a
+   level 5 as left meant a thread could only finish by releasing the very thing
+   the person took up instead. */
+function thrOld(r){return (r.pc||[]).filter(function(x){return x.l<THR_LEVELS;});}
+function thrLeft(r){return thrOld(r).filter(function(x){return x.s!=='released';}).length;}
+/* every one of them let go, the root with them. A row with no pieces is never
+   complete: thrClose shuts it, which is a different thing. */
+function thrComplete(r){return !!thrOld(r).length&&!thrLeft(r);}
+/* THE ROOT SO FAR is the deepest piece that can be let go: by level, then by
+   how far it was pulled, then the newest */
+function thrRoot(r){
+ var far=function(x){var n=0; while(x.u&&(x=thrPieceOf(r,x.u)))n++; return n;};
+ return thrOld(r).sort(function(a,b){return b.l-a.l||far(b)-far(a)||b.i-a.i;})[0]||null;}
+/* one write to one thread. f answers what to add to the result, or a string
+   for a refusal, and a refusal writes nothing. */
+function thrEdit(pid,ref,own,f){
+ if(!pid)return {ok:false,err:'NoProfile'};
+ if(own===false||own===0)return {ok:false,err:'Example'};
+ if(!ref)return {ok:false,err:'Nothing'};
+ var all=thrReadAll(), s=thrState(all,pid), r=thrFind(s,ref);
+ if(!r)return {ok:false,err:all.bad?'Broken':'NoThread'};
+ var out=f(r,s); if(typeof out==='string')return {ok:false,err:out};
+ thrPrune(s); all.by[pid]=s;
+ var w=thrWriteAll(all); return w.ok?Object.assign({ok:true,id:r.id||''},out):w;}
+/* THE PIECE, inside a write. it is {p,l,u,loss}. u left out means it was pulled
+   from the root so far, and l left out is one below its parent. The same words
+   still on the thread are that piece said again, not a second one; words that
+   were released and are back are a new piece. The person said it, so the thread
+   is open and fresh again. */
+function thrPut(s,r,it,n){
+ var p=thrClean(it&&it.p);
+ /* a name the app took out comes back in brackets, which is not their words */
+ if(!p||p.indexOf('[')>=0)return 'Nothing';
+ if(srcSafe(p))return 'Held';
+ var pc=r.pc||[], up=it.u===undefined||it.u===null?(thrRoot(r)||{i:0}).i:it.u, par=thrPieceOf(r,up);
+ if(up&&!par)return 'NoParent';
+ var l=it.l===undefined||it.l===null?Math.min(THR_ROOT_L,par?par.l+1:1):it.l;
+ if(!(l>=1&&l<=THR_LEVELS)||l%1)return 'BadLevel';
+ var x=pc.filter(function(y){return y.s!=='released'&&y.p.toLowerCase()===p.toLowerCase();})[0], same=!!x;
+ if(!x){
+  if(pc.length>=THR_PIECES)return 'Full';
+  x={i:pc.reduce(function(m,y){return Math.max(m,y.i);},0)+1,p:p,l:l,u:up,t:n,s:'open'};
+  r.pc=pc.concat(x);}
+ if(it.loss){x.loss=true; r.loss=true;}
+ thrEnsureId(s,r); r.t=n; r.open=true; delete r.n; delete r.d;
+ return {piece:x.i,same:same};}
+/* A PIECE OUT OF A TURN, or null. Their own words: the whole turn when it is
+   short, else the phrase the pluck would take (pluckFind). A long turn is never
+   cut at the forty eighth character, which keeps half a sentence they did not
+   mean. asked is the question the turn answered. The level is read by rule and
+   is never 5: a belief in their words is the program, a question about what it
+   protects makes it that, something they did is behavior, the rest is story. */
+function thrLevel(p,asked){
+ var d=srcDims(p).answered||{};
+ return d.belief?THR_ROOT_L:/\bprotect|keeping safe|keeps? you safe/i.test(String(asked||''))?3:d.behaviour?2:1;}
+function thrSaid(text,asked){
+ var t=String(text==null?'':text).replace(/\s+/g,' ').trim().replace(/^(?:(?:ok|okay|so|well|um|uh|and|but|yeah|yes|no|because)\b[,. ]*)+/i,'');
+ if(!t||thrAnswer(t)||pluckHold(t,{}))return null;
+ if(t.length>THR_PHRASE){var k=pluckFind(t,{}); t=k?k.quote:'';}
+ t=thrClean(t);
+ return t.split(' ').length<3?null:{p:t,l:thrLevel(t,asked)};}
+/* pulled and answered, so it is kept: the caller calls this only once the
+   person has answered, the rule a thread itself is kept by */
+function thrAddPiece(pid,ref,it,now,own){var n=thrMs(now); return thrEdit(pid,ref,own,function(r,s){return thrPut(s,r,it,n);});}
+/* TALKED ABOUT AGAIN. it is the new piece, on the same thread, or nothing to
+   only open it. The released pieces stay released. */
+function thrReopen(pid,ref,it,now,own){
+ var n=thrMs(now);
+ return thrEdit(pid,ref,own,function(r,s){
+  if(it)return thrPut(s,r,it,n);
+  r.t=n; r.open=true; delete r.n; delete r.d; return {};});}
+/* they agree it is theirs. Still there, lighter. A released one stays released. */
+function thrSee(pid,ref,i,own){
+ return thrEdit(pid,ref,own,function(r){
+  var x=thrPieceOf(r,i); if(!x)return 'NoPiece';
+  if(x.s==='open')x.s='seen';
+  return {state:x.s};});}
+/* A FINISHED RELEASE TRIMS THE PIECE IT WAS ABOUT, and only that piece: a
+   piece above it is not trimmed for them. The last one shuts the thread. */
+function thrTrim(pid,ref,i,own){
+ return thrEdit(pid,ref,own,function(r){
+  var x=thrPieceOf(r,i); if(!x)return 'NoPiece';
+  if(x.l===THR_LEVELS)return 'Opposite';
+  x.s='released';
+  var done=thrComplete(r); if(done)r.open=false;
+  return {complete:done,left:thrLeft(r)};});}
+/* WHAT A FINISHED RELEASE CALLS. A thread with no pieces closes as it always
+   did (thrClose). One with pieces loses the piece named and no other, and with
+   none named it loses nothing: closing it would call the root released when
+   it was not. */
+function thrFinish(pid,ref,i,now,own){
+ var r=ref?thrFind(thrState(thrReadAll(),pid),ref):null;
+ if(!r||!r.pc)return thrClose(pid,ref,now,own);
+ var x=thrPieceOf(r,i), trim=!!x&&x.l<THR_LEVELS;
+ var w=trim?thrTrim(pid,ref,i,own):{ok:true};
+ /* and one with more on it rests, as after a not now: without this the thing
+    just let go was the next thing offered, and the answer to "what were we on" */
+ if(w.ok&&!w.complete){var z=thrRest(pid,ref,now,own); if(!z.ok)return z;}
+ return w.ok?Object.assign(w,{row:true,trimmed:trim}):w;}
+/* THE OPPOSITE OF A PIECE, the reframe, kept on their yes and on nothing else.
+   said is what they answered; "not entirely" is not a yes. */
+function thrReframe(pid,ref,i,phrase,said,own){
+ if(thrAnswer(said)!=='yes')return {ok:false,err:'NoYes'};
+ var p=thrClean(phrase);
+ if(!p||p.indexOf('[')>=0)return {ok:false,err:'Nothing'};
+ if(srcSafe(p))return {ok:false,err:'Held'};
+ return thrEdit(pid,ref,own,function(r){
+  var x=thrPieceOf(r,i); if(!x)return 'NoPiece';
+  x.o=p; return {};});}
+/* THE WHOLE THREAD GOES, its pieces and every link to it, the refused too */
+function thrRemove(pid,ref,now,own){
+ var hit=false; if(!ref)return {ok:false,err:'Nothing'};
+ var w=thrTouch(pid,{own:own},function(s){var r=thrFind(s,ref); if(r){s.rows.splice(s.rows.indexOf(r),1); hit=true;}});
+ return w.ok?{ok:true,row:hit}:w;}
+/* the measures, worked out. links counts the agreed ones only. */
+function thrSize(s,r){
+ var root=thrRoot(r);
+ return {id:r.id||'', p:r.p, length:(r.pc||[]).length, depth:root?root.l:0, root:root?root.i:0, left:thrLeft(r),
+  links:(s.ln||[]).filter(function(l){return l.y===1&&(l.a===r.id||l.b===r.id);}).length, complete:thrComplete(r)};}
+function thrMeasure(pid,ref){
+ var s=thrState(thrReadAll(),pid), r=pid&&ref?thrFind(s,ref):null;
+ return r?thrSize(s,r):null;}
+/* a thread that may be named at all: there, not dropped, and not about a loss
+   unless the person raised it */
+function thrShown(r,n,ctx){return thrFresh(r,n)&&!thrDropped(r)&&(!r.loss||!!(ctx&&ctx.raised));}
+/* WHAT TWO THREADS COULD SHARE, only what the engine already catches: a person
+   by the role word it listens for (srcSpot's list, mum and mom one mother), a
+   feeling the person owned (lucOwnFeels), and a belief, which is a piece at the
+   program level or one the reading hears as a belief (srcDims), in the same
+   words. */
+var THR_SAME={mum:'mother',mom:'mother',dad:'father',friends:'friend',neighbor:'neighbour',coworker:'colleague'};
+function thrMarks(r){
+ var out={who:[],feel:[],belief:[]}, words=[r.p].concat((r.pc||[]).map(function(x){return x.p;}));
+ var add=function(k,v){if(v&&out[k].indexOf(v)<0)out[k].push(v);};
+ words.concat(r.w||'').join(' ').toLowerCase().split(/[^a-z]+/).forEach(function(w){if(SRC_SPOT_WHO.indexOf(w)>=0)add('who',THR_SAME[w]||w);});
+ Object.keys(lucOwnFeels(words)).forEach(function(f){add('feel',LUC_FEEL[f]?LUC_FEEL[f][0].split(' ')[0]:'');});
+ (r.pc||[]).forEach(function(x){if(x.l===THR_ROOT_L||srcDims(x.p).answered.belief)add('belief',lucCore(x.p).join(' '));});
+ return out;}
+/* THE SUGGESTIONS, newest threads first, one to a pair, never a pair already
+   answered either way. A guess: nothing here writes, and no measure, group or
+   brief line reads it. */
+function thrLinkSuggest(pid,now,ctx){
+ if(!pid)return [];
+ var n=thrMs(now), s=thrState(thrReadAll(),pid), done={}, out=[];
+ (s.ln||[]).forEach(function(l){done[thrPair(l.a,l.b)]=true;});
+ var rows=s.rows.filter(function(r){return thrShown(r,n,ctx)&&!thrResting(r,n)&&r.open!==false&&!thrComplete(r);});
+ var marks=rows.map(thrMarks);
+ rows.forEach(function(a,i){rows.slice(i+1).forEach(function(b,k){
+  if(a.id&&b.id&&done[thrPair(a.id,b.id)])return;
+  var hit=null;
+  ['belief','who','feel'].forEach(function(why){
+   var on=marks[i][why].filter(function(v){return marks[i+1+k][why].indexOf(v)>=0;})[0];
+   if(!hit&&on)hit={a:{id:a.id,p:a.p},b:{id:b.id,p:b.p},why:why,on:on};});
+  if(hit)out.push(hit);});});
+ return out;}
+/* the one to ask about, inside the day's one offer. Asking is free, as an offer
+   is: thrOffered spends the day once it is said. */
+function thrLinkOffer(pid,now,ctx){
+ ctx=ctx||{}; if(!pid||ctx.said||thrSpent(thrState(thrReadAll(),pid),thrMs(now),ctx.off))return null;
+ return thrLinkSuggest(pid,now,ctx)[0]||null;}
+/* THEIR ANSWER, kept. link is what was offered. A no is never written over by a
+   yes; a yes can be taken back. Either spends the day. */
+function thrLinkSet(pid,link,y,now,own,off){
+ var n=thrMs(now), err='';
+ if(!link||!link.a||!link.b||THR_WHY.indexOf(link.why)<0)return {ok:false,err:'Nothing'};
+ var w=thrTouch(pid,{own:own},function(s){
+  var a=thrFind(s,link.a), b=thrFind(s,link.b);
+  if(!a||!b||a===b){err='NoThread'; return;}
+  var ia=thrEnsureId(s,a), ib=thrEnsureId(s,b), k=thrPair(ia,ib), ln=s.ln||[];
+  var was=ln.filter(function(l){return thrPair(l.a,l.b)===k;})[0];
+  if(was&&was.y===0){if(y)err='Refused'; return;}
+  s.ln=ln.filter(function(l){return l!==was;}).concat({a:ia,b:ib,y:y,w:link.why,o:String(link.on||'').slice(0,THR_PHRASE)});
+  thrSpend(s,n,off);});
+ if(err)return {ok:false,err:err};
+ return w.ok?{ok:true,link:y?'yes':'no'}:w;}
+function thrLinkAccept(pid,link,now,own,off){return thrLinkSet(pid,link,1,now,own,off);}
+function thrLinkRefuse(pid,link,now,own,off){return thrLinkSet(pid,link,0,now,own,off);}
+/* from their words: anything that is not a plain yes or no leaves it a guess */
+function thrLinkAnswer(pid,link,said,now,own,off){
+ var a=thrAnswer(said);
+ return a==='yes'?thrLinkSet(pid,link,1,now,own,off):a?thrLinkSet(pid,link,0,now,own,off):{ok:true,link:''};}
+/* THREADS THEY AGREED BELONG TOGETHER, the one this starts at first, and whether
+   there is enough of a structure to make something of: two or more, at least
+   one followed to its root, which is a piece at the program level or below it.
+   left is the pieces still to release across them. A piece's id is its number
+   in that thread. Nothing here offers anything. */
+function thrGroup(pid,ref,now,ctx){
+ var n=thrMs(now), s=thrState(thrReadAll(),pid), r=pid&&ref?thrFind(s,ref):null, got=[];
+ var may=function(x){return !!x&&got.indexOf(x)<0&&thrShown(x,n,ctx);};
+ if(may(r))got.push(r);
+ for(var i=0;i<got.length;i++){
+  var id=got[i].id;
+  if(id)(s.ln||[]).forEach(function(l){
+   if(l.y!==1||(l.a!==id&&l.b!==id))return;
+   var other=thrFind(s,{id:l.a===id?l.b:l.a});
+   if(may(other))got.push(other);});}
+ var list=got.map(function(x){
+  return Object.assign(thrSize(s,x),{pieces:(x.pc||[]).map(function(y){return {id:y.i,p:y.p,l:y.l,u:y.u,s:y.s,o:y.o||''};})});});
+ return {threads:list, ids:list.map(function(x){return x.id;}),
+  enough:list.length>=2&&list.some(function(x){return x.depth>=THR_ROOT_L;}),
+  left:list.reduce(function(a,x){return a+x.left;},0)};}
+/* ONE THREAD AS A LINE FOR THE PERSON BRIEF: how deep, how much is left, its
+   pieces from the story down, and the threads they agreed it touches. Names are
+   taken out here by the brief's own strip (srcModelStrip), a held phrase never
+   goes, a dropped thread and a loss they did not raise are ''. At most
+   THR_LINE_MAX characters; when it will not fit, the shallow pieces go first,
+   because the root is what it is for, and then the links. o.may is the page's
+   own test of a phrase they asked not to have raised. */
+function thrBriefLine(pid,ref,who,o){
+ var n=thrMs(o&&o.now), s=thrState(thrReadAll(),pid), r=pid&&ref?thrFind(s,ref):null;
+ if(!r||!thrShown(r,n,o))return '';
+ var cl=function(t){return srcSafe(t)||(o&&o.may&&!o.may(t))?'':srcModelStrip(t,who).text.replace(/\s+/g,' ').trim().slice(0,THR_PHRASE);};
+ var nm=cl(r.p); if(!nm)return '';
+ var size=thrSize(s,r);
+ var pc=(r.pc||[]).slice().sort(function(a,b){return a.l-b.l||a.i-b.i;}).map(function(x){
+  var t=cl(x.p); return t?t+(x.s==='released'?' (released)':''):'';}).filter(Boolean);
+ var touch=[];
+ (s.ln||[]).forEach(function(l){
+  if(l.y!==1||(l.a!==r.id&&l.b!==r.id))return;
+  var x=thrFind(s,{id:l.a===r.id?l.b:l.a}), t=x&&thrShown(x,n,o)?cl(x.p):'';
+  if(t)touch.push(t+' (same '+(l.w==='who'?'person':l.w==='feel'?'feeling':'belief')+')');});
+ var say=function(){
+  return 'Open thread: '+nm+(size.length?', depth '+size.depth+' of '+THR_ROOT_L+', '+size.left+' left':'')+'.'
+   +(pc.length?' Pieces, story first: '+pc.join('; ')+'.':'')
+   +(touch.length?' Joined to: '+touch.join('; ')+'.':'');};
+ while(say().length>THR_LINE_MAX&&pc.length>1)pc.shift();
+ while(say().length>THR_LINE_MAX&&touch.length)touch.pop();
+ if(say().length>THR_LINE_MAX)pc=[];
+ return say().slice(0,THR_LINE_MAX);}
 if(typeof module!=='undefined'&&module.exports){
+ Object.assign(module.exports,{thrAddPiece:thrAddPiece,thrReopen:thrReopen,thrSee:thrSee,thrTrim:thrTrim,thrFinish:thrFinish,thrReframe:thrReframe,
+  thrRemove:thrRemove,thrMeasure:thrMeasure,thrLinkSuggest:thrLinkSuggest,thrLinkOffer:thrLinkOffer,thrLinkAccept:thrLinkAccept,thrLinkRefuse:thrLinkRefuse,
+  thrLinkAnswer:thrLinkAnswer,thrGroup:thrGroup,thrSaid:thrSaid,thrLevel:thrLevel,thrBriefLine:thrBriefLine,THR_PIECES:THR_PIECES,THR_LINE_MAX:THR_LINE_MAX});
  Object.assign(module.exports,{thrRows:thrRows,thrDaySpent:thrDaySpent,thrTook:thrTook,thrDue:thrDue,thrUntook:thrUntook,thrAsked:thrAsked,THR_KEY:THR_KEY,THR_MAX:THR_MAX,thrRecord:thrRecord,thrLive:thrLive,thrOffer:thrOffer,thrOffered:thrOffered,
   thrDecline:thrDecline,thrRest:thrRest,thrDrop:thrDrop,thrResting:thrResting,thrStory:thrStory,thrRole:thrRole,thrAccept:thrAccept,thrAnswer:thrAnswer,thrForget:thrForget,thrWhere:thrWhere,thrFromSpot:thrFromSpot,thrClean:thrClean,thrPin:thrPin,thrClose:thrClose,thrBack:thrBack,thrBacked:thrBacked,thrNewStory:thrNewStory,THR_PIN_MS:THR_PIN_MS});}
+/* ============================================================
+   THE QUEST MADE FROM JOINED THREADS, 27 December. His words: "when enough
+   threads get pulled on and enough of a structure is seen, then CQ generates
+   that into a quest... all these patterns, and then we're going to set up all
+   these reframes for them. And then here's a few rituals."
+
+   IT IS AN ORDINARY QUEST. A generated definition on its own run, made and
+   read by engine/quest.js: no second store and no second progress count. A
+   release step is done when the thread ledger says that piece is released; a
+   reframe, a practice or the challenge is done when the record holds the
+   person's own evidence of it (questPress). The percent is those two, counted.
+
+   THE INPUT is plain, so the ledger can change under it:
+     {name, title, threads:[{id, p, pieces:[{id, phrase, level, u,
+       state:'open|seen|released', opposite}]}]}
+   threadQuestInput is the one adapter from the ledger's own shape (thrGroup).
+
+   WHICH THREADS IT CAME FROM is written on the run's offered step (th), a key
+   the boundary carries through untouched, so an older build loads the record
+   and a second quest is never made from the same threads.
+
+   Nothing here names a feeling, a reframe or a practice of its own: the
+   feeling is what sniffStory hears, the reframe is his install line for that
+   pattern (QR_EMBODY), the practices are PRACTICE rows and the
+   challenge is an archetype kit's. No browser.
+   ============================================================ */
+var TQ_ID='QT.', TQ_STEPS=12, TQ_RITUALS=3, TQ_DONE=4, TQ_ROOT_L=4, TQ_OPP_L=5;
+/* the one challenge for a person with no archetype read yet: an existing kit's */
+var TQ_KIT='AR09';
+
+function threadQuestIs(d){return !!d&&String(d.id).indexOf(TQ_ID)===0;}
+function threadQuestTh(run){
+ var s=run&&run.steps&&run.steps.filter(function(x){return x.act==='offered';})[0];
+ return s&&s.th&&Array.isArray(s.th.rows)?s.th:null;}
+
+/* THE LEDGER'S SHAPE TO THIS FILE'S, and nowhere else. group is thrGroup's
+   answer: {threads:[{id, p, pieces:[{id,p,l,u,s,o}]}]}. */
+function threadQuestInput(name,title,group){
+ return {name:name||'', title:title||'', threads:((group&&group.threads)||[]).map(function(t){
+  return {id:t.id, p:t.p, pieces:(t.pieces||[]).map(function(x){
+   return {id:x.id, phrase:x.p, level:x.l, u:x.u, state:x.s, opposite:x.o||''};})};})};}
+
+function tqText(x,n){return typeof x==='string'?x.replace(/\s+/g,' ').trim().slice(0,n):'';}
+function tqCap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function tqFeel(text){
+ var a=(sniffStory(String(text)).axes||[]).filter(function(x){return x&&x.shadow>0&&affThat(x.axis);})
+  .sort(function(x,y){return y.shadow-x.shadow;})[0];
+ return a?a.axis:'';}
+/* THE APP'S OWN COHERENT OPPOSITE: his install line for the pattern, walked so
+   two pieces of one pattern do not read the same. A table's line and not one
+   SeaQ composed, so the card marks it a suggestion and not as SeaQ's. No
+   feeling heard, or no install line for the pattern, is no suggestion. */
+function tqReframe(cf,n){
+ if(!cf)return '';
+ var set=qrSetById(QR_AXIS_SET[cf]), k=set?set.opposite.toLowerCase():'';
+ var lines=(QR_EMBODY[k]||[]).filter(function(x,i){return (QR_EMBODY_SAY[k]||[])[i];});
+ return lines.length?'I am '+lines[n%lines.length]:'';}
+
+/* every piece, with the distance to its thread's root (the deepest, newest):
+   the root first, then what it was pulled from, then the rest by depth */
+function tqPieces(input){
+ var out=[];
+ ((input&&input.threads)||[]).forEach(function(t,ti){
+  var all=(t.pieces||[]).filter(function(x){return x&&tqText(x.phrase,48)&&x.level>=1;});
+  /* A LEVEL 5 PIECE IS AN OPPOSITE, kept in the old piece's place (the
+     ledger's rule, engine/threads.js): never released, never the root, and
+     the person's own words for the piece it was pulled from */
+  var L=all.filter(function(x){return x.level<TQ_OPP_L;}), opp={};
+  all.forEach(function(x){if(x.level>=TQ_OPP_L&&x.u)opp[x.u]=x.phrase;});
+  if(!t.id||!L.length)return;
+  var root=L.slice().sort(function(a,b){return b.level-a.level||b.id-a.id;})[0], up={}, x=root, d=0;
+  while(x&&up[x.id]===undefined){up[x.id]=d++; var u=x.u; x=u?L.filter(function(y){return y.id===u;})[0]:null;}
+  L.forEach(function(p){out.push({tid:t.id, ti:ti, thread:tqText(t.p,48), i:p.id, phrase:tqText(p.phrase,48),
+   level:p.level, own:tqText(p.opposite||opp[p.id],48), released:p.state==='released', near:up[p.id]!==undefined?up[p.id]:10-p.level});});});
+ return out.sort(function(a,b){return a.near-b.near||b.level-a.level||a.ti-b.ti||a.i-b.i;});}
+
+/* PRACTICES MATCHED TO THE PATTERN: the track its band calls for first
+   (TRACK4BAND), then the lightest. */
+function tqRituals(cf){
+ var t=cf?TRACK4BAND[affThat(cf).b]:'';
+ return PRACTICE.filter(function(x){return x.tier<=2&&!x.tc&&!x.own&&x.k!=='sig';})
+  .sort(function(a,b){return (a.track===t?0:1)-(b.track===t?0:1)||a.tier-b.tier||a.min-b.min;}).slice(0,TQ_RITUALS)
+  .map(function(x){return {k:'practice', say:x.nm+', '+x.min+' minutes', practice:x.k};});}
+function tqChallenge(p){
+ var two=primaryTwo(p).two[0], kit=(two&&archKit(two.nm))||archKit(TQ_KIT);
+ return {k:'challenge', say:kit.challenge};}
+/* a running main or side quest keeps its place. Paused is still theirs. */
+function tqBusy(p,kind){
+ return questRuns(p).some(function(r){var d=questRunDef(r), st=questState(r).status;
+  return !!d&&d.kind===kind&&(st==='active'||st==='paused');});}
+
+/* THE QUEST ONE INPUT MAKES, worked out and nothing written */
+function threadQuestPlan(p,input){
+ var title=tqText(input&&input.title,120), name=tqText(input&&input.name,48);
+ var all=tqPieces(input), seen={}, once=all.filter(function(x){var k=x.phrase.toLowerCase(); if(seen[k])return false; return (seen[k]=true);});
+ var open=once.filter(function(x){return !x.released;}), done=once.filter(function(x){return x.released;}).slice(0,TQ_DONE);
+ if(!name||!open.length)return {ok:false, why:name?'nothing':'noname'};
+ var bad=[title,name].concat(once.map(function(x){return x.phrase+' '+x.own;})).some(function(t){return srcSafe(t);});
+ if(bad)return {ok:false, why:'safety'};
+ var every=name+'. '+once.map(function(x){return x.thread+'. '+x.phrase;}).join('. ');
+ var count={}, cfOf={}, whole=tqFeel(every);
+ open.forEach(function(x){var t=input.threads[x.ti];
+  cfOf[x.tid+':'+x.i]=tqFeel(x.phrase)||tqFeel(t.pieces.map(function(y){return y.phrase;}).join('. ')+'. '+x.thread)||whole;
+  var c=cfOf[x.tid+':'+x.i]; if(c)count[c]=(count[c]||0)+1;});
+ var top=Object.keys(count).sort(function(a,b){return count[b]-count[a];})[0]||whole;
+ var tail=tqRituals(top).concat([tqChallenge(p)]), room=TQ_STEPS-tail.length, steps=[], rows=[], left=0, n=0;
+ open.forEach(function(x){
+  var cf=cfOf[x.tid+':'+x.i], rf=x.own?tqCap(x.own):tqReframe(cf,n), cost=rf?2:1;
+  if(steps.length+cost>room){left++; return;}
+  var row=[x.tid, x.i, x.phrase, rf, x.own?1:0, steps.length, rf?steps.length+1:-1, 0];
+  steps.push({k:'release', say:x.phrase}); if(rf){steps.push({k:'reframe', say:rf}); if(!x.own)n++;}
+  rows.push(row);});
+ done.forEach(function(x){rows.push([x.tid, x.i, x.phrase, x.own?tqCap(x.own):'', x.own?1:0, -1, -1, 1]);});
+ var ids=[]; once.forEach(function(x){if(ids.indexOf(x.tid)<0)ids.push(x.tid);}); ids.sort();
+ var kind=!tqBusy(p,'main')?'main':'side', start=!tqBusy(p,kind);
+ var two=primaryTwo(p).two[0];
+ var def={id:TQ_ID+avatarHash(ids.join(' ')), v:1, kind:kind, from:'generated', title:tqCap(title||name),
+  intention:tqCap(name),
+  /* the boundary asks for an archetype. It is never shown on this card and a
+     finished one leaves no archetype mark (questArchWon) */
+  arch:[(two&&questArch(two.nm))||questArch(ARCH[0].nm)], pats:[], days:21,
+  levels:[{n:1, time:Math.max(5,Math.min(60,5*tail.length)), how:'A little at a time', practices:steps.concat(tail)}],
+  evidence:{days:1}, after:kind==='side'?{on:'release'}:null};
+ return {ok:true, def:def, th:{ids:ids, name:tqCap(name), left:left, rows:rows}, kind:kind, start:start, left:left};}
+
+/* any quest already made from one of these threads, a turned down one too */
+function threadQuestHas(p,ids){
+ return questRuns(p).filter(function(r){var th=threadQuestTh(r);
+  return !!th&&th.ids.some(function(i){return ids.indexOf(i)>=0;});})[0]||null;}
+
+/* MAY IT BE OFFERED. His pick for "enough": two or more threads the person
+   agreed belong together (the group), one followed to its root. Once, never
+   twice from the same threads, and it spends no more than the day's one offer. */
+function threadQuestMay(p,input,now){
+ if(!p||showOnly(p))return {ok:false, why:'example'};
+ var all=tqPieces(input), ids=[];
+ all.forEach(function(x){if(ids.indexOf(x.tid)<0)ids.push(x.tid);});
+ if(ids.length<2||!all.some(function(x){return x.level>=TQ_ROOT_L;}))return {ok:false, why:'notyet'};
+ if(threadQuestHas(p,ids))return {ok:false, why:'made'};
+ if(thrDaySpent(p.id,now||Date.now()))return {ok:false, why:'today'};
+ var plan=threadQuestPlan(p,input);
+ return plan.ok?{ok:true, title:plan.def.title, kind:plan.kind, waits:!plan.start, left:plan.left}:{ok:false, why:plan.why};}
+
+/* THE YES, and the only writer that makes one. Both places full is Later:
+   taken on and saved, not started, and nothing running is touched. */
+function threadQuestYes(p,input,o){
+ o=o||{};
+ if(!p||showOnly(p))return {ok:false, saved:false, err:'example'};
+ var plan=threadQuestPlan(p,input); if(!plan.ok)return {ok:false, saved:false, err:plan.why};
+ var had=threadQuestHas(p,plan.th.ids);
+ if(had){var st=questState(had).status;
+  return st==='declined'||st==='cancelled'?{ok:false, saved:false, err:'turned down'}
+   :{ok:true, saved:false, same:true, run:had.id, waits:st==='accepted'};}
+ var y=questTake(p,plan.def,1,{from:'cq', by:'person', now:o.now, start:plan.start, th:plan.th,
+  after:plan.kind==='side'?{on:'release', id:'thread:'+plan.def.id}:undefined});
+ var k=questKeep(p,y);
+ return k.ok?{ok:true, saved:true, run:k.run, waits:!plan.start, kind:plan.kind}:{ok:false, saved:false, err:k.err};}
+/* A NO, kept the way every other quest's is, so it is not asked again. Always
+   the side kind: a turned down main run would stop the first main offer. */
+function threadQuestNo(p,input,o){
+ o=o||{};
+ var plan=threadQuestPlan(p,input); if(!plan.ok)return {ok:false, saved:false, err:plan.why};
+ if(threadQuestHas(p,plan.th.ids))return {ok:true, saved:false, same:true};
+ var d=Object.assign({},plan.def,{kind:'side', after:{on:'release'}});
+ return questKeep(p,questTurnDown(p,d,{from:'cq', by:'person', now:o.now, th:plan.th}));}
+
+/* ---------------- where it stands ---------------- */
+/* released, as the ledger holds it now. A thread they removed answers no. */
+function tqReleased(rows,tid,i){
+ var r=rows.filter(function(x){return x.id===tid;})[0];
+ return !!r&&(r.pc||[]).some(function(x){return x.i===i&&x.s==='released';});}
+/* what they have said they did, ever, off their own evidence */
+function tqSaid(p,s){
+ var E=(p.practice&&p.practice.evidence)||[], out={};
+ s.refs.forEach(function(r){if(r.kind!=='evidence')return;
+  /* by the step AND its words: two pieces may carry one line, and a tick on
+     old words is not one on the words that replaced them */
+  var e=E.filter(function(x){return x.id===r.id;})[0]; if(e)out[String(e.id).replace(/^qe:[^:]+:/,'')+' '+e.notes]=1;});
+ return out;}
+/* THE DONE OF EACH PRACTICE, for questRead: a quest's own day-by-day rule
+   would tick every release row on any one release */
+function threadQuestDone(p,run,s,list){
+ var th=threadQuestTh(run); if(!th)return list;
+ var said=tqSaid(p,s), rows=thrRows(p.id);
+ return list.map(function(x,n){
+  var done=x.type==='release'
+   ?th.rows.some(function(r){return r[5]===n&&tqReleased(rows,r[0],r[1]);}):!!said[x.id+' '+x.say];
+  return Object.assign({},x,{done:done});});}
+/* THE CARD. The steps are read off the run, so a reframe they rewrote is the
+   one shown; percent is what is done of what is listed. */
+function threadQuestCard(p,run){
+ var th=threadQuestTh(run), t=th&&questRead(p,run); if(!t)return null;
+ var L=t.practices, rows=thrRows(p.id), done=0, total=0;
+ var list=th.rows.map(function(r){
+  var rel=r[5]>=0?L[r[5]]:null, ref=r[6]>=0?L[r[6]]:null;
+  var released=!!r[7]||(!!rel&&rel.done)||tqReleased(rows,r[0],r[1]);
+  total++; if(released)done++;
+  if(ref){total++; if(ref.done)done++;}
+  return {tid:r[0], i:r[1], phrase:r[2], released:released, reframe:ref?ref.say:r[3],
+   own:!!r[4]||(!!ref&&ref.say!==r[3]), at:r[6], stepId:ref?ref.id:'', refDone:!!ref&&ref.done};});
+ var rest=L.filter(function(x){return x.type!=='release'&&x.type!=='reframe';});
+ rest.forEach(function(x){total++; if(x.done)done++;});
+ return {run:run.id, kind:t.kind, status:t.status, title:t.title, name:th.name, left:th.left, rows:list,
+  rituals:rest.map(function(x){return {id:x.id, k:x.k, say:x.say, done:x.done};}),
+  done:done, total:total, pct:total?Math.floor(100*done/total):0};}
+
+/* THEIR OWN WORDS IN PLACE OF A SUGGESTION: a new version of the plan, asked
+   and answered by the person in one save */
+function threadQuestReword(p,id,at,text,o){
+ var t=questRead(p,questRun(p,id)), say=tqText(text,48);
+ if(!t||!say||srcSafe(say)||!t.practices[at]||t.practices[at].type!=='reframe')return {ok:false, errs:['that reframe can not be changed to this']};
+ var list=t.practices.map(function(x,n){var s={k:x.k, say:n===at?tqCap(say):x.say}; if(x.practice)s.practice=x.practice; return s;});
+ var a=questAdapt(p,id,{practices:list},{by:'person', now:o&&o.now}); if(!a.ok)return a;
+ return questAnswer(questWith(p,a.practice),id,true,{by:'person', now:o&&o.now});}
+
+/* A FINISHED RELEASE OF A PIECE'S OWN WORDS TRIMS THAT PIECE (thrTrim), and no
+   other. The words are what was run; the ledger is the one place released is
+   kept. Answers how many it trimmed and whether a write failed. */
+function threadQuestReleased(p,text){
+ var out={n:0, failed:false}, t=tqText(text,1200).toLowerCase();
+ if(!t||!p||showOnly(p)||typeof thrTrim!=='function')return out;
+ questRuns(p).forEach(function(run){
+  var th=threadQuestTh(run), st=questState(run).status; if(!th||st==='declined'||st==='cancelled')return;
+  th.rows.forEach(function(r){
+   if(r[2].toLowerCase()!==t||tqReleased(thrRows(p.id),r[0],r[1]))return;
+   var w=thrTrim(p.id,{id:r[0]},r[1],true);
+   if(w.ok)out.n++; else if(w.err!=='NoThread'&&w.err!=='NoPiece')out.failed=true;});});
+ return out;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{threadQuestIs:threadQuestIs, threadQuestTh:threadQuestTh,
+ threadQuestInput:threadQuestInput, threadQuestPlan:threadQuestPlan, threadQuestMay:threadQuestMay, threadQuestYes:threadQuestYes,
+ threadQuestNo:threadQuestNo, threadQuestCard:threadQuestCard, threadQuestReword:threadQuestReword, threadQuestReleased:threadQuestReleased,
+ threadQuestHas:threadQuestHas, TQ_STEPS:TQ_STEPS});
+/* ============================================================
+   THE ACT FOR A PATTERN. One door onto engine/data/acts.js, so every surface
+   asks the same question the same way. Each answer is {t, src}: the act and
+   the table path it was read from, or null where nothing is named. A pattern
+   the engine composes (a pair of saboteurs, two hyper complexes) has no row of
+   its own and takes its heaviest part's; one driven past where it helps takes
+   its overshoot family's. No browser.
+   ============================================================ */
+function actRow(t,src){return t?{t:t,src:src}:null;}
+function actOfAddr(n){var r=n&&ACT_ADDR[n.i]; return r?actRow(r.act,'ACT_ADDR.'+n.i+'.act'):null;}
+function actOfChild(nm){return actRow(ACT_CHILD[nm],'ACT_CHILD.'+nm);}
+function actOfMask(nm){return actRow(ACT_MASK[nm],'ACT_MASK.'+nm);}
+/* a named step on the way down already carries his way back, a plain act */
+function actBack(nm,kind){
+ var d=DESCENT.filter(function(x){return x.nm===nm&&x.kind===kind;})[0];
+ return d&&d.say?actRow(d.say.back,'DESCENT.'+nm+'.say.back'):null;}
+function actOfSab(nm){
+ var k=KB_KEY(nm);
+ if(ACT_KEPT.indexOf(k)>=0&&SABDEF[k])return actRow(SABDEF[k].i,'SABDEF.'+k+'.i');
+ return actRow(ACT_SAB[k],'ACT_SAB.'+k);}
+function actOfHyper(nm){return actBack(nm,'hyper complex')||actRow(ACT_HYPER[nm],'ACT_HYPER.'+nm);}
+/* o is a pattern off compute(), or {kind, nm} from a list */
+function actOfPattern(o){
+ if(!o||!o.nm)return null;
+ var nm=String(o.nm).replace(/ overshot$/,'');
+ if(o.kind==='sup'&&o.named)return actBack(o.named,'super complex');
+ if(o.over&&o.hcx&&ACT_HYPER[o.hcx])return actOfHyper(o.hcx);
+ var own=o.kind==='sab'?actOfSab(nm)
+  :o.kind==='cx'?actRow(ACT_CX[KB_KEY(nm)],'ACT_CX.'+KB_KEY(nm))||actBack(nm,'complex')
+  :o.kind==='hy'?actOfHyper(nm)
+  :actBack(nm,'super complex');
+ if(own)return own;
+ var top=(o.parts||[]).slice().sort(function(a,b){return (b.w||0)-(a.w||0);})[0];
+ return top?actOfPattern(top):null;}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{ACT_ADDR:ACT_ADDR, ACT_CHILD:ACT_CHILD, ACT_SAB:ACT_SAB, ACT_CX:ACT_CX,
+ ACT_HYPER:ACT_HYPER, ACT_MASK:ACT_MASK, ACT_KEPT:ACT_KEPT, actOfAddr:actOfAddr, actOfChild:actOfChild,
+ actOfMask:actOfMask, actOfSab:actOfSab, actOfHyper:actOfHyper, actOfPattern:actOfPattern});
 /* ============================================================
    THE PLUCK, 24 December. The owner: "CQ is called SEAQ. It's a sea, an
    ocean of questions. So the threads is really about plucking on something

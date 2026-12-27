@@ -420,10 +420,22 @@ function srcBriefFormula(f){
  t=t.charAt(0).toUpperCase()+t.slice(1)+'.';
  return /\d/.test(t)||!srcVetLine(t,{kind:'reading'}).ok?null:{w:w,t:t};}
 var SRC_BRIEF_LEAD='What you know about this person, in labelled groups (mention one thing only when it fits, never recite numbers, never in the greeting):';
+/* THE WHOLE PERSON'S LINE, on since 27 December, the owner: "Yes, turn it on".
+   The Privacy page says what it holds. It never holds a name or a birth date. */
+var SRC_BRIEF_WHOLE={on:true};
+function srcBriefWhole(w){
+ if(!w)return null;
+ var g=w.signs||{}, s=[], n=(w.names||[]).map(function(x){return String(x).toLowerCase();});
+ if(n.length)s.push('their name carries '+srcBriefList(n));
+ var sg=[g.sun&&'sun in '+g.sun,g.moon&&'moon in '+g.moon,g.rising&&g.rising+' rising',g.animal&&'born in a '+(g.element?g.element+' ':'')+g.animal+' year'].filter(Boolean);
+ if(sg.length)s.push(sg.join(', '));
+ if(!s.length)return null;
+ return {w:[g.sun,g.moon,g.rising].filter(Boolean),
+  t:'Quiet guides to how their energy moves, never a reason you say to them: '+s.join('; ')+'.'};}
 var SRC_BRIEF_ORDER=['name','top','cq','formula','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
-var SRC_BRIEF_GUESS=['feel','heard','week','topic'];
+var SRC_BRIEF_GUESS=['feel','heard','week','topic','whole'];
 var SRC_BRIEF_REC=['top','cq','formula','laws','last','practice','ritual','quest','turn','change','tests'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
@@ -564,13 +576,15 @@ function srcPersonBrief(o,who,skip){
  /* THE OPEN THREAD, 22 December (engine/threads.js): one phrase, the one the
     next offer would name, cut with the same strip as the rest. It sits ahead
     of the stack, the week and the topic, so the cut takes those first. */
- var th=cl(o.thread,60); if(th)P.thread={w:[th],t:'Open thread: '+th+'.'};
+ /* 27 December: with its pieces, depth and agreed links where the page has them (thrBriefLine) */
+ var th=cl(o.thread,60), tl=th?cl(o.threadLine,THR_LINE_MAX):''; if(th)P.thread={w:[th],t:tl||'Open thread: '+th+'.'};
  /* WHAT THEY ASKED CQ TO REMEMBER, 25 December (memBrief, engine/memory.js): only
     what today's words name, three at the most, each kept on their own yes */
  var mm=(Array.isArray(o.memory)?o.memory:[]).slice(0,3).map(function(x){return {w:x.w||[],t:cl(x.t,120)};}).filter(function(x){return x.t;});
  var mem=function(n){var r=mm.slice(0,n); return {w:r.reduce(function(a,x){return a.concat(x.w);},[]),
   t:'You remember, from what they kept and released: '+r.map(function(x){return x.t;}).join('; ')+'. Never list this or open with it. Say a name only when they bring that person up. If today sounds like something here, ask if it is, never say it is.'};};
  if(mm.length)P.mem=mem(mm.length);
+ var wh=SRC_BRIEF_WHOLE.on&&srcBriefWhole(o.whole); if(wh)P.whole=wh;
  var tp=cl(o.topic,60); if(tp)P.topic={w:[tp],t:'Their last entry landed at '+tp+'.'};
  /* THE LAST ENTRIES, SHORT, 22 December, the owner: "Any context." Up to three,
     newest first, about 200 characters each, name taken out like everything

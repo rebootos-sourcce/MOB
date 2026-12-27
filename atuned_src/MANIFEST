@@ -49,6 +49,7 @@ engine/data/codes.js
 engine/data/quests.js
 engine/data/safe.js
 engine/data/everyday.js
+engine/data/acts.js
 engine/pct.js
 engine/verp.js
 engine/lexicon.js
@@ -98,6 +99,8 @@ engine/srcthread.js
 engine/astro.js
 engine/birth.js
 engine/numerology.js
+engine/data/nameroots.js
+engine/nameroot.js
 engine/overlap.js
 engine/seed.js
 engine/read.js
@@ -153,6 +156,8 @@ engine/morning.js
 engine/hubdel.js
 engine/hubsetup.js
 engine/threads.js
+engine/threadquest.js
+engine/acts.js
 engine/pluck.js
 engine/cqguide.js
 engine/data/cqconduct.js
@@ -226,6 +231,7 @@ ui/moment.js
 ui/talkread.js
 ui/hubdel.js
 ui/questui.js
+ui/threadquestui.js
 ui/hubsetup.js
 ui/hubmore.js
 ui/hubthread.js
@@ -304,6 +310,7 @@ ui/revealmotion.js
 ui/revealcards.js
 ui/secret.js
 ui/unlock.js
+ui/questmoment.js
 ui/stksay.js
 ui/sumstack.js
 ui/sumtalk.js

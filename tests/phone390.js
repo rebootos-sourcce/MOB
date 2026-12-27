@@ -88,7 +88,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    qpgDose(0); qpgRun('I am furious at my boss'); var b=document.querySelector('.qpop-ring b'),n=document.querySelector('.qpop-n'),rr=e=>e.getBoundingClientRect(),c=document.querySelector('.qpop-ring');
    var r={o,said:RUN.plan.length*RUN.dose,t:b&&b.textContent,n:n&&n.textContent,real:relMMSS(relNomSec(null)),stop:document.querySelectorAll('#qpg-stops [role=radio]').length,
     fit:!!(n&&rr(n).top>=rr(b).bottom-1&&rr(n).bottom<=rr(c).bottom)}; relClose(); RUN.pace=pc; return r;});
-  ok(Z.o.join()==='20/2/Up to 2 minutes,40/4/Up to 4 minutes,60/6/Up to 6 minutes,80/8/Up to 8 minutes,100/10/Up to 10 minutes'&&Z.stop===5,'PH2: five sizes, each in minutes, '+JSON.stringify(Z.o));
+  ok(Z.o.join()==='20/2.5/Up to 2.5 minutes,40/5/Up to 5 minutes,60/7.5/Up to 7.5 minutes,80/10/Up to 10 minutes,100/12.5/Up to 12.5 minutes'&&Z.stop===5,'PH2: five sizes, each in minutes, '+JSON.stringify(Z.o));
   ok(Z.said>0&&Z.said<=20&&Z.t===Z.real&&Z.n===Z.said+' patterns'&&Z.fit,'PH2: a run of the smallest size opens on its real time and then its number, '+JSON.stringify(Z));
   ok(errs.length===0,'PH2: no page errors, '+errs.slice(0,2).join(' | '));
   await cx.close();}

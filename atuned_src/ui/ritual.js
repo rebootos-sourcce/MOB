@@ -120,8 +120,6 @@ var RIT={open:false, sel:{}, order:[], from:null, all:false, when:'', where:'',
     chosen while every day is lit, and which of When and Where is open. The
     last is a moment, like hover and pin, and never persisted. */
  at:'', rown:false, wp:null};
-var TRACK4BAND={Root:'Body',Sacral:'Somatic',Solar:'Somatic',Heart:'Body',
-                Throat:'Mind','3rd Eye':'Mind',Crown:'Energy'};
 function ritFor(r){
  var band=r.darkB||'Root', track=TRACK4BAND[band]||'Body';
  /* HEAVY LOAD STARTS AT 70, AND IT WAS STARTING AT 8. This read DQ>=8 and

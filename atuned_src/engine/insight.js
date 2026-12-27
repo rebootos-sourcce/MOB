@@ -164,7 +164,8 @@ var INS_SRC_WORDS={SABDEF:'the saboteur record',SABCARD:'the saboteur card',HCX_
  HCXCARD:'the hyper complex card',CHILD:'the child emotion table',AFFIRM:'the affirmation table',
  CHALLENGE:'the daily challenge table',DOMDEF:'the domain record',APC:'the point record',HARM:'the law record',
  ARCH:'the archetype record',MASKS:'the mask record',NODES:'the address table',FAM_POLE:'the family table',
- CRISIS_SAY:'the safety line',VERP:'the Laws of Action record',TIER_BY:'the coherence word record'};
+ CRISIS_SAY:'the safety line',ACT_ADDR:'the act table',ACT_CHILD:'the act table',ACT_SAB:'the act table',
+ ACT_CX:'the act table',ACT_HYPER:'the act table',DESCENT:'the way down record',VERP:'the Laws of Action record',TIER_BY:'the coherence word record'};
 
 /* ---------- small helpers ---------- */
 function insArt(w){return /^[aeiou]/i.test(w)?'an':'a';}
@@ -502,6 +503,7 @@ function insightResolve(path,r,o){
  var T={S:S,SABDEF:SABDEF,SABCARD:SABCARD,HCXCARD:HCXCARD,DOMDEF:DOMDEF,AFFIRM:AFFIRM,CHALLENGE:CHALLENGE,
   FAM_POLE:FAM_POLE,CRISIS_SAY:CRISIS_SAY,HCX_LIB:HCX_LIB,CHILD:CHILD,NODES:NODES,DOMAINS:DOMAINS,ARCH:ARCH,INS_FEEL:INS_FEEL,
   MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r,
+  ACT_ADDR:ACT_ADDR,ACT_CHILD:ACT_CHILD,ACT_SAB:ACT_SAB,ACT_CX:ACT_CX,ACT_HYPER:ACT_HYPER,DESCENT:DESCENT,
   DEEP_PSYCHE:(typeof DEEP_PSYCHE!=='undefined')?DEEP_PSYCHE:undefined};
  if(!(root in T))return undefined;
  cur=T[root];
@@ -1491,6 +1493,9 @@ function insInvGap(why,kind){
    R03 rules it out of the inversion's prose. Addresses and patterns still read this. */
 function insInvFetSeg(c,first){
  return insClause(insSeg(c.opp+' is the opposite of '+c.nm+'.',['CHILD.'+c.nm+'.opp'],'mine'),first?0:1);}
+/* THE ONE THING TO DO INSTEAD (engine/acts.js), beside every opposite this register names */
+/* an act the check on a SeaQ line would hold is left to the drill, where it stands as the table's own */
+function insActInto(cl,a){if(a&&insOk(a.t)&&!INS_INV_BAN.test(a.t)&&srcVetLine('Do this instead: '+a.t,{kind:'reading'}).ok)cl.push(insClause(insSeg('Do this instead: '+a.t,[a.src],'model'),1));}
 /* the release clause, only where a release is on offer and the safety check is off */
 function insInvRoom(lead,rel,safe){
  if(safe||!rel||!rel.ok)return [];
@@ -1521,6 +1526,7 @@ function insInvAddr(n,rel,safe){
  if(!c)return insInvGap('No child emotion is mapped to this address yet, so no opposite is on file for it.');
  var cl=[insClause(insSeg('This address carries '+c.nm+'.',['NODES.'+n.i+'.cf'],'mine'),0)];
  insInvFet(c,rel,safe).forEach(function(x){cl.push(x);});
+ insActInto(cl,actOfAddr(n));
  return cl;}
 function insInvPattern(o,r,rel,safe){
  if(o.over)return insInvGap('This is already the opposite, pushed past where it helps. No further opposite is on file for it.');
@@ -1543,6 +1549,7 @@ function insInvPattern(o,r,rel,safe){
  /* the opposites of the child emotions it runs on, the heaviest held first */
  insFets(o).slice(0,2).forEach(function(c,i){cl.push(insInvFetSeg(c,!cl.length&&i===0));});
  if(!cl.length)return insInvGap('No opposite is on file for this pattern yet.');
+ insActInto(cl,actOfPattern(o));
  insInvRoom('Where it is held, a release may make room for what sits on the other side.',rel,safe).forEach(function(x){cl.push(x);});
  return cl;}
 /* the fifth register, for any selection: the opposite on file, or one honest
@@ -1563,6 +1570,7 @@ function insInversion(sel,r,rel,safe,ev){
  else if(sel.kind==='fet'){
   var c=CHILD.filter(function(x){return x.nm===sel.nm;})[0];
   cl=c?insPolesFet(c,rel,safe):insInvGap('No opposite is on file for this child emotion yet.');
+  if(c)insActInto(cl,actOfChild(c.nm));
   at=insInvAt(c,ev);}
  else if(sel.kind==='addr'||(sel.kind==='atom'&&sel.i!=null)){
   var n=BY[sel.i]; cl=n?insInvAddr(n,rel,safe):insInvGap('No opposite is on file for this address yet.');
