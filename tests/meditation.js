@@ -260,6 +260,27 @@ const RENDER = async a => {
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/float-' + W + '.png' });
     await p.evaluate(() => { setTab(TAB.JOURNEY); render(); }); await p.waitForTimeout(500);
     ok(await p.evaluate(() => MEDV.view === 'play' && !!document.querySelector('#jrny [data-med=stop]') && !document.getElementById('medfloat')), W + ' back on its page, its own player and one stop');
+    await p.evaluate(() => setTab(TAB.FIELD)); await p.waitForTimeout(900);
+    const spot = await p.evaluate(async () => { const look = async () => { await new Promise(o => setTimeout(o, 900)); const b = document.getElementById('medfloat'), r = b.getBoundingClientRect(), hit = []; for (let i = 0; i <= 2; i++) for (let j = 0; j <= 2; j++) { const e = document.elementsFromPoint(r.left + 1 + i * 23, r.top + 1 + j * 23).filter(x => x !== b && !b.contains(x))[0]; const h = e && e.closest('button,a[href],input,select,textarea,summary,[role=button]'); if (h) hit.push(h.id || h.className || h.tagName); } const bar = document.getElementById('secbar'), br = getComputedStyle(bar).position === 'fixed' && bar.getBoundingClientRect(); return { hit, right: Math.round(innerWidth - r.right), gap: br && br.top > innerHeight / 2 ? Math.round(br.top - r.bottom) : Math.round(innerHeight - r.bottom), rb: r.top }; };
+      const top = await look(); document.body.scrollTop = 1e6; const end = await look();
+      const bar = document.getElementById('secbar'), lowest = Math.max(...[...document.querySelectorAll('.app *')].filter(e => !e.closest('#secbar,.pmenu') && e.childElementCount === 0 && e.textContent.trim() && e.getClientRects().length && getComputedStyle(e).position !== 'fixed' && getComputedStyle(e).visibility !== 'hidden').map(e => e.getBoundingClientRect().bottom));
+      const scrolls = document.body.scrollHeight > document.body.clientHeight + 4; document.body.scrollTop = 0;
+      return { top, end, scrolls, clear: !scrolls || lowest <= end.rb + 1, lowest: Math.round(lowest) }; });
+    ok(!spot.top.hit.length && !spot.end.hit.length && spot.top.right === 16, W + ' the stop is on no button, at the top and at the end ' + JSON.stringify([spot.top, spot.end]));
+    if (W < 500) ok(spot.clear && spot.end.gap >= 16, W + ' the last words scroll clear above it ' + JSON.stringify([spot.lowest, spot.end.rb, spot.end.gap]));
+    /* the lock screen: the browser's own media session */
+    await p.evaluate(() => { setTab(TAB.JOURNEY); render(); }); await p.waitForTimeout(1500);
+    const ms = () => p.evaluate(() => { const m = navigator.mediaSession, d = m && m.metadata; return { t: d && d.title, art: !!(d && d.artwork.length && /^data:image\/png/.test(d.artwork[0].src)), st: m.playbackState, on: MEDP.on, paused: MEDP.paused, pos: medPos() }; });
+    let L = await ms(); ok(L.t === 'Calm' && L.art && L.st === 'playing', W + ' the lock screen has its name, our mark, playing ' + JSON.stringify(L));
+    const fade = await p.evaluate(async () => { const an = MEDP.ac.createAnalyser(); an.fftSize = 2048; MEDP.duck.connect(an); const d = new Float32Array(2048), rms = () => { an.getFloatTimeDomainData(d); return Math.sqrt(d.reduce((a, v) => a + v * v, 0) / d.length); }; const at = medPos(); kaHold(false); await new Promise(o => setTimeout(o, 250)); const mid = rms(), state = MEDP.ac.state; await new Promise(o => setTimeout(o, 1500)); return { at, mid, state, after: MEDP.ac.state }; });
+    await p.waitForTimeout(5000); L = await ms();
+    ok(fade.mid > .0005 && fade.state === 'running' && fade.after === 'suspended' && L.paused && L.st === 'paused' && L.t === 'Calm', W + ' pause fades, then holds, and keeps its card ' + JSON.stringify([fade, L]));
+    await p.evaluate(() => kaPlay()); await p.waitForTimeout(1500); L = await ms();
+    ok(L.on && !L.paused && L.pos >= fade.at - .2 && L.pos < fade.at + 3 && L.st === 'playing', W + ' play comes back where it was ' + JSON.stringify([fade.at, L.pos]));
+    await p.evaluate(() => kaHold(true)); await p.waitForTimeout(600); L = await ms();
+    ok(!L.on && L.st === 'none', W + ' stop ends it and takes the card down ' + JSON.stringify(L));
+    ok(await p.evaluate(() => { Object.defineProperty(navigator, 'mediaSession', { configurable: true, get: () => undefined }); try { medStart(medReady('calm'), 5); kaCheck(); medPause(); kaCheck(); medResume(); return MEDP.on; } finally { delete navigator.mediaSession; } }), W + ' a browser without it plays just the same');
+
     /* one started over another: one sound, the first gone */
     const two = await p.evaluate(async () => { const a = MEDP.g; medStart(medReady('sleep'), 5); await new Promise(o => setTimeout(o, 1500)); return { on: MEDP.on, nm: MEDP.spec.nm, old: +a.out.gain.value.toFixed(4) }; });
     ok(two.on && two.nm === 'Sleep' && two.old === 0, W + ' a second one ends the first ' + JSON.stringify(two));
