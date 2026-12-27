@@ -41,6 +41,9 @@ function tqTick(run,id,done,say){
  return '<button type="button" class="qst-k" data-qact="did" data-qrun="'+esc(run)+'" data-qarg="'+esc(id)+'" aria-pressed="'+done+'" aria-label="'+esc((done?'Done. ':'Mark done. ')+say)+'"'
   +questTip(done?'Done':'Mark done',done?'This one is on your record.':'Press it when you have done it.')+'>'+ritTickHtml(done,'currentColor')+'</button>';}
 function tqMarked(label){return '<span class="qst-k" role="img" aria-label="'+label+'">'+ritTickHtml(true,'currentColor')+'</span>';}
+/* the act for the feeling a phrase carries, on hover and focus, never a line on the card */
+function tqAct(phrase){
+ var f=tqFeel(phrase), a=f?actOfChild(f):null; return a?' tabindex="0"'+questTip('Do this instead',a.t):'';}
 function tqRow(c,r,live,open){
  var left=r.released?tqMarked('Released')
   :live?tqRound('tqgo',c.run,r.phrase,avSvg(QST_IC.release),'Release. '+tqCap(r.phrase),'Opens Quick release with these words. Nothing starts until you press Go.')
@@ -57,7 +60,7 @@ function tqRow(c,r,live,open){
    +(open&&at>=0?'<button type="button" class="qtq-w" data-qact="tqedit" data-qrun="'+esc(c.run)+'" data-qarg="'+at+'">'+esc(r.reframe)+'</button>':'<span>'+esc(r.reframe)+'</span>')
    +(open&&r.stepId?tqTick(c.run,r.stepId,r.refDone,r.reframe):'');}
  if(!right)right=r.released?'<span data-say="empty">\u2013</span>':'<span data-say="empty">Not read yet</span>';
- return '<li><div class="qtq-c'+(r.released?' qtq-gone':'')+'">'+left+'<span>'+esc(tqCap(r.phrase))+'</span></div><div class="qtq-c">'+right+'</div></li>';}
+ return '<li><div class="qtq-c'+(r.released?' qtq-gone':'')+'">'+left+'<span'+tqAct(r.phrase)+'>'+esc(tqCap(r.phrase))+'</span></div><div class="qtq-c">'+right+'</div></li>';}
 /* one card, whatever state the run is in; saved is the one opened in the list,
    'win' the one a new quest's window shows, read only (ui/questmoment.js) */
 function threadQuestHTML(x,kind,saved){

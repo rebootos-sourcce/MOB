@@ -49,6 +49,7 @@ engine/data/codes.js
 engine/data/quests.js
 engine/data/safe.js
 engine/data/everyday.js
+engine/data/acts.js
 engine/pct.js
 engine/verp.js
 engine/lexicon.js
@@ -156,6 +157,7 @@ engine/hubdel.js
 engine/hubsetup.js
 engine/threads.js
 engine/threadquest.js
+engine/acts.js
 engine/pluck.js
 engine/cqguide.js
 engine/data/cqconduct.js

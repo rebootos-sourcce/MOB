@@ -287,6 +287,9 @@ function runDrill(o){
      +(inst.length?'You already have '+inst.map(oppOf).join(', ')+' partly installed.'
        :'None of it is installed yet. Release empties the address, the opposite is what fills it.')
    : 'No poled axis sits underneath this one.')+'</p>'
+  /* a saboteur's and a hyper complex's own card carries it; a pair or a super
+     complex has none, so it stands under the opposite */
+  +(o.kind==='sab'||(o.kind==='hy'&&HCXCARD[KB_KEY(o.nm)])?'':actHtml(actOfPattern(o)))
   +(o.kind==='sab'?kbSabBlock(o.nm):'')
   +(o.kind==='hy'?kbHcxBlock(o.nm):'')
   /* "RUNS UNDER," SECTION 5, DESIGN-character-effects.md 5. Every read mask
@@ -536,6 +539,7 @@ function nodeDrillHtml(n,o){
       :c.opp+' is what fills this address once it is emptied.')
    :anchor?'A field address, with no poled axis under it. This one is an open ruling.'
    :'No feeling is seated at this address yet, so no story can put charge here.')+'</p>'
+  +actHtml(actOfAddr(n))
   /* in the Analytics trail, the feeling and the seat under this address are
      the next two steps down, round RB */
   +(o.ana&&typeof anaTraceRows==='function'?anaTraceRows(n):'')
@@ -1074,12 +1078,14 @@ function runFetterDrill(c){
  if(!(typeof kbAnsOn==='function'&&kbAnsOn())){
   var sh='<div class="pm-eye">Child emotion</div><div class="ad-nm">'+esc(c.nm)+'</div>'
    +'<div class="ad-sub">toward '+esc(c.opp)+'</div>'
+   +actHtml(actOfChild(c.nm))
    +'<div class="pm-eye">Addresses</div><div class="ad-rows">'
    +at.slice(0,10).map(addrRow).join('')
    +(at.length>10?'<div class="pm-more">and '+(at.length-10)+' more</div>':'')+'</div>';
   rdShell(sh); return;}
  var h='<div class="pm-eye">Child emotion</div><div class="ad-nm">'+esc(c.nm)+'</div>'
   +'<div class="ad-sub">toward '+esc(c.opp)+'</div>'
+  +actHtml(actOfChild(c.nm))
   /* the book's entry for each of the nine is on file as a universal law,
      "Fear · Safety" and the rest, printed unmarked because it is quoted
      (childBookSays). Six now agree with CHILD, his 21 November ruling.
@@ -1256,6 +1262,7 @@ function runMaskDrill(m){
  var h='<div class="pm-eye">Mask</div><div class="ad-nm">'+esc(maskSay(m.nm))+'</div>'
   +'<div class="ad-sub">worn over the '+esc(seats)+'</div>'
   +(own?'<div class="pm-eye">What it is</div><p class="ad-p">'+esc(own)+'</p>':kbGap())
+  +actHtml(actOfMask(m.nm))
   +'<div class="pm-eye">What a mask is</div><p class="ad-p">'
   +'A mask is not a fault and it is not a stage you failed to leave. It is a '
   +'shape held in front of the points it covers, and it costs what holding it '
@@ -1297,6 +1304,9 @@ function runMaskDrill(m){
    prints d and never sub: sub is a diagnostic name, and engine/data/nodes.js
    records the day a person was handed "depression, BPD and anxiety" about
    themselves as a subtitle. */
+/* THE ONE THING TO DO INSTEAD, on every drill that names a pattern
+   (engine/acts.js). Nothing where no act is named. */
+function actHtml(a){return a?'<div class="pm-eye">Do this instead</div><p class="ad-p"><b>'+esc(a.t)+'</b></p>':'';}
 function kbSabBlock(nm){
  /* an inferred saboteur has no entry in the book and cannot have one, since
     the book names 33 and these are built from a seat and a child emotion
@@ -1308,12 +1318,14 @@ function kbSabBlock(nm){
     inferred one, and would say the body map is missing for a pattern whose
     addresses the card already lists under Made of. */
  var def=SABDEF[KB_KEY(nm)];
- if(!def)return INFER_SAY.hasOwnProperty(nm)?kbSaid(INFER_SAY[nm],true):kbGap();
+ var act=actHtml(actOfSab(String(nm).replace(/ overshot$/,'')));
+ if(!def)return (INFER_SAY.hasOwnProperty(nm)?kbSaid(INFER_SAY[nm],true):kbGap())+act;
  var c=(typeof SABCARD!=='undefined'&&SABCARD[KB_KEY(nm)])||{};
  var h=c.h||def.d, n=c.n||def.i;
  return (h?'<div class="pm-eye">What happens</div><p class="ad-p">'+esc(h)+'</p>':'')
   +(def.q?'<div class="pm-eye">The sentence it runs</div><p class="ad-q">“'+esc(def.q)+'”</p>':'')
   +(c.a?'<div class="pm-eye">What becomes available</div><p class="ad-p">'+esc(c.a)+'</p>':'')
+  +act
   +(n?'<div class="pm-eye">Next move</div><p class="ad-p">'+esc(n)+'</p>':'')
   +kbSabLinked(nm);}
 /* the quiet part of the card. Looked up by name in SAB_LIB, never by
@@ -1350,6 +1362,7 @@ function kbHcxBlock(nm){
   +'<div class="pm-eye">What it costs</div><p class="ad-p">'+esc(c.impact)+'</p>'
   +'<div class="pm-eye">What becomes available</div><p class="ad-p"><b>'+esc(c.inverseName)
    +'.</b> '+esc(c.inverseDefinition)+'</p>'
+  +actHtml(actOfHyper(nm))
   +'<div class="pm-eye">Next move</div><p class="ad-p">'+esc(c.practice)+'</p>';}
 
 /* THE COMPLEX CARD, from CXCARD (engine/data/cxcard.js), the same shape
@@ -1369,6 +1382,7 @@ function kbCxBlock(nm){
   +'<div class="pm-eye">What it costs</div><p class="ad-p">'+esc(c.impact)+'</p>'
   +'<div class="pm-eye">What becomes available</div><p class="ad-p"><b>'+esc(c.inverseName)
    +'.</b> '+esc(c.inverseDefinition)+'</p>'
+  +actHtml(actOfPattern({kind:'cx',nm:nm}))
   +'<div class="pm-eye">Next move</div><p class="ad-p">'+esc(c.practice)+'</p>';}
 
 /* WHAT A THING WITH NO TEXT SAYS, IN THE WISDOM SCHOOL AND ONLY THERE.
