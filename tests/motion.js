@@ -9,7 +9,7 @@
    bead starts from rest; and with Quiet on in the app, or reduced motion, all
    of it is still. Red on the build before. */
 const {chromium}=require('playwright');
-const path=require('path');
+const path=require('path'), fs=require('fs');
 const APP=path.resolve(process.env.ATUNED_FILE||'source.html');
 let pass=0, fail=0;
 const ok=(c,m)=>{ if(c)pass++; else{fail++; console.log('  FAIL '+m);} };
@@ -35,8 +35,39 @@ const WIDE=(sel)=>`[...document.querySelectorAll('${sel}')].filter(e=>e.offsetPa
 const column=(frames,i)=>frames.map(f=>f[i]).filter(x=>x!==undefined);
 const anyMoved=frames=>frames[0].some((_,i)=>moved(column(frames,i)));
 const SWITCH='loadP(6); render();';
+/* NO HAND TYPED COPY OF A TOKEN CURVE, so one edit to shell/head.html retimes
+   all of it. A keyframe's own animation-timing-function stays written out: the
+   browser drops a var() there and falls to its default. The two approved
+   panels (ui/revealmotion.js, ui/secret.js) are left as they are, and so is a
+   script inside a funnel page, where element.animate takes no var(). */
+const TOKEN_CURVES=['.22,1,.36,1','.4,0,.2,1','.4,0,1,1','.34,1.56,.64,1','.37,0,.63,1',
+  /* and the strays each one replaced */
+  '.45,0,.55,1','.45,0,.15,1','.65,0,.35,1','.55,.085,.68,.53','.2,.8,.2,1'];
+function copies(){
+ const root=path.resolve(__dirname,'..'), out=[];
+ const files=['atuned_src/shell/head.html','atuned_src/shell/dark.html','atuned_src/shell/body.html','funnel/index.html','funnel/quiz.html']
+  .concat(fs.readdirSync(path.join(root,'atuned_src/ui')).filter(f=>f.endsWith('.js')&&f!=='revealmotion.js'&&f!=='secret.js').map(f=>'atuned_src/ui/'+f));
+ for(const f of files){
+  let s=fs.readFileSync(path.join(root,f),'utf8');
+  if(f.startsWith('funnel/'))s=(s.match(/<style[^>]*>[\s\S]*?<\/style>/g)||[]).join('\n');
+  s=s.replace(/\/\*[\s\S]*?\*\//g,'');
+  const re=/cubic-bezier\(([^)']*)\)/g; let m;
+  while((m=re.exec(s))){ const before=s.slice(Math.max(0,m.index-60),m.index);
+   if(/animation-timing-function\s*:\s*$/.test(before)||/--[a-z-]*ease[a-z-]*\s*:\s*$/.test(before))continue;
+   if(TOKEN_CURVES.includes(m[1].split(',').map(x=>x.trim().replace(/^0\./,'.')).join(',')))out.push(f+' '+m[0]); }
+ }
+ return out;
+}
 (async()=>{
+ const typed=copies();
+ ok(!typed.length,'no token curve is typed by hand, '+typed.length+': '+typed.slice(0,6).join(' | '));
  const b=await chromium.launch();
+ { const p=await open(b,1440,900);
+   const d=await p.evaluate(()=>['out','in','move','land','breath'].filter(k=>{
+     const v=getComputedStyle(document.documentElement).getPropertyValue('--ease-'+k).match(/-?[\d.]+/g).map(Number);
+     return MOTION.css[k]!=='cubic-bezier('+v.join(',')+')'; }));
+   ok(!d.length,'every script curve is the one on the sheet, differing: '+d.join());
+   await p.close(); }
  for(const [w,h] of [[1440,900],[390,844]]){
   const at=' at '+w;
   const p=await open(b,w,h);

@@ -538,9 +538,9 @@ function obPosePlay(h,from,dir){
   if(L.back){
    /* the backswing: against the direction of travel, and drawn in */
    var s0=parseFloat(a.scale)||1, sB=s0*0.98;
-   kf=[Object.assign({},A,{easing:'cubic-bezier(.45,0,.55,1)'}),
-    Object.assign({},A,{offset:.16, scale:String(sB), easing:'cubic-bezier(.22,1,.36,1)'}),Z];
-  } else kf=[Object.assign({},A,{easing:'cubic-bezier(.22,1,.36,1)'}),Z];
+   kf=[Object.assign({},A,{easing:MOTION.css.breath}),
+    Object.assign({},A,{offset:.16, scale:String(sB), easing:MOTION.css.out}),Z];
+  } else kf=[Object.assign({},A,{easing:MOTION.css.out}),Z];
   try{ b.e.animate(kf,{duration:L.ms}); }catch(e){}});}
 /* THE GHOST. The outgoing card, copied where it stands and made inert: no id,
    no data-ob attribute, no pointer, hidden from the accessibility tree. It is
@@ -569,7 +569,7 @@ function obGhost(h,old,dir){
  var gone=function(){ if(g.parentNode)g.parentNode.removeChild(g); }, an=null;
  try{
   an=g.animate([{opacity:1,translate:'0 0'},{opacity:0,translate:'0 '+(-36*dir)+'px'}],
-   {duration:obGhostMs(),easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+   {duration:obGhostMs(),easing:MOTION.css['in'],fill:'forwards'});
   an.onfinish=gone; an.oncancel=gone;
  }catch(e){ gone(); }
  /* the fallback only for an exit that is not alive: one that is still
@@ -670,11 +670,11 @@ function obPushOut(h){
  if(obCalm())return;
  try{
   var n=h.querySelector('.obx-near'), r=h.querySelector('.obx-ring');
-  if(n)n.animate([{scale:getComputedStyle(n).scale,opacity:1,easing:'cubic-bezier(.45,0,.55,1)'},
-   {offset:.26,scale:String((parseFloat(getComputedStyle(n).scale)||1)*.972),opacity:1,easing:'cubic-bezier(.4,0,1,1)'},
+  if(n)n.animate([{scale:getComputedStyle(n).scale,opacity:1,easing:MOTION.css.breath},
+   {offset:.26,scale:String((parseFloat(getComputedStyle(n).scale)||1)*.972),opacity:1,easing:MOTION.css['in']},
    {scale:String((parseFloat(getComputedStyle(n).scale)||1)*1.45),opacity:0}],{duration:460,fill:'forwards'});
   if(r)r.animate([{opacity:getComputedStyle(r).opacity},{opacity:0,scale:String((parseFloat(getComputedStyle(r).scale)||1)*1.12)}],
-   {duration:420,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+   {duration:420,easing:MOTION.css['in'],fill:'forwards'});
  }catch(e){}}
 /* how is why the sheet is going: 'release' is the hand off to the first
    release, which is not the end of the first run, so the run is not marked
