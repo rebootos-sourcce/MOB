@@ -6,4 +6,7 @@ ok(got.length===2,'a broken piece is nothing: '+JSON.stringify(got));
 ok(E.cqNoteText(got)==='2|0|open|go quiet; 1|0|released|my brother talks over me','the text the server reads');
 ok(E.cqNoteThread(got).map(x=>x.p+x.l).join()==='go quiet2','a released piece is not handed to a thread');
 ok(E.cqNoteRead('nope').length===0,'no note, no pieces');
+const h=E.cqTalkHint(['I owe nobody','she owes me, it is owed','owed, owed, and I am so angry']);
+ok(/never name it/.test(h)&&/owed/.test(h),'the running word is heard: '+h);
+ok(E.cqTalkHint(['ok'])==='','nothing to hear, nothing said');
 console.log((n-bad)+' passed, '+bad+' failed'); process.exit(bad?1:0);

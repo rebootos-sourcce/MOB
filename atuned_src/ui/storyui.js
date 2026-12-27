@@ -5701,6 +5701,9 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  /* a guess goes only to a server that says it knows one from a fact; an older
     one calls every note true, so it is sent the notes without them */
  ticket.briefText=ticket.brief?(SRC_MODEL.briefGroups?ticket.brief.text:ticket.brief.sure):'';
+ /* rule 44, only beside notes already going */
+ var hint=ticket.briefText?srcModelStrip(cqTalkHint(recent.filter(function(r){return r.speaker!=='me';}).map(function(r){return r.text;}).concat(sent.text)),who).text:'';
+ if(hint&&ticket.briefText.length+hint.length<SRC_BRIEF_MAX)ticket.briefText+=' '+hint;
  /* what CQ can do, by name, for the reply to point at (hubWant, ui/hub.js) */
  ticket.abilities=useV2&&SRC_MODEL.wantsReady&&typeof hubAbilities==='function'?hubAbilities():[];
  srcTimingMark('modelDispatch',ticket.timing);
