@@ -7874,7 +7874,9 @@ try{
  ok(moRows.a.on&&moRows.b.on,'the vitality row is on screen, so what follows is measured on what a person sees');
  ok(Math.abs(moRows.a.v-moRows.b.v)>1&&Math.abs(moRows.from.v-moRows.a.v)<1&&Math.abs(moRows.b.v-mo.goal2)<0.6,
   'a changed vitality is laid out as a sweep and not a snap: leaves from '+moRows.from.v+' and lands on '+moRows.b.v);
- ok(moRows.a.cq===moRows.aw&&moRows.from.cq===moRows.a.cq&&moRows.b.cq===moRows.bw&&moRows.aw!==moRows.bw,
+ /* on its way and not yet there: loadP renders once and render() again, so the first read can be a step along */
+ ok(moRows.a.cq===moRows.aw&&moRows.b.cq===moRows.bw&&moRows.aw!==moRows.bw&&moRows.from.cq!==moRows.b.cq
+  &&(moRows.from.cq-moRows.b.cq)*(moRows.a.cq-moRows.from.cq)>=0,
   'RB: the CQ row sweeps too, leaving from '+moRows.from.cq+' for '+moRows.b.cq);
  ok(Math.abs(mo.end-mo.goal2)<0.05,'and lands exactly on its value, '+mo.end.toFixed(2)+' against '+mo.goal2.toFixed(2));
 
