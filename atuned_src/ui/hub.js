@@ -778,6 +778,8 @@ function hubWant(name,sent){
 function hubTry(v){
  if(!HUB.pressing&&!HUB.armed&&!HUB.set)HUB.hush=false;
  HUB.ask=String(v==null?'':v);
+ /* a talk is going: no panel walks in on it (ui/secret.js) */
+ if(typeof SX!=='undefined')SX.saidAt=Date.now();
  /* a reply still being written is for the turn before this one, 24 December */
  try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
 function hubTake(v){

@@ -647,6 +647,7 @@ function medInsight(host){
   html=head('For today')+line('Your '+top+' holds the most today. Calm is a good place to start.','SeaQ read this off your own reading.');}
  host.innerHTML='<div class="med-ins">'+html+'</div>';}
 function medRender(){
+ if(typeof rvSoon==='function')rvSoon();
  /* an adventure plays from its card in the Compass's panel */
  if(S.tab===TAB.COMPASS){if(typeof CONE!=='undefined'&&CONE.adv&&typeof csPaint==='function')csPaint(); return;}
  var h=medHost(); if(!h||S.tab!==TAB.JOURNEY)return;

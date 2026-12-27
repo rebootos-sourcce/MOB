@@ -332,8 +332,10 @@ const RENDER = async a => {
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/tour-' + W + '.png' });
     ok(!one.panel && !one.seen, W + ' no panel while the card is up, and it is not marked seen ' + JSON.stringify(one));
     if (W < 500) ok(one.room && one.room[0] >= one.room[1] - 1, 'the card clears the bar by its side space ' + one.room);
-    await p.evaluate(() => tutClose('skip')); await p.waitForTimeout(6000);
-    ok(await p.evaluate(() => !!document.querySelector('.sxp')), W + ' once the card is done the panel comes');
+    await p.evaluate(() => tutClose('skip')); await p.waitForTimeout(3000);
+    ok(await p.evaluate(() => !document.querySelector('.sxp,.sxr') && !(CURP.secrets || []).length), W + ' never in the first visit');
+    await p.evaluate(() => { window.sxDone = () => true; SX.firstVisit = false; sxSoon(); }); await p.waitForTimeout(6000);
+    ok(await p.evaluate(() => !!document.querySelector('.sxp')), W + ' in a later visit, one thing done, the panel comes');
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/after-' + W + '.png' });
     ok(await p.evaluate(() => { const h = document.getElementById('sthello'); return !h || getComputedStyle(h).display === 'none'; }), W + ' no stray ring above her face');
     await p.evaluate(() => { window.medBestEx = () => 0; if (CURP.secrets) CURP.secrets = []; sxDrop(); tutOpen(true); }); await p.waitForTimeout(600);
@@ -369,11 +371,27 @@ const RENDER = async a => {
     await cx.close();
   }
 
+  console.log('=== nothing walks in before they have done something ===');
+  for (const [W, H] of [[1440, 900], [390, 844]]) {
+    const { cx, p, errs } = await open(W, H);
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} SX.firstVisit = false;
+      window.medBestEx = () => 99; if (CURP.secrets) CURP.secrets = []; UL.advAt = 0; setTab(TAB.STORY); render(); });
+    await p.waitForTimeout(5000);
+    ok(await p.evaluate(() => !document.querySelector('.sxp,.sxr') && !(CURP.secrets || []).length), W + ' a new person is shown no panel, and none is spent');
+    await p.evaluate(() => { CURP.story.entries.push({ t: Date.now() - 9e5, text: 'my boss shouted at me' }); SX.saidAt = Date.now(); sxSoon(); }); await p.waitForTimeout(3000);
+    ok(await p.evaluate(() => !document.querySelector('.sxp,.sxr') && !(CURP.secrets || []).length), W + ' nor while a talk is going');
+    await p.evaluate(() => { SX.saidAt = 0; UL.advAt = 0; sxSoon(); });
+    await p.waitForSelector('.sxp', { state: 'attached', timeout: 20000 }).catch(() => {});
+    ok(await p.evaluate(() => !!document.querySelector('.sxp')), W + ' one thing done and it is quiet: the panel comes');
+    ok(errs.length === 0, W + ' no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
   console.log('=== reaching the level: the green panel and the three day side quest ===');
   for (const [W, H] of [[1440, 900], [390, 844]]) {
     const { cx, p, errs } = await open(W, H);
     await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} devSet('medcare', true);
-      window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; setTab(TAB.STORY); render(); });
+      window.sxDone = () => true; window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; setTab(TAB.STORY); render(); });
     await p.waitForFunction(() => !!document.querySelector('.sxp [data-sx=seeit]'), null, { timeout: 20000 }).catch(() => {});
     ok(await p.evaluate(() => /Storm Harbor/.test((document.querySelector('.sxp') || {}).textContent || '')), W + ' the green panel names the adventure');
     /* on a phone the whole panel and both answers, above the page bar, and the
@@ -398,6 +416,7 @@ const RENDER = async a => {
     if (process.env.SHOTS) { await p.waitForTimeout(6500); await p.screenshot({ path: process.env.SHOTS + '/panel-' + W + '.png' }); }
     await p.evaluate(() => document.querySelector('.sxp [data-sx=seeit]').click()); await p.waitForTimeout(1500);
     ok(await p.evaluate(() => S.tab === TAB.COMPASS && CONE.adv === 5 && !!secretRow(CURP, 'adv:5').a && !ulNext()), W + ' See it opens it, and the panel is kept as seen');
+    ok(await p.evaluate(() => rvAside() && !RV.cards.length && !(RV.el && RV.el.isConnected)), W + ' no card stands over what the press opened');
     const press = async a => { await p.evaluate(x => document.querySelector('#insight [data-med=' + x + ']').click(), a); await p.waitForTimeout(600); };
     const q = () => p.evaluate(() => { const x = medQuestAt(5); return { st: x.st, n: x.run ? questDays(CURP, x.run).length : 0, pts: pointsRead(CURP, Date.now()).n }; });
     if (W > 720) ok(await p.evaluate(() => { const b = document.querySelector('#insight [data-med=advplay]').getBoundingClientRect(), c = document.querySelector('#rpanel').getBoundingClientRect(); return b.height > 40 && b.bottom <= c.bottom && b.top >= c.top; }), W + ' Play on the card is in sight with nothing cut');
@@ -421,7 +440,7 @@ const RENDER = async a => {
     const cx = await browser.newContext({ viewport: { width: W, height: H }, hasTouch: W < 500, isMobile: W < 500 });
     const p = await cx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
     await p.goto(base + '/app.html?dev=1&pops=1'); await p.waitForFunction(() => document.body.classList.contains('booted'));
-    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; setTab(TAB.STORY); render(); });
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); try { tutClose('used'); } catch (e) {} window.sxDone = () => true; window.medBestEx = () => 99; UL.advAt = 0; if (CURP.secrets) CURP.secrets = []; setTab(TAB.STORY); render(); });
     await p.waitForSelector('.sxp [data-sx=seeit]', { state: 'attached', timeout: 20000 }); await p.waitForTimeout(1500);
     await p.evaluate(() => document.querySelector('.sxp [data-sx=seeit]').click()); await p.waitForTimeout(3000);
     const z = await p.evaluate(() => ({ up: !!document.getElementById('pgpop'), card: !!document.querySelector('.med-adv'), seen: Object.keys(PP.mem) }));
