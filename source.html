@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7539 52650c1a 2026-12-27 03:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v7562 b84a722e 2026-12-27 04:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2474,7 +2474,22 @@ body:not(.tab-field) .pol2{display:none}
 .pmenu{position:fixed;z-index:60;min-width:224px;padding:6px;border-radius:14px;color:var(--ink);
  background:var(--fb-glass-on,var(--panel));border:1px solid var(--edge-2);
  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 36px rgba(0,0,0,.32)}
-.pmenu[hidden]{display:none}
+/* it opens from the corner its button is in and shuts back into it */
+.pmenu{transform-origin:top right;transition:opacity var(--t-element) var(--ease-out),
+ transform var(--t-element) var(--ease-out),display var(--t-element) allow-discrete}
+@starting-style{.pmenu{opacity:0;transform:scale(.97)}}
+.pmenu[hidden]{display:none;opacity:0;transform:scale(.97);pointer-events:none;
+ transition:opacity var(--t-micro) var(--ease-in),transform var(--t-micro) var(--ease-in),
+ display var(--t-micro) allow-discrete}
+body.rm .pmenu,body.quiet .pmenu{transition:none}
+@media (prefers-reduced-motion:reduce){.pmenu{transition:none}}
+/* A HOVER GROUND ON THE ONES THAT HAD NONE, 27 December */
+.cp-arw{transition:background-color var(--t-micro) var(--ease-out)}
+#strel .r11-day{transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out),border-color var(--t-micro) var(--ease-out)}
+@media (hover:hover){
+ .cp-arw:hover{background:rgba(128,128,128,.16)}
+ #strel .r11-day:not(.on):hover{background:var(--tw-plate-efedea,#EFEDEA)}
+}
 .pm-who{padding:8px 10px 6px;font-size:14px;font-weight:600}
 .pm-who span{display:block;margin-top:2px;font-size:12px;font-weight:var(--w-text);color:var(--dim);overflow:hidden;text-overflow:ellipsis}
 .pm-it{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:0 10px;border:0;
@@ -4804,6 +4819,17 @@ body.st-zshut .st-flow:not(.st-simple){grid-template-columns:1.64fr 1.64fr 58px!
  cursor:pointer;transition:color .22s var(--ease-out),border-color .22s var(--ease-out),transform .22s var(--ease-out)}
 .st-qrl-btn:hover,.st-qrl-btn:focus-visible{color:var(--ink);border-color:var(--ink);transform:translateY(-1px);outline:none}
 .st-qrl-btn svg{display:block}
+/* the five things to listen to, opened by the fifth button and laid over the
+   page so nothing under it moves (ui/meditation.js) */
+#staj{position:fixed;z-index:45;display:flex;flex-direction:column;gap:12px;width:320px}
+#staj button{display:flex;align-items:center;gap:16px;min-height:72px;padding:0 16px;border-radius:18px;border:1px solid var(--edge-2);background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);font-family:inherit;font-weight:600;font-size:15px;cursor:pointer;text-align:left}
+#staj i{width:40px;height:40px;border-radius:50%;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);display:flex;align-items:center;justify-content:center;flex:none}
+#staj button:hover,#staj button:focus-visible{border-color:var(--tw-ink,#1B1714)}
+.st-qrl-btn[aria-expanded="true"]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);border-color:var(--tw-ink,#1B1714)}
+@media (max-width:720px){
+ #staj{width:calc(100% - 32px);margin-left:16px;flex-direction:row;justify-content:space-evenly;gap:0;padding:4px 0;background:var(--tw-raise,#FFFFFF)}
+ #staj button{flex-direction:column;gap:6px;width:20%;min-height:88px;padding:4px 2px;border:0;background:none;font-size:12px;justify-content:flex-start;text-align:center}
+ #staj i{width:48px;height:48px}}
 /* the panel inside the shell sheet: a question, two even options, one line */
 .st-qrp{display:flex;flex-direction:column;gap:18px;padding:4px 2px;text-align:center}
 .st-qrp-h{font-size:17px;font-weight:600;color:var(--ink);margin:0}
@@ -11615,7 +11641,7 @@ body.tab-settings .mid .col{display:none}
 #settings .ac-hd h2{margin:0;font-size:28px}
 #settings .ac-dial{width:144px;height:144px}
 #settings .ac-tk{fill:none;stroke:var(--dim);stroke-opacity:.55;stroke-width:6;stroke-dasharray:.8 6.74}
-#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) var(--d) backwards}
+#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) calc(var(--d) - var(--ac-age,0ms)) backwards}
 #settings .ac-mid{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 @keyframes acIn{from{opacity:0;transform:rotate(-70deg)}}
 #settings .ac-body{display:flex;flex-direction:column;align-items:stretch;gap:32px}
@@ -14580,7 +14606,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 #strel .r11-tk{position:absolute;top:14px;width:2px;height:6px;margin-left:-1px;border-radius:1px;background:var(--tw-wash-22,rgba(27,23,20,.22));z-index:1;pointer-events:none}
 #strel .r11-tk.one{background:var(--tw-acc-fill,#2F6E92)}
 #strel .r11-tgs{display:flex;gap:8px;margin-top:2px}
-#strel .r11-tg{flex:1;height:44px;width:auto;border-radius:10px;border:1px solid var(--tw-ink,#1B1714);background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:500;padding:0;cursor:pointer;position:static}
+#strel .r11-tg{transition:background-color var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out);flex:1;height:44px;width:auto;border-radius:10px;border:1px solid var(--tw-ink,#1B1714);background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:15px;font-weight:500;padding:0;cursor:pointer;position:static}
 #strel .r11-tg.on{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF)}
 #strel .r11-tg svg{flex:none;stroke:currentColor}
 #strel .r11-tg:before,#strel .r11-tg:after,#strel .r11-tg i{content:none;display:none}
@@ -14863,7 +14889,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-mk b{font-size:16px;font-weight:600}
 .med-mk.med-own{background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714)}
 .med-fam{display:grid;grid-template-columns:1fr 1fr;background:var(--tw-plate-eceae7,#ECEAE7);border-radius:12px;padding:4px;margin:12px 0 16px}
-.med-fam button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:var(--tw-ink,#1B1714);font:600 14px inherit;cursor:pointer}
+.med-fam button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:var(--tw-ink,#1B1714);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
 .med-fam button[aria-pressed="true"]{background:#2F6D91;color:var(--tw-on-ink,#FFFFFF)}
 .med-face{width:44px;height:44px;border-radius:50%;background:var(--tw-plate-f4f2ef,#F4F2EF);display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;color:var(--tw-ink,#1B1714)}
 .med-face svg{width:34px;height:34px}
@@ -14876,7 +14902,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-lab span{font-size:13px;color:var(--tw-dim,#6B645E);grid-column:1}
 .med-lab .med-arcg{grid-column:2;grid-row:1/3;color:var(--tw-dim,#6B645E)}
 .med-len{display:flex;align-items:center;justify-content:center;gap:16px;padding:12px 0;flex:none}
-.med-ln{width:var(--d);height:var(--d);border-radius:50%;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);background:transparent;color:inherit;font:600 var(--f) var(--num,inherit);cursor:pointer;padding:0}
+.med-ln{width:var(--d);height:var(--d);border-radius:50%;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);background:transparent;color:inherit;font-family:inherit;font-weight:600;font-size:var(--f);cursor:pointer;padding:0}
 .med-ln[aria-pressed="true"]{background:var(--tw-ink-fill,#1B1714);border-color:var(--tw-ink,#1B1714);color:var(--tw-on-ink,#FFFFFF)}
 .med-dark .med-ln{border-color:#5A6068}
 .med-dark .med-ln[aria-pressed="true"]{background:var(--tw-raise,#FFFFFF);border-color:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714)}
@@ -14911,7 +14937,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-care>div{background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);border-radius:18px;padding:24px;max-width:320px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
 .med-care .med-warn{width:36px;height:36px}
 .med-care p{margin:0;font-size:15px;line-height:1.45}
-.med-ok{min-width:120px;min-height:44px;border-radius:22px;border:0;background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);font:600 15px inherit;cursor:pointer}
+.med-ok{min-width:120px;min-height:44px;border-radius:22px;border:0;background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);font-family:inherit;font-weight:600;font-size:15px;cursor:pointer}
 .med-askbox{margin:auto;width:100%;max-width:520px;display:flex;flex-direction:column;align-items:center;gap:22px}
 .med-askbox .med-face{width:72px;height:72px}
 .med-askbox .med-face svg{width:56px;height:56px}
@@ -14928,7 +14954,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-pick[aria-pressed="true"]{border-color:var(--tw-raise,#FFFFFF);background:#40454C;color:var(--tw-on-ink,#FFFFFF)}
 .med-pick.med-seat[aria-pressed="true"]{border-color:var(--c);color:var(--c)}
 .med-makev .med-arc{min-height:110px;max-height:200px}
-.med-left{position:absolute;right:0;bottom:-22px;font:600 13px var(--num,inherit);color:#A9ADB3}
+.med-left{position:absolute;right:0;bottom:-22px;font-family:inherit;font-weight:600;font-size:13px;color:#A9ADB3}
 .med-makev .med-mbox{gap:20px;padding-top:0}
 .med-makev .med-mrow{width:100%;gap:12px}
 .med-makev .med-seats{gap:clamp(6px,2.4vw,28px);flex-wrap:nowrap}
@@ -15014,7 +15040,7 @@ body.tab-journey #medrail{display:block}
  .med-light>.med-seg{display:grid}
  .med-light>.med-seg{width:auto;margin:12px 14px 0}
  .med-seg{display:grid;grid-template-columns:1fr 1fr;width:100%;background:var(--tw-plate-eceae7,#ECEAE7);border-radius:12px;padding:4px;margin:0 0 12px;flex:none}
- .med-seg button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:var(--tw-ink,#1B1714);font:600 14px inherit;cursor:pointer}
+ .med-seg button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:44px;border:0;border-radius:9px;background:none;color:var(--tw-ink,#1B1714);font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
  .med-seg button[aria-pressed="true"]{background:#2F6D91;color:var(--tw-on-ink,#FFFFFF)}
  .med-grid{gap:10px}
  .med-lab b{font-size:14px}
@@ -15054,7 +15080,7 @@ body.tab-journey #medrail{display:block}
  /* the length row follows the list. It was stuck to the foot of the screen,
     where it cut the third row of pictures in half and hid their names */
  .med-yours-ph{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
- .med-yours-ph button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);background:none;color:inherit;font:600 14px inherit;cursor:pointer}
+ .med-yours-ph button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--tw-line-d8d4cf,#D8D4CF);background:none;color:inherit;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer}
 }
 
 </style>
@@ -15117,7 +15143,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-line-f4f8fc:#202528;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-f4f8fc:#222A2E;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-line-f4f8fc:#202528;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e7e4df:#222A2E;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-efedea:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-f4f8fc:#222A2E;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -27724,7 +27750,8 @@ var UNPACK_BASE={
  'cq release':'Ask SeaQ for a quick release, by typing or by saying it.',
  'cq ritual':'Ask SeaQ for today\'s ritual, by typing or by saying it.',
 'voice could not play':'Talking by voice did not work just now, so tap to try again or use the keyboard.',
-'cq thread':'Ask SeaQ where the two of you left off, by typing or by saying it.',
+'cq audio':'Ask SeaQ for something to listen to.',
+ 'cq thread':'Ask SeaQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
  'signal test':'The signal test is thinking yes, then no, and feeling what each one does in your body.',
@@ -58715,6 +58742,12 @@ function srcParrotCut(line,turn,o){
  if(!first.length||!/[a-z]/i.test(rest)||rest.split(/\s+/).length<3)return t;
  var n=first.filter(function(w){return his.indexOf(w)>=0;}).length;
  if(n/first.length<0.6||first.length-n>2)return t;
+ /* NOT ONLY A REPEAT, 26 December: "Two pages still count." and "what a lovely start to the morning" share words
+    and add something. The repeated half of a sentence goes; a sentence with something of CQ's own in it stays */
+ var adds=function(x){var a=/\b(?:counts?|okay|lovely|nice|good|great|sweet|fun|glad|brave|fair|makes sense|hard|rough|heavy|a lot|sorry)\b/i.exec(x);
+  return !!a&&String(turn).toLowerCase().indexOf(a[0].toLowerCase())<0;};
+ if(adds(m[1])){var c=m[1].lastIndexOf(', '), head=m[1].slice(0,c), tail=m[1].slice(c+2);
+  return c>0&&adds(tail)&&!adds(head)&&tail.split(/\s+/).length>2?tail.charAt(0).toUpperCase()+tail.slice(1)+' '+rest:t;}
  return rest.charAt(0).toUpperCase()+rest.slice(1);}
 
 try{window.__at&&window.__at('engine/qcheck.js');}catch(e){}
@@ -73443,6 +73476,56 @@ function lucTaken(text,prev,turns){
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{lucRead:lucRead,lucFeel:lucFeel,lucNamed:lucNamed,lucHold:lucHold,lucLine:lucLine,lucLast:lucLast,lucAim:lucAim,lucDoubt:lucDoubt,lucDoubtAnswer:lucDoubtAnswer,lucTaken:lucTaken,lucHush:lucHush,lucOwnFeels:lucOwnFeels,lucForget:lucForget,lucHeard:lucHeard,lucDenied:lucDenied,LUC_LAYER:LUC_LAYER});
 
 try{window.__at&&window.__at('engine/srclucid.js');}catch(e){}
+/* A REPLY NAMES ITS SUBJECT, 27 December. The owner: "right now the words are there. It's abstract. It has no
+   subject in the response... took care of what?" One short piece of what they told, turned to "you", taken from
+   their own words only. Nothing clean to take is null and the line stays plain: never a broken sentence. */
+var CQS_SMALL=/^(?:a|an|the|i|i'm|i've|i'd|me|my|mine|you|you're|your|he|she|they|it|it's|we|his|her|their|them|him|that|that's|this|these|those|is|are|was|were|be|been|am|do|does|did|have|has|had|not|no|yes|and|or|but|so|because|if|then|than|when|what|who|how|why|where|which|to|of|in|on|at|for|with|from|about|up|out|over|into|by|as|one|some|any|all|more|very|too|just|like|really|there|here|now|today|thing|things|something|anything|happen|happened|happens|feel|feels|felt|feeling|okay|ok|well|yeah|got|get|can|could|would|will|should|again|still|even|also|don't|didn't|can't|won't)$/;
+function cqStems(t){
+ return String(t||'').toLowerCase().replace(/\u2019/g,"'").replace(/[^a-z' ]+/g,' ').split(' ').filter(function(w){return w&&!CQS_SMALL.test(w);})
+  .map(function(w){return w.replace(/'s$/,'').replace(/(?:ing|ed|es|s)$/,'').replace(/([b-df-hj-np-tv-z])\1$/,'$1');});}
+/* does the reply name what they told: one word of substance of theirs, said in it */
+function cqNames(reply,turn){
+ var mine=cqStems(turn);
+ return cqStems(reply).some(function(w){return mine.indexOf(w)>=0;});}
+var CQS_LEAD=/^(?:(?:and|but|so|well|yeah|yes|no|okay|ok|oh|um+|uh+|er|erm|anyway|anyways|then|also|today|yesterday|tonight|this morning|last night|i mean|you know|i guess|like|basically|honestly|actually|and then|plus|see|look|listen|man|god)\b[ ,]*)+/i;
+var CQS_PAST=/\b(?:was|were|did|had|got|went|said|told|took|left|made|gave|came|felt|saw|put|sat|shut|ran|spoke|broke|forgot|lost|found|kept|sent|met|woke|ate|drove|held|quit|began|heard|yelled|[a-z]{2,}[^e\s]ed)\b/i;
+function cqSubject(text){
+ var t=String(text||'').replace(/[\u2018\u2019]/g,"'").replace(/["\u201c\u201d]/g,'');
+ if(!t.trim()||t.length>600)return null;
+ t=t.replace(/(?:,\s*)?\b(?:um+|uh+|erm|sort of|kind of|basically|literally)\b,?/gi,'').replace(/(^|,)\s*(?:you know|i mean)\b,?/gi,'$1').replace(/,\s*like,\s*/gi,' ').replace(/\b(?:just|really|totally|fucking) /gi,'').replace(/\b(\w+)( \1\b)+/gi,'$1').replace(/\.{2,}|\s-+\s|\u2014/g,', ').replace(/\s+/g,' ');
+ var parts=t.split(/(?:[.!?;,]+|\b(?:and then|but|because|so|and)\b(?= (?:i|i'm|i've|my|he|she|they|the|we)\b))/i), i;
+ for(i=0;i<parts.length;i++){
+  var c=parts[i].trim().replace(CQS_LEAD,'').trim();
+  if(!/^(?:I|I'm|I've|My|He|She|They|The|His|Her|Mum|Mom|Dad|People|Everyone|Nobody|Every time|Whenever)\b/i.test(c)&&!/^[A-Z][a-z]+ (?:[a-z]+ed|said|told|is|was|keeps|left|got|took)\b/.test(c))continue;
+  if(/\b(?:you|your|we|we're|we've|us|our)\b|\?/i.test(c))continue;
+  if(/\b(?:don't know|do not know|not sure|i think|i wonder|i suppose|never ?mind|talk about|want to (?:talk|discuss|tell|say|ask|know)|to discuss|asking me|this app|cq|seaq|kill|suicide|die|died|dead)\b/i.test(c))continue;
+  if(/^(?:i'?m|i am) (?:fine|good|okay|ok|alright|here|back|done|listening|ready)\b/i.test(c)||/^i (?:see|mean|know|guess|suppose|agree|disagree|hear)\b/i.test(c)||/^(?:that|it)\b/i.test(c))continue;
+  c=c.replace(/ (?:and|but|or|so|because|then|like|though|anyway|or something|and stuff|and everything)$/i,'').replace(/ (?:today|yesterday|again today)$/i,'');
+  var n=c.split(' ').length;
+  if(n>11){var cut=c.replace(/^(.{12,}?) (?:when|after|before|while|which|who|in front of|even though)\b.*$/i,'$1'); c=cut; n=c.split(' ').length;}
+  if(n<3||n>11)continue;
+  if(/\b(?:the|a|an|to|of|and|with|my|at|on|for|in|i|is|was|so|that|this|it|very|not|have|had|been|be|about|from|just|get|got)$/i.test(c))continue;
+  /* a verdict on themselves is never said back */
+  if(/\b(?:idiot|stupid|dumb|failure|worthless|useless|loser|pathetic|broken|burden|crazy|awful person|bad (?:person|mum|mom|dad|friend)|not (?:good )?enough|hate myself|i'?m nothing)\b/i.test(c)||typeof cqgVerdict==='function'&&cqgVerdict(c))continue;
+  if(!cqStems(c).length||/\b(?:that|it|this) (?:happened|happens)$/i.test(c))continue;
+  var low=c.replace(/^(?:My|He|She|They|The|His|Her|People|Everyone|Nobody|Every|Whenever)\b/i,function(w){return w.toLowerCase();}).replace(/\bI(?=\b)/g,'i').replace(/\bMy\b/g,'my').replace(/\bmine\b/g,'yours');
+  var you=lucYou(low).replace(/\byou\u2019re not\b/g,'you\u2019re not');
+  if(/\b(?:i|me|my)\b/i.test(you))continue;
+  return {c:you, past:CQS_PAST.test(c), pattern:/\b(?:always|every time|every single time|keep|keeps|never|over and over|all the time)\b/i.test(c)};}
+ return null;}
+/* the line with its subject in it. n turns the form, so no two turns sound alike; a pattern is said and checked */
+function cqWithSubject(line,turn,n){
+ var s=cqSubject(turn); if(!s||!line||cqNames(line,turn))return line;
+ var C=s.c.charAt(0).toUpperCase()+s.c.slice(1), ss=String(line).match(/[^.!?]+[.!?]*["\u201d]?/g)||[line];
+ ss=ss.map(function(x){return x.trim();}).filter(Boolean);
+ var q=/\?["\u201d]?$/.test(ss[ss.length-1])?ss.pop():'', lead=ss.join(' ');
+ if(s.pattern)return ((/\bsorry\b/i.test(lead)?'I\u2019m sorry. ':'')+'Did I hear that right? '+C+'.').trim();
+ /* "that" and "it" in the question now have the sentence before them to point at */
+ var k=(n||0)%3, mid=k===1?'So '+s.c+'.':C+'.';
+ if(k===2&&s.past&&/^what was that like(?: for you)?\?$/i.test(q)){mid='';q='What was it like when '+s.c+'?';}
+ return [lead,mid,q].filter(Boolean).join(' ');}
+
+try{window.__at&&window.__at('engine/cqsubject.js');}catch(e){}
 /* ============================================================
    CQ'S FLOWS, 22 December: a job with steps (TOPLEVEL-SYSTEMS.md, piece 1).
    Only what the quick release needs: the run sizes, and reading a
@@ -83100,7 +83183,7 @@ function medStart(spec,len){
  var ac=sfxCtx();
  if(!ac){status('This browser would not open sound, so nothing is playing.','fail');return false;}
  if(typeof MEDT!=='undefined')medAttStop();
- medClaim(); medStop(true);
+ medClaim(); medStop(true); if(typeof medAudioShut==='function')medAudioShut();
  MEDP.ac=ac; MEDP.spec=spec; MEDP.plan=medPlan(spec,len,medOrderNow());
  MEDP.on=true; MEDP.paused=false; MEDP.pos=0; MEDP.ch=-1;
  sndLook().then(function(on){if(on)medRebuild();});
@@ -83531,10 +83614,16 @@ function medSvg(p,c){return '<svg class="med-i'+(c?' '+c:'')+'" viewBox="0 0 24 
 function medSeatSvg(s){return medSvg(SEATGLYPH[BANDS[s]]||SEATGLYPH._);}
 /* one button: an id of what it does, what it means for hover, tap and focus
    (the glossary, or a name read off a table), and its mark */
-function medBtn(act,arg,meaning,inner,cls,pressed){
+/* A hover says what a thing is, once. With no sentence in the glossary and
+   the name already printed under the symbol, it says nothing: "Wind" over
+   "Wind" sat on top of the minutes. */
+function medBtn(act,arg,meaning,inner,cls,pressed,tip){
  var nm=meaning.replace(/^med /,''); nm=nm.charAt(0).toUpperCase()+nm.slice(1);
  return '<button type="button" class="med-b'+(cls?' '+cls:'')+'" data-med="'+act+'"'+(arg===null?'':' data-arg="'+esc(arg)+'"')
-  +(pressed===undefined?'':' aria-pressed="'+!!pressed+'"')+' data-tip-k="'+esc(nm)+'" data-tip="'+esc(unpackOf(meaning)||nm)+'" aria-label="'+esc(nm)+'">'+inner+'</button>';}
+  +(pressed===undefined?'':' aria-pressed="'+!!pressed+'"')+medTip(nm,tip||unpackOf(meaning),inner)+' aria-label="'+esc(nm)+'">'+inner+'</button>';}
+function medTip(nm,says,inner){
+ if(!says&&inner.indexOf('<em>'+nm+'</em>')>=0)return '';
+ return ' data-tip-k="'+esc(nm)+'" data-tip="'+esc(says||nm)+'"';}
 function medHost(){return document.getElementById('jrny');}
 function medLenNow(){if(!MEDV.len){var v=typeof devGet==='function'?devGet('medlen'):null; MEDV.len=medLen(v);} return MEDV.len;}
 function medLenSet(n){MEDV.len=medLen(n); devSet('medlen',MEDV.len);}
@@ -83641,7 +83730,7 @@ function medControlsHtml(){
   /* stop stands beside pause, where the hand already is */
   +(on?medBtn('stop',null,'med stop',medSvg(MED_I.stop),'med-rd'):'')
   +medBtn('speakers',null,'med speakers',medSvg(MED_I.spk),'med-rd',spk)
-  +medBtn('layer',null,lay.nm,medSvg(medLayerMark(lay.k)),'med-rd',!!lay.k);}
+  +medBtn('layer',null,lay.nm,medSvg(medLayerMark(lay.k)),'med-rd',!!lay.k,'A recording laid under it. Press for the next one.');}
 function medPlayHtml(){
  var spec=MEDV.cur, on=MEDP.on&&MEDP.spec===spec, plan=on?MEDP.plan:medPlan(spec,medLenNow(),medOrderNow());
  var made=spec.made==='said';
@@ -83738,6 +83827,49 @@ function medAdvHtml(level){
 function medAdvPaint(){
  var c=document.querySelector('#insight canvas[data-advart]'); if(!c||typeof BADGEART==='undefined')return;
  BADGEART.still(c.getAttribute('data-advart'),c); medProgress();}
+
+/* ---- the Audio journey button, fifth under SeaQ's circle ---- */
+/* HIS DRAWING OF 26 DECEMBER: she asks what you would like and the five
+   choices stand beside her circle, under it on a phone, each a symbol with its
+   name. They exist only after the press, are laid over the page so the circle
+   never moves, and go on a second press, Escape, or leaving the page. */
+var MED_AUDIO=[['day','Your day','day'],['life','Your life','life'],['own','Make my own','plus'],['att','Attention training','att'],['saved','Saved','save']];
+function medAudioBtn(ring){
+ return '<button type="button" class="st-qrl-btn" id="stcd-audio" aria-label="Ask SeaQ for something to listen to" aria-expanded="'+!!document.getElementById('staj')+'"'+unpAttr('cq audio',null,'Audio journey')+'>'
+  +ring+MED_I.journeys+'</svg></button>';}
+function medAudioShut(){
+ var p=document.getElementById('staj'); if(p)p.remove();
+ var b=document.getElementById('stcd-audio'); if(b)b.setAttribute('aria-expanded','false');}
+function medAudioPlace(){
+ var p=document.getElementById('staj'), b=document.getElementById('stcd-audio'); if(!p)return;
+ if(!b){medAudioShut(); return;}
+ var face=(document.getElementById('srcface')||document.getElementById('stuni')||b).getBoundingClientRect(), r=p.getBoundingClientRect();
+ if(window.innerWidth<=720){
+  var row=b.parentElement.getBoundingClientRect();
+  p.style.left='0px'; p.style.top=Math.round(Math.min(row.bottom+12,window.innerHeight-r.height-70))+'px';}
+ else{
+  p.style.left=Math.round(Math.min(face.right+56,window.innerWidth-r.width-24))+'px';
+  p.style.top=Math.round(Math.max(90,face.top+face.height/2-r.height/2))+'px';}}
+function medAudioToggle(){
+ if(document.getElementById('staj')){medAudioShut(); return;}
+ var b=document.getElementById('stcd-audio'); if(!b)return;
+ var p=document.createElement('div'); p.id='staj'; p.setAttribute('role','group'); p.setAttribute('aria-label','What would you like to listen to');
+ p.innerHTML=MED_AUDIO.map(function(a){return '<button type="button" data-aj="'+a[0]+'"><i>'+medSvg(MED_I[a[2]])+'</i><span>'+a[1]+'</span></button>';}).join('');
+ document.body.appendChild(p); b.setAttribute('aria-expanded','true'); medAudioPlace();
+ medSay('What would you like to listen to?');}
+function medAudioGo(k){
+ medAudioShut(); setTab(TAB.JOURNEY);
+ if(k==='own')MED_ACT.own();
+ else if(k==='att')MED_ACT.door('att');
+ else{ if(k==='day'||k==='life')MEDV.fam=k; MEDV.view='home'; medRender();
+  if(k==='saved'&&!medSaved().length)status('Nothing saved yet.');}}
+if(typeof document!=='undefined'){
+ document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target:null; if(!t)return;
+  if(t.closest('#stcd-audio')){e.preventDefault(); medAudioToggle(); return;}
+  var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape')medAudioShut();});
+ window.addEventListener('resize',medAudioPlace);}
 
 /* ---- attention training ---- */
 function medAttSources(){
@@ -89974,10 +90106,18 @@ var TIP=(function(){
   atuResize(function(){sheet(); hide();});
   /* HOVER, WITH INTENT. A pointer crossing a rail of twenty rows must not
      fire twenty panels. */
+  /* A PRESS CLOSES THE PANEL, 27 December. Kept today opened its own
+     definition on the press and it stood over the Timer button. A control
+     pressed with a mouse says nothing more until the mouse moves off the spot,
+     which also covers the copy of the button a redraw puts under it. */
+  var SPENT=null;
+  function spent(ev){return !!SPENT&&Math.hypot(ev.clientX-SPENT.x,ev.clientY-SPENT.y)<=6;}
+  document.addEventListener('pointermove',function(ev){if(SPENT&&!spent(ev))SPENT=null;},true);
+  document.addEventListener('keydown',function(){SPENT=null;},true);
   ['pointerover','focusin','pointerdown','pointerup'].forEach(function(k){
    document.addEventListener(k,function(ev){mute(ev.target);},true);});
   document.addEventListener('pointerover',function(ev){
-   if(sheet())return;
+   if(sheet()||spent(ev))return;
    var c=carrier(ev.target);
    if(!c||popped(c)){ if(!EL||!EL.contains(ev.target))soon(); return; }
    if(c===CUR){clearTimeout(HOLD);return;}
@@ -90053,7 +90193,9 @@ var TIP=(function(){
    var c=sheet()?carrierIn(ev.target):carrier(ev.target);
    if(EL&&EL.contains(ev.target))return;
    if(!c||popped(c)){hide();return;}
-   if(!sheet())return;                    /* a fine pointer keeps hover */
+   if(!sheet()){                          /* a fine pointer keeps hover */
+    if(control(c)){clearTimeout(TO); SPENT={x:ev.clientX,y:ev.clientY}; hide();}
+    return;}
    if(control(c)){EAT=null; hide(); pressArm(c,ev); return;}
    if(c===CUR){EAT=null; hide(); return;} /* tap the same thing again and it acts */
    clearTimeout(TO); if(showFor(c))EAT=c;},true);
@@ -90082,6 +90224,7 @@ var TIP=(function(){
       tells apart. */
    var kb=true; try{kb=ev.target.matches(':focus-visible');}catch(e){}
    if(sheet()&&control(c)&&!kb)return;
+   if(SPENT&&control(c))return;
    clearTimeout(TO); showFor(c);});
   document.addEventListener('focusout',function(ev){
    if(EL&&EL.contains(ev.relatedTarget))return; soon();});
@@ -90148,6 +90291,75 @@ var TIP=(function(){
 })();
 TIP.wire();
 try{window.__at&&window.__at('ui/tip.js');}catch(e){}
+/* EVERY BUTTON ANSWERS A PRESS. 27 December. It gives a little under the
+   finger (0.97, in 120ms) and comes back on the house curve (220ms). Run by
+   element.animate with composite add, so it sits on top of whatever transform
+   the control already has, touches no rule, and leaves nothing behind: the
+   text is drawn crisp again the moment it lands.
+
+   NOT ON A SCROLL OR A DRAG. A finger waits PRESSFX_WAIT before anything
+   moves, and either one that travels PRESSFX_SLOP lets go. Still under Quiet
+   and reduced motion (rbStill). Games, the badges, the reveal panels, the
+   intro, the first run sheet and SeaQ's own circle are left as they are, and
+   so are the few controls that already had a press of their own. */
+var PRESSFX_WHAT='button,[role=button],[role=tab],[role=switch],[role=menuitem],[role=menuitemcheckbox],[role=radio],summary,a.btn,a.pm-it,.kbx-r1,.kbx-sh,.cs-r,.kb[tabindex]';
+var PRESSFX_NOT='#boot,#games,.obx,.st-glow,.ach-ic,.ach-ban,.rvc-veil,.bm-pt,.ins-pb,.ins-harm,.rb-orb,.rb-flow,.st-mini-link';
+var PRESSFX_WAIT=60, PRESSFX_SLOP=8;
+(function(){
+ var held=null;
+ function still(){ return typeof rbStill==='function'&&rbStill(); }
+ function find(t){
+  var el=t&&t.closest?t.closest(PRESSFX_WHAT):null;
+  if(!el||el.disabled||el.getAttribute('aria-disabled')==='true'||el.closest(PRESSFX_NOT))return null;
+  return el.querySelector('canvas')?null:el; }
+ /* the top menu's pills are measured off the buttons' own boxes (ui/navpour.js),
+    so there the words and the mark give and the box does not. An inline or a
+    drawn (SVG) target cannot be scaled, so it dims instead */
+ function parts(el){
+  if(el.matches('.secb,.tabtop,.qkb')&&el.children.length)return [].slice.call(el.children);
+  return [el]; }
+ function down(el){
+  return parts(el).map(function(n){
+   var dim=!(n instanceof HTMLElement)&&!(n instanceof SVGSVGElement)
+     ||(n instanceof HTMLElement&&getComputedStyle(n).display==='inline');
+   var w=n.getBoundingClientRect().width, to=dim?{opacity:.6}:{transform:'scale('+(w>240?.985:.97)+')'};
+   var from=dim?{opacity:1}:{transform:'scale(1)'};
+   var comp=dim?'replace':'add';
+   var a=n.animate([from,to],{duration:120,easing:MOTION.css.out,fill:'forwards',composite:comp});
+   a.id='pressfx';
+   return {n:n,a:a,from:from,to:to,comp:comp}; }); }
+ function up(list){
+  list.forEach(function(p){
+   p.a.finished.then(function(){
+    var b=p.n.animate([p.to,p.from],{duration:220,easing:MOTION.css.out,composite:p.comp});
+    b.id='pressfx'; p.a.cancel(); },function(){}); }); }
+ function start(){ if(held&&!held.list){ clearTimeout(held.t); held.list=down(held.el); } }
+ function end(tapped){
+  if(!held)return;
+  clearTimeout(held.t);
+  if(tapped)start();
+  if(held.list)up(held.list);
+  held=null; }
+ document.addEventListener('pointerdown',function(e){
+  end(false);
+  if(e.button!==0||still())return;
+  var el=find(e.target); if(!el)return;
+  held={el:el,id:e.pointerId,x:e.clientX,y:e.clientY,list:null,t:0};
+  if(e.pointerType==='mouse')start(); else held.t=setTimeout(start,PRESSFX_WAIT);
+ },true);
+ document.addEventListener('pointermove',function(e){
+  if(held&&e.pointerId===held.id&&Math.hypot(e.clientX-held.x,e.clientY-held.y)>PRESSFX_SLOP)end(false);},true);
+ document.addEventListener('pointerup',function(e){ if(held&&e.pointerId===held.id)end(true); },true);
+ document.addEventListener('pointercancel',function(e){ if(held&&e.pointerId===held.id)end(false); },true);
+ document.addEventListener('keydown',function(e){
+  if(e.repeat||(e.key!=='Enter'&&e.key!==' ')||still())return;
+  var el=find(e.target); if(!el||el!==e.target)return;
+  end(false); held={el:el,id:'key',list:null,t:0}; start(); },true);
+ document.addEventListener('keyup',function(e){ if(held&&held.id==='key')end(true); },true);
+ addEventListener('blur',function(){ end(false); });
+})();
+
+try{window.__at&&window.__at('ui/press.js');}catch(e){}
 /* ============================================================
    THE LOCK. What a control looks like when what it opens is above the tier a
    person is on, and the one place a surface asks whether it may draw.
@@ -106556,6 +106768,7 @@ function srcPaint(){
      srcmodel.js and would go stale the day that file's own cap changes. */
   if(fresh&&!cur.mStartup&&!toModel&&modelPlan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
+  if(fresh&&!toModel&&!cur.mp&&cur.q)srcStand(cur);
   if(fresh&&!toModel&&cur.q&&!cur.mp){if(typeof talkLog==='function')talkLog('line',{row:cur,why:modelPlan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}
   if(fresh&&!toModel&&ST_WANT_LISTEN&&!STV.typed){var ticket=srcPeerVoiceTicket(cur); if(ticket)stSrcSpeak(srcVoiceOwn(cur),{peerTicket:ticket,modelContext:cur.pluck?cur.mCtx:undefined});}
   /* THE ORB ACKNOWLEDGES THE MODEL'S THINKING AT ONCE, within a frame of the
@@ -107754,7 +107967,7 @@ function srcModelStartupWait(cur,turn){
   if(!toModel&&!timedOut&&plan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(toModel)cur.mStartup=false;
-  else{if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q){if(typeof talkLog==='function')talkLog('line',{row:cur,why:timedOut?'startup_timeout':plan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}}
+  else{if(cur.q)srcStand(cur); if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q){if(typeof talkLog==='function')talkLog('line',{row:cur,why:timedOut?'startup_timeout':plan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}}
   // Keep the settled fallback through this repaint, then release the hold.
   // If the repaint replaced it with a deliberate new action, never speak it.
   try{srcPaint();}finally{cur.mStartup=false;}
@@ -107887,6 +108100,7 @@ function srcModelRowFacts(turn,cur){
   said:turn.move==='ask'?!!(q&&cur.ask&&q.indexOf(cur.ask)>=0):!!q, text:user?user.t:'', prev:srcCqLast()},srcJournalContext(user)||{});}
 function srcModelKindRow(turn,cur){return srcModelKind(srcModelRowFacts(turn,cur));}
 function srcModelCarry(from,to){
+ if(from.stand&&to.key===from.key&&!from.mq){to.tq=to.q; to.q=to.stand=from.stand; to.mCtx=from.mCtx;}
  if(!from.mt)return;
  to.mt=from.mt; to.mp=from.mp; to.mk=from.mk; to.mv2=from.mv2;
  to.mg=from.mg;to.mRecovery=from.mRecovery;to.mCancelled=from.mCancelled;to.mHistory=from.mHistory;to.mGuide=from.mGuide;to.mCtx=from.mCtx;to.hub=from.hub;to.gseat=from.gseat;
@@ -107909,7 +108123,7 @@ var SRC_FRIEND_NEUTRAL='Tell me more.';
    name it (fieldRelax, ui/stksay.js, the panel talk's own rule). A verdict, a disorder, and a feeling stated of them
    are still cut, "It's shame" with them. */
 function srcAskedTurn(t){
- return /\?\s*$/.test(String(t||'').trim())||/^\W*(?:(?:so|and|but|okay|ok)\W+)*(?:what|how|why|when|where|who|which|can you|could you|do you|does|is it|is that|are you)\b/i.test(t||'');}
+ return /\?\s*$/.test(String(t||'').trim())||/^\W*(?:(?:so|and|but|okay|ok)\W+)*(?:what|how|why|when|where|who|which|can you|could you|do you|does|is it|is that|are you|explain|tell me|show me|give me)\b/i.test(t||'');}
 function srcExplainRelax(t,ctx){
  return typeof fieldRelax==='function'&&srcSents(t).every(function(x){
   return srcVetLine(x,ctx).ok||!/^\W*it(?:'s|\u2019s| is| sounds| looks| seems)\b/i.test(x)&&fieldRelax(x,ctx);});}
@@ -107939,6 +108153,61 @@ function srcFriendNeutral(ticket,ctx){
 /* never "Tell me more." in place of an answer */
 var SRC_NO_ANSWER='I don\u2019t have a good answer for that. What made you ask?';
 var SRC_LOST=['That did not come through. Say it once more?','Still not coming through on my side.'];
+/* WITH NO REPLY FROM THE MODEL SHE STILL MEETS IT AND ASKS ONE THING, 26 December, the owner's two rules: never
+   their turn said back, never left hanging. Measured with the model off, late or cut: a hard first line got "I'm
+   sorry." and nothing after it, a plain one was said back. A short line that fits, then one plain open question,
+   none twice in a talk, and nothing in it they did not bring. */
+var SRC_STAND={
+ sore:['I\u2019m sorry. What was that like for you?','I\u2019m so sorry. What stays with you from it?','I\u2019m here with you. What would you like to say about it?','That is a lot to carry. What do you wish had happened?','I\u2019m listening. What happened next?'],
+ plain:['Okay, I\u2019m with you. What was that like for you?','I\u2019m here. What is on your mind about it?','I\u2019ve got time. What else was going on?','All right. Where would you like to start?','I\u2019m right here. What do you want me to know?','Take your time. What matters most about it?','Mm, okay. What happened next?']};
+/* THE SUBJECT, 27 December, his words: "took care of what?" (engine/cqsubject.js). The line with what they told
+   named in it, when something clean can be taken and every line check still passes it; else the line as it was.
+   A correction, a complaint, a pause, a row of its own kind and the safety path are left alone. */
+function srcSubjectIn(row,q){
+ var u=srcLatestUserTurn();
+ if(!u||u.mis||!q||!row||!/^(?:say|ask)\|/.test(row.key||'')||row.key==='say|dialogue'||stSafe()||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||srcStopAsked()||srcAct(u.t)||lucRead(u.t,srcCqLast()).act)return q;
+ var n=SRC_CHAT.filter(function(r){return r.w==='me';}).length, x=cqWithSubject(q,u.t,n-1);
+ return x!==q&&srcLineOk(x,srcTalkCtx({kind:'friend'}))?x:q;}
+function srcHanging(q,turn){
+ var ss=srcSents(q), asks=/\?/.test(q), sore=cqgSore(turn);
+ /* the tape recorder, and their whole message read back */
+ if(/^(?:you said\b|i hear you: )/i.test(q))return true;
+ /* a body question on a turn that named no feeling is not hers to ask */
+ if(/^where do you feel/i.test(q)&&!lucNamed(turn))return true;
+ return !asks||sore&&ss.length<2&&!/^(?:What happened today|What brought that on)\?$/.test(q);}
+/* the line that stands in, or '' to leave the row as it is. A row of its own kind (an offer, a pause, a word in doubt,
+   an act) and somebody who asked for no questions are left alone. */
+function srcStandIn(row){
+ var u=srcLatestUserTurn();
+ if(!u||u.mis||!row||!row.q||!/^(?:say|ask)\|/.test(row.key||'')||row.key==='say|dialogue'||stSafe()||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||srcStopAsked()||srcAct(u.t)||lucRead(u.t,srcCqLast()).act)return '';
+ var ctx=srcTalkCtx({kind:'friend'}); if(srcLineDeclined(ctx))return '';
+ var said=SRC_CHAT.filter(function(r){return r.w==='src'&&r!==row&&r.q;}).map(function(r){return r.q;}).join('\n');
+ var pool=SRC_STAND[cqgSore(u.t)?'sore':'plain'];
+ return pool.filter(function(l){return said.indexOf(l)<0&&said.indexOf(l.slice(l.indexOf('. ')+2))<0&&srcLineOk(l,ctx);})[0]||
+  pool.filter(function(l){return said.indexOf(l)<0&&srcLineOk(l,ctx);})[0]||'';}
+/* WHAT A CUT LEAVES IS STILL A WHOLE REPLY, 26 December. Taking their words back out of a reply left a bare "How
+   late was it?", which he called stern and said did not acknowledge him; a held question left a statement with
+   nothing to answer. A few words that claim nothing go in front, or one plain question behind. After a no, nothing
+   is asked. */
+var SRC_ACK={sore:['I\u2019m sorry.','That\u2019s a lot.'],feel:['I hear you.','That\u2019s a lot.','Mm, okay.'],
+ glad:['Oh, nice.','Ha, okay.'],plain:['Okay.','Got it.','Mm.','Right.','Yeah.','I see.','Oh, okay.']};
+var SRC_AFTER=['What happened next?','What was that like?','What stays with you about it?'];
+function srcMend(kept,line,turn,ctx){
+ var said=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q&&!r.mp;}).slice(-5).map(function(r){return r.q;}).join('\n');
+ var ok=function(l){return srcLineOk(l,ctx);}, fresh=function(a){return a.filter(function(x){return said.indexOf(x)<0;}).concat(a);};
+ var u=srcLatestUserTurn();
+ if(kept==='Go on.')return u&&cqgGlad(turn)?fresh(['Oh, nice. What was the best part?','Ha, okay. What made it so funny?']).filter(ok)[0]||kept:
+  fresh(SRC_STAND[cqgSore(turn)?'sore':'plain']).filter(ok)[0]||kept;
+ var ss=srcSents(kept), quiet=srcStopAsked()||srcLineDeclined(ctx);
+ if(ss.length===1&&/\?["\u201d]?$/.test(kept)){
+  var k=cqgSore(turn)?'sore':cqgGlad(turn)?'glad':lucNamed(turn,ctx.prev)?'feel':'plain';
+  return fresh(SRC_ACK[k]).map(function(a){return a+' '+kept;}).filter(ok)[0]||kept;}
+ if(!quiet&&!/\?/.test(kept)&&/\?/.test(line)&&!srcAskedTurn(turn)){
+  var back=lucRead(turn,ctx.prev).act||/\b(?:isn'?t|not) me\b|guess/i.test(turn.replace(/\u2019/g,"'"));
+  return fresh(back?['What fits better?','What is it like for you?']:SRC_AFTER).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;}
+ return kept;}
+function srcStand(row){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
+ var l=srcSubjectIn(row,srcHanging(row.q,u.t)&&srcStandIn(row)||row.q); if(l&&l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'});} return !!l;}
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
    set on a turn the microphone was unsure of and on an earlier turn he has now
    taken back (lucTaken). It stays on the page and in the entry, where he can
@@ -108392,9 +108661,10 @@ function srcModelLand(ticket,mt,r){
  else if(!r.ok&&r.code!=='cancelled')srcModelSayFail(fail);
  /* A REPLY THAT DOES NOT ARRIVE IS SAID SO, 26 December. The stand in handed a telling back to them ("Your dad
     called today.") and answered a straight question with a line about topics. Either way it did not hear them. */
- if(!r.ok&&r.code!=='cancelled'&&row.q&&!stSafe()&&(srcAskedTurn(ticket.user.t)||(typeof fieldSaidBack==='function'&&fieldSaidBack(row.q,ticket.user.t))||!cqgSore(ticket.user.t)&&SRC_QUIET_HEARD.concat(SRC_HEARD,SRC_WARM_HEARD,['What happened?']).indexOf(row.q)>=0)){
-  var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
-  if(lost){row.tq=row.q; row.q=lost; row.mCtx=lc;}}
+ if(!r.ok&&r.code!=='cancelled'&&row.q&&!stSafe()){
+  if(srcAskedTurn(ticket.user.t)){var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
+   if(lost){row.tq=row.q; row.q=row.stand=lost; row.mCtx=lc;}}
+  else srcStand(row);}
  /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
     conversation. This block used to run a model reply through the claims
     verdict, the echo check, the journal plan, the v1 claim check and the
@@ -108419,7 +108689,7 @@ function srcModelLand(ticket,mt,r){
  /* a turn that asked for something is not a story */
  var got=r.ok&&!want?catchLand(ticket.user,ticket.sent,r.raw):null;
  var line=!want&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
- if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true}));}
+ if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true})); srcStand(row);}
  var fctx=srcTalkCtx({kind:'friend'});
  if(srcAskedTurn(ticket.user.t))fctx.relax=srcExplainRelax;
  /* the brief is what the model was shown, so it is what a true personal line
@@ -108437,7 +108707,9 @@ function srcModelLand(ticket,mt,r){
   var was=srcStockCut(line), kept=srcFriendCut(was,fctx.text); if(was!==line)cuts.push({s:line.slice(0,Math.max(0,line.length-was.length)).trim(),why:'srcStockCut, a stock opening'});
   gone(was,kept,'srcFriendCut, a feeling his words do not back');
   if(kept){var pr=lucRead(ticket.user.t,fctx.prev); was=kept;
-   kept=srcParrotCut(kept,ticket.user.t,{keep:!!((ticket.guide&&ticket.guide.k)||pr.act||pr.deep||pr.hush||pr.judged||cqgSore(ticket.user.t)||lucNamed(ticket.user.t,fctx.prev)||/\?\s*$/.test(ticket.user.t))}); gone(was,kept,'srcParrotCut, it said the turn back');}
+   kept=srcParrotCut(kept,ticket.user.t,{keep:!!((ticket.guide&&ticket.guide.k)||pr.act||pr.deep||pr.hush||pr.judged||cqgSore(ticket.user.t)||lucNamed(ticket.user.t,fctx.prev)||/\?\s*$/.test(ticket.user.t))}); /* the short sentence that says what it was about stays, 27 December, unless the last reply opened the same way */
+   if(kept!==was&&cqNames(was,ticket.user.t)&&!cqNames(kept,ticket.user.t)&&(srcSents(was)[0]||'').split(/\s+/).length<=12&&!/^(?:you\b|your\b|did i hear)/i.test(srcCqLast()||''))kept=was;
+   gone(was,kept,'srcParrotCut, it said the turn back');}
   if(ticket.briefText){was=kept; kept=srcGuessCut(kept,ticket.brief,said0+(ticket.hubText?'\n'+ticket.hubText:'')); fctx.text+='\n'+ticket.briefText; gone(was,kept,'srcGuessCut, a guess said as fact');}
   /* NO SAVE, NO DONE, 24 December (CQ design D4): the model claims a job only
      when the newest one in the talk it was shown landed on the record */
@@ -108460,6 +108732,7 @@ function srcModelLand(ticket,mt,r){
     if(led&&!lucWords(led).some(function(w){return w.length>4&&lucWords(rc.line).indexOf(w)>=0;})&&!may(led+' '+rc.line))rc.line=led+' '+rc.line;}
    if(!rc.line){held=rc.why; gh=cqgHold(kept,ticket.user.t,gc);}
    else{cuts=cuts.concat(rc.cuts); kept=rc.line;}}
+  if(kept&&!held&&!stSafe()&&(kept==='Go on.'||cuts.some(function(c){return !/^srcStockCut/.test(c.why);})))kept=srcMend(kept,line,ticket.user.t,fctx);
   if(kept&&!held&&!stSafe()){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
@@ -108477,7 +108750,8 @@ function srcModelLand(ticket,mt,r){
       the one neutral line that stands anyway when the second reply is held
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
-   row.tq=row.q; var nl=srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
+   row.tq=row.q; var nl=srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
+   if(srcHanging(row.q,ticket.user.t)){var sl=srcStandIn(row); if(sl){row.q=sl; row.mq=sl;}}}}
  if(!current)return;
  if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:kept,want:want,ctx:fctx,cuts:cuts,held:held});
  srcTimingMark('lineChecked',ticket.timing);
@@ -110836,17 +111110,26 @@ function stSoundBind(root,pre,repaint){
  /* Match Release: Guided excludes voice; Audiobook allows both. Save once. */
  if((f=root.querySelector('#'+pre+'tone')))f.onclick=function(){
   if(typeof relToneOn!=='function'||typeof uiSet!=='function')return;
+  var was=this.classList.contains('on'), id=this.id;
   relAudioSet('tone',!relToneOn());
   if(typeof relRender==='function')relRender();
-  if(repaint)repaint();};
+  if(repaint)repaint();
+  stSwitchBack(id,was);};
  /* VOICE, the same pair of calls as Binaural just above, writing the one
     preference the full card's own Voice switch already reads and writes
     (relVoiceWanted/relAudioSet('voice',...)), 2 December. */
  if((f=root.querySelector('#'+pre+'voice')))f.onclick=function(){
   if(typeof relVoiceWanted!=='function'||typeof relAudioSet!=='function')return;
+  var was=this.classList.contains('on'), id=this.id;
   relAudioSet('voice',!relVoiceWanted());
   if(typeof relRender==='function')relRender();
-  if(repaint)repaint();};}
+  if(repaint)repaint();
+  stSwitchBack(id,was);};}
+/* the redraw replaces the switch: it changes from where it was, and keeps the
+   keyboard (accMotionSwitch, ui/account.js) */
+function stSwitchBack(id,was){
+ var b=document.getElementById(id); if(!b)return;
+ accMotionSwitch(id,was); b.focus({preventScroll:true});}
 function stReframeDraft(){
  if(!srcHistoryAllowed(SRC_HISTORY_GRANT)||STV.unsaved||ST_TEXT.trim())return null;
  return srcCheckingReframe(CURP,STV.lastT,true);
@@ -110917,6 +111200,8 @@ function stQrLaunch(){
      back, with the open end ringed: where the talk was left */
   +'<button type="button" class="st-qrl-btn" id="stcd-thread" aria-label="Ask SeaQ where you left off"'+unpAttr('cq thread',null,'Thread')+'>'
   +ring+'<path d="M4 18c5 0 9-2 8.500-6C12 8 7 9 8 12.500c1 3 7 2.500 9.500-4"/><circle cx="18.500" cy="6.500" r="2"/></svg></button>'
+  /* the fifth, something to listen to (ui/meditation.js) */
+  +(typeof medAudioBtn==='function'?medAudioBtn(ring):'')
   +'</div>'
   +(typeof hubLineHtml==='function'?hubLineHtml():'');}
 /* The panel is a sheet (ui/panels.js), hidden until the launcher is pressed,
@@ -112925,7 +113210,7 @@ var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
-  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER].concat(SRC_LOST),
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER].concat(SRC_LOST,SRC_STAND.sore,SRC_STAND.plain),
    typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
@@ -113955,7 +114240,7 @@ try{window.__at&&window.__at('ui/talkover.js');}catch(e){}
 var EARS={wait:1200,peek:300,quiet:900,max:55000,rest:4000,under:600,step:50,off:300000,give:8000,early:false,
  gap:1100,dumb:8000,flat:12000};
 var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,off:null,late:null,again:0,said:'',saidAt:0,own:null,last:0,why:{},
- deaf:false,ever:false,lost:false,cant:'',n:null,direct:false,told:{}};
+ deaf:false,ever:false,lost:false,was:false,cant:'',n:null,direct:false,told:{}};
 
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
@@ -114233,8 +114518,9 @@ function earsTick(){
  var over=line||!!SRC_VOICE.el, meter=!shim&&!!s&&s===e.own;
  /* the safety line is not talked over, and nobody listens under it */
  if(!s||!e.cap||!earsCan()||(shim?!shim.rec:line&&!(ST_OVER.on||meter))||over&&(SRC_VOICE.force||stSafe())){earsDrop(); return;}
- var R=e.cur;
- if(!R||R.src!==s||R.r.state!=='recording'){earsDrop(); earsRoll(false); return;}
+ var R=e.cur, ended=e.was&&!over; e.was=over;
+ /* her line has just ended: what he says next starts a clip of its own, without her last words in it */
+ if(!R||R.src!==s||R.r.state!=='recording'||ended&&!(shim?shim.begun:R.loud>=200)){earsDrop(); earsRoll(false); return;}
  earsLevels(s,ms).forEach(function(lvl,i,a){
   if(shim||meter&&!over)overStep(s.d,lvl,20,false,false);
   if(e.n){e.n.peak=Math.max(e.n.peak,lvl); if(!over)e.n.quiet+=20;}
@@ -135939,6 +136225,8 @@ function hubRunEnd(o){
  var job=rc?'I ran a quick release of '+hubRcptNm(rc)+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
+ /* A RELEASE NAMES WHAT WAS LET GO, 27 December: the feelings the receipt says it reached */
+ var gone=rc?hubFeels(rc.addr):''; if(gone)line+=' You let go of '+gone+'.';
  /* finished is finished: the thread it was on closes (S3). Stopped early leaves it open */
  if(rc&&run.thr&&o.ph==='complete'){thrClose(run.pid,run.thr,Date.now(),!showOnly());
   /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
@@ -136742,6 +137030,9 @@ function hubKeepDue(){
  var t=hubKeepStory(); if(!t)return '';
  var m=hubKeepRec(t); if(m&&(m.no||t.length<m.n+40))return '';
  var h=STV.held, held=!!(h&&h.pid===CURP.id&&h.t===ST_TEXT), line=held?HUB_HELD:HUB_KEEPQ;
+ /* the question names what "that" is, 27 December */
+ var sj=held?null:cqSubject(t), named=sj?sj.c.charAt(0).toUpperCase()+sj.c.slice(1)+'. '+HUB_KEEPQ:'';
+ if(named&&srcLineOk(named,{kind:'reading'}))line=named;
  if(!srcLineOk(line,{kind:'reading'}))return '';
  if(held)h.asked=true;
  hubKeepMark(false); hubKeepArm(line,t,held);
@@ -143448,6 +143739,9 @@ function rit9Css(){
   '.r9-arw{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--tw-ink,#1B1714);cursor:pointer;position:relative}',
   '.r9-arw::before{content:"";position:absolute;width:calc(30*'+u+');height:calc(30*'+u+');min-width:30px;min-height:30px;border-radius:50%;background:var(--tw-raise,#fff)}',
   '.r9-arw svg{position:relative;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}',
+  '.r9-arw::before{transition:background-color var(--t-micro) var(--ease-out)}',
+  '.r9-tile{transition:filter var(--t-micro) var(--ease-out)}',
+  '@media (hover:hover){.r9-arw:not(:disabled):hover::before{background:var(--tw-plate-e7e4df,#E7E4DF)}.r9-tile:hover{filter:brightness(1.05)}}',
   '.r9-arw:disabled{opacity:.35;cursor:default}',
   '.r9-date{margin:0;font-size:calc(20*'+u+');font-weight:500;color:#fff}',
   '.r9-key{margin-left:auto;display:flex;flex-wrap:wrap;gap:calc(14*'+u+');font-size:calc(12*'+u+');font-weight:500;color:#C5CED2}',
@@ -156861,6 +157155,8 @@ function setTab(i){
  /* a journey or a training ends with its page (medLeave, ui/meditation.js) */
  if(S.tab===TAB.JOURNEY&&i!==TAB.JOURNEY&&typeof medLeave==='function')medLeave();
  if(S.tab===TAB.COMPASS&&i!==TAB.COMPASS&&typeof csAdvOff==='function')csAdvOff();
+ /* SeaQ's opened choices belong to the screen they were opened on */
+ if(i!==S.tab&&typeof medAudioShut==='function')medAudioShut();
  var medIn=i===TAB.JOURNEY&&S.tab!==TAB.JOURNEY;
  S.tab=i; S.pin=null;
  if(typeof tabKeep==='function')tabKeep(S.tab);
@@ -163506,6 +163802,34 @@ function accDial(sec){
   h+='<g class="ac-ring" style="--d:'+(i*70)+'ms"><circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+c+'" stroke-opacity=".42"/>'
    +'<circle cx="'+(100+r*Math.cos(i*2.4-1.57)).toFixed(1)+'" cy="'+(100+r*Math.sin(i*2.4-1.57)).toFixed(1)+'" r="2.4" fill="'+c+'"/></g>';});
  return h+'<g class="ac-mid" style="color:'+seatCol(sec.b)+'" transform="translate(70 70) scale(2.5)">'+sec.ic+'</g></svg>';}
+/* A REDRAW IS NOT AN ARRIVAL, 27 December. Every press rewrites this page, so
+   the dial's rings went dark and drew again, a switch was replaced before its
+   knob could slide, and a keyboard lost its place. The rings keep their own
+   clock from the arrival (--ac-age), a switch that changed is played from
+   where it was, the focus goes back to the same control, and a new section
+   fades in. Arrival is read off the body: setTab draws this before it puts
+   the tab's class on. */
+var ACC_DRAWN={at:0,sec:''};
+function accMotionSwitch(id,was){
+ var b=$(id); if(!b||b.classList.contains('on')===was)return;
+ b.classList.toggle('on',was); void b.offsetWidth; b.classList.toggle('on',!was);}
+function accMotionHold(host){
+ var f=document.activeElement, key='', sw={};
+ if(f&&host.contains(f)){
+  key=f.id?'#'+f.id:['data-acs','data-act','data-acd','data-pfo','data-pfd'].map(function(a){
+   var v=f.getAttribute(a); return v==null?'':'['+a+'="'+v+'"]';}).join('');}
+ host.querySelectorAll('.ac-sw[id]').forEach(function(b){sw[b.id]=b.classList.contains('on');});
+ var here=document.body.classList.contains(TABEXTRA[TAB.SETTINGS].cls)&&!!host.querySelector('.ac-dial');
+ if(!here)ACC_DRAWN.at=performance.now();
+ return {key:key,sw:sw,sec:here?ACC_DRAWN.sec:''};}
+function accMotionPlay(host,was){
+ host.style.setProperty('--ac-age',Math.round(performance.now()-ACC_DRAWN.at)+'ms');
+ Object.keys(was.sw).forEach(function(id){accMotionSwitch(id,was.sw[id]);});
+ if(was.key){var f=host.querySelector(was.key); if(f)f.focus({preventScroll:true});}
+ if(was.sec&&was.sec!==ACC_OPEN&&!rbStill())
+  host.querySelectorAll('.ac-pane,.ac-mid path,.ac-mid circle,.ac-mid rect').forEach(function(e){
+   e.animate([{opacity:0},{opacity:1}],{duration:220,easing:MOTION.css.out});});
+ ACC_DRAWN.sec=ACC_OPEN;}
 /* ---------- the surface ---------- */
 function renderAccount(){
  var host=$('settings'); if(!host)return;
@@ -163547,8 +163871,10 @@ function renderAccount(){
   +'<section class="ac-pane" style="--c:'+seatCol(sec.b)+'">'
   +'<div class="ac-ph">'+esc(sec.nm)+'</div>'+body+'</section>'
   +'</div></div>';
+ var was=accMotionHold(host);
  host.innerHTML=h;
- accWire();}
+ accWire();
+ accMotionPlay(host,was);}
 function accWire(){
  var host=$('settings'); if(!host)return;
  if(ACC_OPEN==='privacy'&&typeof pracPrivacyWire==='function')pracPrivacyWire(host);
@@ -167589,6 +167915,8 @@ function pracDeskCss(){
   '.pr-row{display:flex;align-items:center;gap:10px;width:100%;min-height:var(--tap);padding:6px 0;border:0;border-top:1px solid var(--edge);'
    +'background:transparent;text-align:left;font-family:var(--sans);font-size:14px;color:var(--ink);box-sizing:border-box}',
   'button.pr-row,.pr-card,.pr-slot,.pr-pick button,.pr-seg button{cursor:pointer}',
+  'button.pr-row{transition:background-color var(--t-micro) var(--ease-out)}',
+  '@media (hover:hover){button.pr-row:hover{background:var(--panel-2)}}',
   '.pr-pl{flex:1 1 auto;min-width:0}.pr-pl small{display:block;font-size:13px;color:var(--dim)}',
   '.pr-side{font-size:13px;color:var(--mid);margin:4px 0;line-height:1.5}',
   '.pr-row>.pr-side{margin-left:auto;text-align:right}.pr-right{text-align:right}',
@@ -181932,5 +182260,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014576105"></div>
+<div id="eof" hidden data-len="014602440"></div>
 </body></html>
