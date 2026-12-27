@@ -1,9 +1,11 @@
 {
   "about": [
+    "pressfeel 50 to 62, 27 December: the quiz on a phone has even space and nothing within 16px of the logo or Talk, at six sizes. Read off a green local run.",
     "pressfeel 44 to 47 and quizvoice to 20, 27 December: the quiz says hello before it asks, with a practice number that is never kept, and Talk stands top right. Read off green local runs.",
     "pressfeel 34 to 44, 27 December: clip, words, buttons and circle within 1px of the page center, same space above and below, at 1440, 1280x720 and 390. Read off a green local run.",
     "pressfeel 32 to 34, 27 December: an example clip stands alone, centered and full size, at 1440 and 390. Read off a green local run.",
     "New 27 December: motion 78, tests/motion.js, no token curve typed by hand (push three), page changes hand over (push two), figures and bars move on a change, the page pop-up card moves in and out, a bead starts from rest and Quiet is still (owner). Red on the build before. Read off a green local run.",
+    "pressfeel 47 to 50, 27 December: no hover stuck on a phone, the keyboard keeps its place through a redraw, and a plain button eases. Read off a green local run.",
     "pressfeel 26 to 32, 27 December: the quiz circle holds one place on every question, clip and the ending at 1440 and 390. Red on the quiz before. Read off a green local run.",
     "New 27 December: pressfeel 26, tests/pressfeel.js, a press answers on every kind of button and a redraw is not an arrival (owner, ease in and ease out). Red 13 on the build before. Read off a green local run.",
     "New 27 December: meditation 176, tests/meditation.js, Meditative journeys under Play (owner). Read off a green local run; trunk has no such page.",
@@ -531,7 +533,7 @@
     "unpack": 822,
     "layer-observatory": 50,
     "meter": 89,
-    "pressfeel": 47,
+    "pressfeel": 62,
     "recordlink": 75,
     "srcthread": 40,
     "valuefelt": 7,
