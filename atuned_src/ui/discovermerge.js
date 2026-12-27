@@ -320,5 +320,17 @@ function mjCss(){
   ' body.mj #j3host,body.mj #imp,body.mj #impvault{box-sizing:border-box;width:100%;background:#252D31;border-radius:20px;padding:12px 16px}',
   ' body.mj #strun{position:fixed;left:16px;right:16px;bottom:max(12px,env(safe-area-inset-bottom));width:auto;z-index:30;margin:0;min-height:52px}',
   ' body.mj #strel.st-rl{-webkit-backdrop-filter:none;backdrop-filter:none;transform:none;overflow:visible}',
+  '}',
+  /* on a short phone the five buttons under SeaQ sat behind the fixed Release
+     button: the circle gives up the height, so the row ends above it */
+  '@media(max-width:1180px) and (max-height:700px){',
+  ' body.mj #mjcq #stjr .st-uni{width:144px;height:144px;flex:0 0 144px}',
+  ' body.mj #mjcq #stjr>.st-qrl{margin-top:8px}',
+  '}',
+  /* on a short desktop window the Release panel was squeezed until its own
+     button was cut in half: it keeps its height and the column scrolls */
+  '@media(min-width:1181px){',
+  ' body.mj #impsr{overflow-y:auto}',
+  ' html body.mj #impsr>#strel{min-height:376px}',
   '}'].join('\n');
  document.head.appendChild(s);}

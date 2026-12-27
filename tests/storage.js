@@ -175,7 +175,7 @@ const covered = (pg, scope) => pg.evaluate(scope => {
     const r = a.getBoundingClientRect(); if (x < r.left || x > r.right || y < r.top || y > r.bottom) return true; } return false; };
   const out = { n: 0, bad: [] };
   if (!root) return out;
-  const under = [];
+  const under = [], folded = [];
   /* AND [role=button], 4 December: the Story tab's one control is the
      circle itself (.st-glow, role=button, ui/storyui.js) since the keyboard,
      the Dashboard icon and Commit left it, and a probe that counted only
@@ -185,13 +185,31 @@ const covered = (pg, scope) => pg.evaluate(scope => {
     if (line && line.contains(el)) return;
     const cs = getComputedStyle(el); if (cs.visibility === 'hidden' || cs.pointerEvents === 'none') return;
     const r = el.getBoundingClientRect(); if (r.width < 1 || r.height < 1) return;
-    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    /* a folded list (Journal's Saved) still gives its rows a box, so they read
+       as lying under whatever stands there. Unfolded and pressed last */
+    const d = el.closest('details:not([open])'); if (d && !el.closest('summary')) { folded.push([el, d]); return; }
+    let x = r.left + r.width / 2, y = r.top + r.height / 2;
+    /* a ring is pressed on its band, never in the hole (the secret ring round
+       SeaQ): its own centre is SeaQ's face by design. All four quarters of the
+       band must take the press */
+    const ring = el.tagName === 'circle' && cs.pointerEvents === 'stroke';
+    if (ring) {
+      /* the band is wide and clear, and the stage trims its outer edge on a
+         phone, so each quarter is pressed anywhere from its middle inward */
+      const at = [[x, r.top, 0, 1], [r.right, y, -1, 0], [x, r.bottom, 0, -1], [r.left, y, 1, 0]].filter(q => q[0] >= 0 && q[1] >= 0 && q[0] < vw && q[1] < vh);
+      if (!at.length) return;
+      out.n++;
+      at.forEach(q => { const hit = [0, 8, 16].map(d => document.elementFromPoint(q[0] + q[2] * d, q[1] + q[3] * d));
+        if (!hit.includes(el)) out.bad.push('the ring at ' + Math.round(q[0]) + ',' + Math.round(q[1]) + ' under ' + name(hit[0])); });
+      return; }
     if (x < 0 || y < 0 || x >= vw || y >= vh || clipped(el, x, y)) return;
     out.n++;
     const h = document.elementFromPoint(x, y);
     if (h === el || el.contains(h)) return;
     const said = name(el) + ' "' + (el.textContent || el.value || '').trim().slice(0, 20) + '" at ' + Math.round(y) + 'px under ' + name(h);
-    if (h && h.closest('#avpn') && !el.closest('#avpn')) under.push([el, said]); else out.bad.push(said); });
+    /* and the five tabs fixed to a phone's foot (#secbar) and the Journal's
+       Release button over them (#strun), the same way */
+    if (h && ['#avpn', '#secbar', '#strun'].some(q => h.closest(q) && !el.closest(q))) under.push([el, said]); else out.bad.push(said); });
   /* THE AVATAR'S PANE SWITCH IS STICKY ON A PHONE (#avpn, head.html), so what
      has scrolled past passes under it by design. Such a control is held to
      being brought clear: put at the middle of the window it must take the
@@ -200,6 +218,11 @@ const covered = (pg, scope) => pg.evaluate(scope => {
   under.forEach(([el, said]) => { el.scrollIntoView({ block: 'center' });
     const r = el.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     if (h !== el && !el.contains(h)) out.bad.push(said); });
+  folded.forEach(([el, d]) => { d.open = true; el.scrollIntoView({ block: 'center' });
+    const r = el.getBoundingClientRect(), h = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    out.n++;
+    if (h !== el && !el.contains(h)) out.bad.push(name(el) + ' in the unfolded list under ' + name(h));
+    d.open = false; });
   return out; }, scope || null);
 /* nothing else on top: the message dock, a tooltip and a focused control's tip
    are their own overlays, raised by the setup and not by the line */
@@ -210,7 +233,7 @@ const calm = async pg => { await pg.mouse.move(2, 2);
 const lineUp = pg => pg.evaluate(() => { const l = document.getElementById('keepline');
   if (!l || l.hidden) return 0; const r = l.getBoundingClientRect(); return getComputedStyle(l).display === 'none' ? 0 : r.height; });
 /* the journal page is named Discover since 23 October; the integer is still TAB.STORY */
-const TABS = [['STORY', 'Discover'], ['INTAKE', 'Avatar'], ['FIELD', 'Field'], ['SETTINGS', 'Account']];
+const TABS = [['STORY', 'Discover'], ['REFLECT', 'Journal'], ['INTAKE', 'Avatar'], ['FIELD', 'Field'], ['SETTINGS', 'Account']];
 const SIZES = [[1600, 1000], [1600, 700], [390, 844], [390, 600]];
 const big = b => b.w >= 44 && b.h >= 44;
 const fits = s => !!s.line.box && s.line.box.l >= 0 && s.line.box.r <= s.vw + 0.5 && s.line.box.t >= 0
@@ -476,6 +499,13 @@ require('./intro.js').pressFilm(browser); // a page with no ?dev=1 opens on the 
       const up = await lineUp(pg);
       if (k === 'STORY') ok(up === 0, size + ', SeaQ\'s page: no line on it');
       else ok(up > 0, size + ', ' + nm + ': the line is up for this check, ' + Math.round(up) + 'px tall');
+      /* and on a short window the Journal shows its own buttons whole: the
+         five under SeaQ clear of Release on a phone, Release inside its panel
+         on a desktop */
+      if (k === 'REFLECT' && h <= 700) {
+        const cut = await pg.evaluate(() => { const R = s => document.querySelector(s).getBoundingClientRect(), b = R('#strun');
+          return innerWidth < 900 ? R('#stjr>.st-qrl').bottom - b.top : b.bottom - R('#strel').bottom; });
+        ok(cut <= 0, size + ', Journal: nothing cut or covered by Release, over by ' + Math.round(cut) + 'px'); }
       for (const end of [false, true]) {
         /* FIXED, pre-existing, found 19 November: html.keep-flow shortens body
            below html's own full height (ui/keep.js, reserving room for the
