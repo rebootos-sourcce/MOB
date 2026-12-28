@@ -256,6 +256,8 @@ function hubStage(a,n,who){
  qpgRun(a.text,null,null,n,a.ids,a.unsaid);
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
+ /* asked by voice: no pop-up, one ring (ui/relquiet.js) */
+ if(relQuietCan())relQuietOn(q.ids); else relQuietOff();
  HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,unsaid:a.unsaid,nm:a.nm,audio:a.audio,story:a.story,thr:a.thr};
  var line=(who||'That\'s '+(a.nm||hubFeels(q.ids)))+', up to '+n+' lines.'+(a.story&&a.story.open?' I\'ll keep your story first.':'');
  return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. '+HUB_REL_PLACE+' Start?':line+' '+HUB_REL_PLACE+' Start?';}
@@ -786,10 +788,12 @@ function hubTry(v){
  /* a test SeaQ is walking has the words first (ui/firsttests.js) */
  if(typeof ftvTake==='function'&&ftvTake(v))return true;
  HUB.ask=String(v==null?'':v);
+ /* read now: opening the release stops the microphone (ui/relquiet.js) */
+ HUB.voice=!!(ST_WANT_LISTEN||ST_LISTEN);
  /* a talk is going: no panel walks in on it (ui/secret.js) */
  if(typeof SX!=='undefined')SX.saidAt=Date.now();
  /* a reply still being written is for the turn before this one, 24 December */
- try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
+ try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined; HUB.voice=false;}}
 function hubTake(v){
  var armed=HUB.armed; HUB.armed=null;
  /* A STORY BEING TOLD. Only its end is a request. A person who says nothing

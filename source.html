@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7993 fc3e697d 2026-12-28 22:02"><head><meta charset="utf-8">
+<html lang="en" data-build="v7997 6b1b612c 2026-12-28 23:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -130592,6 +130592,8 @@ function relPick(nodeIds,from){
  RUN.from=(typeof S!=='undefined'&&S&&S.tab!=null)?S.tab:null;
  RUN.field=relOnField(nodeIds);
  RUN.first=!!(CURP&&CURP.meter&&!(Number(CURP.meter.relLines)>0));
+ /* another release picked from a screen under a quiet one is shown as ever */
+ if(typeof REL_QUIET!=='undefined'&&REL_QUIET&&REL_QUIET.key!==nodeIds.join(','))relQuietOff();
  relHush();
  RUN.queue=relOrdered(nodeIds.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;}));
  RUN.sec=0;RUN.idx=0;RUN.line=0;RUN.pass=0;RUN.cool=0;RUN.halted=false;
@@ -130976,7 +130978,7 @@ function relSay(st,onend,onfail){
  var style=(st.kind==='head'||st.kind==='pass')?'list':'frame', tok=RUN.tok;
  return (RUN.morn?mornVoice:speakStudio)(st.text,relReal(),style,onend,function(why,code){
   if(tok!==RUN.tok)return;
-  RUN.studioLost=true; if(RUN.morn){RUN.morn.why=why; RUN.morn.code=code;}
+  RUN.studioLost=true; if(typeof relQuietOff==='function')relQuietOff(); if(RUN.morn){RUN.morn.why=why; RUN.morn.code=code;}
   /* said and not redrawn: the switch still says what the person chose, and a
      redraw mid line would move the list under their eyes */
   status(relStudioLostSay(why,code),'fail');
@@ -130985,7 +130987,7 @@ function relBuzzOn(){
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.buzz)&&typeof buzzCan==='function'&&buzzCan();}
 function relHush(){
  clearTimeout(RUN.timer); RUN.tok++;
- if(typeof speakStop==='function')speakStop();}
+ if(typeof speakStop==='function'&&!(typeof REL_QUIET_KEEP!=='undefined'&&REL_QUIET_KEEP))speakStop();}
 /* Audiobook must never silently count lines that were not narrated. Pausing
    holds the current Release step; Play retries it from its beginning. */
 function relListenPause(reason){
@@ -132001,6 +132003,10 @@ function relLvHeard(text,conf){
  /* the hub's question, "Start?", is answered here when Voice is on (ui/hub.js) */
  if(typeof hubRelHeard==='function'&&hubRelHeard(text,conf))return;
  var c=REL_LV.cur, p=REL_LV.prev;
+ /* "stop" between lines ends a quiet release, which has no Play to come back by. A line holding the word
+    is the narrator's echo */
+ if(typeof REL_QUIET!=='undefined'&&REL_QUIET&&REL_QUIET_STOP.test(relNavNorm(text))&&!(typeof conf==='number'&&conf<RELHIT_VOICE_FLOOR)
+    &&!/\bstop\b/i.test((c&&c.text)||'')){relQuietStop(); return;}
  var h=relLineHear(text,conf,[c&&c.text,p&&p.text]);
  /* NOT A MARK, MAYBE A DIRECTION. heavy, hit, pause and stop are the engine's
     (relLineHear). Begin, next, back, repeat, resume, skip, done and end session
@@ -132721,7 +132727,7 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();
+function relClose(){if(typeof relQuietOff==='function')relQuietOff();relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();
  /* the yes and no under a question about this release go with it: closed, they answered nothing */
  if(typeof hubCardPaint==='function')hubCardPaint();
  if(typeof hubRestDone==='function')hubRestDone();
@@ -132820,7 +132826,8 @@ function relTone(){
   if(RUN.phase==='welcome'){var w=relWelcome();
    for(i=RUN.line;i<w.length;i++)fade+=relSec({kind:'welcome',text:w[i]});}
   for(i=(RUN.phase==='opening'?RUN.line:0);i<relOpenAll().length;i++)fade+=relSec(relOpenStep(i));}
- bedFollow(hz, at.ch[2]==='truth'?BED_ALPHA:BED_THETA, fade, RUN.speed*REL_GLIDE);
+ /* the beat moves with the run (ui/relquiet.js). A morning keeps its two */
+ bedFollow(hz, RUN.morn?(at.ch[2]==='truth'?BED_ALPHA:BED_THETA):relToneBeat(), fade, RUN.speed*REL_GLIDE);
  bedVolume(relAudioVolume('toneVolume'));}
 /* THE SWITCH, and it is the account page's own switch, so one control has one
    look wherever it appears. It was on the welcome, the opening and the run as
@@ -134905,7 +134912,7 @@ function relReviewedSound(voiced,onHalt){
    hold(est+9000,listen?function(){
     halt('Audiobook paused because narration did not finish. Press Play to retry this line.');return false;
    }:function(){
-    speakStop();RUN.studioLost=true;status(relStudioLostSay(0),'fail');return true;});
+    speakStop();RUN.studioLost=true;relQuietOff();status(relStudioLostSay(0),'fail');return true;});
    if(listen&&typeof studioWarm==='function'){
     var soon=relSoon(step);
     if(soon)studioWarm(soon.text,'list');}
@@ -134915,7 +134922,7 @@ function relReviewedSound(voiced,onHalt){
    if(typeof speakStop==='function')speakStop();
    if(typeof bedStop==='function')bedStop();
    if(state==='complete')relMark('close'); else if(state==='stopped')relMark('halt');},
-  halted:function(why){if(typeof onHalt==='function')onHalt(why);}});}
+  halted:function(why){if(typeof relQuietOff==='function')relQuietOff(); if(typeof onHalt==='function')onHalt(why);}});}
 /* onEnd, optional, is the settlement the session ends into (qrGo, ui/
    quickrelease.js). It is called once with how the walk ended and answers a
    promise of the sentence the card then says in place of "Saving.". With
@@ -135078,7 +135085,9 @@ function relReviewedEnded(v){
    /* a run CQ started is told to CQ, after the save (ui/hub.js) */
    if(typeof hubRunEnd==='function')hubRunEnd({id:rid,ph:ph,reach:(st&&st.acknowledged)||0,rest:!!rest});
    /* the rest is switched off: straight to what it did */
-   if(!rest&&ph!=='revoked')relQuickResults(v);},
+   if(!rest&&ph!=='revoked')relQuickResults(v);
+   /* nothing saved and no rest: a quiet card has no Done anybody can see */
+   if(!rest&&typeof REL_QUIET!=='undefined'&&REL_QUIET&&RUN.open)relQuietClose();},
    function(){var box=sc&&sc.querySelector('.rel-qrend'); if(box)box.textContent=lead+' The save could not be confirmed.';});}
  /* THE REST, 13 December: a walk that reached a line rests as the ordinary
     run does. Said only on a finish, and only the product's own sentence. */
@@ -135103,7 +135112,10 @@ function relReviewedEnded(v){
    nothing was saved. */
 function relQuickResults(v){
  if(REL_REVIEWED_VIEW!==v||!RUN.open||RUN.id!==v.id||RUN.resFor!==v.id)return false;
- relReviewedRestStop(v); relReviewedUnview(); relTicker(false);
+ relReviewedRestStop(v);
+ /* a quiet release draws no results: it is saved, and the card goes */
+ if(typeof REL_QUIET!=='undefined'&&REL_QUIET){relQuietClose(); return true;}
+ relReviewedUnview(); relTicker(false);
  RUN.phase='done'; RUN.done=true; RUN.settleAt=0; RUN.settled=true; RUN.cool=COOLING.length;
  relRender(); return true;}
 function relReviewedRestTick(v){
@@ -139938,6 +139950,8 @@ function hubStage(a,n,who){
  qpgRun(a.text,null,null,n,a.ids,a.unsaid);
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
  if(!q||q.going)return 'That did not open. Nothing has changed.';
+ /* asked by voice: no pop-up, one ring (ui/relquiet.js) */
+ if(relQuietCan())relQuietOn(q.ids); else relQuietOff();
  HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,unsaid:a.unsaid,nm:a.nm,audio:a.audio,story:a.story,thr:a.thr};
  var line=(who||'That\'s '+(a.nm||hubFeels(q.ids)))+', up to '+n+' lines.'+(a.story&&a.story.open?' I\'ll keep your story first.':'');
  return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. '+HUB_REL_PLACE+' Start?':line+' '+HUB_REL_PLACE+' Start?';}
@@ -140468,10 +140482,12 @@ function hubTry(v){
  /* a test SeaQ is walking has the words first (ui/firsttests.js) */
  if(typeof ftvTake==='function'&&ftvTake(v))return true;
  HUB.ask=String(v==null?'':v);
+ /* read now: opening the release stops the microphone (ui/relquiet.js) */
+ HUB.voice=!!(ST_WANT_LISTEN||ST_LISTEN);
  /* a talk is going: no panel walks in on it (ui/secret.js) */
  if(typeof SX!=='undefined')SX.saidAt=Date.now();
  /* a reply still being written is for the turn before this one, 24 December */
- try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined;}}
+ try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined; HUB.voice=false;}}
 function hubTake(v){
  var armed=HUB.armed; HUB.armed=null;
  /* A STORY BEING TOLD. Only its end is a request. A person who says nothing
@@ -143291,6 +143307,92 @@ function hrOffer(){
 cqPlug({id:'release',job:{again:{run:function(){if(hubRunning())relClose(); return hrAsk({});},no:'Okay. Have a great day.',staged:function(){return true;}}}});
 
 try{window.__at&&window.__at('ui/hubrelease.js');}catch(e){}
+/* ============================================================
+   A RELEASE BY VOICE OPENS NO POP-UP, 28 December, the owner, approved for
+   the alpha: "she sets the time, says this is a release, find a comfortable
+   place, move your awareness inside your body, say the word when ready."
+
+   THE SAME RUN UNDERNEATH. The release card is drawn and walked exactly as it
+   is, its receipt, its bank and its vault with it, and only not shown. One
+   quiet ring stays on screen, and a tap on it, or "stop" said between lines,
+   ends what is running. A person who did not ask by voice, or whose read
+   aloud is off, gets the card as before, and a voice that fails part way
+   shows the card, so a release is never silent and unseen.
+
+   THE TONE MOVES WITH THE RUN, and is here because it is the other half of a
+   release that is heard: the beat starts where an arrival sits, drifts down
+   as the lines go, lower for a heavier pattern, and lifts again at the end.
+   The numbers are the sound journey's own chapters (engine/meditation.js).
+   How far along is the count of lines; charge is not measured live.
+   ============================================================ */
+var REL_QUIET=null, REL_QUIET_T=0, REL_QUIET_KEEP=false;
+var REL_QUIET_STOP=/^stop(?: (?:it|now|please|the release))?$/;
+/* asked by voice, with read aloud on: the person is talking with SeaQ */
+function relQuietCan(){
+ return !!HUB.voice&&relVoiceOn();}
+function relQuietOn(ids){
+ relQuietOff();
+ REL_QUIET={key:(ids||[]).join(',')};
+ document.body.classList.add('rel-quiet');
+ var b=document.createElement('button'); b.type='button'; b.id='relring';
+ b.setAttribute('aria-label','Stop the release'); b.title='Stop the release';
+ b.innerHTML='<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="1.5"/></svg>';
+ b.onclick=relQuietStop;
+ document.body.appendChild(b);
+ REL_QUIET_T=setInterval(relQuietTick,500);}
+function relQuietOff(){
+ REL_QUIET=null; clearInterval(REL_QUIET_T);
+ document.body.classList.remove('rel-quiet');
+ var b=document.getElementById('relring'); if(b)b.remove();}
+/* a ready screen nobody is being asked about would wait unseen for ever */
+function relQuietTick(){
+ if(!REL_QUIET)return;
+ if(!RUN.open){relQuietOff(); return;}
+ if(typeof stSafe==='function'&&stSafe()){relQuietOff(); return;}
+ var q=RUN.qrReady, a=HUB.armed;
+ if(q&&!q.going&&!qrWalking(q)&&!(a&&(a.kind==='qr'||a.kind==='audio')&&Date.now()-a.at<HUB_ARM_MS))relQuietClose();}
+/* closed by the product and not the person: what SeaQ is saying is not cut */
+function relQuietClose(){
+ REL_QUIET_KEEP=true;
+ try{relClose();}finally{REL_QUIET_KEEP=false;}
+ relQuietEars();}
+/* they were talking, and opening the release closed the microphone: it opens
+   again once SeaQ has finished, as long as nothing else took it */
+function relQuietEars(){
+ var n=0, t=setInterval(function(){
+  if(++n>100||RUN.open||ST_WANT_LISTEN||ST_LISTEN){clearInterval(t); return;}
+  if(SRC_VOICE.el||ST_HUSH||SRC_VOICE.tail||SRC_MODEL.pending)return;
+  clearInterval(t); hubListen(HUB.sayN);},300);}
+function relQuietStop(){
+ var v=REL_REVIEWED_VIEW;
+ if(v){
+  /* running: End session, which saves what was reached. Resting or ended: Done */
+  relNavClick(v.ended?'relqrdone':'relqrstop');
+  return;}
+ var waiting=!!(RUN.qrReady&&!RUN.qrReady.going);
+ if(HUB.armed&&(HUB.armed.kind==='qr'||HUB.armed.kind==='audio'))HUB.armed=null;
+ HUB.run=null; relClose();
+ if(waiting)hubSay('Okay. Nothing has started.');
+ relQuietEars();}
+/* the beat for the line the run stands on */
+function relToneBeat(){
+ var from=MED_CH.ease.beat[0], low=MED_CH.ease.beat[1], deep=MED_CH.deepen.beat[1], up=MED_CH.ground.beat[1];
+ var dose=Math.max(1,RUN.dose|0), n=(RUN.plan||[]).length*dose;
+ var p=RUN.phase==='run'&&n>1?Math.min(1,((RUN.idx|0)*dose+(RUN.pass|0))/(n-1)):0;
+ var top=0; (RUN.pick||[]).forEach(function(x){if(x&&x.sq>top)top=x.sq;});
+ var floor=low-(low-deep)*Math.max(0,Math.min(1,(top-4)/6));
+ var beat=p<0.6?from+(floor-from)*(p/0.6):p<0.85?floor:floor+(up-floor)*((p-0.85)/0.15);
+ return Math.round(beat*10)/10;}
+if(typeof document!=='undefined'){
+ var relQuietCss=document.createElement('style'); relQuietCss.id='relquiet-css';
+ relQuietCss.textContent=[
+  'body.rel-quiet #rel,body.rel-quiet #rel *{visibility:hidden!important;pointer-events:none!important}',
+  '#relring{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));width:64px;height:64px;display:flex;align-items:center;justify-content:center;',
+  ' border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--mid);cursor:pointer;z-index:9000;padding:0}',
+  '#relring:hover,#relring:focus-visible{color:var(--ink)}'].join('\n');
+ document.head.appendChild(relQuietCss);}
+
+try{window.__at&&window.__at('ui/relquiet.js');}catch(e){}
 /* ============================================================
    THE FOLLOW UP, 25 December. The owner asked for his heaviest, then "what do
    you mean", "tell me more", "why can't you tell me about compulsion", and got
@@ -187715,5 +187817,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015033136"></div>
+<div id="eof" hidden data-len="015039476"></div>
 </body></html>
