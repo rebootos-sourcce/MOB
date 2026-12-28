@@ -15800,5 +15800,30 @@ g('a complex and a hyper complex are earned through their saboteurs, 26 December
  ok(MARKS.some(m=>m.k==='mainquest')&&!achMarkLive(blankProfile('q'),now).some(m=>m.k==='mainquest'),'a finished main quest has a mark, and a blank record does not hold it');
 }
 
+g('a feeling let go or gone adds no charge, and one still held counts, 28 December');
+{
+ const read=s=>E.parseStory(s);
+ const free=['I finally let go of anger','I feel free of fear',"I've let go of the anger",'I let go of my fear',
+  'I am free from shame',"I'm free of anger now",'I no longer feel angry','I released the anger','I got over my fear',
+  'The fear is gone','My anger is gone','I am over the shame',"I'm not angry anymore","I don't feel afraid anymore",
+  'I stopped being angry','I overcame my fear','I dropped the resentment','I forgave him and the anger left',
+  'I feel free of fear and anger','I finally let go of being sad','I shook off the dread','I left my anger behind',
+  'Fear no longer runs me','The grief has lifted',"I'm free of the anxiety",'I finally let my anger go',
+  'I was finally able to let go of my anger','Finally let go of anger.'];
+ free.forEach(s=>{const p=read(s); ok(!p.imprints.length&&p.denied.length>0,'good news adds nothing: '+s);});
+ const held=["I can't let go of anger",'I cannot let go of my fear','I never let go of the anger',
+  'I wish I could let go of my anger','I want to be free of fear','I am not free of fear',"I don't feel free of shame",
+  "I haven't let go of anger","I'm trying to let go of the anger",'I need to let go of the anger',"I'm not over the anger",
+  'The fear is not gone','I let my anger out on him','I released my anger at her','I let anger take over',
+  'I let go and screamed in anger','He let go of my hand and I felt fear','Will I ever be free of fear?',
+  'I feel free to show my anger','I am far from free of shame','I let go of anger. It came back.','Sometimes I let go of anger',
+  'When the anger is gone I will sleep','The anger left me shaking','The fear has passed on to my kids',
+  "I'm not sure I let go of the anger",'I thought I was free of fear','My mum is gone and I am sad','I am angry'];
+ held.forEach(s=>{ok(read(s).imprints.length>0,'still counted: '+s);});
+ const both=read('I let go of my anger but I am still afraid');
+ ok(both.imprints.length>0&&both.imprints.every(i=>i.fetter==='Fear'),'the one let go is set aside and the one held counts');
+ ok(read('My fear is gone but the anger stays').imprints.every(i=>i.fetter==='Anger'),'gone on one side of but, held on the other');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);
