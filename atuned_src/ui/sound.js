@@ -1772,11 +1772,11 @@ function speakStudio(text,rate,style,onend,onfail){
  studioScopeSync();
  speakStop();
  var seq=STUDIO.seq, t0=Date.now(), over=false;
- var lose=function(st){ if(over||seq!==STUDIO.seq)return; over=true; studioStop(); if(onfail)onfail(st||0); };
+ var lose=function(st,code){ if(over||seq!==STUDIO.seq)return; over=true; studioStop(); if(onfail)onfail(st||0,code||''); };
  var wait=setTimeout(function(){ lose(0); },STUDIO_WAIT_MS);
  studioAsk(String(text),style).then(function(r){
   if(over||seq!==STUDIO.seq)return;
-  if(!r||!r.ok||!r.blob){ clearTimeout(wait); lose(r&&r.status); return; }
+  if(!r||!r.ok||!r.blob){ clearTimeout(wait); lose(r&&r.status,r&&r.code); return; }
   var el, url;
   try{ url=URL.createObjectURL(r.blob); STUDIO.url=url; el=new Audio(url); }catch(e){ clearTimeout(wait); lose(0); return; }
   STUDIO.el=el; STUDIO.url=url;

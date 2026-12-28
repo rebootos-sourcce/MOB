@@ -1152,7 +1152,8 @@ function relVoiceOn(){ return relVoiceWanted()&&relVoiceCan(); }
    sign in the server has ended, which ui/auth.js authCheck says on its own.
    Every one of them ends the same way, on the screen and never in another
    voice. */
-function relStudioLostSay(st){
+function relStudioLostSay(st,code){
+ if(voiceMonth(st,code))return 'This month\'s talking time is used up, so the rest of the run reads on the screen. Typing still works.';
  if(st===503)return 'The voice is not switched on at the server yet, so the run reads on the screen.';
  if(st===429)return 'Today\'s voice lines are used up, so the rest of the run reads on the screen.';
  if(st===401)return 'You were signed out, so the rest of the run reads on the screen.';
@@ -1165,13 +1166,13 @@ function relStudioLostSay(st){
 function relSay(st,onend,onfail){
  if(!relVoiceOn()||RUN.studioLost)return false;
  var style=(st.kind==='head'||st.kind==='pass')?'list':'frame', tok=RUN.tok;
- return (RUN.morn?mornVoice:speakStudio)(st.text,relReal(),style,onend,function(why){
+ return (RUN.morn?mornVoice:speakStudio)(st.text,relReal(),style,onend,function(why,code){
   if(tok!==RUN.tok)return;
-  RUN.studioLost=true; if(RUN.morn)RUN.morn.why=why;
+  RUN.studioLost=true; if(RUN.morn){RUN.morn.why=why; RUN.morn.code=code;}
   /* said and not redrawn: the switch still says what the person chose, and a
      redraw mid line would move the list under their eyes */
-  status(relStudioLostSay(why),'fail');
-  if(onfail)onfail(why);});}
+  status(relStudioLostSay(why,code),'fail');
+  if(onfail)onfail(why,code);});}
 function relBuzzOn(){
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.buzz)&&typeof buzzCan==='function'&&buzzCan();}
 function relHush(){
@@ -5084,8 +5085,9 @@ function relReviewedSound(voiced,onHalt){
       hold(Math.max(0,est-ms));return;}
      RUN.spokeMs+=measured; RUN.spokeW+=relWords(st.text);
      hold(relBeat(ms,gap));},
-    function(){
-     if(listen)halt('Audiobook paused because the voice stopped. Press Play to retry this line, or choose Guided to read it.');
+    function(why,code){
+     if(listen)halt(voiceMonth(why,code)?'Audiobook paused. '+VOICE_MONTH_SAY+' Choose Guided to read it.'
+      :'Audiobook paused because the voice stopped. Press Play to retry this line, or choose Guided to read it.');
      else hold(est);})){
     if(listen)halt(!relVoiceOn()?'Audiobook paused. Turn Voice on and press Play to hear this line.'
      :'Audiobook could not start this line. Press Play to retry it.');

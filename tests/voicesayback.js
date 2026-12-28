@@ -28,6 +28,8 @@
      LONG      a 413: one request, no retry, and the line says it is too long,
                never "try again"
      CAP       a 429: one request, today's limit named
+     MONTH     a 429 with code talk_month: this month, typing still works, on
+               CQ's screen on hover only; every other 429 keeps its words
 
    CHECKED AGAINST THE BUILD FROM BEFORE THIS CHANGE FIRST: on origin/main at
    978645e9d it fails TALKOVER, WELCOME, RETRY and LONG by name.
@@ -77,8 +79,9 @@ async function open(browser, w, h, plan) {
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
     let text = ''; try { text = JSON.parse(r.request().postData()).text; } catch (e) {}
     voiced.push(text);
-    const s = plan && plan.length ? plan.shift() : 200;
-    if (s !== 200) return r.fulfill({ status: s, headers: JSONH, body: JSON.stringify({ error: 'stand-in ' + s }) });
+    let s = plan && plan.length ? plan.shift() : 200;
+    const month = s === 'month'; if (month) s = 429;
+    if (s !== 200) return r.fulfill({ status: s, headers: JSONH, body: JSON.stringify(Object.assign({ error: 'stand-in ' + s }, month ? { code: 'talk_month' } : {})) });
     return r.fulfill({ status: 200, headers: Object.assign({ 'content-type': 'audio/wav' }, CORS), body: WAV }); });
   await cx.route(/\.workers\.dev\/v2\/voice\/(capabilities|stream)/, r => r.fulfill({ status: 404, headers: CORS, body: '{}' }));
   await cx.route(/\.workers\.dev\/(?:v1\/talk(?:\/reply)?|v2\/talk\/(?:capabilities|reply))$/, async r => {
@@ -267,6 +270,47 @@ const leaks = said => said.filter(t => { const low = String(t).toLowerCase(); re
     const lines = await said(p);
     ok(played === false && p.voiced.length === 1, 'not played, one request: ' + p.voiced.length);
     ok(lines.length === 1 && /today's limit/.test(lines[0]), 'today\'s limit is named: ' + JSON.stringify(lines));
+    await p.cx.close();
+  }
+
+  g('MONTH · a 429 that says talk_month, and only that one, is worded as a month');
+  {
+    const month = /this month's talking time is used up.*typing still works/i;
+    const p = await open(browser, 1600, 1000, ['month']);
+    await journal(p);
+    const played = await speak(p, 'I am here.');
+    const lines = await said(p);
+    ok(played === false && p.voiced.length === 1, 'not played, one request: ' + p.voiced.length);
+    ok(lines.length === 1 && month.test(lines[0]) && !/today/i.test(lines[0]), 'the status line says this month and that typing works: ' + JSON.stringify(lines));
+    const r = await p.evaluate(() => { const d = document.createElement('div'); d.innerHTML = sumTalkBtn({ unread: false }); const b = d.firstChild;
+      RUN.morn = { why: 429, code: 'talk_month' }; const morn = mornLost(); RUN.morn = { why: 429, code: 'cap' }; const day = mornLost(); RUN.morn = null;
+      return { sum: [b.getAttribute('data-talk'), b.getAttribute('data-tip')], morn, day,
+        rel: relStudioLostSay(429, 'talk_month'), relDay: relStudioLostSay(429, 'cap'), other: srcVoiceFailSay({ status: 429, code: 'cap' }),
+        wrong: srcVoiceFailSay({ status: 503, code: 'talk_month' }) }; });
+    ok(r.sum[0] === 'limit' && month.test(r.sum[1]), 'the Summary button says the month on hover: ' + JSON.stringify(r.sum));
+    ok(month.test(r.morn) && r.day === "Today's voice is used up.", 'the morning run too, and a day cap keeps its words: ' + JSON.stringify([r.morn, r.day]));
+    ok(/this month's/i.test(r.rel) && /typing still works/i.test(r.rel) && /^Today's voice lines/.test(r.relDay), 'the release too, and a day cap keeps its words: ' + JSON.stringify([r.rel, r.relDay]));
+    ok(/today's limit/.test(r.other) && !/month/i.test(r.other) && !/month/i.test(r.wrong), 'any other code, or another status, is not called a month: ' + JSON.stringify([r.other, r.wrong]));
+    await p.cx.close();
+  }
+
+  g('MONTH · the run voice hands the code on, and CQ\'s screen says it on hover only');
+  {
+    const p = await open(browser, 1600, 1000, ['month', 'month', 429]);
+    await p.cx.route(/\.workers\.dev\/v2\/voice\/stream/, r => r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: CORS })
+      : r.fulfill({ status: 429, headers: JSONH, body: '{"code":"talk_month"}' }));
+    const got = await p.evaluate(() => new Promise(res => { speakStudio('One line.', 1, 'list', null, (st, code) => res([st, code])); }));
+    ok(got[0] === 429 && got[1] === 'talk_month', 'the release voice is told the code: ' + JSON.stringify(got));
+    const stream = await p.evaluate(() => authVoiceStream('One line.', 'peer_brief').then(x => [x.ok, x.status, x.code]));
+    ok(stream[0] === false && stream[1] === 429 && stream[2] === 'talk_month', 'the streamed voice carries the code: ' + JSON.stringify(stream));
+    await p.evaluate(() => { STV.dash = false; render(); });
+    const bare = await speak(p, 'I am still here.');
+    const c = await p.evaluate(() => ({ bare: cqBare(), tip: (document.getElementById('strtalk') || {}).title || '', body: document.body.innerText }));
+    ok(bare === false && c.bare && /this month's talking time/i.test(c.tip) && !/talking time/i.test(c.body), 'on CQ\'s screen it is the mark\'s hover and no printed text: ' + JSON.stringify([c.bare, c.tip]));
+    await speak(p, 'And now.');
+    const after = await p.evaluate(() => (document.getElementById('strtalk') || {}).title || '');
+    ok(after && !/month/i.test(after), 'a day cap after it keeps the old hover: ' + JSON.stringify(after));
+    ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }
 

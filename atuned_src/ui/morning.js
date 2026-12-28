@@ -98,6 +98,7 @@ function mornGo(){
    and offers the screen (relListenPause holds the line; Play says it again). */
 function mornLost(){
  return navigator.onLine===false?'No connection, so I can\'t read this aloud.'
+  :voiceMonth(RUN.morn.why,RUN.morn.code)?VOICE_MONTH_SAY
   :RUN.morn.why===429?'Today\'s voice is used up.':'The voice stopped. Press Play to try this line again.';}
 function mornFoot(){return RUN.morn&&RUN.paused&&RUN.morn.lost?'<button type="button" class="btn pri rel-act1" id="mornread">Read on screen</button>':'';}
 function mornToRead(){RUN.morn.read=true; RUN.morn.lost=false; status(''); var p=document.getElementById('relpause'); if(p)p.click();}
