@@ -6675,3 +6675,7 @@ model, the offer runs as before.
 His words on the live Billing page: "I kind of like this design, but I think the left justify the saboteurs, where it says you are on this, change it to your plan or current plan. Change move to tier 1, move to tier 2, etc. to just tier 1, tier 2, tier 3."
 
 Done in `atuned_src/ui/plans.js`: the Adds label and every list start on one left edge in every card; "You are on this" reads "Your plan"; the three buttons and the card headers read Tier 1, Tier 2, Tier 3, and each button is still named "Move to Tier N" for a screen reader. Checkout is unchanged. The plan names elsewhere in the product are unchanged.
+
+## A hurt is asked about before it is read. Ruled 28 December.
+
+The owner: SeaQ reads sides (left is inside, right is what you do) and, when a hurt was not a physical injury, it is likely body and nerves carrying something, so find how much responsibility the person feels they are over-doing and tease out the stories. Built: the traps and the upper back have a reading (team wording). SeaQ first asks whether something happened to it. A yes means no reading. A no brings one side question, as a thing to check. The written reply is aimed the same way by the turn's hint (`painHint`, `engine/painmap.js`).

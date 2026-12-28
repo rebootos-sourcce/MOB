@@ -58,6 +58,24 @@ if (E.painRead) {
 ['My jaw was tight all morning at work.', 'My chest got tight and I could not breathe properly.', 'I feel tight in my chest when she goes quiet', 'my stomach hurts every time my boss calls'].forEach(t =>
   ok(!!E.painBare && !E.painBare(t), '"' + t + '" is their story, left to the talk'));
 
+g('A HURT TALKED THROUGH');
+{
+  const q = 'Did something happen to it, like a knock or a lift?';
+  [['yes', 'yes'], ['I lifted boxes at the weekend', 'yes'], ['no, but i fell on it', 'yes'], ['no', 'no'], ['no nothing like a knock', 'no'], ['nothing happened', 'no'], ['my boss was on at me all week', '']]
+    .forEach(([t, w]) => ok(E.painHappened(t) === w, 'the answer "' + t + '" is read as ' + J(w) + ': ' + J(E.painHappened(t))));
+  ok(E.partCheck('Trap', 'l')[0].text.indexOf('more than your share') > 0 && /not all be yours/.test(E.partCheck('Trap', 'r')[0].text) && E.partCheck('Upper back', '').length === 1, 'the traps and the upper back have a reading');
+  const a = E.painHint(null, 'my left trap hurts and I have been doing it all');
+  ok(/whether something happened to their left trap/.test(a.hint) && a.st, 'the talk is told to ask that first: ' + a.hint);
+  ok(/read nothing into/.test(E.painHint(a.st, 'yes I lifted a sofa').hint), 'a lift means nothing is read');
+  const no = E.painHint(a.st, 'no');
+  ok(/as a thing to check.*Inside you, are you carrying more than your share/.test(no.hint) && !no.st && no.hint.length <= 160, 'a no brings the left side question: ' + no.hint);
+  ok(E.painHint(null, 'i fell and my left trap hurts').hint === '', 'an injury is never asked or read');
+  const u = E.painHint(null, 'my trap is killing me, so much tension in my trap, my trap hurts'), v = u.st && E.painHint(u.st, 'no');
+  ok(v && /left or right/.test(v.hint) && /not all be yours/.test(E.painHint(v.st, 'right').hint), 'no side said: the side is asked, then its own question');
+  ['Trap', 'Upper back'].forEach(n => E.partCheck(n, '').forEach(x => ok(E.srcVetLine(x.text, { kind: 'reading' }).ok, 'the line check passes: ' + x.text)));
+  ['Trap', 'Upper back'].forEach(n => E.partCheck(n, '').forEach(x => ok(!/doctor|harmless|injur|disease|syndrome/i.test(x.text) && (x.text.match(/\?/g) || []).length === 1, 'one question and no illness word: ' + x.text)));
+}
+
 async function open(browser, still) {
   const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, reducedMotion: still ? 'reduce' : 'no-preference' });
   await cx.route(/\.workers\.dev\//, r => r.fulfill({ status: 404, body: '{}', headers: { 'access-control-allow-origin': '*' } }));
@@ -86,12 +104,12 @@ const calm = p => p.evaluate(() => { HUB.armed = null; HUB.done = null; });
   let r = await say(p, 'my left hip is really tight');
   ok(r.hit && r.line === 'Add your left hip to your pain map?' && (await map(p)).length === 0, 'asked, and nothing kept yet: ' + r.line);
   r = await say(p, 'yes');
-  ok(r.line === 'Added to your pain map.' && J(await map(p)) === J(['Hip|l|tight']), 'the yes keeps it: ' + r.line + ' ' + J(await map(p)));
+  ok(r.line === 'Added to your pain map. Did something happen to it, like a knock or a lift?' && J(await map(p)) === J(['Hip|l|tight']), 'the yes keeps it: ' + r.line + ' ' + J(await map(p)));
   ok(await p.evaluate(() => { const r = CURP.painmap[0]; return !!r.t && r.said === 'my left hip is really tight' && r.face === 'front'; }), 'with the date, the words and the face');
   ok(await p.evaluate(() => { const o = JSON.parse(STORE.get(PKEY)), list = Array.isArray(o) ? o : (o.profiles || Object.values(o)); return JSON.stringify(list).includes('"painmap"'); }), 'and it is in the stored record');
   await calm(p);
   r = await say(p, 'my neck hurts'); r = await say(p, 'no');
-  ok(r.line === 'Okay. Nothing saved.' && (await map(p)).length === 1, 'a no keeps nothing: ' + r.line);
+  ok(r.line === 'Okay. Nothing saved. Did something happen to it, like a knock or a lift?' && (await map(p)).length === 1, 'a no keeps nothing: ' + r.line);
   await calm(p);
   r = await say(p, 'my knee is sore');
   ok(r.line === 'Is it your left or right knee?', 'no side is asked: ' + r.line);
@@ -124,6 +142,21 @@ const calm = p => p.evaluate(() => { HUB.armed = null; HUB.done = null; });
     r = await say(p, t); ok(!r.hit && !/pain map/.test(r.line), 'a story with a pain in it stays a turn of the talk: "' + t + '": ' + J(r)); await calm(p); }
   const ex = await p.evaluate(() => { const own = PROFILES.indexOf(CURP), i = PEOPLE.findIndex(x => x.nm === 'Ana'); loadP(i); const hit = hubPainTake('my left hip is tight', null, false); const so = showOnly(); return { hit, so }; });
   ok(ex.so && !ex.hit, 'a worked example is not asked: ' + J(ex));
+
+  g('WHAT HAPPENED, THEN THE SIDE');
+  const h = await open(browser);
+  await say(h, 'my left trap hurts'); r = await say(h, 'yes');
+  ok(/Did something happen to it, like a knock or a lift\?$/.test(r.line), 'asked what happened first: ' + r.line);
+  r = await say(h, 'no');
+  ok(r.line === 'Inside you, are you carrying more than your share and telling yourself it has to be you?', 'a no brings the one side question: ' + r.line);
+  r = await say(h, 'I am carrying the whole team'); ok(!/could be part of/.test(r.line), 'and the answer draws no offer: ' + r.line);
+  await calm(h);
+  await say(h, 'my right trap hurts'); await say(h, 'yes'); r = await say(h, 'I lifted boxes');
+  ok(r.line === 'Okay. Then I won\'t read anything into it.' && await h.evaluate(() => CURP.painmap[CURP.painmap.length - 1].quiet === true), 'a lift: no reading, and the spot goes quiet: ' + r.line);
+  await calm(h);
+  await say(h, 'my left hip is tight'); await say(h, 'yes'); r = await say(h, 'my neck hurts');
+  ok(r.line === 'Add your neck to your pain map?' || /neck/.test(r.line), 'a new report is not lost behind the question: ' + r.line);
+  ok((await h.evaluate(() => __held)).length === 0 && !h.errs.length, 'no line held and no page errors: ' + J(await h.evaluate(() => __held)) + h.errs.join(' | '));
 
   g('THE OFFER');
   const q = await open(browser);

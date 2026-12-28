@@ -572,6 +572,8 @@ BROWSER = {
     'cqring':        ('node tests/cqring.js', 15),
     # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).
     'cqnotext':      ('node tests/cqnotext.js', 25),
+    # SeaQ never names an illness, the owner's standing rule (tests/cqillness.js).
+    'cqillness':     ('node tests/cqillness.js', 10),
     # the new Compass: board, tags and panel, 24 December (tests/compassboard.js).
     'compassboard':  ('node tests/compassboard.js', 20),
 # The ring on the Story page however slowly the app arrives, 24 December
