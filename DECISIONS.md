@@ -19,6 +19,24 @@ His words: "Okay, the payments, the page is very poor design. It needs to go bac
 - Symbol, name, figure. Each tier's number sits in a ring that shows its share of the largest. A tier's sentence is on its name, hover or tap.
 - Prices, tier names, billing sentences, buttons and the payment page calls are unchanged.
 
+## The sign in screen: one ring on paper, 28 December
+
+His words, on the signed out screen at atuned.world/atuned: "A voice, by the
+way, when I land on this page, says hello. The design of this page doesn't
+make me feel good. It makes it feel like it was a record or some shit like
+that. Like I'm about to enter a disco."
+
+- **Done.** The black disc, its printed scale, the seven concentric colored
+  rings and the moving dots are gone. White paper, one frame, one hairline
+  circle with seven small muted open rings, mirrored left to right, still.
+  This reverses the 26 December dark disc on the same card. `tests/nodoor.js`
+  holds it.
+- **The voice.** Measured signed out, first and returning visit, both widths:
+  nothing spoken is played or asked of the server. The one sound is the
+  intro film's score (bells and pads), which starts before the card and
+  rings on for about two seconds over it. Left as it was. **Open:** if the
+  "hello" is that score, or he hears words on his own device, say so.
+
 ## SeaQ's reactions and the three harmonic sounds (27 December)
 
 The owner, typed, to "Do you want the hmm and chuckle in her own speaking voice?": "Yeah. Yes, I do." And to the sound design: "Let's do it."
