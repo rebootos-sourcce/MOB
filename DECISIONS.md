@@ -17,9 +17,11 @@ His words, typed: "what I want to do with CQ for first time users when they land
 **The line.** "Welcome to Atüned, {name}. You've taken a big step into seeing what's been secretly running you. I'm SeaQ, your guide. Together we'll find the stories running your life, name them, and see how they work across your whole system." With no name known, ", {name}" is left out and "What should I call you?" follows.
 
 - Once, on the first landing only, in place of the opener. Never a returning person, a record that holds a story, or a worked example. It waits for the three step card and the first tap, as the opener does.
-- Team's pick: then "Want to set up your avatar?", the existing setup, one question at a time. A no is fine and nothing is saved without a yes. Telling a story instead of answering goes to the story.
+- Added the same day, typed: after the welcome SeaQ says to look around, that the buttons below help set up the avatar, and offers a first thing to do: the avatar, or a talk that starts their story. The creative director's words, with one change: "Have a look around. The buttons below start with your avatar, your release and your ritual. Want to set up your avatar, or talk and start your story? Or say not now." There are five buttons under the lens, not three.
+- Said or pressed: the person button or "set up" starts the existing setup, one question at a time; "talk" or "my story" gets "Tell me one true story. Something that happened."; "not now" gets "Okay. It's here when you want it." Anything else is their story. Nothing is saved without a yes.
+- The visit 2 and 3 offers are a later job.
 - The voice never says the name, as before: it is taken out on the device.
-- Team's pick: the softer, slower delivery. The line is 40 words and the talk limit is 32, so his words are passed as written; they pass every other rule. `tests/cqwelcome.js` holds it.
+- Team's pick: the softer, slower delivery. The welcome and the offer are longer than the 32 word talk limit, so they are passed as written; each passes the friend check. `tests/cqwelcome.js` holds it.
 
 ## Billing, second pass: the site's own page and four short facts (28 December)
 

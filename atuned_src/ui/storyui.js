@@ -2850,8 +2850,9 @@ function srcLineOk(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).trim(); if(!s)return false;
  if(srcLineSafeSay(s))return true;
- /* his own welcome, word for word: 43 words, and talk is held to 32. It passes every other rule (tests/cqwelcome.js) */
- if(cqWelcomeIs(s)&&s.indexOf(CQW_SAY)>0)return true;
+ /* his own welcome and the offer after it, longer than the 32 words talk is held to. Both pass every other rule
+    (tests/cqwelcome.js) */
+ if(cqWelcomeOwn(s))return true;
  var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',ctx.prev||'',(ctx.gone||[]).join('|'),
   ctx.relax?'relax':'',(ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L'+srcLedgerSig(ctx.ledger):'')].join('\u0000');
  // Distinct turn boundaries must not reuse a cached joined-text verdict.
@@ -10556,6 +10557,8 @@ function stSrcSpeak(line,o){
    /* the name question, heard, is asked and not asked again (ui/cqname.js) */
    if(played&&text===CQN_ASK){CQN.heard=CURP.id; cqNameSpend();}
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
+   /* the welcome is long: the time to answer it counts from its end */
+   if(hello&&HUB.armed&&HUB.armed.kind==='welcome')HUB.armed.at=Date.now();
    /* the offer is spent when it was heard, never when it was only drawn */
    if(played&&offerSaid){try{srcThrTold(offerRow.took?thrAsked(offerRow.pid,offerRow.took,Date.now(),true,srcThrOff()):offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
    f0(played,why);

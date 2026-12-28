@@ -28,12 +28,19 @@ function cqCallName(p){
  return f&&SRC_MODEL_NOT_NAMES.indexOf(f.toLowerCase())<0?capName(f):'';}
 /* THE FIRST ARRIVAL IS WELCOMED, ONCE, 28 December, his words (DECISIONS.md). It takes the opener's place for a
    person landing for the very first time: armed only by tabLandFirst, never for a worked example or a record that
-   holds a story, and spent when it was heard or once they have said something. Then one question: their name when
-   CQ has none, the avatar's setup when it does, the team's pick. Nothing is saved without their yes. */
+   holds a story, and spent when it was heard or once they have said something. Their name is asked when CQ has
+   none, and then one offer with two answers, in the creative director's words: the avatar's setup, or their story.
+   "Not now" is fine. Nothing is saved without their yes. The buttons under the lens are five, so the three are
+   named as where they start. */
 var CQW_KEY='source.welcome', CQW_OPEN='Welcome to At\u00fcned';
 var CQW_SAY='. You\u2019ve taken a big step into seeing what\u2019s been secretly running you. I\u2019m SeaQ, your guide.'
  +' Together we\u2019ll find the stories running your life, name them, and see how they work across your whole system.';
-var CQW_NAME='What should I call you?', CQW_AV='Want to set up your avatar?';
+var CQW_NAME='What should I call you?';
+var CQW_PICK='Have a look around. The buttons below start with your avatar, your release and your ritual.'
+ +' Want to set up your avatar, or talk and start your story? Or say not now.';
+/* the three answers said aloud, read after hubNorm */
+var CQW_AVSAID=/^(?:(?:yes )?(?:i want to |i would like to |let us )?(?:set up|setup|set it up|set that up|(?:(?:set up|build|make|create|start) )?(?:my |the |an )?avatar(?: setup)?)|yes|yeah|yep|sure|ok|okay)(?: (?:please|now))?$/;
+var CQW_TALKSAID=/^(?:yes )?(?:i want to |i would like to |let us )?(?:talk(?: and start (?:my|your|the|a) story)?|(?:my|the|a) story|start (?:my|the|a) story|start telling (?:my|a) story|tell (?:you )?(?:my|a) story|have a conversation|start talking)(?: (?:please|now))?$/;
 function cqWelcomeSet(v){try{if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(CQW_KEY,v);}catch(e){}}
 function cqWelcomeTold(){return !!(CURP&&CURP.story&&CURP.story.entries&&CURP.story.entries.length);}
 function cqWelcomeArm(){
@@ -44,20 +51,34 @@ function cqWelcomeIs(q){return String(q||'').indexOf(CQW_OPEN)===0;}
 /* the line CQ asked for their name with, either way it was asked */
 function cqNameAsks(q){return q===CQN_ASK||q===CQN_AGAIN||(cqWelcomeIs(q)&&q.slice(-CQW_NAME.length)===CQW_NAME);}
 function cqWelcomeAvatar(){return hubSetLeft().length===2;}
+/* a line carrying his welcome or the offer, the two the talk limit of 32 words would hold */
+function cqWelcomeOwn(s){return (cqWelcomeIs(s)&&s.indexOf(CQW_SAY)>0)||s.slice(-CQW_PICK.length)===CQW_PICK;}
 /* the welcome while it is owed, '' otherwise */
 function cqWelcomeLine(){
  try{if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||STORE.get(CQW_KEY)!=='due')return '';}catch(e){return '';}
  if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly()))return '';
  if(cqWelcomeTold()||srcSpokenTo()){cqWelcomeSet('done'); return '';}
- var f=cqCallName(), ask=cqNameQuestion()?CQW_NAME:cqWelcomeAvatar()?CQW_AV:'';
+ var f=cqCallName(), ask=cqNameQuestion()?CQW_NAME:cqWelcomeAvatar()?CQW_PICK:'';
  return CQW_OPEN+(f?', '+f:'')+CQW_SAY+(ask?' '+ask:'');}
-/* the avatar's yes or no, held the way any offer CQ makes is held, with nothing drawn */
-function cqWelcomeOffer(){
- HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:{name:'set-up-avatar',intent:'avset',arg:''},heard:'Your avatar',nocard:true};}
+/* the offer waits the way any offer CQ makes waits, with nothing drawn: they say it or press the buttons */
+function cqWelcomeOffer(){HUB.armed={at:Date.now(),kind:'welcome',pid:CURP.id,nocard:true};}
+/* what these words answer the offer with: 'av', 'talk', 'no', or '' for anything else */
+function cqWelcomeMeans(v){
+ if(typeof srcSafe==='function'&&srcSafe(v))return '';
+ /* the person button pressed is the yes, and is not asked a second time */
+ if(HUB.pressing)return v===HUB_TAP.avatar?'av':'';
+ var t=hubNorm(v);
+ return CQW_TALKSAID.test(t)?'talk':CQW_AVSAID.test(t)?'av':HUB_NO.test(t)||HUBS_STOP.test(t)?'no':'';}
+/* one turn, from hubTake: anything else is their story and goes on to the talk */
+function cqWelcomeTake(v){
+ var m=cqWelcomeMeans(v); if(!m)return false;
+ /* the setup's own welcome is said as the yes on any offer says it, not held to a talk line */
+ if(m==='av')hubSay(hubSetStart('')); else hubSay(m==='talk'?FH_SAY.story:'Okay. It\u2019s here when you want it.','talk');
+ return true;}
 function cqWelcomeHeard(line){
  cqWelcomeSet('done');
  if(line.slice(-CQW_NAME.length)===CQW_NAME){CQN.heard=CURP.id; CQN.welcome=CURP.id; cqNameSpend();}
- else if(line.slice(-CQW_AV.length)===CQW_AV&&!HUB.armed&&!HUB.set)cqWelcomeOffer();}
+ else if(line.slice(-CQW_PICK.length)===CQW_PICK&&!HUB.armed&&!HUB.set)cqWelcomeOffer();}
 /* the opener's line while the question is theirs to answer, '' otherwise */
 function cqNameQuestion(){
  if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||cqCallName())return '';
@@ -114,12 +135,12 @@ function cqNameTake(v){
  CQN.pend=null; CQN.done=CURP.id; cqNameSpend();
  /* asked by the welcome, the next thing is the avatar and not "What's going on?" */
  var av=first&&CQN.welcome===CURP.id&&cqWelcomeAvatar();
- if(r.no){CQN.welcome=null; if(av)cqWelcomeOffer(); hubSay('That\u2019s fine. '+(av?CQW_AV:'What\u2019s going on?'),'talk'); return true;}
+ if(r.no){CQN.welcome=null; if(av)cqWelcomeOffer(); hubSay('That\u2019s fine. '+(av?CQW_PICK:'What\u2019s going on?'),'talk'); return true;}
  if(!r.sure){
   if(typeof ST_WANT_LISTEN!=='undefined'&&ST_WANT_LISTEN){CQN.done=null; hubSay(CQN_AGAIN,'talk');}
   else{CQN.pend={pid:CURP.id,name:r.name}; hubSay('Did I get that right, '+r.name+'?','talk');}
   return true;}
  if(!cqNameKeep(r.name)){hubSay('I couldn\u2019t save that. Nothing has changed.','talk'); return true;}
  CQN.welcome=null; if(av&&!had)cqWelcomeOffer();
- hubSay(first&&!had?'Good to meet you, '+r.name+'. '+(av?CQW_AV:'What\u2019s going on?'):'Okay, '+r.name+'. I\u2019ll call you that.','talk');
+ hubSay(first&&!had?'Good to meet you, '+r.name+'. '+(av?CQW_PICK:'What\u2019s going on?'):'Okay, '+r.name+'. I\u2019ll call you that.','talk');
  return true;}
