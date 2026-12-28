@@ -10,6 +10,15 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The avatar setup leads into a starting ritual (28 December)
+
+His words, typed: "the avatar builder, when that gets set up, should already tease out the starting rituals."
+
+- After the two answers SeaQ asks to save both on a point of the avatar, saved by the page's own writer on a yes. Team's pick for the point: the one carrying the most on their reading, their own answer with no reading, the root with neither. What holds them back goes in the journal, and the question says so.
+- Then a small ritual of two practices, off their stories where there are any: the reading's practice and Box Breathing, or Box Breathing and a short one for the point. Days and time are asked, it is said back whole, and it is added on a yes. A no to one thing changes it through the usual question. "Not now", "skip" and "stop" leave it.
+- Then the release in the avatar's way is offered and never started.
+- Not offered when a ritual is already running, or after a change to one half. The walk through, the new questions and the cards in `send/seaq-commands/avatar-walkthrough.md` are not built.
+
 ## SeaQ welcomes a first arrival, once (28 December)
 
 His words, typed: "what I want to do with CQ for first time users when they land on the page is have CQ provide a greeting. Very welcoming and warm. You know, welcome to Attuned. The name of the user. You've taken a big step into seeing what's been secretly running you. I'm CQ." Then: "Your guide." Then: "I'm CQ, your guide... together we will see what stories are running your life, and name them, and show you how they work across your system."
