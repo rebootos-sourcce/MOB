@@ -450,8 +450,13 @@ function medNear(a,b){
  for(j=0;j<=b.length;j++)prev[j]=j;
  for(i=1;i<=a.length;i++){cur=[i]; for(j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur;}
  return prev[b.length];}
+function medQuick(id,len){
+ MED_TELL={ans:{id:id,len:len}, need:'', at:Date.now(), quick:true};
+ if(MEDP.on)medStop();
+ return medTellGo();}
 function medSayPlay(arg){
  var at=String(arg).split('|'), name=at[0].replace(/^my /,''), min=+at[1]||0;
+ if(name==='sleepscape'||name==='any')return medQuick(name==='any'?'':'sleep',min);
  var all=medNames(), hit=null;
  if(/^(?:last one|last journey|last sound|last)$/.test(name)){
   var k=devGet('medlast'); hit=all.filter(function(x){return x[2]===k;})[0];
@@ -466,6 +471,7 @@ function medSayPlay(arg){
     var near=all.slice().sort(function(a,b){return medNear(name,a[0])-medNear(name,b[0]);}).map(function(x){return x[1];}).filter(function(n,i,a){return a.indexOf(n)===i;});
     return 'I do not have '+name+'. The nearest are '+near[0]+' and '+near[1]+'.';}}}
  if(min)medLenSet(min);
+ else if(MED_JOURNEYS.some(function(d){return d.id===hit[2]&&(name===d.id||name===d.nm.toLowerCase());}))return medQuick(hit[2],0);
  if(hit[2]==='att'){setTab(TAB.JOURNEY); MED_ACT.door('att'); return 'Attention training. Press play when you are ready.';}
  var spec=hit[2].indexOf('plain:')===0?medPlain(hit[2].slice(6)):medJrSpec(hit[2]);
  if(!spec)return 'That one is no longer saved.';
@@ -506,11 +512,14 @@ var MED_TELL=null, MED_KEEPQ=null, MED_WAIT_MS=90000;
 function medNeed(){
  if(MED_TELL&&Date.now()-MED_TELL.at>MED_WAIT_MS)MED_TELL=null;
  return MED_TELL?MED_TELL.need:'';}
+/* asked for by name: which one, then how long, and nothing else */
+var MEDQUICK_Q={id:'Which one: Sleep, Calm, Anxious or Grief?',len:'For how long: five, ten, fifteen or twenty minutes?'};
 function medTellGo(){
- var a=MED_TELL.ans, need=medtellNext(a,MED_TELL.whole);
+ var a=MED_TELL.ans, need=MED_TELL.quick?(!a.id?'id':!a.len?'len':''):medtellNext(a,MED_TELL.whole);
+ if(MED_TELL.quick&&need){MED_TELL.need=need; MED_TELL.at=Date.now(); return MEDQUICK_Q[need];}
  if(need){MED_TELL.need=need; MED_TELL.at=Date.now(); return MEDTELL_Q[need];}
- MED_TELL=null;
- var spec=medToldSpec(a); medLenSet(a.len); spec.voice=true; MEDV.cur=spec; MEDV.view='play';
+ var quick=MED_TELL.quick; MED_TELL=null;
+ var spec=quick?medJrSpec(a.id):medToldSpec(a); if(!spec)return 'That one is no longer saved.'; medLenSet(a.len); spec.voice=true; MEDV.cur=spec; MEDV.view='play';
  var said=spec.nm+', '+medLen(a.len)+' minutes.';
  /* the care note is read before the first play ever, and it is on the player */
  if(!devGet('medcare')){setTab(TAB.JOURNEY); MEDV.cur=spec; MEDV.view='play'; medRender(); medPlay(); return said+' Read the note first.';}
