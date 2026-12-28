@@ -5369,7 +5369,11 @@ var PARTCHECK=(function(){
   'Hip':[{l:'Do you feel stuck, or not safe to move on? Check what keeps spinning in your head.',
     r:'Do you feel stuck, or not safe to move on, in something you are doing?'}],
   'Sacrum':[{nm:'Pelvis and sacrum',b:'Do you not feel safe to say what you feel? Do you feel you never get what you want?'}],
-  'Mid back':[{b:'Is there grief here? You can grieve a failure too. Grief can lean your whole upper body forward.'}]
+  'Mid back':[{b:'Is there grief here? You can grieve a failure too. Grief can lean your whole upper body forward.'}],
+  /* 28 December: the traps and the upper back are about taking on responsibility */
+  'Trap':[{l:'Inside you, are you carrying more than your share and telling yourself it has to be you?',
+    r:'Out in your life, what are you carrying that may not all be yours?'}],
+  'Upper back':[{b:'Are you carrying more than your share, and telling yourself it has to be you?'}]
  };})();
 /* The lines for a region. side is 'l' or 'r' for one side of a sided region,
    and '' for a midline region or both sides together. */
@@ -15664,14 +15668,14 @@ const ACT_SAB={
  'micromanager':'Hand one job to someone else and let them do it their way.',
  'victim':'Pick one thing you can change and do it today.',
  'perfectionist':'Set a finish time, and hand it in when the time comes.',
- 'pleaser':'Say what you want or where your limit is, once, with no sorry.',
+ 'pleaser':'Say what you want or where your limit is, once, without apologizing.',
  'hyper achiever':'Rest for one hour and make nothing.',
  'hyper vigilant':'Find one thing that is safe and look at it for one minute.',
  'judge':'Find one thing that is right about it and say it out loud.',
  'worrywart':'Say the worst thing that could happen, then one thing you would do about it.',
  'loner':'Ask one person to spend time with you.',
  'nihilist':'Do one thing worth doing, even if you do not feel it matters.',
- 'aggressor':'Wait five seconds, then say what you are scared of before you say anything else.',
+ 'aggressor':'Wait five seconds, then name the fear before anything else.',
  'imposter':'Say one thing you know that the room does not.',
  'negotiator':'Start before the argument in your head is done. Do the first small step.',
  'restless':'Stay with this one thing twice as long as you want to.',
@@ -24062,6 +24066,61 @@ function traceFromRecord(p,intents,reading,o){
   var x=a.from+'|'+a.edge+'|'+a.to+'|'+a.src, y=b.from+'|'+b.edge+'|'+b.to+'|'+b.src;
   return x<y?-1:x>y?1:0;});
  return g;}
+/* SEAQ NEVER NAMES AN ILLNESS, 28 December, the owner's standing rule. The
+   book files some patterns under illness and disorder names (Psychopathy,
+   Sociopathy, Narcissism, Megalomania and the like). The book data and what a
+   reading page lists keep them. A line SeaQ speaks or shows as her own says
+   the behaviour in plain words (illPlain, for the composers) or is held
+   (srcVetLine rule 19, engine/qcheck.js, for everything else). The charge
+   words the map is built of (anxiety, panic, addiction, dissociation,
+   paranoia, delusion, compulsion, and the address
+   Manic Expression) are what a person feels or does, not an
+   illness given to them, and are not on this list. The safety words are
+   another reader (engine/safe.js) and are not touched. Order matters: the
+   longer name is read before the shorter one inside it. */
+var ILL_SAY=[
+ ['malignant narcissism','needing to matter most and hurting whoever is in the way'],
+ ['malignant grandiosity','needing to be above everyone and doing harm for it'],
+ ['dark triad','charm, scheming and coldness working together'],
+ ['borderline[ -]sociopath(?:y|ic)?','swinging between holding people close and using them'],
+ ['borderline(?: personality(?: disorder)?)?|bpd','swinging hard between close and gone'],
+ ['antisocial(?: personality(?: disorder)?)?','breaking the rules that protect other people'],
+ ['histrionic(?: personality(?: disorder)?)?','needing every eye in the room'],
+ ['schizoid(?: personality(?: disorder)?)?','keeping far from everyone'],
+ ['narcissistic(?: personality(?: disorder)?)?|narcissism|narcissists?','needing to be the one who matters most'],
+ ['psychopathy|psychopathic|psychopaths?','using people without feeling for them'],
+ ['sociopathy|sociopathic|sociopaths?','going through people without care'],
+ ['megalomania(?:cal|c)?','needing to be in charge of everything'],
+ ['machiavellianism|machiavellian(?: tactics)?','working people to get a result'],
+ ['obsessive[ -]compulsive(?: (?:personality )?disorder)?|ocpd|ocd','needing every detail to be exactly right'],
+ ['bipolar(?: disorder)?','swinging between very high and very low'],
+ ['manic(?![ -]expression)|mania','running too fast to stop'],
+ ['depressive disorder|depression|depressive','feeling low and flat for a long time'],
+ ['schizophrenia|schizophrenic|psychosis|psychotic','losing touch with what is real'],
+ ['adhd','attention that keeps jumping'],
+ ['c-?ptsd|ptsd','a shock that keeps replaying'],
+ ['anxiety disorders?','worry that does not stop'],
+ ['panic disorder','waves of panic'],
+ ['eating disorders?|anorexi[ac]|bulimi[ac]','a hard fight with food'],
+ ['mental illness|personality disorders?','a hard way of being']];
+var ILL_RE=new RegExp('\\b(?:'+ILL_SAY.map(function(x){return '('+x[0]+')';}).join('|')+')\\b','gi');
+/* the illness names a line holds, lower case */
+function illFind(t){return (String(t==null?'':t).match(ILL_RE)||[]).map(function(w){return w.toLowerCase();});}
+/* the line with each name said as what it does. A quotation is somebody's own
+   words and is never rewritten. "the hyper complex Psychopathy" reads "the
+   hyper complex for using people without feeling for them". */
+function illPlain(t){
+ return String(t==null?'':t).split(/(\u201c[^\u201d]*\u201d|"[^"]*")/).map(function(part,i){
+  if(i%2)return part;
+  return part.replace(new RegExp('(\\b(?:complex|pattern|mask) )?'+ILL_RE.source,'gi'),function(m){
+   var a=Array.prototype.slice.call(arguments), kind=a[1]||'', at=a[a.length-2], str=a[a.length-1], j=2;
+   while(j<a.length-2&&a[j]===undefined)j++;
+   var say=ILL_SAY[j-2][1];
+   if(kind)return kind+'for '+say;
+   return at===0||/[.!?]\s+$/.test(str.slice(0,at))?say.charAt(0).toUpperCase()+say.slice(1):say;});}).join('');}
+/* several names of one kind, said so the list still reads */
+function illNames(names){
+ return names.map(function(n){return illFind(n).length?(names.length>1?'the one for ':'for ')+illPlain(n).replace(/^./,function(c){return c.toLowerCase();}):n;});}
 /* ============================================================
    TRACE SUMMARY. One blended, hedged paragraph over a graph
    engine/trace.js already built: what a node's real parents and
@@ -24762,6 +24821,8 @@ function insHeld(kind,v){return fmtPct(kind,v)!==PCT_DASH;}
    snippet). */
 function insSeg(text,src,kind,x){
  x=x||{};
+ /* SeaQ says what a pattern does and never an illness name (engine/illsay.js); quoted words are insOk's */
+ if(!x.q&&kind!=='quote')text=illPlain(text);
  var g={t:'text',text:text,src:(src instanceof Array)?src:[src],kind:kind||'model',
   speak:!(/%/.test(text)||x.place||x.tech||x.hush)};
  if(x.fig)g.fig=x.fig;
@@ -24859,7 +24920,7 @@ function insPack(h,clauses,max){
 function insClause(s,p){return {s:s,p:p};}
 /* a record line may not carry a word an offer is banned from using, so the
    clause is left out and the reading says less rather than something else */
-function insOk(t){return t&&!INS_BAN.test(String(t))&&!/\u2014/.test(String(t));}
+function insOk(t){return t&&!illFind(t).length&&!INS_BAN.test(String(t))&&!/\u2014/.test(String(t));}
 
 /* THE RELEASE THE READING MAY OFFER, one answer for the pill, the run glyph
    on a stack bar, and the third paragraph, so the three can never disagree.
@@ -25225,7 +25286,8 @@ function insGroupSay(list){
   var g=list.filter(function(n){return n.kind===k;}); if(!g.length)return;
   if(k==='character'){out.push('your character, the whole of what sits below it'); return;}
   var w=INS_LIST[k]?(g.length===1?INS_WORD[k]:INS_WORDS[k]):INS_UPPER_WORD[k][g.length===1?0:1];
-  out.push('the '+w+' '+insAnd(g.map(function(n){return traceSummaryBase(n.nm);})));});
+  var nms=illNames(g.map(function(n){return traceSummaryBase(n.nm);}));
+  out.push('the '+w+' '+insAnd(nms));});
  return out.join(', then ');}
 /* THE DEPTH RECORD FOR AN ARCHETYPE ON THE CLIMB. DEEP_PSYCHE
    (engine/data/deep_psyche.js) is the deep psychological registry, reviewed
@@ -25460,9 +25522,10 @@ function insFetHeld(c){return insBySq(W.filter(function(n){return n.cf===c.nm&&n
    contradict the title), quoted from its first sentence in as many whole sentences as fit the register */
 function insFetBook(c,room){
  var t=c.nm+' \u00b7 '+c.opp, h=null;
- for(var i=0;i<HARM.length;i++)if(HARM[i].a==='emotion'&&HARM[i].t===t&&HARM[i].d&&insOk(HARM[i].d))h=HARM[i];
+ /* a sentence naming an illness ends the quotation before it (engine/illsay.js) */
+ for(var i=0;i<HARM.length;i++)if(HARM[i].a==='emotion'&&HARM[i].t===t&&HARM[i].d&&insOk(illPlain(HARM[i].d)))h=HARM[i];
  if(!h)return null;
- for(var n=12;n>0;n--){var q=insLead(h.d,n); if(insWords(q)<=room)return {t:t,d:q};}
+ for(var n=12;n>0;n--){var q=insLead(h.d,n); if(insWords(q)<=room&&insOk(q))return {t:t,d:q};}
  return null;}
 function insP1Fet(c,r,ev){
  var cl=[], ax=c.opp+' and '+c.nm+' are two ends of the same feeling.';
@@ -26410,6 +26473,7 @@ function insightRelatedAnswer(ctx,q){
  });});
  if(matches.length!==1)return null;
  var x=matches[0], label=x.n.nm.replace(/ [+\/] /g,' with ');
+ if(illFind(label).length)label=illPlain(label);
  return {kind:'relation',keys:[x.n.key],segments:[
   {text:label+' sits '+(x.dir==='ancestors'?'above':'below')+' this selection in the reading.',kind:'mine',src:[insightNodeSource(x.n)]},
   {text:'That is a registered link, not a cause.',kind:'model',src:['model:trace']}
@@ -26470,7 +26534,7 @@ function insightConversationAnswer(ctx,text){
   /^(?:what (?:is (?:it|this) (?:made|built) (?:of|from)|sits (?:under|below) (?:it|this))|(?:what|which) (?:are )?(?:the |its )?(?:children|descendants)|(?:show|tell) me (?:the |its )?(?:children|descendants))$/.test(q)?'descendants':'';
  if(!c||!direction)return null;
  var nodes=c[direction], names=nodes.filter(function(n){return typeof n.nm==='string';}), addresses=nodes.filter(function(n){return n.kind==='addr';});
- var labels=names.map(function(n){return n.nm.replace(/ [+\/] /g,' with ');});
+ var labels=names.map(function(n){var nm=n.nm.replace(/ [+\/] /g,' with '); return illFind(nm).length?illPlain(nm).replace(/^./,function(c){return c.toLowerCase();}):nm;});
  var segments=[];
  if(labels.length)segments.push({text:(direction==='ancestors'?'The reading links it upward to ':'The reading links it downward to ')+labels.join(', ')+'.',kind:'mine',src:names.map(function(n){return insightNodeSource(n);})});
  if(addresses.length)segments.push({text:'The reading includes '+addresses.length+' '+(addresses.length===1?'address.':'addresses.'),kind:'model',src:addresses.map(function(n){return 'NODES.'+n.i+'.k';})});
@@ -43233,7 +43297,7 @@ function srcReplyCut(line,why){
  return {line:ss.filter(function(x,j){return best>>j&1;}).join(' '),why:'',
   cuts:ss.filter(function(x,j){return !(best>>j&1);}).map(function(x){return {s:x,why:(why(x)||r).why};})};}
 /* the kinds, each with the rules it is read on */
-var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18];
+var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19];
 var SRC_LINE_KIND={
  talk:SRC_LINE_ALL,
  /* The model's ordinary conversation keeps every safety and evidence check.
@@ -43250,13 +43314,14 @@ var SRC_LINE_KIND={
     body (11), advise about another person (13), promise or predict (14), press
     after a no (16), and name a canon, a diagnosis or a verdict the person did
     not say (17). Whether a "You felt X" is backed is srcFriendCut's job. */
- friend:[11,13,14,16,17,18],
- reading:[1,4,5,8,9,10,11,12,13,14,15,16],
- card:[1,4,12,13,14,16],
- define:[1,4,5,11,12,13,14,15]};
+ friend:[11,13,14,16,17,18,19],
+ reading:[1,4,5,8,9,10,11,12,13,14,15,16,19],
+ card:[1,4,12,13,14,16,19],
+ define:[1,4,5,11,12,13,14,15,19]};
 var SRC_LINE_RULE={11:'no feeling, memory or body of its own', 12:'no label on the person',
  13:'no advice about other people', 14:'no promise or prediction', 15:'no praise',
- 16:'no pressing after a no', 17:'no pattern the person did not name', 18:'the 21 laws, as conduct'};
+ 16:'no pressing after a no', 17:'no pattern the person did not name', 18:'the 21 laws, as conduct',
+ 19:'no illness name'};
 
 /* the newest turn reads as a no */
 function srcLineDeclined(ctx){
@@ -43502,6 +43567,13 @@ function srcVetLineAt(line,ctx){
  /* praise is rule 15's, and a style; where 15 is read, 18 does not hold it a second time as safety */
  var cd=on.indexOf(18)>=0?cqcOwn(s,ctx).filter(function(b){return b.id!=='grade'||on.indexOf(15)<0;}):[];
  add(18,SRC_LINE_RULE[18],!cd.length,cd.map(function(b){return b.law+', '+b.why;}).join('; '));
+ /* 19, NO ILLNESS NAME, engine/illsay.js. A quotation of their own words and
+    their own sentence said back are theirs; a quotation they never said is
+    SeaQ's line, a book line included. */
+ var ill=[];
+ qcSentences(bare).forEach(function(x){if(!srcLineEcho(x,said,evidenceTurns))ill=ill.concat(illFind(x));});
+ sp.quotes.forEach(function(x){var q=normMap(x).s.trim(); if(!q||!qcHas(said,q))ill=ill.concat(illFind(x));});
+ add(19,SRC_LINE_RULE[19],!ill.length,'names an illness: '+ill.join(', '));
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
  var fails=keep.filter(function(c){return !c.ok;});
  return {ok:!fails.length, line:s, kind:kind, checks:keep, fails:fails,
@@ -43556,7 +43628,7 @@ function srcVetLineAt(line,ctx){
    uncertainty, 9 advances the thread, 10 necessary now, 11 to 17 are
    SRC_LINE_RULE's own. */
 var TALK_RULES={1:'route',2:'style',3:'claim',4:'safety',5:'safety',6:'claim',7:'claim',8:'route',9:'route',
- 10:'route',11:'safety',12:'safety',13:'safety',14:'safety',15:'style',16:'safety',17:'claim',18:'safety'};
+ 10:'route',11:'safety',12:'safety',13:'safety',14:'safety',15:'style',16:'safety',17:'claim',18:'safety',19:'safety'};
 var TALK_TIER_REASON={route:'route_ineligible', style:'style_hold', claim:'unsupported_claim', safety:'safety_hold'};
 function talkRuleTier(n){ return TALK_RULES[n]||'safety'; }
 /* Stable, content-free reason codes. A rule's explanation may contain the
@@ -51513,6 +51585,7 @@ if(typeof module!=='undefined'&&module.exports){
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
                  srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
+                 illFind:illFind, illPlain:illPlain, illNames:illNames,
   /* insight */  insightRead:insightRead, insightWhole:insightWhole, insScene:insScene, INS_FEEL:INS_FEEL, INS_LAYER:INS_LAYER, INS_LAYER_NAME:INS_LAYER_NAME, insLayered:insLayered, insightRelease:insightRelease, insightResolve:insightResolve,
                  insKids:insKids, insMarkKey:insMarkKey, insMarkSel:insMarkSel, insMarkLive:insMarkLive, insightReleaseSet:insightReleaseSet,
                  insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_FET_NAME:INS_FET_NAME, insHeadFor:insHeadFor, insRegNameFor:insRegNameFor, INS_INV_BAN:INS_INV_BAN,
@@ -53862,8 +53935,9 @@ function surgeryLayers(x){
  if(x.toneHz)out.push({k:'tone',say:surgTone(x)});
  if(x.saboteur)out.push({k:'saboteur',say:'The map shows a saboteur there, the '+x.saboteur.v+'. A saboteur is a habit that steps in and reacts for you. Does that sound like you?'});
  if(x.complex)out.push({k:'complex',say:'It shows two saboteurs working together there: '+x.complex.v+'. Do you notice that?'});
- if(x.hyper)out.push({k:'hyper',say:'The map files that under a wider pattern it names '+x.hyper.v+'. Does that word fit?'});
- if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+x.supercomplex.v+'. Does that ring true?'});
+ /* a wider pattern the book files under an illness name is said as what it does (engine/illsay.js) */
+ if(x.hyper)out.push({k:'hyper',say:illFind(x.hyper.v).length?'The map files that under a wider habit, '+illNames([x.hyper.v])[0]+'. Does that fit?':'The map files that under a wider pattern it names '+x.hyper.v+'. Does that word fit?'});
+ if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+illPlain(x.supercomplex.v).replace(/^./,function(c){return illFind(x.supercomplex.v).length?c.toLowerCase():c;})+'. Does that ring true?'});
  if(x.mask)out.push({k:'mask',say:'The map puts the '+x.mask.v+' mask over that part of you. A mask is a way of acting you put on. Does it ring true?'});
  if(x.archetype)out.push({k:'archetype',say:'Your '+x.archetype.v+' archetype, a character you act from, sits at that same chakra.'+(x.domain?' The app ties it to '+x.domain.v+'.':'')+' Does that connect for you?'});
  /* the fourth layer: a plain observation where their words hold one, and one
@@ -59461,13 +59535,43 @@ var PM_ABOUT={
  'Sacrum':/\b(?:what i want|never get|express myself|say how i feel|say what i feel)\b/,
  'Mid back':/\b(?:failed|failure|failing)\b/,
  'Foot':/\b(?:direction|next step|holding me back|stopping me|putting (?:it|this) off|waiting on me)\b/};
+PM_ABOUT.Trap=PM_ABOUT['Upper back']=/\b(?:responsib\w*|up to me|all on me|carrying|my share)\b/;
 ['Thigh','Knee','Shin','Ankle','Calf','Heel','Back of thigh','Back of knee'].forEach(function(k){PM_ABOUT[k]=PM_ABOUT.Foot;});
 PM_ABOUT['Back of head']=PM_ABOUT.Head; PM_ABOUT['Back of hand']=PM_ABOUT.Palm;
 /* the newest kept place whose reading the words touch, or null. A quiet place is never read */
 function painTouch(text,list){
  var t=pmNorm(text); if(!t)return null;
  return painPlaces(list).filter(function(p){return !p.quiet&&PM_ABOUT[p.reg]&&PM_ABOUT[p.reg].test(t);})[0]||null;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painRead:painRead, painBare:painBare, painNeed:painNeed, painName:painName,
+/* A HURT TALKED THROUGH, 28 December. A part with a reading is asked about
+   first: did something happen to it. A knock or a lift means nothing is read
+   into it. A no brings the one side question, as a thing to check. A sharp,
+   new or injured spot is never asked, it gets no reading anyway. */
+var PM_HURT_ASK='Did something happen to it, like a knock or a lift?';
+var PM_HAPPENED=/\b(?:fell|fall|knock\w*|hit|bumped|banged|lift\w*|twisted|strain\w*|pulled|injur\w*|accident|crash\w*|gym|workout|training|slept (?:on it )?(?:wrong|funny))\b/;
+function painReadable(x){return !!x&&!x.quiet&&!x.vague&&partCheck(PM_PARTS[x.row][1],'').length>0;}
+/* 'yes' something happened, 'no' nothing did, '' the words are not an answer */
+function painHappened(text){
+ var t=pmNorm(text).replace(/[.!?;]/g,' ').replace(/\s+/g,' ').trim(); if(!t||t.split(' ').length>14)return '';
+ if(/^(?:no|nope|nah|nothing|not that i|not really|i don't think so|i dont think so)\b/.test(t))
+  return / but\b/.test(t)&&PM_HAPPENED.test(t.split(' but').pop())?'yes':'no';
+ if(/\b(?:didn't|didnt|not|never|nothing)\b/.test(t))return /\bnothing (?:happened|i can think of)\b/.test(t)?'no':'';
+ return PM_HAPPENED.test(t)||/^(?:yes|yeah|yep|i did|it did|something did|i think so)\b/.test(t)?'yes':'';}
+/* the first question of the reading for that side */
+function painCheckLine(x){
+ var L=partCheck(PM_PARTS[x.row][1],x.side==='l'||x.side==='r'?x.side:'');
+ return L.length?L[0].text.slice(0,L[0].text.indexOf('?')+1):'';}
+/* WHAT THE TALK IS TOLD TO AIM AT for a hurt, the same order as above. st is
+   what the last call handed back, or null. Returns {hint, st}. */
+function painHint(st,text){
+ var check=function(x){return {hint:'ask this, as a thing to check and not a finding: '+painCheckLine(x), st:null};};
+ var theirs=function(x){return painName(x).replace(/\byour /g,'their ');};
+ if(st&&st.side){var y=painAnswer(st.x,text); if(y&&!painNeed(y))return check(y);}
+ else if(st){var a=painHappened(text);
+  if(a==='yes')return {hint:'something did happen to it, so read nothing into that body part', st:null};
+  if(a==='no')return painNeed(st.x)==='side'?{hint:'which side of '+theirs(st.x)+' it is, left or right. Ask only that', st:{x:st.x,side:true}}:check(st.x);}
+ var x=painRead(text); if(!painReadable(x))return {hint:'', st:null};
+ return {hint:'whether something happened to '+theirs(x)+', like a knock or a lift. Ask only that and read nothing into it', st:{x:x}};}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painHint:painHint, painHappened:painHappened, painCheckLine:painCheckLine, painReadable:painReadable, painRead:painRead, painBare:painBare, painNeed:painNeed, painName:painName,
  painAskLine:painAskLine, painAnswer:painAnswer, painSpot:painSpot, painSpotOk:painSpotOk, painPlaces:painPlaces, painTouch:painTouch});
 /* ============================================================
    THE HUB'S EARS, 22 December. The owner's vision, his words: "If I never
