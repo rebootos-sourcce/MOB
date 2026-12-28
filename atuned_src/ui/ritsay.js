@@ -45,7 +45,12 @@ function ritsayNone(){return ritPlans().length||ritSched().length?'Nothing is du
 function hubRitList(part){
  var items=ritsayItems(); if(!items.length)return ritsayNone();
  HUB.ritList={at:Date.now(), pid:CURP.id, part:part||''};
- return ritsayLine(items,part||'');}
+ var line=ritsayLine(items,part||'');
+ /* then one offer to start what is left of that part of the day, 28 December */
+ var left=ritsayPick(items,part||'').filter(function(x){return !x.done;});
+ if(!left.length||ritsayCant()||HUB.rit||showOnly())return line;
+ HUB.armed={at:Date.now(), kind:'ritrun', pid:CURP.id, items:left, nocard:true, heard:String(HUB.ask||'my rituals').trim()};
+ return line+' Want to start?';}
 function ritsaySaid(){var L=HUB.ritList; return !!(L&&CURP&&L.pid===CURP.id&&Date.now()-L.at<RITSAY_FRESH);}
 function ritsayOn(){var P=HUB.rit; return !!(P&&CURP&&P.pid===CURP.id);}
 /* a running release has the words to itself; its ready screen does not */

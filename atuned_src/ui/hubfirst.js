@@ -81,7 +81,7 @@ function fhAfter(){
 function fhRelease(){
  var e=((CURP.story&&CURP.story.entries)||[]).slice(-1)[0], t=fsText(), ids=qpgIds(t), b=meterBudget(CURP);
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
- if(!ids.length)return 'Nothing on your record is open to release yet.';
+ if(!ids.length)return hrAsk({});
  return hubStage({kind:'count',pid:CURP.id,ids:ids,text:t,hint:'',audio:false,story:e?{t:e.t}:null,thr:'',nm:(e&&hubStoryNm(e.text))||hubFeels(ids)},CQ_SIZES[0]);}
 /* one act, every day. The setup in the talk asks which one and shows it before
    it is added; the days are answered already, so nobody is asked for a week. */

@@ -76,7 +76,7 @@ async function open(browser, o) {
     /* a record that has written about a boss, so "the boss thing" has a story to find */
     CURP.story = CURP.story || { entries: [] };
     CURP.story.entries.push({ t: new Date().toISOString(), text: 'My boss humiliated me in front of the whole team and I was furious and ashamed.' });
-    setTab(TAB.STORY); render(); });
+    setTab(TAB.STORY); render(); /* past the first press's explanation, which tests/releasetalk.js holds */ hrFirst(); });
   return p;
 }
 const live = p => p.waitForFunction(() => __mic.live() && !SRC_VOICE.el && !ST_HUSH && !SRC_VOICE.tail, null, { timeout: 20000 }).then(() => true, () => false);
@@ -116,7 +116,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await say(p, 'forty');
     const r = await rel(p), s = await said(p);
     ok(r.open && r.staged && r.ids.length > 0, 'the quick release stands at its ready screen: ' + JSON.stringify(r));
-    ok(/up to 40 lines\. Start\?$/.test(s[0] || ''), 'CQ confirms the size and asks Start?: ' + JSON.stringify(s));
+    ok(/up to 40 lines\. This is a release\. Find a comfortable place .*Say yes when you're ready\. Start\?$/.test(s[0] || ''), 'CQ confirms the size and asks Start?: ' + JSON.stringify(s));
     /* REPLACED 24 December, owner: "without judgment". This held the line to the names of the addresses the
        words reached, which are often flaws. It is held to the person's own phrase now, and to none of those. */
     const names = await p.evaluate(() => RUN.qrReady.ids.map(i => BY[i].k.toLowerCase().replace(/\s*\([^)]*\)/g, '')));
@@ -146,7 +146,8 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const p = await start(browser);
     await say(p, 'quick release');
     const r0 = await rel(p), s0 = await said(p);
-    ok(!r0.open && /^Nothing on your record is open to release yet\.$/.test(s0[0] || ''), 'a record with nothing to release says so and opens nothing: ' + JSON.stringify([r0.open, s0]));
+    /* CHANGED 28 December, the owner: a person with nothing on record is asked for the story (tests/releasetalk.js) */
+    ok(!r0.open && /What's the story we're releasing\?$/.test(s0[0] || ''), 'a record with nothing to release is asked for the story and opens nothing: ' + JSON.stringify([r0.open, s0]));
     await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
     await say(p, 'quick release');
     const r = await rel(p), s = await said(p);
@@ -416,7 +417,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { relVoiceCan = () => true; });
     await say(p, 'run an audiobook on the boss thing, 20 lines');
     let r = await rel(p), s = await said(p);
-    ok(r.open && r.staged && /^I'll read, you repeat\. That's .+\. Your own words stay on the screen\. Start\?$/.test(s[0] || ''), 'CQ names it, says the words stay on the screen, and asks: ' + JSON.stringify([r.staged, s]));
+    ok(r.open && r.staged && /^I'll read, you repeat\. That's .+\. Your own words stay on the screen\. This is a release\. .+ Start\?$/.test(s[0] || ''), 'CQ names it, says the words stay on the screen, and asks: ' + JSON.stringify([r.staged, s]));
     ok(await p.evaluate(() => HUB.armed.kind === 'audio'), 'it is armed as an audiobook');
     const v0 = await p.evaluate(() => relVoiceWanted());
     await say(p, 'yes');
@@ -667,7 +668,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.waitForFunction(() => window.__said.some(x => /^Congratulations/.test(x)), null, { timeout: 60000 }).catch(() => {});
     s = await said(p);
     const c = s.filter(x => /^Congratulations/.test(x));
-    ok(c.length === 1 && /You finished your release\.(?: You let go of [^.]+\.)? Now rest for five minutes\./.test(c[0]), 'congratulations and the rest, once: ' + JSON.stringify(s));
+    ok(c.length === 1 && /you released these patterns\. This is really big\. Take a deep breath\.(?: You let go of [^.]+\.)? We're going to sit here for 2 to 5 minutes/.test(c[0]), 'congratulations and the rest, once: ' + JSON.stringify(s));
     await p.evaluate(() => { window.__said.length = 0; document.getElementById('relqrdone').click(); });
     await p.waitForTimeout(500);
     ok((await said(p))[0] === 'What changed?', 'then what changed: ' + JSON.stringify(await said(p)));

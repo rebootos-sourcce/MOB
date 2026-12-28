@@ -418,6 +418,8 @@ BROWSER = {
     'unlock': ('node tests/unlock.js', 20),
 # CQ carries the first turn on a yes, 25 December (tests/hubfirst.js).
     'hubfirst': ('node tests/hubfirst.js', 20),
+# a release heard, 28 December, owner ruling: explained once, asked for the story, closed, another (tests/releasetalk.js).
+    'releasetalk': ('node tests/releasetalk.js', 20),
     'quizjoin': ('node tests/quizjoin.js', 20),
     'relfelt': ('node tests/relfelt.js', 20),
 # then and now on the avatar, the two archetypes offered back, SeaQ met in the quiz, 25 December (tests/avthen.js).

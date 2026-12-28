@@ -121,7 +121,7 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
     const w = await p.evaluate(() => ({ wife: typeof storyFelt === 'function' ? storyFelt("My wife's having an affair.") : 'none', no: typeof storyFelt === 'function' ? storyFelt('I am not angry with him.') : 'none' }));
     ok(w.wife === '' && w.no === '', 'a feeling only guessed, or said with a no, is never put on them: ' + JSON.stringify(w));
     await p.evaluate(() => { FRESH(); });
-    const f = await p.evaluate(() => { const q = qpgIds, i = Object.keys(BY).map(k => BY[k]).filter(n => /^(Pride|Arrogance)$/.test(n.k)).map(n => n.i); qpgIds = () => i; const l = HEAR('quick release'); qpgIds = q; return [i.length, l]; });
+    const f = await p.evaluate(() => { hrFirst(); const q = qpgIds, i = Object.keys(BY).map(k => BY[k]).filter(n => /^(Pride|Arrogance)$/.test(n.k)).map(n => n.i); qpgIds = () => i; const l = HEAR('quick release'); qpgIds = q; return [i.length, l]; });
     ok(f[0] === 2 && /That's anger\. How long/.test(f[1]), 'a release with no story named is said by its feeling: ' + f[1]);
     /* REPLACED 24 December, owner: "did you just judge me?" The line that told him a place and a feeling is gone; the offer says his own word */
     const tell = await p.evaluate(() => srcReleaseOffer(['I am furious at my brother.', 'He lied to me.', 'I shouted.'], 2));
