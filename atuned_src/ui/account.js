@@ -834,6 +834,16 @@ function accDial(sec){
   h+='<g class="ac-ring" style="--d:'+(i*70)+'ms"><circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+c+'" stroke-opacity=".42"/>'
    +'<circle cx="'+(100+r*Math.cos(i*2.4-1.57)).toFixed(1)+'" cy="'+(100+r*Math.sin(i*2.4-1.57)).toFixed(1)+'" r="2.4" fill="'+c+'"/></g>';});
  return h+'<g class="ac-mid" style="color:'+seatCol(sec.b)+'" transform="translate(70 70) scale(2.5)">'+sec.ic+'</g></svg>';}
+/* BILLING WEARS THE SIGN IN SCREEN'S RING, 28 December: paper, one hairline
+   circle and seven small open rings in the seat colors (loginShell,
+   ui/login.js, whose .lr-ring and .lr-seat rules draw it). The dark dial read
+   to him as a record, "like I'm about to enter a disco". */
+function accRing(sec){
+ var TAU=Math.PI*2;
+ var seats=INTRO_COL.map(function(c,i){ var a=TAU/4+i*TAU/7;
+  return '<circle class="lr-seat" style="--c:'+c+'" cx="'+(400+Math.cos(a)*352).toFixed(1)+'" cy="'+(400+Math.sin(a)*352).toFixed(1)+'" r="40"/>';}).join('');
+ return '<svg class="bil-ring" viewBox="0 0 800 800" aria-hidden="true"><circle class="lr-ring" cx="400" cy="400" r="352"/>'+seats
+  +'<g class="bil-mid" style="color:'+seatCol(sec.b)+'" transform="translate(268 268) scale(11)">'+sec.ic+'</g></svg>';}
 /* A REDRAW IS NOT AN ARRIVAL, 27 December. Every press rewrites this page, so
    the dial's rings went dark and drew again, a switch was replaced before its
    knob could slide, and a keyboard lost its place. The rings keep their own
@@ -879,14 +889,14 @@ function renderAccount(){
   case 'help':    body=accHelp(); break;
   default:        body=accAccount();}
  var sec=accSec(ACC_OPEN);
- /* BILLING IS ITS OWN PAGE, 28 December: the Account dial, "Billing" and the
+ /* BILLING IS ITS OWN PAGE, 28 December: the sign in screen's ring, "Billing" and the
     address it is billed under, no section strip (planTiersCss, ui/plans.js).
     The profile menu carries every section. */
  var bil=sec.k==='billing';
  var h='<div class="ac-wrap'+(bil?' bil':'')+'"'+(bil?' style="--c:'+seatCol(sec.b)+'"':'')+'>'
   /* plain: this is a person's own name, and title casing a name is a claim
      about how they spell it. de Vries is not De Vries. */
-  +'<div class="ac-hd">'+accDial(sec)+(bil?'':'<div class="pm-eye">Account</div>')
+  +'<div class="ac-hd">'+(bil?accRing(sec):accDial(sec)+'<div class="pm-eye">Account</div>')
   +'<h2 class="kb-h plain">'+esc(bil?sec.nm:who)+'</h2>'
   /* AND THE ACCOUNT IT IS SIGNED IN UNDER, ab691ec on the old line. The header
      named the profile and never the account, and the email stood only on the

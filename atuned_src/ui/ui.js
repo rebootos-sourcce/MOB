@@ -1789,7 +1789,13 @@ bindPlan(function(what,tier){
  if(!ask){ status('Could not open the billing page. Nothing has changed.','fail'); return; }
  var page=(what==='portal')?'billing':'checkout';
  ask.then(function(r){
-  if(!r.ok){ status(r.say,'fail'); return; }
+  if(!r.ok){
+   /* signed out, a press to buy goes to the sign in form, not to a line that
+      fades: he pressed and saw no payment page */
+   if(what==='checkout'&&!authSession()){
+    if(typeof sheetShut==='function')sheetShut();
+    ACC_OPEN='account'; setTab(TAB.SETTINGS); renderAccount();}
+   status(r.say,'fail'); return; }
   /* the redirect itself is the one step nothing here can rehearse: a browser that refuses to
      navigate (a locked down kiosk mode, an extension) must say so rather than sit on a button
      that looks pressed and did nothing. */
