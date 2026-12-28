@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7934 35e03728 2026-12-28 18:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7945 cb13de1c 2026-12-28 18:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -51701,6 +51701,69 @@ function sniffTense(t,nm,hits){
   var condVoid=phraseIn(nm,' if ',f,bEnd)&&phraseIn(nm,' would ',h.at,aEnd);
   if(pastVoid||condVoid){h.neg=true; h.negw=pastVoid?'used to':'if'; h.negAt=h.at;}});}
 /* ============================================================
+   A FEELING LET GO IS NOT A FEELING HELD. Measured 28 December: "I finally
+   let go of anger" read Anger at the solar plexus, exactly "I am angry", so
+   good news added charge. A word said to be released, freed from or gone is
+   set aside with the same h.neg a no sets, so it is listed, drawn struck and
+   counted nowhere. It is never subtracted.
+
+   NARROW ON PURPOSE. A miss keeps the old reading; a false hit hides a real
+   weight. So the release has to be said as done: the writer's own verb
+   straight before the word ("I let go of"), "free of" or "no longer" before
+   it, or "is gone" after it. One word of wanting, trying, failing, doubt or
+   not yet in the same stretch keeps the word counted, and so does a question,
+   letting it out at somebody, or saying it came back.
+   Not asked by the safety read (engine/safe.js), which is unchanged.
+   ============================================================ */
+var FREED_HELD=/ (not|never|cant|cannot|couldnt|dont|didnt|doesnt|havent|hasnt|hadnt|wont|wouldnt|isnt|arent|wasnt|aint|want|wants|wanted|wish|wished|need|needs|needed|try|tries|tried|trying|should|must|if|unless|hope|hoping|going|gonna|will|would|can|could|might|may|how|unable|struggle|struggling|hard|whether|thought|almost|nearly|barely|pretend|pretending) /;
+var FREED_LIST='(?: (?:the|my|that|this|these|those|all|any|some|every|of|old|last|being|feeling|feelings|so|much|and|or|_f))*';
+var FREED_ADV='(?: (?:finally|just|really|actually|completely|fully|totally|now|also|officially|today))*';
+var FREED_I='(?:^(?= (?:finally|today) )| (?:i|ive|i have|we|weve|and))'+FREED_ADV;
+var FREED_BEFORE=[
+ new RegExp(FREED_I+' (let go of|released|overcame|got over|got rid of|gotten rid of|dropped|shook off|moved past|got past)'+FREED_LIST+' $'),
+ new RegExp(' (?:able|managed)(?: finally)? to (let go of|release|overcome|get over|get rid of|drop|shake off)'+FREED_LIST+' $'),
+ new RegExp(' (?:i am|im)'+FREED_ADV+'(?: so)? (over)'+FREED_LIST+' $'),
+ new RegExp(' (free of|free from|freed of|freed from)'+FREED_LIST+' $'),
+ new RegExp(' (no longer)(?: (?:feel|am|have|carry|hold|holding|carrying|feeling))?'+FREED_LIST+' $')];
+var FREED_END='(?= $| (?:me $|now |today |and |but |for good |completely |at last ))';
+var FREED_AFTER=new RegExp('^(?: (?:and|or|the|my|_f))*(?: (?:is|has|are|have))?(?: (?:finally|now|completely|all|just))*'
+ +' (?:gone|lifted|passed|left|went away|dissolved|disappeared|melted away|behind me|no longer there)'+FREED_END);
+var FREED_RUNS=/^ no longer (?:runs|controls|owns|rules|holds|has) /;
+var FREED_BACK=/ (?:came|comes|coming|crept|creeps) back | (?:is|are) back /;
+function sniffFreed(t,nm,hits){
+ var ws=null, feel={}, ends={};
+ hits.forEach(function(h){
+  if(h.neg||h.band==='coherent'||h.at==null)return;
+  if(!ws){ws=wordsOf(t,nm);
+   hits.forEach(function(o){
+    if(o.band==='coherent'||o.at==null||o.t==='i shook')return;
+    for(var k=wsAt(ws,o.at),n=String(o.t).split(' ').length;n>0&&ws[k];n--,k++)feel[k]=1;});
+   /* a sentence that ends in a question mark asks, it does not report */
+   ws.forEach(function(w,k){if(!ws[k+1]||ws[k+1].c!==w.c)ends[w.c]=/^[^.!;\n]*\?/.test(t.slice(w.e));});}
+  var i=wsAt(ws,h.at), n=String(h.t).split(' ').length;
+  if(!ws[i]||ends[ws[i].c])return;
+  var c=ws[i].c, a=i, z=i+n;
+  while(a>0&&ws[a-1].c===c&&!/^(but|because|then)$/.test(ws[a-1].w))a--;
+  while(ws[z]&&ws[z].c===c)z++;
+  var say=function(from,to){var o=' '; for(var k=from;k<to;k++)o+=(feel[k]?'_f':ws[k].w)+' '; return o;};
+  var before=say(a,i), after=say(i+n,z), next=ws[i+n]&&ws[i+n].c===c?ws[i+n].w:'';
+  if(FREED_HELD.test(before))return;
+  var whole=' '; ws.forEach(function(w){if(w.c===c||w.c===c+1)whole+=w.w+' ';});
+  if(FREED_BACK.test(whole)||/ (?:anything|nothing) but | far from /.test(whole))return;
+  var set=function(word,at){h.neg=true; h.negw=word; h.negAt=at;};
+  if(h.t==='i shook'&&next==='off')return set(null,h.at);
+  /* "let go of my anger on him" is the anger landing on somebody */
+  if(!/^(on|at|onto|toward|towards|into|out)$/.test(next))
+   for(var r=0;r<FREED_BEFORE.length;r++){
+    var m=before.match(FREED_BEFORE[r]); if(!m)continue;
+    var head=before.slice(0,before.lastIndexOf(' '+m[1]+' '));
+    var k=a+head.split(' ').filter(Boolean).length;
+    return set(m[1],ws[k]?ws[k].at:h.at);}
+  if(new RegExp(FREED_I+' let'+FREED_LIST+' $').test(before)&&/^ go (?:$|of |today |now |at last |finally )/.test(after))return set('let',h.at);
+  if(new RegExp(FREED_I+' left'+FREED_LIST+' $').test(before)&&/^ behind /.test(after))return set('left',h.at);
+  if(/ (when|until|before|once) /.test(before))return;
+  if(FREED_AFTER.test(after)||FREED_RUNS.test(after))set(null,h.at);});}
+/* ============================================================
    WHOSE CHARGE, package S2 of REVIEW-sniffer-audit-2026-10-09.md, ruling 2,
    and guard 2 of SNIFFER_SPEC.md, "never score another person". Measured on
    main before this: "he shouted at me" read Anger 24 at the solar plexus,
@@ -52613,6 +52676,8 @@ function scanStoryRaw(text){
     so a word already struck through by a no is not also struck through for
     its tense, and before who so a voided word is never read as anyone's. */
  sniffTense(text,nm,hits);
+ /* and a feeling said to be let go or gone, see sniffFreed above */
+ sniffFreed(text,nm,hits);
  /* AND WHOSE IT IS, S2, see sniffWho above. After the denial, so a word said
     with a no is listed once, as denied. */
  sniffWho(text,nm,hits);
@@ -108233,6 +108298,7 @@ var SRC_PASSED=false;
    named greeting still carries it and the voice still finds it (srcSpeak). */
 var SRC_OPEN='What\u2019s going on?';
 function srcOpen(){
+ var hi=cqWelcomeLine(); if(hi)return hi;
  var ask=cqNameQuestion(); if(ask)return ask;
  var f=cqCallName();
  return 'Hey'+(f?', '+f:'')+'. '+SRC_OPEN;}
@@ -108652,6 +108718,9 @@ function srcLineOk(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).trim(); if(!s)return false;
  if(srcLineSafeSay(s))return true;
+ /* his own welcome and the offer after it, longer than the 32 words talk is held to. Both pass every other rule
+    (tests/cqwelcome.js) */
+ if(cqWelcomeOwn(s))return true;
  var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',ctx.prev||'',(ctx.gone||[]).join('|'),
   ctx.relax?'relax':'',(ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L'+srcLedgerSig(ctx.ledger):'')].join('\u0000');
  // Distinct turn boundaries must not reuse a cached joined-text verdict.
@@ -115929,7 +115998,8 @@ function srcVoiceReconcilePeer(){
    mood. Safety, history, narration and explicit playback retain frame. */
 function srcPeerVoiceStyle(ticket,text,o){
  o=o||{};
- if(o.welcome&&o.rest&&!o.force&&!o.historyGrant)return 'peer_brief';
+ /* the first arrival's welcome takes the softer, slower delivery, the warmest the one voice has */
+ if(o.welcome&&o.rest&&!o.force&&!o.historyGrant)return cqWelcomeIs(text)?'peer_reflect':'peer_brief';
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
  /* FOUR DELIVERIES, 27 December, the owner said yes to the lifelike voice: the server now says each its own way, all
     one friend. Something heavy from them is answered slower and softer; a line that asks, as a question; OVERRIDES the
@@ -116241,7 +116311,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
      byte was in. Sound starts on the first chunk for every reply now. */
   style.indexOf('peer')===0&&(o.kind==='model'&&row.mq===text||o.kind==='talk'&&!row.mq&&row.q===text));
  // The explicit welcome is also conversational audio, never a model claim.
- var welcome=!!(o.welcome&&o.rest&&!ticket&&!o.force&&!o.quiet&&!o.historyGrant&&style==='peer_brief');
+ var welcome=!!(o.welcome&&o.rest&&!ticket&&!o.force&&!o.quiet&&!o.historyGrant&&(style==='peer_brief'||cqWelcomeIs(text)));
  eligible=eligible||welcome;
  var buffered=function(){
   if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted)||srcVoiceSafeHeld(ticket,o))return {ok:false,cancelled:true,status:0};
@@ -116345,7 +116415,8 @@ function stSrcSpeak(line,o){
  var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
  var offerRow=SRC_THR.pending;
  if(line==null&&!stSafe()&&typeof talkrSaid==='function')talkrSaid(text);
- var opener=(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||text===CQN_ASK||offerSaid));
+ var hello=(line==null&&!stSafe()&&cqWelcomeIs(text));
+ var opener=hello||(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||text===CQN_ASK||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
   SRC_WELCOME_ME=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
@@ -116354,6 +116425,8 @@ function stSrcSpeak(line,o){
    /* the name question, heard, is asked and not asked again (ui/cqname.js) */
    if(played&&text===CQN_ASK){CQN.heard=CURP.id; cqNameSpend();}
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
+   /* the welcome is long: the time to answer it counts from its end */
+   if(hello&&HUB.armed&&HUB.armed.kind==='welcome')HUB.armed.at=Date.now();
    /* the offer is spent when it was heard, never when it was only drawn */
    if(played&&offerSaid){try{srcThrTold(offerRow.took?thrAsked(offerRow.pid,offerRow.took,Date.now(),true,srcThrOff()):offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
    f0(played,why);
@@ -116522,6 +116595,8 @@ function stSrcSpeak(line,o){
   a.addEventListener('playing',function(){ if(played||ended||SRC_VOICE.el!==a)return; played=true;
    if(o.welcome&&o.welcomeAttempt===SRC_WELCOME_ATTEMPT)SRC_WELCOME_HEARD=true;
    if(peerTicket)srcTimingMark('firstAudio',peerTicket.timing);
+   /* owed once: spent, and its question open, from the first sound */
+   if(hello)cqWelcomeHeard(text);
    a._playedAt=performance.now(); srcVoiceFirstSound(a);
    if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
   /* Explicit stops complete independently of browser pause events. A
@@ -139428,7 +139503,7 @@ function hubStaged(a){
  if(a.kind==='count'||a.kind==='changed'||a.kind==='which'||a.kind==='open')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='set')return !!CURP&&CURP.id===a.pid&&!showOnly();
  /* an ask the reply named is one question in the open talk, and the door to help ends it */
- if(a.kind==='ask')return !!CURP&&CURP.id===a.pid&&!hubBusy();
+ if(a.kind==='ask'||a.kind==='welcome')return !!CURP&&CURP.id===a.pid&&!hubBusy();
  if(a.kind==='offer')return !!CURP&&CURP.id===a.pid&&!showOnly()&&!(typeof stSafe==='function'&&stSafe());
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
  /* a card's own job says for itself whether its question still stands */
@@ -140071,6 +140146,8 @@ function hubTake(v){
  var dh=(!armed&&HUB.done&&Date.now()-HUB.done.at<3000)?hubIntent(v,{staged:true}):null;
  if(dh&&(dh.intent==='confirm'||dh.intent==='decline')&&!(HUB.set&&dh.intent!==HUB.done.intent)){   /* a setup asks its next question on the yes, so "yes" then "not now" is two answers */HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
+ /* the answer to the first arrival's offer (ui/cqname.js) */
+ if(armed&&armed.kind==='welcome'&&hubStaged(armed)&&cqWelcomeTake(v))return true;
  /* their name, asked once or said any time (ui/cqname.js) */
  /* "yes" or "money" answering her own question about a sound is not a name */
  var medQ=(typeof medNeed==='function'&&medNeed())||(typeof medKeepWaits==='function'&&medKeepWaits());
@@ -140232,7 +140309,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&k!=='which'&&k!=='set'&&k!=='painq'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
+ if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&!(k==='welcome'&&cqWelcomeMeans(v))&&k!=='which'&&k!=='set'&&k!=='painq'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;
@@ -140697,7 +140774,7 @@ try{window.__at&&window.__at('ui/painmark.js');}catch(e){}
    CQ is unsure of cannot be read back aloud. Typed, the line shows it. With
    the microphone on she asks for it again in a form that leaves no doubt.
    ============================================================ */
-var CQN={out:null,done:null,heard:null,pend:null,mem:false};
+var CQN={out:null,done:null,heard:null,pend:null,mem:false,welcome:null};
 var CQN_ASK='Hey. What should I call you?';
 var CQN_AGAIN='I want to get your name right. Say call me, then your name.';
 var CQN_KEY='source.cqname';
@@ -140713,6 +140790,59 @@ function cqCallName(p){
  var f=String((p.who&&p.who.first)||'').trim()||ownName(p.name);
  f=f.split(/[\s,]+/)[0];
  return f&&SRC_MODEL_NOT_NAMES.indexOf(f.toLowerCase())<0?capName(f):'';}
+/* THE FIRST ARRIVAL IS WELCOMED, ONCE, 28 December, his words (DECISIONS.md). It takes the opener's place for a
+   person landing for the very first time: armed only by tabLandFirst, never for a worked example or a record that
+   holds a story, and spent when it was heard or once they have said something. Their name is asked when CQ has
+   none, and then one offer with two answers, in the creative director's words: the avatar's setup, or their story.
+   "Not now" is fine. Nothing is saved without their yes. The buttons under the lens are five, so the three are
+   named as where they start. */
+var CQW_KEY='source.welcome', CQW_OPEN='Welcome to At\u00fcned';
+var CQW_SAY='. You\u2019ve taken a big step into seeing what\u2019s been secretly running you. I\u2019m SeaQ, your guide.'
+ +' Together we\u2019ll find the stories running your life, name them, and see how they work across your whole system.';
+var CQW_NAME='What should I call you?';
+var CQW_PICK='Have a look around. The buttons below start with your avatar, your release and your ritual.'
+ +' Want to set up your avatar, or talk and start your story? Or say not now.';
+/* the three answers said aloud, read after hubNorm */
+var CQW_AVSAID=/^(?:(?:yes )?(?:i want to |i would like to |let us )?(?:set up|setup|set it up|set that up|(?:(?:set up|build|make|create|start) )?(?:my |the |an )?avatar(?: setup)?)|yes|yeah|yep|sure|ok|okay)(?: (?:please|now))?$/;
+var CQW_TALKSAID=/^(?:yes )?(?:i want to |i would like to |let us )?(?:talk(?: and start (?:my|your|the|a) story)?|(?:my|the|a) story|start (?:my|the|a) story|start telling (?:my|a) story|tell (?:you )?(?:my|a) story|have a conversation|start talking)(?: (?:please|now))?$/;
+function cqWelcomeSet(v){try{if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(CQW_KEY,v);}catch(e){}}
+function cqWelcomeTold(){return !!(CURP&&CURP.story&&CURP.story.entries&&CURP.story.entries.length);}
+function cqWelcomeArm(){
+ if(typeof DEV_SKIP!=='undefined'&&DEV_SKIP&&!/(?:^|[?&])tour=1(?:&|$)/.test(location.search||''))return;
+ if((typeof showOnly==='function'&&showOnly())||cqWelcomeTold())return;
+ cqWelcomeSet('due');}
+function cqWelcomeIs(q){return String(q||'').indexOf(CQW_OPEN)===0;}
+/* the line CQ asked for their name with, either way it was asked */
+function cqNameAsks(q){return q===CQN_ASK||q===CQN_AGAIN||(cqWelcomeIs(q)&&q.slice(-CQW_NAME.length)===CQW_NAME);}
+function cqWelcomeAvatar(){return hubSetLeft().length===2;}
+/* a line carrying his welcome or the offer, the two the talk limit of 32 words would hold */
+function cqWelcomeOwn(s){return (cqWelcomeIs(s)&&s.indexOf(CQW_SAY)>0)||s.slice(-CQW_PICK.length)===CQW_PICK;}
+/* the welcome while it is owed, '' otherwise */
+function cqWelcomeLine(){
+ try{if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||STORE.get(CQW_KEY)!=='due')return '';}catch(e){return '';}
+ if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly()))return '';
+ if(cqWelcomeTold()||srcSpokenTo()){cqWelcomeSet('done'); return '';}
+ var f=cqCallName(), ask=cqNameQuestion()?CQW_NAME:cqWelcomeAvatar()?CQW_PICK:'';
+ return CQW_OPEN+(f?', '+f:'')+CQW_SAY+(ask?' '+ask:'');}
+/* the offer waits the way any offer CQ makes waits, with nothing drawn: they say it or press the buttons */
+function cqWelcomeOffer(){HUB.armed={at:Date.now(),kind:'welcome',pid:CURP.id,nocard:true};}
+/* what these words answer the offer with: 'av', 'talk', 'no', or '' for anything else */
+function cqWelcomeMeans(v){
+ if(typeof srcSafe==='function'&&srcSafe(v))return '';
+ /* the person button pressed is the yes, and is not asked a second time */
+ if(HUB.pressing)return v===HUB_TAP.avatar?'av':'';
+ var t=hubNorm(v);
+ return CQW_TALKSAID.test(t)?'talk':CQW_AVSAID.test(t)?'av':HUB_NO.test(t)||HUBS_STOP.test(t)?'no':'';}
+/* one turn, from hubTake: anything else is their story and goes on to the talk */
+function cqWelcomeTake(v){
+ var m=cqWelcomeMeans(v); if(!m)return false;
+ /* the setup's own welcome is said as the yes on any offer says it, not held to a talk line */
+ if(m==='av')hubSay(hubSetStart('')); else hubSay(m==='talk'?FH_SAY.story:'Okay. It\u2019s here when you want it.','talk');
+ return true;}
+function cqWelcomeHeard(line){
+ cqWelcomeSet('done');
+ if(line.slice(-CQW_NAME.length)===CQW_NAME){CQN.heard=CURP.id; CQN.welcome=CURP.id; cqNameSpend();}
+ else if(line.slice(-CQW_PICK.length)===CQW_PICK&&!HUB.armed&&!HUB.set)cqWelcomeOffer();}
 /* the opener's line while the question is theirs to answer, '' otherwise */
 function cqNameQuestion(){
  if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||cqCallName())return '';
@@ -140725,10 +140855,10 @@ function cqNameWaiting(){
  if(!CURP||CQN.out!==CURP.id||CQN.done===CURP.id)return false;
  var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&!r.mp;});
  var last=said.length?said[said.length-1].q:'';
- return last?last===CQN_ASK||last===CQN_AGAIN:CQN.heard===CURP.id;}
+ return last?cqNameAsks(last):CQN.heard===CURP.id;}
 /* a word she has just used is not their name */
 function cqNameHers(name){
- var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&r.q!==CQN_ASK&&r.q!==CQN_AGAIN;}).slice(-3);
+ var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&!cqNameAsks(r.q);}).slice(-3);
  return said.some(function(r){return new RegExp('\\b'+name+'\\b','i').test(r.q);});}
 /* what these words would do to the name: null when they are not about it */
 function cqNameMeans(v){
@@ -140752,7 +140882,7 @@ function cqNameWants(v){
 function cqNamePassed(){
  CQN.pend=null;
  if(!CURP||CQN.out!==CURP.id||CQN.done===CURP.id)return;
- var seen=CQN.heard===CURP.id||SRC_CHAT.some(function(r){return r.q===CQN_ASK;});
+ var seen=CQN.heard===CURP.id||SRC_CHAT.some(function(r){return cqNameAsks(r.q);});
  CQN.done=CURP.id; if(seen)cqNameSpend();}
 function cqNameKeep(name){
  var w=CURP.who||(CURP.who={}), was=w.first;
@@ -140767,13 +140897,16 @@ function cqNameTake(v){
  if(!r){cqNamePassed(); return false;}
  var first=r.asked, had=cqCallName();
  CQN.pend=null; CQN.done=CURP.id; cqNameSpend();
- if(r.no){hubSay('That\u2019s fine. What\u2019s going on?','talk'); return true;}
+ /* asked by the welcome, the next thing is the avatar and not "What's going on?" */
+ var av=first&&CQN.welcome===CURP.id&&cqWelcomeAvatar();
+ if(r.no){CQN.welcome=null; if(av)cqWelcomeOffer(); hubSay('That\u2019s fine. '+(av?CQW_PICK:'What\u2019s going on?'),'talk'); return true;}
  if(!r.sure){
   if(typeof ST_WANT_LISTEN!=='undefined'&&ST_WANT_LISTEN){CQN.done=null; hubSay(CQN_AGAIN,'talk');}
   else{CQN.pend={pid:CURP.id,name:r.name}; hubSay('Did I get that right, '+r.name+'?','talk');}
   return true;}
  if(!cqNameKeep(r.name)){hubSay('I couldn\u2019t save that. Nothing has changed.','talk'); return true;}
- hubSay(first&&!had?'Good to meet you, '+r.name+'. What\u2019s going on?':'Okay, '+r.name+'. I\u2019ll call you that.','talk');
+ CQN.welcome=null; if(av&&!had)cqWelcomeOffer();
+ hubSay(first&&!had?'Good to meet you, '+r.name+'. '+(av?CQW_PICK:'What\u2019s going on?'):'Okay, '+r.name+'. I\u2019ll call you that.','talk');
  return true;}
 
 try{window.__at&&window.__at('ui/cqname.js');}catch(e){}
@@ -160821,6 +160954,8 @@ function tabLandFirst(){
  }catch(e){ return false; }
  setTab(TAB.STORY);
  try{ if(typeof tutArm==='function')tutArm(); }catch(e){}
+ /* and CQ's own welcome in place of the opener, this once (ui/cqname.js) */
+ try{ if(typeof cqWelcomeArm==='function')cqWelcomeArm(); }catch(e){}
  return true;}
 /* ENERGETICS IS HIDDEN, 21 December (TABEXTRA, engine/core.js). A request for
    it from anywhere a person can reach, a link, a voice command, a search
@@ -186848,5 +186983,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014967771"></div>
+<div id="eof" hidden data-len="014978309"></div>
 </body></html>

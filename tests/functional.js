@@ -4431,7 +4431,7 @@ try{
  /* the plan read back off the account, through ui/auth.js authPlanTake */
  ok(o.own,'the plan walk runs on a real record, one PROFILES holds');
  ok(o.rbPaid.took==='live'&&o.rbPaid.free==='one'&&o.rbPaid.plan.status==='active'&&o.rbPaid.plan.until==='2036-11-01T00:00:00.000Z'
-  &&o.rbPaid.said[0]==='Tier one is on this record now.',
+  &&o.rbPaid.said[0]==='Tier 1 is on this record now.',
   'a paid account lands its tier on the open record and says so after, got '+JSON.stringify(o.rbPaid));
  ok(o.rbDisk&&o.rbDisk.tier==='one'&&o.rbDisk.status==='active','and the record on the disk carries it, got '+JSON.stringify(o.rbDisk));
  ok(o.rbAgain.took==='same'&&o.rbAgain.said[0]==='probe, before the plan read','read again, nothing moves and nothing is said');
@@ -4442,10 +4442,10 @@ try{
  /* P3-3, 24 October: the read that found the card paid said nothing, though it
     is the read that opens the month's new patterns */
  ok(o.rbFixed&&o.rbFixed.took==='live'&&o.rbFixed.plan.status==='active'
-  &&o.rbFixed.said[0]==='The card for Tier one went through. This month\'s new patterns are open.'&&o.rbFixed.said[1]!=='fail',
+  &&o.rbFixed.said[0]==='The card for Tier 1 went through. This month\'s new patterns are open.'&&o.rbFixed.said[1]!=='fail',
   'P3-3: and when the card goes through, that read says so, and that the month\'s new patterns are open, got '+JSON.stringify(o.rbFixed&&o.rbFixed.said));
  ok(o.rbEnded.free==='free'&&o.rbEnded.plan.tier==='one'&&o.rbEnded.plan.status==='canceled'
-  &&o.rbEnded.said[0]==='Tier one has ended, so this record reads Free now.'&&o.rbEnded.said[1]==='fail',
+  &&o.rbEnded.said[0]==='Tier 1 has ended, so this record reads Free now.'&&o.rbEnded.said[1]==='fail',
   'a cancelled plan reads free, keeps which tier ended, and says so on a held line, got '+JSON.stringify(o.rbEnded.said));
  ok(o.rbNone.free==='free'&&o.rbNone.said[0]==='The account signed in has no paid plan, so this record reads Free now.',
   'an account with no paid plan never overwrites a paid record without saying so, got '+JSON.stringify(o.rbNone.said));
@@ -4453,7 +4453,7 @@ try{
   'a tier this build does not know is refused and nothing moves, got '+JSON.stringify(o.rbOdd));
  ok(o.rbOld.took==='silent'&&o.rbOld.free==='one','a server that sends no billing at all changes nothing');
  ok(o.rbExample==='not a record','a worked example is never written');
- ok(o.backDone.tier==='one'&&o.backDone.said[0]==='Tier one is on this record now.'&&o.backDone.search==='?dev=1',
+ ok(o.backDone.tier==='one'&&o.backDone.said[0]==='Tier 1 is on this record now.'&&o.backDone.search==='?dev=1',
   'back from Stripe the plan lands and ?billing= comes off the address, keeping ?dev=1, got '+JSON.stringify(o.backDone));
  ok(/^Payment finished\. Log in from Account/.test(o.backOut.said[0])&&o.backOut.search==='?dev=1',
   'back from Stripe with no session held says where the plan is, got '+JSON.stringify(o.backOut));
@@ -4590,7 +4590,7 @@ ok(/100 patterns left of the 100 you were given/.test(plan.free),
  'and is inside the gift, with both halves of the number said');
 ok(/400 of new ground a month/.test(plan.free),
  'the step up states its own figure rather than subtracting a week from a month');
-ok(/On\s*Tier two/.test(plan.two)&&/580 of 800 left this month/.test(plan.two),
+ok(/On\s*Tier 2/.test(plan.two)&&/580 of 800 left this month/.test(plan.two),
  'a live tier reads its own grant and what is left of it');
 /* SIGHT BY TIER, ruled 1 October, reversing "sight is not for sale". The
    sheet says what this plan shows, off SIGHT, and so it is the table's own
@@ -4855,7 +4855,7 @@ ok(/Unlocks saboteurs\.$/.test(tiers.rowSees.one||'')&&/Unlocks complexes and th
 ok(/Does not show saboteurs, complexes, hyper complexes and super complexes/.test(tiers.rowSees.free||''),
  'and free says what it leaves out');
 ok(!/kundalini/i.test(tiers.text),'the Kundalini has no surface yet, so no tier is sold on it');
-ok(/Locked: saboteurs, unlocked on tier one and above/.test(tiers.text),
+ok(/Locked: saboteurs, unlocked on Tier 1 and above/.test(tiers.text),
  'a free person is told what is locked and which tier opens each, in the lock\'s own words');
 /* P3-4, 24 October: Manage billing only for a record that names a paid tier,
    live or ended (planNamesPaid, engine/plan.js). On the free record above it

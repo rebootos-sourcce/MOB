@@ -196,6 +196,8 @@ function tabLandFirst(){
  }catch(e){ return false; }
  setTab(TAB.STORY);
  try{ if(typeof tutArm==='function')tutArm(); }catch(e){}
+ /* and CQ's own welcome in place of the opener, this once (ui/cqname.js) */
+ try{ if(typeof cqWelcomeArm==='function')cqWelcomeArm(); }catch(e){}
  return true;}
 /* ENERGETICS IS HIDDEN, 21 December (TABEXTRA, engine/core.js). A request for
    it from anywhere a person can reach, a link, a voice command, a search
