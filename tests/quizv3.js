@@ -205,11 +205,10 @@ const DIST = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || 
       await p.waitForFunction(() => !!window.__ears.live);
       await p.evaluate(t => window.__ears.say(t), String((i * 7 + 3) % 11)); }
     await p.waitForFunction(() => window.QZ3.state.on === 'end');
-    /* her circle eases into the ending from its question place, never jumps */
-    const ease = await p.evaluate(() => { const d = document.querySelector('#qz3-end > .qz3-dial'), a = d.getAnimations().find(x => x.effect.getKeyframes()[0].transform);
-      if (!a) return null; a.pause(); a.currentTime = 0; const from = d.getBoundingClientRect().top; a.finish(); return { from, to: d.getBoundingClientRect().top, ms: a.effect.getTiming().duration }; });
     await p.waitForTimeout(1200);
-    ok(ease && ease.from - ease.to > 4 && Math.abs(ease.from - asked) < 2 && ease.ms >= 300, 'the circle travels to the ending from where the questions held it: ' + JSON.stringify([asked, ease]));
+    /* her circle holds its question place into the ending: it neither jumps nor travels */
+    const now = await p.evaluate(() => document.querySelector('#qz3-end > .qz3-dial').getBoundingClientRect().top);
+    ok(Math.abs(now - asked) < 2, 'the circle stands on the ending where the questions held it: ' + JSON.stringify([asked, now]));
     const end = await p.evaluate(() => ({ end: !document.getElementById('qz3-end').hidden, line: document.getElementById('qz3-endline').textContent, st: window.QZ3.state, store: localStorage.getItem('atuned_quiz_session_v3') }));
     const rg = await p.evaluate(() => ({ log: window.QZ3.rings.filter(r => r[2] !== null), order: window.SrcFace.answer.order(), left: window.SrcFace.answer.state() }));
     const lit = k => rg.log.filter(r => r[0] === k && r[3] === true);
@@ -327,7 +326,7 @@ const DIST = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || 
     ok(a.n === 1 && a.name && a.tr === b.tr && /scale\(1\.0000 1\.0000\)/.test(a.tr) && /rotate\(0\.00\)/.test(a.tr), 'motion off: symbol and name appear still: ' + a.tr + ' / ' + b.tr);
     await still.waitForFunction(() => window.QZ3.state.at === 22 && !document.querySelector('.qz3-lock')); ok(still.errs.length === 0, 'then go'); await still.ctx.close();
 
-    /* motion off: the ending's circle is simply in its place, no travel */
+    /* motion off: the ending's circle is simply in its place, nothing moving it */
     const last = []; { const k = { L: 0, A: 0, E: 0 }; const all = E.QZ_ITEMS.map(it => ({ it, lens: E.qzLens(it.kind, k[it.kind]++, 1) }));
       E.qzAskOrder().slice(0, 41).forEach(i => last.push({ item: all[i].it.id, ver: E.qzVer(all[i].it), lens: all[i].lens, round: 1, v: 5, at: new Date().toISOString(), via: 'tap', sup: false })); }
     const q = await ears({ pre: last, w: 390 }); await q.emulateMedia({ reducedMotion: 'reduce' }); await start(q); await press(q, 5);
