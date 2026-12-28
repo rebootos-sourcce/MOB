@@ -782,7 +782,8 @@ const TALKS = {
     await reset(); log.push(await say(p, 'Ask me a thread.')); x = await say(p, 'No'); log.push(x);
     if (!/landlord|What happened today/.test(x.reply) || /brother/.test(x.reply)) bad.push('no got ' + x.reply);
     await reset(); x = await say(p, 'Why are we talking about this? We should be talking about my story.'); log.push(x);
-    if (x.reply !== 'Your story, then. What happened?') bad.push('the complaint got ' + x.reply);
+    /* words aimed at her reach her: any reply that goes back to their story, and never a line she already said */
+    if (!/\bstory\b|what happened|were you telling me/i.test(x.reply) || !/\?$/.test(x.reply) || log.slice(-3, -1).some(y => y.reply === x.reply)) bad.push('the complaint got ' + x.reply);
     await p.cx.close(); return { a_yes_opens_what_she_offered: [!bad.length && !p.errs.length, bad.concat(p.errs).join(' | ')] };
   },
   /* 27 December, the owner's own talk, line by line, with the bad lines the model really wrote */
@@ -804,7 +805,8 @@ const TALKS = {
     const aimedSent = n => p.sent.slice(n).filter(b => b.hint || b.brief || !/^(?:complain|correct)$/.test(b.act || 'complain')).map(b => JSON.stringify([b.act, b.hint, b.brief]).slice(0, 160));
     await record();
     for (const [t] of HIS) { const n = p.sent.length, x = await say(p, t); log.push(x);
-      if (!x.reply || WRONG.test(x.reply)) bad.push(t + ' got ' + x.reply);
+      /* 27 December: she answers it herself, so any reply that goes back to them with a question will do, said once */
+      if (!x.reply || WRONG.test(x.reply) || !/\?$|^Tell me/.test(x.reply) || log.slice(0, -1).some(y => y.reply === x.reply)) bad.push(t + ' got ' + x.reply);
       if (t !== 'Beers?' && aimedSent(n).length) bad.push(t + ' sent ' + aimedSent(n).join());
       if (/thread/.test(t) && !/^(?:On \w+ you told me .+\. Want to go there\?|What happened today that.s still on your mind\?)$/.test(x.reply)) bad.push('thread got ' + x.reply); }
     if (await named()) bad.push('kept a name: ' + await named());

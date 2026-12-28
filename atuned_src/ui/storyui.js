@@ -5892,7 +5892,10 @@ function srcModelLand(ticket,mt,r){
     var h=cqgHold(t,ticket.user.t,gc), v; if(h)return {why:'cqgHold, '+h.why,whole:one||h.whole};
     var drift=cqDriftSent(t,ticket.user.t,srcCqLast())||cqArc(t,srcArc(row)); if(drift)return {why:'cqDrift, '+drift,whole:false};
     var inv=srcSaidNot(t,srcMine(null).join('\n')); if(inv)return {why:'srcSaidNot, '+inv,whole:false};
-    if(lr.act==='complain'&&srcAboutSelf(t))return {why:'a second thing about herself',whole:false};
+    var aimed=lucAimed(ticket.user.t,srcCqLast());
+    if((lr.act==='complain'||aimed)&&srcSents(t).some(srcAboutSelf))return {why:'a second thing about herself',whole:false};
+    /* "You did." to words aimed at her hands them something they never asked for */
+    if(aimed&&srcSents(t).some(function(x){return /^(?:yes,? )?you did[.!]?$/i.test(x.trim());}))return {why:'says they asked for it',whole:false};
     if(!srcLineOk(t,fctx)){v=srcVetLine(t,fctx);
      /* rule 17 reads a named telling as a pattern claimed about them; what they told, named, is not one */
      if(!(srcNaming(t,ticket.user.t)&&(v.fails||[]).length&&v.fails.every(function(f){return f.n===17;})))return {whole:one,why:'srcVetLine, '+(v.fails||[]).map(function(f){return 'rule '+f.n+' ('+f.rule+'): '+f.why;}).join('; ')};}
