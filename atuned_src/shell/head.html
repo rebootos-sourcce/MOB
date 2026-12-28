@@ -11406,8 +11406,15 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
  touch-action:none;-webkit-tap-highlight-color:transparent;cursor:pointer;
  animation:bootOut .24s var(--ease-move) 20s forwards}
 @keyframes bootOut{to{opacity:0;visibility:hidden}}
-.boot[data-state="film"],.boot[data-state="tune"],.boot[data-state="reduced"]{animation:none}
+.boot[data-state="film"],.boot[data-state="reduced"]{animation:none}
 [data-boot="ok"] .boot{animation:none}
+/* a returning visit: the page's own paper while the file arrives, with CQ
+   asleep on it, and nothing dark at any moment. ui/introwake.js */
+html[data-intro="wake"]:not([data-boot="ok"]),html[data-intro="wake"]:not([data-boot="ok"]) body,
+html[data-intro="wake"] .boot{background:var(--wake-bg,#fff)}
+html[data-intro="wake"] .boot{cursor:default}
+html[data-intro="wake"] :is(.intro-seed,.intro-skip,#intro-film){display:none}
+html[data-intro="wake"] #intro-fx{opacity:1}
 #intro-film{position:absolute;inset:0;pointer-events:none}
 .boot canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;opacity:0}
 .boot.intro-live{background:transparent}

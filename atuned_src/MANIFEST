@@ -274,6 +274,7 @@ ui/panels.js
 ui/introaudio.js
 ui/introfilm.js
 ui/intro.js
+ui/introwake.js
 ui/navpour.js
 ui/keep.js
 ui/auth.js

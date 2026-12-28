@@ -567,78 +567,113 @@
  let sabIdx=0, sabStart=performance.now()+1700, lastCyc={};
  const SAB_HOLD=4200, SAB_FADE=900;
  /* ============================================================
-    THE BOOT INTRO, 17 November. His words: "more pacing, a bit more
-    anticipation... the colors starting to come on... to get them more like
-    stars. But then you see like it's something more harmonic and more
-    geometric. And then it fully comes to life. Like a breathing shape...
-    And then it stays where it is, attuned."
+    THE WAKE, 28 December. The long film is a birth; this is a morning. A
+    returning person finds the page there and CQ in its place, whole, asleep,
+    and it opens like an eye from the centre out, takes one breath and is with
+    them. intro(clock,o) is the door the 17 November boot intro used, kept: it
+    hands the face a clock in seconds and the face plays these beats off it,
+    so the face can never run ahead of the score. The scatter of stars and the
+    ring lock that lived here are gone: nothing leaves its place, and a lock is
+    earned at a coherence of 92.
 
-    Until this the boot showed the face's ordinary entrance: every address
-    of a ring faded up together, ring by ring, on the face's own first
-    frame, which landed under the sheet's black opening beat, so by 1.3
-    seconds the whole figure was already placed and nothing more arrived.
-    That is the "flat colour blocks" he saw. intro(clock) hands the face a
-    clock, the sheet's own fade read in seconds (ui/panels.js bootUniT), and
-    while it runs the face plays these beats off it instead. A clock and not
-    a timer, so the face can never run ahead of or behind the sheet.
+      asleep  below 0   night disc and printed scale normal, rings and stars
+                        at a quarter, the flower folded to one warm point, the
+                        person's own arc at its true length, dim
+      0.00    the point swells and warms; 0.40 it draws in, the rings lean in
+      notes   the light steps out to 47, 83 and 100 percent of the dial, then
+              the 21 law marks go round the rim. A star flashes and cools as
+              the light reaches it, a ring wakes in its own seat's colour, and
+              only the thin moving edge takes the note's colour
+      2.00    everything draws in two percent; 2.29 one heartbeat, the landing
+      2.90    the rings ease from bright to normal, Root to Crown, a chime each
 
-      core    0.55  a single point in the dark swells, then coils inward,
-                    the backswing before anything lights
-      ign     1.10  the 108 addresses ignite one by one and in small
-                    clusters, sparse first and quickening, each with a
-                    speck of anticipation, a white hot flash with a glint,
-                    a cool into its seat's colour, and a twinkle of its own.
-                    A heavier address on the person's own reading lights
-                    sooner and burns brighter, so even the stars are data
-      antic   2.90  every star eases out and dims a little, the inhale
-      gather  3.18  each star travels an arc to its own place on its own
-                    seat ring, Root first, 90ms a seat, the radius landing
-                    on the house overshoot and the angle on the house ease
-                    out; each ring draws itself closed behind its stars
-      lock    4.05  the rings phase lock and the lattice binds them
-      life    4.70  the centre draws in and the first large beat throws
-                    every address out on its spring; from here the shape
-                    breathes, about 2.8 seconds a breath, visibly
-      settle  7.20  the breath eases back to the house breath by the end
-      end     8.00  the sheet's own end
-
-    Reduced motion never enters this: bootUni (ui/panels.js) never mounts
-    under it, and a face that sees rbStill mid intro draws its placed end
-    state at once, since every branch here is gated on !RM.
+    kind 'full' is all of it, 'short' opens straight to the rim on the fourth
+    note, 'breath' is a dial already lit taking one breath of light. left is
+    the ring that weighed most in the last saved story: it stays lit a second
+    longer and eases on its own tone. ui/introwake.js owns when, the clock and
+    the sound. Reduced motion never enters this: intro() answers false.
     ============================================================ */
- const IT={core:0.55,coil:0.98,ign:1.10,ign1:2.85,antic:2.90,gather:3.18,gDur:0.66,beat:0.09,
-  lens0:3.30,lens1:4.20,rim0:3.80,rim1:4.40,lock:4.05,life:4.70,breath:2.8,settle:7.20,end:8.00};
+ const WT={note:[0.702,1.085,1.452,1.819], lead:0.03, step:0.17, r:[0.06,0.47,0.83,1.02], col:[2,1,3,4],
+  hush:2.00, hushed:2.27, land:2.29, rest:2.89, chime:0.09, ease:0.36, tone:4.25, breath:1.4, dim:0.25};
  const EOUT=cbz(.22,1,.36,1);
- let IN=null, inEndAt=-9e9;
- const STAR={};
- /* where each star sits before it is gathered, how bright it burns and when
-    it lights. Seeded, so every boot is the same sky. Clusters of one to
-    four, 70ms apart inside a cluster, placed on a square root of their
-    rank so the first stars come alone and the last come together, the way
-    a sky fills at dusk. The first cluster is one star, alone. */
- function starPlan(){
-  const sr=mkRnd(0x57A85), span=SQ.hi-SQ.lo;
-  const keyed=addrs.map(a=>{ const ch=span>1e-6?(a.sq-SQ.lo)/span:0;
-   return {a,ch,k:span>1e-6?sr()*0.55+(1-ch)*0.45:sr()}; }).sort((x,y)=>x.k-y.k);
-  const cl=[]; let k=0;
-  while(k<keyed.length){ const n=cl.length?1+Math.floor(sr()*4):1; cl.push(keyed.slice(k,k+n)); k+=n; }
-  const L0=IT.ign, L1=IT.ign1-0.25;
-  cl.forEach((c,ci)=>{ const tc=L0+(L1-L0)*Math.sqrt(ci/Math.max(1,cl.length-1));
-   c.forEach((o,j)=>{ const v=sr();
-    STAR[o.a.i]={t:tc+j*0.07, r:0.10+0.86*Math.sqrt(v), a:sr()*TAU, ph:sr()*TAU,
-     m:Math.min(1,0.35*Math.pow(sr(),2.2)+0.65*o.ch+(span>1e-6?0:0.65*Math.pow(sr(),2.2))),
-     j:sr()*0.05}; }); });
- }
- /* START OR END THE INTRO. clock() answers seconds on the sheet's clock; a
-    throw or a non number ends nothing by itself but draws the end state for
-    that frame. intro(null) ends it: the face is at rest from that frame, its
-    own entrance counted as done, the centre word fades back in and the
-    pattern trace waits a moment before it starts. */
- function intro(clock){
-  if(typeof clock==='function'){ if(still()) return false; starPlan(); IN={clock,fired:false,last:0}; return true; }
-  if(IN){ IN=null; const pn=performance.now(); inEndAt=pn; t0f=(prevNow!=null?prevNow:pn)-99000; sabStart=pn+1500; lastCyc={}; }
+ /* the disc's full radius, for paint, whose own Rf the landing may swell */
+ const rfull=()=>Rf;
+ const WSTEP=cbz(.3,.2,.3,1.25), WSHUT=cbz(.5,0,.6,1);
+ const seg=(t,a,b)=>clamp((t-a)/(b-a),0,1);
+ let IN=null, TOUCH=null;
+ /* the light's own steps for a kind: when each sets off, and where it rests */
+ const wakeSteps=kind=>kind==='short'?{T:[WT.note[3]-WT.lead],R:[WT.r[0],WT.r[3]],C:[3]}
+  :{T:WT.note.slice(0,3).map(n=>n-WT.lead),R:WT.r,C:[0,1,2]};
+ /* how far out the light stands at t, a share of the disc: a step to a note, a
+    little past its mark, then drawn back until the next, so each springs */
+ function lightR(t,W){
+  let r=0;
+  for(let i=0;i<W.T.length;i++){ if(t<W.T[i]) break;
+   const last=i===W.T.length-1, b=W.R[i+1]*(last?1:1.04); r=W.R[i]+(b-W.R[i])*WSTEP(seg(t,W.T[i],W.T[i]+WT.step));
+   if(!last) r-=(b-W.R[i+1])*WSHUT(seg(t,W.T[i]+WT.step,W.T[i+1])); }
+  return r; }
+ /* the moment the light first reaches a radius */
+ function litAt(f,W){
+  for(let i=0;i<W.T.length;i++){ if(f>W.R[i+1]&&i<W.T.length-1) continue;
+   for(let k=0;k<=24;k++){ const t=W.T[i]+WT.step*k/24; if(lightR(t,W)>=f) return t; }
+   return W.T[i]+WT.step; }
+  return W.T[0]; }
+ /* EVERYTHING THE WAKE ASKS OF ONE FRAME, each at its resting value once it is
+    over. k is how far a quick finish has gone: it takes every one of them
+    home together, so a face spoken to mid wake is whole in 0.2 seconds */
+ function wakeAt(t,pn){
+  const kind=IN.kind, k=IN.out===null?0:clamp((pn-IN.out)/200,0,1), q=1-k, to=(v,n)=>n+(v-n)*q;
+  if(kind==='breath'){ const u=clamp(t/WT.breath,0,1), b=Math.sin(PI*easeInOut(u))*q;
+   return {t,k,air:1,flower:1,core:1,flash:0.35*b,lean:1,swell:1,arc:1,light:0,edge:null,br:b,pre:0,tk:0,lit:()=>9,ring:()=>1,glow:()=>0.45*b,tick:()=>1,done:u>=1}; }
+  const W=IN.W, r=lightR(t,W), T0=W.T[0], n3=WT.note[3]-WT.lead;
+  const age=f=>t-litAt(f,W);
+  const chime=i=>WT.rest+i*WT.chime;
+  /* the seat they left off on holds, and leaves on its own tone */
+  const held=i=>i!==IN.left?0:mix(0.55,1,easeInOut(seg(t,WT.tone,WT.tone+0.3)))*(1-easeInOut(seg(t,WT.tone+0.35,WT.tone+0.95)));
+  const bright=i=>Math.max(1-easeInOut(seg(t,chime(i),chime(i)+WT.ease)),held(i));
+  const land=t-WT.land, coil=t<T0?easeInOut(seg(t,0.40,0.67)):0;
+  const warm=kind==='short'?0.5:easeInOut(seg(t,0,0.40));
+  const open=t<T0?0:WSTEP(seg(t,T0,T0+0.34));
+  let n=-1; for(let i=0;i<W.T.length;i++) if(t>=W.T[i]) n=i;
+  const at4=t>=n3, nt=at4?n3:n<0?0:W.T[n];
+  return {t,k,air:to(mix(0.4,1,seg(r,0,1)),1),
+   flower:to(open,1), core:to(t<T0?mix(0.5,1.15,warm)*(1-0.33*coil):1,1),
+   point:(t<T0?mix(0.38,0.95,warm):0)*q,
+   flash:(t<T0?0:Math.exp(-(t-T0)/0.2)*0.8+(land>=0?1.1*Math.exp(-land/0.16):0))*q,
+   lean:to(1-0.01*coil-0.02*easeInOut(seg(t,WT.hush,WT.hushed))*(1-seg(t,WT.land,WT.land+0.07)),1),
+   swell:1+0.02*(land<0?0:land<0.07?easeOut(land/0.07):Math.exp(-(land-0.07)/0.13))*q,
+   arc:to(mix(WT.dim,1,seg(age(0.87),0,0.12)),1),
+   light:0.085*seg(r,0,0.4)*(1-easeInOut(seg(t,WT.rest,WT.rest+0.8)))*q,
+   edge:n<0||t>WT.hushed?null:{r,c:SEATCOL[WT.col[at4?3:W.C[n]]],w:(1-easeInOut(seg(t,nt,nt+0.38)))*q,k:(1-seg(t,WT.hush-0.05,WT.hushed))*q},
+   br:0, pre:land<0?easeInOut(seg(t,WT.hush,WT.hushed))*q:0, tk:(land<0?0:Math.exp(-land/0.22))*q,
+   lit:f=>q>0?age(f):9,
+   ring:f=>to(mix(WT.dim,1,seg(age(f),0,0.1)),1),
+   glow:(i,f)=>{ const a=age(f); return a<0?0:(0.42*bright(i)*seg(a,0,0.08)+0.5*Math.exp(-a/0.14)+(t>=chime(i)?0.3*Math.exp(-(t-chime(i))/0.08):0))*q; },
+   bright,
+   tick:i=>to(mix(WT.dim,1,seg(t,n3+i*0.0125,n3+i*0.0125+0.05)),1),
+   spark:i=>{ const a=t-n3-i*0.0125; return a<0?0:Math.exp(-a/0.28)*q; },
+   done:t>=(IN.left>=0?WT.tone+1:WT.rest+6*WT.chime+WT.ease)}; }
+ /* START OR END IT. clock() answers seconds, below nought while asleep. The
+    asleep pose is painted before this returns, so whatever covered the face
+    can go in the same task. intro(null) is the ordinary face from this frame;
+    intro(null,true) goes there in 0.2 seconds, for a face spoken to */
+ function introOver(){ if(!IN) return; IN=null; cqT0=-9e9; t0f=(prevNow!=null?prevNow:performance.now())-99000; sabStart=performance.now()+1500; lastCyc={}; wakeFlag=true; }
+ function intro(clock,o){
+  if(typeof clock==='function'){ if(still()) return false;
+   const kind=o&&o.kind||'full', left=o&&o.left>=0&&kind==='full'?o.left:-1;
+   IN={clock,kind,left,W:wakeSteps(kind),fired:false,last:0,out:null,seen:null};
+   if(running&&!canvas.hidden){ prevNow=null; paint(performance.now()); }
+   return true; }
+  if(IN){ if(o===true){ if(IN.out===null) IN.out=performance.now(); } else introOver(); }
   return true;
  }
+ /* CQ ANSWERS A FIRST TOUCH after a silent wake: one ripple out from the core,
+    and the rim brightens on the side that was pressed. x and y are the window's */
+ function touch(x,y){
+  if(still()||!running) return false;
+  const b=canvas.getBoundingClientRect(), dx=x-b.left-b.width/2, dy=y-b.top-b.height/2;
+  TOUCH={t0:performance.now(),a:x===undefined||Math.hypot(dx,dy)<2?null:Math.atan2(dy,dx)};
+  voiceWave({t0:TOUCH.t0,amp:0.9}); wake(); return true; }
  function partsFor(idx){ const s=CH.sabs[idx]; if(!s) return []; return s.parts.map(i=>byI[i]).filter(Boolean); }
  function beat(now,amp){ const sd=rnd()*TAU; pulses.push({t0:now,amp,crossed:-1,rim:false,seed:sd}); lastBeat=now; domSeed=sd; }
  const MOTES=[];
@@ -920,26 +955,17 @@
      freeze the rim part way through its fade, to pop in at the landing */
   const boot=RM||INT||REST?99:Math.max(0,(now-t0f)/1000);
   const w=W0,h=H0, cx=w/2, cy=h/2;
+  /* the landing swells the disc two percent, never past its own canvas; the
+     printed scale round it (RF1) holds its place */
+  const RF1=rfull(), wk=INT?wakeAt(it,now):null, Rf=wk?Math.min(RF1*wk.swell,Math.min(w,h)/2-0.5):RF1;
+  if(wk) IN.seen=wk;
   const U=Rf/430;
   const breath=RM?0:Math.sin(t*TAU/5.6);
-  /* THE INTRO'S ENVELOPES, each 1 outside the intro so the ordinary face is
-     untouched. lensE: the dark lens, its wash and its bezel arrive once the
-     stars are gathering, so the stars first float in open black. rimK: the
-     law ticks and field anchors, last. */
-  const lensE=INT?EOUT((it-IT.lens0)/(IT.lens1-IT.lens0)):1;
-  const rimK=INT?EOUT((it-IT.rim0)/(IT.rim1-IT.rim0)):1;
-  /* THE BREATH, VISIBLE. 0.6 percent of the radius is the house breath, felt
-     more than seen. From the first beat of life the intro breathes at 2.8
-     percent on a 2.8 second breath, inhale first, then hands back to the
-     house breath over the settle, so the face that lands in the Journal is
-     breathing exactly as it always does there */
-  let brA=0.006, br=breath;
-  if(INT&&it>IT.life){ const s=easeInOut((it-IT.settle)/(IT.end-IT.settle));
-   brA=mix(mix(0.006,0.028,easeOut((it-IT.life)/0.5)),0.006,s);
-   br=mix(Math.sin(TAU*(it-IT.life)/IT.breath),breath,s); }
-  const brG=INT&&it>IT.life?br*brA/0.028:0;
+  /* 0.6 percent of the radius is the house breath, felt more than seen. air is
+     how much of the room behind the rings is lit, brG the wake's one breath */
+  const air=wk?wk.air:1, brG=wk?wk.br:0;
   /* the structure, which never reaches the face edge */
-  const R=Rf*0.80*(1+brA*br);
+  const R=Rf*0.80*(1+0.006*breath+0.012*brG)*(wk?wk.lean:1);
   /* TEXT TIERS, the mockup's: a resolved seat's name is dropped below a face
      of 140, where an 11 pixel label would cover the rings it names, and the
      canvas title carries the meaning */
@@ -948,7 +974,8 @@
   ctx.setTransform(DPR,0,0,DPR,0,0); lx.setTransform(DPR,0,0,DPR,0,0);
 
   /* coherence, eased; the gate itself is hard at 92, and no reading is not a lock */
-  const cp=easeInOut((now-cqT0)/CQ_DUR); cqv=mix(cqFrom,cqTo,cp); dqv=mix(dqFrom,dqTo,cp);
+  /* a waking face never counts its score up */
+  const cp=INT?1:easeInOut((now-cqT0)/CQ_DUR); cqv=mix(cqFrom,cqTo,cp); dqv=mix(dqFrom,dqTo,cp);
   const isHi=CQ!=null&&cqv>=HI_GATE;
   /* CQDQ COLOUR, 21 November, his words on the real screenshot: "the color
      needs to match the CQDQ color with dominant chakra color influence."
@@ -984,17 +1011,8 @@
   }
   const coreKey=coreTint.join(',');
   if(coreKey!==coreGoldKey){ coreGoldKey=coreKey; COREH=sprite(toHex(coreTint),gauss); }
-  /* the intro locks the rings at IT.lock with no reading behind it: the
-     shape it shows is the instrument at rest, not a score, and the CQ arc
-     below still draws only the reading's own figure. Once the intro ends
-     the lock lets go over 1.6 seconds and not 0.45, so the face that has
-     just landed in the Journal settles into its real state rather than
-     dropping its lattice the moment it arrives */
-  const lockI=INT&&it>=IT.lock;
-  const hiTau=(!INT&&pn-inEndAt<3500)?1.6:0.45;
-  hiE+=((isHi||lockI?1:0)-hiE)*(1-Math.exp(-dt/hiTau)); if(RM) hiE=isHi?1:0;
-  /* the lock lands as one large beat; inside the intro that beat is the
-     beat of life, below, and not the moment the lattice starts */
+  hiE+=((isHi?1:0)-hiE)*(1-Math.exp(-dt/0.45)); if(RM) hiE=isHi?1:0;
+  /* the lock lands as one large beat; the wake has its own, below */
   if(isHi&&!wasHi&&!RM&&!INT){ beat(now,1.35); pPh=0; }
   wasHi=isHi;
   /* 0.4 at the amplified profile's 60, 0 at 100. No reading has no disorder
@@ -1036,15 +1054,15 @@
      ordinary: 5.4s with a little variability and a second, softer beat 260ms on.
      high coherence: about 4.2s, the rings locked in phase while the shared tempo drifts the way a
      healthy heart does, every beat a little different in strength, and the soft dub kept 300ms on. */
-  /* THE BEAT OF LIFE. Anticipation first: the centre draws in over the 280ms
-     before it, on the same curve the ordinary beat's own draw in uses, then
-     one beat at the lock's own 1.35, and the ordinary clock starts from
-     nought behind it so the next beat is a full period away. And at rest,
-     see engaged above: no beat fires at all until a story is actually
-     underway, which is the fix for "I haven't said anything... and the
-     animations are going haywire." */
-  if(INT&&!IN.fired&&it>=IT.life){ IN.fired=true; beat(now,1.35); pPh=0; }
-  if(!RM && boot>0.4 && !rest && (!INT||it>=IT.life)){
+  /* THE LANDING. One beat at the lock's own 1.35 on the score's own hit, and
+     the ordinary clock starts from nought behind it. And at rest, see engaged
+     above: no beat fires at all until a story is actually underway, which is
+     the fix for "I haven't said anything... and the animations are going
+     haywire." */
+  if(wk&&!IN.fired&&IN.kind!=='breath'&&IN.out===null&&it>=WT.land){ IN.fired=true; if(it<WT.land+0.4){ beat(now,1.35);
+   /* the push and nothing after it: no relay, no late run round the rim, so nothing moves under the rests */
+   const p=pulses[pulses.length-1]; p.rim=true; p.crossed=6; } pPh=0; }
+  if(!RM && boot>0.4 && !rest && !INT){
    const period=mix(5.4*(1+0.07*Math.sin(t*0.23)+0.04*Math.sin(t*0.61)),4.2*(1+0.045*Math.sin(t*0.19)+0.025*Math.sin(t*0.53+1.3)),hiE);
    curPeriod=period; pPh+=dt/period;
    if(pPh>=1){ pPh-=1; const amp=0.9+0.2*rnd(); beat(now,amp); pulses.push({t0:now+mix(260,300,hiE),amp:mix(0.42,0.22,hiE)*amp,crossed:-1,rim:false,dub:1,seed:rnd()*TAU}); }
@@ -1060,7 +1078,7 @@
   }
   /* anticipation: the centre draws in over the last 12 percent of the period, then releases */
   const sinceBeat=Math.max(0,(now-lastBeat)/1000);
-  const pre=RM?0:INT&&it<IT.life?easeInOut((it-(IT.life-0.28))/0.28):(pPh>0.88?easeInOut((pPh-0.88)/0.12):0);
+  const pre=RM?0:wk&&wk.pre>0?wk.pre:(pPh>0.88?easeInOut((pPh-0.88)/0.12):0);
   const beatE=RM?0:Math.exp(-sinceBeat/0.32);
 
   /* ring rotation: ordinary, the seats counter turn at their own rates; high coherence, they lock and turn as one */
@@ -1124,29 +1142,8 @@
    rr+=soft(a.sx);                       // the beat throws each address outward on its spring
    rr+=dispS(rr)*R*0.035;
    rr=Math.min(rr,R*0.985);
-   if(INT){ const s=STAR[a.i]; if(s) return gather(a,s,rr,ang); }
-   return {x:cx+Math.cos(ang)*rr,y:cy+Math.sin(ang)*rr,rr,ang,g:1};
+   return {x:cx+Math.cos(ang)*rr,y:cy+Math.sin(ang)*rr,rr,ang};
   }
-  /* THE GATHER. A star sits where the sky put it, drifting a little, until
-     its seat's turn; then it travels to its own place on its ring. The
-     radius lands on the house overshoot, cubic-bezier(.34,1.56,.64,1), and
-     the angle on the house ease out, cubic-bezier(.22,1,.36,1), over 660ms,
-     so the two arrive together and the path between is an arc, never a
-     line. The swirl is the arc's belly: 0.55 of a radian at the middle of
-     the trip, all one way, nought at both ends, so the whole sky turns as
-     it falls into order. Ahead of the gather every star eases 6 percent
-     outward: the inhale before the move. q.g is how far its trip has gone,
-     which the dots below read to hand their twinkle over to the face's. */
-  function gather(a,s,rr,ang){
-   const g0=IT.gather+a.ring*IT.beat+s.j, u=(it-g0)/IT.gDur, uc=clamp(u,0,1);
-   const gR=u<=0?0:u>=1?1:OVS(u), gA=EOUT(u);
-   const an=easeInOut((it-IT.antic)/(IT.gather-IT.antic))*(1-uc);
-   const sa=s.a+0.05*Math.sin(t*0.31+s.ph), sr=R*s.r*(1+0.06*an);
-   const d=((ang-sa)%TAU+TAU+PI)%TAU-PI;
-   const A2=sa+d*gA+0.55*Math.sin(PI*uc), R2=Math.max(0,mix(sr,rr,gR));
-   return {x:cx+Math.cos(A2)*R2,y:cy+Math.sin(A2)*R2,rr:R2,ang:A2,g:uc,an};
-  }
-
   /* ======== base: the face floats in the page ========
      the file filled the window #030304 and lit a faint halo outside the
      face. Neither is drawn: in this box the fill is the dark frame he ruled
@@ -1160,24 +1157,26 @@
    /* this gradient is already rebuilt fresh every frame regardless, so
       the computed bgCore/bgEdge above cost nothing extra here */
    fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT)); faceFill=fg;
-   ctx.globalAlpha=lensE; ctx.fillStyle=fg; ctx.fillRect(cx-Rf,cy-Rf,Rf*2,Rf*2); ctx.globalAlpha=1; }
+   ctx.fillStyle=fg; ctx.fillRect(cx-Rf,cy-Rf,Rf*2,Rf*2); }
   /* the person's room, under everything else (see THE PERSON'S ROOM IN THE LENS) */
-  { const fog=fogLayer(); if(fog&&AIRON) farLay(fog,faceFill,cx,cy,R,Rf,U,t,lensE); }
+  { const fog=fogLayer(); if(fog&&AIRON) farLay(fog,faceFill,cx,cy,R,Rf,U,t,air); }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){
    const a=k*0.9+t*0.034*(k%2?1:-1), rr=Rf*(0.22+0.15*Math.sin(t*0.07+k));
    const nx=cx+Math.cos(a)*rr, ny=cy+Math.sin(a*1.3)*rr*0.8;
    const lift=litSeats.has(k)?0.05*traceAlpha:0;
-   blit(ctx,NEB[k],nx,ny,Rf*(1.3+0.15*Math.sin(t*0.07+k*2)),(0.085+lift+0.035*speakLvl)*(1-0.15*hiE)*(0.75+0.25*Math.sin(t*0.3+k))*(1+0.25*beatE)*clamp(boot/1.2,0,1)*lensE*(1+0.3*brG));
+   blit(ctx,NEB[k],nx,ny,Rf*(1.3+0.15*Math.sin(t*0.07+k*2)),(0.085+lift+0.035*speakLvl)*(1-0.15*hiE)*(0.75+0.25*Math.sin(t*0.3+k))*(1+0.25*beatE)*clamp(boot/1.2,0,1)*air*(1+0.9*brG));
   }
   /* THE CENTRE GLOW'S PEAK CUT WITH THE BLOOM, 13 December (see the bloom
      note below). The resting 0.05 holds, so the orb at rest is unchanged;
      every term that drove it brighter mid-voice drops about a third, so the
      core and the bloom no longer stack into a white point. */
-  blit(ctx,COREH,cx,cy,R*(2.4+0.4*hiE)*(1+0.04*brG),(0.05+0.035*speakLvl+0.035*wordE+0.045*hiE+0.04*beatE+0.02*brG)*lensE);
+  blit(ctx,COREH,cx,cy,R*(2.4+0.4*hiE)*(1+0.04*brG),(0.05+0.035*speakLvl+0.035*wordE+0.045*hiE+0.04*beatE+0.05*brG)*air);
+  /* the light as it opens: one flat disc on a hard edge, gone as the rings rest */
+  if(wk&&wk.light>0.001){ ctx.globalAlpha=1; ctx.fillStyle=`rgba(120,140,190,${wk.light})`; ctx.beginPath(); ctx.arc(cx,cy,Math.min(1,lightR(it,IN.W))*Rf,0,TAU); ctx.fill(); }
   /* spherical depth: the face darkens toward its rim, like a lens */
   ctx.globalCompositeOperation='source-over';
-  { const vg=ctx.createRadialGradient(cx,cy,Rf*0.55,cx,cy,Rf); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,'+(0.42*lensE)+')');
+  { const vg=ctx.createRadialGradient(cx,cy,Rf*0.55,cx,cy,Rf); vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.42)');
    ctx.fillStyle=vg; ctx.fillRect(cx-Rf,cy-Rf,Rf*2,Rf*2); }
   ctx.restore();
 
@@ -1189,20 +1188,15 @@
    const ba=clamp((boot-i*0.09)/0.5,0,1);
    const base=R*((i+1.6)/8)*(1+wobK*Math.sin(t*1.05-i*0.85));
    ringBase.push(base); if(ba<=0) continue;
-   /* in the intro each ring draws itself closed from twelve o'clock,
-      clockwise, 300ms after its first stars leave and over 550ms, so the
-      ring is finished as its last star lands on it; a spark rides the head */
-   const sw=INT?easeInOut((it-(IT.gather+i*IT.beat+0.30))/0.55):1; if(sw<=0) continue;
    const wave=RM?0:0.5+0.5*Math.sin(t*1.05-i*0.85);
    const pb=pulseAt(base);
    const r0=base+dispS(base)*R*0.035, rs=soft(ringS[i]);
-   const path=new Path2D(), qn=sw>=1?128:Math.max(1,Math.ceil(128*sw)); let hx=cx,hy=cy;
-   for(let q=0;q<=qn;q++){ const th=Math.min(q/128,sw)*TAU-PI/2; const rr=Math.min(r0+memb(i,th,base)+rs*dirMul(th),R*0.99); const x=cx+Math.cos(th)*rr, y=cy+Math.sin(th)*rr; q?path.lineTo(x,y):path.moveTo(x,y); hx=x; hy=y; }
-   if(sw>=1) path.closePath();
-   else{ blit(lx,HALO[i],hx,hy,22*Math.max(U,0.4),0.55*(1-sw*0.5)); blit(lx,HOT,hx,hy,7*Math.max(U,0.4),0.8*(1-sw*0.6)); }
+   const path=new Path2D(), wd=wk?wk.ring(base/Rf):1, wg=wk?wk.glow(i,base/Rf):0;
+   for(let q=0;q<=128;q++){ const th=q/128*TAU-PI/2; const rr=Math.min(r0+memb(i,th,base)+rs*dirMul(th),R*0.99); const x=cx+Math.cos(th)*rr, y=cy+Math.sin(th)*rr; q?path.lineTo(x,y):path.moveTo(x,y); }
+   path.closePath();
    const col=mixc(rgb(SEATCOL[i]),[236,214,168],0.5*hiE);
-   ctx.globalAlpha=1; ctx.lineWidth=1; ctx.strokeStyle=`rgba(${col.join(',')},${(0.12+0.07*wave+0.06*speakLvl+0.14*hiE+0.3*pb+0.24*actE*attR[i])*ba})`; ctx.stroke(path);
-   const glow=(litSeats.has(i)?0.32*traceAlpha:0)+0.4*pb+0.12*hiE+0.3*actE*attR[i]+(RM?0:Math.min(0.25,Math.abs(ringV[i])/(R*0.25)));
+   ctx.globalAlpha=1; ctx.lineWidth=1; ctx.strokeStyle=`rgba(${col.join(',')},${(0.12+0.07*wave+0.06*speakLvl+0.14*hiE+0.3*pb+0.24*actE*attR[i])*ba*wd+0.4*wg})`; ctx.stroke(path);
+   const glow=(litSeats.has(i)?0.32*traceAlpha:0)+0.4*pb+0.12*hiE+0.3*actE*attR[i]+(RM?0:Math.min(0.25,Math.abs(ringV[i])/(R*0.25)))+wg;
    if(glow>0.01){ lx.globalAlpha=1; lx.strokeStyle=`rgba(${col.join(',')},${Math.min(1,glow*ba)})`; lx.lineWidth=1.4; lx.stroke(path); }
   }
 
@@ -1228,7 +1222,8 @@
   }
 
   /* ---- rim: 21 law ticks, clockwise in answer.order() (gap c, above: no story names one law) ---- */
-  const ta=clamp((boot-0.5)/0.6,0,1)*rimK;
+  const ta=clamp((boot-0.5)/0.6,0,1);
+  const toA=TOUCH?(pn-TOUCH.t0)/1000:9; if(toA>1.4) TOUCH=null;
   const anTicks=AN.law.size?anOrder():null;
   /* A RED LIGHT, 26 December: a law they put low stands red in its own place
      on the rim (lightsShown, ui/questui.js). Still, the same length as every
@@ -1243,33 +1238,36 @@
    const dI=Math.min(i,21-i); let rw=0;
    for(const q of rimWaves){ const ag=(now-q.t0)/1000-dI*0.045; if(ag>0) rw=Math.max(rw,q.amp*(ag<0.05?ag/0.05:Math.exp(-(ag-0.05)/0.42))); }
    const twk=RM?0:0.08*Math.sin(t*(0.7+0.05*i)+i*2.1);
-   const e=clamp(Math.max(scan*(0.55*(1-hiE)+0.25*hiE),hiE*(0.55+0.45*rw),0.6*rw)+twk*(0.4+0.6*hiE),0,1)*rimK;
+   /* the wake lights the marks one after another from the top, and a first touch the side it came from */
+   const tk=ta*(wk?wk.tick(i):1), sp=wk&&wk.spark?wk.spark(i):0;
+   const tch=toA<1.4?0.95*clamp((toA-0.12)/0.16,0,1)*Math.exp(-Math.max(0,toA-0.28)/0.34)*(TOUCH.a===null?0.7:Math.pow(Math.max(0,Math.cos(ang-TOUCH.a)),2)):0;
+   const e=clamp(Math.max((scan*(0.55*(1-hiE)+0.25*hiE)+twk*(0.4+0.6*hiE))*(wk?tk:1),hiE*(0.55+0.45*rw),0.6*rw,sp,tch),0,1);
    const r0=R*(major?0.99:1.005)-e*R*0.012, r1=R*1.045+e*R*0.008;
    const c0=Math.cos(ang), s0=Math.sin(ang);
    ctx.globalAlpha=1; ctx.beginPath(); ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1);
-   ctx.strokeStyle=`rgba(216,213,204,${(major?0.42:0.2)*ta})`; ctx.lineWidth=major?1.3:0.8; ctx.stroke();
-   if(redNames.length&&redNames.indexOf(redOrder[i])>=0){ ctx.beginPath(); ctx.moveTo(cx+c0*R*0.985,cy+s0*R*0.985); ctx.lineTo(cx+c0*R*1.045,cy+s0*R*1.045); ctx.strokeStyle=`rgba(${RED_INK},${0.95*ta})`; ctx.lineWidth=Math.max(2,2.6*U); ctx.stroke(); }
+   ctx.strokeStyle=`rgba(216,213,204,${(major?0.42:0.2)*tk})`; ctx.lineWidth=major?1.3:0.8; ctx.stroke();
+   if(redNames.length&&redNames.indexOf(redOrder[i])>=0){ ctx.beginPath(); ctx.moveTo(cx+c0*R*0.985,cy+s0*R*0.985); ctx.lineTo(cx+c0*R*1.045,cy+s0*R*1.045); ctx.strokeStyle=`rgba(${RED_INK},${0.95*tk})`; ctx.lineWidth=Math.max(2,2.6*U); ctx.stroke(); }
    if(e>0.02){ lx.globalAlpha=1; lx.beginPath(); lx.moveTo(cx+c0*r0,cy+s0*r0); lx.lineTo(cx+c0*r1,cy+s0*r1); lx.strokeStyle=`rgba(255,226,170,${e*0.9})`; lx.lineWidth=2; lx.stroke(); blit(lx,HOT,cx+c0*r1,cy+s0*r1,(14*e+5)*Math.max(U,0.4),e*0.6); }
    if(anTicks) anMark(anTicks[i],cx,cy,c0,s0,R,U,t,pn);
   }
   /* the four field anchors, two above the body and two below */
+  const tb=ta*(wk?wk.tick(0):1);
   [-6,6].forEach(off=>{[0,180].forEach(bs=>{
    const ang=(bs+off)*PI/180-PI/2; const pulseA=RM?0.5:0.5+0.2*Math.sin(t*0.8+bs)+0.3*rimE;
    const r0=R*1.13, r1=R*1.17, c0=Math.cos(ang), s0=Math.sin(ang);
-   ctx.globalAlpha=1; ctx.beginPath(); ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1); ctx.strokeStyle=`rgba(216,213,204,${Math.min(1,pulseA)*ta})`; ctx.lineWidth=1.4; ctx.stroke();
-   blit(lx,HOT,cx+c0*r1,cy+s0*r1,9*Math.max(U,0.4),0.25*ta*pulseA);
+   ctx.globalAlpha=1; ctx.beginPath(); ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1); ctx.strokeStyle=`rgba(216,213,204,${Math.min(1,pulseA)*tb})`; ctx.lineWidth=1.4; ctx.stroke();
+   blit(lx,HOT,cx+c0*r1,cy+s0*r1,9*Math.max(U,0.4),0.25*tb*pulseA);
   });});
 
   /* ---- gold CQ arc, at the reading's own figure. None while unread. ---- */
-  /* in the intro a reading's own arc sweeps in with the beat of life, so a
-     returning person sees their real figure arrive; no reading, no arc */
-  const cqFrac=CQ==null?0:cqv/100*easeOut((boot-0.8)/1.2)*(INT?EOUT((it-IT.life)/1.2):1);
+  /* asleep the arc is at its true length and only dim (aw): it never counts up */
+  const cqFrac=CQ==null?0:cqv/100*easeOut((boot-0.8)/1.2), aw=wk?wk.arc:1;
   if(cqFrac>0.001){
    const Rc=R*1.09, a0=-PI/2, a1=a0+cqFrac*TAU;
-   [[6,0.12+0.1*hiE],[3,0.35],[1.5,0.95]].forEach(([lw,al])=>{ lx.globalAlpha=1; lx.beginPath(); lx.arc(cx,cy,Rc,a0,a1); lx.strokeStyle=`rgba(214,178,112,${Math.min(1,al*(0.85+0.15*breath+0.25*speakLvl+0.4*rimE*hiE))})`; lx.lineWidth=lw*Math.max(U,0.4); lx.lineCap='round'; lx.stroke(); });
+   [[6,0.12+0.1*hiE],[3,0.35],[1.5,0.95]].forEach(([lw,al])=>{ lx.globalAlpha=1; lx.beginPath(); lx.arc(cx,cy,Rc,a0,a1); lx.strokeStyle=`rgba(214,178,112,${aw*Math.min(1,al*(0.85+0.15*breath+0.25*speakLvl+0.4*rimE*hiE))})`; lx.lineWidth=lw*Math.max(U,0.4); lx.lineCap='round'; lx.stroke(); });
    lx.lineCap='butt';
    const hx=cx+Math.cos(a1)*Rc, hy=cy+Math.sin(a1)*Rc;
-   const gl=0.55+0.25*(RM?0:Math.sin(t*1.6));
+   const gl=(0.55+0.25*(RM?0:Math.sin(t*1.6)))*aw;
    blit(lx,GOLDH,hx,hy,34*U,gl); blit(lx,HOT,hx,hy,Math.max(4,9*U),gl);
    lx.globalAlpha=0.22*gl; lx.drawImage(STREAK,hx-50*U,hy-2.5*U,100*U,5*U);
   }
@@ -1352,25 +1350,18 @@
    let ca=(0.32+0.1*breath*(RM?0:1))*(1-0.35*pre)+0.55*beatE+0.25*hiE+0.1*brG+0.22*actE*attC;
    /* the breath leaves from the centre: it swells first, the rings follow */
    cs*=1+0.14*actE*attC;
-   /* THE FIRST THING IN THE DARK. One point swells on the ease in from 0.55
-      to 0.98, then coils, drawing in by 30 percent over the 120ms before the
-      first star, and releases as it lights: a flash that falls away on a
-      180ms decay. It is the backswing for the whole sky. Once the lens is in
-      it hands over to the ordinary centre. */
-   if(INT){ let cA=0, cS=1;
-    if(it<IT.core) cA=0;
-    else if(it<IT.coil) cA=0.65*EIN((it-IT.core)/(IT.coil-IT.core));
-    else if(it<IT.ign){ cA=0.65; cS=1-0.3*easeInOut((it-IT.coil)/(IT.ign-IT.coil)); }
-    else { const x=it-IT.ign; cA=0.5+0.9*Math.exp(-x/0.18); cS=1+0.5*Math.exp(-x/0.12); }
-    ca=mix(cA,ca,lensE); cs*=mix(cS,1,lensE); }
+   /* THE FIRST THING IN THE DARK, the wake's: the flower folded to one warm
+      point, which swells, then coils, drawing in by a third, and opens on the
+      first note with a flash that falls away. */
+   if(wk){ cs*=wk.core*(1+0.35*wk.flash); ca=Math.max(ca*mix(0.4,1,clamp(wk.flower,0,1)),wk.point||0)+0.6*wk.flash; }
    blit(lx,WARM,cx,cy,cs*2.6,ca*0.55);
    blit(lx,HOT,cx,cy,cs*0.3,Math.min(1,ca*0.8+0.5*hrel));
    /* THE CENTRE AS THE SEVEN SEATS IN ONE, the approved CQ comp's core (rule 284): a seed of life, seven
       circles of the seats' own seven colours (SEATCOL, the colours on every ring here) set round the
       centre, each as far from it as it is wide, turning once in 52 seconds and breathing with the face,
       and the one ring at twice that radius that holds them. Fixed geometry, no figure in it: the reading
-      is the arc and the rings, not this. Held back by lensE so the intro brings it in with the lens. */
-   { const pr=cs*0.95*(1+0.06*breath), rot=(RM?0:VX.rot), ke=lensE; COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
+      is the arc and the rings, not this. Asleep it is folded to nothing, and the first note opens it. */
+   { const fo=wk?Math.max(0,wk.flower):1, pr=cs*0.95*(1+0.06*breath)*fo, rot=(RM?0:VX.rot)-(1-fo)*0.6, ke=Math.min(1,fo); COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
      for(let k=0;k<7;k++){ const a=rot+k*TAU/7, px=cx+Math.cos(a)*pr, py=cy+Math.sin(a)*pr, q=rgb(SEATCOL[k]);
        lx.globalAlpha=1; lx.beginPath(); lx.arc(px,py,pr,0,TAU); lx.strokeStyle=`rgba(${q[0]},${q[1]},${q[2]},${(0.42+0.2*breath+0.3*hrel)*ke})`; lx.stroke();
        blit(lx,HOT,cx+Math.cos(a)*pr*2,cy+Math.sin(a)*pr*2,cs*0.16,(0.5+0.3*breath)*ke); }
@@ -1384,26 +1375,17 @@
   }
 
   /* ---- the addresses ---- */
-  if(!RM && boot>2.2 && (!INT||it>IT.life) && GW.tot>0 && rnd()<1-Math.exp(-0.35*dt)){ const u=rnd()*GW.tot; let k=0; while(k<GW.length-1&&GW[k]<u) k++; const g=addrs[k]; if(g&&(!flares[g.i]||pn-flares[g.i].t0>900)) flares[g.i]={t0:pn,s:0.3}; }
+  if(!RM && boot>2.2 && !INT && GW.tot>0 && rnd()<1-Math.exp(-0.35*dt)){ const u=rnd()*GW.tot; let k=0; while(k<GW.length-1&&GW[k]<u) k++; const g=addrs[k]; if(g&&(!flares[g.i]||pn-flares[g.i].t0>900)) flares[g.i]={t0:pn,s:0.3}; }
   const inv=new Set(); for(const k in resFx) resFx[k].addrs.forEach(i=>inv.add(i)); for(const k in RD.seats) RD.seats[k].addrs.forEach(i=>inv.add(i));
   const anyRead=readE>0.01||Object.keys(resFx).length>0;
   const span=SQ.hi-SQ.lo;
   addrs.forEach(a=>{
    const p=P[a.i]; const ba=clamp((boot-0.2-a.ring*0.09)/0.45,0,1); if(ba<=0) return;
-   /* A STAR LIGHTING. 140ms of speck first, a fifth of its light, the
-      anticipation; then up to full in 50ms with a white hot flash that falls
-      on a 160ms decay, a four point glint riding the flash, and a white core
-      that cools into the seat's colour over half a second. Its twinkle is
-      two of its own sines multiplied, so its light swings by up to 45
-      percent and no two stars are in step; the twinkle hands over to the
-      face's quieter shimmer as the star lands on its ring (p.g). */
-   let sA=1, sF=0, sC=0, sR0=0, sg=1;
-   if(INT){ const s=STAR[a.i]; if(s){ const ig=it-s.t; if(ig<-0.14) return;
-    sg=p.g!=null?p.g:1;
-    const tw=1+mix(0.45,0.12,sg)*Math.sin(t*(2.3+2.1*a.tw)+a.pt)*Math.sin(t*(1.1+0.7*a.tw)+a.i*1.3);
-    sA=(ig<0?0.2*easeInOut((ig+0.14)/0.14):clamp(ig/0.05,0,1))*tw*(1-0.18*(p.an||0));
-    sF=ig>=0?Math.exp(-ig/0.16):0; sC=ig>=0?Math.exp(-ig/0.5):0;
-    sR0=(0.9+1.8*s.m)*Math.max(U,0.5)*1.5; } }
+   /* A STAR AS THE LIGHT PASSES IT: a quarter of its light until then, a white
+      flash with a small glint, and it cools to its seat's colour */
+   let sA=1, sF=0, sC=0;
+   if(wk){ const f=a.rf*0.8, ig=wk.lit(f), q=1-wk.k; sA=wk.ring(f);
+    if(ig>=0&&ig<9){ sF=0.8*Math.exp(-ig/0.14)*q; sC=(Math.exp(-ig/0.5)+(wk.bright?0.3*wk.bright(a.ring):0))*q; } sC+=0.3*wk.br; }
    const isLit=lit.includes(a);
    let dim=lit.length?(isLit?1:1-0.35*traceAlpha):1;
    /* the rest stay readable while a pattern runs */
@@ -1427,15 +1409,12 @@
    let sR=1, sT=1; const sq0=squash[a.i];
    if(sq0!==undefined){ const ps=(pn-sq0)/180; if(ps>=1||RM) delete squash[a.i]; else if(ps>=0){ const k=OVS(ps); sR=mix(0.7,1,k); sT=mix(1.5,1,k); } }
    /* the dot floor, the mockup's: 108 dots that cannot be seen are not 108 */
-   /* a star is drawn at its own magnitude and shrinks to the address's
-      real size as it lands, so the sky is bright and the placed face is
-      true to the reading */
-   const rr=INT?Math.max(0.6,mix(sR0,baseR,sg)*sc*(1+1.1*sF)):Math.max(0.6,baseR*sc*ba);
+   const rr=Math.max(0.6,baseR*sc*ba)*(1+0.9*sF);
    a.br=rr;
    const A=dim*ba*sA;
    const col=a.ring;
    const haloA=(0.28+0.22*charge)*lum*A*(isLit?1.2:1)+0.25*wv*A+0.3*pb*A+0.35*sF*A+(0.4*ab+0.1*actE+0.3*an)*A, hotA=(0.25+0.5*charge*lum+(isLit?0.25*traceAlpha:0)+0.8*fE+0.45*pb+0.15*hiE+1.4*sF+0.6*sC+0.6*ab+0.12*actE+1.2*wordK+0.35*an)*A;
-   if(sF>0.04){ const gl=(5+26*sF)*Math.max(U,0.4)*(0.6+0.8*(STAR[a.i]?STAR[a.i].m:0)); lx.globalAlpha=1; lx.lineWidth=1;
+   if(sF>0.04){ const gl=(3+11*sF)*Math.max(U,0.4); lx.globalAlpha=1; lx.lineWidth=1;
     lx.strokeStyle=`rgba(255,246,230,${Math.min(1,0.9*sF*A)})`;
     lx.beginPath(); lx.moveTo(p.x-gl,p.y); lx.lineTo(p.x+gl,p.y); lx.moveTo(p.x,p.y-gl); lx.lineTo(p.x,p.y+gl); lx.stroke(); }
    if(sR!==1||sT!==1){
@@ -1538,7 +1517,7 @@
     if(m.rf>1.1){ m.rf=0.2; m.r0=0.2; }
     const lf=m.age/m.life, env=Math.sin(PI*lf);
     const ring=clamp(Math.floor(m.rf*7),0,6);
-    blit(lx,CORE[ring],cx+Math.cos(m.a)*m.rf*R+m.ox,cy+Math.sin(m.a)*m.rf*R+m.oy,m.s*4*U*(1+0.6*Math.min(1,pk)),(0.28+0.3*speakLvl+0.35*Math.min(1,pk))*env*clamp(boot/1.5,0,1)*lensE);
+    blit(lx,CORE[ring],cx+Math.cos(m.a)*m.rf*R+m.ox,cy+Math.sin(m.a)*m.rf*R+m.oy,m.s*4*U*(1+0.6*Math.min(1,pk)),(0.28+0.3*speakLvl+0.35*Math.min(1,pk))*env*clamp(boot/1.5,0,1)*air);
    }
   }
 
@@ -1553,12 +1532,18 @@
    if(age<1.4&&!RM){ const rr=Math.max(0,easeOut(age/1.4)*R*0.9); lx.globalAlpha=1; lx.beginPath(); lx.arc(clickP.x,clickP.y,rr,0,TAU); lx.strokeStyle=`rgba(255,240,215,${0.5*(1-age/1.4)})`; lx.lineWidth=1.5; lx.stroke(); } else clickP=null; }
   lx.globalAlpha=1;
 
+  /* the wake's moving edge: thick on the note, thinning, in the note's own colour. Its glow goes under the
+     bloom, faint; the line itself is laid after it, solid, so the colour is the seat's and not a white of it */
+  const edge=wk&&wk.edge&&wk.edge.k>0?(lw=>({lw,r:Math.min(wk.edge.r*Rf,Rf-1-lw/2),c:wk.edge.c}))(Math.max(2,(1.6+8*wk.edge.w)*U)*wk.edge.k):null;
+  const edgeLine=(c,al)=>{ if(!edge||!(edge.r>0)) return; c.globalAlpha=al; c.beginPath(); c.arc(cx,cy,edge.r,0,TAU); c.strokeStyle=edge.c; c.lineWidth=edge.lw; c.stroke(); c.globalAlpha=1; };
+  edgeLine(lx,0.25);
+
   /* structure is held inside the face: mask the emissive layer to the circle */
   lx.setTransform(1,0,0,1,0,0); lx.globalCompositeOperation='destination-in'; lx.beginPath(); lx.arc(cx*DPR,cy*DPR,(Rf-1)*DPR,0,TAU); lx.fillStyle='#000'; lx.fill();
   lx.globalCompositeOperation='source-over';
 
   /* ======== composite, then bloom; only the bloom may bleed past the edge ======== */
-  domeLay(cx,cy,breath,lensE);
+  domeLay(cx,cy,breath,air*(wk?clamp(wk.flower,0,1)*(1+0.8*wk.flash+0.8*brG):1));
   ctx.globalAlpha=1; ctx.globalCompositeOperation='lighter';
   ctx.drawImage(L,0,0,w,h);
   B[0].x.globalCompositeOperation='copy'; B[0].x.drawImage(L,0,0,B[0].c.width,B[0].c.height);
@@ -1580,6 +1565,8 @@
   ctx.globalAlpha=Math.min(1,0.34*bl); ctx.drawImage(B[0].c,0,0,w,h);
   ctx.globalAlpha=Math.min(1,0.45*bl); ctx.drawImage(B[1].c,0,0,w,h);
   ctx.globalAlpha=Math.min(1,0.56*bl); ctx.drawImage(B[2].c,0,0,w,h);
+
+  ctx.globalCompositeOperation='source-over'; edgeLine(ctx,1); ctx.globalCompositeOperation='lighter';
 
   /* ---- resolved labels: drawn crisp, after the bloom, and kept inside the face ----
      The file placed each label off its point and pulled it in to the face's
@@ -1614,17 +1601,17 @@
   ctx.globalCompositeOperation='destination-in'; ctx.globalAlpha=1; ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(cx,cy,Rf,0,TAU); ctx.fill();
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.beginPath(); ctx.arc(cx,cy,Rf-0.75,0,TAU); ctx.lineWidth=1;
-  ctx.strokeStyle=`rgba(${mixc([216,213,204],[236,206,148],hiE).join(',')},${(0.22+0.1*hiE+0.3*rimE+0.2*actE*attR[6])*lensE})`; ctx.stroke();
+  ctx.strokeStyle=`rgba(${mixc([216,213,204],[236,206,148],hiE).join(',')},${(0.22+0.1*hiE+0.3*rimE+0.2*actE*attR[6])})`; ctx.stroke();
   /* THE INSTRUMENT RIM (see RIM_R1): two hairlines and 100 ticks outside the disc, in the page's ink,
      drawn straight on the canvas at its own device pixels, so it is as sharp as the face. */
-  if(RIMON){ const ik=rimInk(), kk=Math.min(1.25,Rf/276), e1=Rf*RIM_R1, e2=Rf*RIM_R2, ca1=ta*lensE;
+  if(RIMON){ const ik=rimInk(), kk=Math.min(1.25,RF1/276), e1=RF1*RIM_R1, e2=RF1*RIM_R2, tkv=Math.max(VX.tick,wk?wk.tk:0);
    ctx.lineCap='butt';
-   ctx.beginPath(); ctx.arc(cx,cy,e1,0,TAU); ctx.strokeStyle=`rgba(${ik},${(0.27+0.2*VX.tick)*ca1})`; ctx.lineWidth=Math.max(0.75,0.8*kk); ctx.stroke();
-   ctx.beginPath(); ctx.arc(cx,cy,e2,0,TAU); ctx.strokeStyle=`rgba(${ik},${0.16*ca1})`; ctx.lineWidth=Math.max(0.7,0.7*kk); ctx.stroke();
+   ctx.beginPath(); ctx.arc(cx,cy,e1,0,TAU); ctx.strokeStyle=`rgba(${ik},${(0.27+0.2*tkv)*ta})`; ctx.lineWidth=Math.max(0.75,0.8*kk); ctx.stroke();
+   ctx.beginPath(); ctx.arc(cx,cy,e2,0,TAU); ctx.strokeStyle=`rgba(${ik},${0.16*ta})`; ctx.lineWidth=Math.max(0.7,0.7*kk); ctx.stroke();
    for(let pass=0;pass<2;pass++){ ctx.beginPath();
-    for(let i=0;i<RIM_N;i++){ const lg=i%10===0; if((pass===1)!==lg) continue; const an=-PI/2+i*TAU/RIM_N, c0=Math.cos(an), s0=Math.sin(an), r0=Rf*RIM_T0, r1=Rf*(lg?RIM_T2:RIM_T1);
+    for(let i=0;i<RIM_N;i++){ const lg=i%10===0; if((pass===1)!==lg) continue; const an=-PI/2+i*TAU/RIM_N, c0=Math.cos(an), s0=Math.sin(an), r0=RF1*RIM_T0, r1=RF1*(lg?RIM_T2:RIM_T1);
      ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1); }
-    ctx.strokeStyle=`rgba(${ik},${(pass?0.59+0.41*VX.tick:0.27+0.4*VX.tick)*ca1})`; ctx.lineWidth=pass?Math.max(1,1.07*kk):Math.max(0.75,0.67*kk); ctx.stroke(); } }
+    ctx.strokeStyle=`rgba(${ik},${(pass?0.59+0.41*tkv:0.27+0.4*tkv)*ta})`; ctx.lineWidth=pass?Math.max(1,1.07*kk):Math.max(0.75,0.67*kk); ctx.stroke(); } }
   /* the beat's light used to leave the face here, a pale ring past the disc's edge at a high CQ. Out, 22
      December, his words: "I don't want it to bleed outside of the ring. We already have that. That wasn't good." */
   ctx.globalCompositeOperation='source-over';
@@ -1641,14 +1628,16 @@
   ctx.globalAlpha=1;
 
   const schedBusy=INT||engaged||boot<2.6||actE>0.01||anyRead||(now-cqT0)<CQ_DUR
-    ||pulses.length||sparks.length||rawFx.length||rimWaves.length||clickP||anBusy(pn);
+    ||pulses.length||sparks.length||rawFx.length||rimWaves.length||clickP||TOUCH||anBusy(pn);
   /* 21 December: busy meant every frame (60 a second) even while the face
      only waits for a reply to be made, which is when the page is also doing
      the parse, the request and the decode. Held to about 20 until a voice is
      heard or a hand is on it; nothing at rest changes. Hearing them runs at 30:
      nothing else is being made while they talk. A turn just taken is the busiest
      moment there is, so it keeps the 20. */
-  nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP)?(VX.m==='hear'?33:50):0):(RM?167:45);
+  nextDelay=schedBusy?((!speaking&&!INT&&boot>=2.6&&!clickP&&!TOUCH)?(VX.m==='hear'?33:50):0):(RM?167:45);
+  /* the wake is over, by its clock or by a quick finish: the next frame is the ordinary face */
+  if(wk&&(wk.done||wk.k>=1)) introOver();
  }
 
  /* ============================================================
@@ -2002,7 +1991,7 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
   const live=running&&!canvas.hidden;
   if(on){ REST=true; STALE=true; if(live) paint(performance.now()); }
   else{ REST=false; wakeFlag=true; prevNow=null; if(live) paint(performance.now()); } }
- window.SrcFace={red:()=>redNames.slice(),answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,refit,listen,think,frameProfile,rest,
+ window.SrcFace={red:()=>redNames.slice(),answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,touch,refit,listen,think,frameProfile,rest,
   key:()=>KEY,
   /* what the gates read for the instrument rim: where it is, off the face's own radius */
   inkRead:()=>rimInkRead(),
@@ -2024,5 +2013,7 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
    reading:RD.on, held:Object.keys(RD.seats).length, lent:!!lent, host:canvas.parentNode?canvas.parentNode.id||canvas.parentNode.className||'':'',
    voiceWord:VO?VO.idx:-1,voiceWaves:waves.length,
    /* the intro's clock on the last frame, null when none is running */
-   intro:IN?IN.last:null})};
+   intro:IN?IN.last:null,
+   wake:IN&&IN.seen?{kind:IN.kind,left:IN.left,t:IN.last,k:IN.seen.k,r:IN.kind==='breath'?1:lightR(IN.last,IN.W),flower:IN.seen.flower,fired:IN.fired,
+    rings:[0,1,2,3,4,5,6].map(i=>IN.seen.ring(0.1*(i+1.6))),bright:[0,1,2,3,4,5,6].map(i=>IN.seen.bright?IN.seen.bright(i):0)}:null})};
 })();

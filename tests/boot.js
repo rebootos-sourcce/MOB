@@ -241,6 +241,11 @@ let BASE='';
      skips; the sheet no longer lifts on a CSS clock, so it cannot lift over an
      empty frame, and its only clock of its own is the 20s one for a page where
      no script of the instrument ever runs.
+
+     CHANGED 28 December, owner ruling: a returning visit has no film to skip
+     (tests/introwake.js). Its sheet is the page's own paper, still up until
+     the instrument is ready and still holding presses off the frame under it;
+     a held press is carried out on the page itself, checked there.
      ============================================================ */
   console.log('\n=== a press is never lost to the boot sheet ===');
   {const b=await chromium.launch({executablePath:CHROME});
@@ -251,13 +256,13 @@ let BASE='';
       try{await sheetUp(p);
        const pre=await p.evaluate(()=>({guard:typeof window.__bootOk==='function',started:typeof TABDEF!=='undefined',
          ok:document.documentElement.getAttribute('data-boot'),mode:document.getElementById('boot').getAttribute('data-mode')}));
-       ok(pre.guard&&!pre.started&&pre.ok!=='ok'&&pre.mode===(returning?'tune':'film'),
+       ok(pre.guard&&!pre.started&&pre.ok!=='ok'&&pre.mode===(returning?'wake':'film'),
         label+': the sheet is up, the guard is listening, and nothing of the instrument has run: '+JSON.stringify(pre));
        await p.mouse.click(800,500,{delay:60});
        await booted(p);
        await sleep(700);
        const r=await intro(p);
-       if(returning)ok(!r.sheet&&r.why==='skip',label+': a press made before the start up had run is kept and acted on as the skip, not lost: '+JSON.stringify(r));
+       if(returning)ok(!r.sheet&&r.state==='door',label+': there is nothing left to skip: the sheet is gone and CQ waits behind the card: '+JSON.stringify(r));
        else ok(r.sheet&&r.state==='film',label+': a press made before the start up had run is kept and starts the film, not lost: '+JSON.stringify(r));
        ok(r.door===true&&!r.msg,label+': and that press did not also press the app: the door is standing and the card is blank');}
       finally{await ctx.close();}});}
@@ -281,7 +286,7 @@ let BASE='';
       await booted(p);
       try{await p.waitForFunction(()=>!document.getElementById('boot'),null,{timeout:8000});}catch(e){}
       const r=await intro(p);
-      ok(!r.sheet&&r.why==='skip','and the held press is acted on once the instrument can take it: '+JSON.stringify(r));}
+      ok(!r.sheet&&r.state==='door'&&r.door===true&&!r.msg,'and once the instrument is here the card stands, blank, with nothing over it: '+JSON.stringify(r));}
      finally{releaseLong(); await ctx.close();}});
 
     await block('raw, long arrival with no press',async()=>{const {ctx,p}=await pressPage(b,'/raw-held-long.html',{returning:true});
@@ -290,7 +295,7 @@ let BASE='';
       releaseLong(); await booted(p);
       try{await p.waitForFunction(()=>!document.getElementById('boot'),null,{timeout:20000});}catch(e){}
       const r=await intro(p);
-      ok(!r.sheet&&r.why==='end','and then plays its short version to the end and leaves: '+JSON.stringify(r));}
+      ok(!r.sheet&&r.state==='door','and then it goes: '+JSON.stringify(r));}
      finally{releaseLong(); await ctx.close();}});
 
     await block('raw, no script',async()=>{const ctx=await b.newContext({javaScriptEnabled:false});
