@@ -12738,6 +12738,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
    Imprints page's own card (ui/panels.js, quickGo). The bolt is drawn in
    strokes in the Solar colour, rings and strokes being the standing icon
    rule, where the comp fills a brush glyph. */
+#quickgo.tabtop svg{fill:none;stroke:var(--solar);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .qkb{display:inline-flex;align-items:center;gap:7px;min-height:var(--tap);padding:0 12px;
  background:transparent;border:0;border-radius:var(--r-s);font-family:var(--sans);font-size:15px;
  font-weight:var(--w-text);letter-spacing:.01em;color:var(--dim);cursor:pointer;white-space:nowrap}
@@ -12757,7 +12758,6 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
    (quick.html, quick_release.html). Designed in 1440 units. Every rule names
    two classes, a host and a part.
    ============================================================ */
-body.tab-quick .app>.top #tabbar{display:none!important}
 body.tab-quick .stage{background:#FFFFFF;border-color:transparent;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html>body .app>.top .qkb[aria-pressed=true]{background:var(--nav-pill);color:var(--nav-on);font-weight:600}
 body.tab-quick .mid,body.tab-quick.lshut .mid,body.tab-quick.rshut .mid,body.tab-quick.lshut.rshut .mid{grid-template-columns:1fr}

@@ -426,7 +426,9 @@ BROWSER = {
     'killkeep': ('node tests/killkeep.js', 10),
 # a page from a file that starts with an empty store, 27 December (tests/emptystart.js).
     'emptystart': ('node tests/emptystart.js', 10),
-# CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
+# SeaQ answers the dials, words, seat tones and sleepscapes, 28 December (tests/hubdials.js).
+    'hubdials': ('node tests/hubdials.js', 20),
+    # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
 # CQ's daily summary is the Summary page's own words, spoken and never drawn, 25 December (tests/hubday.js).
     'hubday': ('node tests/hubday.js', 20),
@@ -570,6 +572,8 @@ BROWSER = {
     'cqring':        ('node tests/cqring.js', 15),
     # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).
     'cqnotext':      ('node tests/cqnotext.js', 25),
+    # SeaQ never names an illness, the owner's standing rule (tests/cqillness.js).
+    'cqillness':     ('node tests/cqillness.js', 10),
     # the new Compass: board, tags and panel, 24 December (tests/compassboard.js).
     'compassboard':  ('node tests/compassboard.js', 20),
 # The ring on the Story page however slowly the app arrives, 24 December
