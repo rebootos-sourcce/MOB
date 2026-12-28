@@ -214,7 +214,8 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
   /* and back on */
   uiSet('restoff',false); out.back=relRestOn(); relClose();
   return out;});
- ok(r6.len===300&&/five minutes/.test(r6.words),'the rest is five minutes, and the closing says so, '+J({len:r6.len,words:r6.words}));
+ /* CHANGED 28 December, his ruling: the closing words say 2 to 5 minutes; the countdown is as it was */
+ok(r6.len===300&&/2 to 5 minutes/.test(r6.words),'the rest counts down from five minutes, and the closing says 2 to 5, '+J({len:r6.len,words:r6.words}));
  ok(r6.restingOn&&r6.coolOn,'by default a finished run lands on the rest, and the closing tells them to rest');
  /* CHANGED 25 December: the rest ends on the soft swell and not on the knock */
  ok(r6.heard&&r6.heard.filter(k=>k==='time').length===1&&r6.heard.indexOf('done')<0,'the end of the rest is heard once, '+J(r6.heard));
