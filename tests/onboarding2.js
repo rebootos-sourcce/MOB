@@ -571,8 +571,11 @@ console.log('\n=== the Day One tutorial is deleted, not hidden (23 October) ==='
   const names=Object.getOwnPropertyNames(window).filter(k=>/^(tut[A-Z]|tutorial[A-Z]|TUT($|_)|DEV_PLAY_TUTORIAL$)/.test(k))
    /* NAMED CHANGE, 25 December: the short card he asked for on 22 December
       ("There should be a pop-up with the tutorial") lives in ui/firstrun.js
-      under these exact names. Anything else with the prefix still fails. */
-   .filter(k=>['TUT_KEY','TUT','TUT_SVG','TUT_STEPS','tutSeen','tutOpenNow','tutEsc','tutHtml','tutBlocks','tutHits','tutPlace','tutPaint','tutCss','tutKey','tutPress','tutOpen','tutClose','tutArm','tutBusy','tutDoor','tutTry'].indexOf(k)<0);
+      under these exact names. Anything else with the prefix still fails.
+      27 December: that card gained TUT_DUE_KEY and tutBoot (a visit that ended
+      first is still shown it next time) and tutOwed (the first secret waits
+      for the card). */
+   .filter(k=>['TUT_KEY','TUT','TUT_SVG','TUT_STEPS','tutSeen','tutOpenNow','tutEsc','tutHtml','tutBlocks','tutHits','tutPlace','tutPaint','tutCss','tutKey','tutPress','tutOpen','tutClose','tutArm','tutBusy','tutDoor','tutTry','TUT_DUE_KEY','tutOwed','tutBoot'].indexOf(k)<0);
   const css=[], walk=list=>list.forEach(r=>{
    if(r.selectorText&&/tutx|tut-on/.test(r.selectorText))css.push(r.selectorText);
    if(r.cssRules)walk([].slice.call(r.cssRules));});
