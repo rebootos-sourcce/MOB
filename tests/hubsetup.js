@@ -92,7 +92,7 @@ async function open(browser, o) {
     stSrcSpeak = function (line, o) { if (o && o.quiet && line) window.__said.push(String(line)); return sp.apply(this, arguments); };
     window.__held = 0; const lk = srcLineOk;
     srcLineOk = function (l, c) { const r = lk(l, c); if (!r && c && c.kind === 'reading' && HUB && (HUB.set || HUB.armed)) window.__held++; return r; };
-    setTab(TAB.STORY); render(); });
+    setTab(TAB.STORY); render(); /* past the first press's explanation, which tests/releasetalk.js holds */ hrFirst(); });
   return p;
 }
 const last = p => p.evaluate(() => window.__said[window.__said.length - 1] || '');

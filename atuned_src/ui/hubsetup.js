@@ -322,7 +322,7 @@ function hubSetFull(){
  if(showOnly())return hubExample();
  var b=meterBudget(CURP); if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
  var ids=hubJustNamed()||qpgIds(hubOpenTalk()||'release');
- if(!ids.length)return 'Nothing on your record is open to release yet.';
+ if(!ids.length)return hrAsk({});
  HUB.armed={at:Date.now(),kind:'fullrel',pid:CURP.id,ids:ids};
  return 'That\'s '+hubFeels(ids)+'. Open the full release?';}
 function hubSetFullRun(a){
