@@ -238,10 +238,10 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   return {said:said,quiet:st.textContent};});
  ok(/did not save which layers/.test(full.said)&&full.quiet==='','a layer choice the browser cannot keep is reported, and one it keeps says nothing: '+JSON.stringify(full));
  const lk=(row,k)=>row.filter(x=>x[0]===k)[0][1];
- ok(lk(f3.one,'torus')&&lk(f3.one,'aura')&&lk(f3.one,'ebody'),'on tier one all three layers are locked');
- ok(!lk(f3.two,'torus')&&lk(f3.two,'aura')&&lk(f3.two,'ebody'),'tier two opens the torus');
- ok(!lk(f3.three,'aura')&&lk(f3.three,'ebody'),'tier three opens the auric field');
- ok(!lk(f3.four,'ebody'),'tier four opens the energy body');
+ ok(lk(f3.one,'torus')&&lk(f3.one,'aura')&&!f3.one.some(x=>x[0]==='ebody'),'on tier one both layers are locked, and no energy body switch is drawn');
+ ok(!lk(f3.two,'torus')&&lk(f3.two,'aura'),'tier two opens the torus');
+ ok(!lk(f3.three,'aura'),'tier three opens the auric field');
+ /* the energy body switch was removed 28 December, his words: "get rid of that energy body? Button?" */
  ok([f3.one,f3.four].every(r=>r.every(x=>x[2]>=44)),'a locked switch keeps its full 44 pixel size, so the layout never moves when one unlocks');
  ok(!f3.sc0,'with every layer off no scene is made, so the page pays nothing for it');
  ok(f3.sc1&&f3.torusOn&&f3.lit>200,'the torus switched on draws on the figure, '+f3.lit+' lit pixels');
