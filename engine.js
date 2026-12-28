@@ -20881,11 +20881,11 @@ const PLANS=[
   d:'A hundred patterns, free. Twenty five releases at one address, or fewer and wider. It is spent by opening new ground and never by rerunning what is already open.'},
  {k:'free',  nm:'Free',        per:'week',  grant:10,   lead:false,
   d:'Ten patterns a week, for life. Two releases at one address, and unlimited rerunning of anything already open.'},
- {k:'one',   nm:'Tier one',    per:'month', grant:400,  lead:false,
+ {k:'one',   nm:'Tier 1',      per:'month', grant:400,  lead:false,
   d:'Four hundred a month, a hundred a week. About what a month of half an hour of practice every day would release.'},
- {k:'two',   nm:'Tier two',    per:'month', grant:800,  lead:false,
-  d:'Eight hundred a month, two hundred a week. Twice the ground of tier one.'},
- {k:'three', nm:'Tier three',  per:'month', grant:1200, lead:false,
+ {k:'two',   nm:'Tier 2',      per:'month', grant:800,  lead:false,
+  d:'Eight hundred a month, two hundred a week. Twice the ground of Tier 1.'},
+ {k:'three', nm:'Tier 3',      per:'month', grant:1200, lead:false,
   d:'Twelve hundred a month, three hundred a week. Three times the ground.'},
  /* NAMED PRACTITIONER SINCE 17 OCTOBER, the owner's words: "There are four
     tiers. Free, tier one, tier two, tier three, practitioner." Only nm moved.
@@ -20928,17 +20928,15 @@ const PLANS=[
     its tooltip (ui/paywall.js's pwCard), so this is still the one place the
     sentence lives. */
  {k:'four',  nm:'Practitioner', own:true, per:'month', grant:1200, lead:true, built:false,
-  d:'Everything in tier three, plus cohorts, which open soon. A cohort is a group of people you lead. You will see their analytics, the charts of how each of them moves. You will create recipes for them, sets of habits and rituals to practice, and set up their protocol, the practices each of them works through.'}];
+  d:'Everything in Tier 3, plus cohorts, which open soon. A cohort is a group of people you lead. You will see their analytics, the charts of how each of them moves. You will create recipes for them, sets of habits and rituals to practice, and set up their protocol, the practices each of them works through.'}];
 /* no prototype, so a plan.tier of "constructor" off a record names no tier
    rather than Object's own function, which the boundary read as a tier and
    kept (validateProfile, engine/schema.js) */
 const PLAN_BY=Object.create(null); PLANS.forEach(function(p){PLAN_BY[p.k]=p;});
-/* A TIER'S NAME INSIDE A SENTENCE. Five callers lowercased nm to write "Move
-   to tier one" and "unlocked on tier two and above", which is right for a
-   numbered rung and wrong for Practitioner: lowercased it reads "Move to
-   practitioner", a person to go and see and not a plan to be on. own marks a
-   row whose name is its own and keeps its capital. */
-function planNmIn(p){ return !p?'':(p.own?p.nm:p.nm.toLowerCase()); }
+/* A TIER'S NAME INSIDE A SENTENCE. A numbered rung is "Tier 1" everywhere,
+   28 December, his words: "just tier 1, tier 2, tier 3". own marks a row whose
+   name is its own, Practitioner. Either keeps its capital; Free does not. */
+function planNmIn(p){ return !p?'':(p.own||/\d/.test(p.nm)?p.nm:p.nm.toLowerCase()); }
 /* WHETHER A CHECKOUT MAY BE STARTED FOR A TIER. Only a paid tier that exists
    and is built. Free and the gift are never bought, and a key this build does
    not know is not a thing to sell. Every press that could reach a payment page
