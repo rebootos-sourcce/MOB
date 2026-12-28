@@ -13,7 +13,12 @@ var MEDSAY_PLAY=/^(?:(?:please|can you|could you|will you) )*(?:play|put on)(?: 
 /* words that make "play ..." somebody else's ask, or no ask at all */
 var MEDSAY_NOT=/\b(?:ritual|rituals|release|game|games|quest|affirmation|affirmations|story|it|that|this|them|tour|voice|back)\b/;
 var MEDSAY_MIN={five:5, ten:10, fifteen:15, twenty:20};
+/* A SLEEPSCAPE OR A JOURNEY BY ITS PLAIN NAME, 28 December: "I want to play a
+   sleepscape". sleep is the Sleep journey; any means she asks which one */
+var MEDSAY_GEN=/^(?:(?:please|can you|could you|will you) )*(?:(?:play|put on|start|begin|give me|listen to|i want|i would like|want)(?: me)? )?(?:a |an |some |the )?(?:(five|ten|fifteen|twenty|5|10|15|20) (?:minute|min) )?(sleepscape|sleep scape|sleep sounds?|sleep meditation|sleep journey|meditation|guided meditation|meditative journeys?|journey)(?: for (five|ten|fifteen|twenty|5|10|15|20) (?:minutes?|min))?(?: please)?$/;
 function medsayPlay(t){
+ var g=MEDSAY_GEN.exec(t);
+ if(g){var n=g[1]||g[3]; return {name:/^sleep/.test(g[2])?'sleepscape':'any', min:n?(MEDSAY_MIN[n]||+n):0};}
  var m=MEDSAY_PLAY.exec(t); if(!m)return null;
  var nm=m[1].replace(/^(?:some|the|a|an) /,'').replace(/ (?:sound|sounds|journey|audio journey|adventure)$/,'');
  /* "I want to play with my kids" reaches here as "play with my kids" */
