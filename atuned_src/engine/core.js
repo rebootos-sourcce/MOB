@@ -393,7 +393,13 @@ const TABDEF=[
     to journal." It reads Journal again. TAB.REFLECT is still the integer
     that opens the Full view and still keeps its own name, identity only;
     it names no surface a person reads. */
- {k:TAB.STORY,   id:'story', nm:'Story',     cls:'tab-story',   sec:'discover'},
+ /* QUICK RELEASE STANDS LEFT OF STORY, 28 December, his words: "move quick
+    release under discover to the left of story. However, when I land on
+    discover page, it always starts off with story." It left the sections row
+    (rules 227 and 235, OVERRIDDEN) and TABEXTRA. Story carries home and
+    always, so secGo opens Story every time, never the last page seen. */
+ {k:TAB.QUICK,   id:'quickpg', nm:'Quick release', cls:'tab-quick', sec:'discover'},
+ {k:TAB.STORY,   id:'story', nm:'Story',     cls:'tab-story',   sec:'discover', home:true, always:true},
  /* same host, same class: it is the same page in Full, see TAB.REFLECT */
  {k:TAB.REFLECT, id:'story', nm:'Journal',   cls:'tab-story',   sec:'discover'},
  /* DISCOVER SPLITS IN TWO, 27 November. His ruling: the page becomes two
@@ -590,7 +596,6 @@ const SECOF=function(k){var r=TABREAL(k);
    its own entry here without being in the bar. */
 const TABEXTRA={};
 TABEXTRA[TAB.SETTINGS]={k:TAB.SETTINGS,id:'settings',nm:'Settings',cls:'tab-settings'};
-TABEXTRA[TAB.QUICK]={k:TAB.QUICK,id:'quickpg',nm:'Quick',cls:'tab-quick'};
 TABEXTRA[TAB.GAMES]={k:TAB.GAMES,id:'games',nm:'Games',cls:'tab-games'};
 /* CHARACTER IS HELD OFF THE BAR, 17 November. His words: "we want to hide
    character for now, since we won't have time to get the other, like the

@@ -10,6 +10,15 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The avatar setup leads into a starting ritual (28 December)
+
+His words, typed: "the avatar builder, when that gets set up, should already tease out the starting rituals."
+
+- After the two answers SeaQ asks to save both on a point of the avatar, saved by the page's own writer on a yes. Team's pick for the point: the one carrying the most on their reading, their own answer with no reading, the root with neither. What holds them back goes in the journal, and the question says so.
+- Then a small ritual of two practices, off their stories where there are any: the reading's practice and Box Breathing, or Box Breathing and a short one for the point. Days and time are asked, it is said back whole, and it is added on a yes. A no to one thing changes it through the usual question. "Not now", "skip" and "stop" leave it.
+- Then the release in the avatar's way is offered and never started.
+- Not offered when a ritual is already running, or after a change to one half. The walk through, the new questions and the cards in `send/seaq-commands/avatar-walkthrough.md` are not built.
+
 ## SeaQ and the instruments: five state words, and what she answers (28 December)
 
 His words: flowing, impaired, moderately impaired, heavily impaired, blocked. "She could say it's impaired by around 63%." "If I ask how's my balance, she can go, you're leaning a little feminine."

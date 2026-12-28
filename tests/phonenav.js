@@ -43,8 +43,9 @@ const NAV=()=>{
  const T=await p.evaluate(()=>TAB);
  const go=async k=>{await p.evaluate(k=>{setTab(k); render(); document.body.scrollTop=0;},k); await p.waitForTimeout(150);};
  const nav=()=>p.evaluate(NAV);
- const FIVE=['Quick','Discover','Play','Flow','Embody'];
- const PAGES=[['QUICK','Quick',[]],['STORY','Discover',['Story','Journal']],['REFLECT','Discover',['Story','Journal']],
+ const FIVE=['Discover','Play','Flow','Embody'];
+ const DISC=['Quick release','Story','Journal'];
+ const PAGES=[['QUICK','Discover',DISC],['STORY','Discover',DISC],['REFLECT','Discover',DISC],
   ['INTAKE','Play',['Avatar','Field','Body','Compass','Meditative journeys']],['FIELD','Play',['Avatar','Field','Body','Compass','Meditative journeys']],
   ['ENERGY','Play',['Avatar','Field','Body','Compass','Meditative journeys']],['COMPASS','Play',['Avatar','Field','Body','Compass','Meditative journeys']],
   ['RITUAL','Flow',[]],['KNOW','Embody',null],['SUMMARY','Embody',null],['QUESTIONS','Embody',null],['ANALYTICS','Embody',null],['ACHIEVE','Embody',null],
@@ -57,7 +58,7 @@ const NAV=()=>{
   for(const [key,sec,want0] of PAGES.filter(x=>W===390||['QUICK','STORY','COMPASS','RITUAL','ACHIEVE'].includes(x[0]))){
    await go(T[key]); const n=await nav(), at=W+' '+key+': ', want=want0||EMB;
    ok(n.bar&&n.pos==='fixed'&&Math.abs(n.bb-n.H)<1&&Math.abs(n.bh-60)<=1,at+'N1 the tabs are fixed at the foot, 60 tall, '+J([n.bar,n.pos,n.bb,n.bh]));
-   ok(J(n.tabs.map(x=>x.t))===J(FIVE),at+'N1 the five, in order, '+J(n.tabs.map(x=>x.t)));
+   ok(J(n.tabs.map(x=>x.t))===J(FIVE),at+'N1 the four, in order, '+J(n.tabs.map(x=>x.t)));
    ok(n.tabs.every(x=>x.w>=44&&x.h>=44&&x.over&&x.font>=12),at+'N1 icon over word, a finger each, 12px or more, '+J(n.tabs.map(x=>[Math.round(x.w),Math.round(x.h),x.over,x.font])));
    const lit=n.tabs.filter(x=>x.cur), pl=n.tabs.filter(x=>x.bg===n.pill);
    ok(sec?(lit.length===1&&lit[0].t===sec&&pl.length===1&&pl[0].t===sec):(lit.length===0&&pl.length===0),at+'N1 the chosen tab is lit and aria-current, '+J([lit.map(x=>x.t),pl.map(x=>x.t)]));
@@ -127,7 +128,7 @@ const NAV=()=>{
    ok(await p.evaluate(w=>S.who!==w,who),'N2 and a name in it loads that profile');}}
  await menu(); await p.tap('#profmenu [data-pmprac]'); await p.waitForTimeout(300);
  const cl=await p.$('#profmenu [data-pmclients]'); ok(!!cl,'N2 Clients is in the profile menu with practitioner mode on');
- if(cl){await cl.tap(); await p.waitForTimeout(300); n=await nav(); ok(await p.evaluate(()=>S.tab===TAB.PRACTITIONER)&&n.tabs.length===5&&!n.row,'N2 and opens Clients, with five tabs still, '+n.tabs.length);}
+ if(cl){await cl.tap(); await p.waitForTimeout(300); n=await nav(); ok(await p.evaluate(()=>S.tab===TAB.PRACTITIONER)&&n.tabs.length===4&&!n.row,'N2 and opens Clients, with four tabs still, '+n.tabs.length);}
  await p.evaluate(()=>pracSwitch(false));
 
  /* N5 */
