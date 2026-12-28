@@ -47,7 +47,9 @@
    ============================================================ */
 var HUB_MAX_WORDS=16;
 /* the words a person puts in front of a request, taken off until none is left */
-var HUB_FILLER=/^(?:hey|ok|okay|so|um|uh|well|and|then|now|please|cq|c q|seaq|sea q|sea queue|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
+/* HER NAME AS SPEECH TO TEXT HEARS IT. SeaQ works as CQ does. "Seek you" is
+   ordinary speech, so it and "see cue" are her name only after a greeting. */
+var HUB_FILLER=/^(?:(?:hey|hi|hello|ok|okay) (?:cq|c q|seaq|sea q|sea queue|see queue|sea cue|see cue|seek you)|hey|ok|okay|so|um|uh|well|and|then|now|please|cq|c q|seaq|sea q|sea queue|see queue|sea cue|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
 /* the surfaces a person may ask to be shown, by the word they use. The value
    is a name ui/hub.js turns into TAB, so this file never reads the host. */
 var HUB_SURFACE={body:'body','body map':'body',field:'field',compass:'compass',ritual:'ritual',rituals:'ritual',
@@ -102,6 +104,10 @@ var HUB_CHANGED=[
  /^(?:how was|how is|how has)\s+(?:my|the)\s+(?:week|month|few days)(?:\s+(?:been|gone|going))?$/,
  /^(?:catch me up|bring me up to date|update me|give me an update|what did i miss|what have i missed)(?:\s+(?:on this week|this week|on the week))?$/];
 var HUB_SHOW=/^(?:show|take|bring up|bring|open|go to|pull up|switch to|jump to|let me see|can i see|i want to see|see)(?:\s+me)?(?:\s+to)?\s+(?:the |my )?(body map|body|field|compass|rituals?|practices?|avatar|summary|story|dashboard|home|imprints?|masks)(?:\s+(?:page|tab|screen|view))?$/;
+/* "Avatar" said alone, and where a person is on their compass, open those
+   pages. Read whole, so "my avatar in the game was braver" stays a story. */
+var HUB_BARE=/^(?:my )?(avatar)(?: page)?(?: please)?$/;
+var HUB_WHEREAT=/^(?:(?:tell me|show me) where i(?: am|'m)(?: at)?|where (?:am i|i am|i'm)(?: at)?) (?:on|in) (?:my|the) (compass)(?: (?:right now|now|today|please))?$/;
 var HUB_RITUAL=[
  /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
@@ -197,7 +203,7 @@ var HUB_TOUR=[
 var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
 /* BACK TO CQ from wherever the person is. "take me home" is already a show
    (HUB_SURFACE.home), the same destination, so it is read there first. */
-var HUB_PUSH=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
+var HUB_BACK=/^(?:go back|back|back to you|back to cq|back to seaq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to seaq|go back to you|go back to the story|take me back|take me back to cq|take me back to seaq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to seaq|return to you|come back)$/;
 /* TWO ASKS IN ONE BREATH, and the two avatar readers */
 var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me\s+)?where is (?:my|the) avatar)(?:\s+(?:at|now))?$/;
 var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
@@ -254,7 +260,7 @@ function hubPageNets(){
  return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return !T.held&&T.k!==TAB.STORY&&!HUB_PAGE_PLAIN.test(T.nm.toLowerCase());}).map(function(T){
   return {name:'open-'+T.nm.toLowerCase().replace(/[^a-z0-9]+/g,'-'),arg:T.nm.toLowerCase(),offer:'Open '+T.nm+'?'};});}
 function hubAskPage(t,raw){
- var m=HUB_SHOW.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};
+ var m=HUB_SHOW.exec(t)||HUB_BARE.exec(t)||HUB_WHEREAT.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};
  m=HUB_PAGE.exec(t); var T=m&&hubPageOf(m[2]); if(!T)return null;
  var go=/^(?:go to|take me to)$/.test(m[1]);
  /* "I want to go to clients" is a wish and not a request, unless it says open */
@@ -325,7 +331,7 @@ cqPlug({id:'record',asks:[
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
 cqPlug({id:'pages',asks:[
  {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
- {name:'back',kind:'read',words:[HUB_PUSH]}]});
+ {name:'back',kind:'read',words:[HUB_BACK]}]});
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
