@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7958 88415ad8 2026-12-28 19:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v7963 5bfca5c9 2026-12-28 19:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -19836,7 +19836,7 @@ const NODESTATE_PROPOSED=[
  {at:6.5, nm:'heavily impaired'},
  {at:4,   nm:'moderately impaired'},
  {at:0.1, nm:'impaired'},
- {at:0,   nm:'open'}];
+ {at:0,   nm:'flowing'}];
 /* THE WORD READS THE FIGURE THE SCREEN PRINTS, the tierOf lesson. Weights
    print with toFixed(1), so 3.96 prints 4.0 and must read at 4, and 0.04
    prints 0.0 and must read open. */
@@ -69473,7 +69473,8 @@ function surgeryRead(p,r,at){
   place:surgRow(SURG_PLACE[n.b],src),
   chakra:surgRow(SURG_CHAKRA[seat],'app'),
   nerve:surgRow(n.n,'app'),
-  state:surgRow(nerveStateOf(n.sq).nm,src),
+  state:surgRow(nodeStateOf(n.sq).nm,src),
+  load:surgRow(Math.round(weightShown(n.sq)*10),src),
   toneHz:surgRow(typeof hz==='number'&&isFinite(hz)?hz:null,'app'),
   saboteur:surgRow(sab&&surgName(sab.nm),src),
   complex:surgRow(cx&&surgList(cx.parts.map(function(s){return surgName(s.nm);})),'app'),
@@ -69492,7 +69493,7 @@ function surgKeep(lead,line){
 function surgFirst(x){
  return surgKeep(x.becoming?'You want to become: \u201c'+x.becoming.v+'\u201d. Here is what stands in the way, as the map has it. ':'',
   'The map puts your heaviest weight '+x.place.v+(x.chakra?', at the '+x.chakra.v+' chakra':'')+
-  '. The pattern there is '+x.pattern.v+(x.pattern.v===x.feeling.v?'':', about '+x.feeling.v)+'. '+surgFrom(x.src)+' Does that fit?');}
+  '. The pattern there is '+x.pattern.v+(x.pattern.v===x.feeling.v?'':', about '+x.feeling.v)+'. It is '+x.state.v+(x.load&&x.load.v?', around '+x.load.v+' percent':'')+'. '+surgFrom(x.src)+' Does that fit?');}
 function surgTone(x){return x&&x.toneHz?'The tone the app ties to the '+x.chakra.v+' chakra is '+x.toneHz.v+' hertz.':'';}
 /* one layer to a "go deeper", nothing for a row the record does not have */
 function surgeryLayers(x){
@@ -75264,11 +75265,11 @@ function hubNorm(text){
 var HUB_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|ready|i am ready|i'm ready|im ready|go|begin|start|go ahead|do it|start it|begin it|go on)(?: (?:please|now|begin|start|go|do it|ready))?$/;
 var HUB_NO=/^(?:no|no thanks|no thank you|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
 var HUB_QR1=/^(?:(?:do|run|start|begin|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?quick release\b\s*(.*)$/;
-var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
+var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me|set up)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
 var HUB_QR_NOT=/^(?:is|was|isn't|doesn't|does|did|won't|keeps|has|had|didn't|never|always|broke|broken)\b/;
 var HUB_AVATAR=/^(?:how is|how are|what is|tell me about|check on|check in on|update me on|give me an update on|where is|status of)\s+my avatar(?:\s+(?:doing|going|today|now|right now|at))*$/;
 var HUB_HEAVY=[
- /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top|main)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
+ /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top|main)(?:\s+(?:point|spot|place|thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
  /^(?:what is|which is)\s+(?:weighing|sitting|pressing|heaviest)(?:\s+(?:on me|in me|on|for me))?(?:\s+(?:the )?(?:most|heaviest|hardest))?(?:\s+(?:right now|now|today))?$/,
  /^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/];
@@ -75461,6 +75462,46 @@ function hubAskPage(t,raw){
  if(m[1]!=='open'&&!m[3]&&HUBD_WISH.test(String(raw||'').toLowerCase()))return null;
  if(go&&!m[3]&&HUB_PAGE_PLAIN.test(m[2]))return null;
  return {arg:T.nm.toLowerCase()};}
+/* THE DIALS, ASKED FOR, 28 December. His words: "be hooked into all the
+   instrument panels. So if I ask how's my balance, she can go, you're leaning
+   a little feminine, would you like to talk about what that means?" Whole and
+   with my in it, so "what is balance" asks for the word (hubAskWord2) and a
+   story about balance stays a story. */
+var HUB_DIALS='balance|radiance|vitality|awareness|will|energy|flow|orientation|compass';
+var HUB_DIALW=new RegExp('^(?:a |an |the )?(?:'+HUB_DIALS+')$');
+var HUB_DIAL=[
+ new RegExp('^(?:how is|how are|what is|what about|tell me|tell me about|read me|what does|check) my (?:current )?('+HUB_DIALS+')(?: (?:score|reading|number))?(?: (?:say|saying|doing|looking|at|today|now|right now|so far|please))*$'),
+ /^how am i (balanc)ed(?: (?:today|now|right now))?$/];
+function hubAskDial(t){var m=hubFirst(HUB_DIAL,t); return m&&{arg:m[1]==='balanc'?'balance':m[1]};}
+/* A SEAT'S TONE, "what is the harmonic register of my heart chakra", and play it */
+var HUB_SEATW='(root|sacral|solar plexus|solar|heart|throat|third eye|brow|crown)';
+var HUB_SEATK={root:'root',sacral:'sacral','solar plexus':'solar',solar:'solar',heart:'heart',throat:'throat','third eye':'eye',brow:'eye',crown:'crown'};
+var HUB_SEATX='(?: (?:chakra|seat|center))?';
+var HUB_TONEQ=[
+ new RegExp('^(?:what is|tell me|give me|name|what about)(?: the)? (?:harmonic register|harmonic tone|tone|frequency|hertz|sound) (?:of|for)(?: my| the)? '+HUB_SEATW+HUB_SEATX+'(?: please)?$'),
+ new RegExp('^what (?:tone|frequency|hertz) is (?:my|the) '+HUB_SEATW+HUB_SEATX+'$'),
+ new RegExp('^(?:what is|tell me)(?: my| the)? '+HUB_SEATW+HUB_SEATX+' (?:tone|frequency|harmonic register)$')];
+var HUB_TONEP=[
+ new RegExp('^(?:play|sound|hear|let me hear)(?: me)?(?: the| my)? '+HUB_SEATW+HUB_SEATX+' (?:tone|frequency|harmonic register|register|sound)(?: please)?$'),
+ new RegExp('^(?:play|sound)(?: me)?(?: the| my)? '+HUB_SEATW+' chakra(?: please)?$'),
+ new RegExp('^(?:play|let me hear)(?: me)? (?:the )?(?:tone|frequency|harmonic register) (?:of|for)(?: my| the)? '+HUB_SEATW+HUB_SEATX+'(?: please)?$')];
+function hubAskTone(t){
+ var m=hubFirst(HUB_TONEQ,t), play=false; if(!m){m=hubFirst(HUB_TONEP,t); play=!!m;}
+ return m?{arg:HUB_SEATK[m[1]]+(play?'|play':'')}:null;}
+/* WHAT DOES THAT WORD MEAN, "what does radiance mean": only a word the app
+   itself has a meaning for, asked whole, so "what does he mean" is nobody's */
+var HUB_WORDQ=[
+ /^what does (?:a |an |the |my )?([a-z ]+?) mean(?: here| please)?$/,
+ /^what do you mean by (?:a |an |the )?([a-z ]+)$/,
+ /^explain (?:to me )?what (?:a |an |the )?([a-z ]+?) (?:is|means)$/,
+ /^(?:what is|explain) (?:(?:a|an|the) )?([a-z ]+?)(?: please)?$/];
+function hubTerm(w){
+ w=String(w||'').replace(/^(?:a|an|the|my) /,'').trim(); if(!w)return null;
+ var g=function(x){return GLOSS.filter(function(e){return e.t.toLowerCase()===x;})[0];};
+ var u=unpackAll(), e=u['rail:'+w]?null:g(w);
+ var d=u['rail:'+w]||(e&&e.d)||u['char:'+w]||u[w];
+ return d?{w:w,d:d}:null;}
+function hubAskWord2(t){var m=hubFirst(HUB_WORDQ,t); return m&&hubTerm(m[1])?{arg:m[1]}:null;}
 /* THE CARDS' WORDS, 24 December (engine/cqplug.js, CQ design D1). Each ask is
    on the card of the thing it asks about, and ui/hub.js and ui/hubdel.js plug
    in what answers it. The cards are walked in the order they stand here and
@@ -75523,6 +75564,12 @@ cqPlug({id:'record',asks:[
  {name:'laws',kind:'read',net:'lowest-laws',also:true,words:HUB_LAWS},{name:'doing',kind:'read',net:'progress-so-far',also:true,words:[HUB_DOING]},
  {name:'today',kind:'read',words:HUB_TODAY},
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
+cqPlug({id:'record',asks:[
+ {name:'dial',kind:'read',words:hubAskDial},
+ /* reached only by the yes to "would you like to talk about it" */
+ {name:'dialmean',kind:'read',words:function(){return null;}},
+ {name:'seattone',kind:'read',words:hubAskTone},
+ {name:'toneplay',kind:'read',words:function(){return null;}}]});
 cqPlug({id:'pages',asks:[
  {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
  {name:'back',kind:'read',words:[HUB_BACK]}]});
@@ -75677,9 +75724,9 @@ function hubAskExplain(t,raw,ctx){
  if(m){a=hubAddrNamed(m[1]); return a?{arg:a.i,how:'why'}:ctx.topic&&!m[1]?{arg:'',how:'why'}:null;}
  if(ctx.topic&&HUB_MEAN.test(t))return {arg:'',how:'mean'};
  if(ctx.topic&&HUB_FURTHER.test(t))return {arg:'',how:'more'};
- m=HUB_NAMED.exec(t); a=m&&hubAddrNamed(m[1]);
+ m=HUB_NAMED.exec(t); if(m&&HUB_DIALW.test(m[1]))return null; a=m&&hubAddrNamed(m[1]);
  return a?{arg:a.i,how:a.how}:null;}
-cqPlug({id:'explain',asks:[{name:'explain',kind:'read',words:hubAskExplain}]});
+cqPlug({id:'explain',asks:[{name:'explain',kind:'read',words:hubAskExplain},{name:'word',kind:'read',words:hubAskWord2}]});
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubSmall:hubSmall,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
 
@@ -75789,7 +75836,7 @@ var RITSAY_WHEN='(?:\\s+(?:for\\s+)?(?:today|the day|this morning|the morning|mo
 /* the plural, or one ritual named with a part of the day. "What is my ritual
    today" is left to the ask that already answered it (HUB_RITUAL) */
 var HUB_RITLIST=[
- new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:all )?(?:my |the |today\'s )?(?:'+RITSAY_PART+' |daily )?(?:rituals|practices)'+RITSAY_WHEN+'$'),
+ new RegExp('^(?:what are|what is|which are|tell me|tell me about|talk about|talk to me about|read me|list|give me)\\s+(?:all )?(?:my |the |today\'s )?(?:'+RITSAY_PART+' |daily )?(?:rituals|practices)'+RITSAY_WHEN+'$'),
  new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:my |the )'+RITSAY_PART+' (?:ritual|practice)'+RITSAY_WHEN+'$'),
  new RegExp('^(?:what is|which is)\\s+(?:my )?(?:ritual|practice)\\s+(?:for )?(?:this morning|the morning|tonight|this evening)$')];
 var HUB_RITPLAY=[
@@ -75865,7 +75912,12 @@ var MEDSAY_PLAY=/^(?:(?:please|can you|could you|will you) )*(?:play|put on)(?: 
 /* words that make "play ..." somebody else's ask, or no ask at all */
 var MEDSAY_NOT=/\b(?:ritual|rituals|release|game|games|quest|affirmation|affirmations|story|it|that|this|them|tour|voice|back)\b/;
 var MEDSAY_MIN={five:5, ten:10, fifteen:15, twenty:20};
+/* A SLEEPSCAPE OR A JOURNEY BY ITS PLAIN NAME, 28 December: "I want to play a
+   sleepscape". sleep is the Sleep journey; any means she asks which one */
+var MEDSAY_GEN=/^(?:(?:please|can you|could you|will you) )*(?:(?:play|put on|start|begin|give me|listen to|i want|i would like|want)(?: me)? )?(?:a |an |some |the )?(?:(five|ten|fifteen|twenty|5|10|15|20) (?:minute|min) )?(sleepscape|sleep scape|sleep sounds?|sleep meditation|sleep journey|meditation|guided meditation|meditative journeys?|journey)(?: for (five|ten|fifteen|twenty|5|10|15|20) (?:minutes?|min))?(?: please)?$/;
 function medsayPlay(t){
+ var g=MEDSAY_GEN.exec(t);
+ if(g){var n=g[1]||g[3]; return {name:/^sleep/.test(g[2])?'sleepscape':'any', min:n?(MEDSAY_MIN[n]||+n):0};}
  var m=MEDSAY_PLAY.exec(t); if(!m)return null;
  var nm=m[1].replace(/^(?:some|the|a|an) /,'').replace(/ (?:sound|sounds|journey|audio journey|adventure)$/,'');
  /* "I want to play with my kids" reaches here as "play with my kids" */
@@ -86544,8 +86596,13 @@ function medNear(a,b){
  for(j=0;j<=b.length;j++)prev[j]=j;
  for(i=1;i<=a.length;i++){cur=[i]; for(j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur;}
  return prev[b.length];}
+function medQuick(id,len){
+ MED_TELL={ans:{id:id,len:len}, need:'', at:Date.now(), quick:true};
+ if(MEDP.on)medStop();
+ return medTellGo();}
 function medSayPlay(arg){
  var at=String(arg).split('|'), name=at[0].replace(/^my /,''), min=+at[1]||0;
+ if(name==='sleepscape'||name==='any')return medQuick(name==='any'?'':'sleep',min);
  var all=medNames(), hit=null;
  if(/^(?:last one|last journey|last sound|last)$/.test(name)){
   var k=devGet('medlast'); hit=all.filter(function(x){return x[2]===k;})[0];
@@ -86560,6 +86617,7 @@ function medSayPlay(arg){
     var near=all.slice().sort(function(a,b){return medNear(name,a[0])-medNear(name,b[0]);}).map(function(x){return x[1];}).filter(function(n,i,a){return a.indexOf(n)===i;});
     return 'I do not have '+name+'. The nearest are '+near[0]+' and '+near[1]+'.';}}}
  if(min)medLenSet(min);
+ else if(MED_JOURNEYS.some(function(d){return d.id===hit[2]&&(name===d.id||name===d.nm.toLowerCase());}))return medQuick(hit[2],0);
  if(hit[2]==='att'){setTab(TAB.JOURNEY); MED_ACT.door('att'); return 'Attention training. Press play when you are ready.';}
  var spec=hit[2].indexOf('plain:')===0?medPlain(hit[2].slice(6)):medJrSpec(hit[2]);
  if(!spec)return 'That one is no longer saved.';
@@ -86600,11 +86658,14 @@ var MED_TELL=null, MED_KEEPQ=null, MED_WAIT_MS=90000;
 function medNeed(){
  if(MED_TELL&&Date.now()-MED_TELL.at>MED_WAIT_MS)MED_TELL=null;
  return MED_TELL?MED_TELL.need:'';}
+/* asked for by name: which one, then how long, and nothing else */
+var MEDQUICK_Q={id:'Which one: Sleep, Calm, Anxious or Grief?',len:'For how long: five, ten, fifteen or twenty minutes?'};
 function medTellGo(){
- var a=MED_TELL.ans, need=medtellNext(a,MED_TELL.whole);
+ var a=MED_TELL.ans, need=MED_TELL.quick?(!a.id?'id':!a.len?'len':''):medtellNext(a,MED_TELL.whole);
+ if(MED_TELL.quick&&need){MED_TELL.need=need; MED_TELL.at=Date.now(); return MEDQUICK_Q[need];}
  if(need){MED_TELL.need=need; MED_TELL.at=Date.now(); return MEDTELL_Q[need];}
- MED_TELL=null;
- var spec=medToldSpec(a); medLenSet(a.len); spec.voice=true; MEDV.cur=spec; MEDV.view='play';
+ var quick=MED_TELL.quick; MED_TELL=null;
+ var spec=quick?medJrSpec(a.id):medToldSpec(a); if(!spec)return 'That one is no longer saved.'; medLenSet(a.len); spec.voice=true; MEDV.cur=spec; MEDV.view='play';
  var said=spec.nm+', '+medLen(a.len)+' minutes.';
  /* the care note is read before the first play ever, and it is on the player */
  if(!devGet('medcare')){setTab(TAB.JOURNEY); MEDV.cur=spec; MEDV.view='play'; medRender(); medPlay(); return said+' Read the note first.';}
@@ -143006,6 +143067,73 @@ function hubTopicNote(){
  var m=n&&addrSay(n); if(!m)return null;
  return {nm:hubTopicNm(n),t:'You have been talking about '+hubTopicNm(n)+', which is about '+hubTopicTheme(n)+'. In this app it means: '+m};}
 cqPlug({id:'explain',read:{explain:hubExplain}});
+/* THE DIALS, SAID, 28 December (engine/hubintent.js). One plain sentence off
+   the app's own numbers, then one offer. A good thing held high is never called
+   impaired: the five state words are for held weight only. Nothing here writes. */
+var HUB_UNREAD='Nothing is read yet, so I have no number for that. Tell me what happened and it fills in.';
+function hubOfferTalk(name,intent,arg){
+ HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:{name:name,intent:intent,arg:arg},ids:null,heard:String(HUB.ask||'your reading').trim()};}
+function hubBand(p){return p<34?'low':p<67?'in the middle':'high';}
+function hubDialSay(k){
+ var r=computeSeen(); if(!r||r.unread)return '';
+ if(k==='balance'){var b=r.balance;
+  if(!b.read)return '';
+  if(Math.abs(b.lean)<.05)return 'Your balance is about even between masculine and feminine.';
+  return 'You are leaning '+(Math.abs(b.lean)<.34?'a little ':'clearly ')+(b.lean>0?'masculine':'feminine')+'.';}
+ if(k==='orientation'){var L=leanRead(r); if(L.read===false)return '';
+  var m=Math.round(L.mal);
+  return 'What you carry is '+(m<45?'mostly not costing you':m>55?'mostly costing you':'about half costing you')+', around '+m+' percent on the costing side.';}
+ if(k==='compass'){var v=cqFigure(r);
+  return v===null?'Your compass needs every law answered before it can place you.'
+   :'On your compass your coherence is '+hubPct('cq',v)+' and the charge you carry is '+hubPct('dq',r.DQ)+'.';}
+ if(k==='flow'){var f=flSpeed(); return 'Your flow is about '+hubPct('flow',f)+', which is what gets from the base of your spine to the top of your head.';}
+ if((k==='vitality'||k==='radiance'||k==='energy')&&r.felt===false)return '';
+ var x=k==='vitality'?r.X:k==='awareness'?r.Y:k==='will'?r.Z:k==='radiance'?r.radiance:(r.X+r.Y+r.Z)/3;
+ var p=Math.round(100*x);
+ return 'Your '+k+' is '+hubBand(p)+', around '+p+' percent.';}
+function hubDial(k){
+ var say=hubDialSay(k);
+ if(!say){var r=computeSeen(); return {say:!r||r.unread?HUB_UNREAD:'Your '+k+' is not read yet. There is not enough entered to name it.',facts:null};}
+ if(/needs every law/.test(say))return {say:say,facts:null};
+ hubOfferTalk('dial-mean','dialmean',k);
+ return {say:say+' Would you like to talk about what that means?',facts:null};}
+var HUB_DIAL_MEAN={balance:'Masculine is energy sent outward, into doing and the world. Feminine is energy held inward, into feeling and taking in. Neither is better, and neither means a man or a woman.',
+ compass:'The compass sets how well you keep your laws beside the weight you carry. It shows where you stand today, and it moves.'};
+function hubDialMean(k){
+ var m=HUB_DIAL_MEAN[k]||unpackOf(k,'rail'); 
+ return {say:(m||'It is one of the readings on your panel.')+' Where do you notice that in your week?',kind:'define'};}
+/* WHAT A WORD MEANS, then their own reading of it when it is a dial */
+function hubMean(w){
+ var t=hubTerm(w); if(!t)return '';
+ var own=new RegExp('^(?:'+HUB_DIALS+')$').test(t.w)?hubDialSay(t.w):'';
+ if(!own&&(t.w==='cq'||t.w==='coherence')){var c=hubCq(); own=c.facts?c.say:'';}
+ return {say:t.d+(own?' '+own:''),kind:'define'};}
+/* A SEAT'S TONE. A sound reference the app ties to a seat, never a reading of
+   the body and never a cure. It sounds only when asked, after her line, with
+   the microphone shut, and not at all with sound off. */
+var HUB_SEATN={root:'Root',sacral:'Sacral',solar:'Solar',heart:'Heart',throat:'Throat',eye:'3rd Eye',crown:'Crown'};
+function hubSeatHeld(b){
+ var r=computeSeen(); if(!r||r.unread)return '';
+ var n=NODES.filter(function(x){return x.b===b&&x.sq>0;}).sort(function(a,c){return c.sq-a.sq;})[0];
+ return n?'The heaviest place there, '+hubTopicNm(n)+', is '+nodeStateOf(n.sq).nm+', around '+Math.round(weightShown(n.sq)*10)+' percent.':'Nothing is held there in your reading.';}
+function hubSeatTone(arg){
+ var a=String(arg).split('|'), b=HUB_SEATN[a[0]], hz=b&&seatHz(b); if(!hz)return '';
+ var nm=a[0]==='eye'?'third eye':a[0], lead='The app ties '+hz+' hertz to your '+nm+' seat. It is a sound reference, not a measure of your body.';
+ var held=hubSeatHeld(b); if(held)lead+=' '+held;
+ if(a[1]==='play')return {say:lead+' '+hubTonePlay(a[0]),kind:'define'};
+ hubOfferTalk('play-tone','toneplay',a[0]);
+ return {say:lead+' Want to hear it?',kind:'define'};}
+function hubTonePlay(k){
+ var b=HUB_SEATN[k], hz=b&&seatHz(b); if(!hz)return '';
+ var why=sfxWhy(true); if(why==='off'||why==='quiet')return 'Sound is off, so I will not play it. You can turn it on in your profile.';
+ var n=0, go=function(){
+  /* after her own line has finished */
+  if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort)&&n++<60){setTimeout(go,250); return;}
+  medClaim(); HUB.toned=hz; tone({f0:hz,ms:5000,a:600,hold:3200,peak:.12,lp:2400});};
+ setTimeout(go,900);
+ return 'Here it is.';}
+cqPlug({id:'record',read:{dial:hubDial,dialmean:hubDialMean,seattone:hubSeatTone,toneplay:function(k){return {say:hubTonePlay(k),kind:'define'};}}});
+cqPlug({id:'explain',read:{word:hubMean}});
 
 try{window.__at&&window.__at('ui/hubmore.js');}catch(e){}
 /* ============================================================
@@ -187118,5 +187246,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014988465"></div>
+<div id="eof" hidden data-len="014998674"></div>
 </body></html>
