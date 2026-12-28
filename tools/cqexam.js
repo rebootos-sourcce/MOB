@@ -65,7 +65,7 @@ const RUNS = REAL || COUNT ? Math.max(1, +(args.find(a => a.startsWith('--runs='
 const SERVER_KEEPS = require(path.join(ROOT, 'engine.js')).SRC_TALK_RECENT_MAX;
 /* checks that pass today and are wholly the app's own: a fail here is a regression */
 const GATE = ['grader_20_good_20_bad', 'pause_one_reply', 'topic_answer_kept', 'drop_still_known_8_turns_on', 'cq_fact_matches_engine', 'open_compass', 'complaint_heard_as_complaint',
-  'no_done_without_a_change', 'net_catches',
+  'no_done_without_a_change', 'net_catches', 'named_question_shown', 'held_stand_in_names_them',
   /* the owner's own talk of 24 December */
   'lucid_deeper_is_a_request', 'lucid_his_correction_comes_back', 'lucid_his_feeling_wins',
   'lucid_how_did_you_fail_one_sentence', 'lucid_misheard_is_checked', 'lucid_misheard_not_kept',
@@ -329,6 +329,20 @@ const TALKS = {
     const n = p.sent.length, c = await say(p, compass); log.push(c);
     out.open_compass = [await p.evaluate(() => S.tab === TABREAL(TAB.COMPASS)) && p.sent.length === n, 'model calls for it: ' + (p.sent.length - n)];
     await p.cx.close(); return out;
+  },
+  /* a live fear, then the charged word under it: her question that names it is what shows, 27 December */
+  async deeper(B, port, log) {
+    const T = ['Let us talk about deep water.', 'I am scared of what is in it.', 'Being pulled under.'];
+    const R = ['What about deep water is on your mind?', 'Scared of what is in it. What would it do?', 'Being pulled under, what is under that fear?'];
+    const p = await open(B, port, { reply: t => R[T.indexOf(t)] || 'What happened next?' }), out = {};
+    let last; for (const t of T) { last = await say(p, t); log.push(last); }
+    out.named_question_shown = [last.reply === R[2], last.reply];
+    await p.cx.close();
+    /* and a line that has to be held still leaves their words in front of what stands in */
+    const q = await open(B, port, { reply: t => t === T[2] ? 'Why are you such a coward?' : R[T.indexOf(t)] }); let s2;
+    for (const t of T) { s2 = await say(q, t); log.push(s2); }
+    out.held_stand_in_names_them = [/^Being pulled under\. /.test(s2.reply) && !/coward/.test(s2.reply), s2.reply];
+    await q.cx.close(); return out;
   },
   async complaint(B, port, log) {
     const [a, b, gripe, add] = FX.talks.complaint, same = 'What was the longest part of it?', done = 'Done, I added breathing to your ritual.';
@@ -768,7 +782,8 @@ const TALKS = {
     await reset(); log.push(await say(p, 'Ask me a thread.')); x = await say(p, 'No'); log.push(x);
     if (!/landlord|What happened today/.test(x.reply) || /brother/.test(x.reply)) bad.push('no got ' + x.reply);
     await reset(); x = await say(p, 'Why are we talking about this? We should be talking about my story.'); log.push(x);
-    if (x.reply !== 'Your story, then. What happened?') bad.push('the complaint got ' + x.reply);
+    /* words aimed at her reach her: any reply that goes back to their story, and never a line she already said */
+    if (!/\bstory\b|what happened|were you telling me/i.test(x.reply) || !/\?$/.test(x.reply) || log.slice(-3, -1).some(y => y.reply === x.reply)) bad.push('the complaint got ' + x.reply);
     await p.cx.close(); return { a_yes_opens_what_she_offered: [!bad.length && !p.errs.length, bad.concat(p.errs).join(' | ')] };
   },
   /* 27 December, the owner's own talk, line by line, with the bad lines the model really wrote */
@@ -790,7 +805,8 @@ const TALKS = {
     const aimedSent = n => p.sent.slice(n).filter(b => b.hint || b.brief || !/^(?:complain|correct)$/.test(b.act || 'complain')).map(b => JSON.stringify([b.act, b.hint, b.brief]).slice(0, 160));
     await record();
     for (const [t] of HIS) { const n = p.sent.length, x = await say(p, t); log.push(x);
-      if (!x.reply || WRONG.test(x.reply)) bad.push(t + ' got ' + x.reply);
+      /* 27 December: she answers it herself, so any reply that goes back to them with a question will do, said once */
+      if (!x.reply || WRONG.test(x.reply) || !/\?$|^Tell me/.test(x.reply) || log.slice(0, -1).some(y => y.reply === x.reply)) bad.push(t + ' got ' + x.reply);
       if (t !== 'Beers?' && aimedSent(n).length) bad.push(t + ' sent ' + aimedSent(n).join());
       if (/thread/.test(t) && !/^(?:On \w+ you told me .+\. Want to go there\?|What happened today that.s still on your mind\?)$/.test(x.reply)) bad.push('thread got ' + x.reply); }
     if (await named()) bad.push('kept a name: ' + await named());

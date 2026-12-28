@@ -137,6 +137,18 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
   const clip = () => p.evaluate(() => { stSrcSpeak = function () { return false; }; REL_REVIEWED_CLOCK.set = fn => setTimeout(fn, 10); });
   await clip();
 
+  g('NEVER THE SAME LINE TWICE, and words aimed at her reach the model, 27 December');
+  {
+    await own('mine'); reply = 'Your story, then. What happened?'; const rows = [], was = sent.length;
+    await turn('Why are we talking about this? We should be talking about my story.'); rows.push(((await rowNow()) || {}).q);
+    /* she answers this one herself, from what they have told (hubAskThread) */
+    const th = await hub('Ask me a thread.');
+    ok(th.hit && th.line && th.line !== rows[0], 'asked for a thread, she says something of her own: ' + JSON.stringify(th));
+    await turn('Beers?'); rows.push(((await rowNow()) || {}).q);
+    ok(sent.length >= was + 2, 'the other two reach the model: ' + (sent.length - was));
+    ok(rows.every((q, i) => q && (!i || q !== rows[i - 1])), 'and no line is said twice running: ' + JSON.stringify(rows));
+  }
+
   g('OFFER · held while SeaQ is still pulling threads, 27 December');
   {
     await own('mine'); const seen = [], was = sent.length;

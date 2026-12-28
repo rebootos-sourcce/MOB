@@ -74,6 +74,16 @@ function pmSide(c,word){
  if(/\bboth\b/.test(c)||new RegExp('\\bmy '+word+'s\\b').test(c)&&/^(?:shoulder|hip|hand|knee|shin|ankle|thigh|forearm|trap|heel)$/.test(word)||/\bmy (?:feet|calves)\b/.test(c))return 'both';
  var m=/\b(left|right)\b(?! (?:now|after|before|away|here|there|when|since|as)\b)/.exec(c);
  return m?m[1].charAt(0):'';}
+/* A REPORT OR A STORY, 28 December. A turn she asks about is answered by her and is not a turn of the talk, so
+   it may only be one that says the pain and nothing else: "my left hip is tight". "My chest got tight and I could
+   not breathe" is their story, and it was being taken off the entry. Every word left, once the part and the
+   feeling are lifted out, has to be on this list. */
+var PM_PLAIN=/^(?:i|i'm|im|i've|ive|my|the|a|an|there|there's|theres|is|are|it|it's|its|have|has|been|got|get|gets|getting|feel|feels|feeling|keeps?|really|so|very|bit|little|kind|sort|of|super|pretty|quite|still|again|now|right|left|both|side|sides|whole|own|in|on|at|and|too|also|lately|today|tonight|yesterday|this|morning|all|day|suddenly|clenched|some|lot|badly|bad|weird|just|okay|ok|um|uh|oh|well)$/;
+function painBare(text){
+ var t=' '+pmNorm(text).replace(/[.!?;]/g,' ')+' ';
+ PM_PARTS.map(function(p){return p[0];}).concat('(?:back|head)ache','back','legs?','(?:arms?|elbows?)',PM_FEEL+'|hurts?|hurting|pain|painful')
+  .forEach(function(rx){t=t.replace(new RegExp(' (?:'+rx+')(?= )','g'),' ');});
+ return t.split(' ').every(function(w){return !w||PM_PLAIN.test(w);});}
 /* one reading off a turn, or null when it tells of no pain of theirs */
 function painRead(text){
  var parts=pmNorm(text).split(/[.!?;]+/);
@@ -172,5 +182,5 @@ PM_ABOUT['Back of head']=PM_ABOUT.Head; PM_ABOUT['Back of hand']=PM_ABOUT.Palm;
 function painTouch(text,list){
  var t=pmNorm(text); if(!t)return null;
  return painPlaces(list).filter(function(p){return !p.quiet&&PM_ABOUT[p.reg]&&PM_ABOUT[p.reg].test(t);})[0]||null;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painRead:painRead, painNeed:painNeed, painName:painName,
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painRead:painRead, painBare:painBare, painNeed:painNeed, painName:painName,
  painAskLine:painAskLine, painAnswer:painAnswer, painSpot:painSpot, painSpotOk:painSpotOk, painPlaces:painPlaces, painTouch:painTouch});

@@ -1695,7 +1695,9 @@ function authTalkState(){
    /* the reply may name what the person asked for, 24 December (CQ design D2).
       Only a server that says so is sent the names. */
    wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION,
-   catchReady:b.catchRevision===CATCH_REVISION};
+   catchReady:b.catchRevision===CATCH_REVISION,
+   pictureReady:b.pictureRevision===SRC_PICTURE_REVISION,
+   recentMax:typeof b.recentMax==='number'&&b.recentMax>8?Math.floor(b.recentMax):0};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
    return {ok:true,on:false,by:'',state:'configured-off',version:2,v2ready:false};
   return {ok:false,on:false,by:'',state:r.late||!r.status||r.status>=500&&r.status!==503?
@@ -1767,6 +1769,8 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* the same words, read for one heavy thing in them (engine/catch.js), 24
     December. Nothing more is sent: this asks for a field back. */
  if(more&&more.catching)b.catchRevision=CATCH_REVISION;
+ /* the picture of this talk, for the reply to keep (engine/cqnote.js) */
+ if(more&&typeof more.picture==='string'){b.pictureRevision=SRC_PICTURE_REVISION; if(more.picture&&!held(more.picture))b.picture=more.picture;}
  /* the names of what CQ can do, never anything about the person */
  if(Array.isArray(abilities)&&abilities.length)b.abilities=abilities;
  if(revision&&claims)Object.assign(b,claims);

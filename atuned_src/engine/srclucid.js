@@ -444,7 +444,7 @@ function lucLine(o){
     said". His words are turned round to him, then one plain question, and the
     four layers only when he asks to go deeper. A thing said a while ago is
     named, or "that" means nothing. */
- var mine=src.c?lucSaid(src.t,src.c):'', q=fresh(rd.deep?LUC_LAYER.map(function(l){return l.ask;}):here?['What happened?','What do you remember most about it?','What was that like?']:['What happened?','What matters most in it for you?','What do you want to stay on?']);
+ var mine=src.c?lucSaid(src.t,src.c):'', q=fresh(rd.deep?LUC_LAYER.map(function(l){return l.ask;}):here?['What happened?','What do you remember most about it?','What did you need then?']:['What happened?','What matters most in it for you?','What do you want to stay on?']);
  if(!rd.act&&!rd.deep&&!here&&lead)return with_(lead,fresh(['What made you think of it?','What\u2019s behind that?']));
  var calm=mine.replace(/!$/,'.');
  if(mine&&!rd.act&&!rd.deep&&two&&said.indexOf(mine)<0)return [mine,calm].concat(q);

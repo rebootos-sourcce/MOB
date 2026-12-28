@@ -402,6 +402,36 @@ var SRC_BRIEF_REVISION='person-brief-2';
    the revision is 3: the server has to know it first, so the two are turned
    together or not at all. */
 var SRC_BRIEF_FORMULA={on:false};
+/* WHAT THEY HOLD ABOUT THEMSELVES, 27 December: their boundaries, the saboteurs and the archetype, shipped dark.
+   It is a new kind of record leaving the device and the Privacy page does not list it, so it stays off until that
+   page says so. Confirmed goes with their record, a reading of ours goes with the guesses, and what they turned down
+   does not go. Only what this turn is about goes, and never more than SRC_BRIEF_SELF_MAX characters in all. */
+var SRC_BRIEF_SELF={on:false}, SRC_BRIEF_SELF_MAX=300;
+var SRC_SELF_ASK=/\b(?:about me|who am i|why do i|why am i|i always|i keep|pattern|saboteurs?|self[- ]?sabotag\w*|archetypes?|boundar\w+)\b/i;
+var SRC_SELF_SIDE={husband:'partner',wife:'partner',partner:'partner',boyfriend:'partner',girlfriend:'partner',mum:'family',dad:'family',stepmum:'family',stepdad:'family',
+ son:'family',daughter:'family',baby:'family',child:'family',brother:'family',sister:'family',gran:'family',grandad:'family',uncle:'family',aunt:'family',cousin:'family',
+ niece:'family',nephew:'family',parents:'family',friend:'friends',neighbour:'community',boss:'coworkers',colleague:'coworkers'};
+/* x: {bounds:{side:[their lines]}, sabSaid:[names], sabRead:[names], archYes:[names], archRead:[names], archNo}. Pure. */
+function srcBriefSelf(x,said){
+ x=x||{}; said=String(said==null?'':said);
+ var out={}, self=SRC_SELF_ASK.test(said), two=function(a){return (Array.isArray(a)?a:[]).filter(function(v){return typeof v==='string'&&v.trim();}).slice(0,2);};
+ var sides=[], who=srcWho(said);
+ who.people.forEach(function(p){var s=SRC_SELF_SIDE[p.k]; if(s&&sides.indexOf(s)<0)sides.push(s);});
+ if(who.things.some(function(t){return t.k==='work';})&&sides.indexOf('coworkers')<0)sides.push('coworkers');
+ if(/\b(?:alone|on my own|by myself|lonely)\b/i.test(said))sides.push('alone');
+ var B=x.bounds||{};
+ if(!sides.length&&/\bboundar/i.test(said))sides=Object.keys(B);
+ var lines=[], from='';
+ sides.forEach(function(s){two(B[s]).forEach(function(l){if(lines.length<2){lines.push('\u201c'+srcBriefCut(l,100)+'\u201d'); from=from||s;}});});
+ if(lines.length)out.bound={w:[],t:'Their own boundary for '+from+': '+lines.join(' ')+'.'};
+ var mine=two(x.sabSaid), read=two(x.sabRead).filter(function(n){return mine.indexOf(n)<0;}).slice(0,1);
+ if(self&&mine.length)out.sab={w:mine,t:'Saboteurs they ticked as sounding like them: '+srcBriefList(mine)+'.'};
+ else if(self&&read.length)out.sabg={w:read,t:'A saboteur the app reads: '+read[0]+'.'};
+ var yes=two(x.archYes), guess=two(x.archRead);
+ if(!x.archNo&&/\barchetype|\bwho am i\b|\babout me\b/i.test(said)){
+  if(yes.length)out.arch={w:yes,t:'Archetypes they said fit them: '+srcBriefList(yes)+'.'};
+  else if(guess.length)out.archg={w:guess,t:'An archetype the app reads: '+srcBriefList(guess)+'.'};}
+ return out;}
 function srcBriefRevision(){return SRC_BRIEF_FORMULA.on?'person-brief-3':SRC_BRIEF_REVISION;}
 /* words and no figures, off formulaRead (engine/compute.js). Intention is who
    they want to become, so the rituals are their kept word and never that. */
@@ -432,11 +462,11 @@ function srcBriefWhole(w){
  if(!s.length)return null;
  return {w:[g.sun,g.moon,g.rising].filter(Boolean),
   t:'Quiet guides to how their energy moves, never a reason you say to them: '+s.join('; ')+'.'};}
-var SRC_BRIEF_ORDER=['name','top','cq','formula','laws','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
+var SRC_BRIEF_ORDER=['name','top','cq','formula','laws','bound','sab','arch','mem','avatar','mask','rel','last','practice','ritual','quest','turn','thread','stack','change','tests'];
 /* the story and 'recent' (the excerpts) are fitted after these, and the
    guesses after everything, so a guess is the first thing the cap takes */
-var SRC_BRIEF_GUESS=['feel','heard','week','topic','whole'];
-var SRC_BRIEF_REC=['top','cq','formula','laws','last','practice','ritual','quest','turn','change','tests'];
+var SRC_BRIEF_GUESS=['sabg','archg','feel','heard','week','topic','whole'];
+var SRC_BRIEF_REC=['top','cq','formula','laws','bound','sab','arch','last','practice','ritual','quest','turn','change','tests'];
 function srcBriefGroup(k){return k==='name'?'':SRC_BRIEF_GUESS.indexOf(k)>=0?'guess':SRC_BRIEF_REC.indexOf(k)>=0?'rec':'told';}
 function srcBriefList(a){
  var o=(Array.isArray(a)?a:[]).filter(function(x){return typeof x==='string'&&x.trim();}).map(function(x){return x.replace(/\s+/g,' ').trim();});
@@ -547,6 +577,8 @@ function srcPersonBrief(o,who,skip){
  var tp0=o.top&&cl(o.top.t,320); if(tp0)P.top={w:[cl(o.top.nm,40)],t:tp0};
  var fm=SRC_BRIEF_FORMULA.on&&srcBriefFormula(o.formula); if(fm)P.formula=fm;
  if(laws.length)P.laws={w:laws,t:'Lowest laws: '+laws.join(', ')+'.'};
+ if(SRC_BRIEF_SELF.on&&o.self){var me=srcBriefSelf(o.self,o.said), room=SRC_BRIEF_SELF_MAX;
+  ['bound','sab','sabg','arch','archg'].forEach(function(k){if(!me[k])return; var t=cl(me[k].t,200); if(t&&t.length<=room){P[k]={w:me[k].w,t:t}; room-=t.length;}});}
  if(feel.length||places.length)P.feel={w:feel.concat(places),
   t:(feel.length?'Heaviest feelings: '+feel.join(', then ')+(places.length?', mostly at '+srcBriefList(places):''):'Most of the charge sits at '+srcBriefList(places))+'.'};
  var be=cl(o.becoming,100).replace(/[.\s]+$/,''); if(be)P.avatar={w:[be],t:'Avatar: becoming '+be+'.'};

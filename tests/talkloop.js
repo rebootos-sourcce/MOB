@@ -263,9 +263,9 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     await p.waitForTimeout(3000);
     const live = await p.evaluate(() => ({ on: ST_REC_ON, hush: ST_HUSH, listen: ST_LISTEN }));
     ok(live.on && !live.hush && live.listen, 'after the greeting the recording is live again: ' + JSON.stringify(live));
-    ok(await say(p, 'my shoulders are tight'), 'and a sentence lands');
+    ok(await say(p, 'my boss kept me late'), 'and a sentence lands');
     await p.waitForTimeout(400);
-    ok(await p.evaluate(() => SRC_CHAT.some(r => r.w === 'me' && r.t === 'my shoulders are tight')), 'as the person\'s turn');
+    ok(await p.evaluate(() => SRC_CHAT.some(r => r.w === 'me' && r.t === 'my boss kept me late')), 'as the person\'s turn');
     ok(!p.errs.length, 'no page errors: ' + p.errs.join(' | '));
     await p.cx.close();
   }

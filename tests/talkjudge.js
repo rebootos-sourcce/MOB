@@ -359,7 +359,7 @@ const rows = p => p.evaluate(() => ({ me: SRC_CHAT.filter(r => r.w === 'me').map
     const h = await turn(p, 'He borrowed money from my mother and never paid her.'), y = await turn(p, 'Yeah.'), f = await turn(p, 'I felt embarrassed when he brought it up.');
     ok(f.length && f[0].ask !== false, 'a turn that names a feeling, after two questions: ' + J(f[0] && f[0].ask));
     ok(h.length && h[0].ask !== false, 'and one that adds to the story: ' + J(h[0] && h[0].ask));
-    ok(y.length && y[0].ask === false, 'a bare yeah still rests him from questions: ' + J(y[0] && y[0].ask));
+    ok(y.length && y[0].ask !== false, 'a bare yeah is an answer, so one question may follow: ' + J(y[0] && y[0].ask));
     const z = await turn(p, 'Stop asking me questions. I am angry.'); const zq = (await rows(p)).cq.pop(); ok((!z.length || z[0].ask === false) && !(await p.evaluate(() => srcNoAsk(null) === false)), 'and a person who says stop asking is not asked, feeling or not: ' + J([z.map(x => x.ask), zq]));
     /* one named function for the builder of the feeling list, read when it is there */
     const nm = await p.evaluate(() => { const was = typeof lucNamed === 'function' ? lucNamed : null; window.lucNamed = () => ({ w: 'hesitant', hint: 'what makes them hesitant' });

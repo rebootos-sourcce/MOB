@@ -146,6 +146,10 @@ engine/relex.js
 engine/cqplug.js
 engine/srclucid.js
 engine/cqsubject.js
+engine/cqdrift.js
+engine/cqbeat.js
+engine/cqbank.js
+engine/cqnote.js
 engine/cqflow.js
 engine/painmap.js
 engine/hubintent.js
