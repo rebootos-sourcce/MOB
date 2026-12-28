@@ -6659,3 +6659,9 @@ Seen live: a fear, then the charged word under it, and the app answered with its
 going deeper. While SeaQ is writing the talk (the model is ready and they said yes to it), the app holds that offer
 until they have said yes to her picture check. Asking for a release still works at any point. Team's pick: with no
 model, the offer runs as before.
+
+## Billing cards: one left edge, Your plan, Tier 1 2 3. 28 December
+
+His words on the live Billing page: "I kind of like this design, but I think the left justify the saboteurs, where it says you are on this, change it to your plan or current plan. Change move to tier 1, move to tier 2, etc. to just tier 1, tier 2, tier 3."
+
+Done in `atuned_src/ui/plans.js`: the Adds label and every list start on one left edge in every card; "You are on this" reads "Your plan"; the three buttons and the card headers read Tier 1, Tier 2, Tier 3, and each button is still named "Move to Tier N" for a screen reader. Checkout is unchanged. The plan names elsewhere in the product are unchanged.

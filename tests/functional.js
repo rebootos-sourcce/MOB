@@ -4717,11 +4717,16 @@ const tiers=await page.evaluate(async()=>{
     are held as they will be the day paying opens. Closed again at the end. */
  o.closedPay=(typeof pwPayOpen==='function')&&pwPayOpen();
  o.pressesClosed=o.presses.slice();
+ o.herePlan=((g.querySelector('.pt-row.on .pt-go')||{}).textContent||'').trim();
  o.goClosed={one:o.rowGo.one,two:o.rowGo.two,three:o.rowGo.three};
  PW_PAY_SEAM=true; renderAccount();
  g=document.getElementById('plantiers');
  o.presses=[...g.querySelectorAll('[data-ptier]')].map(b=>b.getAttribute('data-ptier'));
  o.footOpen=(g.querySelector('.ac-gf')||{}).textContent||'';
+ o.btns=[...g.querySelectorAll('[data-ptier]')].map(b=>[b.textContent,b.getAttribute('aria-label')]);
+ /* where the Adds label and each mark start, measured from their own card */
+ o.edges=[...g.querySelectorAll('.pt-row')].map(r=>{const x=r.getBoundingClientRect().left; /* the outer edge: the card in force is 2px of border and 7 of padding */
+  return [...r.querySelectorAll('.pt-add,.pt-mk')].map(e=>Math.round(e.getBoundingClientRect().left+parseFloat(getComputedStyle(e).paddingLeft)-x));});
  /* a press goes through the seam with the tier on the button */
  let called=null;
  bindPlan(function(what,tier){called={what:what,tier:tier};});
@@ -4772,7 +4777,7 @@ const tiers=await page.evaluate(async()=>{
  return o;});
 ok(tiers.there,'Billing carries the tiers group');
 /* the top rung is named Practitioner since 17 October, keyed four still */
-ok(JSON.stringify(tiers.rows)===JSON.stringify(['Free','Tier one','Tier two','Tier three','Practitioner']),
+ok(JSON.stringify(tiers.rows)===JSON.stringify(['Free','Tier 1','Tier 2','Tier 3','Practitioner']),
  'one row per tier, in ladder order, the gift left out: '+JSON.stringify(tiers.rows));
 ok(JSON.stringify(tiers.now)==='["Free"]','the tier in force is marked, and only it: '+JSON.stringify(tiers.now));
 /* P2-1 CLOSED STATE IS GONE, 16 November, 26a409e7, "Open checkout, per
@@ -4865,13 +4870,19 @@ ok(!tiers.planup,'and drops its own Move to, because the tiers below carry every
 ok((tiers.paneText.match(/On every tier/g)||[]).length===1,
  'what is on every tier is said once on the pane, not twice');
 ok(tiers.presses2.join()===(tiers.closed4?'three':'three,four'),'on tier two only the buyable rungs above are offered: '+tiers.presses2.join());
-ok(JSON.stringify(tiers.now2)==='["Tier two"]','and tier two is the one marked');
+ok(JSON.stringify(tiers.now2)==='["Tier 2"]','and tier two is the one marked');
 ok(tiers.called2&&tiers.called2.what==='portal'&&tiers.called2.tier===null,
  'on a live plan a press opens the portal, never a second checkout: '+JSON.stringify(tiers.called2));
 ok(tiers.calledDue&&tiers.calledDue.what==='portal',
  'past_due is still live, so it opens the portal too: '+JSON.stringify(tiers.calledDue));
 ok(tiers.calledEnded&&tiers.calledEnded.what==='checkout'&&tiers.calledEnded.tier==='three',
  'an ended plan reads free, so a press is a checkout with its tier: '+JSON.stringify(tiers.calledEnded));
+/* 28 December, his words: "left justify the saboteurs", "Your plan", and "just tier 1, tier 2, tier 3" */
+ok(tiers.herePlan==='Your plan','the card in force says Your plan: '+JSON.stringify(tiers.herePlan));
+ok(JSON.stringify(tiers.btns)===JSON.stringify([1,2,3].map(n=>['Tier '+n,'Move to Tier '+n])),
+ 'the presses read Tier 1, 2, 3 and are still named for what they do: '+JSON.stringify(tiers.btns));
+ok(tiers.edges.length===5&&new Set(tiers.edges.flat()).size===1,
+ 'the Adds label and every list start on one left edge in every card: '+JSON.stringify(tiers.edges));
 ok(tiers.small===0,'every control on the tiers meets the 44 pixel floor, '+tiers.small+' under it');
 
 /* ============================================================
