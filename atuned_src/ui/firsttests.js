@@ -12,9 +12,10 @@
 
    WHERE A PERSON MEETS THEM. Two presses under the Avatar's own entries in the
    left menu (ftRailHTML, team pick), which start the test from its first card.
-   The signal test opens by itself the first time
-   the Avatar page is on the screen, in place of the questions pop-up that
-   opened there (avqFirst, ui/avatarui.js), once on a device. The observer
+   THE SIGNAL TEST IS THE FIRST SECRET DOOR, 28 December (SIG29). It opens
+   only when asked. Once the avatar is set up SeaQ's ring turns green, and
+   pressing it, or saying "open my secret", starts the test (ftDoorOpen). It
+   no longer opens by itself on the Avatar page. The observer
    test stands between Begin and a person's first release (ftBefore, called by
    relStart and the Quick Release's Begin in ui/release.js). Both have a mark
    on the Avatar's stage, one each side of the figure's head: an open ring
@@ -36,7 +37,7 @@
    THE CARD SPEAKS NOTHING AND LISTENS TO NOTHING. A page put in the background
    pauses it, so a test is never finished by a tab nobody was looking at.
    ============================================================ */
-var FTU={open:false, run:null, pid:null, el:null, from:null, then:null, busy:false, keys:false, t:0, at:0, tries:0, arm:0};
+var FTU={open:false, run:null, pid:null, el:null, from:null, then:null, busy:false, keys:false, t:0, at:0};
 var FT_TICK_MS=100, FT_R=74, FT_C=2*Math.PI*FT_R;
 /* the marks, ring and never fill, on the house 24 grid */
 var FT_IC={
@@ -116,8 +117,9 @@ function ftCss(){
 /* ---------------- the marks on the Avatar, and the ring ---------------- */
 var FT_SAID={done:'done', part:'not finished', passed:'not done', pending:'not done'};
 /* CALLED BY THE SETUP RING (avqRing, ui/avatarui.js) with whether a question
-   waits, and answers whether the ring stands: a question, or a test nobody
-   has done or skipped, read off the record on every paint. */
+   waits, and answers whether that red ring stands: a question only. A test
+   waiting is never red: red is a warning, and the first test is a reward with
+   SeaQ's green ring (ftDoorDue below), so there is one ring at a time. */
 function ftRing(asked){
  var p=ftOwn(), W=ftWaiting(p), box=document.querySelector('#avbody .avb-fig');
  ftRailSync(p);
@@ -131,8 +133,7 @@ function ftRing(asked){
      +' data-tip-k="'+esc(T.nm)+'" data-tip="'+esc(unpackOf(T.gloss))+'"><span>'+ftSvg(FT_IC[k])+'</span>'+esc(T.nm.split(' ')[0])+'</button>';}).join(''));
    box.querySelectorAll('.ftl').forEach(function(b){b.onclick=function(){ftOpen(b.getAttribute('data-ft'));};});}}
  document.body.setAttribute('data-ftwait',String(W.length));
- if(!FTU.arm&&ftFirstDue()){FTU.tries=0; FTU.arm=setTimeout(ftFirstTry,300);} /* after the page change has put its own focus down */
- return !!asked||W.length>0;}
+ return !!asked;}
 
 /* THE LEFT MENU'S TWO PRESSES, drawn by avRailHTML (ui/avatarui.js). Own
    record only. A press here starts the test from its first card. */
@@ -148,25 +149,39 @@ function ftRailSync(p){
  if(p)document.querySelectorAll('#avrail [data-avtest]').forEach(function(b){b.setAttribute('aria-label',ftSaid(p,b.getAttribute('data-avtest')));});}
 function ftFresh(k){var p=ftOwn(); if(!p)return false; ftPut(p.id,k,null); return ftOpen(k);}
 
-/* ---------------- the two moments ---------------- */
-function ftArrived(set){
- try{ if(set)localStorage.setItem(AVS_ARRIVED,'1'); return !!localStorage.getItem(AVS_ARRIVED); }catch(e){ return true; }}
-function ftFirstDue(){
- var p=ftAuto()?ftOwn():null;
- return !!p&&!FTU.open&&!ftArrived()&&ftState(p,'signal')==='pending';}
-/* THE FIRST ARRIVAL ON THE AVATAR. The page is also painted while it is hidden
-   and behind the sign in door, so the test waits until the Avatar is what the
-   person is looking at. The device is marked only when it has opened. */
-function ftFirstBusy(){
- if(!isBooted()||S.tab!==TABREAL(TAB.INTAKE))return true;
- if(AVT.seen)return true;   /* they came here to see then and now, told they can stop: it waits for the next visit (ui/avthen.js) */
- if((typeof LOGIN!=='undefined'&&LOGIN.open)||(typeof OB!=='undefined'&&OB.open))return true;
- return [].some.call(document.querySelectorAll('[aria-modal="true"],#ftut'),function(d){var r=d.getBoundingClientRect(); return !!(r.width&&r.height);});}
-function ftFirstTry(){
- FTU.arm=0;
- if(!ftFirstDue())return;
- if(!ftFirstBusy()){ftArrived(true); ftOpen('signal'); return;}
- if(++FTU.tries<100)FTU.arm=setTimeout(ftFirstTry,600);}
+/* ---------------- the first secret door, and the first release ----------------
+   "After they've set up something, they done an avatar setup, they get the
+   ring, and when they ask, open my secret, hey, take a signal test." The
+   owner, 28 December; the ring is green, his ruling the same day. Set up is
+   the two people of the avatar (hubSetLeft, ui/hubsetup.js), read off the
+   record on every paint. A test that was skipped is not offered again. */
+function ftDoorDue(){
+ var p=ftOwn(); if(!p||FTU.open||ftvOn()||hubSetLeft().length)return false;
+ var s=ftState(p,'signal'); return s==='pending'||s==='part';}
+/* pressed: by the ring. Asked by voice or typed, the line goes back to be
+   said. With no voice the test is the card, which needs none. */
+function ftDoorOpen(pressed){
+ if(!ftDoorDue())return false;
+ HUB.armed=null; HUB.set=null;
+ if(ftvCant()){ftOpen('signal'); return 'Here is your first secret.';}
+ if(S.tab!==TABREAL(TAB.STORY)){if(typeof STV!=='undefined'&&STV)STV.dash=false; setTab(TAB.STORY);}
+ else if(typeof STV!=='undefined'&&STV&&STV.dash){STV.dash=false; render();}
+ ftvStart('signal');
+ /* a press is a call for SeaQ, so she listens for the word once she has asked
+    for it. Asked aloud, the microphone is already theirs */
+ if(FTV)FTV.mic=!!pressed;
+ ftRingSync();
+ return 'Here is your first secret.';}
+function ftRingSync(){
+ if(typeof avqRing==='function'&&S.tab===TABREAL(TAB.INTAKE))avqRing();
+ if(typeof questRingPaint==='function')questRingPaint();
+ if(typeof sxSoon==='function')sxSoon();}
+/* THE RELEASE OFFERED AT THE END, a separate thing from the test, and only on
+   a yes. It asks for the story, the release's own first question. */
+function ftRelease(){return (typeof hrOpening==='function'&&hrOpening(false))||hrAsk({});}
+function ftReleaseGo(){
+ setTab(TAB.STORY); if(typeof STV!=='undefined'&&STV&&STV.dash){STV.dash=false; render();}
+ HUB.pressing=true; try{hubSay(ftRelease());}finally{HUB.pressing=false;}}
 /* STRAIGHT BEFORE A FIRST RELEASE. go is the release's own start. True means
    the test stands and the release waits for it: finished or skipped, go runs
    on that same press, so the sound the release makes still has a press behind
@@ -199,7 +214,7 @@ function ftClose(){
  document.removeEventListener('visibilitychange',ftHide);
  var k=FTU.run.k; if(FTU.el&&FTU.el.parentNode)FTU.el.parentNode.removeChild(FTU.el);
  FTU.el=null;
- if(S.tab===TABREAL(TAB.INTAKE)&&typeof avqRing==='function')avqRing();
+ ftRingSync();
  /* focus goes back only for a person on the keyboard: on a phone it would open the mark's tooltip over the page */
  var f=FTU.from; FTU.from=null; if(!FTU.keys)return;
  /* back to the same kind of press it came from: the menu's (which starts over) or the stage's mark (which picks up) */
@@ -247,6 +262,7 @@ function ftPress(e){
  else if(a==='skip'){ftAbandon(FTU.pid,FTU.run.k); ftGo();}
  else if(a==='pause'){FTU.run=FTU.run.p?ftResume(FTU.run):ftPause(FTU.run); FTU.at=Date.now(); ftPaint('pause');}
  else if(a==='done')ftGo();
+ else if(a==='release'){ftClose(); ftReleaseGo();}
  else if(a==='hand'){var h=ftHand(); ftClose(); if(h)fsGo(h);}
  else if(a==='nothing')ftTo(ftNothing(FTU.run));
  else if(a==='repeat')ftTo(ftStep(ftStart(FTU.run.k)));
@@ -259,7 +275,7 @@ function ftKey(e){
  var L=[].slice.call(FTU.el.querySelectorAll('button,[tabindex="0"]')); if(!L.length)return;
  var i=L.indexOf(document.activeElement), n=e.shiftKey?(i<=0?L.length-1:i-1):(i<0||i===L.length-1?0:i+1);
  e.preventDefault(); e.stopPropagation(); L[n].focus();}
-var FT_HAND={signal:'story', observer:'release'};
+var FT_HAND={observer:'release'};
 function ftHand(){var k=FT_HAND[FTU.run.k]; return fsMine()&&fsStep()===k?k:'';}
 function ftBtn(a,t,pri){return '<button type="button" class="ft-b'+(pri?' pri':'')+'" data-fta="'+a+'">'+esc(t)+'</button>';}
 function ftActs(s){
@@ -270,6 +286,7 @@ function ftActs(s){
  if(s.kind==='again')return ftBtn('repeat','Repeat',true)+ftBtn('done','Not now');
  /* the end hands over to the step it stands before, when that is the step this
     person is on (fsStep, ui/firstturn.js), and Done is beside it */
+ if(s.kind==='end'&&r.k==='signal'&&!FTU.then)return ftBtn('release','Try a release',true)+ftBtn('done','Done');
  if(s.kind==='end')return FTU.then?ftBtn('done','Start the release',true)
   :ftHand()?ftBtn('hand',FS_SAY[ftHand()],true)+ftBtn('done','Done'):ftBtn('done','Done',true);
  return ftBtn('pause',r.p?'Resume':'Pause')+ftBtn('next',FTU.busy?'Try again':'Next');}
@@ -336,7 +353,7 @@ function ftvStart(k){
  ftvNext(600);
  return 'Here is the '+ftTest(k).nm.toLowerCase()+'.';}
 function ftvNext(ms){var F=FTV; if(!F)return; clearTimeout(F.t); F.t=setTimeout(ftvTick,ms);}
-function ftvEnd(){var F=FTV; if(F){clearTimeout(F.t); F.seq++;} FTV=null;}
+function ftvEnd(){var F=FTV; if(F){clearTimeout(F.t); F.seq++;} FTV=null; if(F)ftRingSync();}
 function ftvHush(){var F=FTV; if(!F)return; F.seq++; F.air=false; clearTimeout(F.t); if(typeof srcVoiceCut==='function')srcVoiceCut();}
 /* the end is only ever reached through a save, as on the card */
 function ftvTo(run){
@@ -352,8 +369,13 @@ function ftvTick(){
  if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort)||typeof ST_LIVE!=='undefined'&&String(ST_LIVE||'').trim()){ftvNext(400); return;}
  var s=ftStepOf(F.run), len;
  if(F.j<s.say.length){ftvSpeak(s.say[F.j]); return;}
- if(s.kind==='end'){ftvEnd(); return;}
+ if(s.kind==='end'){
+  ftvEnd();
+  /* the signal test ends on "Want to try one?": the yes is the release's */
+  if(F.run.k==='signal')HUB.armed={at:Date.now(),kind:'ftrel',pid:CURP.id};
+  return;}
  len=ftStepMs(s);
+ if(!len&&F.mic){F.mic=false; if(!ST_LISTEN&&!ST_WANT_LISTEN&&S.tab===TABREAL(TAB.STORY))stMic(true);}
  if(!len)return;   /* begin, the question, the offer to repeat: a person's turn */
  var now=Date.now(); if(F.left===null){F.left=len; F.at=now;}
  F.left-=now-F.at; F.at=now;
@@ -378,6 +400,9 @@ function ftvTake(v){
  if(!ftvOn()||HUB.pressing||(typeof stSafe==='function'&&stSafe())||srcSafe(v)){ftvHush(); ftvEnd(); return false;}
  var t=hubNorm(v).replace(/^(?:cq|seaq) /,''), F=FTV, s=ftStepOf(F.run), k=F.run.k, i;
  if(!t)return true;
+ /* a yes or a no on the last question is the release's answer, not the walk's */
+ if(k==='signal'&&s.kind==='end'&&F.j>=s.say.length-1&&(HUB_YES.test(t)||HUB_NO.test(t))){
+  ftvHush(); ftvEnd(); HUB.armed={at:Date.now(),kind:'ftrel',pid:CURP.id}; return false;}
  for(i=0;i<HUB_RITCTL.length;i++)if(HUB_RITCTL[i][1].test(t)&&!(HUB_RITCTL[i][0]==='resume'&&!F.paused)){
   var c=HUB_RITCTL[i][0];
   if(c==='stop'){ftvHush(); ftvEnd(); return ftvSay('Stopped.');}
@@ -398,5 +423,6 @@ function ftvTake(v){
   if(HUB_NO.test(t)){ftvHush(); ftvEnd(); return ftvSay('Okay.');}}
  if(ftvElse(v,t)){ftvHush(); ftvEnd(); return false;}
  return true;}
-cqPlug({id:'firsttests',asks:[{name:'firsttest',kind:'read',words:function(t){var k=ftSayAsk(t); return k?{arg:k}:null;}}],
+cqPlug({id:'firsttests',job:{ftrel:{run:ftRelease,staged:function(){return true;},no:'Okay. It\'s here when you want it.'}},
+ asks:[{name:'firsttest',kind:'read',words:function(t){var k=ftSayAsk(t); return k?{arg:k}:null;}}],
  read:{firsttest:ftvStart}});

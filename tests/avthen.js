@@ -91,9 +91,9 @@ async function page() {
     await p.evaluate(() => { delete CURP.archSeed.said; HUB.armed = null; fhArch(); }); const l3 = await hub('no'); ok(/off your pages/.test(l3) && await p.evaluate(() => CURP.archSeed.said.yes === false && !firstArchKept(CURP).length && fhArch() === ''), 'no names nobody and is not asked again: ' + l3);
     ok(!p.errs.length, 'no page error: ' + J(p.errs)); await cx.close(); }
   { g('THE SIGNAL TEST WAITS'); const p = await (await browser.newContext({ viewport: { width: 1600, height: 1000 } })).newPage(); await load(p, '&firsttests=1');
-    const due = await p.evaluate(() => { const now = new Date().toISOString(); CURP.story.entries.push({ t: now, text: 'My sister rang and I felt guilty.', imprints: 1, bands: {} }); CURP.achieve = { v: 1, marks: ['told', 'released', 'first'].map(k => ({ k: 'mark:' + k, at: null, v: 1, ev: ['state:' + k] })) }; fsHush(); const d = ftFirstDue(); fsGo('closed'); return d; });
-    await p.waitForTimeout(2500); const s = await p.evaluate(() => ({ then: !!document.getElementById('avthen'), test: !!document.getElementById('ft'), due: ftFirstDue() }));
-    ok(due && s.then && !s.test && s.due, 'a person told they can stop is not handed a test: it is still due next visit: ' + J(s)); }
+    const due = await p.evaluate(() => { const now = new Date().toISOString(); CURP.story.entries.push({ t: now, text: 'My sister rang and I felt guilty.', imprints: 1, bands: {} }); CURP.achieve = { v: 1, marks: ['told', 'released', 'first'].map(k => ({ k: 'mark:' + k, at: null, v: 1, ev: ['state:' + k] })) }; fsHush(); const d = ftState(CURP, 'signal') === 'pending'; fsGo('closed'); return d; });
+    await p.waitForTimeout(2500); const s = await p.evaluate(() => ({ then: !!document.getElementById('avthen'), test: !!document.getElementById('ft'), due: ftState(CURP, 'signal') === 'pending' }));
+    ok(due && s.then && !s.test && s.due, 'a person told they can stop is not handed a test: it waits to be asked for: ' + J(s)); }
   await browser.close();
 }
 (async () => { headless(); await page(); console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed'); if (fails.length) { console.log(fails.map(f => '  - ' + f).join('\n')); process.exit(1); } })()

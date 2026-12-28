@@ -75,7 +75,7 @@ function headless() {
   ok(lines.every(l => l.t && (!!l.from !== (l.placeholder === true))), 'every line is either cited or marked a sample, never both and never neither');
   const tasks = fs.readFileSync(path.join(ROOT, 'TASKS.md'), 'utf8');
   const flat = tasks.replace(/\s+/g, ' ');
-  ok(/^## SIG28\. The signal test and observer test, his words of 28 December/m.test(tasks) && lines.every(l => l.from === 'SIG28'), 'every line is cited to his words of 28 December, and the record is there');
+  ok(/^## SIG28\. The signal test and observer test, his words of 28 December/m.test(tasks) && lines.every(l => l.from === 'SIG28' || l.from === 'SIG29') && /^## SIG29\. The first secret door/m.test(tasks), 'every line is cited to his words of 28 December, and the record is there');
   ['how sensitive you are to feeling the charge of emotion run through your body', 'What did you feel, and where did you feel it?', 'slowly backing through each one as a level of awareness', 'Until we have reached our core'].forEach(w => {
     const spoken = E.FT_ORDER.map(k => E.FT_TESTS[k].steps.map(s => s.say.join(' ')).join(' ')).join(' ').replace(/\u2019/g, "'");
     ok(flat.includes(w) && spoken.replace(/\s+/g, ' ').toLowerCase().includes(w.toLowerCase()), 'his typed words are spoken as typed: ' + w); });
@@ -197,6 +197,8 @@ async function fresh(browser, w, h, o) {
 const hook = p => p.evaluate(() => { window.__st = []; const so = status; status = function (m, k) { window.__st.push([String(m || ''), k || '']); return so.apply(this, arguments); }; });
 const said = p => p.evaluate(() => window.__st);
 const toAvatar = p => p.evaluate(() => setTab(TAB.INTAKE));
+/* the test opens only when asked (SIG29), so a card walk asks */
+const openSig = async p => { await toAvatar(p); await p.evaluate(() => ftOpen('signal')); return up(p); };
 const up = p => p.waitForSelector('#ft', { timeout: 5000 }).then(() => true, () => false);
 const card = p => p.evaluate(() => { const e = document.getElementById('ft'); if (!e) return null;
   const R = x => { const r = x.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; };
@@ -244,7 +246,7 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
 
   g('I FELT NOTHING offers to repeat and keeps no date');
   for (const [w, h] of [[1440, 900], [390, 844]]) {
-    const p = await fresh(browser, w, h); await toAvatar(p); await up(p);
+    const p = await fresh(browser, w, h); await openSig(p);
     for (let i = 0; i < 8; i++) await press(p, 'next');
     let c = await card(p);
     ok(c.step === 'ask' && c.h === 'What did you feel, and where did you feel it?' && c.btn.map(b => b.t).includes('I felt nothing'), 'the question, with a way to say nothing');
@@ -299,11 +301,49 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
   }
 
   for (const [w, h] of [[1440, 900], [390, 844]]) {
+    g('THE FIRST SECRET DOOR, at ' + w);
+    const p = await fresh(browser, w, h);
+    await p.evaluate(() => { window.SAID = []; window.MIC = 0; window.srcVoiceWhyNot = () => ''; window.stSrcSpeak = (l, o) => { SAID.push(String(l)); setTimeout(() => o && o.onEnd && o.onEnd(true, 'played'), 10); return true; };
+      window.stMic = () => { MIC++; }; FTV_GAP = 10; FT_TESTS.signal.steps.forEach(s => { if (s.ms) s.ms = 20; }); FT_BREATH.in_ = 2; FT_BREATH.out = 2; FT_BREATH.more = 0;
+      if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.KNOW); render(); });
+    const ring = () => p.evaluate(async () => { await new Promise(r => setTimeout(r, 250)); questRingPaint(); const b = [...document.querySelectorAll('.sum-hello')].filter(x => x.getClientRects().length)[0];
+      return b && { q: b.getAttribute('data-quest'), tip: b.getAttribute('data-tip'), sh: getComputedStyle(b).boxShadow }; });
+    const to = s => p.waitForFunction(s => FTV && FTV.run.s === s && FTV.j >= ftStepOf(FTV.run).say.length, s, { timeout: 20000 }).then(() => true, () => false);
+    ok(await p.evaluate(() => !ftDoorDue() && ftDoorOpen(false) === false), 'no door before the avatar is set up');
+    ok((await ring() || {}).q !== 'door', 'and no ring');
+    await p.evaluate(() => { CURP.avatar = Object.assign({}, CURP.avatar, { description: 'calm', shedDescription: 'worry' }); pSave(); render(); });
+    let r = await ring();
+    ok(r && r.q === 'door' && /47, 181, 132/.test(r.sh) && /first secret/i.test(r.tip), 'set up: one green ring, and it says what it is: ' + JSON.stringify(r));
+    await toAvatar(p); r = await ring();
+    ok(await p.evaluate(() => !document.body.classList.contains('avq-wait')) && (!r || r.q === 'door'), 'no red ring beside it on the Avatar');
+    await p.evaluate(() => { setTab(TAB.STORY); render(); });
+    ok(await p.waitForSelector('svg.sxr .sxr-hit[aria-label^="Your first secret"]', { state: 'attached', timeout: 15000 }).then(() => true, () => false), 'on Story the ring draws round SeaQ');
+    ok(await p.evaluate(() => !document.querySelector('.sxp') && document.querySelector('svg.sxr circle').getAttribute('stroke') === '#2FB584' && !FTV), 'green, no panel, nothing started by itself');
+    if (SHOTS) { await p.waitForTimeout(1900); await p.screenshot({ path: path.join(SHOTS, 'door-ring-' + w + '.png') }); }
+    await p.evaluate(() => document.querySelector('svg.sxr .sxr-hit').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+    ok(await to('open') && await p.evaluate(() => /first layer/.test(SAID.join(' ')) && /neuroharmonics/.test(SAID.join(' ')) && !/neural harmonics/i.test(SAID.join(' '))), 'a press: SeaQ says the intro and starts the test');
+    ok(await p.waitForFunction(() => MIC === 1, null, { timeout: 5000 }).then(() => true, () => false), 'and listens for the word, once');
+    await p.evaluate(() => hubTry('stop'));
+    for (const words of ['open my secret', 'Open my secret door.', 'show me my secret', 'open the secret']) {
+      await p.evaluate(w => hubTry(w), words);
+      ok(await p.evaluate(() => !!FTV && FTV.run.k === 'signal' && !FTV.mic), 'asked aloud: ' + words); await p.evaluate(() => hubTry('stop')); }
+    await p.evaluate(() => { SAID.length = 0; hubTry('open my secret'); }); await to('open'); await p.evaluate(() => hubTry('we will begin')); await to('ask');
+    await p.evaluate(() => hubTry('a warm tight feeling in my chest'));
+    ok(await p.waitForFunction(() => !FTV && HUB.armed && HUB.armed.kind === 'ftrel', null, { timeout: 15000 }).then(() => true, () => false), 'walked to the end, the release is only offered');
+    ok(await p.evaluate(() => /can help it go faster than saying the words alone\. Want to try one\?/.test(SAID.join(' ')) && !hubRunning() && !rcptOf(CURP.id, false).length), 'after the ruled line, and nothing is released');
+    ok(await p.evaluate(() => !ftDoorDue() && !document.querySelector('svg.sxr .sxr-hit[aria-label^="Your first"]')) && (await ring() || {}).q !== 'door', 'the test done, the ring is gone');
+    await p.evaluate(() => { SAID.length = 0; hubTry('yes'); });
+    ok(await p.evaluate(() => !!HUB.set && HUB.set.k === 'rel' && /story/.test(SAID.join(' '))), 'a yes starts the release at its own first question: ' + await p.evaluate(() => SAID.join(' ')));
+    ok(await p.evaluate(() => { HUB.set = null; const d = ftDoorOpen(false); return d === false; }), 'and the door is not offered twice');
+    ok(!p.errs.length, 'no page error ' + p.errs.join(' | ')); await p.cx.close();
+  }
+
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
     g('OPENS AND DRIVES, the signal test at ' + w);
     const p = await fresh(browser, w, h);
-    ok(!(await p.$('#ft')), 'nothing opens before the Avatar page is on the screen');
-    await toAvatar(p);
-    ok(await up(p), 'the signal test opens the Avatar');
+    await toAvatar(p); await p.waitForTimeout(1500);
+    ok(!(await p.$('#ft')), 'the Avatar page opens nothing by itself');
+    ok(await openSig(p), 'asked, the card opens');
     let c = await card(p);
     ok(c && c.step === 'open' && c.h === 'Welcome to the Signal test' && !(await p.$('#avpop')), 'on its first card, with no other pop-up');
     /* the name carries its meaning, and the meaning is in front of the sheet: it opened behind it, at 60 under 93 */
@@ -329,25 +369,26 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     ok((await said(p)).some(x => x[1] === 'ok' && /Signal test kept/.test(x[0])), 'and it was said');
     ok(!JSON.stringify(await p.evaluate(() => CURP.practice)).match(/unsure|"yes"|"no"/), 'the answer is on nothing');
     const hb = (await card(p)).btn.map(b => b.t);
-    ok(hb.includes('Tell a story') && hb.includes('Done'), 'its end hands a new person to the next step, a story, with Done beside it: ' + hb.join());
+    ok(hb.includes('Try a release') && hb.includes('Done'), 'its end offers a release, with Done beside it: ' + hb.join());
+    ok((await card(p)).cue === await p.evaluate(() => FT_LINES.bridge.t) && !(await card(p)).over, 'and says why the torso, in his ruled words');
     await press(p, 'done');
     ok(!(await p.$('#ft')) && !(await p.evaluate(() => document.activeElement.classList.contains('ftl'))), 'Done closes it, and a press by hand opens no tooltip behind it');
     const mk = await p.evaluate(() => [...document.querySelectorAll('.ftl')].map(b => { const r = b.getBoundingClientRect(), f = b.closest('.avb-fig').getBoundingClientRect(); return { k: b.dataset.ft, s: b.dataset.state, l: r.left - f.left, r: f.right - r.right, y: r.top, w: r.width, h: r.height, n: b.getAttribute('aria-label'), tip: !!b.dataset.tip }; }));
     ok(mk.length === 2 && mk[0].s === 'done' && mk[1].s === 'pending' && /done/.test(mk[0].n) && /not done/.test(mk[1].n), 'its mark on the stage reads done and the other does not');
     ok(Math.abs(mk[0].l - mk[1].r) <= 1 && mk[0].y === mk[1].y && mk.every(m => m.w >= 44 && m.h >= 44 && m.tip), 'one each side, level, even, 44 or more, with a meaning');
-    ok(await p.evaluate(() => document.body.dataset.ftwait) === '1' && await p.evaluate(() => document.body.classList.contains('avq-wait')), 'and the setup ring counts one waiting');
+    ok(await p.evaluate(() => document.body.dataset.ftwait) === '1', 'and one test is still counted as waiting');
     if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: path.join(SHOTS, 'avatar-' + w + '.png') }); }
     await p.reload({ waitUntil: 'load' }); await booted(p); await toAvatar(p); await p.waitForTimeout(1200);
     ok(!(await p.$('#ft')) && await p.evaluate(() => ftState(CURP, 'signal')) === 'done', 'after a reload it is done and does not open again');
-    await p.evaluate(() => { ftOpen('signal'); FTU.run = { k: 'signal', s: 'end', b: 0, e: 0, p: false }; ftPaint(); }); await press(p, 'hand');
-    ok(!(await p.$('#ft')) && await p.evaluate(() => S.tab === TABREAL(TAB.STORY)), 'and Tell a story goes to the story');
+    await p.evaluate(() => { ftOpen('signal'); FTU.run = { k: 'signal', s: 'end', b: 0, e: 0, p: false }; ftPaint(); }); await press(p, 'release');
+    ok(!(await p.$('#ft')) && await p.evaluate(() => S.tab === TABREAL(TAB.STORY) && HUB.set && HUB.set.k === 'rel'), 'and Try a release asks for the story, nothing started');
     ok(!p.errs.length, 'no page error ' + p.errs.join(' | '));
     await p.cx.close();
   }
 
   g('LEAVE AT ANY STEP, by keyboard, and come back');
   {
-    const p = await fresh(browser, 1600, 1000); await toAvatar(p); await up(p);
+    const p = await fresh(browser, 1600, 1000); await openSig(p);
     await p.keyboard.press('Enter');
     ok((await card(p)).step === 'sit', 'Enter on the control in focus begins it');
     await p.keyboard.press('Enter'); ok((await card(p)).paused, 'and pauses it');
@@ -371,7 +412,7 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
 
   g('THE CLOCK IS THE REAL ONE, and a hidden page stops it');
   {
-    const p = await fresh(browser, 390, 844, { reduced: true }); await toAvatar(p); await up(p);
+    const p = await fresh(browser, 390, 844, { reduced: true }); await openSig(p);
     for (let i = 0; i < 4; i++) await press(p, 'next');
     ok((await card(p)).step === 'yes', 'at think yes'); await p.waitForTimeout(4500);
     let c = await card(p); ok(c.b === 1 && c.on === 2, 'four and a half seconds in, the second of ten is lit');
@@ -384,7 +425,7 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
 
   g('A SAVE THE BROWSER REFUSES');
   {
-    const p = await fresh(browser, 1600, 1000); await toAvatar(p); await up(p);
+    const p = await fresh(browser, 1600, 1000); await openSig(p);
     await p.evaluate(() => { window.__set = STORE.set; STORE.set = function (k, v) { if (k === PKEY) throw new Error('QuotaExceededError'); return window.__set(k, v); }; });
     for (let i = 0; i < 8; i++) await press(p, 'next');
     await press(p, 'answer');
@@ -397,7 +438,7 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
 
   g('SKIP, AN EXAMPLE, AND ANOTHER PERSON');
   {
-    const p = await fresh(browser, 1600, 1000); await toAvatar(p); await up(p); await press(p, 'skip');
+    const p = await fresh(browser, 1600, 1000); await openSig(p); await press(p, 'skip');
     ok(!(await p.$('#ft')) && await p.evaluate(() => ftState(CURP, 'signal')) === 'passed' && !(await rec(p)).s, 'Skip closes it and nothing is recorded');
     ok(await p.evaluate(() => ftWaiting(CURP).join()) === 'observer', 'the ring does not call for it again');
     await p.evaluate(() => { showMark(CURP); renderAvatar(); });
