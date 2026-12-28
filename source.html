@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7914 901480b3 2026-12-28 10:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v7916 6dfc2829 2026-12-28 11:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -166971,7 +166971,10 @@ function planTiersCss(){
   '#settings .ac-wrap.bil{max-width:1200px;gap:8px;padding:0 16px;min-height:100%;box-sizing:border-box;justify-content:safe center}',
   /* the Account page's header: its dial, its name, the address under it */
   B+'.ac-hd{gap:0}',
-  B+'.ac-dial{width:64px;height:64px}',
+  B+'.bil-ring{display:block;width:64px;height:64px}',
+  B+'.bil-ring .lr-ring{stroke:var(--edge)}',
+  B+'.bil-ring .lr-seat{fill:var(--panel)}',
+  B+'.bil-mid{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
   B+'.ac-hd h2{margin:0;font-size:28px}',
   B+'.ac-em{font-size:13px;color:var(--mid)}',
   B+'.ac-body{gap:0}',
@@ -167046,14 +167049,14 @@ function planTiersCss(){
   B+'.pt-legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}',
   /* a short screen keeps the words and drops the dial */
   '@media (min-width:761px) and (max-height:800px){',
-  ' '+B+'.ac-dial{display:none}}',
+  ' '+B+'.bil-ring{display:none}}',
   '@media (max-width:1100px){',
   ' '+B+'.pt-list{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}',
   ' '+B+'.pt-al{grid-template-columns:repeat(3,minmax(0,1fr))}}',
   /* a phone: name and price on one line, the tier in force first */
   '@media (max-width:760px){',
   ' #settings .ac-wrap.bil{padding:8px 16px 64px;gap:12px;justify-content:flex-start}',
-  ' '+B+'.ac-dial{width:64px;height:64px}',
+  ' '+B+'.bil-ring{width:56px;height:56px}',
   ' '+B+'.pt-grp{gap:12px}',
   ' '+B+'.pt-list{grid-template-columns:minmax(0,1fr);gap:12px}',
   ' '+B+'.pt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:8px 16px 12px;text-align:left}',
@@ -167910,6 +167913,16 @@ function accDial(sec){
   h+='<g class="ac-ring" style="--d:'+(i*70)+'ms"><circle cx="100" cy="100" r="'+r+'" fill="none" stroke="'+c+'" stroke-opacity=".42"/>'
    +'<circle cx="'+(100+r*Math.cos(i*2.4-1.57)).toFixed(1)+'" cy="'+(100+r*Math.sin(i*2.4-1.57)).toFixed(1)+'" r="2.4" fill="'+c+'"/></g>';});
  return h+'<g class="ac-mid" style="color:'+seatCol(sec.b)+'" transform="translate(70 70) scale(2.5)">'+sec.ic+'</g></svg>';}
+/* BILLING WEARS THE SIGN IN SCREEN'S RING, 28 December: paper, one hairline
+   circle and seven small open rings in the seat colors (loginShell,
+   ui/login.js, whose .lr-ring and .lr-seat rules draw it). The dark dial read
+   to him as a record, "like I'm about to enter a disco". */
+function accRing(sec){
+ var TAU=Math.PI*2;
+ var seats=INTRO_COL.map(function(c,i){ var a=TAU/4+i*TAU/7;
+  return '<circle class="lr-seat" style="--c:'+c+'" cx="'+(400+Math.cos(a)*352).toFixed(1)+'" cy="'+(400+Math.sin(a)*352).toFixed(1)+'" r="40"/>';}).join('');
+ return '<svg class="bil-ring" viewBox="0 0 800 800" aria-hidden="true"><circle class="lr-ring" cx="400" cy="400" r="352"/>'+seats
+  +'<g class="bil-mid" style="color:'+seatCol(sec.b)+'" transform="translate(268 268) scale(11)">'+sec.ic+'</g></svg>';}
 /* A REDRAW IS NOT AN ARRIVAL, 27 December. Every press rewrites this page, so
    the dial's rings went dark and drew again, a switch was replaced before its
    knob could slide, and a keyboard lost its place. The rings keep their own
@@ -167955,14 +167968,14 @@ function renderAccount(){
   case 'help':    body=accHelp(); break;
   default:        body=accAccount();}
  var sec=accSec(ACC_OPEN);
- /* BILLING IS ITS OWN PAGE, 28 December: the Account dial, "Billing" and the
+ /* BILLING IS ITS OWN PAGE, 28 December: the sign in screen's ring, "Billing" and the
     address it is billed under, no section strip (planTiersCss, ui/plans.js).
     The profile menu carries every section. */
  var bil=sec.k==='billing';
  var h='<div class="ac-wrap'+(bil?' bil':'')+'"'+(bil?' style="--c:'+seatCol(sec.b)+'"':'')+'>'
   /* plain: this is a person's own name, and title casing a name is a claim
      about how they spell it. de Vries is not De Vries. */
-  +'<div class="ac-hd">'+accDial(sec)+(bil?'':'<div class="pm-eye">Account</div>')
+  +'<div class="ac-hd">'+(bil?accRing(sec):accDial(sec)+'<div class="pm-eye">Account</div>')
   +'<h2 class="kb-h plain">'+esc(bil?sec.nm:who)+'</h2>'
   /* AND THE ACCOUNT IT IS SIGNED IN UNDER, ab691ec on the old line. The header
      named the profile and never the account, and the email stood only on the
@@ -186530,7 +186543,13 @@ bindPlan(function(what,tier){
  if(!ask){ status('Could not open the billing page. Nothing has changed.','fail'); return; }
  var page=(what==='portal')?'billing':'checkout';
  ask.then(function(r){
-  if(!r.ok){ status(r.say,'fail'); return; }
+  if(!r.ok){
+   /* signed out, a press to buy goes to the sign in form, not to a line that
+      fades: he pressed and saw no payment page */
+   if(what==='checkout'&&!authSession()){
+    if(typeof sheetShut==='function')sheetShut();
+    ACC_OPEN='account'; setTab(TAB.SETTINGS); renderAccount();}
+   status(r.say,'fail'); return; }
   /* the redirect itself is the one step nothing here can rehearse: a browser that refuses to
      navigate (a locked down kiosk mode, an extension) must say so rather than sit on a button
      that looks pressed and did nothing. */
@@ -186811,5 +186830,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014964820"></div>
+<div id="eof" hidden data-len="014966143"></div>
 </body></html>
