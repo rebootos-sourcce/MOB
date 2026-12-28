@@ -18,7 +18,7 @@ His words: "The first billing page is okay. Um, it's still not in our site desig
 - Each card leads with its price, then its patterns, then only what that tier adds, by name. No ring gauges, no unlabelled marks. The closed tier is quieter and says "Not open yet".
 - "New patterns" and "The chain" are off the "every tier" row: they read as included on every tier, and they are what a tier changes.
 - The bottom is four facts, each a mark, a header and a few words, with the full sentence on hover or tap: charged monthly, stop any time, your card, refunds. Privacy and Terms beside them. The invoices row and both card paragraphs are gone.
-- The header is the sign-in screen's light ring, not the dark dial. A signed-out press to buy opens the sign-in form.
+- Every account section's header is the sign-in screen's light ring, not the dark dial (Account, Profiles, Display, Security, Privacy, Billing, Help). A signed-out press to buy opens the sign-in form.
 - Manage billing sits on the card the person is on. Checkout and payment page calls are unchanged.
 
 ## Billing is one screen, in the current look (28 December)

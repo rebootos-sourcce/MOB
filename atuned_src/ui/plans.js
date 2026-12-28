@@ -317,10 +317,7 @@ function planTiersCss(){
   '#settings .ac-wrap.bil{max-width:1200px;gap:8px;padding:0 16px;min-height:100%;box-sizing:border-box;justify-content:safe center}',
   /* the Account page's header: its dial, its name, the address under it */
   B+'.ac-hd{gap:0}',
-  B+'.bil-ring{display:block;width:64px;height:64px}',
-  B+'.bil-ring .lr-ring{stroke:var(--edge)}',
-  B+'.bil-ring .lr-seat{fill:var(--panel)}',
-  B+'.bil-mid{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
+  B+'.ac-dial{width:64px;height:64px}',
   B+'.ac-hd h2{margin:0;font-size:28px}',
   B+'.ac-em{font-size:13px;color:var(--mid)}',
   B+'.ac-body{gap:0}',
@@ -395,14 +392,14 @@ function planTiersCss(){
   B+'.pt-legal a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}',
   /* a short screen keeps the words and drops the dial */
   '@media (min-width:761px) and (max-height:800px){',
-  ' '+B+'.bil-ring{display:none}}',
+  ' '+B+'.ac-dial{display:none}}',
   '@media (max-width:1100px){',
   ' '+B+'.pt-list{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}',
   ' '+B+'.pt-al{grid-template-columns:repeat(3,minmax(0,1fr))}}',
   /* a phone: name and price on one line, the tier in force first */
   '@media (max-width:760px){',
   ' #settings .ac-wrap.bil{padding:8px 16px 64px;gap:12px;justify-content:flex-start}',
-  ' '+B+'.bil-ring{width:56px;height:56px}',
+  ' '+B+'.ac-dial{width:56px;height:56px}',
   ' '+B+'.pt-grp{gap:12px}',
   ' '+B+'.pt-list{grid-template-columns:minmax(0,1fr);gap:12px}',
   ' '+B+'.pt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:8px 16px 12px;text-align:left}',

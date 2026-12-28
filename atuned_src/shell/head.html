@@ -11680,8 +11680,11 @@ body.tab-settings .mid .col{display:none}
 #settings .ac-hd{display:flex;flex-direction:column;align-items:center;gap:8px}
 #settings .ac-hd h2{margin:0;font-size:28px}
 #settings .ac-dial{width:144px;height:144px}
-#settings .ac-tk{fill:none;stroke:var(--dim);stroke-opacity:.55;stroke-width:6;stroke-dasharray:.8 6.74}
-#settings .ac-ring{transform-origin:100px 100px;animation:acIn .8s var(--ease-out) calc(var(--d) - var(--ac-age,0ms)) backwards}
+/* the light ring (accRing, ui/account.js) in every lighting; r is held here
+   because the sign in screen's phone rule sizes .lr-seat for its own circle */
+#settings .ac-dial .lr-ring{stroke:var(--edge)}
+#settings .ac-dial .lr-seat{fill:var(--panel);r:40px}
+#settings .ac-ring{transform-origin:400px 400px;animation:acIn .8s var(--ease-out) calc(var(--d) - var(--ac-age,0ms)) backwards}
 #settings .ac-mid{fill:none;stroke:currentColor;stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
 @keyframes acIn{from{opacity:0;transform:rotate(-70deg)}}
 #settings .ac-body{display:flex;flex-direction:column;align-items:stretch;gap:32px}
