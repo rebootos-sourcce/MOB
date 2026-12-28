@@ -3234,7 +3234,7 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
   &&planSeesAt('free').length===0&&planSeesAt('nonsense').length===0,
   'what a tier sees is every built row at or below it, and a tier that does not exist sees none');
  ok(['torus','aura','ebody'].every(k=>SEE_ORDER.indexOf(k)<0),'the Avatar\'s layers are not rungs, so no reading is emptied for them');
- ok(E.planLockedSay(['sab','cx','kund','reg'])==='saboteurs, unlocked on tier one and above; complexes, unlocked on tier two and above; the registers, unlocked on tier three and above',
+ ok(E.planLockedSay(['sab','cx','kund','reg'])==='saboteurs, unlocked on Tier 1 and above; complexes, unlocked on Tier 2 and above; the registers, unlocked on Tier 3 and above',
   'a locked clause is grouped by the tier that unlocks it, and leaves out what has no surface');
  ok(E.planSightSay(null)==='your own reading, without what is running it'&&E.planSightSay(mk('two'))==='your own reading, with saboteurs, complexes and the torus',
   'what a plan sees is said as one clause, off the table');
@@ -3461,10 +3461,12 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  ok(E.PLAN_BY.four.nm==='Practitioner','the rung keyed four is named Practitioner, got '+JSON.stringify(E.PLAN_BY.four.nm));
  ok(!E.PLANS.some(p=>/\btier[ -]?(?:four|4)\b/i.test(p.nm+' '+p.d)),
   'no plan row says tier four, in its name or its sentence');
+ ok(!E.PLANS.some(p=>/\btier[ -]?(?:one|two|three)\b/i.test(p.nm+' '+p.d)),
+  'a numbered rung is written in digits, never tier one, two or three');
  /* inside a sentence a numbered rung lowercases and Practitioner keeps its
     capital, so a Move to reads "Move to Practitioner" and not a person to see */
- ok(E.planNmIn(E.PLAN_BY.one)==='tier one'&&E.planNmIn(E.PLAN_BY.four)==='Practitioner'&&E.planNmIn(null)==='',
-  'a tier named inside a sentence: tier one lowercases, Practitioner does not, nothing is empty');
+ ok(E.planNmIn(E.PLAN_BY.one)==='Tier 1'&&E.PLAN_BY.two.nm==='Tier 2'&&E.PLAN_BY.three.nm==='Tier 3'&&E.planNmIn(E.PLAN_BY.four)==='Practitioner'&&E.planNmIn(null)==='',
+  'a tier named inside a sentence: Tier 1 keeps its digit and capital, Practitioner does not, nothing is empty');
  /* A DIFFERENCE ONLY MEANS SOMETHING WHEN THE PERIODS MATCH. Free is ten a
     week and tier one is four hundred a month. Subtracting gave 390 more a
     month, which is arithmetic over two different units. */
