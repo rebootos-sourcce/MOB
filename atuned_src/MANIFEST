@@ -243,6 +243,7 @@ ui/questui.js
 ui/threadquestui.js
 ui/hubsetup.js
 ui/hubrelease.js
+ui/relquiet.js
 ui/hubmore.js
 ui/hubthread.js
 ui/catchui.js
