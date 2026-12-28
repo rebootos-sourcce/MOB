@@ -6624,8 +6624,9 @@ try{
     stand in its place above 900 */
  await pd.setViewportSize({width:901,height:1000});
  const prow=await pd.evaluate(async()=>{loadP(0);setTab(TAB.FIELD);render(); await new Promise(r=>setTimeout(r,260));
-  return [...document.querySelectorAll('#frows .fr-r[data-q=lean]')].map(e=>({h:Math.round(e.getBoundingClientRect().height),v:e.querySelector('.fr-v').textContent,t:e.querySelector('.fr-b').getBoundingClientRect().width}));});
- ok(prow.length===2&&prow.every(x=>x.h>=44&&x.v==='\u2013'&&x.t>0),'and keeps its height, its dash and its track on both rows, '+JSON.stringify(prow));
+  return [...document.querySelectorAll('#frows .fr-r[data-q=lean]')].map(e=>({h:Math.round(e.getBoundingClientRect().height),v:e.querySelector('.fr-v').textContent,n:e.querySelector('.fr-n').textContent}));});
+ /* NAMED CHANGE, 28 December, approved: orientation is one row of words, so unread it is its name and the dash */
+ ok(prow.length===1&&prow.every(x=>x.h>=44&&x.v==='\u2013'&&x.n==='Orientation'),'and keeps its height and its dash on its row, '+JSON.stringify(prow));
  ok(/[Nn]othing read yet/.test(dial.blank.title),
   'and says so where a person can ask, got '+JSON.stringify(dial.blank.title));
  ok(/[Nn]othing read yet/.test(dial.blank.pol),
@@ -7793,13 +7794,13 @@ try{
  const rowsAt=async fn=>{await fp.setViewportSize({width:901,height:1000}); await fp.evaluate(()=>render()); await fp.waitForTimeout(300);
   const out=await fp.evaluate(fn); await fp.setViewportSize({width:900,height:1000}); await fp.evaluate(()=>render()); await fp.waitForTimeout(300); return out;};
  const slim=()=>rowsAt(()=>{const f=document.getElementById('frows'), rr=[...f.querySelectorAll('.fr-r')].map(e=>{const r=e.getBoundingClientRect(),n=e.querySelector('.fr-n').getBoundingClientRect();
-   return {nm:e.querySelector('.fr-n').textContent,v:e.querySelector('.fr-v').textContent,w:parseFloat(e.style.getPropertyValue('--w'))||0,h:r.height,l:Math.round(r.left),wd:Math.round(r.width),nt:n.top,nb:n.bottom};});
+   return {nm:e.querySelector('.fr-n').textContent,h:r.height,l:Math.round(r.left),wd:Math.round(r.width),nt:n.top,nb:n.bottom};});
   return {rr,gutter:rr.length?Math.round(rr[0].l-f.getBoundingClientRect().left):null,wire:!!f.querySelector('.rw-bus,.rw-rad'),
    sw:[...f.querySelectorAll('.fr-sw')].map(e=>Math.round(e.getBoundingClientRect().height)),wave:f.querySelectorAll('path.wv,.rb-wave').length};});
  const sl=await slim(), four=sl.rr.filter(x=>/^(Vitality|Awareness|Will|Radiance)$/.test(x.nm)).slice(0,4);
  ok(four.map(x=>x.nm).join()==='Vitality,Awareness,Will,Radiance'&&four.every(x=>x.h>=44&&x.wd>=44),
   '1 December: the four are buttons, in reading order, each at the 44px floor, '+JSON.stringify(four.map(x=>[x.nm,x.h,x.wd])));
- ok(sl.rr.length===17&&sl.rr.every((r,i)=>!i||r.nt>=sl.rr[i-1].nb)&&new Set(sl.rr.map(r=>r.l)).size===1&&new Set(sl.rr.map(r=>r.wd)).size===1,
+ ok(sl.rr.length===15&&sl.rr.every((r,i)=>!i||r.nt>=sl.rr[i-1].nb)&&new Set(sl.rr.map(r=>r.l)).size===1&&new Set(sl.rr.map(r=>r.wd)).size===1,
   'r1: every row stacked one on top of the next, in one column of one width, '+sl.rr.length);
  ok(!sl.wire&&sl.gutter!==null&&sl.gutter<=1,'RB, RZ: the unnamed wire beside the rows is gone and its gutter with it, '+JSON.stringify({wire:sl.wire,gutter:sl.gutter}));
 
@@ -7877,18 +7878,17 @@ try{
  const moRows=await rowsAt(async()=>{
   /* rest is watched and not timed: the tween steps by frames, which a loaded machine hands out slowly */
   const rest=async()=>{let was='', same=0; for(let i=0;i<300&&same<6;i++){await new Promise(r=>setTimeout(r,100));
-    const now=[...document.querySelectorAll('#frows .fr-r')].map(e=>e.querySelector('.fr-v').textContent+e.style.getPropertyValue('--w')).join(); same=now===was?same+1:0; was=now;}};
+    const now=[...document.querySelectorAll('#frows .fr-r')].map(e=>e.textContent+e.getAttribute('data-pct')).join(); same=now===was?same+1:0; was=now;}};
   const read=()=>{const q=n=>[...document.querySelectorAll('#frows .fr-r')].find(e=>e.querySelector('.fr-n').textContent===n);
-    const cq=q('CQ'), v=q('Vitality'); return {on:!!v&&v.getClientRects().length>0,cq:parseFloat(cq.querySelector('.fr-v').textContent),v:parseFloat(v.style.getPropertyValue('--w'))};};
+    const cq=q('CQ'), v=q('Vitality'); return {on:!!v&&v.getClientRects().length>0,cq:+cq.getAttribute('data-pct'),v:+v.getAttribute('data-pct'),w:v.querySelector('.stw-w').textContent};};
   loadP(PERSON('Marcus'));render(); await rest(); const a=read(), aw=Math.round(compute().CQ);
   loadP(PERSON('James'));render(); const from=read(); await rest(); return {a,from,b:read(),aw,bw:Math.round(compute().CQ)};});
  ok(moRows.a.on&&moRows.b.on,'the vitality row is on screen, so what follows is measured on what a person sees');
- ok(Math.abs(moRows.a.v-moRows.b.v)>1&&Math.abs(moRows.from.v-moRows.a.v)<1&&Math.abs(moRows.b.v-mo.goal2)<0.6,
-  'a changed vitality is laid out as a sweep and not a snap: leaves from '+moRows.from.v+' and lands on '+moRows.b.v);
- /* on its way and not yet there: loadP renders once and render() again, so the first read can be a step along */
- ok(moRows.a.cq===moRows.aw&&moRows.b.cq===moRows.bw&&moRows.aw!==moRows.bw&&moRows.from.cq!==moRows.b.cq
-  &&(moRows.from.cq-moRows.b.cq)*(moRows.a.cq-moRows.from.cq)>=0,
-  'RB: the CQ row sweeps too, leaving from '+moRows.from.cq+' for '+moRows.b.cq);
+ /* NAMED CHANGE, 28 December: a row says a word and five dots, so it takes its new word at once and nothing sweeps */
+ ok(Math.abs(moRows.a.v-moRows.b.v)>1&&moRows.from.v===moRows.b.v&&Math.abs(moRows.b.v-mo.goal2)<=0.6,
+  'a changed vitality is on its row at once: '+moRows.a.v+' to '+moRows.b.v);
+ ok(moRows.a.cq===moRows.aw&&moRows.b.cq===moRows.bw&&moRows.aw!==moRows.bw&&moRows.from.cq===moRows.b.cq,
+  'RB: the CQ row changes with it, '+moRows.a.cq+' to '+moRows.b.cq);
  ok(Math.abs(mo.end-mo.goal2)<0.05,'and lands exactly on its value, '+mo.end.toFixed(2)+' against '+mo.goal2.toFixed(2));
 
  /* ROUND OM AND OO, THE LEFT MENU RE-CUT. His words: "For coherence and

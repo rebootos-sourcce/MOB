@@ -2545,7 +2545,8 @@ function bmOne(){return BM.phone||!!BM.one;}
 function bmTwin(){return !!BM.bar&&!bmOne();}
 /* the Body on a phone, one figure with the seven seats in a column in the margin beside it */
 function bmSide(){return !!BM.bar&&bmOne();}
-function bmBarW(){return Math.round(clamp(BM.W*.136,148,150));}
+/* 28 December: 170, so a seat's pill holds "moderately impaired" */
+function bmBarW(){return Math.round(clamp(BM.W*.136,168,170));}
 function bmViews(){return bmOne()?(BM.face==='back'?BMV1:BMV0):BMV01;}
 /* TWO PANELS, OR ONE. With both figures up, the Front is the left half of the
    well and the Back the right half, and each has a camera of its own: a
@@ -4486,13 +4487,18 @@ function bmSeatPills(r){
   var step=bmFlowStep(st.pass), say=st.hot?bmSeatSay(st):'Nothing carrying, '+fmtPct('pass',st.pass)+' of the flow getting through';
   var col=bmRgba(bmMix(bmTone(bmSeatC(b.b),st.pass),[255,255,255],.12),Math.max(.74,bmGlowOf(st.pass).l));
   /* the load, only where the reading holds one: nothing is printed for none */
-  var load=bmSeatLoad(b.b), full=load>0?' '+load+' percent full: the charge its addresses hold against the most they could.':'';
+  /* the word and five dots, and no number on the face (28 December); a practitioner's view keeps the figure */
+  var load=bmSeatLoad(b.b), f=load==null?null:stFace('seat:'+b.k,load,true), fig=BM.host&&BM.host.id==='prbody';
+  var full=f?' '+load+'% full: the charge its addresses hold against the most they could.'+f.move:'';
+  if(f){say+='. Flow here reads '+step; step=f.s.nm;}
   return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
    +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(b.nm+', '+step)+'"'
-   +' data-tip="'+esc(u('seat')+' '+say+'.'+full)+'" aria-label="'+esc(b.nm+', '+step+'. '+say+(load>0?', '+load+' percent full':''))+'">'
+   +' data-tip="'+esc(u('seat')+' '+say+'.'+full)+'" aria-label="'+esc(b.nm+', '+step+'. '+say+(f?', '+load+' percent full':''))+'">'
    +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
    +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span>'
-   +(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')+'</button></div>';}).join(''):'';
+   +(!f?'':fig?(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')
+    :'<span class="bm-spd" aria-hidden="true">'+f.dots+'</span><span class="bm-spw" aria-hidden="true">'+f.word+f.arrow+'</span>')
+   +'</button></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which
     carries the tops bmSeatPos set and so never matches */
  if(BM.seatHtml!==html||!k.firstChild!==!html){k.innerHTML=html;BM.seatHtml=html;BM.seatPK='';BM.focDom=null;

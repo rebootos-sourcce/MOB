@@ -19,9 +19,10 @@
    ring fill) went with them and is not checked. The phone holds that nothing
    of either is drawn and that each row of its list opens in the Insight panel.
 
-     RM1   seventeen readings and seven seats, in order, one left edge and width
-     RM4   each row prints the engine's own figure and fills to it
-     RM5   positive carries the halo and negative the pitchfork
+     RM1   fifteen readings and seven seats, in order, one left edge and width
+     RM4   each row holds the engine's own figure and says it as a word and
+           dots, no number on the face (28 December, approved)
+     RM5   a positive lean carries the halo and a negative one the pitchfork
      RM6   each row's colour
      RM7   no mark stands alone
      RM8   every row carries its plain meaning
@@ -34,8 +35,9 @@
    ============================================================ */
 const ROWS=[
  /* name, meaning's context, what its press opens */
- ['CQ','rail','Core'],['Shadow','rail','Core'],['Positive','rail','Orientation'],['Negative','rail','Orientation'],
- ['Masculine','rail','Balance'],['Feminine','rail','Balance'],
+ ['CQ','rail','Core'],['Shadow','rail','Core'],
+ /* one row of words each since 28 December, named for the side it leans to */
+ ['Lean','rail','Orientation'],['Side','rail','Balance'],
  ['Vitality','rail','Energy'],['Awareness','rail','Energy'],['Will','rail','Energy'],['Radiance','rail','Energy'],
  ['Awareness','gate','Awareness'],['Detachment','gate','Detachment'],['Intention','gate','Intention'],
  ['Ignorance','gate','Ignorance'],['Attachment','gate','Attachment'],['Aversion','gate','Aversion'],
@@ -67,7 +69,9 @@ async function railMenuGate(browser,FILE,ok,booted){
   const vis=e=>e.getClientRects().length>0;
   return [...document.querySelectorAll('#frows .fr-r')].filter(vis).map(e=>{const r=e.getBoundingClientRect(), n=e.querySelector('.fr-n'), ic=e.querySelector('.fr-i svg');
    const pr=document.createElement('i'); pr.style.color='var(--c)'; e.appendChild(pr); const c=getComputedStyle(pr).color; pr.remove();
-   return {tag:e.tagName, nm:n.textContent.trim(), v:e.querySelector('.fr-v').textContent.trim(), w:parseFloat(e.style.getPropertyValue('--w'))||0, c,
+   const p=e.getAttribute('data-pct'), fv=e.querySelector('.fr-v');
+   return {tag:e.tagName, nm:n.textContent.trim(), v:p===null?'\u2013':p+'%', face:e.textContent, word:(e.querySelector('.stw-w')||{}).textContent||'',
+    on:e.querySelectorAll('.std i.on').length, dash:fv?fv.textContent.trim():'', c,
     ic:!!ic&&ic.getBoundingClientRect().width>0, d:ic&&ic.querySelector('path')?ic.querySelector('path').getAttribute('d'):'',
     tip:e.getAttribute('data-tip')||'', aria:e.getAttribute('aria-label')||'', l:Math.round(r.left), wd:Math.round(r.width), h:r.height, top:r.top,
     cut:n.scrollWidth>n.clientWidth+0.5, nt:n.getBoundingClientRect().top, nb:n.getBoundingClientRect().bottom};});};
@@ -88,29 +92,36 @@ async function railMenuGate(browser,FILE,ok,booted){
    const flow=(document.querySelector('#keylo .rb-flow')||{getAttribute:()=>''}).getAttribute('data-v')||'';
    const col=s=>{const i=document.createElement('i'); i.style.color=s; document.body.appendChild(i); const c=getComputedStyle(i).color; i.remove(); return c;};
    const root=col(seatCol('Root')), heart=col(seatCol('Heart'));
-   return {figs:[pc(R.CQ),pc(R.lawSQ),pc(L.ben),pc(L.mal),pc(masc),pc(100-masc)].concat(dial('keytop'),
+   const side=(a,x,y)=>Math.round(a)>50?x:Math.round(a)<50?y:null;
+   const lean=side(L.ben,'Leaning positive','Leaning negative')||'Even', bal=side(masc,'Leaning masculine','Leaning feminine')||'Even';
+   return {pairs:[lean,bal],figs:[pc(R.CQ),pc(R.lawSQ),Math.round(lean==='Leaning negative'?L.mal:L.ben)+'%',
+     Math.round(bal==='Leaning feminine'?100-masc:masc)+'%'].concat(dial('keytop'),
      verpRead().map(v=>fmtPct('gate',v.pct)),[/[0-9]/.test(flow)?flow:'\u2013']),
-    cols:[col(getComputedStyle(document.body).getPropertyValue('--accent').trim()),root,heart,root,null,null,
+    cols:[col(getComputedStyle(document.body).getPropertyValue('--accent').trim()),root,lean==='Leaning negative'?root:heart,null,
      col(seatCol('Solar')),col(seatCol('3rd Eye')),col(seatCol('Throat')),null,heart,heart,heart,root,root,root,null],
     halo:RB_IC.halo, fork:RB_IC.negative};});
   ok(d.dials===0,'RM1: '+tag+'no old dial or bar is drawn, '+d.dials);
-  ok(JSON.stringify(got.map(x=>x.nm))===JSON.stringify(ROWS.map(x=>x[0])),'RM1: '+tag+'the seventeen readings, in order, '+got.map(x=>x.nm).join(','));
+  const NAMES=ROWS.map((x,i)=>x[0]==='Lean'?want.pairs[0]:x[0]==='Side'?want.pairs[1]:x[0]);
+  ok(JSON.stringify(got.map(x=>x.nm))===JSON.stringify(NAMES),'RM1: '+tag+'the fifteen readings, in order, '+got.map(x=>x.nm).join(','));
   ok(new Set(got.map(x=>x.l)).size===1&&new Set(got.map(x=>x.wd)).size===1&&got.every((x,i)=>!i||x.nt>=got[i-1].nb),
    'RM1: '+tag+'one left edge, one width, stacked');
   for(let i=0;i<ROWS.length;i++){
-   const [nm,cx]=ROWS[i], x=got[i]||{}, at=tag+nm+(cx==='gate'?' (action)':'')+': ';
-   const say=await pg.evaluate(([n,c])=>unpackOf(n,c),[nm,cx]);
-   ok(x.v===want.figs[i],'RM4: '+at+'prints the engine\'s own figure, '+x.v+' for '+want.figs[i]);
-   const fig=/[0-9]/.test(x.v||'')?parseFloat(x.v):0;
-   ok(nm==='Flow'||Math.abs(x.w-fig)<=0.6,'RM4: '+at+'and its bar fills to it, '+x.w+' for '+x.v);
+   const [key,cx]=ROWS[i], x=got[i]||{}, nm=NAMES[i], pair=key==='Lean'||key==='Side', at=tag+nm+(cx==='gate'?' (action)':'')+': ';
+   const sides=key==='Lean'?['Positive','Negative']:key==='Side'?['Masculine','Feminine']:[nm];
+   const say=await pg.evaluate(([n,c])=>unpackOf(n,c),[sides[0],cx]);
+   ok(x.v===want.figs[i],'RM4: '+at+'holds the engine\'s own figure, '+x.v+' for '+want.figs[i]);
+   ok(!/[0-9%]/.test(x.face||'0'),'RM4: '+at+'and prints no number, '+x.face);
+   const fig=/[0-9]/.test(x.v||'')?parseInt(x.v,10):null;
+   const table=fig===null||pair?null:await pg.evaluate(([p,load])=>{const s=load?nodeStateOf(p/10):amountOf(p);return [s.nm,s.dots];},[fig,key==='Shadow']);
+   ok(pair?!x.on&&!x.word:fig===null?x.dash==='\u2013':x.word===table[0]&&x.on===table[1],'RM4: '+at+'and says it off the table, '+JSON.stringify([x.word,x.on,table]));
    if(want.cols[i])ok(x.c===want.cols[i],'RM6: '+at+'its own colour, '+x.c+' for '+want.cols[i]);
    ok(x.ic,'RM7: '+at+'its mark stands beside its word');
    ok(!!say&&x.tip.indexOf(say)>=0,'RM8: '+at+'carries its plain meaning, '+JSON.stringify(x.tip.slice(0,80)));
-   ok(x.tag==='BUTTON'&&x.aria.indexOf(nm+', '+(x.v==='\u2013'?'not read':x.v))===0,'RM9: '+at+'a button that says its name and figure, '+x.aria);
+   ok(x.tag==='BUTTON'&&x.aria.indexOf(nm+', ')===0&&(x.v==='\u2013'?/not read$/.test(x.aria):x.aria.indexOf(x.v)>0),'RM9: '+at+'a button that says its name and figure, '+x.aria);
    ok(x.h>=44&&x.wd>=44,'RM10: '+at+'at least 44 by 44, '+x.wd+' by '+x.h);
    ok(x.cut===false,'RM11: '+at+'its word is not cut');
   }
-  ok(!!got[2]&&want.halo.indexOf(got[2].d)>=0&&want.fork.indexOf(got[3].d)>=0&&got[2].d!==got[3].d,'RM5: '+tag+'positive carries the halo and negative the pitchfork');
+  ok(!!got[2]&&(want.pairs[0]==='Leaning negative'?want.fork:want.halo).indexOf(got[2].d)>=0&&want.halo!==want.fork,'RM5: '+tag+'a positive lean carries the halo and a negative one the pitchfork');
   const sw=await pg.evaluate(()=>{const pass=rbSeatPass(compute().seats), nm=rbSeatNames();
    return [...document.querySelectorAll('#frows .fr-sw')].map((e,i)=>{const r=e.getBoundingClientRect();
     return {ok:e.getAttribute('data-tip')===nm[i]+' lets '+fmtPct('flow',pass[i]*100)+' through.'&&e.getAttribute('aria-label')===nm[i], nm:nm[i], w:r.width, h:r.height, tab:e.getAttribute('tabindex')};});});
@@ -118,7 +129,7 @@ async function railMenuGate(browser,FILE,ok,booted){
   sw.forEach(x=>ok(x.ok&&x.tab==='0'&&x.w>=40&&x.h>=44,'RM13: '+tag+x.nm+' says what it lets through and can be pressed, '+JSON.stringify(x)));
   /* every door opens its own reading */
   for(let i=0;i<ROWS.length+SEATS;i++){
-   const seat=i>=ROWS.length, nm=seat?sw[i-ROWS.length]&&sw[i-ROWS.length].nm:ROWS[i][0], head=seat?'Flow':ROWS[i][2];
+   const seat=i>=ROWS.length, nm=seat?sw[i-ROWS.length]&&sw[i-ROWS.length].nm:NAMES[i], head=seat?'Flow':ROWS[i][2];
    await clear(pg); const was=await insight(pg);
    const el=(await pg.$$('#frows .fr-r,#frows .fr-sw'))[i]; if(el)await el.click(); await pg.waitForTimeout(400);
    const now=await insight(pg);
@@ -145,7 +156,7 @@ async function railMenuGate(browser,FILE,ok,booted){
   const un=await pg.evaluate(READ);
   ok(await pg.evaluate(()=>!!compute().unread),'RM12: '+tag+'the blank profile reads as unread');
   ok(un.length===ROWS.length,'RM12: '+tag+'every row still stands, '+un.length);
-  un.forEach((x,i)=>ok(x.v==='\u2013'&&x.w===0&&/, not read$/.test(x.aria),'RM12: '+tag+x.nm+' prints no figure and fills nothing, '+JSON.stringify([x.v,x.w,x.aria])));
+  un.forEach((x,i)=>ok(x.v==='\u2013'&&x.dash==='\u2013'&&!x.on&&!x.word&&/, not read$/.test(x.aria),'RM12: '+tag+x.nm+' prints no figure, word or dot, '+JSON.stringify([x.v,x.on,x.aria])));
   ok(await pg.evaluate(n=>document.querySelectorAll('#frows .fr-sw[data-unread]').length===n,SEATS),'RM12: '+tag+'no seat is claimed');
   }catch(e){ok(false,'RM1: '+tag+'the group threw, '+String(e.message).split('\n')[0]);}
   ok(err.length===0,'RM1: '+tag+'no page errors, '+err.join(' | '));

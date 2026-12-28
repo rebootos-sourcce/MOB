@@ -83,7 +83,7 @@ async function fieldNightGate(browser,FILE,ok,booted){
  const rowPass=async nm=>{
   await who(nm);
   const n=await pg.evaluate(()=>document.querySelectorAll('#frows .fr-r,#frows .fr-sw').length);
-  ok(n>=24,'ROWS '+nm+': the rail has its 17 rows and 7 flow swatches, '+n);
+  ok(n>=22,'ROWS '+nm+': the rail has its 15 rows and 7 flow swatches, '+n);
   const dead=await pg.evaluate(()=>[...document.querySelectorAll('#frows .fr-r,#frows .fr-sw')].filter(e=>
     !(e.tagName==='BUTTON'||e.getAttribute('role')==='button')).map(e=>e.getAttribute('aria-label')));
   ok(!dead.length,'ROWS '+nm+': every row is a button, not a carrier that does nothing, dead: '+(dead.join('; ')||'none'));
@@ -120,20 +120,19 @@ async function fieldNightGate(browser,FILE,ok,booted){
  await who('Sofia');
  const c=await pg.evaluate(()=>{
   const lum=c=>{const m=String(c).match(/[\d.]+/g)||[0,0,0], k=/^color\(/.test(String(c))?255:1;return k*(.2126*m[0]+.7152*m[1]+.0722*m[2]);};
-  const rad=[...document.querySelectorAll('#frows .fr-r')].filter(e=>/^Radiance/.test(e.getAttribute('aria-label')))[0];
-  const fill=rad&&rad.querySelector('.fr-b i'), vit=[...document.querySelectorAll('#frows .fr-r')].filter(e=>/^Vitality/.test(e.getAttribute('aria-label')))[0];
-  const pairs=['CQ','Shadow','Positive','Negative','Masculine','Feminine'].map(n=>{
-   const e=[...document.querySelectorAll('#frows .fr-r')].filter(x=>(x.getAttribute('aria-label')||'').indexOf(n+',')===0)[0];
+  const rows=[...document.querySelectorAll('#frows .fr-r')];
+  const rad=rows.filter(e=>/^Radiance/.test(e.getAttribute('aria-label')))[0];
+  const dot=rad&&rad.querySelector('.std i.on');
+  const pairs=['CQ','Shadow'].map(n=>{const e=rows.filter(x=>(x.getAttribute('aria-label')||'').indexOf(n+',')===0)[0];
    return e?[n,e.classList.contains('lit'),getComputedStyle(e.querySelector('.fr-n')).color,e.getAttribute('aria-label')]:[n,null];});
-  return {radBg:fill?getComputedStyle(fill).backgroundColor:null,radLum:fill?lum(getComputedStyle(fill).backgroundColor):-1,
-   vitBg:vit?getComputedStyle(vit.querySelector('.fr-b i')).backgroundColor:null,pairs};});
- ok(c.radBg&&c.radLum>45,'COMP the Radiance bar is the comp\'s dark gold, not black, '+c.radBg+' lum '+Math.round(c.radLum));
- const leanOf=(a,b)=>{const x=c.pairs.filter(p=>p[0]===a)[0],y=c.pairs.filter(p=>p[0]===b)[0];return [x,y];};
- for(const [a,b] of [['CQ','Shadow'],['Positive','Negative'],['Masculine','Feminine']]){
-  const [x,y]=leanOf(a,b);
-  const lit=[x,y].filter(p=>p[1]);
-  ok(lit.length===1&&lit[0][2]==='rgb(27, 23, 20)'&&[x,y].filter(p=>!p[1]).every(p=>p[2]!=='rgb(27, 23, 20)'),
-   'COMP in '+a+' / '+b+' the pole it leans to is set in the ink and the other is not, '+JSON.stringify([x,y]));}
+  return {dot:dot?lum(getComputedStyle(dot).borderTopColor):-1,pairs,leans:rows.map(e=>e.querySelector('.fr-n').textContent).filter(t=>/^(Leaning|Even)/.test(t))};});
+ /* NAMED CHANGE, 28 December, approved: a row says a word and five dots and no bar, and each pair but the coherence
+    one is a single row of words (tests/dots.js) */
+ ok(c.dot>45,'COMP the Radiance dots are drawn light enough to see, lum '+Math.round(c.dot));
+ ok(c.leans.length===2,'COMP orientation and balance are one row of words each, '+JSON.stringify(c.leans));
+ {const x=c.pairs, lit=x.filter(p=>p[1]);
+  ok(lit.length===1&&lit[0][2]==='rgb(27, 23, 20)'&&x.filter(p=>!p[1]).every(p=>p[2]!=='rgb(27, 23, 20)'),
+   'COMP in CQ / Shadow the pole it leans to is set in the ink and the other is not, '+JSON.stringify(x));}
  await pg.evaluate(()=>{const e=[...document.querySelectorAll('#frows .fr-r')].filter(x=>/^Ignorance/.test(x.getAttribute('aria-label')))[0];e.click();});
  await pg.waitForTimeout(600);
  const card=await pg.evaluate(()=>{const e=document.querySelector('#rpanel .rd-card');
@@ -184,12 +183,13 @@ async function fieldNightGate(browser,FILE,ok,booted){
   const ar=[...energy.parentNode.querySelectorAll('.fr-s')].filter(x=>/Action/.test((x.querySelector('.fr-h')||{}).textContent||''))[0];
   const ac=[...ar.querySelectorAll('.fr-r')];
   const lb=k=>{const b=document.querySelector('#lbrow [data-lb="'+k+'"] svg'); return b?{d:[...b.querySelectorAll('path')].map(q=>q.getAttribute('d')),fill:[...b.querySelectorAll('path')].map(q=>getComputedStyle(q).fill),stroke:[...b.querySelectorAll('path')].map(q=>getComputedStyle(q).stroke),ink:''}:null;};
-  return {flow:grab(by(/^Flow,/)),shadow:grab(by(/^Shadow,/)),halo:grab(by(/^Positive,/)),awareness:grab(by(/^Awareness,/,er)),will:grab(by(/^Will,/,er)),
-   cq:grab(by(/^CQ,/)),negative:grab(by(/^Negative,/)),masc:grab(by(/^Masculine,/)),fem:grab(by(/^Feminine,/)),vitality:grab(by(/^Vitality,/,er)),rad:grab(by(/^Radiance,/,er)),
+  return {flow:grab(by(/^Flow,/)),shadow:grab(by(/^Shadow,/)),halo:grab(by(/^Leaning positive,/)),awareness:grab(by(/^Awareness,/,er)),will:grab(by(/^Will,/,er)),
+   cq:grab(by(/^CQ,/)),negative:grab(by(/^Leaning negative,/)),masc:grab(by(/^Leaning masculine,/)),fem:grab(by(/^Leaning feminine,/)),vitality:grab(by(/^Vitality,/,er)),rad:grab(by(/^Radiance,/,er)),
    aware:grab(by(/^Awareness,/,ac)),detach:grab(by(/^Detachment,/,ac)),intent:grab(by(/^Intention,/,ac)),ignore:grab(by(/^Ignorance,/,ac)),attach:grab(by(/^Attachment,/,ac)),averse:grab(by(/^Aversion,/,ac)),
    lbs:['fetters','saboteurs','complexes','hyper','character','masks'].map(k=>[k,lb(k)])};});
  for(const [k,r] of rails.lbs)ok(line(r,'lb_'+k),'ICONS the layer row\'s '+k+' button is one clean line, no fill, '+JSON.stringify(r).slice(0,160));
- for(const k of ['flow','shadow','halo','awareness','will','cq','negative','masc','fem','vitality','rad','aware','detach','intent','ignore','attach','averse'])
+ /* a lean row wears the mark of the side it leans to, so only that side of each pair is on the rail */
+ for(const k of ['flow','shadow','halo','awareness','will','cq','negative','masc','fem','vitality','rad','aware','detach','intent','ignore','attach','averse'].filter(k=>rails[k]||['halo','negative','masc','fem'].indexOf(k)<0))
   ok(line(rails[k],k),'ICONS the Field rail\'s '+k+' mark is one clean line in the row\'s colour, no fill, '+JSON.stringify(rails[k]).slice(0,160));
  /* one set on every page: the archetype chips and the seven seats on the Avatar, the saboteurs and the chain */
  const one=await pg.evaluate(()=>{const d=s=>(String(s).match(/ d="([^"]+)"/)||[])[1]||'', seats={meaning:'Crown',clarity:'3rd Eye',voice:'Throat',love:'Heart',drive:'Solar',pleasure:'Sacral',ground:'Root'};

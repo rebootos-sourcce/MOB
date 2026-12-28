@@ -71,11 +71,14 @@ function copies(){
  for(const [w,h] of [[1440,900],[390,844]]){
   const at=' at '+w;
   const p=await open(b,w,h);
-  const SURF=[['FIELD','Field rows',NUMS('#frows .fr-v'),WIDE('#frows .fr-b i'),w>900],
+  /* NAMED CHANGE, 28 December, approved: the Field's rows and the Body's pills say a word and five dots, so they
+     change to their new word at once; nothing counts there */
+  const SAYS=(q,f)=>`[...document.querySelectorAll('${q}')].map(e=>${f})`;
+  const SURF=[['FIELD','Field rows',SAYS('#frows .fr-r',"e.getAttribute('data-pct')+((e.querySelector('.stw-w')||{}).textContent||'')"),SAYS('#frows .fr-r',"e.querySelectorAll('.std i.on').length"),w>900,true],
     ['SUMMARY','Summary parts',NUMS('#sumbody .fmla-p b'),WIDE('#sumbody .fmla-s'),true],
-    ['ENERGY','Body seats',NUMS('#bmseatp .bm-spv'),null,w>900],
+    ['ENERGY','Body seats',SAYS('#bmseatp .bm-spb',"e.getAttribute('aria-label')"),null,w>900,true],
     ['ENERGY','Body bars',null,WIDE('#bmregs .bm-pt .bm-bar'),true]];
-  for(const [tab,name,nums,wide,on] of SURF){
+  for(const [tab,name,nums,wide,on,snap] of SURF){
    if(!on)continue;
    for(const [kind,read] of [['figures',nums],['bars',wide]]){
     if(!read)continue;
@@ -83,7 +86,7 @@ function copies(){
     const fr=await film(p,read,SWITCH,900);
     const want=await p.evaluate(r=>new Promise(res=>setTimeout(()=>res(new Function('return ('+r+')')()),300)),read);
     ok(fr[0].length>0,name+' '+kind+' are on the page'+at);
-    ok(anyMoved(fr),name+' '+kind+' move on a change'+at+', '+JSON.stringify([fr[0].slice(0,3),fr[2]&&fr[2].slice(0,3),want.slice(0,3)]));
+    ok(snap?JSON.stringify(fr[0])!==JSON.stringify(fr[fr.length-1]):anyMoved(fr),name+' '+kind+(snap?' change':' move')+' on a change'+at+', '+JSON.stringify([fr[0].slice(0,3),fr[2]&&fr[2].slice(0,3),want.slice(0,3)]));
     ok(JSON.stringify(fr[fr.length-1])===JSON.stringify(want),name+' '+kind+' land on the true value'+at);
    }
   }

@@ -174,7 +174,10 @@ function irRung(type,id,label,r,selKey,kid){
     A mask, an archetype, a domain and the character rung carry no weight of
     their own in this graph (irPick's own comment says why), so they print no
     percent rather than a guessed one. */
- var pctTxt=type==='pattern'?(n?fmtPct('weight',n.sq):''):(o?fmtPct('chain',o.w):'');
+ /* CHANGED 28 December, approved: the row says the load's word and five dots,
+    and the percent is on the dots' hover, tap and focus */
+ var pc=type==='pattern'?(n?pct('weight',n.sq)||0:null):(o?pct('chain',o.w)||0:null);
+ var sf=pc==null?null:stFace('chain:'+type+':'+id,pc,true);
  /* THE LEVEL'S TONE, ON ITS HOVER, 18 December: "a tone for every stack
     level", the team's pick on the no blockers ruling. A press plays it
     (irTonePlay, below) and the hertz is reached where every other meaning
@@ -185,8 +188,8 @@ function irRung(type,id,label,r,selKey,kid){
   +'<span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
   +(press?'<button type="button" class="ich-b"'+press+tt+' aria-label="'+esc(label+', '+word+(tn?', tone '+Math.round(tn.hz)+' hertz':''))+'">'+nm+'</button>'
    :'<span class="ich-b ich-st">'+nm+'</span>')
-  +(pctTxt?'<span class="ich-pc">'+esc(pctTxt)+'</span>':'')
-  +(/^\d+%$/.test(pctTxt)&&typeof nerve5Html==='function'?'<span class="ich-nv">'+nerve5Html(parseInt(pctTxt,10)/10)+'<span>'+esc(nerve5Of(parseInt(pctTxt,10)/10).nm)+'</span></span>':'')
+  +(sf?'<span class="ich-pc" tabindex="0" role="img" aria-label="'+esc(sf.s.nm+', '+pc+'%')+'" data-tip-k="'+esc(label)+'" data-tip="'
+     +esc((pc?'Charge reads '+pc+'% of the most it could.':'Nothing held here.')+sf.move)+'">'+sf.dots+'</span><span class="ich-nv">'+sf.word+sf.arrow+'</span>':'')
   +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span>'
   +irMarkHtml(type==='pattern'?(BY[+id]?{kind:'addr',i:+id}:null):(k&&o?{kind:k,nm:o.nm}:null),label,r)+'</li>';}
 /* the tone a rung sounds, in the register the release plays (sonifyMode),
