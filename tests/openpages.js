@@ -59,6 +59,12 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   await p.goto(FILE+'&billing=open',{waitUntil:'load'}); await up(); await p.waitForTimeout(600);
   const bl=await p.evaluate(()=>({tab:S.tab===TAB.SETTINGS,open:ACC_OPEN,tiers:!!document.querySelector('#plantiers')&&document.querySelector('#plantiers').getClientRects().length>0,at:location.search}));
   ok(bl.tab&&bl.open==='billing'&&bl.tiers&&bl.at==='?dev=1',at+'the way in from the prices page opens Billing on the plans '+JSON.stringify(bl));
+  /* 6. on a computer Billing is one screen: five tiers in one row, no scroll, the app's bar the only navigation. His words, 28 December: "too much scrolling down when these cards could be horizontal" */
+  if(w>600){await p.setViewportSize({width:1440,height:900}); await p.waitForTimeout(400);
+   const one=await p.evaluate(()=>{const s=document.getElementById('settings'), seen=q=>[...document.querySelectorAll(q)].filter(e=>e.getClientRects().length), r=seen('#plantiers .pt-row').map(e=>e.getBoundingClientRect());
+    return {rows:r.length,level:new Set(r.map(x=>Math.round(x.top)+'x'+Math.round(x.width)+'x'+Math.round(x.height))).size,over:s.scrollHeight-s.clientHeight,second:seen('#tabbar .tabtop,#settings .ac-ixb').length};});
+   ok(one.rows===5&&one.level===1&&one.over<=1&&one.second===0,at+'Billing fits one screen, five equal tiers in one row, one navigation '+JSON.stringify(one));
+   await p.setViewportSize({width:w,height:h});}
   ok(errs.length===0,at+'no page errors '+errs.join(' | '));
   }catch(e){ok(false,at+String(e.message).split('\n')[0]);}
   await cx.close();}
