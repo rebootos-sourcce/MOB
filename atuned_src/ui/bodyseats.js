@@ -104,7 +104,7 @@ function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,
    And the seven are pills on it again, each with its load: "we need to see the percent load" */
 /* one line in each: disc, name, load, all on the pill's centre line, the disc and the load the same 7 px in from its ends */
 var BMPILLR=13, BMPILLH=40, BMPILLMR=6, BMPILLMX=29, BMPILLMY=9.5;
-function bmPillW(){return Math.min(142,bmBarW()-6);}
+function bmPillW(){return Math.min(164,bmBarW()-4);}
 /* a seat's load, whole percent off the reading (seatRows, engine/compute.js): what its addresses hold against the most
    they could. Null where there is no reading */
 function bmSeatLoad(band){

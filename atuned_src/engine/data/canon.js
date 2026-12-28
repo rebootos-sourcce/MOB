@@ -1031,10 +1031,9 @@ function tierOf(cq){
    Kept lower case, as he said them, because they sit mid sentence: "heavily
    impaired at a weight of 7.4".
 
-   HE NAMED NO FIGURES. The floors below are a PROPOSAL, put to him after round
-   KD and not ruled by him, and the name of the table says so. Rename it to
-   NODESTATE when he confirms or moves the lines, and not before. Until then
-   no surface calls nodeStateOf. Three of the four lines are the engine's own
+   HE NAMED NO FIGURES. The floors below were a PROPOSAL, put to him after
+   round KD. 28 December he approved the panels that read them, and the floors
+   stay the team's pick. The table keeps its name so no caller moves. Three of the four lines are the engine's own
    on the same 0 to 10 scale, and the fourth is the weakest:
 
      0.1  above nothing. Charge under 4 is real and compute.js rules it
@@ -1048,11 +1047,8 @@ function tierOf(cq){
    person entered as open, which is the failure BELOW THE LINE records, and
    it puts blocked at 8, off the line the renderers already draw hot.
 
-   AND V9 IS NOT MET YET. A node state is a label on a person, so it ships
-   with its definition, the behaviour it produces and the direction out,
-   the way TIERDEF carries def, energy and toward. None is written here. A
-   word from this table printed today is a judgement, which is the second
-   reason no surface calls it.
+   The word is never printed bare: the panel's hover and tap carry what it
+   reads and the exact percent.
    ============================================================ */
 const NODESTATE_PROPOSED=[
  {at:9,   nm:'blocked'},
@@ -1068,6 +1064,25 @@ function nodeStateOf(w){
  var x=weightShown(w);
  for(var i=0;i<NODESTATE_PROPOSED.length;i++) if(x>=NODESTATE_PROPOSED[i].at)return NODESTATE_PROPOSED[i];
  return NODESTATE_PROPOSED[NODESTATE_PROPOSED.length-1];}
+/* THE DOTS A PANEL FACE DRAWS BESIDE THE WORD, 28 December, approved as his
+   table: flowing none, then 2, 3, 4 and 5. One dot is left unused. Panels say
+   the word and the dots and keep the percent for hover, tap and the drill. */
+NODESTATE_PROPOSED.forEach(function(s,i){s.dots=[5,4,3,2,0][i];});
+/* A GOOD THING, OR A SHARE, IS NEVER IMPAIRED. Coherence, vitality, radiance,
+   flow and the six action shares run the other way, more is more, so they get
+   words of their own and one dot for each fifth. The team's pick. Read off the
+   whole percent the drill prints. */
+const AMOUNTSTATE=[
+ {at:81, nm:'full',   dots:5},
+ {at:61, nm:'high',   dots:4},
+ {at:41, nm:'medium', dots:3},
+ {at:21, nm:'some',   dots:2},
+ {at:1,  nm:'low',    dots:1},
+ {at:0,  nm:'none',   dots:0}];
+function amountOf(p){
+ var x=Math.round(+p||0);
+ for(var i=0;i<AMOUNTSTATE.length;i++) if(x>=AMOUNTSTATE[i].at)return AMOUNTSTATE[i];
+ return AMOUNTSTATE[AMOUNTSTATE.length-1];}
 
 /* ============================================================
    NERVE STATE, FOUR RUNGS, ON THE INSIGHT RAIL'S BARS. 20 November, his words

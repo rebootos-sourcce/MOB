@@ -35519,3 +35519,47 @@ etc."
 - [x] **BR2. Body: the part shelves are hidden, not deleted.** His words: "These part menus, the fact that there's two of them, is too much. Hide these icons for now." `BMPARTS=false` in `ui/map.js`. A phone turns the one figure with the new Turn circle (`bmTurnBuild`).
 - [ ] **BR3. Body: front/back and multi-part selection share one PMPICK slot, can't co-select.** His words: "I can't select the front and back independently." Fix when BMPARTS returns: hold an array of keys, union in bmSelAll, run the drill once per view. The cause is written at `bmOpenKey` in `ui/map.js`.
 - [x] **BR4. Compass: the climb list is the left rail.** His words: "Rip everything out of this left rail on the compass ... The table that has Crown, Transmutation, Clarity, Natural Growth etc. moves into the left rail." `#cnlrail` in `shell/body.html`, filled in `coneOpen`, the row press bound once. The board is the card's one column. Climb and Figure are a two word switch at the rail's head. The Compass's fold key `lcolc` now defaults open, overriding round OU, whose object (the Root Energetics panel) is no longer on the Compass.
+
+## SIG28. The signal test and observer test, his words of 28 December
+
+Typed words are verbatim. Heard words came off a voice call and may be
+misheard. Both tests' lines are cut from these (engine/data/firsttests.js);
+where the two differ the typed words win. Typed, on asking for them: "we want
+to add the signal test and observer test under the avatar", and "By the way,
+CQ should be able to do that from story mode."
+
+### Signal test, his words, typed, verbatim, 28 December (part 1)
+Welcome to the Signal test. This is a neurosomatic test to see how sensitive you are to feeling the charge of emotion run through your body.
+It's one of many tools that we use to help orient our awareness to the nature of stress within our nervous system.
+
+### Part 2, typed, verbatim, 28 December
+Was there a uh, physical difference, an emotional difference, right? That is the charge of emotions stored in the body that you're feeling. That unprocessed emotion is attached to everything that we experience. Positive experiences boost us up, negative experiences contract us and pull our energy down. But this is happening all the time in every moment. And so the simple test determines whether you can even feel what's happening. If you cannot, then we will repeat this. Um, until you can.
+So that's the signal test. It's learning how to use the neurosomatics to feel the nervous system. And to feel the mind body connection. And to feel what words are doing under the hood.
+
+### Middle part, heard on the voice call (not typed, may be misheard)
+Very simple yes no test you will feel in your body. When you're ready we begin. Find a comfortable place to sit; if you're tense or running high we bring that down. Relax, 8 deep breaths, exhale very slowly, feel the body decompressing like air out of a tire. Move your awareness into the top of your chest. Close your eyes, think yes 10 times slowly. Track where it lands, what it does, where it moves, how it feels: charge, colour, temperature. After about 8 seconds think no 10 times. Feel the difference. If you felt nothing, press this button (or say something). If you felt something, what did you feel?
+Purpose: thought influences the physical; feel words like happy or anxious in the body.
+
+Typed, the closing question of the signal test: "What did you feel, and where did you feel it?"
+
+### Observer test, his words, typed, verbatim, 28 December (part 1)
+Okay, welcome to the observer mode.
+Observer mode is a walk through of our senses
+slowly backing through each one as a level of awareness.
+Until we have reached our core.
+
+### The walkthrough, saved from the voice call (heard, not typed; small mishearings possible)
+Purpose: to introduce how energy rises within us, and where the chances to feel show up.
+Find a quiet space where we can lower our energy, take a few deep breaths and settle into the body. Wait for the person to say the word: we will begin.
+First, close your eyes. Take 8 deep breaths. Settle in.
+Move your awareness outside the room. Hear sounds in the room, 20 feet outside it, 100 feet outside it. Can you hear rain or a passing car?
+Sound as a field of awareness brings sensory input in through the ear. Your awareness is waiting for these signals. We usually do not notice because they run all the time. That you can move your awareness a block or a mile away and interpret what is happening means something is paying attention to your listening. That is simple.
+Next, smell. Smell the room around you. Your clothing? The fragrance in the air? Inhale slowly through your nose: can you pick up scents one by one? What is paying attention to that? What is waiting to detect each particle and its smell? This is your field of awareness detecting smell. Combine it with hearing; now it attends to both.
+Next, think these words, slowly: "I'm having a great day." Think it 5 times and feel what happens in your body. What is paying attention to the change? What notes that you may start feeling lighter or buoyant? That is your field of awareness sensing the frequency of thought. You can change its colour. It shows your awareness sits on top of thought itself.
+Now turn the camera on the observer. You can't. You can't perceive the perceiver. There is one layer your awareness cannot touch: pure perception.
+Through a spiritual lens, your awareness is all that you are. It comes before sensory input, emotion, feeling. The purpose is to remind the awareness that this is what we are. By removing the patterns that no longer serve us, we return to pure awareness. The observer, having a human experience.
+(He said "Okay, come to" to the voice assistant, not to the listener. It is NOT part of the script.)
+
+## Beta: a subtle sound language for SeaQ (owner, typed, 28 December)
+"I don't know if this would be obnoxious, but creating a subtle Pavlovian language, like audio language, for CQ. When it hears something, identifies something, that gets added to the bank. Like there's this like subtle something, maybe visual, maybe audio. You can save it for beta."
+A small cue, seen and or heard, when SeaQ picks something up and it is added to the bank. Not for the alpha.

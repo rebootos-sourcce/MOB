@@ -210,8 +210,8 @@ var UNPACK_BASE={
  'cq thread':'Ask SeaQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
- 'signal test':'The signal test is thinking yes, then no, and feeling what each one does in your body.',
- 'observer test':'The observer test goes through your senses one at a time, then looks for what in you is noticing them.',
+ 'signal test':'The signal test is one of many tools that we use to help orient our awareness to the nature of stress within our nervous system.',
+ 'observer test':'Observer mode is a walk through of our senses, slowly backing through each one as a level of awareness, until we have reached our core.',
 
  /* THE CHAIN OF PATTERNS */
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',

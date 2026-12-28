@@ -10953,6 +10953,8 @@ var SRC_MIC_CONF=null; /* the browser's own score for the final at the door, or 
 function srcMicDoor(v){
  if(!srcMicHeard(v))return false;
  if(srcSafe(v))return true;
+ /* a test SeaQ is walking keeps what is said in it from every other ear (ui/firsttests.js) */
+ if(typeof ftvTake==='function'&&ftvTake(String(v||'').trim()))return false;
  catchHear(v);
  /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
     there and is not a turn, so it never reaches the entry or the model */

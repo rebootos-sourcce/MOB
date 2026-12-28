@@ -785,6 +785,8 @@ function hubWant(name,sent){
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
  if(!HUB.pressing&&!HUB.armed&&!HUB.set)HUB.hush=false;
+ /* a test SeaQ is walking has the words first (ui/firsttests.js) */
+ if(typeof ftvTake==='function'&&ftvTake(v))return true;
  HUB.ask=String(v==null?'':v);
  /* read now: opening the release stops the microphone (ui/relquiet.js) */
  HUB.voice=!!(ST_WANT_LISTEN||ST_LISTEN);

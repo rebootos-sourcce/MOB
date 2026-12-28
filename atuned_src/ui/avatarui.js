@@ -2610,7 +2610,9 @@ function avRailHTML(st){
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
    +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&document.body.classList.contains('avq-wait')?' data-avq="wait"':'')
    +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
-   +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
+   +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>'
+  /* the signal test and the observer test, under the Avatar's own entries (ui/firsttests.js) */
+  +(typeof ftRailHTML==='function'?ftRailHTML():'');
  var off=avrOff(st), lit={}, dim={};
  AV_SUBAV.forEach(function(s){if(AV.subav===s[0])avSubSeats(st,s[1]).forEach(function(b){lit[b]=1;});});
  if(AV.br)AV_AREAS.forEach(function(A){dim[A.b]=AV.br==='becoming'?!avrChals(A.b).some(function(c){return c.taken;}):!off[A.b];});
@@ -2670,7 +2672,8 @@ function avGroupPress(el){
  AV[f]=AV[f]===k?null:k; renderAvatar();
  var b=document.querySelector('#avrail ['+at+'="'+k+'"]'); if(b)b.focus();}
 function avRailClick(e){
- var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avlay],[data-avsubav],[data-avbr]'):null; if(!t)return;
+ var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avtest],[data-avrow],[data-avlay],[data-avsubav],[data-avbr]'):null; if(!t)return;
+ if(t.hasAttribute('data-avtest')){ftFresh(t.getAttribute('data-avtest')); return;}
  if(t.hasAttribute('data-avsubav')||t.hasAttribute('data-avbr')){avGroupPress(t); return;}
  if(t.hasAttribute('data-avlay')){avLayToggle(t); return;}
  if(t.dataset.avtile==='avatar'){

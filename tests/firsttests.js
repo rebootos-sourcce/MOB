@@ -20,7 +20,11 @@
    BOOKMARK    left, picked up, skipped and forgotten, on the device only
    CQ          the brief says whether each was done and nothing else
 
-   IN THE PAGE, real Chromium, 1600 and 390:
+   28 December: his new words replaced both tests' lines, two presses under the
+   Avatar in the left menu start them, "I felt nothing" offers a repeat and
+   keeps no date, and SeaQ walks either from the Story page by voice.
+
+   IN THE PAGE, real Chromium, 1440 and 390:
    OPENS       the signal test opens the Avatar once, never on an example
    DRIVES      both tests, press by press, by keyboard, one thing at a time
    LEAVE       Escape at every step, and a reload picks it up there
@@ -70,23 +74,31 @@ function headless() {
   const lines = Object.keys(E.FT_LINES).map(k => E.FT_LINES[k]);
   ok(lines.every(l => l.t && (!!l.from !== (l.placeholder === true))), 'every line is either cited or marked a sample, never both and never neither');
   const tasks = fs.readFileSync(path.join(ROOT, 'TASKS.md'), 'utf8');
-  ok(/^## JY\. The signal test script itself, rewritten in his words/m.test(tasks) && /think yes ten times/.test(tasks.replace(/\s+/g, ' ')), 'and the record they cite is there');
+  const flat = tasks.replace(/\s+/g, ' ');
+  ok(/^## SIG28\. The signal test and observer test, his words of 28 December/m.test(tasks) && lines.every(l => l.from === 'SIG28'), 'every line is cited to his words of 28 December, and the record is there');
+  ['how sensitive you are to feeling the charge of emotion run through your body', 'What did you feel, and where did you feel it?', 'slowly backing through each one as a level of awareness', 'Until we have reached our core'].forEach(w => {
+    const spoken = E.FT_ORDER.map(k => E.FT_TESTS[k].steps.map(s => s.say.join(' ')).join(' ')).join(' ').replace(/\u2019/g, "'");
+    ok(flat.includes(w) && spoken.replace(/\s+/g, ' ').toLowerCase().includes(w.toLowerCase()), 'his typed words are spoken as typed: ' + w); });
   const all = lines.map(l => l.t).join(' ').toLowerCase();
-  ok(!/heart|chest|belly|stomach|solar|crown|root|sacral|doctor|safe\b|anxi|fear/.test(all), 'no place but the throat he names, no charged word, no doctor, and not the word he struck');
+  ok(!/heart|belly|stomach|solar|crown|root|sacral|doctor|safe\b|anxi|fear|happy|heal/.test(all), 'no place but the top of the chest he names, no charged word, no doctor, no health claim');
   ok(!lines.some(l => /—|\u2013|\b112\b/.test(l.t)), 'no em dash and no bare count');
   E.FT_ORDER.forEach(k => { const T = E.FT_TESTS[k];
+    const sp = T.steps.concat(T.again ? [T.again] : []).map(s => s.say).flat();
+    ok(sp.length && sp.every(l => l && l.length <= 600 && !/\u2014|\u2013|\b112\b|colour/.test(l)), T.nm + ': every step has words to speak, each short enough for one request');
     ok(T.steps.every(s => E.FT_LINES[s.h] && (!s.cue || E.FT_LINES[s.cue])), T.nm + ': every step names lines that exist');
     ok(!!E.unpackOf(T.gloss), T.nm + ': its symbol has a meaning to hover');
     ok(T.steps[0].kind === 'open' && T.steps[T.steps.length - 1].kind === 'end' && !E.FT_LINES[T.steps[0].h].placeholder && !E.FT_LINES[T.steps[T.steps.length - 1].h].placeholder, T.nm + ': it opens and ends on his words'); });
-  ok(E.FT_TESTS.observer.steps.slice(1, 7).map(s => s.k).join() === 'touch,smell,taste,sound,sight,thought', 'the senses come in the order the team picked, thought last');
+  ok(E.FT_TESTS.observer.steps.map(s => s.k).join() === 'open,quiet,breaths,sound,listen,smell,scent,both,think,change,camera,pure,lens,end', 'the observer walks in his order: settle, breathe, hear, smell, both, a thought, the observer');
+  ok(E.FT_TESTS.signal.steps.map(s => s.k).join() === 'open,sit,breaths,chest,yes,yesfeel,no,nofeel,ask,end', 'the signal test in his order: sit, breathe, chest, yes, pause, no, the question');
 
   g('WALK');
   const st = (k, s) => E.FT_TESTS[k].steps.filter(x => x.k === s)[0];
   ['yes', 'no'].forEach(w => ok(st('signal', w).n === 10 && E.ftBeatMs(st('signal', w), 0) === 3000, 'think ' + w + ' is ten, one every three seconds'));
-  const br = [...Array(10)].map((_, i) => E.ftBeatMs(st('signal', 'breaths'), i));
-  ok(br.every((x, i) => !i || x > br[i - 1]), 'ten breaths and each is longer than the last: ' + br[0] + ' to ' + br[9]);
+  const br = [...Array(8)].map((_, i) => E.ftBeatMs(st('signal', 'breaths'), i));
+  ok(st('signal', 'breaths').n === 8 && br.every((x, i) => !i || x > br[i - 1]), 'eight breaths and each is longer than the last: ' + br[0] + ' to ' + br[7]);
+  ok(st('signal', 'yesfeel').ms === 8000, 'about eight seconds between yes and no');
   const tm = E.FT_ORDER.map(k => E.ftTotalMs(k) / 1000);
-  ok(tm[0] > 120 && tm[0] <= 180 && tm[1] > 70 && tm[1] <= 95, 'three minutes for the first and about ninety seconds for the second: ' + tm.join(', '));
+  ok(tm[0] > 120 && tm[0] <= 180 && tm[1] > 180 && tm[1] <= 240, 'under three minutes for the first and under four for the second: ' + tm.join(', '));
   let r = E.ftStart('signal');
   ok(E.ftTick(r, 60000) === r || E.ftTick(r, 60000).s === 'open', 'nothing starts until Begin');
   ok(E.ftStart('nope') === null && E.ftStart('constructor') === null, 'a test nobody wrote does not start');
@@ -102,14 +114,27 @@ function headless() {
     ok(q.s === 'end' && t * 100 === E.ftTotalMs(k), k + ' runs to its end by the clock in exactly its own length: ' + t / 10 + ' s');
     ok(seen.join() === E.ftSteps(k).slice(1, -1).map(s => s.k).join(), k + ' passes through every step, in order');
     ok(E.ftStep(q) === q, k + ' has nothing after its end');
+    ok(E.ftNothing(E.ftStart(k)).s === 'open', k + ': nothing felt only counts at the question');
     const lump = E.ftTick(E.ftStep(E.ftStart(k)), 1e7);
     ok(lump.s === (k === 'signal' ? 'ask' : 'end'), k + ': one long gap crosses the steps and stops where a person is asked'); });
+
+  g('NOTHING FELT, and asked for by voice');
+  { let q = E.ftTick(E.ftStep(E.ftStart('signal')), 1e7); const no = E.ftNothing(q);
+    ok(no.s === 'again' && E.ftStepOf(no).kind === 'again' && !E.ftSteps('signal').some(s => s.k === 'again'), 'nothing felt goes off the path, to the offer to repeat');
+    ok(E.ftPlace('z', no) && E.ftPick('z', 'signal').s === 'open', 'and no place is kept there: it starts over');
+    ['run the signal test', 'start the signal test', 'signal test', 'can you run the signal test please', 'take me through the observer mode', 'observer mode', 'do the observer test with me'].forEach(t =>
+      ok(E.ftSayAsk(t) === (/signal/.test(t) ? 'signal' : 'observer'), 'asks for it: ' + t));
+    ['what is the signal test', 'i failed a test', 'the observer in me was tired', 'run a release'].forEach(t => ok(E.ftSayAsk(t) === '', 'does not: ' + t));
+    ['we will begin', "ok we'll begin", "i'm ready"].forEach(t => ok(E.ftSayBegin(t), 'the word: ' + t));
+    ok(!E.ftSayBegin('i will not begin'), 'and not a sentence with it inside');
+    ['nothing', 'i felt nothing', 'no', "i didn't feel anything", 'honestly nothing at all'].forEach(t => ok(E.ftSayNone(t), 'nothing felt: ' + t));
+    ['nothing in my head but my chest went tight', 'a warmth in my chest', 'i felt it in my throat'].forEach(t => ok(!E.ftSayNone(t), 'something felt: ' + t)); }
 
   g('SWITCH: the samples off');
   ok(lines.every(l => !l.placeholder) && run('QUEST_PLACEHOLDER_ON') === false, 'no line is a sample and the switch is off as shipped');
   E.FT_ORDER.forEach(k => ok(E.ftSteps(k).length === E.FT_TESTS[k].steps.length && E.ftSteps(k).every(s => E.ftLine(s.h) && (!s.cue || E.ftLine(s.cue))), k + ' runs whole with the switch off'));
   /* the switch itself, on lines marked as samples here and nowhere else */
-  const off = engine(true).E, mark = v => [E, off].forEach(x => Object.values(x.FT_LINES).filter(l => l.from === 'team').forEach(l => { if (v) l.placeholder = true; else delete l.placeholder; }));
+  const off = engine(true).E, mark = v => [E, off].forEach(x => ['chest', 'differ', 'quiet', 'camera'].forEach(k => { const l = x.FT_LINES[k]; if (v) l.placeholder = true; else delete l.placeholder; }));
   mark(true); run('QUEST_PLACEHOLDER_ON=true');
   E.FT_ORDER.forEach(k => {
     const S = off.ftSteps(k), txt = S.map(s => [off.ftLine(s.h), off.ftLine(s.cue)]).flat().filter(Boolean);
@@ -117,7 +142,7 @@ function headless() {
     ok(!txt.some(t => sam.includes(t)), k + ' shows no sample');
     ok(S[0].kind === 'open' && S[S.length - 1].kind === 'end' && S.length > 5, k + ' still runs from start to finish, ' + S.length + ' steps');
     ok(E.ftSteps(k).length > S.length, k + ' has samples showing while it is on'); });
-  ok(off.ftTick(off.ftStep(off.ftStart('signal')), 1e7).s === 'end', 'with the asked question gone the signal test ends by itself');
+  ok(off.ftTick(off.ftStep(off.ftStart('signal')), 1e7).s === 'ask', 'and it still stops at the question');
   mark(false); run('QUEST_PLACEHOLDER_ON=false');
 
   g('KEPT: a date and nothing else');
@@ -138,8 +163,8 @@ function headless() {
 
   g('BOOKMARK: on the device');
   let q = E.ftStep(E.ftStep(E.ftStart('signal')));
-  ok(E.ftPlace('a', q) && E.ftPick('a', 'signal').s === 'ground' && E.ftState({ id: 'a' }, 'signal') === 'part', 'left at a step, it is picked up at that step');
-  q = E.ftTick(E.ftStep(E.ftStart('signal')), E.ftBeatMs(st('signal', 'breaths'), 0) + 2000); E.ftPlace('a', q);
+  ok(E.ftPlace('a', q) && E.ftPick('a', 'signal').s === 'breaths' && E.ftState({ id: 'a' }, 'signal') === 'part', 'left at a step, it is picked up at that step');
+  q = E.ftTick(E.ftStep(E.ftStep(E.ftStart('signal'))), E.ftBeatMs(st('signal', 'breaths'), 0) + 2000); E.ftPlace('a', q);
   ok(E.ftPick('a', 'signal').b === 1 && E.ftPick('a', 'signal').e === 0, 'inside a count it comes back at the start of the same breath');
   ok(E.ftPick('b', 'signal').s === 'open', 'and one person’s place is not another’s');
   store[E.FT_KEY] = JSON.stringify({ a: { signal: { s: 'gone', b: 0 } } }); ok(E.ftPick('a', 'signal').s === 'open', 'a step that no longer exists starts over');
@@ -194,14 +219,93 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
   if (!built || !has) return done();
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() }); guardBrowser(browser);
 
-  for (const [w, h] of [[1600, 1000], [390, 844]]) {
+  for (const [w, h] of [[1440, 900], [1280, 720], [390, 844]]) {
+    g('THE LEFT MENU, at ' + w);
+    const p = await fresh(browser, w, h, { seen: true }); await p.evaluate(() => { localStorage.setItem(AVS_ARRIVED, '1'); }); await toAvatar(p); await p.waitForTimeout(900);
+    const M = await p.evaluate(() => { const R = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, b: r.bottom, r: r.right }; };
+      const g = document.querySelector('#avrail .avr-tests'), t = document.querySelector('#avrail .avr-tiles');
+      return g && { g: R(g), t: R(t), b: [...g.querySelectorAll('[data-avtest]')].map(b => Object.assign(R(b), { k: b.dataset.avtest, t: b.textContent.trim(), ic: !!b.querySelector('svg'), tip: !!b.dataset.tip })),
+        cut: [...g.querySelectorAll('[data-avtest]')].some(b => b.scrollWidth > b.clientWidth + 1 || b.querySelector('span').getClientRects()[0].height > 24) }; });
+    ok(M && M.b.map(b => b.k).join() === 'signal,observer' && M.b.map(b => b.t).join() === 'Signal test,Observer test', 'two entries, the signal test first');
+    if (!M) { await p.cx.close(); continue; }
+    ok(M.b.every(b => b.ic && b.tip && b.h >= 44 && b.w >= 44) && !M.cut, 'symbol and name, a meaning on hover, 44 or more, each name on one line and nothing cut');
+    ok(Math.abs(M.b[0].w - M.b[1].w) <= 1 && M.b[0].y === M.b[1].y && Math.abs(M.b[0].x - M.t.x) <= 1 && Math.abs(M.b[1].r - M.t.r) <= 1 && M.g.y >= M.t.b - 1, 'even, level, as wide as the tiles above and right under them');
+    if (SHOTS) { await p.evaluate(() => document.querySelector('#avrail .avr-tiles').scrollIntoView({ block: 'center' })); await p.screenshot({ path: path.join(SHOTS, 'menu-' + w + '.png') }); }
+    await p.click('#avrail [data-avtest="signal"]'); ok((await card(p)).step === 'open', 'a press opens the signal test');
+    await press(p, 'next'); await press(p, 'next'); await p.keyboard.press('Escape');
+    await p.click('#avrail [data-avtest="signal"]'); ok((await card(p)).step === 'open', 'and a press starts it over, from the first card');
+    await p.keyboard.press('Escape');
+    await p.click('#avrail [data-avtest="observer"]'); ok((await card(p)).h === 'Welcome to the observer mode', 'the other opens the observer test');
+    await p.keyboard.press('Escape');
+    await p.evaluate(() => { showMark(CURP); renderAvatar(); });
+    ok(!(await p.$('#avrail [data-avtest]')), 'a worked example has neither');
+    ok(!p.errs.length, 'no page error ' + p.errs.join(' | ')); await p.cx.close();
+  }
+
+  g('I FELT NOTHING offers to repeat and keeps no date');
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const p = await fresh(browser, w, h); await toAvatar(p); await up(p);
+    for (let i = 0; i < 8; i++) await press(p, 'next');
+    let c = await card(p);
+    ok(c.step === 'ask' && c.h === 'What did you feel, and where did you feel it?' && c.btn.map(b => b.t).includes('I felt nothing'), 'the question, with a way to say nothing');
+    await press(p, 'nothing'); c = await card(p);
+    ok(c.step === 'again' && c.h === 'Then we will repeat this' && c.btn.map(b => b.t).join().endsWith('Repeat,Not now') && !c.over, 'it offers to repeat: ' + c.btn.map(b => b.t).join());
+    if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'signal-again-' + w + '.png') });
+    await press(p, 'repeat'); ok((await card(p)).step === 'sit', 'Repeat goes back to the sitting down');
+    for (let i = 0; i < 7; i++) await press(p, 'next'); await press(p, 'nothing'); await press(p, 'done');
+    ok(!(await p.$('#ft')) && !(await rec(p)).s && await p.evaluate(() => ftState(CURP, 'signal')) === 'pending', 'Not now closes it, and nothing says it was done');
+    await p.cx.close();
+  }
+
+  g('SeaQ WALKS IT ON THE STORY PAGE, by voice, nothing drawn');
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const p = await fresh(browser, w, h);
+    await p.evaluate(() => { localStorage.setItem(AVS_ARRIVED, '1'); setTab(TAB.STORY); ST_TEXT = ''; srcFresh(); render();
+      window.SAID = []; window.srcVoiceWhyNot = () => ''; window.stSrcSpeak = (l, o) => { SAID.push(String(l)); setTimeout(() => o && o.onEnd && o.onEnd(true, 'played'), 10); return true; };
+      FTV_GAP = 10; FT_TESTS.signal.steps.concat(FT_TESTS.observer.steps).forEach(s => { if (s.ms) s.ms = 20; }); FT_BREATH.in_ = 2; FT_BREATH.out = 2; FT_BREATH.more = 0; });
+    const say = t => p.evaluate(t => hubTry(t), t);
+    const at = () => p.evaluate(() => FTV && FTV.run.s);
+    const to = s => p.waitForFunction(s => FTV && FTV.run.s === s && FTV.j >= ftStepOf(FTV.run).say.length - 0, s, { timeout: 15000 }).then(() => true, () => false);
+    const heard = () => p.evaluate(() => SAID.join(' '));
+    const mine = () => p.evaluate(() => JSON.stringify([ST_TEXT, SRC_CHAT, HUB.log, CURP.story, CURP.practice]));
+    ok(await say('run the signal test') && await to('open'), 'asked, she starts');
+    ok(/Welcome to the Signal test\./.test(await heard()) && /say: we will begin/.test(await heard()), 'she says the welcome and asks for the word');
+    await p.waitForTimeout(500); ok(await at() === 'open', 'and waits for it');
+    ok(!(await p.$('#ft')), 'no pop-up');
+    await say('we will begin'); ok(await to('ask'), 'she walks to the question by herself');
+    const all = await heard();
+    ok(['comfortable place to sit', '8 deep breaths', 'top of your chest', 'Close your eyes', 'Think yes, ten times', 'think no, ten times', 'where did you feel it'].every(x => all.includes(x)), 'in his order and words');
+    const before = await mine();
+    ok(await say('a tight warm feeling in my chest'), 'the answer is taken');
+    ok(await p.waitForFunction(() => !FTV, null, { timeout: 8000 }).then(() => true, () => false), 'and she finishes');
+    ok((await rec(p)).s && /charge of emotions stored in the body/.test(await heard()), 'the date is kept and she says what it was');
+    ok(!(await mine()).includes('tight warm'), 'what they felt is on no record, no talk and no log');
+    await say('signal test'); await to('open'); await say('begin'); await to('ask');
+    await say('i felt nothing'); ok(await to('again') && /until you can/.test(await heard()), 'nothing felt: she offers to repeat');
+    await say('yes'); ok(await to('ask'), 'yes walks it again');
+    await say('nothing'); await to('again'); await say('no'); ok(await at() === null, 'no ends it');
+    await p.evaluate(() => { SAID.length = 0; });
+    ok(await say('observer mode') && await to('open'), 'the observer the same way');
+    await say('we will begin'); ok(await p.waitForFunction(() => !FTV, null, { timeout: 30000 }).then(() => true, () => false) && (await rec(p)).o, 'walked to its end, and the date is kept');
+    const ob = await heard(); ok(['welcome to the observer mode', 'close your eyes', 'rain or a passing car', 'having a great day', 'perceive the perceiver', 'having a human experience'].every(x => ob.toLowerCase().includes(x)) && !/okay, come to/i.test(ob), 'his walkthrough, without the words he said to the helper');
+    await say('observer mode'); await to('open'); ok(await say('stop') && await at() === null, 'stop ends it');
+    await say('observer mode'); await to('open'); await p.evaluate(() => srcMicDoor('we will begin')); ok(await at() === 'quiet' || await at() !== 'open', 'the microphone door starts it too');
+    ok(await say('pause') && await p.evaluate(() => FTV.paused), 'pause holds it'); await say('resume'); ok(!(await p.evaluate(() => FTV && FTV.paused)), 'resume goes on');
+    await say('stop');
+    await p.evaluate(() => { ftForget(CURP.id); CURP.practice = null; pSave(); window.__set = STORE.set; STORE.set = function (k, v) { if (k === PKEY) throw new Error('QuotaExceededError'); return window.__set(k, v); }; SAID.length = 0; });
+    await say('observer mode'); await to('open'); await say('begin'); await p.waitForFunction(() => !FTV, null, { timeout: 30000 });
+    ok(/That did not save/.test(await heard()) && !(await p.evaluate(() => ftDone(CURP.practice, 'observer'))), 'a refused save is said aloud and nothing is claimed');
+    ok(!p.errs.length, 'no page error ' + p.errs.join(' | ')); await p.cx.close();
+  }
+
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
     g('OPENS AND DRIVES, the signal test at ' + w);
     const p = await fresh(browser, w, h);
     ok(!(await p.$('#ft')), 'nothing opens before the Avatar page is on the screen');
     await toAvatar(p);
     ok(await up(p), 'the signal test opens the Avatar');
     let c = await card(p);
-    ok(c && c.step === 'open' && c.h === 'The signal test' && !(await p.$('#avpop')), 'on its first card, with no other pop-up');
+    ok(c && c.step === 'open' && c.h === 'Welcome to the Signal test' && !(await p.$('#avpop')), 'on its first card, with no other pop-up');
     /* the name carries its meaning, and the meaning is in front of the sheet: it opened behind it, at 60 under 93 */
     if (w < 600) await p.click('#ft .ft-h'); else await p.hover('#ft .ft-h'); await p.waitForTimeout(900);
     ok(await p.evaluate(() => { const t = document.getElementById('tip'); return !!t && t.classList.contains('on') && /signal test/i.test(t.textContent)
@@ -213,12 +317,12 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
       names.push(c.step);
       if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'signal-' + i + '-' + c.step + '-' + w + '.png') });
       const near = c.btn.every(b => b.w >= 44 && b.h >= 44 && b.x >= 0 && b.x + b.w <= w && b.y >= 0 && b.y + b.h <= h);
-      ok(c.heads === 1 && c.p <= 1 && c.cue.length < 60 && !c.over, c.step + ': one header and at most one short line, and nothing scrolls');
+      ok(c.heads === 1 && c.p <= 1 && c.cue.length < (c.step === 'open' ? 120 : 60) && !c.over, c.step + ': one header and at most one short line, and nothing scrolls');
       ok(near && c.fill && c.tip && c.tab === '0' && c.focus, c.step + ': every control 44 and on the screen, ring marks, a meaning on hover and focus, focus inside');
       ok(Math.abs(c.ring.x + c.ring.w / 2 - w / 2) <= 1, c.step + ': the symbol stands in the middle');
       if (c.step === 'yes' || c.step === 'no') { await pass(p, 6000); const d = await card(p); ok(d.step === c.step && d.b === 2 && d.on === 3, 'six seconds of think ' + c.step + ' is two beats gone and the third lit'); }
       await press(p, c.step === 'ask' ? 'answer' : 'next'); c = await card(p); }
-    ok(names.join() === 'open,breaths,ground,throat,yes,yesfeel,no,nofeel,ask' && c.step === 'end', 'every step, in order, to the end: ' + names.join());
+    ok(names.join() === 'open,sit,breaths,chest,yes,yesfeel,no,nofeel,ask' && c.step === 'end', 'every step, in order, to the end: ' + names.join());
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'signal-9-end-' + w + '.png') });
     ok(new Set(ys).size === 1, 'the symbol never moves from step to step: ' + ys.join());
     ok((await rec(p)).s && !(await rec(p)).o, 'the date is on the saved record');
@@ -245,7 +349,7 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
   {
     const p = await fresh(browser, 1600, 1000); await toAvatar(p); await up(p);
     await p.keyboard.press('Enter');
-    ok((await card(p)).step === 'breaths', 'Enter on the control in focus begins it');
+    ok((await card(p)).step === 'sit', 'Enter on the control in focus begins it');
     await p.keyboard.press('Enter'); ok((await card(p)).paused, 'and pauses it');
     const b0 = await p.evaluate(() => JSON.stringify(FTU.run)); await pass(p, 5000);
     ok(await p.evaluate(() => JSON.stringify(FTU.run)) === b0, 'paused, nothing moves'); await p.keyboard.press('Enter');
@@ -253,7 +357,7 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     for (let i = 0; i < 7; i++) await p.keyboard.press('Tab');
     ok((await card(p)).focus, 'Tab goes round inside it');
     const back = [];
-    for (const s of ['breaths', 'ground', 'throat', 'yes', 'yesfeel', 'no', 'nofeel', 'ask']) {
+    for (const s of ['sit', 'breaths', 'chest', 'yes', 'yesfeel', 'no', 'nofeel', 'ask']) {
       await p.keyboard.press('Escape'); const shut = !(await p.$('#ft'));
       await p.click('.ftl[data-ft="signal"]'); const c = await card(p); back.push(shut && c && c.step === s);
       if (s !== 'ask') await press(p, 'next'); }
@@ -301,19 +405,19 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     await p.cx.close();
   }
 
-  for (const [w, h] of [[1600, 1000], [390, 844]]) {
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
     g('THE OBSERVER TEST BEFORE THE FIRST RELEASE, at ' + w);
     const p = await fresh(browser, w, h);
     await p.evaluate(() => { relOpen([W[0].i]); });
     ok(await p.evaluate(() => RUN.open && RUN.phase === 'welcome' && !document.getElementById('ft')), 'the release opens on its own welcome');
     await p.click('#relbegin');
-    let c = await card(p); ok(c && c.h === 'The observer test' && await p.evaluate(() => RUN.phase) === 'welcome', 'Begin opens the observer test and the release waits');
+    let c = await card(p); ok(c && c.h === 'Welcome to the observer mode' && await p.evaluate(() => RUN.phase) === 'welcome', 'Begin opens the observer test and the release waits');
     await p.keyboard.press('Escape');
     ok(!(await p.$('#ft')) && await p.evaluate(() => RUN.open && RUN.phase) === 'welcome', 'Escape closes the test alone and starts nothing');
     await p.click('#relbegin'); const names = []; c = await card(p);
-    for (let i = 0; i < 12 && c.step !== 'end'; i++) { names.push(c.step); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'observer-' + i + '-' + c.step + '-' + w + '.png') });
+    for (let i = 0; i < 16 && c.step !== 'end'; i++) { names.push(c.step); if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'observer-' + i + '-' + c.step + '-' + w + '.png') });
       ok(!c.over && c.heads === 1 && c.p <= 1, c.step + ': one thing on the screen'); await press(p, 'next'); c = await card(p); }
-    ok(names.join() === 'open,touch,smell,taste,sound,sight,thought,who', 'down the senses to the thought: ' + names.join());
+    ok(names.join() === 'open,quiet,breaths,sound,listen,smell,scent,both,think,change,camera,pure,lens', 'his walk to the observer: ' + names.join());
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'observer-8-end-' + w + '.png') });
     ok((await rec(p)).o && await p.evaluate(() => RUN.phase) === 'welcome', 'kept, and the release still waits for the press');
     await press(p, 'done');

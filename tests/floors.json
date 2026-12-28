@@ -1,5 +1,6 @@
 {
   "about": [
+    "New 28 December: dots 20, tests/dots.js, the Field, Body and chain panels say a word and five dots with the percent on hover (owner). Red on the build before. Read off a green local run.",
     "New 28 December: cqillness 4764, tests/cqillness.js: SeaQ's own lines name no illness on any kind, Insight page, spoken answer or surgery layer (owner). Red on the build before. Read off a green local run.",
     "Raised 28 December: reset 62 to 70, Enter sends the log in view and the create view. 4 of the new checks red on the build before. Read off a green local run.",
     "Raised 28 December: reset 39 to 62, Log in and Create account turn to each other's view and send nothing, and no refusal or reset mail promise carries (owner). Red on the build before. Read off a green local run.",
@@ -133,7 +134,7 @@
     "Added 24 December: twotabs 75 and twotabspage 10, two new gates: a save in one tab joins what another tab or another device kept (engine/join.js) and never writes over it. Red on 63fa29203: more than half the headless checks and seven of the page's. Read off green runs.",
     "Raised 24 December: hubloop 30 to 48 (CQ design S1 and S2): Release it? once after the yes to Does that fit?, the talk kept before the run, and the receipt naming that story. Red on a41843d41: nothing is offered. Read off a green run.",
     "Raised 24 December: hubloop 48 to 66 and threads 161 to 176 (CQ design S3 and S4): a finished release closes its thread and a stopped one does not, and a later day asks once how the released thing is now. Red on dd31c7ed4. Read off green runs.",
-    "Added 24 December: firsttests 208, tests/firsttests.js (headless, then real Chromium at 1600 and 390), the signal test and the observer test: every line cited or marked a sample, both run start to finish by the clock and by press, with the samples off too, left and picked up at every step, a refused save said and nothing claimed, only a date kept and carried by an import, the observer test standing before a first release and never a second. Read off a green run. Red first: neither test is in trunk 2e3b382cd.",
+    "Added 24 December: firsttests 208, tests/firsttests.js (headless, then real Chromium at 1600 and 390), the signal test and the observer test: every line cited or marked a sample, both run start to finish by the clock and by press, with the samples off too, left and picked up at every step, a refused save said and nothing claimed, only a date kept and carried by an import, the observer test standing before a first release and never a second. Read off a green run. Red first: neither test is in trunk 2e3b382cd. Raised 28 December to 334: the two left menu presses, his new words, the repeat on nothing felt and SeaQ walking both by voice.",
     "Raised 24 December: personbrief 57 to 85 (CQ design D3, T6): the notes in three labelled groups, a guess asked and never stated, and a reading turned down that stays out through the next turn, a reload, a commit and a profile switch. Read off a green run.",
     "Raised 24 December: bodyglow 75 to 101, owner rulings on the Body page (his words: I want to bring the left and right back. That way we can put that chakra bar back down the center column. So it won't block the body anymore... Show the chakra locations by their front and back; where's my center divider? Bring that thing back; the body is too black, make its opacity about 20% brighter or more transparent; the percent is off the pill, it just needs to be centered). BT1 to BT10 in tests/bodyglow.js: two figures side by side, seven pills with each real percent, the divider, no seat over a body, nodes within 8 px of their true points, no ghost nodes, a pressed part shown, 48 percent black, ring contrast 3 to 1, the percent centred inside its pill. Every one is red on 2a01b3ffb. BG1, 2, 4 to 8 and 13 to 15 assert the two figure layout on a desk; a phone keeps the one figure and its assertions.",
     "Added 24 December: hubreads 55, a new gate, tests/hubreads.js (CQ design D7, T3 and T9): CQ, DQ, lowest laws, archetypes, points and achievements said with no model and equal to the page, not set yet on a blank record, and every page in TABDEF and TABEXTRA opened by name. Red on 6374de7b6: 40 of 55 fail. cqexam 13 to 23, ten more of the 34 plain asks are answered (15 now). hubintent 446 to 823, which adds 217 story lines that start nothing. Read off green runs.",
@@ -663,6 +664,7 @@
     "personbrief": 98,
     "cqexam": 204,
     "hubdials": 109,
+    "dots": 20,
     "hubreads": 56,
     "hubday": 28,
     "hubtalk": 20,
@@ -818,7 +820,7 @@
     "twotabspage": 10,
     "hub": 156,
     "firstrun": 141,
-    "firsttests": 213,
+    "firsttests": 334,
     "golden": 156,
     "talkread": 52,
     "nostaff": 14,

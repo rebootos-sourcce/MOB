@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7976 3931b366 2026-12-28 20:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v7993 fc3e697d 2026-12-28 22:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -5144,10 +5144,21 @@ g.stmk-t{pointer-events:bounding-box}
  fill:none;stroke:var(--g);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* the seats' pills on the divider between Front and Back (owner ruling 24 December): the disc the canvas draws at the left
    end, the name, and the load at the right, all on one line down the pill's middle */
-.bm-spn,.bm-spv{display:none}
+.bm-spn,.bm-spv,.bm-spw,.bm-spd{display:none}
+/* THE WORD AND THE FIVE DOTS, 28 December: rings and never filled discs, in the
+   ink of the words around them. A lit dot is a heavy ring, an unlit one a faint
+   hairline ring */
+.std{display:inline-flex;flex:none;gap:3px;vertical-align:middle}
+.std i{box-sizing:border-box;width:7px;height:7px;border-radius:50%;border:1px solid currentColor;opacity:.3}
+.std i.on{border-width:2px;opacity:.85}
+.bm-seatp.twin .bm-spw,.bm-seatp.twin .bm-spd{display:block;position:absolute;white-space:nowrap;color:#C3C9D0}
+.bm-seatp.twin .bm-spd{right:9px;top:8px;line-height:10px}
+.bm-seatp.twin .bm-spw{left:42px;top:21px;font-family:var(--sans,'Onest',sans-serif);font-size:11px;line-height:14px}
+.bm-seatp.twin .bm-spw .stw-a{margin-left:3px}
 .bm-seatp.twin .bm-sp,.bm-seatp.twin .bm-spb{width:var(--pw)}
 .bm-seatp.twin .bm-spg{left:20px}
 .bm-seatp.twin .bm-spn,.bm-seatp.twin .bm-spv{display:block;position:absolute;top:15px;white-space:nowrap;font-size:12px;line-height:14px}
+.bm-seatp.twin .bm-sp .bm-spb:has(.bm-spw) .bm-spn{top:6px}
 .bm-seatp.twin .bm-spn{left:42px;font-family:var(--sans,'Onest',sans-serif);font-weight:var(--w-nav)}
 .bm-seatp.twin .bm-spv{right:7px;font-family:var(--num);font-weight:600;font-variant-numeric:tabular-nums;color:#EEF1F4}
 .bm-seatp.twin .bm-sp,.bm-seatp.side .bm-sp{transition:opacity var(--m-panel) var(--m-ease-open)}
@@ -13123,8 +13134,6 @@ html body.tab-field .fr-r:focus-visible,html body.tab-field .fr-sw:focus-visible
 html body.tab-field .fr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--c)}
 html body.tab-field .fr-i svg{width:18px;height:18px}
 html body.tab-field .fr-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body.tab-field .fr-b{position:relative;height:3px;border-radius:2px;background:var(--tw-plate-e1e6e9,#E1E6E9);overflow:hidden}
-html body.tab-field .fr-b i{position:absolute;left:0;top:0;bottom:0;width:var(--w);background:var(--c);border-radius:2px}
 html body.tab-field .fr-v{justify-self:end;font-size:14px;font-weight:500;color:var(--tw-ink,#1B1714)}
 html body.tab-field .fr-fl .fr-flr{grid-template-columns:20px minmax(0,1fr) 44px}
 html body.tab-field .fr-fl .fr-flr .fr-i{color:var(--tw-ink,#1B1714)}
@@ -13305,10 +13314,11 @@ html body.tab-field .fr-n,html body.st-full #stleft .st-pl.fr-r .fr-n{flex:none;
 /* the comp's CQ row is the lit one: its word in ink, DQ and the rest in the mid grey */
 html body.tab-field .fr-r[data-q=cq][data-tip-k=CQ] .fr-n{color:var(--tw-ink,#1B1714)}
 html body.tab-field .fr-r.lit .fr-n{color:var(--tw-ink,#1B1714)}
-html body.tab-field .fr-b{position:absolute;left:116px;top:21px;width:calc(100% - 168px);height:3px;border-radius:1.5px;background:var(--tw-plate-edebe9,#EDEBE9)}
-html body.tab-field .fr-b i{border-radius:1.5px}
 html body.tab-field .fr-v,html body.st-full #stleft .st-pl.fr-r .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
  font:600 15px/20px var(--sans,inherit);font-variant-numeric:tabular-nums;color:var(--tw-ink,#1B1714)}
+/* the Field's rows hold a word, an arrow and five dots where the figure stood */
+html body.tab-field #frows .fr-v{width:auto;gap:5px;font:500 11px/20px var(--sans,inherit);color:var(--tw-mid,#57504A);white-space:nowrap}
+html body.tab-field #frows .fr-r.lit .fr-v{color:var(--tw-ink,#1B1714)}
 html body.tab-field .fr-fl .fr-flr .fr-n{width:auto;color:var(--tw-mid,#57504A)}
 html body.tab-field .fr-fl{padding-top:13px}
 html body.tab-field .fr-sws{gap:4px;margin-top:8px}
@@ -15264,7 +15274,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-d9d6d2:#364045;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e1e6e9:#21282C;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e7e4df:#222A2E;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-edebe9:#1D2427;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-efedea:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-d9d6d2:#364045;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e7e4df:#222A2E;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-efedea:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -19800,10 +19810,9 @@ function tierOf(cq){
    Kept lower case, as he said them, because they sit mid sentence: "heavily
    impaired at a weight of 7.4".
 
-   HE NAMED NO FIGURES. The floors below are a PROPOSAL, put to him after round
-   KD and not ruled by him, and the name of the table says so. Rename it to
-   NODESTATE when he confirms or moves the lines, and not before. Until then
-   no surface calls nodeStateOf. Three of the four lines are the engine's own
+   HE NAMED NO FIGURES. The floors below were a PROPOSAL, put to him after
+   round KD. 28 December he approved the panels that read them, and the floors
+   stay the team's pick. The table keeps its name so no caller moves. Three of the four lines are the engine's own
    on the same 0 to 10 scale, and the fourth is the weakest:
 
      0.1  above nothing. Charge under 4 is real and compute.js rules it
@@ -19817,11 +19826,8 @@ function tierOf(cq){
    person entered as open, which is the failure BELOW THE LINE records, and
    it puts blocked at 8, off the line the renderers already draw hot.
 
-   AND V9 IS NOT MET YET. A node state is a label on a person, so it ships
-   with its definition, the behaviour it produces and the direction out,
-   the way TIERDEF carries def, energy and toward. None is written here. A
-   word from this table printed today is a judgement, which is the second
-   reason no surface calls it.
+   The word is never printed bare: the panel's hover and tap carry what it
+   reads and the exact percent.
    ============================================================ */
 const NODESTATE_PROPOSED=[
  {at:9,   nm:'blocked'},
@@ -19837,6 +19843,25 @@ function nodeStateOf(w){
  var x=weightShown(w);
  for(var i=0;i<NODESTATE_PROPOSED.length;i++) if(x>=NODESTATE_PROPOSED[i].at)return NODESTATE_PROPOSED[i];
  return NODESTATE_PROPOSED[NODESTATE_PROPOSED.length-1];}
+/* THE DOTS A PANEL FACE DRAWS BESIDE THE WORD, 28 December, approved as his
+   table: flowing none, then 2, 3, 4 and 5. One dot is left unused. Panels say
+   the word and the dots and keep the percent for hover, tap and the drill. */
+NODESTATE_PROPOSED.forEach(function(s,i){s.dots=[5,4,3,2,0][i];});
+/* A GOOD THING, OR A SHARE, IS NEVER IMPAIRED. Coherence, vitality, radiance,
+   flow and the six action shares run the other way, more is more, so they get
+   words of their own and one dot for each fifth. The team's pick. Read off the
+   whole percent the drill prints. */
+const AMOUNTSTATE=[
+ {at:81, nm:'full',   dots:5},
+ {at:61, nm:'high',   dots:4},
+ {at:41, nm:'medium', dots:3},
+ {at:21, nm:'some',   dots:2},
+ {at:1,  nm:'low',    dots:1},
+ {at:0,  nm:'none',   dots:0}];
+function amountOf(p){
+ var x=Math.round(+p||0);
+ for(var i=0;i<AMOUNTSTATE.length;i++) if(x>=AMOUNTSTATE[i].at)return AMOUNTSTATE[i];
+ return AMOUNTSTATE[AMOUNTSTATE.length-1];}
 
 /* ============================================================
    NERVE STATE, FOUR RUNGS, ON THE INSIGHT RAIL'S BARS. 20 November, his words
@@ -28059,8 +28084,8 @@ var UNPACK_BASE={
  'cq thread':'Ask SeaQ where the two of you left off, by typing or by saying it.',
 
  /* THE TWO FIRST TESTS, 24 December (ui/firsttests.js). What each is, never what a person will feel in it. */
- 'signal test':'The signal test is thinking yes, then no, and feeling what each one does in your body.',
- 'observer test':'The observer test goes through your senses one at a time, then looks for what in you is noticing them.',
+ 'signal test':'The signal test is one of many tools that we use to help orient our awareness to the nature of stress within our nervous system.',
+ 'observer test':'Observer mode is a walk through of our senses, slowly backing through each one as a level of awareness, until we have reached our core.',
 
  /* THE CHAIN OF PATTERNS */
  'the inversion':'The inversion is what sits on the other side of a pattern: the opposite behaviour and the capacity a release may make room for, which is potential and never a promise.',
@@ -28840,81 +28865,156 @@ try{window.__at&&window.__at('engine/data/onboarding.js');}catch(e){}
    asked for, and no answer is compared with anything or kept.
 
    A LINE IS HIS OR THE TEAM'S, and the row says which. from:'team' is the
-   team's pick of 25 December, his to correct; any other from names where
-   his words are recorded (JY and KD and AN7 and OBS1 are headings in TASKS.md,
-   and "script" is the 27 October flow there that opens "the flow for the
-   signal test is simply this"). placeholder:true, on no row today, is a line
-   not fit to show: it shows only while QUEST_PLACEHOLDER_ON is on, and with
-   it off a step whose only line is one drops out (ftSteps).
+   team's pick, his to correct; any other from names where his words are
+   recorded (SIG28 is a heading in TASKS.md, typed and heard marked there).
+   placeholder:true, on no row today, is a line not fit to show: it shows only
+   while QUEST_PLACEHOLDER_ON is on, and with it off a step whose only line is
+   one drops out (ftSteps).
+
+   HIS WORDS, 28 December, replaced the earlier lines of both tests. Where he
+   typed a sentence it is verbatim. Where it was only heard on the call it is
+   trimmed to fit, and the typed words win where the two differ.
+
+   TWO WAYS THROUGH. The card on the screen shows h and cue. SeaQ, asked from
+   the Story page, speaks say instead (ui/firsttests.js), which carries more of
+   his words than a card holds, "close your eyes" among them: a card cannot
+   tell closed eyes when to open, a voice can.
 
    THE PACE. A beat is three seconds and never faster: a word repeated two or
    three times a second goes dead at about ten (RESEARCH-signal.md, SIG16),
    which is the end of the exercise and not the exercise. Each breath out is
-   longer than the one before it, because his script says so, and is worked
-   out from FT_BREATH rather than typed ten times.
+   longer than the one before it, and is worked out from FT_BREATH rather than
+   typed eight times.
    ============================================================ */
-var FT_BEAT_MS=3000, FT_COUNT=10;
+var FT_BEAT_MS=3000, FT_COUNT=10, FT_BREATHS=8;
 /* a breath: in, then out for first, and each out after it longer by more */
 var FT_BREATH={in_:3000, out:3200, more:400};
 var FT_LINES={
- signal:   {t:'The signal test', from:'JY'},
- signalwhat:{t:'Think yes, then no, and feel each one.', from:'team'},
- observerwhat:{t:'Find what in you is doing the noticing.', from:'team'},
- breaths:  {t:'Take ten deep breaths', from:'script'},
- longer:   {t:'Each exhale longer than the last', from:'JY'},
- grounded: {t:'Remind yourself that you\u2019re grounded', from:'JY'},
- throat:   {t:'Move your awareness to your throat', from:'KD'},
- yes:      {t:'Think yes', from:'script'},
- no:       {t:'Think no', from:'script'},
- quality:  {t:'Feel its quality', from:'script'},
- nature:   {t:'Note its nature', from:'script'},
- differ:   {t:'Did the two feel different?', from:'team'},
- mindbody: {t:'That\u2019s the mind-body connection', from:'JY'},
- observer: {t:'The observer test', from:'OBS'},
- feeling:  {t:'Feeling', from:'OBS1'},
- smelling: {t:'Smelling', from:'OBS1'},
- tasting:  {t:'Tasting', from:'OBS1'},
- hearing:  {t:'Hearing', from:'OBS1'},
- /* he named hearing twice and sight not at all. Sight is the team's pick for
-    the second one */
- seeing:   {t:'Seeing', from:'team'},
- thought:  {t:'Thought', from:'OBS1'},
- notice:   {t:'Notice what is there', from:'team'},
- think:    {t:'Notice the one passing now', from:'team'},
- who:      {t:'Who noticed that thought?', from:'team'},
- stay:     {t:'Stay with that', from:'team'},
- witness:  {t:'Drop back into witness', from:'AN7'}};
+ /* the signal test */
+ signal:   {t:'Welcome to the Signal test', from:'SIG28'},
+ signalwhat:{t:'A neurosomatic test to see how sensitive you are to feeling the charge of emotion run through your body.', from:'SIG28'},
+ sit:      {t:'Find a comfortable place to sit', from:'SIG28'},
+ tense:    {t:'If you\u2019re tense or running high, we bring that down', from:'SIG28'},
+ breaths:  {t:'Relax. 8 deep breaths', from:'SIG28'},
+ tire:     {t:'Exhale very slowly, like air out of a tire', from:'SIG28'},
+ chest:    {t:'Move your awareness into the top of your chest', from:'SIG28'},
+ yes:      {t:'Think yes', from:'SIG28'},
+ no:       {t:'Think no', from:'SIG28'},
+ ten:      {t:'10 times, slowly', from:'SIG28'},
+ lands:    {t:'Track where it lands', from:'SIG28'},
+ charge:   {t:'How it moves. Charge, color, temperature', from:'SIG28'},
+ differ:   {t:'Feel the difference', from:'SIG28'},
+ what:     {t:'What did you feel, and where did you feel it?', from:'SIG28'},
+ felt:     {t:'That is the charge of emotions', from:'SIG28'},
+ stored:   {t:'stored in the body that you\u2019re feeling', from:'SIG28'},
+ repeat:   {t:'Then we will repeat this', from:'SIG28'},
+ until:    {t:'Until you can', from:'SIG28'},
+ /* the observer test */
+ observer: {t:'Welcome to the observer mode', from:'SIG28'},
+ observerwhat:{t:'A walk through of our senses, slowly backing through each one as a level of awareness.', from:'SIG28'},
+ quiet:    {t:'Find a quiet space', from:'SIG28'},
+ settle:   {t:'Take a few deep breaths and settle into the body', from:'SIG28'},
+ eight:    {t:'Take 8 deep breaths', from:'SIG28'},
+ settlein: {t:'Settle in', from:'SIG28'},
+ outside:  {t:'Move your awareness outside the room', from:'SIG28'},
+ feet:     {t:'20 feet outside it. 100 feet outside it', from:'SIG28'},
+ paying:   {t:'Something is paying attention', from:'SIG28'},
+ listening:{t:'to your listening. That is simple', from:'SIG28'},
+ smelling: {t:'Smell the room around you', from:'SIG28'},
+ clothing: {t:'Your clothing? The fragrance in the air?', from:'SIG28'},
+ inhale:   {t:'Inhale slowly through your nose', from:'SIG28'},
+ scents:   {t:'Can you pick up scents one by one?', from:'SIG28'},
+ combine:  {t:'Combine it with hearing', from:'SIG28'},
+ both:     {t:'Now it attends to both', from:'SIG28'},
+ great:    {t:'Think: \u201cI\u2019m having a great day\u201d', from:'SIG28'},
+ five:     {t:'5 times, slowly. Feel what happens in your body', from:'SIG28'},
+ change:   {t:'What is paying attention to the change?', from:'SIG28'},
+ above:    {t:'Your awareness sits on top of thought itself', from:'SIG28'},
+ camera:   {t:'Now turn the camera on the observer', from:'SIG28'},
+ cant:     {t:'You can\u2019t perceive the perceiver', from:'SIG28'},
+ layer:    {t:'One layer your awareness cannot touch', from:'SIG28'},
+ pure:     {t:'Pure perception', from:'SIG28'},
+ lens:     {t:'Through a spiritual lens', from:'SIG28'},
+ allyou:   {t:'Your awareness is all that you are', from:'SIG28'},
+ human:    {t:'The observer', from:'SIG28'},
+ having:   {t:'having a human experience', from:'SIG28'}};
 /* A STEP. h is its header and cue the short line under it, both names in
    FT_LINES. kind: open waits for Begin, breath and beat are counted, hold is
    one timed stretch, ask waits for an answer, end is after the date is kept.
-   ms is one beat's length. mark is the symbol ui/firsttests.js draws. */
+   ms is one beat's length. mark is the symbol ui/firsttests.js draws. say is
+   what SeaQ speaks for the step, one request a sentence. A test's again is off
+   the path: it is where "I felt nothing" goes, and it keeps no date. */
 var FT_TESTS={
  signal:{k:'signal', nm:'Signal test', metric:'signal_test', gloss:'signal test', steps:[
-  {k:'open',    kind:'open',   h:'signal',   cue:'signalwhat', mark:'signal'},
-  {k:'breaths', kind:'breath', h:'breaths',  cue:'longer', n:FT_COUNT, mark:'breath'},
-  {k:'ground',  kind:'hold',   h:'grounded', ms:6000,  mark:'ground'},
-  {k:'throat',  kind:'hold',   h:'throat',   ms:8000,  mark:'throat'},
-  {k:'yes',     kind:'beat',   h:'yes',      n:FT_COUNT, ms:FT_BEAT_MS, mark:'yes'},
-  {k:'yesfeel', kind:'hold',   h:'quality',  cue:'nature', ms:8000, mark:'signal'},
-  {k:'no',      kind:'beat',   h:'no',       n:FT_COUNT, ms:FT_BEAT_MS, mark:'no'},
-  {k:'nofeel',  kind:'hold',   h:'quality',  cue:'nature', ms:8000, mark:'signal'},
-  {k:'ask',     kind:'ask',    h:'differ',   mark:'signal'},
-  {k:'end',     kind:'end',    h:'mindbody', mark:'signal'}]},
+  {k:'open',    kind:'open',   h:'signal',  cue:'signalwhat', mark:'signal', say:[
+    'Welcome to the Signal test.',
+    'This is a neurosomatic test to see how sensitive you are to feeling the charge of emotion run through your body.',
+    'It\u2019s one of many tools that we use to help orient our awareness to the nature of stress within our nervous system.',
+    'When you\u2019re ready, say: we will begin.', 'I\u2019ll wait.']},
+  {k:'sit',     kind:'hold',   h:'sit',     cue:'tense', ms:8000, mark:'ground', say:[
+    'Find a comfortable place to sit.', 'If you\u2019re tense or running high, we bring that down.']},
+  {k:'breaths', kind:'breath', h:'breaths', cue:'tire', n:FT_BREATHS, mark:'breath', say:[
+    'Relax. 8 deep breaths.', 'Exhale very slowly. Feel your body decompressing like air out of a tire.']},
+  {k:'chest',   kind:'hold',   h:'chest',   ms:8000,  mark:'ground', say:['Move your awareness into the top of your chest.']},
+  {k:'yes',     kind:'beat',   h:'yes',     cue:'ten', n:FT_COUNT, ms:FT_BEAT_MS, mark:'yes', say:['Close your eyes.', 'Think yes, ten times, slowly.']},
+  {k:'yesfeel', kind:'hold',   h:'lands',   cue:'charge', ms:8000, mark:'signal', say:[
+    'Track where it lands, what it does, where it moves, how it feels.', 'Charge, color, temperature.']},
+  {k:'no',      kind:'beat',   h:'no',      cue:'ten', n:FT_COUNT, ms:FT_BEAT_MS, mark:'no', say:['Now think no, ten times, slowly.']},
+  {k:'nofeel',  kind:'hold',   h:'differ',  ms:8000, mark:'signal', say:['Feel the difference.']},
+  {k:'ask',     kind:'ask',    h:'what',    mark:'signal', say:[
+    'If you felt nothing, you can say so.', 'What did you feel, and where did you feel it?']},
+  {k:'end',     kind:'end',    h:'felt',    cue:'stored', mark:'signal', say:[
+    'That is the charge of emotions stored in the body that you\u2019re feeling.',
+    'It\u2019s learning how to use the neurosomatics to feel the nervous system.',
+    'And to feel the mind body connection. And to feel what words are doing under the hood.']}],
+  again:{k:'again', kind:'again', h:'repeat', cue:'until', mark:'signal', say:[
+    'If you cannot, then we will repeat this, until you can.', 'Shall we repeat it?']}},
  observer:{k:'observer', nm:'Observer test', metric:'observer_test', gloss:'observer test', steps:[
-  {k:'open',    kind:'open', h:'observer', cue:'observerwhat', mark:'observer'},
-  {k:'touch',   kind:'hold', h:'feeling',  cue:'notice', ms:10000, mark:'touch'},
-  {k:'smell',   kind:'hold', h:'smelling', cue:'notice', ms:10000, mark:'smell'},
-  {k:'taste',   kind:'hold', h:'tasting',  cue:'notice', ms:10000, mark:'taste'},
-  {k:'sound',   kind:'hold', h:'hearing',  cue:'notice', ms:10000, mark:'sound'},
-  {k:'sight',   kind:'hold', h:'seeing',   cue:'notice', ms:10000, mark:'sight'},
-  {k:'thought', kind:'hold', h:'thought',  cue:'think',  ms:14000, mark:'thought'},
-  {k:'who',     kind:'hold', h:'who',      cue:'stay',   ms:16000, mark:'observer'},
-  {k:'end',     kind:'end',  h:'witness',  mark:'observer'}]}};
+  {k:'open',    kind:'open', h:'observer', cue:'observerwhat', mark:'observer', say:[
+    'Okay, welcome to the observer mode.',
+    'Observer mode is a walk through of our senses, slowly backing through each one as a level of awareness. Until we have reached our core.',
+    'When you\u2019re ready, say: we will begin.', 'I\u2019ll wait.']},
+  {k:'quiet',   kind:'hold', h:'quiet',   cue:'settle', ms:8000, mark:'ground', say:[
+    'Find a quiet space where we can lower our energy, take a few deep breaths and settle into the body.']},
+  {k:'breaths', kind:'breath', h:'eight', cue:'settlein', n:FT_BREATHS, mark:'breath', say:[
+    'First, close your eyes.', 'Take 8 deep breaths. Settle in.']},
+  {k:'sound',   kind:'hold', h:'outside', cue:'feet', ms:20000, mark:'sound', say:[
+    'Move your awareness outside the room.', 'Hear sounds in the room, 20 feet outside it, 100 feet outside it.',
+    'Can you hear rain or a passing car?']},
+  {k:'listen',  kind:'hold', h:'paying',  cue:'listening', ms:10000, mark:'observer', say:[
+    'Sound as a field of awareness brings sensory input in through the ear. Your awareness is waiting for these signals.',
+    'We usually do not notice because they run all the time.',
+    'That you can move your awareness a block or a mile away and interpret what is happening means something is paying attention to your listening.',
+    'That is simple.']},
+  {k:'smell',   kind:'hold', h:'smelling', cue:'clothing', ms:12000, mark:'smell', say:[
+    'Next, smell. Smell the room around you.', 'Your clothing? The fragrance in the air?']},
+  {k:'scent',   kind:'hold', h:'inhale',  cue:'scents', ms:12000, mark:'smell', say:[
+    'Inhale slowly through your nose. Can you pick up scents one by one?',
+    'What is paying attention to that? What is waiting to detect each particle and its smell?',
+    'This is your field of awareness detecting smell.']},
+  {k:'both',    kind:'hold', h:'combine', cue:'both', ms:12000, mark:'sound', say:[
+    'Combine it with hearing. Now it attends to both.']},
+  {k:'think',   kind:'beat', h:'great',   cue:'five', n:5, ms:4000, mark:'thought', say:[
+    'Next, think these words, slowly: I\u2019m having a great day.', 'Think it 5 times and feel what happens in your body.']},
+  {k:'change',  kind:'hold', h:'change',  cue:'above', ms:14000, mark:'thought', say:[
+    'What is paying attention to the change? What notes that you may start feeling lighter or buoyant?',
+    'That is your field of awareness sensing the frequency of thought.',
+    'You can change its color. It shows your awareness sits on top of thought itself.']},
+  {k:'camera',  kind:'hold', h:'camera',  cue:'cant', ms:14000, mark:'observer', say:[
+    'Now turn the camera on the observer.', 'You can\u2019t. You can\u2019t perceive the perceiver.']},
+  {k:'pure',    kind:'hold', h:'layer',   cue:'pure', ms:14000, mark:'observer', say:[
+    'There is one layer your awareness cannot touch: pure perception.']},
+  {k:'lens',    kind:'hold', h:'lens',    cue:'allyou', ms:16000, mark:'observer', say:[
+    'Through a spiritual lens, your awareness is all that you are. It comes before sensory input, emotion, feeling.',
+    'The purpose is to remind the awareness that this is what we are.']},
+  {k:'end',     kind:'end',  h:'human',   cue:'having', mark:'observer', say:[
+    'By removing the patterns that no longer serve us, we return to pure awareness.',
+    'The observer, having a human experience.']}]}};
 /* the order a person meets them in, which is the order the ring counts them */
 var FT_ORDER=['signal','observer'];
-/* three answers and all of them are fine. None is kept: the test shows a
-   difference, and "not sure" is a full answer with no second try pushed. */
-var FT_ANSWERS=[['yes','Yes'],['no','No'],['unsure','Not sure']];
+/* what answers the question on the card. What they felt is never typed or
+   kept; nothing offers the test again and keeps no date */
+var FT_ANSWERS=[['answer','I felt something'],['nothing','I felt nothing']];
 
 try{window.__at&&window.__at('engine/data/firsttests.js');}catch(e){}
 /* ============================================================
@@ -67419,7 +67519,8 @@ if(typeof module!=='undefined'&&module.exports){
                  GOVERN:GOVERN, quadrant:quadrant, outwardShare:outwardShare, organisedShare:organisedShare, ORG_W:ORG_W,
                  FAM_OUT:FAM_OUT, FAM_IN:FAM_IN, GOV_ORG:GOV_ORG, GOV_MAL:GOV_MAL, GOV_ANGEL:GOV_ANGEL,
   /* labels */   TIERDEF:TIERDEF, TIER_BY:TIER_BY, tierOf:tierOf, TIERCOL:TIERCOL,
-                 NODESTATE_PROPOSED:NODESTATE_PROPOSED, NERVESTATE:NERVESTATE, nerveStateOf:nerveStateOf,
+                 NODESTATE_PROPOSED:NODESTATE_PROPOSED, nodeStateOf:nodeStateOf, AMOUNTSTATE:AMOUNTSTATE, amountOf:amountOf,
+                 NERVESTATE:NERVESTATE, nerveStateOf:nerveStateOf,
                  NERVE5:NERVE5, nerve5Of:nerve5Of,
                  MEDIAN:MEDIAN, MEDIAN_LO:MEDIAN_LO, MEDIAN_HI:MEDIAN_HI,
                  medianRange:medianRange, tierTop:tierTop, tierRange:tierRange,
@@ -79407,7 +79508,14 @@ function ftTest(k){return Object.prototype.hasOwnProperty.call(FT_TESTS,k)?FT_TE
    the samples are off. open and end always stand, on his own words. */
 function ftSteps(k){var T=ftTest(k); return T?T.steps.filter(function(s){return !!ftLine(s.h);}):[];}
 function ftStepOf(run){
- return run?ftSteps(run.k).filter(function(s){return s.k===run.s;})[0]||null:null;}
+ if(!run)return null;
+ var T=ftTest(run.k); if(T&&T.again&&run.s===T.again.k)return T.again;
+ return ftSteps(run.k).filter(function(s){return s.k===run.s;})[0]||null;}
+/* "I felt nothing", from the question: the run goes off the path, to the offer
+   to repeat. Anywhere else it is the run it was handed. */
+function ftNothing(run){
+ var s=ftStepOf(run), T=run&&ftTest(run.k);
+ return s&&s.kind==='ask'&&T.again?{k:run.k, s:T.again.k, b:0, e:0, p:false}:run;}
 /* how long beat b of a step lasts, 0 for a step that waits for a press */
 function ftBeatMs(s,b){
  if(!s)return 0;
@@ -79442,6 +79550,17 @@ function ftTick(run,ms){
  r.e=0;
  return r;}
 
+/* ---------------- asked for by voice (ui/firsttests.js) ---------------- */
+var FT_SAY_ASK=/^(?:(?:ok|okay|please|cq|seaq) )*(?:(?:can|could|will) (?:you|we) )?(?:(?:let us|i want to|i'd like to) )?(?:(?:run|start|begin|do|give me|take me through|walk me through|lead me (?:through|in)) )?(?:me )?(?:through )?(?:the |a |an |my )?(signal|observer) (?:test|mode)(?: (?:now|please|for me|with me))*$/;
+function ftSayAsk(t){var m=FT_SAY_ASK.exec(String(t||'')); return m?m[1]:'';}
+/* the word that starts it */
+var FT_SAY_BEGIN=/^(?:(?:ok|okay|yes|yeah|all right|alright) )*(?:we will begin|we'll begin|we begin|let us begin|begin|i am ready|i'm ready|ready)$/;
+/* the whole answer is that nothing was felt. "Nothing in my head but my chest was
+   tight" is something, so the match is the whole sentence */
+var FT_SAY_NONE=/^(?:(?:um|uh|no|nope|honestly|well|i think) )*(?:(?:i )?(?:really )?(?:(?:felt|feel|got) )?(?:nothing|no difference|not a thing)(?: at all| really)?|i (?:didn't|did not|couldn't|could not|can't|cannot) (?:really )?feel (?:anything|a thing|any difference|it)(?: at all)?|no|nope)$/;
+function ftSayBegin(t){return FT_SAY_BEGIN.test(String(t||''));}
+function ftSayNone(t){return FT_SAY_NONE.test(String(t||''));}
+
 /* ---------------- the bookmark, on this device ---------------- */
 var FT_MEM=null;
 function ftAll(){
@@ -79467,7 +79586,7 @@ function ftPut(pid,k,v){
 function ftPlace(pid,run){
  var s=ftStepOf(run);
  if(!s||s.kind==='end')return false;
- return s.kind==='open'?ftPut(pid,run.k,null):ftPut(pid,run.k,{s:run.s,b:run.b});}
+ return s.kind==='open'||s.kind==='again'?ftPut(pid,run.k,null):ftPut(pid,run.k,{s:run.s,b:run.b});}
 function ftPick(pid,k){
  var m=ftMark(pid,k), r=ftStart(k); if(!r||!m||m.passed)return r;
  var q={k:k,s:m.s,b:m.b,e:0,p:false}, s=ftStepOf(q);
@@ -79515,7 +79634,7 @@ function ftBrief(p){
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{FT_KEY:FT_KEY, FT_LINES:FT_LINES, FT_TESTS:FT_TESTS,
  FT_ORDER:FT_ORDER, FT_ANSWERS:FT_ANSWERS, FT_BEAT_MS:FT_BEAT_MS, ftLine:ftLine, ftSteps:ftSteps, ftStepOf:ftStepOf, ftBeatMs:ftBeatMs,
  ftStepMs:ftStepMs, ftTotalMs:ftTotalMs, ftBreathOut:ftBreathOut, ftStart:ftStart, ftStep:ftStep, ftPause:ftPause, ftResume:ftResume, ftTick:ftTick,
- ftPlace:ftPlace, ftPick:ftPick, ftAbandon:ftAbandon, ftForget:ftForget, ftDone:ftDone, ftFinish:ftFinish, ftState:ftState,
+ ftPlace:ftPlace, ftNothing:ftNothing, ftSayAsk:ftSayAsk, ftSayBegin:ftSayBegin, ftSayNone:ftSayNone, ftPick:ftPick, ftAbandon:ftAbandon, ftForget:ftForget, ftDone:ftDone, ftFinish:ftFinish, ftState:ftState,
  ftWaiting:ftWaiting, ftReleased:ftReleased, ftObserverDue:ftObserverDue, ftBrief:ftBrief});
 
 try{window.__at&&window.__at('engine/firsttests.js');}catch(e){}
@@ -82150,6 +82269,26 @@ function stageTell(r){
  t=document.createElement('div'); t.id='stagetell'; t.className='glass';
  t.innerHTML='<p data-say="empty">Nothing read yet.</p><button type="button" class="btn pri" data-start="story">Write what happened</button>';
  mid.insertBefore(t,mid.firstChild);}
+/* A PANEL FACE SAYS A WORD AND FIVE DOTS, 28 December, approved. No number on
+   the face: the exact percent is on hover, tap and focus, and in the drill the
+   row opens. A load reads nodeStateOf, a good thing or a share reads amountOf
+   (engine/data/canon.js). The arrow says which way the figure last moved for
+   this person since the page opened; on a load, down is lighter. */
+var ST_SEEN={};
+function stArrow(key,v){
+ var k=S.who+'|'+(S.rec==null?'':S.rec)+'|'+key, m=ST_SEEN[k];
+ if(!m){ST_SEEN[k]={v:v,d:0};return 0;}
+ if(v!==m.v){m.d=v>m.v?1:-1;m.v=v;}
+ return m.d;}
+function stDots(n){
+ var h='';for(var i=0;i<5;i++)h+=i<n?'<i class="on"></i>':'<i></i>';
+ return '<span class="std" aria-hidden="true">'+h+'</span>';}
+/* the word, the arrow and the dots for one figure. p is the whole percent */
+function stFace(key,p,load){
+ var s=load?nodeStateOf(p/10):amountOf(p), d=stArrow(key,p);
+ var a='<span class="stw-a" aria-hidden="true">'+(d<0?'\u2193':d>0?'\u2191':'')+'</span>';
+ return {s:s, move:d<0?(load?' Lighter than before.':' Less than before.'):d>0?(load?' Heavier than before.':' More than before.'):'',
+  word:'<span class="stw-w">'+s.nm+'</span>', arrow:d?a:'', dots:stDots(s.dots)};}
 /* THE FIELD'S LEFT RAIL AS ROWS, round 14 as approved (flat_flat_r14_field):
    Balance, Energy, Action and Flow, each line an icon, its name, a thin bar
    and its whole percent, a dash where nothing is read. Nothing here computes
@@ -82160,32 +82299,47 @@ function stageTell(r){
    pressed through its own host, #bal; Orientation was never a door and its
    rows are carriers a keyboard reaches. Desktop only (rule 157): the CSS
    shows #frows on the Field above 900 and the dials everywhere else. */
+/* p is the whole percent, null where nothing is read; load picks the table */
 function frRow(o){
  var tag=o.q?'button':o.host?'button':'div';
  var lit=o.lit?' lit':'';
  var at=o.q?' type="button" class="kb fr-r'+lit+'" data-q="'+o.q+'"'+(o.fk?' data-fk="'+o.fk+'"':'')
   :o.host?' type="button" class="fr-r'+lit+'" data-host="'+o.host+'"':' class="fr-r'+lit+'" tabindex="0"';
- return '<'+tag+at+' style="--c:'+o.c+';--w:'+(+o.w||0).toFixed(1)+'%"'
-  +(o.tip?' data-tip-k="'+esc(o.nm)+'" data-tip="'+esc(o.tip)+'"':'')
-  +' aria-label="'+esc(o.nm+', '+(o.v==='\u2013'?'not read':o.v))+'">'
+ var read=o.p!=null, f=read&&!o.words?stFace('field:'+o.nm,o.p,o.load):null;
+ var tip=((o.tip||'')+(read?' '+(o.said||'Reads '+o.p+'%.')+(f?f.move:''):'')).trim();
+ return '<'+tag+at+' style="--c:'+o.c+'"'
+  +(read?' data-pct="'+o.p+'"':'')
+  +(tip?' data-tip-k="'+esc(o.nm)+'" data-tip="'+esc(tip)+'"':'')
+  +' aria-label="'+esc(o.nm+(o.words?(read?', '+o.said:', not read'):', '+(f?f.s.nm+', '+o.p+'%':'not read')))+'">'
   +'<span class="fr-i" aria-hidden="true">'+o.ic+'</span><span class="fr-n">'+esc(o.nm)+'</span>'
-  +'<span class="fr-b" aria-hidden="true"><i></i></span><span class="fr-v">'+esc(o.v)+'</span></'+tag+'>';}
+  +(o.words&&read?'':'<span class="fr-v">'+(f?f.word+f.arrow+f.dots:PCT_DASH)+'</span>')+'</'+tag+'>';}
+/* A PAIR. Balance and orientation are a lean and never a load, so each is one
+   row of words. The coherence pair is two rows: CQ is a good thing and Shadow,
+   what is left of the line, is a load. */
 function frPair(k,host){
  var o=RB_SPECS[k]; if(!o)return '';
- /* the pole a pair leans to is set in the ink, as the approved Field sets CQ, Positive and
-    Feminine; rbPairSide is the one the pair bar lights, so the two never disagree */
- var sd=rbPairSide(o);
+ var sd=rbPairSide(o), pc=function(P){return o.read?Math.round(Math.max(0,Math.min(100,+P.v||0))):0;};
+ var door=function(P){return {c:P.c,q:P.q||(k==='lean'?'lean':''),fk:P.fk,host:P.q||k==='lean'?'':host};};
+ if(k!=='coh'){
+  var P=sd>0?o.R:o.L, x=door(P);
+  x.words=true; x.ic=rbIcon(P.ic);
+  x.nm=!o.read?(k==='bal'?'Balance':'Orientation'):sd?'Leaning '+P.nm.toLowerCase():'Even';
+  x.p=o.read?pc(P):null; x.lit=!!o.read&&!!sd;
+  x.said=o.L.nm+' '+pc(o.L)+'%, '+o.R.nm.toLowerCase()+' '+pc(o.R)+'%.';
+  x.tip=[o.L,o.R].map(function(Q){return (rbSay(Q.nm)+(Q.note?' '+Q.note:'')).trim();}).join(' ');
+  return frRow(x);}
  return [o.L,o.R].map(function(P){
-  var v=o.read?Math.max(0,Math.min(100,+P.v||0)):0, rv=o.read&&Math.round(v)>0?rbVal(P,P.v):'\u2013';
-  return frRow({nm:P.nm,ic:rbIcon(P.ic),c:P.c,w:o.read?v:0,v:rv,q:P.q||(k==='lean'?'lean':''),fk:P.fk,host:P.q||k==='lean'?'':host,
-   lit:!!o.read&&(P===o.L?sd<0:sd>0),
-   tip:(rbSay(P.nm)+(P.note?' '+P.note:'')).trim()});}).join('');}
+  var x=door(P), v=pc(P);
+  x.nm=P.nm; x.ic=rbIcon(P.ic); x.load=P===o.R; x.p=o.read&&(v>0||x.load)?v:null;
+  x.lit=!!o.read&&(P===o.L?sd<0:sd>0);
+  x.tip=(rbSay(P.nm)+(P.note?' '+P.note:'')).trim();
+  return frRow(x);}).join('');}
 function frOrbs(id){
  var h=document.getElementById(id); if(!h)return '';
  return [].map.call(h.querySelectorAll('.rb-orb'),function(b){
   var off=b.classList.contains('off'), v=b.getAttribute('data-v')||'\u2013';
   return frRow({nm:(b.querySelector('.fb-nm')||{}).textContent||'',ic:(b.querySelector('.fb-gl')||{}).innerHTML||'',
-   c:b.style.getPropertyValue('--c')||'var(--ink)',w:off?0:+b.getAttribute('data-w')||0,v:off||!/[1-9]/.test(v)?'\u2013':v,
+   c:b.style.getPropertyValue('--c')||'var(--ink)',p:off||!/[1-9]/.test(v)?null:parseInt(v,10),
    q:b.getAttribute('data-q')||'',fk:b.getAttribute('data-fk')||'',tip:b.getAttribute('data-tip')||''});}).join('');}
 function fieldRows(r){
  var d=document.getElementById('fdock'); if(!d)return;
@@ -82205,17 +82359,9 @@ function fieldRows(r){
  h.innerHTML='<div class="fr-s"><div class="fr-h">Balance</div>'+frPair('coh','')+frPair('lean','')+frPair('bal','bal')+'</div>'
   +'<div class="fr-s"><div class="fr-h">Energy</div>'+frOrbs('keytop')+'</div>'
   +'<div class="fr-s"><div class="fr-h">Action</div>'+frOrbs('actbar')+'</div>'
-  +'<div class="fr-s fr-fl">'+(fl?'<button type="button" class="kb fr-r fr-flr" data-q="'+(fl.getAttribute('data-q')||'flow')+'"'
-    +(fl.getAttribute('data-fk')?' data-fk="'+fl.getAttribute('data-fk')+'"':'')
-    +(fl.getAttribute('data-tip')?' data-tip-k="Flow" data-tip="'+esc(fl.getAttribute('data-tip'))+'"':'')
-    +' aria-label="'+esc('Flow, '+(/[1-9]/.test(fv)?fv:'not read'))+'"><span class="fr-i" aria-hidden="true">'+rbIcon('flow')+'</span>'
-    +'<span class="fr-n">Flow</span><span class="fr-v">'+esc(/[0-9]/.test(fv)&&!(r&&r.unread)?fv:'\u2013')+'</span></button>':'')
-  +'<div class="fr-sws">'+sw+'</div></div>';
- var fig=[];
- [].forEach.call(h.querySelectorAll('.fr-r'),function(row){
-  var nm=(row.querySelector('.fr-n')||{}).textContent, v=row.querySelector('.fr-v'), none=!v||!/[0-9]/.test(v.textContent);
-  fig.push({k:'v:'+nm,el:v},{k:'w:'+nm,el:row,p:'--w',snap:none});});
- figMove('field',fig);}
+  +'<div class="fr-s fr-fl">'+(fl?frRow({nm:'Flow',ic:rbIcon('flow'),c:'#1B1714',q:fl.getAttribute('data-q')||'flow',fk:fl.getAttribute('data-fk')||'',
+    p:/[1-9]/.test(fv)&&!(r&&r.unread)?parseInt(fv,10):null,tip:fl.getAttribute('data-tip')||''}).replace('kb fr-r','kb fr-r fr-flr'):'')
+  +'<div class="fr-sws">'+sw+'</div></div>';}
 
 try{window.__at&&window.__at('ui/component.js');}catch(e){}
 /* ============================================================
@@ -100127,7 +100273,8 @@ function bmOne(){return BM.phone||!!BM.one;}
 function bmTwin(){return !!BM.bar&&!bmOne();}
 /* the Body on a phone, one figure with the seven seats in a column in the margin beside it */
 function bmSide(){return !!BM.bar&&bmOne();}
-function bmBarW(){return Math.round(clamp(BM.W*.136,148,150));}
+/* 28 December: 170, so a seat's pill holds "moderately impaired" */
+function bmBarW(){return Math.round(clamp(BM.W*.136,168,170));}
 function bmViews(){return bmOne()?(BM.face==='back'?BMV1:BMV0):BMV01;}
 /* TWO PANELS, OR ONE. With both figures up, the Front is the left half of the
    well and the Back the right half, and each has a camera of its own: a
@@ -102068,13 +102215,18 @@ function bmSeatPills(r){
   var step=bmFlowStep(st.pass), say=st.hot?bmSeatSay(st):'Nothing carrying, '+fmtPct('pass',st.pass)+' of the flow getting through';
   var col=bmRgba(bmMix(bmTone(bmSeatC(b.b),st.pass),[255,255,255],.12),Math.max(.74,bmGlowOf(st.pass).l));
   /* the load, only where the reading holds one: nothing is printed for none */
-  var load=bmSeatLoad(b.b), full=load>0?' '+load+' percent full: the charge its addresses hold against the most they could.':'';
+  /* the word and five dots, and no number on the face (28 December); a practitioner's view keeps the figure */
+  var load=bmSeatLoad(b.b), f=load==null?null:stFace('seat:'+b.k,load,true), fig=BM.host&&BM.host.id==='prbody';
+  var full=f?' '+load+'% full: the charge its addresses hold against the most they could.'+f.move:'';
+  if(f){say+='. Flow here reads '+step; step=f.s.nm;}
   return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
    +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(b.nm+', '+step)+'"'
-   +' data-tip="'+esc(u('seat')+' '+say+'.'+full)+'" aria-label="'+esc(b.nm+', '+step+'. '+say+(load>0?', '+load+' percent full':''))+'">'
+   +' data-tip="'+esc(u('seat')+' '+say+'.'+full)+'" aria-label="'+esc(b.nm+', '+step+'. '+say+(f?', '+load+' percent full':''))+'">'
    +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
    +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span>'
-   +(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')+'</button></div>';}).join(''):'';
+   +(!f?'':fig?(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')
+    :'<span class="bm-spd" aria-hidden="true">'+f.dots+'</span><span class="bm-spw" aria-hidden="true">'+f.word+f.arrow+'</span>')
+   +'</button></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which
     carries the tops bmSeatPos set and so never matches */
  if(BM.seatHtml!==html||!k.firstChild!==!html){k.innerHTML=html;BM.seatHtml=html;BM.seatPK='';BM.focDom=null;
@@ -102538,7 +102690,7 @@ function bmDrawOn(n){if(bmCalm())return 1;var t=clamp(((BM.ent||0)-n*.04)/.28,0,
    And the seven are pills on it again, each with its load: "we need to see the percent load" */
 /* one line in each: disc, name, load, all on the pill's centre line, the disc and the load the same 7 px in from its ends */
 var BMPILLR=13, BMPILLH=40, BMPILLMR=6, BMPILLMX=29, BMPILLMY=9.5;
-function bmPillW(){return Math.min(142,bmBarW()-6);}
+function bmPillW(){return Math.min(164,bmBarW()-4);}
 /* a seat's load, whole percent off the reading (seatRows, engine/compute.js): what its addresses hold against the most
    they could. Null where there is no reading */
 function bmSeatLoad(band){
@@ -116994,6 +117146,8 @@ var SRC_MIC_CONF=null; /* the browser's own score for the final at the door, or 
 function srcMicDoor(v){
  if(!srcMicHeard(v))return false;
  if(srcSafe(v))return true;
+ /* a test SeaQ is walking keeps what is said in it from every other ear (ui/firsttests.js) */
+ if(typeof ftvTake==='function'&&ftvTake(String(v||'').trim()))return false;
  catchHear(v);
  /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
     there and is not a turn, so it never reaches the entry or the model */
@@ -125112,7 +125266,9 @@ function avRailHTML(st){
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
    +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&document.body.classList.contains('avq-wait')?' data-avq="wait"':'')
    +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
-   +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>';
+   +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>'
+  /* the signal test and the observer test, under the Avatar's own entries (ui/firsttests.js) */
+  +(typeof ftRailHTML==='function'?ftRailHTML():'');
  var off=avrOff(st), lit={}, dim={};
  AV_SUBAV.forEach(function(s){if(AV.subav===s[0])avSubSeats(st,s[1]).forEach(function(b){lit[b]=1;});});
  if(AV.br)AV_AREAS.forEach(function(A){dim[A.b]=AV.br==='becoming'?!avrChals(A.b).some(function(c){return c.taken;}):!off[A.b];});
@@ -125172,7 +125328,8 @@ function avGroupPress(el){
  AV[f]=AV[f]===k?null:k; renderAvatar();
  var b=document.querySelector('#avrail ['+at+'="'+k+'"]'); if(b)b.focus();}
 function avRailClick(e){
- var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avrow],[data-avlay],[data-avsubav],[data-avbr]'):null; if(!t)return;
+ var t=e.target&&e.target.closest?e.target.closest('[data-avtile],[data-avtest],[data-avrow],[data-avlay],[data-avsubav],[data-avbr]'):null; if(!t)return;
+ if(t.hasAttribute('data-avtest')){ftFresh(t.getAttribute('data-avtest')); return;}
  if(t.hasAttribute('data-avsubav')||t.hasAttribute('data-avbr')){avGroupPress(t); return;}
  if(t.hasAttribute('data-avlay')){avLayToggle(t); return;}
  if(t.dataset.avtile==='avatar'){
@@ -129802,7 +129959,7 @@ var REL_GX_MS=220;
    the clock and the sentence move together, as the paragraph above says they
    must. onboard.js reads the length off REL_SETTLE_S and follows on its own.
    It can be turned off (relRestOn, below), and its end is heard once. */
-var REL_REST='Now rest for five minutes. Stay with what your body is doing.';
+var REL_REST='Now rest for 2 to 5 minutes. Stay with what your body is doing.';
 var COOLING=[REL_REST];
 var REL_SETTLE_S=300;
 /* THE REST HAS A FLOOR, 13 December, his "2 to 5 minute cooldown". The
@@ -139745,6 +139902,8 @@ function hubQuick(hint,audio,n,pick,asked){
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
  if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can\'t read it aloud. Nothing has changed.';
+ /* the first press says what it is and asks for the story, and so does a record with nothing on it (ui/hubrelease.js) */
+ var hello=!hint&&!pick?hrOpening(audio,n):''; if(hello)return hello;
  /* A RELEASE ASKED FOR IN THE MIDDLE OF A TALK IS ABOUT THAT TALK, 24 December.
     It took the heaviest on the record and said "You named nothing" to a person
     who had just typed their story */
@@ -139761,7 +139920,7 @@ function hubQuick(hint,audio,n,pick,asked){
  var b=meterBudget(CURP);
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
  var ids=pick||qpgIds(text);
- if(!ids.length)return Object.keys(relDayRead()).length?'Everything on your record was released today. Nothing has started.':'Nothing on your record is open to release yet.';
+ if(!ids.length)return Object.keys(relDayRead()).length?'Everything on your record was released today. Nothing has started.':hrAsk({audio:!!audio,n:n});
  if(unsaid)text=hubFeels(ids)||text;
  var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,unsaid:unsaid,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
  /* a hint that found no story is a feeling and is said as one, and so is what
@@ -139781,7 +139940,7 @@ function hubStage(a,n,who){
  if(!q||q.going)return 'That did not open. Nothing has changed.';
  HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,unsaid:a.unsaid,nm:a.nm,audio:a.audio,story:a.story,thr:a.thr};
  var line=(who||'That\'s '+(a.nm||hubFeels(q.ids)))+', up to '+n+' lines.'+(a.story&&a.story.open?' I\'ll keep your story first.':'');
- return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. Start?':line+' Start?';}
+ return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. '+HUB_REL_PLACE+' Start?':line+' '+HUB_REL_PLACE+' Start?';}
 /* WHAT A RELEASE CAME FROM, 24 December (CQ design D5): the open talk, or the
    saved entry its words were found in, and the open thread it is on. Nothing
    when the words are neither, so a receipt never points at a story by guess. */
@@ -139815,7 +139974,7 @@ function hubRunEnd(o){
  var rc=rcptOf(run.pid,false).filter(function(r){return r.id===run.id;})[0];
  HUB.did=!!(saved&&rc);
  if(!saved){HUB.run=null; return hubSay(o.reach>0?'That didn\'t save. Nothing was charged.':'You ended early. No line was reached, so nothing was saved.');}
- var line=o.ph==='complete'?'Congratulations. You finished your release.':'You ended early. You released '+o.reach+' '+(o.reach===1?'line':'lines')+'.';
+ var line=o.ph==='complete'?HUB_REL_DONE:'You ended early. You released '+o.reach+' '+(o.reach===1?'line':'lines')+'.';
  var job=rc?'I ran a quick release of '+hubRcptNm(rc)+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
@@ -139826,7 +139985,7 @@ function hubRunEnd(o){
   /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
   if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;
   srcThrUnwait(function(x){return x.id===run.thr.id;});}
- if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
+ if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+HUB_REL_SIT,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
 function hubRestDone(){
@@ -139854,7 +140013,9 @@ function hubHeardChanged(v,a){
  var other=hubIntent(v,{running:true});
  if((other&&other.intent!=='changed')||hubNorm(v).split(' ').length>HUB_MAX_WORDS)return false;
  /* in the first turn the answer carries what comes next (ui/hubfirst.js) */
- hubSay(hubWhatChanged(v,a)+fhAfter()); hubCardPaint(); return true;}
+ /* with no first turn step to carry, the close: another one, or a good day */
+ var said=hubWhatChanged(v,a), after=fhAfter();
+ hubSay(said+(after||(said==='Okay. Go easy.'?'':hrOffer()))); hubCardPaint(); return true;}
 function hubBegin(a){
  if(showOnly())return 'This is a worked example, so nothing runs.';
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
@@ -139867,6 +140028,8 @@ function hubBegin(a){
 function hubStarted(a){
  var st=a&&a.story, kept=false;
  if(st&&st.open){
+  /* a story told to the release question goes on the page now, with the yes (ui/hubrelease.js) */
+  if(st.words){if(!j3AddLine(st.words))return 'Your story didn\'t save, so nothing has started.'; st.words='';}
   var r=stCommit(); if(!(r&&r.ok&&r.saved))return 'Your story didn\'t save, so nothing has started. Your words are still here.';
   a.story=st={t:r.t}; kept=true;}
  if(!relNavClick('relqrgo'))return (kept?'Your story is saved. ':'')+'Begin is not ready. Nothing has started.';
@@ -140232,7 +140395,7 @@ function hubRunning(){return !!(typeof RUN!=='undefined'&&RUN.open);}
    and have been taken. Anything else spoken clears the question, the same
    rule hubTry keeps, and goes on to the release's own commands. */
 function hubRelHeard(text,conf){
- var armed=HUB.armed; if(!armed||(armed.kind!=='qr'&&armed.kind!=='audio'&&armed.kind!=='changed'))return false;
+ var armed=HUB.armed; if(!armed||(armed.kind!=='qr'&&armed.kind!=='audio'&&armed.kind!=='changed'&&armed.kind!=='again'))return false;
  HUB.armed=null;
  var floor=typeof RELHIT_VOICE_FLOOR==='number'?RELHIT_VOICE_FLOOR:0.8;
  if(typeof conf==='number'&&conf<floor)return false;
@@ -140302,6 +140465,8 @@ function hubWant(name,sent){
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
  if(!HUB.pressing&&!HUB.armed&&!HUB.set)HUB.hush=false;
+ /* a test SeaQ is walking has the words first (ui/firsttests.js) */
+ if(typeof ftvTake==='function'&&ftvTake(v))return true;
  HUB.ask=String(v==null?'':v);
  /* a talk is going: no panel walks in on it (ui/secret.js) */
  if(typeof SX!=='undefined')SX.saidAt=Date.now();
@@ -140326,6 +140491,8 @@ function hubTake(v){
  var dh=(!armed&&HUB.done&&Date.now()-HUB.done.at<3000)?hubIntent(v,{staged:true}):null;
  if(dh&&(dh.intent==='confirm'||dh.intent==='decline')&&!(HUB.set&&dh.intent!==HUB.done.intent)){   /* a setup asks its next question on the yes, so "yes" then "not now" is two answers */HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
+ /* the story question, or another one (ui/hubrelease.js) */
+ if(hrTake(v,armed)){hubCardPaint(); return true;}
  /* the answer to the first arrival's offer (ui/cqname.js) */
  if(armed&&armed.kind==='welcome'&&hubStaged(armed)&&cqWelcomeTake(v))return true;
  /* their name, asked once or said any time (ui/cqname.js) */
@@ -140357,7 +140524,7 @@ function hubTake(v){
   offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
   if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
- if(!it){if(hubPainTake(v,armed,live))return true;
+ if(!it){if(live&&kind0==='count'&&hrMore(v,armed)){hubCardPaint(); return true;}if(hubPainTake(v,armed,live))return true;
   var pair=hubPair(v); if(pair){hubSay(pair); hubCardPaint(); return true;}
   var co=lucAimed(v)?'':catchOffer(v); if(co)hubSay(co); hubCardPaint(); return !!co;}
  var line='', kind='reading';
@@ -140381,7 +140548,7 @@ function hubTake(v){
   else if(it.intent==='count')line=hubCount(it.arg,armed);
   else if(it.intent==='putback')line=cqJob('del').back(it.arg);
   else{
-   var r=cqRun(it); if(it.intent==='heaviest'&&r.facts)r=hubHeavyTurn(r.say);
+   HUB.two=!!it.then; var r=cqRun(it); HUB.two=false; if(it.intent==='heaviest'&&r.facts)r=hubHeavyTurn(r.say);
    line=hubAgainSay(it.intent,r.say); kind=r.kind||kind;
    /* two asks: the question is answered first, then the job */
    if(it.then)line=cqRun(it.then).say+' '+line;}
@@ -143011,7 +143178,7 @@ function hubSetFull(){
  if(showOnly())return hubExample();
  var b=meterBudget(CURP); if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
  var ids=hubJustNamed()||qpgIds(hubOpenTalk()||'release');
- if(!ids.length)return 'Nothing on your record is open to release yet.';
+ if(!ids.length)return hrAsk({});
  HUB.armed={at:Date.now(),kind:'fullrel',pid:CURP.id,ids:ids};
  return 'That\'s '+hubFeels(ids)+'. Open the full release?';}
 function hubSetFullRun(a){
@@ -143048,6 +143215,82 @@ if(typeof document!=='undefined'){
  document.head.appendChild(hubSetCss);}
 
 try{window.__at&&window.__at('ui/hubsetup.js');}catch(e){}
+/* ============================================================
+   A RELEASE, HEARD. 28 December, the owner's words, approved for the alpha.
+
+   The first bare press of release says what it is, once, and asks for the
+   story. A person with nothing on record is asked for the story too, so
+   nobody is told there is nothing open. What they say goes on their story
+   the way the Journal's own line does, then SeaQ names it, asks how long and
+   starts on a yes (hubQuick, ui/hub.js). Before the yes it says where to
+   be; after the run it closes, and after what changed it offers another.
+
+   THE SAFETY CHECK IS NOT HERE AND IS NOT TOUCHED. A safety sentence never
+   reaches the hub (srcMicDoor), and is asked again below before a word of it
+   is taken as a story. "Once" is kept in this browser, never the record.
+   ============================================================ */
+var HUB_REL_HELLO='This is a quick release, the heart of At\u00fcned. It comes at a stuck pattern three ways: your own story, sound tuned to where you hold it, and short lines you say back. The lines are built to wake up how you believe, think, feel and act around it, then help your mind digest it. We call that neuroharmonics.';
+var HUB_REL_ASK='What\'s the story we\'re releasing?';
+var HUB_REL_HELLO_KEY='source.releasehello';
+var HUB_REL_PLACE='This is a release. Find a comfortable place and move your awareness inside your body. It\'s neurosomatic, so feel what happens. Say yes when you\'re ready.';
+var HUB_REL_DONE='Congratulations, you released these patterns. This is really big. Take a deep breath.';
+var HUB_REL_SIT='We\'re going to sit here for 2 to 5 minutes and let the stress response keep running through us.';
+var HUB_REL_MORE='Have a great day, or run another session. Run another?';
+var HUB_REL_SKIP=/^skip(?: (?:it|that|this|the (?:intro|explanation)))?$/;
+var HUB_REL_AGAIN=/^(?:yes )?(?:(?:run|do|start) )?(?:another|one more)(?: (?:one|release|session))?$/;
+/* true the first time for this profile. A store that will not hold the mark explains again */
+function hrFirst(){
+ try{var o=JSON.parse(STORE.get(HUB_REL_HELLO_KEY)||'{}'); if(!o||typeof o!=='object')o={};
+  if(o[CURP.id])return false; o[CURP.id]=1; STORE.set(HUB_REL_HELLO_KEY,JSON.stringify(o));}catch(e){}
+ return true;}
+/* nothing this release could work on, and not because it was all done today */
+function hrBare(){return !qpgIds('release').length&&!Object.keys(relDayRead()).length;}
+function hrAsk(x,line){return hubSetAsk(Object.assign({k:'rel',step:'story'},x),line||HUB_REL_ASK);}
+/* what a bare ask for a release is answered with before anything is picked, or '' */
+function hrOpening(audio,n){
+ /* two asks in one breath are answered together, and the explanation is not folded into one */
+ if(showOnly()||hubOpenTalk()||HUB.two)return '';
+ var b=meterBudget(CURP); if(!b.allow||!(b.left>0))return '';
+ if(hrFirst())return hrAsk({audio:!!audio,n:n,hello:true},HUB_REL_HELLO+' '+HUB_REL_ASK);
+ return hrBare()?hrAsk({audio:!!audio,n:n}):'';}
+/* one turn while the story question is waiting, or the offer of another. True when it was taken */
+function hrTake(v,armed){
+ var t=hubNorm(v);
+ if(armed&&armed.kind==='again'&&hubStaged(armed)&&HUB_REL_AGAIN.test(t)){hubAnswer('confirm',armed); return true;}
+ var q=HUB.set; if(armed||!q||q.k!=='rel')return false;
+ HUB.set=null;
+ if(q.pid!==CURP.id||Date.now()-q.at>HUB_SET_MS||(typeof srcSafe==='function'&&srcSafe(v)))return false;
+ var say=function(line){hubSay(line); return true;};
+ if(HUB_REL_SKIP.test(t))return say(q.hello&&!hrBare()?hubQuick('',q.audio,q.n,null,true):hrAsk({audio:q.audio,n:q.n}));
+ if(HUB_NO.test(t)||HUBS_STOP.test(t))return say('Okay. It\'s here when you want it.');
+ if(HUB_YES.test(t))return say(hrAsk(q,'Tell me what happened.'));
+ if(HUBS_AGAIN.test(t))return say(hrAsk(q,q.line));
+ if(hubIntent(v,{running:hubRunning()})||HUBS_ASK.test(t))return false;
+ if(hubSmall(v))return say(hrAsk(q,HUB_REL_ASK));
+ var story=(q.told?q.told+' ':'')+String(v).trim(), found=qrFoundFromText(story).length, tries=q.tries||0;
+ if(!found&&(tries<2||!qpgIds(story).length))
+  return say(hrAsk({audio:q.audio,n:q.n,told:story,tries:tries+1},tries?'Name the feeling, like fear or anger.':'What did that leave you feeling?'));
+ /* NOT PUT ON THE STORY YET. A line added there is a turn of the talk and gets a reply of its own over
+    this one, so it is held for the yes, which keeps it (hubStarted, ui/hub.js). A no keeps nothing. */
+ var line=hubQuick(story,q.audio,q.n), a=HUB.armed;
+ /* a story may come in more than one breath: what follows is added while how long is waiting */
+ if(a&&a.kind==='count'){a.story={open:true,words:story}; a.telling=true; if(!a.heard)a.heard=String(v).trim();
+  /* named back by the phrase it opened with and the feeling said, as any story is */
+  var nm=hubStoryNm(story,true); if(nm){a.nm=hubStoryNm(story); line='That\'s '+nm+'. '+hubHowLong();}}
+ return say(line);}
+/* more of the same story, said while "How long?" is waiting */
+function hrMore(v,armed){
+ if(!armed||!armed.telling||String(v).trim().split(/\s+/).length<4||(typeof srcSafe==='function'&&srcSafe(v)))return false;
+ armed.story.words+=' '+String(v).trim();
+ armed.at=Date.now(); armed.text=qrStoryWords(armed.story.words)||armed.text; HUB.armed=armed; return true;}
+/* what follows the answer to what changed: the close, and the offer of one more */
+function hrOffer(){
+ HUB.armed={at:Date.now(),kind:'again',pid:CURP.id};
+ return ' '+HUB_REL_MORE;}
+/* the last run's card is still up: it is closed for the next one */
+cqPlug({id:'release',job:{again:{run:function(){if(hubRunning())relClose(); return hrAsk({});},no:'Okay. Have a great day.',staged:function(){return true;}}}});
+
+try{window.__at&&window.__at('ui/hubrelease.js');}catch(e){}
 /* ============================================================
    THE FOLLOW UP, 25 December. The owner asked for his heaviest, then "what do
    you mean", "tell me more", "why can't you tell me about compulsion", and got
@@ -180108,7 +180351,16 @@ try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
    they say and how they step is engine/data/firsttests.js and
    engine/firsttests.js; this draws one thing at a time and saves at the end.
 
-   WHERE A PERSON MEETS THEM. The signal test opens by itself the first time
+   ASKED FOR BY VOICE, 28 December, his words: "CQ should be able to do that
+   from story mode". "Run the signal test" or "observer mode", said or typed on
+   the Story page, and SeaQ walks it in her own voice with nothing drawn, the
+   way she walks a ritual (ui/ritsay.js): it waits for "we will begin", speaks
+   each step's say lines, holds the step's own time, and at the question takes
+   the answer and keeps none of it. The bottom of this file.
+
+   WHERE A PERSON MEETS THEM. Two presses under the Avatar's own entries in the
+   left menu (ftRailHTML, team pick), which start the test from its first card.
+   The signal test opens by itself the first time
    the Avatar page is on the screen, in place of the questions pop-up that
    opened there (avqFirst, ui/avatarui.js), once on a device. The observer
    test stands between Begin and a person's first release (ftBefore, called by
@@ -180129,7 +180381,7 @@ try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
    step is reached, and a refused save stays on the step it was on, takes the
    date back off the record in hand and leaves Next standing to try again.
 
-   IT SPEAKS NOTHING AND LISTENS TO NOTHING. A page put in the background
+   THE CARD SPEAKS NOTHING AND LISTENS TO NOTHING. A page put in the background
    pauses it, so a test is never finished by a tab nobody was looking at.
    ============================================================ */
 var FTU={open:false, run:null, pid:null, el:null, from:null, then:null, busy:false, keys:false, t:0, at:0, tries:0, arm:0};
@@ -180144,11 +180396,8 @@ var FT_IC={
  throat:'<path d="M8.5 3v5.5c0 3.5-2 4.5-5.5 6.5M15.5 3v5.5c0 3.5 2 4.5 5.5 6.5"/><circle cx="12" cy="12.5" r="2.5"/>',
  yes:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  no:'<path d="M6 6l12 12M18 6L6 18"/>',
- touch:'<path d="M8 12.5v-6a1.5 1.5 0 0 1 3 0V11m0-1.5v-4a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6c-2.5 0-4-1.2-5.2-3.4l-1.6-3a1.5 1.5 0 0 1 2.6-1.5L8 13.5"/>',
  smell:'<path d="M13 3c0 5-5 8-5 12a3 3 0 0 0 3 3h4M8.5 20.5c1.6.8 3.4.8 5 0"/>',
- taste:'<path d="M3 9c4.5 3 13.5 3 18 0M5.5 10.5C5.5 17 8.5 20 12 20s6.5-3 6.5-9.500M12 14.500V17"/>',
  sound:'<path d="M7 9.500a5 5 0 0 1 10 0c0 4-3.5 4-3.5 7.500a3 3 0 0 1-5.5 1.600M10 9.500a2 2 0 0 1 4 0c0 1.7-1.7 1.9-1.7 3.7"/>',
- sight:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
  thought:'<path d="M7.5 15.500a4 4 0 1 1 .6-7.900A5 5 0 0 1 17.6 9a3.3 3.3 0 0 1-.4 6.500z"/><circle cx="7" cy="19.5" r="1.2"/>'};
 var FT_X='<path d="M6 6l12 12M18 6L6 18"/>';
 function ftSvg(d,c){return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(c?' class="'+c+'"':'')+'>'+d+'</svg>';}
@@ -180168,6 +180417,13 @@ function ftCss(){
      opened behind the sheet and nobody saw it */
   'body:has(#ft) #tip{z-index:94}',
   '#ft *{box-sizing:border-box}',
+  /* the two presses in the left menu: a row of two under the tiles, even, the same gap and corners */
+  '.avr-tests{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1));flex:none}',
+  '.avr-test{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:max(44px,calc(56px*var(--tk,1)));margin:0;padding:0 4px;white-space:nowrap;border:0;border-radius:14px;background:transparent;box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));color:inherit;font:inherit;font-size:calc(13px*var(--tk,1));cursor:pointer}',
+  '.avr-test svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
+  '.avr-test:hover{background:var(--tw-wash-4,rgba(27,23,20,.04))}',
+  '.avr-test:focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:1px}',
+  'body.snowdark .avr-test{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}',
   '#ft:focus{outline:none}',
   '.ft-x{justify-self:end;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:#B9B6AF;display:grid;place-items:center;cursor:pointer}',
   '.ft-x svg{width:22px;height:22px}',
@@ -180180,7 +180436,7 @@ function ftCss(){
   '.ft-ic{width:56px;height:56px;color:#EFEDE8;transition:transform .1s linear}',
   '.ft-io{position:absolute;font-size:17px;font-weight:600}',
   /* the words keep one height, so the symbol stands still from step to step */
-  '.ft-t{display:flex;flex-direction:column;align-items:center;gap:20px;min-height:136px}',
+  '.ft-t{display:flex;flex-direction:column;align-items:center;gap:20px;min-height:184px}',
   '.ft-h{margin:0;font-size:26px;font-weight:600;line-height:1.25;color:#EFEDE8;text-wrap:balance}',
   '.ft-nb{white-space:nowrap}',
   '.ft-cue{margin:-10px 0 0;font-size:16px;line-height:1.4;color:#B9B6AF}',
@@ -180212,6 +180468,7 @@ var FT_SAID={done:'done', part:'not finished', passed:'not done', pending:'not d
    has done or skipped, read off the record on every paint. */
 function ftRing(asked){
  var p=ftOwn(), W=ftWaiting(p), box=document.querySelector('#avbody .avb-fig');
+ ftRailSync(p);
  if(box){
   box.querySelectorAll('.ftl').forEach(function(b){b.remove();});
   if(p&&AV.sub==='becoming'&&AV.face!=='iq'){
@@ -180224,6 +180481,20 @@ function ftRing(asked){
  document.body.setAttribute('data-ftwait',String(W.length));
  if(!FTU.arm&&ftFirstDue()){FTU.tries=0; FTU.arm=setTimeout(ftFirstTry,300);} /* after the page change has put its own focus down */
  return !!asked||W.length>0;}
+
+/* THE LEFT MENU'S TWO PRESSES, drawn by avRailHTML (ui/avatarui.js). Own
+   record only. A press here starts the test from its first card. */
+function ftSaid(p,k){return FT_TESTS[k].nm+', '+FT_SAID[ftState(p,k)];}
+function ftRailHTML(){
+ var p=ftOwn(); if(!p)return '';
+ ftCss();
+ return '<div class="avr-tests" role="group" aria-label="Signal and observer tests">'+FT_ORDER.map(function(k){
+  var T=FT_TESTS[k];
+  return '<button type="button" class="avr-test" data-avtest="'+k+'" aria-label="'+esc(ftSaid(p,k))+'" data-tip-t="'+esc(T.nm)+'" data-tip="'+esc(unpackOf(T.gloss))+'">'
+   +ftSvg(FT_IC[k])+'<span>'+esc(T.nm)+'</span></button>';}).join('')+'</div>';}
+function ftRailSync(p){
+ if(p)document.querySelectorAll('#avrail [data-avtest]').forEach(function(b){b.setAttribute('aria-label',ftSaid(p,b.getAttribute('data-avtest')));});}
+function ftFresh(k){var p=ftOwn(); if(!p)return false; ftPut(p.id,k,null); return ftOpen(k);}
 
 /* ---------------- the two moments ---------------- */
 function ftArrived(set){
@@ -180256,6 +180527,7 @@ function ftBefore(go){
 /* ---------------- the player ---------------- */
 function ftOpen(k,then){
  var p=ftOwn(); if(!p||FTU.open||!ftTest(k))return false;
+ ftvEnd();
  ftCss();
  FTU.open=true; FTU.pid=p.id; FTU.then=then||null; FTU.from=document.activeElement; FTU.busy=FTU.keys=false;
  /* a finished test pressed again starts over, it has no place to go back to */
@@ -180278,7 +180550,8 @@ function ftClose(){
  if(S.tab===TABREAL(TAB.INTAKE)&&typeof avqRing==='function')avqRing();
  /* focus goes back only for a person on the keyboard: on a phone it would open the mark's tooltip over the page */
  var f=FTU.from; FTU.from=null; if(!FTU.keys)return;
- if(!f||!f.isConnected||f===document.body)f=document.querySelector('.ftl[data-ft="'+k+'"]');
+ /* back to the same kind of press it came from: the menu's (which starts over) or the stage's mark (which picks up) */
+ if(!f||!f.isConnected||f===document.body)f=document.querySelector(f&&f.getAttribute&&f.getAttribute('data-avtest')?'#avrail [data-avtest="'+k+'"]':'.ftl[data-ft="'+k+'"]');
  if(f&&f.focus)try{f.focus({preventScroll:true});}catch(e){}}
 function ftLeave(){
  var end=(ftStepOf(FTU.run)||{}).kind==='end';
@@ -180286,15 +180559,19 @@ function ftLeave(){
  FTU.then=null; ftClose();}
 function ftGo(){var go=FTU.then; FTU.then=null; ftClose(); if(go)go();}
 /* the date, kept or put back */
-function ftKeep(){
- var k=FTU.run.k, p=ftOwn();
- if(!p||p.id!==FTU.pid){status('Not saved. This is not your own profile.','fail');return false;}
+function ftSaveDate(k,pid){
+ var p=ftOwn();
+ if(!p||p.id!==pid){status('Not saved. This is not your own profile.','fail');return false;}
  var had=p.practice, r=ftFinish(had||null,k);
  if(!r.ok){status('Not saved. '+(r.errs[0]||''),'fail');return false;}
  if(!r.again){
   p.practice=r.P;
   if(!pSave()){p.practice=had; status('Not saved. Storage is full or blocked, so this would not survive a reload.','fail');return false;}}
  ftPut(p.id,k,null);
+ return true;}
+function ftKeep(){
+ var k=FTU.run.k;
+ if(!ftSaveDate(k,FTU.pid))return false;
  status(FT_TESTS[k].nm+' kept on your record.','ok');
  return true;}
 /* TO THE NEXT RUN. The last step is only ever reached through a save, whoever
@@ -180319,6 +180596,8 @@ function ftPress(e){
  else if(a==='pause'){FTU.run=FTU.run.p?ftResume(FTU.run):ftPause(FTU.run); FTU.at=Date.now(); ftPaint('pause');}
  else if(a==='done')ftGo();
  else if(a==='hand'){var h=ftHand(); ftClose(); if(h)fsGo(h);}
+ else if(a==='nothing')ftTo(ftNothing(FTU.run));
+ else if(a==='repeat')ftTo(ftStep(ftStart(FTU.run.k)));
  else ftTo(ftStep(FTU.run));}
 function ftKey(e){
  if(!FTU.open)return;
@@ -180335,7 +180614,8 @@ function ftActs(s){
  var r=FTU.run;
  if(s.kind==='open')return ftBtn('begin','Begin',true) /* not 'next': focus kept on Next made a second Enter skip the first step */
   +(FTU.then||['done','passed'].indexOf(ftState(CURP,r.k))<0?ftBtn('skip','Skip'):'');
- if(s.kind==='ask')return FT_ANSWERS.map(function(x){return ftBtn('answer',x[1]);}).join('');
+ if(s.kind==='ask')return FT_ANSWERS.map(function(x){return ftBtn(x[0],x[1]);}).join('');
+ if(s.kind==='again')return ftBtn('repeat','Repeat',true)+ftBtn('done','Not now');
  /* the end hands over to the step it stands before, when that is the step this
     person is on (fsStep, ui/firstturn.js), and Done is beside it */
  if(s.kind==='end')return FTU.then?ftBtn('done','Start the release',true)
@@ -180377,6 +180657,97 @@ function ftDraw(){
   var c=el.querySelector('.ft-io'), t=out?'Out':'In'; if(c&&c.textContent!==t)c.textContent=t;}
  else if(s.kind==='beat')k=1+0.18*Math.max(0,1-r.e/900);
  if(ic)ic.style.transform=still?'':'scale('+k.toFixed(3)+')';}
+
+/* ---------------- SeaQ walks it, on the Story page ----------------
+   One walk at a time, drawn nowhere. phase: begin waits for the word, say is
+   speaking a step's lines and then holding its time, ask and again wait for an
+   answer. Lines go out as the app's own (own, his words), so the line check
+   holds none of them. What is heard during a walk is the walk's: nothing said
+   in it is filed as a story or sent to the reply, and the answer to the
+   question is kept nowhere. */
+var FTV=null, FTV_GAP=900;
+/* words that ask for something else. A feeling said aloud does not start this way,
+   and one that the fixed list would read as a request is still the walk's */
+var FTV_ASKING=/^(?:what|how|who|why|show|open|run|start|begin|play|give|take|go to|can you|could you|tell me|walk me|lead me)\b/;
+function ftvElse(v,t){return FTV_ASKING.test(t)&&!!hubIntent(v,{});}
+function ftvOn(){return !!(FTV&&CURP&&FTV.pid===CURP.id);}
+function ftvCant(){
+ var why=typeof srcVoiceWhyNot==='function'?srcVoiceWhyNot():'';
+ return why||(typeof stSrcSpeak!=='function'?'This device cannot play the voice.':'');}
+function ftvStart(k){
+ if(showOnly())return hubExample();
+ if(!ftOwn())return 'That test is for your own record.';
+ var why=ftvCant(); if(why)return why;
+ ftvEnd(); if(typeof ritsayEnd==='function'){ritsayHush(); ritsayEnd();}
+ FTV={pid:CURP.id, run:ftStart(k), j:0, seq:0, air:false, paused:false, left:null, at:0, t:0,
+  talk:typeof ST_LISTEN!=='undefined'&&!!ST_LISTEN};
+ ftvNext(600);
+ return 'Here is the '+ftTest(k).nm.toLowerCase()+'.';}
+function ftvNext(ms){var F=FTV; if(!F)return; clearTimeout(F.t); F.t=setTimeout(ftvTick,ms);}
+function ftvEnd(){var F=FTV; if(F){clearTimeout(F.t); F.seq++;} FTV=null;}
+function ftvHush(){var F=FTV; if(!F)return; F.seq++; F.air=false; clearTimeout(F.t); if(typeof srcVoiceCut==='function')srcVoiceCut();}
+/* the end is only ever reached through a save, as on the card */
+function ftvTo(run){
+ ftvHush();
+ if(ftStepOf(run).kind==='end'&&!ftSaveDate(run.k,FTV.pid)){ftvEnd(); ftvSay('That did not save.'); return;}
+ FTV.run=run; FTV.j=0; FTV.left=null; ftvNext(FTV_GAP);}
+function ftvTick(){
+ var F=FTV; if(!F)return;
+ if(!ftvOn()||FTU.open||(typeof stSafe==='function'&&stSafe())){ftvEnd(); return;}
+ if(F.paused||F.air)return;
+ /* Talk turned off is a person who wants quiet */
+ if(F.talk&&!ST_LISTEN){F.paused=true; return;}
+ if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort)||typeof ST_LIVE!=='undefined'&&String(ST_LIVE||'').trim()){ftvNext(400); return;}
+ var s=ftStepOf(F.run), len;
+ if(F.j<s.say.length){ftvSpeak(s.say[F.j]); return;}
+ if(s.kind==='end'){ftvEnd(); return;}
+ len=ftStepMs(s);
+ if(!len)return;   /* begin, the question, the offer to repeat: a person's turn */
+ var now=Date.now(); if(F.left===null){F.left=len; F.at=now;}
+ F.left-=now-F.at; F.at=now;
+ if(F.left>0){ftvNext(Math.min(1000,F.left)); return;}
+ ftvTo(ftStep(F.run));}
+function ftvSpeak(line){
+ var F=FTV, seq=++F.seq; F.air=true;
+ stSrcSpeak(line,{own:true,quiet:true,onEnd:function(played,why){
+  if(FTV!==F||seq!==F.seq)return;
+  F.air=false;
+  if(played){F.j++; ftvNext(FTV_GAP); return;}
+  F.paused=true;
+  if(!/^(?:cut|stale|talkedOver)$/.test(why||''))status('The voice stopped. Say resume to carry on.','fail');}});}
+/* what SeaQ says back, through the hub's own door, with the person's words
+   taken out first so they are on no talk log and in no turn to the model */
+function ftvSay(line){HUB.ask=''; HUB.did=undefined; hubSay(line,'talk'); return true;}
+/* ONE FINAL LINE HEARD OR TYPED while a walk is on. True when it was the
+   walk's and must go nowhere else. The safety door and another request are
+   never swallowed: the walk ends and the words go on. */
+function ftvTake(v){
+ if(!FTV)return false;
+ if(!ftvOn()||HUB.pressing||(typeof stSafe==='function'&&stSafe())||srcSafe(v)){ftvHush(); ftvEnd(); return false;}
+ var t=hubNorm(v).replace(/^(?:cq|seaq) /,''), F=FTV, s=ftStepOf(F.run), k=F.run.k, i;
+ if(!t)return true;
+ for(i=0;i<HUB_RITCTL.length;i++)if(HUB_RITCTL[i][1].test(t)&&!(HUB_RITCTL[i][0]==='resume'&&!F.paused)){
+  var c=HUB_RITCTL[i][0];
+  if(c==='stop'){ftvHush(); ftvEnd(); return ftvSay('Stopped.');}
+  if(c==='pause'){ftvHush(); F.paused=true; F.left=null; F.j=0; return ftvSay('Paused.');}
+  if(c==='resume'){F.paused=false; F.talk=typeof ST_LISTEN!=='undefined'&&!!ST_LISTEN; F.at=Date.now(); ftvNext(FTV_GAP); return true;}
+  if(s.kind!=='ask'&&s.kind!=='again'&&s.kind!=='end'){ftvTo(ftStep(F.run)); return true;}}
+ if(s.kind==='open'){
+  if(ftSayBegin(t)){ftvTo(ftStep(F.run)); return true;}
+  if(HUB_NO.test(t)){ftvHush(); ftvEnd(); return ftvSay('Okay. Nothing has started.');}}
+ /* an answer only once the question has been asked */
+ if(s.kind==='ask'&&F.j>=s.say.length-1){
+  if(ftSayNone(t)){ftvTo(ftNothing(F.run)); return true;}
+  if(ftvElse(v,t)){ftvHush(); ftvEnd(); return false;}
+  if(/^(?:um|uh|hmm+|mm+)$/.test(t))return true;
+  ftvTo(ftStep(F.run)); return true;}
+ if(s.kind==='again'){
+  if(HUB_YES.test(t)||/\brepeat\b/.test(t)&&!/^(?:no|don't|do not)\b/.test(t)){ftvTo(ftStep(ftStart(k))); return true;}
+  if(HUB_NO.test(t)){ftvHush(); ftvEnd(); return ftvSay('Okay.');}}
+ if(ftvElse(v,t)){ftvHush(); ftvEnd(); return false;}
+ return true;}
+cqPlug({id:'firsttests',asks:[{name:'firsttest',kind:'read',words:function(t){var k=ftSayAsk(t); return k?{arg:k}:null;}}],
+ read:{firsttest:ftvStart}});
 
 try{window.__at&&window.__at('ui/firsttests.js');}catch(e){}
 /* ============================================================
@@ -180674,7 +181045,7 @@ function fhAfter(){
 function fhRelease(){
  var e=((CURP.story&&CURP.story.entries)||[]).slice(-1)[0], t=fsText(), ids=qpgIds(t), b=meterBudget(CURP);
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
- if(!ids.length)return 'Nothing on your record is open to release yet.';
+ if(!ids.length)return hrAsk({});
  return hubStage({kind:'count',pid:CURP.id,ids:ids,text:t,hint:'',audio:false,story:e?{t:e.t}:null,thr:'',nm:(e&&hubStoryNm(e.text))||hubFeels(ids)},CQ_SIZES[0]);}
 /* one act, every day. The setup in the talk asks which one and shows it before
    it is added; the days are answered already, so nobody is asked for a week. */
@@ -182127,7 +182498,10 @@ function irRung(type,id,label,r,selKey,kid){
     A mask, an archetype, a domain and the character rung carry no weight of
     their own in this graph (irPick's own comment says why), so they print no
     percent rather than a guessed one. */
- var pctTxt=type==='pattern'?(n?fmtPct('weight',n.sq):''):(o?fmtPct('chain',o.w):'');
+ /* CHANGED 28 December, approved: the row says the load's word and five dots,
+    and the percent is on the dots' hover, tap and focus */
+ var pc=type==='pattern'?(n?pct('weight',n.sq)||0:null):(o?pct('chain',o.w)||0:null);
+ var sf=pc==null?null:stFace('chain:'+type+':'+id,pc,true);
  /* THE LEVEL'S TONE, ON ITS HOVER, 18 December: "a tone for every stack
     level", the team's pick on the no blockers ruling. A press plays it
     (irTonePlay, below) and the hertz is reached where every other meaning
@@ -182138,8 +182512,8 @@ function irRung(type,id,label,r,selKey,kid){
   +'<span class="ich-g" aria-hidden="true">'+svgI('<path d="'+glyph+'"/>')+'</span>'
   +(press?'<button type="button" class="ich-b"'+press+tt+' aria-label="'+esc(label+', '+word+(tn?', tone '+Math.round(tn.hz)+' hertz':''))+'">'+nm+'</button>'
    :'<span class="ich-b ich-st">'+nm+'</span>')
-  +(pctTxt?'<span class="ich-pc">'+esc(pctTxt)+'</span>':'')
-  +(/^\d+%$/.test(pctTxt)&&typeof nerve5Html==='function'?'<span class="ich-nv">'+nerve5Html(parseInt(pctTxt,10)/10)+'<span>'+esc(nerve5Of(parseInt(pctTxt,10)/10).nm)+'</span></span>':'')
+  +(sf?'<span class="ich-pc" tabindex="0" role="img" aria-label="'+esc(sf.s.nm+', '+pc+'%')+'" data-tip-k="'+esc(label)+'" data-tip="'
+     +esc((pc?'Charge reads '+pc+'% of the most it could.':'Nothing held here.')+sf.move)+'">'+sf.dots+'</span><span class="ich-nv">'+sf.word+sf.arrow+'</span>':'')
   +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span>'
   +irMarkHtml(type==='pattern'?(BY[+id]?{kind:'addr',i:+id}:null):(k&&o?{kind:k,nm:o.nm}:null),label,r)+'</li>';}
 /* the tone a rung sounds, in the register the release plays (sonifyMode),
@@ -187341,5 +187715,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015006396"></div>
+<div id="eof" hidden data-len="015033136"></div>
 </body></html>

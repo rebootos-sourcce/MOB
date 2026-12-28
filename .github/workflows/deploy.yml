@@ -773,6 +773,8 @@ jobs:
           # a start that reads the store as empty, 27 December: the record comes back and no blank is written over it
           - { gate: emptystart, timeout: 10, command: node tests/emptystart.js }
           - { gate: hubdials, timeout: 20, command: node tests/hubdials.js }
+          # panel faces say a word and five dots, 28 December (tests/dots.js)
+          - { gate: dots, timeout: 20, command: node tests/dots.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # CQ's daily summary, 25 December: the Summary page's own words a view at a time, only when asked (tests/hubday.js)
           - { gate: hubday, timeout: 20, command: node tests/hubday.js }

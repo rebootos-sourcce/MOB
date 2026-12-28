@@ -2210,6 +2210,26 @@ function stageTell(r){
  t=document.createElement('div'); t.id='stagetell'; t.className='glass';
  t.innerHTML='<p data-say="empty">Nothing read yet.</p><button type="button" class="btn pri" data-start="story">Write what happened</button>';
  mid.insertBefore(t,mid.firstChild);}
+/* A PANEL FACE SAYS A WORD AND FIVE DOTS, 28 December, approved. No number on
+   the face: the exact percent is on hover, tap and focus, and in the drill the
+   row opens. A load reads nodeStateOf, a good thing or a share reads amountOf
+   (engine/data/canon.js). The arrow says which way the figure last moved for
+   this person since the page opened; on a load, down is lighter. */
+var ST_SEEN={};
+function stArrow(key,v){
+ var k=S.who+'|'+(S.rec==null?'':S.rec)+'|'+key, m=ST_SEEN[k];
+ if(!m){ST_SEEN[k]={v:v,d:0};return 0;}
+ if(v!==m.v){m.d=v>m.v?1:-1;m.v=v;}
+ return m.d;}
+function stDots(n){
+ var h='';for(var i=0;i<5;i++)h+=i<n?'<i class="on"></i>':'<i></i>';
+ return '<span class="std" aria-hidden="true">'+h+'</span>';}
+/* the word, the arrow and the dots for one figure. p is the whole percent */
+function stFace(key,p,load){
+ var s=load?nodeStateOf(p/10):amountOf(p), d=stArrow(key,p);
+ var a='<span class="stw-a" aria-hidden="true">'+(d<0?'\u2193':d>0?'\u2191':'')+'</span>';
+ return {s:s, move:d<0?(load?' Lighter than before.':' Less than before.'):d>0?(load?' Heavier than before.':' More than before.'):'',
+  word:'<span class="stw-w">'+s.nm+'</span>', arrow:d?a:'', dots:stDots(s.dots)};}
 /* THE FIELD'S LEFT RAIL AS ROWS, round 14 as approved (flat_flat_r14_field):
    Balance, Energy, Action and Flow, each line an icon, its name, a thin bar
    and its whole percent, a dash where nothing is read. Nothing here computes
@@ -2220,32 +2240,47 @@ function stageTell(r){
    pressed through its own host, #bal; Orientation was never a door and its
    rows are carriers a keyboard reaches. Desktop only (rule 157): the CSS
    shows #frows on the Field above 900 and the dials everywhere else. */
+/* p is the whole percent, null where nothing is read; load picks the table */
 function frRow(o){
  var tag=o.q?'button':o.host?'button':'div';
  var lit=o.lit?' lit':'';
  var at=o.q?' type="button" class="kb fr-r'+lit+'" data-q="'+o.q+'"'+(o.fk?' data-fk="'+o.fk+'"':'')
   :o.host?' type="button" class="fr-r'+lit+'" data-host="'+o.host+'"':' class="fr-r'+lit+'" tabindex="0"';
- return '<'+tag+at+' style="--c:'+o.c+';--w:'+(+o.w||0).toFixed(1)+'%"'
-  +(o.tip?' data-tip-k="'+esc(o.nm)+'" data-tip="'+esc(o.tip)+'"':'')
-  +' aria-label="'+esc(o.nm+', '+(o.v==='\u2013'?'not read':o.v))+'">'
+ var read=o.p!=null, f=read&&!o.words?stFace('field:'+o.nm,o.p,o.load):null;
+ var tip=((o.tip||'')+(read?' '+(o.said||'Reads '+o.p+'%.')+(f?f.move:''):'')).trim();
+ return '<'+tag+at+' style="--c:'+o.c+'"'
+  +(read?' data-pct="'+o.p+'"':'')
+  +(tip?' data-tip-k="'+esc(o.nm)+'" data-tip="'+esc(tip)+'"':'')
+  +' aria-label="'+esc(o.nm+(o.words?(read?', '+o.said:', not read'):', '+(f?f.s.nm+', '+o.p+'%':'not read')))+'">'
   +'<span class="fr-i" aria-hidden="true">'+o.ic+'</span><span class="fr-n">'+esc(o.nm)+'</span>'
-  +'<span class="fr-b" aria-hidden="true"><i></i></span><span class="fr-v">'+esc(o.v)+'</span></'+tag+'>';}
+  +(o.words&&read?'':'<span class="fr-v">'+(f?f.word+f.arrow+f.dots:PCT_DASH)+'</span>')+'</'+tag+'>';}
+/* A PAIR. Balance and orientation are a lean and never a load, so each is one
+   row of words. The coherence pair is two rows: CQ is a good thing and Shadow,
+   what is left of the line, is a load. */
 function frPair(k,host){
  var o=RB_SPECS[k]; if(!o)return '';
- /* the pole a pair leans to is set in the ink, as the approved Field sets CQ, Positive and
-    Feminine; rbPairSide is the one the pair bar lights, so the two never disagree */
- var sd=rbPairSide(o);
+ var sd=rbPairSide(o), pc=function(P){return o.read?Math.round(Math.max(0,Math.min(100,+P.v||0))):0;};
+ var door=function(P){return {c:P.c,q:P.q||(k==='lean'?'lean':''),fk:P.fk,host:P.q||k==='lean'?'':host};};
+ if(k!=='coh'){
+  var P=sd>0?o.R:o.L, x=door(P);
+  x.words=true; x.ic=rbIcon(P.ic);
+  x.nm=!o.read?(k==='bal'?'Balance':'Orientation'):sd?'Leaning '+P.nm.toLowerCase():'Even';
+  x.p=o.read?pc(P):null; x.lit=!!o.read&&!!sd;
+  x.said=o.L.nm+' '+pc(o.L)+'%, '+o.R.nm.toLowerCase()+' '+pc(o.R)+'%.';
+  x.tip=[o.L,o.R].map(function(Q){return (rbSay(Q.nm)+(Q.note?' '+Q.note:'')).trim();}).join(' ');
+  return frRow(x);}
  return [o.L,o.R].map(function(P){
-  var v=o.read?Math.max(0,Math.min(100,+P.v||0)):0, rv=o.read&&Math.round(v)>0?rbVal(P,P.v):'\u2013';
-  return frRow({nm:P.nm,ic:rbIcon(P.ic),c:P.c,w:o.read?v:0,v:rv,q:P.q||(k==='lean'?'lean':''),fk:P.fk,host:P.q||k==='lean'?'':host,
-   lit:!!o.read&&(P===o.L?sd<0:sd>0),
-   tip:(rbSay(P.nm)+(P.note?' '+P.note:'')).trim()});}).join('');}
+  var x=door(P), v=pc(P);
+  x.nm=P.nm; x.ic=rbIcon(P.ic); x.load=P===o.R; x.p=o.read&&(v>0||x.load)?v:null;
+  x.lit=!!o.read&&(P===o.L?sd<0:sd>0);
+  x.tip=(rbSay(P.nm)+(P.note?' '+P.note:'')).trim();
+  return frRow(x);}).join('');}
 function frOrbs(id){
  var h=document.getElementById(id); if(!h)return '';
  return [].map.call(h.querySelectorAll('.rb-orb'),function(b){
   var off=b.classList.contains('off'), v=b.getAttribute('data-v')||'\u2013';
   return frRow({nm:(b.querySelector('.fb-nm')||{}).textContent||'',ic:(b.querySelector('.fb-gl')||{}).innerHTML||'',
-   c:b.style.getPropertyValue('--c')||'var(--ink)',w:off?0:+b.getAttribute('data-w')||0,v:off||!/[1-9]/.test(v)?'\u2013':v,
+   c:b.style.getPropertyValue('--c')||'var(--ink)',p:off||!/[1-9]/.test(v)?null:parseInt(v,10),
    q:b.getAttribute('data-q')||'',fk:b.getAttribute('data-fk')||'',tip:b.getAttribute('data-tip')||''});}).join('');}
 function fieldRows(r){
  var d=document.getElementById('fdock'); if(!d)return;
@@ -2265,14 +2300,6 @@ function fieldRows(r){
  h.innerHTML='<div class="fr-s"><div class="fr-h">Balance</div>'+frPair('coh','')+frPair('lean','')+frPair('bal','bal')+'</div>'
   +'<div class="fr-s"><div class="fr-h">Energy</div>'+frOrbs('keytop')+'</div>'
   +'<div class="fr-s"><div class="fr-h">Action</div>'+frOrbs('actbar')+'</div>'
-  +'<div class="fr-s fr-fl">'+(fl?'<button type="button" class="kb fr-r fr-flr" data-q="'+(fl.getAttribute('data-q')||'flow')+'"'
-    +(fl.getAttribute('data-fk')?' data-fk="'+fl.getAttribute('data-fk')+'"':'')
-    +(fl.getAttribute('data-tip')?' data-tip-k="Flow" data-tip="'+esc(fl.getAttribute('data-tip'))+'"':'')
-    +' aria-label="'+esc('Flow, '+(/[1-9]/.test(fv)?fv:'not read'))+'"><span class="fr-i" aria-hidden="true">'+rbIcon('flow')+'</span>'
-    +'<span class="fr-n">Flow</span><span class="fr-v">'+esc(/[0-9]/.test(fv)&&!(r&&r.unread)?fv:'\u2013')+'</span></button>':'')
-  +'<div class="fr-sws">'+sw+'</div></div>';
- var fig=[];
- [].forEach.call(h.querySelectorAll('.fr-r'),function(row){
-  var nm=(row.querySelector('.fr-n')||{}).textContent, v=row.querySelector('.fr-v'), none=!v||!/[0-9]/.test(v.textContent);
-  fig.push({k:'v:'+nm,el:v},{k:'w:'+nm,el:row,p:'--w',snap:none});});
- figMove('field',fig);}
+  +'<div class="fr-s fr-fl">'+(fl?frRow({nm:'Flow',ic:rbIcon('flow'),c:'#1B1714',q:fl.getAttribute('data-q')||'flow',fk:fl.getAttribute('data-fk')||'',
+    p:/[1-9]/.test(fv)&&!(r&&r.unread)?parseInt(fv,10):null,tip:fl.getAttribute('data-tip')||''}).replace('kb fr-r','kb fr-r fr-flr'):'')
+  +'<div class="fr-sws">'+sw+'</div></div>';}
