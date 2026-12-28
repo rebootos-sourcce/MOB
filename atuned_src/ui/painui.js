@@ -1,8 +1,9 @@
 /* ============================================================
    THE PAIN MAP, SeaQ's side (engine/painmap.js reads the words). She asks one
    short thing and keeps nothing until the yes. A worked example is never
-   asked, a story, a safety turn, a hurt and a loss are left to the talk, and a
-   turn over thirty words is a story and not a report.
+   asked, a story, a safety turn, a hurt and a loss are left to the talk, and so
+   is a turn that says more than the pain itself (painBare) or runs past thirty
+   words.
 
    THE ONE OFFER. Once a spot is kept, a later turn that touches what that part
    is about may draw one offer, as a question: a release on what is held there,
@@ -36,10 +37,12 @@ function hubPainTake(v,armed,live){
   var a=painAnswer(armed.pain,v); if(!a)return false;
   hubPainAsk(a,armed.heard); return true;}
  if(live||String(v).trim().split(/\s+/).length>PAIN_WORDS||painQuietTalk(v))return false;
- var x=painRead(v); if(x){hubPainAsk(x,v); return true;}
+ var x=painRead(v); if(x){if(!painBare(v))return false; hubPainAsk(x,v); return true;}
  return painOffer(v);}
 function painOffer(v){
  var p=painTouch(v,painList()); if(!p)return false;
+ /* the rule stOfferNow keeps: while she is writing the talk, no offer until the picture is agreed */
+ if(SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'&&!srcPictureAgreed(SRC_CHAT.map(function(r){return r.w==='me'?{w:'me',t:r.t}:{w:'src',t:r.q||''};})))return false;
  var now=Date.now(); if(thrDaySpent(CURP.id,now,srcThrOff()))return false;
  var ids=painHeld(p), cf=ids.length?'':tqFeel(v), act=cf?actOfChild(cf):null, line, arm;
  if(ids.length){

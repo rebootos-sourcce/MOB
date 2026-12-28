@@ -93,7 +93,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     await shot('asked');
     /* 25 December: how long is asked first. No card is drawn on CQ's screen (516dfa6d0), so the length is typed */
     ok(!(await p.$('.hubsz')), 'no card of lengths is drawn on CQ\'s screen');
-    await type('4 minutes');
+    /* CHANGED 28 December: release speed 1 is now the old 0.8 (owner, DECISIONS.md), so the sizes read 2.5, 5, 7.5, 10 and 12.5 minutes */
+    await type('5 minutes');
     s = await seen();
     ok(s.length === 1 && /^cq: .*\?$/.test(s[0]), 'and what CQ asks next after a press is there: ' + JSON.stringify(s));
     /* the release card is up over the page by now, and closing it ends the question */
@@ -215,7 +216,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     ok(jg.sw && [jg.last, jg.yes, jg.no, jg.box].every(x => x && x.in && x.hit), 'journal: the answer, its five lengths, the cross and the line to write on are all in view with nothing over them: ' + JSON.stringify(jg));
     await shot('journal');
     await p.click('.hubsz[data-n="20"]'); await p.waitForTimeout(300);
-    s = await seen(); ok(/^me: \d+ minutes?/.test(s[s.length - 2]) && /^cq: .*\?$/.test(s[s.length - 1] || ''), 'journal: and the answer to a press is there: ' + JSON.stringify(s.slice(-2)));
+    s = await seen(); ok(/^me: \d+(\.5)? minutes?/.test(s[s.length - 2]) && /^cq: .*\?$/.test(s[s.length - 1] || ''), 'journal: and the answer to a press is there: ' + JSON.stringify(s.slice(-2)));
     if (await p.$('#relx')) { await p.click('#relx'); await p.waitForTimeout(400); }
     j = await line('start my ritual'); s = await seen();
     ok(j.text === day && s.some(x => x === 'me: start my ritual') && /^cq: /.test(s[s.length - 1] || ''), 'journal: and so is the ritual\'s: ' + JSON.stringify(s.slice(-2)));

@@ -53,6 +53,11 @@ if (E.painRead) {
   ok(!E.validateProfile(Object.assign(E.blankProfile('A'), { painmap: [{ reg: 'Hip' }] })).ok, 'a bad spot is refused by name');
 }
 
+['my left hip is really tight', 'My neck hurts.', 'i have a sharp pain in my right knee', 'my back is aching', 'there is a dull ache in my lower back', 'I have a headache', 'the back of my left knee aches'].forEach(t =>
+  ok(!!E.painBare && E.painBare(t), '"' + t + '" is a report of a pain'));
+['My jaw was tight all morning at work.', 'My chest got tight and I could not breathe properly.', 'I feel tight in my chest when she goes quiet', 'my stomach hurts every time my boss calls'].forEach(t =>
+  ok(!!E.painBare && !E.painBare(t), '"' + t + '" is their story, left to the talk'));
+
 async function open(browser, still) {
   const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, reducedMotion: still ? 'reduce' : 'no-preference' });
   await cx.route(/\.workers\.dev\//, r => r.fulfill({ status: 404, body: '{}', headers: { 'access-control-allow-origin': '*' } }));
@@ -115,6 +120,8 @@ const calm = p => p.evaluate(() => { HUB.armed = null; HUB.done = null; });
   r = await say(p, 'yes');
   ok(r.line === 'That didn\'t save. Nothing changed.' && (await map(p)).length === 2, 'a refused save is said and keeps nothing: ' + r.line);
   await p.evaluate(() => { STORE.set = window.__set; }); await calm(p);
+  for (const t of ['My jaw was tight all morning at work.', 'My chest got tight and I could not breathe properly.', 'I feel tight in my chest when she goes quiet']) {
+    r = await say(p, t); ok(!r.hit && !/pain map/.test(r.line), 'a story with a pain in it stays a turn of the talk: "' + t + '": ' + J(r)); await calm(p); }
   const ex = await p.evaluate(() => { const own = PROFILES.indexOf(CURP), i = PEOPLE.findIndex(x => x.nm === 'Ana'); loadP(i); const hit = hubPainTake('my left hip is tight', null, false); const so = showOnly(); return { hit, so }; });
   ok(ex.so && !ex.hit, 'a worked example is not asked: ' + J(ex));
 
