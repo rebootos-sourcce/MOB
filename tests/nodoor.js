@@ -157,6 +157,30 @@ const state = pg => pg.evaluate(() => ({
     await cx.close();
   }
 
+  /* ---- what the door looks like, 28 December: "it makes it feel like it was a record ... a disco" ---- */
+  for (const [w, h] of [[1280, 800], [390, 844]]) {
+    const { cx, pg } = await open(browser, 'https://atuned.world/atuned.html', w, h);
+    const a = await pg.evaluate(() => {
+      const card = document.querySelector('#login .login-card'), art = card.querySelector('.login-art'),
+        form = card.querySelector('.ob-scroll'), paper = getComputedStyle(card).backgroundColor;
+      const c = Array.from(art.querySelectorAll('circle')), seats = c.filter(x => getComputedStyle(x).fill === paper);
+      const mid = e => { const r = e.getBoundingClientRect(); return (r.left + r.right) / 2; };
+      return { circles: c.length, seats: seats.length, xs: seats.map(x => +x.getAttribute('cx')),
+        dark: c.filter(x => { const m = getComputedStyle(x).fill.match(/[\d.]+/g); return m && +m[0] + +m[1] + +m[2] < 200; }).length,
+        moving: art.getAnimations({ subtree: true }).length,
+        off: [mid(art) - innerWidth / 2, mid(form) - innerWidth / 2],
+        above: art.getBoundingClientRect().bottom <= form.getBoundingClientRect().top,
+        wide: card.scrollWidth > innerWidth };
+    });
+    ok(a.circles === 8 && a.seats === 7, w + ': the door draws one circle and seven open rings, paper inside each (' + a.circles + ', ' + a.seats + ')');
+    ok(a.dark === 0, w + ': no dark disc');
+    ok(a.moving === 0, w + ': nothing on the circle moves at rest');
+    ok(a.xs.length === 7 && a.xs.every(x => a.xs.some(y => Math.abs(x + y - 800) < 0.2)), w + ': the rings are mirrored left to right');
+    ok(Math.abs(a.off[0]) < 1.5 && Math.abs(a.off[1]) < 1.5 && !a.wide, w + ': circle and form share the middle line, no sideways scroll ' + JSON.stringify(a.off));
+    if (w < 640) ok(a.above, w + ': the circle stands above the form');
+    await cx.close();
+  }
+
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
   if (fails.length) { fails.forEach(f => console.log('  FAILED  ' + f)); process.exit(1); }

@@ -249,7 +249,14 @@ const pin=(p,t,o)=>p.evaluate(([t,o])=>{ window.__at=t; SrcFace.intro(()=>window
    ok(await until(p,()=>WAKE.state==='run',4000),'the card leaves and it wakes');
    await until(p,()=>WAKE.state==='done',20000); const b=await p.evaluate(()=>({k:WAKE.kind,why:WAKE.why,first:window.__log[0]}));
    ok(b.k==='full'&&b.why==='end'&&b.first===0,'all of it, from asleep: '+JSON.stringify(b));
-   ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | ')); await cx.close();});
+   /* and the next time, nothing but the card's own paper ahead of it */
+   ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | ')); await cx.close();
+   const o=await open(browser,{url:SLOW.replace(/\?.*/,''),wait:'commit',init:`localStorage.setItem('source.intro.seen',JSON.stringify({t:Date.now()-6e4,door:1}))`});
+   await until(o.p,()=>{const b=document.getElementById('boot');return !!b&&b.getBoundingClientRect().width>0;},8000);
+   const early=await o.p.evaluate(()=>getComputedStyle(document.getElementById('boot')).backgroundColor);
+   await until(o.p,()=>window.ATU_INTRO&&ATU_INTRO.gone!==null,30000);
+   const card=await o.p.evaluate(()=>getComputedStyle(document.querySelector('#login>.login-card')).backgroundColor);
+   ok(early===card,'back at the card, the loading page is the card\'s own paper: '+early+' then '+card); await o.cx.close();});
 
   await block('a first visit still has the film; a store that cannot remember has the wake',async()=>{
    let {cx,p}=await open(browser,{init:null}); await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
