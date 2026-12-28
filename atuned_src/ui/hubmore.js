@@ -169,3 +169,12 @@ function hubTonePlay(k){
  return 'Here it is.';}
 cqPlug({id:'record',read:{dial:hubDial,dialmean:hubDialMean,seattone:hubSeatTone,toneplay:function(k){return {say:hubTonePlay(k),kind:'define'};}}});
 cqPlug({id:'explain',read:{word:hubMean}});
+/* the challenges on their week, by name, off the rows the Ritual page keeps */
+function hubWeekChal(){
+ var nm=[]; ritSched().forEach(function(r){
+  if(r.kind!=='chal')return;
+  var c=ritSchedChal(r,{})||rit9ChalOf(String(r.id).slice(3)); if(c&&nm.indexOf(c.nm)<0)nm.push(c.nm);});
+ if(!nm.length){hubOfferTalk('open-ritual','show','ritual'); return 'No challenge is on your week yet. Want to set one up?';}
+ return (nm.length>1?'Your challenges this week are ':'Your challenge this week is ')+ritsayList(nm)+'.';}
+cqPlug({id:'ritual',read:{weekchal:hubWeekChal}});
+cqPlug({id:'cq',read:{purpose:function(){return {say:'My job is to help you become your best self. Together we find the old stories that hold you back and let them go. Then we build small habits so calm can become your normal, and your mind, body and feelings can work at their best.',kind:'define'};}}});

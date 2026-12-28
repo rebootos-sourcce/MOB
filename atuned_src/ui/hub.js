@@ -883,7 +883,8 @@ function hubThread(){
 function hubKnowMe(){
  if(showOnly())return hubExample();
  return picSay(picRead(CURP,{past:srcHistoryAllowed(SRC_HISTORY_GRANT),releases:rcptOf(CURP.id).length}));}
-function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Ask for more and I say the rest.';}
+/* what she does, his words, 28 December, ahead of the menu */
+function hubHelp(){return 'I run at 100% coherence, to help you see yourself with as much clarity as you can. I can check your avatar, run a quick release, or start your ritual. Ask for more and I say the rest.';}
 /* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
    any page: the Story page is where its symbols are, so it goes there first.
    A worked example is never shown it, and a card that is already open is not

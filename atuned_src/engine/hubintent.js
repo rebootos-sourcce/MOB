@@ -189,6 +189,8 @@ var HUB_THREAD=[
    never be the thing that answers it with a menu. MORE is only read while the
    menu was the last thing said (ctx.helped), so a stray "more" in a story is
    never a request. */
+/* WHY SHE IS HERE, 28 December, the team's wording of his dictation */
+var HUB_PURPOSE=/^(?:what is your (?:purpose|job|mission)|why are you here|why do you exist)(?: (?:here|for me))?$/;
 var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
 /* THE TOUR, 22 December, the owner's first arrival ruling: the tutorial on the
    Story page opens by itself once and these words open it again from anywhere.
@@ -307,6 +309,14 @@ function hubTerm(w){
  var d=u['rail:'+w]||(e&&e.d)||u['char:'+w]||u[w];
  return d?{w:w,d:d}:null;}
 function hubAskWord2(t){var m=hubFirst(HUB_WORDQ,t); return m&&hubTerm(m[1])?{arg:m[1]}:null;}
+/* THE WEEK'S CHALLENGES, 28 December: "If I asked her to remind me of my
+   challenges for the week, she should be able to do that too." A read, never
+   a reminder being set. The avatar's challenges stay their own ask. */
+var HUB_WEEKW='(?: (?:for (?:the|this) week|this week|today|right now))?';
+var HUB_WEEKCHAL=[
+ new RegExp('^(?:remind me (?:of|about)|what are|what is|tell me|read me|list|show me|give me) (?:my |the )?(?:weekly )?challenges?'+HUB_WEEKW+'$'),
+ new RegExp('^remind me what (?:my|the) (?:weekly )?challenges? (?:are|is)'+HUB_WEEKW+'$'),
+ new RegExp('^what (?:weekly )?challenges? (?:do i have|have i got|am i on)'+HUB_WEEKW+'$')];
 /* THE CARDS' WORDS, 24 December (engine/cqplug.js, CQ design D1). Each ask is
    on the card of the thing it asks about, and ui/hub.js and ui/hubdel.js plug
    in what answers it. The cards are walked in the order they stand here and
@@ -381,13 +391,14 @@ cqPlug({id:'pages',asks:[
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
- {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
+ {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'purpose',kind:'read',words:[HUB_PURPOSE]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
  {name:'thread',kind:'read',net:'where-we-left-off',words:HUB_THREAD},
  {name:'setnum',kind:'read',words:[HUB_SETNUM]},{name:'remind',kind:'read',words:[HUB_REMIND]}]});
 /* GO DEEPER, 24 December (engine/srclucid.js): a request, answered by the model
    with the aim this sets and never by "what do you mean by that" */
 cqPlug({id:'deeper',asks:[{name:'deeper',kind:'read',words:function(t,raw){return lucRead(raw).deep?{arg:''}:null;}}]});
 cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',net:'todays-ritual',words:HUB_RITUAL}]});
+cqPlug({id:'ritual',asks:[{name:'weekchal',kind:'read',words:HUB_WEEKCHAL}]});
 cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',net:'past-releases',also:true,words:HUB_REL}]});
 cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',net:'wisdom-card',words:function(t){
  var m=hubFirst(HUB_KNOW,t); return m&&{arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}}]});

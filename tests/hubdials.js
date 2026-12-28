@@ -89,6 +89,23 @@ const is = (t, intent, arg) => { const r = E.hubIntent('hey SeaQ, ' + t, {}); ok
   a = await say('five minutes'); m = await med(); ok(m.on && m.nm === 'Calm' && m.len === 5, 'calm for five ' + JSON.stringify(m));
   await say('stop');
 
+  g('what she does, and why she is here');
+  a = await say('what do you do'); ok(/^I run at 100% coherence, to help you see yourself with as much clarity as you can\. I can check your avatar/.test(a.line), a.line);
+  a = await say('what are you for'); ok(/^I run at 100% coherence/.test(a.line), a.line);
+  for (const t of ['what is your purpose', 'why are you here']) { a = await say(t); ok(/^My job is to help you become your best self\..*work at their best\.$/.test(a.line), t + ': ' + a.line); }
+
+  g('the challenges on the week');
+  const W = ['remind me of my challenges', 'remind me of my challenges for the week', 'remind me of my challenges this week', 'what are my challenges this week', 'what are my challenges', 'what are my weekly challenges', 'what challenges do I have this week', 'remind me what my challenges are this week'];
+  W.forEach(t => is(t, 'weekchal'));
+  is('what are my avatar challenges', 'challenges');
+  ['my challenges at work this week broke me', 'remind me why I stay'].forEach(t => ok(E.hubIntent(t, {}) === null, 'stays a story: "' + t + '"'));
+  a = await say('remind me of my challenges for the week'); ok(/No challenge is on your week yet\. Want to set one up\?/.test(a.line), a.line);
+  ok(await rec() === was, 'asking writes nothing');
+  a = await say('yes'); ok(await p.evaluate(() => S.tab === TABREAL(TAB.RITUAL)), 'a yes opens the Ritual page: ' + a.line);
+  await p.evaluate(() => { setTab(TAB.STORY); window.RS = ritSched; ritSched = () => [{ id: 'ch:st:IL', kind: 'chal', from: ritToday0(), rep: 7, on: null, at: '', days: null, ex: [] }, { id: 'ch:st:TR', kind: 'chal', from: ritToday0(), rep: 7, on: null, at: '', days: null, ex: [] }]; });
+  a = await say('what are my challenges this week'); ok(/^Your challenges this week are Self-love and Compassion of others\./.test(a.line), a.line);
+  await p.evaluate(() => { ritSched = window.RS; });
+
   g('nothing written, nothing read says so');
   ok(await rec() === was, 'the record is as it was');
   await p.evaluate(() => { loadP(0); setTab(TAB.STORY); render(); });
