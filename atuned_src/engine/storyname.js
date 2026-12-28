@@ -21,7 +21,7 @@ var STN_MAX=48;
 /* the small words a mouth starts on, which are not the story. The second list
    goes only with its comma: "No one cares" without its first word says the
    opposite */
-var STN_LEAD=/^(?:(?:so|um|uh|er|ok|okay|hey|hi|hello|yeah|and|but|anyway|cq)(?=[\s,]|$)[\s,]*|(?:well|yes|no|like|listen|look|right|you know|i mean)\s*,\s*)/i;
+var STN_LEAD=/^(?:(?:so|um|uh|er|ok|okay|hey|hi|hello|yeah|and|but|anyway|cq|seaq)(?=[\s,]|$)[\s,]*|(?:well|yes|no|like|listen|look|right|you know|i mean)\s*,\s*)/i;
 /* a cut never ends on a word that is waiting for the next one */
 var STN_TAIL=/[\s,;:-]+(?:and|or|but|so|because|that|which|who|when|while|if|in|on|at|of|to|the|a|an|my|his|her|their|our|your|with|for|from|by|as|was|is|are|were|i|he|she|they|we|it|not|just|very|really|like|even|how|until|before|than|about|won't|don't|i'd|i've|i'm)$/i;
 function stnCut(s){

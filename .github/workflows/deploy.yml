@@ -615,6 +615,8 @@ jobs:
           - { gate: cqring, timeout: 15, command: node tests/cqring.js }
           # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).
           - { gate: cqnotext, timeout: 25, command: node tests/cqnotext.js }
+          # SeaQ never names an illness, the owner's standing rule (tests/cqillness.js).
+          - { gate: cqillness, timeout: 10, command: node tests/cqillness.js }
           # the new Compass: board, tags and panel, owner ruling 24 December (tests/compassboard.js).
           - { gate: compassboard, timeout: 20, command: node tests/compassboard.js }
           # The ring on the Story page however slowly the app arrives, 24 December, a tester's report (tests/ringspeed.js). Real Chromium.
@@ -735,6 +737,8 @@ jobs:
           - { gate: phonespace, timeout: 20, command: node tests/phonespace.js }
           # CQ asks what to call them, once, 26 December (tests/cqname.js)
           - { gate: cqname, timeout: 20, command: node tests/cqname.js }
+          # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js)
+          - { gate: cqwelcome, timeout: 20, command: node tests/cqwelcome.js }
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
           - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
           # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js)

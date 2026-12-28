@@ -99,7 +99,7 @@ function smpSayHtml(){
  var on=pages.filter(function(pg){return pg.reg===SMP_REG;})[0]||pages[0];
  var nm=function(pg){return pg.name||INS_REG_NAME[INS_REG.indexOf(pg.reg)]||pg.reg;};
  return '<div class="smp-say" id="smpsay" aria-live="polite">'
-  +'<div class="ins-mk">'+srcMark()+'<span>SeaQ\'s reading of '+esc(out.id.title)+'</span></div>'
+  +'<div class="ins-mk">'+srcMark()+'<span>SeaQ\'s reading of '+esc(illNames([out.id.title])[0].replace(/^for /,''))+'</span></div>'
   +'<div class="smp-regs" role="tablist" aria-label="'+esc('Depth of the reading of '+out.id.title)+'">'
   +pages.map(function(pg){var sel2=pg===on;
    return '<button type="button" class="smp-rg'+(sel2?' on':'')+'" role="tab" aria-selected="'+sel2+'" tabindex="'+(sel2?'0':'-1')+'"'

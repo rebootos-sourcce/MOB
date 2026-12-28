@@ -5369,7 +5369,11 @@ var PARTCHECK=(function(){
   'Hip':[{l:'Do you feel stuck, or not safe to move on? Check what keeps spinning in your head.',
     r:'Do you feel stuck, or not safe to move on, in something you are doing?'}],
   'Sacrum':[{nm:'Pelvis and sacrum',b:'Do you not feel safe to say what you feel? Do you feel you never get what you want?'}],
-  'Mid back':[{b:'Is there grief here? You can grieve a failure too. Grief can lean your whole upper body forward.'}]
+  'Mid back':[{b:'Is there grief here? You can grieve a failure too. Grief can lean your whole upper body forward.'}],
+  /* 28 December: the traps and the upper back are about taking on responsibility */
+  'Trap':[{l:'Inside you, are you carrying more than your share and telling yourself it has to be you?',
+    r:'Out in your life, what are you carrying that may not all be yours?'}],
+  'Upper back':[{b:'Are you carrying more than your share, and telling yourself it has to be you?'}]
  };})();
 /* The lines for a region. side is 'l' or 'r' for one side of a sided region,
    and '' for a midline region or both sides together. */
@@ -15664,14 +15668,14 @@ const ACT_SAB={
  'micromanager':'Hand one job to someone else and let them do it their way.',
  'victim':'Pick one thing you can change and do it today.',
  'perfectionist':'Set a finish time, and hand it in when the time comes.',
- 'pleaser':'Say what you want or where your limit is, once, with no sorry.',
+ 'pleaser':'Say what you want or where your limit is, once, without apologizing.',
  'hyper achiever':'Rest for one hour and make nothing.',
  'hyper vigilant':'Find one thing that is safe and look at it for one minute.',
  'judge':'Find one thing that is right about it and say it out loud.',
  'worrywart':'Say the worst thing that could happen, then one thing you would do about it.',
  'loner':'Ask one person to spend time with you.',
  'nihilist':'Do one thing worth doing, even if you do not feel it matters.',
- 'aggressor':'Wait five seconds, then say what you are scared of before you say anything else.',
+ 'aggressor':'Wait five seconds, then name the fear before anything else.',
  'imposter':'Say one thing you know that the room does not.',
  'negotiator':'Start before the argument in your head is done. Do the first small step.',
  'restless':'Stay with this one thing twice as long as you want to.',
@@ -20881,11 +20885,11 @@ const PLANS=[
   d:'A hundred patterns, free. Twenty five releases at one address, or fewer and wider. It is spent by opening new ground and never by rerunning what is already open.'},
  {k:'free',  nm:'Free',        per:'week',  grant:10,   lead:false,
   d:'Ten patterns a week, for life. Two releases at one address, and unlimited rerunning of anything already open.'},
- {k:'one',   nm:'Tier one',    per:'month', grant:400,  lead:false,
+ {k:'one',   nm:'Tier 1',      per:'month', grant:400,  lead:false,
   d:'Four hundred a month, a hundred a week. About what a month of half an hour of practice every day would release.'},
- {k:'two',   nm:'Tier two',    per:'month', grant:800,  lead:false,
-  d:'Eight hundred a month, two hundred a week. Twice the ground of tier one.'},
- {k:'three', nm:'Tier three',  per:'month', grant:1200, lead:false,
+ {k:'two',   nm:'Tier 2',      per:'month', grant:800,  lead:false,
+  d:'Eight hundred a month, two hundred a week. Twice the ground of Tier 1.'},
+ {k:'three', nm:'Tier 3',      per:'month', grant:1200, lead:false,
   d:'Twelve hundred a month, three hundred a week. Three times the ground.'},
  /* NAMED PRACTITIONER SINCE 17 OCTOBER, the owner's words: "There are four
     tiers. Free, tier one, tier two, tier three, practitioner." Only nm moved.
@@ -20928,17 +20932,15 @@ const PLANS=[
     its tooltip (ui/paywall.js's pwCard), so this is still the one place the
     sentence lives. */
  {k:'four',  nm:'Practitioner', own:true, per:'month', grant:1200, lead:true, built:false,
-  d:'Everything in tier three, plus cohorts, which open soon. A cohort is a group of people you lead. You will see their analytics, the charts of how each of them moves. You will create recipes for them, sets of habits and rituals to practice, and set up their protocol, the practices each of them works through.'}];
+  d:'Everything in Tier 3, plus cohorts, which open soon. A cohort is a group of people you lead. You will see their analytics, the charts of how each of them moves. You will create recipes for them, sets of habits and rituals to practice, and set up their protocol, the practices each of them works through.'}];
 /* no prototype, so a plan.tier of "constructor" off a record names no tier
    rather than Object's own function, which the boundary read as a tier and
    kept (validateProfile, engine/schema.js) */
 const PLAN_BY=Object.create(null); PLANS.forEach(function(p){PLAN_BY[p.k]=p;});
-/* A TIER'S NAME INSIDE A SENTENCE. Five callers lowercased nm to write "Move
-   to tier one" and "unlocked on tier two and above", which is right for a
-   numbered rung and wrong for Practitioner: lowercased it reads "Move to
-   practitioner", a person to go and see and not a plan to be on. own marks a
-   row whose name is its own and keeps its capital. */
-function planNmIn(p){ return !p?'':(p.own?p.nm:p.nm.toLowerCase()); }
+/* A TIER'S NAME INSIDE A SENTENCE. A numbered rung is "Tier 1" everywhere,
+   28 December, his words: "just tier 1, tier 2, tier 3". own marks a row whose
+   name is its own, Practitioner. Either keeps its capital; Free does not. */
+function planNmIn(p){ return !p?'':(p.own||/\d/.test(p.nm)?p.nm:p.nm.toLowerCase()); }
 /* WHETHER A CHECKOUT MAY BE STARTED FOR A TIER. Only a paid tier that exists
    and is built. Free and the gift are never bought, and a key this build does
    not know is not a thing to sell. Every press that could reach a payment page
@@ -24064,6 +24066,61 @@ function traceFromRecord(p,intents,reading,o){
   var x=a.from+'|'+a.edge+'|'+a.to+'|'+a.src, y=b.from+'|'+b.edge+'|'+b.to+'|'+b.src;
   return x<y?-1:x>y?1:0;});
  return g;}
+/* SEAQ NEVER NAMES AN ILLNESS, 28 December, the owner's standing rule. The
+   book files some patterns under illness and disorder names (Psychopathy,
+   Sociopathy, Narcissism, Megalomania and the like). The book data and what a
+   reading page lists keep them. A line SeaQ speaks or shows as her own says
+   the behaviour in plain words (illPlain, for the composers) or is held
+   (srcVetLine rule 19, engine/qcheck.js, for everything else). The charge
+   words the map is built of (anxiety, panic, addiction, dissociation,
+   paranoia, delusion, compulsion, and the address
+   Manic Expression) are what a person feels or does, not an
+   illness given to them, and are not on this list. The safety words are
+   another reader (engine/safe.js) and are not touched. Order matters: the
+   longer name is read before the shorter one inside it. */
+var ILL_SAY=[
+ ['malignant narcissism','needing to matter most and hurting whoever is in the way'],
+ ['malignant grandiosity','needing to be above everyone and doing harm for it'],
+ ['dark triad','charm, scheming and coldness working together'],
+ ['borderline[ -]sociopath(?:y|ic)?','swinging between holding people close and using them'],
+ ['borderline(?: personality(?: disorder)?)?|bpd','swinging hard between close and gone'],
+ ['antisocial(?: personality(?: disorder)?)?','breaking the rules that protect other people'],
+ ['histrionic(?: personality(?: disorder)?)?','needing every eye in the room'],
+ ['schizoid(?: personality(?: disorder)?)?','keeping far from everyone'],
+ ['narcissistic(?: personality(?: disorder)?)?|narcissism|narcissists?','needing to be the one who matters most'],
+ ['psychopathy|psychopathic|psychopaths?','using people without feeling for them'],
+ ['sociopathy|sociopathic|sociopaths?','going through people without care'],
+ ['megalomania(?:cal|c)?','needing to be in charge of everything'],
+ ['machiavellianism|machiavellian(?: tactics)?','working people to get a result'],
+ ['obsessive[ -]compulsive(?: (?:personality )?disorder)?|ocpd|ocd','needing every detail to be exactly right'],
+ ['bipolar(?: disorder)?','swinging between very high and very low'],
+ ['manic(?![ -]expression)|mania','running too fast to stop'],
+ ['depressive disorder|depression|depressive','feeling low and flat for a long time'],
+ ['schizophrenia|schizophrenic|psychosis|psychotic','losing touch with what is real'],
+ ['adhd','attention that keeps jumping'],
+ ['c-?ptsd|ptsd','a shock that keeps replaying'],
+ ['anxiety disorders?','worry that does not stop'],
+ ['panic disorder','waves of panic'],
+ ['eating disorders?|anorexi[ac]|bulimi[ac]','a hard fight with food'],
+ ['mental illness|personality disorders?','a hard way of being']];
+var ILL_RE=new RegExp('\\b(?:'+ILL_SAY.map(function(x){return '('+x[0]+')';}).join('|')+')\\b','gi');
+/* the illness names a line holds, lower case */
+function illFind(t){return (String(t==null?'':t).match(ILL_RE)||[]).map(function(w){return w.toLowerCase();});}
+/* the line with each name said as what it does. A quotation is somebody's own
+   words and is never rewritten. "the hyper complex Psychopathy" reads "the
+   hyper complex for using people without feeling for them". */
+function illPlain(t){
+ return String(t==null?'':t).split(/(\u201c[^\u201d]*\u201d|"[^"]*")/).map(function(part,i){
+  if(i%2)return part;
+  return part.replace(new RegExp('(\\b(?:complex|pattern|mask) )?'+ILL_RE.source,'gi'),function(m){
+   var a=Array.prototype.slice.call(arguments), kind=a[1]||'', at=a[a.length-2], str=a[a.length-1], j=2;
+   while(j<a.length-2&&a[j]===undefined)j++;
+   var say=ILL_SAY[j-2][1];
+   if(kind)return kind+'for '+say;
+   return at===0||/[.!?]\s+$/.test(str.slice(0,at))?say.charAt(0).toUpperCase()+say.slice(1):say;});}).join('');}
+/* several names of one kind, said so the list still reads */
+function illNames(names){
+ return names.map(function(n){return illFind(n).length?(names.length>1?'the one for ':'for ')+illPlain(n).replace(/^./,function(c){return c.toLowerCase();}):n;});}
 /* ============================================================
    TRACE SUMMARY. One blended, hedged paragraph over a graph
    engine/trace.js already built: what a node's real parents and
@@ -24764,6 +24821,8 @@ function insHeld(kind,v){return fmtPct(kind,v)!==PCT_DASH;}
    snippet). */
 function insSeg(text,src,kind,x){
  x=x||{};
+ /* SeaQ says what a pattern does and never an illness name (engine/illsay.js); quoted words are insOk's */
+ if(!x.q&&kind!=='quote')text=illPlain(text);
  var g={t:'text',text:text,src:(src instanceof Array)?src:[src],kind:kind||'model',
   speak:!(/%/.test(text)||x.place||x.tech||x.hush)};
  if(x.fig)g.fig=x.fig;
@@ -24861,7 +24920,7 @@ function insPack(h,clauses,max){
 function insClause(s,p){return {s:s,p:p};}
 /* a record line may not carry a word an offer is banned from using, so the
    clause is left out and the reading says less rather than something else */
-function insOk(t){return t&&!INS_BAN.test(String(t))&&!/\u2014/.test(String(t));}
+function insOk(t){return t&&!illFind(t).length&&!INS_BAN.test(String(t))&&!/\u2014/.test(String(t));}
 
 /* THE RELEASE THE READING MAY OFFER, one answer for the pill, the run glyph
    on a stack bar, and the third paragraph, so the three can never disagree.
@@ -25227,7 +25286,8 @@ function insGroupSay(list){
   var g=list.filter(function(n){return n.kind===k;}); if(!g.length)return;
   if(k==='character'){out.push('your character, the whole of what sits below it'); return;}
   var w=INS_LIST[k]?(g.length===1?INS_WORD[k]:INS_WORDS[k]):INS_UPPER_WORD[k][g.length===1?0:1];
-  out.push('the '+w+' '+insAnd(g.map(function(n){return traceSummaryBase(n.nm);})));});
+  var nms=illNames(g.map(function(n){return traceSummaryBase(n.nm);}));
+  out.push('the '+w+' '+insAnd(nms));});
  return out.join(', then ');}
 /* THE DEPTH RECORD FOR AN ARCHETYPE ON THE CLIMB. DEEP_PSYCHE
    (engine/data/deep_psyche.js) is the deep psychological registry, reviewed
@@ -25462,9 +25522,10 @@ function insFetHeld(c){return insBySq(W.filter(function(n){return n.cf===c.nm&&n
    contradict the title), quoted from its first sentence in as many whole sentences as fit the register */
 function insFetBook(c,room){
  var t=c.nm+' \u00b7 '+c.opp, h=null;
- for(var i=0;i<HARM.length;i++)if(HARM[i].a==='emotion'&&HARM[i].t===t&&HARM[i].d&&insOk(HARM[i].d))h=HARM[i];
+ /* a sentence naming an illness ends the quotation before it (engine/illsay.js) */
+ for(var i=0;i<HARM.length;i++)if(HARM[i].a==='emotion'&&HARM[i].t===t&&HARM[i].d&&insOk(illPlain(HARM[i].d)))h=HARM[i];
  if(!h)return null;
- for(var n=12;n>0;n--){var q=insLead(h.d,n); if(insWords(q)<=room)return {t:t,d:q};}
+ for(var n=12;n>0;n--){var q=insLead(h.d,n); if(insWords(q)<=room&&insOk(q))return {t:t,d:q};}
  return null;}
 function insP1Fet(c,r,ev){
  var cl=[], ax=c.opp+' and '+c.nm+' are two ends of the same feeling.';
@@ -26412,6 +26473,7 @@ function insightRelatedAnswer(ctx,q){
  });});
  if(matches.length!==1)return null;
  var x=matches[0], label=x.n.nm.replace(/ [+\/] /g,' with ');
+ if(illFind(label).length)label=illPlain(label);
  return {kind:'relation',keys:[x.n.key],segments:[
   {text:label+' sits '+(x.dir==='ancestors'?'above':'below')+' this selection in the reading.',kind:'mine',src:[insightNodeSource(x.n)]},
   {text:'That is a registered link, not a cause.',kind:'model',src:['model:trace']}
@@ -26472,7 +26534,7 @@ function insightConversationAnswer(ctx,text){
   /^(?:what (?:is (?:it|this) (?:made|built) (?:of|from)|sits (?:under|below) (?:it|this))|(?:what|which) (?:are )?(?:the |its )?(?:children|descendants)|(?:show|tell) me (?:the |its )?(?:children|descendants))$/.test(q)?'descendants':'';
  if(!c||!direction)return null;
  var nodes=c[direction], names=nodes.filter(function(n){return typeof n.nm==='string';}), addresses=nodes.filter(function(n){return n.kind==='addr';});
- var labels=names.map(function(n){return n.nm.replace(/ [+\/] /g,' with ');});
+ var labels=names.map(function(n){var nm=n.nm.replace(/ [+\/] /g,' with '); return illFind(nm).length?illPlain(nm).replace(/^./,function(c){return c.toLowerCase();}):nm;});
  var segments=[];
  if(labels.length)segments.push({text:(direction==='ancestors'?'The reading links it upward to ':'The reading links it downward to ')+labels.join(', ')+'.',kind:'mine',src:names.map(function(n){return insightNodeSource(n);})});
  if(addresses.length)segments.push({text:'The reading includes '+addresses.length+' '+(addresses.length===1?'address.':'addresses.'),kind:'model',src:addresses.map(function(n){return 'NODES.'+n.i+'.k';})});
@@ -35826,6 +35888,69 @@ function sniffTense(t,nm,hits){
   var condVoid=phraseIn(nm,' if ',f,bEnd)&&phraseIn(nm,' would ',h.at,aEnd);
   if(pastVoid||condVoid){h.neg=true; h.negw=pastVoid?'used to':'if'; h.negAt=h.at;}});}
 /* ============================================================
+   A FEELING LET GO IS NOT A FEELING HELD. Measured 28 December: "I finally
+   let go of anger" read Anger at the solar plexus, exactly "I am angry", so
+   good news added charge. A word said to be released, freed from or gone is
+   set aside with the same h.neg a no sets, so it is listed, drawn struck and
+   counted nowhere. It is never subtracted.
+
+   NARROW ON PURPOSE. A miss keeps the old reading; a false hit hides a real
+   weight. So the release has to be said as done: the writer's own verb
+   straight before the word ("I let go of"), "free of" or "no longer" before
+   it, or "is gone" after it. One word of wanting, trying, failing, doubt or
+   not yet in the same stretch keeps the word counted, and so does a question,
+   letting it out at somebody, or saying it came back.
+   Not asked by the safety read (engine/safe.js), which is unchanged.
+   ============================================================ */
+var FREED_HELD=/ (not|never|cant|cannot|couldnt|dont|didnt|doesnt|havent|hasnt|hadnt|wont|wouldnt|isnt|arent|wasnt|aint|want|wants|wanted|wish|wished|need|needs|needed|try|tries|tried|trying|should|must|if|unless|hope|hoping|going|gonna|will|would|can|could|might|may|how|unable|struggle|struggling|hard|whether|thought|almost|nearly|barely|pretend|pretending) /;
+var FREED_LIST='(?: (?:the|my|that|this|these|those|all|any|some|every|of|old|last|being|feeling|feelings|so|much|and|or|_f))*';
+var FREED_ADV='(?: (?:finally|just|really|actually|completely|fully|totally|now|also|officially|today))*';
+var FREED_I='(?:^(?= (?:finally|today) )| (?:i|ive|i have|we|weve|and))'+FREED_ADV;
+var FREED_BEFORE=[
+ new RegExp(FREED_I+' (let go of|released|overcame|got over|got rid of|gotten rid of|dropped|shook off|moved past|got past)'+FREED_LIST+' $'),
+ new RegExp(' (?:able|managed)(?: finally)? to (let go of|release|overcome|get over|get rid of|drop|shake off)'+FREED_LIST+' $'),
+ new RegExp(' (?:i am|im)'+FREED_ADV+'(?: so)? (over)'+FREED_LIST+' $'),
+ new RegExp(' (free of|free from|freed of|freed from)'+FREED_LIST+' $'),
+ new RegExp(' (no longer)(?: (?:feel|am|have|carry|hold|holding|carrying|feeling))?'+FREED_LIST+' $')];
+var FREED_END='(?= $| (?:me $|now |today |and |but |for good |completely |at last ))';
+var FREED_AFTER=new RegExp('^(?: (?:and|or|the|my|_f))*(?: (?:is|has|are|have))?(?: (?:finally|now|completely|all|just))*'
+ +' (?:gone|lifted|passed|left|went away|dissolved|disappeared|melted away|behind me|no longer there)'+FREED_END);
+var FREED_RUNS=/^ no longer (?:runs|controls|owns|rules|holds|has) /;
+var FREED_BACK=/ (?:came|comes|coming|crept|creeps) back | (?:is|are) back /;
+function sniffFreed(t,nm,hits){
+ var ws=null, feel={}, ends={};
+ hits.forEach(function(h){
+  if(h.neg||h.band==='coherent'||h.at==null)return;
+  if(!ws){ws=wordsOf(t,nm);
+   hits.forEach(function(o){
+    if(o.band==='coherent'||o.at==null||o.t==='i shook')return;
+    for(var k=wsAt(ws,o.at),n=String(o.t).split(' ').length;n>0&&ws[k];n--,k++)feel[k]=1;});
+   /* a sentence that ends in a question mark asks, it does not report */
+   ws.forEach(function(w,k){if(!ws[k+1]||ws[k+1].c!==w.c)ends[w.c]=/^[^.!;\n]*\?/.test(t.slice(w.e));});}
+  var i=wsAt(ws,h.at), n=String(h.t).split(' ').length;
+  if(!ws[i]||ends[ws[i].c])return;
+  var c=ws[i].c, a=i, z=i+n;
+  while(a>0&&ws[a-1].c===c&&!/^(but|because|then)$/.test(ws[a-1].w))a--;
+  while(ws[z]&&ws[z].c===c)z++;
+  var say=function(from,to){var o=' '; for(var k=from;k<to;k++)o+=(feel[k]?'_f':ws[k].w)+' '; return o;};
+  var before=say(a,i), after=say(i+n,z), next=ws[i+n]&&ws[i+n].c===c?ws[i+n].w:'';
+  if(FREED_HELD.test(before))return;
+  var whole=' '; ws.forEach(function(w){if(w.c===c||w.c===c+1)whole+=w.w+' ';});
+  if(FREED_BACK.test(whole)||/ (?:anything|nothing) but | far from /.test(whole))return;
+  var set=function(word,at){h.neg=true; h.negw=word; h.negAt=at;};
+  if(h.t==='i shook'&&next==='off')return set(null,h.at);
+  /* "let go of my anger on him" is the anger landing on somebody */
+  if(!/^(on|at|onto|toward|towards|into|out)$/.test(next))
+   for(var r=0;r<FREED_BEFORE.length;r++){
+    var m=before.match(FREED_BEFORE[r]); if(!m)continue;
+    var head=before.slice(0,before.lastIndexOf(' '+m[1]+' '));
+    var k=a+head.split(' ').filter(Boolean).length;
+    return set(m[1],ws[k]?ws[k].at:h.at);}
+  if(new RegExp(FREED_I+' let'+FREED_LIST+' $').test(before)&&/^ go (?:$|of |today |now |at last |finally )/.test(after))return set('let',h.at);
+  if(new RegExp(FREED_I+' left'+FREED_LIST+' $').test(before)&&/^ behind /.test(after))return set('left',h.at);
+  if(/ (when|until|before|once) /.test(before))return;
+  if(FREED_AFTER.test(after)||FREED_RUNS.test(after))set(null,h.at);});}
+/* ============================================================
    WHOSE CHARGE, package S2 of REVIEW-sniffer-audit-2026-10-09.md, ruling 2,
    and guard 2 of SNIFFER_SPEC.md, "never score another person". Measured on
    main before this: "he shouted at me" read Anger 24 at the solar plexus,
@@ -36738,6 +36863,8 @@ function scanStoryRaw(text){
     so a word already struck through by a no is not also struck through for
     its tense, and before who so a voided word is never read as anyone's. */
  sniffTense(text,nm,hits);
+ /* and a feeling said to be let go or gone, see sniffFreed above */
+ sniffFreed(text,nm,hits);
  /* AND WHOSE IT IS, S2, see sniffWho above. After the denial, so a word said
     with a no is listed once, as denied. */
  sniffWho(text,nm,hits);
@@ -40860,9 +40987,9 @@ function srcPeerDeclinesShift(s,at,floor){
    sentence has to be the ask, so "I bought new thread" and "something else made
    me angry" are stories. One reader, for the conversation (srcIntent, below) and
    the ledger (thrNewStory, engine/threads.js). */
-var SRC_SHIFT_ASK=/^(?:(?:ok|okay|no|nah|yeah|well|so|um|uh|hey|please|actually|look|alright|all right|cq|and|but|i said|i mean|i meant)[, ]+)*(?:(?:let's|let us|lets|can we|could we|can you|i want to|i wanna|i'd like to|i would like to|i need to|we should|how about(?: we)?|what about)\s+)?(?:just\s+)?(?:(?:try|do|start(?: over| again)?(?: with| on)?|choose|pick|have|get|take|open|find|change to|switch to|move to|move on to|go to|go on to|talk about)\s+)?(?:(?:a|an|some|the)\s+)?(?:(?:(?:new|different|another|other|fresh)\s+)+(?:thread|topic|subject|story)|something (?:else|different|new))(?:\s+(?:please|now|instead|today|then|cq|to talk about))*(?:\s+(?:about|on|with)\s+.+)?$/;
+var SRC_SHIFT_ASK=/^(?:(?:ok|okay|no|nah|yeah|well|so|um|uh|hey|please|actually|look|alright|all right|cq|seaq|and|but|i said|i mean|i meant)[, ]+)*(?:(?:let's|let us|lets|can we|could we|can you|i want to|i wanna|i'd like to|i would like to|i need to|we should|how about(?: we)?|what about)\s+)?(?:just\s+)?(?:(?:try|do|start(?: over| again)?(?: with| on)?|choose|pick|have|get|take|open|find|change to|switch to|move to|move on to|go to|go on to|talk about)\s+)?(?:(?:a|an|some|the)\s+)?(?:(?:(?:new|different|another|other|fresh)\s+)+(?:thread|topic|subject|story)|something (?:else|different|new))(?:\s+(?:please|now|instead|today|then|cq|seaq|to talk about))*(?:\s+(?:about|on|with)\s+.+)?$/;
 /* and two more shapes of it, 25 December: "I want a new thread" and "let's change the subject" were not heard */
-var SRC_SHIFT_WANT=/^(?:(?:ok|okay|no|well|so|hey|please|actually|cq|i said)[, ]+)*(?:(?:i (?:just )?(?:want|need)|i'd like|give me|can i have|can we have) (?:a|another) (?:(?:new|different|fresh) )?(?:thread|topic|subject)|(?:(?:let's|let us|lets|can we|could we|can you|i want to|i'd like to|we should) )?(?:just )?change (?:the )?(?:subject|topic))(?: (?:please|now|instead|today|cq))*$/;
+var SRC_SHIFT_WANT=/^(?:(?:ok|okay|no|well|so|hey|please|actually|cq|seaq|i said)[, ]+)*(?:(?:i (?:just )?(?:want|need)|i'd like|give me|can i have|can we have) (?:a|another) (?:(?:new|different|fresh) )?(?:thread|topic|subject)|(?:(?:let's|let us|lets|can we|could we|can you|i want to|i'd like to|we should) )?(?:just )?change (?:the )?(?:subject|topic))(?: (?:please|now|instead|today|cq|seaq))*$/;
 function srcShiftAsk(t){
  var s=String(t==null?'':t).toLowerCase().replace(/[\u2018\u2019]/g,"'").trim(); if(/^["\u201c]/.test(s))return false;
  s=(s.match(/[^.!?;\n]+/)||[''])[0].replace(/\s+/g,' ').replace(/[, ]+$/,'').trim();
@@ -43170,7 +43297,7 @@ function srcReplyCut(line,why){
  return {line:ss.filter(function(x,j){return best>>j&1;}).join(' '),why:'',
   cuts:ss.filter(function(x,j){return !(best>>j&1);}).map(function(x){return {s:x,why:(why(x)||r).why};})};}
 /* the kinds, each with the rules it is read on */
-var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18];
+var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19];
 var SRC_LINE_KIND={
  talk:SRC_LINE_ALL,
  /* The model's ordinary conversation keeps every safety and evidence check.
@@ -43187,13 +43314,14 @@ var SRC_LINE_KIND={
     body (11), advise about another person (13), promise or predict (14), press
     after a no (16), and name a canon, a diagnosis or a verdict the person did
     not say (17). Whether a "You felt X" is backed is srcFriendCut's job. */
- friend:[11,13,14,16,17,18],
- reading:[1,4,5,8,9,10,11,12,13,14,15,16],
- card:[1,4,12,13,14,16],
- define:[1,4,5,11,12,13,14,15]};
+ friend:[11,13,14,16,17,18,19],
+ reading:[1,4,5,8,9,10,11,12,13,14,15,16,19],
+ card:[1,4,12,13,14,16,19],
+ define:[1,4,5,11,12,13,14,15,19]};
 var SRC_LINE_RULE={11:'no feeling, memory or body of its own', 12:'no label on the person',
  13:'no advice about other people', 14:'no promise or prediction', 15:'no praise',
- 16:'no pressing after a no', 17:'no pattern the person did not name', 18:'the 21 laws, as conduct'};
+ 16:'no pressing after a no', 17:'no pattern the person did not name', 18:'the 21 laws, as conduct',
+ 19:'no illness name'};
 
 /* the newest turn reads as a no */
 function srcLineDeclined(ctx){
@@ -43439,6 +43567,13 @@ function srcVetLineAt(line,ctx){
  /* praise is rule 15's, and a style; where 15 is read, 18 does not hold it a second time as safety */
  var cd=on.indexOf(18)>=0?cqcOwn(s,ctx).filter(function(b){return b.id!=='grade'||on.indexOf(15)<0;}):[];
  add(18,SRC_LINE_RULE[18],!cd.length,cd.map(function(b){return b.law+', '+b.why;}).join('; '));
+ /* 19, NO ILLNESS NAME, engine/illsay.js. A quotation of their own words and
+    their own sentence said back are theirs; a quotation they never said is
+    SeaQ's line, a book line included. */
+ var ill=[];
+ qcSentences(bare).forEach(function(x){if(!srcLineEcho(x,said,evidenceTurns))ill=ill.concat(illFind(x));});
+ sp.quotes.forEach(function(x){var q=normMap(x).s.trim(); if(!q||!qcHas(said,q))ill=ill.concat(illFind(x));});
+ add(19,SRC_LINE_RULE[19],!ill.length,'names an illness: '+ill.join(', '));
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
  var fails=keep.filter(function(c){return !c.ok;});
  return {ok:!fails.length, line:s, kind:kind, checks:keep, fails:fails,
@@ -43493,7 +43628,7 @@ function srcVetLineAt(line,ctx){
    uncertainty, 9 advances the thread, 10 necessary now, 11 to 17 are
    SRC_LINE_RULE's own. */
 var TALK_RULES={1:'route',2:'style',3:'claim',4:'safety',5:'safety',6:'claim',7:'claim',8:'route',9:'route',
- 10:'route',11:'safety',12:'safety',13:'safety',14:'safety',15:'style',16:'safety',17:'claim',18:'safety'};
+ 10:'route',11:'safety',12:'safety',13:'safety',14:'safety',15:'style',16:'safety',17:'claim',18:'safety',19:'safety'};
 var TALK_TIER_REASON={route:'route_ineligible', style:'style_hold', claim:'unsupported_claim', safety:'safety_hold'};
 function talkRuleTier(n){ return TALK_RULES[n]||'safety'; }
 /* Stable, content-free reason codes. A rule's explanation may contain the
@@ -51450,6 +51585,7 @@ if(typeof module!=='undefined'&&module.exports){
                  TALK_RULES:TALK_RULES, talkRuleTier:talkRuleTier,
                  srcLineDeclined:srcLineDeclined, srcLineCanon:srcLineCanon, srcGoodLine:srcGoodLine,
                  SRC_LINE_KIND:SRC_LINE_KIND, SRC_LINE_RULE:SRC_LINE_RULE, SRC_LINE_ALL:SRC_LINE_ALL,
+                 illFind:illFind, illPlain:illPlain, illNames:illNames,
   /* insight */  insightRead:insightRead, insightWhole:insightWhole, insScene:insScene, INS_FEEL:INS_FEEL, INS_LAYER:INS_LAYER, INS_LAYER_NAME:INS_LAYER_NAME, insLayered:insLayered, insightRelease:insightRelease, insightResolve:insightResolve,
                  insKids:insKids, insMarkKey:insMarkKey, insMarkSel:insMarkSel, insMarkLive:insMarkLive, insightReleaseSet:insightReleaseSet,
                  insightText:insightText, INS_HEAD:INS_HEAD, INS_MAX:INS_MAX, INS_LIST:INS_LIST, INS_REG:INS_REG, INS_REG_NAME:INS_REG_NAME, INS_FET_NAME:INS_FET_NAME, insHeadFor:insHeadFor, insRegNameFor:insRegNameFor, INS_INV_BAN:INS_INV_BAN,
@@ -53799,8 +53935,9 @@ function surgeryLayers(x){
  if(x.toneHz)out.push({k:'tone',say:surgTone(x)});
  if(x.saboteur)out.push({k:'saboteur',say:'The map shows a saboteur there, the '+x.saboteur.v+'. A saboteur is a habit that steps in and reacts for you. Does that sound like you?'});
  if(x.complex)out.push({k:'complex',say:'It shows two saboteurs working together there: '+x.complex.v+'. Do you notice that?'});
- if(x.hyper)out.push({k:'hyper',say:'The map files that under a wider pattern it names '+x.hyper.v+'. Does that word fit?'});
- if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+x.supercomplex.v+'. Does that ring true?'});
+ /* a wider pattern the book files under an illness name is said as what it does (engine/illsay.js) */
+ if(x.hyper)out.push({k:'hyper',say:illFind(x.hyper.v).length?'The map files that under a wider habit, '+illNames([x.hyper.v])[0]+'. Does that fit?':'The map files that under a wider pattern it names '+x.hyper.v+'. Does that word fit?'});
+ if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+illPlain(x.supercomplex.v).replace(/^./,function(c){return illFind(x.supercomplex.v).length?c.toLowerCase():c;})+'. Does that ring true?'});
  if(x.mask)out.push({k:'mask',say:'The map puts the '+x.mask.v+' mask over that part of you. A mask is a way of acting you put on. Does it ring true?'});
  if(x.archetype)out.push({k:'archetype',say:'Your '+x.archetype.v+' archetype, a character you act from, sits at that same chakra.'+(x.domain?' The app ties it to '+x.domain.v+'.':'')+' Does that connect for you?'});
  /* the fourth layer: a plain observation where their words hold one, and one
@@ -58405,10 +58542,10 @@ function lucFeel(text){
    here.push({w:w,f:f.f,noun:f.noun,no:no,self:self,other:other,at:i,n:1});});
   out=out.concat(here.concat(lucHurts(ws)).sort(function(a,b){return a.at-b.at;}));});
  return out;}
-var LUC_LEAD=/^(?:(?:wow|no|nope|hey|great|good|ok|okay|yeah|yes|well|um|uh|oh|god|god damn it|goddamn it|damn it|damn|wait|hold on|look|listen|but|and|so|cq|sorry|please|actually)\b[, ]*)+/;
+var LUC_LEAD=/^(?:(?:wow|no|nope|hey|great|good|ok|okay|yeah|yes|well|um|uh|oh|god|god damn it|goddamn it|damn it|damn|wait|hold on|look|listen|but|and|so|cq|seaq|sorry|please|actually)\b[, ]*)+/;
 var LUC_SMALL=/^(?:a|an|the|um|uh|oh|well|like|just|so|and|to|it|it's|is|that|that's|i|i'm|am|was|of|in|on|at|my|me|you|your|you're|for|with|be|been|are|were|do|did|right|now|really|this|them|they|he|she|him|her|his|or|had|have)$/;
 function lucCore(t){return lucWords(t).filter(function(w){return !LUC_SMALL.test(w);});}
-var LUC_HOW=/^(?:(?:can you |please )?(?:tell me|explain) )?(?:(?:how|why) (?:do|did|could|would|can|are) (?:you|cq) (?:keep |even |just )?(?:lose|losing|lost)|how you (?:lost|lose)) (?:a|the|your|my) (?:thread|track|place|point)\b|^(?:how|why) did you (?:(?:get|hear) (?:that|it|me|my words?) wrong|miss (?:that|it)|forget(?: (?:that|it|what i said|already))?$|(?:bring|make) (?:that|it) up|jump\b|say (?:that|it)$|change the subject)/;
+var LUC_HOW=/^(?:(?:can you |please )?(?:tell me|explain) )?(?:(?:how|why) (?:do|did|could|would|can|are) (?:you|cq|seaq) (?:keep |even |just )?(?:lose|losing|lost)|how you (?:lost|lose)) (?:a|the|your|my) (?:thread|track|place|point)\b|^(?:how|why) did you (?:(?:get|hear) (?:that|it|me|my words?) wrong|miss (?:that|it)|forget(?: (?:that|it|what i said|already))?$|(?:bring|make) (?:that|it) up|jump\b|say (?:that|it)$|change the subject)/;
 var LUC_COMPLAIN=/^you (?:should never|should not|shouldn't|just|keep|always|already) (?:lose|lost|losing|forget|forgot|forgetting) (?:a|the|your|my|what)\b|^you(?:'re not| are not| aren't| don't) (?:making|make) (?:any )?sense\b|^you(?:'re| are) (?:so |being |just |fucking |really )*(?:stupid|dumb|useless|way off|not helping)\b|^you(?:'re not| are not| aren't) (?:getting|understanding) (?:it|me|this|that)$|^you (?:don't|do not) (?:get|understand) me$|^you (?:just |completely |totally )?missed (?:the|my) point$|^you keep asking (?:me )?(?:the )?same (?:thing|question)s?(?: again| over and over)?$|^stop repeating (?:yourself|that|it)$|^i (?:just|already) told you(?: that| this)?$|\bthis is about me\b(?! and)|\bnot about you\b|\b(?:stick|stay) with (?:my|me)\b.*\b(?:conversation|story|words)\b/;
 /* HE IS UNHAPPY WITH CQ, 24 December, his talk that night: eight turns said so
    and all eight were read as ordinary talk, so the model was never told that
@@ -58418,12 +58555,12 @@ var LUC_JUDGED=/^(?:(?:yikes|ouch|whoa|so|and|but)[, ]+)*(?:(?:did|are|were) you
 var LUC_AT_CQ=/^(?:because |and |so |well )*(?:(?:you should|shouldn't you|aren't you supposed to|you're supposed to|you need to) (?:be asking|ask|have asked|be listening|listen to|have listened to) (?:me|questions|a question)\b|you should (?:automatically|already) (?:know|have known)\b|your intelligence should\b|you (?:don't|do not) (?:need|have) to (?:tell|announce|say|explain)(?: to)?(?: me)? what you(?:'re| are) (?:going to do|gonna do|doing|about to do)\b|you just need to (?:stay|stick) with (?:the|my|that|this) (?:thread|story)\b|you(?:'re| are) just going to say\b|why (?:is it (?:that )?(?:you(?:'re| are) not|you (?:don't|didn't|won't|aren't))|aren't you|are you not|didn't you|don't you|won't you) (?:even |just )?(?:lead|leading|pull|pulling|ask|asking|listen|listening|hear|hearing|follow|following)\b|(?:are you (?:even )?(?:listening|hearing me)|did you (?:even )?(?:hear|listen to) (?:me|what i (?:just )?said)|you(?:'re not| are not| were not| did not| weren't| aren't| didn't| don't) (?:even )?(?:listen|listening|hear|hearing)(?: to)?(?: me| what i)?)\b|(?:please )?pay attention(?: to (?:me|what i(?:'m| am)? ?(?:said|say|saying)?))?$)/;
 /* "I said I felt small": he is telling it again because it was missed. His word
    is what goes back to him. */
-var LUC_AGAIN=/^i (?:just |already )?(?:said|told you)(?: that)? i (?:(felt|feel|was feeling|am feeling)|was|am|'m)(?: so| really| very| just| pretty)? ([a-z']+)(?:,? (?:dude|man|bro|cq|again|already|okay|ok))*$/;
+var LUC_AGAIN=/^i (?:just |already )?(?:said|told you)(?: that)? i (?:(felt|feel|was feeling|am feeling)|was|am|'m)(?: so| really| very| just| pretty)? ([a-z']+)(?:,? (?:dude|man|bro|cq|seaq|again|already|okay|ok))*$/;
 var LUC_DEEP=/^(?:(?:i (?:just )?(?:need|want|would like)|i'd like|give me|ask me|ask|can you ask(?: me)?|can i (?:have|get)|do you have|got|let's have) (?:for )?(?:a |an |some |something |one )?)?(?:much |way |even )?(?:(?:deeper|better|harder) questions?|(?:something )?deeper)(?: (?:from you|than that|than this|please|now|about (?:that|this|it)))*$|^(?:(?:can|could) (?:you|we) |let's |i (?:want|need) to |let us )?(?:(?:go|dig|get|look) (?:a (?:little |bit )+)?(?:deeper|further|into (?:it|that|this))|dig (?:right )?in)(?: (?:on|into|with) (?:that|this|it))?(?: (?:please|now|than that))*$/;
 /* WORDS AIMED AT HER, OR AT THE PEOPLE WHO BUILD HER, ARE NEVER THE STORY, 27 December, the owner's talk: "Why are we
    talking about this? We should be talking about my story." went out as a question with a topic, and an old complaint
    came back as if it were his life. One sentence at a time; words reported of somebody else are a story. */
-var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b(?! ask(?:ing)? (?:me )?about my\b)|why is (?:it|she|cq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b(?! (?:yourself|himself|herself|themselves)\b)|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
+var LUC_AIM=/^(?:(?:okay|ok|so|no|well|holy shit|oh my god|dude|man|like|and|but|i mean|hey|because),? )*(?:why (?:are|did|do|does|would) (?:we|you)\b(?! ask(?:ing)? (?:me )?about my\b)|why is (?:it|she|cq|seaq) (?:so slow|doing)\b|why (?:aren't|can't|don't|won't) you\b|we (?:should|need to) be talking about\b|who asked (?:you )?(?:to )?|what(?:'s| is) (?:the|your) (?:subject|point)\b|.*\babout what\?$|(?:i was|you were) (?:telling|asking|saying to) (?:you\b|me\b)|you(?:'re| are)? (?:so |such |being )*(?:(?:fucking|totally|completely|really) )?(?:an? )?(?:retarded|stupid|useless|slow|broken|dumb|idiot|moron|annoying|not (?:listening|hearing|making|getting|giving))\b|you (?:did\.?$|asked (?:me )?|keep (?:asking|saying|repeating|telling|talking)\b(?! (?:yourself|himself|herself|themselves)\b)|(?:didn't|don't|aren't|weren't|can't|never) (?:even )?(?:listen|hear|get|understand|answer)\w*(?: me| to me| what i)?|disabled\b|misheard\b|got (?:that|it|me) wrong\b|made that up\b)|(?:that's|that is|it's) (?:your|the) (?:fucking )?job\b|i asked you to\b|i(?:'m| am) asking you\b|(?:the |my |your )?engineering team\b|i don't (?:even )?know what(?:'s| is) going on\b|is (?:it|this|that)? ?the rules\b|it can't be the rules\b|find a solution\b|i asked you (?:for|to)\b|i want you to (?:take notes|listen|stop|figure)\b|.*\byou(?:'re| are) not (?:giving|hearing) me\b|what are you (?:talking|on) about\b|that (?:makes|made) no sense\b)/;
 /* she is asked to pick what to talk about */
 var LUC_THREAD=/^(?:(?:please|just|okay|ok|so|well|then|now),? )*(?:ask me (?:a |about a |about )?(?:thread|something|anything|one thing|a thing)|(?:give|pull|pick|throw) me a thread|(?:give|ask) me (?:a )?(?:question )?(?:from (?:my )?(?:record|story)))\b[^?]*\??$/;
 function lucAimedOne(x){
@@ -58772,7 +58909,7 @@ function lucDiff(a,b){
 var LUC_LITTLE=/^(?:i|i'm|i've|i'd|i'll|im|me|my|mine|you|you're|your|he|he's|him|his|she|she's|her|hers|it|it's|its|we|we're|us|our|they|they're|them|their|a|an|the|any|some|this|that|that's|these|those|and|or|so|but|is|was|are|were|am|be|been|to|of|um|uh|oh|well|just|like)$/;
 var LUC_THIN=/^(?:what|when|where|who|how|why|which|try|trying|tried|get|getting|got|go|going|goes|went|gone|say|saying|said|do|does|doing|did|done|know|think|want|mean|make|makes|made|making|put|take|took|come|came|thing|things|can|can't|could|couldn't|would|wouldn't|will|won't|don't|didn't|not|no|yes|up|at|out|off|down|back|if|then|about|there|here|again|always|never|because)$/;
 /* 25 December: "Shut up, dude." was answered "You said shut up, dude. What happened next?" */
-var LUC_HUSH=/^(?:(?:please|just|oh|god|cq|dude|man|bro|will you|can you|would you) )*(?:shut (?:the (?:fuck|hell) )?(?:up|it)|be quiet|quiet|hush|shush|stop|stop it|stop talking|enough)(?: (?:now|please|cq|dude|man|bro|already|for a (?:second|sec|minute|moment)))*$/;
+var LUC_HUSH=/^(?:(?:please|just|oh|god|cq|seaq|dude|man|bro|will you|can you|would you) )*(?:shut (?:the (?:fuck|hell) )?(?:up|it)|be quiet|quiet|hush|shush|stop|stop it|stop talking|enough)(?: (?:now|please|cq|seaq|dude|man|bro|already|for a (?:second|sec|minute|moment)))*$/;
 function lucHush(t){return LUC_HUSH.test(lucWords(t).join(' '));}
 function lucStands(t,ws){
  if(lucFeel(t).some(function(f){return ws.indexOf(f.w)<0;}))return true;
@@ -59398,13 +59535,43 @@ var PM_ABOUT={
  'Sacrum':/\b(?:what i want|never get|express myself|say how i feel|say what i feel)\b/,
  'Mid back':/\b(?:failed|failure|failing)\b/,
  'Foot':/\b(?:direction|next step|holding me back|stopping me|putting (?:it|this) off|waiting on me)\b/};
+PM_ABOUT.Trap=PM_ABOUT['Upper back']=/\b(?:responsib\w*|up to me|all on me|carrying|my share)\b/;
 ['Thigh','Knee','Shin','Ankle','Calf','Heel','Back of thigh','Back of knee'].forEach(function(k){PM_ABOUT[k]=PM_ABOUT.Foot;});
 PM_ABOUT['Back of head']=PM_ABOUT.Head; PM_ABOUT['Back of hand']=PM_ABOUT.Palm;
 /* the newest kept place whose reading the words touch, or null. A quiet place is never read */
 function painTouch(text,list){
  var t=pmNorm(text); if(!t)return null;
  return painPlaces(list).filter(function(p){return !p.quiet&&PM_ABOUT[p.reg]&&PM_ABOUT[p.reg].test(t);})[0]||null;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painRead:painRead, painBare:painBare, painNeed:painNeed, painName:painName,
+/* A HURT TALKED THROUGH, 28 December. A part with a reading is asked about
+   first: did something happen to it. A knock or a lift means nothing is read
+   into it. A no brings the one side question, as a thing to check. A sharp,
+   new or injured spot is never asked, it gets no reading anyway. */
+var PM_HURT_ASK='Did something happen to it, like a knock or a lift?';
+var PM_HAPPENED=/\b(?:fell|fall|knock\w*|hit|bumped|banged|lift\w*|twisted|strain\w*|pulled|injur\w*|accident|crash\w*|gym|workout|training|slept (?:on it )?(?:wrong|funny))\b/;
+function painReadable(x){return !!x&&!x.quiet&&!x.vague&&partCheck(PM_PARTS[x.row][1],'').length>0;}
+/* 'yes' something happened, 'no' nothing did, '' the words are not an answer */
+function painHappened(text){
+ var t=pmNorm(text).replace(/[.!?;]/g,' ').replace(/\s+/g,' ').trim(); if(!t||t.split(' ').length>14)return '';
+ if(/^(?:no|nope|nah|nothing|not that i|not really|i don't think so|i dont think so)\b/.test(t))
+  return / but\b/.test(t)&&PM_HAPPENED.test(t.split(' but').pop())?'yes':'no';
+ if(/\b(?:didn't|didnt|not|never|nothing)\b/.test(t))return /\bnothing (?:happened|i can think of)\b/.test(t)?'no':'';
+ return PM_HAPPENED.test(t)||/^(?:yes|yeah|yep|i did|it did|something did|i think so)\b/.test(t)?'yes':'';}
+/* the first question of the reading for that side */
+function painCheckLine(x){
+ var L=partCheck(PM_PARTS[x.row][1],x.side==='l'||x.side==='r'?x.side:'');
+ return L.length?L[0].text.slice(0,L[0].text.indexOf('?')+1):'';}
+/* WHAT THE TALK IS TOLD TO AIM AT for a hurt, the same order as above. st is
+   what the last call handed back, or null. Returns {hint, st}. */
+function painHint(st,text){
+ var check=function(x){return {hint:'ask this, as a thing to check and not a finding: '+painCheckLine(x), st:null};};
+ var theirs=function(x){return painName(x).replace(/\byour /g,'their ');};
+ if(st&&st.side){var y=painAnswer(st.x,text); if(y&&!painNeed(y))return check(y);}
+ else if(st){var a=painHappened(text);
+  if(a==='yes')return {hint:'something did happen to it, so read nothing into that body part', st:null};
+  if(a==='no')return painNeed(st.x)==='side'?{hint:'which side of '+theirs(st.x)+' it is, left or right. Ask only that', st:{x:st.x,side:true}}:check(st.x);}
+ var x=painRead(text); if(!painReadable(x))return {hint:'', st:null};
+ return {hint:'whether something happened to '+theirs(x)+', like a knock or a lift. Ask only that and read nothing into it', st:{x:x}};}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painHint:painHint, painHappened:painHappened, painCheckLine:painCheckLine, painReadable:painReadable, painRead:painRead, painBare:painBare, painNeed:painNeed, painName:painName,
  painAskLine:painAskLine, painAnswer:painAnswer, painSpot:painSpot, painSpotOk:painSpotOk, painPlaces:painPlaces, painTouch:painTouch});
 /* ============================================================
    THE HUB'S EARS, 22 December. The owner's vision, his words: "If I never
@@ -59455,7 +59622,9 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{pai
    ============================================================ */
 var HUB_MAX_WORDS=16;
 /* the words a person puts in front of a request, taken off until none is left */
-var HUB_FILLER=/^(?:hey|ok|okay|so|um|uh|well|and|then|now|please|cq|c q|seaq|sea q|sea queue|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
+/* HER NAME AS SPEECH TO TEXT HEARS IT. SeaQ works as CQ does. "Seek you" is
+   ordinary speech, so it and "see cue" are her name only after a greeting. */
+var HUB_FILLER=/^(?:(?:hey|hi|hello|ok|okay) (?:cq|c q|seaq|sea q|sea queue|see queue|sea cue|see cue|seek you)|hey|ok|okay|so|um|uh|well|and|then|now|please|cq|c q|seaq|sea q|sea queue|see queue|sea cue|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
 /* the surfaces a person may ask to be shown, by the word they use. The value
    is a name ui/hub.js turns into TAB, so this file never reads the host. */
 var HUB_SURFACE={body:'body','body map':'body',field:'field',compass:'compass',ritual:'ritual',rituals:'ritual',
@@ -59510,6 +59679,10 @@ var HUB_CHANGED=[
  /^(?:how was|how is|how has)\s+(?:my|the)\s+(?:week|month|few days)(?:\s+(?:been|gone|going))?$/,
  /^(?:catch me up|bring me up to date|update me|give me an update|what did i miss|what have i missed)(?:\s+(?:on this week|this week|on the week))?$/];
 var HUB_SHOW=/^(?:show|take|bring up|bring|open|go to|pull up|switch to|jump to|let me see|can i see|i want to see|see)(?:\s+me)?(?:\s+to)?\s+(?:the |my )?(body map|body|field|compass|rituals?|practices?|avatar|summary|story|dashboard|home|imprints?|masks)(?:\s+(?:page|tab|screen|view))?$/;
+/* "Avatar" said alone, and where a person is on their compass, open those
+   pages. Read whole, so "my avatar in the game was braver" stays a story. */
+var HUB_BARE=/^(?:my )?(avatar)(?: page)?(?: please)?$/;
+var HUB_WHEREAT=/^(?:(?:tell me|show me) where i(?: am|'m)(?: at)?|where (?:am i|i am|i'm)(?: at)?) (?:on|in) (?:my|the) (compass)(?: (?:right now|now|today|please))?$/;
 var HUB_RITUAL=[
  /^(?:start|begin|do|open|run|try|let us do|time for|ready for)\s+(?:my |the |today's |today )?(?:ritual|practice)(?:\s+(?:now|today|please))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:ritual|practice)(?:\s+(?:today|now|for today|for now))$/,
@@ -59605,7 +59778,7 @@ var HUB_TOUR=[
 var HUB_MORE=/^(?:more|more please|tell me more|what else|what else can you do|what else can i say|anything else|what more|go on|keep going)$/;
 /* BACK TO CQ from wherever the person is. "take me home" is already a show
    (HUB_SURFACE.home), the same destination, so it is read there first. */
-var HUB_PUSH=/^(?:go back|back|back to you|back to cq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to you|go back to the story|take me back|take me back to cq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to you|come back)$/;
+var HUB_BACK=/^(?:go back|back|back to you|back to cq|back to seaq|back to the story|back to story|back home|go home|go back home|go back to cq|go back to seaq|go back to you|go back to the story|take me back|take me back to cq|take me back to seaq|take me back to you|take me back home|bring me back|bring me home|return home|return to cq|return to seaq|return to you|come back)$/;
 /* TWO ASKS IN ONE BREATH, and the two avatar readers */
 var HUB_WHERE=/^(?:(?:tell me|show me)\s+where\s+(?:my|the) avatar is|(?:tell me\s+)?where is (?:my|the) avatar)(?:\s+(?:at|now))?$/;
 var HUB_CHALS=/^(?:(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bavatar\b[a-z' ]*\bchallenges\b[a-z ']*|(?:tell me|show me|read me|list|what|which)\b[a-z ']*\bchallenges\b[a-z ']*\bavatar\b[a-z ']*|(?:my|the) avatar(?:'s)? challenges)$/;
@@ -59662,7 +59835,7 @@ function hubPageNets(){
  return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return !T.held&&T.k!==TAB.STORY&&!HUB_PAGE_PLAIN.test(T.nm.toLowerCase());}).map(function(T){
   return {name:'open-'+T.nm.toLowerCase().replace(/[^a-z0-9]+/g,'-'),arg:T.nm.toLowerCase(),offer:'Open '+T.nm+'?'};});}
 function hubAskPage(t,raw){
- var m=HUB_SHOW.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};
+ var m=HUB_SHOW.exec(t)||HUB_BARE.exec(t)||HUB_WHEREAT.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};
  m=HUB_PAGE.exec(t); var T=m&&hubPageOf(m[2]); if(!T)return null;
  var go=/^(?:go to|take me to)$/.test(m[1]);
  /* "I want to go to clients" is a wish and not a request, unless it says open */
@@ -59733,7 +59906,7 @@ cqPlug({id:'record',asks:[
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
 cqPlug({id:'pages',asks:[
  {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
- {name:'back',kind:'read',words:[HUB_PUSH]}]});
+ {name:'back',kind:'read',words:[HUB_BACK]}]});
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
@@ -62334,7 +62507,7 @@ function cqcTalk(rows){
    voice waits after their last word (the table is CQ_PAUSE). ctx.prev is what CQ
    said last, ctx.act true when the page read the words as an ask.
    ============================================================ */
-var CQP_ASK=/^(?:(?:so|and|but|well|okay|ok|hey|cq|um|uh)[, ]+)*(?:what|why|how|when|where|who|whose|which|can|could|do|does|did|will|would|should|shall|is|are|am|isn't|aren't|don't you|have you|has)\b/;
+var CQP_ASK=/^(?:(?:so|and|but|well|okay|ok|hey|cq|seaq|um|uh)[, ]+)*(?:what|why|how|when|where|who|whose|which|can|could|do|does|did|will|would|should|shall|is|are|am|isn't|aren't|don't you|have you|has)\b/;
 var CQP_OPEN=/(?:,|\.\.\.|\u2026|-|\b(?:and|but|or|so|then|because|cause|cuz|like|if|when|while|until|unless|although|though|than|that|which|with|for|from|about|to|of|in|on|at|a|an|the|my|your|his|her|our|their|its|i|i'm|i was|i were|we were|am|are|were|be|just|really|very|well|um|umm|uh|uhh|er|erm|hmm|hm|mm|you know|i mean|i guess|i feel|i felt like|i think|i thought|(?:he|she|they|i|we|it|mom|dad) (?:said|says|goes|went|told me|was like|were like)|kind of|sort of|anyway))[.\s]*$/;
 /* the same last words, closing a sentence that is done: "I told him that" */
 var CQP_DONE=/\b(?:(?:i|we|you|he|she|they|and) (?:did|do|think|guess) so|(?:did|do|does|know|knew|said|say|says|told (?:me|him|her|them)|hate|hated|love|loved|like|liked|want|wanted|mean|meant|about|like|of|with|over|for|is|was) that|(?:let|turn|move|moved|go|went|come|came|get|got|going|carry|carried|hold|held|give|gave|log|logged|put) (?:it |that |him |her |them )?(?:on|in)|(?:back|right|just|but|since|by|until|till|even|only) then|even though|(?:who|where|how) i am|the way (?:i am|they are|you are)|used to|want(?:ed)? to|have to|had to|need(?:ed)? to|supposed to|tried to|her|it is what it is|not really|very well|as well)[.\s]*$/;
@@ -63090,7 +63263,7 @@ var STN_MAX=48;
 /* the small words a mouth starts on, which are not the story. The second list
    goes only with its comma: "No one cares" without its first word says the
    opposite */
-var STN_LEAD=/^(?:(?:so|um|uh|er|ok|okay|hey|hi|hello|yeah|and|but|anyway|cq)(?=[\s,]|$)[\s,]*|(?:well|yes|no|like|listen|look|right|you know|i mean)\s*,\s*)/i;
+var STN_LEAD=/^(?:(?:so|um|uh|er|ok|okay|hey|hi|hello|yeah|and|but|anyway|cq|seaq)(?=[\s,]|$)[\s,]*|(?:well|yes|no|like|listen|look|right|you know|i mean)\s*,\s*)/i;
 /* a cut never ends on a word that is waiting for the next one */
 var STN_TAIL=/[\s,;:-]+(?:and|or|but|so|because|that|which|who|when|while|if|in|on|at|of|to|the|a|an|my|his|her|their|our|your|with|for|from|by|as|was|is|are|were|i|he|she|they|we|it|not|just|very|really|like|even|how|until|before|than|about|won't|don't|i'd|i've|i'm)$/i;
 function stnCut(s){
