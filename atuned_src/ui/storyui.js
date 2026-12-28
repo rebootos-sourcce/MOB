@@ -5519,6 +5519,8 @@ function srcPersonBriefNow(who,userText,story){
    says it is not listening, or asks it to stop asking gets no hint at all:
    nothing is "not told yet" for someone who has just refused the question. */
 var SRC_DEEP=null, SRC_DEEP_N=0;
+/* a hurt being talked through (painHint, engine/painmap.js), for one profile */
+var SRC_HURT=null;
 function srcDeepAim(){return lucAim(srcMine(srcLatestUserTurn()),SRC_DEEP_N++);}
 var SRC_TOPIC_UPSET=/\b(not listening|aren'?t listening|don'?t listen|never listen|not (even )?hearing|stop (asking|with the questions)|(don'?t|do not|quit|no need to) ask|no more questions|too many questions|quit (it|asking)|stop it)\b/i;
 var SRC_TOPIC_OF={trigger:'how it started',behaviour:'what they did next',goal:'what they wanted'};
@@ -5554,6 +5556,11 @@ function srcModelTopic(cur,plan,text,turn,who){
     told is not offered to the hub. */
  var rd=lucRead(t,srcCqLast()), dp=SRC_DEEP; SRC_DEEP=null;
  if(dp||rd.deep){cur.deep=true; cur.hintTopic=srcModelStrip(dp||srcDeepAim(),who).text; return cur.hintTopic;}
+ /* A HURT IS ASKED ABOUT BEFORE ANYTHING IS READ INTO IT, 28 December */
+ if(typeof painHint==='function'&&!srcNoAsk(cur)&&!painQuietTalk(t)){
+  var pid=CURP&&CURP.id, ph=painHint(SRC_HURT&&SRC_HURT.pid===pid?SRC_HURT.st:null,t);
+  SRC_HURT=ph.st?{pid:pid,st:ph.st}:null;
+  if(ph.hint){cur.hintTopic=srcModelStrip(ph.hint,who).text; return cur.hintTopic;}}
  /* A HARD FEELING HE NAMED IS THE AIM, 24 December, his talk that night: "I felt small" was said three times and
     never answered. lucNamed (engine/srclucid.js) hands back his own word and what to ask about it. */
  var nm=typeof lucNamed==='function'?lucNamed(t):null;
