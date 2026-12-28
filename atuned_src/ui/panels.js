@@ -1563,6 +1563,7 @@ function planSection(m,o){
     ground waits for the money now (planFromServer, engine/plan.js), so the
     row says so for as long as it is true, and what still runs beside it. */
  var late=(st==='live'&&pl&&pl.status==='past_due');
+ var lateSay='Everything you have opened still runs. New patterns wait until the card does, and Manage billing replaces the card.';
  var h='<div class="sh-sec'+(o.brief?' bil-tier':'')+'"><div class="pm-eye">'+(o.brief?'Your tier':'Your plan')+'</div>'
   /* on Billing the tier's own sentence rides its name, on a tap */
   +(o.brief?'<div class="sh-row bil-on"><span>On</span><b><span class="tipu" tabindex="0" data-tip-t="'+esc(t.nm)+'" data-tip="'+esc(t.d)+'">'+esc(t.nm)+'</span></b></div>'
@@ -1570,9 +1571,9 @@ function planSection(m,o){
   +(st==='pending'
     ? '<div class="sh-row"><span>State</span><b>not confirmed</b></div>'
     : (st==='ended'?'<div class="sh-row"><span>State</span><b>ended</b></div>'
-    : (late?'<div class="sh-row" id="planlate"><span>State</span><b>the card did not go through</b></div>'
-      +'<p class="sh-p">Everything you have opened still runs. New patterns wait until the card does, '
-      +'and Manage billing replaces the card.</p>'
+    /* on Billing the sentence is on the row's hover and tap; the sheet prints it */
+    : (late?'<div class="sh-row" id="planlate"><span>State</span><b'+(o.brief?' class="tipu" tabindex="0" data-tip-t="State" data-tip="'+esc(lateSay)+'"':'')+'>the card did not go through</b></div>'
+      +(o.brief?'':'<p class="sh-p">'+lateSay+'</p>')
     : (ends?'<div class="sh-row"><span>State</span><b>ends '+esc(ends)+'</b></div>':''))))
  ;
  /* THE DAY NEW ONES ARRIVE, 17 October, where a paid tier has less than one
@@ -1582,7 +1583,14 @@ function planSection(m,o){
  var ground='<div class="sh-row"><span>New ground</span><b>'+esc(al.say
     +((!al.inGift&&al.source!=='free'&&al.runs===0&&al.renews&&planDay(al.renews))
       ?'. New ones arrive on '+planDay(al.renews):''))+'</b></div>';
- if(o.brief)o.ground='<div class="sh-sec bil-new">'+ground+'</div>';
+ /* on Billing it is one line beside the tier, and a gift says what is left
+    without counting it against a total */
+ if(o.brief){
+  var gl=al.inGift?al.left+' gift patterns left.'
+     +((typeof lockGift==='function')&&lockGift()?' Everything is open while it lasts.':'')
+    :String(al.say).replace(/^./,function(c){return c.toUpperCase();})+'.'
+     +((al.source!=='free'&&al.runs===0&&al.renews&&planDay(al.renews))?' New ones arrive on '+planDay(al.renews)+'.':'');
+  o.ground='<div class="sh-sec bil-new"><p class="sh-p">'+esc(gl)+'</p></div>';}
  else h+=ground
   /* WHAT THE PLAN SHOWS, off SIGHT (engine/plan.js). It said everything while
      sight was not for sale, ruled back on 1 October. Inside the gift it is
@@ -1612,7 +1620,8 @@ function planSection(m,o){
     could only be refused, "there is no paid plan on this account yet", beside
     a line promising a page to change tier, replace a card or stop. */
  var billed=planNamesPaid(pl);
- if(up||billed)h+='<div class="sh-act">'
+ if(o.brief)o.man=billed?'<button class="btn" type="button" id="planman">Manage billing</button>':'';
+ else if(up||billed)h+='<div class="sh-act">'
   +(up?'<button class="btn pri" id="planup" data-tier="'+esc(up.to.k)+'">Move to '
     +esc(planNmIn(up.to))+'</button>':'')
   +(billed?'<button class="btn" id="planman">Manage billing</button>':'')+'</div>';
@@ -1632,10 +1641,9 @@ function planSection(m,o){
      STRIPE-SETUP.md switches plan changes on in the portal for the same
      reason. */
   ;
- var card=(billed?'Manage billing opens the payment page, where you can change tier, '
+ if(!o.brief)h+='<p class="sh-p dim">'+(billed?'Manage billing opens the payment page, where you can change tier, '
   +'replace a card or stop. ':'')+'Nothing about a card is ever held on this device, and the record '
-  +'carries no customer number.';
- if(o.brief)o.card=card; else h+='<p class="sh-p dim">'+card+'</p>';
+  +'carries no customer number.</p>';
  return h+'</div>';}
 /* A DAY THE PLAN NAMES, as a person writes a date: 9 Nov 2026, the same form
    the profile list prints (accWhen, ui/account.js), in the person's own time

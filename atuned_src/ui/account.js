@@ -735,15 +735,13 @@ function accPrivacy(){
 
 /* ---------- 4.5 billing. almost entirely real, ported not rebuilt ---------- */
 function accBilling(m){
- /* the plan in force is two cells of the tiers' top strip, the fine print
-    their foot, ui/plans.js */
+ /* the plan's line stands over the tiers and its one button on the card in
+    force, ui/plans.js. No invoices row and no card paragraph here: both are
+    the four short facts at the foot. */
  if(typeof planTiersCss==='function')planTiersCss();
+ if(typeof planTiersHtml!=='function')return planSection(m);
  var o={brief:true}, plan=planSection(m,o);
- var inv=accGroup('Invoices',accStub('Invoices','held by the processor'),
-  'Invoices live with whoever takes the payment, which is never this file. '
-  +'Nothing about a card is held here and the record carries no customer number.');
- if(typeof planTiersHtml!=='function')return plan+inv;
- return planTiersHtml({tier:plan,ground:o.ground,fine:'<p>'+esc(o.card)+'</p>'+inv});}
+ return planTiersHtml({tier:plan,ground:o.ground,man:o.man});}
 
 /* ---------- 4.6 help ---------- */
 /* THE COMMUNITY DOOR, 2 October. The owner: "the community work is on
@@ -881,16 +879,15 @@ function renderAccount(){
   case 'help':    body=accHelp(); break;
   default:        body=accAccount();}
  var sec=accSec(ACC_OPEN);
- /* BILLING IS ITS OWN PAGE, 28 December: full width, its mark and its name
-    for a header, no dial and no section strip (planTiersCss, ui/plans.js).
+ /* BILLING IS ITS OWN PAGE, 28 December: the Account dial, "Billing" and the
+    address it is billed under, no section strip (planTiersCss, ui/plans.js).
     The profile menu carries every section. */
  var bil=sec.k==='billing';
  var h='<div class="ac-wrap'+(bil?' bil':'')+'"'+(bil?' style="--c:'+seatCol(sec.b)+'"':'')+'>'
   /* plain: this is a person's own name, and title casing a name is a claim
      about how they spell it. de Vries is not De Vries. */
-  +'<div class="ac-hd">'+(bil?'<span class="bil-ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+sec.ic+'</svg></span>'
-    +'<div class="bil-tl">'+esc(sec.nm)+'</div>':accDial(sec)+'<div class="pm-eye">Account</div>')
-  +'<h2 class="kb-h plain">'+esc(who)+'</h2>'
+  +'<div class="ac-hd">'+accDial(sec)+(bil?'':'<div class="pm-eye">Account</div>')
+  +'<h2 class="kb-h plain">'+esc(bil?sec.nm:who)+'</h2>'
   /* AND THE ACCOUNT IT IS SIGNED IN UNDER, ab691ec on the old line. The header
      named the profile and never the account, and the email stood only on the
      Account section's own row, so Security and Billing, which describe the

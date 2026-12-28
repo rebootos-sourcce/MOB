@@ -4709,7 +4709,7 @@ const tiers=await page.evaluate(async()=>{
     #planup in the closed sheet, and a document lookup found that one */
  o.planup=!!(pane&&pane.querySelector('#planup'));
  o.planman=!!(pane&&pane.querySelector('#planman'));
- o.foot=((g&&g.querySelector('.ac-gf'))||{}).textContent||'';
+ o.foot=[...(g?g.querySelectorAll('.ac-gf [data-tip]'):[])].map(e=>e.getAttribute('data-tip')).join(' ');
  /* P2-1, 24 October: checkout is closed in this build, so no rung carries a
     press and each says the paywall's own word where its press sat. The rest of
     this block opens the paywall's harness seam (PW_PAY_SEAM, ui/paywall.js),
@@ -4736,7 +4736,7 @@ const tiers=await page.evaluate(async()=>{
  renderAccount();
  const g2=document.getElementById('plantiers');
  o.planman2=!!document.querySelector('#settings .ac-pane #planman');
- o.foot2=(g2.querySelector('.ac-gf')||{}).textContent||'';
+ o.foot2=[...g2.querySelectorAll('.ac-gf [data-tip]')].map(e=>e.getAttribute('data-tip')).join(' ');
  o.presses2=[...g2.querySelectorAll('[data-ptier]')].map(b=>b.getAttribute('data-ptier'));
  o.now2=[...g2.querySelectorAll('.pt-row.on .pt-nm')].map(e=>e.textContent);
  /* a press on a live plan goes to the portal, never a second checkout */
@@ -4791,7 +4791,7 @@ ok(tiers.presses.join()===(tiers.closed4?'one,two,three':'one,two,three,four'),
  'once paying opens (the paywall\'s seam), from free every paid tier that can be bought has a press: '+tiers.presses.join());
 /* TIER FOUR IS CLOSED UNTIL BUILT, round PK, enforced round RB */
 if(tiers.closed4){
- ok(tiers.rowGo.four==='Opens with the lead suite','the closed rung says "Opens with the lead suite" where the press was: '+JSON.stringify(tiers.rowGo.four));
+ ok(tiers.rowGo.four==='Not open yet','the closed rung says "Not open yet" where the press was: '+JSON.stringify(tiers.rowGo.four));
  ok(/Not open yet/.test(tiers.rowLine4||'')&&/None of it is built/.test(tiers.rowLine4||''),
   'and its line says it is not open and the suite is not built: '+JSON.stringify(tiers.rowLine4));
  ok(tiers.called4===null,'a checkout for tier four never reaches the billing host: '+JSON.stringify(tiers.called4));
@@ -4803,7 +4803,7 @@ ok(tiers.called&&tiers.called.what==='checkout'&&tiers.called.tier==='two',
  'a press goes through planOpen to the same seam as Move to, with its own tier: '+JSON.stringify(tiers.called));
 ok(/On every tier, free included/.test(tiers.same)&&/your 108 somatic addresses and 4 field anchors/i.test(tiers.same)&&/rerunning anything already open/i.test(tiers.same),
  'what every tier gets is said once, across the top, from PLAN_ALWAYS');
-ok(tiers.sameTips.length>=tiers.alwaysN+2&&tiers.sameTips.every(x=>x.b&&x.t&&x.b.toLowerCase()!==x.t.toLowerCase()&&x.tab==='0'&&x.h>=44),
+ok(tiers.sameTips.length>=tiers.alwaysN&&tiers.sameTips.every(x=>x.b&&x.t&&x.b.toLowerCase()!==x.t.toLowerCase()&&x.tab==='0'&&x.h>=44),
  'and each mark carries a meaning a tap reaches: focusable, at least 44 tall, a meaning on every one and never its own name again: '
  +JSON.stringify(tiers.sameTips.filter(x=>!(x.b&&x.tab==='0'&&x.h>=44))));
 ok(!/the whole reading/i.test(tiers.same+tiers.text),
@@ -4859,8 +4859,8 @@ ok(!tiers.planman&&!/Manage billing/.test(tiers.paneText),
  'P3-4: a free record\'s Your plan carries no Manage billing, and nothing on the pane points at one');
 ok(tiers.planman2&&tiers.planmanEnded,
  'P3-4: a record that names a paid tier, live or ended, keeps Manage billing above the tiers, '+JSON.stringify([tiers.planman2,tiers.planmanEnded]));
-ok(!/Manage billing above/.test(tiers.foot)&&/Manage billing above/.test(tiers.foot2),
- 'P3-4: and the foot points at Manage billing only where it is above it, '+JSON.stringify([tiers.foot,tiers.foot2]));
+ok(!/Manage billing/.test(tiers.foot)&&/Press Manage billing/.test(tiers.foot2),
+ 'P3-4: and the stop fact names Manage billing only for a record that has it, '+JSON.stringify([tiers.foot,tiers.foot2]));
 ok(!tiers.planup,'and drops its own Move to, because the tiers below carry every press');
 ok((tiers.paneText.match(/On every tier/g)||[]).length===1,
  'what is on every tier is said once on the pane, not twice');

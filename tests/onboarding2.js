@@ -924,7 +924,7 @@ console.log('\n=== the Account header names the account signed in (ab691ec, port
  await page.goto(FILE+'?dev=1',{waitUntil:'load'}); await booted(page);
  const hd=await page.evaluate(mail=>{AUTH_API='http://127.0.0.1:1';
   authKeep({token:'t-header',email:mail,accountId:'acc_header'});
-  ACC_OPEN='billing'; setTab(TAB.SETTINGS); render(); renderAccount();
+  ACC_OPEN='account'; setTab(TAB.SETTINGS); render(); renderAccount();
   const want=capName((CURP&&CURP.name)||'You');
   const h=document.querySelector('#settings .ac-hd'), e=h&&h.querySelector('h2+.ac-em');
   const out={want:want, name:h&&(h.querySelector('h2')||{}).textContent, em:e?e.textContent:null};

@@ -10,6 +10,16 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Billing, second pass: the site's own page and four short facts (28 December)
+
+His words: "The first billing page is okay. Um, it's still not in our site design, so I have the art director review that. There's too much text down at the very bottom that needs to be organized."
+
+- One centred column, the Account page's dial, "Billing" and the signed-in address. One line says the tier and what is left. White, thin lines, outlined pill buttons.
+- Each card leads with its price, then its patterns, then only what that tier adds, by name. No ring gauges, no unlabelled marks. The closed tier is quieter and says "Not open yet".
+- "New patterns" and "The chain" are off the "every tier" row: they read as included on every tier, and they are what a tier changes.
+- The bottom is four facts, each a mark, a header and a few words, with the full sentence on hover or tap: charged monthly, stop any time, your card, refunds. Privacy and Terms beside them. The invoices row and both card paragraphs are gone.
+- Manage billing sits on the card the person is on. Checkout and payment page calls are unchanged.
+
 ## Billing is one screen, in the current look (28 December)
 
 His words: "Okay, the payments, the page is very poor design. It needs to go back to our art director. It looks like it's the old design when I land on this page. Doesn't fit in our current aesthetic feel. And there's too much scrolling down when these cards could be horizontal. And it's also doubling the navigation at the top, which is unnecessary. And it's not symmetrical. Everything seems to be just centered. So there's a lot of work to do."
