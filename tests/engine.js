@@ -15816,7 +15816,7 @@ g('a feeling let go or gone adds no charge, and one still held counts, 28 Decemb
   "I haven't let go of anger","I'm trying to let go of the anger",'I need to let go of the anger',"I'm not over the anger",
   'The fear is not gone','I let my anger out on him','I released my anger at her','I let anger take over',
   'I let go and screamed in anger','He let go of my hand and I felt fear','Will I ever be free of fear?',
-  'I feel free to show my anger','I am far from free of shame','I let go of anger. It came back.','Sometimes I let go of anger',
+  'I feel free to show my anger','I am far from free of shame','I let go of anger. It came back.','I tell myself to let go of anger',
   'When the anger is gone I will sleep','The anger left me shaking','The fear has passed on to my kids',
   "I'm not sure I let go of the anger",'I thought I was free of fear','My mum is gone and I am sad','I am angry'];
  held.forEach(s=>{ok(read(s).imprints.length>0,'still counted: '+s);});
