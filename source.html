@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7920 5d7cfdd3 2026-12-28 14:02"><head><meta charset="utf-8">
+<html lang="en" data-build="v7925 2046d830 2026-12-28 17:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -81489,7 +81489,7 @@ function voicePaint(){
   if((e.getAttribute('data-voice')||'')===s)return;
   if(s)e.setAttribute('data-voice',s); else e.removeAttribute('data-voice');
   /* the failure mark keeps its meaning, over whatever is being said */
-  if(hover&&e.tagName==='BUTTON'){ if(e.classList.contains('mute'))e.title=unpackOf('voice could not play');
+  if(hover&&e.tagName==='BUTTON'){ if(e.classList.contains('mute'))e.title=stMuteTitle();
    else if(s)e.title=VOICE_SAY[s];
    else e.removeAttribute('title'); }});
  /* speaking is heard, so only thinking is said, and the microphone's own line
@@ -83757,11 +83757,11 @@ function speakStudio(text,rate,style,onend,onfail){
  studioScopeSync();
  speakStop();
  var seq=STUDIO.seq, t0=Date.now(), over=false;
- var lose=function(st){ if(over||seq!==STUDIO.seq)return; over=true; studioStop(); if(onfail)onfail(st||0); };
+ var lose=function(st,code){ if(over||seq!==STUDIO.seq)return; over=true; studioStop(); if(onfail)onfail(st||0,code||''); };
  var wait=setTimeout(function(){ lose(0); },STUDIO_WAIT_MS);
  studioAsk(String(text),style).then(function(r){
   if(over||seq!==STUDIO.seq)return;
-  if(!r||!r.ok||!r.blob){ clearTimeout(wait); lose(r&&r.status); return; }
+  if(!r||!r.ok||!r.blob){ clearTimeout(wait); lose(r&&r.status,r&&r.code); return; }
   var el, url;
   try{ url=URL.createObjectURL(r.blob); STUDIO.url=url; el=new Audio(url); }catch(e){ clearTimeout(wait); lose(0); return; }
   STUDIO.el=el; STUDIO.url=url;
@@ -107182,7 +107182,7 @@ function stHeroPlaceSoon(){
  ST_HERO_RAF=requestAnimationFrame(function(){ ST_HERO_RAF=0; stHeroPlace(); });}
 function stTalkBtn(){
  return '<button type="button" class="st-rtalk'+(ST_LISTEN?' on':'')+(STV.mute?' mute':'')+'" id="strtalk" aria-pressed="'+(ST_LISTEN?'true':'false')
-  +'"'+(STV.mute?' title="'+esc(unpackOf('voice could not play'))+'"':'')+' aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ')+'">'
+  +'"'+(STV.mute?' title="'+esc(stMuteTitle())+'"':'')+' aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ')+'">'
   +'<svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
   +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
   +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'+earsMark(); }
@@ -114145,12 +114145,14 @@ function stReframeDraft(){
    everything else is .cq-bare in hubCss (ui/hub.js). */
 function cqBare(){return typeof S!=='undefined'&&S.tab===TABREAL(TAB.STORY)&&!STV.dash&&!STV.crisis;}
 /* a voice that could not be heard is a mark on Talk, never a sentence */
+function stMuteTitle(){
+ return voiceMonth(SRC_VOICE.fail,SRC_VOICE.code)?VOICE_MONTH_SAY:unpackOf('voice could not play');}
 function stMuteMark(on){
  /* with no microphone the mark stays, whatever her own voice manages: a greeting that played took it
     off again and left nothing to say why talking did nothing */
  on=!!on||!!STV.novoice; STV.mute=on; var b=typeof document!=='undefined'&&document.getElementById('strtalk'); if(!b)return;
  b.classList.toggle('mute',!!on);
- if(on)b.setAttribute('title',unpackOf('voice could not play')); else b.removeAttribute('title');}
+ if(on)b.setAttribute('title',stMuteTitle()); else b.removeAttribute('title');}
 function stQrLaunch(){
  /* ALWAYS THERE, 25 December, his words: "the buttons are there sometimes, and then sometimes they're
     not, and they should always be there." They were cut wherever the orb view was not up, and a microphone
@@ -116160,6 +116162,7 @@ function srcVoiceRouteTag(ticket,name){
    again. Each now names its cause, and only the ones a wait can cure say so. */
 function srcVoiceFailSay(r){
  var s=r&&r.status, head='SeaQ could not speak that line. ';
+ if(voiceMonth(s,r&&r.code))return head+VOICE_MONTH_SAY;
  if(s===429)return head+'The voice has reached today\'s limit.';
  if(s===413)return head+'It is longer than the voice takes at once.';
  if(r&&r.late)return head+'The voice server did not answer in time.';
@@ -116447,6 +116450,7 @@ function stSrcSpeak(line,o){
   /* the route's own status, kept for whoever has to know why: the Insight
      well's button reads 429 to draw itself at today's limit (ui/stksay.js) */
   SRC_VOICE.fail=r&&r.ok?0:((r&&r.status)||-1);
+  SRC_VOICE.code=(r&&!r.ok&&r.code)||'';
   if(!r||!r.ok){
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say(srcVoiceFailSay(r));
@@ -130538,7 +130542,8 @@ function relVoiceOn(){ return relVoiceWanted()&&relVoiceCan(); }
    sign in the server has ended, which ui/auth.js authCheck says on its own.
    Every one of them ends the same way, on the screen and never in another
    voice. */
-function relStudioLostSay(st){
+function relStudioLostSay(st,code){
+ if(voiceMonth(st,code))return 'This month\'s talking time is used up, so the rest of the run reads on the screen. Typing still works.';
  if(st===503)return 'The voice is not switched on at the server yet, so the run reads on the screen.';
  if(st===429)return 'Today\'s voice lines are used up, so the rest of the run reads on the screen.';
  if(st===401)return 'You were signed out, so the rest of the run reads on the screen.';
@@ -130551,13 +130556,13 @@ function relStudioLostSay(st){
 function relSay(st,onend,onfail){
  if(!relVoiceOn()||RUN.studioLost)return false;
  var style=(st.kind==='head'||st.kind==='pass')?'list':'frame', tok=RUN.tok;
- return (RUN.morn?mornVoice:speakStudio)(st.text,relReal(),style,onend,function(why){
+ return (RUN.morn?mornVoice:speakStudio)(st.text,relReal(),style,onend,function(why,code){
   if(tok!==RUN.tok)return;
-  RUN.studioLost=true; if(RUN.morn)RUN.morn.why=why;
+  RUN.studioLost=true; if(RUN.morn){RUN.morn.why=why; RUN.morn.code=code;}
   /* said and not redrawn: the switch still says what the person chose, and a
      redraw mid line would move the list under their eyes */
-  status(relStudioLostSay(why),'fail');
-  if(onfail)onfail(why);});}
+  status(relStudioLostSay(why,code),'fail');
+  if(onfail)onfail(why,code);});}
 function relBuzzOn(){
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.buzz)&&typeof buzzCan==='function'&&buzzCan();}
 function relHush(){
@@ -134470,8 +134475,9 @@ function relReviewedSound(voiced,onHalt){
       hold(Math.max(0,est-ms));return;}
      RUN.spokeMs+=measured; RUN.spokeW+=relWords(st.text);
      hold(relBeat(ms,gap));},
-    function(){
-     if(listen)halt('Audiobook paused because the voice stopped. Press Play to retry this line, or choose Guided to read it.');
+    function(why,code){
+     if(listen)halt(voiceMonth(why,code)?'Audiobook paused. '+VOICE_MONTH_SAY+' Choose Guided to read it.'
+      :'Audiobook paused because the voice stopped. Press Play to retry this line, or choose Guided to read it.');
      else hold(est);})){
     if(listen)halt(!relVoiceOn()?'Audiobook paused. Turn Voice on and press Play to hear this line.'
      :'Audiobook could not start this line. Press Play to retry it.');
@@ -135638,6 +135644,7 @@ function mornGo(){
    and offers the screen (relListenPause holds the line; Play says it again). */
 function mornLost(){
  return navigator.onLine===false?'No connection, so I can\'t read this aloud.'
+  :voiceMonth(RUN.morn.why,RUN.morn.code)?VOICE_MONTH_SAY
   :RUN.morn.why===429?'Today\'s voice is used up.':'The voice stopped. Press Play to try this line again.';}
 function mornFoot(){return RUN.morn&&RUN.paused&&RUN.morn.lost?'<button type="button" class="btn pri rel-act1" id="mornread">Read on screen</button>':'';}
 function mornToRead(){RUN.morn.read=true; RUN.morn.lost=false; status(''); var p=document.getElementById('relpause'); if(p)p.click();}
@@ -165939,6 +165946,11 @@ function authVoiceText(text){
    talk path passes this; Release and every other caller still pass none and
    keep the general wait, because a long reading takes longer than a reply. */
 var AUTH_VOICE_TALK_MS=9000;
+/* A PLAN'S MONTH OF TALKING IS NOT A DAY'S CAP. The voice answers both with a
+   429, and only the body's code talk_month says the month is used up, so only
+   that code is worded as a month. Every other 429 keeps the day's words. */
+var VOICE_MONTH_SAY='This month\'s talking time is used up. Typing still works.';
+function voiceMonth(status,code){return status===429&&code==='talk_month';}
 function authVoice(text,style,voice,signal,wait){
  text=authVoiceText(text);
  // The UI offers four allowlisted OpenAI voices. Send only the name, not a model or key.
@@ -165948,7 +165960,8 @@ function authVoice(text,style,voice,signal,wait){
  if(!s)b.device=authVoiceDevice();
  return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,wait,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
-  return {ok:false, status:r.ok?502:r.status, late:!!r.late};});}
+  return {ok:false, status:r.ok?502:r.status, late:!!r.late,
+   code:r.body&&typeof r.body.code==='string'?r.body.code:''};});}
 /* RAW PCM, PLAYED AS IT ARRIVES, 22 December. The mp3 stream is appended to a
    MediaSource behind the line's one <audio> element; PCM has no MediaSource
    type, so the same element is fed from Web Audio instead: each chunk of 24 kHz
@@ -166121,6 +166134,9 @@ function authVoiceStream(text,style,voice,signal){
    signal:ctl.signal,cache:'no-store',credentials:'omit'});
  }).then(function(r){
   var type=r.headers.get('content-type')||'',pcm=/^audio\/pcm(?:;|$)/i.test(type);
+  /* a 429's code is read before close(), which aborts the body with it */
+  if(!closed&&r.status===429)return r.json().catch(function(){return null;}).then(function(j){
+   close();return {ok:false,status:429,code:j&&typeof j.code==='string'?j.code:'',cancelled:!!(signal&&signal.aborted)};});
   if(closed||!r.ok||!r.body||!(pcm||/^audio\/mpeg(?:;|$)/i.test(type))){
    close();return {ok:false,status:r.ok?502:r.status,cancelled:!!(signal&&signal.aborted)};
   }
@@ -184578,7 +184594,8 @@ function sumTalkBtn(r){
   unread:['Talk to SeaQ','Nothing read yet. Record a story, then press this again.'],
   show:['Talk to SeaQ','A worked example shows every reading and runs nothing.'],
   off:['Talk to SeaQ',srcVoiceWhyNot()||'SeaQ cannot speak in this build.'],
-  limit:['Talk to SeaQ','The voice has reached today\'s limit.']}[st];
+  limit:['Talk to SeaQ',voiceMonth(SRC_VOICE.fail,SRC_VOICE.code)?VOICE_MONTH_SAY
+   :'The voice has reached today\'s limit.']}[st];
  var grey=st==='unread'||st==='show'||st==='off'||st==='limit';
  /* pressed only once the voice is really playing, or the microphone really
     open: a control never claims the voice started before it has */
@@ -186821,5 +186838,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014965312"></div>
+<div id="eof" hidden data-len="014966652"></div>
 </body></html>
