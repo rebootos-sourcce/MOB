@@ -4725,7 +4725,7 @@ const tiers=await page.evaluate(async()=>{
  o.footOpen=(g.querySelector('.ac-gf')||{}).textContent||'';
  o.btns=[...g.querySelectorAll('[data-ptier]')].map(b=>[b.textContent,b.getAttribute('aria-label')]);
  /* where the Adds label and each mark start, measured from their own card */
- o.edges=[...g.querySelectorAll('.pt-row')].map(r=>{const x=r.getBoundingClientRect().left+r.clientLeft;
+ o.edges=[...g.querySelectorAll('.pt-row')].map(r=>{const x=r.getBoundingClientRect().left; /* the outer edge: the card in force is 2px of border and 7 of padding */
   return [...r.querySelectorAll('.pt-add,.pt-mk')].map(e=>Math.round(e.getBoundingClientRect().left+parseFloat(getComputedStyle(e).paddingLeft)-x));});
  /* a press goes through the seam with the tier on the button */
  let called=null;
