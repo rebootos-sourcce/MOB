@@ -9,22 +9,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
-<!-- HAS THIS DEVICE BEEN HERE BEFORE, asked ahead of the first paint. A first
-     visit gets the film on its dark sheet. Anybody else, and a store that
-     cannot remember, gets the page's own white and CQ asleep in its place
-     (ui/introwake.js), so a return never flashes dark. The mark is written
-     there: when they left, the page's colour and where the dial stood. -->
-<script>
-(function(){
- var seen=true, m={}, r=document.documentElement;
- try{ localStorage.setItem('source.intro.probe','1'); localStorage.removeItem('source.intro.probe');
-  var v=localStorage.getItem('source.intro.seen'); seen=v!==null; m=JSON.parse(v)||{}; }catch(e){}
- window.__introMark=m;
- if(seen){ r.setAttribute('data-intro','wake');
-  if(m.door)r.style.setProperty('--wake-bg','#FDFDFD');
-  else if(/^rgb\([\d, ]+\)$/.test(m.bg||''))r.style.setProperty('--wake-bg',m.bg); }
-})();
-</script>
 <!-- ============================================================
      THE TYPEFACE, CARRIED RATHER THAN FETCHED.
 

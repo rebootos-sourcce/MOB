@@ -494,7 +494,7 @@
     "Raised 25 December, the intro's ending, sound and speed (owner: \"That alpha dissolve is what's making it look bad... the audio doesn't play for the intro animation. And it chugs slow.\"): introfilm 128 to 163. A hard edge onto SeaQ, no self start, the score in the press, the page at rest under the film. The self start and its expectations are marked CHANGED 25 December. Read off a green local run.",
     "Raised 26 December, the journal's left panel moves the middle (owner report): discovermerge 58 to 75, read off a green local run.",
     "Raised 26 December, the light moves on by itself (owner: \"Moves on by itself.\"): introfilm 167 to 176, read off a green local run.",
-    "Added 28 December, CQ wakes on the live page (owner: \"needs to happen inside of CQ's design, almost like you just landed on the page and CQ's waking up\"): introwake 94, a new gate, 20 red on 3135627f0. introfilm 176 to 186: every check of the three second film now asks the same of the wake; the landing may be joined too, so a slow run may count two fewer than 189.",
+    "Added 28 December, CQ wakes on the live page (owner: \"needs to happen inside of CQ's design, almost like you just landed on the page and CQ's waking up\"): introwake 96, a new gate, 20 red on 3135627f0. introfilm 176 to 186: every check of the three second film now asks the same of the wake; the landing may be joined too, so a slow run may count two fewer than 189.",
     "Added 25 December, the alpha must fixes, real Chromium, each red on 2198ae458: keepsplace (the picks for a release and a Quick release survive a reload), relends (Escape asks, the rest can be skipped, one count of lines, what moved first), openpages (a first story and saboteurs on Imprints, a challenge opens or says why not, the Summary in whole sentences) and plainpages (the quiz result and the public pages: no builder notes, one health sentence, true counts, nothing overlapping on a phone). Read off green runs.",
     "27 December, the 59 statement quiz archived (archive/quiz-59/) on the owner's word. funnel 338 to 294: its walk of the old quiz (59 statements, the result page, the saved old session) is now a walk of the spoken quiz, which has fewer screens to measure. cqunified 296 to 283: section 5 read the old quiz's own CQ screens, which no longer ship. avthen 54 to 52: the two checks of the old results line introducing SeaQ; tests/quizv3.js holds the new opening line. quizsigns retired: it read the old result page's Moon and Rising tile, which no longer exists."
   ],
@@ -516,7 +516,7 @@
     "funnel-package": 44,
     "boot": 33,
     "introfilm": 186,
-    "introwake": 94,
+    "introwake": 96,
     "trunksmoke": 45,
     "snowonly": 35,
     "darktwin": 156,

@@ -45,6 +45,25 @@
      the Day One tutorial's and the welcome borrowed it; the owner ruled that
      sequence removed, so the host is the welcome's own. -->
 <div id="paidwelcome" class="ob" style="display:none"></div>
+<!-- HAS THIS DEVICE BEEN HERE BEFORE, asked ahead of the sheet. A first
+     visit gets the film on its dark sheet. Anybody else, and a store that
+     cannot remember, gets the page's own white and CQ asleep in its place
+     (ui/introwake.js), so a return never flashes dark. The mark is written
+     there: when they left, the page's colour and where the dial stood.
+     HERE AND NOT IN THE HEAD: a store asked for in a document's first instant
+     can be left unconnected by Chromium, silently, and everything the person
+     then saves is lost (tests/seed.js has the cause). -->
+<script>
+(function(){
+ var seen=true, m={}, r=document.documentElement;
+ try{ localStorage.setItem('source.intro.probe','1'); localStorage.removeItem('source.intro.probe');
+  var v=localStorage.getItem('source.intro.seen'); seen=v!==null; m=JSON.parse(v)||{}; }catch(e){}
+ window.__introMark=m;
+ if(seen){ r.setAttribute('data-intro','wake');
+  if(m.door)r.style.setProperty('--wake-bg','#FDFDFD');
+  else if(/^rgb\([\d, ]+\)$/.test(m.bg||''))r.style.setProperty('--wake-bg',m.bg); }
+})();
+</script>
 <!-- ============================================================
      THE INTRO SHEET, 22 December, intro M. This element and the script under
      it are the whole of the first paint: a near black field and one point of
@@ -94,7 +113,7 @@
  try{
   var el=document.getElementById('boot'), eatUntil=0;
   /* returning, or a store that cannot remember: no film, so nobody is ever
-     held in it by a browser that forgets. The head has already asked */
+     held in it by a browser that forgets. The script above has already asked */
   var seen=document.documentElement.getAttribute('data-intro')==='wake';
   el.setAttribute('data-mode',seen?'wake':'film');
   if(seen){ el.style.animation='none'; asleep(window.__introMark||{});

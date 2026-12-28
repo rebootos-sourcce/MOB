@@ -46,6 +46,12 @@ async function open(browser,o){
   /* what CQ was, every frame from the first: how open the light was, and the sheet */
   window.__log=[]; const f=()=>{ if(window.SrcFace&&document.getElementById('boot')===null&&window.ATU_INTRO){ const s=SrcFace.state(); window.__log.push(s.wake?+s.wake.r.toFixed(3):-1); } requestAnimationFrame(f); }; requestAnimationFrame(f);
  });
+ /* a browser that refuses sound before a press. The launch flag alone does not
+    hold: every evaluate from here counts as a gesture to the page */
+ if(!o.loud)await p.addInitScript(()=>{ const A=window.AudioContext, re=A.prototype.resume; let pressed=false;
+  ['mousedown','pointerup','keydown'].forEach(t=>addEventListener(t,e=>{ if(e.isTrusted)pressed=true; },true));
+  A.prototype.resume=function(){ return pressed?re.call(this):new Promise(()=>{}); };
+  window.AudioContext=class extends A{ constructor(...a){ super(...a); if(!pressed)this.suspend(); } }; });
  if(o.init!==null)await p.addInitScript(o.init||seen(o.ago));
  if(o.more)await p.addInitScript(o.more);
  await p.goto(o.url||DEV,{waitUntil:o.wait||'load',timeout:90000});
@@ -93,6 +99,9 @@ const pin=(p,t,o)=>p.evaluate(([t,o])=>{ window.__at=t; SrcFace.intro(()=>window
     /* the live face, from the first frame without the sheet: asleep, then opening, then itself */
     const log=await p.evaluate(()=>window.__log), a=log.findIndex(r=>r>0), z=log.indexOf(-1);
     ok(log[0]===0&&a>0&&log.slice(0,a).every(r=>r===0)&&z>a&&log.slice(z).every(r=>r===-1),'the live face is asleep on its first frame, never awake before it, and stays awake after: '+a+' asleep, '+(z-a)+' opening');
+    /* a store asked for in the document's first instant can be lost in silence, tests/seed.js */
+    const S0=src.toString('utf8'), ask=S0.indexOf('localStorage'), body=S0.search(/<body[\s>]/);
+    ok(body>0&&ask>body,'nothing asks for the store ahead of the body');
     ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
     await cx.close();});
 
@@ -186,26 +195,27 @@ const pin=(p,t,o)=>p.evaluate(([t,o])=>{ window.__at=t; SrcFace.intro(()=>window
     const a=await p.evaluate(()=>({k:WAKE.kind,t:WAKE.t,why:WAKE.why,m:Math.max(...window.__log)}));
     ok(a.k===kind&&a.why==='end'&&a.t>=lo&&a.t<=hi,kind+': '+JSON.stringify(a)); await cx.close(); }
    /* the mark: a visit leaves its time and its dial, and the next reads it */
-   const {cx,p}=await open(browser,{ago:9*HOUR,vp:{width:1920,height:1080}});
+   /* served, not opened as a file: a file's store can be lost across a reload, tests/persist.js */
+   const {cx,p}=await open(browser,{ago:9*HOUR,vp:{width:1920,height:1080},url:SLOW});
    await until(p,()=>window.WAKE&&WAKE.state==='done',20000); await p.reload({waitUntil:'load'});
    await until(p,()=>window.WAKE&&WAKE.state!=='off');
    const m=await p.evaluate(()=>({m:window.__introMark,k:WAKE.kind}));
    ok(m.k==='breath'&&m.m.w===1920&&Math.abs(m.m.r-256.9)<1&&/^rgb/.test(m.m.bg),'a refresh is one breath, and the mark holds the page: '+JSON.stringify(m)); await cx.close();});
 
   await block('the score: whole, quiet, and only on a note',async()=>{
-   let {cx,p,errs}=await open(loud,{vp:{width:480,height:700}});
+   let {cx,p,errs}=await open(loud,{loud:true,vp:{width:480,height:700}});
    await until(p,()=>window.WAKE&&WAKE.state==='done',20000);
    let a=await p.evaluate(()=>{let n=window.__score,hops=[];while(n&&hops.length<6){if(n.gain)hops.push(+n.gain.value.toFixed(3));n=window.__wires.get(n);}return {s:window.__starts,hops,j:WAKE.joined};});
    ok(a.s.length===1&&a.s[0].off>=12.05&&a.s[0].off<=12.462&&a.j.fade>=.2&&a.s[0].off+a.j.fade<12.75,'up from nothing before the first note: '+JSON.stringify(a.s)+' over '+a.j.fade.toFixed(2)+'s');
    ok(a.hops.includes(.18),'at .18, through the app\'s own stage: '+a.hops.join(' > '));
    ok(errs.length===0,'no page error'); await cx.close();
-   ({cx,p}=await open(loud,{vp:{width:480,height:700},ago:60e3})); await until(p,()=>WAKE.state==='done');
+   ({cx,p}=await open(loud,{loud:true,vp:{width:480,height:700},ago:60e3})); await until(p,()=>WAKE.state==='done');
    ok(await p.evaluate(()=>window.__starts.length)===0,'a refresh is silent'); await cx.close();
-   ({cx,p}=await open(loud,{vp:{width:480,height:700},ago:2*HOUR})); await until(p,()=>WAKE.state==='done');
+   ({cx,p}=await open(loud,{loud:true,vp:{width:480,height:700},ago:2*HOUR})); await until(p,()=>WAKE.state==='done');
    a=await p.evaluate(()=>window.__starts); ok(a.length===1&&Math.abs(a[0].off-13.867)<.002,'away a while: it enters on the fourth note: '+JSON.stringify(a)); await cx.close();
-   ({cx,p}=await open(loud,{vp:{width:480,height:700},more:'window.__mute=1;'})); await until(p,()=>WAKE.sound); await p.evaluate(()=>{SFX_SESSION=false;});
+   ({cx,p}=await open(loud,{loud:true,vp:{width:480,height:700},more:'window.__mute=1;'})); await until(p,()=>WAKE.sound); await p.evaluate(()=>{SFX_SESSION=false;});
    ok(await until(p,()=>!WAKE.sound,600)&&await p.evaluate(()=>WAKE.state==='run'),'turned off mid wake it stops and CQ goes on waking'); await cx.close();
-   ({cx,p}=await open(loud,{vp:{width:480,height:700},more:'addEventListener("DOMContentLoaded",()=>{SFX_SESSION=false;});'})); await until(p,()=>WAKE.state==='done');
+   ({cx,p}=await open(loud,{loud:true,vp:{width:480,height:700},more:'addEventListener("DOMContentLoaded",()=>{SFX_SESSION=false;});'})); await until(p,()=>WAKE.state==='done');
    ok(await p.evaluate(()=>window.__starts.length)===0,'and off is off'); await cx.close();
    /* refused, then a press */
    ({cx,p}=await open(browser,{vp:{width:480,height:700}})); await until(p,()=>WAKE.state==='run'&&WAKE.t>.75); await p.mouse.click(240,690);
