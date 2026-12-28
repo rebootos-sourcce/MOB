@@ -275,7 +275,7 @@ function hubAskPage(t,raw){
 var HUB_DIALS='balance|radiance|vitality|awareness|will|energy|flow|orientation|compass';
 var HUB_DIALW=new RegExp('^(?:a |an |the )?(?:'+HUB_DIALS+')$');
 var HUB_DIAL=[
- new RegExp('^(?:how is|how are|what is|what about|tell me|tell me about|show me|read me|what does|check) my (?:current )?('+HUB_DIALS+')(?: (?:score|reading|number))?(?: (?:say|saying|doing|looking|at|today|now|right now|so far|please))*$'),
+ new RegExp('^(?:how is|how are|what is|what about|tell me|tell me about|read me|what does|check) my (?:current )?('+HUB_DIALS+')(?: (?:score|reading|number))?(?: (?:say|saying|doing|looking|at|today|now|right now|so far|please))*$'),
  /^how am i (balanc)ed(?: (?:today|now|right now))?$/];
 function hubAskDial(t){var m=hubFirst(HUB_DIAL,t); return m&&{arg:m[1]==='balanc'?'balance':m[1]};}
 /* A SEAT'S TONE, "what is the harmonic register of my heart chakra", and play it */
@@ -370,7 +370,7 @@ cqPlug({id:'record',asks:[
  {name:'today',kind:'read',words:HUB_TODAY},
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
 cqPlug({id:'record',asks:[
- {name:'dial',kind:'read',net:function(){return [{name:'my-balance',arg:'balance'}];},words:hubAskDial},
+ {name:'dial',kind:'read',words:hubAskDial},
  /* reached only by the yes to "would you like to talk about it" */
  {name:'dialmean',kind:'read',words:function(){return null;}},
  {name:'seattone',kind:'read',words:hubAskTone},
