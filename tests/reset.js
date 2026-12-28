@@ -235,6 +235,19 @@ require('./net.js').guardBrowser(browser);
     ok(v.msg === 'An account already uses that email. Log in instead.', t + 'and says so there, ' + J(v.msg));
     await press('Create account'); v = await view();
     ok(making(v) && !v.msg && !v.status && !v.mark, t + 'and that line does not follow back, ' + J(v));
+    /* ENTER SENDS THE VIEW IT IS PRESSED ON, 28 December: the log in view had two fields and no submit button */
+    for (const [make, route] of [[false, 'signin'], [true, 'signup']]) {
+      await pg.evaluate(() => loginOpen()); if (make) await press('Create account');
+      for (const f of ['#loginmail', '#loginpass']) {
+        await pg.fill('#loginmail', 'taken@example.invalid'); await pg.fill('#loginpass', 'long-enough-1');
+        if (make) await pg.evaluate(() => { if (!loginMaking()) document.getElementById('loginb-new').click(); });
+        const n0 = seen.filter(s => s.u === '/v1/auth/' + route).length, all = sent();
+        await pg.press(f, 'Enter'); await pg.waitForTimeout(500);
+        ok(seen.filter(s => s.u === '/v1/auth/' + route).length === n0 + 1 && sent() === all + 1,
+          t + 'Enter in ' + f + ' on the ' + (make ? 'create' : 'log in') + ' view sends one ' + route + ', sent ' + (sent() - all));
+      }
+    }
+    await pg.evaluate(() => loginOpen()); await pg.fill('#loginmail', 'taken@example.invalid');
     mailOff = true;
     await press('Log in'); await pg.click('#loginforgot');
     const words = await pg.evaluate(() => document.querySelector('#login .ob-card').innerText);

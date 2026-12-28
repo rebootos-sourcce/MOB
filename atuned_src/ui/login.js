@@ -175,10 +175,10 @@ function loginCard(mail){
      (loginSubmit), and changed later in Settings, Privacy. */
   /* and only somebody who has entries is asked about them, 27 December: a brand new person was */
   +(landed&&srcPastEntries().length?'<label class="ob-dim"><input id="loginpast" type="checkbox"'+(SRC_TALK_MODEL_ENABLED?' checked':'')+'> Use my past entries to connect patterns</label>':'')
-  /* ENTER MAKES THE ACCOUNT, 26 December. A form of two fields with no submit
-     button is never submitted by Enter, so a person who typed a password and
-     pressed it got nothing at all. */
-  +(landed?'<button type="submit" hidden></button>':'')
+  /* ENTER SENDS IT, on both views. A form of two fields with no submit button
+     is never submitted by Enter, so a person who typed a password and pressed
+     it got nothing at all. */
+  +'<button type="submit" hidden></button>'
   +'</form>'
   +'<p class="login-msg" id="loginmsg"></p>'
   +'<div class="ob-acts">'+(landed
@@ -237,8 +237,7 @@ function loginResetCard(mail){
 
    Save is the form's own submit button, with the message line and the
    actions inside the form, so Enter in either field saves. A form with two
-   fields and no submit button is never submitted by Enter, which is why the
-   Log in card's own onsubmit does not run; that card is left as it is.
+   fields and no submit button is never submitted by Enter.
 
    The floor is said before it can be broken, off the one constant the check
    reads, so the sentence and the refusal cannot disagree. */
