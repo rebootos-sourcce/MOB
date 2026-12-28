@@ -151,7 +151,7 @@ var REL_GX_MS=220;
    the clock and the sentence move together, as the paragraph above says they
    must. onboard.js reads the length off REL_SETTLE_S and follows on its own.
    It can be turned off (relRestOn, below), and its end is heard once. */
-var REL_REST='Now rest for five minutes. Stay with what your body is doing.';
+var REL_REST='Now rest for 2 to 5 minutes. Stay with what your body is doing.';
 var COOLING=[REL_REST];
 var REL_SETTLE_S=300;
 /* THE REST HAS A FLOOR, 13 December, his "2 to 5 minute cooldown". The

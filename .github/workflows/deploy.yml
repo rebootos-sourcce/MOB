@@ -758,6 +758,8 @@ jobs:
           - { gate: unlock, timeout: 20, command: node tests/unlock.js }
           # CQ carries the first turn, 25 December: each step offered once and opened on a yes, one question at a time, a no costs nothing, and the close stops
           - { gate: hubfirst, timeout: 20, command: node tests/hubfirst.js }
+          # a release heard, 28 December: explained once, asked for the story, a new person never told nothing is open, the close and another one
+          - { gate: releasetalk, timeout: 20, command: node tests/releasetalk.js }
           # the quiz joins a new account by whichever door it is made, 25 December: once, never over a record with work on it, and a damaged one says so and is kept
           - { gate: quizjoin, timeout: 20, command: node tests/quizjoin.js }
           # the answer to What changed, 25 December: lighter, better, the same, worse, I don't know, in their own words, with no score said back and no move claimed
@@ -769,6 +771,8 @@ jobs:
           # a start that reads the store as empty, 27 December: the record comes back and no blank is written over it
           - { gate: emptystart, timeout: 10, command: node tests/emptystart.js }
           - { gate: hubdials, timeout: 20, command: node tests/hubdials.js }
+          # panel faces say a word and five dots, 28 December (tests/dots.js)
+          - { gate: dots, timeout: 20, command: node tests/dots.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # CQ's daily summary, 25 December: the Summary page's own words a view at a time, only when asked (tests/hubday.js)
           - { gate: hubday, timeout: 20, command: node tests/hubday.js }

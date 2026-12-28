@@ -1,5 +1,6 @@
 {
   "about": [
+    "New 28 December: dots 20, tests/dots.js, the Field, Body and chain panels say a word and five dots with the percent on hover (owner). Red on the build before. Read off a green local run.",
     "New 28 December: cqillness 4764, tests/cqillness.js: SeaQ's own lines name no illness on any kind, Insight page, spoken answer or surgery layer (owner). Red on the build before. Read off a green local run.",
     "Raised 28 December: reset 62 to 70, Enter sends the log in view and the create view. 4 of the new checks red on the build before. Read off a green local run.",
     "Raised 28 December: reset 39 to 62, Log in and Create account turn to each other's view and send nothing, and no refusal or reset mail promise carries (owner). Red on the build before. Read off a green local run.",
@@ -663,6 +664,7 @@
     "personbrief": 98,
     "cqexam": 204,
     "hubdials": 109,
+    "dots": 20,
     "hubreads": 56,
     "hubday": 28,
     "hubtalk": 20,
@@ -678,6 +680,7 @@
     "funnelfit": 42,
     "phonespace": 159,
     "hubfirst": 45,
+    "releasetalk": 22,
     "quizjoin": 84,
     "relfelt": 124,
     "avthen": 52,

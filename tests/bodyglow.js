@@ -64,31 +64,32 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await pg.evaluate(SHOWN);
   await pg.evaluate(w=>{loadP(PEOPLE.findIndex(x=>new RegExp(w).test(x.nm)));setTab(TAB.ENERGY);},who);
   await pg.waitForTimeout(1800); await pg.mouse.move(2,2); await pg.waitForTimeout(300);
-  await bt('BT2: '+tag+'seven seat pills stand on the divider, none on another, each with its real percent as seatRows() holds it',async()=>{
+  await bt('BT2: '+tag+'seven seat pills stand on the divider, none on another, no number on a face and the real percent from seatRows() on each tip',async()=>{
    const q=await pg.evaluate(()=>{const w=document.querySelector('#emap .pm-well').getBoundingClientRect(), R=seatRows();
     return [...document.querySelectorAll('#bmseatp [data-bmseatp]')].map(e=>{const k=e.getAttribute('data-bmseatp'),b=e.querySelector('.bm-spb').getBoundingClientRect(),v=e.querySelector('.bm-spv'),
       s=R.find(x=>x.seat===PMBANDS.find(x=>x.k===k).b);
-     return {k,dx:Math.round((b.x+b.width/2)-(w.x+w.width/2)),t:b.top,bt:b.bottom,got:v?v.textContent:null,want:s.weight>0?Math.round(s.weight*100)+'%':null};}).sort((a,b)=>a.t-b.t);});
-   return {ok:q.length===7&&q.every(r=>Math.abs(r.dx)<=1&&r.got===r.want&&r.want!==null)&&q.every((r,i)=>!i||r.t>=q[i-1].bt-.5),got:q.map(r=>[r.k,r.dx,r.got,r.want])};});
-  await bt('BT2: '+tag+'a seat that holds nothing prints no percent',async()=>{
+     const btn=e.querySelector('.bm-spb'), said=(btn.getAttribute('data-tip').match(/(\d+)% full/)||[])[1];
+     return {k,dx:Math.round((b.x+b.width/2)-(w.x+w.width/2)),t:b.top,bt:b.bottom,face:btn.textContent,got:said?said+'%':null,want:Math.round(s.weight*100)+'%'};}).sort((a,b)=>a.t-b.t);});
+   return {ok:q.length===7&&q.every(r=>Math.abs(r.dx)<=1&&r.got===r.want&&!/[0-9%]/.test(r.face))&&q.every((r,i)=>!i||r.t>=q[i-1].bt-.5),got:q.map(r=>[r.k,r.dx,r.got,r.want])};});
+  await bt('BT2: '+tag+'a seat that holds nothing reads flowing with no dot filled',async()=>{
    const q=await pg.evaluate(()=>{const s=BM.r.seats.find(x=>x.seat===PMBANDS.find(b=>b.k==='heart').b), was=s.weight;
-    const read=()=>{const e=document.querySelector('#bmseatp [data-bmseatp="heart"]');return {pct:!!e.querySelector('.bm-spv'),said:/percent full/.test(e.querySelector('.bm-spb').getAttribute('aria-label'))};};
-    const a=read(); s.weight=0; BM.seatHtml=null; bmSeatPills(BM.r); const b=read(); s.weight=was; BM.seatHtml=null; bmSeatPills(BM.r); BM.dirty=true; return {a,b};});
+    const read=()=>{const e=document.querySelector('#bmseatp [data-bmseatp="heart"]');return {w:e.querySelector('.stw-w').textContent,on:e.querySelectorAll('.std i.on').length,all:e.querySelectorAll('.std i').length};};
+    s.weight=0; BM.seatHtml=null; bmSeatPills(BM.r); const b=read(); s.weight=was; BM.seatHtml=null; bmSeatPills(BM.r); BM.dirty=true; return {b};});
    await pg.waitForTimeout(300);
-   return {ok:q.a.pct&&q.a.said&&!q.b.pct&&!q.b.said,got:q};});
-  await bt('BT10: '+tag+'disc, name and percent on one line in each pill, the percent inside it and within 1 px of its middle, the state mark inside it too',async()=>{
+   return {ok:q.b.w==='flowing'&&q.b.on===0&&q.b.all===5,got:q};});
+  await bt('BT10: '+tag+'name and dots on one line with the word under them, all inside the pill, the state mark inside it too',async()=>{
    const q=await pg.evaluate(()=>{const marks=[], was=window.bmStateMark;
     window.bmStateMark=function(g,x,y,p,px,c,rad){if(bmGlowKey(p)!=='open')marks.push({x,y,r:(rad||bmMarkRad())+1.7});return was.apply(this,arguments);};
     BM.dirty=true; bmDraw(.016); window.bmStateMark=was;
     const cv=BM.cv.getBoundingClientRect(), pills=[...document.querySelectorAll('#bmseatp .bm-spb')].map(b=>{const r=b.getBoundingClientRect(),
-      v=b.querySelector('.bm-spv').getBoundingClientRect(), n=b.querySelector('.bm-spn').getBoundingClientRect(), k=b.parentNode.getAttribute('data-bmseatp'), d=BM.pills[k];
+      v=b.querySelector('.std').getBoundingClientRect(), t=b.querySelector('.stw-w').getBoundingClientRect(), n=b.querySelector('.bm-spn').getBoundingClientRect(), k=b.parentNode.getAttribute('data-bmseatp'), d=BM.pills[k];
      const cy=a=>a.top+a.height/2;
-     return {k,in:Math.min(v.left-r.left,r.right-v.right,v.top-r.top,r.bottom-v.bottom),pad:+(r.right-v.right).toFixed(1),dv:+(cy(v)-cy(r)).toFixed(1),dn:+(cy(n)-cy(r)).toFixed(1),
+     return {k,in:Math.min(v.left-r.left,r.right-v.right,v.top-r.top,r.bottom-v.bottom,t.left-r.left,r.right-t.right,r.bottom-t.bottom,n.top-r.top),line:+(cy(v)-cy(n)).toFixed(1),under:+(t.top-n.bottom).toFixed(1),
       gap:+(v.left-n.right).toFixed(1),disc:+(n.left-(d.x+cv.left+20+13)).toFixed(1),dd:+(d.y+d.h/2+cv.top-cy(r)).toFixed(1),nameX:n.left-cv.left,pill:d};});
     const closed=flSeats().filter(s=>bmGlowKey(s.pass)!=='open').length;
     const stray=marks.filter(m=>!pills.some(q=>m.x-m.r>=q.pill.x&&m.x+m.r<=q.nameX&&m.y-m.r>=q.pill.y&&m.y+m.r<=q.pill.y+q.pill.h)).length;
-    return {pills:pills.map(q=>({k:q.k,in:q.in,pad:q.pad,dv:q.dv,dn:q.dn,gap:q.gap,disc:q.disc,dd:q.dd})),marks:marks.length,closed,stray};});
-   return {ok:q.pills.length===7&&q.pills.every(p=>p.in>=4&&Math.abs(p.pad-7)<=1&&Math.abs(p.dv)<=1&&Math.abs(p.dn)<=1&&Math.abs(p.dd)<=1&&p.gap>=4&&p.disc>=1)
+    return {pills:pills.map(q=>({k:q.k,in:q.in,line:q.line,under:q.under,gap:q.gap,disc:q.disc,dd:q.dd})),marks:marks.length,closed,stray};});
+   return {ok:q.pills.length===7&&q.pills.every(p=>p.in>=4&&Math.abs(p.line)<=1.5&&p.under>=-1&&Math.abs(p.dd)<=1&&p.gap>=4&&p.disc>=1)
      &&q.marks===q.closed&&q.stray===0&&(who!=='Tomas'||q.marks>0),got:q};});
   if(W!==1920||who!=='Sofia'){ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));await ctx.close();continue;}
   await bt('BT1: '+tag+'Front and Back stand side by side',async()=>{const f=await pg.evaluate(()=>__figs()), c=f.map(x=>(x.l+x.r)/2);
@@ -219,7 +220,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      for(let a=0;a<6.3;a+=.1){const p=bmS2W(x+18*Math.cos(a),y+18*Math.sin(a),0); if(bmIn(BMG,v,p[0]-bmVX(v),p[1]))on++;}
      return {x:Math.round(x),t:r.top,b:r.bottom,right:w.width-x,on};}).sort((a,b)=>a.t-b.t);});
    ok(q.length===7&&q.every(r=>r.x===q[0].x&&r.right>=22&&r.right<=30&&!r.on)&&q.every((r,i)=>!i||r.t>=q[i-1].b-.5),'BG2: '+tag+'the seven stand in one column beside the figure, clear of it and of each other, '+JSON.stringify(q.map(r=>[r.x,Math.round(r.t),r.on])));}
-  ok(s.length===7&&s.every(k=>k.t===k.name+', '+k.want),'BG3: '+tag+'each seat says the step of its own pass, '+JSON.stringify(s.map(k=>[k.t,k.want])));
+  ok(s.length===7&&s.every(k=>k.t.indexOf(k.name+', ')===0&&k.tip.indexOf('Flow here reads '+k.want+'.')>=0),'BG3: '+tag+'each seat says the step of its own pass, '+JSON.stringify(s.map(k=>[k.t,k.want])));
   await pg.evaluate(PROBE);
   /* the addresses come off so the light measured is the seat's own */
   await pg.evaluate(()=>{BM.ov.on.addr=0;BM.dirty=true;});

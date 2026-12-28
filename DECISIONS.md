@@ -10,6 +10,17 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Panels say a word and five dots (28 December)
+
+His approval, typed: "Yep."
+
+- On the Field's rows, the Body's seat pills and the Insight chain, a load reads as its word and five ring dots, with no number on the face: flowing none, impaired 2, moderately impaired 3, heavily impaired 4, blocked 5. Same table as SeaQ, `NODESTATE_PROPOSED` in `engine/data/canon.js`. One dot is left unused.
+- The exact percent is on hover, tap and focus, and in the drill. An arrow shows which way the figure last moved since the page opened; down is lighter.
+- Balance and orientation are words only ("Leaning feminine", "Leaning positive", "Even"), one row each.
+- A good thing or a share is never impaired: coherence, vitality, awareness, will, radiance, flow and the six action shares read low, some, medium, high, full, one dot each. Team's pick.
+- A practitioner's view of a client keeps the figure.
+- Still percents: the Field's middle reading and the accuracy circle, drills, Summary, Analytics, Imprints and the release.
+
 ## The avatar setup leads into a starting ritual (28 December)
 
 His words, typed: "the avatar builder, when that gets set up, should already tease out the starting rituals."

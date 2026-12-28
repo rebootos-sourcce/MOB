@@ -220,6 +220,8 @@ function hubQuick(hint,audio,n,pick,asked){
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
  if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can\'t read it aloud. Nothing has changed.';
+ /* the first press says what it is and asks for the story, and so does a record with nothing on it (ui/hubrelease.js) */
+ var hello=!hint&&!pick?hrOpening(audio,n):''; if(hello)return hello;
  /* A RELEASE ASKED FOR IN THE MIDDLE OF A TALK IS ABOUT THAT TALK, 24 December.
     It took the heaviest on the record and said "You named nothing" to a person
     who had just typed their story */
@@ -236,7 +238,7 @@ function hubQuick(hint,audio,n,pick,asked){
  var b=meterBudget(CURP);
  if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
  var ids=pick||qpgIds(text);
- if(!ids.length)return Object.keys(relDayRead()).length?'Everything on your record was released today. Nothing has started.':'Nothing on your record is open to release yet.';
+ if(!ids.length)return Object.keys(relDayRead()).length?'Everything on your record was released today. Nothing has started.':hrAsk({audio:!!audio,n:n});
  if(unsaid)text=hubFeels(ids)||text;
  var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,unsaid:unsaid,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
  /* a hint that found no story is a feeling and is said as one, and so is what
@@ -256,7 +258,7 @@ function hubStage(a,n,who){
  if(!q||q.going)return 'That did not open. Nothing has changed.';
  HUB.armed={at:Date.now(),key:(q.ids||[]).join(','),kind:a.audio?'audio':'qr',hint:a.hint,pid:a.pid,ids:a.ids,text:a.text,unsaid:a.unsaid,nm:a.nm,audio:a.audio,story:a.story,thr:a.thr};
  var line=(who||'That\'s '+(a.nm||hubFeels(q.ids)))+', up to '+n+' lines.'+(a.story&&a.story.open?' I\'ll keep your story first.':'');
- return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. Start?':line+' Start?';}
+ return a.audio?'I\'ll read, you repeat. '+line+' Your own words stay on the screen. '+HUB_REL_PLACE+' Start?':line+' '+HUB_REL_PLACE+' Start?';}
 /* WHAT A RELEASE CAME FROM, 24 December (CQ design D5): the open talk, or the
    saved entry its words were found in, and the open thread it is on. Nothing
    when the words are neither, so a receipt never points at a story by guess. */
@@ -290,7 +292,7 @@ function hubRunEnd(o){
  var rc=rcptOf(run.pid,false).filter(function(r){return r.id===run.id;})[0];
  HUB.did=!!(saved&&rc);
  if(!saved){HUB.run=null; return hubSay(o.reach>0?'That didn\'t save. Nothing was charged.':'You ended early. No line was reached, so nothing was saved.');}
- var line=o.ph==='complete'?'Congratulations. You finished your release.':'You ended early. You released '+o.reach+' '+(o.reach===1?'line':'lines')+'.';
+ var line=o.ph==='complete'?HUB_REL_DONE:'You ended early. You released '+o.reach+' '+(o.reach===1?'line':'lines')+'.';
  var job=rc?'I ran a quick release of '+hubRcptNm(rc)+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
@@ -301,7 +303,7 @@ function hubRunEnd(o){
   /* and what was only heard about it is let go with it, so an answer to something else cannot open it */
   if(SRC_THR.held&&SRC_THR.held.item.id===run.thr.id)SRC_THR.held=null;
   srcThrUnwait(function(x){return x.id===run.thr.id;});}
- if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+REL_REST,undefined,job);
+ if(o.rest&&RUN.open&&RUN.id===run.id)return hubSay(line+' '+HUB_REL_SIT,undefined,job);
  hubSay(line,undefined,job); return hubRestDone();}
 /* the rest is over, skipped, or the card was left: one question, once */
 function hubRestDone(){
@@ -329,7 +331,9 @@ function hubHeardChanged(v,a){
  var other=hubIntent(v,{running:true});
  if((other&&other.intent!=='changed')||hubNorm(v).split(' ').length>HUB_MAX_WORDS)return false;
  /* in the first turn the answer carries what comes next (ui/hubfirst.js) */
- hubSay(hubWhatChanged(v,a)+fhAfter()); hubCardPaint(); return true;}
+ /* with no first turn step to carry, the close: another one, or a good day */
+ var said=hubWhatChanged(v,a), after=fhAfter();
+ hubSay(said+(after||(said==='Okay. Go easy.'?'':hrOffer()))); hubCardPaint(); return true;}
 function hubBegin(a){
  if(showOnly())return 'This is a worked example, so nothing runs.';
  var q=typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady;
@@ -342,6 +346,8 @@ function hubBegin(a){
 function hubStarted(a){
  var st=a&&a.story, kept=false;
  if(st&&st.open){
+  /* a story told to the release question goes on the page now, with the yes (ui/hubrelease.js) */
+  if(st.words){if(!j3AddLine(st.words))return 'Your story didn\'t save, so nothing has started.'; st.words='';}
   var r=stCommit(); if(!(r&&r.ok&&r.saved))return 'Your story didn\'t save, so nothing has started. Your words are still here.';
   a.story=st={t:r.t}; kept=true;}
  if(!relNavClick('relqrgo'))return (kept?'Your story is saved. ':'')+'Begin is not ready. Nothing has started.';
@@ -707,7 +713,7 @@ function hubRunning(){return !!(typeof RUN!=='undefined'&&RUN.open);}
    and have been taken. Anything else spoken clears the question, the same
    rule hubTry keeps, and goes on to the release's own commands. */
 function hubRelHeard(text,conf){
- var armed=HUB.armed; if(!armed||(armed.kind!=='qr'&&armed.kind!=='audio'&&armed.kind!=='changed'))return false;
+ var armed=HUB.armed; if(!armed||(armed.kind!=='qr'&&armed.kind!=='audio'&&armed.kind!=='changed'&&armed.kind!=='again'))return false;
  HUB.armed=null;
  var floor=typeof RELHIT_VOICE_FLOOR==='number'?RELHIT_VOICE_FLOOR:0.8;
  if(typeof conf==='number'&&conf<floor)return false;
@@ -803,6 +809,8 @@ function hubTake(v){
  var dh=(!armed&&HUB.done&&Date.now()-HUB.done.at<3000)?hubIntent(v,{staged:true}):null;
  if(dh&&(dh.intent==='confirm'||dh.intent==='decline')&&!(HUB.set&&dh.intent!==HUB.done.intent)){   /* a setup asks its next question on the yes, so "yes" then "not now" is two answers */HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
+ /* the story question, or another one (ui/hubrelease.js) */
+ if(hrTake(v,armed)){hubCardPaint(); return true;}
  /* the answer to the first arrival's offer (ui/cqname.js) */
  if(armed&&armed.kind==='welcome'&&hubStaged(armed)&&cqWelcomeTake(v))return true;
  /* their name, asked once or said any time (ui/cqname.js) */
@@ -834,7 +842,7 @@ function hubTake(v){
   offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
   if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
- if(!it){if(hubPainTake(v,armed,live))return true;
+ if(!it){if(live&&kind0==='count'&&hrMore(v,armed)){hubCardPaint(); return true;}if(hubPainTake(v,armed,live))return true;
   var pair=hubPair(v); if(pair){hubSay(pair); hubCardPaint(); return true;}
   var co=lucAimed(v)?'':catchOffer(v); if(co)hubSay(co); hubCardPaint(); return !!co;}
  var line='', kind='reading';
@@ -858,7 +866,7 @@ function hubTake(v){
   else if(it.intent==='count')line=hubCount(it.arg,armed);
   else if(it.intent==='putback')line=cqJob('del').back(it.arg);
   else{
-   var r=cqRun(it); if(it.intent==='heaviest'&&r.facts)r=hubHeavyTurn(r.say);
+   HUB.two=!!it.then; var r=cqRun(it); HUB.two=false; if(it.intent==='heaviest'&&r.facts)r=hubHeavyTurn(r.say);
    line=hubAgainSay(it.intent,r.say); kind=r.kind||kind;
    /* two asks: the question is answered first, then the job */
    if(it.then)line=cqRun(it.then).say+' '+line;}

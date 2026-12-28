@@ -418,6 +418,8 @@ BROWSER = {
     'unlock': ('node tests/unlock.js', 20),
 # CQ carries the first turn on a yes, 25 December (tests/hubfirst.js).
     'hubfirst': ('node tests/hubfirst.js', 20),
+# a release heard, 28 December, owner ruling: explained once, asked for the story, closed, another (tests/releasetalk.js).
+    'releasetalk': ('node tests/releasetalk.js', 20),
     'quizjoin': ('node tests/quizjoin.js', 20),
     'relfelt': ('node tests/relfelt.js', 20),
 # then and now on the avatar, the two archetypes offered back, SeaQ met in the quiz, 25 December (tests/avthen.js).
@@ -428,6 +430,8 @@ BROWSER = {
     'emptystart': ('node tests/emptystart.js', 10),
 # SeaQ answers the dials, words, seat tones and sleepscapes, 28 December (tests/hubdials.js).
     'hubdials': ('node tests/hubdials.js', 20),
+    # Panel faces say a word and five dots, 28 December (tests/dots.js).
+    'dots': ('node tests/dots.js', 20),
     # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
 # CQ's daily summary is the Summary page's own words, spoken and never drawn, 25 December (tests/hubday.js).
