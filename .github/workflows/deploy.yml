@@ -735,6 +735,8 @@ jobs:
           - { gate: phonespace, timeout: 20, command: node tests/phonespace.js }
           # CQ asks what to call them, once, 26 December (tests/cqname.js)
           - { gate: cqname, timeout: 20, command: node tests/cqname.js }
+          # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js)
+          - { gate: cqwelcome, timeout: 20, command: node tests/cqwelcome.js }
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
           - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
           # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js)
