@@ -112,6 +112,9 @@ function hubSetDrafts(){
 function hubSetDraft(){
  var d=hubSetDrafts()[CURP.id], out={}; if(!d||typeof d!=='object')return out;
  if(hubSetRows().some(function(p){return p.k===d.k;}))out.k=d.k;
+ if(Array.isArray(d.steps)&&d.steps.length&&d.steps.length<4&&d.steps.every(function(k){return hubSetRows().some(function(p){return p.k===k;});}))out.steps=d.steps;
+ /* the mark of a ritual that came off the avatar's answers */
+ if(BANDS.indexOf(d.seat)>=0)out.seat=d.seat;
  if(d.on===null||(Array.isArray(d.on)&&d.on.length&&d.on.every(function(n){return [0,1,2,3,4,5,6].indexOf(n)>=0;})))out.on=d.on;
  if(d.at===''||ritAtOk(d.at))out.at=d.at;
  if(Math.floor(d.tm)===d.tm&&d.tm>=1&&d.tm<=240)out.tm=d.tm;
@@ -126,15 +129,16 @@ function hubSetRows(){return rit9Fit(ritRead());}
 function hubSetTop(){return ritRead().c.called;}
 function hubSetRit(lead){
  if(showOnly())return hubExample();
- var D=hubSetNow(), on=D.k!==undefined;
+ var D=hubSetNow(), on=D.k!==undefined||!!D.steps;
  return hubSetNext(D,on?'Let\'s pick up where we stopped.':lead||'');}
 /* the next thing the pop-up needs, or the whole of it with the question */
 function hubSetNext(D,lead){
  var q=function(step,line){return hubSetAsk({k:'ritual',step:step},(lead?lead+' ':'')+line);};
- if(!D.k){var c=hubSetTop(); return q('k','Do you want '+c.nm+', '+hubSetMin(c.min)+', or another?');}
+ if(!D.k&&!D.steps){var c=hubSetTop(); return q('k','Do you want '+c.nm+', '+hubSetMin(c.min)+', or another?');}
  if(D.on===undefined)return q('on','Which days, or every day?');
  if(D.at===undefined)return q('at',D.part?'What time in the '+D.part+'?':'What time, or any time?');
- var p=ritPr(D.k), say=p.nm+', '+hubSetSayDays(D.on)+(D.at?' at '+hubSetSayAt(D.at):'')+', '+hubSetMin(D.tm||p.min)+', '+RIT_REP_SAY[RIT9_REP];
+ var nm=D.steps?hubSetNames(D.steps):ritPr(D.k).nm, len=D.tm||(D.steps?ritMin(D.steps):ritPr(D.k).min);
+ var say=nm+', '+hubSetSayDays(D.on)+(D.at?' at '+hubSetSayAt(D.at):'')+', '+hubSetMin(len)+', '+RIT_REP_SAY[RIT9_REP];
  return hubSetArm({k:'ritual',step:'add'},(lead?lead+' ':'')+say+'. Add it?',say,true);}
 function hubSetMin(n){return n+(n===1?' minute':' minutes');}
 
@@ -151,7 +155,7 @@ function hubSetTake(v,armed){
  a=a&&a.kind==='set'?a:null; q=q&&q.pid===CURP.id?q:null;
  var x=a||q; if(!x||Date.now()-x.at>HUB_SET_MS)return false;
  /* asked for more, a stop or a no is the end of the list and not a setup left off */
- if(x.more&&!a&&(HUBS_STOP.test(t)||HUBS_NOMORE.test(t))){hubSay(hubSetDone()); return true;}
+ if(x.more&&!a&&(HUBS_STOP.test(t)||HUBS_NOMORE.test(t))){hubSay(hubSetDone(x)); return true;}
  /* a thread reads its own no and not now: on an offer they rest that thread (ui/hubthread.js) */
  if(HUBS_STOP.test(t)&&(x.k!=='thread'||a)){hubSetHold(a); hubSay(HUB_SET_LATER); return true;}
  if(a&&HUB_YES.test(t)){
@@ -166,6 +170,10 @@ function hubSetTake(v,armed){
   if(a){a.at=Date.now(); HUB.armed=a;}else HUB.set=Object.assign(q,{at:Date.now()});
   hubSay(heard); return true;}
  if(hubIntent(v,{running:hubRunning()})||(x.k!=='ritual'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t))){hubSetHold(a); return false;}
+ /* the two offers after the avatar take a yes, a no or a repeat, and anything else is talk */
+ if(a&&(a.k==='point'||a.k==='rstart')){
+  if(!HUBS_AGAIN.test(t))return false;
+  a.at=Date.now(); HUB.armed=a; hubSay(a.line); return true;}
  var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.more||x.step==='pick'||x.step==='stay')&&HUB_YES.test(t))?hubSetAsk(x,x.line)
   :x.k==='avatar'?hubSetWho(v,t,x):x.k==='thread'?(a?'':hubThrHear(v,t,x)):hubSetPlan(v,t,x);
  if(!line)return false;
@@ -195,7 +203,7 @@ function hubSetWho(v,t,x){
   if(HUB_YES.test(t)||HUBS_READY.test(t))return hubSetAsk({k:'avatar',step:x.todo[0],todo:x.todo},HUB_SET_Q[x.todo[0]]);
   return '';}
  if(x.more){
-  if(HUBS_NOMORE.test(t))return hubSetDone();
+  if(HUBS_NOMORE.test(t))return hubSetDone(x);
   if(HUB_YES.test(t))return hubSetAsk(x,'What is it?');
   cap-=String((CURP.avatar||{}).shedDescription||'').length+2;
   if(text.length>cap)return hubSetAsk(x,'That would pass '+AV_CAP.shedDescription+' characters in all. Say it shorter, or say that\'s all.');}
@@ -206,10 +214,58 @@ function hubSetWho(v,t,x){
 function hubSetOn(x,lead){
  var todo=x.todo.slice(1);
  return todo.length?hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:x.edit},lead+' '+HUB_SET_Q[todo[0]])
-  :lead+' '+hubSetDone();}
+  :lead+' '+hubSetDone(x);}
 /* one half may still be open when the person asked to change only the other */
-function hubSetDone(){
- return hubSetLeft().length?'Your avatar is under Play, then Avatar.':HUB_AV_DONE+fhArch();}   /* the two offered back, ui/hubfirst.js */
+function hubSetDone(x){
+ if(hubSetLeft().length)return 'Your avatar is under Play, then Avatar.';
+ /* a first setup goes on to the point and a ritual; a change to one half does not */
+ var next=x&&!x.edit?hubSetPoint()||hubSetRitOffer(HUB_AV_DONE):'';
+ return next||HUB_AV_DONE+fhArch();}   /* the two offered back, ui/hubfirst.js */
+/* ---------------- from the answers to a ritual, 28 December ----------------
+   "the avatar builder, when that gets set up, should already tease out the starting rituals". The two answers are
+   put on a point of the avatar by the page's own writer (avSeatAdd), on a yes. Then a small ritual is offered, two
+   practices from the library picked off their stories where there are any, with the days and time asked the usual
+   way and saved only on a yes. Then the release that is in the avatar's way, offered and never started. */
+/* the point carrying the most on their reading, their own answer with no reading, the root with neither */
+function hubSetSeat(text){
+ var R=ritRead(); if(!R.r.unread)return R.c.band;
+ var b=text?parseStory(text).bands:null; return b&&b.length?b[0]:'Root';}
+/* one line each way, under 200 characters, which is all the boundary takes back for a point */
+function hubSetPair(){
+ var a=(CURP&&CURP.avatar)||{}, be=String(a.description||'').trim(), no=String(a.shedDescription||'').trim();
+ if(no.length>=200)no=no.split('; ')[0];
+ return be&&no&&be.length<200&&no.length<200&&!(a.pairs||[]).some(avatarValid)?{be:be,notbe:no}:null;}
+function hubSetPoint(){
+ var pr=showOnly()?null:hubSetPair(); if(!pr)return '';
+ var seat=hubSetSeat(pr.notbe), story=parseStory(pr.notbe).imprints.length;
+ return hubSetArm({k:'point',seat:seat,be:pr.be,notbe:pr.notbe},HUB_AV_DONE+' Save both on your '+srcSeatSay(seat).replace(/^the /,'')
+  +' point'+(story?', and what holds you back in your journal':'')+'?','',true);}
+function hubSetPointSave(a){
+ var n=((CURP.avatar||{}).pairs||[]).length;
+ AV.drafts[a.seat]={be:a.be,notbe:a.notbe}; AV.edit=null;
+ avSeatAdd(a.seat);
+ return ((CURP.avatar||{}).pairs||[]).length>n;}
+/* the reading's own practice where a story gives one, then breath. With no story, breath and one for the point */
+function hubSetStarter(seat){
+ var rows=hubSetRows(), R=ritRead(), has=function(k){return rows.some(function(p){return p.k===k;});};
+ var fit=rows.filter(function(p){return !p.tc&&p.track===TRACK4BAND[seat]&&p.min<=10&&['box','sig','refine'].indexOf(p.k)<0;})[0];
+ var first=!R.r.unread&&R.c.called&&has(R.c.called.k)?R.c.called.k:'box';
+ var second=first!=='box'?'box':fit?fit.k:'slow';
+ return [first,second].filter(function(k,i,l){return has(k)&&l.indexOf(k)===i;});}
+function hubSetNames(steps){return steps.map(function(k){return ritPr(k).nm;}).join(' and ');}
+/* '' when there is nothing to offer: an example, or a ritual already running */
+function hubSetRitOffer(lead){
+ if(showOnly()||hubSetRuns().length)return '';
+ var a=(CURP&&CURP.avatar)||{}, seat=hubSetSeat(String(a.shedDescription||'')), steps=hubSetStarter(seat);
+ if(!steps.length)return '';
+ return hubSetArm({k:'rstart',steps:steps,seat:seat},lead+' Want a small ritual to practise it: '+hubSetNames(steps)+', '+hubSetMin(ritMin(steps))+'?','',true);}
+/* what is in the avatar's way, offered once the ritual is in. Nothing starts without the yes */
+function hubSetRelOffer(){
+ var b=meterBudget(CURP); if(!b.allow||!(b.left>0)||hubRunning())return '';
+ var ids=avQueueAll().filter(function(n){return !n.story&&BY[n.i];}).slice(0,3).map(function(n){return n.i;});
+ var feel=ids.length?hubFeels(ids):''; if(!feel)return '';
+ HUB.armed={at:Date.now(),kind:'fullrel',pid:CURP.id,ids:ids};
+ return ' Your release is lined up, starting with what gets in your avatar\u2019s way. That\u2019s '+feel+'. Open it?';}
 /* one sentence may hold more than the question asked for ("box breathing,
    weekdays at seven"), so every field said is read, and only the field asked
    about may be read loosely. A LONG SENTENCE WITH NONE OF THEM IN IT IS TALK:
@@ -224,7 +280,7 @@ function hubSetPlan(v,t,x){
  if(m.n!==null&&!(hit.length&&hubSetNorm(hit[0].nm)===hubSetNorm(v))){D.tm=m.n; got=true;}
  if(days!==undefined){D.on=days; got=true;}
  if(at){if(at.at!==undefined){D.at=at.at; delete D.part;} else{D.part=at.part; delete D.at;} got=true;}
- if(hit.length===1){D.k=hit[0].k; got=true;}
+ if(hit.length===1){D.k=hit[0].k; delete D.steps; got=true;}
  else if(hit.length>1&&s==='k'){hubSetPut(D); return hubSetWhich(hit.slice(0,3));}
  if(long&&!hit.length&&m.n===null&&days===undefined&&!at&&!/\b(?:another|other|different|practice|days?|time)\b/.test(t))return '';
  if(s==='k'&&!hit.length){
@@ -237,7 +293,7 @@ function hubSetPlan(v,t,x){
  if(s==='fix'&&!got){
   if(/\bdays?\b/.test(t)){delete D.on; got=true;}
   else if(/\btime|when|hour\b/.test(t)){delete D.at; delete D.part; got=true;}
-  else if(/\b(?:practice|ritual|what|exercise)\b/.test(t)){delete D.k; got=true;}}
+  else if(/\b(?:practice|ritual|what|exercise)\b/.test(t)){delete D.k; delete D.steps; got=true;}}
  if(!got)return hubSetAsk(x,s==='add'||s==='fix'?'What should change: the practice, the days or the time?'
   :s==='on'?'Say every day, weekdays, or the days by name.':s==='at'?'Say an hour, like seven in the morning, or any time.':x.line);
  hubSetPut(D);
@@ -251,24 +307,39 @@ function hubSetRun(a){
  HUB.did=false;
  if(showOnly())return hubExample();
  if(a.k==='thread')return hubThrRun(a);
+ if(a.k==='point'){
+  if(!hubSetPointSave(a))return HUB_SET_NOT;
+  HUB.did=true; return hubSetRitOffer('Saved.')||'Saved.'+fhArch();}
+ if(a.k==='rstart'){
+  hubSetPut({steps:a.steps,seat:a.seat});
+  return hubSetNext(hubSetNow(),'');}
  if(a.k==='avatar'){
   var v=CURP.avatar||avatarBlank();
   var ok=a.step==='be'?avIdPut({name:v.name,title:v.title,description:a.text}):avShedPut({shedName:v.shedName,shedDescription:hubSetAll(a)});
   if(!ok){hubSetHold(a); return HUB_SET_NOT;}
   HUB.did=true;
   if(S.tab===TABREAL(TAB.INTAKE))renderAvatar();
-  if(a.step==='shed')return hubSetAsk({k:'avatar',step:'shed',todo:['shed'],more:true},'Saved. '+HUB_AV_MORE);
+  if(a.step==='shed')return hubSetAsk({k:'avatar',step:'shed',todo:['shed'],edit:a.edit,more:true},'Saved. '+HUB_AV_MORE);
   return hubSetOn(a,'Saved.');}
- var D=hubSetNow(), p=ritPr(D.k), was=RIT9.pop, done=false;
- if(!p||D.on===undefined||D.at===undefined)return HUB_SET_NOT;
- RIT9.pop={kind:rit9KindOfStep(D.k),nm:p.nm,on:D.on||[0,1,2,3,4,5,6],at:D.at,tm:D.tm?String(D.tm):'',where:'',from:null,rel:null,edit:null};
- try{done=rit9Add()===true;}finally{RIT9.pop=was;}
+ var D=hubSetNow(), p=D.steps?null:ritPr(D.k), was=RIT9.pop, done=false;
+ if(!(p||D.steps)||D.on===undefined||D.at===undefined)return HUB_SET_NOT;
+ if(D.steps){
+  /* more than one practice is one ritual, which the pop-up cannot add, so its own start is called */
+  var W={on:D.on,at:D.at,rep:RIT9_REP}, S0=ritWhenSpan(W,ritToday0()), st=ritRead(), seat=st.r.unread?D.seat||'':st.c.band;
+  done=ritStartPlan({steps:D.steps,band:seat,track:ritPr(D.steps[0]).track,tags:seat?[seat]:null,at:D.at||null,tm:D.tm||null,where:'',
+   on:D.on,days:S0.days,fromDay:S0.from,join:true},'Added. '+hubSetNames(D.steps)+'.')===true;}
+ else{
+  RIT9.pop={kind:rit9KindOfStep(D.k),nm:p.nm,on:D.on||[0,1,2,3,4,5,6],at:D.at,tm:D.tm?String(D.tm):'',where:'',from:null,rel:null,edit:null};
+  try{done=rit9Add()===true;}finally{RIT9.pop=was;}}
  if(!done)return HUB_SET_NOT;
  HUB.did=true; hubSetPut(null);
  var d0=ritToday0(), first=ritWhenSpan({on:D.on,rep:RIT9_REP},d0).from;
- return 'It\'s in your week. It starts '+(first===d0?'today':first===d0+1?'tomorrow':'on '+RIT_WDF[ritWd(first)])+'.';}
+ return 'It\'s in your week. It starts '+(first===d0?'today':first===d0+1?'tomorrow':'on '+RIT_WDF[ritWd(first)])+'.'
+  +(D.seat?hubSetRelOffer()||fhArch():'');}
 function hubSetNo(a){
  if(a.k==='thread')return hubThrNo(a);
+ if(a.k==='point')return hubSetRitOffer('Okay, not saved there.')||'Okay, not saved there.'+fhArch();
+ if(a.k==='rstart')return 'Okay. It\u2019s here when you want it.'+fhArch();
  if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit,more:a.more},a.more?HUB_AV_MORE:HUB_SET_Q[a.step]);
  return hubSetAsk({k:'ritual',step:'fix'},'What should change: the practice, the days or the time?');}
 

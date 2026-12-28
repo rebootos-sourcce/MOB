@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7958 88415ad8 2026-12-28 19:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v7974 cd42b778 2026-12-28 20:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -12727,6 +12727,7 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
    Imprints page's own card (ui/panels.js, quickGo). The bolt is drawn in
    strokes in the Solar colour, rings and strokes being the standing icon
    rule, where the comp fills a brush glyph. */
+#quickgo.tabtop svg{fill:none;stroke:var(--solar);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .qkb{display:inline-flex;align-items:center;gap:7px;min-height:var(--tap);padding:0 12px;
  background:transparent;border:0;border-radius:var(--r-s);font-family:var(--sans);font-size:15px;
  font-weight:var(--w-text);letter-spacing:.01em;color:var(--dim);cursor:pointer;white-space:nowrap}
@@ -12746,7 +12747,6 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
    (quick.html, quick_release.html). Designed in 1440 units. Every rule names
    two classes, a host and a part.
    ============================================================ */
-body.tab-quick .app>.top #tabbar{display:none!important}
 body.tab-quick .stage{background:var(--tw-ground,#FFFFFF);border-color:transparent;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html>body .app>.top .qkb[aria-pressed=true]{background:var(--nav-pill);color:var(--nav-on);font-weight:600}
 body.tab-quick .mid,body.tab-quick.lshut .mid,body.tab-quick.rshut .mid,body.tab-quick.lshut.rshut .mid{grid-template-columns:1fr}
@@ -15631,17 +15631,6 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
   <input type="checkbox" id="tabnames" class="tabnames-i" checked
    aria-label="Fold the menu" title="Fold the menu to its icons, or open it again">
   <div class="secbar" id="secbar" role="group" aria-label="Sections">
-   <!-- QUICK IS THE FIRST ITEM, rules 227 and 235, 18 December: "Quick is
-        the first item in the top menu and lines up with every other page's
-        menu." A menu entry, not a section and not a tab: it has no integer
-        in TABDEF and no data-sec, so every gate that reads the bar's
-        sections and tabs reads the same four and the same tabs as before.
-        It opens the Quick page, TAB.QUICK (qpgRender, ui/quickrelease.js,
-        wired in ui/panels.js); the card on the Imprints page is unchanged.
-        A lightning bolt in strokes, the Solar
-        colour the comp gives it. -->
-   <button type="button" class="qkb" id="quickgo" aria-pressed="false"
-    title="Quick. Say what is troubling you and release it now."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 2.2L10.9 4.8L5.2 12.4L4.7 12.8L5.3 14.5L11 14.4L10.5 14.2L10.3 13.6L9.3 20.9L9.6 22.3L11.1 21.6L17.1 13.4L19.2 10.7L18.6 9.2L12.9 9.7L12.4 9.8L12.3 9.9L12.1 10.2L12.3 10.5L12.4 10.6L17.9 11.2L17.4 10L17 10.7L14.9 13.6L9.8 20.6L10.8 20.5L11.2 21.2L12.4 13.9L12.2 12.6L11 12.3L6.1 12.3L6.2 12.3L6.7 13.6L6.7 13.5L12.6 5.7L14.4 2.8L14.4 2.5L14.2 2.1L13.7 2Z" fill="var(--tw-art-624e01,#624E01)"></path><path d="M11.7 13.3L12.3 13.2L12.6 12.9L13 12.3L13.4 11.2L13.4 10.6L13.3 10.4L13.2 10.4L12.6 10.7L12 11.2L11.6 11.8L11.3 12.6L11.5 13.3L11.6 13.4Z" fill="var(--tw-art-917401,#917401)"></path></svg><span class="sn">Quick</span></button>
    <!-- DISCOVER IS ITS OWN DOOR, 23 October. His words: "attach the Story link
         to Discover. So we're removing the word Story. We're keeping the word
         Discover." So this button opens the journal page and its title says
@@ -15649,7 +15638,7 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
         imprints, release (engine/data/gloss.js). engine/core.js has the
         ruling in full, at SECTIONS. -->
    <button type="button" class="secb" data-sec="discover" aria-pressed="true"
-    title="Discover. Story, Journal and Imprints."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 16.6L8.6 14.6L16.2 10L16.5 9.7L16.8 9.3L16.8 8.8L16.6 8.4L16.3 8.1L15.9 7.8L15.4 7.8L15 8L7.2 12.3L4.5 14L3.3 14.9L3.1 15.3L3.1 15.8L3.2 16.2L3.5 16.5L3.9 16.7L4.3 16.7Z" fill="var(--tw-art-7e3370,#7E3370)"></path><path d="M2.1 17.6L3 17.2L4.5 16.2L4.7 15.7L4.6 15.5L4.4 15.3L3.9 15.1L3.7 15.2L2 16L1.3 16.6L1.2 16.8L1.2 17.3L1.6 17.6Z" fill="var(--tw-art-ac5a9b,#AC5A9B)"></path><path d="M9.3 13L8.8 13.6L8.5 14.2L8.1 15.2L7.7 16.9L7.1 20.1L7 21.2L7.2 21.4L7.4 21.2L8.6 18.7L9.8 15.8L10.4 14.1L10.3 13.2L10.1 12.8L9.8 12.7L9.4 12.9Z" fill="var(--tw-art-ac5a9b,#AC5A9B)"></path><path d="M9.7 13.6L9.7 14.4L10.9 17.3L12.2 19.8L13.3 21.3L13.5 21.4L13.6 21.2L13 17.6L12.8 16.9L12 14.9L11.3 13.7L10.4 12.8L10.2 12.8L9.8 13L9.6 13.4Z" fill="var(--tw-art-ac5a9b,#AC5A9B)"></path><path d="M21.5 5.2L21.4 5.5L21.1 5.7L20.8 5.9L20.4 6L19.7 5.9L19.1 5.6L18.6 5.1L18.4 4.4L18.5 4L18.6 3.7L18.9 3.5L19.2 3.3L19.6 3.2L20.3 3.3L20.9 3.6L21.4 4.1L21.6 4.8Z" fill="var(--tw-art-d896c8,#D896C8)"></path></svg><span class="sn">Discover</span></button>
+    title="Discover. Quick release, Story and Journal."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 16.6L8.6 14.6L16.2 10L16.5 9.7L16.8 9.3L16.8 8.8L16.6 8.4L16.3 8.1L15.9 7.8L15.4 7.8L15 8L7.2 12.3L4.5 14L3.3 14.9L3.1 15.3L3.1 15.8L3.2 16.2L3.5 16.5L3.9 16.7L4.3 16.7Z" fill="var(--tw-art-7e3370,#7E3370)"></path><path d="M2.1 17.6L3 17.2L4.5 16.2L4.7 15.7L4.6 15.5L4.4 15.3L3.9 15.1L3.7 15.2L2 16L1.3 16.6L1.2 16.8L1.2 17.3L1.6 17.6Z" fill="var(--tw-art-ac5a9b,#AC5A9B)"></path><path d="M9.3 13L8.8 13.6L8.5 14.2L8.1 15.2L7.7 16.9L7.1 20.1L7 21.2L7.2 21.4L7.4 21.2L8.6 18.7L9.8 15.8L10.4 14.1L10.3 13.2L10.1 12.8L9.8 12.7L9.4 12.9Z" fill="var(--tw-art-ac5a9b,#AC5A9B)"></path><path d="M9.7 13.6L9.7 14.4L10.9 17.3L12.2 19.8L13.3 21.3L13.5 21.4L13.6 21.2L13 17.6L12.8 16.9L12 14.9L11.3 13.7L10.4 12.8L10.2 12.8L9.8 13L9.6 13.4Z" fill="var(--tw-art-ac5a9b,#AC5A9B)"></path><path d="M21.5 5.2L21.4 5.5L21.1 5.7L20.8 5.9L20.4 6L19.7 5.9L19.1 5.6L18.6 5.1L18.4 4.4L18.5 4L18.6 3.7L18.9 3.5L19.2 3.3L19.6 3.2L20.3 3.3L20.9 3.6L21.4 4.1L21.6 4.8Z" fill="var(--tw-art-d896c8,#D896C8)"></path></svg><span class="sn">Discover</span></button>
    <button type="button" class="secb" data-sec="play" aria-pressed="false"
     title="Play. Field, Body, Compass, Meditative journeys and Avatar."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.1 2.8L15.6 4.8L19.5 8.3L19.4 7.6L19.6 7.3L14.2 14.7L15.2 14.6L9.8 7.4L9.7 7.3L9.5 7.9L9.4 7.8L12.9 4.8L14.7 2.9L14.4 3L15.8 4L16 4L16.4 3.9L16.6 3.5L16.5 3.3L15.5 2L15 1.6L14.2 1.8L12.1 3.4L8.7 6.5L7.9 7.2L7.8 8.3L13.7 16.2L15 16.3L15.6 15.8L21.8 7.6L21.3 6.5L17.2 2.9L15.2 1.6L14.9 1.4L14.6 1.4L14.2 1.5L14 1.6L13.8 1.9L13.8 2.2L13.9 2.5Z" fill="var(--tw-art-345a01,#345A01)"></path><path d="M9.4 8.2L12.6 8.3L19.8 8.2L20.2 8L20.4 7.6L20.2 7.2L19.8 7L13.3 6.9L9.8 7L9.2 7.1L8.9 7.4L8.9 7.8L9.2 8.1Z" fill="var(--tw-art-96b56a,#96B56A)"></path><path d="M14 3L13.9 6.2L14 14.8L14 15.1L14.2 15.2L14.3 15.4L14.6 15.4L14.8 15.4L15.1 15.2L15.2 15.1L15.2 14.8L15.3 6.2L15.2 3L15 2.6L14.6 2.4L14.2 2.6Z" fill="var(--tw-art-96b56a,#96B56A)"></path><path d="M14.1 15.3L13.3 16.2L12.7 17.8L12.3 17.6L11.1 17.4L10.2 17.3L9.7 17.4L8.8 17.9L6.6 19.8L5.8 20.2L3.1 21.2L3 21.3L3 21.4L3.1 21.6L3.2 21.6L5.4 21.3L6.5 21.1L7.2 20.7L9 19.5L9.5 19.3L9.9 19.3L11.3 19.7L12.2 19.9L12.7 19.8L13.3 19.5L14.2 18.8L14.5 18.4L14.9 17.6L15.1 16.9L15.2 15.6L15 15.2L14.6 15L14.4 15Z" fill="var(--tw-art-578320,#578320)"></path></svg><span class="sn">Play</span></button>
    <button type="button" class="secb" data-sec="flow" aria-pressed="false"
@@ -15702,6 +15691,9 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
         5 December, his words: "I never asked for you to do that. Change it
         back to journal." It wears the four squares the Dashboard icon wore
         on the circle, since it is that door, moved onto the bar. -->
+    <!-- Quick release, left of Story since 28 December (engine/core.js). The
+         id stays: ui/panels.js puts the cursor in its box on a press. -->
+    <button type="button" class="vt tabtop" id="quickgo" data-tabk="19" aria-pressed="false" title="Quick release. Say what is troubling you and release it now."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.3 2.2L10.9 4.8L5.2 12.4L4.7 12.8L5.3 14.5L11 14.4L10.5 14.2L10.3 13.6L9.3 20.9L9.6 22.3L11.1 21.6L17.1 13.4L19.2 10.7L18.6 9.2L12.9 9.7L12.4 9.8L12.3 9.9L12.1 10.2L12.3 10.5L12.4 10.6L17.9 11.2L17.4 10L17 10.7L14.9 13.6L9.8 20.6L10.8 20.5L11.2 21.2L12.4 13.9L12.2 12.6L11 12.3L6.1 12.3L6.2 12.3L6.7 13.6L6.7 13.5L12.6 5.7L14.4 2.8L14.4 2.5L14.2 2.1L13.7 2Z" fill="var(--tw-art-624e01,#624E01)"></path><path d="M11.7 13.3L12.3 13.2L12.6 12.9L13 12.3L13.4 11.2L13.4 10.6L13.3 10.4L13.2 10.4L12.6 10.7L12 11.2L11.6 11.8L11.3 12.6L11.5 13.3L11.6 13.4Z" fill="var(--tw-art-917401,#917401)"></path></svg><span class="n">Quick release</span></button>
     <button type="button" class="vt tabtop" data-tabk="0" aria-pressed="true" title="Story. Talk it through with SeaQ, and nothing else on the screen."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.1L3.5 11.7L5.8 9.1L6.5 8.4L7 8L8.1 7.5L9.4 7L10.3 6.8L11.5 6.7L12.8 6.8L13.7 6.9L14.9 7.3L16.1 7.8L16.9 8.2L17.6 8.8L19.8 11.2L20.6 12L21.2 12.3L21.4 12.2L21.5 12L21.2 11.1L20 9L19.1 7.7L18.3 6.9L17 6L15.6 5.3L13.8 4.8L12.2 4.7L10.3 4.9L8.8 5.3L7.4 6L6.2 6.8L5.3 7.6L4.8 8.2L3.8 9.7L2.9 11.2L2.6 11.9L2.7 12.2L2.8 12.2Z" fill="var(--tw-art-7e3370,#7E3370)"></path><path d="M2.6 12.2L2.7 12.5L3.3 13.8L4.4 15.7L5.1 16.6L6 17.4L7.7 18.4L9.1 18.9L10.6 19.2L12.2 19.3L13.7 19.1L15.2 18.7L16.6 18L17.9 17.2L18.7 16.4L19.7 15.2L20.9 13.1L21.4 12L21.3 11.8L21.2 11.8L20.7 12.1L20 12.8L18 15.2L17 16L16.2 16.4L14.6 16.9L13.4 17.2L12.2 17.3L10.9 17.2L9.7 16.9L8.8 16.6L7.7 16.1L6.4 15.2L3.9 12.5L3.4 12L2.7 11.7L2.6 11.9Z" fill="var(--tw-art-ac5a9b,#AC5A9B)"></path><path d="M12 9.7L12.5 10L13.2 10.6L13.5 11L13.8 11.6L13.9 12.2L13.9 12.7L13.6 13.4L13.3 13.8L12.8 14L12.2 14.1L11.8 14L11.3 13.9L10.9 13.7L10.3 13.1L10.1 12.7L10 12.2L10 11.5L10.2 10.8L10.7 10.1L11.2 9.8L12.3 9.4L12.4 9.1L12.3 8.8L12.1 8.7L11.6 8.7L10.8 8.8L10 9.1L9.3 9.6L8.8 10.3L8.6 10.7L8.3 11.6L8.3 12L8.3 12.9L8.5 13.3L8.9 14.2L9.2 14.5L9.8 15.1L10.2 15.3L11.1 15.7L11.6 15.7L12.4 15.7L13.3 15.4L14.7 14.4L15 14.1L15.5 13.3L15.8 12.5L15.9 12L15.8 11.1L15.5 10.2L15 9.4L14.2 8.8L13.4 8.4L12.4 8.4L11.8 8.5L11.4 8.8L11.4 9.1L11.5 9.5Z" fill="var(--tw-art-7e3370,#7E3370)"></path></svg><span class="n">Story</span></button>
     <button type="button" class="vt tabtop" data-tabk="17" aria-pressed="false" title="Journal. Read back what you said beside your imprints, type, and commit it."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 4.1L9.3 4.2L9.5 4.8L9.5 9L9.6 9.5L9.4 9.7L9.2 9.6L4.8 9.7L4.4 9.2L4.3 9L4.3 4.8L4.3 4.6L4.4 4.4L4.6 4.2L4.9 4.3L5.6 4.3L9.1 3.9L9.4 3.8L9.5 3.7L9.5 3.4L9.3 3.1L8.8 3L7 2.8L5.5 2.6L4.3 2.8L3.1 3.8L2.8 4.2L2.7 4.8L2.7 9.6L2.8 10.2L3.2 10.6L3.5 10.9L4 11.3L4.7 11.3L9.4 11.4L10 11.2L11.2 10.1L11.4 9.5L11.5 9.1L11.5 5.8L11.4 4.1L11 3.5L10.7 3.2L10.2 3L9.6 2.8L8.9 2.9L8.6 3.2L8.5 3.7L8.8 4Z" fill="var(--tw-art-7e3370,#7E3370)"></path><path d="M19.1 4.1L19.3 4.2L19.5 4.8L19.6 9L19.7 9.5L19.4 9.8L19.2 9.7L14.8 9.7L14.4 9.2L14.4 9L14.4 4.9L14.3 4.6L14.4 4.4L14.6 4.3L14.9 4.4L15.9 4.3L19.2 3.9L19.5 3.7L19.5 3.4L19.3 3.1L18.4 3L15.6 2.6L14.3 2.8L13.1 3.7L12.7 4.2L12.6 4.8L12.6 9.6L12.8 10.2L13.2 10.6L13.5 10.9L14.1 11.3L14.7 11.3L19.4 11.3L20 11.1L21.1 10.1L21.4 9.5L21.4 9L21.5 5.5L21.4 4.1L21.1 3.5L20.7 3.2L20.2 2.9L19.6 2.8L18.9 2.9L18.5 3.2L18.5 3.7L18.8 4.1Z" fill="var(--tw-art-ac5a9b,#AC5A9B)"></path><path d="M9.1 14.1L9.3 14.2L9.6 14.8L9.6 19L9.7 19.5L9.4 19.8L9.2 19.6L8.9 19.6L5.1 19.6L4.7 19.6L4.7 19.5L4.5 19.2L4.4 14.9L4.3 14.6L4.4 14.4L4.6 14.2L4.9 14.3L5.6 14.3L9.1 13.9L9.3 13.8L9.4 13.7L9.4 13.4L9.2 13.2L8 12.9L5.9 12.7L4.8 12.7L4.3 12.8L3.1 13.8L2.8 14.2L2.6 14.8L2.6 19.6L2.8 20.2L3.1 20.7L3.5 21L4 21.3L4.7 21.4L8.3 21.4L9.4 21.3L10 21.1L11.2 20.1L11.4 19.5L11.4 19L11.4 14.1L11 13.6L10.6 13.2L10.2 13L9.6 12.9L8.9 12.9L8.6 13.2L8.5 13.7L8.8 14Z" fill="var(--tw-art-ac5a9b,#AC5A9B)"></path><path d="M19.1 14.1L19.3 14.2L19.6 14.8L19.5 19L19.6 19.4L19.4 19.7L19.2 19.6L18.9 19.6L14.8 19.6L14.4 19.2L14.4 19L14.3 14.8L14.3 14.6L14.4 14.3L14.6 14.2L15.6 14.3L19.2 13.9L19.5 13.7L19.5 13.4L19.3 13.1L18.8 13L15.6 12.7L14.3 12.8L13.2 13.8L12.8 14.2L12.7 14.8L12.6 19.6L12.8 20.2L13.1 20.6L13.5 21L14 21.3L17.2 21.4L19.4 21.4L20 21.2L21.2 20.1L21.4 19.5L21.5 19.1L21.5 16.9L21.4 14.1L21 13.6L20.6 13.2L20.1 13L19.6 12.9L18.9 12.9L18.6 13.2L18.5 13.7L18.8 14Z" fill="var(--tw-art-d896c8,#D896C8)"></path></svg><span class="n">Journal</span></button>
    </div>
@@ -19836,7 +19828,7 @@ const NODESTATE_PROPOSED=[
  {at:6.5, nm:'heavily impaired'},
  {at:4,   nm:'moderately impaired'},
  {at:0.1, nm:'impaired'},
- {at:0,   nm:'open'}];
+ {at:0,   nm:'flowing'}];
 /* THE WORD READS THE FIGURE THE SCREEN PRINTS, the tierOf lesson. Weights
    print with toFixed(1), so 3.96 prints 4.0 and must read at 4, and 0.04
    prints 0.0 and must read open. */
@@ -34744,7 +34736,13 @@ const TABDEF=[
     to journal." It reads Journal again. TAB.REFLECT is still the integer
     that opens the Full view and still keeps its own name, identity only;
     it names no surface a person reads. */
- {k:TAB.STORY,   id:'story', nm:'Story',     cls:'tab-story',   sec:'discover'},
+ /* QUICK RELEASE STANDS LEFT OF STORY, 28 December, his words: "move quick
+    release under discover to the left of story. However, when I land on
+    discover page, it always starts off with story." It left the sections row
+    (rules 227 and 235, OVERRIDDEN) and TABEXTRA. Story carries home and
+    always, so secGo opens Story every time, never the last page seen. */
+ {k:TAB.QUICK,   id:'quickpg', nm:'Quick release', cls:'tab-quick', sec:'discover'},
+ {k:TAB.STORY,   id:'story', nm:'Story',     cls:'tab-story',   sec:'discover', home:true, always:true},
  /* same host, same class: it is the same page in Full, see TAB.REFLECT */
  {k:TAB.REFLECT, id:'story', nm:'Journal',   cls:'tab-story',   sec:'discover'},
  /* DISCOVER SPLITS IN TWO, 27 November. His ruling: the page becomes two
@@ -34941,7 +34939,6 @@ const SECOF=function(k){var r=TABREAL(k);
    its own entry here without being in the bar. */
 const TABEXTRA={};
 TABEXTRA[TAB.SETTINGS]={k:TAB.SETTINGS,id:'settings',nm:'Settings',cls:'tab-settings'};
-TABEXTRA[TAB.QUICK]={k:TAB.QUICK,id:'quickpg',nm:'Quick',cls:'tab-quick'};
 TABEXTRA[TAB.GAMES]={k:TAB.GAMES,id:'games',nm:'Games',cls:'tab-games'};
 /* CHARACTER IS HELD OFF THE BAR, 17 November. His words: "we want to hide
    character for now, since we won't have time to get the other, like the
@@ -69473,7 +69470,8 @@ function surgeryRead(p,r,at){
   place:surgRow(SURG_PLACE[n.b],src),
   chakra:surgRow(SURG_CHAKRA[seat],'app'),
   nerve:surgRow(n.n,'app'),
-  state:surgRow(nerveStateOf(n.sq).nm,src),
+  state:surgRow(nodeStateOf(n.sq).nm,src),
+  load:surgRow(Math.round(weightShown(n.sq)*10),src),
   toneHz:surgRow(typeof hz==='number'&&isFinite(hz)?hz:null,'app'),
   saboteur:surgRow(sab&&surgName(sab.nm),src),
   complex:surgRow(cx&&surgList(cx.parts.map(function(s){return surgName(s.nm);})),'app'),
@@ -69492,7 +69490,7 @@ function surgKeep(lead,line){
 function surgFirst(x){
  return surgKeep(x.becoming?'You want to become: \u201c'+x.becoming.v+'\u201d. Here is what stands in the way, as the map has it. ':'',
   'The map puts your heaviest weight '+x.place.v+(x.chakra?', at the '+x.chakra.v+' chakra':'')+
-  '. The pattern there is '+x.pattern.v+(x.pattern.v===x.feeling.v?'':', about '+x.feeling.v)+'. '+surgFrom(x.src)+' Does that fit?');}
+  '. The pattern there is '+x.pattern.v+(x.pattern.v===x.feeling.v?'':', about '+x.feeling.v)+'. It is '+x.state.v+(x.load&&x.load.v?', around '+x.load.v+' percent':'')+'. '+surgFrom(x.src)+' Does that fit?');}
 function surgTone(x){return x&&x.toneHz?'The tone the app ties to the '+x.chakra.v+' chakra is '+x.toneHz.v+' hertz.':'';}
 /* one layer to a "go deeper", nothing for a row the record does not have */
 function surgeryLayers(x){
@@ -75264,11 +75262,11 @@ function hubNorm(text){
 var HUB_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|ready|i am ready|i'm ready|im ready|go|begin|start|go ahead|do it|start it|begin it|go on)(?: (?:please|now|begin|start|go|do it|ready))?$/;
 var HUB_NO=/^(?:no|no thanks|no thank you|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
 var HUB_QR1=/^(?:(?:do|run|start|begin|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?quick release\b\s*(.*)$/;
-var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
+var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me|set up)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
 var HUB_QR_NOT=/^(?:is|was|isn't|doesn't|does|did|won't|keeps|has|had|didn't|never|always|broke|broken)\b/;
 var HUB_AVATAR=/^(?:how is|how are|what is|tell me about|check on|check in on|update me on|give me an update on|where is|status of)\s+my avatar(?:\s+(?:doing|going|today|now|right now|at))*$/;
 var HUB_HEAVY=[
- /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top|main)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
+ /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top|main)(?:\s+(?:point|spot|place|thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
  /^(?:what is|which is)\s+(?:weighing|sitting|pressing|heaviest)(?:\s+(?:on me|in me|on|for me))?(?:\s+(?:the )?(?:most|heaviest|hardest))?(?:\s+(?:right now|now|today))?$/,
  /^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/];
@@ -75383,6 +75381,8 @@ var HUB_THREAD=[
    never be the thing that answers it with a menu. MORE is only read while the
    menu was the last thing said (ctx.helped), so a stray "more" in a story is
    never a request. */
+/* WHY SHE IS HERE, 28 December, the team's wording of his dictation */
+var HUB_PURPOSE=/^(?:what is your (?:purpose|job|mission)|why are you here|why do you exist)(?: (?:here|for me))?$/;
 var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
 /* THE TOUR, 22 December, the owner's first arrival ruling: the tutorial on the
    Story page opens by itself once and these words open it again from anywhere.
@@ -75461,6 +75461,54 @@ function hubAskPage(t,raw){
  if(m[1]!=='open'&&!m[3]&&HUBD_WISH.test(String(raw||'').toLowerCase()))return null;
  if(go&&!m[3]&&HUB_PAGE_PLAIN.test(m[2]))return null;
  return {arg:T.nm.toLowerCase()};}
+/* THE DIALS, ASKED FOR, 28 December. His words: "be hooked into all the
+   instrument panels. So if I ask how's my balance, she can go, you're leaning
+   a little feminine, would you like to talk about what that means?" Whole and
+   with my in it, so "what is balance" asks for the word (hubAskWord2) and a
+   story about balance stays a story. */
+var HUB_DIALS='balance|radiance|vitality|awareness|will|energy|flow|orientation|compass';
+var HUB_DIALW=new RegExp('^(?:a |an |the )?(?:'+HUB_DIALS+')$');
+var HUB_DIAL=[
+ new RegExp('^(?:how is|how are|what is|what about|tell me|tell me about|read me|what does|check) my (?:current )?('+HUB_DIALS+')(?: (?:score|reading|number))?(?: (?:say|saying|doing|looking|at|today|now|right now|so far|please))*$'),
+ /^how am i (balanc)ed(?: (?:today|now|right now))?$/];
+function hubAskDial(t){var m=hubFirst(HUB_DIAL,t); return m&&{arg:m[1]==='balanc'?'balance':m[1]};}
+/* A SEAT'S TONE, "what is the harmonic register of my heart chakra", and play it */
+var HUB_SEATW='(root|sacral|solar plexus|solar|heart|throat|third eye|brow|crown)';
+var HUB_SEATK={root:'root',sacral:'sacral','solar plexus':'solar',solar:'solar',heart:'heart',throat:'throat','third eye':'eye',brow:'eye',crown:'crown'};
+var HUB_SEATX='(?: (?:chakra|seat|center))?';
+var HUB_TONEQ=[
+ new RegExp('^(?:what is|tell me|give me|name|what about)(?: the)? (?:harmonic register|harmonic tone|tone|frequency|hertz|sound) (?:of|for)(?: my| the)? '+HUB_SEATW+HUB_SEATX+'(?: please)?$'),
+ new RegExp('^what (?:tone|frequency|hertz) is (?:my|the) '+HUB_SEATW+HUB_SEATX+'$'),
+ new RegExp('^(?:what is|tell me)(?: my| the)? '+HUB_SEATW+HUB_SEATX+' (?:tone|frequency|harmonic register)$')];
+var HUB_TONEP=[
+ new RegExp('^(?:play|sound|hear|let me hear)(?: me)?(?: the| my)? '+HUB_SEATW+HUB_SEATX+' (?:tone|frequency|harmonic register|register|sound)(?: please)?$'),
+ new RegExp('^(?:play|sound)(?: me)?(?: the| my)? '+HUB_SEATW+' chakra(?: please)?$'),
+ new RegExp('^(?:play|let me hear)(?: me)? (?:the )?(?:tone|frequency|harmonic register) (?:of|for)(?: my| the)? '+HUB_SEATW+HUB_SEATX+'(?: please)?$')];
+function hubAskTone(t){
+ var m=hubFirst(HUB_TONEQ,t), play=false; if(!m){m=hubFirst(HUB_TONEP,t); play=!!m;}
+ return m?{arg:HUB_SEATK[m[1]]+(play?'|play':'')}:null;}
+/* WHAT DOES THAT WORD MEAN, "what does radiance mean": only a word the app
+   itself has a meaning for, asked whole, so "what does he mean" is nobody's */
+var HUB_WORDQ=[
+ /^what does (?:a |an |the |my )?([a-z ]+?) mean(?: here| please)?$/,
+ /^what do you mean by (?:a |an |the )?([a-z ]+)$/,
+ /^explain (?:to me )?what (?:a |an |the )?([a-z ]+?) (?:is|means)$/,
+ /^(?:what is|explain) (?:(?:a|an|the) )?([a-z ]+?)(?: please)?$/];
+function hubTerm(w){
+ w=String(w||'').replace(/^(?:a|an|the|my) /,'').trim(); if(!w)return null;
+ var g=function(x){return GLOSS.filter(function(e){return e.t.toLowerCase()===x;})[0];};
+ var u=unpackAll(), e=u['rail:'+w]?null:g(w);
+ var d=u['rail:'+w]||(e&&e.d)||u['char:'+w]||u[w];
+ return d?{w:w,d:d}:null;}
+function hubAskWord2(t){var m=hubFirst(HUB_WORDQ,t); return m&&hubTerm(m[1])?{arg:m[1]}:null;}
+/* THE WEEK'S CHALLENGES, 28 December: "If I asked her to remind me of my
+   challenges for the week, she should be able to do that too." A read, never
+   a reminder being set. The avatar's challenges stay their own ask. */
+var HUB_WEEKW='(?: (?:for (?:the|this) week|this week|today|right now))?';
+var HUB_WEEKCHAL=[
+ new RegExp('^(?:remind me (?:of|about)|what are|what is|tell me|read me|list|show me|give me) (?:my |the )?(?:weekly )?challenges?'+HUB_WEEKW+'$'),
+ new RegExp('^remind me what (?:my|the) (?:weekly )?challenges? (?:are|is)'+HUB_WEEKW+'$'),
+ new RegExp('^what (?:weekly )?challenges? (?:do i have|have i got|am i on)'+HUB_WEEKW+'$')];
 /* THE CARDS' WORDS, 24 December (engine/cqplug.js, CQ design D1). Each ask is
    on the card of the thing it asks about, and ui/hub.js and ui/hubdel.js plug
    in what answers it. The cards are walked in the order they stand here and
@@ -75523,19 +75571,26 @@ cqPlug({id:'record',asks:[
  {name:'laws',kind:'read',net:'lowest-laws',also:true,words:HUB_LAWS},{name:'doing',kind:'read',net:'progress-so-far',also:true,words:[HUB_DOING]},
  {name:'today',kind:'read',words:HUB_TODAY},
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
+cqPlug({id:'record',asks:[
+ {name:'dial',kind:'read',words:hubAskDial},
+ /* reached only by the yes to "would you like to talk about it" */
+ {name:'dialmean',kind:'read',words:function(){return null;}},
+ {name:'seattone',kind:'read',words:hubAskTone},
+ {name:'toneplay',kind:'read',words:function(){return null;}}]});
 cqPlug({id:'pages',asks:[
  {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
  {name:'back',kind:'read',words:[HUB_BACK]}]});
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
- {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
+ {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'purpose',kind:'read',words:[HUB_PURPOSE]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
  {name:'thread',kind:'read',net:'where-we-left-off',words:HUB_THREAD},
  {name:'setnum',kind:'read',words:[HUB_SETNUM]},{name:'remind',kind:'read',words:[HUB_REMIND]}]});
 /* GO DEEPER, 24 December (engine/srclucid.js): a request, answered by the model
    with the aim this sets and never by "what do you mean by that" */
 cqPlug({id:'deeper',asks:[{name:'deeper',kind:'read',words:function(t,raw){return lucRead(raw).deep?{arg:''}:null;}}]});
 cqPlug({id:'ritual',asks:[{name:'ritual',kind:'read',net:'todays-ritual',words:HUB_RITUAL}]});
+cqPlug({id:'ritual',asks:[{name:'weekchal',kind:'read',words:HUB_WEEKCHAL}]});
 cqPlug({id:'receipts',asks:[{name:'releases',kind:'read',net:'past-releases',also:true,words:HUB_REL}]});
 cqPlug({id:'wisdom',asks:[{name:'know',kind:'read',net:'wisdom-card',words:function(t){
  var m=hubFirst(HUB_KNOW,t); return m&&{arg:String(m[1]||'').replace(/^(?:the |my |a |an )/,'').trim()};}}]});
@@ -75677,9 +75732,9 @@ function hubAskExplain(t,raw,ctx){
  if(m){a=hubAddrNamed(m[1]); return a?{arg:a.i,how:'why'}:ctx.topic&&!m[1]?{arg:'',how:'why'}:null;}
  if(ctx.topic&&HUB_MEAN.test(t))return {arg:'',how:'mean'};
  if(ctx.topic&&HUB_FURTHER.test(t))return {arg:'',how:'more'};
- m=HUB_NAMED.exec(t); a=m&&hubAddrNamed(m[1]);
+ m=HUB_NAMED.exec(t); if(m&&HUB_DIALW.test(m[1]))return null; a=m&&hubAddrNamed(m[1]);
  return a?{arg:a.i,how:a.how}:null;}
-cqPlug({id:'explain',asks:[{name:'explain',kind:'read',words:hubAskExplain}]});
+cqPlug({id:'explain',asks:[{name:'explain',kind:'read',words:hubAskExplain},{name:'word',kind:'read',words:hubAskWord2}]});
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubSmall:hubSmall,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
 
@@ -75789,7 +75844,7 @@ var RITSAY_WHEN='(?:\\s+(?:for\\s+)?(?:today|the day|this morning|the morning|mo
 /* the plural, or one ritual named with a part of the day. "What is my ritual
    today" is left to the ask that already answered it (HUB_RITUAL) */
 var HUB_RITLIST=[
- new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:all )?(?:my |the |today\'s )?(?:'+RITSAY_PART+' |daily )?(?:rituals|practices)'+RITSAY_WHEN+'$'),
+ new RegExp('^(?:what are|what is|which are|tell me|tell me about|talk about|talk to me about|read me|list|give me)\\s+(?:all )?(?:my |the |today\'s )?(?:'+RITSAY_PART+' |daily )?(?:rituals|practices)'+RITSAY_WHEN+'$'),
  new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:my |the )'+RITSAY_PART+' (?:ritual|practice)'+RITSAY_WHEN+'$'),
  new RegExp('^(?:what is|which is)\\s+(?:my )?(?:ritual|practice)\\s+(?:for )?(?:this morning|the morning|tonight|this evening)$')];
 var HUB_RITPLAY=[
@@ -75865,7 +75920,12 @@ var MEDSAY_PLAY=/^(?:(?:please|can you|could you|will you) )*(?:play|put on)(?: 
 /* words that make "play ..." somebody else's ask, or no ask at all */
 var MEDSAY_NOT=/\b(?:ritual|rituals|release|game|games|quest|affirmation|affirmations|story|it|that|this|them|tour|voice|back)\b/;
 var MEDSAY_MIN={five:5, ten:10, fifteen:15, twenty:20};
+/* A SLEEPSCAPE OR A JOURNEY BY ITS PLAIN NAME, 28 December: "I want to play a
+   sleepscape". sleep is the Sleep journey; any means she asks which one */
+var MEDSAY_GEN=/^(?:(?:please|can you|could you|will you) )*(?:(?:play|put on|start|begin|give me|listen to|i want|i would like|want)(?: me)? )?(?:a |an |some |the )?(?:(five|ten|fifteen|twenty|5|10|15|20) (?:minute|min) )?(sleepscape|sleep scape|sleep sounds?|sleep meditation|sleep journey|meditation|guided meditation|meditative journeys?|journey)(?: for (five|ten|fifteen|twenty|5|10|15|20) (?:minutes?|min))?(?: please)?$/;
 function medsayPlay(t){
+ var g=MEDSAY_GEN.exec(t);
+ if(g){var n=g[1]||g[3]; return {name:/^sleep/.test(g[2])?'sleepscape':'any', min:n?(MEDSAY_MIN[n]||+n):0};}
  var m=MEDSAY_PLAY.exec(t); if(!m)return null;
  var nm=m[1].replace(/^(?:some|the|a|an) /,'').replace(/ (?:sound|sounds|journey|audio journey|adventure)$/,'');
  /* "I want to play with my kids" reaches here as "play with my kids" */
@@ -86544,8 +86604,13 @@ function medNear(a,b){
  for(j=0;j<=b.length;j++)prev[j]=j;
  for(i=1;i<=a.length;i++){cur=[i]; for(j=1;j<=b.length;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1)); prev=cur;}
  return prev[b.length];}
+function medQuick(id,len){
+ MED_TELL={ans:{id:id,len:len}, need:'', at:Date.now(), quick:true};
+ if(MEDP.on)medStop();
+ return medTellGo();}
 function medSayPlay(arg){
  var at=String(arg).split('|'), name=at[0].replace(/^my /,''), min=+at[1]||0;
+ if(name==='sleepscape'||name==='any')return medQuick(name==='any'?'':'sleep',min);
  var all=medNames(), hit=null;
  if(/^(?:last one|last journey|last sound|last)$/.test(name)){
   var k=devGet('medlast'); hit=all.filter(function(x){return x[2]===k;})[0];
@@ -86560,6 +86625,7 @@ function medSayPlay(arg){
     var near=all.slice().sort(function(a,b){return medNear(name,a[0])-medNear(name,b[0]);}).map(function(x){return x[1];}).filter(function(n,i,a){return a.indexOf(n)===i;});
     return 'I do not have '+name+'. The nearest are '+near[0]+' and '+near[1]+'.';}}}
  if(min)medLenSet(min);
+ else if(MED_JOURNEYS.some(function(d){return d.id===hit[2]&&(name===d.id||name===d.nm.toLowerCase());}))return medQuick(hit[2],0);
  if(hit[2]==='att'){setTab(TAB.JOURNEY); MED_ACT.door('att'); return 'Attention training. Press play when you are ready.';}
  var spec=hit[2].indexOf('plain:')===0?medPlain(hit[2].slice(6)):medJrSpec(hit[2]);
  if(!spec)return 'That one is no longer saved.';
@@ -86600,11 +86666,14 @@ var MED_TELL=null, MED_KEEPQ=null, MED_WAIT_MS=90000;
 function medNeed(){
  if(MED_TELL&&Date.now()-MED_TELL.at>MED_WAIT_MS)MED_TELL=null;
  return MED_TELL?MED_TELL.need:'';}
+/* asked for by name: which one, then how long, and nothing else */
+var MEDQUICK_Q={id:'Which one: Sleep, Calm, Anxious or Grief?',len:'For how long: five, ten, fifteen or twenty minutes?'};
 function medTellGo(){
- var a=MED_TELL.ans, need=medtellNext(a,MED_TELL.whole);
+ var a=MED_TELL.ans, need=MED_TELL.quick?(!a.id?'id':!a.len?'len':''):medtellNext(a,MED_TELL.whole);
+ if(MED_TELL.quick&&need){MED_TELL.need=need; MED_TELL.at=Date.now(); return MEDQUICK_Q[need];}
  if(need){MED_TELL.need=need; MED_TELL.at=Date.now(); return MEDTELL_Q[need];}
- MED_TELL=null;
- var spec=medToldSpec(a); medLenSet(a.len); spec.voice=true; MEDV.cur=spec; MEDV.view='play';
+ var quick=MED_TELL.quick; MED_TELL=null;
+ var spec=quick?medJrSpec(a.id):medToldSpec(a); if(!spec)return 'That one is no longer saved.'; medLenSet(a.len); spec.voice=true; MEDV.cur=spec; MEDV.view='play';
  var said=spec.nm+', '+medLen(a.len)+' minutes.';
  /* the care note is read before the first play ever, and it is on the player */
  if(!devGet('medcare')){setTab(TAB.JOURNEY); MEDV.cur=spec; MEDV.view='play'; medRender(); medPlay(); return said+' Read the note first.';}
@@ -140339,7 +140408,8 @@ function hubThread(){
 function hubKnowMe(){
  if(showOnly())return hubExample();
  return picSay(picRead(CURP,{past:srcHistoryAllowed(SRC_HISTORY_GRANT),releases:rcptOf(CURP.id).length}));}
-function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Ask for more and I say the rest.';}
+/* what she does, his words, 28 December, ahead of the menu */
+function hubHelp(){return 'I run at 100% coherence, to help you see yourself with as much clarity as you can. I can check your avatar, run a quick release, or start your ritual. Ask for more and I say the rest.';}
 /* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
    any page: the Story page is where its symbols are, so it goes there first.
    A worked example is never shown it, and a card that is already open is not
@@ -142655,6 +142725,9 @@ function hubSetDrafts(){
 function hubSetDraft(){
  var d=hubSetDrafts()[CURP.id], out={}; if(!d||typeof d!=='object')return out;
  if(hubSetRows().some(function(p){return p.k===d.k;}))out.k=d.k;
+ if(Array.isArray(d.steps)&&d.steps.length&&d.steps.length<4&&d.steps.every(function(k){return hubSetRows().some(function(p){return p.k===k;});}))out.steps=d.steps;
+ /* the mark of a ritual that came off the avatar's answers */
+ if(BANDS.indexOf(d.seat)>=0)out.seat=d.seat;
  if(d.on===null||(Array.isArray(d.on)&&d.on.length&&d.on.every(function(n){return [0,1,2,3,4,5,6].indexOf(n)>=0;})))out.on=d.on;
  if(d.at===''||ritAtOk(d.at))out.at=d.at;
  if(Math.floor(d.tm)===d.tm&&d.tm>=1&&d.tm<=240)out.tm=d.tm;
@@ -142669,15 +142742,16 @@ function hubSetRows(){return rit9Fit(ritRead());}
 function hubSetTop(){return ritRead().c.called;}
 function hubSetRit(lead){
  if(showOnly())return hubExample();
- var D=hubSetNow(), on=D.k!==undefined;
+ var D=hubSetNow(), on=D.k!==undefined||!!D.steps;
  return hubSetNext(D,on?'Let\'s pick up where we stopped.':lead||'');}
 /* the next thing the pop-up needs, or the whole of it with the question */
 function hubSetNext(D,lead){
  var q=function(step,line){return hubSetAsk({k:'ritual',step:step},(lead?lead+' ':'')+line);};
- if(!D.k){var c=hubSetTop(); return q('k','Do you want '+c.nm+', '+hubSetMin(c.min)+', or another?');}
+ if(!D.k&&!D.steps){var c=hubSetTop(); return q('k','Do you want '+c.nm+', '+hubSetMin(c.min)+', or another?');}
  if(D.on===undefined)return q('on','Which days, or every day?');
  if(D.at===undefined)return q('at',D.part?'What time in the '+D.part+'?':'What time, or any time?');
- var p=ritPr(D.k), say=p.nm+', '+hubSetSayDays(D.on)+(D.at?' at '+hubSetSayAt(D.at):'')+', '+hubSetMin(D.tm||p.min)+', '+RIT_REP_SAY[RIT9_REP];
+ var nm=D.steps?hubSetNames(D.steps):ritPr(D.k).nm, len=D.tm||(D.steps?ritMin(D.steps):ritPr(D.k).min);
+ var say=nm+', '+hubSetSayDays(D.on)+(D.at?' at '+hubSetSayAt(D.at):'')+', '+hubSetMin(len)+', '+RIT_REP_SAY[RIT9_REP];
  return hubSetArm({k:'ritual',step:'add'},(lead?lead+' ':'')+say+'. Add it?',say,true);}
 function hubSetMin(n){return n+(n===1?' minute':' minutes');}
 
@@ -142694,7 +142768,7 @@ function hubSetTake(v,armed){
  a=a&&a.kind==='set'?a:null; q=q&&q.pid===CURP.id?q:null;
  var x=a||q; if(!x||Date.now()-x.at>HUB_SET_MS)return false;
  /* asked for more, a stop or a no is the end of the list and not a setup left off */
- if(x.more&&!a&&(HUBS_STOP.test(t)||HUBS_NOMORE.test(t))){hubSay(hubSetDone()); return true;}
+ if(x.more&&!a&&(HUBS_STOP.test(t)||HUBS_NOMORE.test(t))){hubSay(hubSetDone(x)); return true;}
  /* a thread reads its own no and not now: on an offer they rest that thread (ui/hubthread.js) */
  if(HUBS_STOP.test(t)&&(x.k!=='thread'||a)){hubSetHold(a); hubSay(HUB_SET_LATER); return true;}
  if(a&&HUB_YES.test(t)){
@@ -142709,6 +142783,10 @@ function hubSetTake(v,armed){
   if(a){a.at=Date.now(); HUB.armed=a;}else HUB.set=Object.assign(q,{at:Date.now()});
   hubSay(heard); return true;}
  if(hubIntent(v,{running:hubRunning()})||(x.k!=='ritual'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t))){hubSetHold(a); return false;}
+ /* the two offers after the avatar take a yes, a no or a repeat, and anything else is talk */
+ if(a&&(a.k==='point'||a.k==='rstart')){
+  if(!HUBS_AGAIN.test(t))return false;
+  a.at=Date.now(); HUB.armed=a; hubSay(a.line); return true;}
  var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.more||x.step==='pick'||x.step==='stay')&&HUB_YES.test(t))?hubSetAsk(x,x.line)
   :x.k==='avatar'?hubSetWho(v,t,x):x.k==='thread'?(a?'':hubThrHear(v,t,x)):hubSetPlan(v,t,x);
  if(!line)return false;
@@ -142738,7 +142816,7 @@ function hubSetWho(v,t,x){
   if(HUB_YES.test(t)||HUBS_READY.test(t))return hubSetAsk({k:'avatar',step:x.todo[0],todo:x.todo},HUB_SET_Q[x.todo[0]]);
   return '';}
  if(x.more){
-  if(HUBS_NOMORE.test(t))return hubSetDone();
+  if(HUBS_NOMORE.test(t))return hubSetDone(x);
   if(HUB_YES.test(t))return hubSetAsk(x,'What is it?');
   cap-=String((CURP.avatar||{}).shedDescription||'').length+2;
   if(text.length>cap)return hubSetAsk(x,'That would pass '+AV_CAP.shedDescription+' characters in all. Say it shorter, or say that\'s all.');}
@@ -142749,10 +142827,58 @@ function hubSetWho(v,t,x){
 function hubSetOn(x,lead){
  var todo=x.todo.slice(1);
  return todo.length?hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:x.edit},lead+' '+HUB_SET_Q[todo[0]])
-  :lead+' '+hubSetDone();}
+  :lead+' '+hubSetDone(x);}
 /* one half may still be open when the person asked to change only the other */
-function hubSetDone(){
- return hubSetLeft().length?'Your avatar is under Play, then Avatar.':HUB_AV_DONE+fhArch();}   /* the two offered back, ui/hubfirst.js */
+function hubSetDone(x){
+ if(hubSetLeft().length)return 'Your avatar is under Play, then Avatar.';
+ /* a first setup goes on to the point and a ritual; a change to one half does not */
+ var next=x&&!x.edit?hubSetPoint()||hubSetRitOffer(HUB_AV_DONE):'';
+ return next||HUB_AV_DONE+fhArch();}   /* the two offered back, ui/hubfirst.js */
+/* ---------------- from the answers to a ritual, 28 December ----------------
+   "the avatar builder, when that gets set up, should already tease out the starting rituals". The two answers are
+   put on a point of the avatar by the page's own writer (avSeatAdd), on a yes. Then a small ritual is offered, two
+   practices from the library picked off their stories where there are any, with the days and time asked the usual
+   way and saved only on a yes. Then the release that is in the avatar's way, offered and never started. */
+/* the point carrying the most on their reading, their own answer with no reading, the root with neither */
+function hubSetSeat(text){
+ var R=ritRead(); if(!R.r.unread)return R.c.band;
+ var b=text?parseStory(text).bands:null; return b&&b.length?b[0]:'Root';}
+/* one line each way, under 200 characters, which is all the boundary takes back for a point */
+function hubSetPair(){
+ var a=(CURP&&CURP.avatar)||{}, be=String(a.description||'').trim(), no=String(a.shedDescription||'').trim();
+ if(no.length>=200)no=no.split('; ')[0];
+ return be&&no&&be.length<200&&no.length<200&&!(a.pairs||[]).some(avatarValid)?{be:be,notbe:no}:null;}
+function hubSetPoint(){
+ var pr=showOnly()?null:hubSetPair(); if(!pr)return '';
+ var seat=hubSetSeat(pr.notbe), story=parseStory(pr.notbe).imprints.length;
+ return hubSetArm({k:'point',seat:seat,be:pr.be,notbe:pr.notbe},HUB_AV_DONE+' Save both on your '+srcSeatSay(seat).replace(/^the /,'')
+  +' point'+(story?', and what holds you back in your journal':'')+'?','',true);}
+function hubSetPointSave(a){
+ var n=((CURP.avatar||{}).pairs||[]).length;
+ AV.drafts[a.seat]={be:a.be,notbe:a.notbe}; AV.edit=null;
+ avSeatAdd(a.seat);
+ return ((CURP.avatar||{}).pairs||[]).length>n;}
+/* the reading's own practice where a story gives one, then breath. With no story, breath and one for the point */
+function hubSetStarter(seat){
+ var rows=hubSetRows(), R=ritRead(), has=function(k){return rows.some(function(p){return p.k===k;});};
+ var fit=rows.filter(function(p){return !p.tc&&p.track===TRACK4BAND[seat]&&p.min<=10&&['box','sig','refine'].indexOf(p.k)<0;})[0];
+ var first=!R.r.unread&&R.c.called&&has(R.c.called.k)?R.c.called.k:'box';
+ var second=first!=='box'?'box':fit?fit.k:'slow';
+ return [first,second].filter(function(k,i,l){return has(k)&&l.indexOf(k)===i;});}
+function hubSetNames(steps){return steps.map(function(k){return ritPr(k).nm;}).join(' and ');}
+/* '' when there is nothing to offer: an example, or a ritual already running */
+function hubSetRitOffer(lead){
+ if(showOnly()||hubSetRuns().length)return '';
+ var a=(CURP&&CURP.avatar)||{}, seat=hubSetSeat(String(a.shedDescription||'')), steps=hubSetStarter(seat);
+ if(!steps.length)return '';
+ return hubSetArm({k:'rstart',steps:steps,seat:seat},lead+' Want a small ritual to practise it: '+hubSetNames(steps)+', '+hubSetMin(ritMin(steps))+'?','',true);}
+/* what is in the avatar's way, offered once the ritual is in. Nothing starts without the yes */
+function hubSetRelOffer(){
+ var b=meterBudget(CURP); if(!b.allow||!(b.left>0)||hubRunning())return '';
+ var ids=avQueueAll().filter(function(n){return !n.story&&BY[n.i];}).slice(0,3).map(function(n){return n.i;});
+ var feel=ids.length?hubFeels(ids):''; if(!feel)return '';
+ HUB.armed={at:Date.now(),kind:'fullrel',pid:CURP.id,ids:ids};
+ return ' Your release is lined up, starting with what gets in your avatar\u2019s way. That\u2019s '+feel+'. Open it?';}
 /* one sentence may hold more than the question asked for ("box breathing,
    weekdays at seven"), so every field said is read, and only the field asked
    about may be read loosely. A LONG SENTENCE WITH NONE OF THEM IN IT IS TALK:
@@ -142767,7 +142893,7 @@ function hubSetPlan(v,t,x){
  if(m.n!==null&&!(hit.length&&hubSetNorm(hit[0].nm)===hubSetNorm(v))){D.tm=m.n; got=true;}
  if(days!==undefined){D.on=days; got=true;}
  if(at){if(at.at!==undefined){D.at=at.at; delete D.part;} else{D.part=at.part; delete D.at;} got=true;}
- if(hit.length===1){D.k=hit[0].k; got=true;}
+ if(hit.length===1){D.k=hit[0].k; delete D.steps; got=true;}
  else if(hit.length>1&&s==='k'){hubSetPut(D); return hubSetWhich(hit.slice(0,3));}
  if(long&&!hit.length&&m.n===null&&days===undefined&&!at&&!/\b(?:another|other|different|practice|days?|time)\b/.test(t))return '';
  if(s==='k'&&!hit.length){
@@ -142780,7 +142906,7 @@ function hubSetPlan(v,t,x){
  if(s==='fix'&&!got){
   if(/\bdays?\b/.test(t)){delete D.on; got=true;}
   else if(/\btime|when|hour\b/.test(t)){delete D.at; delete D.part; got=true;}
-  else if(/\b(?:practice|ritual|what|exercise)\b/.test(t)){delete D.k; got=true;}}
+  else if(/\b(?:practice|ritual|what|exercise)\b/.test(t)){delete D.k; delete D.steps; got=true;}}
  if(!got)return hubSetAsk(x,s==='add'||s==='fix'?'What should change: the practice, the days or the time?'
   :s==='on'?'Say every day, weekdays, or the days by name.':s==='at'?'Say an hour, like seven in the morning, or any time.':x.line);
  hubSetPut(D);
@@ -142794,24 +142920,39 @@ function hubSetRun(a){
  HUB.did=false;
  if(showOnly())return hubExample();
  if(a.k==='thread')return hubThrRun(a);
+ if(a.k==='point'){
+  if(!hubSetPointSave(a))return HUB_SET_NOT;
+  HUB.did=true; return hubSetRitOffer('Saved.')||'Saved.'+fhArch();}
+ if(a.k==='rstart'){
+  hubSetPut({steps:a.steps,seat:a.seat});
+  return hubSetNext(hubSetNow(),'');}
  if(a.k==='avatar'){
   var v=CURP.avatar||avatarBlank();
   var ok=a.step==='be'?avIdPut({name:v.name,title:v.title,description:a.text}):avShedPut({shedName:v.shedName,shedDescription:hubSetAll(a)});
   if(!ok){hubSetHold(a); return HUB_SET_NOT;}
   HUB.did=true;
   if(S.tab===TABREAL(TAB.INTAKE))renderAvatar();
-  if(a.step==='shed')return hubSetAsk({k:'avatar',step:'shed',todo:['shed'],more:true},'Saved. '+HUB_AV_MORE);
+  if(a.step==='shed')return hubSetAsk({k:'avatar',step:'shed',todo:['shed'],edit:a.edit,more:true},'Saved. '+HUB_AV_MORE);
   return hubSetOn(a,'Saved.');}
- var D=hubSetNow(), p=ritPr(D.k), was=RIT9.pop, done=false;
- if(!p||D.on===undefined||D.at===undefined)return HUB_SET_NOT;
- RIT9.pop={kind:rit9KindOfStep(D.k),nm:p.nm,on:D.on||[0,1,2,3,4,5,6],at:D.at,tm:D.tm?String(D.tm):'',where:'',from:null,rel:null,edit:null};
- try{done=rit9Add()===true;}finally{RIT9.pop=was;}
+ var D=hubSetNow(), p=D.steps?null:ritPr(D.k), was=RIT9.pop, done=false;
+ if(!(p||D.steps)||D.on===undefined||D.at===undefined)return HUB_SET_NOT;
+ if(D.steps){
+  /* more than one practice is one ritual, which the pop-up cannot add, so its own start is called */
+  var W={on:D.on,at:D.at,rep:RIT9_REP}, S0=ritWhenSpan(W,ritToday0()), st=ritRead(), seat=st.r.unread?D.seat||'':st.c.band;
+  done=ritStartPlan({steps:D.steps,band:seat,track:ritPr(D.steps[0]).track,tags:seat?[seat]:null,at:D.at||null,tm:D.tm||null,where:'',
+   on:D.on,days:S0.days,fromDay:S0.from,join:true},'Added. '+hubSetNames(D.steps)+'.')===true;}
+ else{
+  RIT9.pop={kind:rit9KindOfStep(D.k),nm:p.nm,on:D.on||[0,1,2,3,4,5,6],at:D.at,tm:D.tm?String(D.tm):'',where:'',from:null,rel:null,edit:null};
+  try{done=rit9Add()===true;}finally{RIT9.pop=was;}}
  if(!done)return HUB_SET_NOT;
  HUB.did=true; hubSetPut(null);
  var d0=ritToday0(), first=ritWhenSpan({on:D.on,rep:RIT9_REP},d0).from;
- return 'It\'s in your week. It starts '+(first===d0?'today':first===d0+1?'tomorrow':'on '+RIT_WDF[ritWd(first)])+'.';}
+ return 'It\'s in your week. It starts '+(first===d0?'today':first===d0+1?'tomorrow':'on '+RIT_WDF[ritWd(first)])+'.'
+  +(D.seat?hubSetRelOffer()||fhArch():'');}
 function hubSetNo(a){
  if(a.k==='thread')return hubThrNo(a);
+ if(a.k==='point')return hubSetRitOffer('Okay, not saved there.')||'Okay, not saved there.'+fhArch();
+ if(a.k==='rstart')return 'Okay. It\u2019s here when you want it.'+fhArch();
  if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit,more:a.more},a.more?HUB_AV_MORE:HUB_SET_Q[a.step]);
  return hubSetAsk({k:'ritual',step:'fix'},'What should change: the practice, the days or the time?');}
 
@@ -143006,6 +143147,82 @@ function hubTopicNote(){
  var m=n&&addrSay(n); if(!m)return null;
  return {nm:hubTopicNm(n),t:'You have been talking about '+hubTopicNm(n)+', which is about '+hubTopicTheme(n)+'. In this app it means: '+m};}
 cqPlug({id:'explain',read:{explain:hubExplain}});
+/* THE DIALS, SAID, 28 December (engine/hubintent.js). One plain sentence off
+   the app's own numbers, then one offer. A good thing held high is never called
+   impaired: the five state words are for held weight only. Nothing here writes. */
+var HUB_UNREAD='Nothing is read yet, so I have no number for that. Tell me what happened and it fills in.';
+function hubOfferTalk(name,intent,arg){
+ HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:{name:name,intent:intent,arg:arg},ids:null,heard:String(HUB.ask||'your reading').trim()};}
+function hubBand(p){return p<34?'low':p<67?'in the middle':'high';}
+function hubDialSay(k){
+ var r=computeSeen(); if(!r||r.unread)return '';
+ if(k==='balance'){var b=r.balance;
+  if(!b.read)return '';
+  if(Math.abs(b.lean)<.05)return 'Your balance is about even between masculine and feminine.';
+  return 'You are leaning '+(Math.abs(b.lean)<.34?'a little ':'clearly ')+(b.lean>0?'masculine':'feminine')+'.';}
+ if(k==='orientation'){var L=leanRead(r); if(L.read===false)return '';
+  var m=Math.round(L.mal);
+  return 'What you carry is '+(m<45?'mostly not costing you':m>55?'mostly costing you':'about half costing you')+', around '+m+' percent on the costing side.';}
+ if(k==='compass'){var v=cqFigure(r);
+  return v===null?'Your compass needs every law answered before it can place you.'
+   :'On your compass your coherence is '+hubPct('cq',v)+' and the charge you carry is '+hubPct('dq',r.DQ)+'.';}
+ if(k==='flow'){var f=flSpeed(); return 'Your flow is about '+hubPct('flow',f)+', which is what gets from the base of your spine to the top of your head.';}
+ if((k==='vitality'||k==='radiance'||k==='energy')&&r.felt===false)return '';
+ var x=k==='vitality'?r.X:k==='awareness'?r.Y:k==='will'?r.Z:k==='radiance'?r.radiance:(r.X+r.Y+r.Z)/3;
+ var p=Math.round(100*x);
+ return 'Your '+k+' is '+hubBand(p)+', around '+p+' percent.';}
+function hubDial(k){
+ var say=hubDialSay(k);
+ if(!say){var r=computeSeen(); return {say:!r||r.unread?HUB_UNREAD:'Your '+k+' is not read yet. There is not enough entered to name it.',facts:null};}
+ if(/needs every law/.test(say))return {say:say,facts:null};
+ hubOfferTalk('dial-mean','dialmean',k);
+ return {say:say+' Would you like to talk about what that means?',facts:null};}
+var HUB_DIAL_MEAN={balance:'Masculine is energy sent outward, into doing and the world. Feminine is energy held inward, into feeling and taking in. Neither is better, and neither means a man or a woman.',
+ compass:'The compass sets how well you keep your laws beside the weight you carry. It shows where you stand today, and it moves.'};
+function hubDialMean(k){
+ var m=HUB_DIAL_MEAN[k]||unpackOf(k,'rail'); 
+ return {say:(m||'It is one of the readings on your panel.')+' Where do you notice that in your week?',kind:'define'};}
+/* WHAT A WORD MEANS, then their own reading of it when it is a dial */
+function hubMean(w){
+ var t=hubTerm(w); if(!t)return '';
+ var own=new RegExp('^(?:'+HUB_DIALS+')$').test(t.w)?hubDialSay(t.w):'';
+ if(!own&&(t.w==='cq'||t.w==='coherence')){var c=hubCq(); own=c.facts?c.say:'';}
+ return {say:t.d+(own?' '+own:''),kind:'define'};}
+/* A SEAT'S TONE. A sound reference the app ties to a seat, never a reading of
+   the body and never a cure. It sounds only when asked, after her line, with
+   the microphone shut, and not at all with sound off. */
+var HUB_SEATN={root:'Root',sacral:'Sacral',solar:'Solar',heart:'Heart',throat:'Throat',eye:'3rd Eye',crown:'Crown'};
+function hubSeatHeld(b){
+ var r=computeSeen(); if(!r||r.unread)return '';
+ var n=NODES.filter(function(x){return x.b===b&&x.sq>0;}).sort(function(a,c){return c.sq-a.sq;})[0];
+ return n?'The heaviest place there, '+hubTopicNm(n)+', is '+nodeStateOf(n.sq).nm+', around '+Math.round(weightShown(n.sq)*10)+' percent.':'Nothing is held there in your reading.';}
+function hubSeatTone(arg){
+ var a=String(arg).split('|'), b=HUB_SEATN[a[0]], hz=b&&seatHz(b); if(!hz)return '';
+ var nm=a[0]==='eye'?'third eye':a[0], lead='The app ties '+hz+' hertz to your '+nm+' seat. It is a sound reference, not a measure of your body.';
+ var held=hubSeatHeld(b); if(held)lead+=' '+held;
+ if(a[1]==='play')return {say:lead+' '+hubTonePlay(a[0]),kind:'define'};
+ hubOfferTalk('play-tone','toneplay',a[0]);
+ return {say:lead+' Want to hear it?',kind:'define'};}
+function hubTonePlay(k){
+ var b=HUB_SEATN[k], hz=b&&seatHz(b); if(!hz)return '';
+ var why=sfxWhy(true); if(why==='off'||why==='quiet')return 'Sound is off, so I will not play it. You can turn it on in your profile.';
+ var n=0, go=function(){
+  /* after her own line has finished */
+  if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort)&&n++<60){setTimeout(go,250); return;}
+  medClaim(); HUB.toned=hz; tone({f0:hz,ms:5000,a:600,hold:3200,peak:.12,lp:2400});};
+ setTimeout(go,900);
+ return 'Here it is.';}
+cqPlug({id:'record',read:{dial:hubDial,dialmean:hubDialMean,seattone:hubSeatTone,toneplay:function(k){return {say:hubTonePlay(k),kind:'define'};}}});
+cqPlug({id:'explain',read:{word:hubMean}});
+/* the challenges on their week, by name, off the rows the Ritual page keeps */
+function hubWeekChal(){
+ var nm=[]; ritSched().forEach(function(r){
+  if(r.kind!=='chal')return;
+  var c=ritSchedChal(r,{})||rit9ChalOf(String(r.id).slice(3)); if(c&&nm.indexOf(c.nm)<0)nm.push(c.nm);});
+ if(!nm.length){hubOfferTalk('open-ritual','show','ritual'); return 'No challenge is on your week yet. Want to set one up?';}
+ return (nm.length>1?'Your challenges this week are ':'Your challenge this week is ')+ritsayList(nm)+'.';}
+cqPlug({id:'ritual',read:{weekchal:hubWeekChal}});
+cqPlug({id:'cq',read:{purpose:function(){return {say:'My job is to help you become your best self. Together we find the old stories that hold you back and let them go. Then we build small habits so calm can become your normal, and your mind, body and feelings can work at their best.',kind:'define'};}}});
 
 try{window.__at&&window.__at('ui/hubmore.js');}catch(e){}
 /* ============================================================
@@ -161639,7 +161856,8 @@ function secAlign(){
  var x=Math.max(0,Math.round(pad+ra.left-rb.left+(mid?(ra.width-rb.width)/2:0)));
  top.style.setProperty('--secx',x+'px');}
 function secGo(sec){
- var k=SEC_LAST[sec];
+ var door=TABDEF.filter(function(T){return T.sec===sec&&T.always;})[0];
+ var k=door?door.k:SEC_LAST[sec];
  /* A SECTION'S DOOR IS ITS home ENTRY WHEN IT NAMES ONE, 22 December: Play
     lists the Avatar first on its strip but opens on the Field. Position
     alone decided this until the strip's order and its landing parted. */
@@ -187118,5 +187336,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014988465"></div>
+<div id="eof" hidden data-len="015006016"></div>
 </body></html>

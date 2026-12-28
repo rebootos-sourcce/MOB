@@ -770,6 +770,7 @@ jobs:
           - { gate: killkeep, timeout: 10, command: node tests/killkeep.js }
           # a start that reads the store as empty, 27 December: the record comes back and no blank is written over it
           - { gate: emptystart, timeout: 10, command: node tests/emptystart.js }
+          - { gate: hubdials, timeout: 20, command: node tests/hubdials.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # CQ's daily summary, 25 December: the Summary page's own words a view at a time, only when asked (tests/hubday.js)
           - { gate: hubday, timeout: 20, command: node tests/hubday.js }

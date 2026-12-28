@@ -1059,7 +1059,7 @@ const NODESTATE_PROPOSED=[
  {at:6.5, nm:'heavily impaired'},
  {at:4,   nm:'moderately impaired'},
  {at:0.1, nm:'impaired'},
- {at:0,   nm:'open'}];
+ {at:0,   nm:'flowing'}];
 /* THE WORD READS THE FIGURE THE SCREEN PRINTS, the tierOf lesson. Weights
    print with toFixed(1), so 3.96 prints 4.0 and must read at 4, and 0.04
    prints 0.0 and must read open. */

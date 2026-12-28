@@ -111,6 +111,8 @@ const saved = p => p.evaluate(() => { const o = JSON.parse(JSON.stringify(valida
 const card = p => p.evaluate(() => { const c = [...document.querySelectorAll('#cqread .cq-cq')].pop(); return !c ? null : { t: c.textContent.trim(), mark: !!c.querySelector('.src-mk'), yes: !!document.querySelector('#hubyes') }; });
 const BE = 'Someone calm who says the hard thing', SHED = 'The one who panics when it goes quiet';
 const DONE = 'Your avatar is set up. It is under Play, then Avatar. Ask me about it here any time.';
+/* CHANGED 28 December: a first setup goes on to the point and a ritual, so the closing line leads into that question */
+const ENDS = s => s.indexOf(DONE + ' Save both on your ') === 0 && /\?$/.test(s);
 
 const body = async browser => {
   let avTalk, ritTalk;
@@ -140,7 +142,7 @@ const body = async browser => {
     s = await type(p, 'yes');
     ok(s === 'Saved. Anything else holding you back?', 'and asks for the next: ' + J(s));
     s = await type(p, 'no');
-    ok(s === DONE, 'a no ends the list, and it says where the avatar is: ' + J(s));
+    ok(ENDS(s), 'a no ends the list, and it says where the avatar is: ' + J(s));
     avTalk = await saved(p);
     ok((await p.evaluate(() => S.tab === TABREAL(TAB.STORY) && !SRC_CHAT.some(x => x.w === 'me') && (CURP.story.entries || []).length === 0)), 'without leaving the Story, and no answer became a story');
     s = await press(p, 'stcd-avatar');
@@ -185,7 +187,7 @@ const body = async browser => {
     await type(p, 'My fear of looking stupid'); s = await type(p, 'no'); ok(s === 'Anything else holding you back?', 'a no to keeping it keeps nothing and asks again: ' + J(s));
     await type(p, 'I please people'); await type(p, 'yes');
     s = await type(p, 'x'.repeat(260)); ok(/^That would pass 280 characters in all\./.test(s), 'the cap is for all of them: ' + J(s));
-    s = await type(p, 'nothing else'); ok(s === DONE, J(s));
+    s = await type(p, 'nothing else'); ok(ENDS(s), J(s));
     ok((await av(p))[4] === 'I go quiet when it matters; I please people', 'only what was agreed, as it was said: ' + J((await av(p))[4]));
     const b = await block();
     ok(b && J(b.be) === J([BE]) && J(b.shed) === J(['I go quiet when it matters', 'I please people']) && b.w > 0 && b.low <= 1000, 'the Avatar page shows both, on the first screen: ' + J(b));
@@ -306,7 +308,7 @@ const body = async browser => {
     s = await type(q, SHED); s = await type(q, 'later'); s = await press(q, 'stcd-avatar');
     ok(s === 'Keep that as something holding you back?', 'an answer given and not agreed to is held for the yes, not asked again: ' + J(s));
     s = await type(q, 'yes'); ok(s === 'Saved. Anything else holding you back?', J(s));
-    s = await type(q, 'not now'); ok(s === DONE, 'a stop at "anything else" is the end of the list: ' + J(s));
+    s = await type(q, 'not now'); ok(ENDS(s), 'a stop at "anything else" is the end of the list: ' + J(s));
     s = await press(q, 'stcd-ritual'); ok(s === 'Let\'s pick up where we stopped. What time, or any time?', 'and the ritual asks only the time: ' + J(s));
     s = await type(q, 'any time'); ok(s === 'Box Breathing, every day, 5 minutes, for three weeks. Add it?', J(s));
     await type(q, 'yes'); ok(await q.evaluate(() => ritPlans().length === 1 && ritPlans()[0].at === null && !(CURP.id in JSON.parse(STORE.get('source.ritualsetup') || '{}'))), 'it is added, and the held answers are gone');
@@ -317,6 +319,40 @@ const body = async browser => {
      the page opened, so an avatar that was finished rang again on a reload. The
      two first tests also hold the ring (tests/firsttests.js), so they are
      skipped here and what is left is the setup alone. */
+  /* 28 December, his words: "the avatar builder, when that gets set up, should already tease out the starting rituals" */
+  g('FROM THE ANSWERS TO A RITUAL · the point, then the ritual, then the release, each on a yes');
+  {
+    const two = async p => { await press(p, 'stcd-avatar'); await type(p, 'yes'); await type(p, BE); await type(p, 'yes');
+      await type(p, 'I freeze when my boss raises his voice and my throat closes'); await type(p, 'yes'); return type(p, "that's all"); };
+    const state = p => p.evaluate(() => ({ pairs: (CURP.avatar.pairs || []).map(x => [x.be, x.notbe, x.seat]), plans: ritPlans().map(x => x.steps),
+      kept: validateProfile(JSON.parse(JSON.stringify(CURP))).errors || [] }));
+    let p = await open(browser), s = await two(p), r = await state(p);
+    ok(ENDS(s) && !r.pairs.length, 'the point is asked and not yet saved: ' + J([s, r.pairs]));
+    s = await type(p, 'yes'); r = await state(p);
+    ok(r.pairs.length === 1 && r.pairs[0][0] === BE && !!r.pairs[0][2], 'on the yes both are on a point, by the page\'s own writer: ' + J(r.pairs));
+    ok(/^Saved\. Want a small ritual to practise it: .+ and .+, \d+ minutes\?$/.test(s) && !r.plans.length, 'and two practices are offered, nothing added: ' + J([s, r.plans]));
+    s = await type(p, 'yes'); ok(s === 'Which days, or every day?', 'days are asked: ' + J(s));
+    s = await type(p, 'every day'); ok(/What time/.test(s), 'then the time: ' + J(s));
+    s = await type(p, 'seven in the morning'); r = await state(p);
+    ok(/ and .+, every day at 7 in the morning, \d+ minutes, for three weeks\. Add it\?$/.test(s) && !r.plans.length, 'all of it is said back first: ' + J(s));
+    s = await type(p, 'yes'); r = await state(p);
+    ok(/^It's in your week\./.test(s) && r.plans.length === 1 && r.plans[0].length === 2, 'one ritual of two practices, on the yes: ' + J([s, r.plans]));
+    ok(!r.kept.length, 'and the record loads again: ' + J(r.kept));
+    ok(await p.evaluate(() => !RUN.open), 'no release starts by itself');
+    if (/Open it\?$/.test(s)) { s = await type(p, 'no'); ok(await p.evaluate(() => !RUN.open), 'a no to the release starts nothing: ' + J(s)); }
+    await p.cx.close();
+
+    p = await open(browser); await two(p); s = await type(p, 'no'); r = await state(p);
+    ok(/^Okay, not saved there\. Want a small ritual/.test(s) && !r.pairs.length, 'a no to the point saves no point, and the ritual can still be had: ' + J(s));
+    s = await type(p, 'not now'); r = await state(p);
+    ok(!r.plans.length && !r.pairs.length, 'not now is respected: ' + J(s));
+    await p.cx.close();
+
+    p = await open(browser); await two(p); await type(p, 'yes'); s = await type(p, 'skip'); r = await state(p);
+    ok(s === 'Okay. We can pick this up later.' && !r.plans.length, 'skip leaves it: ' + J(s));
+    await p.cx.close();
+  }
+
   g('THE RING · finished stays finished, half finished still rings');
   {
     const p = await open(browser);

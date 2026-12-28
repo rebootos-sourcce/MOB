@@ -10,6 +10,25 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The avatar setup leads into a starting ritual (28 December)
+
+His words, typed: "the avatar builder, when that gets set up, should already tease out the starting rituals."
+
+- After the two answers SeaQ asks to save both on a point of the avatar, saved by the page's own writer on a yes. Team's pick for the point: the one carrying the most on their reading, their own answer with no reading, the root with neither. What holds them back goes in the journal, and the question says so.
+- Then a small ritual of two practices, off their stories where there are any: the reading's practice and Box Breathing, or Box Breathing and a short one for the point. Days and time are asked, it is said back whole, and it is added on a yes. A no to one thing changes it through the usual question. "Not now", "skip" and "stop" leave it.
+- Then the release in the avatar's way is offered and never started.
+- Not offered when a ritual is already running, or after a change to one half. The walk through, the new questions and the cards in `send/seaq-commands/avatar-walkthrough.md` are not built.
+
+## SeaQ and the instruments: five state words, and what she answers (28 December)
+
+His words: flowing, impaired, moderately impaired, heavily impaired, blocked. "She could say it's impaired by around 63%." "If I ask how's my balance, she can go, you're leaning a little feminine."
+
+- For everything SeaQ says about energy or flow the word comes first and the rounded percent after it. Blocked is only the top rung. OVERRIDDEN: the bottom rung's "open" is now "flowing". One table maps figure to word, `NODESTATE_PROPOSED` in `engine/data/canon.js`. The split is the team's pick: nothing held, under 4, from 4, from 6.5, from 9.
+- A high figure of a good thing (radiance, coherence, flow) is never given these words.
+- The Insight rail's four icon words are unchanged.
+- A sleepscape or a named journey with no length said is asked "For how long" (team's pick: 5, 10, 15 or 20 minutes).
+- A seat's tone is a sound reference the app ties to the seat, never a measure of the body. It plays only when asked and stays off when sound is off.
+
 ## SeaQ welcomes a first arrival, once (28 December)
 
 His words, typed: "what I want to do with CQ for first time users when they land on the page is have CQ provide a greeting. Very welcoming and warm. You know, welcome to Attuned. The name of the user. You've taken a big step into seeing what's been secretly running you. I'm CQ." Then: "Your guide." Then: "I'm CQ, your guide... together we will see what stories are running your life, and name them, and show you how they work across your system."
