@@ -13,7 +13,7 @@ const SEED=require('./seed.js');
 let P=0,F=0;
 const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
 const YES=['Head','Back of head','Neck','Shoulder','Chest','Abdomen','Palm','Back of hand','Hip','Sacrum','Mid back',
-  'Thigh','Back of thigh','Knee','Back of knee','Shin','Calf','Ankle','Foot','Heel'];
+  'Thigh','Back of thigh','Knee','Back of knee','Shin','Calf','Ankle','Foot','Heel','Trap','Upper back'];
 const BAD=/\byour pain\b|\bpain is\b|harmless|lockjaw|diagnos|symptom|disorder|disease|syndrome|migraine|arthritis|\bibs\b|reflux|sciatica|anxiety|depress|trauma|\u2014|\u2013/i;
 (async()=>{
  const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
@@ -49,7 +49,10 @@ const BAD=/\byour pain\b|\bpain is\b|harmless|lockjaw|diagnos|symptom|disorder|d
   ok(/have not admitted/.test(ft)&&/If your feet hurt/.test(ft),'PC4 '+W+' left foot: '+ft.slice(0,300));
   const mid=await read('back:Mid back:');
   ok(/grief/.test(mid),'PC4 '+W+' mid back: '+mid.slice(0,200));
-  for(const k of ['front:Forearm:l','back:Buttock:r','back:Upper back:','back:Low back:']){
+  const tl=await read('back:Trap:l'), ub=await read('back:Upper back:');
+  ok(/Left side, inside you/.test(tl)&&/more than your share/.test(tl)&&!/Right side/.test(tl),'PC4 '+W+' left trap: '+tl.slice(0,200));
+  ok(/more than your share/.test(ub),'PC4 '+W+' upper back: '+ub.slice(0,200));
+  for(const k of ['front:Forearm:l','back:Buttock:r','back:Low back:']){
    const t=await read(k); ok(!t,'PC4 '+W+' '+k+' says nothing: '+t.slice(0,120));}
   if(W>700){
    await pg.evaluate(()=>{bmDialClose();bmSetFace('front');bmRegBar();}); await pg.waitForTimeout(300);

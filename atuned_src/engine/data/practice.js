@@ -401,7 +401,11 @@ var PARTCHECK=(function(){
   'Hip':[{l:'Do you feel stuck, or not safe to move on? Check what keeps spinning in your head.',
     r:'Do you feel stuck, or not safe to move on, in something you are doing?'}],
   'Sacrum':[{nm:'Pelvis and sacrum',b:'Do you not feel safe to say what you feel? Do you feel you never get what you want?'}],
-  'Mid back':[{b:'Is there grief here? You can grieve a failure too. Grief can lean your whole upper body forward.'}]
+  'Mid back':[{b:'Is there grief here? You can grieve a failure too. Grief can lean your whole upper body forward.'}],
+  /* 28 December: the traps and the upper back are about taking on responsibility */
+  'Trap':[{l:'Inside you, are you carrying more than your share and telling yourself it has to be you?',
+    r:'Out in your life, what are you carrying that may not all be yours?'}],
+  'Upper back':[{b:'Are you carrying more than your share, and telling yourself it has to be you?'}]
  };})();
 /* The lines for a region. side is 'l' or 'r' for one side of a sided region,
    and '' for a midline region or both sides together. */
