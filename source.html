@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7974 cd42b778 2026-12-28 20:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7976 3931b366 2026-12-28 20:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -141165,7 +141165,12 @@ function ritsayNone(){return ritPlans().length||ritSched().length?'Nothing is du
 function hubRitList(part){
  var items=ritsayItems(); if(!items.length)return ritsayNone();
  HUB.ritList={at:Date.now(), pid:CURP.id, part:part||''};
- return ritsayLine(items,part||'');}
+ var line=ritsayLine(items,part||'');
+ /* then one offer to start what is left of that part of the day, 28 December */
+ var left=ritsayPick(items,part||'').filter(function(x){return !x.done;});
+ if(!left.length||ritsayCant()||HUB.rit||showOnly())return line;
+ HUB.armed={at:Date.now(), kind:'ritrun', pid:CURP.id, items:left, nocard:true, heard:String(HUB.ask||'my rituals').trim()};
+ return line+' Want to start?';}
 function ritsaySaid(){var L=HUB.ritList; return !!(L&&CURP&&L.pid===CURP.id&&Date.now()-L.at<RITSAY_FRESH);}
 function ritsayOn(){var P=HUB.rit; return !!(P&&CURP&&P.pid===CURP.id);}
 /* a running release has the words to itself; its ready screen does not */
@@ -187336,5 +187341,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015006016"></div>
+<div id="eof" hidden data-len="015006396"></div>
 </body></html>
