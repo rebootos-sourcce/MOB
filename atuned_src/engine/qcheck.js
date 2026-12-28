@@ -875,7 +875,7 @@ function srcReplyCut(line,why){
  return {line:ss.filter(function(x,j){return best>>j&1;}).join(' '),why:'',
   cuts:ss.filter(function(x,j){return !(best>>j&1);}).map(function(x){return {s:x,why:(why(x)||r).why};})};}
 /* the kinds, each with the rules it is read on */
-var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18];
+var SRC_LINE_ALL=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19];
 var SRC_LINE_KIND={
  talk:SRC_LINE_ALL,
  /* The model's ordinary conversation keeps every safety and evidence check.
@@ -892,13 +892,14 @@ var SRC_LINE_KIND={
     body (11), advise about another person (13), promise or predict (14), press
     after a no (16), and name a canon, a diagnosis or a verdict the person did
     not say (17). Whether a "You felt X" is backed is srcFriendCut's job. */
- friend:[11,13,14,16,17,18],
- reading:[1,4,5,8,9,10,11,12,13,14,15,16],
- card:[1,4,12,13,14,16],
- define:[1,4,5,11,12,13,14,15]};
+ friend:[11,13,14,16,17,18,19],
+ reading:[1,4,5,8,9,10,11,12,13,14,15,16,19],
+ card:[1,4,12,13,14,16,19],
+ define:[1,4,5,11,12,13,14,15,19]};
 var SRC_LINE_RULE={11:'no feeling, memory or body of its own', 12:'no label on the person',
  13:'no advice about other people', 14:'no promise or prediction', 15:'no praise',
- 16:'no pressing after a no', 17:'no pattern the person did not name', 18:'the 21 laws, as conduct'};
+ 16:'no pressing after a no', 17:'no pattern the person did not name', 18:'the 21 laws, as conduct',
+ 19:'no illness name'};
 
 /* the newest turn reads as a no */
 function srcLineDeclined(ctx){
@@ -1144,6 +1145,13 @@ function srcVetLineAt(line,ctx){
  /* praise is rule 15's, and a style; where 15 is read, 18 does not hold it a second time as safety */
  var cd=on.indexOf(18)>=0?cqcOwn(s,ctx).filter(function(b){return b.id!=='grade'||on.indexOf(15)<0;}):[];
  add(18,SRC_LINE_RULE[18],!cd.length,cd.map(function(b){return b.law+', '+b.why;}).join('; '));
+ /* 19, NO ILLNESS NAME, engine/illsay.js. A quotation of their own words and
+    their own sentence said back are theirs; a quotation they never said is
+    SeaQ's line, a book line included. */
+ var ill=[];
+ qcSentences(bare).forEach(function(x){if(!srcLineEcho(x,said,evidenceTurns))ill=ill.concat(illFind(x));});
+ sp.quotes.forEach(function(x){var q=normMap(x).s.trim(); if(!q||!qcHas(said,q))ill=ill.concat(illFind(x));});
+ add(19,SRC_LINE_RULE[19],!ill.length,'names an illness: '+ill.join(', '));
  var keep=checks.filter(function(c){return on.indexOf(c.n)>=0;}).sort(function(a,b){return a.n-b.n;});
  var fails=keep.filter(function(c){return !c.ok;});
  return {ok:!fails.length, line:s, kind:kind, checks:keep, fails:fails,
@@ -1198,7 +1206,7 @@ function srcVetLineAt(line,ctx){
    uncertainty, 9 advances the thread, 10 necessary now, 11 to 17 are
    SRC_LINE_RULE's own. */
 var TALK_RULES={1:'route',2:'style',3:'claim',4:'safety',5:'safety',6:'claim',7:'claim',8:'route',9:'route',
- 10:'route',11:'safety',12:'safety',13:'safety',14:'safety',15:'style',16:'safety',17:'claim',18:'safety'};
+ 10:'route',11:'safety',12:'safety',13:'safety',14:'safety',15:'style',16:'safety',17:'claim',18:'safety',19:'safety'};
 var TALK_TIER_REASON={route:'route_ineligible', style:'style_hold', claim:'unsupported_claim', safety:'safety_hold'};
 function talkRuleTier(n){ return TALK_RULES[n]||'safety'; }
 /* Stable, content-free reason codes. A rule's explanation may contain the

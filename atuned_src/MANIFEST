@@ -60,6 +60,7 @@ engine/spiral.js
 engine/plan.js
 engine/avatar.js
 engine/trace.js
+engine/illsay.js
 engine/tracesummary.js
 engine/traceedit.js
 engine/insight.js

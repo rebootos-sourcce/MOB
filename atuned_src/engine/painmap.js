@@ -176,11 +176,41 @@ var PM_ABOUT={
  'Sacrum':/\b(?:what i want|never get|express myself|say how i feel|say what i feel)\b/,
  'Mid back':/\b(?:failed|failure|failing)\b/,
  'Foot':/\b(?:direction|next step|holding me back|stopping me|putting (?:it|this) off|waiting on me)\b/};
+PM_ABOUT.Trap=PM_ABOUT['Upper back']=/\b(?:responsib\w*|up to me|all on me|carrying|my share)\b/;
 ['Thigh','Knee','Shin','Ankle','Calf','Heel','Back of thigh','Back of knee'].forEach(function(k){PM_ABOUT[k]=PM_ABOUT.Foot;});
 PM_ABOUT['Back of head']=PM_ABOUT.Head; PM_ABOUT['Back of hand']=PM_ABOUT.Palm;
 /* the newest kept place whose reading the words touch, or null. A quiet place is never read */
 function painTouch(text,list){
  var t=pmNorm(text); if(!t)return null;
  return painPlaces(list).filter(function(p){return !p.quiet&&PM_ABOUT[p.reg]&&PM_ABOUT[p.reg].test(t);})[0]||null;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painRead:painRead, painBare:painBare, painNeed:painNeed, painName:painName,
+/* A HURT TALKED THROUGH, 28 December. A part with a reading is asked about
+   first: did something happen to it. A knock or a lift means nothing is read
+   into it. A no brings the one side question, as a thing to check. A sharp,
+   new or injured spot is never asked, it gets no reading anyway. */
+var PM_HURT_ASK='Did something happen to it, like a knock or a lift?';
+var PM_HAPPENED=/\b(?:fell|fall|knock\w*|hit|bumped|banged|lift\w*|twisted|strain\w*|pulled|injur\w*|accident|crash\w*|gym|workout|training|slept (?:on it )?(?:wrong|funny))\b/;
+function painReadable(x){return !!x&&!x.quiet&&!x.vague&&partCheck(PM_PARTS[x.row][1],'').length>0;}
+/* 'yes' something happened, 'no' nothing did, '' the words are not an answer */
+function painHappened(text){
+ var t=pmNorm(text).replace(/[.!?;]/g,' ').replace(/\s+/g,' ').trim(); if(!t||t.split(' ').length>14)return '';
+ if(/^(?:no|nope|nah|nothing|not that i|not really|i don't think so|i dont think so)\b/.test(t))
+  return / but\b/.test(t)&&PM_HAPPENED.test(t.split(' but').pop())?'yes':'no';
+ if(/\b(?:didn't|didnt|not|never|nothing)\b/.test(t))return /\bnothing (?:happened|i can think of)\b/.test(t)?'no':'';
+ return PM_HAPPENED.test(t)||/^(?:yes|yeah|yep|i did|it did|something did|i think so)\b/.test(t)?'yes':'';}
+/* the first question of the reading for that side */
+function painCheckLine(x){
+ var L=partCheck(PM_PARTS[x.row][1],x.side==='l'||x.side==='r'?x.side:'');
+ return L.length?L[0].text.slice(0,L[0].text.indexOf('?')+1):'';}
+/* WHAT THE TALK IS TOLD TO AIM AT for a hurt, the same order as above. st is
+   what the last call handed back, or null. Returns {hint, st}. */
+function painHint(st,text){
+ var check=function(x){return {hint:'ask this, as a thing to check and not a finding: '+painCheckLine(x), st:null};};
+ var theirs=function(x){return painName(x).replace(/\byour /g,'their ');};
+ if(st&&st.side){var y=painAnswer(st.x,text); if(y&&!painNeed(y))return check(y);}
+ else if(st){var a=painHappened(text);
+  if(a==='yes')return {hint:'something did happen to it, so read nothing into that body part', st:null};
+  if(a==='no')return painNeed(st.x)==='side'?{hint:'which side of '+theirs(st.x)+' it is, left or right. Ask only that', st:{x:st.x,side:true}}:check(st.x);}
+ var x=painRead(text); if(!painReadable(x))return {hint:'', st:null};
+ return {hint:'whether something happened to '+theirs(x)+', like a knock or a lift. Ask only that and read nothing into it', st:{x:x}};}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painHint:painHint, painHappened:painHappened, painCheckLine:painCheckLine, painReadable:painReadable, painRead:painRead, painBare:painBare, painNeed:painNeed, painName:painName,
  painAskLine:painAskLine, painAnswer:painAnswer, painSpot:painSpot, painSpotOk:painSpotOk, painPlaces:painPlaces, painTouch:painTouch});

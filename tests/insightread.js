@@ -49,6 +49,8 @@ const REG=pg=>INS_REG.indexOf(pg.reg);
    their keys are the five they were; a law, a point and the wide lens keep his 20 November order. */
 const LAYERS='behaviour|how|what|inversion|mechanic';
 const pageOf=(out,reg)=>out.pages.find(pg=>pg.reg===reg);
+/* SeaQ says an illness name as what it does (engine/illsay.js, 28 December), so a part or a path counts as named either way */
+const saidAs=(t,nm)=>t.indexOf(nm)>=0||(!!E.illFind&&E.illFind(nm).length>0&&t.toLowerCase().indexOf(E.illPlain(nm).toLowerCase())>=0);
 let P=0,F=0,GRP='';
 const g=n=>{GRP=n;console.log('\n'+n);};
 const ok=(c,m)=>{if(c){P++}else{F++;console.log('  FAIL  '+m)}};
@@ -723,10 +725,10 @@ g('IN12 · every registered path, once, and nothing sideways');
    const mech=pageOf(a,'mechanic').paras[0].segs.map(x=>x.text).join(' ');
    const direct=o.kind==='sab'?E.leaves(o).map(x=>x.k):(o.parts||[]).filter(x=>x&&x.parts).map(x=>x.nm.replace(/ overshot$/,''));
    if(direct.length>3)wide++;
-   direct.forEach(d=>{if(mech.indexOf(d)<0)bad.push(tag+' mechanic leaves out the part '+d);});
+   direct.forEach(d=>{if(!saidAs(mech,d))bad.push(tag+' mechanic leaves out the part '+d);});
    const ups=[...wantUp].filter(k=>!/^addr:/.test(k));
    if(sc.edges.filter(e=>e.child===key(o)).length>1)multi++;
-   ups.forEach(k=>{const nm=k.slice(k.indexOf(':')+1).replace(/ overshot$/,''); if(mech.indexOf(nm)<0)bad.push(tag+' mechanic leaves out the path to '+nm);});});});
+   ups.forEach(k=>{const nm=k.slice(k.indexOf(':')+1).replace(/ overshot$/,''); if(!saidAs(mech,nm))bad.push(tag+' mechanic leaves out the path to '+nm);});});});
  ok(n>100&&bad.length===0,'across the roster every pattern ('+n+') is read from every registered part and path, each edge once, and its mechanic names all of them: '+bad.slice(0,3).join(' | '));
  ok(wide>0,'the roster holds patterns with more than three direct parts, where the old top three cut would have shown, '+wide);
  /* on the roster compute() pairs each saboteur into one complex, so the
@@ -737,7 +739,7 @@ g('IN12 · every registered path, once, and nothing sideways');
    const a=insightRead({kind:'addr',i:nd.i},r,null,{}); if(!a.ok)return;
    if(sabs.length>3)manyUp++;
    const mech=pageOf(a,'mechanic').paras[0].segs.map(x=>x.text).join(' ');
-   sabs.forEach(x=>{if(mech.indexOf(x.nm.replace(/ overshot$/,''))<0&&upBad.length<4)upBad.push(p.nm+' '+nd.k+' leaves out '+x.nm);});});});
+   sabs.forEach(x=>{if(!saidAs(mech,x.nm.replace(/ overshot$/,''))&&upBad.length<4)upBad.push(p.nm+' '+nd.k+' leaves out '+x.nm);});});});
  ok(manyUp>0&&upBad.length===0,'an address under more than three saboteurs names every one of them, where the old cut named three ('+manyUp+' such addresses): '+upBad.join(' | '));
  ok(true,'patterns on the roster with more than one parent: '+multi+' (the diamond below holds that case)');
  /* a synthetic diamond: A sits in two complexes under one hyper complex, and B is A's sibling in one of them */
@@ -937,7 +939,7 @@ g('IN17 · the lineage walks the real graph to the top, and stops where it stops
   const want=up(TYPE[p.kind]+':'+p.nm), tag=p.nm;
   want.forEach(k=>{const ty=k.split(':')[0]; if(reached[ty]!==undefined)reached[ty]++;
    if(ty==='character'){if(!/your character/.test(mech))bad.push(tag+' does not reach the character');return;}
-   if(mech.indexOf(name(k).replace(/ overshot$/,''))<0)bad.push(tag+' leaves out '+k);});
+   if(!saidAs(mech,name(k).replace(/ overshot$/,'')))bad.push(tag+' leaves out '+k);});
   const named=a.scope.ancestors.filter(x=>['mask','arch','dom'].indexOf(x.kind)>=0).map(x=>({mask:'mask',arch:'archetype',dom:'domain'})[x.kind]+':'+x.nm);
   named.forEach(k=>{if(!want.has(k))bad.push(tag+' names '+k+', which the graph does not climb to from it');});
   pageOf(a,'mechanic').paras[0].segs.forEach(x=>x.src.forEach(sp=>{if(insightResolve(sp,r,o)===undefined)bad.push(tag+' '+sp+' does not resolve');}));});
