@@ -189,14 +189,8 @@ function ptMarks(sees,fresh,state,said){
   return '<span class="pt-mk'+(on?' on':' off')+(nw?' new':'')+'" tabindex="0" data-tip-t="'+esc(nm)+'" data-tip="'+esc(tip)+'"'
    +' aria-label="'+esc(nm+'. '+tip)+'">'+ptSvg(gl(g.k))+'</span>';}).join('')
   +'</span><span class="pt-vh">'+said+'</span>';}
-/* A ROW'S OWN LINE IS SHOWN WHEN IT READS AS A NAME, and carried by the name
-   when it reads as a paragraph. "Twice the ground of tier one." is a heading's
-   length and stays; "About what a month of half an hour of practice every day
-   would release." is a sentence a person scanning for a price does not need
-   forced on them. The cut is in characters because that is what wraps. */
-var PT_LINE_MAX=40;
-
-function planTiersHtml(){
+function planTiersHtml(o){
+ o=o||{};
  var pl=(typeof CURP!=='undefined'&&CURP&&CURP.plan)||null;
  var rows=planLadder(pl);
  var top=Math.max.apply(null,rows.map(ptMonthly));
@@ -219,14 +213,18 @@ function planTiersHtml(){
     gates' PAYWALL_PAY_OPEN seam beside it, and says the paywall's own word. */
  var pay=(typeof pwPayOpen==='function')?pwPayOpen():planCheckoutOpen();
  var soon=(typeof PW_W!=='undefined'&&PW_W.soon)||'Opens soon';
- /* WHICH TIER THE PERSON HAS, FIRST, and what it does and does not show them.
-    The row marked "You are on this" is further down, and a person deciding
-    whether to pay should not have to scroll to learn where they stand. The
-    locked clause is the same sentence a lock's description says. */
+ /* ONE SCREEN, FIVE ACROSS, 28 December. His words: "the page is very poor
+    design ... too much scrolling down when these cards could be horizontal ...
+    it's not symmetrical. Everything seems to be just centered." Three equal
+    cells across the top (the tier, what it shows, the new ground), the five
+    tiers side by side, what every tier carries, then the fine print in two
+    equal halves. o.tier and o.ground are planSection's two cells, o.fine the
+    sentences that belong under the fold of the page (ui/account.js). */
  var h='<div class="ac-grp pt-grp" id="plantiers">'
-  +'<div class="ac-gh">The tiers</div>'
-  +'<div class="pt-you" id="ptyou"><div class="pt-sh">Your tier</div>'
-  +'<p class="pt-yn"><b>'+esc(nowT.nm)+'</b></p>'
+  +'<div class="ac-gh pt-vh">The tiers</div>'
+  +'<div class="pt-top">'+(o.tier||'')
+  +'<div class="pt-you" id="ptyou"><div class="pt-sh pt-vh">Your tier</div>'
+  +'<p class="pt-yn pt-vh"><b>'+esc(nowT.nm)+'</b></p>'
   /* what this person sees now, as the chain's rings: lit is shown, dim is
      locked and its tooltip names the tier that opens it. The two sentences
      this block printed are the rings' own sentence for a screen reader, and
@@ -236,51 +234,31 @@ function planTiersHtml(){
      :'Opens at '+planNmIn(planNeed(g.k))+'.';},
     esc('You see '+planSightSay(pl,gift)+'.')
     +(seeNow.locked.length?' '+esc('Locked: '+planLockedSay(seeNow.locked.map(function(g){return g.k;}))+'.'):''))+'</p>'
-  +'</div>'
-  /* the same on every row, said once and the full width, because it is the
-     part a comparison would otherwise repeat five times or leave out. A
-     header and a row of marks; each mark's sentence is on its tooltip. */
-  +'<div class="pt-same"><div class="pt-sh">On every tier, free included</div>'
-  +ptAlwaysHtml()
-  /* WHAT CHANGES BETWEEN ROWS, as the two marks every row below carries: the
-     pattern bar and the chain's rings. A key, not a paragraph. Patterns and
-     not "new ground", the team's word for them, in the unit the rows count. */
-  +'<div class="pt-sh pt-sh2">A tier changes two things</div>'
-  +'<div class="pt-al pt-two" role="list">'
-  +'<span class="pt-a" role="listitem" tabindex="0" data-tip-t="New patterns" data-tip="How many new patterns you can open. Each row says its number and draws it as a bar."'
-  +' aria-label="New patterns. How many new patterns you can open."><i>'+ptSvg(PT_IC.pat)+'</i><span aria-hidden="true">New patterns</span></span>'
-  +'<span class="pt-a" role="listitem" tabindex="0" data-tip-t="The chain" data-tip="How far up the chain you can see, from saboteurs to super complexes. Each row lights the rings that tier shows."'
-  +' aria-label="The chain. How far up the chain you can see."><i>'+ptSvg((typeof CHAINGLYPH!=='undefined'&&CHAINGLYPH.cx)||'')+'</i><span aria-hidden="true">The chain</span></span>'
-  +'</div></div>'
+  +'</div>'+(o.ground||'')+'</div>'
   +'<div class="pt-list" role="list">';
  rows.forEach(function(r){
   var w=Math.max(2,Math.round(ptMonthly(r)/top*100));
   /* data-pt is the row's tier key, so a reader finds a row by identity. A
      closed rung has no button to find it by. */
-  var line=ptLine(r), long=line.length>PT_LINE_MAX, did='ptd'+r.k;
+  var line=ptLine(r), did='ptd'+r.k, price=esc(ptPrice(r));
   var adds=r.adds.map(function(g){return g.k;});
-  h+='<div class="pt-row'+(r.now?' on':'')+'" role="listitem" data-pt="'+esc(r.k)+'"'+(r.now?' aria-current="true"':'')+'>'
-   /* a long line rides the tier's name, the product's one mark for a word that
-      carries a sentence (.tipu, the dotted underline), and stays in the row for
-      a screen reader through aria-describedby. pt-d keeps its class either way,
-      so a reader finds the line by identity whether it is shown or carried. */
-   +'<div class="pt-who"><div class="pt-nm">'
+  h+='<div class="pt-row'+(r.now?' on':'')+'" role="listitem" data-pt="'+esc(r.k)+'"'+(r.now?' aria-current="true"':'')+' style="--w:'+w+'">'
+   /* SYMBOL, HEADER, FIGURE. The ring is the bar the row used to draw, its
+      arc the same share of the largest grant, the number inside it. The
+      name's sentence is on its tooltip, never printed beside it. */
+   +'<div class="pt-n"><b class="num">'+ptN(r.grant)+'</b><span> patterns a '+esc(r.per)+'</span></div>'
    /* the hidden line sits after the name and not inside it: inside, the name's
       own text read "Tier oneAbout what a month..." to anything that reads a
       row by its name, and the functional gate's ladder order did exactly that */
-   +(long?'<span class="tipu" tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(line)+'" aria-describedby="'+did+'">'+esc(r.nm)+'</span>'
-     :esc(r.nm))+'</div>'
-   +(long?'<span class="pt-d pt-vh" id="'+did+'">'+esc(line)+'</span>':'<p class="pt-d">'+esc(line)+'</p>')
+   +'<div class="pt-who"><div class="pt-nm"><span class="tipu" tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(line)+'" aria-describedby="'+did+'">'+esc(r.nm)+'</span></div>'
+   +'<span class="pt-d pt-vh" id="'+did+'">'+esc(line)+'</span></div>'
+   +'<div class="pt-w">'+(r.per==='week'?'':ptN(r.week)+' a week')+'</div>'
+   +'<div class="pt-bar pt-vh" aria-hidden="true"><i style="width:'+w+'%"></i></div>'
+   +'<div class="pt-pr"><span class="pt-vh">Price</span><b>'+price.replace(/^(nothing|[0-9]+)/,'<em>$1</em>')+'</b></div>'
    +'<p class="pt-sees">'+ptMarks(function(g){return r.sees.some(function(s){return s.k===g.k;});},
      function(g){return adds.indexOf(g.k)>=0;},
      function(g,on){return !on?'Opens at '+planNmIn(planNeed(g.k))+'.'
-      :(adds.indexOf(g.k)>=0?'This tier is where it opens.':'Shown on this tier.');},ptSees(r))+'</p></div>'
-   +'<div class="pt-fig"><div class="pt-n"><b class="num">'+ptN(r.grant)+'</b> patterns a '+esc(r.per)+'</div>'
-   +(r.per==='week'?'':'<div class="pt-w">'+ptN(r.week)+' a week</div>')
-   +'<div class="pt-bar" aria-hidden="true"><i style="width:'+w+'%"></i></div>'
-   /* price sits under the figure it buys, a row of its own on every width.
-      As a fourth column it wrapped to two lines at 1600, measured. */
-   +'<div class="pt-pr"><span>Price</span><b>'+esc(ptPrice(r))+'</b></div></div>'
+      :(adds.indexOf(g.k)>=0?'This tier is where it opens.':'Shown on this tier.');},ptSees(r))+'</p>'
    +'<div class="pt-go">'
    /* a rung above that cannot be bought says so where the press would sit,
       in the ruled words, REVIEW-arch/TALLY.md ruling 9. Plain text and not a
@@ -292,6 +270,16 @@ function planTiersHtml(){
        +esc(planNmIn(PLAN_BY[r.k]))+'</button>':''))))
    +'</div></div>';});
  h+='</div>';
+ /* the same on every tier, said once and the full width: a header and a row of
+    marks, with the two things a tier changes held one at each end */
+ var two=function(t,say,ic,nm){return '<div class="pt-al pt-two" role="list"><span class="pt-a" role="listitem" tabindex="0" data-tip-t="'+t+'" data-tip="'+say+'"'
+   +' aria-label="'+t+'. '+say.split('. ')[0].replace(/\.$/,'')+'."><i>'+ptSvg(ic)+'</i><span aria-hidden="true">'+nm+'</span></span></div>';};
+ h+='<div class="pt-same">'
+  +two('New patterns','How many new patterns you can open. Each tier says its number and draws it as a ring.',PT_IC.pat,'New patterns')
+  +'<div class="pt-mid"><div class="pt-sh">On every tier, free included</div>'+ptAlwaysHtml()+'</div>'
+  +two('The chain','How far up the chain you can see, from saboteurs to super complexes. Each tier lights the rings it shows.',
+     (typeof CHAINGLYPH!=='undefined'&&CHAINGLYPH.cx)||'','The chain')
+  +'</div>';
  /* THE FOOT SAYS WHAT A PRESS WILL MEET, before it is pressed. */
  var foot=[];
  if(al&&al.inGift)foot.push('You have '+al.left+' patterns left of the '+GIFT_N+' you were given. '
@@ -313,9 +301,11 @@ function planTiersHtml(){
  if(pay)foot.push('Each price is charged once a month until you stop. You pay on a separate payment page, '
   +'and nothing is charged until you confirm there.');
  if(planNamesPaid(pl))foot.push('Moving down or stopping goes through Manage billing above, and stopping deletes nothing.');
- h+='<div class="ac-gf">'+foot.map(function(s){return '<p>'+esc(s)+'</p>';}).join('')
+ /* THE FINE PRINT IN TWO EQUAL HALVES: what a press will meet, and where
+    the card and the invoices are held */
+ h+='<div class="pt-foot"><div class="ac-gf">'+foot.map(function(s){return '<p>'+esc(s)+'</p>';}).join('')
   +((signed||!pay)?'':'<div class="pt-acts"><button class="btn" type="button" id="ptacc">Go to account</button></div>')
-  +'</div></div>';
+  +'</div><div class="pt-fine">'+(o.fine||'')+'</div></div></div>';
  return h;}
 
 /* every press goes through planOpen, the seam "Move to" already uses, so a
@@ -348,67 +338,132 @@ function planTiersOpen(){
 function planTiersCss(){
  if(document.getElementById('pt-css'))return;
  var st=document.createElement('style'); st.id='pt-css';
+ var B='#settings .ac-wrap.bil ';
  st.textContent=[
-  '.pt-same{padding:13px 15px 14px;border-bottom:1px solid var(--edge);background:var(--panel-2)}',
-  '.pt-sh{font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.06em;margin-bottom:6px}',
-  /* THE MARKS. Each carrier is at least 44 tall, the tap floor, because on a
-     phone the tap is the only way to its sentence. Ring, never fill: the
-     glyphs are stroked in the ink and lit by colour alone. */
-  '.pt-vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
-  '.pt-sh2{margin-top:12px}',
-  '.pt-al{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:2px 6px}',
-  '.pt-two{grid-template-columns:repeat(2,minmax(112px,max-content))}',
-  '.pt-a{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:6px 4px;',
-  ' border-radius:var(--r-s);cursor:help;text-align:center;outline:none}',
-  '.pt-a i{display:flex;width:26px;height:26px;color:var(--ink)}',
-  '.pt-a>span{font-size:12.5px;line-height:1.3;color:var(--mid)}',
-  '.pt-a svg,.pt-mk svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
-  '.pt-a:hover,.pt-a.tip-open,.pt-a:focus-visible{background:var(--sunk)}',
-  '.pt-a:hover>span,.pt-a.tip-open>span{color:var(--ink)}',
-  '.pt-a:focus-visible,.pt-mk:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',
-  '.pt-ysee,.pt-sees{margin:4px 0 0!important}',
-  '.pt-mks{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(32px,44px);justify-content:start;margin-left:-8px}',
-  '.pt-mk{display:flex;align-items:center;justify-content:center;height:44px;border-radius:50%;cursor:help;color:var(--ink)}',
+  /* ONE NAVIGATION. The app's bar stays; the section strip under it belongs
+     to the tab a person came from, and the account index is the profile menu,
+     which carries every section (profMenu, ui/account.js). */
+  'html>body.tab-settings:has(#settings .ac-wrap.bil) .app>.top #tabbar{display:none!important}',
+  B+'.ac-ix{display:none}',
+  '#settings .ac-wrap.bil{max-width:1440px;gap:12px;padding:0 8px;text-align:left}',
+  B+'.ac-hd{flex-direction:row;align-items:center;gap:12px;min-height:44px}',
+  B+'.bil-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--c);color:var(--c);flex:none}',
+  B+'.bil-ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
+  B+'.bil-tl{font-size:24px;font-weight:600;color:var(--ink);flex:1}',
+  B+'.ac-hd h2{margin:0;font-size:15px;font-weight:600}',
+  B+'.ac-em{font-size:13.5px;color:var(--mid)}',
+  B+'.ac-body{gap:0}',
+  B+'.ac-pane{max-width:none;gap:0}',
+  B+'.pt-grp{display:flex;flex-direction:column;gap:10px;margin:0;overflow:visible}',
+  '.pt-vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
+  /* three equal cells: the tier, what it shows, the new ground */
+  B+'.pt-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}',
+  B+'.pt-top>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0;padding:4px 16px;',
+  ' min-height:68px;text-align:center;background:var(--panel-2);border-radius:24px}',
+  /* the tier, its name and its one button on one line, so the strip stays
+     one height whether or not there is a plan to manage */
+  B+'.pt-top>.bil-tier{flex-direction:row;flex-wrap:wrap;gap:2px 16px}',
+  B+'.pt-top>.bil-tier .sh-p{flex:1 1 100%;order:2;font-size:12px;line-height:1.4;max-width:none}',
+  B+'.pt-top .pm-eye{display:block;margin:0;font-size:13px;color:var(--dim);text-transform:none}',
+  B+'.pt-top .sh-row{display:flex;justify-content:center;align-items:baseline;gap:8px;padding:0;border:0;margin:0;text-align:center}',
+  B+'.pt-top .sh-row>span{flex:none;font-size:13px;color:var(--dim)}',
+  B+'.pt-top .sh-row>b{flex:none;font-size:14px;color:var(--ink);text-align:center}',
+  B+'.pt-top .bil-on>span{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}',
+  B+'.pt-top .bil-on>b{font-size:20px;font-weight:600}',
+  B+'.pt-top .bil-new .sh-row{flex-direction:column;align-items:center;gap:4px}',
+  B+'.pt-top .bil-new .sh-row>b{font-size:16px}',
+  B+'.pt-top .sh-p{margin:0;font-size:13px;line-height:1.5;color:var(--ink);max-width:48ch}',
+  B+'.pt-top .sh-act{margin:0}',
+  '#settings .bil .pt-mks{display:grid;grid-template-columns:repeat(4,44px);justify-content:center;margin:0}',
+  B+'.pt-you .pt-mks{grid-template-columns:repeat(8,44px)}',
+  B+'.pt-you p{margin:0}',
+  '.pt-mk{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;cursor:help;color:var(--ink)}',
   '.pt-mk svg{width:22px;height:22px}',
+  '.pt-a svg,.pt-mk svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
   /* dim and not gone: a locked rung is still on the ladder, and its tooltip
      says which tier opens it */
-  '.pt-mk.off{color:var(--dim);opacity:.45}',
+  '.pt-mk.off{color:var(--dim);opacity:.4}',
   '.pt-mk.new{color:color-mix(in srgb,var(--c) 80%,var(--ink))}',
   '.pt-mk.new svg{stroke-width:2}',
   '.pt-mk:hover,.pt-mk.tip-open{background:var(--sunk);opacity:1}',
-  '.pt-you{padding:13px 15px 14px;border-bottom:1px solid var(--edge);box-shadow:inset 3px 0 0 var(--c)}',
-  '.pt-you p{margin:0;font-size:14px;line-height:1.65;color:var(--ink);max-width:70ch}',
-  '.pt-yn{font-size:18px!important;margin-bottom:2px!important}',
-  '.pt-row{display:grid;grid-template-columns:minmax(0,1fr) 228px 168px;gap:20px;align-items:center;',
-  ' padding:14px 15px;border-bottom:1px solid var(--edge)}',
-  '.pt-row.on{box-shadow:inset 3px 0 0 var(--c)}',
-  '.pt-nm{font-size:15px;font-weight:600;color:var(--ink)}',
-  '.pt-d{margin:4px 0 0;font-size:13px;line-height:1.55;color:var(--mid)}',
-  '.pt-n{font-size:13px;color:var(--mid)}',
-  '.pt-n b{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:20px;font-weight:500;color:var(--ink);margin-right:2px}',
-  '.pt-w{font-size:12.5px;color:var(--dim);margin-top:2px}',
-  '.pt-bar{height:6px;border-radius:3px;background:var(--sunk);margin-top:8px;overflow:hidden}',
-  '.pt-bar i{display:block;height:100%;border-radius:3px;background:color-mix(in srgb,var(--c) 70%,var(--mid))}',
-  '.pt-pr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:9px}',
-  '.pt-pr span{font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.06em}',
-  '.pt-pr b{font-size:13.5px;font-weight:var(--w-text);color:var(--ink);text-align:right}',
-  '.pt-go{display:flex;justify-content:flex-end}',
-  '.pt-go .btn{min-height:var(--tap);white-space:nowrap}',
-  '.pt-now{font-size:13px;color:var(--ink);padding:0 4px}',
-  '.pt-grp .ac-gf p{margin:0 0 6px}',
-  '.pt-grp .ac-gf p:last-of-type{margin-bottom:0}',
-  '.pt-acts{margin-top:10px}',
-  '.pt-acts .btn{min-height:var(--tap)}',
-  /* ONE COLUMN ON A PHONE. The first cut put price beside the figure and
-     squeezed "400 patterns a month" onto three lines, measured at 390. */
+  '.pt-a:focus-visible,.pt-mk:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',
+  /* five across, equal width and equal height */
+  B+'.pt-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}',
+  B+'.pt-row{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:10px 8px;text-align:center;',
+  ' border:1px solid var(--edge);border-radius:24px}',
+  B+'.pt-row.on{border:2px solid var(--c);padding:9px 7px}',
+  B+'.pt-n{display:contents}',
+  B+'.pt-n b{order:-3;position:relative;display:grid;place-items:center;width:80px;height:80px;margin:0;',
+  ' font-family:var(--num);font-size:21px;font-weight:600;letter-spacing:0;color:var(--ink)}',
+  /* the ring: a track, and the arc this tier draws of the largest grant */
+  B+'.pt-n b::before{content:"";position:absolute;inset:0;border-radius:50%;',
+  ' background:conic-gradient(color-mix(in srgb,var(--c) 70%,var(--mid)) calc(var(--w)*1%),var(--sunk) 0);',
+  ' -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));',
+  ' mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px))}',
+  B+'.pt-n span{order:-1;font-size:13px;color:var(--mid)}',
+  B+'.pt-who{order:-2}',
+  B+'.pt-nm{font-size:18px;font-weight:600;color:var(--ink)}',
+  B+'.pt-nm .tipu{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;margin-bottom:-10px}',
+  B+'.pt-w{font-size:12.5px;color:var(--dim);min-height:16px;line-height:16px}',
+  B+'.pt-pr{margin:2px 0;display:flex;justify-content:center}',
+  B+'.pt-pr b{font-size:13px;font-weight:var(--w-text);color:var(--mid)}',
+  B+'.pt-pr em{font-style:normal;display:inline;margin-right:4px;font-family:var(--num);font-size:26px;line-height:1.15;font-weight:600;color:var(--ink)}',
+  B+'.pt-sees{margin:0}',
+  B+'.pt-go{margin-top:auto;padding-top:4px;min-height:48px;display:flex;align-items:center;justify-content:center;align-self:stretch}',
+  B+'.pt-go .btn{min-height:44px;width:100%;max-width:200px;padding:0 8px;white-space:nowrap}',
+  B+'.pt-now{font-size:13px;color:var(--ink)}',
+  /* what every tier carries, the two things a tier changes at the two ends */
+  B+'.pt-same{display:grid;grid-template-columns:104px minmax(0,1fr) 104px;gap:16px;align-items:start;',
+  ' border-top:1px solid var(--edge);border-bottom:1px solid var(--edge);padding:8px 0 4px}',
+  B+'.pt-two{padding-top:20px}',
+  '.pt-sh{font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.06em;margin-bottom:4px;text-align:center}',
+  B+'.pt-al{display:flex;justify-content:center;flex-wrap:wrap;margin:0}',
+  B+'.pt-mid .pt-al{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}',
+  '.pt-a{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;min-width:44px;padding:4px 2px;',
+  ' border-radius:var(--r-s);cursor:help;text-align:center;outline:none}',
+  '.pt-a i{display:flex;width:24px;height:24px;color:var(--ink)}',
+  '.pt-a svg{width:100%;height:100%}',
+  '.pt-a>span{font-size:12px;line-height:1.3;color:var(--mid)}',
+  '.pt-a:hover,.pt-a.tip-open,.pt-a:focus-visible{background:var(--sunk)}',
+  '.pt-a:hover>span,.pt-a.tip-open>span{color:var(--ink)}',
+  /* the fine print, two equal halves */
+  B+'.pt-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;align-items:start}',
+  B+'.pt-foot .ac-gf,'+B+'.pt-fine .ac-gh,'+B+'.pt-fine .ac-row{text-align:center;padding:0;border:0;background:none}',
+  B+'.pt-foot .ac-gf{margin:0}',
+  B+'.pt-foot p{margin:0 0 2px;font-size:12px;line-height:1.45;color:var(--dim);text-align:center}',
+  B+'.pt-fine .ac-grp{border:0;background:none;margin:0;padding:0}',
+  B+'.pt-fine .ac-gh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}',
+  B+'.pt-fine .ac-row{display:flex;justify-content:center;gap:8px;min-height:0;font-size:12px}',
+  B+'.pt-fine .ac-row span{flex:none;min-width:0;max-width:none;font-size:12px}',
+  /* signed out, the button stands beside its sentences, so the page is no
+     taller for it */
+  B+'.pt-acts{grid-column:2;grid-row:1/span 9}',
+  B+'.pt-foot .ac-gf:has(.pt-acts){display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}',
+  B+'.pt-acts .btn{min-height:44px;padding:0 16px}',
+  /* the space above and below is equal, and a taller window opens the rows up */
+  B.trim()+'{min-height:100%;box-sizing:border-box;justify-content:center}',
+  '@media (min-width:1101px) and (min-height:961px){',
+  ' '+B.trim()+'{gap:16px}',
+  ' '+B+'.pt-grp{gap:20px}',
+  ' '+B+'.pt-row{gap:8px;padding:20px 8px}',
+  ' '+B+'.pt-row.on{padding:19px 7px}',
+  ' '+B+'.pt-n b{width:104px;height:104px;font-size:26px}}',
+  '@media (max-width:1100px){',
+  ' '+B+'.pt-list{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}',
+  ' '+B+'.pt-you .pt-mks{grid-template-columns:repeat(4,44px)}',
+  ' '+B+'.pt-two{padding-top:0}',
+  ' '+B+'.pt-same{grid-template-columns:repeat(2,minmax(0,1fr))}',
+  ' '+B+'.pt-mid{grid-column:1/-1;order:-1}',
+  ' '+B+'.pt-mid .pt-al{grid-template-columns:repeat(3,minmax(0,1fr))}}',
+  /* one column on a phone, the bar at the foot is the navigation */
   '@media (max-width:760px){',
-  ' .pt-row{grid-template-columns:1fr;gap:10px}',
-  /* five across on a phone, so the ten marks are two even rows */
-  ' .pt-al{grid-template-columns:repeat(5,minmax(0,1fr))}',
-  ' .pt-two{grid-template-columns:repeat(2,minmax(0,1fr))}',
-  ' .pt-a>span{font-size:12px}',
-  ' .pt-go{justify-content:stretch}',
-  ' .pt-go .btn{width:100%}',
-  ' .pt-now{padding:0}',
-  ' .pt-go:empty{display:none}}'].join('\n');
+  ' #settings .ac-wrap.bil{padding:16px 16px 64px}',
+  ' '+B+'.ac-hd{flex-wrap:wrap;row-gap:4px}',
+  ' '+B+'.ac-hd h2,'+B+'.ac-em{flex-basis:100%;text-align:center}',
+  ' '+B+'.ac-hd{justify-content:center}',
+  ' '+B+'.bil-tl{flex:none}',
+  ' '+B+'.pt-top,'+B+'.pt-list,'+B+'.pt-foot{grid-template-columns:minmax(0,1fr)}',
+  ' '+B+'.pt-go .btn{max-width:none}',
+  ' '+B+'.pt-foot .ac-gf:has(.pt-acts){grid-template-columns:minmax(0,1fr);justify-items:center}',
+  ' '+B+'.pt-acts{grid-column:1;grid-row:auto;margin-top:8px}}'].join('\n');
  document.head.appendChild(st);}

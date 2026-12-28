@@ -1529,11 +1529,13 @@ function profileSheet(){
    success before it has it, so while nothing is bound they say so
    through status() rather than opening a dead page or pretending.
    ============================================================ */
-/* o.brief, from Billing, where the tiers group in ui/plans.js sits directly
-   below and carries what is on every tier, the next rung and a press on every
+/* o.brief, from Billing, where the tiers group in ui/plans.js carries what is
+   on every tier, what the person can see, the next rung and a press on every
    rung. Said twice on one pane is the same fact in two places, one edit away
-   from two answers, so brief drops those four and keeps the state and Manage
-   billing. The sheet, and the gate that reads it, keep the full form. */
+   from two answers, so brief drops those and keeps the state and Manage
+   billing. It returns the tier's cell, and hands back the new ground's cell
+   (o.ground) and the card sentence (o.card) for the page to place. The sheet,
+   and the gate that reads it, keep the full form. */
 function planSection(m,o){
  o=o||{};
  var pl=(CURP&&CURP.plan)||null;
@@ -1561,8 +1563,10 @@ function planSection(m,o){
     ground waits for the money now (planFromServer, engine/plan.js), so the
     row says so for as long as it is true, and what still runs beside it. */
  var late=(st==='live'&&pl&&pl.status==='past_due');
- var h='<div class="sh-sec"><div class="pm-eye">Your plan</div>'
-  +'<div class="sh-row"><span>On</span><b>'+esc(t.nm)+'</b></div>'
+ var h='<div class="sh-sec'+(o.brief?' bil-tier':'')+'"><div class="pm-eye">'+(o.brief?'Your tier':'Your plan')+'</div>'
+  /* on Billing the tier's own sentence rides its name, on a tap */
+  +(o.brief?'<div class="sh-row bil-on"><span>On</span><b><span class="tipu" tabindex="0" data-tip-t="'+esc(t.nm)+'" data-tip="'+esc(t.d)+'">'+esc(t.nm)+'</span></b></div>'
+    :'<div class="sh-row"><span>On</span><b>'+esc(t.nm)+'</b></div>')
   +(st==='pending'
     ? '<div class="sh-row"><span>State</span><b>not confirmed</b></div>'
     : (st==='ended'?'<div class="sh-row"><span>State</span><b>ended</b></div>'
@@ -1570,18 +1574,21 @@ function planSection(m,o){
       +'<p class="sh-p">Everything you have opened still runs. New patterns wait until the card does, '
       +'and Manage billing replaces the card.</p>'
     : (ends?'<div class="sh-row"><span>State</span><b>ends '+esc(ends)+'</b></div>':''))))
-  /* THE DAY NEW ONES ARRIVE, 17 October, where a paid tier has less than one
-     run left. It read "0 left this month, banking toward a run of 4", and paid
-     tiers do not bank (planAllowance). renews is the paid period's end off the
-     record; with no day on the record the sentence is left out, not invented. */
-  +'<div class="sh-row"><span>New ground</span><b>'+esc(al.say
+ ;
+ /* THE DAY NEW ONES ARRIVE, 17 October, where a paid tier has less than one
+    run left. It read "0 left this month, banking toward a run of 4", and paid
+    tiers do not bank (planAllowance). renews is the paid period's end off the
+    record; with no day on the record the sentence is left out, not invented. */
+ var ground='<div class="sh-row"><span>New ground</span><b>'+esc(al.say
     +((!al.inGift&&al.source!=='free'&&al.runs===0&&al.renews&&planDay(al.renews))
-      ?'. New ones arrive on '+planDay(al.renews):''))+'</b></div>'
+      ?'. New ones arrive on '+planDay(al.renews):''))+'</b></div>';
+ if(o.brief)o.ground='<div class="sh-sec bil-new">'+ground+'</div>';
+ else h+=ground
   /* WHAT THE PLAN SHOWS, off SIGHT (engine/plan.js). It said everything while
      sight was not for sale, ruled back on 1 October. Inside the gift it is
      everything again, with the gift named as the reason, read off the lock's
      own answer so this row and the padlocks cannot disagree. */
-  +'<div class="sh-row"><span>You can see</span><b>'+esc(planSightSay(pl,(typeof lockGift==='function')&&lockGift()))+'</b></div>'
+  +(o.brief?'':'<div class="sh-row"><span>You can see</span><b>'+esc(planSightSay(pl,(typeof lockGift==='function')&&lockGift()))+'</b></div>')
   /* "RERUNNING ANYTHING ALREADY OPEN COSTS NOTHING, ALWAYS" CAME OFF, round
      NW, 22.K17. This is the plan sheet, read while deciding what a tier
      buys, and the claim was false: measured, a release at an address
@@ -1590,7 +1597,7 @@ function planSection(m,o){
      the Lines pair on the release panel (relMode, ui/release.js), and this
      sheet already says it once in PLAN_ALWAYS below, "rerunning anything
      already open", so the second wording is not put back. */
-  +'<p class="sh-p">'+esc(t.d)+'</p>'
+  +(o.brief?'':'<p class="sh-p">'+esc(t.d)+'</p>')
   /* what is on every tier, and the next rung's sight is in up.say below */
   +(o.brief?'':'<p class="sh-p dim">On every tier including free: '+esc(PLAN_ALWAYS.join(', '))+'.</p>');
  if(o.brief)up=null;
@@ -1624,11 +1631,12 @@ function planSection(m,o){
      ui/auth.js reads the plan back onto this record, so all three are named.
      STRIPE-SETUP.md switches plan changes on in the portal for the same
      reason. */
-  +'<p class="sh-p dim">'+(billed?'Manage billing opens the payment page, where you can change tier, '
+  ;
+ var card=(billed?'Manage billing opens the payment page, where you can change tier, '
   +'replace a card or stop. ':'')+'Nothing about a card is ever held on this device, and the record '
-  +'carries no customer number.</p>'
-  +'</div>';
- return h;}
+  +'carries no customer number.';
+ if(o.brief)o.card=card; else h+='<p class="sh-p dim">'+card+'</p>';
+ return h+'</div>';}
 /* A DAY THE PLAN NAMES, as a person writes a date: 9 Nov 2026, the same form
    the profile list prints (accWhen, ui/account.js), in the person's own time
    zone because the moment Stripe stops a plan is a moment on their clock.

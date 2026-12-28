@@ -735,13 +735,15 @@ function accPrivacy(){
 
 /* ---------- 4.5 billing. almost entirely real, ported not rebuilt ---------- */
 function accBilling(m){
- /* the tiers sit under the plan in force, ui/plans.js, and carry the presses */
+ /* the plan in force is two cells of the tiers' top strip, the fine print
+    their foot, ui/plans.js */
  if(typeof planTiersCss==='function')planTiersCss();
- return planSection(m,{brief:true})
-  +(typeof planTiersHtml==='function'?planTiersHtml():'')
-  +accGroup('Invoices',accStub('Invoices','held by the processor'),
+ var o={brief:true}, plan=planSection(m,o);
+ var inv=accGroup('Invoices',accStub('Invoices','held by the processor'),
   'Invoices live with whoever takes the payment, which is never this file. '
-  +'Nothing about a card is held here and the record carries no customer number.');}
+  +'Nothing about a card is held here and the record carries no customer number.');
+ if(typeof planTiersHtml!=='function')return plan+inv;
+ return planTiersHtml({tier:plan,ground:o.ground,fine:'<p>'+esc(o.card)+'</p>'+inv});}
 
 /* ---------- 4.6 help ---------- */
 /* THE COMMUNITY DOOR, 2 October. The owner: "the community work is on
@@ -851,7 +853,7 @@ function accMotionHold(host){
   key=f.id?'#'+f.id:['data-acs','data-act','data-acd','data-pfo','data-pfd'].map(function(a){
    var v=f.getAttribute(a); return v==null?'':'['+a+'="'+v+'"]';}).join('');}
  host.querySelectorAll('.ac-sw[id]').forEach(function(b){sw[b.id]=b.classList.contains('on');});
- var here=document.body.classList.contains(TABEXTRA[TAB.SETTINGS].cls)&&!!host.querySelector('.ac-dial');
+ var here=document.body.classList.contains(TABEXTRA[TAB.SETTINGS].cls)&&!!host.querySelector('.ac-hd');
  if(!here)ACC_DRAWN.at=performance.now();
  return {key:key,sw:sw,sec:here?ACC_DRAWN.sec:''};}
 function accMotionPlay(host,was){
@@ -879,10 +881,15 @@ function renderAccount(){
   case 'help':    body=accHelp(); break;
   default:        body=accAccount();}
  var sec=accSec(ACC_OPEN);
- var h='<div class="ac-wrap">'
+ /* BILLING IS ITS OWN PAGE, 28 December: full width, its mark and its name
+    for a header, no dial and no section strip (planTiersCss, ui/plans.js).
+    The profile menu carries every section. */
+ var bil=sec.k==='billing';
+ var h='<div class="ac-wrap'+(bil?' bil':'')+'"'+(bil?' style="--c:'+seatCol(sec.b)+'"':'')+'>'
   /* plain: this is a person's own name, and title casing a name is a claim
      about how they spell it. de Vries is not De Vries. */
-  +'<div class="ac-hd">'+accDial(sec)+'<div class="pm-eye">Account</div>'
+  +'<div class="ac-hd">'+(bil?'<span class="bil-ic"><svg viewBox="0 0 24 24" aria-hidden="true">'+sec.ic+'</svg></span>'
+    +'<div class="bil-tl">'+esc(sec.nm)+'</div>':accDial(sec)+'<div class="pm-eye">Account</div>')
   +'<h2 class="kb-h plain">'+esc(who)+'</h2>'
   /* AND THE ACCOUNT IT IS SIGNED IN UNDER, ab691ec on the old line. The header
      named the profile and never the account, and the email stood only on the

@@ -10,6 +10,15 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## Billing is one screen, in the current look (28 December)
+
+His words: "Okay, the payments, the page is very poor design. It needs to go back to our art director. It looks like it's the old design when I land on this page. Doesn't fit in our current aesthetic feel. And there's too much scrolling down when these cards could be horizontal. And it's also doubling the navigation at the top, which is unnecessary. And it's not symmetrical. Everything seems to be just centered. So there's a lot of work to do."
+
+- On a computer the five tiers sit side by side at full width, and the page fits one screen. A phone stacks them.
+- One navigation: the app's bar. The account section strip and the stray second row are not drawn on Billing; the profile menu carries every section (team's pick).
+- Symbol, name, figure. Each tier's number sits in a ring that shows its share of the largest. A tier's sentence is on its name, hover or tap.
+- Prices, tier names, billing sentences, buttons and the payment page calls are unchanged.
+
 ## The sign in screen: one ring on paper, 28 December
 
 His words, on the signed out screen at atuned.world/atuned: "A voice, by the

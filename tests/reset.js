@@ -92,7 +92,7 @@ const isLogin = c => !!c && c.open === true && c.label === LOGIN_LABEL && c.head
 const ACC = { id: 'acc_probe', research_id: 'rsh_probe', plan: 1, email: 'probe@example.invalid' };
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization, content-type, x-funnel-credential',
   'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS' };
-const seen = []; let mode = 'good'; let served = '';
+const seen = []; let mode = 'good'; let served = ''; let mailOff = false;
 const stub = http.createServer((req, res) => {
   let raw = ''; req.on('data', d => raw += d); req.on('end', () => {
     const send = (st, b) => { res.writeHead(st, Object.assign({ 'content-type': 'application/json' }, CORS)); res.end(J(b)); };
@@ -114,7 +114,9 @@ const stub = http.createServer((req, res) => {
       if (mode === 'bare') return send(200, { ok: true, account: { email: ACC.email } });
       return send(200, { token: 't-reset', account: ACC });
     }
-    if (k === 'POST /v1/auth/forgot') return send(200, { ok: true });
+    if (k === 'POST /v1/auth/forgot') return mailOff ? send(503, { error: 'reset is not set up' }) : send(200, { ok: true });
+    if (k === 'POST /v1/auth/signin') return send(401, { error: 'sign in failed' });
+    if (k === 'POST /v1/auth/signup') return send(409, { error: 'taken' });
     if (k === 'GET /v1/me') return (auth === 'Bearer t-old' || auth === 'Bearer t-reset')
       ? send(200, { account: ACC, consent: { share: false, at: null, v: 1 }, records: 0, entitlement: null })
       : send(401, { error: 'sign in' });
@@ -201,6 +203,50 @@ require('./net.js').guardBrowser(browser);
   };
   const posts = () => seen.filter(s => s.m === 'POST' && s.u === '/v1/auth/reset');
   const errs = [];
+
+  /* LOG IN AND CREATE ACCOUNT ARE TWO VIEWS, 28 December, the owner on the live circle: he pressed Log in under
+     the Create account view, was told no account matched, pressed Create account and was told one did. A press on
+     the other view's button turns the card to that view and sends nothing */
+  console.log('\n=== log in and create account are two views ===');
+  for (const [w, h] of [[390, 844], [1600, 1000]]) {
+    const cx = await ctx(w, h), pg = await cx.newPage(), t = 'at ' + w + ': ';
+    pg.on('pageerror', e => errs.push(String(e && e.message || e)));
+    await pg.goto(BASE + '/atuned.html?dev=1', { waitUntil: 'load' }); await booted(pg);
+    const view = () => pg.evaluate(() => { const c = window.__card(''), q = i => document.getElementById(i);
+      return { label: c.label, head: c.head, msg: c.msg || '', status: c.statusKind === 'fail' ? c.status : '', mark: !!q('failmark'),
+        mail: q('loginmail') ? q('loginmail').value : null, pass: q('loginpass') ? q('loginpass').value : null,
+        first: (document.querySelector('#login .ob-acts .btn') || {}).textContent, auto: q('loginpass') && q('loginpass').autocomplete }; });
+    const press = x => pg.evaluate(x => window.__press(x), x);
+    const sent = () => seen.filter(s => /^\/v1\/auth\/sign/.test(s.u)).length;
+    const making = v => v.label === 'Create account' && v.head === 'Create account' && v.first === 'Create account' && v.auto === 'new-password';
+    const logging = v => v.label === LOGIN_LABEL && v.head === LOGIN_HEAD && v.first === 'Log in' && v.auto === 'current-password';
+    const typed = v => v.mail === 'taken@example.invalid' && v.pass === 'long-enough-1';
+    await pg.evaluate(() => loginOpen()); await press('Create account');
+    await pg.fill('#loginmail', 'taken@example.invalid'); await pg.fill('#loginpass', 'long-enough-1');
+    const was = sent(); await press('Log in'); let v = await view();
+    ok(logging(v) && typed(v), t + 'Log in under Create account turns to the log in view with what was typed, ' + J(v));
+    ok(sent() === was && !v.msg, t + 'and sends nothing and refuses nothing, ' + J([sent() - was, v.msg]));
+    await press('Log in'); v = await view();
+    ok(logging(v) && /^No account matches/.test(v.msg), t + 'the second press asks, and a no is said on the log in view, ' + J(v.msg));
+    await press('Create account'); v = await view();
+    ok(making(v) && typed(v) && !v.msg && !v.status && !v.mark, t + 'back to Create account, typed values kept and no refusal carried, ' + J(v));
+    await press('Create account'); v = await view();
+    ok(logging(v) && typed(v), t + 'a taken email turns to the log in view with what was typed, ' + J(v));
+    ok(v.msg === 'An account already uses that email. Log in instead.', t + 'and says so there, ' + J(v.msg));
+    await press('Create account'); v = await view();
+    ok(making(v) && !v.msg && !v.status && !v.mark, t + 'and that line does not follow back, ' + J(v));
+    mailOff = true;
+    await press('Log in'); await pg.click('#loginforgot');
+    const words = await pg.evaluate(() => document.querySelector('#login .ob-card').innerText);
+    ok(!/goes there|on its way|will (be )?sent/i.test(words), t + 'the reset card promises no mail, ' + J(words));
+    await press('Send the link');
+    const said = await pg.evaluate(() => (document.getElementById('loginmsg') || {}).textContent);
+    ok(said === 'Reset mail cannot be sent yet. No link is coming.', t + 'with no mail set up the press says so, ' + J(said));
+    await press('Back to log in'); v = await view();
+    ok(logging(v) && !v.msg && !v.status && !v.mark, t + 'and the refusal does not follow back to log in, ' + J(v));
+    mailOff = false;
+    await cx.close();
+  }
 
   console.log('\n=== the three door cards, one column ===');
   {
