@@ -860,6 +860,8 @@ function authWhy(r,route){
  if(!r.status)return 'Could not reach the server. Check the connection and try again.';
  if(route==='signin'&&r.status===401)return 'No account matches that email and password.';
  if(route==='signup'&&r.status===409)return 'An account already uses that email. Log in instead.';
+ /* the Worker answers 503 while it has no mail key, so no link is coming */
+ if(route==='forgot'&&r.status===503)return 'Reset mail cannot be sent yet. No link is coming.';
  var said=(r.body&&typeof r.body.error==='string')?authSay(r.body.error):'';
  return said||('The server refused that, with code '+r.status+'.');}
 /* Refused here, before a request, when the server would refuse it anyway. A
@@ -917,7 +919,7 @@ function authEnter(route,mail,pw){
  if(bad)return Promise.resolve({ok:false, say:bad});
  return authCall('POST','/v1/auth/'+route,{email:mail, password:pw}).then(function(r){
   var b=r.body||{}, acc=b.account||{};
-  if(!r.ok)return {ok:false, say:authWhy(r,route)};
+  if(!r.ok)return {ok:false, say:authWhy(r,route), taken:route==='signup'&&r.status===409};
   if(typeof b.token!=='string'||!b.token)
    return {ok:false, say:'The server answered without a sign in. Nothing changed.'};
   var held=authHold(b,mail);

@@ -60,7 +60,7 @@
    step below no longer reads it. What reads it now is DEV_SKIP, and
    the default is to show the door, his own words this round: "if
    it's not pressed, then it goes to the sequence." */
-var LOGIN={open:false,reset:false,busy:false,signup:false};
+var LOGIN={open:false,reset:false,busy:false,signup:false,login:false,past:null};
 /* THE DEVELOPER SKIP, LOCAL ONLY. It had two doors to one flag: the
    Skip button in the boot sheet's corner and ?dev=1 on the address.
    Both were open to every visitor on atuned.world, and the flag also
@@ -227,7 +227,7 @@ function loginResetCard(mail){
  return loginShell('Reset your password',
   loginMark()
   +'<h2 class="ob-h">Reset your password</h2>'
-  +'<p class="ob-p">Enter the email the account uses. A link to set a new password goes there.</p>'
+  +'<p class="ob-p">Enter the email the account uses.</p>'
   +'<form id="loginresetf" novalidate>'
   +'<div class="login-row"><label class="login-l" for="loginrmail">Email</label>'
   +'<input type="email" id="loginrmail" autocomplete="email" spellcheck="false" placeholder="Email" value="'+esc(mail||'')+'"></div>'
@@ -284,7 +284,7 @@ function loginNewOpen(){
  /* going back lets go of the token: the screen does not come back without
     the link, and the link still works until it is used or its hour is up */
  var back=document.getElementById('loginb-back');
- if(back)back.onclick=function(){ authResetDrop(); h.innerHTML=loginCard(); loginWire(h); };
+ if(back)back.onclick=function(){ loginQuiet(); authResetDrop(); h.innerHTML=loginCard(); loginWire(h); };
  var p=document.getElementById('loginnpw'); if(p)p.focus();}
 /* One request per press, behind the same busy flag as Log in. The card stays
    open on every no with both fields as they were typed, and changes only on
@@ -341,22 +341,36 @@ function devSight(){ return false; }
 function loginDevOptions(){ return ''; }
 /* is this card making an account? */
 function loginMaking(){
- return !!(LOGIN.signup||(typeof RECORD_LINK_LANDED!=='undefined'&&RECORD_LINK_LANDED)
+ return !LOGIN.login&&!!(LOGIN.signup||(typeof RECORD_LINK_LANDED!=='undefined'&&RECORD_LINK_LANDED)
   ||(typeof RECORD_LINK_JOIN!=='undefined'&&RECORD_LINK_JOIN));}
+/* TWO VIEWS, AND A PRESS ON THE OTHER ONE'S BUTTON TURNS TO IT, 28 December: the
+   owner pressed Log in under Create account, was told no account matched, pressed
+   Create account and was told one did. Turning sends nothing. login is its own
+   flag, so a quiz arrival keeps RECORD_LINK_LANDED for the landing after */
+function loginView(making){
+ LOGIN.signup=making; LOGIN.login=!making; loginQuiet(); loginRedraw();}
+/* a refusal belongs to the view that earned it, on the card and on the status line */
+function loginQuiet(){
+ var m=document.getElementById('loginmsg');
+ if(m&&m.getAttribute('data-kind')==='fail'&&typeof status==='function')status('');}
 /* the card again, with what was typed. The quiz's record unpacks after the
    card is already up, so it was left reading Welcome over a Log in button */
 function loginRedraw(){
  var h=document.getElementById('login'); if(!h||!LOGIN.open||LOGIN.reset||LOGIN.busy)return;
  var m=document.getElementById('loginmail'), p=document.getElementById('loginpass'), pv=p?p.value:'';
+ /* an unticked past entries box stays unticked through a turn: it is a no */
+ var x=document.getElementById('loginpast'); if(x)LOGIN.past=x.checked;
  h.innerHTML=loginCard(m?m.value.trim():''); loginWire(h);
- var p2=document.getElementById('loginpass'); if(p2&&pv)p2.value=pv;}
+ var p2=document.getElementById('loginpass'); if(p2&&pv)p2.value=pv;
+ var x2=document.getElementById('loginpast'); if(x2&&LOGIN.past!==null)x2.checked=LOGIN.past;}
 function loginOpen(){
  var h=document.getElementById('login'); if(!h)return;
- LOGIN.open=true; LOGIN.reset=false; LOGIN.signup=false; h.style.display='flex'; h.innerHTML=loginCard();
+ LOGIN.open=true; LOGIN.reset=false; LOGIN.signup=false; LOGIN.login=false; LOGIN.past=null; h.style.display='flex'; h.innerHTML=loginCard();
  loginWire(h);}
 function loginWire(h){
  var f=h.querySelector('input'); if(f)f.focus();
- var go=document.getElementById('loginb-go'); if(go)go.onclick=loginGo;
+ var go=document.getElementById('loginb-go'); if(go)go.onclick=function(){
+  if(loginMaking())loginView(false); else loginGo(); };
  var nw=document.getElementById('loginb-new'); if(nw)nw.onclick=function(){
   /* FIRST PRESS SWITCHES THE CARD, SECOND PRESS SENDS IT. Not landed from
      a quiz link and not already in this mode: the press itself is the
@@ -374,7 +388,7 @@ function loginWire(h){
      does not survive it, and set on the new one straight after, since
      loginCard has no parameter for it and a typed password does not
      belong baked into an HTML string the way the email already is. */
-  if(!loginMaking()){ LOGIN.signup=true; loginRedraw(); return; }
+  if(!loginMaking()){ loginView(true); return; }
   loginSubmit('signup'); };
  var form=document.getElementById('loginform');
  if(form)form.onsubmit=function(e){e.preventDefault(); if(loginMaking())loginSubmit('signup'); else loginGo();};
@@ -389,7 +403,7 @@ function loginWire(h){
   LOGIN.reset=true; h.innerHTML=loginResetCard(m?m.value.trim():'');
   var rm=document.getElementById('loginrmail');
   var back=document.getElementById('loginb-back');
-  if(back)back.onclick=function(){ LOGIN.reset=false;
+  if(back)back.onclick=function(){ loginQuiet(); LOGIN.reset=false;
    h.innerHTML=loginCard(rm?rm.value.trim():''); loginWire(h); };
   var send=document.getElementById('loginb-send');
   if(send)send.onclick=function(){ loginForgot(); };
@@ -432,7 +446,8 @@ function loginSubmit(route){
  loginSay(route==='signup'?'Creating the account.':'Checking with the server.','',true);
  authEnter(route,m?m.value.trim():'',p?p.value:'').then(function(r){
   LOGIN.busy=false; loginBusy(false);
-  if(!r.ok){ loginSay(r.say,'fail'); return; }
+  /* a taken email is said on the log in view, where the way in is */
+  if(!r.ok){ if(r.taken)loginView(false); loginSay(r.say,'fail'); return; }
   loginClose(); status(r.say,r.kept?'ok':'fail'); recordJoinDone();
   if(wantPast&&typeof srcPastSet==='function')srcPastSet(true,true);
   if(loginDashOverride())return;
