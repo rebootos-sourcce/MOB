@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7945 cb13de1c 2026-12-28 18:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v7948 fa8de03e 2026-12-28 19:04"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -36712,11 +36712,11 @@ const PLANS=[
   d:'A hundred patterns, free. Twenty five releases at one address, or fewer and wider. It is spent by opening new ground and never by rerunning what is already open.'},
  {k:'free',  nm:'Free',        per:'week',  grant:10,   lead:false,
   d:'Ten patterns a week, for life. Two releases at one address, and unlimited rerunning of anything already open.'},
- {k:'one',   nm:'Tier one',    per:'month', grant:400,  lead:false,
+ {k:'one',   nm:'Tier 1',      per:'month', grant:400,  lead:false,
   d:'Four hundred a month, a hundred a week. About what a month of half an hour of practice every day would release.'},
- {k:'two',   nm:'Tier two',    per:'month', grant:800,  lead:false,
-  d:'Eight hundred a month, two hundred a week. Twice the ground of tier one.'},
- {k:'three', nm:'Tier three',  per:'month', grant:1200, lead:false,
+ {k:'two',   nm:'Tier 2',      per:'month', grant:800,  lead:false,
+  d:'Eight hundred a month, two hundred a week. Twice the ground of Tier 1.'},
+ {k:'three', nm:'Tier 3',      per:'month', grant:1200, lead:false,
   d:'Twelve hundred a month, three hundred a week. Three times the ground.'},
  /* NAMED PRACTITIONER SINCE 17 OCTOBER, the owner's words: "There are four
     tiers. Free, tier one, tier two, tier three, practitioner." Only nm moved.
@@ -36759,17 +36759,15 @@ const PLANS=[
     its tooltip (ui/paywall.js's pwCard), so this is still the one place the
     sentence lives. */
  {k:'four',  nm:'Practitioner', own:true, per:'month', grant:1200, lead:true, built:false,
-  d:'Everything in tier three, plus cohorts, which open soon. A cohort is a group of people you lead. You will see their analytics, the charts of how each of them moves. You will create recipes for them, sets of habits and rituals to practice, and set up their protocol, the practices each of them works through.'}];
+  d:'Everything in Tier 3, plus cohorts, which open soon. A cohort is a group of people you lead. You will see their analytics, the charts of how each of them moves. You will create recipes for them, sets of habits and rituals to practice, and set up their protocol, the practices each of them works through.'}];
 /* no prototype, so a plan.tier of "constructor" off a record names no tier
    rather than Object's own function, which the boundary read as a tier and
    kept (validateProfile, engine/schema.js) */
 const PLAN_BY=Object.create(null); PLANS.forEach(function(p){PLAN_BY[p.k]=p;});
-/* A TIER'S NAME INSIDE A SENTENCE. Five callers lowercased nm to write "Move
-   to tier one" and "unlocked on tier two and above", which is right for a
-   numbered rung and wrong for Practitioner: lowercased it reads "Move to
-   practitioner", a person to go and see and not a plan to be on. own marks a
-   row whose name is its own and keeps its capital. */
-function planNmIn(p){ return !p?'':(p.own?p.nm:p.nm.toLowerCase()); }
+/* A TIER'S NAME INSIDE A SENTENCE. A numbered rung is "Tier 1" everywhere,
+   28 December, his words: "just tier 1, tier 2, tier 3". own marks a row whose
+   name is its own, Practitioner. Either keeps its capital; Free does not. */
+function planNmIn(p){ return !p?'':(p.own||/\d/.test(p.nm)?p.nm:p.nm.toLowerCase()); }
 /* WHETHER A CHECKOUT MAY BE STARTED FOR A TIER. Only a paid tier that exists
    and is built. Free and the gift are never bought, and a key this build does
    not know is not a thing to sell. Every press that could reach a payment page
@@ -166884,21 +166882,17 @@ function ptLine(r){
     present tense on a row with a ninety nine dollar press, and none of it
     existed. A closed rung says what it will add, that it is not built, and
     the consent rule it will open under, as a promise about then. */
- if(r.lead&&!r.buy)return 'Not open yet. It will add the cohort lead suite to tier three: tools to '
+ if(r.lead&&!r.buy)return 'Not open yet. It will add the cohort lead suite to Tier 3: tools to '
   +'manage profiles, build rituals and build accountability for the people you lead. None of it '
   +'is built, so nothing here can be bought. When it opens, you will see part of a person\'s '
   +'reading only after they say yes, and they can take that back at any time.';
- if(r.lead)return 'The same ground as tier three, and the cohort lead suite: manage profiles, '
+ if(r.lead)return 'The same ground as Tier 3, and the cohort lead suite: manage profiles, '
   +'build rituals and build accountability for the people you lead. You see part of a person\'s '
   +'reading only after they say yes, and they can take that back at any time.';
  var x=r.grant/one;
- if(x===2)return 'Twice the ground of tier one.';
- if(x===3)return 'Three times the ground of tier one.';
+ if(x===2)return 'Twice the ground of Tier 1.';
+ if(x===3)return 'Three times the ground of Tier 1.';
  return planWorth(r.grant);}
-
-/* THE CARDS SAY THE TIER IN DIGITS, 28 December, his words: "just tier 1,
-   tier 2, tier 3". This page only: PLANS keeps its names. */
-function ptName(r){ return r.nm.replace(/ (one|two|three)$/,function(m,w){return ' '+({one:1,two:2,three:3})[w];}); }
 
 /* EVERY RUNG CARRIES ITS PRICE NOW. The owner stated 12, 29, 59 and 99 on 1
    October (quoted at PLAN_PRICE in engine/plan.js), and
@@ -167053,13 +167047,13 @@ function planTiersHtml(o){
   if(r.now)go=o.man?'<span class="pt-vh">Your plan</span>'+o.man:'<span class="pt-now">Your plan</span>';
   else if(shut)go='<span class="pt-now pt-shut">Not open yet</span>';
   else if(r.up&&!pay)go='<span class="pt-now pt-shut">'+esc(soon)+'</span>';
-  else if(r.up)go='<button class="btn" type="button" data-ptier="'+esc(r.k)+'" aria-label="Move to '+esc(ptName(r))+'">'+esc(ptName(r))+'</button>';
+  else if(r.up)go='<button class="btn" type="button" data-ptier="'+esc(r.k)+'" aria-label="Move to '+esc(r.nm)+'">'+esc(r.nm)+'</button>';
   h+='<div class="pt-row'+(r.now?' on':'')+(shut?' shut':'')+'" role="listitem" data-pt="'+esc(r.k)+'"'+(r.now?' aria-current="true"':'')+' style="--w:'+w+'">'
-   +'<div class="pt-who"><div class="pt-nm"><span class="tipu" tabindex="0" data-tip-t="'+esc(ptName(r))+'" data-tip="'+esc(line)+'" aria-describedby="'+did+'">'+esc(ptName(r))+'</span></div>'
+   +'<div class="pt-who"><div class="pt-nm"><span class="tipu" tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(line)+'" aria-describedby="'+did+'">'+esc(r.nm)+'</span></div>'
    +'<span class="pt-d pt-vh" id="'+did+'">'+esc(line)+'</span></div>'
    /* the price is what is bought, so it is the biggest thing on the card */
    +'<div class="pt-pr"><span class="pt-vh">Price</span><b>'+price.replace(/^([0-9]+)/,'<em>$1</em>')+'</b></div>'
-   +'<div class="pt-n"'+(week?' tabindex="0" data-tip-t="'+esc(ptName(r))+'" data-tip="'+esc(week)+'"':'')+'>'
+   +'<div class="pt-n"'+(week?' tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(week)+'"':'')+'>'
      +'<b class="num">'+ptN(r.grant)+'</b><span> patterns a '+esc(r.per)+'</span></div>'
    +'<div class="pt-w pt-vh">'+week+'</div>'
    +'<div class="pt-bar pt-vh" aria-hidden="true"><i style="width:'+w+'%"></i></div>'
@@ -186983,5 +186977,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014978309"></div>
+<div id="eof" hidden data-len="014977901"></div>
 </body></html>
