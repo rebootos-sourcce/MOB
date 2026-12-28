@@ -1,11 +1,12 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "alpha": "2027-01-04",
   "you": [
     {"n": "Pay 50 cents once with a real card", "why": "After the switch. It proves a tester can pay", "p0": true},
     {"n": "Do the account safety steps", "why": "Only your own logins can do it", "p0": true},
     {"n": "Two settings on github.com for code privacy", "why": "The steps are sent to you in chat", "p0": true},
     {"n": "Put ElevenLabs on its paid plan", "why": "CQ speaks and hears with it, and both share one monthly limit", "p0": true},
+    {"n": "Save the mail key so sign in emails can send", "why": "The steps are sent to you in chat. The server does not see the key yet", "p0": true},
     {"n": "Talk to CQ for ten minutes", "why": "On your phone, with the talk log on, then save the log"},
     {"n": "Look at the new avatar and the quest page", "why": "Open the Avatar page. Say what you would change"},
     {"n": "Look at the Body page and the intro film", "why": "Front and Back sit side by side now"},
@@ -710,6 +711,15 @@
     ]},
     {"name": "Two body places renamed", "about": "Two of the body places carry corrected names", "status": "live", "items": [
       {"n": "Addresses 99 and 108", "s": "done", "p": "49106b6d5 and 932425d76"}
+    ]},
+    {"name": "Asked for on 28 December", "about": "Payments, sign in, the plans page and SeaQ", "status": "building", "next": "Finish the plans page, then go over plans and prices with you", "who": "team", "alpha": true, "since": "2026-12-28", "items": [
+      {"n": "Payments are live, server check passed", "s": "done", "p": "Server publish 28 December"},
+      {"n": "A calmer sign in screen", "s": "done", "p": "6bee25722"},
+      {"n": "Sign in switches views and takes Enter", "s": "done", "p": "94260f9c5"},
+      {"n": "Email confirmation on the server", "s": "done", "p": "Server c4b3d1d10"},
+      {"n": "SeaQ turns a pattern to its opposite, and laughs", "s": "done", "p": "Server c5ae3c5be"},
+      {"n": "A new plans page", "s": "doing", "p": "6dfc28291, your last notes being made"},
+      {"n": "Plans and prices reviewed with you", "s": "doing", "p": "The team is writing the proposal"}
     ]}
   ]
 }
