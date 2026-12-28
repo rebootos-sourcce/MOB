@@ -718,8 +718,21 @@
       {"n": "Sign in switches views and takes Enter", "s": "done", "p": "94260f9c5"},
       {"n": "Email confirmation on the server", "s": "done", "p": "Server c4b3d1d10"},
       {"n": "SeaQ turns a pattern to its opposite, and laughs", "s": "done", "p": "Server c5ae3c5be"},
-      {"n": "A new plans page", "s": "doing", "p": "6dfc28291, your last notes being made"},
+      {"n": "A new plans page", "s": "done", "p": "511809361"},
       {"n": "Plans and prices reviewed with you", "s": "doing", "p": "The team is writing the proposal"}
-    ]}
-  ]
+    ]},
+  {"name": "SeaQ guide, by stage", "about": "Prototype, rough. Demo, works on the example. Alpha, tested on your record", "status": "building", "next": "Welcome, her name and fixes, then five dots and voice release", "who": "team", "alpha": true, "since": "2026-12-28", "items": [
+    {"n": "Alpha, welcome and a first step", "s": "doing", "p": "Being built"},
+    {"n": "Alpha, she answers to her name", "s": "doing", "p": "Being built"},
+    {"n": "Alpha, she reads instruments and sounds", "s": "doing", "p": "Being built"},
+    {"n": "Alpha, good news and trap pain fixes", "s": "doing", "p": "Being built"},
+    {"n": "Alpha, she never says an illness name", "s": "doing", "p": "Being built"},
+    {"n": "Alpha, word and five dots on the panels", "s": "open", "p": "Waiting for a free builder"},
+    {"n": "Alpha, voice release and a moving tone", "s": "open", "p": "Waiting for a free builder"},
+    {"n": "Alpha, avatar setup ends with a ritual", "s": "open", "p": "After the welcome"},
+    {"n": "Stretch, panel moment in avatar setup", "s": "open", "p": "Prototype only, the animation you saw"},
+    {"n": "Stretch, seven thread questions", "s": "open", "p": "Designed"},
+    {"n": "Stretch, full voice command list", "s": "open", "p": "Listed"}
+  ]}
+]
 }

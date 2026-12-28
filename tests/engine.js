@@ -3234,7 +3234,7 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
   &&planSeesAt('free').length===0&&planSeesAt('nonsense').length===0,
   'what a tier sees is every built row at or below it, and a tier that does not exist sees none');
  ok(['torus','aura','ebody'].every(k=>SEE_ORDER.indexOf(k)<0),'the Avatar\'s layers are not rungs, so no reading is emptied for them');
- ok(E.planLockedSay(['sab','cx','kund','reg'])==='saboteurs, unlocked on tier one and above; complexes, unlocked on tier two and above; the registers, unlocked on tier three and above',
+ ok(E.planLockedSay(['sab','cx','kund','reg'])==='saboteurs, unlocked on Tier 1 and above; complexes, unlocked on Tier 2 and above; the registers, unlocked on Tier 3 and above',
   'a locked clause is grouped by the tier that unlocks it, and leaves out what has no surface');
  ok(E.planSightSay(null)==='your own reading, without what is running it'&&E.planSightSay(mk('two'))==='your own reading, with saboteurs, complexes and the torus',
   'what a plan sees is said as one clause, off the table');
@@ -3461,10 +3461,12 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  ok(E.PLAN_BY.four.nm==='Practitioner','the rung keyed four is named Practitioner, got '+JSON.stringify(E.PLAN_BY.four.nm));
  ok(!E.PLANS.some(p=>/\btier[ -]?(?:four|4)\b/i.test(p.nm+' '+p.d)),
   'no plan row says tier four, in its name or its sentence');
+ ok(!E.PLANS.some(p=>/\btier[ -]?(?:one|two|three)\b/i.test(p.nm+' '+p.d)),
+  'a numbered rung is written in digits, never tier one, two or three');
  /* inside a sentence a numbered rung lowercases and Practitioner keeps its
     capital, so a Move to reads "Move to Practitioner" and not a person to see */
- ok(E.planNmIn(E.PLAN_BY.one)==='tier one'&&E.planNmIn(E.PLAN_BY.four)==='Practitioner'&&E.planNmIn(null)==='',
-  'a tier named inside a sentence: tier one lowercases, Practitioner does not, nothing is empty');
+ ok(E.planNmIn(E.PLAN_BY.one)==='Tier 1'&&E.PLAN_BY.two.nm==='Tier 2'&&E.PLAN_BY.three.nm==='Tier 3'&&E.planNmIn(E.PLAN_BY.four)==='Practitioner'&&E.planNmIn(null)==='',
+  'a tier named inside a sentence: Tier 1 keeps its digit and capital, Practitioner does not, nothing is empty');
  /* A DIFFERENCE ONLY MEANS SOMETHING WHEN THE PERIODS MATCH. Free is ten a
     week and tier one is four hundred a month. Subtracting gave 390 more a
     month, which is arithmetic over two different units. */
@@ -15798,6 +15800,31 @@ g('a complex and a hyper complex are earned through their saboteurs, 26 December
  ok(st('hy:grandiosity').state==='earned','and is earned with all of them');
  ok(JSON.stringify(progressEvents(p,now).filter(e=>/^(cx|hy)/.test(e.id)))==='[]','neither pays a point of its own');
  ok(MARKS.some(m=>m.k==='mainquest')&&!achMarkLive(blankProfile('q'),now).some(m=>m.k==='mainquest'),'a finished main quest has a mark, and a blank record does not hold it');
+}
+
+g('a feeling let go or gone adds no charge, and one still held counts, 28 December');
+{
+ const read=s=>E.parseStory(s);
+ const free=['I finally let go of anger','I feel free of fear',"I've let go of the anger",'I let go of my fear',
+  'I am free from shame',"I'm free of anger now",'I no longer feel angry','I released the anger','I got over my fear',
+  'The fear is gone','My anger is gone','I am over the shame',"I'm not angry anymore","I don't feel afraid anymore",
+  'I stopped being angry','I overcame my fear','I dropped the resentment','I forgave him and the anger left',
+  'I feel free of fear and anger','I finally let go of being sad','I shook off the dread','I left my anger behind',
+  'Fear no longer runs me','The grief has lifted',"I'm free of the anxiety",'I finally let my anger go',
+  'I was finally able to let go of my anger','Finally let go of anger.'];
+ free.forEach(s=>{const p=read(s); ok(!p.imprints.length&&p.denied.length>0,'good news adds nothing: '+s);});
+ const held=["I can't let go of anger",'I cannot let go of my fear','I never let go of the anger',
+  'I wish I could let go of my anger','I want to be free of fear','I am not free of fear',"I don't feel free of shame",
+  "I haven't let go of anger","I'm trying to let go of the anger",'I need to let go of the anger',"I'm not over the anger",
+  'The fear is not gone','I let my anger out on him','I released my anger at her','I let anger take over',
+  'I let go and screamed in anger','He let go of my hand and I felt fear','Will I ever be free of fear?',
+  'I feel free to show my anger','I am far from free of shame','I let go of anger. It came back.','I tell myself to let go of anger',
+  'When the anger is gone I will sleep','The anger left me shaking','The fear has passed on to my kids',
+  "I'm not sure I let go of the anger",'I thought I was free of fear','My mum is gone and I am sad','I am angry'];
+ held.forEach(s=>{ok(read(s).imprints.length>0,'still counted: '+s);});
+ const both=read('I let go of my anger but I am still afraid');
+ ok(both.imprints.length>0&&both.imprints.every(i=>i.fetter==='Fear'),'the one let go is set aside and the one held counts');
+ ok(read('My fear is gone but the anger stays').imprints.every(i=>i.fetter==='Anger'),'gone on one side of but, held on the other');
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
