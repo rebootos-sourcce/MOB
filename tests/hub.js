@@ -607,6 +607,8 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     ok(b.every(x => x) && /* CHANGED 27 December, his drawing: a fifth, so the middle one is the third */
       Math.abs(b[2].x - sph) < 3 && [1, 2, 3].every(i => Math.abs((b[i + 1].x - b[i].x) - (b[1].x - b[0].x)) < 2) && Math.abs(b[0].y - b[4].y) < 1, 'they sit evenly about the middle: ' + JSON.stringify(b.map(x => x && Math.round(x.x))));
     await setUp(p); await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
+    /* 28 December: the first press of the ritual builder is introduced once (tests/hubsetup.js). This is a later press */
+    await p.evaluate(() => STORE.set('source.ritualhello', JSON.stringify({ [CURP.id]: 1 })));
     await p.click('#stcd-avatar'); await p.waitForTimeout(400);
     const sa = await said(p);
     ok(sa.length === 1 && /^(The avatar is releasing .+ first\. .+|Your avatar has nothing waiting to release yet\.) Want to open it\?$/.test(sa[0]), 'the avatar tap says what "how is my avatar" says: ' + JSON.stringify(sa));

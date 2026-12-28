@@ -45,6 +45,10 @@ var HUB_AV_HELLO_KEY='source.avatarhello';
 var HUB_AV_MORE='Anything else holding you back?';
 /* "You'll find it" was held by the line check as a promise (rule 14) and CQ said "Okay." in its place */
 var HUB_AV_DONE='Your avatar is set up. It is under Play, then Avatar. Ask me about it here any time.';
+/* THE BUILDER IS INTRODUCED ONCE, 28 December, the team's pick of his dictation, "upregulation" being his word.
+   Once a profile, on a press of its symbol and never on a worked example, kept in this browser. */
+var HUB_RIT_HELLO='This is your ritual builder, an engine of becoming. It looks in your story for what\'s holding you back, then gives you small things to do: releases, affirmations, practices, and awareness challenges that widen how you see yourself and your world. Ten to twenty minutes a day, and you stay in charge. It helps you settle and regulate. The word for that is upregulation.';
+var HUB_RIT_ASK='Want to build your first one?', HUB_RIT_HELLO_KEY='source.ritualhello';
 var HUBS_READY=/^(?:yes )?(?:i am |i'm )?(?:ready|let's go|let us go|go ahead|go)$/;
 var HUBS_NOMORE=/^(?:(?:no|nope|nah)(?: (?:that's|that is) (?:all|it|everything))?|(?:that's|that is) (?:all|it|everything|enough)|nothing(?: else| more)?|no more|none|done|i'm done|i am done)(?: (?:thanks|thank you|for now))?$/;
 var HUB_SET_T=0;
@@ -77,6 +81,11 @@ function hubSetRitual(arg,it){
  if(hubSetGuess(it))return hubRitual();
  /* a worked example with no ritual has nothing to open to */
  if(showOnly()&&!ritPlans().length)return hubRitual();
+ /* a person who already has a ritual is not asked about a first one: introduced, then today's answer */
+ if(HUB.pressing&&!showOnly()&&!HUB.armed&&hubSetFirst(HUB_RIT_HELLO_KEY))return ritPlans().length?HUB_RIT_HELLO+' '+hubSetRitualOn()
+  :hubSetAsk({k:'ritual',step:'hello'},HUB_RIT_HELLO+' '+HUB_RIT_ASK);
+ return hubSetRitualOn();}
+function hubSetRitualOn(){
  return showOnly()||HUB.armed||hubSetRuns().length?hubSetOffer(hubRitual(),'ritual'):hubSetRit(ritPlans().length?'You have no ritual running.':'You have no ritual yet.');}
 
 /* ---------------- asking ---------------- */
@@ -93,9 +102,9 @@ function hubSetArm(x,ask,heard,plan){
  HUB.armed=Object.assign({},x,{at:Date.now(),kind:'set',pid:CURP.id,heard:heard,plan:!!plan,line:ask});
  return ask;}
 /* true the first time only. A store that will not hold the mark welcomes again, which costs nothing */
-function hubSetFirst(){
- try{var o=JSON.parse(STORE.get(HUB_AV_HELLO_KEY)||'{}'); if(!o||typeof o!=='object')o={};
-  if(o[CURP.id])return false; o[CURP.id]=1; STORE.set(HUB_AV_HELLO_KEY,JSON.stringify(o));}catch(e){}
+function hubSetFirst(key){
+ try{var o=JSON.parse(STORE.get(key)||'{}'); if(!o||typeof o!=='object')o={};
+  if(o[CURP.id])return false; o[CURP.id]=1; STORE.set(key,JSON.stringify(o));}catch(e){}
  return true;}
 /* the avatar. arg is a half the person named, or everything still missing */
 function hubSetStart(arg){
@@ -103,7 +112,7 @@ function hubSetStart(arg){
  var left=hubSetLeft(), all=!left.length, todo=arg==='becoming'?['be']:arg==='releasing'?['shed']:all?['be','shed']:left;
  var h=HUB.held; HUB.held=null;
  if(!arg&&h&&h.pid===CURP.id&&h.step===todo[0])return hubSetArm({k:'avatar',step:h.step,todo:todo,text:h.text},HUB_SET_K[h.step],h.text);
- if(!arg&&todo.length>1&&!all&&hubSetFirst())return hubSetAsk({k:'avatar',step:'ready',todo:todo},HUB_AV_HELLO);
+ if(!arg&&todo.length>1&&!all&&hubSetFirst(HUB_AV_HELLO_KEY))return hubSetAsk({k:'avatar',step:'ready',todo:todo},HUB_AV_HELLO);
  return hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:all||!!arg},HUB_SET_Q[todo[0]]);}
 /* the ritual's answers so far, read strictly: a row this file would not write
    is no row */
@@ -174,8 +183,9 @@ function hubSetTake(v,armed){
  if(a&&(a.k==='point'||a.k==='rstart')){
   if(!HUBS_AGAIN.test(t))return false;
   a.at=Date.now(); HUB.armed=a; hubSay(a.line); return true;}
- var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.more||x.step==='pick'||x.step==='stay')&&HUB_YES.test(t))?hubSetAsk(x,x.line)
-  :x.k==='avatar'?hubSetWho(v,t,x):x.k==='thread'?(a?'':hubThrHear(v,t,x)):hubSetPlan(v,t,x);
+ var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.step==='hello'||x.more||x.step==='pick'||x.step==='stay')&&HUB_YES.test(t))?hubSetAsk(x,x.line)
+  :x.k==='avatar'?hubSetWho(v,t,x):x.k==='thread'?(a?'':hubThrHear(v,t,x))
+  :x.step==='hello'?hubSetHello(v,t):hubSetPlan(v,t,x);
  if(!line)return false;
  hubSetKeepSaid(x,v); hubSay(line); return true;}
 /* SAID WHILE A QUESTION WAITED, AND STILL THEIRS, 26 December. With the Thread
@@ -188,6 +198,11 @@ function hubSetTake(v,armed){
 function hubSetKeepSaid(x,v){
  var w=String(v||'').trim().split(/\s+/).length;
  if(x.k==='thread'?w>3:x.k==='ritual'&&w>=10&&/\b(?:i|my|me)\b/i.test(v)&&/\b(?:yesterday|today|tonight|was|were|had|told|said|called|left|felt|got|did)\b/i.test(v))j3AddLine(v);}
+/* the answer to the introduction: a yes or a practice named goes on into the builder, a no leaves it */
+function hubSetHello(v,t){
+ if(HUB_NO.test(t))return 'Okay. It\'s here when you want it.';
+ if(HUB_YES.test(t)||HUBS_READY.test(t))return hubSetRit('');
+ return hubSetPractice(v,hubSetMins(hubSetNorm(v)).rest,hubSetRows(),true).length?hubSetPlan(v,t,{k:'ritual',step:'k'}):'';}
 function hubSetHold(a){if(a&&a.k==='avatar')HUB.held={pid:a.pid,step:a.step,text:a.text};}
 /* WHAT HOLDS THEM BACK IS SEVERAL, ON ONE FIELD. shedDescription is the record's own sentence for it, and the
    release queue already reads it (avatarMarks, engine/avatar.js), so each one is added to it behind "; " and
