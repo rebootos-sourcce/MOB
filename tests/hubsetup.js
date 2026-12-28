@@ -298,7 +298,7 @@ const body = async browser => {
   /* 28 December, his words: the first press of the ritual builder is introduced by SeaQ, once, then the walk goes on */
   g('THE FIRST PRESS OF THE RITUAL BUILDER · introduced once, skippable, never on an example');
   {
-    const SAY = 'This is your ritual builder, an engine of becoming. It looks in your story for what\'s holding you back, then gives you small things to do: releases, affirmations, practices, and awareness challenges that widen how you see yourself and your world. Ten to twenty minutes a day, and you stay in charge. It helps you settle and regulate. The word for that is upregulation.';
+    const SAY = 'This is your ritual builder, an engine of becoming. It looks in your story for what\'s holding you back, then gives you releases, affirmations, practices, and awareness challenges that widen how you see yourself and your world. Ten to twenty minutes a day, and you stay in charge. It helps you settle and regulate: upregulation.';
     const ASK = 'Want to build your first one?', FIRST = /^Do you want .+, \d+ minutes?, or another\?$/;
     let p = await open(browser, { intro: true }), s = await press(p, 'stcd-ritual');
     ok(s === SAY + ' ' + ASK, 'the first press introduces the builder, word for word, past the line check: ' + J(s));
