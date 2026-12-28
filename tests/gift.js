@@ -117,7 +117,7 @@ pressFilm(browser);
      sold on it, and Summary, one press away, is still held to every check it was held to as the first screen. */
   ok(who.tab,tag+'and the link lands on Story, the first screen');
   const st=await pg.evaluate(SH=>({locks:new Function('return ('+SH+')()')(),
-   shop:[...document.querySelectorAll('body *')].filter(e=>!e.children.length&&e.getClientRects().length&&/\$\s?\d|a month|per month|See tiers|^Move to\b/.test(e.textContent)).map(e=>e.textContent.trim().slice(0,60))}),SHOWN.toString());
+   shop:[...document.querySelectorAll('body *')].filter(e=>!e.children.length&&e.getClientRects().length&&/\$\s?\d|a month|per month|See tiers|^Move to\b|^Tier [1-3]$/.test(e.textContent)).map(e=>e.textContent.trim().slice(0,60))}),SHOWN.toString());
   ok(!st.locks.length&&!st.shop.length,tag+'nothing on it is locked and nothing on it is for sale, '+JSON.stringify(st));
   await pg.evaluate(()=>{if(typeof TUT!=='undefined'&&TUT.open)tutClose('skip'); setTab(TAB.SUMMARY); render();}); await pg.waitForTimeout(700);
 
@@ -135,7 +135,7 @@ pressFilm(browser);
     tip:tipu?tipu.getAttribute('data-tip'):null, tipTerm:tipu?tipu.textContent:null,
     n:document.querySelectorAll('#sumgift').length, seen:seen,
     see:/See tiers/.test(document.body.innerText),
-    move:[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length&&/^Move to/.test(b.textContent.trim())).length};},SHOWN.toString());
+    move:[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length&&/^Move to/.test(b.getAttribute('aria-label')||b.textContent.trim())).length};},SHOWN.toString());
   ok(first.locks.length===0,tag+'nothing on the first screen carries a lock, '+first.locks.join());
   ok(first.text==='Your gift: '+who.N+' patterns, no card. Everything is open.',tag+'the gift is said in one line, in full, '+JSON.stringify(first.text));
   ok(first.n===1,tag+'once, '+first.n);
