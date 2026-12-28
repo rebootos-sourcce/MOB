@@ -834,11 +834,11 @@ function rit9Css(){
   ' .r9-seg{white-space:nowrap;font-size:12px}',
   /* five pills in a 390 row came to 59.8 each; a pixel each side of the track keeps them 60 */
   ' .r9-trk{padding-left:1px;padding-right:1px}',
-  ' .r9-grid{grid-template-columns:44px repeat(7,minmax(72px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
+  ' .r9-grid{grid-template-columns:44px repeat(7,minmax(88px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
   /* a day was 64 wide and left 50 for a name, so "Visualisation" and
      "Meditation" broke in the middle of the word. The week already scrolls
      sideways here, so a day is wide enough for the longest word in the
-     library; a longer word of the person's own still breaks rather than spill */
+     library, 88 since the week's words went to 12; a longer word of the person's own still breaks rather than spill */
   ' .r9-bk{overflow-wrap:break-word;padding:3px 5px}}',
   /* the right rail: one card, Accountability */
   /* THE CARD IS SCALED BY THE HEIGHT'S FACTOR WHERE THE HEIGHT IS SHORTER.

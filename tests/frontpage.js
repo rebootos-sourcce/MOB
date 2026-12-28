@@ -116,7 +116,9 @@ function tilesProbe(){
   if(Math.abs(got-Math.min(1,want))*inn.clientHeight>1.5)o.bad.push(k+' '+nm+' '+want+' '+got.toFixed(3));
   const col=getComputedStyle(inn).borderTopColor;
   if(!field.includes(col)&&!(item.c===GOLD))o.colour.push(k+' '+nm+' '+col);
-  c.querySelectorAll('b,i').forEach(t=>{if(parseFloat(getComputedStyle(t).fontSize)<12)o.small.push(nm);});});
+  /* CHANGED 27 December, the owner's even space on a phone: the smallest squares spell their whole name at 11 */
+  c.querySelectorAll('b,i').forEach(t=>{const min=innerWidth<=720&&c.matches('.floored,.on-chip')&&t.matches('.ana-tm-nm')?11:12;
+   if(parseFloat(getComputedStyle(t).fontSize)<min)o.small.push(nm);});});
  const lens=[...document.querySelectorAll('#ana .ana-tm-lens')].map(e=>e.getBoundingClientRect());
  lens.forEach((a,i)=>lens.slice(i+1).forEach(b=>{
   const dx=Math.max(b.left-a.right,a.left-b.right), dy=Math.max(b.top-a.bottom,a.top-b.bottom), d=Math.max(dx,dy);
