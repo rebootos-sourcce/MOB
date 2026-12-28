@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7884 a27bb870 2026-12-28 00:32"><head><meta charset="utf-8">
+<html lang="en" data-build="v7886 2356d55e 2026-12-28 01:33"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -74873,6 +74873,16 @@ function pmSide(c,word){
  if(/\bboth\b/.test(c)||new RegExp('\\bmy '+word+'s\\b').test(c)&&/^(?:shoulder|hip|hand|knee|shin|ankle|thigh|forearm|trap|heel)$/.test(word)||/\bmy (?:feet|calves)\b/.test(c))return 'both';
  var m=/\b(left|right)\b(?! (?:now|after|before|away|here|there|when|since|as)\b)/.exec(c);
  return m?m[1].charAt(0):'';}
+/* A REPORT OR A STORY, 28 December. A turn she asks about is answered by her and is not a turn of the talk, so
+   it may only be one that says the pain and nothing else: "my left hip is tight". "My chest got tight and I could
+   not breathe" is their story, and it was being taken off the entry. Every word left, once the part and the
+   feeling are lifted out, has to be on this list. */
+var PM_PLAIN=/^(?:i|i'm|im|i've|ive|my|the|a|an|there|there's|theres|is|are|it|it's|its|have|has|been|got|get|gets|getting|feel|feels|feeling|keeps?|really|so|very|bit|little|kind|sort|of|super|pretty|quite|still|again|now|right|left|both|side|sides|whole|own|in|on|at|and|too|also|lately|today|tonight|yesterday|this|morning|all|day|suddenly|clenched|some|lot|badly|bad|weird|just|okay|ok|um|uh|oh|well)$/;
+function painBare(text){
+ var t=' '+pmNorm(text).replace(/[.!?;]/g,' ')+' ';
+ PM_PARTS.map(function(p){return p[0];}).concat('(?:back|head)ache','back','legs?','(?:arms?|elbows?)',PM_FEEL+'|hurts?|hurting|pain|painful')
+  .forEach(function(rx){t=t.replace(new RegExp(' (?:'+rx+')(?= )','g'),' ');});
+ return t.split(' ').every(function(w){return !w||PM_PLAIN.test(w);});}
 /* one reading off a turn, or null when it tells of no pain of theirs */
 function painRead(text){
  var parts=pmNorm(text).split(/[.!?;]+/);
@@ -74971,7 +74981,7 @@ PM_ABOUT['Back of head']=PM_ABOUT.Head; PM_ABOUT['Back of hand']=PM_ABOUT.Palm;
 function painTouch(text,list){
  var t=pmNorm(text); if(!t)return null;
  return painPlaces(list).filter(function(p){return !p.quiet&&PM_ABOUT[p.reg]&&PM_ABOUT[p.reg].test(t);})[0]||null;}
-if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painRead:painRead, painNeed:painNeed, painName:painName,
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{painRead:painRead, painBare:painBare, painNeed:painNeed, painName:painName,
  painAskLine:painAskLine, painAnswer:painAnswer, painSpot:painSpot, painSpotOk:painSpotOk, painPlaces:painPlaces, painTouch:painTouch});
 
 try{window.__at&&window.__at('engine/painmap.js');}catch(e){}
@@ -140466,8 +140476,9 @@ try{window.__at&&window.__at('ui/hub.js');}catch(e){}
 /* ============================================================
    THE PAIN MAP, SeaQ's side (engine/painmap.js reads the words). She asks one
    short thing and keeps nothing until the yes. A worked example is never
-   asked, a story, a safety turn, a hurt and a loss are left to the talk, and a
-   turn over thirty words is a story and not a report.
+   asked, a story, a safety turn, a hurt and a loss are left to the talk, and so
+   is a turn that says more than the pain itself (painBare) or runs past thirty
+   words.
 
    THE ONE OFFER. Once a spot is kept, a later turn that touches what that part
    is about may draw one offer, as a question: a release on what is held there,
@@ -140501,10 +140512,12 @@ function hubPainTake(v,armed,live){
   var a=painAnswer(armed.pain,v); if(!a)return false;
   hubPainAsk(a,armed.heard); return true;}
  if(live||String(v).trim().split(/\s+/).length>PAIN_WORDS||painQuietTalk(v))return false;
- var x=painRead(v); if(x){hubPainAsk(x,v); return true;}
+ var x=painRead(v); if(x){if(!painBare(v))return false; hubPainAsk(x,v); return true;}
  return painOffer(v);}
 function painOffer(v){
  var p=painTouch(v,painList()); if(!p)return false;
+ /* the rule stOfferNow keeps: while she is writing the talk, no offer until the picture is agreed */
+ if(SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes'&&!srcPictureAgreed(SRC_CHAT.map(function(r){return r.w==='me'?{w:'me',t:r.t}:{w:'src',t:r.q||''};})))return false;
  var now=Date.now(); if(thrDaySpent(CURP.id,now,srcThrOff()))return false;
  var ids=painHeld(p), cf=ids.length?'':tqFeel(v), act=cf?actOfChild(cf):null, line, arm;
  if(ids.length){
@@ -186565,5 +186578,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014947638"></div>
+<div id="eof" hidden data-len="014949170"></div>
 </body></html>
