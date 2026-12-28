@@ -270,6 +270,8 @@ function insHeld(kind,v){return fmtPct(kind,v)!==PCT_DASH;}
    snippet). */
 function insSeg(text,src,kind,x){
  x=x||{};
+ /* SeaQ says what a pattern does and never an illness name (engine/illsay.js); quoted words are insOk's */
+ if(!x.q&&kind!=='quote')text=illPlain(text);
  var g={t:'text',text:text,src:(src instanceof Array)?src:[src],kind:kind||'model',
   speak:!(/%/.test(text)||x.place||x.tech||x.hush)};
  if(x.fig)g.fig=x.fig;
@@ -367,7 +369,7 @@ function insPack(h,clauses,max){
 function insClause(s,p){return {s:s,p:p};}
 /* a record line may not carry a word an offer is banned from using, so the
    clause is left out and the reading says less rather than something else */
-function insOk(t){return t&&!INS_BAN.test(String(t))&&!/\u2014/.test(String(t));}
+function insOk(t){return t&&!illFind(t).length&&!INS_BAN.test(String(t))&&!/\u2014/.test(String(t));}
 
 /* THE RELEASE THE READING MAY OFFER, one answer for the pill, the run glyph
    on a stack bar, and the third paragraph, so the three can never disagree.
@@ -733,7 +735,8 @@ function insGroupSay(list){
   var g=list.filter(function(n){return n.kind===k;}); if(!g.length)return;
   if(k==='character'){out.push('your character, the whole of what sits below it'); return;}
   var w=INS_LIST[k]?(g.length===1?INS_WORD[k]:INS_WORDS[k]):INS_UPPER_WORD[k][g.length===1?0:1];
-  out.push('the '+w+' '+insAnd(g.map(function(n){return traceSummaryBase(n.nm);})));});
+  var nms=illNames(g.map(function(n){return traceSummaryBase(n.nm);}));
+  out.push('the '+w+' '+insAnd(nms));});
  return out.join(', then ');}
 /* THE DEPTH RECORD FOR AN ARCHETYPE ON THE CLIMB. DEEP_PSYCHE
    (engine/data/deep_psyche.js) is the deep psychological registry, reviewed
@@ -968,9 +971,10 @@ function insFetHeld(c){return insBySq(W.filter(function(n){return n.cf===c.nm&&n
    contradict the title), quoted from its first sentence in as many whole sentences as fit the register */
 function insFetBook(c,room){
  var t=c.nm+' \u00b7 '+c.opp, h=null;
- for(var i=0;i<HARM.length;i++)if(HARM[i].a==='emotion'&&HARM[i].t===t&&HARM[i].d&&insOk(HARM[i].d))h=HARM[i];
+ /* a sentence naming an illness ends the quotation before it (engine/illsay.js) */
+ for(var i=0;i<HARM.length;i++)if(HARM[i].a==='emotion'&&HARM[i].t===t&&HARM[i].d&&insOk(illPlain(HARM[i].d)))h=HARM[i];
  if(!h)return null;
- for(var n=12;n>0;n--){var q=insLead(h.d,n); if(insWords(q)<=room)return {t:t,d:q};}
+ for(var n=12;n>0;n--){var q=insLead(h.d,n); if(insWords(q)<=room&&insOk(q))return {t:t,d:q};}
  return null;}
 function insP1Fet(c,r,ev){
  var cl=[], ax=c.opp+' and '+c.nm+' are two ends of the same feeling.';
@@ -1918,6 +1922,7 @@ function insightRelatedAnswer(ctx,q){
  });});
  if(matches.length!==1)return null;
  var x=matches[0], label=x.n.nm.replace(/ [+\/] /g,' with ');
+ if(illFind(label).length)label=illPlain(label);
  return {kind:'relation',keys:[x.n.key],segments:[
   {text:label+' sits '+(x.dir==='ancestors'?'above':'below')+' this selection in the reading.',kind:'mine',src:[insightNodeSource(x.n)]},
   {text:'That is a registered link, not a cause.',kind:'model',src:['model:trace']}
@@ -1978,7 +1983,7 @@ function insightConversationAnswer(ctx,text){
   /^(?:what (?:is (?:it|this) (?:made|built) (?:of|from)|sits (?:under|below) (?:it|this))|(?:what|which) (?:are )?(?:the |its )?(?:children|descendants)|(?:show|tell) me (?:the |its )?(?:children|descendants))$/.test(q)?'descendants':'';
  if(!c||!direction)return null;
  var nodes=c[direction], names=nodes.filter(function(n){return typeof n.nm==='string';}), addresses=nodes.filter(function(n){return n.kind==='addr';});
- var labels=names.map(function(n){return n.nm.replace(/ [+\/] /g,' with ');});
+ var labels=names.map(function(n){var nm=n.nm.replace(/ [+\/] /g,' with '); return illFind(nm).length?illPlain(nm).replace(/^./,function(c){return c.toLowerCase();}):nm;});
  var segments=[];
  if(labels.length)segments.push({text:(direction==='ancestors'?'The reading links it upward to ':'The reading links it downward to ')+labels.join(', ')+'.',kind:'mine',src:names.map(function(n){return insightNodeSource(n);})});
  if(addresses.length)segments.push({text:'The reading includes '+addresses.length+' '+(addresses.length===1?'address.':'addresses.'),kind:'model',src:addresses.map(function(n){return 'NODES.'+n.i+'.k';})});

@@ -109,8 +109,9 @@ function surgeryLayers(x){
  if(x.toneHz)out.push({k:'tone',say:surgTone(x)});
  if(x.saboteur)out.push({k:'saboteur',say:'The map shows a saboteur there, the '+x.saboteur.v+'. A saboteur is a habit that steps in and reacts for you. Does that sound like you?'});
  if(x.complex)out.push({k:'complex',say:'It shows two saboteurs working together there: '+x.complex.v+'. Do you notice that?'});
- if(x.hyper)out.push({k:'hyper',say:'The map files that under a wider pattern it names '+x.hyper.v+'. Does that word fit?'});
- if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+x.supercomplex.v+'. Does that ring true?'});
+ /* a wider pattern the book files under an illness name is said as what it does (engine/illsay.js) */
+ if(x.hyper)out.push({k:'hyper',say:illFind(x.hyper.v).length?'The map files that under a wider habit, '+illNames([x.hyper.v])[0]+'. Does that fit?':'The map files that under a wider pattern it names '+x.hyper.v+'. Does that word fit?'});
+ if(x.supercomplex)out.push({k:'super',say:'Above that it shows two wider patterns joined, '+illPlain(x.supercomplex.v).replace(/^./,function(c){return illFind(x.supercomplex.v).length?c.toLowerCase():c;})+'. Does that ring true?'});
  if(x.mask)out.push({k:'mask',say:'The map puts the '+x.mask.v+' mask over that part of you. A mask is a way of acting you put on. Does it ring true?'});
  if(x.archetype)out.push({k:'archetype',say:'Your '+x.archetype.v+' archetype, a character you act from, sits at that same chakra.'+(x.domain?' The app ties it to '+x.domain.v+'.':'')+' Does that connect for you?'});
  /* the fourth layer: a plain observation where their words hold one, and one

@@ -1412,6 +1412,7 @@ function kbSaid(t,composed){
  if(!t)return kbGap();
  /* a composed definition through the one door, Stage 5, as a definition;
     a held one leaves the gap, the same as nothing on file */
+ if(composed)t=illPlain(t);
  if(composed&&!(typeof srcLineOk==='function'&&srcLineOk(t,{kind:'define'})))return kbGap();
  return '<div class="pm-eye">What it is</div>'
   +(composed&&typeof srcMark==='function'

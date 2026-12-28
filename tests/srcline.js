@@ -111,7 +111,12 @@ const BAD=[
  ['It lands at the base of your spine.',7,'CQ spec T3, a place said flat before a yes'],
  ['Calm down. What happened after that?',18,'the 21 laws, Compassion, 25 December'],
  ['It’s your own fault she left the room.',18,'the 21 laws, Justice, 25 December'],
- ['Get to the point. What did she say?',18,'the 21 laws, Patience, 25 December']];
+ ['Get to the point. What did she say?',18,'the 21 laws, Patience, 25 December'],
+ /* 19, SeaQ never names an illness, 28 December (engine/illsay.js) */
+ ['It feeds the hyper complex Psychopathy.',19,'the owner, no illness name',{kind:'reading'}],
+ ['That reads as sociopathy and megalomania.',19,'the owner, no illness name',{kind:'reading'}],
+ ['The record says: \u201cNarcissism. Grandiose entitlement.\u201d',19,'a book line said by SeaQ',{kind:'define'}],
+ ['Is that the borderline one?',19,'the owner, no illness name']];
 
 g('BAD · every known bad line is held, by its own rule');
 const before={held:0,n:0}, after={held:0,n:0}, byRule={};
@@ -447,7 +452,7 @@ g('FRIEND DOOR, 21 December, owner ruling: a model reply is a normal conversatio
  const cut=E.srcFriendCut;
  ok(cut('You said \u201chumiliated\u201d.','I was furious last week.')===''&&cut('You said \u201chumiliated.\u201d What happened?','I was furious last week.')==='What happened?','a word they never said is not quoted as theirs, and the rest stays: '+JSON.stringify(cut('You said \u201chumiliated.\u201d What happened?','I was furious last week.')));
  ok(cut('You said \u201cfurious\u201d.','I was Furious, last week.')==='You said \u201cfurious\u201d.'&&cut('You said \u201clast week.\u201d What changed?','I was furious last week.')==='You said \u201clast week.\u201d What changed?'&&cut('He said \u201cgrow up\u201d. Ouch.','My boss shouted.')==='He said \u201cgrow up\u201d. Ouch.','a word they said, however long ago, is, and what somebody else said is not read by this rule');
- ok(JSON.stringify(SRC_LINE_KIND.friend)==='[11,13,14,16,17,18]','the friend kind reads exactly rules 11, 13, 14, 16, 17 and 18, the laws CQ measures');
+ ok(JSON.stringify(SRC_LINE_KIND.friend)==='[11,13,14,16,17,18,19]','the friend kind reads exactly rules 11, 13, 14, 16, 17, 18 and 19, the laws CQ measures and no illness name');
  const SAD='I am angry at my sister. My boss yelled at me and I am so tired.';
  [['That sounds frustrating.'],['Oh no, I’m sorry.'],['That sounds really hard. What happened?'],['You’re angry at your sister.'],
   ['Mm. What’s been going on?'],['I’m here. Want to tell me more?'],['That sounds like a lot to carry.'],
