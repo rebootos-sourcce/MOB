@@ -130,10 +130,10 @@ async function lockGate(browser,FILE,ok,booted){
    ok(o&&Math.abs(o.w-full[lk][0])<1.5&&Math.abs(o.h-full[lk][1])<1.5,tag+lk+' is the size it is when unlocked, so paying moves nothing, '+(o&&[o.w,o.h])+' against '+full[lk]);
    ok(o&&o.op<1,tag+lk+' is greyed, opacity '+(o&&o.op));
    ok(o&&o.pill==='hidden',tag+lk+' prints no count: a number on a locked layer is a reading of it');
-   ok(o&&/Unlocked on tier (one|two|three) and above\./.test(o.tip)&&o.go==='See tiers'&&!o.title,
+   ok(o&&/Unlocked on Tier [123] and above\./.test(o.tip)&&o.go==='See tiers'&&!o.title,
     tag+lk+' describes what is locked, names the tier and offers See tiers, '+JSON.stringify([o&&o.tip,o&&o.go]));
    const row=G.SIGHT.find(g=>g.k===k);
-   ok(o&&o.tip.indexOf(G.tierNm[row.need].toLowerCase())>=0,tag+lk+' names the tier SIGHT says unlocks it, '+row.need);
+   ok(o&&o.tip.indexOf(G.tierNm[row.need])>=0,tag+lk+' names the tier SIGHT says unlocks it, '+row.need);
    ok(o&&/locked/.test(o.label),tag+lk+' says locked to a screen reader, '+(o&&o.label));}
 
   /* ---- 2 · THE DESCRIPTION, BY HOVER, BY FOCUS AND BY A TAP ---- */
@@ -145,12 +145,12 @@ async function lockGate(browser,FILE,ok,booted){
   if(!phone){
    await pg.hover(SAB); await pg.waitForTimeout(900);
    const h=await tipRead();
-   ok(h&&h.on&&/Unlocked on tier one and above/.test(h.text)&&h.go==='See tiers',tag+'hover opens the description, '+JSON.stringify(h));
+   ok(h&&h.on&&/Unlocked on Tier 1 and above/.test(h.text)&&h.go==='See tiers',tag+'hover opens the description, '+JSON.stringify(h));
    ok(h&&h.gw>=44&&h.gh>=44,tag+'and its See tiers button is 44 pixels, '+(h&&Math.round(h.gw))+' by '+(h&&Math.round(h.gh)));
    await pg.mouse.move(2,H-2); await pg.waitForTimeout(500);
    await pg.focus(SAB); await pg.waitForTimeout(700);
    const f=await tipRead();
-   ok(f&&f.on&&/Unlocked on tier one and above/.test(f.text),tag+'keyboard focus opens it as well, '+JSON.stringify(f));
+   ok(f&&f.on&&/Unlocked on Tier 1 and above/.test(f.text),tag+'keyboard focus opens it as well, '+JSON.stringify(f));
    const before=await pg.evaluate(()=>JSON.stringify(layChosen()));
    await pg.press(SAB,'Enter'); await pg.waitForTimeout(400);
    const after=await pg.evaluate(()=>({set:JSON.stringify(layChosen()),vis:Object.keys(layVisible())}));
@@ -165,7 +165,7 @@ async function lockGate(browser,FILE,ok,booted){
       which is the lock working, and a person's finger has no such rule */
    await pg.tap(SAB,{force:true}); await pg.waitForTimeout(700);
    const tp=await tipRead();
-   ok(tp&&tp.on&&/Unlocked on tier one and above/.test(tp.text)&&tp.go==='See tiers',tag+'a tap, with no hover on a phone, opens the description, '+JSON.stringify(tp));
+   ok(tp&&tp.on&&/Unlocked on Tier 1 and above/.test(tp.text)&&tp.go==='See tiers',tag+'a tap, with no hover on a phone, opens the description, '+JSON.stringify(tp));
    ok(tp&&tp.gw>=44&&tp.gh>=44,tag+'and its See tiers button is 44 pixels, '+(tp&&Math.round(tp.gw))+' by '+(tp&&Math.round(tp.gh)));
    const set1=await pg.evaluate(()=>JSON.stringify(layChosen()));
    ok(set1===(await pg.evaluate(()=>JSON.stringify(layChosen()))),tag+'the tap did not switch the layer on');
@@ -194,7 +194,7 @@ async function lockGate(browser,FILE,ok,booted){
   ok(landed.open&&landed.field&&landed.k==='sab'&&landed.door===need('sab')&&landed.doorCard,
    tag+'See tiers opens the paywall over the Field, saboteurs pressed, the door on the tier SIGHT names, '+JSON.stringify(landed));
   ok(landed.cards>0&&landed.came===landed.cards,tag+'the pressed ring is marked on every card, '+landed.came+' of '+landed.cards);
-  ok(/You are here/.test(landed.you)&&landed.tip==='Opens at '+G.tierNm[need('sab')].toLowerCase(),
+  ok(/You are here/.test(landed.you)&&landed.tip==='Opens at '+G.tierNm[need('sab')],
    tag+'and the sheet says which tier the person has and which tier opens what was locked, '+JSON.stringify([landed.you,landed.tip]));
   await pg.evaluate(()=>paywallClose());
 
@@ -229,7 +229,7 @@ async function lockGate(browser,FILE,ok,booted){
    part:m.classList.contains('lk-part'),tip:m.getAttribute('data-tip')||'',go:m.getAttribute('data-tip-go')||'',
    dis:m.getAttribute('aria-disabled'),mark:!!m.querySelector('.lk-mk')})));
   ok(pre.length===4&&!pre[0].part&&pre[1].part&&pre[2].part&&pre[3].part,tag+'Patterns, Chains and Blueprint are partly locked on free, Charge is not, '+JSON.stringify(pre.map(p=>p.part)));
-  ok(pre[1].part&&/^Draws what your plan can see\. Locked: saboteurs, unlocked on tier one and above/.test(pre[1].tip)&&pre[1].go==='See tiers'&&pre[1].mark,
+  ok(pre[1].part&&/^Draws what your plan can see\. Locked: saboteurs, unlocked on Tier 1 and above/.test(pre[1].tip)&&pre[1].go==='See tiers'&&pre[1].mark,
    tag+'a partly locked set says what it leaves out and where to unlock it, '+pre[1].tip);
   ok(pre.every(p=>p.dis===null),tag+'and none is aria-disabled, because pressing one still does something');
   await pg.evaluate(()=>{layPick(2);render();}); await pg.waitForTimeout(500);
@@ -253,7 +253,7 @@ async function lockGate(browser,FILE,ok,booted){
   for(const [k,g] of [['sab','sab'],['cx','cx'],['hy','hy'],['sup','sup']]){
    const e=bd[k];
    ok(e&&e.lock===g&&e.dis==='true'&&e.mark&&e.w>=44&&e.h>=27 /* the rows give up height so the rail never scrolls, 27 to 34 (the owner, 25 December) */,tag+'the Body\'s '+k+' overlay is locked and still a full row, '+JSON.stringify(e));
-   ok(e&&e.tip.indexOf(G.tierNm[need(g)].toLowerCase())>=0,tag+'and names the tier that opens it, '+need(g));}
+   ok(e&&e.tip.indexOf(G.tierNm[need(g)])>=0,tag+'and names the tier that opens it, '+need(g));}
   ok(await pg.evaluate(()=>!document.querySelector('#bmov [data-bmov="pain"]')),tag+'the Body has no Pain overlay at all'); /* CHANGED 22 December, owner ruling */
   for(const k of ['addr','flow'])
    ok(bd[k]&&!bd[k].lock,tag+'the Body\'s '+k+' overlay is not a rung and is never locked');
@@ -270,7 +270,7 @@ async function lockGate(browser,FILE,ok,booted){
     top:document.querySelector('#enviews [data-env="top"]').getAttribute('data-lock'),onTop:CONE.top};});
   ok(cn.lock==='reg'&&cn.dis==='true'&&cn.mark&&cn.pr==='false'&&cn.h>=44,tag+'the Registers view is locked and still 44 pixels tall, '+JSON.stringify(cn));
   ok(cn.shells===false&&cn.onTop===true,tag+'a Registers view left on from before is put back to Top and not drawn');
-  ok(cn.tip.indexOf(G.tierNm[need('reg')].toLowerCase())>=0&&/point cloud/.test(cn.tip),tag+'and the description names the point cloud and the tier SIGHT says, '+need('reg'));
+  ok(cn.tip.indexOf(G.tierNm[need('reg')])>=0&&/point cloud/.test(cn.tip),tag+'and the description names the point cloud and the tier SIGHT says, '+need('reg'));
   ok(!cn.top,tag+'Top is not a rung and is not locked');
   await pg.evaluate(()=>{document.querySelector('#enviews [data-env="shells"]').click();}); await pg.waitForTimeout(300);
   ok(await pg.evaluate(()=>CONE.shells===false),tag+'pressing it does not turn Registers on');
@@ -356,7 +356,7 @@ async function lockGate(browser,FILE,ok,booted){
     lines:document.querySelectorAll('.av-line').length};});
   ok(!av.card||(av.panel&&!av.noSab&&av.lines===0),tag+'the Avatar\'s Running card says it is locked and draws no tension line, '+JSON.stringify(av));
   const dr=await pg.evaluate(()=>{const n=W.filter(x=>x.sq>=4)[0]; runNodeDrill(n);
-   const t=document.getElementById('rdrill').textContent; /* the card itself: a wide window draws the Insight column in its place */ return {lock:/Unlocked on tier one/.test(t),nothing:/nothing compounds from here/.test(t)};});
+   const t=document.getElementById('rdrill').textContent; /* the card itself: a wide window draws the Insight column in its place */ return {lock:/Unlocked on Tier 1/.test(t),nothing:/nothing compounds from here/.test(t)};});
   ok(dr.lock&&!dr.nothing,tag+'an address drill says what it feeds is locked, and never "nothing compounds from here", '+JSON.stringify(dr));
 
   /* ---- 9 · TIER ONE, TWO, THREE: each sees what the table says and no more ---- */
@@ -366,7 +366,7 @@ async function lockGate(browser,FILE,ok,booted){
    for(const [k,lk] of Object.entries(BAR)){
     const o=await orb(lk), want=seen(tier,k);
     ok(o&&(o.lock===null)===want,tag+'on tier '+tier+' '+lk+' is '+(want?'open':'locked')+', and SIGHT says '+need(k)+' opens it, '+JSON.stringify(o&&o.lock));
-    if(o&&!want)ok(o.tip.indexOf(G.tierNm[need(k)].toLowerCase())>=0,tag+'on tier '+tier+' '+lk+' names '+need(k));}
+    if(o&&!want)ok(o.tip.indexOf(G.tierNm[need(k)])>=0,tag+'on tier '+tier+' '+lk+' names '+need(k));}
    
    await pg.waitForTimeout(500);
    const v=await pg.evaluate(()=>({vis:Object.keys(layVisible()),

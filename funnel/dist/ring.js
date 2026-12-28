@@ -4198,6 +4198,78 @@ h.negAt = h.at;
 }
 });
 }
+var FREED_HELD = / (not|never|cant|cannot|couldnt|dont|didnt|doesnt|havent|hasnt|hadnt|wont|wouldnt|isnt|arent|wasnt|aint|want|wants|wanted|wish|wished|need|needs|needed|try|tries|tried|trying|should|must|if|unless|hope|hoping|going|gonna|will|would|can|could|might|may|how|unable|struggle|struggling|hard|whether|thought|almost|nearly|barely|pretend|pretending) /;
+var FREED_LIST = '(?: (?:the|my|that|this|these|those|all|any|some|every|of|old|last|being|feeling|feelings|so|much|and|or|_f))*';
+var FREED_ADV = '(?: (?:finally|just|really|actually|completely|fully|totally|now|also|officially|today))*';
+var FREED_I = '(?:^(?= (?:finally|today) )| (?:i|ive|i have|we|weve|and))' + FREED_ADV;
+var FREED_BEFORE = [
+new RegExp(FREED_I + ' (let go of|released|overcame|got over|got rid of|gotten rid of|dropped|shook off|moved past|got past)' + FREED_LIST + ' $'),
+new RegExp(' (?:able|managed)(?: finally)? to (let go of|release|overcome|get over|get rid of|drop|shake off)' + FREED_LIST + ' $'),
+new RegExp(' (?:i am|im)' + FREED_ADV + '(?: so)? (over)' + FREED_LIST + ' $'),
+new RegExp(' (free of|free from|freed of|freed from)' + FREED_LIST + ' $'),
+new RegExp(' (no longer)(?: (?:feel|am|have|carry|hold|holding|carrying|feeling))?' + FREED_LIST + ' $')
+];
+var FREED_END = '(?= $| (?:me $|now |today |and |but |for good |completely |at last ))';
+var FREED_AFTER = new RegExp('^(?: (?:and|or|the|my|_f))*(?: (?:is|has|are|have))?(?: (?:finally|now|completely|all|just))*'
++ ' (?:gone|lifted|passed|left|went away|dissolved|disappeared|melted away|behind me|no longer there)' + FREED_END);
+var FREED_RUNS = /^ no longer (?:runs|controls|owns|rules|holds|has) /;
+var FREED_BACK = / (?:came|comes|coming|crept|creeps) back | (?:is|are) back /;
+function sniffFreed(t, nm, hits) {
+var ws = null, feel = {}, ends = {};
+hits.forEach(function (h) {
+if (h.neg || h.band === 'coherent' || h.at == null)
+return;
+if (!ws) {
+ws = wordsOf(t, nm);
+hits.forEach(function (o) {
+if (o.band === 'coherent' || o.at == null || o.t === 'i shook')
+return;
+for (var k = wsAt(ws, o.at), n = String(o.t).split(' ').length; n > 0 && ws[k]; n--, k++)
+feel[k] = 1;
+});
+ws.forEach(function (w, k) { if (!ws[k + 1] || ws[k + 1].c !== w.c)
+ends[w.c] = /^[^.!;\n]*\?/.test(t.slice(w.e)); });
+}
+var i = wsAt(ws, h.at), n = String(h.t).split(' ').length;
+if (!ws[i] || ends[ws[i].c])
+return;
+var c = ws[i].c, a = i, z = i + n;
+while (a > 0 && ws[a - 1].c === c && !/^(but|because|then)$/.test(ws[a - 1].w))
+a--;
+while (ws[z] && ws[z].c === c)
+z++;
+var say = function (from, to) { var o = ' '; for (var k = from; k < to; k++)
+o += (feel[k] ? '_f' : ws[k].w) + ' '; return o; };
+var before = say(a, i), after = say(i + n, z), next = ws[i + n] && ws[i + n].c === c ? ws[i + n].w : '';
+if (FREED_HELD.test(before))
+return;
+var whole = ' ';
+ws.forEach(function (w) { if (w.c === c || w.c === c + 1)
+whole += w.w + ' '; });
+if (FREED_BACK.test(whole) || / (?:anything|nothing) but | far from /.test(whole))
+return;
+var set = function (word, at) { h.neg = true; h.negw = word; h.negAt = at; };
+if (h.t === 'i shook' && next === 'off')
+return set(null, h.at);
+if (!/^(on|at|onto|toward|towards|into|out)$/.test(next))
+for (var r = 0; r < FREED_BEFORE.length; r++) {
+var m = before.match(FREED_BEFORE[r]);
+if (!m)
+continue;
+var head = before.slice(0, before.lastIndexOf(' ' + m[1] + ' '));
+var k = a + head.split(' ').filter(Boolean).length;
+return set(m[1], ws[k] ? ws[k].at : h.at);
+}
+if (new RegExp(FREED_I + ' let' + FREED_LIST + ' $').test(before) && /^ go (?:$|of |today |now |at last |finally )/.test(after))
+return set('let', h.at);
+if (new RegExp(FREED_I + ' left' + FREED_LIST + ' $').test(before) && /^ behind /.test(after))
+return set('left', h.at);
+if (/ (when|until|before|once) /.test(before))
+return;
+if (FREED_AFTER.test(after) || FREED_RUNS.test(after))
+set(null, h.at);
+});
+}
 var WHO_ME = ['i', 'im', 'ive', 'id', 'me', 'my', 'mine', 'myself', 'we', 'us', 'our', 'ours', 'ourselves', 'weve'];
 var WHO_SUBJ = ['he', 'she', 'they', 'hes', 'shes', 'theyre', 'theyve', 'theyll', 'theyd', 'hed'];
 var WHO_POSS = ['his', 'her', 'their'];
@@ -5180,6 +5252,7 @@ everyUnder(text, nm, hits);
 everyOrdinary(text, nm, hits);
 sniffDeny(text, nm, hits);
 sniffTense(text, nm, hits);
+sniffFreed(text, nm, hits);
 sniffWho(text, nm, hits);
 sniffReceivedPromote(text, nm, hits);
 originOf(text, nm, hits);

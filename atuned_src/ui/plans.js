@@ -70,21 +70,17 @@ function ptLine(r){
     present tense on a row with a ninety nine dollar press, and none of it
     existed. A closed rung says what it will add, that it is not built, and
     the consent rule it will open under, as a promise about then. */
- if(r.lead&&!r.buy)return 'Not open yet. It will add the cohort lead suite to tier three: tools to '
+ if(r.lead&&!r.buy)return 'Not open yet. It will add the cohort lead suite to Tier 3: tools to '
   +'manage profiles, build rituals and build accountability for the people you lead. None of it '
   +'is built, so nothing here can be bought. When it opens, you will see part of a person\'s '
   +'reading only after they say yes, and they can take that back at any time.';
- if(r.lead)return 'The same ground as tier three, and the cohort lead suite: manage profiles, '
+ if(r.lead)return 'The same ground as Tier 3, and the cohort lead suite: manage profiles, '
   +'build rituals and build accountability for the people you lead. You see part of a person\'s '
   +'reading only after they say yes, and they can take that back at any time.';
  var x=r.grant/one;
- if(x===2)return 'Twice the ground of tier one.';
- if(x===3)return 'Three times the ground of tier one.';
+ if(x===2)return 'Twice the ground of Tier 1.';
+ if(x===3)return 'Three times the ground of Tier 1.';
  return planWorth(r.grant);}
-
-/* THE CARDS SAY THE TIER IN DIGITS, 28 December, his words: "just tier 1,
-   tier 2, tier 3". This page only: PLANS keeps its names. */
-function ptName(r){ return r.nm.replace(/ (one|two|three)$/,function(m,w){return ' '+({one:1,two:2,three:3})[w];}); }
 
 /* EVERY RUNG CARRIES ITS PRICE NOW. The owner stated 12, 29, 59 and 99 on 1
    October (quoted at PLAN_PRICE in engine/plan.js), and
@@ -239,13 +235,13 @@ function planTiersHtml(o){
   if(r.now)go=o.man?'<span class="pt-vh">Your plan</span>'+o.man:'<span class="pt-now">Your plan</span>';
   else if(shut)go='<span class="pt-now pt-shut">Not open yet</span>';
   else if(r.up&&!pay)go='<span class="pt-now pt-shut">'+esc(soon)+'</span>';
-  else if(r.up)go='<button class="btn" type="button" data-ptier="'+esc(r.k)+'" aria-label="Move to '+esc(ptName(r))+'">'+esc(ptName(r))+'</button>';
+  else if(r.up)go='<button class="btn" type="button" data-ptier="'+esc(r.k)+'" aria-label="Move to '+esc(r.nm)+'">'+esc(r.nm)+'</button>';
   h+='<div class="pt-row'+(r.now?' on':'')+(shut?' shut':'')+'" role="listitem" data-pt="'+esc(r.k)+'"'+(r.now?' aria-current="true"':'')+' style="--w:'+w+'">'
-   +'<div class="pt-who"><div class="pt-nm"><span class="tipu" tabindex="0" data-tip-t="'+esc(ptName(r))+'" data-tip="'+esc(line)+'" aria-describedby="'+did+'">'+esc(ptName(r))+'</span></div>'
+   +'<div class="pt-who"><div class="pt-nm"><span class="tipu" tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(line)+'" aria-describedby="'+did+'">'+esc(r.nm)+'</span></div>'
    +'<span class="pt-d pt-vh" id="'+did+'">'+esc(line)+'</span></div>'
    /* the price is what is bought, so it is the biggest thing on the card */
    +'<div class="pt-pr"><span class="pt-vh">Price</span><b>'+price.replace(/^([0-9]+)/,'<em>$1</em>')+'</b></div>'
-   +'<div class="pt-n"'+(week?' tabindex="0" data-tip-t="'+esc(ptName(r))+'" data-tip="'+esc(week)+'"':'')+'>'
+   +'<div class="pt-n"'+(week?' tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(week)+'"':'')+'>'
      +'<b class="num">'+ptN(r.grant)+'</b><span> patterns a '+esc(r.per)+'</span></div>'
    +'<div class="pt-w pt-vh">'+week+'</div>'
    +'<div class="pt-bar pt-vh" aria-hidden="true"><i style="width:'+w+'%"></i></div>'
