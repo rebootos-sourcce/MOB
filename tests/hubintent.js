@@ -225,7 +225,8 @@ all('achieved', ['what have I achieved', 'what have I achieved so far', 'what ha
 all('doing', ['how am I doing', 'how am I doing today', 'hey CQ, how am I doing', 'how am I doing so far']);
 ok(JSON.stringify(hubIntent('run a quick release and tell me my DQ', {})) === '{"intent":"qr","arg":"","then":{"intent":"dq","arg":""}}', 'a figure may ride behind a quick release');
 ['what is CQ', 'what is a DQ', 'what is an archetype', 'what is the lowest law', 'what is my CQ worth', 'how am I doing this'].forEach(t =>
-  ok(hubIntent(t, {}) === null, 'a word asked about, or a longer sentence, is not a request for the figure: "' + t + '"'));
+  /* CHANGED 28 December: asking what a word means is answered now, and is still never the figure */
+  ok([null, 'word'].indexOf((hubIntent(t, {}) || { intent: null }).intent) >= 0, 'a word asked about, or a longer sentence, is not a request for the figure: "' + t + '"'));
 
 g('what the exam still missed, 24 December');
 all('sun', ["what's my sun sign", 'what is my star sign', 'tell me my sun sign', 'what sign am I']);

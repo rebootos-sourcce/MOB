@@ -102,3 +102,70 @@ function hubTopicNote(){
  var m=n&&addrSay(n); if(!m)return null;
  return {nm:hubTopicNm(n),t:'You have been talking about '+hubTopicNm(n)+', which is about '+hubTopicTheme(n)+'. In this app it means: '+m};}
 cqPlug({id:'explain',read:{explain:hubExplain}});
+/* THE DIALS, SAID, 28 December (engine/hubintent.js). One plain sentence off
+   the app's own numbers, then one offer. A good thing held high is never called
+   impaired: the five state words are for held weight only. Nothing here writes. */
+var HUB_UNREAD='Nothing is read yet, so I have no number for that. Tell me what happened and it fills in.';
+function hubOfferTalk(name,intent,arg){
+ HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:{name:name,intent:intent,arg:arg},ids:null,heard:String(HUB.ask||'your reading').trim()};}
+function hubBand(p){return p<34?'low':p<67?'in the middle':'high';}
+function hubDialSay(k){
+ var r=computeSeen(); if(!r||r.unread)return '';
+ if(k==='balance'){var b=r.balance;
+  if(!b.read)return '';
+  if(Math.abs(b.lean)<.05)return 'Your balance is about even between masculine and feminine.';
+  return 'You are leaning '+(Math.abs(b.lean)<.34?'a little ':'clearly ')+(b.lean>0?'masculine':'feminine')+'.';}
+ if(k==='orientation'){var L=leanRead(r); if(L.read===false)return '';
+  var m=Math.round(L.mal);
+  return 'What you carry is '+(m<45?'mostly not costing you':m>55?'mostly costing you':'about half costing you')+', around '+m+' percent on the costing side.';}
+ if(k==='compass'){var v=cqFigure(r);
+  return v===null?'Your compass needs every law answered before it can place you.'
+   :'On your compass your coherence is '+hubPct('cq',v)+' and the charge you carry is '+hubPct('dq',r.DQ)+'.';}
+ if(k==='flow'){var f=flSpeed(); return 'Your flow is about '+hubPct('flow',f)+', which is what gets from the base of your spine to the top of your head.';}
+ if((k==='vitality'||k==='radiance'||k==='energy')&&r.felt===false)return '';
+ var x=k==='vitality'?r.X:k==='awareness'?r.Y:k==='will'?r.Z:k==='radiance'?r.radiance:(r.X+r.Y+r.Z)/3;
+ var p=Math.round(100*x);
+ return 'Your '+k+' is '+hubBand(p)+', around '+p+' percent.';}
+function hubDial(k){
+ var say=hubDialSay(k);
+ if(!say){var r=computeSeen(); return {say:!r||r.unread?HUB_UNREAD:'Your '+k+' is not read yet. There is not enough entered to name it.',facts:null};}
+ if(/needs every law/.test(say))return {say:say,facts:null};
+ hubOfferTalk('dial-mean','dialmean',k);
+ return {say:say+' Would you like to talk about what that means?',facts:null};}
+var HUB_DIAL_MEAN={balance:'Masculine is energy sent outward, into doing and the world. Feminine is energy held inward, into feeling and taking in. Neither is better, and neither means a man or a woman.',
+ compass:'The compass sets how well you keep your laws beside the weight you carry. It shows where you stand today, and it moves.'};
+function hubDialMean(k){
+ var m=HUB_DIAL_MEAN[k]||unpackOf(k,'rail'); 
+ return {say:(m||'It is one of the readings on your panel.')+' Where do you notice that in your week?',kind:'define'};}
+/* WHAT A WORD MEANS, then their own reading of it when it is a dial */
+function hubMean(w){
+ var t=hubTerm(w); if(!t)return '';
+ var own=new RegExp('^(?:'+HUB_DIALS+')$').test(t.w)?hubDialSay(t.w):'';
+ if(!own&&(t.w==='cq'||t.w==='coherence')){var c=hubCq(); own=c.facts?c.say:'';}
+ return {say:t.d+(own?' '+own:''),kind:'define'};}
+/* A SEAT'S TONE. A sound reference the app ties to a seat, never a reading of
+   the body and never a cure. It sounds only when asked, after her line, with
+   the microphone shut, and not at all with sound off. */
+var HUB_SEATN={root:'Root',sacral:'Sacral',solar:'Solar',heart:'Heart',throat:'Throat',eye:'3rd Eye',crown:'Crown'};
+function hubSeatHeld(b){
+ var r=computeSeen(); if(!r||r.unread)return '';
+ var n=NODES.filter(function(x){return x.b===b&&x.sq>0;}).sort(function(a,c){return c.sq-a.sq;})[0];
+ return n?'The heaviest place there, '+hubTopicNm(n)+', is '+nodeStateOf(n.sq).nm+', around '+Math.round(weightShown(n.sq)*10)+' percent.':'Nothing is held there in your reading.';}
+function hubSeatTone(arg){
+ var a=String(arg).split('|'), b=HUB_SEATN[a[0]], hz=b&&seatHz(b); if(!hz)return '';
+ var nm=a[0]==='eye'?'third eye':a[0], lead='The app ties '+hz+' hertz to your '+nm+' seat. It is a sound reference, not a measure of your body.';
+ var held=hubSeatHeld(b); if(held)lead+=' '+held;
+ if(a[1]==='play')return {say:lead+' '+hubTonePlay(a[0]),kind:'define'};
+ hubOfferTalk('play-tone','toneplay',a[0]);
+ return {say:lead+' Want to hear it?',kind:'define'};}
+function hubTonePlay(k){
+ var b=HUB_SEATN[k], hz=b&&seatHz(b); if(!hz)return '';
+ var why=sfxWhy(true); if(why==='off'||why==='quiet')return 'Sound is off, so I will not play it. You can turn it on in your profile.';
+ var n=0, go=function(){
+  /* after her own line has finished */
+  if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort)&&n++<60){setTimeout(go,250); return;}
+  medClaim(); HUB.toned=hz; tone({f0:hz,ms:5000,a:600,hold:3200,peak:.12,lp:2400});};
+ setTimeout(go,900);
+ return 'Here it is.';}
+cqPlug({id:'record',read:{dial:hubDial,dialmean:hubDialMean,seattone:hubSeatTone,toneplay:function(k){return {say:hubTonePlay(k),kind:'define'};}}});
+cqPlug({id:'explain',read:{word:hubMean}});

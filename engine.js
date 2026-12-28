@@ -2715,7 +2715,7 @@ const NODESTATE_PROPOSED=[
  {at:6.5, nm:'heavily impaired'},
  {at:4,   nm:'moderately impaired'},
  {at:0.1, nm:'impaired'},
- {at:0,   nm:'open'}];
+ {at:0,   nm:'flowing'}];
 /* THE WORD READS THE FIGURE THE SCREEN PRINTS, the tierOf lesson. Weights
    print with toFixed(1), so 3.96 prints 4.0 and must read at 4, and 0.04
    prints 0.0 and must read open. */
@@ -53906,7 +53906,8 @@ function surgeryRead(p,r,at){
   place:surgRow(SURG_PLACE[n.b],src),
   chakra:surgRow(SURG_CHAKRA[seat],'app'),
   nerve:surgRow(n.n,'app'),
-  state:surgRow(nerveStateOf(n.sq).nm,src),
+  state:surgRow(nodeStateOf(n.sq).nm,src),
+  load:surgRow(Math.round(weightShown(n.sq)*10),src),
   toneHz:surgRow(typeof hz==='number'&&isFinite(hz)?hz:null,'app'),
   saboteur:surgRow(sab&&surgName(sab.nm),src),
   complex:surgRow(cx&&surgList(cx.parts.map(function(s){return surgName(s.nm);})),'app'),
@@ -53925,7 +53926,7 @@ function surgKeep(lead,line){
 function surgFirst(x){
  return surgKeep(x.becoming?'You want to become: \u201c'+x.becoming.v+'\u201d. Here is what stands in the way, as the map has it. ':'',
   'The map puts your heaviest weight '+x.place.v+(x.chakra?', at the '+x.chakra.v+' chakra':'')+
-  '. The pattern there is '+x.pattern.v+(x.pattern.v===x.feeling.v?'':', about '+x.feeling.v)+'. '+surgFrom(x.src)+' Does that fit?');}
+  '. The pattern there is '+x.pattern.v+(x.pattern.v===x.feeling.v?'':', about '+x.feeling.v)+'. It is '+x.state.v+(x.load&&x.load.v?', around '+x.load.v+' percent':'')+'. '+surgFrom(x.src)+' Does that fit?');}
 function surgTone(x){return x&&x.toneHz?'The tone the app ties to the '+x.chakra.v+' chakra is '+x.toneHz.v+' hertz.':'';}
 /* one layer to a "go deeper", nothing for a row the record does not have */
 function surgeryLayers(x){
@@ -59645,11 +59646,11 @@ function hubNorm(text){
 var HUB_YES=/^(?:yes|yeah|yep|yup|sure|ok|okay|ready|i am ready|i'm ready|im ready|go|begin|start|go ahead|do it|start it|begin it|go on)(?: (?:please|now|begin|start|go|do it|ready))?$/;
 var HUB_NO=/^(?:no|no thanks|no thank you|nope|cancel|not now|stop|never mind|nevermind|not yet|wait)$/;
 var HUB_QR1=/^(?:(?:do|run|start|begin|open|make|try|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+)?quick release\b\s*(.*)$/;
-var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
+var HUB_QR2=/^(?:do|run|start|begin|open|make|give me|get me|set up)\s+(?:me\s+)?(?:a|an|the|my)\s+release\b\s*(.*)$/;
 var HUB_QR_NOT=/^(?:is|was|isn't|doesn't|does|did|won't|keeps|has|had|didn't|never|always|broke|broken)\b/;
 var HUB_AVATAR=/^(?:how is|how are|what is|tell me about|check on|check in on|update me on|give me an update on|where is|status of)\s+my avatar(?:\s+(?:doing|going|today|now|right now|at))*$/;
 var HUB_HEAVY=[
- /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top|main)(?:\s+(?:thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
+ /^(?:what is|which is|tell me|show me|name)\s+(?:the\s+)?(?:my\s+)?(?:heaviest|loudest|biggest|most charged|top|main)(?:\s+(?:point|spot|place|thing|one|pattern|address|charge|load|right now|now|today|for me|on me|i have))*$/,
  /^(?:what is|which is)\s+(?:weighing|sitting|pressing|heaviest)(?:\s+(?:on me|in me|on|for me))?(?:\s+(?:the )?(?:most|heaviest|hardest))?(?:\s+(?:right now|now|today))?$/,
  /^(?:what is|which is)\s+(?:carrying|holding)\s+the\s+most(?:\s+charge)?(?:\s+(?:right now|now|today|in me))?$/,
  /^(?:what is|which is)\s+(?:my\s+)?(?:most|heaviest)\s+(?:charged|loaded|weight|load)(?:\s+(?:thing|one|pattern|address))?$/];
@@ -59842,6 +59843,46 @@ function hubAskPage(t,raw){
  if(m[1]!=='open'&&!m[3]&&HUBD_WISH.test(String(raw||'').toLowerCase()))return null;
  if(go&&!m[3]&&HUB_PAGE_PLAIN.test(m[2]))return null;
  return {arg:T.nm.toLowerCase()};}
+/* THE DIALS, ASKED FOR, 28 December. His words: "be hooked into all the
+   instrument panels. So if I ask how's my balance, she can go, you're leaning
+   a little feminine, would you like to talk about what that means?" Whole and
+   with my in it, so "what is balance" asks for the word (hubAskWord2) and a
+   story about balance stays a story. */
+var HUB_DIALS='balance|radiance|vitality|awareness|will|energy|flow|orientation|compass';
+var HUB_DIALW=new RegExp('^(?:a |an |the )?(?:'+HUB_DIALS+')$');
+var HUB_DIAL=[
+ new RegExp('^(?:how is|how are|what is|what about|tell me|tell me about|read me|what does|check) my (?:current )?('+HUB_DIALS+')(?: (?:score|reading|number))?(?: (?:say|saying|doing|looking|at|today|now|right now|so far|please))*$'),
+ /^how am i (balanc)ed(?: (?:today|now|right now))?$/];
+function hubAskDial(t){var m=hubFirst(HUB_DIAL,t); return m&&{arg:m[1]==='balanc'?'balance':m[1]};}
+/* A SEAT'S TONE, "what is the harmonic register of my heart chakra", and play it */
+var HUB_SEATW='(root|sacral|solar plexus|solar|heart|throat|third eye|brow|crown)';
+var HUB_SEATK={root:'root',sacral:'sacral','solar plexus':'solar',solar:'solar',heart:'heart',throat:'throat','third eye':'eye',brow:'eye',crown:'crown'};
+var HUB_SEATX='(?: (?:chakra|seat|center))?';
+var HUB_TONEQ=[
+ new RegExp('^(?:what is|tell me|give me|name|what about)(?: the)? (?:harmonic register|harmonic tone|tone|frequency|hertz|sound) (?:of|for)(?: my| the)? '+HUB_SEATW+HUB_SEATX+'(?: please)?$'),
+ new RegExp('^what (?:tone|frequency|hertz) is (?:my|the) '+HUB_SEATW+HUB_SEATX+'$'),
+ new RegExp('^(?:what is|tell me)(?: my| the)? '+HUB_SEATW+HUB_SEATX+' (?:tone|frequency|harmonic register)$')];
+var HUB_TONEP=[
+ new RegExp('^(?:play|sound|hear|let me hear)(?: me)?(?: the| my)? '+HUB_SEATW+HUB_SEATX+' (?:tone|frequency|harmonic register|register|sound)(?: please)?$'),
+ new RegExp('^(?:play|sound)(?: me)?(?: the| my)? '+HUB_SEATW+' chakra(?: please)?$'),
+ new RegExp('^(?:play|let me hear)(?: me)? (?:the )?(?:tone|frequency|harmonic register) (?:of|for)(?: my| the)? '+HUB_SEATW+HUB_SEATX+'(?: please)?$')];
+function hubAskTone(t){
+ var m=hubFirst(HUB_TONEQ,t), play=false; if(!m){m=hubFirst(HUB_TONEP,t); play=!!m;}
+ return m?{arg:HUB_SEATK[m[1]]+(play?'|play':'')}:null;}
+/* WHAT DOES THAT WORD MEAN, "what does radiance mean": only a word the app
+   itself has a meaning for, asked whole, so "what does he mean" is nobody's */
+var HUB_WORDQ=[
+ /^what does (?:a |an |the |my )?([a-z ]+?) mean(?: here| please)?$/,
+ /^what do you mean by (?:a |an |the )?([a-z ]+)$/,
+ /^explain (?:to me )?what (?:a |an |the )?([a-z ]+?) (?:is|means)$/,
+ /^(?:what is|explain) (?:(?:a|an|the) )?([a-z ]+?)(?: please)?$/];
+function hubTerm(w){
+ w=String(w||'').replace(/^(?:a|an|the|my) /,'').trim(); if(!w)return null;
+ var g=function(x){return GLOSS.filter(function(e){return e.t.toLowerCase()===x;})[0];};
+ var u=unpackAll(), e=u['rail:'+w]?null:g(w);
+ var d=u['rail:'+w]||(e&&e.d)||u['char:'+w]||u[w];
+ return d?{w:w,d:d}:null;}
+function hubAskWord2(t){var m=hubFirst(HUB_WORDQ,t); return m&&hubTerm(m[1])?{arg:m[1]}:null;}
 /* THE CARDS' WORDS, 24 December (engine/cqplug.js, CQ design D1). Each ask is
    on the card of the thing it asks about, and ui/hub.js and ui/hubdel.js plug
    in what answers it. The cards are walked in the order they stand here and
@@ -59904,6 +59945,12 @@ cqPlug({id:'record',asks:[
  {name:'laws',kind:'read',net:'lowest-laws',also:true,words:HUB_LAWS},{name:'doing',kind:'read',net:'progress-so-far',also:true,words:[HUB_DOING]},
  {name:'today',kind:'read',words:HUB_TODAY},
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
+cqPlug({id:'record',asks:[
+ {name:'dial',kind:'read',words:hubAskDial},
+ /* reached only by the yes to "would you like to talk about it" */
+ {name:'dialmean',kind:'read',words:function(){return null;}},
+ {name:'seattone',kind:'read',words:hubAskTone},
+ {name:'toneplay',kind:'read',words:function(){return null;}}]});
 cqPlug({id:'pages',asks:[
  {name:'show',kind:'read',net:hubPageNets,words:hubAskPage},
  {name:'back',kind:'read',words:[HUB_BACK]}]});
@@ -60058,9 +60105,9 @@ function hubAskExplain(t,raw,ctx){
  if(m){a=hubAddrNamed(m[1]); return a?{arg:a.i,how:'why'}:ctx.topic&&!m[1]?{arg:'',how:'why'}:null;}
  if(ctx.topic&&HUB_MEAN.test(t))return {arg:'',how:'mean'};
  if(ctx.topic&&HUB_FURTHER.test(t))return {arg:'',how:'more'};
- m=HUB_NAMED.exec(t); a=m&&hubAddrNamed(m[1]);
+ m=HUB_NAMED.exec(t); if(m&&HUB_DIALW.test(m[1]))return null; a=m&&hubAddrNamed(m[1]);
  return a?{arg:a.i,how:a.how}:null;}
-cqPlug({id:'explain',asks:[{name:'explain',kind:'read',words:hubAskExplain}]});
+cqPlug({id:'explain',asks:[{name:'explain',kind:'read',words:hubAskExplain},{name:'word',kind:'read',words:hubAskWord2}]});
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubSmall:hubSmall,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
 /* ============================================================
@@ -60166,7 +60213,7 @@ var RITSAY_WHEN='(?:\\s+(?:for\\s+)?(?:today|the day|this morning|the morning|mo
 /* the plural, or one ritual named with a part of the day. "What is my ritual
    today" is left to the ask that already answered it (HUB_RITUAL) */
 var HUB_RITLIST=[
- new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:all )?(?:my |the |today\'s )?(?:'+RITSAY_PART+' |daily )?(?:rituals|practices)'+RITSAY_WHEN+'$'),
+ new RegExp('^(?:what are|what is|which are|tell me|tell me about|talk about|talk to me about|read me|list|give me)\\s+(?:all )?(?:my |the |today\'s )?(?:'+RITSAY_PART+' |daily )?(?:rituals|practices)'+RITSAY_WHEN+'$'),
  new RegExp('^(?:what are|what is|which are|tell me|read me|list|give me)\\s+(?:my |the )'+RITSAY_PART+' (?:ritual|practice)'+RITSAY_WHEN+'$'),
  new RegExp('^(?:what is|which is)\\s+(?:my )?(?:ritual|practice)\\s+(?:for )?(?:this morning|the morning|tonight|this evening)$')];
 var HUB_RITPLAY=[
@@ -60240,7 +60287,12 @@ var MEDSAY_PLAY=/^(?:(?:please|can you|could you|will you) )*(?:play|put on)(?: 
 /* words that make "play ..." somebody else's ask, or no ask at all */
 var MEDSAY_NOT=/\b(?:ritual|rituals|release|game|games|quest|affirmation|affirmations|story|it|that|this|them|tour|voice|back)\b/;
 var MEDSAY_MIN={five:5, ten:10, fifteen:15, twenty:20};
+/* A SLEEPSCAPE OR A JOURNEY BY ITS PLAIN NAME, 28 December: "I want to play a
+   sleepscape". sleep is the Sleep journey; any means she asks which one */
+var MEDSAY_GEN=/^(?:(?:please|can you|could you|will you) )*(?:(?:play|put on|start|begin|give me|listen to|i want|i would like|want)(?: me)? )?(?:a |an |some |the )?(?:(five|ten|fifteen|twenty|5|10|15|20) (?:minute|min) )?(sleepscape|sleep scape|sleep sounds?|sleep meditation|sleep journey|meditation|guided meditation|meditative journeys?|journey)(?: for (five|ten|fifteen|twenty|5|10|15|20) (?:minutes?|min))?(?: please)?$/;
 function medsayPlay(t){
+ var g=MEDSAY_GEN.exec(t);
+ if(g){var n=g[1]||g[3]; return {name:/^sleep/.test(g[2])?'sleepscape':'any', min:n?(MEDSAY_MIN[n]||+n):0};}
  var m=MEDSAY_PLAY.exec(t); if(!m)return null;
  var nm=m[1].replace(/^(?:some|the|a|an) /,'').replace(/ (?:sound|sounds|journey|audio journey|adventure)$/,'');
  /* "I want to play with my kids" reaches here as "play with my kids" */
