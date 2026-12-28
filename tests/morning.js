@@ -119,7 +119,9 @@ async function screen() {
   ok(said.end.every((c, i) => c === ['Llimit', 'Rlimit', 'Ltruth', 'Rtruth'][i % 4]), 'each place is let go of on both sides and ends on its new truth');
   ok(said.mic === 0, 'no microphone is opened'); if (process.env.SHOTS) { await p.waitForTimeout(1500); await p.evaluate(() => { const e = document.querySelector('.rel-mark'); if (e) e.scrollIntoView({ block: 'center' }); }); await p.screenshot({ path: process.env.SHOTS + '/morn-mark-1600.png' }); } ok(await sw() === sw0, 'and none of the person\'s own sound switches moved');
   let r = await rec(p); ok(r.days === 1 && r.mark === 1 && r.lines === plan.plan, 'the finished morning is on the saved record, once, with First morning: ' + J(r));
-  ok(await heard() === 1, 'the award is sounded once, after the save: ' + J(await p.evaluate(() => HEARD.slice())));
+  /* a finished run sounds home first and the award only once home has rung (sfxRunEnd, ui/sound.js) */
+  await p.waitForFunction(() => HEARD.indexOf('mark') >= 0, null, { timeout: 10000 }).catch(() => {});
+  ok(await heard() === 1 && await p.evaluate(() => HEARD.join()) === 'home,mark', 'the award is sounded once, after the save: ' + J(await p.evaluate(() => HEARD.slice())));
   ok(await p.evaluate(() => /First morning/.test(document.getElementById('rel').innerText) && !relResting()), 'the results name it, and no rest is imposed');
   if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/morn-end-1600.png' });
   await p.click('#mornrest').catch(() => {}); await p.waitForTimeout(150); ok(await p.evaluate(() => relResting() && !!document.getElementById('relset')), 'five minutes of rest is one press');
