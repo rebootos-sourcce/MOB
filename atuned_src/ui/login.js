@@ -102,32 +102,24 @@ function loginSuggestPassword(){
  while(out.length<n) out.push(all[rnd(all.length)]);
  for(var i=out.length-1;i>0;i--){ var j=rnd(i+1); var t=out[i]; out[i]=out[j]; out[j]=t; }
  return out.join('');}
-/* THE DOOR IS THE STORY PAGE'S OWN DISC, 26 December: "that login could look
-   in a little cooler since it was done a long time ago", and then "in our
-   style". White paper, one frame, the dark instrument with its printed scale,
-   the seven seat rings inside it. On a computer the form sits at its heart;
-   on a phone the disc stands above and the form is under it on the paper.
-   The rings draw once, centre outward, and turn faster while the server is
-   being asked. Held still, nothing draws and nothing turns. */
+/* THE DOOR IS ONE RING ON PAPER, 28 December: "The design of this page doesn't
+   make me feel good. It makes it feel like it was a record or some shit like
+   that. Like I'm about to enter a disco." OVERRIDDEN, the 26 December dark
+   disc: the black circle, its printed scale, the seven concentric coloured
+   rings and the moving dots are gone. One hairline circle, and on it seven
+   small open rings in the seat colors, muted, evenly spaced, Root at the foot
+   and up the left side to Crown. It is mirrored left to right and nothing on
+   it moves; the seven breathe only while the server is being asked. On a
+   computer the form sits inside the circle; on a phone the circle stands above
+   it, small. */
 function loginShell(label,inner,foot){
  var still=typeof rbStill==='function'&&rbStill(), TAU=Math.PI*2;
- var ring=function(c,i,r){ var at='cx="400" cy="400" r="'+r.toFixed(1)+'"';
-  return '<g style="--c:'+c+';--i:'+i+'"><circle class="lr-line" '+at+' pathLength="100"/>'
-   +'<circle class="lr-bead" '+at+' pathLength="360" stroke-dasharray="0.01 359.99" stroke-dashoffset="'+(-i*360/7).toFixed(2)+'"/></g>';};
- var near='', wide='', ticks='';
- INTRO_COL.forEach(function(c,i){ near+=ring(c,i,66+i*42); wide+=ring(c,i,268+i*14); });
- for(var k=0;k<120;k++){ var a=k/120*TAU, long=k%10===0, r0=384, r1=long?396:389;
-  ticks+='M'+(400+Math.cos(a)*r0).toFixed(1)+' '+(400+Math.sin(a)*r0).toFixed(1)
-   +'L'+(400+Math.cos(a)*r1).toFixed(1)+' '+(400+Math.sin(a)*r1).toFixed(1); }
- /* the Story disc's own flower, at the heart of the small one */
- var flower=INTRO_COL.slice(0,6).map(function(c,i){ var a=i/6*TAU;
-  return '<circle class="lr-petal" style="stroke:'+c+'" cx="'+(400+Math.cos(a)*30).toFixed(1)+'" cy="'+(400+Math.sin(a)*30).toFixed(1)+'" r="30"/>';}).join('');
+ var seats=INTRO_COL.map(function(c,i){ var a=TAU/4+i*TAU/7;
+  return '<circle class="lr-seat" style="--c:'+c+';--i:'+i+'" cx="'+(400+Math.cos(a)*384).toFixed(1)+'" cy="'+(400+Math.sin(a)*384).toFixed(1)+'" r="10"/>';}).join('');
  return '<div class="ob-card login-card'+(still?' login-still':'')+'" role="dialog" aria-modal="true" aria-label="'+label+'">'
   +'<div class="login-frame" aria-hidden="true"></div>'
   +'<div class="login-art" aria-hidden="true"><svg viewBox="0 0 800 800">'
-  +'<path class="lr-scale" d="'+ticks+'"/><circle class="lr-rim" cx="400" cy="400" r="396"/>'
-  +'<circle class="lr-disc" cx="400" cy="400" r="372"/>'
-  +'<g class="lr-near">'+near+flower+'<circle class="lr-seed" cx="400" cy="400" r="10"/></g><g class="lr-wide">'+wide+'</g></svg></div>'
+  +'<circle class="lr-ring" cx="400" cy="400" r="384"/>'+seats+'</svg></div>'
   +'<div class="ob-scroll">'+inner+'</div>'+(foot||'')+'</div>';}
 /* the wordmark the top bar already draws, not a second drawing of it */
 function loginMark(){
