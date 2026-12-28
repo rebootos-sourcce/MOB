@@ -106,6 +106,14 @@ const is = (t, intent, arg) => { const r = E.hubIntent('hey SeaQ, ' + t, {}); ok
   a = await say('what are my challenges this week'); ok(/^Your challenges this week are Self-love and Compassion of others\./.test(a.line), a.line);
   await p.evaluate(() => { ritSched = window.RS; });
 
+  g('the rituals, then one offer to start');
+  await p.evaluate(() => { window.RI = ritsayItems; window.RC = ritsayCant; window.SO = showOnly; showOnly = () => false; ritsayCant = () => ''; ritsayItems = () => [{ nm: 'Box breathing', at: '07:00', part: 'morning', done: false, min: 3, rel: null, kind: 'med', steps: [{ nm: 'Box breathing', min: 3, say: ['Box breathing.'] }] }]; });
+  a = await say('what are my rituals for this morning'); ok(/^This morning: Box breathing at 7:00\. Want to start\?$/.test(a.line), a.line);
+  a = await say('no'); ok(a.line === 'Okay. Nothing has started.' && await p.evaluate(() => !HUB.rit), 'a no starts nothing: ' + a.line);
+  a = await say('what are my rituals for tonight'); ok(a.line === 'Nothing is set for tonight.', 'none for tonight, so no offer: ' + a.line);
+  a = await say('what are my rituals for this morning'); a = await say('yes'); ok(a.line === 'Starting.', 'a yes starts it: ' + a.line);
+  await p.evaluate(() => { ritsayEnd(); HUB.armed = null; ritsayItems = window.RI; ritsayCant = window.RC; showOnly = window.SO; });
+
   g('nothing written, nothing read says so');
   ok(await rec() === was, 'the record is as it was');
   await p.evaluate(() => { loadP(0); setTab(TAB.STORY); render(); });
