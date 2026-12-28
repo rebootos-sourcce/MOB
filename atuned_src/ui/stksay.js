@@ -614,7 +614,7 @@ function fieldNotes(sel,r,facts){
     line check read the word as a label they never used and cut the sentence
     that said what the thing is */
  var kindWord=IR_WORD[IR_TYPE[sel.kind]||'pattern'];
- var head=(showOnly()?'The screen shows an example person, not the one talking. ':'')+'The panel open on their screen is about '+illPlain(stkSayWord(ctx.title))+', '+(sel.kind==='addr'?'an ':'a ')+kindWord+(sel.kind==='addr'||kindWord==='pattern'?'':', which is a pattern')+'. Every question is about it unless they say otherwise.';
+ var head=(showOnly()?'What is on the screen is an example person, not the one talking. ':'')+'The panel open on their screen is about '+illPlain(stkSayWord(ctx.title))+', '+(sel.kind==='addr'?'an ':'a ')+kindWord+(sel.kind==='addr'||kindWord==='pattern'?'':', which is a pattern')+'. Every question is about it unless they say otherwise.';
  /* ITS PLAIN MEANING AND ONE LINK, NOT THE CHAIN, 26 December: handed the
     build and every name above and below, the live model read them out like a
     file, so "how it is built" and the two lists are not sent */

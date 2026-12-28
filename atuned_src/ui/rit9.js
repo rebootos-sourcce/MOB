@@ -832,6 +832,8 @@ function rit9Css(){
      (64 pixels a day) and scrolls sideways inside its own frame. */
   '@media (max-width:720px){.r9-tiles{grid-template-columns:minmax(0,1fr)}',
   ' .r9-seg{white-space:nowrap;font-size:12px}',
+  /* five pills in a 390 row came to 59.8 each; a pixel each side of the track keeps them 60 */
+  ' .r9-trk{padding-left:1px;padding-right:1px}',
   ' .r9-grid{grid-template-columns:44px repeat(7,minmax(72px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
   /* a day was 64 wide and left 50 for a name, so "Visualisation" and
      "Meditation" broke in the middle of the word. The week already scrolls

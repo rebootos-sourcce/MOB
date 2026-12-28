@@ -19,7 +19,7 @@ const {chromium}=require('playwright');
 const {guardBrowser}=require('./net.js');
 const FILE=path.resolve(process.env.ATUNED_FILE||'source.html');
 const Q='?dev=1&intro=1', DEV='file://'+FILE+Q;
-const EXE=process.env.CHROME?{executablePath:process.env.CHROME}:{};
+const EXE={executablePath:process.env.CHROME||require('playwright').chromium.executablePath()};
 const HOUR=3600e3;
 
 let pass=0, fail=0;
@@ -64,8 +64,8 @@ const px=(p,shot,fn,arg)=>p.evaluate(async({s,fn,arg})=>{const i=new Image();i.s
 const pin=(p,t,o)=>p.evaluate(([t,o])=>{ window.__at=t; SrcFace.intro(()=>window.__at,o||{kind:'full'}); },[t,o]);
 
 (async()=>{
- const browser=guardBrowser(await chromium.launch(Object.assign({args:['--autoplay-policy=document-user-activation-required']},EXE)));
- const loud=guardBrowser(await chromium.launch(Object.assign({args:['--autoplay-policy=no-user-gesture-required']},EXE)));
+ const browser=guardBrowser(await chromium.launch({args:['--autoplay-policy=document-user-activation-required'],executablePath:EXE.executablePath}));
+ const loud=guardBrowser(await chromium.launch({args:['--autoplay-policy=no-user-gesture-required'],executablePath:EXE.executablePath}));
  /* a file that arrives slowly: the page's own start, a wait, then the rest */
  const src=fs.readFileSync(FILE), cut=src.indexOf('<canvas id="bgaura"');
  const srv=http.createServer((q,r)=>{ if(q.url.split('?')[0]!=='/')return r.writeHead(404).end();
@@ -182,9 +182,14 @@ const pin=(p,t,o)=>p.evaluate(([t,o])=>{ window.__at=t; SrcFace.intro(()=>window
    ok(await until(p,()=>WAKE.why==='left'&&SrcFace.state().wake===null,3000),'leaving the page ends it');
    await o.cx.close();
    /* while the file is still arriving: kept, and carried out */
+   /* CHANGED 28 December: Quick release left the top bar for Discover and the sections moved left, so where Play
+      stands is read off a loaded page at this size and pressed there while the file is still arriving */
+   o=await open(browser,{vp:{width:1920,height:1080}});
+   const at_play=await o.p.evaluate(()=>{const r=document.querySelector('.secb[data-sec="play"]').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2];});
+   await o.cx.close();
    o=await open(browser,{vp:{width:1920,height:1080},url:SLOW,wait:'commit',more:`document.addEventListener('click',e=>{const s=e.target&&e.target.closest&&e.target.closest('.secb');if(s)window.__sec=s.dataset.sec;},true);`}); p=o.p;
    await until(p,()=>{const b=document.getElementById('boot');return !!b&&b.getBoundingClientRect().width>0;},8000); await sleep(300);
-   await p.mouse.click(662,32);
+   await p.mouse.click(at_play[0],at_play[1]);
    ok(await until(p,()=>window.__sec==='play',30000),'a press made on the loading page is carried out when there is a page: '+await p.evaluate(()=>window.__sec));
    ok(o.errs.length===0,'no page error: '+o.errs.slice(0,2).join(' | ')); await o.cx.close();});
 
