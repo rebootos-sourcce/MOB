@@ -287,5 +287,15 @@ g('putting CQ right is not a line of the story');
   'You keep saying that I should relax, she told me', 'My mum said you never listen', 'I told him to stop asking me that',
   'no', 'She was wrong.', 'you are wrong about me, he shouted'].forEach(t => ok(!E.hubAside(t), 'kept in the story: "' + t + '"'));
 
+g('SeaQ is heard as CQ is, and avatar and the compass open by name, 28 December');
+['', 'hey cq ', 'SeaQ ', 'hey SeaQ, ', 'hi SeaQ, ', 'okay sea cue ', 'sea cue ', 'see queue ', 'hey see cue ', 'hey seek you '].forEach(w => {
+  [['run a release', 'qr', ''], ['avatar', 'show', 'avatar'], ['where am I on my compass', 'show', 'compass'], ['tell me where I am on my compass', 'show', 'compass']]
+    .forEach(x => { const r = hubIntent(w + x[0], {}); ok(r && r.intent === x[1] && r.arg === x[2], '"' + w + x[0] + '" got ' + JSON.stringify(r)); });
+});
+['seek you shall find', 'see cue the lights', 'seek you run a release', 'my avatar in the game was braver than me', 'where am I on my moral compass',
+  'he asked where am I on my compass', 'where am I on my compass when he shouts at me', 'I saw Avatar', 'the avatar'].forEach(t => ok(hubIntent(t, {}) === null, 'stays a story: "' + t + '"'));
+ok(hubIntent('hey SeaQ avatar', { story: true }) === null, 'inside a story it is story text');
+ok(hubIntent('back to SeaQ', {}).intent === 'back' && E.hubAside('SeaQ, you misheard me') && E.hubAside('SeaQ be quiet'), 'and the rest of what CQ answers to');
+
 console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
 process.exit(fails.length ? 1 : 0);
