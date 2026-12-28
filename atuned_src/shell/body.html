@@ -65,14 +65,50 @@
 </div>
 <script>
 (function(){
+ /* CQ ASLEEP, while the file is still arriving: the live face's own asleep
+    pose (ui/srcface.js, wakeAt) drawn once, in the place the dial will stand:
+    where it stood when they left, or the page's own layout at this size.
+    No place known, or the sign in card next, and only the paper stands. */
+ function asleep(m){
+  var w=innerWidth, h=innerHeight, x=w/2, y, r, rim, q=0;
+  if(m.door)return;
+  if(m.w===w&&m.h===h&&m.r>40){ x=m.x; y=m.y; r=m.r; rim=m.rim; q=m.q||0; }
+  else if(w>=1281&&h>=860){ y=h/2+17; r=(h*.59-80.8)/2.1642; rim=true; }
+  else if(w<=430&&h>=844){ y=338.2+.3*(h-844); r=w/2-20; }
+  else return;
+  var cv=document.getElementById('intro-fx'), g=cv.getContext('2d'), d=Math.min(devicePixelRatio||1,2), P=Math.PI, k;
+  cv.width=w*d; cv.height=h*d; g.setTransform(d,0,0,d,0,0);
+  var ring=function(R,c,lw,a0,a1){ g.beginPath(); g.arc(x,y,R,a0||0,a1===undefined?2*P:a1); g.strokeStyle=c; g.lineWidth=lw; g.stroke(); };
+  var tick=function(a,r0,r1,c,lw){ g.beginPath(); g.moveTo(x+Math.cos(a)*r0,y+Math.sin(a)*r0); g.lineTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1); g.strokeStyle=c; g.lineWidth=lw; g.stroke(); };
+  var f=g.createRadialGradient(x,y,0,x,y,r); f.addColorStop(0,'#0b0a0d'); f.addColorStop(.55,'#08080b'); f.addColorStop(1,'#030304');
+  g.fillStyle=f; g.beginPath(); g.arc(x,y,r,0,2*P); g.fill(); ring(r-.75,'rgba(216,213,204,.22)',1);
+  var C=['214,82,76','216,146,78','218,191,106','95,213,166','94,187,219','125,147,224','167,126,219'], N=[16,16,16,15,12,12,21], R=r*.8;
+  for(k=0;k<7;k++){ var rr=R*(k+1.6)/8; ring(rr,'rgba('+C[k]+',.04)',1);
+   for(var n=0;n<N[k];n++){ var a=n/N[k]*2*P+k*.7-P/2; g.fillStyle='rgba('+C[k]+',.3)'; g.beginPath(); g.arc(x+Math.cos(a)*rr,y+Math.sin(a)*rr,r/257*1.3,0,2*P); g.fill(); } }
+  for(k=0;k<21;k++)tick(k/21*2*P-P/2,R*(k%3?1.005:.99),R*1.045,'rgba(216,213,204,'+(k%3?.05:.105)+')',k%3?.8:1.3);
+  if(q>0)ring(R*1.09,'rgba(214,178,112,.26)',Math.max(1.5,r/143),-P/2,-P/2+q/100*2*P);
+  if(rim){ var K=Math.min(1.25,r/276), I=m.ink||'27,23,20'; ring(r*1.0242,'rgba('+I+',.27)',Math.max(.75,.8*K)); ring(r*1.0821,'rgba('+I+',.16)',Math.max(.7,.7*K));
+   for(k=0;k<100;k++)tick(k/100*2*P-P/2,r*1.0338,r*(k%10?1.0507:1.0725),'rgba('+I+(k%10?',.27)':',.59)'),k%10?Math.max(.75,.67*K):Math.max(1,1.07*K)); }
+  f=g.createRadialGradient(x,y,0,x,y,r*.075); f.addColorStop(0,'rgba(255,240,214,.8)'); f.addColorStop(.25,'rgba(243,226,192,.3)'); f.addColorStop(1,'rgba(243,226,192,0)');
+  g.fillStyle=f; g.beginPath(); g.arc(x,y,r*.075,0,2*P); g.fill(); }
  try{
   var el=document.getElementById('boot'), eatUntil=0;
-  /* returning, or a store that cannot remember: the short version, so nobody
-     is ever held in the full film by a browser that forgets */
-  var seen=true;
-  try{ localStorage.setItem('source.intro.probe','1'); localStorage.removeItem('source.intro.probe');
-   seen=localStorage.getItem('source.intro.seen')!==null; }catch(e){}
-  el.setAttribute('data-mode',seen?'tune':'film');
+  /* returning, or a store that cannot remember: no film, so nobody is ever
+     held in it by a browser that forgets. The head has already asked */
+  var seen=document.documentElement.getAttribute('data-intro')==='wake';
+  el.setAttribute('data-mode',seen?'wake':'film');
+  if(seen){ el.style.animation='none'; asleep(window.__introMark||{});
+   /* A PRESS MADE WHILE IT LOADS IS KEPT, the last one, and carried out on
+      the live page the moment there is one (ui/introwake.js). Escape is kept
+      too: CQ is simply awake. The sheet goes when the app is ready and from
+      then on nothing here touches a press. */
+   ['pointerdown','pointerup','keydown','click'].forEach(function(t){addEventListener(t,function(e){
+    var n=document.getElementById('boot'); if(!n||n.style.display==='none')return;
+    if(t==='keydown'){ if(e.key==='Escape')window.__introHeld={key:'Escape'}; return; }
+    if(!n.contains(e.target))return;
+    e.stopImmediatePropagation(); if(e.cancelable)e.preventDefault();
+    if(t==='pointerdown')window.__introHeld={x:e.clientX,y:e.clientY}; },true);}); }
+  else{
   /* WAITING FOR A FILE THAT IS STILL ARRIVING, 24 December. The point of
      light stands for as long as the start up takes, so the sheet's own 20s
      fade, kept for a page with no script, is taken off here: a slow arrival
@@ -115,7 +151,7 @@
     if(window.__introPress)window.__introPress(p);
     else if(key!=='Tab')window.__introHeld=p;
    }catch(x){} };
-  ['pointerdown','pointerup','keydown','keyup','click'].forEach(function(t){addEventListener(t,trap,true);});
+  ['pointerdown','pointerup','keydown','keyup','click'].forEach(function(t){addEventListener(t,trap,true);}); }
   /* the start up finished and ui/intro.js never took the sheet: take it down */
   var root=document.documentElement, gone=function(){ var n=document.getElementById('boot');
    if(n&&!n.classList.contains('intro-run')){n.parentNode.removeChild(n);document.body.classList.add('booted');

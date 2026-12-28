@@ -1486,12 +1486,13 @@ function atmOnClick(e){
    if(!el.isConnected&&hit.row.attr&&by!=null)
     el=document.querySelector('['+hit.row.attr+'="'+by+'"]')||el;
    var now=atmStateOf(hit,el);
-   if(now==null||now===was){ atmPlay('click'); return; }
+   if(now==null||now===was){ if(!wakeNote())atmPlay('click'); return; }
    var on=now==='true';
    if(s==='overlay')atmPlay(on?'overlay-on':'overlay-off',{seat:atmSeatFor({el:el,row:hit.row})});
    else atmPlay(on?'air-open':'air-close');
    return;}
-  atmPlay(s);},0);}
+  /* CQ's own answer to a first touch takes the plain click's place (ui/introwake.js) */
+  if(!wakeNote())atmPlay(s);},0);}
 /* THE HOVER LISTENER. A tick for a pointer arriving at a control, mouse and
    pen only, and only if the pointer actually travelled: Chrome says a pointer
    arrived at whatever a layout put under it, with the same coordinates, and

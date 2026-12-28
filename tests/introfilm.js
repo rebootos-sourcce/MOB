@@ -24,6 +24,10 @@
    the breath before the score's four notes, from silence, three seconds in
    all, and a late score only ever joins on one of the four.
 
+   The owner, 28 December, replaced the short one: a returning visitor lands on
+   the live page and CQ wakes there. CHANGED: every check of the short film
+   here now asks the same thing of the wake; tests/introwake.js holds the rest.
+
    ?dev=1 has no intro unless intro=1 is on the address too, which is this
    gate's way to the Story page. Software rendering here, so nothing below is
    a speed claim: the film's clock is real time and a gate that needs one
@@ -163,47 +167,47 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    const {cx,p,errs}=await quiet({vp:{width:800,height:600},init:()=>{try{localStorage.setItem('source.intro.seen','1');}catch(e){}}});
    await sleep(9000);
    await p.mouse.click(5,300); await sleep(500);
-   const a=await p.evaluate(()=>({starts:window.__starts,gone:window.ATU_INTRO.gone!==null}));
-   ok(a.gone&&a.starts===0,'the short one left by itself and no score was queued: '+JSON.stringify(a));
+   const a=await p.evaluate(()=>({starts:window.__starts,gone:window.ATU_INTRO.state==='done'}));
+   ok(a.gone&&a.starts===0,'the wake ended by itself and no score was queued: '+JSON.stringify(a));
    ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
    await cx.close();});
   await shut.close();
   const open_=guardBrowser(await chromium.launch(Object.assign({args:['--autoplay-policy=no-user-gesture-required']},process.env.CHROME?{executablePath:process.env.CHROME}:{})));
   await block('a returning visitor whose browser already allows sound hears the four notes whole, up from silence',async()=>{
    const {cx,p,errs}=await open(open_,{vp:{width:320,height:568},init:()=>{try{localStorage.setItem('source.intro.seen','1');}catch(e){}}});
-   ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.gone!==null,15000),'the short one leaves by itself');
-   const a=await p.evaluate(()=>({starts:window.__starts,off:window.__src&&window.__src.off,from:ATU_INTRO.from,wait:window.__src?Math.max(0,window.__src.when-window.__src.ct):0,
+   ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='done',15000),'the wake ends by itself');
+   const a=await p.evaluate(()=>({starts:window.__starts,off:window.__src&&window.__src.off,from:WAKE_FROM,wait:window.__src?Math.max(0,window.__src.when-window.__src.ct):0,
      zero:!!window.__src&&window.__zeros.some(t=>Math.abs(t-Math.max(window.__src.ct,window.__src.when))<.03)}));
    const up=await rise(p)-a.wait;
-   /* CHANGED 27 December, owner ruling: the hook, not the last note */
-   ok(a.from<=12.74-.3,'the short one starts '+(12.74-a.from).toFixed(2)+'s before the first of the four notes');
+   ok(a.from<=12.74-.3,'it starts '+(12.74-a.from).toFixed(2)+'s before the first of the four notes');
    ok(a.starts===1&&a.off>=a.from&&a.zero&&up>0&&a.off<=12.46&&up>=.2&&a.off+up<=12.74,
      'the score enters at '+(a.off===undefined?'never':a.off.toFixed(3))+' at nothing, up over '+up.toFixed(2)+'s, so the first note is heard whole');
    ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
    await cx.close();});
-  await block('a press while the short one waits on its score still skips at once',async()=>{
+  await block('a press while the wake waits on its score still ends it at once',async()=>{
    const {cx,p,errs}=await open(open_,{vp:{width:320,height:568},init:()=>{try{localStorage.setItem('source.intro.seen','1');}catch(e){}
      OfflineAudioContext.prototype.decodeAudioData=()=>new Promise(()=>{});
-     const n=setInterval(()=>{if(window.ATU_INTRO&&ATU_INTRO.cue){clearInterval(n);document.dispatchEvent(new KeyboardEvent('keydown',{key:'a',bubbles:true}));}},2);}});
-   ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.gone!==null,8000),'the sheet leaves');
-   const a=await p.evaluate(()=>({why:ATU_INTRO.why,mode:ATU_INTRO.mode,took:ATU_INTRO.gone-ATU_INTRO.pressed}));
-   ok(a.why==='skip'&&a.mode===null&&a.took<200,'skipped before it began: '+JSON.stringify(a));
+     const n=setInterval(()=>{if(window.WAKE&&WAKE.state==='asleep'){clearInterval(n);window.__at=performance.now();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));window.__took=performance.now()-window.__at;}},2);}});
+   ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='done',8000),'it ends');
+   const a=await p.evaluate(()=>({why:ATU_INTRO.why,started:ATU_INTRO.started,took:window.__took}));
+   ok(a.why==='escape'&&!a.started&&a.took<200,'before it began: '+JSON.stringify(a));
    ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
    await cx.close();});
   /* a slow browser: the decoded score is kept back until this long after the
-     short one started. The times are where each note starts in the decoded score */
-  for(const [ms,want] of [[550,'a note'],[800,'a note'],[1300,'a note, or not at all'],[1950,'nothing: the notes are over']]){
+     wake began. The times are where each note, and the landing, starts in the
+     decoded score. CHANGED 28 December: the landing may be joined too */
+  for(const [ms,want] of [[550,'a note'],[800,'a note'],[1300,'a note'],[1950,'a note or the landing, or not at all'],[2500,'nothing: the landing is over']]){
    await block('a score ready '+ms+' ms late joins on '+want,async()=>{
     const {cx,p,errs}=await open(open_,{vp:{width:320,height:568},init:`try{localStorage.setItem('source.intro.seen','1');}catch(e){}
       (()=>{const O=OfflineAudioContext.prototype.decodeAudioData;OfflineAudioContext.prototype.decodeAudioData=function(b,y,n){
        return new Promise((res,rej)=>{O.call(this,b).then(v=>{const f=()=>{const I=window.ATU_INTRO;
         if(I&&I.started&&performance.now()-I.started>=${ms}){window.__ready=true;if(y)y(v);res(v);}else setTimeout(f,5);};f();},rej);});};})();`});
-    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.gone!==null&&window.__ready,15000);
-    const a=await p.evaluate(()=>{const s=window.__src;return {starts:window.__starts,ready:window.__ready===true,from:ATU_INTRO.from,ran:s&&(s.at-ATU_INTRO.started)/1000,off:s&&s.off,wait:s&&Math.max(0,s.when-s.ct)};});
-    const N=[12.762,13.145,13.512,13.879], up=await rise(p)-a.wait, k=a.off===undefined?-1:N.findIndex(n=>n-a.off>=0&&n-a.off<=.03);
-    if(a.starts===0)ok(a.ready&&ms>=1300,'it does not join at all');
+    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='done'&&window.__ready,15000);
+    const a=await p.evaluate(()=>{const s=window.__src;return {starts:window.__starts,ready:window.__ready===true,from:WAKE_FROM,ran:s&&(s.at-ATU_INTRO.started)/1000,off:s&&s.off,wait:s&&Math.max(0,s.when-s.ct)};});
+    const N=[12.762,13.145,13.512,13.879,14.347], up=await rise(p)-a.wait, k=a.off===undefined?-1:N.findIndex(n=>n-a.off>=0&&n-a.off<=.03);
+    if(a.starts===0)ok(a.ready&&ms>=1950,'it does not join at all');
     else{
-     ok(ms<1900&&k>=0&&up>0&&up<=.03&&a.off+up<=N[k]+.001,'it joins at '+a.off.toFixed(3)+(k<0?', on no note':', on note '+(k+1)+', over a '+Math.round(up*1000)+' ms edge'));
+     ok(ms<2400&&k>=0&&up>0&&up<=.03&&a.off+up<=N[k]+.001,'it joins at '+a.off.toFixed(3)+(k<0?', on no note':', on note '+(k+1)+', over a '+Math.round(up*1000)+' ms edge'));
      ok(Math.abs(a.from+a.ran+a.wait-a.off)<.04,'and in time with the picture, '+(a.from+a.ran+a.wait-a.off).toFixed(3)+'s out'); }
     ok(errs.length===0,'no page error: '+errs.slice(0,2).join(' | '));
     await cx.close();});
@@ -308,7 +312,7 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
     await cx.close();});
   }
 
-  await block('the second visit takes the short path',async()=>{
+  await block('the second visit wakes on the live page',async()=>{
    const {cx,p}=await open(browser,{vp:{width:320,height:568}});
    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='wait');
    await p.mouse.click(160,270); await until(p,()=>ATU_INTRO.state==='film');
@@ -317,17 +321,17 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    await p.reload({waitUntil:'load'});
    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state!=='loading',60000);
    const a=await st(p);
-   ok(a.state==='tune'||a.state==='done','the short tune in, not the film: '+a.state);
-   ok(await until(p,()=>ATU_INTRO.gone!==null,15000),'and it ends by itself');
-   const b=await p.evaluate(()=>({why:ATU_INTRO.why,mode:ATU_INTRO.mode,ran:(ATU_INTRO.gone-ATU_INTRO.started)/1000,starts:window.__starts}));
-   ok(b.mode==='tune'&&b.why==='end'&&b.ran>2.7&&b.ran<4.5&&b.starts===0,'three seconds of film, silent where sound is not yet allowed: '+JSON.stringify(b)); /* CHANGED 25 and 27 December, owner rulings */
+   ok((a.state==='wake'||a.state==='done')&&!a.sheet,'no film and no sheet: '+a.state);
+   ok(await until(p,()=>ATU_INTRO.state==='done',15000),'and it ends by itself');
+   const b=await p.evaluate(()=>({why:ATU_INTRO.why,mode:ATU_INTRO.mode,kind:WAKE.kind,ran:WAKE.t,starts:window.__starts}));
+   ok(b.mode==='wake'&&b.why==='end'&&b.kind==='breath'&&b.ran>1.3&&b.ran<2.2&&b.starts===0,'seconds after the first, one breath, silent: '+JSON.stringify(b)); /* CHANGED 25, 27 and 28 December, owner rulings */
    await cx.close();});
 
-  await block('a browser that cannot remember gets the short path, never the wait',async()=>{
+  await block('a browser that cannot remember gets the wake, never the wait',async()=>{
    const {cx,p}=await open(browser,{init:()=>{const s=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){if(String(k).indexOf('source.intro')===0)throw new Error('full');return s.call(this,k,v);};}});
    await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state!=='loading');
    const a=await st(p);
-   ok(a.state==='tune'||(a.state==='done'&&a.why==='end'),'storage that throws is treated as returning: '+JSON.stringify(a));
+   ok(a.state==='wake'||(a.state==='done'&&a.why==='end'),'storage that throws is treated as returning: '+JSON.stringify(a));
    ok(await until(p,()=>ATU_INTRO.gone!==null,15000),'and the app is reached');
    await cx.close();});
 
@@ -541,27 +545,23 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
     await cx.close();});
   }
 
-  await block('the short version is dark from the first paint, and its circle opens a step to a note',async()=>{
+  /* CHANGED 28 December, owner ruling: it was dark from the first paint */
+  await block('a returning visit is white from the first paint, and the light opens a step to a note',async()=>{
    const {cx,p}=await open(browser,{vp:{width:800,height:600},init:()=>{try{localStorage.setItem('source.intro.seen','1');}catch(e){}
-     const mo=new MutationObserver(()=>{if(window.ATU_INTRO){window.ATU_INTRO.hold=window.INTRO_TUNE_FROM;mo.disconnect();}});mo.observe(document,{subtree:true,childList:true,attributes:true});
      const f=()=>{const b=document.getElementById('boot');if(b)window.__first=getComputedStyle(b).backgroundColor;else requestAnimationFrame(f);};requestAnimationFrame(f);}});
-   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='tune',60000);
-   ok(await p.evaluate(()=>window.__first)==='rgb(1, 2, 7)','the sheet\'s first frame is near black');
-   const lit=[], rad=[];
-   /* just before each of the four notes */
-   for(const t of [12.72,13.1,13.47,13.83]){
-    await p.evaluate(t=>{ATU_INTRO.hold=t;},t); await until(p,()=>ATU_INTRO.t===ATU_INTRO.hold,30000); await sleep(200);
+   await until(p,()=>window.ATU_INTRO&&ATU_INTRO.state==='done',60000);
+   ok(await p.evaluate(()=>window.__first)==='rgb(255, 255, 255)','the first frame is the page\'s own white');
+   const page=[], rad=[];
+   /* just before each of the four notes, and before the landing */
+   for(const t of [.66,1.04,1.41,1.78,2.25]){
+    await p.evaluate(t=>{SrcFace.intro(()=>t,{kind:'full'});},t); await sleep(150);
+    rad.push(await p.evaluate(()=>SrcFace.state().wake.r));
     const shot=(await p.screenshot()).toString('base64');
-    /* from the centre out to the first point of plain dark */
-    rad.push(await p.evaluate(async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();
+    page.push(await p.evaluate(async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();
       const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);
-      const L=ATU_INTRO.landing, y=Math.round(L.y); for(let r=3;L.x-r>=0;r++){const q=g.getImageData(Math.round(L.x)-r,y,1,1).data;if(q[0]===1&&q[1]===2&&q[2]===7)return r;}return -1;},shot));
-    lit.push(await p.evaluate(async s=>{const i=new Image();i.src='data:image/png;base64,'+s;await i.decode();
-      const c=document.createElement('canvas');c.width=i.width;c.height=i.height;const g=c.getContext('2d');g.drawImage(i,0,0);
-      return Math.max(...[[4,4],[i.width-5,4],[4,i.height-90],[i.width-60,i.height-90],[i.width/2,6]].map(([x,y])=>Math.max(...g.getImageData(x,y,1,1).data.slice(0,3))));},shot));
-   }
-   ok(lit.every(v=>v<24),'and the corners stay dark until the fourth note, brightest '+lit.join(' '));
-   ok(rad[0]>4&&rad.every((r,i)=>!i||r>rad[i-1]*1.3),'and each note has left the circle a clear step wider, a hard edge onto the plain dark: '+rad.join(' ')+' px');
+      return Math.min(...[[4,4],[i.width-5,4],[i.width/2,6]].map(([x,y])=>Math.min(...g.getImageData(x,y,1,1).data.slice(0,3))));},shot)); }
+   ok(page.every(v=>v>240),'and the page stays white through every note: '+page.join(' '));
+   ok(rad[0]===0&&rad[1]>.4&&rad.slice(1,4).every((r,i)=>r>rad[i]*1.15||r>=1)&&rad[3]>=1,'and each note has left the light a clear step wider: '+rad.map(r=>r.toFixed(2)).join(' '));
    await cx.close();});
 
   await block('a page with no dial: the wave reveals it, no wrong target',async()=>{
@@ -582,7 +582,6 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
      pops. The door is the
      file with no ?dev=1. Every 50 ms: what the card shows against what the
      intro still shows. */
-  /* an init script, so the short version is not over before the watch is set */
   const sample=()=>{
    const eff=n=>{let o=1;for(;n&&n.nodeType===1;n=n.parentElement){const c=getComputedStyle(n);if(c.display==='none'||c.visibility==='hidden')return 0;o*=+c.opacity;}return o;};
    window.__s=[];
@@ -611,8 +610,7 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    const s=await p.evaluate(()=>{clearInterval(window.__si);return window.__s;});
    const bad=s.filter(x=>(x.card>.02||(x.open&&x.sheet))&&x.layer>.02);
    const seen=s.filter(x=>x.sheet&&x.layer>.02).length;
-   /* software drawing may give the short version only a few frames */
-   ok(seen>(how==='returning'?0:2)&&bad.length===0,how+': no sample shows the card with the film, '+bad.length+' of '+s.length+', the film on screen in '+seen+(bad.length?' first '+JSON.stringify(bad[0]):''));
+   ok(seen>2&&bad.length===0,how+': no sample shows the card with the film, '+bad.length+' of '+s.length+', the film on screen in '+seen+(bad.length?' first '+JSON.stringify(bad[0]):''));
    ok(s.filter(x=>x.sheet).every(x=>x.card<=.02&&!x.landed),how+': the card is unpainted and the sheet keeps the presses until it goes');
    const z=s[s.length-1];
    ok(z&&!z.sheet&&z.card===1&&z.open,how+': the card ends fully visible, on top: '+JSON.stringify(z));
@@ -648,12 +646,16 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    await p.evaluate(()=>{ATU_INTRO.hold=null;}); ok(await until(p,()=>ATU_INTRO.gone!==null,20000),'and the sheet leaves');
    await cx.close();});
 
-  await block('at the door, the returning short version does the same',async()=>{
+  /* CHANGED 28 December, owner ruling: no film ahead of the card for a returning
+     visitor, so no pop: it simply stands. tests/introwake.js wakes CQ behind it */
+  await block('at the door, a returning visitor finds the card standing',async()=>{
    const {cx,p}=await open(browser,{url:doorUrl,vp:{width:390,height:844},init:'try{localStorage.setItem("source.intro.seen","1")}catch(e){};('+sample+')()'});
-   ok(await p.evaluate(()=>ATU_INTRO.mode==='tune'),'the short tune in');
-   await ending(p,'returning');
-   const ran=await p.evaluate(()=>(ATU_INTRO.gone-ATU_INTRO.started)/1000);
-   ok(ran>2.5&&ran<3.4,'usable '+ran.toFixed(2)+'s in');
+   ok(await until(p,()=>window.ATU_INTRO&&ATU_INTRO.gone!==null,4000)&&await p.evaluate(()=>ATU_INTRO.mode==='wake'),'no film');
+   await sleep(400);
+   const s=await p.evaluate(()=>{clearInterval(window.__si);return window.__s.filter(x=>!x.sheet);});
+   ok(s.length>0&&s.every(x=>x.card===1&&x.open),'the card is whole and on top in every sample once the page is there: '+s.length);
+   await p.click('#loginb-new',{timeout:5000});
+   ok(await p.evaluate(()=>document.querySelector('#login .ob-h').textContent==='Create account'),'and it takes a press');
    await cx.close();});
 
   for(const how of ['Skip','Escape']){

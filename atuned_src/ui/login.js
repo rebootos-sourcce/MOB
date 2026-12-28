@@ -398,7 +398,9 @@ function loginWire(h){
   if(rm)rm.focus(); };}
 function loginClose(){
  var h=document.getElementById('login'); if(!h)return;
- LOGIN.open=false; h.style.display='none'; h.innerHTML='';}
+ LOGIN.open=false; h.style.display='none'; h.innerHTML='';
+ /* CQ was asleep behind the card, ui/introwake.js */
+ if(typeof wakeDoor==='function')wakeDoor();}
 /* THE REAL SIGN IN. This was the fake one, "anything counts, including
    nothing: there is no account to fail against yet," and there is one now.
    The card stays open until the server has answered, and closes only on a
