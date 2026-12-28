@@ -125,9 +125,14 @@ async function fieldNightGate(browser,FILE,ok,booted){
   const dot=rad&&rad.querySelector('.std i.on');
   const pairs=['CQ','Shadow'].map(n=>{const e=rows.filter(x=>(x.getAttribute('aria-label')||'').indexOf(n+',')===0)[0];
    return e?[n,e.classList.contains('lit'),getComputedStyle(e.querySelector('.fr-n')).color,e.getAttribute('aria-label')]:[n,null];});
-  return {dot:dot?lum(getComputedStyle(dot).borderTopColor):-1,pairs,leans:rows.map(e=>e.querySelector('.fr-n').textContent).filter(t=>/^(Leaning|Even)/.test(t))};});
+  return {dot:dot?lum(getComputedStyle(dot).borderTopColor):-1,pairs,faces:rows.map(e=>e.textContent).filter(t=>/[0-9%]/.test(t)),
+   said:rows.filter(e=>/^(Leaning|Even)/.test(e.querySelector('.fr-n').textContent)).map(e=>e.getAttribute('data-tip')),
+   flow:(rows.filter(e=>/^Flow,/.test(e.getAttribute('aria-label')))[0]||{getAttribute:()=>''}).getAttribute('aria-label'),leans:rows.map(e=>e.querySelector('.fr-n').textContent).filter(t=>/^(Leaning|Even)/.test(t))};});
  /* NAMED CHANGE, 28 December, approved: a row says a word and five dots and no bar, and each pair but the coherence
     one is a single row of words (tests/dots.js) */
+ ok(!c.faces.length,'COMP no row prints a number on its face, '+JSON.stringify(c.faces));
+ ok(c.said.length===2&&c.said.every(t=>/\d+%, \w+ \d+%\./.test(t||'')),'COMP each pair row keeps both shares on hover, '+JSON.stringify(c.said.map(t=>(t||'').slice(-40))));
+ ok(/^Flow, (low|some|medium|high|full), \d+%$/.test(c.flow),'COMP the Flow row says its word, and its percent aloud, '+c.flow);
  ok(c.dot>45,'COMP the Radiance dots are drawn light enough to see, lum '+Math.round(c.dot));
  ok(c.leans.length===2,'COMP orientation and balance are one row of words each, '+JSON.stringify(c.leans));
  {const x=c.pairs, lit=x.filter(p=>p[1]);
