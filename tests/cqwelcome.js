@@ -1,0 +1,121 @@
+#!/usr/bin/env node
+/* ============================================================
+   CQ WELCOMES A FIRST ARRIVAL, ONCE. node tests/cqwelcome.js
+
+   The owner, 28 December (DECISIONS.md): "Welcome to Attuned. The name of the
+   user. You've taken a big step ... I'm CQ, your guide." Real Chromium at
+   1600 and 390, the real landing (tabLandFirst), the real speech door, with
+   only the voice server stood in for: what was asked of it is what is read.
+
+        NODE_PATH=<playwright> node tests/cqwelcome.js
+   ============================================================ */
+'use strict';
+const path = require('path'), fs = require('fs');
+const { chromium } = require('playwright');
+const { guardBrowser } = require('./net.js');
+const BUILD = fs.readFileSync(path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')));
+const FILE = 'http://localhost:9/source.html?dev=1&tour=1';
+let n = 0; const fails = [];
+const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
+const BODY = '. You\u2019ve taken a big step into seeing what\u2019s been secretly running you. I\u2019m SeaQ, your guide. Together we\u2019ll find the stories running your life, name them, and see how they work across your whole system.';
+const HI = name => 'Welcome to At\u00fcned' + (name ? ', ' + name : '') + BODY;
+
+(async () => {
+  const browser = guardBrowser(await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath(), args: ['--autoplay-policy=no-user-gesture-required'] }));
+  const errs = [];
+  for (const W of [1600, 390]) {
+    console.log('\n=== at ' + W + ' ===');
+    const page = async () => {
+      const cx = await browser.newContext({ viewport: { width: W, height: W === 390 ? 844 : 1000 } });
+      await cx.route(/\.workers\.dev\//, r => r.abort());
+      await cx.route('http://localhost:9/**', r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: BUILD }));
+      const p = await cx.newPage(); p.cx = cx; p.on('pageerror', e => errs.push(e.message));
+      await p.goto(FILE, { waitUntil: 'load' }); await stand(p); return p;
+    };
+    /* the voice server: a fifth of a second of silence, and what it was asked */
+    const stand = async p => {
+      await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 });
+      await p.evaluate(() => {
+        const b = new Uint8Array(44 + 1600), v = new DataView(b.buffer), s = (at, t) => [...t].forEach((c, i) => b[at + i] = c.charCodeAt(0));
+        s(0, 'RIFF'); v.setUint32(4, 1636, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, 1600, true); b.fill(128, 44);
+        window.__said = []; window.__voice = [];
+        srcVoiceWhyNot = () => '';
+        srcVoiceRequest = (text, style) => { __said.push({ text, style }); __voice.push(authVoiceText(text)); return Promise.resolve({ ok: true, blob: new Blob([b], { type: 'audio/wav' }) }); };
+        if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); });
+      await p.waitForTimeout(300);
+    };
+    const arrive = async (o) => { const p = await page();
+      await p.evaluate(o => { if (o.name) { CURP.who.first = o.name; pSave(); } if (o.story) CURP.story.entries.push({ t: 'a day', d: new Date().toISOString() }); if (o.landed) STORE.set('source.landed', '1');
+        setTab(TAB.BODY); tabLandFirst(); if (o.landed) setTab(TAB.STORY); }, o || {});
+      await p.waitForTimeout(900); return p; };
+    const quiet = p => p.waitForFunction(() => !SRC_VOICE.el && !SRC_VOICE.pendingAbort, null, { timeout: 10000 }).catch(() => {});
+    const tap = async p => { await p.mouse.click(5, 300); await p.waitForTimeout(900); await quiet(p); };
+    const skip = async p => { await p.evaluate(() => { const e = document.getElementById('ftutskip'); if (e) e.click(); }); await p.waitForTimeout(200); };
+    const said = p => p.evaluate(() => __said.map(x => x.text));
+    const say = async (p, t) => { const took = await p.evaluate(v => hubTry(v), t); await p.waitForTimeout(700); await quiet(p); return took; };
+    const kept = p => p.evaluate(() => JSON.stringify([CURP.avatar || null, (CURP.story.entries || []).length]));
+
+    /* a name CQ knows */
+    let p = await arrive({ name: 'Lance' });
+    ok(await p.evaluate(() => !!document.getElementById('ftut')), 'the three step card is up');
+    await tap(p);
+    ok((await said(p)).length === 0, 'the hello says nothing over the card');
+    await skip(p);
+    ok((await said(p)).length === 0, 'closing the card says nothing');
+    const before = await kept(p);
+    await tap(p);
+    let s = await p.evaluate(() => __said.slice());
+    const want = HI('Lance') + ' Want to set up your avatar?';
+    ok(s.length === 1 && s[0].text === want, 'the first tap after it says the welcome, with the name: ' + JSON.stringify(s));
+    ok(s[0] && s[0].style === 'peer_reflect', 'delivery ' + (s[0] && s[0].style));
+    ok(await p.evaluate(t => srcVetLine(t, { kind: 'friend' }).ok, want), 'the whole line passes the friend check');
+    ok(await p.evaluate(t => __voice[0] === t, HI('') + ' Want to set up your avatar?'), 'the voice never gets the name: ' + await p.evaluate(() => __voice[0]));
+    ok(await p.evaluate(() => { const c = document.getElementById('hubcard'); return !c || c.hidden; }), 'nothing pops up on the screen for the question');
+    await tap(p);
+    ok((await said(p)).length === 1, 'once: another tap says nothing');
+    ok(await say(p, 'yes') === true, 'a yes is taken as the answer');
+    s = await said(p);
+    ok(/^Welcome to setting up your avatar\./.test(s[s.length - 1]), 'and the setup begins: ' + s[s.length - 1]);
+    ok(await kept(p) === before, 'nothing is saved by saying yes to the setup');
+    await p.reload({ waitUntil: 'load' }); await stand(p); await skip(p); await tap(p);
+    s = await said(p);
+    ok(s.length === 1 && s[0] === 'Hey, Lance. What\u2019s going on?', 'after a reload, the usual opener: ' + JSON.stringify(s));
+    await p.cx.close();
+
+    /* a no is fine */
+    p = await arrive({ name: 'Lance' }); await skip(p); await tap(p);
+    const b2 = await kept(p);
+    await say(p, 'no thanks'); s = await said(p);
+    ok(s[s.length - 1] === 'Okay.' && await kept(p) === b2, 'a no is fine and nothing is saved: ' + s[s.length - 1]);
+    await p.cx.close();
+
+    /* no name */
+    p = await arrive({}); await skip(p); await tap(p); s = await said(p);
+    ok(s.length === 1 && s[0] === HI('') + ' What should I call you?', 'no name: the welcome asks what to call them: ' + JSON.stringify(s));
+    ok(await say(p, "I'm Lance") === true, 'the answer is read as the name');
+    s = await said(p);
+    ok(await p.evaluate(() => CURP.who.first) === 'Lance' && s[s.length - 1] === 'Good to meet you, Lance. Want to set up your avatar?', 'the name is kept and the avatar is offered: ' + s[s.length - 1]);
+    await say(p, 'yes'); s = await said(p);
+    ok(/^Welcome to setting up your avatar\./.test(s[s.length - 1]), 'a yes begins the setup: ' + s[s.length - 1]);
+    await p.cx.close();
+
+    p = await arrive({}); await skip(p); await tap(p);
+    await say(p, 'no thanks'); s = await said(p);
+    ok(!(await p.evaluate(() => CURP.who.first)) && s[s.length - 1] === 'That\u2019s fine. Want to set up your avatar?', 'a no to the name keeps none and moves on: ' + s[s.length - 1]);
+    await p.cx.close();
+
+    /* who is never welcomed */
+    for (const [o, who] of [[{ name: 'Lance', landed: true }, 'a returning person'], [{ name: 'Lance', story: true }, 'a record that holds a story']]) {
+      p = await arrive(o); await skip(p); await tap(p); s = await said(p);
+      ok(s.every(x => x.indexOf('Welcome') < 0) && await p.evaluate(() => srcOpen().indexOf('Welcome') < 0), who + ' gets the usual opener: ' + JSON.stringify(s));
+      await p.cx.close(); }
+    p = await page();
+    ok(await p.evaluate(() => { const was = showOnly; showOnly = () => true; setTab(TAB.BODY); tabLandFirst(); const due = STORE.get('source.welcome'), l = cqWelcomeLine(); showOnly = was; return !due && !l; }), 'a worked example is never welcomed');
+    await p.cx.close();
+  }
+  ok(!errs.length, 'no page errors: ' + errs.slice(0, 3).join(' | '));
+  await browser.close();
+  console.log('\n  ' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
+  process.exit(fails.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

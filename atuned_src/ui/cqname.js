@@ -10,7 +10,7 @@
    CQ is unsure of cannot be read back aloud. Typed, the line shows it. With
    the microphone on she asks for it again in a form that leaves no doubt.
    ============================================================ */
-var CQN={out:null,done:null,heard:null,pend:null,mem:false};
+var CQN={out:null,done:null,heard:null,pend:null,mem:false,welcome:null};
 var CQN_ASK='Hey. What should I call you?';
 var CQN_AGAIN='I want to get your name right. Say call me, then your name.';
 var CQN_KEY='source.cqname';
@@ -26,6 +26,38 @@ function cqCallName(p){
  var f=String((p.who&&p.who.first)||'').trim()||ownName(p.name);
  f=f.split(/[\s,]+/)[0];
  return f&&SRC_MODEL_NOT_NAMES.indexOf(f.toLowerCase())<0?capName(f):'';}
+/* THE FIRST ARRIVAL IS WELCOMED, ONCE, 28 December, his words (DECISIONS.md). It takes the opener's place for a
+   person landing for the very first time: armed only by tabLandFirst, never for a worked example or a record that
+   holds a story, and spent when it was heard or once they have said something. Then one question: their name when
+   CQ has none, the avatar's setup when it does, the team's pick. Nothing is saved without their yes. */
+var CQW_KEY='source.welcome', CQW_OPEN='Welcome to At\u00fcned';
+var CQW_SAY='. You\u2019ve taken a big step into seeing what\u2019s been secretly running you. I\u2019m SeaQ, your guide.'
+ +' Together we\u2019ll find the stories running your life, name them, and see how they work across your whole system.';
+var CQW_NAME='What should I call you?', CQW_AV='Want to set up your avatar?';
+function cqWelcomeSet(v){try{if(typeof STORE_BOUND!=='undefined'&&STORE_BOUND)STORE.set(CQW_KEY,v);}catch(e){}}
+function cqWelcomeTold(){return !!(CURP&&CURP.story&&CURP.story.entries&&CURP.story.entries.length);}
+function cqWelcomeArm(){
+ if(typeof DEV_SKIP!=='undefined'&&DEV_SKIP&&!/(?:^|[?&])tour=1(?:&|$)/.test(location.search||''))return;
+ if((typeof showOnly==='function'&&showOnly())||cqWelcomeTold())return;
+ cqWelcomeSet('due');}
+function cqWelcomeIs(q){return String(q||'').indexOf(CQW_OPEN)===0;}
+/* the line CQ asked for their name with, either way it was asked */
+function cqNameAsks(q){return q===CQN_ASK||q===CQN_AGAIN||(cqWelcomeIs(q)&&q.slice(-CQW_NAME.length)===CQW_NAME);}
+function cqWelcomeAvatar(){return hubSetLeft().length===2;}
+/* the welcome while it is owed, '' otherwise */
+function cqWelcomeLine(){
+ try{if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||STORE.get(CQW_KEY)!=='due')return '';}catch(e){return '';}
+ if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly()))return '';
+ if(cqWelcomeTold()||srcSpokenTo()){cqWelcomeSet('done'); return '';}
+ var f=cqCallName(), ask=cqNameQuestion()?CQW_NAME:cqWelcomeAvatar()?CQW_AV:'';
+ return CQW_OPEN+(f?', '+f:'')+CQW_SAY+(ask?' '+ask:'');}
+/* the avatar's yes or no, held the way any offer CQ makes is held, with nothing drawn */
+function cqWelcomeOffer(){
+ HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:{name:'set-up-avatar',intent:'avset',arg:''},heard:'Your avatar',nocard:true};}
+function cqWelcomeHeard(line){
+ cqWelcomeSet('done');
+ if(line.slice(-CQW_NAME.length)===CQW_NAME){CQN.heard=CURP.id; CQN.welcome=CURP.id; cqNameSpend();}
+ else if(line.slice(-CQW_AV.length)===CQW_AV&&!HUB.armed&&!HUB.set)cqWelcomeOffer();}
 /* the opener's line while the question is theirs to answer, '' otherwise */
 function cqNameQuestion(){
  if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||cqCallName())return '';
@@ -38,10 +70,10 @@ function cqNameWaiting(){
  if(!CURP||CQN.out!==CURP.id||CQN.done===CURP.id)return false;
  var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&!r.mp;});
  var last=said.length?said[said.length-1].q:'';
- return last?last===CQN_ASK||last===CQN_AGAIN:CQN.heard===CURP.id;}
+ return last?cqNameAsks(last):CQN.heard===CURP.id;}
 /* a word she has just used is not their name */
 function cqNameHers(name){
- var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&r.q!==CQN_ASK&&r.q!==CQN_AGAIN;}).slice(-3);
+ var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&!cqNameAsks(r.q);}).slice(-3);
  return said.some(function(r){return new RegExp('\\b'+name+'\\b','i').test(r.q);});}
 /* what these words would do to the name: null when they are not about it */
 function cqNameMeans(v){
@@ -65,7 +97,7 @@ function cqNameWants(v){
 function cqNamePassed(){
  CQN.pend=null;
  if(!CURP||CQN.out!==CURP.id||CQN.done===CURP.id)return;
- var seen=CQN.heard===CURP.id||SRC_CHAT.some(function(r){return r.q===CQN_ASK;});
+ var seen=CQN.heard===CURP.id||SRC_CHAT.some(function(r){return cqNameAsks(r.q);});
  CQN.done=CURP.id; if(seen)cqNameSpend();}
 function cqNameKeep(name){
  var w=CURP.who||(CURP.who={}), was=w.first;
@@ -80,11 +112,14 @@ function cqNameTake(v){
  if(!r){cqNamePassed(); return false;}
  var first=r.asked, had=cqCallName();
  CQN.pend=null; CQN.done=CURP.id; cqNameSpend();
- if(r.no){hubSay('That\u2019s fine. What\u2019s going on?','talk'); return true;}
+ /* asked by the welcome, the next thing is the avatar and not "What's going on?" */
+ var av=first&&CQN.welcome===CURP.id&&cqWelcomeAvatar();
+ if(r.no){CQN.welcome=null; if(av)cqWelcomeOffer(); hubSay('That\u2019s fine. '+(av?CQW_AV:'What\u2019s going on?'),'talk'); return true;}
  if(!r.sure){
   if(typeof ST_WANT_LISTEN!=='undefined'&&ST_WANT_LISTEN){CQN.done=null; hubSay(CQN_AGAIN,'talk');}
   else{CQN.pend={pid:CURP.id,name:r.name}; hubSay('Did I get that right, '+r.name+'?','talk');}
   return true;}
  if(!cqNameKeep(r.name)){hubSay('I couldn\u2019t save that. Nothing has changed.','talk'); return true;}
- hubSay(first&&!had?'Good to meet you, '+r.name+'. What\u2019s going on?':'Okay, '+r.name+'. I\u2019ll call you that.','talk');
+ CQN.welcome=null; if(av&&!had)cqWelcomeOffer();
+ hubSay(first&&!had?'Good to meet you, '+r.name+'. '+(av?CQW_AV:'What\u2019s going on?'):'Okay, '+r.name+'. I\u2019ll call you that.','talk');
  return true;}

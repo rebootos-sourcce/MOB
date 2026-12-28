@@ -2430,6 +2430,7 @@ var SRC_PASSED=false;
    named greeting still carries it and the voice still finds it (srcSpeak). */
 var SRC_OPEN='What\u2019s going on?';
 function srcOpen(){
+ var hi=cqWelcomeLine(); if(hi)return hi;
  var ask=cqNameQuestion(); if(ask)return ask;
  var f=cqCallName();
  return 'Hey'+(f?', '+f:'')+'. '+SRC_OPEN;}
@@ -2849,6 +2850,8 @@ function srcLineOk(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).trim(); if(!s)return false;
  if(srcLineSafeSay(s))return true;
+ /* his own welcome, word for word: 43 words, and talk is held to 32. It passes every other rule (tests/cqwelcome.js) */
+ if(cqWelcomeIs(s)&&s.indexOf(CQW_SAY)>0)return true;
  var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',ctx.prev||'',(ctx.gone||[]).join('|'),
   ctx.relax?'relax':'',(ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L'+srcLedgerSig(ctx.ledger):'')].join('\u0000');
  // Distinct turn boundaries must not reuse a cached joined-text verdict.
@@ -10126,7 +10129,8 @@ function srcVoiceReconcilePeer(){
    mood. Safety, history, narration and explicit playback retain frame. */
 function srcPeerVoiceStyle(ticket,text,o){
  o=o||{};
- if(o.welcome&&o.rest&&!o.force&&!o.historyGrant)return 'peer_brief';
+ /* the first arrival's welcome takes the softer, slower delivery, the warmest the one voice has */
+ if(o.welcome&&o.rest&&!o.force&&!o.historyGrant)return cqWelcomeIs(text)?'peer_reflect':'peer_brief';
  if(!ticket||o.force||o.rest||o.quiet||o.historyGrant||ticket.q!==text||!String(text||'').trim())return 'frame';
  /* FOUR DELIVERIES, 27 December, the owner said yes to the lifelike voice: the server now says each its own way, all
     one friend. Something heavy from them is answered slower and softer; a line that asks, as a question; OVERRIDES the
@@ -10438,7 +10442,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
      byte was in. Sound starts on the first chunk for every reply now. */
   style.indexOf('peer')===0&&(o.kind==='model'&&row.mq===text||o.kind==='talk'&&!row.mq&&row.q===text));
  // The explicit welcome is also conversational audio, never a model claim.
- var welcome=!!(o.welcome&&o.rest&&!ticket&&!o.force&&!o.quiet&&!o.historyGrant&&style==='peer_brief');
+ var welcome=!!(o.welcome&&o.rest&&!ticket&&!o.force&&!o.quiet&&!o.historyGrant&&(style==='peer_brief'||cqWelcomeIs(text)));
  eligible=eligible||welcome;
  var buffered=function(){
   if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted)||srcVoiceSafeHeld(ticket,o))return {ok:false,cancelled:true,status:0};
@@ -10542,7 +10546,8 @@ function stSrcSpeak(line,o){
  var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
  var offerRow=SRC_THR.pending;
  if(line==null&&!stSafe()&&typeof talkrSaid==='function')talkrSaid(text);
- var opener=(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||text===CQN_ASK||offerSaid));
+ var hello=(line==null&&!stSafe()&&cqWelcomeIs(text));
+ var opener=hello||(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||text===CQN_ASK||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
   SRC_WELCOME_ME=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
@@ -10719,6 +10724,8 @@ function stSrcSpeak(line,o){
   a.addEventListener('playing',function(){ if(played||ended||SRC_VOICE.el!==a)return; played=true;
    if(o.welcome&&o.welcomeAttempt===SRC_WELCOME_ATTEMPT)SRC_WELCOME_HEARD=true;
    if(peerTicket)srcTimingMark('firstAudio',peerTicket.timing);
+   /* owed once: spent, and its question open, from the first sound */
+   if(hello)cqWelcomeHeard(text);
    a._playedAt=performance.now(); srcVoiceFirstSound(a);
    if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
   /* Explicit stops complete independently of browser pause events. A

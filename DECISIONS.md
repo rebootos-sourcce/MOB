@@ -10,6 +10,17 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## SeaQ welcomes a first arrival, once (28 December)
+
+His words, typed: "what I want to do with CQ for first time users when they land on the page is have CQ provide a greeting. Very welcoming and warm. You know, welcome to Attuned. The name of the user. You've taken a big step into seeing what's been secretly running you. I'm CQ." Then: "Your guide." Then: "I'm CQ, your guide... together we will see what stories are running your life, and name them, and show you how they work across your system."
+
+**The line.** "Welcome to Atüned, {name}. You've taken a big step into seeing what's been secretly running you. I'm SeaQ, your guide. Together we'll find the stories running your life, name them, and see how they work across your whole system." With no name known, ", {name}" is left out and "What should I call you?" follows.
+
+- Once, on the first landing only, in place of the opener. Never a returning person, a record that holds a story, or a worked example. It waits for the three step card and the first tap, as the opener does.
+- Team's pick: then "Want to set up your avatar?", the existing setup, one question at a time. A no is fine and nothing is saved without a yes. Telling a story instead of answering goes to the story.
+- The voice never says the name, as before: it is taken out on the device.
+- Team's pick: the softer, slower delivery. The line is 40 words and the talk limit is 32, so his words are passed as written; they pass every other rule. `tests/cqwelcome.js` holds it.
+
 ## Billing, second pass: the site's own page and four short facts (28 December)
 
 His words: "The first billing page is okay. Um, it's still not in our site design, so I have the art director review that. There's too much text down at the very bottom that needs to be organized."
