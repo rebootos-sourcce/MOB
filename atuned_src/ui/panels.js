@@ -740,7 +740,8 @@ function secAlign(){
  var x=Math.max(0,Math.round(pad+ra.left-rb.left+(mid?(ra.width-rb.width)/2:0)));
  top.style.setProperty('--secx',x+'px');}
 function secGo(sec){
- var k=SEC_LAST[sec];
+ var door=TABDEF.filter(function(T){return T.sec===sec&&T.always;})[0];
+ var k=door?door.k:SEC_LAST[sec];
  /* A SECTION'S DOOR IS ITS home ENTRY WHEN IT NAMES ONE, 22 December: Play
     lists the Avatar first on its strip but opens on the Field. Position
     alone decided this until the strip's order and its landing parted. */

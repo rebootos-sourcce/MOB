@@ -3309,8 +3309,8 @@ try{const nav=await page.evaluate(async()=>{
  /* 5 December (672906e), his words: "I never asked for you to do that.
     Change it back to journal." Integer 17 keeps its fold onto Story; only
     the word on its door is Journal again. */
- ok(nav.discover.def==='0:Story:,17:Journal:'&&nav.discover.btn==='0:Story:,17:Journal:'&&nav.discover.home===0,
-  '25 December, "Build merged page": Discover has two doors, Story then Journal, Imprints being on the Journal\'s page, none marked as the section\'s own, in the engine and the markup, and Story is where the app opens, '+JSON.stringify(nav.discover));
+ ok(nav.discover.def==='19:Quick release:,0:Story:,17:Journal:'&&nav.discover.btn==='19:Quick release:,0:Story:,17:Journal:'&&nav.discover.home===0,
+  '28 December: Discover has three doors, Quick release left of Story then Journal, Imprints being on the Journal\'s page, none marked as the section\'s own, in the engine and the markup, and Story is where the app opens, '+JSON.stringify(nav.discover));
  /* OVERRIDDEN, 4 December, his words: "we're going to have a new tab called
     Story." The 23 October ruling held here was "we're removing the word
     Story"; the word is back on exactly one door, integer 0, and the Discover
