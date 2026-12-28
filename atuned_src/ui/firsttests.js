@@ -3,7 +3,16 @@
    they say and how they step is engine/data/firsttests.js and
    engine/firsttests.js; this draws one thing at a time and saves at the end.
 
-   WHERE A PERSON MEETS THEM. The signal test opens by itself the first time
+   ASKED FOR BY VOICE, 28 December, his words: "CQ should be able to do that
+   from story mode". "Run the signal test" or "observer mode", said or typed on
+   the Story page, and SeaQ walks it in her own voice with nothing drawn, the
+   way she walks a ritual (ui/ritsay.js): it waits for "we will begin", speaks
+   each step's say lines, holds the step's own time, and at the question takes
+   the answer and keeps none of it. The bottom of this file.
+
+   WHERE A PERSON MEETS THEM. Two presses under the Avatar's own entries in the
+   left menu (ftRailHTML, team pick), which start the test from its first card.
+   The signal test opens by itself the first time
    the Avatar page is on the screen, in place of the questions pop-up that
    opened there (avqFirst, ui/avatarui.js), once on a device. The observer
    test stands between Begin and a person's first release (ftBefore, called by
@@ -24,7 +33,7 @@
    step is reached, and a refused save stays on the step it was on, takes the
    date back off the record in hand and leaves Next standing to try again.
 
-   IT SPEAKS NOTHING AND LISTENS TO NOTHING. A page put in the background
+   THE CARD SPEAKS NOTHING AND LISTENS TO NOTHING. A page put in the background
    pauses it, so a test is never finished by a tab nobody was looking at.
    ============================================================ */
 var FTU={open:false, run:null, pid:null, el:null, from:null, then:null, busy:false, keys:false, t:0, at:0, tries:0, arm:0};
@@ -39,11 +48,8 @@ var FT_IC={
  throat:'<path d="M8.5 3v5.5c0 3.5-2 4.5-5.5 6.5M15.5 3v5.5c0 3.5 2 4.5 5.5 6.5"/><circle cx="12" cy="12.5" r="2.5"/>',
  yes:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
  no:'<path d="M6 6l12 12M18 6L6 18"/>',
- touch:'<path d="M8 12.5v-6a1.5 1.5 0 0 1 3 0V11m0-1.5v-4a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6c-2.5 0-4-1.2-5.2-3.4l-1.6-3a1.5 1.5 0 0 1 2.6-1.5L8 13.5"/>',
  smell:'<path d="M13 3c0 5-5 8-5 12a3 3 0 0 0 3 3h4M8.5 20.5c1.6.8 3.4.8 5 0"/>',
- taste:'<path d="M3 9c4.5 3 13.5 3 18 0M5.5 10.5C5.5 17 8.5 20 12 20s6.5-3 6.5-9.500M12 14.500V17"/>',
  sound:'<path d="M7 9.500a5 5 0 0 1 10 0c0 4-3.5 4-3.5 7.500a3 3 0 0 1-5.5 1.600M10 9.500a2 2 0 0 1 4 0c0 1.7-1.7 1.9-1.7 3.7"/>',
- sight:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
  thought:'<path d="M7.5 15.500a4 4 0 1 1 .6-7.900A5 5 0 0 1 17.6 9a3.3 3.3 0 0 1-.4 6.500z"/><circle cx="7" cy="19.5" r="1.2"/>'};
 var FT_X='<path d="M6 6l12 12M18 6L6 18"/>';
 function ftSvg(d,c){return '<svg viewBox="0 0 24 24" aria-hidden="true"'+(c?' class="'+c+'"':'')+'>'+d+'</svg>';}
@@ -63,6 +69,13 @@ function ftCss(){
      opened behind the sheet and nobody saw it */
   'body:has(#ft) #tip{z-index:94}',
   '#ft *{box-sizing:border-box}',
+  /* the two presses in the left menu: a row of two under the tiles, even, the same gap and corners */
+  '.avr-tests{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1));flex:none}',
+  '.avr-test{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:max(44px,calc(56px*var(--tk,1)));margin:0;padding:0 4px;white-space:nowrap;border:0;border-radius:14px;background:transparent;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:inherit;font:inherit;font-size:calc(13px*var(--tk,1));cursor:pointer}',
+  '.avr-test svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
+  '.avr-test:hover{background:rgba(27,23,20,.04)}',
+  '.avr-test:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}',
+  'body.snowdark .avr-test{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}',
   '#ft:focus{outline:none}',
   '.ft-x{justify-self:end;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:#B9B6AF;display:grid;place-items:center;cursor:pointer}',
   '.ft-x svg{width:22px;height:22px}',
@@ -75,7 +88,7 @@ function ftCss(){
   '.ft-ic{width:56px;height:56px;color:#EFEDE8;transition:transform .1s linear}',
   '.ft-io{position:absolute;font-size:17px;font-weight:600}',
   /* the words keep one height, so the symbol stands still from step to step */
-  '.ft-t{display:flex;flex-direction:column;align-items:center;gap:20px;min-height:136px}',
+  '.ft-t{display:flex;flex-direction:column;align-items:center;gap:20px;min-height:184px}',
   '.ft-h{margin:0;font-size:26px;font-weight:600;line-height:1.25;color:#EFEDE8;text-wrap:balance}',
   '.ft-nb{white-space:nowrap}',
   '.ft-cue{margin:-10px 0 0;font-size:16px;line-height:1.4;color:#B9B6AF}',
@@ -107,6 +120,7 @@ var FT_SAID={done:'done', part:'not finished', passed:'not done', pending:'not d
    has done or skipped, read off the record on every paint. */
 function ftRing(asked){
  var p=ftOwn(), W=ftWaiting(p), box=document.querySelector('#avbody .avb-fig');
+ ftRailSync(p);
  if(box){
   box.querySelectorAll('.ftl').forEach(function(b){b.remove();});
   if(p&&AV.sub==='becoming'&&AV.face!=='iq'){
@@ -119,6 +133,20 @@ function ftRing(asked){
  document.body.setAttribute('data-ftwait',String(W.length));
  if(!FTU.arm&&ftFirstDue()){FTU.tries=0; FTU.arm=setTimeout(ftFirstTry,300);} /* after the page change has put its own focus down */
  return !!asked||W.length>0;}
+
+/* THE LEFT MENU'S TWO PRESSES, drawn by avRailHTML (ui/avatarui.js). Own
+   record only. A press here starts the test from its first card. */
+function ftSaid(p,k){return FT_TESTS[k].nm+', '+FT_SAID[ftState(p,k)];}
+function ftRailHTML(){
+ var p=ftOwn(); if(!p)return '';
+ ftCss();
+ return '<div class="avr-tests" role="group" aria-label="Signal and observer tests">'+FT_ORDER.map(function(k){
+  var T=FT_TESTS[k];
+  return '<button type="button" class="avr-test" data-avtest="'+k+'" aria-label="'+esc(ftSaid(p,k))+'" data-tip-t="'+esc(T.nm)+'" data-tip="'+esc(unpackOf(T.gloss))+'">'
+   +ftSvg(FT_IC[k])+'<span>'+esc(T.nm)+'</span></button>';}).join('')+'</div>';}
+function ftRailSync(p){
+ if(p)document.querySelectorAll('#avrail [data-avtest]').forEach(function(b){b.setAttribute('aria-label',ftSaid(p,b.getAttribute('data-avtest')));});}
+function ftFresh(k){var p=ftOwn(); if(!p)return false; ftPut(p.id,k,null); return ftOpen(k);}
 
 /* ---------------- the two moments ---------------- */
 function ftArrived(set){
@@ -151,6 +179,7 @@ function ftBefore(go){
 /* ---------------- the player ---------------- */
 function ftOpen(k,then){
  var p=ftOwn(); if(!p||FTU.open||!ftTest(k))return false;
+ ftvEnd();
  ftCss();
  FTU.open=true; FTU.pid=p.id; FTU.then=then||null; FTU.from=document.activeElement; FTU.busy=FTU.keys=false;
  /* a finished test pressed again starts over, it has no place to go back to */
@@ -173,7 +202,8 @@ function ftClose(){
  if(S.tab===TABREAL(TAB.INTAKE)&&typeof avqRing==='function')avqRing();
  /* focus goes back only for a person on the keyboard: on a phone it would open the mark's tooltip over the page */
  var f=FTU.from; FTU.from=null; if(!FTU.keys)return;
- if(!f||!f.isConnected||f===document.body)f=document.querySelector('.ftl[data-ft="'+k+'"]');
+ /* back to the same kind of press it came from: the menu's (which starts over) or the stage's mark (which picks up) */
+ if(!f||!f.isConnected||f===document.body)f=document.querySelector(f&&f.getAttribute&&f.getAttribute('data-avtest')?'#avrail [data-avtest="'+k+'"]':'.ftl[data-ft="'+k+'"]');
  if(f&&f.focus)try{f.focus({preventScroll:true});}catch(e){}}
 function ftLeave(){
  var end=(ftStepOf(FTU.run)||{}).kind==='end';
@@ -181,15 +211,19 @@ function ftLeave(){
  FTU.then=null; ftClose();}
 function ftGo(){var go=FTU.then; FTU.then=null; ftClose(); if(go)go();}
 /* the date, kept or put back */
-function ftKeep(){
- var k=FTU.run.k, p=ftOwn();
- if(!p||p.id!==FTU.pid){status('Not saved. This is not your own profile.','fail');return false;}
+function ftSaveDate(k,pid){
+ var p=ftOwn();
+ if(!p||p.id!==pid){status('Not saved. This is not your own profile.','fail');return false;}
  var had=p.practice, r=ftFinish(had||null,k);
  if(!r.ok){status('Not saved. '+(r.errs[0]||''),'fail');return false;}
  if(!r.again){
   p.practice=r.P;
   if(!pSave()){p.practice=had; status('Not saved. Storage is full or blocked, so this would not survive a reload.','fail');return false;}}
  ftPut(p.id,k,null);
+ return true;}
+function ftKeep(){
+ var k=FTU.run.k;
+ if(!ftSaveDate(k,FTU.pid))return false;
  status(FT_TESTS[k].nm+' kept on your record.','ok');
  return true;}
 /* TO THE NEXT RUN. The last step is only ever reached through a save, whoever
@@ -214,6 +248,8 @@ function ftPress(e){
  else if(a==='pause'){FTU.run=FTU.run.p?ftResume(FTU.run):ftPause(FTU.run); FTU.at=Date.now(); ftPaint('pause');}
  else if(a==='done')ftGo();
  else if(a==='hand'){var h=ftHand(); ftClose(); if(h)fsGo(h);}
+ else if(a==='nothing')ftTo(ftNothing(FTU.run));
+ else if(a==='repeat')ftTo(ftStep(ftStart(FTU.run.k)));
  else ftTo(ftStep(FTU.run));}
 function ftKey(e){
  if(!FTU.open)return;
@@ -230,7 +266,8 @@ function ftActs(s){
  var r=FTU.run;
  if(s.kind==='open')return ftBtn('begin','Begin',true) /* not 'next': focus kept on Next made a second Enter skip the first step */
   +(FTU.then||['done','passed'].indexOf(ftState(CURP,r.k))<0?ftBtn('skip','Skip'):'');
- if(s.kind==='ask')return FT_ANSWERS.map(function(x){return ftBtn('answer',x[1]);}).join('');
+ if(s.kind==='ask')return FT_ANSWERS.map(function(x){return ftBtn(x[0],x[1]);}).join('');
+ if(s.kind==='again')return ftBtn('repeat','Repeat',true)+ftBtn('done','Not now');
  /* the end hands over to the step it stands before, when that is the step this
     person is on (fsStep, ui/firstturn.js), and Done is beside it */
  if(s.kind==='end')return FTU.then?ftBtn('done','Start the release',true)
@@ -272,3 +309,94 @@ function ftDraw(){
   var c=el.querySelector('.ft-io'), t=out?'Out':'In'; if(c&&c.textContent!==t)c.textContent=t;}
  else if(s.kind==='beat')k=1+0.18*Math.max(0,1-r.e/900);
  if(ic)ic.style.transform=still?'':'scale('+k.toFixed(3)+')';}
+
+/* ---------------- SeaQ walks it, on the Story page ----------------
+   One walk at a time, drawn nowhere. phase: begin waits for the word, say is
+   speaking a step's lines and then holding its time, ask and again wait for an
+   answer. Lines go out as the app's own (own, his words), so the line check
+   holds none of them. What is heard during a walk is the walk's: nothing said
+   in it is filed as a story or sent to the reply, and the answer to the
+   question is kept nowhere. */
+var FTV=null, FTV_GAP=900;
+/* words that ask for something else. A feeling said aloud does not start this way,
+   and one that the fixed list would read as a request is still the walk's */
+var FTV_ASKING=/^(?:what|how|who|why|show|open|run|start|begin|play|give|take|go to|can you|could you|tell me|walk me|lead me)\b/;
+function ftvElse(v,t){return FTV_ASKING.test(t)&&!!hubIntent(v,{});}
+function ftvOn(){return !!(FTV&&CURP&&FTV.pid===CURP.id);}
+function ftvCant(){
+ var why=typeof srcVoiceWhyNot==='function'?srcVoiceWhyNot():'';
+ return why||(typeof stSrcSpeak!=='function'?'This device cannot play the voice.':'');}
+function ftvStart(k){
+ if(showOnly())return hubExample();
+ if(!ftOwn())return 'That test is for your own record.';
+ var why=ftvCant(); if(why)return why;
+ ftvEnd(); if(typeof ritsayEnd==='function'){ritsayHush(); ritsayEnd();}
+ FTV={pid:CURP.id, run:ftStart(k), j:0, seq:0, air:false, paused:false, left:null, at:0, t:0,
+  talk:typeof ST_LISTEN!=='undefined'&&!!ST_LISTEN};
+ ftvNext(600);
+ return 'Here is the '+ftTest(k).nm.toLowerCase()+'.';}
+function ftvNext(ms){var F=FTV; if(!F)return; clearTimeout(F.t); F.t=setTimeout(ftvTick,ms);}
+function ftvEnd(){var F=FTV; if(F){clearTimeout(F.t); F.seq++;} FTV=null;}
+function ftvHush(){var F=FTV; if(!F)return; F.seq++; F.air=false; clearTimeout(F.t); if(typeof srcVoiceCut==='function')srcVoiceCut();}
+/* the end is only ever reached through a save, as on the card */
+function ftvTo(run){
+ ftvHush();
+ if(ftStepOf(run).kind==='end'&&!ftSaveDate(run.k,FTV.pid)){ftvEnd(); ftvSay('That did not save.'); return;}
+ FTV.run=run; FTV.j=0; FTV.left=null; ftvNext(FTV_GAP);}
+function ftvTick(){
+ var F=FTV; if(!F)return;
+ if(!ftvOn()||FTU.open||(typeof stSafe==='function'&&stSafe())){ftvEnd(); return;}
+ if(F.paused||F.air)return;
+ /* Talk turned off is a person who wants quiet */
+ if(F.talk&&!ST_LISTEN){F.paused=true; return;}
+ if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort)||typeof ST_LIVE!=='undefined'&&String(ST_LIVE||'').trim()){ftvNext(400); return;}
+ var s=ftStepOf(F.run), len;
+ if(F.j<s.say.length){ftvSpeak(s.say[F.j]); return;}
+ if(s.kind==='end'){ftvEnd(); return;}
+ len=ftStepMs(s);
+ if(!len)return;   /* begin, the question, the offer to repeat: a person's turn */
+ var now=Date.now(); if(F.left===null){F.left=len; F.at=now;}
+ F.left-=now-F.at; F.at=now;
+ if(F.left>0){ftvNext(Math.min(1000,F.left)); return;}
+ ftvTo(ftStep(F.run));}
+function ftvSpeak(line){
+ var F=FTV, seq=++F.seq; F.air=true;
+ stSrcSpeak(line,{own:true,quiet:true,onEnd:function(played,why){
+  if(FTV!==F||seq!==F.seq)return;
+  F.air=false;
+  if(played){F.j++; ftvNext(FTV_GAP); return;}
+  F.paused=true;
+  if(!/^(?:cut|stale|talkedOver)$/.test(why||''))status('The voice stopped. Say resume to carry on.','fail');}});}
+/* what SeaQ says back, through the hub's own door, with the person's words
+   taken out first so they are on no talk log and in no turn to the model */
+function ftvSay(line){HUB.ask=''; HUB.did=undefined; hubSay(line,'talk'); return true;}
+/* ONE FINAL LINE HEARD OR TYPED while a walk is on. True when it was the
+   walk's and must go nowhere else. The safety door and another request are
+   never swallowed: the walk ends and the words go on. */
+function ftvTake(v){
+ if(!FTV)return false;
+ if(!ftvOn()||HUB.pressing||(typeof stSafe==='function'&&stSafe())||srcSafe(v)){ftvHush(); ftvEnd(); return false;}
+ var t=hubNorm(v).replace(/^(?:cq|seaq) /,''), F=FTV, s=ftStepOf(F.run), k=F.run.k, i;
+ if(!t)return true;
+ for(i=0;i<HUB_RITCTL.length;i++)if(HUB_RITCTL[i][1].test(t)&&!(HUB_RITCTL[i][0]==='resume'&&!F.paused)){
+  var c=HUB_RITCTL[i][0];
+  if(c==='stop'){ftvHush(); ftvEnd(); return ftvSay('Stopped.');}
+  if(c==='pause'){ftvHush(); F.paused=true; F.left=null; F.j=0; return ftvSay('Paused.');}
+  if(c==='resume'){F.paused=false; F.talk=typeof ST_LISTEN!=='undefined'&&!!ST_LISTEN; F.at=Date.now(); ftvNext(FTV_GAP); return true;}
+  if(s.kind!=='ask'&&s.kind!=='again'&&s.kind!=='end'){ftvTo(ftStep(F.run)); return true;}}
+ if(s.kind==='open'){
+  if(ftSayBegin(t)){ftvTo(ftStep(F.run)); return true;}
+  if(HUB_NO.test(t)){ftvHush(); ftvEnd(); return ftvSay('Okay. Nothing has started.');}}
+ /* an answer only once the question has been asked */
+ if(s.kind==='ask'&&F.j>=s.say.length-1){
+  if(ftSayNone(t)){ftvTo(ftNothing(F.run)); return true;}
+  if(ftvElse(v,t)){ftvHush(); ftvEnd(); return false;}
+  if(/^(?:um|uh|hmm+|mm+)$/.test(t))return true;
+  ftvTo(ftStep(F.run)); return true;}
+ if(s.kind==='again'){
+  if(HUB_YES.test(t)||/\brepeat\b/.test(t)&&!/^(?:no|don't|do not)\b/.test(t)){ftvTo(ftStep(ftStart(k))); return true;}
+  if(HUB_NO.test(t)){ftvHush(); ftvEnd(); return ftvSay('Okay.');}}
+ if(ftvElse(v,t)){ftvHush(); ftvEnd(); return false;}
+ return true;}
+cqPlug({id:'firsttests',asks:[{name:'firsttest',kind:'read',words:function(t){var k=ftSayAsk(t); return k?{arg:k}:null;}}],
+ read:{firsttest:ftvStart}});

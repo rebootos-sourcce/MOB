@@ -777,6 +777,8 @@ function hubWant(name,sent){
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
  if(!HUB.pressing&&!HUB.armed&&!HUB.set)HUB.hush=false;
+ /* a test SeaQ is walking has the words first (ui/firsttests.js) */
+ if(typeof ftvTake==='function'&&ftvTake(v))return true;
  HUB.ask=String(v==null?'':v);
  /* a talk is going: no panel walks in on it (ui/secret.js) */
  if(typeof SX!=='undefined')SX.saidAt=Date.now();

@@ -40,7 +40,14 @@ function ftTest(k){return Object.prototype.hasOwnProperty.call(FT_TESTS,k)?FT_TE
    the samples are off. open and end always stand, on his own words. */
 function ftSteps(k){var T=ftTest(k); return T?T.steps.filter(function(s){return !!ftLine(s.h);}):[];}
 function ftStepOf(run){
- return run?ftSteps(run.k).filter(function(s){return s.k===run.s;})[0]||null:null;}
+ if(!run)return null;
+ var T=ftTest(run.k); if(T&&T.again&&run.s===T.again.k)return T.again;
+ return ftSteps(run.k).filter(function(s){return s.k===run.s;})[0]||null;}
+/* "I felt nothing", from the question: the run goes off the path, to the offer
+   to repeat. Anywhere else it is the run it was handed. */
+function ftNothing(run){
+ var s=ftStepOf(run), T=run&&ftTest(run.k);
+ return s&&s.kind==='ask'&&T.again?{k:run.k, s:T.again.k, b:0, e:0, p:false}:run;}
 /* how long beat b of a step lasts, 0 for a step that waits for a press */
 function ftBeatMs(s,b){
  if(!s)return 0;
@@ -75,6 +82,17 @@ function ftTick(run,ms){
  r.e=0;
  return r;}
 
+/* ---------------- asked for by voice (ui/firsttests.js) ---------------- */
+var FT_SAY_ASK=/^(?:(?:ok|okay|please|cq|seaq) )*(?:(?:can|could|will) (?:you|we) )?(?:(?:let us|i want to|i'd like to) )?(?:(?:run|start|begin|do|give me|take me through|walk me through|lead me (?:through|in)) )?(?:me )?(?:through )?(?:the |a |an |my )?(signal|observer) (?:test|mode)(?: (?:now|please|for me|with me))*$/;
+function ftSayAsk(t){var m=FT_SAY_ASK.exec(String(t||'')); return m?m[1]:'';}
+/* the word that starts it */
+var FT_SAY_BEGIN=/^(?:(?:ok|okay|yes|yeah|all right|alright) )*(?:we will begin|we'll begin|we begin|let us begin|begin|i am ready|i'm ready|ready)$/;
+/* the whole answer is that nothing was felt. "Nothing in my head but my chest was
+   tight" is something, so the match is the whole sentence */
+var FT_SAY_NONE=/^(?:(?:um|uh|no|nope|honestly|well|i think) )*(?:(?:i )?(?:really )?(?:(?:felt|feel|got) )?(?:nothing|no difference|not a thing)(?: at all| really)?|i (?:didn't|did not|couldn't|could not|can't|cannot) (?:really )?feel (?:anything|a thing|any difference|it)(?: at all)?|no|nope)$/;
+function ftSayBegin(t){return FT_SAY_BEGIN.test(String(t||''));}
+function ftSayNone(t){return FT_SAY_NONE.test(String(t||''));}
+
 /* ---------------- the bookmark, on this device ---------------- */
 var FT_MEM=null;
 function ftAll(){
@@ -100,7 +118,7 @@ function ftPut(pid,k,v){
 function ftPlace(pid,run){
  var s=ftStepOf(run);
  if(!s||s.kind==='end')return false;
- return s.kind==='open'?ftPut(pid,run.k,null):ftPut(pid,run.k,{s:run.s,b:run.b});}
+ return s.kind==='open'||s.kind==='again'?ftPut(pid,run.k,null):ftPut(pid,run.k,{s:run.s,b:run.b});}
 function ftPick(pid,k){
  var m=ftMark(pid,k), r=ftStart(k); if(!r||!m||m.passed)return r;
  var q={k:k,s:m.s,b:m.b,e:0,p:false}, s=ftStepOf(q);
@@ -148,5 +166,5 @@ function ftBrief(p){
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{FT_KEY:FT_KEY, FT_LINES:FT_LINES, FT_TESTS:FT_TESTS,
  FT_ORDER:FT_ORDER, FT_ANSWERS:FT_ANSWERS, FT_BEAT_MS:FT_BEAT_MS, ftLine:ftLine, ftSteps:ftSteps, ftStepOf:ftStepOf, ftBeatMs:ftBeatMs,
  ftStepMs:ftStepMs, ftTotalMs:ftTotalMs, ftBreathOut:ftBreathOut, ftStart:ftStart, ftStep:ftStep, ftPause:ftPause, ftResume:ftResume, ftTick:ftTick,
- ftPlace:ftPlace, ftPick:ftPick, ftAbandon:ftAbandon, ftForget:ftForget, ftDone:ftDone, ftFinish:ftFinish, ftState:ftState,
+ ftPlace:ftPlace, ftNothing:ftNothing, ftSayAsk:ftSayAsk, ftSayBegin:ftSayBegin, ftSayNone:ftSayNone, ftPick:ftPick, ftAbandon:ftAbandon, ftForget:ftForget, ftDone:ftDone, ftFinish:ftFinish, ftState:ftState,
  ftWaiting:ftWaiting, ftReleased:ftReleased, ftObserverDue:ftObserverDue, ftBrief:ftBrief});
