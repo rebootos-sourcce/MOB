@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v7934 35e03728 2026-12-28 18:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v7941 5b7aea78 2026-12-28 18:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -51701,6 +51701,69 @@ function sniffTense(t,nm,hits){
   var condVoid=phraseIn(nm,' if ',f,bEnd)&&phraseIn(nm,' would ',h.at,aEnd);
   if(pastVoid||condVoid){h.neg=true; h.negw=pastVoid?'used to':'if'; h.negAt=h.at;}});}
 /* ============================================================
+   A FEELING LET GO IS NOT A FEELING HELD. Measured 28 December: "I finally
+   let go of anger" read Anger at the solar plexus, exactly "I am angry", so
+   good news added charge. A word said to be released, freed from or gone is
+   set aside with the same h.neg a no sets, so it is listed, drawn struck and
+   counted nowhere. It is never subtracted.
+
+   NARROW ON PURPOSE. A miss keeps the old reading; a false hit hides a real
+   weight. So the release has to be said as done: the writer's own verb
+   straight before the word ("I let go of"), "free of" or "no longer" before
+   it, or "is gone" after it. One word of wanting, trying, failing, doubt or
+   not yet in the same stretch keeps the word counted, and so does a question,
+   letting it out at somebody, or saying it came back.
+   Not asked by the safety read (engine/safe.js), which is unchanged.
+   ============================================================ */
+var FREED_HELD=/ (not|never|cant|cannot|couldnt|dont|didnt|doesnt|havent|hasnt|hadnt|wont|wouldnt|isnt|arent|wasnt|aint|want|wants|wanted|wish|wished|need|needs|needed|try|tries|tried|trying|should|must|if|unless|hope|hoping|going|gonna|will|would|can|could|might|may|how|unable|struggle|struggling|hard|whether|thought|almost|nearly|barely|pretend|pretending) /;
+var FREED_LIST='(?: (?:the|my|that|this|these|those|all|any|some|every|of|old|last|being|feeling|feelings|so|much|and|or|_f))*';
+var FREED_ADV='(?: (?:finally|just|really|actually|completely|fully|totally|now|also|officially|today))*';
+var FREED_I='(?:^(?= (?:finally|today) )| (?:i|ive|i have|we|weve|and))'+FREED_ADV;
+var FREED_BEFORE=[
+ new RegExp(FREED_I+' (let go of|released|overcame|got over|got rid of|gotten rid of|dropped|shook off|moved past|got past)'+FREED_LIST+' $'),
+ new RegExp(' (?:able|managed)(?: finally)? to (let go of|release|overcome|get over|get rid of|drop|shake off)'+FREED_LIST+' $'),
+ new RegExp(' (?:i am|im)'+FREED_ADV+'(?: so)? (over)'+FREED_LIST+' $'),
+ new RegExp(' (free of|free from|freed of|freed from)'+FREED_LIST+' $'),
+ new RegExp(' (no longer)(?: (?:feel|am|have|carry|hold|holding|carrying|feeling))?'+FREED_LIST+' $')];
+var FREED_END='(?= $| (?:me $|now |today |and |but |for good |completely |at last ))';
+var FREED_AFTER=new RegExp('^(?: (?:and|or|the|my|_f))*(?: (?:is|has|are|have))?(?: (?:finally|now|completely|all|just))*'
+ +' (?:gone|lifted|passed|left|went away|dissolved|disappeared|melted away|behind me|no longer there)'+FREED_END);
+var FREED_RUNS=/^ no longer (?:runs|controls|owns|rules|holds|has) /;
+var FREED_BACK=/ (?:came|comes|coming|crept|creeps) back | (?:is|are) back /;
+function sniffFreed(t,nm,hits){
+ var ws=null, feel={}, ends={};
+ hits.forEach(function(h){
+  if(h.neg||h.band==='coherent'||h.at==null)return;
+  if(!ws){ws=wordsOf(t,nm);
+   hits.forEach(function(o){
+    if(o.band==='coherent'||o.at==null||o.t==='i shook')return;
+    for(var k=wsAt(ws,o.at),n=String(o.t).split(' ').length;n>0&&ws[k];n--,k++)feel[k]=1;});
+   /* a sentence that ends in a question mark asks, it does not report */
+   ws.forEach(function(w,k){if(!ws[k+1]||ws[k+1].c!==w.c)ends[w.c]=/^[^.!;\n]*\?/.test(t.slice(w.e));});}
+  var i=wsAt(ws,h.at), n=String(h.t).split(' ').length;
+  if(!ws[i]||ends[ws[i].c])return;
+  var c=ws[i].c, a=i, z=i+n;
+  while(a>0&&ws[a-1].c===c&&!/^(but|because|then)$/.test(ws[a-1].w))a--;
+  while(ws[z]&&ws[z].c===c)z++;
+  var say=function(from,to){var o=' '; for(var k=from;k<to;k++)o+=(feel[k]?'_f':ws[k].w)+' '; return o;};
+  var before=say(a,i), after=say(i+n,z), next=ws[i+n]&&ws[i+n].c===c?ws[i+n].w:'';
+  if(FREED_HELD.test(before))return;
+  var whole=' '; ws.forEach(function(w){if(w.c===c||w.c===c+1)whole+=w.w+' ';});
+  if(FREED_BACK.test(whole)||/ (?:anything|nothing) but | far from /.test(whole))return;
+  var set=function(word,at){h.neg=true; h.negw=word; h.negAt=at;};
+  if(h.t==='i shook'&&next==='off')return set(null,h.at);
+  /* "let go of my anger on him" is the anger landing on somebody */
+  if(!/^(on|at|onto|toward|towards|into|out)$/.test(next))
+   for(var r=0;r<FREED_BEFORE.length;r++){
+    var m=before.match(FREED_BEFORE[r]); if(!m)continue;
+    var head=before.slice(0,before.lastIndexOf(' '+m[1]+' '));
+    var k=a+head.split(' ').filter(Boolean).length;
+    return set(m[1],ws[k]?ws[k].at:h.at);}
+  if(new RegExp(FREED_I+' let'+FREED_LIST+' $').test(before)&&/^ go (?:$|of |today |now |at last |finally )/.test(after))return set('let',h.at);
+  if(new RegExp(FREED_I+' left'+FREED_LIST+' $').test(before)&&/^ behind /.test(after))return set('left',h.at);
+  if(/ (when|until|before|once) /.test(before))return;
+  if(FREED_AFTER.test(after)||FREED_RUNS.test(after))set(null,h.at);});}
+/* ============================================================
    WHOSE CHARGE, package S2 of REVIEW-sniffer-audit-2026-10-09.md, ruling 2,
    and guard 2 of SNIFFER_SPEC.md, "never score another person". Measured on
    main before this: "he shouted at me" read Anger 24 at the solar plexus,
@@ -52613,6 +52676,8 @@ function scanStoryRaw(text){
     so a word already struck through by a no is not also struck through for
     its tense, and before who so a voided word is never read as anyone's. */
  sniffTense(text,nm,hits);
+ /* and a feeling said to be let go or gone, see sniffFreed above */
+ sniffFreed(text,nm,hits);
  /* AND WHOSE IT IS, S2, see sniffWho above. After the denial, so a word said
     with a no is listed once, as denied. */
  sniffWho(text,nm,hits);
@@ -186848,5 +186913,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="014967771"></div>
+<div id="eof" hidden data-len="014972611"></div>
 </body></html>
