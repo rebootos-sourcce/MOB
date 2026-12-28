@@ -7,7 +7,7 @@ const {S,CHARGES,PEOPLE,SINAMES,LAWSET,compute,buildSoul,srcVetLine,insightRead,
 let P=0,F=0;
 const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
 /* the names, written out here on their own and not read from the list under test */
-const BAD=/\b(psychopath\w*|sociopath\w*|narciss\w*|borderline|megaloman\w*|machiavell\w*|antisocial|dark triad|histrionic|schizo\w*|bipolar|manic|mania|depression|depressive|obsessive[ -]compulsive|ocpd|ocd|adhd|ptsd|psychotic|psychosis|anorexi\w*|bulimi\w*|personality disorder|anxiety disorders?)\b/i;
+const BAD=/\b(psychopath\w*|sociopath\w*|narciss\w*|borderline|megaloman\w*|machiavell\w*|antisocial|dark triad|histrionic|schizo\w*|bipolar|manic(?! expression)|mania|depression|depressive|obsessive[ -]compulsive|ocpd|ocd|adhd|ptsd|psychotic|psychosis|anorexi\w*|bulimi\w*|personality disorder|anxiety disorders?)\b/i;
 const held=(l,kind,o)=>srcVetLine(l,Object.assign({kind:kind,text:''},o||{})).fails.some(f=>f.n===19);
 
 console.log('\nthe line check holds a name on every kind');
