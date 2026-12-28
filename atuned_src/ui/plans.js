@@ -82,6 +82,10 @@ function ptLine(r){
  if(x===3)return 'Three times the ground of tier one.';
  return planWorth(r.grant);}
 
+/* THE CARDS SAY THE TIER IN DIGITS, 28 December, his words: "just tier 1,
+   tier 2, tier 3". This page only: PLANS keeps its names. */
+function ptName(r){ return r.nm.replace(/ (one|two|three)$/,function(m,w){return ' '+({one:1,two:2,three:3})[w];}); }
+
 /* EVERY RUNG CARRIES ITS PRICE NOW. The owner stated 12, 29, 59 and 99 on 1
    October (quoted at PLAN_PRICE in engine/plan.js), and
    PLAN_PRICE holds all four, so the "shown at checkout" this printed for tiers
@@ -232,16 +236,16 @@ function planTiersHtml(o){
      its one Manage billing on the card it is on; a free one that once paid
      carries it there too. */
   var go='';
-  if(r.now)go=o.man?'<span class="pt-vh">You are on this</span>'+o.man:'<span class="pt-now">You are on this</span>';
+  if(r.now)go=o.man?'<span class="pt-vh">Your plan</span>'+o.man:'<span class="pt-now">Your plan</span>';
   else if(shut)go='<span class="pt-now pt-shut">Not open yet</span>';
   else if(r.up&&!pay)go='<span class="pt-now pt-shut">'+esc(soon)+'</span>';
-  else if(r.up)go='<button class="btn" type="button" data-ptier="'+esc(r.k)+'">Move to '+esc(planNmIn(PLAN_BY[r.k]))+'</button>';
+  else if(r.up)go='<button class="btn" type="button" data-ptier="'+esc(r.k)+'" aria-label="Move to '+esc(ptName(r))+'">'+esc(ptName(r))+'</button>';
   h+='<div class="pt-row'+(r.now?' on':'')+(shut?' shut':'')+'" role="listitem" data-pt="'+esc(r.k)+'"'+(r.now?' aria-current="true"':'')+' style="--w:'+w+'">'
-   +'<div class="pt-who"><div class="pt-nm"><span class="tipu" tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(line)+'" aria-describedby="'+did+'">'+esc(r.nm)+'</span></div>'
+   +'<div class="pt-who"><div class="pt-nm"><span class="tipu" tabindex="0" data-tip-t="'+esc(ptName(r))+'" data-tip="'+esc(line)+'" aria-describedby="'+did+'">'+esc(ptName(r))+'</span></div>'
    +'<span class="pt-d pt-vh" id="'+did+'">'+esc(line)+'</span></div>'
    /* the price is what is bought, so it is the biggest thing on the card */
    +'<div class="pt-pr"><span class="pt-vh">Price</span><b>'+price.replace(/^([0-9]+)/,'<em>$1</em>')+'</b></div>'
-   +'<div class="pt-n"'+(week?' tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(week)+'"':'')+'>'
+   +'<div class="pt-n"'+(week?' tabindex="0" data-tip-t="'+esc(ptName(r))+'" data-tip="'+esc(week)+'"':'')+'>'
      +'<b class="num">'+ptN(r.grant)+'</b><span> patterns a '+esc(r.per)+'</span></div>'
    +'<div class="pt-w pt-vh">'+week+'</div>'
    +'<div class="pt-bar pt-vh" aria-hidden="true"><i style="width:'+w+'%"></i></div>'
@@ -350,8 +354,8 @@ function planTiersCss(){
   B+'.pt-n b{font-family:var(--num);font-weight:600}',
   B+'.pt-n span{white-space:nowrap}',
   /* what the tier adds, each ring by name */
-  B+'.pt-sees{display:flex;flex-direction:column;align-items:flex-start;align-self:center;min-height:194px;margin:0}',
-  B+'.pt-add{font-size:12px;font-weight:600;color:var(--dim);align-self:center;line-height:20px}',
+  B+'.pt-sees{display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;min-height:194px;margin:0;padding:0 8px}',
+  B+'.pt-add{font-size:12px;font-weight:600;color:var(--dim);padding:0 8px;line-height:20px}',
   B+'.pt-row[data-pt="free"] .pt-sees{padding-top:20px}',
   '.pt-mk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--ink);cursor:help;',
   ' border-radius:999px;padding:0 8px;text-align:left}',
@@ -410,9 +414,9 @@ function planTiersCss(){
   ' '+B+'.pt-pr em{font-size:32px}',
   ' '+B+'.pt-pr b{flex-direction:column;align-items:flex-end;gap:0}',
   ' '+B+'.pt-n{grid-column:1;grid-row:2;justify-content:flex-start;border:0}',
-  ' '+B+'.pt-sees{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;align-self:start;justify-self:start;min-height:0;gap:0 4px}',
+  ' '+B+'.pt-sees{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;align-self:start;justify-self:start;min-height:0;gap:0 4px;padding:0}',
   ' '+B+'.pt-row[data-pt="free"] .pt-sees{padding-top:0}',
-  ' '+B+'.pt-add{margin-right:4px}',
+  ' '+B+'.pt-add{margin-right:4px;padding:0}',
   ' '+B+'.pt-go{grid-column:1/-1}',
   ' '+B+'.pt-go .btn{max-width:none}',
   ' '+B+'.pt-foot .ac-gf{flex-basis:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}',
