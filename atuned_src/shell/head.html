@@ -13838,6 +13838,17 @@ html body.tab-intake .avf-pt.on{box-shadow:none!important}
 .avr-tile:hover{background:rgba(27,23,20,.04)}
 .avr-tile.avr-on,.avr-tile.avr-on:hover{background:#1B1714;color:#FFFFFF}
 .avr-tile:focus-visible,.avr-r:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
+/* TWO ROWS, 28 December: the two places, then the three that call SeaQ, at every width */
+.avr-tiles{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:6px}
+html body .avr-tiles>.avr-tile[data-avtile]{grid-column:span 3}
+html body .avr-tiles>.avr-tile[data-avtile="questions"],html body .avr-tiles .avr-test{grid-column:span 2}
+html body .avr-tiles>.avr-tile[data-avtile="questions"]:last-child{grid-column:1/-1}
+html body .avr-tiles>.avr-tests{display:contents}
+/* an example person has no tests to run, so the three tiles keep one row */
+html body .avr-tiles:not(:has(.avr-tests))>.avr-tile[data-avtile]{grid-column:span 2}
+html body .avr-tiles>.avr-tile[data-avtile="questions"],html body .avr-tiles .avr-test{font-size:12px;line-height:16px;padding:0;letter-spacing:-.3px}
+html body .avr-tiles .avr-test{min-height:0;height:100%}
+html body .avr-tiles>.avr-tile[data-avtile="questions"]{min-height:56px}
 .avr-seats{display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
 /* THE LAYERS, rule 320: under the pinstripe below the head, Energy and Auric side by side, the Energy body a small switch under Energy */
 .avr-lays{display:block;border-top:1px solid rgba(27,23,20,.10);padding:12px 0}
@@ -13863,7 +13874,7 @@ html body.tab-intake .avf-pt.on{box-shadow:none!important}
 .avr-v svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .avr-open>.avr-r .avr-v svg{transform:rotate(180deg)}
 /* BATCH A, 21 December: one segmented row of three, Energy, Auric, Energy body, on the site's own .seg track */
-.avr-seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr);gap:3px;width:100%;box-sizing:border-box}
+.avr-seg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px;width:100%;box-sizing:border-box}
 .avr-seg .avr-lay{width:auto;min-width:0;height:44px;min-height:44px;padding:0 2px;gap:4px;border-radius:var(--r-xs,9px);background:transparent;box-shadow:none;color:#1B1714;font-weight:500;
  font-size:12px;line-height:16px;transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
 .avr-seg .avr-lay svg{width:16px;height:16px}
@@ -13954,7 +13965,19 @@ html body.tab-intake .avr-trio{display:grid;grid-template-columns:repeat(3,1fr);
 html body.tab-intake .avr-brs{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:calc(8px*var(--tk,1));border-top:1px solid #C3D0D8;padding:calc(8px*var(--tk,1)) 0}
 html body.tab-intake .avr-sub,html body.tab-intake .avr-md{display:flex;align-items:center;justify-content:center;gap:calc(6px*var(--tk,1));height:calc(36px*var(--tk,1));min-width:0;min-height:44px;margin:0;padding:0 6px;border:0;border-radius:12px;background:#FFFFFF;color:#1B1714;cursor:pointer;box-shadow:inset 0 0 0 1px #C3D0D8;font:500 calc(13px*var(--tk,1))/calc(16px*var(--tk,1)) var(--sans,inherit)}
 html body.tab-intake .avr-sub svg{width:calc(18px*var(--tk,1));height:calc(18px*var(--tk,1));flex:none;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-html body.tab-intake .avr-md{justify-content:space-between;padding:0 calc(12px*var(--tk,1));box-shadow:inset 0 -3px 0 var(--c),inset 0 0 0 1px #C3D0D8}
+html body.tab-intake .avr-md{justify-content:space-between;padding:0 calc(12px*var(--tk,1));box-shadow:inset 0 0 0 1px #C3D0D8}
+html body.tab-intake .avr-md>span{margin-right:auto}
+/* THE TWO MARKS stand over their names with the count in the corner: beside the name, mark, word and count were wider than the button.
+   --br-a is the shape and --br-y the flame, prefixed because a bare --b is already taken up the tree. */
+html body.tab-intake .avr-brs>.avr-md{position:relative;flex-direction:column;justify-content:center;height:auto;gap:calc(2px*var(--tk,1));padding:calc(5px*var(--tk,1)) 6px}
+html body.tab-intake .avr-brs>.avr-md>span{margin:0}
+html body.tab-intake .avr-brs>.avr-md>.avr-chip{position:absolute;top:6px;right:6px}
+html body.tab-intake .avr-md>.avr-bric{width:calc(28px*var(--tk,1));height:calc(28px*var(--tk,1));flex:none;fill:none;stroke:var(--br-a);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body.tab-intake .avr-md>.avr-bric>.avr-fl{fill:var(--br-y);stroke:none}
+html body.tab-intake .avr-bric-becoming{--br-a:#1F6B4C;--br-y:#C38A00}
+html body.tab-intake .avr-bric-releasing{--br-a:#B3261E;--br-y:#D29A00}
+html body.tab-intake .avr-md.avr-on>.avr-bric-becoming{--br-a:#6BD3A4;--br-y:#FFC93C}
+html body.tab-intake .avr-md.avr-on>.avr-bric-releasing{--br-a:#FF7A6E;--br-y:#FFD23F}
 html body.tab-intake .avr-sub:hover,html body.tab-intake .avr-md:hover{background:#E8EEF2}
 html body.tab-intake .avr-sub.avr-on,html body.tab-intake .avr-md.avr-on{background:#1B1714;color:#FFFFFF;box-shadow:none}
 html body.tab-intake .avr-sub.avr-on svg{stroke:#FFFFFF}
@@ -13979,6 +14002,7 @@ html body.tab-intake #lpanel>.lsec.av-rail>.lsec-bd{flex:1 1 auto;min-height:0;d
 html body.tab-intake #avrail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1))}
 html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
+html body.tab-intake .avr-tiles .avr-test{min-height:0;height:calc(64px*var(--tk,1))}
 html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
 html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid rgba(27,23,20,.10)}
 html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays,html body.tab-intake #avrail[data-avmode="purpose"] .avr-seats,
