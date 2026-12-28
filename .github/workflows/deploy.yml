@@ -768,6 +768,8 @@ jobs:
           - { gate: hubfirst, timeout: 20, command: node tests/hubfirst.js }
           # a release heard, 28 December: explained once, asked for the story, a new person never told nothing is open, the close and another one
           - { gate: releasetalk, timeout: 20, command: node tests/releasetalk.js }
+          # a release by voice, 28 December: no pop-up, one ring and a spoken stop, the same receipt, and a tone that moves with the run
+          - { gate: releasequiet, timeout: 20, command: node tests/releasequiet.js }
           # the quiz joins a new account by whichever door it is made, 25 December: once, never over a record with work on it, and a damaged one says so and is kept
           - { gate: quizjoin, timeout: 20, command: node tests/quizjoin.js }
           # the answer to What changed, 25 December: lighter, better, the same, worse, I don't know, in their own words, with no score said back and no move claimed

@@ -35559,3 +35559,7 @@ Next, think these words, slowly: "I'm having a great day." Think it 5 times and 
 Now turn the camera on the observer. You can't. You can't perceive the perceiver. There is one layer your awareness cannot touch: pure perception.
 Through a spiritual lens, your awareness is all that you are. It comes before sensory input, emotion, feeling. The purpose is to remind the awareness that this is what we are. By removing the patterns that no longer serve us, we return to pure awareness. The observer, having a human experience.
 (He said "Okay, come to" to the voice assistant, not to the listener. It is NOT part of the script.)
+
+## Beta: a subtle sound language for SeaQ (owner, typed, 28 December)
+"I don't know if this would be obnoxious, but creating a subtle Pavlovian language, like audio language, for CQ. When it hears something, identifies something, that gets added to the bank. Like there's this like subtle something, maybe visual, maybe audio. You can save it for beta."
+A small cue, seen and or heard, when SeaQ picks something up and it is added to the bank. Not for the alpha.

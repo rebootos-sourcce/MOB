@@ -784,6 +784,8 @@ function relPick(nodeIds,from){
  RUN.from=(typeof S!=='undefined'&&S&&S.tab!=null)?S.tab:null;
  RUN.field=relOnField(nodeIds);
  RUN.first=!!(CURP&&CURP.meter&&!(Number(CURP.meter.relLines)>0));
+ /* another release picked from a screen under a quiet one is shown as ever */
+ if(typeof REL_QUIET!=='undefined'&&REL_QUIET&&REL_QUIET.key!==nodeIds.join(','))relQuietOff();
  relHush();
  RUN.queue=relOrdered(nodeIds.map(function(i){return BY[i];}).filter(function(n){return n&&n.cf;}));
  RUN.sec=0;RUN.idx=0;RUN.line=0;RUN.pass=0;RUN.cool=0;RUN.halted=false;
@@ -1168,7 +1170,7 @@ function relSay(st,onend,onfail){
  var style=(st.kind==='head'||st.kind==='pass')?'list':'frame', tok=RUN.tok;
  return (RUN.morn?mornVoice:speakStudio)(st.text,relReal(),style,onend,function(why,code){
   if(tok!==RUN.tok)return;
-  RUN.studioLost=true; if(RUN.morn){RUN.morn.why=why; RUN.morn.code=code;}
+  RUN.studioLost=true; if(typeof relQuietOff==='function')relQuietOff(); if(RUN.morn){RUN.morn.why=why; RUN.morn.code=code;}
   /* said and not redrawn: the switch still says what the person chose, and a
      redraw mid line would move the list under their eyes */
   status(relStudioLostSay(why,code),'fail');
@@ -1177,7 +1179,7 @@ function relBuzzOn(){
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.buzz)&&typeof buzzCan==='function'&&buzzCan();}
 function relHush(){
  clearTimeout(RUN.timer); RUN.tok++;
- if(typeof speakStop==='function')speakStop();}
+ if(typeof speakStop==='function'&&!(typeof REL_QUIET_KEEP!=='undefined'&&REL_QUIET_KEEP))speakStop();}
 /* Audiobook must never silently count lines that were not narrated. Pausing
    holds the current Release step; Play retries it from its beginning. */
 function relListenPause(reason){
@@ -2193,6 +2195,10 @@ function relLvHeard(text,conf){
  /* the hub's question, "Start?", is answered here when Voice is on (ui/hub.js) */
  if(typeof hubRelHeard==='function'&&hubRelHeard(text,conf))return;
  var c=REL_LV.cur, p=REL_LV.prev;
+ /* "stop" between lines ends a quiet release, which has no Play to come back by. A line holding the word
+    is the narrator's echo */
+ if(typeof REL_QUIET!=='undefined'&&REL_QUIET&&REL_QUIET_STOP.test(relNavNorm(text))&&!(typeof conf==='number'&&conf<RELHIT_VOICE_FLOOR)
+    &&!/\bstop\b/i.test((c&&c.text)||'')){relQuietStop(); return;}
  var h=relLineHear(text,conf,[c&&c.text,p&&p.text]);
  /* NOT A MARK, MAYBE A DIRECTION. heavy, hit, pause and stop are the engine's
     (relLineHear). Begin, next, back, repeat, resume, skip, done and end session
@@ -2913,7 +2919,7 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();
+function relClose(){if(typeof relQuietOff==='function')relQuietOff();relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();
  /* the yes and no under a question about this release go with it: closed, they answered nothing */
  if(typeof hubCardPaint==='function')hubCardPaint();
  if(typeof hubRestDone==='function')hubRestDone();
@@ -3012,7 +3018,8 @@ function relTone(){
   if(RUN.phase==='welcome'){var w=relWelcome();
    for(i=RUN.line;i<w.length;i++)fade+=relSec({kind:'welcome',text:w[i]});}
   for(i=(RUN.phase==='opening'?RUN.line:0);i<relOpenAll().length;i++)fade+=relSec(relOpenStep(i));}
- bedFollow(hz, at.ch[2]==='truth'?BED_ALPHA:BED_THETA, fade, RUN.speed*REL_GLIDE);
+ /* the beat moves with the run (ui/relquiet.js). A morning keeps its two */
+ bedFollow(hz, RUN.morn?(at.ch[2]==='truth'?BED_ALPHA:BED_THETA):relToneBeat(), fade, RUN.speed*REL_GLIDE);
  bedVolume(relAudioVolume('toneVolume'));}
 /* THE SWITCH, and it is the account page's own switch, so one control has one
    look wherever it appears. It was on the welcome, the opening and the run as
@@ -5097,7 +5104,7 @@ function relReviewedSound(voiced,onHalt){
    hold(est+9000,listen?function(){
     halt('Audiobook paused because narration did not finish. Press Play to retry this line.');return false;
    }:function(){
-    speakStop();RUN.studioLost=true;status(relStudioLostSay(0),'fail');return true;});
+    speakStop();RUN.studioLost=true;relQuietOff();status(relStudioLostSay(0),'fail');return true;});
    if(listen&&typeof studioWarm==='function'){
     var soon=relSoon(step);
     if(soon)studioWarm(soon.text,'list');}
@@ -5107,7 +5114,7 @@ function relReviewedSound(voiced,onHalt){
    if(typeof speakStop==='function')speakStop();
    if(typeof bedStop==='function')bedStop();
    if(state==='complete')relMark('close'); else if(state==='stopped')relMark('halt');},
-  halted:function(why){if(typeof onHalt==='function')onHalt(why);}});}
+  halted:function(why){if(typeof relQuietOff==='function')relQuietOff(); if(typeof onHalt==='function')onHalt(why);}});}
 /* onEnd, optional, is the settlement the session ends into (qrGo, ui/
    quickrelease.js). It is called once with how the walk ended and answers a
    promise of the sentence the card then says in place of "Saving.". With
@@ -5270,7 +5277,9 @@ function relReviewedEnded(v){
    /* a run CQ started is told to CQ, after the save (ui/hub.js) */
    if(typeof hubRunEnd==='function')hubRunEnd({id:rid,ph:ph,reach:(st&&st.acknowledged)||0,rest:!!rest});
    /* the rest is switched off: straight to what it did */
-   if(!rest&&ph!=='revoked')relQuickResults(v);},
+   if(!rest&&ph!=='revoked')relQuickResults(v);
+   /* nothing saved and no rest: a quiet card has no Done anybody can see */
+   if(!rest&&typeof REL_QUIET!=='undefined'&&REL_QUIET&&RUN.open)relQuietClose();},
    function(){var box=sc&&sc.querySelector('.rel-qrend'); if(box)box.textContent=lead+' The save could not be confirmed.';});}
  /* THE REST, 13 December: a walk that reached a line rests as the ordinary
     run does. Said only on a finish, and only the product's own sentence. */
@@ -5295,7 +5304,10 @@ function relReviewedEnded(v){
    nothing was saved. */
 function relQuickResults(v){
  if(REL_REVIEWED_VIEW!==v||!RUN.open||RUN.id!==v.id||RUN.resFor!==v.id)return false;
- relReviewedRestStop(v); relReviewedUnview(); relTicker(false);
+ relReviewedRestStop(v);
+ /* a quiet release draws no results: it is saved, and the card goes */
+ if(typeof REL_QUIET!=='undefined'&&REL_QUIET){relQuietClose(); return true;}
+ relReviewedUnview(); relTicker(false);
  RUN.phase='done'; RUN.done=true; RUN.settleAt=0; RUN.settled=true; RUN.cool=COOLING.length;
  relRender(); return true;}
 function relReviewedRestTick(v){

@@ -7140,25 +7140,28 @@ try{const tp=await (await browser.newContext({viewport:{width:1600,height:1000}}
  await tp.evaluate(()=>clearInterval(RUN.timer));
  const want=await tp.evaluate(()=>RUN.queue.map(function(n){return {b:n.b,hz:releaseRegister(n,relRegisterMode()).hz,col:seatCol(n.b)};}));
  const b2=await bed(), s3=await sw();
- ok(b2.on&&b2.ctx==='running'&&b2.carrier===want[0].hz&&b2.beat===THETA,
+ /* CHANGED 28 December, the owner: the beat moves with the run and is no longer theta then alpha */
+ const beatNow=()=>tp.evaluate(()=>relToneBeat()), B2=await beatNow();
+ ok(B2===10,'the run opens at 10, '+B2);
+ ok(b2.on&&b2.ctx==='running'&&b2.carrier===want[0].hz&&b2.beat===B2,
   'Begin opens the channel inside the press and sounds the first seat, '+want[0].b+' at '
-  +want[0].hz+', under theta: '+JSON.stringify(b2));
+  +want[0].hz+', at the opening beat: '+JSON.stringify(b2));
  /* SETTINGS AT SETUP, 13 December (#345), his words: "once I've already had
     my settings set, when I go to run it, I don't want to see more settings."
     The switch, and the hertz it printed, are on the setup only. */
  ok(s3===null,'the ready screen carries no tone switch, it was set before Begin, '+JSON.stringify(s3));
- const b3=await lands(want[0].hz-THETA/2,want[0].hz+THETA/2);
- ok(Math.abs(b3.left-(want[0].hz-THETA/2))<0.05&&Math.abs(b3.right-(want[0].hz+THETA/2))<0.05,
+ const b3=await lands(want[0].hz-B2/2,want[0].hz+B2/2);
+ ok(Math.abs(b3.left-(want[0].hz-B2/2))<0.05&&Math.abs(b3.right-(want[0].hz+B2/2))<0.05,
   'the ears themselves sit either side of it, '+[b3.left,b3.right].map(r3).join(' and '));
  /* THE CROSS, AT THE SAME ADDRESS: the beat moves and the pitch does not */
  await tp.click('#relbegin'); await tp.waitForTimeout(100);
  await tp.evaluate(()=>{var b=document.getElementById('relskip'); if(b)b.click(); else if(RUN.phase==='opening'||RUN.phase==='run'){clearTimeout(RUN.timer);RUN.phase='run';RUN.idx=0;RUN.pass=0;relRender();}}); await tp.waitForTimeout(100);
  await tp.evaluate(()=>{ RUN.idx=RUN.plan.findIndex(function(k){var p=k.split(':');
   return +p[0]===RUN.queue[0].i&&/truth$/.test(p[1]);}); relRender(); });
- const b4=await lands(want[0].hz-ALPHA/2,want[0].hz+ALPHA/2);
- ok(b4.carrier===want[0].hz&&b4.beat===ALPHA
-  &&Math.abs(b4.left-(want[0].hz-ALPHA/2))<0.05&&Math.abs(b4.right-(want[0].hz+ALPHA/2))<0.05,
-  'at the switch to reframe the beat is alpha and the seat holds, '+JSON.stringify(b4));
+ const B4=await beatNow(), b4=await lands(want[0].hz-B4/2,want[0].hz+B4/2);
+ ok(b4.carrier===want[0].hz&&b4.beat===B4
+  &&Math.abs(b4.left-(want[0].hz-B4/2))<0.05&&Math.abs(b4.right-(want[0].hz+B4/2))<0.05,
+  'at the switch to reframe the beat is the run\'s own and the seat holds, '+JSON.stringify(b4));
  /* THE NEXT ADDRESS, and it is the 3rd Eye on purpose: the one seat a lookup
     by FLOWSEAT's printed name could not find */
  /* found by its name and not at place 1: the run is in the engine's own order
@@ -7166,9 +7169,9 @@ try{const tp=await (await browser.newContext({viewport:{width:1600,height:1000}}
  const eyeAt=want.findIndex(w=>w.b==='3rd Eye'), eyeW=want[eyeAt]||{};
  await tp.evaluate(at=>{ RUN.idx=RUN.plan.findIndex(function(k){
   return +k.split(':')[0]===RUN.queue[at].i;}); relRender(); },Math.max(0,eyeAt));
- const b5=await lands(eyeW.hz-THETA/2,eyeW.hz+THETA/2), s5=await sw();
- ok(eyeAt>0&&b5.carrier===eyeW.hz&&b5.beat===THETA
-  &&Math.abs(b5.left-(eyeW.hz-THETA/2))<0.05&&Math.abs(b5.right-(eyeW.hz+THETA/2))<0.05,
+ const B5=await beatNow(), b5=await lands(eyeW.hz-B5/2,eyeW.hz+B5/2), s5=await sw();
+ ok(eyeAt>0&&b5.carrier===eyeW.hz&&b5.beat===B5
+  &&Math.abs(b5.left-(eyeW.hz-B5/2))<0.05&&Math.abs(b5.right-(eyeW.hz+B5/2))<0.05,
   'the next address moves the tone to its own seat, '+eyeW.b+' at '+eyeW.hz+': '+JSON.stringify(b5));
  const runSw=await tp.evaluate(()=>['reltone','relvoice'].filter(i=>document.getElementById(i)));
  ok(s5===null&&runSw.length===0,'and nor does the run card, Binaural tone and Voice stay on the setup, '+JSON.stringify(runSw));
