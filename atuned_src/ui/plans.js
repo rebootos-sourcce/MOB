@@ -415,5 +415,6 @@ function planTiersCss(){
   ' '+B+'.pt-add{margin-right:4px}',
   ' '+B+'.pt-go{grid-column:1/-1}',
   ' '+B+'.pt-go .btn{max-width:none}',
-  ' '+B+'.pt-foot .ac-gf{flex-basis:100%;grid-template-columns:repeat(2,minmax(0,1fr))}}'].join('\n');
+  ' '+B+'.pt-foot .ac-gf{flex-basis:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}',
+  ' '+B+'.pt-k{justify-content:start;align-content:start;grid-template-columns:22px minmax(0,1fr)}}'].join('\n');
  document.head.appendChild(st);}
