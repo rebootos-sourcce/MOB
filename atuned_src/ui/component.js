@@ -1784,7 +1784,7 @@ function voicePaint(){
   if((e.getAttribute('data-voice')||'')===s)return;
   if(s)e.setAttribute('data-voice',s); else e.removeAttribute('data-voice');
   /* the failure mark keeps its meaning, over whatever is being said */
-  if(hover&&e.tagName==='BUTTON'){ if(e.classList.contains('mute'))e.title=unpackOf('voice could not play');
+  if(hover&&e.tagName==='BUTTON'){ if(e.classList.contains('mute'))e.title=stMuteTitle();
    else if(s)e.title=VOICE_SAY[s];
    else e.removeAttribute('title'); }});
  /* speaking is heard, so only thinking is said, and the microphone's own line

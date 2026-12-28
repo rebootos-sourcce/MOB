@@ -1385,7 +1385,7 @@ function stHeroPlaceSoon(){
  ST_HERO_RAF=requestAnimationFrame(function(){ ST_HERO_RAF=0; stHeroPlace(); });}
 function stTalkBtn(){
  return '<button type="button" class="st-rtalk'+(ST_LISTEN?' on':'')+(STV.mute?' mute':'')+'" id="strtalk" aria-pressed="'+(ST_LISTEN?'true':'false')
-  +'"'+(STV.mute?' title="'+esc(unpackOf('voice could not play'))+'"':'')+' aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ')+'">'
+  +'"'+(STV.mute?' title="'+esc(stMuteTitle())+'"':'')+' aria-label="'+(ST_LISTEN?'Talking. Tap to stop talking to SeaQ.':'Talk to SeaQ')+'">'
   +'<svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/>'
   +'<rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/>'
   +'<rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>'+earsMark(); }
@@ -8348,12 +8348,14 @@ function stReframeDraft(){
    everything else is .cq-bare in hubCss (ui/hub.js). */
 function cqBare(){return typeof S!=='undefined'&&S.tab===TABREAL(TAB.STORY)&&!STV.dash&&!STV.crisis;}
 /* a voice that could not be heard is a mark on Talk, never a sentence */
+function stMuteTitle(){
+ return voiceMonth(SRC_VOICE.fail,SRC_VOICE.code)?VOICE_MONTH_SAY:unpackOf('voice could not play');}
 function stMuteMark(on){
  /* with no microphone the mark stays, whatever her own voice manages: a greeting that played took it
     off again and left nothing to say why talking did nothing */
  on=!!on||!!STV.novoice; STV.mute=on; var b=typeof document!=='undefined'&&document.getElementById('strtalk'); if(!b)return;
  b.classList.toggle('mute',!!on);
- if(on)b.setAttribute('title',unpackOf('voice could not play')); else b.removeAttribute('title');}
+ if(on)b.setAttribute('title',stMuteTitle()); else b.removeAttribute('title');}
 function stQrLaunch(){
  /* ALWAYS THERE, 25 December, his words: "the buttons are there sometimes, and then sometimes they're
     not, and they should always be there." They were cut wherever the orb view was not up, and a microphone
@@ -10363,6 +10365,7 @@ function srcVoiceRouteTag(ticket,name){
    again. Each now names its cause, and only the ones a wait can cure say so. */
 function srcVoiceFailSay(r){
  var s=r&&r.status, head='SeaQ could not speak that line. ';
+ if(voiceMonth(s,r&&r.code))return head+VOICE_MONTH_SAY;
  if(s===429)return head+'The voice has reached today\'s limit.';
  if(s===413)return head+'It is longer than the voice takes at once.';
  if(r&&r.late)return head+'The voice server did not answer in time.';
@@ -10650,6 +10653,7 @@ function stSrcSpeak(line,o){
   /* the route's own status, kept for whoever has to know why: the Insight
      well's button reads 429 to draw itself at today's limit (ui/stksay.js) */
   SRC_VOICE.fail=r&&r.ok?0:((r&&r.status)||-1);
+  SRC_VOICE.code=(r&&!r.ok&&r.code)||'';
   if(!r||!r.ok){
    var muteFail=!!SRC_VOICE.muteFail; SRC_VOICE.muteFail=false;
    if(!muteFail)say(srcVoiceFailSay(r));

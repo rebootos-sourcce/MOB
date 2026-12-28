@@ -1418,6 +1418,11 @@ function authVoiceText(text){
    talk path passes this; Release and every other caller still pass none and
    keep the general wait, because a long reading takes longer than a reply. */
 var AUTH_VOICE_TALK_MS=9000;
+/* A PLAN'S MONTH OF TALKING IS NOT A DAY'S CAP. The voice answers both with a
+   429, and only the body's code talk_month says the month is used up, so only
+   that code is worded as a month. Every other 429 keeps the day's words. */
+var VOICE_MONTH_SAY='This month\'s talking time is used up. Typing still works.';
+function voiceMonth(status,code){return status===429&&code==='talk_month';}
 function authVoice(text,style,voice,signal,wait){
  text=authVoiceText(text);
  // The UI offers four allowlisted OpenAI voices. Send only the name, not a model or key.
@@ -1427,7 +1432,8 @@ function authVoice(text,style,voice,signal,wait){
  if(!s)b.device=authVoiceDevice();
  return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,wait,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
-  return {ok:false, status:r.ok?502:r.status, late:!!r.late};});}
+  return {ok:false, status:r.ok?502:r.status, late:!!r.late,
+   code:r.body&&typeof r.body.code==='string'?r.body.code:''};});}
 /* RAW PCM, PLAYED AS IT ARRIVES, 22 December. The mp3 stream is appended to a
    MediaSource behind the line's one <audio> element; PCM has no MediaSource
    type, so the same element is fed from Web Audio instead: each chunk of 24 kHz
@@ -1600,6 +1606,9 @@ function authVoiceStream(text,style,voice,signal){
    signal:ctl.signal,cache:'no-store',credentials:'omit'});
  }).then(function(r){
   var type=r.headers.get('content-type')||'',pcm=/^audio\/pcm(?:;|$)/i.test(type);
+  /* a 429's code is read before close(), which aborts the body with it */
+  if(!closed&&r.status===429)return r.json().catch(function(){return null;}).then(function(j){
+   close();return {ok:false,status:429,code:j&&typeof j.code==='string'?j.code:'',cancelled:!!(signal&&signal.aborted)};});
   if(closed||!r.ok||!r.body||!(pcm||/^audio\/mpeg(?:;|$)/i.test(type))){
    close();return {ok:false,status:r.ok?502:r.status,cancelled:!!(signal&&signal.aborted)};
   }

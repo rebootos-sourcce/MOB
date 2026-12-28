@@ -137,7 +137,8 @@ function sumTalkBtn(r){
   unread:['Talk to SeaQ','Nothing read yet. Record a story, then press this again.'],
   show:['Talk to SeaQ','A worked example shows every reading and runs nothing.'],
   off:['Talk to SeaQ',srcVoiceWhyNot()||'SeaQ cannot speak in this build.'],
-  limit:['Talk to SeaQ','The voice has reached today\'s limit.']}[st];
+  limit:['Talk to SeaQ',voiceMonth(SRC_VOICE.fail,SRC_VOICE.code)?VOICE_MONTH_SAY
+   :'The voice has reached today\'s limit.']}[st];
  var grey=st==='unread'||st==='show'||st==='off'||st==='limit';
  /* pressed only once the voice is really playing, or the microphone really
     open: a control never claims the voice started before it has */
