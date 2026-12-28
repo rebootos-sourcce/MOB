@@ -2,7 +2,6 @@
   "updated": "2026-12-27",
   "alpha": "2027-01-04",
   "you": [
-    {"n": "Switch payments to live", "why": "Payments still run in test mode. The steps are written out for you", "p0": true},
     {"n": "Pay 50 cents once with a real card", "why": "After the switch. It proves a tester can pay", "p0": true},
     {"n": "Do the account safety steps", "why": "Only your own logins can do it", "p0": true},
     {"n": "Two settings on github.com for code privacy", "why": "The steps are sent to you in chat", "p0": true},
