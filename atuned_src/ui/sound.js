@@ -622,6 +622,10 @@ SFX.push({k:'secret', at:'a hidden panel on the Story page opening by itself', m
  SFX.push({k:'ungreen', at:'a badge for something done, unlocking in the hidden panel', max:2900, long:true, panel:true, ceil:0.12, gap:1500, buzz:[10,990,14,70,14,70,24],
   parts:lead.concat([bell(783.99,1020,800,0.050),bell(1174.66,1105,900,0.052),bell(1567.98,1190,1700,0.050),bell(392,1190,1400,0.025)],dust)});
 })();
+/* PICK, 28 December, the owner: "subtle touches that keeps people like fascinated". SeaQ picked something up
+   and it is in the bank: one soft note, and cqPickCue below gives it the glow. Play it through cqPickCue. */
+SFX.push({k:'pick', at:'something SeaQ picked up in talk, saved to the bank', max:600, ceil:0.08, gap:4000, earn:true,
+ parts:[{w:'sine',f:659.25,at:0,a:40,r:520,pk:0.056,lp:2400}]});
 var SFX_BY={}; SFX.forEach(function(x){SFX_BY[x.k]=x;});
 /* the declared length of a row, the latest any part of it ends */
 function sfxLen(x){
@@ -1072,6 +1076,32 @@ function sfxYes(act,item,room){
  var k=sfx(a.row,room,null,r);
  if(k){ SFX_YES_STATE=null; if(!(typeof devSet==='function'&&devSet('yes',r.state).ok))SFX_YES_STATE=r.state; }
  return k;}
+/* ONE CUE A TURN, however many things went in, and only after the save landed. told is the words saved. Nothing
+   at all on safety, or on a loss or a hurt, here or just before (affHard, ui/affirm.js). The tone obeys the sound
+   switch through sfx; the glow obeys rbStill. It does not wait out listening or speaking, because SeaQ's talk is
+   where it happens, and sndOut ducks it under the voice. No words. */
+var CQ_PICK_TURN=null, CQ_PICK_AT=0, CQ_PICK_GLOW_MS=1500;
+function cqPickCue(told){
+ var u=SRC_CHAT.filter(function(r){return r.w==='me';}).pop()||null;
+ if(u&&u===CQ_PICK_TURN||Date.now()-CQ_PICK_AT<SFX_BY.pick.gap)return false;
+ if(affHard()||(told||[]).some(function(t){return !!t&&(srcSafe(t)||cqgSore(t));})
+  ||SRC_CHAT.some(function(r){return r.w==='me'&&(srcSafe(r.t)||cqgLoss(r.t));}))return false;
+ CQ_PICK_TURN=u; CQ_PICK_AT=Date.now();
+ cqPickGlow();
+ sfx('pick');
+ return true;}
+/* a soft ring of light over SeaQ's circle, gone in a second and a half. It hangs on the body, so the redraw
+   that follows a save does not take it away. */
+function cqPickGlow(){
+ if(rbStill())return false;
+ var f=document.getElementById('srcface'), r=f&&!f.hidden&&f.getClientRects().length?f.getBoundingClientRect():null;
+ if(!r||!r.height)return false;
+ var g=document.createElement('i'), d=Math.round(Math.min(r.width,r.height)*0.8);
+ g.className='cqp-glow'; g.setAttribute('aria-hidden','true');
+ g.style.left=Math.round(r.left+(r.width-d)/2)+'px'; g.style.top=Math.round(r.top+(r.height-d)/2)+'px';
+ g.style.width=g.style.height=d+'px';
+ document.body.appendChild(g); setTimeout(function(){g.remove();},CQ_PICK_GLOW_MS);
+ return true;}
 /* PLAY ONE. The only entry point a hook uses. Returns the name of the sound
    it played, which is mark when the press earned one, or false.
    An unknown name is said once in the console and never throws, so a typo at

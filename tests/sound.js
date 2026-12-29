@@ -156,7 +156,9 @@ async function soundGate(browser,FILE,ok,booted){
    by name. Any other new row still meets the bound. */
 /* 27 December, the owner's "Let's do it": thread, think, weigh and home are the
    long harmonic sounds, counted out by name as the chime is */
-var FIT=T.n-T.rows.filter(function(r){return r.k==='secret'||/^(?:un(?:gold|green)|thread|think|weigh|home)$/.test(r.k);}).length;
+/* 28 December: pick, SeaQ's one note when something from talk lands in the bank, asked for by him ("Let's do it
+   sooner"). It answers no press, so it is counted out by name the same way; it is still measured below. */
+var FIT=T.n-T.rows.filter(function(r){return r.k==='secret'||/^(?:un(?:gold|green)|thread|think|weigh|home|pick)$/.test(r.k);}).length;
 ok(FIT>=2&&FIT<=10,'between two and ten fittings, the size of a family a person can learn, got '+FIT);
  console.log('  name     peak    dBFS   rms dBFS  length  cap   <150Hz  >4kHz  centroid');
  T.rows.forEach(r=>{

@@ -35560,6 +35560,7 @@ Now turn the camera on the observer. You can't. You can't perceive the perceiver
 Through a spiritual lens, your awareness is all that you are. It comes before sensory input, emotion, feeling. The purpose is to remind the awareness that this is what we are. By removing the patterns that no longer serve us, we return to pure awareness. The observer, having a human experience.
 (He said "Okay, come to" to the voice assistant, not to the listener. It is NOT part of the script.)
 
-## Beta: a subtle sound language for SeaQ (owner, typed, 28 December)
-"I don't know if this would be obnoxious, but creating a subtle Pavlovian language, like audio language, for CQ. When it hears something, identifies something, that gets added to the bank. Like there's this like subtle something, maybe visual, maybe audio. You can save it for beta."
-A small cue, seen and or heard, when SeaQ picks something up and it is added to the bank. Not for the alpha.
+## Alpha: a subtle sound language for SeaQ (owner, typed, 28 December; moved from beta the same day)
+"I don't know if this would be obnoxious, but creating a subtle Pavlovian language, like audio language, for CQ. When it hears something, identifies something, that gets added to the bank. Like there's this like subtle something, maybe visual, maybe audio."
+Then: "Let's do it sooner. I think this is part of like the subtle touches that keeps people like fascinated with what we're doing."
+Built (cqPickCue, atuned_src/ui/sound.js; tests/cqpick.js): one soft note and a small glow when a story kept on a yes to SeaQ puts imprints in the bank, or a let-go pair lands in the bank. Once a turn, never on a loss, a hurt or safety, no text.

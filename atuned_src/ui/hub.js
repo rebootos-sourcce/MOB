@@ -699,7 +699,7 @@ function hubStoryEnd(){
    entry and not a second one (again, stCommit). */
 function hubStoryKeep(){
  if(showOnly())return hubExample();
- var r=stCommit(); HUB.did=!!(r&&r.ok&&r.saved);
+ var r=stCommit('seaq'); HUB.did=!!(r&&r.ok&&r.saved);
  return HUB.did?'Saved.':r&&r.ok?'That didn\'t save. Your words are still here.':'That didn\'t save. Nothing changed.';}
 /* THE SAME QUESTION IN ORDINARY TALK (T4). The words of the ask are not a
    story: the journal's own box holds nothing else when they are typed there. */
