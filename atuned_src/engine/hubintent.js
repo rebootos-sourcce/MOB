@@ -280,6 +280,29 @@ var HUB_DIAL=[
  new RegExp('^(?:how is|how are|what is|what about|tell me|tell me about|read me|what does|check) my (?:current )?('+HUB_DIALS+')(?: (?:score|reading|number))?(?: (?:say|saying|doing|looking|at|today|now|right now|so far|please))*$'),
  /^how am i (balanc)ed(?: (?:today|now|right now))?$/];
 function hubAskDial(t){var m=hubFirst(HUB_DIAL,t); return m&&{arg:m[1]==='balanc'?'balance':m[1]};}
+/* HOW DO I LIFT A DIAL, 29 December, the owner's test question: "What would help me improve my radiance?"
+   It went to the reply model, which is sent no dial. Whole and with my in it, so a story stays a story. */
+var HUB_UPW='(radiance|vitality|awareness|will|energy|flow|balance|stress|cq|dq)(?: score| level| reading| number)?';
+var HUB_UPV='(?:improve|raise|lift|increase|boost|grow|lower|reduce|ease|help|work on|build)';
+var HUB_UP=[
+ new RegExp('^what (?:would|will|could|can|might) help (?:me )?(?:to )?'+HUB_UPV+' my '+HUB_UPW+'$'),
+ new RegExp('^how (?:do|can|could|would|should) i '+HUB_UPV+' my '+HUB_UPW+'$'),
+ new RegExp('^(?:what can i do|what should i do|what do i do) (?:about|for|to '+HUB_UPV+') my '+HUB_UPW+'$'),
+ new RegExp('^why (?:is|are) my '+HUB_UPW+' (?:so )?(?:low|high|down|up|impaired|moderately impaired|heavily impaired|blocked|stuck)$'),
+ /^why am i (?:so )?(stress)ed(?: out)?$/,
+ /^(?:how is|what is) my (stress)(?: level| score| reading)?(?: today| now| right now)?$/,
+ /^how (stress)ed am i(?: today| now| right now)?$/];
+function hubAskUp(t){var m=hubFirst(HUB_UP,t); return m&&{arg:m[1]};}
+/* words the app shows that the word list has no line for */
+var HUB_SAYW={
+ stress:'Stress is your body gearing up to meet something. In this app, what it leaves behind is the charge you carry.',
+ flowing:'Flowing means a place is open: little or nothing held, and the flow moves through.',
+ sleepscape:'A sleepscape is a sleep journey you play to wind down. Say play a sleepscape to start one.'};
+function hubSayWord(w){
+ if(HUB_SAYW[w])return HUB_SAYW[w];
+ /* the words without a range: two tables draw the lines in two places */
+ var n=NERVE5.filter(function(x){return x.k!=='open'&&x.nm===w;})[0];
+ return n?n.nm.charAt(0).toUpperCase()+n.nm.slice(1)+' means '+n.say+'.':'';}
 /* A SEAT'S TONE, "what is the harmonic register of my heart chakra", and play it */
 var HUB_SEATW='(root|sacral|solar plexus|solar|heart|throat|third eye|brow|crown)';
 var HUB_SEATK={root:'root',sacral:'sacral','solar plexus':'solar',solar:'solar',heart:'heart',throat:'throat','third eye':'eye',brow:'eye',crown:'crown'};
@@ -306,7 +329,7 @@ function hubTerm(w){
  w=String(w||'').replace(/^(?:a|an|the|my) /,'').trim(); if(!w)return null;
  var g=function(x){return GLOSS.filter(function(e){return e.t.toLowerCase()===x;})[0];};
  var u=unpackAll(), e=u['rail:'+w]?null:g(w);
- var d=u['rail:'+w]||(e&&e.d)||u['char:'+w]||u[w];
+ var d=hubSayWord(w)||u['rail:'+w]||(e&&e.d)||u['char:'+w]||u[w];
  return d?{w:w,d:d}:null;}
 function hubAskWord2(t){var m=hubFirst(HUB_WORDQ,t); return m&&hubTerm(m[1])?{arg:m[1]}:null;}
 /* THE WEEK'S CHALLENGES, 28 December: "If I asked her to remind me of my
@@ -380,6 +403,7 @@ cqPlug({id:'record',asks:[
  {name:'today',kind:'read',words:HUB_TODAY},
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
 cqPlug({id:'record',asks:[
+ {name:'dialup',kind:'read',words:hubAskUp},
  {name:'dial',kind:'read',words:hubAskDial},
  /* reached only by the yes to "would you like to talk about it" */
  {name:'dialmean',kind:'read',words:function(){return null;}},

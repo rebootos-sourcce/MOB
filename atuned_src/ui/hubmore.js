@@ -137,10 +137,34 @@ var HUB_DIAL_MEAN={balance:'Masculine is energy sent outward, into doing and the
 function hubDialMean(k){
  var m=HUB_DIAL_MEAN[k]||unpackOf(k,'rail'); 
  return {say:(m||'It is one of the readings on your panel.')+' Where do you notice that in your week?',kind:'define'};}
+/* WHY A DIAL IS WHERE IT IS AND WHAT LIFTS IT: their own figures, how the dial is made, and one thing the
+   app does. At most one question, and a release is offered only when a yes could run one. */
+var HUB_UPWHY={vitality:'Apathy and the charge you carry take it down.',awareness:'The charge you carry narrows it.',
+ will:'It is how much of your integrity gets through the charge you carry.',flow:'Each place that holds charge passes less up to the next.'};
+function hubDialUp(k){
+ var r=computeSeen(); if(!r||r.unread)return {say:HUB_UNREAD,facts:null};
+ if(k==='cq'){var c=hubCq(); if(!c.facts)return c;
+  var low=cqCard('record').read.laws().facts, l=low&&low.lowest[0];
+  return {say:c.say+(l?' Your lowest law is '+l+'. What is one thing you could do about '+l+' this week?':''),facts:c.facts};}
+ var say=k==='stress'?'The app reads stress as the charge you carry, your DQ. Yours is '+hubPct('dq',r.DQ)+'.'
+  :k==='dq'?'Your DQ is '+hubPct('dq',r.DQ)+'. That is the charge you carry.':hubDialSay(k);
+ if(!say)return {say:'Your '+k+' is not read yet. There is not enough entered to name it.',facts:null};
+ if(k==='balance'){hubOfferTalk('dial-mean','dialmean',k);
+  return {say:say+' Neither side is better, so there is no higher number to chase. Would you like to talk about what it means?',facts:null};}
+ if(k==='radiance'||k==='energy'){
+  var low3=[['vitality',r.X],['awareness',r.Y],['will',r.Z]].sort(function(a,b){return a[1]-b[1];})[0];
+  say+=' It is vitality, awareness and will together, and your '+low3[0]+' is the lowest at '+Math.round(100*low3[1])+' percent.';}
+ else if(HUB_UPWHY[k])say+=' '+HUB_UPWHY[k];
+ say+=k==='dq'||k==='stress'?' Releasing that charge brings it down.'
+  :k==='will'?' Releasing charge and keeping your laws both lift it.':' Releasing charge is what lifts it.';
+ var b=CURP&&!showOnly()&&QUICK_RELEASE_ENABLED&&meterBudget(CURP);
+ if(b&&b.allow&&b.left>0){hubOfferTalk('quick-release','qr',''); say+=' Do you want a quick release?';}
+ return {say:say,facts:null};}
 /* WHAT A WORD MEANS, then their own reading of it when it is a dial */
 function hubMean(w){
  var t=hubTerm(w); if(!t)return '';
  var own=new RegExp('^(?:'+HUB_DIALS+')$').test(t.w)?hubDialSay(t.w):'';
+ if(t.w==='stress'){var r=computeSeen(); if(r&&!r.unread)own='Yours reads '+hubPct('dq',r.DQ)+'.';}
  if(!own&&(t.w==='cq'||t.w==='coherence')){var c=hubCq(); own=c.facts?c.say:'';}
  return {say:t.d+(own?' '+own:''),kind:'define'};}
 /* A SEAT'S TONE. A sound reference the app ties to a seat, never a reading of
@@ -167,7 +191,7 @@ function hubTonePlay(k){
   medClaim(); HUB.toned=hz; tone({f0:hz,ms:5000,a:600,hold:3200,peak:.12,lp:2400});};
  setTimeout(go,900);
  return 'Here it is.';}
-cqPlug({id:'record',read:{dial:hubDial,dialmean:hubDialMean,seattone:hubSeatTone,toneplay:function(k){return {say:hubTonePlay(k),kind:'define'};}}});
+cqPlug({id:'record',read:{dialup:hubDialUp,dial:hubDial,dialmean:hubDialMean,seattone:hubSeatTone,toneplay:function(k){return {say:hubTonePlay(k),kind:'define'};}}});
 cqPlug({id:'explain',read:{word:hubMean}});
 /* the challenges on their week, by name, off the rows the Ritual page keeps */
 function hubWeekChal(){

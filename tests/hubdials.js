@@ -114,10 +114,31 @@ const is = (t, intent, arg) => { const r = E.hubIntent('hey SeaQ, ' + t, {}); ok
   a = await say('what are my rituals for this morning'); a = await say('yes'); ok(a.line === 'Starting.', 'a yes starts it: ' + a.line);
   await p.evaluate(() => { ritsayEnd(); HUB.armed = null; ritsayItems = window.RI; ritsayCant = window.RC; showOnly = window.SO; });
 
+  g('how a dial is lifted, the owner\'s question, 29 December');
+  await p.evaluate(() => { loadP(2); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'mine'; o.name = 'Ana'; PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0; setTab(TAB.STORY); render(); });
+  const mine = await rec();
+  a = await say('What would help me improve my radiance?'); const rad = await p.evaluate(() => Math.round(100 * computeSeen().radiance));
+  ok(a.took && a.line.indexOf('around ' + rad + ' percent') > 0 && /is the lowest at \d+ percent/.test(a.line) && /Do you want a quick release\?$/.test(a.line), a.line);
+  ok((a.line.match(/\?/g) || []).length === 1, 'one question');
+  a = await say('no'); ok(await p.evaluate(() => !(RUN && RUN.open)), 'a no opens nothing: ' + a.line);
+  for (const t of ['why is my radiance low', 'how can I raise my awareness', 'how do I improve my will', 'why is my flow impaired', 'how do I raise my vitality', 'why is my energy low', 'why am I so stressed', 'what can I do about my stress', 'why is my dq high']) {
+    a = await say(t); ok(a.took && /\d percent/.test(a.line) && /Releasing .*(lifts?|brings)/.test(a.line) && /quick release\?$/.test(a.line), t + ': ' + a.line); await say('no'); }
+  a = await say('how do I improve my cq'); ok(/^Your CQ is \d+ percent\..*Your lowest law is \w+/.test(a.line) && (a.line.match(/\?/g) || []).length === 1, a.line);
+  a = await say('how do I improve my balance'); ok(/Neither side is better/.test(a.line), a.line); await say('no');
+  a = await say('what is stress'); ok(/charge you carry\. Yours reads \d+ percent\.$/.test(a.line), a.line);
+  for (const w of ['blocked', 'moderately impaired', 'heavily impaired', 'flowing', 'sleepscape']) { a = await say('what does ' + w + ' mean'); ok(a.took && a.line.toLowerCase().indexOf(w) >= 0 && !/\d/.test(a.line), w + ': ' + a.line); }
+  ['why is he so stressed', 'how do i help my son with his stress', 'why am i so stressed when my boss calls me into the room'].forEach(t => ok(E.hubIntent(t, {}) === null, 'stays a story: "' + t + '"'));
+  ok(await rec() === mine, 'asking writes nothing');
+  await say('how do I improve my radiance'); a = await say('yes');
+  ok(a.took && await p.evaluate(() => (RUN && RUN.open) || !!HUB.armed || (HUB.set && HUB.set.k === 'rel')), 'a yes goes to the quick release: ' + a.line);
+  await p.evaluate(() => { if (RUN && RUN.open) relClose(); HUB.armed = null; HUB.set = null; });
+
   g('nothing written, nothing read says so');
+  await p.evaluate(() => { loadP(2); setTab(TAB.STORY); render(); });
   ok(await rec() === was, 'the record is as it was');
   await p.evaluate(() => { loadP(0); setTab(TAB.STORY); render(); });
   for (const k of ['balance', 'radiance', 'compass']) { a = await say('how is my ' + k); ok(/Nothing is read yet/.test(a.line) && !/\d/.test(a.line), k + ' blank: ' + a.line); }
+  a = await say('what would help me improve my radiance'); ok(/Nothing is read yet/.test(a.line), 'blank: ' + a.line);
   ok(!errs.length, 'no page error ' + JSON.stringify(errs));
   await browser.close();
   console.log('\n' + (n - fails.length) + ' passed, ' + fails.length + ' failed');
