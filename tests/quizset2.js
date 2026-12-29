@@ -38,8 +38,17 @@ console.log('\n--- the table ---');
   ok(names('A')===E.ARCH.map(a=>a.nm).sort().join()&&names('S')===E.SAB_PI.slice().sort().join(),'the twelve archetypes and the ten saboteurs by the names the app holds');
   const md=QZ2_ITEMS.map(i=>i.lines[i.lens][0]); ok(new Set(md).size===md.length,'no line twice'); }
 
+console.log('\n--- the order and her words ---');
+{ const W=JSON.parse(fs.readFileSync(path.resolve(__dirname,'..','funnel/voice/lines.json'),'utf8')), asked=E.qzAsked(2), key=c=>'q_'+c.it.id+'_'+c.lens;
+  ok(E.QZ2_ORDER.length===QZ2_ITEMS.length&&asked.map(c=>c.it.id).join()===E.QZ2_ORDER.join(),'asked in the list\'s order, every question once');
+  ok(asked.map(c=>c.it.kind).join('').replace(/(.)\1*/g,'$1')==='LASE','laws, archetypes, saboteurs, childhood, each kept together');
+  const wrong=asked.filter(c=>W[key(c)]!==c.it.lines[c.lens][0]||!fs.existsSync(path.resolve(__dirname,'..','funnel/voice',key(c)+'.mp3'))).map(key);
+  ok(!wrong.length,'every question has its clip, and the clip says the words on the screen: '+wrong.join());
+  const hers=Object.keys(E.QZ2_FIXED).filter(k=>W['2_'+k]!==E.QZ2_FIXED[k]||!fs.existsSync(path.resolve(__dirname,'..','funnel/voice','2_'+k+'.mp3')));
+  ok(!hers.length,'and so do the four lines of hers that changed: '+hers.join()); }
+
 console.log('\n--- direction, all 21 ---');
-const TEN={Generosity:'give it','Courage':'break it up',Justice:'tell him',Equanimity:'let it roll off',Transparency:'say why',Patience:'go slow',Truth:'tell her',Temperance:'cash out','Non-Harm':'hold it back',Presence:'stay with the kid',Responsibility:'own it',Unity:'drive him',Detachment:'leave them alone',Duty:'stay with him',Humility:'try the new way',Forgiveness:'let it go',Accountability:'leave your name',Compassion:'ask what\'s wrong','Aesthetic Beauty':'paint it again',Nature:'let it change',Awareness:'catch yourself'};
+const TEN={Generosity:'give it','Courage':'break it up',Justice:'tell him',Equanimity:'let it roll off',Transparency:'say why',Patience:'go slow',Truth:'tell her',Temperance:'go home','Non-Harm':'hold it back',Presence:'stay with the kid',Responsibility:'own it',Unity:'call',Detachment:'leave them alone',Duty:'go',Humility:'ask what you missed',Forgiveness:'let it go',Accountability:'tell them',Compassion:'ask what\'s wrong','Aesthetic Beauty':'stop and write more',Nature:'let it change',Awareness:'catch yourself'};
 laws.forEach(it=>{ const q=it.lines[it.lens][0], hi=E.qzLaws(run(2,x=>x.id===it.id?10:null))[it.nm], lo=E.qzLaws(run(2,x=>x.id===it.id?0:null))[it.nm];
   ok(it.rev===0&&hi===10&&lo===0&&q.endsWith('Ten, you always '+TEN[it.nm]+'.')&&E.qz2Ends('L',q)[1].toLowerCase()===TEN[it.nm].toLowerCase(),it.nm+': zero breaks, ten keeps'); });
 ok(E.qzCQ(run(2,it=>it.kind==='L'?10:0))===100&&E.qzCQ(run(2,it=>it.kind==='L'?0:10))===0,'CQ is the 21 laws alone, ten high');
@@ -88,7 +97,7 @@ const DIST=path.resolve(__dirname,'..','funnel/dist'), BUILT=path.join(DIST,'atu
  fs.writeFileSync(ON,html.replace(off,'const QZ_NEW_SET = true;'));
  const browser=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()});
  const open=async(w,h,file,store)=>{ const ctx=await browser.newContext({viewport:{width:w,height:h}});
-  await ctx.addInitScript(()=>{window.__src=[]; window.Audio=function(){Object.defineProperty(this,'src',{set:v=>{window.__src.push(v);}}); this.pause=()=>{};this.play=()=>Promise.resolve().then(()=>{this.onended&&this.onended();});}; window.SpeechRecognition=window.webkitSpeechRecognition=undefined;});
+  await ctx.addInitScript(()=>{window.__src=[]; window.__Audio=window.Audio; window.Audio=function(){Object.defineProperty(this,'src',{set:v=>{window.__src.push(v);}}); this.pause=()=>{};this.play=()=>Promise.resolve().then(()=>{this.onended&&this.onended();});}; window.SpeechRecognition=window.webkitSpeechRecognition=undefined;});
   if(store)await ctx.addInitScript(s=>{if(!sessionStorage.getItem('pre')){sessionStorage.setItem('pre','1');localStorage.setItem('atuned_quiz_session_v3',s);}},store);
   const p=await ctx.newPage(); p.errs=[]; p.on('pageerror',e=>p.errs.push(String(e))); p.ctx=ctx; await p.goto('file://'+file,{waitUntil:'load'}); await p.waitForFunction(()=>!!window.SrcFace,null,{timeout:20000}).catch(()=>{}); return p; };
  const ready=p=>p.waitForFunction(()=>{const q=window.QZ3.state; return q.on==='show'?'show':q.on==='end'?'end':q.on==='ask'&&!q.beating&&!q.showing?'ask':false;},null,{timeout:20000}).then(h=>h.jsonValue());
@@ -130,6 +139,9 @@ const DIST=path.resolve(__dirname,'..','funnel/dist'), BUILT=path.join(DIST,'atu
   const src=await p.evaluate(()=>window.__src), want=asked.map(c=>'voice/q_'+c.it.id+'_'+c.lens+'.mp3').concat(Object.keys(E.QZ2_FIXED).map(k=>'voice/2_'+k+'.mp3'));
   const miss=want.filter(x=>src.indexOf(x)<0), oldClip=Object.keys(E.QZ2_FIXED).map(k=>'voice/'+k+'.mp3').filter(x=>src.indexOf(x)>=0);
   ok(!miss.length&&!oldClip.length,'she asks for the new set\'s own clips, '+want.length+' of them, and no old clip of a reworded line: '+JSON.stringify([miss.slice(0,4),oldClip]));
+  /* every clip she asked for, loaded for real by this browser */
+  const dead=await p.evaluate(list=>Promise.all(list.map(u=>new Promise(res=>{const a=new window.__Audio(); const t=setTimeout(()=>res(u),8000); a.onloadedmetadata=()=>{clearTimeout(t); res(a.duration>0.5?null:u);}; a.onerror=()=>{clearTimeout(t); res(u);}; a.preload='auto'; a.src=u;}))).then(r=>r.filter(Boolean)),want);
+  ok(want.length===56&&!dead.length,'all '+want.length+' clips load and have sound in them: '+dead.slice(0,4));
   const end=await p.evaluate(()=>({st:window.QZ3.state,line:document.getElementById('qz3-endline').textContent,scroll:document.scrollingElement.scrollHeight-innerHeight}));
   const fresh=end.st.reads.filter(r=>r.set===2);
   ok(fresh.length===asked.length&&end.st.reads.length===asked.length+3&&end.st.reads.slice(0,3).every(r=>!r.set&&!r.sup&&r.v===7),'no mixed run: '+asked.length+' marked new, the three old ones untouched');

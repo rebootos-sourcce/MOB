@@ -1,6 +1,6 @@
 {
   "about": [
-    "29 December: quizcq 19 to 27 and quizset2 69 new, the second question set behind its switch (QZ_NEW_SET, off). Read off green local runs.",
+    "29 December: quizcq 19 to 27 and quizset2 75 new, the second question set behind its switch (QZ_NEW_SET, off). Read off green local runs.",
     "Raised 28 December: hubwants 31 to 38, phonenav 370 to 378 and functional 3280 to 3596, read off green local runs.",
     "New 28 December: briefself 13, cqbank 8, cqbeat 54, cqdrift 134, cqnote 7 and cqthread 15, six gates that no job ran. Read off a green local run.",
     "New 28 December: dots 20, tests/dots.js, the Field, Body and chain panels say a word and five dots with the percent on hover (owner). Red on the build before. Read off a green local run.",
@@ -576,7 +576,7 @@
     "quizsize": 8,
     "quizv3": 89,
     "quizvoice": 20,
-    "quizset2": 69,
+    "quizset2": 75,
     "capture": 77,
     "honest": 32,
     "dailyui": 30,

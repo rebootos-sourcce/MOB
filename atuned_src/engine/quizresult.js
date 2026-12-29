@@ -67,9 +67,10 @@ function qzLaws(reads){
    to Crown, so the light on CQ's ring goes round the circle as each is said
    (SrcFace.answer.order, ui/srcface.js, the same sort). Positions into
    QZ_ITEMS; the archetype and feeling items keep their places after them. */
-/* The new set is asked in the order it is written in. */
+/* The new set is asked in its own list's order, QZ2_ORDER. */
 function qzAskOrder(set){
- if(set===2)return QZ2_ITEMS.map(function(x,i){return i;});
+ if(set===2){ var at2=function(i){var k=QZ2_ORDER.indexOf(QZ2_ITEMS[i].id); return k<0?QZ2_ORDER.length:k;};
+  return QZ2_ITEMS.map(function(x,i){return i;}).sort(function(a,b){return at2(a)-at2(b)||a-b;}); }
  var seat=function(nm){ return BANDS.indexOf((SI.filter(function(l){return l.nm===nm;})[0]||{}).b); };
  var at=QZ_ITEMS.map(function(x,i){return i;});
  return at.filter(function(i){return QZ_ITEMS[i].kind==='L';})
