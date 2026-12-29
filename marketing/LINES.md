@@ -457,3 +457,13 @@ that screen.
 
 The negation guard in `refuse.js` was fixed the same day (it read across
 sentence ends, see that file). The verdicts above were taken after the fix.
+
+---
+
+## 7. 29 December. Time packs
+
+His words. A marketing note only: it is shown on no screen.
+
+| His line | Where it may go |
+|---|---|
+| each grouping of 100 to release is about 10 minutes | internal and campaign drafts. Not measured in the product, so check it before it is printed as a claim |

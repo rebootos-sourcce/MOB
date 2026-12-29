@@ -6719,3 +6719,9 @@ He typed yes to: free, plus one paid plan at $19 a month. OVERRIDDEN by it: the 
 - **Pack prices, PROPOSED by the team, not ruled and shown nowhere:** 100 for $9, 200 for $15, 400 for $25, 800 for $45, 1200 for $65. Raised 29 December, his words: "I think we should raise the prices." Every pack now costs more per pattern than the $19 plan.
 - **Talking time packs.** He also typed that people should be able to buy packs for more talking time. **PROPOSED, not shown or sold:** 60 minutes for $9, 200 minutes for $25 (raised the same day).
 - **Not live yet.** Checkout charges the Stripe price, so no screen says $19 or 240 minutes until the server and Stripe do. The order: server takes the $19 price as tier one and keeps the old $12 price named; then the Stripe price; then `PLAN_ONE_PLAN` in `engine/plan.js`. `TASKS.md` PAY19.
+
+## Extra packs are sold by talking time. Ruled 29 December.
+
+He typed: "So let's do it by time packs. That makes way more sense." Team reading: extra packs are sold by talking time, pattern count packs are parked, themed packs stay. OVERRIDDEN by it: the pattern packs of 28 December. No pack is built or shown, and the time pack prices are still only proposed. His marketing note is in `marketing/LINES.md` section 7.
+
+The same day he typed "Yes." to "Should I change and publish the server for the $19 plan, and fix that line on the prices page?" The server is published and still sells 12, 29 and 59: selling 19 waits for his Stripe price, then one switch on the server turned together with `PLAN_ONE_PLAN`. Talking time is counted now: 240 minutes a month on a paid plan, 30 on free (30 is the team's pick).
