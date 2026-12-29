@@ -292,6 +292,12 @@ body{font-weight:450}
 #qz3-end .qz3-line{font-size:16px;line-height:1.3}
 #qz3-open .qz3-q{min-height:0}
 }
+/* the new set writes both ends into the question, six lines on a phone: set a
+   size down so the screen still does not scroll */
+@media (max-width:899px) and (min-height:701px){
+#qz3.qz3-set2 .qz3-q .qz3-line{font-size:20px;line-height:1.3}
+#qz3.qz3-set2 #qz3-ask{gap:20px}
+}
 @media (max-width:899px) and (max-height:700px){
 .qz3-q{min-height:132px}
 #qz3 .qz3-q .qz3-line,#qz3-open #qz3-openline{font-size:19px;line-height:1.35}
@@ -443,7 +449,9 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
    ============================================================ */
 (function(){
  if(typeof QZ_ITEMS==='undefined'||typeof qzLens==='undefined') return;
- var KEY='atuned_quiz_session_v3', ITEMS=QZ_ITEMS, N=ITEMS.length, F=QZ_FIXED;
+ /* which question set: the one switch, QZ_NEW_SET in engine/data/quizcq2.js */
+ var SET=qzAskSet(), order=qzAsked(SET);
+ var KEY='atuned_quiz_session_v3', N=order.length, F=SET===2?Object.assign({},QZ_FIXED,QZ2_FIXED):QZ_FIXED;
  /* the lines she says out loud, recorded 26 December on his yes, voice/<id>.mp3.
     voice/lines.json holds the words each one says; tests/quizvoice.js fails
     when a question's words move and its recording does not. */
@@ -454,13 +462,18 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
   +'q_A02_right q_A03_neutral q_A04_left q_A05_right q_A06_neutral q_A07_left q_A08_right q_A09_neutral q_A10_left '
   +'q_A11_right q_A12_neutral q_E01_body q_E02_body q_E03_body q_E04_body q_E05_body q_E06_body q_E07_body q_E08_body '
   +'q_E09_body light_flat light_mid light_none account invite').split(' ');
+ /* THE NEW SET HAS CLIPS OF ITS OWN: its questions by their own ids, and the
+    lines it rewords as 2_<key>, so the old set's clips stay the old set's. A
+    file not there yet is passed over and the words stand as text. */
+ function clipId(k){ return SET===2&&k in QZ2_FIXED?'2_'+k:k; }
+ if(SET===2)CLIPS=CLIPS.concat(order.map(function(c){return 'q_'+c.it.id+'_'+c.lens;}),Object.keys(QZ2_FIXED).map(clipId));
  var SHOW=1100, BEATMS=1600;
  var $=function(id){return document.getElementById(id);};
- var idx={L:0,A:0,E:0}, lensed=ITEMS.map(function(it){ var k=idx[it.kind]++; return {it:it, lens:qzLens(it.kind,k,1)}; });
- /* asked round her circle; each item keeps its own lens, so only the order moves */
- var order=qzAskOrder().map(function(i){return lensed[i];});
- /* the act beats: before L01, after L11 (so before L12), before A01, before E01 */
- var BEAT={11:'B_HALF',21:'B_ARCH',33:'B_EMO'};
+ /* the act beats: half way through the laws, and before the first of each
+    other kind the set has */
+ var BEAT={11:'B_HALF'};
+ [['A','B_ARCH'],['S','B_SAB'],['E','B_EMO']].forEach(function(k){
+  for(var i=0;i<order.length;i++)if(order[i].it.kind===k[0]){ BEAT[i]=k[1]; return; } });
  /* she says a little something after these answers, about one in six: never the
     first or last of a part, never into a part line or a clip */
  var REACT=[2,7,14,18,25,30,37];
@@ -469,11 +482,13 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
  function now(){ return new Date().toISOString(); }
  function load(){
   try{ var o=JSON.parse(localStorage.getItem(KEY)||'null');
-   if(o&&Array.isArray(o.v)&&Array.isArray(o.reads)&&o.v.length<=N){ st.reads=o.reads;
+   /* never by length: a run of the other set is longer or shorter, and its
+      answers stay where they are */
+   if(o&&Array.isArray(o.v)&&Array.isArray(o.reads)){ st.reads=o.reads;
     /* by item, never by position: the order they are asked in has moved once */
-    st.v=order.map(function(c){ var r=o.reads.filter(function(x){return x&&x.item===c.it.id&&x.lens===c.lens&&x.round===1&&!x.sup;}).pop(); return r&&r.v%1===0&&r.v>=0&&r.v<=10?r.v:null; }); st.mute=o.mute===true; st.helloDone=o.hello===true; return true; } }catch(e){}
+    st.v=order.map(function(c){ var r=o.reads.filter(function(x){return x&&qzSetOf(x)===SET&&x.item===c.it.id&&x.lens===c.lens&&x.round===1&&!x.sup;}).pop(); return r&&r.v%1===0&&r.v>=0&&r.v<=10?r.v:null; }); st.mute=o.mute===true; st.helloDone=o.hello===true&&(o.set===2?2:1)===SET; return true; } }catch(e){}
   return false; }
- function save(){ try{ localStorage.setItem(KEY,JSON.stringify({v:st.v,reads:st.reads,mute:st.mute,hello:st.helloDone})); }catch(e){ note('This browser did not keep that answer.'); } }
+ function save(){ try{ var o={v:st.v,reads:st.reads,mute:st.mute,hello:st.helloDone}; if(SET===2)o.set=2; localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){ note('This browser did not keep that answer.'); } }
  function firstOpen(){ for(var i=0;i<N;i++) if(typeof st.v[i]!=='number') return i; return N; }
  /* AN ARCHETYPE, LOCKED IN, 26 December. The owner: "could we do an animation
     showing what they've selected in the CQ window? Pretty similar to what we
@@ -583,7 +598,7 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
   /* what follows her line: soon after she finishes, or after time to read it */
   var on=function(read){ if(!next)return; var my=turn; clearTimeout(timer); timer=setTimeout(function(){ if(my===turn)next(); },read?Math.max(800,Math.max(2500,65*$('qz3-line').textContent.length)-(Date.now()-t0)):600); };
   var all=(st.pre||[]).concat([].slice.call(arguments)); [].push.apply(said,all);
-  var ids=all.filter(function(id){return CLIPS.indexOf(id)>=0;}); st.pre=null;
+  var ids=all.map(clipId).filter(function(id){return CLIPS.indexOf(id)>=0;}); st.pre=null;
   hush();
   if(ids.length)$('qz3-mute').hidden=false;
   if(st.mute||!ids.length){ listen(); on(true); return; }
@@ -618,6 +633,8 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
  function noMic(){ want=false; micDead=true; deaf(); note(F.MIC_NO); talk(); }
  /* what zero and ten mean, at the two ends of the dial */
  var ENDS={L:['Never','Always'],A:['Not me','So me'],E:['Not one bit','A whole lot']};
+ /* the new set names its own two ends, question by question */
+ function ends(c){ return SET===2?qz2Ends(c.it.kind,c.it.lines[c.lens][0]):ENDS[c.it.kind]; }
  function dial(none){ var v=none?null:st.v[st.at]; [].forEach.call($('qz3-nums').children,function(b){ b.setAttribute('aria-pressed',String(+b.textContent===v)); }); }
  function hear(text){
   /* over a clip only a skip and the safety stop are heard */
@@ -649,7 +666,8 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
   hush(); hi=n; st.showing=false; st.beating=false; show('ask'); note('');
   var ask=$('qz3-ask'); ask.classList.add('qz3-hello'); ask.classList.toggle('qz3-scale',n>=3); ask.classList.toggle('qz3-try',n===4||n===6);
   if(n<6)line(F['OPEN_'+n]);
-  $('qz3-lo').textContent=ENDS.L[0]; $('qz3-hi').textContent=ENDS.L[1]; $('qz3-beat').hidden=true; $('qz3-heard').textContent='';
+  var warm=SET===2?qz2Ends('L',F.OPEN_4):ENDS.L;
+  $('qz3-lo').textContent=warm[0]; $('qz3-hi').textContent=warm[1]; $('qz3-beat').hidden=true; $('qz3-heard').textContent='';
   if(n!==6){ dial(true); after=n===4?null:onward; voice('OPEN_'+n); } }
  function onward(){ if(hi===6)hello(5); else if(hi===5){ st.helloDone=true; save(); go(0); } else if(hi&&hi<4)hello(hi+1); }
  function practice(v){
@@ -668,7 +686,7 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
   $('qz3-heard').textContent=typeof st.v[st.at]==='number'?String(st.v[st.at]):'';
   $('qz3-back').disabled=st.at===0;
   $('qz3-beat').hidden=true; dial();
-  ENDS[cur.it.kind].forEach(function(t,k){ var e=$(k?'qz3-hi':'qz3-lo'); if(e.textContent!==t){ comeIn(e); e.textContent=t; } });
+  ends(cur).forEach(function(t,k){ var e=$(k?'qz3-hi':'qz3-lo'); if(e.textContent!==t){ comeIn(e); e.textContent=t; } });
  }
  /* THE THREE SHOWS: an example person after answers 12, 24 and 36, fetched
     three questions ahead, always skippable, passed over if it will not play;
@@ -720,7 +738,8 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
   var key=BEAT[i];
   if(key&&typeof st.v[i]!=='number'&&!st.beats[key]){ st.beats[key]=true; paint(); st.beating=true;
    $('qz3-beat').textContent=F[key]; $('qz3-beat').hidden=false; $('qz3-line').textContent=''; voice(key,qid(i));
-   timer=setTimeout(paint,BEATMS); }
+   /* a line she cannot say stands long enough to be read */
+   timer=setTimeout(paint,CLIPS.indexOf(clipId(key))>=0?BEATMS:Math.max(BEATMS,60*F[key].length)); }
   else{ $('qz3-beat').hidden=true; paint(); if(said){ $('qz3-beat').textContent=F[said]; $('qz3-beat').hidden=false; st.pre=[said]; } voice(qid(i)); }
   /* a browser with no speech tool was only ever told to say it or press it */
   if(!SR&&!st.told){ st.told=true; note(F.MIC_NO); } }
@@ -733,7 +752,9 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
   if(st.v[i]!==v){
    var at=REACT.indexOf(i); if(at>=0&&typeof st.v[i]!=='number'&&i===st.at)st.react='REACT_'+(at%6+1);
    st.reads.forEach(function(r){ if(r.item===cur.it.id&&r.lens===cur.lens&&r.round===1&&!r.sup) r.sup=true; });
-   st.reads.push({item:cur.it.id, ver:qzVer(cur.it), lens:cur.lens, round:1, v:v, at:now(), via:via, sup:false});
+   var read={item:cur.it.id, ver:qzVer(cur.it), lens:cur.lens, round:1, v:v, at:now(), via:via, sup:false};
+   if(SET===2)read.set=2;
+   st.reads.push(read);
    st.v[i]=v; save(); mark(i,v); }
   st.last=i; note('');
   /* a correction to the one before leaves this question where it stands */
@@ -760,7 +781,7 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
   /* THE LIGHT SUMMARY, 25 December: two lines off their own answers, that it
      is not saved to a profile yet, the way in. The number and the rest wait
      inside, on the Summary page. */
-  var lines=qzLight(st.reads.filter(function(r){return !r.sup;}));
+  var lines=qzLight(st.reads.filter(function(r){return !r.sup&&qzSetOf(r)===SET;}));
   $('qz3-endline').textContent=lines.join(' ');
   $('qz3-acct').textContent=QZ_LIGHT_SAY.ACCOUNT; $('qz3-more').textContent=QZ_LIGHT_SAY.MORE;
   face('end');
@@ -787,7 +808,7 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
    localStorage.setItem(k,t); }catch(e){} }
  function pause(){ clearTimeout(timer); hush(); deaf(); save(); $('qz3-pauseline').textContent=F.PAUSE; show('pause'); }
  function boot(){
-  var s=$('qz3'); s.hidden=false;
+  var s=$('qz3'); s.hidden=false; if(SET===2)s.classList.add('qz3-set2');
   /* her circle, the app's own picture of it, beside the page */
   s.querySelectorAll('.qz3-face img').forEach(function(m){ m.onload=function(){m.parentNode.hidden=false;}; m.src=CQ_STILL; });
   var js=document.createElement('script'); js.src='ring.js';

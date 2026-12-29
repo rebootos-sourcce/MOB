@@ -306,7 +306,7 @@ function sumStep(f,reads){
  var at=reads.reduce(function(a,x){return x.at&&(!a||x.at<a)?x.at:a;},'');
  var done=CURP.id&&rcptOf(CURP.id).some(function(x){return x.t>=at;});
  var told=((CURP.story&&CURP.story.entries)||[]).some(function(x){return x.t>=at;});
- var hard=f.first?esc(QZ_ING[f.first]):'thing that bothered you this week';
+ var hard=f.first?esc(qzIngOf(f.set)[f.first]):'thing that bothered you this week';
  if(done){SUM_DO={go:'story',lab:'Tell SeaQ'};
   return '<b>First step done.</b> You let something go. Next, tell SeaQ about another '+hard+'.';}
  if(told){SUM_DO={go:'quick',lab:'Quick release'};
@@ -317,7 +317,7 @@ function sumIsStep(t){return /^<b>(Do this|First step done)/.test(t);}
 function sumQuiz(reads){
  var f=qzFull(reads);
  /* the lowest habit is said once, under what to do first */
- var said=qzLight(reads).filter(function(l){return !(f.first&&l===QZ_LIGHT[f.first][1]);});
+ var said=qzLight(reads).filter(function(l){return !(f.first&&l===qzLightOf(f.set)[f.first][1]);});
  var p=said.length?[esc(said.join(' '))]:[];
  var list=function(g,mark){ var n=g.names.map(mark);  return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1]; };
  var law=function(nm){ var l=SI.filter(function(x){return x.nm===nm;})[0]; return seatB(nm,l&&l.b,nm,'law'); };

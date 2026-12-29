@@ -16,6 +16,34 @@ function qzLatest(reads){
   if(!r||r.sup===true)return;
   out[r.item+'.'+r.lens]=r;});
  return out;}
+/* THE TWO SETS NEVER MIX. A reading with no mark is the old set. Everything
+   a record says comes off ONE set: of the sets with every law read, the one
+   answered last; while neither is whole, the one answered last. So a finished
+   old quiz stands while a new run is half done, and no number is ever part one
+   set and part the other. No reading is dropped. */
+function qzSetOf(r){return r&&r.set===2?2:1;}
+function qzItemsOf(set){return set===2?QZ2_ITEMS:QZ_ITEMS;}
+function qzActiveSet(reads){
+ var live=(Array.isArray(reads)?reads:[]).filter(function(r){return r&&r.sup!==true;});
+ var sets=[1,2].map(function(s){
+  var rs=live.filter(function(r){return qzSetOf(r)===s;}), seen={};
+  rs.forEach(function(r){seen[r.item]=true;});
+  return {set:s, n:rs.length, at:rs.reduce(function(a,r){return (r.at||'')>a?r.at:a;},''),
+   whole:qzItemsOf(s).every(function(it){return it.kind!=='L'||seen[it.id];})};}).filter(function(x){return x.n;});
+ var whole=sets.filter(function(x){return x.whole;}), from=whole.length?whole:sets;
+ return from.length?from.reduce(function(a,x){return x.at>a.at?x:a;}).set:1;}
+/* the latest readings of the set that counts */
+function qzLive(reads){
+ var s=qzActiveSet(reads);
+ return qzLatest((Array.isArray(reads)?reads:[]).filter(function(r){return qzSetOf(r)===s;}));}
+/* what the page asks, in order, each with the lens it is asked in */
+function qzAskSet(){return QZ_NEW_SET?2:1;}
+function qzAsked(set){
+ var n={L:0,A:0,E:0};
+ var all=qzItemsOf(set).map(function(it){return {it:it, lens:set===2?it.lens:qzLens(it.kind,n[it.kind]++,1)};});
+ return qzAskOrder(set).map(function(i){return all[i];});}
+function qzLightOf(set){return set===2?QZ2_LIGHT:QZ_LIGHT;}
+function qzIngOf(set){return set===2?QZ2_ING:QZ_ING;}
 /* ONE LAW'S VALUE: the mean of the latest readings across the distinct lenses
    present, the reversal applied at read (the raw number is what is stored, so
    a scene that stops being reversed never has to be recovered from 10 minus a
@@ -26,8 +54,8 @@ function qzLawValue(latest,item){
  if(!vals.length)return null;
  return vals.reduce(function(a,b){return a+b;},0)/vals.length;}
 function qzLaws(reads){
- var latest=qzLatest(reads), out={};
- QZ_ITEMS.forEach(function(it){
+ var latest=qzLive(reads), out={};
+ qzItemsOf(qzActiveSet(reads)).forEach(function(it){
   if(it.kind!=='L')return;
   var v=qzLawValue(latest,it); if(v!==null)out[it.nm]=v;});
  return out;}
@@ -39,7 +67,9 @@ function qzLaws(reads){
    to Crown, so the light on CQ's ring goes round the circle as each is said
    (SrcFace.answer.order, ui/srcface.js, the same sort). Positions into
    QZ_ITEMS; the archetype and feeling items keep their places after them. */
-function qzAskOrder(){
+/* The new set is asked in the order it is written in. */
+function qzAskOrder(set){
+ if(set===2)return QZ2_ITEMS.map(function(x,i){return i;});
  var seat=function(nm){ return BANDS.indexOf((SI.filter(function(l){return l.nm===nm;})[0]||{}).b); };
  var at=QZ_ITEMS.map(function(x,i){return i;});
  return at.filter(function(i){return QZ_ITEMS[i].kind==='L';})
@@ -50,15 +80,16 @@ function qzAskOrder(){
    Numbers all alike, or all in the middle, name no law. Five answers is the
    fewest that says anything. */
 function qzLight(reads){
- var laws=qzLaws(reads), names=qzAskOrder().map(function(i){return QZ_ITEMS[i];})
+ var set=qzActiveSet(reads), items=qzItemsOf(set), say=qzLightOf(set);
+ var laws=qzLaws(reads), names=qzAskOrder(set).map(function(i){return items[i];})
   .filter(function(x){return x.kind==='L'&&typeof laws[x.nm]==='number';}).map(function(x){return x.nm;});
  if(names.length<5)return [QZ_LIGHT_SAY.NONE];
  var hi=names[0], lo=names[0];
  names.forEach(function(n){ if(laws[n]>laws[hi])hi=n; if(laws[n]<laws[lo])lo=n; });
  if(laws[hi]===laws[lo])return [QZ_LIGHT_SAY.FLAT];
  var out=[];
- if(laws[hi]>=7)out.push(QZ_LIGHT[hi][0]);
- if(laws[lo]<=4)out.push(QZ_LIGHT[lo][1]);
+ if(laws[hi]>=7)out.push(say[hi][0]);
+ if(laws[lo]<=4)out.push(say[lo][1]);
  return out.length?out:[QZ_LIGHT_SAY.MID]; }
 /* WHAT THE COMPLETE SUMMARY SAYS, 25 December. The ending promised "see what's
    running you" and the page it landed on spoke of no birth data, nothing held
@@ -68,10 +99,12 @@ function qzLight(reads){
    question order; "more" means the number runs past the third, so the page
    says "among" and never calls three the only ones; a group answered all alike names nothing. No saboteur: that takes a yes. */
 function qzFull(reads){
- var latest=qzLatest(reads), L={}, A={}, E={};
- var laws=qzLaws(reads);
- QZ_ITEMS.forEach(function(it){
+ var latest=qzLive(reads), L={}, A={}, E={};
+ var laws=qzLaws(reads), set=qzActiveSet(reads), items=qzItemsOf(set);
+ items.forEach(function(it){
   if(it.kind==='L'){ if(typeof laws[it.nm]==='number')L[it.nm]=laws[it.nm]; return; }
+  /* a saboteur is in neither list: it is named nowhere here */
+  if(it.kind==='S')return;
   (it.kind==='A'?QZ_LENS_LA:QZ_LENS_E).forEach(function(ln){ var r=latest[it.id+'.'+ln]; if(r)(it.kind==='A'?A:E)[it.nm]=r.v; });});
  var pick=function(set,keep,down,n){
   var all=Object.keys(set), flat=all.every(function(k){return set[k]===set[all[0]];});
@@ -79,10 +112,10 @@ function qzFull(reads){
   var hit=all.filter(function(k){return keep(set[k]);}).sort(function(a,b){return down?set[b]-set[a]:set[a]-set[b];});
   return {names:hit.slice(0,n),more:hit.length>n&&set[hit[n]]===set[hit[n-1]]}; };
  var out={strong:pick(L,function(v){return v>=7;},true,3), low:pick(L,function(v){return v<=4;},false,3),
-  arch:pick(A,function(v){return v>=7;},true,2), kid:pick(E,function(v){return v>=6;},true,2), first:null};
+  arch:pick(A,function(v){return v>=7;},true,2), kid:pick(E,function(v){return v>=6;},true,2), first:null, set:set};
  /* the first thing to do is the lowest law, under four or not; all alike has none */
  var names=Object.keys(L), lo=names[0];
- qzAskOrder().forEach(function(i){ var n=QZ_ITEMS[i].nm; if(n in L&&L[n]<L[lo])lo=n; });
+ qzAskOrder(set).forEach(function(i){ var n=items[i].nm; if(n in L&&L[n]<L[lo])lo=n; });
  if(names.some(function(n){return L[n]!==L[lo];}))out.first=lo;
  return out;}
 /* answers from the spoken quiz carry a round; the app's own intake carries none */
@@ -91,8 +124,9 @@ function qzFromQuiz(reads){
 function qzCQ(reads){
  var laws=qzLaws(reads), n=0, sum=0;
  Object.keys(laws).forEach(function(k){ n++; sum+=laws[k]; });
- if(n<21)return null;
- return Math.round(sum/210*100);}
+ var all=qzItemsOf(qzActiveSet(reads)).filter(function(x){return x.kind==='L';}).length;
+ if(n<all)return null;
+ return Math.round(sum/(all*10)*100);}
 /* THE VIEWS THE OLDER READERS USE, rebuilt from the reads and never the other
    way round: reads win. answers[li*3+lens] for the laws, the arch3 and emo3
    bags for the other two, and p.laws derived. Idempotent, and it only writes
@@ -101,14 +135,21 @@ function qzCQ(reads){
    in: carried raw, a quiz that read Humility 8 filled the page with a 2. */
 function qzViews(p){
  if(!p||!p.intake)return p;
- var latest=qzLatest(p.intake.reads);
+ var latest=qzLive(p.intake.reads), set=qzActiveSet(p.intake.reads);
+ var slot=function(r,it){ return SINAMES.indexOf(it.nm)*3+QZ_LENS_LA.indexOf(r.lens); };
+ /* an answer an earlier load derived from the other set leaves the page's
+    bag, or a law would read as the two sets averaged. The reading stays. */
+ var other=qzLatest(p.intake.reads.filter(function(r){return qzSetOf(r)!==set;}));
+ Object.keys(other).forEach(function(k){
+  var r=other[k], it=qzItemById(r.item); if(!it||it.kind!=='L')return;
+  var a=slot(r,it); if(p.intake.answers[a]===(it.rev?10-r.v:r.v))p.intake.answers[a]=null;});
  var more=p.intake.more&&typeof p.intake.more==='object'?p.intake.more:(p.intake.more=ixBlank());
  more.arch3={}; more.emo3={};
  Object.keys(latest).forEach(function(k){
-  var r=latest[k], it=qzItem(r.item); if(!it)return;
-  if(it.kind==='L')p.intake.answers[(it.n-1)*3+QZ_LENS_LA.indexOf(r.lens)]=qzItemById(r.item).rev?10-r.v:r.v;
+  var r=latest[k], it=qzItemById(r.item); if(!it)return;
+  if(it.kind==='L')p.intake.answers[slot(r,it)]=it.rev?10-r.v:r.v;
   else if(it.kind==='A')more.arch3[k]=r.v;
-  else more.emo3[k]=r.v;});
+  else if(it.kind==='E')more.emo3[k]=r.v;});
  var laws=qzLaws(p.intake.reads);
  /* a law with all three answers is the three together, the figure iqApply
     holds in the session, so an answer given beside a quiz reading before
@@ -116,6 +157,7 @@ function qzViews(p){
  var sc=iqScore(p);
  Object.keys(laws).forEach(function(nm){ p.laws[nm]=sc[nm]?sc[nm].score:laws[nm]; });
  qzArchSeed(p);
+ qzSabSeed(p);
  return p;}
 /* AND THE TWELVE ARCHETYPE ANSWERS SEED THE PICK, as the old quiz did with its
    own (archSeedApply). The spoken quiz wrote only its readings, so nobody who
@@ -126,11 +168,23 @@ function qzViews(p){
    archSeedApply leaves a pick made by hand alone. */
 function qzArchSeed(p){
  if(p.archSeed||!qzFromQuiz(p.intake.reads))return;
- var latest=qzLatest(p.intake.reads), got={};
- QZ_ITEMS.forEach(function(it){ if(it.kind!=='A')return;
+ var latest=qzLive(p.intake.reads), got={};
+ qzItemsOf(qzActiveSet(p.intake.reads)).forEach(function(it){ if(it.kind!=='A')return;
   var v=QZ_LENS_LA.map(function(l){return latest[it.id+'.'+l];}).filter(Boolean);
   if(v.length)got[it.nm]=v.reduce(function(a,r){return a+r.v;},0)/v.length/10;});
  if(ARCH.every(function(a){return got[a.nm]!==undefined;}))archSeedApply(p,ARCH.map(function(a){return got[a.nm];}));}
+/* THE TEN SABOTEUR ANSWERS, the new set only, into the self report the app
+   already has (engine/sabseed.js): the answer over ten is the strength. Only
+   off every saboteur question, and only once. sabSeedApply itself leaves a
+   field that a type or a story has moved alone. Nothing said above zero writes
+   nothing. The CQ is the laws and never reads this. */
+function qzSabSeed(p){
+ if(p.sabSeed||qzActiveSet(p.intake.reads)!==2)return;
+ var latest=qzLive(p.intake.reads), sel={}, whole=true;
+ QZ2_ITEMS.forEach(function(it){ if(it.kind!=='S')return;
+  var r=latest[it.id+'.'+it.lens];
+  if(!r)whole=false; else if(r.v>0)sel[it.nm]=r.v/10;});
+ if(whole&&Object.keys(sel).length)sabSeedApply(p,sel);}
 /* AN ANSWER GIVEN IN THE APP, ADDED TO THE READINGS (iqAnswer, engine/
    intake.js), so it wins on every later load. Only for a law the quiz has read:
    a law with no reading keeps its three answers in the bag, where nothing
@@ -141,14 +195,16 @@ function qzArchSeed(p){
    readings never are. A list at the boundary's limit drops a retired reading
    first, or one more press would write a record that will not load. */
 function qzAnswered(p,li,t,v){
- var it=null, ls=p.intake.reads;
- QZ_ITEMS.forEach(function(x){var q=qzItem(x.id); if(q.kind==='L'&&q.n===li+1)it=x;});
+ var it=null, ls=p.intake.reads, set=qzActiveSet(ls);
+ qzItemsOf(set).forEach(function(x){ if(x.kind==='L'&&x.nm===SINAMES[li])it=x;});
  if(!it||!Array.isArray(ls)||!ls.some(function(r){return r&&r.item===it.id&&r.sup!==true;}))return false;
  ls.forEach(function(r){ if(r.item===it.id&&r.lens===QZ_LENS_LA[t]&&r.round===null&&r.via==='tap')r.sup=true; });
  while(ls.length>=QZ_READS_MAX){
   var i=ls.findIndex(function(r){return r.sup===true;});
   ls.splice(i<0?0:i,1);}
- ls.push({item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false});
+ var got={item:it.id, ver:'intake', lens:QZ_LENS_LA[t], round:null, v:it.rev?10-v:v, at:new Date().toISOString(), via:'tap', sup:false};
+ if(set===2)got.set=2;
+ ls.push(got);
  return true;}
 /* WHAT WAS SAID, AS ONE OF THE QUIZ'S OWN ACTS, 25 December. The 42 are
    answered out loud, and a number that was not heard clearly is never guessed:

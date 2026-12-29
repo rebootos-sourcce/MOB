@@ -10,6 +10,18 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The new quiz questions are built, switched off (29 December)
+
+His words, typed: the sample questions were great. He approved building them.
+
+- A second set stands behind one switch, `QZ_NEW_SET` in `atuned_src/engine/data/quizcq2.js`, and it is off. The live quiz is as it was. The new set asks for its own clips (`q_<id>_<lens>` and `2_OPEN_2`, `2_OPEN_3`, `2_OPEN_4`, `2_B_SAB`); he typed "Do it." to recording them.
+- 52 questions: 21 laws, 12 archetypes, 10 saboteurs, 9 childhood. `QZ2_CHILDHOOD` leaves the nine in or out.
+- All 21 laws run zero breaks, ten keeps. The old set is not turned round.
+- A new answer is marked `set:2`. No mark is the old set. CQ and the summary come off one set only: the last finished run, never a mix. No answer is deleted.
+- Saboteur answers go into the existing self report (`engine/sabseed.js`), answer over ten. They never touch CQ.
+- The line check passes the quiz's own fixed lines only; SeaQ's talk about a person's story is held as before.
+- Team's picks, open to him: the summary lines, the new hello lines on the dial's warm up, and a smaller question size on a phone for the new set.
+
 ## Panels say a word and five dots (28 December)
 
 His approval, typed: "Yep."

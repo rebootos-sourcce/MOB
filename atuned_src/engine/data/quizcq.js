@@ -438,6 +438,8 @@ function qzVer(item){
  var h=0x811c9dc5;
  for(var i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; }
  return ('00000000'+h.toString(16)).slice(-8);}
+/* both sets, engine/data/quizcq2.js: their ids never meet */
 function qzItemById(id){
- for(var i=0;i<QZ_ITEMS.length;i++)if(QZ_ITEMS[i].id===id)return QZ_ITEMS[i];
+ var all=QZ_ITEMS.concat(QZ2_ALL);
+ for(var i=0;i<all.length;i++)if(all[i].id===id)return all[i];
  return null;}
