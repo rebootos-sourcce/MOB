@@ -15828,5 +15828,22 @@ g('a feeling let go or gone adds no charge, and one still held counts, 28 Decemb
  ok(read('My fear is gone but the anger stays').imprints.every(i=>i.fetter==='Anger'),'gone on one side of but, held on the other');
 }
 
+/* LAST, because planOnePlan rewrites the ladder for the rest of the run */
+g('one paid plan at 19, built and off until the server and Stripe charge it');
+{
+ const {PLAN_ONE_PLAN,planOnePlan,PLAN_PRICE,PLAN_BY,SIGHT,planLadder,planBuyable,planSight,planNeed,planAllowance,sightRows}=E;
+ ok(PLAN_ONE_PLAN===false&&PLAN_PRICE.one===12&&PLAN_BY.two.built!==false,'off: the screen still says what checkout charges');
+ planOnePlan();
+ const paid=t=>({tier:t,status:'active'});
+ const free=planLadder({tier:'free'});
+ ok(free.map(r=>r.k).join()==='free,one,four','one paid rung and a closed Practitioner, got '+free.map(r=>r.k).join());
+ ok(free[1].price===19&&free[1].grant===400&&free[1].buy,'the paid plan is 19 a month for 400 patterns');
+ ok(SIGHT.every(g=>g.need==='one')&&planSight(paid('one')).all&&!planSight({tier:'free'}).sees.sab,'it opens every layer and free none');
+ ok(free[1].sees.every(g=>g.k!=='ebody'),'it does not sell the energy body');
+ ok(planNeed('hy').k==='one','a lock names the one plan');
+ ok(!planBuyable('two')&&!planBuyable('three')&&!planBuyable('four'),'no other rung can be bought');
+ ok(planLadder(paid('two')).some(r=>r.k==='two'&&r.now)&&planSight(paid('two')).all&&planAllowance(paid('two'),100).of===800,'somebody on tier two keeps their plan, patterns and sight');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

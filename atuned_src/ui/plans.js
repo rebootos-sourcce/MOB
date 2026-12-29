@@ -70,11 +70,11 @@ function ptLine(r){
     present tense on a row with a ninety nine dollar press, and none of it
     existed. A closed rung says what it will add, that it is not built, and
     the consent rule it will open under, as a promise about then. */
- if(r.lead&&!r.buy)return 'Not open yet. It will add the cohort lead suite to Tier 3: tools to '
+ if(r.lead&&!r.buy)return 'Not open yet. It will add the cohort lead suite to '+planNmIn(PLAN_BY[PLAN_TOP])+': tools to '
   +'manage profiles, build rituals and build accountability for the people you lead. None of it '
   +'is built, so nothing here can be bought. When it opens, you will see part of a person\'s '
   +'reading only after they say yes, and they can take that back at any time.';
- if(r.lead)return 'The same ground as Tier 3, and the cohort lead suite: manage profiles, '
+ if(r.lead)return 'The same ground as '+planNmIn(PLAN_BY[PLAN_TOP])+', and the cohort lead suite: manage profiles, '
   +'build rituals and build accountability for the people you lead. You see part of a person\'s '
   +'reading only after they say yes, and they can take that back at any time.';
  var x=r.grant/one;

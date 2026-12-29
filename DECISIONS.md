@@ -6707,3 +6707,15 @@ His words: "can you get rid of that energy body? Button? I don't think it's work
 ## Avatar left menu and the Becoming and Releasing marks, 28 December
 
 His words: the signal test, observer test and Refine CQ "all summon CQ. So those look like they should be on one line"; Avatar and Boundary switch the page, so they sit on top. Becoming is a crown with a flame up, Releasing a triangle pointing down with a flame down, and after the richer draft: "too obnoxious. Simplify." Line marks, one small flame each. On the Body page "Nerve paths" reads "Nerves".
+
+## Free and one paid plan at $19. Ruled 28 December.
+
+He typed yes to: free, plus one paid plan at $19 a month. OVERRIDDEN by it: the four tier ladder of 1 October (12, 29, 59, 99) and layers that open tier by tier.
+
+- **The paid plan.** 400 new patterns a month, 240 minutes of talking, every layer of the reading. The energy body is not advertised: its button was removed the same day.
+- **Practitioner.** $99, shown as "opens soon".
+- **Refunds.** No change: seven days.
+- **Packs, his words, typed:** extra pattern packs of 100, 200, 400, 800 or a 1200 "mega" pack, and themed packs of about 200 (creative expression, artistic expression, leadership) that tailor releases to that theme. Recorded; no pack checkout yet and no pack is shown.
+- **Pack prices, PROPOSED by the team, not ruled and shown nowhere:** 100 for $4, 200 for $6, 400 for $11, 800 for $20, 1200 for $28.
+- **Talking time packs.** He also typed that people should be able to buy packs for more talking time. **PROPOSED, not shown or sold:** 60 minutes for $4, 200 minutes for $12.
+- **Not live yet.** Checkout charges the Stripe price, so no screen says $19 or 240 minutes until the server and Stripe do. The order: server takes the $19 price as tier one and keeps the old $12 price named; then the Stripe price; then `PLAN_ONE_PLAN` in `engine/plan.js`. `TASKS.md` PAY19.

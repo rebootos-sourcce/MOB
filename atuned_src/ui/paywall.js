@@ -333,7 +333,7 @@ function pwHtml(){
   /* a payer inside the gift: the gift's line beside the paying sheet (pwGift) */
   +(pwPaidInGift()?'<div class="pw-here pw-quiet pw-gline"><span>'+esc(PW_W.giftPaid)+'</span></div>':'')
   +'</header>'
-  +'<div class="pw-cards">'+cards.map(function(r){return pwCard(pl,r,pay);}).join('')+'</div>'
+  +'<div class="pw-cards'+(cards.length===3?' pw-n3':'')+'">'+cards.map(function(r){return pwCard(pl,r,pay);}).join('')+'</div>'
   +pwFoot(pl)+'</div>';}
 
 /* ---- the one tooltip the sheet has: hover, keyboard focus, or a tap ---- */
@@ -495,6 +495,8 @@ function pwCss(){
      Practitioner its own slim strip below them, .pw-prac, since removed);
      see the header comment. */
   '.pw-cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:14px}',
+  /* three cards on the one plan ladder (planOnePlan); a phone keeps one column */
+  '@media (min-width:761px){.pw-cards.pw-n3{grid-template-columns:repeat(3,1fr)}}',
   '.pw-c{background:var(--panel-2);border-radius:var(--r,16px);padding:28px 32px;display:flex;flex-direction:column;',
   ' justify-content:space-between;min-height:0;min-width:0;container-type:inline-size}',
   '.pw-cn{font-size:20px;font-weight:600;color:var(--mid)}',

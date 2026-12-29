@@ -62,6 +62,21 @@ and it is written down here so nobody reads the mark as complete.
 
 ---
 
+## PAY19. 28 DECEMBER. FREE AND ONE PAID PLAN AT $19, AND PACKS.
+
+`DECISIONS.md`, "Free and one paid plan at $19". The app still sells 12, 29 and 59, because checkout charges those.
+
+- [~] **PAY19-1, the one plan in the app.** Built and off: `PLAN_ONE_PLAN` in `engine/plan.js`, tested in `tests/engine.js`. Turns on with PAY19-2 and PAY19-3, in the same release as the Billing, terms and prices page words (`funnel/terms.html`, `funnel/buy.html`).
+- [ ] **PAY19-2, server (Reboot-OS).** Name both the $19 price and the old $12 price as tier one, expect 1900 in the deploy's Stripe check, keep tiers two and three readable and closed to new checkout, and put only the $19 plan in the portal.
+- [?] **PAY19-3, his Stripe step.** A $19 monthly price, after PAY19-2 is live.
+- [ ] **PAY19-4, talking time.** 240 minutes a month on the plan. The server counts no month (the app already words `talk_month`).
+- [ ] **PAY19-5, typed AI replies for free people.** A lower limit than the paid plan's.
+- [ ] **PAY19-6, recount the releasable sentences** before any pack is sold.
+- [ ] **PAY19-7, pattern packs.** 100, 200, 400, 800 and 1200 ("mega"). Not built, not shown.
+- [ ] **PAY19-8, themed packs** of about 200: creative expression, artistic expression, leadership. They tailor releases to the theme. Not built, not shown.
+- [ ] **PAY19-10, talking time packs.** Proposed: 60 minutes $4, 200 minutes $12. Needs PAY19-4 first. Not built, not shown.
+- [ ] **PAY19-9, `funnel/buy.html` says "Checkout is not open yet"** while the terms page and the app sell plans. Check which is true and fix the page.
+
 ## WALK15. 27 DECEMBER. THE JOURNEYS TAB IS OFF THE EDGE ON A PHONE. Written down only.
 
 Found walking the live site at 390 wide: "Meditative journeys" sits past the right edge of the second row of

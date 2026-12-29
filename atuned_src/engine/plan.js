@@ -357,6 +357,27 @@ function planYear(k,pl){
    dollar internally and DECISIONS.md rules that it is never published. */
 const PLAN_PRICE={free:0, one:12, two:29, three:59, four:99};
 function planPrice(k){ var v=PLAN_PRICE[k]; return (typeof v==='number'&&isFinite(v))?v:null; }
+/* ONE PAID PLAN AT $19, ruled 28 December (DECISIONS.md, "Free and one paid
+   plan"). BUILT AND OFF. Checkout charges what the Stripe price says and the
+   server names the tier off that price, so this screen may not say 19 until
+   both do. The order is in the ruling: server, then Stripe, then PLAN_ONE_PLAN.
+
+   The paid plan is the rung keyed 'one' (k is identity), with its 400 patterns.
+   It opens every row of SIGHT that has a screen (the energy body has none).
+   Tiers two and three close to new buyers and leave the ladder, except for
+   somebody who is on one, who keeps what they pay for. No talking time and no
+   packs are named: the server counts no month and sells no pack. */
+const PLAN_ONE_PLAN=false;
+var PLAN_TOP='three';
+function planOnePlan(){
+ PLAN_TOP='one';
+ PLAN_PRICE.one=19;
+ var one=PLAN_BY.one; one.nm='At\u00fcned'; one.own=true;
+ one.d='Four hundred new patterns a month, a hundred a week, and every layer of your reading.';
+ ['two','three'].forEach(function(k){PLAN_BY[k].built=false; PLAN_BY[k].off=true;});
+ SIGHT.forEach(function(g){g.need='one';});
+ PLAN_BY.four.d=PLAN_BY.four.d.replace('Tier 3',one.nm);}
+if(PLAN_ONE_PLAN)planOnePlan();
 /* THE LADDER, READ FOR A COMPARISON. One row per tier a person can be on, the
    gift left out because it is given once and never chosen. Each row says what
    it opens, in the tier's own period and in a week, whether it is the tier in
@@ -370,7 +391,7 @@ function planPrice(k){ var v=PLAN_PRICE[k]; return (typeof v==='number'&&isFinit
 function planLadder(pl){
  var now=planOf(pl), keys=PLANS.map(function(p){return p.k;});
  var at=keys.indexOf(now.k);
- return PLANS.filter(function(p){return p.k!=='gift';}).map(function(p){
+ return PLANS.filter(function(p){return p.k!=='gift'&&(!p.off||p.k===now.k);}).map(function(p){
   var i=keys.indexOf(p.k);
   return {k:p.k, nm:p.nm, per:p.per, grant:p.grant, d:p.d,
    /* a month here is four weeks, which is the owner's own arithmetic: four
