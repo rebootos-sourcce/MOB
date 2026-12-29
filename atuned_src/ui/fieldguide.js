@@ -166,7 +166,7 @@ function fgBeats(){
     ['Pick a spot or a dot to see how it works in you.','Then let it go now with the Release button.','You can add a daily habit for it in Flow.'],
     function(){ ppWheelOpen('node'); }],
   ['tone', function(){ return fgBox(['#insharm'],8); }, '#insharm', ['You can play the tone for one spot.']],
-  ['left', function(){ return fgBox(['#lcol'],4); }, '#lcol', ['Here you see what the hard stuff is costing you.'],null,'#frows'],
+  ['left', function(){ return fgBox(['#lcol'],4); }, '#lcol', ['This side shows what the hard stuff is costing you.'],null,'#frows'],
   ['heal', function(){ return fgBox(['#bRel','#insight','#rpanel'],8); }, '#bRel',
     ['Something happened, and your mind held on to it, like a wave that keeps rolling.','You say the words out loud, you feel it, and the wave can settle.','You do the healing.','We show you where.']]]; }
 function fgStart(){
