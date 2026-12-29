@@ -6699,3 +6699,11 @@ Done in `atuned_src/ui/plans.js`: the Adds label and every list start on one lef
 ## A hurt is asked about before it is read. Ruled 28 December.
 
 The owner: SeaQ reads sides (left is inside, right is what you do) and, when a hurt was not a physical injury, it is likely body and nerves carrying something, so find how much responsibility the person feels they are over-doing and tease out the stories. Built: the traps and the upper back have a reading (team wording). SeaQ first asks whether something happened to it. A yes means no reading. A no brings one side question, as a thing to check. The written reply is aimed the same way by the turn's hint (`painHint`, `engine/painmap.js`).
+
+## The energy body button is removed, 28 December
+
+His words: "can you get rid of that energy body? Button? I don't think it's working here. I need to figure out how I want to express this. I may not want to anymore." The switch is gone from the Avatar, the row is not offered as a lock or a paid view, and a saved setting no longer draws it. The drawing code stays until he says how, or whether, to show it.
+
+## Avatar left menu and the Becoming and Releasing marks, 28 December
+
+His words: the signal test, observer test and Refine CQ "all summon CQ. So those look like they should be on one line"; Avatar and Boundary switch the page, so they sit on top. Becoming is a crown with a flame up, Releasing a triangle pointing down with a flame down, and after the richer draft: "too obnoxious. Simplify." Line marks, one small flame each. On the Body page "Nerve paths" reads "Nerves".

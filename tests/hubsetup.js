@@ -93,6 +93,8 @@ async function open(browser, o) {
     window.__held = 0; const lk = srcLineOk;
     srcLineOk = function (l, c) { const r = lk(l, c); if (!r && c && c.kind === 'reading' && HUB && (HUB.set || HUB.armed)) window.__held++; return r; };
     setTab(TAB.STORY); render(); /* past the first press's explanation, which tests/releasetalk.js holds */ hrFirst(); });
+  /* 28 December: the first press of the ritual builder is introduced once (its own group, o.intro). Every other walk is a later press */
+  if (!o.intro) await p.evaluate(() => STORE.set('source.ritualhello', JSON.stringify({ [CURP.id]: 1 })));
   return p;
 }
 const last = p => p.evaluate(() => window.__said[window.__said.length - 1] || '');
@@ -290,6 +292,46 @@ const body = async browser => {
     const p = await open(browser); await press(p, 'stcd-ritual');
     const s = await type(p, 'box breathing every day at seven in the morning');
     ok(s === 'Box Breathing, every day at 7 in the morning, 5 minutes, for three weeks. Add it?', 'said in one breath, nothing is asked twice: ' + J(s));
+    await p.cx.close();
+  }
+
+  /* 28 December, his words: the first press of the ritual builder is introduced by SeaQ, once, then the walk goes on */
+  g('THE FIRST PRESS OF THE RITUAL BUILDER · introduced once, skippable, never on an example');
+  {
+    const SAY = 'This is your ritual builder, an engine of becoming. It looks in your story for what\'s holding you back, then gives you releases, affirmations, practices, and awareness challenges that widen how you see yourself and your world. Ten to twenty minutes a day, and you stay in charge. It helps you settle and regulate: upregulation.';
+    const ASK = 'Want to build your first one?', FIRST = /^Do you want .+, \d+ minutes?, or another\?$/;
+    let p = await open(browser, { intro: true }), s = await press(p, 'stcd-ritual');
+    ok(s === SAY + ' ' + ASK, 'the first press introduces the builder, word for word, past the line check: ' + J(s));
+    ok(await p.evaluate(() => !hubSetNow().k && !ritPlans().length), 'and chooses and saves nothing');
+    s = await type(p, 'yes'); ok(FIRST.test(s), 'a yes goes on into the builder\'s own first question: ' + J(s));
+    await type(p, 'stop'); s = await press(p, 'stcd-ritual');
+    ok(/^You have no ritual yet\. Do you want /.test(s), 'the next press is not introduced again: ' + J(s));
+    ok((await p.evaluate(() => window.__held)) === 0 && !p.errs.length, 'no held line, no page error: ' + J(p.errs));
+    const cx = p.cx; await p.close(); p = await open(browser, { cx: cx, intro: true }); s = await press(p, 'stcd-ritual');
+    ok(s.indexOf('engine of becoming') < 0, 'nor after a reload: ' + J(s));
+    await cx.close();
+    for (const [say, back] of [['not now', 'Okay. We can pick this up later.'], ['skip', 'Okay. We can pick this up later.'], ['no', 'Okay. It\'s here when you want it.']]) {
+      p = await open(browser, { intro: true }); await press(p, 'stcd-ritual'); s = await type(p, say);
+      ok(s === back && await p.evaluate(() => !HUB.set && !HUB.armed && !ritPlans().length), '"' + say + '" skips it: ' + J(s));
+      await p.cx.close(); }
+    p = await open(browser, { intro: true }); await press(p, 'stcd-ritual'); s = await type(p, 'box breathing');
+    ok(s === 'Which days, or every day?', 'a practice named at the introduction is taken: ' + J(s));
+    await p.cx.close();
+    p = await open(browser, { intro: true }); await press(p, 'stcd-ritual'); s = await press(p, 'stcd-ritual');
+    ok(/^You have no ritual yet\. Do you want /.test(s), 'pressed again while it speaks, it goes on: ' + J(s));
+    await p.cx.close();
+    p = await open(browser, { intro: true });
+    await p.evaluate(() => { ritStartPlan({ steps: ['box'], band: '', track: ritPr('box').track, tags: null, at: null, tm: null, where: '', on: null, days: 21, fromDay: ritToday0(), join: true }, 'Added.'); });
+    s = await press(p, 'stcd-ritual');
+    ok(s === SAY + ' Today is Box Breathing. Want to open it?', 'with a ritual already, no "first one": introduced, then today\'s: ' + J(s));
+    ok((await p.evaluate(() => window.__held)) === 0, 'and that passes the line check');
+    await p.cx.close();
+    p = await open(browser, { intro: true });
+    await p.evaluate(() => { S.who = 1; window.__so = showOnly; showOnly = function () { return true; }; });
+    s = await press(p, 'stcd-ritual');
+    ok(s.indexOf('engine of becoming') < 0, 'a worked example is not introduced: ' + J(s));
+    await p.evaluate(() => { showOnly = window.__so; }); s = await press(p, 'stcd-ritual');
+    ok(s.indexOf('engine of becoming') >= 0, 'and the example did not use up the person\'s once: ' + J(s));
     await p.cx.close();
   }
 

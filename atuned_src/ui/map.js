@@ -4163,7 +4163,7 @@ var BMOVL={
     that runs between them. The name is the one the address hover already
     prints for these lines ("Nerve path: Vagus nerve", bmNervePathSay), so
     one concept is one word on the key and in the hover. */
- npath:{nm:'Nerve paths',ic:'M6.5 19.5a2.3 2.3 0 100-4.6 2.3 2.3 0 100 4.6zM17.5 9.1a2.3 2.3 0 100-4.6 2.3 2.3 0 100 4.6zM8.3 15.6c1.2-3.6 3.4-6 7.4-7.7',
+ npath:{nm:'Nerves',ic:'M6.5 19.5a2.3 2.3 0 100-4.6 2.3 2.3 0 100 4.6zM17.5 9.1a2.3 2.3 0 100-4.6 2.3 2.3 0 100 4.6zM8.3 15.6c1.2-3.6 3.4-6 7.4-7.7',
   tip:unpackOf('nerve path')}};
 function bmOvOn(k){return !!BM.ov.on[k];}
 /* the ring and the pill. The four the Field has are the Field's numbers. */

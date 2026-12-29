@@ -229,7 +229,7 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     ok(M && M.b.map(b => b.k).join() === 'signal,observer' && M.b.map(b => b.t).join() === 'Signal test,Observer test', 'two entries, the signal test first');
     if (!M) { await p.cx.close(); continue; }
     ok(M.b.every(b => b.ic && b.tip && b.h >= 44 && b.w >= 44) && !M.cut, 'symbol and name, a meaning on hover, 44 or more, each name on one line and nothing cut');
-    ok(Math.abs(M.b[0].w - M.b[1].w) <= 1 && M.b[0].y === M.b[1].y && Math.abs(M.b[0].x - M.t.x) <= 1 && Math.abs(M.b[1].r - M.t.r) <= 1 && M.g.y >= M.t.b - 1, 'even, level, as wide as the tiles above and right under them');
+    ok(Math.abs(M.b[0].w - M.b[1].w) <= 1 && M.b[0].y === M.b[1].y && Math.abs(M.b[1].r - M.t.r) <= 1 && M.b[0].x > M.t.x && M.b[1].b <= M.t.b + 1, 'even, level, on the second row beside Refine CQ, ending where the row above ends');
     if (SHOTS) { await p.evaluate(() => document.querySelector('#avrail .avr-tiles').scrollIntoView({ block: 'center' })); await p.screenshot({ path: path.join(SHOTS, 'menu-' + w + '.png') }); }
     await p.click('#avrail [data-avtest="signal"]'); ok((await card(p)).step === 'open', 'a press opens the signal test');
     await press(p, 'next'); await press(p, 'next'); await p.keyboard.press('Escape');
