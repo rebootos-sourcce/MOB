@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8005 a6d01b71 2026-12-28 23:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v8015 9ff3e1f5 2026-12-29 00:17"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -12778,14 +12778,14 @@ body.tab-quick .mid .col{display:none}
 #quickpg .qpg-lab{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:550}
 #quickpg .qpg-lab svg{width:19px;height:19px;color:var(--tw-acc,#2F6F8F)}
 #quickpg .qpg-stops{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--tw-raise,#FFFFFF)}
-#quickpg .qpg-stops button{min-width:50px;height:36px;padding:0 6px;border:0;border-radius:999px;background:transparent;color:var(--tw-mid,#3C4750);cursor:pointer;
+#quickpg .qpg-stops button{min-width:50px;height:var(--tap);padding:0 6px;border:0;border-radius:999px;background:transparent;color:var(--tw-mid,#3C4750);cursor:pointer;
  font:inherit;font-size:14.5px;font-weight:550;font-variant-numeric:tabular-nums;transition:background-color var(--m-open) var(--m-ease-open)}
 #quickpg .qpg-stops button:hover{background:var(--tw-plate-eef3f6,#EEF3F6)}
 #quickpg .qpg-stops button[aria-checked=true]{background:#7EB8D4;color:#0B1418}
 #quickpg .qpg-field{grid-area:2/1;min-width:0;border:1px solid var(--tw-line-c3d0d8,#C3D0D8);border-radius:70px;padding:9px}
 #quickpg .qpg-in{display:flex;align-items:center;gap:12px;min-height:120px;box-sizing:border-box;padding:30px 100px 30px 31px;border:1px solid var(--tw-line-93a8b4,#93A8B4);border-radius:60px;background:var(--tw-raise,#FFFFFF);transition:border-color var(--m-open) var(--m-ease-open)}
 #quickpg .qpg-in:has(.qpg-box:focus){border-color:var(--tw-acc,#2F6F8F)}
-#quickpg .qpg-box{display:block;flex:1;min-width:0;height:30px;margin:0 0 0 28px;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;
+#quickpg .qpg-box{display:block;flex:1;min-width:0;box-sizing:border-box;height:var(--tap);min-height:var(--tap);margin:0 0 0 28px;padding:7px 0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;
  font:inherit;font-size:20px;line-height:30px;font-weight:450;color:var(--tw-ink,#1B1714)}
 #quickpg .qpg-box:focus,#quickpg .qpg-box:focus-visible{outline:0;box-shadow:none}
 #quickpg .qpg-box::placeholder{color:var(--tw-dim,#8B949B);opacity:1}
@@ -12811,7 +12811,7 @@ body.tab-quick .mid .col{display:none}
 #quickpg .qpg-stops button{flex:1 1 0;min-width:0;height:44px;padding:0}
 #quickpg .qpg-field{border-radius:40px;padding:7px}
 #quickpg .qpg-in{flex-wrap:wrap;column-gap:10px;row-gap:14px;min-height:0;padding:20px 16px 14px;border-radius:32px}
-#quickpg .qpg-box{order:-2;flex:1 1 100%;margin:0;font-size:17px;line-height:26px;height:52px}
+#quickpg .qpg-box{order:-2;flex:1 1 100%;margin:0;padding:0;font-size:17px;line-height:26px;height:52px}
 #quickpg .qpg-go{align-self:end;margin:0 22px 19px 0;width:52px;height:52px}
 }
 @media (prefers-reduced-motion:reduce){#quickpg .qpg-col *{transition:none}}
@@ -28890,7 +28890,7 @@ try{window.__at&&window.__at('engine/data/onboarding.js');}catch(e){}
 
    A LINE IS HIS OR THE TEAM'S, and the row says which. from:'team' is the
    team's pick, his to correct; any other from names where his words are
-   recorded (SIG28 is a heading in TASKS.md, typed and heard marked there).
+   recorded (SIG28 and SIG29 are headings in TASKS.md, typed and heard marked there).
    placeholder:true, on no row today, is a line not fit to show: it shows only
    while QUEST_PLACEHOLDER_ON is on, and with it off a step whose only line is
    one drops out (ftSteps).
@@ -28930,7 +28930,7 @@ var FT_LINES={
  differ:   {t:'Feel the difference', from:'SIG28'},
  what:     {t:'What did you feel, and where did you feel it?', from:'SIG28'},
  felt:     {t:'That is the charge of emotions', from:'SIG28'},
- stored:   {t:'stored in the body that you\u2019re feeling', from:'SIG28'},
+ bridge:   {t:'Keep your attention in your torso while you let things go. You will feel what your body is doing as it works to release the charge, and that can help it go faster than saying the words alone. Want to try one?', from:'SIG29'},
  repeat:   {t:'Then we will repeat this', from:'SIG28'},
  until:    {t:'Until you can', from:'SIG28'},
  /* the observer test */
@@ -28972,6 +28972,8 @@ var FT_TESTS={
  signal:{k:'signal', nm:'Signal test', metric:'signal_test', gloss:'signal test', steps:[
   {k:'open',    kind:'open',   h:'signal',  cue:'signalwhat', mark:'signal', say:[
     'Welcome to the Signal test.',
+    'This is the first layer that allows you to understand and have a connection to the mind body, and understand what neuroharmonics, neurosomatics and neurolinguistics have to do with one another.',
+    'It\u2019s a very simple test. You feel it, you acknowledge it, you release it.',
     'This is a neurosomatic test to see how sensitive you are to feeling the charge of emotion run through your body.',
     'It\u2019s one of many tools that we use to help orient our awareness to the nature of stress within our nervous system.',
     'When you\u2019re ready, say: we will begin.', 'I\u2019ll wait.']},
@@ -28987,10 +28989,13 @@ var FT_TESTS={
   {k:'nofeel',  kind:'hold',   h:'differ',  ms:8000, mark:'signal', say:['Feel the difference.']},
   {k:'ask',     kind:'ask',    h:'what',    mark:'signal', say:[
     'If you felt nothing, you can say so.', 'What did you feel, and where did you feel it?']},
-  {k:'end',     kind:'end',    h:'felt',    cue:'stored', mark:'signal', say:[
+  {k:'end',     kind:'end',    h:'felt',    cue:'bridge', mark:'signal', say:[
     'That is the charge of emotions stored in the body that you\u2019re feeling.',
     'It\u2019s learning how to use the neurosomatics to feel the nervous system.',
-    'And to feel the mind body connection. And to feel what words are doing under the hood.']}],
+    'And to feel the mind body connection. And to feel what words are doing under the hood.',
+    'Keep your attention in your torso while you let things go.',
+    'You will feel what your body is doing as it works to release the charge, and that can help it go faster than saying the words alone.',
+    'Want to try one?']}],
   again:{k:'again', kind:'again', h:'repeat', cue:'until', mark:'signal', say:[
     'If you cannot, then we will repeat this, until you can.', 'Shall we repeat it?']}},
  observer:{k:'observer', nm:'Observer test', metric:'observer_test', gloss:'observer test', steps:[
@@ -81789,7 +81794,8 @@ function fmPlace(){
  var m=document.getElementById('failmark'), c=document.getElementById('failcard'), a=fmAnchor();
  if(!FM.on||!m)return;
  if(!a||!fmSeen(a)){ m.style.visibility='hidden'; return; }
- var r=a.getBoundingClientRect(), x=Math.max(0,Math.min(innerWidth-44,r.right-22)), y=Math.max(0,Math.min(innerHeight-44,r.top-22));
+ /* never past the control's own middle: on a 44 control the corner of the mark sat on the centre and took the next press */
+ var r=a.getBoundingClientRect(), x=Math.max(0,Math.min(innerWidth-44,Math.max(r.right-22,r.left+r.width/2+2))), y=Math.max(0,Math.min(innerHeight-44,r.top-22));
  /* held inside a corner of the window it lay over the middle of the control
     itself, which on a phone is the profile button, so the person who pressed
     their profile got the mark. It goes to the other corner of the control. */
@@ -120376,8 +120382,9 @@ function sumChunkIc(kind,col){
  return '<svg class="np-ic" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';}
 /* one paragraph's markup cut at its marks into {k,col,frag} */
 function sumCut(html){
- var box=document.createElement('template'); box.innerHTML=html;
- var root=box.content;
+ /* a range, not a template: a template's fragment is read by a name that is also a field of the descent records,
+    and the voice check then takes their research notes for copy */
+ var root=document.createRange().createContextualFragment(html);
  Array.prototype.forEach.call(root.querySelectorAll('.s-blk'),function(b){
   while(b.firstChild)b.parentNode.insertBefore(b.firstChild,b); b.parentNode.removeChild(b);});
  var out=[], cur=null;
@@ -137576,8 +137583,8 @@ function qpgGrow(){
  var t=document.getElementById('qpg-text'); if(!t)return;
  t.style.height='';
  if(!t.scrollHeight)return;
- var lh=parseFloat(getComputedStyle(t).lineHeight)||30, max=lh*3;
- t.style.height=Math.min(max,Math.max(lh,t.scrollHeight))+'px';
+ var cs=getComputedStyle(t), lh=parseFloat(cs.lineHeight)||30, pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0), max=lh*3+pad;
+ t.style.height=Math.min(max,Math.max(lh+pad,t.scrollHeight))+'px';
  t.style.overflowY=t.scrollHeight>max+1?'auto':'hidden';}
 if(typeof atuResize==='function')atuResize(qpgGrow);
 /* the addresses a press releases: the ones the words reach, and where the
@@ -148385,11 +148392,13 @@ function rit9Css(){
      (64 pixels a day) and scrolls sideways inside its own frame. */
   '@media (max-width:720px){.r9-tiles{grid-template-columns:minmax(0,1fr)}',
   ' .r9-seg{white-space:nowrap;font-size:12px}',
-  ' .r9-grid{grid-template-columns:44px repeat(7,minmax(72px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
+  /* five pills in a 390 row came to 59.8 each; a pixel each side of the track keeps them 60 */
+  ' .r9-trk{padding-left:1px;padding-right:1px}',
+  ' .r9-grid{grid-template-columns:44px repeat(7,minmax(88px,1fr));overflow-x:auto;-webkit-overflow-scrolling:touch}',
   /* a day was 64 wide and left 50 for a name, so "Visualisation" and
      "Meditation" broke in the middle of the word. The week already scrolls
      sideways here, so a day is wide enough for the longest word in the
-     library; a longer word of the person's own still breaks rather than spill */
+     library, 88 since the week's words went to 12; a longer word of the person's own still breaks rather than spill */
   ' .r9-bk{overflow-wrap:break-word;padding:3px 5px}}',
   /* the right rail: one card, Accountability */
   /* THE CARD IS SCALED BY THE HEIGHT'S FACTOR WHERE THE HEIGHT IS SHORTER.
@@ -180514,9 +180523,10 @@ try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
 
    WHERE A PERSON MEETS THEM. Two presses under the Avatar's own entries in the
    left menu (ftRailHTML, team pick), which start the test from its first card.
-   The signal test opens by itself the first time
-   the Avatar page is on the screen, in place of the questions pop-up that
-   opened there (avqFirst, ui/avatarui.js), once on a device. The observer
+   THE SIGNAL TEST IS THE FIRST SECRET DOOR, 28 December (SIG29). It opens
+   only when asked. Once the avatar is set up SeaQ's ring turns green, and
+   pressing it, or saying "open my secret", starts the test (ftDoorOpen). It
+   no longer opens by itself on the Avatar page. The observer
    test stands between Begin and a person's first release (ftBefore, called by
    relStart and the Quick Release's Begin in ui/release.js). Both have a mark
    on the Avatar's stage, one each side of the figure's head: an open ring
@@ -180538,7 +180548,7 @@ try{window.__at&&window.__at('ui/firstrun.js');}catch(e){}
    THE CARD SPEAKS NOTHING AND LISTENS TO NOTHING. A page put in the background
    pauses it, so a test is never finished by a tab nobody was looking at.
    ============================================================ */
-var FTU={open:false, run:null, pid:null, el:null, from:null, then:null, busy:false, keys:false, t:0, at:0, tries:0, arm:0};
+var FTU={open:false, run:null, pid:null, el:null, from:null, then:null, busy:false, keys:false, t:0, at:0};
 var FT_TICK_MS=100, FT_R=74, FT_C=2*Math.PI*FT_R;
 /* the marks, ring and never fill, on the house 24 grid */
 var FT_IC={
@@ -180618,8 +180628,9 @@ function ftCss(){
 /* ---------------- the marks on the Avatar, and the ring ---------------- */
 var FT_SAID={done:'done', part:'not finished', passed:'not done', pending:'not done'};
 /* CALLED BY THE SETUP RING (avqRing, ui/avatarui.js) with whether a question
-   waits, and answers whether the ring stands: a question, or a test nobody
-   has done or skipped, read off the record on every paint. */
+   waits, and answers whether that red ring stands: a question only. A test
+   waiting is never red: red is a warning, and the first test is a reward with
+   SeaQ's green ring (ftDoorDue below), so there is one ring at a time. */
 function ftRing(asked){
  var p=ftOwn(), W=ftWaiting(p), box=document.querySelector('#avbody .avb-fig');
  ftRailSync(p);
@@ -180633,8 +180644,7 @@ function ftRing(asked){
      +' data-tip-k="'+esc(T.nm)+'" data-tip="'+esc(unpackOf(T.gloss))+'"><span>'+ftSvg(FT_IC[k])+'</span>'+esc(T.nm.split(' ')[0])+'</button>';}).join(''));
    box.querySelectorAll('.ftl').forEach(function(b){b.onclick=function(){ftOpen(b.getAttribute('data-ft'));};});}}
  document.body.setAttribute('data-ftwait',String(W.length));
- if(!FTU.arm&&ftFirstDue()){FTU.tries=0; FTU.arm=setTimeout(ftFirstTry,300);} /* after the page change has put its own focus down */
- return !!asked||W.length>0;}
+ return !!asked;}
 
 /* THE LEFT MENU'S TWO PRESSES, drawn by avRailHTML (ui/avatarui.js). Own
    record only. A press here starts the test from its first card. */
@@ -180650,25 +180660,39 @@ function ftRailSync(p){
  if(p)document.querySelectorAll('#avrail [data-avtest]').forEach(function(b){b.setAttribute('aria-label',ftSaid(p,b.getAttribute('data-avtest')));});}
 function ftFresh(k){var p=ftOwn(); if(!p)return false; ftPut(p.id,k,null); return ftOpen(k);}
 
-/* ---------------- the two moments ---------------- */
-function ftArrived(set){
- try{ if(set)localStorage.setItem(AVS_ARRIVED,'1'); return !!localStorage.getItem(AVS_ARRIVED); }catch(e){ return true; }}
-function ftFirstDue(){
- var p=ftAuto()?ftOwn():null;
- return !!p&&!FTU.open&&!ftArrived()&&ftState(p,'signal')==='pending';}
-/* THE FIRST ARRIVAL ON THE AVATAR. The page is also painted while it is hidden
-   and behind the sign in door, so the test waits until the Avatar is what the
-   person is looking at. The device is marked only when it has opened. */
-function ftFirstBusy(){
- if(!isBooted()||S.tab!==TABREAL(TAB.INTAKE))return true;
- if(AVT.seen)return true;   /* they came here to see then and now, told they can stop: it waits for the next visit (ui/avthen.js) */
- if((typeof LOGIN!=='undefined'&&LOGIN.open)||(typeof OB!=='undefined'&&OB.open))return true;
- return [].some.call(document.querySelectorAll('[aria-modal="true"],#ftut'),function(d){var r=d.getBoundingClientRect(); return !!(r.width&&r.height);});}
-function ftFirstTry(){
- FTU.arm=0;
- if(!ftFirstDue())return;
- if(!ftFirstBusy()){ftArrived(true); ftOpen('signal'); return;}
- if(++FTU.tries<100)FTU.arm=setTimeout(ftFirstTry,600);}
+/* ---------------- the first secret door, and the first release ----------------
+   "After they've set up something, they done an avatar setup, they get the
+   ring, and when they ask, open my secret, hey, take a signal test." The
+   owner, 28 December; the ring is green, his ruling the same day. Set up is
+   the two people of the avatar (hubSetLeft, ui/hubsetup.js), read off the
+   record on every paint. A test that was skipped is not offered again. */
+function ftDoorDue(){
+ var p=ftOwn(); if(!p||FTU.open||ftvOn()||hubSetLeft().length)return false;
+ var s=ftState(p,'signal'); return s==='pending'||s==='part';}
+/* pressed: by the ring. Asked by voice or typed, the line goes back to be
+   said. With no voice the test is the card, which needs none. */
+function ftDoorOpen(pressed){
+ if(!ftDoorDue())return false;
+ HUB.armed=null; HUB.set=null;
+ if(ftvCant()){ftOpen('signal'); return 'Here is your first secret.';}
+ if(S.tab!==TABREAL(TAB.STORY)){if(typeof STV!=='undefined'&&STV)STV.dash=false; setTab(TAB.STORY);}
+ else if(typeof STV!=='undefined'&&STV&&STV.dash){STV.dash=false; render();}
+ ftvStart('signal');
+ /* a press is a call for SeaQ, so she listens for the word once she has asked
+    for it. Asked aloud, the microphone is already theirs */
+ if(FTV)FTV.mic=!!pressed;
+ ftRingSync();
+ return 'Here is your first secret.';}
+function ftRingSync(){
+ if(typeof avqRing==='function'&&S.tab===TABREAL(TAB.INTAKE))avqRing();
+ if(typeof questRingPaint==='function')questRingPaint();
+ if(typeof sxSoon==='function')sxSoon();}
+/* THE RELEASE OFFERED AT THE END, a separate thing from the test, and only on
+   a yes. It asks for the story, the release's own first question. */
+function ftRelease(){return (typeof hrOpening==='function'&&hrOpening(false))||hrAsk({});}
+function ftReleaseGo(){
+ setTab(TAB.STORY); if(typeof STV!=='undefined'&&STV&&STV.dash){STV.dash=false; render();}
+ HUB.pressing=true; try{hubSay(ftRelease());}finally{HUB.pressing=false;}}
 /* STRAIGHT BEFORE A FIRST RELEASE. go is the release's own start. True means
    the test stands and the release waits for it: finished or skipped, go runs
    on that same press, so the sound the release makes still has a press behind
@@ -180701,7 +180725,7 @@ function ftClose(){
  document.removeEventListener('visibilitychange',ftHide);
  var k=FTU.run.k; if(FTU.el&&FTU.el.parentNode)FTU.el.parentNode.removeChild(FTU.el);
  FTU.el=null;
- if(S.tab===TABREAL(TAB.INTAKE)&&typeof avqRing==='function')avqRing();
+ ftRingSync();
  /* focus goes back only for a person on the keyboard: on a phone it would open the mark's tooltip over the page */
  var f=FTU.from; FTU.from=null; if(!FTU.keys)return;
  /* back to the same kind of press it came from: the menu's (which starts over) or the stage's mark (which picks up) */
@@ -180749,6 +180773,7 @@ function ftPress(e){
  else if(a==='skip'){ftAbandon(FTU.pid,FTU.run.k); ftGo();}
  else if(a==='pause'){FTU.run=FTU.run.p?ftResume(FTU.run):ftPause(FTU.run); FTU.at=Date.now(); ftPaint('pause');}
  else if(a==='done')ftGo();
+ else if(a==='release'){ftClose(); ftReleaseGo();}
  else if(a==='hand'){var h=ftHand(); ftClose(); if(h)fsGo(h);}
  else if(a==='nothing')ftTo(ftNothing(FTU.run));
  else if(a==='repeat')ftTo(ftStep(ftStart(FTU.run.k)));
@@ -180761,7 +180786,7 @@ function ftKey(e){
  var L=[].slice.call(FTU.el.querySelectorAll('button,[tabindex="0"]')); if(!L.length)return;
  var i=L.indexOf(document.activeElement), n=e.shiftKey?(i<=0?L.length-1:i-1):(i<0||i===L.length-1?0:i+1);
  e.preventDefault(); e.stopPropagation(); L[n].focus();}
-var FT_HAND={signal:'story', observer:'release'};
+var FT_HAND={observer:'release'};
 function ftHand(){var k=FT_HAND[FTU.run.k]; return fsMine()&&fsStep()===k?k:'';}
 function ftBtn(a,t,pri){return '<button type="button" class="ft-b'+(pri?' pri':'')+'" data-fta="'+a+'">'+esc(t)+'</button>';}
 function ftActs(s){
@@ -180772,6 +180797,7 @@ function ftActs(s){
  if(s.kind==='again')return ftBtn('repeat','Repeat',true)+ftBtn('done','Not now');
  /* the end hands over to the step it stands before, when that is the step this
     person is on (fsStep, ui/firstturn.js), and Done is beside it */
+ if(s.kind==='end'&&r.k==='signal'&&!FTU.then)return ftBtn('release','Try a release',true)+ftBtn('done','Done');
  if(s.kind==='end')return FTU.then?ftBtn('done','Start the release',true)
   :ftHand()?ftBtn('hand',FS_SAY[ftHand()],true)+ftBtn('done','Done'):ftBtn('done','Done',true);
  return ftBtn('pause',r.p?'Resume':'Pause')+ftBtn('next',FTU.busy?'Try again':'Next');}
@@ -180838,7 +180864,7 @@ function ftvStart(k){
  ftvNext(600);
  return 'Here is the '+ftTest(k).nm.toLowerCase()+'.';}
 function ftvNext(ms){var F=FTV; if(!F)return; clearTimeout(F.t); F.t=setTimeout(ftvTick,ms);}
-function ftvEnd(){var F=FTV; if(F){clearTimeout(F.t); F.seq++;} FTV=null;}
+function ftvEnd(){var F=FTV; if(F){clearTimeout(F.t); F.seq++;} FTV=null; if(F)ftRingSync();}
 function ftvHush(){var F=FTV; if(!F)return; F.seq++; F.air=false; clearTimeout(F.t); if(typeof srcVoiceCut==='function')srcVoiceCut();}
 /* the end is only ever reached through a save, as on the card */
 function ftvTo(run){
@@ -180854,8 +180880,13 @@ function ftvTick(){
  if(typeof SRC_VOICE!=='undefined'&&(SRC_VOICE.el||SRC_VOICE.pendingAbort)||typeof ST_LIVE!=='undefined'&&String(ST_LIVE||'').trim()){ftvNext(400); return;}
  var s=ftStepOf(F.run), len;
  if(F.j<s.say.length){ftvSpeak(s.say[F.j]); return;}
- if(s.kind==='end'){ftvEnd(); return;}
+ if(s.kind==='end'){
+  ftvEnd();
+  /* the signal test ends on "Want to try one?": the yes is the release's */
+  if(F.run.k==='signal')HUB.armed={at:Date.now(),kind:'ftrel',pid:CURP.id};
+  return;}
  len=ftStepMs(s);
+ if(!len&&F.mic){F.mic=false; if(!ST_LISTEN&&!ST_WANT_LISTEN&&S.tab===TABREAL(TAB.STORY))stMic(true);}
  if(!len)return;   /* begin, the question, the offer to repeat: a person's turn */
  var now=Date.now(); if(F.left===null){F.left=len; F.at=now;}
  F.left-=now-F.at; F.at=now;
@@ -180880,6 +180911,9 @@ function ftvTake(v){
  if(!ftvOn()||HUB.pressing||(typeof stSafe==='function'&&stSafe())||srcSafe(v)){ftvHush(); ftvEnd(); return false;}
  var t=hubNorm(v).replace(/^(?:cq|seaq) /,''), F=FTV, s=ftStepOf(F.run), k=F.run.k, i;
  if(!t)return true;
+ /* a yes or a no on the last question is the release's answer, not the walk's */
+ if(k==='signal'&&s.kind==='end'&&F.j>=s.say.length-1&&(HUB_YES.test(t)||HUB_NO.test(t))){
+  ftvHush(); ftvEnd(); HUB.armed={at:Date.now(),kind:'ftrel',pid:CURP.id}; return false;}
  for(i=0;i<HUB_RITCTL.length;i++)if(HUB_RITCTL[i][1].test(t)&&!(HUB_RITCTL[i][0]==='resume'&&!F.paused)){
   var c=HUB_RITCTL[i][0];
   if(c==='stop'){ftvHush(); ftvEnd(); return ftvSay('Stopped.');}
@@ -180900,7 +180934,8 @@ function ftvTake(v){
   if(HUB_NO.test(t)){ftvHush(); ftvEnd(); return ftvSay('Okay.');}}
  if(ftvElse(v,t)){ftvHush(); ftvEnd(); return false;}
  return true;}
-cqPlug({id:'firsttests',asks:[{name:'firsttest',kind:'read',words:function(t){var k=ftSayAsk(t); return k?{arg:k}:null;}}],
+cqPlug({id:'firsttests',job:{ftrel:{run:ftRelease,staged:function(){return true;},no:'Okay. It\'s here when you want it.'}},
+ asks:[{name:'firsttest',kind:'read',words:function(t){var k=ftSayAsk(t); return k?{arg:k}:null;}}],
  read:{firsttest:ftvStart}});
 
 try{window.__at&&window.__at('ui/firsttests.js');}catch(e){}
@@ -182816,15 +182851,22 @@ try{window.__at&&window.__at('ui/inforail.js');}catch(e){}
 var QRING={told:'', sure:''};
 var QRING_SIDE='Do you want to run a side quest?';
 var QRING_TIP='A new quest is here. Press to hear it.';
+/* THE FIRST SECRET DOOR wears the same ring, ahead of any quest, so there is
+   one green ring and never two (ftDoorDue, ui/firsttests.js) */
+var QRING_DOOR='Your first secret. Press to open it.';
 function questRingDue(){
  try{return typeof questWaiting==='function'&&typeof CURP!=='undefined'&&CURP?questWaiting():null;}catch(e){return null;}}
 function questRingKey(x){return CURP.id+'|'+x.def.id;}
 function questRingPaint(){
- var x=questRingDue(), ask=!!x&&QRING.told!==questRingKey(x);
+ var door=typeof ftDoorDue==='function'&&ftDoorDue();
+ var x=door?null:questRingDue(), ask=!!x&&QRING.told!==questRingKey(x);
  /* on the Story page the ring is the secret panel's own (ui/secret.js). It was
     drawn on the face's canvas inside a 400 pixel size test, so at 1280 by 800
     there was no ring at all */
  document.querySelectorAll('.sum-hello').forEach(function(b){
+  if(door){
+   if(/^(?:speak|listen)$/.test(b.getAttribute('data-fsay')||''))return;
+   b.setAttribute('data-quest','door'); b.setAttribute('aria-label','SeaQ. '+QRING_DOOR); b.setAttribute('data-tip',QRING_DOOR); return;}
   if(!x){
    if(!b.hasAttribute('data-quest'))return;
    b.removeAttribute('data-quest'); b.setAttribute('aria-label','SeaQ'); fieldSayHelloPaint(); return;}
@@ -182880,7 +182922,7 @@ if(typeof document!=='undefined'){
  var qringCss=document.createElement('style'); qringCss.id='qring-css';
  qringCss.textContent=[
   '.sum-hello[data-quest]:not(#_):not(#__){box-shadow:inset 0 0 0 4px #2FB584!important;border-radius:50%}',
-  '.sum-hello[data-quest=new]:not(#_):not(#__){animation:qringin 1.4s ease-in-out 3}',
+  '.sum-hello[data-quest=new]:not(#_):not(#__),.sum-hello[data-quest=door]:not(#_):not(#__){animation:qringin 1.4s ease-in-out 3}',
   '@keyframes qringin{0%,100%{transform:scale(1)}45%{transform:scale(1.1)}}',
   'body.quiet .sum-hello[data-quest]:not(#_):not(#__),body.rm .sum-hello[data-quest]:not(#_):not(#__){animation:none}',
   '@media (prefers-reduced-motion:reduce){.sum-hello[data-quest]:not(#_):not(#__){animation:none}}'
@@ -182888,9 +182930,9 @@ if(typeof document!=='undefined'){
  document.head.appendChild(qringCss);
  /* ahead of the thread mark's press and the rail's own */
  window.addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('.sum-hello[data-quest=new]'):null;
+  var b=e.target&&e.target.closest?e.target.closest('.sum-hello[data-quest=new],.sum-hello[data-quest=door]'):null;
   if(!b||/^(?:speak|listen)$/.test(b.getAttribute('data-fsay')||''))return;
-  if(questRingPress()){e.preventDefault(); e.stopImmediatePropagation();}},true);}
+  if(b.getAttribute('data-quest')==='door'?ftDoorOpen(true):questRingPress()){e.preventDefault(); e.stopImmediatePropagation();}},true);}
 
 try{window.__at&&window.__at('ui/questring.js');}catch(e){}
 /* ============================================================
@@ -183523,6 +183565,9 @@ function sxGold(){
 function sxWant(){
  /* nothing walks in while a new quest's picture plays or its window stands */
  if((typeof QSM!=='undefined'&&QSM)||(typeof QSW!=='undefined'&&QSW))return null;
+ /* THE FIRST DOOR, 28 December: a ring and no panel, on the first visit too,
+    because it is the thing they just earned (ui/firsttests.js) */
+ if(sxStory()&&questCalm()&&typeof ftDoorDue==='function'&&ftDoorDue())return {id:'door:signal', k:'door', tone:'green'};
  /* one already up, or already told and only a ring, stays; a new one waits for
     the calm above */
  if(!sxStory()||!questCalm()||(!sxUp()&&SX.step!=='seen'&&!sxCalm()))return null;
@@ -183635,8 +183680,11 @@ cqPlug({id:'secrets',
    /^(?:(?:show|open|bring up|pull up|read|tell)(?: me)?(?: up)? )?my secret(?:s|'s)(?: (?:please|now))?$/,
    /^(?:show|open|bring up|pull up)(?: me)?(?: up)?(?: (?:the|my))? secret(?:s|'s|(?:'s|s)? panels?)(?: (?:please|now))?$/,
    /^what (?:are|is) my secret(?:s|'s)(?: (?:please|now))?$/,
-   /^(?:(?:are there|do i have|have i got|got) )?any (?:new )?secret(?:s|'s)(?: for me)?(?: (?:please|now))?$/]}],
- read:{secrets:function(){return sxAsk();}},
+   /^(?:(?:are there|do i have|have i got|got) )?any (?:new )?secret(?:s|'s)(?: for me)?(?: (?:please|now))?$/,
+   /* one secret, the way the first door is asked for */
+   /^(?:(?:show|open|give|read|tell)(?: me)?(?: up)?|what is|what's) (?:my|the) (?:first |new )?secret(?: door)?(?: (?:please|now))?$/]}],
+ /* the first secret door comes before any panel while it waits (ui/firsttests.js) */
+ read:{secrets:function(){var d=typeof ftDoorOpen==='function'&&ftDoorOpen(false); return d?{say:d}:sxAsk();}},
  job:{sxdel:{run:function(a){
     return CURP&&CURP.id===a.pid&&sxUp()&&SX.m.id===a.id?sxAnswer('delete'):'Nothing changed.';},
    staged:function(){return sxUp();}, no:'Okay. Nothing changed.'}}});
@@ -183676,15 +183724,18 @@ function sxLine(){
   back:function(total,ms){A.forEach(function(a){a.currentTime=total; a.playbackRate=-total/ms; a.play();});}};}
 /* the only clue: her own dial ring takes a color. Green is one line, gold is
    two fine lines, so they are told apart without the color. */
-function sxRing(g,tone,quiet){
+function sxRing(g,tone,quiet,door){
  var T=SX_TONE[tone], s=sxEl('svg',{'class':'sxr',width:1,height:1},g.st), grp=sxEl('g',{},s);
  var w=Math.max(3,3*Math.min(1.25,(g.e1/1.0242)/276));
  (tone==='gold'?[[0,1.5],[5,1.5]]:[[0,w]]).forEach(function(l){sxEl('circle',{cx:g.x,cy:g.y,r:g.e1+l[0],stroke:T.ring,'stroke-width':l[1]},grp);});
- var hit=sxEl('circle',{'class':'sxr-hit',cx:g.x,cy:g.y,r:g.e1+6,tabindex:0,role:'button','aria-label':tone==='gold'?'SeaQ noticed something about you':'Something you could do'},s);
+ var hit=sxEl('circle',{'class':'sxr-hit',cx:g.x,cy:g.y,r:g.e1+6,tabindex:0,role:'button','aria-label':door||(tone==='gold'?'SeaQ noticed something about you':'Something you could do')},s);
  sxCut(s,g,[grp,hit]);
  hit.addEventListener('click',sxPress);
  hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); sxPress();}});
- var tl=sxLine(); if(!quiet)tl.add(grp,[{opacity:0},{opacity:1}],0,1600);
+ var tl=sxLine(); if(!quiet)tl.add(grp,[{opacity:0},{opacity:1}],0,door?400:1600);
+ /* the door's ring is drawn round from the top, once */
+ if(door&&!quiet){var c=grp.firstChild; c.setAttribute('pathLength','1'); c.setAttribute('transform','rotate(-90 '+g.x+' '+g.y+')'); c.style.strokeDasharray='1 1';
+  tl.add(c,[{strokeDashoffset:1},{strokeDashoffset:0}],0,1600);}
  return {el:s, dim:function(){
   if(rbStill()){s.remove(); return;}
   grp.animate([{opacity:1},{opacity:0}],{duration:900,easing:SX_EASE,fill:'forwards'});
@@ -183860,7 +183911,13 @@ function sxPaint(){
   var at=[g.x,g.y,g.e1,g.w,g.h].map(Math.round).join();
   if(SX.at&&SX.at!==at&&SX.ring){SX.ring.el.remove(); SX.ring=sxRing(g,m.tone,true); if(SX.panel&&!SX.panel.under){SX.panel.el.remove(); SX.panel=null; sxOpen(); sxStill();}}
   SX.at=at;
-  if(SX.step==='wait'){
+  if(SX.step==='wait'&&m.k==='door'){
+   /* the ring draws itself round her. The chime waits for quiet; the ring does
+      not, or a person with the microphone on would never see it */
+   var f=window.SrcFace&&SrcFace.state();
+   if(!sfxFirstRun()&&!rvBusy()&&!(f&&(f.speaking||f.thinking))&&STK_SAY.phase==='idle'){
+    SX.ring=sxRing(g,m.tone,false,'Your first secret. Press to open it.'); SX.step='seen'; if(sxQuiet())sfx('secret');}}
+  else if(SX.step==='wait'){
    /* a badge has no chime before it: its own two sounds are inside its motion */
    if(m.k==='ach'){if(sxQuiet()){SX.ring=sxRing(g,m.tone); sxOpen();}}
    else if(secretSeen(CURP,m.id)){SX.ring=sxRing(g,m.tone); SX.step='seen';}
@@ -183884,6 +183941,7 @@ function sxGone(all){
  SX.leaving=1; SX.id=null;
  setTimeout(function(){if(r)r.dim(); if(SX.ring===r){SX.ring=null; SX.m=null; SX.step=''; SX.at=''; SX.leaving=0; document.body.classList.remove('sx-under');} rvSoon();},ms);}
 function sxPress(){
+ if(SX.m&&SX.m.k==='door'){ftDoorOpen(true); return;}
  if(SX.panel){sxGone(false); return;}
  if(SX.m){SX.T.forEach(clearTimeout); SX.T=[]; sxOpen(); SX.poll=setTimeout(sxPaint,500);}}
 /* each answer is the thing's own, so it is the same answer wherever it is
@@ -185061,7 +185119,7 @@ function fieldNotes(sel,r,facts){
     line check read the word as a label they never used and cut the sentence
     that said what the thing is */
  var kindWord=IR_WORD[IR_TYPE[sel.kind]||'pattern'];
- var head=(showOnly()?'The screen shows an example person, not the one talking. ':'')+'The panel open on their screen is about '+illPlain(stkSayWord(ctx.title))+', '+(sel.kind==='addr'?'an ':'a ')+kindWord+(sel.kind==='addr'||kindWord==='pattern'?'':', which is a pattern')+'. Every question is about it unless they say otherwise.';
+ var head=(showOnly()?'What is on the screen is an example person, not the one talking. ':'')+'The panel open on their screen is about '+illPlain(stkSayWord(ctx.title))+', '+(sel.kind==='addr'?'an ':'a ')+kindWord+(sel.kind==='addr'||kindWord==='pattern'?'':', which is a pattern')+'. Every question is about it unless they say otherwise.';
  /* ITS PLAIN MEANING AND ONE LINK, NOT THE CHAIN, 26 December: handed the
     build and every name above and below, the live model read them out like a
     file, so "how it is built" and the two lists are not sent */
@@ -187869,5 +187927,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015044585"></div>
+<div id="eof" hidden data-len="015049484"></div>
 </body></html>

@@ -1706,7 +1706,8 @@ function fmPlace(){
  var m=document.getElementById('failmark'), c=document.getElementById('failcard'), a=fmAnchor();
  if(!FM.on||!m)return;
  if(!a||!fmSeen(a)){ m.style.visibility='hidden'; return; }
- var r=a.getBoundingClientRect(), x=Math.max(0,Math.min(innerWidth-44,r.right-22)), y=Math.max(0,Math.min(innerHeight-44,r.top-22));
+ /* never past the control's own middle: on a 44 control the corner of the mark sat on the centre and took the next press */
+ var r=a.getBoundingClientRect(), x=Math.max(0,Math.min(innerWidth-44,Math.max(r.right-22,r.left+r.width/2+2))), y=Math.max(0,Math.min(innerHeight-44,r.top-22));
  /* held inside a corner of the window it lay over the middle of the control
     itself, which on a phone is the profile button, so the person who pressed
     their profile got the mark. It goes to the other corner of the control. */

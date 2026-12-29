@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const FILE = 'file://' + require('path').resolve(__dirname, '..', 'source.html');
 let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FAIL ' + m); } };
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+  const b = await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()}), p = await b.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(FILE, { waitUntil: 'load' });
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 });
   const r = await p.evaluate(async () => {
@@ -43,7 +43,7 @@ let n = 0, bad = 0; const ok = (c, m) => { n++; if (!c) { bad++; console.log('FA
 // SeaQ's one quest offer, from threads they joined. A second page.
 (async () => {
   await new Promise(z => process.once('cqthread', z));
-  const b = await chromium.launch(), p = await b.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+  const b = await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()}), p = await b.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto(FILE, { waitUntil: 'load' });
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 });
   const r = await p.evaluate(() => {

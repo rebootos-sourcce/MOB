@@ -14,7 +14,7 @@
 
    A LINE IS HIS OR THE TEAM'S, and the row says which. from:'team' is the
    team's pick, his to correct; any other from names where his words are
-   recorded (SIG28 is a heading in TASKS.md, typed and heard marked there).
+   recorded (SIG28 and SIG29 are headings in TASKS.md, typed and heard marked there).
    placeholder:true, on no row today, is a line not fit to show: it shows only
    while QUEST_PLACEHOLDER_ON is on, and with it off a step whose only line is
    one drops out (ftSteps).
@@ -54,7 +54,7 @@ var FT_LINES={
  differ:   {t:'Feel the difference', from:'SIG28'},
  what:     {t:'What did you feel, and where did you feel it?', from:'SIG28'},
  felt:     {t:'That is the charge of emotions', from:'SIG28'},
- stored:   {t:'stored in the body that you\u2019re feeling', from:'SIG28'},
+ bridge:   {t:'Keep your attention in your torso while you let things go. You will feel what your body is doing as it works to release the charge, and that can help it go faster than saying the words alone. Want to try one?', from:'SIG29'},
  repeat:   {t:'Then we will repeat this', from:'SIG28'},
  until:    {t:'Until you can', from:'SIG28'},
  /* the observer test */
@@ -96,6 +96,8 @@ var FT_TESTS={
  signal:{k:'signal', nm:'Signal test', metric:'signal_test', gloss:'signal test', steps:[
   {k:'open',    kind:'open',   h:'signal',  cue:'signalwhat', mark:'signal', say:[
     'Welcome to the Signal test.',
+    'This is the first layer that allows you to understand and have a connection to the mind body, and understand what neuroharmonics, neurosomatics and neurolinguistics have to do with one another.',
+    'It\u2019s a very simple test. You feel it, you acknowledge it, you release it.',
     'This is a neurosomatic test to see how sensitive you are to feeling the charge of emotion run through your body.',
     'It\u2019s one of many tools that we use to help orient our awareness to the nature of stress within our nervous system.',
     'When you\u2019re ready, say: we will begin.', 'I\u2019ll wait.']},
@@ -111,10 +113,13 @@ var FT_TESTS={
   {k:'nofeel',  kind:'hold',   h:'differ',  ms:8000, mark:'signal', say:['Feel the difference.']},
   {k:'ask',     kind:'ask',    h:'what',    mark:'signal', say:[
     'If you felt nothing, you can say so.', 'What did you feel, and where did you feel it?']},
-  {k:'end',     kind:'end',    h:'felt',    cue:'stored', mark:'signal', say:[
+  {k:'end',     kind:'end',    h:'felt',    cue:'bridge', mark:'signal', say:[
     'That is the charge of emotions stored in the body that you\u2019re feeling.',
     'It\u2019s learning how to use the neurosomatics to feel the nervous system.',
-    'And to feel the mind body connection. And to feel what words are doing under the hood.']}],
+    'And to feel the mind body connection. And to feel what words are doing under the hood.',
+    'Keep your attention in your torso while you let things go.',
+    'You will feel what your body is doing as it works to release the charge, and that can help it go faster than saying the words alone.',
+    'Want to try one?']}],
   again:{k:'again', kind:'again', h:'repeat', cue:'until', mark:'signal', say:[
     'If you cannot, then we will repeat this, until you can.', 'Shall we repeat it?']}},
  observer:{k:'observer', nm:'Observer test', metric:'observer_test', gloss:'observer test', steps:[

@@ -89,7 +89,8 @@ function layout(T, B, phone, stacked) {
       const [a, b, c, d] = seen;
       ok(a.bw.join() === '1px,1px' && a.extra === 0 && a.img === 'nonenone', 'F2: the field is two hairlines and nothing else, no ticks, ' + JSON.stringify({ bw: a.bw, extra: a.extra, img: a.img }));
       ok(seen.every(s => s.gap.every(v => Math.abs(v - 10) <= 1)), 'F2: the outer line holds the inner box within 1px at one, two, three and six lines, ' + JSON.stringify(seen.map(s => s.gap)));
-      ok(a.th === 30 && b.th === 60 && c.th === 90 && d.th === 90 && d.sh > d.th && d.ov === 'auto', 'F2: one line grows to three and then scrolls, ' + JSON.stringify(seen.map(s => [s.th, s.sh, s.ov])));
+      /* CHANGED 28 December: the box is 44 high at one line, the tap floor, so each height carries 14 of its own padding */
+      ok(a.th === 44 && b.th === 74 && c.th === 104 && d.th === 104 && d.sh > d.th && d.ov === 'auto', 'F2: one line grows to three and then scrolls, ' + JSON.stringify(seen.map(s => [s.th, s.sh, s.ov])));
       ok(Math.abs(a.h - 140) <= 1 && b.h > a.h && c.h > b.h && Math.abs(d.h - c.h) <= 1 && seen.every(s => s.rad === a.rad), 'F2: 140px at one line, the ring grows with the words and keeps its ends, ' + JSON.stringify(seen.map(s => [s.h, s.rad])));
       await p.focus('#qpg-text');
       await p.waitForTimeout(400);

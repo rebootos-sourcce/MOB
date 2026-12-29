@@ -35520,6 +35520,14 @@ etc."
 - [ ] **BR3. Body: front/back and multi-part selection share one PMPICK slot, can't co-select.** His words: "I can't select the front and back independently." Fix when BMPARTS returns: hold an array of keys, union in bmSelAll, run the drill once per view. The cause is written at `bmOpenKey` in `ui/map.js`.
 - [x] **BR4. Compass: the climb list is the left rail.** His words: "Rip everything out of this left rail on the compass ... The table that has Crown, Transmutation, Clarity, Natural Growth etc. moves into the left rail." `#cnlrail` in `shell/body.html`, filled in `coneOpen`, the row press bound once. The board is the card's one column. Climb and Figure are a two word switch at the rail's head. The Compass's fold key `lcolc` now defaults open, overriding round OU, whose object (the Root Energetics panel) is no longer on the Compass.
 
+## SIG29. The first secret door is the signal test, 28 December
+
+Typed by the owner: "That after they've set up something, they done an avatar uh, setup, they get the red ring, and when they ask, open my secret or whatever the command is like, hey, take a signal test. This is the first layer that allows you to understand and have a connection to the mind body and understand what neural harmonics, neurosomatics, and neurolinguistics have to do with one another. It's a very simple test. You feel it, you acknowledge it, you release it."
+
+Corrections the same day: the yes and no are never released. The test ends on why awareness stays in the torso during a release, then offers a release, on a yes. Ruled: "can help", not "speeds it up". Ruled: the reward ring is green, not red. Red keeps its meaning.
+
+Built: after both avatar answers are saved, SeaQ's ring turns green. A press, or "open my secret", starts the test. It no longer opens by itself on the Avatar page (team pick: a door that opens itself is not a secret).
+
 ## SIG28. The signal test and observer test, his words of 28 December
 
 Typed words are verbatim. Heard words came off a voice call and may be

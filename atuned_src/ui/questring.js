@@ -15,15 +15,22 @@
 var QRING={told:'', sure:''};
 var QRING_SIDE='Do you want to run a side quest?';
 var QRING_TIP='A new quest is here. Press to hear it.';
+/* THE FIRST SECRET DOOR wears the same ring, ahead of any quest, so there is
+   one green ring and never two (ftDoorDue, ui/firsttests.js) */
+var QRING_DOOR='Your first secret. Press to open it.';
 function questRingDue(){
  try{return typeof questWaiting==='function'&&typeof CURP!=='undefined'&&CURP?questWaiting():null;}catch(e){return null;}}
 function questRingKey(x){return CURP.id+'|'+x.def.id;}
 function questRingPaint(){
- var x=questRingDue(), ask=!!x&&QRING.told!==questRingKey(x);
+ var door=typeof ftDoorDue==='function'&&ftDoorDue();
+ var x=door?null:questRingDue(), ask=!!x&&QRING.told!==questRingKey(x);
  /* on the Story page the ring is the secret panel's own (ui/secret.js). It was
     drawn on the face's canvas inside a 400 pixel size test, so at 1280 by 800
     there was no ring at all */
  document.querySelectorAll('.sum-hello').forEach(function(b){
+  if(door){
+   if(/^(?:speak|listen)$/.test(b.getAttribute('data-fsay')||''))return;
+   b.setAttribute('data-quest','door'); b.setAttribute('aria-label','SeaQ. '+QRING_DOOR); b.setAttribute('data-tip',QRING_DOOR); return;}
   if(!x){
    if(!b.hasAttribute('data-quest'))return;
    b.removeAttribute('data-quest'); b.setAttribute('aria-label','SeaQ'); fieldSayHelloPaint(); return;}
@@ -79,7 +86,7 @@ if(typeof document!=='undefined'){
  var qringCss=document.createElement('style'); qringCss.id='qring-css';
  qringCss.textContent=[
   '.sum-hello[data-quest]:not(#_):not(#__){box-shadow:inset 0 0 0 4px #2FB584!important;border-radius:50%}',
-  '.sum-hello[data-quest=new]:not(#_):not(#__){animation:qringin 1.4s ease-in-out 3}',
+  '.sum-hello[data-quest=new]:not(#_):not(#__),.sum-hello[data-quest=door]:not(#_):not(#__){animation:qringin 1.4s ease-in-out 3}',
   '@keyframes qringin{0%,100%{transform:scale(1)}45%{transform:scale(1.1)}}',
   'body.quiet .sum-hello[data-quest]:not(#_):not(#__),body.rm .sum-hello[data-quest]:not(#_):not(#__){animation:none}',
   '@media (prefers-reduced-motion:reduce){.sum-hello[data-quest]:not(#_):not(#__){animation:none}}'
@@ -87,6 +94,6 @@ if(typeof document!=='undefined'){
  document.head.appendChild(qringCss);
  /* ahead of the thread mark's press and the rail's own */
  window.addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('.sum-hello[data-quest=new]'):null;
+  var b=e.target&&e.target.closest?e.target.closest('.sum-hello[data-quest=new],.sum-hello[data-quest=door]'):null;
   if(!b||/^(?:speak|listen)$/.test(b.getAttribute('data-fsay')||''))return;
-  if(questRingPress()){e.preventDefault(); e.stopImmediatePropagation();}},true);}
+  if(b.getAttribute('data-quest')==='door'?ftDoorOpen(true):questRingPress()){e.preventDefault(); e.stopImmediatePropagation();}},true);}

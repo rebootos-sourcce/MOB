@@ -81,6 +81,9 @@ function sxGold(){
 function sxWant(){
  /* nothing walks in while a new quest's picture plays or its window stands */
  if((typeof QSM!=='undefined'&&QSM)||(typeof QSW!=='undefined'&&QSW))return null;
+ /* THE FIRST DOOR, 28 December: a ring and no panel, on the first visit too,
+    because it is the thing they just earned (ui/firsttests.js) */
+ if(sxStory()&&questCalm()&&typeof ftDoorDue==='function'&&ftDoorDue())return {id:'door:signal', k:'door', tone:'green'};
  /* one already up, or already told and only a ring, stays; a new one waits for
     the calm above */
  if(!sxStory()||!questCalm()||(!sxUp()&&SX.step!=='seen'&&!sxCalm()))return null;
@@ -193,8 +196,11 @@ cqPlug({id:'secrets',
    /^(?:(?:show|open|bring up|pull up|read|tell)(?: me)?(?: up)? )?my secret(?:s|'s)(?: (?:please|now))?$/,
    /^(?:show|open|bring up|pull up)(?: me)?(?: up)?(?: (?:the|my))? secret(?:s|'s|(?:'s|s)? panels?)(?: (?:please|now))?$/,
    /^what (?:are|is) my secret(?:s|'s)(?: (?:please|now))?$/,
-   /^(?:(?:are there|do i have|have i got|got) )?any (?:new )?secret(?:s|'s)(?: for me)?(?: (?:please|now))?$/]}],
- read:{secrets:function(){return sxAsk();}},
+   /^(?:(?:are there|do i have|have i got|got) )?any (?:new )?secret(?:s|'s)(?: for me)?(?: (?:please|now))?$/,
+   /* one secret, the way the first door is asked for */
+   /^(?:(?:show|open|give|read|tell)(?: me)?(?: up)?|what is|what's) (?:my|the) (?:first |new )?secret(?: door)?(?: (?:please|now))?$/]}],
+ /* the first secret door comes before any panel while it waits (ui/firsttests.js) */
+ read:{secrets:function(){var d=typeof ftDoorOpen==='function'&&ftDoorOpen(false); return d?{say:d}:sxAsk();}},
  job:{sxdel:{run:function(a){
     return CURP&&CURP.id===a.pid&&sxUp()&&SX.m.id===a.id?sxAnswer('delete'):'Nothing changed.';},
    staged:function(){return sxUp();}, no:'Okay. Nothing changed.'}}});
@@ -234,15 +240,18 @@ function sxLine(){
   back:function(total,ms){A.forEach(function(a){a.currentTime=total; a.playbackRate=-total/ms; a.play();});}};}
 /* the only clue: her own dial ring takes a color. Green is one line, gold is
    two fine lines, so they are told apart without the color. */
-function sxRing(g,tone,quiet){
+function sxRing(g,tone,quiet,door){
  var T=SX_TONE[tone], s=sxEl('svg',{'class':'sxr',width:1,height:1},g.st), grp=sxEl('g',{},s);
  var w=Math.max(3,3*Math.min(1.25,(g.e1/1.0242)/276));
  (tone==='gold'?[[0,1.5],[5,1.5]]:[[0,w]]).forEach(function(l){sxEl('circle',{cx:g.x,cy:g.y,r:g.e1+l[0],stroke:T.ring,'stroke-width':l[1]},grp);});
- var hit=sxEl('circle',{'class':'sxr-hit',cx:g.x,cy:g.y,r:g.e1+6,tabindex:0,role:'button','aria-label':tone==='gold'?'SeaQ noticed something about you':'Something you could do'},s);
+ var hit=sxEl('circle',{'class':'sxr-hit',cx:g.x,cy:g.y,r:g.e1+6,tabindex:0,role:'button','aria-label':door||(tone==='gold'?'SeaQ noticed something about you':'Something you could do')},s);
  sxCut(s,g,[grp,hit]);
  hit.addEventListener('click',sxPress);
  hit.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault(); sxPress();}});
- var tl=sxLine(); if(!quiet)tl.add(grp,[{opacity:0},{opacity:1}],0,1600);
+ var tl=sxLine(); if(!quiet)tl.add(grp,[{opacity:0},{opacity:1}],0,door?400:1600);
+ /* the door's ring is drawn round from the top, once */
+ if(door&&!quiet){var c=grp.firstChild; c.setAttribute('pathLength','1'); c.setAttribute('transform','rotate(-90 '+g.x+' '+g.y+')'); c.style.strokeDasharray='1 1';
+  tl.add(c,[{strokeDashoffset:1},{strokeDashoffset:0}],0,1600);}
  return {el:s, dim:function(){
   if(rbStill()){s.remove(); return;}
   grp.animate([{opacity:1},{opacity:0}],{duration:900,easing:SX_EASE,fill:'forwards'});
@@ -418,7 +427,13 @@ function sxPaint(){
   var at=[g.x,g.y,g.e1,g.w,g.h].map(Math.round).join();
   if(SX.at&&SX.at!==at&&SX.ring){SX.ring.el.remove(); SX.ring=sxRing(g,m.tone,true); if(SX.panel&&!SX.panel.under){SX.panel.el.remove(); SX.panel=null; sxOpen(); sxStill();}}
   SX.at=at;
-  if(SX.step==='wait'){
+  if(SX.step==='wait'&&m.k==='door'){
+   /* the ring draws itself round her. The chime waits for quiet; the ring does
+      not, or a person with the microphone on would never see it */
+   var f=window.SrcFace&&SrcFace.state();
+   if(!sfxFirstRun()&&!rvBusy()&&!(f&&(f.speaking||f.thinking))&&STK_SAY.phase==='idle'){
+    SX.ring=sxRing(g,m.tone,false,'Your first secret. Press to open it.'); SX.step='seen'; if(sxQuiet())sfx('secret');}}
+  else if(SX.step==='wait'){
    /* a badge has no chime before it: its own two sounds are inside its motion */
    if(m.k==='ach'){if(sxQuiet()){SX.ring=sxRing(g,m.tone); sxOpen();}}
    else if(secretSeen(CURP,m.id)){SX.ring=sxRing(g,m.tone); SX.step='seen';}
@@ -442,6 +457,7 @@ function sxGone(all){
  SX.leaving=1; SX.id=null;
  setTimeout(function(){if(r)r.dim(); if(SX.ring===r){SX.ring=null; SX.m=null; SX.step=''; SX.at=''; SX.leaving=0; document.body.classList.remove('sx-under');} rvSoon();},ms);}
 function sxPress(){
+ if(SX.m&&SX.m.k==='door'){ftDoorOpen(true); return;}
  if(SX.panel){sxGone(false); return;}
  if(SX.m){SX.T.forEach(clearTimeout); SX.T=[]; sxOpen(); SX.poll=setTimeout(sxPaint,500);}}
 /* each answer is the thing's own, so it is the same answer wherever it is

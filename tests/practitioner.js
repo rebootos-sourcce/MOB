@@ -436,6 +436,9 @@ await run('wheel',async()=>{
  await press('[data-prsend]');
  ok(/Ana is a worked example, so nothing was sent/.test(await p.evaluate(()=>(document.getElementById('status')||{}).textContent||'')),
   'sending for an example says nothing was sent');
+ /* Send was just pressed: its press motion (ui/pressfeel.js) draws it a hair small while it runs, so the
+    measure waits for it to land */
+ await p.waitForTimeout(700);
  const small=await p.evaluate(()=>{const bad=[];
   document.querySelectorAll('#prac button,#prrail button,#prrail select,#prrail textarea,#prlist button,#prlist .pr-tick:has(input),#prlist .pr-all').forEach(e=>{
    if(!e.offsetParent||e.closest('.pr-sort,.pl-tags,[inert]'))return; const r=e.getBoundingClientRect(); if(r.width<43.5||r.height<43.5)bad.push((e.className||e.tagName)+' '+Math.round(r.width)+'x'+Math.round(r.height));});

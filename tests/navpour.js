@@ -154,14 +154,16 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     return {k,d:Math.abs((x(p)+w(p)/2)-(x(c)+w(c)/2)),w:w(c),neck:/^M[\d.]+ 39L[\d.]+ 39L[\d.]+ 65L[\d.]+ 65Z$/.test(sh)};},k);
    if(r.w>0&&(r.d>.6||!r.neck))off.push(r);}
   ok(off.length===0,'NP9: '+tag+'the lit tab sits straight under its section with the static neck on every page, '+JSON.stringify(off));
+  /* CHANGED 28 December, the owner: Quick release sits under Discover, so its word is read on that row */
+  await pg.evaluate(()=>setTab(TAB.QUICK)); await pg.waitForTimeout(900);
   const fs=await pg.evaluate(()=>{const f=s=>{const e=[...document.querySelectorAll(s)].filter(x=>x.offsetParent)[0];return e?getComputedStyle(e).fontSize+'/'+getComputedStyle(e).fontWeight:null;};
    const all=[...new Set([...document.querySelectorAll('#tabbar .tabtop .n')].filter(x=>x.offsetParent).map(e=>getComputedStyle(e).fontSize+'/'+getComputedStyle(e).fontWeight))];
-   return [f('#secbar .secb .sn'),f('#secbar .qkb .sn')].concat(all);});
+   return [f('#secbar .secb .sn'),f('#quickgo .n')].concat(all);});
   /* the owner's 20 December order: type in the header 7 per cent up at 1920, as --tk (1 at 1440 or under, 1.07 at 1920 or over): 13 px times it, at 500 */
   /* CHANGED 21 December, owner ruling: menu type a smidge thicker, 500 to 550 */
   const tkv=await pg.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tk')));
   const want=(Math.round(13*tkv*100)/100)+'px/550', tkWant=W>=1920?1.07:1;
-  ok(tkv===tkWant&&fs.every(v=>v&&v.replace(/(\.\d\d)\d*px/,'$1px')===want.replace(/(\.\d\d)\d*px/,'$1px')),'NP9: '+tag+'the words are the comp\'s 13 px at 550 times the type factor '+tkv+', Quick with the rest, '+JSON.stringify([want,fs]));
+  ok(tkv===tkWant&&fs.every(v=>v&&v.replace(/(\.\d\d)\d*px/,'$1px')===want.replace(/(\.\d\d)\d*px/,'$1px')),'NP9: '+tag+'the words are the comp\'s 13 px at 550 times the type factor '+tkv+', Quick release with the rest, '+JSON.stringify([want,fs]));
   /* a press leaves no ring */
   await pg.evaluate(()=>setTab(2)); await pg.waitForTimeout(900);
   await pg.mouse.click(10,500);

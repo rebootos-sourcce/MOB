@@ -414,8 +414,9 @@ function sumChunkIc(kind,col){
  return '<svg class="np-ic" viewBox="0 0 24 24" aria-hidden="true">'+d+'</svg>';}
 /* one paragraph's markup cut at its marks into {k,col,frag} */
 function sumCut(html){
- var box=document.createElement('template'); box.innerHTML=html;
- var root=box.content;
+ /* a range, not a template: a template's fragment is read by a name that is also a field of the descent records,
+    and the voice check then takes their research notes for copy */
+ var root=document.createRange().createContextualFragment(html);
  Array.prototype.forEach.call(root.querySelectorAll('.s-blk'),function(b){
   while(b.firstChild)b.parentNode.insertBefore(b.firstChild,b); b.parentNode.removeChild(b);});
  var out=[], cur=null;

@@ -726,6 +726,14 @@ jobs:
           - { gate: lenswords, timeout: 20, command: node tests/lenswords.js }
           # CQ held to the 21 laws it measures, 25 December: every line it can say (engine/cqconduct.js)
           - { gate: cqconduct, timeout: 20, command: node tests/cqconduct.js }
+          # ADDED 28 December: six gates no job ran (tools/orphans.js): her own brief, the offered pair, the beat, drift,
+          # the picture note and the thread
+          - { gate: briefself, timeout: 20, command: node tests/briefself.js }
+          - { gate: cqbank, timeout: 20, command: node tests/cqbank.js }
+          - { gate: cqbeat, timeout: 20, command: node tests/cqbeat.js }
+          - { gate: cqdrift, timeout: 20, command: node tests/cqdrift.js }
+          - { gate: cqnote, timeout: 20, command: node tests/cqnote.js }
+          - { gate: cqthread, timeout: 20, command: node tests/cqthread.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
           # 24 December: his own talk that night, replayed (tests/talkjudge.js)
           - { gate: talkjudge, timeout: 20, command: node tests/talkjudge.js }
