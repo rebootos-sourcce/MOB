@@ -74,7 +74,7 @@ and it is written down here so nobody reads the mark as complete.
 - [ ] **PAY19-6, recount the releasable sentences** before any pack is sold.
 - [ ] **PAY19-7, pattern packs.** 100, 200, 400, 800 and 1200 ("mega"). Not built, not shown.
 - [ ] **PAY19-8, themed packs** of about 200: creative expression, artistic expression, leadership. They tailor releases to the theme. Not built, not shown.
-- [ ] **PAY19-10, talking time packs.** Proposed: 60 minutes $4, 200 minutes $12. Needs PAY19-4 first. Not built, not shown.
+- [ ] **PAY19-10, talking time packs.** Proposed: 60 minutes $9, 200 minutes $25. Needs PAY19-4 first. Not built, not shown.
 - [ ] **PAY19-9, `funnel/buy.html` says "Checkout is not open yet"** while the terms page and the app sell plans. Check which is true and fix the page.
 
 ## WALK15. 27 DECEMBER. THE JOURNEYS TAB IS OFF THE EDGE ON A PHONE. Written down only.

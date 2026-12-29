@@ -6716,6 +6716,6 @@ He typed yes to: free, plus one paid plan at $19 a month. OVERRIDDEN by it: the 
 - **Practitioner.** $99, shown as "opens soon".
 - **Refunds.** No change: seven days.
 - **Packs, his words, typed:** extra pattern packs of 100, 200, 400, 800 or a 1200 "mega" pack, and themed packs of about 200 (creative expression, artistic expression, leadership) that tailor releases to that theme. Recorded; no pack checkout yet and no pack is shown.
-- **Pack prices, PROPOSED by the team, not ruled and shown nowhere:** 100 for $4, 200 for $6, 400 for $11, 800 for $20, 1200 for $28.
-- **Talking time packs.** He also typed that people should be able to buy packs for more talking time. **PROPOSED, not shown or sold:** 60 minutes for $4, 200 minutes for $12.
+- **Pack prices, PROPOSED by the team, not ruled and shown nowhere:** 100 for $9, 200 for $15, 400 for $25, 800 for $45, 1200 for $65. Raised 29 December, his words: "I think we should raise the prices." Every pack now costs more per pattern than the $19 plan.
+- **Talking time packs.** He also typed that people should be able to buy packs for more talking time. **PROPOSED, not shown or sold:** 60 minutes for $9, 200 minutes for $25 (raised the same day).
 - **Not live yet.** Checkout charges the Stripe price, so no screen says $19 or 240 minutes until the server and Stripe do. The order: server takes the $19 price as tier one and keeps the old $12 price named; then the Stripe price; then `PLAN_ONE_PLAN` in `engine/plan.js`. `TASKS.md` PAY19.
