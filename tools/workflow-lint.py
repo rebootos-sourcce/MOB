@@ -385,6 +385,13 @@ BROWSER = {
     'lenswords': ('node tests/lenswords.js', 20),
     # CQ held to the 21 laws it measures, 25 December: every line it can say, headless (tests/cqconduct.js).
     'cqconduct': ('node tests/cqconduct.js', 20),
+    # six gates no job ran, 28 December.
+    'briefself': ('node tests/briefself.js', 20),
+    'cqbank': ('node tests/cqbank.js', 20),
+    'cqbeat': ('node tests/cqbeat.js', 20),
+    'cqdrift': ('node tests/cqdrift.js', 20),
+    'cqnote': ('node tests/cqnote.js', 20),
+    'cqthread': ('node tests/cqthread.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
     # 24 December: his own talk that night replayed. No place or feeling told, no

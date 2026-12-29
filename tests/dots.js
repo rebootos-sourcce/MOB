@@ -16,7 +16,7 @@ const ok=(c,m)=>{if(c){pass++;console.log('  ok   '+m);}else{fail++;console.log(
  ok([0,1,20,21,40,41,60,61,80,81,100].map(p=>{const s=E.amountOf(p);return s.nm+' '+s.dots;}).join('|')===
   ['none 0','low 1','low 1','some 2','some 2','medium 3','medium 3','high 4','high 4','full 5','full 5'].join('|'),
   'a good thing has its own words, never impairment words');
- const b=await chromium.launch();
+ const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath()});
  for(const [W,H] of [[1440,900],[390,844]]){
   const tag=W+': ', p=await b.newPage({viewport:{width:W,height:H}}), errs=[];
   p.on('pageerror',e=>errs.push(e.message));

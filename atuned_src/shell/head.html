@@ -12778,14 +12778,14 @@ body.tab-quick .mid .col{display:none}
 #quickpg .qpg-lab{display:flex;align-items:center;gap:8px;font-size:14px;line-height:20px;font-weight:550}
 #quickpg .qpg-lab svg{width:19px;height:19px;color:#2F6F8F}
 #quickpg .qpg-stops{display:flex;gap:2px;padding:4px;border-radius:999px;background:#FFFFFF}
-#quickpg .qpg-stops button{min-width:50px;height:36px;padding:0 6px;border:0;border-radius:999px;background:transparent;color:#3C4750;cursor:pointer;
+#quickpg .qpg-stops button{min-width:50px;height:var(--tap);padding:0 6px;border:0;border-radius:999px;background:transparent;color:#3C4750;cursor:pointer;
  font:inherit;font-size:14.5px;font-weight:550;font-variant-numeric:tabular-nums;transition:background-color var(--m-open) var(--m-ease-open)}
 #quickpg .qpg-stops button:hover{background:#EEF3F6}
 #quickpg .qpg-stops button[aria-checked=true]{background:#7EB8D4;color:#0B1418}
 #quickpg .qpg-field{grid-area:2/1;min-width:0;border:1px solid #C3D0D8;border-radius:70px;padding:9px}
 #quickpg .qpg-in{display:flex;align-items:center;gap:12px;min-height:120px;box-sizing:border-box;padding:30px 100px 30px 31px;border:1px solid #93A8B4;border-radius:60px;background:#FFFFFF;transition:border-color var(--m-open) var(--m-ease-open)}
 #quickpg .qpg-in:has(.qpg-box:focus){border-color:#2F6F8F}
-#quickpg .qpg-box{display:block;flex:1;min-width:0;height:30px;margin:0 0 0 28px;padding:0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;
+#quickpg .qpg-box{display:block;flex:1;min-width:0;box-sizing:border-box;height:var(--tap);min-height:var(--tap);margin:0 0 0 28px;padding:7px 0;border:0;outline:0;resize:none;overflow:hidden;background:transparent;
  font:inherit;font-size:20px;line-height:30px;font-weight:450;color:#1B1714}
 #quickpg .qpg-box:focus,#quickpg .qpg-box:focus-visible{outline:0;box-shadow:none}
 #quickpg .qpg-box::placeholder{color:#8B949B;opacity:1}
@@ -12811,7 +12811,7 @@ body.tab-quick .mid .col{display:none}
 #quickpg .qpg-stops button{flex:1 1 0;min-width:0;height:44px;padding:0}
 #quickpg .qpg-field{border-radius:40px;padding:7px}
 #quickpg .qpg-in{flex-wrap:wrap;column-gap:10px;row-gap:14px;min-height:0;padding:20px 16px 14px;border-radius:32px}
-#quickpg .qpg-box{order:-2;flex:1 1 100%;margin:0;font-size:17px;line-height:26px;height:52px}
+#quickpg .qpg-box{order:-2;flex:1 1 100%;margin:0;padding:0;font-size:17px;line-height:26px;height:52px}
 #quickpg .qpg-go{align-self:end;margin:0 22px 19px 0;width:52px;height:52px}
 }
 @media (prefers-reduced-motion:reduce){#quickpg .qpg-col *{transition:none}}

@@ -11,7 +11,7 @@
           sets the first and last dose (the pointer maths is unchanged by the scaling)
      PH3  Ritual at 390: each Level pill is wide enough to hold "Level 1" on one line, and
           each calendar block is wide enough to read, the week scrolling inside its frame
-     PH4  Quick at 390: it is the first of the thumb tabs, is the thing under its own
+     PH4  Quick release at 390: it is the first page under Discover, is the thing under its own
           centre, and a real press on it opens the Quick page
      PH5  Compass at 1920: after a station is chosen, the tooltip does not sit over the
           next row's click, and rows pressed one after another in order all select
@@ -112,19 +112,22 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(errs.length===0,'PH3: no page errors, '+errs.slice(0,2).join(' | '));
   await cx.close();}
 
- /* PH4 */
+ /* PH4. CHANGED 28 December, the owner: Quick release left the thumb tabs and sits under Discover, left of Story */
  {const {pg,errs,cx}=await OPEN(390,844,'COMPASS');
+  const tab=await pg.evaluate(()=>{var r=document.querySelector('#secbar .secb[data-sec="discover"]').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,w:r.width,h:r.height,b:r.bottom};});
+  ok(tab.w>=44&&tab.h>=44&&tab.b<=844.5&&tab.b>780,'PH4: Discover is a thumb tab at the screen\'s foot, at the tap floor, '+tab.w.toFixed(0)+' x '+tab.h.toFixed(0));
+  await pg.mouse.click(tab.x,tab.y); await pg.waitForTimeout(600);
   const R=await pg.evaluate(()=>{var q=document.getElementById('quickgo'), r=q.getBoundingClientRect(), e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-   var all=[].filter.call(document.querySelectorAll('#secbar button'),function(b){return b.getBoundingClientRect().width>0;});
-   return {w:r.width,h:r.height,l:r.left,rt:r.right,b:r.bottom,hit:!!(e&&(e===q||q.contains(e))),first:all[0]===q,x:r.left+r.width/2,y:r.top+r.height/2};});
-  ok(R.w>=44&&R.h>=44,'PH4: Quick is drawn as a thumb tab at the tap floor, '+R.w.toFixed(0)+' x '+R.h.toFixed(0));
-  ok(R.l>=0&&R.rt<=390.5&&R.b<=844.5&&R.b>780,'PH4: Quick is inside the screen at its foot, '+R.l.toFixed(0)+' to '+R.rt.toFixed(0)+', '+R.b.toFixed(0));
-  ok(R.hit,'PH4: the thing under Quick\'s centre is Quick');
-  ok(R.first,'PH4: Quick is the first of the tabs');
-  ok(await pg.evaluate(()=>!document.querySelector('.navtog')&&document.querySelectorAll('.qkb').length===1),'PH4: there is one Quick and no dropdown to open for it');
+   var all=[].filter.call(document.querySelectorAll('#tabbar .tabtop'),function(b){return b.getBoundingClientRect().width>0;});
+   return {w:r.width,h:r.height,l:r.left,rt:r.right,hit:!!(e&&(e===q||q.contains(e))),first:all[0]===q,x:r.left+r.width/2,y:r.top+r.height/2};});
+  ok(R.w>=44&&R.h>=44,'PH4: Quick release is drawn under Discover at the tap floor, '+R.w.toFixed(0)+' x '+R.h.toFixed(0));
+  ok(R.l>=0&&R.rt<=390.5,'PH4: Quick release is inside the screen, '+R.l.toFixed(0)+' to '+R.rt.toFixed(0));
+  ok(R.hit,'PH4: the thing under Quick release\'s centre is Quick release');
+  ok(R.first,'PH4: Quick release is the first page of Discover');
+  ok(await pg.evaluate(()=>!document.querySelector('.navtog')&&document.querySelectorAll('#quickgo').length===1&&!document.querySelector('.qkb')),'PH4: there is one Quick release and no dropdown to open for it');
   await pg.mouse.click(R.x,R.y); await pg.waitForTimeout(600);
   const on=await pg.evaluate(()=>document.body.classList.contains('tab-quick'));
-  ok(on,'PH4: a press on Quick opens the Quick page');
+  ok(on,'PH4: a press on Quick release opens its page');
   ok(errs.length===0,'PH4: no page errors, '+errs.slice(0,2).join(' | '));
   await cx.close();}
 

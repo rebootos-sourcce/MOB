@@ -34,7 +34,9 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers
 const JSONH = Object.assign({ 'content-type': 'application/json' }, CORS);
 const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'ready' }, v2: { state: 'ready' }, identityVersion: 'source-identity-1',
   conversationRevision: 'conversation-recovery-1', provider: 'Anthropic', model: 'stand-in', brief: true, briefRevision: 'person-brief-2', wantsRevision: 'talk-wants-1' };
-const MODEL = 'Sure, I have that right here for you.';
+/* CHANGED 28 December: a reply that asks nothing, or one bare question after something heavy, is now stood in for (the
+   owner: never left hanging, srcStandIn). The stand in model says two sentences and asks, so it is used as it is */
+const MODEL = 'Sure, I have that right here. What would you like first?';
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
@@ -56,7 +58,7 @@ const MODEL = 'Sure, I have that right here for you.';
   const fresh = () => p.evaluate(() => {
     if (RUN.open) relClose(); HUB.armed = null; HUB.story = null; HUB.done = null;
     if (!window.ONE) { loadP(2); const o = JSON.parse(JSON.stringify(CURP)); o.id = 'hubwants'; o.name = 'Zofia'; delete o.ex; delete o.example; delete o.showonly; o.story = { text: '', entries: [] }; PROFILES.push(o); window.ONE = o; }
-    CURP = window.ONE; CURP.story = { text: '', entries: [] }; loadProfile(CURP); S.who = 0; ST_TEXT = ''; srcFresh(); setTab(TAB.STORY); render(); });
+    CURP = window.ONE; CURP.story = { text: '', entries: [] }; loadProfile(CURP); S.who = 0; ST_TEXT = ''; srcFresh(); setTab(TAB.STORY); render(); /* past the first press's explanation, which tests/releasetalk.js holds */ hrFirst(); });
   await p.evaluate(() => {
     if (typeof OB !== 'undefined' && OB.open) obClose();
     SRC_MODEL.page = { c: 'yes', by: 'Anthropic', v: 2, scopes: { utterance: true, session: true, localHistory: true, shareHistory: true }, at: new Date().toISOString() }; });
@@ -122,7 +124,7 @@ const MODEL = 'Sure, I have that right here for you.';
     y = await hub('no'); ok(y.line === 'Okay. Nothing has started.', 'a no there ends it: ' + y.line);
     await fresh(); { const w = await record(); ok(w === was, 'and nothing was written: ' + differ(was, w)); }
     await turn('I am so angry at my brother', 'none'); r = await turn('okay so get it out of me', 'quick-release'); y = await hub('20');
-    ok(r.armed === 'ask' && /^That's .*anger.*up to 20 lines\.(?: I'll keep your story first\.)? Start\?$/.test(y.line) && y.armed === 'qr', 'it is about the feeling just named, and a size is a yes to the offer and still not to Start: ' + y.line); await hub('no'); await fresh();
+    ok(r.armed === 'ask' && /^That's .*anger.*up to 20 lines\.(?: I'll keep your story first\.)? This is a release\. Find a comfortable place .*Say yes when you're ready\. Start\?$/.test(y.line) && y.armed === 'qr', 'it is about the feeling just named, and a size is a yes to the offer and still not to Start: ' + y.line); await hub('no'); await fresh();
     r = await turn(null, 'quick-release'); y = await hub('no thanks'); ok(r.armed === 'ask' && y.hit && y.line === 'Okay.' && !y.armed, 'a no to the offer: ' + y.line);
     r = await turn(null, 'quick-release'); ok(r.shown === MODEL && r.armed === null && (r.body.abilities || []).length > 5 && r.body.abilities.indexOf('quick-release') < 0, 'it is not offered again in that talk: ' + r.shown);
     await fresh(); r = await turn(null, 'quick-release'); ok(r.armed === 'ask', 'a new talk may offer it');
@@ -167,7 +169,7 @@ const MODEL = 'Sure, I have that right here for you.';
   g('IGNORED · used as today');
   {
     await fresh();
-    for (const w of ['delete-story', 'del', 'delete', 'release', 'Quick-Release', '', 'none', 7, null, { a: 1 }, ['quick-release'], '__proto__', 'constructor']) { const r = await turn(null, w); if (r.shown !== MODEL || r.armed) ok(false, 'wants ' + JSON.stringify(w) + ' was taken: ' + r.shown); }
+    for (const w of ['delete-story', 'del', 'delete', 'release', 'Quick-Release', '', 'none', 7, null, { a: 1 }, ['quick-release'], '__proto__', 'constructor']) { const r = await turn(null, w); /* CHANGED 28 December: deep in a talk the model's question may be cut and another put behind its words; the words are still the model's */ if (r.shown.indexOf(MODEL.split('. ')[0] + '.') !== 0 || r.armed) ok(false, 'wants ' + JSON.stringify(w) + ' was taken: ' + r.shown); }
     ok(true, 'an unknown or a malformed name leaves the reply as it is');
     await fresh(); await hub('let me tell you a story'); let r = await turn('he came home late and shouted at us', 'quick-release');
     ok(!('abilities' in r.body) && r.shown === MODEL && !r.armed, 'inside a story nothing is sent or offered: ' + r.shown);
@@ -188,7 +190,8 @@ const MODEL = 'Sure, I have that right here for you.';
   {
     await fresh();
     const seat = await p.evaluate(() => { const s = srcPersonBriefNow; srcPersonBriefNow = function () { return window.B = { text: 'x Guesses, not confirmed: What feels heaviest is at the throat.', sure: 'x', parts: [{ k: 'topic', g: 'guess', w: ['the throat'], t: 'throat' }] }; }; window.SPB = s; return 1; });
-    let r = await turn('my boss moved the deadline again', 'none', 'Does the throat feel like the part of it?');
+    /* CHANGED 28 December: a body place they did not name is now cut from a reply (cqDrift), so they name it first */
+    let r = await turn('my boss moved the deadline again and my throat went tight', 'none', 'That is a lot to take on. Does the throat feel like the part of it?');
     const q = r.shown; await turn('that is not me', 'none');
     const v = await p.evaluate(() => { srcPersonBriefNow = window.SPB; return SRC_VERDICTS.map(x => [x.seat, x.v]); });
     ok(/throat/.test(q) && v.length === 1 && v[0][0] === 'throat' && v[0][1] === 'no', 'the place the model asked about is turned down, and no other: ' + JSON.stringify([q, v]));

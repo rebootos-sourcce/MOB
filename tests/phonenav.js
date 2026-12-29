@@ -2,7 +2,7 @@
    overwhelming and fill up the entire screen. It's got to be very simple and
    very clean." Run: node tests/phonenav.js  (ATUNED_FILE names the build.)
 
-   N1  five thumb tabs fixed at the foot: Quick, Discover, Play, Flow, Embody,
+   N1  four thumb tabs fixed at the foot: Discover, Play, Flow, Embody (Quick release is a page under Discover),
        icon over word, 44 or more each way, the chosen one lit and aria-current
    N2  the top is one 52 line, logo and profile; search, the guide, the profile
        loader and Clients are rows in the profile menu and each one works
@@ -29,6 +29,8 @@ const NAV=()=>{
  return {bar:shown(bar),pos:getComputedStyle(bar).position,bt:br.top,bb:br.bottom,bh:br.height,H:innerHeight,W:innerWidth,
   tabs:[...bar.querySelectorAll('button')].filter(shown).map(one),pill,
   row:shown(row),rh:row.getBoundingClientRect().height,rows:[...row.querySelectorAll('.tabtop')].filter(shown).map(one),rl:row.getBoundingClientRect().left,rr:row.getBoundingClientRect().right,
+  /* CHANGED 27 December, the owner's even spacing on a phone: 8 above and under the top line on every page but Games and the Story page's plain view (body without st-full), so 62 there */
+  line:(c=>c.contains('tab-games')||(c.contains('tab-story')&&!c.contains('st-full'))?52:62)(document.body.classList),
   toph:top.height,topc:[...document.querySelectorAll('.top button,.top select,.top input:not(.tabnames-i)')].filter(e=>shown(e)&&!bar.contains(e)&&!row.contains(e)).map(e=>e.id),
   navtog:shown(document.getElementById('navtog'))||shown(document.querySelector('.top.navopen')),
   sw:document.documentElement.scrollWidth,bsw:document.body.scrollWidth};};
@@ -64,7 +66,7 @@ const NAV=()=>{
    ok(sec?(lit.length===1&&lit[0].t===sec&&pl.length===1&&pl[0].t===sec):(lit.length===0&&pl.length===0),at+'N1 the chosen tab is lit and aria-current, '+J([lit.map(x=>x.t),pl.map(x=>x.t)]));
    ok(!n.navtog,at+'N4 no dropdown menu');
    ok(J(n.topc)===J(['brand','profbtn']),at+'N2 the logo and the profile are all the top line holds, '+J(n.topc));
-   ok(Math.abs(n.toph-(want.length?96:52))<=2,at+'N2 N3 the bar is 52, and 44 more with a row, '+n.toph);
+   ok(Math.abs(n.toph-(n.line+(want.length?44:0)))<=2,at+'N2 N3 the bar is '+n.line+', and 44 more with a row, '+n.toph);
    ok(n.row===want.length>0&&J(n.rows.map(x=>x.t))===J(want),at+'N3 the row holds '+J(want)+', '+J(n.rows.map(x=>x.t)));
    if(want.length){
     ok(Math.abs(n.rh-44)<=1&&n.rows.every(x=>x.w>=44&&x.h>=44&&x.font>=12),at+'N3 44 tall, a finger each, 12px or more, '+J(n.rows.map(x=>[Math.round(x.w),Math.round(x.h),x.font])));

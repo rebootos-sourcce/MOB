@@ -1427,8 +1427,8 @@ function qpgGrow(){
  var t=document.getElementById('qpg-text'); if(!t)return;
  t.style.height='';
  if(!t.scrollHeight)return;
- var lh=parseFloat(getComputedStyle(t).lineHeight)||30, max=lh*3;
- t.style.height=Math.min(max,Math.max(lh,t.scrollHeight))+'px';
+ var cs=getComputedStyle(t), lh=parseFloat(cs.lineHeight)||30, pad=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0), max=lh*3+pad;
+ t.style.height=Math.min(max,Math.max(lh+pad,t.scrollHeight))+'px';
  t.style.overflowY=t.scrollHeight>max+1?'auto':'hidden';}
 if(typeof atuResize==='function')atuResize(qpgGrow);
 /* the addresses a press releases: the ones the words reach, and where the
