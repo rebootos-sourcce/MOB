@@ -794,6 +794,8 @@ jobs:
           - { gate: seaqreact, timeout: 20, command: node tests/seaqreact.js }
           # the yes sounds, 25 December: the schedule, held on heavy moments and under CQ, never on a refused save (tests/earcon.js)
           - { gate: earcon, timeout: 20, command: node tests/earcon.js }
+          # SeaQ's pick cue, 28 December: one note and a glow once a turn, never on a loss, a hurt or safety (tests/cqpick.js)
+          - { gate: cqpick, timeout: 20, command: node tests/cqpick.js }
           # the morning, 25 December: the day's places sized to the minutes, First morning once (tests/morning.js)
           - { gate: morning, timeout: 20, command: node tests/morning.js }
           # two ways to understand, one way to act, 24 December (CQ design D2): the reply may name what was asked for, and nothing runs or is written without a yes

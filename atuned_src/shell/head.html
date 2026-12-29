@@ -503,6 +503,13 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
 [data-voice="speaking"]{outline:5px double var(--gold);outline-offset:3px;animation:voiceRing .9s var(--ease-breath) infinite}
 .st-glow[data-voice]{border-radius:50%}
 @keyframes voiceRing{0%,100%{outline-color:var(--gold)}50%{outline-color:transparent}}
+/* the glow with SeaQ's pick cue (cqPickGlow, ui/sound.js): a soft ring, once */
+.cqp-glow{position:fixed;z-index:2000;pointer-events:none;border-radius:50%;opacity:0;
+background:radial-gradient(closest-side,transparent 45%,color-mix(in srgb,var(--gold) 38%,transparent) 72%,transparent);
+animation:cqpGlow 1.4s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes cqpGlow{0%{opacity:0;transform:scale(.94)}30%{opacity:1}100%{opacity:0;transform:scale(1.04)}}
+body.rm .cqp-glow,body.quiet .cqp-glow{display:none}
+@media (prefers-reduced-motion:reduce){.cqp-glow{display:none}}
 body.rm [data-voice]{animation:none}
 @media (prefers-reduced-motion:reduce){[data-voice]{animation:none}}
 .msg-b{position:relative;flex:0 0 auto;min-width:var(--tap);min-height:var(--tap);padding:0 12px;border:0;

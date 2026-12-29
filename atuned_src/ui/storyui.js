@@ -2101,6 +2101,8 @@ function stCommit(chime){
     nowhere else, after the browser kept it */
  if(typeof sfxHeavy==='function'&&(safe||(typeof cqgLoss==='function'&&cqgLoss(text))))sfxHeavy();
  else if(chime==='bank'){ if(typeof sfx==='function')sfx('bank'); }
+ /* SeaQ put it in the bank: its own cue in place of the keep, and nothing on a hurt. An award earned here still sounds (earn, on the row). */
+ else if(chime==='seaq'&&k)cqPickCue([text]);
  else if(typeof sfxYes==='function')sfxYes('story');
  return {ok:true,k:k,kept:kept,bands:bands,text:text,t:entT,saved:true};}
 
@@ -5172,7 +5174,7 @@ function srcBank(row,u){
  if(last&&CQ_OFFER_LINE.test(last.t)&&CQ_BANK_YES.test(String(u.t||''))&&!u.banked){
   u.banked=true;
   var was=CURP.practice, w=cqBankWrite(was||practiceBlank(),pair);
-  if(w.ok&&!w.had){CURP.practice=w.P; if(pSave()!==true){CURP.practice=was; status('Not saved. Your browser refused the write. Nothing changed.','fail');}}
+  if(w.ok&&!w.had){CURP.practice=w.P; if(pSave()!==true){CURP.practice=was; status('Not saved. Your browser refused the write. Nothing changed.','fail');} else cqPickCue();}
   else if(!w.ok)status('Not saved. Nothing changed.','fail');}
  else if(CQ_OFFER_LINE.test(row.q)&&cqBanked(CURP.practice,pair)){row.tq=row.q; row.q=CQ_BANKED_LINE; if(row.mq)row.mq=CQ_BANKED_LINE; if(row.stand)row.stand=CQ_BANKED_LINE;}}
 /* THE PICTURE NOTE (engine/cqnote.js): held for this talk only, sent back with the next turn, never shown or saved.
