@@ -63,7 +63,7 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
   if(w>600){await p.setViewportSize({width:1440,height:900}); await p.waitForTimeout(400);
    const one=await p.evaluate(()=>{const s=document.getElementById('settings'), seen=q=>[...document.querySelectorAll(q)].filter(e=>e.getClientRects().length), r=seen('#plantiers .pt-row').map(e=>e.getBoundingClientRect());
     return {rows:r.length,level:new Set(r.map(x=>Math.round(x.top)+'x'+Math.round(x.width)+'x'+Math.round(x.height))).size,over:s.scrollHeight-s.clientHeight,second:seen('#tabbar .tabtop,#settings .ac-ixb').length};});
-   ok(one.rows===5&&one.level===1&&one.over<=1&&one.second===0,at+'Billing fits one screen, five equal tiers in one row, one navigation '+JSON.stringify(one));
+   ok(one.rows===3&&one.level===1&&one.over<=1&&one.second===0,at+'Billing fits one screen, three equal cards in one row, one navigation '+JSON.stringify(one));
    await p.setViewportSize({width:w,height:h});}
   ok(errs.length===0,at+'no page errors '+errs.join(' | '));
   }catch(e){ok(false,at+String(e.message).split('\n')[0]);}

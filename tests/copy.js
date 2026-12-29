@@ -75,7 +75,7 @@ const BANNED=[
     The true sentence is that an account is needed, and the quiz needs none. */
  ['funnel', /\bpress guest at the door\b/i, 'there is no Guest button; an account is needed to use the app'],
  ['funnel', /\buse at[uü]ned without an account\b/i, 'an account is needed to use the app; only the quiz needs none'],
- ['funnel', /\bpaid plans are not open yet\b/i, 'three paid plans are open since 16 November; only Practitioner is not'],
+ ['funnel', /\bpaid plans are not open yet\b/i, 'one paid plan is open (Tier 1, 29 December); only Practitioner is not'],
  ['all', /no request of any kind while you use it/i, 'the app sends a first visit code, a topic and marks'],
  ['all', /\bonly on your device\b/i, 'a first visit sends to our server'],
  ['all', /some things leave, and only when you choose/i, 'a first visit sends without a choice'],
@@ -219,9 +219,9 @@ const REQUIRED=[
  ['terms-page', [/\b911\b/, /\bdanger\b/i], '911 for danger now'],
  ['terms-page', [/\bnumbers\b/i, /\bUnited States\b/], 'that the numbers are United States numbers'],
  /* NAMED CHANGE, 20 December: checkout has been open since 16 November, so
-    Terms section 6 says three paid plans are open and only Practitioner is
-    not. The old sentence is held out by the banned table above. */
- ['terms-page', [/\bthree paid plans are open\b/i], 'that the three paid plans are open'],
+    Terms section 6 says one paid plan is open (29 December) and only
+    Practitioner is not. The old sentence is held out by the banned table above. */
+ ['terms-page', [/\bone paid plan is open\b/i, /\bTier 1, 19 dollars a month\b/i], 'that one paid plan is open, at 19'],
  ['terms-page', [/\bPractitioner\b[^.]{0,40}\bis not open yet\b[^.]{0,20}\bnobody can buy it\b/i], 'that only Practitioner is not open yet, and nobody can buy it'],
  ['terms-page', [/\bYou need an account to pay\b/i], 'that paying needs an account'],
  ['terms-page', [/\byou type your card on Stripe's own page\b/i], 'that the card is typed on Stripe, not here'],
@@ -278,7 +278,7 @@ function hold(scope,surface,text,need){
  if(quiz.length)fail('self','the quiz line, true on the quiz, is called banned: '+JSON.stringify(quiz));
  /* the rung's old name is caught on the funnel too, and the new one passes */
  if(banned('funnel','The free plan costs nothing. Paid plans are not open yet.').length!==1)fail('self','the old false Terms line is not called banned');
- if(banned('funnel','Three paid plans are open. Practitioner is not open yet, and nobody can buy it.').length)fail('self','the true Terms line is called banned');
+ if(banned('funnel','One paid plan is open. Practitioner is not open yet, and nobody can buy it.').length)fail('self','the true Terms line is called banned');
  if(banned('funnel','You can use Atüned without an account. Press Guest at the door.').length!==2)fail('self','the old false Terms section 5 line is not called banned twice');
  if(banned('funnel','You need an account to use Atüned. The quiz needs none.').length)fail('self','the true Terms section 5 line is called banned');
  if(banned('funnel','Tier four cannot be bought yet.').length!==1)fail('self','the old top rung name is not called banned');

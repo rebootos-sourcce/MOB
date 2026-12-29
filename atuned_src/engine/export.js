@@ -106,6 +106,7 @@ if(typeof module!=='undefined'&&module.exports){
                  planYear:planYear, PLAN_YEAR_FREE:PLAN_YEAR_FREE,
                  PLAN_PRICE:PLAN_PRICE, planPrice:planPrice, planLadder:planLadder,
                  PLAN_ONE_PLAN:PLAN_ONE_PLAN, planOnePlan:planOnePlan,
+                 PLAN_TALK_MIN:PLAN_TALK_MIN, planCardLines:planCardLines, planSeen:planSeen, planMyPrice:planMyPrice,
                  planFromServer:planFromServer, planMoneyBad:planMoneyBad,
                  LEAD_SEES:LEAD_SEES, LEAD_HIDDEN:LEAD_HIDDEN, leadSees:leadSees,
                  EQUIV:EQUIV, EQUIV_NONE:EQUIV_NONE, equivOf:equivOf, planWorth:planWorth,

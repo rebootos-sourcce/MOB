@@ -120,7 +120,8 @@ require('./net.js').guardBrowser(browser);
   out.push(planOf(lockPlan()).k, planSees(lockPlan(),'sab'));
   CURP.plan={tier:'free',status:'',granted:0,carried:0,base:null,since:null,until:null}; pPersist();
   return out;});
- ok(paid[0]==='two'&&paid[1]===true&&paid[2]===false,
+ ok(paid[0]==='two'&&paid[1]===true&&paid[2]===true, /* CHANGED 29 December: any paid plan sees every layer */
+ 
   'a live tier two on the own record survives a trip through every example and still reads tier two, '+JSON.stringify(paid.slice(0,3)));
  ok(paid[3]==='free'&&paid[4]===false,
   'a cancelled tier three on the own record still reads free after an example was opened, '+JSON.stringify(paid.slice(3)));

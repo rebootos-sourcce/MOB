@@ -4578,6 +4578,8 @@ const plan=await page.evaluate(()=>{
  let called=null;
  bindPlan(function(what,tier){called={what:what,tier:tier};});
  profileSheet();
+ o.upLive=!!document.querySelector('#sheet #planup');
+ CURP.plan=null; profileSheet();
  document.getElementById('planup').click();
  o.called=called;
  bindPlan(null);
@@ -4585,7 +4587,7 @@ const plan=await page.evaluate(()=>{
  sheetShut();
  return o;});
 ok(plan.boundAtBoot,'a booted build binds PLAN_HOST for real rather than leaving it null (round NW)');
-ok(/On\s*Free/.test(plan.free),'a record with no plan reads free');
+ok(/On\s*Tier 0/.test(plan.free),'a record with no plan reads free');
 ok(/100 patterns left of the 100 you were given/.test(plan.free),
  'and is inside the gift, with both halves of the number said');
 ok(/400 of new ground a month/.test(plan.free),
@@ -4597,8 +4599,8 @@ ok(/On\s*Tier 2/.test(plan.two)&&/580 of 800 left this month/.test(plan.two),
    sentence for tier two: saboteurs and complexes. */
 /* and since 5 December (c7e0dec, Avatar Stage 3a) the torus is a tier two
    layer in SIGHT, so the table's own sentence names it too */
-ok(/You can see\s*your own reading, with saboteurs, complexes and the torus/.test(plan.two),
- 'a tier two sheet says what tier two shows: your own reading, with saboteurs, complexes and the torus');
+ok(/You can see\s*your own reading, with saboteurs, complexes, hyper complexes, super complexes/.test(plan.two),
+ 'a tier two sheet says it shows every layer, as Tier 1 does');
 ok(!/You can see\s*everything/.test(plan.two)&&!/You can see\s*everything/.test(plan.free),
  'and nothing says everything, which was true only while sight was not for sale');
 ok(/You can see\s*your own reading, without what is running it/.test(plan.free),
@@ -4620,7 +4622,7 @@ ok(!/price of/.test(plan.two),
    for the year.", printed to a monthly payer. Monthly only is ruled. */
 ok(!/Paid for the year|for the year|allowance still arrives monthly/.test(plan.two),
  'a monthly subscriber is not told they paid for the year');
-ok(/On\s*Free/.test(plan.dead),
+ok(/On\s*Tier 0/.test(plan.dead),
  'a cancelled record reads free however high the tier written on it');
 /* "RERUNNING ANYTHING ALREADY OPEN COSTS NOTHING, ALWAYS" CAME OFF, round NW,
    22.K17 in PRIORITY.md. This gate used to pin that sentence to the screen
@@ -4638,13 +4640,11 @@ ok(!/Rerunning anything already open costs nothing/.test(plan.two),
 ok(/no customer number/.test(plan.two),'and the record says what it does not hold');
 ok(/not connected yet/.test(plan.status)&&plan.kind==='fail',
  'with nothing bound the control says so rather than opening a dead page');
-/* ONE PLAN, ONE CHARGE. This asserted checkout, with tier three, from a live
-   tier two record, which is the press that opened a second subscription and
-   billed both. A live plan is moved on the portal; free still reaches
-   checkout with its tier, asserted on the tiers below. */
-ok(plan.called&&plan.called.what==='portal'&&plan.called.tier===null,
- 'and once a host is bound, Move to on a live plan opens the portal and never a second checkout, got '
- +JSON.stringify(plan.called));
+/* CHANGED 29 December: nothing above Tier 1 is sold, so a live tier two has
+   no Move to, and Tier 0's reaches checkout for Tier 1 */
+ok(!plan.upLive&&plan.called&&plan.called.what==='checkout'&&plan.called.tier==='one',
+ 'a live older plan is offered no step, and from Tier 0 Move to is a checkout for Tier 1, got '
+ +JSON.stringify([plan.upLive,plan.called]));
 /* THE PROMISE. No key, no customer id, no card field anywhere in the build. */
 const leak=await page.evaluate(()=>{
  /* the embedded typeface is forty eight kilobytes of base64 and base64 is
@@ -4697,7 +4697,7 @@ const tiers=await page.evaluate(async()=>{
     finding a row by its press found nothing for tier four */
  o.rowSees={}; o.rowGo={}; if(g)[...g.querySelectorAll('.pt-row')].forEach(r=>{
   const k=r.getAttribute('data-pt');
-  o.rowSees[k]=(r.querySelector('.pt-sees')||{}).textContent||'';
+  o.rowSees[k]=[...r.querySelectorAll('.pt-li li')].map(l=>l.textContent).join('|');
   o.rowGo[k]=((r.querySelector('.pt-go')||{}).textContent||'').trim();
   if(k==='four')o.rowLine4=(r.querySelector('.pt-d')||{}).textContent||'';});
  o.closed4=(PLAN_BY.four.built===false);
@@ -4718,24 +4718,23 @@ const tiers=await page.evaluate(async()=>{
  o.closedPay=(typeof pwPayOpen==='function')&&pwPayOpen();
  o.pressesClosed=o.presses.slice();
  o.herePlan=((g.querySelector('.pt-row.on .pt-go')||{}).textContent||'').trim();
- o.goClosed={one:o.rowGo.one,two:o.rowGo.two,three:o.rowGo.three};
+ o.goClosed={one:o.rowGo.one};
  PW_PAY_SEAM=true; renderAccount();
  g=document.getElementById('plantiers');
  o.presses=[...g.querySelectorAll('[data-ptier]')].map(b=>b.getAttribute('data-ptier'));
  o.footOpen=(g.querySelector('.ac-gf')||{}).textContent||'';
  o.btns=[...g.querySelectorAll('[data-ptier]')].map(b=>[b.textContent,b.getAttribute('aria-label')]);
- /* where the Adds label and each mark start, measured from their own card */
- o.edges=[...g.querySelectorAll('.pt-row')].map(r=>{const x=r.getBoundingClientRect().left; /* the outer edge: the card in force is 2px of border and 7 of padding */
-  return [...r.querySelectorAll('.pt-add,.pt-mk')].map(e=>Math.round(e.getBoundingClientRect().left+parseFloat(getComputedStyle(e).paddingLeft)-x));});
+ /* the four rows of every card share a line, and the cards one width */
+ const cards=[...g.querySelectorAll('.pt-row')];
+ o.lines=['.pt-nm','.pt-pr','.pt-li','.pt-go'].map(q=>new Set(cards.map(c=>Math.round(c.querySelector(q).getBoundingClientRect().top))).size);
+ o.widths=new Set(cards.map(c=>Math.round(c.getBoundingClientRect().width))).size;
+ o.picks=cards.filter(c=>c.classList.contains('pick')).map(c=>c.getAttribute('data-pt'));
+ o.prices=cards.map(c=>c.querySelector('.pt-pr b').textContent);
  /* a press goes through the seam with the tier on the button */
  let called=null;
  bindPlan(function(what,tier){called={what:what,tier:tier};});
- const b2=g&&g.querySelector('[data-ptier="two"]'); if(b2)b2.click();
+ const b2=g&&g.querySelector('[data-ptier="one"]'); if(b2)b2.click();
  o.called=called;
- /* the bars: tier four's ground equals tier three's, so the bars match */
- const w=k=>{const r=g.querySelector('.pt-row[data-pt="'+k+'"]');
-  return r?r.querySelector('.pt-bar i').style.width:'';};
- o.bar3=w('three'); o.bar4=w('four');
  /* on tier two, the rows below carry no press */
  CURP.plan={tier:'two',status:'active',granted:800,carried:0,base:100,since:null,until:null};
  renderAccount();
@@ -4744,20 +4743,21 @@ const tiers=await page.evaluate(async()=>{
  o.foot2=[...g2.querySelectorAll('.ac-gf [data-tip]')].map(e=>e.getAttribute('data-tip')).join(' ');
  o.presses2=[...g2.querySelectorAll('[data-ptier]')].map(b=>b.getAttribute('data-ptier'));
  o.now2=[...g2.querySelectorAll('.pt-row.on .pt-nm')].map(e=>e.textContent);
+ o.prices2=[...g2.querySelectorAll('.pt-row .pt-pr b')].map(e=>e.textContent);
  /* a press on a live plan goes to the portal, never a second checkout */
  called=null;
- const b3=g2.querySelector('[data-ptier="three"]'); if(b3)b3.click();
+ planOpen('checkout','one');
  o.called2=called;
  /* and past_due is still live, so it goes the same way */
  CURP.plan.status='past_due'; renderAccount();
  called=null;
- const b3d=document.querySelector('#plantiers [data-ptier="three"]'); if(b3d)b3d.click();
+ planOpen('checkout','one');
  o.calledDue=called;
  /* an ended plan is free again, so a press is a checkout */
  CURP.plan.status='canceled'; renderAccount();
  o.planmanEnded=!!document.querySelector('#settings .ac-pane #planman');
  called=null;
- const b3c=document.querySelector('#plantiers [data-ptier="three"]'); if(b3c)b3c.click();
+ const b3c=document.querySelector('#plantiers [data-ptier="one"]'); if(b3c)b3c.click();
  o.calledEnded=called;
  /* A CLOSED TIER IS REFUSED AT THE DOOR, round RB, even by a caller that
     forgot to ask: the host is never reached and the status line says why */
@@ -4777,9 +4777,9 @@ const tiers=await page.evaluate(async()=>{
  return o;});
 ok(tiers.there,'Billing carries the tiers group');
 /* the top rung is named Practitioner since 17 October, keyed four still */
-ok(JSON.stringify(tiers.rows)===JSON.stringify(['Free','Tier 1','Tier 2','Tier 3','Practitioner']),
- 'one row per tier, in ladder order, the gift left out: '+JSON.stringify(tiers.rows));
-ok(JSON.stringify(tiers.now)==='["Free"]','the tier in force is marked, and only it: '+JSON.stringify(tiers.now));
+ok(JSON.stringify(tiers.rows)===JSON.stringify(['Tier 0','Tier 1','Practitioner']),
+ 'three cards, Tier 0, Tier 1 and Practitioner: '+JSON.stringify(tiers.rows));
+ok(JSON.stringify(tiers.now)==='["Tier 0"]','the tier in force is marked, and only it: '+JSON.stringify(tiers.now));
 /* P2-1 CLOSED STATE IS GONE, 16 November, 26a409e7, "Open checkout, per
    Lance's direct instruction." Billing still reads the paywall's answer to
    whether paying is open (pwPayOpen), but pwPayOpen() can no longer answer
@@ -4792,11 +4792,11 @@ ok(JSON.stringify(tiers.now)==='["Free"]','the tier in force is marked, and only
    longer read that way on a real build. tiers.foot/footOpen now measure
    the same open state twice; kept rather than reworked, since the open
    assertion right below still needs footOpen's real value. */
-ok(tiers.presses.join()===(tiers.closed4?'one,two,three':'one,two,three,four'),
+ok(tiers.presses.join()==='one',
  'once paying opens (the paywall\'s seam), from free every paid tier that can be bought has a press: '+tiers.presses.join());
 /* TIER FOUR IS CLOSED UNTIL BUILT, round PK, enforced round RB */
 if(tiers.closed4){
- ok(tiers.rowGo.four==='Not open yet','the closed rung says "Not open yet" where the press was: '+JSON.stringify(tiers.rowGo.four));
+ ok(tiers.rowGo.four==='Opens soon','Practitioner says "Opens soon" where a press would be: '+JSON.stringify(tiers.rowGo.four));
  ok(/Not open yet/.test(tiers.rowLine4||'')&&/None of it is built/.test(tiers.rowLine4||''),
   'and its line says it is not open and the suite is not built: '+JSON.stringify(tiers.rowLine4));
  ok(tiers.called4===null,'a checkout for tier four never reaches the billing host: '+JSON.stringify(tiers.called4));
@@ -4804,7 +4804,7 @@ if(tiers.closed4){
   'and the status line says so, by name: '+JSON.stringify(tiers.status4));
  ok(!tiers.sheet3up,'a person on tier three is offered no Move to Practitioner on the plan sheet');
 }
-ok(tiers.called&&tiers.called.what==='checkout'&&tiers.called.tier==='two',
+ok(tiers.called&&tiers.called.what==='checkout'&&tiers.called.tier==='one',
  'a press goes through planOpen to the same seam as Move to, with its own tier: '+JSON.stringify(tiers.called));
 ok(/On every tier, free included/.test(tiers.same)&&/your 108 somatic addresses and 4 field anchors/i.test(tiers.same)&&/rerunning anything already open/i.test(tiers.same),
  'what every tier gets is said once, across the top, from PLAN_ALWAYS');
@@ -4813,23 +4813,21 @@ ok(tiers.sameTips.length>=tiers.alwaysN&&tiers.sameTips.every(x=>x.b&&x.t&&x.b.t
  +JSON.stringify(tiers.sameTips.filter(x=>!(x.b&&x.tab==='0'&&x.h>=44))));
 ok(!/the whole reading/i.test(tiers.same+tiers.text),
  'and the whole reading is not on every tier any more, so no row says it');
-ok(/400 patterns a month/.test(tiers.text)&&/1,200 patterns a month/.test(tiers.text)&&/100 a week/.test(tiers.text)&&/10 patterns a week/.test(tiers.text),
- 'each row states its own grant in its own period');
-/* THE LADDER IS 12, 29, 59, 99, stated by the owner on 1 October and
-   superseding DECISIONS.md line 1095 (12, 24, 36, 99). These lines held
-   tiers one to three at "shown at checkout", then for one round asserted 24
-   and 36, so they assert his four figures and the absence of the superseded
-   two, not the absence of a price. */
-ok(/12 dollars a month/.test(tiers.text)&&/29 dollars a month/.test(tiers.text)
- &&/59 dollars a month/.test(tiers.text)&&/99 dollars a month/.test(tiers.text),
- 'every paid tier carries its stated price, 12, 29, 59 and 99');
-ok(!/\b(24|36) dollars/.test(tiers.text)&&!/shown at checkout/.test(tiers.text),
- 'the superseded 24 and 36 are nowhere, and no row is left unpriced');
+/* CHANGED 29 December: three cards, three lines each, and the prices are $0,
+   $19 and $99. 12, 29 and 59 are on no card a new person reads. */
+ok(/400 new patterns a month/.test(tiers.rowSees.one||'')&&/240 minutes of talking a month/.test(tiers.rowSees.one||'')&&/Every layer of your reading/.test(tiers.rowSees.one||''),
+ 'Tier 1 lists 400 patterns, 240 minutes and every layer: '+tiers.rowSees.one);
+ok(/100 patterns, then 10 a week/.test(tiers.rowSees.free||'')&&/30 minutes of talking a month/.test(tiers.rowSees.free||'')&&/Your own reading/.test(tiers.rowSees.free||''),
+ 'Tier 0 lists what it grants: '+tiers.rowSees.free);
+ok(JSON.stringify(tiers.prices)==='["$0 a month","$19 a month","$99 a month"]',
+ 'the three prices are $0, $19 and $99: '+JSON.stringify(tiers.prices));
+ok(!/\$(12|29|59)\b|\b(12|24|29|36|59) dollars/.test(tiers.text)&&!/shown at checkout/.test(tiers.text),
+ 'no price that is not on sale is printed, and no card is left unpriced');
 /* one dollar a pattern is the internal unit and is never published, and the
    flat rate the ladder was chosen for is not printed either */
 ok(!/(dollars?|cents?)\s+(a|per|each)\s+pattern/i.test(tiers.text),
  'no price is put against a single pattern');
-ok(tiers.bar3&&tiers.bar3===tiers.bar4,'tier four draws the same ground as tier three, '+tiers.bar3+' and '+tiers.bar4);
+ok(!/energy body|affirmation|\bpack/i.test(tiers.text),'no card names the energy body, packs or affirmations');
 /* NO SALES TROPES, and nothing counts down. The word sight is not printed: the
    owner did not know what it meant, so a customer would not. "Unlock" came
    off this list on 1 October: the ruling is his own, "where to go to unlock
@@ -4843,19 +4841,12 @@ ok(!/\b(level|rank|better|worse|behind|lower|beginner|advanced|mastery)\b/i.test
  'and no tier is a level of the person: the view is part of a tier, the payment is not mastery');
 /* WHICH TIER THE PERSON HAS, AND WHAT EVERY OTHER TIER UNLOCKS TO SEE, the two
    things the owner asked the upgrades page for on 1 October. */
-ok(/Your tier\s*Free/.test(tiers.text)&&/You see your own reading, without what is running it/.test(tiers.text),
+ok(/Your tier\s*Tier 0/.test(tiers.text)&&/You see your own reading, without what is running it/.test(tiers.text),
  'the page says first which tier the person has and what it shows: '+tiers.text.slice(0,260));
-/* since 5 December (c7e0dec, Avatar Stage 3a) SIGHT carries the torus on
-   tier two, the auric field on tier three and the energy body on tier four,
-   so tier four unlocks a layer of its own rather than repeating the tier below */
-ok(/Unlocks saboteurs\.$/.test(tiers.rowSees.one||'')&&/Unlocks complexes and the torus\.$/.test(tiers.rowSees.two||'')
- &&/Unlocks hyper complexes, super complexes, the registers and the auric field\.$/.test(tiers.rowSees.three||'')
- &&/Unlocks the energy body\.$/.test(tiers.rowSees.four||''),
- 'every other tier says what it unlocks to see, off the table: '+JSON.stringify(tiers.rowSees));
-ok(/Does not show saboteurs, complexes, hyper complexes and super complexes/.test(tiers.rowSees.free||''),
- 'and free says what it leaves out');
+ok(tiers.lines.every(n=>n===1)&&tiers.widths===1,'name, price, list and button share a line across three equal cards: '+JSON.stringify([tiers.lines,tiers.widths]));
+ok(JSON.stringify(tiers.picks)==='["one"]','Tier 1 is the one card picked out: '+JSON.stringify(tiers.picks));
 ok(!/kundalini/i.test(tiers.text),'the Kundalini has no surface yet, so no tier is sold on it');
-ok(/Locked: saboteurs, unlocked on Tier 1 and above/.test(tiers.text),
+ok(/Locked: saboteurs, complexes, hyper complexes, super complexes, the registers, the torus and the auric field, unlocked on Tier 1 and above/.test(tiers.text),
  'a free person is told what is locked and which tier opens each, in the lock\'s own words');
 /* P3-4, 24 October: Manage billing only for a record that names a paid tier,
    live or ended (planNamesPaid, engine/plan.js). On the free record above it
@@ -4869,20 +4860,18 @@ ok(!/Manage billing/.test(tiers.foot)&&/Press Manage billing/.test(tiers.foot2),
 ok(!tiers.planup,'and drops its own Move to, because the tiers below carry every press');
 ok((tiers.paneText.match(/On every tier/g)||[]).length===1,
  'what is on every tier is said once on the pane, not twice');
-ok(tiers.presses2.join()===(tiers.closed4?'three':'three,four'),'on tier two only the buyable rungs above are offered: '+tiers.presses2.join());
+ok(tiers.presses2.join()===''&&JSON.stringify(tiers.prices2)==='["$0 a month","$19 a month","$29 a month","$99 a month"]','on tier two the person keeps a card at their own price, with nothing above to buy: '+tiers.presses2.join()+JSON.stringify(tiers.prices2));
 ok(JSON.stringify(tiers.now2)==='["Tier 2"]','and tier two is the one marked');
 ok(tiers.called2&&tiers.called2.what==='portal'&&tiers.called2.tier===null,
  'on a live plan a press opens the portal, never a second checkout: '+JSON.stringify(tiers.called2));
 ok(tiers.calledDue&&tiers.calledDue.what==='portal',
  'past_due is still live, so it opens the portal too: '+JSON.stringify(tiers.calledDue));
-ok(tiers.calledEnded&&tiers.calledEnded.what==='checkout'&&tiers.calledEnded.tier==='three',
+ok(tiers.calledEnded&&tiers.calledEnded.what==='checkout'&&tiers.calledEnded.tier==='one',
  'an ended plan reads free, so a press is a checkout with its tier: '+JSON.stringify(tiers.calledEnded));
 /* 28 December, his words: "left justify the saboteurs", "Your plan", and "just tier 1, tier 2, tier 3" */
 ok(tiers.herePlan==='Your plan','the card in force says Your plan: '+JSON.stringify(tiers.herePlan));
-ok(JSON.stringify(tiers.btns)===JSON.stringify([1,2,3].map(n=>['Tier '+n,'Move to Tier '+n])),
- 'the presses read Tier 1, 2, 3 and are still named for what they do: '+JSON.stringify(tiers.btns));
-ok(tiers.edges.length===5&&new Set(tiers.edges.flat()).size===1,
- 'the Adds label and every list start on one left edge in every card: '+JSON.stringify(tiers.edges));
+ok(JSON.stringify(tiers.btns)===JSON.stringify([['Tier 1','Move to Tier 1']]),
+ 'the one press reads Tier 1 and is still named for what it does: '+JSON.stringify(tiers.btns));
 ok(tiers.small===0,'every control on the tiers meets the 44 pixel floor, '+tiers.small+' under it');
 
 /* ============================================================

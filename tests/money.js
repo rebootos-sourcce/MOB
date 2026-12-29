@@ -260,7 +260,12 @@ console.log('\n=== 5. the pay cycle walk\'s pinned copy, held to this engine ===
     planOf: '358948645ef3d2f9', planMoneyBad: 'ddd2e6e3c161e45e', planInGift: '2da85ba081f3c534',
     PLAN_LIVE: 'b34433a78cdeecc7', PLAN_DEAD: '0a158019a8dd305c', PLAN_GRACE_MS: '2bde00e40705b916',
     PLAN_RENEWAL: '829ed0b12b30a9e6', GIFT_N: 'ad57366865126e55', WEEK_MS: 'e4ee343ddea0000d',
-    RUN_MIN: '4b227777d4dd1fc6', PLANS: '5c80856cddff28c3' };
+    RUN_MIN: '4b227777d4dd1fc6', /* MOVED ON PURPOSE, 29 December: Tier 1, Practitioner and Tier 0 (planOnePlan)
+       closed tiers two and three to new buyers, which is built:false on their
+       rows. No key, grant or period moved, which is all the walk's
+       arithmetic reads; its copy in reboot-os is re-pinned by whoever next
+       moves it. */
+    PLANS: '3d11bb62239adb5b' };
   for (const [n, want] of Object.entries(PIN)) {
     const v = E[n], got = v === undefined ? null : sha(text(v));
     ok(got === want, n + ' is the one the pay cycle walk runs, pinned at c75e1d83'
