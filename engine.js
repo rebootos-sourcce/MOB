@@ -21194,6 +21194,27 @@ function planYear(k,pl){
    dollar internally and DECISIONS.md rules that it is never published. */
 const PLAN_PRICE={free:0, one:12, two:29, three:59, four:99};
 function planPrice(k){ var v=PLAN_PRICE[k]; return (typeof v==='number'&&isFinite(v))?v:null; }
+/* ONE PAID PLAN AT $19, ruled 28 December (DECISIONS.md, "Free and one paid
+   plan"). BUILT AND OFF. Checkout charges what the Stripe price says and the
+   server names the tier off that price, so this screen may not say 19 until
+   both do. The order is in the ruling: server, then Stripe, then PLAN_ONE_PLAN.
+
+   The paid plan is the rung keyed 'one' (k is identity), with its 400 patterns.
+   It opens every row of SIGHT that has a screen (the energy body has none).
+   Tiers two and three close to new buyers and leave the ladder, except for
+   somebody who is on one, who keeps what they pay for. No talking time and no
+   packs are named: the server counts no month and sells no pack. */
+const PLAN_ONE_PLAN=false;
+var PLAN_TOP='three';
+function planOnePlan(){
+ PLAN_TOP='one';
+ PLAN_PRICE.one=19;
+ var one=PLAN_BY.one; one.nm='At\u00fcned'; one.own=true;
+ one.d='Four hundred new patterns a month, a hundred a week, and every layer of your reading.';
+ ['two','three'].forEach(function(k){PLAN_BY[k].built=false; PLAN_BY[k].off=true;});
+ SIGHT.forEach(function(g){g.need='one';});
+ PLAN_BY.four.d=PLAN_BY.four.d.replace('Tier 3',one.nm);}
+if(PLAN_ONE_PLAN)planOnePlan();
 /* THE LADDER, READ FOR A COMPARISON. One row per tier a person can be on, the
    gift left out because it is given once and never chosen. Each row says what
    it opens, in the tier's own period and in a week, whether it is the tier in
@@ -21207,7 +21228,7 @@ function planPrice(k){ var v=PLAN_PRICE[k]; return (typeof v==='number'&&isFinit
 function planLadder(pl){
  var now=planOf(pl), keys=PLANS.map(function(p){return p.k;});
  var at=keys.indexOf(now.k);
- return PLANS.filter(function(p){return p.k!=='gift';}).map(function(p){
+ return PLANS.filter(function(p){return p.k!=='gift'&&(!p.off||p.k===now.k);}).map(function(p){
   var i=keys.indexOf(p.k);
   return {k:p.k, nm:p.nm, per:p.per, grant:p.grant, d:p.d,
    /* a month here is four weeks, which is the owner's own arithmetic: four
@@ -51725,6 +51746,7 @@ if(typeof module!=='undefined'&&module.exports){
                  planYear:planYear, PLAN_YEAR_FREE:PLAN_YEAR_FREE,
                  planYear:planYear, PLAN_YEAR_FREE:PLAN_YEAR_FREE,
                  PLAN_PRICE:PLAN_PRICE, planPrice:planPrice, planLadder:planLadder,
+                 PLAN_ONE_PLAN:PLAN_ONE_PLAN, planOnePlan:planOnePlan,
                  planFromServer:planFromServer, planMoneyBad:planMoneyBad,
                  LEAD_SEES:LEAD_SEES, LEAD_HIDDEN:LEAD_HIDDEN, leadSees:leadSees,
                  EQUIV:EQUIV, EQUIV_NONE:EQUIV_NONE, equivOf:equivOf, planWorth:planWorth,
@@ -59957,6 +59979,29 @@ var HUB_DIAL=[
  new RegExp('^(?:how is|how are|what is|what about|tell me|tell me about|read me|what does|check) my (?:current )?('+HUB_DIALS+')(?: (?:score|reading|number))?(?: (?:say|saying|doing|looking|at|today|now|right now|so far|please))*$'),
  /^how am i (balanc)ed(?: (?:today|now|right now))?$/];
 function hubAskDial(t){var m=hubFirst(HUB_DIAL,t); return m&&{arg:m[1]==='balanc'?'balance':m[1]};}
+/* HOW DO I LIFT A DIAL, 29 December, the owner's test question: "What would help me improve my radiance?"
+   It went to the reply model, which is sent no dial. Whole and with my in it, so a story stays a story. */
+var HUB_UPW='(radiance|vitality|awareness|will|energy|flow|balance|stress|cq|dq)(?: score| level| reading| number)?';
+var HUB_UPV='(?:improve|raise|lift|increase|boost|grow|lower|reduce|ease|help|work on|build)';
+var HUB_UP=[
+ new RegExp('^what (?:would|will|could|can|might) help (?:me )?(?:to )?'+HUB_UPV+' my '+HUB_UPW+'$'),
+ new RegExp('^how (?:do|can|could|would|should) i '+HUB_UPV+' my '+HUB_UPW+'$'),
+ new RegExp('^(?:what can i do|what should i do|what do i do) (?:about|for|to '+HUB_UPV+') my '+HUB_UPW+'$'),
+ new RegExp('^why (?:is|are) my '+HUB_UPW+' (?:so )?(?:low|high|down|up|impaired|moderately impaired|heavily impaired|blocked|stuck)$'),
+ /^why am i (?:so )?(stress)ed(?: out)?$/,
+ /^(?:how is|what is) my (stress)(?: level| score| reading)?(?: today| now| right now)?$/,
+ /^how (stress)ed am i(?: today| now| right now)?$/];
+function hubAskUp(t){var m=hubFirst(HUB_UP,t); return m&&{arg:m[1]};}
+/* words the app shows that the word list has no line for */
+var HUB_SAYW={
+ stress:'Stress is your body gearing up to meet something. In this app, what it leaves behind is the charge you carry.',
+ flowing:'Flowing means a place is open: little or nothing held, and the flow moves through.',
+ sleepscape:'A sleepscape is a sleep journey you play to wind down. Say play a sleepscape to start one.'};
+function hubSayWord(w){
+ if(HUB_SAYW[w])return HUB_SAYW[w];
+ /* the words without a range: two tables draw the lines in two places */
+ var n=NERVE5.filter(function(x){return x.k!=='open'&&x.nm===w;})[0];
+ return n?n.nm.charAt(0).toUpperCase()+n.nm.slice(1)+' means '+n.say+'.':'';}
 /* A SEAT'S TONE, "what is the harmonic register of my heart chakra", and play it */
 var HUB_SEATW='(root|sacral|solar plexus|solar|heart|throat|third eye|brow|crown)';
 var HUB_SEATK={root:'root',sacral:'sacral','solar plexus':'solar',solar:'solar',heart:'heart',throat:'throat','third eye':'eye',brow:'eye',crown:'crown'};
@@ -59983,7 +60028,7 @@ function hubTerm(w){
  w=String(w||'').replace(/^(?:a|an|the|my) /,'').trim(); if(!w)return null;
  var g=function(x){return GLOSS.filter(function(e){return e.t.toLowerCase()===x;})[0];};
  var u=unpackAll(), e=u['rail:'+w]?null:g(w);
- var d=u['rail:'+w]||(e&&e.d)||u['char:'+w]||u[w];
+ var d=hubSayWord(w)||u['rail:'+w]||(e&&e.d)||u['char:'+w]||u[w];
  return d?{w:w,d:d}:null;}
 function hubAskWord2(t){var m=hubFirst(HUB_WORDQ,t); return m&&hubTerm(m[1])?{arg:m[1]}:null;}
 /* THE WEEK'S CHALLENGES, 28 December: "If I asked her to remind me of my
@@ -60057,6 +60102,7 @@ cqPlug({id:'record',asks:[
  {name:'today',kind:'read',words:HUB_TODAY},
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
 cqPlug({id:'record',asks:[
+ {name:'dialup',kind:'read',words:hubAskUp},
  {name:'dial',kind:'read',words:hubAskDial},
  /* reached only by the yes to "would you like to talk about it" */
  {name:'dialmean',kind:'read',words:function(){return null;}},

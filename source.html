@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8019 939b24c6 2026-12-29 00:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v8025 9efe4366 2026-12-29 01:03"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -37058,6 +37058,27 @@ function planYear(k,pl){
    dollar internally and DECISIONS.md rules that it is never published. */
 const PLAN_PRICE={free:0, one:12, two:29, three:59, four:99};
 function planPrice(k){ var v=PLAN_PRICE[k]; return (typeof v==='number'&&isFinite(v))?v:null; }
+/* ONE PAID PLAN AT $19, ruled 28 December (DECISIONS.md, "Free and one paid
+   plan"). BUILT AND OFF. Checkout charges what the Stripe price says and the
+   server names the tier off that price, so this screen may not say 19 until
+   both do. The order is in the ruling: server, then Stripe, then PLAN_ONE_PLAN.
+
+   The paid plan is the rung keyed 'one' (k is identity), with its 400 patterns.
+   It opens every row of SIGHT that has a screen (the energy body has none).
+   Tiers two and three close to new buyers and leave the ladder, except for
+   somebody who is on one, who keeps what they pay for. No talking time and no
+   packs are named: the server counts no month and sells no pack. */
+const PLAN_ONE_PLAN=false;
+var PLAN_TOP='three';
+function planOnePlan(){
+ PLAN_TOP='one';
+ PLAN_PRICE.one=19;
+ var one=PLAN_BY.one; one.nm='At\u00fcned'; one.own=true;
+ one.d='Four hundred new patterns a month, a hundred a week, and every layer of your reading.';
+ ['two','three'].forEach(function(k){PLAN_BY[k].built=false; PLAN_BY[k].off=true;});
+ SIGHT.forEach(function(g){g.need='one';});
+ PLAN_BY.four.d=PLAN_BY.four.d.replace('Tier 3',one.nm);}
+if(PLAN_ONE_PLAN)planOnePlan();
 /* THE LADDER, READ FOR A COMPARISON. One row per tier a person can be on, the
    gift left out because it is given once and never chosen. Each row says what
    it opens, in the tier's own period and in a week, whether it is the tier in
@@ -37071,7 +37092,7 @@ function planPrice(k){ var v=PLAN_PRICE[k]; return (typeof v==='number'&&isFinit
 function planLadder(pl){
  var now=planOf(pl), keys=PLANS.map(function(p){return p.k;});
  var at=keys.indexOf(now.k);
- return PLANS.filter(function(p){return p.k!=='gift';}).map(function(p){
+ return PLANS.filter(function(p){return p.k!=='gift'&&(!p.off||p.k===now.k);}).map(function(p){
   var i=keys.indexOf(p.k);
   return {k:p.k, nm:p.nm, per:p.per, grant:p.grant, d:p.d,
    /* a month here is four weeks, which is the owner's own arithmetic: four
@@ -67539,6 +67560,7 @@ if(typeof module!=='undefined'&&module.exports){
                  planYear:planYear, PLAN_YEAR_FREE:PLAN_YEAR_FREE,
                  planYear:planYear, PLAN_YEAR_FREE:PLAN_YEAR_FREE,
                  PLAN_PRICE:PLAN_PRICE, planPrice:planPrice, planLadder:planLadder,
+                 PLAN_ONE_PLAN:PLAN_ONE_PLAN, planOnePlan:planOnePlan,
                  planFromServer:planFromServer, planMoneyBad:planMoneyBad,
                  LEAD_SEES:LEAD_SEES, LEAD_HIDDEN:LEAD_HIDDEN, leadSees:leadSees,
                  EQUIV:EQUIV, EQUIV_NONE:EQUIV_NONE, equivOf:equivOf, planWorth:planWorth,
@@ -75609,6 +75631,29 @@ var HUB_DIAL=[
  new RegExp('^(?:how is|how are|what is|what about|tell me|tell me about|read me|what does|check) my (?:current )?('+HUB_DIALS+')(?: (?:score|reading|number))?(?: (?:say|saying|doing|looking|at|today|now|right now|so far|please))*$'),
  /^how am i (balanc)ed(?: (?:today|now|right now))?$/];
 function hubAskDial(t){var m=hubFirst(HUB_DIAL,t); return m&&{arg:m[1]==='balanc'?'balance':m[1]};}
+/* HOW DO I LIFT A DIAL, 29 December, the owner's test question: "What would help me improve my radiance?"
+   It went to the reply model, which is sent no dial. Whole and with my in it, so a story stays a story. */
+var HUB_UPW='(radiance|vitality|awareness|will|energy|flow|balance|stress|cq|dq)(?: score| level| reading| number)?';
+var HUB_UPV='(?:improve|raise|lift|increase|boost|grow|lower|reduce|ease|help|work on|build)';
+var HUB_UP=[
+ new RegExp('^what (?:would|will|could|can|might) help (?:me )?(?:to )?'+HUB_UPV+' my '+HUB_UPW+'$'),
+ new RegExp('^how (?:do|can|could|would|should) i '+HUB_UPV+' my '+HUB_UPW+'$'),
+ new RegExp('^(?:what can i do|what should i do|what do i do) (?:about|for|to '+HUB_UPV+') my '+HUB_UPW+'$'),
+ new RegExp('^why (?:is|are) my '+HUB_UPW+' (?:so )?(?:low|high|down|up|impaired|moderately impaired|heavily impaired|blocked|stuck)$'),
+ /^why am i (?:so )?(stress)ed(?: out)?$/,
+ /^(?:how is|what is) my (stress)(?: level| score| reading)?(?: today| now| right now)?$/,
+ /^how (stress)ed am i(?: today| now| right now)?$/];
+function hubAskUp(t){var m=hubFirst(HUB_UP,t); return m&&{arg:m[1]};}
+/* words the app shows that the word list has no line for */
+var HUB_SAYW={
+ stress:'Stress is your body gearing up to meet something. In this app, what it leaves behind is the charge you carry.',
+ flowing:'Flowing means a place is open: little or nothing held, and the flow moves through.',
+ sleepscape:'A sleepscape is a sleep journey you play to wind down. Say play a sleepscape to start one.'};
+function hubSayWord(w){
+ if(HUB_SAYW[w])return HUB_SAYW[w];
+ /* the words without a range: two tables draw the lines in two places */
+ var n=NERVE5.filter(function(x){return x.k!=='open'&&x.nm===w;})[0];
+ return n?n.nm.charAt(0).toUpperCase()+n.nm.slice(1)+' means '+n.say+'.':'';}
 /* A SEAT'S TONE, "what is the harmonic register of my heart chakra", and play it */
 var HUB_SEATW='(root|sacral|solar plexus|solar|heart|throat|third eye|brow|crown)';
 var HUB_SEATK={root:'root',sacral:'sacral','solar plexus':'solar',solar:'solar',heart:'heart',throat:'throat','third eye':'eye',brow:'eye',crown:'crown'};
@@ -75635,7 +75680,7 @@ function hubTerm(w){
  w=String(w||'').replace(/^(?:a|an|the|my) /,'').trim(); if(!w)return null;
  var g=function(x){return GLOSS.filter(function(e){return e.t.toLowerCase()===x;})[0];};
  var u=unpackAll(), e=u['rail:'+w]?null:g(w);
- var d=u['rail:'+w]||(e&&e.d)||u['char:'+w]||u[w];
+ var d=hubSayWord(w)||u['rail:'+w]||(e&&e.d)||u['char:'+w]||u[w];
  return d?{w:w,d:d}:null;}
 function hubAskWord2(t){var m=hubFirst(HUB_WORDQ,t); return m&&hubTerm(m[1])?{arg:m[1]}:null;}
 /* THE WEEK'S CHALLENGES, 28 December: "If I asked her to remind me of my
@@ -75709,6 +75754,7 @@ cqPlug({id:'record',asks:[
  {name:'today',kind:'read',words:HUB_TODAY},
  {name:'morning',kind:'read',net:'morning-summary',words:HUB_MORNING}]});
 cqPlug({id:'record',asks:[
+ {name:'dialup',kind:'read',words:hubAskUp},
  {name:'dial',kind:'read',words:hubAskDial},
  /* reached only by the yes to "would you like to talk about it" */
  {name:'dialmean',kind:'read',words:function(){return null;}},
@@ -143630,10 +143676,34 @@ var HUB_DIAL_MEAN={balance:'Masculine is energy sent outward, into doing and the
 function hubDialMean(k){
  var m=HUB_DIAL_MEAN[k]||unpackOf(k,'rail'); 
  return {say:(m||'It is one of the readings on your panel.')+' Where do you notice that in your week?',kind:'define'};}
+/* WHY A DIAL IS WHERE IT IS AND WHAT LIFTS IT: their own figures, how the dial is made, and one thing the
+   app does. At most one question, and a release is offered only when a yes could run one. */
+var HUB_UPWHY={vitality:'Apathy and the charge you carry take it down.',awareness:'The charge you carry narrows it.',
+ will:'It is how much of your integrity gets through the charge you carry.',flow:'Each place that holds charge passes less up to the next.'};
+function hubDialUp(k){
+ var r=computeSeen(); if(!r||r.unread)return {say:HUB_UNREAD,facts:null};
+ if(k==='cq'){var c=hubCq(); if(!c.facts)return c;
+  var low=cqCard('record').read.laws().facts, l=low&&low.lowest[0];
+  return {say:c.say+(l?' Your lowest law is '+l+'. What is one thing you could do about '+l+' this week?':''),facts:c.facts};}
+ var say=k==='stress'?'The app reads stress as the charge you carry, your DQ. Yours is '+hubPct('dq',r.DQ)+'.'
+  :k==='dq'?'Your DQ is '+hubPct('dq',r.DQ)+'. That is the charge you carry.':hubDialSay(k);
+ if(!say)return {say:'Your '+k+' is not read yet. There is not enough entered to name it.',facts:null};
+ if(k==='balance'){hubOfferTalk('dial-mean','dialmean',k);
+  return {say:say+' Neither side is better, so there is no higher number to chase. Would you like to talk about what it means?',facts:null};}
+ if(k==='radiance'||k==='energy'){
+  var low3=[['vitality',r.X],['awareness',r.Y],['will',r.Z]].sort(function(a,b){return a[1]-b[1];})[0];
+  say+=' It is vitality, awareness and will together, and your '+low3[0]+' is the lowest at '+Math.round(100*low3[1])+' percent.';}
+ else if(HUB_UPWHY[k])say+=' '+HUB_UPWHY[k];
+ say+=k==='dq'||k==='stress'?' Releasing that charge brings it down.'
+  :k==='will'?' Releasing charge and keeping your laws both lift it.':' Releasing charge is what lifts it.';
+ var b=CURP&&!showOnly()&&QUICK_RELEASE_ENABLED&&meterBudget(CURP);
+ if(b&&b.allow&&b.left>0){hubOfferTalk('quick-release','qr',''); say+=' Do you want a quick release?';}
+ return {say:say,facts:null};}
 /* WHAT A WORD MEANS, then their own reading of it when it is a dial */
 function hubMean(w){
  var t=hubTerm(w); if(!t)return '';
  var own=new RegExp('^(?:'+HUB_DIALS+')$').test(t.w)?hubDialSay(t.w):'';
+ if(t.w==='stress'){var r=computeSeen(); if(r&&!r.unread)own='Yours reads '+hubPct('dq',r.DQ)+'.';}
  if(!own&&(t.w==='cq'||t.w==='coherence')){var c=hubCq(); own=c.facts?c.say:'';}
  return {say:t.d+(own?' '+own:''),kind:'define'};}
 /* A SEAT'S TONE. A sound reference the app ties to a seat, never a reading of
@@ -143660,7 +143730,7 @@ function hubTonePlay(k){
   medClaim(); HUB.toned=hz; tone({f0:hz,ms:5000,a:600,hold:3200,peak:.12,lp:2400});};
  setTimeout(go,900);
  return 'Here it is.';}
-cqPlug({id:'record',read:{dial:hubDial,dialmean:hubDialMean,seattone:hubSeatTone,toneplay:function(k){return {say:hubTonePlay(k),kind:'define'};}}});
+cqPlug({id:'record',read:{dialup:hubDialUp,dial:hubDial,dialmean:hubDialMean,seattone:hubSeatTone,toneplay:function(k){return {say:hubTonePlay(k),kind:'define'};}}});
 cqPlug({id:'explain',read:{word:hubMean}});
 /* the challenges on their week, by name, off the rows the Ritual page keeps */
 function hubWeekChal(){
@@ -167691,11 +167761,11 @@ function ptLine(r){
     present tense on a row with a ninety nine dollar press, and none of it
     existed. A closed rung says what it will add, that it is not built, and
     the consent rule it will open under, as a promise about then. */
- if(r.lead&&!r.buy)return 'Not open yet. It will add the cohort lead suite to Tier 3: tools to '
+ if(r.lead&&!r.buy)return 'Not open yet. It will add the cohort lead suite to '+planNmIn(PLAN_BY[PLAN_TOP])+': tools to '
   +'manage profiles, build rituals and build accountability for the people you lead. None of it '
   +'is built, so nothing here can be bought. When it opens, you will see part of a person\'s '
   +'reading only after they say yes, and they can take that back at any time.';
- if(r.lead)return 'The same ground as Tier 3, and the cohort lead suite: manage profiles, '
+ if(r.lead)return 'The same ground as '+planNmIn(PLAN_BY[PLAN_TOP])+', and the cohort lead suite: manage profiles, '
   +'build rituals and build accountability for the people you lead. You see part of a person\'s '
   +'reading only after they say yes, and they can take that back at any time.';
  var x=r.grant/one;
@@ -170517,7 +170587,7 @@ function pwHtml(){
   /* a payer inside the gift: the gift's line beside the paying sheet (pwGift) */
   +(pwPaidInGift()?'<div class="pw-here pw-quiet pw-gline"><span>'+esc(PW_W.giftPaid)+'</span></div>':'')
   +'</header>'
-  +'<div class="pw-cards">'+cards.map(function(r){return pwCard(pl,r,pay);}).join('')+'</div>'
+  +'<div class="pw-cards'+(cards.length===3?' pw-n3':'')+'">'+cards.map(function(r){return pwCard(pl,r,pay);}).join('')+'</div>'
   +pwFoot(pl)+'</div>';}
 
 /* ---- the one tooltip the sheet has: hover, keyboard focus, or a tap ---- */
@@ -170679,6 +170749,8 @@ function pwCss(){
      Practitioner its own slim strip below them, .pw-prac, since removed);
      see the header comment. */
   '.pw-cards{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:14px}',
+  /* three cards on the one plan ladder (planOnePlan); a phone keeps one column */
+  '@media (min-width:761px){.pw-cards.pw-n3{grid-template-columns:repeat(3,1fr)}}',
   '.pw-c{background:var(--panel-2);border-radius:var(--r,16px);padding:28px 32px;display:flex;flex-direction:column;',
   ' justify-content:space-between;min-height:0;min-width:0;container-type:inline-size}',
   '.pw-cn{font-size:20px;font-weight:600;color:var(--mid)}',
@@ -187966,5 +188038,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015052322"></div>
+<div id="eof" hidden data-len="015057844"></div>
 </body></html>
