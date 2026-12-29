@@ -721,15 +721,19 @@
       {"n": "A new plans page", "s": "done", "p": "511809361"},
       {"n": "Plans and prices reviewed with you", "s": "doing", "p": "The team is writing the proposal"}
     ]},
-  {"name": "SeaQ guide, by stage", "about": "Prototype, rough. Demo, works on the example. Alpha, tested on your record", "status": "building", "next": "Five dots, voice release, signal and observer tests", "who": "team", "alpha": true, "since": "2026-12-28", "items": [
+  {"name": "SeaQ guide, by stage", "about": "Prototype, rough. Demo, works on the example. Alpha, tested on your record", "status": "building", "next": "First hidden door and the banking sound", "who": "team", "alpha": true, "since": "2026-12-28", "items": [
     {"n": "Alpha, welcome and a first step", "s": "done", "p": "Live 28 December"},
     {"n": "Alpha, she answers to her name", "s": "done", "p": "Live 28 December"},
     {"n": "Alpha, she reads instruments and sounds", "s": "done", "p": "Live 28 December"},
     {"n": "Alpha, good news and trap pain fixes", "s": "done", "p": "Live 28 December"},
     {"n": "Alpha, she never says an illness name", "s": "done", "p": "Live 28 December"},
-    {"n": "Alpha, word and five dots on the panels", "s": "doing", "p": "Being built"},
-    {"n": "Alpha, voice release and a moving tone", "s": "doing", "p": "First half live"},
+    {"n": "Alpha, word and five dots on the panels", "s": "doing", "p": "Live on Body and Field, more panels to go"},
+    {"n": "Alpha, voice release and a moving tone", "s": "done", "p": "Live 28 December, not yet tried on a phone"},
     {"n": "Alpha, avatar setup ends with a ritual", "s": "done", "p": "Live 28 December"},
+    {"n": "Alpha, signal and observer tests", "s": "done", "p": "Live 28 December"},
+    {"n": "Alpha, ritual builder introduction", "s": "done", "p": "Live 28 December"},
+    {"n": "Alpha, first hidden door after avatar setup", "s": "doing", "p": "Being built"},
+    {"n": "Alpha, a soft sound when she banks something", "s": "doing", "p": "Being built"},
     {"n": "Stretch, panel moment in avatar setup", "s": "open", "p": "Prototype only, the animation you saw"},
     {"n": "Stretch, seven thread questions", "s": "open", "p": "Designed"},
     {"n": "Stretch, full voice command list", "s": "open", "p": "Listed"}
