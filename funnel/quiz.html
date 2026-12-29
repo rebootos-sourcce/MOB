@@ -170,19 +170,33 @@ button{font-family:inherit}
 }
 @media (max-width:899px){
 }
-/* THE NUMBERS STAND ROUND HER, 26 December: "you should be able to speak or
-   press a number." Eleven of the twelve places of a clock, zero at seven and ten
-   at five, so both sides match and every number is 48 to a finger. */
+/* THE NUMBERS STAND IN A ROW, 29 December, his words: "I thought it was like
+   novel and cute, but now I just think it's a distraction. I'd rather have them
+   horizontal above the questions." Zero to ten, left to right, between her and
+   the words. Eleven 48s do not fit a phone, so under 660 wide they break six
+   over five, the five sitting in the gaps of the six: both rows stay on the
+   center line and no number is smaller than a finger. The two ends are named
+   under the outer edges. */
 #qz3-ask{gap:32px}
-.qz3-dial{position:relative;width:min(480px,calc(100vw - 48px),52vh);aspect-ratio:1;flex:none;margin-bottom:12px}
-.qz3-dial .qz3-face{position:absolute;inset:17.5%;width:auto}
-.qz3-n{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border-radius:50%;border:1px solid var(--edge-2);background:var(--bg);color:var(--ink);font:500 17px/1 var(--sans);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.qz3-dial{position:relative;width:var(--qz3-f);height:var(--qz3-f);flex:none}
+.qz3-dial .qz3-face{position:absolute;inset:0;width:100%}
+.qz3-row{display:flex;flex-direction:column;gap:8px;flex:none;width:min(608px,calc(100vw - 48px))}
+#qz3-nums{display:flex;justify-content:space-between}
+.qz3-n{flex:none;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--edge-2);background:var(--bg);color:var(--ink);font:500 17px/1 var(--sans);cursor:pointer;touch-action:manipulation}
 @media (hover:hover){.qz3-n:hover{border-color:var(--accent);color:var(--accent)}}
 .qz3-n,.qz3-ic,.btn{transition:color var(--t-micro,120ms) var(--ease-out),background-color var(--t-micro,120ms) var(--ease-out),border-color var(--t-micro,120ms) var(--ease-out)}
-.qz3-n[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:scale(1.12)}
-.qz3-end{position:absolute;top:calc(89.8% + 28px);width:96px;margin-left:-48px;text-align:center;font-size:14px;color:var(--mid)}
-#qz3-lo{left:27%}
-#qz3-hi{left:73%}
+.qz3-n:active{background:var(--panel-2);border-color:var(--accent)}
+.qz3-n:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qz3-n[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.qz3-ends{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.qz3-end{font-size:14px;line-height:1.35;color:var(--mid);max-width:46%}
+#qz3-hi{text-align:right;margin-left:auto}
+@media (max-width:659px){
+.qz3-row{width:min(348px,calc(100vw - 48px))}
+#qz3-nums{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));row-gap:8px;justify-items:center}
+.qz3-n{grid-column:span 2;width:min(48px,100%);min-width:44px}
+.qz3-n:nth-child(7){grid-column:2/span 2}
+}
 .qz3-q{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .qz3-q .qz3-line{font-size:20px;line-height:1.5;max-width:32em;text-wrap:balance}
 .qz3-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
@@ -247,7 +261,7 @@ body{font-weight:450}
 .qz3-small{font-size:16px;color:var(--mid);opacity:1}
 .qz3-q .qz3-line{font-size:clamp(22px,1.7vw,32px);font-weight:600;line-height:1.3;letter-spacing:-.015em}
 .qz3-n{font-weight:600;font-size:18px}
-.qz3-end{font-size:16px}
+.qz3-end{font-size:15px}
 @media (min-width:900px){
 .intro-top{top:12px;left:clamp(20px,3vw,56px)}
 }
@@ -258,16 +272,18 @@ body{font-weight:450}
 }
 /* ONE SEAT FOR HER, 27 December: her circle holds one place on every
    question, the pause and the ending. Every one of those panes starts from the
-   top and opens with the same square the numbers stand round, so a longer
-   question or a late button moves only what is under her. She is in that place from the
-   first screen. An example clip stands alone in the middle: she
-   fades out where she is, and fades back in the same place after it. */
-#qz3{--qz3-d:min(480px,calc(100vw - 48px),52vh)}
-.qz3-dial{width:var(--qz3-d)}
-.qz3-seat{margin-bottom:calc(var(--qz3-d) * -.175)}
+   top and opens with the same square, so a longer question or a late button
+   moves only what is under her. She is in that place from the first screen. An
+   example clip stands alone in the middle: she fades out where she is, and
+   fades back in the same place after it. Nothing stands round her: she is
+   smaller, and the space over the numbers is the space under them. */
+#qz3{--qz3-f:clamp(180px,32vh,300px);--qz3-g:clamp(24px,4vh,40px)}
 #qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){justify-content:flex-start}
+#qz3-say:empty{display:none}
+#qz3 .qz3-q{justify-content:flex-start}
 @media (min-width:900px){
-#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){padding-top:max(16px,calc(50vh - var(--qz3-d) / 2 - 130px))}
+#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){padding-top:max(24px,calc((100vh - var(--qz3-f) - var(--qz3-g) * 2 - 300px) / 2))}
+#qz3-open .qz3-dial,#qz3-ask .qz3-dial,#qz3-ask .qz3-row{margin-bottom:calc(var(--qz3-g) - 24px)}
 #qz3-end:not([hidden]){gap:12px}
 #qz3-end .qz3-line{font-size:18px;line-height:1.35}
 }
@@ -276,17 +292,16 @@ body{font-weight:450}
 /* the tallest question's height, so the two buttons under it hold still too */
 .qz3-q{min-height:150px}
 }
-/* EVEN SPACE ON A PHONE, 27 December. The whole block stands lower: the space
-   over the 5 is the space between the numbers and the words, and nothing comes
-   within 16px of the logo or of Talk (which ends at 90). The circle gives up
-   size on a short phone so the buttons stay on the screen. */
+/* EVEN SPACE ON A PHONE, 27 December. The space between her and the numbers
+   is the space between the numbers and the words, and the circle gives up size
+   on a short phone so the buttons stay on the screen. */
 @media (max-width:899px){
-#qz3{--qz3-d:min(480px,calc(100vw - 48px),max(290px,calc((100svh - 432px) * 1.16)));--qz3-g:clamp(16px,calc((100svh - var(--qz3-d) * .858 - 384px) / 3),64px)}
-#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){min-height:calc(100svh - 68px);padding-top:calc(var(--qz3-g) + 46px - var(--qz3-d) * .04)}
+#qz3{--qz3-f:clamp(150px,calc(100svh - 500px),min(232px,60vw));--qz3-g:clamp(16px,calc((100svh - var(--qz3-f) - 520px) / 2),36px)}
+#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){min-height:calc(100svh - 68px);padding-top:max(var(--qz3-g),calc((100svh - var(--qz3-f) - var(--qz3-g) * 2 - 458px) / 2))}
 #qz3-open:not([hidden]),#qz3-ask:not([hidden]){gap:24px}
-#qz3-open .qz3-dial,#qz3-ask .qz3-dial{margin-bottom:calc(var(--qz3-g) + 24px - var(--qz3-d) * .102)}
+#qz3-open .qz3-dial,#qz3-ask .qz3-dial,#qz3-ask .qz3-row{margin-bottom:calc(var(--qz3-g) - 24px)}
 .qz3-q{justify-content:flex-start}
-#qz3-say:empty{display:none}
+#qz3-end .qz3-dial{margin-bottom:8px}
 /* the ending keeps her place, so its words are smaller to keep the button up */
 #qz3-end:not([hidden]){gap:8px}
 #qz3-end .qz3-line{font-size:16px;line-height:1.3}
@@ -364,15 +379,15 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
  <div class="intro-top"><a class="wm" href="index.html" aria-label="Atüned"><svg viewBox="40 60 3920 770" aria-hidden="true"><path fill="#2F6E92" d="M325 805Q250 805 190 768Q131 732 96 669Q61 606 61 527Q61 447 98 384Q134 321 197 285Q260 248 339 248Q417 248 479 285Q542 321 578 384Q615 447 615 527L580 540Q580 615 547 675Q513 735 456 770Q398 805 325 805ZM339 725Q393 725 436 699Q479 674 504 628Q529 583 529 527Q529 470 504 425Q479 380 436 354Q393 328 339 328Q285 328 241 354Q198 380 172 425Q147 470 147 527Q147 583 172 628Q198 674 241 699Q285 725 339 725ZM571 800Q551 800 539 788Q526 776 526 756V594L545 502L615 527V756Q615 776 603 788Q590 800 571 800ZM1028 800Q976 800 936 775Q895 750 871 706Q848 662 848 607V123Q848 104 860 91Q872 79 891 79Q911 79 923 91Q935 104 935 123V607Q935 652 962 682Q988 712 1028 712H1058Q1075 712 1086 725Q1098 737 1098 756Q1098 776 1083 788Q1069 800 1048 800ZM792 349Q774 349 762 338Q751 327 751 312Q751 294 762 284Q774 273 792 273H1035Q1053 273 1065 284Q1076 294 1076 312Q1076 327 1065 338Q1053 349 1035 349ZM1512 806Q1442 806 1387 776Q1332 747 1300 690Q1268 633 1268 550V297Q1268 278 1280 265Q1293 253 1312 253Q1331 253 1343 265Q1356 278 1356 297V550Q1356 609 1378 648Q1401 686 1439 705Q1478 724 1526 724Q1572 724 1609 706Q1646 688 1667 656Q1689 625 1689 586H1747Q1746 649 1715 698Q1684 748 1631 777Q1578 806 1512 806ZM1733 800Q1713 800 1701 788Q1689 775 1689 755V297Q1689 277 1701 265Q1713 253 1733 253Q1753 253 1765 265Q1777 277 1777 297V755Q1777 775 1765 788Q1753 800 1733 800ZM2478 800Q2458 800 2446 788Q2433 775 2433 756V503Q2433 443 2411 405Q2389 367 2350 348Q2312 329 2263 329Q2218 329 2181 347Q2144 365 2122 396Q2101 427 2101 467H2042Q2043 404 2074 354Q2106 305 2159 276Q2212 247 2277 247Q2347 247 2402 277Q2458 306 2490 363Q2522 420 2522 503V756Q2522 775 2509 788Q2497 800 2478 800ZM2057 800Q2037 800 2024 788Q2012 776 2012 756V298Q2012 277 2024 265Q2037 253 2057 253Q2076 253 2088 265Q2101 277 2101 298V756Q2101 776 2088 788Q2076 800 2057 800ZM2998 805Q2916 805 2853 769Q2789 734 2753 671Q2717 608 2717 527Q2717 445 2751 382Q2785 320 2845 284Q2905 248 2983 248Q3060 248 3116 283Q3173 317 3203 378Q3233 439 3233 517Q3233 535 3222 546Q3210 557 3193 557H2778V485H3196L3153 515Q3154 461 3133 418Q3112 375 3074 350Q3036 325 2983 325Q2926 325 2884 351Q2842 377 2820 423Q2798 469 2798 527Q2798 585 2824 630Q2849 676 2894 702Q2940 728 2998 728Q3032 728 3066 716Q3101 704 3122 686Q3135 677 3151 676Q3166 676 3178 685Q3193 698 3193 714Q3194 730 3180 741Q3146 769 3095 787Q3045 805 2998 805ZM3667 805Q3588 805 3525 768Q3462 732 3426 669Q3389 606 3389 526Q3389 447 3424 384Q3459 321 3518 285Q3578 248 3653 248Q3716 248 3768 275Q3821 302 3854 346V64Q3854 43 3867 31Q3879 19 3899 19Q3918 19 3931 31Q3943 43 3943 64V528Q3942 607 3906 669Q3869 732 3807 768Q3745 805 3667 805ZM3667 725Q3721 725 3764 699Q3807 673 3832 628Q3857 583 3857 526Q3857 469 3832 424Q3807 379 3764 354Q3721 328 3667 328Q3613 328 3569 354Q3526 379 3500 424Q3475 469 3475 526Q3475 583 3500 628Q3526 673 3569 699Q3613 725 3667 725Z"/><circle cx="1331" cy="118" r="52" fill="#1B1714"/><circle cx="1724" cy="118" r="52" fill="#1B1714"/></svg></a></div>
  <button id="qz3-talk" type="button" aria-pressed="false" aria-label="Talk to SeaQ" title="Talk to SeaQ"><svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/><rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/><rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>
  <div id="qz3-open" class="qz3-pane">
-  <div class="qz3-dial qz3-seat"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
+  <div class="qz3-dial"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
   <div class="qz3-q"><p class="qz3-line" id="qz3-openline"></p></div>
   <button class="btn primary" id="qz3-ready" type="button">Ready</button>
  </div>
  <div id="qz3-ask" class="qz3-pane" hidden>
-  <div class="qz3-dial" id="qz3-dial">
-   <div class="qz3-face" hidden><img alt="SeaQ"></div>
+  <div class="qz3-dial" id="qz3-dial"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
+  <div class="qz3-row">
    <div id="qz3-nums" role="group" aria-label="Your number, zero to ten"></div>
-   <span class="qz3-end" id="qz3-lo"></span><span class="qz3-end" id="qz3-hi"></span>
+   <div class="qz3-ends"><span class="qz3-end" id="qz3-lo"></span><span class="qz3-end" id="qz3-hi"></span></div>
   </div>
   <div class="qz3-q"><p class="qz3-small" id="qz3-beat" hidden></p><p class="qz3-line" id="qz3-line"></p></div>
   <p class="qz3-sr" id="qz3-heard" aria-live="polite"></p>
@@ -385,7 +400,7 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
   </div>
  </div>
  <div id="qz3-pause" class="qz3-pane" hidden>
-  <div class="qz3-dial qz3-seat"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
+  <div class="qz3-dial"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
   <p class="qz3-line" id="qz3-pauseline"></p>
   <button class="btn primary" id="qz3-resume" type="button">Continue</button>
  </div>
@@ -402,7 +417,7 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
   <button class="btn primary" id="qz3-safeback" type="button">Back to the questions</button>
  </div>
  <div id="qz3-end" class="qz3-pane" hidden>
-  <div class="qz3-dial qz3-seat"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
+  <div class="qz3-dial"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
   <p class="qz3-line" id="qz3-endline"></p>
   <p class="qz3-line" id="qz3-acct"></p>
   <p class="qz3-line" id="qz3-more"></p>
@@ -796,9 +811,12 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
   var had=load(); var first=firstOpen(), from=first<N?first:N;
   var again=had&&(from>0||st.helloDone);
   $('qz3-openline').textContent=again?F.OPEN_BACK:F.OPEN_1;
-  for(var k=0;k<=10;k++){ var b=document.createElement('button'), a=(210+30*k)*Math.PI/180; b.type='button'; b.className='qz3-n'; b.textContent=String(k); b.setAttribute('aria-pressed','false');
-   b.style.left=(50+46*Math.sin(a)).toFixed(3)+'%'; b.style.top=(50-46*Math.cos(a)).toFixed(3)+'%';
+  for(var k=0;k<=10;k++){ var b=document.createElement('button'); b.type='button'; b.className='qz3-n'; b.textContent=String(k); b.setAttribute('aria-pressed','false');
    b.addEventListener('click',function(){ wakeSound(); if(hi){ practice(+this.textContent); return; } if(!st.beating&&!st.showing)answer(+this.textContent,'tap',st.at); }); $('qz3-nums').appendChild(b); }
+  /* left and right walk the row, Home and End go to its ends; Tab, Enter and
+     Space are the buttons' own */
+  $('qz3-nums').addEventListener('keydown',function(e){ var all=this.children, k=[].indexOf.call(all,document.activeElement);
+   var to={ArrowLeft:k-1,ArrowRight:k+1,Home:0,End:10}[e.key]; if(k<0||to===undefined||!all[to])return; e.preventDefault(); all[to].focus(); });
   show('open');
   var ready=function(){ wakeSound(); want=!micDead;
    if(!again){ hello(1); return; }
