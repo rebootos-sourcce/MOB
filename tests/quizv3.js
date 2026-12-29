@@ -11,8 +11,8 @@
      spoken     25 December: no plain row of numbers. A number said is shown and the
                 next comes by itself; no eight, go back, say it again, pause;
                 a number can be pressed too, round her (26 December);
-                nothing guessed; the safety stop; the line about the browser
-                before the mic opens
+                nothing guessed; the safety stop; no line about the browser on
+                the first screen (29 December)
      no mic     refused or missing, the numbers are there to press
      lines      each line is the item's round 1 lens (qzLens). No law or
                 feeling name is ever on screen. An archetype's name shows only
@@ -52,6 +52,15 @@ const DIST = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || 
     ok(s.api === 'object' && s.on === 'open' && !s.qz && !s.old && s.line === E.QZ_FIXED.OPEN_1 && s.v2 && s.wait === 'an-old-record' && p.errs.length === 0, '"' + q + '" opens the spoken quiz from the start and leaves the old answers: ' + JSON.stringify([s, p.errs]));
     await ctx.close(); }
 
+  console.log('\n--- one screen, no page under it ---');
+  for (const [w, h] of [[1920, 1080], [1440, 900], [1440, 780], [1366, 650], [390, 844], [390, 664]]) {
+    const p = await browser.newPage({ viewport: { width: w, height: h } }); await p.goto(DIST, { waitUntil: 'load' });
+    const r = await p.evaluate(() => ['open', 'ask', 'pause', 'end', 'safe', 'show'].map(n => { document.querySelectorAll('.qz3-pane').forEach(e => { e.hidden = e.id !== 'qz3-' + n; });
+      const nav = document.querySelector('body>nav'), a = nav && nav.getBoundingClientRect(), b = document.getElementById('qz3-ready').getBoundingClientRect();
+      return { n, over: document.scrollingElement.scrollHeight - innerHeight, nav: !!(a && a.height), clear: n !== 'open' || !a.height || a.top >= b.bottom }; }));
+    ok(r.every(x => x.over <= 0 && x.clear && x.nav === (x.n === 'open')), w + 'x' + h + ' nothing scrolls, and the links stand on the first screen only: ' + JSON.stringify(r));
+    await p.close(); }
+
   /* a stand in for the browser's recogniser: the page starts it, the test says
      things through it. refuse makes start() answer not-allowed. */
   const fakeEars = refuse => `(() => { const E = window.__ears = { starts: 0, live: null, say(t) { const r = E.live; if (!r) return false; const x = [{ transcript: t }]; x.isFinal = true; r.onresult({ resultIndex: 0, results: [x] }); return true; } };
@@ -76,15 +85,16 @@ const DIST = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || 
   const now = p => p.evaluate(() => ({ at: window.QZ3.state.at, on: window.QZ3.state.on, v: window.QZ3.state.v.slice(0, 6), line: document.getElementById('qz3-line').textContent, heard: document.getElementById('qz3-heard').textContent, note: document.getElementById('qz3-say').textContent, typed: false }));
 
   console.log('\n--- what was said, read by the engine ---');
-  { const T = [['seven', 'num', 7], ['a seven', 'num', 7], ['maybe a seven', 'num', 7], ['7 out of 10', 'num', 7], ['seven out of ten.', 'num', 7], ['10', 'num', 10], ['zero', 'num', 0], ["um, I'd say a 4", 'num', 4], ['no, eight', 'fix', 8], ['actually 3', 'fix', 3], ['go back', 'back'], ['say it again', 'again'], ['seven or eight', 'two'], ['between 6 and 7', null], ['11', 'range'], ['a hundred', 'range'], ['that one stung', null], ['to', null], ['for', null], ['no', null], ['no one', null], ['seven and a half', null], ['7.5', null], ['not seven', null], ['minus 2', null], ['', null]];
+  { const T = [['seven', 'num', 7], ['a seven', 'num', 7], ['maybe a seven', 'num', 7], ['7 out of 10', 'num', 7], ['seven out of ten.', 'num', 7], ['10', 'num', 10], ['zero', 'num', 0], ["um, I'd say a 4", 'num', 4], ['no, eight', 'fix', 8], ['actually 3', 'fix', 3], ['go back', 'back'], ['say it again', 'again'], ['seven or eight', 'two'], ['between 6 and 7', null], ['11', 'range'], ['a hundred', 'range'], ['that one stung', null], ['to', 'num', 2], ['for', 'num', 4], ['ate', 'num', 8], ['I mean who cares three', 'num', 3], ['is skipping bad? three', 'num', 3], ['when I was seven', null], ['that was the one', null], ['somebody at ten', null], ['five people and six', null], ['no', null], ['no one', null], ['seven and a half', null], ['7.5', null], ['not seven', null], ['minus 2', null], ['', null], ['Never.', 'num', 0], ['no, never', 'num', 0], ['Always!', 'num', 10], ['I always', 'num', 10], ['all the time', 'num', 10], ['ten, dude', 'num', 10], ['not me', 'num', 0], ['so me', 'num', 10], ['not one bit', 'num', 0], ['a whole lot', 'num', 10], ['actually, always', 'fix', 10], ['almost never', null], ['not always', null], ['never mind', null]];
     const bad = T.filter(([t, k, v]) => { const h = E.qzHeard(t); return k === null ? h !== null : !h || h.k !== k || (v !== undefined && h.v !== v); }).map(([t]) => t + ' -> ' + JSON.stringify(E.qzHeard(t)));
     ok(bad.length === 0, 'numbers, corrections and commands, and nothing guessed: ' + bad.join(' | ')); }
 
   console.log('\n--- spoken: the screen, the mic line, the number, the corrections ---');
   { const p = await ears();
-    const o = await p.evaluate(() => ({ open: document.getElementById('qz3-openline').textContent, mic: document.getElementById('qz3-micline').textContent, starts: window.__ears.starts, stops: document.querySelectorAll('.qz3-stop').length }));
+    const o = await p.evaluate(() => ({ open: document.getElementById('qz3-openline').textContent, mic: /may send the sound|company that makes it/.test(document.body.innerText), starts: window.__ears.starts, stops: document.querySelectorAll('.qz3-stop').length }));
     ok(o.open === E.QZ_FIXED.OPEN_1, 'the opening says hello first: ' + o.open);
-    ok(o.mic === E.QZ_FIXED.MIC && /browser/.test(o.mic) && o.starts === 0, 'the line about the browser stands before any microphone opens: ' + o.mic);
+    /* the owner, 29 December: "Let's get rid of that." The FAQ and the privacy page carry it. */
+    ok(!o.mic && o.starts === 0, 'no line about the browser on the first screen, and no microphone open yet');
     await start(p); await settled(p);
     let s = await now(p); const w0 = lineOf(0);
     ok(s.line === w0.it.lines[w0.lens][0] && !s.typed, 'the first question as text, no keyboard up');
@@ -100,6 +110,9 @@ const DIST = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || 
     ok(s.at === 1 && s.v[1] == null && s.note === E.QZ_FIXED.ASK_TWO, 'two numbers are asked again: ' + s.note);
     await say(p, 'twelve'); s = await now(p); ok(s.v[1] == null && s.note === E.QZ_FIXED.ASK_RANGE, 'out of range is asked again');
     await say(p, 'that one stung'); s = await now(p); ok(s.v[1] == null && s.note === E.QZ_FIXED.ASK_SHORT, 'no number heard, none guessed');
+    /* 29 December, "it's just repeating. That's a bad thing." Never spoken over a person thinking out loud: it stands as text. */
+    { const n0 = await p.evaluate(() => QZ3.said ? QZ3.said.filter(x => x === 'ASK_SHORT').length : -1); await settled(p); await say(p, 'that one stung again'); const n1 = await p.evaluate(() => QZ3.said ? QZ3.said.filter(x => x === 'ASK_SHORT').length : -1); s = await now(p);
+      ok(n0 === 0 && n1 === 0 && s.v[1] == null && s.note === E.QZ_FIXED.ASK_SHORT, 'she does not talk over a person thinking out loud, however often: ' + n0 + ' ' + n1); }
     const held = await p.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + JSON.stringify(window.QZ3.state) + document.body.innerText);
     ok(!/stung|that one|twelve|seven or/i.test(held), 'what was said that was not a number is kept nowhere and shown nowhere: ' + (held.match(/.{0,30}(stung|twelve|seven or).{0,30}/i) || [''])[0]);
     await say(p, 'say it again'); s = await now(p); ok(s.at === 1 && s.line === lineOf(1).it.lines[lineOf(1).lens][0], 'say it again keeps the question');

@@ -224,7 +224,7 @@ const TABS=[0,15,2,5,8,9,10,12,18,19,6,4];
  for(const [W,H] of [[360,800],[390,844],[430,932],[360,667],[390,667],[430,667]]){
   const p=await (await b.newContext({viewport:{width:W,height:H}})).newPage(); await p.route(/^https?:|\.mp3$/,r=>r.abort());
   await p.goto('file://'+path.resolve(QUIZ)); await p.waitForTimeout(900);
-  const first=await p.evaluate(()=>Math.round(innerHeight-document.getElementById('qz3-micline').getBoundingClientRect().bottom));
+  const first=await p.evaluate(()=>Math.round(innerHeight-document.getElementById('qz3-ready').getBoundingClientRect().bottom));
   await p.click('#qz3-ready'); await p.waitForTimeout(500);
   const hi=await p.evaluate(()=>Math.round(innerHeight-document.getElementById('qz3-next').getBoundingClientRect().bottom));
   ok(first>=0&&hi>=0,W+'x'+H+' phone: the first screen and the hello fit',JSON.stringify({first,hi}));

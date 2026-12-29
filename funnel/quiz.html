@@ -188,7 +188,7 @@ button{font-family:inherit}
 .qz3-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 #qz3-ask .qz3-bar{gap:24px;justify-content:center}
 .qz3-ic{width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--edge-2);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.qz3-ic[hidden],#qz3-micline:empty{display:none}
+.qz3-ic[hidden]{display:none}
 .qz3-ic:disabled{opacity:.35;cursor:default}
 .qz3-ic[aria-pressed="true"]{color:var(--dim);background:var(--panel)}
 /* the retake symbol says its name on hover and on keyboard focus, which a title alone does not */
@@ -333,6 +333,25 @@ body{font-weight:450}
 @media (prefers-reduced-motion:reduce){#qz3-nums,.qz3-end,#qz3-talk{transition:none}}
 #qz3-account{animation:qz3In .22s var(--ease-out)}
 @keyframes qz3In{from{opacity:0}}
+/* NO PAGE UNDER THE PAGE, the owner, 29 December: "There's a bottom. I shouldn't
+   be able to scroll down." Each screen is one screen high, its own padding
+   counted in, and the links to the other pages stand at the foot of the first
+   screen and nowhere else. A phone carries the three legal ones; the rest are
+   one press away on the logo. */
+body,.stage[data-stage="quiz"].active{min-height:100svh}
+.qz3-pane:not([hidden]){box-sizing:border-box}
+@media (min-width:900px){
+#qz3 .qz3-pane:not([hidden]){min-height:calc(100svh - 32px)}
+}
+@media (max-width:899px){
+#qz3 .qz3-pane:not([hidden]){min-height:calc(100svh - 80px)}
+#qz3{padding-bottom:12px}
+body>nav a:not([href*="privacy"]):not([href*="terms"]):not([href*="health"]){display:none!important}
+}
+#qz3 #qz3-ask:not([hidden]){padding-bottom:0}
+body>nav{position:fixed!important;left:0;right:0;bottom:0}
+#stageQuiz:has(#qz3-open[hidden])~nav{display:none!important}
+@media (max-height:620px){body>nav{display:none!important}}
 @media (prefers-reduced-motion:reduce){#qz3-account{animation:none}}
 </style>
 </head>
@@ -348,7 +367,6 @@ body{font-weight:450}
   <div class="qz3-dial qz3-seat"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
   <div class="qz3-q"><p class="qz3-line" id="qz3-openline"></p></div>
   <button class="btn primary" id="qz3-ready" type="button">Ready</button>
-  <p class="qz3-small" id="qz3-micline"></p>
  </div>
  <div id="qz3-ask" class="qz3-pane" hidden>
   <div class="qz3-dial" id="qz3-dial">
@@ -616,11 +634,17 @@ body{font-weight:450}
   if(st.beating||(h&&h.k==='go'))return;
   if(h&&h.k==='fix'){ var i=st.showing?st.at:st.last; if(i<0||typeof st.v[i]!=='number')i=st.at; answer(h.v,'voice',i); return; }
   if(h&&h.k==='num'){ answer(h.v,'voice',st.at); return; }
-  say(h&&h.k==='two'?'ASK_TWO':h&&h.k==='range'?'ASK_RANGE':'ASK_SHORT'); }
+  /* a person thinking out loud is not talked over. "Just the number is fine"
+     stands as text and is never spoken: the owner, 29 December, "it's just
+     repeating. That's a bad thing." Two numbers, or one over ten, she asks
+     about out loud once a question. */
+  var ask=h&&h.k==='two'?'ASK_TWO':h&&h.k==='range'?'ASK_RANGE':'ASK_SHORT';
+  if(ask==='ASK_SHORT'||asked===st.at){ note(F[ask]); return; }
+  asked=st.at; say(ask); }
  /* THE HELLO. 1 to 3 and 5 move on by themselves when she finishes, or at a
     press or a word. 4 waits for a number, and 6 is her answer to it. Nothing
     here is scored or saved. */
- var hi=0;
+ var hi=0, asked=-1;
  function hello(n){
   hush(); hi=n; st.showing=false; st.beating=false; show('ask'); note('');
   var ask=$('qz3-ask'); ask.classList.add('qz3-hello'); ask.classList.toggle('qz3-scale',n>=3); ask.classList.toggle('qz3-try',n===4||n===6);
@@ -772,7 +796,6 @@ body{font-weight:450}
   var had=load(); var first=firstOpen(), from=first<N?first:N;
   var again=had&&(from>0||st.helloDone);
   $('qz3-openline').textContent=again?F.OPEN_BACK:F.OPEN_1;
-  $('qz3-micline').textContent=SR?F.MIC:'';
   for(var k=0;k<=10;k++){ var b=document.createElement('button'), a=(210+30*k)*Math.PI/180; b.type='button'; b.className='qz3-n'; b.textContent=String(k); b.setAttribute('aria-pressed','false');
    b.style.left=(50+46*Math.sin(a)).toFixed(3)+'%'; b.style.top=(50-46*Math.cos(a)).toFixed(3)+'%';
    b.addEventListener('click',function(){ wakeSound(); if(hi){ practice(+this.textContent); return; } if(!st.beating&&!st.showing)answer(+this.textContent,'tap',st.at); }); $('qz3-nums').appendChild(b); }

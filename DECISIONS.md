@@ -6725,3 +6725,17 @@ He typed yes to: free, plus one paid plan at $19 a month. OVERRIDDEN by it: the 
 He typed: "So let's do it by time packs. That makes way more sense." Team reading: extra packs are sold by talking time, pattern count packs are parked, themed packs stay. OVERRIDDEN by it: the pattern packs of 28 December. No pack is built or shown, and the time pack prices are still only proposed. His marketing note is in `marketing/LINES.md` section 7.
 
 The same day he typed "Yes." to "Should I change and publish the server for the $19 plan, and fix that line on the prices page?" The server is published and still sells 12, 29 and 59: selling 19 waits for his Stripe price, then one switch on the server turned together with `PLAN_ONE_PLAN`. Talking time is counted now: 240 minutes a month on a paid plan, 30 on free (30 is the team's pick).
+
+## The quiz start says nothing about the browser, and no screen scrolls. 29 December
+
+His words: "If you speak, your browser may send the sound to the company that
+makes it. We keep only your number. Let's get rid of that." and "There's a
+bottom. I shouldn't be able to scroll down." The line is off the quiz. The same
+fact still stands in the FAQ and on the privacy page. Refine CQ keeps its own
+sentence, which he did not name. Every quiz screen is one screen high, and the
+links to the other pages stand at the foot of the first screen only.
+Same day: "It doesn't hear never and always." The words at the two ends of the
+dial are now heard as zero and ten, in the quiz and in Refine CQ. And "it's just
+repeating. That's a bad thing.": "Just the number is fine" stands as text and is
+never spoken over a person who is thinking out loud. "It doesn't always take the
+numbers": a sentence that ends on one clear number counts as the answer.
