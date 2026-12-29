@@ -14,7 +14,7 @@ const {chromium}=require('playwright');const path=require('path');
                 nothing else: the left menu's seat rows and layer buttons are the
                 same nodes, the right rail's markup is the same, the columns and
                 the top nav have the same boxes, and the grid does not reflow
-     ROW        Energy, Auric and Energy body are one segmented row: one .seg
+     ROW        Energy and Auric are one segmented row: one .seg
                 track, one top, in that order
      RIGHT      a press on Whole or on a point changes what the right panel reads,
                 on the Avatar and on the Boundary view alike
@@ -59,18 +59,18 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  await p.goto('file://'+FILE+'?dev=1'); await booted(p); await wait(300);
  await OPEN(p);
 
- console.log('\n=== the row: Energy, Auric, Energy body ===');
+ console.log('\n=== the row: Energy, Auric ===');
  const L=await p.evaluate(()=>{
   const R=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height};};
   const q=k=>document.querySelector('#avrail [data-avlay="'+k+'"]');
-  const bt=['torus','aura','ebody'].map(q);
+  const bt=['torus','aura'].map(q);
   return {names:bt.map(e=>e&&e.textContent.trim()), r:bt.map(e=>e&&R(e)), seg:bt.map(e=>e&&!!e.closest('.seg')), same:bt.every(e=>e&&e.parentNode===bt[0].parentNode),
    n:document.querySelectorAll('#avrail .seg').length, tag:bt.map(e=>e&&e.tagName), pressed:bt.map(e=>e&&e.getAttribute('aria-pressed'))};});
- ok(L.names.join()==='Energy,Auric,Energy body','ROW: the three read Energy, Auric, Energy body, '+L.names.join());
- ok(L.r.every(x=>x&&Math.abs(x.y-L.r[0].y)<=1)&&L.r[0].x<L.r[1].x&&L.r[1].x<L.r[2].x,'ROW: one row, the same top and left to right, '+JSON.stringify(L.r.map(x=>[Math.round(x.x),Math.round(x.y)])));
+ ok(L.names.join()==='Energy,Auric','ROW: the two read Energy, Auric (the energy body switch removed 28 December, owner), '+L.names.join());
+ ok(L.r.every(x=>x&&Math.abs(x.y-L.r[0].y)<=1)&&L.r[0].x<L.r[1].x,'ROW: one row, the same top and left to right, '+JSON.stringify(L.r.map(x=>[Math.round(x.x),Math.round(x.y)])));
  ok(L.seg.every(Boolean)&&L.same&&L.n===1,'ROW: they share one .seg track, the site\'s segmented row, '+JSON.stringify([L.seg,L.same,L.n]));
  ok(L.r.every(x=>x.h>=44),'ROW: each is still a 44 pixel target, '+L.r.map(x=>x.h).join());
- ok(L.tag.every(t=>t==='BUTTON')&&L.pressed.join()==='true,true,false','ROW: still three switches, Energy and Auric on, Energy body off, '+L.pressed.join());
+ ok(L.tag.every(t=>t==='BUTTON')&&L.pressed.join()==='true,true','ROW: two switches, Energy and Auric on, '+L.pressed.join());
 
  console.log('\n=== Boundary: the centre panel only ===');
  const B=await p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t));

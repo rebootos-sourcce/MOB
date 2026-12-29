@@ -126,7 +126,7 @@ const SIGHT=[
   what:'The torus round your figure: the field your seven points bend.'},
  {k:'aura', nm:'the auric field', need:'three', layer:false,
   what:'The auric field round your figure: the color your open points give off.'},
- {k:'ebody', nm:'the energy body', need:'four', layer:false,
+ {k:'ebody', nm:'the energy body', need:'four', layer:false, built:false,
   what:'The energy body: your figure as points of light, dense where you carry charge.'}];
 /* the rows a person can be told about: the table less any with no surface */
 function sightRows(){ return SIGHT.filter(function(g){return g.built!==false;}); }

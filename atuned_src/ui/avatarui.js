@@ -944,7 +944,9 @@ function avFigSave(o){AVF.ov=o; try{localStorage.setItem(AVF_KEY,JSON.stringify(
    the scene is never made and the switch is not drawn; the Body keeps them. */
 /* ENERGY AND AURIC RETURN TO THE AVATAR, rule 320 (21 December): the stage draws what the rail's switches say. The auric
    field is AVSF's bands (ui/avstagefx.js asks avLayOn), so it is not part of the lens's scene and never makes one. */
-function avLayOn(k){var L=AV_LAYERS.filter(function(x){return x.k===k;})[0]; if(!L)return false;
+/* THE ENERGY BODY SWITCH IS GONE, 28 December, his words: "get rid of that energy body? Button?" It never
+   draws, a record that saved it on included, until he says how to express it. */
+function avLayOn(k){if(k==='ebody')return false; var L=AV_LAYERS.filter(function(x){return x.k===k;})[0]; if(!L)return false;
  return !!avFigOv()[k]&&(L.open||typeof lockSees!=='function'||lockSees(k));}
 function avFigWant(){
  return AV_LAYERS.filter(function(L){return L.k!=='aura'&&avLayOn(L.k);}).map(function(L){return L.k;});}
@@ -2568,7 +2570,7 @@ function avLaysRailHTML(){
    +avSvg('<path d="'+L.ic+'"/>')+'<span>'+esc(L.nm)+'</span></button>';};
  /* BATCH A, 21 December, owner: "Energy, org, energy body in the left-hand menu. Put them all in the same row." One
     segmented row of three, the site's .seg track (head.html), each still its own switch. */
- return '<div class="avr-lays" role="group" aria-label="Layers"><div class="seg avr-seg">'+b('torus','')+b('aura','')+b('ebody','')+'</div></div>';}
+ return '<div class="avr-lays" role="group" aria-label="Layers"><div class="seg avr-seg">'+b('torus','')+b('aura','')+'</div></div>';}
 /* THE RAIL GROUPS, R14 item 7 (21 December): Sub-Avatars under the layers, then Becoming and Releasing, then Whole and the seven
    seats. Nothing here is typed. The three sub-avatars are the engine's ARCH (the owner's word for the third is Leader, the
    engine's is Ruler, so the tile reads Leader and reads Ruler's seats); a press lights the seats the engine ties to it, its own
@@ -2584,16 +2586,25 @@ function avSubSeats(st,nm){
 function avRailCounts(){
  var b=0; AV_AREAS.forEach(function(A){b+=avrChals(A.b).filter(function(c){return c.taken;}).length;});
  var B=avBecomingNow(); return {becoming:b, releasing:(B.used||0)+((B.left&&B.left.nostart)||0)};}
+/* THE TWO MARKS, 28 December, his words: "very symbolic. Becoming is like a crown... Upside down triangle" for Releasing, "flame up, flame down",
+   and then, of the filled and shaded cut: "too obnoxious. Simplify." Ring strokes like the rest of the menu and one small flat flame (a ringed flame
+   turned over read as a skull, a pin or pincers), two colours each. One flame, drawn once:
+   up over the crown, turned over inside the triangle. Both mirrored on x 12, both from y 2 to y 22. */
+var AV_BR_FL='M12 1C12.3 4 15 5 14.3 7.8C15.1 7.3 15.5 6.4 15.4 5.3C16.3 6.6 16.4 7.8 16.2 8.8C15.8 10 14.4 10.8 12 10.8C9.6 10.8 8.2 10 7.8 8.8C7.6 7.8 7.7 6.6 8.6 5.3C8.5 6.4 8.9 7.3 9.7 7.8C9 5 11.7 4 12 1Z';
+function avBrIc(k){var up=k==='becoming';
+ return '<svg viewBox="0 0 24 24" aria-hidden="true" class="avr-bric avr-bric-'+k+'">'
+  +'<path d="'+(up?'M3.5 13L8 17L12 14.3L16 17L20.5 13L19 22H5Z':'M2.5 2H21.5L12 22Z')+'"/>'
+  +'<path class="avr-fl" d="'+AV_BR_FL+'"'+(up?'':' transform="matrix(.8 0 0 -.8 2.4 14.4)"')+'/></svg>';}
 function avGroupsHTML(){
  var C=avRailCounts();
  var br=function(k,nm,col){var on=AV.br===k;
   return '<button type="button" class="avr-md'+(on?' avr-on':'')+'" data-avbr="'+k+'" aria-pressed="'+on+'" style="--c:'+col+'">'
-   +'<span>'+nm+'</span><b class="avr-chip">'+(C[k]||'-')+'</b></button>';};
+   +avBrIc(k)+'<span>'+nm+'</span><b class="avr-chip">'+(C[k]||'-')+'</b></button>';};
  return '<div class="avr-grp" role="group" aria-label="Sub-Avatars"><div class="avr-gh">Sub-Avatars</div><div class="avr-trio">'
   +AV_SUBAV.map(function(s){var a=avArchByName(s[1]), on=AV.subav===s[0];
    return '<button type="button" class="avr-sub'+(on?' avr-on':'')+'" data-avsubav="'+s[0]+'" aria-pressed="'+on+'" style="--c:'+seatCol(a.b)+'"'
     +' data-tip-t="'+s[0]+'" data-tip="'+esc(a.v.charAt(0).toUpperCase()+a.v.slice(1)+'.')+'">'+avArchIc(a)+'<span>'+s[0]+'</span></button>';}).join('')
-  +'</div></div><div class="avr-brs" role="group" aria-label="Becoming and Releasing">'+br('becoming','Becoming','#2A7A5C')+br('releasing','Releasing','#6E5490')+'</div>';}
+  +'</div></div><div class="avr-brs" role="group" aria-label="Becoming and Releasing">'+br('becoming','Becoming','#2A7A5C')+br('releasing','Releasing','#B3261E')+'</div>';}
 function avTileOn(k){
  var iq=AV.sub==='becoming'&&AV.face==='iq';
  return k==='questions'?iq:k==='avatar'?(AV.sub==='becoming'&&!iq&&!!AV.whole):AV.sub==='purpose';}
@@ -2610,9 +2621,11 @@ function avRailHTML(st){
   return '<button type="button" class="avr-tile'+(on?' avr-on':'')+'" aria-pressed="'+on+'" data-avtile="'+t.k+'"'
    +(t.k==='purpose'?' data-avsub="purpose"':'')+(t.k==='questions'&&document.body.classList.contains('avq-wait')?' data-avq="wait"':'')
    +' aria-label="'+t.nm+'" data-tip-t="'+t.nm+'" data-tip="'+esc(t.tip)+'">'
-   +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')+'</div>'
-  /* the signal test and the observer test, under the Avatar's own entries (ui/firsttests.js) */
-  +(typeof ftRailHTML==='function'?ftRailHTML():'');
+   +avSvg(t.ic)+'<span>'+t.nm+'</span></button>';}).join('')
+  /* TWO ROWS, 28 December, his words: Refine CQ, the signal test and the observer test "all summon CQ. So those look
+     like they should be on one line, while avatar and boundary switch that environment entirely." One grid: the two
+     places on top, the three that call SeaQ under them (head.html; ui/firsttests.js draws the two tests). */
+  +(typeof ftRailHTML==='function'?ftRailHTML():'')+'</div>';
  var off=avrOff(st), lit={}, dim={};
  AV_SUBAV.forEach(function(s){if(AV.subav===s[0])avSubSeats(st,s[1]).forEach(function(b){lit[b]=1;});});
  if(AV.br)AV_AREAS.forEach(function(A){dim[A.b]=AV.br==='becoming'?!avrChals(A.b).some(function(c){return c.taken;}):!off[A.b];});
