@@ -1,5 +1,6 @@
 {
   "about": [
+    "Raised 28 December: hubwants 31 to 38, phonenav 370 to 378 and functional 3280 to 3596, read off green local runs.",
     "New 28 December: briefself 13, cqbank 8, cqbeat 54, cqdrift 134, cqnote 7 and cqthread 15, six gates that no job ran. Read off a green local run.",
     "New 28 December: dots 20, tests/dots.js, the Field, Body and chain panels say a word and five dots with the percent on hover (owner). Red on the build before. Read off a green local run.",
     "New 28 December: cqillness 4764, tests/cqillness.js: SeaQ's own lines name no illness on any kind, Insight page, spoken answer or surgery layer (owner). Red on the build before. Read off a green local run.",
@@ -536,7 +537,7 @@
     "funnel": 294,
     "records": 50,
     "design": 166,
-    "functional": 3280,
+    "functional": 3596,
     "copy": 189,
     "reset": 70,
     "storage": 120,
@@ -700,7 +701,7 @@
     "earcon": 24,
     "discovermerge": 75,
     "phonepages": 183,
-    "phonenav": 370,
+    "phonenav": 378,
     "stagetell": 49,
     "rereadpage": 20,
     "morning": 56,
@@ -713,7 +714,7 @@
     "cqsubject": 18,
     "redquest": 40,
     "unlock": 20,
-    "hubwants": 31,
+    "hubwants": 38,
     "cqfollow": 17,
     "questpage": 124,
     "refine": 85,
