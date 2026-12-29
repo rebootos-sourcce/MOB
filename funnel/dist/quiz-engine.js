@@ -3893,7 +3893,7 @@ out.push(QZ_LIGHT[lo][1]);
 return out.length ? out : [QZ_LIGHT_SAY.MID];
 }
 var QZ_NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-var QZ_FILL = ['a', 'an', 'the', 'maybe', 'probably', 'about', 'around', 'like', 'i', 'id', 'ill', 'im', 'say', 'saying', 'go', 'going', 'with', 'its', 'it', 'is', 'thats', 'um', 'uh', 'er', 'hmm', 'so', 'well', 'ok', 'okay', 'think', 'guess', 'would', 'number', 'solid', 'definitely', 'yeah', 'yes', 'ish', 'me'];
+var QZ_FILL = ['a', 'an', 'the', 'maybe', 'probably', 'about', 'around', 'like', 'i', 'id', 'ill', 'im', 'say', 'saying', 'go', 'going', 'with', 'its', 'it', 'is', 'thats', 'um', 'uh', 'er', 'hmm', 'so', 'well', 'ok', 'okay', 'think', 'guess', 'would', 'number', 'solid', 'definitely', 'yeah', 'yes', 'ish', 'me', 'oh', 'just', 'please', 'dude', 'man', 'bro'];
 function qzHeardNum(t) {
 var s = t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g, '$1')
 .replace(/-(?!\d)/g, ' ').replace(/(\D)-/g, '$1 ');
@@ -3930,6 +3930,29 @@ if (nums.length > 1)
 return { k: 'two' };
 return nums.length ? { k: 'num', v: nums[0] } : null;
 }
+function qzHeardEnd(t) {
+var m = t.match(/^(?:(?:um|uh|oh|well|yeah|yes|no|okay|ok|its|thats|i|id|say|just|honestly) )*(never|not once|not at all|not me|thats not me|not one bit|always|all the time|every time|every single time|so me|thats so me|a whole lot)(?: (?:ever|at all|really|please|dude|man|bro))*$/);
+return m ? { k: 'num', v: /never|not/.test(m[1]) ? 0 : 10 } : null;
+}
+var QZ_TWIN = { to: 2, too: 2, 'for': 4, fore: 4, ate: 8, won: 1, tan: 10, tin: 10, sex: 6, sicks: 6 };
+function qzHeardLast(t) {
+if (Object.prototype.hasOwnProperty.call(QZ_TWIN, t))
+return { k: 'num', v: QZ_TWIN[t] };
+var w = t.split(' ').filter(Boolean);
+while (w.length > 1 && /^(dude|man|bro|please|yeah|okay|ok|maybe|probably)$/.test(w[w.length - 1]))
+w.pop();
+if (w.length < 2)
+return null;
+var num = function (x) { var n = QZ_NUMW.indexOf(x); return n >= 0 ? n : /^\d{1,3}$/.test(x) ? +x : -1; };
+var hits = w.filter(function (x) { return num(x) >= 0 || /^(eleven|twelve|twenty|hundred|half|\d+\.\d+)$/.test(x); }), v = num(w[w.length - 1]);
+if (hits.length !== 1 || v < 0 || v > 10)
+return null;
+if (/^(not|no|minus|negative|than|over|under|below|above|was|were|age|aged|at|by|since|until|before|after|about|and|or|to|that|this|the|which|any|every|some|each|another|other|number|day|chapter|step|part|for|of|with)$/.test(w[w.length - 2]))
+return null;
+if (v === 1 && w[w.length - 1] !== '1' && w[w.length - 2] !== 'a')
+return null;
+return { k: 'num', v: v };
+}
 function qzHeard(text) {
 var t = String(text == null ? '' : text).toLowerCase().replace(/[’']/g, '').replace(/[!?;:,]+/g, ' ')
 .replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
@@ -3943,12 +3966,15 @@ if (/^(pause|stop|hold on|wait)$/.test(t))
 return { k: 'pause' };
 if (/^(resume|continue|carry on|go on|next|skip|skip it|skip this)$/.test(t))
 return { k: 'go' };
+var end = qzHeardEnd(t);
+if (end)
+return end;
 var fix = t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
 if (fix) {
-var f = qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/, ''));
-return f && f.k === 'num' ? { k: 'fix', v: f.v } : (f || null);
+var ft = fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/, ''), f = qzHeardEnd(ft) || qzHeardNum(ft);
+return f && f.k === 'num' ? { k: 'fix', v: f.v } : (f || qzHeardLast(t));
 }
-return qzHeardNum(t);
+return qzHeardNum(t) || qzHeardLast(t);
 }
 var PMC = {};
 BANDS.forEach(function (b) { PMC[b] = PAL[b]; });
