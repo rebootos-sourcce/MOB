@@ -112,11 +112,9 @@ var PP_PAGES={
   q:'How many minutes?',get picks(){ return ppDoses().map(function(d,i){
    return [qpgMin(d)+' min','Type what is bothering you.','m'+i,function(){
     return ppPress(ppEl('#qpg-stops [data-total="'+d+'"]'))&&ppPoint(ppEl('#qpg-text'));}]; }); }},
- field:{nm:'Field',why:'Ever had the same argument with three different people? Something under it is running the show. See what feeds it, and you can stop chasing fights.',
-  q:'Where do you want to look?',picks:[
-  ['Life themes','The outer ring, like duty and power.','outer',function(){return ppWheelOpen('dom');}],
-  ['CQ','How clearly what you intend gets through.','core',function(){return ppWheelOpen('core');}],
-  ['Body ring','Each block is a body spot.','blocks',function(){return ppWheelOpen('node');}]]},
+ /* THE FIELD'S CARD IS SEAQ'S OWN, 29 December (ui/fieldguide.js): a name
+    and the longer words stay here for the Settings switch */
+ field:{nm:'Field',why:'Ever had the same argument with three different people? Something under it is running the show. See what feeds it, and you can stop chasing fights.'},
  emap:{nm:'Body',why:'Your stomach hears the news before you do. Your body is one layer of you, a link in the chain from what happened to who you become. What could not finish waits here, held to protect you.',
   q:'Where do you feel stress first?',body:true,picks:[
   ['Head','Start at your head.',5,function(){return ppPress(ppEl('.bm-pt[data-bmpart="head"]'));},'3rd Eye'],
@@ -235,7 +233,7 @@ function ppKeep(d){
  else if(typeof status==='function')status('That is set for this visit only. This browser would not keep it.','fail');
  return r.ok; }
 function pagePopSwitch(g,on){
- var d=ppOff(); if(on){ delete d[g]; delete PP.mem[g]; } else d[g]=1;
+ var d=ppOff(); if(on){ delete d[g]; delete PP.mem[g]; if(g==='field')fgSeenSet(false); } else d[g]=1;
  return ppKeep(d); }
 function pagePopSeenAll(){
  var d={}; Object.keys(PP_PAGES).forEach(function(g){ d[g]=1; }); return ppKeep(d); }
@@ -458,6 +456,8 @@ function pagePopOpen(asked){
  var g=ppPage(k), W=ppCard(g);
  /* SeaQ's screen: nothing is ever written on it, asked for or not */
  if(g==='story')return false;
+ /* once ever by itself (ppTry); the top bar circle brings it back */
+ if(g==='field')return fgCard();
  ppCss();
  if(W.body)bmInit();
  var h=document.createElement('div');
@@ -529,7 +529,7 @@ function pagePopClose(seen){
  PP.open=false; clearInterval(PP.watch);
  cancelAnimationFrame(PP.raf); PP.raf=0;
  var h=document.getElementById('pgpop'); if(h)ppLeave(h,seen);
- if(seen)PP.mem[ppPage(PP.key)]=1;
+ if(seen){ PP.mem[ppPage(PP.key)]=1; if(ppPage(PP.key)==='field')fgSeenSet(true); }
  var back=PP.back; PP.back=null;
  if(back&&back.focus&&document.contains(back))back.focus({preventScroll:true});}
 function ppAuto(){
@@ -555,7 +555,7 @@ function ppTry(){
  /* STORY NEVER OPENS ONE BY ITSELF. His ruling: no text ever pops up there.
     The top bar circle, which a person presses, still answers */
  if(PP.at==='story')return;
- if(!guideOn()||PP.mem[PP.at]||!pagePopOn(PP.at)||ppBusy())return;
+ if(!guideOn()||PP.mem[PP.at]||!pagePopOn(PP.at)||ppBusy()||(PP.at==='field'&&(fgSeen()||FG.on)))return;
  /* a visit is spent once the card is up, however it comes down */
  pagePopOpen(false);}
 if(typeof addEventListener==='function'&&typeof document!=='undefined')addEventListener('keydown',function(e){

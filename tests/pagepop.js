@@ -19,6 +19,9 @@
    and most checks here measured that copy (marks on words, crossing lines,
    bands, the worked example's tag). That card no longer exists. Every check on
    behavior that survived it is kept.
+   THE FIELD'S CARD IS NOT ONE OF THESE SINCE 29 DECEMBER: it is SeaQ showing
+   the page (ui/fieldguide.js), walked by guided() below, and the checks that
+   borrowed the Field as their page borrow Compass now.
    SHOTS=dir writes one picture per page and width. */
 const {chromium}=require('playwright');
 const path=require('path');
@@ -26,7 +29,7 @@ const APP=path.resolve(process.env.ATUNED_FILE||'source.html');
 let pass=0, fail=0;
 const ok=(c,m)=>{ if(c)pass++; else{fail++; console.log('  FAIL '+m);} };
 const booted=p=>p.waitForFunction(()=>typeof isBooted==='function'&&isBooted(),null,{timeout:30000});
-const PAGES=['journal','avatar','quest','quickpg','field','emap','cone','rit','know','sum','iqp','ana','ach','prac','games','jrny'];
+const PAGES=['journal','avatar','quest','quickpg','emap','cone','rit','know','sum','iqp','ana','ach','prac','games','jrny'];
 const TABOF={journal:'REFLECT',avatar:'INTAKE',quest:'INTAKE',quickpg:'QUICK',field:'FIELD',emap:'ENERGY',cone:'COMPASS',rit:'RITUAL',know:'KNOW',sum:'SUMMARY',iqp:'QUESTIONS',ana:'ANALYTICS',ach:'ACHIEVE',prac:'PRACTITIONER',games:'GAMES',jrny:'JOURNEY'};
 /* what Start must have done, per page and answer, read off the page under the
    card. Where an entry is missing, the answer's own report is the check: it
@@ -36,7 +39,6 @@ const DID={
  avatar:[()=>AV.sub==='becoming',()=>AV.sub==='becoming',()=>AV.sub==='purpose',()=>AV.sub==='quest'],
  /* each answer is a length the Quick page offers, and Start leaves that one set */
  quickpg:[0,1,2,4].map(i=>new Function('return document.activeElement.id==="qpg-text"&&QPG.total===REL_DOSES['+i+']&&document.querySelector("#qpg-stops [aria-checked=true]").textContent===String(qpgMin(QPG.total))')),
- field:[0,1,2].map(()=>()=>document.getElementById('rpanel').textContent.trim().length>20),
  emap:['head','neck','chest','belly'].map(k=>new Function('return !!document.querySelector(\'.bm-pt.on[data-bmpart="'+k+'"]\')')),
  rit:[()=>!!document.querySelector('.r9-pop')],
  know:[0,1,2,3].map(()=>()=>!!document.querySelector('#kbxl .kbx-sh[aria-expanded="true"]')),
@@ -46,7 +48,7 @@ const DID={
 async function show(p,g){
  await p.evaluate(async([g,t])=>{ const w=ms=>new Promise(r=>setTimeout(r,ms));
   if(typeof MEDP!=='undefined'){ if(MEDP.on)medStop(); MEDV.care=null; MEDV.view='home'; MEDV.cur=null; }
-  if(PP.open)pagePopClose(false); if(RUN.open)relClose(); if(GD.open)guideShut();
+  if(PP.open)pagePopClose(false); fgEnd(); if(RUN.open)relClose(); if(GD.open)guideShut();
   if(typeof RIT9!=='undefined'&&RIT9.pop){ const x=document.getElementById('rit9pop'); if(x)x.remove(); RIT9.pop=null; }
   if(t==='INTAKE'){ AV.sub='becoming'; AV.face='story'; }
   setTab(TAB[t]); render();
@@ -115,21 +117,122 @@ async function cards(p,W,H,who){
    ok(before===await keeps(p), an+': nothing the person keeps changed'); }
   await p.evaluate(()=>{ if(RUN.open)relClose(); if(typeof RIT9!=='undefined'&&RIT9.pop){ const x=document.getElementById('rit9pop'); if(x)x.remove(); RIT9.pop=null; } }); }
  /* Start with nothing picked does what the old button did: it puts the card away */
- await show(p,'field');
+ await show(p,'cone');
  const tab=await p.evaluate(()=>S.tab);
  await p.click('#pgpop [data-ppok]'); await p.waitForTimeout(200);
  ok(await p.evaluate(t=>!document.getElementById('pgpop')&&S.tab===t,tab), who+': Start with nothing picked only closes'); }
+/* SEAQ SHOWS THE FIELD. The voice is the app's own route with the server call
+   stood in by a short silent sound, so the real player runs and each ask is
+   counted. refuse makes the server answer no */
+async function guided(b,W,H,errs){
+ const at=' '+W+': ';
+ const open=async(o)=>{ o=o||{};
+  const n=await b.newContext({viewport:{width:W,height:H},reducedMotion:o.still?'reduce':'no-preference'}), q=await n.newPage(); q.on('pageerror',e=>errs.push(String(e.message)));
+  await n.addInitScript(()=>{ window.SRC_VOICE_STANDIN=true; });
+  await q.goto('file://'+APP+'?dev=1&pops=1'); await booted(q);
+  await q.evaluate(o=>{ const n=800, h=new DataView(new ArrayBuffer(44+n*2)), w=(a,t)=>{for(let i=0;i<t.length;i++)h.setUint8(a+i,t.charCodeAt(i));};
+    w(0,'RIFF'); h.setUint32(4,36+n*2,true); w(8,'WAVEfmt '); h.setUint32(16,16,true); h.setUint16(20,1,true); h.setUint16(22,1,true); h.setUint32(24,8000,true); h.setUint32(28,16000,true); h.setUint16(32,2,true); h.setUint16(34,16,true); w(36,'data'); h.setUint32(40,n*2,true);
+    window.__asked=[]; authVoice=function(t){ __asked.push(t); return Promise.resolve(o.refuse?{ok:false,status:429,code:''}:{ok:true,blob:new Blob([h],{type:'audio/wav'})}); };
+    authVoiceStreamCached=function(){return false;}; authVoiceStreamSupported=function(){return false;}; authVoiceStreamReady=function(){return Promise.resolve(false);};
+    if(o.filled)loadP(3); setTab(TAB.FIELD); render(); },o);
+  return {n,q}; };
+ const card=q=>q.waitForSelector('.fg-card',{timeout:8000}).then(()=>true,()=>false);
+ /* what is stored, less the stamp every save writes */
+ const stored=q=>q.evaluate(()=>{ pSave(); return String(STORE.get('source.profiles')).replace(/"updated":"[^"]*"/g,''); });
+ const beat=(q,k)=>q.waitForFunction(k=>FG.beat===k,k,{timeout:60000,polling:20});
+ const bare=q=>q.evaluate(()=>!FG.on&&!document.getElementById('fgdim')&&!document.getElementById('fgorb')&&!document.getElementById('fgcap'));
+
+ /* the whole run on an empty page */
+ { const {n,q}=await open();
+  ok(await card(q), at+'the first visit to the Field opens its card');
+  await q.waitForTimeout(400);
+  const c=await q.evaluate(()=>{ const e=document.querySelector('.fg-card'), r=e.getBoundingClientRect();
+    return {w:r.width,h:r.height,over:e.scrollHeight-e.clientHeight,in:r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight,
+     btns:[...e.querySelectorAll('.fg-btns button')].map(b=>[b.textContent,b.getBoundingClientRect().height]),head:e.querySelector('h2').textContent,asked:__asked.length}; });
+  ok(Math.abs(c.w-c.h)<1, at+'the card is square '+JSON.stringify([c.w,c.h]));
+  ok(W<700?c.w>=W-26:c.w>=520*1.3-1, at+'about 30 percent bigger than the other cards, or the phone\u2019s width '+c.w);
+  ok(c.over<2&&c.in, at+'it fits the screen '+c.over);
+  ok(c.head==='How your awareness is built', at+'his title');
+  ok(c.btns.map(x=>x[0]).join()==='Show me,Skip'&&c.btns.every(x=>x[1]>=44), at+'two buttons, Show me and Skip '+JSON.stringify(c.btns));
+  ok(c.asked===0, at+'nothing is asked of the voice before a press');
+  const before=await stored(q);
+  await q.click('.fg-card [data-ppok]');
+  ok(await q.evaluate(()=>FG.on&&!document.getElementById('pgpop')&&!!document.getElementById('fgorb')), at+'Show me puts the card away and SeaQ starts');
+  const want=['where','why','shapes','panel','tone'].concat(W>900?['left']:[],['heal','do']);
+  const seen=[];
+  for(const k of want){ await beat(q,k); await q.waitForTimeout(30);
+   const l=await q.evaluate(()=>({holes:FG.holes().filter(h=>h.w>3&&h.x<innerWidth&&h.y<innerHeight&&h.x+h.w>0&&h.y+h.h>0).length,drawn:document.querySelectorAll('#fgdim .fg-lit').length,
+     orb:document.getElementById('fgorb').textContent,cap:!!document.getElementById('fgcap'),ex:S.who>0}));
+   seen.push(k);
+   ok(l.holes>0&&l.drawn>0, at+k+': one part of the real page is lit, on screen '+JSON.stringify(l));
+   ok(l.orb===''&&!l.cap, at+k+': no words on SeaQ and none written while it speaks');
+   ok(l.ex, at+k+': an empty page is shown with a worked example'); }
+  ok(seen.join()===want.join(), at+'the parts in order '+seen.join());
+  const t=await q.evaluate(()=>{ const s=fgSpot()[0]; return {x:s.x+s.w/2,y:s.y+s.h/2,nm:fgTarget().o.nm}; });
+  await q.mouse.click(t.x,t.y);
+  await beat(q,'answer');
+  ok(await q.evaluate(nm=>S.pin&&S.pin.nm===nm,t.nm), at+'their tap opens the dot that was lit, '+t.nm);
+  await beat(q,'next');
+  ok(await q.evaluate(()=>S.who===0&&CURP.name===PEOPLE[0].nm), at+'and their own page is back before the last words');
+  ok(await q.evaluate(()=>FG.holes().length>0), at+'where to go next is lit');
+  await q.waitForFunction(()=>!FG.on,null,{timeout:60000});
+  const said=await q.evaluate(()=>FG.said);
+  ok(said.indexOf('Yours is still empty, so this one is made up.')===1, at+'it says the page is an example');
+  ok(said.indexOf('This one is '+t.nm.toLowerCase()+'.')>0, at+'and names the dot they tapped');
+  ok(await q.evaluate(()=>FG.said.filter(x=>!srcLineOk(x,{kind:'reading'})).length===0), at+'every line passes the line check');
+  ok(await q.evaluate(()=>__asked.length>8), at+'through the app\u2019s own voice route');
+  ok(await q.evaluate(()=>!/alive|doctor|cure|most people|\u2014/i.test(FG.said.join(' '))), at+'no banned word in what is said');
+  ok(await bare(q), at+'done: nothing is left over the page');
+  ok(before===await stored(q), at+'their record is as it was');
+  await q.reload(); await booted(q); await q.evaluate(()=>{ setTab(TAB.FIELD); render(); }); await q.waitForTimeout(1500);
+  ok(!(await q.$('#pgpop')), at+'it never comes back by itself');
+  await q.evaluate(()=>document.getElementById('guidebtn').click());
+  ok(await card(q), at+'show me this page brings it back');
+  /* another tap stops it, and nothing under the tap hears it */
+  await q.click('.fg-card [data-ppok]'); await beat(q,'why');
+  const tab=await q.evaluate(()=>S.tab);
+  await q.mouse.click(W>900?600:20,W>900?32:H/2); await q.waitForTimeout(200);
+  ok(await bare(q)&&await q.evaluate(t=>S.tab===t&&S.who===0,tab), at+'a tap elsewhere stops it, changes nothing and puts their page back');
+  await q.evaluate(()=>document.getElementById('guidebtn').click()); await card(q);
+  await q.click('.fg-card [data-ppok]'); await beat(q,'why');
+  await q.keyboard.press('Escape'); await q.waitForTimeout(200);
+  ok(await bare(q)&&await q.evaluate(()=>S.who===0&&!SRC_VOICE.el), at+'Escape stops it, voice and all');
+  ok(before===await stored(q), at+'their record is still as it was');
+  await q.evaluate(()=>document.getElementById('guidebtn').click()); await card(q);
+  await q.click('.fg-card [data-ppok]'); await beat(q,'why');
+  await q.evaluate(()=>{ setTab(TAB.RITUAL); render(); }); await q.waitForTimeout(400);
+  ok(await bare(q)&&await q.evaluate(()=>S.who===0), at+'leaving the page ends it');
+  await n.close(); }
+ /* their own reading: no example, nothing said about one */
+ { const {n,q}=await open({filled:true,still:true});
+  await card(q); await q.click('.fg-card [data-ppskip]'); await q.waitForTimeout(400);
+  ok(await bare(q)&&await q.evaluate(()=>!document.getElementById('pgpop')&&__asked.length===0&&devGet('fgseen')===true), at+'Skip puts it away for good, in silence');
+  await q.evaluate(()=>{ pagePopSwitch('field',true); setTab(TAB.RITUAL); render(); PP.mem={}; setTab(TAB.FIELD); render(); });
+  ok(await card(q), at+'the Settings switch brings it back');
+  await q.click('.fg-card [data-ppok]'); await beat(q,'why');
+  ok(await q.evaluate(()=>!FG.example&&FG.said.every(x=>x.indexOf('made up')<0)), at+'their own page is used when it has a reading');
+  ok(await q.evaluate(()=>getComputedStyle(document.getElementById('fgorb')).animationName==='none'), at+'reduced motion: SeaQ holds still');
+  await n.close(); }
+ /* no voice: the words are written, so the run still says what it has to */
+ for(const [nm,o,set] of [['Voice off',{},'CURP.ui.voice=false'],['the voice refused',{refuse:true},'']]){
+  const {n,q}=await open(o); await card(q); if(set)await q.evaluate(set);
+  await q.click('.fg-card [data-ppok]');
+  const w=await q.waitForSelector('#fgcap',{timeout:8000}).then(e=>e.textContent(),()=>'');
+  ok(/how your awareness is built/.test(w), at+nm+': the line is written instead');
+  ok(await q.evaluate(k=>__asked.length===k,set?0:1), at+nm+': and the voice is not asked again');
+  await n.close(); }
+}
 /* a finger held on a corner symbol says its name, and a tap still acts */
 async function held(b,errs){
  const n=await b.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}), q=await n.newPage(); q.on('pageerror',e=>errs.push(String(e.message)));
  await q.goto('file://'+APP+'?dev=1'); await booted(q); await q.evaluate(()=>loadP(3));
  const cdp=await n.newCDPSession(q);
  for(const [sel,name] of [['[data-ppoff]','Turn off for this page'],['[data-ppshow]','Show me']]){
-  await show(q,'field');
+  await show(q,'cone');
   const at=await q.evaluate(s=>{const r=document.querySelector('#pgpop '+s).getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2};},sel);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[at]}); await q.waitForTimeout(1900);
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]}); await q.waitForTimeout(400);
-  const t=await q.evaluate(()=>{const e=document.getElementById('tip'); return {say:e&&e.classList.contains('on')?e.textContent:'', up:!!document.getElementById('pgpop'), on:pagePopOn('field')};});
+  const t=await q.evaluate(()=>{const e=document.getElementById('tip'); return {say:e&&e.classList.contains('on')?e.textContent:'', up:!!document.getElementById('pgpop'), on:pagePopOn('cone')};});
   ok(t.say.indexOf(name)>=0&&t.up&&t.on, 'phone: held, '+name+' says its name and does not act '+JSON.stringify(t)); }
  await n.close(); }
 (async()=>{
@@ -150,9 +253,10 @@ async function held(b,errs){
   if(!(await p.evaluate(()=>typeof pagePopSeenAll==='function'))){ await cx.close(); continue; }
   await p.evaluate(()=>{ loadP(3); });
   await wait(1000);
-  if(await up())await p.click('#pgpop [data-ppok]');
-  const fresh=()=>p.evaluate(()=>{ devSet('pagepopoff',{}); PP.mem={}; PP.off={}; });
-  const shut=async()=>{ if(await up())await p.click('#pgpop [data-ppok]'); };
+  /* the Field's card is put away by Skip, since its Show me starts the run */
+  const shut=async()=>{ if(await up())await p.evaluate(()=>(document.querySelector('#pgpop [data-ppskip]')||document.querySelector('#pgpop [data-ppok]')).click()); };
+  await shut();
+  const fresh=()=>p.evaluate(()=>{ devSet('pagepopoff',{}); devSet('fgseen',false); PP.mem={}; PP.off={}; });
   const away=async()=>{ await p.evaluate(()=>{ setTab(TAB.SETTINGS); render(); }); await wait(300); };
   await fresh();
   const pages=await p.evaluate(()=>TABDEF.filter(d=>d.k!==TAB.REFLECT&&d.k!==TAB.IMPRINTS).map(d=>[d.k,d.nm])
@@ -174,18 +278,19 @@ async function held(b,errs){
    if(!shown)continue;
    const a=await still();
    const way=how++%3;
-   if(way===0)await p.click('#pgpop [data-ppok]'); else if(way===1)await p.click('#pgpop .pp-x'); else await p.keyboard.press('Escape');
+   if(nm==='Field'){ if(way===2)await p.keyboard.press('Escape'); else await shut(); }
+   else if(way===0)await p.click('#pgpop [data-ppok]'); else if(way===1)await p.click('#pgpop .pp-x'); else await p.keyboard.press('Escape');
    await wait(400);
    ok(!(await up()), nm+': '+['Start','X','Escape'][way]+' closes it');
    ok(a===(await still()), nm+': nothing behind moved');
    await away(); await go(k); ok(!(await up()), nm+': a second visit opens nothing');}
   await go(15); ok(!(await up()), 'the Journal and Imprints are one entry');
   /* each time the app is opened, until turned off for that page */
-  await p.reload(); await booted(p); await p.evaluate(()=>loadP(3)); await wait(900); await shut(); await away(); await p.evaluate(()=>{ PP.mem={}; }); await go(2);
+  await p.reload(); await booted(p); await p.evaluate(()=>loadP(3)); await wait(900); await shut(); await away(); await p.evaluate(()=>{ PP.mem={}; }); await go(8);
   ok(await up(), 'it comes again the next time the app is opened');
   await p.click('#pgpop [data-ppoff]'); await wait(300);
   ok(!(await up()), 'Turn off for this page closes it');
-  await p.reload(); await booted(p); await p.evaluate(()=>loadP(3)); await wait(900); await shut(); await away(); await go(2);
+  await p.reload(); await booted(p); await p.evaluate(()=>loadP(3)); await wait(900); await shut(); await away(); await go(8);
   ok(!(await up()), 'turned off stays off after a reload');
   await go(3); ok(await up(), 'another page still has its card'); await shut();
   /* the settings list */
@@ -198,9 +303,9 @@ async function held(b,errs){
   ok(await p.evaluate(()=>!!document.getElementById('acguides')), 'and the one switch for all of them');
   if(process.env.SHOTS){ await p.evaluate(()=>document.getElementById('acguides').scrollIntoView({block:'start'})); await wait(300);
    await p.screenshot({path:path.join(process.env.SHOTS,'pagepop-settings-'+W+'.png')}); }
-  await p.click('#acpp-field'); await wait(300);
-  ok(await p.evaluate(()=>pagePopOn('field')&&document.getElementById('acpp-field').getAttribute('aria-checked')==='true'), 'the switch turns the page back on');
-  await go(2); ok(await up(), 'and its card comes back');
+  await p.click('#acpp-cone'); await wait(300);
+  ok(await p.evaluate(()=>pagePopOn('cone')&&document.getElementById('acpp-cone').getAttribute('aria-checked')==='true'), 'the switch turns the page back on');
+  await go(8); ok(await up(), 'and its card comes back');
   await shut();
   /* the circle brings it back, and Show me opens the screen guide */
   await p.evaluate(()=>document.getElementById('guidebtn').click()); await wait(400);
@@ -301,6 +406,7 @@ async function held(b,errs){
      const o=await q.evaluate(()=>({raf:PP.raf, anim:[...document.querySelectorAll('#pgpop .ppa [pathLength]')].map(e=>getComputedStyle(e).animationName).filter(x=>x!=='none').length, move:getComputedStyle(document.getElementById('pgpop')).transitionDuration}));
      ok(!o.raf&&o.anim===0&&o.move==='0s', 'reduced motion, '+g+': the card is simply there, nothing draws on '+JSON.stringify(o)); }
     await n.close(); }
+  await guided(b,W,H,errs);
   if(W<600)await held(b,errs);
   ok(errs.length===0, 'no page errors'+(errs.length?': '+errs.join(' | '):''));
   await cx.close();}

@@ -294,6 +294,7 @@ ui/pracbody.js
 ui/praccircle.js
 ui/guide.js
 ui/pagepop.js
+ui/fieldguide.js
 ui/personas.js
 ui/twotabs.js
 ui/reread.js
