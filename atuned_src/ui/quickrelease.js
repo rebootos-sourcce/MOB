@@ -1192,6 +1192,8 @@ function qrGo(text,ids,limit,total,marks){
  var o=qrOpen(text,ids,limit,true,total,marks);
  if(!o.t)return Promise.resolve(qrFail(o.code));
  var t=o.t, runId=RUN.id, profile=CURP, scope='device:'+runId;
+ /* which preset button, if any, this run came from (ui/presets.js) */
+ if(typeof presetRan==='function')presetRan(runId,t);
  /* THE VOICE DECIDES THE MODE, AT THE PRESS AND NEVER AFTER, 4 December. With
     Voice on, every line goes to the voice provider, and the person's own
     clause in a line there is unapproved external narrative processing
@@ -1464,7 +1466,7 @@ function qpgRun(raw,mkUse,box,total,pick,unsaid){
   status(qrStartSay('safety-route'),'fail'); return;}
  /* words that name an addiction open the grip release and no other, 31 December (engine/grip.js) */
  var grip=!pick&&(gripIn(t)||gripHint(t));
- if(grip){var told=qrStoryOf(t); if(typeof sfx==='function')sfx('tap'); gripOpen(grip.thing,tot,told?{story_t:told.t}:undefined); return;}
+ if(grip){var told=qrStoryOf(t); if(typeof sfx==='function')sfx('tap'); gripOpen(grip.thing,tot,told?{story_t:told.t}:undefined); if(RUN.open&&typeof presetRan==='function')presetRan(RUN.id,t); return;}
  var ids=pick||qpgIds(t);
  if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'Nothing on this record is open to release yet.','fail'); return;}
  if(typeof sfx==='function')sfx('tap');

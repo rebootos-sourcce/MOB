@@ -6,8 +6,11 @@
    short name; pressing it sends the belief behind the name into the page's own
    box, where the person can add their part, and Start is the press the page
    already has (qpgGenerate). Nothing here plans, spends or keeps anything.
-   NOT WIRED YET: the habit preset's five word release, and marking a preset
-   done off the receipts (presetDone is what that will call).
+   A button whose release ran to its end is marked for that day, then steps
+   aside. All of that is read off this device's own release receipts and its
+   kept stories. The note this keeps, which button a run came from and what is
+   on the board, lives in the browser store beside the record, never in it,
+   and nothing is sent.
    ============================================================ */
 /* the art director's sixteen line symbols, one grammar: 24 box, one open line */
 var PRESET_IC={
@@ -103,22 +106,81 @@ var PRESET_LIB=[
   ['Standing out','It\'s better to stay unnoticed'],
   ['Fitting in','I have to blend in to be accepted'],
   ['Carrying it alone','I must carry my own burdens']]]];
-var PRESET_ON='', PRESET_VIEW='top', PRESET_SET=0, PRESET_GROUP=0, PRESET_DONE={}, PRESET_SETS=null;
+var PRESET_ON='', PRESET_VIEW='top', PRESET_SET=0, PRESET_GROUP=0;
+var PRESET_NOTE='source.presets.';
 var PRESET_TICK='M5 12.5l4.5 4.5L19 7.5';
 var PRESET_TURN_IC='M19.6 13.6a7.8 7.8 0 1 1-2.3-7.1L20 9M20 4v5h-5';
-/* the boards: the first is the top picks, then every other name in the library, a turn through the
-   groups at a time, twelve to a board. A name outside the ten wears its group's symbol */
-function presetSets(){
- if(PRESET_SETS)return PRESET_SETS;
- var line={}, seen={}, rest=[], top;
- PRESET_LIB.forEach(function(g){g[2].forEach(function(p){line[p[0]]=p[1];});});
- top=PRESET_TOP.map(function(p){seen[p[1]]=1; return [p[0],p[1],line[p[1]]];});
+/* name to {sym, name, line}, and the library order, one of each group in turn */
+var PRESET_BY={}, PRESET_ORDER=[];
+(function(){
  for(var i=0;i<9;i++)PRESET_LIB.forEach(function(g){
-  var p=g[2][i]; if(!seen[p[0]])rest.push([g[0],p[0],p[1]]);});
- PRESET_SETS=[top];
- /* a short last board is filled from the start of the rest, so every board is twelve */
- for(var k=0;k<rest.length;k+=12)PRESET_SETS.push(rest.slice(k,k+12).concat(rest.slice(0,Math.max(0,k+12-rest.length))));
- return PRESET_SETS;}
+  var p=g[2][i]; PRESET_BY[p[0]]={sym:g[0],name:p[0],line:p[1]}; PRESET_ORDER.push(p[0]);});
+ PRESET_TOP.forEach(function(p){PRESET_BY[p[1]].sym=p[0];});})();
+function presetWho(){
+ return (typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&CURP&&CURP.id&&!showOnly(CURP))?CURP.id:'';}
+function presetNote(){
+ var n=null;
+ try{n=JSON.parse(STORE.get(PRESET_NOTE+presetWho())||'null');}catch(e){}
+ return n&&n.v===1&&n.runs?n:{v:1,runs:{},board:null};}
+function presetKeep(n){
+ var k=PRESET_NOTE+presetWho(), t=JSON.stringify(n);
+ try{STORE.set(k,t); if(STORE.get(k)===t)return;}catch(e){}
+ status('This browser would not save which buttons are done, so their marks will not be kept.','fail');}
+/* the run a press on Start became. qrGo and the grip door call this with the run's id and its words; it is
+   noted only when those words still open with the line a button put there */
+function presetRan(runId,words){
+ var flat=function(x){return String(x||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();};
+ if(!presetWho()||!runId||!PRESET_ON||flat(words).indexOf(flat(PRESET_ON))!==0)return;
+ var name=PRESET_ORDER.filter(function(x){return PRESET_BY[x].line===PRESET_ON;})[0]; if(!name)return;
+ var n=presetNote(); n.runs[runId]=name; presetKeep(n);}
+/* the library names a story carries: its words hold the line, or it reaches every address the line reaches.
+   The habit is carried by a story the grip release hears */
+function presetHeard(text){
+ var flat=function(x){return String(x||'').toLowerCase().replace(/[\u2018\u2019]/g,"'");};
+ if(!text||srcSafe(text))return [];
+ var t=flat(text), at={};
+ qrFoundFromText(text).forEach(function(a){at[a.i]=1;});
+ return PRESET_ORDER.filter(function(name){
+  var line=PRESET_BY[name].line;
+  if(name==="A habit I can't stop")return !!gripIn(text);
+  if(t.indexOf(flat(line))>=0)return true;
+  var ids=qrFoundFromText(line);
+  return ids.length>0&&ids.every(function(a){return at[a.i];});});}
+/* WHERE EACH NAME STANDS: 'today' released today, 'gone' released before and stepped aside, 'back' released
+   before and carried again by a story kept since. A run ended early marks nothing. And the board: twelve
+   names, a gone one's place taken first by what a kept story carries, else by the next name not yet done */
+function presetState(){
+ var st={}, board=PRESET_TOP.map(function(p){return p[1];}), pid=presetWho();
+ if(!pid)return {st:st,board:board};
+ var n=presetNote(), last={};
+ rcptOf(pid,false).forEach(function(r){
+  var name=r&&!r.halted&&n.runs[r.id];
+  if(name&&PRESET_BY[name]&&!(last[name]>r.t))last[name]=r.t;});
+ var said=((CURP.story&&CURP.story.entries)||[]).slice().sort(function(a,b){return String(b.t).localeCompare(String(a.t));});
+ var heard=said.map(function(e){return {t:e.t,names:presetHeard(e.text)};}), today=relDayStamp();
+ Object.keys(last).forEach(function(name){
+  st[name]=relDayStamp(last[name])===today?'today'
+   :heard.some(function(h){return h.t>last[name]&&h.names.indexOf(name)>=0;})?'back':'gone';});
+ if(n.board&&n.board.length===board.length&&n.board.every(function(x){return PRESET_BY[x];}))board=n.board.slice();
+ var was=board.join('|');
+ var free=function(x){return st[x]!=='gone'&&st[x]!=='today'&&board.indexOf(x)<0;};
+ var backs=PRESET_ORDER.filter(function(x){return st[x]==='back';});
+ var next=backs.concat([].concat.apply([],heard.map(function(h){return h.names;})),PRESET_ORDER);
+ board.forEach(function(x,i){
+  if(st[x]!=='gone')return;
+  var c=next.filter(free)[0]; if(c)board[i]=c;});
+ /* one that came back returns even when no place is empty: it takes the last place nobody has released */
+ backs.filter(function(x){return board.indexOf(x)<0;}).forEach(function(x){
+  for(var i=board.length-1;i>=0;i--)if(!st[board[i]]){board[i]=x; return;}});
+ if(board.join('|')!==was){n.board=board; presetKeep(n);}
+ return {st:st,board:board};}
+/* the boards the arrow turns through: the board, then every other name not stepped aside, twelve at a time.
+   No name is on two of them */
+function presetSets(s){
+ s=s||presetState();
+ var rest=PRESET_ORDER.filter(function(x){return s.board.indexOf(x)<0&&s.st[x]!=='gone';}), out=[s.board];
+ for(var k=0;k<rest.length;k+=12)out.push(rest.slice(k,k+12));
+ return out;}
 function presetSvg(d,cls){
  return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';}
 function presetStill(){
@@ -152,22 +214,28 @@ function presetFill(line,from){
    {opacity:1,offset:.2},
    {transform:'translate('+b.left+'px,'+(b.top+(b.height-s.offsetHeight)/2)+'px)',opacity:1}],
   {duration:320,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).onfinish=function(){s.remove();box.placeholder=hint;presetLand(line);};}
-/* one button. A released one keeps its place for the day, with a tick for its symbol and a quieter edge */
-function presetButton(k,name,line,sym){
- var done=!!PRESET_DONE[name];
+/* one button. A released one keeps its place for the day, with a tick for its symbol and a quieter edge.
+   In the library the tick stays, and only the group carries a symbol */
+function presetButton(name,s,lib){
+ var p=PRESET_BY[name], how=s.st[name];
+ var done=how==='today'||(lib&&how==='gone'), back=how==='back';
  return '<button type="button" class="pre-w'+(done?' pre-done':'')+'"'
-  +' data-tip-k="'+esc(name)+'" data-tip="'+esc(line)+'" data-line="'+esc(line)+'" aria-pressed="false"'
-  +(done?' aria-label="'+esc(name+', released today')+'"':'')+'>'
-  +(done?presetSvg(PRESET_TICK,'pre-tick'):sym?presetSvg(PRESET_IC[k]):'')+'<span>'+esc(name)+'</span></button>';}
+  +' data-name="'+esc(name)+'" data-tip-k="'+esc(name)+'" data-tip="'+esc(back?p.line.trim()+'. It came back.':p.line)+'" data-line="'+esc(p.line)+'" aria-pressed="false"'
+  +(done||back?' aria-label="'+esc(name+(back?', came back':how==='today'?', released today':', released'))+'"':'')+'>'
+  +(done?presetSvg(PRESET_TICK,'pre-tick'):lib?'':presetSvg(PRESET_IC[p.sym]))+'<span>'+esc(name)+'</span></button>';}
 function presetBody(){
  var el=document.getElementById('pre-view'); if(!el)return;
- var lib=PRESET_VIEW==='lib';
+ var lib=PRESET_VIEW==='lib', s=presetState(), html;
  if(lib){
   var g=PRESET_LIB[PRESET_GROUP];
-  el.innerHTML='<div class="pre-groups" role="tablist">'+PRESET_LIB.map(function(x,i){
+  html='<div class="pre-groups" role="tablist">'+PRESET_LIB.map(function(x,i){
     return '<button type="button" role="tab" class="pre-w pre-tab" data-g="'+i+'" aria-selected="'+(i===PRESET_GROUP)+'">'+presetSvg(PRESET_IC[x[0]])+'<span>'+esc(x[1])+'</span></button>';}).join('')
-   +'</div><div class="pre-list" role="tabpanel">'+g[2].map(function(p){return presetButton(g[0],p[0],p[1],true);}).join('')+'</div>';
- } else el.innerHTML='<div class="pre-board">'+presetSets()[PRESET_SET].map(function(p){return presetButton(p[0],p[1],p[2],true);}).join('')+'</div>';
+   +'</div><div class="pre-list" role="tabpanel">'+g[2].map(function(p){return presetButton(p[0],s,true);}).join('')+'</div>';
+ } else {
+  var sets=presetSets(s); PRESET_SET%=sets.length;
+  html='<div class="pre-board">'+sets[PRESET_SET].map(function(x){return presetButton(x,s,false);}).join('')+'</div>';}
+ /* redrawn only when it changed, so a render elsewhere does not take the focus */
+ if(el.preHtml!==html){el.innerHTML=html; el.preHtml=html;}
  var h=el.parentNode;
  [].forEach.call(h.querySelectorAll('[data-view]'),function(b){
   b.setAttribute('aria-selected',String(b.getAttribute('data-view')===PRESET_VIEW));});
@@ -180,14 +248,12 @@ function presetRise(){
 /* the next twelve: the old board slides off, the new one slides on; at once where motion is off */
 function presetTurn(){
  var el=document.getElementById('pre-view'), arrow=document.querySelector('#quickpg .pre-turn svg'); if(!el)return;
- function swap(){PRESET_SET=(PRESET_SET+1)%presetSets().length; presetBody();}
+ function swap(){PRESET_SET++; presetBody();}
  if(presetStill()){swap();return;}
  arrow.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
  el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-24px)'}],{duration:200,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=function(){
   this.cancel(); swap();
   el.animate([{opacity:0,transform:'translateX(24px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});};}
-/* a release on a preset marks it for the day. Nothing calls this yet */
-function presetDone(name){PRESET_DONE[name]=1; presetBody();}
 /* qpgRender calls this each time it draws the Quick page */
 function presetsMount(h){
  var col=h.querySelector('.qpg-col'); if(!col)return;
@@ -208,4 +274,4 @@ function presetsMount(h){
    var b=ev.target.closest('[data-line]'); if(b)presetFill(b.getAttribute('data-line'),b);};
   h.querySelector('#qpg-text').addEventListener('input',presetSync);
   presetBody();}
- else presetSync();}
+ else presetBody();}

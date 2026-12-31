@@ -2925,7 +2925,7 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){if(typeof relQuietOff==='function')relQuietOff();relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();
+function relClose(){if(typeof relQuietOff==='function')relQuietOff();relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof presetBody==='function')presetBody();
  /* the yes and no under a question about this release go with it: closed, they answered nothing */
  if(typeof hubCardPaint==='function')hubCardPaint();
  if(typeof hubRestDone==='function')hubRestDone();
