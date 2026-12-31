@@ -8913,6 +8913,11 @@ function stRelPanel(){
    /* the Patterns slider is the session's total: said evenly across the lanes, never more than it reads */
    else if(RUN.quickLimit==null&&!RUN.mini&&!RUN.rerun&&(RUN.plan||[]).length&&impRelTotal()!==100)RUN.dose=relDoseFor(RUN.plan.length,impRelTotal());
    var begin=document.getElementById('relgo'); if(begin)begin.click();};
+  /* A NAMED ADDICTION IS NOT WRITTEN FROM, 31 December: the grip ladder is on the device and the server's
+     card never replaces it (engine/grip.js). The story is read, nothing is sent. */
+  var said=storyT?(((CURP&&CURP.story&&CURP.story.entries)||[]).find(function(item){return item.t===storyT;})||null):draft;
+  var grip=said&&gripIn(said.text);
+  if(grip){gripOpen(grip.thing,impRelTotal(),storyT?{story_t:storyT}:{entry:draft}); return;}
   var wrote=(storyT&&typeof relwAsk==='function')?(((CURP&&CURP.story&&CURP.story.entries)||[]).find(function(item){return item.t===storyT;})||null):null;
   if(wrote)relwAsk(wrote,ids.map(function(i){return BY[i];}),start); else start(null);};
 }

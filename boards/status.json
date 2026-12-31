@@ -18,13 +18,30 @@
     {"n": "Send the first Wisdom school film", "why": "The pop-ups say TBD until then"}
   ],
   "modules": [
-    {"name": "Last ship day, 31 December", "about": "The last day anything new goes live before the alpha opens on 4 January", "status": "live", "alpha": true, "since": "2026-12-31", "items": [
+    {"name": "Last ship day, 31 December", "about": "The last day anything new goes live before the alpha opens on 4 January", "status": "building", "next": "The addiction release, then the full read", "who": "team", "alpha": true, "since": "2026-12-31", "items": [
       {"n": "SeaQ says what she and each part is for", "s": "done", "p": "Live, asked on the site 31 December"},
       {"n": "Three price cards, one paid plan", "s": "done", "p": "Live, seen on the site and in the app"},
       {"n": "A Store in the user menu, off until asked", "s": "done", "p": "Live 31 December"},
       {"n": "52 new quiz questions in SeaQ's voice", "s": "done", "p": "Live, all 52 answered on the site, every recording loaded"},
       {"n": "Quiz numbers in one row over the question", "s": "done", "p": "Live, seen on the site at both sizes"},
-      {"n": "Summary after the quiz, then Story", "s": "done", "p": "Live, seen on the site at both sizes"}
+      {"n": "Summary after the quiz, then Story", "s": "done", "p": "Live, seen on the site at both sizes"},
+      {"n": "SeaQ's own reply is never swapped out", "s": "done", "p": "Live, seen on the live build 31 December"},
+      {"n": "Hellos by the time of day", "s": "done", "p": "Live, seen on the live build 31 December"},
+      {"n": "Five buttons say what they do first", "s": "done", "p": "Live, all five pressed on the live build"},
+      {"n": "SeaQ's new instructions, and some wit", "s": "done", "p": "Live on the server 31 December"},
+      {"n": "The galaxy in SeaQ's circle", "s": "done", "p": "Live, seen on the live build at both sizes 31 December"},
+      {"n": "Addiction release, five words", "s": "doing", "p": "Built and tested. Going live now"},
+      {"n": "Meditative journeys page loads wrong", "s": "doing", "p": "You saw it today on phone and computer. A builder has it"}
+    ]},
+    {"name": "SeaQ on top of everything", "about": "You, 31 December: SeaQ at the top of the intelligence layer, reading all of you from the sky down", "status": "building", "alpha": true, "since": "2026-12-31", "next": "The full read, being built now", "who": "team", "items": [
+      {"n": "Fable reviews the whole site", "s": "done", "p": "Done 31 December. SeaQ scores 44 of 100 as the top layer today"},
+      {"n": "The full read, from sky to nerve", "s": "doing", "p": "Being built, meant for tonight if every test passes"},
+      {"n": "SeaQ tells you one true thing", "s": "doing", "p": "Being built, meant for tonight. No release needed first"},
+      {"n": "Show me my quests opens the panel beside SeaQ", "s": "doing", "p": "Being built, meant for tonight"},
+      {"n": "Left panel, one small true thing at a time", "s": "open", "p": "After the alpha opens"},
+      {"n": "Right panel, red, green and blue", "s": "open", "p": "After the alpha opens. The meanings are the pick of the team, yours to change"},
+      {"n": "A release is offered, never in the way", "s": "open", "p": "After the alpha opens. Seven places to change"},
+      {"n": "One list of what SeaQ knows", "s": "open", "p": "After the alpha opens. Every page and both panels read it"}
     ]},
     {"name": "Close-out review", "about": "You, 25 December: The next couple of days, we have to close this out. Super strong", "status": "live", "since": "2026-12-25", "items": [
       {"n": "Speed", "s": "done", "p": "Reviewed. The findings are with a builder"},
@@ -107,7 +124,7 @@
       {"n": "CQ checks its own conduct against the 21 laws", "s": "done", "p": "2c3bf740b, live."},
       {"n": "CQ waits through your pause", "s": "done", "p": "e9d54c995, live. talkjudge 327 passed, 0 failed, 25 December"}
     ]},
-    {"name": "Threads to the root, and the quest they make", "about": "A thread is kept, followed down, linked and trimmed. Threads that belong together become one quest", "status": "building", "next": "The store and the card are built side by side, then SeaQ is joined to both", "who": "team", "alpha": true, "since": "2026-12-27", "items": [
+    {"name": "Threads and their quest", "about": "A thread is kept, followed down, linked and trimmed. Threads that belong together become one quest", "status": "building", "next": "The store and the card are built side by side, then SeaQ is joined to both", "who": "team", "alpha": true, "since": "2026-12-27", "items": [
       {"n": "A thread keeps every piece, down to the root", "s": "doing"},
       {"n": "Two threads join only when you agree", "s": "doing"},
       {"n": "Letting go trims the thread, piece by piece", "s": "doing"},
@@ -155,7 +172,7 @@
       {"n": "The quiz to first release path test is green", "s": "done", "p": "2db1908cc, 69 checks pass, 25 December"},
       {"n": "A clean reading of every test", "s": "done", "p": "Full run on GitHub, 25 December 15:02 UTC: all 214 tests ran"}
     ]},
-    {"name": "Fixes from the close-out review", "about": "What the review found that has no card of its own. From your order, 25 December: close this out, super strong", "alpha": true, "status": "live", "since": "2026-12-25", "next": "The Body page speed, then the empty pages", "who": "team", "items": [
+    {"name": "Fixes from the review", "about": "What the review found that has no card of its own. From your order, 25 December: close this out, super strong", "alpha": true, "status": "live", "since": "2026-12-25", "next": "The Body page speed, then the empty pages", "who": "team", "items": [
       {"n": "Each publish takes minutes less", "s": "done", "p": "01eb2fc7c, live. Under 7 minutes now, about 10 before"},
       {"n": "The Body page opens about four times faster", "s": "pick", "p": "0.9 seconds on a slow laptop, a third faster than before. Good for the alpha"},
       {"n": "Pages open faster when you come back to them", "s": "done", "p": "e8f4c482b, live."},
@@ -329,7 +346,10 @@
       {"n": "The film tile, until there is a film", "s": "open", "p": "Moved 25 December, team's pick. The empty player is hidden first"},
       {"n": "The loop drawn as a ring after a release", "s": "open", "p": "Moved 25 December, team's pick"},
       {"n": "One name for the guide on every page", "s": "open", "p": "Moved 25 December, team's pick. The welcome card first"},
-      {"n": "CQ starts its answer sooner", "s": "open", "p": "Built and switched off, because each second ask costs money. Yours to turn on, after the alpha"}
+      {"n": "CQ starts its answer sooner", "s": "open", "p": "Built and switched off, because each second ask costs money. Yours to turn on, after the alpha"},
+      {"n": "Quick release presets and library", "s": "open", "p": "Designed 31 December, the look fits the app. Not built yet"},
+      {"n": "A story told twice counts once", "s": "open", "p": "Planned 31 December. SeaQ asks before it joins two stories"},
+      {"n": "Quests and the two side panels, wired as one", "s": "open", "p": "You asked 31 December. The map of what is joined is being drawn"}
     ]},
     {"name": "KPI for the beta", "about": "You, 24 December: Move that key into our KPI for beta, not for alpha", "status": "held", "next": "After the alpha opens on 4 January", "who": "team", "items": [
       {"n": "A safety count", "s": "open", "p": "Not built on purpose. A mark like that could point to a person"},
