@@ -30,7 +30,7 @@
       {"n": "Five buttons say what they do first", "s": "done", "p": "Live, all five pressed on the live build"},
       {"n": "SeaQ's new instructions, and some wit", "s": "done", "p": "Live on the server 31 December"},
       {"n": "The galaxy in SeaQ's circle", "s": "done", "p": "Live, seen on the live build at both sizes 31 December"},
-      {"n": "Addiction release, five words", "s": "doing", "p": "Built and tested. Going live now"},
+      {"n": "Addiction release, five words", "s": "done", "p": "Live, tried on the live build up to the Begin button 31 December"},
       {"n": "Meditative journeys page loads wrong", "s": "doing", "p": "You saw it today on phone and computer. A builder has it"}
     ]},
     {"name": "SeaQ on top of everything", "about": "You, 31 December: SeaQ at the top of the intelligence layer, reading all of you from the sky down", "status": "building", "alpha": true, "since": "2026-12-31", "next": "The full read, being built now", "who": "team", "items": [
@@ -41,7 +41,8 @@
       {"n": "Left panel, one small true thing at a time", "s": "open", "p": "After the alpha opens"},
       {"n": "Right panel, red, green and blue", "s": "open", "p": "After the alpha opens. The meanings are the pick of the team, yours to change"},
       {"n": "A release is offered, never in the way", "s": "open", "p": "After the alpha opens. Seven places to change"},
-      {"n": "One list of what SeaQ knows", "s": "open", "p": "After the alpha opens. Every page and both panels read it"}
+      {"n": "One list of what SeaQ knows", "s": "open", "p": "After the alpha opens. Every page and both panels read it"},
+      {"n": "Threads across a family", "s": "open", "p": "After the alpha opens. Designed 31 December. It asks what you want"}
     ]},
     {"name": "Close-out review", "about": "You, 25 December: The next couple of days, we have to close this out. Super strong", "status": "live", "since": "2026-12-25", "items": [
       {"n": "Speed", "s": "done", "p": "Reviewed. The findings are with a builder"},
