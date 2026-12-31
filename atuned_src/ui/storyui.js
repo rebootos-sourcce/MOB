@@ -5597,9 +5597,10 @@ function srcModelTopic(cur,plan,text,turn,who){
       came from, and goes to the joy when something good was said. The angles
       asked are kept in SRC_DK as 'a:name', which srcNext's own novelty ignores. */
    var ang=srcAngle(conv,SRC_DK.filter(function(x){return String(x).indexOf('a:')===0;}).map(function(x){return x.slice(2);}),{passed:SRC_PASSED});
-   if(ang){SRC_DK.push('a:'+ang.angle); topic=ang.topic; srcThrRecord(conv,t,ang.angle,who);
-    var sp=srcSpot(t)||srcSpot(conv);
-    if(topic&&ang.angle!=='person'&&sp&&sp.kind==='who')topic=sp.words.toLowerCase()+': '+topic;}}}
+   /* THE LIST QUESTION IS NOT SENT, 31 December. The next angle off a fixed list went as the hint, so the model was
+      told to ask "where else it happens" after "Yeah." and followed the list and not the person (measured: 65 of 76
+      calls carried one). The angle is still noted for the threads; the model is left to follow what was just said. */
+   if(ang){SRC_DK.push('a:'+ang.angle); srcThrRecord(conv,t,ang.angle,who);}}}
  cur.hintTopic=topic?srcModelStrip(topic,who).text:'';
  return cur.hintTopic;}
 /* THE STOCK OPENER IS CUT IN CODE, 22 December. The owner's second recording
