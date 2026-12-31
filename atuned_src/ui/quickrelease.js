@@ -1563,7 +1563,8 @@ function qpgRender(){
     overwrite a setting the person made. ui.qpgbin notes it was offered, so a later choice,
     on or off, is never touched. */
  stToneDefault();
- qpgSync();}
+ qpgSync();
+ if(typeof presetsMount==='function')presetsMount(h);}
 /* THE RELEASE POP-UP, the ready screen of a Quick Release run, drawn from the
    approved comp. relRender calls it where it used to draw the full screen
    ready page; the ids (relx, relqrgo) are the ones release.js already binds,
