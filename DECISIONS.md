@@ -10,6 +10,14 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## After the quiz, Summary first, then Story (31 December)
+
+His words, typed: "Okay, let's have them log into the summary page ... encourage them over to the story page to begin their journey." This OVERRIDES the 22 December landing for one person only: somebody who answered the questions.
+
+- They land on Summary, once per device. It ends on one button, "Tell SeaQ", which opens Story. Everyone else still lands on Story.
+- On Story, SeaQ's welcome ends on their lowest law, in the Summary's own words, and asks for one time it came up. The avatar setup is offered later.
+- The three step card and the welcome wait for Story. `tabLandFirst`, `cqWelcomeTell`, `tests/landing.js`, `tests/cqwelcome.js`.
+
 ## SeaQ says what it is for, and what every part is for
 
 **Ruled 29 December, typed.** "She should be able to communicate in a very simple, like 10-year to a 10-year old, without talking down to them ... This is what I do. This is what I'm for." Then "she should be able to say the same thing about every other system", with his meaning for the Avatar, Compass, Field and Body, and "I want to make sure that those narrative points for CQ are up online as well." The answers are in `engine/data/seaqself.js` and `engine/seaqself.js` hears them. This overrides the 28 December purpose line and takes "what do you do" and "what are you for" off the menu; "what can you do" is still the menu. On the tones he typed: they "stimulate the nerve at that register", it is slow, and they do not heal an illness. SeaQ says that as our teaching. **The team's pick, open to him:** inflammation is not named, because a health claim needs a study behind it.

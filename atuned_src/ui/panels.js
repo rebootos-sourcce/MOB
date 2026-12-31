@@ -191,10 +191,17 @@ function tabLandFirst(){
      all come through here, with a reading or without one, and all spend the
      landing, so a later link never pulls a person off where they went. The
      reading is not lost: Summary is a press away and holds it. The card that
-     says what to do is tutArm (ui/firstrun.js), armed here and only here. */
+     says what to do is tutArm (ui/firstrun.js), armed here and only here.
+     OVERRIDDEN IN PART, 31 December, his words: "let's have them log into the
+     summary page ... encourage them over to the story page to begin their
+     journey." Somebody who answered the questions lands on Summary, which
+     ends on one button to Story. Nobody else has a reading, so everyone else
+     still lands on Story. The card and the welcome wait for Story either way
+     (tutDoor, ui/firstrun.js). */
   STORE.set(TAB_LANDED_KEY,'1');
  }catch(e){ return false; }
- setTab(TAB.STORY);
+ var quiz=false; try{ quiz=qzFromQuiz(CURP&&CURP.intake&&CURP.intake.reads); }catch(e){}
+ setTab(quiz?TAB.SUMMARY:TAB.STORY);
  try{ if(typeof tutArm==='function')tutArm(); }catch(e){}
  /* and CQ's own welcome in place of the opener, this once (ui/cqname.js) */
  try{ if(typeof cqWelcomeArm==='function')cqWelcomeArm(); }catch(e){}
