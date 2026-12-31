@@ -1153,6 +1153,8 @@ jobs:
           - { gate: releasewrite, timeout: 40, command: node tests/releasewrite.js }
           - { gate: release-ladder, timeout: 20, command: node tests/release-ladder.js }
           - { gate: releaseplace, timeout: 20, command: node tests/releaseplace.js }
+          # ADDED 31 December, letting go of the grip (tests/grip.js): the person's own grip heard and near misses not, all five words at every length through both doors.
+          - { gate: grip, timeout: 20, command: node tests/grip.js }
           - { gate: listenkeep, timeout: 20, command: node tests/listenkeep.js }
           # ADDED 22 December, the threads ledger (tests/threads.js): where a person left off, offered once a day, never about a loss, closed seven days by a no, cleared with the profile.
           - { gate: threads, timeout: 20, command: node tests/threads.js }

@@ -32,6 +32,7 @@ engine/data/cxcard.js
 engine/data/kbsay.js
 engine/data/sabsign.js
 engine/data/cards.js
+engine/data/grip.js
 engine/data/qrcanon.js
 engine/data/intakemore.js
 engine/data/quizcq.js
@@ -120,6 +121,7 @@ engine/depthtext.js
 engine/sonification.js
 engine/harmonic.js
 engine/relwrite.js
+engine/grip.js
 engine/export.js
 engine/cascade.js
 engine/charfield.js
