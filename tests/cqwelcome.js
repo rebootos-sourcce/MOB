@@ -10,6 +10,7 @@
         NODE_PATH=<playwright> node tests/cqwelcome.js
    ============================================================ */
 'use strict';
+const E = require('../engine.js');
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const { guardBrowser } = require('./net.js');
@@ -86,7 +87,7 @@ const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay.
     ok(await kept(p) === before, 'nothing is saved by saying yes to the setup');
     await p.reload({ waitUntil: 'load' }); await stand(p); await skip(p); await tap(p);
     s = await said(p);
-    ok(s.length === 1 && s[0] === 'Hey, Lance. What\u2019s going on?', 'after a reload, the usual opener: ' + JSON.stringify(s));
+    ok(s.length === 1 && E.cqHelloIs(s[0]) && s[0].indexOf(', Lance') > 0, 'after a reload, the usual opener: ' + JSON.stringify(s));
     await p.cx.close();
 
     /* the three answers, said */

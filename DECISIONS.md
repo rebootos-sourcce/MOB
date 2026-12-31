@@ -20,6 +20,22 @@ His words, dictated: "a first time press, we want those buttons to be set up ...
 - The 21 day main quest is not offered until the first loop is closed. This changes the 26 December offer after any finished release.
 - **The team's pick, open to him:** where the welcome has just asked "Want to set up your avatar", a press of Avatar is that yes and is not asked twice.
 
+## Addiction climbs in words, and a release lets go of every word on the way back down. Ruled 31 December.
+
+His words, typed: "this is important for the release protocol ... we don't start immediately addicted. There's an escalation of words that we experience until we are addicted. And each one of these words also has to be identified and released. So you're not just letting go of believing you're addicted ... You're also letting go of believing that you're dependent on it. That you're craving it, that you want it, that you need it ... That you have to have it." And: "it's not to judge the person."
+
+**The climb and the way back.** A person climbs from desire to addicted. The release reverses it, his correction the same day, and he called it the whole chain: addicted, dependent, crave, need, want, desire. It ends on desire, where it began. "Have to have it" is one of the ways the need lines are said (the team's pick).
+
+- The release starts at addicted and walks back to desire. Every word is let go down all six channels, and every word has its own truth paired with it. Inside each word the lines still start gently and deepen, the five bands of `C3_BAND`.
+- His words, typed: "The desire is the impulse." Then: "Desire is not the word; it's the impulse itself. And the cascade is the strength of how you relate to those, it's probably like trauma induced." So there are five words and one impulse. Addicted, dependent, crave, need and want are how tight the grip on the impulse is, strongest first. Desire is not said as a sixth word to let go of: it is the pull underneath, and it is not wrong. What made the grip tight is likely an old hurt, which he says as probably, so the app asks and never states it.
+- Order: the five words, then the hurt that tightened the grip (the fetter), and the impulse is left as it is, met and not removed (team's pick).
+- His words, typed: "when someone tries to release an addiction from the quick release or from the release, it uses that chain as the escalation." And: "if a person releases 100 patterns ... it should use those words as the ladder, but fill in between with the other kind of like escalation words." The five words are the rungs. The lines between two rungs climb through other words, and a short release keeps all five rungs and fills in less.
+- It is the same for anything a person says they cannot stop: a drink, a bet, a screen, food, work, a person, approval.
+- The thing is named in the person's own word and nothing is assumed. SeaQ never calls a person addicted. A word is used only if they said it or said yes to it.
+- Under the climb is what it gets them away from. SeaQ asks that as a what and never a why: "What does it get you away from?" Their answer leads to the fetter, and the fetter is released last.
+- A release lets go of the belief. It never tells a person to stop a drink or a drug, never says they are cured, and never counts days clean.
+- For the alpha, his call: "We're doing alpha shit now."
+
 ## After the quiz, Summary first, then Story (31 December)
 
 His words, typed: "Okay, let's have them log into the summary page ... encourage them over to the story page to begin their journey." This OVERRIDES the 22 December landing for one person only: somebody who answered the questions.
@@ -6202,6 +6218,7 @@ His words: "We call these questions threads. Find something interesting that sou
 - **Letting go:** if the thread goes nowhere (a short or empty answer, "I don't know", a change of subject) or the person does not want it (a pass, a no, a skip, "move on"), CQ drops it at once. It is not asked again that session and nothing is offered on it. The person then leads, and CQ goes back to listening.
 - **Unchanged:** the safety line, `srcVetLine`, the claims contract, no diagnosis, no feeling claimed. Inferno and sin words are never said aloud. The earlier 19 December entry still holds for the bank itself.
 - **Team's pick, open to his correction:** a thread is pulled at most once every few turns, never two at once, never during a vent, a safety turn or listen only.
+- **31 December, narrows "Letting go" for the spoken and written talk.** His words that day: "make sure that CQ is an exceptional conversationalist and listener and is teasing out the stories". The team's pick: one "I don't know" or "not sure" gets one smaller, easier question. A second one in a row, or a real no, stop, skip or "rather not", gets no question.
 
 **Added, 19 December, same ruling on threads. His words:** "That's right. We don't hammer a person with threads. It's a very natural conversation. If it starts to veer, then we look for another thread."
 
@@ -6792,3 +6809,7 @@ dial are now heard as zero and ten, in the quiz and in Refine CQ. And "it's just
 repeating. That's a bad thing.": "Just the number is fine" stands as text and is
 never spoken over a person who is thinking out loud. "It doesn't always take the
 numbers": a sentence that ends on one clear number counts as the answer.
+
+## The hello goes by the time of day (31 December)
+
+His words: "have multiple greetings by time of day as well." Replaces the single opener "Hey, {name}. What's going on?" of 19 December. Three lines each for morning (5 to 11), afternoon (12 to 16), evening (17 to 21) and late (22 to 4), by the person's own clock. One line a visit, never the same one two visits running. The first arrival welcome, the name question and a thread offer still come first. The lines are in `engine/cqhello.js`.
