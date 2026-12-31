@@ -1,9 +1,8 @@
 # What's running
 
-## 31 December, 09:30 UTC. The newest note, and it wins over every one below
+## 31 December, 10:35 UTC. The newest note, and it wins over every one below
 
-- **Live and seen today:** SeaQ says what she does, how she works and what each part is for. Three price cards, with one paid plan at $19. A Store in the user menu, off until asked for.
-- **Going live next:** 52 new quiz questions in SeaQ's voice, the quiz numbers in one row, and Summary first after the quiz.
+- **Live and seen today:** SeaQ says what she does, how she works and what each part is for. Three price cards, with one paid plan at $19. A Store in the user menu, off until asked for. 52 new quiz questions in SeaQ's voice, the quiz numbers in one row, and Summary first after the quiz.
 - **After today:** nothing new until the alpha opens on 4 January. Fixes only.
 
 ## 26 December, 17:00 UTC. Older than the note above, which wins

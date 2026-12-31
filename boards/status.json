@@ -18,13 +18,13 @@
     {"n": "Send the first Wisdom school film", "why": "The pop-ups say TBD until then"}
   ],
   "modules": [
-    {"name": "Last ship day, 31 December", "about": "The last day anything new goes live before the alpha opens on 4 January", "status": "building", "next": "The new quiz goes live", "who": "team", "alpha": true, "since": "2026-12-31", "items": [
+    {"name": "Last ship day, 31 December", "about": "The last day anything new goes live before the alpha opens on 4 January", "status": "live", "alpha": true, "since": "2026-12-31", "items": [
       {"n": "SeaQ says what she and each part is for", "s": "done", "p": "Live, asked on the site 31 December"},
       {"n": "Three price cards, one paid plan", "s": "done", "p": "Live, seen on the site and in the app"},
       {"n": "A Store in the user menu, off until asked", "s": "done", "p": "Live 31 December"},
-      {"n": "52 new quiz questions in SeaQ's voice", "s": "doing", "p": "Last tests"},
-      {"n": "Quiz numbers in one row over the question", "s": "doing", "p": "Built, goes live with the questions"},
-      {"n": "Summary after the quiz, then Story", "s": "doing", "p": "Built, goes live with the questions"}
+      {"n": "52 new quiz questions in SeaQ's voice", "s": "done", "p": "Live, all 52 answered on the site, every recording loaded"},
+      {"n": "Quiz numbers in one row over the question", "s": "done", "p": "Live, seen on the site at both sizes"},
+      {"n": "Summary after the quiz, then Story", "s": "done", "p": "Live, seen on the site at both sizes"}
     ]},
     {"name": "Close-out review", "about": "You, 25 December: The next couple of days, we have to close this out. Super strong", "status": "live", "since": "2026-12-25", "items": [
       {"n": "Speed", "s": "done", "p": "Reviewed. The findings are with a builder"},
