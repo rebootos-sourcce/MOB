@@ -612,6 +612,8 @@ jobs:
           - { gate: cqatmosphere, timeout: 20, command: node tests/cqatmosphere.js }
           # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
           - { gate: cqpress, timeout: 20, command: node tests/cqpress.js }
+          # SeaQ's circle has depth and attention, 31 December (tests/seaqdepth.js).
+          - { gate: seaqdepth, timeout: 15, command: node tests/seaqdepth.js }
           # her ring answers back, only when asked, owner approval 25 December (tests/cqring.js).
           - { gate: cqring, timeout: 15, command: node tests/cqring.js }
           # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).
@@ -1151,6 +1153,8 @@ jobs:
           - { gate: releasewrite, timeout: 40, command: node tests/releasewrite.js }
           - { gate: release-ladder, timeout: 20, command: node tests/release-ladder.js }
           - { gate: releaseplace, timeout: 20, command: node tests/releaseplace.js }
+          # ADDED 31 December, letting go of the grip (tests/grip.js): the person's own grip heard and near misses not, all five words at every length through both doors.
+          - { gate: grip, timeout: 20, command: node tests/grip.js }
           - { gate: listenkeep, timeout: 20, command: node tests/listenkeep.js }
           # ADDED 22 December, the threads ledger (tests/threads.js): where a person left off, offered once a day, never about a loss, closed seven days by a no, cleared with the profile.
           - { gate: threads, timeout: 20, command: node tests/threads.js }

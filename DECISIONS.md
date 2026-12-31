@@ -10,6 +10,18 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## SeaQ's circle has depth, and it looks at what is yours (31 December)
+
+His words, typed: "is there a way to get more depth and more atmosphere in there so that it feels more like a galaxy that you're looking into? Or a universe? Very subtle. Very subtle." Then: "just give it some life of its own. It's really cool as it is. I just want to make sure that ... when you look at it that there's something there, that there's an intelligence there that's, mm, it's me. But there's a lot there."
+
+- Then: "I want to see way more depth. Like three times more depth. And if you get a little parallax in there, that'd be nice. Very subtle parallax. And with the Galaxy, I think we can push it a little bit more." Then: "It's okay. It needs to be fuller and have a little bit of style and shape to it. Whisper on the edges." He was shown three shapes and typed: "Let's go C1, then drop the opacity, 30% at the edges, kind of 30-40% at the edges. That golden core, let's hang on to a little bit of that ... So this layer should be behind all the stars."
+- Built: a tilted two arm galaxy (C1) with a warm core, dark lanes and three depths of far stars. The outer arms are 35 percent lower than in the picture he picked.
+- Order from the back: black, the person's own cloud, the galaxy, the far stars, then every ring, point, law mark, the gold arc and the flower. Nothing of it draws over them, and the room's colour still follows the reading.
+- This OVERRIDES the 22 December 30 percent cut and the 25 December haze limit for these depth layers only. The cloud itself is unchanged.
+- It leans toward a pointer or finger that rests, or the first word spoken or typed. Left alone, every 12 to 25 seconds it turns a little toward one of the reading's heaviest points or one the last story touched. No light and no label.
+- The layers shift about 1, 2.5 and 5 pixels. Thinking draws it in and quiets it. Speaking opens it. Reduced motion holds one still frame.
+- Only the SeaQ circle on the Story and Journal page. The quiz page, the intro film, the quick press and the little circles are as they were.
+
 ## The five buttons ask before they start (31 December)
 
 His words, dictated: "a first time press, we want those buttons to be set up ... a standard setup for all users, like a consistent setup ... It asks me if I want to do it now".

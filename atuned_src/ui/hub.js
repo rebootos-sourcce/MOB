@@ -220,6 +220,9 @@ function hubQuick(hint,audio,n,pick,asked){
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
  if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can\'t read it aloud. Nothing has changed.';
+ /* a named addiction, in the ask or in the open talk, is the grip release (ui/hub.js, hubGripSize) */
+ var grip=!pick&&(hint?gripHint(hint):gripIn(hubOpenTalk()));
+ if(grip)return hubGripSize(grip.thing,n,audio);
  /* the first press says what it is and asks for the story, and so does a record with nothing on it (ui/hubrelease.js) */
  var hello=!hint&&!pick?hrOpening(audio,n):''; if(hello)return hello;
  /* A RELEASE ASKED FOR IN THE MIDDLE OF A TALK IS ABOUT THAT TALK, 24 December.
@@ -251,6 +254,7 @@ function hubQuick(hint,audio,n,pick,asked){
  if(n!==undefined)return who+'. I can run '+hubMinSay()+'. Which one?';
  return who+'. '+hubHowLong();}
 function hubStage(a,n,who){
+ if(a.grip)return hubGripStage(a,n);
  /* a ready screen already up is closed first, so the new size is the one on it */
  if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
  qpgRun(a.text,null,null,n,a.ids,a.unsaid);
@@ -278,6 +282,38 @@ function hubOfferCan(ids){
  var b=CURP&&!showOnly()&&QUICK_RELEASE_ENABLED&&meterBudget(CURP);
  return !!(b&&b.allow&&b.left>0&&ids&&ids.length&&!(typeof RUN!=='undefined'&&RUN.open));}
 function hubOffer(row){HUB.armed={at:Date.now(),kind:'offer',pid:CURP.id,ids:row.ids,heard:row.heard}; hubCardPaint();}
+/* LETTING GO OF THE GRIP, BY VOICE OR TYPING, 31 December (engine/grip.js). A
+   grip only said is asked about, once; a release asked for goes to how long.
+   Either way nothing runs before "Start?" is answered. */
+function hubGrip(thing,it){
+ if(it&&it.how==='ask')return hubGripSize(thing,it.n);
+ HUB.armed={at:Date.now(),kind:'gripq',pid:CURP.id,thing:thing};
+ return 'Do you want to let go of the grip '+thing+' has?';}
+function hubGripSize(thing,n,audio){
+ if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can\'t read it aloud. Nothing has changed.';
+ if(showOnly()){gripOpen(thing,n); return 'This is a worked example. I can show you the screen, but nothing runs.';}
+ var b=meterBudget(CURP);
+ if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
+ var a={at:Date.now(),kind:'count',pid:CURP.id,grip:thing,audio:!!audio};
+ if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubGripStage(a,n);
+ HUB.armed=a;
+ return 'That\'s the grip '+thing+' has. '+hubHowLong();}
+function hubGripStage(a,n){
+ if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
+ gripOpen(a.grip,n);
+ if(!(gripRun()&&RUN.open&&RUN.phase==='welcome'))return 'That did not open. Nothing has changed.';
+ relQuietOff();
+ HUB.armed={at:Date.now(),kind:'grip',pid:a.pid,id:RUN.id,audio:a.audio};
+ return 'Letting go of the grip '+a.grip+' has, '+n+' lines and their reframes. '+HUB_REL_PLACE+' Start?';}
+function hubGripBegin(a){
+ if(showOnly())return 'This is a worked example, so nothing runs.';
+ if(!(RUN.open&&RUN.id===a.id&&RUN.phase==='welcome'))return 'Nothing is waiting to start.';
+ if(a.audio){
+  if(!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can\'t read it aloud. Nothing has started.';
+  if(!relVoiceWanted())relAudioSet('voice',true);}
+ HUB.run={id:RUN.id,pid:CURP.id,grip:true,thr:''};
+ relStart();
+ return 'Starting.';}
 /* a number said while "How long?" or "Start?" is waiting */
 function hubCount(n,a){
  if(!a)return '';
@@ -292,10 +328,13 @@ function hubRunEnd(o){
  var saved=!!(CURP.meter&&CURP.meter.qr&&CURP.meter.qr.runs.some(function(r){return r.id===run.id;}));
  /* the job as the receipt has it, or as not kept */
  var rc=rcptOf(run.pid,false).filter(function(r){return r.id===run.id;})[0];
+ /* a grip run is the ordinary walker's and is not on the quick ledger: its receipt is its record */
+ if(run.grip)saved=!!rc;
  HUB.did=!!(saved&&rc);
  if(!saved){HUB.run=null; return hubSay(o.reach>0?'That didn\'t save. Nothing was charged.':'You ended early. No line was reached, so nothing was saved.');}
  var line=o.ph==='complete'?HUB_REL_DONE:'You ended early. You released '+o.reach+' '+(o.reach===1?'line':'lines')+'.';
- var job=rc?'I ran a quick release of '+hubRcptNm(rc)+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
+ /* a grip run is named by its own name: the address behind it would read back as a feeling they never named */
+ var job=rc?'I ran '+(run.grip?'Letting go of the grip':'a quick release of '+hubRcptNm(rc))+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
  /* A RELEASE NAMES WHAT WAS LET GO, 27 December: the feelings the receipt says it reached */
@@ -923,7 +962,10 @@ function hubBack(){
 cqPlug({id:'release',job:{
  qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n,it.pick,it.asked);},run:hubBegin},
  audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n,it.pick,it.asked);},run:hubBeginAudio},
- offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
+ offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}},
+ gripq:{staged:function(){return true;},run:function(a){return hubGripSize(a.thing);}},
+ grip:{staged:function(a){return !!(RUN.open&&RUN.id===a.id&&RUN.phase==='welcome');},run:hubGripBegin}},
+ read:{grip:hubGrip}});
 cqPlug({id:'avatar',read:{avatar:hubSetAvatar}});
 cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,lawsay:hubLawSay,lawwhat:hubLawWhat,lawfrom:hubLawFrom,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
 cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
@@ -993,6 +1035,9 @@ function hubTypedAsk(v){
    no story is being told, so a sentence about a release stays a sentence. A
    safety sentence is the door's and is never taken here. */
 function hubTypedBox(){
+ /* a grip only said, committed on the journal's box, is the person's entry and is filed: only a request is taken */
+ var grip=gripRead(typeof ST_TEXT==='string'?ST_TEXT:'');
+ if(grip&&grip.how==='say')return false;
  if(!hubTypedAsk(typeof ST_TEXT==='string'?ST_TEXT:''))return false;
  var ta=document.getElementById('sttext');
  if(ta){ta.value=''; if(typeof ta.oninput==='function')ta.oninput();} else ST_TEXT='';
