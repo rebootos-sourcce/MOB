@@ -98,9 +98,14 @@ const DIST = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || 
     await start(p); await settled(p);
     let s = await now(p); const w0 = lineOf(0);
     ok(s.line === w0.it.lines[w0.lens][0] && !s.typed, 'the first question as text, no keyboard up');
-    const dl = await p.evaluate(() => { const c = document.querySelector('#qz3-ask .qz3-face').getBoundingClientRect(), m = c.left + c.width / 2, b = [...document.querySelectorAll('#qz3-nums button')].map(e => { const r = e.getBoundingClientRect(); return [e.textContent, r.left + r.width / 2 - m, r.top, r.width, r.height]; });
-      return { t: b.map(x => x[0]).join(), even: b.every((x, k) => Math.abs(x[1] + b[10 - k][1]) < 1.5 && Math.abs(x[2] - b[10 - k][2]) < 1.5), big: b.every(x => x[3] >= 44 && x[4] >= 44), ends: document.getElementById('qz3-lo').textContent + '/' + document.getElementById('qz3-hi').textContent }; });
-    ok(dl.t === '0,1,2,3,4,5,6,7,8,9,10' && dl.even && dl.big && dl.ends === 'Never/Always' && (await p.evaluate(() => window.__ears.starts)) >= 1, 'zero to ten stand round her, both sides alike, 44 or more to a finger, and she is listening: ' + JSON.stringify(dl));
+    /* 29 December, "horizontal above the questions": under her, over the words */
+    const dl = await p.evaluate(() => { const R = e => e.getBoundingClientRect(), id = x => document.getElementById(x), c = R(document.querySelector('#qz3-ask .qz3-face')), m = c.left + c.width / 2, els = [...document.querySelectorAll('#qz3-nums button')], b = els.map(R);
+      return { t: els.map(e => e.textContent).join(), level: b.every((r, k) => Math.abs(r.top - b[0].top) < 1 && (!k || r.left >= b[k - 1].right + 4)), even: b.every((r, k) => Math.abs(r.left + r.width / 2 - m + b[10 - k].left + b[10 - k].width / 2 - m) < 1.5), big: b.every(r => r.width >= 44 && r.height >= 44),
+        order: c.bottom < b[0].top && b[0].bottom <= R(id('qz3-lo')).top && R(id('qz3-lo')).bottom < R(id('qz3-line')).top, ends: id('qz3-lo').textContent + '/' + id('qz3-hi').textContent }; });
+    ok(dl.t === '0,1,2,3,4,5,6,7,8,9,10' && dl.level && dl.even && dl.big && dl.order && dl.ends === 'Never/Always' && (await p.evaluate(() => window.__ears.starts)) >= 1, 'zero to ten in one row under her and over the question, both sides alike, 44 or more to a finger, and she is listening: ' + JSON.stringify(dl));
+    await p.focus('#qz3-nums button:nth-child(1)'); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowRight'); const k2 = await p.evaluate(() => document.activeElement.textContent); await p.keyboard.press('End'); const kE = await p.evaluate(() => document.activeElement.textContent); await p.keyboard.press('ArrowRight'); await p.keyboard.press('ArrowLeft'); const k9 = await p.evaluate(() => document.activeElement.textContent); await p.keyboard.press('Home');
+    ok(k2 === '2' && kE === '10' && k9 === '9' && (await p.evaluate(() => document.activeElement.textContent)) === '0', 'arrows, Home and End walk the row: ' + [k2, kE, k9]);
+    await p.evaluate(() => document.activeElement.blur());
     await say(p, 'maybe a seven'); s = await now(p);
     ok(s.heard === '7' && s.at === 0 && s.v[0] === 7, 'the number she heard shows: ' + JSON.stringify(s));
     await settled(p); s = await now(p); ok(s.at === 1, 'and the next question comes by itself');

@@ -220,8 +220,21 @@ const TABS=[0,15,2,5,8,9,10,12,18,19,6,4];
   ok(!errs.length,W+' quiz: no page errors',errs.slice(0,3).join(' | '));
   await p.context().close();
  }
+ /* one row on a wide screen, one screen high */
+ for(const [W,H] of [[1440,900],[1280,720]]){
+  const p=await (await b.newContext({viewport:{width:W,height:H}})).newPage(); await p.route(/^https?:|\.mp3$/,r=>r.abort());
+  await p.goto('file://'+path.resolve(QUIZ)); await p.waitForTimeout(900); await p.click('#qz3-ready'); await p.waitForTimeout(500);
+  await p.evaluate(()=>{const s=QZ3.state;s.helloDone=true;for(let j=0;j<6;j++)s.v[j]=5;document.getElementById('qz3-stop').click();document.getElementById('qz3-resume').click();});
+  await p.waitForTimeout(700);
+  const m=await p.evaluate(()=>{const R=e=>e.getBoundingClientRect(), id=x=>R(document.getElementById(x)), n=[...document.querySelectorAll('#qz3-ask .qz3-n')].map(R), face=R(document.querySelector('#qz3-ask .qz3-face'));
+   return {level:n.every(r=>Math.abs(r.top-n[0].top)<1),apart:Math.floor(Math.min(...n.slice(1).map((r,k)=>r.left-n[k].right))),
+    over:Math.round(n[0].top-face.bottom),under:Math.round(id('qz3-line').top-id('qz3-hi').bottom),
+    side:document.documentElement.scrollWidth-innerWidth,down:document.documentElement.scrollHeight-innerHeight};});
+  ok(m.level&&m.apart>=4&&Math.abs(m.over-m.under)<=4&&m.side<=0&&m.down<=0,W+'x'+H+': one row, even space over and under it, no scroll',JSON.stringify(m));
+  await p.context().close();
+ }
  /* even space on a phone, tall and short */
- for(const [W,H] of [[360,800],[390,844],[430,932],[360,667],[390,667],[430,667]]){
+ for(const [W,H] of [[360,800],[390,844],[430,932],[360,667],[390,664],[390,667],[430,667]]){
   const p=await (await b.newContext({viewport:{width:W,height:H}})).newPage(); await p.route(/^https?:|\.mp3$/,r=>r.abort());
   await p.goto('file://'+path.resolve(QUIZ)); await p.waitForTimeout(900);
   const first=await p.evaluate(()=>Math.round(innerHeight-document.getElementById('qz3-ready').getBoundingClientRect().bottom));
@@ -233,10 +246,19 @@ const TABS=[0,15,2,5,8,9,10,12,18,19,6,4];
   const m=await p.evaluate(()=>{const R=e=>e.getBoundingClientRect(), id=x=>R(document.getElementById(x)),
     nums=[...document.querySelectorAll('#qz3-ask .qz3-n')].map(R), head=[R(document.querySelector('#qz3 .wm')),id('qz3-talk')];
    const far=(a,c)=>Math.hypot(Math.max(0,a.left-c.right,c.left-a.right),Math.max(0,a.top-c.bottom,c.top-a.bottom));
+   const face=R(document.querySelector('#qz3-ask .qz3-face')), mid=document.documentElement.clientWidth/2, rows={};
+   nums.forEach(n=>(rows[Math.round(n.top)]=rows[Math.round(n.top)]||[]).push(n));
    return {near:Math.round(Math.min(...nums.map(n=>Math.min(...head.map(h=>far(n,h)))))),
-    over:Math.round(Math.min(...nums.map(n=>n.top))-Math.max(...head.map(h=>h.bottom))),
+    rows:Object.values(rows).map(r=>r.length).join('+'),centre:Object.values(rows).every(r=>Math.abs((r[0].left+r[r.length-1].right)/2-mid)<=1),
+    big:nums.every(n=>n.width>=44&&n.height>=44),apart:Math.floor(Math.min(...nums.map((n,i)=>Math.min(...nums.filter((c,j)=>j!==i).map(c=>far(n,c)))))),
+    side:document.documentElement.scrollWidth-innerWidth,down:document.documentElement.scrollHeight-innerHeight,
+    over:Math.round(id('qz3-lo').top-face.bottom),
+    zero:Math.round(Math.abs(id('qz3-lo').left-nums[0].left)), ten:Math.round(Math.abs(id('qz3-hi').right-nums[10].right)),
+    named:id('qz3-lo').bottom<=nums[0].top&&id('qz3-hi').top>=nums[10].bottom,
     under:Math.round(id('qz3-line').top-id('qz3-hi').bottom),foot:Math.round(innerHeight-id('qz3-stop').bottom)};});
   ok(m.near>=16&&Math.abs(m.over-m.under)<=4&&m.foot>=0,W+'x'+H+' phone: even space over the numbers and under them, clear of the logo and Talk, buttons on screen',JSON.stringify(m));
+  ok(m.rows==='6+5'&&m.centre&&m.big&&m.apart>=4&&m.side<=0&&m.down<=0,W+'x'+H+' phone: six over five on the center line, each 44 or more, none touching, no scroll',JSON.stringify(m));
+  ok(m.named&&m.zero<=1&&m.ten<=1,W+'x'+H+' phone: the zero end above its 0, the ten end below its 10, edge to edge',JSON.stringify(m));
   await p.context().close();
  }
  await b.close();

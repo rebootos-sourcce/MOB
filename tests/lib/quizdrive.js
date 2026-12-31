@@ -16,7 +16,7 @@ async function skipHello(page) {
     await page.waitForTimeout(30);
   }
 }
-/* pressed, the numbers round her (tests/quizv3.js drives the voice). */
+/* pressed, the numbers in their row (tests/quizv3.js drives the voice). */
 async function walkV3(page, opts) {
   opts = opts || {};
   const valueOf = typeof opts.values === 'function' ? opts.values : (opts.values ? (i => opts.values[i]) : (i => (i * 7 + 3) % 11));
