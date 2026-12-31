@@ -5666,6 +5666,12 @@ function srcNoAsk(cur){
   if(!/\?["'\u201d\u2019)]*\s*$/.test(String(r.q||'')))break;
   run++;}
  return run>=2;}
+/* WHEN THE MODEL IS TOLD NOT TO ASK, 31 December: they asked for no questions or said stop, or their newest turn is a
+   real no (or a second "I don't know"). The two-questions-running rule of srcNoAsk is not on the wire any more: it
+   took the question off "My manager." and "Nothing.", which is where a person giving one word answers needs it. */
+function srcAskOff(){
+ var u=srcLatestUserTurn();
+ return srcStopAsked()||!!(u&&(lucHush(u.t)||srcLineDeclined(srcTalkCtx({kind:'friend'}))));}
 /* CQ AS A GUIDE, 25 December (engine/cqguide.js): the one instruction this turn
    goes with, and the bad replies it may not say. SRC_GUIDE is what this talk has
    used already: a hold and a repeat are named once each. It holds the turn that
@@ -5795,7 +5801,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.abilities=useV2&&SRC_MODEL.wantsReady&&typeof hubAbilities==='function'?hubAbilities():[];
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,(srcNoAsk(cur)&&!ticket.guide.k)||srcUnsure(user.t)&&srcLineDeclined(srcTalkCtx({kind:'friend'}))||!srcBeatFor(user).ask,ticket.briefText,ticket.abilities,
+  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcAskOff()||!srcBeatFor(user).ask,ticket.briefText,ticket.abilities,
    {catching:catchWants(user),picture:srcPictureSend(recent),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
