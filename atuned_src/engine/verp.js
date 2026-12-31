@@ -414,9 +414,9 @@ function verpRead(){var sh=verpShare();
  return VERP.map(function(v){return {k:v.k,nm:v.nm,side:v.side,d:v.d,mult:VERPMULT[v.k],
   pct: sh?Math.round(sh[v.k]*100):0, n:VERPMIX[v.k]};});}
 /* ONE ACTION BESIDE THE ONE ACROSS FROM IT, 31 December. pct is this action's
-   whole percent of the two (VERP_VS), null where neither was ever seen. */
+   whole percent of the two (VERP_VS), null where neither was ever seen. n is how many times the two were seen. */
 function verpPair(k){var vs=VERP_VS[k], a=VERPMIX[k]||0, t=a+(VERPMIX[vs]||0);
- return {vs:vs, pct:t>0?Math.round(100*a/t):null};}
+ return {vs:vs, n:t, pct:t>0?Math.round(100*a/t):null};}
 /* ---------- the lean ----------
    MATCH PRECEDENCE, ported from scanStory rather than invented. Every
    phrase from every list is scanned longest first, bounded by spaces, and a

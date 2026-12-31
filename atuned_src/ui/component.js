@@ -2249,10 +2249,12 @@ var ST_MEANS={
 /* the word, the arrow and the mark for one figure. p is the whole percent */
 function stFace(key,p,kind){
  var v=(kind?p:100-p)/10, s=nerve5Of(v), d=stArrow(key,p);
- var a='<span class="stw-a" aria-hidden="true">'+(d<0?'\u2193':d>0?'\u2191':'')+'</span>';
- var up=kind==='load'?' Heavier than before.':' More than before.';
- var down=kind==='load'?' Lighter than before.':' Less than before.';
- return {s:s, move:d<0?down:d>0?up:'',
+ /* down always points toward open and up toward blocked, so a good thing that grew points down */
+ var way=kind?d:-d;
+ var a='<span class="stw-a" aria-hidden="true">'+(way<0?'\u2193':way>0?'\u2191':'')+'</span>';
+ var up=kind==='load'?' Heavier than before.':' Less open than before.';
+ var down=kind==='load'?' Lighter than before.':' More open than before.';
+ return {s:s, move:way<0?down:way>0?up:'',
   word:'<span class="stw-w">'+s.nm+'</span>', arrow:d?a:'', icon:nerve5Html(v)};}
 /* THE FIELD'S LEFT RAIL AS ROWS, round 14 as approved (flat_flat_r14_field):
    Balance, Energy, Action and Flow, each line an icon, its name, a thin bar
@@ -2318,7 +2320,9 @@ function frOrbs(id){
    not read; a side never seen in a pair that was is a real zero. */
 function frGate(o){
  var g=VERP.filter(function(x){return x.nm===o.nm;})[0]; if(!g)return;
- var q=verpPair(g.k); if(q.pct===null){o.p=null;return;}
+ var q=verpPair(g.k);
+ /* fewer than three sightings of the two is one sentence, not a lean, so it is not read */
+ if(q.n<3){o.p=null; if(q.n)o.tip=(o.tip||'')+' Read '+(q.n===1?'once':'twice')+' in your stories so far. It takes three to read it.'; return;}
  var other=VERP.filter(function(x){return x.k===q.vs;})[0].nm;
  o.gate=g.k; o.sp=q.pct; o.kind=g.side==='lower'?'bad':''; o.p=o.p||0;
  o.said=o.p?'Reads '+o.p+'%.':'None of your actions read this way.';

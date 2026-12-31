@@ -89,9 +89,20 @@ const ok=(c,m)=>{if(c){pass++;console.log('  ok   '+m);}else{fail++;console.log(
    await p.evaluate(()=>{loadP(3);render();});await p.waitForTimeout(500);
    console.log('\n=== Insight chain '+W+' ===');
    await p.evaluate(()=>{document.querySelector('#bmseatp [data-bmseatp="heart"] .bm-spb').click();});await p.waitForTimeout(1200);
+   const hit=await p.evaluate(()=>[...document.querySelectorAll('#rpanel .ich-pc')].filter(e=>e.querySelector('.nv5')).map(e=>{e.scrollIntoView({block:'center'});const q=e.getBoundingClientRect(),t=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!t&&e.contains(t);}));
+   ok(hit.length&&hit.every(Boolean),tag+'a pointer on a chain mark lands on the mark, '+hit.join(','));
    const ch=await p.evaluate(()=>[...document.querySelectorAll('#inspath .ich-r, .ich-w .ich-r')].filter(e=>e.querySelector('.ich-pc')).map(e=>({face:[...e.querySelectorAll('.ich-pc,.ich-nv')].map(x=>x.textContent).join(''),
      d:e.querySelectorAll('.nv5').length,w:(e.querySelector('.stw-w')||{}).textContent||'',tip:(e.querySelector('.ich-pc')||e).getAttribute('data-tip')||''})));
    ok(ch.length&&ch.every(x=>!/\d|%/.test(x.face)&&x.d===1&&x.w&&/\d+%|Nothing held/.test(x.tip)),tag+'the chain says a word and the nerve mark, percent on hover, '+JSON.stringify(ch));
+  }
+  if(W>900){
+   const g=await p.evaluate(()=>{const rd=m=>{Object.keys(VERPMIX).forEach(k=>{VERPMIX[k]=m[k]||0;});render();
+      const e=[...document.querySelectorAll('#frows .fr-r')].filter(x=>/^Aversion/.test(x.getAttribute('aria-label')))[0],i=[...document.querySelectorAll('#frows .fr-r')].filter(x=>/^Intention/.test(x.getAttribute('aria-label')))[0];
+      const f=x=>({w:(x.querySelector('.stw-w')||{}).textContent||'',a:(x.querySelector('.stw-a')||{}).textContent||'',t:x.getAttribute('data-tip')});return {av:f(e),it:f(i)};};
+     setTab(TAB.FIELD);return {one:rd({averse:1}),two:rd({averse:2}),a:rd({averse:2,intent:2}),b:rd({averse:2,intent:6}),zero:rd({})};});
+   ok(!g.one.av.w&&!g.one.it.w&&/Read once/.test(g.one.av.t)&&!g.two.av.w&&/Read twice/.test(g.two.av.t),tag+'one or two sightings are not a reading, '+JSON.stringify(g.one.av));
+   ok(g.a.av.w==='moderately impaired'&&g.a.it.w==='moderately impaired',tag+'and enough of them are, '+g.a.av.w);
+   ok(g.b.it.w==='impaired'&&g.b.av.w==='impaired'&&g.b.it.a==='\u2193'&&g.b.av.a==='\u2193'&&/More open than before/.test(g.b.it.t),tag+'a change toward open points down on both rows of a pair, '+JSON.stringify([g.b.it,g.b.av]));
   }
   if(W<=900){
    const q=await p.evaluate(()=>{const got=[],was=bmStateMark;bmStateMark=function(g,x,y,k){got.push(k);return was.apply(this,arguments);};BM.dirty=true;bmDraw(.016);bmStateMark=was;
