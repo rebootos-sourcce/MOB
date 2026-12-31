@@ -4041,10 +4041,9 @@ function bmRegBar(){
   var top=(r&&!r.unread)?bmPartTop(pt,vn,s):null;
   var sw=s?(s==='l'?', left':', right'):'';
   var t=bmPartName(pt,vn)+sw+(vn==='back'?', back':', front');
-  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the percent pill is gone from the button. In its
-     place a 3 pixel bar along the inside bottom edge, from the left, as wide as the pill's own number (pct, the figure
-     fmtPct prints) and in the chakra colour of the seat the pill took (insFlowSw, FLOW_MID). No number is printed on
-     the button. */
+  /* The button fills from the bottom, as high as the part's heaviest charge (pct, the figure fmtPct prints), in the
+     chakra colour of that address's seat (insFlowSw, FLOW_MID). No number is printed on the button. Owner ruling,
+     31 December, over the 3 pixel bar of 21 December. */
   var pill='', say='';
   if(top){var fp=fmtPct('charge',top.sq), wp=pct('charge',top.sq);
    pill='<i class="bm-bar" style="--c:'+insFlowSw(top.b)+';--w:'+wp+'%" data-bmw="'+wp+'"></i>';

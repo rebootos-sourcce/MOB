@@ -187,11 +187,11 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     const hd=[...document.querySelectorAll('#bmregs .bm-ph')];
     const ch=cells.find(c=>!c.classList.contains('nc')),nc=cells.find(c=>c.classList.contains('nc'));
     const pill=ch.querySelector('.bm-bar'),cr=R(ch),pr=pill?R(pill):null;
-    /* every bar is as wide as its part's real charge: pct('charge', the heaviest address) of the button. CHANGED 22 December, owner ruling: there is no paint */
+    /* every fill is as high as its part's real charge: pct('charge', the heaviest address) of the button. CHANGED 31 December, owner ruling: a fill from the bottom, not a 3 px bar */
     const barBad=[];cells.forEach(c=>{const b=c.querySelector('.bm-bar');if(!b)return;
      const pt=BMPART.filter(p=>p.k===c.getAttribute('data-bmpart'))[0],vn=c.getAttribute('data-bmpv'),sd=c.getAttribute('data-bmside')||'';
-     const top=bmPartTop(pt,vn,sd),want=top?pct('charge',top.sq):null,got=R(b).width/R(c).width*100;
-     if(want===null||Math.abs(got-want)>1.2||getComputedStyle(b).backgroundColor!==(()=>{const e=document.createElement('i');e.style.color=insFlowSw(top.b);document.body.appendChild(e);const v=getComputedStyle(e).color;e.remove();return v;})()||R(b).height!==3||Math.abs(R(b).left-R(c).left)>1||Math.abs(R(b).bottom-R(c).bottom)>1)barBad.push(c.textContent+' '+got.toFixed(1)+' '+want);});
+     const top=bmPartTop(pt,vn,sd),want=top?pct('charge',top.sq):null,got=R(b).height/R(c).height*100;
+     if(want===null||Math.abs(got-Math.max(want,300/R(c).height))>1.2||getComputedStyle(b).backgroundColor!==(()=>{const e=document.createElement('i');e.style.color='color-mix(in srgb,'+insFlowSw(top.b)+' 34%,transparent)';document.body.appendChild(e);const v=getComputedStyle(e).color;e.remove();return v;})()||Math.abs(R(b).width-R(c).width)>1||Math.abs(R(b).left-R(c).left)>1||Math.abs(R(b).bottom-R(c).bottom)>1)barBad.push(c.textContent+' '+got.toFixed(1)+' '+want);});
     const nBar=cells.filter(c=>c.querySelector('.bm-bar')).length,nRead=cells.filter(c=>!c.classList.contains('nc')).length;
     const grp={};[BM.face+':r',BM.face+':l'].forEach(g=>{const e=document.querySelector('#bmregs [data-bmgrp="'+g+'"]');
      const bs=e?[...e.querySelectorAll('.bm-pt')]:[];const v=g.split(':')[0],s=g.split(':')[1];
@@ -216,15 +216,15 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(G['front:r'].x<G['front:l'].x&&G['back:l'].x<G['back:r'].x,'BR8: '+tag+'the columns stand where the sides stand on the drawing: on the front the right is the viewer\'s left, on the back the left is, '+JSON.stringify([G['front:r'].x,G['front:l'].x,G['back:l'].x,G['back:r'].x]));
    ok(v8.icons===0,'BR8: '+tag+'a part is a word and no icon, '+v8.icons+' icons shown');
    /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
-   ok(v8.ch.bg==='rgb(255, 255, 255)'&&v8.ch.sh==='rgba(30, 60, 80, 0.16) 0px 0px 0px 1px inset' /* CHANGED 24 December, owner ruling: Body clean-up (one tile, a hairline) */&&v8.ch.pill&&v8.ch.pbg!=='rgba(0, 0, 0, 0)','BR8: '+tag+'a part that holds charge is a white hairline tile with a 3 px bar along its inside bottom edge, '+JSON.stringify(v8.ch));
-   ok(v8.nBar===v8.nRead&&v8.nBar>0&&v8.barBad.length===0,'BR8: '+tag+'every part with a reading has a bar, from the left, 3 high, as wide as its real charge, in its seat\'s chakra colour (insFlowSw), '+v8.nBar+' bars, '+v8.nRead+' readings, '+JSON.stringify(v8.barBad.slice(0,3)));
+   ok(v8.ch.bg==='rgb(255, 255, 255)'&&v8.ch.sh==='rgba(30, 60, 80, 0.16) 0px 0px 0px 1px inset' /* CHANGED 24 December, owner ruling: Body clean-up (one tile, a hairline) */&&v8.ch.pill&&v8.ch.pbg!=='rgba(0, 0, 0, 0)','BR8: '+tag+'a part that holds charge is a white hairline tile filled from its bottom edge, '+JSON.stringify(v8.ch));
+   ok(v8.nBar===v8.nRead&&v8.nBar>0&&v8.barBad.length===0,'BR8: '+tag+'every part with a reading is filled, full width, as high as its real charge, in its seat\'s chakra colour (insFlowSw), '+v8.nBar+' bars, '+v8.nRead+' readings, '+JSON.stringify(v8.barBad.slice(0,3)));
    /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
    ok(v8.nc.bg==='rgb(255, 255, 255)'&&v8.nc.sh==='rgba(30, 60, 80, 0.16) 0px 0px 0px 1px inset'&&v8.nc.col==='rgb(98, 114, 124)'&&!v8.nc.pill /* CHANGED 24 December, owner ruling: Body clean-up (one tile for every part) */,'BR8: '+tag+'a part that holds nothing is the same white tile with a quieter word, #62727C, and no bar (rule 320: still a real button), '+JSON.stringify(v8.nc));
    await pg.evaluate(()=>{const c=document.querySelector('#bmregs .bm-pt:not(.nc)');c.click();});
    await pg.waitForTimeout(600);
    const v8b=await pg.evaluate(()=>{const c=document.querySelector('#bmregs .bm-pt.on');const cs=getComputedStyle;
     return c?{bg:cs(c).backgroundColor,col:cs(c.querySelector('.bm-ptnm')).color,pill:!!c.querySelector('.bm-bar')}:null;});
-   ok(v8b&&v8b.bg==='rgb(27, 23, 20)'&&v8b.col==='rgb(255, 255, 255)'&&v8b.pill,'BR8: '+tag+'a part that is pressed is solid ink with a white word and its charge bar, '+JSON.stringify(v8b));
+   ok(v8b&&v8b.bg==='rgb(27, 23, 20)'&&v8b.col==='rgb(255, 255, 255)'&&v8b.pill,'BR8: '+tag+'a part that is pressed is solid ink with a white word and its charge fill, '+JSON.stringify(v8b));
    }
   }
   /* BR10, every part is a real button that presses the real selection, at every width */
