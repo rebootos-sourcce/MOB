@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AT&Uuml;NED &middot; The reading</title>
-<meta name="description" content="SeaQ asks 42 questions. Say each number or press it. About five minutes.">
+<meta name="description" content="SeaQ asks 52 questions. Say each number or press it. About ten minutes.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20fill%3D%22none%22%20stroke-linecap%3D%22butt%22%20viewBox%3D%22-3%20-3%20206%20206%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Cpath%20d%3D%22M100.000%20181.250A81.25%2081.25%200%200%200%20163.524%20150.659%22%20style%3D%22stroke%3A%23D6524C%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M163.524%20150.659A81.25%2081.25%200%200%200%20179.213%2081.920%22%20style%3D%22stroke%3A%23D8924E%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M179.213%2081.920A81.25%2081.25%200%200%200%20135.253%2026.796%22%20style%3D%22stroke%3A%23DABF6A%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M135.253%2026.796A81.25%2081.25%200%200%200%2064.747%2026.796%22%20style%3D%22stroke%3A%235FD5A6%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M64.747%2026.796A81.25%2081.25%200%200%200%2020.787%2081.920%22%20style%3D%22stroke%3A%235EBBDB%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M20.787%2081.920A81.25%2081.25%200%200%200%2036.476%20150.659%22%20style%3D%22stroke%3A%237D93E0%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M36.476%20150.659A81.25%2081.25%200%200%200%20100.000%20181.250%22%20style%3D%22stroke%3A%23A77EDB%3Bstroke-width%3A37.50%22%2F%3E%3C%2Fsvg%3E">
 <link rel="stylesheet" href="tokens.css">
 <style>
@@ -319,8 +319,9 @@ body{font-weight:450}
 /* the new set writes both ends into the question, six lines on a phone: set a
    size down so the screen still does not scroll */
 @media (max-width:899px) and (min-height:701px){
-#qz3.qz3-set2 .qz3-q .qz3-line{font-size:20px;line-height:1.3}
-#qz3.qz3-set2 #qz3-ask{gap:20px}
+#qz3.qz3-set2 .qz3-q .qz3-line{font-size:20px;line-height:1.25}
+/* and the line under the question sits in evenly, or the first screen scrolls 4px */
+#qz3.qz3-set2 #qz3-say{margin:-4px 0}
 }
 @media (max-width:899px) and (max-height:700px){
 .qz3-q{min-height:132px}
@@ -451,7 +452,7 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
    it." Every address of this page opens it, ?quiz=3 and any other. The 59
    statement quiz that stood here is kept in archive/quiz-59/.
 
-   WHAT IT IS. Round 1 of the 42 items in engine/data/quizcq.js. SeaQ asks, the
+   WHAT IT IS. Round 1 of the items in engine/data/quizcq2.js (quizcq.js is the first set). SeaQ asks, the
    line stands as text, and the person says a number from zero to ten. The row
    of eleven buttons is gone, his words: "I don't want the 0 to 10. I want them
    to actually engage with the CQ." What was heard shows for a moment and the

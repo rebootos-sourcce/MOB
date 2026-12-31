@@ -22,15 +22,15 @@ His words, typed: "Okay, let's have them log into the summary page ... encourage
 
 **Ruled 29 December, typed.** "She should be able to communicate in a very simple, like 10-year to a 10-year old, without talking down to them ... This is what I do. This is what I'm for." Then "she should be able to say the same thing about every other system", with his meaning for the Avatar, Compass, Field and Body, and "I want to make sure that those narrative points for CQ are up online as well." The answers are in `engine/data/seaqself.js` and `engine/seaqself.js` hears them. This overrides the 28 December purpose line and takes "what do you do" and "what are you for" off the menu; "what can you do" is still the menu. On the tones he typed: they "stimulate the nerve at that register", it is slow, and they do not heal an illness. SeaQ says that as our teaching. **The team's pick, open to him:** inflammation is not named, because a health claim needs a study behind it.
 
-## The new quiz questions are built, switched off (29 December)
+## The new quiz questions are live: 52 (31 December)
 
-His words, typed: the sample questions were great. He approved building them.
+His words, typed: the sample questions were great. He approved building them. He typed "Use and record all 16" for the reworded ones.
 
-- A second set stands behind one switch, `QZ_NEW_SET` in `atuned_src/engine/data/quizcq2.js`, and it is off. The live quiz is as it was. The new set asks for its own clips (`q_<id>_<lens>` and `2_OPEN_2`, `2_OPEN_3`, `2_OPEN_4`, `2_B_SAB`); he typed "Do it." to recording them.
+- The quiz asks a second set, behind one switch, `QZ_NEW_SET` in `atuned_src/engine/data/quizcq2.js`, now on. Off brings the first set back. The new set asks for its own clips (`q_<id>_<lens>` and `2_OPEN_2`, `2_OPEN_3`, `2_OPEN_4`, `2_B_SAB`); he typed "Do it." to recording them.
 - 52 questions: 21 laws, 12 archetypes, 10 saboteurs, 9 childhood. `QZ2_CHILDHOOD` leaves the nine in or out.
 - All 21 laws run zero breaks, ten keeps. The old set is not turned round.
 - A new answer is marked `set:2`. No mark is the old set. CQ and the summary come off one set only: the last finished run, never a mix. No answer is deleted.
-- Saboteur answers go into the existing self report (`engine/sabseed.js`), answer over ten. They never touch CQ.
+- Saboteur answers are kept and never touch CQ. They do not yet go into the self report (`engine/sabseed.js`): written there they became charge, and Summary led with a saboteur scene over the person's own answers, Orientation printed a lean and the archetypes a figure. `QZ2_SAB_SEEDS` turns it on, and the next load writes them. Team's pick, open to him: it differs from his 11 November ruling that self reported saboteurs feed detection.
 - The line check passes the quiz's own fixed lines only; SeaQ's talk about a person's story is held as before.
 - Team's picks, open to him: the summary lines, the new hello lines on the dial's warm up, and a smaller question size on a phone for the new set.
 

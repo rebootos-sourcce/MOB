@@ -174,18 +174,21 @@ function qzArchSeed(p){
   var v=QZ_LENS_LA.map(function(l){return latest[it.id+'.'+l];}).filter(Boolean);
   if(v.length)got[it.nm]=v.reduce(function(a,r){return a+r.v;},0)/v.length/10;});
  if(ARCH.every(function(a){return got[a.nm]!==undefined;}))archSeedApply(p,ARCH.map(function(a){return got[a.nm];}));}
-/* THE TEN SABOTEUR ANSWERS, the new set only, into the self report the app
-   already has (engine/sabseed.js): the answer over ten is the strength. Only
-   off every saboteur question, and only once. sabSeedApply itself leaves a
-   field that a type or a story has moved alone. Nothing said above zero writes
-   nothing. The CQ is the laws and never reads this. */
-function qzSabSeed(p){
- if(p.sabSeed||qzActiveSet(p.intake.reads)!==2)return;
- var latest=qzLive(p.intake.reads), sel={}, whole=true;
+/* THE TEN SABOTEUR ANSWERS AS A SELF REPORT, the new set only, the shape
+   engine/sabseed.js takes: the answer over ten is the strength. null until
+   every saboteur question is read, or when none is above zero. */
+function qzSabSel(reads){
+ if(qzActiveSet(reads)!==2)return null;
+ var latest=qzLive(reads), sel={}, whole=true;
  QZ2_ITEMS.forEach(function(it){ if(it.kind!=='S')return;
   var r=latest[it.id+'.'+it.lens];
   if(!r)whole=false; else if(r.v>0)sel[it.nm]=r.v/10;});
- if(whole&&Object.keys(sel).length)sabSeedApply(p,sel);}
+ return whole&&Object.keys(sel).length?sel:null;}
+/* written once, and only while QZ2_SAB_SEEDS says so. sabSeedApply itself leaves
+   a field that a type or a story has moved alone. The CQ never reads this. */
+function qzSabSeed(p){
+ if(!QZ2_SAB_SEEDS||p.sabSeed)return;
+ var sel=qzSabSel(p.intake.reads); if(sel)sabSeedApply(p,sel);}
 /* AN ANSWER GIVEN IN THE APP, ADDED TO THE READINGS (iqAnswer, engine/
    intake.js), so it wins on every later load. Only for a law the quiz has read:
    a law with no reading keeps its three answers in the bag, where nothing

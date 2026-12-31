@@ -16,7 +16,8 @@ const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const E = require(path.resolve(process.env.ENGINE || 'engine.js'));
 let P = 0, F = 0; const ok = (c, m) => { if (c) P++; else { F++; console.log('  FAIL  ' + m); } };
-const DIST = 'file://' + path.resolve(__dirname, '..', 'funnel/dist/atuned-quiz.html');
+/* the first set's recorded lines; the live set's are held in tests/quizset2.js */
+const DIST = 'file://' + require('./lib/quizold.js').oldSetPage('quiz-set1-voice.html');
 const V = path.resolve(__dirname, '..', 'funnel/voice'), W = JSON.parse(fs.readFileSync(path.join(V, 'lines.json'), 'utf8'));
 const QF = E.QZ_FIXED, S = E.QZ_LIGHT_SAY;
 const want = { light_flat: S.FLAT, light_mid: S.MID, light_none: S.NONE, account: S.ACCOUNT, invite: S.MORE };

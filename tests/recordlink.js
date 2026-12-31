@@ -166,7 +166,7 @@ require('./net.js').guardBrowser(browser);
   ok(q.href.indexOf(q.door.split('#')[0] + '#r=' + E.LINK_V + '.') === 0,
     'the link is the door\'s own address with the record after #r=, ' + q.href.slice(0, 60) + '...');
   const made = JSON.parse(unz(q.href));
-  ok(JSON.stringify(made.intake.reads) === JSON.stringify(q.reads) && q.reads.length === 42, 'and it carries the 42 answers as given');
+  ok(JSON.stringify(made.intake.reads) === JSON.stringify(q.reads) && q.reads.length === 52, 'and it carries the 52 answers as given');
   console.log('  link ' + q.href.length + ' characters');
   ok(q.href.length < 4000, 'the whole link stays short enough for any browser and any messenger, ' + q.href.length + ' characters');
   ok(q.note === '', 'the note under the armed link is silent');
