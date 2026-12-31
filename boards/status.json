@@ -20,7 +20,7 @@
   "modules": [
     {"name": "Last ship day, 31 December", "about": "The last day anything new goes live before the alpha opens on 4 January", "status": "building", "next": "The new quiz goes live", "who": "team", "alpha": true, "since": "2026-12-31", "items": [
       {"n": "SeaQ says what she and each part is for", "s": "done", "p": "Live, asked on the site 31 December"},
-      {"n": "Three price cards, one paid plan at $19", "s": "done", "p": "Live, seen on the site and in the app"},
+      {"n": "Three price cards, one paid plan", "s": "done", "p": "Live, seen on the site and in the app"},
       {"n": "A Store in the user menu, off until asked", "s": "done", "p": "Live 31 December"},
       {"n": "52 new quiz questions in SeaQ's voice", "s": "doing", "p": "Last tests"},
       {"n": "Quiz numbers in one row over the question", "s": "doing", "p": "Built, goes live with the questions"},
@@ -720,14 +720,14 @@
     {"name": "Two body places renamed", "about": "Two of the body places carry corrected names", "status": "live", "items": [
       {"n": "Addresses 99 and 108", "s": "done", "p": "49106b6d5 and 932425d76"}
     ]},
-    {"name": "Asked for on 28 December", "about": "Payments, sign in, the plans page and SeaQ", "status": "building", "next": "Finish the plans page, then go over plans and prices with you", "who": "team", "alpha": true, "since": "2026-12-28", "items": [
+    {"name": "Asked for on 28 December", "about": "Payments, sign in, the plans page and SeaQ", "status": "live", "alpha": true, "since": "2026-12-28", "items": [
       {"n": "Payments are live, server check passed", "s": "done", "p": "Server publish 28 December"},
       {"n": "A calmer sign in screen", "s": "done", "p": "6bee25722"},
       {"n": "Sign in switches views and takes Enter", "s": "done", "p": "94260f9c5"},
       {"n": "Email confirmation on the server", "s": "done", "p": "Server c4b3d1d10"},
       {"n": "SeaQ turns a pattern to its opposite, and laughs", "s": "done", "p": "Server c5ae3c5be"},
       {"n": "A new plans page", "s": "done", "p": "511809361"},
-      {"n": "Plans and prices reviewed with you", "s": "done", "p": "Your yes, 29 December. One paid plan at $19"}
+      {"n": "Plans and prices reviewed with you", "s": "done", "p": "Your yes, 29 December. One paid plan at 19 dollars"}
     ]},
   {"name": "SeaQ guide, by stage", "about": "Prototype, rough. Demo, works on the example. Alpha, tested on your record", "status": "building", "next": "First hidden door and the banking sound", "who": "team", "alpha": true, "since": "2026-12-28", "items": [
     {"n": "Alpha, welcome and a first step", "s": "done", "p": "Live 28 December"},
