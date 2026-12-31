@@ -737,6 +737,9 @@ jobs:
           - { gate: cqdrift, timeout: 20, command: node tests/cqdrift.js }
           - { gate: cqnote, timeout: 20, command: node tests/cqnote.js }
           - { gate: cqthread, timeout: 20, command: node tests/cqthread.js }
+          # 31 December: four live talks replayed with the replies the AI sent (tests/seaqlistens.js)
+          - { gate: cqhello, timeout: 20, command: node tests/cqhello.js }
+          - { gate: seaqlistens, timeout: 20, command: node tests/seaqlistens.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
           # 24 December: his own talk that night, replayed (tests/talkjudge.js)
           - { gate: talkjudge, timeout: 20, command: node tests/talkjudge.js }
@@ -750,6 +753,8 @@ jobs:
           - { gate: cqname, timeout: 20, command: node tests/cqname.js }
           # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js)
           - { gate: cqwelcome, timeout: 20, command: node tests/cqwelcome.js }
+          # the five buttons, 31 December (tests/fivebuttons.js): a first press asks before it starts, the ring shows what is set up, the name question is parked
+          - { gate: fivebuttons, timeout: 20, command: node tests/fivebuttons.js }
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
           - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
           # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js)

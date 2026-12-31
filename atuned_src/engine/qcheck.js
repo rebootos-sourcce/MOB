@@ -706,7 +706,11 @@ var SRC_LINE_PUSH=['are you sure','think again','i still think','dont you think'
  'surely you','what if you just'];
 var SRC_LINE_NOWORD=['no','nope','nah','not now','not really','no thanks','no thank you','stop','leave it',
  'drop it','skip it','skip','pass','not me','that is not me','thats not me','that is not it','thats not it',
- 'i dont know','not sure','i would rather not','id rather not','i dont want to'];
+ 'i would rather not','id rather not','i dont want to'];
+/* "I DON'T KNOW" IS NOT A NO, 31 December. It sat in the list above, so the smaller question a stuck person needs was
+   held and "Take your time." stood in for it. The first one gets a question; a second one in a row is left alone. */
+var SRC_UNSURE=/^(?:(?:um+|uh+|oh|well|honestly) )*(?:(?:i )?(?:really |just |honestly )?(?:dont know|do not know|dunno)|(?:im )?(?:really )?not (?:really )?sure)(?: really| honestly)?$/;
+function srcUnsure(t){return SRC_UNSURE.test(normMap(String(t||'')).s.trim());}
 var SRC_LINE_NOINTENT=['reject','move_on','decline_question','decline_advice','listen_pause'];
 /* 17, NO PATTERN THE PERSON DID NOT NAME. Point 6 reads qcCanon, which the
    18 November spec measured narrow: it misses the six hyper complex family
@@ -905,13 +909,17 @@ var SRC_LINE_RULE={11:'no feeling, memory or body of its own', 12:'no label on t
 function srcLineDeclined(ctx){
  if(!ctx)return false;
  if(ctx.passed||ctx.no)return true;
+ if(srcUnsure(ctx.last)){
+  if(srcUnsure(ctx.before))return true;
+  var Lu=ctx.ledger, cu=Lu&&Lu.claims&&ctx.target?Lu.claims[ctx.target]:null;
+  return !!(cu&&(cu.state==='rejected'||(cu.verdict&&cu.verdict.v==='no')));}
  /* ONLY A REAL REFUSAL COUNTS ON THE FRIEND DOOR, 22 December: "No, he left"
     is the answer to "did he come back?" and the question after it was held
     as pressing. A no word counts alone or with a short refusal tail (thanks,
     please, now, today, about it), and a longer sentence that happens to open
     with it is an answer. */
  if(ctx.kind==='friend'){var ln=normMap(String(ctx.last||'')).s.trim();
-  if(ln&&!/^(?:no|nope|nah|not now|not really|no thanks|no thank you|stop|leave it|drop it|skip it|skip|pass|not me|that is not me|thats not me|that is not it|thats not it|i dont know|not sure|i would rather not|id rather not|i dont want to(?: talk about it| say| go there)?|no (?:i do not|i dont) want to(?: talk about it| say| go there)?)(?: (?:thanks|thank you|please|right now|now|today|about it|to talk about it))?$/.test(ln)){
+  if(ln&&!/^(?:no|nope|nah|not now|not really|no thanks|no thank you|stop|leave it|drop it|skip it|skip|pass|not me|that is not me|thats not me|that is not it|thats not it|i would rather not|id rather not|i dont want to(?: talk about it| say| go there)?|no (?:i do not|i dont) want to(?: talk about it| say| go there)?)(?: (?:thanks|thank you|please|right now|now|today|about it|to talk about it))?$/.test(ln)){
    var ic=srcIntent(String(ctx.last||'')); if(!(ic&&SRC_LINE_NOINTENT.indexOf(ic.intent)>=0)){
     var Lc=ctx.ledger, cc=Lc&&Lc.claims&&ctx.target?Lc.claims[ctx.target]:null;
     return !!(cc&&(cc.state==='rejected'||(cc.verdict&&cc.verdict.v==='no')));}}}

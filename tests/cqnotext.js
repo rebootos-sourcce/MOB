@@ -102,6 +102,8 @@ async function open(browser, W, H, theme, signed, sound) {
       await p.click(sel); await clean('pressed ' + sel, 150); await clean('after ' + sel, 1300); }
     /* the fifth symbol: nothing new before the press, five names after it, the circle still, gone on a second press */
     ok(await p.evaluate(() => !document.getElementById('staj')), T + 'no choices before the press');
+    /* CHANGED 31 December (tests/fivebuttons.js): an unused Audio button asks first, so this walk is somebody who has listened */
+    await p.evaluate(() => fvHeard());
     await p.click('#stcd-audio'); await clean('choices open', 700);
     const aj = await p.evaluate(() => { const b = [...document.querySelectorAll('#staj button')], d = document.getElementById('stuni').getBoundingClientRect();
       return { names: b.map(x => x.textContent).join(), small: b.filter(x => { const r = x.getBoundingClientRect(); return r.width < 44 || r.height < 44 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1; }).length,

@@ -2170,7 +2170,7 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
       middle far away. Both in one picture, so a frame pays for one copy */
    /* on a phone's circle the warm light inside the flower is taken down, so the flower stays first and nothing
       washes it. The warm core round it keeps its light */
-   if(Rf<185){ const o=g.createRadialGradient(h,h,0,h,h,FAR_M*0.17); o.addColorStop(0,'rgba(0,0,0,0.92)'); o.addColorStop(0.65,'rgba(0,0,0,0.92)'); o.addColorStop(1,'rgba(0,0,0,0)');
+   if(Rf<185){ const o=g.createRadialGradient(h,h,0,h,h,FAR_M*0.15); o.addColorStop(0,'rgba(0,0,0,0.92)'); o.addColorStop(0.65,'rgba(0,0,0,0.92)'); o.addColorStop(1,'rgba(0,0,0,0)');
     g.globalCompositeOperation='source-atop'; g.fillStyle=o; g.fillRect(0,0,FAR_M,FAR_M); g.globalCompositeOperation='destination-in'; }
    g.globalAlpha=Math.min(1,DEPTH_GAL*D.k); g.fillStyle='#000'; g.fillRect(0,0,FAR_M,FAR_M); g.globalAlpha=1;
    g.globalCompositeOperation='source-over'; const m=g.createRadialGradient(h,h,h*0.46,h,h,h); m.addColorStop(0,'rgba(0,0,0,0)'); m.addColorStop(0.55,'rgba(0,0,0,0.46)'); m.addColorStop(1,'rgba(0,0,0,0.82)'); g.fillStyle=m; g.fillRect(0,0,FAR_M,FAR_M); }

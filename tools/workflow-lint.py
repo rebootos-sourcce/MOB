@@ -393,6 +393,10 @@ BROWSER = {
     'cqdrift': ('node tests/cqdrift.js', 20),
     'cqnote': ('node tests/cqnote.js', 20),
     'cqthread': ('node tests/cqthread.js', 20),
+    # four live talks replayed with the AI's own replies, 31 December (tests/seaqlistens.js).
+    # the hello by the person's clock, 31 December (tests/cqhello.js).
+    'cqhello': ('node tests/cqhello.js', 20),
+    'seaqlistens': ('node tests/seaqlistens.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
     # 24 December: his own talk that night replayed. No place or feeling told, no
@@ -404,6 +408,8 @@ BROWSER = {
     'cqname': ('node tests/cqname.js', 20),
 # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js).
     'cqwelcome': ('node tests/cqwelcome.js', 20),
+# the five buttons ask before they start and show their state, 31 December (tests/fivebuttons.js).
+    'fivebuttons': ('node tests/fivebuttons.js', 20),
 # Nothing on the funnel sits on anything else, 26 December (tests/funnelfit.js).
     'funnelfit': ('node tests/funnelfit.js', 20),
     # one step of space on a phone, 27 December (tests/phonespace.js).

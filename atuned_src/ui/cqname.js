@@ -10,9 +10,10 @@
    CQ is unsure of cannot be read back aloud. Typed, the line shows it. With
    the microphone on she asks for it again in a form that leaves no doubt.
    ============================================================ */
-var CQN={out:null,done:null,heard:null,pend:null,mem:false,welcome:null};
+var CQN={out:null,done:null,heard:null,pend:null,mem:false,welcome:null,parked:null};
 var CQN_ASK='Hey. What should I call you?';
 var CQN_AGAIN='I want to get your name right. Say call me, then your name.';
+var CQN_LATER='Before we go on, what should I call you?';
 var CQN_KEY='source.cqname';
 function cqNameAsked(){
  if(CQN.mem)return true;
@@ -49,7 +50,7 @@ function cqWelcomeArm(){
  cqWelcomeSet('due');}
 function cqWelcomeIs(q){return String(q||'').indexOf(CQW_OPEN)===0;}
 /* the line CQ asked for their name with, either way it was asked */
-function cqNameAsks(q){return q===CQN_ASK||q===CQN_AGAIN||(cqWelcomeIs(q)&&q.slice(-CQW_NAME.length)===CQW_NAME);}
+function cqNameAsks(q){return q===CQN_ASK||q===CQN_AGAIN||q===CQN_LATER||(cqWelcomeIs(q)&&q.slice(-CQW_NAME.length)===CQW_NAME);}
 function cqWelcomeAvatar(){return hubSetLeft().length===2;}
 /* AFTER THE QUESTIONS THE OFFER IS THEIR STORY, 31 December (DECISIONS.md). They have read their Summary and come
    here to begin, so SeaQ starts on their lowest law, in the words the Summary used, and asks for one time. */
@@ -93,7 +94,7 @@ function cqWelcomeHeard(line){
 /* the opener's line while the question is theirs to answer, '' otherwise */
 function cqNameQuestion(){
  if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||cqCallName())return '';
- if(CQN.done===CURP.id)return '';
+ if(CQN.done===CURP.id||CQN.parked===CURP.id)return '';
  if(CQN.out!==CURP.id){if(cqNameAsked())return ''; CQN.out=CURP.id;}
  return CQN_ASK;}
 /* THE NEXT THING SAID AFTER IT AND NOTHING LATER, 27 December: the question was still open turns into a talk, a one word
@@ -103,6 +104,19 @@ function cqNameWaiting(){
  var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&!r.mp;});
  var last=said.length?said[said.length-1].q:'';
  return last?cqNameAsks(last):CQN.heard===CURP.id;}
+/* A BUTTON PRESS PARKS THE QUESTION AND NEVER SPENDS IT, 31 December. Reproduced: "Hey. What should I call
+   you?" still waiting, a new person pressed a button, her line about the button closed the question, the next
+   thing said spent it, and their name was never asked again on that browser. It is put by and asked once at
+   the next natural stop (fvNameStop, ui/fivebuttons.js). A question already answered, or spent in an earlier
+   visit, stays so. */
+function cqNamePark(){
+ if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||cqCallName()||CQN.done===CURP.id)return;
+ if(cqNameAsked()&&CQN.out!==CURP.id&&CQN.heard!==CURP.id)return;
+ CQN.parked=CURP.id; CQN.out=null; CQN.heard=null; CQN.welcome=null; CQN.pend=null; CQN.mem=false;
+ try{localStorage.removeItem(CQN_KEY);}catch(e){}}
+function cqNameLater(){
+ CQN.parked=null; CQN.out=CURP.id; CQN.done=null; CQN.heard=CURP.id;
+ hubSay(CQN_LATER,'talk');}
 /* a word she has just used is not their name */
 function cqNameHers(name){
  var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&!cqNameAsks(r.q);}).slice(-3);

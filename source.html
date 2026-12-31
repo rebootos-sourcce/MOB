@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8056 3da46fa0 2026-12-31 10:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v8088 8b440521 2026-12-31 16:49"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -59334,7 +59334,11 @@ var SRC_LINE_PUSH=['are you sure','think again','i still think','dont you think'
  'surely you','what if you just'];
 var SRC_LINE_NOWORD=['no','nope','nah','not now','not really','no thanks','no thank you','stop','leave it',
  'drop it','skip it','skip','pass','not me','that is not me','thats not me','that is not it','thats not it',
- 'i dont know','not sure','i would rather not','id rather not','i dont want to'];
+ 'i would rather not','id rather not','i dont want to'];
+/* "I DON'T KNOW" IS NOT A NO, 31 December. It sat in the list above, so the smaller question a stuck person needs was
+   held and "Take your time." stood in for it. The first one gets a question; a second one in a row is left alone. */
+var SRC_UNSURE=/^(?:(?:um+|uh+|oh|well|honestly) )*(?:(?:i )?(?:really |just |honestly )?(?:dont know|do not know|dunno)|(?:im )?(?:really )?not (?:really )?sure)(?: really| honestly)?$/;
+function srcUnsure(t){return SRC_UNSURE.test(normMap(String(t||'')).s.trim());}
 var SRC_LINE_NOINTENT=['reject','move_on','decline_question','decline_advice','listen_pause'];
 /* 17, NO PATTERN THE PERSON DID NOT NAME. Point 6 reads qcCanon, which the
    18 November spec measured narrow: it misses the six hyper complex family
@@ -59533,13 +59537,17 @@ var SRC_LINE_RULE={11:'no feeling, memory or body of its own', 12:'no label on t
 function srcLineDeclined(ctx){
  if(!ctx)return false;
  if(ctx.passed||ctx.no)return true;
+ if(srcUnsure(ctx.last)){
+  if(srcUnsure(ctx.before))return true;
+  var Lu=ctx.ledger, cu=Lu&&Lu.claims&&ctx.target?Lu.claims[ctx.target]:null;
+  return !!(cu&&(cu.state==='rejected'||(cu.verdict&&cu.verdict.v==='no')));}
  /* ONLY A REAL REFUSAL COUNTS ON THE FRIEND DOOR, 22 December: "No, he left"
     is the answer to "did he come back?" and the question after it was held
     as pressing. A no word counts alone or with a short refusal tail (thanks,
     please, now, today, about it), and a longer sentence that happens to open
     with it is an answer. */
  if(ctx.kind==='friend'){var ln=normMap(String(ctx.last||'')).s.trim();
-  if(ln&&!/^(?:no|nope|nah|not now|not really|no thanks|no thank you|stop|leave it|drop it|skip it|skip|pass|not me|that is not me|thats not me|that is not it|thats not it|i dont know|not sure|i would rather not|id rather not|i dont want to(?: talk about it| say| go there)?|no (?:i do not|i dont) want to(?: talk about it| say| go there)?)(?: (?:thanks|thank you|please|right now|now|today|about it|to talk about it))?$/.test(ln)){
+  if(ln&&!/^(?:no|nope|nah|not now|not really|no thanks|no thank you|stop|leave it|drop it|skip it|skip|pass|not me|that is not me|thats not me|that is not it|thats not it|i would rather not|id rather not|i dont want to(?: talk about it| say| go there)?|no (?:i do not|i dont) want to(?: talk about it| say| go there)?)(?: (?:thanks|thank you|please|right now|now|today|about it|to talk about it))?$/.test(ln)){
    var ic=srcIntent(String(ctx.last||'')); if(!(ic&&SRC_LINE_NOINTENT.indexOf(ic.intent)>=0)){
     var Lc=ctx.ledger, cc=Lc&&Lc.claims&&ctx.target?Lc.claims[ctx.target]:null;
     return !!(cc&&(cc.state==='rejected'||(cc.verdict&&cc.verdict.v==='no')));}}}
@@ -73571,7 +73579,11 @@ function questAppears(p,done){
    could never light and the quest sat behind a button on the Avatar page.
    After a release run to its end it is offered. Any main run on the record,
    a no included, means they have been asked. */
+/* NOT IN MINUTE SIX, 31 December. It waited after any finished release, which put 21 days in front of a new
+   person before they had been round the loop once. So not until the first turn is closed (firstClosed,
+   engine/firstturn.js). A record with any main quest on it never comes here. */
 function questFirst(p){
+ if(typeof firstClosed==='function'&&!firstClosed(p))return [];
  var d=questList('main')[0], r=rcptOf(p.id,false).filter(function(c){return !c.halted;})
   .sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);})[0];
  return d&&r?[{def:d, after:{on:'release', id:r.id}}]:[];}
@@ -75460,6 +75472,32 @@ function cqArc(line,o){
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqBeat:cqBeat,cqBeatLine:cqBeatLine,cqBeatCut:cqBeatCut,cqBeatQuiet:cqBeatQuiet,cqLeading:cqLeading,cqArc:cqArc,cqLanded:cqLanded,cqAgreed:cqAgreed,CQ_BEAT_MS:CQ_BEAT_MS,CQ_AGAIN:CQ_AGAIN,CQ_YES:CQ_YES});
 
 try{window.__at&&window.__at('engine/cqbeat.js');}catch(e){}
+/* THE HELLO GOES BY THEIR CLOCK, 31 December, the owner: "have multiple greetings by time of day as well." It was
+   "Hey, {name}. What's going on?" every time. Pure: the page hands in the hour, the line said last visit and a
+   number to pick with, so nothing here reads a clock or a store. The line is kept and compared with {name} still in
+   it, so no name is ever written down. */
+var CQ_HELLO={
+ morning:['Morning, {name}. What\u2019s going on?','Morning, {name}. What did you wake up thinking about?','Hey, {name}. What\u2019s the first thing that happened today?'],
+ afternoon:['Hey, {name}. What\u2019s going on?','Afternoon, {name}. How\u2019s today gone so far?','Hey, {name}. What\u2019s happened since this morning?'],
+ evening:['Evening, {name}. How did today go?','Hey, {name}. What stuck with you from today?','Evening, {name}. What\u2019s one thing that happened today?'],
+ late:['Late one, {name}. What\u2019s going on?','Hey, {name}. What are you still thinking about?','Hey, {name}. What\u2019s got you up?']};
+/* 5 to 11, 12 to 16, 17 to 21, and 22 round to 4 */
+function cqHelloPart(hour){return hour>=5&&hour<=11?'morning':hour>=12&&hour<=16?'afternoon':hour>=17&&hour<=21?'evening':'late';}
+/* a line for the hour that is not the one heard last visit; anything unreadable for last just picks one */
+function cqHelloPick(hour,last,seed){
+ var L=CQ_HELLO[cqHelloPart(hour)], i=Math.floor(Math.abs(seed||0))%L.length;
+ return L[i]===last?L[(i+1)%L.length]:L[i];}
+/* with no name known the comma goes with it */
+function cqHelloSay(line,name){return name?line.replace('{name}',function(){return name;}):line.replace(', {name}','');}
+/* is this one of them, named or not: how the page knows the line it drew is the opener */
+function cqHelloIs(text){
+ var t=String(text==null?'':text);
+ return Object.keys(CQ_HELLO).some(function(k){return CQ_HELLO[k].some(function(l){
+  var p=l.split(', {name}');
+  return t===p.join('')||t.indexOf(p[0]+', ')===0&&t.slice(-p[1].length)===p[1]&&t.length>l.length-'{name}'.length;});});}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{CQ_HELLO:CQ_HELLO,cqHelloPart:cqHelloPart,cqHelloPick:cqHelloPick,cqHelloSay:cqHelloSay,cqHelloIs:cqHelloIs});
+
+try{window.__at&&window.__at('engine/cqhello.js');}catch(e){}
 /* ============================================================
    ONE YES PUTS THE PAIR IN THE BANK, 27 December (training rule 28): the let-go line she offered and its opposite,
    as one protocol on the person's own practice record. No second store. A no saves nothing and she does not ask
@@ -86446,6 +86484,8 @@ function medStart(spec,len){
  medClaim(); medStop(true); if(typeof medAudioShut==='function')medAudioShut();
  MEDP.ac=ac; MEDP.spec=spec; MEDP.plan=medPlan(spec,len,medOrderNow());
  MEDP.on=true; MEDP.paused=false; MEDP.pos=0; MEDP.ch=-1;
+ /* played once is the Audio button set up (ui/fivebuttons.js) */
+ if(typeof fvHeard==='function')fvHeard();
  MEDP.pid=typeof CURP!=='undefined'&&CURP&&CURP.id;
  sndLook().then(function(on){if(on)medRebuild();});
  medBuild(0); medLayerLoad();
@@ -86860,6 +86900,7 @@ var MEDV={view:'home', fam:'day', len:0, cur:null, ask:null, make:null, care:nul
 var MED_I={
  plus:'<path d="M12 5v14M5 12h14"/>', day:'<path d="M5 17a7 7 0 0 1 14 0M3 20h18M12 4v3M5 8l2 2M19 8l-2 2"/>',
  life:'<path d="M12 21v-9M12 12c0-4-3-6-7-6 0 4 3 6 7 6zM12 12c0-4 3-6 7-6 0 4-3 6-7 6z"/>',
+ phones:'<path d="M5 15v-2a7 7 0 0114 0v2"/><rect x="3.25" y="14" width="3.5" height="5.5" rx="1.5"/><rect x="17.25" y="14" width="3.5" height="5.5" rx="1.5"/>',
  journeys:'<path d="M5 18c0-6 7-3 7-6s7 0 7-6"/><circle cx="5" cy="20" r="1.8"/><circle cx="19" cy="4" r="1.8"/>',
  att:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="3.5" r="1.4"/><circle cx="12" cy="20.5" r="1.4"/><circle cx="3.5" cy="12" r="1.4"/><circle cx="20.5" cy="12" r="1.4"/>',
  rest:'<path d="M3 7c7 0 7 10 18 10"/>', rise:'<path d="M3 18c6 0 7-12 11-12s4 6 7 7"/>',
@@ -87177,7 +87218,7 @@ function medAdvPaint(){
 var MED_AUDIO=[['day','Your day','day'],['life','Your life','life'],['own','Make my own','plus'],['att','Attention training','att'],['saved','Saved','save']];
 function medAudioBtn(ring){
  return '<button type="button" class="st-qrl-btn" id="stcd-audio" aria-label="Ask SeaQ for something to listen to" aria-expanded="'+!!document.getElementById('staj')+'"'+unpAttr('cq audio',null,'Audio journey')+'>'
-  +ring+'<g data-aj>'+(MEDP.on?MED_I.stop:MED_I.journeys)+'</g></svg></button>';}
+  +ring+'<g data-aj>'+(MEDP.on?MED_I.stop:MED_I.phones)+'</g></svg></button>';}
 function medAudioShut(){
  var p=document.getElementById('staj'); if(p)p.remove();
  document.body.classList.remove('aj-open');
@@ -87218,7 +87259,9 @@ function medAudioGo(k){
 if(typeof document!=='undefined'){
  document.addEventListener('click',function(e){
   var t=e.target&&e.target.closest?e.target:null; if(!t)return;
-  if(t.closest('#stcd-audio')){e.preventDefault(); if(MEDP.on){medStopAsked(); medRender();} else medAudioToggle(); return;}
+  if(t.closest('#stcd-audio')){e.preventDefault(); if(MEDP.on){medStopAsked(); medRender();}
+   /* never played or saved, the press asks first (ui/fivebuttons.js) */
+   else if(document.getElementById('staj')||!(typeof fvPress==='function'&&fvPress('audio')))medAudioToggle(); return;}
   /* her other buttons open their own thing, so the choices go first */
   if(t.closest('.st-qrl-btn,#strtalk,#stkey'))medAudioShut();
   var c=t.closest('#staj [data-aj]'); if(c)medAudioGo(c.getAttribute('data-aj'));});
@@ -87407,7 +87450,7 @@ function medStopAsked(){var spec=MEDP.on&&MEDP.spec; medStop(); medOfferSay(spec
 /* while one plays, her fifth button is its stop */
 function medAudioMark(){
  var b=document.getElementById('stcd-audio'); if(!b)return;
- var on=MEDP.on, p=b.querySelector('g[data-aj]'); if(p)p.innerHTML=on?MED_I.stop:MED_I.journeys;
+ var on=MEDP.on, p=b.querySelector('g[data-aj]'); if(p)p.innerHTML=on?MED_I.stop:MED_I.phones;
  b.setAttribute('aria-label',on?'Stop the sound':'Ask SeaQ for something to listen to');}
 
 /* ---- attention training ---- */
@@ -109171,8 +109214,17 @@ var SRC_OPEN='What\u2019s going on?';
 function srcOpen(){
  var hi=cqWelcomeLine(); if(hi)return hi;
  var ask=cqNameQuestion(); if(ask)return ask;
- var f=cqCallName();
- return 'Hey'+(f?', '+f:'')+'. '+SRC_OPEN;}
+ return cqHelloSay(srcHelloLine(),cqCallName());}
+/* ONE HELLO A VISIT: the screen draws the opener many times and the voice says the line it shows, and a talk that
+   runs past noon keeps its own. The last visit's line is kept in the browser store, never on the record */
+var SRC_HELLO='', SRC_HELLO_KEY='source.hello';
+function srcHelloLine(){
+ if(SRC_HELLO)return SRC_HELLO;
+ var last=''; try{last=localStorage.getItem(SRC_HELLO_KEY)||'';}catch(e){}
+ SRC_HELLO=cqHelloPick(new Date().getHours(),last,Math.random()*1000);
+ /* a browser that will not keep it only means a line may come round again */
+ try{localStorage.setItem(SRC_HELLO_KEY,SRC_HELLO);}catch(e){}
+ return SRC_HELLO;}
 /* THE FIRST LINE MAY BE A THREAD, 22 December, the owner: "picking up the
    thread is good." engine/threads.js keeps where a person left off, as one
    plain phrase each. At the conversation's first line, once a day, CQ may
@@ -109592,7 +109644,7 @@ function srcLineOk(line,ctx){
  /* his own welcome and the offer after it, longer than the 32 words talk is held to. Both pass every other rule
     (tests/cqwelcome.js) */
  if(cqWelcomeOwn(s))return true;
- var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',ctx.prev||'',(ctx.gone||[]).join('|'),
+ var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',ctx.prev||'',ctx.before||'',(ctx.gone||[]).join('|'),
   ctx.relax?'relax':'',(ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L'+srcLedgerSig(ctx.ledger):'')].join('\u0000');
  // Distinct turn boundaries must not reuse a cached joined-text verdict.
  if(Array.isArray(ctx.evidenceTurns))k=JSON.stringify([k,ctx.evidenceTurns]);
@@ -109613,7 +109665,8 @@ function srcTalkCtx(more){
  var hist=(typeof srcHistoryEntries==='function')?srcHistoryEntries():[];
  var text=srcSaidText()+(hist.length?'\n'+hist.map(function(e){return e&&e.text||'';}).join('\n'):'');
  var last=(typeof srcLatestUserTurn==='function')?srcLatestUserTurn():null;
- var c={kind:'talk', text:text, ledger:srcLedgerNow(), last:last?last.t:'', prev:srcCqLast(), gone:srcGone(), passed:SRC_PASSED};
+ var mine=SRC_CHAT.filter(function(r){return r.w==='me';}), before=mine[mine.indexOf(last)-1];
+ var c={kind:'talk', text:text, ledger:srcLedgerNow(), last:last?last.t:'', before:before?before.t:'', prev:srcCqLast(), gone:srcGone(), passed:SRC_PASSED};
  for(var k in (more||{}))c[k]=more[k];
  return c;}
 /* the lines of a list that pass, in the list's own order, for a composer's
@@ -110467,7 +110520,7 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&!/^(?:place|offer|doubt|hush|shift|pluck|took)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  var toModel=fresh&&!/^(?:place|offer|doubt|hush|noask|shift|pluck|took)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&!pk&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
@@ -111682,7 +111735,7 @@ function srcModelStartupWait(cur,turn){
   if(!toModel&&!timedOut&&plan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(toModel)cur.mStartup=false;
-  else{if(cur.q)srcStand(cur); if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q){if(typeof talkLog==='function')talkLog('line',{row:cur,why:timedOut?'startup_timeout':plan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}}
+  else{if(cur.q)srcStand(cur,plan.recovery&&plan.modelEligible); if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q){if(typeof talkLog==='function')talkLog('line',{row:cur,why:timedOut?'startup_timeout':plan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}}
   // Keep the settled fallback through this repaint, then release the hold.
   // If the repaint replaced it with a deliberate new action, never speak it.
   try{srcPaint();}finally{cur.mStartup=false;}
@@ -111831,7 +111884,6 @@ function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
    (srcModelKindRow's own caller already has it); srcModelAct reads exactly
    those facts, never a second classification, so a v2 call and the v1
    kind it falls back from always agree on what this turn actually was. */
-var SRC_FRIEND_NEUTRAL='Tell me more.';
 /* A STRAIGHT QUESTION GETS ITS ANSWER, 26 December, the owner on the live app: "the CQ is acting retarded". Answers
    to his own questions were cut for naming the thing he asked about ("Its opposite is Compulsion" to "what is its
    opposite?") and came out as "Tell me more.". On a question, a sentence that explains and is not about them may
@@ -111858,27 +111910,53 @@ function srcCqLast(){
  for(var i=SRC_CHAT.length-1,me=false;i>=0;i--){var r=SRC_CHAT[i]; if(r.w==='me')me=true; else if(me&&r.q&&!r.mp)return r.q;}
  return '';}
 function srcTurnRead(){var u=srcLatestUserTurn(); return lucRead(u?u.t:'',srcCqLast());}
-function srcStopAsked(){return SRC_CHAT.some(function(r){return r.w==='me'&&SRC_STOP_ASK.test(String(r.t||'').replace(/[\u2018\u2019]/g,"'"));})&&srcNoAsk(null);}
+/* STOPPED UNTIL THEY ASK FOR SOMETHING, 31 December. It read as over on the next turn with anything in it. */
+function srcStopAsked(){
+ for(var i=SRC_CHAT.length-1;i>=0;i--){var r=SRC_CHAT[i]; if(r.w!=='me')continue;
+  var t=String(r.t||'').replace(/[\u2018\u2019]/g,"'");
+  if(SRC_STOP_ASK.test(t))return true;
+  if(SRC_WANT_ASK.test(t)||srcAskedTurn(t))return false;}
+ return false;}
+/* a short turn that is only that request: the page answers it itself */
+function srcStopRequest(v){
+ var t=String(v||'').replace(/[\u2018\u2019]/g,"'"), it=srcIntent(t);
+ return SRC_STOP_ASK.test(t)&&!!it&&it.intent==='move_on';}
+var SRC_NOASK_LINE='Okay. No more questions.';
+/* "Ask me something then", after they had stopped them: the model answers it from the talk, and not the hub's fixed
+   question, which forgot everything said */
+function srcUnstops(v){return SRC_WANT_ASK.test(String(v||''))&&srcStopAsked();}
 function srcFriendNeutral(ticket,ctx){
- var u=srcLatestUserTurn(), said=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q&&!r.mp;}).slice(-8).map(function(r){return r.q;});
- if(lucAimed(ctx.last,ctx.prev)&&!srcStopAsked()&&!srcLineDeclined(ctx)){var back=srcAimedLine(); if(srcLineOk(back,ctx))return back;}
- var ls=lucLine({text:ctx.last,prev:ctx.prev,turns:srcMine(u),said:said,quiet:srcStopAsked()||srcLineDeclined(ctx)});
- for(var i=0;i<ls.length;i++)if(srcLineOk(ls[i],ctx))return ls[i];
- if(lucRead(ctx.last,ctx.prev).act)return 'Yeah, fair. This is about you.';
- return srcAskedTurn(ctx.last)?SRC_NO_ANSWER:SRC_FRIEND_NEUTRAL;}
-/* never "Tell me more." in place of an answer */
-var SRC_NO_ANSWER='I don\u2019t have a good answer for that. What made you ask?';
+ var u=srcLatestUserTurn();
+ if(lucAimed(ctx.last,ctx.prev)){var own=srcSorry(ctx); if(own)return own;}
+ var rd=lucRead(ctx.last,ctx.prev), owned=rd.judged?'It came out that way, and I\u2019m sorry.':rd.act?'Yeah, fair. This is about you.':'';
+ /* a line made of their newest words and nothing older (lucLine with no earlier turns): "Small. ..." to "I felt small",
+    or their complaint owned. It was handed every earlier turn, and answered about somebody they had moved off */
+ var ls=lucLine({text:ctx.last,prev:ctx.prev,turns:[],said:srcHersBefore(u).slice(-8),quiet:srcStopAsked()||srcLineDeclined(ctx)});
+ for(var i=0;i<ls.length;i++)if(!SRC_DEEP_LINE.test(ls[i])&&srcLineOk(ls[i],ctx))return ls[i];
+ if(owned&&srcLineOk(owned,ctx))return owned;
+ return srcAskedTurn(ctx.last)?SRC_NO_ANSWER:srcPlain(u,ctx);}
+var SRC_DEEP_LINE=/\bi hear you\b|underneath|what did it cost|where did that one start|keeping safe|keeps running|did you need/i;
+/* never "Go on." in place of an answer */
+var SRC_NO_ANSWER='I don\u2019t have a good answer for that one.';
 var SRC_LOST=['That did not come through. Say it once more?','Still not coming through on my side.'];
-/* WITH NO REPLY FROM THE MODEL SHE STILL MEETS IT AND ASKS ONE THING, 26 December, the owner's two rules: never
-   their turn said back, never left hanging. Measured with the model off, late or cut: a hard first line got "I'm
-   sorry." and nothing after it, a plain one was said back. A short line that fits, then one plain open question,
-   none twice in a talk, and nothing in it they did not bring. */
+/* WHAT STANDS IN FOR A REPLY IS SHORT, PLAIN AND ASKS NOTHING, 31 December. The stand ins were a set of deep
+   questions, "What is underneath it?" and "What did you need right then?", with an older subject sometimes put in
+   front, and on the live talk that day they were the worst lines said: the app answering in her place. OVERRIDES the
+   26 December rule that a stand in always asks one thing. */
 var SRC_STAND={
- sore:['I\u2019m sorry. What happened?','I\u2019m so sorry. What stays with you from it?','I\u2019m here with you. What would you like to say about it?','That is a lot to carry. What do you wish had happened?','I\u2019m listening. What happened next?'],
- plain:['Okay, I\u2019m with you. What is underneath it?','I\u2019m still here. Which part keeps running?','I\u2019ve got time. What are you keeping safe there?','All right. Where would you like to start?','I\u2019m right here. What do you want me to know?','Take your time. What matters most about it?','Mm, okay. What did you need right then?']};
-/* THE SUBJECT, 27 December, his words: "took care of what?" (engine/cqsubject.js). The line with what they told
-   named in it, when something clean can be taken and every line check still passes it; else the line as it was.
-   A correction, a complaint, a pause, a row of its own kind and the safety path are left alone. */
+ sore:['I\u2019m sorry. What happened?','I\u2019m here with you. Take your time.','That\u2019s a lot. Then what?','I\u2019m so sorry. Go on when you\u2019re ready.'],
+ plain:['Go on.','Okay. Then what?','I\u2019m listening.','Mm. And then what?','Take your time.','Mm. Go on.']};
+/* her lines before their newest turn, so one is not heard again straight after itself */
+function srcHersBefore(u){
+ var at=SRC_CHAT.indexOf(u); return (at<0?SRC_CHAT:SRC_CHAT.slice(0,at)).filter(function(r){return r.w==='src'&&r.q&&!r.mp;}).map(function(r){return r.q;});}
+function srcPlain(u,ctx){
+ var hers=srcHersBefore(u), quiet=srcAskOff(), pool=SRC_STAND[u&&cqgSore(u.t)?'sore':'plain'].filter(function(l){return !(quiet&&/\?/.test(l));}), at=hers.length%pool.length;
+ var walk=pool.slice(at).concat(pool.slice(0,at)), lately=hers.slice(-3);
+ return walk.filter(function(l){return lately.indexOf(l)<0&&srcLineOk(l,ctx);})[0]||walk.filter(function(l){return l!==hers[hers.length-1];})[0];}
+/* after words aimed at her, when she can not answer them herself: own it in a word, and no older subject */
+function srcSorry(ctx){
+ var said=srcHersBefore(srcLatestUserTurn()).slice(-3).join(' ');
+ return ['Sorry. Go on.','Fair. Go on.','My mistake. Carry on.'].filter(function(l){return said.indexOf(l)<0&&srcLineOk(l,ctx);})[0]||'';}
 /* A BREATH BEFORE SOMETHING HEAVY, 27 December, the owner: subtleties, pauses, lifelike. Only her voice waits; the
    words are on the screen at once. A stop, a correction, a plain command and anything light are not held. If they
    start again while she waits, their new turn drops this line, and stSrcSpeak itself never talks over them. */
@@ -111967,7 +112045,7 @@ function srcNoTwice(row,u){
  var fold=function(t){return String(t||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}, at=SRC_CHAT.indexOf(row), hers=(at<0?SRC_CHAT:SRC_CHAT.slice(0,at)).filter(function(r){return r.w==='src'&&r.q;});
  var last=hers[hers.length-1]; if(!last||fold(last.q)!==fold(row.q))return;
  var said=hers.map(function(r){return fold(r.q);}), ctx=row.mCtx||srcTalkCtx({kind:'friend'});
- var l=SRC_STAND.plain.concat(SRC_AFTER).filter(function(q){return said.indexOf(fold(q))<0&&srcLineOk(q,ctx);})[0];
+ var l=SRC_STAND.plain.filter(function(q){return said.indexOf(fold(q))<0&&srcLineOk(q,ctx);})[0];
  if(l){row.tq=row.tq||row.q; row.q=l; if(row.mq)row.mq=l; if(row.stand)row.stand=l;}}
 /* asked to repeat, her last line comes back as it was; on a beat that asks nothing her line carries no question */
 function srcBeatLand(row){
@@ -112042,55 +112120,47 @@ function srcHanging(q,turn){
 var SRC_BACKCH=['Mm.','Huh.'];
 function srcStandIn(row){
  var u=srcLatestUserTurn();
+ if(!u||u.mis||!row||!row.q||!/^(?:say|ask|pluck)\|/.test(row.key||'')||row.key==='say|dialogue'||stSafe()||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||srcAct(u.t))return '';
+ var ctx=srcTalkCtx({kind:'friend'});
+ if(lucAimed(u.t,srcCqLast())||lucRead(u.t,srcCqLast()).act)return srcSorry(ctx);
+ /* mid telling, she only says she is there and lets them go on; never twice running */
+ var hers=srcHersBefore(u);
+ if(/(?:\b(?:and|but|so|because)|\.\.\.|\u2026|,)\s*$/i.test(u.t)&&SRC_BACKCH.indexOf(hers[hers.length-1])<0)return SRC_BACKCH[hers.length%2];
+ return srcPlain(u,ctx)||'';}
+/* A CUT LEAVES WHAT WAS TRUE AND NOTHING ELSE, 31 December. A question or a few words were put beside what was left
+   ("Not one game. What is underneath that?" for "Not one game. That absence stayed with you."), OVERRIDES the
+   26 December mend. Only a reply that was nothing but a stock opener ("Go on.") takes a plain line. */
+function srcMend(kept,turn,ctx){
+ return kept==='Go on.'?srcPlain(srcLatestUserTurn(),ctx)||kept:kept;}
+/* WITH NO AI IN THE TALK AT ALL (it is off, or the turn never goes to it) the device's own lines are the talk and not
+   a stand in: a hanging one still names what was just said (cqCompose, this turn only), as ruled 27 December */
+function srcDeviceLine(row){
+ var u=srcLatestUserTurn();
  if(!u||u.mis||!row||!row.q||!/^(?:say|ask)\|/.test(row.key||'')||row.key==='say|dialogue'||stSafe()||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||srcStopAsked()||srcAct(u.t)||lucRead(u.t,srcCqLast()).act)return '';
  var ctx=srcTalkCtx({kind:'friend'}); if(srcLineDeclined(ctx))return '';
- /* once her questions have run out and she has said so, she listens and asks nothing */
- if(SRC_CHAT.some(function(r){return r.w==='src'&&r.q===SRC_SPACE&&/^ask\|/.test(r.key||'');}))return '';
- var said=SRC_CHAT.filter(function(r){return r.w==='src'&&r!==row&&r.q;}).map(function(r){return r.q;}).join('\n');
- var lines=SRC_CHAT.filter(function(r){return r.w==='src'&&r!==row&&r.q;}).map(function(r){return r.q;});
- /* A WHOLE SENTENCE SHE BUILT FROM THEIR WORDS STAYS, with one question behind it: it was being traded for a
-    clipped piece of itself ("Stayed quiet." for "You meant to speak, but you stayed quiet.") */
- if(!/\?/.test(row.q)&&!/^(?:you said [\u201c"]|i hear you: )/i.test(row.q)&&(row.sp||srcNaming(row.q,u.t))&&/\byou/i.test(row.q)){
-  var qs=SRC_AFTER.concat(CQS_SAY.own.q), from=lines.length%qs.length;
-  return qs.slice(from).concat(qs.slice(0,from)).map(function(q){return row.q+' '+q;}).filter(function(l){return said.indexOf(l.slice(row.q.length+1))<0&&srcLineOk(l,ctx);})[0]||'';}
- /* mid telling, she only says she is there and lets them go on; never twice running */
- if(/(?:\b(?:and|but|so|because)|\.\.\.|\u2026|,)\s*$/i.test(u.t)&&SRC_BACKCH.indexOf(lines[lines.length-1])<0)return SRC_BACKCH[lines.length%2];
- var own=cqCompose(u.t,cqgSore(u.t),lines,lines.length,srcMine(u).filter(function(t){return t!==u.t;})); if(own&&srcLineOk(own,ctx))return own;
- var pool=SRC_STAND[cqgSore(u.t)?'sore':'plain'];
- /* the pool is walked from a new place each turn, so no talk opens the same way every time */
- var at=lines.length%pool.length; pool=pool.slice(at).concat(pool.slice(0,at));
- return pool.filter(function(l){return said.indexOf(l)<0&&said.indexOf(l.slice(l.indexOf('. ')+2))<0&&srcLineOk(l,ctx);})[0]||
-  pool.filter(function(l){return said.indexOf(l)<0&&srcLineOk(l,ctx);})[0]||'';}
-/* WHAT A CUT LEAVES IS STILL A WHOLE REPLY, 26 December. Taking their words back out of a reply left a bare "How
-   late was it?", which he called stern and said did not acknowledge him; a held question left a statement with
-   nothing to answer. A few words that claim nothing go in front, or one plain question behind. After a no, nothing
-   is asked. */
-var SRC_ACK={sore:['I\u2019m sorry.','That\u2019s a lot.'],feel:['I hear you.','That\u2019s a lot.','Mm, okay.'],
- glad:['Oh, nice.','Ha, okay.'],plain:['Okay.','Got it.','Mm.','Right.','Yeah.','I see.','Oh, okay.']};
-var SRC_AFTER=['What is underneath that?','What did it cost you?','Where did that one start?'];
-function srcMend(kept,line,turn,ctx){
- var said=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q&&!r.mp;}).slice(-5).map(function(r){return r.q;}).join('\n');
- var ok=function(l){return srcLineOk(l,ctx);}, fresh=function(a){return a.filter(function(x){return said.indexOf(x)<0;}).concat(a);};
- var u=srcLatestUserTurn();
- if(kept==='Go on.')return u&&cqgGlad(turn)?fresh(['Oh, nice. What was the best part?','Ha, okay. What made it so funny?']).filter(ok)[0]||kept:
-  fresh(SRC_STAND[cqgSore(turn)?'sore':'plain']).filter(ok)[0]||kept;
- var ss=srcSents(kept), quiet=srcStopAsked()||srcLineDeclined(ctx);
- if(ss.length===1&&/\?["\u201d]?$/.test(kept)){
-  var k=cqgSore(turn)?'sore':cqgGlad(turn)?'glad':lucNamed(turn,ctx.prev)?'feel':'plain';
-  return fresh(SRC_ACK[k]).map(function(a){return a+' '+kept;}).filter(ok)[0]||kept;}
- /* never a stump: after a no nothing is asked, and it still does not stop dead */
- if(quiet&&!/\?/.test(kept)&&ss.length===1)return ok(kept+' Take your time.')?kept+' Take your time.':kept;
- if(srcAskedTurn(turn)&&!/\?/.test(kept))return fresh(['Which moment comes to mind?','What did you notice first?']).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;
- if(!quiet&&!/\?/.test(kept)){
-  var back=lucRead(turn,ctx.prev).act||/\b(?:isn'?t|not) me\b|guess/i.test(turn.replace(/\u2019/g,"'"));
-  return fresh(back?['What fits better?','What is it like for you?']:SRC_AFTER).map(function(q){return kept+' '+q;}).filter(ok)[0]||kept;}
- return kept;}
-function srcStand(row){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
+ var hers=srcHersBefore(u);
+ if(/(?:\b(?:and|but|so|because)|\.\.\.|\u2026|,)\s*$/i.test(u.t)&&SRC_BACKCH.indexOf(hers[hers.length-1])<0)return SRC_BACKCH[hers.length%2];
+ var own=cqCompose(u.t,cqgSore(u.t),hers,hers.length,[]); if(own&&srcLineOk(own,ctx))return own;
+ return srcPlain(u,ctx)||'';}
+/* the device's own line stands in for the model only when it asks a plain thing about what was just said: not deep,
+   and nothing carried over from an earlier turn */
+function srcFresh1(q,u){
+ if(q.length>70||srcHanging(q,u.t)||SRC_DEEP_LINE.test(q)||/\b(?:cost|pays|protecting|come up twice|again)\b/i.test(q)||srcAskOff()&&/\?/.test(q))return false;
+ var now=cqStems(u.t), old=cqStems(srcMine(u).filter(function(t){return t!==u.t;}).join(' '));
+ return !cqStems(q).some(function(w){return w.length>3&&old.indexOf(w)>=0&&now.indexOf(w)<0&&!/^(?:what|happen|then|next|sorry|that|this|your|like)/.test(w);});}
+function srcStand(row,forAI){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
  if(cqBeatQuiet(srcBeatFor(u))||CQ_AGAIN.test(String(u.t||'').toLowerCase())){srcBeatLand(row); return true;}
  /* HER OWN CHECKED QUESTION STANDS, 27 December: the stand-in was writing over it, so with no written reply she
     stopped asking where in the body and nothing could be placed */
- if(/^ask\|/.test(row.key||'')&&row.q.indexOf(row.key.split('|').slice(3).join('|'))>=0&&!(/^where do you feel/i.test(row.q)&&!lucNamed(u.t)&&!parseStory(u.t).imprints.length))return true;
- var l=srcHanging(row.q,u.t)&&srcStandIn(row)||row.q; if(SRC_BACKCH.indexOf(l)<0)l=srcSubjectIn(row,l); if(l&&l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'});} return !!l;}
+ if(/^ask\|/.test(row.key||'')&&row.q.indexOf(row.key.split('|').slice(3).join('|'))>=0&&/^where do you feel/i.test(row.q)&&(lucNamed(u.t)||parseStory(u.t).imprints.length))return true;
+ /* standing in for the model, the device's own line brought a deep question or an older subject: the plain one does */
+ /* A STRENGTH SAID BACK IS NOT A HANGING LINE, 31 December: it asks nothing, so with no AI in the talk the
+    device's own question was written over it and the person never heard their strength (srcGoodIn) */
+ var good=Object.keys(SRC_GOOD_SAID).some(function(g){return row.q.indexOf(g)>=0;});
+ var l=forAI?srcFresh1(row.q,u)?row.q:srcStandIn(row)||row.q:!good&&srcHanging(row.q,u.t)&&srcDeviceLine(row)||row.q;
+ if(!forAI&&SRC_BACKCH.indexOf(l)<0)l=srcSubjectIn(row,l);
+ if(l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'}); if(SRC_PLUCK.row===u)SRC_PLUCK.asked=null;}
+ return !!l;}
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
    set on a turn the microphone was unsure of and on an earlier turn he has now
    taken back (lucTaken). It stays on the page and in the entry, where he can
@@ -112136,6 +112206,7 @@ function srcDoubtNow(){
  var u=srcLatestUserTurn(); if(u&&u.ask)return {key:'doubt|'+u.a, q:u.ask, w:'src'};
  /* "Shut up." is done and not discussed: his voice has already cut the line */
  if(u&&lucHush(u.t))return {key:'hush|'+u.a, q:'Okay.', w:'src'};
+ if(u&&srcStopRequest(u.t))return {key:'noask|'+u.a, q:SRC_NOASK_LINE, w:'src'};
  /* "Let's choose a new thread" and nothing after it: the reply model was sent
     it and asked about the old one, so the page asks, at once. With a subject in
     it, or a sentence behind it, the reply is written like any other. */
@@ -112334,9 +112405,10 @@ function srcModelTopic(cur,plan,text,turn,who){
       came from, and goes to the joy when something good was said. The angles
       asked are kept in SRC_DK as 'a:name', which srcNext's own novelty ignores. */
    var ang=srcAngle(conv,SRC_DK.filter(function(x){return String(x).indexOf('a:')===0;}).map(function(x){return x.slice(2);}),{passed:SRC_PASSED});
-   if(ang){SRC_DK.push('a:'+ang.angle); topic=ang.topic; srcThrRecord(conv,t,ang.angle,who);
-    var sp=srcSpot(t)||srcSpot(conv);
-    if(topic&&ang.angle!=='person'&&sp&&sp.kind==='who')topic=sp.words.toLowerCase()+': '+topic;}}}
+   /* THE LIST QUESTION IS NOT SENT, 31 December. The next angle off a fixed list went as the hint, so the model was
+      told to ask "where else it happens" after "Yeah." and followed the list and not the person (measured: 65 of 76
+      calls carried one). The angle is still noted for the threads; the model is left to follow what was just said. */
+   if(ang){SRC_DK.push('a:'+ang.angle); srcThrRecord(conv,t,ang.angle,who);}}}
  cur.hintTopic=topic?srcModelStrip(topic,who).text:'';
  return cur.hintTopic;}
 /* THE STOCK OPENER IS CUT IN CODE, 22 December. The owner's second recording
@@ -112371,12 +112443,16 @@ function srcStockCut(line){
 var SRC_STOP_ASK=/\b(stop (asking|with the questions|the questions)|(don'?t|do not|quit|no need to) ask(ing)? (me|questions|any|anything)|no more questions|too many questions)\b/i;
 var SRC_WANT_ASK=/\b(ask me\b|ask (some |more |better |deeper )?questions|ask better|keep asking|ask away|questions that go deep)/i;
 function srcNoAsk(cur){
+ if(srcStopAsked())return true;
  for(var j=SRC_CHAT.length-1;j>=0;j--){var m=SRC_CHAT[j];
   if(m.w!=='me')continue;
   if(lucHush(m.t)){if(m===srcLatestUserTurn())return true; continue;}
   var t=String(m.t||'').replace(/[\u2018\u2019]/g,"'");
   if(SRC_STOP_ASK.test(t))return true;
   if(SRC_WANT_ASK.test(t))return false;}
+ /* "I don't know": one smaller question; twice running, none (srcUnsure) */
+ var mine=SRC_CHAT.filter(function(r){return r.w==='me';});
+ if(mine.length&&srcUnsure(mine[mine.length-1].t))return mine.length>1&&srcUnsure(mine[mine.length-2].t);
  /* he corrected it, complained or asked to go deeper: one question about him is the answer */
  var rd=srcTurnRead(); if(rd.act||rd.deep)return false;
  /* nor on a turn that names a feeling: "ask nothing" there is a person left standing with it */
@@ -112398,6 +112474,12 @@ function srcNoAsk(cur){
   if(!/\?["'\u201d\u2019)]*\s*$/.test(String(r.q||'')))break;
   run++;}
  return run>=2;}
+/* WHEN THE MODEL IS TOLD NOT TO ASK, 31 December: they asked for no questions or said stop, or their newest turn is a
+   real no (or a second "I don't know"). The two-questions-running rule of srcNoAsk is not on the wire any more: it
+   took the question off "My manager." and "Nothing.", which is where a person giving one word answers needs it. */
+function srcAskOff(){
+ var u=srcLatestUserTurn();
+ return srcStopAsked()||!!(u&&(lucHush(u.t)||srcLineDeclined(srcTalkCtx({kind:'friend'}))));}
 /* CQ AS A GUIDE, 25 December (engine/cqguide.js): the one instruction this turn
    goes with, and the bad replies it may not say. SRC_GUIDE is what this talk has
    used already: a hold and a repeat are named once each. It holds the turn that
@@ -112527,7 +112609,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.abilities=useV2&&SRC_MODEL.wantsReady&&typeof hubAbilities==='function'?hubAbilities():[];
  srcTimingMark('modelDispatch',ticket.timing);
  var call=useV2?
-  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,(srcNoAsk(cur)&&!ticket.guide.k)||!srcBeatFor(user).ask,ticket.briefText,ticket.abilities,
+  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcAskOff()||!srcBeatFor(user).ask,ticket.briefText,ticket.abilities,
    {catching:catchWants(user),picture:srcPictureSend(recent),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
  // Overlap the non-billable, transcript-free voice capability check with
@@ -112576,7 +112658,7 @@ function srcModelLand(ticket,mt,r){
  if(!r.ok&&r.code!=='cancelled'&&row.q&&!stSafe()){
   if(srcAskedTurn(ticket.user.t)){var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
    if(lost){row.tq=row.q; row.q=row.stand=lost; row.mCtx=lc;}}
-  else srcStand(row);}
+  else srcStand(row,true);}
  /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
     conversation. This block used to run a model reply through the claims
     verdict, the echo check, the journal plan, the v1 claim check and the
@@ -112601,7 +112683,7 @@ function srcModelLand(ticket,mt,r){
  /* a turn that asked for something is not a story */
  var got=r.ok&&!want?catchLand(ticket.user,ticket.sent,r.raw):null;
  var line=!want&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
- if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true})); srcStand(row);}
+ if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true})); srcStand(row,true);}
  var fctx=srcTalkCtx({kind:'friend'});
  if(srcAskedTurn(ticket.user.t))fctx.relax=srcExplainRelax;
  /* the brief is what the model was shown, so it is what a true personal line
@@ -112630,6 +112712,8 @@ function srcModelLand(ticket,mt,r){
   if(kept&&srcDoneClaim(kept)&&!ticket.did)kept=SRC_NOT_DONE;
   if(kept&&typeof memLand==='function')kept=memLand(kept,row);
   var gc=srcGuideCtx(ticket.user,fctx.prev,ticket.guide), gh=null;
+  /* asked for no questions: one the model puts anyway is taken off */
+  if(kept&&!stSafe()&&srcStopAsked()){var mute=cqBeatCut(kept,ticket.user.t); gone(kept,mute,'they asked for no questions'); kept=mute;}
   /* a reply wrong as a whole, an encyclopedia or a chore done for them, gives way whole (engine/cqdrift.js) */
   if(kept&&!stSafe()){var one2=cqOneQ(kept); gone(kept,one2,'cqDrift, a second question'); kept=one2;}
   var whole=kept&&!stSafe()?cqDriftWhole(kept,ticket.user.t):'';
@@ -112651,20 +112735,9 @@ function srcModelLand(ticket,mt,r){
      if(!(srcNaming(t,ticket.user.t)&&(v.fails||[]).length&&v.fails.every(function(f){return f.n===17;})))return {whole:one,why:'srcVetLine, '+(v.fails||[]).map(function(f){return 'rule '+f.n+' ('+f.rule+'): '+f.why;}).join('; ')};}
     return !ticket.briefText||srcBriefGround(t,ticket.briefText,fctx.text)?'':{whole:one,why:'srcBriefGround: a number or a day that is in neither his words nor the notes'};};
    var rc=srcReplyCut(kept,may);
-   /* a hurt that is left with a bare question keeps the few words that meet it, from the line that would have stood in */
-   if(rc.cuts.length&&srcSents(rc.line).length===1&&/\?$/.test(rc.line)&&((ticket.guide&&ticket.guide.k)||cqgSore(ticket.user.t)||lucNamed(ticket.user.t,fctx.prev))){
-    var led=srcSents(srcGuideLine(ticket.user,gc,null,fctx)||srcFriendNeutral(ticket,fctx)).filter(function(x){return !/\?/.test(x);}).join(' ');
-    /* his word once: "Scared. What are you scared of?" says it twice */
-    if(led&&!lucWords(led).some(function(w){return w.length>4&&lucWords(rc.line).indexOf(w)>=0;})&&!may(led+' '+rc.line))rc.line=led+' '+rc.line;}
    if(!rc.line){held=rc.why; gh=cqgHold(kept,ticket.user.t,gc);}
    else{cuts=cuts.concat(rc.cuts); kept=rc.line;}}
-  if(kept&&!held&&!stSafe()&&(kept==='Go on.'||cuts.some(function(c){return !/^srcStockCut/.test(c.why);})))kept=srcMend(kept,line,ticket.user.t,fctx);
-  /* THE VERDICT GOES AND THE NAME STAYS, 27 December: "Caving every time she asks sounds like a pattern..." was cut
-     and shown as "Okay." The sentence that named them is put back in their own words */
-  if(kept&&!held&&!stSafe()&&!cqNames(kept,ticket.user.t)&&cuts.some(function(c){return !/^srcStockCut/.test(c.why)&&cqNames(c.s,ticket.user.t);})){
-   var pc=cqSubject(ticket.user.t)?cqPiece(cqSubject(ticket.user.t)).p:'';
-   pc=pc.replace(/^(every time|whenever) (.+?), (you .+)$/i,function(m,a,b,c){return c+' '+a.toLowerCase()+' '+b;}).replace(/[.!?]+$/,'');
-   if(pc){var named=pc.charAt(0).toUpperCase()+pc.slice(1)+'. '+kept.replace(/^(?:okay|ok|mm|yeah|right)[.,]\s*/i,''); if(srcLineOk(named,fctx)||srcNaming(pc+'.',ticket.user.t))kept=named;}}
+  if(kept&&!held&&!stSafe()&&(kept==='Go on.'||cuts.some(function(c){return !/^srcStockCut/.test(c.why);})))kept=srcMend(kept,ticket.user.t,fctx);
   if(kept&&!held&&!stSafe()){
    row.tq=row.q; row.q=kept; row.mq=kept; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
    if(ticket.brief)SRC_BRIEF_USED=srcBriefSaid(kept,ticket.brief);
@@ -112683,10 +112756,9 @@ function srcModelLand(ticket,mt,r){
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
    row.tq=row.q; var nl=/chore done/.test(held)?CQ_CHORE_LINE:srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
-   if(srcHanging(row.q,ticket.user.t)){var sl=srcStandIn(row); if(sl){row.q=sl; row.mq=sl;}}
    /* the stand in still names a few words they gave her: "Being eaten. What happened?" */
    var few=String(ticket.user.t).trim().replace(/[.!]+$/,'');
-   if(!stSafe()&&few.split(/\s+/).length<=4&&!/\?|^(?:i|i'm|i\u2019m|my|you|we|he|she|they|it|yes|yeah|no|nope|nah|okay|ok|not|nothing|maybe|sure|so|and|but|what|why|how)\b/i.test(few)&&!lucRead(ticket.user.t,fctx.prev).act&&!cqNames(row.q,ticket.user.t)){
+   if(!stSafe()&&few.split(/\s+/).length<=4&&!/\?|^(?:i|i'm|i\u2019m|my|you|we|he|she|they|it|yes|yeah|no|nope|nah|okay|ok|not|nothing|maybe|sure|so|and|but|what|why|how)\b/i.test(few)&&!srcUnsure(few)&&!lucRead(ticket.user.t,fctx.prev).act&&!cqNames(row.q,ticket.user.t)){
     var nq=few.charAt(0).toUpperCase()+few.slice(1)+'. '+row.q; if(srcLineOk(nq,fctx)||srcNaming(few+'.',ticket.user.t)){row.q=nq; row.mq=nq;}}}}
  if(current)srcBeatLand(row);
  if(!current)return;
@@ -113737,6 +113809,9 @@ function srcLastSeat(){
  return null;}
 function srcIntentLand(v){
  var it=srcIntent(v); if(!it)return null;
+ /* "STOP ASKING" IS NOT "MOVE ON", 31 December: it set SRC_PASSED, so the model was off for the rest of the talk and
+    they heard "I hear you." to whatever they told next. It stays on and is told not to ask (srcAskOff). */
+ if(it.intent==='move_on'&&srcStopRequest(v))return it;
  if(it.intent==='move_on'){
   if(!SRC_PASSED&&SRC_LOG.length)SRC_LOG[SRC_LOG.length-1].moved=true;
   SRC_PASSED=true;}
@@ -113971,7 +114046,7 @@ function srcTurnReask(words){
 function srcChatSend(){
  var cin=document.getElementById('stcin'), v=String(cin?cin.value:SRC_CDRAFT).trim();
  /* the hub answers a typed request through the same door as a spoken one */
- if(v&&!srcSafe(v)&&typeof hubTry==='function'&&hubTry(v)){SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();} return true;}
+ if(v&&!srcSafe(v)&&!srcUnstops(v)&&typeof hubTry==='function'&&hubTry(v)){SRC_CDRAFT=''; SRC_CPRESS=false; if(cin){cin.value=''; cin.focus();} return true;}
  if(v&&!srcSafe(v))srcModelActivate();
  /* a typed turn's clock starts here, as it did when the old box closed (stType) */
  var tm; if(v){tm=srcTimingStart(); if(tm)tm.typed=1;}
@@ -115114,6 +115189,8 @@ function stQrLaunch(){
  /* and on the Journal too since it is one page with Imprints, 25 December:
     CQ stands there, so its four symbols do */
  if(STV.crisis)return '';
+ /* the rings are painted as the row lands, not on the next tick (ui/fivebuttons.js) */
+ if(typeof fvPaint==='function')setTimeout(fvPaint,0);
  /* THE ROW IS CQ'S THREE CAN DO SYMBOLS, 22 December. The finding: nothing on
     the page said what CQ could run, and asking "what can you do" matched no
     command. Avatar, release and ritual are the three things on the owner's own
@@ -117150,8 +117227,10 @@ var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
-  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER].concat(SRC_LOST,SRC_STAND.sore,SRC_STAND.plain,SRC_BACKCH),
-   typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER,SRC_NOASK_LINE].concat(SRC_LOST,SRC_STAND.sore,SRC_STAND.plain,SRC_BACKCH),
+   typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],
+   /* the hellos as the voice gets them, with no name, so each is a kept clip */
+   [].concat.apply([],Object.keys(CQ_HELLO).map(function(k){return CQ_HELLO[k].map(function(l){return cqHelloSay(l,'');});})),typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
  }
@@ -117294,7 +117373,7 @@ function stSrcSpeak(line,o){
  var offerRow=SRC_THR.pending;
  if(line==null&&!stSafe()&&typeof talkrSaid==='function')talkrSaid(text);
  var hello=(line==null&&!stSafe()&&cqWelcomeIs(text));
- var opener=hello||(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||text===CQN_ASK||offerSaid));
+ var opener=hello||(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||cqHelloIs(text)||text===CQN_ASK||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
   SRC_WELCOME_ME=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
@@ -117697,7 +117776,7 @@ function srcMicDoor(v){
  catchHear(v);
  /* THE HUB, 22 December (ui/hub.js): a request on its fixed list is answered
     there and is not a turn, so it never reaches the entry or the model */
- return !(typeof hubTry==='function'&&hubTry(String(v||'').trim()));}
+ return !(!srcUnstops(v)&&typeof hubTry==='function'&&hubTry(String(v||'').trim()));}
 /* the door without the hub, which acts on what it is asked: ui/ears.js asks
    this of words it may not file */
 function srcMicHeard(v){
@@ -117707,6 +117786,10 @@ function srcMicHeard(v){
  if(srcNoise(t)){if(typeof talkLog==='function')talkLog('gone',{v:t,by:'srcNoise'}); return false;}
  /* "get at" is his answer to "Did you say get at?", and it is also the end of her line */
  if(SRC_DOUBT&&lucDoubtAnswer(t,SRC_DOUBT.d))return true;
+ /* the line is held both as written and as the voice said it, 31 December:
+    the name is left out of the audio (authVoiceText), so "Hey. What's" heard
+    back through the speakers is not a run of words in "Hey, Dana. What's
+    going on?" and two words are too few for the loose match */
  var line=SRC_VOICE.said;
  /* the person's own last turn goes in with the line, 20 December: the
     line says it back, and their saying it again is theirs (srcEcho) */
@@ -117715,7 +117798,7 @@ function srcMicHeard(v){
  /* words that began well after her line ended (the hold, and as much again)
     are his, whatever they repeat, 22 December */
  var late=SRC_VOICE.endAt&&SRC_SPEECH_AT>SRC_VOICE.endAt+SRC_TAIL_MS*2;
- if(line&&!late&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me)){if(typeof talkLog==='function')talkLog('gone',{v:t,by:'srcEcho'}); return false;}
+ if(line&&!late&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&(srcEcho(t,line,me)||srcEcho(t,authVoiceText(line),me))){if(typeof talkLog==='function')talkLog('gone',{v:t,by:'srcEcho'}); return false;}
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;
@@ -140412,7 +140495,7 @@ function hubStaged(a){
  if(a.kind==='count'||a.kind==='changed'||a.kind==='which'||a.kind==='open')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='set')return !!CURP&&CURP.id===a.pid&&!showOnly();
  /* an ask the reply named is one question in the open talk, and the door to help ends it */
- if(a.kind==='ask'||a.kind==='welcome')return !!CURP&&CURP.id===a.pid&&!hubBusy();
+ if(a.kind==='ask'||a.kind==='welcome'||a.kind==='five')return !!CURP&&CURP.id===a.pid&&!hubBusy();
  if(a.kind==='offer')return !!CURP&&CURP.id===a.pid&&!showOnly()&&!(typeof stSafe==='function'&&stSafe());
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
  /* a card's own job says for itself whether its question still stands */
@@ -141057,6 +141140,8 @@ function hubTake(v){
  if(HUB.story&&CURP){
   if(hubIntent(v,{story:true})){hubSay(hubStoryEnd()); if(HUB.armed&&!HUB.armed.heard)HUB.armed.heard=String(v).trim(); hubCardPaint(); return true;}
   HUB.story.at=Date.now(); return false;}
+ /* yes, not now or "what is this" to a button's first question (ui/fivebuttons.js) */
+ if(typeof fvTake==='function'&&fvTake(v,armed)){hubCardPaint(); return true;}
  /* BOTH MICROPHONES MAY HEAR ONE YES. The Story's and the release's recognisers
     are separate, and a yes spoken once reaches both. The second hearing finds
     nothing staged, which would file "yes" as a story turn and ask the model,
@@ -141206,6 +141291,8 @@ var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my 
    something when nothing is waiting. */
 function hubTap(k){
  if(HUB.story||!HUB_TAP[k]||typeof hubTry!=='function')return false;
+ /* not set up, the press asks before anything starts (ui/fivebuttons.js) */
+ if(typeof fvPress==='function'&&fvPress(k))return true;
  HUB.pressing=true; HUB.hush=true;
  try{return hubTry(HUB_TAP[k]);}finally{HUB.pressing=false; hubCardPaint();}}
 /* SHE ASKED, SO SHE LISTENS, 25 December. A press asked a question and there was nowhere to answer it but
@@ -141233,7 +141320,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&!(k==='welcome'&&cqWelcomeMeans(v))&&k!=='which'&&k!=='set'&&k!=='painq'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,self:HUB.self||'',running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
+ if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&!(k==='welcome'&&cqWelcomeMeans(v))&&k!=='which'&&k!=='set'&&k!=='five'&&k!=='painq'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,self:HUB.self||'',running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;
@@ -141461,7 +141548,7 @@ function hubCss(){
   ' transition:color var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out)}',
   '.st-rkey:hover,.st-rkey[aria-expanded="true"]{border-color:var(--tw-line-b9b4ad,#B9B4AD);color:var(--ink)}',
   '.st-rkey:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
-  '.st-qrl{gap:18px;position:relative}',
+  '.st-qrl{gap:16px;position:relative}',
   /* THE ONE GATE ON CQ'S SCREEN, 25 December: everything under #story is gone unless it is on this list or
      holds something on it, so a new row, card or line is hidden the day it is written and has to be let
      in by name. The door to help and the safety line stand the gate down and draw as they always did. */
@@ -141725,9 +141812,10 @@ try{window.__at&&window.__at('ui/painmark.js');}catch(e){}
    CQ is unsure of cannot be read back aloud. Typed, the line shows it. With
    the microphone on she asks for it again in a form that leaves no doubt.
    ============================================================ */
-var CQN={out:null,done:null,heard:null,pend:null,mem:false,welcome:null};
+var CQN={out:null,done:null,heard:null,pend:null,mem:false,welcome:null,parked:null};
 var CQN_ASK='Hey. What should I call you?';
 var CQN_AGAIN='I want to get your name right. Say call me, then your name.';
+var CQN_LATER='Before we go on, what should I call you?';
 var CQN_KEY='source.cqname';
 function cqNameAsked(){
  if(CQN.mem)return true;
@@ -141764,7 +141852,7 @@ function cqWelcomeArm(){
  cqWelcomeSet('due');}
 function cqWelcomeIs(q){return String(q||'').indexOf(CQW_OPEN)===0;}
 /* the line CQ asked for their name with, either way it was asked */
-function cqNameAsks(q){return q===CQN_ASK||q===CQN_AGAIN||(cqWelcomeIs(q)&&q.slice(-CQW_NAME.length)===CQW_NAME);}
+function cqNameAsks(q){return q===CQN_ASK||q===CQN_AGAIN||q===CQN_LATER||(cqWelcomeIs(q)&&q.slice(-CQW_NAME.length)===CQW_NAME);}
 function cqWelcomeAvatar(){return hubSetLeft().length===2;}
 /* AFTER THE QUESTIONS THE OFFER IS THEIR STORY, 31 December (DECISIONS.md). They have read their Summary and come
    here to begin, so SeaQ starts on their lowest law, in the words the Summary used, and asks for one time. */
@@ -141808,7 +141896,7 @@ function cqWelcomeHeard(line){
 /* the opener's line while the question is theirs to answer, '' otherwise */
 function cqNameQuestion(){
  if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||cqCallName())return '';
- if(CQN.done===CURP.id)return '';
+ if(CQN.done===CURP.id||CQN.parked===CURP.id)return '';
  if(CQN.out!==CURP.id){if(cqNameAsked())return ''; CQN.out=CURP.id;}
  return CQN_ASK;}
 /* THE NEXT THING SAID AFTER IT AND NOTHING LATER, 27 December: the question was still open turns into a talk, a one word
@@ -141818,6 +141906,19 @@ function cqNameWaiting(){
  var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&!r.mp;});
  var last=said.length?said[said.length-1].q:'';
  return last?cqNameAsks(last):CQN.heard===CURP.id;}
+/* A BUTTON PRESS PARKS THE QUESTION AND NEVER SPENDS IT, 31 December. Reproduced: "Hey. What should I call
+   you?" still waiting, a new person pressed a button, her line about the button closed the question, the next
+   thing said spent it, and their name was never asked again on that browser. It is put by and asked once at
+   the next natural stop (fvNameStop, ui/fivebuttons.js). A question already answered, or spent in an earlier
+   visit, stays so. */
+function cqNamePark(){
+ if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||cqCallName()||CQN.done===CURP.id)return;
+ if(cqNameAsked()&&CQN.out!==CURP.id&&CQN.heard!==CURP.id)return;
+ CQN.parked=CURP.id; CQN.out=null; CQN.heard=null; CQN.welcome=null; CQN.pend=null; CQN.mem=false;
+ try{localStorage.removeItem(CQN_KEY);}catch(e){}}
+function cqNameLater(){
+ CQN.parked=null; CQN.out=CURP.id; CQN.done=null; CQN.heard=CURP.id;
+ hubSay(CQN_LATER,'talk');}
 /* a word she has just used is not their name */
 function cqNameHers(name){
  var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&!cqNameAsks(r.q);}).slice(-3);
@@ -182213,6 +182314,246 @@ function fhNo(){FH.arm=null; if(FS.up)fsClose(); return 'Okay. It\u2019s here wh
 
 try{window.__at&&window.__at('ui/hubfirst.js');}catch(e){}
 /* ============================================================
+   THE FIVE BUTTONS, FIRST PRESS, 31 December. The owner: "a first time press,
+   we want those buttons to be set up ... a standard setup for all users, like
+   a consistent setup ... It asks me if I want to do it now."
+
+   Pressed live as a brand new person, five buttons gave five different first
+   presses: two asked first, two started talking at once, Audio said nothing,
+   and no button showed whether it had ever been set up. So one rule for all
+   five. Not set up, a press says one short line, asks, and waits for a yes.
+   Set up, the press does what it did before: this file answers nothing then.
+
+   WHAT "SET UP" IS is read off what is kept, never off a flag of its own:
+   both halves of the avatar, one release run to its end, a ritual running,
+   one thread kept, one sound played or saved. The one mark kept here, in this
+   browser and never the record, is that a person said yes and started, so a
+   lapse or a stop is picked up instead of welcomed again.
+
+   PRESSES ONLY. A thing asked in words goes where it always went. The long
+   welcomes are his words and are kept whole: a press said all of them before
+   any choice, and now "what is this" at the question says them.
+
+   A worked example asks nothing, because nothing on it can be set up.
+   ============================================================ */
+var FV_ORDER=['thread','release','avatar','ritual','audio'];
+var FV_ID={avatar:'stcd-avatar',release:'stqrlaunch',ritual:'stcd-ritual',thread:'stcd-thread',audio:'stcd-audio'};
+var FV_KIND={avatar:'avatar',release:'rel',ritual:'ritual',thread:'thread'};
+var FV_SAY={
+ avatar:['Your avatar is who you\u2019re becoming, and what\u2019s in the way. It takes two questions.','Want to set it up now?'],
+ release:['A quick release lets go of one stuck thing. You tell me what happened, then say short lines back.','Want to do one now?'],
+ ritual:['Your ritual is a few small things you do each day.','Want to build your first one now?'],
+ thread:['A thread is something you said that\u2019s worth coming back to.','Want to find your first one now?'],
+ audio:['This is sound to listen to, for your day or for paying attention.','Want to pick one now?']};
+var FV_NOT='Okay. It\u2019s here when you want it.';
+var FV_TH_Q='What\'s been on your mind this week?';
+var FV_KEY='source.fivebuttons', FV_QUIET_MS=8000;
+var FV_WHAT=/^(?:(?:so|but|wait|ok|okay) )?(?:what is (?:this|that|it)(?: for| about)?|what is (?:a |an |my |the )?(?:quick release|release|ritual|thread|avatar)(?: for)?|how does (?:this|that|it) work|what does (?:this|that|it) do|what does that mean|tell me more|explain(?: (?:this|that|it))?)$/;
+var FV_YES=/^(?:yes )?(?:please|set it up|let us do it|let us go|pick it up|i do|i would)(?: (?:please|now))?$/;
+var FV={seen:{},pid:null,moved:[],sayN:0,text:'',quietAt:0,top:''};
+
+/* the long welcome, less the question it ended on: the short question follows it */
+function fvLong(k){
+ return k==='avatar'?HUB_AV_HELLO.replace(/ Ready\?$/,''):k==='release'?HUB_REL_HELLO:k==='ritual'?HUB_RIT_HELLO
+  :k==='thread'?HUB_TH_HELLO.replace(' '+FV_TH_Q,''):FV_SAY.audio[0];}
+function fvMem(){try{var o=JSON.parse(STORE.get(FV_KEY)||'{}'); return o&&typeof o==='object'&&o[CURP.id]||{};}catch(e){return {};}}
+function fvMark(k){
+ if(!CURP||showOnly()||fvMem()[k])return;
+ try{var o=JSON.parse(STORE.get(FV_KEY)||'{}'); if(!o||typeof o!=='object')o={};
+  (o[CURP.id]||(o[CURP.id]={}))[k]=1; STORE.set(FV_KEY,JSON.stringify(o));}catch(e){}}
+/* medStart (ui/medsound.js) says a sound began */
+function fvHeard(){fvMark('heard');}
+function fvSet(k){
+ if(!CURP)return false;
+ try{
+  if(k==='avatar')return !hubSetLeft().length;
+  if(k==='ritual')return hubSetRuns().length>0;
+  if(k==='thread')return thrRows(CURP.id).length>0;
+  if(k==='audio')return medSaved().length>0||!!fvMem().heard;
+  /* finished is run to its end. A record that holds runs and no receipt in this browser is older than receipts */
+  var r=rcptOf(CURP.id,false), q=CURP.meter&&CURP.meter.qr;
+  return r.length?r.some(function(c){return !c.halted;}):!!(q&&q.runs&&q.runs.length);
+ }catch(e){return false;}}
+/* whether this press is one this file answers */
+function fvAsks(k){
+ if(!CURP||showOnly()||HUB.story||hubRunning()||(typeof stSafe==='function'&&stSafe())||fvSet(k))return false;
+ if(k==='release'){var b=meterBudget(CURP); return !!(QUICK_RELEASE_ENABLED&&b.allow&&b.left>0);}
+ /* somebody who had a ritual is not asked about a first one: "You have no ritual running." already asks */
+ if(k==='ritual')return !ritPlans().length;
+ return true;}
+/* where they stopped, or '' when they never started */
+function fvStopped(k){
+ var had=!!fvMem()[k], at='';
+ if(k==='avatar'){var left=hubSetLeft(); if(had||left.length===1||(HUB.held&&HUB.held.pid===CURP.id))at=left[0]==='be'?'who you want to become':'what\u2019s holding you back';}
+ else if(k==='ritual'){var D=hubSetNow(), on=D.k!==undefined||!!D.steps||D.on!==undefined;
+  if(had||on)at=!D.k&&!D.steps?'picking a practice':D.on===undefined?'which days':D.at===undefined?'what time':'adding it to your week';}
+ else if(had)at=k==='release'?'your story':k==='thread'?'finding your first thread':'picking something to listen to';
+ return at?'We stopped at '+at+'. Pick it up?':'';}
+/* ONE PRESS. True when it was answered here */
+function fvPress(k){
+ cqNamePark();
+ if(!FV_SAY[k]||!fvAsks(k))return false;
+ var a=HUB.armed, q=HUB.set, was=null, line='';
+ if(typeof FS!=='undefined'&&FS.up)fsClose();
+ /* she has just asked "Want to set up your avatar" (the welcome, ui/cqname.js): the press is that yes, and is
+    not asked a second time */
+ if(k==='avatar'&&a&&a.kind==='welcome'&&hubStaged(a)){fvSay(fvYes({btn:k})); return true;}
+ /* a second press while its own question is still live says the question again */
+ if(a&&a.kind==='set'&&a.k===k&&hubStaged(a)){a.at=Date.now(); line=a.line;}
+ else if(q&&q.pid===CURP.id&&q.k===FV_KIND[k]){
+  if(Date.now()-q.at<=HUB_SET_MS&&q.step!=='ready'&&q.step!=='hello'){q.at=Date.now(); line=q.line;}
+  else was=q;}
+ HUB.ask=HUB_TAP[k]||'';
+ if(!line){
+  if(a)hubSetHold(a.kind==='set'?a:null);
+  var stopped=fvStopped(k);
+  line=stopped||FV_SAY[k].join(' ');
+  HUB.set=null;
+  HUB.armed={at:Date.now(),kind:'five',pid:CURP.id,btn:k,pick:!!stopped,was:stopped&&was&&was.step!=='ready'&&was.step!=='hello'?was:null,
+   line:stopped?'Pick it up?':FV_SAY[k][1],nocard:true};}
+ fvSay(line);
+ return true;}
+function fvSay(line){
+ var p=HUB.pressing, h=HUB.hush; HUB.pressing=true; HUB.hush=true;
+ try{hubSay(line); if(SRC_MODEL.pending)srcModelInvalidate();}
+ finally{HUB.pressing=p; HUB.hush=h; HUB.ask=''; fvPaint();}}
+/* THE YES. It opens the flow that was already there, at its first question */
+function fvYes(a){
+ var k=a.btn, line='';
+ HUB.armed=null; fvMark(k);
+ if(k==='audio'){medAudioToggle(); fvPaint(); return '';}
+ if(a.was)line=hubSetAsk(a.was,a.was.line);
+ else if(k==='avatar'){hubSetFirst(HUB_AV_HELLO_KEY); line=hubSetStart('');}
+ else if(k==='release'){hrFirst(); line=hubOpenTalk()?hubQuick('',false,undefined,null,true):hrAsk({});}
+ else if(k==='ritual'){hubSetFirst(HUB_RIT_HELLO_KEY); line=hubSetRit('');}
+ else {hubThrTurnNo(); line=hubThrAsk({step:'open'},FV_TH_Q);}
+ if(HUB.set&&HUB.set.pid===CURP.id)HUB.set.fb=k;
+ return line;}
+function fvAnswer(yes){
+ var a=HUB.armed; if(!a||a.kind!=='five'||!hubStaged(a))return false;
+ HUB.armed=null; HUB.ask=yes?'Yes.':'No.';
+ var line=yes?fvYes(a):FV_NOT;
+ if(line)fvSay(line);
+ return true;}
+/* one spoken or typed turn, from hubTake */
+function fvTake(v,armed){
+ if(!CURP||(typeof srcSafe==='function'&&srcSafe(v)))return false;
+ var t=hubNorm(v), a=armed&&armed.kind==='five'&&hubStaged(armed)?armed:null;
+ var q=!armed&&HUB.set&&HUB.set.fb&&HUB.set.pid===CURP.id&&Date.now()-HUB.set.at<=HUB_SET_MS?HUB.set:null;
+ if((a||q)&&FV_WHAT.test(t)){
+  var k=a?a.btn:q.fb, x=a||q; x.at=Date.now(); if(a)HUB.armed=a;
+  hubSay(fvLong(k)+' '+x.line); fvPaint(); return true;}
+ if(!a)return false;
+ var yes=HUB_YES.test(t)||HUBS_READY.test(t)||FV_YES.test(t);
+ if(!yes&&!HUB_NO.test(t)&&!HUBS_STOP.test(t))return false;
+ HUB.armed=a; fvAnswer(yes); return true;}
+
+/* ---------------- on the page ---------------- */
+var FV_RING='<svg class="fb-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21.25" pathLength="133"/></svg>';
+var FV_ICON={yes:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',no:'<path d="M6 6l12 12M18 6L6 18"/>'};
+/* YES AND NOT NOW, WITH OR WITHOUT A MICROPHONE. The yes card is not drawn on this screen, so a person with no
+   microphone was asked a question with nowhere to answer it. Two ring symbols stand over the row while the
+   question waits, laid over the page so nothing moves. The question is spoken and never drawn, his ruling that
+   no text pops up on this screen (tests/cqpress.js caught a first cut that drew it where her voice could not
+   play). A screen reader has it as the pair's own name, and Talk wears its mark when she cannot be heard. */
+function fvAskPaint(row){
+ var a=HUB.armed, on=!!(a&&a.kind==='five'&&hubStaged(a)), box=document.getElementById('fbask');
+ if(box&&(!on||box.parentNode!==row||box.__a!==a)){box.remove(); box=null;}
+ if(!on)return;
+ if(!box){
+  box=document.createElement('div'); box.id='fbask'; box.__a=a; box.setAttribute('role','group'); box.setAttribute('aria-label',a.line);
+  var b=function(id,nm,ic){return '<button type="button" id="'+id+'" aria-label="'+nm+'" title="'+nm+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+FV_ICON[ic]+'</svg></button>';};
+  box.innerHTML=b('fbyes','Yes','yes')+b('fbno','Not now','no');
+  row.appendChild(box);}}
+/* never over the safety door, a story being told or a release */
+function fvBusy(){return !!(HUB.story||hubRunning()||(typeof stSafe==='function'&&stSafe()));}
+function fvStopMoving(){FV.moved.forEach(function(x){x.cancel();}); FV.moved=[];}
+/* ONE SMALL SETTLE, THEN THE NEXT ONE BREATHES THREE TIMES AND STOPS. At the fortieth look three beats and
+   silence does not nag */
+function fvSettle(row,k){
+ fvStopMoving();
+ if(rbStill())return;
+ var b=row.querySelector('#'+FV_ID[k]); if(!b||!b.animate)return;
+ FV.moved.push(b.animate([{transform:'scale(1)'},{transform:'scale(.94)',offset:.42},{transform:'scale(1)'}],{id:'fb-settle',duration:520,easing:'cubic-bezier(.34,1.56,.64,1)'}));
+ var next=FV_ORDER.filter(function(x){return !fvSet(x);})[0], nb=next&&row.querySelector('#'+FV_ID[next]+' .fb-ring');
+ if(!nb)return;
+ [0,1,2].forEach(function(i){FV.moved.push(nb.animate([{opacity:1},{opacity:.35,offset:.5},{opacity:1}],{id:'fb-breathe',duration:1400,delay:1120+i*8000,easing:'cubic-bezier(.45,0,.55,1)'}));});}
+/* EVEN SPACE ON A PHONE: 68 above the row and 151 below it. The circle's size follows the width and the frame's
+   foot follows the height, so no one number is right on two phones: the difference is measured and halved. The row
+   is moved by top and not by margin, which made the column taller and lifted the circle 8 (tests/cqnotext.js) */
+function fvSpace(row){
+ var root=document.documentElement.style;
+ /* the typing line hangs under the row, and the tour card and a reveal card stand in the room below it: with any
+    of them up the row goes back to where they were measured against (tests/firstrun.js) */
+ if(window.innerWidth>720||document.querySelector('.st-hline,.rvp,#ftut')){if(FV.top){root.removeProperty('--fb-top'); FV.top='';} return;}
+ var face=document.getElementById('srcface')||document.getElementById('stuni'), stage=document.getElementById('stage');
+ if(!face||!stage||!row.closest('.cq-bare'))return;
+ var f=face.getBoundingClientRect(), r=row.getBoundingClientRect(); if(!r.height||!f.height)return;
+ var ring=f.top+f.height/2+Math.min(f.width,f.height)/2, above=r.top-ring, below=stage.getBoundingClientRect().bottom-r.bottom;
+ if(Math.abs(above-below)<=1)return;
+ var to=Math.max(0,Math.round((parseFloat(FV.top)||0)+(below-above)/2))+'px';
+ if(to!==FV.top){FV.top=to; root.setProperty('--fb-top',to);}}
+function fvPaint(){
+ var row=typeof document!=='undefined'&&document.querySelector('.st-qrl'); if(!row||typeof CURP==='undefined'||!CURP)return;
+ var pid=CURP.id, busy=fvBusy(), fresh=FV.pid!==pid, done=null;
+ if(fresh){FV.pid=pid; FV.seen={}; fvStopMoving();}
+ if(busy)fvStopMoving();
+ FV_ORDER.forEach(function(k){
+  var b=row.querySelector('#'+FV_ID[k]); if(!b)return;
+  var on=fvSet(k), v=on?'1':'0';
+  if(!b.querySelector('.fb-ring'))b.insertAdjacentHTML('beforeend',FV_RING);
+  if(b.getAttribute('data-set')!==v){b.setAttribute('data-set',v); b.setAttribute('aria-description',on?'Set up':'Not set up');}
+  /* a finish inside a release or a story settles once it is over, so what was seen is not moved on until then */
+  if(fresh||!(k in FV.seen))FV.seen[k]=on;
+  else if(!busy&&row.getClientRects().length){if(on&&!FV.seen[k])done=k; FV.seen[k]=on;}});
+ if(done)fvSettle(row,done);
+ fvAskPaint(row);
+ fvSpace(row);}
+/* started is read off the question standing, however it was reached, so a setup begun by voice and stopped is
+   picked up from the button too */
+function fvStarted(){
+ var q=HUB.set; if(!q||!CURP||q.pid!==CURP.id||q.step==='ready'||q.step==='hello')return;
+ var k=Object.keys(FV_KIND).filter(function(x){return FV_KIND[x]===q.k;})[0]; if(k&&!fvMem()[k])fvMark(k);}
+/* THE PARKED NAME IS ASKED AT THE NEXT NATURAL STOP: nothing waiting, nothing playing, and eight quiet seconds */
+function fvNameStop(){
+ if(!CURP||CQN.parked!==CURP.id)return;
+ if(cqCallName()){CQN.parked=null; return;}
+ var talk=String(typeof ST_TEXT==='string'?ST_TEXT:'')+'|'+HUB.draft;
+ var held=S.tab!==TABREAL(TAB.STORY)||showOnly()||fvBusy()||document.hidden||(HUB.armed&&hubStaged(HUB.armed))
+  ||(HUB.set&&HUB.set.pid===CURP.id&&Date.now()-HUB.set.at<=HUB_SET_MS)||SRC_MODEL.pending||SRC_VOICE.el||SRC_VOICE.pendingAbort
+  ||document.getElementById('staj')||MEDP.on||(typeof FS!=='undefined'&&FS.up)||(typeof OB!=='undefined'&&OB.open);
+ if(held||FV.sayN!==HUB.sayN||FV.text!==talk){FV.sayN=HUB.sayN; FV.text=talk; FV.quietAt=Date.now(); return;}
+ /* one question at a time: while her last line is a question they are still on, it is not a stop */
+ var said=hubTalked(SRC_CHAT).filter(function(x){return x.w==='src'&&x.q&&!x.mp;});
+ var asked=said.length>0&&/\?\s*$/.test(said[said.length-1].q);
+ if(Date.now()-FV.quietAt<(asked?HUB_ARM_MS:FV_QUIET_MS))return;
+ cqNameLater();}
+if(typeof document!=='undefined'){
+ var fvCss=document.createElement('style'); fvCss.id='five-css';
+ fvCss.textContent=[
+  '.st-qrl>.st-qrl-btn{position:relative}',
+  '.st-qrl>.st-qrl-btn[data-set]{border-color:transparent}',
+  '.st-qrl-btn>.fb-ring{position:absolute;top:-1px;left:-1px;width:calc(100% + 2px);height:calc(100% + 2px);fill:none;stroke-width:1.5;pointer-events:none}',
+  '.st-qrl-btn[data-set="0"]>.fb-ring{stroke:color-mix(in srgb,var(--ink) 50%,transparent);stroke-dasharray:3 4}',
+  '.st-qrl-btn[data-set="1"]>.fb-ring{stroke:var(--accent)}',
+  '.st-qrl-btn[data-set="1"]{color:var(--ink)}',
+  '.st-qrl>.st-qrl-btn[data-set]:hover>.fb-ring,.st-qrl>.st-qrl-btn[data-set]:focus-visible>.fb-ring{stroke:var(--ink)}',
+  '#fbask{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:16px}',
+  '#fbask button{width:var(--tap);height:var(--tap);flex:0 0 auto;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink);border-radius:999px;background:var(--bg,var(--tw-raise,#fff));color:var(--ink);cursor:pointer;padding:0}',
+  /* the row 40 in from the frame's foot, the corner symbols' own inset from its top. Their sides are held to the
+     comp (tests/storycq.js B19) and are left where they are */
+  '@media(min-width:721px){#story .cq-bare .st-qrl{margin-bottom:21px}}',
+  '@media(max-width:720px){#story #stflow.cq-bare .st-qrl{top:var(--fb-top,0px)}}'
+ ].join('\n');
+ document.head.appendChild(fvCss);
+ addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('#fbyes,#fbno'):null; if(!b)return;
+  e.preventDefault(); fvAnswer(b.id==='fbyes');});
+ addEventListener('resize',fvPaint);
+ setInterval(function(){if(!CURP)return; fvStarted(); fvPaint(); fvNameStop();},300);}
+
+try{window.__at&&window.__at('ui/fivebuttons.js');}catch(e){}
+/* ============================================================
    CQ READS THE DAY, 25 December. The owner: "CQ should also be able to do a
    daily summary." Then: "when I say summary, I'm asking about the type of
    summary that is in the summary section", "different perspectives of how you
@@ -188853,5 +189194,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015129291"></div>
+<div id="eof" hidden data-len="015152538"></div>
 </body></html>

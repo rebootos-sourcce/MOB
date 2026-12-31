@@ -224,7 +224,10 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const armed = await p.evaluate(() => HUB.armed && { kind: HUB.armed.kind, hint: HUB.armed.hint });
     ok(armed && armed.kind === kind && /boss/.test(armed.hint || ''), kind + ': the tool first, it is waiting on their own words: ' + JSON.stringify(armed));
     await say(p, 'no');
-    const is = await held(), moved = Object.keys(Object.assign({}, was, is)).filter(k => was[k] !== is[k]);
+    /* the page's own note of which hello it said last, written when it says one. It is a line from its own list with
+       {name} still in it, nothing the person gave, and it must stay that way */
+    const hello = k => k === 'source.hello';
+    const is = await held(), moved = Object.keys(Object.assign({}, was, is)).filter(k => was[k] !== is[k] && !(hello(k) && !/Lance|Sofia/.test(is[k]) && String(is[k]).length < 120));
     ok(moved.length === 0 && was['source.profiles'], kind + ': a no leaves every saved byte as it was: ' + JSON.stringify(moved.map(k => [k, String(is[k]).slice(0, 160)])));
     ok((await said(p)).slice(-1)[0] === 'Okay. Nothing has started.', kind + ': and it is answered: ' + JSON.stringify((await said(p)).slice(-1)));
     await p.cx.close();
@@ -607,6 +610,8 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     ok(b.every(x => x) && /* CHANGED 27 December, his drawing: a fifth, so the middle one is the third */
       Math.abs(b[2].x - sph) < 3 && [1, 2, 3].every(i => Math.abs((b[i + 1].x - b[i].x) - (b[1].x - b[0].x)) < 2) && Math.abs(b[0].y - b[4].y) < 1, 'they sit evenly about the middle: ' + JSON.stringify(b.map(x => x && Math.round(x.x))));
     await setUp(p); await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
+    /* CHANGED 31 December (tests/fivebuttons.js): an untried release asks first, so this walk is somebody who has finished one */
+    await p.evaluate(() => rcptWrite(CURP, { id: 'release_hub_1', pid: CURP.id, t: new Date(Date.now() - 864e5).toISOString(), origin: 'quick', addr: [NODES[0].i], lines: 8, said: 8, put: 0, fresh: 8, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }));
     /* 28 December: the first press of the ritual builder is introduced once (tests/hubsetup.js). This is a later press */
     await p.evaluate(() => STORE.set('source.ritualhello', JSON.stringify({ [CURP.id]: 1 })));
     await p.click('#stcd-avatar'); await p.waitForTimeout(400);

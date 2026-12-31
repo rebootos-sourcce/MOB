@@ -53,6 +53,7 @@
 
    No count is typed into this file. Read the counts off the run.
    ============================================================ */
+const E = require('../engine.js');
 const path = require('path');
 const { chromium } = require('playwright');
 const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
@@ -205,9 +206,11 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     await talk(p);
     const greet = await p.evaluate(() => __said[0]);
     await say(p, greet, 250);
-    await say(p, "hey what's", 250);
-    await say(p, "what's going", 250);
-    await say(p, 'going on', 250);
+    /* the hello goes by the clock (engine/cqhello.js), so the pieces are cut from the one that was said */
+    const w = greet.split(' ');
+    await say(p, w.slice(0, 2).join(' '), 250);
+    await say(p, w.slice(1, 3).join(' '), 250);
+    await say(p, w.slice(-2).join(' '), 250);
     const a = await rows(p);
     ok(a.me.length === 0, 'its greeting said back whole, as its first words, as its middle and as its end, is nothing, and the line before it stays the one it is held against: ' + JSON.stringify(a.me));
     await say(p, 'my boss called me in again', 330);
@@ -289,30 +292,29 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
   if (sel('5')) console.log('\n=== 5. the opener is said once a conversation ===');
   if (!sel('5')) {} else {
     const p = await open(browser, 1600, 1000); await fast(p);
-    const opener = await p.evaluate(() => SRC_OPEN);
     await talk(p);
     for (let i = 0; i < 3; i++) { await p.evaluate(() => stMic()); await p.waitForTimeout(120); await talk(p); }
     const a = await p.evaluate(() => __said.slice());
-    ok(a.length === 4 && a.filter(x => x.indexOf(opener) >= 0).length === 1, 'four presses of Talk, the opener once: ' + JSON.stringify(a));
+    ok(a.length === 4 && a.filter(x => E.cqHelloIs(x)).length === 1, 'four presses of Talk, the opener once: ' + JSON.stringify(a));
     ok(a.slice(1).every(x => x.indexOf('?') < 0 && x !== a[0]), 'and the presses after the first say a short line that is not a question: ' + JSON.stringify(a.slice(1)));
     ok(a.slice(2).every((x, i) => x !== a[i + 1]), 'and not the same one twice running: ' + JSON.stringify(a.slice(1)));
     await say(p, 'Hello?', 400); await say(p, 'Can you hear me?', 400); await say(p, 'Can you hear me again?', 400); await say(p, 'Hi there', 400);
     const b = await p.evaluate(() => __said.slice(4));
-    ok(b.length === 4 && b.every(x => x.indexOf(opener) < 0), 'hello and can you hear me, four times, are answered and never with the opener: ' + JSON.stringify(b));
+    ok(b.length === 4 && b.every(x => !E.cqHelloIs(x)), 'hello and can you hear me, four times, are answered and never with the opener: ' + JSON.stringify(b));
     const act = await p.evaluate(() => [].concat(...Object.values(SRC_ACT_SAY), SRC_HEARD).filter(x => /on the right|talking about today|what’s going on/i.test(x)));
     ok(act.length === 0, 'and no line it can say describes a thread on the right of the screen, or asks the opener: ' + JSON.stringify(act));
     /* a press with the person's words already in the entry */
     const n0 = await p.evaluate(() => __said.length);
     await p.evaluate(() => stMic()); await p.waitForTimeout(120); await talk(p);
     const c = await p.evaluate(n0 => __said.slice(n0), n0);
-    ok(c.length === 1 && c[0].indexOf(opener) < 0, 'a press in the middle of a conversation says no opener: ' + JSON.stringify(c));
+    ok(c.length === 1 && !E.cqHelloIs(c[0]), 'a press in the middle of a conversation says no opener: ' + JSON.stringify(c));
     /* NO SECOND HELLO, 25 December: a kept entry in the same sitting is not greeted again */
     await p.evaluate(() => { stCommit(); });
     await p.waitForTimeout(500);
     const n1 = await p.evaluate(() => __said.length);
     await p.evaluate(() => { if (ST_LISTEN) stMic(); }); await p.waitForTimeout(120); await talk(p);
     const d = await p.evaluate(n1 => __said.slice(n1), n1);
-    ok(d.length === 1 && d[0].indexOf(opener) < 0 && !/^(?:Hey|Hi|Hello)\b/.test(d[0]) && d[0].indexOf('?') < 0, 'after Commit, in the same sitting, the next press says one short line and no second hello: ' + JSON.stringify(d));
+    ok(d.length === 1 && !E.cqHelloIs(d[0]) && !/^(?:Hey|Hi|Hello)\b/.test(d[0]) && d[0].indexOf('?') < 0, 'after Commit, in the same sitting, the next press says one short line and no second hello: ' + JSON.stringify(d));
     await p.cx.close();
   }
 
@@ -334,12 +336,11 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     const seed = p => p.evaluate(() => thrRecord(CURP.id, [{ p: 'the boss thing', a: 'person' }], { now: Date.now(), own: true }).ok);
     const p = await open(browser, 1600, 1000); await fast(p);
     ok(await seed(p), 'the ledger holds a thread');
-    const opener = await p.evaluate(() => SRC_OPEN);
     await talk(p);
     for (let i = 0; i < 3; i++) { await p.evaluate(() => stMic()); await p.waitForTimeout(120); await talk(p); }
     const a = await p.evaluate(() => __said.slice());
     ok(a.length === 4 && a.every(x => !/last time|pick that up|boss thing/i.test(x)), 'four presses of Talk, and the last thread in none of them: ' + JSON.stringify(a));
-    ok(a[0].indexOf(opener) >= 0 && a.slice(1).every(x => x.indexOf(opener) < 0), 'the opener first and once: ' + JSON.stringify(a));
+    ok(E.cqHelloIs(a[0]) && a.slice(1).every(x => !E.cqHelloIs(x)), 'the opener first and once: ' + JSON.stringify(a));
     ok(a.filter(x => x.indexOf('?') >= 0).length === 1, 'and one question in the four: ' + JSON.stringify(a));
     ok(await p.evaluate(() => { const r = thrOffer(CURP.id, Date.now(), {}); if (!r) return false; hubTry("let's pick up from where we left off"); const l = HUB.log[HUB.log.length - 1]; SRC_THR.awaiting = SRC_THR.pending = { pid: CURP.id, row: r.row, say: 'x' }; return !!l && /boss thing/.test(l.line); }), 'nothing is spent, and asking to pick up is answered with it');
     const yes = await p.evaluate(() => srcModelTopic({}, { act: 'brief' }, 'yes', null, srcModelWho(CURP, authSession())));
@@ -358,7 +359,6 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
   if (sel('6')) console.log('\n=== 6. fourteen turns of silence, noise, echo, greetings, complaints and stories ===');
   if (!sel('6')) {} else {
     const p = await open(browser, 1600, 1000); await fast(p);
-    const opener = await p.evaluate(() => SRC_OPEN);
     await talk(p);
     const greet = await p.evaluate(() => __said[0]);
     const SCRIPT = [
@@ -378,7 +378,7 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     ok(r.me.length === real, 'the ' + (SCRIPT.length - real) + ' that are silence, noise or its own voice are no turn, the other ' + real + ' are: ' + r.me.length);
     ok(asked.filter(a => ['silence', 'noise', 'echo'].includes(a.kind)).every(a => a.said.length === 0), 'and the ones that are no turn are not answered');
     ok(asked.filter(a => !['silence', 'noise', 'echo'].includes(a.kind)).every(a => a.said.length === 1), 'every turn that is one is answered once, aloud: ' + JSON.stringify(asked.map(a => a.said.length)));
-    ok(all.filter(x => x.indexOf(opener) >= 0).length <= 1, 'the opener was said at most once in the whole conversation: ' + all.filter(x => x.indexOf(opener) >= 0).length);
+    ok(all.filter(x => E.cqHelloIs(x)).length <= 1, 'the opener was said at most once in the whole conversation: ' + all.filter(x => E.cqHelloIs(x)).length);
     ok(all.every((x, i) => i === 0 || x !== all[i - 1]), 'no line twice running');
     ok(new Set(all).size === all.length, 'and no line twice at all in fourteen turns: ' + JSON.stringify(all.filter((x, i) => all.indexOf(x) !== i)));
     ok(!all.some(x => /I.m listening/.test(x)), 'and "I\'m listening" is not what it says to a turn with nothing in it: ' + JSON.stringify(all.filter(x => /listening/i.test(x))));

@@ -152,6 +152,7 @@ engine/srclucid.js
 engine/cqsubject.js
 engine/cqdrift.js
 engine/cqbeat.js
+engine/cqhello.js
 engine/cqbank.js
 engine/cqnote.js
 engine/cqflow.js
@@ -316,6 +317,7 @@ ui/firstrun.js
 ui/firsttests.js
 ui/firstturn.js
 ui/hubfirst.js
+ui/fivebuttons.js
 ui/hubday.js
 ui/avthen.js
 ui/valuefelt.js
