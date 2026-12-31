@@ -214,7 +214,9 @@ function loginCard(mail){
 /* the foot of the frame, the same on every door card */
 function loginFoot(){
  return '<p class="login-legal">'+legalLink('privacy')
-  +'<span class="login-sep" aria-hidden="true">·</span>'+legalLink('terms')+'</p>';}
+  +'<span class="login-sep" aria-hidden="true">·</span>'+legalLink('terms')
+  /* a person who cannot get in cannot reach Help inside */
+  +'<span class="login-sep" aria-hidden="true">·</span>'+legalLink('help')+'</p>';}
 function loginResetCard(mail){
  return loginShell('Reset your password',
   loginMark()
