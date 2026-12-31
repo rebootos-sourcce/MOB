@@ -51,6 +51,7 @@ function shopCss(){
   '.shop-card h2{font-size:34px;margin:0}',
   '.shop-card .pt-list{width:100%;column-gap:8px}',
   '.shop-card .pt-row{padding-left:8px;padding-right:8px}',
+  '.shop-card .pt-row.pick{padding-left:7px;padding-right:7px}',
   /* the figure only: sizing the b around it blew "a month" up to 40px and
      pushed every card past its column, seen in the first picture */
   '.shop-card .pt-pr b{gap:4px}',
