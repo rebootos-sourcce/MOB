@@ -163,6 +163,29 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
         ok(await p.evaluate(() => secretList(CURP).length === 3), 'they are kept over a reload');
         ok(await p.evaluate(() => goldDue(CURP, Date.now(), {}) === null || true) && !p.errs.length, 'no page error: ' + p.errs.join(' | ')); })(),
       (async () => {
+        /* "SHOW ME MY QUESTS", 31 December: it opens the panel beside SeaQ where they are, as secrets does */
+        const p = await open(1440, 900); await press(p); await own(p, false);
+        const ask = async (v, ms) => { await p.evaluate(v => hubTry(v), v); await p.waitForTimeout(ms || 1600); };
+        const tab = () => p.evaluate(() => tabLit(S.tab) === TAB.STORY ? 'story' : S.tab === TAB.INTAKE && AV.sub === 'quest' ? 'quest page' : 'other');
+        const nets = await p.evaluate(() => ({ n: cqNets(true).length, max: CQ_NET_MAX, has: cqNets().some(x => x.name === 'my-secrets') }));
+        ok(nets.n <= nets.max && nets.has, 'the list the talk model is given holds secrets and drops nothing: ' + nets.n + ' names, ' + nets.max + ' places');
+        const read = await p.evaluate(() => ['what secrets do i have', 'show me my quests', 'my quests', 'what are my quests', 'show me my side quests', 'open my quest page', 'open my quests'].map(v => (hubIntent(v, {}) || {}).intent));
+        ok(read.join() === 'secrets,quests,quests,quests,quests,questshow,questshow', 'the words reach their own ask: ' + read.join());
+        await p.evaluate(() => { setTab(TAB.FIELD); render(); });
+        const none = await p.evaluate(() => { const r = sxQuestsAsk('').say; return [r, srcLineOk(r, { kind: 'reading' })]; });
+        ok(none[0] === 'You don\u2019t have a quest yet. Want to see your quest page?' && none[1], 'none yet, one plain line the check allows: ' + none[0]);
+        await ask('show me my quests', 900); ok((await see(p)).panels === 0 && await tab() === 'other', 'no panel and no page change before the yes');
+        await ask('yes', 900); ok(await tab() === 'quest page', 'the yes opens the quest page: ' + await tab());
+        await p.evaluate(() => { rcptWrite(CURP, { id: 'release_first01', pid: CURP.id, t: new Date().toISOString(), origin: 'quick', addr: [W[0].i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); pSave(); setTab(TAB.FIELD); render(); });
+        await ask('show me my quests'); let s = await see(p);
+        ok(await tab() === 'story' && s.panels === 1 && /Slay the /.test(s.text.join('|')) && s.stroke === '#2FB584', 'from another page: the green panel beside SeaQ: ' + s.text.join('|'));
+        await ask('save', 900); await cleared(p);
+        await p.evaluate(() => { setTab(TAB.FIELD); render(); }); await ask('my quests'); s = await see(p);
+        ok(s.panels === 1 && /Slay the /.test(s.text.join('|')) && /^[A-Z][a-z]+ \d+$/.test(s.text[s.text.length - 1]), 'a saved one is shown with its day, and the one turned down is not: ' + s.text.join('|'));
+        ok(await p.evaluate(() => SX.ask.L.length === 1 && !(CURP.secrets || []).some(r => r.id === 'q:QU004')), 'one quest, so no arrows');
+        await ask('close', 300); await cleared(p);
+        ok(!p.errs.length, 'no page error: ' + p.errs.join(' | ')); await p.context().close(); })(),
+      (async () => {
         /* NOT NOW ON THE MAIN QUEST: a week's rest, and the saboteur's from the next visit */
         const p = await open(1440, 900); await press(p); await own(p, true, true); await up(p); await p.waitForTimeout(1500);
         const kind = () => p.getAttribute('.sxp .sxp-spot', 'data-tip-t');

@@ -576,6 +576,30 @@ const RENDER = async a => {
     await cx.close();
   }
 
+  /* HIS REPORT OF 31 DECEMBER, "the meditative journeys page loads weird",
+     and he lands on it. A reload with the page remembered showed Discover lit
+     with the liquid pouring across to Play, and black boxes where the pictures
+     go. Read at the moment the boot sheet hands the page over */
+  for (const [W, H] of [[1440, 900], [390, 844]]) {
+    const { cx, p, errs } = await open(W, H);
+    await p.evaluate(() => setTab(TAB.JOURNEY));
+    await p.addInitScript(() => {
+      new MutationObserver((m, o) => {
+        if (!document.body || !document.body.classList.contains('booted')) return;
+        o.disconnect();
+        const c = [...document.querySelectorAll('#jrny canvas[data-medart]')];
+        window.__at = { n: c.length, blank: c.filter(x => !x.getContext('2d').getImageData(0, 0, x.width, x.height).data.some(v => v)).length,
+          nav: NavPour.state(), tab: S.tab === TAB.JOURNEY };
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    });
+    await p.reload(); await p.waitForFunction(() => window.__at);
+    const at = await p.evaluate(() => window.__at);
+    ok(at.tab && at.n > 0 && at.blank === 0, W + ' a reload lands on journeys with every picture drawn ' + JSON.stringify(at));
+    ok(!at.nav.anim && (!at.nav.on || at.nav.sec === 'play'), W + ' and the header already on Play, nothing pouring ' + JSON.stringify(at.nav));
+    ok(errs.length === 0, 'no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
   await browser.close(); srv.close();
   console.log('\n===== ' + PASS + ' passed, ' + FAIL + ' failed =====');
   process.exit(FAIL ? 1 : 0);

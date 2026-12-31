@@ -9669,6 +9669,238 @@ var RELEASE_SAY={
  "Restless":"I\u2019m restless around {t}."
 };
 /* ============================================================
+   LETTING GO OF THE GRIP, the lines. 31 December. His words: "when someone
+   tries to release an addiction from the quick release or from the release, it
+   uses that chain as the escalation." Then: "if a person releases 100 patterns
+   ... it should use those words as the ladder, but fill in between with the
+   other kind of like escalation words."
+
+   Fifty a side, thought on the left (rL, tL) and what is done on the right (rR,
+   tR), release and truth paired line for line. The five words are the rungs, at
+   lines 10, 20, 30, 40 and 50: addicted, dependent, crave, need, want. close is
+   the impulse, said once the five are let go. Each line is what follows "that I
+   am", and {t} is the thing in the person's own word. No line is rewritten by
+   code. Each is one idea, held to two rows on the card at 1440 and four at 390:
+   the two fiftieth lines retold all five words and ran to ten rows on a phone,
+   cut at the top, so they say their own rung and stop (tests/grip.js).
+   ============================================================ */
+var GRIP_LINES={
+ rL:[
+  "wondering if I am a little addicted to {t}",
+  "hooked on {t} more than I let myself think",
+  "stuck in a loop with it, and telling myself I am fine",
+  "ashamed of how much room it takes in my mind",
+  "compelled, as if something else gives the orders",
+  "doubting my own word about it",
+  "alone with it, with nobody I can tell",
+  "trapped, with every way I turn leading back to {t}",
+  "owned by {t}, and I only follow",
+  "addicted for good, with no choice left in me",
+  "a little dependent on {t} to feel all right",
+  "leaning on it to quiet my own thoughts",
+  "relying on {t} to fall asleep and to face a morning",
+  "attached to it as my only company",
+  "afraid of who I am without it",
+  "clinging to {t} because the quiet feels like a hole",
+  "threatened by the thought of a day without it",
+  "distressed the moment it is out of reach",
+  "overwhelmed by any feeling I have to meet without it",
+  "dependent all the way through, with nothing in me that stands by itself",
+  "craving it a little when the day goes quiet",
+  "restless, with my mind drifting to {t}",
+  "preoccupied with it and calling that nothing",
+  "hungry for it most when I am tired or let down",
+  "itching for it, with little room to think about much else",
+  "anxious until I know when I can get to it next",
+  "frustrated at losing the same argument with it every time",
+  "angry at the pull, and angry at myself for listening",
+  "obsessed, until nothing else feels real",
+  "craving it so hard that I have no say in what comes next",
+  "in need of {t} to soften a hard day",
+  "reaching for it in my mind, only this once",
+  "counting on it before I can feel like myself",
+  "short of something, and sure it is the missing piece",
+  "tense until I know it is coming",
+  "irritated by anything that stands between me and it",
+  "driven toward it, or the night will be too long",
+  "guilty about it, and hard on myself afterward",
+  "not enough as I am, so something has to be added",
+  "made of need, someone who has to have it and cannot go without",
+  "wanting a little more of {t}, and worried about what that means",
+  "curious about it again whenever I am bored",
+  "drawn back to {t} when things get hard",
+  "tempted, and told by my own mind that tempted means I must",
+  "uneasy that it still crosses my mind at all",
+  "torn two ways about it, and tired of the fight",
+  "bothered that the pull is there, as if feeling it were a mistake",
+  "unsure whether a pull this strong means something in me is broken",
+  "distracted by every small pull, as if it could take me over",
+  "wanting it, as if the want already decided what I do"
+ ],
+ rR:[
+  "joking that I am addicted to {t} so nobody asks",
+  "spending more on it than I planned, hooked on one more time",
+  "running late again, stuck in the same loop with {t}",
+  "hiding it from the people at home, ashamed to be seen",
+  "lying about {t} because I feel compelled to protect it",
+  "breaking plans and promises, obsessed with getting back to it",
+  "losing money, time and trust, and feeling trapped by the cost",
+  "dodging people who ask, panicked that they will see",
+  "handing my money, my hours and my work to it, powerless to choose",
+  "becoming known at home and at work as the one addicted to {t}",
+  "getting a little dependent on {t} to finish a normal workday",
+  "leaning on it before I can answer anyone in the morning",
+  "relying on {t} to talk to people or to be in a room",
+  "keeping it close all day, attached to knowing it is there",
+  "clinging to my routine with {t} and skipping plans that break it",
+  "paying for it first, afraid of running out",
+  "guarding my time with it, threatened by anyone who asks for some",
+  "doing my work badly without it, distressed until it is back",
+  "letting people down, overwhelmed by any day that does not include it",
+  "arranging my week, my money and my friends around being dependent on it",
+  "checking the clock at work because I am craving it",
+  "pacing through the afternoon, restless for {t}",
+  "missing what is said to me, preoccupied with it",
+  "leaving early, hungry to get back to it",
+  "snapping at people, itching to be gone",
+  "going toward it without deciding to, anxious until I arrive",
+  "spending money I set aside, frustrated with waiting",
+  "cancelling on people, angry at anyone who slows me down",
+  "dropping work halfway, driven out the door by the pull",
+  "letting a craving choose where I go, what I spend and who I see",
+  "saying out loud that I need {t} after a long day",
+  "reaching for it before I start work or see people",
+  "counting on it to relax, and telling friends so",
+  "checking that I can get it before I go anywhere, tense until I know",
+  "borrowing, or moving money around, short of what it costs",
+  "going out late, or far, irritated at whatever is in the way",
+  "choosing it over a meal, sleep or a friend, and guilty by morning",
+  "asking others to cover for me, bothered that they notice",
+  "giving up things I love, pushed to put this one first",
+  "acting on need alone, like someone who has to have it whatever it costs",
+  "turning to {t} after work out of wanting, and saying yes before I think",
+  "checking on it, curious, whenever there is a free minute",
+  "drifting toward it in any empty hour, drawn without a plan",
+  "going along every time the chance comes up, tempted and saying nothing",
+  "pretending in front of people that it means nothing, uneasy all evening",
+  "putting off small jobs, distracted by where {t} is",
+  "filling every free evening with it, unsure what else an evening is for",
+  "treating every pull as an order I have to carry out",
+  "following each nudge toward it, with my day trailing behind",
+  "wanting it after work, and arranging my evening around it"
+ ],
+ tL:[
+  "allowed to wonder, and I am all right while I do",
+  "able to look at this plainly, a little at a time",
+  "honest with myself, and that is where choosing starts",
+  "a whole person, with room in my mind for more than this",
+  "the one who decides, even when the pull is loud",
+  "able to keep one small promise to myself today",
+  "able to tell one person the truth when I am ready",
+  "free to turn and take one step in a new direction",
+  "my own, and I say where I go",
+  "still here under the word, with a choice in me",
+  "able to feel all right in small ways that are already mine",
+  "able to let a loud thought pass without doing anything about it",
+  "able to rest, and able to meet a morning as I am",
+  "good company for myself, and I can let others near",
+  "a person I can get to know, with or without it",
+  "whole when it is quiet, and the quiet is not a hole",
+  "safe inside a day, whatever is in it or not in it",
+  "steady for the next minute, and then the one after",
+  "able to have a feeling and come out the other side",
+  "standing by myself right now, and I have been all along",
+  "able to notice a pull in a quiet hour and let the hour stay quiet",
+  "able to bring my mind back, one thought at a time",
+  "honest that a pull is here, and a pull is only a pull",
+  "allowed to be tired or let down, and to rest",
+  "able to put my mind on one small thing in front of me",
+  "all right in the not knowing, for now",
+  "finished arguing, because a pull rises and passes by itself",
+  "gentle with myself, and the pull is not my enemy",
+  "bigger than any one thought, and the room is still real",
+  "the one with the say, even in the loudest minute",
+  "able to let a hard day be hard and still be all right",
+  "honest about how many times I have said only this once",
+  "already myself, before anything is added",
+  "complete as I am, with no piece missing",
+  "able to loosen a little, right where I am",
+  "patient with what is in my way, and able to stay kind",
+  "able to meet a long night, and morning comes the way it always does",
+  "allowed to be kind to myself afterward",
+  "enough as I am, with nothing added",
+  "more than any one pull, and the part of me that chooses is still here",
+  "allowed to want",
+  "able to be bored and be fine",
+  "able to face a hard thing as I am",
+  "free to feel it and not act",
+  "still good when it crosses my mind",
+  "at rest, with no fight to win",
+  "allowed to feel a pull",
+  "whole, and a pull is not damage",
+  "steady when the pull comes",
+  "able to feel the pull and choose what I do next"
+ ],
+ tR:[
+  "able to say a true thing plainly to one person I trust",
+  "able to look at where my money goes and choose the next small spend",
+  "able to say I am late in one plain sentence",
+  "allowed to be seen at home as I am",
+  "free to tell the truth and let it stand",
+  "able to keep one plan this week and show up for it",
+  "able to earn trust back one kept hour at a time",
+  "safe to be asked, and I can answer in my own time",
+  "the one who holds my money, my hours and my work",
+  "known by what I do next, at home and at work",
+  "able to do a normal workday one task at a time",
+  "ready to greet a morning and a person before anything else",
+  "able to be in a room and say one honest thing",
+  "able to cope for the next ten minutes, and then the next",
+  "welcome where I go, as I am",
+  "the one who chooses what gets paid first",
+  "free to share my time, and there is enough of it",
+  "capable, and my work comes from me",
+  "a person others can count on, in small things first",
+  "free to arrange a week around the people and the work I care about",
+  "able to do the next ten minutes of work while a pull is here",
+  "able to be still for one minute of an afternoon",
+  "here for the person in front of me, and I can listen",
+  "free to stay for one more thing, and then decide",
+  "able to feel on edge and still speak gently",
+  "the one steering, and I can pause and look where I am going",
+  "steady with money, and it stays where I put it for now",
+  "able to keep one plan with one person",
+  "capable of finishing the piece of work in front of me",
+  "free to choose where I go, what I spend and who I see",
+  "able to end a long day in more than one way",
+  "able to begin as I am, and ready comes after",
+  "good company for a friend, as I am",
+  "free to go places, and I can handle what I find there",
+  "clear about my money, and able to leave it where it is",
+  "safe at home tonight, and tonight will pass",
+  "worth a meal, a night of sleep and a friend",
+  "able to do my own part, and to say so",
+  "allowed to keep the things I love",
+  "free to ask what a thing costs me before I pay",
+  "free to wait a minute",
+  "at ease in an empty minute",
+  "able to plan one hour",
+  "free to say yes or not now",
+  "honest about what matters to me",
+  "able to do one small job",
+  "the one who picks my evening",
+  "the one who decides what a pull gets",
+  "leading my day, pull or no pull",
+  "able to feel the pull and choose what I do next"
+ ],
+ close:[
+  "It was here before any of the five words.",
+  "A pull is not wrong. It points at something I want.",
+  "The five words were how tight I held it.",
+  "I can feel it and choose what I do next."
+ ]
+};
+/* ============================================================
    THE QUICK RELEASE CANON. 3 December. His lines, and what the
    rules may read off them.
 
@@ -51935,6 +52167,103 @@ function relwCount(card){
  var n=0; if(!card||!card.lines)return 0;
  RELW_CHANS.forEach(function(c){(card.lines[c]||[]).forEach(function(x){if(x)n++;});});
  return n;}
+/* ============================================================
+   LETTING GO OF THE GRIP, the engine half. 31 December. Both doors, the quick
+   release and the release, read a named addiction here and are handed one card
+   in the shape relwRead gives (engine/relwrite.js), so the player, the pairing
+   and the line check are the ones already there. No server is asked and the
+   person's words go nowhere. No browser. hostfree.py holds it.
+
+   THE EARS ARE THE PERSON'S OWN GRIP AND NOTHING ELSE. Every pattern opens on
+   "I" or on a request, so "my dad was addicted" never reaches it, and a no, a
+   past tense or a joke drops the whole sentence. "I need a nap" and "I want
+   coffee" are everyday words and are not on the list: need and want are rungs
+   of the ladder, never the thing that opens it.
+   ============================================================ */
+/* the Addiction address (engine/data/nodes.js) */
+var GRIP_NODE=17;
+var GRIP_RUNGS=[9,19,29,39,49];
+var GRIP_FLOOR=GRIP_RUNGS.length;
+var GRIP_NAME='Letting go of the grip';
+var GRIP_WORDS_MAX=4, GRIP_CHARS_MAX=28;
+var GRIP_ADV='(?:(?:really|so|totally|completely|just|pretty|very|kind of|a bit|a little|definitely|seriously|actually|honestly|still|also|now) )*';
+var GRIP_IAM='^(?:i think )?(?:i am|i\'m|im|i have been|i\'ve been|ive been) '+GRIP_ADV;
+var GRIP_SAY=[
+ new RegExp(GRIP_IAM+'(?:addicted to|hooked on|dependent on|craving) (.+)$'),
+ new RegExp('^i '+GRIP_ADV+'(?:crave|depend on|keep craving) (.+)$'),
+ new RegExp('^i '+GRIP_ADV+'(?:can\'t|cant|cannot) (?:seem to )?(?:stop|quit) (\\w+ing\\b.*)$'),
+ new RegExp('^i (?:have|have got|\'ve got|got) (?:a |an )?addiction (?:to|with) (.+)$'),
+ new RegExp('^i (?:have|have got|\'ve got|got) (?:a |an )?(.+?) addiction()$')];
+/* a request names the release itself, so it is already the person asking */
+var GRIP_ASK=new RegExp('^(?:(?:please|can you|could you|help me|i want to|i need to|i would like to|i\'d like to|let us|let\'s) )*'
+ +'(?:(?:do|run|start|give me) (?:me )?(?:a )?)?(?:quick )?(?:release|let go of|let go) (?:of )?(?:my |the |this )?'
+ +'(?:addiction(?: (?:to|with) (.+))?|craving for (.+)|dependen(?:ce|cy) on (.+)|(.+?) addiction)$');
+var GRIP_NOT=/\b(?:not|never|no longer|anymore|any more|used to|joking|kidding|isn't|aren't|don't|doesn't|wasn't)\b/;
+/* "I can't stop crying" is a body doing something, not a thing with a grip */
+var GRIP_NOTDO=/^(?:crying|laughing|shaking|coughing|sneezing|yawning|bleeding|smiling|sweating|itching|vomiting|throwing up|hiccuping|thinking|worrying|feeling|saying|wondering|loving|missing|hurting|dying|being)\b/;
+var GRIP_EVERYDAY=/^(?:this|that|the|these|those) (?:new )?(?:song|songs|show|series|podcast|album|game|book|movie|film|track|video|tune|beat|recipe)\b/;
+var GRIP_NONAME=/^(?:it|this|that|them|these|those|him|her|you|me|myself|stuff|things|something|anything|one|so much|so many)$/;
+/* THE THING, IN THE PERSON'S OWN WORD, cleaned the way a kept phrase is
+   (thrClean, engine/threads.js) and held short. It goes inside a line, so a
+   clause or a sentence is never put there: what does not fit is "it". */
+function gripThing(raw){
+ var p=String(raw==null?'':raw).toLowerCase().replace(/[\u2018\u2019]/g,"'")
+  .replace(/[.!?;:"\u201c\u201d]+/g,' ').replace(/\s+/g,' ').trim()
+  .replace(/(?: (?:lately|too|again|now|right now|so much|a lot|really|please|badly|these days|all the time|every (?:day|night)))+$/,'')
+  .replace(/^(?:a|an|some|the habit of) /,'');
+ if(!p||GRIP_NONAME.test(p)||/[^a-z0-9' -]|\d{3,}/.test(p)||p.length>GRIP_CHARS_MAX||p.split(' ').length>GRIP_WORDS_MAX)return 'it';
+ return p;}
+/* ONE SENTENCE, read. {thing, how}: how is 'ask' when the words ask for the
+   release and 'say' when they only say the grip, which is asked about first.
+   null is everything else. A sentence may go on ("and it costs me"), and the
+   thing stops where the next clause starts. */
+function gripRead(text){
+ var t=String(text==null?'':text).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\bcan not\b/g,'cannot')
+  .replace(/\s+/g,' ').trim().replace(/[.!?]+$/,'');
+ t=t.replace(/^(?:(?:um|uh|ok|okay|so|well|hey|hi|yeah|yes|honestly|look|cq|seaq|sea q|please)[, ]+)+/,'');
+ if(!t||/[.!?]\s/.test(t)||GRIP_NOT.test(t)||srcSafe(text))return null;
+ var head=t.split(/[,;]| so (?=i |it |that )| (?:and|but|because|since|when|though|although|whenever|while) /)[0].trim()
+  .replace(/ (?:please|now|today|for me)$/,'');
+ var m=GRIP_ASK.exec(head);
+ if(m)return {thing:gripThing(m[1]||m[2]||m[3]||m[4]),how:'ask'};
+ for(var i=0;i<GRIP_SAY.length;i++){
+  m=GRIP_SAY[i].exec(head); if(!m)continue;
+  var x=m[1].trim();
+  if(GRIP_EVERYDAY.test(x)||GRIP_NOTDO.test(x)||/ to /.test(' '+x+' '))return null;
+  return {thing:gripThing(x),how:'say'};}
+ return null;}
+/* a story is many sentences: the first one that is the person's own grip */
+function gripIn(text){
+ var s=String(text==null?'':text); if(!s.trim()||srcSafe(s))return null;
+ var L=s.split(/[.!?\n\u2026]+/);
+ for(var i=0;i<L.length;i++){var g=gripRead(L[i]); if(g)return g;}
+ return null;}
+/* what a release was asked about, "sugar addiction" or "addiction to sugar" */
+function gripHint(hint){
+ var h=String(hint||'').trim().replace(/^(?:my|the|this) /i,'');
+ return h?gripRead('release my '+h):null;}
+/* THE CARD, in relwRead's shape. thing is already cleaned or is cleaned here,
+   so no caller can put a sentence inside a line. */
+function gripCard(thing){
+ var w=gripThing(thing), put=function(l){return l.split('{t}').join(w);};
+ return {v:1,grip:true,thing:w,held:0,sections:{},close:GRIP_LINES.close.slice(),
+  lines:{Llimit:GRIP_LINES.rL.map(put),Rlimit:GRIP_LINES.rR.map(put),Ltruth:GRIP_LINES.tL.map(put),Rtruth:GRIP_LINES.tR.map(put)}};}
+/* WHICH OF THE FIFTY a pass says. relwRung spaces a dose evenly and misses the
+   rungs at most sizes (seven passes said lines 7, 14, 21), so a word could drop
+   out of the ladder. Here the five rungs are taken first and the rest of the
+   dose fills in between them, in order. The grip release never runs under five
+   (ui/release.js), so all five words are heard on each side. A shorter dose can
+   only be the Addiction address inside a longer release of other things: there
+   the left side takes the first rungs and the right side the last, so the two
+   sides together still carry as many words as the dose can. */
+function gripRung(p,dose,side){
+ var d=Math.max(1,Math.floor(+dose)||1), q=Math.max(0,Math.min(d-1,Math.floor(+p)||0));
+ if(d>=RELW_N)return Math.min(q,RELW_N-1);
+ if(d<GRIP_FLOOR)return GRIP_RUNGS[side==='R'?GRIP_FLOOR-d+q:q];
+ var rest=[], pick=GRIP_RUNGS.slice(), i, more=d-GRIP_FLOOR;
+ for(i=0;i<RELW_N;i++)if(GRIP_RUNGS.indexOf(i)<0)rest.push(i);
+ for(i=0;i<more;i++)pick.push(rest[Math.floor((i+0.5)*rest.length/more)]);
+ return pick.sort(function(a,b){return a-b;})[q];}
 
 /* ============================================================
    The engine is DOM free. In a browser these are globals on the
@@ -52505,6 +52834,7 @@ if(typeof module!=='undefined'&&module.exports){
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
                   CQ_SUFF:CQ_SUFF, cqSuff:cqSuff, cqFigure:cqFigure, cqText:cqText,
+  /* the grip */ gripRead:gripRead, gripIn:gripIn, gripHint:gripHint, gripThing:gripThing, gripCard:gripCard, gripRung:gripRung, GRIP_LINES:GRIP_LINES, GRIP_NODE:GRIP_NODE,
   /* written release */ relwBody:relwBody, relwRung:relwRung, relwDose:relwDose, relwTail:relwTail, relwRead:relwRead, relwCount:relwCount, RELW_N:RELW_N, RELW_MAX_STORY:RELW_MAX_STORY,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
  };
@@ -58838,14 +59168,16 @@ function cqJob(name){
 /* what the model may name, as {name, intent, arg, offer}. A job with no offer
    is left out, so one that forgot its question can never be reached. */
 var CQ_NET_MAX=48;   /* the server keeps this many (TALK_ABILITIES_MAX, reboot-os talk.js) */
-function cqNets(){
+/* all asks for the list before the cut, which only the gate reads: a name past
+   the cap is dropped without a word */
+function cqNets(all){
  var out=[];
  for(var id in CQ_PLUGS)CQ_PLUGS[id].asks.forEach(function(a){
   if(!a.net||a.name==='del')return;
   (typeof a.net==='function'?a.net():[{name:a.net}]).forEach(function(x){
    var o={name:x.name,intent:a.name,arg:x.arg||'',offer:x.offer||a.offer||''};
    if((a.kind!=='job'||o.offer)&&/^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$/.test(o.name))out.push(o);});});
- return out.slice(0,CQ_NET_MAX);}
+ return all?out:out.slice(0,CQ_NET_MAX);}
 /* RUN WHAT MATCHED: a read answers, a job names the thing and asks. It never
    reaches run: only the yes to that question does (hubAnswer, ui/hub.js). */
 function cqRun(it){
@@ -60538,7 +60870,10 @@ function hubAskAff(t){
  if(HUB_AFF_NOT.test(th))return false;
  return {arg:th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim()};}
 cqPlug({id:'delete',asks:[{name:'del',kind:'job',words:function(t,raw){var d=hubDel(t,raw); return d&&{arg:d.arg};}}]});
-cqPlug({id:'release',asks:[{name:'audio',kind:'job',net:'audiobook',offer:'Want an audiobook release?',words:hubAskAudio},
+cqPlug({id:'release',asks:[
+ /* a named grip is read first, off the words as said (engine/grip.js): "I want to" is filler to hubNorm */
+ {name:'grip',kind:'read',words:function(t,raw,ctx){var g=!ctx.running&&gripRead(raw); return g?{arg:g.thing,how:g.how}:null;}},
+ {name:'audio',kind:'job',net:'audiobook',offer:'Want an audiobook release?',words:hubAskAudio},
  {name:'qr',kind:'job',net:'quick-release',offer:'Want a quick release?',words:hubAskQr}]});
 cqPlug({id:'avatar',asks:[
  {name:'challenges',kind:'read',net:'avatar-challenges',also:true,words:[HUB_CHALS]},
@@ -60602,6 +60937,14 @@ var HUB_QUEST=[/^(?:what is|which is|tell me|tell me about|show me|read me|how i
  /^(?:do i have|am i on)\s+a\s+quest(?:\s+(?:today|now|on|right now))*$/];
 var HUB_QUESTWHY=/^(?:why (?:this|that|my|do i have this|am i on this|did you (?:pick|give me|choose) (?:this|that))\s+quest|why is (?:this|that) my quest|what is my quest for)$/;
 var HUB_QUESTSHOW=/^(?:(?:open|show me|take me to|go to)\s+(?:my\s+)?(?:quests|quest page|quest screen)|(?:give me|offer me|start|show me|find me|choose|pick|i want)\s+a\s+(?:new\s+)?quest)$/;
+/* THEIR QUESTS, ALL OF THEM, 31 December, the owner: "show me my quests" left
+   Story for the Avatar page while "show me my secrets" opened the panel beside
+   SeaQ. A command that names a panel opens that panel where the person is
+   (ui/secret.js). "Open", "go to" and "take me to" still mean the page, so
+   this is asked before HUB_QUESTSHOW and takes the show, the read and the bare
+   words only. arg is 'side' when they asked for those alone. */
+var HUB_QUESTS=[/^(?:(?:show(?: me)?(?: up)?|bring up|pull up|read(?: me)?|tell me|what are|what're) )?(?:(?:all )?(?:of )?)my (?:(side|main) )?quests(?: (?:please|now))?$/,
+ /^what (?:(side|main) )?quests (?:do i have|have i got|am i on)(?: (?:please|now))?$/];
 var HUB_QUESTACT=/^(pause|resume|restart|continue|unpause|stop|end|quit|cancel|drop)\s+(?:my|the|this)\s+quest(?:\s+(?:for now|now|today|again))?$/;
 var HUB_QUESTLV=/^(?:change|set|move|switch|put|turn|make|take)\s+(?:my|the)\s+(?:quest(?:'s)?\s+)?(level|quest)(?:\s+(?:up|down))?(?:\s+to)?(\s+level)?(?:\s+(1|2|3|one|two|three))?$/;
 var HUB_QUESTADD=/^(?:add|put)\s+(.{2,120}?)\s+(?:to|in|into)\s+(?:my|the|this)\s+quest$/;
@@ -60611,6 +60954,7 @@ var HUB_WORKON=[/^(?:what|where) (?:should|do|can|shall) (?:i|we) (?:work on|sta
  /^what (?:do|would) you (?:think|say|suggest|recommend) (?:i|we) (?:should )?(?:work on|start with|focus on)(?: (?:first|next|now|today))*$/,
  /^what (?:is|should be) (?:my |the )?next (?:thing )?(?:to work on|for me)$/];
 cqPlug({id:'quest',asks:[{name:'workon',kind:'read',net:'what-to-work-on',words:HUB_WORKON},{name:'quest',kind:'read',net:'my-quest',words:HUB_QUEST},{name:'questwhy',kind:'read',net:'why-this-quest',words:[HUB_QUESTWHY]},
+ {name:'quests',kind:'read',words:function(t){var m=hubFirst(HUB_QUESTS,t); return m&&{arg:m[1]||''};}},
  {name:'questshow',kind:'read',net:'choose-a-quest',offer:'Want to see your quest page?',words:[HUB_QUESTSHOW]},
  {name:'questpause',kind:'job',net:'pause-quest',offer:'Want to pause your quest?',words:hubQuestAct(['pause'])},
  {name:'questresume',kind:'job',net:'resume-quest',offer:'Want to start your quest again?',words:hubQuestAct(['resume','restart','continue','unpause'])},

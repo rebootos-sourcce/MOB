@@ -241,7 +241,12 @@ var NavPour=(function(){
   if(!cur){settle(B);return;}
   var A=cur;
   if(B.sec===A.sec&&B.tab===A.tab){killGhost();bar.style.opacity='';return;}
-  if(RM.matches||!B.sec||!A.sec){settle(B);return;}
+  /* NOTHING POURS WHILE THE PAGE IS STILL ARRIVING, 31 December, his report
+     that Meditative journeys "loads weird". The header settles on Discover
+     before the opening surface is read, so a person left on any other page
+     watched Discover light, the liquid stretch across Play and both rows fade
+     as the boot sheet lifted. Before body.booted the change just lands */
+  if(RM.matches||!B.sec||!A.sec||!document.body.classList.contains('booted')){settle(B);return;}
   if(B.sec===A.sec){
    if(!B.has||!A.has){settle(B);return;}
    anim={kind:'tab',t0:null,A:A,B:B,end:440,lit:false};
