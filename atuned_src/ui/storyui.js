@@ -5121,7 +5121,18 @@ function srcCqLast(){
  for(var i=SRC_CHAT.length-1,me=false;i>=0;i--){var r=SRC_CHAT[i]; if(r.w==='me')me=true; else if(me&&r.q&&!r.mp)return r.q;}
  return '';}
 function srcTurnRead(){var u=srcLatestUserTurn(); return lucRead(u?u.t:'',srcCqLast());}
-function srcStopAsked(){return SRC_CHAT.some(function(r){return r.w==='me'&&SRC_STOP_ASK.test(String(r.t||'').replace(/[\u2018\u2019]/g,"'"));})&&srcNoAsk(null);}
+/* STOPPED UNTIL THEY ASK FOR SOMETHING, 31 December. It read as over on the next turn with anything in it. */
+function srcStopAsked(){
+ for(var i=SRC_CHAT.length-1;i>=0;i--){var r=SRC_CHAT[i]; if(r.w!=='me')continue;
+  var t=String(r.t||'').replace(/[\u2018\u2019]/g,"'");
+  if(SRC_STOP_ASK.test(t))return true;
+  if(SRC_WANT_ASK.test(t)||srcAskedTurn(t))return false;}
+ return false;}
+/* a short turn that is only that request: the page answers it itself */
+function srcStopRequest(v){
+ var t=String(v||'').replace(/[\u2018\u2019]/g,"'"), it=srcIntent(t);
+ return SRC_STOP_ASK.test(t)&&!!it&&it.intent==='move_on';}
+var SRC_NOASK_LINE='Okay. No more questions.';
 function srcFriendNeutral(ticket,ctx){
  var u=srcLatestUserTurn();
  if(lucAimed(ctx.last,ctx.prev)){var own=srcSorry(ctx); if(own)return own;}
@@ -5365,6 +5376,7 @@ function srcDoubtNow(){
  var u=srcLatestUserTurn(); if(u&&u.ask)return {key:'doubt|'+u.a, q:u.ask, w:'src'};
  /* "Shut up." is done and not discussed: his voice has already cut the line */
  if(u&&lucHush(u.t))return {key:'hush|'+u.a, q:'Okay.', w:'src'};
+ if(u&&srcStopRequest(u.t))return {key:'noask|'+u.a, q:SRC_NOASK_LINE, w:'src'};
  /* "Let's choose a new thread" and nothing after it: the reply model was sent
     it and asked about the old one, so the page asks, at once. With a subject in
     it, or a sentence behind it, the reply is written like any other. */
@@ -5601,6 +5613,7 @@ function srcStockCut(line){
 var SRC_STOP_ASK=/\b(stop (asking|with the questions|the questions)|(don'?t|do not|quit|no need to) ask(ing)? (me|questions|any|anything)|no more questions|too many questions)\b/i;
 var SRC_WANT_ASK=/\b(ask me\b|ask (some |more |better |deeper )?questions|ask better|keep asking|ask away|questions that go deep)/i;
 function srcNoAsk(cur){
+ if(srcStopAsked())return true;
  for(var j=SRC_CHAT.length-1;j>=0;j--){var m=SRC_CHAT[j];
   if(m.w!=='me')continue;
   if(lucHush(m.t)){if(m===srcLatestUserTurn())return true; continue;}
@@ -5869,6 +5882,8 @@ function srcModelLand(ticket,mt,r){
   if(kept&&srcDoneClaim(kept)&&!ticket.did)kept=SRC_NOT_DONE;
   if(kept&&typeof memLand==='function')kept=memLand(kept,row);
   var gc=srcGuideCtx(ticket.user,fctx.prev,ticket.guide), gh=null;
+  /* asked for no questions: one the model puts anyway is taken off */
+  if(kept&&!stSafe()&&srcStopAsked()){var mute=cqBeatCut(kept,ticket.user.t); gone(kept,mute,'they asked for no questions'); kept=mute;}
   /* a reply wrong as a whole, an encyclopedia or a chore done for them, gives way whole (engine/cqdrift.js) */
   if(kept&&!stSafe()){var one2=cqOneQ(kept); gone(kept,one2,'cqDrift, a second question'); kept=one2;}
   var whole=kept&&!stSafe()?cqDriftWhole(kept,ticket.user.t):'';
@@ -6960,6 +6975,9 @@ function srcLastSeat(){
  return null;}
 function srcIntentLand(v){
  var it=srcIntent(v); if(!it)return null;
+ /* "STOP ASKING" IS NOT "MOVE ON", 31 December: it set SRC_PASSED, so the model was off for the rest of the talk and
+    they heard "I hear you." to whatever they told next. It stays on and is told not to ask (srcAskOff). */
+ if(it.intent==='move_on'&&srcStopRequest(v))return it;
  if(it.intent==='move_on'){
   if(!SRC_PASSED&&SRC_LOG.length)SRC_LOG[SRC_LOG.length-1].moved=true;
   SRC_PASSED=true;}
@@ -10373,7 +10391,7 @@ var SRC_VOICE_FIXED=null;
 function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();}
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
-  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER].concat(SRC_LOST,SRC_STAND.sore,SRC_STAND.plain,SRC_BACKCH),
+  var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER,SRC_NOASK_LINE].concat(SRC_LOST,SRC_STAND.sore,SRC_STAND.plain,SRC_BACKCH),
    typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
