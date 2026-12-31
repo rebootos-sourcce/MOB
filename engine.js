@@ -43531,7 +43531,11 @@ var SRC_LINE_PUSH=['are you sure','think again','i still think','dont you think'
  'surely you','what if you just'];
 var SRC_LINE_NOWORD=['no','nope','nah','not now','not really','no thanks','no thank you','stop','leave it',
  'drop it','skip it','skip','pass','not me','that is not me','thats not me','that is not it','thats not it',
- 'i dont know','not sure','i would rather not','id rather not','i dont want to'];
+ 'i would rather not','id rather not','i dont want to'];
+/* "I DON'T KNOW" IS NOT A NO, 31 December. It sat in the list above, so the smaller question a stuck person needs was
+   held and "Take your time." stood in for it. The first one gets a question; a second one in a row is left alone. */
+var SRC_UNSURE=/^(?:(?:um+|uh+|oh|well|honestly) )*(?:(?:i )?(?:really |just |honestly )?(?:dont know|do not know|dunno)|(?:im )?(?:really )?not (?:really )?sure)(?: really| honestly)?$/;
+function srcUnsure(t){return SRC_UNSURE.test(normMap(String(t||'')).s.trim());}
 var SRC_LINE_NOINTENT=['reject','move_on','decline_question','decline_advice','listen_pause'];
 /* 17, NO PATTERN THE PERSON DID NOT NAME. Point 6 reads qcCanon, which the
    18 November spec measured narrow: it misses the six hyper complex family
@@ -43730,13 +43734,17 @@ var SRC_LINE_RULE={11:'no feeling, memory or body of its own', 12:'no label on t
 function srcLineDeclined(ctx){
  if(!ctx)return false;
  if(ctx.passed||ctx.no)return true;
+ if(srcUnsure(ctx.last)){
+  if(srcUnsure(ctx.before))return true;
+  var Lu=ctx.ledger, cu=Lu&&Lu.claims&&ctx.target?Lu.claims[ctx.target]:null;
+  return !!(cu&&(cu.state==='rejected'||(cu.verdict&&cu.verdict.v==='no')));}
  /* ONLY A REAL REFUSAL COUNTS ON THE FRIEND DOOR, 22 December: "No, he left"
     is the answer to "did he come back?" and the question after it was held
     as pressing. A no word counts alone or with a short refusal tail (thanks,
     please, now, today, about it), and a longer sentence that happens to open
     with it is an answer. */
  if(ctx.kind==='friend'){var ln=normMap(String(ctx.last||'')).s.trim();
-  if(ln&&!/^(?:no|nope|nah|not now|not really|no thanks|no thank you|stop|leave it|drop it|skip it|skip|pass|not me|that is not me|thats not me|that is not it|thats not it|i dont know|not sure|i would rather not|id rather not|i dont want to(?: talk about it| say| go there)?|no (?:i do not|i dont) want to(?: talk about it| say| go there)?)(?: (?:thanks|thank you|please|right now|now|today|about it|to talk about it))?$/.test(ln)){
+  if(ln&&!/^(?:no|nope|nah|not now|not really|no thanks|no thank you|stop|leave it|drop it|skip it|skip|pass|not me|that is not me|thats not me|that is not it|thats not it|i would rather not|id rather not|i dont want to(?: talk about it| say| go there)?|no (?:i do not|i dont) want to(?: talk about it| say| go there)?)(?: (?:thanks|thank you|please|right now|now|today|about it|to talk about it))?$/.test(ln)){
    var ic=srcIntent(String(ctx.last||'')); if(!(ic&&SRC_LINE_NOINTENT.indexOf(ic.intent)>=0)){
     var Lc=ctx.ledger, cc=Lc&&Lc.claims&&ctx.target?Lc.claims[ctx.target]:null;
     return !!(cc&&(cc.state==='rejected'||(cc.verdict&&cc.verdict.v==='no')));}}}
@@ -57947,7 +57955,11 @@ function questAppears(p,done){
    could never light and the quest sat behind a button on the Avatar page.
    After a release run to its end it is offered. Any main run on the record,
    a no included, means they have been asked. */
+/* NOT IN MINUTE SIX, 31 December. It waited after any finished release, which put 21 days in front of a new
+   person before they had been round the loop once. So not until the first turn is closed (firstClosed,
+   engine/firstturn.js). A record with any main quest on it never comes here. */
 function questFirst(p){
+ if(typeof firstClosed==='function'&&!firstClosed(p))return [];
  var d=questList('main')[0], r=rcptOf(p.id,false).filter(function(c){return !c.halted;})
   .sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);})[0];
  return d&&r?[{def:d, after:{on:'release', id:r.id}}]:[];}
@@ -59810,6 +59822,30 @@ function cqArc(line,o){
  var w=/\b(?:authentic (?:nature|self)|unconditioned)\b/.exec(x); if(w&&said.indexOf(w[0])<0)return 'her own goal words';
  return '';}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqBeat:cqBeat,cqBeatLine:cqBeatLine,cqBeatCut:cqBeatCut,cqBeatQuiet:cqBeatQuiet,cqLeading:cqLeading,cqArc:cqArc,cqLanded:cqLanded,cqAgreed:cqAgreed,CQ_BEAT_MS:CQ_BEAT_MS,CQ_AGAIN:CQ_AGAIN,CQ_YES:CQ_YES});
+/* THE HELLO GOES BY THEIR CLOCK, 31 December, the owner: "have multiple greetings by time of day as well." It was
+   "Hey, {name}. What's going on?" every time. Pure: the page hands in the hour, the line said last visit and a
+   number to pick with, so nothing here reads a clock or a store. The line is kept and compared with {name} still in
+   it, so no name is ever written down. */
+var CQ_HELLO={
+ morning:['Morning, {name}. What\u2019s going on?','Morning, {name}. What did you wake up thinking about?','Hey, {name}. What\u2019s the first thing that happened today?'],
+ afternoon:['Hey, {name}. What\u2019s going on?','Afternoon, {name}. How\u2019s today gone so far?','Hey, {name}. What\u2019s happened since this morning?'],
+ evening:['Evening, {name}. How did today go?','Hey, {name}. What stuck with you from today?','Evening, {name}. What\u2019s one thing that happened today?'],
+ late:['Late one, {name}. What\u2019s going on?','Hey, {name}. What are you still thinking about?','Hey, {name}. What\u2019s got you up?']};
+/* 5 to 11, 12 to 16, 17 to 21, and 22 round to 4 */
+function cqHelloPart(hour){return hour>=5&&hour<=11?'morning':hour>=12&&hour<=16?'afternoon':hour>=17&&hour<=21?'evening':'late';}
+/* a line for the hour that is not the one heard last visit; anything unreadable for last just picks one */
+function cqHelloPick(hour,last,seed){
+ var L=CQ_HELLO[cqHelloPart(hour)], i=Math.floor(Math.abs(seed||0))%L.length;
+ return L[i]===last?L[(i+1)%L.length]:L[i];}
+/* with no name known the comma goes with it */
+function cqHelloSay(line,name){return name?line.replace('{name}',function(){return name;}):line.replace(', {name}','');}
+/* is this one of them, named or not: how the page knows the line it drew is the opener */
+function cqHelloIs(text){
+ var t=String(text==null?'':text);
+ return Object.keys(CQ_HELLO).some(function(k){return CQ_HELLO[k].some(function(l){
+  var p=l.split(', {name}');
+  return t===p.join('')||t.indexOf(p[0]+', ')===0&&t.slice(-p[1].length)===p[1]&&t.length>l.length-'{name}'.length;});});}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{CQ_HELLO:CQ_HELLO,cqHelloPart:cqHelloPart,cqHelloPick:cqHelloPick,cqHelloSay:cqHelloSay,cqHelloIs:cqHelloIs});
 /* ============================================================
    ONE YES PUTS THE PAIR IN THE BANK, 27 December (training rule 28): the let-go line she offered and its opposite,
    as one protocol on the person's own practice record. No second store. A no saves nothing and she does not ask
