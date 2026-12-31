@@ -130,4 +130,15 @@ function fullNext(rungs,at){
  if(!L.length)return {at:rungs.length, say:FULL_BLANK, more:false};
  var told=L.some(function(x){return x.k==='fetter'||x.k==='nerve'||x.k==='mask'||x.k==='saboteur';});
  return {at:rungs.length, say:FULL_NONE+(told?' Tell me another story and I can look again.':' Tell me one story and I can follow this down.'), more:false};}
+/* ASKED OF SEAQ, on the device (ui/hub.js answers). Whole, so "she asked what
+   do you see in me" stays the story. Going down is read only straight after a
+   line of this read (ctx.reading), and a yes or a no to its question only
+   then: any other time those are ordinary words. Nothing here starts a
+   release or offers one. */
+var HUB_README=[/^(?:so )?what (?:do|can) you (?:see|notice) (?:in|about) me(?: (?:so far|now|right now|today))?$/,
+ /^(?:tell|show|give) me (?:one|a) true thing(?: about (?:me|myself))?(?: (?:please|now|today))?$/];
+var HUB_READNEXT=/^(?:show me more|go on|more|more please|tell me more|keep going)$/;
+cqPlug({id:'cq',asks:[{name:'readme',kind:'read',words:HUB_README},
+ {name:'readnext',kind:'read',words:function(t,raw,ctx){return ctx.reading&&HUB_READNEXT.test(t)?{arg:''}:null;}},
+ {name:'readfit',kind:'read',words:function(t,raw,ctx){return !ctx.reading?null:HUB_FITS.test(t)?{arg:'yes'}:HUB_NOFIT.test(t)?{arg:'no'}:null;}}]});
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{fullRead:fullRead,fullNext:fullNext,FULL_RUNGS:FULL_RUNGS,FULL_BLANK:FULL_BLANK});
