@@ -1,6 +1,13 @@
 # What's running
 
-## 31 December, 10:35 UTC. The newest note, and it wins over every one below
+## 31 December, 17:20 UTC. The newest note, and it wins over every one below
+
+- **Live and seen on the live build today:** SeaQ's own reply is never swapped for a set line. Hellos go by the time of day. The five buttons say what they do the first time, then ask.
+- **Meant for tonight, only if every test passes:** the galaxy in SeaQ's circle, the addiction release, and the meditative journeys page the owner saw load wrong.
+- **Being looked at:** how quests and the two side panels join the story reader, the ritual and SeaQ.
+- **For the beta, unless the owner says tonight:** quick release presets with a library. A story told twice counts once.
+
+## 31 December, 10:35 UTC. Older than the note above, which wins
 
 - **Live and seen today:** SeaQ says what she does, how she works and what each part is for. Three price cards, with one paid plan at $19. A Store in the user menu, off until asked for. 52 new quiz questions in SeaQ's voice, the quiz numbers in one row, and Summary first after the quiz.
 - **After today:** nothing new until the alpha opens on 4 January. Fixes only.

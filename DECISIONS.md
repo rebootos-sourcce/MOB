@@ -10,6 +10,44 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## SeaQ's circle has depth, and it looks at what is yours (31 December)
+
+His words, typed: "is there a way to get more depth and more atmosphere in there so that it feels more like a galaxy that you're looking into? Or a universe? Very subtle. Very subtle." Then: "just give it some life of its own. It's really cool as it is. I just want to make sure that ... when you look at it that there's something there, that there's an intelligence there that's, mm, it's me. But there's a lot there."
+
+- Then: "I want to see way more depth. Like three times more depth. And if you get a little parallax in there, that'd be nice. Very subtle parallax. And with the Galaxy, I think we can push it a little bit more." Then: "It's okay. It needs to be fuller and have a little bit of style and shape to it. Whisper on the edges." He was shown three shapes and typed: "Let's go C1, then drop the opacity, 30% at the edges, kind of 30-40% at the edges. That golden core, let's hang on to a little bit of that ... So this layer should be behind all the stars."
+- Built: a tilted two arm galaxy (C1) with a warm core, dark lanes and three depths of far stars. The outer arms are 35 percent lower than in the picture he picked.
+- Order from the back: black, the person's own cloud, the galaxy, the far stars, then every ring, point, law mark, the gold arc and the flower. Nothing of it draws over them, and the room's colour still follows the reading.
+- This OVERRIDES the 22 December 30 percent cut and the 25 December haze limit for these depth layers only. The cloud itself is unchanged.
+- It leans toward a pointer or finger that rests, or the first word spoken or typed. Left alone, every 12 to 25 seconds it turns a little toward one of the reading's heaviest points or one the last story touched. No light and no label.
+- The layers shift about 1, 2.5 and 5 pixels. Thinking draws it in and quiets it. Speaking opens it. Reduced motion holds one still frame.
+- Only the SeaQ circle on the Story and Journal page. The quiz page, the intro film, the quick press and the little circles are as they were.
+
+## The five buttons ask before they start (31 December)
+
+His words, dictated: "a first time press, we want those buttons to be set up ... a standard setup for all users, like a consistent setup ... It asks me if I want to do it now".
+
+- Not set up, a press of Avatar, Quick release, Ritual, Thread or Audio says one short line, asks, and waits. Yes and Not now can be tapped or said. `ui/fivebuttons.js`, `tests/fivebuttons.js`.
+- The long welcomes are kept whole and are said when a person asks "what is this". A thing asked in words, not pressed, goes where it did before.
+- A ring is dashed until that system is set up and full after. The name question is parked by a press and asked at the next stop.
+- The 21 day main quest is not offered until the first loop is closed. This changes the 26 December offer after any finished release.
+- **The team's pick, open to him:** where the welcome has just asked "Want to set up your avatar", a press of Avatar is that yes and is not asked twice.
+
+## Addiction climbs in words, and a release lets go of every word on the way back down. Ruled 31 December.
+
+His words, typed: "this is important for the release protocol ... we don't start immediately addicted. There's an escalation of words that we experience until we are addicted. And each one of these words also has to be identified and released. So you're not just letting go of believing you're addicted ... You're also letting go of believing that you're dependent on it. That you're craving it, that you want it, that you need it ... That you have to have it." And: "it's not to judge the person."
+
+**The climb and the way back.** A person climbs from desire to addicted. The release reverses it, his correction the same day, and he called it the whole chain: addicted, dependent, crave, need, want, desire. It ends on desire, where it began. "Have to have it" is one of the ways the need lines are said (the team's pick).
+
+- The release starts at addicted and walks back to desire. Every word is let go down all six channels, and every word has its own truth paired with it. Inside each word the lines still start gently and deepen, the five bands of `C3_BAND`.
+- His words, typed: "The desire is the impulse." Then: "Desire is not the word; it's the impulse itself. And the cascade is the strength of how you relate to those, it's probably like trauma induced." So there are five words and one impulse. Addicted, dependent, crave, need and want are how tight the grip on the impulse is, strongest first. Desire is not said as a sixth word to let go of: it is the pull underneath, and it is not wrong. What made the grip tight is likely an old hurt, which he says as probably, so the app asks and never states it.
+- Order: the five words, then the hurt that tightened the grip (the fetter), and the impulse is left as it is, met and not removed (team's pick).
+- His words, typed: "when someone tries to release an addiction from the quick release or from the release, it uses that chain as the escalation." And: "if a person releases 100 patterns ... it should use those words as the ladder, but fill in between with the other kind of like escalation words." The five words are the rungs. The lines between two rungs climb through other words, and a short release keeps all five rungs and fills in less.
+- It is the same for anything a person says they cannot stop: a drink, a bet, a screen, food, work, a person, approval.
+- The thing is named in the person's own word and nothing is assumed. SeaQ never calls a person addicted. A word is used only if they said it or said yes to it.
+- Under the climb is what it gets them away from. SeaQ asks that as a what and never a why: "What does it get you away from?" Their answer leads to the fetter, and the fetter is released last.
+- A release lets go of the belief. It never tells a person to stop a drink or a drug, never says they are cured, and never counts days clean.
+- For the alpha, his call: "We're doing alpha shit now."
+
 ## After the quiz, Summary first, then Story (31 December)
 
 His words, typed: "Okay, let's have them log into the summary page ... encourage them over to the story page to begin their journey." This OVERRIDES the 22 December landing for one person only: somebody who answered the questions.
@@ -6192,6 +6230,7 @@ His words: "We call these questions threads. Find something interesting that sou
 - **Letting go:** if the thread goes nowhere (a short or empty answer, "I don't know", a change of subject) or the person does not want it (a pass, a no, a skip, "move on"), CQ drops it at once. It is not asked again that session and nothing is offered on it. The person then leads, and CQ goes back to listening.
 - **Unchanged:** the safety line, `srcVetLine`, the claims contract, no diagnosis, no feeling claimed. Inferno and sin words are never said aloud. The earlier 19 December entry still holds for the bank itself.
 - **Team's pick, open to his correction:** a thread is pulled at most once every few turns, never two at once, never during a vent, a safety turn or listen only.
+- **31 December, narrows "Letting go" for the spoken and written talk.** His words that day: "make sure that CQ is an exceptional conversationalist and listener and is teasing out the stories". The team's pick: one "I don't know" or "not sure" gets one smaller, easier question. A second one in a row, or a real no, stop, skip or "rather not", gets no question.
 
 **Added, 19 December, same ruling on threads. His words:** "That's right. We don't hammer a person with threads. It's a very natural conversation. If it starts to veer, then we look for another thread."
 
@@ -6782,3 +6821,25 @@ dial are now heard as zero and ten, in the quiz and in Refine CQ. And "it's just
 repeating. That's a bad thing.": "Just the number is fine" stands as text and is
 never spoken over a person who is thinking out loud. "It doesn't always take the
 numbers": a sentence that ends on one clear number counts as the answer.
+
+## The hello goes by the time of day (31 December)
+
+His words: "have multiple greetings by time of day as well." Replaces the single opener "Hey, {name}. What's going on?" of 19 December. Three lines each for morning (5 to 11), afternoon (12 to 16), evening (17 to 21) and late (22 to 4), by the person's own clock. One line a visit, never the same one two visits running. The first arrival welcome, the name question and a thread offer still come first. The lines are in `engine/cqhello.js`.
+
+## The quick release gets ten presets, with a library behind them. Ruled 31 December.
+
+His words: "The quick release page has top 10 presets on that page. And we'll have a preset library. And the preset library is all of my limiting beliefs, the prior conditions that are just organized."
+
+- **Ten presets on the quick release page.** Press one and it goes in as the thing to let go of. The person can change the words before they start.
+- **A library behind them,** built only from his own lists of limiting beliefs, organized so a person can find theirs. Nothing in it is written by the team and passed off as his.
+- **Backlog, first in the beta.** It pulls nobody off the alpha work unless he calls it one the alpha cannot open without.
+- **The team's pick, open to his correction:** the library is organized by what the belief is about (worth, safety, control, love, work, being alone), in words a person would look for, with the place in the body behind each one. A preset uses the same release and the same count as one a person types.
+- **What it fills in and what it launches, and it has to be smooth.** His words: "Yeah, and what it fills in and what it launches. And it needs to be smooth." The path, the team's pick: press a preset and its words glide into the box, with the count already set to the last one used. Start lights up. One more press and the release begins, with no second page and no loading. A preset picked in the library closes the library and lands in the same place. The person can change the words or the count before Start.
+- **The right release behind each one.** A belief goes to the normal release. A thing a person can't stop goes to the release that climbs down through the five words. The person never has to know which.
+- **Every preset is a button with a short plain name.** His example: "click a button like Fear of the Dark". The button carries the name, and the box gets the full belief behind it: "Fear of the dark" fills in "I'm not safe in the dark". Fears sit in the library beside the beliefs.
+- **The person can add their own part.** His words: "And they can add an additional subjective information that they want." After a preset fills the field, the cursor waits at the end of it, so they can type or say what is theirs about it: "I'm not safe in the dark, since the house I grew up in". It is never required. What they add goes into the release lines, so the release is about them and not about the button. It is kept only the way a typed release is kept today.
+- **Library is navigation, not a preset.** His words: "The library doesn't seem like it belongs there. It seems like it would be navigation for quick release." It moves out of the buttons to the top of the quick release, as a switch: Top picks or Library.
+- **The buttons are wide, words inside, three across.** His words: "I want them horizontal with the words inside of it. And have them stacked, maybe 3 side by side."
+- **What happens after a release, the team's pick, open to his correction.** He asked: "What if a person has run through a few of these? Do these disappear off their board? Does something new come on?" A released one is marked done for the rest of that day. On the next visit it steps aside and a new one takes its place, first from the person's own stories, then from the library. It stays in the library with its done mark. If the same thing shows up in a later story, it comes back to the board and says it came back.
+- **Another set on one press, the team's pick.** He asked: "Is there a way for me to just recycle and have another top 10 pop up?" One small control beside the switch turns the board over to the next set. Nothing is lost, and going round the whole library brings the first set back. A habit I can't stop gets a new symbol, because its circling arrow now belongs to this.
+- **Twelve on the board, the team's pick.** With Library gone, ten leaves one button alone in the last row. Twelve makes four even rows of three. The two added are from his own lists: Fear of failing, and All on me.

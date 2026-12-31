@@ -359,6 +359,8 @@ BROWSER = {
     'releasewrite': ('node tests/releasewrite.js', 40),
     'release-ladder': ('node tests/release-ladder.js', 20),
     'releaseplace': ('node tests/releaseplace.js', 20),
+# letting go of the grip, 31 December (tests/grip.js): the ears, the five words at every length, both doors.
+    'grip': ('node tests/grip.js', 20),
 # the threads ledger, 22 December (tests/threads.js): where a person left off, offered once a day.
     'threads': ('node tests/threads.js', 20),
 # two tabs on one record, 24 December (tests/twotabspage.js; the join itself runs headless).
@@ -393,6 +395,10 @@ BROWSER = {
     'cqdrift': ('node tests/cqdrift.js', 20),
     'cqnote': ('node tests/cqnote.js', 20),
     'cqthread': ('node tests/cqthread.js', 20),
+    # four live talks replayed with the AI's own replies, 31 December (tests/seaqlistens.js).
+    # the hello by the person's clock, 31 December (tests/cqhello.js).
+    'cqhello': ('node tests/cqhello.js', 20),
+    'seaqlistens': ('node tests/seaqlistens.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
     # 24 December: his own talk that night replayed. No place or feeling told, no
@@ -404,6 +410,8 @@ BROWSER = {
     'cqname': ('node tests/cqname.js', 20),
 # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js).
     'cqwelcome': ('node tests/cqwelcome.js', 20),
+# the five buttons ask before they start and show their state, 31 December (tests/fivebuttons.js).
+    'fivebuttons': ('node tests/fivebuttons.js', 20),
 # Nothing on the funnel sits on anything else, 26 December (tests/funnelfit.js).
     'funnelfit': ('node tests/funnelfit.js', 20),
     # one step of space on a phone, 27 December (tests/phonespace.js).
@@ -583,6 +591,8 @@ BROWSER = {
     'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
     # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
     'cqpress':       ('node tests/cqpress.js', 20),
+    # SeaQ's circle has depth and attention, 31 December (tests/seaqdepth.js).
+    'seaqdepth':     ('node tests/seaqdepth.js', 15),
     # her ring answers back, only when asked, owner approval 25 December (tests/cqring.js).
     'cqring':        ('node tests/cqring.js', 15),
     # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).

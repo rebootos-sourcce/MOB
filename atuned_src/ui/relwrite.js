@@ -44,6 +44,7 @@ function relwPassText(truth,tail){return (truth?REF_ENTRY[0]:REL_ENTRY[0])+tail+
    story (RUN.storyT), not to a pattern. A held rung is null in the card and the engine's card answers it
    at that same rung, so the climb never has a hole in it. */
 function relwStep(at,pass){
+ var g=gripStep(at,pass); if(g)return g;
  var card=(typeof RUN!=='undefined'&&RUN)?RUN.relw:null;
  if(!card||!at||!at.n||!at.ch||RUN.storyT!==card.t)return null;
  var arr=card.lines[at.ch[0]+at.ch[2]]; if(!arr)return null;
@@ -110,3 +111,44 @@ function relwAsk(entry,nodes,then){
   if(!relwCount(card))return done(null,'Every written line was held by the check. This one uses the card words.');
   RELW_BY[t]=card;
   done(card,held?held+' written '+(held===1?'line was':'lines were')+' held by the check. The card\u2019s own words stand in.':'');});}
+
+/* ============================================================
+   LETTING GO OF THE GRIP, the page half. 31 December (engine/grip.js).
+   ============================================================ */
+function gripRun(){return (typeof RUN!=='undefined'&&RUN&&RUN.relw&&RUN.relw.grip)?RUN.relw:null;}
+/* what a release calls an address. In a grip release the person is never shown
+   the word Addiction over their own name: it is Letting go of the grip */
+function relName(n){return gripRun()&&n&&n.i===GRIP_NODE?GRIP_NAME:String((n&&n.k)||'');}
+/* the results read the run's own log, whose name stays the catalog's for the ledgers: only what is drawn changes */
+function relLogName(x){return gripRun()&&x.node===GRIP_NODE?GRIP_NAME:x.name;}
+/* THE LINE AT A STEP OF THE ADDICTION ADDRESS, in any release, after a written
+   card that has the story (that one is not a named grip, or it would not have
+   been written). A release of other things that carries this address names no
+   thing, so the ladder says "it". No run survives a reload to need the thing
+   again: relResume presses End on it and draws nothing. */
+var GRIP_PLAIN=null;
+function gripStep(at,pass){
+ if(!at||!at.n||!at.ch||at.n.i!==GRIP_NODE)return null;
+ var card=gripRun();
+ if(!card&&RUN.relw&&RUN.storyT===RUN.relw.t)return null;
+ if(!card){if(!GRIP_PLAIN){GRIP_PLAIN=gripCard('it'); relwVet(GRIP_PLAIN);} card=GRIP_PLAIN;}
+ var truth=at.ch[2]==='truth', tail=card.lines[at.ch[0]+at.ch[2]][gripRung(pass,RUN.dose,at.ch[0])];
+ if(!tail)return null;
+ return {kind:pass>0?'pass':'head',text:pass>0?relwPassText(truth,tail):relwHeadText(truth,tail),
+  truth:truth,at:at,src:GRIP_NAME,ai:false};}
+/* BOTH DOORS OPEN THIS, on the Addiction address alone, on the welcome, where
+   Begin is the person's yes. total is the door's Patterns figure, which is the
+   release lines: half a side, the reframe mirrors it, and never under five a
+   side so all five words are said. from is relPick's own (story_t or entry). */
+function gripOpen(thing,total,from){
+ var size=REL_DOSES.indexOf(total)>=0?total:REL_DOSES[REL_DOSES.length-1];
+ relPick([GRIP_NODE],Object.assign({size:size},from||{}));
+ if(!RUN.open)return false;
+ var card=gripCard(thing); relwVet(card); RUN.relw=card;
+ if(!(RUN.plan||[]).length){relRender(); return true;}
+ RUN.dose=Math.max(GRIP_FLOOR,relwDose(size));
+ if(typeof showOnly==='function'&&showOnly()){
+  RUN.phase='welcome';RUN.line=0;RUN.idx=0;RUN.pass=0;RUN.halted=false;RUN.paused=false;
+  relRender();return true;}
+ relBegin();
+ return true;}

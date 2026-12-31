@@ -47,7 +47,7 @@ function talkRefusal(path, body) {
   if (b.provider !== undefined && (b.consentVersion !== 2 || !b.provider)) return no(409, 'the reply provider changed; ask for consent again', 'provider-changed');
   var recent = [];
   if (b.recent !== undefined) {
-    if (!Array.isArray(b.recent) || b.recent.length > 8) return no(400, 'recent carries too many turns');
+    if (!Array.isArray(b.recent) || b.recent.length > 60) return no(400, 'recent carries too many turns');
     for (var i = 0; i < b.recent.length; i++) {
       var r = b.recent[i];
       if (!r || typeof r !== 'object' || (r.speaker !== 'me' && r.speaker !== 'them') || typeof r.text !== 'string' || !r.text.trim() || r.text.trim().length > 1500) return no(400, 'a recent turn is malformed');

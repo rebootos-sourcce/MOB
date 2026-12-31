@@ -37,6 +37,7 @@
 
    No count is typed into this file. Read the counts off the run.
    ============================================================ */
+const E = require('../engine.js');
 const path = require('path');
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -177,8 +178,8 @@ graded('g10')(async p => {
 graded('g04')(async p => {
   await fresh(p, 'Marcus', null);
   for (let i = 0; i < 4; i++) { await press(p); if (i < 3) await press(p); }
-  const s = await said(p), opener = await p.evaluate(() => SRC_OPEN);
-  ok(s.filter(x => x.indexOf(opener) >= 0).length === 1 && s.length >= 4, 'g04 Chat pressed four times on one entry: the opener once, then short lines, ' + JSON.stringify(s));
+  const s = await said(p);
+  ok(s.filter(x => E.cqHelloIs(x)).length === 1 && s.length >= 4, 'g04 Chat pressed four times on one entry: the opener once, then short lines, ' + JSON.stringify(s));
 });
 /* a refused opener is owed, and is not counted as heard */
 graded('g08')(async p => {
@@ -192,13 +193,13 @@ graded('g08')(async p => {
      asks a 400 again in the frame style, a second request on one press. */
   await p.evaluate(() => { __voiceFail = 1; __voiceFailStatus = 403; });
   await press(p); await press(p); await press(p);
-  const s = await said(p), opener = await p.evaluate(() => SRC_OPEN);
+  const s = await said(p);
   const why = await p.evaluate(() => Object.assign({}, srcModelRouteSummary().voice));
-  ok(s.length === 2 && s.every(x => x.indexOf('Hey, Oskar.') === 0), 'g08 the voice refused the opener: the next press greets again, by name, ' + JSON.stringify(s));
+  ok(s.length === 2 && s.every(x => E.cqHelloIs(x) && x.indexOf(', Oskar.') > 0), 'g08 the voice refused the opener: the next press greets again, by name, ' + JSON.stringify(s));
   ok((why.refused || 0) === (why0.refused || 0) + 1 && (why.played || 0) === (why0.played || 0) + 1, 'h02 and the product\'s own reason counter has one refusal and one played line for it, never two plays, ' + JSON.stringify({ before: why0, after: why }));
   await press(p); await press(p);
   const s2 = await said(p);
-  ok(s2.length === 3 && s2[2].indexOf(opener) < 0, 'g08 and once it was heard it is not said again, ' + JSON.stringify(s2));
+  ok(s2.length === 3 && !E.cqHelloIs(s2[2]), 'g08 and once it was heard it is not said again, ' + JSON.stringify(s2));
 });
 SECTIONS.h02 = null; // held inside g08 above, the same three presses; named so the graded list resolves
 /* a welcome cut before a sound of it played is owed */
@@ -231,7 +232,7 @@ graded('r06')(async (p, browser) => {
   await q.evaluate(() => { __voiceStub(); SRC_TAIL_MS = 90; setTab(TAB.STORY); render(); CURP.who = CURP.who || {}; CURP.who.first = 'Theo'; }); await q.waitForTimeout(300);
   const back = await q.evaluate(() => ({ text: ST_TEXT, first: (CURP.who || {}).first }));
   await press(q); await press(q); await press(q);
-  const s = await said(q), opener = await q.evaluate(() => SRC_OPEN);
+  const s = await said(q);
   ok(/I keep replaying the argument/.test(back.text), 'r06 the reload brought the draft back into the entry, the precondition, ' + JSON.stringify(back));
   /* CHANGED 27 December, owner: no remembered line opens a talk, so the told words are not offered back first */
   ok(s[0].indexOf('Hey, Theo.') === 0 && s.filter(x => /^Hey,/.test(x)).length === 1 && !s.some(x => /replaying/i.test(x)), 'r06 a reload is a new session: one greeting, first, and no remembered line, ' + JSON.stringify(s));
@@ -298,10 +299,10 @@ graded('i09')(async p => {
 graded('h01')(async p => {
   await fresh(p, 'Ravi', null); await press(p);
   for (const t of ['My chest was tight when he shouted.', 'Hello?', 'I wanted to say no, but I said yes.']) await say(p, t);
-  const L = await p.evaluate(() => ({ played: __played.slice(), said: __said.slice(), back: SRC_BACK.slice(), open: SRC_OPEN }));
+  const L = await p.evaluate(() => ({ played: __played.slice(), said: __said.slice(), back: SRC_BACK.slice() }));
   const backLine = x => L.back.indexOf(x.t) >= 0;
   const shown = L.played.filter(x => !backLine(x));
-  ok(L.played.length >= 3 && shown.some(x => x.t.indexOf(L.open) >= 0), 'h01 the ledger saw the opener and the replies play, ' + L.played.length + ' played ' + JSON.stringify([L.played.map(x => x.t), L.said]));
+  ok(L.played.length >= 3 && shown.some(x => E.cqHelloIs(x.t)), 'h01 the ledger saw the opener and the replies play, ' + L.played.length + ' played ' + JSON.stringify([L.played.map(x => x.t), L.said]));
   /* no text on CQ's screen since 25 December, so the line is held against the talk's own row */
   const unmatched = shown.filter(x => x.t !== x.reply);
   ok(!unmatched.length, 'h01 every line that played, the opener included, is the talk row at that moment, word for word: ' + JSON.stringify(unmatched));

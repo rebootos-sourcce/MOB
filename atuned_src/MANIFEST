@@ -32,6 +32,7 @@ engine/data/cxcard.js
 engine/data/kbsay.js
 engine/data/sabsign.js
 engine/data/cards.js
+engine/data/grip.js
 engine/data/qrcanon.js
 engine/data/intakemore.js
 engine/data/quizcq.js
@@ -120,6 +121,7 @@ engine/depthtext.js
 engine/sonification.js
 engine/harmonic.js
 engine/relwrite.js
+engine/grip.js
 engine/export.js
 engine/cascade.js
 engine/charfield.js
@@ -152,6 +154,7 @@ engine/srclucid.js
 engine/cqsubject.js
 engine/cqdrift.js
 engine/cqbeat.js
+engine/cqhello.js
 engine/cqbank.js
 engine/cqnote.js
 engine/cqflow.js
@@ -317,6 +320,7 @@ ui/firstrun.js
 ui/firsttests.js
 ui/firstturn.js
 ui/hubfirst.js
+ui/fivebuttons.js
 ui/hubday.js
 ui/avthen.js
 ui/valuefelt.js

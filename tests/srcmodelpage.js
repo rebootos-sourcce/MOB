@@ -44,6 +44,7 @@
    fail YES's name check. It runs first, on the same fake server.
    ============================================================ */
 'use strict';
+const E = require('../engine.js');
 const path = require('path');
 const { chromium } = require('playwright');
 const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
@@ -1190,7 +1191,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         CURP.who.first=old.first;ST_TEXT=old.text;SRC_OPENED=old.opened;SRC_WELCOME_ACTIVE=old.active;SRC_WELCOME_HEARD=old.heard;SRC_WELCOME_ATTEMPT=old.attempt;srcVoiceCut=old.cut;authVoiceStreamCached=old.cached;authVoiceStreamReady=old.ready;authVoiceStream=old.stream;authVoice=old.voice;
       }
     });
-    ok(r.named==='Hey, Lance. What’s going on?'&&r.unnamed==='Hey. What’s going on?'&&!/going on\?/.test(r.resume),'first Talk welcomes with or without a name even on a populated entry, but resume does not repeat');
+    ok(E.cqHelloIs(r.named)&&r.named.indexOf(', Lance')>0&&E.cqHelloIs(r.unnamed)&&r.unnamed.indexOf('Lance')<0&&!E.cqHelloIs(r.resume),'first Talk welcomes with or without a name even on a populated entry, but resume does not repeat');
     ok(r.retry&&r.delivered,'cancelled undelivered welcome can retry; delivered welcome is not repeated');
     ok(r.cold&&r.warm&&p.errs.length===0,'cold greeting never waits for capabilities, warm greeting streams once, stale request never sends');
     await p.cx.close();
@@ -1494,10 +1495,10 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
       /* 21 December, owner ruling (the friend door): the echo check is bypassed for a model reply, so a model line
          that repeats the complaint or the last device line is the model's own reply and plays, once, no retry.
          25 December: a question CQ has just asked is not asked again (rule 18), so of a repeated line only the
-         sentence before its question stands. 26 December: never left hanging, so what stands there now asks something
-         else. */
+         sentence before its question stands. 31 December, OVERRIDES the 26 December mend: a cut adds nothing, so no
+         other question is put where the cut one was. */
       checks.push({previous,prior:prior.q,result,pass:result.plan&&!result.echo&&result.valid&&result.mq&&!result.mp&&
-        (previous?/\?$/.test(result.q)&&result.q!==prior.q:result.q===complaint)&&
+        (previous?result.q===prior.q.replace(/\s*[^.!?]*\?$/,''):result.q===complaint)&&
         sent.length===1&&sent[0].body.act==='complain'&&sent[0].body.recent.length===0&&p.errs.length===0});
       await p.cx.close();
     }

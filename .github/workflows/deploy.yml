@@ -612,6 +612,8 @@ jobs:
           - { gate: cqatmosphere, timeout: 20, command: node tests/cqatmosphere.js }
           # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
           - { gate: cqpress, timeout: 20, command: node tests/cqpress.js }
+          # SeaQ's circle has depth and attention, 31 December (tests/seaqdepth.js).
+          - { gate: seaqdepth, timeout: 15, command: node tests/seaqdepth.js }
           # her ring answers back, only when asked, owner approval 25 December (tests/cqring.js).
           - { gate: cqring, timeout: 15, command: node tests/cqring.js }
           # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).
@@ -735,6 +737,9 @@ jobs:
           - { gate: cqdrift, timeout: 20, command: node tests/cqdrift.js }
           - { gate: cqnote, timeout: 20, command: node tests/cqnote.js }
           - { gate: cqthread, timeout: 20, command: node tests/cqthread.js }
+          # 31 December: four live talks replayed with the replies the AI sent (tests/seaqlistens.js)
+          - { gate: cqhello, timeout: 20, command: node tests/cqhello.js }
+          - { gate: seaqlistens, timeout: 20, command: node tests/seaqlistens.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
           # 24 December: his own talk that night, replayed (tests/talkjudge.js)
           - { gate: talkjudge, timeout: 20, command: node tests/talkjudge.js }
@@ -748,6 +753,8 @@ jobs:
           - { gate: cqname, timeout: 20, command: node tests/cqname.js }
           # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js)
           - { gate: cqwelcome, timeout: 20, command: node tests/cqwelcome.js }
+          # the five buttons, 31 December (tests/fivebuttons.js): a first press asks before it starts, the ring shows what is set up, the name question is parked
+          - { gate: fivebuttons, timeout: 20, command: node tests/fivebuttons.js }
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
           - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
           # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js)
@@ -1146,6 +1153,8 @@ jobs:
           - { gate: releasewrite, timeout: 40, command: node tests/releasewrite.js }
           - { gate: release-ladder, timeout: 20, command: node tests/release-ladder.js }
           - { gate: releaseplace, timeout: 20, command: node tests/releaseplace.js }
+          # ADDED 31 December, letting go of the grip (tests/grip.js): the person's own grip heard and near misses not, all five words at every length through both doors.
+          - { gate: grip, timeout: 20, command: node tests/grip.js }
           - { gate: listenkeep, timeout: 20, command: node tests/listenkeep.js }
           # ADDED 22 December, the threads ledger (tests/threads.js): where a person left off, offered once a day, never about a loss, closed seven days by a no, cleared with the profile.
           - { gate: threads, timeout: 20, command: node tests/threads.js }

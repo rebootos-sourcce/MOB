@@ -11,6 +11,7 @@
         NODE_PATH=<playwright> node tests/cqname.js
    ============================================================ */
 'use strict';
+const E = require('../engine.js');
 const path = require('path'), fs = require('fs');
 const { chromium } = require('playwright');
 const { guardBrowser } = require('./net.js');
@@ -48,7 +49,7 @@ const ASK = 'Hey. What should I call you?';
     ok(r.open === ASK && r.chip === 'Profile' && !r.first, 'no name: the opener asks, the top bar reads Profile: ' + JSON.stringify(r));
     ok(await say(p, "I'm Lance") === true, 'the answer is taken as an answer and not as a story');
     r = await look(p);
-    ok(r.first === 'Lance' && r.chip === 'Lance' && r.hello === 'Lance' && r.open === 'Hey, Lance. What’s going on?', 'kept at once, and used by the opener, the release greeting and the top bar: ' + JSON.stringify(r));
+    ok(r.first === 'Lance' && r.chip === 'Lance' && r.hello === 'Lance' && E.cqHelloIs(r.open) && r.open.indexOf(', Lance') > 0, 'kept at once, and used by the opener, the release greeting and the top bar: ' + JSON.stringify(r));
     ok(r.said === 'Good to meet you, Lance. What’s going on?', 'she says so: ' + r.said);
     ok(await p.evaluate(() => authVoiceText('Good to meet you, Lance. What’s going on?')) === 'Good to meet you. What’s going on?', 'the voice never gets the name');
     await p.reload({ waitUntil: 'load' });
@@ -79,7 +80,7 @@ const ASK = 'Hey. What should I call you?';
       p = await fresh(); await look(p);
       ok(await say(p, t) === true, '"' + t + '" is an answer');
       r = await look(p);
-      ok(!r.first && r.open === 'Hey. What’s going on?' && r.said === 'That’s fine. What’s going on?', 'and she moves on: ' + JSON.stringify(r));
+      ok(!r.first && E.cqHelloIs(r.open) && r.open.indexOf('{') < 0 && r.said === 'That’s fine. What’s going on?', 'and she moves on: ' + JSON.stringify(r));
       await p.reload({ waitUntil: 'load' });
       await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 });
       await p.waitForTimeout(600);
@@ -96,7 +97,7 @@ const ASK = 'Hey. What should I call you?';
     }
     ok(await say(p, "I'm tired") === false, '"I\'m tired" is not taken: it goes on as their words');
     r = await look(p);
-    ok(!r.first && r.open === 'Hey. What’s going on?', 'nothing kept, and the question is spent: ' + JSON.stringify(r));
+    ok(!r.first && E.cqHelloIs(r.open), 'nothing kept, and the question is spent: ' + JSON.stringify(r));
     ok(await say(p, 'Lance') === false, 'a lone word later is not read as a name');
 
     p = await fresh();
