@@ -612,6 +612,8 @@ jobs:
           - { gate: cqatmosphere, timeout: 20, command: node tests/cqatmosphere.js }
           # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
           - { gate: cqpress, timeout: 20, command: node tests/cqpress.js }
+          # SeaQ's circle has depth and attention, 31 December (tests/seaqdepth.js).
+          - { gate: seaqdepth, timeout: 15, command: node tests/seaqdepth.js }
           # her ring answers back, only when asked, owner approval 25 December (tests/cqring.js).
           - { gate: cqring, timeout: 15, command: node tests/cqring.js }
           # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).

@@ -589,6 +589,8 @@ BROWSER = {
     'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
     # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
     'cqpress':       ('node tests/cqpress.js', 20),
+    # SeaQ's circle has depth and attention, 31 December (tests/seaqdepth.js).
+    'seaqdepth':     ('node tests/seaqdepth.js', 15),
     # her ring answers back, only when asked, owner approval 25 December (tests/cqring.js).
     'cqring':        ('node tests/cqring.js', 15),
     # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).
