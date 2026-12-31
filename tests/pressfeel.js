@@ -252,10 +252,13 @@ const TABS=[0,15,2,5,8,9,10,12,18,19,6,4];
     rows:Object.values(rows).map(r=>r.length).join('+'),centre:Object.values(rows).every(r=>Math.abs((r[0].left+r[r.length-1].right)/2-mid)<=1),
     big:nums.every(n=>n.width>=44&&n.height>=44),apart:Math.floor(Math.min(...nums.map((n,i)=>Math.min(...nums.filter((c,j)=>j!==i).map(c=>far(n,c)))))),
     side:document.documentElement.scrollWidth-innerWidth,down:document.documentElement.scrollHeight-innerHeight,
-    over:Math.round(Math.min(...nums.map(n=>n.top))-face.bottom),
+    over:Math.round(id('qz3-lo').top-face.bottom),
+    zero:Math.round(Math.abs(id('qz3-lo').left-nums[0].left)), ten:Math.round(Math.abs(id('qz3-hi').right-nums[10].right)),
+    named:id('qz3-lo').bottom<=nums[0].top&&id('qz3-hi').top>=nums[10].bottom,
     under:Math.round(id('qz3-line').top-id('qz3-hi').bottom),foot:Math.round(innerHeight-id('qz3-stop').bottom)};});
   ok(m.near>=16&&Math.abs(m.over-m.under)<=4&&m.foot>=0,W+'x'+H+' phone: even space over the numbers and under them, clear of the logo and Talk, buttons on screen',JSON.stringify(m));
   ok(m.rows==='6+5'&&m.centre&&m.big&&m.apart>=4&&m.side<=0&&m.down<=0,W+'x'+H+' phone: six over five on the center line, each 44 or more, none touching, no scroll',JSON.stringify(m));
+  ok(m.named&&m.zero<=1&&m.ten<=1,W+'x'+H+' phone: the zero end above its 0, the ten end below its 10, edge to edge',JSON.stringify(m));
   await p.context().close();
  }
  await b.close();

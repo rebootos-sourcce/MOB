@@ -176,7 +176,7 @@ button{font-family:inherit}
    the words. Eleven 48s do not fit a phone, so under 660 wide they break six
    over five, the five sitting in the gaps of the six: both rows stay on the
    center line and no number is smaller than a finger. The two ends are named
-   under the outer edges. */
+   under the outer edges, or on a phone by their own numbers. */
 #qz3-ask{gap:32px}
 .qz3-dial{position:relative;width:var(--qz3-f);height:var(--qz3-f);flex:none}
 .qz3-dial .qz3-face{position:absolute;inset:0;width:100%}
@@ -192,7 +192,13 @@ button{font-family:inherit}
 .qz3-end{font-size:14px;line-height:1.35;color:var(--mid);max-width:46%}
 #qz3-hi{text-align:right;margin-left:auto}
 @media (max-width:659px){
-.qz3-row{width:min(348px,calc(100vw - 48px))}
+.qz3-row{--qz3-w:min(348px,calc(100vw - 48px));width:var(--qz3-w)}
+/* two rows, so each end stands by its own number: zero above the 0, ten below
+   the 10, which sits half a place in */
+.qz3-ends{display:contents}
+.qz3-end{align-self:flex-start}
+#qz3-lo{order:-1;margin-left:calc(var(--qz3-w) / 12 - 24px)}
+#qz3-hi{align-self:flex-end;margin-right:calc(var(--qz3-w) / 6 - 24px)}
 #qz3-nums{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));row-gap:8px;justify-items:center}
 .qz3-n{grid-column:span 2;width:min(48px,100%);min-width:44px}
 .qz3-n:nth-child(7){grid-column:2/span 2}
@@ -281,6 +287,9 @@ body{font-weight:450}
 #qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){justify-content:flex-start}
 #qz3-say:empty{display:none}
 #qz3 .qz3-q{justify-content:flex-start}
+/* a wider page sets the question larger and fills its box: the buttons keep
+   the air they have at 1280 */
+@media (min-width:1360px){#qz3-ask .qz3-q{margin-bottom:12px}}
 @media (min-width:900px){
 #qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){padding-top:max(24px,calc((100vh - var(--qz3-f) - var(--qz3-g) * 2 - 300px) / 2))}
 #qz3-open .qz3-dial,#qz3-ask .qz3-dial,#qz3-ask .qz3-row{margin-bottom:calc(var(--qz3-g) - 24px)}
@@ -297,7 +306,7 @@ body{font-weight:450}
    on a short phone so the buttons stay on the screen. */
 @media (max-width:899px){
 #qz3{--qz3-f:clamp(150px,calc(100svh - 500px),min(232px,60vw));--qz3-g:clamp(16px,calc((100svh - var(--qz3-f) - 520px) / 2),36px)}
-#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){min-height:calc(100svh - 68px);padding-top:max(var(--qz3-g),calc((100svh - var(--qz3-f) - var(--qz3-g) * 2 - 458px) / 2))}
+#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){min-height:calc(100svh - 68px);padding-top:max(var(--qz3-g),calc((100svh - var(--qz3-f) - var(--qz3-g) * 2 - 484px) / 2))}
 #qz3-open:not([hidden]),#qz3-ask:not([hidden]){gap:24px}
 #qz3-open .qz3-dial,#qz3-ask .qz3-dial,#qz3-ask .qz3-row{margin-bottom:calc(var(--qz3-g) - 24px)}
 .qz3-q{justify-content:flex-start}
