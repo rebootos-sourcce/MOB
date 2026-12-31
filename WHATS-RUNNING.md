@@ -1,6 +1,12 @@
 # What's running
 
-## 31 December, 18:05 UTC. The newest note, and it wins over every one below
+## 31 December, 19:50 UTC. The newest note, and it wins over every one below
+
+- **Live and tried on the live build today:** SeaQ tells you one true thing, the quick release page with its library, "show me my quests" beside SeaQ, the meditative journeys page, the addiction release and the galaxy.
+- **Nothing new until the alpha opens on Monday 4 January.** Fixes only.
+- **First after that:** the left panel top down, the right panel in three colours, releases out of the way, one list of what SeaQ knows, and threads across a family.
+
+## 31 December, 18:05 UTC. Older than the note above, which wins
 
 - **Live and seen on the live build:** the galaxy in SeaQ's circle and the addiction release.
 - **On its way:** the meditative journeys page fix, and "show me my quests" beside SeaQ.
