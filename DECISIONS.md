@@ -19,6 +19,16 @@ His words: "I definitely don't like the user having to go to a release immediate
 - **The full read** goes from the sky and the name down to the place in the body. Each step is read, a guess asked as a question, or not read yet. `engine/fullread.js`.
 - **Left panel:** one small true thing at a time, top down. **Right panel:** red, something in you is low right now; green, something you could build; blue, something new opened. The three meanings are the pick of the team. Both wait until the alpha is open.
 
+## Quick release has common buttons and a library (31 December)
+
+His words: "I like the design, but I want to make sure that this is in alignment with the rest of the site." Five directors looked and kept it, with small changes.
+
+- Common: twelve buttons and an arrow for the next ones. Library: six groups of nine. A button fills the box. Nothing starts until Start is pressed.
+- A finished release marks its button for that day. A cut one marks nothing. The next day another takes its place, from the person's own stories first. `ui/presets.js`, `tests/presets.js`.
+- "A habit I can't stop" opens on "I'm addicted to" for the person's own word.
+- Each line plays its own address while its words are untouched. The addresses are the pick of the team.
+- Open: the check that brings a button back after a new story still reads the line by its words, so one can come back for the wrong story.
+
 ## Threads across a family (31 December)
 
 His words: "having that history and being able to create those connections produces threads... If it's a parental pattern, the question then becomes, 'What is it that you want to have done?' Right? Not what your parent wants you to do. And so, we can set up some releases around those conditions as well."
