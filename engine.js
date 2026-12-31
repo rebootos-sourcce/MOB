@@ -890,7 +890,7 @@ var ANAT=[
     sided. The unit is the table's own aorta offset, not an atlas
     measurement. */
  {s:'Superior mesenteric plexus, round the artery\'s origin from the aorta at L1',
-  ids:[40], v:[[20,1]]},
+  ids:[40], v:[[20,0.7]]},
  /* THE NECK, moved from BMPROP on 21 November on the owner's ruling ("place
     the plexus and the nerves where they're supposed to be, and we'll figure
     out what words go there"), on the two neck knots ANATSPINE gained the same
@@ -946,7 +946,7 @@ var ANAT=[
     They come through under the xiphoid. CHANGED 25 December: the
     xiphisternal joint is level with T9 and the drawn breastbone ends there,
     so under it is the xiphoid's tip, T10, 17 on this count. Offset BMPROP's. */
- {s:'Anterior cutaneous branches of the thoraco-abdominal nerves, under the tip of the xiphoid at T10', ids:[46], v:[[17,-2],[17,2]]},
+ {s:'Anterior cutaneous branches of the thoraco-abdominal nerves, under the tip of the xiphoid at T10', ids:[46], v:[[17,-1.8],[17,1.8]]},
  /* THE REST OF BMPROP THAT A PAGE REACHES, 29 November, the same ruling and the same
     method as the eight above: a level read off a structure or a landmark a
     page of Rohen 7e labels, and the offset from the midline carried over
@@ -984,14 +984,21 @@ var ANAT=[
     below the body of the first lumbar vertebra: L1 to L2, one unit either
     side, the aorta offset 40 carries. */
  {s:'Thoracic sympathetic ganglia, the chain beside the seventh thoracic vertebra', ids:[59], v:[[14,-1.9],[14,1.9]]},
- {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-1],[20.5,1]]},
+ {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-0.7],[20.5,0.7]]},
  /* 34, the greater splanchnic nerve. p.280 (item 12) draws it on the
     thoracic vertebrae below the right primary bronchus (5) down to the
     diaphragm (20); p.327 (items 4, 5 and 7) takes it through the lumbar part
     of the diaphragm into the celiac ganglion. From the bronchi at the
     tracheal bifurcation, T4 to T5, the Heart knot 11.5, to the celiac at
     19.5, both knots this ruler already has, so 15.5 is the middle. */
- {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-2],[15.5,2]]},
+ /* THE SOLAR GRID, 31 December, his words: "make sure that they're exact", then "a lot of these don't look like they're
+    lined up perfectly. Maybe I'd use a smaller grid". Heights are the vertebra each row cites and are unmoved, so no
+    pitch is. The step out from the midline is 0.7, about 1.4 cm (the point of the shoulder is 10.75 out, about 21 cm).
+    By standard anatomy, no page read gives a distance: the aorta and what hangs off it, one step left (35, 40, 44), its
+    ganglia one step each side (39); the crus two (37) and the vagal branches to the liver two right (47); the adrenals
+    three (43, 45); liver, spleen, pancreas and kidneys four (48, 41, 42, 38). 34 and 46 share a line just inside the
+    chain, which stands 1.9 out. The organs are not even left and right, so the points are not. */
+ {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-1.8],[15.5,1.8]]},
  /* 37, the lesser splanchnic nerve, which BMPROP's own research and
     NOSTRUCT's near candidate both read "Splanchnic Plexus" as. nodes.js
     has carried the name since 6 December, once canon.json moved first.
@@ -999,22 +1006,22 @@ var ANAT=[
     diaphragm, and p.334's schematic (item 32) brings it into the celiac and
     aorticorenal ganglia (9 and 37) just below the twelfth rib. A short
     course whose middle is the crus, T12, 19. */
- {s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-2.6],[19,2.6]]},
+ {s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-1.4],[19,1.4]]},
  /* 41, the splenic plexus. p.279 labels the splenic artery and splenic
     plexus (20) leaving the celiac trunk and celiac plexus (21) for the
     spleen (18), so it stands at the celiac level, 19.5, on the left. */
  /* MOVED 27 December in from 13 cm: the spleen stands about 4.5 to 6 cm left of
     the midline (anatomyatlases.org, Spleen). */
- {s:'Splenic plexus, along the splenic artery to the spleen', ids:[41], v:[[19.5,2.9]]},
+ {s:'Splenic plexus, along the splenic artery to the spleen', ids:[41], v:[[19.5,2.8]]},
  /* 42, the pancreatic plexus. No page read labels the plexus itself, so the
     landmark is the organ, as 74's is the muscle: p.325's horizontal section
     is printed as "at the level of 12th thoracic vertebra" and carries the
     pancreas (25) beside the superior mesenteric artery (23). T12 is 19. */
- {s:'Pancreatic plexus, over the body of the pancreas at T12', ids:[42], v:[[19,2.4]]},
+ {s:'Pancreatic plexus, over the body of the pancreas at T12', ids:[42], v:[[19,2.8]]},
  /* 48, the hepatic plexus. p.279 labels the proper hepatic artery and
     hepatic plexus (10) off the same celiac trunk (21), so the celiac level,
     on the right, the liver's side. */
- {s:'Hepatic plexus, along the hepatic artery from the celiac trunk', ids:[48], v:[[19.5,-3.4]]},
+ {s:'Hepatic plexus, along the hepatic artery from the celiac trunk', ids:[48], v:[[19.5,-2.8]]},
  /* 47, the hepatic branches of the anterior vagal trunk. p.327 (item 2)
     labels the anterior and posterior vagal trunks where the oesophagus
     passes the diaphragm, and p.278's schematic marks that narrowing "at the
@@ -1023,14 +1030,14 @@ var ANAT=[
     liver, on the right. */
  /* MOVED 27 December from 9 cm out at T10: they run from the food pipe opening
     across the lesser omentum to the liver hilum; this is the middle of that run. */
- {s:'Hepatic branches of the anterior vagal trunk, across the lesser omentum', ids:[47], v:[[18.5,-1.2]]},
+ {s:'Hepatic branches of the anterior vagal trunk, across the lesser omentum', ids:[47], v:[[18.5,-1.4]]},
  /* 35, the aortic plexus on the front of the abdominal aorta, between the
     superior and inferior mesenteric arteries: p.335 labels both ganglia on
     the aorta (10 and 25) and p.328 both arteries (2 and 25). The superior
     is at L1 (p.328 and 40 above); the inferior has no vertebra on any page
     read and is taken at L3, standard. L2, 21, is the middle, on the
     aorta's left like 40. A team pick, open to correction. */
- {s:'Abdominal aortic plexus, on the abdominal aorta between the two mesenteric arteries, L2', ids:[35], v:[[21,1]]},
+ {s:'Abdominal aortic plexus, on the abdominal aorta between the two mesenteric arteries, L2', ids:[35], v:[[21,0.7]]},
  /* 52, the thoracic aortic plexus. The plexus is unlabelled on every page
     read; the descending aorta is p.278's item 25, from the aortic arch (19)
     to the diaphragm, where p.334's schematic carries it into the abdomen.
@@ -1159,12 +1166,12 @@ var ANAT=[
     suprarenal plexus and the adrenal medulla sit on the kidney's upper pole,
     at T12, standard and not printed. Out from the midline 3.4, the distance
     the approved nerve art draws its renal plexuses at. */
- {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-3.4],[20.5,3.4]]},
+ {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-2.8],[20.5,2.8]]},
  /* MOVED 27 December in from 6 cm: the gland sits above and to the inner side of the kidney. */
- {s:'The adrenal and its suprarenal plexus, above the kidney toward the spine, at T12', ids:[43,45], v:[[19,-2.8],[19,2.8]]},
+ {s:'The adrenal and its suprarenal plexus, above the kidney toward the spine, at T12', ids:[43,45], v:[[19,-2.1],[19,2.1]]},
  /* CHANGED 25 December: off the charts' mark, which stood under the drawn
     navel. The navel on this figure is at 42.3, 22.31 on this count. */
- {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], v:[[22.31,0]]},
+ {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], v:[[22.31,0.7]]},
  /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
     November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
     index lists none (plexus, p.517 on: inferior hypogastric 347, 359 and 472,
@@ -5235,7 +5242,10 @@ var PMBANDS=[
  {k:'eye',   c:PAL['3rd Eye'],nm:'Third Eye', b:'3rd Eye',yp:10.57,r:8},
  {k:'throat',c:PAL.Throat,    nm:'Throat',    b:'Throat', yp:20.91,r:9},
  {k:'heart', c:PAL.Heart,     nm:'Heart',     b:'Heart',  yp:30.51,r:13},
- {k:'solar', c:PAL.Solar,     nm:'Solar',     b:'Solar',  yp:40.21,r:11},
+ /* MOVED 31 December, his words: "make sure that the solar plex points are in the correct location". The ring stood at
+    40.21, L2, under its own words (FLOWSEAT: celiac plexus, T12 to L1). It stands on the celiac plexus now, 19.5 on
+    ANATSPINE. hy is the height its pitch is read from, unmoved, because the pitch of a place never moves (15 December). */
+ {k:'solar', c:PAL.Solar,     nm:'Solar',     b:'Solar',  yp:37.8, hy:40.21,r:11},
  {k:'sacral',c:PAL.Sacral,    nm:'Sacral',    b:'Sacral', yp:47.02,r:10},
  {k:'root',  c:PAL.Root,      nm:'Root',      b:'Root',   yp:53.55,r:12}];
 /* THE CROWN AND THE THROAT, CORRECTED 11 DECEMBER (TASKS.md BI3a, BI3b).
@@ -5436,7 +5446,7 @@ var FIELDHZ={109:1074,110:1185,111:285,112:174};
 /* the whole register's span, the one place a player bounds a carrier */
 var REGISTER_LO=174, REGISTER_HI=1185;
 function regAnchors(){
- return PMBANDS.map(function(b){return {y:b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
+ return PMBANDS.map(function(b){return {y:b.hy||b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
 /* an address's measured height on the figure and its provenance, or a null y */
 function regHeight(n){
  var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
