@@ -988,6 +988,12 @@ function srcLineClaims(line,ctx){
  return out;}
 function srcVetLine(line,ctx){
  ctx=ctx||{};
+ /* THE QUIZ'S OWN QUESTIONS ARE MADE UP SCENES, 29 December. Every rule here
+    holds SeaQ's talk about a person's own story, so "your dad" is held when
+    they never said dad, and that made the quiz's lines vague. A caller that
+    says it is the quiz, with one of the quiz's fixed lines word for word
+    (qzQuizLine, engine/data/quizcq2.js), passes. Nothing else does. */
+ if(ctx.quiz===true&&qzQuizLine(line))return {ok:true, line:String(line), kind:ctx.kind||'talk', checks:[], fails:[], reasons:[]};
  var r=srcVetLineAny(line,ctx);
  if(ctx.kind!=='model')return r;
  var off=srcLineClaims(line,ctx).filter(function(x){return !x.ok;});

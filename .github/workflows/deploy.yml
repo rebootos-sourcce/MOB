@@ -577,6 +577,7 @@ jobs:
           # The spoken quiz, the only quiz since 27 December (funnel/quiz.html).
           - { gate: quizv3, timeout: 20, command: node tests/quizv3.js }
           - { gate: quizvoice, timeout: 20, command: node tests/quizvoice.js }
+          - { gate: quizset2, timeout: 20, command: node tests/quizset2.js }
           - { gate: srcmodelpage, timeout: 20, command: node tests/srcmodelpage.js }
           # 20 December: one coherence formula on every surface (tests/cqunified.js,
           # the coherence audit). The same profiles through every function a

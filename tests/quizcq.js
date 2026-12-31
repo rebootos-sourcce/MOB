@@ -57,5 +57,17 @@ ok(held.length===0,uniq.length+' distinct lines, '+held.length+' held by the lin
  const n=JSON.parse(JSON.stringify(it)); n.nm='Renamed'; ok(qzVer(n)===v0,'a rename alone does not change ver: the id is the identity');
  ok(new Set(QZ_ITEMS.map(qzVer)).size===QZ_ITEMS.length,'no two items share a ver');
  ok(qzItemById('A02')&&qzItemById('A02').nm==='Sage'&&qzItemById('Z99')===null,'lookup by id');}
+/* THE NEW SET AND ITS ONE EXEMPTION, 29 December. Its fixed lines are made up
+   scenes, so they pass only for a caller that says it is the quiz; the same
+   words from SeaQ about a person's own story are held as before. */
+{const {QZ2_ITEMS,QZ2_FIXED,qz2Items}=E, quiz=l=>E.srcVetLine(l,{kind:'talk',quiz:true});
+ const set2=qz2Items(true).map(i=>i.lines[i.lens][0]).concat(Object.keys(QZ2_FIXED).map(k=>QZ2_FIXED[k]));
+ ok(QZ2_ITEMS.length>0&&set2.every(l=>quiz(l).ok),'every new quiz line passes as the quiz\'s own');
+ ok(set2.every(l=>!/\u2014|\u2013/.test(l)),'no em or en dash in the new set');
+ const dad=set2.filter(l=>/\bdad\b/.test(l))[0];
+ ok(!!dad&&!vet(dad).ok,'the same line said by SeaQ, not as the quiz, is held');
+ ok(!E.srcVetLine(dad+' Right?',{kind:'talk',quiz:true}).ok,'one word added and it is not a fixed line: held');
+ ok(!quiz('Your dad made you feel small, and your family knows it.').ok,'a line of its own is held, whatever it calls itself');
+ ['talk','reading','model'].forEach(k=>ok(!E.srcVetLine('You are still angry at your dad.',{kind:k,text:'My boss yelled at me.'}).ok,'a word they never said is still held in SeaQ\'s '+k));}
 console.log('\n===== '+P+' passed, '+F+' failed =====');
 process.exit(F?1:0);

@@ -1067,7 +1067,7 @@ function iqHeroHtml(p,sc,r,scored,answered,total){
     just answered 42 */
  var reads=p.intake&&p.intake.reads, said=0, extra=0;
  if(r.tier&&qzFromQuiz(reads)&&!reads.some(function(x){return x.ver==='intake';})){
-  var keys=Object.keys(qzLatest(reads)); said=keys.length; extra=keys.filter(function(k){return k.charAt(0)!=='L';}).length;
+  var keys=Object.keys(qzLive(reads)); said=keys.length; extra=keys.filter(function(k){return !/^2?L/.test(k);}).length;
   if(answered>said-extra)said=0; }
  return '<header class="iqa-hero iqa-card">'+iqHeroRing(p,sc,simOn?iqSimCQ(r,scored):((scored&&r.tier)?r.CQ:null),simOn?'':scored&&r.tier)
   +'<div class="iqa-ht"><span class="iqa-eye">Energetics</span>'

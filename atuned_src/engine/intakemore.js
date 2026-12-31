@@ -243,17 +243,20 @@ function ixValidate(errs,o,path){
    ids are the identity, as the TAB integers are), so a name never appears
    here. The order of the first two kinds is the order qzLens walks. */
 var QZ_LENS_LA=['left','right','neutral'], QZ_LENS_E=['body','act','stays'];
+/* An id starting with 2 is the new set (engine/data/quizcq2.js), whose counts
+   are read off its table and which has saboteurs, S, as a kind of its own. */
 function qzItem(id){
- var m=/^([LAE])(\d\d)$/.exec(String(id)); if(!m)return null;
- var n=+m[2], max=m[1]==='L'?21:m[1]==='A'?12:9;
- return n>=1&&n<=max?{kind:m[1], n:n}:null;}
+ var m=/^(2?)([LASE])(\d\d)$/.exec(String(id)); if(!m)return null;
+ var set=m[1]?2:1, n=+m[3];
+ var max=set===2?QZ2_ALL.filter(function(x){return x.kind===m[2];}).length:({L:21,A:12,E:9}[m[2]]||0);
+ return n>=1&&n<=max?{kind:m[2], n:n, set:set}:null;}
 function qzLensList(kind){return kind==='E'?QZ_LENS_E:QZ_LENS_LA;}
 /* "A01.left" split into its item and lens, or null when either half is not
    one the product has, or the lens is not one that kind carries */
 function qzItemLens(key){
  var a=String(key).split('.'); if(a.length!==2)return null;
  var it=qzItem(a[0]); if(!it||qzLensList(it.kind).indexOf(a[1])<0)return null;
- return {item:a[0], kind:it.kind, n:it.n, lens:a[1]};}
+ return {item:a[0], kind:it.kind, n:it.n, set:it.set, lens:a[1]};}
 /* THE LENS FOR AN ITEM IN A ROUND, written on the reading and never
    re-derived. Emotions walk body, act, stays by round. Laws and archetypes
    rotate by item index so three rounds give every item three different
@@ -282,6 +285,10 @@ function ixValidateReads(errs,o,path){
   var at=path+'.'+i, n0=errs.length;
   if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(at+' is not an object'); return;}
   var it=qzItem(r.item);
+  /* WHICH SET IT ANSWERED. No mark is the old set, and the mark has to agree
+     with the id: a reading that could belong to either is refused. */
+  if(!(r.set===undefined||r.set===1||r.set===2))errs.push(at+'.set is not 1 or 2');
+  else if(it&&it.set!==(r.set===2?2:1))errs.push(at+'.set does not match the question: '+String(r.item));
   if(!it)errs.push(at+'.item names no question: '+String(r.item));
   else if(qzLensList(it.kind).indexOf(r.lens)<0)errs.push(at+'.lens is not a lens of '+r.item+': '+String(r.lens));
   if(!(r.round===null||(NUM(r.round)&&r.round>=1&&r.round<=3&&r.round%1===0)))errs.push(at+'.round is not 1 to 3 or null');
@@ -291,7 +298,10 @@ function ixValidateReads(errs,o,path){
   if(!(r.at===null||typeof r.at==='string'))errs.push(at+'.at is not text or null');
   if(QZ_VIA.indexOf(r.via)<0)errs.push(at+'.via is not voice, tap or legacy');
   if(r.sup!==undefined&&typeof r.sup!=='boolean')errs.push(at+'.sup is not true or false');
-  if(errs.length===n0)out.push({item:r.item, ver:r.ver, lens:r.lens, round:r.round, v:r.v, at:r.at===undefined?null:r.at, via:r.via, sup:r.sup===true});});
+  if(errs.length!==n0)return;
+  var keep={item:r.item, ver:r.ver, lens:r.lens, round:r.round, v:r.v, at:r.at===undefined?null:r.at, via:r.via, sup:r.sup===true};
+  if(r.set===2)keep.set=2;
+  out.push(keep);});
  return out;}
 /* p.intake.rounds: three entries, each an ISO time string or null. Missing is
    an older record and gets three nulls. */
