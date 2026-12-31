@@ -1,7 +1,8 @@
-/* THE NEW QUESTION SET, 29 December, BEHIND ONE SWITCH THAT IS OFF. The words
+/* THE NEW QUESTION SET, 29 December, BEHIND ONE SWITCH, ON. The words
    are the reviewed ones, used exactly: two ends written into each question, so
    the number fits what was asked. The old set (engine/data/quizcq.js) is what
-   the page asks while QZ_NEW_SET is false. The new set has clips of its own.
+   the page asks while QZ_NEW_SET is false, and what saved answers with no mark
+   were given to. The new set has clips of its own.
 
    ITS ANSWERS ARE KEPT APART. A reading from this set carries set:2 and an item
    id that starts with 2, so it can never be counted under an old question, and
@@ -13,7 +14,7 @@
    a row's place in it. All the laws run zero breaks, ten keeps, so none is
    reversed. The bold names in the reviewed set are never shown. Saboteurs never
    touch the CQ, which is the laws alone. */
-const QZ_NEW_SET=false;
+const QZ_NEW_SET=true;
 /* the nine childhood questions: asked in the new set, or left out of it */
 const QZ2_CHILDHOOD=true;
 const QZ2_GROUPS=[
@@ -93,6 +94,13 @@ function qz2Items(childhood){
  return out;}
 const QZ2_ALL=qz2Items(true);
 const QZ2_ITEMS=qz2Items(QZ2_CHILDHOOD);
+/* DO THE SABOTEUR ANSWERS WRITE CHARGE, 31 December: not yet. Written into the
+   self report (engine/sabseed.js) they become charge, and the app then read a
+   body nothing was read on: a saboteur's scene stood above the person's own
+   answers on Summary, Orientation printed a lean and the archetypes a figure
+   (tests/quizjoin.js holds all three). The answers are kept as readings, so
+   true here writes them on the next load and nothing is lost meanwhile. */
+const QZ2_SAB_SEEDS=false;
 /* the lines of hers that change with the set. Their clips are voice/2_<key>. */
 const QZ2_FIXED={
  OPEN_2:'I\'ll put you in a moment. Picture it happening to you, and tell me what you\'d really do.',

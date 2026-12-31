@@ -88,7 +88,7 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
      charge at all. The second half is the other side of the line: a charge
      held and a domain picked are read and said as before. */
   for (const w of [1600, 390]) {
-    const p = await ctx(w), t = 'the 42 question quiz at ' + w + ': ';
+    const p = await ctx(w), t = 'the 52 question quiz at ' + w + ': ';
     await p.goto(base + 'atuned-quiz.html'); await walkV3(p);
     await p.waitForSelector('#qz3-account[data-ready="1"]');
     const heard = await p.textContent('#qz3-endline');
@@ -118,8 +118,9 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
   /* THE PAYOFF, 25 December: the page they land on leads with what their own
      answers say, and two very different people read differently */
   { const seen = [];
-    const people = { one: i => i < 21 ? [10, 9, 8, 7, 6, 2, 1][i % 7] : i < 33 ? (i === 22 ? 10 : i === 27 ? 9 : 3) : (i === 34 ? 9 : 2),
-      two: i => i < 21 ? [1, 2, 3, 5, 8, 9, 10][i % 7] : i < 33 ? (i === 30 ? 10 : i === 32 ? 8 : 2) : (i === 39 ? 10 : i === 41 ? 7 : 1) };
+    /* in the order asked: 21 laws, 12 archetypes, 10 saboteurs, 9 childhood */
+    const people = { one: i => i < 21 ? [10, 9, 8, 7, 6, 2, 1][i % 7] : i < 33 ? (i === 22 ? 10 : i === 27 ? 9 : 3) : (i === 44 ? 9 : 2),
+      two: i => i < 21 ? [1, 2, 3, 5, 8, 9, 10][i % 7] : i < 33 ? (i === 30 ? 10 : i === 32 ? 8 : 2) : (i === 49 ? 10 : i === 51 ? 7 : 1) };
     for (const who of Object.keys(people)) { const p = await ctx(1600), t = 'person ' + who + ': ';
       await p.goto(base + 'atuned-quiz.html'); await walkV3(p, { values: people[who] });
       await p.waitForSelector('#qz3-account[data-ready="1"]'); const href = await p.getAttribute('#qz3-account', 'href');
@@ -158,7 +159,7 @@ let n = 0; const fails = []; const ok = (c, m) => { n++; if (!c) fails.push(m); 
       d = await step();
       ok(kept.ok && /First step done\./.test(d.text) && !/Do this first/.test(d.text), t + 'once released, the step is done: ' + JSON.stringify(kept));
       const q = await p.evaluate(() => { setTab(TAB.INTAKE); renderIntake(); const ar = anaArchItems(compute()); return { hd: document.querySelector('.iqa-hh').textContent, f: ar.map(a => a.f), v: ar.map(a => a.v) }; });
-      ok(q.hd === 'Your 42 answers are in', t + 'Intake counts the 42: ' + q.hd);
+      ok(q.hd === 'Your 52 answers are in', t + 'Intake counts the 52: ' + q.hd);
       ok(q.f.every(f => f === '–'), t + 'no archetype prints a figure off nothing measured: ' + JSON.stringify([q.f[0], q.v[0]]));
       await p.context().close(); }
     ok(seen[0].ps[1] !== seen[1].ps[1] && seen[0].f.arch.names.join() !== seen[1].f.arch.names.join() && seen[0].f.kid.names.join() !== seen[1].f.kid.names.join(), 'two very different people get different summaries'); }

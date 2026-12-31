@@ -438,7 +438,7 @@ pressFilm(browser);
     await toQuiz.click();
     await page.waitForURL(/atuned-quiz\.html/, { timeout: 10000 }).catch(() => {});
   }
-  const total = await page.evaluate(() => (typeof QZ_ITEMS !== 'undefined' ? QZ_ITEMS.length : 0));
+  const total = await page.evaluate(() => (window.QZ3 ? window.QZ3.order.length : 0));
   ok(total > 0, 'the quiz opens with its questions, ' + total);
   const pressed = (await walkV3(page)).pressed;
   const atEnd = await page.evaluate(() => window.QZ3.state.on);

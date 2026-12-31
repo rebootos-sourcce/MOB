@@ -288,9 +288,9 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
     page.on('request', r => { const u = r.url(); if (!/^(file:|data:|blob:|about:)/.test(u)) reqs.push(u); });
     page.on('pageerror', e => errs.push(String(e && e.message || e)));
     await page.goto(DQ, { waitUntil: 'load' });
-    const total = await page.evaluate(() => QZ_ITEMS.length);
+    const total = await page.evaluate(() => window.QZ3.order.length);
     const done = await walkV3(page);
-    const end = await page.evaluate(() => ({ on: window.QZ3.state.on, text: document.getElementById('qz3-end').innerText, laws: QZ_ITEMS.filter(i => i.kind === 'L').map(i => i.nm) }));
+    const end = await page.evaluate(() => ({ on: window.QZ3.state.on, text: document.getElementById('qz3-end').innerText, laws: window.QZ3.order.filter(c => c.it.kind === 'L').map(c => c.it.nm) }));
     ok(done.pressed === total && end.on === 'end', '@' + w + ': ' + done.pressed + ' of ' + total + ' presses, stopped on ' + end.on);
     ok(!/\d/.test(end.text) && !end.laws.some(n => end.text.includes(n)), '@' + w + ': the ending states a number or names a law: ' + end.text);
     await page.waitForSelector('#qz3-account[data-ready="1"]', { timeout: 8000 });
@@ -313,7 +313,7 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
     await ctx.addInitScript(noEars);
     const page = await ctx.newPage();
     await page.goto(DQ, { waitUntil: 'load' });
-    const total = await page.evaluate(() => QZ_ITEMS.length);
+    const total = await page.evaluate(() => window.QZ3.order.length);
     const want = short === 'none' ? 0 : short === 'five' ? 5 : total - 1;
     if (want) await walkV3(page, { stopAfter: want });
     const look = () => page.evaluate(() => ({ given: window.QZ3.state.v.filter(v => typeof v === 'number').length, on: window.QZ3.state.on,

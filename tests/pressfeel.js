@@ -215,7 +215,7 @@ const TABS=[0,15,2,5,8,9,10,12,18,19,6,4];
   await at(n-1,false);
   await p.evaluate(()=>[...document.querySelectorAll('.qz3-n')].find(x=>x.textContent==='7').click());
   await p.waitForTimeout(3000); note(await face(),'ending');
-  ok(n===42&&Object.keys(places).length===1,W+' her circle holds one place on all '+n+' questions, back from each clip, and the ending',
+  ok(n===52&&Object.keys(places).length===1,W+' her circle holds one place on all '+n+' questions, back from each clip, and the ending',
    Object.keys(places).map(k=>k+' x'+places[k].length+' ('+places[k][0]+')').join(' | '));
   ok(!errs.length,W+' quiz: no page errors',errs.slice(0,3).join(' | '));
   await p.context().close();

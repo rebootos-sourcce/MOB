@@ -1,11 +1,11 @@
-/* THE NEW QUESTION SET, BEHIND ITS SWITCH, 29 December (engine/data/quizcq2.js).
+/* THE NEW QUESTION SET, 29 December (engine/data/quizcq2.js).
 
-     off        the switch ships off: the old 42 are asked and nothing is marked
+     switch     on: the new set is asked; off, the old 42 are and nothing is marked
      apart      an old answer never counts under a new question, a half finished
                 run of one set never mixes into the other, and no reading is lost
      direction  all 21 new laws run zero breaks, ten keeps
-     saboteurs  into the self report the app already has, and never into CQ
-     page       a copy of the built page with the switch on, every question at
+     saboteurs  kept, shaped as the self report the app has, no charge yet, never CQ
+     page       the built page, every question at
                 1440x900 and 390x844: no page scroll, nothing cut or overlapping,
                 no mixed run
 
@@ -23,9 +23,9 @@ const run=(set,f,at)=>E.qzAsked(set).map((c,i)=>{const v=f(c.it,i); if(v===null)
 const record=reads=>{const p=E.saveProfile(E.blankProfile('q2')); const o=JSON.parse(JSON.stringify(p)); o.intake.reads=reads; o.intake.rounds=['2026-12-29T10:00:00.000Z',null,null]; return o;};
 const OLD='2026-12-20T10:00:00.000Z', NEW='2026-12-29T10:00:00.000Z', part=(n,v)=>(it,i)=>i<n?v:null;
 
-console.log('\n--- the switch is off ---');
-ok(E.QZ_NEW_SET===false&&E.qzAskSet()===1,'the new set is switched off');
-ok(E.qzAsked(1).length===QZ_ITEMS.length&&E.qzAsked(1).every(c=>!c.it.set),'the old questions are what is asked');
+console.log('\n--- the switch ---');
+ok(E.QZ_NEW_SET===true&&E.qzAskSet()===2,'the new set is what is asked');
+ok(E.qzAsked(1).length===QZ_ITEMS.length&&E.qzAsked(1).every(c=>!c.it.set),'the old questions are still there, unmarked');
 { const r=E.validateProfile(record(run(1,()=>7))); ok(r.ok&&r.profile.intake.reads.every(x=>!('set' in x))&&!r.profile.sabSeed,'an old record loads as it did: no mark added, no saboteur written: '+JSON.stringify(r.errs)); }
 
 console.log('\n--- the table ---');
@@ -75,11 +75,13 @@ console.log('\n--- old answers kept apart ---');
 
 console.log('\n--- saboteurs ---');
 { const sab=v=>it=>it.kind==='S'?v(it):5, one=it=>it.nm==='Judge'?8:it.nm==='Pleaser'?3:0;
-  const r=E.validateProfile(record(run(2,sab(one)))), want=E.sabSeedAxes({Judge:.8,Pleaser:.3});
-  ok(r.ok&&r.profile.sabSeed&&r.profile.sabSeed.names.join()==='Judge,Pleaser'&&JSON.stringify(r.profile.sabSeed.axes)===JSON.stringify(want),'the answer over ten is the strength, through sabseed: '+JSON.stringify(r.profile&&r.profile.sabSeed));
+  const sel=E.qzSabSel(run(2,sab(one)));
+  ok(sel&&JSON.stringify(sel)==='{"Judge":0.8,"Pleaser":0.3}'&&E.sabSelfValid(sel),'the answer over ten is the strength, in the shape sabseed takes: '+JSON.stringify(sel));
   ok(E.qzCQ(run(2,sab(()=>10)))===E.qzCQ(run(2,sab(()=>0))),'they never move the CQ');
-  ok(!E.validateProfile(record(run(2,sab(()=>0)))).profile.sabSeed,'all zero writes nothing');
-  ok(!E.validateProfile(record(run(2,(it,i)=>i<40?8:null))).profile.sabSeed,'seven of the ten writes nothing yet');
+  ok(E.qzSabSel(run(2,sab(()=>0)))===null,'all zero is no report');
+  ok(E.qzSabSel(run(2,(it,i)=>i<40?8:null))===null&&E.qzSabSel(run(1,()=>8))===null,'seven of the ten is none yet, and the old set has none');
+  const r=E.validateProfile(record(run(2,sab(one))));
+  ok(E.QZ2_SAB_SEEDS===false&&r.ok&&!r.profile.sabSeed&&r.profile.intake.reads.filter(x=>x.item.slice(0,2)==='2S').length===10,'no charge is written off them yet, and all ten answers are kept');
   E.loadProfile(r.profile); const cq=E.cqFigure(E.compute()); ok(Math.abs(cq-E.qzCQ(r.profile.intake.reads))<=1,'the app\'s own figure still agrees with the laws: '+cq); }
 
 console.log('\n--- said back ---');
@@ -90,11 +92,9 @@ console.log('\n--- said back ---');
   ok(E.qzLight(reads).join()===[E.QZ2_LIGHT.Courage[0],E.QZ2_LIGHT.Truth[1]].join()&&E.qzFull(reads).set===2&&E.qzFull(reads).first==='Truth','the new run says back the new scenes: '+E.qzLight(reads)); }
 
 /* ---------------- the page, switched on in a copy ---------------- */
-const DIST=path.resolve(__dirname,'..','funnel/dist'), BUILT=path.join(DIST,'atuned-quiz.html'), ON=path.join(DIST,'quiz-set2-test.html');
+const DIST=path.resolve(__dirname,'..','funnel/dist'), BUILT=path.join(DIST,'atuned-quiz.html'), OFF=require('./lib/quizold.js').oldSetPage('quiz-set1-test.html');
 (async()=>{
- const html=fs.readFileSync(BUILT,'utf8'), off=/const QZ_NEW_SET ?= ?false;/;
- ok(off.test(html),'the built page carries the switch, off');
- fs.writeFileSync(ON,html.replace(off,'const QZ_NEW_SET = true;'));
+ ok(/const QZ_NEW_SET ?= ?true;/.test(fs.readFileSync(BUILT,'utf8')),'the built page carries the switch, on');
  const browser=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()});
  const open=async(w,h,file,store)=>{ const ctx=await browser.newContext({viewport:{width:w,height:h}});
   await ctx.addInitScript(()=>{window.__src=[]; window.__Audio=window.Audio; window.Audio=function(){Object.defineProperty(this,'src',{set:v=>{window.__src.push(v);}}); this.pause=()=>{};this.play=()=>Promise.resolve().then(()=>{this.onended&&this.onended();});}; window.SpeechRecognition=window.webkitSpeechRecognition=undefined;});
@@ -120,8 +120,8 @@ const DIST=path.resolve(__dirname,'..','funnel/dist'), BUILT=path.join(DIST,'atu
  /* a half finished old quiz waits in this browser */
  const stale=JSON.stringify({v:[7,7,7],reads:run(1,part(3,7),OLD),mute:false,hello:true});
  for(const [w,h] of [[1440,900],[390,844]]){
-  console.log('\n--- switched on, '+w+'x'+h+' ---');
-  const p=await open(w,h,ON,stale);
+  console.log('\n--- the live page, '+w+'x'+h+' ---');
+  const p=await open(w,h,BUILT,stale);
   ok(await p.textContent('#qz3-openline')===E.QZ_FIXED.OPEN_1,'a half finished old run does not carry over: it opens from the start');
   await p.click('#qz3-ready'); await p.waitForTimeout(300);
   await p.click('#qz3-next'); ok(await p.textContent('#qz3-line')===E.QZ2_FIXED.OPEN_2,'her new hello');
@@ -132,7 +132,7 @@ const DIST=path.resolve(__dirname,'..','funnel/dist'), BUILT=path.join(DIST,'atu
    const s=await p.evaluate(()=>({at:window.QZ3.state.at,id:document.getElementById('qz3-line').getAttribute('data-item'),line:document.getElementById('qz3-line').textContent,lo:document.getElementById('qz3-lo').textContent,hi:document.getElementById('qz3-hi').textContent}));
    const c=asked[s.at], ends=E.qz2Ends(c.it.kind,c.it.lines[c.lens][0]);
    if(s.at!==n||s.id!==c.it.id||s.line!==c.it.lines[c.lens][0]||s.lo!==ends[0]||s.hi!==ends[1])wrong.push(n+': '+JSON.stringify(s));
-   const bad=await look(p); if(bad.length)wrong.push(c.it.id+' '+bad.join(', '));
+   const bad=await look(p); if(bad.length)wrong.push(c.it.id+' '+w+' '+bad.join(', '));
    if(process.env.SHOTS&&(s.at===longest||s.at===arche))await p.screenshot({path:process.env.SHOTS+'/set2-'+(s.at===longest?'longest-law':'archetype')+'-'+w+'x'+h+'.png'});
    await p.click('#qz3-nums button:nth-child('+((s.at*7+3)%11+1)+')'); n++; }
   ok(n===asked.length&&!wrong.length,'all '+asked.length+' asked in order with their own two ends, nothing scrolls, cut or overlapping: '+n+' '+wrong.slice(0,6).join(' | '));
@@ -153,11 +153,11 @@ const DIST=path.resolve(__dirname,'..','funnel/dist'), BUILT=path.join(DIST,'atu
 
  console.log('\n--- switched off again, over a half finished new run ---');
  { const half=JSON.stringify({v:run(2,part(30,6)).map(r=>r.v),reads:run(2,part(30,6)),mute:false,hello:true,set:2});
-   const p=await open(390,844,BUILT,half);
+   const p=await open(390,844,OFF,half);
    ok(await p.textContent('#qz3-openline')===E.QZ_FIXED.OPEN_1,'the old quiz opens from the start');
    await p.click('#qz3-ready'); await skipHello(p); await press(p,4); await ready(p);
    const s=await p.evaluate(()=>({reads:window.QZ3.state.reads,lo:document.getElementById('qz3-lo').textContent,n:window.QZ3.order.length}));
    ok(s.n===QZ_ITEMS.length&&s.lo==='Never'&&s.reads.length===31&&s.reads.filter(r=>r.set===2).length===30&&!('set' in s.reads[30])&&s.reads[30].item===E.qzAsked(1)[0].it.id,'the old questions, an unmarked answer, and the 30 new ones kept: '+JSON.stringify([s.n,s.lo,s.reads.length]));
    ok(!p.errs.length,'no page error: '+p.errs.join()); await p.ctx.close(); }
  await browser.close();
-})().catch(e=>{F++; console.log('  FAIL  '+(e&&e.stack||e));}).finally(()=>{ try{fs.unlinkSync(ON);}catch(e){} console.log('\n===== '+P+' passed, '+F+' failed ====='); process.exit(F?1:0); });
+})().catch(e=>{F++; console.log('  FAIL  '+(e&&e.stack||e));}).finally(()=>{ console.log('\n===== '+P+' passed, '+F+' failed ====='); process.exit(F?1:0); });

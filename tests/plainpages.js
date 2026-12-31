@@ -33,11 +33,11 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
  ok(T.buy.includes(big+' in total')&&!/21,400/.test(T.buy),'Buy counts the lines the engine holds, '+big);
  ok(Math.round(lines/E.one)===54?/fifty four months/.test(T.buy):false,'and the months they take at '+E.one+' a month');
  ok(T.buy.includes(E.gift+' patterns, free')&&T.buy.includes(E.max+' patterns at most'),'and the gift and the run cap are the engine\'s, '+E.gift+' and '+E.max);
- ok(!/A hundred questions/.test(T.buy)&&/42 questions/.test(T.buy)&&/42 questions/.test(T.about)&&/42 questions/.test(T.faq),'and the number of questions agrees on every page');
+ ok(!/A hundred questions/.test(T.buy)&&/52 questions/.test(T.buy)&&/52 questions/.test(T.about)&&/52 questions/.test(T.faq),'and the number of questions agrees on every page');
  /* 2. the quiz, its opening and its ending. The 59 statement quiz and its long
     result page are archived (archive/quiz-59/); the spoken quiz ends on two
     lines off the answers. */
- const answerAll=()=>p.evaluate(()=>{ const q=window.QZ3.state; for(let i=0;i<41;i++)q.v[i]=(i*7+3)%11; q.beats={B_LAWS:1,B_HALF:1,B_ARCH:1,B_EMO:1,show1:1,show2:1,show3:1}; });
+ const answerAll=()=>p.evaluate(()=>{ const q=window.QZ3.state; for(let i=0;i<window.QZ3.order.length-1;i++)q.v[i]=(i*7+3)%11; q.beats={B_LAWS:1,B_HALF:1,B_ARCH:1,B_SAB:1,B_EMO:1,show1:1,show2:1,show3:1}; });
  const toEnd=async()=>{ await answerAll(); await p.click('#qz3-stop'); await p.click('#qz3-resume'); await p.waitForTimeout(1900); await p.click('#qz3-nums button:nth-child(8)'); await p.waitForFunction(()=>window.QZ3.state.on==='end'); await p.waitForTimeout(300); };
  await p.goto(at('quiz'),{waitUntil:'load'}); await p.waitForTimeout(400);
  const intro=await p.evaluate(()=>document.getElementById('qz3').innerText); ok(intro&&!bad(intro),'the quiz opens in plain words: '+bad(intro));

@@ -32,7 +32,8 @@ const { skipHello } = require('./lib/quizdrive.js');
 const E = require(path.resolve(process.env.ENGINE || 'engine.js'));
 let P = 0, F = 0; const ok = (c, m) => { if (c) P++; else { F++; console.log('  FAIL  ' + m); } };
 /* the built page, where ring.js lies beside it */
-const DIST = 'file://' + path.resolve(__dirname, '..', process.env.QUIZ_PAGE || 'funnel/dist/atuned-quiz.html');
+/* this gate holds the first question set; the live one is tests/quizset2.js */
+const DIST = 'file://' + (process.env.QUIZ_PAGE ? path.resolve(__dirname, '..', process.env.QUIZ_PAGE) : require('./lib/quizold.js').oldSetPage('quiz-set1-v3.html'));
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || require('playwright').chromium.executablePath() });
