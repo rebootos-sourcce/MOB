@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8107 fb3729bb 2026-12-31 18:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v8111 a4ee29ff 2026-12-31 18:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -68017,8 +68017,9 @@ var GRIP_ASK=new RegExp('^(?:(?:please|can you|could you|help me|i want to|i nee
  +'(?:(?:do|run|start|give me) (?:me )?(?:a )?)?(?:quick )?(?:release|let go of|let go) (?:of )?(?:my |the |this )?'
  +'(?:addiction(?: (?:to|with) (.+))?|craving for (.+)|dependen(?:ce|cy) on (.+)|(.+?) addiction)$');
 var GRIP_NOT=/\b(?:not|never|no longer|anymore|any more|used to|joking|kidding|isn't|aren't|don't|doesn't|wasn't)\b/;
-/* "I can't stop crying" is a body doing something, not a thing with a grip */
-var GRIP_NOTDO=/^(?:crying|laughing|shaking|coughing|sneezing|yawning|bleeding|smiling|sweating|itching|vomiting|throwing up|hiccuping|thinking|worrying|feeling|saying|wondering|loving|missing|hurting|dying|being)\b/;
+/* "I can't stop crying" is a body doing something and "I can't stop overthinking" is a thought: neither is a
+   habit with a grip */
+var GRIP_NOTDO=/^(?:crying|laughing|shaking|coughing|sneezing|yawning|bleeding|smiling|sweating|itching|vomiting|throwing up|hiccuping|thinking|worrying|feeling|saying|wondering|loving|missing|hurting|dying|being|overthinking|over thinking|overanalyzing|overanalysing|ruminating|obsessing|dwelling|replaying|remembering|regretting|doubting|second[ -]guessing|comparing|judging|blaming|apologizing|apologising|stressing|panicking|caring|grieving|fearing|hating)\b/;
 var GRIP_EVERYDAY=/^(?:this|that|the|these|those) (?:new )?(?:song|songs|show|series|podcast|album|game|book|movie|film|track|video|tune|beat|recipe)\b/;
 var GRIP_NONAME=/^(?:it|this|that|them|these|those|him|her|you|me|myself|stuff|things|something|anything|one|so much|so many)$/;
 /* THE THING, IN THE PERSON'S OWN WORD, cleaned the way a kept phrase is
@@ -189981,5 +189982,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015207741"></div>
+<div id="eof" hidden data-len="015208043"></div>
 </body></html>
