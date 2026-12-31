@@ -7,7 +7,7 @@
    BG2 seven seats, 44 by 44 to press, each holding its own ring, each with a meaning on hover and tap
    BG3 the state comes from the engine: each seat says the step of its own flSeats pass
    BG4 the glow alone reads the five states: less light at every step down, blocked has none and a second ring
-   BG5 a mark only where a seat is impaired
+   BG5 a mark only where a seat's load reads impaired or worse (31 December; off its flow before)
    BG6 only an open seat breathes, and nothing moves under reduced motion
    BG7 the body is 85 percent black, and the dashed limb rings are gone
    BG8 Front | Back heads the left rail and turns the figure and the list together
@@ -71,26 +71,25 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      const btn=e.querySelector('.bm-spb'), said=(btn.getAttribute('data-tip').match(/(\d+)% full/)||[])[1];
      return {k,dx:Math.round((b.x+b.width/2)-(w.x+w.width/2)),t:b.top,bt:b.bottom,face:btn.textContent,got:said?said+'%':null,want:Math.round(s.weight*100)+'%'};}).sort((a,b)=>a.t-b.t);});
    return {ok:q.length===7&&q.every(r=>Math.abs(r.dx)<=1&&r.got===r.want&&!/[0-9%]/.test(r.face))&&q.every((r,i)=>!i||r.t>=q[i-1].bt-.5),got:q.map(r=>[r.k,r.dx,r.got,r.want])};});
-  await bt('BT2: '+tag+'a seat that holds nothing reads flowing with no dot filled',async()=>{
+  await bt('BT2: '+tag+'a seat that holds nothing reads open, with the open ring',async()=>{
    const q=await pg.evaluate(()=>{const s=BM.r.seats.find(x=>x.seat===PMBANDS.find(b=>b.k==='heart').b), was=s.weight;
-    const read=()=>{const e=document.querySelector('#bmseatp [data-bmseatp="heart"]');return {w:e.querySelector('.stw-w').textContent,on:e.querySelectorAll('.std i.on').length,all:e.querySelectorAll('.std i').length};};
+    const read=()=>{const e=document.querySelector('#bmseatp [data-bmseatp="heart"]');return {w:e.querySelector('.stw-w').textContent,nv:e.querySelector('.nv5').getAttribute('data-nv'),all:e.querySelectorAll('.nv5').length};};
     s.weight=0; BM.seatHtml=null; bmSeatPills(BM.r); const b=read(); s.weight=was; BM.seatHtml=null; bmSeatPills(BM.r); BM.dirty=true; return {b};});
    await pg.waitForTimeout(300);
-   return {ok:q.b.w==='flowing'&&q.b.on===0&&q.b.all===5,got:q};});
-  await bt('BT10: '+tag+'name and dots on one line with the word under them, all inside the pill, the state mark inside it too',async()=>{
+   return {ok:q.b.w==='open'&&q.b.nv==='open'&&q.b.all===1,got:q};});
+  await bt('BT10: '+tag+'name and the nerve mark on one line with the word under them, all inside the pill, and no second mark on the disc',async()=>{
    const q=await pg.evaluate(()=>{const marks=[], was=window.bmStateMark;
-    window.bmStateMark=function(g,x,y,p,px,c,rad){if(bmGlowKey(p)!=='open')marks.push({x,y,r:(rad||bmMarkRad())+1.7});return was.apply(this,arguments);};
+    window.bmStateMark=function(g,x,y,k,px,c,rad){if(k!=='open')marks.push({x,y});return was.apply(this,arguments);};
     BM.dirty=true; bmDraw(.016); window.bmStateMark=was;
     const cv=BM.cv.getBoundingClientRect(), pills=[...document.querySelectorAll('#bmseatp .bm-spb')].map(b=>{const r=b.getBoundingClientRect(),
-      v=b.querySelector('.std').getBoundingClientRect(), t=b.querySelector('.stw-w').getBoundingClientRect(), n=b.querySelector('.bm-spn').getBoundingClientRect(), k=b.parentNode.getAttribute('data-bmseatp'), d=BM.pills[k];
+      v=b.querySelector('.bm-spd .nv5').getBoundingClientRect(), t=b.querySelector('.stw-w').getBoundingClientRect(), n=b.querySelector('.bm-spn').getBoundingClientRect(), k=b.parentNode.getAttribute('data-bmseatp'), d=BM.pills[k];
      const cy=a=>a.top+a.height/2;
      return {k,in:Math.min(v.left-r.left,r.right-v.right,v.top-r.top,r.bottom-v.bottom,t.left-r.left,r.right-t.right,r.bottom-t.bottom,n.top-r.top),line:+(cy(v)-cy(n)).toFixed(1),under:+(t.top-n.bottom).toFixed(1),
       gap:+(v.left-n.right).toFixed(1),disc:+(n.left-(d.x+cv.left+20+13)).toFixed(1),dd:+(d.y+d.h/2+cv.top-cy(r)).toFixed(1),nameX:n.left-cv.left,pill:d};});
-    const closed=flSeats().filter(s=>bmGlowKey(s.pass)!=='open').length;
-    const stray=marks.filter(m=>!pills.some(q=>m.x-m.r>=q.pill.x&&m.x+m.r<=q.nameX&&m.y-m.r>=q.pill.y&&m.y+m.r<=q.pill.y+q.pill.h)).length;
-    return {pills:pills.map(q=>({k:q.k,in:q.in,line:q.line,under:q.under,gap:q.gap,disc:q.disc,dd:q.dd})),marks:marks.length,closed,stray};});
+    return {pills:pills.map(q=>({k:q.k,in:q.in,line:q.line,under:q.under,gap:q.gap,disc:q.disc,dd:q.dd})),marks:marks.length};});
+   /* NAMED CHANGE, 31 December: the pill's own nerve mark is the seat's one mark beside two figures */
    return {ok:q.pills.length===7&&q.pills.every(p=>p.in>=4&&Math.abs(p.line)<=1.5&&p.under>=-1&&Math.abs(p.dd)<=1&&p.gap>=4&&p.disc>=1)
-     &&q.marks===q.closed&&q.stray===0&&(who!=='Tomas'||q.marks>0),got:q};});
+     &&q.marks===0,got:q};});
   if(W!==1920||who!=='Sofia'){ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));await ctx.close();continue;}
   await bt('BT1: '+tag+'Front and Back stand side by side',async()=>{const f=await pg.evaluate(()=>__figs()), c=f.map(x=>(x.l+x.r)/2);
    return {ok:f.length===2&&f.every(x=>x.h>.75)&&f[0].r<f[1].l&&c[0]<f[0].W/2&&c[1]>f[0].W/2&&Math.abs(c[0]+c[1]-f[0].W)<=2,got:{n:f.length,c:c.map(Math.round),W:f[0]&&f[0].W}};});
@@ -241,7 +240,17 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(ring[0]>ring[1]+20&&ring[1]>ring[2]+15&&ring[2]>ring[3]+10&&ring[4]<=ring[3]+3,'BG4: '+tag+'less light in the ring at every step from open to blocked, '+ring.join(' > '));
    ok(halo[0]>halo[1]+100&&halo[1]>halo[2]+50&&halo[2]>=halo[3]&&halo[4]<=halo[3]+2,'BG4: '+tag+'the halo past the pill falls from open to nothing at blocked, '+halo.join(' > '));
    ok(near[4]>near[3]+8,'BG4: '+tag+'blocked is a second ring shut inside, '+near[4]+' against heavy '+near[3]);
-   ok(mark[0]<150&&mark.slice(1).every(v=>v>150),'BG5: '+tag+'a mark on an impaired seat and none on an open one, '+mark.join(','));}
+   /* NAMED CHANGE, 31 December: the mark reads the seat's LOAD off NERVE5, the same figure as its word, and beside
+      two figures the pill's own mark (dots.js, BT10) is the only one */
+   if(twin)ok(mark.every(v=>v<150),'BG5: '+tag+'the disc wears no second mark under the pill\'s own, '+mark.join(','));
+   else{const two=[];
+    for(const w of [0,.85]){
+     await pg.evaluate(w=>{const s=BM.r.seats.find(x=>x.seat===PMBANDS.find(b=>b.k==='heart').b); window.__w=window.__w===undefined?s.weight:window.__w; s.weight=w; BM.dirty=true;},w);
+     await pg.waitForTimeout(400);
+     two.push(await pg.evaluate(()=>{const q=BM.pills.heart,S=BM.dpr,d=BM.ctx.getImageData(Math.round((q.x+22+BMPILLMX-20+BMPILLMR*.707)*S)-1,Math.round((q.y+q.h/2+BMPILLMY+BMPILLMR*.707)*S)-1,3,3).data;
+       let r=0;for(let i=0;i<d.length;i+=4)r=Math.max(r,d[i]*d[i+3]/255);return Math.round(r);}));}
+    await pg.evaluate(()=>{const s=BM.r.seats.find(x=>x.seat===PMBANDS.find(b=>b.k==='heart').b); s.weight=window.__w; delete window.__w; BM.dirty=true;});
+    ok(two[0]<150&&two[1]>150,'BG5: '+tag+'a mark on a seat that holds a load and none on an open one, '+two.join(','));}}
   if(!twin){
   /* BG14, THE WELLS, 25 December, owner ruling: "The looser the pull, the slower and wider the rings. The tighter the constriction, the
      tighter, thicker, and faster the rings", and rings fall toward the point. Read off what is stroked, not off the table alone */

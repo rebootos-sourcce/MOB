@@ -71,10 +71,10 @@ function copies(){
  for(const [w,h] of [[1440,900],[390,844]]){
   const at=' at '+w;
   const p=await open(b,w,h);
-  /* NAMED CHANGE, 28 December, approved: the Field's rows and the Body's pills say a word and five dots, so they
+  /* NAMED CHANGE, 28 December, approved: the Field's rows and the Body's pills say a word and the nerve mark, so they
      change to their new word at once; nothing counts there */
   const SAYS=(q,f)=>`[...document.querySelectorAll('${q}')].map(e=>${f})`;
-  const SURF=[['FIELD','Field rows',SAYS('#frows .fr-r',"e.getAttribute('data-pct')+((e.querySelector('.stw-w')||{}).textContent||'')"),SAYS('#frows .fr-r',"e.querySelectorAll('.std i.on').length"),w>900,true],
+  const SURF=[['FIELD','Field rows',SAYS('#frows .fr-r',"e.getAttribute('data-pct')+((e.querySelector('.stw-w')||{}).textContent||'')"),SAYS('#frows .fr-r',"(e.querySelector('.nv5')||{getAttribute:()=>''}).getAttribute('data-nv')"),w>900,true],
     ['SUMMARY','Summary parts',NUMS('#sumbody .fmla-p b'),WIDE('#sumbody .fmla-s'),true],
     ['ENERGY','Body seats',SAYS('#bmseatp .bm-spb',"e.getAttribute('aria-label')"),null,w>900,true],
     ['ENERGY','Body bars',null,WIDE('#bmregs .bm-pt .bm-bar'),true]];

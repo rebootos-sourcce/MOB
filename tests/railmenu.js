@@ -71,7 +71,7 @@ async function railMenuGate(browser,FILE,ok,booted){
    const pr=document.createElement('i'); pr.style.color='var(--c)'; e.appendChild(pr); const c=getComputedStyle(pr).color; pr.remove();
    const p=e.getAttribute('data-pct'), fv=e.querySelector('.fr-v');
    return {tag:e.tagName, nm:n.textContent.trim(), v:p===null?'\u2013':p+'%', face:e.textContent, word:(e.querySelector('.stw-w')||{}).textContent||'',
-    on:e.querySelectorAll('.std i.on').length, dash:fv?fv.textContent.trim():'', c,
+    nv:(e.querySelector('.nv5')||{getAttribute:()=>''}).getAttribute('data-nv'), dash:fv?fv.textContent.trim():'', c,
     ic:!!ic&&ic.getBoundingClientRect().width>0, d:ic&&ic.querySelector('path')?ic.querySelector('path').getAttribute('d'):'',
     tip:e.getAttribute('data-tip')||'', aria:e.getAttribute('aria-label')||'', l:Math.round(r.left), wd:Math.round(r.width), h:r.height, top:r.top,
     cut:n.scrollWidth>n.clientWidth+0.5, nt:n.getBoundingClientRect().top, nb:n.getBoundingClientRect().bottom};});};
@@ -88,8 +88,9 @@ async function railMenuGate(browser,FILE,ok,booted){
   const want=await pg.evaluate(()=>{
    const R=compute(), L=leanRead(R), b=R.balance, bt=b.outMean+b.inMean, masc=bt?b.outMean/bt*100:50;
    const pc=v=>Math.round(v)>0?Math.round(v)+'%':'\u2013';
-   const dial=(id)=>[...document.querySelectorAll('#'+id+' .rb-orb')].map(e=>{const v=e.getAttribute('data-v')||'';return /[1-9]/.test(v)&&!e.classList.contains('off')?v:'\u2013';});
-   const flow=(document.querySelector('#keylo .rb-flow')||{getAttribute:()=>''}).getAttribute('data-v')||'';
+   const dial=(id)=>[...document.querySelectorAll('#'+id+' .rb-orb')].map(e=>{const v=e.getAttribute('data-v')||'';/* a dial that is read and prints the dash holds a real zero, and its row reads it (31 December) */
+     return e.classList.contains('off')?'\u2013':/[1-9]/.test(v)?v:'0%';});
+   const fe=document.querySelector('#keylo .rb-flow'), fd=(fe&&fe.getAttribute('data-v'))||'', flow=!fe||fe.classList.contains('off')?'':/[1-9]/.test(fd)?fd:'0%';
    const col=s=>{const i=document.createElement('i'); i.style.color=s; document.body.appendChild(i); const c=getComputedStyle(i).color; i.remove(); return c;};
    const root=col(seatCol('Root')), heart=col(seatCol('Heart'));
    const side=(a,x,y)=>Math.round(a)>50?x:Math.round(a)<50?y:null;
@@ -112,8 +113,12 @@ async function railMenuGate(browser,FILE,ok,booted){
    ok(x.v===want.figs[i],'RM4: '+at+'holds the engine\'s own figure, '+x.v+' for '+want.figs[i]);
    ok(!/[0-9%]/.test(x.face||'0'),'RM4: '+at+'and prints no number, '+x.face);
    const fig=/[0-9]/.test(x.v||'')?parseInt(x.v,10):null;
-   const table=fig===null||pair?null:await pg.evaluate(([p,load])=>{const s=load?nodeStateOf(p/10):amountOf(p);return [s.nm,s.dots];},[fig,key==='Shadow']);
-   ok(pair?!x.on&&!x.word:fig===null?x.dash==='\u2013':x.word===table[0]&&x.on===table[1],'RM4: '+at+'and says it off the table, '+JSON.stringify([x.word,x.on,table]));
+   /* NAMED CHANGE, 31 December: the nerve mark and its five words. A good thing at its top reads open, a load or a
+     wrong action at its top reads blocked, and an action is read against the one across from it (verpPair) */
+   const table=fig===null||pair?null:await pg.evaluate(([p,load,nm,gate])=>{let v=p,bad=load;
+     if(gate){const g=VERP.filter(a=>a.nm===nm)[0];v=verpPair(g.k).pct;bad=g.side==='lower';}
+     const s=nerve5Of((bad?v:100-v)/10);return [s.nm,s.k];},[fig,key==='Shadow',nm,cx==='gate']);
+   ok(pair?!x.nv&&!x.word:fig===null?x.dash==='\u2013':x.word===table[0]&&x.nv===table[1],'RM4: '+at+'and says it off the table, '+JSON.stringify([x.word,x.nv,table]));
    if(want.cols[i])ok(x.c===want.cols[i],'RM6: '+at+'its own colour, '+x.c+' for '+want.cols[i]);
    ok(x.ic,'RM7: '+at+'its mark stands beside its word');
    ok(!!say&&x.tip.indexOf(say)>=0,'RM8: '+at+'carries its plain meaning, '+JSON.stringify(x.tip.slice(0,80)));
@@ -156,7 +161,7 @@ async function railMenuGate(browser,FILE,ok,booted){
   const un=await pg.evaluate(READ);
   ok(await pg.evaluate(()=>!!compute().unread),'RM12: '+tag+'the blank profile reads as unread');
   ok(un.length===ROWS.length,'RM12: '+tag+'every row still stands, '+un.length);
-  un.forEach((x,i)=>ok(x.v==='\u2013'&&x.dash==='\u2013'&&!x.on&&!x.word&&/, not read$/.test(x.aria),'RM12: '+tag+x.nm+' prints no figure, word or dot, '+JSON.stringify([x.v,x.on,x.aria])));
+  un.forEach((x,i)=>ok(x.v==='\u2013'&&x.dash==='\u2013'&&!x.nv&&!x.word&&/, not read$/.test(x.aria),'RM12: '+tag+x.nm+' prints no figure, word or mark, '+JSON.stringify([x.v,x.nv,x.aria])));
   ok(await pg.evaluate(n=>document.querySelectorAll('#frows .fr-sw[data-unread]').length===n,SEATS),'RM12: '+tag+'no seat is claimed');
   }catch(e){ok(false,'RM1: '+tag+'the group threw, '+String(e.message).split('\n')[0]);}
   ok(err.length===0,'RM1: '+tag+'no page errors, '+err.join(' | '));

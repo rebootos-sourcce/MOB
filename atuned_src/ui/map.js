@@ -4487,9 +4487,9 @@ function bmSeatPills(r){
   var step=bmFlowStep(st.pass), say=st.hot?bmSeatSay(st):'Nothing carrying, '+fmtPct('pass',st.pass)+' of the flow getting through';
   var col=bmRgba(bmMix(bmTone(bmSeatC(b.b),st.pass),[255,255,255],.12),Math.max(.74,bmGlowOf(st.pass).l));
   /* the load, only where the reading holds one: nothing is printed for none */
-  /* the word and five dots, and no number on the face (28 December); a practitioner's view keeps the figure */
-  var load=bmSeatLoad(b.b), f=load==null?null:stFace('seat:'+b.k,load,true), fig=BM.host&&BM.host.id==='prbody';
-  var full=f?' '+load+'% full: the charge its addresses hold against the most they could.'+f.move:'';
+  /* the word and the nerve mark, and no number on the face; a practitioner's view keeps the figure */
+  var load=bmSeatLoad(b.b), f=load==null?null:stFace('seat:'+b.k,load,'load'), fig=BM.host&&BM.host.id==='prbody';
+  var full=f?' '+load+'% full: the charge its addresses hold against the most they could. '+ST_MEANS.held+f.move:'';
   if(f){say+='. Flow here reads '+step; step=f.s.nm;}
   return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
    +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(b.nm+', '+step)+'"'
@@ -4497,7 +4497,7 @@ function bmSeatPills(r){
    +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
    +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span>'
    +(!f?'':fig?(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')
-    :'<span class="bm-spd" aria-hidden="true">'+f.dots+'</span><span class="bm-spw" aria-hidden="true">'+f.word+f.arrow+'</span>')
+    :'<span class="bm-spd" aria-hidden="true">'+f.icon+'</span><span class="bm-spw" aria-hidden="true">'+f.word+f.arrow+'</span>')
    +'</button></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which
     carries the tops bmSeatPos set and so never matches */
