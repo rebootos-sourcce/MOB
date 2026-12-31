@@ -773,6 +773,8 @@
     {"n": "Meditative journeys, pick, read, then start", "s": "open", "p": "Written up, next in line"},
     {"n": "Compass, a story and a picture for each zone", "s": "open", "p": "One zone first, sent to you"},
     {"n": "Meridians weaken below an impaired chakra", "s": "open", "p": "Pictures first"},
+    {"n": "Help page, Discord first, reached from log in", "s": "doing", "p": "Built and tested, publishing now"},
+    {"n": "SeaQ shows when something about you changed", "s": "open", "p": "With the directors. Built after the alpha opens"},
     {"n": "Achievements and Analytics fixes", "s": "open", "p": "Written up"}
   ]},
   {"name": "SeaQ on top, part two", "about": "Held on your rule: nothing new after 31 December until the alpha opens", "status": "held", "next": "Starts after 4 January", "who": "team", "since": "2026-12-31", "items": [
