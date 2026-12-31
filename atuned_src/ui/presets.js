@@ -44,68 +44,70 @@ var PRESET_TOP=[
  ['habit',"A habit I can't stop"],
  ['fear','Fear of failing'],
  ['control','All on me']];
-/* the library: his own lists (LIBRARY.md), six groups of nine, lines word for word */
+/* the library: his own lists (LIBRARY.md), six groups of nine, lines word for word, but the habit's, which
+   opens on the words the grip release hears. The number is the address a line releases when its words name
+   none, chosen by the feeling and the seat the line is about (engine/data/nodes.js) */
 var PRESET_LIB=[
  ['fear','Fear',[
-  ['Fear of the dark','I\'m not safe in the dark'],
-  ['Worry that won\'t stop','I can\'t stop overthinking'],
-  ['Afraid of everything','I\'m afraid of everything'],
-  ['Fear of failing','I will fail'],
-  ['Taking risks','Taking risks is unsafe'],
-  ['Can\'t relax','I\'m afraid to let go and relax'],
-  ['Always on guard','I need to guard myself constantly'],
-  ['Unsafe at rest','I am unsafe when I rest'],
-  ['Moving forward','Moving forward feels unsafe']]],
+  ['Fear of the dark','I\'m not safe in the dark',1],
+  ['Worry that won\'t stop','I can\'t stop overthinking',45],
+  ['Afraid of everything','I\'m afraid of everything',15],
+  ['Fear of failing','I will fail',46],
+  ['Taking risks','Taking risks is unsafe',5],
+  ['Can\'t relax','I\'m afraid to let go and relax',4],
+  ['Always on guard','I need to guard myself constantly',79],
+  ['Unsafe at rest','I am unsafe when I rest',108],
+  ['Moving forward','Moving forward feels unsafe',11]]],
  ['worth','Worth',[
-  ['Not good enough','I\'m not good enough'],
-  ['Not enough','I\'m not enough'],
-  ['How I look','I judge myself solely based on appearance'],
-  ['Not deserving it','I don\'t deserve success or happiness'],
-  ['Must be perfect','I must be perfect to be loved'],
-  ['Needing approval','I\'m unworthy without approval'],
-  ['Just average','I\'m just average, not special'],
-  ['Doubting myself','I doubt my abilities'],
-  ['Taking up space','I am too much if I assert myself']]],
+  ['Not good enough','I\'m not good enough',44],
+  ['Not enough','I\'m not enough',7],
+  ['How I look','I judge myself solely based on appearance',46],
+  ['Not deserving it','I don\'t deserve success or happiness',44],
+  ['Must be perfect','I must be perfect to be loved',40],
+  ['Needing approval','I\'m unworthy without approval',31],
+  ['Just average','I\'m just average, not special',69],
+  ['Doubting myself','I doubt my abilities',85],
+  ['Taking up space','I am too much if I assert myself',65]]],
  ['control','Control',[
-  ['Letting go','I can\'t let go of control'],
-  ['All on me','I have to do it all myself'],
-  ['Losing control','I must be in control to be secure'],
-  ['Being right','I need to be right all the time'],
-  ['Can\'t make mistakes','I can\'t make mistakes'],
-  ['Asking for help','I can\'t ask for help'],
-  ['Slowing down','Relaxation isn\'t productive'],
-  ['Staying alert','I must always stay alert'],
-  ['A habit I can\'t stop','I can\'t stop ']]],
+  ['Letting go','I can\'t let go of control',4],
+  ['All on me','I have to do it all myself',54],
+  ['Losing control','I must be in control to be secure',42],
+  ['Being right','I need to be right all the time',72],
+  ['Can\'t make mistakes','I can\'t make mistakes',40],
+  ['Asking for help','I can\'t ask for help',33],
+  ['Slowing down','Relaxation isn\'t productive',12],
+  ['Staying alert','I must always stay alert',79],
+  ['A habit I can\'t stop','I\'m addicted to ',17]]],
  ['love','Love',[
-  ['A broken heart','I struggle to let go of past ties'],
-  ['Trusting people','I feel uncertain in relying on others'],
-  ['What people think','Others\' opinions determine my value'],
-  ['Being rejected','Openness leads to rejection'],
-  ['Saying what I mean','I\'m afraid to express my truth'],
-  ['Getting close','I\'m afraid of letting others get too close'],
-  ['Putting myself first','It\'s selfish to put myself first'],
-  ['Needing to be needed','I need to be needed'],
-  ['Past hurts','I avoid revisiting my past hurts']]],
+  ['A broken heart','I struggle to let go of past ties',55],
+  ['Trusting people','I feel uncertain in relying on others',78],
+  ['What people think','Others\' opinions determine my value',31],
+  ['Being rejected','Openness leads to rejection',61],
+  ['Saying what I mean','I\'m afraid to express my truth',65],
+  ['Getting close','I\'m afraid of letting others get too close',56],
+  ['Putting myself first','It\'s selfish to put myself first',3],
+  ['Needing to be needed','I need to be needed',63],
+  ['Past hurts','I avoid revisiting my past hurts',62]]],
  ['work','Work',[
-  ['Being found out','I\'m a fraud'],
-  ['Work is my worth','My work defines my value'],
-  ['Working all the time','I need to work all the time to be successful'],
-  ['Doing it myself','If I want something done right, I must do it myself'],
-  ['Failure','Failure is not an option'],
-  ['Having the answers','I must always have the answers'],
-  ['No time','I don\'t have enough time'],
-  ['Money','Material gain equals success'],
-  ['Taking feedback','Feedback means I\'m failing']]],
+  ['Being found out','I\'m a fraud',2],
+  ['Work is my worth','My work defines my value',94],
+  ['Working all the time','I need to work all the time to be successful',108],
+  ['Doing it myself','If I want something done right, I must do it myself',4],
+  ['Failure','Failure is not an option',41],
+  ['Having the answers','I must always have the answers',81],
+  ['No time','I don\'t have enough time',7],
+  ['Money','Material gain equals success',35],
+  ['Taking feedback','Feedback means I\'m failing',46]]],
  ['away','Alone',[
-  ['Feeling alone','I\'m alone'],
-  ['On my own','I\'m always on my own'],
-  ['Not belonging','I don\'t belong'],
-  ['Not being heard','My words don\'t hold value'],
-  ['Not understood','No one understands me'],
-  ['Better alone','I\'m better alone'],
-  ['Standing out','It\'s better to stay unnoticed'],
-  ['Fitting in','I have to blend in to be accepted'],
-  ['Carrying it alone','I must carry my own burdens']]]];
+  ['Feeling alone','I\'m alone',53],
+  ['On my own','I\'m always on my own',13],
+  ['Not belonging','I don\'t belong',107],
+  ['Not being heard','My words don\'t hold value',65],
+  ['Not understood','No one understands me',53],
+  ['Better alone','I\'m better alone',56],
+  ['Standing out','It\'s better to stay unnoticed',2],
+  ['Fitting in','I have to blend in to be accepted',66],
+  ['Carrying it alone','I must carry my own burdens',54]]]];
 var PRESET_ON='', PRESET_VIEW='top', PRESET_SET=0, PRESET_GROUP=0;
 var PRESET_NOTE='source.presets.';
 var PRESET_TICK='M5 12.5l4.5 4.5L19 7.5';
@@ -114,7 +116,7 @@ var PRESET_TURN_IC='M19.6 13.6a7.8 7.8 0 1 1-2.3-7.1L20 9M20 4v5h-5';
 var PRESET_BY={}, PRESET_ORDER=[];
 (function(){
  for(var i=0;i<9;i++)PRESET_LIB.forEach(function(g){
-  var p=g[2][i]; PRESET_BY[p[0]]={sym:g[0],name:p[0],line:p[1]}; PRESET_ORDER.push(p[0]);});
+  var p=g[2][i]; PRESET_BY[p[0]]={sym:g[0],name:p[0],line:p[1],at:p[2]}; PRESET_ORDER.push(p[0]);});
  PRESET_TOP.forEach(function(p){PRESET_BY[p[1]].sym=p[0];});})();
 function presetWho(){
  return (typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&CURP&&CURP.id&&!showOnly(CURP))?CURP.id:'';}
@@ -126,49 +128,72 @@ function presetKeep(n){
  var k=PRESET_NOTE+presetWho(), t=JSON.stringify(n);
  try{STORE.set(k,t); if(STORE.get(k)===t)return;}catch(e){}
  status('This browser would not save which buttons are done, so their marks will not be kept.','fail');}
+function presetFlat(x){return String(x||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();}
+/* the address of the library line the words open with, for words that name none (qpgIds) */
+function presetAt(words){
+ var t=presetFlat(words), hit=null;
+ PRESET_ORDER.forEach(function(x){var p=PRESET_BY[x], l=presetFlat(p.line);
+  if((t===l||t.indexOf(l+' ')===0||t.indexOf(l+',')===0||t.indexOf(l+'.')===0)&&(!hit||l.length>presetFlat(hit.line).length))hit=p;});
+ return hit&&BY[hit.at]&&BY[hit.at].cf?[BY[hit.at]]:[];}
+/* the habit's words with nothing after them name nothing: Start asks for the word and runs nothing */
+function presetBare(words){return /^i(?:'m| am) addicted to\W*$/.test(presetFlat(words));}
 /* the run a press on Start became. qrGo and the grip door call this with the run's id and its words; it is
    noted only when those words still open with the line a button put there */
 function presetRan(runId,words){
- var flat=function(x){return String(x||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();};
- if(!presetWho()||!runId||!PRESET_ON||flat(words).indexOf(flat(PRESET_ON))!==0)return;
+ if(!presetWho()||!runId||!PRESET_ON||presetFlat(words).indexOf(presetFlat(PRESET_ON))!==0)return;
  var name=PRESET_ORDER.filter(function(x){return PRESET_BY[x].line===PRESET_ON;})[0]; if(!name)return;
  var n=presetNote(); n.runs[runId]=name; presetKeep(n);}
 /* the library names a story carries: its words hold the line, or it reaches every address the line reaches.
-   The habit is carried by a story the grip release hears */
+   The habit is carried by a story the grip release hears. A line's addresses are read once and a story once:
+   the reader is the dear part, and it ran once a line a story on every draw */
+var PRESET_REACH={}, PRESET_READ=0, PRESET_SAID={}, PRESET_DUE=0, PRESET_MORE=false;
 function presetHeard(text){
- var flat=function(x){return String(x||'').toLowerCase().replace(/[\u2018\u2019]/g,"'");};
- if(!text||srcSafe(text))return [];
- var t=flat(text), at={};
+ if(!text)return [];
+ if(PRESET_SAID.hasOwnProperty(text))return PRESET_SAID[text];
+ /* a draw reads lines and stories for 12 ms and no more; what is left is read after it, and the board waits */
+ while(PRESET_READ<PRESET_ORDER.length){
+  if(performance.now()>PRESET_DUE){PRESET_MORE=true; return [];}
+  var x=PRESET_ORDER[PRESET_READ++];
+  PRESET_REACH[x]=qrFoundFromText(PRESET_BY[x].line).map(function(a){return a.i;});}
+ if(performance.now()>PRESET_DUE){PRESET_MORE=true; return [];}
+ if(srcSafe(text))return PRESET_SAID[text]=[];
+ var t=presetFlat(text), at={};
  qrFoundFromText(text).forEach(function(a){at[a.i]=1;});
- return PRESET_ORDER.filter(function(name){
-  var line=PRESET_BY[name].line;
+ return PRESET_SAID[text]=PRESET_ORDER.filter(function(name){
   if(name==="A habit I can't stop")return !!gripIn(text);
-  if(t.indexOf(flat(line))>=0)return true;
-  var ids=qrFoundFromText(line);
-  return ids.length>0&&ids.every(function(a){return at[a.i];});});}
+  if(t.indexOf(presetFlat(PRESET_BY[name].line))>=0)return true;
+  var ids=PRESET_REACH[name];
+  return ids.length>0&&ids.every(function(a){return at[a];});});}
 /* WHERE EACH NAME STANDS: 'today' released today, 'gone' released before and stepped aside, 'back' released
    before and carried again by a story kept since. A run ended early marks nothing. And the board: twelve
    names, a gone one's place taken first by what a kept story carries, else by the next name not yet done */
 function presetState(){
  var st={}, board=PRESET_TOP.map(function(p){return p[1];}), pid=presetWho();
+ PRESET_DUE=performance.now()+12; PRESET_MORE=false;
  if(!pid)return {st:st,board:board};
  var n=presetNote(), last={};
  rcptOf(pid,false).forEach(function(r){
   var name=r&&!r.halted&&n.runs[r.id];
   if(name&&PRESET_BY[name]&&!(last[name]>r.t))last[name]=r.t;});
  var said=((CURP.story&&CURP.story.entries)||[]).slice().sort(function(a,b){return String(b.t).localeCompare(String(a.t));});
- var heard=said.map(function(e){return {t:e.t,names:presetHeard(e.text)};}), today=relDayStamp();
+ var today=relDayStamp();
  Object.keys(last).forEach(function(name){
   st[name]=relDayStamp(last[name])===today?'today'
-   :heard.some(function(h){return h.t>last[name]&&h.names.indexOf(name)>=0;})?'back':'gone';});
+   :said.some(function(e){return e.t>last[name]&&presetHeard(e.text).indexOf(name)>=0;})?'back':'gone';});
  if(n.board&&n.board.length===board.length&&n.board.every(function(x){return PRESET_BY[x];}))board=n.board.slice();
+ /* stories still unread: nothing steps aside or moves until they are, a moment later (presetBody) */
+ if(PRESET_MORE){Object.keys(st).forEach(function(x){if(st[x]!=='today')delete st[x];}); return {st:st,board:board};}
  var was=board.join('|');
  var free=function(x){return st[x]!=='gone'&&st[x]!=='today'&&board.indexOf(x)<0;};
  var backs=PRESET_ORDER.filter(function(x){return st[x]==='back';});
- var next=backs.concat([].concat.apply([],heard.map(function(h){return h.names;})),PRESET_ORDER);
+ /* a gone name's place: one that came back, else what a kept story carries, newest first, else the next */
+ var fill=function(){
+  var c=backs.filter(free)[0];
+  for(var i=0;!c&&i<said.length;i++)c=presetHeard(said[i].text).filter(free)[0];
+  return c||PRESET_ORDER.filter(free)[0];};
  board.forEach(function(x,i){
   if(st[x]!=='gone')return;
-  var c=next.filter(free)[0]; if(c)board[i]=c;});
+  var c=fill(); if(c&&!PRESET_MORE)board[i]=c;});
  /* one that came back returns even when no place is empty: it takes the last place nobody has released */
  backs.filter(function(x){return board.indexOf(x)<0;}).forEach(function(x){
   for(var i=board.length-1;i>=0;i--)if(!st[board[i]]){board[i]=x; return;}});
@@ -240,7 +265,8 @@ function presetBody(){
  [].forEach.call(h.querySelectorAll('[data-view]'),function(b){
   b.setAttribute('aria-selected',String(b.getAttribute('data-view')===PRESET_VIEW));});
  h.querySelector('.pre-turn').classList.toggle('pre-away',lib);
- presetSync();}
+ presetSync();
+ if(PRESET_MORE)setTimeout(presetBody,0);}
 /* a new view, from the switch or a group: fades in and rises; the end state at once where motion is off */
 function presetRise(){
  var el=document.getElementById('pre-view'); if(!el||presetStill())return;

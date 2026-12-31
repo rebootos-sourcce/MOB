@@ -1441,6 +1441,9 @@ function qpgIds(text){
  var f=qrFoundFromText(text).map(function(n){return n.i;});
  /* words that name an address are the person asking for it, today or not */
  if(f.length)return f;
+ /* a preset's line that names none has its own address (ui/presets.js) */
+ var own=typeof presetAt==='function'?presetAt(text):[];
+ if(own.length)return [own[0].i];
  /* words that name none: the heaviest addresses this record carries that have
     not been released today (relDayFresh), so asking twice in a day never serves
     the same three twice. When everything heavy is done for today, none. */
@@ -1464,11 +1467,12 @@ function qpgRun(raw,mkUse,box,total,pick,unsaid){
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
+ if(typeof presetBare==='function'&&presetBare(t)){status('Type what it is after those words, then press Start.','fail'); if(box)box.focus(); return;}
  /* words that name an addiction open the grip release and no other, 31 December (engine/grip.js) */
  var grip=!pick&&(gripIn(t)||gripHint(t));
  if(grip){var told=qrStoryOf(t); if(typeof sfx==='function')sfx('tap'); gripOpen(grip.thing,tot,told?{story_t:told.t}:undefined); if(RUN.open&&typeof presetRan==='function')presetRan(RUN.id,t); return;}
  var ids=pick||qpgIds(t);
- if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'Nothing on this record is open to release yet.','fail'); return;}
+ if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'These words name no feeling yet, and this record holds nothing else to release. Add how it feels, such as afraid, ashamed or angry, then press Start.','fail'); return;}
  if(typeof sfx==='function')sfx('tap');
  if(typeof showOnly==='function'&&showOnly()){
   /* A WORKED EXAMPLE SHOWS THE POP-UP AND RUNS NOTHING (the 16 October

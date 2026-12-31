@@ -8,11 +8,14 @@
    these? Do these disappear off their board? Does something new come on?"
 
    FILL    a button fills the box and nothing starts; Start is the person's press
+   BLANK   a person with nothing on their record can start every one of the fifty four, at both sizes
+   SPEED   a draw with a hundred and twenty stories kept is under 50 ms
+   OLD     a receipt as trunk's build writes it still loads and is drawn over
    DONE    a release run to its end from a button marks it for the day; one left
            at the ready screen or ended early marks nothing
    NEXT    the next day it steps aside: a kept story's line comes in first, else
            the next one not yet done; a newer story that carries it brings it back
-   HABIT   the box opens on "I can't stop" and the grip release hears the word
+   HABIT   the box opens on "I'm addicted to", the grip release hears the word, the bare words start nothing
    TURNS   no name is on two boards of one turn
    KEPT    nothing is sent, the record's shape does not move, a worked example
            keeps nothing and a deleted profile's note goes with it
@@ -31,7 +34,7 @@ const g = t => console.log('\n=== ' + t + ' ===');
 (async () => {
   const browser = await chromium.launch();
   const sent = [], errs = [];
-  async function open(w, h) {
+  async function open(w, h, blank) {
     const cx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 500 });
     const p = await cx.newPage(); p.cx = cx; p.setDefaultTimeout(15000);
     p.on('pageerror', e => errs.push(String(e.message).slice(0, 200)));
@@ -39,16 +42,16 @@ const g = t => console.log('\n=== ' + t + ' ===');
     await p.goto(FILE, { waitUntil: 'load' });
     await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 });
     await p.waitForTimeout(400);
-    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose();
+    await p.evaluate(blank => { if (typeof OB !== 'undefined' && OB.open) obClose();
       document.querySelectorAll('#login,.ob,#ftut').forEach(e => e.remove());
       ftBefore = () => false; ftAuto = () => false; window.QR_WALK_OFF = true;
       REL_WORD_S = 0.0004; REL_GAP_S = 0.001; REL_HEAD_S = 0; REL_FRAME_S = 0;
-      CHARGES.forEach(c => { S.charge[c] = 7; }); pSave(); relAudioSet('voice', false);
-      setTab(TAB.QUICK); render(); });
+      if (!blank) { CHARGES.forEach(c => { S.charge[c] = 7; }); pSave(); }
+      relAudioSet('voice', false); setTab(TAB.QUICK); render(); }, !!blank);
     await p.waitForTimeout(500);
     return p;
   }
-  const board = p => p.evaluate(() => { qpgRender(); return [...document.querySelectorAll('.pre-board .pre-w')].map(b => ({ n: b.dataset.name, done: b.classList.contains('pre-done'), tip: b.dataset.tip })); });
+  const board = async p => { await p.evaluate(() => qpgRender()); await p.waitForFunction(() => !PRESET_MORE); return p.evaluate(() => { return [...document.querySelectorAll('.pre-board .pre-w')].map(b => ({ n: b.dataset.name, done: b.classList.contains('pre-done'), tip: b.dataset.tip })); }); };
   const press = (p, name) => p.locator('#pre-view [data-name="' + name + '"]').click();
   const box = p => p.evaluate(() => { const t = document.getElementById('qpg-text'); return { v: t.value, at: t.selectionStart, open: !!RUN.open }; });
   const start = async p => { await p.locator('#qpg-go').click(); await p.waitForTimeout(300); };
@@ -129,7 +132,7 @@ const g = t => console.log('\n=== ' + t + ' ===');
   if (!(await board(p)).some(x => x.n === h)) ok(false, 'the habit is on the board');
   await press(p, h); await p.waitForTimeout(600);
   b = await box(p);
-  ok(b.v === "I can't stop " && b.at === b.v.length && !b.open, 'the box opens on "I can\'t stop", the cursor after it: ' + JSON.stringify(b));
+  ok(b.v === "I'm addicted to " && b.at === b.v.length && !b.open, 'the box opens on "I\'m addicted to", the cursor after it: ' + JSON.stringify(b));
   await p.keyboard.type('scrolling'); await start(p);
   ok(await p.evaluate(() => !!gripRun() && gripRun().thing === 'scrolling' && RUN.phase === 'welcome'), 'the grip release hears it and waits on Begin');
   await finish(p);
@@ -146,6 +149,69 @@ const g = t => console.log('\n=== ' + t + ' ===');
   const ex = await p.evaluate(() => { loadP(0); showMark(CURP); setTab(TAB.QUICK); qpgRender(); return { ex: showOnly(CURP), who: presetWho(), done: document.querySelectorAll('.pre-done').length }; });
   ok(ex.ex && !ex.who && !ex.done, 'a worked example keeps nothing: ' + JSON.stringify(ex));
   await p.cx.close();
+
+  g('BLANK');
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const z = await open(w, h, true);
+    ok(await z.evaluate(() => Object.keys(BY).every(k => !(BY[k].sq > 0))), w + ': the record is blank');
+    const names = await z.evaluate(() => PRESET_TOP.map(t => t[1]));
+    const stuck = [];
+    for (const name of names) {
+      await press(z, name); await z.waitForTimeout(450);
+      if (name === "A habit I can't stop") await z.keyboard.type('sugar');
+      await start(z);
+      if (!await z.evaluate(() => !!RUN.open && RUN.plan.length > 0)) stuck.push(name);
+      await close(z);
+    }
+    ok(!stuck.length, w + ': each of the twelve first buttons starts: ' + stuck.join(', '));
+    const all = await z.evaluate(() => PRESET_ORDER.filter(name => { const line = PRESET_BY[name].line;
+      document.getElementById('qpg-text').value = name === "A habit I can't stop" ? line + 'sugar' : line; qpgGenerate();
+      const on = !!RUN.open && RUN.plan.length > 0; try { relClose(); } catch (e) {} return !on; }));
+    ok(!all.length, w + ': and each of the fifty four: ' + all.join(', '));
+    await z.evaluate(() => { document.getElementById('qpg-text').value = ''; });
+    /* the habit's bare words ask for the word */
+    await press(z, "A habit I can't stop"); await z.waitForTimeout(500); await start(z);
+    const bare = await z.evaluate(() => ({ open: !!RUN.open, said: document.getElementById('status').textContent, box: document.getElementById('qpg-text').value }));
+    ok(!bare.open && /Type what it is/.test(bare.said) && bare.box === "I'm addicted to ", w + ': Start on the bare words asks for the word and starts nothing: ' + JSON.stringify(bare));
+    for (const word of ['sugar', 'my phone', 'scrolling']) {
+      await press(z, "A habit I can't stop"); await z.waitForTimeout(500); await z.keyboard.type(word); await start(z);
+      ok(await z.evaluate(v => !!gripRun() && gripRun().thing === v, word), w + ': "' + word + '" reaches the grip release');
+      await close(z);
+      await z.evaluate(() => { document.getElementById('qpg-text').value = ''; });
+    }
+    /* their own words that name none: said, with what would let it run */
+    const own = await z.evaluate(() => { document.getElementById('qpg-text').value = 'My desk is by the window'; qpgGenerate();
+      const a = { open: !!RUN.open, said: document.getElementById('status').textContent };
+      document.getElementById('qpg-text').value = 'My desk is by the window and I feel afraid'; qpgGenerate();
+      a.then = !!RUN.open; try { relClose(); } catch (e) {} return a; });
+    ok(!own.open && /Add how it feels/.test(own.said) && own.then, w + ': typed words naming none are told what to add, and then run: ' + JSON.stringify(own));
+    if (w > 1000) {
+      await z.evaluate(() => { document.getElementById('qpg-text').value = ''; });
+      await press(z, 'How I look'); await z.waitForTimeout(500); await start(z);
+      const cut = await finish(z);
+      ok(!cut && await z.evaluate(() => rcptOf(CURP.id, false).slice(-1)[0].addr.join() === '46' && !!document.querySelector('.pre-board [data-name="How I look"].pre-done')), 'and a blank person finishes one on the line\u2019s own address, marked');
+    }
+    await z.cx.close();
+  }
+
+  g('SPEED');
+  const f = await open(1440, 900);
+  const ms = await f.evaluate(() => {
+    CURP.story = { entries: Array.from({ length: 120 }, (_, i) => ({ t: new Date(Date.now() - 36e5 * (200 - i)).toISOString(),
+      text: 'Day ' + i + '. The meeting ran long and my manager talked over me again. I went home, ate standing up and did not call my sister back.' })) };
+    const old = new Date(Date.now() - 864e5 * 9).toISOString(), n = { v: 1, runs: {}, board: null };
+    PRESET_TOP.slice(0, 6).forEach((t, i) => { n.runs['release_old' + i] = t[1]; });
+    STORE.set('source.presets.' + CURP.id, JSON.stringify(n));
+    /* receipts in the shape trunk writes them, thirteen keys and no more */
+    STORE.set(RCPT_KEY, JSON.stringify({ v: RCPT_V, rows: PRESET_TOP.slice(0, 6).map((t, i) => ({ id: 'release_old' + i, pid: CURP.id, t: old, origin: 'quick', addr: [1], lines: 4, said: 2, put: 2, fresh: 0, halted: false, cq0: 40, cq1: 41, dq0: 20, dq1: 19, entry: null })) }));
+    const time = () => { const a = performance.now(); presetBody(); return Math.round(performance.now() - a); };
+    PRESET_SAID = {}; PRESET_REACH = {}; PRESET_READ = 0; const first = time(); let worst = first, draws = 1; while (PRESET_MORE && draws < 100) { worst = Math.max(worst, time()); draws++; }
+    const again = time();
+    return { first, worst, draws, again, old: rcptOf(CURP.id, false).length, why: rcptRead().rows.map(rcptWhy).filter(Boolean), moved: presetState().board.slice(0, 6).filter((x, i) => x !== PRESET_TOP[i][1]).length };
+  });
+  ok(ms.old === 6 && !ms.why.length && ms.moved === 6, 'a receipt as trunk writes it loads, and the next day\u2019s board is read off it: ' + JSON.stringify(ms));
+  ok(ms.worst < 50 && ms.again < 50 && ms.draws < 100, 'a draw with 120 stories kept is under 50 ms: worst ' + ms.worst + ' of ' + ms.draws + ', then ' + ms.again);
+  await f.cx.close();
 
   g('PHONE');
   const q = await open(390, 844);
