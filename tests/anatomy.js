@@ -129,7 +129,7 @@ const ROUND_TRIP=1e-9;         /* measure.js's own bound for its landmark round 
    organ: the aorta and the splenic artery run left of centre, and 40 (since
    21 November) leaves the front of that aorta, the pancreatic
    body lies left of centre, the liver is on the right. */
-const ONESIDE={35:'left', 40:'left', 41:'left', 42:'left', 47:'right', 48:'right', 52:'left'};
+const ONESIDE={35:'left', 40:'left', 41:'left', 42:'left', 47:'right', 48:'right', 52:'left',44:'left'};
 /* The names corrected on 12 and 13 November, each from a page of the atlas the
    owner sent (nodes.js says which). Pinned so a change to one is a named diff
    in this file and not a silent edit to a data table. */

@@ -224,7 +224,7 @@ var UNPACK_BASE={
  'avatar point throat':'Throat is about willpower.',
  'avatar point third eye':'Third eye is about perception.',
  'avatar point crown':'Crown is about your connection.',
- 'harmonic':'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
+ 'harmonic':'The harmonic plays your heaviest places, loudest first and rougher the lower your CQ, and once it is on a pick plays only that.',
  'harmonic speakers':'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, a few beats a second apart.',
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each

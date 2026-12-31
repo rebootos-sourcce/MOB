@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8135 e2a21da0 2026-12-31 19:31"><head><meta charset="utf-8">
+<html lang="en" data-build="v8144 51e2a827 2026-12-31 22:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -5152,14 +5152,15 @@ g.stmk-t{pointer-events:bounding-box}
 /* the seats' pills on the divider between Front and Back (owner ruling 24 December): the disc the canvas draws at the left
    end, the name, and the load at the right, all on one line down the pill's middle */
 .bm-spn,.bm-spv,.bm-spw,.bm-spd{display:none}
-/* THE WORD AND THE FIVE DOTS, 28 December: rings and never filled discs, in the
-   ink of the words around them. A lit dot is a heavy ring, an unlit one a faint
-   hairline ring */
-.std{display:inline-flex;flex:none;gap:3px;vertical-align:middle}
-.std i{box-sizing:border-box;width:7px;height:7px;border-radius:50%;border:1px solid currentColor;opacity:.3}
-.std i.on{border-width:2px;opacity:.85}
+/* THE WORD AND THE NERVE MARK, 31 December: the mark stands centred in its
+   line. The seats' pills are a dark plate on every theme, so they take the
+   dark sheet's two ends of the ramp */
+.fr-v .nv5,.ich-pc .nv5,.bm-spd .nv5{flex:0 0 auto;align-self:center;transform:none}
+.bm-seatp{--good:#68CBA4;--bad:#D4736D}
+/* the Insight chain's mark stands where a column of figures stood, one size up */
+:is(#lpanel,#rpanel,.top) .ich-pc .nv5,:is(#lpanel,#rpanel,.top) .ich-pc .nv5 svg{width:calc(18px * var(--tk,1));height:calc(18px * var(--tk,1))}
 .bm-seatp.twin .bm-spw,.bm-seatp.twin .bm-spd{display:block;position:absolute;white-space:nowrap;color:#C3C9D0}
-.bm-seatp.twin .bm-spd{right:9px;top:8px;line-height:10px}
+.bm-seatp.twin .bm-spd{right:8px;top:5px;line-height:0}
 .bm-seatp.twin .bm-spw{left:42px;top:21px;font-family:var(--sans,'Onest',sans-serif);font-size:11px;line-height:14px}
 .bm-seatp.twin .bm-spw .stw-a{margin-left:3px}
 .bm-seatp.twin .bm-sp,.bm-seatp.twin .bm-spb{width:var(--pw)}
@@ -7958,10 +7959,8 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
  transition:all var(--t-micro) var(--ease-out)}
 /* the nerve mark (component.js, nerve5Html), ring not fill, on the pill's
    centre line rather than its text baseline. The pill's left padding gives
-   up 4px to it so the name does not move right by the whole mark. Open
-   reads in --mid, the three impaired rungs in --ink, blocked in --alarm,
-   the colours the Insight rail's four marks used, and the shape always
-   carries the state on its own. */
+   up 4px to it so the name does not move right by the whole mark. The five
+   colours are below, and the shape always carries the state on its own. */
 .ip[data-nv]{padding-left:10px}
 /* on the text's baseline like the name and the figure beside it, then 3px
    down to sit on the name's middle: a centred item in a baseline row pulls
@@ -7969,8 +7968,15 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
 .nv5{flex:0 0 15px;width:15px;height:15px;align-self:baseline;transform:translateY(3px);display:inline-flex;color:var(--ink)}
 .nv5 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;
  stroke-linecap:round;stroke-linejoin:round}
-.nv5[data-nv="open"]{color:var(--mid)}
-.nv5[data-nv="blocked"]{color:var(--alarm)}
+/* FIVE STEPS, OPEN TO BLOCKED, 31 December: the two muted ends the sheet
+   already holds, --good and --bad, and three mixes between them round the hue
+   circle, so the middle runs through olive and ochre. Never the alarm red. The
+   shape says the state on its own. */
+.nv5[data-nv="open"]{color:var(--good)}
+.nv5[data-nv="impaired"]{color:color-mix(in oklch,var(--good) 75%,var(--bad))}
+.nv5[data-nv="moderate"]{color:color-mix(in oklch,var(--good) 50%,var(--bad))}
+.nv5[data-nv="heavy"]{color:color-mix(in oklch,var(--good) 25%,var(--bad))}
+.nv5[data-nv="blocked"]{color:var(--bad)}
 .ip b{font-weight:var(--w-text);opacity:.66;font-family:var(--num);font-size:.84em;color:var(--c)}
 .ip:hover{border-color:color-mix(in srgb,var(--c) 70%,transparent);
  background:color-mix(in srgb,var(--c) 26%,transparent)}
@@ -13141,7 +13147,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ich-nm{padding:0}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ich-nv{grid-area:nv;position:relative;z-index:2;display:flex;align-items:center;gap:6px;height:16px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.01em;color:var(--tw-mid,#57504A)}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ich-nv .nv5,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ich-nv svg{width:16px;height:16px;flex:none}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ich-pc{grid-area:pc;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:var(--tw-ink,#1B1714)!important;font-variant-numeric:tabular-nums}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ich-pc{grid-area:pc;position:relative;z-index:2;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:var(--tw-ink,#1B1714)!important;font-variant-numeric:tabular-nums}
 /* nothing selected: a hairline, then the sentence; and with a reading on
    the plate the second card is not drawn (FIELD_DEFECTS 15, 19) */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10));font-size:13px;line-height:20px;color:var(--tw-mid,#57504A);font-weight:var(--w-text)}
@@ -18101,7 +18107,7 @@ var ANAT=[
     sided. The unit is the table's own aorta offset, not an atlas
     measurement. */
  {s:'Superior mesenteric plexus, round the artery\'s origin from the aorta at L1',
-  ids:[40], v:[[20,1]]},
+  ids:[40], v:[[20,0.7]]},
  /* THE NECK, moved from BMPROP on 21 November on the owner's ruling ("place
     the plexus and the nerves where they're supposed to be, and we'll figure
     out what words go there"), on the two neck knots ANATSPINE gained the same
@@ -18157,7 +18163,7 @@ var ANAT=[
     They come through under the xiphoid. CHANGED 25 December: the
     xiphisternal joint is level with T9 and the drawn breastbone ends there,
     so under it is the xiphoid's tip, T10, 17 on this count. Offset BMPROP's. */
- {s:'Anterior cutaneous branches of the thoraco-abdominal nerves, under the tip of the xiphoid at T10', ids:[46], v:[[17,-2],[17,2]]},
+ {s:'Anterior cutaneous branches of the thoraco-abdominal nerves, under the tip of the xiphoid at T10', ids:[46], v:[[17,-1.8],[17,1.8]]},
  /* THE REST OF BMPROP THAT A PAGE REACHES, 29 November, the same ruling and the same
     method as the eight above: a level read off a structure or a landmark a
     page of Rohen 7e labels, and the offset from the midline carried over
@@ -18195,14 +18201,21 @@ var ANAT=[
     below the body of the first lumbar vertebra: L1 to L2, one unit either
     side, the aorta offset 40 carries. */
  {s:'Thoracic sympathetic ganglia, the chain beside the seventh thoracic vertebra', ids:[59], v:[[14,-1.9],[14,1.9]]},
- {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-1],[20.5,1]]},
+ {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-0.7],[20.5,0.7]]},
  /* 34, the greater splanchnic nerve. p.280 (item 12) draws it on the
     thoracic vertebrae below the right primary bronchus (5) down to the
     diaphragm (20); p.327 (items 4, 5 and 7) takes it through the lumbar part
     of the diaphragm into the celiac ganglion. From the bronchi at the
     tracheal bifurcation, T4 to T5, the Heart knot 11.5, to the celiac at
     19.5, both knots this ruler already has, so 15.5 is the middle. */
- {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-2],[15.5,2]]},
+ /* THE SOLAR GRID, 31 December, his words: "make sure that they're exact", then "a lot of these don't look like they're
+    lined up perfectly. Maybe I'd use a smaller grid". Heights are the vertebra each row cites and are unmoved, so no
+    pitch is. The step out from the midline is 0.7, about 1.4 cm (the point of the shoulder is 10.75 out, about 21 cm).
+    By standard anatomy, no page read gives a distance: the aorta and what hangs off it, one step left (35, 40, 44), its
+    ganglia one step each side (39); the crus two (37) and the vagal branches to the liver two right (47); the adrenals
+    three (43, 45); liver, spleen, pancreas and kidneys four (48, 41, 42, 38). 34 and 46 share a line just inside the
+    chain, which stands 1.9 out. The organs are not even left and right, so the points are not. */
+ {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-1.8],[15.5,1.8]]},
  /* 37, the lesser splanchnic nerve, which BMPROP's own research and
     NOSTRUCT's near candidate both read "Splanchnic Plexus" as. nodes.js
     has carried the name since 6 December, once canon.json moved first.
@@ -18210,22 +18223,22 @@ var ANAT=[
     diaphragm, and p.334's schematic (item 32) brings it into the celiac and
     aorticorenal ganglia (9 and 37) just below the twelfth rib. A short
     course whose middle is the crus, T12, 19. */
- {s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-2.6],[19,2.6]]},
+ {s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-1.4],[19,1.4]]},
  /* 41, the splenic plexus. p.279 labels the splenic artery and splenic
     plexus (20) leaving the celiac trunk and celiac plexus (21) for the
     spleen (18), so it stands at the celiac level, 19.5, on the left. */
  /* MOVED 27 December in from 13 cm: the spleen stands about 4.5 to 6 cm left of
     the midline (anatomyatlases.org, Spleen). */
- {s:'Splenic plexus, along the splenic artery to the spleen', ids:[41], v:[[19.5,2.9]]},
+ {s:'Splenic plexus, along the splenic artery to the spleen', ids:[41], v:[[19.5,2.8]]},
  /* 42, the pancreatic plexus. No page read labels the plexus itself, so the
     landmark is the organ, as 74's is the muscle: p.325's horizontal section
     is printed as "at the level of 12th thoracic vertebra" and carries the
     pancreas (25) beside the superior mesenteric artery (23). T12 is 19. */
- {s:'Pancreatic plexus, over the body of the pancreas at T12', ids:[42], v:[[19,2.4]]},
+ {s:'Pancreatic plexus, over the body of the pancreas at T12', ids:[42], v:[[19,2.8]]},
  /* 48, the hepatic plexus. p.279 labels the proper hepatic artery and
     hepatic plexus (10) off the same celiac trunk (21), so the celiac level,
     on the right, the liver's side. */
- {s:'Hepatic plexus, along the hepatic artery from the celiac trunk', ids:[48], v:[[19.5,-3.4]]},
+ {s:'Hepatic plexus, along the hepatic artery from the celiac trunk', ids:[48], v:[[19.5,-2.8]]},
  /* 47, the hepatic branches of the anterior vagal trunk. p.327 (item 2)
     labels the anterior and posterior vagal trunks where the oesophagus
     passes the diaphragm, and p.278's schematic marks that narrowing "at the
@@ -18234,14 +18247,14 @@ var ANAT=[
     liver, on the right. */
  /* MOVED 27 December from 9 cm out at T10: they run from the food pipe opening
     across the lesser omentum to the liver hilum; this is the middle of that run. */
- {s:'Hepatic branches of the anterior vagal trunk, across the lesser omentum', ids:[47], v:[[18.5,-1.2]]},
+ {s:'Hepatic branches of the anterior vagal trunk, across the lesser omentum', ids:[47], v:[[18.5,-1.4]]},
  /* 35, the aortic plexus on the front of the abdominal aorta, between the
     superior and inferior mesenteric arteries: p.335 labels both ganglia on
     the aorta (10 and 25) and p.328 both arteries (2 and 25). The superior
     is at L1 (p.328 and 40 above); the inferior has no vertebra on any page
     read and is taken at L3, standard. L2, 21, is the middle, on the
     aorta's left like 40. A team pick, open to correction. */
- {s:'Abdominal aortic plexus, on the abdominal aorta between the two mesenteric arteries, L2', ids:[35], v:[[21,1]]},
+ {s:'Abdominal aortic plexus, on the abdominal aorta between the two mesenteric arteries, L2', ids:[35], v:[[21,0.7]]},
  /* 52, the thoracic aortic plexus. The plexus is unlabelled on every page
     read; the descending aorta is p.278's item 25, from the aortic arch (19)
     to the diaphragm, where p.334's schematic carries it into the abdomen.
@@ -18370,12 +18383,12 @@ var ANAT=[
     suprarenal plexus and the adrenal medulla sit on the kidney's upper pole,
     at T12, standard and not printed. Out from the midline 3.4, the distance
     the approved nerve art draws its renal plexuses at. */
- {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-3.4],[20.5,3.4]]},
+ {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-2.8],[20.5,2.8]]},
  /* MOVED 27 December in from 6 cm: the gland sits above and to the inner side of the kidney. */
- {s:'The adrenal and its suprarenal plexus, above the kidney toward the spine, at T12', ids:[43,45], v:[[19,-2.8],[19,2.8]]},
+ {s:'The adrenal and its suprarenal plexus, above the kidney toward the spine, at T12', ids:[43,45], v:[[19,-2.1],[19,2.1]]},
  /* CHANGED 25 December: off the charts' mark, which stood under the drawn
     navel. The navel on this figure is at 42.3, 22.31 on this count. */
- {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], v:[[22.31,0]]},
+ {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], v:[[22.31,0.7]]},
  /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
     November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
     index lists none (plexus, p.517 on: inferior hypogastric 347, 359 and 472,
@@ -19939,14 +19952,13 @@ function nodeStateOf(w){
  var x=weightShown(w);
  for(var i=0;i<NODESTATE_PROPOSED.length;i++) if(x>=NODESTATE_PROPOSED[i].at)return NODESTATE_PROPOSED[i];
  return NODESTATE_PROPOSED[NODESTATE_PROPOSED.length-1];}
-/* THE DOTS A PANEL FACE DRAWS BESIDE THE WORD, 28 December, approved as his
-   table: flowing none, then 2, 3, 4 and 5. One dot is left unused. Panels say
-   the word and the dots and keep the percent for hover, tap and the drill. */
-NODESTATE_PROPOSED.forEach(function(s,i){s.dots=[5,4,3,2,0][i];});
 /* A GOOD THING, OR A SHARE, IS NEVER IMPAIRED. Coherence, vitality, radiance,
    flow and the six action shares run the other way, more is more, so they get
    words of their own and one dot for each fifth. The team's pick. Read off the
-   whole percent the drill prints. */
+   whole percent the drill prints.
+   OVERRIDDEN 31 December: the panels read every row off NERVE5 with the nerve
+   mark, a good thing from its other end (stFace, ui/component.js). Nothing
+   calls amountOf now; it is held by the tests only. */
 const AMOUNTSTATE=[
  {at:81, nm:'full',   dots:5},
  {at:61, nm:'high',   dots:4},
@@ -22469,7 +22481,10 @@ var PMBANDS=[
  {k:'eye',   c:PAL['3rd Eye'],nm:'Third Eye', b:'3rd Eye',yp:10.57,r:8},
  {k:'throat',c:PAL.Throat,    nm:'Throat',    b:'Throat', yp:20.91,r:9},
  {k:'heart', c:PAL.Heart,     nm:'Heart',     b:'Heart',  yp:30.51,r:13},
- {k:'solar', c:PAL.Solar,     nm:'Solar',     b:'Solar',  yp:40.21,r:11},
+ /* MOVED 31 December, his words: "make sure that the solar plex points are in the correct location". The ring stood at
+    40.21, L2, under its own words (FLOWSEAT: celiac plexus, T12 to L1). It stands on the celiac plexus now, 19.5 on
+    ANATSPINE. hy is the height its pitch is read from, unmoved, because the pitch of a place never moves (15 December). */
+ {k:'solar', c:PAL.Solar,     nm:'Solar',     b:'Solar',  yp:37.8, hy:40.21,r:11},
  {k:'sacral',c:PAL.Sacral,    nm:'Sacral',    b:'Sacral', yp:47.02,r:10},
  {k:'root',  c:PAL.Root,      nm:'Root',      b:'Root',   yp:53.55,r:12}];
 /* THE CROWN AND THE THROAT, CORRECTED 11 DECEMBER (TASKS.md BI3a, BI3b).
@@ -22670,7 +22685,7 @@ var FIELDHZ={109:1074,110:1185,111:285,112:174};
 /* the whole register's span, the one place a player bounds a carrier */
 var REGISTER_LO=174, REGISTER_HI=1185;
 function regAnchors(){
- return PMBANDS.map(function(b){return {y:b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
+ return PMBANDS.map(function(b){return {y:b.hy||b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
 /* an address's measured height on the figure and its provenance, or a null y */
 function regHeight(n){
  var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
@@ -28581,7 +28596,7 @@ var UNPACK_BASE={
  'avatar point throat':'Throat is about willpower.',
  'avatar point third eye':'Third eye is about perception.',
  'avatar point crown':'Crown is about your connection.',
- 'harmonic':'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
+ 'harmonic':'The harmonic plays your heaviest places, loudest first and rougher the lower your CQ, and once it is on a pick plays only that.',
  'harmonic speakers':'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, a few beats a second apart.',
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
@@ -33009,6 +33024,10 @@ function verpFactor(){var sh=verpShare();if(!sh)return 1;
 function verpRead(){var sh=verpShare();
  return VERP.map(function(v){return {k:v.k,nm:v.nm,side:v.side,d:v.d,mult:VERPMULT[v.k],
   pct: sh?Math.round(sh[v.k]*100):0, n:VERPMIX[v.k]};});}
+/* ONE ACTION BESIDE THE ONE ACROSS FROM IT, 31 December. pct is this action's
+   whole percent of the two (VERP_VS), null where neither was ever seen. n is how many times the two were seen. */
+function verpPair(k){var vs=VERP_VS[k], a=VERPMIX[k]||0, t=a+(VERPMIX[vs]||0);
+ return {vs:vs, n:t, pct:t>0?Math.round(100*a/t):null};}
 /* ---------- the lean ----------
    MATCH PRECEDENCE, ported from scanStory rather than invented. Every
    phrase from every list is scanned longest first, bounded by spaces, and a
@@ -67574,9 +67593,9 @@ function sonifyBand(band,mode){
         and when that is more than SONIFY_SCOPE_CAP, the distinct seat anchors
         of those leaves, which are registered data and never more than seven.
         Never an average, a mean pitch or a transposition.
-     no selection                                   the seat anchors of the
-        seats holding charge in the reading, so the hum is the active field;
-        an unread or empty field is silence
+     no selection                                   the heaviest few places of
+        this reading, voiced by its CQ (sonifyFieldScope); an unread field or
+        one with nothing held is silence
      any kind with no leaves (a law, a mask, a domain...)   the field scope,
         and why says so; it never guesses a tone for it
    An address with no registered tone contributes nothing. The cap is the one
@@ -67593,31 +67612,72 @@ function sonifyScopeOf(ident,kind,carriers,why){
   .sort(function(a,b){return a.hz-b.hz;});
  return {key:ident+'@'+list.map(function(c){return c.hz;}).join(','),kind:kind,carriers:list,why:why||''};
 }
-function sonifyFieldScope(r,why){
- var seats=(r&&!r.unread&&r.seats)?r.seats.filter(function(s){return s&&s.weight>0;}):[];
- return sonifyScopeOf('field','field',seats.map(function(s){return sonifySeatCarrier(s.seat);}),
-  why||(!r||r.unread?'no reading yet':seats.length?'':'no point holds charge'));
-}
+/* THE FIELD IS THE PERSON'S OWN, 31 December. His words: "If I toggle between
+   different people with different CQ, all fully zoomed out, and I hit their
+   tones, it seems to be playing the same tone over and over again." It was.
+   The field scope named the seven point notes for every point holding any
+   charge at all, which is nearly everyone, and charge moved only the loudness.
+
+   So the field is now the heaviest few PLACES, each at its own register tone.
+   A place's pitch still never moves (15 December): what differs between two
+   people is which places sound, how loud each is, and how the chord is voiced.
+
+     which    heaviest charge first, the lower address first on a tie, so one
+              reading is always one sound
+     how many three at CQ 100, four in the middle, five at CQ 0
+     how close two chosen tones keep a ratio apart, from SONIFY_GAP_LOW at CQ 0
+              to SONIFY_GAP_HIGH at CQ 100, and never under SONIFY_APART_HZ,
+              under which the ear hears one wavering pitch and not two
+     how loud the place's charge, times a share by its rank, so the heaviest
+              one leads clearly even where several hold the same charge
+     how rough one less CQ, handed to the player, which gives a low CQ chord
+              more upper harmonics and a high one nearly none
+
+   A CQ that is still waiting on laws (cqSuff) reads as the middle: a floor is
+   not a low score. */
+var SONIFY_APART_HZ=21, SONIFY_GAP_LOW=1.04, SONIFY_GAP_HIGH=1.26,
+    SONIFY_RANK_W=[1,0.55,0.38,0.28,0.22];
+function sonifyCoherence(r){
+ var c=cqFigure(r);
+ return c===null?0.5:Math.max(0,Math.min(1,c/100));}
+function sonifyFieldScope(r,why,mode){
+ var read=!!r&&!r.unread, held=read&&r.carrying?r.carrying.slice():[];
+ var c=read?sonifyCoherence(r):0.5, want=3+Math.round((1-c)*2),
+     ratio=SONIFY_GAP_LOW+(SONIFY_GAP_HIGH-SONIFY_GAP_LOW)*c, picked=[];
+ held.sort(function(a,b){return b.sq-a.sq||a.i-b.i;});
+ for(var i=0;i<held.length&&picked.length<want;i++){
+  var reg=sonifyRegister({kind:'address',id:held[i].i},mode||'harmonic');
+  if(!reg||reg.hz===null)continue;
+  if(picked.some(function(p){
+   return Math.abs(p.hz-reg.hz)<Math.max(SONIFY_APART_HZ,Math.min(p.hz,reg.hz)*(ratio-1));}))continue;
+  picked.push({hz:reg.hz,source:reg.source,id:held[i].i,w:held[i].sq*SONIFY_RANK_W[picked.length]});}
+ var sc=sonifyScopeOf('field','field',picked,
+  why||(!read?'no reading yet':picked.length?'':'nothing held'));
+ sc.rough=Math.round((1-c)*100)/100;
+ /* the balance and the voicing are part of what sounds, so two people with the
+    same places are still two scopes and a switch between them is heard */
+ sc.key+='|'+sc.carriers.map(function(x){return x.w.toFixed(2);}).join(',')+'|'+sc.rough;
+ return sc;}
 function sonifyScope(sel,r,mode){
  if(mode!=='linear'&&mode!=='harmonic')return null;
- if(!sel||typeof sel!=='object'||Array.isArray(sel)||!sel.kind)return sonifyFieldScope(r);
+ if(!sel||typeof sel!=='object'||Array.isArray(sel)||!sel.kind)return sonifyFieldScope(r,'',mode);
  var k=sel.kind, ids;
  if(k==='addr'||k==='atom'){
   var one=Number.isInteger(sel.i)?sonifyRegister({kind:'address',id:sel.i},mode):null;
-  if(!one)return sonifyFieldScope(r,'that address is not registered');
+  if(!one)return sonifyFieldScope(r,'that address is not registered',mode);
   if(one.hz===null)return sonifyScopeOf('address:'+sel.i,'address',[],'that address has no registered tone');
   return sonifyScopeOf('address:'+sel.i,'address',[{hz:one.hz,source:one.source,id:sel.i}],'');
  }
  if(k==='seat'){
   var sc=typeof sel.nm==='string'?sonifySeatCarrier(sel.nm):null;
-  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no tone anchor');
+  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no tone anchor',mode);
  }
  if(SONIFY_SCOPE_SPACE[k]){
   var tag=k+':'+sel.nm;
   if(k==='fet')ids=sonifyPatternIds({parts:W.filter(function(n){return n.cf===sel.nm;})});
   else{
    var o=(r&&!r.unread&&typeof sel.nm==='string')?insFind(r,k,sel.nm):null;
-   if(!o)return sonifyFieldScope(r,'that '+k+' is not in this reading');
+   if(!o)return sonifyFieldScope(r,'that '+k+' is not in this reading',mode);
    ids=sonifyPatternIds(o);
   }
   var rows=ids.map(function(i){return sonifyRegister({kind:'address',id:i},mode);})
@@ -67628,7 +67688,7 @@ function sonifyScope(sel,r,mode){
   var seats=[]; ids.forEach(function(i){var n=BY[i], c=n&&sonifySeatCarrier(n.b); if(c)seats.push(c);});
   return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its point anchors');
  }
- return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays');
+ return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays',mode);
 }
 
 try{window.__at&&window.__at('engine/sonification.js');}catch(e){}
@@ -67870,8 +67930,8 @@ function ahsVoices(sig,ceil){
    not chordOf's number. chordOf weighs each address by its clarity squared,
    which is the Avatar's reading, the light that shows through. A level
    pressed on the Chain is pressed because of what it still holds, and the
-   Field hum already reads charge for its loudness (insHarmWeighField, ui/
-   insharm.js), so this weighs each note by the charge its addresses hold:
+   Field hum already reads charge for its loudness (sonifyFieldScope,
+   engine/sonification.js), so this weighs each note by the charge its addresses hold:
    sq/10, summed over the leaves that sound that note. Measured on James's
    Micromanager the two numbers differ, which tests/harmtone.js holds (CH).
 
@@ -68362,7 +68422,7 @@ if(typeof module!=='undefined'&&module.exports){
                   seedClear:seedClear, seedShare:seedShare, seedValid:seedValid, seedEmpty:seedEmpty, accuracy:accuracy, accCover:accCover, accCoverWord:accCoverWord,
                   CS_LAWW:CS_LAWW, CS_STORYW:CS_STORYW, CS_STORY_N:CS_STORY_N, CS_PARTIAL:CS_PARTIAL, sab33Detect:sab33Detect,
                   sabLevels:sabLevels, exprFill:exprFill, exprRead:exprRead,
-  /* gates */     verpScan:verpScan, verpApply:verpApply, verpFactor:verpFactor,
+  /* gates */     verpScan:verpScan, verpApply:verpApply, verpPair:verpPair, verpFactor:verpFactor,
                   verpRead:verpRead, verpShare:verpShare,
                   leanScan:leanScan, leanApply:leanApply, leanRead:leanRead,
                   VERPMIX:VERPMIX, LEANMIX:LEANMIX,
@@ -70259,7 +70319,7 @@ try{window.__at&&window.__at('engine/lawsee.js');}catch(e){}
    computeSeen), store nothing and change nothing.
 
    NO LINK IS MADE HERE. Every row is one the engine already holds: the
-   address table (nerve, seat), seatHz, nerveStateOf, the chain compute()
+   address table (nerve, seat), seatHz, nerve5Of, the chain compute()
    built, maskRing's seats, ARCH's seat for an archetype already theirs,
    ARCHDOM, rootOverlap for the birth date, and their own two avatar answers.
    A thing the record has no row for is null, and nothing is said of it.
@@ -70329,7 +70389,7 @@ function surgeryRead(p,r,at){
   place:surgRow(SURG_PLACE[n.b],src),
   chakra:surgRow(SURG_CHAKRA[seat],'app'),
   nerve:surgRow(n.n,'app'),
-  state:surgRow(nodeStateOf(n.sq).nm,src),
+  state:surgRow(nerve5Of(n.sq).nm,src),
   load:surgRow(Math.round(weightShown(n.sq)*10),src),
   toneHz:surgRow(typeof hz==='number'&&isFinite(hz)?hz:null,'app'),
   saboteur:surgRow(sab&&surgName(sab.nm),src),
@@ -81310,7 +81370,9 @@ const CHAINGLYPH={
 /* THE NERVE STATE MARK, FIVE RUNGS, 5 December. One ring, the house mark, and
    what crosses it says the state, so the five differ by shape and never by
    shade alone: empty, a bar a third across, a bar to the centre, a bar
-   right across, and crossed out. Four of the five are the shapes the Insight
+   right across, and a wave through the ring (the approved Closed mark,
+   docs/design/atuned_design_system.html rule 93, two periods of amplitude
+   2.3 from 1.3 to 22.7, in place of the cross on 31 December). Four of the five are the shapes the Insight
    rail drew from 20 November (STK_NSGLYPH, retired with that rail's one
    reading ruling) at the same radius, so a person who learned them there
    reads them here; the third bar is the one his 3 December ruling added,
@@ -81335,7 +81397,8 @@ const NERVE5GLYPH={
  impaired:chainRing(12,12,NV5R)+'M4.8 12h3.3',
  moderate:chainRing(12,12,NV5R)+'M4.8 12H12',
  heavy:chainRing(12,12,NV5R)+'M4.8 12h14.4',
- blocked:chainRing(12,12,NV5R)+'M6.9 6.9l10.2 10.2M17.1 6.9L6.9 17.1'};
+ blocked:chainRing(12,12,NV5R)
+  +'M1.30 12.00L1.75 11.40L2.19 10.85L2.64 10.37L3.08 10.01L3.53 9.78L3.97 9.70L4.42 9.78L4.87 10.01L5.31 10.37L5.76 10.85L6.20 11.40L6.65 12.00L7.10 12.60L7.54 13.15L7.99 13.63L8.43 13.99L8.88 14.22L9.33 14.30L9.77 14.22L10.22 13.99L10.66 13.63L11.11 13.15L11.55 12.60L12.00 12.00L12.45 11.40L12.89 10.85L13.34 10.37L13.78 10.01L14.23 9.78L14.68 9.70L15.12 9.78L15.57 10.01L16.01 10.37L16.46 10.85L16.90 11.40L17.35 12.00L17.80 12.60L18.24 13.15L18.69 13.63L19.13 13.99L19.58 14.22L20.02 14.30L20.47 14.22L20.92 13.99L21.36 13.63L21.81 13.15L22.25 12.60L22.70 12.00'};
 function nerve5Html(v){
  var s=nerve5Of(v);
  return '<span class="nv5" data-nv="'+s.k+'" role="img" aria-label="'+esc('nerve state '+s.nm)+'">'
@@ -83420,26 +83483,48 @@ function stageTell(r){
  t=document.createElement('div'); t.id='stagetell'; t.className='glass';
  t.innerHTML='<p data-say="empty">Nothing read yet.</p><button type="button" class="btn pri" data-start="story">Write what happened</button>';
  mid.insertBefore(t,mid.firstChild);}
-/* A PANEL FACE SAYS A WORD AND FIVE DOTS, 28 December, approved. No number on
-   the face: the exact percent is on hover, tap and focus, and in the drill the
-   row opens. A load reads nodeStateOf, a good thing or a share reads amountOf
-   (engine/data/canon.js). The arrow says which way the figure last moved for
-   this person since the page opened; on a load, down is lighter. */
+/* A PANEL FACE SAYS A WORD AND THE NERVE MARK, 31 December, his words: "get rid
+   of the 5 dots and use the 5 states of the nerve icon". One table, NERVE5,
+   read through nerve5Of, and one drawing, nerve5Html above. No number on the
+   face: the exact percent is on hover, tap and focus, and in the drill the row
+   opens. kind says which way the figure runs: nothing for a good thing (at its
+   top it reads open), 'load' for held charge and 'bad' for a wrong action (at
+   their top they read blocked). The arrow says which way the figure last moved
+   for this person since the page opened; on a load, down is lighter. */
 var ST_SEEN={};
 function stArrow(key,v){
  var k=S.who+'|'+(S.rec==null?'':S.rec)+'|'+key, m=ST_SEEN[k];
  if(!m){ST_SEEN[k]={v:v,d:0};return 0;}
  if(v!==m.v){m.d=v>m.v?1:-1;m.v=v;}
  return m.d;}
-function stDots(n){
- var h='';for(var i=0;i<5;i++)h+=i<n?'<i class="on"></i>':'<i></i>';
- return '<span class="std" aria-hidden="true">'+h+'</span>';}
-/* the word, the arrow and the dots for one figure. p is the whole percent */
-function stFace(key,p,load){
- var s=load?nodeStateOf(p/10):amountOf(p), d=stArrow(key,p);
- var a='<span class="stw-a" aria-hidden="true">'+(d<0?'\u2193':d>0?'\u2191':'')+'</span>';
- return {s:s, move:d<0?(load?' Lighter than before.':' Less than before.'):d>0?(load?' Heavier than before.':' More than before.'):'',
-  word:'<span class="stw-w">'+s.nm+'</span>', arrow:d?a:'', dots:stDots(s.dots)};}
+/* WHAT OPEN AND BLOCKED MEAN, ONE SENTENCE A ROW, for the hover. A right
+   action and the wrong action across from it are one line seen from its two
+   ends, so their two sentences mirror each other. */
+var ST_MEANS={
+ CQ:'Open means you keep nearly all your laws, blocked means you keep very few.',
+ Shadow:'Open means little is left over after your coherence, blocked means most of the line is left over.',
+ Vitality:'Open means you have plenty of energy left, blocked means almost none.',
+ Awareness:'Open means what you mean comes through whole, blocked means very little of it does.',
+ Will:'Open means what you decide gets through, blocked means very little of it does.',
+ Radiance:'Open means your energy, meaning and will are all strong, blocked means they are all weak.',
+ Flow:'Open means nearly all of it gets from the base of your spine to the top of your head, blocked means very little does.',
+ aware:'Open means you mostly notice the feeling, blocked means you mostly miss it.',
+ ignore:'Open means you seldom miss the feeling, blocked means you mostly miss it.',
+ detach:'Open means you mostly stay out of the story, blocked means the story mostly takes hold.',
+ attach:'Open means the story seldom takes hold, blocked means it mostly does.',
+ intent:'Open means you mostly keep to what you were doing, blocked means you mostly go around the feeling.',
+ averse:'Open means you seldom go around the feeling, blocked means you mostly do.',
+ held:'Open means little or no charge is held here, blocked means it is nearly full.'};
+/* the word, the arrow and the mark for one figure. p is the whole percent */
+function stFace(key,p,kind){
+ var v=(kind?p:100-p)/10, s=nerve5Of(v), d=stArrow(key,p);
+ /* down always points toward open and up toward blocked, so a good thing that grew points down */
+ var way=kind?d:-d;
+ var a='<span class="stw-a" aria-hidden="true">'+(way<0?'\u2193':way>0?'\u2191':'')+'</span>';
+ var up=kind==='load'?' Heavier than before.':' Less open than before.';
+ var down=kind==='load'?' Lighter than before.':' More open than before.';
+ return {s:s, move:way<0?down:way>0?up:'',
+  word:'<span class="stw-w">'+s.nm+'</span>', arrow:d?a:'', icon:nerve5Html(v)};}
 /* THE FIELD'S LEFT RAIL AS ROWS, round 14 as approved (flat_flat_r14_field):
    Balance, Energy, Action and Flow, each line an icon, its name, a thin bar
    and its whole percent, a dash where nothing is read. Nothing here computes
@@ -83450,20 +83535,21 @@ function stFace(key,p,load){
    pressed through its own host, #bal; Orientation was never a door and its
    rows are carriers a keyboard reaches. Desktop only (rule 157): the CSS
    shows #frows on the Field above 900 and the dials everywhere else. */
-/* p is the whole percent, null where nothing is read; load picks the table */
+/* p is the whole percent, null where nothing is read; kind is which way it runs
+   (stFace); sp is the figure the state reads where that is not p (an action) */
 function frRow(o){
  var tag=o.q?'button':o.host?'button':'div';
  var lit=o.lit?' lit':'';
  var at=o.q?' type="button" class="kb fr-r'+lit+'" data-q="'+o.q+'"'+(o.fk?' data-fk="'+o.fk+'"':'')
   :o.host?' type="button" class="fr-r'+lit+'" data-host="'+o.host+'"':' class="fr-r'+lit+'" tabindex="0"';
- var read=o.p!=null, f=read&&!o.words?stFace('field:'+o.nm,o.p,o.load):null;
- var tip=((o.tip||'')+(read?' '+(o.said||'Reads '+o.p+'%.')+(f?f.move:''):'')).trim();
+ var read=o.p!=null, f=read&&!o.words?stFace('field:'+(o.gate?'gate:':'')+o.nm,o.sp!=null?o.sp:o.p,o.kind):null;
+ var tip=((o.tip||'')+(read?' '+(o.said||'Reads '+o.p+'%.')+(f?(o.more||'')+' '+(ST_MEANS[o.gate||o.nm]||'')+f.move:''):'')).trim();
  return '<'+tag+at+' style="--c:'+o.c+'"'
   +(read?' data-pct="'+o.p+'"':'')
   +(tip?' data-tip-k="'+esc(o.nm)+'" data-tip="'+esc(tip)+'"':'')
   +' aria-label="'+esc(o.nm+(o.words?(read?', '+o.said:', not read'):', '+(f?f.s.nm+', '+o.p+'%':'not read')))+'">'
   +'<span class="fr-i" aria-hidden="true">'+o.ic+'</span><span class="fr-n">'+esc(o.nm)+'</span>'
-  +(o.words&&read?'':'<span class="fr-v">'+(f?f.word+f.arrow+f.dots:PCT_DASH)+'</span>')+'</'+tag+'>';}
+  +(o.words&&read?'':'<span class="fr-v">'+(f?f.word+f.arrow+f.icon:PCT_DASH)+'</span>')+'</'+tag+'>';}
 /* A PAIR. Balance and orientation are a lean and never a load, so each is one
    row of words. The coherence pair is two rows: CQ is a good thing and Shadow,
    what is left of the line, is a load. */
@@ -83481,7 +83567,7 @@ function frPair(k,host){
   return frRow(x);}
  return [o.L,o.R].map(function(P){
   var x=door(P), v=pc(P);
-  x.nm=P.nm; x.ic=rbIcon(P.ic); x.load=P===o.R; x.p=o.read&&(v>0||x.load)?v:null;
+  x.nm=P.nm; x.ic=rbIcon(P.ic); x.kind=P===o.R?'load':''; x.p=o.read?v:null;
   x.lit=!!o.read&&(P===o.L?sd<0:sd>0);
   x.tip=(rbSay(P.nm)+(P.note?' '+P.note:'')).trim();
   return frRow(x);}).join('');}
@@ -83489,9 +83575,27 @@ function frOrbs(id){
  var h=document.getElementById(id); if(!h)return '';
  return [].map.call(h.querySelectorAll('.rb-orb'),function(b){
   var off=b.classList.contains('off'), v=b.getAttribute('data-v')||'\u2013';
-  return frRow({nm:(b.querySelector('.fb-nm')||{}).textContent||'',ic:(b.querySelector('.fb-gl')||{}).innerHTML||'',
-   c:b.style.getPropertyValue('--c')||'var(--ink)',p:off||!/[1-9]/.test(v)?null:parseInt(v,10),
-   q:b.getAttribute('data-q')||'',fk:b.getAttribute('data-fk')||'',tip:b.getAttribute('data-tip')||''});}).join('');}
+  var o={nm:(b.querySelector('.fb-nm')||{}).textContent||'',ic:(b.querySelector('.fb-gl')||{}).innerHTML||'',
+   c:b.style.getPropertyValue('--c')||'var(--ink)',p:off?null:/[1-9]/.test(v)?parseInt(v,10):0,
+   q:b.getAttribute('data-q')||'',fk:b.getAttribute('data-fk')||'',tip:b.getAttribute('data-tip')||''};
+  if(id==='actbar')frGate(o);  /* a dial that is read and prints the dash holds a real zero */
+  return frRow(o);}).join('');}
+/* AN ACTION READS AGAINST ITS OWN PAIR, 31 December. The six figures are
+   shares of one whole, so a person who only ever acts rightly holds about a
+   third on each right action, and reading that off the nerve table would call
+   all three blocked. The state is read off the action's share of itself and
+   the one across from it (verpPair, engine/verp.js). The figure on the hover
+   stays the share of all six, the one the drill prints. A pair never seen is
+   not read; a side never seen in a pair that was is a real zero. */
+function frGate(o){
+ var g=VERP.filter(function(x){return x.nm===o.nm;})[0]; if(!g)return;
+ var q=verpPair(g.k);
+ /* fewer than three sightings of the two is one sentence, not a lean, so it is not read */
+ if(q.n<3){o.p=null; if(q.n)o.tip=(o.tip||'')+' Read '+(q.n===1?'once':'twice')+' in your stories so far. It takes three to read it.'; return;}
+ var other=VERP.filter(function(x){return x.k===q.vs;})[0].nm;
+ o.gate=g.k; o.sp=q.pct; o.kind=g.side==='lower'?'bad':''; o.p=o.p||0;
+ o.said=o.p?'Reads '+o.p+'%.':'None of your actions read this way.';
+ o.more=' Set beside '+other+', it is '+q.pct+'% of the two.';}
 function fieldRows(r){
  var d=document.getElementById('fdock'); if(!d)return;
  var h=document.getElementById('frows');
@@ -83511,7 +83615,7 @@ function fieldRows(r){
   +'<div class="fr-s"><div class="fr-h">Energy</div>'+frOrbs('keytop')+'</div>'
   +'<div class="fr-s"><div class="fr-h">Action</div>'+frOrbs('actbar')+'</div>'
   +'<div class="fr-s fr-fl">'+(fl?frRow({nm:'Flow',ic:rbIcon('flow'),c:'#1B1714',q:fl.getAttribute('data-q')||'flow',fk:fl.getAttribute('data-fk')||'',
-    p:/[1-9]/.test(fv)&&!(r&&r.unread)?parseInt(fv,10):null,tip:fl.getAttribute('data-tip')||''}).replace('kb fr-r','kb fr-r fr-flr'):'')
+    p:fl.classList.contains('off')||(r&&r.unread)?null:/[1-9]/.test(fv)?parseInt(fv,10):0,tip:fl.getAttribute('data-tip')||''}).replace('kb fr-r','kb fr-r fr-flr'):'')
   +'<div class="fr-sws">'+sw+'</div></div>';}
 
 try{window.__at&&window.__at('ui/component.js');}catch(e){}
@@ -85576,7 +85680,7 @@ function sfxBloomLet(e,tau){
    is left out for the same reason.
    ============================================================ */
 var HELD_W=[1,0.28,0.10,0.04], HELD_LP=2200, HELD_PEAK=0.0592, HELD_IN=0.4, HELD_STRUM=0.08,
-    HELD_APART=20, HELD_CLEAR=32, HELD_REF=528, HELD_TRIM_LO=-3.5, HELD_TRIM_HI=2.5, HELD_MANY=0.12;
+    HELD_APART=20, HELD_CLEAR=32, HELD_FIELD=0.92, HELD_REF=528, HELD_TRIM_LO=-3.5, HELD_TRIM_HI=2.5, HELD_MANY=0.12;
 /* A weighting in decibels, IEC 61672's own formula */
 function sndAdb(f){
  var q=f*f, a=148693636, r=a*q*q/((q+424.36)*Math.sqrt((q+11599.29)*(q+544496.41))*(q+a));
@@ -85586,7 +85690,7 @@ function sndTrim(f){
  return Math.pow(10,d/20);}
 /* a bloom row's notes as held notes: folded, trimmed, each with the partials
    it may carry. by says which note stands for each one the row named. */
-function sfxHeldNotes(notes){
+function sfxHeldNotes(notes,rough){
  var kept=[], by={};
  notes.map(function(n,i){return {f:n.f,share:n.share,i:i};})
   .sort(function(a,b){return b.share-a.share||a.i-b.i;}).forEach(function(n){
@@ -85597,10 +85701,20 @@ function sfxHeldNotes(notes){
  kept.sort(function(a,b){return a.i-b.i;});
  var taken=kept.map(function(n){return {f:n.f,n:n};}), many=Math.pow(kept.length,HELD_MANY);
  kept.forEach(function(n){n.w=[1,0,0,0]; n.pk=HELD_PEAK*n.share*many*sndTrim(n.f);});
+ /* THE FIELD'S VOICING, 31 December: rough is one less the person's CQ, and
+    only the field scope carries it. At 0 the note is all but a bare sine; at 1
+    its upper harmonics are two to four times HELD_W, a steady reedy edge and
+    no pulse. A pick has none and keeps HELD_W. */
+ var up=typeof rough==='number'?[1,0.3+1.7*rough,0.2+2.8*rough,4*rough]:[1,1,1,1];
  for(var k=2;k<=HELD_W.length;k++)kept.forEach(function(n){
   var f=n.f*k;
   if(taken.some(function(t){return t.n!==n&&Math.abs(t.f-f)<=HELD_CLEAR;}))return;
-  taken.push({f:f,n:n}); n.w[k-1]=HELD_W[k-1]/Math.sqrt(1+Math.pow(f/HELD_LP,4));});
+  taken.push({f:f,n:n}); n.w[k-1]=HELD_W[k-1]*up[k-1]/Math.sqrt(1+Math.pow(f/HELD_LP,4));});
+ /* the added harmonics change the colour and not the peak: a note brighter
+    than HELD_W gives back what its partials add. HELD_FIELD holds the field's
+    few heavy notes under the press's 0.1 ceiling, measured over the roster */
+ var sum=function(a){return a.reduce(function(x,y){return x+y;},0);}, plain=sum(HELD_W);
+ if(typeof rough==='number')kept.forEach(function(n){n.pk*=HELD_FIELD*Math.min(1,plain/sum(n.w));});
  return {notes:kept, by:by};}
 /* ============================================================
    HEADPHONES OR SPEAKERS, 24 December. The two ears are BLOOM_EAR_HZ apart
@@ -85881,7 +85995,7 @@ try{window.__at&&window.__at('ui/instrument.js');}catch(e){}
 
    WHAT SOUNDS is decided by sonifyScope (engine/sonification.js) and by
    nothing here: an address's register tone, a seat's anchor, the distinct
-   tones of a parent's leaves, or the seats holding charge when nothing is
+   tones of a parent's leaves, or the heaviest few places when nothing is
    selected. This file invents no pitch. It plays what the engine names.
 
    OVERRIDDEN IN PART, 5 December: "what the panel is looking at" sounds only
@@ -86042,11 +86156,11 @@ function insHarmRetire(v,fast){
    again, because it never stopped sounding.
 
    ADDRESS AMPLITUDE, NOT PITCH, 15 December, the board's own name for it. A
-   point's tone is its identity and never moves; charge is carried by how loud
-   the point is, not by a shift in pitch. So the ambient field hum is loudest
-   at the seat holding the most charge, the one with the most to work on. When
-   insHarmWeighField has attached a weight to each carrier, which it does for
-   the field scope alone, the level is split by those weights; they sum to one,
+   place's tone is its identity and never moves; charge is carried by how loud
+   the place is, not by a shift in pitch. So the field is loudest at the place
+   holding the most charge, the one with the most to work on. Where the engine
+   has given each carrier a weight, which it does for the field scope alone
+   (sonifyFieldScope), the level is split by those weights; they sum to one,
    so the peak is still INSH_LEVEL and nothing is louder than the even split
    was. A scope with no weights, which is every isolated pick, splits the level
    evenly as it always did. The Avatar signature keeps the opposite rule for
@@ -86064,20 +86178,6 @@ function insHarmSet(ac,carriers){
   next.push(v);});
  INSH.voices.forEach(function(v){ if(keep.indexOf(v)<0)insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
  INSH.voices=next;}
-/* the charge each field voice carries, read off the reading the hum was handed
-   and nothing else. The field scope's carriers are seat anchors keyed by the
-   seat key (sonifySeatCarrier's id), so a carrier's weight is its seat's own
-   charge, r.seats[].weight. Only the field scope is weighted: an isolated pick
-   is the collective sound, its leaves together, and stays evenly split. A
-   carrier whose seat is not in the reading, which a field scope built from the
-   reading never has, weighs zero rather than guessing a level for it. */
-function insHarmWeighField(sc,r){
- if(!sc||sc.kind!=='field'||!Array.isArray(sc.carriers)||!r||r.unread||!Array.isArray(r.seats))return;
- var byKey={};
- r.seats.forEach(function(s){
-  var p=PMBANDS.filter(function(x){return x.b===s.seat;})[0];
-  if(p&&typeof s.weight==='number')byKey[p.k]=s.weight;});
- sc.carriers.forEach(function(c){ var wv=byKey[c.id]; c.w=(typeof wv==='number'&&wv>0)?wv:0; });}
 /* LISTEN PLAYS THE HARMONIC TONES, NOT THE HUM, 21 December. His words: "if I
    click the listen, it should play the harmonic tones. Right now it's playing
    the pulse." The Hz pill (#insharm) used to start the sustained hum above
@@ -86100,7 +86200,7 @@ var INSH_XFADE=0.16, INSH_STOP_TAU=0.18;
 function insBloomRow(sc){
  var row=sfxBloomRow({members:sc.carriers.map(function(c){return {hz:c.hz,w:c.w};})});
  if(!row)return null;
- var h=sfxHeldNotes(row.notes); row.held=h.notes; row.by=h.by;
+ var h=sfxHeldNotes(row.notes,sc.rough); row.held=h.notes; row.by=h.by;
  return row;}
 function insBloomStrike(ac,fade){
  var sc=INSH.scope; if(!sc||!INSH.on||!INSH.master)return null;
@@ -86131,6 +86231,12 @@ function insHarmQuiet(){
   /* the context is put to sleep once the last of it has faded, as the bed's is */
   if(typeof sfxNapLater==='function')sfxNapLater(INSH_FADE*8*1000+1500);}
  INSH.scope=null;}
+/* why a scope holds no tone, in words a person reads */
+function insHarmEmptySay(sc){
+ var w=sc?sc.why:'';
+ return w==='no reading yet'?'Nothing read yet, so there is no tone.'
+  :w==='nothing held'?'Nothing held, so there is no tone.'
+  :'This pick has no tone.';}
 /* make the sound be what the latest focus says, or silence, and say which. The
    same key on a running context changes nothing at all. */
 function insHarmApply(){
@@ -86142,9 +86248,12 @@ function insHarmApply(){
     whole field sounds whatever is picked, and the pick's own composite
     sounds only while the button holds it */
  var sc=sonifyScope(INSH.iso?INSH.latest.sel:null,INSH.latest.r,mode);
- insHarmWeighField(sc,INSH.latest.r);
  if(!sc||!sc.carriers.length){
-  insHarmQuiet(); INSH.scope=sc||null; return; }
+  /* silence says why, once, the moment a sounding harmonic falls to it */
+  var news=!!sc&&(!INSH.scope||INSH.scope.key!==sc.key||INSH.scope.why!==sc.why);
+  insHarmQuiet(); INSH.scope=sc||null;
+  if(news)status(insHarmEmptySay(sc));
+  return; }
  var ac=sfxCtx();
  if(!ac||!insHarmGraph(ac)){ INSH.why='no audio'; insHarmQuiet(); return; }
  if(typeof relAudioVolume==='function')insHarmVolume(relAudioVolume('toneVolume'));
@@ -86350,7 +86459,9 @@ function insHarmPaint(){
  var hz=document.getElementById('inshz');
  if(hz){var lab='';
   try{var r0=INSH.latest.r||computeSeen(), sc=(r0&&!r0.unread&&typeof sonifyScope==='function')?sonifyScope(INSH.latest.sel,r0,sonifyMode()):null, cs=sc?sc.carriers:[];
-   lab=cs.length===1?Math.round(cs[0].hz)+' Hz':cs.length>1?cs.length+' tones':'';
+   /* count what a press makes sound: two tones too close to hear apart are one (sfxHeldNotes) */
+   var row=cs.length?insBloomRow(sc):null, hs=row?row.held:[];
+   lab=hs.length===1?Math.round(hs[0].f)+' Hz':hs.length>1?hs.length+' tones':'';
    /* one hue on the panel, 25 December: while a pair is open the pill takes the open side's colour (insPairInk, ui/insightui.js) */
    var pr=document.querySelector('#insight .ins2'), pc=pr?pr.style.getPropertyValue('--c').trim():'';
    insHzTint(pc||cs.length!==1?null:cs[0].hz,pc||col);}catch(e){lab='';insHzTint(null,col);}
@@ -86452,7 +86563,8 @@ function insHarmPress(){
  var st=insHarmTurn(!INSH.on), w=insHarmGate();
  if(!INSH.on){ status('The harmonic is off.'); return st; }
  if(w&&w!=='no press yet'){ status(insHarmWhySay(w)||'The harmonic is silent for now.'); return st; }
- status(INSH.iso?'The harmonic plays what you picked.':'The harmonic plays your whole field. Pick something to hear only that.');
+ if(INSH.scope&&!INSH.scope.carriers.length){ status(insHarmEmptySay(INSH.scope)); return st; }
+ status(INSH.iso?'The harmonic plays what you picked.':'The harmonic plays your heaviest places. Pick something to hear only that.');
  return st;}
 try{
  document.addEventListener('click',function(e){
@@ -100433,7 +100545,7 @@ var BMNERVE=[[
  [17,"Third eye point",50,10.57,1.7],
  [18,"Throat point",50,20.91,1.7],
  [19,"Heart point",50,30.51,1.7],
- [20,"Solar point",50,40.21,1.7],
+ [20,"Solar point",50,37.8,1.7],
  [21,"Sacral point",50,47.02,1.7],
  [22,"Root point",50,53.55,1.7],
  [23,"","M50.9,53.55 L50.9,47.02"],
@@ -102158,17 +102270,17 @@ function bmMarkR(p){return bmPt()*(3.2+0.55*Math.min(p.ids.length,6));}
    sitting almost exactly on top of each other on the same figure part, by the least that shows both, never more than
    BMNUDGE screen pixels. A place above the collar takes a smaller ring, because thirty six of them share the head.
    Worked out once for the fitted body, in figure units. */
-var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8;
+var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8, BMTIGHT=.75;
 /* a phone's point size and the ring of a place in the head */
 var BMPHONE={pt:.66,head:2.8};
-function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*bmPt();}
+function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:BMLAY.on&&p.rr?p.rr:bmMarkR(p)+1.2*bmPt();}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
 function bmNodeLayout(){
  var z=BM.pan[0].z0, on=!!BM.body, key=on?z.toFixed(3)+(BM.phone?'p':''):'off';
  if(key===BMLAY.key)return; BMLAY.key=key; BMLAY.on=on; BMLAY.moved=0; BMLAY.far=0;
  var P=BMG.places;
- P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;});
+ P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;p.rr=0;});
  if(!on)return;
  BMLAY.head=BM.phone?BMPHONE.head:3.6*bmPt()*Math.min(1.05,z/8.9);
  var N=P.map(function(p){return {p:p,x:p.x*z,y:p.y*z,hx:p.x*z,hy:p.y*z,r:bmNodeR(p),f:bmSolidOn(p,0),b:bmSolidOn(p,1)};});
@@ -102178,6 +102290,17 @@ function bmNodeLayout(){
   if(!n.tw)N.forEach(function(m,j){if(j>i&&!n.tw&&m.p.ids===n.p.ids&&Math.abs(m.p.x+n.p.x-100)<.05&&Math.abs(m.p.y-n.p.y)<.05){n.tw=m;m.tw=n;}});});
  var shift=function(n,dx,dy){var x=n.mid?0:n.x+dx-n.hx, y=n.y+dy-n.hy, d=Math.hypot(x,y), k=d>BMNUDGE?BMNUDGE/d:1;
   n.x=n.hx+x*k; n.y=n.hy+y*k; if(n.tw){n.tw.x=100*z-n.x; n.tw.y=n.y;}};
+ /* EXACT BEFORE BIG, 31 December, his words: "make sure that they're exact". Two circles that would touch below the
+    collar first draw smaller, down to BMTIGHT of their size, so both stand on their true points; only what still
+    touches is moved */
+ N.forEach(function(a){if(a.p.sm)return; var r0=a.r, r=r0;
+  N.forEach(function(b){if(b===a||b.p.sm||(!(a.f&&b.f)&&!(a.b&&b.b)))return; var d=Math.hypot(b.hx-a.hx,b.hy-a.hy); if(d>.5)r=Math.min(r,(d-1)/2);});
+  a.p.rr=Math.max(r0*BMTIGHT,r)/r0;});
+ /* and one size to a chakra on each side of the body, so a pair matches and a cluster reads even */
+ var ev={}, ek=function(n){return BY[n.p.ids[0]].b+(n.f?'f':'b');};
+ N.forEach(function(n){if(n.p.rr)ev[ek(n)]=Math.min(ev[ek(n)]||1,n.p.rr);});
+ N.forEach(function(n){if(n.p.rr)n.p.rr=n.r*ev[ek(n)];});
+ N.forEach(function(n){if(n.p.rr)n.r=n.p.rr;});
  for(var it=0;it<240;it++){var bad=0;
   for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var a=N[i], b=N[j];
    if(!(a.f&&b.f)&&!(a.b&&b.b))continue;
@@ -103693,9 +103816,9 @@ function bmSeatPills(r){
   var step=bmFlowStep(st.pass), say=st.hot?bmSeatSay(st):'Nothing carrying, '+fmtPct('pass',st.pass)+' of the flow getting through';
   var col=bmRgba(bmMix(bmTone(bmSeatC(b.b),st.pass),[255,255,255],.12),Math.max(.74,bmGlowOf(st.pass).l));
   /* the load, only where the reading holds one: nothing is printed for none */
-  /* the word and five dots, and no number on the face (28 December); a practitioner's view keeps the figure */
-  var load=bmSeatLoad(b.b), f=load==null?null:stFace('seat:'+b.k,load,true), fig=BM.host&&BM.host.id==='prbody';
-  var full=f?' '+load+'% full: the charge its addresses hold against the most they could.'+f.move:'';
+  /* the word and the nerve mark, and no number on the face; a practitioner's view keeps the figure */
+  var load=bmSeatLoad(b.b), f=load==null?null:stFace('seat:'+b.k,load,'load'), fig=BM.host&&BM.host.id==='prbody';
+  var full=f?' '+load+'% full: the charge its addresses hold against the most they could. '+ST_MEANS.held+f.move:'';
   if(f){say+='. Flow here reads '+step; step=f.s.nm;}
   return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
    +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(b.nm+', '+step)+'"'
@@ -103703,7 +103826,7 @@ function bmSeatPills(r){
    +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
    +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span>'
    +(!f?'':fig?(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')
-    :'<span class="bm-spd" aria-hidden="true">'+f.dots+'</span><span class="bm-spw" aria-hidden="true">'+f.word+f.arrow+'</span>')
+    :'<span class="bm-spd" aria-hidden="true">'+f.icon+'</span><span class="bm-spw" aria-hidden="true">'+f.word+f.arrow+'</span>')
    +'</button></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which
     carries the tops bmSeatPos set and so never matches */
@@ -104126,10 +104249,14 @@ function bmSeatRing(g,x,y,p,c0,px,hot,on){
  if(hot){g.beginPath();g.arc(x,y,r+sh+4.5*px,0,BMTAU);g.strokeStyle='rgba(239,237,232,.9)';g.lineWidth=1.4*px;g.stroke();}}
 /* the hairline flow thread, seat to seat up the spine */
 /* THE STATE MARK, only where a seat is impaired: the app's own five shapes
-   (NERVE5GLYPH, ui/component.js) at the foot of its ring, on the spine line */
+   (NERVE5GLYPH, ui/component.js) at the foot of its ring, on the spine line.
+   It reads the seat's LOAD, 31 December, the same figure and table as the
+   seat's word, so one seat never wears two states. Where the pill beside two
+   figures draws the mark itself (.bm-spd, ui/map.js), the canvas draws none */
 var BMMARKP={};
-function bmStateMark(g,x,y,p,px,c,rad){
- var k=bmGlowKey(p); if(k==='open')return;
+function bmMarkKey(band){var l=bmSeatLoad(band);return l==null?'open':nerve5Of(l/10).k;}
+function bmStateMark(g,x,y,k,px,c,rad){
+ if(k==='open')return;
  var R=rad||bmMarkRad(), f=R*px/NV5R;
  g.save();g.beginPath();g.arc(x,y,(R+1.7)*px,0,BMTAU);g.fillStyle='rgb('+bmNight()+')';g.fill();
  g.translate(x-12*f,y-12*f);g.scale(f,f);g.lineWidth=1.7*px/f;g.lineCap='round';g.lineJoin='round';
@@ -104227,10 +104354,10 @@ function bmDrawBar(g){
   g.strokeStyle=hot?'rgba(239,237,232,.9)':bmRgba(c,.45+.5*own);g.lineWidth=hot?1.4:1;g.stroke();
   bmSeatDisc(g,m,seat,z,flow);
   g.globalAlpha=1;});
- /* a closed seat's state mark is a badge on the lower right of its disc, inside its own pill, so pills never collide on a
-    short window */
- if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
-  bmStateMark(g,x0+BMPILLMX,Y[m.k].at+BMPILLMY,m.pass,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
+ /* a seat's state mark, a badge on the lower right of its disc, inside its own pill so pills never collide on a short
+    window. Only the practitioner's pill, which prints a figure and no mark of its own, draws it here */
+ if(flow&&BM.host&&BM.host.id==='prbody')L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
+  bmStateMark(g,x0+BMPILLMX,Y[m.k].at+BMPILLMY,bmMarkKey(m.b),1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
  g.globalAlpha=1;page();}
 /* CHANGED 26 December: ON A PHONE THE SEVEN STAND BESIDE THE FIGURE, as on the desk. One column in the margin right of
    the arm and hand, each disc at its own height, a hairline in to its point on the body; the glows are behind the discs.
@@ -104260,7 +104387,7 @@ function bmDrawSide(g){
   bmSeatDisc(g,m,seat,z,flow);
   g.globalAlpha=1;});
  if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
-  bmStateMark(g,cx+BMPILLMX-BMPILLH/2,Y[m.k].at+BMPILLMY,m.pass,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
+  bmStateMark(g,cx+BMPILLMX-BMPILLH/2,Y[m.k].at+BMPILLMY,bmMarkKey(m.b),1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
  g.globalAlpha=1;page();}
 /* each seat's point on one figure, at the end of its leader: a small open marker over the channels and under the nodes.
    One each for Crown and Root too: the top of the head and the base of the spine */
@@ -104433,7 +104560,7 @@ function bmDrawSeats(g){
   bmSeatRing(g,ox,m.y,p,bmSeatC(m.b),px,BMHOTSEAT===m.k||PMPICK===m.k,flow);
   var sb=PMBANDS.filter(function(b){return b.b===m.b;})[0], sf=sb?sonifyPulse('chakra:'+sb.k):0;
   if(sf>0){g.beginPath();g.arc(ox,m.y,BMSEATR+3*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}});
- if(flow)L.forEach(function(m){bmStateMark(g,ox,m.y+BMSEATR+bmMarkRad()*.56*px,m.pass,px,bmTone(bmSeatC(m.b),m.pass));});}
+ if(flow)L.forEach(function(m){bmStateMark(g,ox,m.y+BMSEATR+bmMarkRad()*.56*px,bmMarkKey(m.b),px,bmTone(bmSeatC(m.b),m.pass));});}
 /* the skull's own line stops at the crown's ring, and at the root's mark,
    instead of running through them */
 function bmCrownMask(){
@@ -145597,7 +145724,7 @@ var HUB_SEATN={root:'Root',sacral:'Sacral',solar:'Solar',heart:'Heart',throat:'T
 function hubSeatHeld(b){
  var r=computeSeen(); if(!r||r.unread)return '';
  var n=NODES.filter(function(x){return x.b===b&&x.sq>0;}).sort(function(a,c){return c.sq-a.sq;})[0];
- return n?'The heaviest place there, '+hubTopicNm(n)+', is '+nodeStateOf(n.sq).nm+', around '+Math.round(weightShown(n.sq)*10)+' percent.':'Nothing is held there in your reading.';}
+ return n?'The heaviest place there, '+hubTopicNm(n)+', is '+nerve5Of(n.sq).nm+', around '+Math.round(weightShown(n.sq)*10)+' percent.':'Nothing is held there in your reading.';}
 function hubSeatTone(arg){
  var a=String(arg).split('|'), b=HUB_SEATN[a[0]], hz=b&&seatHz(b); if(!hz)return '';
  var nm=a[0]==='eye'?'third eye':a[0], lead='The app ties '+hz+' hertz to your '+nm+' seat. It is a sound reference, not a measure of your body.';
@@ -185300,10 +185427,10 @@ function irRung(type,id,label,r,selKey,kid){
     A mask, an archetype, a domain and the character rung carry no weight of
     their own in this graph (irPick's own comment says why), so they print no
     percent rather than a guessed one. */
- /* CHANGED 28 December, approved: the row says the load's word and five dots,
-    and the percent is on the dots' hover, tap and focus */
+ /* The row says the load's word and the nerve mark, and the percent is on the
+    mark's hover, tap and focus (31 December) */
  var pc=type==='pattern'?(n?pct('weight',n.sq)||0:null):(o?pct('chain',o.w)||0:null);
- var sf=pc==null?null:stFace('chain:'+type+':'+id,pc,true);
+ var sf=pc==null?null:stFace('chain:'+type+':'+id,pc,'load');
  /* THE LEVEL'S TONE, ON ITS HOVER, 18 December: "a tone for every stack
     level", the team's pick on the no blockers ruling. A press plays it
     (irTonePlay, below) and the hertz is reached where every other meaning
@@ -185315,7 +185442,7 @@ function irRung(type,id,label,r,selKey,kid){
   +(press?'<button type="button" class="ich-b"'+press+tt+' aria-label="'+esc(label+', '+word+(tn?', tone '+Math.round(tn.hz)+' hertz':''))+'">'+nm+'</button>'
    :'<span class="ich-b ich-st">'+nm+'</span>')
   +(sf?'<span class="ich-pc" tabindex="0" role="img" aria-label="'+esc(sf.s.nm+', '+pc+'%')+'" data-tip-k="'+esc(label)+'" data-tip="'
-     +esc((pc?'Charge reads '+pc+'% of the most it could.':'Nothing held here.')+sf.move)+'">'+sf.dots+'</span><span class="ich-nv">'+sf.word+sf.arrow+'</span>':'')
+     +esc((pc?'Charge reads '+pc+'% of the most it could.':'Nothing held here.')+' '+ST_MEANS.held+sf.move)+'">'+sf.icon+'</span><span class="ich-nv">'+sf.word+sf.arrow+'</span>':'')
   +'<span class="ich-k"'+unpAttr(word,null,word.charAt(0).toUpperCase()+word.slice(1))+'>'+esc(word)+'</span>'
   +irMarkHtml(type==='pattern'?(BY[+id]?{kind:'addr',i:+id}:null):(k&&o?{kind:k,nm:o.nm}:null),label,r)+'</li>';}
 /* the tone a rung sounds, in the register the release plays (sonifyMode),
@@ -190573,5 +190700,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015251535"></div>
+<div id="eof" hidden data-len="015261892"></div>
 </body></html>

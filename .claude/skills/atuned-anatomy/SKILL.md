@@ -712,6 +712,14 @@ nerve 73 to 69, pharyngeal branches to 68 and lumbar splanchnics 15 to 44.
 Offsets for 34 and 37 are BMPROP's old ones and put both splanchnic nerves
 level with or outside the trunk they should run inside.
 
+**Used, 31 December: the Solar points on a grid, the Solar ring moved, no
+page newly read.** Heights unmoved. The step out from the midline is 0.7,
+about 1.4 cm on this figure, by standard anatomy: no page read gives those
+distances, so they are estimates. The Solar ring stood at L2 under words that
+said celiac plexus; it stands on the celiac plexus now, and `hy` on its
+PMBANDS row keeps the height its pitch is read from. Circles below the collar
+draw smaller before they are pushed off their true points (`BMTIGHT`).
+
 *(Extend this log, don't replace it, as more parts arrive or more pages
 get confirmed. Cite page numbers as PRINTED in the book, not a PDF file's
 own internal page index, which runs about 14 pages ahead of the printed

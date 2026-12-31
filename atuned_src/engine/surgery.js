@@ -10,7 +10,7 @@
    computeSeen), store nothing and change nothing.
 
    NO LINK IS MADE HERE. Every row is one the engine already holds: the
-   address table (nerve, seat), seatHz, nerveStateOf, the chain compute()
+   address table (nerve, seat), seatHz, nerve5Of, the chain compute()
    built, maskRing's seats, ARCH's seat for an archetype already theirs,
    ARCHDOM, rootOverlap for the birth date, and their own two avatar answers.
    A thing the record has no row for is null, and nothing is said of it.
@@ -80,7 +80,7 @@ function surgeryRead(p,r,at){
   place:surgRow(SURG_PLACE[n.b],src),
   chakra:surgRow(SURG_CHAKRA[seat],'app'),
   nerve:surgRow(n.n,'app'),
-  state:surgRow(nodeStateOf(n.sq).nm,src),
+  state:surgRow(nerve5Of(n.sq).nm,src),
   load:surgRow(Math.round(weightShown(n.sq)*10),src),
   toneHz:surgRow(typeof hz==='number'&&isFinite(hz)?hz:null,'app'),
   saboteur:surgRow(sab&&surgName(sab.nm),src),
