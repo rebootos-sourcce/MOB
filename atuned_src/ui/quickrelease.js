@@ -1462,6 +1462,9 @@ function qpgRun(raw,mkUse,box,total,pick,unsaid){
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
+ /* words that name an addiction open the grip release and no other, 31 December (engine/grip.js) */
+ var grip=!pick&&(gripIn(t)||gripHint(t));
+ if(grip){var told=qrStoryOf(t); if(typeof sfx==='function')sfx('tap'); gripOpen(grip.thing,tot,told?{story_t:told.t}:undefined); return;}
  var ids=pick||qpgIds(t);
  if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'Nothing on this record is open to release yet.','fail'); return;}
  if(typeof sfx==='function')sfx('tap');

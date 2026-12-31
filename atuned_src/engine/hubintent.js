@@ -376,7 +376,10 @@ function hubAskAff(t){
  if(HUB_AFF_NOT.test(th))return false;
  return {arg:th.replace(/^(?:please\s+)?(?:about|for|on|around|of|to help with|that says|to say|regarding|with|using|from)\s+/,'').replace(/^(?:my|the)\s+/,'').replace(/\s+(?:please|now|today)$/,'').trim()};}
 cqPlug({id:'delete',asks:[{name:'del',kind:'job',words:function(t,raw){var d=hubDel(t,raw); return d&&{arg:d.arg};}}]});
-cqPlug({id:'release',asks:[{name:'audio',kind:'job',net:'audiobook',offer:'Want an audiobook release?',words:hubAskAudio},
+cqPlug({id:'release',asks:[
+ /* a named grip is read first, off the words as said (engine/grip.js): "I want to" is filler to hubNorm */
+ {name:'grip',kind:'read',words:function(t,raw,ctx){var g=!ctx.running&&gripRead(raw); return g?{arg:g.thing,how:g.how}:null;}},
+ {name:'audio',kind:'job',net:'audiobook',offer:'Want an audiobook release?',words:hubAskAudio},
  {name:'qr',kind:'job',net:'quick-release',offer:'Want a quick release?',words:hubAskQr}]});
 cqPlug({id:'avatar',asks:[
  {name:'challenges',kind:'read',net:'avatar-challenges',also:true,words:[HUB_CHALS]},
@@ -440,6 +443,14 @@ var HUB_QUEST=[/^(?:what is|which is|tell me|tell me about|show me|read me|how i
  /^(?:do i have|am i on)\s+a\s+quest(?:\s+(?:today|now|on|right now))*$/];
 var HUB_QUESTWHY=/^(?:why (?:this|that|my|do i have this|am i on this|did you (?:pick|give me|choose) (?:this|that))\s+quest|why is (?:this|that) my quest|what is my quest for)$/;
 var HUB_QUESTSHOW=/^(?:(?:open|show me|take me to|go to)\s+(?:my\s+)?(?:quests|quest page|quest screen)|(?:give me|offer me|start|show me|find me|choose|pick|i want)\s+a\s+(?:new\s+)?quest)$/;
+/* THEIR QUESTS, ALL OF THEM, 31 December, the owner: "show me my quests" left
+   Story for the Avatar page while "show me my secrets" opened the panel beside
+   SeaQ. A command that names a panel opens that panel where the person is
+   (ui/secret.js). "Open", "go to" and "take me to" still mean the page, so
+   this is asked before HUB_QUESTSHOW and takes the show, the read and the bare
+   words only. arg is 'side' when they asked for those alone. */
+var HUB_QUESTS=[/^(?:(?:show(?: me)?(?: up)?|bring up|pull up|read(?: me)?|tell me|what are|what're) )?(?:(?:all )?(?:of )?)my (?:(side|main) )?quests(?: (?:please|now))?$/,
+ /^what (?:(side|main) )?quests (?:do i have|have i got|am i on)(?: (?:please|now))?$/];
 var HUB_QUESTACT=/^(pause|resume|restart|continue|unpause|stop|end|quit|cancel|drop)\s+(?:my|the|this)\s+quest(?:\s+(?:for now|now|today|again))?$/;
 var HUB_QUESTLV=/^(?:change|set|move|switch|put|turn|make|take)\s+(?:my|the)\s+(?:quest(?:'s)?\s+)?(level|quest)(?:\s+(?:up|down))?(?:\s+to)?(\s+level)?(?:\s+(1|2|3|one|two|three))?$/;
 var HUB_QUESTADD=/^(?:add|put)\s+(.{2,120}?)\s+(?:to|in|into)\s+(?:my|the|this)\s+quest$/;
@@ -449,6 +460,7 @@ var HUB_WORKON=[/^(?:what|where) (?:should|do|can|shall) (?:i|we) (?:work on|sta
  /^what (?:do|would) you (?:think|say|suggest|recommend) (?:i|we) (?:should )?(?:work on|start with|focus on)(?: (?:first|next|now|today))*$/,
  /^what (?:is|should be) (?:my |the )?next (?:thing )?(?:to work on|for me)$/];
 cqPlug({id:'quest',asks:[{name:'workon',kind:'read',net:'what-to-work-on',words:HUB_WORKON},{name:'quest',kind:'read',net:'my-quest',words:HUB_QUEST},{name:'questwhy',kind:'read',net:'why-this-quest',words:[HUB_QUESTWHY]},
+ {name:'quests',kind:'read',words:function(t){var m=hubFirst(HUB_QUESTS,t); return m&&{arg:m[1]||''};}},
  {name:'questshow',kind:'read',net:'choose-a-quest',offer:'Want to see your quest page?',words:[HUB_QUESTSHOW]},
  {name:'questpause',kind:'job',net:'pause-quest',offer:'Want to pause your quest?',words:hubQuestAct(['pause'])},
  {name:'questresume',kind:'job',net:'resume-quest',offer:'Want to start your quest again?',words:hubQuestAct(['resume','restart','continue','unpause'])},

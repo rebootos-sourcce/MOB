@@ -62,14 +62,16 @@ function cqJob(name){
 /* what the model may name, as {name, intent, arg, offer}. A job with no offer
    is left out, so one that forgot its question can never be reached. */
 var CQ_NET_MAX=48;   /* the server keeps this many (TALK_ABILITIES_MAX, reboot-os talk.js) */
-function cqNets(){
+/* all asks for the list before the cut, which only the gate reads: a name past
+   the cap is dropped without a word */
+function cqNets(all){
  var out=[];
  for(var id in CQ_PLUGS)CQ_PLUGS[id].asks.forEach(function(a){
   if(!a.net||a.name==='del')return;
   (typeof a.net==='function'?a.net():[{name:a.net}]).forEach(function(x){
    var o={name:x.name,intent:a.name,arg:x.arg||'',offer:x.offer||a.offer||''};
    if((a.kind!=='job'||o.offer)&&/^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$/.test(o.name))out.push(o);});});
- return out.slice(0,CQ_NET_MAX);}
+ return all?out:out.slice(0,CQ_NET_MAX);}
 /* RUN WHAT MATCHED: a read answers, a job names the thing and asks. It never
    reaches run: only the yes to that question does (hubAnswer, ui/hub.js). */
 function cqRun(it){

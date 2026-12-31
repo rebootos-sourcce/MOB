@@ -135,11 +135,38 @@ function sxAll(){
  R.forEach(function(r){if(r.k==='gold'&&!r.a&&goldOf(CURP,r.id))add(sxGoldSay(goldOf(CURP,r.id)));});
  R.forEach(function(r){add(sxPast(r));});
  return L;}
+/* THEIR QUESTS, the one waiting first, then every one on the record that is
+   under way, paused, saved or done. A deleted or refused one is not theirs.
+   One already on the record carries its day, so showing it writes no row
+   (sxShown) and it has no buttons: its own are on the quest page. */
+function sxQuests(side){
+ var L=[], has={}, add=function(m){if(m&&!has[m.id]&&(!side||m.k===side)){has[m.id]=1; L.push(m);}};
+ var q=questRingDue(); if(q)add(sxGreenSay(q));
+ var R=questRuns(CURP).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};}).filter(function(x){return x.d&&questShows(x.d);});
+ ['active','paused','accepted','completed'].forEach(function(st){R.forEach(function(x){
+  if(x.s.status!==st)return;
+  var d=x.d, main=d.kind==='main';
+  add({id:'q:'+d.id, k:main?'main':'side', tone:'green', kicker:main?'Main quest':'Side quest', term:main?'quest':'side quest',
+   title:d.title, line:String(d.intention).split(/(?<=\.)\s/)[0], mark:'flag', days:d.days, buttons:[],
+   day:x.s.endedAt||x.s.acceptedAt||x.s.offeredAt||new Date().toISOString()});});});
+ return L;}
+/* none is said in one line with the page offered, and the yes is the same ask
+   the talk model's offer arms (ui/hub.js, 'ask') */
+function sxQuestsAsk(side){
+ if(!CURP||!avOwn())return {say:'This is a worked example. It has no quest.'};
+ var L=sxQuests(side);
+ if(!L.length){
+  HUB.armed={at:Date.now(), kind:'ask', pid:CURP.id, ids:[], heard:'quest page', net:{name:'choose-a-quest', intent:'questshow', arg:''}};
+  return {say:'You don\u2019t have a '+(side?side+' ':'')+'quest yet. Want to see your quest page?'};}
+ return sxPut(L);}
 /* "Show me my secrets", said or typed from any page */
 function sxAsk(){
  var none='You don\u2019t have any yet. They show up when something happens.';
  if(!CURP||!avOwn())return {say:none};
  var L=sxAll(); if(!L.length)return {say:none};
+ return sxPut(L);}
+/* the list they asked for, beside SeaQ where they are */
+function sxPut(L){
  if(!sxStory()){if(typeof STV!=='undefined'&&STV)STV.dash=false; setTab(TAB.STORY);}
  else if(typeof STV!=='undefined'&&STV&&STV.dash){STV.dash=false; render();}
  sxDrop();
@@ -192,10 +219,14 @@ function sxNav(P){
 cqPlug({id:'secrets',
  /* the ways it is said, and the way a microphone writes it down (secret's).
     Each is the whole turn, so "I keep my secrets from my wife" stays a story */
- asks:[{name:'secrets',kind:'read',words:[
+ /* net, 31 December: loose words had no name for the talk model to pick. It
+    takes the last of the server's places (CQ_NET_MAX, engine/cqplug.js);
+    tests/secretpanel.js fails when one more would be dropped */
+ asks:[{name:'secrets',kind:'read',net:'my-secrets',words:[
    /^(?:(?:show|open|bring up|pull up|read|tell)(?: me)?(?: up)? )?my secret(?:s|'s)(?: (?:please|now))?$/,
    /^(?:show|open|bring up|pull up)(?: me)?(?: up)?(?: (?:the|my))? secret(?:s|'s|(?:'s|s)? panels?)(?: (?:please|now))?$/,
    /^what (?:are|is) my secret(?:s|'s)(?: (?:please|now))?$/,
+   /^what secret(?:s|'s) (?:do i have|have i got)(?: (?:please|now))?$/,
    /^(?:(?:are there|do i have|have i got|got) )?any (?:new )?secret(?:s|'s)(?: for me)?(?: (?:please|now))?$/,
    /* one secret, the way the first door is asked for */
    /^(?:(?:show|open|give|read|tell)(?: me)?(?: up)?|what is|what's) (?:my|the) (?:first |new )?secret(?: door)?(?: (?:please|now))?$/]}],
@@ -204,6 +235,8 @@ cqPlug({id:'secrets',
  job:{sxdel:{run:function(a){
     return CURP&&CURP.id===a.pid&&sxUp()&&SX.m.id===a.id?sxAnswer('delete'):'Nothing changed.';},
    staged:function(){return sxUp();}, no:'Okay. Nothing changed.'}}});
+
+cqPlug({id:'quest',read:{quests:sxQuestsAsk}});
 
 /* QUIET. It never arrives over a voice, a microphone, a release, a person
    typing, a loss or the safety line, another card, or anything laid over the
