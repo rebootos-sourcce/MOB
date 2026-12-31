@@ -55,6 +55,7 @@ const FOOL = [
   'My mother said my chest of drawers was ugly.', 'The doctor told me my heart was fine.',
   'My husband says I am jealous and angry all the time. I am not.', 'He told me I was depressed.',
   'She said I am always angry.', 'My boss thinks I am scared of him.', 'I am not angry.', 'I was never ashamed of it.',
+  'I\'m afraid the shop is closed on Sundays.', 'I\'m afraid we have to leave early.',
   'He asked if I was sad.', 'My heart goes out to her family.', 'My chest infection cleared last week.',
   'My chest was tight with the flu.', 'Her chest gets tight and she is so sad.', 'My dad clutched his chest and his stomach hurts.',
   'My brother broke my heart shaped box.', 'The old joke was that I am furious before coffee.',

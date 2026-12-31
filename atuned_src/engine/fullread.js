@@ -74,6 +74,8 @@ function fullFeels(es,own){
  for(var i=0;i<es.length&&i<6&&out.length<2;i++)
   fullOwnSentences(es[i].text).forEach(function(x){
    var m=FULL_SELF.exec(x); if(!m||/\b(?:not|never|no|nobody|nothing)\b|n't\b/i.test(x.slice(0,m.index)))return;
+   /* "I'm afraid the shop is closed" is manners and not fear */
+   if(/^afraid$/i.test(m[1])&&/^ (?:the|that|this|there|it|we|you|your|he|she|they|my|our|not|so)\b/i.test(x.slice(m.index+m[0].length)))return;
    add(m[1]);
    var rest=x.slice(m.index+m[0].length), n;
    while((n=FULL_MORE.exec(rest))){add(n[1]); rest=rest.slice(n[0].length);}});
