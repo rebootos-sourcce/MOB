@@ -1524,7 +1524,7 @@ function qpgRender(){
   h.innerHTML='<div class="qpg-col">'
    /* the phone's way out (qpgCss): first in the keyboard order, on the title's row, hidden on the computer */
    +'<button type="button" class="qpg-x" id="qpg-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-   +'<h1 class="qpg-t"><i class="qpg-mark">'+QPG_BOLT+'</i><span>Quick Release</span></h1>'
+   +'<h1 class="qpg-t"><i class="qpg-mark">'+QPG_BOLT+'</i><span>Quick release</span></h1>'
    /* the order in the page is the keyboard order: the line, the two sounds, the stops, the bolt. The
       stylesheet puts the sounds left of the line and the stops beside the title */
    +'<div class="qpg-field"><div class="qpg-in">'
