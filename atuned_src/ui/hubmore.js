@@ -201,4 +201,14 @@ function hubWeekChal(){
  if(!nm.length){hubOfferTalk('open-ritual','show','ritual'); return 'No challenge is on your week yet. Want to set one up?';}
  return (nm.length>1?'Your challenges this week are ':'Your challenge this week is ')+ritsayList(nm)+'.';}
 cqPlug({id:'ritual',read:{weekchal:hubWeekChal}});
-cqPlug({id:'cq',read:{purpose:function(){return {say:'My job is to help you become your best self. Together we find the old stories that hold you back and let them go. Then we build small habits so calm can become your normal, and your mind, body and feelings can work at their best.',kind:'define'};}}});
+/* WHAT SEAQ IS FOR, 29 December (engine/data/seaqself.js). HUB.self is what was
+   just answered and what was said before it, one turn long, so "tell me more"
+   goes deeper and is a story's word at any other time. A yes opens the page. */
+function hubSelf(k,it){
+ var was=HUB.selfWas||'', now=Date.now(), lately=!!(k==='main'&&HUB.selfAt&&now-HUB.selfAt<600000), x=seaqSay(k,lately,it&&it.who);
+ if(!x)return '';
+ if(k==='main')HUB.selfAt=now;
+ HUB.self=[k].concat(was?was.split('|'):[]).slice(0,12).join('|');
+ if(x.go==='release')hubOfferTalk('quick-release','qr',''); else if(x.go==='story')hubOfferTalk('tell-a-story','story',''); else if(x.go)hubOfferTalk('open-page','show',x.go);
+ return {say:x.say,kind:'define'};}
+cqPlug({id:'self',read:{self:hubSelf}});

@@ -125,8 +125,8 @@ all('story', ['let me tell you a story', 'let me tell you something', 'can I tel
   'let me tell you what happened', 'hey CQ, can I tell you something']);
 
 g('what can you do, and more');
-all('help', ['what can you do', 'What can you do?', 'what can I say', 'what can I ask', 'what can I ask you', 'what can I do here', 'what do you do',
-  'hey CQ, what can you do', 'okay what can you do', 'what are my options', 'how do I use you', 'how do you work', 'show me what you can do', 'tell me what you can do',
+all('help', ['what can you do', 'What can you do?', 'what can I say', 'what can I ask', 'what can I ask you', 'what can I do here', 
+  'hey CQ, what can you do', 'okay what can you do', 'what are my options', 'what are my options please', 'show me what you can do please', 'how do I use you',  'show me what you can do', 'tell me what you can do',
   'what can you do for me', 'what can you do please', 'cq what can I say', 'what can I ask for']);
 /* CHANGED 22 December, owner ruling: the first arrival gets a short tutorial
    and "show me around", "tutorial" and "help" replay it, while "what can you

@@ -10,6 +10,10 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## SeaQ says what it is for, and what every part is for
+
+**Ruled 29 December, typed.** "She should be able to communicate in a very simple, like 10-year to a 10-year old, without talking down to them ... This is what I do. This is what I'm for." Then "she should be able to say the same thing about every other system", with his meaning for the Avatar, Compass, Field and Body, and "I want to make sure that those narrative points for CQ are up online as well." The answers are in `engine/data/seaqself.js` and `engine/seaqself.js` hears them. This overrides the 28 December purpose line and takes "what do you do" and "what are you for" off the menu; "what can you do" is still the menu. On the tones he typed: they "stimulate the nerve at that register", it is slow, and they do not heal an illness. SeaQ says that as our teaching. **The team's pick, open to him:** inflammation is not named, because a health claim needs a study behind it.
+
 ## Panels say a word and five dots (28 December)
 
 His approval, typed: "Yep."

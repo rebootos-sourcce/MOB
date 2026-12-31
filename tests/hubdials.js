@@ -35,6 +35,12 @@ const is = (t, intent, arg) => { const r = E.hubIntent('hey SeaQ, ' + t, {}); ok
   ok(E.cqNets().length <= 48, 'the reply model is given 48 names or fewer: ' + E.cqNets().length);
   ok(E.nodeStateOf ? E.nodeStateOf(0).nm === 'flowing' && E.nodeStateOf(6.3).nm === 'moderately impaired' : true, 'the five words start at flowing');
 
+  g('what it is for, by name, and never a story');
+  E.SEAQ_SELF.filter(r => r.ref && !r.strict).forEach(r => is('what is the ' + r.ref.split('|')[0].replace(/s\?$/, '') + ' for', 'self', r.k));
+  ['why does this always happen to me', 'will it come back', 'why can\'t i let it go', 'my body is for me', 'he asked what the story was', 'what is the body doing in the garage', 'who are you to tell me that', 'i do not know who i am', 'tell me about the bank', 'is it permanent'].forEach(t => { const r = E.hubIntent(t, {}); ok(r === null || r.intent !== 'self', 'stays a story: "' + t + '" got ' + JSON.stringify(r)); });
+  ok(E.hubIntent('will it come back', { self: 'last' }).arg === 'last', 'and right after an answer it is a question');
+  E.SEAQ_SELF.forEach(r => ok((r.more || []).every(k => E.SEAQ_SELF.some(x => x.k === k)), r.k + ' leads somewhere real'));
+
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
   guardBrowser(browser);
   const cx = await browser.newContext({ viewport: { width: 1600, height: 1000 } });
@@ -90,9 +96,19 @@ const is = (t, intent, arg) => { const r = E.hubIntent('hey SeaQ, ' + t, {}); ok
   await say('stop');
 
   g('what she does, and why she is here');
-  a = await say('what do you do'); ok(/^I run at 100% coherence, to help you see yourself with as much clarity as you can\. I can check your avatar/.test(a.line), a.line);
-  a = await say('what are you for'); ok(/^I run at 100% coherence/.test(a.line), a.line);
-  for (const t of ['what is your purpose', 'why are you here']) { a = await say(t); ok(/^My job is to help you become your best self\..*work at their best\.$/.test(a.line), t + ': ' + a.line); }
+  a = await say('what do you do'); ok(/The mind is sticky/.test(a.line) && /best version of you/.test(a.line), a.line);
+  a = await say('what do you do'); ok(/^I help you catch the story/.test(a.line), 'asked again it is the short one: ' + a.line);
+  a = await say('tell me more'); ok(/^You talk, and I listen/.test(a.line), 'and more goes deeper: ' + a.line);
+  await p.evaluate(() => { HUB.selfAt = 0; });
+  a = await say('who are you'); ok(/^I'm SeaQ\. Something happens to you/.test(a.line), a.line);
+  for (const [t, k] of [['what is the avatar for', 'AVATAR'], ['what is the purpose of the compass', 'COMPASS'], ['what is the field', 'FIELD'], ['what is the body for', 'ENERGY'], ['what is the knowledge base for', 'KNOW'], ['what is the ritual page for', 'RITUAL'], ['what is the summary for', 'SUMMARY'], ['what are the points for', 'ACHIEVE'], ['what is the journal for', 'IMPRINTS'], ['what are the meditative journeys for', 'JOURNEY'], ['what is the intake for', 'QUESTIONS'], ['what is analytics for', 'ANALYTICS']]) {
+    await p.evaluate(() => { HUB.armed = null; setTab(TAB.STORY); STV.dash = false; });
+    a = await say(t); const y = await say('yes'); const at = await p.evaluate(() => S.tab); const st = await p.evaluate(() => TABREAL(TAB.STORY));
+    ok(a.line.length > 100 && a.line !== 'Okay.' && (at !== st || k === 'IMPRINTS' && await p.evaluate(() => STV.dash)), t + ', and a yes opens it: ' + y.line + ' at ' + at); }
+  await p.evaluate(() => { HUB.armed = null; setTab(TAB.STORY); });
+  a = await p.evaluate(() => SEAQ_SELF.filter(r => !srcLineOk(r.t, { kind: 'define' }) || (r.short && !srcLineOk(r.short, { kind: 'define' }))).map(r => r.k)); ok(!a.length, 'every answer passes the line check: ' + a.join());
+  a = await say('what can you do'); ok(/check your avatar, run a quick release/.test(a.line), 'the menu is still the menu: ' + a.line);
+  ok(await rec() === was, 'asking what a thing is for writes nothing');
 
   g('the challenges on the week');
   const W = ['remind me of my challenges', 'remind me of my challenges for the week', 'remind me of my challenges this week', 'what are my challenges this week', 'what are my challenges', 'what are my weekly challenges', 'what challenges do I have this week', 'remind me what my challenges are this week'];

@@ -468,7 +468,7 @@ button{font-family:inherit}
 .qz3-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 #qz3-ask .qz3-bar{gap:24px;justify-content:center}
 .qz3-ic{width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--edge-2);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.qz3-ic[hidden],#qz3-micline:empty{display:none}
+.qz3-ic[hidden]{display:none}
 .qz3-ic:disabled{opacity:.35;cursor:default}
 .qz3-ic[aria-pressed="true"]{color:var(--dim);background:var(--panel)}
 /* the retake symbol says its name on hover and on keyboard focus, which a title alone does not */
@@ -613,6 +613,25 @@ body{font-weight:450}
 @media (prefers-reduced-motion:reduce){#qz3-nums,.qz3-end,#qz3-talk{transition:none}}
 #qz3-account{animation:qz3In .22s var(--ease-out)}
 @keyframes qz3In{from{opacity:0}}
+/* NO PAGE UNDER THE PAGE, the owner, 29 December: "There's a bottom. I shouldn't
+   be able to scroll down." Each screen is one screen high, its own padding
+   counted in, and the links to the other pages stand at the foot of the first
+   screen and nowhere else. A phone carries the three legal ones; the rest are
+   one press away on the logo. */
+body,.stage[data-stage="quiz"].active{min-height:100svh}
+.qz3-pane:not([hidden]){box-sizing:border-box}
+@media (min-width:900px){
+#qz3 .qz3-pane:not([hidden]){min-height:calc(100svh - 32px)}
+}
+@media (max-width:899px){
+#qz3 .qz3-pane:not([hidden]){min-height:calc(100svh - 80px)}
+#qz3{padding-bottom:12px}
+body>nav a:not([href*="privacy"]):not([href*="terms"]):not([href*="health"]){display:none!important}
+}
+#qz3 #qz3-ask:not([hidden]){padding-bottom:0}
+body>nav{position:fixed!important;left:0;right:0;bottom:0}
+#stageQuiz:has(#qz3-open[hidden])~nav{display:none!important}
+@media (max-height:620px){body>nav{display:none!important}}
 @media (prefers-reduced-motion:reduce){#qz3-account{animation:none}}
 </style>
 </head>
@@ -628,7 +647,6 @@ body{font-weight:450}
   <div class="qz3-dial qz3-seat"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
   <div class="qz3-q"><p class="qz3-line" id="qz3-openline"></p></div>
   <button class="btn primary" id="qz3-ready" type="button">Ready</button>
-  <p class="qz3-small" id="qz3-micline"></p>
  </div>
  <div id="qz3-ask" class="qz3-pane" hidden>
   <div class="qz3-dial" id="qz3-dial">
@@ -4572,7 +4590,7 @@ out.push(QZ_LIGHT[lo][1]);
 return out.length ? out : [QZ_LIGHT_SAY.MID];
 }
 var QZ_NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-var QZ_FILL = ['a', 'an', 'the', 'maybe', 'probably', 'about', 'around', 'like', 'i', 'id', 'ill', 'im', 'say', 'saying', 'go', 'going', 'with', 'its', 'it', 'is', 'thats', 'um', 'uh', 'er', 'hmm', 'so', 'well', 'ok', 'okay', 'think', 'guess', 'would', 'number', 'solid', 'definitely', 'yeah', 'yes', 'ish', 'me'];
+var QZ_FILL = ['a', 'an', 'the', 'maybe', 'probably', 'about', 'around', 'like', 'i', 'id', 'ill', 'im', 'say', 'saying', 'go', 'going', 'with', 'its', 'it', 'is', 'thats', 'um', 'uh', 'er', 'hmm', 'so', 'well', 'ok', 'okay', 'think', 'guess', 'would', 'number', 'solid', 'definitely', 'yeah', 'yes', 'ish', 'me', 'oh', 'just', 'please', 'dude', 'man', 'bro'];
 function qzHeardNum(t) {
 var s = t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g, '$1')
 .replace(/-(?!\d)/g, ' ').replace(/(\D)-/g, '$1 ');
@@ -4609,6 +4627,29 @@ if (nums.length > 1)
 return { k: 'two' };
 return nums.length ? { k: 'num', v: nums[0] } : null;
 }
+function qzHeardEnd(t) {
+var m = t.match(/^(?:(?:um|uh|oh|well|yeah|yes|no|okay|ok|its|thats|i|id|say|just|honestly) )*(never|not once|not at all|not me|thats not me|not one bit|always|all the time|every time|every single time|so me|thats so me|a whole lot)(?: (?:ever|at all|really|please|dude|man|bro))*$/);
+return m ? { k: 'num', v: /never|not/.test(m[1]) ? 0 : 10 } : null;
+}
+var QZ_TWIN = { to: 2, too: 2, 'for': 4, fore: 4, ate: 8, won: 1, tan: 10, tin: 10, sex: 6, sicks: 6 };
+function qzHeardLast(t) {
+if (Object.prototype.hasOwnProperty.call(QZ_TWIN, t))
+return { k: 'num', v: QZ_TWIN[t] };
+var w = t.split(' ').filter(Boolean);
+while (w.length > 1 && /^(dude|man|bro|please|yeah|okay|ok|maybe|probably)$/.test(w[w.length - 1]))
+w.pop();
+if (w.length < 2)
+return null;
+var num = function (x) { var n = QZ_NUMW.indexOf(x); return n >= 0 ? n : /^\d{1,3}$/.test(x) ? +x : -1; };
+var hits = w.filter(function (x) { return num(x) >= 0 || /^(eleven|twelve|twenty|hundred|half|\d+\.\d+)$/.test(x); }), v = num(w[w.length - 1]);
+if (hits.length !== 1 || v < 0 || v > 10)
+return null;
+if (/^(not|no|minus|negative|than|over|under|below|above|was|were|age|aged|at|by|since|until|before|after|about|and|or|to|that|this|the|which|any|every|some|each|another|other|number|day|chapter|step|part|for|of|with)$/.test(w[w.length - 2]))
+return null;
+if (v === 1 && w[w.length - 1] !== '1' && w[w.length - 2] !== 'a')
+return null;
+return { k: 'num', v: v };
+}
 function qzHeard(text) {
 var t = String(text == null ? '' : text).toLowerCase().replace(/[’']/g, '').replace(/[!?;:,]+/g, ' ')
 .replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
@@ -4622,12 +4663,15 @@ if (/^(pause|stop|hold on|wait)$/.test(t))
 return { k: 'pause' };
 if (/^(resume|continue|carry on|go on|next|skip|skip it|skip this)$/.test(t))
 return { k: 'go' };
+var end = qzHeardEnd(t);
+if (end)
+return end;
 var fix = t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
 if (fix) {
-var f = qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/, ''));
-return f && f.k === 'num' ? { k: 'fix', v: f.v } : (f || null);
+var ft = fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/, ''), f = qzHeardEnd(ft) || qzHeardNum(ft);
+return f && f.k === 'num' ? { k: 'fix', v: f.v } : (f || qzHeardLast(t));
 }
-return qzHeardNum(t);
+return qzHeardNum(t) || qzHeardLast(t);
 }
 var PMC = {};
 BANDS.forEach(function (b) { PMC[b] = PAL[b]; });
@@ -6581,11 +6625,17 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
   if(st.beating||(h&&h.k==='go'))return;
   if(h&&h.k==='fix'){ var i=st.showing?st.at:st.last; if(i<0||typeof st.v[i]!=='number')i=st.at; answer(h.v,'voice',i); return; }
   if(h&&h.k==='num'){ answer(h.v,'voice',st.at); return; }
-  say(h&&h.k==='two'?'ASK_TWO':h&&h.k==='range'?'ASK_RANGE':'ASK_SHORT'); }
+  /* a person thinking out loud is not talked over. "Just the number is fine"
+     stands as text and is never spoken: the owner, 29 December, "it's just
+     repeating. That's a bad thing." Two numbers, or one over ten, she asks
+     about out loud once a question. */
+  var ask=h&&h.k==='two'?'ASK_TWO':h&&h.k==='range'?'ASK_RANGE':'ASK_SHORT';
+  if(ask==='ASK_SHORT'||asked===st.at){ note(F[ask]); return; }
+  asked=st.at; say(ask); }
  /* THE HELLO. 1 to 3 and 5 move on by themselves when she finishes, or at a
     press or a word. 4 waits for a number, and 6 is her answer to it. Nothing
     here is scored or saved. */
- var hi=0;
+ var hi=0, asked=-1;
  function hello(n){
   hush(); hi=n; st.showing=false; st.beating=false; show('ask'); note('');
   var ask=$('qz3-ask'); ask.classList.add('qz3-hello'); ask.classList.toggle('qz3-scale',n>=3); ask.classList.toggle('qz3-try',n===4||n===6);
@@ -6737,7 +6787,6 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
   var had=load(); var first=firstOpen(), from=first<N?first:N;
   var again=had&&(from>0||st.helloDone);
   $('qz3-openline').textContent=again?F.OPEN_BACK:F.OPEN_1;
-  $('qz3-micline').textContent=SR?F.MIC:'';
   for(var k=0;k<=10;k++){ var b=document.createElement('button'), a=(210+30*k)*Math.PI/180; b.type='button'; b.className='qz3-n'; b.textContent=String(k); b.setAttribute('aria-pressed','false');
    b.style.left=(50+46*Math.sin(a)).toFixed(3)+'%'; b.style.top=(50-46*Math.cos(a)).toFixed(3)+'%';
    b.addEventListener('click',function(){ wakeSound(); if(hi){ practice(+this.textContent); return; } if(!st.beating&&!st.showing)answer(+this.textContent,'tap',st.at); }); $('qz3-nums').appendChild(b); }

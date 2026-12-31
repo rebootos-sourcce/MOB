@@ -145,6 +145,8 @@ engine/firstthen.js
 engine/relfelt.js
 engine/relex.js
 engine/cqplug.js
+engine/data/seaqself.js
+engine/seaqself.js
 engine/srclucid.js
 engine/cqsubject.js
 engine/cqdrift.js

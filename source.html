@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8032 61a098de 2026-12-29 06:48"><head><meta charset="utf-8">
+<html lang="en" data-build="v8036 2907bd51 2026-12-29 21:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -51188,7 +51188,7 @@ function qzAnswered(p,li,t,v){
    numbers and seven and a half is none. Returns null, or {k} with num, fix
    (both carry v), two, range, back, again, pause or go. Pure. */
 var QZ_NUMW=['zero','one','two','three','four','five','six','seven','eight','nine','ten'];
-var QZ_FILL=['a','an','the','maybe','probably','about','around','like','i','id','ill','im','say','saying','go','going','with','its','it','is','thats','um','uh','er','hmm','so','well','ok','okay','think','guess','would','number','solid','definitely','yeah','yes','ish','me'];
+var QZ_FILL=['a','an','the','maybe','probably','about','around','like','i','id','ill','im','say','saying','go','going','with','its','it','is','thats','um','uh','er','hmm','so','well','ok','okay','think','guess','would','number','solid','definitely','yeah','yes','ish','me','oh','just','please','dude','man','bro'];
 function qzHeardNum(t){
  var s=t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g,'$1')
   .replace(/-(?!\d)/g,' ').replace(/(\D)-/g,'$1 ');
@@ -51205,6 +51205,30 @@ function qzHeardNum(t){
  if(got.length!==nums.length)return nums.length>1?{k:'two'}:null;
  if(nums.length>1)return {k:'two'};
  return nums.length?{k:'num',v:nums[0]}:null;}
+/* THE TWO ENDS OF THE DIAL, SAID AS WORDS. The owner, 29 December: "It doesn't
+   hear never and always." They stand on the screen as the names of zero and ten,
+   so said whole they are zero and ten. "Almost never" is neither, and is asked
+   again like anything else that is not a number. */
+function qzHeardEnd(t){
+ var m=t.match(/^(?:(?:um|uh|oh|well|yeah|yes|no|okay|ok|its|thats|i|id|say|just|honestly) )*(never|not once|not at all|not me|thats not me|not one bit|always|all the time|every time|every single time|so me|thats so me|a whole lot)(?: (?:ever|at all|really|please|dude|man|bro))*$/);
+ return m?{k:'num',v:/never|not/.test(m[1])?0:10}:null;}
+/* "It doesn't always take the numbers." 29 December. Two more ways a clear
+   number comes in. A one word answer the phone or browser spelled as its twin
+   ("for", "ate") can only be the number. And a person who thinks out loud and
+   ends on one number ("who cares, three") has answered. Only one number in all
+   that was said, and it is the last word: "when I was seven", "not seven" and
+   "that one" are still nothing. What was taken shows, and "no, eight" mends it. */
+var QZ_TWIN={to:2,too:2,'for':4,fore:4,ate:8,won:1,tan:10,tin:10,sex:6,sicks:6};
+function qzHeardLast(t){
+ if(Object.prototype.hasOwnProperty.call(QZ_TWIN,t))return {k:'num',v:QZ_TWIN[t]};
+ var w=t.split(' ').filter(Boolean); while(w.length>1&&/^(dude|man|bro|please|yeah|okay|ok|maybe|probably)$/.test(w[w.length-1]))w.pop();
+ if(w.length<2)return null;
+ var num=function(x){ var n=QZ_NUMW.indexOf(x); return n>=0?n:/^\d{1,3}$/.test(x)?+x:-1; };
+ var hits=w.filter(function(x){return num(x)>=0||/^(eleven|twelve|twenty|hundred|half|\d+\.\d+)$/.test(x);}), v=num(w[w.length-1]);
+ if(hits.length!==1||v<0||v>10)return null;
+ if(/^(not|no|minus|negative|than|over|under|below|above|was|were|age|aged|at|by|since|until|before|after|about|and|or|to|that|this|the|which|any|every|some|each|another|other|number|day|chapter|step|part|for|of|with)$/.test(w[w.length-2]))return null;
+ if(v===1&&w[w.length-1]!=='1'&&w[w.length-2]!=='a')return null;
+ return {k:'num',v:v};}
 function qzHeard(text){
  var t=String(text==null?'':text).toLowerCase().replace(/[’']/g,'').replace(/[!?;:,]+/g,' ')
   .replace(/\.(?!\d)/g,' ').replace(/\s+/g,' ').trim();
@@ -51213,10 +51237,11 @@ function qzHeard(text){
  if(/^((can|could) you )?(say (it|that) again|repeat( it| that| the question)?|again|sorry what|what was that|pardon)( please)?$/.test(t))return {k:'again'};
  if(/^(pause|stop|hold on|wait)$/.test(t))return {k:'pause'};
  if(/^(resume|continue|carry on|go on|next|skip|skip it|skip this)$/.test(t))return {k:'go'};
+ var end=qzHeardEnd(t); if(end)return end;
  var fix=t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
- if(fix){ var f=qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/,''));
-  return f&&f.k==='num'?{k:'fix',v:f.v}:(f||null); }
- return qzHeardNum(t);}
+ if(fix){ var ft=fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/,''), f=qzHeardEnd(ft)||qzHeardNum(ft);
+  return f&&f.k==='num'?{k:'fix',v:f.v}:(f||qzHeardLast(t)); }
+ return qzHeardNum(t)||qzHeardLast(t);}
 /* THE TWO RESULT SLOTS, as the keys of the fixed lines in QZ_FIXED, or null.
    Slot 1: R1 when the highest lens group's mean over the 21 law answers (the
    reversal applied) leads the next by 1.0 or more; else the K line for the
@@ -74189,6 +74214,148 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqP
 
 try{window.__at&&window.__at('engine/cqplug.js');}catch(e){}
 /* ============================================================
+   SEAQ SAYS WHAT IT IS FOR, 29 December. His words: "she should be able to
+   communicate in a very simple, like 10-year to a 10-year old, without
+   talking down to them ... This is what I do. This is what I'm for", and
+   "she should be able to say the same thing about every other system."
+
+   One row an answer. ask is the whole question as hubNorm leaves it. ref is a
+   part of the app by its names, asked for in any of SEAQ_ASK's forms; strict
+   names are ordinary words ("the body"), so those need "for", "purpose" or
+   "page" beside them or a story would open a lecture. after rows are asked
+   only right after one of these answers: "why does this always happen to me"
+   is somebody hurting on any other day. go is what a yes opens. more is what
+   "tell me more" says next. What the book teaches is said as ours ("the way I
+   see it"), a tone is never said to treat anything, and nothing is promised.
+   ============================================================ */
+var SEAQ_SELF=[
+ {k:'main',go:'story',ask:'(?:so )?(?:what do you do(?: exactly| all day)?|what are you(?: for| here for)?|who are you|what is your (?:purpose|job|mission)|why are you here|why do you exist)(?: (?:here|for me|cq|seaq))?',
+  t:'Something happens to you, and your mind makes up a story about it. Say a friend doesn\'t call back, and the story is, people always leave. The mind is sticky. It grabs that story and defends it so fast you don\'t even see it happen. Nobody teaches us this. Do it enough times and the story starts driving. You pick the same people. You have the same fight. I help you find the stories that are driving, and let them go, so you can be the best version of you. Want to find one?',
+  short:'I help you catch the story that keeps running you, and let it go. Want to try one?',more:['how','sticky','condition','same','release']},
+ {k:'how',go:'story',ask:'how do you work(?: exactly)?|how does (?:seaq|cq) work|how do you help(?: me| people)?|what happens when i talk to you',
+  t:'You talk, and I listen for the words you keep coming back to. I ask a question or two, until we find the story under it. Then we look at where it sits in your body, and you let it go, one short line at a time. After that you practice something better. Want to try one?',more:['release','body1','friend']},
+ {k:'fit',go:'story',ask:'how does (?:it|this) all (?:fit together|work)|how does (?:atuned|the app|this app|the whole thing) work|what are all these pages(?: for)?|what is atuned(?: for)?',
+  t:'It\'s a circle. You tell me what happened. You see what\'s under it. You let it go, and you practice something better. Then you go live it, and life hands you the next story. Want to start with one?',more:['avatar','compass','field','body']},
+ {k:'storyw',ask:'what do you mean(?: by)? (?:a |my )?(?:story|stories)|what is a story|are you saying i made it up',
+  t:'It\'s what you tell yourself about what happened. Your friend didn\'t text back. That\'s what happened. She\'s mad at me. That\'s the story, and it shows up so fast, it feels just as true.',more:['identify','sticky']},
+ {k:'identify',ask:'what does it mean to identify(?: with (?:something|it|a story|an experience))?|how does a story turn into me',
+  t:'It\'s when something that happened turns into who you are. You failed one test. That\'s a bad day. Then it turns into, I\'m just not smart. Now it\'s not a thing that happened, it\'s your name.',more:['sticky','condition']},
+ {k:'sticky',ask:'why (?:does|is) (?:my|the) mind (?:stick to it|stick to things|stick|sticky|so sticky)|what do you mean(?: by)? (?:the mind is )?sticky',after:'why (?:can\'t|cant) i (?:just )?(?:drop it|let it go|let go)|why do i get so defensive|why does it stick',
+  t:'The way I see it, your mind is like tape. It sticks to whatever hits it hard. Then it guards that thing like it\'s yours. Somebody questions it, and you\'re arguing before you\'ve had time to think.',more:['condition','same']},
+ {k:'condition',ask:'what is (?:the )?conditioning|what do you mean(?: by)? conditioning',after:'what do you mean i learned it',
+  t:'It\'s something you learned so many times, you stopped noticing it. Say you got yelled at as a kid for spilling milk. Now you\'re grown, you drop a glass, and you tell an empty room it was an accident. Nobody\'s yelling. Part of you is still ready for it.',more:['hood','same']},
+ {k:'hood',ask:'what is (?:going on )?under the hood',after:'what is really going on in there|what am i not seeing',
+  t:'The way I see it, there\'s an old rule running, and you can\'t hear it. Maybe it\'s, don\'t ask for help. All you notice is that you\'re carrying a couch up the stairs alone. I ask questions till you can hear the rule.',more:['same','release']},
+ {k:'same',ask:'what is karma|what are karmic patterns|what is a karmic pattern',after:'why do i keep ending up (?:in the same (?:thing|place|spot|fight)|here)|why (?:does|do) (?:this|the same things?) (?:always |keep )?happen(?:ing)? to me|is (?:it|this|that) karma',
+  t:'The way I see it, the old story keeps choosing for you. Say the story is, people leave. So you pull away first, and then they leave. Now the story looks true, and around it goes. Some people call that karma. Once you see it, you get a turn to choose.',more:['release','last']},
+ {k:'body1',after:'where is it in my body|can you tell where i(?:\'m| am) holding it|how do you know where it is',
+  t:'You\'d know before I would. Think about the thing that bugged you, and notice what your body does first. Maybe something gets tight. Maybe nothing does, and that\'s fine. Once we\'ve talked a little, I might say a place, and you tell me if it fits.',more:['release']},
+ {k:'release',go:'release',ask:'what is a release|what happens in a release|how does a release work|what is releasing|what does a release do',after:'how do i let it go',
+  t:'It takes a few minutes. I read short lines, and you follow along. First we let go of the old story, like, I\'m letting go of believing I have to get everything right. Then you hear the other side of it. The way I see it, that\'s how your body puts down what it\'s been carrying. Want to try one?',more:['repeat','worked','last']},
+ {k:'repeat',ask:'why do i (?:have to )?say it over and over|why is (?:it|the release|a release) so repetitive|why do i repeat (?:it|the lines)',after:'is once not enough|isn\'t once enough|why so many times',
+  t:'You\'ve been telling yourself the old one for years. The way I see it, that\'s like a path across the grass. You\'ve walked the old path flat, so your feet go there on their own. Each line is one more step on a new one.',more:['worked','last']},
+ {k:'friend',ask:'how (?:is this|are you) different from (?:talking to )?a friend|why would i talk to you|why should i talk to you|are you a real person|are you a person|are you human|are you real',
+  t:'Keep your friends. But you tell a friend about your boss, and they say, what a jerk, and now you\'re both mad. I\'m not a person, and I don\'t pick a side. I listen for the words you keep coming back to, and I ask about those. Then we can work on letting it go, right here.',more:['how','release']},
+ {k:'worked',ask:'how (?:do|will) i know (?:a|the|my) release (?:worked|works|is working)',after:'how (?:do|will) i know (?:if )?it (?:worked|works|is working)|what should i feel after|what if i feel nothing',
+  t:'Right after, I\'ll ask what changed. You can say something moved, nothing changed, heavier, or not sure. Any of those is a real answer. The bigger test is a normal day. Your boss says, can we talk, and you just say, sure.',more:['last']},
+ {k:'last',ask:'does a release (?:last|go away|wear off)|is a release permanent',after:'does it go away(?: for good)?|will it come back|is (?:it|this) permanent|does it last',
+  t:'I don\'t know, and I won\'t pretend to. Some stories go quiet and stay quiet. Some come back on a bad day. That doesn\'t mean you did it wrong. If it comes back, tell me what set it off, and we\'ll start there.',more:['repeat']},
+ {k:'avatar',ref:'avatars?',go:'avatar',
+  t:'You\'re already the best version of you. Old habits just piled up on top, like coats on a chair, so it\'s hard to see. On the Avatar, you say who you\'re becoming, then you let a little go and practice a little. The goal is a calm you can come back to, even after a bad day. Want me to open it?',more:['avatar2','avatar3']},
+ {k:'avatar2',go:'avatar',after:'how does it help me become that person',
+  t:'First I ask who you want to be. Then I ask the harder one, what\'s holding you back. That second answer can help pick what you let go of first. Want me to open it?',more:['avatar3']},
+ {k:'avatar3',after:'if i(?:\'m| am) already that person why (?:don\'t|dont) i feel like it',
+  t:'The way I see it, the old habits got there first. Maybe you learned to keep quiet, and it kept the peace. It worked, so you kept doing it. That\'s something you learned, it\'s not who you are.',more:['release']},
+ {k:'compass',ref:'compass',go:'compass',
+  t:'The way I see it, you run on a battery, and it drains when you think one thing, feel another, and do a third. Integrity is getting those three to line up. It\'s something you do, not just a word. The Compass shows which way you\'re moving, and gives you the next step up. Want to see where you are?',more:['compass2','compass3']},
+ {k:'compass2',go:'compass',ask:'how do i move up(?: the compass| the ladder)?|how do i raise my (?:cq|coherence)',
+  t:'Your answers set where you start. Letting go of something new moves you a tiny bit. Finishing levels of a challenge moves you more. Rituals are how you keep doing it on a normal Tuesday. Want to see your next step?',more:['compass3']},
+ {k:'compass3',after:'what if i(?:\'m| am) going down',
+  t:'Then you\'re having a hard stretch, and I\'m not here to tell you off. Down means what you\'re carrying is closing you in, so you snap, or you hide. Up means there\'s room again. Knowing which one it is tells you what to do next.',more:['release']},
+ {k:'field',ref:'field',go:'field',
+  t:'Maybe you keep having the same fight with different people. The way I see it, your habits bend how you see things, like a dent in a mirror. The Field is a picture of that, with lines showing which habits set each other off. It\'s one end of you, what you notice. The Body page is the other. Want to look?',more:['field2','tones']},
+ {k:'field2',go:'field',ask:'what are the shapes(?: (?:in|on) the field)?',
+  t:'Picture strings crossing, and a knot where they meet. The way I see it, the nerves in your body meet like that, and the knots make shapes. The Field draws those shapes, and you see the same ones small and big, like the branches on a tree. Want to look?',more:['tones']},
+ {k:'tones',go:'body',ask:'what (?:are|do) the tones(?: for| do)?|what is a tone for|why are there tones|why does my body have tones|what do the (?:notes|sounds) do',
+  t:'Each note goes with one place in your body. The way we see it, the note is meant to wake up the nerve there, and help that place put down stress it\'s carried a long time. It\'s slow, like thawing something frozen. Tap a spot on the Body page and it plays. Want to go there?',more:['ends']},
+ {k:'body',ref:'body|body page|body map',strict:true,go:'body',
+  t:'Your stomach can hear bad news before you do. The Body page is a map of what you\'re carrying and where, drawn from what you\'ve told me. It\'s the other end of the Field. One is what you notice, one is what you feel, and it\'s all one you. Want to open it?',more:['tones','ends']},
+ {k:'ends',ask:'which one do i work on mind or body|do i work on (?:my )?mind or (?:my )?body',
+  t:'Both, they\'re two ends of one string. On the Field, you start with what you notice. On the Body, you start with what you feel. Pull either end, and the other one moves.',more:['release']},
+ {k:'quick',ref:'quick releases?',go:'release',
+  t:'It\'s for the thing that\'s bugging you right now. Tell me what it is, and pick how many minutes you\'ve got. I read the lines, and you follow along. You\'re not fixing your whole life, you\'re putting one bag down. Want to start one?',more:['release','repeat']},
+ {k:'story',ref:'story page|story|stories',strict:true,go:'story',ask:'why do i have to tell you a story',
+  t:'It all starts with something that happened to you. On Story, you tell me about it, out loud or typed, the way you\'d tell a friend. I ask what happened next, till we find the part that stuck. That\'s the part we can work with. Got one for me?',more:['small','keepit']},
+ {k:'small',ask:'what (?:do|should) i say to you|what do i talk (?:to you )?about',after:'what do i say|nothing big happened|nothing happened',
+  t:'Small is good. Think who was there, what they said, and what you did. Don\'t tidy it up. The messy version has more in it. What bugged you today?',more:['keepit']},
+ {k:'keepit',ask:'what do you do with (?:what i tell you|my story|my stories)',
+  t:'I listen for the words you keep using, and I ask about those. If we find a belief stuck in there, you can let it go, or keep it for later. I ask before I keep a story.',more:['release']},
+ {k:'journal',ref:'journal|journal page',strict:true,go:'journal',ask:'how is the journal different from (?:the )?story',
+  t:'Sometimes you read an old text and think, oh, I was mad. The Journal is where you do that with your day. Write what happened, and it shows you the beliefs hiding in your own words. Keep the ones you want to work on. Want to open it?',more:['bank']},
+ {k:'journeys',ref:'meditative journeys?|journeys?|sleepscapes?',go:'meditative journeys',
+  t:'Some nights you\'re tired, and your head keeps the meeting going. This gives your ears something else to follow. There\'s one for sleep, one for calm, and one for work. Pick one and close your eyes. Want to go there?'},
+ {k:'ritual',ref:'rituals?|ritual page',go:'ritual',
+  t:'Letting go makes room, but the old habit knows the way back. A ritual is one small thing you do, on the days and time you pick. Do it enough, and it starts to run on its own, like brushing your teeth. Want to open it?',more:['ritual2','ritual3']},
+ {k:'ritual2',ask:'what (?:if|happens if) i miss a day',
+  t:'Then you missed a day. You don\'t lose your points, and I won\'t scold you. If it keeps happening, it\'s probably too big. One breath before you get out of the car counts.',more:['ritual3']},
+ {k:'ritual3',ask:'why (?:can\'t|cant) i just do a release',
+  t:'You can. But clear out a room and leave it empty, and the old junk finds its way back. The release clears it. The ritual puts something good there.',more:['release']},
+ {k:'know',ref:'knowledge base|wisdom school|laws',go:'knowledge base',
+  t:'There\'s a little drop you feel when you say something that isn\'t quite true. You already live by laws like that. Here they are, written down, with what each one looks like and what its opposite looks like. Read just one. Want me to open it?'},
+ {k:'summary',ref:'summary|summary page',strict:true,go:'summary',
+  t:'It\'s hard to see yourself from the inside. The Summary puts you on one page, using what you\'ve told me. It shows what\'s getting through, what\'s being held, and what isn\'t built yet. Read it, then ask me about any of it. Want to open yours?'},
+ {k:'intake',ref:'intake|intake page|questions|all these questions',strict:true,go:'intake',ask:'why do i have to answer these(?: questions)?',
+  t:'There\'s the you in a job interview, and the you in traffic. These questions are for the one in traffic. You say how often you really do a thing, zero to ten, and that shows us where to start. You can stop and come back any time. Want to do a few?'},
+ {k:'analytics',ref:'analytics|squares|analytics page',go:'analytics',
+  t:'It\'s like that kitchen drawer. You know it\'s full, but you couldn\'t say what\'s in it. This tips it out, biggest thing first, so you know where to start. Press the biggest square. Want to open it?'},
+ {k:'points',ref:'points|badges|achievements|achievements page',strict:true,go:'achievements',
+  t:'We remember the one time we lost it, and forget the nine times we didn\'t. This page keeps the nine. You get a point for telling a story, letting go somewhere new, keeping a ritual, or finishing a challenge level. Points never go down. Want to see yours?'},
+ {k:'cq',ref:'cq|cq number|coherence|coherence quotient',strict:true,go:'compass',ask:'is (?:my )?cq a grade|is cq a score',after:'is it a grade',
+  t:'Coherence is a big word for when what you mean, what you do, and what your body does all point the same way. CQ is the number for it. It comes from your own answers, about things like telling the truth when it costs you. It isn\'t a grade. Want to see where yours is?',more:['compass2']},
+ {k:'quest',ref:'quests?',
+  t:'Patience is easy until the line stops moving. A quest is where you practice for that, with a few small things to do in your real day. You pick how big. And only you can say when it\'s become part of you.',more:['chal']},
+ {k:'chal',ref:'challenges?',ask:'how is a challenge different from a ritual',
+  t:'A challenge is one thing you do out in your day, where it counts. You do it, you mark it, and the days add up. They don\'t have to be in a row, so one missed day doesn\'t wipe it out.',more:['ritual']},
+ {k:'bank',ref:'bank',strict:true,ask:'what is the bank|where do my things go',
+  t:'Some things you don\'t want to dig up twice. The bank keeps the beliefs we find in your stories, once you add them. Nothing has to be fixed tonight. Come back and let one go when you\'re ready.',more:['release']},
+ {k:'prac',ref:'practitioner mode|clients page|practitioner',
+  t:'It\'s for people who help other people. Turn it on, and you get a page called Clients. You send an invite, they choose what you can see, and they can take it back. If that\'s not your work, leave it off. The switch is in your profile menu.'}];
+var SEAQ_BY={}; SEAQ_SELF.forEach(function(r){SEAQ_BY[r.k]=r;});
+
+try{window.__at&&window.__at('engine/data/seaqself.js');}catch(e){}
+/* WHAT SEAQ SAYS ABOUT ITSELF, the ears (engine/data/seaqself.js has the
+   words). Plugged before every other card so "what do you do" is a purpose
+   and not a menu; "what can you do" is still the menu. Each pattern is held
+   whole, start to end, so a story that names the avatar opens nothing. */
+var SEAQ_THE='(?:the |a |an |my |your |this |these )?';
+function seaqRef(r){
+ var n=SEAQ_THE+'(?:'+r.ref+')(?: (?:page|tab|screen|system|part|thing))?', p='(?:'+r.ref+') (?:page|tab|screen|system)', a='(?:the |a |an )?';
+ var out=['(?:what is|what are|what\'re) '+n+' (?:for|good for|about|all about)','(?:what is|what are) the (?:purpose|point|use|idea) of '+n,'what (?:does|do) '+n+' do(?: for me)?',
+  'why (?:do i need|would i (?:use|do)|do we have|is there|are there|do you have) '+n,'what (?:do|can|should) i do (?:on|in|with) '+n,'how (?:does|do) '+n+' work',
+  '(?:what is|what are|explain|tell me about) '+a+p];
+ if(!r.strict)out.push('(?:what is|what are|explain|tell me about) '+a+'(?:'+r.ref+')');
+ return out;}
+SEAQ_SELF.forEach(function(r){
+ r.re=new RegExp('^(?:'+(r.ask?[r.ask]:[]).concat(r.ref?seaqRef(r):[]).concat(['(?!)']).join('|')+')$');
+ r.reAfter=r.after?new RegExp('^(?:'+r.after+')$'):null;});
+/* the row a question asks for, or null. self is the key of the answer just given */
+function seaqAsk(t,self){
+ t=String(t||'').replace(/ (?:please|again)$/,'');
+ for(var i=0;i<SEAQ_SELF.length;i++){var r=SEAQ_SELF[i]; if(r.re.test(t)||(self&&r.reAfter&&r.reAfter.test(t)))return r.k;}
+ if(self&&/^(?:more|more please|tell me more|go on|keep going|say more|go deeper|what else|explain more|explain that more)$/.test(t)){
+  var b=self.split('|'), m=(SEAQ_BY[b[0]]||{}).more||[], seen=b.slice(1);
+  for(i=0;i<m.length;i++)if(seen.indexOf(m[i])<0)return m[i];}
+ return null;}
+/* what is said: the ten second one when the main answer was just given */
+function seaqSay(k,lately,who){
+ var r=SEAQ_BY[k]; if(!r)return null;
+ return {say:(who&&!lately?'I\'m SeaQ. ':'')+(lately&&r.short?r.short:r.t),go:r.go||''};}
+cqPlug({id:'self',asks:[{name:'self',kind:'read',words:function(t,raw,ctx){
+ var k=seaqAsk(t,ctx.self); return k&&{arg:k,who:/^who are you/.test(t)};}}]});
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{seaqAsk:seaqAsk,seaqSay:seaqSay,SEAQ_SELF:SEAQ_SELF});
+
+try{window.__at&&window.__at('engine/seaqself.js');}catch(e){}
+/* ============================================================
    WHAT HE JUST SAID, READ BEFORE CQ ANSWERS. 24 December, off the owner's
    recorded talk ("It needs to be fixed"). He said "I'm anxious" and CQ asked
    about apathy; he asked how it lost the thread and got two sentences about
@@ -75540,9 +75707,7 @@ var HUB_THREAD=[
    never be the thing that answers it with a menu. MORE is only read while the
    menu was the last thing said (ctx.helped), so a stray "more" in a story is
    never a request. */
-/* WHY SHE IS HERE, 28 December, the team's wording of his dictation */
-var HUB_PURPOSE=/^(?:what is your (?:purpose|job|mission)|why are you here|why do you exist)(?: (?:here|for me))?$/;
-var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|what do you do|what are you for|how do you work|how do i use you|how do i use this|what are my options|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
+var HUB_HELP=/^(?:what can you do|what can i say|what can i ask|what can i ask you|what can i ask for|what can i do|what can i do here|how do i use you|how do i use this|what are my options|show me what you can do|tell me what you can do)(?: (?:here|now|for me|please))?$/;
 /* THE TOUR, 22 December, the owner's first arrival ruling: the tutorial on the
    Story page opens by itself once and these words open it again from anywhere.
    A bare "help" moved here from the menu above: the menu is one sentence away
@@ -75766,7 +75931,7 @@ cqPlug({id:'pages',asks:[
 cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
- {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'purpose',kind:'read',words:[HUB_PURPOSE]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
+ {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
  {name:'thread',kind:'read',net:'where-we-left-off',words:HUB_THREAD},
  {name:'setnum',kind:'read',words:[HUB_SETNUM]},{name:'remind',kind:'read',words:[HUB_REMIND]}]});
 /* GO DEEPER, 24 December (engine/srclucid.js): a request, answered by the model
@@ -140661,9 +140826,9 @@ function hubTake(v){
  if(live&&kind0==='which'&&!hubIntent(v,{})){
   var pk=hubDelPick(v,armed);
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
- var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
+ var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null; HUB.selfWas=HUB.self||''; HUB.self='';
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
-  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,self:HUB.selfWas,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
   medOn:typeof medHears==='function'&&medHears(),medAsked:typeof medAsked==='function'&&medAsked(),
   medNeed:typeof medNeed==='function'?medNeed():'',medKeep:typeof medKeepWaits==='function'&&medKeepWaits(),
   offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
@@ -140720,8 +140885,8 @@ function hubThread(){
 function hubKnowMe(){
  if(showOnly())return hubExample();
  return picSay(picRead(CURP,{past:srcHistoryAllowed(SRC_HISTORY_GRANT),releases:rcptOf(CURP.id).length}));}
-/* what she does, his words, 28 December, ahead of the menu */
-function hubHelp(){return 'I run at 100% coherence, to help you see yourself with as much clarity as you can. I can check your avatar, run a quick release, or start your ritual. Ask for more and I say the rest.';}
+/* the menu only: what she is for is engine/data/seaqself.js, 29 December */
+function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Ask for more and I say the rest.';}
 /* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
    any page: the Story page is where its symbols are, so it goes there first.
    A worked example is never shown it, and a card that is already open is not
@@ -140802,7 +140967,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&!(k==='welcome'&&cqWelcomeMeans(v))&&k!=='which'&&k!=='set'&&k!=='painq'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
+ if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&!(k==='welcome'&&cqWelcomeMeans(v))&&k!=='which'&&k!=='set'&&k!=='painq'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,self:HUB.self||'',running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;
@@ -143740,7 +143905,17 @@ function hubWeekChal(){
  if(!nm.length){hubOfferTalk('open-ritual','show','ritual'); return 'No challenge is on your week yet. Want to set one up?';}
  return (nm.length>1?'Your challenges this week are ':'Your challenge this week is ')+ritsayList(nm)+'.';}
 cqPlug({id:'ritual',read:{weekchal:hubWeekChal}});
-cqPlug({id:'cq',read:{purpose:function(){return {say:'My job is to help you become your best self. Together we find the old stories that hold you back and let them go. Then we build small habits so calm can become your normal, and your mind, body and feelings can work at their best.',kind:'define'};}}});
+/* WHAT SEAQ IS FOR, 29 December (engine/data/seaqself.js). HUB.self is what was
+   just answered and what was said before it, one turn long, so "tell me more"
+   goes deeper and is a story's word at any other time. A yes opens the page. */
+function hubSelf(k,it){
+ var was=HUB.selfWas||'', now=Date.now(), lately=!!(k==='main'&&HUB.selfAt&&now-HUB.selfAt<600000), x=seaqSay(k,lately,it&&it.who);
+ if(!x)return '';
+ if(k==='main')HUB.selfAt=now;
+ HUB.self=[k].concat(was?was.split('|'):[]).slice(0,12).join('|');
+ if(x.go==='release')hubOfferTalk('quick-release','qr',''); else if(x.go==='story')hubOfferTalk('tell-a-story','story',''); else if(x.go)hubOfferTalk('open-page','show',x.go);
+ return {say:x.say,kind:'define'};}
+cqPlug({id:'self',read:{self:hubSelf}});
 
 try{window.__at&&window.__at('ui/hubmore.js');}catch(e){}
 /* ============================================================
@@ -188315,5 +188490,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015075763"></div>
+<div id="eof" hidden data-len="015098637"></div>
 </body></html>
