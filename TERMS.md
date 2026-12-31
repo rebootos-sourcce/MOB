@@ -51,13 +51,13 @@ You can delete your account at any time: Settings, Account, Delete this account.
 
 ## 6. Paid plans
 
-The free plan costs nothing. Three paid plans are open, each charged monthly in US dollars:
+Tier 0 costs nothing. One paid plan is open, charged monthly in US dollars:
 
-- Tier one, 12 dollars a month
-- Tier two, 29 dollars a month
-- Tier three, 59 dollars a month
+- Tier 1, 19 dollars a month
 
 Practitioner, 99 dollars a month, is not open yet, and nobody can buy it.
+
+If you are on a plan sold before this one, you keep it and its price until you change or stop it.
 
 **Paying.** You need an account to pay. You type your card on Stripe's own page. Stripe is a company that takes card payments. We never see your card number. You are charged when you pay, then once a month on the same day, until you stop.
 

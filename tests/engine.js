@@ -3169,27 +3169,27 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  ok(planOf({tier:'three',status:'something_new'}).k==='free','and pending grants nothing');
  ok(planOf(null).k==='free'&&planOf({}).k==='free','no plan at all is free');
 
- /* SIGHT BY TIER. Ruled 1 October, reversing "sight is not for sale": everybody
-    sees their own reading down to the 112 addresses, and the chain above them
-    is bought. Free sees no saboteurs, tier one sees saboteurs, tier two adds
-    complexes, tiers three and four add hyper complexes and super complexes. */
+ /* SIGHT BY TIER. CHANGED 29 December, his words: "let's get rid of the other
+    prices ... tier zero, tier one, and practitioner". Tier 1 now opens every
+    layer, Tier 0 none, and a plan sold before (two, three, four) is on or above
+    Tier 1 and sees the same. The tier by tier ladder is OVERRIDDEN. */
  const mk=k=>({tier:k,status:'active'}), t1=mk('one'), t3=mk('three');
  const seen=k=>SEE_ORDER.filter(r=>planSees(mk(k),r)).join();
  ok(seen('free')==='','free sees no rung of the chain, got '+seen('free'));
- ok(seen('one')==='sab','tier one sees saboteurs and nothing above them, got '+seen('one'));
- ok(seen('two')==='sab,cx','tier two adds complexes, got '+seen('two'));
- ok(seen('three')==='sab,cx,hy,sup','tier three adds hyper complexes and super complexes, got '+seen('three'));
- ok(seen('four')===seen('three'),'tier four sees what tier three sees, and buys the lead suite instead');
+ ok(seen('one')==='sab,cx,hy,sup','Tier 1 sees every rung of the chain, got '+seen('one'));
+ ok(seen('two')===seen('one'),'somebody still on tier two sees every rung, got '+seen('two'));
+ ok(seen('three')===seen('one'),'and somebody still on tier three, got '+seen('three'));
+ ok(seen('four')===seen('one'),'Practitioner sees what Tier 1 sees, and buys the lead suite instead');
  /* the three that are not rungs. The registers are the point cloud, ruled tier
     three by the owner on 1 October. The Kundalini is ruled tier two and has no
     surface yet, so it answers planSees and no copy mentions it. The masks were
     proposed at tier three until his 3 December ruling, "The masks, let's have
     it open to everyone": their row left the table, which is what a tier
     sells, so no tier names them and no lock can ask for them. */
- ok(!planSees(mk('free'),'reg')&&!planSees(mk('two'),'reg')&&planSees(mk('three'),'reg')&&planSees(mk('four'),'reg'),
-  'the registers, the point cloud, need tier three');
- ok(!planSees(mk('one'),'kund')&&planSees(mk('two'),'kund')&&planSees(mk('four'),'kund'),
-  'the Kundalini needs tier two, as ruled');
+ ok(!planSees(mk('free'),'reg')&&planSees(mk('one'),'reg')&&planSees(mk('two'),'reg')&&planSees(mk('three'),'reg')&&planSees(mk('four'),'reg'),
+  'the registers, the point cloud, need Tier 1');
+ ok(!planSees(mk('free'),'kund')&&planSees(mk('one'),'kund')&&planSees(mk('four'),'kund'),
+  'the Kundalini is Tier 1\'s with every other layer');
  ok(!SIGHT.some(g=>g.k==='mask')&&planNeed('mask')===null,
   'the masks are no tier\'s to sell: no row in SIGHT and no tier that opens them');
  /* A LAPSED OR UNKNOWN PLAN READS AS FREE, through planOf, the way it does for
@@ -3211,44 +3211,44 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  ok(SEE_ORDER.every((k,i)=>i===0||planRank(planNeed(k).k)>=planRank(planNeed(SEE_ORDER[i-1]).k)),
   'and the tier a rung needs never falls as the chain goes up');
  ok(SIGHT.every(g=>typeof g.what==='string'&&g.what.length>10&&!/\u2014/.test(g.what)),'every row says in a sentence what is locked');
- ok(planNeed('hy').k==='three'&&planNeed('nonsense')===null,'planNeed names the tier row, or null for a key it does not hold');
- const ps=planSight(mk('one'));
- ok(ps.tier==='one'&&ps.sees.sab===true&&ps.sees.cx===false&&!ps.all,'planSight says the rung in force and what it sees');
+ ok(planNeed('hy').k==='one'&&planNeed('nonsense')===null,'planNeed names the tier row, or null for a key it does not hold');
+ const ps=planSight(mk('one')), pf=planSight(mk('free'));
+ ok(ps.tier==='one'&&ps.sees.sab===true&&ps.sees.cx===true&&ps.all&&!planSight(mk('free')).all,'planSight says the rung in force and what it sees');
  /* the Avatar's three layers joined the table on 5 December (AVF-15, the 18
     November ruling in DECISIONS.md), after the registers and in tier order */
- ok(ps.locked.map(g=>g.k).join()==='cx,hy,sup,reg,torus,aura','and what is locked, in table order, got '+ps.locked.map(g=>g.k).join());
+ ok(pf.locked.map(g=>g.k).join()==='sab,cx,hy,sup,reg,torus,aura','and what Tier 0 has locked, in table order, got '+pf.locked.map(g=>g.k).join());
  ok(SIGHT.filter(g=>g.built===false).map(g=>g.k).join()==='kund,ebody'&&planSight(null).locked.every(g=>g.k!=='kund'&&g.k!=='ebody'),
   'a row with no surface is in the table and in planSees but is never offered as a lock');
  ok(planSight(mk('four')).all&&planSight(mk('four')).locked.length===0,'tier four has nothing locked');
  ok(SIGHT.every(g=>Object.keys(planSight(null).sees).indexOf(g.k)>=0),'sees carries every key, so a caller never reads undefined as an answer');
  /* WHAT A TIER ADDS reads off the same table, so the tiers page types none of it */
  ok(planAdds('free').length===0,'free adds nothing, it is the floor');
- ok(planAdds('one').map(g=>g.k).join()==='sab','tier one adds saboteurs');
+ ok(planAdds('one').map(g=>g.k).join()==='sab,cx,hy,sup,reg,torus,aura','Tier 1 adds every built layer, and not the Kundalini, which has no surface to sell');
  /* CHANGED 5 December, named: the Avatar's torus, auric field and energy body
     are tier two, three and four, the 18 November ruling (DECISIONS.md "The
     Avatar tiers"), built in Stage 3a. Before them tier four added nothing. */
- ok(planAdds('two').map(g=>g.k).join()==='cx,torus','tier two adds complexes and the torus, and not the Kundalini, which has no surface to sell');
- ok(planAdds('three').map(g=>g.k).join()==='hy,sup,reg,aura','tier three adds hyper complexes, super complexes, the registers and the auric field');
+ ok(planAdds('two').length===0,'tier two adds nothing over Tier 1');
+ ok(planAdds('three').length===0,'nor does tier three');
  /* CHANGED 28 December, owner: "get rid of that energy body? Button?" Its row is built:false, so it is never offered. */
  ok(planAdds('four').length===0,'tier four adds no view while the energy body has no button');
  ok(planSeesAt('four').length===SIGHT.filter(g=>g.built!==false).length&&planSeesAt('three').length===SIGHT.filter(g=>g.built!==false).length
   &&planSeesAt('free').length===0&&planSeesAt('nonsense').length===0,
   'what a tier sees is every built row at or below it, and a tier that does not exist sees none');
  ok(['torus','aura','ebody'].every(k=>SEE_ORDER.indexOf(k)<0),'the Avatar\'s layers are not rungs, so no reading is emptied for them');
- ok(E.planLockedSay(['sab','cx','kund','reg'])==='saboteurs, unlocked on Tier 1 and above; complexes, unlocked on Tier 2 and above; the registers, unlocked on Tier 3 and above',
+ ok(E.planLockedSay(['sab','cx','kund','reg'])==='saboteurs, complexes and the registers, unlocked on Tier 1 and above',
   'a locked clause is grouped by the tier that unlocks it, and leaves out what has no surface');
- ok(E.planSightSay(null)==='your own reading, without what is running it'&&E.planSightSay(mk('two'))==='your own reading, with saboteurs, complexes and the torus',
+ ok(E.planSightSay(null)==='your own reading, without what is running it'&&E.planSightSay(mk('one'))==='your own reading, with saboteurs, complexes, hyper complexes, super complexes, the registers, the torus and the auric field',
   'what a plan sees is said as one clause, off the table');
  ok(!SIGHT.some(g=>/\b(level|rank|better|worse|behind|lower)\b/i.test(g.what)),
   'no lock sentence says a locked tier is a lower level of the person, only that the view is part of a tier');
  const nx=planNextSight(null);
- ok(nx&&nx.to.k==='one'&&nx.adds.map(g=>g.k).join()==='sab','from free the next rung of sight is tier one, saboteurs');
- ok(planNextSight(mk('one')).to.k==='two'&&planNextSight(mk('two')).to.k==='three','and each step names the next rung that adds something');
+ ok(nx&&nx.to.k==='one'&&nx.adds.length===7,'from Tier 0 the next rung of sight is Tier 1, every layer');
+ ok(planNextSight(mk('one'))===null&&planNextSight(mk('two'))===null,'above Tier 1 there is nothing left to open');
  /* tier four adds the energy body since 5 December and is still closed
     until built (planBuyable), so tier three is still offered nothing */
  ok(planNextSight(mk('three'))===null&&planNextSight(mk('four'))===null&&!E.planBuyable('four'),
-  'at tier three there is no next rung of sight to sell, because tier four cannot be bought yet');
- ok(planNextSight({tier:'three',status:'canceled'}).to.k==='one','a lapsed tier three is offered tier one, the rung it actually stands on');
+  'nor at tier three, and Practitioner cannot be bought yet');
+ ok(planNextSight({tier:'three',status:'canceled'}).to.k==='one','a lapsed tier three is offered Tier 1, the one plan on sale');
  /* THE GIFT SEES EVERYTHING, AND IS STILL NOT A TIER. The ruling is
     DECISIONS.md, "100 patterns, free, with everything visible", kept at round
     PK and REVIEW-arch/TALLY.md ruling 8, "whole reading visible while it
@@ -3272,8 +3272,8 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
    'saboteurs, complexes, hyper complexes, super complexes and the registers are all visible on the gift');
   ok(planSees(null,'nonsense',true)===false,'a key SIGHT does not hold is still not visible, gift or not');
   ok(SEE_ORDER.every(r=>!planSees(null,r,false)&&!planSees(null,r)),'with the gift spent, or not asked, free sees exactly what it saw before');
-  ok(planSight(mk('one'),true).all&&planSight(mk('one'),false).locked.map(x=>x.k).join()==='cx,hy,sup,reg,torus,aura',
-   'a paid tier inside the gift sees everything, and after it sees its own rung');
+  ok(planSight(mk('free'),true).all&&planSight(mk('free'),false).locked.map(x=>x.k).join()==='sab,cx,hy,sup,reg,torus,aura',
+   'Tier 0 inside the gift sees everything, and after it sees no layer');
   ok(planNextSight(null,true)===null&&planNextSight(null,false).to.k==='one','inside the gift there is no next rung of sight to name');
   ok(E.planSightSay(null,true)==='your own reading, with saboteurs, complexes, hyper complexes, super complexes, the registers, the torus and the auric field, while your gift lasts',
    'what the gift sees is said off the table, '+E.planSightSay(null,true));
@@ -3420,13 +3420,13 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  }
 
  /* THE UPGRADE, said as what it buys and never as what somebody lacks */
- const up=planUpgrade(t1);
- ok(up&&up.to.k==='two'&&up.ground===400,'an upgrade names the next tier and the ground');
- ok(/more of new ground/.test(up.say),'and says it as what it buys');
- ok(up.sight.map(g=>g.k).join()==='cx,torus'&&/and it shows you your complexes and the torus/.test(up.say),
-  'and what the next rung lets you see, off the table, got '+up.say);
+ const up=planUpgrade(mk('free'));
+ ok(up&&up.to.k==='one'&&up.ground===400,'an upgrade names Tier 1 and its ground');
+ ok(/400 of new ground a month/.test(up.say),'and says it as what it buys');
+ ok(up.sight.length===7&&/and it shows you your saboteurs/.test(up.say),
+  'and what Tier 1 lets you see, off the table, got '+up.say);
  ok(!/miss|lose|locked out|only/i.test(up.say),'never as what a person is short of');
- ok(planUpgrade({tier:'four',status:'active'})===null,'with nothing to sell at the top');
+ ok(planUpgrade(t1)===null&&planUpgrade({tier:'four',status:'active'})===null,'with nothing to sell above Tier 1');
  /* TIER FOUR IS CLOSED UNTIL BUILT, round PK, enforced round RB. This used to
     assert that tier three's next step was tier four, "the same ground", which
     is what put a ninety nine dollar Move to under a person on tier three for a
@@ -3440,7 +3440,7 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
   ok(up34.to.k==='four'&&up34.ground===0&&up34.sight.length===0&&up34.say==='the same ground',
    'tier three to four is the same ground and the same sight, said as that, got '+JSON.stringify(up34.say));
  /* planBuyable is the one answer to whether a checkout may start */
- ok(E.planBuyable('one')&&E.planBuyable('two')&&E.planBuyable('three'),'tiers one to three can be bought');
+ ok(E.planBuyable('one')&&!E.planBuyable('two')&&!E.planBuyable('three'),'Tier 1 is the one plan that can be bought');
  ok(E.planBuyable('four')===(E.PLAN_BY.four.built!==false),'tier four can be bought exactly when it is built');
  ok(!E.planBuyable('free')&&!E.planBuyable('gift')&&!E.planBuyable('nonsense')&&!E.planBuyable(undefined),
   'free, the gift and a key this build does not know are never bought');
@@ -3466,7 +3466,7 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
   'a numbered rung is written in digits, never tier one, two or three');
  /* inside a sentence a numbered rung lowercases and Practitioner keeps its
     capital, so a Move to reads "Move to Practitioner" and not a person to see */
- ok(E.planNmIn(E.PLAN_BY.one)==='Tier 1'&&E.PLAN_BY.two.nm==='Tier 2'&&E.PLAN_BY.three.nm==='Tier 3'&&E.planNmIn(E.PLAN_BY.four)==='Practitioner'&&E.planNmIn(null)==='',
+ ok(E.planNmIn(E.PLAN_BY.one)==='Tier 1'&&E.PLAN_BY.free.nm==='Tier 0'&&E.PLAN_BY.two.nm==='Tier 2'&&E.PLAN_BY.three.nm==='Tier 3'&&E.planNmIn(E.PLAN_BY.four)==='Practitioner'&&E.planNmIn(null)==='',
   'a tier named inside a sentence: Tier 1 keeps its digit and capital, Practitioner does not, nothing is empty');
  /* A DIFFERENCE ONLY MEANS SOMETHING WHEN THE PERIODS MATCH. Free is ten a
     week and tier one is four hundred a month. Subtracting gave 390 more a
@@ -3476,7 +3476,7 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  ok(fromFree.same===false&&fromFree.ground===400,
   'and across a period boundary the tier states its own figure, got '+fromFree.ground);
  ok(/400 of new ground a month/.test(fromFree.say),'said in one unit, got '+fromFree.say);
- ok(up.same===true,'while a step inside one period is a difference');
+ ok(planUpgrade({tier:'two',status:'active'})===null,'and tier two is offered no step, since none above it is sold');
 
  /* THE BOUNDARY. A record a person can edit must not be able to grant itself
     a tier, and must not carry an identifier this product refused to hold. */
@@ -8006,22 +8006,22 @@ g('NZ · the tiers side by side, read off the ladder and nothing else');
 {
  const {planLadder,planPrice,PLAN_PRICE,PLANS,PLAN_BY,RUN_MIN}=E;
  const free=planLadder(null);
- const keys=PLANS.filter(p=>p.k!=='gift').map(p=>p.k);
+ const keys=['free','one','four'];
  ok(JSON.stringify(free.map(r=>r.k))===JSON.stringify(keys),
-  'one row per tier a person can be on, in ladder order, the gift left out: '+JSON.stringify(free.map(r=>r.k)));
+  'three cards, Tier 0, Tier 1 and Practitioner: '+JSON.stringify(free.map(r=>r.k)));
  ok(free.every(r=>r.grant===PLAN_BY[r.k].grant&&r.per===PLAN_BY[r.k].per),
   'every row carries its own grant and period from PLANS');
  ok(free.filter(r=>r.now).length===1&&free.find(r=>r.now).k==='free',
   'a record with no plan is on free, and exactly one row says so');
- ok(free.filter(r=>r.up).map(r=>r.k).join()==='one,two,three,four',
-  'from free every paid tier is a step up, got '+free.filter(r=>r.up).map(r=>r.k).join());
+ ok(free.filter(r=>r.up).map(r=>r.k).join()==='one,four',
+  'from Tier 0 both paid cards are a step up, got '+free.filter(r=>r.up).map(r=>r.k).join());
  ok(PLAN_BY.one.per!=='month'||free.find(r=>r.k==='one').week===PLAN_BY.one.grant/4,
   'a month is four weeks, the owner\'s own arithmetic: four hundred is a hundred a week');
  ok(free.find(r=>r.k==='free').week===PLAN_BY.free.grant,'a weekly tier\'s week is its grant');
  ok(free.every(r=>r.runs===Math.floor(r.grant/RUN_MIN)),'runs are counted against the smallest run');
  const two=planLadder({tier:'two',status:'active'});
- ok(two.find(r=>r.now).k==='two'&&two.filter(r=>r.up).map(r=>r.k).join()==='three,four',
-  'on tier two only three and four are offered as a move up');
+ ok(two.find(r=>r.now).k==='two'&&two.filter(r=>r.up).map(r=>r.k).join()==='four'&&two.map(r=>r.k).join()==='free,one,two,four',
+  'somebody on tier two keeps their own card, with only Practitioner above it');
  ok(!two.find(r=>r.k==='one').up&&!two.find(r=>r.k==='free').up,'and nothing below is offered as one');
  const dead=planLadder({tier:'three',status:'canceled'});
  ok(dead.find(r=>r.now).k==='free','a cancelled tier three reads free here as everywhere, through planOf');
@@ -8044,8 +8044,8 @@ g('NZ · the tiers side by side, read off the ladder and nothing else');
     null. The four figures are his and are typed here on purpose: a price is
     a ruling, not a quantity the product derives. */
  ok(planPrice('free')===0,'free costs nothing');
- ok(planPrice('one')===12&&planPrice('two')===29&&planPrice('three')===59&&planPrice('four')===99,
-  'the four paid tiers are 12, 29, 59 and 99 a month, his own figures, got '+JSON.stringify(PLAN_PRICE));
+ ok(planPrice('one')===19&&planPrice('two')===29&&planPrice('three')===59&&planPrice('four')===99,
+  'Tier 1 is 19 and Practitioner 99; 29 and 59 are what somebody already on those plans pays, got '+JSON.stringify(PLAN_PRICE));
  ok(planPrice('gift')===null&&planPrice('nonsense')===null,'an unknown key has no price rather than a wrong one');
 }
 
@@ -15828,21 +15828,32 @@ g('a feeling let go or gone adds no charge, and one still held counts, 28 Decemb
  ok(read('My fear is gone but the anger stays').imprints.every(i=>i.fetter==='Anger'),'gone on one side of but, held on the other');
 }
 
-/* LAST, because planOnePlan rewrites the ladder for the rest of the run */
-g('one paid plan at 19, built and off until the server and Stripe charge it');
+g('the three price cards, 29 December');
 {
- const {PLAN_ONE_PLAN,planOnePlan,PLAN_PRICE,PLAN_BY,SIGHT,planLadder,planBuyable,planSight,planNeed,planAllowance,sightRows}=E;
- ok(PLAN_ONE_PLAN===false&&PLAN_PRICE.one===12&&PLAN_BY.two.built!==false,'off: the screen still says what checkout charges');
+ const {PLAN_ONE_PLAN,planOnePlan,PLAN_PRICE,PLAN_BY,SIGHT,planLadder,planBuyable,planSight,planNeed,planAllowance,planCardLines,planSeen,planMyPrice}=E;
+ ok(PLAN_ONE_PLAN===true&&PLAN_PRICE.one===19&&PLAN_BY.two.built===false,'switched on: Tier 1 is 19 and the old tiers are closed');
  planOnePlan();
+ ok(PLAN_PRICE.one===19&&PLAN_BY.four.d.indexOf('Tier 3')<0,'running the switch twice changes nothing');
  const paid=t=>({tier:t,status:'active'});
  const free=planLadder({tier:'free'});
- ok(free.map(r=>r.k).join()==='free,one,four','one paid rung and a closed Practitioner, got '+free.map(r=>r.k).join());
- ok(free[1].price===19&&free[1].grant===400&&free[1].buy,'the paid plan is 19 a month for 400 patterns');
- ok(SIGHT.every(g=>g.need==='one')&&planSight(paid('one')).all&&!planSight({tier:'free'}).sees.sab,'it opens every layer and free none');
+ ok(free.map(r=>r.nm).join()==='Tier 0,Tier 1,Practitioner','the three names, as he said them, got '+free.map(r=>r.nm).join());
+ ok(free[1].price===19&&free[1].grant===400&&free[1].buy,'Tier 1 is 19 a month for 400 patterns');
+ ok(SIGHT.every(g=>g.need==='one')&&planSight(paid('one')).all&&!planSight({tier:'free'}).sees.sab,'it opens every layer and Tier 0 none');
  ok(free[1].sees.every(g=>g.k!=='ebody'),'it does not sell the energy body');
- ok(planNeed('hy').k==='one','a lock names the one plan');
+ ok(planNeed('hy').k==='one','a lock names Tier 1');
  ok(!planBuyable('two')&&!planBuyable('three')&&!planBuyable('four'),'no other rung can be bought');
- ok(planLadder(paid('two')).some(r=>r.k==='two'&&r.now)&&planSight(paid('two')).all&&planAllowance(paid('two'),100).of===800,'somebody on tier two keeps their plan, patterns and sight');
+ ok(planLadder(paid('two')).some(r=>r.k==='two'&&r.now&&r.price===29)&&planSight(paid('two')).all&&planAllowance(paid('two'),100).of===800,'somebody on tier two keeps their plan, price, patterns and sight');
+ ok(planCardLines('free').join('|')==='100 patterns, then 10 a week|30 minutes of talking a month|Your own reading','Tier 0 lists what it grants, got '+planCardLines('free').join('|'));
+ ok(planCardLines('one').join('|')==='400 new patterns a month|240 minutes of talking a month|Every layer of your reading','Tier 1 lists 400, 240 and every layer');
+ ok(planCardLines('four')[0]==='Everything in Tier 1'&&planCardLines('two')[0]==='800 new patterns a month','Practitioner builds on Tier 1, and an older plan lists its own grant');
+ ok(!/energy|pack|affirmation/i.test(['free','one','four'].map(k=>planCardLines(k).join()).join()),'no card names the energy body, packs or affirmations');
+ const mine=()=>planLadder(paid('one')).find(r=>r.now).price;
+ planSeen(null); ok(mine()===null,'somebody on Tier 1 is shown no price until the server says what it took, since it may be 12 or 19');
+ planSeen({paid:1200,currency:'usd'}); ok(mine()===12,'a plan bought at 12 reads 12');
+ ok(planLadder({tier:'free'}).find(r=>r.k==='one').price===19,'and the card on sale is 19 whatever was last read');
+ planSeen({paid:1900,currency:'usd'}); ok(mine()===19,'a plan bought at 19 reads 19');
+ planSeen({paid:50,currency:'usd'}); ok(mine()===null&&planMyPrice('one',{tier:'one',status:'canceled'})===19,'a figure that is neither price names none, and an ended plan is offered the price on sale');
+ planSeen(null);
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');

@@ -6734,6 +6734,8 @@ His words: the signal test, observer test and Refine CQ "all summon CQ. So those
 
 ## Free and one paid plan at $19. Ruled 28 December.
 
+OVERRIDDEN in part, 29 December, by "Three price cards": the switch is on, and the free plan is named Tier 0.
+
 He typed yes to: free, plus one paid plan at $19 a month. OVERRIDDEN by it: the four tier ladder of 1 October (12, 29, 59, 99) and layers that open tier by tier.
 
 - **The paid plan.** 400 new patterns a month, 240 minutes of talking, every layer of the reading. The energy body is not advertised: its button was removed the same day.
@@ -6749,6 +6751,23 @@ He typed yes to: free, plus one paid plan at $19 a month. OVERRIDDEN by it: the 
 He typed: "So let's do it by time packs. That makes way more sense." Team reading: extra packs are sold by talking time, pattern count packs are parked, themed packs stay. OVERRIDDEN by it: the pattern packs of 28 December. No pack is built or shown, and the time pack prices are still only proposed. His marketing note is in `marketing/LINES.md` section 7.
 
 The same day he typed "Yes." to "Should I change and publish the server for the $19 plan, and fix that line on the prices page?" The server is published and still sells 12, 29 and 59: selling 19 waits for his Stripe price, then one switch on the server turned together with `PLAN_ONE_PLAN`. Talking time is counted now: 240 minutes a month on a paid plan, 30 on free (30 is the team's pick).
+
+## Three price cards: Tier 0, Tier 1, Practitioner. Ruled 29 December.
+
+Asked "Want me to switch on the $19 plan for new customers, on the server and on atuned.world?", he typed: "Yeah, let's get rid of the other prices, and we probably need to create a new price card for people who want to buy. So we've got tier zero, tier one, and practitioner."
+
+OVERRIDDEN by it: the four tier ladder (12, 29, 59, 99) on every screen, and layers that open tier by tier.
+
+- **Cards.** Tier 0, $0: 100 patterns then 10 a week, 30 minutes of talking a month, your own reading. Tier 1, $19: 400 new patterns a month, 240 minutes of talking a month, every layer. Practitioner, $99: opens soon, no buy button.
+- **Somebody already paying.** Keeps their plan and sees their own price. Both $12 and $19 are Tier 1, so the card reads the price off what the server says was taken this month; when it cannot tell, it says the price is on Manage billing.
+- **One release.** `PLAN_ONE_PLAN` in the app and `STRIPE_ONE_PLAN` on the server are turned together.
+- **Team's picks.** The line lists, "Opens soon", and a "Take quiz" button on the website's Tier 0 card. Refunds unchanged.
+
+## A store, under the profile menu, off until asked for. Ruled 29 December.
+
+His words: "so we probably need to set up a store." "under the user menu just for now. I don't know where I want to put it." "Like the practitioner mode, so you can turn it on and off."
+
+Built on practitioner mode's pattern (`ui/store.js`): a "Store mode" switch in the profile menu, a device setting, off by default, and a "Store" row under it only while on. The row opens a square pop-up holding the same three price cards Billing draws, from the same function. Billing works with the store off. More talking time and themed packs have no ruled price, so nothing but the plans is for sale. Team's pick: the switch reads "Store mode", as its neighbor reads "Practitioner mode", so the switch and the row are not two rows with one name.
 
 ## The quiz start says nothing about the browser, and no screen scrolls. 29 December
 

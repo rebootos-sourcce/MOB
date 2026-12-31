@@ -99,6 +99,7 @@ function authKeep(s){
 function authForget(){
  /* the owner's full access is for the session that earned it */
  if(typeof planOwnerSet==='function')planOwnerSet(false);
+ if(typeof planSeen==='function')planSeen(null);
  var gone=authKeep(null);
  if(typeof pracLiveForget==='function')pracLiveForget();
  return gone; }
@@ -2110,6 +2111,9 @@ function paidWelcomeOpen(){
    "done" with no live plan yet is waited on, a few reads apart, rather than
    read once as no plan. The wait is said, and so is its end. */
 function authPlanBack(back,b){
+ /* what was taken this month, for the price on the person's own card
+    (planMyPrice, engine/plan.js). Read and never stored. */
+ planSeen(b);
  var took=authPlanTake(b);
  if(back==='cancelled'){ status('Checkout was closed before paying, so nothing was charged.'); return took; }
  /* BACK FROM MANAGE BILLING. Stripe sends the browser back the moment a

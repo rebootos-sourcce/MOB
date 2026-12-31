@@ -530,6 +530,32 @@ const SIZE = c => '"' + c.t + '" ' + c.w + 'x' + c.h
     await ctx.close();
   }
 
+  /* THE PRICE CARDS SAY WHAT THE APP SAYS, 29 December. The page is static and
+     the ladder is code, so each card's name, price and three lines are read off
+     engine/plan.js here, and a price sold before this one may not be printed. */
+  {
+    const E = require(path.resolve(__dirname, '..', 'engine.js'));
+    const html = fs.readFileSync(path.join(DIR, 'buy.html'), 'utf8');
+    const want = E.planLadder(null).map(r => [r.k, r.nm, '$' + r.price, E.planCardLines(r.k).join('|')]);
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const pg = await ctx.newPage();
+    await pg.goto('file://' + path.join(DIR, 'buy.html'));
+    const got = await pg.evaluate(() => [...document.querySelectorAll('.card')].map(c => [c.getAttribute('data-rung'),
+      c.querySelector('h2').textContent, c.querySelector('.price strong').textContent,
+      [...c.querySelectorAll('li')].map(l => l.textContent).join('|')]));
+    ok(JSON.stringify(got) === JSON.stringify(want), 'the price cards differ from the engine: ' + JSON.stringify(got));
+    ok(!/\$(12|29|59)\b/.test(html), 'the prices page still prints a price that is not on sale');
+    const fit = await pg.evaluate(() => { const top = q => [...document.querySelectorAll(q)].map(e => Math.round(e.getBoundingClientRect().top));
+      return { rows: ['.card h2', '.card .price', '.card ul', '.card .go'].map(top),
+        low: Math.max(...[...document.querySelectorAll('.card')].map(e => e.getBoundingClientRect().bottom)),
+        widths: [...document.querySelectorAll('.card')].map(e => Math.round(e.getBoundingClientRect().width)),
+        go: [...document.querySelectorAll('.card .go a, .card .go')].length }; });
+    ok(fit.rows.every(r => new Set(r).size === 1), 'name, price, list and button share a line across the cards: ' + JSON.stringify(fit.rows));
+    ok(new Set(fit.widths).size === 1 && fit.low <= 900, 'three equal cards, all on the first screen at 1440x900: ' + JSON.stringify(fit));
+    ok(await pg.evaluate(() => !document.querySelector('[data-rung="four"] a, [data-rung="four"] button')), 'Practitioner has no buy button');
+    await ctx.close();
+  }
+
   await browser.close();
   console.log('\n  controls measured ' + ctrlSeen + ', prose links ' + proseSeen
     + ', outbound requests ' + reqSeen);

@@ -666,7 +666,10 @@ await run('slice 2 examples',async()=>{
  ok(await q.evaluate(()=>/3/.test(document.querySelector('[data-pcg] .pr-num').textContent)),'it can be changed to the three now ticked');
  await q.fill('#pctitle','Evening breath'); await q.selectOption('#pcstep','box'); await hit('#pctform button[type=submit]');
  const card=await q.evaluate(()=>(document.querySelector('#prrail .pc-card')||{}).innerText||'');
- const said=await q.evaluate(()=>{const s=pcStore().sessions[0]; return {want:new Date(s.at).toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}),
+ const said=await q.evaluate(()=>{const s=pcStore().sessions[0]; return {want:new Date(s.at).toLocaleString(undefined,Object.assign({weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'},
+  /* pracDate adds the year to a day in another year, so this failed on the
+     last days of December */
+  new Date(s.at).getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})),
   de:(()=>{const a=Date.prototype.toLocaleString; Date.prototype.toLocaleString=function(l,o){return a.call(this,l||'de-DE',o);}; const t=pracDate(s.at,true); Date.prototype.toLocaleString=a; return t;})()};});
  ok(card.indexOf(said.want)>=0&&/19:00/.test(said.de)&&!/PM/.test(said.de),'the time is written the device\'s own way, its order and clock: '+JSON.stringify(said));
  ok(/Evening breath/.test(card)&&/Box Breathing/i.test(card)&&/example/.test(card)&&(card.match(/No answer yet/g)||[]).length===3,'a time set on this device, marked as an example, with no invented answer: '+card.replace(/\s+/g,' '));

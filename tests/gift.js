@@ -208,9 +208,9 @@ pressFilm(browser);
    return o;});
   ok(tier.of==='free'&&tier.rec==='free'&&tier.lock==='free'&&tier.now==='free',tag+'the plan in force is free everywhere it is asked, '+JSON.stringify(tier));
   ok(!tier.bare,tag+'and the plan alone still sees what free sees: the gift opens sight, it is not a rung');
-  ok(!tier.buyGift&&!tier.buyFour&&/Not open yet/.test(tier.four),tag+'the gift is never bought, and tier four is still closed, '+tier.four.slice(0,80));
-  ok(/Your tier\s*Free/.test(tier.you)&&/while your gift lasts/.test(tier.you)&&!/Locked:/.test(tier.you),
-   tag+'the tiers page says Free, names the gift as why it sees more, and locks nothing, '+tier.you);
+  ok(!tier.buyGift&&!tier.buyFour&&/Opens soon/.test(tier.four),tag+'the gift is never bought, and tier four is still closed, '+tier.four.slice(0,80));
+  ok(/Your tier\s*Tier 0/.test(tier.you)&&/while your gift lasts/.test(tier.you)&&!/Locked:/.test(tier.you),
+   tag+'the tiers page says Tier 0, names the gift as why it sees more, and locks nothing, '+tier.you);
   /* the lock's own answer, or nothing on a build that has none, so a build
      from before this change is measured on what it draws and does not throw */
   const ex=await pg.evaluate(async()=>{ window.GIFT_ASK=()=>typeof lockGift==='function'?lockGift():null;const i=PEOPLE.findIndex(p=>!p.you); loadP(i); setTab(TAB.SUMMARY); render();

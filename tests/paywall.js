@@ -177,6 +177,8 @@ async function page(browser,W,H,o){
  await pg.goto(FILE,{waitUntil:'load'}); await booted(pg); await pg.waitForTimeout(300);
  await pg.evaluate(o=>{
   loadP(0);
+  /* what the server took this month, so a tier one card knows its price */
+  if(o.tier==='one'&&typeof planSeen==='function')planSeen({paid:1900,currency:'usd'});
   CURP.plan={tier:o.tier,status:o.tier==='free'?'':'active',granted:0,carried:0,base:null,since:null,until:null,ends:null};
   /* PAST THE GIFT unless the state is the gift. Since PR 109 a person inside
      the gift sees everything (lockGift, ui/lock.js) and the sheet shows the
@@ -208,6 +210,8 @@ async function page(browser,W,H,o){
  const STATES=[
   {nm:'free, paying open',tier:'free',signed:true,pay:true},
   {nm:'tier one, paying open',tier:'one',signed:true,pay:true},
+  /* somebody who bought before 29 December keeps a card of their own */
+  {nm:'tier two from before, paying open',tier:'two',signed:true,pay:true},
   {nm:'signed out, paying open',tier:'free',signed:false,pay:true}];
  for(const [W,H] of [[1600,1000],[390,844]]){
   for(const st of STATES){
@@ -215,13 +219,15 @@ async function page(browser,W,H,o){
    const P=await page(browser,W,H,st), pg=P.pg;
    /* open it the way a person does: a locked ring's See tiers. On tier one
       saboteurs are seen, so the press is on complexes */
-   const k=st.tier==='free'?'hy':'cx';
+   /* CHANGED 29 December: Tier 1 sees every layer, so on it nothing is locked,
+      a pressed ring marks nothing and there is no door */
+   const k=st.tier==='free'?'hy':'cx', marked=st.tier==='free'?k:'';
    const before=await pg.evaluate(()=>{const o={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k);} return JSON.stringify(o);});
    const reqBefore=P.req.length;
    const E=await pg.evaluate(k=>{
     paywallOpen(k,null);
     const pl=pwPlan(), rows=planLadder(pl);
-    return {open:paywallIsOpen(), door:PW.door, need:planNeed(k).k, pay:pwPayOpen(),
+    return {open:paywallIsOpen(), door:PW.door, need:planSees(pl,k)?null:planNeed(k).k, pay:pwPayOpen(),
      rows:rows.map(r=>({k:r.k,nm:r.nm,price:r.price,grant:r.grant,per:r.per,buy:r.buy,lead:r.lead,now:r.now,up:r.up,sees:r.sees.map(g=>g.k)})),
      sight:sightRows().map(g=>({k:g.k,need:g.need,tl:planSees(pl,g.k)?'You see this now':'Opens at '+planNmIn(planNeed(g.k))})),
      d4:(PLANS.filter(p=>p.lead)[0]||{}).d||'', pat:PW_W.pat, stopTwo:/two presses|month's end/i.test(document.querySelector('#paywall').textContent)};},k);
@@ -242,7 +248,7 @@ async function page(browser,W,H,o){
 
    /* 5 . the cards say what the engine says */
    const C=await pg.evaluate(()=>[...document.querySelectorAll('#paywall .pw-c')].map(c=>({k:c.getAttribute('data-pt'),
-    door:c.classList.contains('door'), price:c.querySelector('.pw-pr .pw-num').textContent, big:c.querySelector('.pw-big').textContent,
+    door:c.classList.contains('door'), talk:(c.querySelector('.pw-tk')||{}).textContent.trim(), price:c.querySelector('.pw-pr .pw-num').textContent, big:c.querySelector('.pw-big').textContent,
     per:c.querySelector('.pw-per').textContent, pl:c.querySelector('.pw-pl').textContent.replace(/\s+/g,' ').trim(), mean:(document.getElementById(c.querySelector('.pw-hl').getAttribute('aria-describedby'))||{}).textContent,
     lit:[...c.querySelectorAll('.pw-rg.on')].map(r=>r.getAttribute('data-k')),
     rings:[...c.querySelectorAll('.pw-rg')].map(r=>[r.getAttribute('data-k'),r.getAttribute('data-tl'),r.classList.contains('came')]),
@@ -255,17 +261,18 @@ async function page(browser,W,H,o){
       grid. cards=rows in pwHtml() means every row gets a card, free
       included. */
    const paid=E.rows;
-   ok(C.map(c=>c.k).join()===paid.map(r=>r.k).join(),tag+'one card per tier the ladder names, all five, '+C.map(c=>c.k).join());
+   ok(C.map(c=>c.k).join()===paid.map(r=>r.k).join()&&C.length===(st.tier==='two'?4:3),tag+'three cards, and a fourth only for somebody on an older plan, '+C.map(c=>c.k).join());
    const N=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
    for(const r of paid){
     const c=C.find(x=>x.k===r.k); if(!c){ok(false,tag+r.k+' has no card');continue;}
     ok(c.price==='$'+r.price&&c.per==='a '+r.per,tag+r.k+' prints the ladder\'s price, '+c.price+' '+c.per);
+    ok(r.lead?c.talk==='':c.talk===(r.k==='free'?'30':'240')+' minutes of talking a month',tag+r.k+' says its talking time, '+c.talk);
     ok(c.big===N(r.grant),tag+r.k+' leads on the ladder\'s patterns, '+c.big);
     ok(c.mean===E.pat,tag+r.k+' says what its number means, '+c.mean);
     ok(c.pl==='new patterns a '+r.per,tag+r.k+' reads new patterns a '+r.per+', '+c.pl);
     ok(c.lit.join()===r.sees.join(),tag+r.k+' lights exactly the rings SIGHT gives it, '+c.lit.join());
     ok(c.rings.length===E.sight.length&&c.rings.every((x,i)=>x[0]===E.sight[i].k&&x[1]===E.sight[i].tl),tag+r.k+' says the tier each ring opens at, off SIGHT');
-    ok(c.rings.filter(x=>x[2]).map(x=>x[0]).join()===k,tag+r.k+' marks the ring that was pressed and no other');
+    ok(c.rings.filter(x=>x[2]).map(x=>x[0]).join()===marked,tag+r.k+' marks the ring that was pressed and no other');
     ok(c.door===(r.k===E.door),tag+r.k+(r.k===E.door?' is':' is not')+' the door');
     /* 7 and 8 . the act slot says what is true */
     if(r.now)ok(c.here==='You are here'&&!c.buy,tag+r.k+' is the tier in force and says so, with no press');
@@ -361,16 +368,23 @@ async function page(browser,W,H,o){
     if(st.signed)ok(go&&go.calls.length===1&&go.calls[0][0]==='checkout'&&go.calls[0][1]===go.k&&go.k===E.door&&!/paid|success|done|welcome/i.test(go.said),
      tag+'the door\'s press is one checkout for its own tier through planOpen, and nothing claims success, '+JSON.stringify(go));
     else ok(go&&go.said===go.want&&go.kind==='fail',tag+'signed out, the press says the same refusal Billing\'s does, '+JSON.stringify(go));}
-   else if(st.tier==='one'){
+   else{
     const mv=await pg.evaluate(async()=>{
      if(!paywallIsOpen())paywallOpen('cx',null);
      const calls=[]; const keep=PLAN_HOST; bindPlan((w,t)=>calls.push([w,t]));
-     const b=document.querySelector('#paywall [data-pwbuy="two"]'); if(b)b.click();
+     const buys=document.querySelectorAll('#paywall [data-pwbuy]').length;
      const s=document.querySelector('#paywall [data-pwact="portal"]'); if(s)s.click();
      await new Promise(r=>setTimeout(r,30)); bindPlan(keep);
-     return {calls,label:b&&b.textContent.trim(),stop:!!s};});
-    ok(mv.calls.length===2&&mv.calls.every(c=>c[0]==='portal'&&c[1]===null)&&mv.stop,
-     tag+'a live plan moves on the payment page, never a second checkout, and Stop or change plan opens that page, '+JSON.stringify(mv));}
+     /* a $12 plan reads 12, and one the server has said nothing about names no figure */
+     const price=()=>((document.querySelector('#paywall .pw-c.now .pw-pr')||{}).textContent||'').trim();
+     planSeen({paid:1200,currency:'usd'}); pwDraw(); const old=price();
+     planSeen(null); pwDraw(); const unknown=price();
+     planSeen({paid:1900,currency:'usd'}); pwDraw();
+     return {calls,buys,stop:!!s,old,unknown};});
+    ok(mv.calls.length===1&&mv.calls[0][0]==='portal'&&mv.calls[0][1]===null&&mv.stop&&mv.buys===0,
+     tag+'a live plan is offered no second checkout, and Stop or change plan opens the payment page, '+JSON.stringify(mv));
+    const want=st.tier==='one'?['$12a month','Price on Manage billing']:['$29a month','$29a month'];
+    ok(mv.old===want[0]&&mv.unknown===want[1],tag+'the card says what this person pays, or no figure, '+JSON.stringify([mv.old,mv.unknown]));}
 
    /* 9 . opening wrote nothing and sent nothing */
    await pg.evaluate(()=>{ if(paywallIsOpen())paywallClose(); });
@@ -483,7 +497,18 @@ async function page(browser,W,H,o){
    await P.ctx.close();}
 
   /* 6 . every locked control in the app opens the sheet at its own ring */
-  for(const tier of ['free','one']){
+  /* Tier 1 has no lock left to press, so the walk is Tier 0's, and Tier 1 is
+     held to having none */
+  {const P=await page(browser,W,H,{tier:'one',signed:false,pay:false}), pg=P.pg;
+   const n=await pg.evaluate(async()=>{const wait=ms=>new Promise(r=>setTimeout(r,ms)); let n=0;
+    const g=PEOPLE.findIndex(x=>x.nm==='Gordon'); loadP(g>=0?g:1);
+    CURP.plan={tier:'one',status:'active',granted:0,carried:0,base:null,since:null,until:null,ends:null};
+    for(const t of TABDEF){ setTab(t.k); render(); await wait(120);
+     n+=[...document.querySelectorAll('[data-lock][aria-disabled="true"],.lk-panel .lk-go')].filter(e=>e.getBoundingClientRect().width>0).length;}
+    return n;});
+   ok(n===0,'@'+W+' Tier 1: nothing in the app is locked, '+n);
+   await P.ctx.close();}
+  for(const tier of ['free']){
    const P=await page(browser,W,H,{tier,signed:false,pay:false}), pg=P.pg;
    /* the roster's heaviest is loaded so there is a chain to lock */
    const R=await pg.evaluate(async tier=>{

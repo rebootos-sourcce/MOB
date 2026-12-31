@@ -240,8 +240,13 @@ function pwCard(pl,r,pay){
     :'<div class="pw-cn">'+esc(r.nm)+'</div>')
   +'<button type="button" class="pw-hl" data-pwtip="'+nid+'" aria-describedby="'+nid+'"><span class="pw-big pw-num">'+pwN(r.grant)+'</span>'
   +'<span class="pw-pl">new <span class="pw-u">patterns</span> a '+esc(r.per)+'</span></button>'
-  +'<span class="pw-vh" id="'+nid+'">'+esc(PW_W.pat)+'</span></div>'
-  +'<div class="pw-low"><div class="pw-pr"><span class="pw-num">$'+esc(r.price)+'</span><span class="pw-per">a '+esc(r.per)+'</span></div>'
+  +'<span class="pw-vh" id="'+nid+'">'+esc(PW_W.pat)+'</span>'
+  /* the talking time, the card's own second line (planCardLines). The lead
+     card keeps the height, so every price sits on one line */
+  +'<div class="pw-tk">'+(r.lead?'&nbsp;':esc(planCardLines(r.k)[1]))+'</div></div>'
+  /* no figure where this device cannot know it (planMyPrice, engine/plan.js) */
+  +'<div class="pw-low">'+(r.price==null?'<div class="pw-pr"><span class="pw-per">Price on Manage billing</span></div>'
+   :'<div class="pw-pr"><span class="pw-num">$'+esc(r.price)+'</span><span class="pw-per">a '+esc(r.per)+'</span></div>')
   +'<div class="pw-rgs">'+sightRows().map(function(g){
     return pwRing(pl,g,r.sees.some(function(s){return s.k===g.k;}));}).join('')+'</div>'
   +'<div class="pw-act">'+act+'</div></div></section>';}
@@ -503,7 +508,7 @@ function pwCss(){
   /* the groups icon sits beside Practitioner's own name, not under it; the
      pair reads as one line at the top of the card like every other card's
      bare name does */
-  '.pw-cnr{display:flex;align-items:center;gap:6px}',
+  '.pw-cnr{display:flex;align-items:center;gap:6px;margin:-6px 0 -5px}',
   '.pw-grp{background:none;border:0;padding:0;display:flex;align-items:center;justify-content:center;',
   ' min-height:44px;min-width:44px;cursor:help;color:var(--mid)}',
   '.pw-grp:hover,.pw-grp.tipped{color:var(--ink)}',
@@ -522,10 +527,11 @@ function pwCss(){
      cap was only ever a height, 13.6vh, with nothing checking it still fit
      the card it sat in. cqw reads the card's own width (container-type
      above), not the viewport's, so the same rule holds at any card count. */
-  '.pw-hl .pw-big{display:block;font-size:min(136px,13.6vh,21cqw);line-height:.98;font-weight:600;letter-spacing:-.035em;color:var(--ink)}',
+  '.pw-hl .pw-big{display:block;font-size:min(112px,11.2vh,21cqw);line-height:.98;font-weight:600;letter-spacing:-.035em;color:var(--ink)}',
   '.pw-hl .pw-pl{display:block;font-size:24px;color:var(--mid);margin-top:6px}',
   '.pw-u{text-decoration:underline dotted;text-decoration-color:var(--mid);text-underline-offset:5px;text-decoration-thickness:2px}',
   '.pw-hl:hover .pw-pl,.pw-hl.tipped .pw-pl{color:var(--ink)}',
+  '.pw-tk{font-size:14px;line-height:1.4;color:var(--mid);margin-top:4px}',
   /* level two, the price */
   '.pw-pr{display:flex;align-items:baseline;gap:10px}',
   '.pw-pr .pw-num{font-size:min(60px,6vh);font-weight:600;letter-spacing:-.025em;line-height:1;color:var(--ink)}',
@@ -536,8 +542,11 @@ function pwCss(){
   '.pw-rgs{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:22px}',
   '@media (min-width:761px){',
   ' .pw-c .pw-rgs{grid-template-columns:repeat(3,1fr);gap:clamp(12px,2.2vh,24px) clamp(16px,2vw,36px);margin-top:clamp(14px,2.6vh,28px);',
-  '  width:min(100%,calc((100vh - 560px) * 1.62))}',
-  ' .pw-rg.came::after{bottom:-12px;height:5px;left:32%;right:32%}}',
+  '  width:min(100%,calc((100vh - 604px) * 1.62))}',
+  ' .pw-rg.came::after{bottom:-12px;height:5px;left:32%;right:32%}',
+  /* three wide cards take the seven rings in two rows, so a 900 high window
+     keeps every button above the foot */
+  ' .pw-n3 .pw-c .pw-rgs{grid-template-columns:repeat(4,1fr);width:min(100%,calc((100vh - 604px) * 2.2))}}',
   '.pw-rg{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;min-width:44px;min-height:44px;',
   ' padding:0;cursor:help}',
   /* the bare disc's reset, kept off a ring that wears .ib: this sheet is

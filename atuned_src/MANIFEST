@@ -285,6 +285,7 @@ ui/navpour.js
 ui/keep.js
 ui/auth.js
 ui/plans.js
+ui/store.js
 ui/account.js
 ui/talktest.js
 ui/talktiming.js
