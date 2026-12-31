@@ -47,7 +47,8 @@ var HUB_AV_MORE='Anything else holding you back?';
 var HUB_AV_DONE='Your avatar is set up. It is under Play, then Avatar. Ask me about it here any time.';
 /* THE BUILDER IS INTRODUCED ONCE, 28 December, the team's pick of his dictation, "upregulation" being his word.
    Once a profile, on a press of its symbol and never on a worked example, kept in this browser. */
-var HUB_RIT_HELLO='This is your ritual builder, an engine of becoming. It looks in your story for what\'s holding you back, then gives you releases, affirmations, practices, and awareness challenges that widen how you see yourself and your world. Ten to twenty minutes a day, and you stay in charge. It helps you settle and regulate: upregulation.';
+/* 31 December: said in plain words (V21). "Engine of becoming" and "upregulation" stopped the objections check */
+var HUB_RIT_HELLO='This is your ritual builder. It looks in your story for what\'s holding you back. Then it gives you releases, lines to say, things to practise and things to notice, so you see more of yourself and your world. Ten to twenty minutes a day, and you stay in charge. It helps you settle down and build back up.';
 var HUB_RIT_ASK='Want to build your first one?', HUB_RIT_HELLO_KEY='source.ritualhello';
 var HUBS_READY=/^(?:yes )?(?:i am |i'm )?(?:ready|let's go|let us go|go ahead|go)$/;
 var HUBS_NOMORE=/^(?:(?:no|nope|nah)(?: (?:that's|that is) (?:all|it|everything))?|(?:that's|that is) (?:all|it|everything|enough)|nothing(?: else| more)?|no more|none|done|i'm done|i am done)(?: (?:thanks|thank you|for now))?$/;
@@ -113,7 +114,13 @@ function hubSetStart(arg){
  var h=HUB.held; HUB.held=null;
  if(!arg&&h&&h.pid===CURP.id&&h.step===todo[0])return hubSetArm({k:'avatar',step:h.step,todo:todo,text:h.text},HUB_SET_K[h.step],h.text);
  if(!arg&&todo.length>1&&!all&&hubSetFirst(HUB_AV_HELLO_KEY))return hubSetAsk({k:'avatar',step:'ready',todo:todo},HUB_AV_HELLO);
- return hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:all||!!arg},HUB_SET_Q[todo[0]]);}
+ return hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:all||!!arg},!arg&&todo.length===1&&!all?hubSetPickUp(todo[0]):HUB_SET_Q[todo[0]]);}
+/* 31 December: "Picking up says what they already said" */
+function hubSetPickUp(step){
+ var a=(CURP&&CURP.avatar)||{}, had=String((step==='shed'?a.description||a.name:a.shedDescription)||'').trim().split('; ')[0];
+ var q=step==='shed'?'what holds you back?':'who do you want to become?';
+ var said=had?(step==='shed'?'You want to become ':'Holding you back: ')+hubSetQt(had,step==='shed'?'who you want to become':'what holds you back')+'. ':'';
+ return hubSetFit([said&&said+'One question left: '+q,HUB_SET_Q[step]]);}
 /* the ritual's answers so far, read strictly: a row this file would not write
    is no row */
 function hubSetDrafts(){
@@ -139,7 +146,7 @@ function hubSetTop(){return ritRead().c.called;}
 function hubSetRit(lead){
  if(showOnly())return hubExample();
  var D=hubSetNow(), on=D.k!==undefined||!!D.steps;
- return hubSetNext(D,on?'Let\'s pick up where we stopped.':lead||'');}
+ return hubSetNext(D,on?hubSetFit([hubSetSoFar({k:'ritual'}),'Let\'s pick up where we stopped.']):lead||'');}
 /* the next thing the pop-up needs, or the whole of it with the question */
 function hubSetNext(D,lead){
  var q=function(step,line){return hubSetAsk({k:'ritual',step:step},(lead?lead+' ':'')+line);};
@@ -178,15 +185,18 @@ function hubSetTake(v,armed){
   var heard=x.k==='ritual'&&x.step==='k'?'Yes, I hear you. We are setting up your ritual. Do you want to start with '+hubSetTop().nm+', or pick another?':'Yes, I hear you, and we are still setting this up. '+x.line;
   if(a){a.at=Date.now(); HUB.armed=a;}else HUB.set=Object.assign(q,{at:Date.now()});
   hubSay(heard); return true;}
- if(hubIntent(v,{running:hubRunning()})||(x.k!=='ritual'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t))){hubSetHold(a); return false;}
+ if(hubIntent(v,{running:hubRunning()})){hubSetHold(a); return false;}
+ /* a question back is never an answer to keep, and it no longer hands the turn to the talk */
+ if(x.k!=='ritual'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t)&&!(x.k==='thread'&&!a&&/\b(?:i|my|me)\b/.test(t)&&!/\b(?:you|we)\b/.test(t)))return hubSetOff(x,!!a,'ask');
  /* the two offers after the avatar take a yes, a no or a repeat, and anything else is talk */
  if(a&&(a.k==='point'||a.k==='rstart')){
-  if(!HUBS_AGAIN.test(t))return false;
+  if(!HUBS_AGAIN.test(t))return hubSetOff(a,true,'other');
   a.at=Date.now(); HUB.armed=a; hubSay(a.line); return true;}
  var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.step==='hello'||x.more||x.step==='pick'||x.step==='stay')&&HUB_YES.test(t))?hubSetAsk(x,x.line)
   :x.k==='avatar'?hubSetWho(v,t,x):x.k==='thread'?(a?'':hubThrHear(v,t,x))
   :x.step==='hello'?hubSetHello(v,t):hubSetPlan(v,t,x);
- if(!line)return false;
+ /* not read as an answer: the setup says where it is and waits. What they told of their day is still kept */
+ if(!line){hubSetKeepSaid(x,v); return hubSetOff(x,!!a,'other');}
  hubSetKeepSaid(x,v); hubSay(line); return true;}
 /* SAID WHILE A QUESTION WAITED, AND STILL THEIRS, 26 December. With the Thread
    symbol's question open, or the ritual's, a sentence about their day was taken

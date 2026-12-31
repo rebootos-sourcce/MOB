@@ -151,7 +151,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
     await say(p, 'quick release');
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(s[0] || ''), 'with no story named it takes the heaviest and says so, by name: ' + JSON.stringify([r.staged, s]));
+    ok(!r.open && /^Your heaviest is fear and shame\. Is that what we\u2019re releasing\?$/.test(s[0] || ''), 'with no story named it names the heaviest and asks, before any length (31 December): ' + JSON.stringify([r.staged, s]));
     /* 26 December: nothing said is never quoted back as the person's words. The stand in word "release" was */
     await say(p, 'two and a half minutes');
     const un = await p.evaluate(() => ({ open: RUN.open, t: RUN.qrReady && RUN.qrReady.text, typed: relTyped(), subj: ((document.querySelector('.qpop-subj') || {}).textContent || '').trim() }));
@@ -624,7 +624,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { window.__said.length = 0; });
     await p.click('#stqrlaunch'); await p.waitForTimeout(500);
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^You named nothing, so I took your heaviest\. That's fear and shame\. How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(s[0] || ''), 'the release tap stages exactly what "quick release" stages: ' + JSON.stringify([r.staged, s]));
+    ok(!r.open && /^Your heaviest is fear and shame\. Is that what we\u2019re releasing\?$/.test(s[0] || ''), 'the release tap asks exactly what "quick release" asks: ' + JSON.stringify([r.staged, s]));
     ok(!(await rel(p)).going && p.asks.length === 0, 'and starts nothing before the yes');
     await p.cx.close();
   }
@@ -663,7 +663,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; });
     await say(p, 'Run a quick release, tell me where my avatar is');
     let s = await said(p);
-    ok(/avatar/i.test(s[0] || '') && /How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(s[0] || ''), 'the avatar is answered first, then the job asks how many: ' + JSON.stringify(s));
+    ok(/avatar/i.test(s[0] || '') && /we\u2019re releasing\?$/.test(s[0] || ''), 'the avatar is answered first, then the job asks what is being released: ' + JSON.stringify(s));
     await say(p, '20');
     await p.evaluate(() => { REL_REVIEWED_CLOCK.set = (fn) => setTimeout(fn, 20); });
     await p.evaluate(() => { window.__said.length = 0; });

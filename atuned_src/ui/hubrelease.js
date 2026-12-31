@@ -48,7 +48,8 @@ function hrTake(v,armed){
  if(HUB_NO.test(t)||HUBS_STOP.test(t))return say('Okay. It\'s here when you want it.');
  if(HUB_YES.test(t))return say(hrAsk(q,'Tell me what happened.'));
  if(HUBS_AGAIN.test(t))return say(hrAsk(q,q.line));
- if(hubIntent(v,{running:hubRunning()})||HUBS_ASK.test(t))return false;
+ if(hubIntent(v,{running:hubRunning()}))return false;
+ if(HUBS_ASK.test(t))return hubSetOff(q,false,'ask');
  if(hubSmall(v))return say(hrAsk(q,HUB_REL_ASK));
  var story=(q.told?q.told+' ':'')+String(v).trim(), found=qrFoundFromText(story).length, tries=q.tries||0;
  if(!found&&(tries<2||!qpgIds(story).length))
@@ -71,4 +72,8 @@ function hrOffer(){
  HUB.armed={at:Date.now(),kind:'again',pid:CURP.id};
  return ' '+HUB_REL_MORE;}
 /* the last run's card is still up: it is closed for the next one */
+/* the yes to what SeaQ named: now how long. A no asks what instead (hubQuick, ui/hub.js) */
+cqPlug({id:'release',job:{relwhat:{staged:function(){return true;},
+ run:function(a){HUB.armed=Object.assign({},a,{kind:'count',at:Date.now()}); return 'Okay. '+hubHowLong();},
+ no:function(a){return hrAsk({audio:a.audio},'Okay. What are we releasing?');}}}});
 cqPlug({id:'release',job:{again:{run:function(){if(hubRunning())relClose(); return hrAsk({});},no:'Okay. Have a great day.',staged:function(){return true;}}}});

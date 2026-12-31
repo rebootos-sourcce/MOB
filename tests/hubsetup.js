@@ -305,7 +305,7 @@ const body = async browser => {
   /* 28 December, his words: the first press of the ritual builder is introduced by SeaQ, once, then the walk goes on */
   g('THE FIRST PRESS OF THE RITUAL BUILDER · introduced once, skippable, never on an example');
   {
-    const SAY = 'This is your ritual builder, an engine of becoming. It looks in your story for what\'s holding you back, then gives you releases, affirmations, practices, and awareness challenges that widen how you see yourself and your world. Ten to twenty minutes a day, and you stay in charge. It helps you settle and regulate: upregulation.';
+    const SAY = 'This is your ritual builder. It looks in your story for what\'s holding you back. Then it gives you releases, lines to say, things to practise and things to notice, so you see more of yourself and your world. Ten to twenty minutes a day, and you stay in charge. It helps you settle down and build back up.';
     /* CHANGED 31 December: the press asks in one line, and the introduction, word for word, is what "what is this" says */
     const ASK = 'Want to build your first one?', NOW = 'Want to build your first one now?', FIRST = /^Do you want .+, \d+ minutes?, or another\?$/;
     let p = await open(browser, { intro: true }), s = await press(p, 'stcd-ritual');
@@ -314,10 +314,11 @@ const body = async browser => {
     ok(await p.evaluate(() => !hubSetNow().k && !ritPlans().length), 'and chooses and saves nothing');
     s = await type(p, 'yes'); ok(FIRST.test(s), 'a yes goes on into the builder\'s own first question: ' + J(s));
     await type(p, 'stop'); s = await press(p, 'stcd-ritual');
-    ok(s === 'We stopped at picking a practice. Pick it up?', 'the next press says where they stopped: ' + J(s));
+    /* CHANGED 31 December: the press asks the stopped question, with no "Pick it up?" first */
+    ok(FIRST.test(s), 'the next press asks the stopped question: ' + J(s));
     ok((await p.evaluate(() => window.__held)) === 0 && !p.errs.length, 'no held line, no page error: ' + J(p.errs));
     const cx = p.cx; await p.close(); p = await open(browser, { cx: cx, intro: true }); s = await press(p, 'stcd-ritual');
-    ok(s.indexOf('engine of becoming') < 0, 'nor introduced after a reload: ' + J(s));
+    ok(s.indexOf('This is your ritual builder') < 0, 'nor introduced after a reload: ' + J(s));
     await cx.close();
     for (const say of ['not now', 'skip', 'no']) {
       p = await open(browser, { intro: true }); await press(p, 'stcd-ritual'); s = await type(p, say);
@@ -338,7 +339,7 @@ const body = async browser => {
     p = await open(browser, { intro: true });
     await p.evaluate(() => { S.who = 1; window.__so = showOnly; showOnly = function () { return true; }; });
     s = await press(p, 'stcd-ritual');
-    ok(s.indexOf('engine of becoming') < 0, 'a worked example is not introduced: ' + J(s));
+    ok(s.indexOf('This is your ritual builder') < 0, 'a worked example is not introduced: ' + J(s));
     await p.evaluate(() => { showOnly = window.__so; }); s = await press(p, 'stcd-ritual');
     ok(s === RITASK, 'and the person is still asked: ' + J(s));
     await p.cx.close();
@@ -355,13 +356,13 @@ const body = async browser => {
     s = await type(p, 'stop'); ok(s === 'Okay. We can pick this up later.' && await p.evaluate(() => ritPlans().length === 0), 'the ritual stops, and nothing is on the record: ' + J(s));
     await p.close();
     const q = await open(browser, { cx: p.cx });
-    s = await press(q, 'stcd-avatar'); ok(s === 'We stopped at what\u2019s holding you back. Pick it up?', 'after a reload the avatar says where they stopped: ' + J(s));
-    s = await type(q, 'yes'); ok(s === 'What is holding you back?', 'after a reload the avatar asks only what is left: ' + J(s));
+    s = await press(q, 'stcd-avatar'); /* CHANGED 31 December: one turn, and it says what is already saved */
+    ok(/^You want to become \u201c.+\u201d\. One question left: what holds you back\?$/.test(s), 'after a reload the avatar says what is saved and asks only what is left: ' + J(s));
     s = await type(q, SHED); s = await type(q, 'later'); s = await begin(q, 'stcd-avatar');
     ok(s === 'Keep that as something holding you back?', 'an answer given and not agreed to is held for the yes, not asked again: ' + J(s));
     s = await type(q, 'yes'); ok(s === 'Saved. Anything else holding you back?', J(s));
     s = await type(q, 'not now'); ok(ENDS(s), 'a stop at "anything else" is the end of the list: ' + J(s));
-    s = await begin(q, 'stcd-ritual'); ok(s === 'Let\'s pick up where we stopped. What time, or any time?', 'and the ritual asks only the time: ' + J(s));
+    s = await begin(q, 'stcd-ritual'); ok(/^So far: .+\. What time, or any time\?$/.test(s), 'and the ritual says what it has and asks only the time: ' + J(s));
     s = await type(q, 'any time'); ok(s === 'Box Breathing, every day, 5 minutes, for three weeks. Add it?', J(s));
     await type(q, 'yes'); ok(await q.evaluate(() => ritPlans().length === 1 && ritPlans()[0].at === null && !(CURP.id in JSON.parse(STORE.get('source.ritualsetup') || '{}'))), 'it is added, and the held answers are gone');
     await q.cx.close();
@@ -432,9 +433,10 @@ const body = async browser => {
     const p = await open(browser);
     await begin(p, 'stcd-avatar');
     await p.evaluate(() => { HUB.set && hubTry('why do you want to know'); });
-    ok(await p.evaluate(() => !HUB.set && !HUB.armed), 'a question back is left to the talk and is never offered for saving');
+    /* CHANGED 31 December: a setup never loses its place */
+    ok(await p.evaluate(() => !!HUB.set && !HUB.armed), 'a question back is answered, the setup waits, and it is never offered for saving');
     await begin(p, 'stcd-ritual');
-    ok(await p.evaluate(() => !hubTry('you know the thing from before I guess') && !hubSetNow().k && !HUB.set), 'a long sentence at a ritual question is talk, and picks no practice');
+    ok(await p.evaluate(() => hubTry('you know the thing from before I guess') && !hubSetNow().k && !!HUB.set && !ritPlans().length), 'a long sentence at a ritual question picks no practice, and the question waits');
     /* CHANGED 25 December: a blank avatar named by the model was answered "nothing queued". It is offered. */
     const g0 = await p.evaluate(() => { const was = CURP.avatar; CURP.avatar = avatarBlank(); HUB.armed = null; HUB.set = null; const r = hubWant('avatar-status', hubAbilities()); const o = [r && r.line, HUB.armed && HUB.armed.kind]; HUB.armed = null; CURP.avatar = was; return o; });
     ok(J(g0) === J(['Want to set up your avatar?', 'ask']), 'a blank avatar named by the model is offered, never "nothing": ' + J(g0));
@@ -448,7 +450,8 @@ const body = async browser => {
     await press(p, 'stcd-avatar');
     let s = await type(p, 'what can you do'); ok(/avatar.+release.+ritual/.test(s), 'another ask in the middle is answered as itself: ' + J(s));
     await p.evaluate(() => { window.__p = pSave; pSave = function () { return false; }; window.__ss = saveState; saveState = function () { return { ok: false }; }; });
-    ok((await begin(p, 'stcd-avatar')) === 'Who do you want to become?', 'pressed a second time there is no second welcome');
+    /* CHANGED 31 December: the press resumes at the question, with no yes asked first */
+    ok((await begin(p, 'stcd-avatar')) === 'We started your avatar. Who do you want to become?', 'pressed a second time there is no second welcome');
     await type(p, BE); s = await type(p, 'yes');
     ok(s === 'That didn\'t save. Nothing changed.' && (await av(p))[2] === '' && await p.evaluate(() => MSG_LOG.some(m => m.kind === 'fail')), 'a refused save is said, held as a failure, and the record is as it was: ' + J([s, await av(p), await p.evaluate(() => MSG_LOG.slice(-3).map(m => [m.kind, m.msg]))]));
     await begin(p, 'stcd-ritual'); await type(p, 'box breathing daily at noon'); s = await type(p, 'yes');
@@ -470,7 +473,8 @@ const body = async browser => {
     const p = await open(browser); await p.evaluate(() => { qpgIds = function () { return [1, 2]; };
       /* CHANGED 31 December: an untried release asks first (tests/fivebuttons.js), so this walk is somebody who has finished one */
       rcptWrite(CURP, { id: 'release_setup_1', pid: CURP.id, t: new Date(Date.now() - 864e5).toISOString(), origin: 'quick', addr: [NODES[0].i], lines: 8, said: 8, put: 0, fresh: 8, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); });
-    const s = await press(p, 'stqrlaunch'); ok(s.endsWith('' + await p.evaluate(() => hubHowLong())) && await p.evaluate(() => !RUN.open), 'it asks how many and starts nothing: ' + J(s));
+    const s = await press(p, 'stqrlaunch'); /* CHANGED 31 December: what is released is named and agreed to first */
+    ok(/we\u2019re releasing\?$/.test(s) && await p.evaluate(() => !RUN.open && HUB.armed.kind === 'relwhat'), 'it names what would be released, asks, and starts nothing: ' + J(s));
     await p.cx.close();
   }
 

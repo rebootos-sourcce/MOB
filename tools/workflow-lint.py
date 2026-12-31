@@ -373,6 +373,8 @@ BROWSER = {
     'hubdel': ('node tests/hubdel.js', 20),
 # set up in the talk, 24 December, owner ruling (tests/hubsetup.js).
     'hubsetup': ('node tests/hubsetup.js', 20),
+# the setup keeps its place, 31 December (tests/hubstay.js): the owner's own talk, loose yeses and wandering off.
+    'hubstay': ('node tests/hubstay.js', 20),
 # CQ's exam, 24 December, the stand in model only (tools/cqexam.js --gate).
     'hubtalk': ('node tests/hubtalk.js', 20),
 # the pluck, 24 December: sixty invented talks headless (tests/pluck.js), and the page's half, one voice a turn (tests/pluckpage.js).

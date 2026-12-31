@@ -67,7 +67,7 @@ const nothing = async p => (await said(p)).every(x => !/Nothing on your record/.
   {
     const p = await start(browser); await p.evaluate(() => { STORE.set(HUB_REL_HELLO_KEY, '{}'); qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
     await say(p, 'quick release'); await say(p, 'skip');
-    ok(/How long: /.test(await last(p)), 'with a record, skip goes straight to how long: ' + JSON.stringify(await last(p)));
+    ok(/we\u2019re releasing\?$/.test(await last(p)), 'with a record, skip goes straight to naming the heaviest, before how long: ' + JSON.stringify(await last(p)));
     await p.cx.close();
   }
   {

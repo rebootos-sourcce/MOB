@@ -119,7 +119,8 @@ const MODEL = 'Sure, I have that right here. What would you like first?';
     ok(was === was0, 'an ordinary turn leaves the record as this test reads it: ' + differ(was0, was));
     let r = await turn('can we clear this fast somehow', 'quick-release', 'Done, I ran it for you.');
     ok(r.shown === 'Want a quick release?' && r.armed === 'ask', 'one short question, and the claim is gone: ' + r.shown);
-    let y = await hub('yes'); ok(y.hit && /How long/.test(y.line) && y.armed === 'count', 'the yes only opens the same questions as before: ' + y.line);
+    let y = await hub('yes'); /* CHANGED 31 December: what is released is named first, and the size answers both */
+    ok(y.hit && /we\u2019re releasing\?$/.test(y.line) && y.armed === 'relwhat', 'the yes only opens a question, and it names what would be released: ' + y.line);
     y = await hub('20'); ok(/Start\?$/.test(y.line) && y.armed === 'qr', 'and nothing runs until Start? is answered: ' + y.line);
     y = await hub('no'); ok(y.line === 'Okay. Nothing has started.', 'a no there ends it: ' + y.line);
     await fresh(); { const w = await record(); ok(w === was, 'and nothing was written: ' + differ(was, w)); }

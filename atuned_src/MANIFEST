@@ -250,6 +250,7 @@ ui/hubdel.js
 ui/questui.js
 ui/threadquestui.js
 ui/hubsetup.js
+ui/hubstay.js
 ui/hubrelease.js
 ui/relquiet.js
 ui/hubmore.js

@@ -40,7 +40,10 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   await p.context().close();
 
   p = await open(); await type(p, STORY); await type(p, 'release it'); s = await see(p);
-  ok(s.armed === 'count' && s.draft === STORY, 'release it opens the quick release on the story just told: ' + JSON.stringify([s.armed, s.draft]));
+  /* CHANGED 31 December: what is released is named and agreed to before any length is asked */
+  ok(s.armed === 'relwhat' && s.draft === STORY && /we\u2019re releasing\?|we're releasing\?/.test(s.talk), 'release it names the story just told and asks: ' + JSON.stringify([s.armed, s.draft]));
+  await type(p, 'yes'); s = await see(p);
+  ok(s.armed === 'count', 'a yes opens the quick release on it: ' + JSON.stringify(s.armed));
   /* 25 December, "no text popping up ever" on CQ's screen: the card and its
      five round buttons went with it (hubCardPaint), so the lengths are CQ's
      own question and the answer is said or typed */

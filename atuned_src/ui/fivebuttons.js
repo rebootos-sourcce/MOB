@@ -66,14 +66,21 @@ function fvAsks(k){
  /* somebody who had a ritual is not asked about a first one: "You have no ritual running." already asks */
  if(k==='ritual')return !ritPlans().length;
  return true;}
-/* where they stopped, or '' when they never started */
+/* whether they started one and stopped. A half already saved counts */
 function fvStopped(k){
- var had=!!fvMem()[k], at='';
- if(k==='avatar'){var left=hubSetLeft(); if(had||left.length===1||(HUB.held&&HUB.held.pid===CURP.id))at=left[0]==='be'?'who you want to become':'what\u2019s holding you back';}
- else if(k==='ritual'){var D=hubSetNow(), on=D.k!==undefined||!!D.steps||D.on!==undefined;
-  if(had||on)at=!D.k&&!D.steps?'picking a practice':D.on===undefined?'which days':D.at===undefined?'what time':'adding it to your week';}
- else if(had)at=k==='release'?'your story':k==='thread'?'finding your first thread':'picking something to listen to';
- return at?'We stopped at '+at+'. Pick it up?':'';}
+ if(!!fvMem()[k])return true;
+ if(k==='avatar')return hubSetLeft().length===1||!!(HUB.held&&HUB.held.pid===CURP.id);
+ if(k==='ritual'){var D=hubSetNow(); return D.k!==undefined||!!D.steps||D.on!==undefined;}
+ return false;}
+/* PICKED UP, IT GOES STRAIGHT TO THE QUESTION IT STOPPED ON, 31 December: "We stopped at X. Pick it up?" spent a
+   turn on a yes that was then missed. Nothing is kept here: each setup still asks before it saves */
+function fvResume(k,was){
+ if(was){was.off=0; return hubSetAsk(was,hubSetFit([HUB_STAY_ON[was.k]+' '+hubSetQ(was),was.line]));}
+ var line=k==='avatar'?hubSetStart(''):k==='ritual'?hubSetRit('')
+  :k==='release'?hrAsk({},'We started a release. '+HUB_REL_ASK):hubThrAsk({step:'open'},'We started on a thread. '+FV_TH_Q);
+ if(k==='avatar'&&HUB.set&&HUB.set.k==='avatar'&&!hubSetHas().be&&!hubSetHas().shed&&HUB.set.step!=='ready')line=hubSetAsk(HUB.set,'We started your avatar. '+HUB_SET_Q[HUB.set.step]);
+ if(HUB.set&&HUB.set.pid===CURP.id)HUB.set.fb=k;
+ return line;}
 /* ONE PRESS. True when it was answered here */
 function fvPress(k){
  cqNamePark();
@@ -91,11 +98,12 @@ function fvPress(k){
  HUB.ask=HUB_TAP[k]||'';
  if(!line){
   if(a)hubSetHold(a.kind==='set'?a:null);
-  var stopped=fvStopped(k);
-  line=stopped||FV_SAY[k].join(' ');
+  var stopped=fvStopped(k), old=stopped&&was&&was.step!=='ready'&&was.step!=='hello'?was:null;
   HUB.set=null;
-  HUB.armed={at:Date.now(),kind:'five',pid:CURP.id,btn:k,pick:!!stopped,was:stopped&&was&&was.step!=='ready'&&was.step!=='hello'?was:null,
-   line:stopped?'Pick it up?':FV_SAY[k][1],nocard:true};}
+  if(stopped&&k!=='audio'){HUB.armed=null; line=fvResume(k,old);}
+  else{
+   line=stopped?'We stopped at picking something to listen to. Pick it up?':FV_SAY[k].join(' ');
+   HUB.armed={at:Date.now(),kind:'five',pid:CURP.id,btn:k,pick:stopped,line:stopped?'Pick it up?':FV_SAY[k][1],nocard:true};}}
  fvSay(line);
  return true;}
 function fvSay(line){
@@ -107,8 +115,7 @@ function fvYes(a){
  var k=a.btn, line='';
  HUB.armed=null; fvMark(k);
  if(k==='audio'){medAudioToggle(); fvPaint(); return '';}
- if(a.was)line=hubSetAsk(a.was,a.was.line);
- else if(k==='avatar'){hubSetFirst(HUB_AV_HELLO_KEY); line=hubSetStart('');}
+ if(k==='avatar'){hubSetFirst(HUB_AV_HELLO_KEY); line=hubSetStart('');}
  else if(k==='release'){hrFirst(); line=hubOpenTalk()?hubQuick('',false,undefined,null,true):hrAsk({});}
  else if(k==='ritual'){hubSetFirst(HUB_RIT_HELLO_KEY); line=hubSetRit('');}
  else {hubThrTurnNo(); line=hubThrAsk({step:'open'},FV_TH_Q);}
@@ -129,7 +136,7 @@ function fvTake(v,armed){
   var k=a?a.btn:q.fb, x=a||q; x.at=Date.now(); if(a)HUB.armed=a;
   hubSay(fvLong(k)+' '+x.line); fvPaint(); return true;}
  if(!a)return false;
- var yes=HUB_YES.test(t)||HUBS_READY.test(t)||FV_YES.test(t);
+ var loose=hubSetYes(v), yes=HUB_YES.test(t)||HUBS_READY.test(t)||FV_YES.test(t)||!!loose&&!loose.rest;
  if(!yes&&!HUB_NO.test(t)&&!HUBS_STOP.test(t))return false;
  HUB.armed=a; fvAnswer(yes); return true;}
 

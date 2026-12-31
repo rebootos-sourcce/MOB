@@ -73,7 +73,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
   const mine = b => (b.recent || []).filter(r => r.speaker === 'me').map(r => r.text), all = b => JSON.stringify(b.recent);
 
   /* every turn below is the person's own record, new and empty */
-  const own = id => p.evaluate(id => { if (RUN.open) relClose(); HUB.armed = null; HUB.run = null; HUB.story = null; HUB.done = null; HUB.log.length = 0; srcFresh(); if (id !== 'mine') OWN(id, 'Ann');
+  const own = id => p.evaluate(id => { if (RUN.open) relClose(); HUB.armed = null; HUB.set = null; HUB.run = null; HUB.story = null; HUB.done = null; HUB.log.length = 0; srcFresh(); if (id !== 'mine') OWN(id, 'Ann');
     /* the runs that finish are on the browser's own record, emptied */
     else { MINE.story = { text: '', entries: [] }; rcptForget(MINE.id); thrForget(MINE.id); USE(MINE); }
     /* the voice closes a run when it first sees a new record, so it sees it before one opens */

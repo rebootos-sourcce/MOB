@@ -43,7 +43,7 @@ const ASK = {
 const LONG = {
   avatar: /^Welcome to setting up your avatar\. .*I'll ask who you want to become, then what holds you back\. Want to set it up now\?$/,
   release: /^This is a quick release, the heart of At\u00fcned\. .*neuroharmonics\. Want to do one now\?$/,
-  ritual: /^This is your ritual builder, an engine of becoming\. .*upregulation\. Want to build your first one now\?$/,
+  ritual: /^This is your ritual builder\. .*build back up\. Want to build your first one now\?$/,
   thread: /^This is where we find your story threads\. .*nothing is kept unless you say yes\. Want to find your first one now\?$/,
   audio: /^This is sound to listen to.* Want to pick one now\?$/ };
 const FIRST = {
@@ -145,15 +145,15 @@ async function oneWidth(browser, W, H) {
       ok(again === FIRST[k], 'a second press while it waits says the question again: ' + J(again));
       await say(p, 'stop');
       s = await press(p, k);
-      ok(s === 'We stopped at who you want to become. Pick it up?', 'after a stop, where they stopped: ' + J(s));
-      s = await tap(p, 'fbyes'); ok(s === FIRST[k], 'picked up with no welcome: ' + J(s));
+      /* CHANGED 31 December: the press goes straight to the stopped question. The yes it used to ask for first is where his talk broke */
+      ok(s === 'We started your avatar. Who do you want to become?', 'after a stop, the stopped question, with no yes asked first: ' + J(s));
+      ok(await p.evaluate(() => !!HUB.set && HUB.set.k === 'avatar' && !HUB.armed), 'and the setup is open again');
     }
     /* three minutes pass */
     await p.evaluate(() => { HUB.set.at -= HUB_SET_MS + 1000; });
     s = await press(p, k);
-    ok(/^We stopped at .+\. Pick it up\?$/.test(s), k + ': after the lapse the press says where they stopped: ' + J(s));
-    s = await say(p, 'yes');
-    ok(k === 'ritual' ? /\?$/.test(s) && !/engine of becoming/.test(s) : s === FIRST[k], k + ': and picks it up, no welcome again: ' + J(s));
+    ok(/\?$/.test(s) && !/Pick it up|This is your ritual builder|^Welcome/.test(s) && (k !== 'avatar' || /Who do you want to become\?$/.test(s)), k + ': after the lapse the press asks the stopped question, no welcome again: ' + J(s));
+    ok(await p.evaluate(want => !!HUB.set && HUB.set.k === want, k === 'release' ? 'rel' : k), k + ': and it is open again');
     await p.evaluate(() => { HUB.set = null; HUB.armed = null; });
   }
   await press(p, 'audio'); await tap(p, 'fbyes');
