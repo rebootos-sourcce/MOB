@@ -167,6 +167,8 @@ jobs:
     timeout-minutes: ${{ needs.legs.outputs.mode == 'hunt' && matrix.nightly_timeout || matrix.timeout }}
     strategy:
       fail-fast: false
+      # two halves at seven each leaves machines free, so a publish never waits for the night
+      max-parallel: 7
       matrix:
         include: ${{ fromJSON(needs.legs.outputs.legs) }}
     steps: &leg_steps
@@ -226,6 +228,8 @@ jobs:
     timeout-minutes: ${{ needs.legs.outputs.mode == 'hunt' && matrix.nightly_timeout || matrix.timeout }}
     strategy:
       fail-fast: false
+      # two halves at seven each leaves machines free, so a publish never waits for the night
+      max-parallel: 7
       matrix:
         include: ${{ fromJSON(needs.legs.outputs.legs_b) }}
     steps: *leg_steps
