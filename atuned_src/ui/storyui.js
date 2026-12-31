@@ -5155,13 +5155,13 @@ var SRC_LOST=['That did not come through. Say it once more?','Still not coming t
    front, and on the live talk that day they were the worst lines said: the app answering in her place. OVERRIDES the
    26 December rule that a stand in always asks one thing. */
 var SRC_STAND={
- sore:['I\u2019m sorry. Go on.','I\u2019m here with you. Take your time.','That\u2019s a lot. I\u2019m listening.','I\u2019m so sorry. Go on when you\u2019re ready.'],
- plain:['Go on.','I\u2019m listening.','Take your time.','Mm. Go on.','Okay, I\u2019m with you.']};
+ sore:['I\u2019m sorry. What happened?','I\u2019m here with you. Take your time.','That\u2019s a lot. What happened next?','I\u2019m so sorry. Go on when you\u2019re ready.'],
+ plain:['Go on.','What happened next?','I\u2019m listening.','What happened then?','Take your time.','Mm. Go on.']};
 /* her lines before their newest turn, so one is not heard again straight after itself */
 function srcHersBefore(u){
  var at=SRC_CHAT.indexOf(u); return (at<0?SRC_CHAT:SRC_CHAT.slice(0,at)).filter(function(r){return r.w==='src'&&r.q&&!r.mp;}).map(function(r){return r.q;});}
 function srcPlain(u,ctx){
- var hers=srcHersBefore(u), pool=SRC_STAND[u&&cqgSore(u.t)?'sore':'plain'], at=hers.length%pool.length;
+ var hers=srcHersBefore(u), quiet=srcAskOff(), pool=SRC_STAND[u&&cqgSore(u.t)?'sore':'plain'].filter(function(l){return !(quiet&&/\?/.test(l));}), at=hers.length%pool.length;
  var walk=pool.slice(at).concat(pool.slice(0,at)), lately=hers.slice(-3);
  return walk.filter(function(l){return lately.indexOf(l)<0&&srcLineOk(l,ctx);})[0]||walk.filter(function(l){return l!==hers[hers.length-1];})[0];}
 /* after words aimed at her, when she can not answer them herself: own it in a word, and no older subject */
@@ -5353,13 +5353,19 @@ function srcDeviceLine(row){
  if(/(?:\b(?:and|but|so|because)|\.\.\.|\u2026|,)\s*$/i.test(u.t)&&SRC_BACKCH.indexOf(hers[hers.length-1])<0)return SRC_BACKCH[hers.length%2];
  var own=cqCompose(u.t,cqgSore(u.t),hers,hers.length,[]); if(own&&srcLineOk(own,ctx))return own;
  return srcPlain(u,ctx)||'';}
+/* the device's own line stands in for the model only when it asks a plain thing about what was just said: not deep,
+   and nothing carried over from an earlier turn */
+function srcFresh1(q,u){
+ if(q.length>70||srcHanging(q,u.t)||SRC_DEEP_LINE.test(q)||/\b(?:cost|pays|protecting|come up twice|again)\b/i.test(q)||srcAskOff()&&/\?/.test(q))return false;
+ var now=cqStems(u.t), old=cqStems(srcMine(u).filter(function(t){return t!==u.t;}).join(' '));
+ return !cqStems(q).some(function(w){return w.length>3&&old.indexOf(w)>=0&&now.indexOf(w)<0&&!/^(?:what|happen|then|next|sorry|that|this|your|like)/.test(w);});}
 function srcStand(row,forAI){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
  if(cqBeatQuiet(srcBeatFor(u))||CQ_AGAIN.test(String(u.t||'').toLowerCase())){srcBeatLand(row); return true;}
  /* HER OWN CHECKED QUESTION STANDS, 27 December: the stand-in was writing over it, so with no written reply she
     stopped asking where in the body and nothing could be placed */
  if(/^ask\|/.test(row.key||'')&&row.q.indexOf(row.key.split('|').slice(3).join('|'))>=0&&/^where do you feel/i.test(row.q)&&(lucNamed(u.t)||parseStory(u.t).imprints.length))return true;
  /* standing in for the model, the device's own line brought a deep question or an older subject: the plain one does */
- var l=forAI?srcStandIn(row)||row.q:srcHanging(row.q,u.t)&&srcDeviceLine(row)||row.q;
+ var l=forAI?srcFresh1(row.q,u)?row.q:srcStandIn(row)||row.q:srcHanging(row.q,u.t)&&srcDeviceLine(row)||row.q;
  if(!forAI&&SRC_BACKCH.indexOf(l)<0)l=srcSubjectIn(row,l);
  if(l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'}); if(SRC_PLUCK.row===u)SRC_PLUCK.asked=null;}
  return !!l;}
@@ -5957,7 +5963,11 @@ function srcModelLand(ticket,mt,r){
       the one neutral line that stands anyway when the second reply is held
       too. The neutral line plays at once now. ticket.tries and retry are
       still carried, nothing else reads them. */
-   row.tq=row.q; var nl=/chore done/.test(held)?CQ_CHORE_LINE:srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;}}
+   row.tq=row.q; var nl=/chore done/.test(held)?CQ_CHORE_LINE:srcGuideLine(ticket.user,gc,gh,fctx)||srcFriendNeutral(ticket,fctx); row.q=nl; row.mq=nl; row.mg=ticket.generation; row.mv2=true; row.mCtx=fctx;
+   /* the stand in still names a few words they gave her: "Being eaten. What happened?" */
+   var few=String(ticket.user.t).trim().replace(/[.!]+$/,'');
+   if(!stSafe()&&few.split(/\s+/).length<=4&&!/\?|^(?:i|i'm|i\u2019m|my|you|we|he|she|they|it|yes|yeah|no|nope|nah|okay|ok|not|nothing|maybe|sure|so|and|but|what|why|how)\b/i.test(few)&&!srcUnsure(few)&&!lucRead(ticket.user.t,fctx.prev).act&&!cqNames(row.q,ticket.user.t)){
+    var nq=few.charAt(0).toUpperCase()+few.slice(1)+'. '+row.q; if(srcLineOk(nq,fctx)||srcNaming(few+'.',ticket.user.t)){row.q=nq; row.mq=nq;}}}}
  if(current)srcBeatLand(row);
  if(!current)return;
  if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:kept,want:want,ctx:fctx,cuts:cuts,held:held});
