@@ -971,8 +971,10 @@ function hubReadMe(){return hubReadFrom(-1);}
 function hubReadNext(){return hubReadFrom(HUB.readWas?HUB.readWas.at:-1);}
 /* their yes or no is heard and kept nowhere, and the place in the read holds */
 function hubReadFit(a){
+ /* a no just moves on: nothing is remembered, so nothing is promised */
+ if(a!=='yes')return 'Okay. '+hubReadNext();
  if(HUB.readWas)HUB.read={pid:CURP.id,at:HUB.readWas.at,t:Date.now()};
- return a==='yes'?'Okay. Say show me more and I go one step down.':'Okay, I\u2019ll drop that one. Say show me more for the next one.';}
+ return 'Okay. Say show me more and I go one step down.';}
 cqPlug({id:'cq',read:{readme:hubReadMe,readnext:hubReadNext,readfit:hubReadFit}});
 /* THE HANDS OF THE CARDS, 24 December (engine/cqplug.js, CQ design D1). The
    words are plugged in by engine/hubintent.js; this is what answers each. */

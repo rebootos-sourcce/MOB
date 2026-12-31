@@ -41,8 +41,8 @@ ok(walk(rs).length === 1 && walk(rs)[0] === E.FULL_BLANK, 'blank: one plain line
 
 rs = E.fullRead(person({}, STORY)); r = by(rs);
 honest('one story', rs);
-ok(r.fetter.s === 'read' && /anger/.test(r.fetter.say) && /shame/.test(r.fetter.say), 'one story: their own feelings are read: ' + r.fetter.say);
-ok(r.nerve.s === 'read' && /your chest/.test(r.nerve.say), 'one story: the place they named: ' + r.nerve.say);
+ok(r.fetter.s === 'read' && /angry and ashamed/.test(r.fetter.say), 'one story: their own feelings are read: ' + r.fetter.say);
+ok(r.nerve.s === 'guess' && r.nerve.say === 'Do you feel it in your chest?', 'one story: a place from a story is asked, never stated: ' + r.nerve.say);
 ok(r.mask.s === 'guess', 'one story: the mask is asked');
 ok(r.domain.s === 'none' && r.archetype.s === 'none', 'one story: the domain and archetypes every record is born with are not said');
 ok(r.sky.s === 'none' && r.character.s === 'none', 'one story: no sky without a birth date, no character figure');
@@ -50,6 +50,25 @@ ok(!walk(rs).some(t => /Knowledge|Warrior|Sage|Architect|plexus|nerve|sacral/i.t
 
 rs = E.fullRead(person({}, 'Her chest was tight and my sister said she was angry.'));
 ok(by(rs).nerve.s === 'none' && by(rs).fetter.s === 'none', 'somebody else\'s chest and anger are not theirs');
+/* SENTENCES THAT FOOL IT: reported speech, denials, objects, other bodies, old jokes, idiom, illness */
+const FOOL = [
+  'My mother said my chest of drawers was ugly.', 'The doctor told me my heart was fine.',
+  'My husband says I am jealous and angry all the time. I am not.', 'He told me I was depressed.',
+  'She said I am always angry.', 'My boss thinks I am scared of him.', 'I am not angry.', 'I was never ashamed of it.',
+  'He asked if I was sad.', 'My heart goes out to her family.', 'My chest infection cleared last week.',
+  'My chest was tight with the flu.', 'Her chest gets tight and she is so sad.', 'My dad clutched his chest and his stomach hurts.',
+  'My brother broke my heart shaped box.', 'The old joke was that I am furious before coffee.',
+  'My friends joke that my stomach is heavy. I am anxious, they laugh.', 'I am afraid I cannot make Tuesday.',
+  'I used to be so ashamed.', 'People call me numb. I was angry? No.', '"I am so guilty," he wrote on the card.',
+  'I am angry at nothing.', 'If I am sad my stomach hurts, she reckons.', 'I wish my throat was not the thing they talked about.',
+  'My back door is heavy and my head office is cold.'];
+
+ok(FOOL.length === 25, 'twenty five that fool it: ' + FOOL.length);
+FOOL.push('My kids say I am sad.', 'They all say I am lonely and my chest hurts.');
+FOOL.forEach(t => { const x = by(E.fullRead(person({}, t)));
+  ok(x.fetter.s === 'none' && x.nerve.s === 'none', 'nothing is theirs in "' + t + '": ' + [x.fetter, x.nerve].filter(v => v.s !== 'none').map(v => v.say).join(' ')); });
+{ const p = person({}, STORY); p.story.entries[0].placed = [{ at: 'heart' }]; const x = by(E.fullRead(p));
+  ok(x.nerve.s === 'read' && x.nerve.say === 'You said you feel it in your chest.', 'their answer to where they feel it is stated: ' + x.nerve.say); }
 rs = E.fullRead(person({}, STORY), { past: false });
 ok(by(rs).fetter.s === 'none' && by(rs).nerve.s === 'none', 'past entries switched off: no story is read');
 

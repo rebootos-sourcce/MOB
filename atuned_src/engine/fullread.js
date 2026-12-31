@@ -40,36 +40,68 @@ var FULL_SIGN={Aries:'start before you are ready',Taurus:'hold on until the thin
  Cancer:'protect first and think after',Leo:'want your work to be seen',Virgo:'fix the small thing nobody asked about',
  Libra:'wait for both sides to be even',Scorpio:'go all the way or not at all',Sagittarius:'step back until a problem looks smaller',
  Capricorn:'build a plan and then live inside it',Aquarius:'stand outside a group to see it',Pisces:'soak up how other people feel'};
-var FULL_FEEL={sad:'sadness'};
 var FULL_NONE='That is as far as I can see for now.';
 var FULL_BLANK='I can\u2019t read you yet. Tell me one story from your day.';
 /* the stories a read may use, newest first. A held story is never read */
 function fullStories(p,o){
  if(o.past===false)return [];
  return ((p.story&&p.story.entries)||[]).filter(function(e){return e&&typeof e.text==='string'&&e.text.trim()&&!srcSafe(e.text);}).slice().reverse();}
-/* A PLACE ONLY IF THEY PUT IT ON THEMSELVES. mirrorPlaces counts "her chest"
-   as said, which it names as its own known miss, so a word in a story counts
-   here only after "my". An answer to "Where do you feel it?" counts. */
-function fullPlace(es,own){
- for(var i=0;i<es.length;i++){
-  var e=es[i], P=Array.isArray(e.placed)?e.placed:[];
-  for(var j=0;j<P.length;j++){
-   var x=P[j]||{}, k=K2BAND[x.at]?x.at:x.seat, b=K2BAND[k]; if(!b||own.off(k))continue;
-   var ob=OB_PLACES.filter(function(q){return q.b===b;})[0]; if(ob)return ob.n.toLowerCase();}
-  var W0=srcPlaceSaid(e.text).words;
-  for(var w=0;w<W0.length;w++){
-   var said=String(W0[w].w).toLowerCase();
-   if(own.place(W0[w].seat)==='said'&&/^[a-z ]+$/.test(said)&&new RegExp('\\bmy (?:\\w+ )?'+said+'\\b','i').test(e.text))return said;}}
- return '';}
-/* the feelings they put on themselves, two at the most */
+/* ONLY WHAT THEY SAY OF THEMSELVES, 31 December. A review fed this stories and
+   got falsehoods back as fact: "My mother said my chest of drawers was ugly"
+   read as "You said you feel it in your chest", and "My husband says I am
+   jealous and angry all the time. I am not." as "You told me about anger". The
+   sniffer's reading is right for weighing a story and too loose to quote a
+   person to themselves. So a sentence here is used only when it is plainly
+   theirs, and anything unsure is left unsaid. */
+var FULL_NOT=/\b(?:said|says|saying|(?<!\bi (?:(?:never|always|can't|cannot) )?)say|told|tells?|asked|asks|called|calls|thinks?|thought|reckons?|claims?|wrote|texted|shouted|yelled|words|if|whether|wish|used to|as if|no longer|anymore|any more|not really|not at all)\b|["\u201c\u201d?]/i;
+/* a joke, or them taking it back, anywhere in the story puts all of it out */
+var FULL_DENIED=/\bjok(?:e|es|ed|ing)\b|\bi(?:'m| am| was| do| did)? not\b|\bi (?:wasn't|don't|didn't)(?=[.!,]|$)|\bnot true\b|\ba lie\b/i;
+function fullOwnSentences(text){
+ var t=String(text).replace(/[\u2018\u2019]/g,"'");
+ if(FULL_DENIED.test(t))return [];
+ return (t.match(/[^.!;\n]+[.!;]?/g)||[]).filter(function(x){return !FULL_NOT.test(x);});}
+var FULL_WORDS={angry:'Anger',furious:'Anger',ashamed:'Shame',guilty:'Shame',afraid:'Fear',scared:'Fear',frightened:'Fear',anxious:'Fear',worried:'Fear',sad:'Sad',upset:'Sad',lonely:'Sad',hurt:'Sad',disgusted:'Disgust',numb:'Apathy'};
+var FULL_W=Object.keys(FULL_WORDS).join('|');
+var FULL_VERY='(?:(?:so|really|very|just|still|also|a bit|a little|kind of|pretty|totally) )*';
+/* "I am so angry at myself and ashamed": the word after "I am", then any
+   joined to it by "and" or a comma. "she is ashamed" joins nothing */
+var FULL_SELF=new RegExp("\\b(?:i am|i'm|i was|i feel|i felt|i get|i got|i have been|i've been) "+FULL_VERY+'('+FULL_W+')\\b(?! (?:to say|i |for you)|(?: (?:of|at|about))? (?:nothing|nobody|no one))','i');
+var FULL_MORE=new RegExp('^(?: (?:at|with|about|of) (?:my(?:self| \\w+)|him|her|them|it|this|that))?(?:,| and|, and) '+FULL_VERY+'('+FULL_W+')\\b(?! (?:him|her|them|me)\\b)','i');
+/* the feelings they put on themselves, in their own words, two at the most */
 function fullFeels(es,own){
  var out=[];
+ var add=function(w){w=w.toLowerCase(); if(out.length<2&&out.indexOf(w)<0&&!own.no.feelings[FULL_WORDS[w]])out.push(w);};
  for(var i=0;i<es.length&&i<6&&out.length<2;i++)
-  parseStory(es[i].text,es[i].verdicts).imprints.forEach(function(im){
-   if(out.length>=2||im.inferred||!im.fetter||!own.feel(im.fetter))return;
-   var f=String(im.fetter).toLowerCase(); f=FULL_FEEL[f]||f;
-   if(out.indexOf(f)<0)out.push(f);});
+  fullOwnSentences(es[i].text).forEach(function(x){
+   var m=FULL_SELF.exec(x); if(!m||/\b(?:not|never|no|nobody|nothing)\b|n't\b/i.test(x.slice(0,m.index)))return;
+   add(m[1]);
+   var rest=x.slice(m.index+m[0].length), n;
+   while((n=FULL_MORE.exec(rest))){add(n[1]); rest=rest.slice(n[0].length);}});
  return out;}
+/* A PLACE IS STATED ONLY FROM THEIR ANSWER to "Where do you feel it?"
+   (e.placed). From a story it is asked, and only when one sentence says a
+   feeling in their own place: "my chest gets tight", "a knot in my stomach" */
+var FULL_FELT='(?:tight|heavy|sore|hot|cold|numb|sick|hurts?|hurting|aches?|aching|burns?|burning|churns?|churning|clench(?:es|ed|ing)?|knots?|knotted|sinks?|sinking|drops?|shakes?|shaking|pounds?|pounding|closes?|closed up)';
+function fullFeltAt(x,w){
+ return new RegExp('\\bmy '+w+' (?:(?:is|was|gets|got|feels|felt|goes|went|keeps|starts|started) )?(?:(?:so|really|very|all|a bit|to) )*'+FULL_FELT+'\\b(?! (?:out|for|of|off))','i').test(x)
+  ||new RegExp('\\b(?:tightness|ache|pain|pressure|knot|weight|heaviness|burning) in my '+w+'\\b','i').test(x);}
+/* a body being ill or worked is not a feeling */
+var FULL_ILL=/\b(?:infection|cough|cold|flu|asthma|virus|surgery|injur\w*|broke|broken|gym|running|ran|workout|lifting|ate|food)\b/i;
+function fullPlace(es,own){
+ for(var i=0;i<es.length;i++){
+  var P=Array.isArray(es[i].placed)?es[i].placed:[];
+  for(var j=0;j<P.length;j++){
+   var x=P[j]||{}, k=K2BAND[x.at]?x.at:x.seat, b=K2BAND[k]; if(!b||own.off(k))continue;
+   var ob=OB_PLACES.filter(function(q){return q.b===b;})[0]; if(ob)return {w:ob.n.toLowerCase(),told:true};}}
+ for(i=0;i<es.length;i++){
+  var S0=fullOwnSentences(es[i].text);
+  for(j=0;j<S0.length;j++){
+   if(FULL_ILL.test(S0[j])||/\b(?:not|never|no)\b|n't\b/i.test(S0[j].split(/\bmy\b/i)[0]))continue;
+   var W0=srcPlaceSaid(S0[j]).words;
+   for(var w=0;w<W0.length;w++){
+    var said=String(W0[w].w).toLowerCase();
+    if(/^[a-z ]+$/.test(said)&&!own.off(W0[w].seat)&&fullFeltAt(S0[j],said))return {w:said,told:false};}}}
+ return null;}
 function fullRead(p,o){
  o=o||{}; p=p||{};
  var r=o.r||compute(), es=fullStories(p,o), own=picOwn(es.slice().reverse()), got={};
@@ -109,9 +141,10 @@ function fullRead(p,o){
   for(var i=0;i<L.length;i++){var d=SABDEF[KB_KEY(L[i])]; if(!d||!d.q)continue;
    set('saboteur','guess','Does a voice in you ever say \u201c'+d.q.split(' / ')[0].replace(/[.\s]+$/,'')+'\u201d?','guess'); return;}});
  T(function(){var f=fullFeels(es,own);
-  if(f.length)set('fetter','read','You told me about '+f.join(' and ')+'.','told');});
+  if(f.length)set('fetter','read','You told me about feeling '+f.join(' and ')+'.','told');});
  T(function(){var w=fullPlace(es,own);
-  if(w)set('nerve','read','You said you feel it in your '+w+'.','told');});
+  if(w&&w.told)set('nerve','read','You said you feel it in your '+w.w+'.','told');
+  else if(w)set('nerve','guess','Do you feel it in your '+w.w+'?','guess');});
  var tell='Tell me one story and I can read this.', born='A birth date would read this.';
  var why={sky:born,name:'Your first name would read this.',root:born,law:'Answering the law questions would read this.',
   character:'Not read yet.',domain:'You have not picked this yet.',archetype:'You have not picked this yet.',
