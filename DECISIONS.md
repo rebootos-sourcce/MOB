@@ -6739,6 +6739,12 @@ OVERRIDDEN by it: the four tier ladder (12, 29, 59, 99) on every screen, and lay
 - **One release.** `PLAN_ONE_PLAN` in the app and `STRIPE_ONE_PLAN` on the server are turned together.
 - **Team's picks.** The line lists, "Opens soon", and a "Take quiz" button on the website's Tier 0 card. Refunds unchanged.
 
+## A store, under the profile menu, off until asked for. Ruled 29 December.
+
+His words: "so we probably need to set up a store." "under the user menu just for now. I don't know where I want to put it." "Like the practitioner mode, so you can turn it on and off."
+
+Built on practitioner mode's pattern (`ui/store.js`): a "Store mode" switch in the profile menu, a device setting, off by default, and a "Store" row under it only while on. The row opens a square pop-up holding the same three price cards Billing draws, from the same function. Billing works with the store off. More talking time and themed packs have no ruled price, so nothing but the plans is for sale. Team's pick: the switch reads "Store mode", as its neighbor reads "Practitioner mode", so the switch and the row are not two rows with one name.
+
 ## The quiz start says nothing about the browser, and no screen scrolls. 29 December
 
 His words: "If you speak, your browser may send the sound to the company that

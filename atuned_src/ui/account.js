@@ -1123,6 +1123,17 @@ function profMenu(){
      +'<circle cx="16" cy="9" r="2.8"/><path d="M3 19a5 5 0 0110 0M11 19a5 5 0 0110 0"/></svg></span>'
      +'<span>Clients</span></button>':'')
    :'')
+  /* THE STORE, 29 December, the switch and the row under it on practitioner
+     mode's own pattern (ui/store.js) */
+  +((typeof shopOn==='function')
+   ?'<button type="button" role="menuitemcheckbox" class="pm-it pm-sfx" data-pmshop="1" aria-checked="'+shopOn()+'">'
+    +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11h-11z"/>'
+    +'<path d="M9 8.5V7a3 3 0 016 0v1.5"/></svg></span>'
+    +'<span>Store mode</span><span class="pm-sw" aria-hidden="true"><i></i></span></button>'
+    +(shopOn()?'<button type="button" role="menuitem" class="pm-it" data-pmstore="1">'
+     +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5H12l7.5 7.5-7.5 7.5L4.5 12z"/>'
+     +'<circle cx="8.8" cy="8.8" r="1.4"/></svg></span><span>Store</span></button>':'')
+   :'')
   /* DISCORD FEEDBACK, 3 October. His words: "Put Discord feedback in the
      profile. And when a person selects it, it takes them to the feedback page,
      that dumps the data into the customer service support on Discord. And they
@@ -1206,6 +1217,17 @@ function profMenu(){
   var again=document.querySelector('#profmenu [data-pmprac]'); if(again)again.focus();
   if(kept)status(want?'Practitioner mode is on. Clients is in this menu now.'
    :'Practitioner mode is off.','ok');};
+ var sh=m.querySelector('[data-pmshop]');
+ if(sh)sh.onclick=function(e){
+  if(e&&e.stopPropagation)e.stopPropagation();
+  var want=!shopOn(), kept=shopSwitch(want);
+  profMenuShut(); profMenu();
+  var again=document.querySelector('#profmenu [data-pmshop]'); if(again)again.focus();
+  if(kept)status(want?'Store mode is on. Store is in this menu now.':'Store mode is off.','ok');};
+ var so=m.querySelector('[data-pmstore]');
+ if(so)so.onclick=function(e){
+  if(e&&e.stopPropagation)e.stopPropagation();
+  profMenuShut(); shopOpen();};
  var pc=m.querySelector('[data-pmclients]');
  if(pc)pc.onclick=function(){profMenuShut(); setTab(TAB.PRACTITIONER);};
  /* the page first and the sheet second, because setTab redraws Settings and

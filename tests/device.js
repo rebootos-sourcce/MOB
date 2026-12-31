@@ -83,6 +83,46 @@ async function deviceGate(browser,FILE,ok,booted){
    door:getComputedStyle(document.querySelector('#secbar .secb[data-sec="practitioner"]')).display};});
  ok(bad.r===false&&bad.on===false&&bad.kind==='fail'&&/this visit only/.test(bad.line)&&bad.door==='none',
   'a browser that will not keep it is told so, and the door still does what was asked, '+JSON.stringify(bad));
+ /* THE STORE, 29 December: practitioner mode's pattern, a switch in the menu,
+    a row under it only while on, and the plan cards Billing draws */
+ const sh=await pg.evaluate(async()=>{
+  const wait=ms=>new Promise(r=>setTimeout(r,ms)), $q=s=>document.querySelector(s), o={};
+  const line=()=>document.getElementById('status').textContent;
+  const cards=r=>Array.prototype.map.call(document.querySelectorAll(r+' .pt-row'),
+   c=>c.querySelector('.pt-nm').textContent+'|'+c.querySelector('.pt-pr').textContent+'|'+c.querySelector('.pt-li').textContent);
+  devSet('store',false); SHOP.session=null; profMenuShut(); profMenu();
+  o.off=$q('#profmenu [data-pmshop]').getAttribute('aria-checked'); o.noRow=!$q('#profmenu [data-pmstore]');
+  o.profBefore=JSON.stringify(CURP.ui);
+  $q('#profmenu [data-pmshop]').click(); await wait(150);
+  o.on=$q('#profmenu [data-pmshop]').getAttribute('aria-checked'); o.row=!!$q('#profmenu [data-pmstore]');
+  o.saidOn=line(); o.dev=devGet('store'); o.same=o.profBefore===JSON.stringify(CURP.ui); delete o.profBefore;
+  $q('#profmenu [data-pmstore]').click(); await wait(350);
+  const h=$q('#shop'); o.open=!!h&&h.getAttribute('role')==='dialog'&&$q('#profmenu').hidden;
+  if(h){ const b=h.querySelector('.shop-card').getBoundingClientRect();
+   o.square=innerWidth>760?Math.abs(b.width-b.height)<1:b.width<=innerWidth;
+   o.inside=b.left>=0&&b.right<=innerWidth&&b.top>=0&&b.bottom<=innerHeight+1;
+   /* nothing a card holds pokes out of it */
+   o.held=Array.prototype.every.call(h.querySelectorAll('.pt-row'),r=>{const c=r.getBoundingClientRect();
+    return Array.prototype.every.call(r.querySelectorAll('.pt-pr b,.pt-pr em,.pt-pr span:not(.pt-vh),li,.pt-go .btn'),
+     x=>{const q=x.getBoundingClientRect(); return q.left>=c.left-1&&q.right<=c.right+1;});}); }
+  const shop=cards('#shop'); o.n=shop.length;
+  shopShut(); planTiersOpen(); await wait(400);
+  o.cardsSame=shop.length>0&&JSON.stringify(shop)===JSON.stringify(cards('#plantiers'));
+  shopOpen(); await wait(250);
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})); await wait(100);
+  o.escaped=!$q('#shop');
+  shopOpen(); shopSwitch(false); o.offShuts=!$q('#shop');
+  profMenuShut(); profMenu(); o.gone=!$q('#profmenu [data-pmstore]'); profMenuShut();
+  renderAccount(); await wait(150); o.billing=cards('#plantiers').length===shop.length;
+  var keep=Storage.prototype.setItem; Storage.prototype.setItem=function(){ throw new Error('QuotaExceededError'); };
+  o.kept=shopSwitch(true); Storage.prototype.setItem=keep; await wait(150);
+  o.fail=line(); o.forVisit=shopOn(); shopSwitch(false);
+  return o;});
+ ok(sh.off==='false'&&sh.noRow&&sh.on==='true'&&sh.row&&sh.dev===true&&sh.same&&/Store mode is on/.test(sh.saidOn),
+  'Store mode is off until asked for, the switch puts a Store row in the menu, and it is a device setting, '+JSON.stringify(sh));
+ ok(sh.open&&sh.square&&sh.inside&&sh.held&&sh.n===3&&sh.cardsSame,'the Store opens a square pop-up with the three cards Billing draws, '+JSON.stringify(sh));
+ ok(sh.escaped&&sh.offShuts&&sh.gone&&sh.billing,'Escape shuts it, switching off shuts it and takes the row away, and Billing keeps its cards, '+JSON.stringify(sh));
+ ok(sh.kept===false&&sh.forVisit===true&&/this visit only/.test(sh.fail),'a browser that will not keep it is told so, '+JSON.stringify(sh));
  ok(err.length===0,'no page errors, '+err.join(' | '));
  await ctx.close();}
 
