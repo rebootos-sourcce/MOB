@@ -12823,32 +12823,36 @@ body.tab-quick .mid .col{display:none}
 }
 /* THE TEN PRESETS AND THE LIBRARY, 31 December (ui/presets.js). One button: wide, 48 tall, the name
    inside on one line. Grey edge at rest, the belief's seat on the edge when chosen. */
-#quickpg .pre-ten{grid-area:3/1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
-#quickpg .pre-ten .pre-w{grid-column:span 2}
-#quickpg .pre-ten .pre-w:nth-child(n+10){grid-column:span 3}
+#quickpg .pre-head{grid-area:2/1;justify-self:center;position:relative;display:flex;align-items:center}
+#quickpg .qpg-field,#quickpg .qpg-go{grid-area:3/1}
+#quickpg #pre-view{grid-area:4/1;min-width:0;height:228px;display:flex;flex-direction:column;justify-content:center}
+#quickpg .qpg-col{row-gap:28px}
+.pre-seg{display:flex;gap:2px;padding:4px;border-radius:999px;background:#FFFFFF}
+.pre-seg button{min-width:112px;height:var(--tap);padding:0 16px;border:0;border-radius:999px;background:transparent;color:#3C4750;font:inherit;font-size:14.5px;font-weight:550;white-space:nowrap;cursor:pointer}
+.pre-seg button:hover{background:#EEF3F6}
+.pre-seg button[aria-pressed=true]{background:#7EB8D4;color:#0B1418}
+/* beside the switch and out of its flow, so the switch stays on the card's middle line */
+.pre-turn{position:absolute;left:calc(100% + 12px);top:4px;width:var(--tap);height:var(--tap);display:grid;place-items:center;padding:0;border:1px solid #93A8B4;border-radius:50%;background:#FFFFFF;cursor:pointer}
+.pre-turn:hover{border-color:#1B1714}
+.pre-turn svg{width:20px;height:20px;fill:none;stroke:#1B1714;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pre-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pre-groups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.pre-groups .pre-w{height:var(--tap)}
+.pre-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pre-seg button:focus-visible,.pre-turn:focus-visible{outline:2px solid #2F6F8F;outline-offset:2px}
 .pre-w{display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;min-width:0;height:48px;padding:0 6px;border:1px solid #93A8B4;border-radius:999px;background:#FFFFFF;color:#1B1714;font:inherit;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:border-color .22s var(--ease-out),box-shadow .22s var(--ease-out),transform .22s var(--ease-out)}
-.pre-w svg,.pre-x svg{flex:none;width:18px;height:18px;fill:none;stroke:#3C4750;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pre-w svg{flex:none;width:18px;height:18px;fill:none;stroke:#3C4750;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pre-w:hover{border-color:#1B1714;transform:translateY(-1px)}
 .pre-w:active{transform:scale(.98)}
 .pre-w[aria-pressed=true],.pre-w[aria-selected=true]{border-color:var(--seat);box-shadow:inset 0 0 0 1.5px var(--seat);font-weight:600}
 .pre-w[aria-pressed=true] svg{stroke:var(--seat)}
-.pre-w:focus-visible,.pre-x:focus-visible{outline:2px solid #2F6F8F;outline-offset:2px}
+.pre-w:focus-visible{outline:2px solid #2F6F8F;outline-offset:2px}
 #quickpg .qpg-go{transition:background-color .22s var(--ease-out),box-shadow .22s var(--ease-out)}
 #quickpg .qpg-col:not(.qpg-lit) .qpg-go{background:#C3CDD3}
 #quickpg .qpg-col.qpg-lit .qpg-go{box-shadow:0 0 0 6px rgba(126,184,212,.45)}
 .pre-fly{position:fixed;left:0;top:0;z-index:60;white-space:nowrap;pointer-events:none;font:450 20px/30px 'Onest',var(--sans),sans-serif;color:#1B1714}
-#pre-lib{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(27,23,20,.30);font-family:'Onest',var(--sans),sans-serif;color:#1B1714;animation:relBdIn var(--m-panel) var(--m-ease-open) both}
-.pre-card{position:relative;box-sizing:border-box;width:840px;height:840px;max-width:calc(100vw - 24px);max-height:calc(100vh - 24px);overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding:20px 32px 24px;border-radius:24px;background:linear-gradient(180deg,#EEF1F2,#DDE6EA);box-shadow:inset 0 0 0 1.5px #B0C8D6,0 0 0 4px #EAF0F4,0 18px 48px rgba(27,23,20,.18);animation:relCardIn var(--t-surface) var(--m-ease-open) both}
-.pre-card h2{flex:none;margin:0;text-align:center;font-size:22px;line-height:44px;font-weight:550}
-.pre-x{position:absolute;top:20px;right:28px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:1px solid #C3D0D8;border-radius:50%;background:#FFFFFF;color:#1B1714;cursor:pointer}
-.pre-body.pre-all{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:12px;row-gap:24px}
-.pre-cell{display:flex;flex-direction:column;gap:12px;min-width:0}
-.pre-cell h3{margin:0;text-align:center;font-size:15px;line-height:20px;font-weight:650}
-.pre-list{display:grid;gap:12px}
-.pre-all .pre-w{height:44px;font-size:14px}
-.pre-one{display:flex;flex-direction:column;gap:24px}
-.pre-one .pre-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pre-one .pre-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pre-w.pre-done{border-color:#CBD7DE;background:#F1F5F7;color:#57504A}
+.pre-w.pre-done svg{stroke:#2A7A5C}
 @media (max-width:720px){
 /* two across on a phone, the Library on its own full row, so no name is cut */
 #quickpg.iq{padding:16px 8px}
@@ -12858,18 +12862,24 @@ body.tab-quick .mid .col{display:none}
 #quickpg .qpg-pat{flex-direction:row;justify-content:center;gap:8px}
 #quickpg .qpg-lab span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #quickpg .qpg-stops{flex:1}
-#quickpg .pre-ten{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#quickpg .pre-ten .pre-w,#quickpg .pre-ten .pre-w:nth-child(n+10){grid-column:auto;height:44px;font-size:13px;gap:6px;padding:0 2px}
-/* words only here: a symbol beside the longest name runs over the edge at 390 */
-#quickpg .pre-ten .pre-w svg{display:none}
-#quickpg .pre-ten .pre-open.pre-open:nth-child(n){grid-column:1/-1}
-.pre-card{height:auto;padding:16px 16px 20px}
-.pre-one .pre-w{font-size:13.5px;padding:0 2px}
-/* the second pin line would run a pixel from the buttons */
+/* the switch takes the title's place: the bar above already says Quick release */
+#quickpg .qpg-t{display:none}
+/* the second pin line would cross the buttons */
 #quickpg .qpg-col::before{display:none}
-.pre-x{top:16px;right:16px}
+#quickpg .pre-head{grid-area:1/1;justify-self:start}
+#quickpg .qpg-field,#quickpg .qpg-go{grid-area:2/1}
+#quickpg #pre-view{grid-area:3/1;height:308px}
+#quickpg .qpg-pat{grid-area:4/1}
+.pre-seg button{min-width:0;padding:0 14px;font-size:13.5px}
+.pre-turn{position:static;margin-left:8px;top:0}
+#quickpg .pre-board,#quickpg .pre-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#quickpg .pre-groups{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#quickpg #pre-view .pre-w{height:44px;font-size:13px;gap:6px;padding:0 2px}
+/* words only here: a symbol beside the longest name runs over the edge at 390 */
+#quickpg #pre-view .pre-w svg:not(.pre-tick){display:none}
+#quickpg #pre-view .pre-w svg{width:14px;height:14px}
 }
-@media (prefers-reduced-motion:reduce){#pre-lib,.pre-card{animation:none}.pre-w{transition:none}}
+@media (prefers-reduced-motion:reduce){.pre-w{transition:none}}
 @media (prefers-reduced-motion:reduce){#quickpg .qpg-col *{transition:none}}
 /* THE CARD FITS THE WINDOW, 20 December. It is the comp's 798 by 764 at 1440 by 900, its top at y 130, and it
    is zoomed as the comp is (qrPopFit, ui/quickrelease.js: the smaller of the width over 1440 and the height

@@ -1,15 +1,13 @@
 /* ============================================================
    THE PRESETS, 31 December (DECISIONS.md, "The quick release gets ten presets,
-   with a library behind them"). Ten buttons on the Quick page and a library
-   behind one small control. A button carries a short name; pressing it sends
-   the belief behind the name into the page's own box, where the person can add
-   their part, and Start is the press the page already has (qpgGenerate).
-   Nothing here plans, spends or keeps anything of its own.
-
-   One button everywhere: wide, short, the name inside on one line, with the
-   page's white edge and the Story buttons' lift. PRESET_SYM puts the line
-   symbol at its left.
-   NOT WIRED YET: the habit preset's five word release; it opens the usual one.
+   with a library behind them"). Twelve buttons on the Quick page, an arrow that
+   turns the board to the next twelve, and a switch at the top of the card from
+   Top picks to the Library, which opens in the same place. A button carries a
+   short name; pressing it sends the belief behind the name into the page's own
+   box, where the person can add their part, and Start is the press the page
+   already has (qpgGenerate). Nothing here plans, spends or keeps anything.
+   NOT WIRED YET: the habit preset's five word release, and marking a preset
+   done off the receipts (presetDone is what that will call).
    ============================================================ */
 /* the art director's sixteen line symbols, one grammar: 24 box, one open line. [path, the seat the belief
    sits in]. The seats are the team's pick; each line's own address decides it once the library is wired */
@@ -23,7 +21,7 @@ var PRESET_IC={
  trust:['M8 11.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9zM11.2 12.8L20 4M17 7l2.6 2.6M14.4 9.6l2.4 2.4','heart'],
  think:['M2.5 12s3.5-6.5 9.5-6.5s9.5 6.5 9.5 6.5s-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z','solar'],
  deserve:['M4.5 11v8.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V11M3 7.5h18V11H3zM12 7.5v13M12 7.5c-1.6-4.2-6.2-4-5.6-1.6c.4 1.4 3 1.6 5.6 1.6zM12 7.5c1.6-4.2 6.2-4 5.6-1.6c-.4 1.4-3 1.6-5.6 1.6z','solar'],
- habit:['M19.6 13.6a7.8 7.8 0 1 1-2.3-7.1L20 9M20 4v5h-5','sacral'],
+ habit:['M10.2 13.8a4 4 0 0 0 5.7 0l3.3-3.3a4 4 0 0 0-5.7-5.7l-1.4 1.4M13.8 10.2a4 4 0 0 0-5.7 0l-3.3 3.3a4 4 0 0 0 5.7 5.7l1.4-1.4','sacral'],
  fear:['M20 14.6A8.5 8.5 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6zM17.8 3.6a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 1 0 0-2.8z','root'],
  worth:['M7 4h10l4 5.5l-9 11l-9-11zM3 9.5h18M10 4L8.5 9.5l3.5 11l3.5-11L14 4','solar'],
  control:['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 9.6a2.4 2.4 0 1 0 0 4.8a2.4 2.4 0 1 0 0-4.8zM12 14.4V21M9.7 11.3L3.5 9.2M14.3 11.3l6.2-2.1','solar'],
@@ -32,8 +30,8 @@ var PRESET_IC={
  away:['M12 4.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7zM5 20.5a7 7 0 0 1 14 0','heart']};
 /* Snow's seat set, because this page is paper in every lighting: no seatCol here */
 var PRESET_SEAT={root:'#9B4B47',sacral:'#8E6231',solar:'#7E6C29',heart:'#2A7A5C',throat:'#2C6F88'};
-/* [symbol, name, line] */
-var PRESET_TEN=[
+/* [symbol, name, line]. The first board: the ten, then two from the lists */
+var PRESET_TOP=[
  ['good','Not good enough',"I'm not good enough"],
  ['look','How I look','I hate how I look'],
  ['worry',"Worry that won't stop",'Something bad is going to happen'],
@@ -43,49 +41,92 @@ var PRESET_TEN=[
  ['trust','Trusting people',"I can't trust anyone"],
  ['think','What people think','I need everyone to like me'],
  ['deserve','Not deserving it',"I don't deserve good things"],
- ['habit',"A habit I can't stop","I can't stop "]];
-/* the library, by what the belief is about. MOCKUP LIST: the names and some
-   lines are the team's, and the owner's own lists replace them before it ships */
+ ['habit',"A habit I can't stop","I can't stop "],
+ ['fear','Fear of failing','I will fail'],
+ ['control','All on me','I have to do it all myself']];
+/* the library: his own lists (LIBRARY.md), six groups of eight, lines word for word */
 var PRESET_LIB=[
  ['fear','Fear',[
-  ['Fear of the dark',"I'm not safe in the dark"],['Speaking in public',"I'm not safe when everyone looks at me"],
-  ["Worry that won't stop",'Something bad is going to happen'],['Being hurt again','If I open, I will be hurt again'],
-  ['When they pull away','If they pull away, I did something wrong'],['Being stuck','If I stay, I will be stuck']]],
+  ['Fear of the dark','I\'m not safe in the dark'],
+  ['Worry that won\'t stop','I can\'t stop overthinking'],
+  ['Afraid of everything','I\'m afraid of everything'],
+  ['Fear of failing','I will fail'],
+  ['Taking risks','Taking risks is unsafe'],
+  ['Can\'t relax','I\'m afraid to let go and relax'],
+  ['Always on guard','I need to guard myself constantly'],
+  ['Unsafe at rest','I am unsafe when I rest']]],
  ['worth','Worth',[
-  ['Not good enough',"I'm not good enough"],['How I look','I hate how I look'],
-  ['Not deserving it',"I don't deserve good things"],['Earning it','I have to earn it'],
-  ['Too small to be seen','I am too small to be seen'],['Not perfect','It has to be perfect or it does not count']]],
+  ['Not good enough','I\'m not good enough'],
+  ['Not enough','I\'m not enough'],
+  ['How I look','I judge myself solely based on appearance'],
+  ['Not deserving it','I don\'t deserve success or happiness'],
+  ['Must be perfect','I must be perfect to be loved'],
+  ['Needing approval','I\'m unworthy without approval'],
+  ['Just average','I\'m just average, not special'],
+  ['Doubting myself','I doubt my abilities']]],
  ['control','Control',[
-  ['Letting go','If I let go, it will all fall apart'],['Slowing down','If I slow down, I will lose'],
-  ['All on me','If I am not running this, no one is'],['Losing control','If I lost control I would hate it'],
-  ['Asking for it','If I say what I want, it will not happen'],["A habit I can't stop","I can't stop "]]],
+  ['Letting go','I can\'t let go of control'],
+  ['All on me','I have to do it all myself'],
+  ['Losing control','I must be in control to be secure'],
+  ['Being right','I need to be right all the time'],
+  ['Can\'t make mistakes','I can\'t make mistakes'],
+  ['Asking for help','I can\'t ask for help'],
+  ['Slowing down','Relaxation isn\'t productive'],
+  ['A habit I can\'t stop','I can\'t stop ']]],
  ['love','Love',[
-  ['A broken heart',"I can't get over them"],['Trusting people',"I can't trust anyone"],
-  ['What people think','I need everyone to like me'],['People leaving','If I get serious, people will leave'],
-  ['Saying what I mean','If I say what I actually mean, I will be rejected'],['Looking too close','If I look too closely, it will spoil']]],
+  ['A broken heart','I avoid revisiting my past hurts'],
+  ['Trusting people','I feel uncertain in relying on others'],
+  ['What people think','Others\' opinions determine my value'],
+  ['Being rejected','Openness leads to rejection'],
+  ['Saying what I mean','I\'m afraid to express my truth'],
+  ['Getting close','I\'m afraid of letting others get too close'],
+  ['Putting myself first','It\'s selfish to put myself first'],
+  ['Needing to be needed','I need to be needed']]],
  ['work','Work',[
-  ['Being needed','If I stop helping, nobody will need me'],['Knowing enough','I need to know more before I start'],
-  ['Being found out',"They will find out I don't know enough"],['Falling behind','I am falling behind'],
-  ['Never finished',"I can't rest until it is done"],['Money','There is never enough money']]],
+  ['Being found out','I\'m a fraud'],
+  ['Work is my worth','My work defines my value'],
+  ['Working all the time','I need to work all the time to be successful'],
+  ['Doing it myself','If I want something done right, I must do it myself'],
+  ['Failure','Failure is not an option'],
+  ['Having the answers','I must always have the answers'],
+  ['No time','I don\'t have enough time'],
+  ['Money','Material gain equals success']]],
  ['away','Alone',[
-  ['Feeling alone','Nobody is there for me'],['Not being heard','Nobody listens to me'],
-  ['Standing out','If I stand out, I will be left out'],['Left out','I feel left out'],
-  ['On my own','I have to do it on my own'],['Not belonging',"I don't belong here"]]]];
-/* false is words only, true the symbol at the left inside the button */
-var PRESET_SYM=true, PRESET_ON='', PRESET_GROUP=0, PRESET_BACK=null;
-var PRESET_LIB_IC='M4.5 4.5h6v6h-6zM13.5 4.5h6v6h-6zM4.5 13.5h6v6h-6zM13.5 13.5h6v6h-6z';
-function presetSvg(d){
- return PRESET_SYM?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>':'';}
-function presetSeat(k){return ' style="--seat:'+PRESET_SEAT[PRESET_IC[k][1]]+'"';}
+  ['Feeling alone','I\'m alone'],
+  ['On my own','I\'m always on my own'],
+  ['Not belonging','I don\'t belong'],
+  ['Not being heard','My words don\'t hold value'],
+  ['Not understood','No one understands me'],
+  ['Better alone','I\'m better alone'],
+  ['Standing out','It\'s better to stay unnoticed'],
+  ['Fitting in','I have to blend in to be accepted']]]];
+var PRESET_ON='', PRESET_VIEW='top', PRESET_SET=0, PRESET_GROUP=0, PRESET_DONE={}, PRESET_SETS=null;
+var PRESET_TICK='M5 12.5l4.5 4.5L19 7.5';
+var PRESET_TURN_IC='M19.6 13.6a7.8 7.8 0 1 1-2.3-7.1L20 9M20 4v5h-5';
+/* the boards: the first is the top picks, then every other name in the library, a turn through the
+   groups at a time, twelve to a board. A name outside the ten wears its group's symbol */
+function presetSets(){
+ if(PRESET_SETS)return PRESET_SETS;
+ var seen={}, rest=[];
+ PRESET_TOP.forEach(function(p){seen[p[1]]=1;});
+ for(var i=0;i<8;i++)PRESET_LIB.forEach(function(g){
+  var p=g[2][i]; if(!seen[p[0]])rest.push([g[0],p[0],p[1]]);});
+ PRESET_SETS=[PRESET_TOP];
+ for(var k=0;k<rest.length;k+=12)PRESET_SETS.push(rest.slice(k,k+12));
+ return PRESET_SETS;}
+function presetSvg(d,cls){
+ return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';}
 function presetStill(){
  return matchMedia('(prefers-reduced-motion:reduce)').matches||document.body.classList.contains('rm');}
 /* Start is lit while the box holds words, and the pressed button stays marked
    while the box still opens with its line */
+/* Start is lit while the box holds words, and the pressed button stays marked while the box still opens
+   with its line */
 function presetSync(){
  var h=document.getElementById('quickpg'), box=document.getElementById('qpg-text'); if(!h||!box)return;
  h.querySelector('.qpg-col').classList.toggle('qpg-lit',!!box.value.trim());
  if(PRESET_ON&&box.value.indexOf(PRESET_ON)!==0)PRESET_ON='';
- [].forEach.call(document.querySelectorAll('[data-line]'),function(b){
+ [].forEach.call(h.querySelectorAll('[data-line]'),function(b){
   b.setAttribute('aria-pressed',String(b.getAttribute('data-line')===PRESET_ON));});}
 function presetLand(line){
  var box=document.getElementById('qpg-text'); if(!box)return;
@@ -106,66 +147,56 @@ function presetFill(line,from){
    {opacity:1,offset:.2},
    {transform:'translate('+b.left+'px,'+(b.top+(b.height-s.offsetHeight)/2)+'px)',opacity:1}],
   {duration:460,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).onfinish=function(){s.remove();box.placeholder=hint;presetLand(line);};}
-function presetTip(name,line){
- return ' data-tip-k="'+esc(name)+'" data-tip="'+esc(line)+'" data-line="'+esc(line)+'" aria-pressed="false"';}
-/* three across: nine presets in three rows, then the habit and the Library share the last row */
-function presetTenHtml(){
- return PRESET_TEN.map(function(p){
-  return '<button type="button" class="pre-w pre-p"'+presetSeat(p[0])+presetTip(p[1],p[2])+'>'
-   +presetSvg(PRESET_IC[p[0]][0])+'<span>'+esc(p[1])+'</span></button>';}).join('')
-  +'<button type="button" class="pre-w pre-open" id="pre-open" aria-haspopup="dialog">'+presetSvg(PRESET_LIB_IC)+'<span>Library</span></button>';}
-function presetItems(g){
- return g[2].map(function(p){
-  return '<button type="button" class="pre-w pre-it"'+presetSeat(g[0])+presetTip(p[0],p[1])+'><span>'+esc(p[0])+'</span></button>';}).join('');}
-/* a computer shows all six groups at once; a phone shows one, picked from a row of group buttons */
-function presetLibBody(){
- var el=document.getElementById('pre-body'); if(!el)return;
- var one=matchMedia('(max-width:720px)').matches;
- el.className='pre-body '+(one?'pre-one':'pre-all');
- el.innerHTML=one
-  ?'<div class="pre-tabs" role="tablist">'+PRESET_LIB.map(function(g,i){
-     return '<button type="button" role="tab" class="pre-w pre-tab"'+presetSeat(g[0])+' data-g="'+i+'" aria-selected="'+(i===PRESET_GROUP)+'"><span>'+esc(g[1])+'</span></button>';}).join('')
-    +'</div><div class="pre-list" role="tabpanel">'+presetItems(PRESET_LIB[PRESET_GROUP])+'</div>'
-  :PRESET_LIB.map(function(g){
-    return '<section class="pre-cell" aria-label="'+esc(g[1])+'"><h3>'+esc(g[1])+'</h3><div class="pre-list">'+presetItems(g)+'</div></section>';}).join('');
+/* one button. A released one keeps its place for the day, with a tick for its symbol and a quieter edge */
+function presetButton(k,name,line,sym){
+ var done=!!PRESET_DONE[name];
+ return '<button type="button" class="pre-w'+(done?' pre-done':'')+'" style="--seat:'+PRESET_SEAT[PRESET_IC[k][1]]+'"'
+  +' data-tip-k="'+esc(name)+'" data-tip="'+esc(line)+'" data-line="'+esc(line)+'" aria-pressed="false"'
+  +(done?' aria-label="'+esc(name+', released today')+'"':'')+'>'
+  +(done?presetSvg(PRESET_TICK,'pre-tick'):sym?presetSvg(PRESET_IC[k][0]):'')+'<span>'+esc(name)+'</span></button>';}
+function presetBody(){
+ var el=document.getElementById('pre-view'); if(!el)return;
+ var lib=PRESET_VIEW==='lib';
+ if(lib){
+  var g=PRESET_LIB[PRESET_GROUP];
+  el.innerHTML='<div class="pre-groups" role="tablist">'+PRESET_LIB.map(function(x,i){
+    return '<button type="button" role="tab" class="pre-w pre-tab" style="--seat:'+PRESET_SEAT[PRESET_IC[x[0]][1]]+'" data-g="'+i+'" aria-selected="'+(i===PRESET_GROUP)+'"><span>'+esc(x[1])+'</span></button>';}).join('')
+   +'</div><div class="pre-list" role="tabpanel">'+g[2].map(function(p){return presetButton(g[0],p[0],p[1],false);}).join('')+'</div>';
+ } else el.innerHTML='<div class="pre-board">'+presetSets()[PRESET_SET].map(function(p){return presetButton(p[0],p[1],p[2],true);}).join('')+'</div>';
+ var h=el.parentNode;
+ [].forEach.call(h.querySelectorAll('[data-view]'),function(b){
+  b.setAttribute('aria-pressed',String(b.getAttribute('data-view')===PRESET_VIEW));});
+ h.querySelector('.pre-turn').style.visibility=lib?'hidden':'';
  presetSync();}
-function presetLibClose(){
- var d=document.getElementById('pre-lib'); if(!d)return;
- d.remove(); document.removeEventListener('keydown',presetKey,true);
- if(PRESET_BACK)PRESET_BACK.focus();}
-function presetKey(ev){
- if(ev.key==='Escape'){ev.preventDefault();presetLibClose();return;}
- if(ev.key!=='Tab')return;
- var f=document.querySelectorAll('#pre-lib button'), i=[].indexOf.call(f,document.activeElement);
- if(ev.shiftKey?i<=0:i===f.length-1){ev.preventDefault();f[ev.shiftKey?f.length-1:0].focus();}}
-function presetLibOpen(){
- presetLibClose();
- PRESET_BACK=document.activeElement;
- var d=document.createElement('div'); d.id='pre-lib';
- d.innerHTML='<div class="pre-card" role="dialog" aria-modal="true" aria-labelledby="pre-h">'
-  +'<h2 id="pre-h">Library</h2>'
-  +'<button type="button" class="pre-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-  +'<div id="pre-body"></div></div>';
- document.body.appendChild(d);
- d.onclick=function(ev){
-  if(ev.target===d||ev.target.closest('.pre-x')){presetLibClose();return;}
-  var t=ev.target.closest('.pre-tab');
-  if(t){PRESET_GROUP=+t.getAttribute('data-g'); presetLibBody(); d.querySelector('[aria-selected="true"]').focus(); return;}
-  var b=ev.target.closest('.pre-it');
-  if(b){var line=b.getAttribute('data-line'); PRESET_BACK=null; presetLibClose();
-   presetFill(line,document.getElementById('pre-open'));}};
- document.addEventListener('keydown',presetKey,true);
- presetLibBody();
- d.querySelector('.pre-x').focus();}
+/* the next twelve: the old board slides off, the new one slides on; at once where motion is off */
+function presetTurn(){
+ var el=document.getElementById('pre-view'), arrow=document.querySelector('#quickpg .pre-turn svg'); if(!el)return;
+ function swap(){PRESET_SET=(PRESET_SET+1)%presetSets().length; presetBody();}
+ if(presetStill()){swap();return;}
+ arrow.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
+ el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-24px)'}],{duration:140,easing:'ease-in',fill:'forwards'}).onfinish=function(){
+  this.cancel(); swap();
+  el.animate([{opacity:0,transform:'translateX(24px)'},{opacity:1,transform:'none'}],{duration:240,easing:'cubic-bezier(.22,1,.36,1)'});};}
+/* a release on a preset marks it for the day. Nothing calls this yet */
+function presetDone(name){PRESET_DONE[name]=1; presetBody();}
 /* qpgRender calls this each time it draws the Quick page */
 function presetsMount(h){
  var col=h.querySelector('.qpg-col'); if(!col)return;
- if(!col.querySelector('.pre-ten')){
-  var w=document.createElement('div'); w.className='pre-ten';
-  w.innerHTML=presetTenHtml();
-  col.appendChild(w);
-  w.onclick=function(ev){
-   var b=ev.target.closest('.pre-p'); if(b)presetFill(b.getAttribute('data-line'),b);
-   else if(ev.target.closest('.pre-open'))presetLibOpen();};
-  h.querySelector('#qpg-text').addEventListener('input',presetSync);}
- presetSync();}
+ if(!col.querySelector('#pre-view')){
+  var top=document.createElement('div'); top.className='pre-head';
+  top.innerHTML='<div class="pre-seg" role="group" aria-label="Show">'
+   +'<button type="button" data-view="top">Top picks</button><button type="button" data-view="lib">Library</button></div>'
+   +'<button type="button" class="pre-turn" aria-label="Next twelve" title="Next twelve">'+presetSvg(PRESET_TURN_IC)+'</button>';
+  var v=document.createElement('div'); v.id='pre-view';
+  col.appendChild(top); col.appendChild(v);
+  top.onclick=function(ev){
+   var b=ev.target.closest('[data-view]');
+   if(b){PRESET_VIEW=b.getAttribute('data-view'); presetBody();}
+   else if(ev.target.closest('.pre-turn'))presetTurn();};
+  v.onclick=function(ev){
+   var t=ev.target.closest('.pre-tab');
+   if(t){PRESET_GROUP=+t.getAttribute('data-g'); presetBody(); v.querySelector('[aria-selected="true"]').focus(); return;}
+   var b=ev.target.closest('[data-line]'); if(b)presetFill(b.getAttribute('data-line'),b);};
+  h.querySelector('#qpg-text').addEventListener('input',presetSync);
+  presetBody();}
+ else presetSync();}
