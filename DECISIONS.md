@@ -19,12 +19,12 @@ His words, typed: "this is important for the release protocol ... we don't start
 - The release starts at addicted and walks back to desire. Every word is let go down all six channels, and every word has its own truth paired with it. Inside each word the lines still start gently and deepen, the five bands of `C3_BAND`.
 - His words, typed: "The desire is the impulse." Then: "Desire is not the word; it's the impulse itself. And the cascade is the strength of how you relate to those, it's probably like trauma induced." So there are five words and one impulse. Addicted, dependent, crave, need and want are how tight the grip on the impulse is, strongest first. Desire is not said as a sixth word to let go of: it is the pull underneath, and it is not wrong. What made the grip tight is likely an old hurt, which he says as probably, so the app asks and never states it.
 - Order: the five words, then the hurt that tightened the grip (the fetter), and the impulse is left as it is, met and not removed (team's pick).
+- His words, typed: "when someone tries to release an addiction from the quick release or from the release, it uses that chain as the escalation." And: "if a person releases 100 patterns ... it should use those words as the ladder, but fill in between with the other kind of like escalation words." The five words are the rungs. The lines between two rungs climb through other words, and a short release keeps all five rungs and fills in less.
 - It is the same for anything a person says they cannot stop: a drink, a bet, a screen, food, work, a person, approval.
 - The thing is named in the person's own word and nothing is assumed. SeaQ never calls a person addicted. A word is used only if they said it or said yes to it.
 - Under the climb is what it gets them away from. SeaQ asks that as a what and never a why: "What does it get you away from?" Their answer leads to the fetter, and the fetter is released last.
 - A release lets go of the belief. It never tells a person to stop a drink or a drug, never says they are cured, and never counts days clean.
-- What stands today: the catalog has one line for it, "I'm addicted to {t}.", and `C3_LADDER` climbs through feelings, not through these words.
-- Not built.
+- For the alpha, his call: "We're doing alpha shit now."
 
 ## After the quiz, Summary first, then Story (31 December)
 
