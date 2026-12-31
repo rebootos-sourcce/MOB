@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8141 1857d363 2026-12-31 22:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v8144 51e2a827 2026-12-31 22:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -18107,7 +18107,7 @@ var ANAT=[
     sided. The unit is the table's own aorta offset, not an atlas
     measurement. */
  {s:'Superior mesenteric plexus, round the artery\'s origin from the aorta at L1',
-  ids:[40], v:[[20,1]]},
+  ids:[40], v:[[20,0.7]]},
  /* THE NECK, moved from BMPROP on 21 November on the owner's ruling ("place
     the plexus and the nerves where they're supposed to be, and we'll figure
     out what words go there"), on the two neck knots ANATSPINE gained the same
@@ -18163,7 +18163,7 @@ var ANAT=[
     They come through under the xiphoid. CHANGED 25 December: the
     xiphisternal joint is level with T9 and the drawn breastbone ends there,
     so under it is the xiphoid's tip, T10, 17 on this count. Offset BMPROP's. */
- {s:'Anterior cutaneous branches of the thoraco-abdominal nerves, under the tip of the xiphoid at T10', ids:[46], v:[[17,-2],[17,2]]},
+ {s:'Anterior cutaneous branches of the thoraco-abdominal nerves, under the tip of the xiphoid at T10', ids:[46], v:[[17,-1.8],[17,1.8]]},
  /* THE REST OF BMPROP THAT A PAGE REACHES, 29 November, the same ruling and the same
     method as the eight above: a level read off a structure or a landmark a
     page of Rohen 7e labels, and the offset from the midline carried over
@@ -18201,14 +18201,21 @@ var ANAT=[
     below the body of the first lumbar vertebra: L1 to L2, one unit either
     side, the aorta offset 40 carries. */
  {s:'Thoracic sympathetic ganglia, the chain beside the seventh thoracic vertebra', ids:[59], v:[[14,-1.9],[14,1.9]]},
- {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-1],[20.5,1]]},
+ {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-0.7],[20.5,0.7]]},
  /* 34, the greater splanchnic nerve. p.280 (item 12) draws it on the
     thoracic vertebrae below the right primary bronchus (5) down to the
     diaphragm (20); p.327 (items 4, 5 and 7) takes it through the lumbar part
     of the diaphragm into the celiac ganglion. From the bronchi at the
     tracheal bifurcation, T4 to T5, the Heart knot 11.5, to the celiac at
     19.5, both knots this ruler already has, so 15.5 is the middle. */
- {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-2],[15.5,2]]},
+ /* THE SOLAR GRID, 31 December, his words: "make sure that they're exact", then "a lot of these don't look like they're
+    lined up perfectly. Maybe I'd use a smaller grid". Heights are the vertebra each row cites and are unmoved, so no
+    pitch is. The step out from the midline is 0.7, about 1.4 cm (the point of the shoulder is 10.75 out, about 21 cm).
+    By standard anatomy, no page read gives a distance: the aorta and what hangs off it, one step left (35, 40, 44), its
+    ganglia one step each side (39); the crus two (37) and the vagal branches to the liver two right (47); the adrenals
+    three (43, 45); liver, spleen, pancreas and kidneys four (48, 41, 42, 38). 34 and 46 share a line just inside the
+    chain, which stands 1.9 out. The organs are not even left and right, so the points are not. */
+ {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-1.8],[15.5,1.8]]},
  /* 37, the lesser splanchnic nerve, which BMPROP's own research and
     NOSTRUCT's near candidate both read "Splanchnic Plexus" as. nodes.js
     has carried the name since 6 December, once canon.json moved first.
@@ -18216,22 +18223,22 @@ var ANAT=[
     diaphragm, and p.334's schematic (item 32) brings it into the celiac and
     aorticorenal ganglia (9 and 37) just below the twelfth rib. A short
     course whose middle is the crus, T12, 19. */
- {s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-2.6],[19,2.6]]},
+ {s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-1.4],[19,1.4]]},
  /* 41, the splenic plexus. p.279 labels the splenic artery and splenic
     plexus (20) leaving the celiac trunk and celiac plexus (21) for the
     spleen (18), so it stands at the celiac level, 19.5, on the left. */
  /* MOVED 27 December in from 13 cm: the spleen stands about 4.5 to 6 cm left of
     the midline (anatomyatlases.org, Spleen). */
- {s:'Splenic plexus, along the splenic artery to the spleen', ids:[41], v:[[19.5,2.9]]},
+ {s:'Splenic plexus, along the splenic artery to the spleen', ids:[41], v:[[19.5,2.8]]},
  /* 42, the pancreatic plexus. No page read labels the plexus itself, so the
     landmark is the organ, as 74's is the muscle: p.325's horizontal section
     is printed as "at the level of 12th thoracic vertebra" and carries the
     pancreas (25) beside the superior mesenteric artery (23). T12 is 19. */
- {s:'Pancreatic plexus, over the body of the pancreas at T12', ids:[42], v:[[19,2.4]]},
+ {s:'Pancreatic plexus, over the body of the pancreas at T12', ids:[42], v:[[19,2.8]]},
  /* 48, the hepatic plexus. p.279 labels the proper hepatic artery and
     hepatic plexus (10) off the same celiac trunk (21), so the celiac level,
     on the right, the liver's side. */
- {s:'Hepatic plexus, along the hepatic artery from the celiac trunk', ids:[48], v:[[19.5,-3.4]]},
+ {s:'Hepatic plexus, along the hepatic artery from the celiac trunk', ids:[48], v:[[19.5,-2.8]]},
  /* 47, the hepatic branches of the anterior vagal trunk. p.327 (item 2)
     labels the anterior and posterior vagal trunks where the oesophagus
     passes the diaphragm, and p.278's schematic marks that narrowing "at the
@@ -18240,14 +18247,14 @@ var ANAT=[
     liver, on the right. */
  /* MOVED 27 December from 9 cm out at T10: they run from the food pipe opening
     across the lesser omentum to the liver hilum; this is the middle of that run. */
- {s:'Hepatic branches of the anterior vagal trunk, across the lesser omentum', ids:[47], v:[[18.5,-1.2]]},
+ {s:'Hepatic branches of the anterior vagal trunk, across the lesser omentum', ids:[47], v:[[18.5,-1.4]]},
  /* 35, the aortic plexus on the front of the abdominal aorta, between the
     superior and inferior mesenteric arteries: p.335 labels both ganglia on
     the aorta (10 and 25) and p.328 both arteries (2 and 25). The superior
     is at L1 (p.328 and 40 above); the inferior has no vertebra on any page
     read and is taken at L3, standard. L2, 21, is the middle, on the
     aorta's left like 40. A team pick, open to correction. */
- {s:'Abdominal aortic plexus, on the abdominal aorta between the two mesenteric arteries, L2', ids:[35], v:[[21,1]]},
+ {s:'Abdominal aortic plexus, on the abdominal aorta between the two mesenteric arteries, L2', ids:[35], v:[[21,0.7]]},
  /* 52, the thoracic aortic plexus. The plexus is unlabelled on every page
     read; the descending aorta is p.278's item 25, from the aortic arch (19)
     to the diaphragm, where p.334's schematic carries it into the abdomen.
@@ -18376,12 +18383,12 @@ var ANAT=[
     suprarenal plexus and the adrenal medulla sit on the kidney's upper pole,
     at T12, standard and not printed. Out from the midline 3.4, the distance
     the approved nerve art draws its renal plexuses at. */
- {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-3.4],[20.5,3.4]]},
+ {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-2.8],[20.5,2.8]]},
  /* MOVED 27 December in from 6 cm: the gland sits above and to the inner side of the kidney. */
- {s:'The adrenal and its suprarenal plexus, above the kidney toward the spine, at T12', ids:[43,45], v:[[19,-2.8],[19,2.8]]},
+ {s:'The adrenal and its suprarenal plexus, above the kidney toward the spine, at T12', ids:[43,45], v:[[19,-2.1],[19,2.1]]},
  /* CHANGED 25 December: off the charts' mark, which stood under the drawn
     navel. The navel on this figure is at 42.3, 22.31 on this count. */
- {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], v:[[22.31,0]]},
+ {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], v:[[22.31,0.7]]},
  /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
     November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
     index lists none (plexus, p.517 on: inferior hypogastric 347, 359 and 472,
@@ -22474,7 +22481,10 @@ var PMBANDS=[
  {k:'eye',   c:PAL['3rd Eye'],nm:'Third Eye', b:'3rd Eye',yp:10.57,r:8},
  {k:'throat',c:PAL.Throat,    nm:'Throat',    b:'Throat', yp:20.91,r:9},
  {k:'heart', c:PAL.Heart,     nm:'Heart',     b:'Heart',  yp:30.51,r:13},
- {k:'solar', c:PAL.Solar,     nm:'Solar',     b:'Solar',  yp:40.21,r:11},
+ /* MOVED 31 December, his words: "make sure that the solar plex points are in the correct location". The ring stood at
+    40.21, L2, under its own words (FLOWSEAT: celiac plexus, T12 to L1). It stands on the celiac plexus now, 19.5 on
+    ANATSPINE. hy is the height its pitch is read from, unmoved, because the pitch of a place never moves (15 December). */
+ {k:'solar', c:PAL.Solar,     nm:'Solar',     b:'Solar',  yp:37.8, hy:40.21,r:11},
  {k:'sacral',c:PAL.Sacral,    nm:'Sacral',    b:'Sacral', yp:47.02,r:10},
  {k:'root',  c:PAL.Root,      nm:'Root',      b:'Root',   yp:53.55,r:12}];
 /* THE CROWN AND THE THROAT, CORRECTED 11 DECEMBER (TASKS.md BI3a, BI3b).
@@ -22675,7 +22685,7 @@ var FIELDHZ={109:1074,110:1185,111:285,112:174};
 /* the whole register's span, the one place a player bounds a carrier */
 var REGISTER_LO=174, REGISTER_HI=1185;
 function regAnchors(){
- return PMBANDS.map(function(b){return {y:b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
+ return PMBANDS.map(function(b){return {y:b.hy||b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
 /* an address's measured height on the figure and its provenance, or a null y */
 function regHeight(n){
  var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
@@ -100535,7 +100545,7 @@ var BMNERVE=[[
  [17,"Third eye point",50,10.57,1.7],
  [18,"Throat point",50,20.91,1.7],
  [19,"Heart point",50,30.51,1.7],
- [20,"Solar point",50,40.21,1.7],
+ [20,"Solar point",50,37.8,1.7],
  [21,"Sacral point",50,47.02,1.7],
  [22,"Root point",50,53.55,1.7],
  [23,"","M50.9,53.55 L50.9,47.02"],
@@ -102260,17 +102270,17 @@ function bmMarkR(p){return bmPt()*(3.2+0.55*Math.min(p.ids.length,6));}
    sitting almost exactly on top of each other on the same figure part, by the least that shows both, never more than
    BMNUDGE screen pixels. A place above the collar takes a smaller ring, because thirty six of them share the head.
    Worked out once for the fitted body, in figure units. */
-var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8;
+var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8, BMTIGHT=.75;
 /* a phone's point size and the ring of a place in the head */
 var BMPHONE={pt:.66,head:2.8};
-function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*bmPt();}
+function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:BMLAY.on&&p.rr?p.rr:bmMarkR(p)+1.2*bmPt();}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
 function bmNodeLayout(){
  var z=BM.pan[0].z0, on=!!BM.body, key=on?z.toFixed(3)+(BM.phone?'p':''):'off';
  if(key===BMLAY.key)return; BMLAY.key=key; BMLAY.on=on; BMLAY.moved=0; BMLAY.far=0;
  var P=BMG.places;
- P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;});
+ P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;p.rr=0;});
  if(!on)return;
  BMLAY.head=BM.phone?BMPHONE.head:3.6*bmPt()*Math.min(1.05,z/8.9);
  var N=P.map(function(p){return {p:p,x:p.x*z,y:p.y*z,hx:p.x*z,hy:p.y*z,r:bmNodeR(p),f:bmSolidOn(p,0),b:bmSolidOn(p,1)};});
@@ -102280,6 +102290,17 @@ function bmNodeLayout(){
   if(!n.tw)N.forEach(function(m,j){if(j>i&&!n.tw&&m.p.ids===n.p.ids&&Math.abs(m.p.x+n.p.x-100)<.05&&Math.abs(m.p.y-n.p.y)<.05){n.tw=m;m.tw=n;}});});
  var shift=function(n,dx,dy){var x=n.mid?0:n.x+dx-n.hx, y=n.y+dy-n.hy, d=Math.hypot(x,y), k=d>BMNUDGE?BMNUDGE/d:1;
   n.x=n.hx+x*k; n.y=n.hy+y*k; if(n.tw){n.tw.x=100*z-n.x; n.tw.y=n.y;}};
+ /* EXACT BEFORE BIG, 31 December, his words: "make sure that they're exact". Two circles that would touch below the
+    collar first draw smaller, down to BMTIGHT of their size, so both stand on their true points; only what still
+    touches is moved */
+ N.forEach(function(a){if(a.p.sm)return; var r0=a.r, r=r0;
+  N.forEach(function(b){if(b===a||b.p.sm||(!(a.f&&b.f)&&!(a.b&&b.b)))return; var d=Math.hypot(b.hx-a.hx,b.hy-a.hy); if(d>.5)r=Math.min(r,(d-1)/2);});
+  a.p.rr=Math.max(r0*BMTIGHT,r)/r0;});
+ /* and one size to a chakra on each side of the body, so a pair matches and a cluster reads even */
+ var ev={}, ek=function(n){return BY[n.p.ids[0]].b+(n.f?'f':'b');};
+ N.forEach(function(n){if(n.p.rr)ev[ek(n)]=Math.min(ev[ek(n)]||1,n.p.rr);});
+ N.forEach(function(n){if(n.p.rr)n.p.rr=n.r*ev[ek(n)];});
+ N.forEach(function(n){if(n.p.rr)n.r=n.p.rr;});
  for(var it=0;it<240;it++){var bad=0;
   for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var a=N[i], b=N[j];
    if(!(a.f&&b.f)&&!(a.b&&b.b))continue;
@@ -190679,5 +190700,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015259787"></div>
+<div id="eof" hidden data-len="015261892"></div>
 </body></html>
