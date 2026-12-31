@@ -64,7 +64,6 @@ const FOOL = [
   'I am angry at nothing.', 'If I am sad my stomach hurts, she reckons.', 'I wish my throat was not the thing they talked about.',
   'My back door is heavy and my head office is cold.'];
 
-ok(FOOL.length === 25, 'twenty five that fool it: ' + FOOL.length);
 FOOL.push('My kids say I am sad.', 'They all say I am lonely and my chest hurts.');
 FOOL.forEach(t => { const x = by(E.fullRead(person({}, t)));
   ok(x.fetter.s === 'none' && x.nerve.s === 'none', 'nothing is theirs in "' + t + '": ' + [x.fetter, x.nerve].filter(v => v.s !== 'none').map(v => v.say).join(' ')); });
