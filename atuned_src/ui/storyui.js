@@ -5164,8 +5164,8 @@ var SRC_LOST=['That did not come through. Say it once more?','Still not coming t
    front, and on the live talk that day they were the worst lines said: the app answering in her place. OVERRIDES the
    26 December rule that a stand in always asks one thing. */
 var SRC_STAND={
- sore:['I\u2019m sorry. What happened?','I\u2019m here with you. Take your time.','That\u2019s a lot. What happened next?','I\u2019m so sorry. Go on when you\u2019re ready.'],
- plain:['Go on.','What happened next?','I\u2019m listening.','What happened then?','Take your time.','Mm. Go on.']};
+ sore:['I\u2019m sorry. What happened?','I\u2019m here with you. Take your time.','That\u2019s a lot. Then what?','I\u2019m so sorry. Go on when you\u2019re ready.'],
+ plain:['Go on.','Okay. Then what?','I\u2019m listening.','Mm. And then what?','Take your time.','Mm. Go on.']};
 /* her lines before their newest turn, so one is not heard again straight after itself */
 function srcHersBefore(u){
  var at=SRC_CHAT.indexOf(u); return (at<0?SRC_CHAT:SRC_CHAT.slice(0,at)).filter(function(r){return r.w==='src'&&r.q&&!r.mp;}).map(function(r){return r.q;});}
