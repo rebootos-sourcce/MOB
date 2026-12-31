@@ -404,6 +404,8 @@ BROWSER = {
     'cqname': ('node tests/cqname.js', 20),
 # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js).
     'cqwelcome': ('node tests/cqwelcome.js', 20),
+# the five buttons ask before they start and show their state, 31 December (tests/fivebuttons.js).
+    'fivebuttons': ('node tests/fivebuttons.js', 20),
 # Nothing on the funnel sits on anything else, 26 December (tests/funnelfit.js).
     'funnelfit': ('node tests/funnelfit.js', 20),
     # one step of space on a phone, 27 December (tests/phonespace.js).

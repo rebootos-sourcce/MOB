@@ -683,6 +683,8 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     g('B22 · what the four symbols do');
     /* a person of their own, not a worked example: an example refuses every run and shows no symbols */
     const p = await open(browser, 1920, 1080, { voice: true, who: '@blank' });
+    /* CHANGED 31 December: a button not set up asks first (tests/fivebuttons.js). This holds what a set up button says */
+    await p.evaluate(() => { window.fvSet = () => true; });
     const said = [];
     p.on('request', r => { if (/voice\/synthesize/.test(r.url()) && r.method() === 'POST') { try { said.push(String(JSON.parse(r.postData()).text || '')); } catch (e) { said.push(''); } } });
     const SYM = [['#stcd-avatar', 'avatar', 'how is my avatar', /avatar/i], ['#stqrlaunch', 'release', 'quick release', /release|start|hold/i],

@@ -10,6 +10,16 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## The five buttons ask before they start (31 December)
+
+His words, dictated: "a first time press, we want those buttons to be set up ... a standard setup for all users, like a consistent setup ... It asks me if I want to do it now".
+
+- Not set up, a press of Avatar, Quick release, Ritual, Thread or Audio says one short line, asks, and waits. Yes and Not now can be tapped or said. `ui/fivebuttons.js`, `tests/fivebuttons.js`.
+- The long welcomes are kept whole and are said when a person asks "what is this". A thing asked in words, not pressed, goes where it did before.
+- A ring is dashed until that system is set up and full after. The name question is parked by a press and asked at the next stop.
+- The 21 day main quest is not offered until the first loop is closed. This changes the 26 December offer after any finished release.
+- **The team's pick, open to him:** where the welcome has just asked "Want to set up your avatar", a press of Avatar is that yes and is not asked twice.
+
 ## After the quiz, Summary first, then Story (31 December)
 
 His words, typed: "Okay, let's have them log into the summary page ... encourage them over to the story page to begin their journey." This OVERRIDES the 22 December landing for one person only: somebody who answered the questions.

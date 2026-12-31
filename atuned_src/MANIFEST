@@ -316,6 +316,7 @@ ui/firstrun.js
 ui/firsttests.js
 ui/firstturn.js
 ui/hubfirst.js
+ui/fivebuttons.js
 ui/hubday.js
 ui/avthen.js
 ui/valuefelt.js

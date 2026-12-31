@@ -374,6 +374,8 @@ const RENDER = async a => {
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/after-' + W + '.png' });
     ok(await p.evaluate(() => { const h = document.getElementById('sthello'); return !h || getComputedStyle(h).display === 'none'; }), W + ' no stray ring above her face');
     await p.evaluate(() => { window.medBestEx = () => 0; if (CURP.secrets) CURP.secrets = []; sxDrop(); tutOpen(true); }); await p.waitForTimeout(600);
+    /* CHANGED 31 December (tests/fivebuttons.js): an unused Audio button asks first, so this walk is somebody who has listened */
+    await p.evaluate(() => fvHeard());
     await p.click('#stcd-audio'); await p.waitForTimeout(600);
     ok(!(await beside()).length && await p.evaluate(() => !!document.getElementById('staj')), W + ' pressing the button puts it away ' + await beside());
     /* SeaQ's page draws no card at all, the owner's ruling, so none comes after */
@@ -399,6 +401,8 @@ const RENDER = async a => {
     await p.waitForTimeout(900);
     /* the two gaps: ring to the thing, the thing to the frame */
     const gaps = sel => p.evaluate(q => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(), f = document.getElementById('srcface').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(); return [Math.round(r.left - (f.left + f.width / 2 + Math.min(f.width, f.height) / 2)), Math.round(s.right - r.right)]; }, sel);
+    /* CHANGED 31 December (tests/fivebuttons.js): an unused Audio button asks first, so this walk is somebody who has listened */
+    await p.evaluate(() => fvHeard());
     await p.click('#stcd-audio'); await p.waitForTimeout(600);
     const five = await gaps('#staj');
     ok(five && five[0] >= 24 && five[1] >= 24 && Math.abs(five[0] - five[1]) <= 2, W + ' the five choices have the same room on both sides ' + JSON.stringify(five));

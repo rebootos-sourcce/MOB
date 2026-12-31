@@ -158,7 +158,7 @@ function hubStaged(a){
  if(a.kind==='count'||a.kind==='changed'||a.kind==='which'||a.kind==='open')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='set')return !!CURP&&CURP.id===a.pid&&!showOnly();
  /* an ask the reply named is one question in the open talk, and the door to help ends it */
- if(a.kind==='ask'||a.kind==='welcome')return !!CURP&&CURP.id===a.pid&&!hubBusy();
+ if(a.kind==='ask'||a.kind==='welcome'||a.kind==='five')return !!CURP&&CURP.id===a.pid&&!hubBusy();
  if(a.kind==='offer')return !!CURP&&CURP.id===a.pid&&!showOnly()&&!(typeof stSafe==='function'&&stSafe());
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
  /* a card's own job says for itself whether its question still stands */
@@ -803,6 +803,8 @@ function hubTake(v){
  if(HUB.story&&CURP){
   if(hubIntent(v,{story:true})){hubSay(hubStoryEnd()); if(HUB.armed&&!HUB.armed.heard)HUB.armed.heard=String(v).trim(); hubCardPaint(); return true;}
   HUB.story.at=Date.now(); return false;}
+ /* yes, not now or "what is this" to a button's first question (ui/fivebuttons.js) */
+ if(typeof fvTake==='function'&&fvTake(v,armed)){hubCardPaint(); return true;}
  /* BOTH MICROPHONES MAY HEAR ONE YES. The Story's and the release's recognisers
     are separate, and a yes spoken once reaches both. The second hearing finds
     nothing staged, which would file "yes" as a story turn and ask the model,
@@ -952,6 +954,8 @@ var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my 
    something when nothing is waiting. */
 function hubTap(k){
  if(HUB.story||!HUB_TAP[k]||typeof hubTry!=='function')return false;
+ /* not set up, the press asks before anything starts (ui/fivebuttons.js) */
+ if(typeof fvPress==='function'&&fvPress(k))return true;
  HUB.pressing=true; HUB.hush=true;
  try{return hubTry(HUB_TAP[k]);}finally{HUB.pressing=false; hubCardPaint();}}
 /* SHE ASKED, SO SHE LISTENS, 25 December. A press asked a question and there was nowhere to answer it but
@@ -979,7 +983,7 @@ function hubTypedAsk(v){
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&!(k==='welcome'&&cqWelcomeMeans(v))&&k!=='which'&&k!=='set'&&k!=='painq'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,self:HUB.self||'',running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
+ if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&!(k==='welcome'&&cqWelcomeMeans(v))&&k!=='which'&&k!=='set'&&k!=='five'&&k!=='painq'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,self:HUB.self||'',running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;
@@ -1207,7 +1211,7 @@ function hubCss(){
   ' transition:color var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out)}',
   '.st-rkey:hover,.st-rkey[aria-expanded="true"]{border-color:#B9B4AD;color:var(--ink)}',
   '.st-rkey:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
-  '.st-qrl{gap:18px;position:relative}',
+  '.st-qrl{gap:16px;position:relative}',
   /* THE ONE GATE ON CQ'S SCREEN, 25 December: everything under #story is gone unless it is on this list or
      holds something on it, so a new row, card or line is hidden the day it is written and has to be let
      in by name. The door to help and the safety line stand the gate down and draw as they always did. */

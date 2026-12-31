@@ -474,7 +474,11 @@ function questAppears(p,done){
    could never light and the quest sat behind a button on the Avatar page.
    After a release run to its end it is offered. Any main run on the record,
    a no included, means they have been asked. */
+/* NOT IN MINUTE SIX, 31 December. It waited after any finished release, which put 21 days in front of a new
+   person before they had been round the loop once. So not until the first turn is closed (firstClosed,
+   engine/firstturn.js). A record with any main quest on it never comes here. */
 function questFirst(p){
+ if(typeof firstClosed==='function'&&!firstClosed(p))return [];
  var d=questList('main')[0], r=rcptOf(p.id,false).filter(function(c){return !c.halted;})
   .sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);})[0];
  return d&&r?[{def:d, after:{on:'release', id:r.id}}]:[];}

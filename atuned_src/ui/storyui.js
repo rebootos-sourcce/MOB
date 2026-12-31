@@ -8377,6 +8377,8 @@ function stQrLaunch(){
  /* and on the Journal too since it is one page with Imprints, 25 December:
     CQ stands there, so its four symbols do */
  if(STV.crisis)return '';
+ /* the rings are painted as the row lands, not on the next tick (ui/fivebuttons.js) */
+ if(typeof fvPaint==='function')setTimeout(fvPaint,0);
  /* THE ROW IS CQ'S THREE CAN DO SYMBOLS, 22 December. The finding: nothing on
     the page said what CQ could run, and asking "what can you do" matched no
     command. Avatar, release and ritual are the three things on the owner's own
