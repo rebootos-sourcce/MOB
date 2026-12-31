@@ -4946,7 +4946,7 @@ function srcModelStartupWait(cur,turn){
   if(!toModel&&!timedOut&&plan.reason==='long')
    srcModelTell('long','That turn is longer than a written reply can take. This reply is from this device.');
   if(toModel)cur.mStartup=false;
-  else{if(cur.q)srcStand(cur); if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q){if(typeof talkLog==='function')talkLog('line',{row:cur,why:timedOut?'startup_timeout':plan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}}
+  else{if(cur.q)srcStand(cur,plan.recovery&&plan.modelEligible); if(turn.move==='ask')srcLog(turn.why,turn.seat);if(cur.q){if(typeof talkLog==='function')talkLog('line',{row:cur,why:timedOut?'startup_timeout':plan.reason||SRC_MODEL.state}); srcTimingMark('approvedText');}}
   // Keep the settled fallback through this repaint, then release the hold.
   // If the repaint replaced it with a deliberate new action, never speak it.
   try{srcPaint();}finally{cur.mStartup=false;}
@@ -5139,8 +5139,14 @@ function srcUnstops(v){return SRC_WANT_ASK.test(String(v||''))&&srcStopAsked();}
 function srcFriendNeutral(ticket,ctx){
  var u=srcLatestUserTurn();
  if(lucAimed(ctx.last,ctx.prev)){var own=srcSorry(ctx); if(own)return own;}
- if(lucRead(ctx.last,ctx.prev).act&&srcLineOk('Yeah, fair. This is about you.',ctx))return 'Yeah, fair. This is about you.';
+ var rd=lucRead(ctx.last,ctx.prev), owned=rd.judged?'It came out that way, and I\u2019m sorry.':rd.act?'Yeah, fair. This is about you.':'';
+ /* a line made of their newest words and nothing older (lucLine with no earlier turns): "Small. ..." to "I felt small",
+    or their complaint owned. It was handed every earlier turn, and answered about somebody they had moved off */
+ var ls=lucLine({text:ctx.last,prev:ctx.prev,turns:[],said:srcHersBefore(u).slice(-8),quiet:srcStopAsked()||srcLineDeclined(ctx)});
+ for(var i=0;i<ls.length;i++)if(!SRC_DEEP_LINE.test(ls[i])&&srcLineOk(ls[i],ctx))return ls[i];
+ if(owned&&srcLineOk(owned,ctx))return owned;
  return srcAskedTurn(ctx.last)?SRC_NO_ANSWER:srcPlain(u,ctx);}
+var SRC_DEEP_LINE=/\bi hear you\b|underneath|what did it cost|where did that one start|keeping safe|keeps running|did you need/i;
 /* never "Go on." in place of an answer */
 var SRC_NO_ANSWER='I don\u2019t have a good answer for that one.';
 var SRC_LOST=['That did not come through. Say it once more?','Still not coming through on my side.'];
@@ -5308,6 +5314,18 @@ function srcWordForWord(line,turn){
 function srcNaming(t,turn){
  var its=cqStems(t), mine=cqStems(turn), n=its.filter(function(w){return mine.indexOf(w)>=0;}).length;
  return !/\?/.test(t)&&/\byour?\b/i.test(t)&&n>0&&n>=its.length/2;}
+function srcSubjectIn(row,q){
+ var u=srcLatestUserTurn();
+ if(!u||u.mis||!q||!row||!/^(?:say|ask)\|/.test(row.key||'')||row.key==='say|dialogue'||stSafe()||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||srcStopAsked()||srcAct(u.t)||lucRead(u.t,srcCqLast()).act)return q;
+ var n=SRC_CHAT.filter(function(r){return r.w==='me';}).length, x=cqWithSubject(q,u.t,n-1);
+ return x!==q&&srcLineOk(x,srcTalkCtx({kind:'friend'}))?x:q;}
+function srcHanging(q,turn){
+ var ss=srcSents(q), asks=/\?/.test(q), sore=cqgSore(turn);
+ /* the tape recorder, and their whole message read back */
+ if(/^(?:you said [\u201c"]|i hear you: )/i.test(q))return true;
+ /* a body question on a turn that named no feeling is not hers to ask */
+ if(/^where do you feel/i.test(q)&&!lucNamed(turn))return true;
+ return !asks||sore&&ss.length<2&&!/^(?:What happened today|What brought that on)\?$/.test(q);}
 /* the line that stands in, or '' to leave the row as it is. A row of its own kind (an offer, a pause, a word in doubt,
    an act) and somebody who asked for no questions are left alone. */
 var SRC_BACKCH=['Mm.','Huh.'];
@@ -5325,13 +5343,24 @@ function srcStandIn(row){
    26 December mend. Only a reply that was nothing but a stock opener ("Go on.") takes a plain line. */
 function srcMend(kept,turn,ctx){
  return kept==='Go on.'?srcPlain(srcLatestUserTurn(),ctx)||kept:kept;}
-function srcStand(row){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
+/* WITH NO AI IN THE TALK AT ALL (it is off, or the turn never goes to it) the device's own lines are the talk and not
+   a stand in: a hanging one still names what was just said (cqCompose, this turn only), as ruled 27 December */
+function srcDeviceLine(row){
+ var u=srcLatestUserTurn();
+ if(!u||u.mis||!row||!row.q||!/^(?:say|ask)\|/.test(row.key||'')||row.key==='say|dialogue'||stSafe()||SRC_PASSED||SRC_VENT||SRC_LISTEN_PAUSE||srcStopAsked()||srcAct(u.t)||lucRead(u.t,srcCqLast()).act)return '';
+ var ctx=srcTalkCtx({kind:'friend'}); if(srcLineDeclined(ctx))return '';
+ var hers=srcHersBefore(u);
+ if(/(?:\b(?:and|but|so|because)|\.\.\.|\u2026|,)\s*$/i.test(u.t)&&SRC_BACKCH.indexOf(hers[hers.length-1])<0)return SRC_BACKCH[hers.length%2];
+ var own=cqCompose(u.t,cqgSore(u.t),hers,hers.length,[]); if(own&&srcLineOk(own,ctx))return own;
+ return srcPlain(u,ctx)||'';}
+function srcStand(row,forAI){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
  if(cqBeatQuiet(srcBeatFor(u))||CQ_AGAIN.test(String(u.t||'').toLowerCase())){srcBeatLand(row); return true;}
  /* HER OWN CHECKED QUESTION STANDS, 27 December: the stand-in was writing over it, so with no written reply she
     stopped asking where in the body and nothing could be placed */
  if(/^ask\|/.test(row.key||'')&&row.q.indexOf(row.key.split('|').slice(3).join('|'))>=0&&/^where do you feel/i.test(row.q)&&(lucNamed(u.t)||parseStory(u.t).imprints.length))return true;
- /* the device's own line stood in for the model, a deep question or an older subject with it: the plain one does */
- var l=srcStandIn(row)||row.q;
+ /* standing in for the model, the device's own line brought a deep question or an older subject: the plain one does */
+ var l=forAI?srcStandIn(row)||row.q:srcHanging(row.q,u.t)&&srcDeviceLine(row)||row.q;
+ if(!forAI&&SRC_BACKCH.indexOf(l)<0)l=srcSubjectIn(row,l);
  if(l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'}); if(SRC_PLUCK.row===u)SRC_PLUCK.asked=null;}
  return !!l;}
 /* A TURN THAT IS NOT HIS WORD IS NEVER HANDED BACK AS ONE, 24 December. mis is
@@ -5831,7 +5860,7 @@ function srcModelLand(ticket,mt,r){
  if(!r.ok&&r.code!=='cancelled'&&row.q&&!stSafe()){
   if(srcAskedTurn(ticket.user.t)){var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
    if(lost){row.tq=row.q; row.q=row.stand=lost; row.mCtx=lc;}}
-  else srcStand(row);}
+  else srcStand(row,true);}
  /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
     conversation. This block used to run a model reply through the claims
     verdict, the echo check, the journal plan, the v1 claim check and the
@@ -5856,7 +5885,7 @@ function srcModelLand(ticket,mt,r){
  /* a turn that asked for something is not a story */
  var got=r.ok&&!want?catchLand(ticket.user,ticket.sent,r.raw):null;
  var line=!want&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
- if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true})); srcStand(row);}
+ if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true})); srcStand(row,true);}
  var fctx=srcTalkCtx({kind:'friend'});
  if(srcAskedTurn(ticket.user.t))fctx.relax=srcExplainRelax;
  /* the brief is what the model was shown, so it is what a true personal line
