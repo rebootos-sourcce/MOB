@@ -175,6 +175,7 @@ engine/cqconduct.js
 engine/mirror.js
 engine/memory.js
 engine/picture.js
+engine/fullread.js
 engine/storyname.js
 engine/opened.js
 engine/catch.js

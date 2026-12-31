@@ -376,6 +376,8 @@ BROWSER = {
     'pluckpage': ('node tests/pluckpage.js', 20),
 # CQ as a guide, 25 December: the twenty rows of its exam against the engine, headless (tests/cqguide.js).
     'cqguide': ('node tests/cqguide.js', 20),
+# the full read, sky down to nerve, headless, 31 December (tests/fullread.js).
+    'fullread': ('node tests/fullread.js', 20),
 # what CQ remembers between talks, 25 December: headless (tests/memory.js).
     'memory': ('node tests/memory.js', 20),
     # the same on the page, with a stand in model (tests/memorypage.js).
