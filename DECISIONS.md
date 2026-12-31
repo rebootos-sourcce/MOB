@@ -6783,3 +6783,7 @@ dial are now heard as zero and ten, in the quiz and in Refine CQ. And "it's just
 repeating. That's a bad thing.": "Just the number is fine" stands as text and is
 never spoken over a person who is thinking out loud. "It doesn't always take the
 numbers": a sentence that ends on one clear number counts as the answer.
+
+## The hello goes by the time of day (31 December)
+
+His words: "have multiple greetings by time of day as well." Replaces the single opener "Hey, {name}. What's going on?" of 19 December. Three lines each for morning (5 to 11), afternoon (12 to 16), evening (17 to 21) and late (22 to 4), by the person's own clock. One line a visit, never the same one two visits running. The first arrival welcome, the name question and a thread offer still come first. The lines are in `engine/cqhello.js`.

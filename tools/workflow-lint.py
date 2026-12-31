@@ -394,6 +394,8 @@ BROWSER = {
     'cqnote': ('node tests/cqnote.js', 20),
     'cqthread': ('node tests/cqthread.js', 20),
     # four live talks replayed with the AI's own replies, 31 December (tests/seaqlistens.js).
+    # the hello by the person's clock, 31 December (tests/cqhello.js).
+    'cqhello': ('node tests/cqhello.js', 20),
     'seaqlistens': ('node tests/seaqlistens.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),

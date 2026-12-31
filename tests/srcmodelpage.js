@@ -44,6 +44,7 @@
    fail YES's name check. It runs first, on the same fake server.
    ============================================================ */
 'use strict';
+const E = require('../engine.js');
 const path = require('path');
 const { chromium } = require('playwright');
 const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(__dirname, '..', 'source.html')) + '?dev=1';
@@ -1190,7 +1191,7 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
         CURP.who.first=old.first;ST_TEXT=old.text;SRC_OPENED=old.opened;SRC_WELCOME_ACTIVE=old.active;SRC_WELCOME_HEARD=old.heard;SRC_WELCOME_ATTEMPT=old.attempt;srcVoiceCut=old.cut;authVoiceStreamCached=old.cached;authVoiceStreamReady=old.ready;authVoiceStream=old.stream;authVoice=old.voice;
       }
     });
-    ok(r.named==='Hey, Lance. What’s going on?'&&r.unnamed==='Hey. What’s going on?'&&!/going on\?/.test(r.resume),'first Talk welcomes with or without a name even on a populated entry, but resume does not repeat');
+    ok(E.cqHelloIs(r.named)&&r.named.indexOf(', Lance')>0&&E.cqHelloIs(r.unnamed)&&r.unnamed.indexOf('Lance')<0&&!E.cqHelloIs(r.resume),'first Talk welcomes with or without a name even on a populated entry, but resume does not repeat');
     ok(r.retry&&r.delivered,'cancelled undelivered welcome can retry; delivered welcome is not repeated');
     ok(r.cold&&r.warm&&p.errs.length===0,'cold greeting never waits for capabilities, warm greeting streams once, stale request never sends');
     await p.cx.close();

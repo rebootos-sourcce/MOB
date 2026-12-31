@@ -2434,8 +2434,17 @@ var SRC_OPEN='What\u2019s going on?';
 function srcOpen(){
  var hi=cqWelcomeLine(); if(hi)return hi;
  var ask=cqNameQuestion(); if(ask)return ask;
- var f=cqCallName();
- return 'Hey'+(f?', '+f:'')+'. '+SRC_OPEN;}
+ return cqHelloSay(srcHelloLine(),cqCallName());}
+/* ONE HELLO A VISIT: the screen draws the opener many times and the voice says the line it shows, and a talk that
+   runs past noon keeps its own. The last visit's line is kept in the browser store, never on the record */
+var SRC_HELLO='', SRC_HELLO_KEY='source.hello';
+function srcHelloLine(){
+ if(SRC_HELLO)return SRC_HELLO;
+ var last=''; try{last=localStorage.getItem(SRC_HELLO_KEY)||'';}catch(e){}
+ SRC_HELLO=cqHelloPick(new Date().getHours(),last,Math.random()*1000);
+ /* a browser that will not keep it only means a line may come round again */
+ try{localStorage.setItem(SRC_HELLO_KEY,SRC_HELLO);}catch(e){}
+ return SRC_HELLO;}
 /* THE FIRST LINE MAY BE A THREAD, 22 December, the owner: "picking up the
    thread is good." engine/threads.js keeps where a person left off, as one
    plain phrase each. At the conversation's first line, once a day, CQ may
@@ -10434,7 +10443,9 @@ function srcVoiceFixedKey(s){return String(s==null?'':s).replace(/[’‘]/g,"'"
 function srcVoiceFixed(text){
  if(!SRC_VOICE_FIXED){
   var all=[].concat(SRC_HEARD,SRC_QUIET_HEARD,SRC_BACK,SRC_JOG,SRC_WARM_ASK,SRC_WARM_HEARD,[SRC_OPEN,'Hey. '+SRC_OPEN,CQN_ASK,CQN_AGAIN,SRC_NO_ANSWER,SRC_NOASK_LINE].concat(SRC_LOST,SRC_STAND.sore,SRC_STAND.plain,SRC_BACKCH),
-   typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
+   typeof SRC_CURIOUS!=='undefined'?SRC_CURIOUS:[],
+   /* the hellos as the voice gets them, with no name, so each is a kept clip */
+   [].concat.apply([],Object.keys(CQ_HELLO).map(function(k){return CQ_HELLO[k].map(function(l){return cqHelloSay(l,'');});})),typeof SRC_FIXED_MORE!=='undefined'?SRC_FIXED_MORE:[]);
   [SRC_ACT_SAY,SRC_QUIET_ACT].forEach(function(m){Object.keys(m).forEach(function(k){all=all.concat(m[k]);});});
   SRC_VOICE_FIXED=new Set(all.map(srcVoiceFixedKey));
  }
@@ -10577,7 +10588,7 @@ function stSrcSpeak(line,o){
  var offerRow=SRC_THR.pending;
  if(line==null&&!stSafe()&&typeof talkrSaid==='function')talkrSaid(text);
  var hello=(line==null&&!stSafe()&&cqWelcomeIs(text));
- var opener=hello||(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||text===CQN_ASK||offerSaid));
+ var opener=hello||(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||cqHelloIs(text)||text===CQN_ASK||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
   SRC_WELCOME_ME=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
