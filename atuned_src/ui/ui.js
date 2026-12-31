@@ -1725,6 +1725,7 @@ function render(){
 
 /* ---- the loop ---- */
 let last=0;
+var LOOP_R=null, LOOP_W=null, LOOP_T=0;
 function loop(ts){
  atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  /* nothing is drawn under the intro film, which covers it (ui/intro.js atuRest) */
@@ -1734,7 +1735,9 @@ function loop(ts){
  /* the bars' own motion runs here and nowhere else: nothing is written when
     none of them is moving. ui/component.js, rbTick */
  if(RB_LIVE)rbTick(ts);
- var r=computeSeen();
+ /* on the Body the only reader of this is the wash behind the page, and working it out is a whole compute(): four
+    times a second there, and every frame everywhere it was before */
+ var r=(S.tab===TAB.ENERGY&&LOOP_R&&LOOP_W===S.who&&ts-LOOP_T<250)?LOOP_R:(LOOP_T=ts,LOOP_W=S.who,LOOP_R=computeSeen());
  /* the wheel breathes, so it is drawn every frame. A rendition does not move,
     and ringsDraw builds it only when its signature does */
  if(S.tab===TAB.FIELD){if(fviewOn())ringsDraw(r);else draw(r);drawAura(r);renderPol2(r);

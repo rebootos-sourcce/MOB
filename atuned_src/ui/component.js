@@ -1972,6 +1972,9 @@ if(typeof ResizeObserver!=='undefined'){
  new ResizeObserver(function(){
   var b=cv.getBoundingClientRect();
   if(Math.abs(b.width-CW)<0.5&&Math.abs(b.height-CH)<0.5)return;
+  /* LEAVING THE FIELD IS NOT A RESIZE. The canvas is put away, its box reads nothing, and that rendered the whole
+     app a second time on every arrival at another page. The Field lays itself out on the way back (setTab). */
+  if(!b.width&&!b.height&&S.tab!==TAB.FIELD)return;
   atuFrame(layoutRender);}).observe(cv);}   /* the canvas, not the stage: the stage
     is a grid and the wheel's cell resizes without the stage doing so. */
 function arcP(r0,r1,a0,a1){g.beginPath();g.arc(CX,CY,r0,a0,a1);g.arc(CX,CY,r1,a1,a0,true);g.closePath();}
