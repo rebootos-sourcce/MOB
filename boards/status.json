@@ -31,9 +31,10 @@
       {"n": "SeaQ's new instructions, and some wit", "s": "done", "p": "Live on the server 31 December"},
       {"n": "The galaxy in SeaQ's circle", "s": "done", "p": "Live, seen on the live build at both sizes 31 December"},
       {"n": "Addiction release, five words", "s": "done", "p": "Live, tried on the live build up to the Begin button 31 December"},
+      {"n": "Quick release page, common and library", "s": "doing", "p": "Passed its second check. Going live 31 December"},
       {"n": "Meditative journeys page loads wrong", "s": "done", "p": "Fixed and seen on the live build, computer and phone, 31 December"}
     ]},
-    {"name": "SeaQ on top of everything", "about": "You, 31 December: SeaQ at the top of the intelligence layer, reading all of you from the sky down", "status": "building", "alpha": true, "since": "2026-12-31", "next": "The full read, being built now", "who": "team", "items": [
+    {"name": "SeaQ on top of everything", "about": "You, 31 December: SeaQ at the top of the intelligence layer, reading all of you from the sky down", "status": "partial", "alpha": true, "since": "2026-12-31", "next": "The two side panels, after the alpha opens", "who": "team", "items": [
       {"n": "Fable reviews the whole site", "s": "done", "p": "Done 31 December. SeaQ scores 44 of 100 as the top layer today"},
       {"n": "The full read, from sky to nerve", "s": "done", "p": "Live 31 December. SeaQ reads from it. The panels come after the alpha opens"},
       {"n": "SeaQ tells you one true thing", "s": "done", "p": "Live, tried on the live build 31 December. No release needed first"},
