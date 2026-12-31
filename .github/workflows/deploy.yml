@@ -735,6 +735,8 @@ jobs:
           - { gate: cqdrift, timeout: 20, command: node tests/cqdrift.js }
           - { gate: cqnote, timeout: 20, command: node tests/cqnote.js }
           - { gate: cqthread, timeout: 20, command: node tests/cqthread.js }
+          # 31 December: four live talks replayed with the replies the AI sent (tests/seaqlistens.js)
+          - { gate: seaqlistens, timeout: 20, command: node tests/seaqlistens.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
           # 24 December: his own talk that night, replayed (tests/talkjudge.js)
           - { gate: talkjudge, timeout: 20, command: node tests/talkjudge.js }

@@ -393,6 +393,8 @@ BROWSER = {
     'cqdrift': ('node tests/cqdrift.js', 20),
     'cqnote': ('node tests/cqnote.js', 20),
     'cqthread': ('node tests/cqthread.js', 20),
+    # four live talks replayed with the AI's own replies, 31 December (tests/seaqlistens.js).
+    'seaqlistens': ('node tests/seaqlistens.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
     # 24 December: his own talk that night replayed. No place or feeling told, no
