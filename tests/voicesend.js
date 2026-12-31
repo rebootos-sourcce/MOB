@@ -98,7 +98,9 @@ const leak = t => new RegExp(NAME + '|' + LAST + '|' + EARLIER, 'i').test(String
   const opened = sent.filter(s => /synthesize$|stream$/.test(s.url));
   ok(opened.length >= 1, 'the opener reached the voice route, so this is not passing on a page that never spoke (' + opened.length + ' sent)');
   ok(opened.length >= 1 && opened.every(s => !leak(s.body.text)), 'no opener body carries the name: ' + JSON.stringify(opened.map(s => s.body.text)));
-  ok(opened.some(s => /What\u2019s going on\?/.test(s.body.text)), 'and the body is the opener itself');
+  /* the hello goes by the clock (engine/cqhello.js), so it is the one the page chose, said without the name */
+  const hello = await pg.evaluate(() => cqHelloSay(srcHelloLine(), ''));
+  ok(opened.some(s => s.body.text === hello), 'and the body is the opener itself, ' + JSON.stringify(hello));
 
   g('SCREEN · the name stays on the device');
   ok(new RegExp('^Hey, ' + NAME + '\\.').test(screen), 'srcSayNow still greets by name on screen: ' + JSON.stringify(screen));

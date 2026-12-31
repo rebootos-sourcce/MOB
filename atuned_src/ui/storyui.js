@@ -5374,7 +5374,10 @@ function srcStand(row,forAI){var u=srcLatestUserTurn(); if(!u||!row||!row.q)retu
     stopped asking where in the body and nothing could be placed */
  if(/^ask\|/.test(row.key||'')&&row.q.indexOf(row.key.split('|').slice(3).join('|'))>=0&&/^where do you feel/i.test(row.q)&&(lucNamed(u.t)||parseStory(u.t).imprints.length))return true;
  /* standing in for the model, the device's own line brought a deep question or an older subject: the plain one does */
- var l=forAI?srcFresh1(row.q,u)?row.q:srcStandIn(row)||row.q:srcHanging(row.q,u.t)&&srcDeviceLine(row)||row.q;
+ /* A STRENGTH SAID BACK IS NOT A HANGING LINE, 31 December: it asks nothing, so with no AI in the talk the
+    device's own question was written over it and the person never heard their strength (srcGoodIn) */
+ var good=Object.keys(SRC_GOOD_SAID).some(function(g){return row.q.indexOf(g)>=0;});
+ var l=forAI?srcFresh1(row.q,u)?row.q:srcStandIn(row)||row.q:!good&&srcHanging(row.q,u.t)&&srcDeviceLine(row)||row.q;
  if(!forAI&&SRC_BACKCH.indexOf(l)<0)l=srcSubjectIn(row,l);
  if(l!==row.q){row.tq=row.q; row.q=row.stand=l; row.mCtx=srcTalkCtx({kind:'friend'}); if(SRC_PLUCK.row===u)SRC_PLUCK.asked=null;}
  return !!l;}
@@ -11003,6 +11006,10 @@ function srcMicHeard(v){
  if(srcNoise(t)){if(typeof talkLog==='function')talkLog('gone',{v:t,by:'srcNoise'}); return false;}
  /* "get at" is his answer to "Did you say get at?", and it is also the end of her line */
  if(SRC_DOUBT&&lucDoubtAnswer(t,SRC_DOUBT.d))return true;
+ /* the line is held both as written and as the voice said it, 31 December:
+    the name is left out of the audio (authVoiceText), so "Hey. What's" heard
+    back through the speakers is not a run of words in "Hey, Dana. What's
+    going on?" and two words are too few for the loose match */
  var line=SRC_VOICE.said;
  /* the person's own last turn goes in with the line, 20 December: the
     line says it back, and their saying it again is theirs (srcEcho) */
@@ -11011,7 +11018,7 @@ function srcMicHeard(v){
  /* words that began well after her line ended (the hold, and as much again)
     are his, whatever they repeat, 22 December */
  var late=SRC_VOICE.endAt&&SRC_SPEECH_AT>SRC_VOICE.endAt+SRC_TAIL_MS*2;
- if(line&&!late&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&srcEcho(t,line,me)){if(typeof talkLog==='function')talkLog('gone',{v:t,by:'srcEcho'}); return false;}
+ if(line&&!late&&(!SRC_VOICE.endAt||performance.now()-SRC_VOICE.endAt<SRC_ECHO_MS)&&(srcEcho(t,line,me)||srcEcho(t,authVoiceText(line),me))){if(typeof talkLog==='function')talkLog('gone',{v:t,by:'srcEcho'}); return false;}
  return true;}
 function stHush(on){
  if(on){ clearTimeout(SRC_VOICE.tail); SRC_VOICE.tail=0;

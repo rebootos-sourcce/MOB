@@ -1495,10 +1495,10 @@ const door = p => p.evaluate(sel => document.querySelectorAll(sel).length, DOOR)
       /* 21 December, owner ruling (the friend door): the echo check is bypassed for a model reply, so a model line
          that repeats the complaint or the last device line is the model's own reply and plays, once, no retry.
          25 December: a question CQ has just asked is not asked again (rule 18), so of a repeated line only the
-         sentence before its question stands. 26 December: never left hanging, so what stands there now asks something
-         else. */
+         sentence before its question stands. 31 December, OVERRIDES the 26 December mend: a cut adds nothing, so no
+         other question is put where the cut one was. */
       checks.push({previous,prior:prior.q,result,pass:result.plan&&!result.echo&&result.valid&&result.mq&&!result.mp&&
-        (previous?/\?$/.test(result.q)&&result.q!==prior.q:result.q===complaint)&&
+        (previous?result.q===prior.q.replace(/\s*[^.!?]*\?$/,''):result.q===complaint)&&
         sent.length===1&&sent[0].body.act==='complain'&&sent[0].body.recent.length===0&&p.errs.length===0});
       await p.cx.close();
     }

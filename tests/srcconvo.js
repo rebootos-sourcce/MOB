@@ -206,9 +206,11 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     await talk(p);
     const greet = await p.evaluate(() => __said[0]);
     await say(p, greet, 250);
-    await say(p, "hey what's", 250);
-    await say(p, "what's going", 250);
-    await say(p, 'going on', 250);
+    /* the hello goes by the clock (engine/cqhello.js), so the pieces are cut from the one that was said */
+    const w = greet.split(' ');
+    await say(p, w.slice(0, 2).join(' '), 250);
+    await say(p, w.slice(1, 3).join(' '), 250);
+    await say(p, w.slice(-2).join(' '), 250);
     const a = await rows(p);
     ok(a.me.length === 0, 'its greeting said back whole, as its first words, as its middle and as its end, is nothing, and the line before it stays the one it is held against: ' + JSON.stringify(a.me));
     await say(p, 'my boss called me in again', 330);
