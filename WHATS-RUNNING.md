@@ -1,6 +1,13 @@
 # What's running
 
-## 31 December, 17:20 UTC. The newest note, and it wins over every one below
+## 31 December, 18:05 UTC. The newest note, and it wins over every one below
+
+- **Live and seen on the live build:** the galaxy in SeaQ's circle and the addiction release.
+- **On its way:** the meditative journeys page fix, and "show me my quests" beside SeaQ.
+- **Being checked, live tonight only if safe:** SeaQ tells you one true thing, and the quick release page with its library.
+- **After the alpha opens:** the left panel top down, the right panel in three colours, releases out of the way, one list of what SeaQ knows, and threads across a family.
+
+## 31 December, 17:20 UTC. Older than the note above, which wins
 
 - **Live and seen on the live build today:** SeaQ's own reply is never swapped for a set line. Hellos go by the time of day. The five buttons say what they do the first time, then ask.
 - **Meant for tonight, only if every test passes:** the galaxy in SeaQ's circle, the addiction release, and the meditative journeys page the owner saw load wrong.

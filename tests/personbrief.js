@@ -65,6 +65,12 @@ async function open(browser, caps, bodies) {
     ok(/in their chest, at the heart chakra, where the pattern is grief/.test(on.text) && /some of the rituals/.test(on.text) && eng.srcBriefRevision() === 'person-brief-3', 'it carries the place, the kept word and revision 3');
     ok(eng.srcPersonBrief(Object.assign({ formula: { ready: false } }, base), w0).text === was.text, 'an unread profile adds nothing');
     eng.SRC_BRIEF_FORMULA.on = false; }
+  /* NO HOLE IN A ROW, 31 December: an address with no nerve name went to the server as "mapped to the null" */
+  { const bare = eng.W.filter(w => !w.n), rec = eng.blankProfile('hole'); eng.loadProfile(rec);
+    bare.forEach(w => { eng.S.charge[w.cf] = 10; eng.S.addr[w.i] = 10; });
+    const rows = eng.mirrorRead(rec, { r: eng.compute(), who: { names: [], emails: [], ids: [] } }).filter(x => x.k === 'address');
+    ok(bare.length > 0 && bare.every(w => rows.some(x => x.t.indexOf(w.k + ', ') === 0 && /mapped to the crown\.$/.test(x.t))), 'an address with no nerve name says its seat: ' + rows.slice(0, 2).map(x => x.t).join(' | '));
+    ok(rows.every(x => !/\b(null|undefined|NaN)\b/.test(x.t)), 'no row sent to the server says null'); }
   const who = { names: ['Marisol'], emails: [], ids: [] };
   const o = { cq: 62, band: 'Embodied', laws: ['Letting Go', 'Honesty'], feelings: ['grief', 'guilt'], places: ['the heart'],
     becoming: 'someone who speaks first, Marisol', mask: 'The Peacekeeper', releasing: 'First, because your avatar is releasing grief at the heart.',

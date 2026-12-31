@@ -96,6 +96,32 @@ const g = t => console.log('\n=== ' + t + ' ===');
       const here = S.tab, held = here !== TABREAL(T.k); setTab(TAB.STORY); return { a, door, here, held }; }, T);
     ok(r.a.took && r.here === r.door && (r.held ? r.a.line.indexOf(T.nm + ' is closed') === 0 : r.a.line === 'Here.'), '"open ' + T.nm + '" opens it: ' + r.a.line); }
 
+  g('ONE TRUE THING · from the sky down, on the device, one short thing a turn');
+  const STORY = 'My boss moved the deadline again and I said yes like I always do. I am so angry at myself and ashamed that I never say no. My chest gets tight.';
+  const mk = (born, story) => p.evaluate(([born, story]) => {
+    const o = blankProfile('read'); o.id = 'read' + PROFILES.length; if (born) o.who = { born: { date: born } };
+    PROFILES.push(o); CURP = o; loadProfile(o); S.who = 0; HUB.armed = null; HUB.read = null; HUB.done = null;
+    if (story) { applyStory(story); o.story = { entries: [{ t: '2026-12-30T10:00:00Z', text: story }] }; }
+    setTab(TAB.STORY); render(); }, [born, story]);
+  const after = () => p.evaluate(() => ({ run: !!(typeof RUN !== 'undefined' && RUN.open), armed: !!HUB.armed, rec: JSON.stringify(CURP) }));
+  for (const [nm, born, story, want] of [['a new person', '', '', [/^I can\u2019t read you yet\. Tell me one story/]],
+    ['a birth date only', '1990-03-14', '', [/^Astrology says Pisces/, /sun sign also points/, /Tell me one story/]],
+    ['one story', '', STORY, [/^A guess: .*\?$/, /You told me about .*ashamed/, /^Do you feel it in your chest\?$/, /as far as I can see/]]]) {
+    await mk(born, story); const was = (await after()).rec; const heard = [];
+    for (const t of ['what do you see in me', 'show me more', 'go on', 'show me more'].slice(0, want.length)) heard.push(await say(t));
+    ok(want.every((w, i) => heard[i] && heard[i].took && w.test(heard[i].line)), nm + ': ' + JSON.stringify(heard.map(h => h.line)));
+    const z = await after(); ok(!z.run && !z.armed && z.rec === was, nm + ': nothing is started, asked or written'); }
+  await mk('', STORY);
+  let a = await say('tell me one true thing'), y = await say('yes'), m = await say('show me more');
+  ok(a.took && /\?$/.test(a.line) && y.took && /show me more/.test(y.line) && /You told me about/.test(m.line), 'a yes to its question keeps the place: ' + JSON.stringify([a.line, y.line, m.line]));
+  await mk('', STORY);
+  a = await say('tell me one true thing'); y = await say('no');
+  ok(y.took && /^Okay\. You told me about/.test(y.line), 'a no moves on to the next thing and promises nothing: ' + y.line);
+  const loose = await p.evaluate(() => { HUB.read = null; return ['show me more', 'go on', 'yes'].map(t => !!ASK(t).line); });
+  ok(loose.every(x => !x), 'with no read just said, those words are ordinary words: ' + loose);
+  const talk = await p.evaluate(() => { ASK('what do you see in me'); ASK('my mother shouted at me on tuesday'); return ASK('go on').line; });
+  ok(!talk, 'another turn in between, and go on is the talk\u2019s: ' + talk);
+
   ok(asked === 0, 'no model was asked for any of it: ' + asked);
   ok(errs.length === 0, 'no page error: ' + errs.join(' | '));
   await browser.close();
