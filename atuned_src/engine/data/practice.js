@@ -253,7 +253,10 @@ var PMBANDS=[
  {k:'eye',   c:PAL['3rd Eye'],nm:'Third Eye', b:'3rd Eye',yp:10.57,r:8},
  {k:'throat',c:PAL.Throat,    nm:'Throat',    b:'Throat', yp:20.91,r:9},
  {k:'heart', c:PAL.Heart,     nm:'Heart',     b:'Heart',  yp:30.51,r:13},
- {k:'solar', c:PAL.Solar,     nm:'Solar',     b:'Solar',  yp:40.21,r:11},
+ /* MOVED 31 December, his words: "make sure that the solar plex points are in the correct location". The ring stood at
+    40.21, L2, under its own words (FLOWSEAT: celiac plexus, T12 to L1). It stands on the celiac plexus now, 19.5 on
+    ANATSPINE. hy is the height its pitch is read from, unmoved, because the pitch of a place never moves (15 December). */
+ {k:'solar', c:PAL.Solar,     nm:'Solar',     b:'Solar',  yp:37.8, hy:40.21,r:11},
  {k:'sacral',c:PAL.Sacral,    nm:'Sacral',    b:'Sacral', yp:47.02,r:10},
  {k:'root',  c:PAL.Root,      nm:'Root',      b:'Root',   yp:53.55,r:12}];
 /* THE CROWN AND THE THROAT, CORRECTED 11 DECEMBER (TASKS.md BI3a, BI3b).
@@ -454,7 +457,7 @@ var FIELDHZ={109:1074,110:1185,111:285,112:174};
 /* the whole register's span, the one place a player bounds a carrier */
 var REGISTER_LO=174, REGISTER_HI=1185;
 function regAnchors(){
- return PMBANDS.map(function(b){return {y:b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
+ return PMBANDS.map(function(b){return {y:b.hy||b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
 /* an address's measured height on the figure and its provenance, or a null y */
 function regHeight(n){
  var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
