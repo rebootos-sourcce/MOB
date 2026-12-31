@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8098 09775fc5 2026-12-31 17:31"><head><meta charset="utf-8">
+<html lang="en" data-build="v8111 a4ee29ff 2026-12-31 18:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -68017,8 +68017,9 @@ var GRIP_ASK=new RegExp('^(?:(?:please|can you|could you|help me|i want to|i nee
  +'(?:(?:do|run|start|give me) (?:me )?(?:a )?)?(?:quick )?(?:release|let go of|let go) (?:of )?(?:my |the |this )?'
  +'(?:addiction(?: (?:to|with) (.+))?|craving for (.+)|dependen(?:ce|cy) on (.+)|(.+?) addiction)$');
 var GRIP_NOT=/\b(?:not|never|no longer|anymore|any more|used to|joking|kidding|isn't|aren't|don't|doesn't|wasn't)\b/;
-/* "I can't stop crying" is a body doing something, not a thing with a grip */
-var GRIP_NOTDO=/^(?:crying|laughing|shaking|coughing|sneezing|yawning|bleeding|smiling|sweating|itching|vomiting|throwing up|hiccuping|thinking|worrying|feeling|saying|wondering|loving|missing|hurting|dying|being)\b/;
+/* "I can't stop crying" is a body doing something and "I can't stop overthinking" is a thought: neither is a
+   habit with a grip */
+var GRIP_NOTDO=/^(?:crying|laughing|shaking|coughing|sneezing|yawning|bleeding|smiling|sweating|itching|vomiting|throwing up|hiccuping|thinking|worrying|feeling|saying|wondering|loving|missing|hurting|dying|being|overthinking|over thinking|overanalyzing|overanalysing|ruminating|obsessing|dwelling|replaying|remembering|regretting|doubting|second[ -]guessing|comparing|judging|blaming|apologizing|apologising|stressing|panicking|caring|grieving|fearing|hating)\b/;
 var GRIP_EVERYDAY=/^(?:this|that|the|these|those) (?:new )?(?:song|songs|show|series|podcast|album|game|book|movie|film|track|video|tune|beat|recipe)\b/;
 var GRIP_NONAME=/^(?:it|this|that|them|these|those|him|her|you|me|myself|stuff|things|something|anything|one|so much|so many)$/;
 /* THE THING, IN THE PERSON'S OWN WORD, cleaned the way a kept phrase is
@@ -74808,14 +74809,16 @@ function cqJob(name){
 /* what the model may name, as {name, intent, arg, offer}. A job with no offer
    is left out, so one that forgot its question can never be reached. */
 var CQ_NET_MAX=48;   /* the server keeps this many (TALK_ABILITIES_MAX, reboot-os talk.js) */
-function cqNets(){
+/* all asks for the list before the cut, which only the gate reads: a name past
+   the cap is dropped without a word */
+function cqNets(all){
  var out=[];
  for(var id in CQ_PLUGS)CQ_PLUGS[id].asks.forEach(function(a){
   if(!a.net||a.name==='del')return;
   (typeof a.net==='function'?a.net():[{name:a.net}]).forEach(function(x){
    var o={name:x.name,intent:a.name,arg:x.arg||'',offer:x.offer||a.offer||''};
    if((a.kind!=='job'||o.offer)&&/^[A-Za-z0-9][A-Za-z0-9.-]{0,39}$/.test(o.name))out.push(o);});});
- return out.slice(0,CQ_NET_MAX);}
+ return all?out:out.slice(0,CQ_NET_MAX);}
 /* RUN WHAT MATCHED: a read answers, a job names the thing and asks. It never
    reaches run: only the yes to that question does (hubAnswer, ui/hub.js). */
 function cqRun(it){
@@ -76599,6 +76602,14 @@ var HUB_QUEST=[/^(?:what is|which is|tell me|tell me about|show me|read me|how i
  /^(?:do i have|am i on)\s+a\s+quest(?:\s+(?:today|now|on|right now))*$/];
 var HUB_QUESTWHY=/^(?:why (?:this|that|my|do i have this|am i on this|did you (?:pick|give me|choose) (?:this|that))\s+quest|why is (?:this|that) my quest|what is my quest for)$/;
 var HUB_QUESTSHOW=/^(?:(?:open|show me|take me to|go to)\s+(?:my\s+)?(?:quests|quest page|quest screen)|(?:give me|offer me|start|show me|find me|choose|pick|i want)\s+a\s+(?:new\s+)?quest)$/;
+/* THEIR QUESTS, ALL OF THEM, 31 December, the owner: "show me my quests" left
+   Story for the Avatar page while "show me my secrets" opened the panel beside
+   SeaQ. A command that names a panel opens that panel where the person is
+   (ui/secret.js). "Open", "go to" and "take me to" still mean the page, so
+   this is asked before HUB_QUESTSHOW and takes the show, the read and the bare
+   words only. arg is 'side' when they asked for those alone. */
+var HUB_QUESTS=[/^(?:(?:show(?: me)?(?: up)?|bring up|pull up|read(?: me)?|tell me|what are|what're) )?(?:(?:all )?(?:of )?)my (?:(side|main) )?quests(?: (?:please|now))?$/,
+ /^what (?:(side|main) )?quests (?:do i have|have i got|am i on)(?: (?:please|now))?$/];
 var HUB_QUESTACT=/^(pause|resume|restart|continue|unpause|stop|end|quit|cancel|drop)\s+(?:my|the|this)\s+quest(?:\s+(?:for now|now|today|again))?$/;
 var HUB_QUESTLV=/^(?:change|set|move|switch|put|turn|make|take)\s+(?:my|the)\s+(?:quest(?:'s)?\s+)?(level|quest)(?:\s+(?:up|down))?(?:\s+to)?(\s+level)?(?:\s+(1|2|3|one|two|three))?$/;
 var HUB_QUESTADD=/^(?:add|put)\s+(.{2,120}?)\s+(?:to|in|into)\s+(?:my|the|this)\s+quest$/;
@@ -76608,6 +76619,7 @@ var HUB_WORKON=[/^(?:what|where) (?:should|do|can|shall) (?:i|we) (?:work on|sta
  /^what (?:do|would) you (?:think|say|suggest|recommend) (?:i|we) (?:should )?(?:work on|start with|focus on)(?: (?:first|next|now|today))*$/,
  /^what (?:is|should be) (?:my |the )?next (?:thing )?(?:to work on|for me)$/];
 cqPlug({id:'quest',asks:[{name:'workon',kind:'read',net:'what-to-work-on',words:HUB_WORKON},{name:'quest',kind:'read',net:'my-quest',words:HUB_QUEST},{name:'questwhy',kind:'read',net:'why-this-quest',words:[HUB_QUESTWHY]},
+ {name:'quests',kind:'read',words:function(t){var m=hubFirst(HUB_QUESTS,t); return m&&{arg:m[1]||''};}},
  {name:'questshow',kind:'read',net:'choose-a-quest',offer:'Want to see your quest page?',words:[HUB_QUESTSHOW]},
  {name:'questpause',kind:'job',net:'pause-quest',offer:'Want to pause your quest?',words:hubQuestAct(['pause'])},
  {name:'questresume',kind:'job',net:'resume-quest',offer:'Want to start your quest again?',words:hubQuestAct(['resume','restart','continue','unpause'])},
@@ -87368,7 +87380,11 @@ function medArtPaint(){
    var id=c.getAttribute('data-medart'), w=c.width, k=id+':'+w, src=MED_ART[k];
    if(!src){src=document.createElement('canvas'); src.width=w; src.height=c.height; BADGEART.still(id,src); MED_ART[k]=src;}
    c.getContext('2d').drawImage(src,0,0);}
-  if(list.length)requestAnimationFrame(next);})();}
+  /* UNDER THE BOOT SHEET THEY ARE ALL PAINTED AT ONCE. One a frame keeps a
+     press quick, and on the way in it showed the page with black boxes that
+     filled one by one, again on every reload */
+  if(!list.length)return;
+  if(document.body.classList.contains('booted'))requestAnimationFrame(next); else next();})();}
 function medArt(id,w){return '<canvas class="med-art" data-medart="'+esc(id)+'" width="'+w+'" height="'+Math.round(w*.35)+'" aria-hidden="true"></canvas>';}
 
 /* ---- the arc: one smooth line, a mark where each chapter starts ---- */
@@ -166381,7 +166397,12 @@ var NavPour=(function(){
   if(!cur){settle(B);return;}
   var A=cur;
   if(B.sec===A.sec&&B.tab===A.tab){killGhost();bar.style.opacity='';return;}
-  if(RM.matches||!B.sec||!A.sec){settle(B);return;}
+  /* NOTHING POURS WHILE THE PAGE IS STILL ARRIVING, 31 December, his report
+     that Meditative journeys "loads weird". The header settles on Discover
+     before the opening surface is read, so a person left on any other page
+     watched Discover light, the liquid stretch across Play and both rows fade
+     as the boot sheet lifted. Before body.booted the change just lands */
+  if(RM.matches||!B.sec||!A.sec||!document.body.classList.contains('booted')){settle(B);return;}
   if(B.sec===A.sec){
    if(!B.has||!A.has){settle(B);return;}
    anim={kind:'tab',t0:null,A:A,B:B,end:440,lit:false};
@@ -185620,11 +185641,38 @@ function sxAll(){
  R.forEach(function(r){if(r.k==='gold'&&!r.a&&goldOf(CURP,r.id))add(sxGoldSay(goldOf(CURP,r.id)));});
  R.forEach(function(r){add(sxPast(r));});
  return L;}
+/* THEIR QUESTS, the one waiting first, then every one on the record that is
+   under way, paused, saved or done. A deleted or refused one is not theirs.
+   One already on the record carries its day, so showing it writes no row
+   (sxShown) and it has no buttons: its own are on the quest page. */
+function sxQuests(side){
+ var L=[], has={}, add=function(m){if(m&&!has[m.id]&&(!side||m.k===side)){has[m.id]=1; L.push(m);}};
+ var q=questRingDue(); if(q)add(sxGreenSay(q));
+ var R=questRuns(CURP).map(function(r){return {r:r, d:questRunDef(r), s:questState(r)};}).filter(function(x){return x.d&&questShows(x.d);});
+ ['active','paused','accepted','completed'].forEach(function(st){R.forEach(function(x){
+  if(x.s.status!==st)return;
+  var d=x.d, main=d.kind==='main';
+  add({id:'q:'+d.id, k:main?'main':'side', tone:'green', kicker:main?'Main quest':'Side quest', term:main?'quest':'side quest',
+   title:d.title, line:String(d.intention).split(/(?<=\.)\s/)[0], mark:'flag', days:d.days, buttons:[],
+   day:x.s.endedAt||x.s.acceptedAt||x.s.offeredAt||new Date().toISOString()});});});
+ return L;}
+/* none is said in one line with the page offered, and the yes is the same ask
+   the talk model's offer arms (ui/hub.js, 'ask') */
+function sxQuestsAsk(side){
+ if(!CURP||!avOwn())return {say:'This is a worked example. It has no quest.'};
+ var L=sxQuests(side);
+ if(!L.length){
+  HUB.armed={at:Date.now(), kind:'ask', pid:CURP.id, ids:[], heard:'quest page', net:{name:'choose-a-quest', intent:'questshow', arg:''}};
+  return {say:'You don\u2019t have a '+(side?side+' ':'')+'quest yet. Want to see your quest page?'};}
+ return sxPut(L);}
 /* "Show me my secrets", said or typed from any page */
 function sxAsk(){
  var none='You don\u2019t have any yet. They show up when something happens.';
  if(!CURP||!avOwn())return {say:none};
  var L=sxAll(); if(!L.length)return {say:none};
+ return sxPut(L);}
+/* the list they asked for, beside SeaQ where they are */
+function sxPut(L){
  if(!sxStory()){if(typeof STV!=='undefined'&&STV)STV.dash=false; setTab(TAB.STORY);}
  else if(typeof STV!=='undefined'&&STV&&STV.dash){STV.dash=false; render();}
  sxDrop();
@@ -185677,10 +185725,14 @@ function sxNav(P){
 cqPlug({id:'secrets',
  /* the ways it is said, and the way a microphone writes it down (secret's).
     Each is the whole turn, so "I keep my secrets from my wife" stays a story */
- asks:[{name:'secrets',kind:'read',words:[
+ /* net, 31 December: loose words had no name for the talk model to pick. It
+    takes the last of the server's places (CQ_NET_MAX, engine/cqplug.js);
+    tests/secretpanel.js fails when one more would be dropped */
+ asks:[{name:'secrets',kind:'read',net:'my-secrets',words:[
    /^(?:(?:show|open|bring up|pull up|read|tell)(?: me)?(?: up)? )?my secret(?:s|'s)(?: (?:please|now))?$/,
    /^(?:show|open|bring up|pull up)(?: me)?(?: up)?(?: (?:the|my))? secret(?:s|'s|(?:'s|s)? panels?)(?: (?:please|now))?$/,
    /^what (?:are|is) my secret(?:s|'s)(?: (?:please|now))?$/,
+   /^what secret(?:s|'s) (?:do i have|have i got)(?: (?:please|now))?$/,
    /^(?:(?:are there|do i have|have i got|got) )?any (?:new )?secret(?:s|'s)(?: for me)?(?: (?:please|now))?$/,
    /* one secret, the way the first door is asked for */
    /^(?:(?:show|open|give|read|tell)(?: me)?(?: up)?|what is|what's) (?:my|the) (?:first |new )?secret(?: door)?(?: (?:please|now))?$/]}],
@@ -185689,6 +185741,8 @@ cqPlug({id:'secrets',
  job:{sxdel:{run:function(a){
     return CURP&&CURP.id===a.pid&&sxUp()&&SX.m.id===a.id?sxAnswer('delete'):'Nothing changed.';},
    staged:function(){return sxUp();}, no:'Okay. Nothing changed.'}}});
+
+cqPlug({id:'quest',read:{quests:sxQuestsAsk}});
 
 /* QUIET. It never arrives over a voice, a microphone, a release, a person
    typing, a loss or the safety line, another card, or anything laid over the
@@ -189928,5 +189982,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015204003"></div>
+<div id="eof" hidden data-len="015208043"></div>
 </body></html>

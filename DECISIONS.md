@@ -10,6 +10,24 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+## SeaQ on top, one full read, and a release is never in the way (31 December)
+
+His words: "I definitely don't like the user having to go to a release immediately... the story reader is not just the sniffer then for the top down, it's doing a full ontological read of all of your kind of framework from celestial down. And giving a read of how those things play out through you as little secrets." And on the panels: "if it's red, if it's green, if it's blue, that right panel symbolizes something very specific. The left one is, yeah, it's always something true about you."
+
+- **A release is always offered, never required, always a tap.** No panel, quest or next step waits for one, and no colour opens one by itself. This changes the 24 December order of the first loop and the 31 December rule that a quest waits until the first loop is closed.
+- **SeaQ is the top layer.** Every page and both panels read one list of what it knows. Not built.
+- **The full read** goes from the sky and the name down to the place in the body. Each step is read, a guess asked as a question, or not read yet. `engine/fullread.js`.
+- **Left panel:** one small true thing at a time, top down. **Right panel:** red, something in you is low right now; green, something you could build; blue, something new opened. The three meanings are the pick of the team. Both wait until the alpha is open.
+
+## Threads across a family (31 December)
+
+His words: "having that history and being able to create those connections produces threads... If it's a parental pattern, the question then becomes, 'What is it that you want to have done?' Right? Not what your parent wants you to do. And so, we can set up some releases around those conditions as well."
+
+- SeaQ puts a pattern of the person beside the same pattern in a parent, or further back, however far apart they were told, and says a new thread showed up.
+- It asks once and never claims. It never says what a parent felt or did beyond what the person said, and never suggests something happened that the person did not say.
+- After a yes it asks what the person wants. A release for a parent's way and one for a family way are offered, never pushed.
+- Picks by the team: the wordings, asking once, and a parent kept as a role word and never a name. Not built. After the alpha opens.
+
 ## SeaQ's circle has depth, and it looks at what is yours (31 December)
 
 His words, typed: "is there a way to get more depth and more atmosphere in there so that it feels more like a galaxy that you're looking into? Or a universe? Very subtle. Very subtle." Then: "just give it some life of its own. It's really cool as it is. I just want to make sure that ... when you look at it that there's something there, that there's an intelligence there that's, mm, it's me. But there's a lot there."
