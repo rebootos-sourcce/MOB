@@ -79,22 +79,41 @@ function runScope(E){
   const b=s.k==='eye'?'3rd Eye':PMBANDS.find(x=>x.k===s.k).b;
   modes.forEach(m=>{const a=E.sonifyScope({kind:'seat',nm:b},full[0].r,m);
    eq([a.kind,hzOf(a),a.carriers[0].source,a.carriers[0].id],['seat',[s.hz],'seat-anchor',s.k],'seat anchor '+b);});});
- /* the field: seats holding charge, from the reading; silence when unread or empty */
+ /* THE FIELD IS THE PERSON'S OWN, 31 December (engine/sonification.js): the
+    heaviest few places, each at its own register tone, voiced by CQ; silence
+    when unread or nothing held */
  modes.forEach(m=>{
   full.forEach(({p,r})=>{
-   const f=E.sonifyScope(null,r,m), want=r.seats.filter(s=>s.weight>0).map(s=>seatHz(s.seat)).sort((x,y)=>x-y);
-   eq(hzOf(f),want,'field is the charged seats of '+p.nm);
+   load(p);
+   const f=E.sonifyScope(null,r,m), top=r.carrying.slice().sort((x,y)=>y.sq-x.sq||x.i-y.i)[0];
+   yes(f.carriers.length>=1&&f.carriers.length<=5,'a few places, '+p.nm+' '+f.carriers.length);
+   yes(f.carriers.every(c=>r.carrying.some(n=>n.i===c.id)&&releaseRegister(BY[c.id],m).hz===c.hz&&c.w>0),'each is a held place at its own unmoved tone, '+p.nm);
+   eq(f.carriers.slice().sort((x,y)=>y.w-x.w)[0].id,top.i,'the heaviest place is the loudest, '+p.nm);
+   yes(f.carriers.every((c,i)=>!i||c.hz-f.carriers[i-1].hz>=21),'no two tones are close enough to be one, '+p.nm);
    eq(f.kind,'field','field kind');
    eq(E.sonifyScope(undefined,r,m),f,'undefined selection is the field');
+   eq(E.sonifyScope(null,load(p),m),f,'one person is one sound every time, '+p.nm);
   });
+  const heard=full.map(({p})=>hzOf(E.sonifyScope(null,load(p),m)).join(' '));
+  yes(new Set(heard).size>=full.length-2,'people sound different: '+new Set(heard).size+' sets for '+full.length);
+  /* coherence is heard: the same charge read at a low and a high CQ */
+  const src=full.reduce((a,x)=>x.r.carrying.length>a.r.carrying.length?x:a), r0=load(src.p);
+  const at=cq=>E.sonifyScope(null,Object.assign({},r0,{CQ:cq,complete:true}),m), lo=at(5), hi=at(95);
+  yes(lo.rough>0.9&&hi.rough<0.1,'low CQ is rough and high CQ is smooth, '+lo.rough+' '+hi.rough);
+  yes(lo.carriers.length>hi.carriers.length,'low CQ crowds the chord, '+lo.carriers.length+' over '+hi.carriers.length);
+  const near=sc=>Math.min.apply(null,sc.carriers.slice(1).map((c,i)=>c.hz/sc.carriers[i].hz));
+  yes(near(hi)>=1.23&&near(lo)<near(hi),'high CQ is open, low CQ closer, '+near(hi).toFixed(3)+' '+near(lo).toFixed(3));
+  yes(lo.key!==hi.key,'and the key follows, so a switch is heard');
+  eq(E.sonifyScope(null,Object.assign({},r0,{complete:false,answered:1,CQ:5}),m).rough,0.5,'a CQ still waiting on laws is not read as low');
   const b=E.sonifyScope(null,blank,m);
   eq([b.kind,hzOf(b)],['field',[]],'a blank field is silent');
   yes(b.why.length>0,'and says why');
+  eq(E.sonifyScope(null,{unread:false,carrying:[]},m).why,'nothing held','read and nothing held says so');
   eq(hzOf(E.sonifyScope(null,{unread:true},m)),[],'an unread reading is silent');
   eq(hzOf(E.sonifyScope(null,null,m)),[],'no reading is silent');
   eq(hzOf(E.sonifyScope(null,full[0].r,m)),hzOf(E.sonifyScope({},full[0].r,m)),'an empty object is no selection');
  });
- yes(full.some(({r})=>E.sonifyScope(null,r,'linear').carriers.length>0),'some persona carries a field hum');
+ load(full[0].p);
  /* a kind with no leaves keeps the field and says so; it never guesses */
  {const r=full[0].r, f=E.sonifyScope(null,r,'linear');
   [{kind:'law',nm:SINAMES[0]},{kind:'mask',nm:E.MASKS[0].nm},{kind:'dom',nm:E.DOMAINS[0].nm},{kind:'arch',nm:E.ARCH[0].nm},
