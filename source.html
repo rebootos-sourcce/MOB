@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8120 81d5bbe3 2026-12-31 19:02"><head><meta charset="utf-8">
+<html lang="en" data-build="v8135 e2a21da0 2026-12-31 19:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -12808,7 +12808,7 @@ body.tab-quick .mid .col{display:none}
 @media (max-width:720px),(max-height:760px){
 #quickpg .qpg-col{max-width:none;row-gap:28px}
 #quickpg .qpg-t{justify-self:start}
-#quickpg .qpg-pat{grid-area:3/1;justify-self:center;max-width:100%}
+#quickpg .qpg-pat{grid-area:5/1;justify-self:center;max-width:100%}
 }
 @media (max-width:720px){
 #quickpg .qpg-col{row-gap:24px;padding:28px 18px;border-radius:32px}
@@ -12821,6 +12821,71 @@ body.tab-quick .mid .col{display:none}
 #quickpg .qpg-box{order:-2;flex:1 1 100%;margin:0;padding:0;font-size:17px;line-height:26px;height:52px}
 #quickpg .qpg-go{align-self:end;margin:0 22px 19px 0;width:52px;height:52px}
 }
+/* THE TEN PRESETS AND THE LIBRARY, 31 December (ui/presets.js). One button: wide, 48 tall, the name
+   inside on one line. Grey edge at rest, the belief's seat on the edge when chosen. */
+#quickpg .pre-head{grid-area:3/1;justify-self:center;position:relative;display:flex;align-items:center}
+#quickpg .qpg-field,#quickpg .qpg-go{grid-area:2/1}
+#quickpg #pre-view{grid-area:4/1;min-width:0;height:228px;display:flex;flex-direction:column}
+#quickpg .qpg-col{row-gap:28px}
+.pre-seg{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--tw-raise,#FFFFFF)}
+.pre-seg button{min-width:112px;height:var(--tap);padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--tw-mid,#3C4750);font:inherit;font-size:14.5px;font-weight:550;white-space:nowrap;cursor:pointer;transition:background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
+.pre-seg button:hover{background:var(--tw-plate-eef3f6,#EEF3F6)}
+.pre-seg button[aria-selected=true]{background:#7EB8D4;color:#0B1418}
+/* beside the switch and out of its flow, so the switch stays on the card's middle line */
+.pre-turn{position:absolute;left:calc(100% + 12px);top:4px;width:var(--tap);height:var(--tap);display:grid;place-items:center;padding:0;border:1px solid var(--tw-line-93a8b4,#93A8B4);border-radius:50%;background:var(--tw-raise,#FFFFFF);cursor:pointer;transition:opacity var(--t-micro) var(--ease-out),visibility var(--t-micro)}
+.pre-turn.pre-away{opacity:0;visibility:hidden}
+.pre-turn:hover{border-color:var(--tw-ink,#1B1714)}
+.pre-turn svg{width:20px;height:20px;fill:none;stroke:var(--tw-ink,#1B1714);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pre-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pre-groups{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.pre-groups .pre-w{gap:8px}
+.pre-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pre-seg button:focus-visible,.pre-turn:focus-visible{outline:2px solid var(--tw-acc,#2F6F8F);outline-offset:2px}
+.pre-w{display:flex;align-items:center;justify-content:center;gap:10px;box-sizing:border-box;min-width:0;height:48px;padding:0 6px;border:1px solid var(--tw-line-93a8b4,#93A8B4);border-radius:999px;background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);font:inherit;font-size:15px;line-height:20px;font-weight:500;white-space:nowrap;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;transition:border-color .22s var(--ease-out),box-shadow .22s var(--ease-out),transform var(--t-micro) var(--ease-out),background-color var(--t-micro) var(--ease-out),color var(--t-micro) var(--ease-out)}
+.pre-w svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--tw-mid,#3C4750);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pre-w:hover{border-color:var(--tw-ink,#1B1714);transform:translateY(-1px)}
+.pre-w:active{transform:scale(.97)}
+.pre-w:focus-visible{outline:2px solid var(--tw-acc,#2F6F8F);outline-offset:2px}
+#quickpg .qpg-go{transition:background-color .22s var(--ease-out),box-shadow .22s var(--ease-out)}
+#quickpg .qpg-col:not(.qpg-lit) .qpg-go{background:var(--tw-plate-c3cdd3,#C3CDD3)}
+#quickpg .qpg-col.qpg-lit .qpg-go{box-shadow:0 0 0 6px rgba(126,184,212,.45)}
+.pre-fly{position:fixed;left:0;top:0;z-index:60;white-space:nowrap;pointer-events:none;font:450 20px/30px 'Onest',var(--sans),sans-serif;color:var(--tw-ink,#1B1714)}
+.pre-w.pre-done{border-color:var(--tw-line-cbd7de,#CBD7DE);background:var(--tw-plate-f1f5f7,#F1F5F7);color:var(--tw-mid,#57504A)}
+.pre-w.pre-done svg{stroke:var(--tw-art-2a7a5c,#2A7A5C)}
+/* chosen has one look on this card: the switch, a library group and a pressed preset */
+.pre-w.pre-w[aria-pressed=true],.pre-w.pre-w[aria-selected=true]{border-color:#7EB8D4;background:#7EB8D4;color:#0B1418;font-weight:550}
+.pre-w.pre-w[aria-pressed=true] svg,.pre-w.pre-w[aria-selected=true] svg{stroke:#0B1418}
+@media (max-width:720px){
+/* two across on a phone, the Library on its own full row, so no name is cut */
+#quickpg.iq{padding:16px 8px}
+#quickpg .qpg-col{row-gap:12px;padding:16px 10px}
+#quickpg .qpg-in{padding:14px 14px 12px;row-gap:8px}
+#quickpg .qpg-go{margin:0 20px 17px 0}
+#quickpg .qpg-pat{flex-direction:row;justify-content:center;gap:8px}
+#quickpg .qpg-lab span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#quickpg .qpg-stops{flex:1}
+/* the switch takes the title's place: the bar above already says Quick release */
+#quickpg .qpg-t{grid-area:1/1;justify-self:start;align-self:start;width:1px;height:1px;min-width:0;min-height:0;margin:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+/* the second pin line would cross the buttons */
+#quickpg .qpg-col::before{display:none}
+#quickpg .pre-head{grid-area:1/1;justify-self:start}
+#quickpg .qpg-field,#quickpg .qpg-go{grid-area:2/1}
+#quickpg #pre-view{grid-area:3/1;height:308px;justify-content:center}
+#quickpg .qpg-pat{grid-area:4/1}
+.pre-seg button{min-width:0;padding:0 14px;font-size:13.5px}
+.pre-turn{position:static;margin-left:8px;top:0}
+#quickpg .pre-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#quickpg .pre-list{gap:8px}
+#quickpg .pre-groups{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+#quickpg #pre-view .pre-w{height:44px;font-size:13px;gap:6px;padding:0 2px}
+/* words only here: a symbol beside the longest name runs over the edge at 390 */
+#quickpg #pre-view .pre-board svg:not(.pre-tick){display:none}
+/* three across in the library: a long name takes a second line */
+#quickpg #pre-view .pre-list .pre-w{height:48px;padding:0 10px;white-space:normal;text-align:center;line-height:16px}
+#quickpg #pre-view .pre-w svg{width:14px;height:14px}
+}
+@media (prefers-reduced-motion:reduce){.pre-w,.pre-seg button,.pre-turn{transition:none}}
+body.rm .pre-w,body.rm .pre-seg button,body.rm .pre-turn{transition:none}
 @media (prefers-reduced-motion:reduce){#quickpg .qpg-col *{transition:none}}
 /* THE CARD FITS THE WINDOW, 20 December. It is the comp's 798 by 764 at 1440 by 900, its top at y 130, and it
    is zoomed as the comp is (qrPopFit, ui/quickrelease.js: the smaller of the width over 1440 and the height
@@ -15305,7 +15370,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6b8aa0:#A7BAC7;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-74:rgba(236,238,238,0.814);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-d9d6d2:#364045;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e7e4df:#222A2E;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-efedea:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6b8aa0:#6b8aa0;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a7a5c:#81D4B5;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6b8aa0:#A7BAC7;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-74:rgba(236,238,238,0.814);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-d9d6d2:#364045;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c3cdd3:#313C42;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e7e4df:#222A2E;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-efedea:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a7a5c:#2A7A5C;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6b8aa0:#6b8aa0;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -66156,8 +66221,9 @@ function profDelete(id){
  if(typeof mirrorForget==='function')mirrorForget(p.id);
  /* and what this browser kept for it between visits, 25 December: the
     release picks (ui/imprints.js), the words in the Quick box
-    (ui/quickrelease.js) and a run a reload cut off (ui/release.js) */
- ['source.picks.','source.quickdraft.','source.relrun.'].forEach(function(k){
+    (ui/quickrelease.js), a run a reload cut off (ui/release.js) and which
+    preset buttons are done (ui/presets.js) */
+ ['source.picks.','source.quickdraft.','source.relrun.','source.presets.'].forEach(function(k){
   try{ if(typeof STORE.remove==='function')STORE.remove(k+p.id); else STORE.set(k+p.id,''); }catch(e){}});
  return {name:p.name, id:p.id, moved:cur, receiptsKept:rf.ok?0:rcptOf(p.id,true).length};}
 
@@ -134206,7 +134272,7 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){if(typeof relQuietOff==='function')relQuietOff();relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();
+function relClose(){if(typeof relQuietOff==='function')relQuietOff();relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof presetBody==='function')presetBody();
  /* the yes and no under a question about this release go with it: closed, they answered nothing */
  if(typeof hubCardPaint==='function')hubCardPaint();
  if(typeof hubRestDone==='function')hubRestDone();
@@ -138791,6 +138857,8 @@ function qrGo(text,ids,limit,total,marks){
  var o=qrOpen(text,ids,limit,true,total,marks);
  if(!o.t)return Promise.resolve(qrFail(o.code));
  var t=o.t, runId=RUN.id, profile=CURP, scope='device:'+runId;
+ /* which preset button, if any, this run came from (ui/presets.js) */
+ if(typeof presetRan==='function')presetRan(runId,t);
  /* THE VOICE DECIDES THE MODE, AT THE PRESS AND NEVER AFTER, 4 December. With
     Voice on, every line goes to the voice provider, and the person's own
     clause in a line there is unapproved external narrative processing
@@ -139035,9 +139103,15 @@ if(typeof atuResize==='function')atuResize(qpgGrow);
    heaviest addresses on this record by their own charge, the order every
    door sorts by (relRerunPick). Never an empty plan from a sentence. */
 function qpgIds(text){
+ /* a preset button's words as it put them (presetExact, ui/presets.js) */
+ var kept=typeof presetExact==='function'?presetExact(text):[];
+ if(kept.length)return [kept[0].i];
  var f=qrFoundFromText(text).map(function(n){return n.i;});
  /* words that name an address are the person asking for it, today or not */
  if(f.length)return f;
+ /* a preset's line that names none has its own address (ui/presets.js) */
+ var own=typeof presetAt==='function'?presetAt(text):[];
+ if(own.length)return [own[0].i];
  /* words that name none: the heaviest addresses this record carries that have
     not been released today (relDayFresh), so asking twice in a day never serves
     the same three twice. When everything heavy is done for today, none. */
@@ -139061,11 +139135,12 @@ function qpgRun(raw,mkUse,box,total,pick,unsaid){
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
+ if(typeof presetBare==='function'&&presetBare(t)){status('Type what it is after those words, then press Start.','fail'); if(box)box.focus(); return;}
  /* words that name an addiction open the grip release and no other, 31 December (engine/grip.js) */
  var grip=!pick&&(gripIn(t)||gripHint(t));
- if(grip){var told=qrStoryOf(t); if(typeof sfx==='function')sfx('tap'); gripOpen(grip.thing,tot,told?{story_t:told.t}:undefined); return;}
+ if(grip){var told=qrStoryOf(t); if(typeof sfx==='function')sfx('tap'); gripOpen(grip.thing,tot,told?{story_t:told.t}:undefined); if(RUN.open&&typeof presetRan==='function')presetRan(RUN.id,t); return;}
  var ids=pick||qpgIds(t);
- if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'Nothing on this record is open to release yet.','fail'); return;}
+ if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'These words name no feeling yet, and this record holds nothing else to release. Add how it feels, such as afraid, ashamed or angry, then press Start.','fail'); return;}
  if(typeof sfx==='function')sfx('tap');
  if(typeof showOnly==='function'&&showOnly()){
   /* A WORKED EXAMPLE SHOWS THE POP-UP AND RUNS NOTHING (the 16 October
@@ -139126,7 +139201,7 @@ function qpgRender(){
   h.innerHTML='<div class="qpg-col">'
    /* the phone's way out (qpgCss): first in the keyboard order, on the title's row, hidden on the computer */
    +'<button type="button" class="qpg-x" id="qpg-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-   +'<h1 class="qpg-t"><i class="qpg-mark">'+QPG_BOLT+'</i><span>Quick Release</span></h1>'
+   +'<h1 class="qpg-t"><i class="qpg-mark">'+QPG_BOLT+'</i><span>Quick release</span></h1>'
    /* the order in the page is the keyboard order: the line, the two sounds, the stops, the bolt. The
       stylesheet puts the sounds left of the line and the stops beside the title */
    +'<div class="qpg-field"><div class="qpg-in">'
@@ -139165,7 +139240,8 @@ function qpgRender(){
     overwrite a setting the person made. ui.qpgbin notes it was offered, so a later choice,
     on or off, is never touched. */
  stToneDefault();
- qpgSync();}
+ qpgSync();
+ if(typeof presetsMount==='function')presetsMount(h);}
 /* THE RELEASE POP-UP, the ready screen of a Quick Release run, drawn from the
    approved comp. relRender calls it where it used to draw the full screen
    ready page; the ids (relx, relqrgo) are the ones release.js already binds,
@@ -139253,6 +139329,318 @@ function qrPopHtml(rq){
   +(showOnly()?relExampleHtml('qpop-go'):'<button type="button" class="qpop-go" id="relqrgo"'+(rq.going?' disabled':'')+'>'+(rq.going?'Starting':'Begin')+'</button>'))+'</div>';}
 
 try{window.__at&&window.__at('ui/quickrelease.js');}catch(e){}
+/* ============================================================
+   THE PRESETS, 31 December (DECISIONS.md, "The quick release gets ten presets,
+   with a library behind them"). Twelve buttons on the Quick page, an arrow that
+   turns the board to the next twelve, and a switch at the top of the card from
+   Common to the Library, which opens in the same place. A button carries a
+   short name; pressing it sends the belief behind the name into the page's own
+   box, where the person can add their part, and Start is the press the page
+   already has (qpgGenerate). Nothing here plans, spends or keeps anything.
+   A button whose release ran to its end is marked for that day, then steps
+   aside. All of that is read off this device's own release receipts and its
+   kept stories. The note this keeps, which button a run came from and what is
+   on the board, lives in the browser store beside the record, never in it,
+   and nothing is sent.
+   ============================================================ */
+/* the art director's sixteen line symbols, one grammar: 24 box, one open line */
+var PRESET_IC={
+ good:'M12.0 3.4L14.3 9.4L20.7 9.8L15.7 13.8L17.4 20.0L12.0 16.5L6.6 20.0L8.3 13.8L3.3 9.8L9.7 9.4Z',
+ look:'M12 2.5a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13zM10.5 15.4v4.7a1.5 1.5 0 0 0 3 0v-4.7M9.3 10.2l3.4-3.4M12.4 11.2l2-2',
+ worry:'M12.0 12.8L11.7 12.9L11.4 13.0L11.1 12.9L10.7 12.7L10.4 12.4L10.2 12.0L10.1 11.5L10.1 10.9L10.3 10.3L10.7 9.8L11.3 9.4L12.0 9.2L12.8 9.1L13.6 9.2L14.4 9.6L15.1 10.2L15.6 11.0L15.9 12.0L15.9 13.0L15.7 14.1L15.1 15.1L14.3 15.9L13.2 16.6L12.0 16.9L10.7 16.9L9.4 16.5L8.2 15.8L7.2 14.8L6.4 13.5L6.1 12.0L6.1 10.4L6.6 8.9L7.4 7.4L8.7 6.3L10.2 5.5L12.0 5.0L13.8 5.1L15.6 5.7L17.3 6.7L18.6 8.2L19.5 10.0L20.0 12.0L19.9 14.1L19.2 16.2L18.0 18.0L16.3 19.5L14.3 20.5L12.0 21.0',
+ heart:'M12 20.5l-7.6-7.4a5 5 0 0 1 7-7.2l.6.6.6-.6a5 5 0 0 1 7 7.2zM12 6.5l-2 3.4 3.4 2-2 3.4',
+ alone:'M12 6.6a2.3 2.3 0 1 0 0 4.6a2.3 2.3 0 1 0 0-4.6zM8 17a4 4 0 0 1 8 0M20.8 15.6A9.5 9.5 0 0 1 15.6 20.8M8.4 20.8A9.5 9.5 0 0 1 3.2 15.6M3.2 8.4A9.5 9.5 0 0 1 8.4 3.2M15.6 3.2A9.5 9.5 0 0 1 20.8 8.4',
+ heard:'M6.5 9.5a5.5 5.5 0 0 1 11 0c0 3.2-3 4.2-3 7.2a3.3 3.3 0 0 1-6 1.9M9.8 9.6a2.2 2.2 0 0 1 4.4 0c0 1.6-1.7 2-2.2 3.4',
+ trust:'M8 11.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9zM11.2 12.8L20 4M17 7l2.6 2.6M14.4 9.6l2.4 2.4',
+ think:'M2.5 12s3.5-6.5 9.5-6.5s9.5 6.5 9.5 6.5s-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z',
+ deserve:'M4.5 11v8.5a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V11M3 7.5h18V11H3zM12 7.5v13M12 7.5c-1.6-4.2-6.2-4-5.6-1.6c.4 1.4 3 1.6 5.6 1.6zM12 7.5c1.6-4.2 6.2-4 5.6-1.6c-.4 1.4-3 1.6-5.6 1.6z',
+ habit:'M10.2 13.8a4 4 0 0 0 5.7 0l3.3-3.3a4 4 0 0 0-5.7-5.7l-1.4 1.4M13.8 10.2a4 4 0 0 0-5.7 0l-3.3 3.3a4 4 0 0 0 5.7 5.7l1.4-1.4',
+ fear:'M20 14.6A8.5 8.5 0 1 1 9.4 4a6.6 6.6 0 0 0 10.6 10.6zM17.8 3.6a1.4 1.4 0 1 0 0 2.8a1.4 1.4 0 1 0 0-2.8z',
+ worth:'M7 4h10l4 5.5l-9 11l-9-11zM3 9.5h18M10 4L8.5 9.5l3.5 11l3.5-11L14 4',
+ control:'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 9.6a2.4 2.4 0 1 0 0 4.8a2.4 2.4 0 1 0 0-4.8zM12 14.4V21M9.7 11.3L3.5 9.2M14.3 11.3l6.2-2.1',
+ love:'M12 20.5l-7.6-7.4a5 5 0 0 1 7-7.2l.6.6.6-.6a5 5 0 0 1 7 7.2z',
+ work:'M5 7.5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zM9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3 13h18',
+ away:'M12 4.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7zM5 20.5a7 7 0 0 1 14 0'};
+/* [symbol, name]. The first board. A name fills the same line here and in the library */
+var PRESET_TOP=[
+ ['good','Not good enough'],
+ ['look','How I look'],
+ ['worry',"Worry that won't stop"],
+ ['heart','A broken heart'],
+ ['alone','Feeling alone'],
+ ['heard','Not being heard'],
+ ['trust','Trusting people'],
+ ['think','What people think'],
+ ['deserve','Not deserving it'],
+ ['habit',"A habit I can't stop"],
+ ['fear','Fear of failing'],
+ ['control','All on me']];
+/* the library: his own lists (LIBRARY.md), six groups of nine, lines word for word, but the habit's, which
+   opens on the words the grip release hears. The number is the address a line releases when its words name
+   none, chosen by the feeling and the seat the line is about (engine/data/nodes.js) */
+var PRESET_LIB=[
+ ['fear','Fear',[
+  ['Fear of the dark','I\'m not safe in the dark',1],
+  ['Worry that won\'t stop','I can\'t stop overthinking',45],
+  ['Afraid of everything','I\'m afraid of everything',1],
+  ['Fear of failing','I will fail',45],
+  ['Taking risks','Taking risks is unsafe',5],
+  ['Can\'t relax','I\'m afraid to let go and relax',4],
+  ['Always on guard','I need to guard myself constantly',79],
+  ['Unsafe at rest','I am unsafe when I rest',79],
+  ['Moving forward','Moving forward feels unsafe',11]]],
+ ['worth','Worth',[
+  ['Not good enough','I\'m not good enough',44],
+  ['Not enough','I\'m not enough',44],
+  ['How I look','I judge myself solely based on appearance',46],
+  ['Not deserving it','I don\'t deserve success or happiness',44],
+  ['Must be perfect','I must be perfect to be loved',40],
+  ['Needing approval','I\'m unworthy without approval',31],
+  ['Just average','I\'m just average, not special',69],
+  ['Doubting myself','I doubt my abilities',85],
+  ['Taking up space','I am too much if I assert myself',65]]],
+ ['control','Control',[
+  ['Letting go','I can\'t let go of control',4],
+  ['All on me','I have to do it all myself',54],
+  ['Losing control','I must be in control to be secure',4],
+  ['Being right','I need to be right all the time',72],
+  ['Can\'t make mistakes','I can\'t make mistakes',40],
+  ['Asking for help','I can\'t ask for help',65],
+  ['Slowing down','Relaxation isn\'t productive',12],
+  ['Staying alert','I must always stay alert',79],
+  ['A habit I can\'t stop','I\'m addicted to ',17]]],
+ ['love','Love',[
+  ['A broken heart','I struggle to let go of past ties',55],
+  ['Trusting people','I feel uncertain in relying on others',78],
+  ['What people think','Others\' opinions determine my value',31],
+  ['Being rejected','Openness leads to rejection',61],
+  ['Saying what I mean','I\'m afraid to express my truth',65],
+  ['Getting close','I\'m afraid of letting others get too close',56],
+  ['Putting myself first','It\'s selfish to put myself first',3],
+  ['Needing to be needed','I need to be needed',63],
+  ['Past hurts','I avoid revisiting my past hurts',62]]],
+ ['work','Work',[
+  ['Being found out','I\'m a fraud',2],
+  ['Work is my worth','My work defines my value',94],
+  ['Working all the time','I need to work all the time to be successful',12],
+  ['Doing it myself','If I want something done right, I must do it myself',4],
+  ['Failure','Failure is not an option',41],
+  ['Having the answers','I must always have the answers',81],
+  ['No time','I don\'t have enough time',7],
+  ['Money','Material gain equals success',35],
+  ['Taking feedback','Feedback means I\'m failing',46]]],
+ ['away','Alone',[
+  ['Feeling alone','I\'m alone',53],
+  ['On my own','I\'m always on my own',13],
+  ['Not belonging','I don\'t belong',107],
+  ['Not being heard','My words don\'t hold value',65],
+  ['Not understood','No one understands me',53],
+  ['Better alone','I\'m better alone',56],
+  ['Standing out','It\'s better to stay unnoticed',2],
+  ['Fitting in','I have to blend in to be accepted',66],
+  ['Carrying it alone','I must carry my own burdens',54]]]];
+var PRESET_ON='', PRESET_VIEW='top', PRESET_SET=0, PRESET_GROUP=0;
+var PRESET_NOTE='source.presets.';
+var PRESET_TICK='M5 12.5l4.5 4.5L19 7.5';
+var PRESET_TURN_IC='M19.6 13.6a7.8 7.8 0 1 1-2.3-7.1L20 9M20 4v5h-5';
+/* name to {sym, name, line}, and the library order, one of each group in turn */
+var PRESET_BY={}, PRESET_ORDER=[];
+(function(){
+ for(var i=0;i<9;i++)PRESET_LIB.forEach(function(g){
+  var p=g[2][i]; PRESET_BY[p[0]]={sym:g[0],name:p[0],line:p[1],at:p[2]}; PRESET_ORDER.push(p[0]);});
+ PRESET_TOP.forEach(function(p){PRESET_BY[p[1]].sym=p[0];});})();
+function presetWho(){
+ return (typeof STORE_BOUND!=='undefined'&&STORE_BOUND&&CURP&&CURP.id&&!showOnly(CURP))?CURP.id:'';}
+function presetNote(){
+ var n=null;
+ try{n=JSON.parse(STORE.get(PRESET_NOTE+presetWho())||'null');}catch(e){}
+ return n&&n.v===1&&n.runs?n:{v:1,runs:{},board:null};}
+function presetKeep(n){
+ var k=PRESET_NOTE+presetWho(), t=JSON.stringify(n);
+ try{STORE.set(k,t); if(STORE.get(k)===t)return;}catch(e){}
+ status('This browser would not save which buttons are done, so their marks will not be kept.','fail');}
+function presetFlat(x){return String(x||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();}
+/* a button's own words, unchanged, play the line's own address: the word reader hears the words and not the
+   belief ("I'm not enough" read as Restless). Worry keeps what its words reach, and the habit is the grip's */
+function presetExact(words){
+ var bare=function(x){return presetFlat(x).replace(/[.!?\s]+$/,'');}, t=bare(words);
+ var name=PRESET_ORDER.filter(function(x){return bare(PRESET_BY[x].line)===t;})[0];
+ if(!name||name==="Worry that won't stop"||name==="A habit I can't stop")return [];
+ var n=BY[PRESET_BY[name].at]; return n&&n.cf?[n]:[];}
+/* the address of the library line the words open with, for words that name none (qpgIds) */
+function presetAt(words){
+ var t=presetFlat(words), hit=null;
+ PRESET_ORDER.forEach(function(x){var p=PRESET_BY[x], l=presetFlat(p.line);
+  if((t===l||t.indexOf(l+' ')===0||t.indexOf(l+',')===0||t.indexOf(l+'.')===0)&&(!hit||l.length>presetFlat(hit.line).length))hit=p;});
+ return hit&&BY[hit.at]&&BY[hit.at].cf?[BY[hit.at]]:[];}
+/* the habit's words with nothing after them name nothing: Start asks for the word and runs nothing */
+function presetBare(words){return /^i(?:'m| am) addicted to\W*$/.test(presetFlat(words));}
+/* the run a press on Start became. qrGo and the grip door call this with the run's id and its words; it is
+   noted only when those words still open with the line a button put there */
+function presetRan(runId,words){
+ if(!presetWho()||!runId||!PRESET_ON||presetFlat(words).indexOf(presetFlat(PRESET_ON))!==0)return;
+ var name=PRESET_ORDER.filter(function(x){return PRESET_BY[x].line===PRESET_ON;})[0]; if(!name)return;
+ var n=presetNote(); n.runs[runId]=name; presetKeep(n);}
+/* the library names a story carries: its words hold the line, or it reaches every address the line reaches.
+   The habit is carried by a story the grip release hears. A line's addresses are read once and a story once:
+   the reader is the dear part, and it ran once a line a story on every draw */
+var PRESET_REACH={}, PRESET_READ=0, PRESET_SAID={}, PRESET_DUE=0, PRESET_MORE=false;
+function presetHeard(text){
+ if(!text)return [];
+ if(PRESET_SAID.hasOwnProperty(text))return PRESET_SAID[text];
+ /* a draw reads lines and stories for 12 ms and no more; what is left is read after it, and the board waits */
+ while(PRESET_READ<PRESET_ORDER.length){
+  if(performance.now()>PRESET_DUE){PRESET_MORE=true; return [];}
+  var x=PRESET_ORDER[PRESET_READ++];
+  PRESET_REACH[x]=qrFoundFromText(PRESET_BY[x].line).map(function(a){return a.i;});}
+ if(performance.now()>PRESET_DUE){PRESET_MORE=true; return [];}
+ if(srcSafe(text))return PRESET_SAID[text]=[];
+ var t=presetFlat(text), at={};
+ qrFoundFromText(text).forEach(function(a){at[a.i]=1;});
+ return PRESET_SAID[text]=PRESET_ORDER.filter(function(name){
+  if(name==="A habit I can't stop")return !!gripIn(text);
+  if(t.indexOf(presetFlat(PRESET_BY[name].line))>=0)return true;
+  var ids=PRESET_REACH[name];
+  return ids.length>0&&ids.every(function(a){return at[a];});});}
+/* WHERE EACH NAME STANDS: 'today' released today, 'gone' released before and stepped aside, 'back' released
+   before and carried again by a story kept since. A run ended early marks nothing. And the board: twelve
+   names, a gone one's place taken first by what a kept story carries, else by the next name not yet done */
+function presetState(){
+ var st={}, board=PRESET_TOP.map(function(p){return p[1];}), pid=presetWho();
+ PRESET_DUE=performance.now()+12; PRESET_MORE=false;
+ if(!pid)return {st:st,board:board};
+ var n=presetNote(), last={};
+ rcptOf(pid,false).forEach(function(r){
+  var name=r&&!r.halted&&n.runs[r.id];
+  if(name&&PRESET_BY[name]&&!(last[name]>r.t))last[name]=r.t;});
+ var said=((CURP.story&&CURP.story.entries)||[]).slice().sort(function(a,b){return String(b.t).localeCompare(String(a.t));});
+ var today=relDayStamp();
+ Object.keys(last).forEach(function(name){
+  st[name]=relDayStamp(last[name])===today?'today'
+   :said.some(function(e){return e.t>last[name]&&presetHeard(e.text).indexOf(name)>=0;})?'back':'gone';});
+ if(n.board&&n.board.length===board.length&&n.board.every(function(x){return PRESET_BY[x];}))board=n.board.slice();
+ /* stories still unread: nothing steps aside or moves until they are, a moment later (presetBody) */
+ if(PRESET_MORE){Object.keys(st).forEach(function(x){if(st[x]!=='today')delete st[x];}); return {st:st,board:board};}
+ var was=board.join('|');
+ var free=function(x){return st[x]!=='gone'&&st[x]!=='today'&&board.indexOf(x)<0;};
+ var backs=PRESET_ORDER.filter(function(x){return st[x]==='back';});
+ /* a gone name's place: one that came back, else what a kept story carries, newest first, else the next */
+ var fill=function(){
+  var c=backs.filter(free)[0];
+  for(var i=0;!c&&i<said.length;i++)c=presetHeard(said[i].text).filter(free)[0];
+  return c||PRESET_ORDER.filter(free)[0];};
+ board.forEach(function(x,i){
+  if(st[x]!=='gone')return;
+  var c=fill(); if(c&&!PRESET_MORE)board[i]=c;});
+ /* one that came back returns even when no place is empty: it takes the last place nobody has released */
+ backs.filter(function(x){return board.indexOf(x)<0;}).forEach(function(x){
+  for(var i=board.length-1;i>=0;i--)if(!st[board[i]]){board[i]=x; return;}});
+ if(board.join('|')!==was){n.board=board; presetKeep(n);}
+ return {st:st,board:board};}
+/* the boards the arrow turns through: the board, then every other name not stepped aside, twelve at a time.
+   No name is on two of them */
+function presetSets(s){
+ s=s||presetState();
+ var rest=PRESET_ORDER.filter(function(x){return s.board.indexOf(x)<0&&s.st[x]!=='gone';}), out=[s.board];
+ for(var k=0;k<rest.length;k+=12)out.push(rest.slice(k,k+12));
+ return out;}
+function presetSvg(d,cls){
+ return '<svg'+(cls?' class="'+cls+'"':'')+' viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';}
+function presetStill(){
+ return matchMedia('(prefers-reduced-motion:reduce)').matches||document.body.classList.contains('rm');}
+/* Start is lit while the box holds words, and the pressed button stays marked
+   while the box still opens with its line */
+/* Start is lit while the box holds words, and the pressed button stays marked while the box still opens
+   with its line */
+function presetSync(){
+ var h=document.getElementById('quickpg'), box=document.getElementById('qpg-text'); if(!h||!box)return;
+ h.querySelector('.qpg-col').classList.toggle('qpg-lit',!!box.value.trim());
+ if(PRESET_ON&&box.value.indexOf(PRESET_ON)!==0)PRESET_ON='';
+ [].forEach.call(h.querySelectorAll('[data-line]'),function(b){
+  b.setAttribute('aria-pressed',String(b.getAttribute('data-line')===PRESET_ON));});}
+function presetLand(line){
+ var box=document.getElementById('qpg-text'); if(!box)return;
+ PRESET_ON=line; box.value=line;
+ /* the page's own handler keeps the words as a typed release is kept */
+ box.dispatchEvent(new Event('input',{bubbles:true}));
+ box.focus(); box.setSelectionRange(line.length,line.length);}
+/* the line glides from the button it was pressed on into the box */
+function presetFill(line,from){
+ var box=document.getElementById('qpg-text'); if(!box)return;
+ if(!from||presetStill()){presetLand(line);return;}
+ var a=from.getBoundingClientRect(), b=box.getBoundingClientRect(), s=document.createElement('span');
+ s.className='pre-fly'; s.textContent=line; s.setAttribute('aria-hidden','true');
+ document.body.appendChild(s);
+ var x=a.left+a.width/2-s.offsetWidth/2, y=a.top+a.height/2-s.offsetHeight/2;
+ var hint=box.placeholder; box.value=''; box.placeholder='';
+ s.animate([{transform:'translate('+x+'px,'+y+'px)',opacity:0},
+   {opacity:1,offset:.2},
+   {transform:'translate('+b.left+'px,'+(b.top+(b.height-s.offsetHeight)/2)+'px)',opacity:1}],
+  {duration:320,easing:'cubic-bezier(.22,1,.36,1)',fill:'forwards'}).onfinish=function(){s.remove();box.placeholder=hint;presetLand(line);};}
+/* one button. A released one keeps its place for the day, with a tick for its symbol and a quieter edge.
+   In the library the tick stays, and only the group carries a symbol */
+function presetButton(name,s,lib){
+ var p=PRESET_BY[name], how=s.st[name];
+ var done=how==='today'||(lib&&how==='gone'), back=how==='back';
+ return '<button type="button" class="pre-w'+(done?' pre-done':'')+'"'
+  +' data-name="'+esc(name)+'" data-tip-k="'+esc(name)+'" data-tip="'+esc(back?p.line.trim()+'. It came back.':p.line)+'" data-line="'+esc(p.line)+'" aria-pressed="false"'
+  +(done||back?' aria-label="'+esc(name+(back?', came back':how==='today'?', released today':', released'))+'"':'')+'>'
+  +(done?presetSvg(PRESET_TICK,'pre-tick'):lib?'':presetSvg(PRESET_IC[p.sym]))+'<span>'+esc(name)+'</span></button>';}
+function presetBody(){
+ var el=document.getElementById('pre-view'); if(!el)return;
+ var lib=PRESET_VIEW==='lib', s=presetState(), html;
+ if(lib){
+  var g=PRESET_LIB[PRESET_GROUP];
+  html='<div class="pre-groups" role="tablist">'+PRESET_LIB.map(function(x,i){
+    return '<button type="button" role="tab" class="pre-w pre-tab" data-g="'+i+'" aria-selected="'+(i===PRESET_GROUP)+'">'+presetSvg(PRESET_IC[x[0]])+'<span>'+esc(x[1])+'</span></button>';}).join('')
+   +'</div><div class="pre-list" role="tabpanel">'+g[2].map(function(p){return presetButton(p[0],s,true);}).join('')+'</div>';
+ } else {
+  var sets=presetSets(s); PRESET_SET%=sets.length;
+  html='<div class="pre-board">'+sets[PRESET_SET].map(function(x){return presetButton(x,s,false);}).join('')+'</div>';}
+ /* redrawn only when it changed, so a render elsewhere does not take the focus */
+ if(el.preHtml!==html){el.innerHTML=html; el.preHtml=html;}
+ var h=el.parentNode;
+ [].forEach.call(h.querySelectorAll('[data-view]'),function(b){
+  b.setAttribute('aria-selected',String(b.getAttribute('data-view')===PRESET_VIEW));});
+ h.querySelector('.pre-turn').classList.toggle('pre-away',lib);
+ presetSync();
+ if(PRESET_MORE)setTimeout(presetBody,0);}
+/* a new view, from the switch or a group: fades in and rises; the end state at once where motion is off */
+function presetRise(){
+ var el=document.getElementById('pre-view'); if(!el||presetStill())return;
+ el.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});}
+/* the next twelve: the old board slides off, the new one slides on; at once where motion is off */
+function presetTurn(){
+ var el=document.getElementById('pre-view'), arrow=document.querySelector('#quickpg .pre-turn svg'); if(!el)return;
+ function swap(){PRESET_SET++; presetBody();}
+ if(presetStill()){swap();return;}
+ arrow.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:420,easing:'cubic-bezier(.22,1,.36,1)'});
+ el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-24px)'}],{duration:200,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'}).onfinish=function(){
+  this.cancel(); swap();
+  el.animate([{opacity:0,transform:'translateX(24px)'},{opacity:1,transform:'none'}],{duration:220,easing:'cubic-bezier(.22,1,.36,1)'});};}
+/* qpgRender calls this each time it draws the Quick page */
+function presetsMount(h){
+ var col=h.querySelector('.qpg-col'); if(!col)return;
+ if(!col.querySelector('#pre-view')){
+  var top=document.createElement('div'); top.className='pre-head';
+  top.innerHTML='<div class="pre-seg" role="tablist" aria-label="Show">'
+   +'<button type="button" role="tab" data-view="top">Common</button><button type="button" role="tab" data-view="lib">Library</button></div>'
+   +'<button type="button" class="pre-turn" aria-label="Next twelve" title="Next twelve">'+presetSvg(PRESET_TURN_IC)+'</button>';
+  var v=document.createElement('div'); v.id='pre-view';
+  col.appendChild(top); col.appendChild(v);
+  top.onclick=function(ev){
+   var b=ev.target.closest('[data-view]');
+   if(b){if(PRESET_VIEW!==b.getAttribute('data-view')){PRESET_VIEW=b.getAttribute('data-view'); presetBody(); presetRise();}}
+   else if(ev.target.closest('.pre-turn'))presetTurn();};
+  v.onclick=function(ev){
+   var t=ev.target.closest('.pre-tab');
+   if(t){PRESET_GROUP=+t.getAttribute('data-g'); presetBody(); presetRise(); v.querySelector('[aria-selected="true"]').focus(); return;}
+   var b=ev.target.closest('[data-line]'); if(b)presetFill(b.getAttribute('data-line'),b);};
+  h.querySelector('#qpg-text').addEventListener('input',presetSync);
+  presetBody();}
+ else presetBody();}
+
+try{window.__at&&window.__at('ui/presets.js');}catch(e){}
 /* ============================================================
    THE WRITTEN RELEASE, the page half. 22 December. The owner, asked "May a model
    on our server write the release from a person's story? That sends the story off
@@ -190185,5 +190573,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015223730"></div>
+<div id="eof" hidden data-len="015251535"></div>
 </body></html>
