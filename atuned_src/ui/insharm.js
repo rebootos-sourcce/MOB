@@ -6,7 +6,7 @@
 
    WHAT SOUNDS is decided by sonifyScope (engine/sonification.js) and by
    nothing here: an address's register tone, a seat's anchor, the distinct
-   tones of a parent's leaves, or the seats holding charge when nothing is
+   tones of a parent's leaves, or the heaviest few places when nothing is
    selected. This file invents no pitch. It plays what the engine names.
 
    OVERRIDDEN IN PART, 5 December: "what the panel is looking at" sounds only
@@ -167,11 +167,11 @@ function insHarmRetire(v,fast){
    again, because it never stopped sounding.
 
    ADDRESS AMPLITUDE, NOT PITCH, 15 December, the board's own name for it. A
-   point's tone is its identity and never moves; charge is carried by how loud
-   the point is, not by a shift in pitch. So the ambient field hum is loudest
-   at the seat holding the most charge, the one with the most to work on. When
-   insHarmWeighField has attached a weight to each carrier, which it does for
-   the field scope alone, the level is split by those weights; they sum to one,
+   place's tone is its identity and never moves; charge is carried by how loud
+   the place is, not by a shift in pitch. So the field is loudest at the place
+   holding the most charge, the one with the most to work on. Where the engine
+   has given each carrier a weight, which it does for the field scope alone
+   (sonifyFieldScope), the level is split by those weights; they sum to one,
    so the peak is still INSH_LEVEL and nothing is louder than the even split
    was. A scope with no weights, which is every isolated pick, splits the level
    evenly as it always did. The Avatar signature keeps the opposite rule for
@@ -189,20 +189,6 @@ function insHarmSet(ac,carriers){
   next.push(v);});
  INSH.voices.forEach(function(v){ if(keep.indexOf(v)<0)insHarmRetire(v,INSH.retiring.length>=INSH_RETIRE_MAX); });
  INSH.voices=next;}
-/* the charge each field voice carries, read off the reading the hum was handed
-   and nothing else. The field scope's carriers are seat anchors keyed by the
-   seat key (sonifySeatCarrier's id), so a carrier's weight is its seat's own
-   charge, r.seats[].weight. Only the field scope is weighted: an isolated pick
-   is the collective sound, its leaves together, and stays evenly split. A
-   carrier whose seat is not in the reading, which a field scope built from the
-   reading never has, weighs zero rather than guessing a level for it. */
-function insHarmWeighField(sc,r){
- if(!sc||sc.kind!=='field'||!Array.isArray(sc.carriers)||!r||r.unread||!Array.isArray(r.seats))return;
- var byKey={};
- r.seats.forEach(function(s){
-  var p=PMBANDS.filter(function(x){return x.b===s.seat;})[0];
-  if(p&&typeof s.weight==='number')byKey[p.k]=s.weight;});
- sc.carriers.forEach(function(c){ var wv=byKey[c.id]; c.w=(typeof wv==='number'&&wv>0)?wv:0; });}
 /* LISTEN PLAYS THE HARMONIC TONES, NOT THE HUM, 21 December. His words: "if I
    click the listen, it should play the harmonic tones. Right now it's playing
    the pulse." The Hz pill (#insharm) used to start the sustained hum above
@@ -225,7 +211,7 @@ var INSH_XFADE=0.16, INSH_STOP_TAU=0.18;
 function insBloomRow(sc){
  var row=sfxBloomRow({members:sc.carriers.map(function(c){return {hz:c.hz,w:c.w};})});
  if(!row)return null;
- var h=sfxHeldNotes(row.notes); row.held=h.notes; row.by=h.by;
+ var h=sfxHeldNotes(row.notes,sc.rough); row.held=h.notes; row.by=h.by;
  return row;}
 function insBloomStrike(ac,fade){
  var sc=INSH.scope; if(!sc||!INSH.on||!INSH.master)return null;
@@ -256,6 +242,12 @@ function insHarmQuiet(){
   /* the context is put to sleep once the last of it has faded, as the bed's is */
   if(typeof sfxNapLater==='function')sfxNapLater(INSH_FADE*8*1000+1500);}
  INSH.scope=null;}
+/* why a scope holds no tone, in words a person reads */
+function insHarmEmptySay(sc){
+ var w=sc?sc.why:'';
+ return w==='no reading yet'?'Nothing read yet, so there is no tone.'
+  :w==='nothing held'?'Nothing held, so there is no tone.'
+  :'This pick has no tone.';}
 /* make the sound be what the latest focus says, or silence, and say which. The
    same key on a running context changes nothing at all. */
 function insHarmApply(){
@@ -267,9 +259,12 @@ function insHarmApply(){
     whole field sounds whatever is picked, and the pick's own composite
     sounds only while the button holds it */
  var sc=sonifyScope(INSH.iso?INSH.latest.sel:null,INSH.latest.r,mode);
- insHarmWeighField(sc,INSH.latest.r);
  if(!sc||!sc.carriers.length){
-  insHarmQuiet(); INSH.scope=sc||null; return; }
+  /* silence says why, once, the moment a sounding harmonic falls to it */
+  var news=!!sc&&(!INSH.scope||INSH.scope.key!==sc.key||INSH.scope.why!==sc.why);
+  insHarmQuiet(); INSH.scope=sc||null;
+  if(news)status(insHarmEmptySay(sc));
+  return; }
  var ac=sfxCtx();
  if(!ac||!insHarmGraph(ac)){ INSH.why='no audio'; insHarmQuiet(); return; }
  if(typeof relAudioVolume==='function')insHarmVolume(relAudioVolume('toneVolume'));
@@ -475,7 +470,9 @@ function insHarmPaint(){
  var hz=document.getElementById('inshz');
  if(hz){var lab='';
   try{var r0=INSH.latest.r||computeSeen(), sc=(r0&&!r0.unread&&typeof sonifyScope==='function')?sonifyScope(INSH.latest.sel,r0,sonifyMode()):null, cs=sc?sc.carriers:[];
-   lab=cs.length===1?Math.round(cs[0].hz)+' Hz':cs.length>1?cs.length+' tones':'';
+   /* count what a press makes sound: two tones too close to hear apart are one (sfxHeldNotes) */
+   var row=cs.length?insBloomRow(sc):null, hs=row?row.held:[];
+   lab=hs.length===1?Math.round(hs[0].f)+' Hz':hs.length>1?hs.length+' tones':'';
    /* one hue on the panel, 25 December: while a pair is open the pill takes the open side's colour (insPairInk, ui/insightui.js) */
    var pr=document.querySelector('#insight .ins2'), pc=pr?pr.style.getPropertyValue('--c').trim():'';
    insHzTint(pc||cs.length!==1?null:cs[0].hz,pc||col);}catch(e){lab='';insHzTint(null,col);}
@@ -577,7 +574,8 @@ function insHarmPress(){
  var st=insHarmTurn(!INSH.on), w=insHarmGate();
  if(!INSH.on){ status('The harmonic is off.'); return st; }
  if(w&&w!=='no press yet'){ status(insHarmWhySay(w)||'The harmonic is silent for now.'); return st; }
- status(INSH.iso?'The harmonic plays what you picked.':'The harmonic plays your whole field. Pick something to hear only that.');
+ if(INSH.scope&&!INSH.scope.carriers.length){ status(insHarmEmptySay(INSH.scope)); return st; }
+ status(INSH.iso?'The harmonic plays what you picked.':'The harmonic plays your heaviest places. Pick something to hear only that.');
  return st;}
 try{
  document.addEventListener('click',function(e){
