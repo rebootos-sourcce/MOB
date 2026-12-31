@@ -125,9 +125,12 @@ function mirrorRead(p,o){
   SI.forEach(function(l){if(!insLawRead(l.nm))return; var v=S.law[l.nm];
    add('law','record',l.nm+' is '+insLawWord(v)+(v===lone?', and it is the lowest law':'')+'. '+Math.round(v)+' of 10.');});});
  /* the heaviest addresses: the feeling, the child emotion it runs on, and the
-    nerve or plexus it is mapped to. One seat turned down is left out whole. */
+    nerve or plexus it is mapped to. One seat turned down is left out whole.
+    Two addresses at the crown have no nerve named yet, and the row for one
+    read "mapped to the null at the crown" on its way to the server, so a row
+    with no name says the seat alone. */
  T(function(){W.filter(function(w){return w.sq>0&&!off(w.b)&&!no.feelings[w.cf];}).sort(function(a,b){return b.sq-a.sq;}).slice(0,10).forEach(function(w,i){
-   add('address','computed',w.k+(w.cf&&w.cf!==w.k?', which runs on '+(w.cf==='Sad'?'sadness':String(w.cf).toLowerCase()):'')+', '+(i?'':'the heaviest, ')+'mapped to the '+w.n+' at '+mirrorSeat(w.b)+'.',{place:pl(w.b),seat:B2K[w.b]});});});
+   add('address','computed',w.k+(w.cf&&w.cf!==w.k?', which runs on '+(w.cf==='Sad'?'sadness':String(w.cf).toLowerCase()):'')+', '+(i?'':'the heaviest, ')+'mapped to '+(w.n?'the '+w.n+' at ':'')+mirrorSeat(w.b)+'.',{place:pl(w.b),seat:B2K[w.b]});});});
  /* THE FOUR POINTS OUTSIDE THE BODY. They hold no charge of their own: the two
     above carry the crown's load and the two below the root's (FIELD_SEAT,
     core.js), so the row says what they follow and never a figure of its own. */
