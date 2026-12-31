@@ -147,7 +147,11 @@ function medArtPaint(){
    var id=c.getAttribute('data-medart'), w=c.width, k=id+':'+w, src=MED_ART[k];
    if(!src){src=document.createElement('canvas'); src.width=w; src.height=c.height; BADGEART.still(id,src); MED_ART[k]=src;}
    c.getContext('2d').drawImage(src,0,0);}
-  if(list.length)requestAnimationFrame(next);})();}
+  /* UNDER THE BOOT SHEET THEY ARE ALL PAINTED AT ONCE. One a frame keeps a
+     press quick, and on the way in it showed the page with black boxes that
+     filled one by one, again on every reload */
+  if(!list.length)return;
+  if(document.body.classList.contains('booted'))requestAnimationFrame(next); else next();})();}
 function medArt(id,w){return '<canvas class="med-art" data-medart="'+esc(id)+'" width="'+w+'" height="'+Math.round(w*.35)+'" aria-hidden="true"></canvas>';}
 
 /* ---- the arc: one smooth line, a mark where each chapter starts ---- */
