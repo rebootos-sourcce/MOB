@@ -51,16 +51,16 @@ var PRESET_LIB=[
  ['fear','Fear',[
   ['Fear of the dark','I\'m not safe in the dark',1],
   ['Worry that won\'t stop','I can\'t stop overthinking',45],
-  ['Afraid of everything','I\'m afraid of everything',15],
-  ['Fear of failing','I will fail',46],
+  ['Afraid of everything','I\'m afraid of everything',1],
+  ['Fear of failing','I will fail',45],
   ['Taking risks','Taking risks is unsafe',5],
   ['Can\'t relax','I\'m afraid to let go and relax',4],
   ['Always on guard','I need to guard myself constantly',79],
-  ['Unsafe at rest','I am unsafe when I rest',108],
+  ['Unsafe at rest','I am unsafe when I rest',79],
   ['Moving forward','Moving forward feels unsafe',11]]],
  ['worth','Worth',[
   ['Not good enough','I\'m not good enough',44],
-  ['Not enough','I\'m not enough',7],
+  ['Not enough','I\'m not enough',44],
   ['How I look','I judge myself solely based on appearance',46],
   ['Not deserving it','I don\'t deserve success or happiness',44],
   ['Must be perfect','I must be perfect to be loved',40],
@@ -71,10 +71,10 @@ var PRESET_LIB=[
  ['control','Control',[
   ['Letting go','I can\'t let go of control',4],
   ['All on me','I have to do it all myself',54],
-  ['Losing control','I must be in control to be secure',42],
+  ['Losing control','I must be in control to be secure',4],
   ['Being right','I need to be right all the time',72],
   ['Can\'t make mistakes','I can\'t make mistakes',40],
-  ['Asking for help','I can\'t ask for help',33],
+  ['Asking for help','I can\'t ask for help',65],
   ['Slowing down','Relaxation isn\'t productive',12],
   ['Staying alert','I must always stay alert',79],
   ['A habit I can\'t stop','I\'m addicted to ',17]]],
@@ -91,7 +91,7 @@ var PRESET_LIB=[
  ['work','Work',[
   ['Being found out','I\'m a fraud',2],
   ['Work is my worth','My work defines my value',94],
-  ['Working all the time','I need to work all the time to be successful',108],
+  ['Working all the time','I need to work all the time to be successful',12],
   ['Doing it myself','If I want something done right, I must do it myself',4],
   ['Failure','Failure is not an option',41],
   ['Having the answers','I must always have the answers',81],
@@ -129,6 +129,13 @@ function presetKeep(n){
  try{STORE.set(k,t); if(STORE.get(k)===t)return;}catch(e){}
  status('This browser would not save which buttons are done, so their marks will not be kept.','fail');}
 function presetFlat(x){return String(x||'').toLowerCase().replace(/[\u2018\u2019]/g,"'").trim();}
+/* a button's own words, unchanged, play the line's own address: the word reader hears the words and not the
+   belief ("I'm not enough" read as Restless). Worry keeps what its words reach, and the habit is the grip's */
+function presetExact(words){
+ var bare=function(x){return presetFlat(x).replace(/[.!?\s]+$/,'');}, t=bare(words);
+ var name=PRESET_ORDER.filter(function(x){return bare(PRESET_BY[x].line)===t;})[0];
+ if(!name||name==="Worry that won't stop"||name==="A habit I can't stop")return [];
+ var n=BY[PRESET_BY[name].at]; return n&&n.cf?[n]:[];}
 /* the address of the library line the words open with, for words that name none (qpgIds) */
 function presetAt(words){
  var t=presetFlat(words), hit=null;

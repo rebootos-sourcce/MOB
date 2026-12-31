@@ -8,6 +8,7 @@
    these? Do these disappear off their board? Does something new come on?"
 
    FILL    a button fills the box and nothing starts; Start is the person's press
+   PLAYS   each button's unchanged words play the address listed here, edited words go to the word reader
    BLANK   a person with nothing on their record can start every one of the fifty four, at both sizes
    SPEED   a draw with a hundred and twenty stories kept is under 50 ms
    OLD     a receipt as trunk's build writes it still loads and is drawn over
@@ -30,6 +31,63 @@ const FILE = 'file://' + path.join(__dirname, '..', 'source.html');
 let n = 0, bad = 0;
 const ok = (c, m) => { n++; if (!c) { bad++; console.log('  FAIL  ' + m); } };
 const g = t => console.log('\n=== ' + t + ' ===');
+/* what each button plays with its words as it put them, read one by one against the belief */
+const PLAYS = [
+  ['Fear of the dark', 'Fear'],
+  ['Not good enough', 'Unworthiness'],
+  ['Letting go', 'Control'],
+  ['A broken heart', 'Longing'],
+  ['Being found out', 'Shame'],
+  ['Feeling alone', 'Separation'],
+  ['Worry that won\'t stop', 'Obsession + Hypervigilance'],
+  ['Not enough', 'Unworthiness'],
+  ['All on me', 'Martyrdom'],
+  ['Trusting people', 'Distrust'],
+  ['Work is my worth', 'Seeking Validation'],
+  ['On my own', 'Disconnection'],
+  ['Afraid of everything', 'Fear'],
+  ['How I look', 'Self-Judgment (Solar)'],
+  ['Losing control', 'Control'],
+  ['What people think', 'Need For Approval'],
+  ['Working all the time', 'Compulsion'],
+  ['Not belonging', 'Self-Exclusion'],
+  ['Fear of failing', 'Anxiety'],
+  ['Not deserving it', 'Unworthiness'],
+  ['Being right', 'Speaking To Be Right'],
+  ['Being rejected', 'Rejection'],
+  ['Doing it myself', 'Control'],
+  ['Not being heard', 'Self-Silencing'],
+  ['Taking risks', 'Insecurity'],
+  ['Must be perfect', 'Perfectionism'],
+  ['Can\'t make mistakes', 'Perfectionism'],
+  ['Saying what I mean', 'Self-Silencing'],
+  ['Failure', 'Force'],
+  ['Not understood', 'Separation'],
+  ['Can\'t relax', 'Control'],
+  ['Needing approval', 'Need For Approval'],
+  ['Asking for help', 'Self-Silencing'],
+  ['Getting close', 'Closed Heart'],
+  ['Having the answers', 'Overanalysis'],
+  ['Better alone', 'Closed Heart'],
+  ['Always on guard', 'Hypervigilance'],
+  ['Just average', 'Comparison'],
+  ['Slowing down', 'Compulsion'],
+  ['Putting myself first', 'Guilt'],
+  ['No time', 'Scarcity'],
+  ['Standing out', 'Shame'],
+  ['Unsafe at rest', 'Hypervigilance'],
+  ['Doubting myself', 'Doubt'],
+  ['Staying alert', 'Hypervigilance'],
+  ['Needing to be needed', 'Need To Be Needed'],
+  ['Money', 'Competition'],
+  ['Fitting in', 'People Pleasing'],
+  ['Moving forward', 'Resistance'],
+  ['Taking up space', 'Self-Silencing'],
+  ['A habit I can\'t stop', 'grip Addiction'],
+  ['Past hurts', 'Avoidance Of Grief'],
+  ['Taking feedback', 'Self-Judgment (Solar)'],
+  ['Carrying it alone', 'Martyrdom'],
+];
 
 (async () => {
   const browser = await chromium.launch();
@@ -193,6 +251,18 @@ const g = t => console.log('\n=== ' + t + ' ===');
     }
     await z.cx.close();
   }
+
+  g('PLAYS');
+  const y = await open(1440, 900);
+  const got = await y.evaluate(() => PRESET_ORDER.map(x => { const l = PRESET_BY[x].line;
+    document.getElementById('qpg-text').value = x === "A habit I can't stop" ? l + 'sugar' : l; qpgGenerate();
+    const ids = [...new Set(RUN.plan.map(k => +k.split(':')[0]))], grip = !!gripRun(); try { relClose(); } catch (e) {}
+    return [x, (grip ? 'grip ' : '') + ids.map(i => BY[i].k).join(' + ')]; }));
+  const off = PLAYS.filter(a => (got.find(b => b[0] === a[0]) || [])[1] !== a[1]).map(a => a[0] + ' plays ' + (got.find(b => b[0] === a[0]) || [])[1]);
+  ok(got.length === PLAYS.length && PLAYS.length === 54 && !off.length, 'each button plays the address on the list: ' + off.join(', '));
+  const edited = await y.evaluate(() => [qpgIds("I'm not enough."), qpgIds("I'm not enough since school")].map(a => a.join()));
+  ok(edited[0] === '44' && edited[1] === '108', 'unchanged words play the line\u2019s own address, edited words are read as typed: ' + edited.join(' / '));
+  await y.cx.close();
 
   g('SPEED');
   const f = await open(1440, 900);

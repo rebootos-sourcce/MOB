@@ -1438,6 +1438,9 @@ if(typeof atuResize==='function')atuResize(qpgGrow);
    heaviest addresses on this record by their own charge, the order every
    door sorts by (relRerunPick). Never an empty plan from a sentence. */
 function qpgIds(text){
+ /* a preset button's words as it put them (presetExact, ui/presets.js) */
+ var kept=typeof presetExact==='function'?presetExact(text):[];
+ if(kept.length)return [kept[0].i];
  var f=qrFoundFromText(text).map(function(n){return n.i;});
  /* words that name an address are the person asking for it, today or not */
  if(f.length)return f;
