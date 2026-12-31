@@ -224,7 +224,10 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const armed = await p.evaluate(() => HUB.armed && { kind: HUB.armed.kind, hint: HUB.armed.hint });
     ok(armed && armed.kind === kind && /boss/.test(armed.hint || ''), kind + ': the tool first, it is waiting on their own words: ' + JSON.stringify(armed));
     await say(p, 'no');
-    const is = await held(), moved = Object.keys(Object.assign({}, was, is)).filter(k => was[k] !== is[k]);
+    /* the page's own note of which hello it said last, written when it says one. It is a line from its own list with
+       {name} still in it, nothing the person gave, and it must stay that way */
+    const hello = k => k === 'source.hello';
+    const is = await held(), moved = Object.keys(Object.assign({}, was, is)).filter(k => was[k] !== is[k] && !(hello(k) && !/Lance|Sofia/.test(is[k]) && String(is[k]).length < 120));
     ok(moved.length === 0 && was['source.profiles'], kind + ': a no leaves every saved byte as it was: ' + JSON.stringify(moved.map(k => [k, String(is[k]).slice(0, 160)])));
     ok((await said(p)).slice(-1)[0] === 'Okay. Nothing has started.', kind + ': and it is answered: ' + JSON.stringify((await said(p)).slice(-1)));
     await p.cx.close();
