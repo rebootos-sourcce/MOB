@@ -10,13 +10,13 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
-## Addiction climbs in words, and a release lets go of every word on the way up. Ruled 31 December.
+## Addiction climbs in words, and a release lets go of every word on the way back down. Ruled 31 December.
 
 His words, typed: "this is important for the release protocol ... we don't start immediately addicted. There's an escalation of words that we experience until we are addicted. And each one of these words also has to be identified and released. So you're not just letting go of believing you're addicted ... You're also letting go of believing that you're dependent on it. That you're craving it, that you want it, that you need it ... That you have to have it." And: "it's not to judge the person."
 
-**The climb.** Want it, need it, crave it, have to have it, depend on it, addicted to it. The words are his; the order is the team's pick from his own telling (the bad day at work, the drink a friend offers, the weeknight craving, the dependence, the addiction).
+**The climb and the way back.** A person climbs from want to addicted. The release reverses it, his correction the same day: addicted to it, depend on it, crave it, have to have it, need it, want it. It ends on want, the first word, where a person still had a choice. The place of "have to have" is the team's pick.
 
-- The release starts at the first word and climbs to the last. Every word is let go down all six channels, and every word has its own truth paired with it.
+- The release starts at addicted and walks back to want. Every word is let go down all six channels, and every word has its own truth paired with it. Inside each word the lines still start gently and deepen, the five bands of `C3_BAND`.
 - It is the same for anything a person says they cannot stop: a drink, a bet, a screen, food, work, a person, approval.
 - The thing is named in the person's own word and nothing is assumed. SeaQ never calls a person addicted. A word is used only if they said it or said yes to it.
 - Under the climb is what it gets them away from. SeaQ asks that as a what and never a why: "What does it get you away from?" Their answer leads to the fetter, and the fetter is released last.
