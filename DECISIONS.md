@@ -6798,3 +6798,12 @@ dial are now heard as zero and ten, in the quiz and in Refine CQ. And "it's just
 repeating. That's a bad thing.": "Just the number is fine" stands as text and is
 never spoken over a person who is thinking out loud. "It doesn't always take the
 numbers": a sentence that ends on one clear number counts as the answer.
+
+## The quick release gets ten presets, with a library behind them. Ruled 31 December.
+
+His words: "The quick release page has top 10 presets on that page. And we'll have a preset library. And the preset library is all of my limiting beliefs, the prior conditions that are just organized."
+
+- **Ten presets on the quick release page.** Press one and it goes in as the thing to let go of. The person can change the words before they start.
+- **A library behind them,** built only from his own lists of limiting beliefs, organized so a person can find theirs. Nothing in it is written by the team and passed off as his.
+- **Backlog, first in the beta.** It pulls nobody off the alpha work unless he calls it one the alpha cannot open without.
+- **The team's pick, open to his correction:** the library is organized by what the belief is about (worth, safety, control, love, work, being alone), in words a person would look for, with the place in the body behind each one. A preset uses the same release and the same count as one a person types.
