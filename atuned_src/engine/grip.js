@@ -30,8 +30,9 @@ var GRIP_ASK=new RegExp('^(?:(?:please|can you|could you|help me|i want to|i nee
  +'(?:(?:do|run|start|give me) (?:me )?(?:a )?)?(?:quick )?(?:release|let go of|let go) (?:of )?(?:my |the |this )?'
  +'(?:addiction(?: (?:to|with) (.+))?|craving for (.+)|dependen(?:ce|cy) on (.+)|(.+?) addiction)$');
 var GRIP_NOT=/\b(?:not|never|no longer|anymore|any more|used to|joking|kidding|isn't|aren't|don't|doesn't|wasn't)\b/;
-/* "I can't stop crying" is a body doing something, not a thing with a grip */
-var GRIP_NOTDO=/^(?:crying|laughing|shaking|coughing|sneezing|yawning|bleeding|smiling|sweating|itching|vomiting|throwing up|hiccuping|thinking|worrying|feeling|saying|wondering|loving|missing|hurting|dying|being)\b/;
+/* "I can't stop crying" is a body doing something and "I can't stop overthinking" is a thought: neither is a
+   habit with a grip */
+var GRIP_NOTDO=/^(?:crying|laughing|shaking|coughing|sneezing|yawning|bleeding|smiling|sweating|itching|vomiting|throwing up|hiccuping|thinking|worrying|feeling|saying|wondering|loving|missing|hurting|dying|being|overthinking|over thinking|overanalyzing|overanalysing|ruminating|obsessing|dwelling|replaying|remembering|regretting|doubting|second[ -]guessing|comparing|judging|blaming|apologizing|apologising|stressing|panicking|caring|grieving|fearing|hating)\b/;
 var GRIP_EVERYDAY=/^(?:this|that|the|these|those) (?:new )?(?:song|songs|show|series|podcast|album|game|book|movie|film|track|video|tune|beat|recipe)\b/;
 var GRIP_NONAME=/^(?:it|this|that|them|these|those|him|her|you|me|myself|stuff|things|something|anything|one|so much|so many)$/;
 /* THE THING, IN THE PERSON'S OWN WORD, cleaned the way a kept phrase is

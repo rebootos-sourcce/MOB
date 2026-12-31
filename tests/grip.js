@@ -51,7 +51,10 @@ g('EARS · near misses start nothing');
 ['my dad was addicted to drink', 'my brother is addicted to sugar', "I'm not addicted to sugar", "I don't crave it", 'I was addicted to smoking',
  "I'm addicted to this song", 'I am hooked on that show', 'I need a nap', 'I want coffee', 'I need to stop', "I can't stop crying", "I can't stop thinking about her",
  'I depend on you to tell me', 'she said I am addicted to my phone', 'am I addicted to sugar?', 'joking, I am addicted to chocolate', 'I used to be hooked on gambling',
- 'release the boss thing', 'quick release', 'release my anger', 'my addiction counsellor moved away', 'he has a drinking addiction'
+ 'release the boss thing', 'quick release', 'release my anger', 'my addiction counsellor moved away', 'he has a drinking addiction',
+ /* a feeling or a thought is not a habit */
+ "I can't stop overthinking", "I can't stop over thinking", "I can't stop worrying", "I can't stop thinking", "I can't stop crying", "I can't stop shaking",
+ "I can't stop caring", "I can't stop loving him", "I can't stop feeling this way", "I can't stop ruminating", "I can't stop second guessing", "I'm addicted to overthinking"
 ].forEach(t => ok(gripRead(t) === null, 'nothing from "' + t + '": ' + JSON.stringify(gripRead(t))));
 ok(STORIES.length > 50, 'the story fixture is there: ' + STORIES.length);
 STORIES.forEach(t => ok(gripRead(t) === null && gripIn(t) === null, 'a cq story starts none: ' + t));
