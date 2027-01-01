@@ -235,7 +235,7 @@ var AVC=(function(){
    var p=P[j],hx=p%HW,hy=(p/HW)|0,wy=(hy*2+1-OY)*iz,yi=wy<0?0:wy>H?H:wy|0,W=wI[yi],A1=aL[yi],D0=eD[yi]*Ff[j],r=cR[yi],gg=cG[yi],b=cB[yi],b1=0,b2=0,b3=0;
    if(Bb[j]){var wx=(hx*2+1-OX)*iz-CX,x2=wx*wx;for(k=0;k<7;k++){var B=bl[k],dy=wy-B[0],t=1-(x2+dy*dy)/B[1];if(t>0){var v=t*t*t;b1+=B[2]*v;b2+=B[3]*v;b3+=B[4]*v;}}}
    var o=hy*2*FW+hx*2;
-   for(z=0;z<4;z++){var s=o+(z&1)+(z>>1)*FW;i=s<<2;var q2=Dd[j*4+z],a=0;if(q2<W){var v2=1-q2*q2/(W*W);a=A1*v2*v2;}var e2=q2-W;if(e2>-3&&e2<3)a+=D0*Math.exp(-e2*e2*.5);a*=1-COV[s]*.00392;if(a>1)a=1;var a_=1-a;d[i]=bg[i]*a_+r*a+b1;d[i+1]=bg[i+1]*a_+gg*a+b2;d[i+2]=bg[i+2]*a_+b*a+b3;}}}
+   for(z=0;z<4;z++){var s=o+(z&1)+(z>>1)*FW;i=s<<2;var q2=Dd[j*4+z],a=0;if(q2<W){var v2=1-q2*q2/(W*W);a=A1*v2*v2;}var e2=q2-W;if(e2>-3&&e2<3)a+=D0*Math.exp(-e2*e2*.5);a*=(255-COV[s])/255;if(a>1)a=1;var a_=1-a;d[i]=bg[i]*a_+r*a+b1;d[i+1]=bg[i+1]*a_+gg*a+b2;d[i+2]=bg[i+2]*a_+b*a+b3;}}}
  function snap(tp){CT=T;CTP=tp;CHIT.set(HIT);}
  function field(dt){
   var V=far[L1.V],turb=far[L1.turb],osc=charOscillation(far[L1.cq]),speed=pulseSpeed(V),tp=T*.16,rel=far[L1.rel],was=dirty>0,i,j,k,s,h,n;

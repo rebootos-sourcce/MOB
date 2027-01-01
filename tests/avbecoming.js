@@ -1,0 +1,192 @@
+const {chromium}=require('playwright');const path=require('path'),fs=require('fs'),http=require('http');
+/* ============================================================
+   THE AVATAR PAGE, BECOMING AND RELEASING, 1 January 2027.
+
+     press    every control in the left menu and on the figure is pressed, and
+              the list, the center and Insight are each asked if they changed
+     never    the three layers stay pressable under every tile
+     tags     one tag has two ends; added and taken off; an example keeps nothing
+     three    Warrior, Creator, Leader: kit lines off and back, own lines kept
+     keep     what a person writes is there after a reload and after an export
+              and an import, and a record somebody edited badly is refused
+     insight  an example shows its own written line; a real record shows its own
+              words and number and nothing anybody made up; an empty one says so
+     layers   RULE 9. The auric field on and off changes no pixel of the figure,
+              the points, the vital energy or the white page, and does change the
+              ground. Each other layer the same, for what stands in front of it
+     words    nothing the product doesn't say
+     phone    390 wide, one scroll, nothing cut, every press 44 high
+
+   Run from the repo root:
+     NODE_PATH=/opt/node-tools/node_modules node tests/avbecoming.js
+   ============================================================ */
+let P=0,F=0;const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL  '+m);}};
+/* over localhost, as tests/avkeep.js is: a page opened off disk loses its own sounds on a reload */
+const html=fs.readFileSync(path.resolve(process.env.ATUNED_FILE||'source.html')), srv=http.createServer((q,s)=>{const y=q.url.split('?')[0]==='/source.html';s.writeHead(y?200:204,{'content-type':'text/html; charset=utf-8'});s.end(y?html:'');});
+let FILE='';const wait=t=>new Promise(r=>setTimeout(r,t));
+(async()=>{
+await new Promise(r=>srv.listen(0,'127.0.0.1',r));FILE='http://localhost:'+srv.address().port+'/source.html?dev=1';
+const b=await chromium.launch({executablePath:process.env.CHROME||require('playwright').chromium.executablePath(),args:['--renderer-process-limit=1']});
+require('./net.js').guardBrowser(b);
+const errs=[];
+const open=async(w,h,ctx)=>{const c=ctx||await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});
+ if(!ctx)await c.addInitScript(require('./seed.js').FULL_SIGHT);
+ const p=await c.newPage();p.setDefaultTimeout(180000);p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
+ await p.goto(FILE,{waitUntil:'load'});await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:120000});
+ await p.evaluate(()=>{
+  /* the three columns as they stand: the list's markup, the center's own pixels, Insight's words and ground */
+  window.xsee=()=>{const c=document.querySelector('#avsf'),l=document.querySelector('.avf-lnk'),i=document.getElementById('insight'),r=document.getElementById('avrail');let h=0;
+   if(c&&c.width){const o=document.createElement('canvas');o.width=220;o.height=188;const g=o.getContext('2d');g.drawImage(c,0,0,220,188);const d=g.getImageData(0,0,220,188).data;for(let k=0;k<d.length;k++)h=(h*31+d[k])|0;}
+   return {list:r?r.innerHTML:'',mid:h+(l?l.innerHTML:''),ins:(i?i.innerText:'')+getComputedStyle(document.getElementById('rpanel')).backgroundColor};};
+  window.xq=s=>document.querySelector(s);
+  window.xwho=n=>{loadP(n==='You'?0:PEOPLE.findIndex(x=>x.nm===n));setTab(TAB.INTAKE);render();renderAvatar();};
+  window.xhit=s=>{const e=typeof s==='string'?xq(s):s;if(!e)return false;e.click();return true;};});
+ return p;};
+const go=async(p,n)=>{await p.evaluate(n=>{xwho(n);xhit('[data-avtile=avatar]');xhit('[data-ava=whole]');},n);await wait(700);};
+/* press one thing and say which of the three columns moved */
+const press=async(p,s)=>{const a=await p.evaluate(()=>xsee());const hit=await p.evaluate(s=>xhit(s),s);await wait(160);const z=await p.evaluate(()=>xsee());
+ return {hit,list:a.list!==z.list,mid:a.mid!==z.mid,ins:a.ins!==z.ins};};
+const all3=(r,m)=>ok(r.hit&&r.list&&r.mid&&r.ins,m+': the list, the center and Insight all turn, '+JSON.stringify(r));
+
+const p=await open(1920,1080);
+console.log('=== press ===');
+await go(p,'Marcus');
+all3(await press(p,'[data-avway=rel]'),'Releasing');
+const one=await p.evaluate(()=>({n:document.querySelectorAll('.avr-half[aria-pressed=true]').length,night:getComputedStyle(xq('.avr-card')).backgroundColor}));
+all3(await press(p,'[data-avway=be]'),'Becoming');
+const day=await p.evaluate(()=>({n:document.querySelectorAll('.avr-half[aria-pressed=true]').length,c:getComputedStyle(xq('.avr-card')).backgroundColor}));
+ok(one.n===1&&day.n===1&&one.night!==day.c,'one of the two is always lit, on its own ground, '+JSON.stringify([one,day]));
+const again=await press(p,'[data-avway=be]');ok(!again.mid&&!again.ins,'the lit one pressed again stays lit');
+for(const side of ['be','rel']){
+ await p.evaluate(s=>{xhit('[data-avway='+s+']');xhit('[data-ava=whole]');},side);await wait(160);
+ for(const k of ['Crown','3rd Eye','Throat','Heart','Solar','Sacral','Root'])all3(await press(p,'[data-avrow="'+k+'"]'),side+' '+k);
+ for(const k of ['Warrior','Creator','Leader']){await p.evaluate(()=>xhit('[data-ava=whole]'));await wait(160);all3(await press(p,'[data-avsubav='+k+']'),side+' '+k);}
+ all3(await press(p,'[data-ava=whole]'),side+' All points');}
+await p.evaluate(()=>xhit('[data-avway=be]'));
+for(const k of ['6','3','0'])all3(await press(p,'.avf-pt:nth-of-type('+(7-k)+')'),'the figure\u2019s own point '+k);
+for(const t of ['purpose','quest','questions']){
+ await p.evaluate(()=>{xhit('[data-avtile=avatar]');xhit('[data-avrow=Root]');});await wait(160);
+ all3(await press(p,'[data-avtile='+t+']'),'the '+t+' tile, from a picked point');
+ for(const l of ['torus','aura','kund']){const o=await press(p,'[data-avlay='+l+']'),z=await press(p,'[data-avlay='+l+']');ok(o.hit&&o.mid&&o.list&&z.mid,t+': the '+l+' layer is there and changes the center, '+JSON.stringify(o));}
+ const d=await p.evaluate(()=>{const r=x=>xq(x).getBoundingClientRect(),b=r('.avr-bar'),l=r('.avr-lays'),c=r('.avr-card');return b.top>=l.bottom&&b.bottom<=c.top&&b.width>200&&l.height>=44;});
+ ok(d,t+': the bar stands between the layers and what the tile holds');}
+/* every press the menu draws, in every state, moves something */
+let n=0;const dead=[];
+for(const who of ['Marcus','You'])for(const st of ['[data-avtile=avatar]','[data-avway=rel]','[data-avsubav=Leader]','[data-avrow=Heart]','[data-avtile=purpose]','[data-avtile=quest]','[data-avtile=questions]']){
+ const at=async()=>{await p.evaluate(([w,s])=>{if(S.who!==(w==='You'?0:PEOPLE.findIndex(x=>x.nm===w)))xwho(w);if(AV.face==='iq')xhit('[data-avtile=avatar]');xhit('[data-avtile=avatar]');xhit('[data-ava=whole]')||xhit('[data-avtile=avatar]');xhit('[data-avway=be]');xhit(s);},[who,st]);await wait(60);};
+ await at();
+ const acts=await p.evaluate(()=>[...document.querySelectorAll('#avrail [data-ava]')].map(x=>x.dataset.ava));
+ for(const a of acts){await at();const lit=await p.evaluate(a=>{const e=[...document.querySelectorAll('#avrail [data-ava]')].find(x=>x.dataset.ava===a);return e?e.getAttribute('aria-pressed')==='true'||e.getAttribute('aria-expanded')==='true':null;},a);if(lit===null)continue;
+  const A=await p.evaluate(()=>xsee());await p.evaluate(a=>[...document.querySelectorAll('#avrail [data-ava]')].find(x=>x.dataset.ava===a).click(),a);await wait(40);const B=await p.evaluate(()=>xsee());n++;
+  if(!lit&&A.list===B.list&&A.mid===B.mid&&A.ins===B.ins)dead.push(who+' '+st+' '+a);}}
+ok(n>150&&!dead.length,n+' presses, and every one that was not already lit moved the page, dead: '+dead.slice(0,8).join(' ; '));
+
+console.log('=== tags ===');
+await go(p,'Ana');
+const T=await p.evaluate(async()=>{const t=()=>[...document.querySelectorAll('.avr-tg')].map(x=>x.innerText.trim()),w=()=>new Promise(r=>setTimeout(r,60)),o={was:JSON.stringify((CURP.avatar||{}).tags||{})};
+ xhit('[data-avway=be]');xhit('[data-avrow=Crown]');await w();o.start=t();xhit('.avr-ad');await w();const f=xq('.avr-in');o.focus=document.activeElement===f;f.value='cal';f.dispatchEvent(new Event('input',{bubbles:true}));o.list=[...document.querySelectorAll('.avr-pick button')].map(x=>x.innerText.trim());
+ xhit('.avr-pick button');await w();o.on=t();xhit('[data-avway=rel]');await w();o.other=t();xhit('.avr-tg .avr-x');await w();o.off=t();xhit('[data-avway=be]');await w();o.offBe=t();o.now=JSON.stringify((CURP.avatar||{}).tags||{});return o;});
+ok(T.focus&&T.list.length>=1&&T.list.every(x=>/cal/i.test(x)),'Add opens a box with the keyboard in it, and typing narrows the words, '+JSON.stringify(T.list));
+ok(T.on.includes('Calm')&&!T.start.includes('Calm'),'Calm is put on at the crown, '+JSON.stringify(T.on));
+ok(T.other.includes('Anger')&&!T.other.includes('Calm'),'its other end is Anger on the Releasing side, '+JSON.stringify(T.other));
+ok(!T.off.includes('Anger')&&!T.offBe.includes('Calm'),'taken off one end, it is off both, '+JSON.stringify([T.off,T.offBe]));
+ok(T.was===T.now,'an example\u2019s record is not touched');
+
+console.log('=== insight, an example ===');
+for(const [w,k,s,re,bt] of [['Marcus','Crown','be',/Five days out of six/,'Mark it done'],['Marcus','Crown','rel',/They go quiet/,'Release the anger'],['Ana','Solar','be',/ten minutes in the park/,'Mark it done'],['Gordon','Crown','rel',/The room went quiet/,'Start the release']]){
+ await go(p,w);const o=await p.evaluate(([k,s])=>{xhit('[data-avway='+s+']');xhit('[data-avrow="'+k+'"]');const r=computeSeen().seats[BANDS.indexOf(k)];return {h:(xq('.avi h2')||{}).textContent||'',b:(xq('.avi-bt')||{}).textContent||'',n:(xq('.avi-ns b')||{}).textContent||'',real:String(Math.round((s==='rel'?r.weight:r.ig)*100))};},[k,s]);
+ ok(re.test(o.h)&&o.b===bt&&o.n===o.real,w+' '+k+' '+s+': its line, its press, and the engine\u2019s number, '+JSON.stringify(o));}
+const R=await p.evaluate(()=>{xhit('[data-avrow=Root]');const b=xq('.avi-bt');if(!b)return {};b.click();const i=(RUN.plan||RUN.ids||[]),o={open:RUN.open,at:JSON.stringify(RUN.plan||[]).slice(0,80),seat:BY[parseInt((RUN.plan||[])[0],10)]};o.seat=o.seat&&o.seat.b;relClose&&relClose();return o;});
+ok(R.open&&R.seat==='Root','the release opens at the picked point, '+JSON.stringify(R));
+await go(p,'Marcus');
+const M=await p.evaluate(()=>{xhit('[data-avway=be]');xhit('[data-avrow=Crown]');const e=()=>(CURP.practice&&CURP.practice.evidence||[]).length,a=e();xhit('.avi-bt');const t=xq('.avi-bt').textContent;return {t,same:a===e()};});
+ok(M.t==='Done'&&M.same,'Mark it done on an example turns on the screen and writes nothing, '+JSON.stringify(M));
+
+console.log('=== a real record ===');
+await go(p,'You');
+const E=await p.evaluate(()=>{const t=xq('#insight').innerText;xhit('[data-avrow=Heart]');const u=xq('#insight').innerText;xhit('[data-avway=rel]');const v=xq('#insight').innerText;xhit('[data-avway=be]');return [t,u,v,document.querySelectorAll('.avr-bdg').length];});
+ok(E.slice(0,3).every(t=>/Not read yet\./.test(t)&&!/\d/.test(t)),'an empty record says it is not read yet, and shows no number, '+JSON.stringify(E));
+const QA=await p.evaluate(()=>{xhit('[data-avtile=quest]');const a=!!xq('[data-qask=start]');xhit('[data-qask=start]');const z=/1 of 12/.test(xq('#qstrail').textContent);xhit('[data-qask=stop]');xhit('[data-avtile=avatar]');return [a,z];});
+ok(QA[0]&&QA[1],'Answer twelve questions is on the Quest tile of a record without them, and starts, '+JSON.stringify(QA));
+const made=await p.evaluate(()=>{const pr=blankProfile('Real person'),at=new Date(Date.now()-864e5).toISOString(),k={L:0,A:0,E:0};
+ pr.intake.reads=QZ_ITEMS.map(it=>({item:it.id,ver:qzVer(it),lens:qzLens(it.kind,k[it.kind]++,1),round:1,v:4,at,via:'tap',sup:false}));pr.intake.rounds=[at,null,null];
+ CHILD.forEach(c=>{pr.axes[c.nm]={held:c.nm==='Anger'?8:c.nm==='Fear'?7:2,opp:0};});
+ pr.story.entries=[{t:at,text:'I was angry with my brother and my chest went tight.'}];
+ const ok=pImport(JSON.stringify(pr));setTab(TAB.INTAKE);render();renderAvatar();return {ok:!!ok,err:IMPORT_ERR,own:avOwn(),un:computeSeen().unread};});
+ok(made.ok&&made.own&&!made.un,'a real record is open, '+JSON.stringify(made));
+await wait(500);
+const G=await p.evaluate(()=>{const o={};xhit('[data-avway=rel]');xhit('[data-avrow=Heart]');o.h=(xq('.avi h2')||{}).textContent||'';o.q=(xq('.avi-q')||{}).textContent||'';o.b=(xq('.avi-bt')||{}).textContent||'';xhit('[data-avrow=Crown]');o.h2=(xq('.avi h2')||{}).textContent||'';xhit('[data-avway=be]');o.h3=(xq('.avi h2')||{}).textContent||'';o.b3=(xq('.avi-bt')||{}).textContent||'';return o;});
+ok(G.h===''&&/my chest went tight/.test(G.q)&&/^Release /.test(G.b),'their own sentence at the heart and a release, and no line made up, '+JSON.stringify(G));
+ok(G.h2===''&&G.h3===''&&G.b3==='','nothing written at the crown, so nothing is said there, '+JSON.stringify(G));
+const say=async(sel,v)=>{await p.evaluate(s=>xhit(s),sel);await p.keyboard.type(v);await p.keyboard.press('Enter');await wait(80);};
+await p.evaluate(()=>{xhit('[data-avrow=Crown]');xhit('.avr-ad');});await p.evaluate(()=>xhit('.avr-pick button'));
+await p.evaluate(()=>xhit('[data-avsubav=Leader]'));
+await say('[data-ava="add|be"]','I ask before I fix');await say('[data-ava="add|goals"]','Let one draft stand');
+await p.evaluate(()=>{xhit('[data-ava^="kit|Leader|gift"]');xhit('[data-avway=rel]');});await say('[data-ava="add|sets"]','A late reply');
+await p.evaluate(()=>xhit('[data-avtile=purpose]'));await say('[data-ava="add|soul"]','honesty');
+await p.evaluate(()=>{AV.open.b='family';renderAvatar();});await say('[data-ava="add|family"]','No calls at dinner');
+const K=await p.evaluate(()=>{const g=()=>JSON.stringify([CURP.avatar.subs,CURP.avatar.tags,CURP.purpose.soul,CURP.purpose.sides.family]),a=g(),x=pExport(),t=typeof x==='string'?x:JSON.stringify(saveProfile(CURP)),v=validateProfile(JSON.parse(t)),bad=JSON.parse(t);bad.avatar.subs.Boss={};const w=JSON.parse(t);w.avatar.subs.Leader.goals=[7];
+ return {a,imp:v.ok&&JSON.stringify([v.profile.avatar.subs,v.profile.avatar.tags,v.profile.purpose.soul,v.profile.purpose.sides.family]),errs:v.errs,no:[validateProfile(bad).ok,validateProfile(w).ok],id:CURP.id};});
+ok(/I ask before I fix/.test(K.a)&&/Let one draft stand/.test(K.a)&&/A late reply/.test(K.a)&&/"off":\["gift"\]/.test(K.a)&&/honesty/.test(K.a)&&/No calls at dinner/.test(K.a),'what was typed is on the record, '+K.a.slice(0,260));
+const flat=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,n)=>(o[n]=v[n],o),{}):v);
+ok(K.imp&&flat(JSON.parse(K.imp))===flat(JSON.parse(K.a)),'an export read back in has all of it, '+JSON.stringify(K.errs||''));
+ok(K.no[0]===false&&K.no[1]===false,'a part that isn\u2019t one of the three, and a goal that isn\u2019t words, are refused');
+const did=await p.evaluate(()=>{const e=()=>(CURP.practice.evidence||[]).length;xhit('[data-avtile=avatar]');xhit('[data-avway=be]');xhit('[data-ava=whole]');xhit('[data-avsubav=Leader]');const a=e(),d=xq('.avi-go').innerText;xhit('.avi-bt');const b=e();xhit('.avi-bt');return {d,a,b,c:e(),t:xq('.avi-bt').textContent};});
+ok(/Let one draft stand/.test(did.d)&&did.b===did.a+1&&did.c===did.b&&did.t==='Done','Mark it done writes one row, once a day, for the goal they wrote, '+JSON.stringify(did));
+const rm=await p.evaluate(()=>{xhit('[data-ava^="own|goals|0"]');const a=CURP.avatar.subs.Leader.goals.length;xhit('[data-ava="kit|Leader|gift"]');return [a,CURP.avatar.subs.Leader.off.length];});
+ok(rm[0]===0&&rm[1]===0,'a goal comes off and a kit line comes back, '+JSON.stringify(rm));
+await p.evaluate(()=>{xhit('[data-avtile=questions]');});
+const tests=await p.evaluate(()=>{const o={t:[...document.querySelectorAll('#avrail [data-avtest]')].map(x=>x.getAttribute('data-avtest')),h:[...document.querySelectorAll('#avrail [data-avtest]')].map(x=>x.getBoundingClientRect().height)};xhit('[data-avtest=signal]');o.open=!!xq('#ft');if(typeof ftClose==='function')ftClose();xhit('[data-avtile=quest]');o.arch=[...document.querySelectorAll('[data-qarch]')].length;
+ o.full=[...document.querySelectorAll('[data-qarch]')].map(x=>x.dataset.qarch).every(n=>{xhit('[data-qarch="'+n+'"]');return /Purpose/.test((xq('.qst-ab')||{}).textContent||'')&&/Challenge/.test(xq('.qst-ab').textContent);});return o;});
+ok(tests.t.join()==='signal,observer'&&tests.h.every(h=>h>=44)&&tests.open,'the Signal and Observer tests are under Refine CQ and open, '+JSON.stringify(tests));
+ok(tests.arch===12&&tests.full,'twelve archetypes each open their page, '+JSON.stringify(tests));
+await p.reload();await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:120000});
+const back=await p.evaluate(id=>{const q=PROFILES.find(x=>x.id===id);return q?JSON.stringify([q.avatar.subs,q.purpose.soul]):'gone';},K.id);
+ok(/I ask before I fix/.test(back)&&/honesty/.test(back),'it is there after a reload, '+back.slice(0,160));
+const pc=p.context();await p.close();await pc.close();
+
+console.log('=== layers, rule 9 ===');
+const q=await open(1920,1080);
+for(const who of ['Ana','Gordon','Marcus'])for(const side of ['be','rel']){
+ await go(q,who);
+ const o=await q.evaluate(async side=>{
+  const c=xq('#avsf'),g=c.getContext('2d',{willReadFrequently:true}),w=c.width,h=c.height,sc=w/c.clientWidth,A=AVC.where(0),cz=A.cz*sc,ox=A.ox*sc,oy=A.oy*sc,nap=()=>new Promise(r=>setTimeout(r,140));
+  xhit('[data-avway='+side+']');xhit('[data-ava=whole]');await nap();
+  const set=async L=>{for(const k of ['torus','aura','kund'])if((xq('[data-avlay='+k+']').getAttribute('aria-pressed')==='true')!==!!L[k])xhit('[data-avlay='+k+']');await nap();const u=document.createElement('canvas');u.width=w;u.height=h;const d=u.getContext('2d');d.fillStyle='#223';d.fillRect(0,0,w,h);document.querySelectorAll('#avfig canvas').forEach(x=>{const r=x.getBoundingClientRect(),z=xq('#avfig').getBoundingClientRect();d.globalCompositeOperation=getComputedStyle(x).mixBlendMode==='screen'?'screen':'source-over';d.drawImage(x,(r.left-z.left)*sc,(r.top-z.top)*sc,r.width*sc,r.height*sc);});return d.getImageData(0,0,w,h).data;};
+  const mask=f=>{const u=document.createElement('canvas');u.width=w;u.height=h;const d=u.getContext('2d');d.setTransform(cz,0,0,cz,ox,oy);f(d);const m=d.getImageData(0,0,w,h).data,z=new Uint8Array(w*h);for(let i=0;i<z.length;i++)z[i]=m[i*4+3]===255&&1;return z;};
+  const S0=8.097988,body=mask(d=>{const P2=new Path2D();P2.addPath(new Path2D(bmOutline1()),new DOMMatrix([S0,0,0,S0,AVC.CX-50.05*S0,59.05]));d.fill(P2);d.globalCompositeOperation='destination-out';d.lineWidth=5;d.stroke(P2);}),disc=mask(d=>{AVC.SY.forEach(y=>{d.beginPath();d.arc(AVC.CX,y,12,0,7);d.fill();});});
+  const bare=await set({}),vit=await set({kund:1}),aur=await set({kund:1,aura:1}),tor=await set({kund:1,torus:1}),all=await set({kund:1,aura:1,torus:1});
+  const n=(a,b,t)=>{let k=0,m=0;for(let i=0;i<w*h;i++){const d=Math.max(Math.abs(a[i*4]-b[i*4]),Math.abs(a[i*4+1]-b[i*4+1]),Math.abs(a[i*4+2]-b[i*4+2]));if(t(i)&&d){k++;if(d>m)m=d;}}return [k,m];};
+  const flow=new Uint8Array(w*h);for(let i=0;i<w*h;i++)flow[i]=body[i]&&(bare[i*4]!==vit[i*4]||bare[i*4+2]!==vit[i*4+2])?1:0;
+  return {aBody:n(vit,aur,i=>body[i]),aDisc:n(vit,aur,i=>disc[i]),aFlow:n(vit,aur,i=>flow[i]),aOut:n(vit,aur,i=>!body[i]),tDisc:n(vit,tor,i=>disc[i]),tOut:n(vit,tor,i=>1),vIn:n(bare,vit,i=>body[i]),flow:flow.reduce((a,b)=>a+b,0),
+   over:n(tor,all,i=>body[i])};},side);
+ ok(o.aBody[0]===0&&o.aDisc[0]===0&&o.aFlow[0]===0&&o.over[0]===0,who+' '+side+': the auric field changes no pixel of the figure, the points or the vital energy, '+JSON.stringify(o));
+ ok(o.aOut[0]>20000,who+' '+side+': and it does change the ground behind them, '+o.aOut[0]);
+ ok(o.tDisc[0]===0&&o.tOut[0]>20000,who+' '+side+': the torus leaves the points as they were and is there, '+JSON.stringify([o.tDisc,o.tOut]));
+ ok(o.vIn[0]>1000,who+' '+side+': the vital energy is there, '+o.vIn[0]);}
+/* the white page round the stage, and the two columns */
+const shot=async()=>(await q.screenshot({clip:{x:0,y:0,width:1920,height:118}})).toString('base64').length+'|'+(await q.screenshot({clip:{x:396,y:118,width:12,height:960}})).toString('base64')+(await q.screenshot({clip:{x:1512,y:118,width:12,height:960}})).toString('base64');
+await q.evaluate(()=>{['torus','aura','kund'].forEach(k=>{if(xq('[data-avlay='+k+']').getAttribute('aria-pressed')!=='true')xhit('[data-avlay='+k+']');});document.activeElement.blur();});await wait(300);const on=await shot();
+await q.evaluate(()=>{['torus','aura','kund'].forEach(k=>xhit('[data-avlay='+k+']'));document.activeElement.blur();});await wait(300);ok(on===await shot(),'the white page is the same with every layer on and every layer off');
+await q.evaluate(()=>['torus','aura','kund'].forEach(k=>xhit('[data-avlay='+k+']')));
+
+console.log('=== words ===');
+const W0=[];for(const w of ['Marcus','Ana','Gordon','You']){await go(q,w);W0.push(await q.evaluate(()=>{let t='';const add=()=>{t+=' '+['#avrail','#insight','#avfig'].map(s=>xq(s).innerText+' '+[...xq(s).querySelectorAll('[data-tip],[aria-label]')].map(x=>(x.dataset.tip||'')+' '+(x.getAttribute('aria-label')||'')).join(' ')).join(' ');};
+ for(const s of ['be','rel'])for(const r of ['[data-ava=whole]','[data-avrow=Crown]','[data-avrow=Root]','[data-avsubav=Warrior]','[data-avsubav=Creator]','[data-avsubav=Leader]']){xhit('[data-avtile=avatar]');xhit('[data-avway='+s+']');xhit(r);add();}for(const k of ['purpose','quest','questions']){xhit('[data-avtile='+k+']');add();}return t;}));}
+const bad=W0.join(' ').match(/kundalini|clinic\w*|medical\w*|diagnos\w*|symptom\w*|disorder|therap\w*|third tier|still holding|undefined|NaN|\[object/gi);
+ok(!bad,'no word the product does not say, '+JSON.stringify(bad));
+await q.context().close();
+
+console.log('=== phone ===');
+const m=await open(390,844);
+for(const w of ['Marcus','You']){await go(m,w);
+ const o=await m.evaluate(async()=>{const r=s=>xq(s).getBoundingClientRect(),out={order:[r('#stage').top,r('#avrail').top,r('#insight').top],h:r('#stage').height,w:document.documentElement.scrollWidth,sw:!!xq('#avpn'),small:[],wide:[]};
+  const look=()=>{document.querySelectorAll('#avrail button,#insight button').forEach(b=>{const z=b.getBoundingClientRect();if(!z.width)return;if(z.height<43.5)out.small.push((b.dataset.ava||b.className)+' '+Math.round(z.height));if(z.left<0||z.right>390.5)out.wide.push(b.dataset.ava||b.className);});};
+  for(const s of ['[data-avtile=avatar]','[data-avway=rel]','[data-avrow=Root]','[data-avsubav=Creator]','[data-avtile=purpose]','[data-avtile=quest]','[data-avtile=questions]']){xhit(s);look();}
+  out.w2=document.documentElement.scrollWidth;xhit('[data-avtile=avatar]');return out;});
+ ok(o.order[0]<o.order[1]&&o.order[1]<o.order[2]&&!o.sw&&o.h>300,w+': the figure, the menu and Insight in one scroll, '+JSON.stringify(o.order.concat(o.h)));
+ ok(o.w<=390&&o.w2<=390&&!o.wide.length,w+': nothing wider than the screen, '+JSON.stringify([o.w,o.w2,o.wide]));
+ ok(!o.small.length,w+': every press is 44 high, '+JSON.stringify(o.small.slice(0,6)));}
+ok(!errs.length,'no error on the way, '+errs.slice(0,3).join(' | '));
+console.log('\n  '+P+' passed, '+F+' failed');await b.close();process.exit(F?1:0);
+})().catch(e=>{console.error(e);process.exit(1);});
