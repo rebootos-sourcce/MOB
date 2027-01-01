@@ -170,6 +170,10 @@ function stkSayJournalOff(){
    list of one and runs exactly as it did. */
 function stkSaySpeak(line,listen,ctx,force){
  var lines=[].concat(line), seq=++STK_SAY.seq;
+ if(STK_SAY.mode==='field'){
+  seaqHereSaid(lines,force,ctx);
+  /* no voice here: it is read, and the talk stays pointed for what is typed */
+  if(srcVoiceWhyNot()){ STK_SAY.phase='idle'; STK_SAY.playing=false; stkSayPaint(); return; }}
  STK_SAY.phase='speak'; STK_SAY.line=lines.join(' '); STK_SAY.live=''; STK_SAY.playing=false;
  /* THE SELECTION HARMONIC FADES UNDER SPEECH, 4 December, slice D of the
     owner's brief (R25): this is the one door every line this button says goes
@@ -326,9 +330,12 @@ function fieldSayGraph(r){
 function fieldSayScopeMatches(scope,tab,profile,key,show){
  return !!scope&&scope.tab===tab&&scope.profile===profile&&scope.key===key
   &&(scope.key===''||show===false);}
+/* EVERY COPY OF THE BUTTON TALKS WHERE IT IS, 1 January. This named two of
+   them, so the Ritual page's (.r9-seaq) fell through to the Story page. */
 function fieldSayIsRailButton(b){
- if(b&&b.classList&&b.classList.contains('kbx-seaq'))return true;
- return !!b&&b.id==='sumhello'&&typeof TAB!=='undefined'&&S.tab!==TAB.STORY;}
+ if(!b||!b.classList)return false;
+ if(b.classList.contains('kbx-seaq'))return true;
+ return (b.id==='sumhello'||b.classList.contains('sum-hello'))&&typeof TAB!=='undefined'&&S.tab!==TAB.STORY;}
 function fieldSayCurrent(){
  if(STK_SAY.mode!=='field')return true;
  if(STK_SAY.quest)return STK_SAY.quest==='said'||typeof questWaiting==='function'&&(questWaiting()||{def:{}}).def.id===STK_SAY.quest;
@@ -481,8 +488,8 @@ function fieldSayPress(){
    status(FSAY_BUSY_SAY); return; }
   stkSayIdle(); status('Stopped.'); return; }
  if(stSafe()){
-  var w0=srcVoiceWhyNot(); if(w0){ status(w0,'fail'); return; }
-  stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
+  var w0=srcVoiceWhyNot(); if(w0)status(w0,'fail');
+  seaqHereOpen(); stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
   stkSaySpeak(srcSayNow(),false); return; }
  /* THE CQ MARK ON A WORKED EXAMPLE OPENS THE CQ QUESTIONS, 22 December, the
     owner: "Check to see if CQ works on the Insight panel. So far it doesn't.
@@ -503,17 +510,17 @@ function fieldSayPress(){
  if(S.tab===TAB.KNOW&&typeof KBX!=='undefined'){ kbTalkSayPress(); return; }
  var r=fieldSayRead(), ab=r?fieldSayAbout(r):null;
  if(!ab){
-  var w1=srcVoiceWhyNot(); if(w1){ status(w1,'fail'); return; }
-  stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
+  var w1=srcVoiceWhyNot(); if(w1)status(w1,'fail');
+  seaqHereOpen(); stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
   stkSaySpeak(r?FSAY_NONE:FSAY_EMPTY,false); return; }
  if(typeof srcModelProbe==='function')try{Promise.resolve(srcModelProbe()).catch(function(){});}catch(e){}
- if(typeof authVoice!=='function'){ status('SeaQ cannot speak in this build.','fail'); return; }
- var why=srcVoiceWhyNot();
- if(why){ status(why,'fail'); return; }
+ /* a page with no voice still gets the words and the line to type in */
+ var why=typeof authVoice!=='function'?'SeaQ cannot speak in this build.':srcVoiceWhyNot();
  /* said before the selection is drawn, not after: insDoor and insRefresh
     redraw the panel, which took the status line from 94 to 106 ms in
     tests/talkheard.js, and the press is exactly the moment nothing may wait */
- status(FSAY_WAIT_SAY);
+ status(why||FSAY_WAIT_SAY,why?'fail':undefined);
+ seaqHereOpen();
  if(!ab.on){ insDoor(ab.sel.kind,ab.sel.nm,ab.sel.i); insTake(); insRefresh(); }
  stkSayNote('field');
  stkSayJournalOff();
@@ -524,7 +531,9 @@ function fieldSayPress(){
    back, and one fixed line for everything else, which says what it can do
    rather than inventing an answer */
 function fieldSayHeard(text){
+ if(SQH.on&&SQH.mode==='thread'){ seaqHereStory(text); return; }
  if(!fieldSayCurrent()){ stkSayIdle(); return; }
+ seaqHereAdd('me',text);
  if(stSafe()){ fieldSayBind(null); stkSaySpeak(srcSayNow(),false); return; }
  /* their words here are read by the same check the journal's are */
  if(srcSafe(text)){ fieldSayBind(null); stkSaySpeak(CRISIS_SAY.entryNow,false,null,true); return; }
@@ -786,7 +795,7 @@ function kbTalkNotes(facts){
 function kbTalkSpeak(said){
  var ok=function(x){return srcLineOk(x,{kind:'reading'});};
  var out=fieldSayChunks(said.split(/(?<=[.!?])\s+/).filter(ok).join(' '));
- stkSaySpeak(out.concat({toString:function(){return stkSayCanHear()?fieldAskReady()?FSAY_ASK:'Say opposite, practice or stop.':'';}}),true);
+ stkSaySpeak(out.concat({toString:function(){return stkSayCanHear()?fieldAskReady()?FSAY_ASK:KBX.sel==='cq'?'Say again or stop.':'Say opposite, practice or stop.':'';}}),true);
  fieldTurn('me',said);}
 function kbTalkSay(){var p=kbTalkParts(); kbTalkSpeak(p.nm+'. '+p.say);}
 function kbTalkTold(text){
@@ -795,7 +804,8 @@ function kbTalkTold(text){
  if(p.co&&/\b(?:practice|practise|do|use|try|how)\b/.test(t)&&!/\bdo you mean\b/.test(t)){kbTalkSpeak('Its practice. '+p.co); return;}
  kbTalkSay();}
 function kbTalkSayPress(){
- var why=srcVoiceWhyNot(); if(why){ status(why,'fail'); return; }
+ var why=srcVoiceWhyNot(); if(why)status(why,'fail');
+ seaqHereOpen();
  if(typeof srcModelProbe==='function')try{Promise.resolve(srcModelProbe()).catch(function(){});}catch(e){}
  stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='law|'+KBX.sel; fieldSayBind(null); STK_SAY.law=KBX.sel;
  STK_SAY.turns=[]; STK_SAY.asked=false; STK_SAY.retry=''; kbTalkSay();}
@@ -830,8 +840,8 @@ function fieldAsk(text,r){
   if(!v){ if(STK_SAY.law)kbTalkTold(text); else fieldSayTold(text,fieldSayRead()||r); return; }
   fieldTurn('me',v.line); STK_SAY.turns[STK_SAY.turns.length-1].ai=true; stkSaySpeak(fieldSayChunks(v.line),true,v.ctx);});
  return true;}
-/* the ring says what it does where it is: here it talks and stops, on every
-   other page it takes the person to the Journal. Pressed only while the voice
+/* the ring says what it does where it is: it talks and stops, on every page
+   but the Story, which is the talk itself. Pressed only while the voice
    is really playing or the microphone really open. */
 function fieldSayHelloPaint(){
  var live=STK_SAY.mode==='field'&&((STK_SAY.phase==='speak'&&STK_SAY.playing)||STK_SAY.phase==='listen');
@@ -846,7 +856,7 @@ function fieldSayHelloPaint(){
   b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');
   b.setAttribute('data-tip',busy?'Stop.':'Talk with SeaQ about this.');});}
 function fieldSayLeave(){
- fieldSayHold(); fieldSayHelloPaint();}
+ seaqHereHold(); fieldSayHold(); fieldSayHelloPaint();}
 
 /* ESCAPE STOPS THE BUTTON ON THE FIRST PRESS, in the capture phase on the
    window, ahead of the tooltip. The button carries a tip that shows whenever

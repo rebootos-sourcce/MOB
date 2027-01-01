@@ -343,6 +343,7 @@ ui/secret.js
 ui/unlock.js
 ui/questmoment.js
 ui/stksay.js
+ui/seaqhere.js
 ui/sumstack.js
 ui/sumtalk.js
 ui/ui.js
