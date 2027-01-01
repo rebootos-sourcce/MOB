@@ -5,9 +5,8 @@ const {chromium}=require('playwright');const path=require('path'),fs=require('fs
 
      refine   (26 December: the talk, one question) was: the two situations are as
               tall as what they hold, and end above the CQ ring
-     today    the day reading's last paragraph, the one thing to do, is inside
-              its plate at every desk height, with a cue while there is more,
-              and the reading still scrolls to its own end
+     today    the one thing to do is whole inside its plate at every desk
+              height, and answers a press
      keep     an answer changed after the quiz is the answer after a reload:
               from the Intake page, on a reversed law, from a situation, and
               with only one of a law's three questions answered
@@ -35,20 +34,19 @@ const srv=http.createServer((q,s)=>{const y=q.url.split('?')[0]==='/source.html'
  const p=await open(1600,1000);
  console.log('\n=== today, in sight ===');
  await p.evaluate(()=>{const i=PEOPLE.findIndex(x=>x.nm==='Lance 15');loadP(i);setTab(TAB.INTAKE);S.pin=null;rdClose();render();});await wait(1200);
+ /* CHANGED 1 January 2027: the day reading is one line and one press (ui/avinsight.js), so there is no cue and no scroll to ask about.
+    What is asked is the same: the one thing to do is whole, in its plate and pressable at every desk height, under the longest line */
+ await p.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Marcus'));setTab(TAB.INTAKE);render();});
  for(const [w,h] of [[1600,1000],[1440,900],[1920,1080]]){
   await p.setViewportSize({width:w,height:h});await wait(500);
-  const T=await p.evaluate(async()=>{avsMore();const e=document.getElementById('insrd'),a=e.querySelector('[data-day="action"]'),b=x=>x.getBoundingClientRect();e.scrollTop=0;avsMore();
-   const R=b(e),A=b(a),more=e.scrollHeight>e.clientHeight+1,cue=getComputedStyle(a,'::after').content!=='none',mask=getComputedStyle(e).maskImage;
-   const top=document.elementFromPoint(A.left+20,A.bottom-14);
-   e.scrollTop=1e5;await new Promise(r=>setTimeout(r,120));const prev=a.previousElementSibling?b(a.previousElementSibling):null;
-   return {rd:[R.top,R.bottom].map(Math.round),act:[A.top,A.bottom].map(Math.round),more,cue,mask,seen:!!top&&a.contains(top),end:prev?prev.bottom<=b(a).top+1:true,cueEnd:getComputedStyle(a,'::after').content!=='none'};});
-  ok(T.act[1]<=T.rd[1]+1&&T.act[0]>=T.rd[0]&&T.seen,w+' by '+h+': what to do today is whole inside the plate, '+JSON.stringify([T.act,T.rd]));
-  ok(T.cue===T.more&&T.mask==='none','  a cue stands over it exactly while there is more to read, '+JSON.stringify([T.more,T.cue,T.mask.slice(0,20)]));
-  ok(T.end&&!T.cueEnd,'  the reading scrolls to its own end, clear of it, and the cue goes');}
+  const T=await p.evaluate(()=>{const b=x=>x.getBoundingClientRect(),out=[];document.querySelector('[data-ava=whole]').click();for(const s of ['be','rel'])for(const k of [null].concat(BANDS)){document.querySelector('[data-avway='+s+']').click();document.querySelector(k?'[data-avrow="'+k+'"]':'[data-ava=whole]').click();
+   const P=b(document.getElementById('rpanel')),e=document.querySelector('.avi-bt');if(!e){out.push([s,k,'no press']);continue;}const A=b(e),t=document.elementFromPoint(A.left+A.width/2,A.top+A.height/2);
+   if(!(A.top>=P.top&&A.bottom<=P.bottom+.5&&t&&e.contains(t)))out.push([s,k,Math.round(A.top),Math.round(A.bottom),Math.round(P.bottom)]);if(k)document.querySelector('[data-avrow="'+k+'"]').click();}return out;});
+  ok(!T.length,w+' by '+h+': what to do is whole inside the plate and answers a press, for Whole and every point on both sides, '+JSON.stringify(T));}
 
  console.log('\n=== Refine CQ, in order ===');
  await p.setViewportSize({width:1600,height:1000});
- await p.evaluate(()=>document.querySelector('[data-avtile="questions"]').click());await wait(900);
+ await p.evaluate(()=>{document.querySelector('[data-avtile="questions"]').click();document.querySelector('#avrail [data-avtalk]').click();});await wait(900);
  /* CHANGED 26 December, owner: Refine CQ is a talk. The two situations and the rows are gone, so what is held in order
     is the one question: whole, above its answer, the face clear, nothing lit drawn over it */
  const Q=await p.evaluate(()=>{const b=x=>x.getBoundingClientRect(),h=document.getElementById('avcq'),line=h.querySelector('.rq-line'),face=h.querySelector('.rq-face'),r=b(face);

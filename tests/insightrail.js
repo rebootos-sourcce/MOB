@@ -862,7 +862,7 @@ async function gate(browser,file,ok){
     rungs:rungs.length, low:rungs.filter(r=>r.getBoundingClientRect().height<44).length,
     bare:rungs.filter(r=>!(r.querySelector('.ich-k')||{getAttribute:()=>''}).getAttribute('data-tip')).length, /* CHANGED 21 December, owner report: Insight chain and liquid dots */
     head:!!document.querySelector('#inspath .ich-h[data-tip]'),
-    seaq:vis(document.querySelector('#flowside .sum-hello')), youShown:vis(you), plate:!!document.querySelector('#insight .cp'),avs:!!document.querySelector('#insight .avs-id'),
+    seaq:vis(document.querySelector('#flowside .sum-hello')), youShown:vis(you), plate:!!document.querySelector('#insight .cp'),avs:!!document.querySelector('#insight .avi-nm'), /* 1 January 2027: the Avatar's own Insight, ui/avinsight.js */
     sum:!!document.querySelector('#insight .ins-conv,#insight .ins-none')});
    /* OVERRIDDEN, 2 December: "remove the right rail from the mini
       dashboard." The column is Full's only again, STV.full true below is
@@ -1309,7 +1309,7 @@ async function gate(browser,file,ok){
   const rd=await q.evaluate(async()=>{
    for(let i=0;i<PEOPLE.length;i++)if(/Sofia/.test(PEOPLE[i].nm)){loadP(i);break;}
    const out={}; const seen=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none';};
-   for(const k of ['FIELD','ENERGY','INTAKE']){
+   for(const k of ['FIELD','ENERGY']){ /* CHANGED 1 January 2027: the Avatar's Insight is a number, a line and a press now, held by tests/avbecoming.js */
     setTab(TAB[k]); S.pin=null; rdClose(); render();
     /* 26 December: the Field and Body panel starts blank, so the heaviest saboteur is picked first */
     if(k!=='INTAKE'){const x=insByW(computeSeen().sabs)[0]; S.pin=x; runDrill(x); render();}
@@ -1321,7 +1321,7 @@ async function gate(browser,file,ok){
      digits:(ps.map(e=>e.innerText).join(' ').match(/\d/g)||[]).length};}
    setTab(TAB.FIELD); render(); return out;});
   const bad322=Object.keys(rd).filter(k=>{const r=rd[k]; return r.n<1||r.fs!=='17px'||r.words<40||r.icons>0||(k!=='INTAKE'&&r.digits>0);});
-  ok(bad322.length===0,'1920: READING322 the Insight reading is text only, 17px, with words on Sofia (Field, Body, Avatar; no digits in Field and Body), '+JSON.stringify(rd));
+  ok(bad322.length===0,'1920: READING322 the Insight reading is text only, 17px, with words on Sofia (Field and Body, no digits), '+JSON.stringify(rd));
   await q.context().close();}
 }
 

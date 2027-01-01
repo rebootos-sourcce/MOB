@@ -43,14 +43,15 @@ const len=(p,id)=>p.evaluate(i=>{const e=document.getElementById(i);return e?e.i
   await p.evaluate(()=>{loadP(0);});
   /* opened: both are drawn, for the record in hand */
   await p.evaluate(()=>{setTab(TAB.INTAKE);}); await p.waitForTimeout(600);
-  const a=await len(p,'avbody'), q=await len(p,'iqbody');
+  /* CHANGED 1 January 2027: the Avatar's picture is #avfig and its menu #avrail; #avbody is only what holds the figure */
+  const a=await len(p,'avrail'), q=await len(p,'iqbody');
   ok(a>1500,'@'+w+': opening the Avatar tab draws #avbody ('+a+' characters)');
   ok(q>1500,'@'+w+': and #iqbody ('+q+' characters)');
   await p.evaluate(()=>{setTab(TAB.STORY);}); await p.waitForTimeout(300);
   await p.evaluate(()=>{loadP(2);}); await p.waitForTimeout(300);
   const who=await p.evaluate(()=>PEOPLE[2].nm);
   await p.evaluate(()=>{setTab(TAB.INTAKE);}); await p.waitForTimeout(600);
-  const a2=await len(p,'avbody'), q2=await len(p,'iqbody');
+  const a2=await len(p,'avrail'), q2=await len(p,'iqbody');
   ok(a2>1500&&q2>1500,'@'+w+': a worked example loaded from another tab is drawn when the tab is opened ('+who+': '+a2+' and '+q2+')');
   await p.evaluate(()=>{setTab(TAB.QUESTIONS);}); await p.waitForTimeout(600);
   const iq=await p.evaluate(()=>{const e=document.getElementById('iqbody');return {n:e?e.innerHTML.length:-1,inP:!!(e&&e.closest('#iqp')),hidden:e?e.hidden:null};});

@@ -181,6 +181,21 @@ await q.evaluate(()=>['torus','aura','kund'].forEach(k=>xhit('[data-avlay='+k+']
 
 {const Z=[];for(const w of ['Marcus','Ana','Gordon','Tomas','You']){await go(q,w);for(const s of ['be','rel']){await q.evaluate(s=>xhit('[data-avway='+s+']'),s);await wait(450);Z.push([w,s,await q.evaluate(()=>xread())]);}}
 ok(Z.every(z=>z[2].low>=4.5&&z[2].btn&&z[2].has&&z[2].only==='insharm,sumhello,insdisp'),'1920: Insight reads on its own ground, its press is on the page and nothing else stands in the column, '+JSON.stringify(Z.filter(z=>!(z[2].low>=4.5&&z[2].btn&&z[2].has&&z[2].only==='insharm,sumhello,insdisp'))));}
+console.log('=== plans, storage and stillness ===');
+/* from tests/avatarwhole.js, which read them off the old rail: what a plan opens, and what a browser that won't save says */
+{const c=await b.newContext({viewport:{width:1600,height:1000}}),t=await open(1600,1000,c);await go(t,'Marcus');
+ const o=await t.evaluate(async()=>{const nap=ms=>new Promise(r=>setTimeout(r,ms)),all=()=>['torus','aura','kund'].map(k=>{const e=xq('[data-avlay='+k+']');return [k,e.getAttribute('aria-disabled')==='true',e.getBoundingClientRect().height>=44,e.getAttribute('aria-pressed')==='true'];});
+  const at=async n=>{CURP.plan={tier:n,status:'active'};render();renderAvatar();await nap(80);return all();};
+  const z={one:await at('one'),two:await at('two'),three:await at('three')};await at('one');const a=xsee().mid;xhit('[data-avlay=torus]');await nap(80);z.dead=a===xsee().mid;
+  await at('three');['torus','aura','kund'].forEach(k=>{if(xq('[data-avlay='+k+']').getAttribute('aria-pressed')!=='true')xhit('[data-avlay='+k+']');});await nap(200);const on=xsee().mid;z.lapsed=await at('one');await nap(200);z.gone=on!==xsee().mid;
+  await at('three');const was=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('full');};status('');try{xhit('[data-avlay=aura]');}finally{Storage.prototype.setItem=was;}z.said=document.getElementById('status').textContent;
+  const h=xsee().mid;await nap(900);z.still=h===xsee().mid;return z;});
+ const lk=(x,k)=>x.find(y=>y[0]===k)[1];
+ ok(['torus','aura','kund'].every(k=>lk(o.one,k))&&!lk(o.two,'torus')&&!lk(o.two,'kund')&&lk(o.two,'aura')&&!lk(o.three,'aura'),'the plan opens the layers as ruled: none, then Energy and Vital, then Auric, '+JSON.stringify(o));
+ ok([o.one,o.two,o.three].every(x=>x.every(y=>y[2]))&&o.dead,'a locked one keeps its 44 and its press does nothing');
+ ok(o.lapsed.every(x=>!x[3])&&o.gone,'a plan that lapses takes them off the figure, '+JSON.stringify(o.lapsed));
+ ok(/did not save which layers/.test(o.said),'a layer choice the browser will not keep is said, '+o.said);
+ ok(o.still,'under reduced motion the figure stands still');await c.close();}
 console.log('=== words ===');
 const W0=[];for(const w of ['Marcus','Ana','Gordon','You']){await go(q,w);W0.push(await q.evaluate(()=>{let t='';const add=()=>{t+=' '+['#avrail','#insight','#avfig'].map(s=>xq(s).innerText+' '+[...xq(s).querySelectorAll('[data-tip],[aria-label]')].map(x=>(x.dataset.tip||'')+' '+(x.getAttribute('aria-label')||'')).join(' ')).join(' ');};
  for(const s of ['be','rel'])for(const r of ['[data-ava=whole]','[data-avrow=Crown]','[data-avrow=Root]','[data-avsubav=Warrior]','[data-avsubav=Creator]','[data-avsubav=Leader]']){xhit('[data-avtile=avatar]');xhit('[data-avway='+s+']');xhit(r);add();}for(const k of ['purpose','quest','questions']){xhit('[data-avtile='+k+']');add();}return t;}));}

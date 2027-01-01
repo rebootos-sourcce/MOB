@@ -32,7 +32,7 @@ let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '
    /* the loop is stopped so only the test's hand moves the clock */
    window.requestAnimationFrame=f=>window.freeze?1:rafs.call(window,f);
    goAv();});
-  await p.waitForFunction(()=>typeof AVX!=='undefined'&&!!AVX.geo,null,{polling:200});
+  await p.waitForFunction(()=>typeof AVX!=='undefined'&&AVC.ready&&!!AVC.goal,null,{polling:200});
   return p;};
  const J=JSON.stringify,same=(a,c,t=1e-9)=>[a.l-c.l,a.V-c.V,a.vit-c.vit].concat(a.w.map((x,i)=>x-c.w[i]),a.s.map((x,i)=>x-c.s[i])).every(d=>Math.abs(d)<=t);
  const p=await open(false);
@@ -40,14 +40,18 @@ let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '
   const o={};render();window.freeze=true;for(let i=0;i<9;i++)AVX.step(.7);
   o.old=snap();RUN.open=true;document.body.classList.add('rel-on');o.rc=rel();render();o.held=snap();o.neu=truth();o.e0=AVX.eased;
   RUN.open=false;document.body.classList.remove('rel-on');
-  const F=()=>{AVX.step(0);const f=AVX.flow;return {f:f.f.slice(),n:f.n,L:f.loops.map(q=>q.L),sp:f.speed};};
+  const F=()=>{AVX.step(0);const f=AVX.flow;return {f:f.f.slice(),n:f.n,sp:f.speed};};
+  /* CHANGED 1 January 2027: the lights are the seven loops' own (AVC.comets), each with its place as a share of its loop.
+     How far each goes for a second of the field's speed is measured on the standing picture, and a coherent point lets it run
+     up to 1/.35 as fast, so that is the most it may move in a step */
+  const pace=(()=>{const a=F();AVX.step(.05);const c=AVX.flow;return a.f.map((v,k)=>{const q=((c.f[k]-v)%1+1)%1;return q/(.05*c.speed);});})();
   o.f0=F();render();o.start=!!AVX.ease;o.f1=F();o.seats=AVX.ease&&AVX.ease.seats;o.d=AVX.ease&&AVX.ease.d;
   AVX.step(.38);o.hold=snap();o.rows=[];o.f=[];
   AVX.step(.02);
   for(let i=0;i<24&&AVX.ease;i++){const a=F();AVX.step(.05);const c=AVX.flow;let j=0;
     /* px travelled on each line, against what the Field's speed allows in the step */
-    for(let k=0;k<a.f.length;k++){let q=Math.abs(c.f[k]-a.f[k])%1;q=Math.min(q,1-q);j=Math.max(j,q*(c.loops[k].L+7));}
-    o.rows.push(Object.assign(snap(),{q:AVX.ease?AVX.ease.q:null,j,lim:.05*c.speed}));}
+    for(let k=0;k<a.f.length;k++){let q=((c.f[k]-a.f[k])%1+1)%1;j=Math.max(j,q/(.05*c.speed)/(pace[k]/.35));}
+    o.rows.push(Object.assign(snap(),{q:AVX.ease?AVX.ease.q:null,j,lim:1}));}
   AVX.step(.05);o.after=!!AVX.ease;o.end=snap();o.eased=AVX.eased;
   render();o.again=!!AVX.ease;
   setTab(TAB.FIELD);render();goAv();o.back=!!AVX.ease;o.eased2=AVX.eased;return o;});
@@ -80,7 +84,7 @@ let PASS=0,FAIL=0;const ok=(c,m)=>{if(c)PASS++;else{FAIL++;console.log('  FAIL '
  ok(!p.errs.length,'no page error '+J(p.errs.slice(0,3)));
  /* COVERED: nothing is drawn behind an open release, and the scene comes back by itself when it closes */
  const p2=await open(false);
- const V=await p2.evaluate(async()=>{const o={},wait=ms=>new Promise(r=>setTimeout(r,ms));let n=0;const x=AVX.canvas.getContext('2d'),c=x.clearRect;x.clearRect=function(){n++;return c.apply(x,arguments);};
+ const V=await p2.evaluate(async()=>{const o={},wait=ms=>new Promise(r=>setTimeout(r,ms));let n=0;const c=AVC.frame;AVC.frame=function(){n++;return c.apply(AVC,arguments);};
   const count=async()=>{await wait(500);n=0;const t=AVX.t;await wait(1200);return [n,+(AVX.t-t).toFixed(3)];};
   render();o.open=await count();const ids=W.filter(a=>a.cf&&a.sq>0).slice(0,1).map(a=>a.i);relPick(ids);o.rel=RUN.open;o.behind=await count();
   relClose();o.shut=!RUN.open;o.back=await count();return o;});

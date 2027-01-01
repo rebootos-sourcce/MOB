@@ -164,7 +164,7 @@ function avmOpens(){
 function avmHTML(st){
  var m=avmMode(), tile=function(k,nm,tip){
   return avmBtn('avr-tile'+(m===(k==='questions'?'refine':k)?' avr-on':''),'tile|'+k,avmSv(AVM_IC[k==='avatar'?'man':k],22,1.7)+'<span>'+nm+'</span>',
-   'data-avtile="'+k+'" aria-pressed="'+(m===(k==='questions'?'refine':k))+'"'+(k==='questions'&&document.body.classList.contains('avq-wait')||k==='quest'&&questWaiting()?' data-avq="wait"':'')+avmTip(nm,tip));};
+   'data-avtile="'+k+'" aria-pressed="'+(m===(k==='questions'?'refine':k))+'"'+(k==='questions'&&document.body.classList.contains('avq-wait')||k==='quest'&&questWaiting()?' data-avq="wait"':'')+(k==='quest'&&questWaiting()?' aria-label="Quest. A quest is waiting."':'')+avmTip(nm,tip));};
  return '<div class="avr-tiles" role="group" aria-label="Avatar">'+tile('avatar','Avatar','Your seven points, and who you are becoming.')+tile('purpose','Boundary','What is yours to protect, side by side.')
    +tile('quest','Quest',questWaiting()?'A quest is waiting for your answer.':unpackOf('quest'))+tile('questions','Refine CQ','Questions that refine your coherence.')+'</div>'
   +'<div class="avr-lays" role="group" aria-label="Layers">'+AV_LAYERS.map(function(L){var on=avLayOn(L.k);
@@ -216,7 +216,8 @@ var AVM_DO={
  sidex:function(k,i){avmPurPut(k,+i,'');}};
 function avmClick(e){
  var t=e.target&&e.target.closest?e.target.closest('[data-avtest]'):null;
- if(t){ftFresh(t.getAttribute('data-avtest')); return;}
+ /* left half way it opens where it was left, and finished it starts over (ftPick) */
+ if(t){ftOpen(t.getAttribute('data-avtest')); return;}
  t=e.target&&e.target.closest?e.target.closest('[data-ava]'):null; if(!t)return;
  var p=t.dataset.ava.split('|'); if(!AVM_DO[p[0]])return;
  if(AVM_DO[p[0]](p[1],p[2],t)===false)return;

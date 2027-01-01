@@ -3216,8 +3216,8 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  ok(ps.tier==='one'&&ps.sees.sab===true&&ps.sees.cx===false&&!ps.all,'planSight says the rung in force and what it sees');
  /* the Avatar's three layers joined the table on 5 December (AVF-15, the 18
     November ruling in DECISIONS.md), after the registers and in tier order */
- ok(ps.locked.map(g=>g.k).join()==='cx,hy,sup,reg,torus,aura','and what is locked, in table order, got '+ps.locked.map(g=>g.k).join());
- ok(SIGHT.filter(g=>g.built===false).map(g=>g.k).join()==='kund,ebody'&&planSight(null).locked.every(g=>g.k!=='kund'&&g.k!=='ebody'),
+ ok(ps.locked.map(g=>g.k).join()==='cx,hy,sup,kund,reg,torus,aura','and what is locked, in table order, got '+ps.locked.map(g=>g.k).join());
+ ok(SIGHT.filter(g=>g.built===false).map(g=>g.k).join()==='ebody'&&planSight(null).locked.every(g=>g.k!=='ebody'),
   'a row with no surface is in the table and in planSees but is never offered as a lock');
  ok(planSight(mk('four')).all&&planSight(mk('four')).locked.length===0,'tier four has nothing locked');
  ok(SIGHT.every(g=>Object.keys(planSight(null).sees).indexOf(g.k)>=0),'sees carries every key, so a caller never reads undefined as an answer');
@@ -3227,7 +3227,9 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  /* CHANGED 5 December, named: the Avatar's torus, auric field and energy body
     are tier two, three and four, the 18 November ruling (DECISIONS.md "The
     Avatar tiers"), built in Stage 3a. Before them tier four added nothing. */
- ok(planAdds('two').map(g=>g.k).join()==='cx,torus','tier two adds complexes and the torus, and not the Kundalini, which has no surface to sell');
+ ok(planAdds('two').map(g=>g.k).join()==='cx,kund,torus','tier two adds complexes, the vital energy and the torus');
+ /* CHANGED 1 January 2027: the vital energy has its screen, the center of the Avatar page, so it is built and offered at the
+    tier it was ruled to (28 December). ebody is the one row left with no surface. */
  ok(planAdds('three').map(g=>g.k).join()==='hy,sup,reg,aura','tier three adds hyper complexes, super complexes, the registers and the auric field');
  /* CHANGED 28 December, owner: "get rid of that energy body? Button?" Its row is built:false, so it is never offered. */
  ok(planAdds('four').length===0,'tier four adds no view while the energy body has no button');
@@ -3235,9 +3237,9 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
   &&planSeesAt('free').length===0&&planSeesAt('nonsense').length===0,
   'what a tier sees is every built row at or below it, and a tier that does not exist sees none');
  ok(['torus','aura','ebody'].every(k=>SEE_ORDER.indexOf(k)<0),'the Avatar\'s layers are not rungs, so no reading is emptied for them');
- ok(E.planLockedSay(['sab','cx','kund','reg'])==='saboteurs, unlocked on Tier 1 and above; complexes, unlocked on Tier 2 and above; the registers, unlocked on Tier 3 and above',
+ ok(E.planLockedSay(['sab','cx','ebody','kund','reg'])==='saboteurs, unlocked on Tier 1 and above; complexes and the vital energy, unlocked on Tier 2 and above; the registers, unlocked on Tier 3 and above',
   'a locked clause is grouped by the tier that unlocks it, and leaves out what has no surface');
- ok(E.planSightSay(null)==='your own reading, without what is running it'&&E.planSightSay(mk('two'))==='your own reading, with saboteurs, complexes and the torus',
+ ok(E.planSightSay(null)==='your own reading, without what is running it'&&E.planSightSay(mk('two'))==='your own reading, with saboteurs, complexes, the vital energy and the torus',
   'what a plan sees is said as one clause, off the table');
  ok(!SIGHT.some(g=>/\b(level|rank|better|worse|behind|lower)\b/i.test(g.what)),
   'no lock sentence says a locked tier is a lower level of the person, only that the view is part of a tier');
@@ -3272,10 +3274,10 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
    'saboteurs, complexes, hyper complexes, super complexes and the registers are all visible on the gift');
   ok(planSees(null,'nonsense',true)===false,'a key SIGHT does not hold is still not visible, gift or not');
   ok(SEE_ORDER.every(r=>!planSees(null,r,false)&&!planSees(null,r)),'with the gift spent, or not asked, free sees exactly what it saw before');
-  ok(planSight(mk('one'),true).all&&planSight(mk('one'),false).locked.map(x=>x.k).join()==='cx,hy,sup,reg,torus,aura',
+  ok(planSight(mk('one'),true).all&&planSight(mk('one'),false).locked.map(x=>x.k).join()==='cx,hy,sup,kund,reg,torus,aura',
    'a paid tier inside the gift sees everything, and after it sees its own rung');
   ok(planNextSight(null,true)===null&&planNextSight(null,false).to.k==='one','inside the gift there is no next rung of sight to name');
-  ok(E.planSightSay(null,true)==='your own reading, with saboteurs, complexes, hyper complexes, super complexes, the registers, the torus and the auric field, while your gift lasts',
+  ok(E.planSightSay(null,true)==='your own reading, with saboteurs, complexes, hyper complexes, super complexes, the vital energy, the registers, the torus and the auric field, while your gift lasts',
    'what the gift sees is said off the table, '+E.planSightSay(null,true));
   ok(planUpgrade(null)&&planUpgrade(null).to.k==='one'&&E.planBuyable('one')&&!E.planBuyable('gift'),
    'the gift buys nothing and is never bought: the ladder and checkout read the plan alone');}
@@ -3423,7 +3425,7 @@ g('23 \u00b7 the plan. what it grants, what it lets you see, and what it refuses
  const up=planUpgrade(t1);
  ok(up&&up.to.k==='two'&&up.ground===400,'an upgrade names the next tier and the ground');
  ok(/more of new ground/.test(up.say),'and says it as what it buys');
- ok(up.sight.map(g=>g.k).join()==='cx,torus'&&/and it shows you your complexes and the torus/.test(up.say),
+ ok(up.sight.map(g=>g.k).join()==='cx,kund,torus'&&/and it shows you your complexes, the vital energy and the torus/.test(up.say),
   'and what the next rung lets you see, off the table, got '+up.say);
  ok(!/miss|lose|locked out|only/i.test(up.say),'never as what a person is short of');
  ok(planUpgrade({tier:'four',status:'active'})===null,'with nothing to sell at the top');

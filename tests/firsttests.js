@@ -198,6 +198,9 @@ const hook = p => p.evaluate(() => { window.__st = []; const so = status; status
 const said = p => p.evaluate(() => window.__st);
 const toAvatar = p => p.evaluate(() => setTab(TAB.INTAKE));
 /* the test opens only when asked (SIG29), so a card walk asks */
+/* CHANGED 1 January 2027: the two tests stand under Refine CQ in the left menu, and the marks on the figure are gone. toMenu
+   brings that tile up; the press on a test is the same press the mark was. */
+const toMenu = p => p.evaluate(() => { const t = document.querySelector('#avrail [data-avtile="questions"]'); if (t.getAttribute('aria-pressed') !== 'true') t.click(); });
 const openSig = async p => { await toAvatar(p); await p.evaluate(() => ftOpen('signal')); return up(p); };
 const up = p => p.waitForSelector('#ft', { timeout: 5000 }).then(() => true, () => false);
 const card = p => p.evaluate(() => { const e = document.getElementById('ft'); if (!e) return null;
@@ -223,19 +226,19 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
 
   for (const [w, h] of [[1440, 900], [1280, 720], [390, 844]]) {
     g('THE LEFT MENU, at ' + w);
-    const p = await fresh(browser, w, h, { seen: true }); await p.evaluate(() => { localStorage.setItem(AVS_ARRIVED, '1'); }); await toAvatar(p); await p.waitForTimeout(900);
+    const p = await fresh(browser, w, h, { seen: true }); await p.evaluate(() => { localStorage.setItem(AVS_ARRIVED, '1'); }); await toAvatar(p); await toMenu(p); await p.waitForTimeout(900);
     const M = await p.evaluate(() => { const R = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, b: r.bottom, r: r.right }; };
-      const g = document.querySelector('#avrail .avr-tests'), t = document.querySelector('#avrail .avr-tiles');
+      const g = document.querySelector('#avrail [data-avtest]').parentElement, t = document.querySelector('#avrail .avr-tiles');
       return g && { g: R(g), t: R(t), b: [...g.querySelectorAll('[data-avtest]')].map(b => Object.assign(R(b), { k: b.dataset.avtest, t: b.textContent.trim(), ic: !!b.querySelector('svg'), tip: !!b.dataset.tip })),
         cut: [...g.querySelectorAll('[data-avtest]')].some(b => b.scrollWidth > b.clientWidth + 1 || b.querySelector('span').getClientRects()[0].height > 24) }; });
     ok(M && M.b.map(b => b.k).join() === 'signal,observer' && M.b.map(b => b.t).join() === 'Signal test,Observer test', 'two entries, the signal test first');
     if (!M) { await p.cx.close(); continue; }
     ok(M.b.every(b => b.ic && b.tip && b.h >= 44 && b.w >= 44) && !M.cut, 'symbol and name, a meaning on hover, 44 or more, each name on one line and nothing cut');
-    ok(Math.abs(M.b[0].w - M.b[1].w) <= 1 && M.b[0].y === M.b[1].y && Math.abs(M.b[1].r - M.t.r) <= 1 && M.b[0].x > M.t.x && M.b[1].b <= M.t.b + 1, 'even, level, on the second row beside Refine CQ, ending where the row above ends');
+    ok(Math.abs(M.b[0].w - M.b[1].w) <= 1 && M.b[0].y === M.b[1].y && M.b[0].x >= M.t.x && M.b[1].r <= M.t.r + 1 && M.b[0].y > M.t.b, 'even, level, under the line, inside the menu\'s own edges');
     if (SHOTS) { await p.evaluate(() => document.querySelector('#avrail .avr-tiles').scrollIntoView({ block: 'center' })); await p.screenshot({ path: path.join(SHOTS, 'menu-' + w + '.png') }); }
     await p.click('#avrail [data-avtest="signal"]'); ok((await card(p)).step === 'open', 'a press opens the signal test');
     await press(p, 'next'); await press(p, 'next'); await p.keyboard.press('Escape');
-    await p.click('#avrail [data-avtest="signal"]'); ok((await card(p)).step === 'open', 'and a press starts it over, from the first card');
+    await p.click('#avrail [data-avtest="signal"]'); ok((await card(p)).step === 'breaths', 'and a press picks it up where it was left');
     await p.keyboard.press('Escape');
     await p.click('#avrail [data-avtest="observer"]'); ok((await card(p)).h === 'Welcome to the observer mode', 'the other opens the observer test');
     await p.keyboard.press('Escape');
@@ -372,10 +375,10 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     ok(hb.includes('Try a release') && hb.includes('Done'), 'its end offers a release, with Done beside it: ' + hb.join());
     ok((await card(p)).cue === await p.evaluate(() => FT_LINES.bridge.t) && !(await card(p)).over, 'and says why the torso, in his ruled words');
     await press(p, 'done');
-    ok(!(await p.$('#ft')) && !(await p.evaluate(() => document.activeElement.classList.contains('ftl'))), 'Done closes it, and a press by hand opens no tooltip behind it');
-    const mk = await p.evaluate(() => [...document.querySelectorAll('.ftl')].map(b => { const r = b.getBoundingClientRect(), f = b.closest('.avb-fig').getBoundingClientRect(); return { k: b.dataset.ft, s: b.dataset.state, l: r.left - f.left, r: f.right - r.right, y: r.top, w: r.width, h: r.height, n: b.getAttribute('aria-label'), tip: !!b.dataset.tip }; }));
-    ok(mk.length === 2 && mk[0].s === 'done' && mk[1].s === 'pending' && /done/.test(mk[0].n) && /not done/.test(mk[1].n), 'its mark on the stage reads done and the other does not');
-    ok(Math.abs(mk[0].l - mk[1].r) <= 1 && mk[0].y === mk[1].y && mk.every(m => m.w >= 44 && m.h >= 44 && m.tip), 'one each side, level, even, 44 or more, with a meaning');
+    ok(!(await p.$('#ft')) && !(await p.evaluate(() => document.activeElement.hasAttribute('data-avtest'))), 'Done closes it, and a press by hand opens no tooltip behind it');
+    await toMenu(p); await p.waitForTimeout(150);
+    const mk = await p.evaluate(() => [...document.querySelectorAll('#avrail [data-avtest]')].map(b => ({ k: b.dataset.avtest, h: b.getBoundingClientRect().height, n: b.getAttribute('aria-label'), tip: !!b.dataset.tip })));
+    ok(mk.length === 2 && /, done/.test(mk[0].n) && /not done/.test(mk[1].n) && mk.every(m => m.h >= 44 && m.tip), 'its name in the menu says done and the other not done, each 44 or more, with a meaning: ' + JSON.stringify(mk));
     ok(await p.evaluate(() => document.body.dataset.ftwait) === '1', 'and one test is still counted as waiting');
     if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: path.join(SHOTS, 'avatar-' + w + '.png') }); }
     await p.reload({ waitUntil: 'load' }); await booted(p); await toAvatar(p); await p.waitForTimeout(1200);
@@ -400,13 +403,13 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     const back = [];
     for (const s of ['sit', 'breaths', 'chest', 'yes', 'yesfeel', 'no', 'nofeel', 'ask']) {
       await p.keyboard.press('Escape'); const shut = !(await p.$('#ft'));
-      await p.click('.ftl[data-ft="signal"]'); const c = await card(p); back.push(shut && c && c.step === s);
+      await toMenu(p); await p.click('#avrail [data-avtest="signal"]'); const c = await card(p); back.push(shut && c && c.step === s);
       if (s !== 'ask') await press(p, 'next'); }
-    await p.keyboard.press('Escape'); ok(await p.evaluate(() => document.activeElement.getAttribute('data-ft')) === 'signal', 'by keyboard, focus goes back to its mark'); await p.keyboard.press('Enter');
+    await p.keyboard.press('Escape'); ok(await p.evaluate(() => document.activeElement.getAttribute('data-avtest')) === 'signal', 'by keyboard, focus goes back to its place in the menu'); await p.keyboard.press('Enter');
     ok(back.every(Boolean), 'Escape leaves at every step and the mark picks it up there: ' + back);
     await p.keyboard.press('Escape'); await p.reload({ waitUntil: 'load' }); await booted(p); await toAvatar(p); await p.waitForTimeout(400);
     ok(await p.evaluate(() => ftState(CURP, 'signal')) === 'part' && !(await rec(p)).s, 'a reload keeps the place and the record says nothing was done');
-    await p.click('.ftl[data-ft="signal"]'); ok((await card(p)).step === 'ask', 'and it opens where it was left');
+    await toMenu(p); await p.click('#avrail [data-avtest="signal"]'); ok((await card(p)).step === 'ask', 'and it opens where it was left');
     await p.cx.close();
   }
 
@@ -442,7 +445,7 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     ok(!(await p.$('#ft')) && await p.evaluate(() => ftState(CURP, 'signal')) === 'passed' && !(await rec(p)).s, 'Skip closes it and nothing is recorded');
     ok(await p.evaluate(() => ftWaiting(CURP).join()) === 'observer', 'the ring does not call for it again');
     await p.evaluate(() => { showMark(CURP); renderAvatar(); });
-    ok(!(await p.$('.ftl')) && !(await p.evaluate(() => ftOpen('signal'))), 'a worked example has no marks and opens neither');
+    await toMenu(p); ok(!(await p.$('#avrail [data-avtest]')) && !(await p.evaluate(() => ftOpen('signal'))), 'a worked example has no marks and opens neither');
     await p.cx.close();
   }
 

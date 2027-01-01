@@ -62,9 +62,9 @@ const LOOK=`(function(){
   const at=W+' ';
   let r=await go('COMPASS',()=>{const s=getComputedStyle(document.getElementById('cone'));return [parseFloat(s.borderTopLeftRadius),s.overflow];});
   ok(r[0]>=14&&r[1]==='hidden',at+'Compass map is clipped to the rounding: '+r);
-  r=await go('INTAKE',()=>{const f=document.querySelector('#avbody .avb-fig'),g=document.querySelector('#avbody .avbg.row');
+  r=await go('INTAKE',()=>{const f=document.getElementById('stage'),g=document.querySelector('#avrail .avr-tiles'); /* CHANGED 1 January 2027: the tiles stand under the figure */
    return f&&g?[parseFloat(getComputedStyle(f.querySelector('.avf')||f).borderTopLeftRadius),g.getBoundingClientRect().top-f.getBoundingClientRect().bottom]:null;});
-  ok(r&&r[0]>=14&&r[1]>=11.5,at+'Avatar figure rounded and 12 above the badges: '+r);
+  ok(r&&r[0]>=14&&r[1]>=11.5,at+'Avatar figure rounded and 12 above the tiles: '+r);
   r=await go('ENERGY',()=>getComputedStyle(document.querySelector('#emap #bmcv')).maskImage);
   ok(/gradient/.test(r),at+'Body glow fades inside the panel: '+r);
   r=await go('ANALYTICS',()=>{const st=document.getElementById('stage').getBoundingClientRect();

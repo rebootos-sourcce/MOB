@@ -97,7 +97,7 @@ function rqAfter(a){
    the ritual is being talked through, so the number can be said */
 function rqRitual(id,voice){
  if(!rqOpen())return false;
- AV.face='iq'; rqArm(); rqNow();
+ AV.sub='becoming'; AV.face='iq'; rqArm(); rqNow();
  var a=rqNext(iqEnsure(),-1); RQ.set=[a]; RQ.at=a; RQ.rit=id||null;
  if(voice&&rqCanHear())RQ.want=true;
  /* drawn again: coming back to a talk already on the page left the last

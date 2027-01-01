@@ -121,7 +121,6 @@ function ftRailHTML(){
    +ftSvg(FT_IC[k],'avr-ln')+'<span>'+esc(T.nm)+'</span></button>';}).join('');}
 function ftRailSync(p){
  if(p)document.querySelectorAll('#avrail [data-avtest]').forEach(function(b){b.setAttribute('aria-label',ftSaid(p,b.getAttribute('data-avtest')));});}
-function ftFresh(k){var p=ftOwn(); if(!p)return false; ftPut(p.id,k,null); return ftOpen(k);}
 
 /* ---------------- the first secret door, and the first release ----------------
    "After they've set up something, they done an avatar setup, they get the

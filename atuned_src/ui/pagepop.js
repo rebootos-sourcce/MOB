@@ -219,7 +219,10 @@ function ppPage(k){
 var PP={open:false, key:'', at:'', t:0, watch:0, raf:0, pick:null, back:null, mem:{}, off:{}};
 function pagePopKey(){
  if(!PP_PAGES||typeof guideKey!=='function')return '';
- var k=guideKey(); return PP_PAGES[ppPage(k)]?k:''; }
+ var k=guideKey();
+ /* the guide is the whole Avatar's, and the quests keep the card of their own (ppPage) */
+ if(k==='avatar'&&typeof AV!=='undefined'&&AV.sub==='quest')k='avatar.quest';
+ return PP_PAGES[ppPage(k)]?k:''; }
 /* the pages turned off on this device */
 function ppOff(){
  var d=(typeof devGet==='function')?devGet('pagepopoff'):null;

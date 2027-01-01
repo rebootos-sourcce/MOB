@@ -98,7 +98,8 @@ const ROUTE={
     q:GUIDE.avatar.rows.map(x=>x.q)}));
    ok(/Sofia/.test(av.who||''), 'avatar: the example person is Sofia, '+av.who);
    ok(av.miss.length===0, 'avatar: every row finds its element on Sofia, missing '+JSON.stringify(av.miss));
-   ok(av.q.some(q=>/Sub-Avatars/.test(q))&&av.q.some(q=>/avr-brs/.test(q)), 'avatar: the rail groups each have a row');
+   /* CHANGED 1 January 2027: the left menu is four tiles, three layers, the three, the switch and the points */
+   ok(['avr-tiles','avr-lays','avr-three','avr-sw','avr-seats'].every(c=>av.q.some(q=>q.indexOf(c)>=0)), 'avatar: every part of the left menu has a row');
    await p.evaluate(()=>{ loadP(3); }); await p.waitForTimeout(300);}
   /* CHANGED 25 December: a screen with a card and no guide shows the circle, and its card has no Show me.
      a screen with no guide This probed Body until Body got
