@@ -3274,6 +3274,7 @@ TABEXTRA[TAB.MASKS] = { k: TAB.MASKS, id: 'masksview', nm: 'Character', cls: 'ta
 TABEXTRA[TAB.ENERGETICS] = { k: TAB.ENERGETICS, id: 'cnen', nm: 'Energetics', cls: 'tab-energetics', held: 'play' };
 const TABFOLD = {};
 TABFOLD[TAB.ACCOUNT] = TAB.RITUAL;
+TABFOLD[TAB.QUESTIONS] = TAB.INTAKE;
 TABFOLD[TAB.REFLECT] = TAB.STORY;
 TABFOLD[TAB.IMPRINTS] = TAB.STORY;
 const TABHOME = TAB.STORY;

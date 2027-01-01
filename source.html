@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8265 9669625f 2027-01-01 21:17"><head><meta charset="utf-8">
+<html lang="en" data-build="v8281 662d195c 2027-01-01 22:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -7379,6 +7379,12 @@ body.tab-summary:not(.lshut) #sumstack{display:block}
    place (ui/sumtalk.js) and never takes the person to another page. */
 #sumtype{display:flex;margin:0 0 12px}
 #sumin{flex:1;min-width:0;min-height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--edge);border-radius:22px;background:none;color:var(--ink);font:inherit;font-size:16px}
+#talkcard{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:240;width:min(360px,calc(100vw - 32px));box-sizing:border-box;display:grid;gap:12px;padding:16px;border:1px solid var(--edge);border-radius:16px;background:var(--panel,var(--tw-raise,#fff));color:var(--ink);box-shadow:0 8px 32px rgba(0,0,0,.18)}
+#talkcard p{margin:0;padding-right:32px;font-size:15px;line-height:1.5}
+#talkcard .tk-x{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--dim);cursor:pointer}
+#talkcard .btn{min-height:44px}
+@media (max-width:700px){#talkcard{bottom:auto;top:12px}}
+#talkn{position:fixed;z-index:230;font-family:var(--num);font-size:13px;color:var(--dim);background:var(--panel,var(--tw-raise,#fff));border:1px solid var(--edge);border-radius:999px;padding:4px 10px;pointer-events:none;white-space:nowrap}
 .sum-talk{display:flex;align-items:center;gap:12px;flex:0 0 auto;min-height:44px;
  padding:4px 14px 4px 8px;border:1px solid var(--edge);border-radius:12px;
  background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;
@@ -9254,8 +9260,9 @@ body.tab-intake .lsec[data-sec="energetics"],body.tab-intake .lsec[data-sec="sel
     and nothing else, so the stage and the rail go. */
  body.tab-intake.avpn-sum #avbody .av>*,body.tab-intake.avpn-sum #lcol{display:none}
  body.tab-intake.avpn-on:not(.avpn-sum) #rcol{display:none}}
-body.tab-questions #iqp{display:flex!important;z-index:5;overflow-y:auto}
-body:not(.tab-questions) #iqp{display:none!important}
+body.av-qall #iqp{display:flex!important;z-index:5;overflow-y:auto}
+body:not(.av-qall) #iqp{display:none!important}
+body.av-qall #stage>#iq{display:none!important}
 body.tab-story #story{display:flex!important;z-index:5;align-items:center;justify-content:center}
 body:not(.tab-story) #story{display:none!important}
 /* THE IMPRINTS PAGE, 27 November, Discover's second door (TAB.IMPRINTS,
@@ -14840,25 +14847,25 @@ html body #lpanel::-webkit-scrollbar,html body #lpanel.panel.sc::-webkit-scrollb
 /* EMBODY RE-SKIN, 21 December, owner priority 5 ("every major module re-skinned and looks fantastic"). Summary, Intake,
    Analytics and Achievements had no comp and stood in the old pale style. They are brought into the approved Field and Body
    family: the dark #21272A stage plate, the Field's left rail rows and type. The Insight plate's own head is unchanged. Snow only; no beige, khaki or cream. tests/embodyskin.js holds it. */
-html body.snow:is(.tab-questions,.tab-analytics,.tab-achieve) #stage{background-color:var(--stage-ground);border:0;box-shadow:none}
-html body:is(.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#iqp,#ana,#ach){
+html body.snow:is(.av-qall,.tab-analytics,.tab-achieve) #stage{background-color:var(--stage-ground);border:0;box-shadow:none}
+html body:is(.av-qall,.tab-analytics,.tab-achieve) #stage :is(#iqp,#ana,#ach){
  --ink:#EFEDE8;--mid:#B4B0A8;--dim:#B0B8BC;--panel:#2A3237;--panel-2:#323B40;--sunk:#1C2124;--edge:rgba(255,255,255,.10);--edge-2:rgba(255,255,255,.16);
  --accent:#7DB4D2;--gold:var(--accent);--on-accent:#14181B;color:var(--ink)}
 /* a point's own colour, lifted toward white so a word or a figure in it reads on the dark plate */
-html body.snow:is(.tab-questions,.tab-analytics,.tab-achieve) #stage .s-w{color:color-mix(in srgb,var(--c) 50%,white)} /* white by name: tools/darktwin.py turns a typed white into the twin's dark */
-html body.snow.tab-questions #stage .iqp-stv{color:color-mix(in srgb,var(--c) 45%,#EFEDE8)}
+html body.snow:is(.av-qall,.tab-analytics,.tab-achieve) #stage .s-w{color:color-mix(in srgb,var(--c) 50%,white)} /* white by name: tools/darktwin.py turns a typed white into the twin's dark */
+html body.snow.av-qall #stage .iqp-stv{color:color-mix(in srgb,var(--c) 45%,#EFEDE8)}
 /* 26 December, tests/darktwin.js: what the night run read under its floor on this plate. A point's mark is lifted the way its
    word is, the twin writes its own ink, and Snow's map tiles are held a step deeper under their white words. */
-html body:is(.tab-summary,.tab-questions) #stage :is(.iqa-fi,.iqp-sl b){color:color-mix(in srgb,var(--c) 45%,white)}
-html body.tab-questions #stage :is(.nf-g svg,#iqbody svg.iqa-ic:not(.iqa-fi svg)){color:color-mix(in srgb,currentColor 45%,white)}
-html body.snowdark:is(.tab-questions,.tab-analytics,.tab-achieve) #stage :is(#iqp,#ana,#ach){--ink:#ECEEEE}
-html body.tab-questions #stage .iqa-sg[style*="--sg"]{stroke:color-mix(in srgb,var(--sg) 55%,white)}
+html body:is(.tab-summary,.av-qall) #stage :is(.iqa-fi,.iqp-sl b){color:color-mix(in srgb,var(--c) 45%,white)}
+html body.av-qall #stage :is(.nf-g svg,#iqbody svg.iqa-ic:not(.iqa-fi svg)){color:color-mix(in srgb,currentColor 45%,white)}
+html body.snowdark:is(.av-qall,.tab-analytics,.tab-achieve) #stage :is(#iqp,#ana,#ach){--ink:#ECEEEE}
+html body.av-qall #stage .iqa-sg[style*="--sg"]{stroke:color-mix(in srgb,var(--sg) 55%,white)}
 /* the crown violet, matched by its tail: the build rewrites a typed hex into a variable, in a selector too */
-html body.tab-questions #stage svg [stroke$="5490" i]{stroke:rgb(175,161,193)}
-html body.tab-questions #stage svg [stroke$="5f9e" i]{stroke:rgb(157,167,202)}
-html body.tab-questions #stage svg [stroke$="6f88" i]{stroke:rgb(139,176,189)}
-html body.tab-questions #stage svg [stroke$="4b47" i]{stroke:rgb(200,156,154)}
-html body.tab-questions #stage svg [stroke$="7a5c" i]{stroke:rgb(138,182,165)}
+html body.av-qall #stage svg [stroke$="5490" i]{stroke:rgb(175,161,193)}
+html body.av-qall #stage svg [stroke$="5f9e" i]{stroke:rgb(157,167,202)}
+html body.av-qall #stage svg [stroke$="6f88" i]{stroke:rgb(139,176,189)}
+html body.av-qall #stage svg [stroke$="4b47" i]{stroke:rgb(200,156,154)}
+html body.av-qall #stage svg [stroke$="7a5c" i]{stroke:rgb(138,182,165)}
 html body.snowdark #sttype#sttype svg{color:var(--ink);stroke:var(--ink)}
 html body.snowdark:is(.tab-compass,.tab-journey) #rpanel #insharm svg.ihz-g{color:#7EB8D4;stroke:#7EB8D4}
 /* 27 December, tests/darktwin.js, Meditative journeys in the twin only. SeaQ's button turns pale there, so its word is
@@ -15926,7 +15933,6 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
          "move summary, intake, and analytics under embody." After Knowledge, in
          the order they stood in Play. engine/core.js has it. -->
     <button type="button" class="vt tabtop" data-tabk="1" aria-pressed="false" title="Summary. Everything read so far, and what to do first."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7.7L5.6 8.1L6.6 8.1L8.4 8.1L13.8 7.9L17.4 8L18.1 7.9L19.7 7.4L19.8 7.3L20 7L19.8 6.7L19.7 6.6L17.7 6L13.8 6.1L8.4 5.9L5.6 5.9L4.2 6.3L4 6.5L3.8 6.7L3.8 7L4 7.5Z" fill="var(--tw-art-784132,#784132)"></path><path d="M4.5 12.7L5.2 13L6.6 13.1L11.9 12.9L14.7 13L15.4 12.9L16.7 12.4L16.8 12.3L17 12L16.8 11.7L16.7 11.6L15.1 11L11.9 11.1L7.7 10.9L5.6 10.9L5.2 11L4.2 11.3L4 11.5L3.8 11.7L3.8 12L4 12.5Z" fill="var(--tw-art-a66755,#A66755)"></path><path d="M4.5 17.7L4.9 18L5.2 18.1L6 18.1L9.6 17.9L11.4 18L12.8 17.3L13 17L12.8 16.7L11.4 16L9.6 16.1L6.7 15.9L5.2 15.9L4.2 16.3L4 16.5L3.8 16.7L3.8 17L4 17.5Z" fill="var(--tw-art-d49f8f,#D49F8F)"></path></svg><span class="n">Summary</span></button>
-    <button type="button" class="vt tabtop" data-tabk="13" aria-pressed="false" title="Intake. Answer the questions about you."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4.9L8.5 5.3L17.6 5.3L17.1 5.2L16.8 4.6L17 19.6L17.5 19.4L17.6 19.1L11.3 19L8.5 19.2L5.8 19.6L5.7 19.7L5.5 20L5.7 20.3L6 20.5L7.4 20.7L11.3 21L17.6 20.9L18.4 20.6L19 19.7L19 19.3L19.2 4.5L18.8 3.2L17.6 3.1L8.5 3.1L6 3.5L5.5 3.7L5.3 4.2L5.3 4.5L5.5 4.7Z" fill="var(--tw-art-784132,#784132)"></path><path d="M9 9.8L9.3 10.1L10.1 10.1L12.9 10L14.3 10L15.3 9.5L15.4 9.2L15.3 8.9L14.3 8.4L12.9 8.4L10.8 8.3L9.7 8.3L9.3 8.3L9 8.6L8.8 8.7L8.4 9L8.4 9.2L8.4 9.4L8.8 9.8Z" fill="var(--tw-art-a66755,#A66755)"></path><path d="M9 13.8L9.3 14.1L10.1 14.1L12.9 14L14.3 14L15.3 13.5L15.4 13.2L15.3 12.9L14.3 12.4L12.9 12.4L10.8 12.3L9.7 12.3L9.3 12.3L9 12.6L8.8 12.7L8.4 13L8.4 13.2L8.4 13.4L8.8 13.8Z" fill="var(--tw-art-d49f8f,#D49F8F)"></path></svg><span class="n">Intake</span></button>
     <!-- ANALYTICS, RIGHT AFTER SUMMARY, round LV: "story, avatar, summary,
          analytics." Integer 4, TAB.ANALYTICS, unfolded from Summary on the
          Games template. engine/core.js has the ruling in full. -->
@@ -35693,14 +35699,6 @@ const TABDEF=[
  /* Summary after the Avatar, the order his own correction gave it in Discover:
     "then my intake then my summary". */
  {k:TAB.SUMMARY, id:'sum',   nm:'Summary',   cls:'tab-summary', sec:'embody'},
- /* THE INTAKE PAGE IS BACK, round OG. His words: "we'll do the intake questions
-    at the very end for now, just restore the intake page." It is the
-    questions, on a page of their own, after Summary and before Analytics, the
-    place round OD named for it. The body map is Body, in Play: this is not
-    that surface and never was. Integer 13, appended, host #iqp, which
-    borrows #iqbody from intakeui.js the way the Avatar's menu does. What it
-    asks, and how, is the redesign he put last. */
- {k:TAB.QUESTIONS, id:'iqp',  nm:'Intake',    cls:'tab-questions', sec:'embody'},
  /* ANALYTICS, RIGHT AFTER SUMMARY, his own order at round LV: "so it'll go
     story, avatar, summary, analytics." Integer 4, unfolded: see the note
     above TABDEF. #ana is body.html's own sibling of #sum now, never nested
@@ -35798,6 +35796,12 @@ const TABOF=function(k){for(var i=0;i<TABDEF.length;i++)if(TABDEF[i].k===k)retur
    Summary. Games and Analytics were each folded this way before. */
 const TABFOLD={};
 TABFOLD[TAB.ACCOUNT]=TAB.RITUAL;
+/* THE INTAKE TAB IS GONE, 1 January, his words: "the intake page goes away. We
+   need its questions, obviously, to help a person shape their CQ." Integer 13
+   opens the Avatar with Refine CQ showing every question (setTab, ui/panels.js;
+   avQallSync, ui/avatarui.js). Kept and never renumbered: saved places and
+   links still carry it. */
+TABFOLD[TAB.QUESTIONS]=TAB.INTAKE;
 /* AND REFLECT, 4 December, the one fold that keeps its door: the door is
    the Full view of TAB.STORY's own page (the note at TAB.REFLECT). Folded so
    S.tab never holds 17 and every S.tab===TAB.STORY test in the product,
@@ -37769,7 +37773,7 @@ if(PLAN_ONE_PLAN)planOnePlan();
 /* TALKING TIME, in minutes a month. The server counts it and refuses past it
    (reboot-os, src/talk.js); these are the two figures a card may promise, and
    they are typed once, here. 30 on free is the team's pick. */
-const PLAN_TALK_MIN={free:30, paid:240};
+const PLAN_TALK_MIN={free:30, freeNext:10, paid:240};
 /* WHAT A PRICE CARD LISTS, three short lines a card, so every card's list ends
    on the same line. One list for the app's cards (ui/plans.js) and the gate
    that holds the website's (tests/funnel.js): a card typed twice is a card that
@@ -37780,7 +37784,7 @@ function planCardLines(k){
  var p=PLAN_BY[k]; if(!p)return [];
  var n=String(p.grant).replace(/\B(?=(\d{3})+(?!\d))/g,',');
  if(k==='free')return [GIFT_N+' patterns, then '+n+' a week',
-  PLAN_TALK_MIN.free+' minutes of talking a month','Your own reading'];
+  PLAN_TALK_MIN.free+' minutes of talking, then '+PLAN_TALK_MIN.freeNext+' a month','Your own reading'];
  if(p.lead)return ['Everything in '+PLAN_BY[PLAN_TOP].nm,'Lead a group of people','See how each of them moves'];
  return [n+' new patterns a month',PLAN_TALK_MIN.paid+' minutes of talking a month','Every layer of your reading'];}
 /* WHAT SOMEBODY ON TIER 1 PAYS. Two prices are tier one, the $19 one on sale
@@ -77354,17 +77358,21 @@ var HUB_REMIND=/^(?:remind me|set (?:me )?(?:a|an) (?:reminder|alarm)|set my ala
    are read off TABDEF and TABEXTRA (engine/core.js), so a page added there
    opens by name with nothing written here. HUB_PAGE_TOO is only what people
    say for a page that is not its name. */
-var HUB_PAGE_TOO={'wisdom school':'knowledge base',knowledge:'knowledge base',questions:'intake',badges:'achievements'};
+var HUB_PAGE_TOO={'wisdom school':'knowledge base',knowledge:'knowledge base',questions:'refine cq',intake:'refine cq','intake page':'refine cq',badges:'achievements'};
 /* names that are also ordinary words: "go to the games" is a day out */
 var HUB_PAGE_PLAIN=/^(?:games|clients|character|quick)$/;
 var HUB_PAGE=/^(open|show me|pull up|bring up|switch to|jump to|let me see|can i see|go to|take me to)(?: the| my)? (.+?)( page| tab| screen| view)?$/;
+/* a screen that is no tab of its own still opens by name: every question,
+   under the Avatar's Refine CQ (TABFOLD, engine/core.js) */
+var HUB_PAGE_DOOR=[{k:TAB.QUESTIONS,nm:'Refine CQ'}];
+function hubPages(){return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];}),HUB_PAGE_DOOR);}
 function hubPageOf(name){
  var n=HUB_PAGE_TOO[name]||name;
- return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return T.nm.toLowerCase()===n;})[0]||null;}
+ return hubPages().filter(function(T){return T.nm.toLowerCase()===n;})[0]||null;}
 /* the same pages for the reply model to name (engine/cqplug.js). A closed page
    and one whose name is an ordinary word are left out, and the page is asked about first: a guess never moves anyone */
 function hubPageNets(){
- return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return !T.held&&T.k!==TAB.STORY&&!HUB_PAGE_PLAIN.test(T.nm.toLowerCase());}).map(function(T){
+ return hubPages().filter(function(T){return !T.held&&T.k!==TAB.STORY&&!HUB_PAGE_PLAIN.test(T.nm.toLowerCase());}).map(function(T){
   return {name:'open-'+T.nm.toLowerCase().replace(/[^a-z0-9]+/g,'-'),arg:T.nm.toLowerCase(),offer:'Open '+T.nm+'?'};});}
 function hubAskPage(t,raw){
  var m=HUB_SHOW.exec(t)||HUB_BARE.exec(t)||HUB_WHEREAT.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};
@@ -88676,6 +88684,51 @@ function medAttRemix(){MEDATT.remix();}
 
 try{window.__at&&window.__at('ui/medatt.js');}catch(e){}
 /* ============================================================
+   PICTURES THAT COME BACK. The owner, 1 January: "When I click on the journeys
+   page... it does this weird flash where it goes all white for about 3
+   seconds, and then all of the images that are on this page, they don't show
+   up. It's all just black boxes."
+
+   Reproduced by crashing the browser's graphics process: every canvas comes
+   back empty, one drawn without the graphics card included, and a picture
+   copied once and kept (MED_ART) stayed an empty copy for the rest of the
+   visit. So nothing kept is trusted: a copy is looked at before it is used,
+   and when the browser says a canvas is back, the kept copies are thrown away
+   and the page is painted again.
+   ============================================================ */
+var ART_T=0, ART_LOOK=null;
+/* one flat colour all over is a canvas that was lost, never a finished picture */
+function artBlank(c){
+ try{
+  if(!ART_LOOK){var t=document.createElement('canvas'); t.width=40; t.height=14; ART_LOOK=t.getContext('2d',{willReadFrequently:true});}
+  ART_LOOK.clearRect(0,0,40,14); ART_LOOK.drawImage(c,0,0,40,14);
+  var d=ART_LOOK.getImageData(0,0,40,14).data, i;
+  for(i=4;i<d.length;i++)if(d[i]!==d[i%4])return false;
+  return true;
+ }catch(e){return false;}}
+function artBack(){
+ clearTimeout(ART_T);
+ ART_T=setTimeout(function(){
+  ART_LOOK=null; MED_ART={};
+  /* the badge pictures keep pre-drawn layers of their own */
+  document.dispatchEvent(new Event('atuned:artlost'));
+  if(typeof BADGEART!=='undefined'&&BADGEART.repaint)BADGEART.repaint();
+  /* the Body map and the Compass keep a still layer each */
+  if(typeof BM!=='undefined'){BM.stillKey=''; BM.dirty=true;}
+  if(typeof ADVPIC!=='undefined')ADVPIC={};
+  if(document.body.classList.contains('booted')){render(); medArtPaint();}
+ },200);}
+if(typeof document!=='undefined'){
+ /* a canvas on the page, and one kept off it so the news arrives on a page
+    that has none. The event does not bubble, so the page listens in capture */
+ document.addEventListener('contextrestored',artBack,true);
+ var artWatch=document.createElement('canvas'); artWatch.width=artWatch.height=300;
+ var artWatchX=artWatch.getContext&&artWatch.getContext('2d');
+ if(artWatchX){artWatchX.fillRect(0,0,300,300); artWatch.addEventListener('contextrestored',artBack);
+  window.ART_WATCH=artWatch;}}
+
+try{window.__at&&window.__at('ui/artkeep.js');}catch(e){}
+/* ============================================================
    MEDITATIVE JOURNEYS, the page, 26 December, under Play. His words: "Place
    this under play", "it needs to be frictionless, so please don't add any
    like third tier nonsense text. Keep it symbolic ... a visual system. Keep
@@ -88823,8 +88876,11 @@ function medArtPaint(){
   var c=list.shift(); if(!c)return;
   if(c.isConnected&&typeof BADGEART!=='undefined'){
    var id=c.getAttribute('data-medart'), w=c.width, k=id+':'+w, src=MED_ART[k];
-   if(!src){src=document.createElement('canvas'); src.width=w; src.height=c.height; BADGEART.still(id,src); MED_ART[k]=src;}
-   c.getContext('2d').drawImage(src,0,0);}
+   /* a kept copy is looked at first: a lost one drew a black box for the
+      rest of the visit (ui/artkeep.js) */
+   if(!src||artBlank(src)){src=document.createElement('canvas'); src.width=w; src.height=c.height; BADGEART.still(id,src);
+    if(artBlank(src))delete MED_ART[k]; else MED_ART[k]=src;}
+   var x=c.getContext('2d'); x.clearRect(0,0,w,c.height); x.drawImage(src,0,0);}
   /* UNDER THE BOOT SHEET THEY ARE ALL PAINTED AT ONCE. One a frame keeps a
      press quick, and on the way in it showed the page with black boxes that
      filled one by one, again on every reload */
@@ -119599,7 +119655,8 @@ function stSrcSpeak(line,o){
      rest, the one thing the owner will not have (18 November). */
   if(mayThink&&!played&&window.SrcFace&&typeof SrcFace.think==='function')SrcFace.think(false);
   if(cqBare()&&!/^(?:stale|cut|talkedOver|held|empty)$/.test(why))stMuteMark(!played);
-  if(typeof o.onEnd==='function')try{o.onEnd(!!played,why);}catch(e){} };
+  if(typeof o.onEnd==='function')try{o.onEnd(!!played,why);}catch(e){}
+  if(typeof talkSpoke==='function')talkSpoke(); };
  var say=function(m){ if(!quiet&&!cqBare())status(m,'fail'); };
  var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
  /* THE SYNTHESIS LEG WEARS THE THINKING BREATH. A conversational reply, local
@@ -125244,7 +125301,7 @@ function anaRender(){
     it declares itself an empty state, the one thing the no caption rule
     lets a surface say under a box, so tests/nocaption.js reads it as kept. */
  var unm=SI.filter(function(l){return !lawIn(l.nm);}).length;
- var qtab=(TABDEF.filter(function(t){return t.k===TAB.QUESTIONS;})[0]||{}).nm||'Intake';
+ var qtab='Refine CQ';
  if(unm)out+='<p class="sum-p" style="margin-top:12px" data-say="empty"><b>'+unm+'</b> law'+(unm===1?' is':'s are')
   +' not answered yet. Answer them in '+esc(qtab)+'.</p>';
  out+=anaHot(r);
@@ -127704,7 +127761,7 @@ function avSub(k){
     going only on the view that shows what it is */
  if(typeof avhStop==='function')avhStop('mode');
  /* and a drill in the Point section is the view's it was opened on */
- AV.drill=null;
+ AV.drill=null; AV.qall=false;
  if(k==='intake'){AV.sub='becoming'; AV.face='iq'; rqArm(); renderAvatar(); return;}
  if(!avSubsShown().some(function(s){return s[0]===k;}))return;
  AV.sub=(AV.sub===k&&k!=='becoming')?'becoming':k;
@@ -127717,6 +127774,18 @@ function avSub(k){
     Becoming brought the rails back. setTab and colFold refit for the same
     reason; a view change inside this page calls neither. */
  if(typeof fitGrids==='function')requestAnimationFrame(fitGrids);}
+/* EVERY QUESTION, UNDER REFINE CQ. The talk asks the sixty three. The old
+   Intake page also held the birth details, the four letter type and the three
+   blocks beside them, so its renderer is kept whole and stands here, over the
+   stage, with the Avatar's rail still beside it. */
+function avQallOn(){return typeof S!=='undefined'&&S.tab===TAB.INTAKE&&!!AV.qall&&avMode()==='iq';}
+function avQallSync(){
+ var on=avQallOn(), was=document.body.classList.contains('av-qall');
+ document.body.classList.toggle('av-qall',on);
+ var q=document.getElementById('iqbody'), h=document.getElementById('iqp');
+ if(!q||!h)return;
+ if(on){ if(q.parentNode!==h)h.appendChild(q); q.hidden=false; if(!was||!q.firstChild)renderIntake(); }
+ else if(was){ avIqHome(); q.hidden=true; }}
 function avIqHome(){
  /* THE INTAKE PAGE HOLDS THE HOST WHILE IT IS OPEN, AND THIS TOOK IT ANYWAY.
     The first paint of the Avatar on a profile with nothing in it runs this
@@ -127724,14 +127793,14 @@ function avIqHome(){
     #iq, which is hidden on the Intake tab. A stranger who went straight to
     Intake saw an empty page: hostHeight 0 at 1600, measured on a fresh load.
     The host is not inside #avbody on that tab, so a paint cannot take it. */
- if(typeof S!=='undefined'&&S.tab===TAB.QUESTIONS)return;
+ if(avQallOn())return;
  var iq=document.getElementById('iqbody'), home=document.getElementById('iq');
  if(iq&&home&&iq.parentNode!==home)home.appendChild(iq);}
 function avShowIntake(){
  var iq=document.getElementById('iqbody'); if(!iq)return;
  /* THE INTAKE PAGE HAS THE HOST WHILE IT IS OPEN, round OG. avRefresh runs on
     every render and would otherwise take it home and hide it. */
- if(typeof S!=='undefined'&&S.tab===TAB.QUESTIONS)return;
+ if(avQallOn())return;
  /* the Avatar never shows the rows: Refine CQ is a talk (ui/refine.js) */
  avIqHome(); iq.hidden=true;}
 /* A DOOR IN ANOTHER FILE OPENS THIS TAB TO ANSWER A QUESTION: Summary's
@@ -128736,10 +128805,11 @@ function avRailClick(e){
  if(t.hasAttribute('data-avlay')){avLayToggle(t); return;}
  if(t.dataset.avtile==='avatar'){
   /* the way home: Whole, and the day's reading on its first page */
-  AVS.pg=0; if(AV.sub!=='becoming')AV.sub='becoming'; avPickWhole(); return;}
+  AVS.pg=0; AV.qall=false; if(AV.sub!=='becoming')AV.sub='becoming'; avPickWhole(); return;}
  if(t.dataset.avtile==='questions'){
   /* the press starts the talk in the centre (ui/refine.js), and the same press again shuts it */
-  AV.sub='becoming'; AV.face=AV.face==='iq'?'story':'iq'; AV.drill=null; if(AV.face==='iq')rqArm(); renderAvatar(); return;}
+  /* from every question, the same tile goes back to the talk */
+  AV.sub='becoming'; AV.face=AV.face==='iq'&&!AV.qall?'story':'iq'; AV.qall=false; AV.drill=null; if(AV.face==='iq')rqArm(); renderAvatar(); return;}
  if(t.dataset.avtile==='purpose'){avSub('purpose'); return;}
  var k=t.dataset.avrow; if(k!=='whole'&&BANDS.indexOf(k)<0)return;
  avRailSet(k,!avRailOpen()[k]);
@@ -129288,7 +129358,7 @@ function renderAvatar(only){
  if(AV.sub==='becoming'){
   /* REFINE CQ IS A TALK, 26 December: it takes the centre on its own, the
      figure and the cards stand down (ui/refine.js) */
-  if(AV.face==='iq')h+=rqHTML();
+  if(AV.face==='iq')h+=AV.qall?'':rqHTML();
   else h+=avHero(st)+avSetHTML()+questDoorHTML();
   /* CYCLES, RITUALS AND RUNNING ARE OFF THIS PAGE, 21 November, his words on
      the avatar system: as real a priority as the ritual, and these three
@@ -129334,6 +129404,7 @@ function renderAvatar(only){
  AV.sig=avSig();
  avBind(host,st); questBind(host);
  rqBind(host);
+ avQallSync();
  avRailMode();
  /* the figure is moved into the fresh ring's slot after the paint, and the
     three rail sections read the same state the stage was drawn from: the
@@ -133054,6 +133125,7 @@ function rqBind(host){
  if(RQ.focus!=null){var n=h.querySelector('.rq-n[data-v="'+RQ.focus+'"]'); RQ.focus=null; if(n)n.focus({preventScroll:true});}}
 /* the person opened it: she may speak, and a phone is brought up to it */
 function rqArm(){
+ if(typeof AV!=='undefined'&&AV)AV.qall=false;
  RQ.set=null; RQ.rit=null; RQ.armed=true; RQ.off=false; RQ.pressed=false; RQ.more=false; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
  if(innerWidth<=900)requestAnimationFrame(function(){var h=document.getElementById('avcq'); if(h)h.scrollIntoView({block:'start'});});}
 function rqLeave(){
@@ -133171,7 +133243,7 @@ function rqTap(v){
 function rqPress(k){
  if(k==='done'){rqClose(); return;}
  if(k==='ritual'){rqPlan(); return;}
- if(k==='all'){rqLeave(); setTab(TAB.QUESTIONS); render(); return;}
+ if(k==='all'){rqLeave(); AV.qall=true; renderAvatar(); return;}
  RQ.armed=true;
  if(k==='more'){RQ.more=!RQ.more; rqPaint(); return;}
  if(k==='mic'){
@@ -133472,6 +133544,8 @@ function relStart(){
  /* the observer test stands before a person's first release and starts it when it is over (ui/firsttests.js) */
  if(RUN.morn&&!mornGo())return;
  if(ftBefore(relStart))return;
+ /* a read aloud that will not fit the month's talking time offers the screen (ui/talktime.js) */
+ if(typeof talkRunFits==='function'&&!talkRunFits())return;
  if(typeof sfx==='function')sfx('begin',true);
  /* a grip run is never shorter than its five words (engine/grip.js) */
  if(gripRun()&&RUN.dose<GRIP_FLOOR)RUN.dose=GRIP_FLOOR;
@@ -134359,6 +134433,7 @@ function relAudioSet(k,v,enable){
  return uiSet(k,v,null,enable);
 }
 function relListenMode(){
+ if(RUN.id&&RUN.screen===RUN.id)return false;
  if(RUN.morn)return !mornRead();
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.releaseMode==='listen');}
 function relVoiceName(){
@@ -134366,14 +134441,14 @@ function relVoiceName(){
  return ['marin','cedar','coral','sage'].indexOf(name)>=0?name:'marin';}
 function relVoiceCan(){
  return typeof studioCan==='function'&&studioCan();}
-function relVoiceOn(){ return relVoiceWanted()&&relVoiceCan(); }
+function relVoiceOn(){ return !(RUN.id&&RUN.screen===RUN.id)&&relVoiceWanted()&&relVoiceCan(); }
 /* what each failure means for the run, in words. The server's own sentence
    for a 503 names a setting on the server, so it is not shown; a 401 is a
    sign in the server has ended, which ui/auth.js authCheck says on its own.
    Every one of them ends the same way, on the screen and never in another
    voice. */
 function relStudioLostSay(st,code){
- if(voiceMonth(st,code))return 'This month\'s talking time is used up, so the rest of the run reads on the screen. Typing still works.';
+ if(voiceMonth(st,code))return 'That\u2019s our talking time for this month, so the rest of the run reads on the screen.';
  if(st===503)return 'The voice is not switched on at the server yet, so the run reads on the screen.';
  if(st===429)return 'Today\'s voice lines are used up, so the rest of the run reads on the screen.';
  if(st===401)return 'You were signed out, so the rest of the run reads on the screen.';
@@ -156749,7 +156824,7 @@ var BADGEART=(function(){
    c.setAttribute('data-badge',id); c.setAttribute('data-lv',lv);
    e=C[slot]={slot:slot,id:slot,key:key,w:w,h:h,canvas:c,pic:pic,lv:lv,from:seen,vis:false,drawn:false,mode:''};
    c._bdg=e; host.appendChild(c); watch(e);}
-  else host.appendChild(e.canvas);
+  else{var gone=!e.canvas.width; if(gone)size(e.canvas,w,h); host.appendChild(e.canvas); if(gone)watch(e);}
   return e;}
  function banner(host,key,id,lv,seen){
   lv=Math.max(0,Math.min(5,lv|0)); seen=Math.max(0,Math.min(lv,seen|0));
@@ -156799,6 +156874,11 @@ var BADGEART=(function(){
   still:function(id,c){var p=get(id), x=c.getContext('2d'), k=c.width/W; p.c=null;
    x.setTransform(k,0,0,k,0,0); p.frame(x,W,H,p.level(5)); x.setTransform(1,0,0,1,0,0);},
   banner:banner, card:card, play:play, tile:tile, end:end, forget:forget,
+  /* every picture drawn once more, after the canvases came back empty */
+  repaint:function(){all().forEach(function(e){if(e.mode)rest(e); else if(e.drawn&&e.canvas.width)still(e);});},
+  /* the page was left: a banner off the page gives its memory back, and is
+     drawn again when it is next seen */
+  release:function(){all().forEach(function(e){if(!e.tile&&!e.canvas.isConnected&&e.canvas.width){if(IO)IO.unobserve(e.canvas); e.canvas.width=e.canvas.height=0; e.drawn=false; e.vis=false;}});},
   mode:function(){var e=lead(); return e?e.mode:'';},
   /* the pressed one only: a press on a banner the mouse has set playing must
      still open its card, not merely stop it */
@@ -161131,7 +161211,8 @@ function achWonPress(a){
 function achClear(){
  /* leaving is the end of this opening: the next one plays its finished badges again */
  BADGEART.forget();
- var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null; ACH.two=false;}
+ var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null; ACH.two=false;
+ BADGEART.release();}
 
 /* ---------- the last one looked at, ca-26 ---------- */
 function achLastGet(){
@@ -166003,6 +166084,11 @@ function setTab(i){
     as it always has, and only the Story door's own press puts it back to
     the mini view (the bar's listener, below). */
  if((i===TAB.REFLECT||i===TAB.IMPRINTS)&&typeof STV!=='undefined')STV.dash=true;
+ /* THE OLD INTAKE INTEGER IS REFINE CQ WITH EVERY QUESTION (TABFOLD, core) */
+ if(typeof AV!=='undefined'&&AV){
+  if(i===TAB.QUESTIONS){AV.sub='becoming'; AV.face='iq'; AV.drill=null; AV.qall=true; AV.sig='';}
+  /* and any other way anywhere leaves them, with the Avatar itself behind */
+  else if(AV.qall){AV.qall=false; AV.face='story'; AV.sig='';}}
  i=TABREAL(i);
  /* the page Quick's Close goes back to (qpgClose, ui/quickrelease.js) */
  if(i===TAB.QUICK&&S.tab!==TAB.QUICK)QPG_FROM=S.tab;
@@ -166254,14 +166340,8 @@ function setTab(i){
  if(i===TAB.INTAKE)renderIntake();
  /* the talk's microphone and voice do not follow a person off the Avatar */
  else rqLeave();
- /* THE INTAKE PAGE BORROWS THE QUESTIONS' HOST, round OG. intakeui.js draws
-    into #iqbody by id and the Avatar's menu already lends that host out and
-    takes it back, so this does the same: the host goes into #iqp, shown, and
-    is drawn. avShowIntake puts it home again the next time the Avatar paints. */
- if(i===TAB.QUESTIONS){
-  var iqh=$('iqbody'), iqp=$('iqp');
-  if(iqh&&iqp){if(iqh.parentNode!==iqp)iqp.appendChild(iqh); iqh.hidden=false;}
-  if(typeof renderIntake==='function')renderIntake();}
+ /* Refine CQ's every question screen goes up or comes down with the tab */
+ if(typeof avQallSync==='function')avQallSync();
  /* GAMES IS ITS OWN TAB AGAIN AND THIS DISPATCH DID NOT KNOW.
 
     Knowledge used to carry Games as a folded surface, and this rendered both
@@ -166390,7 +166470,7 @@ function tabTop(i){
    if(k===TAB.STORY&&typeof STV!=='undefined'&&STV)STV.dash=false;
    /* and the Avatar door is the Avatar, 11 December, his words: "Avatar is
       automatic when you click the link" (avSubsPill, ui/avatarui.js) */
-   if(k===TAB.INTAKE&&typeof AV!=='undefined'&&AV&&AV.sub!=='becoming'){AV.sub='becoming'; AV.sig='';}
+   if(k===TAB.INTAKE&&typeof AV!=='undefined'&&AV&&(AV.sub!=='becoming'||AV.qall)){AV.sub='becoming'; AV.sig=''; if(AV.qall){AV.qall=false; AV.face='story';}}
    pageTo(k);});});
 }());
 /* WHICH DOOR READS AS PRESSED, 4 December. Story and Reflect are one page,
@@ -170378,6 +170458,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
      would throw away the status along with the page. */
   req.then(function(res){
     if(tsamp)srcTimingMark('responseHeaders',tsamp);
+    if(typeof talkSeen==='function'&&path.indexOf('/voice/')>0)talkSeen(res);
     if(blob&&res.ok)return res.blob().then(function(b){ return {ok:true, status:res.status, body:b}; },
      function(){ return {ok:false, status:res.status, body:null}; });
     return res.text().then(function(t){
@@ -171087,7 +171168,7 @@ var AUTH_VOICE_TALK_MS=9000;
 /* A PLAN'S MONTH OF TALKING IS NOT A DAY'S CAP. The voice answers both with a
    429, and only the body's code talk_month says the month is used up, so only
    that code is worded as a month. Every other 429 keeps the day's words. */
-var VOICE_MONTH_SAY='This month\'s talking time is used up. Typing still works.';
+var VOICE_MONTH_SAY='That\u2019s our talking time for this month. I\u2019m still here, so type to me.';
 function voiceMonth(status,code){return status===429&&code==='talk_month';}
 function authVoice(text,style,voice,signal,wait){
  text=authVoiceText(text);
@@ -171098,6 +171179,7 @@ function authVoice(text,style,voice,signal,wait){
  if(!s)b.device=authVoiceDevice();
  return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,wait,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
+  if(voiceMonth(r.status,r.body&&r.body.code)&&typeof talkRefused==='function')talkRefused();
   return {ok:false, status:r.ok?502:r.status, late:!!r.late,
    code:r.body&&typeof r.body.code==='string'?r.body.code:''};});}
 /* RAW PCM, PLAYED AS IT ARRIVES, 22 December. The mp3 stream is appended to a
@@ -171271,9 +171353,11 @@ function authVoiceStream(text,style,voice,signal){
   return fetch(AUTH_API+'/v2/voice/stream',{method:'POST',headers:h,body:JSON.stringify(b),
    signal:ctl.signal,cache:'no-store',credentials:'omit'});
  }).then(function(r){
+  if(typeof talkSeen==='function')talkSeen(r);
   var type=r.headers.get('content-type')||'',pcm=/^audio\/pcm(?:;|$)/i.test(type);
   /* a 429's code is read before close(), which aborts the body with it */
   if(!closed&&r.status===429)return r.json().catch(function(){return null;}).then(function(j){
+   if(j&&j.code==='talk_month'&&typeof talkRefused==='function')talkRefused();
    close();return {ok:false,status:429,code:j&&typeof j.code==='string'?j.code:'',cancelled:!!(signal&&signal.aborted)};});
   if(closed||!r.ok||!r.body||!(pcm||/^audio\/mpeg(?:;|$)/i.test(type))){
    close();return {ok:false,status:r.ok?502:r.status,cancelled:!!(signal&&signal.aborted)};
@@ -172522,7 +172606,7 @@ function accAccount(){
  h+=accGroup('Identity',
    accRow('Name',nm||'not entered')
    +accRow('Born',born||'not entered')
-   +accAct('Change it','acgoiq',{btn:'Intake'}));
+   +accAct('Change it','acgoiq',{btn:'Refine CQ'}));
  /* "There is only ever one editor for a field" was the engineering rule
     printed under the button that already says where to change it. */
  /* REPLAYABLE, AND IT LIVES IN THE PROFILE. Ruled: "the tutorial lives in the
@@ -178265,7 +178349,7 @@ var GUIDE={
     from ui/intakeui.js: iqHeroHtml, iqPathRail, iqWho, the three extra
     blocks and the hand sliders). Scoped to #iqp, because the Avatar's menu
     borrows the same body. */
- iqp:{nm:'Intake', rows:[
+ iqp:{nm:'Refine CQ', rows:[
   {q:'#iqp .iqa-hero', ic:'acc', nm:'Energetics',
    say:'Your CQ, how closely you keep the 21 laws, and how many of them are measured.'},
   {q:'#iqmore', ic:'person', nm:'Profile',
@@ -178373,6 +178457,8 @@ function guideKey(){
  var t=(typeof TABREAL==='function')?TABREAL(S.tab):S.tab;
  if(t===TAB.STORY)return (typeof STV!=='undefined'&&STV&&STV.dash)?'dashboard':'discover';
  if(t===TAB.INTAKE){
+  /* every question, under Refine CQ, has the old Intake page's own cards */
+  if(typeof avQallOn==='function'&&avQallOn())return 'iqp';
   var sub=(typeof AV!=='undefined'&&AV&&AV.sub)||'becoming';
   return sub==='becoming'?'avatar':('avatar.'+sub);}
  var d=null; for(var i=0;i<TABDEF.length;i++)if(TABDEF[i].k===t)d=TABDEF[i];
@@ -178786,7 +178872,7 @@ var PP_PAGES={
   ['The bar','What gets through, what is held, what is not built yet.','bar',function(){return ppSum('#sumbody .fmla, #sumbody .sum-hero');}],
   ['Birth details','Signs and numbers from older traditions.','star',function(){return ppSum('#sumstackl .ss-bar');}],
   ['Ask about it','Press SeaQ to talk any of it through.','talk',function(){return ppSum('#sumtalkb');}]]},
- iqp:{nm:'Intake',why:'There is the you in the job interview and the you in traffic. Answer as the second one. Your stories show what is loaded; these answers show how you keep your word.',
+ iqp:{nm:'Refine CQ',why:'There is the you in the job interview and the you in traffic. Answer as the second one. Your stories show what is loaded; these answers show how you keep your word.',
   q:'Where do you want to start?',picks:[['Head','3rd Eye',5],['Throat','Throat',4],['Chest','Heart',3],['Gut','Solar',2]].map(function(x){
    return [x[0],'Press 0, never, to 10, every time.',x[2],function(){return ppPress(ppEl('.iqp-stn',x[1]));}]; })},
  ana:{nm:'Analytics',why:'Like that kitchen drawer: you know it is full, you could not say of what. This tips it out, biggest first, so you know where to start.',
@@ -190415,6 +190501,155 @@ if(typeof document!=='undefined'){
 
 try{window.__at&&window.__at('ui/seaqhere.js');}catch(e){}
 /* ============================================================
+   TALK TIME, 1 January. The owner: "the CQ needs two types of warnings...
+   one that she's past a certain percent threshold of her communication...
+   and then one for when she's out."
+
+   The voice server sends `talk-left: 96/600` on every spoken line (whole
+   seconds left, the month's whole) and refuses a line that does not fit with
+   code talk_month. No header, as on the owner's own account and on a safety
+   line, and nothing here does anything. Nothing is sent from here.
+
+   RUNNING LOW, once a month: a fifth or less left, said after the reply that
+   crossed it, and held while what was just told is a loss, a hurt or danger.
+   OUT: twenty seconds or less, or the refusal. The type line of the place
+   opens and a small card says when the minutes come back.
+   ============================================================ */
+var TALK={left:null, total:0, who:'', low:false, out:false, refused:false, outDone:false, fins:0, held:null, t:0, watch:0};
+var TALK_OUT_SAY='That\u2019s our talking time for this month. I\u2019m still here, so type to me.';
+function talkWho(){var s=typeof authSession==='function'?authSession():null; return (s&&s.email)||'device';}
+function talkMonth(){return new Date().toISOString().slice(0,7);}
+/* the time left, as a person would say it */
+function talkSpan(s){return s>=90?'about '+Math.round(s/60)+' minutes':s>=45?'about a minute':'less than a minute';}
+function talkLowSay(s){return 'We\u2019ve got '+talkSpan(s)+' of talking left this month. What matters most right now?';}
+function talkBackDay(){
+ var d=new Date(), n=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1));
+ return n.toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'UTC'});}
+function talkLowSaid(){var o=devGet('talklow'); return !!(o&&o[talkWho()]===talkMonth());}
+function talkLowMark(){var o=Object.assign({},devGet('talklow')||{}); o[talkWho()]=talkMonth(); devSet('talklow',o); TALK.lowDone=talkWho()+talkMonth();}
+/* every voice answer passes here */
+function talkSeen(res){
+ var h=res&&res.headers&&res.headers.get?res.headers.get('talk-left'):null;
+ var m=/^\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(h||''); if(!m)return;
+ var left=+m[1], total=+m[2], who=talkWho();
+ if(who!==TALK.who||left>TALK.left+60){TALK.outDone=false; TALK.low=TALK.out=false; TALK.held=null;}
+ TALK.who=who; TALK.left=left; TALK.total=total;
+ if(left<=20){if(!TALK.outDone)TALK.out=true; TALK.low=false;}
+ else if(left<=total*0.2&&!talkLowSaid()&&TALK.lowDone!==who+talkMonth())TALK.low=true;
+ else TALK.low=false;
+ talkWatch(); talkArm(1500);}
+function talkRefused(){TALK.who=talkWho(); TALK.out=true; TALK.refused=true; TALK.low=false; talkArm(600);}
+/* a spoken line has ended, played or not (stSrcSpeak) */
+function talkSpoke(){TALK.fins++; if(TALK.out||TALK.low)talkArm(900);}
+function talkArm(ms){clearTimeout(TALK.t); TALK.t=setTimeout(talkTick,ms);}
+function talkTalking(){
+ return (typeof STK_SAY!=='undefined'&&STK_SAY.phase!=='idle')||(typeof SUM_TALK!=='undefined'&&SUM_TALK.phase!=='idle')
+  ||!!ST_LISTEN||!!ST_WANT_LISTEN||!!(SRC_VOICE.el&&!SRC_VOICE.el.ended);}
+/* somebody is speaking, or a line or a release is still going */
+function talkBusy(){
+ return !!(SRC_VOICE.pendingAbort||(SRC_VOICE.el&&!SRC_VOICE.el.ended&&!SRC_VOICE.el.paused)
+  ||(typeof STK_SAY!=='undefined'&&(STK_SAY.phase==='speak'||String(STK_SAY.live||'').trim()))
+  ||(typeof SUM_TALK!=='undefined'&&(SUM_TALK.phase==='speak'||String(SUM_TALK.live||'').trim()))
+  ||String(ST_LIVE||'').trim()||(typeof RUN!=='undefined'&&RUN.open));}
+/* what the person said last, where the talk is */
+function talkWords(){
+ var last=function(a,who,k){for(var i=(a||[]).length-1;i>=0;i--)if(a[i].w===who)return a[i][k]||''; return '';};
+ if(S.tab===TAB.SUMMARY&&typeof SUM_TALK!=='undefined'&&SUM_TALK.turns.length)return last(SUM_TALK.turns,'me','t');
+ if(typeof SQH!=='undefined'&&SQH.on)return last(SQH.log,'me','t');
+ var u=S.tab===TAB.STORY?srcLatestUserTurn():null; return u?String(u.t||''):'';}
+function talkHard(t){return !!stSafe()||!!(t&&(srcSafe(t)||cqgHurt(t)||cqgLoss(t)||cqgVerdict(t)));}
+function talkTick(){
+ talkCount();
+ if(!TALK.out&&!TALK.low)return;
+ if(talkBusy()){talkArm(900); return;}
+ if(TALK.out){TALK.out=false; talkOut(); return;}
+ var w=talkWords();
+ if(talkHard(w)){
+  TALK.held={words:w, fins:TALK.fins};
+  if(talkTalking()){talkArm(2000); return;}
+  /* the talk is over: it is written, never spoken into the quiet after it */
+  TALK.low=false; TALK.held=null; talkLowMark(); talkCard(talkLowSay(TALK.left),false); return;}
+ /* a lighter turn is not enough on its own: its answer is heard first */
+ if(TALK.held&&talkTalking()&&TALK.fins<=TALK.held.fins){talkArm(2000); return;}
+ var quiet=TALK.held&&!talkTalking();
+ TALK.low=false; TALK.held=null; talkLowMark();
+ if(quiet)talkCard(talkLowSay(TALK.left),false); else talkSay(talkLowSay(TALK.left));}
+/* SeaQ says a line itself, on whatever talk is open */
+function talkSay(line){
+ if(typeof STK_SAY!=='undefined'&&STK_SAY.mode==='field'&&STK_SAY.phase!=='idle'){stkSayCut(); stkSaySpeak([line],stkSayCanHear()); return;}
+ if(typeof sumTalkStop==='function')sumTalkStop();
+ if(typeof SQH!=='undefined'&&SQH.on)seaqHereAdd('q',line);
+ stSrcSpeak(line,{own:true, quiet:true, onEnd:function(played){if(!played&&!(typeof SQH!=='undefined'&&SQH.on))talkCard(line,false);}});}
+function talkOut(){
+ var first=!TALK.outDone, refused=TALK.refused; TALK.outDone=true; TALK.refused=false;
+ if(!first&&!refused)return;
+ if(typeof stkSayIdle==='function')stkSayIdle();
+ if(typeof sumTalkStop==='function')sumTalkStop();
+ if(typeof stkSayJournalOff==='function')stkSayJournalOff();
+ if(first)talkType();
+ talkCard(TALK_OUT_SAY,true);
+ if(first&&!refused)stSrcSpeak(TALK_OUT_SAY,{own:true, quiet:true});
+ talkCount();}
+/* the type line of the place they are on, with the cursor in it */
+function talkType(){
+ var i=null;
+ if(S.tab===TAB.SUMMARY)i=document.getElementById('sumin');
+ /* the Journal's own Type here line, beside the imprints (ui/discovermerge.js) */
+ if(S.tab===TAB.STORY){ if(!mjOn()){STV.dash=true; stRender();} if(!STV.typed)stType(); i=document.getElementById('mjin'); }
+ if(!i){seaqHereOpen(); i=document.getElementById('sqhin');}
+ if(i){i.focus(); setTimeout(function(){if(i.isConnected&&document.activeElement!==i)i.focus();},120);}}
+function talkCardShut(){var c=document.getElementById('talkcard'); if(c)c.parentNode.removeChild(c);}
+function talkCard(line,out){
+ talkCardShut();
+ var free=planOf(CURP&&CURP.plan).k==='free';
+ var c=document.createElement('section'); c.id='talkcard'; c.setAttribute('role','status'); c.setAttribute('aria-label','Talking time');
+ c.innerHTML='<button type="button" class="tk-x" aria-label="Close" data-tip="Close this card.">'
+   +'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+  +'<p class="src-ai">'+(srcLineOk(line,{kind:'reading'})?srcMark():'')+'<span class="src-ai-t">'+esc(line)+'</span></p>'
+  +(out?'<p class="tk-day">Your minutes come back on '+esc(talkBackDay())+'.</p>':'')
+  +(out&&free?'<button type="button" class="btn pri tk-more">More time</button>':'');
+ document.body.appendChild(c);
+ c.querySelector('.tk-x').onclick=talkCardShut;
+ var m=c.querySelector('.tk-more'); if(m)m.onclick=function(){talkCardShut(); profMenuGo('billing');};}
+/* the last thirty seconds: a small count beside the talk button, while the talk is on */
+function talkCount(){
+ var el=document.getElementById('talkn');
+ var on=TALK.left!==null&&TALK.left>0&&TALK.left<=30&&talkTalking();
+ var at=on&&[].slice.call(document.querySelectorAll('#sqhmic,#sqhgo,.sum-hello,#sumtalkb,.st-glow')).filter(function(b){return b.getClientRects().length;})[0];
+ if(!at){if(el)el.parentNode.removeChild(el); return;}
+ if(!el){el=document.createElement('span'); el.id='talkn'; el.setAttribute('role','timer'); document.body.appendChild(el);}
+ el.textContent=TALK.left+(TALK.left===1?' second':' seconds')+' left';
+ var r=at.getBoundingClientRect(), w=el.offsetWidth;
+ el.style.left=Math.max(4,r.left-w-8>=4?r.left-w-8:Math.min(innerWidth-w-4,r.right+8))+'px';
+ el.style.top=Math.round(r.top+r.height/2-el.offsetHeight/2)+'px';}
+function talkWatch(){
+ if(TALK.watch||TALK.left===null||TALK.left>30)return;
+ TALK.watch=setInterval(function(){talkCount(); if(TALK.left===null||TALK.left>30){clearInterval(TALK.watch); TALK.watch=0;}},500);}
+/* BEFORE A READ ALOUD RELEASE: one that will not fit is not started in the
+   voice. It says so and offers the screen. Never stopped half way for this */
+function talkRunSec(){
+ var s=0, i, p, at;
+ for(i=0;i<relOpenAll().length;i++)s+=relSec(relOpenStep(i));
+ for(i=0;i<(RUN.plan||[]).length;i++){at=relAt(i); if(!at||!at.n)continue; for(p=0;p<RUN.dose;p++)s+=relSec(relStepAt(at,p));}
+ for(i=0;i<COOLING.length;i++)s+=relSec({kind:'cool',text:COOLING[i]});
+ return s;}
+function talkRunFits(){
+ if(RUN.screen===RUN.id)return true;
+ RUN.screen=null;
+ if(RUN.morn||TALK.left===null||TALK.who!==talkWho()||!relVoiceOn())return true;
+ var need=talkRunSec(); if(need<=TALK.left)return true;
+ talkCardShut();
+ var c=document.createElement('section'); c.id='talkcard'; c.setAttribute('role','alertdialog'); c.setAttribute('aria-label','Talking time');
+ c.innerHTML='<p class="tk-day">Reading this aloud takes '+esc(talkSpan(need))+'. You have '+esc(talkSpan(TALK.left))+' of talking left.</p>'
+  +'<button type="button" class="btn pri tk-screen">Read it on screen</button><button type="button" class="btn tk-no">Not now</button>';
+ document.body.appendChild(c);
+ c.querySelector('.tk-screen').onclick=function(){talkCardShut(); RUN.screen=RUN.id; relStart();};
+ c.querySelector('.tk-no').onclick=talkCardShut;
+ c.querySelector('.tk-screen').focus();
+ return false;}
+
+try{window.__at&&window.__at('ui/talktime.js');}catch(e){}
+/* ============================================================
    THE SUMMARY'S LEFT RAIL: THE PERSON'S WHOLE ROOT ENERGETICS, STACKED.
 
    His words, 27 November: the left rail is the root energetics "as bars
@@ -193155,5 +193390,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015908199"></div>
+<div id="eof" hidden data-len="015922930"></div>
 </body></html>

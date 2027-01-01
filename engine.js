@@ -19684,14 +19684,6 @@ const TABDEF=[
  /* Summary after the Avatar, the order his own correction gave it in Discover:
     "then my intake then my summary". */
  {k:TAB.SUMMARY, id:'sum',   nm:'Summary',   cls:'tab-summary', sec:'embody'},
- /* THE INTAKE PAGE IS BACK, round OG. His words: "we'll do the intake questions
-    at the very end for now, just restore the intake page." It is the
-    questions, on a page of their own, after Summary and before Analytics, the
-    place round OD named for it. The body map is Body, in Play: this is not
-    that surface and never was. Integer 13, appended, host #iqp, which
-    borrows #iqbody from intakeui.js the way the Avatar's menu does. What it
-    asks, and how, is the redesign he put last. */
- {k:TAB.QUESTIONS, id:'iqp',  nm:'Intake',    cls:'tab-questions', sec:'embody'},
  /* ANALYTICS, RIGHT AFTER SUMMARY, his own order at round LV: "so it'll go
     story, avatar, summary, analytics." Integer 4, unfolded: see the note
     above TABDEF. #ana is body.html's own sibling of #sum now, never nested
@@ -19789,6 +19781,12 @@ const TABOF=function(k){for(var i=0;i<TABDEF.length;i++)if(TABDEF[i].k===k)retur
    Summary. Games and Analytics were each folded this way before. */
 const TABFOLD={};
 TABFOLD[TAB.ACCOUNT]=TAB.RITUAL;
+/* THE INTAKE TAB IS GONE, 1 January, his words: "the intake page goes away. We
+   need its questions, obviously, to help a person shape their CQ." Integer 13
+   opens the Avatar with Refine CQ showing every question (setTab, ui/panels.js;
+   avQallSync, ui/avatarui.js). Kept and never renumbered: saved places and
+   links still carry it. */
+TABFOLD[TAB.QUESTIONS]=TAB.INTAKE;
 /* AND REFLECT, 4 December, the one fold that keeps its door: the door is
    the Full view of TAB.STORY's own page (the note at TAB.REFLECT). Folded so
    S.tab never holds 17 and every S.tab===TAB.STORY test in the product,
@@ -21752,7 +21750,7 @@ if(PLAN_ONE_PLAN)planOnePlan();
 /* TALKING TIME, in minutes a month. The server counts it and refuses past it
    (reboot-os, src/talk.js); these are the two figures a card may promise, and
    they are typed once, here. 30 on free is the team's pick. */
-const PLAN_TALK_MIN={free:30, paid:240};
+const PLAN_TALK_MIN={free:30, freeNext:10, paid:240};
 /* WHAT A PRICE CARD LISTS, three short lines a card, so every card's list ends
    on the same line. One list for the app's cards (ui/plans.js) and the gate
    that holds the website's (tests/funnel.js): a card typed twice is a card that
@@ -21763,7 +21761,7 @@ function planCardLines(k){
  var p=PLAN_BY[k]; if(!p)return [];
  var n=String(p.grant).replace(/\B(?=(\d{3})+(?!\d))/g,',');
  if(k==='free')return [GIFT_N+' patterns, then '+n+' a week',
-  PLAN_TALK_MIN.free+' minutes of talking a month','Your own reading'];
+  PLAN_TALK_MIN.free+' minutes of talking, then '+PLAN_TALK_MIN.freeNext+' a month','Your own reading'];
  if(p.lead)return ['Everything in '+PLAN_BY[PLAN_TOP].nm,'Lead a group of people','See how each of them moves'];
  return [n+' new patterns a month',PLAN_TALK_MIN.paid+' minutes of talking a month','Every layer of your reading'];}
 /* WHAT SOMEBODY ON TIER 1 PAYS. Two prices are tier one, the $19 one on sale
@@ -61538,17 +61536,21 @@ var HUB_REMIND=/^(?:remind me|set (?:me )?(?:a|an) (?:reminder|alarm)|set my ala
    are read off TABDEF and TABEXTRA (engine/core.js), so a page added there
    opens by name with nothing written here. HUB_PAGE_TOO is only what people
    say for a page that is not its name. */
-var HUB_PAGE_TOO={'wisdom school':'knowledge base',knowledge:'knowledge base',questions:'intake',badges:'achievements'};
+var HUB_PAGE_TOO={'wisdom school':'knowledge base',knowledge:'knowledge base',questions:'refine cq',intake:'refine cq','intake page':'refine cq',badges:'achievements'};
 /* names that are also ordinary words: "go to the games" is a day out */
 var HUB_PAGE_PLAIN=/^(?:games|clients|character|quick)$/;
 var HUB_PAGE=/^(open|show me|pull up|bring up|switch to|jump to|let me see|can i see|go to|take me to)(?: the| my)? (.+?)( page| tab| screen| view)?$/;
+/* a screen that is no tab of its own still opens by name: every question,
+   under the Avatar's Refine CQ (TABFOLD, engine/core.js) */
+var HUB_PAGE_DOOR=[{k:TAB.QUESTIONS,nm:'Refine CQ'}];
+function hubPages(){return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];}),HUB_PAGE_DOOR);}
 function hubPageOf(name){
  var n=HUB_PAGE_TOO[name]||name;
- return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return T.nm.toLowerCase()===n;})[0]||null;}
+ return hubPages().filter(function(T){return T.nm.toLowerCase()===n;})[0]||null;}
 /* the same pages for the reply model to name (engine/cqplug.js). A closed page
    and one whose name is an ordinary word are left out, and the page is asked about first: a guess never moves anyone */
 function hubPageNets(){
- return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return !T.held&&T.k!==TAB.STORY&&!HUB_PAGE_PLAIN.test(T.nm.toLowerCase());}).map(function(T){
+ return hubPages().filter(function(T){return !T.held&&T.k!==TAB.STORY&&!HUB_PAGE_PLAIN.test(T.nm.toLowerCase());}).map(function(T){
   return {name:'open-'+T.nm.toLowerCase().replace(/[^a-z0-9]+/g,'-'),arg:T.nm.toLowerCase(),offer:'Open '+T.nm+'?'};});}
 function hubAskPage(t,raw){
  var m=HUB_SHOW.exec(t)||HUB_BARE.exec(t)||HUB_WHEREAT.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};
