@@ -221,6 +221,7 @@ ui/analytics.js
 ui/avdials.js
 ui/mirrorday.js
 ui/avatarui.js
+ui/avmenu.js
 ui/avmask.js
 ui/avharm.js
 ui/intakeui.js

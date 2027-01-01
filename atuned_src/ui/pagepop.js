@@ -73,8 +73,8 @@ function ppSum(q){ return ppPoint(ppEl(q))||ppPoint(ppEl('#sumbody .stbtn, .stbt
 /* the Avatar's Becoming and Releasing stand in the rail of the figure, and the
    card can be asked for from Boundary, where they are not */
 function ppAvMode(say){
- if(!ppEl('#avrail .avr-md',say))ppPress(ppEl('#avrail .avr-tile','Avatar'));
- return ppPress(ppEl('#avrail .avr-md',say)); }
+ if(!ppEl('#avrail .avr-half',say))ppPress(ppEl('#avrail .avr-tile','Avatar'));
+ return ppPress(ppEl('#avrail .avr-half',say)); }
 function ppDeal(say){
  if(!ppPress(ppEl('#games .kb-t',say)))return false;
  return ppPress(ppEl('#games button','Deal')); }
@@ -97,7 +97,7 @@ var PP_PAGES={
   ['Becoming','What you grow.','grow',function(){return ppAvMode('Becoming');}],
   ['Releasing','What you drop.','drop',function(){return ppAvMode('Releasing');}],
   ['Boundary','What is yours to protect.','rings',function(){return ppPress(ppEl('#avrail .avr-tile','Boundary'));}],
-  ['Quest','One small thing to practice.','flag',function(){return ppPress(ppEl('.qst-door'))||ppPress(ppEl('#avrail .avr-tile','Avatar'))&&ppPress(ppEl('.qst-door'));}]]},
+  ['Quest','One small thing to practice.','flag',function(){return ppPress(ppEl('#avrail .avr-tile','Quest'));}]]},
  quest:{nm:'Quests',why:'Patience is easy right up until the line stops moving. A quest is where you practice for that: one small thing in your real day, until the new way feels like yours.',
   q:'How big today?',picks:[
   ['Level 1','The smallest size.','l1',function(){return ppPress(ppEl('.qst-c [data-qlv="1"]'))||ppPoint(ppEl('.qst-c'));}],

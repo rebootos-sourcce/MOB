@@ -29,13 +29,12 @@ var QST_KIND={release:'Release',reframe:'Reframe',practice:'Practice',challenge:
 /* Its own sheet, put in once, as the Avatar's is (avCss). head.html is held by
    another seat tonight. Every size is a token or the rail's own figure. */
 var QST_CSS=[
- 'html body.tab-intake #iq:has(.qst) #avbody,html body.tab-intake #iq:has(.qst) #avbody>.av{min-height:100%;flex:1 1 auto;display:flex;flex-direction:column}',
- 'html body.snow.tab-intake .stage:has(#avbody .qst){background-color:var(--panel)}',
- '.qst{flex:1 1 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;padding:24px;align-items:stretch;box-sizing:border-box}',
- '.qst-c{display:flex;flex-direction:column;gap:20px;min-width:0;padding:24px;border-radius:var(--r);background:var(--panel-2);box-shadow:inset 0 0 0 1px var(--edge);box-sizing:border-box}',
+ /* in the Avatar's left menu (avmQuest, ui/avmenu.js) and in the quest window (ui/questmoment.js) */
+ '.qst{display:flex;flex-direction:column}',
+ '.qst-c{display:flex;flex-direction:column;gap:16px;min-width:0;box-sizing:border-box}',
  '.qst-h{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;line-height:20px;font-weight:500;color:var(--ink)}',
  '.qst-h>svg{width:32px;height:32px;flex:none}',
- '.qst svg,.qst-rail svg,.qst-door svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
+ '.qst svg,.qst-rail svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
  '.qst-n{margin-left:auto;font-weight:400;font-size:14px}',
  '.qst-t{margin:0;font-size:20px;line-height:28px;font-weight:500;color:var(--ink);text-wrap:balance}',
  '.qst-p{margin:0;font-size:15px;line-height:22px;color:var(--ink)}',
@@ -50,10 +49,10 @@ var QST_CSS=[
  '.qst-k{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}',
  '.qst-k svg{width:28px;height:28px}',
  '.qst-k:hover{background:var(--sunk)}',
- '.qst-k:focus-visible,.qst-ar:focus-visible,.qst-door:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+ '.qst-k:focus-visible,.qst-ar:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
  '.qst-b{display:flex;flex-wrap:wrap;align-items:center;gap:12px}',
  '.qst-b .btn{min-height:44px;padding:0 20px}',
- '.qst-saved{grid-column:1/-1;align-self:start}',
+ '#avrail .qst-c :is(.btn,.seg button){text-align:center}',
  '.qst-sv{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}',
  '.qst-sv>li{display:flex;flex-direction:column;gap:8px}',
  '.qst-svn{min-height:44px;padding:0 16px;border:0;border-radius:var(--r);background:none;box-shadow:inset 0 0 0 1px var(--edge);color:var(--ink);font:500 15px/22px var(--sans,inherit);text-align:left;cursor:pointer}',
@@ -62,27 +61,13 @@ var QST_CSS=[
  '.qst-f{margin-top:auto}',
  '.qst-w{display:flex;flex-direction:column}',
  '.qst-w .qst-l .btn{min-height:44px;padding:0 16px}',
- '.qst-door{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge);font:500 14px/20px var(--sans,inherit);cursor:pointer}',
- '.qst-door svg{width:22px;height:22px}',
- /* Refine CQ takes the stage for its talk and draws no door (renderAvatar) */
- '.qst-door.qst-wait{box-shadow:0 0 0 2px #2FB584}',
- 'html body.tab-intake #avrail[data-avmode="quest"] .avr-lays,html body.tab-intake #avrail[data-avmode="quest"] .avr-seats,html body.tab-intake #avrail[data-avmode="quest"] :is(.avr-grp,.avr-brs){display:none!important}',
- '.qst-rail{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10)}',
- '.qst-rail>.qst-p{padding:16px 0}',
+ '.qst-rail>.qst-p{padding:0 0 12px}',
  '.qst-as{display:flex;flex-direction:column;gap:16px;padding:16px 0;font-size:15px;line-height:22px;color:#1B1714}',
  '.qst-as p{margin:0}.qst-as input{width:100%;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}',
  '.qst-as .qst-e{display:flex;justify-content:space-between;font-size:13px;line-height:20px}',
- '.qst-rail>.btn{align-self:flex-start;min-height:44px;padding:0 20px;margin:0 0 16px}.qst-as .btn{min-height:44px;padding:0 20px}',
- '.qst-ag{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;border-bottom:1px solid rgba(27,23,20,.10)}',
- '.qst-ag:last-child{border-bottom:0}',
- '.qst-ar{display:grid;grid-template-columns:30px minmax(0,1fr) auto 16px;align-items:center;column-gap:14px;width:100%;min-height:48px;padding:0;border:0;background:none;color:#1B1714;font:500 13px/18px var(--sans,inherit);text-align:left;cursor:pointer}',
- '.qst-ar>i{display:flex;align-items:center;justify-content:center;width:30px;height:30px;box-sizing:border-box;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(27,23,20,.20)}',
- '.qst-ar.qst-two>i{box-shadow:inset 0 0 0 2.2px var(--accent)}',
- '.qst-ar svg{width:16px;height:16px}',
- '.qst-ar em{font-style:normal;font-weight:400}',
- '.qst-ab{display:flex;flex-direction:column;gap:12px;padding:4px 0 16px 44px;font-size:13px;line-height:20px;color:#1B1714}',
- '.qst-ab p{margin:0}.qst-ab b{display:block;font-weight:500}',
- '@media (max-width:900px){.qst{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}.qst-c{padding:16px}.qst-door{bottom:8px}}'
+ '.qst-rail>.btn{min-height:44px;padding:0 20px;margin:0 0 16px}.qst-as .btn{min-height:44px;padding:0 20px}',
+ '.qst-ab{display:flex;flex-direction:column;gap:12px;padding:16px 0 0;font-size:15px;line-height:21px;color:#1B1714}',
+ '.qst-ab p{margin:0}.qst-ab b{display:block;font-weight:600}'
 ].join('\n');
 function questCss(){
  if(document.getElementById('qst-css'))return;
@@ -123,7 +108,7 @@ function questRdNow(){try{return (typeof readSeenOf==='function')?readSeenOf(CUR
 function questTip(k,t){return ' data-tip-t="'+esc(k)+'" data-tip="'+esc(t)+'"';}
 function questChips(arch,pats){
  var h=arch.map(function(a){var A=avArchByName(a.nm);
-  return '<span'+unpAttr(a.nm,'archetype')+'>'+(A?avArchIc(A):'')+esc(a.nm)+'</span>';})
+  return '<span'+unpAttr(a.nm,'archetype')+'>'+(A?avArchIc(A):'')+esc(questArchSay(a.nm))+'</span>';})
  .concat(pats.map(function(x){var s=typeof SABDEF==='object'&&SABDEF[x.nm.toLowerCase()];
   return '<span tabindex="0"'+questTip(x.nm,s?s.d:'A pattern this quest works on.')+'>'+esc(x.nm)+'</span>';}));
  return h.length?'<div class="qst-ch">'+h.join('')+'</div>':'';}
@@ -243,16 +228,7 @@ function questCardHTML(kind){
  if(kind==='main'&&questSavedRuns().some(function(s){return s.d.kind==='main';}))return questHead(kind)+'<p class="qst-p" data-say="empty">Your quest is saved below.</p>';
  var L=kind==='main'?questList('main'):[], d=L[QST.sel]||L[0];
  return d&&(QST.again||!questRuns(CURP).some(function(r){var q=questRunDef(r); return q&&q.kind==='main';}))?questOfferHTML(d,'main',''):questNoneHTML(kind);}
-function questHTML(){
- questCss(); questMine();
- return '<section class="qst" aria-label="Quests"><article class="qst-c" data-qcard="main">'+questCardHTML('main')+'</article>'
-  +'<article class="qst-c" data-qcard="side">'+questCardHTML('side')+'</article>'+questSavedHTML()+'</section>';}
-/* the way in, on the figure's stage, with a ring while an offer waits */
-function questDoorHTML(){
- questCss(); questMine();
- var w=!!questWaiting();
- return '<button type="button" class="qst-door'+(w?' qst-wait':'')+'" data-qact="open"'+questTip('Quest',w?'A quest is waiting for your answer.':unpackOf('quest'))
-  +' aria-label="'+(w?'Quest. A quest is waiting.':'Quest')+'">'+avSvg(QST_IC.quest)+'Quest</button>';}
+/* the quests are laid in the left menu's rows (avmQuest, ui/avmenu.js), and the Quest tile wears the ring while one waits */
 
 /* ---------------- the twelve ----------------
    All twelve are present and none carries a meter. The two their own answers
@@ -295,13 +271,17 @@ function questArchHTML(){
  QST.ask=null;
  var own=avOwn(), two=own?primaryTwo(CURP):{from:null,two:[],tied:[]}, first=two.two.map(function(x){return x.nm;});
  var rows=first.concat(ARCH.map(function(a){return a.nm;}).filter(function(n){return first.indexOf(n)<0;}));
- var say=!own?'A worked example has no answers of its own.':!two.from?'Not read yet.'
+ var say=!own?'':!two.from?'Not read yet.'
   :two.tied.length&&!first.length?'Nothing stands out yet. Your top answers are level.':'';
- return (say?'<p class="qst-p" data-say="empty">'+say+'</p>':'')+(questAskOn()?'<button type="button" class="btn pri" data-qask="start">Answer twelve questions</button>':'')+rows.map(function(nm){
-  var t=two.two.filter(function(x){return x.nm===nm;})[0], A=avArchByName(nm), on=QST.open===nm;
-  return '<div class="qst-ag"><button type="button" class="qst-ar'+(t?' qst-two':'')+'" data-qarch="'+esc(nm)+'" aria-expanded="'+on+'"'
-   +questTip(nm,(t?questTwoSay(t)+' ':'')+unpackOf(nm,'archetype'))+'><i>'+(A?avArchIc(A):'')+'</i><span>'+esc(nm)+'</span><em>'+(t?'Primary':'')+'</em>'+avSvg(AV_CHEV)+'</button>'
-   +(on?questArchBody(nm,t):'')+'</div>';}).join('');}
+ var open=two.two.filter(function(x){return x.nm===QST.open;})[0];
+ return (say?'<p class="qst-p" data-say="empty">'+say+'</p>':'')+(questAskOn()?'<button type="button" class="btn pri" data-qask="start">Answer twelve questions</button>':'')
+  +'<div class="avr-tys" role="group" aria-label="The twelve archetypes">'+rows.map(function(nm){
+   var t=two.two.filter(function(x){return x.nm===nm;})[0], on=QST.open===nm;
+   return '<button type="button" class="avr-ty'+(t?' qst-two':'')+(on?' avr-on':'')+'" data-qarch="'+esc(nm)+'" aria-pressed="'+on+'"'
+    +questTip(questArchSay(nm),(t?questTwoSay(t)+' ':'')+questArchSay(unpackOf(nm,'archetype')))+'>'+esc(questArchSay(nm))+'</button>';}).join('')+'</div>'
+  +(QST.open&&rows.indexOf(QST.open)>=0?questArchBody(QST.open,open):'');}
+/* the Ruler is called the Leader all over this page (Warrior, Creator, Leader) */
+function questArchSay(s){return String(s).replace(/\bRuler\b/g,'Leader');}
 function questTwoSay(t){
  var at=primaryTwo(CURP).two.map(function(x){return x.nm;}).indexOf(t.nm)?'second.':'first.';
  return (t.from==='quiz'?'Your own answers put it ':'Your own rating put it ')+at;}
@@ -309,17 +289,15 @@ function questArchBody(nm,t){
  var h=[], K=archKit(nm), H=avOwn()?archetypeHeldBy(CURP,nm,questRdNow()).held:[];
  if(t)h.push('<p>'+esc(questTwoSay(t))+'</p>');
  if(H.length)h.push('<p><b>Held back by</b>'+esc(H.map(function(x){return x.nm;}).join(', '))+'</p>');
- var A=ARCH.filter(function(x){return x.nm===nm;})[0]; if(A&&A.d)h.push('<p>The '+esc(nm)+' '+esc(A.d.charAt(0).toLowerCase()+A.d.slice(1))+'</p>');
+ var A=ARCH.filter(function(x){return x.nm===nm;})[0]; if(A&&A.d)h.push('<p>The '+esc(questArchSay(nm))+' '+esc(A.d.charAt(0).toLowerCase()+A.d.slice(1))+'</p>');
  if(K)[['purpose','Purpose'],['gift','Gift'],['shadow','Shadow'],['belief','Belief'],['truth','Truth'],['practice','Practice'],['challenge','Challenge']].forEach(function(f){
   if(K[f[0]])h.push('<p><b>'+f[1]+'</b>'+esc(K[f[0]])+'</p>');});
  return '<div class="qst-ab" data-say="reading">'+(h.join('')||'<p>Nothing here yet.</p>')+'</div>';}
-/* the rail's own block, there only while the quest view is (avRailMode) */
+/* the twelve's own place in the menu's Quest card, which is made new on every paint (avmPaint) */
 function questRail(){
- var el=document.getElementById('avrail'); if(!el)return;
- var old=document.getElementById('qstrail');
- if(el.getAttribute('data-avmode')!=='quest'){if(old)old.parentNode.removeChild(old); return;}
+ var old=document.getElementById('qstrail'); if(!old)return;
  questCss(); questMine();
- if(!old){old=document.createElement('div'); old.className='qst-rail'; old.id='qstrail'; el.appendChild(old);
+ if(!old._w){old._w=1; old.className='qst-rail';
   old.addEventListener('input',function(e){
    if(e.target.id!=='qst-asr')return;
    QST.val=+e.target.value; e.target.setAttribute('aria-valuetext',String(QST.val)); old.querySelector('[data-qask="next"]').disabled=false;});
@@ -393,8 +371,8 @@ function questSetLv(id,n){
 function questPaint(){
  /* the card in the right panel is this same offer, so it is asked again too */
  if(typeof rvSoon==='function')rvSoon();
- if(S.tab===TAB.INTAKE&&(AV.sub==='quest'||avHome()))renderAvatar('centre');}
-/* the presses, one listener on the page's own host */
+ if(S.tab===TAB.INTAKE&&(AV.sub==='quest'||avHome()))renderAvatar();}
+/* the presses, one listener on the menu (avmPaint) */
 function questBind(host){
  if(host._qst)return; host._qst=1;
  host.addEventListener('keydown',function(e){

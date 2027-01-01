@@ -308,7 +308,7 @@ function rqPress(k){
 /* back to the Avatar, the keyboard on the tile that opens this */
 function rqClose(){
  var ritual=!!RQ.set;
- rqLeave(); AV.face='story'; RQ.set=null; RQ.rit=null;
+ rqLeave(); AV.face='story'; AV.sub='refine'; RQ.set=null; RQ.rit=null;
  if(ritual){setTab(TAB.RITUAL); render(); return;}
  renderAvatar();
  var t=document.querySelector('#avrail [data-avtile="questions"]'); if(t)t.focus();}

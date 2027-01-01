@@ -277,12 +277,13 @@ var UNPACK_BASE={
     its lock line, which tests/engine.js refuses. One sentence each, saying
     what the layer is and nothing about how it is drawn. */
  'torus':'The torus is the field round your figure, bent at each of your seven points by how open that point is.',
- 'auric field':'The auric field is the color your figure gives off: each point\'s color, as strong as that point is open.',
+ 'auric field':'The auric field is the glow behind your figure. It takes the color of the point that is strongest in you.',
+ 'vital energy':'Vital energy runs up the middle of your figure. It is smooth where you are clear and breaks up where you hold charge.',
  'energy body':'The energy body is your figure drawn as points of light, dense where your addresses carry charge.',
  /* and the Avatar's figure itself, 5 December (AVF-12 to AVF-15): the ring
     that opens the three layers, and the two counts the Point section of the
     rail prints beside the charge */
- 'layers':'Layers are what can be drawn over your figure: the torus, the auric field and the energy body.',
+ 'layers':'Layers are what can be drawn over your figure: the torus, the auric field and your vital energy.',
  'cleared':'Cleared is the share of the weight this point held when you wrote its story that has gone since.',
  'held':'Held counts the addresses at this point carrying a weight of four or more.',
  /* A CHALLENGE'S FIVE LEVELS, ruled 3 December, built 5 December (AVF-S3c).

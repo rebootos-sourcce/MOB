@@ -34,13 +34,25 @@ var AVSF=(function(){
   for(k=6;k>=0;k--){a=k===6?AVC.TOP-30:(Y[k]+Y[k+1])/2;b=k?(Y[k]+Y[k-1])/2:Y[0]+40;q=AVC.where(k);
    h+='<button type="button" class="avf-pt" data-avpt="'+AV_OF[BANDS[k]].k+'" data-avseat="'+esc(BANDS[k])+'" aria-pressed="'+(AVC.pick===k)+'" aria-label="'+esc(AV_OF[BANDS[k]].nm)+'" style="left:'+(q.x-60*q.cz).toFixed(1)+'px;top:'+(q.oy+a*q.cz).toFixed(1)+'px;width:'+(120*q.cz).toFixed(1)+'px;height:'+((b-a)*q.cz).toFixed(1)+'px"></button>';}
   var box=el.querySelector('.avf-hit'); if(box.innerHTML!==h)box.innerHTML=h;}
+ /* AN ARC FROM THE PICKED POINT TO EACH POINT HOLDING THE SAME FEELING, on the Releasing side: where it goes when it is
+    set off. The feeling is the one holding the most charge at each (avmFeel, ui/avmenu.js) */
+ function arcs(el,r){
+  var k=AVC.pick,box=el.querySelector('.avf-lnk'),h='',f=k<0||avmMode()!=='avatar'||avmUp()||AV.subav||r.unread?null:avmFeel(BANDS[k],r);
+  if(f){
+   var q=AVC.where(k),cz=q.cz,ox=q.ox,oy=q.oy,C=AVC.CX,p='',pill='',J=[0,1,2,3,4,5,6].filter(function(j){return j!==k&&avmFeel(BANDS[j],r)===f;}),far=Math.max.apply(null,J.map(function(j){return Math.abs(j-k);}));
+   J.forEach(function(j){
+    var d=Math.abs(j-k),bx=C+64+34*d,a=AVC.SY[j],b=AVC.SY[k];
+    p+='<path d="M'+(C+34)+' '+a+'C'+(bx+34)+' '+a+' '+(bx+34)+' '+b+' '+(C+34)+' '+b+'"/><circle cx="'+(C+34)+'" cy="'+a+'" r="3.5" fill="#CFC8F2" stroke="none"/>';
+    if(d===far&&!pill)pill='<span style="left:'+(ox+(C+30+.75*(bx-C))*cz+38).toFixed(1)+'px;top:'+(oy+(a+b)/2*cz).toFixed(1)+'px">'+avmFeelIc(f,20,2.2)+esc(f)+'</span>';});
+   if(p)h='<svg style="left:'+ox.toFixed(1)+'px;top:'+oy.toFixed(1)+'px" width="'+(1100*cz).toFixed(1)+'" height="'+(944*cz).toFixed(1)+'" viewBox="0 0 1100 944" fill="none" stroke="#CFC8F2" stroke-width="'+Math.max(2.2,1.4/cz).toFixed(2)+'">'+p+'</svg>'+pill;}
+  if(box._h!==h){box._h=h; box.innerHTML=h;}}
  function paint(r){
   var st=stage(); r=r||computeSeen();
   if(!st||!on()){off();AVX.note(r);return;}
   var el=host(st); if(!AVC.size())return;
   AVC.look(avLook());
   AVX.sync(el,r);
-  hits(el);
+  hits(el); arcs(el,r);
   K.last={pick:AVC.pick};}
  return {paint:paint,off:off,get host(){return K.host;},get canvas(){return K.host&&K.host.querySelector('#avsf');},get last(){return K.last;}};
 })();

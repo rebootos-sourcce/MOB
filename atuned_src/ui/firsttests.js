@@ -10,16 +10,14 @@
    each step's say lines, holds the step's own time, and at the question takes
    the answer and keeps none of it. The bottom of this file.
 
-   WHERE A PERSON MEETS THEM. Two presses under the Avatar's own entries in the
-   left menu (ftRailHTML, team pick), which start the test from its first card.
+   WHERE A PERSON MEETS THEM. Two presses in the left menu, under Refine CQ
+   (ftRailHTML), which start the test from its first card.
    THE SIGNAL TEST IS THE FIRST SECRET DOOR, 28 December (SIG29). It opens
    only when asked. Once the avatar is set up SeaQ's ring turns green, and
    pressing it, or saying "open my secret", starts the test (ftDoorOpen). It
    no longer opens by itself on the Avatar page. The observer
    test stands between Begin and a person's first release (ftBefore, called by
-   relStart and the Quick Release's Begin in ui/release.js). Both have a mark
-   on the Avatar's stage, one each side of the figure's head: an open ring
-   until it is done and a closed one after, and a press runs it again.
+   relStart and the Quick Release's Begin in ui/release.js).
 
    ONE THING ON THE SCREEN. A symbol, a header of a few words from the data,
    at most one short line under it, and the controls. What the test is for is
@@ -70,13 +68,6 @@ function ftCss(){
      opened behind the sheet and nobody saw it */
   'body:has(#ft) #tip{z-index:94}',
   '#ft *{box-sizing:border-box}',
-  /* the two presses in the left menu: a row of two under the tiles, even, the same gap and corners */
-  '.avr-tests{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1));flex:none}',
-  '.avr-test{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:max(44px,calc(56px*var(--tk,1)));margin:0;padding:0 4px;white-space:nowrap;border:0;border-radius:14px;background:transparent;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);color:inherit;font:inherit;font-size:calc(13px*var(--tk,1));cursor:pointer}',
-  '.avr-test svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
-  '.avr-test:hover{background:rgba(27,23,20,.04)}',
-  '.avr-test:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}',
-  'body.snowdark .avr-test{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}',
   '#ft:focus{outline:none}',
   '.ft-x{justify-self:end;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:transparent;color:#B9B6AF;display:grid;place-items:center;cursor:pointer}',
   '.ft-x svg{width:22px;height:22px}',
@@ -102,15 +93,7 @@ function ftCss(){
   '#ft :focus-visible{outline:2px solid #7FB4D2;outline-offset:3px}',
   '#ft .ft-ring:focus-visible{outline-offset:6px}',
   '@media (max-height:560px){.ft-ring{width:112px;height:112px}.ft-ic{width:40px;height:40px}.ft-m{gap:16px;padding:8px 0}}',
-  '@media (prefers-reduced-motion:reduce){.ft-ic{transition:none}}',
-  /* the two marks on the stage, one each side, level */
-  '.ftl{position:absolute;z-index:3;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;min-height:68px;padding:0;border:0;background:transparent;',
-  ' color:#C9C6BF;font:inherit;font-size:13px;line-height:1.3;cursor:pointer}',
-  '.ftl[data-ft="signal"]{left:0}.ftl[data-ft="observer"]{right:0}',
-  '.ftl span{width:44px;height:44px;border-radius:50%;border:1.500px dashed #8B9198;display:grid;place-items:center}',
-  '.ftl[data-state="done"] span{border-style:solid;border-color:#7FB4D2;color:#7FB4D2}',
-  '.ftl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
-  '.ftl:focus-visible{outline:2px solid #7FB4D2;outline-offset:4px;border-radius:8px}'
+  '@media (prefers-reduced-motion:reduce){.ft-ic{transition:none}}'
  ].join('\n');
  document.head.appendChild(st);}
 
@@ -121,30 +104,21 @@ var FT_SAID={done:'done', part:'not finished', passed:'not done', pending:'not d
    waiting is never red: red is a warning, and the first test is a reward with
    SeaQ's green ring (ftDoorDue below), so there is one ring at a time. */
 function ftRing(asked){
- var p=ftOwn(), W=ftWaiting(p), box=document.querySelector('#avbody .avb-fig');
+ var p=ftOwn(), W=ftWaiting(p);
  ftRailSync(p);
- if(box){
-  box.querySelectorAll('.ftl').forEach(function(b){b.remove();});
-  if(p&&AV.sub==='becoming'&&AV.face!=='iq'){
-   ftCss();
-   box.insertAdjacentHTML('beforeend',FT_ORDER.map(function(k){
-    var T=FT_TESTS[k], s=ftState(p,k);
-    return '<button type="button" class="ftl" data-ft="'+k+'" data-state="'+s+'" aria-label="'+esc(T.nm+', '+FT_SAID[s])+'"'
-     +' data-tip-k="'+esc(T.nm)+'" data-tip="'+esc(unpackOf(T.gloss))+'"><span>'+ftSvg(FT_IC[k])+'</span>'+esc(T.nm.split(' ')[0])+'</button>';}).join(''));
-   box.querySelectorAll('.ftl').forEach(function(b){b.onclick=function(){ftOpen(b.getAttribute('data-ft'));};});}}
  document.body.setAttribute('data-ftwait',String(W.length));
  return !!asked;}
 
-/* THE LEFT MENU'S TWO PRESSES, drawn by avRailHTML (ui/avatarui.js). Own
+/* THE LEFT MENU'S TWO PRESSES, drawn by avmRefine (ui/avmenu.js). Own
    record only. A press here starts the test from its first card. */
 function ftSaid(p,k){return FT_TESTS[k].nm+', '+FT_SAID[ftState(p,k)];}
 function ftRailHTML(){
  var p=ftOwn(); if(!p)return '';
  ftCss();
- return '<div class="avr-tests" role="group" aria-label="Signal and observer tests">'+FT_ORDER.map(function(k){
+ return FT_ORDER.map(function(k){
   var T=FT_TESTS[k];
-  return '<button type="button" class="avr-test" data-avtest="'+k+'" aria-label="'+esc(ftSaid(p,k))+'" data-tip-t="'+esc(T.nm)+'" data-tip="'+esc(unpackOf(T.gloss))+'">'
-   +ftSvg(FT_IC[k])+'<span>'+esc(T.nm)+'</span></button>';}).join('')+'</div>';}
+  return '<button type="button" class="avr-go" data-avtest="'+k+'" aria-label="'+esc(ftSaid(p,k))+'" data-tip-t="'+esc(T.nm)+'" data-tip="'+esc(unpackOf(T.gloss))+'">'
+   +ftSvg(FT_IC[k],'avr-ln')+'<span>'+esc(T.nm)+'</span></button>';}).join('');}
 function ftRailSync(p){
  if(p)document.querySelectorAll('#avrail [data-avtest]').forEach(function(b){b.setAttribute('aria-label',ftSaid(p,b.getAttribute('data-avtest')));});}
 function ftFresh(k){var p=ftOwn(); if(!p)return false; ftPut(p.id,k,null); return ftOpen(k);}
@@ -217,8 +191,8 @@ function ftClose(){
  ftRingSync();
  /* focus goes back only for a person on the keyboard: on a phone it would open the mark's tooltip over the page */
  var f=FTU.from; FTU.from=null; if(!FTU.keys)return;
- /* back to the same kind of press it came from: the menu's (which starts over) or the stage's mark (which picks up) */
- if(!f||!f.isConnected||f===document.body)f=document.querySelector(f&&f.getAttribute&&f.getAttribute('data-avtest')?'#avrail [data-avtest="'+k+'"]':'.ftl[data-ft="'+k+'"]');
+ /* back to the press it came from, in the menu */
+ if(!f||!f.isConnected||f===document.body)f=document.querySelector('#avrail [data-avtest="'+k+'"]');
  if(f&&f.focus)try{f.focus({preventScroll:true});}catch(e){}}
 function ftLeave(){
  var end=(ftStepOf(FTU.run)||{}).kind==='end';
