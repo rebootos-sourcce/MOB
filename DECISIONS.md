@@ -11,6 +11,18 @@ thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
 
+## At demo it goes live, and the live site gives the feedback. Ruled 1 January 2027
+
+His scale: prototype is about 60, demo is 80, MVP is 100. His words: "Everything
+that's above 80% merged to main so it can be tested everything that's below 80%,
+get those up to 80% so that those can be merged and then tested. Meanwhile,
+everything that's above 80%, those can be, they can create feedback. So that the
+team can continue forward."
+
+Demo means it works start to finish on its main path. Work goes out in small
+groups, and each group still passes its tests first. What the live site teaches
+goes back to the builder while the next group is built.
+
 ## A story may go to the AI, never who told it. Ruled 1 January 2027
 
 OVERRIDES the ruling under it, the same morning. He typed: "I don't care if OpenAI has it, but I don't want them to have the information of the user." Then: "It's that they get the user's data without the user's information being attached to it. ... We can still say, your story is sent without your user identification. For us to get better quality answer."
