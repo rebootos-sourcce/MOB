@@ -162,7 +162,7 @@
       {"n": "Checked in Safari and Firefox", "s": "pick", "p": "Ships on the measured load. A look on your Mac is on your list, optional"},
       {"n": "Checked on a real Mac", "s": "pick", "p": "Ships on the measured load. A look on your Mac is optional"}
     ]},
-    {"name": "The nightly full test", "about": "Every test we have, run each night. Some fail or are out of date, and each is fixed or retired", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "A full run on 31 December, then sort what it finds", "who": "team", "items": [
+    {"name": "The nightly full test", "about": "Every test we have, run each night. Some fail or are out of date, and each is fixed or retired", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Sort the 45 red parts of the 31 December run", "who": "team", "items": [
       {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 906743829, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
       {"n": "Its red checks sorted, fix or retire", "s": "doing", "p": "None ran 27 to 31 December. GitHub takes 256 tests in one batch and we had 295. Split in two on 31 December"},
@@ -766,7 +766,7 @@
     {"n": "Solar points true and lined up", "s": "done", "p": "Live 31 December"},
     {"n": "Avatar page center cleared, Quest moved", "s": "doing", "p": "Being built"},
     {"n": "SeaQ's setups and dialogue, less stiff", "s": "doing", "p": "Being built"},
-    {"n": "Fast Body page, buttons that fill upward", "s": "doing", "p": "Built, in review"},
+    {"n": "Fast Body page, buttons that fill upward", "s": "done", "p": "Seen live 1 January"},
     {"n": "One slim switch for a pattern and its opposite", "s": "doing", "p": "Part built"},
     {"n": "Body layer buttons do what they say", "s": "open", "p": "Cause found. The four directors review it next"},
     {"n": "Meditative journeys, pick, read, then start", "s": "open", "p": "Written up, next in line"},
