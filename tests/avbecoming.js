@@ -124,9 +124,10 @@ const made=await p.evaluate(()=>{const pr=blankProfile('Real person'),at=new Dat
  const ok=pImport(JSON.stringify(pr));setTab(TAB.INTAKE);render();renderAvatar();return {ok:!!ok,err:IMPORT_ERR,own:avOwn(),un:computeSeen().unread};});
 ok(made.ok&&made.own&&!made.un,'a real record is open, '+JSON.stringify(made));
 await wait(500);
-const G=await p.evaluate(()=>{const o={};xhit('[data-avway=rel]');xhit('[data-avrow=Heart]');o.h=(xq('.avi h2')||{}).textContent||'';o.q=(xq('.avi-q')||{}).textContent||'';o.b=(xq('.avi-bt')||{}).textContent||'';xhit('[data-avrow=Crown]');o.h2=(xq('.avi h2')||{}).textContent||'';xhit('[data-avway=be]');o.h3=(xq('.avi h2')||{}).textContent||'';o.b3=(xq('.avi-bt')||{}).textContent||'';return o;});
+const G=await p.evaluate(()=>{const o={};xhit('[data-avway=rel]');xhit('[data-avrow=Heart]');o.h=(xq('.avi h2')||{}).textContent||'';o.q=(xq('.avi-q')||{}).textContent||'';o.b=(xq('.avi-bt')||{}).textContent||'';xhit('[data-avrow=Crown]');o.h2=(xq('.avi h2')||{}).textContent||'';xhit('[data-avway=be]');o.h3=(xq('.avi h2')||{}).textContent||'';o.b3=(xq('.avi-bt')||{}).textContent||'';o.ask=AV_ASK.Crown.ask[1];return o;});
 ok(G.h===''&&/my chest went tight/.test(G.q)&&/^Release /.test(G.b),'their own sentence at the heart and a release, and no line made up, '+JSON.stringify(G));
-ok(G.h2===''&&G.h3===''&&G.b3==='','nothing written at the crown, so nothing is said there, '+JSON.stringify(G));
+/* CHANGED 1 January 2027, design's second check: Becoming asks the point's own question there, and still says nothing about them */
+ok(G.h2===''&&G.h3===G.ask&&G.b3==='Answer it','nothing written at the crown, so nothing is said there: Releasing is silent and Becoming asks, '+JSON.stringify(G));
 const say=async(sel,v)=>{await p.evaluate(s=>xhit(s),sel);await p.keyboard.type(v);await p.keyboard.press('Enter');await wait(80);};
 await p.evaluate(()=>{xhit('[data-avrow=Crown]');xhit('.avr-ad');});await p.evaluate(()=>xhit('.avr-pick button'));
 await p.evaluate(()=>xhit('[data-avsubav=Leader]'));
@@ -140,7 +141,7 @@ ok(/I ask before I fix/.test(K.a)&&/Let one draft stand/.test(K.a)&&/A late repl
 const flat=x=>JSON.stringify(x,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.keys(v).sort().reduce((o,n)=>(o[n]=v[n],o),{}):v);
 ok(K.imp&&flat(JSON.parse(K.imp))===flat(JSON.parse(K.a)),'an export read back in has all of it, '+JSON.stringify(K.errs||''));
 ok(K.no[0]===false&&K.no[1]===false,'a part that isn\u2019t one of the three, and a goal that isn\u2019t words, are refused');
-const did=await p.evaluate(()=>{const e=()=>(CURP.practice.evidence||[]).length;xhit('[data-avtile=avatar]');xhit('[data-avway=be]');xhit('[data-ava=whole]');xhit('[data-avsubav=Leader]');const a=e(),d=xq('.avi-go').innerText;xhit('.avi-bt');const b=e();xhit('.avi-bt');return {d,a,b,c:e(),t:xq('.avi-bt').textContent};});
+const did=await p.evaluate(()=>{const e=()=>(CURP.practice.evidence||[]).length;xhit('[data-avtile=avatar]');xhit('[data-avway=be]');xhit('[data-ava=whole]');xhit('[data-avsubav=Leader]');const a=e(),d=xq('#insrd').innerText;xhit('.avi-bt');const b=e();xhit('.avi-bt');return {d,a,b,c:e(),t:xq('.avi-bt').textContent};});
 ok(/Let one draft stand/.test(did.d)&&did.b===did.a+1&&did.c===did.b&&did.t==='Done','Mark it done writes one row, once a day, for the goal they wrote, '+JSON.stringify(did));
 const rm=await p.evaluate(()=>{xhit('[data-ava^="own|goals|0"]');const a=CURP.avatar.subs.Leader.goals.length;xhit('[data-ava="kit|Leader|gift"]');return [a,CURP.avatar.subs.Leader.off.length];});
 ok(rm[0]===0&&rm[1]===0,'a goal comes off and a kit line comes back, '+JSON.stringify(rm));
@@ -183,7 +184,7 @@ await q.evaluate(()=>['torus','aura','kund'].forEach(k=>xhit('[data-avlay='+k+']
 ok(Z.every(z=>z[2].low>=4.5&&z[2].btn&&z[2].has&&z[2].only==='insharm,sumhello,insdisp'),'1920: Insight reads on its own ground, its press is on the page and nothing else stands in the column, '+JSON.stringify(Z.filter(z=>!(z[2].low>=4.5&&z[2].btn&&z[2].has&&z[2].only==='insharm,sumhello,insdisp'))));}
 console.log('=== plans, storage and stillness ===');
 /* from tests/avatarwhole.js, which read them off the old rail: what a plan opens, and what a browser that won't save says */
-{const c=await b.newContext({viewport:{width:1600,height:1000}}),t=await open(1600,1000,c);await go(t,'Marcus');
+{const c=await b.newContext({viewport:{width:1600,height:1000},reducedMotion:'reduce'}),t=await open(1600,1000,c);await go(t,'Marcus');
  const o=await t.evaluate(async()=>{const nap=ms=>new Promise(r=>setTimeout(r,ms)),all=()=>['torus','aura','kund'].map(k=>{const e=xq('[data-avlay='+k+']');return [k,e.getAttribute('aria-disabled')==='true',e.getBoundingClientRect().height>=44,e.getAttribute('aria-pressed')==='true'];});
   const at=async n=>{CURP.plan={tier:n,status:'active'};render();renderAvatar();await nap(80);return all();};
   /* one paid plan since 29 December: Tier 0 opens none of the three, Tier 1 every one */
@@ -216,11 +217,13 @@ console.log('=== a number on every row, and no card on its own ===');
   for(const k of BANDS){const w=(xq('[data-avrow="'+k+'"] .avr-e')||{}).textContent||'';xhit('[data-avrow="'+k+'"]');await nap();const q=read();o.rows.push([k,w,q.n,q.ab]);if(!q.more)o.bare.push(k);xhit('[data-avrow="'+k+'"]');}
   for(const k of ['Warrior','Creator','Leader']){xhit('[data-avsubav='+k+']');await nap();if(!read().more)o.bare.push(k);xhit('[data-avsubav='+k+']');}
   for(const k of ['purpose','quest','questions']){xhit('[data-avtile='+k+']');await nap();if(!read().more)o.bare.push(k);}
-  const low=xq('.avi-low');o.low=!!low&&low.getBoundingClientRect().height>=44;if(low){const nm=low.dataset.avlow;low.click();await nap();o.opened=AV.open.r===nm&&!!xq('#avrail .avr-open .avr-law');}
+  const low=xq('.avi-low');o.low=!!low&&low.getBoundingClientRect().height>=44;o.word=!!low&&/^Lowest/.test(low.innerText);o.true=!!low&&o.rows.every(x=>x[0]===low.dataset.avlow||+x[2]>+low.querySelector('b').textContent);
+  const tie={key:'refine',h:'',d:'',low:null};avInsFill(tie,{r:{seats:BANDS.map((b,i)=>({ig:i<2?.2:.5}))}},null,true,false);o.tie=tie.low;if(low){const nm=low.dataset.avlow;low.click();await nap();o.opened=AV.open.r===nm&&!!xq('#avrail .avr-open .avr-law');}
   xhit('[data-avtile=avatar]');xhit('[data-avrow=Crown]');await nap();const bt=xq('.avi-bt');o.ask=bt&&bt.textContent;if(bt)bt.click();await nap();o.add=AV.add==='Crown'&&!!xq('#avrail .avr-open .avr-in');return o;});
  ok(!r.art&&r.rows.every(x=>/^\d+$/.test(x[1])&&x[1]===x[2]&&x[3].length>8),'every Becoming row shows the number its press shows and no drawing, and the press says what the point is, '+JSON.stringify(r.rows));
  ok(!r.bare.length,'no press in Becoming, Boundary, Quest or Refine CQ leaves a card on its own, '+r.bare.join(', '));
  ok(r.low&&r.opened,'Refine CQ shows the point that stands lowest and a press opens it, '+JSON.stringify([r.low,r.opened]));
+ ok(r.word&&r.true&&r.tie===null,'that point is called Lowest, it is lower than the other six, and a shared lowest number names nobody, '+JSON.stringify([r.word,r.true,r.tie]));
  ok(r.ask==='Answer it'&&r.add,'Answer it opens Add on the point\u2019s row, '+JSON.stringify([r.ask,r.add]));
  const w=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,80)),bad=[];for(const n of ['Marcus','Ana','Gordon','Tomas']){loadP(PEOPLE.findIndex(x=>x.nm===n));setTab(TAB.INTAKE);renderAvatar();AV_SAY[n]={};xhit('[data-avway=rel]');for(const k of BANDS){xhit('[data-avrow="'+k+'"]');await nap();const q=(xq('.avi-q')||{}).textContent||'',f=(xq('.avi-ns>div:nth-child(2) span')||{}).textContent||'';for(const c of CHILD){const s=insNoun(c.nm);if(s!==f.toLowerCase()&&new RegExp('\\b'+s+'\\b','i').test(q))bad.push([n,k,f,q]);}xhit('[data-avrow="'+k+'"]');}}return bad;});
  ok(!w.length,'a person\u2019s own words over a release never name another feeling, '+JSON.stringify(w));await c.close();}

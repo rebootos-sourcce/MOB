@@ -39,8 +39,11 @@ async function open(browser, w, h, url) {
 const disk = p => p.evaluate(() => { const L = JSON.parse(localStorage.getItem(PKEY) || '[]'), a = Array.isArray(L) ? L : L.profiles || Object.values(L);
   const me = a.filter(x => x && x.id === CURP.id)[0]; return me && me.practice && me.practice.quests || null; });
 const acts = q => q ? q.runs.map(r => r.q + ':' + r.steps.map(s => s.act + (s.act === 'did' ? '/' + s.ref.kind : '')).join(',')) : [];
-const card = (p, k) => p.evaluate(k => { const c = document.querySelector('[data-qcard="' + k + '"]'); return c ? c.innerText.replace(/\s+/g, ' ') : null; }, k);
-const press = async (p, k, sel) => { await p.click('[data-qcard="' + k + '"] ' + sel); await p.waitForTimeout(80); };
+/* CHANGED 1 January 2027: the two cards are rows in the left menu and one stands open at a time. Its name and its day are on
+   the row, so a card is read with its row, and a closed one is opened first, as a person would */
+const openRow = (p, k) => p.evaluate(k => { const r = document.querySelector('#avrail [data-avq1="' + k + '"]'); if (r && r.getAttribute('aria-expanded') !== 'true') r.click(); }, k);
+const card = async (p, k) => { await openRow(p, k); return p.evaluate(k => { const c = document.querySelector('[data-qcard="' + k + '"]'); return c ? (c.closest('.avr-g') || c).innerText.replace(/\s+/g, ' ') : null; }, k); };
+const press = async (p, k, sel) => { await openRow(p, k); await p.click('[data-qcard="' + k + '"] ' + sel); await p.waitForTimeout(80); };
 const said = p => p.evaluate(() => (document.getElementById('status') || {}).textContent);
 const goQuest = async p => { await p.evaluate(() => { AV.sub = 'becoming'; AV.face = 'story'; setTab(TAB.INTAKE); renderAvatar(); }); /* CHANGED 1 January 2027: the quest's door is the Quest tile in the left menu */ await p.click('#avrail [data-avtile="quest"]'); await p.waitForSelector('.qst'); };
 const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = null; const took = hubTry(t), L = HUB.log[HUB.log.length - 1]; return { took, line: L ? L.line : '', armed: HUB.armed && HUB.armed.kind, chat: SRC_CHAT.length - was }; }, t);
@@ -69,8 +72,8 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   ok(await disk(p) === null, 'and nothing is written until a yes');
   await press(p, 'main', '[data-qlv="1"]');
   await p.focus('[data-qcard=main] [data-qlv="1"]');
-  ok(await p.evaluate(() => { const r = document.querySelector('.qst').getBoundingClientRect(), a = document.querySelector('[data-qcard=main]').getBoundingClientRect(), b = document.querySelector('[data-qcard=side]').getBoundingClientRect();
-    return Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1 && Math.abs((a.left - r.left) - (r.right - b.right)) < 1; }), 'the two cards are one size and sit evenly');
+  ok(await p.evaluate(() => { const [a, b] = ['main', 'side'].map(k => document.querySelector('[data-qcard=' + k + ']').closest('.avr-sec').getBoundingClientRect());
+    return a.width > 200 && Math.abs(a.width - b.width) < 1 && Math.abs(a.left - b.left) < 1 && b.top >= a.bottom; }), 'the two stand one under the other, on one left edge and one width');
 
   g('2 · the yes is kept, and only the yes');
   await press(p, 'main', '[data-qact=take]');
@@ -115,6 +118,7 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
     const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => CURP.laws[l] = Math.max(4, LS[l] !== undefined ? LS[l] : LS._)); loadProfile(CURP); setTab(TAB.INTAKE); AV.sub = 'becoming'; renderAvatar(); });
   ok(await p.$('#avrail [data-avtile="quest"][data-avq="wait"]') !== null && /waiting/.test(await p.getAttribute('#avrail [data-avtile="quest"]', 'aria-label')), 'the door wears a ring while it waits');
   await p.click('#avrail [data-avtile="quest"]'); await p.waitForSelector('.qst');
+  ok(await p.evaluate(() => /Do you wish to take it\?/.test(document.querySelector('#avrail').innerText)), 'and the press lands on the one that asks');
   ok(/Do you wish to take it\?/.test(await card(p, 'side')) && /Slay the /.test(await card(p, 'side')) && !/three small things/.test(await card(p, 'side')), 'it asks, and names their saboteur: ' + (await card(p, 'side')).slice(0, 90));
   await p.evaluate(() => { stSafe_was = stSafe; stSafe = () => true; renderAvatar(); });
   ok(!/Do you wish/.test(await card(p, 'side')), 'and never while the door to help is open');
@@ -159,7 +163,12 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   await p.evaluate(() => { AV.sub = 'quest'; setTab(TAB.INTAKE); renderAvatar(); });
   ok(!/sample/i.test(await p.evaluate(() => document.querySelector('.qst').innerText + document.getElementById('qstrail').innerText)) && await p.evaluate(() => QUEST_PLACEHOLDER_ON === false), 'the switch is off as shipped, and no sample shows');
   await p.evaluate(() => { loadP(3); setTab(TAB.INTAKE); AV.sub = 'quest'; renderAvatar(); });
-  ok(/worked example/.test(await card(p, 'main')) && await p.$$eval('.qst button', b => b.length) === 0, 'a worked example has no button to press');
+  /* CHANGED 1 January 2027: an example's quests are rows that open, and Insight's press answers on screen only. What is asked is the
+     same: nothing there takes, keeps or writes a quest */
+  const ex = await p.evaluate(() => { const all = () => JSON.stringify([PEOPLE[S.who], PROFILES, CURP && CURP.practice, Object.keys(localStorage).sort().map(k => [k, localStorage[k]])]);
+    const was = all(), rows = document.querySelectorAll('#avrail [data-avq1]').length; document.querySelectorAll('#avrail [data-avq1]').forEach((e, i) => document.querySelectorAll('#avrail [data-avq1]')[i].click());
+    const bt = document.querySelector('.avi-bt'), nm = bt && bt.textContent; if (bt) bt.click(); return { rows, nm, acts: document.querySelectorAll('.qst [data-qact]').length, same: all() === was }; });
+  ok(ex.rows === 3 && ex.nm === 'Take the quest' && ex.acts === 0 && ex.same, 'a worked example has nothing that takes a quest, and its one press writes nothing: ' + J(ex));
   ok(p.errs.length === 0, 'no error on the page: ' + J(p.errs)); await p.cx.close();
 
   g('6b · a finished quest is a mark on the Achievements page');

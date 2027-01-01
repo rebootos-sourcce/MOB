@@ -47,7 +47,8 @@ const srv=http.createServer((q,s)=>{const y=q.url.split('?')[0]==='/source.html'
 
  console.log('\n=== Refine CQ, in order ===');
  await p.setViewportSize({width:1600,height:1000});
- await p.evaluate(()=>{document.querySelector('[data-avtile="questions"]').click();document.querySelector('#avrail [data-avtalk]').click();});await wait(900);
+ /* an example is never asked, so the questions are their own record's */
+ await p.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='You'));setTab(TAB.INTAKE);render();document.querySelector('[data-avtile="questions"]').click();document.querySelector('#avrail [data-avtalk]').click();});await wait(900);
  /* CHANGED 26 December, owner: Refine CQ is a talk. The two situations and the rows are gone, so what is held in order
     is the one question: whole, above its answer, the face clear, nothing lit drawn over it */
  const Q=await p.evaluate(()=>{const b=x=>x.getBoundingClientRect(),h=document.getElementById('avcq'),line=h.querySelector('.rq-line'),face=h.querySelector('.rq-face'),r=b(face);

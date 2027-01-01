@@ -127,7 +127,7 @@ function avmQuest(){
  questCss(); questMine();
  var h='<div class="avr-card"><div class="avr-rows qst">', own=avOwn();
  var row=function(k,nm,ic,right,body,card){var on=AV.open.q===k;
-  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmBtn('avr-r','q|'+k,avmSv(ic,26,1.7)+'<span class="avr-n">'+esc(nm)+'</span><span class="avr-e">'+(on?'':esc(right||''))+'</span>','data-avq1="'+k+'" aria-expanded="'+on+'"')
+  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmBtn('avr-r','q|'+k,avmSv(ic,26,1.7)+'<span class="avr-n">'+esc(nm)+'</span><span class="avr-e">'+(on&&!card?'':esc(right||''))+'</span>','data-avq1="'+k+'" aria-expanded="'+on+'"')
    +(on?'<div class="avr-bd avr-qb'+(card?' qst-c':'')+'"'+(card?' data-qcard="'+card+'"':'')+'>'+body+'</div>':'')+'</div>';};
  [['main','Main quest'],['side','Side quests']].forEach(function(z){
   h+='<div class="avr-sec"><h4>'+z[1]+'</h4>';
@@ -201,7 +201,9 @@ var AVM_DO={
   if(k==='avatar'){var in_=avmMode()==='avatar'; avmHome(); if(in_){AV.whole=true; AV.seat=null; AV.subav=null;} return;}
   /* from every question, the same tile goes back to the talk */
   if(k==='questions'&&avQallOn()){AV.qall=false; rqArm(); return;}
-  avmHome(); AV.sub=k==='questions'?'refine':k;},
+  avmHome(); AV.sub=k==='questions'?'refine':k;
+  /* the ring says a quest waits, so the press lands on the one that asks */
+  var due=k==='quest'?questWaiting():null; if(due)AV.open.q=due.def.kind;},
  lay:function(k,_,b){
   if(b.getAttribute('aria-disabled')==='true')return false;
   var ov=Object.assign({},avFigOv()); ov[k]=!avLayOn(k); avFigSave(ov);},

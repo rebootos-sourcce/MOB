@@ -36,7 +36,7 @@ function avInsWords(b,up,f){
   try{var M=marksOf(t,storyPlace(parseStory(t,e.verdicts),e.placed)); M.forEach(function(x){
    if(!out&&x.bn===b&&!!x.coh===up&&!x.neg&&!x.other&&!x.question&&!x.guess){
     var q=insOwnLine(t,x.s,x.e);
-    if(q&&(up||!M.some(function(y){var n=y.fet||y.charge; return n&&n!==f&&q.indexOf(t.slice(y.s,y.e))>=0;})))out=q;}});}catch(x){}}
+    if(q&&(up||!M.some(function(y){var n=y.fet||y.charge; return n&&insNoun(n)!==insNoun(f||'')&&q.indexOf(t.slice(y.s,y.e))>=0;})))out=q;}});}catch(x){}}
  AVI.own={}; AVI.own[k]=out; return out;}
 /* the line they wrote for this point on their avatar: who they become there, or what they let go of */
 function avInsPair(b,up){
@@ -81,7 +81,9 @@ function avInsFill(o,st,s,up,own){
  else if(o.key==='quest'){
   var q=avInsQuest(own); if(q){o.h=q.h; o.d=q.d; o.go=q.did?{k:'qdid',t:'Mark it done',did:q.done}:own?{k:'qtake',t:'Take the quest'}:{k:'try',t:'Take the quest',did:!!avmTry().did[o.key]};}}
  else if(o.key==='refine'){
-  o.low=BANDS.slice().sort(function(a,b){return st.r.seats[BANDS.indexOf(a)].ig-st.r.seats[BANDS.indexOf(b)].ig;})[0];}}
+  /* the row says Lowest, so two points that share the lowest number name neither */
+  var ig=function(b){return st.r.seats[BANDS.indexOf(b)].ig;}, L=BANDS.slice().sort(function(a,b){return ig(a)-ig(b);});
+  if(avmPct(ig(L[0]))!==avmPct(ig(L[1])))o.low=L[0];}}
 /* the main quest as its own card has it (questCardHTML, ui/questui.js): on, or offered. Anything else answers null */
 function avInsQuest(own){
  var x=own?questCardRun('main'):null, last=function(L){return L[L.length-1];};
@@ -131,7 +133,7 @@ function avInsHTML(st){
  return '<div class="avi" id="insrd" data-avikey="'+esc(o.key)+'"><div class="avi-hero">'+avInsArt(o,st)+'<div><div class="avi-nm">'+esc(o.nm)+'</div>'+(o.ab?'<p class="avi-ab">'+esc(o.ab)+'</p>':'')
   +(o.num.length?'<div class="avi-ns">'+o.num.map(function(x){return '<div>'+big(x)+'<span>'+esc(x[1])+'</span></div>';}).join('')+'</div>':'')+'</div></div>'
   +(o.h?'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q">'+esc(o.q)+'</div>':'')
-  +(o.low?'<button type="button" class="avi-low" data-avlow="'+esc(o.low)+'">'+avmDisc(BANDS.indexOf(o.low),st.r.seats[BANDS.indexOf(o.low)].ig,34,'#FFFFFF')+'<span>'+esc(AV_OF[o.low].nm)+'</span><b>'+avmPct(st.r.seats[BANDS.indexOf(o.low)].ig)+'</b></button>':'')
+  +(o.low?'<button type="button" class="avi-low" data-avlow="'+esc(o.low)+'">'+avmDisc(BANDS.indexOf(o.low),st.r.seats[BANDS.indexOf(o.low)].ig,34,'#FFFFFF')+'<span><i>Lowest</i>'+esc(AV_OF[o.low].nm)+'</span><b>'+avmPct(st.r.seats[BANDS.indexOf(o.low)].ig)+'</b></button>':'')
   +(g?'<div class="avi-go'+(o.d?'':' avi-b')+'">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
    +'<button type="button" class="avi-bt'+(g.did?' avi-did':'')+'" data-avi="'+g.k+'"'+(g.n!==undefined?' data-avin="'+esc(String(g.n))+'"':'')+(g.k==='did'||g.k==='try'||g.k==='qdid'?' aria-pressed="'+!!g.did+'"':'')+'>'+(g.did?avmSv(AVM_IC.tick,18,2.6)+'Done':esc(g.t))+'</button></div>':'')+'</div>';}
 
