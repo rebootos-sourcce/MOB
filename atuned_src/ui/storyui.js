@@ -1828,8 +1828,9 @@ function stFound(parsed){
  var draft=arguments.length?parsed:storyPlace(stAcceptedParse(),stPlacedNow());
  var found=[], named=0;
  [false,true].forEach(function(inf){
-  if(draft)draft.imprints.forEach(function(im){var n=BY[im.node];
-   if(!!im.inferred===inf&&n&&n.cf&&found.indexOf(n)<0)found.push(n);});
+  /* what would be written: their own first, then the places and the one guess */
+  if(draft)(inf?draft.put:storyPlaced(draft).concat(storySaid(draft))).forEach(function(im){var n=BY[im.node];
+   if(n&&n.cf&&found.indexOf(n)<0)found.push(n);});
   if(!inf)named=found.length;});
  found.named=named;
  return draft?found:STV.lastFound;}
@@ -1936,6 +1937,9 @@ function stCommit(chime){
  var safe=srcSafe(ST_TEXT);
  var vkept=SRC_VERDICTS.length?evKept(SRC_VERDICTS,evLedger(ST_TEXT,[],{verdicts:SRC_VERDICTS})):[];
  var parsed=vkept.length?parseStory(ST_TEXT,vkept):ST_PARSED;
+ /* what SeaQ heard in these words, when that switch is on: the same shape */
+ var hrows=safe?null:heardRows(ST_TEXT), read=hrows?heardParse(ST_TEXT,hrows,vkept):null;
+ if(read)parsed=read;
  /* AND WHERE THE PERSON SAID IT SITS, 5 December. Their answer to "Where do
     you feel it?" moves the addresses, the bands and the per address charge
     onto that place (storyPlace, engine/sniff.js), and is kept on the entry
@@ -1960,9 +1964,9 @@ function stCommit(chime){
     the write below only runs for the branch that found something. */
  if(again){k=last.imprints; bands=last.bands; kept=STV.lastFound;}
  var moved=null;
- if(k&&!again){
+ if((k||parsed.put.length)&&!again){
   var before=storyNow();
-  applyStory(ST_TEXT,vkept); applyStoryAddr(ST_TEXT,vkept,placed);
+  applyStory(ST_TEXT,vkept,read); applyStoryAddr(ST_TEXT,vkept,placed,read);
   var counterText=storyTextForCounters(ST_TEXT,vkept);
   verpApply(counterText); leanApply(counterText);
   moved=storyDiff(before);
@@ -1996,6 +2000,7 @@ function stCommit(chime){
      November a correction's own words (evKept, engine/evidence.js, says
      why). Missing when nothing was answered, the way asked is. */
   if(vkept.length)ent.verdicts=vkept;
+  if(hrows)ent.heard=hrows;
   /* placed, where the person said it sits (vEntryPlaced, engine/schema.js).
      Missing when nobody was asked or the answer moved nothing, the way
      verdicts is. */
@@ -2093,8 +2098,11 @@ function stCommit(chime){
  /* an entry srcSafe stopped is reported as kept and nothing else: the line
     beside it already says so, and "nothing read as charge" would be a claim
     about the words. And no sound, Emmy's ruling: a chime is a reward. */
- status((safe?'Kept.':k?'Committed. '+k+(k===1?' imprint':' imprints')+' written to the field.'
-  +' They are in your bank, ready to release.'
+ var wrote=storyShown(parsed), ns=again?k:wrote.length;
+ var guessed=!again&&ns&&wrote.every(function(x){return x.guess;});
+ status((safe?'Kept.':ns?'Committed. '+ns+(ns===1?' imprint':' imprints')+' written to the field.'
+  +(guessed?' That is a guess.':'')+' They are in your bank, ready to release.'
+  :k?'Kept. No feeling was named, so nothing moved.'
   :'Kept. Nothing here read as charge, so nothing moved.')
   +(hid?' '+hid+(hid===1?' word':' words')+' hidden behind stars by dictation could not be read.':''));
  /* nor for a loss told: nothing chimes on it, or right after it. Add to bank's cha-ching is here and
@@ -4662,7 +4670,7 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false, briefReady:false, briefGroups:false, wantsReady:false, catchReady:false,
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false, briefReady:false, briefGroups:false, wantsReady:false, catchReady:false, hearReady:false,
  reasons:{},routes:{},quiet:[]};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
@@ -4913,7 +4921,7 @@ function srcModelProbe(force){
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
   SRC_MODEL.v2ready=!!r.v2ready;
-   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;SRC_MODEL.pictureReady=!!r.pictureReady;SRC_MODEL.briefGroups=!!r.briefGroups;SRC_MODEL.wantsReady=!!r.wantsReady;SRC_MODEL.catchReady=!!r.catchReady; SRC_MODEL.friendReady=!!r.friendReady;SRC_MODEL.recentMax=r.recentMax||0;
+   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;SRC_MODEL.pictureReady=!!r.pictureReady;SRC_MODEL.briefGroups=!!r.briefGroups;SRC_MODEL.wantsReady=!!r.wantsReady;SRC_MODEL.catchReady=!!r.catchReady; SRC_MODEL.hearReady=!!r.hearReady;SRC_MODEL.friendReady=!!r.friendReady;SRC_MODEL.recentMax=r.recentMax||0;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -5847,10 +5855,10 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  srcWaitOpen(user);
  var send=function(){return fr?
   authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,undefined,undefined,'',false,'',[],
-   {catching:catchWants(user),heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null,friend:ticket.friend}):
+   {catching:catchWants(user),hearing:heardWants(user),heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null,friend:ticket.friend}):
   useV2?
   authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcAskOff()||!srcBeatFor(user).ask,ticket.briefText,ticket.abilities,
-   {catching:catchWants(user),picture:srcPictureSend(recent),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
+   {catching:catchWants(user),hearing:heardWants(user),picture:srcPictureSend(recent),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);};
  var call=send();
  // Overlap the non-billable, transcript-free voice capability check with
@@ -5930,6 +5938,7 @@ function srcModelLand(ticket,mt,r){
  if(want){row.tq=row.q; row.q=want.line; row.mq=want.line; row.mg=ticket.generation; row.mv2=true; row.hub=1; row.mCtx={kind:want.kind}; srcModelReason('accepted');}
  /* a turn that asked for something is not a story */
  var got=r.ok&&!want?catchLand(ticket.user,ticket.sent,r.raw):null;
+ if(r.ok&&!want)heardLand(ticket.user,r.raw);
  var line=!hers&&!want&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
  if(r.ok&&!line&&!want&&!hers){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true})); srcStand(row,true);}
  var fctx=srcTalkCtx({kind:'friend'});

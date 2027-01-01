@@ -158,6 +158,7 @@ BROWSER = {
     'ownbirth': ('node tests/ownbirth.js', 20),
     'insightread': ('node tests/insightread.js', 20),
     'sniffrecall': ('node tests/sniffrecall.js', 20),
+    'heard': ('node tests/heard.js', 20),
     'sniffbody': ('node tests/sniffbody.js', 20),
     'compass': ('node tests/compass.js', 20),
     'phone390': ('node tests/phone390.js', 20),

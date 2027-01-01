@@ -174,7 +174,9 @@ var SRC_HERE_CLIPS=['I hear you.','I\u2019m with you.','Yeah.'];
 /* true when the words were only that, and are answered. The request in flight is not touched. */
 function srcWaitPresence(v){
  var k=srcHere(v); if(!k||!srcWaitVoice()||stSafe()||srcSafe(v)||srcSafe(ST_TEXT+' '+v))return false;
- var waiting=!!(SRC_WAIT.on||SRC_MODEL.pending||SRC_VOICE.pendingAbort);
+ /* a reply is owed: asked for, or its voice being made. The greeting's own voice being made is not one, and
+    "Hi." said into it was answered with nothing at all */
+ var waiting=!!(SRC_WAIT.on||SRC_MODEL.pending||SRC_VOICE.pendingAbort&&SRC_VOICE.pendingPeer);
  /* with nothing out, a hello or "can you hear me" has its own answer already (srcAct) */
  /* with the companion on, a hello is answered at once by the held clip and she takes the rest */
  if(!waiting&&!(typeof friendLive==='function'&&friendLive())&&(/hear me/i.test(v)||!srcSpokenTo()))return false;

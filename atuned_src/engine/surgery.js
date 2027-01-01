@@ -46,7 +46,7 @@ function surgSaid(p,n){
  return es.some(function(e){
   var m=e&&e.moved;
   if(m)return !!((m.c&&m.c[n.cf]>0)||(m.a&&m.a[n.i]>0));
-  return !!(e&&e.text)&&parseStory(e.text).imprints.some(function(x){return x.fetter===n.cf;});});}
+  return !!(e&&e.text)&&storySaid(parseStory(e.text)).some(function(x){return x.fetter===n.cf;});});}
 function surgeryRead(p,r,at){
  if(!r||r.unread)return null;
  var L=(r.carrying||[]).filter(function(n){return n.cf;});
