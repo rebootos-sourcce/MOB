@@ -43,7 +43,7 @@ const ASK = {
 const LONG = {
   avatar: /^Welcome to setting up your avatar\. .*I'll ask who you want to become, then what holds you back\. Want to set it up now\?$/,
   release: /^This is a quick release, the heart of At\u00fcned\. .*neuroharmonics\. Want to do one now\?$/,
-  ritual: /^This is your ritual builder\. .*build back up\. Want to build your first one now\?$/,
+  ritual: /^This is your ritual builder[.,] .*build back up\. Want to build your first one now\?$/,
   thread: /^This is where we find your story threads\. .*nothing is kept unless you say yes\. Want to find your first one now\?$/,
   audio: /^This is sound to listen to.* Want to pick one now\?$/ };
 const FIRST = {
