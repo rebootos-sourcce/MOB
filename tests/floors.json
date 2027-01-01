@@ -1,5 +1,6 @@
 {
   "about": [
+    "New 1 January: seaqfirst 104, tests/seaqfirst.js, the first time with SeaQ for a new and a returning person, and the five buttons as one system (owner). cqwelcome 89. Read off a green local run.",
     "New 31 December: hubstay 863, tests/hubstay.js, a setup never loses its place (the owner). Red on the build before. Read off a green local run.",
     "New 1 January: wiring 28 with 9 expected red, tests/wiring.js, every place, feeling, law, saboteur, mask, archetype and domain walked end to end (owner). On the build before it, place in and the two climb traces failed. Read off a green local run.",
     "New 1 January: ritfit 80, tests/ritfit.js, which practice and which release fit a person now, from their stories and their avatar (owner). Read off a green local run.",
@@ -713,7 +714,8 @@
     "talkjudge": 327,
     "storyname": 77,
     "cqname": 47,
-    "cqwelcome": 77,
+    "cqwelcome": 89,
+    "seaqfirst": 104,
     "fivebuttons": 179,
     "funnelfit": 42,
     "phonespace": 159,

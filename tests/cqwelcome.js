@@ -20,7 +20,10 @@ let n = 0; const fails = [];
 const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' : '  FAIL  ') + m); };
 const BODY = '. You\u2019ve taken a big step into seeing what\u2019s been secretly running you. I\u2019m SeaQ, your guide. Together we\u2019ll find the stories running your life, name them, and see how they work across your whole system.';
 const HI = name => 'Welcome to At\u00fcned' + (name ? ', ' + name : '') + BODY;
-const PICK = 'Have a look around. The buttons below start with your avatar, your release and your ritual. Want to set up your avatar, or talk and start your story? Or say not now.';
+/* CHANGED 1 January, the owner: "she greets them ... asks one question, and from the answer leads to one first
+   thing". The welcome ends on one open question, and the avatar is offered after the answer (tests/seaqfirst.js) */
+const PICK = 'I don\u2019t know anything about you yet. What\u2019s been on your mind this week?';
+const OFFER = 'Your avatar is who you\u2019re becoming, and what\u2019s in the way. Want to set it up now?';
 /* a finished quiz with one law low, as the quiz saves it */
 const QUIZREC = JSON.stringify(require('./lib/quizlink.js').intake(2));
 const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay. It\u2019s here when you want it.';
@@ -74,20 +77,21 @@ const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay.
     const want = HI('Lance') + ' ' + PICK;
     ok(s.length === 1 && s[0].text === want, 'the first tap after it says the welcome, with the name: ' + JSON.stringify(s));
     ok(s[0] && s[0].style === 'peer_reflect', 'delivery ' + (s[0] && s[0].style));
-    ok(await p.evaluate(a => a.every(t => srcVetLine(t, { kind: 'friend' }).ok), [HI('Lance'), PICK]), 'his welcome and the offer each pass the friend check');
+    ok(await p.evaluate(a => a.every(t => srcVetLine(t, { kind: 'friend' }).ok), [HI('Lance'), PICK]), 'his welcome and the first question each pass the friend check');
     ok(await p.evaluate(t => __voice[0] === t, HI('') + ' ' + PICK), 'the voice never gets the name: ' + await p.evaluate(() => __voice[0]));
     ok(await p.evaluate(() => { const c = document.getElementById('hubcard'); return !c || c.hidden; }), 'nothing pops up on the screen for the question');
     ok(await p.evaluate(() => { const y = e => document.querySelector(e).getBoundingClientRect(), f = y('#srcface'), ids = ['#stcd-avatar', '#stqrlaunch', '#stcd-ritual'].map(y);
-      return ids.every(r => r.top >= f.bottom - 1 && r.bottom <= innerHeight) && ids[0].left < ids[1].left && ids[1].left < ids[2].left; }), 'the three she names are on the screen, under the lens, in that order');
+      return ids.every(r => r.top >= f.bottom - 1 && r.bottom <= innerHeight) && ids[0].left < ids[1].left && ids[1].left < ids[2].left; }), 'the setup buttons are on the screen, under the lens');
     await tap(p);
     ok((await said(p)).length === 1, 'once: another tap says nothing');
-    ok(await say(p, 'yes') === true, 'a yes is taken as the answer');
+    ok(await say(p, 'yes') === true, 'a yes to an open question is held, not taken for an answer');
     s = await said(p);
-    ok(/^Welcome to setting up your avatar\./.test(s[s.length - 1]), 'and the setup begins: ' + s[s.length - 1]);
-    ok(await kept(p) === before, 'nothing is saved by saying yes to the setup');
+    ok(s[s.length - 1] === 'Take your time. What\u2019s been on your mind this week?', 'asked once more: ' + s[s.length - 1]);
+    ok(await kept(p) === before, 'nothing is saved by it');
     await p.reload({ waitUntil: 'load' }); await stand(p); await skip(p); await tap(p);
     s = await said(p);
-    ok(s.length === 1 && E.cqHelloIs(s[0]) && s[0].indexOf(', Lance') > 0, 'after a reload, the usual opener: ' + JSON.stringify(s));
+    /* CHANGED 1 January: "somebody coming back picks up where they left off and is not greeted as new" */
+    ok(s.length === 1 && s[0] === 'Welcome back, Lance. Your avatar isn\u2019t set up yet. It\u2019s two questions. Want to do it now?', 'after a reload, the avatar they never began, and no welcome twice: ' + JSON.stringify(s));
     await p.cx.close();
 
     /* the three answers, said */
@@ -107,7 +111,9 @@ const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay.
 
     /* anything else is their story */
     p = await arrive({ name: 'Lance' }); await skip(p); await tap(p);
-    ok(await say(p, 'My boss shouted at me in front of everyone today') === false, 'a story told instead goes on to the talk');
+    ok(await say(p, 'My boss shouted at me in front of everyone today') === true, 'a story told is answered here');
+    s = await said(p);
+    ok(s[s.length - 1].endsWith(OFFER), 'with one first thing offered: ' + s[s.length - 1]);
     await p.cx.close();
 
     /* no name */
@@ -115,9 +121,9 @@ const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay.
     ok(s.length === 1 && s[0] === HI('') + ' What should I call you?', 'no name: the welcome asks what to call them: ' + JSON.stringify(s));
     ok(await say(p, "I'm Lance") === true, 'the answer is read as the name');
     s = await said(p);
-    ok(await p.evaluate(() => CURP.who.first) === 'Lance' && s[s.length - 1] === 'Good to meet you, Lance. ' + PICK, 'the name is kept and the avatar is offered: ' + s[s.length - 1]);
-    await say(p, 'yes'); s = await said(p);
-    ok(/^Welcome to setting up your avatar\./.test(s[s.length - 1]), 'a yes begins the setup: ' + s[s.length - 1]);
+    ok(await p.evaluate(() => CURP.who.first) === 'Lance' && s[s.length - 1] === 'Good to meet you, Lance. ' + PICK, 'the name is kept and the first question asked: ' + s[s.length - 1]);
+    await say(p, 'set up'); s = await said(p);
+    ok(/^Welcome to setting up your avatar\./.test(s[s.length - 1]), 'asked for, the setup begins: ' + s[s.length - 1]);
     await p.cx.close();
 
     p = await arrive({}); await skip(p); await tap(p);
@@ -133,7 +139,8 @@ const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay.
     ok(tell.all.every(x => x[2] && x[3] && x[1].length > 40 && !/undefined/.test(x[1])), 'and all ' + tell.all.length + ' laws give back their own answer word for word, then ask in a line that passes the friend check: ' + JSON.stringify(tell.all.filter(x => !x[2] || !x[3])));
     await p.click('#sumbody [data-sumdo]'); await p.waitForTimeout(1500); await skip(p); await tap(p); s = await said(p);
     ok(s.length === 1 && s[0] === HI('Lance') + ' ' + tell.t, 'the Summary button, then the first tap on Story, says it: ' + JSON.stringify(s));
-    ok(await say(p, 'yes') === false, 'and no avatar setup is waiting behind it');
+    await say(p, 'yes'); s = await said(p);
+    ok(!/avatar/i.test(s[s.length - 1]) && /Tell me about one /.test(s[s.length - 1]), 'and a yes starts no avatar setup behind it: ' + s[s.length - 1]);
     await p.cx.close();
 
     /* who is never welcomed */

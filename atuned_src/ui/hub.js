@@ -899,7 +899,7 @@ function hubTake(v){
  /* the story question, or another one (ui/hubrelease.js) */
  if(hrTake(v,armed)){hubCardPaint(); return true;}
  /* the answer to the first arrival's offer (ui/cqname.js) */
- if(armed&&armed.kind==='welcome'&&hubStaged(armed)&&cqWelcomeTake(v))return true;
+ if(armed&&armed.kind==='welcome'&&hubStaged(armed)&&cqWelcomeTake(v,armed))return true;
  /* their name, asked once or said any time (ui/cqname.js) */
  /* "yes" or "money" answering her own question about a sound is not a name */
  var medQ=(typeof medNeed==='function'&&medNeed())||(typeof medKeepWaits==='function'&&medKeepWaits());

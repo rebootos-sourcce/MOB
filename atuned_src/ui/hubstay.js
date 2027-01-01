@@ -234,6 +234,10 @@ function hubStay(v,armed){
  if((w.x.kind==='five'||w.x.kind==='relwhat'||w.x.step==='hello')&&!hubSetYes(v)&&!hubSetNope(v)&&hubSetTold(v)
    &&!hubIntent(v,{running:hubRunning()})&&!hubSetKind(v)&&!((w.x.kind==='five'||w.x.fb)&&FV_WHAT.test(hubNorm(v)))){
   HUB.armed=null; HUB.set=null; return {talk:true};}
+ /* her own offer after their first answer is never pressed on them: anything but a yes, a no or a question about it
+    is them going on talking, and the talk has it */
+ if(w.x.first&&!hubSetYes(v)&&!hubSetNope(v)&&!hubSetKind(v)&&!FV_WHAT.test(hubNorm(v))&&!hubIntent(v,{running:hubRunning()})
+   &&String(v).trim().split(/\s+/).length>=3){HUB.armed=null; HUB.set=null; return {talk:true};}
  var x=w.x, arm=w.armed, kind=x.kind, k=hubSetWhichOne(x), to=function(word){return {v:word,armed:armed};};
  /* a day told while something else was asked still goes on the story, as it did before this file */
  var off=function(kd){if(kd==='other')hubSetKeepSaid({k:k},v); hubSetOff(x,arm,kd); return done;};

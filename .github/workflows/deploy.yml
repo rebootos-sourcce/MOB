@@ -766,6 +766,8 @@ jobs:
           - { gate: phonespace, timeout: 20, command: node tests/phonespace.js }
           # CQ asks what to call them, once, 26 December (tests/cqname.js)
           - { gate: cqname, timeout: 20, command: node tests/cqname.js }
+          # the first time with SeaQ, 1 January (tests/seaqfirst.js): a new and a returning person end to end, and the five buttons with a chime and a ring each
+          - { gate: seaqfirst, timeout: 20, command: node tests/seaqfirst.js }
           # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js)
           - { gate: cqwelcome, timeout: 20, command: node tests/cqwelcome.js }
           # the five buttons, 31 December (tests/fivebuttons.js): a first press asks before it starts, the ring shows what is set up, the name question is parked

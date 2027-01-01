@@ -35,7 +35,7 @@ var FV_TH_Q='What\'s been on your mind this week?';
 var FV_KEY='source.fivebuttons', FV_QUIET_MS=8000;
 var FV_WHAT=/^(?:(?:so|but|wait|ok|okay) )?(?:what is (?:this|that|it)(?: for| about)?|what is (?:a |an |my |the )?(?:quick release|release|ritual|thread|avatar)(?: for)?|how does (?:this|that|it) work|what does (?:this|that|it) do|what does that mean|tell me more|explain(?: (?:this|that|it))?)$/;
 var FV_YES=/^(?:yes )?(?:please|set it up|let us do it|let us go|pick it up|i do|i would)(?: (?:please|now))?$/;
-var FV={seen:{},pid:null,moved:[],sayN:0,text:'',quietAt:0,top:''};
+var FV={seen:{},pid:null,moved:[],sayN:0,text:'',quietAt:0,top:'',open:''};
 
 /* the long welcome, less the question it ended on: the short question follows it */
 function fvLong(k){
@@ -129,10 +129,14 @@ function fvYes(a){
  else {hubThrTurnNo(); line=hubThrAsk({step:'open'},hubLn('th_open'));}
  if(HUB.set&&HUB.set.pid===CURP.id)HUB.set.fb=k;
  return line;}
+/* the avatar offered by SeaQ herself, off their first answer or on coming back: the button's own yes and no. A
+   first one is dropped by more talk (ui/hubstay.js) */
+function fvAvOffer(line,first){
+ HUB.armed={at:Date.now(),kind:'five',pid:CURP.id,btn:'avatar',line:'Want to set it up now?',nocard:true,first:!!first};}
 function fvAnswer(yes){
  var a=HUB.armed; if(!a||a.kind!=='five'||!hubStaged(a))return false;
  HUB.armed=null; HUB.ask=yes?'Yes.':'No.';
- var line=yes?fvYes(a):hubLn('five_not');
+ var line=yes?fvYes(a):a.first?'Okay. Your avatar can wait. Tell me more about that.':hubLn('five_not');
  if(line)fvSay(line);
  return true;}
 /* one spoken or typed turn, from hubTake */
@@ -151,24 +155,41 @@ function fvTake(v,armed){
 /* ---------------- on the page ---------------- */
 var FV_RING='<svg class="fb-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21.25" pathLength="133"/></svg>';
 var FV_ICON={yes:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',no:'<path d="M6 6l12 12M18 6L6 18"/>'};
+/* WHICH SETUP IS OPEN, 1 January: the button whose question is standing, however it was reached, or '' */
+function fvOpen(){
+ if(!CURP)return '';
+ var a=HUB.armed&&HUB.armed.pid===CURP.id?HUB.armed:null, now=Date.now(), id=function(k){return k==='rel'?'release':k;};
+ /* the thread is kept and she asks whether to stay on it: that setup is done */
+ if(!a&&HUB.set&&HUB.set.k==='thread'&&/^(?:stay|link)$/.test(HUB.set.step))return '';
+ if(a&&a.kind==='five')return hubStaged(a)?a.btn:'';
+ if(a&&HUB_STAY_ARMED[a.kind])return now-a.at<=HUB_SET_MS?id(hubSetWhichOne(a)):'';
+ var q=HUB.set;
+ if(q&&q.pid===CURP.id&&now-q.at<=HUB_SET_MS)return id(q.k);
+ return document.getElementById('staj')?'audio':'';}
+/* ONE WAY TO STOP ANY OF THEM: the words "not now", said, typed or tapped */
+function fvStop(){
+ var k=fvOpen(); if(!k)return;
+ if(k==='audio'&&document.getElementById('staj')){medAudioShut(); fvPaint(); return;}
+ hubTry('not now'); fvPaint();}
 /* YES AND NOT NOW, WITH OR WITHOUT A MICROPHONE. The yes card is not drawn on this screen, so a person with no
    microphone was asked a question with nowhere to answer it. Two ring symbols stand over the row while the
    question waits, laid over the page so nothing moves. The question is spoken and never drawn, his ruling that
    no text pops up on this screen (tests/cqpress.js caught a first cut that drew it where her voice could not
-   play). A screen reader has it as the pair's own name, and Talk wears its mark when she cannot be heard. */
-function fvAskPaint(row){
- var a=HUB.armed, on=!!(a&&a.kind==='five'&&hubStaged(a)), box=document.getElementById('fbask');
- if(box&&(!on||box.parentNode!==row||box.__a!==a)){box.remove(); box=null;}
- if(!on)return;
+   play). A screen reader has it as the pair's own name, and Talk wears its mark when she cannot be heard.
+   Once the setup is under way the X alone stands there, over the same button: one way to stop all five. */
+function fvAskPaint(row,open){
+ var a=HUB.armed, ask=!!(a&&a.kind==='five'&&hubStaged(a)), box=document.getElementById('fbask'), key=ask?a:open&&open!=='audio'?open:null;
+ if(box&&(!key||box.parentNode!==row||box.__a!==key)){box.remove(); box=null;}
+ if(!key)return;
  if(!box){
-  var q=hubSetQ(a);
-  box=document.createElement('div'); box.id='fbask'; box.__a=a; box.setAttribute('role','group'); box.setAttribute('aria-label',q);
+  var q=ask?hubSetQ(a):'';
+  box=document.createElement('div'); box.id='fbask'; box.__a=key; box.setAttribute('role','group'); box.setAttribute('aria-label',ask?q:'Stop');
   var b=function(id,nm,ic){return '<button type="button" id="'+id+'" aria-label="'+nm+'" title="'+nm+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+FV_ICON[ic]+'</svg></button>';};
   /* THE CHECK AND THE X SAY WHAT THEY ANSWER, 1 January, his second talk: they stand over the button that asked,
      with a stem down to it, and their names carry the question. Still nothing written on this screen */
-  box.innerHTML=b('fbyes','Yes. '+q,'yes')+b('fbno','Not now. '+q,'no');
+  box.innerHTML=ask?b('fbyes','Yes. '+q,'yes')+b('fbno','Not now. '+q,'no'):b('fbstop','Stop. Not now','no');
   row.appendChild(box);}
- var own=row.querySelector('#'+FV_ID[a.btn]);
+ var own=row.querySelector('#'+FV_ID[ask?a.btn:open]);
  if(own&&box.offsetWidth){
   var mid=own.offsetLeft+own.offsetWidth/2, half=box.offsetWidth/2, x=Math.max(half,Math.min(row.clientWidth-half,mid));
   box.style.left=x+'px'; box.style.setProperty('--fbx',(mid-x+half)+'px');}}
@@ -205,16 +226,22 @@ function fvPaint(){
  var pid=CURP.id, busy=fvBusy(), fresh=FV.pid!==pid, done=null;
  if(fresh){FV.pid=pid; FV.seen={}; fvStopMoving();}
  if(busy)fvStopMoving();
+ /* its ring takes its own colour while a setup is open, and it chimes once as it opens (ui/sound.js) */
+ var open=busy?'':fvOpen();
+ if(!fresh&&open&&open!==FV.open&&typeof sfx==='function')sfx('fv_'+open);
+ FV.open=open;
  FV_ORDER.forEach(function(k){
   var b=row.querySelector('#'+FV_ID[k]); if(!b)return;
   var on=fvSet(k), v=on?'1':'0';
   if(!b.querySelector('.fb-ring'))b.insertAdjacentHTML('beforeend',FV_RING);
-  if(b.getAttribute('data-set')!==v){b.setAttribute('data-set',v); b.setAttribute('aria-description',on?'Set up':'Not set up');}
+  var o=open===k?'1':'0';
+  if(b.getAttribute('data-set')!==v||b.getAttribute('data-open')!==o){b.setAttribute('data-set',v); b.setAttribute('data-open',o);
+   b.setAttribute('aria-description',o==='1'?'Open now':on?'Set up':'Not set up');}
   /* a finish inside a release or a story settles once it is over, so what was seen is not moved on until then */
   if(fresh||!(k in FV.seen))FV.seen[k]=on;
   else if(!busy&&row.getClientRects().length){if(on&&!FV.seen[k])done=k; FV.seen[k]=on;}});
  if(done)fvSettle(row,done);
- fvAskPaint(row);
+ fvAskPaint(row,open);
  fvSpace(row);}
 /* started is read off the question standing, however it was reached, so a setup begun by voice and stopped is
    picked up from the button too */
@@ -245,6 +272,9 @@ if(typeof document!=='undefined'){
   '.st-qrl-btn[data-set="1"]>.fb-ring{stroke:var(--accent)}',
   '.st-qrl-btn[data-set="1"]{color:var(--ink)}',
   '.st-qrl>.st-qrl-btn[data-set]:hover>.fb-ring,.st-qrl>.st-qrl-btn[data-set]:focus-visible>.fb-ring{stroke:var(--ink)}',
+  /* a ring colour each while its setup is open (the team's pick off the seat colours, which both lights carry) */
+  '#stcd-thread{--fb-c:var(--eye)}#stqrlaunch{--fb-c:var(--root)}#stcd-avatar{--fb-c:var(--solar)}#stcd-ritual{--fb-c:var(--heart)}#stcd-audio{--fb-c:var(--throat)}',
+  '.st-qrl>.st-qrl-btn[data-set][data-open="1"]>.fb-ring{stroke:var(--fb-c);stroke-width:2.5;stroke-dasharray:none}',
   '#fbask{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:16px}',
   '#fbask::after{content:"";position:absolute;top:100%;left:var(--fbx,50%);width:1px;height:12px;background:var(--ink)}',
   '#fbask button{width:var(--tap);height:var(--tap);flex:0 0 auto;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink);border-radius:999px;background:var(--bg,#fff);color:var(--ink);cursor:pointer;padding:0}',
@@ -255,7 +285,7 @@ if(typeof document!=='undefined'){
  ].join('\n');
  document.head.appendChild(fvCss);
  addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('#fbyes,#fbno'):null; if(!b)return;
-  e.preventDefault(); fvAnswer(b.id==='fbyes');});
+  var b=e.target&&e.target.closest?e.target.closest('#fbyes,#fbno,#fbstop'):null; if(!b)return;
+  e.preventDefault(); if(b.id==='fbstop')fvStop(); else fvAnswer(b.id==='fbyes');});
  addEventListener('resize',fvPaint);
  setInterval(function(){if(!CURP)return; fvStarted(); fvPaint(); fvNameStop();},300);}
