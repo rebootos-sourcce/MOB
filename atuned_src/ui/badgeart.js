@@ -97,6 +97,15 @@ var BADGEART=(function(){
    if(e.lv<5)return null;
   }
   return t<e.pic.len?e.pic.story(t):null;}
+ /* one level's own small picture as a still, for a list that needs many: drawn
+    once for each picture, level and state, then handed out again */
+ var M={};
+ function mark(id,i,d,state){
+  var k=id+':'+i+':'+d+':'+state; if(M[k])return M[k];
+  var p=get(id); if(!p||p.single)return '';
+  var r=Math.min(3,window.devicePixelRatio||1), c=document.createElement('canvas'), x;
+  c.width=c.height=Math.round(d*r); x=c.getContext('2d'); x.setTransform(r,0,0,r,0,0);
+  p.small(x,i,d/2,d/2,d,state); return (M[k]=c.toDataURL());}
  /* one frame t seconds in; false when the show is over. A small badge's
     drawing has no motion of its own, so its turn is the light going round
     it, dim to lit */
@@ -264,7 +273,7 @@ var BADGEART=(function(){
      no level, no motion (Meditative journeys, ui/meditation.js) */
   still:function(id,c){var p=get(id), x=c.getContext('2d'), k=c.width/W; p.c=null;
    x.setTransform(k,0,0,k,0,0); p.frame(x,W,H,p.level(5)); x.setTransform(1,0,0,1,0,0);},
-  banner:banner, card:card, play:play, tile:tile, end:end, forget:forget,
+  mark:mark, banner:banner, card:card, play:play, tile:tile, end:end, forget:forget,
   mode:function(){var e=lead(); return e?e.mode:'';},
   /* the pressed one only: a press on a banner the mouse has set playing must
      still open its card, not merely stop it */

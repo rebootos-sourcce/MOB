@@ -11,6 +11,24 @@ thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
 
+## Four lines on the Compass sides say where and why. Ruled 1 January 2027
+
+His words: "Like where I happen to be on the map, would it be helpful to add
+somewhere within either the challenges, like a description of what the area
+is, and then on the right hand side, why the challenges and the rituals?
+Right, so it kind of gives us the like what's happening, and if I click on
+level 2, level 3, then it gives me like the next deeper level, of those
+challenges, and on the right hand side, it gives me the next deeper
+challenges."
+
+This is a named exception to the no caption ruling, and only these four slots:
+what this place is (left, in the open law's card), why this act, why this
+ritual, why this release (right). All change with the level. The lines are
+data (`atuned_src/engine/data/challenges.js`), written for Root and Sacral
+first; a door with none shows its act and no empty space. `tests/nocaption.js`
+lets the four slots through by name and still catches a line beside them. The
+wording is the team's pick and is his to change.
+
 ## A story may go to the AI, never who told it. Ruled 1 January 2027
 
 OVERRIDES the ruling under it, the same morning. He typed: "I don't care if OpenAI has it, but I don't want them to have the information of the user." Then: "It's that they get the user's data without the user's information being attached to it. ... We can still say, your story is sent without your user identification. For us to get better quality answer."

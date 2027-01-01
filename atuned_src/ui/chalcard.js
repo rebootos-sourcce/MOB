@@ -56,6 +56,9 @@ function chalAccepted(){
   .map(function(x){return x.id;})
   .sort(function(a,b){var A=chalStateOf(a), B=chalStateOf(b); return (B.due-B.done)-(A.due-A.done);});}
 function chalNextSay(d){return RIT_WDN[ritWd(d)]+' '+ritDateOf(d).getDate();}
+/* the seven seats on solid cards, white words on each. The Compass's rail and
+   its roads read this one table, so a seat is one colour on both */
+var CHAL_SEAT={'Root':'#C8362F','Sacral':'#B4580C','Solar':'#856500','Heart':'#0A7C54','Throat':'#0A739B','3rd Eye':'#4058C4','Crown':'#7C3FBB'};
 /* ---------------- levels ---------------- */
 function chalKeptLevels(id){return Math.min(chalAt(achRuleOf(CURP,id)).length,chalLevelKept(CURP,id));}
 /* the level a person is on: the next one not kept, the top one after that */
@@ -98,8 +101,11 @@ function chalSheetPaint(){
    second from level 3. One whose every step waits at this charge is not
    added, and the line says so. */
 function chalRitualOf(id,lv){
- var R=recipeOf(chalKeyOf(id)); if(!R||!R.rituals||!R.rituals.length)return null;
- return R.rituals[lv>=3&&R.rituals[1]?1:0];}
+ var k=chalKeyOf(id), R=recipeOf(k); if(!R||!R.rituals||!R.rituals.length)return null;
+ var D=CHAL_DOORS[k], j=lv>=3?1:0, nm=D&&D.rit[j];
+ return R.rituals.filter(function(r){return r.nm===nm;})[0]||R.rituals[j]||R.rituals[0];}
+/* why this one, for a door whose lines are written. None means no line and no space */
+function chalWhy(id,f,lv){var D=CHAL_DOORS[chalKeyOf(id)]; return D&&D[f]?D[f][lv-1]:'';}
 function chalPickSave(id){
  var on=[]; CHALP.days.forEach(function(y,w){if(y)on.push(w);});
  var W={on:on.length===7?null:on, at:CHALP.at, rep:0};
@@ -121,21 +127,22 @@ function chalRelease(places){
  var n=chalHeldNode(places);
  if(n===null){status('Nothing is held for this right now.'); return false;}
  sheetShut(); relOpen([n]); return true;}
-function chalRelCard(places,name,id){
- return '<button type="button" class="ctc-c ctc-rel" data-cta="release" data-id="'+esc(id||'')+'" data-places="'+places.join(',')+'">'
-  +chalIc(CHAL_IC.rel)+'<span class="ctc-t"><b>Release</b><span>'+esc(name)+'</span></span>'+chalIc(CHAL_IC.go,16)+'</button>';}
+function chalActCard(tag,cls,ic,word,name,when,why,slot,attrs){
+ return '<'+tag+(tag==='button'?' type="button"':'')+' class="ctc-c '+cls+'"'+(attrs||'')+'>'+chalIc(ic)
+  +'<span class="ctc-t"><b>'+word+': '+esc(name)+'</b>'+(when?'<span>'+esc(when)+'</span>':'')+(why?'<span class="ctc-why" data-slot="'+slot+'">'+esc(why)+'</span>':'')+'</span>'
+  +(tag==='button'?chalIc(CHAL_IC.go,16):'')+'</'+tag+'>';}
 /* ---------------- the three cards ----------------
    Purple is the challenge, green its ritual, red its release, each with its
    icon and its word. One shape on the Story page and on the Compass. Only the
    level a person is on carries Accept; any other can be read. */
-function chalBlockHtml(id,lv,law,offer){
+function chalBlockHtml(id,lv,law,offer,why){
  var k=chalKeyOf(id), next=chalNext(id), kept=chalKeptLevels(id), s=chalStateOf(id), mine=lv===next;
  var picking=mine&&CHALP.id===id&&!CHALP.sheet;
  var b=function(act,lab,cls,more){return '<button type="button" class="ctc-b'+(cls?' '+cls:'')+'" data-cta="'+act+'" data-id="'+esc(id)+'"'+(more||'')+'>'+lab+'</button>';};
  var body='', under='';
  if(lv<=kept)body=chalPipsHtml(id,lv)+'<div class="ctc-st">'+chalIc(CHAL_IC.tick,16)+'Kept</div>';
  else if(mine&&s&&!picking)body=chalPipsHtml(id,lv);
- if(!mine)under=b('mine','Go to my level','quiet');
+ if(!mine)under=b('mine','Go to my level','go');
  else if(picking)under='';
  else if(!s){
   var lock=ritOwn()&&chalMarkRefusal(CURP,id,{cq:achCqNow()})==='locked';
@@ -145,14 +152,13 @@ function chalBlockHtml(id,lv,law,offer){
  else if(s.due||s.done)under=b('did',chalIc('<circle cx="12" cy="12" r="9.5"/>'+(s.done?'<path d="M7.5 12.4l3 3 6-6.4"/>':''))+'Done today',s.done?'go done':'go',' aria-pressed="'+s.done+'"');
  else under='<div class="ctc-st">'+(s.queued?'Queued':'Next '+chalNextSay(s.next))+'</div>'+b('pick',s.queued?'Pick a day':'Change days','go');
  var h='<div class="ctc-c ctc-ch"><div class="ctc-k">'+chalIc(CHAL_IC.flag,18)+'<span>Challenge</span><span class="ctc-lv">Level '+lv+'</span></div>'
-  +'<p class="ctc-act">'+esc(chalActOf(k,lv,law))+'</p>'+body+under+'</div>';
+  +'<p class="ctc-act">'+esc(chalActOf(k,lv,law))+'</p>'+(why&&chalWhy(id,'why',lv)?'<p class="ctc-why" data-slot="why-act">'+esc(chalWhy(id,'why',lv))+'</p>':'')+body+under+'</div>';
  if(picking)return h+chalPickHtml(id);
  var x=chalRitualOf(id,lv), sc=mine&&s?s.sched:null, p=null; try{p=compassPoleOf(k);}catch(e){}
  h+='<div class="ctc-with">'+(sc?'Your plan':'Comes with')+'</div>';
- if(x)h+=sc?'<button type="button" class="ctc-c ctc-rit" data-cta="rit">'+chalIc(CHAL_IC.rit)+'<span class="ctc-t"><b>Ritual</b><span>'+esc(x.nm+', '+chalWhenLine(sc))+'</span></span>'+chalIc(CHAL_IC.go,16)+'</button>'
-   :'<div class="ctc-c ctc-rit">'+chalIc(CHAL_IC.rit)+'<span class="ctc-t"><b>Ritual</b><span>'+esc(x.nm)+'</span></span></div>';
+ if(x)h+=chalActCard(sc?'button':'div','ctc-rit',CHAL_IC.rit,'Ritual',x.nm,sc?chalWhenLine(sc):'',why?chalWhy(id,'ritWhy',lv):'','why-ritual',sc?' data-cta="rit"':'');
  var places=chalPlacesOf(id);
- if(places.length)h+=chalRelCard(places,(p&&p.dn)||'What you hold',id);
+ if(places.length)h+=chalActCard('button','ctc-rel',CHAL_IC.rel,'Release',(p&&p.dn)||'What you hold','',why?chalWhy(id,'relWhy',lv):'','why-release',' data-cta="release" data-id="'+esc(id)+'" data-places="'+places.join(',')+'"');
  return h;}
 /* the names a door counts for, each its own mark, and said when there are two */
 function chalNamesHtml(id){
@@ -209,6 +215,7 @@ function chalAct(b){
  else if(a==='resume'){chalEnrolSave(id,'resume');}
  else if(a==='did'){ritChalMark(id.slice(3));}
  else if(a==='mine'){CONE.csLv=chalNext(id);}
+ else if(a==='pause'){chalEnrolSave(id,'pause');}
  else if(a==='rit'){setTab(TAB.RITUAL); return;}
  else if(a==='release'){chalRelease(b.getAttribute('data-places').split(',').map(Number)); return;}
  chalRedraw(b);}
@@ -255,11 +262,12 @@ function chalCss(){
   '.ctc-nm:before{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--c);box-sizing:border-box}',
   '.ctc-both,.ctc-with,#insight .ctc-both{font-size:12px;color:var(--mid);font-weight:600}',
   '.ctc-with{margin-top:4px}',
-  '.ctc-c{border-radius:16px;box-sizing:border-box;color:#fff}',
+  '.ctc-c{border-radius:16px;box-sizing:border-box;color:white}',
   '.ctc-ch{background:#6A35B5;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}',
   '.ctc-k{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}.ctc-lv{margin-left:auto}',
-  '.ctc-act{margin:0;font-size:18px;line-height:24px;font-weight:650;text-wrap:pretty;color:#fff}',
-  '.ctc-pips{display:flex;gap:3px}.ctc-pips i{flex:1;height:14px;border-radius:4px;background:#45207F}.ctc-pips i.f{background:#fff}',
+  '.ctc-act{margin:0;font-size:18px;line-height:24px;font-weight:650;text-wrap:pretty;color:white}',
+  '.ctc-why{font-size:13px;line-height:18px;font-weight:450;text-wrap:pretty;color:white}p.ctc-why{margin:0;border-top:1px solid rgba(255,255,255,.4);padding-top:10px}.ctc-t .ctc-why{margin-top:3px}',
+  '.ctc-pips{display:flex;gap:3px}.ctc-pips i{flex:1;height:14px;border-radius:4px;background:#45207F}.ctc-pips i.f{background:white}',
   '.ctc-st{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}',
   '.ctc-rit{background:#00794F}.ctc-rel{background:#C8322F}',
   '.ctc-rit,.ctc-rel{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 14px;border:0;font:inherit;text-align:left;flex:none}',
@@ -267,14 +275,14 @@ function chalCss(){
   '.ctc-t{display:flex;flex-direction:column;flex:1;min-width:0;line-height:18px}.ctc-t b{font-size:14px}.ctc-t span{font-size:13px}',
   '.ctc-b{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--edge-2);background:transparent;color:var(--ink);',
   ' font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box}',
-  '.ctc-ch .ctc-b{border-color:#fff;color:#fff}.ctc-ch .ctc-b.go{background:#fff;color:#45207F;border-color:#fff}',
+  '.ctc-ch .ctc-b{border-color:white;color:white}.ctc-ch .ctc-b.go{background:white;color:indigo;border-color:white}',
   '.ctc-ch .ctc-b.quiet{border-color:rgba(255,255,255,.6);font-weight:500}',
   '.ctc-when{background:var(--bg);color:var(--ink);border:1px solid var(--edge-2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;flex:none}',
   '.ctc-q{font-size:15px;font-weight:650}',
   '.ctc-days{display:flex;gap:2px}.ctc-day{flex:1;min-width:0;height:44px;padding:0;border-radius:10px;border:1px solid var(--edge-2);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}',
-  '.ctc-day[aria-pressed="true"]{background:#6A35B5;border-color:#6A35B5;color:#fff;text-decoration:underline;text-underline-offset:4px}',
+  '.ctc-day[aria-pressed="true"]{background:#6A35B5;border-color:#6A35B5;color:white;text-decoration:underline;text-underline-offset:4px}',
   '.ctc-time{height:44px;border-radius:12px;border:1px solid var(--edge-2);background:transparent;color:var(--ink);font:inherit;font-size:15px;padding:0 12px;width:100%;box-sizing:border-box}',
-  '.ctc-when .ctc-b.go{background:#6A35B5;border-color:#6A35B5;color:#fff}',
+  '.ctc-when .ctc-b.go{background:#6A35B5;border-color:#6A35B5;color:white}',
   '.ctc-sheet{display:flex;flex-direction:column;gap:12px}',
   '.ctc-b:focus-visible,.ctc-day:focus-visible,button.ctc-c:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
   '@media (max-width:1000px){#chalcard{position:static;width:auto;max-width:420px;max-height:none;overflow:visible;margin:16px auto;align-self:center;flex:none}}'

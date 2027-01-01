@@ -2104,7 +2104,7 @@ function clRender(){
 var CL_ORDER=['Non-Harm','Patience','Temperance','Detachment','Courage','Duty','Responsibility','Accountability',
  'Compassion','Forgiveness','Generosity','Aesthetic Beauty','Truth','Transparency','Justice',
  'Presence','Humility','Equanimity','Unity','Awareness','Nature'];
-CONE.cs=0; CONE.csSide=0; CONE.csPg=0; CONE.csKey=''; CONE.circle=null; CONE.swing=null;
+CONE.cs=0; CONE.csSide=0; CONE.csPg=0; CONE.csKey=''; CONE.circle=null; CONE.csLv=null;
 CONE.adv=0; CONE.advConf=0;
 /* another station pressed ends the adventure's sound with its card. Another
    page does not (keep): it plays on, and the round stop button follows them */
@@ -2115,7 +2115,7 @@ function csAdvOff(keep){
    adventure, and on a phone the page goes to it */
 function csAdventure(level,conf){
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
- CONE.adv=level; CONE.advConf=conf||0; CONE.circle=null; CONE.swing=null; CONE.csKey=''; clRender();
+ CONE.adv=level; CONE.advConf=conf||0; CONE.circle=null; CONE.csKey=''; clRender();
  if(typeof rvSoon==='function')rvSoon();
  if(typeof insRefresh==='function')insRefresh();
  var h=document.getElementById('insight');
@@ -2131,8 +2131,11 @@ function csWho(){
  CONE.csWho=id;
  var T=csStations(); if(!T.length){CONE.csWho=null; return;}
  CONE.cs=csHere(T); CONE.csSide=0; CONE.circle=null; CONE.clSel=csKeyOf(T[CONE.cs]); CONE.csShowRow=true;
- /* and a person in the swing opens on the swing, 1 January: the first stop up is still shut to them */
- var q=clView().cq; CONE.swing=!T[0].open&&q!==null&&q>=CQ_SWING_LO?csSwingOf():null;}
+ /* and a person in the swing opens on the law of the place they hold, 1 January: the first stop up is still shut */
+ var q=clView().cq; if(!T[0].open&&q!==null&&q>=CQ_SWING_LO)CONE.cs=csSwingLaw(SWINGS[csSwingOf()]).i;
+ CONE.clSel=csKeyOf(T[CONE.cs]);
+ /* and on the level they are on, so the one thing to do is in front of them */
+ CONE.csLv=ritOwn()?chalNext('ch:st:'+T[CONE.cs].k):1;}
 /* the list brings that row into view, inside its own scroller and never by moving the page. Held until the person
    touches the list, because the column is painted more than once before it has its height (csWire lets go) */
 function csShow(){
@@ -2200,45 +2203,75 @@ function csStateWord(s){
 /* a stop's hover: its idea, then its state */
 function csStopSay(s){return (LAW_IDEA[s.nm]?LAW_IDEA[s.nm]+'. ':'')+csStateWord(s)+'.';}
 function csAsk(s,R){return LAW_ASK[s.nm]||(R&&R.line)||'';}
+/* THE RAIL AS A GAME BOARD, 1 January 2027, owner ruling on drawing D: "the
+   crown, the root, I think we want those, we want the colors there". One seat
+   is open, with a card for each of its laws; every other seat is one solid
+   card. Press a law's name for what it is, press 1 to 5 for that level. */
+/* open to take: the road has reached it, or it is the law of a person's swing,
+   which they may accept before it is (chalMarkRefusal is the one rule) */
+function csTakable(s){
+ if(s.open)return true;
+ if(!ritOwn()||CONE.csWho===null)return false;
+ return chalMarkRefusal(CURP,'ch:st:'+s.k,{cq:achCqNow()})!=='locked';}
+function csPill(s){
+ var id='ch:st:'+s.k, e=ritOwn()?achEnrolOf(CURP,id):null;
+ if(s.done)return '<span class="cs-m cs-pl" data-tip-k="Kept" data-tip="Every part of it is done.">'+chalIc(CHAL_IC.tick,14)+'Kept</span>';
+ if(e&&(e.st==='on'||e.st==='paused'))return '<span class="cs-m cs-pl" data-tip-k="Accepted" data-tip="The level you are on.">Level '+chalNext(id)+'</span>';
+ if(csTakable(s))return '<span class="cs-m cs-pl cs-op" data-tip-k="Open to you" data-tip="Your coherence has reached it.">Open</span>';
+ return '<span class="cs-m" data-tip-k="Not open yet" data-tip="'+csNeeds(s)+'">'+csLockSvg('currentColor')+'</span>';}
+/* THE FIVE LEVELS ARE THE FIVE PICTURES the Achievements page draws, read by
+   the same two functions (chalLevelKept and achPicState), so the two pages
+   cannot disagree. A fifth state, a level started from a person's answers
+   (lit, thin pale ring, no tick), has its place in the sheet and is not on */
+function csLevelState(id){
+ var kept=chalKeptLevels(id), t=achOne(id), at=t?achPicState(t):'later';
+ return function(i){return i<=kept?'lit':i===kept+1&&at==='next'?'next':'later';};}
+function csBoxes(s){
+ var id='ch:st:'+s.k, n=chalAt(achRuleOf(CURP,id)).length, of=csLevelState(id), next=chalNext(id), h='<div class="cs-lvs" role="group" aria-label="Levels">';
+ for(var i=1;i<=n;i++){var st=of(i), k=st==='lit', on=CONE.csLv===i, src=BADGEART.mark(id,i-1,48,st);
+  var say=k?'kept':i===next?'your level':'not reached';
+  h+='<button type="button" class="cs-lv'+(k?' kept':'')+(on?' on':'')+'" data-lv="'+i+'" data-st="'+st+'" aria-pressed="'+on+'" aria-label="Level '+i+', '+say+'"'
+   +' data-tip-k="Level '+i+'" data-tip="'+csCap(say)+'.">'+(src?'<img alt="" src="'+src+'">':i)+(k?'<span class="cs-tk">'+chalIc(CHAL_IC.tick,11)+'</span>':'')+'</button>';}
+ return h+'</div>';}
+/* what this place is, said for the level pressed. A law with no lines yet says nothing */
+function csPlace(s){
+ var L=CHAL_PLACES[s.nm], n=CONE.csLv||chalNext('ch:st:'+s.k);
+ return L&&L[n-1]?'<p class="cs-place" data-slot="place">'+esc(L[n-1])+'</p>':'';}
 function csRow(s,on){
- var p=csPole(s), col=seatCol(s.seat);
- var mk=s.done?'<span class="cs-m" data-tip-k="Kept" data-tip="Every part of it is done."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="'+col+'"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
-  :s.on&&!s.open?'<span class="cs-m" data-tip-k="Taken on" data-tip="Begun. It is not open on the road yet."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="'+col+'" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="'+col+'"/></svg></span>'
-  :s.open?'<span class="cs-m" data-tip-k="Open to you" data-tip="Your coherence has reached it."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="'+col+'" stroke-width="2.6"/></svg></span>'
-  :'<span class="cs-m" data-tip-k="Not open yet" data-tip="'+csNeeds(s)+'">'+csLockSvg('var(--tw-dim,#8A827A)')+'</span>';
- /* only the unfurled row carries its two tags: a button in a shut row would
-    still be reached by the keyboard with nothing to see */
- var body=on?'<div class="cs-dv"></div>'+csTags(p):'';
- return '<div class="cs-r'+(on?' open':'')+'" data-cs="'+s.i+'" role="button" tabindex="0" aria-expanded="'+(on?'true':'false')+'"'
-  +' aria-label="'+esc(s.nm)+', '+csStateWord(s)+'"'
-  +' data-tip-k="'+esc(s.nm)+'" data-tip="'+esc(csStopSay(s))+'">'
-  +'<div class="cs-h">'+csMarkOf(s,20)+'<span class="cs-nm">'+esc(s.nm)+'</span>'+mk+'</div>'
-  +'<div class="cs-b"><div class="cs-bi">'+body+'</div></div></div>';}
+ var p=csPole(s), col=CHAL_SEAT[s.seat];
+ /* only the selected law carries its boxes and its two poles */
+ var body=on?csPlace(s)+csBoxes(s)+csTags(p):'';
+ return '<div class="cs-r'+(on?' open':'')+'" data-cs="'+s.i+'" style="--c:'+col+'">'
+  +'<button type="button" class="cs-h" aria-expanded="'+on+'" aria-label="'+esc(s.nm)+', '+csStateWord(s)+'"'
+  +' data-tip-k="'+esc(s.nm)+'" data-tip="'+esc(csStopSay(s))+'">'+csLawIc(s.nm)+'<span class="cs-nm">'+esc(s.nm)+'</span>'+csPill(s)+'</button>'
+  +body+'</div>';}
+function csLawIc(nm){var l=SI.filter(function(x){return x.nm===nm;})[0]; return l?chalIc('<path d="'+l.ic+'"/>',20):'';}
+function csGlyph(b){return chalIc(SEATGLYPH[b]||'',18);}
 function csRailIn(){
- csWho();
+ csWho(); chalCss();
  var T=csStations(); if(CONE.cs>=T.length)CONE.cs=0;
- var h='<div class="cs-hr first"></div>';
- BANDS.forEach(function(sn,q){
+ var at=T[CONE.cs]&&T[CONE.cs].seat, h='';
+ BANDS.forEach(function(sn){
   var rows=T.filter(function(s){return s.seat===sn;}); if(!rows.length)return;
-  h+=(q?'<div class="cs-hr"></div>':'')+'<div class="cs-g" role="group" aria-label="'+esc(sn)+'">'+rows.map(function(s){return csRow(s,s.i===CONE.cs&&CONE.swing==null);}).join('')+'</div>';});
- return '<div class="cs" role="listbox" aria-label="The road">'+h+'</div>';}
-/* every row is one height and the rail fills its column to the foot, so the
-   column has no gap at the bottom and the rows are even (the comp's ROWH) */
+  h+='<div class="cs-g" role="group" aria-label="'+esc(sn)+'" style="--c:'+CHAL_SEAT[sn]+'">';
+  if(sn===at)h+='<div class="cs-st">'+csGlyph(sn)+'<span>'+esc(sn)+'</span></div>'+rows.map(function(s){return csRow(s,s.i===CONE.cs);}).join('');
+  else{var shut=!rows.some(function(s){return s.on||csTakable(s);});
+   h+='<button type="button" class="cs-seat" data-seat="'+esc(sn)+'" aria-expanded="false" aria-label="'+esc(sn)+(shut?', not open yet':'')+'">'
+    +csGlyph(sn)+'<span class="cs-nm">'+esc(sn)+'</span>'+(shut?'<span class="cs-m">'+csLockSvg('currentColor')+'</span>':'')+'</button>';}
+  h+='</div>';});
+ return '<div class="cs" aria-label="Challenges">'+h+'</div>';}
 function csFit(){
- var cs=document.querySelector('#clrail .cs'); if(!cs)return;
- var rail=document.getElementById('cnlrail'); if(!rail||!rail.clientHeight)return;
- var rows=cs.querySelectorAll('.cs-r').length||21;
- /* with the row heads at nothing, what is left is the hairlines, their
-    margins and the open row's unfurled part: the rows share the rest */
- cs.style.setProperty('--csrh','0px'); cs.style.flex='none'; cs.style.height='auto';
- var fixed=cs.offsetHeight; cs.style.flex=''; cs.style.height='';
- var h=Math.max(24,Math.min(44,(cs.clientHeight-fixed)/rows));
- cs.style.setProperty('--csrh',h.toFixed(3)+'px');
  /* after the page has laid out, or a short window has nothing to scroll yet */
  if(CONE.csShowRow)requestAnimationFrame(csShow);}
+/* a number pressed: that level of the law it stands on */
+function csLevel(n){
+ csAdvOff(); CONE.csLv=n; CONE.circle=null; if(!CHALP.sheet)CHALP.id=null;
+ if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
+ clRender(); if(typeof insRefresh==='function')insRefresh();
+ var f=document.querySelector('#clrail .cs-r.open [data-lv="'+n+'"]'); if(f)f.focus({preventScroll:true});}
 function csSelect(i){
  if(i<0||i>=CL_ORDER.length)return;
- csAdvOff(); CONE.cs=i; CONE.csSide=0; CONE.circle=null; CONE.swing=null; CONE.csShowRow=true; CONE.csPressed=true; if(typeof rvSoon==='function')rvSoon();
+ csAdvOff(); CONE.cs=i; CONE.csLv=null; CONE.circle=null; if(!CHALP.sheet)CHALP.id=null; CONE.csShowRow=true; CONE.csPressed=true; if(typeof rvSoon==='function')rvSoon();
  /* the tip the press left up is over the next row: a station chosen puts it away */
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  var st=csStations()[i], bd=document.getElementById('rdrill');
@@ -2247,7 +2280,7 @@ function csSelect(i){
  CONE.clSel=csKeyOf(st);
  var ae=document.activeElement, keep=(ae&&ae.getAttribute&&ae.closest&&ae.closest('#clrail'))?ae.getAttribute('data-cs'):null;
  clRender();
- if(keep!==null){var nf=document.querySelector('#clrail [data-cs="'+keep+'"]'); if(nf)nf.focus({preventScroll:true});}
+ if(keep!==null){var nf=document.querySelector('#clrail [data-cs="'+keep+'"] .cs-h'); if(nf)nf.focus({preventScroll:true});}
  if(typeof insRefresh==='function')insRefresh();}
 /* A CIRCLE PRESSED ON THE BOARD is selected in its own right: the board and
    the panel say the circle, and the list keeps its station, which is what the
@@ -2255,12 +2288,9 @@ function csSelect(i){
 function csCircle(n){
  var bd=document.getElementById('rdrill'); if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
- csAdvOff(); CONE.circle=n; CONE.swing=null; CONE.csPressed=true; clRender(); if(typeof rvSoon==='function')rvSoon();
+ csAdvOff(); CONE.circle=n; CONE.csPressed=true; clRender(); if(typeof rvSoon==='function')rvSoon();
  if(typeof insRefresh==='function')insRefresh();}
-/* the plate: the Field's Insight plate with the station in it. One reading
-   (story, mechanics, the challenge), the pager that turns the challenge's four
-   sides, the pinstripe, and the ritual as the foot. */
-function csSides(s){var R=null; try{R=recipeOf(s.k);}catch(e){} return R&&R.release&&R.install?{line:R.line||'',rel:R.release,tk:R.install}:null;}
+/* the teacher's practices, for the general view */
 function csRituals(s){
  var b=null,out=[]; try{b=becomingOf(s.k);}catch(e){}
  ((b&&b.steps)||[]).forEach(function(k){
@@ -2285,57 +2315,11 @@ function csPages(s){
   var m=(p.dnm&&p.dnm[0])?p.dnm[0][1]:(d?d.d:'');
   if(m){m=csFirst(m,80).replace(/\.$/,''); m=m.charAt(0).toLowerCase()+m.slice(1);}
   P.push(['Why this challenge','It answers <b>'+esc(p.dn)+'</b>'+(m?': '+esc(m):'')+'.']);}
- if(R&&R.line)P.push(['The challenge',esc(csAsk(s,R).replace(/\.$/,''))+'. Release one behaviour and take on another.']);
+ var D=CHAL_DOORS[s.k]; if(D)P.push(['The pattern','\u201c'+esc(D.say)+'\u201d']);
  return P;}
 function csChev(d){return '<span class="cp-ar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="'+(d<0?'M7.5 2.5L4 6l3.5 3.5':'M4.5 2.5L8 6l-3.5 3.5')+'"/></svg></span>';}
 function csLk(txt){return '<span class="cp-lk">'+csLockSvg('var(--tw-dim,#6F675F)')+(txt?'<span>'+txt+'</span>':'')+'</span>';}
 function csBtn(attrs,label,cls){return '<button type="button" class="cp-b'+(cls?' '+cls:'')+'" '+attrs+'><span>'+label+'</span></button>';}
-function csRing(n,frac,done,col){
- var C=2*Math.PI*14;
- return '<svg class="cp-ring" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="14" fill="'+(done?col:'none')+'" stroke="rgba(27,23,20,.13)" stroke-width="3"/>'
-  +(frac>0&&!done?'<circle cx="17" cy="17" r="14" fill="none" stroke="'+col+'" stroke-width="3" stroke-linecap="round" stroke-dasharray="'+(C*Math.min(1,frac))+' '+C+'" transform="rotate(-90 17 17)"/>':'')
-  +(done?'<path d="M11 17.5l4 4 8-8.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>':'<text x="17" y="17.5">'+n+'</text>')+'</svg>';}
-/* THE THREE LEVELS. Their state is the record's (chalRows, chalLevelKept, what
-   was taken on as the Achievements page reads it), and the presses that say a
-   person chose it stand in the card of the level they are on: take it on,
-   mark today, pause, resume, complete, and after the last level the one
-   recipe that keeps it going. A worked example shows the state and no press. */
-function csLevels(s,R){
- var id='ch:st:'+s.k, one=(typeof achOne==='function')?achOne(id):null, e=one?null:achEnrolOf(CURP,id);
- var st=one?one.taken:(e?e.st:null);
- var row=chalRows(CURP).filter(function(x){return x.id===id;})[0], days=row?row.did.length:0;
- var today=ritToday0(), did=!!(row&&row.did.indexOf(today)>=0);
- var at=chalAt(achRuleOf(CURP,id)), kept=Math.min(at.length,chalLevelKept(CURP,id)), cur=Math.min(kept,at.length-1);
- var own=ritOwn(), open=s.open||s.on, col=seatCol(s.seat), dis=open?'':' disabled';
- var bt=function(act,lab,cls){return csBtn('data-clen="'+act+'"'+dis,lab,cls);};
- var acts='';
- if(own&&(open||st==='on'||st==='paused')){
-  if(st==='on')acts=chalTodayHtml(id,'cp-b')+bt('pause','Pause','sec');
-  else if(st==='paused')acts=bt('resume','Resume');
-  else acts=bt('enrol','Accept challenge');}
- var mt=achMaintenance(CURP,id);
- if(mt&&own){var f=recipeRitual(mt);
-  if(f){var rs=recipeSteps(f.ritual,ritFor(compute()).tier), on=rs.steps.length?ritTcxActive(rs.steps,today):null;
-   acts=(on?csBtn('data-clgo="rit" aria-label="'+esc(f.ritual.nm)+' is on your ritual. Open the Ritual page"','On your ritual','sec')
-    :rs.steps.length?csBtn('data-clrc="'+esc(mt)+'" aria-label="Keep it going: add '+esc(f.ritual.nm)+' to your ritual"','Keep it going'):'')+acts;}}
- var full='', half='';
- at.forEach(function(n,i){
-  var done=i<kept, here=i===cur, lock=!done&&(!open||i>cur);
-  var sub=here&&st==='paused'?'Paused, '+days+' done, '+n+' days'
-   :here&&st==='on'&&!done?days+' done, '+n+' days'
-   :here&&st==='done'&&!done?(kept?'Completed, ':'Put down, ')+days+' done, '+n+' days'
-   :done?'Kept, '+n+' days'
-   :n+' days'+(here&&open&&own?', not started':'');
-  var why=!open&&!done?csStateWord(s):(i>cur?'After Level '+i:'');
-  var ring=csRing(i+1,here?days/n:0,done,col), lab='Level '+(i+1);
-  if(here)full='<div class="cp-c cp-lv on'+(lock?' lock':'')+'"><div class="cp-r">'+ring+'<div class="cp-m"><div class="cp-t">'+lab+'</div><div class="cp-s">'+sub+'</div></div>'
-   +(why?csLk(why):'')+'</div>'+(R.line?'<div class="cp-line">'+esc(csAsk(s,R))+'</div>':'')+(acts?'<div class="cp-acts">'+acts+'</div>':'')+'</div>';
-  else half+='<div class="cp-c cp-lv half'+(lock?' lock':'')+'" tabindex="0" data-tip-k="'+lab+'" data-tip="'+(done?'Kept, '+n+' days.':why+'.')+'"><div class="cp-r">'+ring
-   +'<div class="cp-m"><div class="cp-t">'+lab+'</div><div class="cp-s">'+(done?'Kept':n+' days')+'</div></div>'+(lock?csLk(''):'')+'</div></div>';});
- return full+(half?'<div class="cp-hs">'+half+'</div>':'');}
-function csSideCard(word,cls,id,n,lock){
- return '<div class="cp-c '+cls+(lock?' lock':'')+'"><div class="cp-r"><div class="cp-w">'+word+'</div><span class="cp-of" role="img">'+new Array(n+1).join('<i></i>')+'</span>'
-  +'<button type="button" class="cp-arw" data-side="1" aria-label="Next of the '+n+' sides">'+csChev(1)+'</button></div><div class="cp-x" id="'+id+'"></div></div>';}
 /* the seal and the laws it affirms */
 function csSealCard(s){
  var k=s.k, d=clView().done[k]||{}, laws=compassLawsOf(k);
@@ -2355,19 +2339,30 @@ function csRitualCards(s,R){
    +(st.held.length?'<div class="cp-s">'+esc(ritTcxJoin(ritTcxNames(st.held)))+(st.held.length>1?' open':' opens')+' as the charge drops.</div>':'')
    +'</div>'+btn+'</div></div>';}).join('')
   +(own?'':'<p class="cp-note">'+esc(ritWhose())+' is a worked example, so nothing can be added to it.</p>');}
+/* THE LAW ITSELF, pressed by its name: what it is, then what stands on it */
 function csCards(s){
  var R=null; try{R=recipeOf(s.k);}catch(e){}
- var h='', sd=csSides(s), rit=csRituals(s);
+ var h='<button type="button" class="ctc-b go-mine" data-cta="mine" data-id="ch:st:'+s.k+'">Go to my level</button>', rit=csRituals(s);
  if(!R)h+='<div class="cp-empty">No challenge is written for this one yet.</div>';
- else {
-  h+=csLevels(s,R);
-  if(sd)h+=csSideCard('Release','cp-red','cprel',sd.rel.length,!(s.open||s.on))+csSideCard('Take on','cp-grn','cptk',sd.tk.length,!(s.open||s.on));
-  h+=csSealCard(s)+csRitualCards(s,R);}
+ else h+=csSealCard(s)+csRitualCards(s,R);
  if(rit.length)h+='<div class="cp-c cp-prac"><div class="cp-t">The teacher\u2019s practices</div>'
   +rit.map(function(r){return '<div class="cp-it" role="button" tabindex="0" data-cpgo="1" data-tip-k="'+esc(r.nm)+'" data-tip="'+r.min+' minutes, '+esc(r.track)+'. Opens the Ritual page.">'
    +'<span class="nm">'+esc(r.nm)+'</span><span class="mn">'+r.min+' min</span></div>';}).join('')+'</div>';
  return h;}
-function csShell(ey,nm,P,right,body){
+/* ONE LEVEL OF IT, pressed by its number: the challenge, its ritual, its release */
+function csLevelHtml(s,lv){
+ var id='ch:st:'+s.k, n=chalNamesOf(id), st=chalStateOf(id), mine=lv===chalNext(id), more='';
+ if(mine&&st&&st.st==='on')more+='<button type="button" class="ctc-b quiet" data-cta="pause" data-id="'+id+'">Pause</button>';
+ var mt=ritOwn()?achMaintenance(CURP,id):null, f=mt&&recipeRitual(mt);
+ if(f){var rs=recipeSteps(f.ritual,ritFor(compute()).tier), on=rs.steps.length?ritTcxActive(rs.steps,ritToday0()):null;
+  more+=on?'<button type="button" class="ctc-b" data-cta="rit">On your ritual</button>'
+   :rs.steps.length?'<button type="button" class="ctc-b" data-clrc="'+esc(mt)+'" aria-label="Keep it going: add '+esc(f.ritual.nm)+' to your ritual">Keep it going</button>':'';}
+ return '<div class="cp cp-lvl" data-level="'+lv+'"><div class="cp-hd"><div class="cp-ey"><span>'+esc(s.seat+(csTakable(s)&&!s.on?'':' \u00b7 '+csStateWord(s)))+'</span></div><div class="cp-nm">'+esc(s.nm)+'</div>'
+  +(LAW_IDEA[s.nm]?'<div class="cp-idea">'+esc(LAW_IDEA[s.nm])+'.</div>':'')
+  +(n.length>1?'<div class="ctc-both">One press counts for '+esc(chalNameOf(id))+'</div>':'')+'</div>'
+  +'<div class="cp-sc" id="cpsc">'+chalBlockHtml(id,lv,s.nm,null,true)+more
+  +(ritOwn()?'':'<p class="cp-note">'+esc(ritWhose())+' is a worked example, so nothing can be added to it.</p>')+'</div></div>';}
+function csShell(ey,nm,P,body){
  var n=Math.min(CONE.csPg,Math.max(0,P.length-1));
  return '<div class="cp"><div class="cp-hd"><div class="cp-ey"><span>'+ey+'</span></div><div class="cp-nm">'+esc(nm)+'</div></div>'
   +(P.length?'<div class="cp-sum" role="group" aria-label="Summary"><div class="cp-pgs">'
@@ -2375,7 +2370,7 @@ function csShell(ey,nm,P,right,body){
    +'<div class="cp-nav"><button type="button" class="cp-arw" data-pg="-1" aria-label="Previous page">'+csChev(-1)+'</button><div class="cp-dots" id="cpdots">'
    +P.map(function(p,i){return '<button type="button" class="cp-dot'+(i===n?' on':'')+'" data-pt="'+i+'" aria-label="'+p[0]+'" aria-pressed="'+(i===n)+'"><i><b></b></i></button>';}).join('')
    +'</div><button type="button" class="cp-arw" data-pg="1" aria-label="Next page">'+csChev(1)+'</button></div></div>':'')
-  +'<div class="cp-pin" aria-hidden="true"></div><div class="cp-h"><span>Challenge</span><span class="cp-hr">'+right+'</span></div>'
+  +'<div class="cp-pin" aria-hidden="true"></div>'
   +'<div class="cp-sc" id="cpsc">'+body+'</div></div>';}
 /* the panel for one of the nine circles, when a circle is what is selected */
 function csCircleHtml(n){
@@ -2388,7 +2383,7 @@ function csCircleHtml(n){
    return '<div class="cp-c'+(s.open?'':' lock')+'"><div class="cp-r"><div class="cp-m"><div class="cp-t">'+esc(s.nm)+'</div><div class="cp-s">'+esc(s.seat)+', '+csStateWord(s)+'</div></div>'
     +csBtn('data-st="'+s.i+'" aria-label="Open '+esc(s.nm)+'"','Open','sec')+'</div>'+(R&&R.line?'<div class="cp-line">'+esc(csAsk(s,R))+'</div>':'')+'</div>';}).join('')
   :'';
- return csShell(held?'<span class="cp-held">Still held</span>':'Behind you',circleName(c),P,'',body+csDownHtml());}
+ return csShell(held?'<span class="cp-held">Still held</span>':'Behind you',circleName(c),P,body+csDownHtml());}
 /* THE GOING DOWN WORDS, 26 December. The descent carried eight written
    templates that no surface drew, in research prose and clinical names. Each
    row now has four short lines of its own (say, engine/data/compass.js) and
@@ -2403,7 +2398,7 @@ function csDownHtml(){
      return '<div class="cp-s">'+x[0]+'</div><div class="cp-line">'+esc(x[1])+'</div>';}).join('')+'</details>';}).join('');}
 function csStationHtml(s){
  var ey=esc(s.seat)+(s.open&&!s.done&&!s.on?'':' \u00b7 '+csStateWord(s));
- return csShell(ey,s.nm,csPages(s),'',csCards(s));}
+ return csShell(ey,s.nm,csPages(s),csCards(s));}
 /* the four sides of the challenge: Release and Take on turn together */
 function csSide(j){
  var s=csStations()[CONE.cs], sd=s&&csSides(s); if(!sd)return;
@@ -2420,55 +2415,14 @@ function csPage(i){
  i=((i%n)+n)%n; CONE.csPg=i;
  [].forEach.call(pg,function(e,q){e.classList.toggle('on',q===i); if(q===i)e.removeAttribute('aria-hidden'); else e.setAttribute('aria-hidden','true');});
  [].forEach.call(document.querySelectorAll('#insight .cp-dot'),function(d,q){d.classList.toggle('on',q===i); d.setAttribute('aria-pressed',q===i?'true':'false');});}
-/* THE SWING'S CARD, 1 January, the Compass plan. The person's swing is the
-   first pair whose place they still hold, in table order: never the
-   strongest, no ranking is drawn */
+/* the person's swing is the first pair whose place they still hold, in table
+   order: never the strongest, no ranking is drawn. It picks the law a person
+   in the swing opens on; the rail and the panel draw it as any other law */
 function csSwingOf(){
  var h=csHeld(), i=0;
  for(;i<SWINGS.length;i++)if(SWINGS[i].c.some(function(n){return h[n]!==undefined;}))return i;
  return 0;}
-function csSwing(i){
- var bd=document.getElementById('rdrill'); if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
- if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
- csAdvOff(); CONE.swing=i; CONE.circle=null; CONE.csPressed=true; clRender(); if(typeof rvSoon==='function')rvSoon();
- if(typeof insRefresh==='function')insRefresh();}
 function csSwingLaw(x){var T=csStations(); return T.filter(function(s){return s.nm===x.law;})[0];}
-function csSwingHtml(i){
- var x=SWINGS[i], s=csSwingLaw(x), p=csPole(s)||{}, h=csHeld(), col=seatCol(s.seat);
- var lean=0; x.c.forEach(function(n){if(h[n]!==undefined)lean=Math.max(lean,h[n]);});
- var id=swingDoor(x), e=ritOwn()?achEnrolOf(CURP,id):null, st=e?e.st:null;
- var row=ritOwn()?chalRows(CURP).filter(function(r){return r.id===id;})[0]:null, days=row?row.did:[];
- var did=days.indexOf(ritToday0())>=0, n=chalAt(achRuleOf(CURP,id))[0], nm=x.sin+' and '+x.law;
- var b=function(act,lab,cls){return csBtn('data-sw="'+act+'"',lab,cls);};
- var acts='';
- if(ritOwn()){
-  if(st==='on')acts=chalTodayHtml(id,'cp-b');
-  else if(st==='paused')acts=b('resume','Resume');
-  else if(st==='done')acts='';
-  else if((CONE.notnow||{})[i])acts=b('ask','Accept challenge','sec');
-  else acts=b('yes','Accept challenge')+b('no','Not now','sec');}
- var dots='';
- if(st){for(var d=0;d<n;d++)dots+='<i'+(d<days.length?' class="f"':'')+'></i>';
-  dots='<div class="cp-days" role="img" tabindex="0" aria-label="Days done" data-tip-k="Level 1" data-tip="'+n+' days, not in a row. A missed day costs nothing.">'+dots+'</div>';}
- return '<div class="cp cp-swing"><div class="cp-hd"><div class="cp-ey"><span>The swing</span></div><div class="cp-nm">'+esc(nm)+'</div></div>'
-  +'<div class="cp-lean" role="img" tabindex="0" aria-label="Where you lean" data-tip-k="Where you lean" data-tip="Read from what you still hold. It moves as you let go.">'
-  +'<span class="cp-end" style="color:#A8413C">'+(p.dic?csMark(p.dic,20):'')+'</span><span class="cp-tr"><i style="left:'+(50-lean*38).toFixed(1)+'%"></i></span>'
-  +'<span class="cp-end" style="color:'+col+'">'+csMarkOf(s,22)+'</span></div>'
-  +'<div class="cp-p">'+esc(x.say)+'</div>'
-  +'<div class="cp-c cp-ask"><div class="cp-line">'+esc(x.ask)+'</div>'+(chalNamesOf(id).length>1?'<div class="cp-s">One press counts for '+esc(chalNameOf(id))+'</div>':'')+dots+(acts?'<div class="cp-acts">'+acts+'</div>':'')+'</div></div>';}
-function csSwingWire(host,i){
- var x=SWINGS[i], id=swingDoor(x);
- var redraw=function(){CONE.csKey=''; clRender(); csPaint();};
- [].forEach.call(host.querySelectorAll('[data-sw]'),function(b){b.onclick=function(){
-  var a=b.getAttribute('data-sw'), nn=CONE.notnow||(CONE.notnow={});
-  if(a==='no'){nn[i]=1; redraw(); return;}
-  if(a==='ask'){delete nn[i]; redraw(); return;}
-  /* the take is refused under the swing, by the engine's own one refusal */
-  if(a==='yes'&&chalMarkRefusal(CURP,id,{cq:clView().cq})==='locked'){
-   status('Not taken. It opens when your coherence reaches '+CQ_SWING_LO+'.','fail'); return;}
-  if(a==='yes'){if(chalAccept(id))redraw(); return;}
-  if(chalEnrolSave(id,a))redraw();};});
- chalPanelWire(host,redraw);}
 /* painted by railInsight (ui/insightui.js) on the Compass. False when the
    board has opened a station's card in the rail: that card is the reading then. */
 function csPaint(r){
@@ -2480,27 +2434,19 @@ function csPaint(r){
  var T=csStations(); if(!T.length)return false;
  if(CONE.cs>=T.length)CONE.cs=0;
  var s=T[CONE.cs];
- if(CONE.swing!=null){
-  CONE.csKey='';
-  var fa=document.activeElement, sk=fa&&host.contains(fa)?fa.getAttribute('data-sw'):null;
-  host.innerHTML=csSwingHtml(CONE.swing);
-  if(typeof insFollow==='function')insFollow({kind:'seat',nm:csSwingLaw(SWINGS[CONE.swing]).seat},r||computeSeen());
-  csSwingWire(host,CONE.swing);
-  if(sk){var sf=host.querySelector('[data-sw]'); if(sf)sf.focus({preventScroll:true});}
-  return true;}
  /* the same selection repainted keeps its page, its side, its scroll and the focus */
- var key=(CONE.circle?'c'+CONE.circle:'s'+CONE.cs)+'|'+S.who+'|'+clId();
+ var key=(CONE.circle?'c'+CONE.circle:'s'+CONE.cs+':'+CONE.csLv)+'|'+S.who+'|'+clId();
  var same=key===CONE.csKey&&!!host.querySelector('.cp'), sc=host.querySelector('.cp-sc'), top=same&&sc?sc.scrollTop:0;
  var ae=document.activeElement, fk=null;
  if(same&&ae&&host.contains(ae)){
-  ['data-cldo','data-clen','data-clmk','data-clrc','data-pg','data-pt','data-side','data-cpgo','data-st'].forEach(function(a){
+  ['data-cta','data-clmk','data-clrc','data-pg','data-pt','data-cpgo','data-st'].forEach(function(a){
    if(!fk&&ae.hasAttribute(a))fk='['+a+'="'+ae.getAttribute(a)+'"]';});}
- if(!same){CONE.csKey=key; CONE.csPg=0; CONE.csSide=0;}
+ if(!same){CONE.csKey=key; CONE.csPg=0;}
  if(typeof ritWeekCss==='function')ritWeekCss();
- host.innerHTML=CONE.circle?csCircleHtml(CONE.circle):csStationHtml(s);
+ host.innerHTML=CONE.circle?csCircleHtml(CONE.circle):CONE.csLv?csLevelHtml(s,CONE.csLv):csStationHtml(s);
  if(typeof insFollow==='function')insFollow({kind:'seat',nm:s.seat},r||computeSeen());
- if(!CONE.circle){csSide(CONE.csSide||0);
-  clWire(s.k,function(){clRender(); csPaint();},host);}
+ if(!CONE.circle)clWire(s.k,function(){clRender(); csPaint();},host);
+ chalPanelWire(host);
  sc=host.querySelector('.cp-sc');
  if(sc){
   if(!same){sc.classList.add('fill'); [].forEach.call(sc.children,function(e,q){e.style.setProperty('--i',q);});}
@@ -2527,20 +2473,20 @@ function csWire(){
   ['wheel','touchstart','pointerdown','keydown'].forEach(function(t){
    rail.addEventListener(t,function(){CONE.csShowRow=false;},{passive:true});});
   rail.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-tg]'); if(t){csTag(t); return;}
+   var l=e.target.closest&&e.target.closest('[data-lv]'); if(l){csLevel(+l.getAttribute('data-lv')); return;}
+   var q=e.target.closest&&e.target.closest('[data-seat]');
+   if(q){var f=csStations().filter(function(s){return s.seat===q.getAttribute('data-seat');})[0]; if(f){CONE.csShowRow=true; csSelect(f.i);} return;}
    var g=e.target.closest&&e.target.closest('[data-cs]'); if(g)csSelect(+g.getAttribute('data-cs'));});
+  /* every control in the list is a button, so Enter and Space are its click.
+     The arrows walk the law names of the open seat */
   rail.addEventListener('keydown',function(e){
-   /* a tag is its own button: its Enter and Space are its click */
-   if(e.target.closest&&e.target.closest('[data-tg]'))return;
-   var g=e.target.closest&&e.target.closest('[data-cs]'); if(!g)return;
-   var i=+g.getAttribute('data-cs');
-   if(e.key==='Enter'||e.key===' '){e.preventDefault(); csSelect(i);}
-   else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault(); var n=i+(e.key==='ArrowDown'?1:-1);
-    if(n>=0&&n<CL_ORDER.length){var nx=rail.querySelector('[data-cs="'+n+'"]'); if(nx)nx.focus();}}});}
+   var g=e.target.closest&&e.target.closest('.cs-h'); if(!g||(e.key!=='ArrowDown'&&e.key!=='ArrowUp'))return;
+   e.preventDefault();
+   var all=[].slice.call(rail.querySelectorAll('.cs-h,.cs-seat')), nx=all[all.indexOf(g)+(e.key==='ArrowDown'?1:-1)]; if(nx)nx.focus();});}
  var ins=document.getElementById('insight');
  if(ins&&!ins._cs){ins._cs=1;
   ins.addEventListener('click',function(e){
    var q=function(a){return e.target.closest&&e.target.closest('['+a+']');}, m;
-   if(q('data-side')){csSide(CONE.csSide+1); return;}
    if((m=q('data-pg'))){csPage(CONE.csPg+ +m.getAttribute('data-pg')); return;}
    if((m=q('data-pt'))){csPage(+nearHit(e,'.cp-dot').getAttribute('data-pt')); return;}
    if((m=q('data-st'))){csSelect(+m.getAttribute('data-st')); return;}
@@ -2555,7 +2501,7 @@ function csWire(){
     var nd=document.querySelector('#cpdots .cp-dot.on'); if(nd)nd.focus();}});}}
 function clPress(k){
  /* the stretch from 40 to 60 opens the person's swing; the pocket opens the quests */
- if(k==='limbo'){csSwing(csSwingOf()); return;}
+ if(k==='limbo'){var w=csSwingLaw(SWINGS[csSwingOf()]); csSelect(w.i); csLevel(chalNext('ch:st:'+w.k)); return;}
  if(k==='side'){if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
  CONE.clSel=k; clRender();
  /* the rail lights the axis the station stands on, the real rail's own row */
