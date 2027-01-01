@@ -2441,7 +2441,10 @@ var SRC_HELLO='', SRC_HELLO_KEY='source.hello';
 function srcHelloLine(){
  if(SRC_HELLO)return SRC_HELLO;
  var last=''; try{last=localStorage.getItem(SRC_HELLO_KEY)||'';}catch(e){}
- SRC_HELLO=cqHelloPick(new Date().getHours(),last,Math.random()*1000);
+ /* one whose sound this browser already holds is picked first, so the press
+    is heard at once (srcHelloNext below), and never the last visit's line */
+ var hour=new Date().getHours(), ready=CQ_HELLO[cqHelloPart(hour)].filter(function(l){return l!==last&&srcHelloKept(l);});
+ SRC_HELLO=ready.length?ready[Math.floor(Math.random()*ready.length)]:cqHelloPick(hour,last,Math.random()*1000);
  /* a browser that will not keep it only means a line may come round again */
  try{localStorage.setItem(SRC_HELLO_KEY,SRC_HELLO);}catch(e){}
  return SRC_HELLO;}
@@ -10361,7 +10364,18 @@ function srcVoiceWarm(signal){
    Bounded by bytes, oldest out first. */
 var SRC_VOICE_KEEP=new Map(), SRC_VOICE_KEEP_SIZE=0, SRC_VOICE_KEEP_MAX=4*1024*1024, SRC_VOICE_KEEP_LINE=512*1024;
 var SRC_VOICE_ROUTE={stream:0,buffered:0,kept:0,device:0};
+/* THE HELLO WITH A NAME WAS NEVER KEPT, 1 January. The press waited two to
+   three seconds for a hello this browser had already spoken: the line on
+   screen is "Hey, Dana. What's going on?", the voice is sent it without the
+   name, and the keep asked srcVoiceFixed about the named one, which is not on
+   the list. Measured with a 1800 ms voice server: the second visit, same line,
+   asked again and waited the whole of it. A line that is a fixed line once the
+   name is out is kept as that line, so no name is written to the store. */
+function srcVoiceSaid(text){
+ var s=typeof authVoiceText==='function'?authVoiceText(text):text;
+ return s!==text&&srcVoiceFixed(s)?s:text;}
 function srcVoiceKeepKey(text,style){
+ text=srcVoiceSaid(text);
  var v=(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.voiceName)||'marin';
  if(['marin','cedar','coral','sage'].indexOf(v)<0)v='marin';
  return v+'|'+style+'|'+text;
@@ -10382,10 +10396,10 @@ var SRC_VOICE_FIX_KEY='source.fixv2.', SRC_VOICE_FIX_MAX=1536*1024, SRC_VOICE_FI
 function srcVoiceFixIndex(){try{var o=localStorage.getItem('source.fixv1.index');if(o){JSON.parse(o).forEach(function(e){if(e&&e.k)localStorage.removeItem('source.fixv1.'+e.k);});localStorage.removeItem('source.fixv1.index');}}catch(e){}
  try{var x=JSON.parse(localStorage.getItem(SRC_VOICE_FIX_KEY+'index')||'[]');return Array.isArray(x)?x:[];}catch(e){return [];}}
 function srcVoiceFixGet(k,text){
- if(!srcVoiceFixed(text)||typeof srcNodBlob!=='function')return null;
+ if(!srcVoiceFixed(srcVoiceSaid(text))||typeof srcNodBlob!=='function')return null;
  try{var b=localStorage.getItem(SRC_VOICE_FIX_KEY+k);return b?srcNodBlob(b):null;}catch(e){return null;}}
 function srcVoiceFixPut(k,text,blob){
- if(!srcVoiceFixed(text)||typeof srcNodB64!=='function'||!blob||!blob.size||blob.size>SRC_VOICE_FIX_LINE||typeof blob.arrayBuffer!=='function')return;
+ if(!srcVoiceFixed(srcVoiceSaid(text))||typeof srcNodB64!=='function'||!blob||!blob.size||blob.size>SRC_VOICE_FIX_LINE||typeof blob.arrayBuffer!=='function')return;
  blob.arrayBuffer().then(function(buf){try{
   var ix=srcVoiceFixIndex().filter(function(e){return e&&e.k!==k;}), b=srcNodB64(buf);
   ix.push({k:k,n:b.length});
@@ -10406,6 +10420,50 @@ function srcVoiceKeepClear(){SRC_VOICE_KEEP.clear();SRC_VOICE_KEEP_SIZE=0;
  /* and the fixed lines this device keeps, so a cleared keep is cleared */
  try{srcVoiceFixIndex().forEach(function(e){if(e&&e.k)localStorage.removeItem(SRC_VOICE_FIX_KEY+e.k);});localStorage.removeItem(SRC_VOICE_FIX_KEY+'index');}catch(e){}}
 function srcVoiceKeepBytes(){return SRC_VOICE_KEEP_SIZE;}
+/* THE HELLO IS ASKED FOR AS THE HAND GOES TO THE BUTTON, 1 January. Its sound
+   was made only after the press, whole, so the person pressed Talk and sat in
+   silence while it was. Two early asks, and only ever of a line the app wrote
+   with nothing of the person in it (srcVoiceFixed): never a name, a thread or
+   anything said. Nothing on load: a pointer on the Talk button or SeaQ's
+   circle, a finger down on it or the keyboard's focus asks for the line the
+   press would say, and the press joins that same request (SRC_EARLY,
+   srcVoiceRequest). And once a hello has been heard, one more is fetched for
+   the next visit. Each happens once a page at most, so a visit that never
+   presses costs one line. A refusal is silent and nothing asks again until the
+   person presses. A gate's stand-in voice is asked only when the gate says so,
+   as srcNodWarm. */
+var SRC_EARLY={}, SRC_HELLO_NEAR=false, SRC_HELLO_NEXT=false;
+/* is this hello's sound already on this device */
+function srcHelloKept(line){
+ var k=srcVoiceKeepKey(cqHelloSay(line,''),'peer_brief');
+ if(SRC_VOICE_KEEP.has(k))return true;
+ try{return !!localStorage.getItem(SRC_VOICE_FIX_KEY+k);}catch(e){return false;}}
+/* whether a request went out */
+function srcHelloFetch(line){
+ if(typeof authVoice!=='function'||srcVoiceWhyNot())return false;
+ if(SRC_VOICE_STANDIN&&!(typeof window!=='undefined'&&window.SRC_HELLO_STANDIN===true))return false;
+ var said=authVoiceText(line), style='peer_brief';
+ if(!srcVoiceFixed(said))return false;
+ var k=srcVoiceKeepKey(said,style);
+ if(SRC_EARLY[k]||srcVoiceKeepGet(said,style))return false;
+ SRC_EARLY[k]=Promise.resolve(authVoice(said,style,undefined,undefined,AUTH_VOICE_TALK_MS)).then(function(r){
+  delete SRC_EARLY[k]; if(r&&r.ok&&r.blob)srcVoiceKeepPut(said,style,r.blob); return r;},
+  function(){delete SRC_EARLY[k]; return {ok:false,status:0};});
+ return true;}
+function srcHelloNear(e){
+ if(SRC_HELLO_NEAR)return;
+ var t=e.target&&e.target.closest&&e.target.closest('.st-glow,#strtalk,#j3talk');
+ /* a focus put back by a repaint, or by the click itself, is not the keyboard arriving */
+ if(!t||e.type==='focusin'&&!t.matches(':focus-visible'))return;
+ /* only when the press would say the opener (srcSayNow) */
+ if(ST_LISTEN||SRC_OPENED||stSafe()||(srcSpokenTo()&&!srcThrOffer()))return;
+ SRC_HELLO_NEAR=srcHelloFetch(srcWelcomeLine());}
+if(typeof document!=='undefined')['pointerover','focusin','pointerdown'].forEach(function(k){document.addEventListener(k,srcHelloNear,true);});
+/* one of this hour's other lines that is not held yet; with all of them held there is nothing to ask */
+function srcHelloNext(){
+ if(SRC_HELLO_NEXT)return;
+ var want=CQ_HELLO[cqHelloPart(new Date().getHours())].filter(function(l){return l!==SRC_HELLO&&!srcHelloKept(l);});
+ if(want.length)SRC_HELLO_NEXT=srcHelloFetch(cqHelloSay(want[Math.floor(Math.random()*want.length)],''));}
 /* which route a spoken turn took, as a 1 tag on its timing sample (numbers only) */
 function srcVoiceRouteTag(ticket,name){
  SRC_VOICE_ROUTE[name==='voiceKept'?'kept':name==='voiceStream'?'stream':name==='voiceDevice'?'device':'buffered']++;
@@ -10483,6 +10541,8 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
    return {ok:true,blob:hit,kept:true};
   }
  }
+ /* the hello already on its way (srcHelloFetch): the press waits for that one and sends no second */
+ var early=keep?SRC_EARLY[srcVoiceKeepKey(text,style)]:null;
  // 18 December, speed: the device's own line on a recovery turn (the model
  // refused or late, kind talk, the line already through srcLineOk above)
  // streams too, so a refused turn is not also the slow one.
@@ -10498,7 +10558,10 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
  var buffered=function(){
   if(((ticket||welcome)&&!o.force&&!current())||(signal&&signal.aborted)||srcVoiceSafeHeld(ticket,o))return {ok:false,cancelled:true,status:0};
   srcVoiceRouteTag(ticket,'voiceBuffered');
-  return Promise.resolve(srcPeerVoiceRequest(text,style,current,srcVoiceRetry(function(t,s){return authVoice(t,s,undefined,signal,AUTH_VOICE_TALK_MS);},function(){return !!o.force||current();},signal))).then(function(r){
+  /* the early request stands for the first send, so the one quiet retry and
+     the frame fallback still apply to what it answers */
+  var sent=early;
+  return Promise.resolve(srcPeerVoiceRequest(text,style,current,srcVoiceRetry(function(t,s){if(sent){var q=sent;sent=null;return q;}return authVoice(t,s,undefined,signal,AUTH_VOICE_TALK_MS);},function(){return !!o.force||current();},signal))).then(function(r){
    if(keep&&r&&r.ok&&r.blob)srcVoiceKeepPut(text,style,r.blob);
    return r;
   });
@@ -10511,6 +10574,7 @@ function srcVoiceRequest(text,style,current,ticket,o,ctl){
    return r;
   });
  };
+ if(early)return buffered();
  /* 19 December, speed: the device's own line on any spoken turn, a move the
     device made without the model, a startup fallback, a held turn's
     replacement, is the row's own line already through srcLineOk, and
@@ -10610,6 +10674,7 @@ function stSrcSpeak(line,o){
    /* the welcome is long: the time to answer it counts from its end */
    if(hello&&HUB.armed&&HUB.armed.kind==='welcome')HUB.armed.at=Date.now();
    /* the offer is spent when it was heard, never when it was only drawn */
+   if(played&&!ended&&cqHelloIs(text))srcHelloNext();
    if(played&&offerSaid){try{srcThrTold(offerRow.took?thrAsked(offerRow.pid,offerRow.took,Date.now(),true,srcThrOff()):offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
    f0(played,why);
   };
