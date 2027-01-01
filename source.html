@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8234 08589a72 2027-01-01 17:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v8256 42e7dc5b 2027-01-01 20:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -7377,6 +7377,8 @@ body.tab-summary:not(.lshut) #sumstack{display:block}
    one control and not a second design for the same act. Symbol first and the
    name second; what it does is one hover or tap away in its tip. It talks in
    place (ui/sumtalk.js) and never takes the person to another page. */
+#sumtype{display:flex;margin:0 0 12px}
+#sumin{flex:1;min-width:0;min-height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--edge);border-radius:22px;background:none;color:var(--ink);font:inherit;font-size:16px}
 .sum-talk{display:flex;align-items:center;gap:12px;flex:0 0 auto;min-height:44px;
  padding:4px 14px 4px 8px;border:1px solid var(--edge);border-radius:12px;
  background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;
@@ -11893,7 +11895,7 @@ body.quiet #settings .ac-ring{animation:none}
  .top .srch{order:3}
  .top #profbtn{order:4}
  .top #profbtn{width:var(--tap);height:var(--tap);min-width:var(--tap);padding:0;border-radius:50%;justify-content:center}
- html>body .app>.top #ploadbtn,html>body .app>.top #guidebtn,
+ html>body .app>.top #ploadbtn,html>body .app>.top #guidebtn,html>body .app>.top #moonbtn,
  html>body .app>.top .srch:not(.open){display:none}
  .top .pload{position:fixed!important;top:64px;left:8px;right:8px;min-width:0;z-index:60}
  /* the picker and its label leave the bar for the menu */
@@ -12709,15 +12711,15 @@ body.snow{--nav-track:#EEF5F9;--f-hair:rgba(27,23,20,.10)}
  html>body .app>.top>.spacer{flex:1 1 auto}
  html>body .app>.top>#psel,html>body .app>.top>.histpair,html>body .app>.top>.gwrap,
  html>body .app>.top>.srch,html>body .app>.top>#profbtn,
- html>body .app>.top>#guidebtn{margin-top:calc(var(--f-hp) - 2px)}
+ html>body .app>.top>#guidebtn,html>body .app>.top>#moonbtn{margin-top:calc(var(--f-hp) - 2px)}
  html>body .app>.top #srchbtn,html>body .app>.top #profbtn,
- html>body .app>.top #guidebtn,html>body .app>.top #ploadbtn{border-color:transparent;
+ html>body .app>.top #guidebtn,html>body .app>.top #moonbtn,html>body .app>.top #ploadbtn{border-color:transparent;
   background:transparent;border-radius:999px;width:var(--tap);min-width:var(--tap);padding:0;
   justify-content:center}
  
  
  html>body .app>.top #srchbtn:hover,
- html>body .app>.top #profbtn:hover,html>body .app>.top #guidebtn:hover{background:var(--nav-track)}
+ html>body .app>.top #profbtn:hover,html>body .app>.top #guidebtn:hover,html>body .app>.top #moonbtn:hover{background:var(--nav-track)}
  /* THE PERSON PILL. The picker stays the native select it is, so loading a
     profile is unchanged, drawn as the comp's white pill with a hairline and
     its own chevron: 144 wide as drawn and wider for a longer name, up to
@@ -13740,8 +13742,6 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cs-r.open .cs-bi{height:54px}
 .cs-r.open .cs-b{grid-template-rows:1fr}
 .cs-r.open .cs-nm{font-weight:600}
-.cs-r.open .cs-lk{display:flex}
-.cs-r.open .cs-m{display:none}
 .cs-lk{display:none;align-items:center;gap:5px;flex:none;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:var(--tw-mid,#57504A)}
 .cs-lk svg{width:calc(12px * var(--tk));height:calc(12px * var(--tk))}
 .cs-dv{height:1px;background:var(--tw-wash-10,rgba(27,23,20,.10));margin:4px 10px 0 10px}
@@ -13852,6 +13852,21 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-lk svg{width:12px;height:12px}
 .cp-acts{display:flex;flex-wrap:wrap;gap:0 6px;margin-top:4px;margin-bottom:-5px}
 .cp-acts.three .cp-b{flex:1}
+/* the swing's card */
+.cp-swing{gap:24px}
+.cp-lean{display:flex;align-items:center;gap:12px;height:56px;flex:none}
+.cp-end{display:grid;place-items:center;flex:none;width:28px;height:28px}
+.cp-tr{position:relative;flex:1;height:4px;border-radius:2px;background:var(--tw-plate-e3dfda,#E3DFDA)}
+.cp-tr i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--tw-ink-fill,#1B1714)}
+.cp-swing .cp-p{margin:0}
+.cp-swing .cp-ask{display:flex;flex-direction:column;gap:12px;flex:none;padding:16px}
+.cp-swing .cp-ask .cp-line{margin:0}
+.cp-swing .cp-acts{margin:0;gap:0 12px}
+.cp-swing .cp-acts .cp-b{flex:1}
+.cp-q{font-size:calc(13px * var(--tk));line-height:18px;font-weight:600}
+.cp-days{display:flex;flex-wrap:wrap;gap:6px}
+.cp-days i{width:8px;height:8px;border-radius:50%;background:var(--tw-plate-d3cfca,#D3CFCA)}
+.cp-days i.f{background:#00794F}
 .cp-b{display:flex;align-items:center;justify-content:center;flex:none;height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;font:550 calc(13px * var(--tk))/18px var(--sans);color:#fff}
 .cp-b>span{display:flex;align-items:center;justify-content:center;width:100%;min-width:44px;height:32px;padding:0 14px;border-radius:999px;border:1px solid var(--tw-ink,#1B1714);background:var(--tw-ink-fill,#1B1714);box-sizing:border-box;white-space:nowrap}
 .cp-b.sec{color:var(--tw-ink,#1B1714)}.cp-b.sec>span{background:var(--tw-raise,#fff);border-color:var(--tw-line-d3cfca,#D3CFCA)}
@@ -13878,7 +13893,7 @@ body.rm .cp-dot.on b,body.quiet .cp-dot.on b,body.rm .cp-sc.fill>*,body.quiet .c
 @media (min-width:901px){
 html body.tab-compass #lpanel{display:block!important;height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;padding:0!important;margin:0!important;overflow:hidden;scrollbar-width:none}
 html body.tab-compass #cnlrail{display:flex;flex-direction:column;height:100%}
-html body.tab-compass #clhead{display:flex;align-items:center;height:20px;min-height:0;margin:0;padding:0;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--tw-dim,#6F675F)}
+html body.tab-compass #clhead{display:flex;align-items:center;height:20px;min-height:0;margin:0;padding:0 0 0 8px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--tw-dim,#6F675F)}
 /* 25 December: the list opens on where a person stands, so a short window scrolls it rather than cutting it off */
  html body.tab-compass #clrail{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:0!important;margin:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;background:none;border:0;box-shadow:none}
 html body.tab-compass #rpanel{grid-template-rows:56px minmax(0,1fr)}
@@ -14856,7 +14871,13 @@ html body:is(.tab-summary,.tab-questions) #lpanel #sumstack{margin:0;padding:0}
 html body.tab-summary #lpanel #sumstack .ss-hd{margin:0;height:44px;display:flex;align-items:center;padding:0 0 0 2px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--tw-dim,#6F675F)}
 html body.tab-summary #lpanel #sumstack .ss-list{gap:0;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10));padding-top:6px}
 html body.tab-summary #lpanel #sumstack .ss-bar{grid-template-columns:20px 112px minmax(0,1fr);column-gap:10px;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;font:500 13px/18px var(--sans,inherit);color:var(--tw-mid,#57504A)}
-html body.tab-summary #lpanel #sumstack .ss-bar:hover{background:none}
+html body.tab-summary #lpanel #sumstack .ss-bar:hover{background:var(--tw-wash-5,rgba(27,23,20,.05))}
+html body.tab-summary #lpanel #sumstack .ss-bar{cursor:pointer}
+html body.tab-summary #lpanel #sumstack .ss-bar.on{background:var(--tw-wash-9,rgba(27,23,20,.09))}
+.ss-rd{display:flex;flex-direction:column;gap:12px;overflow:auto}
+.ss-rdk{font-size:13px;font-weight:600;color:var(--tw-dim,#6F675F)}
+.ss-rdv{margin:0;font-size:28px;line-height:32px;font-weight:500;color:var(--tw-ink,#1B1714)}
+.ss-rd .ins-p{margin:0;font-size:15px;line-height:23px;color:var(--tw-ink,#1B1714)}
 html body.tab-summary #lpanel #sumstack .ss-k{font-size:13px;font-weight:500;color:var(--tw-mid,#57504A);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.tab-summary #lpanel #sumstack .ss-v{font-size:14px;font-weight:500;color:var(--tw-ink,#1B1714);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.tab-summary #lpanel #sumstack .ss-x{display:inline;margin-left:6px;font-size:13px;color:var(--tw-dim,#6F675F)}
@@ -15405,7 +15426,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a7a5c:#81D4B5;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6b8aa0:#A7BAC7;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-74:rgba(236,238,238,0.814);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-d9d6d2:#364045;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c3cdd3:#313C42;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e7e4df:#222A2E;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-efedea:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a7a5c:#2A7A5C;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6b8aa0:#6b8aa0;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a7a5c:#81D4B5;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6b8aa0:#A7BAC7;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-74:rgba(236,238,238,0.814);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-d9d6d2:#364045;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c3cdd3:#313C42;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d3cfca:#2F393F;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e3dfda:#252D31;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e7e4df:#222A2E;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-efedea:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);--tw-wash-9:rgba(228,236,241,0.09);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a7a5c:#2A7A5C;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6b8aa0:#6b8aa0;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -15956,6 +15977,11 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
     title="Search the codex">
     <svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.8 5.6L14.8 6.7L15.6 8L16 8.8L16.3 9.9L16.4 10.4L16.4 11.9L16.2 12.7L15.9 13.6L15.3 14.6L14.9 15.1L14.4 15.5L13.6 16L12.2 16.4L10.7 16.6L9.3 16.3L7.9 15.7L6.8 14.8L6 13.9L5.3 12.6L5 11.1L5.1 9.6L5.5 8.2L6.1 7.1L6.9 6.2L7.7 5.7L8.6 5.3L9.4 5.1L10.9 4.8L12.2 4.9L14 5.3L14.2 5.3L14.5 5L14.5 4.8L14.4 4.4L13.2 3.8L12.5 3.5L11.8 3.3L11 3.2L10.2 3.2L8.6 3.4L7.9 3.7L7.2 4.1L5.6 5.3L4.8 6.1L3.9 7.4L3.3 8.9L3 10.4L3.1 12.1L3.3 13.2L4 14.7L4.7 15.8L5.8 16.9L6.8 17.6L7.9 18.1L9.5 18.6L11.1 18.6L12.7 18.4L13.4 18.1L14.5 17.6L16.1 16.4L16.9 15.5L17.9 14.2L18.4 13.1L18.6 12.3L18.8 10.7L18.6 9L18.1 7.5L17.5 6.4L17 5.7L16 5L14.6 4.2L14.3 4.1L14 4.1L13.7 4.2L13.5 4.5L13.4 4.8L13.4 5.1L13.5 5.4Z" fill="var(--tw-ink,#1B1714)"></path><path d="M15.6 16L16.4 17.7L16.9 18.6L18.5 20.5L19.3 21.2L19.5 21.5L19.9 21.6L20.4 21.6L20.7 21.8L21 21.9L21.3 21.8L21.6 21.6L21.8 21.3L21.9 21L21.8 20.7L21.6 20.4L21.6 19.9L21.5 19.5L20.5 18.5L18.9 17.1L17.7 16.4L15.8 15.5L15.6 15.7Z" fill="var(--tw-mid,#57504A)"></path></svg></button>
   </div>
+  <!-- THE MOON, 1 January 2027, the team's pick on his question "Where's our
+       dark mode?". Rule 282 took out the menu of eight looks. Two are left, so
+       one press swaps them; Display keeps the named pair. lightBtn paints it. -->
+  <button class="vt" id="moonbtn" type="button" aria-pressed="false" title="Dark">
+   <svg viewBox="0 0 24 24" aria-hidden="true" style="width:20px;height:20px;stroke-width:2"><path d=""/></svg></button>
   <button class="vt" id="profbtn" type="button" title="Your profile and settings">
    <svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.9 11L10.2 10.4L9.5 9.3L9.1 8.4L9 7.4L9.1 6.6L9.5 5.6L9.9 5.2L10.1 5L10.9 4.7L11.7 4.6L12.5 4.7L13.3 5L13.9 5.4L14.5 5.9L14.9 6.6L15.2 7.3L15.2 8.2L15.1 8.7L14.9 9.5L14.2 10.4L13.4 10.8L12.4 11.2L10.4 11.3L10.3 11.5L10.2 11.9L10.4 12.2L11.3 12.6L12.1 12.7L13 12.7L13.8 12.5L14.5 12.1L15.5 11.3L16.4 10.4L16.8 9.6L17.1 8.8L17.2 7.5L17.1 6.6L16.9 5.8L16.5 5L15.9 4.3L15.3 3.6L14.1 3L13.3 2.7L12.4 2.6L11.5 2.6L10.3 3L9.5 3.4L8.2 4.4L7.6 5.1L6.9 6.2L6.7 7.1L6.6 8.5L6.9 9.8L7.6 11L8.2 11.7L8.6 11.9L9.4 12.3L10.6 12.5L10.9 12.5L11.1 12.3L11.3 12.1L11.3 11.8L11.3 11.4L11.1 11.2Z" fill="var(--tw-ink,#1B1714)"></path><path d="M4.6 21.3L4.9 21L5.2 20.3L6.1 17.7L6.8 16.3L7.1 15.9L7.4 15.8L8.5 15.3L9.4 15.1L10.7 14.9L12.6 14.8L13.9 15L14.8 15.2L16.2 15.8L16.9 16.3L17.4 16.9L17.8 17.7L18.9 20.7L19.4 21.4L19.6 21.5L19.8 21.3L19.9 20.7L19.6 18.3L19.3 16.8L18.8 15.6L18.3 14.9L17.3 14.1L15.8 13.4L14.3 13L12.4 12.8L11.2 12.8L9.3 13.2L8.2 13.6L7.2 14.1L5.9 15.1L5.3 15.7L4.9 16.5L4.7 17.2L4.3 19L4.2 21.2L4.3 21.4L4.5 21.4Z" fill="var(--tw-mid,#57504A)"></path></svg></button>
  </div>
@@ -16029,7 +16055,7 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
         Filled by bmRegBar (ui/map.js), only for the Body's own door. -->
    <div class="lown" id="bmlrail"><div class="lown-hd">Overlays</div><div id="bmov" class="bm-ov bm-rail" role="group" aria-label="Overlays"></div><div id="bmregs" class="bm-parts" role="group" aria-label="Parts of the body"></div></div>
    <div class="lown" id="medrail"></div>
-   <div class="lown" id="cnlrail"><div class="lown-hd" id="clhead">Stations</div><div class="cn-pan cl-rail" id="clrail" role="group" aria-label="The climb"></div></div>
+   <div class="lown" id="cnlrail"><div class="lown-hd" id="clhead">The road</div><div class="cn-pan cl-rail" id="clrail" role="group" aria-label="The climb"></div></div>
    <!-- ENERGETICS OWNS THE LEFT COLUMN TOO, 30 November: its two views as
         buttons in the Body rail's own language (.bm-rail, a ring, a word, a
         ground that presses), his words on the round 2 mockup: "the left-hand
@@ -21074,8 +21100,17 @@ function compassPoleLines(m,end){
    the screen that reads POLE_UNLOCK: each teacher is a station at its own
    number there, and the path is lit to the highest CQ a person has stood at. */
 const CQ_CLIMB_FLOOR=41;
+/* THE SWING, 1 January, the Compass plan: 0 to 40 is the way down, 40 to 60
+   the swing, 60 to 100 the way up. Every reader of those two edges reads these
+   two names. Two numbers below moved with them, CH 49 to 60 and DE 57 to 63,
+   so no stop on the way up opens inside the swing. CQ_CLIMB_FLOOR stays,
+   because compassBandOf cuts the seven bands from it and re-seating all ten
+   is his call. An enrolment dated before CQ_SWING_SINCE was made when those
+   two opened lower and stays open (achKeptOpen, engine/achieve.js). */
+const CQ_SWING_LO=40, CQ_SWING_HI=60;
+const CQ_SWING_SINCE='2027-01-01';
 const CLIMB_SEAT_PICK={SA:'Crown'};
-const POLE_UNLOCK={CH:49, DE:57, PO:66, TR:72, IL:74, TU:81, OR:83, PE:91,
+const POLE_UNLOCK={CH:60, DE:63, PO:66, TR:72, IL:74, TU:81, OR:83, PE:91,
  NA:96, SA:97, RE:99, FL:42, AL:42, HO:42};
 /* the two codex paths read the perception and light axes, the same way
    POLE_MEANS does above, so a change there is a change here */
@@ -21090,6 +21125,14 @@ function compassBandOf(seat){
 function compassClimbSeat(k){
  var m=compassPoleOf(k); if(!m)return null;
  return m.seat||m.home||CLIMB_SEAT_PICK[k]||null;}
+/* the turn a teacher stands on: his own seat, and for a path with no seat the
+   band its number falls in. Never the number first: two sit above their band
+   since the swing */
+function compassTurnOf(k){
+ var s=compassClimbSeat(k); if(s)return s;
+ var q=POLE_UNLOCK[k];
+ for(var i=0;i<BANDS.length;i++){var bd=compassBandOf(BANDS[i]); if(q>=bd.lo&&q<bd.hi)return BANDS[i];}
+ return BANDS[BANDS.length-1];}
 function compassUnlockOf(k){
  return Object.prototype.hasOwnProperty.call(POLE_UNLOCK,k)?POLE_UNLOCK[k]:null;}
 
@@ -21161,6 +21204,54 @@ const LAW_TEACHER={
  Courage:'PO', Duty:'PO', Responsibility:'PO', Accountability:'PO',
  Temperance:'DE', Detachment:'DE',
  'Non-Harm':'CH', Patience:'CH'};
+/* ONE IDEA EACH, 1 January, the Compass plan: the line under a law's name.
+   Compassion and Aesthetic Beauty are the owner's own words. The other
+   nineteen are the team's picks, his to change */
+const LAW_IDEA={
+ 'Non-Harm':'Doing the least damage you can',
+ Patience:'Letting a thing take the time it takes',
+ Temperance:'Stopping at enough',
+ Detachment:'Doing the work and letting the result go',
+ Courage:'Doing the right thing while afraid',
+ Duty:'Keeping the word you gave',
+ Responsibility:'Owning what is yours before it touches anyone',
+ Accountability:'Answering for what your actions did',
+ Compassion:'Equal compassion towards self and other',
+ Forgiveness:'Putting down what you hold against someone',
+ Generosity:'Giving with no count kept',
+ 'Aesthetic Beauty':'Organizing one\u2019s life, clearing the clutter',
+ Truth:'Saying what is so',
+ Transparency:'Nothing hidden',
+ Justice:'Giving each person their due, yourself included',
+ Presence:'Being all the way here',
+ Humility:'Measuring yourself as you are, no bigger and no smaller',
+ Equanimity:'Staying level when things move',
+ Unity:'Seeing that nothing is cut off from the rest',
+ Awareness:'Seeing a pattern without becoming it',
+ Nature:'Living in step with day, night and season'};
+/* a law's own challenge where its teacher's line is not it. Compassion and
+   Aesthetic Beauty share a teacher and printed the same line. Every other law
+   uses recipeOf(k).line */
+const LAW_ASK={
+ Compassion:'Say one thing to yourself today that you would say to a friend',
+ 'Aesthetic Beauty':'Clear one surface today. A desk, a bag, a drawer.'};
+/* the name a place on the way down is shown by: its deadly sin, else its own
+   name, and the first reads Disbelief so the word Limbo is off the page */
+/* THE SWING, 1 January, the Compass plan: seven pairs a person goes back and
+   forth between from 40 to 60, in road order. c is the places on the way down
+   it is read from, say is its one sentence, ask its one challenge. Its door is
+   the law's own station seal, ch:st: and the law's teacher */
+const SWINGS=[
+ {sin:'Wrath',law:'Patience',c:[5,7],say:'I either go off, or I go flat. There is not much in between.',ask:'Say \u201cI need ten minutes\u201d and take them'},
+ {sin:'Gluttony',law:'Temperance',c:[3],say:'I consume something every time I feel the gap, and the gap is still there.',ask:'Say \u201cthat is enough\u201d and put it down'},
+ {sin:'Lust',law:'Detachment',c:[2],say:'I need to be wanted, and I arrange things so that I am.',ask:'Name one want and find where it pulls'},
+ {sin:'Sloth',law:'Duty',c:[5],say:'I mean to start, and a reasonable voice says tomorrow.',ask:'Do the same hard thing at the same hour'},
+ {sin:'Envy',law:'Compassion',c:[8],say:'Somebody else gets the credit, and it lands on me like a loss.',ask:'Say one thing they did well, and add nothing after it'},
+ {sin:'Greed',law:'Generosity',c:[4],say:'I measure how I am doing by what I have managed to keep.',ask:'Give one thing away and tell nobody'},
+ {sin:'Pride',law:'Humility',c:[6],say:'I already know how this works, and I stop listening once I have decided.',ask:'Ask one question before you give your answer'}];
+function swingDoor(x){return 'ch:st:'+LAW_TEACHER[x.law];}
+const CIRCLE_PLAIN={1:'Disbelief'};
+function circleName(c){return CIRCLE_PLAIN[c.c]||c.sin||c.nm;}
 /* a teacher's laws, by pole key, in SI's own order */
 function compassLawsOf(k){
  return SINAMES.filter(function(n){return LAW_TEACHER[n]===k;});}
@@ -21956,8 +22047,8 @@ function darkRead(mal01, CQ, r){
    the ladder is read off the same number everything else is. */
 function circleAt(CQ){
  var q=clamp(CQ,0,100);
- if(q>=41)return null;                 /* above the median band nothing is descending */
- var i=Math.min(8,Math.floor((41-q)/41*9));
+ if(q>=CQ_SWING_LO)return null;        /* from the swing up nothing is descending */
+ var i=Math.min(8,Math.floor((CQ_SWING_LO-q)/CQ_SWING_LO*9));
  return CIRCLES[i];}
 
 /* ============================================================
@@ -24616,8 +24707,7 @@ function xwRows(){
   out.push({id:'law:'+s.nm, label:'alias', kind:'law', of:xwStationId(t), nm:s.nm, seat:s.b,
    recipe:xwRecipeIds(t), gate:{kind:'cq', at:bd?bd.lo:null}, src:'LAW_TEACHER.'+s.nm});});
  BANDS.forEach(function(b){
-  var bd=compassBandOf(b), last=BANDS.indexOf(b)===BANDS.length-1;
-  var of=xwStationKeys().filter(function(k){var q=POLE_UNLOCK[k]; return q>=bd.lo&&(q<bd.hi||last);})
+  var of=xwStationKeys().filter(function(k){return compassTurnOf(k)===b;})
    .map(xwStationId);
   out.push({id:'seal:'+b, label:'legacy mark', kind:'seal', nm:b+' seal', seat:b, recipe:null,
    gate:{kind:'seal', of:of}, src:'clSvg band seal'});});
@@ -28649,7 +28739,7 @@ var UNPACK_BASE={
  'avatar point throat':'Throat is about willpower.',
  'avatar point third eye':'Third eye is about perception.',
  'avatar point crown':'Crown is about your connection.',
- 'harmonic':'The harmonic plays your heaviest places, loudest first and rougher the lower your CQ, and once it is on a pick plays only that.',
+ 'harmonic':'The harmonic plays your heaviest places, loudest first and rougher the lower your coherence, and once it is on a pick plays only that.',
  'harmonic speakers':'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, a few beats a second apart.',
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
@@ -28839,6 +28929,8 @@ var UNPACK_BASE={
  /* DQ stood as a bare label on the release clock. Round RG. */
  'dq':'DQ is your shadow weight: all the charge you carry, on every address, against the most your body could hold.',
  'coherence':'Coherence is when what you mean, what you do and what your body does point the same way.',
+'the swing':'From 40 to 60 you climb, slip back and climb again.',
+'mission':'The one step to take from where you stand today.',
  /* THE CHARACTER RAIL'S OWN READINGS, 27 November, CO-33. Each of these was a
     muted line printed under its label ("It lights the figure and sets how
     wide, bright and whole the field is", "The bar is how closed the point
@@ -43362,11 +43454,12 @@ var MED_ADV={4:{level:4,nm:'Heavy Pockets',q:'Free Flow',art:'ch:st:FL',seat:0,f
  clips:['rain_634745','rain_166426','rain_766183','wind_817192','wind_336652','bell_758067','water_726379','steps_401345']}};
 /* found once reached and found for good: the nine are climbed 9 down to 1, so
    a level is reached when the deepest level a person is in now, or has ever
-   climbed past, is at or above it. ex is the best expression on record, from
-   now and from the history rows that already carry it. */
-function medFound(level,ex){
- if(typeof ex!=='number'||!isFinite(ex))return false;
- var at=circleAt(ex); return !at||level>=at.c;}
+   climbed past, is at or above it. cq is the best coherence on record, from
+   now and from the history rows that already carry it. It was expression
+   until 1 January: the place on the way down is read off coherence. */
+function medFound(level,cq){
+ if(typeof cq!=='number'||!isFinite(cq))return false;
+ var at=circleAt(cq); return !at||level>=at.c;}
 /* the addresses of the chord, the person's heaviest first, at most eight. A
    turn is shared by tones closer than 15 a second, which would buzz. */
 function medChord(level){
@@ -69103,8 +69196,8 @@ if(typeof module!=='undefined'&&module.exports){
                   HOME_POLES:HOME_POLES, compassOffAxis:compassOffAxis,
   /* the 21 November rulings: where a teacher opens by CQ, the Crown's fetter
      pair, and which laws belong to which teacher */
-                  CQ_CLIMB_FLOOR:CQ_CLIMB_FLOOR, CLIMB_SEAT_PICK:CLIMB_SEAT_PICK, POLE_UNLOCK:POLE_UNLOCK,
-                  compassBandOf:compassBandOf, compassClimbSeat:compassClimbSeat, compassUnlockOf:compassUnlockOf,
+                  CQ_CLIMB_FLOOR:CQ_CLIMB_FLOOR, CQ_SWING_LO:CQ_SWING_LO, CQ_SWING_HI:CQ_SWING_HI, CQ_SWING_SINCE:CQ_SWING_SINCE, CLIMB_SEAT_PICK:CLIMB_SEAT_PICK, POLE_UNLOCK:POLE_UNLOCK,
+                  compassBandOf:compassBandOf, compassClimbSeat:compassClimbSeat, compassTurnOf:compassTurnOf, LAW_IDEA:LAW_IDEA, LAW_ASK:LAW_ASK, circleName:circleName, SWINGS:SWINGS, swingDoor:swingDoor, compassUnlockOf:compassUnlockOf,
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
@@ -73398,6 +73491,10 @@ function achEnrol(p,id,act,now){
  if(!xwIsChallenge(id))return {ok:false, err:'that is not a challenge'};
  var cur=achEnrolOf(p,id), st=cur?cur.st:null;
  if(A.from.indexOf(st)<0)return {ok:false, err:st?'it is '+st+' already':'it has not been taken on'};
+ /* NOTHING CLOSES ON NO DAYS, 1 January, the Compass plan. A level closes
+    itself when its done days reach it (chalLevelKept), and the press that
+    closes a challenge is refused until the first level is kept. */
+ if(act==='complete'&&chalLevelKept(p,id)<1)return {ok:false, err:'the days are not done'};
  var errs=[], old=achValidate(errs,(p&&p.achieve)||achBlank(),'achieve');
  if(errs.length)return {ok:false, err:errs.join('; ')};
  var stamp=new Date(now||Date.now()).toISOString();
@@ -73406,6 +73503,12 @@ function achEnrol(p,id,act,now){
  next.enrol=(old.enrol||[]).filter(function(x){return x.id!==id;}).concat([row]);
  var v=achValidate(errs,next,'achieve');
  return errs.length?{ok:false, err:errs.join('; ')}:{ok:true, achieve:v, row:row};}
+/* a stop a person already held when the swing's two numbers moved: its seal
+   whole, or a challenge taken on before CQ_SWING_SINCE. Nothing goes down */
+function achKeptOpen(p,k){
+ var s=achSeals(p)[k]; if(s&&s.rel&&s.rit&&s.aff)return true;
+ var e=achEnrolOf(p,'ch:st:'+k);
+ return !!(e&&typeof e.at==='string'&&e.at<CQ_SWING_SINCE);}
 /* why the one writer would refuse a day on this challenge, or null.
 
    A COMPASS STATION IS MARKED ONLY OPEN AND TAKEN ON, 19 December, the site
@@ -73432,7 +73535,11 @@ function chalMarkRefusal(p,id,o){
  if(at===null)return null;
  if(o&&Object.prototype.hasOwnProperty.call(o,'cq')){
   var cq=(typeof o.cq==='number'&&isFinite(o.cq))?o.cq:null;
-  if(cq===null||Math.max(achHi(p),cq)<at)return 'locked';}
+  /* a swing's door may be taken from the foot of the swing, and one taken
+     that way stays markable. It does not open the stop on the map */
+  var sw=SWINGS.some(function(x){return swingDoor(x)===id;})
+   &&((cq!==null&&cq>=CQ_SWING_LO)||!!(e&&e.at>=CQ_SWING_SINCE));
+  if(cq===null||(!sw&&Math.max(achHi(p),cq)<at&&!achKeptOpen(p,k)))return 'locked';}
  return e?null:'off';}
 /* ============================================================
    ONE READ OF EVERY TARGET, ca-14. achievementsRead(p, o) answers, for every
@@ -73679,7 +73786,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{UNL
  achCqNow:achCqNow, achHiOf:achHiOf, achSealParts:achSealParts, achFetterReleased:achFetterReleased,
  /* taking a challenge on, ca-13 */
  ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
- achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal,
+ achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal, achKeptOpen:achKeptOpen,
  /* the one read, ca-14 */
  achMarkLive:achMarkLive, achievementsRead:achievementsRead, ACH_LADDERS:ACH_LADDERS,
  /* every mark holds, ca-15 */
@@ -88651,9 +88758,10 @@ function medJrList(){
  Object.keys(MED_ADV).forEach(function(c){if(medFound(+c,best))out.push(['adv'+c,MED_ADV[c].nm]);});
  medSaved().forEach(function(j){out.push([j.id,j.nm]);});
  return out;}
+/* the best coherence on record; the name is older than the 1 January change and five tests hold it */
 function medBestEx(){
- var best=0; try{best=computeSeen().EX||0;}catch(e){}
- ((typeof CURP!=='undefined'&&CURP&&CURP.history)||[]).forEach(function(h){if(h&&h.ex>best)best=h.ex;});
+ var best=0; try{best=computeSeen().CQ||0;}catch(e){}
+ ((typeof CURP!=='undefined'&&CURP&&CURP.history)||[]).forEach(function(h){if(h&&h.cq>best)best=h.cq;});
  return best;}
 function medJrName(k){var x=medJrList().filter(function(a){return a[0]===k;})[0]; return x?x[1]:'';}
 function medJrOf(spec){
@@ -97432,6 +97540,10 @@ function pulses(list,r){
    is the thread's two ends, which do not shake, so the same wire is the same
    wire from one frame to the next while its middle trembles. */
 const THREAD_NEAR=4;
+/* THE CRISSCROSS IS A FIFTH QUIETER, 1 January. His words: "Those lines
+   crisscrossing in the back, can we drop the intensity of that down by about
+   20%". One number for every line of the web at rest. */
+const WEB_REST=0.8;
 function threadAt(x,y,semantic){
  for(var i=PUL.length-1;i>=0;i--){var p=PUL[i];
   if(!(p.a>0.05))continue;
@@ -97644,7 +97756,7 @@ function drawWheel0(r,L){
  if(D.fetters&&D.addresses&&!r.unread){
   var fetA2=LA.fetters.v;
   CHILD.forEach(function(c){
-   var held=Math.min(1,(S.charge[c.nm]||0)/10), al=(0.14+held*0.34)*fetA2;
+   var held=Math.min(1,(S.charge[c.nm]||0)/10), al=(0.14+held*0.34)*fetA2*WEB_REST;
    if(al<=0.003)return;
    W.filter(function(n){return n.cf===c.nm;}).forEach(function(n){
     g.beginPath();g.moveTo(CX+Math.cos(n.ang)*R.shell*.92,CY+Math.sin(n.ang)*R.shell*.92);
@@ -97656,7 +97768,8 @@ function drawWheel0(r,L){
   /* with a selection the rest of the web falls to .08 and the selected chain
      rises above rest: alpha up, width up. it saturates rather than lights. */
   const lit=o=>{if(!p)return 1;if(p===o)return 2;const has=x=>x===o||(x.parts||[]).some(has);return has(p)?2:.08;};
-  const al=(b,o)=>Math.min(1,b*lit(o)), wd=(b,o)=>lit(o)>1?b*1.5:b;
+  /* at rest the web sits back; a picked chain keeps its full strength */
+  const al=(b,o)=>Math.min(1,b*lit(o)*(lit(o)>1?1:WEB_REST)), wd=(b,o)=>lit(o)>1?b*1.5:b;
   /* ============================================================
      THE CHORDS CARRY WEIGHT AND TENSION.
 
@@ -97809,9 +97922,9 @@ function drawWheel0(r,L){
   r.sabs.forEach(s=>s.parts.forEach(n=>{
    g.beginPath();g.moveTo(CX+Math.cos(n.ang)*R.shell*.92,CY+Math.sin(n.ang)*R.shell*.92);
    g.lineTo(CX+Math.cos(s.ang)*R.sab,CY+Math.sin(s.ang)*R.sab);
-   g.strokeStyle=rgba(bc(n.b),.24);g.lineWidth=1;g.stroke();
+   g.strokeStyle=rgba(bc(n.b),.24*WEB_REST);g.lineWidth=1;g.stroke();
    PUL.push({x0:CX+Math.cos(n.ang)*R.shell*.92,y0:CY+Math.sin(n.ang)*R.shell*.92,
-    x1:CX+Math.cos(s.ang)*R.sab,y1:CY+Math.sin(s.ang)*R.sab,c:bc(n.b),a:.5*k0,w:1,t:frTen(n),son:sonifyThread(n,s,frTen(n))});}));
+    x1:CX+Math.cos(s.ang)*R.sab,y1:CY+Math.sin(s.ang)*R.sab,c:bc(n.b),a:.5*k0*WEB_REST,w:1,t:frTen(n),son:sonifyThread(n,s,frTen(n))});}));
   g.restore();}
  /* the tension, running. Over every thread, after all of them, so a pulse is
     never under the thread beside it. See pulses() above. */
@@ -123836,6 +123949,7 @@ function sumRender(){
  var r=computeSeen();
  h.innerHTML='<div class="sum-wrap">'+(r.unread?sumUnread(r):sumFull(r))+'</div>';
  sumWire();
+ if(typeof sumTypePaint==='function')sumTypePaint();
  /* the left rail's bars, off the same reading. A paint and never a write. */
  if(typeof sumStackPaint==='function')sumStackPaint(r);
  /* the three parts of the 100 count and slide with the rest */
@@ -151997,7 +152111,7 @@ function rit9Open(){
    73: capital S, "ea", capital Q, one weight. Rule 303: the lens icon, not the word. */
 function rit9SeaQ(){
  return '<button type="button" class="sum-hello r9-seaq" aria-label="SeaQ" data-tip-k="SeaQ"'
-  +' data-tip="Opens SeaQ, where you speak and she answers.">'+seaqIcon()+'</button>';}
+  +' data-tip="Talk with SeaQ about this.">'+seaqIcon()+'</button>';}
 function rit9RightHtml(st){
  var D=rit9Days(st), run=(st.L.streak&&st.L.streak.run)||0, P=rit9Picked(st);
  /* A ZERO IS A DASH, COPY.md Value, as acctStreakHtml has it, and Best and
@@ -154851,11 +154965,13 @@ function clView(){
 /* the stations, turn by turn, laws before the teacher they belong to */
 function clStations(){
  var T=[];
- BANDS.forEach(function(b,i){
+ BANDS.forEach(function(b){
   var bd=compassBandOf(b), row=[];
+  /* by the teacher's own seat, never by which band its number falls in:
+     two numbers sit above their band since the swing (CQ_SWING_HI) */
   var tks=Object.keys(POLE_UNLOCK).filter(function(k){
    if(k==='AW'||k==='BO')return false;
-   var q=POLE_UNLOCK[k]; return q>=bd.lo&&(q<bd.hi||i===BANDS.length-1);})
+   return compassTurnOf(k)===b;})
    .sort(function(a,c){return POLE_UNLOCK[a]-POLE_UNLOCK[c]||a.localeCompare(c);});
   tks.forEach(function(k){
    compassLawsOf(k).forEach(function(nm){
@@ -154967,7 +155083,7 @@ function clRender(){
 var CL_ORDER=['Non-Harm','Patience','Temperance','Detachment','Courage','Duty','Responsibility','Accountability',
  'Compassion','Forgiveness','Generosity','Aesthetic Beauty','Truth','Transparency','Justice',
  'Presence','Humility','Equanimity','Unity','Awareness','Nature'];
-CONE.cs=0; CONE.csSide=0; CONE.csPg=0; CONE.csKey=''; CONE.circle=null;
+CONE.cs=0; CONE.csSide=0; CONE.csPg=0; CONE.csKey=''; CONE.circle=null; CONE.swing=null;
 CONE.adv=0; CONE.advConf=0;
 /* another station pressed ends the adventure's sound with its card. Another
    page does not (keep): it plays on, and the round stop button follows them */
@@ -154978,7 +155094,7 @@ function csAdvOff(keep){
    adventure, and on a phone the page goes to it */
 function csAdventure(level,conf){
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
- CONE.adv=level; CONE.advConf=conf||0; CONE.circle=null; CONE.csKey=''; clRender();
+ CONE.adv=level; CONE.advConf=conf||0; CONE.circle=null; CONE.swing=null; CONE.csKey=''; clRender();
  if(typeof rvSoon==='function')rvSoon();
  if(typeof insRefresh==='function')insRefresh();
  var h=document.getElementById('insight');
@@ -154993,7 +155109,9 @@ function csWho(){
  var id=clId(); if(id===CONE.csWho)return;
  CONE.csWho=id;
  var T=csStations(); if(!T.length){CONE.csWho=null; return;}
- CONE.cs=csHere(T); CONE.csSide=0; CONE.circle=null; CONE.clSel=csKeyOf(T[CONE.cs]); CONE.csShowRow=true;}
+ CONE.cs=csHere(T); CONE.csSide=0; CONE.circle=null; CONE.clSel=csKeyOf(T[CONE.cs]); CONE.csShowRow=true;
+ /* and a person in the swing opens on the swing, 1 January: the first stop up is still shut to them */
+ var q=clView().cq; CONE.swing=!T[0].open&&q!==null&&q>=CQ_SWING_LO?csSwingOf():null;}
 /* the list brings that row into view, inside its own scroller and never by moving the page. Held until the person
    touches the list, because the column is painted more than once before it has its height (csWire lets go) */
 function csShow(){
@@ -155005,6 +155123,9 @@ function csShow(){
   if(a.bottom>b.bottom)el.scrollTop+=a.bottom-b.bottom;
   else if(a.top<b.top)el.scrollTop-=b.top-a.top;}}
 function csCap(t){return String(t||'').replace(/(^|[.!?]\s+)([a-z])/g,function(m,a,b){return a+b.toUpperCase();});}
+/* what opens a stop, in words, read at run time */
+function csNeeds(s){var cq=clView().cq;
+ return 'Opens when your coherence reaches '+s.at+'.'+(cq===null?'':' Yours is '+Math.round(cq)+'.');}
 function csStations(){
  var V=clView(), out=[];
  CL_ORDER.forEach(function(nm,i){
@@ -155014,7 +155135,9 @@ function csStations(){
   if(!s)return;
   var k=LAW_TEACHER[nm], at=POLE_UNLOCK[k];
   out.push({i:out.length,nm:nm,seat:s.b,k:k,at:Math.round(at),
-   open:V.cq!==null&&V.hi>=at, done:clSealed(V.done,k),
+   open:V.cq!==null&&(V.hi>=at||(ritOwn()&&achKeptOpen(CURP,k))), done:clSealed(V.done,k),
+   /* taken on, from the swing or from its own card: begun, whether or not open */
+   on:ritOwn()&&!clSealed(V.done,k)&&/^(on|paused)$/.test((achEnrolOf(CURP,'ch:st:'+k)||{}).st||''),
    code:hm?hm.c:'', mech:hm?hm.d:'', story:csCap(s.meta||'')});});
  return out;}
 /* the board's key for a station: the teacher's own when the station is named
@@ -155046,19 +155169,29 @@ function csTag(b){
  var dn=b.getAttribute('data-tg')==='dn', t=dn?csTies(p.dn):[];
  [].forEach.call(row.querySelectorAll('[data-tg]'),function(x){x.classList.toggle('on',x===b&&t.length>0);});
  CBOARD.answer(s.i,t);}
+/* the state of a stop, in words. Nearly open is 5 or fewer away */
+function csStateWord(s){
+ if(s.done)return 'Kept';
+ if(s.on)return 'Taken on';
+ if(s.open)return 'Open to you';
+ var cq=clView().cq;
+ return cq!==null&&s.at-cq<=5?'Nearly open':'Further up the road';}
+/* a stop's hover: its idea, then its state */
+function csStopSay(s){return (LAW_IDEA[s.nm]?LAW_IDEA[s.nm]+'. ':'')+csStateWord(s)+'.';}
+function csAsk(s,R){return LAW_ASK[s.nm]||(R&&R.line)||'';}
 function csRow(s,on){
  var p=csPole(s), col=seatCol(s.seat);
- var mk=s.done?'<span class="cs-m" data-tip-k="Completed" data-tip="Every part of this station\u2019s seal is kept."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="'+col+'"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
-  :s.open?'<span class="cs-m" data-tip-k="Open" data-tip="Coherence has reached '+s.at+', where its teacher opens."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="'+col+'" stroke-width="2.6"/></svg></span>'
-  :'<span class="cs-m" data-tip-k="Shut" data-tip="Opens when coherence reaches '+s.at+'.">'+csLockSvg('var(--tw-dim,#8A827A)')+'</span>';
- var lk=s.open?'':'<span class="cs-lk">'+csLockSvg('var(--tw-dim,#6F675F)')+'<span>Opens at CQ '+s.at+'</span></span>';
+ var mk=s.done?'<span class="cs-m" data-tip-k="Kept" data-tip="Every part of it is done."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="'+col+'"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+  :s.on&&!s.open?'<span class="cs-m" data-tip-k="Taken on" data-tip="Begun. It is not open on the road yet."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="'+col+'" stroke-width="2.6"/><circle cx="12" cy="12" r="3.6" fill="'+col+'"/></svg></span>'
+  :s.open?'<span class="cs-m" data-tip-k="Open to you" data-tip="Your coherence has reached it."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="'+col+'" stroke-width="2.6"/></svg></span>'
+  :'<span class="cs-m" data-tip-k="Not open yet" data-tip="'+csNeeds(s)+'">'+csLockSvg('var(--tw-dim,#8A827A)')+'</span>';
  /* only the unfurled row carries its two tags: a button in a shut row would
     still be reached by the keyboard with nothing to see */
  var body=on?'<div class="cs-dv"></div>'+csTags(p):'';
  return '<div class="cs-r'+(on?' open':'')+'" data-cs="'+s.i+'" role="button" tabindex="0" aria-expanded="'+(on?'true':'false')+'"'
-  +' aria-label="Station '+(s.i+1)+', '+esc(s.nm)+(s.open?'':', opens at coherence '+s.at)+'"'
-  +' data-tip-k="'+esc(s.nm)+'" data-tip="Station '+(s.i+1)+', '+esc(s.seat)+'. '+(s.open?'Open.':'Opens at coherence '+s.at+'.')+'">'
-  +'<div class="cs-h"><span class="cs-n">'+(s.i+1)+'</span>'+csMarkOf(s,20)+'<span class="cs-nm">'+esc(s.nm)+'</span>'+mk+lk+'</div>'
+  +' aria-label="'+esc(s.nm)+', '+csStateWord(s)+'"'
+  +' data-tip-k="'+esc(s.nm)+'" data-tip="'+esc(csStopSay(s))+'">'
+  +'<div class="cs-h">'+csMarkOf(s,20)+'<span class="cs-nm">'+esc(s.nm)+'</span>'+mk+'</div>'
   +'<div class="cs-b"><div class="cs-bi">'+body+'</div></div></div>';}
 function csRailIn(){
  csWho();
@@ -155066,8 +155199,8 @@ function csRailIn(){
  var h='<div class="cs-hr first"></div>';
  BANDS.forEach(function(sn,q){
   var rows=T.filter(function(s){return s.seat===sn;}); if(!rows.length)return;
-  h+=(q?'<div class="cs-hr"></div>':'')+'<div class="cs-g" role="group" aria-label="'+esc(sn)+'">'+rows.map(function(s){return csRow(s,s.i===CONE.cs);}).join('')+'</div>';});
- return '<div class="cs" role="listbox" aria-label="The 21 stations">'+h+'</div>';}
+  h+=(q?'<div class="cs-hr"></div>':'')+'<div class="cs-g" role="group" aria-label="'+esc(sn)+'">'+rows.map(function(s){return csRow(s,s.i===CONE.cs&&CONE.swing==null);}).join('')+'</div>';});
+ return '<div class="cs" role="listbox" aria-label="The road">'+h+'</div>';}
 /* every row is one height and the rail fills its column to the foot, so the
    column has no gap at the bottom and the rows are even (the comp's ROWH) */
 function csFit(){
@@ -155084,7 +155217,7 @@ function csFit(){
  if(CONE.csShowRow)requestAnimationFrame(csShow);}
 function csSelect(i){
  if(i<0||i>=CL_ORDER.length)return;
- csAdvOff(); CONE.cs=i; CONE.csSide=0; CONE.circle=null; CONE.csShowRow=true; CONE.csPressed=true; if(typeof rvSoon==='function')rvSoon();
+ csAdvOff(); CONE.cs=i; CONE.csSide=0; CONE.circle=null; CONE.swing=null; CONE.csShowRow=true; CONE.csPressed=true; if(typeof rvSoon==='function')rvSoon();
  /* the tip the press left up is over the next row: a station chosen puts it away */
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  var st=csStations()[i], bd=document.getElementById('rdrill');
@@ -155101,7 +155234,7 @@ function csSelect(i){
 function csCircle(n){
  var bd=document.getElementById('rdrill'); if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
- csAdvOff(); CONE.circle=n; CONE.csPressed=true; clRender(); if(typeof rvSoon==='function')rvSoon();
+ csAdvOff(); CONE.circle=n; CONE.swing=null; CONE.csPressed=true; clRender(); if(typeof rvSoon==='function')rvSoon();
  if(typeof insRefresh==='function')insRefresh();}
 /* the plate: the Field's Insight plate with the station in it. One reading
    (story, mechanics, the challenge), the pager that turns the challenge's four
@@ -155124,14 +155257,14 @@ function csFirst(t,n){var a=csSentences(t),o=a[0];for(var i=1;i<a.length&&(o+a[i
 function csPages(s){
  var R=null; try{R=recipeOf(s.k);}catch(e){}
  var p=csPole(s), P=[];
- if(s.story)P.push(['The station',esc(s.story)]);
+ if(LAW_IDEA[s.nm])P.push(['The idea',esc(LAW_IDEA[s.nm])+'.']);
  if(s.mech)P.push(['What it is',esc(csFirst(s.mech,118))]);
  if(p&&R){
   var d=DESCENT.filter(function(x){return x.nm===p.dn;})[0];
   var m=(p.dnm&&p.dnm[0])?p.dnm[0][1]:(d?d.d:'');
   if(m){m=csFirst(m,80).replace(/\.$/,''); m=m.charAt(0).toLowerCase()+m.slice(1);}
   P.push(['Why this challenge','It answers <b>'+esc(p.dn)+'</b>'+(m?': '+esc(m):'')+'.']);}
- if(R&&R.line)P.push(['The challenge',esc(R.line)+'. Release one behaviour and take on another.']);
+ if(R&&R.line)P.push(['The challenge',esc(csAsk(s,R).replace(/\.$/,''))+'. Release one behaviour and take on another.']);
  return P;}
 function csChev(d){return '<span class="cp-ar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="'+(d<0?'M7.5 2.5L4 6l3.5 3.5':'M4.5 2.5L8 6l-3.5 3.5')+'"/></svg></span>';}
 function csLk(txt){return '<span class="cp-lk">'+csLockSvg('var(--tw-dim,#6F675F)')+(txt?'<span>'+txt+'</span>':'')+'</span>';}
@@ -155152,12 +155285,12 @@ function csLevels(s,R){
  var row=chalRows(CURP).filter(function(x){return x.id===id;})[0], days=row?row.did.length:0;
  var today=ritToday0(), did=!!(row&&row.did.indexOf(today)>=0);
  var at=chalAt(achRuleOf(CURP,id)), kept=Math.min(at.length,chalLevelKept(CURP,id)), cur=Math.min(kept,at.length-1);
- var own=ritOwn(), open=s.open, col=seatCol(s.seat), dis=open?'':' disabled';
+ var own=ritOwn(), open=s.open||s.on, col=seatCol(s.seat), dis=open?'':' disabled';
  var bt=function(act,lab,cls){return csBtn('data-clen="'+act+'"'+dis,lab,cls);};
  var acts='';
  if(own&&(open||st==='on'||st==='paused')){
-  if(st==='on')acts=csBtn('data-cldo="1" aria-pressed="'+(did?'true':'false')+'"'+dis,did?'Done today':'Mark today done',did?'done':'')+bt('pause','Pause','sec')+bt('complete','Complete','sec');
-  else if(st==='paused')acts=bt('resume','Resume')+bt('complete','Complete','sec');
+  if(st==='on')acts=csBtn('data-cldo="1" aria-pressed="'+(did?'true':'false')+'"'+dis,did?'Done today':'Mark today done',did?'done':'')+bt('pause','Pause','sec');
+  else if(st==='paused')acts=bt('resume','Resume');
   else acts=bt('enrol','Take it on');}
  var mt=achMaintenance(CURP,id);
  if(mt&&own){var f=recipeRitual(mt);
@@ -155169,13 +155302,13 @@ function csLevels(s,R){
   var done=i<kept, here=i===cur, lock=!done&&(!open||i>cur);
   var sub=here&&st==='paused'?'Paused, '+days+' done, '+n+' days'
    :here&&st==='on'&&!done?days+' done, '+n+' days'
-   :here&&st==='done'&&!done?'Completed, '+days+' done, '+n+' days'
+   :here&&st==='done'&&!done?(kept?'Completed, ':'Put down, ')+days+' done, '+n+' days'
    :done?'Kept, '+n+' days'
    :n+' days'+(here&&open&&own?', not started':'');
-  var why=!open&&!done?'Opens at CQ '+s.at:(i>cur?'After Level '+i:'');
+  var why=!open&&!done?csStateWord(s):(i>cur?'After Level '+i:'');
   var ring=csRing(i+1,here?days/n:0,done,col), lab='Level '+(i+1);
   if(here)full='<div class="cp-c cp-lv on'+(lock?' lock':'')+'"><div class="cp-r">'+ring+'<div class="cp-m"><div class="cp-t">'+lab+'</div><div class="cp-s">'+sub+'</div></div>'
-   +(why?csLk(why):'')+'</div>'+(R.line?'<div class="cp-line">'+esc(R.line)+'</div>':'')+(acts?'<div class="cp-acts">'+acts+'</div>':'')+'</div>';
+   +(why?csLk(why):'')+'</div>'+(R.line?'<div class="cp-line">'+esc(csAsk(s,R))+'</div>':'')+(acts?'<div class="cp-acts">'+acts+'</div>':'')+'</div>';
   else half+='<div class="cp-c cp-lv half'+(lock?' lock':'')+'" tabindex="0" data-tip-k="'+lab+'" data-tip="'+(done?'Kept, '+n+' days.':why+'.')+'"><div class="cp-r">'+ring
    +'<div class="cp-m"><div class="cp-t">'+lab+'</div><div class="cp-s">'+(done?'Kept':n+' days')+'</div></div>'+(lock?csLk(''):'')+'</div></div>';});
  return full+(half?'<div class="cp-hs">'+half+'</div>':'');}
@@ -155204,10 +155337,10 @@ function csRitualCards(s,R){
 function csCards(s){
  var R=null; try{R=recipeOf(s.k);}catch(e){}
  var h='', sd=csSides(s), rit=csRituals(s);
- if(!R)h+='<div class="cp-empty">No challenge is written for this station yet.</div>';
+ if(!R)h+='<div class="cp-empty">No challenge is written for this one yet.</div>';
  else {
   h+=csLevels(s,R);
-  if(sd)h+=csSideCard('Release','cp-red','cprel',sd.rel.length,!s.open)+csSideCard('Take on','cp-grn','cptk',sd.tk.length,!s.open);
+  if(sd)h+=csSideCard('Release','cp-red','cprel',sd.rel.length,!(s.open||s.on))+csSideCard('Take on','cp-grn','cptk',sd.tk.length,!(s.open||s.on));
   h+=csSealCard(s)+csRitualCards(s,R);}
  if(rit.length)h+='<div class="cp-c cp-prac"><div class="cp-t">The teacher\u2019s practices</div>'
   +rit.map(function(r){return '<div class="cp-it" role="button" tabindex="0" data-cpgo="1" data-tip-k="'+esc(r.nm)+'" data-tip="'+r.min+' minutes, '+esc(r.track)+'. Opens the Ritual page.">'
@@ -155228,14 +155361,13 @@ function csCircleHtml(n){
  var c=CIRCLES.filter(function(x){return x.c===n;})[0]; if(!c)return '';
  var tied=csStations().filter(function(s){var p=csPole(s); return p&&csTies(p.dn).indexOf(n)>=0;});
  var held=!!csHeld()[n], names=tied.map(function(s){return s.nm;});
- var P=[['The sentence',esc(c.see)]];
- if(tied.length)P.push(['What answers it',esc(names.join(', ').replace(/, ([^,]*)$/,' and $1'))+(tied.length>1?' carry':' carries')+' the challenge that answers this circle.']);
+ var P=[['The way down',esc(c.see)]];
+ if(tied.length)P.push(['Answered by',esc(names.join(', ').replace(/, ([^,]*)$/,' and $1'))+'.']);
  var body=tied.length?tied.map(function(s){var R=recipeOf(s.k);
-   return '<div class="cp-c'+(s.open?'':' lock')+'"><div class="cp-r"><div class="cp-m"><div class="cp-t">'+esc(s.nm)+'</div><div class="cp-s">Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+'</div></div>'
-    +csBtn('data-st="'+s.i+'" aria-label="Open '+esc(s.nm)+'"','Open','sec')+'</div>'+(R&&R.line?'<div class="cp-line">'+esc(R.line)+'</div>':'')+'</div>';}).join('')
-  :'<div class="cp-empty">No station is tied to this circle yet, so there is no challenge to show here.</div>';
- return csShell('Circle '+n+(held?' \u00b7 <span class="cp-held">still held</span>':''),c.sin||c.nm,P,
-  tied.length?tied.length+(tied.length>1?' stations':' station'):'',body+csDownHtml());}
+   return '<div class="cp-c'+(s.open?'':' lock')+'"><div class="cp-r"><div class="cp-m"><div class="cp-t">'+esc(s.nm)+'</div><div class="cp-s">'+esc(s.seat)+', '+csStateWord(s)+'</div></div>'
+    +csBtn('data-st="'+s.i+'" aria-label="Open '+esc(s.nm)+'"','Open','sec')+'</div>'+(R&&R.line?'<div class="cp-line">'+esc(csAsk(s,R))+'</div>':'')+'</div>';}).join('')
+  :'';
+ return csShell(held?'<span class="cp-held">Still held</span>':'Behind you',circleName(c),P,'',body+csDownHtml());}
 /* THE GOING DOWN WORDS, 26 December. The descent carried eight written
    templates that no surface drew, in research prose and clinical names. Each
    row now has four short lines of its own (say, engine/data/compass.js) and
@@ -155249,8 +155381,8 @@ function csDownHtml(){
     +[['Shows',d.say.shows],['Starts',d.say.starts],['Way back',d.say.back]].map(function(x){
      return '<div class="cp-s">'+x[0]+'</div><div class="cp-line">'+esc(x[1])+'</div>';}).join('')+'</details>';}).join('');}
 function csStationHtml(s){
- var ey='Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+(s.done?' \u00b7 completed':'');
- return csShell(ey,s.nm,csPages(s),s.open?'':'Locked',csCards(s));}
+ var ey=esc(s.seat)+(s.open&&!s.done&&!s.on?'':' \u00b7 '+csStateWord(s));
+ return csShell(ey,s.nm,csPages(s),'',csCards(s));}
 /* the four sides of the challenge: Release and Take on turn together */
 function csSide(j){
  var s=csStations()[CONE.cs], sd=s&&csSides(s); if(!sd)return;
@@ -155267,6 +155399,54 @@ function csPage(i){
  i=((i%n)+n)%n; CONE.csPg=i;
  [].forEach.call(pg,function(e,q){e.classList.toggle('on',q===i); if(q===i)e.removeAttribute('aria-hidden'); else e.setAttribute('aria-hidden','true');});
  [].forEach.call(document.querySelectorAll('#insight .cp-dot'),function(d,q){d.classList.toggle('on',q===i); d.setAttribute('aria-pressed',q===i?'true':'false');});}
+/* THE SWING'S CARD, 1 January, the Compass plan. The person's swing is the
+   first pair whose place they still hold, in table order: never the
+   strongest, no ranking is drawn */
+function csSwingOf(){
+ var h=csHeld(), i=0;
+ for(;i<SWINGS.length;i++)if(SWINGS[i].c.some(function(n){return h[n]!==undefined;}))return i;
+ return 0;}
+function csSwing(i){
+ var bd=document.getElementById('rdrill'); if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
+ if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
+ csAdvOff(); CONE.swing=i; CONE.circle=null; CONE.csPressed=true; clRender(); if(typeof rvSoon==='function')rvSoon();
+ if(typeof insRefresh==='function')insRefresh();}
+function csSwingLaw(x){var T=csStations(); return T.filter(function(s){return s.nm===x.law;})[0];}
+function csSwingHtml(i){
+ var x=SWINGS[i], s=csSwingLaw(x), p=csPole(s)||{}, h=csHeld(), col=seatCol(s.seat);
+ var lean=0; x.c.forEach(function(n){if(h[n]!==undefined)lean=Math.max(lean,h[n]);});
+ var id=swingDoor(x), e=ritOwn()?achEnrolOf(CURP,id):null, st=e?e.st:null;
+ var row=ritOwn()?chalRows(CURP).filter(function(r){return r.id===id;})[0]:null, days=row?row.did:[];
+ var did=days.indexOf(ritToday0())>=0, n=chalAt(achRuleOf(CURP,id))[0], nm=x.sin+' and '+x.law;
+ var b=function(act,lab,cls){return csBtn('data-sw="'+act+'"',lab,cls);};
+ var q='', acts='';
+ if(ritOwn()){
+  if(st==='on')acts=did?csBtn('data-sw="" disabled','Done for today','done'):b('did','I did it today');
+  else if(st==='paused')acts=b('resume','Resume');
+  else if(st==='done')acts='';
+  else if((CONE.notnow||{})[i])acts=b('ask','Take this challenge','sec');
+  else {q='<div class="cp-q">Take this challenge?</div>'; acts=b('yes','Yes')+b('no','Not now','sec');}}
+ var dots='';
+ if(st){for(var d=0;d<n;d++)dots+='<i'+(d<days.length?' class="f"':'')+'></i>';
+  dots='<div class="cp-days" role="img" tabindex="0" aria-label="Days done" data-tip-k="Level 1" data-tip="'+n+' days, not in a row. A missed day costs nothing.">'+dots+'</div>';}
+ return '<div class="cp cp-swing"><div class="cp-hd"><div class="cp-ey"><span>The swing</span></div><div class="cp-nm">'+esc(nm)+'</div></div>'
+  +'<div class="cp-lean" role="img" tabindex="0" aria-label="Where you lean" data-tip-k="Where you lean" data-tip="Read from what you still hold. It moves as you let go.">'
+  +'<span class="cp-end" style="color:var(--tw-bad,#A8413C)">'+(p.dic?csMark(p.dic,20):'')+'</span><span class="cp-tr"><i style="left:'+(50-lean*38).toFixed(1)+'%"></i></span>'
+  +'<span class="cp-end" style="color:'+col+'">'+csMarkOf(s,22)+'</span></div>'
+  +'<div class="cp-p">'+esc(x.say)+'</div>'
+  +'<div class="cp-c cp-ask"><div class="cp-line">'+esc(x.ask)+'</div>'+q+dots+(acts?'<div class="cp-acts">'+acts+'</div>':'')+'</div></div>';}
+function csSwingWire(host,i){
+ var x=SWINGS[i], id=swingDoor(x);
+ var redraw=function(){CONE.csKey=''; clRender(); csPaint();};
+ [].forEach.call(host.querySelectorAll('[data-sw]'),function(b){b.onclick=function(){
+  var a=b.getAttribute('data-sw'), nn=CONE.notnow||(CONE.notnow={});
+  if(a==='no'){nn[i]=1; redraw(); return;}
+  if(a==='ask'){delete nn[i]; redraw(); return;}
+  if(a==='did'){if(ritChalMark(id.slice(3))){status('Day kept.'); redraw();} return;}
+  /* the take is refused under the swing, by the engine's own one refusal */
+  if(a==='yes'&&chalMarkRefusal(CURP,id,{cq:clView().cq})==='locked'){
+   status('Not taken. It opens when your coherence reaches '+CQ_SWING_LO+'.','fail'); return;}
+  if(chalEnrolSave(id,a==='yes'?'enrol':a))redraw();};});}
 /* painted by railInsight (ui/insightui.js) on the Compass. False when the
    board has opened a station's card in the rail: that card is the reading then. */
 function csPaint(r){
@@ -155278,6 +155458,14 @@ function csPaint(r){
  var T=csStations(); if(!T.length)return false;
  if(CONE.cs>=T.length)CONE.cs=0;
  var s=T[CONE.cs];
+ if(CONE.swing!=null){
+  CONE.csKey='';
+  var fa=document.activeElement, sk=fa&&host.contains(fa)?fa.getAttribute('data-sw'):null;
+  host.innerHTML=csSwingHtml(CONE.swing);
+  if(typeof insFollow==='function')insFollow({kind:'seat',nm:csSwingLaw(SWINGS[CONE.swing]).seat},r||computeSeen());
+  csSwingWire(host,CONE.swing);
+  if(sk){var sf=host.querySelector('[data-sw]'); if(sf)sf.focus({preventScroll:true});}
+  return true;}
  /* the same selection repainted keeps its page, its side, its scroll and the focus */
  var key=(CONE.circle?'c'+CONE.circle:'s'+CONE.cs)+'|'+S.who+'|'+clId();
  var same=key===CONE.csKey&&!!host.querySelector('.cp'), sc=host.querySelector('.cp-sc'), top=same&&sc?sc.scrollTop:0;
@@ -155344,8 +155532,8 @@ function csWire(){
    if(d&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){e.preventDefault(); csPage(CONE.csPg+(e.key==='ArrowRight'?1:-1));
     var nd=document.querySelector('#cpdots .cp-dot.on'); if(nd)nd.focus();}});}}
 function clPress(k){
- /* limbo is circle 1 by name, so its label opens that circle; the pocket opens the quests */
- if(k==='limbo'){csCircle(1); return;}
+ /* the stretch from 40 to 60 opens the person's swing; the pocket opens the quests */
+ if(k==='limbo'){csSwing(csSwingOf()); return;}
  if(k==='side'){if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
  CONE.clSel=k; clRender();
  /* the rail lights the axis the station stands on, the real rail's own row */
@@ -155424,7 +155612,7 @@ function clCard(k,more){
  var H=function(ic,h,sub){return '<div class="cl-hd">'+(ic?'<span class="cl-hic"><svg viewBox="0 0 24 24"><path d="'+ic+'"/></svg></span>':'')
   +'<div><div class="sh-h plain">'+esc(h)+'</div>'+(sub?'<div class="cl-sub">'+sub+'</div>':'')+'</div></div>';};
  if(k==='descent'){
-  return '<div class="cl-card">'+H(CL_FIRE,'Decoherence','The descent, under coherence '+CQ_CLIMB_FLOOR+'. A mirror, not a level. This is where each behaviour ends up when nothing turns it round.')
+  return '<div class="cl-card">'+H(CL_FIRE,'Decoherence','The descent, under coherence '+CQ_SWING_LO+'. A mirror, not a level. This is where each behaviour ends up when nothing turns it round.')
    +DESCENT.map(function(d){return '<div class="cl-dsc"><b>'+esc(d.nm)+'</b><p>'+esc(d.d)+'</p></div>';}).join('')
    +'<p class="cl-ref">'+esc(DESCENT_REFER)+'</p></div>';}
  if(k==='src')return '<div class="cl-card">'+H(CL_CLOUD,'Coherence','100, the top of the climb. Where every road on this board ends.')+'</div>';
@@ -155459,7 +155647,7 @@ function clCard(k,more){
    THE STATION AS A CHALLENGE, 6 December (ca-13). A station's days are a
    challenge row like any other (ch:st:<key>, ca-02), so this section is the
    Ritual tile's rings and its one writer, ritChalMark, with the presses that
-   say a person chose it: take it on, pause, resume, complete. Nothing here
+   say a person chose it: take it on, pause, resume. A level closes itself when its days are done, so there is no press to close one. Nothing here
    enrols on its own; only these presses call achEnrol. The presses open
    with the station, the seal's own gate, and a worked example shows the
    rings and no press, the recipes' posture.
@@ -155485,8 +155673,8 @@ function clChalHtml(k,open){
  var acts='';
  if(typeof ritOwn==='function'&&ritOwn()){
   if(st==='on')acts='<button type="button" class="btn pri cl-mk" data-cldo="1" aria-pressed="'+(did?'true':'false')+'"'+dis+'>'+(did?'Done today':'Mark today done')+'</button>'
-   +bt('pause','Pause')+bt('complete','Complete');
-  else if(st==='paused')acts=bt('resume','Resume')+bt('complete','Complete');
+   +bt('pause','Pause');
+  else if(st==='paused')acts=bt('resume','Resume');
   else acts=bt('enrol','Take it on');}
  /* AFTER THE FIFTH LEVEL, ONE RECIPE TO KEEP IT (ca-16, achMaintenance).
     The same press as the recipe rows below, ritRecipeAdd through data-clrc,
@@ -155574,7 +155762,7 @@ try{window.__at&&window.__at('ui/cone.js');}catch(e){}
      the face is Source's own (SrcFace, ui/srcface.js), the app's one canvas,
        mounted here and handed back on leaving;
      a station is open as csStations says it is;
-     a circle is behind, current or ahead by circleAt on expression, the
+     a circle is behind, current or ahead by circleAt on coherence, the
        reading the descent's own list uses;
      a circle is held (red) only through computeSeen().inferno, which is the
        plan's own gate on that reading (sightR, ui/lock.js);
@@ -155593,7 +155781,7 @@ try{window.__at&&window.__at('ui/cone.js');}catch(e){}
    rm draw one still frame.
    ============================================================ */
 /* set while a page card draws the example board */
-var CB_YOU_PLAIN=false;
+var CB_YOU_PLAIN=true;
 var CBOARD=(function(){
  var SEATS=BANDS;
  var W=1100,H=944,M=115,CX=550,CY=459,FR=150,HR=168,G=82,TAU=Math.PI*2;
@@ -155708,15 +155896,18 @@ var CBOARD=(function(){
  var RAMP=[[9,[104,104,168]],[7,[110,126,190]],[5,[118,164,204]],[3,[160,206,212]],[1,[240,232,206]]];
  function ramp(c){for(var i=1;i<RAMP.length;i++){var a=RAMP[i-1],b=RAMP[i];if(c>=b[0])return mixc(a[1],b[1],(a[0]-c)/(a[0]-b[0]));}return RAMP[RAMP.length-1][1];}
  var EMBER=[240,98,92];
- /* the app's own band for a circle (circleAt, engine/data/compass.js): equal ninths under 41 */
- function band(c){return [41-c*41/9,41-(c-1)*41/9];}
+ /* the app's own band for a circle (circleAt, engine/data/compass.js): equal ninths under CQ_SWING_LO */
+ function band(c){return [CQ_SWING_LO-c*CQ_SWING_LO/9,CQ_SWING_LO-(c-1)*CQ_SWING_LO/9];}
  /* what ties a station to a circle: its red tag is a circle's governor word, or a descent row of that name carrying a layer */
  function person(){
-  var r=computeSeen(),unread=!!r.unread,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100),ex=unread?100:r.EX;
-  var here=unread?null:circleAt(ex),depth=here?here.c:null;
-  /* the best expression this record has shown, now or in a history row: an
+  var r=computeSeen(),unread=!!r.unread,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100);
+  /* THE PLACE IS READ OFF COHERENCE, 1 January. It was read off expression,
+     which is coherence with the shadow's pull taken off, so a person at 37
+     stood deeper than one at 20 */
+  var here=unread?null:circleAt(cq),depth=here?here.c:null;
+  /* the best coherence this record has shown, now or in a history row: an
      adventure found stays found when the reading drops */
-  var best=unread?NaN:((CURP&&CURP.history)||[]).reduce(function(m,h){return typeof h.ex==='number'&&h.ex>m?h.ex:m;},ex);
+  var best=unread?NaN:((CURP&&CURP.history)||[]).reduce(function(m,h){return typeof h.cq==='number'&&h.cq>m?h.cq:m;},cq);
   var held=csHeld(r);
   var walk=T0.slice().sort(function(a,b){return a.at-b.at||a.i-b.i;});
   var R=buildRoad();R.T=track(R.raw,R.raw.map(function(p){return [p[0],p[1]];}));var T=R.T,L0=R.loops[0],n0=(L0.s1-L0.s0)/9;
@@ -155739,18 +155930,18 @@ var CBOARD=(function(){
   var next=sts.filter(function(s){return !s.open;})[0]||null,nextC=null,you;
   if(depth!==null){
    /* inside the nine: how far through this circle's own band */
-   var cc=circles[9-depth],bd=band(depth),f=cl((ex-bd[0])/(bd[1]-bd[0]),0,1);
+   var cc=circles[9-depth],bd=band(depth),f=cl((cq-bd[0])/(bd[1]-bd[0]),0,1);
    you=f<.5?cc.s0+20+(f/.5)*(cc.m-52-cc.s0-20):cc.m+52+((f-.5)/.5)*(cc.s1-18-cc.m-52);
    nextC=depth>1?depth-1:0; /* 0 is the way out */
   }else if(unread)you=2;
   else if(!next)you=T.L;
   else{var open=sts.filter(function(s){return s.open;});
    var gate=gates.filter(function(g){return g.at===next.at&&!g.open;})[0],nS=gate?gate.s:next.s-34;
-   if(!open.length)you=L0.s1+(nS-66-L0.s1)*cl((cq-41)/(next.at-41),0,1);
+   if(!open.length)you=L0.s1+(nS-66-L0.s1)*cl((cq-CQ_SWING_LO)/(next.at-CQ_SWING_LO),0,1);
    else{var aL=Math.max.apply(null,open.map(function(s){return s.at;})),sL=Math.max.apply(null,open.map(function(s){return s.s;}));
     var fr=cl((cq-aL)/(next.at-aL),0,1),a2=sL+46,b2=nS-24;if(b2<a2)a2=b2=(sL+nS)/2;you=a2+(b2-a2)*fr;}}
   var su=cqSuff(r);
-  return {key:S.who+'|'+clId(),cq:cq,ex:ex,unread:unread,depth:depth,dq:unread?0:r.DQ,rad:r.radiance,hue:auraHue(r),dark:r.darkB,benign:r.benign,r:r,R:R,sts:sts,gates:gates,courts:courts,circles:circles,next:next,you:you,
+  return {key:S.who+'|'+clId(),cq:cq,unread:unread,depth:depth,dq:unread?0:r.DQ,rad:r.radiance,hue:auraHue(r),dark:r.darkB,benign:r.benign,r:r,R:R,sts:sts,gates:gates,courts:courts,circles:circles,next:next,you:you,
     /* the figure as the page says it everywhere: the dash while nothing is read, the word while laws are open, else the percent */
     cqt:unread?'\u2013':(su.show?fmtPct('cq',r.CQ):su.word),
     courtAt:function(s){if(s<R.loops[0].s1+1){var i=cl(Math.floor((s-L0.s0)/n0),0,8);return {k:-1,col:circles[i].col,mid:circles[i].col};}
@@ -156057,11 +156248,12 @@ var CBOARD=(function(){
   if(LB&&LB.side)USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
   var you=CB_YOU_PLAIN?'You':'You, CQ '+P.cqt,yp=place(q.x,q.y,you,pref);pill(yp.x,yp.y,you,'you',a);
   if(P.next&&a>0&&P.depth===null){var gt=P.gates.filter(function(z){return z.at===P.next.at&&!z.open;})[0],at=gt?P.R.T.at(gt.s):P.sts.filter(function(s){return s.i===P.next.i;})[0];
-   var p=place(at.x,at.y,String(P.next.at),at.y>H-M-70?[[52,0]]:null);pill(p.x,p.y,String(P.next.at),'gate',a);}
+   /* the name of the next stop, never its number */
+   var p=place(at.x,at.y,P.next.nm,at.y>H-M-70?[[52,0]]:null);pill(p.x,p.y,P.next.nm,'gate',a);}
   var id=hoverI>=0?hoverI:selI;var s=P.sts.filter(function(z){return z.i===id;})[0];
   /* limbo and its pocket are named for somebody standing there, or on a hover; the rest of the time they are a drawing */
   if(LB){if(!LB.side)USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
-   if(LB.lit||hoverL==='limbo'){var pl=place(LB.at[0],LB.at[1],'Limbo',[[-6,-18],[0,30]]);LB.lab=[pl.x,pl.y];pill(pl.x,pl.y,'Limbo','word',a);}else LB.lab=[LB.at[0],LB.at[1]];
+   if(LB.lit||hoverL==='limbo'){var pl=place(LB.at[0],LB.at[1],'The swing',[[-6,-18],[0,30]]);LB.lab=[pl.x,pl.y];pill(pl.x,pl.y,'The swing','word',a);}else LB.lab=[LB.at[0],LB.at[1]];
    if(LB.side&&(LB.lit&&!STK||LB.mine||hoverL==='side')){var pe=place(LB.E[0],LB.E[1],'Side quest',[[2,-34]]);pill(pe.x,pe.y,'Side quest','side',a);}}
   if(s){var u=hoverI>=0?1:EOUT((t-selT-.1)/.28);if(u>0){var p2=place(s.x,s.y,s.nm);pill(p2.x,p2.y+(1-u)*5,s.nm,'word',u);}}}
 
@@ -156073,8 +156265,7 @@ var CBOARD=(function(){
   g.save();g.setLineDash([2,9]);g.lineDashOffset=still?0:-dir*(t*14);path(function(){T.sub(g,a,b);},3,'rgba(246,242,234,.85)');g.restore();
   if(u<1){var q=T.at(head);g.save();g.globalCompositeOperation='lighter';glow(q.x,q.y,30,ACC,.75);disc(q.x,q.y,4,'#fff');g.restore();}
   /* each gate the light passes answers with its own number */
-  if(dir>0)P.gates.forEach(function(gt){if(gt.open||gt.s<=youS||gt.s>s.s+1||head<gt.s)return;var q=T.at(gt.s);ring(q.x,q.y,21,1.4,A(ACC,.75));
-   if(!(P.next&&gt.at===P.next.at)){var p=place(q.x,q.y,String(gt.at));pill(p.x,p.y,String(gt.at),'word',.95);}});}
+  if(dir>0)P.gates.forEach(function(gt){if(gt.open||gt.s<=youS||gt.s>s.s+1||head<gt.s)return;var q=T.at(gt.s);ring(q.x,q.y,21,1.4,A(ACC,.75));});}
 
  /* ---------- limbo, and the pocket beside it ----------
     The owner, 26 December: "Limbo's expression, keep it." From 40 to 60 a person climbs, slips back and climbs
@@ -156085,15 +156276,15 @@ var CBOARD=(function(){
  var LB=null;
  /* where a coherence sits on the road: along circle 1's stretch, over the crossing, then between two stations by their own numbers */
  function sOf(q){var L=P.sts,l0=P.R.loops[0],c=P.circles[8],bd=band(1);
-  if(q<=41)return c.s0+cl((q-bd[0])/(bd[1]-bd[0]),0,1)*(c.s1-c.s0);
+  if(q<=CQ_SWING_LO)return c.s0+cl((q-bd[0])/(bd[1]-bd[0]),0,1)*(c.s1-c.s0);
   var i=-1;L.forEach(function(z,k){if(z.at<=q)i=k;});
-  if(i<0)return l0.s1+(L[0].s-34-l0.s1)*(q-41)/(L[0].at-41);
+  if(i<0)return l0.s1+(L[0].s-34-l0.s1)*(q-CQ_SWING_LO)/(L[0].at-CQ_SWING_LO);
   var n=L[i+1];return n?L[i].s+(n.s-L[i].s)*cl((q-L[i].at)/(n.at-L[i].at),0,1):L[i].s;}
  function sideOn(){try{return typeof questCalm==='function'&&questCalm();}catch(e){return false;}}
  /* a quest of the person's own, waiting for an answer or under way */
  function sideMine(){try{var w=questWaiting(); return !!(avOwn()&&((w&&(!w.def||w.def.kind==='side'))||questSideMine(CURP)));}catch(e){return false;}}
  function limbo(t,al){
-  var T=P.R.T,a=sOf(41.5),b=sOf(60),L=b-a,N=90,dn=[],j,k,v,q,f,lit=!P.unread&&P.cq>=40&&P.cq<=60;
+  var T=P.R.T,a=sOf(CQ_SWING_LO+.5),b=sOf(CQ_SWING_HI),L=b-a,N=90,dn=[],j,k,v,q,f,lit=!P.unread&&P.cq>=CQ_SWING_LO&&P.cq<CQ_SWING_HI;
   for(j=0;j<=N;j++){v=j/N;q=T.at(a+L*v);f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;dn.push([q.x-q.uy*f,q.y+q.ux*f]);}
   for(k=0;k<4;k++)dn=dn.map(function(z,m){return m&&m<N?[(dn[m-1][0]+2*z[0]+dn[m+1][0])/4,(dn[m-1][1]+2*z[1]+dn[m+1][1])/4]:z;});
   var len=[0];for(j=1;j<=N;j++)len.push(len[j-1]+Math.hypot(dn[j][0]-dn[j-1][0],dn[j][1]-dn[j-1][1]));
@@ -156102,9 +156293,14 @@ var CBOARD=(function(){
   g.save();g.setLineDash([5,8]);g.lineDashOffset=still||!lit?0:t*9;path(function(){dn.forEach(function(z,m){m?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);});},1.8,'rgba(214,228,240,.55)');g.restore();
   if(lit)for(k=0;k<3;k++){v=((still?.2:t*.075)+k/3)%1;q=at(len[N]*(1-v));g.save();g.globalAlpha=al*Math.min(1,v/.12,(1-v)/.12);glow(q[0],q[1],13,[224,236,250],.5);disc(q[0],q[1],3.2,'rgba(236,244,250,.95)');g.restore();}
   /* the pocket: between the corner of the climb and the corner of the road outside it, wherever the wells have bent them */
-  var side=sideOn(),IN=T.at(b),OUT=T.at(P.circles[3].s0),E=[IN.x+(OUT.x-IN.x)*.56,IN.y+(OUT.y-IN.y)*.56+8];
+  /* the pocket keeps the place he approved on 26 December, a third of the way
+     from Detachment to Courage. It was read off sOf(60), which is now the
+     first stop itself, and the pocket landed on the road */
+  var dt=P.sts.filter(function(z){return z.nm==='Detachment';})[0], cg=P.sts.filter(function(z){return z.nm==='Courage';})[0];
+  var pb=dt&&cg?dt.s+(cg.s-dt.s)/3:b;
+  var side=sideOn(),IN=T.at(pb),OUT=T.at(P.circles[3].s0),E=[IN.x+(OUT.x-IN.x)*.56,IN.y+(OUT.y-IN.y)*.56+8];
   if(side){
-   var mine=sideMine(),A0=T.at(a+L*.885),C=[A0.x-30,A0.y-2],G=[82,215,164],bz=function(u){var w=1-u;return [w*w*A0.x+2*w*u*C[0]+u*u*E[0],w*w*A0.y+2*w*u*C[1]+u*u*E[1]];};
+   var mine=sideMine(),A0=T.at(a+(pb-a)*.885),C=[A0.x-30,A0.y-2],G=[82,215,164],bz=function(u){var w=1-u;return [w*w*A0.x+2*w*u*C[0]+u*u*E[0],w*w*A0.y+2*w*u*C[1]+u*u*E[1]];};
    var br=function(){for(var m=0;m<=20;m++){var z=bz(m/20);m?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);}};
    path(br,15,A(G,.13));path(br,2.4,A(G,.8));
    if(lit||mine)glow(E[0],E[1],38,G,mine?.45:.28);
@@ -156187,17 +156383,18 @@ var CBOARD=(function(){
   mkBtn('src','data-cl','src');}
  function setA(b,k,v){if(b.getAttribute(k)!==v)b.setAttribute(k,v);}
  function labelHits(){
-  P.sts.forEach(function(s){var b=btns['s'+s.i],n=s.i+1;
-   setA(b,'aria-label','Station '+n+', '+s.nm+(s.open?'':', opens at coherence '+s.at));
-   setA(b,'data-tip-k',s.nm);setA(b,'data-tip','Station '+n+', '+s.seat+'. '+(s.open?'Open.':'Opens at coherence '+s.at+'.'));
+  var T=csStations();
+  P.sts.forEach(function(s){var b=btns['s'+s.i],z=T[s.i];
+   setA(b,'aria-label',s.nm+', '+csStateWord(z));
+   setA(b,'data-tip-k',s.nm);setA(b,'data-tip',csStopSay(z));
    setA(b,'aria-pressed',s.i===selI&&!selC?'true':'false');});
   P.circles.forEach(function(c){var b=btns['c'+c.c];
-   var st=(c.behind?'Behind you.':c.here?'You are in this one.':'Ahead.')+(c.held?' Still held.':'');
-   setA(b,'aria-label','Circle '+c.c+'. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
+   var nm=circleName(CIRCLES[c.c-1]), st=c.held?'Still held':c.here?'You are here':c.behind?'Behind you':'Below you';
+   setA(b,'aria-label',nm+', '+st);setA(b,'data-tip-k',nm);setA(b,'data-tip',st+'.');
    setA(b,'aria-pressed',selC===c.c?'true':'false');});
   P.circles.forEach(function(c){var b=btns['a'+c.c]; if(!b)return; var nm=MED_ADV[c.c].nm;
    b.hidden=!c.found;setA(b,'data-conf',c.conf);setA(b,'aria-label',nm);setA(b,'data-tip-k',nm);setA(b,'data-tip',unpackOf('med '+nm.toLowerCase()));});
-  setA(btns.limbo,'aria-label','Limbo, 40 to 60');setA(btns.limbo,'data-tip-k','Limbo');
+  setA(btns.limbo,'aria-label','The swing');setA(btns.limbo,'data-tip-k','The swing');
   setA(btns.limbo,'data-tip','From 40 to 60. You climb, slip back and climb again.');
   setA(btns.side,'aria-label',sideMine()?'Side quest. One is yours now.':'Side quest');setA(btns.side,'data-tip-k','Side quest');
   setA(btns.side,'data-tip',sideMine()?'One is yours now. Press to open it.':'A short branch off the road. You come back where you left it.');
@@ -156247,10 +156444,10 @@ var CBOARD=(function(){
   if(fresh){
    unmount();host=h;h.innerHTML='';
    cv=document.createElement('canvas');cv.className='cb-cv';cv.setAttribute('role','img');
-   cv.setAttribute('aria-label','The compass: one road round your own face, the nine circles first and then the 21 stations.');
+   cv.setAttribute('aria-label','The compass: one road round your own face, the nine places on the way down first and then the stops on the way up.');
    g=cv.getContext('2d');
    face=document.createElement('div');face.className='cb-face';
-   hits=document.createElement('div');hits.className='cb-hits';hits.setAttribute('role','group');hits.setAttribute('aria-label','Circles and stations');
+   hits=document.createElement('div');hits.className='cb-hits';hits.setAttribute('role','group');hits.setAttribute('aria-label','Places and stops');
    h.appendChild(cv);h.appendChild(face);h.appendChild(hits);
    loadMarks().then(poke);
    if(document.fonts&&document.fonts.load)document.fonts.load('600 15px Onest').then(poke,function(){});}
@@ -156269,11 +156466,12 @@ var CBOARD=(function(){
   csWho();
   var old=P,p=person(),newWho=fresh||!old||old.key!==p.key;
   P=p;
-  if(newWho){t0=performance.now();arriving=fresh||!old||old.key!==p.key;wakeT={};cwake={};releaseAt={};BEND.ease={};youAnim=null;ans=null;deliverAt=-1e9;hoverI=-1;hoverC=0;selI=CONE.cs;selT=-9;selC=CONE.circle||0;sounded=false;}
+  if(newWho){t0=performance.now();arriving=fresh||!old||old.key!==p.key;wakeT={};cwake={};releaseAt={};BEND.ease={};youAnim=null;ans=null;deliverAt=-1e9;hoverI=-1;hoverC=0;selI=CONE.swing==null?CONE.cs:-1;selT=-9;selC=CONE.circle||0;sounded=false;}
   var t=now();
   changes(t);
   var sc=CONE.circle||0;
-  if(!newWho&&(selI!==CONE.cs||selC!==sc)){selI=CONE.cs;selC=sc;selT=t;ans=null;sounded=true;}
+  var si=CONE.swing==null?CONE.cs:-1;
+  if(!newWho&&(selI!==si||selC!==sc)){selI=si;selC=sc;selT=t;ans=null;sounded=true;}
   if(newWho||!hits.firstChild)buildHits();
   labelHits();
   if(!still)bendStep(t);
@@ -156310,14 +156508,14 @@ var CBOARD=(function(){
   if(!P||!cv)return null; var r=cv.getBoundingClientRect();
   /* the fourth is the stretch from 40 to 60, limbo, asked of the road itself
      because the drawn lane is not there until the arrival has played */
-  return P.R.loops.concat([{s0:sOf(41.5),s1:sOf(60)}]).map(function(l){
+  return P.R.loops.concat([{s0:sOf(CQ_SWING_LO+.5),s1:sOf(CQ_SWING_HI)}]).map(function(l){
    function px(s){var a=P.R.T.at(s);return [r.left+OX+a.x*S1,r.top+OY+a.y*S1];}
    var o=[];for(var s=l.s0;s<=l.s1;s+=10){var a=px(s);o.push(a[0].toFixed(1)+' '+a[1].toFixed(1));}
    return {d:'M'+o.join('L'),w:30*S1};});}
  /* limbo's way back, the dashed line beside the road from 40 to 60, as
     limbo() lays it: 31 to the side, drawn in to nothing at both ends */
  function back(){
-  if(!P||!cv)return null; var r=cv.getBoundingClientRect(),a=sOf(41.5),b=sOf(60),o=[],mid=null,N=45;
+  if(!P||!cv)return null; var r=cv.getBoundingClientRect(),a=sOf(CQ_SWING_LO+.5),b=sOf(CQ_SWING_HI),o=[],mid=null,N=45;
   for(var j=0;j<=N;j++){var v=j/N,q=P.R.T.at(a+(b-a)*v),f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;
    var x=r.left+OX+(q.x-q.uy*f)*S1,y=r.top+OY+(q.y+q.ux*f)*S1;o.push(x.toFixed(1)+' '+y.toFixed(1));/* up the straight, not half way: half way is the corner where Non-Harm's
       name stands, and the page card's B ring lay across it */
@@ -160562,12 +160760,8 @@ function achRows(){
 function achOne(id){return achRows().filter(function(t){return t.id===id;})[0]||null;}
 
 /* the band a row is drawn in, or null for a saboteur */
-function achBandAt(q){
- for(var i=0;i<BANDS.length;i++){var bd=compassBandOf(BANDS[i]);
-  if(q>=bd.lo&&(q<bd.hi||i===BANDS.length-1))return BANDS[i];}
- return BANDS[0];}
 function achBandOf(t){
- if(t.kind==='station'){var k=t.id.slice(6); return achBandAt(POLE_UNLOCK[k]);}
+ if(t.kind==='station')return compassTurnOf(t.id.slice(6));
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.seat:null;}
  if(t.label==='stack')return t.seat;
  /* the seven together has no seat of its own: it stands at the top */
@@ -162848,7 +163042,7 @@ function runPoleDrill(end){
      lit from a rung the plan hides would show the rung through the side
      door. sightR empties the hidden rungs and the step falls back to depth. */
   var dk=darkRead(r.malig===null?null:r.malig/100,r.EX,typeof sightR==='function'?sightR(r):r),
-   circ=r.complete?circleAt(r.EX):null;
+   circ=r.complete?circleAt(r.CQ):null;
   h+='<div class="pm-eye">The four modes at the floor</div><div class="ad-rows">';
   BLUEPRINT.forEach(function(x){
    h+='<div class="ad-r static" title="'+esc(x.d)+'"><span class="ad-k">'
@@ -166386,6 +166580,13 @@ function lightRead(){
 function lightKeep(k){
  try{ if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false; STORE.set(LIGHT_KEY,k); return STORE.get(LIGHT_KEY)===k; }
  catch(e){ return false; }}
+/* THE MOON ON THE BAR, 1 January 2027. Pressed is dark, and it is drawn and
+   named off the same row of the table Display reads. */
+function lightBtn(){
+ var b=$('moonbtn'), d=LIGHTINGS[1], on=S.theme===d[0]; if(!b)return;
+ b.title=d[1]; b.setAttribute('aria-pressed',on?'true':'false');
+ b.querySelector('path').setAttribute('d',d[3]);
+ b.onclick=function(){setLighting(on?LIGHT_HOME:d[0]); if(S.tab===TAB.SETTINGS&&typeof renderAccount==='function')renderAccount();};}
 /* ANY NAME THAT IS NOT ONE OF THE TWO IS SNOW, silently. */
 function setLighting(k,boot){
  k=lightKnown(k)?k:LIGHT_HOME;
@@ -166393,7 +166594,7 @@ function setLighting(k,boot){
  S.theme=k;
  document.body.classList.add('snow');
  document.body.classList.toggle('snowdark',k==='snowdark');
- twinPaint();
+ twinPaint(); lightBtn();
  /* the CQ ring's rim stands on the page, so its ink is the page's */
  if(window.SrcFace&&SrcFace.inkRead)SrcFace.inkRead();
  rebuildSwatches(); render();
@@ -177902,7 +178103,7 @@ var GD_RAIL=[
  {q:'#insharm', ic:'harm', nm:'Harmonic',
   say:'The hum of your field, off when you arrive. Press it on for the whole field, then pick something to hear only that.'},
  {q:'#sumhello', ic:'ai', nm:'Talk to SeaQ',
-  say:'Opens SeaQ on Discover, where you speak and she answers.'}];
+  say:'Talk with SeaQ right here. Speak or type.'}];
 /* the left column's fold, the Field's own row, on every page that has one */
 var GD_LEFT={q:'#lopen', ic:'fold', nm:'Left column', say:'Opens the left column.'};
 var GUIDE={
@@ -185072,7 +185273,9 @@ function ftDoorDue(){
 function ftDoorOpen(pressed){
  if(!ftDoorDue())return false;
  HUB.armed=null; HUB.set=null;
- if(ftvCant()){ftOpen('signal'); return 'Here is your first secret.';}
+ /* a press on another page opens the card there: the button never turns the
+    page, 1 January. Asked aloud or typed, SeaQ walks it on the Story page */
+ if(ftvCant()||pressed&&S.tab!==TABREAL(TAB.STORY)){ftOpen('signal'); return 'Here is your first secret.';}
  if(S.tab!==TABREAL(TAB.STORY)){if(typeof STV!=='undefined'&&STV)STV.dash=false; setTab(TAB.STORY);}
  else if(typeof STV!=='undefined'&&STV&&STV.dash){STV.dash=false; render();}
  ftvStart('signal');
@@ -186871,6 +187074,10 @@ document.addEventListener('click',function(e){
 
 function railInsight(r){
  var host=document.getElementById('insight'); if(!host)return;
+ /* the panel is the Mission on the Compass and Insight everywhere else */
+ var hd=document.querySelector('.lsec[data-sec=you] .lsec-hd>span'), tn=hd&&hd.lastChild,
+  ttl=typeof TAB!=='undefined'&&S.tab===TAB.COMPASS?'Mission':'Insight';
+ if(tn&&tn.nodeType===3&&tn.nodeValue!==ttl)tn.nodeValue=ttl;
  /* Revoke the old voice session before the rail paints a new selection. */
  if(typeof fieldSayHold==='function')fieldSayHold();
  /* the talk ring's words follow the page it is on (ui/stksay.js) */
@@ -186903,6 +187110,10 @@ function railInsight(r){
     ui/meditation.js): names and marks, never a reading beside them */
  if(typeof TAB!=='undefined'&&S.tab===TAB.JOURNEY&&typeof medInsight==='function'){
   INS_OUT=null; INS_KEY=''; medInsight(host); if(slot)slot.innerHTML=''; return;}
+ /* ON THE SUMMARY A PRESSED BAR IS THE PANEL, and it is never blank on
+    arrival (sumInsight, ui/sumstack.js) */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.SUMMARY&&typeof sumInsight==='function'&&sumInsight(host)){
+  INS_OUT=null; INS_KEY=''; if(slot)slot.innerHTML=''; return;}
  r=r||computeSeen();
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing
@@ -187519,9 +187730,10 @@ function questRingSpeak(said,ask){
 function questRingPress(){
  var x=questRingDue(); if(!x||QRING.told===questRingKey(x))return false;
  QRING.told=questRingKey(x); fieldSayHelloPaint(); questRingPaint();
- /* with no voice the quest page asks. avSub alone turned that page over out of
-    sight when the press was made anywhere but the Avatar */
- if(srcVoiceWhyNot()){setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); render(); return true;}
+ /* with no voice the line is read and answered by typing, on the page they are
+    on (ui/seaqhere.js). It used to turn to the quest page */
+ if(S.tab!==TABREAL(TAB.STORY))seaqHereOpen();
+ else if(srcVoiceWhyNot()){setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); render(); return true;}
  stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='quest|'+x.def.id; fieldSayBind(null); STK_SAY.quest=x.def.id;
  questRingSpeak('You have a new quest. '+x.def.title+'. '+(x.pick?questSabLine(x.pick):x.def.intention),x.pick?QRING_SIDE:true);
  return true;}
@@ -187630,10 +187842,16 @@ var THRM_T=0;
 function thrMarkSoon(){clearTimeout(THRM_T); THRM_T=setTimeout(function(){thrMarkPaint(); questRingPaint();},0);}
 function thrMarkOpen(){
  var row=thrMarkRow(); if(!row)return false;
- setTab(TAB.STORY); if(typeof stHello==='function')stHello();
+ /* OFF THE STORY PAGE IT OPENS WHERE THEY ARE, 1 January: this press was the
+    CQ button that "takes me to the story page" */
+ var here=S.tab!==TABREAL(TAB.STORY);
+ if(here){stkSayIdle(); stkSayJournalOff(); seaqHereOpen('thread');}
+ else if(typeof stHello==='function')stHello();
  memPin(row.id,row.p);
  srcThrTold(thrOffered(CURP.id,Date.now(),true,srcThrOff()));
- hubSay(hubThrPickup({row:row}).say);
+ var line=hubThrPickup({row:row}).say;
+ if(here)seaqHereSaid(line);
+ hubSay(line);
  thrMarkPaint();
  return true;}
 if(typeof document!=='undefined'){
@@ -189346,6 +189564,10 @@ function stkSayJournalOff(){
    list of one and runs exactly as it did. */
 function stkSaySpeak(line,listen,ctx,force){
  var lines=[].concat(line), seq=++STK_SAY.seq;
+ if(STK_SAY.mode==='field'){
+  seaqHereSaid(lines,force,ctx);
+  /* no voice here: it is read, and the talk stays pointed for what is typed */
+  if(srcVoiceWhyNot()){ STK_SAY.phase='idle'; STK_SAY.playing=false; stkSayPaint(); return; }}
  STK_SAY.phase='speak'; STK_SAY.line=lines.join(' '); STK_SAY.live=''; STK_SAY.playing=false;
  /* THE SELECTION HARMONIC FADES UNDER SPEECH, 4 December, slice D of the
     owner's brief (R25): this is the one door every line this button says goes
@@ -189502,9 +189724,12 @@ function fieldSayGraph(r){
 function fieldSayScopeMatches(scope,tab,profile,key,show){
  return !!scope&&scope.tab===tab&&scope.profile===profile&&scope.key===key
   &&(scope.key===''||show===false);}
+/* EVERY COPY OF THE BUTTON TALKS WHERE IT IS, 1 January. This named two of
+   them, so the Ritual page's (.r9-seaq) fell through to the Story page. */
 function fieldSayIsRailButton(b){
- if(b&&b.classList&&b.classList.contains('kbx-seaq'))return true;
- return !!b&&b.id==='sumhello'&&typeof TAB!=='undefined'&&S.tab!==TAB.STORY;}
+ if(!b||!b.classList)return false;
+ if(b.classList.contains('kbx-seaq'))return true;
+ return (b.id==='sumhello'||b.classList.contains('sum-hello'))&&typeof TAB!=='undefined'&&S.tab!==TAB.STORY;}
 function fieldSayCurrent(){
  if(STK_SAY.mode!=='field')return true;
  if(STK_SAY.quest)return STK_SAY.quest==='said'||typeof questWaiting==='function'&&(questWaiting()||{def:{}}).def.id===STK_SAY.quest;
@@ -189657,8 +189882,8 @@ function fieldSayPress(){
    status(FSAY_BUSY_SAY); return; }
   stkSayIdle(); status('Stopped.'); return; }
  if(stSafe()){
-  var w0=srcVoiceWhyNot(); if(w0){ status(w0,'fail'); return; }
-  stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
+  var w0=srcVoiceWhyNot(); if(w0)status(w0,'fail');
+  seaqHereOpen(); stkSayNote('safe'); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
   stkSaySpeak(srcSayNow(),false); return; }
  /* THE CQ MARK ON A WORKED EXAMPLE OPENS THE CQ QUESTIONS, 22 December, the
     owner: "Check to see if CQ works on the Insight panel. So far it doesn't.
@@ -189679,17 +189904,17 @@ function fieldSayPress(){
  if(S.tab===TAB.KNOW&&typeof KBX!=='undefined'){ kbTalkSayPress(); return; }
  var r=fieldSayRead(), ab=r?fieldSayAbout(r):null;
  if(!ab){
-  var w1=srcVoiceWhyNot(); if(w1){ status(w1,'fail'); return; }
-  stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
+  var w1=srcVoiceWhyNot(); if(w1)status(w1,'fail');
+  seaqHereOpen(); stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null);
   stkSaySpeak(r?FSAY_NONE:FSAY_EMPTY,false); return; }
  if(typeof srcModelProbe==='function')try{Promise.resolve(srcModelProbe()).catch(function(){});}catch(e){}
- if(typeof authVoice!=='function'){ status('SeaQ cannot speak in this build.','fail'); return; }
- var why=srcVoiceWhyNot();
- if(why){ status(why,'fail'); return; }
+ /* a page with no voice still gets the words and the line to type in */
+ var why=typeof authVoice!=='function'?'SeaQ cannot speak in this build.':srcVoiceWhyNot();
  /* said before the selection is drawn, not after: insDoor and insRefresh
     redraw the panel, which took the status line from 94 to 106 ms in
     tests/talkheard.js, and the press is exactly the moment nothing may wait */
- status(FSAY_WAIT_SAY);
+ status(why||FSAY_WAIT_SAY,why?'fail':undefined);
+ seaqHereOpen();
  if(!ab.on){ insDoor(ab.sel.kind,ab.sel.nm,ab.sel.i); insTake(); insRefresh(); }
  stkSayNote('field');
  stkSayJournalOff();
@@ -189700,7 +189925,9 @@ function fieldSayPress(){
    back, and one fixed line for everything else, which says what it can do
    rather than inventing an answer */
 function fieldSayHeard(text){
+ if(SQH.on&&SQH.mode==='thread'){ seaqHereStory(text); return; }
  if(!fieldSayCurrent()){ stkSayIdle(); return; }
+ seaqHereAdd('me',text);
  if(stSafe()){ fieldSayBind(null); stkSaySpeak(srcSayNow(),false); return; }
  /* their words here are read by the same check the journal's are */
  if(srcSafe(text)){ fieldSayBind(null); stkSaySpeak(CRISIS_SAY.entryNow,false,null,true); return; }
@@ -189962,7 +190189,7 @@ function kbTalkNotes(facts){
 function kbTalkSpeak(said){
  var ok=function(x){return srcLineOk(x,{kind:'reading'});};
  var out=fieldSayChunks(said.split(/(?<=[.!?])\s+/).filter(ok).join(' '));
- stkSaySpeak(out.concat({toString:function(){return stkSayCanHear()?fieldAskReady()?FSAY_ASK:'Say opposite, practice or stop.':'';}}),true);
+ stkSaySpeak(out.concat({toString:function(){return stkSayCanHear()?fieldAskReady()?FSAY_ASK:KBX.sel==='cq'?'Say again or stop.':'Say opposite, practice or stop.':'';}}),true);
  fieldTurn('me',said);}
 function kbTalkSay(){var p=kbTalkParts(); kbTalkSpeak(p.nm+'. '+p.say);}
 function kbTalkTold(text){
@@ -189971,7 +190198,8 @@ function kbTalkTold(text){
  if(p.co&&/\b(?:practice|practise|do|use|try|how)\b/.test(t)&&!/\bdo you mean\b/.test(t)){kbTalkSpeak('Its practice. '+p.co); return;}
  kbTalkSay();}
 function kbTalkSayPress(){
- var why=srcVoiceWhyNot(); if(why){ status(why,'fail'); return; }
+ var why=srcVoiceWhyNot(); if(why)status(why,'fail');
+ seaqHereOpen();
  if(typeof srcModelProbe==='function')try{Promise.resolve(srcModelProbe()).catch(function(){});}catch(e){}
  stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='law|'+KBX.sel; fieldSayBind(null); STK_SAY.law=KBX.sel;
  STK_SAY.turns=[]; STK_SAY.asked=false; STK_SAY.retry=''; kbTalkSay();}
@@ -190006,8 +190234,8 @@ function fieldAsk(text,r){
   if(!v){ if(STK_SAY.law)kbTalkTold(text); else fieldSayTold(text,fieldSayRead()||r); return; }
   fieldTurn('me',v.line); STK_SAY.turns[STK_SAY.turns.length-1].ai=true; stkSaySpeak(fieldSayChunks(v.line),true,v.ctx);});
  return true;}
-/* the ring says what it does where it is: here it talks and stops, on every
-   other page it takes the person to the Journal. Pressed only while the voice
+/* the ring says what it does where it is: it talks and stops, on every page
+   but the Story, which is the talk itself. Pressed only while the voice
    is really playing or the microphone really open. */
 function fieldSayHelloPaint(){
  var live=STK_SAY.mode==='field'&&((STK_SAY.phase==='speak'&&STK_SAY.playing)||STK_SAY.phase==='listen');
@@ -190022,7 +190250,7 @@ function fieldSayHelloPaint(){
   b.setAttribute('aria-label','SeaQ'); b.setAttribute('data-tip-k','SeaQ');
   b.setAttribute('data-tip',busy?'Stop.':'Talk with SeaQ about this.');});}
 function fieldSayLeave(){
- fieldSayHold(); fieldSayHelloPaint();}
+ seaqHereHold(); fieldSayHold(); fieldSayHelloPaint();}
 
 /* ESCAPE STOPS THE BUTTON ON THE FIRST PRESS, in the capture phase on the
    window, ahead of the tooltip. The button carries a tip that shows whenever
@@ -190053,6 +190281,136 @@ window.addEventListener('keydown',function(e){
  if(tipOn)e.stopPropagation();},true);
 
 try{window.__at&&window.__at('ui/stksay.js');}catch(e){}
+/* ============================================================
+   SeaQ, RIGHT HERE. The owner, 1 January: "I just click the CQ button in the
+   upper right-hand column, and it takes me to the story page. It should not.
+   This should bring up CQ and allow me to talk to CQ intelligently from here."
+
+   A small box over the foot of the right side, on whatever page is open: what
+   SeaQ said, what the person said, a line to type in and a microphone. It
+   holds no talk of its own. The words are stksay.js's talk about what is on
+   the screen (the Insight panel, or the law being read), so what can be sent
+   is what that talk already sends and nothing more, and nothing said about a
+   page is kept.
+
+   ONE EXCEPTION, a waiting story thread. Its answer is the person's story, so
+   it goes through the Story's own door (srcChatSend), which keeps it the way
+   the Story page would, and the reply is shown here.
+   ============================================================ */
+var SQH={on:false, log:[], mode:'', tab:null, pid:null, wait:false, t:0};
+var SQH_MIC='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></svg>';
+var SQH_SEND='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+function seaqHereEl(){return document.getElementById('seaqhere');}
+function seaqHereOpen(mode){
+ var pid=typeof CURP!=='undefined'&&CURP?CURP.id:null;
+ if(SQH.tab!==S.tab||SQH.pid!==pid||SQH.mode!==(mode||''))SQH.log=[];
+ SQH.on=true; SQH.mode=mode||''; SQH.tab=S.tab; SQH.pid=pid; SQH.wait=false;
+ if(!seaqHereEl()){
+  var d=document.createElement('section'); d.id='seaqhere'; d.setAttribute('aria-label','Talk with SeaQ');
+  d.innerHTML='<div class="sqh-hd"><b>SeaQ</b><button type="button" class="sqh-b" id="sqhx" aria-label="Close" data-tip="Close. The talk stops.">'
+    +'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>'
+   +'<div class="sqh-log" id="sqhlog" role="log" aria-live="polite" tabindex="0"></div>'
+   +'<div class="sqh-line"><input type="text" id="sqhin" autocomplete="off" enterkeyhint="send" maxlength="600" aria-label="Type to SeaQ" placeholder="Type to SeaQ">'
+   +(stkSayCanHear()?'<button type="button" class="sqh-b" id="sqhmic" aria-label="Speak to SeaQ" data-tip="Speak to SeaQ.">'+SQH_MIC+'</button>':'')
+   +'<button type="button" class="sqh-b" id="sqhgo" aria-label="Send to SeaQ" data-tip="Send.">'+SQH_SEND+'</button></div>';
+  document.body.appendChild(d);
+  var i=d.querySelector('#sqhin');
+  var go=function(){var v=i.value.trim(); if(!v)return; i.value=''; seaqHereSend(v); i.focus();};
+  i.onkeydown=function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault(); go();}};
+  d.onkeydown=function(e){if(e.key==='Escape'){e.stopPropagation(); seaqHereClose();}};
+  d.querySelector('#sqhgo').onclick=go;
+  d.querySelector('#sqhx').onclick=function(){seaqHereClose();};
+  var m=d.querySelector('#sqhmic'); if(m)m.onclick=seaqHereMic;}
+ seaqHerePaint();}
+function seaqHereClose(){
+ if(!SQH.on)return;
+ SQH.on=false; SQH.log=[]; SQH.wait=false; clearTimeout(SQH.t);
+ if(STK_SAY.mode==='field')stkSayIdle();
+ var d=seaqHereEl(); if(d)d.parentNode.removeChild(d);}
+/* another page or another person: the box was about the one before */
+function seaqHereHold(){
+ if(SQH.on&&(SQH.tab!==S.tab||SQH.pid!==(CURP&&CURP.id)))seaqHereClose();}
+function seaqHerePaint(){
+ var l=document.getElementById('sqhlog'); if(!l)return;
+ var mark=typeof srcMark==='function'?srcMark('SeaQ wrote this line.'):'';
+ l.innerHTML=SQH.log.map(function(x){
+   return x.w==='me'?'<p class="sqh-me">'+esc(x.t)+'</p>':'<p class="sqh-q src-ai">'+mark+'<span>'+esc(x.t)+'</span></p>';}).join('')
+  +(SQH.wait?'<p class="sqh-wait">'+VOICE_SAY.thinking+'</p>':'');
+ l.scrollTop=l.scrollHeight;}
+function seaqHereAdd(who,text){
+ if(!SQH.on)return;
+ text=String(text||'').replace(/\s+/g,' ').trim(); if(!text)return;
+ var last=SQH.log[SQH.log.length-1]; if(who!=='me'&&last&&last.w===who&&last.t===text)return;
+ SQH.log=SQH.log.concat({w:who,t:text}).slice(-12); SQH.wait=false; seaqHerePaint();}
+/* SeaQ's line, drawn only as far as it passes the same check it is said
+   under. The safety line is never read by that check. */
+function seaqHereSaid(lines,force,ctx){
+ var t=[].concat(lines).map(String).join(' ');
+ if(!force)t=t.split(/(?<=[.!?])\s+/).filter(function(x){return x&&srcLineOk(x,ctx||{kind:'reading'});}).join(' ');
+ seaqHereAdd('q',t);}
+/* point the talk at what is on the screen now, without saying anything */
+function seaqBind(){
+ if(stSafe()){STK_SAY.mode='field'; STK_SAY.key='field'; fieldSayBind(null); return true;}
+ if(S.tab===TAB.KNOW&&typeof KBX!=='undefined'){
+  STK_SAY.mode='field'; STK_SAY.key='law|'+KBX.sel; fieldSayBind(null); STK_SAY.law=KBX.sel; STK_SAY.quest=''; return true;}
+ var r=fieldSayRead(), ab=r?fieldSayAbout(r):null; if(!ab)return false;
+ if(!ab.on){insDoor(ab.sel.kind,ab.sel.nm,ab.sel.i); insTake(); insRefresh();}
+ STK_SAY.mode='field'; STK_SAY.key='field|'+insSelKey(ab.sel); fieldSayBind(ab.sel); STK_SAY.law=''; STK_SAY.quest=''; return true;}
+function seaqHereReady(){
+ if(STK_SAY.mode==='field'&&fieldSayCurrent())return true;
+ STK_SAY.turns=[]; STK_SAY.asked=false; STK_SAY.retry='';
+ return seaqBind();}
+function seaqHereSend(v){
+ if(!SQH.on)return;
+ if(SQH.mode==='thread'){seaqHereStory(v); return;}
+ stkSayCut();
+ if(!seaqHereReady()){seaqHereAdd('me',v); seaqHereSaid(fieldSayRead()?FSAY_NONE:FSAY_EMPTY); return;}
+ fieldSayHeard(v);
+ if(STK_SAY.stop){SQH.wait=true; seaqHerePaint();}}
+function seaqHereMic(){
+ var why=SQH.mode==='thread'?'':srcVoiceWhyNot(); if(why){status(why,'fail'); return;}
+ if(STK_SAY.phase==='listen'){stkSayIdle(); status('Stopped.'); return;}
+ stkSayCut(); stkSayJournalOff();
+ if(SQH.mode==='thread'){STK_SAY.mode='field'; fieldSayBind(null); STK_SAY.key='thread';}
+ else if(!seaqHereReady()){seaqHereSaid(fieldSayRead()?FSAY_NONE:FSAY_EMPTY); return;}
+ stkSayListen(++STK_SAY.seq);}
+/* the thread's answer, kept by the Story's own door and answered here */
+function seaqHereStory(v){
+ seaqHereAdd('me',v);
+ if(srcSafe(v))seaqHereSaid(CRISIS_SAY.entryNow,true);
+ var n=SRC_CHAT.length, h=HUB.log.length, was='', still=0, tries=0, cin=document.getElementById('stcin');
+ SRC_CDRAFT=v; if(cin)cin.value=v;
+ SQH.wait=true; seaqHerePaint(); clearTimeout(SQH.t);
+ srcChatSend();
+ (function look(){
+  if(!SQH.on||SQH.mode!=='thread')return;
+  var row=SRC_CHAT.slice(n).filter(function(r){return r.w==='src'&&r.q;}).pop(), hub=HUB.log.slice(h).pop();
+  var line=row?row.q:hub?hub.line:'';
+  still=line&&line===was?still+1:0; was=line; tries++;
+  if(line&&(still>=2&&!SRC_MODEL.pending||tries>60)){
+   seaqHereSaid(line,false,row&&row.mCtx); SQH.wait=false; seaqHerePaint();
+   if(row&&!srcVoiceWhyNot())stSrcSpeak(line,{kind:'reading',modelContext:row.mCtx});
+   return;}
+  if(tries>60){SQH.wait=false; seaqHerePaint(); status('SeaQ did not answer. Your words are kept on the Story page.','fail'); return;}
+  SQH.t=setTimeout(look,400);})();}
+if(typeof document!=='undefined'){
+ var sqhCss=document.createElement('style'); sqhCss.id='seaqhere-css';
+ sqhCss.textContent=[
+  '#seaqhere{position:fixed;z-index:70;right:16px;bottom:16px;width:min(340px,calc(100vw - 32px));box-sizing:border-box;display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:16px;border:1px solid #4A4540;background:var(--tw-ink-fill,#1B1714);color:#F2EFE8;box-shadow:0 10px 30px rgba(0,0,0,.28);font-size:15px;line-height:1.45}',
+  '.sqh-hd{display:flex;align-items:center;justify-content:space-between}',
+  '.sqh-log{max-height:min(34vh,300px);overflow:auto;display:flex;flex-direction:column;gap:8px}',
+  '.sqh-log p{margin:0}.sqh-q{display:flex;gap:8px;align-items:flex-start}.sqh-q svg{flex:0 0 auto;width:16px;height:16px;margin-top:3px}',
+  '#seaqhere .sqh-q{color:#F2EFE8}.sqh-me{align-self:flex-end;max-width:85%;background:#37312C;border-radius:12px;padding:8px 12px}.sqh-wait{color:#BDB6AA}',
+  '.sqh-line{display:flex;gap:8px;align-items:center}',
+  '#sqhin{flex:1;min-width:0;height:44px;box-sizing:border-box;border-radius:22px;border:1px solid #6A635C;background:#0F0D0B;color:#F2EFE8;padding:0 14px;font:inherit;font-size:16px}',
+  '#sqhin::placeholder{color:#A9A298}',
+  '.sqh-b{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1px solid #6A635C;background:transparent;color:#F2EFE8;display:grid;place-items:center;cursor:pointer;padding:0}',
+  '#seaqhere :focus-visible{outline:2px solid #7FB4D2;outline-offset:2px}',
+  '@media (max-width:700px){#seaqhere{bottom:96px}}'
+ ].join('\n');
+ document.head.appendChild(sqhCss);}
+
+try{window.__at&&window.__at('ui/seaqhere.js');}catch(e){}
 /* ============================================================
    THE SUMMARY'S LEFT RAIL: THE PERSON'S WHOLE ROOT ENERGETICS, STACKED.
 
@@ -190093,7 +190451,7 @@ var SS_LAST='';
    missing value passes miss, the one line saying what would settle it. A fill
    passes {c,v}: the colour and how far across, 0 to 100. */
 function ssBar(k,mark,v,tip,miss,fill){
- return '<li class="ss-bar'+(fill?' ss-fill':'')+'" tabindex="0" data-tip-k="'+esc(k)+'" data-tip="'+esc(tip)+'"'
+ return '<li class="ss-bar'+(fill?' ss-fill':'')+'" tabindex="0" role="button" aria-pressed="false" data-tip-k="'+esc(k)+'" data-tip="'+esc(tip)+'"'
   +(fill?' style="--c:'+esc(fill.c)+';--v:'+(+fill.v).toFixed(1)+'"':'')+'>'
   +'<span class="ss-ic" aria-hidden="true">'+mark+'</span>'
   +'<span class="ss-k">'+esc(k)+'</span>'
@@ -190207,12 +190565,82 @@ function sumStackPaint(r){
  var fig=[];
  [].forEach.call(h.querySelectorAll('.ss-bar'),function(row){var k=row.getAttribute('data-tip-k');
   fig.push({k:'v:'+k,el:row.querySelector('.ss-f')},{k:'w:'+k,el:row.classList.contains('ss-fill')?row:null,p:'--v'});});
- figMove('stack',fig);}
+ figMove('stack',fig);
+ ssMark();}
 /* leaving the Summary empties the bars, as it empties the page: a hidden
    surface never sits in the document asserting a stale reading */
 function sumStackClear(){
  var h=document.getElementById('sumstackl'); if(h)h.innerHTML='';
  SS_LAST='';}
+
+/* ============================================================
+   A PRESSED BAR IS READ IN THE INSIGHT PANEL. The owner, 1 January: "I'm
+   clicking on the left-hand panel, and nothing's happening, and my right-hand
+   column is doing nothing." A bar only ever had a hover. A press picks it and
+   the panel says what it is, what it means for this person and whose claim
+   that is, in the words the app already holds (gloss.js, the bar's own tip).
+   The panel is not blank on arrival: it opens on the sun sign, or the first
+   bar where there is none. An archetype or a domain has a reading of its own,
+   so it is opened there. Anything else picked on the page is read as before.
+   ============================================================ */
+var SS_SEL='';
+var SS_CLAIM={Sun:'astrology',Moon:'astrology',Rising:'astrology',Year:'the Chinese calendar',
+ 'Life path':'numerology',Master:'numerology',Expression:'numerology','Soul urge':'numerology',Personality:'numerology',
+ Birthday:'numerology',Maturity:'numerology','Name numbers':'numerology',Profile:'Human Design',
+ 'Personality gate':'Human Design','Design gate':'Human Design','Gene key':'the Gene Keys'};
+var SS_WHAT={Sun:'sun sign',Moon:'moon sign',Rising:'rising sign',Year:'year animal','Life path':'life path',Master:'master number',
+ Expression:'expression','Soul urge':'soul urge',Personality:'personality number',Birthday:'birthday',Maturity:'maturity',
+ Profile:'profile','Personality gate':'personality gate','Design gate':'design gate','Gene key':'gene key',
+ Root:'root','First archetype':'archetype','Second archetype':'archetype',Domain:'domain'};
+function ssBars(){return [].slice.call(document.querySelectorAll('#sumstackl .ss-bar'));}
+function ssNow(){
+ var all=ssBars(), by=function(k){return all.filter(function(b){return b.getAttribute('data-tip-k')===k;})[0];};
+ return (SS_SEL&&by(SS_SEL))||(by('Sun')&&!by('Sun').querySelector('.ss-miss')?by('Sun'):all[0])||null;}
+function ssMark(){
+ var on=S.tab===TAB.SUMMARY&&!insSelNow()?ssNow():null;
+ ssBars().forEach(function(b){var y=b===on; b.classList.toggle('on',y); b.setAttribute('aria-pressed',String(y));});}
+/* the value as the bar prints it, its place and its figure apart */
+function ssVal(b){
+ var v=b.querySelector('.ss-v').cloneNode(true);
+ [].forEach.call(v.querySelectorAll('.ss-x,.ss-f'),function(x){x.parentNode.removeChild(x);});
+ return v.textContent.trim();}
+function ssRead(b){
+ var k=b.getAttribute('data-tip-k'), v=ssVal(b), tip=b.getAttribute('data-tip')||'';
+ var miss=b.querySelector('.ss-miss'), what=SS_WHAT[k]?unpackOf(SS_WHAT[k]):'', claim=SS_CLAIM[k], means='';
+ var f=b.querySelector('.ss-f');
+ if(miss){means='Not read yet. This one '+(/^needs/.test(miss.textContent)?miss.textContent:'is '+miss.textContent)+'.';}
+ else if(k==='Sun'||k==='Moon'||k==='Rising')means=unpackOf(v,'sign');
+ else if(k==='Year'){var w=v.split(' '); means=[unpackOf(w[1],'animal'),unpackOf(w[0],'year')].filter(Boolean).join(' ');}
+ else if(claim==='numerology')means=unpackOf('path:'+v);
+ else if(!claim)means=k==='Born'?'The day and place the signs and numbers here are worked out from.':tip;
+ var out=[];
+ if(what)out.push(['What it is',what]);
+ out.push([miss?'Yours':'Yours: '+v+(f?' '+f.textContent:''),means]);
+ if(claim)out.push(['Who says so','This is what '+claim+' says. Nothing about you was measured to get it.']);
+ return {k:k,v:miss?'':v,paras:out.filter(function(x){return x[1]||!miss;})};}
+/* true when the panel is this one's to paint */
+function sumInsight(host){
+ if(S.tab!==TAB.SUMMARY||insSelNow())return false;
+ var b=ssNow(); if(!b)return false;
+ var x=ssRead(b);
+ host.innerHTML='<div class="ss-rd" data-ss="'+esc(x.k)+'"><div class="ss-rdk">'+esc(x.k)+'</div>'
+  +'<h3 class="ss-rdv">'+esc(x.v||'Not read yet')+'</h3>'
+  +x.paras.map(function(p){return '<p class="ins-p"><b>'+esc(p[0])+'</b>'+(p[1]?'<br>'+esc(p[1]):'')+'</p>';}).join('')+'</div>';
+ ssMark(); return true;}
+function ssPress(b){
+ var k=b.getAttribute('data-tip-k');
+ rdClose(); insClear(); S.pin=null; SS_SEL=k;
+ var A=/archetype$/.test(k)?ARCH[archMine()[k==='First archetype'?0:1]]:null;
+ var D=k==='Domain'?DOMAINS[(S.doms||[])[0]]:null;
+ if((A||D)&&!b.querySelector('.ss-miss')){insDoor(A?'arch':'dom',(A||D).nm); insTake();}
+ insRefresh(); ssMark();
+ var h=document.getElementById('insight'), r=h&&h.getBoundingClientRect();
+ if(h&&r.height&&(r.top<0||r.top>innerHeight-80))h.scrollIntoView({block:'start'});}
+document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest&&e.target.closest('#sumstackl .ss-bar'); if(b)ssPress(b);});
+document.addEventListener('keydown',function(e){
+ if((e.key!=='Enter'&&e.key!==' ')||!e.target||!e.target.matches||!e.target.matches('#sumstackl .ss-bar'))return;
+ e.preventDefault(); ssPress(e.target);});
 
 try{window.__at&&window.__at('ui/sumstack.js');}catch(e){}
 /* ============================================================
@@ -190383,7 +190811,19 @@ function sumTalkPaint(){
   if(r){ var tmp=document.createElement('div'); tmp.innerHTML=sumTalkBtn(r);
    var nb=tmp.firstChild; if(nb)b.replaceWith(nb); } }
  if(pn){ pn.innerHTML=sumTalkPanel(); pn.scrollTop=pn.scrollHeight; }
- if(had){ var nb2=document.getElementById('sumtalkb'); if(nb2)nb2.focus(); }}
+ if(had){ var nb2=document.getElementById('sumtalkb'); if(nb2)nb2.focus(); }
+ sumTypePaint();}
+/* OR TYPE IT, 1 January, the owner: speak or type, on the page. A line under the
+   talk once there is one. Nothing typed is kept, the same as what is said */
+function sumTypePaint(){
+ var pn=document.getElementById('sumtalk'), row=document.getElementById('sumtype');
+ if(!pn||!SUM_TALK.turns.length){if(row)row.parentNode.removeChild(row); return;}
+ if(row)return;
+ pn.insertAdjacentHTML('afterend','<div id="sumtype"><input type="text" id="sumin" autocomplete="off" enterkeyhint="send" maxlength="200" aria-label="Type to SeaQ" placeholder="Type to SeaQ"></div>');
+ document.getElementById('sumin').onkeydown=function(e){
+  if(e.key!=='Enter'||e.isComposing)return;
+  e.preventDefault(); var v=this.value.trim(); if(!v)return; this.value=''; sumTalkStop(); sumTalkHeard(v);
+  var i=document.getElementById('sumin'); if(i)i.focus();};}
 
 /* ---- stopping ---- */
 /* STOP EVERYTHING THIS BUTTON STARTED, and nothing it did not. The number
@@ -190522,7 +190962,7 @@ window.addEventListener('keydown',function(e){
 try{window.__at&&window.__at('ui/sumtalk.js');}catch(e){}
 
 /* ============================================================
-   POINTER. Drag a segment to load or clear it, click to drill.
+   POINTER. Click a segment to open it. A pull on one changes nothing.
    ============================================================ */
 /* HOWTO WAS HERE AND NOTHING READ IT. Four paragraphs of how to use the
    wheel, one per depth, declared and never rendered. Removed in round HS
@@ -190588,7 +191028,7 @@ function describe(h,r,still){
    +(c?'<br>'+esc(c.opp.toLowerCase())+' installed <b>'+fmtPct('installed',n.rep)+'</b>':'')
    +'<br>left after that <b>'+fmtPct('weight',n.sq)+'</b>'
    +'<br>takes <b>'+n.susc.toFixed(2)+'\u00d7</b> the charge'+(aff?', because of your '+esc(r.root)+' root':'')
-   +'<hr><b>'+(still?'Click for detail.':'Drag to change, click for detail.')+'</b>';}
+   +'<hr><b>'+'Click for detail.'+'</b>';}
  /* AN ATOM. One story, one address, one weight, which is the smallest true
     unit this instrument holds. The snippet is the person's own sentence, so
     it goes in their words and not in a summary of them. */
@@ -190721,7 +191161,7 @@ cv.addEventListener('pointerdown',function(e){
   if(!h)return;}
  var touch=COARSE||e.pointerType==='touch'||e.pointerType==='pen';
  if(h.k==='node'&&h.n.cf&&!touch){
-  DRAG={mode:'cf',cf:h.n.cf,y:y,s:S.charge[h.n.cf],node:h.n,moved:false};
+  DRAG={mode:'cf',cf:h.n.cf,y:y,node:h.n,moved:false};
   try{cv.setPointerCapture(e.pointerId);}catch(err){}
   return;}
  /* THE CORE NEVER GOES THROUGH TAP. GF deferred every touch press to
@@ -190914,9 +191354,12 @@ cv.addEventListener('pointermove',function(e){
      72 pixel drag moved panx from 0 to 72 and left CX at 332. */
   reframe(); render(); return;}
  if(DRAG){var d=(DRAG.y-y)/22;
-  if(Math.abs(DRAG.y-y)>3)DRAG.moved=true;
-  toYou();S.charge[DRAG.cf]=clamp(DRAG.s+d,0,10);
-  syncCh();saveYou();render();return;}
+  /* A PULL CHANGES NOTHING, 1 January. It set the whole feeling's charge and
+     saved it on the person's record, with no way back since undo left. His
+     words: "grabbing it also kind of breaks the experience because now
+     there's no undo." A pull is not a press either, so it opens nothing. */
+  if(Math.abs(d)*22>3)DRAG.moved=true;
+  return;}
  /* A FINGER HAS NO HOVER. This readout is what a mouse sees resting over a
     mark, and a finger moving on the glass put it up over the middle of the
     picture: the overlay that "dominates" in GF, measured at 390 as a 158 by
@@ -190933,7 +191376,7 @@ cv.addEventListener('pointermove',function(e){
  if(!h){pr.classList.remove('on');cv.style.cursor='crosshair';return;}
  var t=describe(h,computeSeen());
  if(!t){pr.classList.remove('on');return;}
- cv.style.cursor=(h.k==='node')?'ns-resize':'pointer';
+ cv.style.cursor='pointer';
  pr.innerHTML=t;
  probeAt(pr,cv,x,y);});
 /* WHERE THE READOUT GOES, for a pointer at x and y inside el. Lifted out of
@@ -192601,5 +193044,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015868397"></div>
+<div id="eof" hidden data-len="015899217"></div>
 </body></html>

@@ -647,7 +647,7 @@ return null;
 }
 const CQ_CLIMB_FLOOR = 41;
 const CLIMB_SEAT_PICK = { SA: 'Crown' };
-const POLE_UNLOCK = { CH: 49, DE: 57, PO: 66, TR: 72, IL: 74, TU: 81, OR: 83, PE: 91,
+const POLE_UNLOCK = { CH: 60, DE: 63, PO: 66, TR: 72, IL: 74, TU: 81, OR: 83, PE: 91,
 NA: 96, SA: 97, RE: 99, FL: 42, AL: 42, HO: 42 };
 POLE_UNLOCK.AW = POLE_UNLOCK.PE;
 POLE_UNLOCK.BO = POLE_UNLOCK.IL;
@@ -663,6 +663,18 @@ var m = compassPoleOf(k);
 if (!m)
 return null;
 return m.seat || m.home || CLIMB_SEAT_PICK[k] || null;
+}
+function compassTurnOf(k) {
+var s = compassClimbSeat(k);
+if (s)
+return s;
+var q = POLE_UNLOCK[k];
+for (var i = 0; i < BANDS.length; i++) {
+var bd = compassBandOf(BANDS[i]);
+if (q >= bd.lo && q < bd.hi)
+return BANDS[i];
+}
+return BANDS[BANDS.length - 1];
 }
 const LAW_TEACHER = {
 Truth: 'TU', Transparency: 'TU', Justice: 'OR',
@@ -2170,8 +2182,7 @@ out.push({ id: 'law:' + s.nm, label: 'alias', kind: 'law', of: xwStationId(t), n
 recipe: xwRecipeIds(t), gate: { kind: 'cq', at: bd ? bd.lo : null }, src: 'LAW_TEACHER.' + s.nm });
 });
 BANDS.forEach(function (b) {
-var bd = compassBandOf(b), last = BANDS.indexOf(b) === BANDS.length - 1;
-var of = xwStationKeys().filter(function (k) { var q = POLE_UNLOCK[k]; return q >= bd.lo && (q < bd.hi || last); })
+var of = xwStationKeys().filter(function (k) { return compassTurnOf(k) === b; })
 .map(xwStationId);
 out.push({ id: 'seal:' + b, label: 'legacy mark', kind: 'seal', nm: b + ' seal', seat: b, recipe: null,
 gate: { kind: 'seal', of: of }, src: 'clSvg band seal' });
@@ -2336,7 +2347,7 @@ var UNPACK_BASE = {
 'avatar point throat': 'Throat is about willpower.',
 'avatar point third eye': 'Third eye is about perception.',
 'avatar point crown': 'Crown is about your connection.',
-'harmonic': 'The harmonic plays your heaviest places, loudest first and rougher the lower your CQ, and once it is on a pick plays only that.',
+'harmonic': 'The harmonic plays your heaviest places, loudest first and rougher the lower your coherence, and once it is on a pick plays only that.',
 'harmonic speakers': 'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, a few beats a second apart.',
 'harmonic signature': 'Your harmonic signature is one sound made of the seven point notes, each as loud as that point is clear, and the number is where that sound centers, in hertz.',
 'previous milestone': 'A milestone is a moment your reading was saved, when you committed a story or ran a release, and this is how far the number moved since the one before it.',
@@ -2417,6 +2428,8 @@ var UNPACK_BASE = {
 'gate:aversion': 'Aversion, a wrong action, is going around the feeling and away from what set it off, and its figure is its share of every action read in your stories.',
 'dq': 'DQ is your shadow weight: all the charge you carry, on every address, against the most your body could hold.',
 'coherence': 'Coherence is when what you mean, what you do and what your body does point the same way.',
+'the swing': 'From 40 to 60 you climb, slip back and climb again.',
+'mission': 'The one step to take from where you stand today.',
 'held places': 'Held places are the places in your body holding a story, and a reading of them is taken each time you commit a story or finish a release.',
 'char:light and breath': 'Coherence lights the field and vitality moves it, and the glow behind the figure is the color your whole field gives off, mixed by how bright each point is.',
 'char:coherence': 'Coherence is when what you mean, what you do and what your body does point the same way, and it sets how wide, bright and whole the figure and field are.',

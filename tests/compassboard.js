@@ -59,6 +59,21 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(d.ns===21&&d.order&&d.names===d.want,'B2: 21 stations along the road in opening order, '+d.names);
   ok(d.hits==='9,21','B2: a button over each of the nine and the 21, '+d.hits);});
 
+ /* THE PLACE IS READ OFF COHERENCE, 1 January. It was read off expression, so
+    Ana at 37 stood in place 3 and not place 1. */
+ await section('B14',async()=>{
+  const all=await p.evaluate(()=>PEOPLE.map(x=>x.nm));
+  const got=[];
+  for(const nm of all){await person(p,nm); got.push(await p.evaluate(()=>{const r=computeSeen(), c=r.unread?null:circleAt(r.CQ);
+    return {nm:PEOPLE[S.who].nm,cq:r.unread?null:r.CQ,board:CBOARD.state().depth,want:c?c.c:null};}));}
+  const wrong=got.filter(x=>x.board!==x.want);
+  ok(got.length===all.length&&!wrong.length,'B14: for every example the board\'s place is circleAt of coherence, '+JSON.stringify(wrong));
+  const read=got.filter(x=>x.cq!==null), deeper=[];
+  read.forEach(a=>read.forEach(b=>{if(a.cq>b.cq&&(a.board||0)>(b.board||0))deeper.push(a.nm+' over '+b.nm);}));
+  ok(!deeper.length,'B14: nobody with a higher coherence stands deeper, '+deeper.slice(0,4));
+  const ana=got.find(x=>x.nm==='Ana');
+  ok(ana&&ana.board===1,'B14: Ana stands in place 1, not 3, '+JSON.stringify(ana));});
+
  await section('B3',async()=>{
   const read=async nm=>{await person(p,nm); return p.evaluate(()=>{const s=CBOARD.state();return {dq:s.dq,bend:s.bend,frame:CBOARD.layer('frame'),road:CBOARD.layer('road')};});};
   const rosa=await read('Rosa'), bent=await read('Derek');
@@ -84,14 +99,15 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await press(p,'#clrail .cs-r[data-cs="11"] .cs-h'); s=await now();
   ok(s.cs===11&&s.board===11&&s.nm===s.want,'B4: and a row pressed in the list is selected on the board and the panel, '+JSON.stringify(s));
   await press(p,'#cnclimb .cb-hit[data-circ="6"]'); s=await now();
-  const c6=await p.evaluate(()=>{const c=CIRCLES.find(x=>x.c===6);return c.sin||c.nm;});
-  ok(s.circle===6&&s.bc===6&&/^Circle 6(\D|$)/.test(s.ey)&&s.nm===c6,'B4: a circle pressed is selected, the panel says it, '+JSON.stringify(s));
+  const c6=await p.evaluate(()=>circleName(CIRCLES.find(x=>x.c===6)));
+  ok(s.circle===6&&s.bc===6&&/^(Still held|Behind you)$/.test(s.ey)&&s.nm===c6,'B4: a circle pressed is selected, the panel says it, '+JSON.stringify(s));
   const open=await p.$('#insight [data-st]');
   ok(!!open,'B4: a circle with a tied station offers to open it');
   const i=+(await open.getAttribute('data-st')); await press(p,'#insight [data-st="'+i+'"]'); s=await now();
   ok(s.cs===i&&s.circle===null&&s.nm===s.want,'B4: and Open goes to that station, '+JSON.stringify(s));
   await press(p,'#cnclimb .cb-hit[data-circ="3"]');
-  ok(await p.evaluate(()=>/No station is tied to this circle yet/.test(document.getElementById('insight').innerText)),'B4: circle 3 says it has no station yet');
+  /* turned over 1 January: it printed that no station was tied to it */
+  ok(await p.evaluate(()=>!document.querySelector('#insight [data-st]')&&!/station/i.test(document.getElementById('insight').innerText)),'B4: circle 3 has nothing tied to it and says nothing about that');
   /* the going down words: every written row, shut, unlit, pattern words and no diagnosis names */
   const dn=()=>p.evaluate(()=>{const e=[...document.querySelectorAll('#insight .cp-dn')];
    return {n:e.length,want:DESCENT.filter(d=>d.content&&d.content.behavior).length,open:e.filter(x=>x.open).length,text:e.map(x=>x.textContent).join(' '),
@@ -144,7 +160,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     prac:document.querySelectorAll('#insight .cp-it').length,wantPrac:csRituals(csStations()[0]).length,
     note:(q('.cp-note')||{}).textContent||'',presses:document.querySelectorAll('#insight [data-clen],#insight [data-cldo],#insight [data-clrc]').length,
     scroll:getComputedStyle(q('.cp-sc')).overflowY, over:document.getElementById('rpanel').getBoundingClientRect().bottom<=innerHeight};});
-  ok(d.pages==='The station,What it is,Why this challenge,The challenge'&&d.head==='Challenge','B6: the summary\'s four pages, then Challenge, '+d.pages);
+  ok(d.pages==='The idea,What it is,Why this challenge,The challenge'&&d.head==='Challenge','B6: the summary\'s four pages, then Challenge, '+d.pages);
   ok(d.levels===5,'B6: five levels, '+d.levels);
   ok(await p.evaluate(()=>!/\b\d+\s*(?:of|out of)\s*\d+\b/i.test(document.getElementById('insight').innerText)),'B6: no count against a total is printed in the panel');
   /* CHANGED 25 December, owner ruling: "solid red or solid green, flat" */
@@ -180,15 +196,20 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   let s=await st();
   ok(s.st===null&&s.acts==='Take it on','B7: nothing is taken on until it is pressed, '+s.acts);
   await press(p,'#insight [data-clen="enrol"]'); s=await st();
-  ok(s.st==='on'&&s.n.chalEnrolSave===1&&s.acts==='Mark today done,Pause,Complete','B7: Take it on writes through chalEnrolSave, then mark, pause and complete, '+JSON.stringify(s));
+  ok(s.st==='on'&&s.n.chalEnrolSave===1&&s.acts==='Mark today done,Pause','B7: Take it on writes through chalEnrolSave, then mark and pause, and no Complete, '+JSON.stringify(s));
   await press(p,'#insight [data-cldo]'); s=await st();
   ok(s.days===1&&s.n.ritChalMark===1&&s.acts.indexOf('Done today')===0,'B7: Mark today done writes the day through ritChalMark, '+JSON.stringify(s));
   await press(p,'#insight [data-clen="pause"]'); s=await st();
-  ok(s.st==='paused'&&s.n.chalEnrolSave===2&&s.acts==='Resume,Complete'&&s.days===1,'B7: Pause keeps the day and offers Resume and Complete, '+JSON.stringify(s));
+  ok(s.st==='paused'&&s.n.chalEnrolSave===2&&s.acts==='Resume'&&s.days===1,'B7: Pause keeps the day and offers Resume, '+JSON.stringify(s));
   await press(p,'#insight [data-clen="resume"]'); s=await st();
   ok(s.st==='on'&&s.n.chalEnrolSave===3,'B7: Resume, '+JSON.stringify(s));
-  await press(p,'#insight [data-clen="complete"]'); s=await st();
-  ok(s.st==='done'&&s.n.chalEnrolSave===4&&s.acts==='Take it on','B7: Complete, and it can be taken on again, '+JSON.stringify(s));
+  /* turned over 1 January: Complete closed a level with one day done */
+  const short=await p.evaluate(k=>chalEnrolSave('ch:st:'+k,'complete'),k); s=await st();
+  ok(short===false&&s.st==='on','B7: with the days short the writer will not close it, '+JSON.stringify(s));
+  const full=await p.evaluate(async k=>{const t=ritToday0(), n=chalAt(CHAL_RULE)[0], was=CURP.practice.chal;
+   CURP.practice.chal=[{id:'ch:st:'+k,did:Array.from({length:n},(_,i)=>t-n+1+i)}]; pSave();
+   const r=chalEnrolSave('ch:st:'+k,'complete'); CURP.practice.chal=was; pSave(); clRender(); csPaint(); return r;},k); s=await st();
+  ok(full===true&&s.st==='done'&&s.acts==='Take it on','B7: with the days done it closes, and it can be taken on again, '+JSON.stringify(s));
   await press(p,'#insight [data-clmk$=":rel"]'); s=await st();
   ok(s.n.clSeal===1&&s.marks.indexOf('seal:'+k+':rel')>=0,'B7: a seal part is marked through clSeal, '+JSON.stringify(s.marks));
   const before=s.plans;
@@ -356,16 +377,20 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const c=await open(1920,1080);
   const at=()=>c.evaluate(()=>{const T=csStations(); let want=0; for(let i=0;i<T.length&&T[i].open;i++)want=i;
     const row=document.querySelector('#clrail .cs-r.open'), rb=row&&row.getBoundingClientRect(), box=document.getElementById('cnlrail').getBoundingClientRect();
-    return {want,cs:CONE.cs,circle:CONE.circle,row:row?+row.getAttribute('data-cs'):null,board:CBOARD.state().selected,
+    return {want,swing:CONE.swing,due:!T[0].open&&clView().cq>=CQ_SWING_LO,card:!!document.querySelector('#insight .cp-swing'),cs:CONE.cs,circle:CONE.circle,row:row?+row.getAttribute('data-cs'):null,board:CBOARD.state().selected,
      bc:CBOARD.state().circle,nm:(document.querySelector('#insight .cp-nm')||{}).textContent===T[want].nm,
      sel:CONE.clSel===csKeyOf(T[want]),seen:!!rb&&rb.top>=box.top-1&&rb.bottom<=Math.min(box.bottom,innerHeight)+1};});
   const stands=s=>s.cs===s.want&&s.row===s.want&&s.board===s.want&&s.nm&&s.sel&&s.circle===null&&s.bc===0;
-  const where=[];
+  /* and a person in the swing, the first stop still shut to them, opens on the swing's own card, 1 January */
+  const swings=s=>s.swing!==null&&s.card&&s.row===null&&s.board===-1&&s.circle===null&&s.bc===0;
+  const where=[], due=[];
   for(const nm of ['Gordon','Sofia','Wren','Marcus','Abraham','Diane']){
-   await person(c,nm); const s=await at(); where.push(s.cs);
+   await person(c,nm); const s=await at(); where.push(s.due?'swing':s.cs); due.push(s.due);
+   if(s.due){ok(swings(s),'B12: '+nm+' is in the swing and opens on its card, '+JSON.stringify(s)); continue;}
    ok(stands(s),'B12: '+nm+' opens on the station where they stand, list, board and Insight, '+JSON.stringify(s));
    ok(s.seen,'B12: '+nm+'\'s row is in view in the list, '+JSON.stringify(s));}
   ok(new Set(where).size>=4,'B12: and the six do not all open on one station, '+where.join());
+  ok(due.some(Boolean)&&!due.every(Boolean),'B12: some of the six stand in the swing and some do not, '+due.join());
   await person(c,'Sofia');
   await press(c,'#clrail .cs-r[data-cs="2"] .cs-h');
   await c.evaluate(()=>{render(); clRender(); insRefresh();}); await c.waitForTimeout(400);
@@ -402,8 +427,39 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(mid.from<mid.to&&mid.ats===hi.ats&&mid.ats===lo.ats,'B13: it is a stretch of the road and moves no station number');
   ok([mid,hi,lo].every(z=>z.near>36&&z.off>24),'B13: the pocket stands clear of every mark and off the road, '+[mid,hi,lo].map(z=>z.near.toFixed(0)+'/'+z.off.toFixed(0)).join(' '));
   await stand(50);
+  /* turned over 1 January: it asserted that the press opened circle 1 */
   await press(c,'#cnclimb .cb-hit[data-cl="limbo"]'); await c.waitForTimeout(300);
-  ok(await c.evaluate(()=>CONE.circle===1),'B13: pressing Limbo opens circle 1');
+  const ex=await c.evaluate(()=>({circle:CONE.circle,sw:CONE.swing,ey:(document.querySelector('#insight .cp-ey')||{}).textContent,
+    presses:document.querySelectorAll('#insight [data-sw]').length,sel:document.querySelectorAll('#cnclimb .cb-hit[aria-pressed="true"],#clrail .cs-r.open').length}));
+  ok(ex.circle===null&&ex.sw!==null&&ex.ey==='The swing'&&!ex.sel,'B13: pressing the swing shows a swing card and selects no circle and no stop, '+JSON.stringify(ex));
+  ok(ex.presses===0,'B13: a worked example draws no press on it, '+ex.presses);
+  /* a record of the person's own, at 50 and then at 39 */
+  const own=async q=>{await c.evaluate(q=>{loadP(0); delete CURP.achieve; if(CURP.practice)delete CURP.practice.chal;
+    ST_TEXT='I am terrified of being abandoned and I panic and cannot breathe.'; ST_PARSED=parseStory(ST_TEXT); stCommit();
+    const at=v=>{SINAMES.forEach(l=>{S.law[l]=v;CURP.laws[l]=v;});return cqSum();};
+    let lo=0,hi=10; for(let n=0;n<30;n++){const m=(lo+hi)/2; at(m); if(compute().CQ<q)lo=m; else hi=m;}
+    at((lo+hi)/2); pSave(); setTab(TAB.COMPASS); render();},q); await c.waitForTimeout(900);
+   await press(c,'#cnclimb .cb-hit[data-cl="limbo"]');
+   return c.evaluate(()=>({cq:compute().CQ,nm:(document.querySelector('#insight .cp-nm')||{}).textContent,
+     yes:!!document.querySelector('#insight [data-sw="yes"]'),no:!!document.querySelector('#insight [data-sw="no"]')}));};
+  const read=()=>c.evaluate(()=>{const x=SWINGS[CONE.swing], id=swingDoor(x), T=csStations(), st=T.find(z=>z.nm===x.law);
+    return {id:id,st:(achEnrolOf(CURP,id)||{}).st||null,open:st.open,on:st.on,
+     did:!!document.querySelector('#insight [data-sw="did"]'),n:document.querySelectorAll('#insight .cp-days i').length,
+     days:(chalRows(CURP).find(r=>r.id===id)||{did:[]}).did.length};});
+  const u=await own(39);
+  if(u.yes)await press(c,'#insight [data-sw="yes"]');
+  const ur=await read();
+  ok(u.cq<40&&u.yes&&ur.st===null,'B13: at 39 the same press is refused and nothing is saved, '+JSON.stringify([u,ur]));
+  const o=await own(50);
+  ok(Math.abs(o.cq-50)<1&&o.yes&&o.no,'B13: at 50 the swing asks, with Yes and Not now, '+JSON.stringify(o));
+  await press(c,'#insight [data-sw="no"]');
+  ok(await c.evaluate(()=>!!document.querySelector('#insight [data-sw="ask"]')&&!document.querySelector('#insight [data-sw="yes"]')),'B13: after Not now it is one button');
+  await press(c,'#insight [data-sw="ask"]'); await press(c,'#insight [data-sw="yes"]');
+  let r=await read();
+  ok(r.st==='on'&&r.did&&r.n===13,'B13: Yes saves the challenge as on, with the day button and 13 dots, '+JSON.stringify(r));
+  ok(!r.open&&r.on,'B13: it does not open the stop on the road, which shows as taken on, '+JSON.stringify(r));
+  await press(c,'#insight [data-sw="did"]'); r=await read();
+  ok(r.days===1&&!r.did,'B13: I did it today marks the day once, '+JSON.stringify(r));
   await press(c,'#cnclimb .cb-hit[data-cl="side"]'); await c.waitForTimeout(900);
   ok(await c.evaluate(()=>S.tab===TAB.INTAKE&&AV.sub==='quest'),'B13: pressing the pocket opens the quests, '+await c.evaluate(()=>S.tab+' '+AV.sub));
   await c.context().close();});

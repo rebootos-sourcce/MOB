@@ -3814,8 +3814,17 @@ function compassPoleLines(m,end){
    the screen that reads POLE_UNLOCK: each teacher is a station at its own
    number there, and the path is lit to the highest CQ a person has stood at. */
 const CQ_CLIMB_FLOOR=41;
+/* THE SWING, 1 January, the Compass plan: 0 to 40 is the way down, 40 to 60
+   the swing, 60 to 100 the way up. Every reader of those two edges reads these
+   two names. Two numbers below moved with them, CH 49 to 60 and DE 57 to 63,
+   so no stop on the way up opens inside the swing. CQ_CLIMB_FLOOR stays,
+   because compassBandOf cuts the seven bands from it and re-seating all ten
+   is his call. An enrolment dated before CQ_SWING_SINCE was made when those
+   two opened lower and stays open (achKeptOpen, engine/achieve.js). */
+const CQ_SWING_LO=40, CQ_SWING_HI=60;
+const CQ_SWING_SINCE='2027-01-01';
 const CLIMB_SEAT_PICK={SA:'Crown'};
-const POLE_UNLOCK={CH:49, DE:57, PO:66, TR:72, IL:74, TU:81, OR:83, PE:91,
+const POLE_UNLOCK={CH:60, DE:63, PO:66, TR:72, IL:74, TU:81, OR:83, PE:91,
  NA:96, SA:97, RE:99, FL:42, AL:42, HO:42};
 /* the two codex paths read the perception and light axes, the same way
    POLE_MEANS does above, so a change there is a change here */
@@ -3830,6 +3839,14 @@ function compassBandOf(seat){
 function compassClimbSeat(k){
  var m=compassPoleOf(k); if(!m)return null;
  return m.seat||m.home||CLIMB_SEAT_PICK[k]||null;}
+/* the turn a teacher stands on: his own seat, and for a path with no seat the
+   band its number falls in. Never the number first: two sit above their band
+   since the swing */
+function compassTurnOf(k){
+ var s=compassClimbSeat(k); if(s)return s;
+ var q=POLE_UNLOCK[k];
+ for(var i=0;i<BANDS.length;i++){var bd=compassBandOf(BANDS[i]); if(q>=bd.lo&&q<bd.hi)return BANDS[i];}
+ return BANDS[BANDS.length-1];}
 function compassUnlockOf(k){
  return Object.prototype.hasOwnProperty.call(POLE_UNLOCK,k)?POLE_UNLOCK[k]:null;}
 
@@ -3901,6 +3918,54 @@ const LAW_TEACHER={
  Courage:'PO', Duty:'PO', Responsibility:'PO', Accountability:'PO',
  Temperance:'DE', Detachment:'DE',
  'Non-Harm':'CH', Patience:'CH'};
+/* ONE IDEA EACH, 1 January, the Compass plan: the line under a law's name.
+   Compassion and Aesthetic Beauty are the owner's own words. The other
+   nineteen are the team's picks, his to change */
+const LAW_IDEA={
+ 'Non-Harm':'Doing the least damage you can',
+ Patience:'Letting a thing take the time it takes',
+ Temperance:'Stopping at enough',
+ Detachment:'Doing the work and letting the result go',
+ Courage:'Doing the right thing while afraid',
+ Duty:'Keeping the word you gave',
+ Responsibility:'Owning what is yours before it touches anyone',
+ Accountability:'Answering for what your actions did',
+ Compassion:'Equal compassion towards self and other',
+ Forgiveness:'Putting down what you hold against someone',
+ Generosity:'Giving with no count kept',
+ 'Aesthetic Beauty':'Organizing one\u2019s life, clearing the clutter',
+ Truth:'Saying what is so',
+ Transparency:'Nothing hidden',
+ Justice:'Giving each person their due, yourself included',
+ Presence:'Being all the way here',
+ Humility:'Measuring yourself as you are, no bigger and no smaller',
+ Equanimity:'Staying level when things move',
+ Unity:'Seeing that nothing is cut off from the rest',
+ Awareness:'Seeing a pattern without becoming it',
+ Nature:'Living in step with day, night and season'};
+/* a law's own challenge where its teacher's line is not it. Compassion and
+   Aesthetic Beauty share a teacher and printed the same line. Every other law
+   uses recipeOf(k).line */
+const LAW_ASK={
+ Compassion:'Say one thing to yourself today that you would say to a friend',
+ 'Aesthetic Beauty':'Clear one surface today. A desk, a bag, a drawer.'};
+/* the name a place on the way down is shown by: its deadly sin, else its own
+   name, and the first reads Disbelief so the word Limbo is off the page */
+/* THE SWING, 1 January, the Compass plan: seven pairs a person goes back and
+   forth between from 40 to 60, in road order. c is the places on the way down
+   it is read from, say is its one sentence, ask its one challenge. Its door is
+   the law's own station seal, ch:st: and the law's teacher */
+const SWINGS=[
+ {sin:'Wrath',law:'Patience',c:[5,7],say:'I either go off, or I go flat. There is not much in between.',ask:'Say \u201cI need ten minutes\u201d and take them'},
+ {sin:'Gluttony',law:'Temperance',c:[3],say:'I consume something every time I feel the gap, and the gap is still there.',ask:'Say \u201cthat is enough\u201d and put it down'},
+ {sin:'Lust',law:'Detachment',c:[2],say:'I need to be wanted, and I arrange things so that I am.',ask:'Name one want and find where it pulls'},
+ {sin:'Sloth',law:'Duty',c:[5],say:'I mean to start, and a reasonable voice says tomorrow.',ask:'Do the same hard thing at the same hour'},
+ {sin:'Envy',law:'Compassion',c:[8],say:'Somebody else gets the credit, and it lands on me like a loss.',ask:'Say one thing they did well, and add nothing after it'},
+ {sin:'Greed',law:'Generosity',c:[4],say:'I measure how I am doing by what I have managed to keep.',ask:'Give one thing away and tell nobody'},
+ {sin:'Pride',law:'Humility',c:[6],say:'I already know how this works, and I stop listening once I have decided.',ask:'Ask one question before you give your answer'}];
+function swingDoor(x){return 'ch:st:'+LAW_TEACHER[x.law];}
+const CIRCLE_PLAIN={1:'Disbelief'};
+function circleName(c){return CIRCLE_PLAIN[c.c]||c.sin||c.nm;}
 /* a teacher's laws, by pole key, in SI's own order */
 function compassLawsOf(k){
  return SINAMES.filter(function(n){return LAW_TEACHER[n]===k;});}
@@ -4696,8 +4761,8 @@ function darkRead(mal01, CQ, r){
    the ladder is read off the same number everything else is. */
 function circleAt(CQ){
  var q=clamp(CQ,0,100);
- if(q>=41)return null;                 /* above the median band nothing is descending */
- var i=Math.min(8,Math.floor((41-q)/41*9));
+ if(q>=CQ_SWING_LO)return null;        /* from the swing up nothing is descending */
+ var i=Math.min(8,Math.floor((CQ_SWING_LO-q)/CQ_SWING_LO*9));
  return CIRCLES[i];}
 
 /* ============================================================
@@ -7332,8 +7397,7 @@ function xwRows(){
   out.push({id:'law:'+s.nm, label:'alias', kind:'law', of:xwStationId(t), nm:s.nm, seat:s.b,
    recipe:xwRecipeIds(t), gate:{kind:'cq', at:bd?bd.lo:null}, src:'LAW_TEACHER.'+s.nm});});
  BANDS.forEach(function(b){
-  var bd=compassBandOf(b), last=BANDS.indexOf(b)===BANDS.length-1;
-  var of=xwStationKeys().filter(function(k){var q=POLE_UNLOCK[k]; return q>=bd.lo&&(q<bd.hi||last);})
+  var of=xwStationKeys().filter(function(k){return compassTurnOf(k)===b;})
    .map(xwStationId);
   out.push({id:'seal:'+b, label:'legacy mark', kind:'seal', nm:b+' seal', seat:b, recipe:null,
    gate:{kind:'seal', of:of}, src:'clSvg band seal'});});
@@ -11335,7 +11399,7 @@ var UNPACK_BASE={
  'avatar point throat':'Throat is about willpower.',
  'avatar point third eye':'Third eye is about perception.',
  'avatar point crown':'Crown is about your connection.',
- 'harmonic':'The harmonic plays your heaviest places, loudest first and rougher the lower your CQ, and once it is on a pick plays only that.',
+ 'harmonic':'The harmonic plays your heaviest places, loudest first and rougher the lower your coherence, and once it is on a pick plays only that.',
  'harmonic speakers':'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, a few beats a second apart.',
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
@@ -11525,6 +11589,8 @@ var UNPACK_BASE={
  /* DQ stood as a bare label on the release clock. Round RG. */
  'dq':'DQ is your shadow weight: all the charge you carry, on every address, against the most your body could hold.',
  'coherence':'Coherence is when what you mean, what you do and what your body does point the same way.',
+'the swing':'From 40 to 60 you climb, slip back and climb again.',
+'mission':'The one step to take from where you stand today.',
  /* THE CHARACTER RAIL'S OWN READINGS, 27 November, CO-33. Each of these was a
     muted line printed under its label ("It lights the figure and sets how
     wide, bright and whole the field is", "The bar is how closed the point
@@ -27380,11 +27446,12 @@ var MED_ADV={4:{level:4,nm:'Heavy Pockets',q:'Free Flow',art:'ch:st:FL',seat:0,f
  clips:['rain_634745','rain_166426','rain_766183','wind_817192','wind_336652','bell_758067','water_726379','steps_401345']}};
 /* found once reached and found for good: the nine are climbed 9 down to 1, so
    a level is reached when the deepest level a person is in now, or has ever
-   climbed past, is at or above it. ex is the best expression on record, from
-   now and from the history rows that already carry it. */
-function medFound(level,ex){
- if(typeof ex!=='number'||!isFinite(ex))return false;
- var at=circleAt(ex); return !at||level>=at.c;}
+   climbed past, is at or above it. cq is the best coherence on record, from
+   now and from the history rows that already carry it. It was expression
+   until 1 January: the place on the way down is read off coherence. */
+function medFound(level,cq){
+ if(typeof cq!=='number'||!isFinite(cq))return false;
+ var at=circleAt(cq); return !at||level>=at.c;}
 /* the addresses of the chord, the person's heaviest first, at most eight. A
    turn is shared by tones closer than 15 a second, which would buzz. */
 function medChord(level){
@@ -53179,8 +53246,8 @@ if(typeof module!=='undefined'&&module.exports){
                   HOME_POLES:HOME_POLES, compassOffAxis:compassOffAxis,
   /* the 21 November rulings: where a teacher opens by CQ, the Crown's fetter
      pair, and which laws belong to which teacher */
-                  CQ_CLIMB_FLOOR:CQ_CLIMB_FLOOR, CLIMB_SEAT_PICK:CLIMB_SEAT_PICK, POLE_UNLOCK:POLE_UNLOCK,
-                  compassBandOf:compassBandOf, compassClimbSeat:compassClimbSeat, compassUnlockOf:compassUnlockOf,
+                  CQ_CLIMB_FLOOR:CQ_CLIMB_FLOOR, CQ_SWING_LO:CQ_SWING_LO, CQ_SWING_HI:CQ_SWING_HI, CQ_SWING_SINCE:CQ_SWING_SINCE, CLIMB_SEAT_PICK:CLIMB_SEAT_PICK, POLE_UNLOCK:POLE_UNLOCK,
+                  compassBandOf:compassBandOf, compassClimbSeat:compassClimbSeat, compassTurnOf:compassTurnOf, LAW_IDEA:LAW_IDEA, LAW_ASK:LAW_ASK, circleName:circleName, SWINGS:SWINGS, swingDoor:swingDoor, compassUnlockOf:compassUnlockOf,
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
@@ -57673,6 +57740,10 @@ function achEnrol(p,id,act,now){
  if(!xwIsChallenge(id))return {ok:false, err:'that is not a challenge'};
  var cur=achEnrolOf(p,id), st=cur?cur.st:null;
  if(A.from.indexOf(st)<0)return {ok:false, err:st?'it is '+st+' already':'it has not been taken on'};
+ /* NOTHING CLOSES ON NO DAYS, 1 January, the Compass plan. A level closes
+    itself when its done days reach it (chalLevelKept), and the press that
+    closes a challenge is refused until the first level is kept. */
+ if(act==='complete'&&chalLevelKept(p,id)<1)return {ok:false, err:'the days are not done'};
  var errs=[], old=achValidate(errs,(p&&p.achieve)||achBlank(),'achieve');
  if(errs.length)return {ok:false, err:errs.join('; ')};
  var stamp=new Date(now||Date.now()).toISOString();
@@ -57681,6 +57752,12 @@ function achEnrol(p,id,act,now){
  next.enrol=(old.enrol||[]).filter(function(x){return x.id!==id;}).concat([row]);
  var v=achValidate(errs,next,'achieve');
  return errs.length?{ok:false, err:errs.join('; ')}:{ok:true, achieve:v, row:row};}
+/* a stop a person already held when the swing's two numbers moved: its seal
+   whole, or a challenge taken on before CQ_SWING_SINCE. Nothing goes down */
+function achKeptOpen(p,k){
+ var s=achSeals(p)[k]; if(s&&s.rel&&s.rit&&s.aff)return true;
+ var e=achEnrolOf(p,'ch:st:'+k);
+ return !!(e&&typeof e.at==='string'&&e.at<CQ_SWING_SINCE);}
 /* why the one writer would refuse a day on this challenge, or null.
 
    A COMPASS STATION IS MARKED ONLY OPEN AND TAKEN ON, 19 December, the site
@@ -57707,7 +57784,11 @@ function chalMarkRefusal(p,id,o){
  if(at===null)return null;
  if(o&&Object.prototype.hasOwnProperty.call(o,'cq')){
   var cq=(typeof o.cq==='number'&&isFinite(o.cq))?o.cq:null;
-  if(cq===null||Math.max(achHi(p),cq)<at)return 'locked';}
+  /* a swing's door may be taken from the foot of the swing, and one taken
+     that way stays markable. It does not open the stop on the map */
+  var sw=SWINGS.some(function(x){return swingDoor(x)===id;})
+   &&((cq!==null&&cq>=CQ_SWING_LO)||!!(e&&e.at>=CQ_SWING_SINCE));
+  if(cq===null||(!sw&&Math.max(achHi(p),cq)<at&&!achKeptOpen(p,k)))return 'locked';}
  return e?null:'off';}
 /* ============================================================
    ONE READ OF EVERY TARGET, ca-14. achievementsRead(p, o) answers, for every
@@ -57954,7 +58035,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{UNL
  achCqNow:achCqNow, achHiOf:achHiOf, achSealParts:achSealParts, achFetterReleased:achFetterReleased,
  /* taking a challenge on, ca-13 */
  ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
- achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal,
+ achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal, achKeptOpen:achKeptOpen,
  /* the one read, ca-14 */
  achMarkLive:achMarkLive, achievementsRead:achievementsRead, ACH_LADDERS:ACH_LADDERS,
  /* every mark holds, ca-15 */

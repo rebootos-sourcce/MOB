@@ -442,6 +442,10 @@ function achEnrol(p,id,act,now){
  if(!xwIsChallenge(id))return {ok:false, err:'that is not a challenge'};
  var cur=achEnrolOf(p,id), st=cur?cur.st:null;
  if(A.from.indexOf(st)<0)return {ok:false, err:st?'it is '+st+' already':'it has not been taken on'};
+ /* NOTHING CLOSES ON NO DAYS, 1 January, the Compass plan. A level closes
+    itself when its done days reach it (chalLevelKept), and the press that
+    closes a challenge is refused until the first level is kept. */
+ if(act==='complete'&&chalLevelKept(p,id)<1)return {ok:false, err:'the days are not done'};
  var errs=[], old=achValidate(errs,(p&&p.achieve)||achBlank(),'achieve');
  if(errs.length)return {ok:false, err:errs.join('; ')};
  var stamp=new Date(now||Date.now()).toISOString();
@@ -450,6 +454,12 @@ function achEnrol(p,id,act,now){
  next.enrol=(old.enrol||[]).filter(function(x){return x.id!==id;}).concat([row]);
  var v=achValidate(errs,next,'achieve');
  return errs.length?{ok:false, err:errs.join('; ')}:{ok:true, achieve:v, row:row};}
+/* a stop a person already held when the swing's two numbers moved: its seal
+   whole, or a challenge taken on before CQ_SWING_SINCE. Nothing goes down */
+function achKeptOpen(p,k){
+ var s=achSeals(p)[k]; if(s&&s.rel&&s.rit&&s.aff)return true;
+ var e=achEnrolOf(p,'ch:st:'+k);
+ return !!(e&&typeof e.at==='string'&&e.at<CQ_SWING_SINCE);}
 /* why the one writer would refuse a day on this challenge, or null.
 
    A COMPASS STATION IS MARKED ONLY OPEN AND TAKEN ON, 19 December, the site
@@ -476,7 +486,11 @@ function chalMarkRefusal(p,id,o){
  if(at===null)return null;
  if(o&&Object.prototype.hasOwnProperty.call(o,'cq')){
   var cq=(typeof o.cq==='number'&&isFinite(o.cq))?o.cq:null;
-  if(cq===null||Math.max(achHi(p),cq)<at)return 'locked';}
+  /* a swing's door may be taken from the foot of the swing, and one taken
+     that way stays markable. It does not open the stop on the map */
+  var sw=SWINGS.some(function(x){return swingDoor(x)===id;})
+   &&((cq!==null&&cq>=CQ_SWING_LO)||!!(e&&e.at>=CQ_SWING_SINCE));
+  if(cq===null||(!sw&&Math.max(achHi(p),cq)<at&&!achKeptOpen(p,k)))return 'locked';}
  return e?null:'off';}
 /* ============================================================
    ONE READ OF EVERY TARGET, ca-14. achievementsRead(p, o) answers, for every
@@ -723,7 +737,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{UNL
  achCqNow:achCqNow, achHiOf:achHiOf, achSealParts:achSealParts, achFetterReleased:achFetterReleased,
  /* taking a challenge on, ca-13 */
  ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
- achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal,
+ achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal, achKeptOpen:achKeptOpen,
  /* the one read, ca-14 */
  achMarkLive:achMarkLive, achievementsRead:achievementsRead, ACH_LADDERS:ACH_LADDERS,
  /* every mark holds, ca-15 */

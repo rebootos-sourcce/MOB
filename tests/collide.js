@@ -427,15 +427,15 @@ for(const w of [[1600,1000],[390,844]]){
       as wrong on the first run of this check */
    const words=e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),a=[];let n;
     while((n=w.nextNode()))if(n.nodeValue.trim())a.push(n.nodeValue.trim());return a.join(' ').replace(/\s+/g,' ');};
-   /* a row's own words are its number and its name, and on the one unfurled row that is shut the comp's
-      "Opens at CQ n": nothing else is a caption */
+   /* CHANGED 1 January: a row's own words are its name, with no number and no
+      "opens at": nothing else is a caption */
    const capt=[...rail.querySelectorAll('.cs-h')]
     .map(words)
-    .filter(t=>!/^\d{1,2} [A-Za-z][A-Za-z -]*(?: Opens at CQ \d{1,3})?$/.test(t));
+    .filter(t=>!/^[A-Za-z][A-Za-z -]*$/.test(t));
    /* a row's mark and its state agree: a ring when open, a padlock when shut, a tick when whole */
    const state=[...rail.querySelectorAll('.cs-r')].filter(e=>{const m=e.querySelector('.cs-m'); if(!m)return true;
     const kind=m.getAttribute('data-tip-k'), lock=!!m.querySelector('rect'), ring=!!m.querySelector('circle:not([fill])')||!!m.querySelector('circle[fill=none]');
-    return e.classList.contains('open')?false:(kind==='Shut'?!lock:(kind==='Open'?!ring:kind!=='Completed'));}).map(e=>e.getAttribute('data-cs'));
+    return e.classList.contains('open')?false:(kind==='Not open yet'?!lock:(kind==='Open to you'?!ring:kind!=='Kept'));}).map(e=>e.getAttribute('data-cs'));
    const tips=[...rail.querySelectorAll('.cs-r')].filter(e=>!e.getAttribute('data-tip')).length;
    /* a press on a row selects the station: the row unfurls, the board marks it, the plate names it */
    const row=document.querySelector('#clrail .cs-r[data-cs="5"]');const k=row&&LAW_TEACHER[row.querySelector('.cs-nm').textContent];

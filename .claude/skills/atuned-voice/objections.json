@@ -39,7 +39,7 @@
         "\\bgive or take\\b",
         "±",
         "\\+/-\\s*\\d",
-        "\\bswing\\b\\s*,?\\s*(?:<[^>]*>)?\\s*$",
+        "(?<![Tt]he )\\bswing\\b\\s*,?\\s*(?:<[^>]*>)?\\s*$",
         "\\bswing,?\\s*(?:<[^>]*>)?\\s*\\d",
         "\\bmargin of error\\b",
         "\\berror bars?\\b",

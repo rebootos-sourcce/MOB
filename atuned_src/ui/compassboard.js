@@ -9,7 +9,7 @@
      the face is Source's own (SrcFace, ui/srcface.js), the app's one canvas,
        mounted here and handed back on leaving;
      a station is open as csStations says it is;
-     a circle is behind, current or ahead by circleAt on expression, the
+     a circle is behind, current or ahead by circleAt on coherence, the
        reading the descent's own list uses;
      a circle is held (red) only through computeSeen().inferno, which is the
        plan's own gate on that reading (sightR, ui/lock.js);
@@ -28,7 +28,7 @@
    rm draw one still frame.
    ============================================================ */
 /* set while a page card draws the example board */
-var CB_YOU_PLAIN=false;
+var CB_YOU_PLAIN=true;
 var CBOARD=(function(){
  var SEATS=BANDS;
  var W=1100,H=944,M=115,CX=550,CY=459,FR=150,HR=168,G=82,TAU=Math.PI*2;
@@ -143,15 +143,18 @@ var CBOARD=(function(){
  var RAMP=[[9,[104,104,168]],[7,[110,126,190]],[5,[118,164,204]],[3,[160,206,212]],[1,[240,232,206]]];
  function ramp(c){for(var i=1;i<RAMP.length;i++){var a=RAMP[i-1],b=RAMP[i];if(c>=b[0])return mixc(a[1],b[1],(a[0]-c)/(a[0]-b[0]));}return RAMP[RAMP.length-1][1];}
  var EMBER=[240,98,92];
- /* the app's own band for a circle (circleAt, engine/data/compass.js): equal ninths under 41 */
- function band(c){return [41-c*41/9,41-(c-1)*41/9];}
+ /* the app's own band for a circle (circleAt, engine/data/compass.js): equal ninths under CQ_SWING_LO */
+ function band(c){return [CQ_SWING_LO-c*CQ_SWING_LO/9,CQ_SWING_LO-(c-1)*CQ_SWING_LO/9];}
  /* what ties a station to a circle: its red tag is a circle's governor word, or a descent row of that name carrying a layer */
  function person(){
-  var r=computeSeen(),unread=!!r.unread,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100),ex=unread?100:r.EX;
-  var here=unread?null:circleAt(ex),depth=here?here.c:null;
-  /* the best expression this record has shown, now or in a history row: an
+  var r=computeSeen(),unread=!!r.unread,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100);
+  /* THE PLACE IS READ OFF COHERENCE, 1 January. It was read off expression,
+     which is coherence with the shadow's pull taken off, so a person at 37
+     stood deeper than one at 20 */
+  var here=unread?null:circleAt(cq),depth=here?here.c:null;
+  /* the best coherence this record has shown, now or in a history row: an
      adventure found stays found when the reading drops */
-  var best=unread?NaN:((CURP&&CURP.history)||[]).reduce(function(m,h){return typeof h.ex==='number'&&h.ex>m?h.ex:m;},ex);
+  var best=unread?NaN:((CURP&&CURP.history)||[]).reduce(function(m,h){return typeof h.cq==='number'&&h.cq>m?h.cq:m;},cq);
   var held=csHeld(r);
   var walk=T0.slice().sort(function(a,b){return a.at-b.at||a.i-b.i;});
   var R=buildRoad();R.T=track(R.raw,R.raw.map(function(p){return [p[0],p[1]];}));var T=R.T,L0=R.loops[0],n0=(L0.s1-L0.s0)/9;
@@ -174,18 +177,18 @@ var CBOARD=(function(){
   var next=sts.filter(function(s){return !s.open;})[0]||null,nextC=null,you;
   if(depth!==null){
    /* inside the nine: how far through this circle's own band */
-   var cc=circles[9-depth],bd=band(depth),f=cl((ex-bd[0])/(bd[1]-bd[0]),0,1);
+   var cc=circles[9-depth],bd=band(depth),f=cl((cq-bd[0])/(bd[1]-bd[0]),0,1);
    you=f<.5?cc.s0+20+(f/.5)*(cc.m-52-cc.s0-20):cc.m+52+((f-.5)/.5)*(cc.s1-18-cc.m-52);
    nextC=depth>1?depth-1:0; /* 0 is the way out */
   }else if(unread)you=2;
   else if(!next)you=T.L;
   else{var open=sts.filter(function(s){return s.open;});
    var gate=gates.filter(function(g){return g.at===next.at&&!g.open;})[0],nS=gate?gate.s:next.s-34;
-   if(!open.length)you=L0.s1+(nS-66-L0.s1)*cl((cq-41)/(next.at-41),0,1);
+   if(!open.length)you=L0.s1+(nS-66-L0.s1)*cl((cq-CQ_SWING_LO)/(next.at-CQ_SWING_LO),0,1);
    else{var aL=Math.max.apply(null,open.map(function(s){return s.at;})),sL=Math.max.apply(null,open.map(function(s){return s.s;}));
     var fr=cl((cq-aL)/(next.at-aL),0,1),a2=sL+46,b2=nS-24;if(b2<a2)a2=b2=(sL+nS)/2;you=a2+(b2-a2)*fr;}}
   var su=cqSuff(r);
-  return {key:S.who+'|'+clId(),cq:cq,ex:ex,unread:unread,depth:depth,dq:unread?0:r.DQ,rad:r.radiance,hue:auraHue(r),dark:r.darkB,benign:r.benign,r:r,R:R,sts:sts,gates:gates,courts:courts,circles:circles,next:next,you:you,
+  return {key:S.who+'|'+clId(),cq:cq,unread:unread,depth:depth,dq:unread?0:r.DQ,rad:r.radiance,hue:auraHue(r),dark:r.darkB,benign:r.benign,r:r,R:R,sts:sts,gates:gates,courts:courts,circles:circles,next:next,you:you,
     /* the figure as the page says it everywhere: the dash while nothing is read, the word while laws are open, else the percent */
     cqt:unread?'\u2013':(su.show?fmtPct('cq',r.CQ):su.word),
     courtAt:function(s){if(s<R.loops[0].s1+1){var i=cl(Math.floor((s-L0.s0)/n0),0,8);return {k:-1,col:circles[i].col,mid:circles[i].col};}
@@ -492,11 +495,12 @@ var CBOARD=(function(){
   if(LB&&LB.side)USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
   var you=CB_YOU_PLAIN?'You':'You, CQ '+P.cqt,yp=place(q.x,q.y,you,pref);pill(yp.x,yp.y,you,'you',a);
   if(P.next&&a>0&&P.depth===null){var gt=P.gates.filter(function(z){return z.at===P.next.at&&!z.open;})[0],at=gt?P.R.T.at(gt.s):P.sts.filter(function(s){return s.i===P.next.i;})[0];
-   var p=place(at.x,at.y,String(P.next.at),at.y>H-M-70?[[52,0]]:null);pill(p.x,p.y,String(P.next.at),'gate',a);}
+   /* the name of the next stop, never its number */
+   var p=place(at.x,at.y,P.next.nm,at.y>H-M-70?[[52,0]]:null);pill(p.x,p.y,P.next.nm,'gate',a);}
   var id=hoverI>=0?hoverI:selI;var s=P.sts.filter(function(z){return z.i===id;})[0];
   /* limbo and its pocket are named for somebody standing there, or on a hover; the rest of the time they are a drawing */
   if(LB){if(!LB.side)USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
-   if(LB.lit||hoverL==='limbo'){var pl=place(LB.at[0],LB.at[1],'Limbo',[[-6,-18],[0,30]]);LB.lab=[pl.x,pl.y];pill(pl.x,pl.y,'Limbo','word',a);}else LB.lab=[LB.at[0],LB.at[1]];
+   if(LB.lit||hoverL==='limbo'){var pl=place(LB.at[0],LB.at[1],'The swing',[[-6,-18],[0,30]]);LB.lab=[pl.x,pl.y];pill(pl.x,pl.y,'The swing','word',a);}else LB.lab=[LB.at[0],LB.at[1]];
    if(LB.side&&(LB.lit&&!STK||LB.mine||hoverL==='side')){var pe=place(LB.E[0],LB.E[1],'Side quest',[[2,-34]]);pill(pe.x,pe.y,'Side quest','side',a);}}
   if(s){var u=hoverI>=0?1:EOUT((t-selT-.1)/.28);if(u>0){var p2=place(s.x,s.y,s.nm);pill(p2.x,p2.y+(1-u)*5,s.nm,'word',u);}}}
 
@@ -508,8 +512,7 @@ var CBOARD=(function(){
   g.save();g.setLineDash([2,9]);g.lineDashOffset=still?0:-dir*(t*14);path(function(){T.sub(g,a,b);},3,'rgba(246,242,234,.85)');g.restore();
   if(u<1){var q=T.at(head);g.save();g.globalCompositeOperation='lighter';glow(q.x,q.y,30,ACC,.75);disc(q.x,q.y,4,'#fff');g.restore();}
   /* each gate the light passes answers with its own number */
-  if(dir>0)P.gates.forEach(function(gt){if(gt.open||gt.s<=youS||gt.s>s.s+1||head<gt.s)return;var q=T.at(gt.s);ring(q.x,q.y,21,1.4,A(ACC,.75));
-   if(!(P.next&&gt.at===P.next.at)){var p=place(q.x,q.y,String(gt.at));pill(p.x,p.y,String(gt.at),'word',.95);}});}
+  if(dir>0)P.gates.forEach(function(gt){if(gt.open||gt.s<=youS||gt.s>s.s+1||head<gt.s)return;var q=T.at(gt.s);ring(q.x,q.y,21,1.4,A(ACC,.75));});}
 
  /* ---------- limbo, and the pocket beside it ----------
     The owner, 26 December: "Limbo's expression, keep it." From 40 to 60 a person climbs, slips back and climbs
@@ -520,15 +523,15 @@ var CBOARD=(function(){
  var LB=null;
  /* where a coherence sits on the road: along circle 1's stretch, over the crossing, then between two stations by their own numbers */
  function sOf(q){var L=P.sts,l0=P.R.loops[0],c=P.circles[8],bd=band(1);
-  if(q<=41)return c.s0+cl((q-bd[0])/(bd[1]-bd[0]),0,1)*(c.s1-c.s0);
+  if(q<=CQ_SWING_LO)return c.s0+cl((q-bd[0])/(bd[1]-bd[0]),0,1)*(c.s1-c.s0);
   var i=-1;L.forEach(function(z,k){if(z.at<=q)i=k;});
-  if(i<0)return l0.s1+(L[0].s-34-l0.s1)*(q-41)/(L[0].at-41);
+  if(i<0)return l0.s1+(L[0].s-34-l0.s1)*(q-CQ_SWING_LO)/(L[0].at-CQ_SWING_LO);
   var n=L[i+1];return n?L[i].s+(n.s-L[i].s)*cl((q-L[i].at)/(n.at-L[i].at),0,1):L[i].s;}
  function sideOn(){try{return typeof questCalm==='function'&&questCalm();}catch(e){return false;}}
  /* a quest of the person's own, waiting for an answer or under way */
  function sideMine(){try{var w=questWaiting(); return !!(avOwn()&&((w&&(!w.def||w.def.kind==='side'))||questSideMine(CURP)));}catch(e){return false;}}
  function limbo(t,al){
-  var T=P.R.T,a=sOf(41.5),b=sOf(60),L=b-a,N=90,dn=[],j,k,v,q,f,lit=!P.unread&&P.cq>=40&&P.cq<=60;
+  var T=P.R.T,a=sOf(CQ_SWING_LO+.5),b=sOf(CQ_SWING_HI),L=b-a,N=90,dn=[],j,k,v,q,f,lit=!P.unread&&P.cq>=CQ_SWING_LO&&P.cq<CQ_SWING_HI;
   for(j=0;j<=N;j++){v=j/N;q=T.at(a+L*v);f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;dn.push([q.x-q.uy*f,q.y+q.ux*f]);}
   for(k=0;k<4;k++)dn=dn.map(function(z,m){return m&&m<N?[(dn[m-1][0]+2*z[0]+dn[m+1][0])/4,(dn[m-1][1]+2*z[1]+dn[m+1][1])/4]:z;});
   var len=[0];for(j=1;j<=N;j++)len.push(len[j-1]+Math.hypot(dn[j][0]-dn[j-1][0],dn[j][1]-dn[j-1][1]));
@@ -537,9 +540,14 @@ var CBOARD=(function(){
   g.save();g.setLineDash([5,8]);g.lineDashOffset=still||!lit?0:t*9;path(function(){dn.forEach(function(z,m){m?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);});},1.8,'rgba(214,228,240,.55)');g.restore();
   if(lit)for(k=0;k<3;k++){v=((still?.2:t*.075)+k/3)%1;q=at(len[N]*(1-v));g.save();g.globalAlpha=al*Math.min(1,v/.12,(1-v)/.12);glow(q[0],q[1],13,[224,236,250],.5);disc(q[0],q[1],3.2,'rgba(236,244,250,.95)');g.restore();}
   /* the pocket: between the corner of the climb and the corner of the road outside it, wherever the wells have bent them */
-  var side=sideOn(),IN=T.at(b),OUT=T.at(P.circles[3].s0),E=[IN.x+(OUT.x-IN.x)*.56,IN.y+(OUT.y-IN.y)*.56+8];
+  /* the pocket keeps the place he approved on 26 December, a third of the way
+     from Detachment to Courage. It was read off sOf(60), which is now the
+     first stop itself, and the pocket landed on the road */
+  var dt=P.sts.filter(function(z){return z.nm==='Detachment';})[0], cg=P.sts.filter(function(z){return z.nm==='Courage';})[0];
+  var pb=dt&&cg?dt.s+(cg.s-dt.s)/3:b;
+  var side=sideOn(),IN=T.at(pb),OUT=T.at(P.circles[3].s0),E=[IN.x+(OUT.x-IN.x)*.56,IN.y+(OUT.y-IN.y)*.56+8];
   if(side){
-   var mine=sideMine(),A0=T.at(a+L*.885),C=[A0.x-30,A0.y-2],G=[82,215,164],bz=function(u){var w=1-u;return [w*w*A0.x+2*w*u*C[0]+u*u*E[0],w*w*A0.y+2*w*u*C[1]+u*u*E[1]];};
+   var mine=sideMine(),A0=T.at(a+(pb-a)*.885),C=[A0.x-30,A0.y-2],G=[82,215,164],bz=function(u){var w=1-u;return [w*w*A0.x+2*w*u*C[0]+u*u*E[0],w*w*A0.y+2*w*u*C[1]+u*u*E[1]];};
    var br=function(){for(var m=0;m<=20;m++){var z=bz(m/20);m?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);}};
    path(br,15,A(G,.13));path(br,2.4,A(G,.8));
    if(lit||mine)glow(E[0],E[1],38,G,mine?.45:.28);
@@ -622,17 +630,18 @@ var CBOARD=(function(){
   mkBtn('src','data-cl','src');}
  function setA(b,k,v){if(b.getAttribute(k)!==v)b.setAttribute(k,v);}
  function labelHits(){
-  P.sts.forEach(function(s){var b=btns['s'+s.i],n=s.i+1;
-   setA(b,'aria-label','Station '+n+', '+s.nm+(s.open?'':', opens at coherence '+s.at));
-   setA(b,'data-tip-k',s.nm);setA(b,'data-tip','Station '+n+', '+s.seat+'. '+(s.open?'Open.':'Opens at coherence '+s.at+'.'));
+  var T=csStations();
+  P.sts.forEach(function(s){var b=btns['s'+s.i],z=T[s.i];
+   setA(b,'aria-label',s.nm+', '+csStateWord(z));
+   setA(b,'data-tip-k',s.nm);setA(b,'data-tip',csStopSay(z));
    setA(b,'aria-pressed',s.i===selI&&!selC?'true':'false');});
   P.circles.forEach(function(c){var b=btns['c'+c.c];
-   var st=(c.behind?'Behind you.':c.here?'You are in this one.':'Ahead.')+(c.held?' Still held.':'');
-   setA(b,'aria-label','Circle '+c.c+'. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
+   var nm=circleName(CIRCLES[c.c-1]), st=c.held?'Still held':c.here?'You are here':c.behind?'Behind you':'Below you';
+   setA(b,'aria-label',nm+', '+st);setA(b,'data-tip-k',nm);setA(b,'data-tip',st+'.');
    setA(b,'aria-pressed',selC===c.c?'true':'false');});
   P.circles.forEach(function(c){var b=btns['a'+c.c]; if(!b)return; var nm=MED_ADV[c.c].nm;
    b.hidden=!c.found;setA(b,'data-conf',c.conf);setA(b,'aria-label',nm);setA(b,'data-tip-k',nm);setA(b,'data-tip',unpackOf('med '+nm.toLowerCase()));});
-  setA(btns.limbo,'aria-label','Limbo, 40 to 60');setA(btns.limbo,'data-tip-k','Limbo');
+  setA(btns.limbo,'aria-label','The swing');setA(btns.limbo,'data-tip-k','The swing');
   setA(btns.limbo,'data-tip','From 40 to 60. You climb, slip back and climb again.');
   setA(btns.side,'aria-label',sideMine()?'Side quest. One is yours now.':'Side quest');setA(btns.side,'data-tip-k','Side quest');
   setA(btns.side,'data-tip',sideMine()?'One is yours now. Press to open it.':'A short branch off the road. You come back where you left it.');
@@ -682,10 +691,10 @@ var CBOARD=(function(){
   if(fresh){
    unmount();host=h;h.innerHTML='';
    cv=document.createElement('canvas');cv.className='cb-cv';cv.setAttribute('role','img');
-   cv.setAttribute('aria-label','The compass: one road round your own face, the nine circles first and then the 21 stations.');
+   cv.setAttribute('aria-label','The compass: one road round your own face, the nine places on the way down first and then the stops on the way up.');
    g=cv.getContext('2d');
    face=document.createElement('div');face.className='cb-face';
-   hits=document.createElement('div');hits.className='cb-hits';hits.setAttribute('role','group');hits.setAttribute('aria-label','Circles and stations');
+   hits=document.createElement('div');hits.className='cb-hits';hits.setAttribute('role','group');hits.setAttribute('aria-label','Places and stops');
    h.appendChild(cv);h.appendChild(face);h.appendChild(hits);
    loadMarks().then(poke);
    if(document.fonts&&document.fonts.load)document.fonts.load('600 15px Onest').then(poke,function(){});}
@@ -704,11 +713,12 @@ var CBOARD=(function(){
   csWho();
   var old=P,p=person(),newWho=fresh||!old||old.key!==p.key;
   P=p;
-  if(newWho){t0=performance.now();arriving=fresh||!old||old.key!==p.key;wakeT={};cwake={};releaseAt={};BEND.ease={};youAnim=null;ans=null;deliverAt=-1e9;hoverI=-1;hoverC=0;selI=CONE.cs;selT=-9;selC=CONE.circle||0;sounded=false;}
+  if(newWho){t0=performance.now();arriving=fresh||!old||old.key!==p.key;wakeT={};cwake={};releaseAt={};BEND.ease={};youAnim=null;ans=null;deliverAt=-1e9;hoverI=-1;hoverC=0;selI=CONE.swing==null?CONE.cs:-1;selT=-9;selC=CONE.circle||0;sounded=false;}
   var t=now();
   changes(t);
   var sc=CONE.circle||0;
-  if(!newWho&&(selI!==CONE.cs||selC!==sc)){selI=CONE.cs;selC=sc;selT=t;ans=null;sounded=true;}
+  var si=CONE.swing==null?CONE.cs:-1;
+  if(!newWho&&(selI!==si||selC!==sc)){selI=si;selC=sc;selT=t;ans=null;sounded=true;}
   if(newWho||!hits.firstChild)buildHits();
   labelHits();
   if(!still)bendStep(t);
@@ -745,14 +755,14 @@ var CBOARD=(function(){
   if(!P||!cv)return null; var r=cv.getBoundingClientRect();
   /* the fourth is the stretch from 40 to 60, limbo, asked of the road itself
      because the drawn lane is not there until the arrival has played */
-  return P.R.loops.concat([{s0:sOf(41.5),s1:sOf(60)}]).map(function(l){
+  return P.R.loops.concat([{s0:sOf(CQ_SWING_LO+.5),s1:sOf(CQ_SWING_HI)}]).map(function(l){
    function px(s){var a=P.R.T.at(s);return [r.left+OX+a.x*S1,r.top+OY+a.y*S1];}
    var o=[];for(var s=l.s0;s<=l.s1;s+=10){var a=px(s);o.push(a[0].toFixed(1)+' '+a[1].toFixed(1));}
    return {d:'M'+o.join('L'),w:30*S1};});}
  /* limbo's way back, the dashed line beside the road from 40 to 60, as
     limbo() lays it: 31 to the side, drawn in to nothing at both ends */
  function back(){
-  if(!P||!cv)return null; var r=cv.getBoundingClientRect(),a=sOf(41.5),b=sOf(60),o=[],mid=null,N=45;
+  if(!P||!cv)return null; var r=cv.getBoundingClientRect(),a=sOf(CQ_SWING_LO+.5),b=sOf(CQ_SWING_HI),o=[],mid=null,N=45;
   for(var j=0;j<=N;j++){var v=j/N,q=P.R.T.at(a+(b-a)*v),f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;
    var x=r.left+OX+(q.x-q.uy*f)*S1,y=r.top+OY+(q.y+q.ux*f)*S1;o.push(x.toFixed(1)+' '+y.toFixed(1));/* up the straight, not half way: half way is the corner where Non-Harm's
       name stands, and the page card's B ring lay across it */

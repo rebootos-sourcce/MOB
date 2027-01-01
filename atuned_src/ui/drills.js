@@ -1642,7 +1642,7 @@ function runPoleDrill(end){
      lit from a rung the plan hides would show the rung through the side
      door. sightR empties the hidden rungs and the step falls back to depth. */
   var dk=darkRead(r.malig===null?null:r.malig/100,r.EX,typeof sightR==='function'?sightR(r):r),
-   circ=r.complete?circleAt(r.EX):null;
+   circ=r.complete?circleAt(r.CQ):null;
   h+='<div class="pm-eye">The four modes at the floor</div><div class="ad-rows">';
   BLUEPRINT.forEach(function(x){
    h+='<div class="ad-r static" title="'+esc(x.d)+'"><span class="ad-k">'

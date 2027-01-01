@@ -1031,7 +1031,7 @@ ok(lm.fns==='undefined,undefined,undefined','and nothing is left that paints on 
  ok(!lr.turn&&lr.turned,'22 December: no turn circle or eye under the figure, the rail\'s Front | Back turns it, '+JSON.stringify({phone:lr.phone,turn:lr.turn}));
  ok(lr.cone.join()==='cnlrail'&&lr.clIn,'on the Compass the rail shows only the 21 stations, and the list is in the left column and not the stage, '+JSON.stringify(lr.cone));
  ok(lr.fires===1,'a press on a station row fires once, however many times the card was rebuilt, '+lr.fires);
- ok(lr.sw===0&&lr.hd==='Stations'&&lr.climb===true&&lr.cnms===0,'30 November: the Figure is cut, the rail\'s head is the word Stations with no switch, the Compass is the climb whatever was set, and neither side column is in the document, '+JSON.stringify({sw:lr.sw,hd:lr.hd,climb:lr.climb,cnms:lr.cnms}));
+ ok(lr.sw===0&&lr.hd==='The road'&&lr.climb===true&&lr.cnms===0,'30 November: the Figure is cut, the rail\'s head is The road with no switch, the Compass is the climb whatever was set, and neither side column is in the document, '+JSON.stringify({sw:lr.sw,hd:lr.hd,climb:lr.climb,cnms:lr.cnms}));
  ok(lr.en.join()==='enlrail'&&lr.envs.join()==='top,shells'&&lr.enOn===1&&lr.enms===0,
   'Energetics owns the left column: its two views as keys and nothing else, exactly one on, and no side column in the document, '+JSON.stringify({en:lr.en,envs:lr.envs,on:lr.enOn,cnms:lr.enms}));
  /* KV: "If I scroll on the body map, I can't frame it." */
@@ -2062,6 +2062,16 @@ ok(!drag.err,'a node on the wheel is reachable, '+(drag.err||'yes'));
 ok(drag.moved&&drag.moved.length===0,
  'a touch drag across the wheel writes no charge, moved: '+((drag.moved||[]).join(',')||'none'));
 ok(drag.drill>40,'and the tap opens the address instead, got '+drag.drill+' chars');
+/* and a mouse pull changes nothing either, 1 January: it used to set a whole
+   feeling and save it, with no way back */
+{const pull=await touchPg.evaluate(()=>{
+ const before=JSON.stringify(S.charge), cv=document.getElementById('cv'), rect=cv.getBoundingClientRect();
+ const h=HIT.slice().reverse().find(h=>h.k==='node'&&h.n&&h.n.cf&&h.x===undefined); if(!h)return {err:'no node'};
+ const rr=(h.r0+h.r1)/2, aa=(h.a0+h.a1)/2, x=rect.left+h.cx+rr*Math.cos(aa), y=rect.top+h.cy+rr*Math.sin(aa);
+ const ev=(t,cy)=>cv.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:cy,pointerId:1,bubbles:true,pointerType:'mouse',isPrimary:true,buttons:1}));
+ ev('pointerdown',y); for(let d=10;d<=60;d+=10)ev('pointermove',y-d); ev('pointerup',y-60);
+ return {same:JSON.stringify(S.charge)===before};});
+ok(pull.same===true,'a mouse pull across the wheel writes no charge, '+(pull.err||pull.same));}
 /* the canvas must also stop eating the scroll it used to swallow */
 const ta=await touchPg.evaluate(()=>getComputedStyle(document.getElementById('cv')).touchAction);
 ok(ta!=='none','the wheel lets a coarse pointer scroll the page, touch-action is '+ta);
