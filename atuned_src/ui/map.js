@@ -2529,10 +2529,15 @@ function bmSeatSay(st){
 function bmFlowStep(pass){for(var i=0;i<BMFLOW.length;i++)if(pass>=BMFLOW[i][0])return BMFLOW[i][1];return 'blocked';}
 /* the seats the channel is drawn through, top to bottom, read once a frame
    by bmDraw and handed to each panel's channel and to the words between */
+/* the seats' passes are a whole compute() and were worked out on every frame. Kept until the next render, and no
+   longer than a quarter second, so a change that came without a render still arrives */
 function bmFlowCol(){
+ var now=performance.now();
+ if(BM.flowC!==undefined&&BM.flowR===BM.r&&now-BM.flowT<250)return BM.flowC;
+ BM.flowR=BM.r;BM.flowT=now;
  var col=flSeats().map(function(s){return {k:s.p.k,b:K2B[s.p.k],y:PMYP[s.p.k],pass:s.pass};})
   .filter(function(m){return m.y!=null;}).sort(function(a,b){return a.y-b.y;});
- return col.length<2?null:col;}
+ return (BM.flowC=col.length<2?null:col);}
 /* ---------- the camera ---------- */
 /* ONE FIGURE OR TWO. A phone has room for one, and the Masks door wants one:
    a mask is worn on the face, bmDrawMasks draws on the front view only, so a
@@ -2794,12 +2799,21 @@ function bmFrame(now){
     touched it. Every part that runs on a clock says so as it draws (BM.moves), so a saboteur line, a shaking
     wire or a settling mark keeps the loop painting as before. Two paints a second stay, so a change that
     forgot to say BM.dirty is on screen within half a second. The Avatar only. */
- if(BM.host&&BM.host.id==='avfig'&&!moving&&!BM.dirty&&!BM.moves&&BM.ent>3&&now-BM.drawnAt<500
-  &&now-(BM.touched||0)>600
+ /* AND THE BODY RESTS THE SAME WAY, 31 December, the smooth pass. The Body page was painted 60 times a second
+    with nobody touching it. Nothing moving: two paints a second, as the Avatar. Something moving on its own (the
+    rings at a narrowed centre, a breathing glow): 30 a second. A hand on the page, a camera in flight, a change
+    or a tone playing gets every frame. */
+ var id=BM.host&&BM.host.id;
+ if((id==='emap'||id==='avfig')&&!moving&&!BM.dirty&&BM.ent>3&&now-(BM.touched||0)>600
+  &&now-BM.drawnAt<(!BM.moves?500:id==='emap'?BMREST_MS:0)
   &&!(SONIFY_VISUAL&&now<SONIFY_VISUAL.start+SONIFY_VISUAL.duration+100)){BM.raf=requestAnimationFrame(bmFrame);return;}
- BM.moves=false; BM.drawnAt=now;
- bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmHubKeys();bmPainKeys();bmFitPaint();bmDialDraw();
+ /* a frame skipped is time still to be moved through: the springs and pulses take it all at once */
+ var step=Math.min(0.05,(now-(BM.drawnAt||now))/1000)||dt;
+ /* dirty is cleared before the draw, so a draw that needs the next frame whole (a wire still arriving) keeps it */
+ BM.moves=false; BM.drawnAt=now; BM.dirty=false;
+ bmDraw(step);bmOverlay();bmSeatPos();bmHubKeys();bmPainKeys();bmFitPaint();bmDialDraw();
  BM.raf=requestAnimationFrame(bmFrame);}
+var BMREST_MS=30;
 /* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
    there. A real ratio, never a label: 1.0x until a region is opened. */
 function bmFitPaint(){
@@ -3040,9 +3054,13 @@ function bmLimbLoad(q){
 function bmDrawLimbs(g,vs,dl){
  if(!BM.ov.on.addr||BM.q)return;
  var r=bmLimbR(), A=dl.addr*((BM.conn&&BM.conn.on)||BM.focA?.4:1);
+ /* a diamond is stood clear of the rings by walking every place three times. It only moves when a camera or the
+    layout does, so it is kept until one of them has */
+ var P=BM.pa, key=[P.cam.x,P.cam.y,P.cam.z,P.cx,BM.H,BM.dpr,BMLAY.key].join('|');
  limbPoints().forEach(function(q){var v=q.face==='back'?1:0;
   if(vs.indexOf(v)<0)return;
-  var s=bmLimbAt(q,v), hov=BM.hoverLimb===q, d=hov?r+1:r;
+  var kept=q.kept&&q.kept[v], s=kept&&kept.key===key?kept.s:((q.kept=q.kept||{})[v]={key:key,s:bmLimbAt(q,v)}).s;
+  var hov=BM.hoverLimb===q, d=hov?r+1:r;
   g.beginPath();g.moveTo(s[0],s[1]-d);g.lineTo(s[0]+d,s[1]);g.lineTo(s[0],s[1]+d);g.lineTo(s[0]-d,s[1]);g.closePath();
   var w=bmLimbLoad(q);
   if(w.ch>0){var col=bmVivid(bmSeatC(BY[w.id].b));
@@ -4034,10 +4052,9 @@ function bmRegBar(){
   var top=(r&&!r.unread)?bmPartTop(pt,vn,s):null;
   var sw=s?(s==='l'?', left':', right'):'';
   var t=bmPartName(pt,vn)+sw+(vn==='back'?', back':', front');
-  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the percent pill is gone from the button. In its
-     place a 3 pixel bar along the inside bottom edge, from the left, as wide as the pill's own number (pct, the figure
-     fmtPct prints) and in the chakra colour of the seat the pill took (insFlowSw, FLOW_MID). No number is printed on
-     the button. */
+  /* The button fills from the bottom, as high as the part's heaviest charge (pct, the figure fmtPct prints), in the
+     chakra colour of that address's seat (insFlowSw, FLOW_MID). No number is printed on the button. Owner ruling,
+     31 December, over the 3 pixel bar of 21 December. */
   var pill='', say='';
   if(top){var fp=fmtPct('charge',top.sq), wp=pct('charge',top.sq);
    pill='<i class="bm-bar" style="--c:'+insFlowSw(top.b)+';--w:'+wp+'%" data-bmw="'+wp+'"></i>';
@@ -4560,7 +4577,7 @@ function bmRender(r,host){
   BM.who=who;BM.whoI=S.who;
   /* another person's masks are not this one's filling in */
   BMG.masks.forEach(function(k){k.shown=null;});bmDialReset();}
- BM.r=r; bmSabRefresh(r); bmHubRefresh(r); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
+ BM.r=r; BM.flowC=undefined; bmSabRefresh(r); bmHubRefresh(r); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
  var seats=flSeats();
  bmSeats(seats);
  pmLayerBar(r); bmBars(); bmOvPaint(r);
