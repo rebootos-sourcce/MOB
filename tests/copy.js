@@ -70,6 +70,7 @@ const BANNED=[
     ("It never holds the name you enter") is a different thing and still true,
     so only the device-wide promise is banned. */
  ['app', /\bfirst name goes to (?:SeaQ|CQ)\b/i, 'the app takes the first name out since 1 January'],
+ ['funnel', /\bfirst name goes to (?:SeaQ|CQ)\b/i, 'the app takes the first name out since 1 January'],
  ['all', /\bname you enter\b[^.]{0,12}\bnever leaves\b/i, 'the first name goes to CQ since 22 December'],
  /* 21 December: Guest left the door on 12 November and the owner then ruled the
     corner Skip out as well, so Terms section 5 said a way in that is not there.
@@ -173,12 +174,12 @@ const REQUIRED=[
   'published provider retention window'],
  ['privacy-page', [/\bdo not promise zero retention\b/i],
   'no unsupported zero retention promise'],
- ['privacy-page', [/\bfirst name\b/i, /\bCQ\b/, /\bso it can say it\b/i],
-  'the first name goes to CQ so it can say it'],
- ['privacy-page', [/\bprofile name\b/i, /\bnot sent as a separate field\b/i],
-  'profile name is not sent as a separate field'],
- ['privacy-page', [/\btext\b/i, /\bspeech\b/i, /\bHelp\b/, /\bidentifying details\b/i],
-  'speech and Help text can contain identifying details'],
+ /* TURNED OVER, 1 January: the page said the first name goes to CQ. The
+    approved top part says it never does, and these hold what it says now */
+ ['privacy-page', [/\bname\b/i, /\bnever go to the AI\b/i], 'that their name never goes to the AI'],
+ ['privacy-page', [/\bSettings, Privacy\b/, /\bnothing is sent\b/i], 'the switch that stops the AI'],
+ ['privacy-page', [/\bno tool catches every name\b/i], 'that no tool catches every name'],
+ ['privacy-page', [/\btells a story only you could tell\b|\bstory only you could tell\b/i], 'that their own words can point to them'],
  ['privacy-page', [/\bfirst visit\b/i, /\bsends?\b/i, /\bserver\b/i, /\brandom code\b/i, /\btopic\b/i],
   'one plain sentence naming what a first visit sends'],
  /* the core journey count, 24 December (ui/auth.js authActs): what a step
@@ -301,9 +302,9 @@ function hold(scope,surface,text,need){
   fail('self','a complete privacy footer is called incomplete');
  /* Old provider and absolute name claim must fail the new transport contract. */
  const old=missing('privacy-page','The voice sends its lines to ElevenLabs. The name you enter never leaves this device.');
- const voiceRequirements=['one sentence naming OpenAI and the voice lines it gets','the first name goes to CQ so it can say it','profile name is not sent as a separate field','speech and Help text can contain identifying details','Audiobook can request the next line before playback','published provider retention window','no unsupported zero retention promise'];
+ const voiceRequirements=['one sentence naming OpenAI and the voice lines it gets','that their name never goes to the AI','the switch that stops the AI','that no tool catches every name','Audiobook can request the next line before playback','published provider retention window','no unsupported zero retention promise'];
  if(!voiceRequirements.every(w=>old.includes(w)))fail('self','obsolete speech disclosure is not rejected');
- const truthful='The voice sends its lines to OpenAI. Your first name goes to CQ so it can say it. The rest of your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details. Audiobook may request the next line before you hear it. Abuse-monitoring logs may be retained for up to 30 days. We do not promise zero retention.';
+ const truthful='The voice sends its lines to OpenAI. Your name and your email never go to the AI. Turn it off under Settings, Privacy, and nothing is sent. No tool catches every name. Audiobook may request the next line before you hear it. Abuse-monitoring logs may be retained for up to 30 days. We do not promise zero retention.';
  if(missing('privacy-page',truthful).some(w=>voiceRequirements.includes(w)))fail('self','current speech disclosure is not accepted');
  /* and the Discord row before it said who else can read the channel */
  if(missing('privacy-page','Discord holds what you send from Help, in a channel our team reads.').indexOf('that anyone who can read the Discord channel can read what Help sends')<0)
