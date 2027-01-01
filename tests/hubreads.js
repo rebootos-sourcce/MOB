@@ -51,7 +51,7 @@ const g = t => console.log('\n=== ' + t + ' ===');
     g('THE PAGE · worked example ' + who);
     const see = await p.evaluate(async who => {
       loadP(who); render(); const o = {};
-      await GO(TAB.SUMMARY); o.dq = (/Shadow weight is (\d+)%/.exec(document.getElementById('sum').innerText) || [])[1];
+      await GO(TAB.SUMMARY); /* the reading is page 4 since 1 January */ document.querySelector('#sumstackl .ss-bar[data-pg="4"]').click(); o.dq = (/Shadow weight is (\d+)%/.exec(document.getElementById('sum').innerText) || [])[1];
       o.stack = document.getElementById('sumstackl').innerText;
       await GO(TAB.RITUAL); o.cq = document.querySelector('.r9-cqv').textContent.trim();
       await GO(TAB.ACHIEVE); o.earned = [...document.querySelectorAll('#ach .ach-ic[data-state="earned"]')].map(e => e.getAttribute('data-tip-k'));

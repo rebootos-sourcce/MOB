@@ -133,7 +133,9 @@ function READ() {
         Born bar prints the day the person typed */
      ok(/1988-04-12/.test(s.born) && /Aries/.test(s.sun), tag + ': the Born bar carries the typed day and the Sun bar its sign, ' + JSON.stringify({ born: s.born, sun: s.sun }));
     } else {
-     ok(s.chips === 0, tag + ': no strip without a birth');
+     /* TURNED OVER 1 January: the index keeps its four groups with no birth, so rows stand there, and
+        none of them is a sign read off a birth */
+     ok(s.sun === '', tag + ': no sky without a birth');
     }
     ok(!s.nul, tag + ': no line on the Summary reads null');
     if (SHOTS) {

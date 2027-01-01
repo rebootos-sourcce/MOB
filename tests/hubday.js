@@ -37,7 +37,9 @@ const flat = s => String(s).replace(/ ([.,;:!?])/g, '$1').replace(/\s+/g, ' ').t
     if (typeof OB !== 'undefined' && OB.open) obClose();
     window.ASK = t => { HUB.log.splice(0, HUB.log.length - 1); const last = HUB.log[HUB.log.length - 1]; const took = hubTry(t), now = HUB.log[HUB.log.length - 1]; return { took, line: now && now !== last ? now.line : '' }; };
     /* the Summary as drawn, the hover meanings out, and the Energetics bars */
-    window.PAGE = () => { setTab(TAB.SUMMARY); render(); const c = document.getElementById('sumbody').cloneNode(true);
+    window.PAGE = () => { setTab(TAB.SUMMARY); render();
+      /* TURNED OVER 1 January: today's reading is the Summary's page 4 */
+      const row = document.querySelector('#sumstackl .ss-bar[data-pg="4"]'); if (row) row.click(); const c = document.getElementById('sumbody').cloneNode(true);
       c.querySelectorAll('.s-un').forEach(e => e.remove()); c.querySelectorAll('p,div').forEach(e => e.append(' '));
       const t = c.textContent; setTab(TAB.STORY); return t; }; });
   const say = t => p.evaluate(t => ASK(t), t);

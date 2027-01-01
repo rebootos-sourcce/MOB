@@ -220,15 +220,15 @@ var GUIDE={
    say:'Marks the ritual on show done for today.'}]},
  /* SUMMARY: Root Energetics on the left (#sumstack), the name, the voice
     and the reading in the centre (sumRender, ui/summary.js; sumTalkBtn,
-    ui/sumtalk.js), and the Insight rail */
+    ui/sumtalk.js), and no rail on the right */
  sum:{nm:'Summary', rows:[
   {q:'#sumstack', ic:'seats', nm:'Energetics',
    say:'Your birth chart, your numbers, your design, your root, your domain and your archetypes, one row each.'},
   {q:'#sumtalkb', ic:'talk', nm:'SeaQ',
    say:'Talk with SeaQ about this reading. Press it again to stop.'},
-  {q:'#sumbody .sg-story', ic:'insight', nm:'Reading',
-   say:'Your reading, from your birth details and everything read since.'},
-  GD_LEFT].concat(GD_RAIL)},
+  {q:'#sumbody .sm-title', ic:'insight', nm:'Page',
+   say:'The page you picked on the left. The last one moves as you tell stories.'},
+  GD_LEFT]},
  /* COMPASS, the climb alone since 30 November: the rail (clRailIn), the
     board (clRender) and the reading card (coneRead, ladderHtml, coneGraph),
     all ui/cone.js */
