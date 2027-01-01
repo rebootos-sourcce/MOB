@@ -1155,8 +1155,9 @@ function hubCardPaint(){
   if(box){box.insertAdjacentHTML('beforeend','<div class="st-hcard" id="hubcard" role="group" aria-label="SeaQ offers" hidden></div>'); c=box.lastChild;}}
  if(!c)return;
  var friendAskOn=typeof friendAskShows==='function'&&friendAskShows();
+ c.classList.remove('st-hnote');
  if(friendAskOn&&!HUB.armed&&!HUB.hush){c.style.visibility=''; c.classList.remove('st-hsize'); c.hidden=false;
-  c.innerHTML='<span class="st-hheard">'+hubEsc(FRIEND_ASK)+'</span><button type="button" class="st-qrl-btn" id="friendyes">Yes</button><button type="button" class="st-qrl-btn" id="friendno">Not now</button>'; return;}
+  c.classList.add('st-hnote'); c.innerHTML='<span class="st-hheard">'+hubEsc(FRIEND_ASK)+'</span><button type="button" class="st-qrl-btn" id="friendyes">Yes</button><button type="button" class="st-qrl-btn" id="friendno">Not now</button>'; return;}
  /* under a press the card is neither drawn nor taken away: one already standing keeps its room, unseen, so
     nothing under or over it moves */
  if(typeof cqBare==='function'&&cqBare()&&!HUB.tap&&!friendAskOn){clearTimeout(HUB_CARD_T); clearTimeout(HUB_SET_T); c.hidden=true; c.innerHTML=''; return;}
@@ -1356,6 +1357,9 @@ function hubCss(){
   '.st-rtalk.mute::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;border:2px solid #B4642C}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
+  /* what they are agreeing to is read whole, never cut short */
+  '.st-hcard.st-hnote{flex-wrap:wrap;box-sizing:border-box;padding:12px;background:var(--panel,var(--bg));border-radius:16px}',
+  '.st-hnote .st-hheard{flex:1 1 100%;white-space:normal;overflow:visible}',
   /* five and the cross in a row at 390, each its full 52, with even space */
   '.st-hcard .st-qrl-btn{flex:0 0 auto}',
   '.st-hsz{display:flex;justify-content:center;gap:10px;max-width:100%}',
