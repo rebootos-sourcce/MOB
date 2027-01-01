@@ -125,5 +125,20 @@ async function turn(p,text){
  r=await p.evaluate(()=>{var was=SRC_FRIEND.down; hubTry('alright i am off'); return {was:was,down:SRC_FRIEND.down,live:friendLive()};});
  ok(r.was&&!r.down&&r.live,'after one failed call the next turn is hers again',r);
  await p.context().close();
+ /* the note is plain words about what a person does, and no two people get the same one */
+ p=await page(b,{query:'?friend=1',say:[{text:'Mm.'}]});
+ r=await p.evaluate(()=>{
+  var miss=[].concat(SI.filter(x=>!SRC_PLAIN.law[x.nm]),ARCH.filter(x=>!SRC_PLAIN.arch[x.nm]),DOMAINS.filter(x=>!SRC_PLAIN.dom[x.nm])).map(x=>x.nm)
+   .concat(Object.keys(SABDEF).filter(k=>!SRC_PLAIN.habit[k]));
+  var lines=[].concat.apply([],Object.values(SRC_PLAIN.law)).concat(['arch','dom','root','habit'].reduce((L,k)=>L.concat(Object.values(SRC_PLAIN[k])),[]));
+  var bad=new RegExp('\\b(?:'+[].concat(SI,ARCH,DOMAINS).map(x=>x.nm).concat('laws?','archetypes?','domains?','coherence','saboteurs?').join('|')+')\\b|\\d+\\.\\d','i');
+  var notes=[];
+  for(var i=0;i<PEOPLE.length&&notes.length<5;i++){ loadP(i); var o=JSON.parse(JSON.stringify(CURP)); o.id='mine'+i; o.name='Mine '+i; o.story={text:'',entries:[]};
+   PROFILES.push(o); CURP=o; loadProfile(o); S.who=0; var t=srcFriendRecord(friendFacts().g,[]); if(/they /.test(t)&&notes.indexOf(t)<0)notes.push(t);}
+  return {miss:miss,dup:lines.length-new Set(lines).size,named:lines.filter(x=>bad.test(x)),notes:notes,jargon:notes.map(n=>(n.match(bad)||[])[0]).filter(Boolean)};});
+ ok(!r.miss.length&&!r.dup,'every law, kind, part of life and habit has its own plain line',{miss:r.miss,dup:r.dup});
+ ok(!r.named.length&&r.notes.length===5&&!r.jargon.length,'the note names none of the work\u2019s words and five people read differently',{named:r.named,n:r.notes.length,jargon:r.jargon});
+ if(process.env.SHOW)console.log(r.notes.join('\n---\n'));
+ await p.context().close();
  await b.close();
  console.log(pass+' passed, '+fail+' failed'); process.exit(fail?1:0);})();

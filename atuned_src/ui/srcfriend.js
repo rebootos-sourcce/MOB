@@ -13,8 +13,13 @@ function friendNote(){return devGet('seaqNote')==='yes';}
 /* the pages a person has opened, kept on this device so she can point at one they never have */
 function friendSaw(k){if(!friendOn())return; var s=devGet('seaqSeen')||{}; if(!s[k]){s[k]=1; devSet('seaqSeen',s);}}
 var FRIEND_PAGES=['iq','cv','emap','cone','jrny','rit','know'];
+var FRIEND_WHAT={avatar:'their own figure that grows as they go',field:'a picture of where things sit for them',body:'where in the body things sit',compass:'the mood of each part of life'};
 function friendUnseen(){var s=devGet('seaqSeen')||{};
  return TABDEF.filter(function(t){return FRIEND_PAGES.indexOf(t.id)>=0&&!s[t.k]&&t.k!==S.tab;}).map(function(t){return t.label||t.nm;}).filter(Boolean).slice(0,4);}
+/* a quest named after a habit is said as the thing it is for */
+function friendPlainTitle(t){
+ var m=/^(?:Slay|Close) the (.+)$/.exec(String(t||'')); if(!m)return t;
+ var h=SRC_PLAIN.habit[m[1].toLowerCase()]; return h?'a quest for when they '+h:'a quest about an old habit';}
 /* THE FACTS, gathered here and shaped in engine/srcfriend.js. Nothing of a story's text goes: a story is its
    short name and its day. Nothing computed from a birth date goes. */
 function friendFacts(){
@@ -24,19 +29,28 @@ function friendFacts(){
  T(function(){r=compute();});
  var P=picOwn(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,placed:stPlacedNow(),verdicts:SRC_VERDICTS}]:[]));
  T(function(){add('First name',cqCallName());});
- T(function(){var f=fullRead(CURP), sure=[], guess=[];
-  Object.keys(f.rungs||f).forEach(function(k){var x=(f.rungs||f)[k];
-   if(!x||!x.say||x.s==='none'||x.k==='sky'||x.k==='name'||x.from==='computed')return;
-   var say=String(x.say).replace(/ ?Does that sound like you\?/,'').replace(/^A guess: /,'');
-   (x.s==='guess'||x.sym?guess:sure).push(say);});
-  add('About them',sure.join(' ').slice(0,500)); add('Guesses, never say as fact',guess.join(' ').slice(0,300));});
- T(function(){if(!r||r.unread)return; var v=cqFigure(r); if(v!==null)add('Coherence now',Math.round(v)+(r.tier?', '+r.tier:''));
-  add('Lowest laws',cqCard('record').read.laws().facts.lowest);});
- T(function(){if(r&&!r.unread)add('Feelings most held',hubHeavy().facts.feelings.filter(P.feel).slice(0,3));});
+ var P2=SRC_PLAIN, own1=function(t,k){return Object.prototype.hasOwnProperty.call(t,k)?t[k]:'';};
+ var does=function(k,v){if(v.length)o.g.push([k,'they '+v.join('; they ')]);};
+ var ranked=[], low=[], habits=[];
+ T(function(){ranked=SINAMES.filter(lawIn).sort(function(a,b){return lawNow(b)-lawNow(a);});});
+ T(function(){var x=cqCard('record').read.laws().facts; low=(x&&x.lowest)||[];});
+ T(function(){var ss=stackSet(), good=[];
+  ranked.slice(0,2).forEach(function(n){if(low.indexOf(n)<0&&lawNow(n)>lawNow(ranked[ranked.length-1])&&own1(P2.law,n))good.push(P2.law[n][0]);});
+  var root=(S.roots||[]).filter(function(x){return own1(P2.root,x);})[0]; if(root)good.push(P2.root[root]);
+  var a=ss.arc&&ARCH[archMine()[0]]; if(a&&own1(P2.arch,a.nm))good.push(P2.arch[a.nm]);
+  does('What they are good at',good);
+  var d=ss.dom&&DOMAINS[(S.doms||[])[0]]; if(d&&own1(P2.dom,d.nm))add('What they care about most',P2.dom[d.nm]);});
+ T(function(){does('What is hard for them',low.map(function(n){return own1(P2.law,n)&&P2.law[n][1];}).filter(Boolean));});
+ T(function(){var es=(CURP.story&&CURP.story.entries)||[];
+  var L=(r&&!r.unread&&r.sabs||[]).slice().sort(function(a,b){return (b.w||0)-(a.w||0);}).map(function(x){return x.nm;});
+  if(!L.length&&es.length)L=sniffStory(es[es.length-1].text).saboteurs.filter(function(x){return x.confidence>=0.5;}).map(function(x){return x.name;});
+  L.forEach(function(n){var h=own1(P2.habit,String(KB_KEY(n)).toLowerCase())||own1(P2.habit,String(n).toLowerCase().replace(/^the /,'')); if(h&&habits.indexOf(h)<0)habits.push(h);});
+  does('Maybe, ask and never say as fact',habits.slice(0,2));});
+ T(function(){if(r&&!r.unread)add('Feelings that weigh on them',hubHeavy().facts.feelings.filter(P.feel).slice(0,3));});
  T(function(){var seen={}; add('Body',W.filter(function(n){return n.sq>0&&P.place(B2K[n.b]);}).sort(function(a,b){return b.sq-a.sq;})
    .map(function(n){return (typeof AV_THE==='object'&&AV_THE[n.b])||'';}).filter(function(x){return x&&!seen[x]&&(seen[x]=1);}).slice(0,2));});
  T(function(){var L=hubThrRows().filter(function(x){return !srcSafe(x.p);}).slice(0,5); if(!L.length)return;
-  add('Open threads',L.map(function(x){return x.p;}));
+  add('In the middle of, things they left open',L.map(function(x){return x.p;}));
   L.forEach(function(x){var t=typeof x.t==='number'?x.t:Date.parse(x.t||''), d=t?Math.floor((now-t)/86400000):0;
    if(!o.thread||d>o.thread.days)o.thread={name:x.p,days:d};});});
  T(function(){add('Kept stories',((CURP.story&&CURP.story.entries)||[]).slice().reverse().map(function(e){
@@ -46,11 +60,11 @@ function friendFacts(){
   var e=ritEntryFor(due[0],today), done=!!(e&&ritIsDone(e.x));
   if(p){add('Ritual today',p.nm+(done?', done':', not done yet')); if(!done)o.ritual=p.nm;}});
  T(function(){['main','side'].forEach(function(kind){var q=questToday(CURP,{kind:kind}); if(!q||!q.title)return;
-   add('Quest',q.title+', day '+q.n+' of '+q.m+(q.today?', today done':', today open'));
-   if(!o.quest)o.quest={title:q.title,done:!!q.today};});});
+   add('Quest',friendPlainTitle(q.title)+', day '+q.n+' of '+q.m+(q.today?', today done':', today open'));
+   if(!o.quest)o.quest={title:friendPlainTitle(q.title),done:!!q.today};});});
  T(function(){var x=cqCard('receipts').read.releases().facts; if(x)add('Last release',[x.when.replace(/^on /,'')].concat(x.names.slice(0,3)).join(', '));});
  T(function(){var e=(CURP.story&&CURP.story.entries)||[], l=e[e.length-1]; if(l)add('Last entry written',hubWhen(l.t,now));});
- T(function(){add('Never opened',friendUnseen());});
+ T(function(){add('Never opened',friendUnseen().map(function(n){var w=FRIEND_WHAT[String(n).toLowerCase()]; return w?'the '+n+' page ('+w+')':'the '+n+' page';}));});
  T(function(){o.secret=secretList(CURP).some(function(x){return !x.a;});});
  T(function(){var pr=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(x){return x&&typeof x.be==='string'&&x.be.trim();})[0];
   if(pr&&!srcSafe(pr.be))o.goal=pr.be.trim().slice(0,SRC_FRIEND_MAX.goal);});
