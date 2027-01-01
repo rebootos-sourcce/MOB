@@ -330,6 +330,11 @@ function mirrorCheck(j,view,actions){
   var f=mirrorFold(p.text).toLowerCase(); if(said.indexOf(f)>=0)return no(p.tab+': says a line twice');
   said.push(f); tabs[p.tab]=1; parts.push({tab:p.tab,text:p.text.trim(),uses:p.uses.slice()});}
  return {ok:true, why:'', day:{line:{text:j.line.text.trim(),uses:j.line.uses.slice()}, do:j.do, parts:parts}};}
+/* The notes as the AI read them: the names, places and numbers swapped on the
+   device (ui/aiout.js). A quote of a swapped word is held to these. */
+function mirrorAsSent(view,sent){
+ var by={}; (sent||[]).forEach(function(x){by[x.id]=x.t;});
+ return view.map(function(x){return typeof by[x.id]==='string'?Object.assign({},x,{t:by[x.id]}):x;});}
 /* A KEPT READING STANDS ONLY WHILE ITS SOURCES DO. cites is what mirrorCites
    kept when it landed; a story or release deleted since, words edited since,
    or a place or feeling turned down since, and the reading is not shown. */
@@ -366,6 +371,6 @@ function mirrorDue(k,day,print,now){
  if(k.read&&k.print===print)return false;
  return k.tries<MIRROR_A_DAY&&!(now-k.at<MIRROR_GAP_MS&&now>=k.at);}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{mirrorSeatWords:mirrorSeatWords,mirrorRead:mirrorRead,mirrorView:mirrorView,mirrorSend:mirrorSend,mirrorCheck:mirrorCheck,mirrorPlaces:mirrorPlaces,
+ Object.assign(module.exports,{mirrorSeatWords:mirrorSeatWords,mirrorRead:mirrorRead,mirrorView:mirrorView,mirrorSend:mirrorSend,mirrorCheck:mirrorCheck,mirrorAsSent:mirrorAsSent,mirrorPlaces:mirrorPlaces,
   mirrorPrint:mirrorPrint,mirrorCites:mirrorCites,mirrorAlive:mirrorAlive,mirrorSnap:mirrorSnap,mirrorChanged:mirrorChanged,
   MIRROR_MAX:MIRROR_MAX,MIRROR_KEY:MIRROR_KEY,mirrorKept:mirrorKept,mirrorKeep:mirrorKeep,mirrorForget:mirrorForget,mirrorDue:mirrorDue,MIRROR_TABS:MIRROR_TABS});}

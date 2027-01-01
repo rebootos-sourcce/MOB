@@ -103,6 +103,9 @@ function mirrorDayAsk(r,all,prev){
    actions:acts.map(function(a){return {id:a.id,t:a.t};}), provider:s.by, consentVersion:2}).then(function(x){
    if(!x.ok)return done('refused:'+x.code);
    var c=mirrorCheck(x.day,rows,acts);
+   /* a quote of a swapped name, place or number is read against what was sent */
+   if(!c.ok&&x.asSent){var s=mirrorCheck(x.asSent.day,mirrorAsSent(rows,x.asSent.items),acts);
+    if(s.ok)c={ok:true, why:'', day:aiBack(s.day)};}
    if(!c.ok)return done('dropped:'+c.why);
    if(!profFind(pid)||!mirrorDayOn())return done('moved');
    kept.read=c.day; kept.cites=mirrorCites(c.day,rows); kept.print=print;

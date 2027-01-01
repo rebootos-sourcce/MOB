@@ -12,7 +12,11 @@
 var AI_PATH=/^\/v\d\/(?:talk(?:\/(?:reply|listen|probe))?|release\/write|day\/read|voice\/(?:synthesize|stream))$/;
 /* fields that are switches, ids and dates and never a person's words */
 var AI_FIXED=/^(?:device|provider|act|kind|voice|style|delivery|speaker|id|turnId|requestId|guide|abilities|test|do|from|k|on|at|version|lab|dayRevision)$|(?:Revision|Version)$/;
-var AI={mask:null, pid:'', keep:null, clean:typeof WeakSet==='function'?new WeakSet():null};
+/* THE APP FILLS THEIR NAME BACK IN. Said to a server only once it has named this
+   revision itself, because an older one refuses a field it does not know. Then
+   the AI may write [name] and this device puts the name there. */
+var AI_NAME_REV='seaq-name-1';
+var AI={named:false, mask:null, pid:'', keep:null, clean:typeof WeakSet==='function'?new WeakSet():null};
 function aiOn(){return devGet('aiSend')!=='off';}
 function aiSet(on){var r=devSet('aiSend',on?'on':'off'); return r&&r.ok;}
 /* the app's own names are not people: a sign, a law, a page */
@@ -103,6 +107,7 @@ function aiOut(path,body){
   /* the server holds each field to a length: a stand in never makes one longer than it was */
   var was=words[i].length; if(was>=60&&t.length>was)t=t.slice(0,was).replace(/\s+\S*$/,'');
   spot[i][0][spot[i][1]]=show(t);});
+ if(AI.named&&!/\/voice\/|probe/.test(path)){var me=''; try{me=cqCallName()||'';}catch(e){} if(me)copy.nameRevision=AI_NAME_REV;}
  AI.clean.add(copy);
  return {body:copy};}
 /* the names put back, in every string of an answer */
@@ -114,6 +119,10 @@ function aiBack(v,k){
  if(Array.isArray(v))return v.map(function(x){return aiBack(x);});
  if(v&&Object.getPrototypeOf(v)===Object.prototype){var o={}; Object.keys(v).forEach(function(q){o[q]=aiBack(v[q],q);}); return o;}
  return v;}
+/* [name] and nothing else put back */
+function aiNamed(v){
+ var me=''; try{me=cqCallName()||'';}catch(e){}
+ return me?JSON.parse(JSON.stringify(v),function(k,x){return typeof x==='string'?x.split('[name]').join(me):x;}):v;}
 /* may this go to the wire as it is */
 function aiMay(path,body){return !AI_PATH.test(path)||!!(AI.clean&&AI.clean.has(body));}
 /* authCall for an AI address: the same arguments and the same answer */
@@ -122,5 +131,7 @@ function aiCall(method,path,body){
  if(!out)return Promise.resolve({ok:false, status:0, code:'off', body:{code:aiOn()?'off':'aioff'}});
  var rest=Array.prototype.slice.call(arguments,3);
  return authCall.apply(null,[method,path,out.body].concat(rest)).then(function(r){
+  /* as it crossed, for a check that has to read what the AI read */
+  if(r){r.sent=out.body; r.raw=r.body;}
   if(r&&r.body&&Object.getPrototypeOf(r.body)===Object.prototype)r.body=aiBack(r.body);
   return r;});}

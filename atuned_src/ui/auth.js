@@ -1694,7 +1694,7 @@ function authTalkState(){
      server with v1 on and v2 still configured-off answers v2ready false,
      and srcModelAsk falls back to the v1 call it has always made. */
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='ready'&&
-     typeof b.provider==='string'&&b.provider)return {ok:true,on:true,by:b.provider,state:'ready',version:2,
+     typeof b.provider==='string'&&b.provider)return AI.named=b.nameRevision===AI_NAME_REV,{ok:true,on:true,by:b.provider,state:'ready',version:2,
    /* the model the server says it will ask, read by the Talk test panel
       (ui/talktest.js) and by nothing that decides a route */
    model:typeof b.model==='string'?b.model:'',
@@ -1872,7 +1872,8 @@ function authDayRead(body){
  if(!s||!s.token)return Promise.resolve({ok:false,status:0,code:'signedout'});
  return aiCall('POST','/v1/day/read',body,s.token,false,undefined,undefined,AUTH_DAY_WAIT_MS).then(function(r){
   var j=r&&r.body;
-  if(r.ok&&j&&j.dayRevision===MIRROR_REVISION&&j.line&&Array.isArray(j.parts))return {ok:true,day:{line:j.line,do:j.do,parts:j.parts}};
+  if(r.ok&&j&&j.dayRevision===MIRROR_REVISION&&j.line&&Array.isArray(j.parts))return {ok:true,day:{line:j.line,do:j.do,parts:j.parts},
+   asSent:aiNamed({day:{line:r.raw.line,do:r.raw.do,parts:r.raw.parts},items:r.sent.items})};
   return {ok:false,status:r.status||0,code:r.late?'timeout':(j&&typeof j.code==='string')?j.code:r.status?'upstream':'net'};});}
 /* MANAGE BILLING, the second half of the same seam. The server asks Stripe for a Customer
    Portal session for this account's own customer and hands back its URL, and that page is

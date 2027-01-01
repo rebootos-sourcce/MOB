@@ -63,6 +63,7 @@ function wav() { const n = 1600, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const sent = [], errs = [];
+  let caps = {};
   p.on('pageerror', e => errs.push(e.message));
   await p.route(/^https?:/, r => {
     const u = r.request().url();
@@ -73,6 +74,8 @@ function wav() { const n = 1600, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0
     if (u.indexOf('/voice/synthesize') > 0 || u.indexOf('/voice/stream') > 0) return r.fulfill({ headers: h, contentType: 'audio/wav', body: wav() });
     if (u.indexOf('/talk/reply') > 0) { let t = ''; try { t = JSON.parse(r.request().postData()).text; } catch (e) {}
       return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify({ line: 'You said: ' + t }) }); }
+    if (u.indexOf('/talk/capabilities') > 0) return r.fulfill({ headers: h, contentType: 'application/json', body: JSON.stringify(Object.assign(
+      { version: 2, provider: 'OpenAI', v1: { state: 'ready' }, v2: { state: 'ready' } }, caps)) });
     return r.fulfill({ headers: h, contentType: 'application/json', body: '{}' });
   });
   await p.goto(HOME);
@@ -141,6 +144,27 @@ function wav() { const n = 1600, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0
   ok(LINES.length >= 50, 'fifty lines (' + LINES.length + ')');
   ok(through.length <= 1, 'no more than the one known line gets through: ' + through.length);
   ok(wrecked.length <= 2, 'no more than the two known words are changed on the way out: ' + wrecked.length);
+  /* the name revision: only to a server that names it */
+  await p.evaluate(() => { aiSet(true); CURP.who = { first: 'Thandiwe', last: 'Mbeki' }; AI.mask = null; authSession = () => ({ token: 't', email: 'x@y.z' }); });
+  const namedOn = () => p.evaluate(async () => { await authTalkState(); const t = 'Thandiwe here.';
+    await authTalk(t, 'say', undefined, 'openai'); await authReleaseWrite({ title: '', story: t, seats: [], fetters: [] });
+    await authDayRead({ dayRevision: 'r', device: 'dev-1', items: [{ id: 'story1', k: 'story', from: 'told', t }], actions: [] }); await authVoice(t, 'peer', 'dev-1'); });
+  sent.length = 0; await namedOn();
+  ok(sent.length >= 4 && sent.every(s => !/nameRevision/.test(s.body)), 'an older server is sent no name revision ' + sent.length);
+  caps = { nameRevision: 'seaq-name-1' }; sent.length = 0; await namedOn();
+  const text = sent.filter(s => !/voice/.test(s.path)), voice = sent.filter(s => /voice/.test(s.path));
+  ok(text.length >= 3 && text.every(s => JSON.parse(s.body).nameRevision === 'seaq-name-1'), 'a server that names it is told ' + text.length);
+  ok(voice.length && voice.every(s => !/nameRevision|Thandiwe|\[name\]/.test(s.body)), 'and the voice gets no name and no blank');
+
+  /* a quote of a swapped place is read against what was sent */
+  const q = await p.evaluate(() => { CURP.who = { first: 'Thandiwe', last: '' }; AI.mask = null;
+    const view = [{ id: 'story1', k: 'story', from: 'told', t: 'I counted the tins in Leeds twice.' }, { id: 'law1', k: 'law', from: 'record', t: 'Patience is the lowest law.' }];
+    const acts = [{ id: 'do1', t: 'Write one line in the Journal.' }];
+    const items = aiOut('/v1/day/read', { items: view.map(mirrorSend), actions: acts }).body.items;
+    const said = { line: { text: 'You wrote \u201c' + items[0].t.replace(/\.$/, '') + '\u201d. Patience is the lowest law.', uses: ['story1', 'law1'] }, do: 'do1', parts: [] };
+    return { sent: items[0].t, old: mirrorCheck(aiBack(said), view, acts), now: mirrorCheck(said, mirrorAsSent(view, items), acts) }; });
+  ok(!/Leeds/.test(q.sent) && !q.old.ok && q.now.ok, 'a quote with a swapped place passes against what was sent ' + JSON.stringify(q));
+
   /* their own name when it is also a word, and what their birth gives away */
   const own = await p.evaluate(() => { CURP.who = { first: 'Will', last: '', born: { date: '1987-04-03', time: '04:15', place: 'Durban, South Africa' } };
     const one = t => { AI.mask = null; return aiOut('/v2/talk/reply', { text: t }).body.text; };
