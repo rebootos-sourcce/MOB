@@ -652,6 +652,7 @@ BROWSER = {
     'talkfriend':    ('node tests/talkfriend.js', 15),
     'mask':          ('node tests/mask.js', 10),
     'onename':       ('node tests/onename.js', 5),
+    'names':         ('node tests/names.js', 5),
     'seaqstory':     ('node tests/seaqstory.js', 15),
 # The story loop, 21 December (tests/storyloop.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talkloop.

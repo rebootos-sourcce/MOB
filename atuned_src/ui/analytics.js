@@ -859,7 +859,8 @@ function anaChainCard(r,o){
  h+='<div class="pm-eye" style="margin-top:14px">'+(o.kind==='sab'?'Made of':'The fetters underneath')+'</div>'+anaAddrRows(lv,o.kind==='sab'?12:8);
  h+=anaSplits(lv);
  h+='<div class="pm-eye" style="margin-top:14px">The opposite</div><p class="ad-p">'
-  +(opps.length?'It runs on '+fets.join(', ').toLowerCase()+'. The opposite is <b>'+opps.join(', ').toLowerCase()+'</b>. '
+  +(o.kind==='sab'&&sabOpp(o.nm)?'The opposite is <b>'+esc(sabOpp(o.nm))+'</b>.'
+   :opps.length?'It runs on '+fets.join(', ').toLowerCase()+'. The opposite is <b>'+opps.join(', ').toLowerCase()+'</b>. '
     +(inst.length?'You already have '+inst.map(oppOf).join(', ').toLowerCase()+' partly installed.'
       :'None of it is installed yet. Release empties the address, and the opposite is what fills it.')
    :'No feeling and its opposite sits underneath this one.')+'</p>';

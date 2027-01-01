@@ -1989,7 +1989,8 @@ function validateProfile(o,ctx){
     ['add','off'].forEach(function(f){var a=t[f]; if(a===undefined)return;
      if(!Array.isArray(a)||a.length>AV_CAP.tags||a.some(function(w){return typeof w!=='string'||!w.length||w.length>AV_CAP.tag;})){
       errs.push('avatar.tags.'+b+'.'+f+' is not a list of words'); bad=true; return;}
-     q[f]=a.slice();});
+     /* a tag is often an address name: a renamed one is read by its new name */
+     q[f]=a.map(addrNow).filter(function(w,i,l){return l.indexOf(w)===i;});});
     if(!bad)p.avatar.tags[b]=q;});}}
  /* NULL IS MISSING, NOT WRONG. The rule is that a missing field is an older
     profile and is filled from the blank, and only a field of the wrong type or
