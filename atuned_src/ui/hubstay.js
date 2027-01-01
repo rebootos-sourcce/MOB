@@ -78,7 +78,7 @@ function hubLn(key,q,plain){
 function hubSetPhrase(v){
  var s=String(v==null?'':v).replace(/^(?:\s*(?:um+|uh+|well|so|and|but|yeah|yes|okay|ok|like|honestly|just|i guess|i think)\b[\s,.]*)+/i,'');
  var c=s.split(/[.;:!?,]+| (?:and|but|so|because|then) /i)[0].trim(), n=c.split(/\s+/).length;
- return c&&n>=2&&n<=8&&!/[\d\[\]"\u201c\u201d]/.test(c)?c:'';}
+ return c&&n>=3&&n<=8&&!/[\d\[\]"\u201c\u201d]/.test(c)?c:'';}
 /* their words in a line: the variants with their quote, and the plain question if the check holds every one */
 function hubSetEcho(key,text,label,plain){
  var q=hubSetQt(text,label);
@@ -99,9 +99,12 @@ function hubThrWarm(x,line){
 function hubAvOpen(q){
  var a=(CURP&&CURP.avatar)||{}, be=String(a.description||'').trim(), no=String(a.shedDescription||'').trim(), lead=[];
  if(be)lead.push('You want to become '+hubSetQt(be,'who you want to become')+'.');
- if(no)lead.push('Holding you back: '+hubSetQt(no.split('; ')[0],'what holds you back')+'.');
+ if(no)lead.push('And what holds you back is '+hubSetQt(no.split('; ')[0],'what holds you back')+'.');
  var line=lead.length?lead.join(' ')+' '+q:'Your avatar has nothing saved in it yet. '+q;
  return hubSetFit([line,q]);}
+/* a question they are answering in their own words */
+function hubSetFree(w){
+ var x=w.x; return !w.armed&&!x.more&&!!(x.k==='avatar'&&(x.step==='be'||x.step==='shed')||x.k==='rel'||x.k==='thread'&&(x.step==='talk'||x.step==='open'||x.step==='own'||x.step==='which'));}
 /* what is waiting, or null */
 function hubSetOpen(armed){
  if(!CURP)return null;
@@ -171,11 +174,11 @@ function hubSetSoFar(x){
 function hubSetMeans(x){
  var k=hubSetWhichOne(x);
  if(x.kind==='five')return FV_SAY[x.btn][0];
- if(k==='avatar')return x.kind==='set'?'Keep means I save it to your avatar.':x.step==='be'?'I mean the kind of person you want to be. One word works.'
+ if(k==='avatar')return x.kind==='set'?'Keep means I save it, and it stays with your avatar.':x.step==='be'?'I mean the kind of person you want to be. One word works.'
   :'I mean the habit or fear that gets in your way.';
- if(k==='rel')return x.kind==='count'?'I mean how many minutes you want to spend on it.':x.kind==='qr'||x.kind==='audio'||x.kind==='grip'?'Start begins the lines. Say not now to leave it.':'I mean the thing that is stuck. Something that happened is enough.';
+ if(k==='rel')return x.kind==='count'?'I mean how many minutes you want to spend on it.':x.kind==='qr'||x.kind==='audio'||x.kind==='grip'?'Say start and we begin. Say not now and we leave it.':'I mean the thing that is stuck. Something that happened is enough.';
  if(k==='thread')return x.kind==='set'?'Keeping it means we can come back to it.':'Any moment from your own day will do.';
- return 'I need a practice, the days and a time.';}
+ return 'Three things: what to do, which days, and what time.';}
 /* THE ANSWER TO A TURN THAT WAS NOT ONE: said, and the setup stands where it was. The first time it says where
    they are; after that the question alone, so no line is heard twice running */
 function hubSetOff(x,armed,kind){
@@ -187,12 +190,12 @@ function hubSetOff(x,armed,kind){
  else if(kind==='repeat')line=n%2?'Once more. '+q:q;
  else if(kind==='hear')line='I hear you. '+on+' '+q;
  else if(kind==='pause'){line=n%2?'No rush. I\u2019m here.':'Take your time.';}
- else if(kind==='cross')line=hubSetFit([['My mistake. ','That one\u2019s on me. ','Sorry. '][n%3]+on+' '+q,on+' '+q,q]);
+ else if(kind==='cross')line=hubSetFit([['My mistake. ','That one\u2019s on me. ','Sorry. '][n%3]+q,on+' '+q,q]);
  else if(kind==='dunno')line=(n%2?'No rush. A rough answer is fine. ':'That\u2019s fine. Say it rough. ')+q;
- else if(kind==='who')line=hubSetFit(['I\u2019m SeaQ. I ask, you answer, and nothing is kept without your yes. '+q,'I\u2019m SeaQ. '+q,q]);
+ else if(kind==='who')line=hubSetFit(['I\u2019m SeaQ. I ask a few things, and nothing is kept unless you say yes. '+q,'I\u2019m SeaQ. '+q,q]);
  else if(kind==='ask')line=hubSetFit([(n%2?'I can\u2019t answer that yet. ':'I can\u2019t answer that one here. ')+on+' '+q,q]);
  else if(kind==='go')line=(n%2?'Go ahead. ':'Good. Go ahead. ')+q;
- else line=hubSetFit([[on+' '+q,'Or not now, if you like. '+q,'Still here. '+q][n%3],q]);
+ else line=hubSetFit([['Let\u2019s park that a second. '+q,'Or not now, if you like. '+q,'Still here. '+q][n%3],q]);
  x.off=n+1;
  /* never the same line twice running: if it would be, nothing is said and the question stays open */
  var was=HUB.log.length?HUB.log[HUB.log.length-1].line:'';
@@ -206,6 +209,8 @@ function hubStay(v,armed){
  var hush=hubSetHush(v);
  if(hush&&!hubRunning()){
   var hw=hubSetOpen(armed);
+  /* an aside is never swallowed where they answer in their own words: a story may sound like one */
+  if(hw&&hush==='aside'&&hubSetFree(hw))hw=null;
   if(hw){hw.x.at=Date.now(); if(hw.armed)HUB.armed=hw.x; return {done:true};}
   if(hush==='hush'){if(armed){armed.at=Date.now(); HUB.armed=armed;} return {done:true};}}
  var w=hubSetOpen(armed), done={done:true};
@@ -222,11 +227,13 @@ function hubStay(v,armed){
  if((five||x.fb)&&FV_WHAT.test(t))return null;
  var choice=five||kind==='set'||kind==='qr'||kind==='audio'||kind==='grip'||kind==='gripq'||kind==='relwhat'||x.more||/^(?:ready|hello|pick|stay|link)$/.test(x.step||'');
  /* a question they are answering in their own words */
- var free=!arm&&(x.k==='avatar'&&(x.step==='be'||x.step==='shed')||x.k==='rel'||x.k==='thread'&&(x.step==='talk'||x.step==='open'||x.step==='own'||x.step==='which'));
+ var free=hubSetFree(w)||!arm&&x.more&&x.k==='avatar';
  var step=kind==='count'&&/^(?:(?:a (?:bit|little) )?(longer|more time)|(?:a (?:bit|little) )?(shorter|less(?: time)?|quicker))(?: please)?$/.exec(t);
  if(step){var at=CQ_SIZES.indexOf(hubUsual())+(step[1]?1:-1), m=qpgMin(CQ_SIZES[Math.max(0,Math.min(CQ_SIZES.length-1,at))]); return {v:m+' minutes',armed:armed};}
  var Y=hubSetYes(v);
+ if(kind==='set'&&hubSetSure(v))return to('yes');
  if(Y&&!Y.rest){
+  if(kind==='set')return off('other');
   if(kind==='count')return to('yes');
   if(choice||x.k==='ritual'&&x.step==='k'||x.k==='rel'&&!arm)return to('yes');
   if(kind==='count')return off('go');
@@ -247,8 +254,8 @@ function hubStay(v,armed){
  if(N==='no')return to('no');
  if(N==='stop')return HUBS_STOP.test(t)||HUB_NO.test(t)?null:to('not now');
  var kd=hubSetKind(v);
- /* a thread takes its own "I don't know", and a question a person puts to themselves is their answer */
- if(k==='thread'&&free&&(kd==='dunno'||kd==='ask'&&/\b(?:i|my|me)\b/i.test(v)&&!/\b(?:you|we)\b/i.test(v)))kd='';
+ /* a thread takes its own "I don't know", and in any story a question a person puts to themselves is their answer */
+ if(free&&(k==='thread'&&kd==='dunno'||kd==='ask'&&/\b(?:i|my|me)\b/i.test(v)&&!/\b(?:you|we)\b/i.test(v)))kd='';
  if(kd==='status'||kd==='mean'||kd==='repeat'||kd==='pause'||kd==='hear'||kd==='cross')return off(kd);
  var it=hubIntent(v,{running:hubRunning(),counting:kind==='count'||kind==='relwhat',staged:arm&&kind!=='count'&&hubStaged(x)});
  /* a question about SeaQ or about the thing being set up is not a new request: said briefly, and the setup stands */
@@ -263,7 +270,7 @@ function hubStay(v,armed){
  if(kind==='relwhat'){HUB.armed=null; hrAsk({audio:x.audio}); return {v:v,armed:null};}
  /* what stands to be kept may be said again another way, and nothing else replaces it */
  /* "yeah but wait" is neither a yes nor another answer */
- if(kind==='set')return x.k==='avatar'&&!/^(?:yes|yeah|yep|yup|sure|ok|okay|wait|hold on|but)\b/i.test(String(v).trim())?null:off('other');
+ if(kind==='set')return x.k==='avatar'&&words>3&&!/^(?:yes|yeah|yep|yup|sure|ok|okay|wait|hold on|but)\b/i.test(String(v).trim())?null:off('other');
  if(arm||five)return off('other');
  /* "yeah, someone calm": the yes is not part of their answer */
  if(free){var bare=String(v).replace(/^(?:(?:yes|yeah|yep|yup|okay|ok|sure|so|um|uh|well)\b[,.!]+\s*)+/i,''); if(bare&&bare!==v)return {v:bare,armed:armed};}

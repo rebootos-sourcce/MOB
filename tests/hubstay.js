@@ -203,6 +203,43 @@ const HIS = ["Yeah, what's the first thing I said?", 'Yep.', 'What do you mean?'
       return { off: Math.abs(x - (o.left + o.width / 2)), names: [...box.querySelectorAll('button')].map(q => q.getAttribute('aria-label')), in: b.left >= 0 && b.right <= innerWidth }; });
     ok(B && B.off < 2 && B.in && B.names.every(n => /\?$/.test(n) && /^(?:Yes|Not now)\. /.test(n)), 'the check and the X stand over the button that asked and carry its question: ' + J([ask, B]));
   }
+  g('THE REVIEW, 1 January · stories kept, an unclear word saves nothing');
+  {
+    const KEEP = ['My design team got laid off today.', 'You guys never listen, that is what I said to my parents.', 'She is not acting like herself since the surgery.', 'Fuck, that was hard.', 'It is fucking hard to say this.',
+      'Jesus, my brother overdosed.', 'Oh my god my dad showed up drunk.', 'What happened was my boss fired me.', 'What the hell was my mother thinking.', 'I already said sorry to her a hundred times.', 'This is stupid but I miss him.',
+      'How he looked at me that day.', 'Is it my fault, I kept asking myself.', 'Do I even want this job?'];
+    const STAGE = { 'avatar be': async () => { await p.evaluate(() => { CURP.avatar = avatarBlank(); }); await press('avatar'); await turn('yes'); },
+      'release story': async () => { await p.evaluate(() => { HUB.set = { k: 'rel', step: 'story', pid: CURP.id, at: Date.now(), line: 'What is the story?' }; }); },
+      'thread': async () => { await press('thread'); await turn('yes'); } };
+    for (const st of Object.keys(STAGE)) {
+      for (const v of KEEP) {
+        await fresh(false); await STAGE[st](); const b = await state();
+        const R = await p.evaluate(v => { const was = __said.length, r = hubStay(v, HUB.armed); return { done: !!(r && r.done), said: __said.slice(was) }; }, v);
+        ok(!R.done && !R.said.length, st + ': a story is handed on as the answer, not brushed off: ' + J([v, b.set, R]));
+      }
+    }
+    await fresh(false); await STAGE['avatar be'](); let s = await state(); ok(s.set === 'avatar:be', 'the walk reaches "who do you want to become": ' + J(s));
+    let r = await turn('Someone who does not quit on people'); ok(/Keep that as who you want to become\?$/.test(r.said[0] || '') && (await state()).armed === 'set', 'and an answer there is asked about: ' + J(r.said));
+    for (const v of ['maybe', 'I guess so', 'go on', 'continue', 'please', 'ready', 'cool', 'yes?', 'so', 'well', 'is that right', 'what', 'my dad', 'sounds right',
+      'not really', 'I do not think so', "I don't think so", 'that is not it', 'no that is wrong', 'no not that one', 'nope not that', 'uh no', 'not right now', 'let us stop', 'I am done', 'can we do this later']) {
+      await fresh(false); await STAGE['avatar be'](); await turn('Someone who does not quit on people'); const b = await state(); r = await turn(v); const a = await state();
+      ok(a.saved === b.saved, 'keep question, ' + J(v) + ' saves nothing: ' + J([r.said, a.saved]));
+    }
+    for (const v of ['yes', 'Yeah, dude.', 'yep', 'sure', 'okay', 'right', 'correct', 'fine', 'keep it', 'save it', 'that is right']) {
+      await fresh(false); await STAGE['avatar be'](); await turn('Someone who does not quit on people'); const b = await state(); await turn(v);
+      ok((await state()).saved !== b.saved, 'keep question, ' + J(v) + ' saves');
+    }
+    for (const v of ['maybe', 'I guess so', 'not really', 'uh no']) {
+      await fresh(false); await STAGE['avatar be'](); r = await turn(v);
+      ok((await state()).armed !== 'set', J(v) + ' is never offered for keeping: ' + J(r.said));
+    }
+    const W = await p.evaluate(() => ({ hush: ['enough talking', 'shut it', 'silence', "I'm not talking to you", "hang on I'm talking to my wife"].filter(v => !hubSetHush(v)),
+      yes: ["yeah that's the one", 'that works', 'sounds right'].filter(v => !hubSetYes(v)), two: [hubSetPhrase('my dad'), hubSetPhrase('my dad left')] }));
+    ok(!W.hush.length && !W.yes.length && W.two[0] === '' && W.two[1] === 'my dad left', 'hushes are heard, the yeses are yeses, and two words are not echoed: ' + J(W));
+    await fresh(false); await press('ritual'); await p.waitForTimeout(300);
+    const N = await p.evaluate(() => [...document.querySelectorAll('#fbask button')].map(q => q.getAttribute('aria-label')));
+    ok(J(N) === J(['Yes. Want to build your first ritual now?', 'Not now. Want to build your first ritual now?']), 'the check and the X name the thing: ' + J(N));
+  }
   const held = await p.evaluate(() => __held);
   ok(held.length === 0, 'every line passed the line check: ' + J(held.slice(0, 6)));
   ok(!errs.length, 'no page error: ' + J(errs.slice(0, 3)));

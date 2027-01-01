@@ -161,11 +161,12 @@ function fvAskPaint(row){
  if(box&&(!on||box.parentNode!==row||box.__a!==a)){box.remove(); box=null;}
  if(!on)return;
  if(!box){
-  box=document.createElement('div'); box.id='fbask'; box.__a=a; box.setAttribute('role','group'); box.setAttribute('aria-label',a.line);
+  var q=hubSetQ(a);
+  box=document.createElement('div'); box.id='fbask'; box.__a=a; box.setAttribute('role','group'); box.setAttribute('aria-label',q);
   var b=function(id,nm,ic){return '<button type="button" id="'+id+'" aria-label="'+nm+'" title="'+nm+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+FV_ICON[ic]+'</svg></button>';};
   /* THE CHECK AND THE X SAY WHAT THEY ANSWER, 1 January, his second talk: they stand over the button that asked,
      with a stem down to it, and their names carry the question. Still nothing written on this screen */
-  box.innerHTML=b('fbyes','Yes. '+a.line,'yes')+b('fbno','Not now. '+a.line,'no');
+  box.innerHTML=b('fbyes','Yes. '+q,'yes')+b('fbno','Not now. '+q,'no');
   row.appendChild(box);}
  var own=row.querySelector('#'+FV_ID[a.btn]);
  if(own&&box.offsetWidth){
