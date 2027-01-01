@@ -1150,7 +1150,7 @@ function vRitual(errs,i,x){
    without a rule here, so the rule now sits beside the list it extends.
    reread, 18 December, is declared here before any host writes it for that
    reason (vEntryReread, below; lexSweep, engine/relex.js). */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread','moved'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread','moved','heard'];
 /* WHAT THE COMMIT MOVED, 22 December (storyDiff, engine/sniff.js): c by
    feeling, a by address, v and l by gate tally, each a signed amount. Missing
    is an entry from before it was kept, and stays missing. */
@@ -1328,6 +1328,23 @@ function vEntryBehave(errs,path,x){
   if(!NUM(v)||v!==Math.floor(v)||v<1||v>1e6){errs.push(path+'.'+k+' is not a count from 1: '+v); return;}
   out[k]=v;});
  return errs.length>bad?null:out;}
+/* WHAT SEAQ HEARD (engine/heard.js): names and a seat, never words. */
+var ENT_HEARD_KEYS=['feeling','habit','seat','whose','sure'];
+function vEntryHeard(errs,path,x){
+ if(!Array.isArray(x)||x.length>HEARD_MAX){errs.push(path+' is not a list of at most '+HEARD_MAX); return null;}
+ var bad=errs.length, out=[];
+ x.forEach(function(r,j){
+  var rp=path+'['+j+']';
+  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(rp+' is not an object'); return;}
+  var b0=errs.length; vKeys(errs,rp,r,ENT_HEARD_KEYS);
+  var feels=Object.keys(HEARD_FEELINGS).map(function(k){return HEARD_FEELINGS[k];});
+  if(r.feeling!==''&&feels.indexOf(r.feeling)<0)errs.push(rp+'.feeling names no feeling: '+r.feeling);
+  if(r.habit!==''&&heardHabit(r.habit)!==r.habit)errs.push(rp+'.habit names no habit: '+r.habit);
+  if(r.seat!==''&&!K2BAND[r.seat])errs.push(rp+'.seat names no point: '+r.seat);
+  if(HEARD_WHOSE.indexOf(r.whose)<0)errs.push(rp+'.whose is not known: '+r.whose);
+  if(typeof r.sure!=='boolean')errs.push(rp+'.sure is not true or false');
+  if(errs.length===b0)out.push({feeling:r.feeling,habit:r.habit,seat:r.seat,whose:r.whose,sure:r.sure});});
+ return errs.length>bad?null:out;}
 function vEntry(errs,i,x){
  var path='story.entries['+i+']';
  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
@@ -1415,6 +1432,9 @@ function vEntry(errs,i,x){
   if(pl)q.placed=pl;}
  /* WHICH BEHAVIOURS IT SAID, 5 December. Missing stays missing:
     vEntryBehave above says why. */
+ if(x.heard!==undefined){
+  var hd=vEntryHeard(errs,path+'.heard',x.heard);
+  if(hd)q.heard=hd;}
  if(x.behave!==undefined){
   var bh=vEntryBehave(errs,path+'.behave',x.behave);
   if(bh)q.behave=bh;}

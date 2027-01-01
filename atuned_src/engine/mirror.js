@@ -114,12 +114,14 @@ function mirrorRead(p,o){
     /* 25 December: a feeling the sniffer guessed (inferred) never goes to the AI */
     if(im.inferred||!im.fetter||seen[im.fetter]||no.feelings[im.fetter]||off(im.band)||normMap(e.text).s.indexOf(String(im.fetter).toLowerCase())>=0)return; seen[im.fetter]=1;
     if(Object.keys(seen).length<=2)add('read','guess',id+' reads as '+String(im.fetter).toLowerCase()+'.');});
-   var pr=n.story<=6?parseStory(e.text,e.verdicts):null;
+   var pr=n.story<=6?parseStoryEntry(e):null;
    /* a line only a saying read stays on the device, his ruling of 24 December */
-   if(pr&&pr.hits.some(function(h){return h.band!=='coherent'&&(!h.every||h.lex);}))(pr.put||[]).forEach(function(im){
+   if(pr&&(pr.heard||pr.hits.some(function(h){return h.band!=='coherent'&&(!h.every||h.lex);})))(pr.put||[]).forEach(function(im){
     /* the one guess goes as a guess and says so */
     if(!im.guess||no.feelings[im.fetter]||off(im.band))return;
-    add('read','guess',id+' may read as '+String(im.fetter).toLowerCase()+', a guess.');});});});
+    add('read','guess',id+' may read as '+String(im.fetter).toLowerCase()+', a guess.');});
+   if(pr&&pr.heard)pr.habits.slice(0,1).forEach(function(h){
+    add('read','guess',id+' may show the habit '+h.nm.toLowerCase()+', a guess.');});});});
  T(function(){rcptOf(p.id).slice().sort(function(a,b){return (Date.parse(b.t)||b.t)-(Date.parse(a.t)||a.t);}).slice(0,12).forEach(function(x){
    var by={}, names=[], place='', at=typeof x.t==='number'?x.t:Date.parse(x.t);
    (x.addr||[]).forEach(function(i){var w=BY[i]; if(!w)return; if(names.indexOf(w.k)<0)names.push(w.k); by[w.b]=1;});

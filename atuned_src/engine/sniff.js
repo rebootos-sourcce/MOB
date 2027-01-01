@@ -1792,7 +1792,7 @@ function parseCacheFor(p){
 function parseCacheKey(entry,soul){
  return (entry&&entry.t||'')+'\u0001'+(entry&&entry.text||'')+'\u0001'+
   JSON.stringify((entry&&entry.verdicts)||null)+'\u0001'+
-  JSON.stringify((entry&&entry.placed)||null)+'\u0001'+LEX_VERSION+'\u0001'+
+  JSON.stringify((entry&&entry.placed)||null)+'\u0001'+JSON.stringify(SEAQ_HEARS&&entry&&entry.heard||null)+'\u0001'+LEX_VERSION+'\u0001'+
   JSON.stringify(soul||null);
 }
 function parseStoryEntryCached(entry,cache,soul){
@@ -1804,7 +1804,8 @@ function parseStoryEntryCached(entry,cache,soul){
  return r;
 }
 function parseStoryEntry(entry){
- return storyPlace(parseStory(entry.text||'',entry.verdicts),entry.placed);
+ var read=SEAQ_HEARS&&entry.heard&&entry.heard.length?heardParse(entry.text||'',entry.heard,entry.verdicts):parseStory(entry.text||'',entry.verdicts);
+ return storyPlace(read,entry.placed);
 }
 /* ============================================================
    WHERE THE PERSON SAID IT SITS MOVES THE CHARGE THERE, 5 December.
@@ -2579,10 +2580,10 @@ function selfNamed(h,src){
  if(SELF_NAMED[t]||SELF_NAMED_PHRASE.indexOf(t)>=0)return true;
  if(/(^| )(?:feel|felt|feeling) /.test(t))return true;
  return SOMA_SENSE.indexOf(t)<0&&FEEL_BEFORE.test(src.slice(0,h.at+1));}
-function applyStory(text,verdicts){
+function applyStory(text,verdicts,read){
  /* show only on a worked example, engine/showonly.js */
  if(showRefuse('story'))return {parsed:parseStory(text), applied:{}, refused:'example'};
- var p=parseStory(text,verdicts), touched={};
+ var p=read||parseStory(text,verdicts), touched={};
  storySaid(p).forEach(function(im){ var f=im.fetter; if(!f) return;
   touched[f]=(touched[f]||0)+im.amt;});
  /* an adjective sharpens which fetter; repeated mentions weigh more */
@@ -2622,9 +2623,9 @@ function applyStory(text,verdicts){
    above), so the per address layer lands where the person said and not where
    the lexicon seats the word. applyStory needs no such argument: it writes
    one total per feeling, and a feeling does not change by where it is felt. */
-function applyStoryAddr(text,verdicts,placed){
+function applyStoryAddr(text,verdicts,placed,read){
  if(showRefuse('story'))return {applied:{}, refused:'example'};
- var p=storyPlace(parseStory(text,verdicts),placed), touched={};
+ var p=storyPlace(read||parseStory(text,verdicts),placed), touched={};
  p.imprints.filter(function(im){return !im.inferred&&!im.weep;}).concat(p.put||[]).forEach(function(im){
   if(im.node==null)return;
   touched[im.node]=(touched[im.node]||0)+im.amt;});
