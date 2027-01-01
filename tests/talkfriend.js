@@ -116,10 +116,12 @@ async function turn(p,text){
   p=await page(b,{query:'?friend=1',say:[{text:'Would you charge for it?'}]});
   r=await p.evaluate(offer);
   ok(r.yes&&r.no&&!r.armed,'the two taps stand before the first talk',r);
-  await p.keyboard.press('Escape'); await p.waitForTimeout(2500);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(2500); await p.evaluate(()=>{if(typeof OB!=='undefined'&&OB.open)obClose(); loginClose();});
   for(const w of [1000,390]){await p.setViewportSize({width:w,height:844}); await p.evaluate(()=>hubCardPaint());
    const t=await p.evaluate(()=>{var x=document.querySelector('#hubcard .st-hheard'); return x?{cut:x.scrollWidth>x.clientWidth+1||x.scrollHeight>x.clientHeight+1,h:x.getBoundingClientRect().height,all:x.textContent===FRIEND_ASK}:null;});
-   ok(t&&!t.cut&&t.all&&t.h>30,'the whole question can be read at '+w,t);} await p.evaluate(id=>document.getElementById(id).click(),id);
+   ok(t&&!t.cut&&t.all&&t.h>30,'the whole question can be read at '+w,t);
+   const over=await p.evaluate(()=>['friendyes','friendno'].map(i=>{var x=document.getElementById(i),r=x.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2); return h===x?'':(h&&(h.id||h.tagName+' '+(h.className.baseVal!==undefined?h.className.baseVal:h.className)));}));
+   ok(over.join('')==='','nothing lies over the two taps at '+w,over);} await p.evaluate(id=>document.getElementById(id).click(),id);
   const v=await p.evaluate(()=>({v:devGet('seaqNote'),card:!!document.getElementById('friendyes')}));
   r=await turn(p,'what would you name a shelf that survived all that?');
   const yes=id==='friendyes';
