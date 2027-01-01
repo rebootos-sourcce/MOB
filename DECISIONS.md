@@ -6885,3 +6885,17 @@ His words: "The quick release page has top 10 presets on that page. And we'll ha
 His words: "Do you notice how the circle is on top of the red chakras? ... now it just looks like a bug. I want it to be slightly smaller than the chakras." SeaQ's centre outline stood at 0.209 of the radius over the root ring at 0.2. It stands at 0.16 and a beat cannot carry it past the ring (`ui/srcface.js`).
 
 Found while testing it, and already live: a microphone told to stop could be started again by the page's own question about clean sound (`stOverOpen`, `ui/talkover.js`), so the button said off while it listened. A recogniser told to stop is not asked. `tests/storycq.js` B19 holds it.
+
+## 1 January 2027: the side cards, and who builds them
+
+His words: "Build the card". The two panels beside SeaQ on the Story page become cards, before Monday, over the fixes only rule.
+
+- **The front is an eye and nothing else.** A white hollow with a ball in it, gold on the left for one true thing about the person, green on the right for something to do. The ball is "almost like a glass gold". No words, no black, no gray, the line round the card 10% lighter.
+- **The light follows the pointer.** Each eye blinks in its own time: "each one has its own life". They stop while SeaQ talks or listens.
+- **The card turns over** and the words are on the back. Closing heals it to blank and means not now. Saving leaves the ball behind as a small bead.
+- **Overrides:** 25 December's "no hint" and 26 December's one panel at a time. Both cards may stand at once; one is turned over at a time. Nothing waiting, no card. The team's pick: the coloured ring round SeaQ goes for these two, and phones keep the panel they have until after the alpha.
+- **Three agents at most.** His words: "I don't think we need more than 3 agents going at a time."
+
+## 1 January 2027: SeaQ's hello starts at once
+
+He waited two to three seconds after Talk. A hello with the person's name in it was drawn with the name and looked up with it, so the kept sound was never found. The sound has no name in it, so it is kept and found without one, and it is asked for when the pointer reaches SeaQ. `tests/hellofast.js` holds it.

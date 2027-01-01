@@ -103,7 +103,9 @@ const leak = t => new RegExp(NAME + '|' + LAST + '|' + EARLIER, 'i').test(String
   ok(opened.some(s => s.body.text === hello), 'and the body is the opener itself, ' + JSON.stringify(hello));
 
   g('SCREEN · the name stays on the device');
-  ok(new RegExp('^Hey, ' + NAME + '\\.').test(screen), 'srcSayNow still greets by name on screen: ' + JSON.stringify(screen));
+  /* the hello goes by the hour and a pick, so it is the page's own line with the name in it */
+  const named = await pg.evaluate(n => cqHelloSay(srcHelloLine(), n), NAME);
+  ok(screen === named && screen.indexOf(NAME) > 0, 'srcSayNow still greets by name on screen: ' + JSON.stringify(screen));
 
   /* RULING 262 PAUSED FOR THE MVP, 20 December (the owner: "Get rid of the
      private. Can you put that privacy ruling on pause for right now?"). The
