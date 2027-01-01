@@ -132,6 +132,10 @@ async function turn(p,text){
  r=await p.evaluate(()=>{var was=SRC_FRIEND.down; hubTry('alright i am off'); return {was:was,down:SRC_FRIEND.down,live:friendLive()};});
  ok(r.was&&!r.down&&r.live,'after one failed call the next turn is hers again',r);
  await p.context().close();
+ p=await page(b,{say:[{text:'Mm.'}]});
+ r=await p.evaluate(()=>[srcFriendCheck('I\u2019m glad you told me.',{said:'night then'}).line,srcFriendCheck('You told me your sister moved to Lisbon.',{said:'night then'}).line]);
+ ok(r[0]==='I\u2019m glad you told me.'&&r[1]==='','being glad they said it is not a claim about what they said',r);
+ await p.context().close();
  /* the next thing is not brought while the talk is heavy, nor for three turns after */
  p=await page(b,{query:'?friend=1',say:[{text:'Mm.'}]});
  r=await p.evaluate(()=>{var f={quest:{title:'Say one plain no',done:false},said:'work was long',mem:{}}, at=function(turns,heavy){return !!srcFriendLead(Object.assign({turns:turns,heavy:heavy},f));};

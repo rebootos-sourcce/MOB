@@ -134,7 +134,8 @@ function srcFriendBad(s,c){
  if(srcNoDoctor(s)!==s.trim())return 'doctor';
  var ill=s.match(SRC_ILL); if(ill&&low.indexOf(ill[0].toLowerCase())<0)return 'illness';
  if(!srcBriefGround(s,c.record||'',said))return 'record: a number or a day it does not hold';
- if(SRC_TOLD.test(s)&&!/\?\s*$/.test(s)){var w=srcFriendWords(s);
+ /* "I'm glad you told me" claims nothing about what was said */
+ if(SRC_TOLD.test(s)&&!/\?\s*$/.test(s)&&!/\b(?:glad|thank you|thanks for)\b[^.?!]{0,20}\byou (?:told|said|mentioned)/i.test(s)){var w=srcFriendWords(s);
   if(w.length&&!w.some(function(x){return low.indexOf(x.slice(0,5))>=0;}))return 'record: they did not say that';}
  if(c.record&&/\bi (?:don\'?t|do not|can\'?t|cannot) (?:have|see|remember|know)\b[^.?!]{0,30}\b(?:record|notes|history|ritual|quests?|releases?|stories)\b/i.test(s.replace(/\u2019/g,"'")))return 'record: says it has none';
  if(!c.done&&srcDoneClaim(s))return 'done: nothing was done';
