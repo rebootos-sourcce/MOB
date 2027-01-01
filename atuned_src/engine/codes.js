@@ -90,7 +90,7 @@ function codeIndexOf(t){
  /* canon.json's complexes and hyper-complexes */
  t.CODE_STRUCT.forEach(function(r){put(r[0],'structure',r[1],{filed:r[2],row:r[3],tag:r[4]}); named(r[1],r[0]);});
  /* addresses, child emotions, archetypes */
- t.NODES.forEach(function(n){var c=String(n.i); put(c,'address',n.k,{n:n.i}); named(n.k,c);});
+ t.NODES.forEach(function(n){var c=String(n.i); put(c,'address',n.k,{n:n.i}); named(n.k,c); if(n.was)named(n.was,c);});
  t.CODE_EMOTION.forEach(function(e){put(e,'emotion',e); named(e,e);});
  t.CODE_ARCH.forEach(function(r,i){put(r[0],'archetype',r[1],{index:i}); named(r[1],r[0]);});
  /* the registers ported on 24 October, each row carrying its own code. A

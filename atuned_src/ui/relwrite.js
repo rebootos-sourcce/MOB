@@ -120,7 +120,7 @@ function gripRun(){return (typeof RUN!=='undefined'&&RUN&&RUN.relw&&RUN.relw.gri
    the word Addiction over their own name: it is Letting go of the grip */
 function relName(n){return gripRun()&&n&&n.i===GRIP_NODE?GRIP_NAME:String((n&&n.k)||'');}
 /* the results read the run's own log, whose name stays the catalog's for the ledgers: only what is drawn changes */
-function relLogName(x){return gripRun()&&x.node===GRIP_NODE?GRIP_NAME:x.name;}
+function relLogName(x){return gripRun()&&x.node===GRIP_NODE?GRIP_NAME:addrNow(x.name);}
 /* THE LINE AT A STEP OF THE ADDICTION ADDRESS, in any release, after a written
    card that has the story (that one is not a named grip, or it would not have
    been written). A release of other things that carries this address names no

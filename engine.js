@@ -111,6 +111,17 @@
    ============================================================ */
 const NODES=
 [{"i":1,"k":"Fear","b":"Root","n":"Lumbar Plexus","a":"Instinct, threat","d":"Avoidance","c":"Fear"},{"i":2,"k":"Shame","b":"Root","n":"Pudendal Nerve","a":"Worth, embodiment","d":"Self-rejection","c":"Shame"},{"i":3,"k":"Guilt","b":"Root","n":"Inferior Hypogastric Plexus","a":"Responsibility","d":"Overcompensation","c":"Shame"},{"i":4,"k":"Control","b":"Root","n":"Sacral Nerves","a":"Safety through force","d":"Domination","c":"Fear"},{"i":5,"k":"Insecurity","b":"Root","n":"Pelvic Nerve","a":"Belonging","d":"Dependency","c":"Fear"},{"i":6,"k":"Victimhood","b":"Root","n":"Coccygeal Plexus","a":"Agency","d":"Blame","c":"Sadness"},{"i":7,"k":"Scarcity","b":"Root","n":"Iliohypogastric Nerve","a":"Resources","d":"Hoarding","c":"Fear"}/* was "Iliac Nerve Branch", which fits two nerves, the iliohypogastric and the ilio-inguinal, and the research could not tell 7 from 31 (BI3c, research.js SAME). Team pick, 29 November, the rule the board records for the ambiguous names: the nearest real structure in its own territory. Rohen 7e p.470 (items 2 and 23) and p.472 (item 20, Th12 and L1) label the iliohypogastric nerve and its anterior cutaneous branch above the inguinal ligament, where BMPROP's own research put 7, and 31 takes the other of the two */,{"i":8,"k":"Entitlement (Root)","b":"Root","n":"Cauda Equina","a":"Privilege","d":"Deservingness","c":"Anger"}/* was Root_08_Unnamed with no charge, the one somatic address with no fetter and so no release card. Named 29 November on real material: canon.json and the book (v192 line 8776) name it Entitlement, and the app's NODEREG already called it Entitlement (Root), the same bracketed seat Resentment (Solar) uses beside the Solar Entitlement at 38. Its a and d are kept. Its charge is Anger, the one the Solar Entitlement at 38 already carries. Team pick, correctable on the live build */,{"i":9,"k":"Possession","b":"Root","n":"Inferior Gluteal Nerve","a":"Attachment","d":"Control of objects","c":"Shock"}/* was "Gluteal Nerve", and there are two, superior and inferior (Rohen 7e p.483, items 16 and 3). Its place is Katikataruna, the middle of the buttock, with the sciatic nerve (14), and p.483 shows the inferior one leaving below piriformis beside the sciatic (items 3, 4 and 22), with p.484 (item 21) */,{"i":10,"k":"Lethargy","b":"Root","n":"Posterior Branch of the Obturator Nerve","a":"Momentum","d":"Stagnation","c":"Sadness"}/* was "Obturator Nerve", the same name 20 carries, so two addresses named one nerve (BI3c, research.js DUP). A nerve is not a plexus: the 26 September ruling lets a plexus branch across addresses, and a single nerve named twice is a naming error. The obturator nerve divides at the obturator canal, where this row and 20 already stand, into an anterior and a posterior branch, and Rohen 7e p.481 (items 27 and 28) labels the two in the thigh. Team pick, 11 December, open to correction: the posterior here and the anterior at 20, the Sacral one taking the branch that runs in front. No point moved */,{"i":11,"k":"Resistance","b":"Root","n":"Perineal Nerve","a":"Change","d":"Holding on","c":"Fear"}/* was "Perineal Branch", which is both the pudendal's perineal branch and the perineal branch of the posterior femoral cutaneous nerve (Rohen 7e p.484, item 2). Its place is Guda, with the pudendal nerve (2, 19), and p.471 (items 24 and 26) labels the perineal nerves off the pudendal */,{"i":12,"k":"Compulsion","b":"Root","n":"Nerve to Levator Ani","a":"Safety rituals","d":"Fixation","c":"Fear"}/* was "Pelvic Floor Nerves", which describes a region, and no nerve goes by it (BI3c, NOSTRUCT). The pelvic floor has two nerves, the pudendal, which is already 2, and the nerve to levator ani, NOSTRUCT's own near candidate and the one left. Team pick, 30 November, open to correction. The nerve itself is unlabelled on every page of Rohen 7e read, as 74's is, so the landmark is its muscle: p.471 (item 9) and p.364 (item 17) label levator ani beside the sacral plexus (p.471, item 21) whose S3 and S4 roots give it. Its ANAT row was already the pelvic floor's own chart place */,{"i":13,"k":"Disconnection","b":"Root","n":"Sacral Root Ganglia","a":"Presence","d":"Numbness","c":"Sadness"},{"i":14,"k":"Escapism","b":"Root","n":"Sciatic Nerve","a":"Facing pain","d":"Running","c":"Joy"},{"i":15,"k":"Panic","b":"Root","n":"Lumbar Sympathetic Trunk","a":"Reaction","d":"Unconsciousness","c":"Fear"}/* was "Lumbar Sympathetic Chain", the informal name (BI3c, research.js OLDNAME). Rohen 7e p.335 (items 45 and 60) labels the lumbar sympathetic trunks, and p.471 (item 18) runs the trunk past the body of L4 to the promontory, the atlas's own term for the structure this row's ANAT place has stood on since 29 November */,{"i":16,"k":"Collapse","b":"Root","n":"Conus Medullaris","a":"Structure","d":"Abandoning Self","c":"Sadness"}/* was "Spinal Cord Base", no structure by that name (BI3c). Rohen 7e p.230 and p.475 label the cord's end the conus medullaris, and p.233 seats it at L1 in the adult */,{"i":17,"k":"Addiction","b":"Sacral","n":"Sacral Plexus","a":"Craving","d":"Obsession","c":"Joy"},{"i":18,"k":"Lust","b":"Sacral","n":"Genitofemoral Nerve","a":"Desire","d":"Objectification","c":"Joy"},{"i":19,"k":"Envy","b":"Sacral","n":"Inferior Rectal Nerve","a":"Lack","d":"Hatred of others' joy","c":"Resentment"}/* was "Internal Pudendal Nerve", an older name for the pudendal nerve (internal pudendal names the artery and vein beside it), and the pudendal nerve is already 2 (BI3c, research.js DUP). Rohen 7e p.471 labels the pudendal nerve (24) and its three branches, the inferior rectal (25), the perineal (26) and the dorsal nerve of the penis (10). The perineal has been 11 and the dorsal nerve 32 since November, so the inferior rectal is the one branch no address holds. Its territory is the anal canal, which is Guda, the chart place this row already stands on with 2, 11 and 32. Team pick, 11 December, open to correction. No point moved */,{"i":20,"k":"Jealousy","b":"Sacral","n":"Anterior Branch of the Obturator Nerve","a":"Possessiveness","d":"Paranoia","c":"Resentment"}/* was "Obturator Nerve", the same name 10 carries (BI3c, research.js DUP). The anterior of its two branches at the obturator canal, Rohen 7e p.481 (items 27 and 28); 10 takes the posterior. Team pick, 11 December, open to correction. No point moved */,{"i":21,"k":"Co-Dependency","b":"Sacral","n":"Pelvic Splanchnic Nerves","a":"Neediness","d":"Self-abandonment","c":"Disgust"},{"i":22,"k":"Shame Of Desire","b":"Sacral","n":"Superior Hypogastric Plexus","a":"Repression","d":"Suppression","c":"Joy"}/* was "Hypogastric Plexus", which names either of two plexuses, and the inferior one is already 3 and 26 (BI3c, research.js SAME). Rohen 7e p.335 (item 13, "superior hypogastric plexus and ganglion") and p.359 (item 13) label the superior one, which no other address holds */,{"i":23,"k":"Hypersexuality","b":"Sacral","n":"Pudendal Plexus","a":"Validation","d":"Dissociation","c":"Joy"},{"i":24,"k":"Avoidance Of Pleasure","b":"Sacral","n":"Pelvic Nerve","a":"Sensuality","d":"Denial of life","c":"Joy"},{"i":25,"k":"Manipulation Through Emotion","b":"Sacral","n":"Uterovaginal or Prostatic Plexus","a":"Control","d":"Emotional blackmail","c":"Anger"}/* was "Uterovaginal Plexus", a real structure that exists in one body only, on an address every profile is scored on (BI3c, TASKS.md Q7, research.js ONEBODY). The uterovaginal plexus is the part of the inferior hypogastric plexus (3, 26) that goes to the uterus and the vagina, and the prostatic plexus is the same plexus's part for the prostate, so the row names both, as 32 names the dorsal nerve of the penis or clitoris. Neither is labelled on any page of Rohen 7e read, and its index has no uterovaginal plexus (inferior hypogastric 347, 359 and 472; the uterine plexus only as venous, 367), so the name stands on standard anatomy and not on a page, said here plainly. Team pick, 11 December, open to correction. Whether an address should be scored at all on a body that has one of the two is a product question this row does not answer */,{"i":26,"k":"Oversensitivity","b":"Sacral","n":"Inferior Hypogastric Plexus","a":"Pain threshold","d":"Victim reactivity","c":"Shock"},{"i":27,"k":"Fantasy","b":"Sacral","n":"Sacral Splanchnic Nerves","a":"Escapism","d":"Delusion","c":"Joy"}/* was "Splanchnic Root", which no source uses (BI3c, NOSTRUCT). NOSTRUCT's near candidates are the sacral splanchnic nerves or the pelvic splanchnic nerves, and the second is already 21, so the first: Rohen 7e p.334 to 335 (item 34) labels them from the sacral ganglia of the trunk to the inferior hypogastric plexus */,{"i":28,"k":"Infatuation","b":"Sacral","n":"Lumbosacral Trunk","a":"Projection","d":"Idealization","c":"Joy"}/* was "Lumbar-Sacral Overlap", a fact (the two plexuses share L4) and not a structure (BI3c). Rohen 7e p.471 labels the lumbosacral trunk running down past the sacral promontory into the sacral plexus, and p.470 brackets the two, L1 to L4 and L4 to S4 */,{"i":29,"k":"Obsession","b":"Sacral","n":"Pelvic Ganglia","a":"Focus","d":"Fixation","c":"Fear"},{"i":30,"k":"Guilt Of Pleasure","b":"Sacral","n":"Sacral Outflow","a":"Joy","d":"Self-denial","c":"Joy"},{"i":31,"k":"Need For Approval","b":"Sacral","n":"Ilio-inguinal Nerve","a":"Identity in others","d":"Conformity","c":"Shame"}/* was "Iliac Branches", the other half of 7's ambiguity (BI3c). Rohen 7e p.218 (items 12 and 37) and p.220 (items 5, 17 and 22) label the ilio-inguinal nerve through the superficial inguinal ring, where BMPROP's own research put 31, and p.470 (item 3) and p.472 (item 21, L1) give its course and root. Spelt as the atlas spells it */,{"i":32,"k":"Excess Emotion","b":"Sacral","n":"Dorsal Nerve of the Penis or Clitoris","a":"Drama","d":"Flooding","c":"Shock"}/* was "Urogenital Nerve", which no source uses (BI3c, NOSTRUCT). Rohen 7e p.471 labels the pudendal nerve (24) and its three branches, the inferior rectal (25), the perineal (26) and the dorsal nerve of the penis (10), and p.364 the dorsal nerve of the clitoris (5). NOSTRUCT's near candidate, the perineal nerve, has been 11 since 29 November, and of the two left the dorsal nerve is the one that serves the urogenital triangle the old name points at, where the inferior rectal serves the anal. Named for both sexes, as the plates are. Team pick, 30 November, open to correction. It stays at Guda with the pudendal nerve it leaves */,{"i":33,"k":"Pride","b":"Solar","n":"Celiac Plexus","a":"Self-importance","d":"Superiority","c":"Anger"},{"i":34,"k":"Arrogance","b":"Solar","n":"Greater Splanchnic Nerve","a":"Ego","d":"Inflated Self","c":"Anger"},{"i":35,"k":"Competition","b":"Solar","n":"Abdominal Aortic Plexus","a":"Comparison","d":"Division","c":"Anger"}/* was "Aortic Plexus", which names the plexus on the thoracic aorta or the abdominal one, and the thoracic is 52 since 21 November (research.js AMBIG). Its ANAT place is the front of the abdominal aorta between the two mesenteric arteries at L2, where Rohen 7e p.335 labels the ganglia on the aorta (items 10 and 25) and p.328 both arteries (2 and 25). Team pick, 11 December */,{"i":36,"k":"Anger","b":"Solar","n":"Celiac Plexus","a":"Power misused","d":"Attack","c":"Anger"},{"i":37,"k":"Judgment","b":"Solar","n":"Lesser Splanchnic Nerve","a":"Othering","d":"Projection","c":"Anger"}/* was "Splanchnic Plexus", which no source defines (BI3c, NOSTRUCT): NOSTRUCT's near candidate was the lesser or least splanchnic nerve, or the celiac ganglion, and the celiac is already 33 and 36, so the lesser. Rohen 7e p.327 (item 5) draws it with the greater, 34, through the lumbar part of the diaphragm, and p.334's schematic (item 32) brings it into the celiac and aorticorenal ganglia just below the twelfth rib, where its ANAT row has stood since 29 November. Held back from 29 November to 6 December because canon.json writes this address's nerve twice, in nodes and in amplifiers, and regDiff holds this table to the vendored copy: renamed in reboot-os's canon.json first, both places, and carried here in the same words */,{"i":38,"k":"Entitlement","b":"Solar","n":"Renal Plexus","a":"Control of outcomes","d":"Deserving","c":"Anger"},{"i":39,"k":"Rebellion","b":"Solar","n":"Renal Ganglia","a":"Defiance","d":"Misalignment","c":"Anger"},{"i":40,"k":"Perfectionism","b":"Solar","n":"Mesenteric Plexus","a":"Idealism","d":"Rigidity","c":"Fear"}/* n left as canon.json's own word (RG, tests/engine.js): registers.js does not carry a copy of the amplifiers' nerve on purpose, "which NODES already holds", so renaming it here would read as a silent disagreement with the vendored SOURCE OS CANON, which this file's own process puts to the owner, not a seat. A real position is sourced, Rohen 7e p.328 ("Kidney: Arteries," schematic), labelling the superior mesenteric artery's origin beside the body of the first lumbar vertebra, the structure this row's own BMPROP research already named: "round the artery's origin at L1." Stays in BMPROP (map.js), not ANAT: that level and side is already 16's own point and the figure has no depth axis to tell them apart, so figure.js and map.js name it for the owner's call rather than guess a level or claim the two share a place. */,{"i":41,"k":"Force","b":"Solar","n":"Splenic Plexus","a":"Control over flow","d":"Overpowering","c":"Fear"},{"i":42,"k":"Rigidity","b":"Solar","n":"Pancreatic Plexus","a":"Will","d":"Inflexibility","c":"Fear"},{"i":43,"k":"Resentment (Solar)","b":"Solar","n":"Suprarenal Plexus","a":"Grudge","d":"Recycled anger","c":"Resentment"},{"i":44,"k":"Unworthiness","b":"Solar","n":"Inferior Mesenteric Plexus","a":"Confidence","d":"Minimization","c":"Shame"},{"i":45,"k":"Anxiety","b":"Solar","n":"Adrenal Medulla","a":"Control of outcomes","d":"Future fear","c":"Fear"},{"i":46,"k":"Self-Judgment (Solar)","b":"Solar","n":"Anterior Cutaneous Branches of Thoraco-abdominal Nerves","a":"Inner war","d":"Invalidation","c":"Shame"}/* was "Epigastric Branches", and epigastric names arteries and veins, not nerves (BI3c). Rohen 7e p.214 and p.216 label the thoraco-abdominal (lower intercostal) nerves and their anterior cutaneous branches in the abdominal wall, and p.217 draws the epigastric region they reach */,{"i":47,"k":"Need To Win","b":"Solar","n":"Hepatic Branches of the Anterior Vagal Trunk","a":"Ego","d":"Domination","c":"Anger"}/* was "Vagus-Liver Plexus", no structure is called that (BI3c, NOSTRUCT), whose own near candidate for this row was already "Hepatic branches of the anterior vagal trunk". Rohen 7e p.327 labels the anterior and posterior vagal trunks at the diaphragm beside the liver, and p.335 labels the abdominal vagal trunk and its branches, the atlas's own confirmation of BI3c's candidate and of BMPROP's own research for this row. BI3c also reads 47 and 48 as possibly one real structure (SAME, "reading," not "named"), the liver's nerve supply; left as two rows here, since a reading is not a merge, and named for the owner's call below */,{"i":48,"k":"Superiority","b":"Solar","n":"Hepatic Plexus","a":"Hierarchy","d":"Distinction","c":"Anger"}/* was "Hepatic Nerve", not the atlas's own name (BI3c). Rohen 7e p.279 labels "proper hepatic artery and hepatic plexus" directly; BMPROP's own research already named this row "hepatic plexus, along the hepatic artery" */,{"i":49,"k":"Hatred","b":"Heart","n":"Cardiac Plexus","a":"Forgiveness","d":"Vengeance","c":"Anger"},{"i":50,"k":"Resentment (Heart)","b":"Heart","n":"Dorsal Rami of Thoracic Nerves","a":"Holding pain","d":"Withholding love","c":"Resentment"}/* was "Thoracic Nerves", all twelve pairs, front and back. Its place is Brihati, beside the spine between the shoulder blades, and Rohen 7e p.226 (items 4 and 5) labels the medial cutaneous branches of the dorsal rami coming through along the medial margin of the scapula there, with p.228 and p.229 labelling the rami. The front half, the intercostal nerves, is already 54, so research.js no longer reads 54 as part of 50 */,{"i":51,"k":"Self-Judgment (Heart)","b":"Heart","n":"Esophageal Plexus","a":"Grace","d":"Harshness","c":"Shame"}/* was "Vagus Nerve", the same name and the same nerve as 65 (BI3a, research.js DUP). Its ANAT row has always stood on the two vagus nerves beside the oesophagus between the aortic arch and the diaphragm, and there the two nerves break up into one named plexus round the oesophagus: Rohen 7e p.275 (item 16), p.276 (item 15), p.278 (items 9 and 24), p.279 (item 16) and p.280 (item 7) label it, spelt as the atlas spells it. Held by no other address. 65 keeps the vagus trunk in the neck. Team pick, 11 December, open to correction. Its place does not move */,{"i":52,"k":"Betrayal","b":"Heart","n":"Thoracic Aortic Plexus","a":"Trust","d":"Abandonment","c":"Shock"}/* was "Thoracic Plexus", no structure by that name (BI3a, NOSTRUCT): the chest is the one region where spinal nerves form no plexus. NOSTRUCT's own near candidate for this row was already "Thoracic aortic plexus", the periarterial plexus on the descending thoracic aorta, which matches BMPROP's own research for this row, "on the descending aorta" */,{"i":53,"k":"Separation","b":"Heart","n":"Pericardial Nerve","a":"Unity","d":"Isolation","c":"Sadness"},{"i":54,"k":"Martyrdom","b":"Heart","n":"Intercostal Nerves","a":"Self-sacrifice","d":"Guilt-driven love","c":"Sadness"},{"i":55,"k":"Longing","b":"Heart","n":"Cervical Cardiac Branches of the Vagus Nerve","a":"Presence","d":"Fantasy","c":"Sadness"}/* was "Cardiac Nerve Plexus", the same plexus as 49 under a second spelling (BI3a, research.js DUP). No page of Rohen 7e read gives the cardiac plexus a plate of its own or its parts, so 55 takes the named nerves that end in it and that no other address holds: Rohen 7e p.274 (items 9 and 10) and p.276 (items 8 and 9) label the superior and inferior cervical cardiac branches of the vagus nerve running down into the plexus at the aortic arch. 62 is the sympathetic side of the same supply. Team pick, 11 December, open to correction. It stays on 49's place, where the branches end */,{"i":56,"k":"Closed Heart","b":"Heart","n":"Lateral Cutaneous Branches of Intercostal Nerves","a":"Vulnerability","d":"Armor","c":"Sadness"}/* was "Costal Branches", which no nerve is called, and the lateral costal branch is an artery (BI3a). Rohen 7e p.207 (thoracic wall, anterior aspect, item 22) and p.214 (thoracic and abdominal walls, items 18 and 32) label the lateral cutaneous branches of the intercostal nerves on the side of the chest, and p.400 draws their skin territory beside the arm */,{"i":57,"k":"Manipulative Kindness","b":"Heart","n":"Phrenic Nerve","a":"Motive","d":"Transactional giving","c":"Anger"},{"i":58,"k":"Expectation","b":"Heart","n":"Pulmonary Nerve Plexus","a":"Outcome","d":"Contractual love","c":"Fear"},{"i":59,"k":"Blame","b":"Heart","n":"Thoracic Sympathetic Ganglia","a":"Responsibility","d":"Externalization","c":"Anger"}/* was "Thoracic Ganglia", which reads as the sympathetic ganglia or the dorsal root ganglia of the thoracic nerves. Its place is Brihati, beside the spine, and Rohen 7e p.279 (item 24) and p.280 (items 2 and 3) label the ganglia of the sympathetic trunk on the thoracic vertebrae */,{"i":60,"k":"False Love","b":"Heart","n":"Pectoral Nerves","a":"Image","d":"Projection","c":"Disgust"}/* was "Anterior Thoracic Roots", the retired name, and nerves do not have roots at this point (BI3a). Rohen 7e p.207 and p.214 label the lateral and medial pectoral nerves directly, the atlas's own current term; BMPROP's own research already named this row "pectoral nerves, once called the anterior thoracic nerves" */,{"i":61,"k":"Rejection","b":"Heart","n":"Pulmonary Branches of the Vagus Nerve","a":"Inclusion","d":"Othering","c":"Sadness"}/* was "Vagal Branches", any branch of the vagus. BMPROP's own research and research.js INSIDE both read it as the branches to the lungs. Rohen 7e p.278 (item 5) labels the pulmonary branches at the tracheal bifurcation beside the right vagus, and p.280 (item 15) names the cardiac branches listed with them there as the vagus's */,{"i":62,"k":"Avoidance Of Grief","b":"Heart","n":"Middle Cervical Cardiac Nerve","a":"Loss","d":"Suppression","c":"Joy"}/* was "Great Cardiac Nerve", the older name for the middle cervical cardiac nerve, the largest of the three, from the middle cervical ganglion. research.js INSIDE already reads 62 as arising from 72, the cervical ganglia, and Rohen 7e p.162 (items 37 and 38) labels the middle cervical ganglion and the middle cervical cardiac nerves */,{"i":63,"k":"Need To Be Needed","b":"Heart","n":"Coronary Plexus","a":"Identity","d":"Validation","c":"Disgust"},{"i":64,"k":"Deceit","b":"Throat","n":"Cervical Plexus","a":"Honesty","d":"Manipulation","c":"Disgust"},{"i":65,"k":"Self-Silencing","b":"Throat","n":"Vagus Nerve","a":"Voice","d":"Withholding","c":"Shame"},{"i":66,"k":"People Pleasing","b":"Throat","n":"Superior Laryngeal Nerve","a":"Approval","d":"Inauthenticity","c":"Shame"},{"i":67,"k":"Lying","b":"Throat","n":"Recurrent Laryngeal Nerve","a":"Integrity","d":"Protection","c":"Disgust"},{"i":68,"k":"Interrupting","b":"Throat","n":"Pharyngeal Plexus","a":"Listening","d":"Imposition","c":"Anger"}/* was "Pharyngeal Nerve", which names both the pharyngeal nerve of the pterygopalatine ganglion, in the nose, and the vagus's pharyngeal branch. Its ANAT row has stood on the pharyngeal plexus since 21 November, and Rohen 7e p.165 (item 2) labels it on the middle constrictor, held by no other address */,{"i":69,"k":"Comparison","b":"Throat","n":"Accessory Nerve","a":"Voice Identity","d":"Envy","c":"Shame"},{"i":70,"k":"Excuse","b":"Throat","n":"Glossopharyngeal Nerve","a":"Ownership","d":"Victimization","c":"Disgust"},{"i":71,"k":"Stage Performing","b":"Throat","n":"Internal Branch of the Superior Laryngeal Nerve","a":"Image","d":"Persona","c":"Shock"}/* was "Laryngeal Plexus", which no source uses for a structure (BI3a, NOSTRUCT). NOSTRUCT's near candidates were the arytenoid plexus or Galen's anastomosis inside the larynx; neither is labelled in Rohen 7e, and both are made of this nerve, the one that enters the larynx through the thyrohyoid membrane and joins the recurrent there. p.162 (item 8, with the membrane at 9) labels it. Team pick, 30 November, open to correction. It is a branch of 66, the nesting the owner's Q4 holds, and stays on the larynx's own place, Manya, with 65, 66 and 67 */,{"i":72,"k":"Speaking To Be Right","b":"Throat","n":"Cervical Sympathetic Ganglia","a":"Ego","d":"Righteousness","c":"Anger"}/* was "Cervical Ganglia", which reads as the sympathetic ganglia or the dorsal root ganglia of the cervical nerves. Its ANAT row is the sympathetic chain, and Rohen 7e p.185 (items 1 and 6) and p.334 to 335 (items 27, 29 and 30) label the superior, middle and inferior cervical ganglia of the sympathetic trunk */,{"i":73,"k":"Manic Expression","b":"Throat","n":"Spinal Root of the Accessory Nerve","a":"Over-talking","d":"Energy discharge","c":"Shock"}/* was "Spinal Accessory Nerve", the other common name of 69's accessory nerve (BI3a, research.js DUP), and 69 cannot move: canon.json writes it as an amplifier's nerve. Rohen 7e p.31 tabulates the accessory nerve's spinal root rising through the foramen magnum, p.67 (item 16) labels its intracranial portion and p.71 (item 19) the nerve at the brainstem, so 73 takes the root and 69 keeps the nerve where it reaches the trapezius. Team pick, 11 December, open to correction. Its place moves off 69's shoulder point to C1, just below the foramen magnum, in figure.js */,{"i":74,"k":"Talking To Avoid Feeling","b":"Throat","n":"Subclavian Nerve","a":"Presence","d":"Avoidance","c":"Shock"},{"i":75,"k":"Spiritual Language To Manipulate","b":"Throat","n":"Brachial Plexus","a":"Belonging","d":"Performance","c":"Disgust"},{"i":76,"k":"Delusion","b":"3rd Eye","n":"Optic Nerve","a":"Truth","d":"Illusion","c":"Disgust"},{"i":77,"k":"Cynicism","b":"3rd Eye","n":"Oculomotor Nerve","a":"Clarity","d":"Dismissal","c":"Disgust"},{"i":78,"k":"Distrust","b":"3rd Eye","n":"Abducens Nerve","a":"Faith","d":"Suspicion","c":"Fear"},{"i":79,"k":"Hypervigilance","b":"3rd Eye","n":"Optic Chiasm","a":"Control","d":"Overthinking","c":"Fear"},{"i":80,"k":"Dogma","b":"3rd Eye","n":"Pineal Gland","a":"Belief","d":"Rigidity","c":"Disgust"},{"i":81,"k":"Overanalysis","b":"3rd Eye","n":"Trigeminal Nerve","a":"Clarity","d":"Paralysis","c":"Shock"},{"i":82,"k":"Projection","b":"3rd Eye","n":"Visual Cortex","a":"Othering","d":"Blame","c":"Disgust"},{"i":83,"k":"Paranoia","b":"3rd Eye","n":"Lateral Geniculate","a":"Fear","d":"Narrative spinning","c":"Fear"},{"i":84,"k":"Distortion","b":"3rd Eye","n":"Greater Occipital Nerve","a":"Reality","d":"Mis-seeing","c":"Disgust"}/* was "Occipital Nerve", and there are three: greater, lesser and third (Rohen 7e p.226, items 14 to 16). Its ANAT row rises at the inion on the back of the skull, which is the greater, labelled on p.77, p.81 (item 16, "greater occipital nerve (C2)") and p.85 (item 17) */,{"i":85,"k":"Doubt","b":"3rd Eye","n":"Optic Radiation","a":"Intuition","d":"Dismissal","c":"Fear"}/* was "Cortical Visual Pathway", a phrase and not a named structure (BI3b). Rohen 7e p.137 dissects the visual pathway and labels the optic radiation as its stretch from the lateral geniculate body (83) to the visual cortex (82) */,{"i":86,"k":"Idealism","b":"3rd Eye","n":"Supraoptic Nucleus","a":"Fantasy","d":"Denial of reality","c":"Joy"},{"i":87,"k":"Lack Of Discernment","b":"3rd Eye","n":"Thalamus","a":"Perception","d":"Blind trust","c":"Disgust"},{"i":88,"k":"Doubt Of God","b":"Crown","n":"Corpus Callosum","a":"Faith","d":"Separation","c":"Resentment"},{"i":89,"k":"Hubris","b":"Crown","n":"Prefrontal Cortex","a":"Alignment","d":"Ego-God complex","c":"Anger"},{"i":90,"k":"Spiritual Pride","b":"Crown","n":"Stria Medullaris of Thalamus","a":"Insight","d":"Superiority","c":"Disgust"}/* was "Pineal-Hypothalamic Axis", not an established term (BI3b, NOSTRUCT), whose near candidate was none. The real tract between the two ends the old name joins: Rohen 7e p.108 is one median section carrying the hypothalamic nuclei (1 to 6), the stria medullaris of the thalamus (14) and the pineal body (18), and the stria runs from the region in front of the hypothalamus back to the habenula beside the pineal. p.99 (item 17) and p.106 (item 9) label it too. Held by no other address. Team pick, 30 November, open to correction. Its ANAT row already stood at the middle of the pineal and the hypothalamus, which is where the tract runs, so it does not move */,{"i":91,"k":"Nihilism","b":"Crown","n":"Parietal Cortex","a":"Meaning","d":"Apathy","c":"Sadness"},{"i":92,"k":"Spiritual Escapism","b":"Crown","n":"Dorsal Raphe Nucleus","a":"Presence","d":"Bypass","c":"Joy"},{"i":93,"k":"False Humility","b":"Crown","n":"Frontal Lobe","a":"Disguise","d":"Manipulation","c":"Shame"},{"i":94,"k":"Seeking Validation","b":"Crown","n":"Cerebral Cortex","a":"Ego","d":"Worship addiction","c":"Shame"},{"i":95,"k":"Savior Complex","b":"Crown","n":"Posterior Cingulate","a":"Responsibility","d":"Overreach","c":"Disgust"},{"i":96,"k":"Condemnation","b":"Crown","n":"Reticular Formation","a":"Mercy","d":"Judgment","c":"Anger"},{"i":97,"k":"Need To Be Special","b":"Crown","n":"Anterior Cingulate","a":"Identity","d":"Distinction","c":"Disgust"},{"i":98,"k":"Unworthy Of God","b":"Crown","n":"Amygdala","a":"Divinity","d":"Disbelief","c":"Resentment"}/* was "Pineal-Amygdala Axis", not an established term (BI3b, NOSTRUCT), near candidate none. The one real structure the old name names that no address holds is the amygdala; the pineal is 80. Rohen 7e p.107 (item 12), p.110 (item 7), p.111 (item 3) and p.116 (item 8) label it. Team pick, 30 November, open to correction. Its ANAT row moves from the middle of the axis onto the amygdala's own measured point, the end that row was already computed from */,{"i":99,"k":"Defiance","b":"Crown","n":null,"a":"Will","d":"Arrogance","c":"Resentment"}/* was "Default Mode Network", a real brain network of several regions and not one structure (BI3b, NOSTRUCT kind none). The owner, 12 December: "It's definitely not default. Remove default mode network." Its ANAT row still stands on the atlas centroids the second pass measured for those regions, and says it is not one structure. k held, see the header */,{"i":100,"k":"Denial Of Truth","b":"Crown","n":"Medial Forebrain Bundle","a":"Insight","d":"Resistance","c":"Resentment"},{"i":101,"k":"Rejection Of Spirit","b":"Crown","n":"Posterior Commissure","a":"Divinity","d":"Abandonment","c":"Resentment"},{"i":102,"k":"Fear Of God","b":"Crown","n":"Temporal Lobe","a":"Love","d":"Dread","c":"Resentment"},{"i":103,"k":"Anger At God","b":"Crown","n":"Hypothalamus","a":"Trust","d":"Rebellion","c":"Resentment"},{"i":104,"k":"Forgetfulness","b":"Crown","n":"Hippocampus","a":"Identity","d":"Amnesia","c":"Sadness"},{"i":105,"k":"Denial Of Light","b":"Crown","n":"Epithalamus","a":"Revelation","d":"Avoidance","c":"Resentment"},{"i":106,"k":"Rejection Of Unity","b":"Crown","n":"Neocortex","a":"Connection","d":"Separation","c":"Resentment"},{"i":107,"k":"Self-Exclusion","b":"Crown","n":"Superior Sagittal Sinus","a":"Belonging","d":"Disconnection","c":"Shame"},{"i":108,"k":"Restless","b":"Crown","n":null,"a":"Arrival","d":"Never enough","c":"Sadness"}/* was "Ascension Column", not anatomy in any sense (BI3b, NOSTRUCT kind myth), and k was Endless Seeking. The owner, 12 December: "Okay, it's not ascension. Get rid of that forever. Change endless seeking to restless." */,{"i":109,"k":"Sol Star","b":"Field-Above","n":null,"a":"Higher Self anchor","d":"Identity drift","c":null},{"i":110,"k":"Stellar Gateway","b":"Field-Above","n":null,"a":"Source connection","d":"Signal loss","c":null},{"i":111,"k":"Earth Star","b":"Field-Below","n":null,"a":"Grounding anchor","d":"Ungrounded","c":null},{"i":112,"k":"Gaia Gateway","b":"Field-Below","n":null,"a":"Cosmic anchor","d":"Undertow","c":null}];
+/* FOUR NAMES A PERSON GETS AT ONCE, 1 January 2027, approved by the owner:
+   "those are better titles. I can go with that." The rows above keep the
+   names canon.json and the book print; this table says what a person reads,
+   the way INFER_NM (canon.js) does for a cluster. n.k is the shown name from
+   here on, n.was the row's own, and the number n.i is still the identity.
+   A record saved before this holds the old name, so every place that reads a
+   saved name asks addrNow first. */
+const ADDR_NM={'Stage Performing':'Always On','Overanalysis':'Stuck In My Head',
+ 'Doubt Of God':'On My Own','False Humility':'Fishing For Praise'};
+function addrNow(nm){return Object.prototype.hasOwnProperty.call(ADDR_NM,nm)?ADDR_NM[nm]:nm;}
+NODES.forEach(function(n){if(addrNow(n.k)!==n.k){n.was=n.k;n.k=ADDR_NM[n.k];}});
 /* ============================================================
    SAB_LIB · each named saboteur's three addresses and its family.
 
@@ -1886,7 +1897,7 @@ var SABAUTH={
  'Hero':"Pride + Overcommitment + Self-importance",
  'Hyper-Rational':"Dismissal of emotions + Arrogance + Skepticism",
  'Hyper-Vigilant':"Paranoia + Panic + Fear",
- 'Intellectualizer':"Overanalysis + Detachment from feelings + Arrogance",
+ 'Intellectualizer':"Stuck In My Head + Detachment from feelings + Arrogance",
  'Loner':"Distrust + Fear of intimacy + Independence",
  'Martyr':"Self-pity + Resentment + Sacrificial over-giving",
  'Negotiator':"Doubt + Procrastination + Lack of effort",
@@ -2102,6 +2113,19 @@ const INFER_NM={'Sacral Drifter':'Seducer',
  'Field Anchor Above':'Untethered',
  'Field Anchor Below':'Uprooted'};
 function inferNm(rule){return INFER_NM[rule]||rule;}
+/* EACH OF THE SIXTEEN HAS ITS OWN OPPOSITE, 1 January 2027, approved by the
+   owner with the four names in nodes.js (ADDR_NM). A person you would want to
+   be, in place of the opposite of the feeling underneath. The one table and
+   the one reader; a saboteur with no row answers '' and its surface says what
+   it said before. */
+const SAB_OPP={'Entitled':'Grateful','Never Enough':'Enough','Rescuer':'Ally',
+ 'Hijacked':'At the Wheel','Fixated':'Flexible','Raw Nerve':'Steady',
+ 'One-Upper':'Team Player','Rival':'Fan','Seducer':'True Partner',
+ 'Heartbroken':'Open-Hearted','Indispensable':'Loved Anyway',
+ 'Spin Doctor':'Straight Shooter','God Wrestler':'Peacemaker',
+ 'Lost Soul':'Found','Untethered':'Connected','Uprooted':'Rooted'};
+function sabOpp(nm){var b=String(nm||'').replace(/\s+overshot$/i,'');
+ return Object.prototype.hasOwnProperty.call(SAB_OPP,b)?SAB_OPP[b]:'';}
 /* WHOSE NAME IT IS, shown beside the name: Positive Intelligence for
    Chamine's ten, Atuned for the sixteen above, nothing for the rest */
 function sabFrom(nm){
@@ -8325,7 +8349,7 @@ const ADDR_SAY=[
  {i:68,k:"Interrupting",m:"You speak over the other person before their sentence lands, so their words never get in."},
  {i:69,k:"Comparison",m:"Your head keeps turning to measure your voice against someone else's, and yours goes quiet."},
  {i:70,k:"Excuse",m:"A reason waits at the back of your tongue before anyone asks, ready to move the fault off you."},
- {i:71,k:"Stage Performing",m:"Your voice plays a part for an audience, and the person behind it stops being heard."},
+ {i:71,k:"Always On",m:"Your voice plays a part for an audience, and the person behind it stops being heard."},
  {i:72,k:"Speaking To Be Right",m:"You talk to win the point, and the neck stays stiff until the other side gives way."},
  {i:73,k:"Manic Expression",m:"Talk pours out fast and loud to burn off pressure, and your shoulders ride up with it."},
  {i:74,k:"Talking To Avoid Feeling",m:"A steady stream of words keeps the feeling under your collarbone from ever reaching you."},
@@ -8335,19 +8359,19 @@ const ADDR_SAY=[
  {i:78,k:"Distrust",m:"Your gaze slides sideways looking for the catch, and nothing gets taken at its word."},
  {i:79,k:"Hypervigilance",m:"Every corner of the view gets scanned at once, and the mind runs the same check over and over."},
  {i:80,k:"Dogma",m:"A belief sets like concrete, and anything that does not fit it gets turned away at the door."},
- {i:81,k:"Overanalysis",m:"The mind turns one question over until the jaw locks and no move gets made."},
+ {i:81,k:"Stuck In My Head",m:"The mind turns one question over until the jaw locks and no move gets made."},
  {i:82,k:"Projection",m:"What you refuse to see in yourself gets cast outward, and the other person is made to carry it."},
  {i:83,k:"Paranoia",m:"Fear feeds the eye, and the mind builds a plot out of every glance."},
  {i:84,k:"Distortion",m:"The picture arrives bent, and you act on the bend instead of what is there."},
  {i:85,k:"Doubt",m:"The first signal reaches you clean, and you wave it off before it lands."},
  {i:86,k:"Idealism",m:"You hold up the picture of how it should be and refuse the one in front of you."},
  {i:87,k:"Lack Of Discernment",m:"Everything comes through the same gate unfiltered, so what was never checked gets trusted."},
- {i:88,k:"Doubt Of God",m:"Faith and reason stop talking across the bridge between them, and each side stands alone."},
+ {i:88,k:"On My Own",m:"Faith and reason stop talking across the bridge between them, and each side stands alone."},
  {i:89,k:"Hubris",m:"The steering moves from alignment to you, and you mistake your own will for the higher one."},
  {i:90,k:"Spiritual Pride",m:"An insight you earned becomes a rung you stand on above other people."},
  {i:91,k:"Nihilism",m:"The frame that gave things weight drops out, and nothing seems worth lifting."},
  {i:92,k:"Spiritual Escapism",m:"Practice becomes an exit, and you leave the room the moment it gets heavy."},
- {i:93,k:"False Humility",m:"You lower your head on purpose, and the bow is a lever."},
+ {i:93,k:"Fishing For Praise",m:"You lower your head on purpose, and the bow is a lever."},
  {i:94,k:"Seeking Validation",m:"Your weight rests on other people's praise, and you keep going back for more."},
  {i:95,k:"Savior Complex",m:"You take on loads that are not yours and reach past where your hands should stop."},
  {i:96,k:"Condemnation",m:"Mercy is switched off, and every wrong gets a sentence instead of a hearing."},
@@ -9642,7 +9666,7 @@ var RELEASE_SAY={
  "Interrupting":"I\u2019m interrupting around {t}.",
  "Comparison":"I\u2019m comparing myself around {t}.",
  "Excuse":"I\u2019m making excuses around {t}.",
- "Stage Performing":"I\u2019m performing around {t}.",
+ "Always On":"I\u2019m always on around {t}.",
  "Speaking To Be Right":"I\u2019m speaking to be right around {t}.",
  "Manic Expression":"I\u2019m expressing manically around {t}.",
  "Talking To Avoid Feeling":"I\u2019m talking to avoid feeling around {t}.",
@@ -9651,18 +9675,18 @@ var RELEASE_SAY={
  "Cynicism":"I\u2019m cynical around {t}.",
  "Distrust":"I\u2019m distrustful around {t}.",
  "Hypervigilance":"I\u2019m hypervigilant around {t}.",
- "Overanalysis":"I\u2019m overanalyzing {t}.",
+ "Stuck In My Head":"I\u2019m stuck in my head around {t}.",
  "Projection":"I\u2019m projecting around {t}.",
  "Paranoia":"I\u2019m paranoid around {t}.",
  "Doubt":"I\u2019m doubting {t}.",
  "Idealism":"I\u2019m idealizing {t}.",
  "Lack Of Discernment":"I\u2019m lacking discernment around {t}.",
- "Doubt Of God":"I doubt God around {t}.",
+ "On My Own":"I\u2019m on my own around {t}.",
  "Hubris":"I\u2019m hubristic around {t}.",
  "Spiritual Pride":"I\u2019m spiritually proud around {t}.",
  "Nihilism":"I\u2019m nihilistic around {t}.",
  "Spiritual Escapism":"I\u2019m escaping into spirit around {t}.",
- "False Humility":"I\u2019m falsely humble around {t}.",
+ "Fishing For Praise":"I\u2019m fishing for praise around {t}.",
  "Seeking Validation":"I\u2019m seeking validation around {t}.",
  "Savior Complex":"I\u2019m playing the savior around {t}.",
  "Condemnation":"I\u2019m condemning {t}.",
@@ -15385,7 +15409,7 @@ const CODE_ALIAS=[
  [['canon','book'],'address','Resentment','43',"canon.json and the book (v192 line 8813) name this address Resentment. MOB names it Resentment (Solar), beside its Resentment (Heart)"],
  [['canon','book'],'address','Self-Judgment','46',"canon.json and the book (v192 line 8816) name this address Self-Judgment. MOB names it Self-Judgment (Solar), beside its Self-Judgment (Heart)"],
  [['canon','book'],'address','Using Spiritual Language to Manipulate','75',"canon.json and the book (v192 line 8847) name this Throat address so. MOB names it Spiritual Language To Manipulate"],
- ['canon','address','Doubt of Source','88',"canon.json writes Source where MOB, the book and the app write God, by its own lock that the divine term is Source. MOB names it Doubt Of God"],
+ ['canon','address','Doubt of Source','88',"canon.json writes Source where MOB, the book and the app write God, by its own lock that the divine term is Source. MOB named it Doubt Of God until 1 January 2027, and names it On My Own since (ADDR_NM, nodes.js)"],
  ['canon','address','Unworthy of Source','98',"canon.json's Source for God. MOB names it Unworthy Of God"],
  ['canon','address','Knowing Better than Source','99',"canon.json's Source for God. MOB named it Knowing Better Than God until 12 December, and names it Defiance since"],
  ['canon','address','Fear of Source','102',"canon.json's Source for God. MOB names it Fear Of God"],
@@ -16126,7 +16150,7 @@ const ACT_ADDR={
  68:{k:'Interrupting', act:'Let them finish, wait one breath, then answer.'},
  69:{k:'Comparison', act:'Make one thing your own way and do not check anyone else\'s.'},
  70:{k:'Excuse', act:'Say "I did that" and stop there.'},
- 71:{k:'Stage Performing', act:'Say one plain thing in your normal voice.'},
+ 71:{k:'Always On', act:'Say one plain thing in your normal voice.'},
  72:{k:'Speaking To Be Right', act:'Ask a question and listen for what is right in their answer.'},
  73:{k:'Manic Expression', act:'Stop talking, breathe out, and count to ten.'},
  74:{k:'Talking To Avoid Feeling', act:'Stay quiet for one minute and find where you feel it.'},
@@ -16136,19 +16160,19 @@ const ACT_ADDR={
  78:{k:'Distrust', act:'Take one person at their word one time, on something small.'},
  79:{k:'Hypervigilance', act:'Find one thing that is safe and look at it for a full minute.'},
  80:{k:'Dogma', act:'Ask someone who disagrees why, and repeat it back before you answer.'},
- 81:{k:'Overanalysis', act:'Pick one option in five minutes and try it.'},
+ 81:{k:'Stuck In My Head', act:'Pick one option in five minutes and try it.'},
  82:{k:'Projection', act:'Ask yourself where you do the same thing, and own that part.'},
  83:{k:'Paranoia', act:'Write what you saw, then write two other reasons it could have happened.'},
  84:{k:'Distortion', act:'Ask someone else what they saw before you act.'},
  85:{k:'Doubt', act:'Write down your first answer and act on it once.'},
  86:{k:'Idealism', act:'Say what is good about it just as it is, then fix one thing.'},
  87:{k:'Lack Of Discernment', act:'Ask one hard question before you say yes.'},
- 88:{k:'Doubt Of God', act:'Sit quietly for five minutes and ask your question out loud.'},
+ 88:{k:'On My Own', act:'Sit quietly for five minutes and ask your question out loud.'},
  89:{k:'Hubris', act:'Ask for help with one thing you have been doing alone.'},
  90:{k:'Spiritual Pride', act:'Do a plain chore for someone and tell no one.'},
  91:{k:'Nihilism', act:'Do one small thing that helps one person, today.'},
  92:{k:'Spiritual Escapism', act:'Stay in the room and answer the hard thing first, then meditate.'},
- 93:{k:'False Humility', act:'Say what you did well, plainly, once.'},
+ 93:{k:'Fishing For Praise', act:'Say what you did well, plainly, once.'},
  94:{k:'Seeking Validation', act:'Do one good thing and do not show anyone.'},
  95:{k:'Savior Complex', act:'Ask "do you want help?" and accept no.'},
  96:{k:'Condemnation', act:'Let them explain before you decide anything.'},
@@ -20422,6 +20446,10 @@ function relWrite(q,n,w0){
  S.charge[n.cf]=clamp((S.charge[n.cf]||0)-share,0,10);
  /* release empties the address, replace fills it. the second half is not optional. */
  S.replace[n.cf]=clamp((S.replace[n.cf]||0)+share*0.62,0,10);
+ /* and the weight a story put on this one place, 1 January. Nothing took it
+    down, so a place a person named stayed held however often they released it.
+    It is the place's own, so it is not shared with the rest of the queue. */
+ if(S.addr[n.i]){var a=clamp(S.addr[n.i]+d/10,0,10); if(a)S.addr[n.i]=a; else delete S.addr[n.i];}
  return {d:d,w1:w1};}
 /* THE QUEUE THE RELEASE BUTTON TAKES, the heaviest addresses holding
    something: at or over the line at 4 first, and when nothing is that heavy,
@@ -20464,6 +20492,17 @@ function leverPhi(z){
 const LEVER_TOP=leverPhi((10-LEVER_MU)/LEVER_SD);
 function leverPull(w){return leverPhi((w-LEVER_MU)/LEVER_SD)/LEVER_TOP;}
 
+/* THE NAMED ADDRESS CARRIES MORE THAN ITS SHARE, 26 October. S.addr is
+   engine/sniff.js's applyStoryAddr, on top of the fetter spread, never in
+   place of it. It was added before the susceptibility scale, so 60 of the
+   108 places could not reach the line at 4 however often a person named
+   them: 10 at susceptibility 0.45 reads 3.4. So a place never reads less than
+   the weight named on it (before the law relief that every charge takes).
+   Where susceptibility already reads higher, nothing moves, and a place
+   nobody named reads exactly as it did. */
+function namedBase(n,charge){
+ const a=S.addr[n.i]||0;
+ return Math.max(charge+a, a&&a/n.susc);}
 /* THE MOMENT IS THE CALLER'S, 25 December. The one thing here that reads a
    clock is the week of rituals (intentionRead), and it read its own, so a
    history row could be stamped at one instant and computed at another. With
@@ -20476,13 +20515,8 @@ function compute(now){
  W.forEach(n=>{
   /* a closed law at this band lets charge sit deeper. integrity is local. */
   const relief=bandIg(n.b)/10;
-  /* THE NAMED ADDRESS CARRIES MORE THAN ITS SHARE, 26 October. S.addr is
-     engine/sniff.js's applyStoryAddr, additive on top of the fetter spread
-     below it, never in place of it: an address nobody's words ever named
-     reads exactly as it did before this line existed. One the words did
-     name reads at least that much heavier, whatever its own susceptibility
-     would otherwise have given it. */
-  const base = S.charge[n.cf]+(S.addr[n.i]||0);
+  /* a named place's own weight, namedBase above */
+  const base = namedBase(n,S.charge[n.cf]);
   n.held = n.cf?clamp(base*n.susc*(1-relief*0.42),0,10):0;
   /* the coherent opposite installed at the same address. an address with the
      opposite in does not merely read zero, it conducts. */
@@ -24112,8 +24146,11 @@ function traceAboveWhy(r){
   if(!Array.isArray(m.bands)||!m.bands.length||!m.bands.every(function(b){return BANDS.indexOf(b)>=0;}))
    return at+' '+m.nm+' is worn over a point that is not one of the seven';
   if(typeof m.w!=='number'||!isFinite(m.w))return at+' '+m.nm+' carries no weight';}
+ /* -1 is nobody: the answers singled out one archetype or none (compute(),
+    archLead). It is a reading like any other, and refusing it here dropped the
+    whole chain, saboteurs upward, from such a person's graph. */
  var arch=function(k){var v=r[k];
-  return (typeof v==='number'&&v%1===0&&v>=0&&ARCH[v])?null:k+' is '+String(v)+', which is not one of the '+ARCH.length+' archetypes';};
+  return v===-1||(typeof v==='number'&&v%1===0&&v>=0&&ARCH[v])?null:k+' is '+String(v)+', which is not one of the '+ARCH.length+' archetypes';};
  return arch('pi')||arch('si');}
 /* THE CLIMB ABOVE THE CHAIN, read once the chain is in the graph (TRACE_ABOVE).
    Each step goes through a table this codebase already holds, so it adds no
@@ -25640,7 +25677,7 @@ function insightResolve(path,r,o){
   var row=(ev.by[sm[2]]||[]).filter(function(x){return x&&x.id===sm[1];})[0];
   return row&&row.words&&row.words.length?(row.line?row.line+' ':'')+row.words.join(' '):undefined;}
  var tok=t.split('.'), root=tok.shift(), cur;
- var T={S:S,SABDEF:SABDEF,SABCARD:SABCARD,HCXCARD:HCXCARD,DOMDEF:DOMDEF,AFFIRM:AFFIRM,CHALLENGE:CHALLENGE,
+ var T={S:S,SABDEF:SABDEF,SABCARD:SABCARD,HCXCARD:HCXCARD,SAB_OPP:SAB_OPP,DOMDEF:DOMDEF,AFFIRM:AFFIRM,CHALLENGE:CHALLENGE,
   FAM_POLE:FAM_POLE,CRISIS_SAY:CRISIS_SAY,HCX_LIB:HCX_LIB,CHILD:CHILD,NODES:NODES,DOMAINS:DOMAINS,ARCH:ARCH,INS_FEEL:INS_FEEL,
   MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r,
   ACT_ADDR:ACT_ADDR,ACT_CHILD:ACT_CHILD,ACT_SAB:ACT_SAB,ACT_CX:ACT_CX,ACT_HYPER:ACT_HYPER,DESCENT:DESCENT,
@@ -26050,7 +26087,8 @@ function insP2Pattern(o,r,g,sc,ev){
  if(sn&&sn.gives&&insOk(sn.gives))cl.push(insClause(insPlain('',sn.gives,['SABCARD.'+key+'.h']),0));
  if(sn&&sn.costs&&insOk(sn.costs))cl.push(insClause(insPlain('',sn.costs,['SABCARD.'+key+'.h']),0));
  if(!sn&&!o.over){var cf=insUnderMost(o); if(cf)cl.push(insClause(insPlain('',INS_FEEL[cf].costs,['INS_FEEL.'+cf+'.costs']),0));}
- cl.push(insClause(insUnder(o),0));
+ /* the one line that gives way when a long card fills the paragraph past its ceiling */
+ cl.push(insClause(insUnder(o),1));
  if(o.kind!=='sab'&&insPartsOf(o).length>1)
   cl.push(insClause(insSeg('More than one habit runs at the same time here, and this is the loudest of them.',['model:parts'],'model'),1));
  return insPack(insHeadFor({kind:o.kind},1),cl,INS_MAX[1]);}
@@ -26688,8 +26726,12 @@ function insInvPattern(o,r,rel,safe){
    cl.push(insClause(insSeg((lead?lead+'opens toward ':'It opens toward ')+insAnd(words)+'.',['SABCARD.'+sk+'.op'],'book'),0));}
   if(card&&card.a&&insOk(card.a)&&!INS_INV_BAN.test(card.a))
    cl.unshift(insClause(insPlain('',card.a,['SABCARD.'+sk+'.a']),0));}
- /* the opposites of the child emotions it runs on, the heaviest held first */
- insFets(o).slice(0,2).forEach(function(c,i){cl.push(insInvFetSeg(c,!cl.length&&i===0));});
+ /* one of the sixteen has its own opposite (SAB_OPP), said in place of the
+    feelings'; every other pattern says the child emotions it runs on, the
+    heaviest held first */
+ var own=o.kind==='sab'?sabOpp(base):'';
+ if(own)cl.push(insClause(insSeg('The opposite of '+base+' is '+own+'.',['SAB_OPP.'+base],'mine'),0));
+ else insFets(o).slice(0,2).forEach(function(c,i){cl.push(insInvFetSeg(c,!cl.length&&i===0));});
  if(!cl.length)return insInvGap('No opposite is on file for this pattern yet.');
  insActInto(cl,actOfPattern(o));
  insInvRoom('Where it is held, a release may make room for what sits on the other side.',rel,safe).forEach(function(x){cl.push(x);});
@@ -29459,7 +29501,8 @@ function validateProfile(o,ctx){
     ['add','off'].forEach(function(f){var a=t[f]; if(a===undefined)return;
      if(!Array.isArray(a)||a.length>AV_CAP.tags||a.some(function(w){return typeof w!=='string'||!w.length||w.length>AV_CAP.tag;})){
       errs.push('avatar.tags.'+b+'.'+f+' is not a list of words'); bad=true; return;}
-     q[f]=a.slice();});
+     /* a tag is often an address name: a renamed one is read by its new name */
+     q[f]=a.map(addrNow).filter(function(w,i,l){return l.indexOf(w)===i;});});
     if(!bad)p.avatar.tags[b]=q;});}}
  /* NULL IS MISSING, NOT WRONG. The rule is that a missing field is an older
     profile and is filled from the blank, and only a field of the wrong type or
@@ -32107,11 +32150,12 @@ function relFrac(x){
  return Math.min(1,r/of);}
 function relWritePart(q,n,w0,lim,tru){
  var fc=relFrac(lim), fr=relFrac(tru);
- var c0=S.charge[n.cf]||0, r0=S.replace[n.cf]||0;
+ var c0=S.charge[n.cf]||0, r0=S.replace[n.cf]||0, a0=S.addr[n.i]||0;
  var w=relWrite(q,n,w0);
  if(w.refused)return {d:w.d, w1:w.w1, fc:0, fr:0, refused:w.refused};
  var c1=S.charge[n.cf], r1=S.replace[n.cf];
  if(fc!==1)S.charge[n.cf]=clamp(c0+(c1-c0)*fc,0,10);
+ if(fc!==1&&a0){var a1=clamp(a0+((S.addr[n.i]||0)-a0)*fc,0,10); if(a1)S.addr[n.i]=a1; else delete S.addr[n.i];}
  if(fr!==1)S.replace[n.cf]=clamp(r0+(r1-r0)*fr,0,10);
  if(fc===1)return {d:w.d, w1:w.w1, fc:fc, fr:fr};
  var d=w.d*fc;
@@ -50960,7 +51004,7 @@ function codeIndexOf(t){
  /* canon.json's complexes and hyper-complexes */
  t.CODE_STRUCT.forEach(function(r){put(r[0],'structure',r[1],{filed:r[2],row:r[3],tag:r[4]}); named(r[1],r[0]);});
  /* addresses, child emotions, archetypes */
- t.NODES.forEach(function(n){var c=String(n.i); put(c,'address',n.k,{n:n.i}); named(n.k,c);});
+ t.NODES.forEach(function(n){var c=String(n.i); put(c,'address',n.k,{n:n.i}); named(n.k,c); if(n.was)named(n.was,c);});
  t.CODE_EMOTION.forEach(function(e){put(e,'emotion',e); named(e,e);});
  t.CODE_ARCH.forEach(function(r,i){put(r[0],'archetype',r[1],{index:i}); named(r[1],r[0]);});
  /* the registers ported on 24 October, each row carrying its own code. A
@@ -52999,7 +53043,7 @@ if(typeof module!=='undefined'&&module.exports){
                   C3_SIDE:C3_SIDE, C3_MOD:C3_MOD, C3_STATE:C3_STATE, C3_SEATBODY:C3_SEATBODY, C3_EASE:C3_EASE,
                   C3_TRIG:C3_TRIG, C3_CARDTH:C3_CARDTH, C3_IDENT:C3_IDENT, C3_TFRAME:C3_TFRAME, C3_SHORT:C3_SHORT,
                   C3_GEN_TIP:C3_GEN_TIP, storyPlaces:storyPlaces, srcReleaseOffer:srcReleaseOffer, srcPictureAgreed:srcPictureAgreed, srcShiftAsk:srcShiftAsk, srcPlaceGuess:srcPlaceGuess, c3Ent:c3Ent, c3Plan:c3Plan, c3Gen:c3Gen, c3Arc:c3Arc, c3Top:c3Top, c3CardOf:c3CardOf, c3AxOf:c3AxOf,
-                  HARM_AX:HARM_AX, HARM_FILM:HARM_FILM, KB_RENAME:KB_RENAME, KB_KEY:KB_KEY, INFER_NOUN:INFER_NOUN, INFER_NM:INFER_NM, inferNm:inferNm, sabFrom:sabFrom,
+                  HARM_AX:HARM_AX, HARM_FILM:HARM_FILM, KB_RENAME:KB_RENAME, KB_KEY:KB_KEY, INFER_NOUN:INFER_NOUN, INFER_NM:INFER_NM, inferNm:inferNm, SAB_OPP:SAB_OPP, sabOpp:sabOpp, ADDR_NM:ADDR_NM, addrNow:addrNow, sabFrom:sabFrom,
                   SABAUTH:SABAUTH, ARCH18:ARCH18, CHILD:CHILD, CHILD_VAL:CHILD_VAL, CHARGES:CHARGES,
                   DOMAINS:DOMAINS, ARCH:ARCH, ARCH_CREDIT:ARCH_CREDIT, SI:SI, SINAMES:SINAMES, MASKS:MASKS, MASKS_READ:MASKS_READ,
                   BANDS:BANDS, PAL:PAL, ROOTD:ROOTD, ROOTCOL:ROOTCOL, AFFIN:AFFIN,
@@ -54503,10 +54547,11 @@ function riseLevers(seat){
     Measured on a field with 5 on each Heart address: the law lever claimed
     +0.160 where raising that law and recomputing moved the seat +0.006, and
     with every law already at 10 it claimed +0.110 for a move that changes
-    nothing. S.addr is read and never copied into the release runs, because a
-    release empties the axis and nothing in ui/release.js drains S.addr. */
+    nothing. S.addr is read and never copied into the release runs: these levers move a
+    whole seat, and only a release of one place takes its named weight down
+    (relWrite, compute.js). */
  var openOf=function(n,ch,rp,relief){
-  var held=n.cf?Math.max(0,Math.min(10,((ch[n.cf]||0)+(S.addr[n.i]||0))*n.susc*(1-relief*0.42))):0;
+  var held=n.cf?Math.max(0,Math.min(10,namedBase(n,ch[n.cf]||0)*n.susc*(1-relief*0.42))):0;
   var rep=n.cf?Math.max(0,Math.min(10,(rp[n.cf]||0)*(0.72+0.28*relief))):0;
   var sq=Math.max(0,Math.min(10,held-rep*0.86));
   var pole=Math.max(0,Math.min(10,rep-held));
@@ -59134,8 +59179,8 @@ function questPickCopy(p){
 /* RUN fn ON A COPY AND PUT THE READING BACK, after an error too. The record
    passed in is never written. */
 function questPickOn(p,fn){
- var c0=Object.assign({},S.charge), r0=Object.assign({},S.replace), rec=LAW_REC;
- var reset=function(){exdepthPut(S.charge,c0); exdepthPut(S.replace,r0);};
+ var c0=Object.assign({},S.charge), r0=Object.assign({},S.replace), a0=Object.assign({},S.addr), rec=LAW_REC;
+ var reset=function(){exdepthPut(S.charge,c0); exdepthPut(S.replace,r0); exdepthPut(S.addr,a0);};
  /* a worked example refuses every writer, and this is a rehearsal and not a
     release (engine/showonly.js) */
  SHOW_REPLAY++;

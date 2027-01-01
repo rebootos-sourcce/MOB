@@ -223,7 +223,7 @@ var SABAUTH={
  'Hero':"Pride + Overcommitment + Self-importance",
  'Hyper-Rational':"Dismissal of emotions + Arrogance + Skepticism",
  'Hyper-Vigilant':"Paranoia + Panic + Fear",
- 'Intellectualizer':"Overanalysis + Detachment from feelings + Arrogance",
+ 'Intellectualizer':"Stuck In My Head + Detachment from feelings + Arrogance",
  'Loner':"Distrust + Fear of intimacy + Independence",
  'Martyr':"Self-pity + Resentment + Sacrificial over-giving",
  'Negotiator':"Doubt + Procrastination + Lack of effort",
@@ -439,6 +439,19 @@ const INFER_NM={'Sacral Drifter':'Seducer',
  'Field Anchor Above':'Untethered',
  'Field Anchor Below':'Uprooted'};
 function inferNm(rule){return INFER_NM[rule]||rule;}
+/* EACH OF THE SIXTEEN HAS ITS OWN OPPOSITE, 1 January 2027, approved by the
+   owner with the four names in nodes.js (ADDR_NM). A person you would want to
+   be, in place of the opposite of the feeling underneath. The one table and
+   the one reader; a saboteur with no row answers '' and its surface says what
+   it said before. */
+const SAB_OPP={'Entitled':'Grateful','Never Enough':'Enough','Rescuer':'Ally',
+ 'Hijacked':'At the Wheel','Fixated':'Flexible','Raw Nerve':'Steady',
+ 'One-Upper':'Team Player','Rival':'Fan','Seducer':'True Partner',
+ 'Heartbroken':'Open-Hearted','Indispensable':'Loved Anyway',
+ 'Spin Doctor':'Straight Shooter','God Wrestler':'Peacemaker',
+ 'Lost Soul':'Found','Untethered':'Connected','Uprooted':'Rooted'};
+function sabOpp(nm){var b=String(nm||'').replace(/\s+overshot$/i,'');
+ return Object.prototype.hasOwnProperty.call(SAB_OPP,b)?SAB_OPP[b]:'';}
 /* WHOSE NAME IT IS, shown beside the name: Positive Intelligence for
    Chamine's ten, Atuned for the sixteen above, nothing for the rest */
 function sabFrom(nm){

@@ -657,6 +657,7 @@ jobs:
           - { gate: talkfriend, timeout: 15, command: node tests/talkfriend.js }
           - { gate: mask, timeout: 10, command: node tests/mask.js }
           - { gate: onename, timeout: 5, command: node tests/onename.js }
+          - { gate: names, timeout: 5, command: node tests/names.js }
           - { gate: seaqstory, timeout: 15, command: node tests/seaqstory.js }
           # 21 December: the story loop (tests/storyloop.js). A story told in Talk:
           # the model's reply plays, the sniffer's target rides to it, the story

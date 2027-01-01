@@ -67,7 +67,7 @@ const PLAYS = [
   ['Needing approval', 'Need For Approval'],
   ['Asking for help', 'Self-Silencing'],
   ['Getting close', 'Closed Heart'],
-  ['Having the answers', 'Overanalysis'],
+  ['Having the answers', 'Stuck In My Head'],
   ['Better alone', 'Closed Heart'],
   ['Always on guard', 'Hypervigilance'],
   ['Just average', 'Comparison'],

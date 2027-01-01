@@ -5584,7 +5584,7 @@ function relNextGo(k){
  if(k==='quest'){setTab(TAB.INTAKE); avSub('quest');} else setTab(TAB.RITUAL);}
 /* the act for one address of a finished run, on the words it was moved toward */
 function relActTip(name){
- var a=actOfAddr(NODES.filter(function(n){return n.k===name;})[0]);
+ var a=actOfAddr(NODES.filter(function(n){return n.k===addrNow(name);})[0]);
  return a?' tabindex="0" data-tip-k="Do this instead" data-tip="'+esc(a.t)+'"':'';}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
