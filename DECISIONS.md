@@ -6879,3 +6879,9 @@ His words: "The quick release page has top 10 presets on that page. And we'll ha
 - **What happens after a release, the team's pick, open to his correction.** He asked: "What if a person has run through a few of these? Do these disappear off their board? Does something new come on?" A released one is marked done for the rest of that day. On the next visit it steps aside and a new one takes its place, first from the person's own stories, then from the library. It stays in the library with its done mark. If the same thing shows up in a later story, it comes back to the board and says it came back.
 - **Another set on one press, the team's pick.** He asked: "Is there a way for me to just recycle and have another top 10 pop up?" One small control beside the switch turns the board over to the next set. Nothing is lost, and going round the whole library brings the first set back. A habit I can't stop gets a new symbol, because its circling arrow now belongs to this.
 - **Twelve on the board, the team's pick.** With Library gone, ten leaves one button alone in the last row. Twelve makes four even rows of three. The two added are from his own lists: Fear of failing, and All on me.
+
+## 1 January 2027: the centre circle sits inside the red chakra ring, and a stopped microphone stays stopped
+
+His words: "Do you notice how the circle is on top of the red chakras? ... now it just looks like a bug. I want it to be slightly smaller than the chakras." SeaQ's centre outline stood at 0.209 of the radius over the root ring at 0.2. It stands at 0.16 and a beat cannot carry it past the ring (`ui/srcface.js`).
+
+Found while testing it, and already live: a microphone told to stop could be started again by the page's own question about clean sound (`stOverOpen`, `ui/talkover.js`), so the button said off while it listened. A recogniser told to stop is not asked. `tests/storycq.js` B19 holds it.

@@ -11072,6 +11072,7 @@ function stHushSaid(){
  earsWord();
  if(!srcTurnMore(v))srcTurnCommit(v,null); stRenderKeep();}
 function stHushStop(){
+ ST_OVER.ending=ST_REC;
  try{ if(typeof ST_REC.abort==='function')ST_REC.abort(); else ST_REC.stop(); }catch(e){} }
 function stHushLift(){
  SRC_VOICE.tail=0;
