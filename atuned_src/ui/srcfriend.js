@@ -1,12 +1,14 @@
-/* SEAQ THE COMPANION, behind one switch that is off. On when the server names the new talk (capabilities
-   friendRevision), or on this device after ?friend=1 (?friend=0 turns it off). Off, nothing here is sent. */
+/* SEAQ THE COMPANION, off for everyone but the owner's own account, 1 January, his word: put it online for me,
+   with no second step. On when the server names the new talk (capabilities friendRevision), when the server has
+   verified this sign in as the owner (planOwnerOn), or on this device after ?friend=1. ?friend=0 turns it off on
+   this device, the owner's too. Off, nothing here is sent, and the server gates the owner's part again itself. */
 var SRC_FRIEND={url:false,down:false,lead:false,last:'',replies:0,offered:{}};
 function friendLab(){
  if(!SRC_FRIEND.url){SRC_FRIEND.url=true;
   var m=/[?&]friend=([01])/.exec(typeof location!=='undefined'?String(location.search):'');
   if(m)devSet('seaqFriend',m[1]==='1'?'lab':'off');}
  return devGet('seaqFriend')==='lab';}
-function friendOn(){return !!SRC_MODEL.friendReady||friendLab();}
+function friendOn(){var lab=friendLab(); return !!SRC_MODEL.friendReady||lab||(planOwnerOn()&&devGet('seaqFriend')!=='off');}
 /* she can be asked and the last call did not fail: then the talk is hers */
 function friendLive(){return friendOn()&&!SRC_FRIEND.down&&SRC_MODEL.state==='ready'&&SRC_MODEL.v2ready&&srcModelConsentNow()==='yes'&&!stSafe();}
 function friendNote(){return devGet('seaqNote')==='yes';}
