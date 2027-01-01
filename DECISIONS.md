@@ -23,6 +23,20 @@ Demo means it works start to finish on its main path. Work goes out in small
 groups, and each group still passes its tests first. What the live site teaches
 goes back to the builder while the next group is built.
 
+## SeaQ may read the whole person, never who they are. Ruled 1 January 2027
+
+Asked whether SeaQ may send each person's signs, numbers, scores, goals and own
+words to OpenAI, with no name, birth date or email, so it can write their
+reading. He typed: "Yes. Yes." And: "we respect your fucking privacy. In fact,
+this needs to go into our privacy rules now ... this is how we maintain control
+of your privacy. And this is where we send stuff, but we just make sure you
+draft it in a way that explains what's going on. So they are clear."
+
+This widens the ruling below and the one under it, for these items only. Names
+and places are taken out of a person's own words first, and the privacy page
+says plainly that own words can still give someone away. It goes live only
+together with that page.
+
 ## A story may go to the AI, never who told it. Ruled 1 January 2027
 
 OVERRIDES the ruling under it, the same morning. He typed: "I don't care if OpenAI has it, but I don't want them to have the information of the user." Then: "It's that they get the user's data without the user's information being attached to it. ... We can still say, your story is sent without your user identification. For us to get better quality answer."
