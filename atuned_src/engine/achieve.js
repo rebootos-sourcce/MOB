@@ -442,6 +442,10 @@ function achEnrol(p,id,act,now){
  if(!xwIsChallenge(id))return {ok:false, err:'that is not a challenge'};
  var cur=achEnrolOf(p,id), st=cur?cur.st:null;
  if(A.from.indexOf(st)<0)return {ok:false, err:st?'it is '+st+' already':'it has not been taken on'};
+ /* NOTHING CLOSES ON NO DAYS, 1 January, the Compass plan. A level closes
+    itself when its done days reach it (chalLevelKept), and the press that
+    closes a challenge is refused until the first level is kept. */
+ if(act==='complete'&&chalLevelKept(p,id)<1)return {ok:false, err:'the days are not done'};
  var errs=[], old=achValidate(errs,(p&&p.achieve)||achBlank(),'achieve');
  if(errs.length)return {ok:false, err:errs.join('; ')};
  var stamp=new Date(now||Date.now()).toISOString();

@@ -85,8 +85,17 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
  ok(refused===false&&JSON.stringify(s3.days)===JSON.stringify(s1.days)&&/Paused/.test(s3.stat),'while paused the one writer refuses a day by name: '+s3.stat);
  if(process.env.SHOTS){await p.screenshot({path:process.env.SHOTS+'/card-paused-1600.png'});}
  ok(await press('[data-clen="resume"]')&&(await st()).st==='on','Resume puts it back on');
- ok(await press('[data-clen="complete"]')&&(await st()).st==='done','Complete closes it');
- ok(!!(await p.$('[data-clen="enrol"]'))&&(await st()).days.length===1,'a completed challenge can be taken on again, and its days are still there');
+ /* turned over 1 January: this pressed Complete on one day. There is no
+    Complete button, and the writer refuses until level 1's days are done */
+ ok(!(await p.$('[data-clen="complete"]')),'the card draws no Complete button');
+ const short=await p.evaluate(()=>chalEnrolSave('ch:st:CH','complete'));
+ ok(short===false&&(await st()).st==='on'&&/the days are not done/.test((await st()).stat),'with the days short it cannot be closed: '+(await st()).stat);
+ const full=await p.evaluate(()=>{const d=pracDay(Date.now()), n=chalAt(CHAL_RULE)[0];
+  CURP.practice.chal=[{id:'ch:st:CH', did:Array.from({length:n},(_,i)=>d-n+1+i)}]; pSave();
+  const r=chalEnrolSave('ch:st:CH','complete'); clPress('CH'); return {r:r,n:n};});
+ await p.waitForTimeout(700);
+ ok(full.r===true&&(await st()).st==='done','with the days done it closes');
+ ok(!!(await p.$('[data-clen="enrol"]'))&&(await st()).days.length===full.n,'a completed challenge can be taken on again, and its days are still there');
  const d3=await disk();
  ok(d3&&(d3.enrol||[]).some(x=>x.id==='ch:st:CH'&&x.st==='done'),'what was taken on is on disk');
  /* 5. AFTER THE LAST LEVEL (ca-16, the fifth until ruling 248): one recipe offered, added through

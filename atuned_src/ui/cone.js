@@ -2291,8 +2291,8 @@ function csLevels(s,R){
  var bt=function(act,lab,cls){return csBtn('data-clen="'+act+'"'+dis,lab,cls);};
  var acts='';
  if(own&&(open||st==='on'||st==='paused')){
-  if(st==='on')acts=csBtn('data-cldo="1" aria-pressed="'+(did?'true':'false')+'"'+dis,did?'Done today':'Mark today done',did?'done':'')+bt('pause','Pause','sec')+bt('complete','Complete','sec');
-  else if(st==='paused')acts=bt('resume','Resume')+bt('complete','Complete','sec');
+  if(st==='on')acts=csBtn('data-cldo="1" aria-pressed="'+(did?'true':'false')+'"'+dis,did?'Done today':'Mark today done',did?'done':'')+bt('pause','Pause','sec');
+  else if(st==='paused')acts=bt('resume','Resume');
   else acts=bt('enrol','Take it on');}
  var mt=achMaintenance(CURP,id);
  if(mt&&own){var f=recipeRitual(mt);
@@ -2304,7 +2304,7 @@ function csLevels(s,R){
   var done=i<kept, here=i===cur, lock=!done&&(!open||i>cur);
   var sub=here&&st==='paused'?'Paused, '+days+' done, '+n+' days'
    :here&&st==='on'&&!done?days+' done, '+n+' days'
-   :here&&st==='done'&&!done?'Completed, '+days+' done, '+n+' days'
+   :here&&st==='done'&&!done?(kept?'Completed, ':'Put down, ')+days+' done, '+n+' days'
    :done?'Kept, '+n+' days'
    :n+' days'+(here&&open&&own?', not started':'');
   var why=!open&&!done?'Opens at CQ '+s.at:(i>cur?'After Level '+i:'');
@@ -2594,7 +2594,7 @@ function clCard(k,more){
    THE STATION AS A CHALLENGE, 6 December (ca-13). A station's days are a
    challenge row like any other (ch:st:<key>, ca-02), so this section is the
    Ritual tile's rings and its one writer, ritChalMark, with the presses that
-   say a person chose it: take it on, pause, resume, complete. Nothing here
+   say a person chose it: take it on, pause, resume. A level closes itself when its days are done, so there is no press to close one. Nothing here
    enrols on its own; only these presses call achEnrol. The presses open
    with the station, the seal's own gate, and a worked example shows the
    rings and no press, the recipes' posture.
@@ -2620,8 +2620,8 @@ function clChalHtml(k,open){
  var acts='';
  if(typeof ritOwn==='function'&&ritOwn()){
   if(st==='on')acts='<button type="button" class="btn pri cl-mk" data-cldo="1" aria-pressed="'+(did?'true':'false')+'"'+dis+'>'+(did?'Done today':'Mark today done')+'</button>'
-   +bt('pause','Pause')+bt('complete','Complete');
-  else if(st==='paused')acts=bt('resume','Resume')+bt('complete','Complete');
+   +bt('pause','Pause');
+  else if(st==='paused')acts=bt('resume','Resume');
   else acts=bt('enrol','Take it on');}
  /* AFTER THE FIFTH LEVEL, ONE RECIPE TO KEEP IT (ca-16, achMaintenance).
     The same press as the recipe rows below, ritRecipeAdd through data-clrc,

@@ -14926,6 +14926,11 @@ g('CA-13 · take it on, pause, resume, complete: on the record, by a press only,
  ok(!achEnrol(p,ID,'pause',NOW).ok,'a paused challenge cannot be paused again');
  p.achieve=achEnrol(p,ID,'resume',NOW+2000).achieve;
  ok(achEnrolOf(p,ID).st==='on'&&chalMarkRefusal(p,ID)===null,'resumed, and days may be marked again');
+ {const short=blankProfile('short'); short.achieve=achEnrol(short,ID,'enrol',NOW).achieve;
+  const none=achEnrol(short,ID,'complete',NOW+1000);
+  short.practice.chal=[{id:ID,did:Array.from({length:T[0]-1},(_,i)=>today-T[0]+2+i)}];
+  const less=achEnrol(short,ID,'complete',NOW+1000);
+  ok(!none.ok&&none.err==='the days are not done'&&!less.ok&&less.err==='the days are not done','refused with no day done, and one day short of level 1');}
  p.achieve=achEnrol(p,ID,'complete',NOW+3000).achieve;
  ok(achEnrolOf(p,ID).st==='done'&&chalMarkRefusal(p,ID)==='done'&&JSON.stringify(p.practice.chal)===daysBefore,'completed: no new day, nothing taken away');
  const e5=achEnrol(p,ID,'enrol',NOW+4000);
