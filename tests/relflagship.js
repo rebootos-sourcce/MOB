@@ -345,7 +345,9 @@ try{
  ['I am afraid I will be left. When she goes quiet I panic and try to control everything, and my chest goes tight.',
   'I feel ashamed and worthless, I hide from everyone and I cannot stop eating at night.',
   'I am so angry at him, I want to make him pay, and I never trust anyone.']
-  .forEach(s=>E.applyStory(s));
+  /* told twice since 1 January: a guessed feeling writes nothing, so one
+     telling holds too little for a pattern on two addresses */
+  .forEach(s=>{E.applyStory(s);E.applyStory(s);});
  const r=E.compute(), RUNG=['sab','cx','hy','sup'], L=E.INS_LIST;
  const ids=p=>E.leaves(p).map(n=>n.i);
  const holds=(p,a)=>a.every(i=>ids(p).indexOf(i)>=0);

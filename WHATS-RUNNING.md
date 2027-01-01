@@ -1,5 +1,19 @@
 # What's running
 
+## 1 January, 10:10 UTC
+
+- **Live:** SeaQ makes a sound by about 1.5 seconds and a wait never restarts when you add words. A story is written only as what was said: a guess is one light guess, a place you name is kept, and somebody shouting at you is not your anger.
+- **Ruled 1 January, his words, in place of the earlier one the same morning:** "I don't care if OpenAI has it, but I don't want them to have the information of the user." Quality comes first. Names and places are swapped out on the person's device before a story is sent.
+- **Building now:** SeaQ at its best, switched off until it passes. **Publishing:** the ritual and the suggested release now follow the stories, and weigh what is on the avatar more.
+- **Known and open:** with every law high, the first drop of hurt still brings all the overshoot knots back at once.
+
+## 1 January, 05:25 UTC
+
+- **Live and seen on the live build:** SeaQ hears "can we pull a thread", and a threat somebody made against you is treated as danger.
+- **Building now, ahead of everything:** SeaQ as a companion, his words: natural, never a script, knows you and all of Atuned, leads you through it. The server half is built and switched off, 795 server tests pass. The app half is being built: no long silence, and what SeaQ knows about you. It is switched on only with his yes and after it passes its tests with the real AI.
+- **Side card:** he graded the motion a C. Two new versions are with him at quarter resolution.
+- **Paused for SeaQ:** SeaQ's setups, the Avatar center cleanup.
+
 ## 1 January, 03:45 UTC
 
 - **Going live:** SeaQ says hello almost at once after the first visit, and the danger words list is longer.

@@ -1,6 +1,8 @@
 {
   "about": [
     "New 31 December: hubstay 863, tests/hubstay.js, a setup never loses its place (the owner). Red on the build before. Read off a green local run.",
+    "New 1 January: wiring 28 with 9 expected red, tests/wiring.js, every place, feeling, law, saboteur, mask, archetype and domain walked end to end (owner). On the build before it, place in and the two climb traces failed. Read off a green local run.",
+    "New 1 January: ritfit 80, tests/ritfit.js, which practice and which release fit a person now, from their stories and their avatar (owner). Read off a green local run.",
     "New 31 December: talkpickup 98, tests/talkpickup.js, the recorded talk that failed, replayed: her name heard as AC, pull a thread, the said pickup, asked to lead (owner). 43 failed on the build before. Read off a green local run.",
     "New 1 January: hellofast 29, tests/hellofast.js, the hello asked for before the press and kept for next time (owner waited 2 to 3 seconds). 13 red on the build before. Read off a green local run.",
     "New 31 December: seaqdepth 60, tests/seaqdepth.js, the depth and attention in SeaQ's circle (owner). Red on the build before. Read off a green local run.",
@@ -516,6 +518,7 @@
     "27 December, the 59 statement quiz archived (archive/quiz-59/) on the owner's word. funnel 338 to 294: its walk of the old quiz (59 statements, the result page, the saved old session) is now a walk of the spoken quiz, which has fewer screens to measure. cqunified 296 to 283: section 5 read the old quiz's own CQ screens, which no longer ship. avthen 54 to 52: the two checks of the old results line introducing SeaQ; tests/quizv3.js holds the new opening line. quizsigns retired: it read the old result page's Moon and Rising tile, which no longer exists."
   ],
   "expected_red_max": {
+    "wiring": 9,
     "golden": 156,
     "engine": 0,
     "relwire": 0,
@@ -593,6 +596,15 @@
     "achclimb": 29,
     "talklong": 9,
     "talkloop": 134,
+    "talkreplay": 13,
+    "talkfriend": 53,
+    "mask": 15,
+    "onename": 4,
+    "names": 46,
+    "seaqstory": 58,
+    "heard": 81,
+    "ritfit": 80,
+    "wiring": 28,
     "talktiming": 18,
     "talklog": 55,
     "storyloop": 40,
@@ -634,6 +646,8 @@
     "surgery": 2426,
     "talkowner": 12,
     "questring": 33,
+    "seaqhere": 32,
+    "sumrows": 15,
     "threadmark": 30,
     "talkpickup": 98,
     "voicecache": 6,

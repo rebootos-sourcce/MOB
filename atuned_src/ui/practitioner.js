@@ -684,7 +684,7 @@ function pracDaysBody(days,press){
 
 function pracAddrIdx(n){
  if(typeof n.i==='number')return n.i;
- for(var i=0;i<W.length;i++)if(W[i].k===n.k&&W[i].b===n.b)return W[i].i;
+ for(var i=0;i<W.length;i++)if(W[i].k===addrNow(n.k)&&W[i].b===n.b)return W[i].i;
  return -1;}
 
 /* ============================================================

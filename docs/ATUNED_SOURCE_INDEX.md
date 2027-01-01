@@ -61,3 +61,24 @@ When a source or audit file is discovered, add its repository-relative path, rol
 - [Deep-Psychological Code-to-Registry Contract Comparison, 2026-10-22](ATUNED_DEEP_PSYCHOLOGICAL_CODE_TO_REGISTRY_CONTRACT_2026-10-22.md), exact engine template fields, validator rules, compatibility gaps, and implementation gates.
 - [Deep-Psychological Three-Pass Research Audit, 2026-10-22](ATUNED_DEEP_PSYCHOLOGICAL_THREE_PASS_RESEARCH_AUDIT_2026-10-22.md), source inventory, three-pass findings, 107 registry entries, provenance conflicts, and blocked work.
 
+
+
+## Where each kind of record is (checked against the run, December 2026 build)
+
+Start at [records/README.md](../records/README.md): one line per kind the app counts, its file, how many pass, and how many are stock text. `node tools/records.js --library` writes it and `--gate` holds it.
+
+| Kind | Where | What reads it | What nothing reads |
+|---|---|---|---|
+| The 108 places and 4 field points: name, what it governs, how it goes wrong, nerve | `atuned_src/engine/data/nodes.js` | the app | |
+| The 108 and 4: drafted place and reading | `records/addresses/address-prose.json` (111 drafted, place 108 open) | `tools/address-prose.js --check`, the sweep | no screen. This index did not list it before |
+| The 108: research registry (outside dictionary definitions, machine made behaviour cues, repeated template lines) | branch `work/deep-psyche-recursive-closure-2026-10-24`, `docs/data/` | the sweep | the app |
+| Opposite of a place | `index.html` Appendix A (20 entries by name, five of them are a place's own name); each feeling's opposite in `canon.js` CHILD; the owner's own documents | the app reads the feeling's opposite only | Appendix A is not keyed to place numbers. Most places have no written opposite of their own |
+| The 21 laws | `canon.js` SI, `kb.js` HARM, `lawrec.js`, `index.html` Chapter 10 (both sides of the spiritual laws) | the app, in part | no record file, and not counted by `records.js` |
+| Depth records, every other kind | `records/depth/*.json`, built into `engine/data/recdepth_scoped.js`; the named saboteurs in `recdepth.js` | `tools/records.js`, depth tests | the app carries neither table. Much of it is stock text |
+| Circles, compass poles, domains, archetypes, hidden figures | `compass.js`, `kb.js`, `docs/data/compass/`, `docs/data/ATUNED_DEEP_PSYCHOLOGICAL_RECORD_REGISTRY_v1.json` | the app (engine tables), the sweep | the `docs/data` registries |
+| Blueprint lines (signs, animals, elements and the rest) | `people.js`; a fuller draft for some in the private server repository, paths listed in `tools/records-sources.json` | the app reads the one line | the drafts |
+| Where else a record was found | `records/LOCATIONS.json` (`node tools/records.js --sweep`) | people | |
+
+A thing renamed by the owner keeps its record. The sweep joins old names to new ones (`tools/records.js`); the engine's own rename lists are `INFER_NM` and `SAB_PI_AS` in `canon.js`, `LAW_WAS` in `schema.js`, `KB_RENAME` in `kb.js` and `CODE_ALIAS` in `codes.js`.
+
+Two screen strings still print an old name: "Collapsed" (`ui/uni.js`, ruled Contracted) and "Controller" (the psyche mapping rows on the Knowledge page, ruled Micromanager, kept beside the author's credit).

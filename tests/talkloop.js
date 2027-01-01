@@ -213,7 +213,9 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     const p = await open(browser, { reply: { status: 502, body: { code: 'upstream' }, delay: 3000 } });
     await press(p); await p.waitForTimeout(300);
     ok(await ready(p), 'the recording is live and the server ready after the greeting');
-    const FIRST = 'I feel tight in my chest when she goes quiet', SECOND = 'hello can you hear me';
+    /* 1 January: "hello can you hear me" into a wait is a check that she is there now, answered at once and no new
+       turn (tests/talkreplay.js), so the newer turn here is a question about what she said */
+    const FIRST = 'I feel tight in my chest when she goes quiet', SECOND = 'how are you';
     await say(p, FIRST); await p.waitForTimeout(1200);
     await say(p, SECOND);
     await p.waitForFunction(() => !SRC_CHAT.some(r => r.mp), null, { timeout: 9000 }).catch(() => {});

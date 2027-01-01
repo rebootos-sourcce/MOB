@@ -1166,8 +1166,11 @@ function traceAboveWhy(r){
   if(!Array.isArray(m.bands)||!m.bands.length||!m.bands.every(function(b){return BANDS.indexOf(b)>=0;}))
    return at+' '+m.nm+' is worn over a point that is not one of the seven';
   if(typeof m.w!=='number'||!isFinite(m.w))return at+' '+m.nm+' carries no weight';}
+ /* -1 is nobody: the answers singled out one archetype or none (compute(),
+    archLead). It is a reading like any other, and refusing it here dropped the
+    whole chain, saboteurs upward, from such a person's graph. */
  var arch=function(k){var v=r[k];
-  return (typeof v==='number'&&v%1===0&&v>=0&&ARCH[v])?null:k+' is '+String(v)+', which is not one of the '+ARCH.length+' archetypes';};
+  return v===-1||(typeof v==='number'&&v%1===0&&v>=0&&ARCH[v])?null:k+' is '+String(v)+', which is not one of the '+ARCH.length+' archetypes';};
  return arch('pi')||arch('si');}
 /* THE CLIMB ABOVE THE CHAIN, read once the chain is in the graph (TRACE_ABOVE).
    Each step goes through a table this codebase already holds, so it adds no
@@ -1412,7 +1415,7 @@ function traceReturnCheck(p,receipts,now){
   return ents.map(function(e){
    if(!e||typeof e.text!=='string'||typeof e.t!=='string'||isNaN(Date.parse(e.t))||srcSafe(e.text))return null;
    var at={}, dec=storyDeclinedSeats(e.verdicts);
-   try{parseStoryEntry(e).imprints.forEach(function(x){
+   try{storyPlaced(parseStoryEntry(e)).forEach(function(x){
     if(x&&BY[x.node]&&!dec[B2K[BY[x.node].b]])at[x.node]=1;});}catch(err){return null;}
    return {ms:Date.parse(e.t), at:at};});});
  rel.forEach(function(r){

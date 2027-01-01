@@ -34,8 +34,8 @@ function avThenOpen(){
  /* AND THEN TOMORROW. The first turn closed on this card and nothing named a
     next step. It is the practice the reading calls for now, and one press opens
     the Ritual page's own pop-up on it, set to every day, where the time goes. */
- var nx=typeof ritFor==='function'&&typeof rit9PopOpen==='function'?ritFor(compute()).called:null;
- if(nx)h.insertAdjacentHTML('beforeend','<button type="button" class="btn pri atn-go" id="avthengo">Tomorrow: '+esc(nx.nm)+'</button>');
+ var nc=typeof ritFor==='function'&&typeof rit9PopOpen==='function'?ritFor(compute()):null, nx=nc?nc.called:null;
+ if(nx)h.insertAdjacentHTML('beforeend','<button type="button" class="btn pri atn-go" id="avthengo"'+(ritWhySay(nc.why)?' data-tip-t="'+esc(nx.nm)+'" data-tip="'+esc(ritWhySay(nc.why))+'"':'')+'>Tomorrow: '+esc(nx.nm)+'</button>');
  AVT.from=document.activeElement; document.body.appendChild(h); AVT.h=h; AVT.seen=true;
  document.getElementById('avthenx').onclick=avThenClose;
  if(nx)document.getElementById('avthengo').onclick=function(){avThenClose(); setTab(TAB.RITUAL); rit9PopOpen({nm:nx.nm, kind:rit9KindOfStep(nx.k), on:FS_DAYS.slice()});};

@@ -650,6 +650,15 @@ jobs:
           # greeting never aborts a recogniser still waiting on permission.
           # Real Chromium, stand-in server and recogniser, no live model.
           - { gate: talkloop, timeout: 20, command: node tests/talkloop.js }
+          # 1 January: one clock for every wait (tests/talkreplay.js). The talks
+          # that went badly, replayed against a stand in model and voice.
+          - { gate: talkreplay, timeout: 20, command: node tests/talkreplay.js }
+          # SeaQ the companion: what leaves with the switch off and on.
+          - { gate: talkfriend, timeout: 15, command: node tests/talkfriend.js }
+          - { gate: mask, timeout: 10, command: node tests/mask.js }
+          - { gate: onename, timeout: 5, command: node tests/onename.js }
+          - { gate: names, timeout: 5, command: node tests/names.js }
+          - { gate: seaqstory, timeout: 15, command: node tests/seaqstory.js }
           # 21 December: the story loop (tests/storyloop.js). A story told in Talk:
           # the model's reply plays, the sniffer's target rides to it, the story
           # commits as imprints and the release queue offers them.
@@ -997,6 +1006,8 @@ jobs:
           - { gate: threadmark, timeout: 20, command: node tests/threadmark.js }
           - { gate: talkpickup, timeout: 20, command: node tests/talkpickup.js }
           - { gate: questring, timeout: 20, command: node tests/questring.js }
+          - { gate: seaqhere, timeout: 20, command: node tests/seaqhere.js }
+          - { gate: sumrows, timeout: 20, command: node tests/sumrows.js }
           - { gate: voicecache, timeout: 20, command: node tests/voicecache.js }
           - { gate: srcthread, timeout: 20, command: node tests/srcthread.js }
           - { gate: golden, timeout: 20, command: node tests/golden.js }
@@ -1147,6 +1158,12 @@ jobs:
           - { gate: sniffrecall, timeout: 20, command: node tests/sniffrecall.js }
           # ADDED 24 December, the sniffer across the body (tests/sniffbody.js): every somatic address reachable, floors by feeling, loose language, a ceiling on false catches. Node only.
           - { gate: sniffbody, timeout: 20, command: node tests/sniffbody.js }
+          # what SeaQ heard, read strictly, switch off (engine/heard.js). Node only.
+          - { gate: heard, timeout: 20, command: node tests/heard.js }
+          # which practice and release fit a person now (tests/ritfit.js, engine/ritfit.js). Node only.
+          - { gate: ritfit, timeout: 20, command: node tests/ritfit.js }
+          # every place, feeling, law, saboteur, mask, archetype and domain walked end to end, so a broken wire fails (tests/wiring.js)
+          - { gate: wiring, timeout: 20, command: node tests/wiring.js }
           # the hub's ears, 22 December, headless (tests/hubintent.js); its browser half is gate hub
           - { gate: hubintent, timeout: 20, command: node tests/hubintent.js }
           # quests, 24 December, headless: a record holding quests a build does not know comes back byte for byte

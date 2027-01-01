@@ -458,6 +458,10 @@ function relWrite(q,n,w0){
  S.charge[n.cf]=clamp((S.charge[n.cf]||0)-share,0,10);
  /* release empties the address, replace fills it. the second half is not optional. */
  S.replace[n.cf]=clamp((S.replace[n.cf]||0)+share*0.62,0,10);
+ /* and the weight a story put on this one place, 1 January. Nothing took it
+    down, so a place a person named stayed held however often they released it.
+    It is the place's own, so it is not shared with the rest of the queue. */
+ if(S.addr[n.i]){var a=clamp(S.addr[n.i]+d/10,0,10); if(a)S.addr[n.i]=a; else delete S.addr[n.i];}
  return {d:d,w1:w1};}
 /* THE QUEUE THE RELEASE BUTTON TAKES, the heaviest addresses holding
    something: at or over the line at 4 first, and when nothing is that heavy,
@@ -500,6 +504,17 @@ function leverPhi(z){
 const LEVER_TOP=leverPhi((10-LEVER_MU)/LEVER_SD);
 function leverPull(w){return leverPhi((w-LEVER_MU)/LEVER_SD)/LEVER_TOP;}
 
+/* THE NAMED ADDRESS CARRIES MORE THAN ITS SHARE, 26 October. S.addr is
+   engine/sniff.js's applyStoryAddr, on top of the fetter spread, never in
+   place of it. It was added before the susceptibility scale, so 60 of the
+   108 places could not reach the line at 4 however often a person named
+   them: 10 at susceptibility 0.45 reads 3.4. So a place never reads less than
+   the weight named on it (before the law relief that every charge takes).
+   Where susceptibility already reads higher, nothing moves, and a place
+   nobody named reads exactly as it did. */
+function namedBase(n,charge){
+ const a=S.addr[n.i]||0;
+ return Math.max(charge+a, a&&a/n.susc);}
 /* THE MOMENT IS THE CALLER'S, 25 December. The one thing here that reads a
    clock is the week of rituals (intentionRead), and it read its own, so a
    history row could be stamped at one instant and computed at another. With
@@ -512,13 +527,8 @@ function compute(now){
  W.forEach(n=>{
   /* a closed law at this band lets charge sit deeper. integrity is local. */
   const relief=bandIg(n.b)/10;
-  /* THE NAMED ADDRESS CARRIES MORE THAN ITS SHARE, 26 October. S.addr is
-     engine/sniff.js's applyStoryAddr, additive on top of the fetter spread
-     below it, never in place of it: an address nobody's words ever named
-     reads exactly as it did before this line existed. One the words did
-     name reads at least that much heavier, whatever its own susceptibility
-     would otherwise have given it. */
-  const base = S.charge[n.cf]+(S.addr[n.i]||0);
+  /* a named place's own weight, namedBase above */
+  const base = namedBase(n,S.charge[n.cf]);
   n.held = n.cf?clamp(base*n.susc*(1-relief*0.42),0,10):0;
   /* the coherent opposite installed at the same address. an address with the
      opposite in does not merely read zero, it conducts. */
@@ -655,7 +665,14 @@ function compute(now){
  const FAMS=HCX_LIB.map(h=>({nm:h.nm,d:h.d,sub:h.sub})).concat(
   HCX_LIB.map(h=>({nm:FAM_POLE[h.nm],d:'the fix for '+h.nm.toLowerCase()
     +', done past the point where it helps',sub:'overshoot of '+h.nm,over:true})));
- FAMS.forEach(h=>{const fam=sabs.filter(s=>s.hcx===h.nm);
+ /* AN OVERSHOOT ON ITS OWN STAYS A SINGLE READING, 1 January. A knot is two
+    things pulling, and on a field holding nothing at all there is nothing for
+    an overshoot to pull against: every law at 10 and every opposite in read
+    as twenty one knots. With any charge held, the overshoot knots read as they did. */
+ const hurting=W.some(n=>n.held>0);
+ /* and only the three strongest overshoots are read there, not all 46 */
+ if(!hurting)for(let i=0,k=0;i<sabs.length;i++)if(sabs[i].over&&++k>3)sabs.splice(i--,1);
+ FAMS.forEach(h=>{if(h.over&&!hurting)return; const fam=sabs.filter(s=>s.hcx===h.nm);
   for(let i=0;i+1<fam.length;i+=2){const parts=fam.slice(i,i+2);
    cxs.push({kind:'cx',nm:parts[0].nm+' + '+parts[1].nm,hcx:h.nm,over:!!h.over,parts,
     w:(parts[0].w+parts[1].w)/2,ang:meanAng(parts.map(p=>p.ang))});}});

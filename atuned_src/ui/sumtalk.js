@@ -166,7 +166,19 @@ function sumTalkPaint(){
   if(r){ var tmp=document.createElement('div'); tmp.innerHTML=sumTalkBtn(r);
    var nb=tmp.firstChild; if(nb)b.replaceWith(nb); } }
  if(pn){ pn.innerHTML=sumTalkPanel(); pn.scrollTop=pn.scrollHeight; }
- if(had){ var nb2=document.getElementById('sumtalkb'); if(nb2)nb2.focus(); }}
+ if(had){ var nb2=document.getElementById('sumtalkb'); if(nb2)nb2.focus(); }
+ sumTypePaint();}
+/* OR TYPE IT, 1 January, the owner: speak or type, on the page. A line under the
+   talk once there is one. Nothing typed is kept, the same as what is said */
+function sumTypePaint(){
+ var pn=document.getElementById('sumtalk'), row=document.getElementById('sumtype');
+ if(!pn||!SUM_TALK.turns.length){if(row)row.parentNode.removeChild(row); return;}
+ if(row)return;
+ pn.insertAdjacentHTML('afterend','<div id="sumtype"><input type="text" id="sumin" autocomplete="off" enterkeyhint="send" maxlength="200" aria-label="Type to SeaQ" placeholder="Type to SeaQ"></div>');
+ document.getElementById('sumin').onkeydown=function(e){
+  if(e.key!=='Enter'||e.isComposing)return;
+  e.preventDefault(); var v=this.value.trim(); if(!v)return; this.value=''; sumTalkStop(); sumTalkHeard(v);
+  var i=document.getElementById('sumin'); if(i)i.focus();};}
 
 /* ---- stopping ---- */
 /* STOP EVERYTHING THIS BUTTON STARTED, and nothing it did not. The number

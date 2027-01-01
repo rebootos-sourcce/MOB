@@ -1367,7 +1367,7 @@ function relProject(){
  var q=RUN.queue||[], P={queue:RUN.queue,plan:RUN.plan,dq:null};
  RUN.proj=P;
  if(typeof S==='undefined'||S.who!==0||!q.length)return P;
- var c0=Object.assign({},S.charge), r0=Object.assign({},S.replace);
+ var c0=Object.assign({},S.charge), r0=Object.assign({},S.replace), a0=Object.assign({},S.addr);
  try{
   var r=compute(), w0=q.map(function(n){return n.sq*10;});
   /* CQ counts answered laws only, so with none answered it is not read yet and
@@ -1379,7 +1379,7 @@ function relProject(){
    dq.push(r.DQ); sq.push(q.map(function(x){return x.sq;}));});
   P.dq=dq; P.sq=sq;}
  catch(e){P.dq=null;}
- finally{relPut(S.charge,c0); relPut(S.replace,r0); P.cq=relProjectCq(); compute();}
+ finally{relPut(S.charge,c0); relPut(S.replace,r0); relPut(S.addr,a0); P.cq=relProjectCq(); compute();}
  if(!P.dq)return P;
  /* which queue address each plan line speaks for, and how many lines each has.
     The first place an address sits in the queue is the one the write uses. */
@@ -5584,7 +5584,7 @@ function relNextGo(k){
  if(k==='quest'){setTab(TAB.INTAKE); avSub('quest');} else setTab(TAB.RITUAL);}
 /* the act for one address of a finished run, on the words it was moved toward */
 function relActTip(name){
- var a=actOfAddr(NODES.filter(function(n){return n.k===name;})[0]);
+ var a=actOfAddr(NODES.filter(function(n){return n.k===addrNow(name);})[0]);
  return a?' tabindex="0" data-tip-k="Do this instead" data-tip="'+esc(a.t)+'"':'';}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';

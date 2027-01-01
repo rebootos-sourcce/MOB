@@ -1193,7 +1193,8 @@ g('16 \u00b7 the front door');
  ok(Math.abs(a.reading.CQ-b.reading.CQ)<1e-9,'two reads of one field agree');
 
  /* a story is applied once and only once */
- const st='i could not stop going over it and it was their fault';
+ /* the story names its feeling since 1 January: a guessed one writes nothing */
+ const st='i was angry and could not stop going over it and it was their fault';
  const s1=read(blankProfile('s'),{story:st});
  const s2=read(blankProfile('s'),{story:st});
  /* DQ and not CQ, since 25 September: a story writes charge, and CQ is the
@@ -15855,6 +15856,57 @@ g('the three price cards, 29 December');
  planSeen({paid:1900,currency:'usd'}); ok(mine()===19,'a plan bought at 19 reads 19');
  planSeen({paid:50,currency:'usd'}); ok(mine()===null&&planMyPrice('one',{tier:'one',status:'canceled'})===19,'a figure that is neither price names none, and an ended plan is offered the price on sale');
  planSeen(null);
+}
+
+g('nothing a person did not say is written on them, 1 January');
+{
+ const fresh=()=>{const p=E.blankProfile('Kit');SI.forEach(l=>p.laws[l.nm]=10);E.loadProfile(p);compute();};
+ const held=()=>CHARGES.filter(c=>S.charge[c]>0).join();
+ const addrs=()=>Object.keys(S.addr).filter(k=>S.addr[k]>0).map(k=>W.filter(n=>n.i==k)[0]);
+ const tell=t=>{fresh();E.applyStory(t);E.applyStoryAddr(t);compute();};
+ const noHabit=t=>E.sniffStory(t).axes.every(a=>a.shadow===0)&&E.sniffStory(t).saboteurs.length===0;
+ /* only guessed: one feeling, one address, a third, off the nine totals */
+ [['My dad hit me.','Fear'],['She left me.','Sad'],['I cried all night.','Sad'],['My mum died.','Sad']].forEach(x=>{
+  tell(x[0]); const a=addrs(), put=E.parseStory(x[0]).put;
+  ok(held()===''&&a.length===1&&a[0].cf===x[1],'"'+x[0]+'" is one guess, '+x[1]+' at one address, got '+a.map(n=>n.cf).join()+' totals '+held());
+  ok(put.length===1&&put[0].guess===true&&noHabit(x[0]),'and it is marked a guess and builds no habit');});
+ ['She shouted at me.','My dad hit me.','My boss shouted at me.'].forEach(t=>{tell(t);
+  ok(!S.charge.Anger&&addrs().every(n=>n.cf!=='Anger'),'"'+t+'" is never written as their own anger');});
+ tell('My boss shouted at me and I felt afraid. My throat closed up.');
+ ok(held()==='Fear','being shouted at is not their anger: only the fear they named, got '+held());
+ ok(addrs().some(n=>n.b==='Throat')&&addrs().every(n=>n.cf!=='Anger'),'and the throat they named is written');
+ [['My chest is tight.','Heart'],['I felt it in the pit of my stomach.','Sacral'],['My jaw ached all day.','Throat'],['My hips lock up.','Sacral']].forEach(x=>{
+  tell(x[0]); ok(addrs().some(n=>n.b===x[1])&&held()==='','"'+x[0]+'" is written at the '+x[1]+', got '+addrs().map(n=>n.b).join());});
+ ['I painted my bedroom.','My chest went warm and loose.','My head is full of recipes.','This traffic is killing me.'].forEach(t=>{
+  tell(t); ok(held()===''&&addrs().length===0,'"'+t+'" writes nothing, got '+addrs().map(n=>n.b).join());});
+ [['I am livid.','Anger'],['I was panicking.','Fear'],['I feel betrayed.','Disgust'],['I have so much grief.','Sad']].forEach(x=>{
+  tell(x[0]);
+  ok(held()===x[1],'"'+x[0]+'" names '+x[1]+' and it is written, got '+(held()||'-'));});
+ const p=E.parseStory('My dad hit me.');
+ ok(p.imprints.length>0&&E.storySaid(p).length===0,'the guess is still in the reading, to be shown as one and asked about');
+}
+
+g('an overshoot on its own is a single reading, 1 January');
+{
+ const q=E.blankProfile('q');SI.forEach(l=>q.laws[l.nm]=10);E.CHILD.forEach(c=>q.axes[c.nm]={held:0,opp:10});
+ E.loadProfile(q);const r=compute();
+ ok(r.sabs.some(s=>s.over)&&r.cxs.length===0&&r.hys.length===0&&r.sups.length===0,
+  'with no hurt at all the overshoots are read one by one and knot into nothing, knots '+r.cxs.length);
+ ok(r.sabs.filter(s=>s.over).length===3,'and only the three strongest are read, got '+r.sabs.filter(s=>s.over).length);
+}
+
+g('a place a story named can be seen, and a release takes it down, 1 January');
+{
+ let seen=0,slow=0,most=0;const all=W.filter(n=>n.cf);
+ all.forEach(n=>{E.loadProfile(E.blankProfile('q'));S.addr[n.i]=10;compute();
+  if(E.BY[n.i].sq>=4)seen++;
+  let k=0;while(E.BY[n.i].sq>=4&&k<20){const x=E.BY[n.i];E.relWrite([x],x,x.sq*10);compute();k++;}
+  most=Math.max(most,k);if(k>3)slow++;});
+ ok(seen===all.length,'every place named at full weight reads over the line, '+seen+' of '+all.length);
+ ok(slow===0,'and three releases or fewer bring it under, the most was '+most);
+ E.loadProfile(E.blankProfile('q'));const n=all[0],o=all[1];S.addr[n.i]=6;S.addr[o.i]=6;compute();
+ E.relWrite([n],n,n.sq*10);
+ ok(S.addr[n.i]<6&&S.addr[o.i]===6,'only the place released loses its named weight');
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');

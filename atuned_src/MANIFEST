@@ -96,6 +96,8 @@ engine/srccanon.js
 engine/source_evidence_bus.js
 engine/qcheck.js
 engine/srcmodel.js
+engine/mask.js
+engine/srcfriend.js
 engine/srctalk2.js
 engine/safe.js
 engine/srcthread.js
@@ -181,6 +183,8 @@ engine/fullread.js
 engine/storyname.js
 engine/opened.js
 engine/catch.js
+engine/heard.js
+engine/ritfit.js
 engine/firsttests.js
 engine/data/funnelquiz.js
 engine/data/archsaid.js
@@ -218,6 +222,10 @@ ui/talkover.js
 ui/ears.js
 ui/srcnod.js
 ui/srcreact.js
+ui/srcwait.js
+ui/maskwords.js
+ui/srcfriend.js
+ui/seaqstory.js
 ui/stdash.js
 ui/jricons.js
 ui/journal3.js
@@ -336,6 +344,7 @@ ui/secret.js
 ui/unlock.js
 ui/questmoment.js
 ui/stksay.js
+ui/seaqhere.js
 ui/sumstack.js
 ui/sumtalk.js
 ui/ui.js

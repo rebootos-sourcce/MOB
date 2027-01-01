@@ -234,11 +234,11 @@ async function turn(p, text) {
   const pc = await playCost(p), cost = pc.ms;
   ok(pc.n >= 3 && cost >= 0 && cost < 1000, 'this runner starts a held clip in ' + cost + ' ms (slowest of ' + pc.n + ' that played, play() to playing), the measured part of the budget: ' + JSON.stringify(pc));
   for (const s of SENT) { ok(await ready(p), 'the microphone is live for: ' + s.slice(0, 30)); runs.push(await turn(p, s)); }
-  /* it waits out the pause first, 25 December (cqPauseMs): a long telling, 2500 ms from the last word */
-  const PAUSE = await p.evaluate(() => CQ_PAUSE.heavy);
-  runs.forEach((r, i) => ok(r.ack != null && r.ack >= PAUSE - 20, 'turn ' + (i + 1) + ': nothing sounds inside the ' + PAUSE + ' ms pause: ' + r.ack));
-  runs.forEach((r, i) => ok(r.ack != null && r.after != null && r.after <= PAUSE + 300 + cost,
-    'turn ' + (i + 1) + ': the acknowledgement sounds ' + r.after + ' ms after the turn landed, under the pause and 300 plus this runner\'s ' + cost + ' ms to start a clip (' + r.ack + ' ms from the result, ' + r.landed + ' of it landing the turn)'));
+  /* A SMALL SOUND BY 1.5 SECONDS, 1 January, OVERRIDES the 25 December wait for the whole 2500 ms pause: while
+     the reply is still out, the wait makes the sound (ui/srcwait.js) */
+  runs.forEach((r, i) => ok(r.ack != null && r.ack >= 1200, 'turn ' + (i + 1) + ': the sound is not on top of the last word: ' + r.ack));
+  runs.forEach((r, i) => ok(r.ack != null && r.after != null && r.after <= 1500 + cost,
+    'turn ' + (i + 1) + ': the sound is heard ' + r.after + ' ms after the turn landed, under 1500 plus this runner\'s ' + cost + ' ms to start a clip'));
   /* and the reply is the stand-in's, held 1.5 s at the server, so an
      acknowledgement that did not come from the page could not beat it by a
      second however fast the runner */
@@ -299,11 +299,15 @@ async function turn(p, text) {
   for (const [t, why] of [['We drove all night to see him in the hospital and the roads were empty and I held the phone the whole way there, and my dad died before we got to him.', 'hurt'],
     ['We drove all night to see the house and the roads were empty and I held the map the whole way there, and we got to the gate and I got out and then', 'open']]) {
     const x = await p.evaluate(w => { SRC_NOD.at = 0; return SRC_NOD.why[w] || 0; }, why), r = await turn(p, t);
-    ok(r.ack == null && await p.evaluate(w => SRC_NOD.why[w] || 0, why) > x, why + ': a long telling that ends on it is not acknowledged: ' + JSON.stringify(r));
+    /* 1 January: a hurt may get one quiet sound and nothing else; a sentence left open gets nothing until its
+       own pause has run out */
+    ok(await p.evaluate(w => SRC_NOD.why[w] || 0, why) > x && (why === 'hurt' ? r.ack == null || ['Hmm.', 'I\u2019m with you.'].includes(r.line) : r.ack == null || r.ack >= 3980),
+      why + ': a long telling that ends on it is not acknowledged as a plain one is: ' + JSON.stringify(r));
     ok(await ready(p), 'the microphone is live'); }
   /* 22 December ruling (b301dbf06): a short answer is not nodded at, because a person says nothing there. */
   const brief = await turn(p, 'My sister called and I let it ring.');
-  ok(brief.ack == null, 'a short turn, under the long-telling bar, is not acknowledged: ' + JSON.stringify(brief));
+  /* 1 January, OVERRIDES: a short turn whose reply is late is not left in silence either */
+  ok(brief.ack != null && brief.ack >= 1200 && brief.ack - (brief.landed || 0) <= 1500 + cost, 'a short turn gets its one small sound by 1.5 s while the reply is out: ' + JSON.stringify(brief));
   ok(await ready(p), 'the microphone is live');
   const cut = await p.evaluate(async () => {
     SRC_NOD.at = 0; __mic.say('The drive home felt longer than it ever has, every red light stretched out and I kept counting the songs on the radio while the same three came round again the whole way back.');

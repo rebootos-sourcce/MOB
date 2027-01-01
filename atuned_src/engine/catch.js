@@ -85,7 +85,7 @@ function catchTake(raw,o){
  if(key&&said.length)word=said.indexOf(key)>=0?key:said.indexOf(CATCH_NEAR[key])>=0?CATCH_NEAR[key]:said[0];
  else if(said.length===1)word=said[0];
  if(key&&!word&&catchDenied(turn).indexOf(key)>=0)key='';
- var read=parseStory(turn).imprints||[], same=read.some(function(x){return x.fetter===key;});
+ var read=storySaid(parseStory(turn)), same=read.some(function(x){return x.fetter===key;});
  return {ok:true,quote:hit.quote,kind:raw.kind,said:word,guess:word||!key||read.length&&!same?'':key,both:!!(key&&same)};}
 /* THEY HAVE FINISHED, by what they say and nothing else: a turn that is only
    a goodbye, a thank you or a that's it. Anything after it is still a story,

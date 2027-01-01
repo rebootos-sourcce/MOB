@@ -87,7 +87,7 @@ const booted=async p=>{try{await p.waitForFunction(
   ok(new Set(sv2.sets).size===sv2.sets.length,T+'no two sentences carry the same set of patterns: '+JSON.stringify(sv2.sets));
   ok(sv2.tails.length>1&&sv2.tails.every((t,i)=>t===(i%2?'that':'this')),T+'"this" and "that" alternate down the list: '+sv2.tails);
   ok(sv2.words&&!sv2.adj.some(x=>/\bI\b|I\u2019m/.test(x)),T+'every line offers its pattern to release and says nothing about the person: '+JSON.stringify(sv2.adj));
-  ok(sv2.god==='Release doubt of God around this.'&&sv2.plain==='Release lust around that.',T+'God keeps its capital: '+sv2.god+' | '+sv2.plain);
+  ok(sv2.god==='Release on my own around this.'&&sv2.plain==='Release lust around that.',T+'address 88 reads its new name: '+sv2.god+' | '+sv2.plain);
   const pn=await pg.evaluate(()=>({cards:document.querySelectorAll('#strel .st-rq').length,picked:Object.keys(IMP_PICK).filter(k=>IMP_PICK[k]).length,go:(()=>{const g=document.getElementById('strun')||document.getElementById('strshow'); return !!g&&!g.disabled;})(),cnt:document.querySelector('.r11-cnt').textContent.trim(),rings:!!document.querySelector('#strel .r11-rings')}));
   ok(pn.cards===3&&pn.picked===3&&pn.go===true&&pn.cnt==='100',T+'the Release panel is filled in Story view with the engine\'s own three picks and Release now stands in its place (a worked example shows it, the real run is held by tests/releasechain.js 9b): '+JSON.stringify(pn));
   await pg.evaluate(()=>{for(const k in IMP_PICK)IMP_PICK[k]=false; impRender(); stRelPanel();});

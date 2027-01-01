@@ -45,9 +45,10 @@ function questRingSpeak(said,ask){
 function questRingPress(){
  var x=questRingDue(); if(!x||QRING.told===questRingKey(x))return false;
  QRING.told=questRingKey(x); fieldSayHelloPaint(); questRingPaint();
- /* with no voice the quest page asks. avSub alone turned that page over out of
-    sight when the press was made anywhere but the Avatar */
- if(srcVoiceWhyNot()){setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); render(); return true;}
+ /* with no voice the line is read and answered by typing, on the page they are
+    on (ui/seaqhere.js). It used to turn to the quest page */
+ if(S.tab!==TABREAL(TAB.STORY))seaqHereOpen();
+ else if(srcVoiceWhyNot()){setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); render(); return true;}
  stkSayJournalOff(); STK_SAY.mode='field'; STK_SAY.key='quest|'+x.def.id; fieldSayBind(null); STK_SAY.quest=x.def.id;
  questRingSpeak('You have a new quest. '+x.def.title+'. '+(x.pick?questSabLine(x.pick):x.def.intention),x.pick?QRING_SIDE:true);
  return true;}

@@ -160,7 +160,7 @@ const s02={k:'sab',t:'Micromanager'};
 drillContext.kbRowsOf=clickScope.kbRowsOf=kind=>kind==='sab'?[s02]:[];
 drillContext.kbPsycheDrill(by.get('mapping:arch18:01'));
 // turned 1 December: the evidence label (S02 / need for control) no longer prints
-assert(rendered.includes('Controller</button>') && !rendered.includes('S02 / need for control'));
+assert(rendered.includes('Micromanager</button>') && !rendered.includes('Controller') && !rendered.includes('S02 / need for control'));
 nativeClick({target:{closest:()=>({getAttribute:key=>key==='data-dp-native'?'mapping:arch18:01':'1'})}});
 assert.strictEqual(nativeOpened,s02);
 // Ambiguous labels and malformed indices must not choose a first match.

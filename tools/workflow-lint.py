@@ -158,6 +158,9 @@ BROWSER = {
     'ownbirth': ('node tests/ownbirth.js', 20),
     'insightread': ('node tests/insightread.js', 20),
     'sniffrecall': ('node tests/sniffrecall.js', 20),
+    'heard': ('node tests/heard.js', 20),
+    'ritfit': ('node tests/ritfit.js', 20),
+    'wiring': ('node tests/wiring.js', 20),
     'sniffbody': ('node tests/sniffbody.js', 20),
     'compass': ('node tests/compass.js', 20),
     'phone390': ('node tests/phone390.js', 20),
@@ -255,6 +258,8 @@ BROWSER = {
     'talkowner': ('node tests/talkowner.js', 20),
     'threadmark': ('node tests/threadmark.js', 20),
     'questring': ('node tests/questring.js', 20),
+    'seaqhere': ('node tests/seaqhere.js', 20),
+    'sumrows': ('node tests/sumrows.js', 20),
     'voicecache': ('node tests/voicecache.js', 20),
     'srcthread':     ('node tests/srcthread.js', 20),
     'golden':        ('node tests/golden.js', 20),
@@ -644,6 +649,16 @@ BROWSER = {
 # The Talk loop's four defects, 18 December (tests/talkloop.js). Real
 # Chromium, in deploy.yml's gates-browser matrix, same R2 rule as talklong.
     'talkloop':      ('node tests/talkloop.js', 20),
+# The talks that failed, replayed, 1 January (tests/talkreplay.js). Real
+# Chromium, in deploy.yml's gates-browser matrix, same R2 rule as talkloop.
+    'talkreplay':    ('node tests/talkreplay.js', 20),
+# SeaQ the companion behind its switch (tests/talkfriend.js). Real Chromium,
+# in deploy.yml's gates-browser matrix, same R2 rule as talkreplay.
+    'talkfriend':    ('node tests/talkfriend.js', 15),
+    'mask':          ('node tests/mask.js', 10),
+    'onename':       ('node tests/onename.js', 5),
+    'names':         ('node tests/names.js', 5),
+    'seaqstory':     ('node tests/seaqstory.js', 15),
 # The story loop, 21 December (tests/storyloop.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'storyloop':     ('node tests/storyloop.js', 20),

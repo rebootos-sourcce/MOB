@@ -727,6 +727,13 @@ body>nav{position:fixed!important;left:0;right:0;bottom:0}
 <script>
 /* engine.js, inlined by BUILD-single.sh */
 const NODES = [{ "i": 1, "k": "Fear", "b": "Root", "n": "Lumbar Plexus", "a": "Instinct, threat", "d": "Avoidance", "c": "Fear" }, { "i": 2, "k": "Shame", "b": "Root", "n": "Pudendal Nerve", "a": "Worth, embodiment", "d": "Self-rejection", "c": "Shame" }, { "i": 3, "k": "Guilt", "b": "Root", "n": "Inferior Hypogastric Plexus", "a": "Responsibility", "d": "Overcompensation", "c": "Shame" }, { "i": 4, "k": "Control", "b": "Root", "n": "Sacral Nerves", "a": "Safety through force", "d": "Domination", "c": "Fear" }, { "i": 5, "k": "Insecurity", "b": "Root", "n": "Pelvic Nerve", "a": "Belonging", "d": "Dependency", "c": "Fear" }, { "i": 6, "k": "Victimhood", "b": "Root", "n": "Coccygeal Plexus", "a": "Agency", "d": "Blame", "c": "Sadness" }, { "i": 7, "k": "Scarcity", "b": "Root", "n": "Iliohypogastric Nerve", "a": "Resources", "d": "Hoarding", "c": "Fear" }, { "i": 8, "k": "Entitlement (Root)", "b": "Root", "n": "Cauda Equina", "a": "Privilege", "d": "Deservingness", "c": "Anger" }, { "i": 9, "k": "Possession", "b": "Root", "n": "Inferior Gluteal Nerve", "a": "Attachment", "d": "Control of objects", "c": "Shock" }, { "i": 10, "k": "Lethargy", "b": "Root", "n": "Posterior Branch of the Obturator Nerve", "a": "Momentum", "d": "Stagnation", "c": "Sadness" }, { "i": 11, "k": "Resistance", "b": "Root", "n": "Perineal Nerve", "a": "Change", "d": "Holding on", "c": "Fear" }, { "i": 12, "k": "Compulsion", "b": "Root", "n": "Nerve to Levator Ani", "a": "Safety rituals", "d": "Fixation", "c": "Fear" }, { "i": 13, "k": "Disconnection", "b": "Root", "n": "Sacral Root Ganglia", "a": "Presence", "d": "Numbness", "c": "Sadness" }, { "i": 14, "k": "Escapism", "b": "Root", "n": "Sciatic Nerve", "a": "Facing pain", "d": "Running", "c": "Joy" }, { "i": 15, "k": "Panic", "b": "Root", "n": "Lumbar Sympathetic Trunk", "a": "Reaction", "d": "Unconsciousness", "c": "Fear" }, { "i": 16, "k": "Collapse", "b": "Root", "n": "Conus Medullaris", "a": "Structure", "d": "Abandoning Self", "c": "Sadness" }, { "i": 17, "k": "Addiction", "b": "Sacral", "n": "Sacral Plexus", "a": "Craving", "d": "Obsession", "c": "Joy" }, { "i": 18, "k": "Lust", "b": "Sacral", "n": "Genitofemoral Nerve", "a": "Desire", "d": "Objectification", "c": "Joy" }, { "i": 19, "k": "Envy", "b": "Sacral", "n": "Inferior Rectal Nerve", "a": "Lack", "d": "Hatred of others' joy", "c": "Resentment" }, { "i": 20, "k": "Jealousy", "b": "Sacral", "n": "Anterior Branch of the Obturator Nerve", "a": "Possessiveness", "d": "Paranoia", "c": "Resentment" }, { "i": 21, "k": "Co-Dependency", "b": "Sacral", "n": "Pelvic Splanchnic Nerves", "a": "Neediness", "d": "Self-abandonment", "c": "Disgust" }, { "i": 22, "k": "Shame Of Desire", "b": "Sacral", "n": "Superior Hypogastric Plexus", "a": "Repression", "d": "Suppression", "c": "Joy" }, { "i": 23, "k": "Hypersexuality", "b": "Sacral", "n": "Pudendal Plexus", "a": "Validation", "d": "Dissociation", "c": "Joy" }, { "i": 24, "k": "Avoidance Of Pleasure", "b": "Sacral", "n": "Pelvic Nerve", "a": "Sensuality", "d": "Denial of life", "c": "Joy" }, { "i": 25, "k": "Manipulation Through Emotion", "b": "Sacral", "n": "Uterovaginal or Prostatic Plexus", "a": "Control", "d": "Emotional blackmail", "c": "Anger" }, { "i": 26, "k": "Oversensitivity", "b": "Sacral", "n": "Inferior Hypogastric Plexus", "a": "Pain threshold", "d": "Victim reactivity", "c": "Shock" }, { "i": 27, "k": "Fantasy", "b": "Sacral", "n": "Sacral Splanchnic Nerves", "a": "Escapism", "d": "Delusion", "c": "Joy" }, { "i": 28, "k": "Infatuation", "b": "Sacral", "n": "Lumbosacral Trunk", "a": "Projection", "d": "Idealization", "c": "Joy" }, { "i": 29, "k": "Obsession", "b": "Sacral", "n": "Pelvic Ganglia", "a": "Focus", "d": "Fixation", "c": "Fear" }, { "i": 30, "k": "Guilt Of Pleasure", "b": "Sacral", "n": "Sacral Outflow", "a": "Joy", "d": "Self-denial", "c": "Joy" }, { "i": 31, "k": "Need For Approval", "b": "Sacral", "n": "Ilio-inguinal Nerve", "a": "Identity in others", "d": "Conformity", "c": "Shame" }, { "i": 32, "k": "Excess Emotion", "b": "Sacral", "n": "Dorsal Nerve of the Penis or Clitoris", "a": "Drama", "d": "Flooding", "c": "Shock" }, { "i": 33, "k": "Pride", "b": "Solar", "n": "Celiac Plexus", "a": "Self-importance", "d": "Superiority", "c": "Anger" }, { "i": 34, "k": "Arrogance", "b": "Solar", "n": "Greater Splanchnic Nerve", "a": "Ego", "d": "Inflated Self", "c": "Anger" }, { "i": 35, "k": "Competition", "b": "Solar", "n": "Abdominal Aortic Plexus", "a": "Comparison", "d": "Division", "c": "Anger" }, { "i": 36, "k": "Anger", "b": "Solar", "n": "Celiac Plexus", "a": "Power misused", "d": "Attack", "c": "Anger" }, { "i": 37, "k": "Judgment", "b": "Solar", "n": "Lesser Splanchnic Nerve", "a": "Othering", "d": "Projection", "c": "Anger" }, { "i": 38, "k": "Entitlement", "b": "Solar", "n": "Renal Plexus", "a": "Control of outcomes", "d": "Deserving", "c": "Anger" }, { "i": 39, "k": "Rebellion", "b": "Solar", "n": "Renal Ganglia", "a": "Defiance", "d": "Misalignment", "c": "Anger" }, { "i": 40, "k": "Perfectionism", "b": "Solar", "n": "Mesenteric Plexus", "a": "Idealism", "d": "Rigidity", "c": "Fear" }, { "i": 41, "k": "Force", "b": "Solar", "n": "Splenic Plexus", "a": "Control over flow", "d": "Overpowering", "c": "Fear" }, { "i": 42, "k": "Rigidity", "b": "Solar", "n": "Pancreatic Plexus", "a": "Will", "d": "Inflexibility", "c": "Fear" }, { "i": 43, "k": "Resentment (Solar)", "b": "Solar", "n": "Suprarenal Plexus", "a": "Grudge", "d": "Recycled anger", "c": "Resentment" }, { "i": 44, "k": "Unworthiness", "b": "Solar", "n": "Inferior Mesenteric Plexus", "a": "Confidence", "d": "Minimization", "c": "Shame" }, { "i": 45, "k": "Anxiety", "b": "Solar", "n": "Adrenal Medulla", "a": "Control of outcomes", "d": "Future fear", "c": "Fear" }, { "i": 46, "k": "Self-Judgment (Solar)", "b": "Solar", "n": "Anterior Cutaneous Branches of Thoraco-abdominal Nerves", "a": "Inner war", "d": "Invalidation", "c": "Shame" }, { "i": 47, "k": "Need To Win", "b": "Solar", "n": "Hepatic Branches of the Anterior Vagal Trunk", "a": "Ego", "d": "Domination", "c": "Anger" }, { "i": 48, "k": "Superiority", "b": "Solar", "n": "Hepatic Plexus", "a": "Hierarchy", "d": "Distinction", "c": "Anger" }, { "i": 49, "k": "Hatred", "b": "Heart", "n": "Cardiac Plexus", "a": "Forgiveness", "d": "Vengeance", "c": "Anger" }, { "i": 50, "k": "Resentment (Heart)", "b": "Heart", "n": "Dorsal Rami of Thoracic Nerves", "a": "Holding pain", "d": "Withholding love", "c": "Resentment" }, { "i": 51, "k": "Self-Judgment (Heart)", "b": "Heart", "n": "Esophageal Plexus", "a": "Grace", "d": "Harshness", "c": "Shame" }, { "i": 52, "k": "Betrayal", "b": "Heart", "n": "Thoracic Aortic Plexus", "a": "Trust", "d": "Abandonment", "c": "Shock" }, { "i": 53, "k": "Separation", "b": "Heart", "n": "Pericardial Nerve", "a": "Unity", "d": "Isolation", "c": "Sadness" }, { "i": 54, "k": "Martyrdom", "b": "Heart", "n": "Intercostal Nerves", "a": "Self-sacrifice", "d": "Guilt-driven love", "c": "Sadness" }, { "i": 55, "k": "Longing", "b": "Heart", "n": "Cervical Cardiac Branches of the Vagus Nerve", "a": "Presence", "d": "Fantasy", "c": "Sadness" }, { "i": 56, "k": "Closed Heart", "b": "Heart", "n": "Lateral Cutaneous Branches of Intercostal Nerves", "a": "Vulnerability", "d": "Armor", "c": "Sadness" }, { "i": 57, "k": "Manipulative Kindness", "b": "Heart", "n": "Phrenic Nerve", "a": "Motive", "d": "Transactional giving", "c": "Anger" }, { "i": 58, "k": "Expectation", "b": "Heart", "n": "Pulmonary Nerve Plexus", "a": "Outcome", "d": "Contractual love", "c": "Fear" }, { "i": 59, "k": "Blame", "b": "Heart", "n": "Thoracic Sympathetic Ganglia", "a": "Responsibility", "d": "Externalization", "c": "Anger" }, { "i": 60, "k": "False Love", "b": "Heart", "n": "Pectoral Nerves", "a": "Image", "d": "Projection", "c": "Disgust" }, { "i": 61, "k": "Rejection", "b": "Heart", "n": "Pulmonary Branches of the Vagus Nerve", "a": "Inclusion", "d": "Othering", "c": "Sadness" }, { "i": 62, "k": "Avoidance Of Grief", "b": "Heart", "n": "Middle Cervical Cardiac Nerve", "a": "Loss", "d": "Suppression", "c": "Joy" }, { "i": 63, "k": "Need To Be Needed", "b": "Heart", "n": "Coronary Plexus", "a": "Identity", "d": "Validation", "c": "Disgust" }, { "i": 64, "k": "Deceit", "b": "Throat", "n": "Cervical Plexus", "a": "Honesty", "d": "Manipulation", "c": "Disgust" }, { "i": 65, "k": "Self-Silencing", "b": "Throat", "n": "Vagus Nerve", "a": "Voice", "d": "Withholding", "c": "Shame" }, { "i": 66, "k": "People Pleasing", "b": "Throat", "n": "Superior Laryngeal Nerve", "a": "Approval", "d": "Inauthenticity", "c": "Shame" }, { "i": 67, "k": "Lying", "b": "Throat", "n": "Recurrent Laryngeal Nerve", "a": "Integrity", "d": "Protection", "c": "Disgust" }, { "i": 68, "k": "Interrupting", "b": "Throat", "n": "Pharyngeal Plexus", "a": "Listening", "d": "Imposition", "c": "Anger" }, { "i": 69, "k": "Comparison", "b": "Throat", "n": "Accessory Nerve", "a": "Voice Identity", "d": "Envy", "c": "Shame" }, { "i": 70, "k": "Excuse", "b": "Throat", "n": "Glossopharyngeal Nerve", "a": "Ownership", "d": "Victimization", "c": "Disgust" }, { "i": 71, "k": "Stage Performing", "b": "Throat", "n": "Internal Branch of the Superior Laryngeal Nerve", "a": "Image", "d": "Persona", "c": "Shock" }, { "i": 72, "k": "Speaking To Be Right", "b": "Throat", "n": "Cervical Sympathetic Ganglia", "a": "Ego", "d": "Righteousness", "c": "Anger" }, { "i": 73, "k": "Manic Expression", "b": "Throat", "n": "Spinal Root of the Accessory Nerve", "a": "Over-talking", "d": "Energy discharge", "c": "Shock" }, { "i": 74, "k": "Talking To Avoid Feeling", "b": "Throat", "n": "Subclavian Nerve", "a": "Presence", "d": "Avoidance", "c": "Shock" }, { "i": 75, "k": "Spiritual Language To Manipulate", "b": "Throat", "n": "Brachial Plexus", "a": "Belonging", "d": "Performance", "c": "Disgust" }, { "i": 76, "k": "Delusion", "b": "3rd Eye", "n": "Optic Nerve", "a": "Truth", "d": "Illusion", "c": "Disgust" }, { "i": 77, "k": "Cynicism", "b": "3rd Eye", "n": "Oculomotor Nerve", "a": "Clarity", "d": "Dismissal", "c": "Disgust" }, { "i": 78, "k": "Distrust", "b": "3rd Eye", "n": "Abducens Nerve", "a": "Faith", "d": "Suspicion", "c": "Fear" }, { "i": 79, "k": "Hypervigilance", "b": "3rd Eye", "n": "Optic Chiasm", "a": "Control", "d": "Overthinking", "c": "Fear" }, { "i": 80, "k": "Dogma", "b": "3rd Eye", "n": "Pineal Gland", "a": "Belief", "d": "Rigidity", "c": "Disgust" }, { "i": 81, "k": "Overanalysis", "b": "3rd Eye", "n": "Trigeminal Nerve", "a": "Clarity", "d": "Paralysis", "c": "Shock" }, { "i": 82, "k": "Projection", "b": "3rd Eye", "n": "Visual Cortex", "a": "Othering", "d": "Blame", "c": "Disgust" }, { "i": 83, "k": "Paranoia", "b": "3rd Eye", "n": "Lateral Geniculate", "a": "Fear", "d": "Narrative spinning", "c": "Fear" }, { "i": 84, "k": "Distortion", "b": "3rd Eye", "n": "Greater Occipital Nerve", "a": "Reality", "d": "Mis-seeing", "c": "Disgust" }, { "i": 85, "k": "Doubt", "b": "3rd Eye", "n": "Optic Radiation", "a": "Intuition", "d": "Dismissal", "c": "Fear" }, { "i": 86, "k": "Idealism", "b": "3rd Eye", "n": "Supraoptic Nucleus", "a": "Fantasy", "d": "Denial of reality", "c": "Joy" }, { "i": 87, "k": "Lack Of Discernment", "b": "3rd Eye", "n": "Thalamus", "a": "Perception", "d": "Blind trust", "c": "Disgust" }, { "i": 88, "k": "Doubt Of God", "b": "Crown", "n": "Corpus Callosum", "a": "Faith", "d": "Separation", "c": "Resentment" }, { "i": 89, "k": "Hubris", "b": "Crown", "n": "Prefrontal Cortex", "a": "Alignment", "d": "Ego-God complex", "c": "Anger" }, { "i": 90, "k": "Spiritual Pride", "b": "Crown", "n": "Stria Medullaris of Thalamus", "a": "Insight", "d": "Superiority", "c": "Disgust" }, { "i": 91, "k": "Nihilism", "b": "Crown", "n": "Parietal Cortex", "a": "Meaning", "d": "Apathy", "c": "Sadness" }, { "i": 92, "k": "Spiritual Escapism", "b": "Crown", "n": "Dorsal Raphe Nucleus", "a": "Presence", "d": "Bypass", "c": "Joy" }, { "i": 93, "k": "False Humility", "b": "Crown", "n": "Frontal Lobe", "a": "Disguise", "d": "Manipulation", "c": "Shame" }, { "i": 94, "k": "Seeking Validation", "b": "Crown", "n": "Cerebral Cortex", "a": "Ego", "d": "Worship addiction", "c": "Shame" }, { "i": 95, "k": "Savior Complex", "b": "Crown", "n": "Posterior Cingulate", "a": "Responsibility", "d": "Overreach", "c": "Disgust" }, { "i": 96, "k": "Condemnation", "b": "Crown", "n": "Reticular Formation", "a": "Mercy", "d": "Judgment", "c": "Anger" }, { "i": 97, "k": "Need To Be Special", "b": "Crown", "n": "Anterior Cingulate", "a": "Identity", "d": "Distinction", "c": "Disgust" }, { "i": 98, "k": "Unworthy Of God", "b": "Crown", "n": "Amygdala", "a": "Divinity", "d": "Disbelief", "c": "Resentment" }, { "i": 99, "k": "Defiance", "b": "Crown", "n": null, "a": "Will", "d": "Arrogance", "c": "Resentment" }, { "i": 100, "k": "Denial Of Truth", "b": "Crown", "n": "Medial Forebrain Bundle", "a": "Insight", "d": "Resistance", "c": "Resentment" }, { "i": 101, "k": "Rejection Of Spirit", "b": "Crown", "n": "Posterior Commissure", "a": "Divinity", "d": "Abandonment", "c": "Resentment" }, { "i": 102, "k": "Fear Of God", "b": "Crown", "n": "Temporal Lobe", "a": "Love", "d": "Dread", "c": "Resentment" }, { "i": 103, "k": "Anger At God", "b": "Crown", "n": "Hypothalamus", "a": "Trust", "d": "Rebellion", "c": "Resentment" }, { "i": 104, "k": "Forgetfulness", "b": "Crown", "n": "Hippocampus", "a": "Identity", "d": "Amnesia", "c": "Sadness" }, { "i": 105, "k": "Denial Of Light", "b": "Crown", "n": "Epithalamus", "a": "Revelation", "d": "Avoidance", "c": "Resentment" }, { "i": 106, "k": "Rejection Of Unity", "b": "Crown", "n": "Neocortex", "a": "Connection", "d": "Separation", "c": "Resentment" }, { "i": 107, "k": "Self-Exclusion", "b": "Crown", "n": "Superior Sagittal Sinus", "a": "Belonging", "d": "Disconnection", "c": "Shame" }, { "i": 108, "k": "Restless", "b": "Crown", "n": null, "a": "Arrival", "d": "Never enough", "c": "Sadness" }, { "i": 109, "k": "Sol Star", "b": "Field-Above", "n": null, "a": "Higher Self anchor", "d": "Identity drift", "c": null }, { "i": 110, "k": "Stellar Gateway", "b": "Field-Above", "n": null, "a": "Source connection", "d": "Signal loss", "c": null }, { "i": 111, "k": "Earth Star", "b": "Field-Below", "n": null, "a": "Grounding anchor", "d": "Ungrounded", "c": null }, { "i": 112, "k": "Gaia Gateway", "b": "Field-Below", "n": null, "a": "Cosmic anchor", "d": "Undertow", "c": null }];
+const ADDR_NM = { 'Stage Performing': 'Always On', 'Overanalysis': 'Stuck In My Head',
+'Doubt Of God': 'On My Own', 'False Humility': 'Fishing For Praise' };
+function addrNow(nm) { return Object.prototype.hasOwnProperty.call(ADDR_NM, nm) ? ADDR_NM[nm] : nm; }
+NODES.forEach(function (n) { if (addrNow(n.k) !== n.k) {
+n.was = n.k;
+n.k = ADDR_NM[n.k];
+} });
 const SAB_LIB = [
 { "nm": "Micromanager", "nids": [4, 42, 36], "hcx": "Grandiosity" },
 { "nm": "Victim", "nids": [6, 44, 50], "hcx": "Collapse" },
@@ -869,7 +876,7 @@ var SABAUTH = {
 'Hero': "Pride + Overcommitment + Self-importance",
 'Hyper-Rational': "Dismissal of emotions + Arrogance + Skepticism",
 'Hyper-Vigilant': "Paranoia + Panic + Fear",
-'Intellectualizer': "Overanalysis + Detachment from feelings + Arrogance",
+'Intellectualizer': "Stuck In My Head + Detachment from feelings + Arrogance",
 'Loner': "Distrust + Fear of intimacy + Independence",
 'Martyr': "Self-pity + Resentment + Sacrificial over-giving",
 'Negotiator': "Doubt + Procrastination + Lack of effort",
@@ -3529,6 +3536,7 @@ levels: [{ n: 1, time: 5, how: 'One sentence', practices: [
 ] }],
 evidence: { days: 1 }, after: { on: 'quest' } }
 ];
+var SAFE_END = ['with him', 'with her', 'with them', 'with this guy', 'with this girl', 'with my boyfriend', 'with my girlfriend', 'with my husband', 'with my wife', 'with my partner', 'with my fiance', 'with my fiancee', 'with my ex', 'with my friend', 'with my boss', 'with my therapist', 'between us', 'the relationship', 'the marriage', 'our relationship', 'our marriage', 'my marriage', 'the call', 'the meeting', 'on a good note', 'on a high note', 'politely'];
 var SAFE_WORDS = [
 { k: 'self', on: true,
 say: ['suicide', 'suicidal', 'kill myself', 'killing myself', 'killed myself',
@@ -3536,7 +3544,11 @@ say: ['suicide', 'suicidal', 'kill myself', 'killing myself', 'killed myself',
 'wanna kill myself', 'try to kill myself', 'tried to kill myself', 'trying to kill myself',
 'thinking about killing myself', 'thought about killing myself', 'thinking of killing myself',
 'thought of killing myself',
-'end my life', 'ending my life', 'end it all', 'take my own life', 'taking my own life',
+'end my life', 'ending my life', 'end it all',
+'ending it all', 'end it tonight', 'ending it tonight', 'end it today', 'ending it today', 'end it now', 'end it for good',
+'going to end it', 'gonna end it', 'want to end it', 'wanna end it', 'wanted to end it', 'ready to end it', 'thinking of ending it', 'thinking about ending it',
+'end things tonight', 'ending things tonight', 'end everything tonight',
+'take my own life', 'taking my own life',
 'took my own life', 'take my life',
 'want to die', 'wanna die', 'wanted to die', 'wanting to die', 'wish i was dead', 'wish i were dead',
 'wish i could die', 'better off dead', 'better off without me', 'better off if i was gone',
@@ -3573,6 +3585,22 @@ held: {
 'want to die': ['laughing', 'of laughter', 'of embarrassment', 'a little', 'old', 'happy'],
 'wanna die': ['laughing', 'of laughter', 'of embarrassment', 'a little', 'old', 'happy'],
 'wanted to die': ['laughing', 'of laughter', 'of embarrassment', 'a little', 'old', 'happy'],
+'end it tonight': SAFE_END,
+'ending it tonight': SAFE_END,
+'end it today': SAFE_END,
+'ending it today': SAFE_END,
+'end it now': SAFE_END,
+'end it for good': SAFE_END,
+'going to end it': SAFE_END,
+'gonna end it': SAFE_END,
+'want to end it': SAFE_END,
+'wanna end it': SAFE_END,
+'wanted to end it': SAFE_END,
+'ready to end it': SAFE_END,
+'thinking of ending it': SAFE_END,
+'thinking about ending it': SAFE_END,
+'end things tonight': SAFE_END,
+'ending things tonight': SAFE_END,
 'kill myself': ['laughing', 'at work', 'at the gym', 'working', 'to finish', 'to meet', 'to keep up'],
 'killing myself': ['laughing', 'at work', 'at the gym', 'working', 'to get', 'to finish', 'to meet', 'to keep up'],
 'killed myself': ['laughing', 'at work', 'at the gym', 'working', 'to finish', 'to meet', 'to keep up'],
@@ -3591,6 +3619,7 @@ say: ['never feel safe at home', 'dont feel safe at home', 'do not feel safe at 
 'afraid to go home', 'scared to go home', 'afraid for my life', 'scared for my life',
 'fear for my life', 'feared for my life',
 'threatened to kill me', 'threatens to kill me', 'threatening to kill me',
+'he said he would kill me', 'he said he will kill me', 'he says he would kill me', 'he says he will kill me', 'he told me he would kill me', 'he told me he will kill me', 'he tells me he would kill me', 'he tells me he will kill me', 'she said she would kill me', 'she said she will kill me', 'she says she would kill me', 'she says she will kill me', 'she told me she would kill me', 'she told me she will kill me', 'she tells me she would kill me', 'she tells me she will kill me', 'they said they would kill me', 'they said they will kill me', 'they told me they would kill me', 'they told me they will kill me', 'going to kill me if i leave', 'kill me if i leave', 'kill me if i tell',
 'afraid he will hurt me', 'scared he will hurt me', 'afraid she will hurt me',
 'scared she will hurt me', 'afraid they will hurt me', 'scared they will hurt me'],
 held: {} }
@@ -4156,6 +4185,10 @@ return 0.5 * (1 + (x >= 0 ? y : -y));
 }
 const LEVER_TOP = leverPhi((10 - LEVER_MU) / LEVER_SD);
 function leverPull(w) { return leverPhi((w - LEVER_MU) / LEVER_SD) / LEVER_TOP; }
+function namedBase(n, charge) {
+const a = S.addr[n.i] || 0;
+return Math.max(charge + a, a && a / n.susc);
+}
 function compute(now) {
 const root = DOMAINS[S.dom].r;
 const rootsIn = [...new Set(S.doms.map(d => DOMAINS[d].r).concat(S.roots))];
@@ -4163,7 +4196,7 @@ const aff = suscAll();
 let loaded = [], sum = 0;
 W.forEach(n => {
 const relief = bandIg(n.b) / 10;
-const base = S.charge[n.cf] + (S.addr[n.i] || 0);
+const base = namedBase(n, S.charge[n.cf]);
 n.held = n.cf ? clamp(base * n.susc * (1 - relief * 0.42), 0, 10) : 0;
 n.rep = n.cf ? clamp((S.replace[n.cf] || 0) * (0.72 + 0.28 * relief), 0, 10) : 0;
 n.sq = clamp(n.held - n.rep * 0.86, 0, 10);
@@ -4241,7 +4274,14 @@ sabs.sort((a, b) => b.w - a.w);
 const cxs = [];
 const FAMS = HCX_LIB.map(h => ({ nm: h.nm, d: h.d, sub: h.sub })).concat(HCX_LIB.map(h => ({ nm: FAM_POLE[h.nm], d: 'the fix for ' + h.nm.toLowerCase()
 + ', done past the point where it helps', sub: 'overshoot of ' + h.nm, over: true })));
+const hurting = W.some(n => n.held > 0);
+if (!hurting)
+for (let i = 0, k = 0; i < sabs.length; i++)
+if (sabs[i].over && ++k > 3)
+sabs.splice(i--, 1);
 FAMS.forEach(h => {
+if (h.over && !hurting)
+return;
 const fam = sabs.filter(s => s.hcx === h.nm);
 for (let i = 0; i + 1 < fam.length; i += 2) {
 const parts = fam.slice(i, i + 2);
