@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8157 85d11ee7 2027-01-01 00:32"><head><meta charset="utf-8">
+<html lang="en" data-build="v8160 3f9f98b1 2027-01-01 01:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -92656,7 +92656,11 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   let hpre=0, hrel=0;
   if(!RM) for(const f of rawFx){ const ag=(pn-f.t0)/1000; if(ag<0.08) hpre=Math.max(hpre,EIN(ag/0.08)); else if(ag<0.5) hrel=Math.max(hrel,Math.exp(-(ag-0.08)/0.1)); }
   {
-   let cs=R*0.11*(1-0.16*pre)*(1+0.45*beatE)*(1+0.1*hiE)*(1-0.15*hpre)*(1+0.3*hrel)*(1+0.12*brG);
+   /* THE CENTRE STANDS INSIDE THE RED RING, 1 January. His words: "the circle is on top of the red chakras ... it
+      just looks like a bug. I want it to be slightly smaller than the chakras." The root's ring is at 0.2 R and
+      this outline stood at 0.209 and breathed past it. 0.084 puts it at 0.16, and the cap below holds it there
+      when a beat or a hit swells it. Was 0.11. */
+   let cs=R*0.084*(1-0.16*pre)*(1+0.45*beatE)*(1+0.1*hiE)*(1-0.15*hpre)*(1+0.3*hrel)*(1+0.12*brG);
    let ca=(0.32+0.1*breath*(RM?0:1))*(1-0.35*pre)+0.55*beatE+0.25*hiE+0.1*brG+0.22*actE*attC;
    /* the breath leaves from the centre: it swells first, the rings follow */
    cs*=1+0.14*actE*attC;
@@ -92672,7 +92676,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
       centre, each as far from it as it is wide, turning once in 52 seconds and breathing with the face,
       and the one ring at twice that radius that holds them. Fixed geometry, no figure in it: the reading
       is the arc and the rings, not this. Asleep it is folded to nothing, and the first note opens it. */
-   { const fo=wk?Math.max(0,wk.flower):1, pr=cs*0.95*(1+0.06*breath)*fo, rot=(RM?0:VX.rot)-(1-fo)*0.6, ke=Math.min(1,fo); COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
+   { const fo=wk?Math.max(0,wk.flower):1, pr=Math.min(cs*0.95*(1+0.06*breath),R*0.088)*fo, rot=(RM?0:VX.rot)-(1-fo)*0.6, ke=Math.min(1,fo); COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
      for(let k=0;k<7;k++){ const a=rot+k*TAU/7, px=ox+Math.cos(a)*pr, py=oy+Math.sin(a)*pr, q=rgb(SEATCOL[k]);
        lx.globalAlpha=1; lx.beginPath(); lx.arc(px,py,pr,0,TAU); lx.strokeStyle=`rgba(${q[0]},${q[1]},${q[2]},${(0.42+0.2*breath+0.3*hrel)*ke})`; lx.stroke();
        blit(lx,HOT,ox+Math.cos(a)*pr*2,oy+Math.sin(a)*pr*2,cs*0.16,(0.5+0.3*breath)*ke); }
@@ -118919,6 +118923,7 @@ function stHushSaid(){
  earsWord();
  if(!srcTurnMore(v))srcTurnCommit(v,null); stRenderKeep();}
 function stHushStop(){
+ ST_OVER.ending=ST_REC;
  try{ if(typeof ST_REC.abort==='function')ST_REC.abort(); else ST_REC.stop(); }catch(e){} }
 function stHushLift(){
  SRC_VOICE.tail=0;
@@ -119139,6 +119144,10 @@ function overHost(){
 function overTakes(rec){ try{ rec.start({}); }catch(e){ return e instanceof TypeError; } return false; }
 function stOverOpen(rec){
  var o=ST_OVER; if(o.off||o.stream||o.opening||!overHost())return;
+ /* A RECOGNISER ALREADY TOLD TO STOP IS NOT ASKED, 1 January. Its audio start can arrive after the stop, and the
+    question is a start(): it turned the microphone back on, and the button said off over a live microphone. The
+    next start asks. */
+ if(o.ending===rec||(rec===ST_REC&&!ST_WANT_LISTEN))return;
  if(!overTakes(rec)){o.off=true; return;}
  var seq=++o.seq, got=null; o.opening=true;
  var drop=function(){ if(got)got.getTracks().forEach(function(t){t.stop();}); if(seq===o.seq){o.opening=false; o.off=true;} };
@@ -119173,7 +119182,7 @@ function stOverOff(){
 function stOverPause(){ ST_OVER.pausing=ST_REC; stHushStop(); }
 /* stMicGo's own start: with the cleaned sound when there is some */
 function stOverStart(rec){
- var o=ST_OVER, tr=o.track; o.fed=null; o.held=null; o.heldAt=-1;
+ var o=ST_OVER, tr=o.track; o.ending=null; o.fed=null; o.held=null; o.heldAt=-1;
  if(tr&&tr.readyState==='live'){ try{ rec.start(tr); o.fed=rec; return; }catch(e){ stOverClose(); o.off=true; } }
  rec.start();}
 
@@ -190761,5 +190770,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015267920"></div>
+<div id="eof" hidden data-len="015268680"></div>
 </body></html>
