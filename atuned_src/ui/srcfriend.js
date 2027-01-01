@@ -30,7 +30,7 @@ function friendFacts(){
    var say=String(x.say).replace(/ ?Does that sound like you\?/,'').replace(/^A guess: /,'');
    (x.s==='guess'||x.sym?guess:sure).push(say);});
   add('About them',sure.join(' ').slice(0,500)); add('Guesses, never say as fact',guess.join(' ').slice(0,300));});
- T(function(){if(!r||r.unread)return; var v=cqFigure(r); if(v!==null)add('Coherence now',v+(r.tier?', '+r.tier:''));
+ T(function(){if(!r||r.unread)return; var v=cqFigure(r); if(v!==null)add('Coherence now',Math.round(v)+(r.tier?', '+r.tier:''));
   add('Lowest laws',cqCard('record').read.laws().facts.lowest);});
  T(function(){if(r&&!r.unread)add('Feelings most held',hubHeavy().facts.feelings.filter(P.feel).slice(0,3));});
  T(function(){var seen={}; add('Body',W.filter(function(n){return n.sq>0&&P.place(B2K[n.b]);}).sort(function(a,b){return b.sq-a.sq;})
