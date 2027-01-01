@@ -270,14 +270,14 @@ require('./net.js').guardBrowser(browser);
       shapes: [...document.querySelectorAll('#loginmail,#loginpass,#login .ob-acts .pri')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.width), Math.round(r.height)].join(); }) }));
     await pg.evaluate(() => loginOpen());
     let k = await card();
-    ok(!k.sug && k.legal === 2 && k.shapes.length === 3 && new Set(k.shapes).size === 1,
-      'Log in: email, password and the button are one shape, no Suggest, Privacy and Terms at the foot, got ' + J(k));
+    ok(!k.sug && k.legal === 3 && k.shapes.length === 3 && new Set(k.shapes).size === 1,
+      'Log in: email, password and the button are one shape, no Suggest, Privacy, Terms and Help at the foot, got ' + J(k));
     await pg.click('#loginb-new'); await pg.click('#loginsug');
     const pw = await pg.evaluate(() => [document.getElementById('loginpass').value.length, document.getElementById('loginpass').type]);
     ok(pw[0] === 16 && pw[1] === 'text', 'Create account: Suggest a password fills the field and shows it, got ' + J(pw));
     await pg.evaluate(() => loginOpen()); await pg.click('#loginforgot');
     k = await card();
-    ok(k.legal === 2, 'Reset: Privacy and Terms at the foot, got ' + J(k));
+    ok(k.legal === 3, 'Reset: Privacy, Terms and Help at the foot, got ' + J(k));
     await cx.close();
   }
 

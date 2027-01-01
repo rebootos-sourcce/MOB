@@ -10,6 +10,14 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+
+## The Help page leads with Discord, and goes live before the alpha (31 December)
+
+His words, typed: "do we need a help page? We should probably have one designed. Got an FAQ page. And how to contact us through Discord. They should log in and create an account." Asked if it goes live before Monday, past the rule of nothing new after 31 December, he typed "yes".
+
+- Discord comes first, and says to log in there or create a free account. Then Ask a question, Report a problem, Leave a comment. Then six short answers and the full FAQ.
+- The log in page carries a Help link, because a person who cannot get in cannot reach Help inside. It opens the FAQ, which now ends on how to reach us.
+
 ## SeaQ on top, one full read, and a release is never in the way (31 December)
 
 His words: "I definitely don't like the user having to go to a release immediately... the story reader is not just the sniffer then for the top down, it's doing a full ontological read of all of your kind of framework from celestial down. And giving a read of how those things play out through you as little secrets." And on the panels: "if it's red, if it's green, if it's blue, that right panel symbolizes something very specific. The left one is, yeah, it's always something true about you."

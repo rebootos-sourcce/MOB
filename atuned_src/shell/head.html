@@ -11647,6 +11647,30 @@ body.tab-settings .mid .col{display:none}
 .ac-stub{cursor:default}
 .ac-stub .ac-rv{color:var(--dim);font-style:normal}
 .ac-act{gap:12px}
+/* the Help page, 31 December */
+.hp-lead{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 22px;text-align:center;
+ border:1px solid var(--edge);border-radius:var(--r-s);background:var(--panel)}
+.hp-ic,.hp-t svg{fill:none;stroke:var(--c);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hp-ic{width:44px;height:44px;stroke-width:1.1}
+.hp-tx h3{margin:0 0 4px;font-size:18px;font-weight:var(--w-text);color:var(--ink)}
+.hp-tx p{margin:0 auto;text-wrap:balance;font-size:14px;line-height:1.55;color:var(--mid);max-width:56ch}
+.hp-ts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.hp-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:116px;padding:16px;
+ font:inherit;font-size:14.5px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:var(--r-s);cursor:pointer;
+ transition:border-color var(--t-element) var(--ease-out)}
+.hp-t svg{width:30px;height:30px}
+.hp-t:hover,.hp-t:focus-visible{border-color:var(--c)}
+.hp-qa details{border-bottom:1px solid var(--edge)}
+.hp-qa summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:9px 15px;
+ font-size:15px;color:var(--ink);cursor:pointer;list-style:none}
+.hp-qa summary::-webkit-details-marker{display:none}
+.hp-qa summary i{width:9px;height:9px;flex:0 0 auto;margin-right:4px;border-right:1.5px solid var(--dim);border-bottom:1.5px solid var(--dim);
+ transform:rotate(45deg);transition:transform var(--t-element) var(--ease-out)}
+.hp-qa details[open] summary i{transform:rotate(225deg)}
+.hp-qa p{margin:0;padding:0 15px 17px;text-align:left;font-size:14.5px;line-height:1.6;color:var(--mid);max-width:66ch}
+.hp-more{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 15px;font-size:14px;color:var(--ink)}
+@media (max-width:700px){.hp-t{min-height:104px;padding:12px 6px;font-size:13.5px;text-align:center}
+ .hp-ts{gap:10px}}
 .ac-edit input{background:var(--sunk);border:1px solid var(--edge);color:var(--ink);
  border-radius:var(--r-xs);padding:9px 11px;font-family:var(--sans);font-size:14px;
  min-height:var(--tap);max-width:260px}
