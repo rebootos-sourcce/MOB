@@ -159,7 +159,7 @@ function riseLevers(seat){
     nothing. S.addr is read and never copied into the release runs, because a
     release empties the axis and nothing in ui/release.js drains S.addr. */
  var openOf=function(n,ch,rp,relief){
-  var held=n.cf?Math.max(0,Math.min(10,((ch[n.cf]||0)+(S.addr[n.i]||0))*n.susc*(1-relief*0.42))):0;
+  var held=n.cf?Math.max(0,Math.min(10,namedBase(n,ch[n.cf]||0)*n.susc*(1-relief*0.42))):0;
   var rep=n.cf?Math.max(0,Math.min(10,(rp[n.cf]||0)*(0.72+0.28*relief))):0;
   var sq=Math.max(0,Math.min(10,held-rep*0.86));
   var pole=Math.max(0,Math.min(10,rep-held));

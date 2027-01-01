@@ -1154,6 +1154,8 @@ jobs:
           - { gate: heard, timeout: 20, command: node tests/heard.js }
           # which practice and release fit a person now (tests/ritfit.js, engine/ritfit.js). Node only.
           - { gate: ritfit, timeout: 20, command: node tests/ritfit.js }
+          # every place, feeling, law, saboteur, mask, archetype and domain walked end to end, so a broken wire fails (tests/wiring.js)
+          - { gate: wiring, timeout: 20, command: node tests/wiring.js }
           # the hub's ears, 22 December, headless (tests/hubintent.js); its browser half is gate hub
           - { gate: hubintent, timeout: 20, command: node tests/hubintent.js }
           # quests, 24 December, headless: a record holding quests a build does not know comes back byte for byte
