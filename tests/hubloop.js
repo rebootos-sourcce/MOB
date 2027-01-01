@@ -232,8 +232,8 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
       for (let i = 0; i < 300 && !rcptOf(id, false).length; i++) await new Promise(z => setTimeout(z, 100));
       const rc = rcptOf(id, false)[0]; if (RUN.open) relClose(); HUB.armed = null; return { halted: rc && rc.halted, reach: rc && rc.lines, say: HUB.log.slice(-3).map(x => x.line) }; }, early);
     const w1 = await hub('What were we on?');
-    ok(/the boss thing/.test(w0.line) && /Starting\.$/.test(y.line) && r.halted === early, (early ? 'stopped early: ' : 'finished: ') + JSON.stringify([w0.line, y.line, r]));
-    ok(early ? /the boss thing/.test(w1.line) : /the dad thing/.test(w1.line), (early ? 'it is still open: ' : 'it rests, and the next open one is the answer: ') + w1.line);
+    ok(/the boss thing|too slow and I was furious/.test(w0.line) && /Starting\.$/.test(y.line) && r.halted === early, (early ? 'stopped early: ' : 'finished: ') + JSON.stringify([w0.line, y.line, r]));
+    ok(early ? /the boss thing|too slow and I was furious/.test(w1.line) : /the dad thing/.test(w1.line), (early ? 'it is still open: ' : 'it rests, and the next open one is the answer: ') + w1.line);
   }
   await clip();
 

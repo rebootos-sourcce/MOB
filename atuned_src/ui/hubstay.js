@@ -199,6 +199,8 @@ function hubSetOff(x,armed,kind){
  x.off=n+1;
  /* never the same line twice running: if it would be, nothing is said and the question stays open */
  var was=HUB.log.length?HUB.log[HUB.log.length-1].line:'';
+ /* asked to say it again is the one time the same question is wanted: it is said, and marked as again */
+ if(hubHush(line)===was&&kind==='repeat')line='Once more. '+q;
  if(hubHush(line)!==was)hubSay(line);
  return true;}
 /* this turn against the setup that waits. Null: not this file's, hand it on as it is. {done}: answered here.
@@ -220,6 +222,16 @@ function hubStay(v,armed){
  if(!w&&armed&&armed.kind==='ask'&&hubStaged(armed)&&/^(?:avset|ritset|qr|audio)$/.test(armed.net.intent)){
   var ay=hubSetYes(v); return ay&&!ay.rest?{v:'yes',armed:armed}:hubSetNope(v)?{v:'no',armed:armed}:null;}
  if(!w)return null;
+ /* A THREAD QUESTION THAT IS OPEN IS READ BY THE THREAD (ui/hubthread.js): what her line meant, a call into
+    silence, an ask to lead, and a turn that is no answer. One reading, so no turn is answered twice */
+ if(!w.armed&&w.x.k==='thread'){
+  if(hubThreadMeant(v)&&hubThrFresh())return null;
+  var ld=hubIntent(v,{underway:hubThrUnder()}); if(ld&&/^(?:lead|thread)$/.test(ld.intent))return null;
+  if(/^(?:talk|open)$/.test(w.x.step)&&hubNotAnswer(v))return null;}
+ /* A STORY BEATS THE OFFER: at a yes or no, a telling drops the offer without a word and goes to the talk */
+ if((w.x.kind==='five'||w.x.kind==='relwhat'||w.x.step==='hello')&&!hubSetYes(v)&&!hubSetNope(v)&&hubSetTold(v)
+   &&!hubIntent(v,{running:hubRunning()})&&!hubSetKind(v)&&!((w.x.kind==='five'||w.x.fb)&&FV_WHAT.test(hubNorm(v)))){
+  HUB.armed=null; HUB.set=null; return {talk:true};}
  var x=w.x, arm=w.armed, kind=x.kind, k=hubSetWhichOne(x), to=function(word){return {v:word,armed:armed};};
  /* a day told while something else was asked still goes on the story, as it did before this file */
  var off=function(kd){if(kd==='other')hubSetKeepSaid({k:k},v); hubSetOff(x,arm,kd); return done;};

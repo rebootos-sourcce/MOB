@@ -101,7 +101,9 @@ const CHAINGLYPH={
 /* THE NERVE STATE MARK, FIVE RUNGS, 5 December. One ring, the house mark, and
    what crosses it says the state, so the five differ by shape and never by
    shade alone: empty, a bar a third across, a bar to the centre, a bar
-   right across, and crossed out. Four of the five are the shapes the Insight
+   right across, and a wave through the ring (the approved Closed mark,
+   docs/design/atuned_design_system.html rule 93, two periods of amplitude
+   2.3 from 1.3 to 22.7, in place of the cross on 31 December). Four of the five are the shapes the Insight
    rail drew from 20 November (STK_NSGLYPH, retired with that rail's one
    reading ruling) at the same radius, so a person who learned them there
    reads them here; the third bar is the one his 3 December ruling added,
@@ -126,7 +128,8 @@ const NERVE5GLYPH={
  impaired:chainRing(12,12,NV5R)+'M4.8 12h3.3',
  moderate:chainRing(12,12,NV5R)+'M4.8 12H12',
  heavy:chainRing(12,12,NV5R)+'M4.8 12h14.4',
- blocked:chainRing(12,12,NV5R)+'M6.9 6.9l10.2 10.2M17.1 6.9L6.9 17.1'};
+ blocked:chainRing(12,12,NV5R)
+  +'M1.30 12.00L1.75 11.40L2.19 10.85L2.64 10.37L3.08 10.01L3.53 9.78L3.97 9.70L4.42 9.78L4.87 10.01L5.31 10.37L5.76 10.85L6.20 11.40L6.65 12.00L7.10 12.60L7.54 13.15L7.99 13.63L8.43 13.99L8.88 14.22L9.33 14.30L9.77 14.22L10.22 13.99L10.66 13.63L11.11 13.15L11.55 12.60L12.00 12.00L12.45 11.40L12.89 10.85L13.34 10.37L13.78 10.01L14.23 9.78L14.68 9.70L15.12 9.78L15.57 10.01L16.01 10.37L16.46 10.85L16.90 11.40L17.35 12.00L17.80 12.60L18.24 13.15L18.69 13.63L19.13 13.99L19.58 14.22L20.02 14.30L20.47 14.22L20.92 13.99L21.36 13.63L21.81 13.15L22.25 12.60L22.70 12.00'};
 function nerve5Html(v){
  var s=nerve5Of(v);
  return '<span class="nv5" data-nv="'+s.k+'" role="img" aria-label="'+esc('nerve state '+s.nm)+'">'
@@ -1972,6 +1975,9 @@ if(typeof ResizeObserver!=='undefined'){
  new ResizeObserver(function(){
   var b=cv.getBoundingClientRect();
   if(Math.abs(b.width-CW)<0.5&&Math.abs(b.height-CH)<0.5)return;
+  /* LEAVING THE FIELD IS NOT A RESIZE. The canvas is put away, its box reads nothing, and that rendered the whole
+     app a second time on every arrival at another page. The Field lays itself out on the way back (setTab). */
+  if(!b.width&&!b.height&&S.tab!==TAB.FIELD)return;
   atuFrame(layoutRender);}).observe(cv);}   /* the canvas, not the stage: the stage
     is a grid and the wheel's cell resizes without the stage doing so. */
 function arcP(r0,r1,a0,a1){g.beginPath();g.arc(CX,CY,r0,a0,a1);g.arc(CX,CY,r1,a1,a0,true);g.closePath();}
@@ -2211,26 +2217,48 @@ function stageTell(r){
  t=document.createElement('div'); t.id='stagetell'; t.className='glass';
  t.innerHTML='<p data-say="empty">Nothing read yet.</p><button type="button" class="btn pri" data-start="story">Write what happened</button>';
  mid.insertBefore(t,mid.firstChild);}
-/* A PANEL FACE SAYS A WORD AND FIVE DOTS, 28 December, approved. No number on
-   the face: the exact percent is on hover, tap and focus, and in the drill the
-   row opens. A load reads nodeStateOf, a good thing or a share reads amountOf
-   (engine/data/canon.js). The arrow says which way the figure last moved for
-   this person since the page opened; on a load, down is lighter. */
+/* A PANEL FACE SAYS A WORD AND THE NERVE MARK, 31 December, his words: "get rid
+   of the 5 dots and use the 5 states of the nerve icon". One table, NERVE5,
+   read through nerve5Of, and one drawing, nerve5Html above. No number on the
+   face: the exact percent is on hover, tap and focus, and in the drill the row
+   opens. kind says which way the figure runs: nothing for a good thing (at its
+   top it reads open), 'load' for held charge and 'bad' for a wrong action (at
+   their top they read blocked). The arrow says which way the figure last moved
+   for this person since the page opened; on a load, down is lighter. */
 var ST_SEEN={};
 function stArrow(key,v){
  var k=S.who+'|'+(S.rec==null?'':S.rec)+'|'+key, m=ST_SEEN[k];
  if(!m){ST_SEEN[k]={v:v,d:0};return 0;}
  if(v!==m.v){m.d=v>m.v?1:-1;m.v=v;}
  return m.d;}
-function stDots(n){
- var h='';for(var i=0;i<5;i++)h+=i<n?'<i class="on"></i>':'<i></i>';
- return '<span class="std" aria-hidden="true">'+h+'</span>';}
-/* the word, the arrow and the dots for one figure. p is the whole percent */
-function stFace(key,p,load){
- var s=load?nodeStateOf(p/10):amountOf(p), d=stArrow(key,p);
- var a='<span class="stw-a" aria-hidden="true">'+(d<0?'\u2193':d>0?'\u2191':'')+'</span>';
- return {s:s, move:d<0?(load?' Lighter than before.':' Less than before.'):d>0?(load?' Heavier than before.':' More than before.'):'',
-  word:'<span class="stw-w">'+s.nm+'</span>', arrow:d?a:'', dots:stDots(s.dots)};}
+/* WHAT OPEN AND BLOCKED MEAN, ONE SENTENCE A ROW, for the hover. A right
+   action and the wrong action across from it are one line seen from its two
+   ends, so their two sentences mirror each other. */
+var ST_MEANS={
+ CQ:'Open means you keep nearly all your laws, blocked means you keep very few.',
+ Shadow:'Open means little is left over after your coherence, blocked means most of the line is left over.',
+ Vitality:'Open means you have plenty of energy left, blocked means almost none.',
+ Awareness:'Open means what you mean comes through whole, blocked means very little of it does.',
+ Will:'Open means what you decide gets through, blocked means very little of it does.',
+ Radiance:'Open means your energy, meaning and will are all strong, blocked means they are all weak.',
+ Flow:'Open means nearly all of it gets from the base of your spine to the top of your head, blocked means very little does.',
+ aware:'Open means you mostly notice the feeling, blocked means you mostly miss it.',
+ ignore:'Open means you seldom miss the feeling, blocked means you mostly miss it.',
+ detach:'Open means you mostly stay out of the story, blocked means the story mostly takes hold.',
+ attach:'Open means the story seldom takes hold, blocked means it mostly does.',
+ intent:'Open means you mostly keep to what you were doing, blocked means you mostly go around the feeling.',
+ averse:'Open means you seldom go around the feeling, blocked means you mostly do.',
+ held:'Open means little or no charge is held here, blocked means it is nearly full.'};
+/* the word, the arrow and the mark for one figure. p is the whole percent */
+function stFace(key,p,kind){
+ var v=(kind?p:100-p)/10, s=nerve5Of(v), d=stArrow(key,p);
+ /* down always points toward open and up toward blocked, so a good thing that grew points down */
+ var way=kind?d:-d;
+ var a='<span class="stw-a" aria-hidden="true">'+(way<0?'\u2193':way>0?'\u2191':'')+'</span>';
+ var up=kind==='load'?' Heavier than before.':' Less open than before.';
+ var down=kind==='load'?' Lighter than before.':' More open than before.';
+ return {s:s, move:way<0?down:way>0?up:'',
+  word:'<span class="stw-w">'+s.nm+'</span>', arrow:d?a:'', icon:nerve5Html(v)};}
 /* THE FIELD'S LEFT RAIL AS ROWS, round 14 as approved (flat_flat_r14_field):
    Balance, Energy, Action and Flow, each line an icon, its name, a thin bar
    and its whole percent, a dash where nothing is read. Nothing here computes
@@ -2241,20 +2269,21 @@ function stFace(key,p,load){
    pressed through its own host, #bal; Orientation was never a door and its
    rows are carriers a keyboard reaches. Desktop only (rule 157): the CSS
    shows #frows on the Field above 900 and the dials everywhere else. */
-/* p is the whole percent, null where nothing is read; load picks the table */
+/* p is the whole percent, null where nothing is read; kind is which way it runs
+   (stFace); sp is the figure the state reads where that is not p (an action) */
 function frRow(o){
  var tag=o.q?'button':o.host?'button':'div';
  var lit=o.lit?' lit':'';
  var at=o.q?' type="button" class="kb fr-r'+lit+'" data-q="'+o.q+'"'+(o.fk?' data-fk="'+o.fk+'"':'')
   :o.host?' type="button" class="fr-r'+lit+'" data-host="'+o.host+'"':' class="fr-r'+lit+'" tabindex="0"';
- var read=o.p!=null, f=read&&!o.words?stFace('field:'+o.nm,o.p,o.load):null;
- var tip=((o.tip||'')+(read?' '+(o.said||'Reads '+o.p+'%.')+(f?f.move:''):'')).trim();
+ var read=o.p!=null, f=read&&!o.words?stFace('field:'+(o.gate?'gate:':'')+o.nm,o.sp!=null?o.sp:o.p,o.kind):null;
+ var tip=((o.tip||'')+(read?' '+(o.said||'Reads '+o.p+'%.')+(f?(o.more||'')+' '+(ST_MEANS[o.gate||o.nm]||'')+f.move:''):'')).trim();
  return '<'+tag+at+' style="--c:'+o.c+'"'
   +(read?' data-pct="'+o.p+'"':'')
   +(tip?' data-tip-k="'+esc(o.nm)+'" data-tip="'+esc(tip)+'"':'')
   +' aria-label="'+esc(o.nm+(o.words?(read?', '+o.said:', not read'):', '+(f?f.s.nm+', '+o.p+'%':'not read')))+'">'
   +'<span class="fr-i" aria-hidden="true">'+o.ic+'</span><span class="fr-n">'+esc(o.nm)+'</span>'
-  +(o.words&&read?'':'<span class="fr-v">'+(f?f.word+f.arrow+f.dots:PCT_DASH)+'</span>')+'</'+tag+'>';}
+  +(o.words&&read?'':'<span class="fr-v">'+(f?f.word+f.arrow+f.icon:PCT_DASH)+'</span>')+'</'+tag+'>';}
 /* A PAIR. Balance and orientation are a lean and never a load, so each is one
    row of words. The coherence pair is two rows: CQ is a good thing and Shadow,
    what is left of the line, is a load. */
@@ -2272,7 +2301,7 @@ function frPair(k,host){
   return frRow(x);}
  return [o.L,o.R].map(function(P){
   var x=door(P), v=pc(P);
-  x.nm=P.nm; x.ic=rbIcon(P.ic); x.load=P===o.R; x.p=o.read&&(v>0||x.load)?v:null;
+  x.nm=P.nm; x.ic=rbIcon(P.ic); x.kind=P===o.R?'load':''; x.p=o.read?v:null;
   x.lit=!!o.read&&(P===o.L?sd<0:sd>0);
   x.tip=(rbSay(P.nm)+(P.note?' '+P.note:'')).trim();
   return frRow(x);}).join('');}
@@ -2280,9 +2309,27 @@ function frOrbs(id){
  var h=document.getElementById(id); if(!h)return '';
  return [].map.call(h.querySelectorAll('.rb-orb'),function(b){
   var off=b.classList.contains('off'), v=b.getAttribute('data-v')||'\u2013';
-  return frRow({nm:(b.querySelector('.fb-nm')||{}).textContent||'',ic:(b.querySelector('.fb-gl')||{}).innerHTML||'',
-   c:b.style.getPropertyValue('--c')||'var(--ink)',p:off||!/[1-9]/.test(v)?null:parseInt(v,10),
-   q:b.getAttribute('data-q')||'',fk:b.getAttribute('data-fk')||'',tip:b.getAttribute('data-tip')||''});}).join('');}
+  var o={nm:(b.querySelector('.fb-nm')||{}).textContent||'',ic:(b.querySelector('.fb-gl')||{}).innerHTML||'',
+   c:b.style.getPropertyValue('--c')||'var(--ink)',p:off?null:/[1-9]/.test(v)?parseInt(v,10):0,
+   q:b.getAttribute('data-q')||'',fk:b.getAttribute('data-fk')||'',tip:b.getAttribute('data-tip')||''};
+  if(id==='actbar')frGate(o);  /* a dial that is read and prints the dash holds a real zero */
+  return frRow(o);}).join('');}
+/* AN ACTION READS AGAINST ITS OWN PAIR, 31 December. The six figures are
+   shares of one whole, so a person who only ever acts rightly holds about a
+   third on each right action, and reading that off the nerve table would call
+   all three blocked. The state is read off the action's share of itself and
+   the one across from it (verpPair, engine/verp.js). The figure on the hover
+   stays the share of all six, the one the drill prints. A pair never seen is
+   not read; a side never seen in a pair that was is a real zero. */
+function frGate(o){
+ var g=VERP.filter(function(x){return x.nm===o.nm;})[0]; if(!g)return;
+ var q=verpPair(g.k);
+ /* fewer than three sightings of the two is one sentence, not a lean, so it is not read */
+ if(q.n<3){o.p=null; if(q.n)o.tip=(o.tip||'')+' Read '+(q.n===1?'once':'twice')+' in your stories so far. It takes three to read it.'; return;}
+ var other=VERP.filter(function(x){return x.k===q.vs;})[0].nm;
+ o.gate=g.k; o.sp=q.pct; o.kind=g.side==='lower'?'bad':''; o.p=o.p||0;
+ o.said=o.p?'Reads '+o.p+'%.':'None of your actions read this way.';
+ o.more=' Set beside '+other+', it is '+q.pct+'% of the two.';}
 function fieldRows(r){
  var d=document.getElementById('fdock'); if(!d)return;
  var h=document.getElementById('frows');
@@ -2302,5 +2349,5 @@ function fieldRows(r){
   +'<div class="fr-s"><div class="fr-h">Energy</div>'+frOrbs('keytop')+'</div>'
   +'<div class="fr-s"><div class="fr-h">Action</div>'+frOrbs('actbar')+'</div>'
   +'<div class="fr-s fr-fl">'+(fl?frRow({nm:'Flow',ic:rbIcon('flow'),c:'#1B1714',q:fl.getAttribute('data-q')||'flow',fk:fl.getAttribute('data-fk')||'',
-    p:/[1-9]/.test(fv)&&!(r&&r.unread)?parseInt(fv,10):null,tip:fl.getAttribute('data-tip')||''}).replace('kb fr-r','kb fr-r fr-flr'):'')
+    p:fl.classList.contains('off')||(r&&r.unread)?null:/[1-9]/.test(fv)?parseInt(fv,10):0,tip:fl.getAttribute('data-tip')||''}).replace('kb fr-r','kb fr-r fr-flr'):'')
   +'<div class="fr-sws">'+sw+'</div></div>';}

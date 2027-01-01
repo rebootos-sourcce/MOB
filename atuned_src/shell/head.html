@@ -5152,14 +5152,15 @@ g.stmk-t{pointer-events:bounding-box}
 /* the seats' pills on the divider between Front and Back (owner ruling 24 December): the disc the canvas draws at the left
    end, the name, and the load at the right, all on one line down the pill's middle */
 .bm-spn,.bm-spv,.bm-spw,.bm-spd{display:none}
-/* THE WORD AND THE FIVE DOTS, 28 December: rings and never filled discs, in the
-   ink of the words around them. A lit dot is a heavy ring, an unlit one a faint
-   hairline ring */
-.std{display:inline-flex;flex:none;gap:3px;vertical-align:middle}
-.std i{box-sizing:border-box;width:7px;height:7px;border-radius:50%;border:1px solid currentColor;opacity:.3}
-.std i.on{border-width:2px;opacity:.85}
+/* THE WORD AND THE NERVE MARK, 31 December: the mark stands centred in its
+   line. The seats' pills are a dark plate on every theme, so they take the
+   dark sheet's two ends of the ramp */
+.fr-v .nv5,.ich-pc .nv5,.bm-spd .nv5{flex:0 0 auto;align-self:center;transform:none}
+.bm-seatp{--good:#68CBA4;--bad:#D4736D}
+/* the Insight chain's mark stands where a column of figures stood, one size up */
+:is(#lpanel,#rpanel,.top) .ich-pc .nv5,:is(#lpanel,#rpanel,.top) .ich-pc .nv5 svg{width:calc(18px * var(--tk,1));height:calc(18px * var(--tk,1))}
 .bm-seatp.twin .bm-spw,.bm-seatp.twin .bm-spd{display:block;position:absolute;white-space:nowrap;color:#C3C9D0}
-.bm-seatp.twin .bm-spd{right:9px;top:8px;line-height:10px}
+.bm-seatp.twin .bm-spd{right:8px;top:5px;line-height:0}
 .bm-seatp.twin .bm-spw{left:42px;top:21px;font-family:var(--sans,'Onest',sans-serif);font-size:11px;line-height:14px}
 .bm-seatp.twin .bm-spw .stw-a{margin-left:3px}
 .bm-seatp.twin .bm-sp,.bm-seatp.twin .bm-spb{width:var(--pw)}
@@ -7958,10 +7959,8 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
  transition:all var(--t-micro) var(--ease-out)}
 /* the nerve mark (component.js, nerve5Html), ring not fill, on the pill's
    centre line rather than its text baseline. The pill's left padding gives
-   up 4px to it so the name does not move right by the whole mark. Open
-   reads in --mid, the three impaired rungs in --ink, blocked in --alarm,
-   the colours the Insight rail's four marks used, and the shape always
-   carries the state on its own. */
+   up 4px to it so the name does not move right by the whole mark. The five
+   colours are below, and the shape always carries the state on its own. */
 .ip[data-nv]{padding-left:10px}
 /* on the text's baseline like the name and the figure beside it, then 3px
    down to sit on the name's middle: a centred item in a baseline row pulls
@@ -7969,8 +7968,15 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
 .nv5{flex:0 0 15px;width:15px;height:15px;align-self:baseline;transform:translateY(3px);display:inline-flex;color:var(--ink)}
 .nv5 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;
  stroke-linecap:round;stroke-linejoin:round}
-.nv5[data-nv="open"]{color:var(--mid)}
-.nv5[data-nv="blocked"]{color:var(--alarm)}
+/* FIVE STEPS, OPEN TO BLOCKED, 31 December: the two muted ends the sheet
+   already holds, --good and --bad, and three mixes between them round the hue
+   circle, so the middle runs through olive and ochre. Never the alarm red. The
+   shape says the state on its own. */
+.nv5[data-nv="open"]{color:var(--good)}
+.nv5[data-nv="impaired"]{color:color-mix(in oklch,var(--good) 75%,var(--bad))}
+.nv5[data-nv="moderate"]{color:color-mix(in oklch,var(--good) 50%,var(--bad))}
+.nv5[data-nv="heavy"]{color:color-mix(in oklch,var(--good) 25%,var(--bad))}
+.nv5[data-nv="blocked"]{color:var(--bad)}
 .ip b{font-weight:var(--w-text);opacity:.66;font-family:var(--num);font-size:.84em;color:var(--c)}
 .ip:hover{border-color:color-mix(in srgb,var(--c) 70%,transparent);
  background:color-mix(in srgb,var(--c) 26%,transparent)}
@@ -11641,6 +11647,30 @@ body.tab-settings .mid .col{display:none}
 .ac-stub{cursor:default}
 .ac-stub .ac-rv{color:var(--dim);font-style:normal}
 .ac-act{gap:12px}
+/* the Help page, 31 December */
+.hp-lead{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 22px;text-align:center;
+ border:1px solid var(--edge);border-radius:var(--r-s);background:var(--panel)}
+.hp-ic,.hp-t svg{fill:none;stroke:var(--c);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hp-ic{width:44px;height:44px;stroke-width:1.1}
+.hp-tx h3{margin:0 0 4px;font-size:18px;font-weight:var(--w-text);color:var(--ink)}
+.hp-tx p{margin:0 auto;text-wrap:balance;font-size:14px;line-height:1.55;color:var(--mid);max-width:56ch}
+.hp-ts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.hp-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:116px;padding:16px;
+ font:inherit;font-size:14.5px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:var(--r-s);cursor:pointer;
+ transition:border-color var(--t-element) var(--ease-out)}
+.hp-t svg{width:30px;height:30px}
+.hp-t:hover,.hp-t:focus-visible{border-color:var(--c)}
+.hp-qa details{border-bottom:1px solid var(--edge)}
+.hp-qa summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:9px 15px;
+ font-size:15px;color:var(--ink);cursor:pointer;list-style:none}
+.hp-qa summary::-webkit-details-marker{display:none}
+.hp-qa summary i{width:9px;height:9px;flex:0 0 auto;margin-right:4px;border-right:1.5px solid var(--dim);border-bottom:1.5px solid var(--dim);
+ transform:rotate(45deg);transition:transform var(--t-element) var(--ease-out)}
+.hp-qa details[open] summary i{transform:rotate(225deg)}
+.hp-qa p{margin:0;padding:0 15px 17px;text-align:left;font-size:14.5px;line-height:1.6;color:var(--mid);max-width:66ch}
+.hp-more{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 15px;font-size:14px;color:var(--ink)}
+@media (max-width:700px){.hp-t{min-height:104px;padding:12px 6px;font-size:13.5px;text-align:center}
+ .hp-ts{gap:10px}}
 .ac-edit input{background:var(--sunk);border:1px solid var(--edge);color:var(--ink);
  border-radius:var(--r-xs);padding:9px 11px;font-family:var(--sans);font-size:14px;
  min-height:var(--tap);max-width:260px}
@@ -13141,7 +13171,7 @@ html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.ta
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ich-nm{padding:0}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ich-nv{grid-area:nv;position:relative;z-index:2;display:flex;align-items:center;gap:6px;height:16px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;letter-spacing:.01em;color:#57504A}
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ich-nv .nv5,html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ich-nv svg{width:16px;height:16px;flex:none}
-html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ich-pc{grid-area:pc;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:#1B1714!important;font-variant-numeric:tabular-nums}
+html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel .ich-pc{grid-area:pc;position:relative;z-index:2;justify-self:end;padding:0;font-size:20px!important;line-height:26px;font-weight:500!important;color:#1B1714!important;font-variant-numeric:tabular-nums}
 /* nothing selected: a hairline, then the sentence; and with a reading on
    the plate the second card is not drawn (FIELD_DEFECTS 15, 19) */
 html body:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-summary,.tab-analytics,.tab-achieve,.tab-questions,.tab-games,.tab-journey) #rpanel #rdrill-none{margin:16px 0 0;padding-top:14px;border-top:1px solid rgba(27,23,20,.10);font-size:13px;line-height:20px;color:#57504A;font-weight:var(--w-text)}
@@ -14325,11 +14355,16 @@ html body.tab-energy #bmregs .bm-pl{font-weight:400;letter-spacing:0;color:#6C82
 html body.tab-energy #bmregs .bm-pl.bm-pl2{text-align:right}
 /* ONE TILE FOR EVERY PART. CHANGED 24 December, owner ruling, his words: "they all have slightly different looks. Like
    when I press an arm versus chest, they have completely different stylized looks." White with a hairline; holding charge
-   is the seat-coloured bar and a bolder name; empty is a quieter word on the same tile; selected is one look for both
+   is the seat-coloured fill and a bolder name; empty is a quieter word on the same tile; selected is one look for both
    (the empty rule that stood here came after the selected one and overrode it) */
 html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(30,60,80,.16)}
 html body.tab-energy #bmregs .bm-pt:not(.nc) .bm-ptnm,html body.tab-energy #bmregs .bm-pt.on .bm-ptnm{font-weight:600}
-html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:var(--c);border-radius:0 2px 2px 0;pointer-events:none}
+/* CHANGED 31 December, owner ruling, his words: "if that button was going vertically up, like the color was filling in,
+   showing charge". The 3 px bar along the foot is gone: the tile fills from the bottom to the charge, in the seat's colour,
+   soft enough for the word to read at every height. No line at its level: across the word it read as struck through */
+html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;height:var(--w);
+ min-height:3px;background:color-mix(in srgb,var(--c) 34%,transparent);pointer-events:none}
+html body.tab-energy #bmregs .bm-pt .bm-ptnm{position:relative}
 /* CHANGED 24 December, owner ruling: white and raised (bodymenu3, has a reading) was read as selected. A held part is the
    ink tile ringed in the blue its region is lit with on the figure */
 html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4.5px #2F8FBF}

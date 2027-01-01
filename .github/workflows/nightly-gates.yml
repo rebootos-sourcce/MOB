@@ -94,6 +94,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       legs: ${{ steps.list.outputs.legs }}
+      legs_b: ${{ steps.list.outputs.legs_b }}
       source_sha: ${{ steps.pin.outputs.sha }}
       mode: ${{ steps.mode.outputs.mode }}
       solo: ${{ steps.mode.outputs.solo }}
@@ -150,7 +151,13 @@ jobs:
           n="$(node -e 'console.log(JSON.parse(process.argv[1]).length)' "$legs")"
           test "$n" -gt 0 || { echo "FAIL tools/gates.js listed no browser leg, so there is nothing to repeat"; exit 1; }
           echo "running $n legs"
-          echo "legs=$legs" >> "$GITHUB_OUTPUT"
+          # TWO MATRICES, 31 December. GitHub runs at most 256 jobs from one
+          # matrix and starts none of a bigger one: at 257 and more legs the
+          # browser half of the night never ran, 27 to 31 December, and the
+          # table read "missing result" for every gate. Half each, and a list
+          # past two full matrices fails here by name.
+          test "$n" -le 512 || { echo "FAIL $n legs, more than two matrices of 256 can hold. Add a third."; exit 1; }
+          node -e 'const l=JSON.parse(process.argv[1]),h=Math.ceil(l.length/2);console.log("legs="+JSON.stringify(l.slice(0,h)));console.log("legs_b="+JSON.stringify(l.slice(h)))' "$legs" >> "$GITHUB_OUTPUT"
 
   repeat:
     needs: [legs]
@@ -160,9 +167,11 @@ jobs:
     timeout-minutes: ${{ needs.legs.outputs.mode == 'hunt' && matrix.nightly_timeout || matrix.timeout }}
     strategy:
       fail-fast: false
+      # two halves at seven each leaves machines free, so a publish never waits for the night
+      max-parallel: 7
       matrix:
         include: ${{ fromJSON(needs.legs.outputs.legs) }}
-    steps:
+    steps: &leg_steps
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ needs.legs.outputs.source_sha }}
@@ -210,6 +219,21 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+  # the second half of the legs, the same steps
+  repeat_b:
+    needs: [legs]
+    name: repeat (${{ matrix.gate }})
+    runs-on: ubuntu-24.04
+    # once: the leg's own deploy.yml timeout. The hunt: about five times it.
+    timeout-minutes: ${{ needs.legs.outputs.mode == 'hunt' && matrix.nightly_timeout || matrix.timeout }}
+    strategy:
+      fail-fast: false
+      # two halves at seven each leaves machines free, so a publish never waits for the night
+      max-parallel: 7
+      matrix:
+        include: ${{ fromJSON(needs.legs.outputs.legs_b) }}
+    steps: *leg_steps
+
   # THE HEADLESS CHECKS. trunk-ship runs few of deploy.yml's gates-fast steps and
   # deploy.yml does not run on a trunk push, so the rest went red unnoticed.
   # Every gates-fast step, read off deploy.yml, a red one not hiding the next.
@@ -233,7 +257,7 @@ jobs:
         run: node tools/gates.js --fast --keep-going
 
   table:
-    needs: [legs, repeat]
+    needs: [legs, repeat, repeat_b]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 10

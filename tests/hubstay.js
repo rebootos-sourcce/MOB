@@ -116,6 +116,9 @@ const HIS = ["Yeah, what's the first thing I said?", 'Yep.', 'What do you mean?'
       g(k.toUpperCase() + ' · ' + who + ' · wandering off');
       await fresh(loaded); let line = await STAND[k](); const at = await state();
       for (const w of WANDER) {
+        /* JOINED 1 January: a question back or an ask to lead, while a thread question waits, is the thread's to
+           read (tests/talkpickup.js), and it goes on from there */
+        if (k === 'thread' && await p.evaluate(w => /^(?:talk|open)$/.test((HUB.set || {}).step || '') && (hubNotAnswer(w) || !!(hubThreadMeant(w) && hubThrFresh()) || /^(?:lead|thread)$/.test((hubIntent(w, { underway: hubThrUnder() }) || {}).intent || '')), w)) continue;
         const r = await turn(w), s = await state(), now = r.said[0] || '';
         ok(r.took === true && s.set === at.set && s.armed === at.armed && s.saved === at.saved && !s.run, k + ' ' + who + ' holds through ' + J(w) + ': ' + J([now, s.set, s.armed]));
         /* CHANGED 1 January: a hush, a bare swear or words to somebody else get silence, and the question waits */
@@ -138,7 +141,7 @@ const HIS = ["Yeah, what's the first thing I said?", 'Yep.', 'What do you mean?'
       r = await turn('what are we releasing?'); ok(r.took && (await state()).armed === 'relwhat' && !/or longer, or shorter/.test(r.said[0]), 'asked back, it says, and waits: ' + J(r.said));
       r = await turn('Yeah, dude.'); ok(/or longer, or shorter/.test(r.said[0]) && (await state()).armed === 'count', 'a yes, and now how long: ' + J(r.said));
       await fresh(loaded); await turn('quick release'); r = await turn('no'); ok(/(?:releasing|right now)\?$/.test(r.said[0]) && !/or longer, or shorter/.test(r.said[0]) && (await state()).set === 'rel:story', 'a no asks what instead: ' + J(r.said));
-      await fresh(loaded); await turn('quick release'); r = await turn('My dad called and I froze and felt so small'); ok(/or longer, or shorter/.test(r.said[0]) && /My dad called/.test(r.said[0]), 'a story told is what is released: ' + J(r.said));
+      await fresh(loaded); await turn('quick release'); r = await turn('My dad called and I froze and felt so small'); /* CHANGED 1 January: a telling beats a yes or no */ ok(!r.took && !r.said.length && (await state()).armed === '', 'a story told at the offer goes to the talk, and the offer is dropped without a word: ' + J(r.said));
       await fresh(loaded); await p.evaluate(() => { ST_TEXT = 'I froze in a meeting and I was so ashamed'; }); r = await turn('quick release');
       ok(/(?:we\u2019re releasing|let that (?:one )?go)\?$/.test(r.said[0]) && !/or longer, or shorter/.test(r.said[0]), 'words from the open talk are named first: ' + J(r.said));
     } else {
@@ -239,6 +242,28 @@ const HIS = ["Yeah, what's the first thing I said?", 'Yep.', 'What do you mean?'
     await fresh(false); await press('ritual'); await p.waitForTimeout(300);
     const N = await p.evaluate(() => [...document.querySelectorAll('#fbask button')].map(q => q.getAttribute('aria-label')));
     ok(J(N) === J(['Yes. Want to build your first ritual now?', 'Not now. Want to build your first ritual now?']), 'the check and the X name the thing: ' + J(N));
+  }
+  g('A STORY BEATS THE OFFER · every yes or no, said and typed');
+  {
+    const TOLD = ['My design team got laid off today.', 'My boss fired me this morning.', 'I yelled at my brother last night.', "I can't stop thinking about her.", 'My dad called.'];
+    const blank = () => p.evaluate(() => { CURP.avatar = avatarBlank(); });
+    const AT = { avatar: async () => { await blank(); await press('avatar'); }, release: () => press('release'), thread: () => press('thread'), ritual: () => press('ritual'),
+      audio: () => p.evaluate(() => fvPress('audio')), 'is it X': () => turn('quick release'), 'switch to yours': () => p.evaluate(() => hubSay(hubExample())) };
+    for (const k of Object.keys(AT)) {
+      for (const typed of [false, true]) {
+        for (const v of TOLD) {
+          await fresh(true); await AT[k](); const b = await state();
+          if (!/^(?:five|relwhat|toyou)$/.test(b.armed) && !b.set) { ok(false, k + ': the offer is standing: ' + J(b)); continue; }
+          const r = await p.evaluate(([v, typed]) => { const was = __said.length; HUB.done = null; const took = typed ? hubTypedAsk(v) : hubTry(v); return { took, said: __said.slice(was) }; }, [v, typed]), a = await state();
+          ok(!r.took && !r.said.length && a.armed === '' && !a.set && a.saved === b.saved && !a.run, k + (typed ? ' typed ' : ' said ') + J(v) + ': to the talk as a telling, the offer dropped quietly: ' + J([r, a.armed, a.set]));
+        }
+      }
+    }
+    await fresh(false); await blank(); await press('avatar'); let r = await turn('this is taking forever'), t = await state();
+    ok(r.took && r.said.length === 1 && t.armed === 'five', 'a stray remark keeps the offer: ' + J(r.said));
+    for (const v of ["one sec, someone's at the door", 'hang on, my phone is ringing', 'let me get the door']) {
+      r = await turn(v); t = await state(); ok(r.took && !r.said.length && t.armed === 'five', 'someone else wants them: held, and nothing said: ' + J([v, r.said, t.armed]));
+    }
   }
   const held = await p.evaluate(() => __held);
   ok(held.length === 0, 'every line passed the line check: ' + J(held.slice(0, 6)));

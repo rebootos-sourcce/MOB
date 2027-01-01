@@ -1,5 +1,19 @@
 # What's running
 
+## 1 January, 03:45 UTC
+
+- **Going live:** SeaQ says hello almost at once after the first visit, and the danger words list is longer.
+- **Building, three at a time, the owner's limit:** the side cards with the two living eyes (his yes, before Monday), SeaQ picking up threads, and SeaQ's setups. The last two had a review and are being fixed.
+- **Next:** the Avatar center cleanup, the 31 December night test list, the short Help page.
+
+## 31 December, 23:30 UTC
+
+- Board put right: the threads card sat at nothing done from 27 December though the work was live. Tested again today: threadtree 91, threads 212, threadquest 79, nameroot 20, firsttests 372, none failed.
+- The night test's browser half did not run 27 to 31 December. The list grew to 295 legs and GitHub starts none of a matrix over 256. Now two matrices. Its counts since 26 December mean nothing; a fresh run follows.
+- Live today: tones by a person's heaviest places, the nerve icon on the panels, Solar points on a grid.
+- Building: Avatar center, SeaQ's setups, the smooth pass with the Body page first.
+- Next: the slim switch, Body layer buttons, journeys flow, one Compass zone with its story.
+
 ## 31 December, 19:50 UTC. The newest note, and it wins over every one below
 
 - **Live and tried on the live build today:** SeaQ tells you one true thing, the quick release page with its library, "show me my quests" beside SeaQ, the meditative journeys page, the addiction release and the galaxy.

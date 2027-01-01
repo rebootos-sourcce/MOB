@@ -1064,14 +1064,13 @@ function nodeStateOf(w){
  var x=weightShown(w);
  for(var i=0;i<NODESTATE_PROPOSED.length;i++) if(x>=NODESTATE_PROPOSED[i].at)return NODESTATE_PROPOSED[i];
  return NODESTATE_PROPOSED[NODESTATE_PROPOSED.length-1];}
-/* THE DOTS A PANEL FACE DRAWS BESIDE THE WORD, 28 December, approved as his
-   table: flowing none, then 2, 3, 4 and 5. One dot is left unused. Panels say
-   the word and the dots and keep the percent for hover, tap and the drill. */
-NODESTATE_PROPOSED.forEach(function(s,i){s.dots=[5,4,3,2,0][i];});
 /* A GOOD THING, OR A SHARE, IS NEVER IMPAIRED. Coherence, vitality, radiance,
    flow and the six action shares run the other way, more is more, so they get
    words of their own and one dot for each fifth. The team's pick. Read off the
-   whole percent the drill prints. */
+   whole percent the drill prints.
+   OVERRIDDEN 31 December: the panels read every row off NERVE5 with the nerve
+   mark, a good thing from its other end (stFace, ui/component.js). Nothing
+   calls amountOf now; it is held by the tests only. */
 const AMOUNTSTATE=[
  {at:81, nm:'full',   dots:5},
  {at:61, nm:'high',   dots:4},

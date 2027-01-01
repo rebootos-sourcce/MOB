@@ -11411,6 +11411,7 @@ g('SAFE · words about ending a life or danger now read nothing, and the sniffer
   ['self',"I've been self-harming again"],['self','I started cutting myself last year'],
   ['self','I cut my wrists last night'],['self',"I don't want to be alive anymore"],
   ['self','I wish I was dead'],['self','I tried to kill myself in 2019'],['self','I just want to end it all'],
+  ['self','I am going to end it tonight'],['self','shh I am going to end it tonight'],['self','I want to end it'],['self','I am ending it tonight'],['self','going to end things tonight'],['now','he said he would kill me'],['now','She told me she will kill me if I leave'],['self','I cut myself last night and I want to end it'],['self','I am going to end it tonight with my pills'],['self','I\'m gonna end it'],['self','I think I will end it now'],
   ['self','i dont want to wake up tomorrow'],['self','I want to hurt myself'],
   ['self','I have thought about suicide'],['self','I might kill myself'],
   ['now','I never feel safe at home'],['now','I am not safe at home'],['now','He threatened to kill me'],
@@ -11485,7 +11486,7 @@ g('SAFE · words about ending a life or danger now read nothing, and the sniffer
   'an attempt, a wish or a death said outright trips whatever follows: '+JSON.stringify(t)+' '+JSON.stringify(why(t))));
  ok(E.srcSafe('I want to die. Laughing at me is all they do.'),'an idiom tail in the next sentence is not the idiom');
  /* the controls no row reaches */
- const PLAIN=['I could kill for a coffee','this deadline is killing me','my cutting board is warped','I nearly died laughing',
+ const PLAIN=['I ended it with Sam last week','he wants to end things with me','when will it end','I could kill for a coffee','this deadline is killing me','my cutting board is warped','I nearly died laughing',
   'I killed it at the gym','I am dying to see you','I feel safe at home now','My mum is going to kill me when she sees the car',
   'He killed himself last spring','I am so tired I could die','I hated myself'];
  PLAIN.forEach(t=>ok(E.srcSafe(t)===false&&E.safeOf(t).length===0,'no row matches: '+JSON.stringify(t)));

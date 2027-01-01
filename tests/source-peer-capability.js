@@ -1176,7 +1176,7 @@ function conversationFixture077(src){
  const r={sabs:[a,b],cxs:[c],hys:[d],sups:[]};
  const addresses=[{i:1,cf:'Fear'},{i:2,cf:'Other'},{i:3,cf:'Fear'},{i:4,cf:'Fear'}];
  const seg=(text,kind,speak=true)=>({text,kind,speak,src:['model:test']});
- const api=new Function('INS_LIST','insFind','insightRead','insSelKey',src.slice(src.indexOf('function insightPatternCascade('))+'\nreturn {context:insightConversationContext,answer:insightConversationAnswer};')(
+ const api=new Function('INS_LIST','insFind','insightRead','insSelKey',fs.readFileSync(path.join(__dirname,'../atuned_src/engine/illsay.js'),'utf8')+'\n'+src.slice(src.indexOf('function insightPatternCascade('))+'\nreturn {context:insightConversationContext,answer:insightConversationAnswer};')(
   kinds,(r,k,n)=>(r[kinds[k]]||[]).find(x=>x.nm===n),
   (s,r,g,o)=>({ok:true,id:{key:s.kind+':'+(s.nm||s.i),title:s.nm||'Address'},pages:[
    {reg:'what',paras:[{segs:[seg('A definition.','book'),seg('private','quote'),seg('A body place.','mine',false),seg('99%.','mine')]}]},
@@ -1225,7 +1225,7 @@ function traceConversationFixture078(src){
  const c=pat('cx','Choice',[a]),d=pat('hy','Higher',[c]),e=pat('sup','Summit',[d]);
  const r={rec:'private-record-id',sabs:[a,b],cxs:[c],hys:[d],sups:[e],maskRing:[{nm:'Guard'},{nm:'Other mask'}]};
  const read=(s)=>({ok:true,id:{key:s.kind+':'+(s.nm||s.i),title:s.nm||'Address'},pages:[]});
- const api=new Function('INS_LIST','insFind','insightRead','insSelKey',src.slice(src.indexOf('function insightPatternCascade('))+'\nreturn {context:insightConversationContext,answer:insightConversationAnswer};')(kinds,(r,k,n)=>(r[kinds[k]]||[]).find(x=>x.nm===n),read,s=>s.kind+':'+(s.nm||s.i));
+ const api=new Function('INS_LIST','insFind','insightRead','insSelKey',fs.readFileSync(path.join(__dirname,'../atuned_src/engine/illsay.js'),'utf8')+'\n'+src.slice(src.indexOf('function insightPatternCascade('))+'\nreturn {context:insightConversationContext,answer:insightConversationAnswer};')(kinds,(r,k,n)=>(r[kinds[k]]||[]).find(x=>x.nm===n),read,s=>s.kind+':'+(s.nm||s.i));
  const nodes=[['pattern','1','known'],['pattern','2','known'],['saboteur','Alpha'],['saboteur','Beta'],['complex','Choice'],['hyper_complex','Higher'],['super_complex','Summit'],['mask','Guard'],['mask','Other mask'],['archetype','Sage'],['domain','Learning'],['character',r.rec],['story','private-story-1','known'],['story','private-story-2','known'],['story','private-story-3','known']].map(([type,id,src])=>({type,id,src:src||'inferred',secret:'private payload'}));
  const edge=(from,to,src='inferred',derived=true,kind='supports')=>({from,to,src,derived,edge:kind,secret:'private payload'});
  const g={nodes,edges:[

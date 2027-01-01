@@ -102,8 +102,8 @@ function srcTalkWithHub(chat,log){
  var out=[], lay=function(i){
   log.forEach(function(x){
    if(!x||chat.indexOf(x.after)!==i)return;
-   if(x.said)out.push({w:'me', a:typeof x.at==='number'?x.at:0, t:x.said, hub:1});
-   var r={w:'src', q:x.line, hub:1}; if(x.job!==undefined)r.job=x.job; out.push(r);});};
+   if(x.said&&!x.kept)out.push({w:'me', a:typeof x.at==='number'?x.at:0, t:x.said, hub:1});
+   var r={w:'src', q:x.wire||x.line, hub:1}; if(x.job!==undefined)r.job=x.job; out.push(r);});};
  lay(-1);
  chat.forEach(function(r,i){out.push(r); lay(i);});
  return out;}

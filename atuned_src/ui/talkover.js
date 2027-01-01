@@ -81,6 +81,10 @@ function overHost(){
 function overTakes(rec){ try{ rec.start({}); }catch(e){ return e instanceof TypeError; } return false; }
 function stOverOpen(rec){
  var o=ST_OVER; if(o.off||o.stream||o.opening||!overHost())return;
+ /* A RECOGNISER ALREADY TOLD TO STOP IS NOT ASKED, 1 January. Its audio start can arrive after the stop, and the
+    question is a start(): it turned the microphone back on, and the button said off over a live microphone. The
+    next start asks. */
+ if(o.ending===rec||(rec===ST_REC&&!ST_WANT_LISTEN))return;
  if(!overTakes(rec)){o.off=true; return;}
  var seq=++o.seq, got=null; o.opening=true;
  var drop=function(){ if(got)got.getTracks().forEach(function(t){t.stop();}); if(seq===o.seq){o.opening=false; o.off=true;} };
@@ -115,7 +119,7 @@ function stOverOff(){
 function stOverPause(){ ST_OVER.pausing=ST_REC; stHushStop(); }
 /* stMicGo's own start: with the cleaned sound when there is some */
 function stOverStart(rec){
- var o=ST_OVER, tr=o.track; o.fed=null; o.held=null; o.heldAt=-1;
+ var o=ST_OVER, tr=o.track; o.ending=null; o.fed=null; o.held=null; o.heldAt=-1;
  if(tr&&tr.readyState==='live'){ try{ rec.start(tr); o.fed=rec; return; }catch(e){ stOverClose(); o.off=true; } }
  rec.start();}
 

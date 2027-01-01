@@ -287,7 +287,7 @@ async function feedbackGate(browser,FILE,ok,booted){
   ok(a.set
     ? !!a.inv&&!!a.door&&a.door.href===a.inv&&a.door.target==='_blank'&&/noopener/.test(a.door.rel)
       &&a.door.h>=44&&!/not open yet/.test(a.paneText)
-    : !a.door&&/Talk to other people who use this\s*not open yet/.test(a.paneText),
+    : !a.door&&/Discord\s*not open yet/.test(a.paneText),
    (a.set?'with the invite this build ships, the Discord row is a door to what commInvite() gives, in a new tab with noopener, at the 44px floor, and never reads not open yet'
     :'with no invite in this build the Discord row is a stub reading not open yet, and no link')+at+', '+J({inv:a.inv,door:a.door}));
   ok(/Discord is a free chat app/.test(a.paneText),'and Discord is said in plain words beside it'+at);
@@ -385,11 +385,11 @@ async function feedbackGate(browser,FILE,ok,booted){
    const wait=ms=>new Promise(r=>setTimeout(r,ms));
    const open=async v=>{
     setTab(TAB.FIELD); COMMUNITY_INVITE=v; ACC_OPEN='help'; setTab(TAB.SETTINGS); await wait(80);
-    const row=[...document.querySelectorAll('.ac-pane .ac-row')].find(r=>/Talk to other people who use this/.test(r.textContent));
+    const row=[...document.querySelectorAll('.ac-pane .ac-row')].find(r=>/^\s*Discord\s*not open yet/.test(r.textContent));
     return {inv:commInvite(), txt:row?row.innerText:'', link:!!(row&&row.querySelector('a'))||!!document.getElementById('accomm')};};
    return {empty:await open(''), bad:await open('http://evil.example/x')};});
   for(const [k,how] of [['empty','with the invite cleared'],['bad','with a malformed invite, http://evil.example/x,']])
-   ok(stub[k].inv===''&&/Talk to other people who use this\s*not open yet/.test(stub[k].txt)&&!stub[k].link,
+   ok(stub[k].inv===''&&/Discord\s*not open yet/.test(stub[k].txt)&&!stub[k].link,
     how+' before Help opens, the Discord row is a stub reading not open yet, and no link'+at+', '+J(stub[k]));
   ok(err.length===0,'no page errors'+at+', '+err.join(' | '));
   await ctx.close();}}
