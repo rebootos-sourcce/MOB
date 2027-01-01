@@ -77,13 +77,15 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  /* ONE STORY, NO ANSWERS, NO PLACE, 1 January 2027. It computed 0 and stood at
     the ninth. A record with the answers in keeps its place (B14). */
  await section('B15',async()=>{
-  const d=await p.evaluate(()=>{const q=PROFILES.find(x=>!x.example)||PROFILES[0]; loadProfile(q); setTab(TAB.COMPASS);
-   const keep=computeSeen, one=Object.assign({},keep()), out=[];
-   for(const n of [0,3]){computeSeen=()=>Object.assign({},one,{unread:false,CQ:n?24:0,answered:n,complete:false});
-    const c=compute; compute=computeSeen; render(); const s=CBOARD.state();
-    out.push({n:n,place:s.depth,unread:s.unread,cq:clCq()}); compute=c;}
-   computeSeen=keep; render(); return out;});
-  ok(d.every(x=>x.place===null&&x.cq===null),'B15: with the answers not in, nobody is stood at a place, '+JSON.stringify(d));});
+  const got=[];
+  for(const n of [0,3,21]){got.push(await p.evaluate(async n=>{
+   const q=JSON.parse(JSON.stringify(blankProfile('New'))); q.id='pnew'+n; PROFILES.push(q); CURP=q; loadProfile(q);
+   SINAMES.slice(0,n).forEach(l=>{S.law[l]=2;}); CHILD.slice(0,3).forEach(c=>{S.charge[c.nm]=7;});
+   setTab(TAB.COMPASS); render(); await new Promise(r=>setTimeout(r,1200));
+   return {n:n,unread:!!computeSeen().unread,place:CBOARD.state().depth,rail:clCq()};},n));}
+  ok(got.every(x=>!x.unread),'B15: each record has a story read, '+JSON.stringify(got));
+  ok(got.slice(0,2).every(x=>x.place===null&&x.rail===null),'B15: with the answers not in, nobody is stood at a place, '+JSON.stringify(got));
+  ok(got[2].place===5&&got[2].rail===20,'B15: with all 21 in the place is there, '+JSON.stringify(got[2]));});
 
  await section('B3',async()=>{
   const read=async nm=>{await person(p,nm); return p.evaluate(()=>{const s=CBOARD.state();return {dq:s.dq,bend:s.bend,frame:CBOARD.layer('frame'),road:CBOARD.layer('road')};});};
