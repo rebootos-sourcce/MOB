@@ -454,6 +454,12 @@ function achEnrol(p,id,act,now){
  next.enrol=(old.enrol||[]).filter(function(x){return x.id!==id;}).concat([row]);
  var v=achValidate(errs,next,'achieve');
  return errs.length?{ok:false, err:errs.join('; ')}:{ok:true, achieve:v, row:row};}
+/* a stop a person already held when the swing's two numbers moved: its seal
+   whole, or a challenge taken on before CQ_SWING_SINCE. Nothing goes down */
+function achKeptOpen(p,k){
+ var s=achSeals(p)[k]; if(s&&s.rel&&s.rit&&s.aff)return true;
+ var e=achEnrolOf(p,'ch:st:'+k);
+ return !!(e&&typeof e.at==='string'&&e.at<CQ_SWING_SINCE);}
 /* why the one writer would refuse a day on this challenge, or null.
 
    A COMPASS STATION IS MARKED ONLY OPEN AND TAKEN ON, 19 December, the site
@@ -480,7 +486,7 @@ function chalMarkRefusal(p,id,o){
  if(at===null)return null;
  if(o&&Object.prototype.hasOwnProperty.call(o,'cq')){
   var cq=(typeof o.cq==='number'&&isFinite(o.cq))?o.cq:null;
-  if(cq===null||Math.max(achHi(p),cq)<at)return 'locked';}
+  if(cq===null||(Math.max(achHi(p),cq)<at&&!achKeptOpen(p,k)))return 'locked';}
  return e?null:'off';}
 /* ============================================================
    ONE READ OF EVERY TARGET, ca-14. achievementsRead(p, o) answers, for every
@@ -727,7 +733,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{UNL
  achCqNow:achCqNow, achHiOf:achHiOf, achSealParts:achSealParts, achFetterReleased:achFetterReleased,
  /* taking a challenge on, ca-13 */
  ACH_ENROL_ST:ACH_ENROL_ST, ACH_ACTS:ACH_ACTS, achEnrolOf:achEnrolOf, achEnrolCheck:achEnrolCheck,
- achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal,
+ achEnrol:achEnrol, chalMarkRefusal:chalMarkRefusal, achKeptOpen:achKeptOpen,
  /* the one read, ca-14 */
  achMarkLive:achMarkLive, achievementsRead:achievementsRead, ACH_LADDERS:ACH_LADDERS,
  /* every mark holds, ca-15 */

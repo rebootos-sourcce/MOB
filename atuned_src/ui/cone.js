@@ -1986,11 +1986,13 @@ function clView(){
 /* the stations, turn by turn, laws before the teacher they belong to */
 function clStations(){
  var T=[];
- BANDS.forEach(function(b,i){
+ BANDS.forEach(function(b){
   var bd=compassBandOf(b), row=[];
+  /* by the teacher's own seat, never by which band its number falls in:
+     two numbers sit above their band since the swing (CQ_SWING_HI) */
   var tks=Object.keys(POLE_UNLOCK).filter(function(k){
    if(k==='AW'||k==='BO')return false;
-   var q=POLE_UNLOCK[k]; return q>=bd.lo&&(q<bd.hi||i===BANDS.length-1);})
+   return compassTurnOf(k)===b;})
    .sort(function(a,c){return POLE_UNLOCK[a]-POLE_UNLOCK[c]||a.localeCompare(c);});
   tks.forEach(function(k){
    compassLawsOf(k).forEach(function(nm){
@@ -2149,7 +2151,7 @@ function csStations(){
   if(!s)return;
   var k=LAW_TEACHER[nm], at=POLE_UNLOCK[k];
   out.push({i:out.length,nm:nm,seat:s.b,k:k,at:Math.round(at),
-   open:V.cq!==null&&V.hi>=at, done:clSealed(V.done,k),
+   open:V.cq!==null&&(V.hi>=at||(ritOwn()&&achKeptOpen(CURP,k))), done:clSealed(V.done,k),
    code:hm?hm.c:'', mech:hm?hm.d:'', story:csCap(s.meta||'')});});
  return out;}
 /* the board's key for a station: the teacher's own when the station is named
@@ -2559,7 +2561,7 @@ function clCard(k,more){
  var H=function(ic,h,sub){return '<div class="cl-hd">'+(ic?'<span class="cl-hic"><svg viewBox="0 0 24 24"><path d="'+ic+'"/></svg></span>':'')
   +'<div><div class="sh-h plain">'+esc(h)+'</div>'+(sub?'<div class="cl-sub">'+sub+'</div>':'')+'</div></div>';};
  if(k==='descent'){
-  return '<div class="cl-card">'+H(CL_FIRE,'Decoherence','The descent, under coherence '+CQ_CLIMB_FLOOR+'. A mirror, not a level. This is where each behaviour ends up when nothing turns it round.')
+  return '<div class="cl-card">'+H(CL_FIRE,'Decoherence','The descent, under coherence '+CQ_SWING_LO+'. A mirror, not a level. This is where each behaviour ends up when nothing turns it round.')
    +DESCENT.map(function(d){return '<div class="cl-dsc"><b>'+esc(d.nm)+'</b><p>'+esc(d.d)+'</p></div>';}).join('')
    +'<p class="cl-ref">'+esc(DESCENT_REFER)+'</p></div>';}
  if(k==='src')return '<div class="cl-card">'+H(CL_CLOUD,'Coherence','100, the top of the climb. Where every road on this board ends.')+'</div>';

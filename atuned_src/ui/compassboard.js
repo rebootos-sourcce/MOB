@@ -143,8 +143,8 @@ var CBOARD=(function(){
  var RAMP=[[9,[104,104,168]],[7,[110,126,190]],[5,[118,164,204]],[3,[160,206,212]],[1,[240,232,206]]];
  function ramp(c){for(var i=1;i<RAMP.length;i++){var a=RAMP[i-1],b=RAMP[i];if(c>=b[0])return mixc(a[1],b[1],(a[0]-c)/(a[0]-b[0]));}return RAMP[RAMP.length-1][1];}
  var EMBER=[240,98,92];
- /* the app's own band for a circle (circleAt, engine/data/compass.js): equal ninths under 41 */
- function band(c){return [41-c*41/9,41-(c-1)*41/9];}
+ /* the app's own band for a circle (circleAt, engine/data/compass.js): equal ninths under CQ_SWING_LO */
+ function band(c){return [CQ_SWING_LO-c*CQ_SWING_LO/9,CQ_SWING_LO-(c-1)*CQ_SWING_LO/9];}
  /* what ties a station to a circle: its red tag is a circle's governor word, or a descent row of that name carrying a layer */
  function person(){
   var r=computeSeen(),unread=!!r.unread,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100);
@@ -184,7 +184,7 @@ var CBOARD=(function(){
   else if(!next)you=T.L;
   else{var open=sts.filter(function(s){return s.open;});
    var gate=gates.filter(function(g){return g.at===next.at&&!g.open;})[0],nS=gate?gate.s:next.s-34;
-   if(!open.length)you=L0.s1+(nS-66-L0.s1)*cl((cq-41)/(next.at-41),0,1);
+   if(!open.length)you=L0.s1+(nS-66-L0.s1)*cl((cq-CQ_SWING_LO)/(next.at-CQ_SWING_LO),0,1);
    else{var aL=Math.max.apply(null,open.map(function(s){return s.at;})),sL=Math.max.apply(null,open.map(function(s){return s.s;}));
     var fr=cl((cq-aL)/(next.at-aL),0,1),a2=sL+46,b2=nS-24;if(b2<a2)a2=b2=(sL+nS)/2;you=a2+(b2-a2)*fr;}}
   var su=cqSuff(r);
@@ -523,15 +523,15 @@ var CBOARD=(function(){
  var LB=null;
  /* where a coherence sits on the road: along circle 1's stretch, over the crossing, then between two stations by their own numbers */
  function sOf(q){var L=P.sts,l0=P.R.loops[0],c=P.circles[8],bd=band(1);
-  if(q<=41)return c.s0+cl((q-bd[0])/(bd[1]-bd[0]),0,1)*(c.s1-c.s0);
+  if(q<=CQ_SWING_LO)return c.s0+cl((q-bd[0])/(bd[1]-bd[0]),0,1)*(c.s1-c.s0);
   var i=-1;L.forEach(function(z,k){if(z.at<=q)i=k;});
-  if(i<0)return l0.s1+(L[0].s-34-l0.s1)*(q-41)/(L[0].at-41);
+  if(i<0)return l0.s1+(L[0].s-34-l0.s1)*(q-CQ_SWING_LO)/(L[0].at-CQ_SWING_LO);
   var n=L[i+1];return n?L[i].s+(n.s-L[i].s)*cl((q-L[i].at)/(n.at-L[i].at),0,1):L[i].s;}
  function sideOn(){try{return typeof questCalm==='function'&&questCalm();}catch(e){return false;}}
  /* a quest of the person's own, waiting for an answer or under way */
  function sideMine(){try{var w=questWaiting(); return !!(avOwn()&&((w&&(!w.def||w.def.kind==='side'))||questSideMine(CURP)));}catch(e){return false;}}
  function limbo(t,al){
-  var T=P.R.T,a=sOf(41.5),b=sOf(60),L=b-a,N=90,dn=[],j,k,v,q,f,lit=!P.unread&&P.cq>=40&&P.cq<=60;
+  var T=P.R.T,a=sOf(CQ_SWING_LO+.5),b=sOf(CQ_SWING_HI),L=b-a,N=90,dn=[],j,k,v,q,f,lit=!P.unread&&P.cq>=CQ_SWING_LO&&P.cq<CQ_SWING_HI;
   for(j=0;j<=N;j++){v=j/N;q=T.at(a+L*v);f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;dn.push([q.x-q.uy*f,q.y+q.ux*f]);}
   for(k=0;k<4;k++)dn=dn.map(function(z,m){return m&&m<N?[(dn[m-1][0]+2*z[0]+dn[m+1][0])/4,(dn[m-1][1]+2*z[1]+dn[m+1][1])/4]:z;});
   var len=[0];for(j=1;j<=N;j++)len.push(len[j-1]+Math.hypot(dn[j][0]-dn[j-1][0],dn[j][1]-dn[j-1][1]));
@@ -540,9 +540,14 @@ var CBOARD=(function(){
   g.save();g.setLineDash([5,8]);g.lineDashOffset=still||!lit?0:t*9;path(function(){dn.forEach(function(z,m){m?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);});},1.8,'rgba(214,228,240,.55)');g.restore();
   if(lit)for(k=0;k<3;k++){v=((still?.2:t*.075)+k/3)%1;q=at(len[N]*(1-v));g.save();g.globalAlpha=al*Math.min(1,v/.12,(1-v)/.12);glow(q[0],q[1],13,[224,236,250],.5);disc(q[0],q[1],3.2,'rgba(236,244,250,.95)');g.restore();}
   /* the pocket: between the corner of the climb and the corner of the road outside it, wherever the wells have bent them */
-  var side=sideOn(),IN=T.at(b),OUT=T.at(P.circles[3].s0),E=[IN.x+(OUT.x-IN.x)*.56,IN.y+(OUT.y-IN.y)*.56+8];
+  /* the pocket keeps the place he approved on 26 December, a third of the way
+     from Detachment to Courage. It was read off sOf(60), which is now the
+     first stop itself, and the pocket landed on the road */
+  var dt=P.sts.filter(function(z){return z.nm==='Detachment';})[0], cg=P.sts.filter(function(z){return z.nm==='Courage';})[0];
+  var pb=dt&&cg?dt.s+(cg.s-dt.s)/3:b;
+  var side=sideOn(),IN=T.at(pb),OUT=T.at(P.circles[3].s0),E=[IN.x+(OUT.x-IN.x)*.56,IN.y+(OUT.y-IN.y)*.56+8];
   if(side){
-   var mine=sideMine(),A0=T.at(a+L*.885),C=[A0.x-30,A0.y-2],G=[82,215,164],bz=function(u){var w=1-u;return [w*w*A0.x+2*w*u*C[0]+u*u*E[0],w*w*A0.y+2*w*u*C[1]+u*u*E[1]];};
+   var mine=sideMine(),A0=T.at(a+(pb-a)*.885),C=[A0.x-30,A0.y-2],G=[82,215,164],bz=function(u){var w=1-u;return [w*w*A0.x+2*w*u*C[0]+u*u*E[0],w*w*A0.y+2*w*u*C[1]+u*u*E[1]];};
    var br=function(){for(var m=0;m<=20;m++){var z=bz(m/20);m?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1]);}};
    path(br,15,A(G,.13));path(br,2.4,A(G,.8));
    if(lit||mine)glow(E[0],E[1],38,G,mine?.45:.28);
@@ -748,14 +753,14 @@ var CBOARD=(function(){
   if(!P||!cv)return null; var r=cv.getBoundingClientRect();
   /* the fourth is the stretch from 40 to 60, limbo, asked of the road itself
      because the drawn lane is not there until the arrival has played */
-  return P.R.loops.concat([{s0:sOf(41.5),s1:sOf(60)}]).map(function(l){
+  return P.R.loops.concat([{s0:sOf(CQ_SWING_LO+.5),s1:sOf(CQ_SWING_HI)}]).map(function(l){
    function px(s){var a=P.R.T.at(s);return [r.left+OX+a.x*S1,r.top+OY+a.y*S1];}
    var o=[];for(var s=l.s0;s<=l.s1;s+=10){var a=px(s);o.push(a[0].toFixed(1)+' '+a[1].toFixed(1));}
    return {d:'M'+o.join('L'),w:30*S1};});}
  /* limbo's way back, the dashed line beside the road from 40 to 60, as
     limbo() lays it: 31 to the side, drawn in to nothing at both ends */
  function back(){
-  if(!P||!cv)return null; var r=cv.getBoundingClientRect(),a=sOf(41.5),b=sOf(60),o=[],mid=null,N=45;
+  if(!P||!cv)return null; var r=cv.getBoundingClientRect(),a=sOf(CQ_SWING_LO+.5),b=sOf(CQ_SWING_HI),o=[],mid=null,N=45;
   for(var j=0;j<=N;j++){var v=j/N,q=P.R.T.at(a+(b-a)*v),f=Math.min(1,v/.09,(1-v)/.09);f=f*f*(3-2*f)*31;
    var x=r.left+OX+(q.x-q.uy*f)*S1,y=r.top+OY+(q.y+q.ux*f)*S1;o.push(x.toFixed(1)+' '+y.toFixed(1));/* up the straight, not half way: half way is the corner where Non-Harm's
       name stands, and the page card's B ring lay across it */

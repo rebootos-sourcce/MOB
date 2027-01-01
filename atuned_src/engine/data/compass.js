@@ -684,8 +684,17 @@ function compassPoleLines(m,end){
    the screen that reads POLE_UNLOCK: each teacher is a station at its own
    number there, and the path is lit to the highest CQ a person has stood at. */
 const CQ_CLIMB_FLOOR=41;
+/* THE SWING, 1 January, the Compass plan: 0 to 40 is the way down, 40 to 60
+   the swing, 60 to 100 the way up. Every reader of those two edges reads these
+   two names. Two numbers below moved with them, CH 49 to 60 and DE 57 to 63,
+   so no stop on the way up opens inside the swing. CQ_CLIMB_FLOOR stays,
+   because compassBandOf cuts the seven bands from it and re-seating all ten
+   is his call. An enrolment dated before CQ_SWING_SINCE was made when those
+   two opened lower and stays open (achKeptOpen, engine/achieve.js). */
+const CQ_SWING_LO=40, CQ_SWING_HI=60;
+const CQ_SWING_SINCE='2027-01-01';
 const CLIMB_SEAT_PICK={SA:'Crown'};
-const POLE_UNLOCK={CH:49, DE:57, PO:66, TR:72, IL:74, TU:81, OR:83, PE:91,
+const POLE_UNLOCK={CH:60, DE:63, PO:66, TR:72, IL:74, TU:81, OR:83, PE:91,
  NA:96, SA:97, RE:99, FL:42, AL:42, HO:42};
 /* the two codex paths read the perception and light axes, the same way
    POLE_MEANS does above, so a change there is a change here */
@@ -700,6 +709,14 @@ function compassBandOf(seat){
 function compassClimbSeat(k){
  var m=compassPoleOf(k); if(!m)return null;
  return m.seat||m.home||CLIMB_SEAT_PICK[k]||null;}
+/* the turn a teacher stands on: his own seat, and for a path with no seat the
+   band its number falls in. Never the number first: two sit above their band
+   since the swing */
+function compassTurnOf(k){
+ var s=compassClimbSeat(k); if(s)return s;
+ var q=POLE_UNLOCK[k];
+ for(var i=0;i<BANDS.length;i++){var bd=compassBandOf(BANDS[i]); if(q>=bd.lo&&q<bd.hi)return BANDS[i];}
+ return BANDS[BANDS.length-1];}
 function compassUnlockOf(k){
  return Object.prototype.hasOwnProperty.call(POLE_UNLOCK,k)?POLE_UNLOCK[k]:null;}
 
@@ -1566,8 +1583,8 @@ function darkRead(mal01, CQ, r){
    the ladder is read off the same number everything else is. */
 function circleAt(CQ){
  var q=clamp(CQ,0,100);
- if(q>=41)return null;                 /* above the median band nothing is descending */
- var i=Math.min(8,Math.floor((41-q)/41*9));
+ if(q>=CQ_SWING_LO)return null;        /* from the swing up nothing is descending */
+ var i=Math.min(8,Math.floor((CQ_SWING_LO-q)/CQ_SWING_LO*9));
  return CIRCLES[i];}
 
 /* ============================================================
