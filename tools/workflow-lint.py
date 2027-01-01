@@ -365,6 +365,8 @@ BROWSER = {
     'presets': ('node tests/presets.js', 20),
 # the threads ledger, 22 December (tests/threads.js): where a person left off, offered once a day.
     'threads': ('node tests/threads.js', 20),
+# the recorded talk that failed, 31 December (tests/talkpickup.js): her name heard as AC, pull a thread, the said pickup, asked to lead.
+    'talkpickup': ('node tests/talkpickup.js', 20),
 # two tabs on one record, 24 December (tests/twotabspage.js; the join itself runs headless).
     'twotabspage': ('node tests/twotabspage.js', 20),
     'listenkeep': ('node tests/listenkeep.js', 20),

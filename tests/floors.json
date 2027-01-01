@@ -1,5 +1,6 @@
 {
   "about": [
+    "New 31 December: talkpickup 69, tests/talkpickup.js, the recorded talk that failed, replayed: her name heard as AC, pull a thread, the said pickup, asked to lead (owner). 43 failed on the build before. Read off a green local run.",
     "New 31 December: seaqdepth 60, tests/seaqdepth.js, the depth and attention in SeaQ's circle (owner). Red on the build before. Read off a green local run.",
     "29 December: quizcq 19 to 27 and quizset2 75 new, the second question set behind its switch (QZ_NEW_SET, off). Read off green local runs.",
     "Raised 28 December: hubwants 31 to 38, phonenav 370 to 378 and functional 3280 to 3596, read off green local runs.",
@@ -632,6 +633,7 @@
     "talkowner": 12,
     "questring": 33,
     "threadmark": 30,
+    "talkpickup": 69,
     "voicecache": 6,
     "cqatmosphere": 210,
     "seaqdepth": 60,

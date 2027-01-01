@@ -389,13 +389,14 @@ function thrForget(pid){
    has not written yet, held in page memory by the caller: what they are talking
    about this minute comes before anything from another day. */
 function thrWhere(pid,now,now2){
- if(now2)return {row:null,line:'We were on '+now2+'. Start there whenever you like.'};
+ /* "Start there whenever you like" read a label back and asked nothing, 31 December: every line here asks */
+ if(now2)return {row:null,line:'We were on '+now2+'. What\u2019s happened with it since?'};
  var n=thrMs(now), rows=thrLive(pid,n), up=rows.filter(function(r){return !thrResting(r,n);});
  if(up.length)rows=up;
  /* an unreadable ledger read as empty, and "nothing is open" was then a claim
     about threads nobody had looked at */
  if(!rows.length)return {row:null,line:thrReadAll().bad?'I couldn\u2019t read your saved threads.':'Nothing is open right now.'};
- return {row:rows[0],line:'We were on '+rows[0].p+'. Start there whenever you like.'};}
+ return {row:rows[0],line:'We were on '+rows[0].p+'. What\u2019s happened with it since?'};}
 /* ============================================================
    PIECES AND LINKS, 27 December. "As she pulls on the thread and the threads
    get longer, she sees not only the length but what they're connected to...

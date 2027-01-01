@@ -58,7 +58,7 @@ function thrMarkOpen(){
  setTab(TAB.STORY); if(typeof stHello==='function')stHello();
  memPin(row.id,row.p);
  srcThrTold(thrOffered(CURP.id,Date.now(),true,srcThrOff()));
- hubSay(thrWhere(CURP.id,Date.now(),row.p).line);
+ hubSay(hubThrPickup({row:row}).say);
  thrMarkPaint();
  return true;}
 if(typeof document!=='undefined'){

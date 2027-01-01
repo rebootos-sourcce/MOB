@@ -49,7 +49,10 @@ var HUB_MAX_WORDS=16;
 /* the words a person puts in front of a request, taken off until none is left */
 /* HER NAME AS SPEECH TO TEXT HEARS IT. SeaQ works as CQ does. "Seek you" is
    ordinary speech, so it and "see cue" are her name only after a greeting. */
-var HUB_FILLER=/^(?:(?:hey|hi|hello|ok|okay) (?:cq|c q|seaq|sea q|sea queue|see queue|sea cue|see cue|seek you)|hey|ok|okay|so|um|uh|well|and|then|now|please|cq|c q|seaq|sea q|sea queue|see queue|sea cue|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
+/* "AC" TOO, 31 December: the recogniser wrote "CQ" as "AC", "hey AC, let us pick up where we left off" matched
+   nothing and went to the model as a story. It is her name after a greeting, here; said bare it is her name only
+   in front of a request (hubIntent), because "the AC broke" and "AC is broken" are about a machine. */
+var HUB_FILLER=/^(?:(?:hey|hi|hello|ok|okay) (?:ac|a c|cq|c q|seaq|sea q|sea queue|see queue|sea cue|see cue|seek you)|hey|ok|okay|so|um|uh|well|and|then|now|please|cq|c q|seaq|sea q|sea queue|see queue|sea cue|source|can you|could you|would you|will you|can we|could we|let us|i want to|i would like to|i need to|i just want to|go ahead and|just)\s+/;
 /* the surfaces a person may ask to be shown, by the word they use. The value
    is a name ui/hub.js turns into TAB, so this file never reads the host. */
 var HUB_SURFACE={body:'body','body map':'body',field:'field',compass:'compass',ritual:'ritual',rituals:'ritual',
@@ -174,13 +177,78 @@ var HUB_STORYBACK=[
    on purpose: it is what a person says back to the old opener, and
    tests/srcconvo.js 1b caught the first cut of this list taking it for a
    request and dropping the turn. Only the past tense asks where we left off. */
-var HUB_THREAD=[
+/* not HUB_THREAD: ui/hub.js has an object of that name, and this list is now read when a turn is, not once at load */
+var HUB_WEREON=[
  /^(?:what|where)\s+(?:were|was)\s+(?:we|i)\s+(?:on|at|up to|talking about|doing)(?:\s+(?:last time|before|yesterday|the other day|again))?$/,
  /^where\s+(?:did|do)\s+we\s+(?:leave off|leave it|stop|get to|finish)(?:\s+(?:last time|before|yesterday))?$/,
  /^(?:what|which)\s+(?:did we|have we|is|are)\s+(?:leave\s+)?open$/,
  /^where\s+(?:were|are)\s+we$/,
  /^(?:pick up|take me back to|go back to|remind me)\s+(?:from\s+)?where\s+we\s+(?:left off|were|stopped)$/,
  /^(?:go back to|take me back to|remind me)\s+what\s+we\s+were\s+(?:on|talking about|saying|discussing)$/];
+/* PULL A THREAD, AND EVERY OTHER WAY HE ASKED, 31 December. "Let us pull on a thread", "can you pull a
+   thread", "is the thread button working", "let us get back to my story" and "take me back to last time" were
+   matched by nothing, so each went to the model as a story. Still anchored whole, as above: "he pulled a thread
+   on my sweater" and "we left off work early" stay the story. HUB_LED is what he puts in front that hubNorm
+   does not take off. */
+var HUB_LED='^(?:(?:no|nah|alright|actually|anyway|yes|yeah|switching gears) )*(?:(?:can you|could you|let us|i want you to|i need you to|i would like you to|i want to) )*';
+var HUB_PULL=[
+ '(?:pull|pick up|grab)(?: on)? (?:a|the|one|another|my)(?: story)? threads?(?: (?:for me|with me|now|please))*$',
+ '(?:is|does) (?:the |your |this )?threads? button (?:even )?(?:work|working|broken)$',
+ '(?:do you have|have you got|got) (?:any |some |a )?threads?(?: (?:that )?(?:you want to pull|you can pull|to pull|for me))?(?: (?:on|now))?$',
+ '(?:continue|carry on|pick up|pick it up|start)(?: from)? where we (?:left off|were|stopped)$',
+ '(?:go|get) back to (?:my story|where we were|where we left off|last time)$',
+ 'take me back to (?:my story|last time|where we were)$'].map(function(s){return new RegExp(HUB_LED+s);});
+/* the same asked by the thread's own name. The name goes back as arg, and one that is no saved thread and
+   no earlier entry is left to the talk (hubThrPickup, ui/hubthread.js) */
+var HUB_NAMEDTH=[
+ '(?:(?:go|get) back to|take me back to) (?:the|my|that) ([a-z\']+(?: [a-z\']+)?) thing$',
+ 'take me (?:back )?(?:to )?(?:the )?last time (?:you|we) (?:were|was) (?:on|talking about) (?:the |my |that )?([a-z\']+(?: [a-z\']+)?) thing$',
+ '(?:what do you mean )?we were (?:on|talking about) (?:the|my|that) ([a-z\']+(?: [a-z\']+)?) thing$'].map(function(s){return new RegExp(HUB_LED+s);});
+function hubAskThreadWords(t){
+ if(HUB_WEREON.concat(HUB_PULL).some(function(r){return r.test(t);}))return {arg:''};
+ var m=hubFirst(HUB_NAMEDTH,t); return m&&{arg:m[1]};}
+/* ASKED TO LEAD, 31 December: "are you asking me any questions", "do you have anything to say to me", "are
+   you curious about my life", and a "hello?" into the silence after all of it. The hello only when it is the
+   whole turn and the talk is under way: a first hello is a greeting and is answered as one. */
+var HUB_LEADS=[
+ 'are you (?:even )?(?:asking me (?:any )?(?:questions|anything)|going to ask me (?:anything|something|a question|any questions))$',
+ 'are you (?:even )?curious(?: at all)?(?: about [a-z\' ]{2,60})?$',
+ '(?:do|have) you (?:have |got )?(?:anything|something) (?:(?:you want )?to (?:say|ask)(?: to)?(?: me)?|for me)$',
+ '(?:do you want to|are you going to) ask me (?:anything|something|a question|any questions)$',
+ '(?:do you have|have you got|got) (?:any |some )?questions?(?: for me)?$'].map(function(s){return new RegExp(HUB_LED+s);});
+function hubAskLead(t,raw,ctx){
+ if(ctx.underway&&/^hello(?: (?:hello|cq|seaq))*$/.test(t))return {arg:'hello'};
+ return HUB_LEADS.some(function(r){return r.test(t);})?{arg:''}:null;}
+/* NOT AN ANSWER to a thread question, 31 December: "what AC?", "switching gears, let us talk" and a
+   complaint at her were each taken as the next rung of the ladder and answered "take me to one time it
+   happened". A question back, a change of subject or words aimed at her go to the talk. */
+function hubNotAnswer(text){
+ var raw=String(text==null?'':text), t=hubNorm(raw);
+ return /\b(?:switching gears|change the subject|different (?:topic|subject)|let(?:'s| us) talk)\b/i.test(raw)
+  ||(/\?\s*$/.test(raw)&&/^(?:what|why|who|how|where|are|is|do|does|did)\b/.test(t))||lucAimed(raw);}
+/* WHAT DOES HER OWN LINE MEAN, 31 December. "What parents thing?" and "what is the subject?" straight after
+   she named a thread went to the model, which is sent no thread on a story turn and so asked him what he
+   meant by his own. null, or {name}: '' is a bare "what do you mean", which the caller answers only right
+   after such a line; a name is answered when it is a saved thread's. Whole turn only, so "what do you mean,
+   she said" stays the story. */
+function hubThreadMeant(text){
+ var t=hubNorm(text).replace(/(?: (?:hello|hi))+$/,'').replace(/^(?:(?:no|nah|wait|sorry) )+/,'').replace(/^when you say [a-z' ]{2,40}? (?=what )/,'');
+ if(!t||t.split(' ').length>12)return null;
+ if(/^(?:what do you mean(?: by (?:that|this|it))?|what is (?:the |your )?subject|what subject|(?:what|which) (?:thing|one)|what (?:was|is) (?:that|this|it)(?: about)?|what was (?:i|that) (?:saying|about))$/.test(t))return {name:''};
+ var m=/^(?:(?:what|which)(?: do you mean(?: by)?)?)(?: the| that| my)? ([a-z']+(?: [a-z']+)?) (?:thing|story|stuff)$/.exec(t);
+ return m?{name:m[1]}:null;}
+/* A REQUEST AFTER HER NAME AT THE END OF A LONGER TURN, 31 December: "...really has to be fixed. Okay, hey
+   CQ, let us pick up from where we left off" was over sixteen words and so no request at all. Only the two
+   thread asks are read this way, only after a greeting and her name or her name opening a sentence, and never
+   reported of somebody else. head is what came before it, still theirs. */
+var HUB_NAMECALL=/(?:\b(?:hey|ok|okay|hi|hello)[ ,]+(?:cq|c q|seaq|sea q|ac|a c)\b|[.!?]\s+(?:cq|seaq)\b)/gi;
+function hubTail(text){
+ var raw=String(text==null?'':text), m, at=-1; HUB_NAMECALL.lastIndex=0;
+ while((m=HUB_NAMECALL.exec(raw)))at=m.index;
+ if(at<0)return null;
+ var head=raw.slice(0,at+(/^[.!?]/.test(raw.charAt(at))?1:0)).trim(), tail=raw.slice(at).replace(/^[.!?]\s+/,'');
+ if(!head||/\b(?:said|says|asked|asks|told (?:me|him|her|them)|yelled|texted)\s*[,:]?\s*["\u201c]?$/i.test(head))return null;
+ return {head:head,tail:tail};}
 /* WHAT CAN YOU DO, and the one follow up. The finding that added them (UX
    review of 0c1ac6dd9, 22 December): nothing on the page said what CQ could run
    and "what can you do" matched no command, so it went to the model as a
@@ -417,7 +485,8 @@ cqPlug({id:'cq',asks:[
  /* more is read only while the menu was the last thing said */
  {name:'more',kind:'read',words:function(t,raw,ctx){return ctx.helped&&HUB_MORE.test(t)?{arg:''}:null;}},
  {name:'help',kind:'read',net:'what-cq-can-do',words:[HUB_HELP]},{name:'tour',kind:'read',net:'app-tour',offer:'Want the tour?',words:HUB_TOUR},
- {name:'thread',kind:'read',net:'where-we-left-off',words:HUB_THREAD},
+ {name:'thread',kind:'read',net:'where-we-left-off',words:hubAskThreadWords},
+ {name:'lead',kind:'read',words:hubAskLead},
  {name:'setnum',kind:'read',words:[HUB_SETNUM]},{name:'remind',kind:'read',words:[HUB_REMIND]}]});
 /* GO DEEPER, 24 December (engine/srclucid.js): a request, answered by the model
    with the aim this sets and never by "what do you mean by that" */
@@ -517,6 +586,17 @@ function hubAside(text){
 function hubIntent(text,ctx){
  ctx=ctx||{};
  var t=hubNorm(text); if(!t)return null;
+ /* her name said bare, in front of a request and nothing else (HUB_FILLER has the greeted form) */
+ var ac=/^(?:ac|a c) (.+)$/.exec(t);
+ if(ac){var named=hubIntent(ac[1],ctx); if(named)return named;}
+ if(!ctx.story&&!ctx.staged){var tl=hubTail(text), end=tl&&hubIntent(tl.tail,ctx);
+  if(end&&/^(?:thread|lead)$/.test(end.intent))return Object.assign(end,{head:tl.head});}
+ /* ASKED THREE WAYS IN ONE BREATH, "I want you to pull a thread. Can you pull a thread? Is the thread button
+    working?": every sentence a thread ask is one thread ask. One sentence of anything else and it is talk */
+ var each=String(text).split(/[.?!]+/).filter(function(x){return x.trim()&&!/^\s*(?:hello|hi)\s*$/i.test(x);});
+ if(each.length>1&&!ctx.story&&!ctx.staged){
+  var all=each.map(function(x){return hubIntent(x,ctx);});
+  if(all.every(function(x){return x&&/^(?:thread|lead)$/.test(x.intent);}))return all[0];}
  if(t.split(' ').length>HUB_MAX_WORDS)return null;
  /* A STORY IS BEING TOLD: only its end is a request, everything else is the story */
  if(ctx.story)return HUB_STORYEND.test(t)?{intent:'storyend',arg:''}:null;
@@ -578,4 +658,4 @@ function hubAskExplain(t,raw,ctx){
  return a?{arg:a.i,how:a.how}:null;}
 cqPlug({id:'explain',asks:[{name:'explain',kind:'read',words:hubAskExplain},{name:'word',kind:'read',words:hubAskWord2}]});
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{hubIntent:hubIntent,hubAside:hubAside,hubSmall:hubSmall,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
+ Object.assign(module.exports,{hubIntent:hubIntent,hubThreadMeant:hubThreadMeant,hubNotAnswer:hubNotAnswer,hubAside:hubAside,hubSmall:hubSmall,hubNorm:hubNorm,hubJoin:hubJoin,hubWords:hubWords,HUB_SURFACE:HUB_SURFACE,hubPageOf:hubPageOf,TABDEF:TABDEF,TABEXTRA:TABEXTRA});}
