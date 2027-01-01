@@ -183,6 +183,7 @@ engine/storyname.js
 engine/opened.js
 engine/catch.js
 engine/heard.js
+engine/ritfit.js
 engine/firsttests.js
 engine/data/funnelquiz.js
 engine/data/archsaid.js

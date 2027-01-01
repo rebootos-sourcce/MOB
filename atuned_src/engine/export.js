@@ -569,6 +569,7 @@ if(typeof module!=='undefined'&&module.exports){
      words, CQX item 7, 18 December */
                   SRC_PROPOSE_RUNG:SRC_PROPOSE_RUNG, srcTraceProposal:srcTraceProposal,
                   CQ_SUFF:CQ_SUFF, cqSuff:cqSuff, cqFigure:cqFigure, cqText:cqText,
+  /* ritfit */ RITFIT_MAP:RITFIT_MAP, ritHeard:ritHeard, ritSignal:ritSignal, ritNewcomer:ritNewcomer, ritFitList:ritFitList, ritFitCall:ritFitCall, ritWhySay:ritWhySay,
   /* the grip */ gripRead:gripRead, gripIn:gripIn, gripHint:gripHint, gripThing:gripThing, gripCard:gripCard, gripRung:gripRung, GRIP_LINES:GRIP_LINES, GRIP_NODE:GRIP_NODE,
   /* written release */ relwBody:relwBody, relwRung:relwRung, relwDose:relwDose, relwTail:relwTail, relwRead:relwRead, relwCount:relwCount, RELW_N:RELW_N, RELW_MAX_STORY:RELW_MAX_STORY,
   /* util */      clamp:clamp, leaves:(typeof leaves==='function'?leaves:null)
