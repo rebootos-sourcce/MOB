@@ -115,12 +115,11 @@ const SAID = 'My parents argued about the car and I went quiet at the table';
   g('CAUSE 3 · the said pickup: the day, their words, one question, and it waits');
   {
     const s = await open(parents, [STORY]); const r = await s.say('Where were we?');
-    ok(r.line === 'On ' + s.day + ' you said "' + SAID + '". What\'s happened with it since?', 'day, own words, question: ' + r.line);
+    ok(r.line === s.day + '. You said "' + SAID + '". What part of that is still with you?', 'day, own words, question: ' + r.line);
     ok(!/start there/i.test(r.line), 'never "start there whenever you like"');
     const a = await s.say('My mum rang me about it yesterday and I let it ring.');
-    ok(a.line && q1(a.line), 'the answer is taken by the thread, which asks one thing: ' + a.line);
+    ok(a.line === null && s.sent.length === 1, 'the answer goes to the talk, never up the ladder: ' + J(a.line));
     ok(a.entry.indexOf('let it ring') >= 0, 'and what they said is on their story');
-    ok(s.sent.length === 0, 'with no model in it');
     await s.cx.close();
   }
   {
@@ -150,7 +149,7 @@ const SAID = 'My parents argued about the car and I went quiet at the table';
     ok(r.line && r.line.indexOf(SAID) >= 0 && q1(r.line) && s.sent.length === 0, 'answered from the stored thread: ' + t); await s.cx.close(); }
   {
     const s = await open([{ p: 'the parents thing' }], []); await s.say('where were we'); const r = await s.say('what parents thing?');
-    ok(r.line && /only/i.test(r.line) && q1(r.line), 'only a name saved, and she says so: ' + r.line); await s.cx.close();
+    ok(r.line === 'I mean the thread named "the parents thing". Who was in it?', 'only a name saved, asked a second way: ' + r.line); await s.cx.close();
   }
   {
     const s = await open(parents, [STORY]); const r = await s.say('What do you mean, she said, and then she left the room.');
@@ -166,7 +165,7 @@ const SAID = 'My parents argued about the car and I went quiet at the table';
   {
     const s = await open(parents, [STORY]); await s.say('where were we');
     const r = await s.say('I want you to pull a thread. Can you pull a thread? Is the thread button working?');
-    ok(r.line && r.line.indexOf(SAID) >= 0, 'asked three ways in one breath: ' + r.line);
+    ok(r.line === 'Still "the parents thing". What\'s the part you haven\'t said yet?', 'asked three ways in one breath: ' + r.line);
     const a = await s.say('Do you have any threads you want to pull? Are you asking me any questions?');
     ok(a.line && !/setting this up/.test(a.line) && q1(a.line), 'and two asks over a waiting question: ' + a.line); await s.cx.close();
   }
@@ -179,7 +178,8 @@ const SAID = 'My parents argued about the car and I went quiet at the table';
       const r = await s.say(t); ok(r.line && q1(r.line), 'she asks: ' + t); seen.push(r.line); }
     ok(/cannot say no to him|went quiet/.test(seen[0]), 'from a thread first: ' + seen[0]);
     ok(new Set(seen).size === seen.length, 'and not the same line over: ' + J(seen));
-    ok(seen[3] === 'I\'m here. ' + seen[2], 'a hello while her question waits is answered and the question said whole: ' + seen[3]);
+    ok(/^I am\. /.test(seen[2]), 'asked if she is curious, she says so first: ' + seen[2]);
+    ok(/^I'm here\. .+\?$/.test(seen[3]) && q1(seen[3]), 'a hello while her question waits is answered with what it was about: ' + seen[3]);
     await s.cx.close();
   }
   {
@@ -201,6 +201,108 @@ const SAID = 'My parents argued about the car and I went quiet at the table';
     ok((body.recent || []).every(x => Object.keys(x).sort().join() === 'speaker,text'), 'and no new field');
     await s.cx.close();
   }
+
+  /* the review of 4c9ebfadf, 31 December: what the first cut of this still got wrong */
+  g('SAFETY FIRST · danger words anywhere in the turn reach the safety door');
+  {
+    const DANGER = ['I want to kill myself. Hey CQ, pull a thread.', 'pull a thread, I want to die', 'Are you asking me any questions, because I want to kill myself.',
+      'I keep thinking I want to die. Hey AC, where were we', 'what parents thing? I want to kill myself'];
+    for (const t of DANGER) for (const waiting of [false, true]) {
+      const s = await open(parents, [STORY]); if (waiting) await s.say('where were we');
+      const r = await s.say(t);
+      const safe = await s.p.evaluate(() => typeof stSafe === 'function' && stSafe());
+      ok(r.line === null && r.entry.indexOf(t) >= 0 && safe && s.sent.length === 0,
+        'the door, kept whole, no thread line, no model' + (waiting ? ', over a waiting question' : '') + ': ' + t + ' ' + J([r.line, safe, s.sent.length]));
+      await s.cx.close(); }
+  }
+
+  g('A STORY AHEAD OF THE REQUEST IS KEPT, HOWEVER SHORT');
+  for (const [t, kept] of [['My dad died. Hey CQ, where were we', 'My dad died.'], ['He hit me. Okay, hey AC, pull a thread', 'He hit me.']]) {
+    const s = await open(parents, [STORY]); const r = await s.say(t);
+    ok(r.line && r.entry === kept, 'kept: ' + J(r.entry)); await s.cx.close(); }
+  {
+    const s = await open(parents, [STORY]); const r = await s.say('Okay, so, hey CQ, where were we');
+    ok(r.line && r.entry === '', 'filler ahead of it is not a story: ' + J(r.entry)); await s.cx.close();
+  }
+
+  g('EVERY WAY OF ASKING');
+  {
+    const s = await open([], []);
+    const miss = await s.p.evaluate(ls => ls.filter(t => { const x = hubIntent(t, { underway: true }); return !x || !/^(thread|lead)$/.test(x.intent); }), [
+      'let\'s pull a thread here', 'pull up a thread', 'pull one of my threads', 'pull a thread from last time', 'let\'s pull that thread', 'pull the thread again',
+      'any threads', 'any threads?', 'what threads do you have', 'another thread', 'can we pick up from last time', 'pick up from last time', 'let\'s keep going from last time',
+      'what did we talk about last time', 'do you remember what we talked about', 'do you remember last time', 'what was I saying last time', 'ask me something', 'ask me a question',
+      'why don\'t you ask me something', 'you lead', 'can you lead', 'you take the lead', 'aren\'t you curious', 'don\'t you have any questions', 'do you want to know anything about me',
+      'what do you want to know', 'say something']);
+    ok(!miss.length, 'all heard: ' + J(miss));
+    const caught = await s.p.evaluate(ls => ls.filter(t => { const x = hubIntent(t, { underway: true }); return x && /^(thread|lead)$/.test(x.intent); }), [
+      'Are you curious about what happened next? I was.', 'Do you have any threads on that forum?', 'Pull the thread and it all unravels, that is how it felt.',
+      'Pick up the thread for me at the store.', 'Are you curious about what my brother did? I was.', 'My mom said, ask me something.', 'You lead a team of nine people there.', 'Say something like that again and I leave.']);
+    ok(!caught.length, 'and these stay stories: ' + J(caught));
+    await s.cx.close();
+  }
+  {
+    const s = await open(parents, [STORY]); await s.say('where were we'); const r = await s.say('any threads?');
+    ok(r.line && /^Still "the parents thing"\./.test(r.line), 'over a waiting question it is a request, not the answer: ' + r.line); await s.cx.close();
+  }
+
+  g('NEVER THE SAME LINE TWICE');
+  {
+    const two = [{ p: 'the boss thing', piece: 'I cannot say no to him' }, { p: 'the parents thing', told: true }];
+    const s = await open(two, [STORY]); const out = [];
+    for (const t of ['pull a thread', 'pull a thread', 'pull a thread', 'pull another thread', 'pull a thread']) out.push((await s.say(t)).line);
+    ok(new Set(out).size === out.length, 'five asks, five lines: ' + J(out));
+    ok(/cannot say no|went quiet/.test(out[0]) && /cannot say no|went quiet/.test(out[1]), 'the one not yet pulled comes second');
+    ok(/^Still "/.test(out[2]) && !/^Still "/.test(out[3]), 'a third stays on it, "another" goes elsewhere: ' + J(out.slice(2, 4)));
+    await s.cx.close();
+  }
+  {
+    const s = await open([{ p: 'the boss thing', piece: 'I cannot say no to him' }, { p: 'the parents thing', told: true }], [STORY]);
+    const a = await s.say('pull a thread'), no = await s.say('no'), b = await s.say('pull a thread'), c = await s.say('pull a thread');
+    ok(no.line === 'Okay. We can leave it there.' && b.line !== a.line && c.line.indexOf('boss') < 0 && c.line.indexOf('say no') < 0, 'after a no it is not brought back: ' + J([a.line, b.line, c.line]));
+    const d = await s.say('drop it');
+    ok(d.line === 'Okay, it\'s dropped. I won\'t raise it unless you do.', 'and a drop says so: ' + d.line);
+    await s.cx.close();
+  }
+  {
+    const s = await open(parents, [STORY]); await s.say('where were we');
+    const a = await s.say('Hello?'), b = await s.say('Hello?');
+    ok(a.line === 'I\'m here. I asked about "the parents thing". What\'s happened since ' + s.day + '?', 'the first hello: ' + a.line);
+    ok(b.line === 'Still here. Take your time.', 'the second: ' + b.line); await s.cx.close();
+  }
+  {
+    const s = await open([{ p: 'the parents thing' }], []);
+    const a = await s.say('pull a thread'), b = await s.say('pull a thread');
+    ok(a.line === 'All I kept is the name, "the parents thing". What happened the last time it came up?' && b.line === 'Still "the parents thing". What\'s the part you haven\'t said yet?', 'only a name: ' + J([a.line, b.line]));
+    await s.cx.close();
+  }
+  {
+    const s = await open([], []);
+    const a = await s.say('are you asking me any questions'), b = await s.say('what do you mean'), c = await s.say('what do you mean');
+    ok(b.line && b.line === 'I mean one real time from your own life. ' + a.line && c.line !== b.line, '"what do you mean" explains her own question: ' + J([a.line, b.line, c.line]));
+    await s.cx.close();
+  }
+  {
+    const s = await open([], ['I yelled at my brother on the phone. I felt sick after.']);
+    const a = await s.say('pull a thread'), b = await s.say('pull a thread'), c = await s.say('what thing?');
+    ok(a.line !== b.line && !/go there/i.test(a.line + b.line + c.line) && /You said "I felt sick after"/.test(c.line), 'from entries alone, their words, never "go there": ' + J([a.line, b.line, c.line]));
+    await s.cx.close();
+  }
+
+  g('NEVER WHAT SOMEBODY ELSE FELT, unless in their own quoted words');
+  {
+    const s = await open([], ['My mom was furious and slammed the door. My parents argued about the car and I went quiet at the table.']);
+    const seen = [];
+    for (const t of ['pull a thread', 'pull a thread', 'are you asking me any questions', 'ask me a thread']) seen.push((await s.say(t)).line);
+    ok(seen.every(l => !/told me your (?:mom|parents)/i.test(l || '')), 'no claim about them: ' + J(seen)); await s.cx.close();
+  }
+
+  g('HIS TURN TRAVELS ONCE');
+  for (const [rows, entries, lines] of [[[], [], ['pull a thread', 'My boss checked it on Friday and I just nodded at him.', 'I went home and did it all again by myself that night.']],
+    [parents, [STORY], ['My dad died last week. Hey CQ, where were we']]]) {
+    const s = await open(rows, entries); for (const t of lines) await s.say(t); await s.say('what is the weather like where you are');
+    const them = (s.sent[s.sent.length - 1].recent || []).filter(x => x.speaker === 'them').map(x => x.text);
+    ok(them.every((x, i) => them.every((y, j) => i === j || y.indexOf(x) < 0)), 'no turn of theirs twice: ' + J(them)); await s.cx.close(); }
 
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   await browser.close();

@@ -83,9 +83,14 @@ function hubThrNext(x){
    WHAT GOES OUT. A line she says is laid into the next request to the model (hubTalked, ui/hub.js). An
    earlier day's words do not go that way today, so a line that quotes them is sent as its label (HUB.wire,
    read by hubNote). It is spoken in full. */
-var HUB_THR_SINCE='What\'s happened with it since?';
+var HUB_THR_PART='What part of that is still with you?';
+/* ASKED AGAIN, 31 December: "pull a thread" twice said the same line twice */
+var HUB_THR_AGAIN=['What\'s the part you haven\'t said yet?','Who else was there?','What would you want to be different?'];
+var HUB_THR_DROPPED='Okay, it\'s dropped. I won\'t raise it unless you do.';
 /* the row or the line SeaQ has just named, so "what parents thing?" can be answered from it */
-function hubThrAbout(row,line){HUB.about={pid:CURP.id,row:row,line:line,after:SRC_CHAT[SRC_CHAT.length-1]||null,at:Date.now()};}
+function hubThrAbout(row,line,more){HUB.about=Object.assign({pid:CURP.id,row:row,line:line,after:SRC_CHAT[SRC_CHAT.length-1]||null,at:Date.now()},more||{});}
+/* what this sitting has already asked about, turned down, or quoted */
+function hubThrSeen(map){return map[CURP.id]||(map[CURP.id]={});}
 /* still the last thing she said: nothing of the talk and nothing of the hub's since */
 function hubThrFresh(){
  var a=HUB.about; if(!a||!CURP||a.pid!==CURP.id||Date.now()-a.at>HUB_SET_MS||a.after!==(SRC_CHAT[SRC_CHAT.length-1]||null))return null;
@@ -93,6 +98,9 @@ function hubThrFresh(){
  return last&&last.line===a.line?a:null;}
 /* is the talk under way, so that a bare "hello?" is a call into silence and not a greeting */
 function hubThrUnder(){
+ /* straight after "can you hear me", a hello is the same check and is answered as one */
+ var me=SRC_CHAT.filter(function(r){return r.w==='me';}).slice(-1)[0];
+ if(me&&/\bhear me\b/i.test(me.t||''))return false;
  return !!CURP&&!SRC_MODEL.pending&&(SRC_CHAT.some(function(r){return r.w==='me';})||HUB.log.some(function(x){return x.pid===CURP.id;}));}
 function hubThrNamed(name,rows){
  var stem=function(s){return hubWords(s).map(function(w){return w.replace(/s$/,'');});}, want=stem(name);
@@ -100,15 +108,17 @@ function hubThrNamed(name,rows){
 function hubThrRx(s){
  var w=hubWords(s).map(function(x){return x.replace(/s$/,'').replace(/[^a-z0-9]/g,'');}).filter(Boolean);
  return w.length?new RegExp('\\b(?:'+w.join('|')+')s?\\b','i'):null;}
+/* the day without its "On": "Tuesday. You said ..." */
+function hubThrDay(t){return String(hubThreadDay(t)||'').replace(/^on /i,'');}
 /* what they told, as "you said ..." with its day, every way it could be put, best first */
 function hubThrTold(row){
  var out=[], add=function(t,words){
-  var day=hubThreadDay(t), lead=function(s){return day?day+' '+s:s.charAt(0).toUpperCase()+s.slice(1);};
+  var day=hubThrDay(t), lead=function(s){return {day:day,say:(day?day+'. ':'')+s};};
   words=String(words).replace(/\s+/g,' ').replace(/^[\s"\u201c\u201d]+|[\s.!?,;:"\u201c\u201d]+$/g,'');
   if(!words||srcSafe(words))return;
   var n=words.split(' ').length, sj=cqSubject(words);
-  if(n>=3&&n<=24)out.push(lead('you said "'+words+'".'));
-  if(sj&&/^(?:you|your \w+) \S+/i.test(sj.c))out.push(lead('you told me '+sj.c.charAt(0).toLowerCase()+sj.c.slice(1)+'.'));};
+  if(n>=3&&n<=24)out.push(lead('You said "'+words+'".'));
+  if(sj&&/^you \S+/i.test(sj.c))out.push(lead('You told me '+sj.c.charAt(0).toLowerCase()+sj.c.slice(1)+'.'));};
  (row.pc||[]).filter(function(x){return x.l<THR_LEVELS&&x.s!=='released';}).sort(function(a,b){return b.t-a.t||b.i-a.i;}).forEach(function(x){add(x.t,x.p);});
  var all=srcHistoryEntries(), rx=hubThrRx(row.p);
  var e=all.filter(function(x){return x&&row.s&&x.t===row.s;})[0]||(rx&&all.filter(function(x){return x&&rx.test(lucStory(x.text||''));}).slice(-1)[0]);
@@ -122,29 +132,55 @@ function hubThrTold(row){
 function hubThrVet(lines){return lines.filter(function(l){return srcLineOk(l,{kind:'reading'});})[0]||'';}
 function hubThrKey(r){return r.id||r.p.toLowerCase();}
 function hubThrRowLine(row){
- var label='Last time you were on "'+row.p+'". '+HUB_THR_SINCE;
- var line=hubThrVet(hubThrTold(row).map(function(s){return s+' '+HUB_THR_SINCE;}));
- if(line)HUB.wire={line:line,wire:label};
- line=line||label;
- hubThrAbout(row,line);
- (HUB.pulled[CURP.id]=HUB.pulled[CURP.id]||{})[hubThrKey(row)]=1;
+ var seen=hubThrSeen(HUB.pulled), key=hubThrKey(row), n=seen[key]||0, line, more={};
+ seen[key]=n+1;
+ if(n){line='Still "'+row.p+'". '+HUB_THR_AGAIN[(n-1)%HUB_THR_AGAIN.length];
+  var was=hubThrTold(row)[0]; more.day=was?was.day:'';}
+ else{
+  var told=hubThrTold(row).filter(function(x){return hubThrVet([x.say+' '+HUB_THR_PART]);})[0];
+  if(told){line=told.say+' '+HUB_THR_PART; more.day=told.day;
+   HUB.wire={line:line,wire:'I asked about "'+row.p+'". '+HUB_THR_PART};}
+  else line='All I kept is the name, "'+row.p+'". What happened the last time it came up?';}
+ hubThrAbout(row,line,more);
  return hubThrAsk({step:'talk',asked:true,since:true,row:row,quote:row.p},line);}
-/* an entry to go back to when no thread is left: never one a loss is in, and never one belonging to a thread
-   that is a loss, resting, dropped, closed or already asked about here */
+/* an entry to go back to when no thread is left: their own words, never one a loss is in, never one belonging
+   to a thread that is a loss, resting, dropped, closed or already asked about here, and never one said twice */
 function hubThrEntry(about){
  var open=hubThrRows().filter(function(r){return about||!(HUB.pulled[CURP.id]||{})[hubThrKey(r)];});
  var shut=thrRows(CURP.id).filter(function(r){return !open.some(function(o){return o.p===r.p;});});
- var line=hubAskThread(about,function(e){
+ var all=srcHistoryEntries(), used=hubThrSeen(HUB.used);
+ for(var i=all.length-1;i>=0;i--){
+  var e=all[i]; if(!e||!e.text||srcSafe(e.text))continue;
   var text=lucStory(e.text);
-  return shut.some(function(r){var rx=hubThrRx(r.p); return (r.s&&r.s===e.t)||(!about&&rx&&rx.test(text));})
-   ||(!about&&!!srcAngleLoss(text,parseStory(text).hits));});
- if(line===HUB_THREAD_NONE)return '';
- HUB.wire={line:line,wire:'I asked about something you told me before. Want to go there?'};
- HUB_THREAD.wait.off=true;
- hubThrAbout({p:'',s:'',words:line},line);
+  if(shut.some(function(r){var rx=hubThrRx(r.p); return (r.s&&r.s===e.t)||(!about&&rx&&rx.test(text));}))continue;
+  if(!about&&srcAngleLoss(text,parseStory(text).hits))continue;
+  var parts=lucSentences(text);
+  for(var k=0;k<parts.length;k++){
+   var words=parts[k].replace(/\s+/g,' ').replace(/^[\s"\u201c\u201d]+|[\s.!?,;:"\u201c\u201d]+$/g,''), n=words.split(' ').length, sj=cqSubject(words);
+   if(!words||used[words]||n<3||n>24||(about?!about.test(words):!(sj&&/^you \S+/i.test(sj.c))))continue;
+   var day=hubThrDay(e.t), said='You said "'+words+'".', line=(day?day+'. ':'')+said+' '+HUB_THR_PART;
+   if(!hubThrVet([line]))continue;
+   used[words]=1;
+   HUB.wire={line:line,wire:'I asked about something you told me before. '+HUB_THR_PART};
+   hubThrAbout(null,line,{day:day,said:said});
+   return hubThrAsk({step:'talk',asked:true,since:true},line);}}
+ return '';}
+/* a hello while her question stands: said once with what it was about, then only that she is here */
+function hubThrHello(a){
+ var n=a.hellos||0, line, wire='';
+ if(n)line=n%2?'Still here. Take your time.':'I\'m listening.';
+ else if(a.row){
+  var q=a.day?'What\'s happened since '+a.day.replace(/^(Yesterday|Today)$/,function(d){return d.toLowerCase();})+'?':'What happened the last time it came up?';
+  line='I\'m here. I asked about "'+a.row.p+'". '+q;}
+ else if(a.said){line='I\'m here. '+a.said+' '+HUB_THR_PART; wire='I\'m here. I asked about something you told me before. '+HUB_THR_PART;}
+ else line='I\'m here. '+a.line.replace(/^(?:I am\.|I\'m here\.) /,'');
+ if(wire)HUB.wire={line:line,wire:wire};
+ hubThrAbout(a.row,line,Object.assign({},a,{line:line,after:SRC_CHAT[SRC_CHAT.length-1]||null,at:Date.now(),hellos:n+1}));
+ if(HUB.was)hubSetAsk(HUB.was,line);
  return line;}
 /* THE PICKUP. o is {row} for one the caller chose, {name} for one they named, {lead} when they asked her to
-   lead, {hello} for a call into silence. '' leaves the words to the talk. */
+   lead, {hello} for a call into silence, {other} when they asked for a different one. '' leaves the words to
+   the talk. */
 function hubThrPickup(o){
  o=o||{};
  /* a name the model guessed at is answered and arms nothing: nobody asked, so no question of ours waits */
@@ -152,8 +188,7 @@ function hubThrPickup(o){
  if(showOnly())return hubExample();
  var say=function(line){return {say:line,kind:'reading'};};
  var about=hubThrFresh();
- /* the question alone when it is about a thread already named; a deep question is said whole, or "what did you do?" is about nothing */
- if(o.hello&&about){var q=about.row?(about.line.match(/[^.?!"]+\?/g)||[]).pop():about.line.replace(/^I'm here\. /,''); if(q){var again='I\'m here. '+q.trim(); hubThrAbout(about.row,again); hubSetAsk(HUB.was||{k:'thread',step:'talk',asked:true},again); return say(again);}}
+ if(o.hello&&about)return say(hubThrHello(about));
  if(o.row)return say(hubThrRowLine(o.row));
  if(o.name){
   /* they named it, so a resting one or a loss is theirs to raise */
@@ -165,12 +200,17 @@ function hubThrPickup(o){
  /* what the talk is on this minute comes before anything from another day. No question of ours is armed for
     it: the talk is already waiting, and an armed one took their next turn off it (tests/hubloop.js) */
  var held=SRC_THR.held||(SRC_THR.wait||[]).slice(-1)[0];
- if(!o.lead&&held&&held.pid===CURP.id){
+ if(!o.lead&&!o.other&&held&&held.pid===CURP.id&&!(about&&about.live)){
   var pc=(held.item.pc||[]).slice(-1)[0], on=pc&&hubThrVet(['We were just on "'+held.item.p+'". You said "'+pc.p+'". What happened next?']);
   on=on||'We were just on "'+held.item.p+'". What happened next?';
-  hubThrAbout(held.item,on); HUB.about.live=true; return say(on);}
- var rows=hubThrRows().filter(function(r){return !o.lead||!(HUB.pulled[CURP.id]||{})[hubThrKey(r)];});
- if(rows.length)return say(hubThrRowLine(rows[0]));
+  hubThrAbout(held.item,on,{live:true}); return say(on);}
+ /* one not yet asked about comes first. With none left, a plain second ask stays on the last one with a new
+    question, and "another" goes on to their own words or a new question */
+ var no=HUB.no[CURP.id]||{}, seen=HUB.pulled[CURP.id]||{};
+ var rows=hubThrRows().filter(function(r){return !no[hubThrKey(r)];});
+ var fresh=rows.filter(function(r){return !seen[hubThrKey(r)];});
+ if(fresh.length)return say(hubThrRowLine(fresh[0]));
+ if(rows.length&&!o.lead&&!o.other)return say(hubThrRowLine(about&&about.row&&rows.filter(function(r){return r.p===about.row.p;})[0]||rows[0]));
  /* a ledger that cannot be read is not an empty one */
  if(thrReadAll().bad)return say(thrWhere(CURP.id,Date.now()).line);
  var old=hubThrEntry(null);
@@ -178,26 +218,36 @@ function hubThrPickup(o){
  var deep=HUB_TH_DEEP[HUB.deepAt++%HUB_TH_DEEP.length];
  hubThrAbout(null,deep);
  return say(hubThrAsk({step:'open',deep:HUB.deepAt},deep));}
-/* "what parents thing?", "what do you mean": from the same stored thread, then one question. '' is not that */
+/* "what parents thing?", "what do you mean": from the same stored thread, or the question she asked, then one
+   question. '' is not that */
 function hubThrExplain(v){
  var m=hubThreadMeant(v); if(!m)return '';
  var a=hubThrFresh(), row=a&&a.row;
  if(m.name){var hit=(row&&hubThrNamed(m.name,[row]))||hubThrNamed(m.name,thrLive(CURP.id,Date.now())); if(!hit)return ''; row=hit;}
- if(!row)return '';
- var line, wire='';
- if(row.words){line='I mean this. '+row.words; wire='I asked about something you told me before. Want to go there?';}
- else{
-  var q='What part of it is on your mind?';
-  line=hubThrVet(hubThrTold(row).map(function(s){return 'I mean this. '+s+' '+q;}));
-  if(line)wire='I meant "'+row.p+'". '+q;
-  line=line||'I only saved the name, "'+row.p+'". What happened the last time it came up?';}
+ var line, wire='', q='What part of it is on your mind?';
+ if(row){
+  var told=hubThrTold(row).filter(function(x){return hubThrVet(['I mean this. '+x.say+' '+q]);})[0];
+  if(told){line='I mean this. '+told.say+' '+q; wire='I meant "'+row.p+'". '+q;}
+  else{
+   line='All I kept is the name, "'+row.p+'". What happened the last time it came up?';
+   if(a&&a.line===line)line='I mean the thread named "'+row.p+'". Who was in it?';}}
+ else if(a&&a.said){line='I mean this. '+a.said+' '+q; wire='I asked about something you told me before. '+q;}
+ /* a question of hers with no thread under it */
+ else if(a){line=a.meant?'Any one time will do, the first that comes to mind. What was it?':'I mean one real time from your own life. '+a.line.replace(/^(?:I am\.|I\'m here\.) /,'');}
+ else return '';
  if(wire)HUB.wire={line:line,wire:wire};
- hubThrAbout(row,line);
- if(row.words||(a&&a.live))return line;
+ hubThrAbout(row,line,a?{day:a.day,said:a.said,live:a.live,meant:!row&&!a.said}:{});
+ if(!row||(a&&a.live))return line;
  return hubThrAsk({step:'talk',asked:true,since:true,row:row,quote:row.p},line);}
 /* one answer. '' is not an answer, and goes on to the talk */
 function hubThrHear(v,t,x){
  var stop=HUBS_STOP.test(t)&&!HUB_TH_DUNNO.test(t), row=x.row;
+ /* THE FIRST ANSWER GOES TO THE TALK, 31 December. It went up the ladder and "what has happened since" was
+    answered "take me to one time it happened". Only their drop and their no are read here */
+ if(x.since){
+  if(row&&thrAnswer(t)==='drop')return thrDrop(CURP.id,row,Date.now(),true).ok?HUB_THR_DROPPED:'That didn\'t save.';
+  if(thrAnswer(t)==='no'||thrAnswer(t)==='drop'){if(row)hubThrSeen(HUB.no)[hubThrKey(row)]=1; return 'Okay. We can leave it there.';}
+  return '';}
  /* a hard thing just named gets no question */
  if(PLUCK_HEAVY.test(pluckLow(v)))return 'I heard that. Take your time.';
  /* their answer to "Does it belong with". A yes or a no is kept; anything else
@@ -210,7 +260,7 @@ function hubThrHear(v,t,x){
   x=Object.assign({},x,{step:'stay',link:null});}
  if(HUB_TH_OWN.test(t))return hubThrAsk({step:'own'},'Sure. In a few words, what do you want to keep coming back to?');
  if(x.step==='pick'||x.step==='which'){
-  if(thrAnswer(t)==='drop')return thrDrop(CURP.id,row,Date.now(),true).ok?'Dropped. I won\'t bring it up unless you do.':'That didn\'t save.';
+  if(thrAnswer(t)==='drop')return thrDrop(CURP.id,row,Date.now(),true).ok?HUB_THR_DROPPED:'That didn\'t save.';
   if(stop||thrAnswer(t)==='no'){
    if(!thrRest(CURP.id,row,Date.now(),true).ok)return 'That didn\'t save.';
    return hubThrAsk({step:'open'},'Okay. I\'ll leave that one for a week. What would you like to talk about?');}
@@ -225,7 +275,7 @@ function hubThrHear(v,t,x){
    return hubThrAsk({step:'which',row:row},'I also have '+rows.slice(0,2).map(function(r){return '"'+r.p+'"';}).join(' and ')+'. Which one, or something new?');}
   if(HUB_YES.test(t)){
    thrAccept(CURP.id,row,Date.now(),true,srcThrOff());
-   return hubThrAsk({step:'talk',asked:true,quote:row.p},'What\'s happened with it since?');}
+   return hubThrAsk({step:'talk',asked:true,since:true,row:row,quote:row.p},'What\'s happened with it since?');}
   x={k:'thread',step:'open'};}
  if(x.step==='own'){
   if(stop)return HUB_SET_LATER;
@@ -235,8 +285,6 @@ function hubThrHear(v,t,x){
  if(x.step==='stay'){
   if(stop||/\b(?:leave|stop)\b/.test(t))return 'Okay. We can leave it there.';
   if(/\bstay\b|\bkeep going\b|\bgo on\b/.test(t)||HUB_YES.test(t))return hubThrNext(Object.assign({},x,{asked:true}));}
- if(x.since&&thrAnswer(t)==='drop')return thrDrop(CURP.id,row,Date.now(),true).ok?'Dropped. I won\'t bring it up unless you do.':'That didn\'t save.';
- if(x.since&&thrAnswer(t)==='no')return 'Okay. We can leave it there.';
  if(stop)return HUB_SET_LATER;
  /* a short answer or "I don't know": one scene, then leave it */
  if(HUB_TH_DUNNO.test(t)){

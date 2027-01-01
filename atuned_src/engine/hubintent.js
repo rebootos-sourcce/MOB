@@ -190,12 +190,16 @@ var HUB_WEREON=[
    matched by nothing, so each went to the model as a story. Still anchored whole, as above: "he pulled a thread
    on my sweater" and "we left off work early" stay the story. HUB_LED is what he puts in front that hubNorm
    does not take off. */
-var HUB_LED='^(?:(?:no|nah|alright|actually|anyway|yes|yeah|switching gears) )*(?:(?:can you|could you|let us|i want you to|i need you to|i would like you to|i want to) )*';
+var HUB_LED='^(?:(?:no|nah|alright|actually|anyway|yes|yeah|so|switching gears) )*(?:(?:can you|could you|can we|let us|i want you to|i need you to|i would like you to|i want to|why do not you|why don\'t you) )*';
 var HUB_PULL=[
- '(?:pull|pick up|grab)(?: on)? (?:a|the|one|another|my)(?: story)? threads?(?: (?:for me|with me|now|please))*$',
+ '(?:pull up|pull|pick up|grab)(?: on)? (?:a different|one of my|a|the|that|one|another|my)(?: story)? threads?(?: (?:for me|with me|now|please|here|again|from last time))*$',
+ '(?:another|a different)(?: story)? thread(?: please)?$',
+ '(?:any|what)(?: story)? threads?(?: (?:do you have|have you got|for me))?(?: (?:today|now))?$',
+ '(?:what did we (?:talk|speak) about|what were we (?:talking about|saying)|what was i saying) last time$',
+ 'do you remember (?:last time|what we (?:talked|spoke) about(?: last time)?)$',
  '(?:is|does) (?:the |your |this )?threads? button (?:even )?(?:work|working|broken)$',
  '(?:do you have|have you got|got) (?:any |some |a )?threads?(?: (?:that )?(?:you want to pull|you can pull|to pull|for me))?(?: (?:on|now))?$',
- '(?:continue|carry on|pick up|pick it up|start)(?: from)? where we (?:left off|were|stopped)$',
+ '(?:continue|carry on|keep going|pick up|pick it up|start)(?: from)? (?:where we (?:left off|were|stopped)|last time)$',
  '(?:go|get) back to (?:my story|where we were|where we left off|last time)$',
  'take me back to (?:my story|last time|where we were)$'].map(function(s){return new RegExp(HUB_LED+s);});
 /* the same asked by the thread's own name. The name goes back as arg, and one that is no saved thread and
@@ -212,13 +216,21 @@ function hubAskThreadWords(t){
    whole turn and the talk is under way: a first hello is a greeting and is answered as one. */
 var HUB_LEADS=[
  'are you (?:even )?(?:asking me (?:any )?(?:questions|anything)|going to ask me (?:anything|something|a question|any questions))$',
- 'are you (?:even )?curious(?: at all)?(?: about [a-z\' ]{2,60})?$',
+ '(?:are you|are not you|aren\'t you) (?:even )?curious(?: at all)?(?: about (?:me|my [a-z\' ]{2,40}|anything|what(?: the (?:hell|heck))? is (?:going on|happening) (?:in|with) (?:my life|me)))?$',
+ 'ask me (?:something|anything|a question|a real question)$',
+ '(?:you (?:can )?(?:take the )?lead|can you (?:take the )?lead|lead the way)$',
+ '(?:do not|don\'t) you have (?:any )?questions?(?: for me)?$',
+ 'do you want to know (?:anything|something) about me$',
+ 'what do you want to know(?: about me)?$',
+ 'say something$',
  '(?:do|have) you (?:have |got )?(?:anything|something) (?:(?:you want )?to (?:say|ask)(?: to)?(?: me)?|for me)$',
  '(?:do you want to|are you going to) ask me (?:anything|something|a question|any questions)$',
  '(?:do you have|have you got|got) (?:any |some )?questions?(?: for me)?$'].map(function(s){return new RegExp(HUB_LED+s);});
 function hubAskLead(t,raw,ctx){
  if(ctx.underway&&/^hello(?: (?:hello|cq|seaq))*$/.test(t))return {arg:'hello'};
- return HUB_LEADS.some(function(r){return r.test(t);})?{arg:''}:null;}
+ /* "can you" is taken off before this, so the bare word is read with what was said */
+ if(!HUB_LEADS.some(function(r){return r.test(t);})&&!(t==='lead'&&/^\W*can you (?:take the )?lead\W*$/i.test(raw)))return null;
+ return {arg:/curious/.test(t)?'curious':''};}
 /* NOT AN ANSWER to a thread question, 31 December: "what AC?", "switching gears, let us talk" and a
    complaint at her were each taken as the next rung of the ladder and answered "take me to one time it
    happened". A question back, a change of subject or words aimed at her go to the talk. */
