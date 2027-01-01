@@ -203,8 +203,9 @@ function j3Paint(p,marks){
   } else o+=seg;
   a=b; }
  return o;}
+var J3_SEEN={};
 function j3CardHtml(p){
- var marks=j3Eff(p), isNew=!ST_SEEN[p.id];
+ var marks=j3Eff(p), isNew=!J3_SEEN[p.id];
  var o='<div class="j3-card'+(isNew?' new':'')+'" data-j3="'+esc(p.id)+'">';
  o+='<p class="j3-tx">'+j3Paint(p,marks)+'</p><div class="j3-meta2">';
  marks.forEach(function(m){
@@ -232,7 +233,7 @@ function j3Plate(hd,box){
    if(x.length>2&&!j3Read(x).ok)plain+='<div class="mj-plain">'+esc(x)+'</div>';});});
  if(!today.length&&!plain)o='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>'+j3NoneSay()+'</span></div>';
  today.forEach(function(p){ o+=j3CardHtml(p); seen[p.id]=1; });
- ST_SEEN=seen; box.innerHTML=o+plain+j3SavedHtml(); j3DockSync(today); mjBankPaint();}
+ J3_SEEN=seen; box.innerHTML=o+plain+j3SavedHtml(); j3DockSync(today); mjBankPaint();}
 
 /* ============================================================
    SAVED STORIES, AND DELETING ONE. Owner, 22 December: "We don't want the

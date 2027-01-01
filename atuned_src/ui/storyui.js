@@ -9993,11 +9993,11 @@ var SRC_HOLD_MS=4000, SRC_HOLD_STEP=120;
    cqconduct.js): nothing after a question, an ask, a yes or a no, longer after a
    hurt however short, longest on a sentence left open. A sigh starts it again.
    ST_SAID_AT is his last word, unfinished or final. */
-var ST_SAID_AT=0, ST_SAID_LIVE=false, SRC_BREATH={t:null,prev:null,ms:0};
+var ST_SAID_AT=0, ST_SAID_LIVE=false, SRC_PAUSE={t:null,prev:null,ms:0};
 function srcBreath(){
  var u=srcLatestUserTurn(), now=performance.now(), prev; if(!u||!ST_LISTEN||!ST_SAID_AT||now-ST_SAID_AT>2*CQ_PAUSE.open)return false;
- prev=srcCqLast(); if(SRC_BREATH.t!==u.t||SRC_BREATH.prev!==prev)SRC_BREATH={t:u.t,prev:prev,ms:cqPauseMs(u.t,{prev:prev})};
- return cqPauseOn(SRC_BREATH.ms,now-ST_SAID_AT,SRC_SPEECH_AT>ST_SAID_AT?now-SRC_SPEECH_AT:null);}
+ prev=srcCqLast(); if(SRC_PAUSE.t!==u.t||SRC_PAUSE.prev!==prev)SRC_PAUSE={t:u.t,prev:prev,ms:cqPauseMs(u.t,{prev:prev})};
+ return cqPauseOn(SRC_PAUSE.ms,now-ST_SAID_AT,SRC_SPEECH_AT>ST_SAID_AT?now-SRC_SPEECH_AT:null);}
 /* the longest a line may hold the recording. A reply is a sentence or two,
    well under ten seconds spoken; an audio element that never reports its
    end must not leave the person unheard for the rest of the conversation. */

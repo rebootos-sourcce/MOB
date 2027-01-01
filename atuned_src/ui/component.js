@@ -2225,10 +2225,10 @@ function stageTell(r){
    top it reads open), 'load' for held charge and 'bad' for a wrong action (at
    their top they read blocked). The arrow says which way the figure last moved
    for this person since the page opened; on a load, down is lighter. */
-var ST_SEEN={};
+var ST_MOVED={};
 function stArrow(key,v){
- var k=S.who+'|'+(S.rec==null?'':S.rec)+'|'+key, m=ST_SEEN[k];
- if(!m){ST_SEEN[k]={v:v,d:0};return 0;}
+ var k=S.who+'|'+(S.rec==null?'':S.rec)+'|'+key, m=ST_MOVED[k];
+ if(!m){ST_MOVED[k]={v:v,d:0};return 0;}
  if(v!==m.v){m.d=v>m.v?1:-1;m.v=v;}
  return m.d;}
 /* WHAT OPEN AND BLOCKED MEAN, ONE SENTENCE A ROW, for the hover. A right
