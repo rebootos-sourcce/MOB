@@ -146,6 +146,8 @@ function friendLand(ticket,row,r){
  if(ticket.early){
   var said=ticket.early.line, all=c.line&&c.line.indexOf(said)===0?c.line:c.line&&c.line.indexOf(said)<0?said+' '+c.line:said;
   ticket.early.rest=all.slice(said.length).trim(); ticket.early.peer&&(ticket.early.peer.q=all); c={line:all,cuts:c.cuts};}
+ /* a stub left by the cutting, "No, Priya.", is no reply: she is asked once more */
+ if(c.line&&c.cuts&&c.cuts.length&&c.line.split(/\s+/).length<4&&!ticket.again&&!ticket.early&&ticket.resend){ticket.again=true; row.mp=true; ticket.resend(); return true;}
  if(!c.line){
   /* nothing of it may stand: she is asked once more, and after that the app's late line speaks */
   if(!ticket.again&&ticket.resend){ticket.again=true; row.mp=true; ticket.resend(); return true;}

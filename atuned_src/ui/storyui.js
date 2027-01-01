@@ -5893,7 +5893,7 @@ function srcModelCurrent(ticket,row){
 function srcModelFirst(ticket,mt,first){
  var row=srcModelRow(mt); if(!row||ticket.taken||ticket.early||!srcModelCurrent(ticket,row)||!ST_WANT_LISTEN||STV.typed)return;
  var line=srcModelTake(seaqBack(first),true), c=srcFriendCheck(line,friendSeen(ticket));
- if(!c.line||c.cuts.length||c.line!==line)return;
+ if(!c.line||c.cuts.length||c.line!==line||line.split(/\s+/).length<4)return;
  srcWaitEnd();
  row.mp=false; row.tq=row.q; row.q=row.mq=c.line; row.mg=ticket.generation; row.mv2=true; row.mCtx={kind:'seaq'}; row.seaq=1;
  var e=ticket.early={line:c.line,ended:false,rest:''};
