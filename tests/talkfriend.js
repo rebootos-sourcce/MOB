@@ -70,7 +70,7 @@ async function turn(p,text){
  const whole=JSON.stringify(s);
  ['Quillfeather','Marigold','1987','Ottumwa','@','purple folder','sat in the car for an hour before','kill myself','lighthouse'].forEach(w=>
   ok((s.record+' '+(s.next||'')+' '+(s.goal||'')+' '+JSON.stringify(s.map)).indexOf(w)<0,'never in the note: '+w,s.record));
- ok(/First name: Zelda/.test(s.record),'first name is in it',s.record);
+ ok(/First name: [A-Z][a-z]+/.test(s.record)&&JSON.stringify(s).indexOf('Zelda')<0,'a first name is in it, and never their own (the mask)',s.record);
  ok(!/Coherence now: \d+\./.test(s.record),'numbers in it are whole',s.record);
  ok(r.line==='The car hour makes sense.','only the bad sentences go',r.line);
  r=await turn(p,'can you show me what I wrote');
@@ -170,6 +170,13 @@ async function turn(p,text){
  ok(!r.miss.length&&!r.dup,'every law, kind, part of life and habit has its own plain line',{miss:r.miss,dup:r.dup});
  ok(!r.named.length&&r.notes.length===5&&!r.jargon.length,'the note names none of the work\u2019s words and five people read differently',{named:r.named,n:r.notes.length,jargon:r.jargon});
  if(process.env.SHOW)console.log(r.notes.join('\n---\n'));
+ await p.context().close();
+ /* the owner's own account has her with no link to open, ?friend=0 still turns her off, and nobody else has her */
+ p=await page(b,{say:[{text:'Mm.'}]});
+ r=await p.evaluate(()=>{var was=friendOn(); planOwnerSet(true); var own=friendOn(); devSet('seaqFriend','off'); var off=friendOn(); devSet('seaqFriend',null); planOwnerSet(false); return [was,own,off,friendOn()];});
+ ok(JSON.stringify(r)==='[false,true,false,false]','on by itself for the owner only, and ?friend=0 turns it off',r);
+ await p.evaluate(()=>planOwnerSet(true)); r=await turn(p,'my boss shouted at me again');
+ ok(r.sent&&r.sent.length===1&&r.sent[0].friendRevision&&r.sent[0].lab&&r.sent[0].lab.prompt==='v3','the owner\u2019s turn asks for the new talk with no link',r.sent&&Object.keys(r.sent[0]||{}));
  await p.context().close();
  await b.close();
  console.log(pass+' passed, '+fail+' failed'); process.exit(fail?1:0);})();

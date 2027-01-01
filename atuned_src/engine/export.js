@@ -286,7 +286,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
   /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, storySaid:storySaid, storyPlaced:storyPlaced, storyShown:storyShown, placesNamed:placesNamed,
-  HEAR_REVISION:HEAR_REVISION, heardSwitch:heardSwitch, heardRead:heardRead, heardParse:heardParse, heardFor:heardFor, applyStoryAddr:applyStoryAddr, storyNow:storyNow, storyDiff:storyDiff, storyTakeBack:storyTakeBack, storyAdded:storyAdded, uniFromParsed:uniFromParsed,
+  maskMake:maskMake, maskAll:maskAll, maskText:maskText, maskBack:maskBack, maskReady:maskReady, HEAR_REVISION:HEAR_REVISION, heardSwitch:heardSwitch, heardRead:heardRead, heardParse:heardParse, heardFor:heardFor, applyStoryAddr:applyStoryAddr, storyNow:storyNow, storyDiff:storyDiff, storyTakeBack:storyTakeBack, storyAdded:storyAdded, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   EVERY:EVERY, everyScan:everyScan, everyReset:everyReset,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,

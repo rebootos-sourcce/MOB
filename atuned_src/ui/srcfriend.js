@@ -1,12 +1,14 @@
-/* SEAQ THE COMPANION, behind one switch that is off. On when the server names the new talk (capabilities
-   friendRevision), or on this device after ?friend=1 (?friend=0 turns it off). Off, nothing here is sent. */
-var SRC_FRIEND={url:false,down:false,lead:false,last:'',replies:0};
+/* SEAQ THE COMPANION, off for everyone but the owner's own account, 1 January, his word: put it online for me,
+   with no second step. On when the server names the new talk (capabilities friendRevision), when the server has
+   verified this sign in as the owner (planOwnerOn), or on this device after ?friend=1. ?friend=0 turns it off on
+   this device, the owner's too. Off, nothing here is sent, and the server gates the owner's part again itself. */
+var SRC_FRIEND={url:false,down:false,lead:false,last:'',replies:0,offered:{}};
 function friendLab(){
  if(!SRC_FRIEND.url){SRC_FRIEND.url=true;
   var m=/[?&]friend=([01])/.exec(typeof location!=='undefined'?String(location.search):'');
   if(m)devSet('seaqFriend',m[1]==='1'?'lab':'off');}
  return devGet('seaqFriend')==='lab';}
-function friendOn(){return !!SRC_MODEL.friendReady||friendLab();}
+function friendOn(){var lab=friendLab(); return !!SRC_MODEL.friendReady||lab||(planOwnerOn()&&devGet('seaqFriend')!=='off');}
 /* she can be asked and the last call did not fail: then the talk is hers */
 function friendLive(){return friendOn()&&!SRC_FRIEND.down&&SRC_MODEL.state==='ready'&&SRC_MODEL.v2ready&&srcModelConsentNow()==='yes'&&!stSafe();}
 function friendNote(){return devGet('seaqNote')==='yes';}
@@ -85,7 +87,7 @@ function friendFields(said,who){
  if(F.record.indexOf('[')>=0)F.record=F.record.split('\n').filter(function(l){return l.indexOf('[')<0;}).join('\n');
  if(o.goal&&strip(o.goal)===o.goal)F.goal=o.goal;
  var turns=SRC_CHAT.filter(function(r){return r.w==='me';}).length;
- if(turns<=1){SRC_FRIEND.lead=false; SRC_FRIEND.heavy=0;}
+ if(turns<=1){SRC_FRIEND.lead=false; SRC_FRIEND.heavy=0; SRC_FRIEND.offered={};}
  if(cqcHurts(said)||SRC_HEAVY_SAID.test(said))SRC_FRIEND.heavy=turns;
  var lead=srcFriendLead({turns:turns,used:SRC_FRIEND.lead,said:said,hurt:cqcHurts(said),heavy:SRC_FRIEND.heavy,now:Date.now(),tz:new Date().getTimezoneOffset()*60000,
   mem:devGet('seaqLead')||{},quest:o.quest,secret:o.secret,thread:o.thread,ritual:o.ritual,hour:new Date().getHours(),unseen:friendUnseen()[0]});
@@ -95,6 +97,8 @@ function friendFields(said,who){
  return F;}
 /* a no straight after she was handed it rests that thing for a week */
 function friendHeard(said){
+ /* their switch for the stories, in their own words */
+ if(/\b(?:stop|don'?t|do not|no more)\b[^.!?]{0,30}\b(?:send(?:ing)?|shar(?:e|ing))\b[^.!?]{0,20}\bstor(?:y|ies)\b/i.test(said)&&devGet('seaqStories')==='yes'){devSet('seaqStories','no'); SEAQ.understood=''; status('Your stories are no longer sent.');}
  var id=SRC_FRIEND.last; SRC_FRIEND.last=''; HUB.tap=null;
  if(id&&/^\s*(?:no|nope|nah|not (?:now|today|really)|leave it|later|drop it)\b/i.test(said)){
   var m=devGet('seaqLead')||{}; (m.rest=m.rest||{})[id]=Date.now()+SRC_LEAD_REST; devSet('seaqLead',m);}}
@@ -114,26 +118,38 @@ var SRC_HEAVY_SAID=/\b(?:died|dying|dead|death|funeral|passed away|lost (?:my|hi
    waits on it, nothing spoken answers it, and once they have started to talk it is put away. No yes, no note. */
 var FRIEND_ASK='Can I see a short note about you each time, so I know you? It goes to OpenAI with what you say. It never holds a full story.';
 function friendAskShows(){
- return friendLive()&&!!CURP&&!showOnly()&&devGet('seaqNote')===null&&!devGet('seaqAsked')&&!SRC_CHAT.some(function(r){return r.w==='me';});}
-function friendAnswer(yes){devSet('seaqNote',yes?'yes':'no'); devSet('seaqAsked','1'); hubCardPaint();}
+ var unasked=seaqMay()&&seaqMaskOk()?devGet('seaqStories')===null:devGet('seaqNote')===null&&!devGet('seaqAsked');
+ return friendLive()&&!!CURP&&!showOnly()&&unasked&&!SRC_CHAT.some(function(r){return r.w==='me';});}
+function friendAnswer(yes){
+ if(seaqMay()&&seaqMaskOk())devSet('seaqStories',yes?'yes':'no');
+ devSet('seaqNote',yes?'yes':'no'); devSet('seaqAsked','1'); if(yes)seaqBefore(); hubCardPaint();}
 /* WHAT SHE NAMED, AS A TAP. It never runs by itself and a spoken yes does not press it */
 function friendTap(name,sent){
  if(typeof name!=='string'||!sent||sent.indexOf(name)<0)return;
+ /* never pushed twice: a step already held out in this talk is not held out again */
+ if(SRC_FRIEND.offered[name])return;
  var w=hubNets().filter(function(x){return x.name===name;})[0]; if(!w)return;
  var label=String(w.offer||'').replace(/^Want (?:to |an? |the )?/,'').replace(/\?$/,'')||name.replace(/-/g,' ');
+ SRC_FRIEND.offered[name]=1;
  HUB.tap={at:Date.now(),kind:'ask',pid:CURP.id,net:w,ids:hubJustNamed(srcLatestUserTurn()),label:label.charAt(0).toUpperCase()+label.slice(1),heard:label};}
 /* HER REPLY LANDS. True when this was one of hers and has been dealt with */
 function friendLand(ticket,row,r){
  if(!ticket.friend)return false;
  var ok=r.ok&&r.raw&&r.raw.friend===SRC_FRIEND_REV;
  if(r.ok&&!ok)return false;        /* an older answer: read the old way */
+ /* her first sentence was already said: whatever failed after it, that sentence stands */
+ if(!r.ok&&ticket.early&&r.code!=='cancelled'){SRC_FRIEND.down=false; srcModelReason('accepted'); return true;}
  if(!r.ok){if(r.code!=='cancelled')SRC_FRIEND.down=true; return false;}
  SRC_FRIEND.down=false;
  /* she heard it as heavy: nothing of the app's own is brought up for three turns */
  if(r.raw.tone==='heavy')SRC_FRIEND.heavy=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
  var line=srcModelTake(r.line,true);
- var seen=SRC_CHAT.filter(function(x){return x.w==='me';}).map(function(x){return x.t;}).join('\n');
- var c=srcFriendCheck(line,{said:seen+'\n'+ticket.sent,record:[ticket.friend.record,ticket.friend.next,ticket.friend.goal].join('\n'),done:ticket.did});
+ var c=srcFriendCheck(line,friendSeen(ticket));
+ if(ticket.early){
+  var said=ticket.early.line, all=c.line&&c.line.indexOf(said)===0?c.line:c.line&&c.line.indexOf(said)<0?said+' '+c.line:said;
+  ticket.early.rest=all.slice(said.length).trim(); ticket.early.peer&&(ticket.early.peer.q=all); c={line:all,cuts:c.cuts};}
+ /* a stub left by the cutting, "No, Priya.", is no reply: she is asked once more */
+ if(c.line&&c.cuts&&c.cuts.length&&c.line.split(/\s+/).length<4&&!ticket.again&&!ticket.early&&ticket.resend){ticket.again=true; row.mp=true; ticket.resend(); return true;}
  if(!c.line){
   /* nothing of it may stand: she is asked once more, and after that the app's late line speaks */
   if(!ticket.again&&ticket.resend){ticket.again=true; row.mp=true; ticket.resend(); return true;}
@@ -143,4 +159,9 @@ function friendLand(ticket,row,r){
  srcModelReason('accepted');
  if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:c.line,cuts:c.cuts});
  friendTap(r.wants,ticket.abilities);
+ seaqListen(ticket.sent);
  return true;}
+/* what her line is checked against: what they said, what she was told, and their stories */
+function friendSeen(ticket){
+ var said=SRC_CHAT.filter(function(x){return x.w==='me';}).map(function(x){return x.t;}).join('\n');
+ return {said:said+'\n'+ticket.sent+(ticket.storyText?'\n'+ticket.storyText:''),record:[ticket.friend.record,ticket.friend.next,ticket.friend.goal,ticket.storyText||''].join('\n'),done:ticket.did};}

@@ -96,6 +96,7 @@ engine/srccanon.js
 engine/source_evidence_bus.js
 engine/qcheck.js
 engine/srcmodel.js
+engine/mask.js
 engine/srcfriend.js
 engine/srctalk2.js
 engine/safe.js
@@ -222,7 +223,9 @@ ui/ears.js
 ui/srcnod.js
 ui/srcreact.js
 ui/srcwait.js
+ui/maskwords.js
 ui/srcfriend.js
+ui/seaqstory.js
 ui/stdash.js
 ui/jricons.js
 ui/journal3.js

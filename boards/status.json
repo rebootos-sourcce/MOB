@@ -779,12 +779,31 @@
     {"n": "SeaQ shows when something about you changed", "s": "open", "p": "With the directors. Built after the alpha opens"},
     {"n": "Achievements and Analytics fixes", "s": "open", "p": "Written up"}
   ]},
-  {"name": "SeaQ on top, part two", "about": "Your words, 1 January: a companion and a guide, natural, never a script", "status": "building", "next": "SeaQ at its best is being built, switched off until it passes", "who": "team", "since": "2026-12-31", "items": [
+  {"name": "Compass says what it is for", "about": "Your words, 1 January: make this map more meaningful to the rest of the engine", "status": "building", "next": "Three rounds with nine seats, then a mockup you can press", "who": "team", "since": "2027-01-01", "items": [
+    {"n": "Checked against every old plan", "s": "done", "p": "77 of 100, 1 January"},
+    {"n": "Round one, each group apart", "s": "doing", "p": "Game and look first, then build"},
+    {"n": "Round two, they swap and cut", "s": "open", "p": "After round one"},
+    {"n": "Round three, one plan and a mockup", "s": "open", "p": "After round two"},
+    {"n": "Four faults fixed", "s": "open", "p": "Your place on the way down, the swing, a real release, a level that closes too soon"}
+  ]},
+  {"name": "Names a person gets at once", "about": "Your words, 1 January: a grounding pass on the original names", "status": "building", "next": "All 108 body places, keep or a plainer name", "who": "team", "since": "2027-01-01", "items": [
+    {"n": "An opposite for each of the 16 new names", "s": "doing", "p": "First draft sent to you 1 January"},
+    {"n": "The 108 original names", "s": "open", "p": "You see the list before anything changes"}
+  ]},
+  {"name": "One clean stream", "about": "Your words, 1 January: things are scattered, put it in one location", "status": "building", "next": "A safe copy first, then the lock. The big tidy comes after the alpha opens", "who": "team", "since": "2027-01-01", "items": [
+    {"n": "A map of everything we have", "s": "done", "p": "1 January"},
+    {"n": "The plan", "s": "done", "p": "1 January, by the technical director"},
+    {"n": "A safe copy, proven to come back", "s": "doing", "p": "Before anything is removed"},
+    {"n": "One library of records", "s": "doing", "p": "Joined and indexed, in review"},
+    {"n": "Old files and old code out", "s": "open", "p": "The week after the alpha opens"}
+  ]},
+  {"name": "SeaQ on top, part two", "about": "Your words, 1 January: a companion and a guide, natural, never a script", "status": "building", "next": "You talk to the new SeaQ, and what you hate gets fixed", "who": "team", "since": "2026-12-31", "items": [
     {"n": "No more long silence", "s": "done", "p": "Live 1 January. Not yet timed in a spoken talk"},
     {"n": "Only what you said is written", "s": "done", "p": "Live 1 January, tried on the live site"},
-    {"n": "SeaQ talks like a person", "s": "doing", "p": "The best version is being built, switched off. Six talks to read come first"},
-    {"n": "SeaQ hears feelings and habits", "s": "doing", "p": "The AI does the hearing. Names and places are swapped out first. Switched off until it passes"},
-    {"n": "Rituals fit the story and the avatar", "s": "doing", "p": "Your words, 1 January. Built and tested, publishing"},
+    {"n": "SeaQ talks like a person", "s": "doing", "p": "Live for your account 1 January. It opens to everyone once you like it"},
+    {"n": "SeaQ hears feelings and habits", "s": "doing", "p": "Live for your account 1 January. Names and places are swapped out first"},
+    {"n": "Rituals fit the story and the avatar", "s": "done", "p": "Live, tried on the live site 1 January"},
+    {"n": "SeaQ never waits twice before it answers", "s": "doing", "p": "Found and fixed 1 January, publishing"},
     {"n": "Left panel, one small true thing at a time", "s": "open", "p": "After the alpha opens"},
     {"n": "Right panel, red, green and blue", "s": "open", "p": "After the alpha opens. The meanings are the pick of the team, yours to change"},
     {"n": "A release is offered, never in the way", "s": "open", "p": "After the alpha opens. Seven places to change"},
