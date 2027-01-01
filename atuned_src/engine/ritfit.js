@@ -127,3 +127,20 @@ function ritWhySay(w){
   :who+(s.said?' has '+word+' in it':' may have '+word+' in it');
  return say+(w.avatar?', and your avatar is letting '+word+' go.':'.');}
 
+/* WHICH RELEASE. The same reading over the addresses a release can reach
+   (relQueueOf), and the door that fits: grip (words naming an addiction),
+   pattern (what is on the avatar), story (a story's own feeling) or quick.
+   With no story and no avatar the order is relQueueOf's, unchanged. It names
+   and orders; nothing runs without a tap. */
+function relFit(p,max){
+ var sig=ritSignal(p), q=relQueueOf(W.length);
+ var at=function(n){return [sig.f[n.cf]||0, sig.M?avatarPull(n,sig.M):0, n.sq];};
+ q=q.map(function(n,j){return {n:n,j:j,a:at(n)};}).sort(function(x,y){
+  return (y.a[0]-x.a[0])||(y.a[1]-x.a[1])||(y.a[2]-x.a[2])||(x.j-y.j);}).map(function(x){return x.n;});
+ if(!sig.any&&!(sig.M&&Object.keys(sig.M.seat).length))q=relQueueOf(W.length);
+ var top=q[0]||null, f=top?top.cf:'', L=(p&&p.story&&p.story.entries)||[];
+ var grip=L.length?gripIn(L[L.length-1].text):null;
+ var why=top?ritFitWhy(sig,sig.f[f]?f:'',top.b):null;
+ var door=grip?'grip':(why&&why.avatar?'pattern':(why&&why.story?'story':'quick'));
+ return {door:door, nodes:q.slice(0,max>0?max:3), thing:grip?grip.thing:'', why:why};}
+function relFitQueue(p,max){return relFit(p,max).nodes;}

@@ -412,7 +412,9 @@ function impSeedPicks(){
     and did not run, or what their own words name (mjFeed). A worked example still shows its three */
  if(!showOnly(CURP)&&CURP.meter&&(CURP.meter.unique||[]).length)return;
  if(typeof relQueueOf!=='function')return;
- relQueueOf(3).forEach(function(n){IMP_PICK[n.i]=true;});
+ /* in the order this person's stories and avatar give (engine/ritfit.js), which
+    with neither is relQueueOf's own */
+ relFitQueue(CURP,3).forEach(function(n){IMP_PICK[n.i]=true;});
  STV.seedKey=mjPickKey();}
 /* THE RELEASE CARD IS AS TALL AS WHAT IT HOLDS ON A PHONE, 25 December. It was
    held at 400, and with the ritual schedule above it the patterns had no height
