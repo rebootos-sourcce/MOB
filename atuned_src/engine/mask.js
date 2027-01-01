@@ -16,7 +16,7 @@ var MASK_NAMES_N='archer barber barker barrow bishop booth bowman brewer burrows
 var MASK_AMBIG='will mark may june april summer hope faith grace joy rose lily ivy hazel olive violet ruby pearl opal daisy poppy holly dawn jade amber crystal sage willow patience precious mercy honor bill frank rich rob pat sue don guy ray rod jack max miles grant dean drew gene chase hunter wade penny dot kit bea dee said art brook green brown white black young long hill park wood price bell cook baker king hall webb page west north lane field stone cross bush fox love sharp short little strong small angel star sky storm rain sunny honey sweet bunny buddy sandy misty gay reed lee kim kay';
 var MASK_PLACES='london harrow birmingham manchester leeds glasgow sheffield bradford liverpool edinburgh bristol cardiff belfast leicester coventry nottingham newcastle hull stoke derby plymouth southampton portsmouth brighton york oxford cambridge norwich exeter swansea dundee aberdeen sunderland wolverhampton luton swindon bolton wigan preston blackburn burnley rochdale oldham stockport salford doncaster rotherham barnsley wakefield huddersfield halifax middlesbrough chester ipswich colchester croydon peckham brixton hackney camden islington dublin galway limerick paris berlin madrid rome lisbon amsterdam brussels vienna prague warsaw boston chicago houston dallas austin denver seattle portland atlanta miami detroit brooklyn queens harlem bronx manhattan oakland fresno tucson memphis nashville baltimore toronto vancouver montreal sydney melbourne brisbane perth auckland lagos accra nairobi cairo delhi mumbai karachi lahore dhaka manila jakarta tokyo beijing shanghai england scotland wales ireland britain america canada australia france germany spain italy poland india pakistan nigeria ghana kenya china japan jamaica texas california florida ohio georgia alabama michigan virginia yorkshire lancashire cornwall devon kent essex surrey sussex norfolk suffolk cumbria';
 var MASK_FIRMS='tesco asda sainsburys sainsbury aldi lidl morrisons waitrose greggs boots primark argos ikea amazon google apple microsoft facebook meta netflix uber deliveroo starbucks costa mcdonalds kfc subway nandos walmart target costco walgreens starling barclays hsbc natwest lloyds santander monzo vodafone royalmail dpd evri hermes nhs deloitte kpmg accenture tata toyota nissan ford bmw tesla arsenal chelsea everton spurs tottenham celtic rangers';
-var MASK_SLANG=/^(?:[aeiou]?h+m+|a+h+|o+h+|u+h+|e+r+m*|m+|ha(?:ha)+|so+|no+|ye+s+|oka*y)$/;
+var MASK_SLANG=/^(?:oof|ugh|aww?|hah|phew|yikes|whew|eek|meh|pff+|yay|ooh|argh|gah|oops|[aeiou]?h+m+|a+h+|o+h+|u+h+|e+r+m*|m+|ha(?:ha)+|so+|no+|ye+s+|oka*y)$/;
 var MASK_STAND={m:'Sam Joel Aaron Leo Ben Owen Adam Tom Eli Noah Luke Isaac Milo Ravi Omar Theo'.split(' '),
  f:'Nina Clara Ruth Maya Leah Tess Anna Cora Iris Nora Elsa Mira Dina Lena Vera Hana'.split(' '),
  n:'Alex Robin Jules Kit Ash Sasha Remy Rowan Quinn Noor Ariel Devon'.split(' '),
@@ -136,7 +136,7 @@ function maskJudge(T,s,tk,i){
  if(MASK_NM.amb.has(low)){
   /* both a word and a name */
   if(surname&&cap)return 's';
-  if(/^(?:said|says|told|texted|rang|phoned|messaged)$/.test(next)&&!/^(?:i|we|you|they|to|the|a|he|she|and|would|not|never)$/.test(prev))return sex();
+  if(/^(?:said|says|told|asked|texted|rang|phoned|messaged)$/.test(next)&&!/^(?:i|we|you|they|to|the|a|he|she|and|would|not|never)$/.test(prev))return sex();
   if(kin&&prev!=='dog'&&!/^(?:i|to|the|a|and)$/.test(next))return sex();
   if(cap&&!starts)return sex();
   if(cap&&name&&/^(?:said|says|told|is|was|has|had|and|texted|rang|called|came|went)$/.test(next))return sex();
@@ -150,12 +150,14 @@ function maskJudge(T,s,tk,i){
  if(/^(?:called|named|nicknamed)$/.test(prev)&&!/^(?:me|him|her|them|us|you|it|the|a|an|my|in|out|to|for|back|off|up|on|and|about|again|round|at|this|that|last|yesterday|today|tonight|sick|so)$/.test(low)&&/^(?:is|was|said|and|from|he|she|who)?$/.test(next))return 'n';
  return '';}
 /* MASK THE TEXTS OF A TALK TOGETHER: a name found anywhere in them is masked everywhere. */
-function maskAll(T,texts){
+/* quiet[i]: a text the AI wrote. Names the table already holds are swapped in it, and no new one is read out of it,
+   or its own "Oof" comes back to it as a person */
+function maskAll(T,texts,quiet){
  if(!maskReady())throw Error('mask not ready');
  var shaped=(texts||[]).map(function(t){return maskShapes(String(t==null?'':t));}), taken=new Set();
  shaped.forEach(function(s){maskTokens(s).forEach(function(x){taken.add(maskLow(x.w));});});
  var seen=new Map();
- shaped.forEach(function(s){var tk=maskTokens(s); tk.forEach(function(x,i){
+ shaped.forEach(function(s,at){if(quiet&&quiet[at])return; var tk=maskTokens(s); tk.forEach(function(x,i){
   var k=maskJudge(T,s,tk,i); if(!k||k==='p'||k==='w')return;
   var low=maskLow(x.w), had=seen.get(low);
   if(!had||had==='n')seen.set(low,k);});});
@@ -167,10 +169,16 @@ function maskAll(T,texts){
    var k=maskJudge(T,s,tk,i);
    if(k==='p')put=/\b(?:in|from|to|near|around|outside)\s+$/i.test(s.slice(0,x.at))?'my town':'a town';
    else if(k==='w')put='a company';
-   else if(T.to.has(low)&&(k||!MASK_NM.amb.has(low)))put=T.to.get(low);
+   /* a word that is also a name, already known in this talk as a person: written as a name, or doing what a person does */
+   else if(T.to.has(low)&&(k||!MASK_NM.amb.has(low)||maskAsName(s,tk,i)))put=T.to.get(low);
    if(!put)return;
    out+=s.slice(at,x.at)+put+poss; at=x.at+x.w.length;});
   return (out+s.slice(at)).replace(/\b(the|my|a) (?=(?:a|an) (?:company|university|school|place)\b)/gi,'');});}
+function maskAsName(s,tk,i){
+ var w=tk[i].w, next=i+1<tk.length?maskLow(tk[i+1].w):'', prev=i?maskLow(tk[i-1].w):'';
+ if(/^(?:i|you|we|he|she|they|it|the|a|an|be|not)$/.test(next))return false;
+ if(w.charAt(0)!==w.charAt(0).toLowerCase())return true;
+ return /^(?:said|says|asked|told|texted|rang|called|wants|wanted|is|was|has|had|did|never|keeps|kept|came|went)$/.test(next)&&!/^(?:i|we|you|they|to|the|a|he|she|and|would|not)$/.test(prev);}
 function maskText(T,t){return maskAll(T,[t])[0];}
 /* BACK AGAIN, in what the AI wrote, before it is shown or spoken */
 function maskBack(T,line){

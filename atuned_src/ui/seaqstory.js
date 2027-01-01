@@ -43,9 +43,10 @@ function seaqPack(F,text,recent){
   /* the record's other lines are the app's own words and nothing of a person's: only these three can hold one */
   var rec=(G.record||'').split('\n'), own=/^(?:First name|In the middle of[^:]*|Kept stories):/;
   var S2=seaqOn()?seaqStories():null, list=[text,rec.filter(function(l){return own.test(l);}).join('\n'),G.next||'',G.goal||'',SEAQ.understood||''];
-  recent.forEach(function(r){list.push(r.text);});
+  var quiet=[false,false,false,false,true];
+  recent.forEach(function(r){list.push(r.text); quiet.push(r.speaker!=='me');});
   if(S2){S2.stories.forEach(function(s){list.push(s.text);}); S2.older.forEach(function(s){list.push(s);});}
-  var got=maskAll(T,list), i=0, take=function(){return got[i++];};
+  var got=maskAll(T,list,quiet), i=0, take=function(){return got[i++];};
   out.text=take(); var mine=take().split('\n'), mi=0; G.record=rec.map(function(l){return own.test(l)?mine[mi++]:l;}).join('\n'); G.next=take(); G.goal=take(); G.understood=take();
   out.recent=recent.map(function(r){return Object.assign({},r,{text:take()});});
   if(S2){G.stories=S2.stories.map(function(s){return {when:s.when,text:take()};}); G.older=S2.older.map(take);}

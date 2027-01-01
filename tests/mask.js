@@ -89,6 +89,10 @@ for(const t of ['I will call the doctor at the hospital and then go to the gym.'
  ok(M.maskText(M.maskMake([],rand),t).toLowerCase()===t.toLowerCase(),'plain talk is untouched',[t,M.maskText(M.maskMake([],rand),t)]);}
 const S=t=>M.maskText(M.maskMake([],rand),t);
 for(const t of ['I still drive past it.','My records went in 2019 and I was removed from every group.'])ok(!/street|a number/.test(S(t)),'an everyday sentence is not read as a street or a number',S(t));
+const Q=M.maskMake([],rand), got=M.maskAll(Q,['Danny took it.','Oof, Danny again. Blimey.'],[false,true]);
+ok(/^Oof, /.test(got[1])&&/Blimey/.test(got[1])&&got[1].indexOf('Danny')<0,'nothing of her own words becomes a person',got);
+const D=M.maskMake([],rand), two=M.maskAll(D,['I cover Dee\'s shifts.','Dee asked me again.','dee wants saturday']);
+ok(!/dee/i.test(two.join(' ')),'a name that is also a word stays masked once it is known as a person',two);
 /* the count is held where it stands: it may go down and never up */
 const HELD={typed:0,spoken:1};
 for(const k in HELD)ok(count[k].missed<=HELD[k],k+' misses above '+HELD[k],count[k].missed);
