@@ -660,6 +660,8 @@ function compute(now){
     an overshoot to pull against: every law at 10 and every opposite in read
     as twenty one knots. With any charge held, the overshoot knots read as they did. */
  const hurting=W.some(n=>n.held>0);
+ /* and only the three strongest overshoots are read there, not all 46 */
+ if(!hurting)for(let i=0,k=0;i<sabs.length;i++)if(sabs[i].over&&++k>3)sabs.splice(i--,1);
  FAMS.forEach(h=>{if(h.over&&!hurting)return; const fam=sabs.filter(s=>s.hcx===h.nm);
   for(let i=0;i+1<fam.length;i+=2){const parts=fam.slice(i,i+2);
    cxs.push({kind:'cx',nm:parts[0].nm+' + '+parts[1].nm,hcx:h.nm,over:!!h.over,parts,

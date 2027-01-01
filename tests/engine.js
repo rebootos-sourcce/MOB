@@ -15892,6 +15892,7 @@ g('an overshoot on its own is a single reading, 1 January');
  E.loadProfile(q);const r=compute();
  ok(r.sabs.some(s=>s.over)&&r.cxs.length===0&&r.hys.length===0&&r.sups.length===0,
   'with no hurt at all the overshoots are read one by one and knot into nothing, knots '+r.cxs.length);
+ ok(r.sabs.filter(s=>s.over).length===3,'and only the three strongest are read, got '+r.sabs.filter(s=>s.over).length);
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
