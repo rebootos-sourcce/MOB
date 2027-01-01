@@ -57,12 +57,13 @@ function avmBtn(cls,act,h,x){return '<button type="button" class="'+cls+'" data-
 function avmTip(t,s){return s?' data-tip-t="'+esc(t)+'" data-tip="'+esc(s)+'"':'';}
 function avmX(act,w){return avmBtn('avr-x',act,avmSv(AVM_IC.x,12,2.4),'aria-label="Remove '+esc(w)+'"');}
 /* a point's disc, filled from the bottom like a level */
+/* the sign on a color is one ink in both skins, since the color under it is (#15110F, which the dark skin does not turn) */
 function avmDisc(k,lv,w,ground){
  var c=PAL_FIELD[BANDS[k]], n=avmTone()==='night', y=34-32*Math.max(0,Math.min(1,+lv||0)), id='avd'+k+'w'+w;
  var gl=function(col,s){return '<g class="avr-ln" style="stroke:'+col+';stroke-width:'+s+'" transform="translate(9.6 9.6) scale(.7)">'+AV_IC[AV_OF[BANDS[k]].k]+'</g>';};
  return '<svg class="avr-disc" viewBox="0 0 36 36" width="'+w+'" height="'+w+'" aria-hidden="true"><clipPath id="'+id+'"><rect y="'+y.toFixed(1)+'" width="36" height="36"/></clipPath>'
   +'<circle cx="18" cy="18" r="16" fill="'+ground+'"/><circle cx="18" cy="18" r="16" fill="'+c+'" clip-path="url(#'+id+')"/>'
-  +'<circle cx="18" cy="18" r="16" fill="none" stroke="'+(n?c:AVM_DK[k])+'" stroke-width="1.5"/>'+(n?gl('#1B1A26',5.4)+gl('#FFFFFF',2.3):gl('#1B1714',2.3))+'</svg>';}
+  +'<circle cx="18" cy="18" r="16" fill="none" stroke="'+(n?c:AVM_DK[k])+'" stroke-width="1.5"/>'+(n?gl('#1B1A26',5.4)+gl('#FFFFFF',2.3):gl('#15110F',2.3))+'</svg>';}
 /* the feeling holding the most charge at a point, or nothing when nothing is held there */
 function avmFeel(b,r){
  if(r.unread)return null;
