@@ -2507,7 +2507,7 @@ function placesNamed(text){
   if(PLACE_NOT.test(w))return; words.push(w); seat[w]=PLACE_ADDED[w]||SOMA_PLACE.seat[w];});
  words.sort(function(a,b){return b.length-a.length;});
  var re=new RegExp('\\bmy(?: \\w+)?? ('+words.join('|')+')\\b');
- String(text||'').toLowerCase().replace(/['\u2019]/g,'').split(/[.!?;\n]+|\bbut\b/).forEach(function(part){
+ String(text||'').toLowerCase().replace(/['\u2019]s\b/g,'').replace(/['\u2019]/g,'').split(/[.!?;\n]+|\bbut\b/).forEach(function(part){
   var m=re.exec(part); if(!m||PLACE_EASE.test(part)||PLACE_NONE.test(part)||!PLACE_FEELS.test(part))return;
   if(out.indexOf(seat[m[1]])<0)out.push(seat[m[1]]);});
  return out;}

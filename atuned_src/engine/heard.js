@@ -60,7 +60,11 @@ function heardParse(text,rows,verdicts){
   if(r.habit)habits.push({nm:r.habit,sure:!!r.sure});
   if(f){
    /* where the word rules put this feeling, when no place was named */
+   /* a place with no address for this feeling never renames the feeling: the
+      feeling goes where it lives and the place is written on its own, below */
+   if(k&&!W.some(function(n){return n.cf===f&&n.b===K2BAND[k];}))k='';
    var seat=k||(base.imprints.filter(function(im){return im.fetter===f;})[0]||{}).from||'';
+   if(seat&&!W.some(function(n){return n.cf===f&&n.b===K2BAND[seat];}))seat='';
    if(r.sure){add(imprints,f,seat,{amt:HEAR_AMT,felt:true,placed:!!k,rank:2});
     if(named.indexOf(f)<0)named.push(f);}
    else add(put,f,seat,{amt:Math.round(HEAR_AMT/3*10)/10,guess:true,place:!!k,rank:1});

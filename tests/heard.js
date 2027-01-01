@@ -42,5 +42,10 @@ ok(kept&&kept.entries[0].heard&&kept.entries[0].heard[0].feeling==='Anger','the 
 const x=JSON.parse(JSON.stringify(prof)); x.story.entries[0].heard[0].feeling='Rage';
 const w=E.validateProfile(x);
 ok((w.errs||w.errors||[]).some(e=>/names no feeling/.test(e)),'and refuses a name it does not hold');
+E.CHARGES.forEach(f=>['root','sacral','solar','heart','throat','eye','crown'].forEach(k=>{
+ const p=E.heardParse('We spoke today.',[{feeling:f,habit:'',seat:k,whose:'speaker',sure:true}]);
+ const q=E.heardParse('I cant be bothered with any of it.',[{feeling:f,habit:'',seat:k,whose:'speaker',sure:true}]);
+ ok(p.imprints.concat(q.imprints).every(i=>i.fetter===f),f+' heard with the '+k+' named stays '+f+', got '+p.imprints.map(i=>i.fetter).join());}));
+ok(E.placesNamed('Now my jaw\u2019s aching.')[0]==='throat','a place with an s on it is still the place');
 E.heardSwitch(false);
 console.log('===== '+P+' passed, '+F+' failed =====');process.exit(F?1:0);
