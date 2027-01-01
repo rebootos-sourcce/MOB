@@ -2310,9 +2310,9 @@ function csLevels(s,R){
  var bt=function(act,lab,cls){return csBtn('data-clen="'+act+'"'+dis,lab,cls);};
  var acts='';
  if(own&&(open||st==='on'||st==='paused')){
-  if(st==='on')acts=csBtn('data-cldo="1" aria-pressed="'+(did?'true':'false')+'"'+dis,did?'Done today':'Mark today done',did?'done':'')+bt('pause','Pause','sec');
+  if(st==='on')acts=chalTodayHtml(id,'cp-b')+bt('pause','Pause','sec');
   else if(st==='paused')acts=bt('resume','Resume');
-  else acts=bt('enrol','Take it on');}
+  else acts=bt('enrol','Accept challenge');}
  var mt=achMaintenance(CURP,id);
  if(mt&&own){var f=recipeRitual(mt);
   if(f){var rs=recipeSteps(f.ritual,ritFor(compute()).tier), on=rs.steps.length?ritTcxActive(rs.steps,today):null;
@@ -2440,13 +2440,13 @@ function csSwingHtml(i){
  var row=ritOwn()?chalRows(CURP).filter(function(r){return r.id===id;})[0]:null, days=row?row.did:[];
  var did=days.indexOf(ritToday0())>=0, n=chalAt(achRuleOf(CURP,id))[0], nm=x.sin+' and '+x.law;
  var b=function(act,lab,cls){return csBtn('data-sw="'+act+'"',lab,cls);};
- var q='', acts='';
+ var acts='';
  if(ritOwn()){
-  if(st==='on')acts=did?csBtn('data-sw="" disabled','Done for today','done'):b('did','I did it today');
+  if(st==='on')acts=chalTodayHtml(id,'cp-b');
   else if(st==='paused')acts=b('resume','Resume');
   else if(st==='done')acts='';
-  else if((CONE.notnow||{})[i])acts=b('ask','Take this challenge','sec');
-  else {q='<div class="cp-q">Take this challenge?</div>'; acts=b('yes','Yes')+b('no','Not now','sec');}}
+  else if((CONE.notnow||{})[i])acts=b('ask','Accept challenge','sec');
+  else acts=b('yes','Accept challenge')+b('no','Not now','sec');}
  var dots='';
  if(st){for(var d=0;d<n;d++)dots+='<i'+(d<days.length?' class="f"':'')+'></i>';
   dots='<div class="cp-days" role="img" tabindex="0" aria-label="Days done" data-tip-k="Level 1" data-tip="'+n+' days, not in a row. A missed day costs nothing.">'+dots+'</div>';}
@@ -2455,7 +2455,7 @@ function csSwingHtml(i){
   +'<span class="cp-end" style="color:#A8413C">'+(p.dic?csMark(p.dic,20):'')+'</span><span class="cp-tr"><i style="left:'+(50-lean*38).toFixed(1)+'%"></i></span>'
   +'<span class="cp-end" style="color:'+col+'">'+csMarkOf(s,22)+'</span></div>'
   +'<div class="cp-p">'+esc(x.say)+'</div>'
-  +'<div class="cp-c cp-ask"><div class="cp-line">'+esc(x.ask)+'</div>'+q+dots+(acts?'<div class="cp-acts">'+acts+'</div>':'')+'</div></div>';}
+  +'<div class="cp-c cp-ask"><div class="cp-line">'+esc(x.ask)+'</div>'+(chalNamesOf(id).length>1?'<div class="cp-s">One press counts for '+esc(chalNameOf(id))+'</div>':'')+dots+(acts?'<div class="cp-acts">'+acts+'</div>':'')+'</div></div>';}
 function csSwingWire(host,i){
  var x=SWINGS[i], id=swingDoor(x);
  var redraw=function(){CONE.csKey=''; clRender(); csPaint();};
@@ -2463,11 +2463,12 @@ function csSwingWire(host,i){
   var a=b.getAttribute('data-sw'), nn=CONE.notnow||(CONE.notnow={});
   if(a==='no'){nn[i]=1; redraw(); return;}
   if(a==='ask'){delete nn[i]; redraw(); return;}
-  if(a==='did'){if(ritChalMark(id.slice(3))){status('Day kept.'); redraw();} return;}
   /* the take is refused under the swing, by the engine's own one refusal */
   if(a==='yes'&&chalMarkRefusal(CURP,id,{cq:clView().cq})==='locked'){
    status('Not taken. It opens when your coherence reaches '+CQ_SWING_LO+'.','fail'); return;}
-  if(chalEnrolSave(id,a==='yes'?'enrol':a))redraw();};});}
+  if(a==='yes'){if(chalAccept(id))redraw(); return;}
+  if(chalEnrolSave(id,a))redraw();};});
+ chalPanelWire(host,redraw);}
 /* painted by railInsight (ui/insightui.js) on the Compass. False when the
    board has opened a station's card in the rail: that card is the reading then. */
 function csPaint(r){
@@ -2586,7 +2587,9 @@ function clWire(k,again,root){
  /* the challenge's presses (clChalHtml): a day through the one writer, and
     the four that say it was chosen */
  R.querySelectorAll('[data-clen]').forEach(function(b){
-  b.onclick=function(){if(clEnrol(k,b.getAttribute('data-clen')))again();};});
+  b.onclick=function(){var a=b.getAttribute('data-clen');
+   if(a==='enrol'?chalAccept('ch:st:'+k):clEnrol(k,a))again();};});
+ chalPanelWire(R,again);
  R.querySelectorAll('[data-cldo]').forEach(function(b){
   b.onclick=function(){if(ritChalMark('st:'+k))again();};});
  /* the recipes' presses (clRecipes): Add is the Path card's own writer, and
@@ -2693,10 +2696,9 @@ function clChalHtml(k,open){
  var bt=function(act,lab){return '<button type="button" class="btn cl-mk" data-clen="'+act+'"'+dis+'>'+lab+'</button>';};
  var acts='';
  if(typeof ritOwn==='function'&&ritOwn()){
-  if(st==='on')acts='<button type="button" class="btn pri cl-mk" data-cldo="1" aria-pressed="'+(did?'true':'false')+'"'+dis+'>'+(did?'Done today':'Mark today done')+'</button>'
-   +bt('pause','Pause');
+  if(st==='on')acts=chalTodayHtml(id,'btn pri cl-mk')+bt('pause','Pause');
   else if(st==='paused')acts=bt('resume','Resume');
-  else acts=bt('enrol','Take it on');}
+  else acts=bt('enrol','Accept challenge');}
  /* AFTER THE FIFTH LEVEL, ONE RECIPE TO KEEP IT (ca-16, achMaintenance).
     The same press as the recipe rows below, ritRecipeAdd through data-clrc,
     and On your ritual once it is on the week. Not pressing is declining,
@@ -2711,7 +2713,7 @@ function clChalHtml(k,open){
   +'<div class="cl-mks">'+ritLevelHtml('st:'+k,seatCol(b))+'</div>'
   +(acts||keep?'<div class="cl-mks">'+keep+acts+'</div>':'');}
 /* ONE PRESS ON THE CHALLENGE, onto the record. The clSeal posture. */
-var CL_ENROL_SAID={enrol:'Taken on.', pause:'Paused. Every day you did is kept.',
+var CL_ENROL_SAID={enrol:'Accepted.', pause:'Paused. Every day you did is kept.',
  resume:'Resumed.', complete:'Completed. Every level you reached stays.'};
 function clEnrol(k,act){return chalEnrolSave('ch:st:'+k,act);}
 /* any challenge, by its id on the record: the station card above and the

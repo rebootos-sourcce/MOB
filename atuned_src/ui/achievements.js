@@ -545,11 +545,10 @@ function achActHtml(t){
  if(t.label==='challenge'){
   if(!own)return '';
   if(t.taken==='on'){
-   var row=chalRows(CURP).filter(function(x){return x.id===t.id;})[0], today=ritToday0(), did=!!(row&&row.did.indexOf(today)>=0);
-   return '<button type="button" class="btn pri cl-mk" data-acdo="1" aria-pressed="'+(did?'true':'false')+'">'+(did?'Done today':'Mark today done')+'</button>';}
+   return chalTodayHtml(t.id,'btn pri cl-mk');}
   if(t.taken==='paused')return '<button type="button" class="btn pri cl-mk" data-acen="resume">Resume</button>';
   if(t.level>=CHAL_LEVELS)return '';
-  return '<button type="button" class="btn pri cl-mk" data-acen="enrol">Take it on</button>';}
+  return '<button type="button" class="btn pri cl-mk" data-acen="enrol">Accept challenge</button>';}
  if(t.kind==='seal')return '<button type="button" class="btn cl-mk" data-acgo="cmp">Open the Compass</button>';
  if(t.label==='stack')return '';
  if(t.state!=='earned')return '<button type="button" class="btn cl-mk" data-acgo="rit">Today\'s ritual</button>';
@@ -557,9 +556,9 @@ function achActHtml(t){
 function achWire(t,again){
  var b=document.getElementById('rdrill'); if(!b)return;
  b.querySelectorAll('[data-acen]').forEach(function(x){
-  x.onclick=function(){if(chalEnrolSave(t.id,x.getAttribute('data-acen')))again();};});
- b.querySelectorAll('[data-acdo]').forEach(function(x){
-  x.onclick=function(){if(ritChalMark(t.id.slice(3)))again();};});
+  x.onclick=function(){var a=x.getAttribute('data-acen');
+   if(a==='enrol'?chalAccept(t.id):chalEnrolSave(t.id,a))again();};});
+ chalPanelWire(b,again);
  b.querySelectorAll('[data-acgo]').forEach(function(x){
   x.onclick=function(){var g=x.getAttribute('data-acgo');
    if(g==='cmp'){setTab(TAB.COMPASS);} else setTab(TAB.RITUAL);};});}

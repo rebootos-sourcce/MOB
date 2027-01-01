@@ -453,7 +453,7 @@ function rit9RightHtml(st){
  var tmr=P&&P.t==='plan'&&P.live?ritTimerHtml(P.p):'';
  /* one nobody has taken on offers that, and not a Kept that would be refused */
  var foot=!P?'':P.why==='off'?'<button type="button" class="r9-kept r9-take" data-act="r9-chal" data-id="'+esc('c:'+P.c.id)+'" aria-pressed="false"'
-   +rvTip('Take it on','Puts '+P.nm+' on your week, every day.')+'><span>Take it on</span></button>':'<button type="button" class="r9-kept'+(kept?' r9-kon':'')+'" data-act="r9-kept" aria-pressed="'+!!kept+'"'+(can?'':' disabled')
+   +rvTip('Accept challenge','Then pick a day and time for '+P.nm+', or queue it.')+'><span>Accept challenge</span></button>':'<button type="button" class="r9-kept'+(kept?' r9-kon':'')+'" data-act="r9-kept" aria-pressed="'+!!kept+'"'+(can?'':' disabled')
    +rvTip('Kept today',kept?'Marked done for today. Press again to take it off.':'Mark '+P.nm+' done for today.')+'>'
    +ritIc('check')+'<span>Kept today</span></button>';
  return '<div class="r9-right"><div class="r9-rt"><h3 class="r9-rtt">Accountability</h3>'+rit9SeaQ()+'</div>'
@@ -684,7 +684,7 @@ function rit9Click(ev){
       stops here with that writer's own line. */
    var rid='ch:'+c.id, why=(typeof chalMarkRefusal==='function')?chalMarkRefusal(CURP,rid,{cq:(typeof achCqNow==='function')?achCqNow():null}):null;
    if(why==='locked'){status(ritChalShut(c.id)+'. Nothing was added.','fail'); return;}
-   if(why==='off'&&(typeof chalEnrolSave!=='function'||!chalEnrolSave(rid,'enrol')))return;
+   if(why==='off'){if(chalAccept(rid))RIT9.pick=id; ritRender(); return;}
    if(ritSchedSet('ch:'+c.id,'chal',{on:null, at:'', rep:RIT9_REP},null,'Added. '+c.nm))RIT9.pick=id; ritRender(); return;}
   case 'r9-rel': {st=ritRead(); var n=BY[+id]; if(!n)return;
    var run=st.act.filter(function(p){return p.rel===n.i;})[0];

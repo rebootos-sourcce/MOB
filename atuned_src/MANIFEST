@@ -340,6 +340,7 @@ ui/threadmark.js
 ui/revealmotion.js
 ui/revealcards.js
 ui/secret.js
+ui/chalcard.js
 ui/unlock.js
 ui/questmoment.js
 ui/stksay.js
