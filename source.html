@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8234 08589a72 2027-01-01 17:16"><head><meta charset="utf-8">
+<html lang="en" data-build="v8239 4cd0de84 2027-01-01 18:17"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -97432,6 +97432,10 @@ function pulses(list,r){
    is the thread's two ends, which do not shake, so the same wire is the same
    wire from one frame to the next while its middle trembles. */
 const THREAD_NEAR=4;
+/* THE CRISSCROSS IS A FIFTH QUIETER, 1 January. His words: "Those lines
+   crisscrossing in the back, can we drop the intensity of that down by about
+   20%". One number for every line of the web at rest. */
+const WEB_REST=0.8;
 function threadAt(x,y,semantic){
  for(var i=PUL.length-1;i>=0;i--){var p=PUL[i];
   if(!(p.a>0.05))continue;
@@ -97644,7 +97648,7 @@ function drawWheel0(r,L){
  if(D.fetters&&D.addresses&&!r.unread){
   var fetA2=LA.fetters.v;
   CHILD.forEach(function(c){
-   var held=Math.min(1,(S.charge[c.nm]||0)/10), al=(0.14+held*0.34)*fetA2;
+   var held=Math.min(1,(S.charge[c.nm]||0)/10), al=(0.14+held*0.34)*fetA2*WEB_REST;
    if(al<=0.003)return;
    W.filter(function(n){return n.cf===c.nm;}).forEach(function(n){
     g.beginPath();g.moveTo(CX+Math.cos(n.ang)*R.shell*.92,CY+Math.sin(n.ang)*R.shell*.92);
@@ -97656,7 +97660,8 @@ function drawWheel0(r,L){
   /* with a selection the rest of the web falls to .08 and the selected chain
      rises above rest: alpha up, width up. it saturates rather than lights. */
   const lit=o=>{if(!p)return 1;if(p===o)return 2;const has=x=>x===o||(x.parts||[]).some(has);return has(p)?2:.08;};
-  const al=(b,o)=>Math.min(1,b*lit(o)), wd=(b,o)=>lit(o)>1?b*1.5:b;
+  /* at rest the web sits back; a picked chain keeps its full strength */
+  const al=(b,o)=>Math.min(1,b*lit(o)*(lit(o)>1?1:WEB_REST)), wd=(b,o)=>lit(o)>1?b*1.5:b;
   /* ============================================================
      THE CHORDS CARRY WEIGHT AND TENSION.
 
@@ -97809,9 +97814,9 @@ function drawWheel0(r,L){
   r.sabs.forEach(s=>s.parts.forEach(n=>{
    g.beginPath();g.moveTo(CX+Math.cos(n.ang)*R.shell*.92,CY+Math.sin(n.ang)*R.shell*.92);
    g.lineTo(CX+Math.cos(s.ang)*R.sab,CY+Math.sin(s.ang)*R.sab);
-   g.strokeStyle=rgba(bc(n.b),.24);g.lineWidth=1;g.stroke();
+   g.strokeStyle=rgba(bc(n.b),.24*WEB_REST);g.lineWidth=1;g.stroke();
    PUL.push({x0:CX+Math.cos(n.ang)*R.shell*.92,y0:CY+Math.sin(n.ang)*R.shell*.92,
-    x1:CX+Math.cos(s.ang)*R.sab,y1:CY+Math.sin(s.ang)*R.sab,c:bc(n.b),a:.5*k0,w:1,t:frTen(n),son:sonifyThread(n,s,frTen(n))});}));
+    x1:CX+Math.cos(s.ang)*R.sab,y1:CY+Math.sin(s.ang)*R.sab,c:bc(n.b),a:.5*k0*WEB_REST,w:1,t:frTen(n),son:sonifyThread(n,s,frTen(n))});}));
   g.restore();}
  /* the tension, running. Over every thread, after all of them, so a pulse is
     never under the thread beside it. See pulses() above. */
@@ -190522,7 +190527,7 @@ window.addEventListener('keydown',function(e){
 try{window.__at&&window.__at('ui/sumtalk.js');}catch(e){}
 
 /* ============================================================
-   POINTER. Drag a segment to load or clear it, click to drill.
+   POINTER. Click a segment to open it. A pull on one changes nothing.
    ============================================================ */
 /* HOWTO WAS HERE AND NOTHING READ IT. Four paragraphs of how to use the
    wheel, one per depth, declared and never rendered. Removed in round HS
@@ -190588,7 +190593,7 @@ function describe(h,r,still){
    +(c?'<br>'+esc(c.opp.toLowerCase())+' installed <b>'+fmtPct('installed',n.rep)+'</b>':'')
    +'<br>left after that <b>'+fmtPct('weight',n.sq)+'</b>'
    +'<br>takes <b>'+n.susc.toFixed(2)+'\u00d7</b> the charge'+(aff?', because of your '+esc(r.root)+' root':'')
-   +'<hr><b>'+(still?'Click for detail.':'Drag to change, click for detail.')+'</b>';}
+   +'<hr><b>'+'Click for detail.'+'</b>';}
  /* AN ATOM. One story, one address, one weight, which is the smallest true
     unit this instrument holds. The snippet is the person's own sentence, so
     it goes in their words and not in a summary of them. */
@@ -190721,7 +190726,7 @@ cv.addEventListener('pointerdown',function(e){
   if(!h)return;}
  var touch=COARSE||e.pointerType==='touch'||e.pointerType==='pen';
  if(h.k==='node'&&h.n.cf&&!touch){
-  DRAG={mode:'cf',cf:h.n.cf,y:y,s:S.charge[h.n.cf],node:h.n,moved:false};
+  DRAG={mode:'cf',cf:h.n.cf,y:y,node:h.n,moved:false};
   try{cv.setPointerCapture(e.pointerId);}catch(err){}
   return;}
  /* THE CORE NEVER GOES THROUGH TAP. GF deferred every touch press to
@@ -190914,9 +190919,12 @@ cv.addEventListener('pointermove',function(e){
      72 pixel drag moved panx from 0 to 72 and left CX at 332. */
   reframe(); render(); return;}
  if(DRAG){var d=(DRAG.y-y)/22;
-  if(Math.abs(DRAG.y-y)>3)DRAG.moved=true;
-  toYou();S.charge[DRAG.cf]=clamp(DRAG.s+d,0,10);
-  syncCh();saveYou();render();return;}
+  /* A PULL CHANGES NOTHING, 1 January. It set the whole feeling's charge and
+     saved it on the person's record, with no way back since undo left. His
+     words: "grabbing it also kind of breaks the experience because now
+     there's no undo." A pull is not a press either, so it opens nothing. */
+  if(Math.abs(d)*22>3)DRAG.moved=true;
+  return;}
  /* A FINGER HAS NO HOVER. This readout is what a mouse sees resting over a
     mark, and a finger moving on the glass put it up over the middle of the
     picture: the overlay that "dominates" in GF, measured at 390 as a 158 by
@@ -190933,7 +190941,7 @@ cv.addEventListener('pointermove',function(e){
  if(!h){pr.classList.remove('on');cv.style.cursor='crosshair';return;}
  var t=describe(h,computeSeen());
  if(!t){pr.classList.remove('on');return;}
- cv.style.cursor=(h.k==='node')?'ns-resize':'pointer';
+ cv.style.cursor='pointer';
  pr.innerHTML=t;
  probeAt(pr,cv,x,y);});
 /* WHERE THE READOUT GOES, for a pointer at x and y inside el. Lifted out of
@@ -192601,5 +192609,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015868397"></div>
+<div id="eof" hidden data-len="015868887"></div>
 </body></html>
