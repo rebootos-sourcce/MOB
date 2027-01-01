@@ -231,7 +231,7 @@ function avmKey(e){
 var AV_TRY={};
 function avmTry(){
  var id=(CURP&&CURP.id)||'x';
- return AV_TRY[id]=AV_TRY[id]||{subs:{}, tags:JSON.parse(JSON.stringify((CURP&&CURP.avatar&&CURP.avatar.tags)||{})), pur:JSON.parse(JSON.stringify((CURP&&CURP.purpose)||purposeBlank()))};}
+ return AV_TRY[id]=AV_TRY[id]||{did:{}, subs:JSON.parse(JSON.stringify(AV_SAY_SUBS[PEOPLE[S.who]&&PEOPLE[S.who].nm]||{})), tags:JSON.parse(JSON.stringify((CURP&&CURP.avatar&&CURP.avatar.tags)||{})), pur:JSON.parse(JSON.stringify((CURP&&CURP.purpose)||purposeBlank()))};}
 function avmPur(){return avOwn()?(CURP.purpose||purposeBlank()):avmTry().pur;}
 /* one value or one term written, or taken off with ''. i is its place, -1 the first that is free */
 function avmPurPut(k,i,v){

@@ -13893,21 +13893,36 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!i
 }
 #avrail{display:flex;flex-direction:column}
 
-/* the Insight plate crossfades on a change of selection, and the centre panel fades in on a swap */
-html body.tab-intake #rpanel #insight:has(.avs-id){position:relative}
-#insight.avs-xf>.avs-xo{position:absolute;inset:0;display:flex;flex-direction:column;pointer-events:none;overflow:hidden;animation:avsOut var(--m-panel) var(--m-ease-close) both}
-#insight.avs-xf>:not(.avs-xo){animation:avsIn var(--m-panel) var(--m-ease-open) both}
-
-@keyframes avsIn{from{opacity:0}to{opacity:1}}
-@keyframes avsOut{from{opacity:1}to{opacity:0}}
-
-/* REDUCED MOTION, owner brief: opacity only. The sheet's standing rule further down (*{animation:none!important}) stills
-   everything, so the three fades the brief keeps are named here with !important to outweigh it; the height, the padding
-   and the chevron's turn stay stilled. */
-@media (prefers-reduced-motion:reduce){
- #insight.avs-xf>.avs-xo{animation:avsOut var(--m-panel) var(--m-ease-close) both!important}
- #insight.avs-xf>:not(.avs-xo){animation:avsIn var(--m-panel) var(--m-ease-open) both!important}
- }
+/* ============================================================
+   THE AVATAR'S INSIGHT, 1 January 2027 (ui/avinsight.js). The column wears the
+   menu's ground (--af and the rest, set on #rpanel by avsPanePaint), so the
+   two turn together: what is picked, one line, their own words, one press.
+   ============================================================ */
+html body.tab-intake #rpanel[data-avtone]{background:var(--af)!important;color:var(--at);border:0!important;border-radius:20px;box-shadow:none!important;transition:background-color 400ms ease-out}
+html body.tab-intake #rpanel[data-avtone] .lsec-hd{background:none!important;color:var(--at)!important}
+html body.tab-intake #rpanel[data-avtone] .lsec-hd span{color:var(--at)!important}
+html body.tab-intake #rpanel[data-avtone] #insharm{background:var(--ab)!important;color:var(--at)!important;border-radius:999px;width:60px!important;justify-content:center}
+html body.tab-intake #rpanel[data-avtone] :is(#insdisp,#insight){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--at)}
+html body.tab-intake #rpanel .avi{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;font:400 16px/22px var(--sans,inherit);color:var(--at)}
+.avi svg{display:block;flex:none}.avi .avr-ln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.avi-hero{flex:none;border-radius:14px;background:var(--ab);padding:16px;display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:16px;align-items:center}
+.avi-rd,.avi-sq{width:96px;height:96px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--af)}.avi-sq{border-radius:14px}
+.avi-nm{font-size:25px;line-height:30px;font-weight:600;letter-spacing:-.01em}
+.avi-ns{display:flex;gap:16px;margin-top:8px}.avi-ns b{display:block;height:32px;font-size:30px;line-height:32px;font-weight:600;letter-spacing:-.02em;color:var(--am)}.avi-ns .avi-f{display:flex;align-items:center}.avi-ns span{font-size:15px;line-height:20px;white-space:nowrap}
+html body.tab-intake #rpanel .avi h2{margin:32px 0 0;font:600 31px/41px var(--sans,inherit);letter-spacing:-.012em;color:inherit;text-wrap:pretty}
+.avi-q{margin:24px 0 16px;padding-left:16px;border-left:3px solid var(--am);font-size:19px;line-height:28px;overflow-wrap:anywhere}
+.avi-go{margin-top:24px;flex:none;border-radius:14px;background:var(--ab);padding:16px;font-size:18px;line-height:25px}.avi-go>span{display:block;margin-bottom:16px;overflow-wrap:anywhere}
+.avi-bt{box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:8px 16px;border:0;border-radius:999px;background:var(--am);color:var(--aon);display:flex;align-items:center;justify-content:center;gap:8px;font:600 16px/22px var(--sans,inherit);cursor:pointer}
+.avi-bt.avi-did{background:none;color:var(--am);box-shadow:inset 0 0 0 1px var(--am)}
+.avi-bt:focus-visible{outline:3px solid #2F8FB3;outline-offset:2px}
+.avi-in{animation:aviIn 400ms ease-out}@keyframes aviIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.avi-in{animation:aviIn 200ms ease-out!important}html body.tab-intake #rpanel[data-avtone]{transition:none}}
+@media (min-width:901px){
+html body.tab-intake #rpanel[data-avtone]{padding:0 16px 16px!important}
+html body.tab-intake #rpanel #insight:has(>.avi){height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 84px);flex:none;display:flex;flex-direction:column}
+#insight>.avi{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none}#insight>.avi::-webkit-scrollbar{display:none}
+.avi>.avi-go{margin-top:auto}
+}
 
 /* ============================================================
    THE RAIL'S COORDINATOR PASS, 20 December. Release and Become wear the tiles'
@@ -13924,7 +13939,6 @@ html body.tab-intake #lpanel::-webkit-scrollbar{display:none;width:0;height:0}
    The reading is one column at its own height and the page scrolls. */
 @media (max-width:900px){
 html body.tab-intake #rpanel :is(#insdisp,#insight){height:auto;max-height:none}
-html body.tab-intake #rpanel #insight .avs-rd{display:flex;flex-direction:column;gap:12px;flex:none;height:auto;max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none}
 }
 @media (min-width:901px){
 html body.tab-intake #lpanel{display:flex!important;flex-direction:column;padding:0!important}
@@ -13933,33 +13947,7 @@ html body.tab-intake #lpanel>.lsec.av-rail{flex:1 1 auto;min-height:0;display:fl
 html body.tab-intake #lpanel>.lsec.av-rail>.lsec-bd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0!important}
 html body.tab-intake #avrail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 
-/* the right rail: the Summary reading fills the plate under its header chip */
 html body.tab-intake #rpanel>.lsec.ins-chs{display:none!important}
-html body.tab-intake #rpanel #insight:has(.avs-id){height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 66px);flex:none;display:flex;flex-direction:column}
-html body.tab-intake #rpanel #insight .avs-rd{flex:1 1 0;min-height:0;margin-top:10px;padding:0!important;overflow-y:auto!important;scrollbar-width:none;display:flex;flex-direction:column;gap:11px}
-html body.tab-intake #rpanel #insight .avs-rd.avs-more{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
-html body.tab-intake #rpanel #insight .avs-kl{margin-top:8px}
-html body.tab-intake #rpanel #insight .avs-hz{position:absolute;top:8px;right:0;font-size:calc(13px*var(--tk,1));font-weight:600;color:var(--mut,#5b6573);font-variant-numeric:tabular-nums;letter-spacing:.02em}
-html body.tab-intake #rpanel #insight .avs-rd::-webkit-scrollbar{display:none;width:0;height:0}
-html body.tab-intake #rpanel .avs-p{margin:0!important;font-size:15px!important;line-height:21px!important;color:#1B1714!important;text-wrap:pretty}
-html body.tab-intake #rpanel .avs-p b{font-weight:600}
-html body.tab-intake #rpanel #insight .avs-rd:has(.avs-cards){gap:8px}
-html body.tab-intake #rpanel .avs-cards{display:flex;flex-direction:column;gap:4px;margin-top:2px;flex:none}
-html body.tab-intake #rpanel .avs-card{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box;width:100%;min-height:44px;height:44px;padding:0 14px;text-align:left;border:0;border-radius:14px;background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.12);color:#1B1714;font:inherit;cursor:pointer;min-width:0}
-html body.tab-intake #rpanel .avs-card:hover{background:#F4F7F9}
-html body.tab-intake #rpanel .avs-card:focus-visible{outline:2px solid #1B1714;outline-offset:2px}
-html body.tab-intake #rpanel .avs-cn,html body.tab-intake #rpanel .avs-cs{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:18px}
-html body.tab-intake #rpanel .avs-cn{font-size:15px;font-weight:600}
-html body.tab-intake #rpanel .avs-cs{font-size:14px;color:#5b6573}
-html body.tab-intake #rpanel .avs-od{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:baseline}
-#avcardpop .avs-cf{margin:0 0 18px;font:var(--w-text) 17px/24px var(--sans,inherit);color:#1B1714}
-#avcardpop,#avcardpop *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html body.tab-intake #rpanel .avs-p .s-w{color:var(--c)}
-html body.tab-intake #rpanel .avs-close{display:flex;gap:8px;align-items:flex-start;padding-top:9px;border-top:1px solid rgba(27,23,20,.10)}
-html body.tab-intake #rpanel .avs-close .src-mk,html body.tab-intake #rpanel .avs-close svg{flex:none;width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1));margin-top:2px}
-html body.tab-intake #rpanel #insight .avs-nm{font-size:calc(24px*var(--tk,1))!important;line-height:1.1;font-weight:500}
-html body.tab-intake #rpanel #insight .avs-pager{margin:calc(10px*var(--tk,1)) 0 0}
-html body.tab-intake #rpanel #insight .avs-kl svg{width:calc(16px*var(--tk,1));height:calc(16px*var(--tk,1));fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
 html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:50%;pointer-events:none;animation:avqpulse 2.4s var(--ease-breath) infinite}
 @keyframes avqpulse{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.35;transform:scale(1.14)}}

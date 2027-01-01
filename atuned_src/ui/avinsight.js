@@ -1,0 +1,110 @@
+/* ============================================================
+   THE AVATAR'S INSIGHT, 1 January 2027. His words on the six pages it replaces:
+   "the information on the right-hand panel still seems nonsensical" and "we
+   don't do third tier nonsensical text. Please get rid of it and clean it all
+   up." So it is four things: what is picked with its real number, one line, the
+   person's own words, and one thing to press. docs/avatar_2027/AVATAR.html.
+
+   WHOSE WORDS. The line is one somebody wrote for a worked example (AV_SAY,
+   engine/data/avsay.js) or the day's reading written from the person's own
+   record (mirrorDayLine, ui/mirrorday.js). Where there is neither, nothing takes
+   its place: the page shows the number, the last thing they wrote that sits at
+   that point, and the press that works. Nothing here is made up for anybody.
+
+   It wears the left menu's ground (AVM_TONE), so a turn from Becoming to
+   Releasing turns this column with the other two.
+   ============================================================ */
+var AVI={k:'', own:{}};
+/* what is picked: one of the three, a tile, a point, or the whole of them */
+function avInsKey(st){var m=avmMode(); return m!=='avatar'?m:AV.subav||(AV.whole||!st.seat?'whole':st.seat);}
+/* THE SLOT. One line for a point and a side, from whoever has written one: {h, q, d, a, go}. Null is the usual answer on a
+   real record. The daily reading fills it for Whole today, and can fill any point and side by answering here. */
+function avInsSay(st,key,up){
+ var z=up?'be':'rel';
+ if(avOwn())return typeof mirrorDayLine==='function'?mirrorDayLine(st.r,key,z):null;
+ var s=(AV_SAY[PEOPLE[S.who]&&PEOPLE[S.who].nm]||{})[key];
+ return s?(avmMode()==='avatar'?s[z]:s):null;}
+/* THE LAST THING THEY WROTE THAT SITS AT THIS POINT, in their own letters, or ''. Newest entry first. Words that were said
+   no to, about somebody else, or only guessed at are left out, and so is any entry the safety check holds (insOwnLine). */
+function avInsWords(b,up){
+ var P=CURP, L=(P&&P.story&&Array.isArray(P.story.entries))?P.story.entries:[], k=P.id+'|'+L.length+'|'+((L[L.length-1]||{}).t||'')+'|'+b+'|'+up;
+ if(AVI.own[k]!==undefined)return AVI.own[k];
+ var out='';
+ for(var i=L.length-1;i>=0&&!out;i--){
+  var e=L[i], t=e&&e.text; if(typeof t!=='string'||!t||srcSafe(t))continue;
+  try{marksOf(t,storyPlace(parseStory(t,e.verdicts),e.placed)).forEach(function(x){
+   if(!out&&x.bn===b&&!!x.coh===up&&!x.neg&&!x.other&&!x.question&&!x.guess)out=insOwnLine(t,x.s,x.e);});}catch(x){}}
+ AVI.own={}; AVI.own[k]=out; return out;}
+/* the line they wrote for this point on their avatar: who they become there, or what they let go of */
+function avInsPair(b,up){
+ var L=((CURP.avatar&&CURP.avatar.pairs)||[]).filter(function(p){return avatarValid(p)&&p.seat===b;}), p=L[L.length-1];
+ var t=p?String(up?p.be:p.notbe).trim():''; return t&&!srcSafe(t)?t:'';}
+/* done today, on the record (embodyDid, engine/ladder.js) */
+function avInsDid(b){
+ var a=embodyAddr(b), d=new Date().toDateString();
+ return ((CURP.practice&&CURP.practice.evidence)||[]).some(function(e){return e&&e.metric===EMB_METRIC&&e.pattern_id==='addr:'+a&&new Date(e.timestamp).toDateString()===d;});}
+/* the heaviest address at a point, or anywhere, holding the feeling named there */
+function avInsHeavy(b,f){
+ var top=null; W.forEach(function(n){if(n.cf&&n.sq>0&&(!b||n.b===b)&&(!f||n.cf===f)&&(!top||n.sq>top.sq))top=n;}); return top;}
+/* across all seven, the feeling that most points hold the most of */
+function avInsFeel(r){
+ var w={}, top=null; BANDS.forEach(function(b){var f=avmFeel(b,r); if(f)w[f]=(w[f]||0)+1;});
+ Object.keys(w).forEach(function(f){if(top===null||w[f]>w[top])top=f;}); return top;}
+function avInsSub(k){return AVM_SUBS.filter(function(s){return s.k===k;})[0]||null;}
+
+/* ---------------- what it says ---------------- */
+function avInsRead(st){
+ var r=st.r, key=avInsKey(st), up=avmUp(), av=avmMode()==='avatar', own=avOwn(), sub=av&&avInsSub(key), at=AV_OF[key]?key:sub?avArchByName(sub.a).b:null, rel=av&&!up;
+ var o={key:key, sub:sub, at:at, rel:rel, nm:sub?sub.k:at?AV_OF[at].nm:{whole:'Whole',purpose:'Boundary',quest:'Quest',refine:'Refine CQ'}[key], num:[], h:'', q:'', d:'', go:null};
+ if(r.unread){o.h='Not read yet.'; o.go={k:'cq',t:'Refine CQ'}; return o;}
+ var k=at&&!sub?BANDS.indexOf(at):-1, f=rel&&!sub?(at?avmFeel(at,r):avInsFeel(r)):null, pct=function(v){return String(Math.round((+v||0)*100+1e-9));};
+ if(!sub&&key!=='purpose'&&key!=='quest'){
+  o.num.push(k>=0&&rel?[pct(r.seats[k].weight),'Charge']:[k>=0?pct(r.seats[k].ig):String(Math.round(+r.CQ||0)),'Coherence']);
+  if(f)o.num.push([avmFeelIc(f,30,2),f]);
+  else if(key==='whole'&&up&&st.overall!==null)o.num.push([fmtPct('whole',st.overall*100),'Becoming']);}
+ var s=avInsSay(st,key,up)||{}; o.h=s.h||''; o.q=s.q||''; o.d=s.d||'';
+ var heavy=rel?avInsHeavy(at,sub?null:f):null;
+ if(rel)o.go=heavy?{k:'rel',n:heavy.i,t:s.a||(own&&heavy.cf&&!sub?'Release the '+insNoun(heavy.cf):'Start the release')}:null;
+ else if(!own)o.go=o.d?{k:'try',t:s.a||'Mark it done',did:!!avmTry().did[key]}:null;
+ else if(key==='refine')o.go=rqMode()?null:{k:'talk',t:'Start the questions'};
+ else if(s.go)o.go={k:'day',n:s.go,t:s.a};
+ else if(at){
+  if(sub)o.d=avmSubs(sub.k).goals[0]||''; else o.d=avInsPair(at,true);
+  if(o.d)o.go={k:'did',n:at,t:'Mark it done',did:avInsDid(at)};}
+ if(own&&!o.q&&at&&!sub){var w=avInsWords(at,up)||(rel?avInsPair(at,false):''); if(w)o.q='\u201c'+w+'\u201d';}
+ return o;}
+function avInsArt(o,st){
+ var n=avmTone()==='night', k=BANDS.indexOf(o.at);
+ if(o.sub)return '<span class="avi-sq" style="background:'+PAL_FIELD[o.at]+';--sc:'+PAL_FIELD[o.at]+'"><svg viewBox="0 0 24 24" width="60" height="60" aria-hidden="true">'+o.sub.ic+'</svg></span>';
+ if(k>=0){var s=st.r.unread?null:st.r.seats[k]; return avmDisc(k,s?(o.rel?s.weight:s.ig):0,96,n?'#2A2938':'#F4F6F8');}
+ return '<span class="avi-rd">'+avmSv({purpose:AVM_IC.purpose,quest:AVM_IC.quest,refine:AVM_IC.questions}[o.key]||AVM_IC.man,54,1.5)+'</span>';}
+function avInsHTML(st){
+ var o=avInsRead(st), g=o.go, big=function(x){return x[0].charAt(0)==='<'?'<b class="avi-f">'+x[0]+'</b>':'<b>'+esc(x[0])+'</b>';};
+ return '<div class="avi" id="insrd" data-avikey="'+esc(o.key)+'"><div class="avi-hero">'+avInsArt(o,st)+'<div><div class="avi-nm">'+esc(o.nm)+'</div>'
+  +(o.num.length?'<div class="avi-ns">'+o.num.map(function(x){return '<div>'+big(x)+'<span>'+esc(x[1])+'</span></div>';}).join('')+'</div>':'')+'</div></div>'
+  +(o.h?'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q">'+esc(o.q)+'</div>':'')
+  +(g?'<div class="avi-go'+(o.d?'':' avi-b')+'">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
+   +'<button type="button" class="avi-bt'+(g.did?' avi-did':'')+'" data-avi="'+g.k+'"'+(g.n!==undefined?' data-avin="'+esc(String(g.n))+'"':'')+(g.k==='did'||g.k==='try'?' aria-pressed="'+!!g.did+'"':'')+'>'+(g.did?avmSv(AVM_IC.tick,18,2.6)+'Done':esc(g.t))+'</button></div>':'')+'</div>';}
+
+/* ---------------- the press ---------------- */
+var AVI_DO={
+ rel:function(n){relOpen([+n]);},
+ cq:function(){cqTalkPress();},
+ talk:function(){AVM_DO.talk(); renderAvatar();},
+ day:function(n){mirrorDayGo(n);},
+ /* once a day is enough, and a day already marked is left as it is */
+ did:function(b){if(!avInsDid(b))avDid(b);},
+ try:function(){var T=avmTry(), k=avInsKey(avState()); T.did[k]=!T.did[k]; status('A worked example. Nothing here is saved.'); avsPanePaint();}};
+/* #insight is this page's while the Avatar is up (ui/insightui.js hands it over) */
+function avsPanePaint(){
+ if(typeof S==='undefined'||S.tab!==TAB.INTAKE)return false;
+ var host=document.getElementById('insight'), pan=document.getElementById('rpanel'); if(!host||!pan)return false;
+ var st=avState(), h=avInsHTML(st), k=avInsKey(st)+'|'+avmUp()+'|'+S.who, T=AVM_TONE[avmTone()], a=document.activeElement, in_=a&&host.contains(a)&&a.classList.contains('avi-bt');
+ Object.keys(T).forEach(function(n){pan.style.setProperty('--a'+n,T[n]);}); pan.setAttribute('data-avtone',avmTone());
+ if(!host.querySelector('.avi')||host._avi!==h){
+  host._avi=h; host.innerHTML=h;
+  if(AVI.k&&AVI.k!==k)host.firstChild.classList.add('avi-in');
+  var b=host.querySelector('.avi-bt');
+  if(b){b.onclick=function(){AVI_DO[b.dataset.avi](b.dataset.avin);}; if(in_)b.focus({preventScroll:true});}}
+ AVI.k=k; avqRing(st);
+ return true;}

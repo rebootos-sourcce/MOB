@@ -177,6 +177,7 @@ engine/catch.js
 engine/firsttests.js
 engine/data/funnelquiz.js
 engine/data/archsaid.js
+engine/data/avsay.js
 ui/meter.js
 ui/resizegate.js
 ui/component.js
@@ -222,6 +223,7 @@ ui/avdials.js
 ui/mirrorday.js
 ui/avatarui.js
 ui/avmenu.js
+ui/avinsight.js
 ui/avmask.js
 ui/avharm.js
 ui/intakeui.js
