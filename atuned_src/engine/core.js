@@ -548,14 +548,6 @@ const TABDEF=[
  /* Summary after the Avatar, the order his own correction gave it in Discover:
     "then my intake then my summary". */
  {k:TAB.SUMMARY, id:'sum',   nm:'Summary',   cls:'tab-summary', sec:'embody'},
- /* THE INTAKE PAGE IS BACK, round OG. His words: "we'll do the intake questions
-    at the very end for now, just restore the intake page." It is the
-    questions, on a page of their own, after Summary and before Analytics, the
-    place round OD named for it. The body map is Body, in Play: this is not
-    that surface and never was. Integer 13, appended, host #iqp, which
-    borrows #iqbody from intakeui.js the way the Avatar's menu does. What it
-    asks, and how, is the redesign he put last. */
- {k:TAB.QUESTIONS, id:'iqp',  nm:'Intake',    cls:'tab-questions', sec:'embody'},
  /* ANALYTICS, RIGHT AFTER SUMMARY, his own order at round LV: "so it'll go
     story, avatar, summary, analytics." Integer 4, unfolded: see the note
     above TABDEF. #ana is body.html's own sibling of #sum now, never nested
@@ -653,6 +645,12 @@ const TABOF=function(k){for(var i=0;i<TABDEF.length;i++)if(TABDEF[i].k===k)retur
    Summary. Games and Analytics were each folded this way before. */
 const TABFOLD={};
 TABFOLD[TAB.ACCOUNT]=TAB.RITUAL;
+/* THE INTAKE TAB IS GONE, 1 January, his words: "the intake page goes away. We
+   need its questions, obviously, to help a person shape their CQ." Integer 13
+   opens the Avatar with Refine CQ showing every question (setTab, ui/panels.js;
+   avQallSync, ui/avatarui.js). Kept and never renumbered: saved places and
+   links still carry it. */
+TABFOLD[TAB.QUESTIONS]=TAB.INTAKE;
 /* AND REFLECT, 4 December, the one fold that keeps its door: the door is
    the Full view of TAB.STORY's own page (the note at TAB.REFLECT). Folded so
    S.tab never holds 17 and every S.tab===TAB.STORY test in the product,

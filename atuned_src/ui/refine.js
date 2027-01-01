@@ -174,6 +174,7 @@ function rqBind(host){
  if(RQ.focus!=null){var n=h.querySelector('.rq-n[data-v="'+RQ.focus+'"]'); RQ.focus=null; if(n)n.focus({preventScroll:true});}}
 /* the person opened it: she may speak, and a phone is brought up to it */
 function rqArm(){
+ if(typeof AV!=='undefined'&&AV)AV.qall=false;
  RQ.set=null; RQ.rit=null; RQ.armed=true; RQ.off=false; RQ.pressed=false; RQ.more=false; RQ.said=null; RQ.skip={}; RQ.miss={}; RQ.note=''; RQ.at=null; RQ.revisit=false; RQ.heard=null;
  if(innerWidth<=900)requestAnimationFrame(function(){var h=document.getElementById('avcq'); if(h)h.scrollIntoView({block:'start'});});}
 function rqLeave(){
@@ -291,7 +292,7 @@ function rqTap(v){
 function rqPress(k){
  if(k==='done'){rqClose(); return;}
  if(k==='ritual'){rqPlan(); return;}
- if(k==='all'){rqLeave(); setTab(TAB.QUESTIONS); render(); return;}
+ if(k==='all'){rqLeave(); AV.qall=true; renderAvatar(); return;}
  RQ.armed=true;
  if(k==='more'){RQ.more=!RQ.more; rqPaint(); return;}
  if(k==='mic'){

@@ -270,6 +270,11 @@ function setTab(i){
     as it always has, and only the Story door's own press puts it back to
     the mini view (the bar's listener, below). */
  if((i===TAB.REFLECT||i===TAB.IMPRINTS)&&typeof STV!=='undefined')STV.dash=true;
+ /* THE OLD INTAKE INTEGER IS REFINE CQ WITH EVERY QUESTION (TABFOLD, core) */
+ if(typeof AV!=='undefined'&&AV){
+  if(i===TAB.QUESTIONS){AV.sub='becoming'; AV.face='iq'; AV.drill=null; AV.qall=true; AV.sig='';}
+  /* and any other way anywhere leaves them, with the Avatar itself behind */
+  else if(AV.qall){AV.qall=false; AV.face='story'; AV.sig='';}}
  i=TABREAL(i);
  /* the page Quick's Close goes back to (qpgClose, ui/quickrelease.js) */
  if(i===TAB.QUICK&&S.tab!==TAB.QUICK)QPG_FROM=S.tab;
@@ -521,14 +526,8 @@ function setTab(i){
  if(i===TAB.INTAKE)renderIntake();
  /* the talk's microphone and voice do not follow a person off the Avatar */
  else rqLeave();
- /* THE INTAKE PAGE BORROWS THE QUESTIONS' HOST, round OG. intakeui.js draws
-    into #iqbody by id and the Avatar's menu already lends that host out and
-    takes it back, so this does the same: the host goes into #iqp, shown, and
-    is drawn. avShowIntake puts it home again the next time the Avatar paints. */
- if(i===TAB.QUESTIONS){
-  var iqh=$('iqbody'), iqp=$('iqp');
-  if(iqh&&iqp){if(iqh.parentNode!==iqp)iqp.appendChild(iqh); iqh.hidden=false;}
-  if(typeof renderIntake==='function')renderIntake();}
+ /* Refine CQ's every question screen goes up or comes down with the tab */
+ if(typeof avQallSync==='function')avQallSync();
  /* GAMES IS ITS OWN TAB AGAIN AND THIS DISPATCH DID NOT KNOW.
 
     Knowledge used to carry Games as a folded surface, and this rendered both
@@ -657,7 +656,7 @@ function tabTop(i){
    if(k===TAB.STORY&&typeof STV!=='undefined'&&STV)STV.dash=false;
    /* and the Avatar door is the Avatar, 11 December, his words: "Avatar is
       automatic when you click the link" (avSubsPill, ui/avatarui.js) */
-   if(k===TAB.INTAKE&&typeof AV!=='undefined'&&AV&&AV.sub!=='becoming'){AV.sub='becoming'; AV.sig='';}
+   if(k===TAB.INTAKE&&typeof AV!=='undefined'&&AV&&(AV.sub!=='becoming'||AV.qall)){AV.sub='becoming'; AV.sig=''; if(AV.qall){AV.qall=false; AV.face='story';}}
    pageTo(k);});});
 }());
 /* WHICH DOOR READS AS PRESSED, 4 December. Story and Reflect are one page,
