@@ -99,9 +99,10 @@ const SETUP=`window.__relSetup=function(dose,n,ids){
   var lo=mine.filter(function(k){return /limit$/.test(k.split(':')[1]);}).length;
   var head=/limit$/.test(at.key.split(':')[1]);
   /* what a whole write of this address would do from here, then put back */
-  var c0=S.charge[n.cf]||0, r0=S.replace[n.cf]||0, w0=n.sq*10;
+  var c0=S.charge[n.cf]||0, r0=S.replace[n.cf]||0, a0=Object.assign({},S.addr), w0=n.sq*10;
   relWrite([n],n,w0); var c1=S.charge[n.cf], r1=S.replace[n.cf];
-  S.charge[n.cf]=c0; S.replace[n.cf]=r0;
+  /* a release lowers the place's own named weight too, so the put back holds all three */
+  S.charge[n.cf]=c0; S.replace[n.cf]=r0; S.addr=a0;
   /* End on the second line, before any of its passes: one key reached */
   RUN.idx=1; RUN.pass=0; RUN.halted=true; relCoolDown();
   var want=c0+(c1-c0)/lo;

@@ -458,6 +458,10 @@ function relWrite(q,n,w0){
  S.charge[n.cf]=clamp((S.charge[n.cf]||0)-share,0,10);
  /* release empties the address, replace fills it. the second half is not optional. */
  S.replace[n.cf]=clamp((S.replace[n.cf]||0)+share*0.62,0,10);
+ /* and the weight a story put on this one place, 1 January. Nothing took it
+    down, so a place a person named stayed held however often they released it.
+    It is the place's own, so it is not shared with the rest of the queue. */
+ if(S.addr[n.i]){var a=clamp(S.addr[n.i]+d/10,0,10); if(a)S.addr[n.i]=a; else delete S.addr[n.i];}
  return {d:d,w1:w1};}
 /* THE QUEUE THE RELEASE BUTTON TAKES, the heaviest addresses holding
    something: at or over the line at 4 first, and when nothing is that heavy,

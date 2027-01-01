@@ -55,8 +55,8 @@ function questPickCopy(p){
 /* RUN fn ON A COPY AND PUT THE READING BACK, after an error too. The record
    passed in is never written. */
 function questPickOn(p,fn){
- var c0=Object.assign({},S.charge), r0=Object.assign({},S.replace), rec=LAW_REC;
- var reset=function(){exdepthPut(S.charge,c0); exdepthPut(S.replace,r0);};
+ var c0=Object.assign({},S.charge), r0=Object.assign({},S.replace), a0=Object.assign({},S.addr), rec=LAW_REC;
+ var reset=function(){exdepthPut(S.charge,c0); exdepthPut(S.replace,r0); exdepthPut(S.addr,a0);};
  /* a worked example refuses every writer, and this is a rehearsal and not a
     release (engine/showonly.js) */
  SHOW_REPLAY++;

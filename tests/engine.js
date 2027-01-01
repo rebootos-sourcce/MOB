@@ -15895,5 +15895,19 @@ g('an overshoot on its own is a single reading, 1 January');
  ok(r.sabs.filter(s=>s.over).length===3,'and only the three strongest are read, got '+r.sabs.filter(s=>s.over).length);
 }
 
+g('a place a story named can be seen, and a release takes it down, 1 January');
+{
+ let seen=0,slow=0,most=0;const all=W.filter(n=>n.cf);
+ all.forEach(n=>{E.loadProfile(E.blankProfile('q'));S.addr[n.i]=10;compute();
+  if(E.BY[n.i].sq>=4)seen++;
+  let k=0;while(E.BY[n.i].sq>=4&&k<20){const x=E.BY[n.i];E.relWrite([x],x,x.sq*10);compute();k++;}
+  most=Math.max(most,k);if(k>3)slow++;});
+ ok(seen===all.length,'every place named at full weight reads over the line, '+seen+' of '+all.length);
+ ok(slow===0,'and three releases or fewer bring it under, the most was '+most);
+ E.loadProfile(E.blankProfile('q'));const n=all[0],o=all[1];S.addr[n.i]=6;S.addr[o.i]=6;compute();
+ E.relWrite([n],n,n.sq*10);
+ ok(S.addr[n.i]<6&&S.addr[o.i]===6,'only the place released loses its named weight');
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);
