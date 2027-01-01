@@ -115,7 +115,7 @@ function ritSuggest(st){
     practice, ritFor's lightest, so a blank person's one start is the first
     thing in the column. */
  if(c.called&&!actKey[c.called.k]&&!r.unread)
-  add(c.called.k,c.band,ritCap(ritThe(c.band))+' carries the most charge in your field.');
+  add(c.called.k,c.band,ritWhySay(c.why)||ritCap(ritThe(c.band))+' carries the most charge in your field.');
  /* the avatar */
  if(typeof avRituals==='function'&&typeof avRows==='function'&&typeof avSide==='function'){
   var rows=avRows();

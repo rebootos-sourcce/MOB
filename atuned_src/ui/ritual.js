@@ -1056,7 +1056,7 @@ function ritChainHtml(c,r,act){
      the action is for, which is the word he asked for in its place. */
   +'<span class="rv-lb">'+(r.unread?'Start here':'Goal')+'</span>'
   +'<span class="rv-nv"><svg viewBox="0 0 24 24" class="rv-nic" aria-hidden="true"><circle cx="12" cy="12" r="8" style="stroke:'+col+'"/></svg>'
-  +'<b class="rv-pn">'+esc(p?p.nm:'')+'</b></span>'
+  +'<b class="rv-pn"'+(ritWhySay(c.why)?rvTip(p.nm,ritWhySay(c.why)):'')+'>'+esc(p?p.nm:'')+'</b></span>'
   +'<span class="rv-ns">'+(p?p.min+' minutes':'')+'</span>'
   /* THE START LEFT THE CHAIN, round QN. The left column is where a ritual is
      started, and its Suggested list now carries this same practice first, with
