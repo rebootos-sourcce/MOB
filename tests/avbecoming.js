@@ -113,8 +113,8 @@ ok(M.t==='Done'&&M.same,'Mark it done on an example turns on the screen and writ
 
 console.log('=== a real record ===');
 await go(p,'You');
-const E=await p.evaluate(()=>{const t=xq('#insight').innerText;xhit('[data-avrow=Heart]');const u=xq('#insight').innerText;xhit('[data-avway=rel]');const v=xq('#insight').innerText;xhit('[data-avway=be]');return [t,u,v,document.querySelectorAll('.avr-bdg').length];});
-ok(E.slice(0,3).every(t=>/Not read yet\./.test(t)&&!/\d/.test(t)),'an empty record says it is not read yet, and shows no number, '+JSON.stringify(E));
+const E=await p.evaluate(()=>{const t=xq('#insight').innerText;xhit('[data-avrow=Heart]');const u=xq('#insight').innerText;xhit('[data-avway=rel]');const v=xq('#insight').innerText;xhit('[data-avway=be]');return [t,u,v,[...document.querySelectorAll('[data-avrow]')].map(x=>x.innerText).join(' ')];});
+ok(E.slice(0,3).every(t=>/Not read yet\./.test(t))&&E.every(t=>!/\d/.test(t)),'an empty record says it is not read yet, and shows no number, in Insight or on a row, '+JSON.stringify(E));
 const QA=await p.evaluate(()=>{xhit('[data-avtile=quest]');const a=!!xq('[data-qask=start]');xhit('[data-qask=start]');const z=/1 of 12/.test(xq('#qstrail').textContent);xhit('[data-qask=stop]');xhit('[data-avtile=avatar]');return [a,z];});
 ok(QA[0]&&QA[1],'Answer twelve questions is on the Quest tile of a record without them, and starts, '+JSON.stringify(QA));
 const made=await p.evaluate(()=>{const pr=blankProfile('Real person'),at=new Date(Date.now()-864e5).toISOString(),k={L:0,A:0,E:0};
@@ -208,9 +208,27 @@ console.log('=== one feeling a panel, seven rows, no stripes ===');
  /* while the color turns, two rows of the ground may not disagree: the biggest step between a row and the next, down its left edge */
  const step=await t.evaluate(async()=>{xhit('[data-avway=rel]');await new Promise(r=>setTimeout(r,2500));xhit('[data-avway=be]');let top=0;const cv=xq('#avsf'),g=cv.getContext('2d');for(let i=0;i<14;i++){await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const H=cv.height,d=g.getImageData(4,0,16,H).data,m=[];for(let y=0;y<H;y++){let s=0;for(let x=0;x<16;x++)s+=d[(y*16+x)*4+2];m.push(s/16);}for(let y=1;y<H;y++)top=Math.max(top,Math.abs(m[y]-m[y-1]));}return top;});
  ok(step<3,'no stripe crosses the center while the side turns, the biggest step between two rows is '+step.toFixed(2));await c.close();}
+console.log('=== a number on every row, and no card on its own ===');
+/* design's check 2. The owner, 31 December: "I see the cute little designs, but I don't know what my progress is or what these say" */
+{const c=await b.newContext({viewport:{width:1440,height:900}}),t=await open(1440,900,c);await go(t,'Ana');
+ const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,80)),o={rows:[],bare:[]},read=()=>({n:(xq('.avi-ns b')||{}).textContent,ab:(xq('.avi-ab')||{}).textContent||'',more:!!xq('#insrd>h2,#insrd>.avi-q,#insrd>.avi-low,#insrd>.avi-go')});
+  xhit('[data-avtile=avatar]');xhit('[data-ava=whole]');xhit('[data-avway=be]');await nap();o.art=document.querySelectorAll('#avrail .avr-seats canvas').length;
+  for(const k of BANDS){const w=(xq('[data-avrow="'+k+'"] .avr-e')||{}).textContent||'';xhit('[data-avrow="'+k+'"]');await nap();const q=read();o.rows.push([k,w,q.n,q.ab]);if(!q.more)o.bare.push(k);xhit('[data-avrow="'+k+'"]');}
+  for(const k of ['Warrior','Creator','Leader']){xhit('[data-avsubav='+k+']');await nap();if(!read().more)o.bare.push(k);xhit('[data-avsubav='+k+']');}
+  for(const k of ['purpose','quest','questions']){xhit('[data-avtile='+k+']');await nap();if(!read().more)o.bare.push(k);}
+  const low=xq('.avi-low');o.low=!!low&&low.getBoundingClientRect().height>=44;if(low){const nm=low.dataset.avlow;low.click();await nap();o.opened=AV.open.r===nm&&!!xq('#avrail .avr-open .avr-law');}
+  xhit('[data-avtile=avatar]');xhit('[data-avrow=Crown]');await nap();const bt=xq('.avi-bt');o.ask=bt&&bt.textContent;if(bt)bt.click();await nap();o.add=AV.add==='Crown'&&!!xq('#avrail .avr-open .avr-in');return o;});
+ ok(!r.art&&r.rows.every(x=>/^\d+$/.test(x[1])&&x[1]===x[2]&&x[3].length>8),'every Becoming row shows the number its press shows and no drawing, and the press says what the point is, '+JSON.stringify(r.rows));
+ ok(!r.bare.length,'no press in Becoming, Boundary, Quest or Refine CQ leaves a card on its own, '+r.bare.join(', '));
+ ok(r.low&&r.opened,'Refine CQ shows the point that stands lowest and a press opens it, '+JSON.stringify([r.low,r.opened]));
+ ok(r.ask==='Answer it'&&r.add,'Answer it opens Add on the point\u2019s row, '+JSON.stringify([r.ask,r.add]));
+ const w=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,80)),bad=[];for(const n of ['Marcus','Ana','Gordon','Tomas']){loadP(PEOPLE.findIndex(x=>x.nm===n));setTab(TAB.INTAKE);renderAvatar();AV_SAY[n]={};xhit('[data-avway=rel]');for(const k of BANDS){xhit('[data-avrow="'+k+'"]');await nap();const q=(xq('.avi-q')||{}).textContent||'',f=(xq('.avi-ns>div:nth-child(2) span')||{}).textContent||'';for(const c of CHILD){const s=insNoun(c.nm);if(s!==f.toLowerCase()&&new RegExp('\\b'+s+'\\b','i').test(q))bad.push([n,k,f,q]);}xhit('[data-avrow="'+k+'"]');}}return bad;});
+ ok(!w.length,'a person\u2019s own words over a release never name another feeling, '+JSON.stringify(w));await c.close();}
 console.log('=== Boundary and the phone header ===');
 {const c=await b.newContext({viewport:{width:390,height:844}}),t=await open(390,844,c);await go(t,'Ana');
  const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,150)),vis=q=>{const e=xq(q);return !!e&&getComputedStyle(e).display!=='none';},o={};o.head=vis('#insharm>.ihz-g')&&vis('#sumhello>.cqi')&&!vis('#insharm>svg:not(.ihz-g)')&&!vis('#sumhello>svg:not(.cqi)');xhit('[data-avtile=purpose]');await nap();o.term=(xq('.avi-q')||{}).textContent||'';o.bt=(xq('.avi-bt')||{}).textContent||'';return o;});
+ const g=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,200)),o=[];xhit('[data-avtile=avatar]');for(const s of ['be','rel']){xhit('[data-avway='+s+']');for(const k of BANDS){if(xq('[data-avrow="'+k+'"]').getAttribute('aria-expanded')!=='true')xhit('#avfig [data-avseat="'+k+'"]');await nap();const e=xq('.avf-nm'),R=xq('#avfig').getBoundingClientRect(),q=e&&e.getBoundingClientRect(),n=xq('.avi-ns b'),z=xq('.avf-lnk span:not(.avf-nm)'),y=z&&z.getBoundingClientRect();o.push([s,k,!!q&&q.left>=R.left&&q.right<R.left+R.width/2&&(!y||q.right<y.left),e&&e.textContent,AV_OF[k].nm+(n&&n.textContent)]);}}return o;});
+ ok(g.every(x=>x[2]&&x[3]===x[4]),'a point pressed on the phone says its name and its number beside it, '+JSON.stringify(g.filter(x=>!x[2]||x[3]!==x[4])));
  ok(r.head,'the phone Insight wears the desktop drawings');ok(r.term.length>6&&r.bt==='I kept it','Boundary shows their own term and one press, '+JSON.stringify(r));
  await go(t,'You');const z=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,150));xhit('[data-avtile=purpose]');await nap();const u=(xq('.avi-bt')||{}).textContent;return u;});ok(!!z,'an empty record has one press on Boundary, '+z);await c.close();}
 console.log('=== every question, under Refine CQ ===');

@@ -65,6 +65,7 @@ function avmDisc(k,lv,w,ground){
   +'<circle cx="18" cy="18" r="16" fill="'+ground+'"/><circle cx="18" cy="18" r="16" fill="'+c+'" clip-path="url(#'+id+')"/>'
   +'<circle cx="18" cy="18" r="16" fill="none" stroke="'+(n?c:AVM_DK[k])+'" stroke-width="1.5"/>'+(n?gl('#1B1A26',5.4)+gl('#FFFFFF',2.3):gl('#15110F',2.3))+'</svg>';}
 /* the feeling holding the most charge at a point, or nothing when nothing is held there */
+function avmPct(v){return String(Math.round((+v||0)*100+1e-9));}
 function avmFeel(b,r){
  if(r.unread)return null;
  var w={}, top=null;
@@ -85,7 +86,7 @@ function avmAvatar(st){
    return avmBtn('avr-sub'+(pick===s.k?' avr-on':''),'sub|'+s.k,'<svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">'+s.ic+'</svg><span>'+s.k+'</span>',
     'data-avsubav="'+s.k+'" aria-pressed="'+(pick===s.k)+'" style="background:'+c+';--sc:'+c+'"');}).join('')+'</div>';
  if(pick)return h+avmSheet(st,pick)+end;
- var add=BANDS.indexOf(AV.add)>=0?AV.add:null, rows=u&&typeof achRows==='function'?achRows():[];
+ var add=BANDS.indexOf(AV.add)>=0?AV.add:null;
  h+='<div class="avr-rows avr-seats">';
  if(!add){
   var on=!!AV.whole, all=on?AV_AREAS.map(function(A){return avmTags(st,A.b).map(function(t){return avmChip(A.b,t);}).join('');}).join(''):'';
@@ -94,7 +95,8 @@ function avmAvatar(st){
  AV_AREAS.slice().sort(function(a,b){return BANDS.indexOf(b.b)-BANDS.indexOf(a.b);}).forEach(function(A){
   if(add&&add!==A.b)return;
   var k=BANDS.indexOf(A.b), o=!AV.whole&&st.seat===A.b, s=r.unread?null:r.seats[k], lv=s?(u?s.ig:s.weight):0, f=u?null:avmFeel(A.b,r), tail='';
-  if(!o&&u){var t=avBadgePick(rows,A.b); if(t)tail='<canvas class="avr-bdg" data-ach="'+esc(t.id)+'" data-key="av" data-lv="'+(t.level||5)+'" data-d="38"'+avmTip(BADGEART.name(t.id),'Earned.')+'></canvas>';}
+  /* what a press shows, already on the row: this point's own number. No reading, no number */
+  if(u){if(s)tail='<b class="avr-no">'+avmPct(s.ig)+'</b>';}
   else if(!o&&f)tail=esc(f)+avmFeelIc(f,22,2.1,'style="color:'+PAL_FIELD[A.b]+'"');
   h+='<div class="avr-g'+(o?' avr-open':'')+'">'+avmBtn('avr-r','pt|'+A.k,avmDisc(k,lv,34,u?'#FFFFFF':'#1B1A26')+'<span class="avr-n">'+esc(A.nm)+'</span><span class="avr-e">'+tail+'</span>',
     'data-avrow="'+esc(A.b)+'" aria-expanded="'+o+'"'+(o?' aria-current="true"':'')+avmTip(A.nm,unpackOf('avatar point '+A.nm.toLowerCase())))+(o?'<div class="avr-bd">'+avmTagBody(st,A.b)+'</div>':'')+'</div>';});
@@ -184,7 +186,6 @@ function avmPaint(st){
  if(!el._w){el._w=1; el.addEventListener('click',avmClick); el.addEventListener('input',avmInput); el.addEventListener('keydown',avmKey); questBind(el);}
  AV_LAYERS.forEach(function(L){var b=el.querySelector('[data-avlay="'+L.k+'"]'); if(b)lockApply(b,L.k,{corner:true});});
  if(m==='quest')questRail();
- el.querySelectorAll('.avr-bdg').forEach(function(c){BADGEART.tile(c,c.getAttribute('data-ach'),+c.getAttribute('data-lv'),'lit',null);});
  sc=el.querySelector('.avr-rows,.avr-sheet'); if(sc&&same)sc.scrollTop=y;
  var f=el.querySelector('.avr-in'), b=at&&Array.prototype.filter.call(el.querySelectorAll('[data-ava]'),function(n){return n.dataset.ava===at;})[0];
  if(f&&(AV.addNew||was)){f.focus({preventScroll:!AV.addNew}); if(was&&!AV.addNew){f.value=was.v; f.setSelectionRange(was.s,was.e);}}
@@ -300,6 +301,8 @@ function avmInput(e){
 function avmSubs(k){
  var s=(avOwn()?(CURP.avatar&&CURP.avatar.subs)||{}:avmTry().subs)[k];
  return Object.assign({off:[],be:[],rel:[],goals:[],sets:[]},s||{});}
+/* their first goal, and until they have one the suggested one that stands on the left */
+function avmGoal(k){var s=AVM_SUBS.filter(function(x){return x.k===k;})[0], K=archKit(s.a); return avmSubs(k).goals[0]||(K&&K[s.g])||'';}
 function avmSheet(st,k){
  var s=AVM_SUBS.filter(function(x){return x.k===k;})[0], K=archKit(s.a), S0=avmSubs(k), u=avmUp(), z=u?'be':'rel', g=u?'goals':'sets';
  var it=function(t,act){return '<div class="avr-it"><span>'+esc(t)+'</span>'+avmX(act,t)+'</div>';};

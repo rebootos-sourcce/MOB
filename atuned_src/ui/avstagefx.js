@@ -47,7 +47,13 @@ var AVSF=(function(){
     p+='<path d="M'+(C+34)+' '+a+'C'+(bx+34)+' '+a+' '+(bx+34)+' '+b+' '+(C+34)+' '+b+'"/><circle cx="'+(C+34)+'" cy="'+a+'" r="3.5" fill="#CFC8F2" stroke="none"/>';
     if(d===far&&!pill)pill='<span style="left:'+(ox+(C+30+.75*(bx-C))*cz+38).toFixed(1)+'px;top:'+(oy+(a+b)/2*cz).toFixed(1)+'px">'+avmFeelIc(f,20,2.2)+esc(o.w)+'</span>';});
    if(p)h='<svg style="left:'+ox.toFixed(1)+'px;top:'+oy.toFixed(1)+'px" width="'+(1100*cz).toFixed(1)+'" height="'+(944*cz).toFixed(1)+'" viewBox="0 0 1100 944" fill="none" stroke="#CFC8F2" stroke-width="'+Math.max(2.2,1.4/cz).toFixed(2)+'">'+p+'</svg>'+pill;}
-  if(box._h!==h){box._h=h; box.innerHTML=h;}}
+  /* on a phone Insight is two screens down, so a pressed point says its name and its number where it was pressed: on the
+     left of him, where no arc goes */
+  var nm=innerWidth<=900&&k>=0&&avmMode()==='avatar'&&!AV.subav;
+  if(nm){var w=AVC.where(k), s=r.unread?null:r.seats[k], x=Math.max(w.x-64,0);
+   h+='<svg style="left:0;top:0" width="100%" height="100%" stroke="rgba(255,255,255,.55)" stroke-width="1"><path d="M'+x.toFixed(1)+' '+w.y.toFixed(1)+'H'+(w.x-18*w.cz-6).toFixed(1)+'"/></svg><span class="avf-nm" style="right:calc(100% - '+x.toFixed(1)+'px);top:'+w.y.toFixed(1)+'px">'+esc(AV_OF[BANDS[k]].nm)+(s?'<b>'+avmPct(avmUp()?s.ig:s.weight)+'</b>':'')+'</span>';}
+  if(box._h!==h){box._h=h; box.innerHTML=h;
+   var tg=box.querySelector('.avf-nm'); if(tg&&tg.offsetLeft<6)tg.style.right=(parseFloat(getComputedStyle(tg).right)-(6-tg.offsetLeft))+'px';}}
  function paint(r){
   var st=stage(); r=r||computeSeen();
   if(!st||!on()){off();AVX.note(r);return;}

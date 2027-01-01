@@ -772,14 +772,6 @@ function avPickSeat(k){
  var A=AV_AREAS.filter(function(x){return x.k===k;})[0]; if(!A)return;
  AV.seat=A.b; AV.whole=false; AV.sub='becoming'; AV.subav=null; AV.add=null; AV.addQ=''; AV.edit=null; AV.face='story'; AV.tag=null; AV.tagOpen=false; AV.tagQ=''; AV.graphOpen=false;
  renderAvatar();}
-/* THE BADGE A POINT WEARS IN ITS ROW: the highest the person has earned there, a seal over a teacher over a feeling over
-   a mark, from the Achievements page's own rows (achRows). None earned, none drawn. */
-var AVBG_RANK={seal:3, station:2, fetter:1, mark:0};
-function avBadgePick(rows,b){
- var at=function(t){return t.kind==='station'?POLE_UNLOCK[t.id.slice(6)]:rows.indexOf(t);};
- return rows.filter(function(t){return t.id!=='seal:all'&&t.state==='earned'&&BADGEART.has(t.id)&&achBandOf(t)===b;})
-  .sort(function(x,y){return AVBG_RANK[x.kind]-AVBG_RANK[y.kind]||at(x)-at(y);}).pop()||null;}
-
 /* ---------------- what the sniffer found, as chips ---------------- */
 function avTags(h){
  if(!h.seat)return '';
@@ -1492,6 +1484,7 @@ var AV_CSS=[
  '.avf-lnk{position:absolute;inset:0;pointer-events:none}.avf-lnk>svg{position:absolute;overflow:visible}',
  '.avf-lnk span{position:absolute;transform:translate(-50%,-50%);height:36px;padding:0 14px 0 10px;border-radius:999px;background:#2A2938;box-shadow:inset 0 0 0 1px #CFC8F2;color:#F3F1FA;font-size:15px;display:flex;align-items:center;gap:8px;white-space:nowrap}',
  '.avf-lnk span svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}',
+ '.avf-lnk span.avf-nm{transform:translateY(-50%);height:32px;padding:0 12px;gap:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);white-space:nowrap}.avf-nm b{font-weight:600}',
  '.avf-pt:focus-visible{outline:3px solid #fff;outline-offset:-3px}',
  '#avbody .avs-hd1{display:flex;justify-content:center}',
  '.avsm-save{display:flex;justify-content:center;padding-top:12px}',
