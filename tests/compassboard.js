@@ -59,6 +59,21 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(d.ns===21&&d.order&&d.names===d.want,'B2: 21 stations along the road in opening order, '+d.names);
   ok(d.hits==='9,21','B2: a button over each of the nine and the 21, '+d.hits);});
 
+ /* THE PLACE IS READ OFF COHERENCE, 1 January. It was read off expression, so
+    Ana at 37 stood in place 3 and not place 1. */
+ await section('B13',async()=>{
+  const all=await p.evaluate(()=>PEOPLE.map(x=>x.nm));
+  const got=[];
+  for(const nm of all){await person(p,nm); got.push(await p.evaluate(()=>{const r=computeSeen(), c=r.unread?null:circleAt(r.CQ);
+    return {nm:PEOPLE[S.who].nm,cq:r.unread?null:r.CQ,board:CBOARD.state().depth,want:c?c.c:null};}));}
+  const wrong=got.filter(x=>x.board!==x.want);
+  ok(got.length===all.length&&!wrong.length,'B13: for every example the board\'s place is circleAt of coherence, '+JSON.stringify(wrong));
+  const read=got.filter(x=>x.cq!==null), deeper=[];
+  read.forEach(a=>read.forEach(b=>{if(a.cq>b.cq&&(a.board||0)>(b.board||0))deeper.push(a.nm+' over '+b.nm);}));
+  ok(!deeper.length,'B13: nobody with a higher coherence stands deeper, '+deeper.slice(0,4));
+  const ana=got.find(x=>x.nm==='Ana');
+  ok(ana&&ana.board===1,'B13: Ana stands in place 1, not 3, '+JSON.stringify(ana));});
+
  await section('B3',async()=>{
   const read=async nm=>{await person(p,nm); return p.evaluate(()=>{const s=CBOARD.state();return {dq:s.dq,bend:s.bend,frame:CBOARD.layer('frame'),road:CBOARD.layer('road')};});};
   const rosa=await read('Rosa'), bent=await read('Derek');

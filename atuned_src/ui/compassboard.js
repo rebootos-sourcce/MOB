@@ -9,7 +9,7 @@
      the face is Source's own (SrcFace, ui/srcface.js), the app's one canvas,
        mounted here and handed back on leaving;
      a station is open as csStations says it is;
-     a circle is behind, current or ahead by circleAt on expression, the
+     a circle is behind, current or ahead by circleAt on coherence, the
        reading the descent's own list uses;
      a circle is held (red) only through computeSeen().inferno, which is the
        plan's own gate on that reading (sightR, ui/lock.js);
@@ -147,11 +147,14 @@ var CBOARD=(function(){
  function band(c){return [41-c*41/9,41-(c-1)*41/9];}
  /* what ties a station to a circle: its red tag is a circle's governor word, or a descent row of that name carrying a layer */
  function person(){
-  var r=computeSeen(),unread=!!r.unread,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100),ex=unread?100:r.EX;
-  var here=unread?null:circleAt(ex),depth=here?here.c:null;
-  /* the best expression this record has shown, now or in a history row: an
+  var r=computeSeen(),unread=!!r.unread,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100);
+  /* THE PLACE IS READ OFF COHERENCE, 1 January. It was read off expression,
+     which is coherence with the shadow's pull taken off, so a person at 37
+     stood deeper than one at 20 */
+  var here=unread?null:circleAt(cq),depth=here?here.c:null;
+  /* the best coherence this record has shown, now or in a history row: an
      adventure found stays found when the reading drops */
-  var best=unread?NaN:((CURP&&CURP.history)||[]).reduce(function(m,h){return typeof h.ex==='number'&&h.ex>m?h.ex:m;},ex);
+  var best=unread?NaN:((CURP&&CURP.history)||[]).reduce(function(m,h){return typeof h.cq==='number'&&h.cq>m?h.cq:m;},cq);
   var held=csHeld(r);
   var walk=T0.slice().sort(function(a,b){return a.at-b.at||a.i-b.i;});
   var R=buildRoad();R.T=track(R.raw,R.raw.map(function(p){return [p[0],p[1]];}));var T=R.T,L0=R.loops[0],n0=(L0.s1-L0.s0)/9;
@@ -174,7 +177,7 @@ var CBOARD=(function(){
   var next=sts.filter(function(s){return !s.open;})[0]||null,nextC=null,you;
   if(depth!==null){
    /* inside the nine: how far through this circle's own band */
-   var cc=circles[9-depth],bd=band(depth),f=cl((ex-bd[0])/(bd[1]-bd[0]),0,1);
+   var cc=circles[9-depth],bd=band(depth),f=cl((cq-bd[0])/(bd[1]-bd[0]),0,1);
    you=f<.5?cc.s0+20+(f/.5)*(cc.m-52-cc.s0-20):cc.m+52+((f-.5)/.5)*(cc.s1-18-cc.m-52);
    nextC=depth>1?depth-1:0; /* 0 is the way out */
   }else if(unread)you=2;
@@ -185,7 +188,7 @@ var CBOARD=(function(){
    else{var aL=Math.max.apply(null,open.map(function(s){return s.at;})),sL=Math.max.apply(null,open.map(function(s){return s.s;}));
     var fr=cl((cq-aL)/(next.at-aL),0,1),a2=sL+46,b2=nS-24;if(b2<a2)a2=b2=(sL+nS)/2;you=a2+(b2-a2)*fr;}}
   var su=cqSuff(r);
-  return {key:S.who+'|'+clId(),cq:cq,ex:ex,unread:unread,depth:depth,dq:unread?0:r.DQ,rad:r.radiance,hue:auraHue(r),dark:r.darkB,benign:r.benign,r:r,R:R,sts:sts,gates:gates,courts:courts,circles:circles,next:next,you:you,
+  return {key:S.who+'|'+clId(),cq:cq,unread:unread,depth:depth,dq:unread?0:r.DQ,rad:r.radiance,hue:auraHue(r),dark:r.darkB,benign:r.benign,r:r,R:R,sts:sts,gates:gates,courts:courts,circles:circles,next:next,you:you,
     /* the figure as the page says it everywhere: the dash while nothing is read, the word while laws are open, else the percent */
     cqt:unread?'\u2013':(su.show?fmtPct('cq',r.CQ):su.word),
     courtAt:function(s){if(s<R.loops[0].s1+1){var i=cl(Math.floor((s-L0.s0)/n0),0,8);return {k:-1,col:circles[i].col,mid:circles[i].col};}
