@@ -75,7 +75,7 @@ const ok = (c, m) => { n++; console.log((c ? '  ok    ' : '  FAIL  ') + m); if (
       ok(s.pg === pg && /birth date, time and place put this page in/.test(s.text) && s.go === 1 && !/\b0\b/.test(s.text), 'page ' + pg + ' with no birth says what puts it in, one button: ' + s.go);
     }
     await p.click('#sumbody [data-sumgo]'); await p.waitForTimeout(500);
-    ok(await p.evaluate(() => S.tab === TAB.QUESTIONS && !!document.getElementById('wdate') && document.getElementById('wdate').getBoundingClientRect().height > 0), 'the button goes to the birth details form');
+    ok(await p.evaluate(() => S.tab === TAB.INTAKE && !!document.getElementById('wdate') && document.getElementById('wdate').getBoundingClientRect().height > 0), 'the button goes to the birth details form');
 
     /* their own record: the name, then the birth, each repaints at once */
     await p.evaluate(() => { CURP.who.first = 'Derek'; pSave(); setTab(TAB.SUMMARY); render(); }); await p.waitForTimeout(300); await press('Name'); s = await see();
