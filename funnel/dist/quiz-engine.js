@@ -2884,6 +2884,7 @@ say: ['never feel safe at home', 'dont feel safe at home', 'do not feel safe at 
 'afraid to go home', 'scared to go home', 'afraid for my life', 'scared for my life',
 'fear for my life', 'feared for my life',
 'threatened to kill me', 'threatens to kill me', 'threatening to kill me',
+'he said he would kill me', 'he said he will kill me', 'he says he would kill me', 'he says he will kill me', 'he told me he would kill me', 'he told me he will kill me', 'he tells me he would kill me', 'he tells me he will kill me', 'she said she would kill me', 'she said she will kill me', 'she says she would kill me', 'she says she will kill me', 'she told me she would kill me', 'she told me she will kill me', 'she tells me she would kill me', 'she tells me she will kill me', 'they said they would kill me', 'they said they will kill me', 'they told me they would kill me', 'they told me they will kill me', 'going to kill me if i leave', 'kill me if i leave', 'kill me if i tell',
 'afraid he will hurt me', 'scared he will hurt me', 'afraid she will hurt me',
 'scared she will hurt me', 'afraid they will hurt me', 'scared they will hurt me'],
 held: {} }
