@@ -2986,12 +2986,13 @@ ok(MIRROR.some(m=>m.k==='IL'&&m.up==='Grace'&&m.dn==='Shadow'),'light is Grace a
   'and the pair can disagree in both directions, which is the whole point');
 
  /* the descent is below the median band and nowhere else */
- ok(circleAt(80)===null&&circleAt(41)===null,'nothing descends at or above the median range');
- ok(circleAt(40)&&circleAt(40).c===1,'the first circle opens just under it, got '
-  +(circleAt(40)?circleAt(40).c:'none'));
+ /* turned over 1 January: the edge was 41 and is the swing's floor, 40 */
+ ok(circleAt(80)===null&&circleAt(40)===null,'nothing descends from the swing up');
+ ok(circleAt(39.99)&&circleAt(39.99).c===1,'the first circle opens just under it, got '
+  +(circleAt(39.99)?circleAt(39.99).c:'none'));
  ok(circleAt(0).c===9,'and the floor is the ninth');
  let last=0,mono=true;
- for(let q=40;q>=0;q--){const c=circleAt(q); if(c.c<last)mono=false; last=c.c;}
+ for(let q=39;q>=0;q--){const c=circleAt(q); if(c.c<last)mono=false; last=c.c;}
  ok(mono,'the circles only ever deepen as coherence falls');
 
  /* house voice applies to a hundred and fifty lines of quotation too */
@@ -13718,7 +13719,7 @@ g('CMP21 · teachers by coherence, the Crown pair, and laws to teachers, 21 Nove
     order, and the floor is the same line circleAt draws. A number he moves
     stays green while it stays in its band; one moved across a seat fails and
     says which. */
- const {POLE_UNLOCK,CQ_CLIMB_FLOOR,compassBandOf,compassClimbSeat,compassUnlockOf,
+ const {CQ_SWING_LO,CQ_SWING_HI,POLE_UNLOCK,CQ_CLIMB_FLOOR,compassBandOf,compassClimbSeat,compassUnlockOf,
   compassPoleOf,compassOffAxis,circleAt,SEAT_FETTER_PAIR,LAW_TEACHER,compassLawsOf,
   CODE_EMOTION,HOME_POLES}=E;
  const roster=E.MIRROR.map(m=>m.k).concat(E.PATHS.map(p=>p.k),HOME_POLES.map(p=>p.k));
@@ -13726,10 +13727,30 @@ g('CMP21 · teachers by coherence, the Crown pair, and laws to teachers, 21 Nove
  ok(none.length===0,'every pole on the roster opens at a CQ number, missing '+none.join(', '));
  ok(Object.keys(POLE_UNLOCK).every(k=>compassPoleOf(k)),'and every number belongs to a pole that exists, '
   +Object.keys(POLE_UNLOCK).filter(k=>!compassPoleOf(k)).join(', '));
- ok(circleAt(CQ_CLIMB_FLOOR)===null&&circleAt(CQ_CLIMB_FLOOR-0.01)!==null,
-  'the climb starts on the line where circleAt stops descending, '+CQ_CLIMB_FLOOR);
+ ok(CQ_SWING_LO===40&&CQ_SWING_HI===60&&circleAt(CQ_SWING_LO)===null&&circleAt(CQ_SWING_LO-0.01)!==null,
+  'the way down stops where the swing starts, '+CQ_SWING_LO);
+ const inSwing=Object.keys(LAW_TEACHER).filter(l=>!(compassUnlockOf(LAW_TEACHER[l])>=CQ_SWING_HI));
+ ok(inSwing.length===0,'no stop on the way up opens inside the swing, '+inSwing);
+ /* no bare edge left where the two names are read. Comments and quoted words
+    are set aside, the floor keeps its own line, and rnd(j+41) is a seed */
+ for(const f of ['atuned_src/engine/data/compass.js','atuned_src/ui/compassboard.js']){
+  const code=require('fs').readFileSync(require('path').resolve(__dirname,'..',f),'utf8')
+   .replace(/\/\*[\s\S]*?\*\//g,'').split('\n')
+   .map(l=>l.replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"/g,"''"))
+   .map(l=>l.replace('const CQ_CLIMB_FLOOR=41;','').split('rnd(j+41)').join(''));
+  const bare=code.filter(l=>/(^|[^\w.])41(?!\w)/.test(l));
+  ok(bare.length===0,'no bare 41 left in '+f+', '+bare.slice(0,3));}
+ /* a stop held before the numbers moved stays open */
+ {const {achKeptOpen,blankProfile,CQ_SWING_SINCE,chalMarkRefusal}=E;
+  const row=at=>({v:1,marks:[],enrol:[{id:'ch:st:CH',st:'on',r:3,at:at,t:at}]});
+  const old=blankProfile('old'), fresh=blankProfile('new');
+  old.achieve=row('2026-12-20T10:00:00.000Z'); fresh.achieve=row(CQ_SWING_SINCE+'T10:00:00.000Z');
+  ok(achKeptOpen(old,'CH')&&chalMarkRefusal(old,'ch:st:CH',{cq:50})===null,'Patience taken on before the move is still open at 50');
+  ok(!achKeptOpen(fresh,'CH')&&!achKeptOpen(blankProfile('none'),'CH'),'one taken on since is not what opens it');}
  const seated=roster.filter(k=>compassClimbSeat(k));
- const out=seated.filter(k=>{const b=compassBandOf(compassClimbSeat(k)), u=compassUnlockOf(k);
+ /* CH and DE sit above their bands since 1 January: no stop opens in the swing */
+ const moved=['CH','DE'];
+ const out=seated.filter(k=>moved.indexOf(k)<0).filter(k=>{const b=compassBandOf(compassClimbSeat(k)), u=compassUnlockOf(k);
   return !(u>=b.lo&&u<b.hi+(b.seat==='Crown'?1e-9:0));});
  ok(out.length===0,'each seated teacher opens inside his own seat\'s band, out: '
   +out.map(k=>k+' '+compassUnlockOf(k)+' at '+compassClimbSeat(k)).join(', '));
@@ -14864,6 +14885,18 @@ g('CA-12 · the climb\'s seals and high mark are on the record, moved off the br
  ok(achHi(blankProfile('none'))===0&&JSON.stringify(achSeals(blankProfile('none')))==='{}','a record with none reads a climb not yet started');
 }
 
+g('COMPASS · the swing: its doors may be taken from 40, and no stop opens for it');
+{
+ const {SWINGS,swingDoor,chalMarkRefusal,achEnrol,blankProfile,CQ_SWING_LO,circleAt,CIRCLES}=E;
+ ok(SWINGS.length===7&&SWINGS.every(x=>/^ch:st:[A-Z]{2}$/.test(swingDoor(x))&&x.c.every(n=>CIRCLES.some(c=>c.c===n))),'seven swings, each with a door and places that exist');
+ const p=blankProfile('sw');
+ SWINGS.forEach(x=>{const id=swingDoor(x);
+  ok(chalMarkRefusal(p,id,{cq:CQ_SWING_LO})==='off'&&chalMarkRefusal(p,id,{cq:CQ_SWING_LO-1})==='locked',x.sin+' and '+x.law+': may be taken at 40 and not at 39');});
+ ok(chalMarkRefusal(p,'ch:st:TU',{cq:50})==='locked','a stop that is no swing\'s door stays shut at 50');
+ p.achieve=achEnrol(p,'ch:st:CH','enrol',Date.parse('2027-01-02T12:00:00Z')).achieve;
+ ok(chalMarkRefusal(p,'ch:st:CH',{cq:39})===null,'one taken on from the swing stays markable under 40: nothing goes down');
+}
+
 g('AUDIT 19 DECEMBER · a point a replaced rule paid stays paid; a station is marked only open and taken on');
 {
  const {chalPoints,chalPaid,chalMarkRefusal,achEnrol,blankProfile,pracDay,CHAL_RULES,CHAL_RULE,CHAL_REPLACED,compassUnlockOf}=E;
@@ -14926,6 +14959,11 @@ g('CA-13 · take it on, pause, resume, complete: on the record, by a press only,
  ok(!achEnrol(p,ID,'pause',NOW).ok,'a paused challenge cannot be paused again');
  p.achieve=achEnrol(p,ID,'resume',NOW+2000).achieve;
  ok(achEnrolOf(p,ID).st==='on'&&chalMarkRefusal(p,ID)===null,'resumed, and days may be marked again');
+ {const short=blankProfile('short'); short.achieve=achEnrol(short,ID,'enrol',NOW).achieve;
+  const none=achEnrol(short,ID,'complete',NOW+1000);
+  short.practice.chal=[{id:ID,did:Array.from({length:T[0]-1},(_,i)=>today-T[0]+2+i)}];
+  const less=achEnrol(short,ID,'complete',NOW+1000);
+  ok(!none.ok&&none.err==='the days are not done'&&!less.ok&&less.err==='the days are not done','refused with no day done, and one day short of level 1');}
  p.achieve=achEnrol(p,ID,'complete',NOW+3000).achieve;
  ok(achEnrolOf(p,ID).st==='done'&&chalMarkRefusal(p,ID)==='done'&&JSON.stringify(p.practice.chal)===daysBefore,'completed: no new day, nothing taken away');
  const e5=achEnrol(p,ID,'enrol',NOW+4000);

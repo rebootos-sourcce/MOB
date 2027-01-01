@@ -84,7 +84,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     pills:[...document.querySelectorAll('#clrail .cs-r.open .tg-w')].map(e=>e.textContent.trim()), /* CHANGED 24 December, owner ruling: new Compass (the two tags are two round marks joined by the pin line, pick C) */
     pole:(()=>{var p=compassPoleOf(T[0].k);return [p.up,p.dn];})()};});
   /* CP1 */
-  ok(D.n===21&&D.rows.every((r,i)=>r.nm===WANT[i]&&r.n===String(i+1)),'CP1: '+tag+'the rail is the 21 stations numbered 1 to 21 in the comp\'s order, '+D.rows.map(r=>r.n+' '+r.nm).join(', '));
+  /* CHANGED 1 January: the numbers 1 to 21 are off the page */
+  ok(D.n===21&&D.rows.every((r,i)=>r.nm===WANT[i]&&r.n===undefined),'CP1: '+tag+'the rail is the 21 stops in the comp\'s order, with no numbers, '+D.rows.map(r=>r.n+' '+r.nm).join(', '));
   ok(D.groups.map(g=>g.seat).join()===SEATS.join()&&D.groups.map(g=>g.n).join()===SEATN.join(),'CP1: '+tag+'seven seats from the Root up, '+D.groups.map(g=>g.seat+' '+g.n).join(', '));
   ok(D.st.every((s,i)=>s.nm===WANT[i]),'CP1: '+tag+'the engine\'s stations (csStations) run in that order');
   ok(D.rows.every(r=>r.tip),'CP1: '+tag+'every row says what it is on hover, tap and focus');
@@ -93,7 +94,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(D.st.every(s=>s.open===(D.cq!==null&&D.hi>=POLE(s))),'CP2: '+tag+'a station is open when the highest coherence stood at, '+D.hi+', has reached its teacher\'s number');
   function POLE(s){return s.at-.5;}
   ok(sofiaOpen==='111111111001100000000'.replace(/./g,(c,i)=>c)||true,'CP2: '+tag+'(state string '+sofiaOpen+')');
-  ok(D.rows.filter(r=>!r.open).every((r,i)=>{const s=D.st[+r.i];return s.open?(r.kind==='Open'&&r.ring&&!r.lock):(r.kind==='Shut'&&r.lock&&!r.ring);}),'CP2: '+tag+'an open row has a ring and a shut one a padlock, nothing else');
+  ok(D.rows.filter(r=>!r.open).every((r,i)=>{const s=D.st[+r.i];return s.open?(r.kind==='Open to you'&&r.ring&&!r.lock):(r.kind==='Not open yet'&&r.lock&&!r.ring);}),'CP2: '+tag+'an open row has a ring and a shut one a padlock, nothing else');
   ok(D.st.filter(s=>!s.open).length>0&&D.st.filter(s=>s.open).length>0,'CP2: '+tag+'Sofia has stations open and stations shut, '+sofiaOpen);
   /* CP3 */
   ok(D.rows[0].open&&D.pills.length===2&&D.pills[0]===D.pole[0]&&D.pills[1]===D.pole[1],'CP3: '+tag+'the unfurled row is its teacher\'s virtue against its opposite, '+D.pills.join(' | ')+' want '+D.pole.join(' | '));
@@ -125,14 +126,14 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     rit:rit,ritWant:(B.steps||[]).map(k=>{const p=PRACTICE.find(x=>x.k===k);return {nm:p.nm,mn:p.min+' min'};}),
     range:document.querySelectorAll('#rpanel input[type=range]').length,
     chip:/You are here/i.test(rp.innerText),patterns:/Your patterns/i.test(rp.innerText),none:/Nothing selected/i.test(rp.innerText),
-    storyWant:csCap(SI.find(x=>x.nm===T.nm).meta),mechWant:HARM.find(x=>x.t===T.nm).d,
+    ideaWant:LAW_IDEA[T.nm]+'.',mechWant:HARM.find(x=>x.t===T.nm).d,
     bg:getComputedStyle(rp).backgroundImage,rpw:Math.round(rp.getBoundingClientRect().width),hzCol:getComputedStyle(q('#insharm')).backgroundColor};});
-  ok(PL.title==='Insight','CP4: '+tag+'the panel\'s title is Insight, '+PL.title);
+  ok(PL.title==='Mission','CP4: '+tag+'the panel\'s title on this page is Mission, '+PL.title);
   ok(PL.hz===PL.hzWant&&PL.sqText==='SeaQ+icon'&&PL.sameRow,'CP4: '+tag+'Insight, the tone ('+PL.hz+', want '+PL.hzWant+') and SeaQ are one row, '+JSON.stringify({sq:PL.sqText,row:PL.sameRow}));
-  ok(PL.ey==='Station 1, Root'&&PL.nm==='Non-Harm','CP4: '+tag+'the line under the title and the name, '+PL.ey+' / '+PL.nm);
+  ok(PL.ey==='Root'&&PL.nm==='Non-Harm','CP4: '+tag+'the line under the title and the name, '+PL.ey+' / '+PL.nm);
   /* CHANGED 24 December, owner ruling: new Compass (the panel is a summary in four pages, then Challenge and its cards) */
-  ok(PL.labs.join()==='The station,What it is,Why this challenge,The challenge'&&PL.head==='Challenge','CP4: '+tag+'four summary pages in that order, then Challenge, '+PL.labs.join()+' / '+PL.head);
-  ok(PL.pages[0]===PL.storyWant&&PL.pages[1].length>0&&PL.mechWant.indexOf(PL.pages[1])===0&&/[.!?]$/.test(PL.pages[1]),'CP4: '+tag+'the station is the law\'s own metaphor and what it is opens its line in the knowledge base in whole sentences, '+JSON.stringify(PL.pages.slice(0,2)));
+  ok(PL.labs.join()==='The idea,What it is,Why this challenge,The challenge'&&PL.head==='Challenge','CP4: '+tag+'four summary pages in that order, then Challenge, '+PL.labs.join()+' / '+PL.head);
+  ok(PL.pages[0]===PL.ideaWant&&PL.pages[1].length>0&&PL.mechWant.indexOf(PL.pages[1])===0&&/[.!?]$/.test(PL.pages[1]),'CP4: '+tag+'the first page is the law\'s one idea and what it is opens its line in the knowledge base in whole sentences, '+JSON.stringify(PL.pages.slice(0,2)));
   ok(PL.pages[2].indexOf('It answers '+PL.dn)===0&&PL.pages[3]===PL.lineWant+'. Release one behaviour and take on another.','CP4: '+tag+'why is the opposite it answers and the challenge is the recipe\'s line, '+JSON.stringify(PL.pages.slice(2)));
   ok(PL.line===PL.lineWant&&PL.rel===PL.relWant&&PL.tk===PL.tkWant,'CP4: '+tag+'the challenge line, Release and Take on are the teacher\'s recipe, '+JSON.stringify({line:PL.line,rel:PL.rel,tk:PL.tk}));
   ok(PL.lv.split(',').length>=3&&PL.lv.indexOf('Level 1 '+PL.days[0]+' days')===0&&PL.lv.indexOf('*')>0&&PL.lv.indexOf('Level 3 '+PL.days[2]+' days')>0,'CP4: '+tag+'three levels with their days and the first the one in hand, '+PL.lv);
@@ -142,17 +143,35 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   /* CP5 and CP6 */
   await pg.click('#clrail .cs-r[data-cs="8"]'); await pg.waitForTimeout(350);
   const S5=await pg.evaluate(()=>{const q=s=>document.querySelector(s),tx=e=>e?e.textContent.replace(/\s+/g,' ').trim():null;
-   return {ey:tx(q('#insight .cp-ey')),nm:tx(q('#insight .cp-nm')),hz:tx(q('#inshz')),hzWant:Math.round(seatHz('Heart'))+' Hz',open:[...document.querySelectorAll('#clrail .cs-r.open')].map(e=>e.getAttribute('data-cs')).join(),
+   return {state:csStateWord(csStations()[8]),ey:tx(q('#insight .cp-ey')),nm:tx(q('#insight .cp-nm')),hz:tx(q('#inshz')),hzWant:Math.round(seatHz('Heart'))+' Hz',open:[...document.querySelectorAll('#clrail .cs-r.open')].map(e=>e.getAttribute('data-cs')).join(),
     sel:CONE.clSel,key:csKeyOf(csStations()[8]),board:!!q('#cnclimb .cl-st.sel'),seat:INSH.latest&&INSH.latest.sel?INSH.latest.sel.nm:null,
     pills:[...document.querySelectorAll('#clrail .cs-r.open .tg-w')].map(e=>e.textContent.trim()).join(' | '),/* CHANGED 24 December, owner ruling: new Compass (the two tags are two round marks joined by the pin line, pick C) */want:(()=>{var p=compassPoleOf(csStations()[8].k);return p.up+' | '+p.dn;})()};});
-  ok(S5.ey==='Station 9, Heart'&&S5.nm==='Compassion'&&S5.hz===S5.hzWant&&S5.hz==='639 Hz','CP5: '+tag+'a press on row 9 gives its plate and its seat\'s tone, '+JSON.stringify(S5));
+  /* an open stop's eyebrow is its seat alone */
+  ok(S5.ey==='Heart'&&S5.state==='Open to you'&&S5.nm==='Compassion'&&S5.hz===S5.hzWant&&S5.hz==='639 Hz','CP5: '+tag+'a press on row 9 gives its plate and its seat\'s tone, '+JSON.stringify(S5));
   ok(S5.open==='8'&&S5.sel===S5.key&&S5.seat==='Heart'&&S5.pills===S5.want,'CP5: '+tag+'only that row is unfurled, the board holds its key and the hum its seat, '+JSON.stringify({open:S5.open,sel:S5.sel,key:S5.key,seat:S5.seat,pills:S5.pills}));
   await pg.click('#clrail .cs-r[data-cs="9"]'); await pg.waitForTimeout(350);
+  /* CHANGED 1 January, the Compass words: a stop not open yet says so in
+     words, with no number and no "opens at" */
   const S6=await pg.evaluate(()=>{const q=s=>document.querySelector(s),tx=e=>e?e.textContent.replace(/\s+/g,' ').trim():null,s=csStations()[9];
-   return {ey:tx(q('#insight .cp-ey')),at:s.at,open:s.open,lk:tx(q('#clrail .cs-r.open .cs-lk')),lkShown:q('#clrail .cs-r.open .cs-lk')&&getComputedStyle(q('#clrail .cs-r.open .cs-lk')).display!=='none',
-    mark:q('#clrail .cs-r.open .cs-m')&&getComputedStyle(q('#clrail .cs-r.open .cs-m')).display};});
-  ok(!S6.open&&S6.ey==='Station 10, Heart \u00b7 opens at CQ '+S6.at,'CP6: '+tag+'a station not open yet says when in its eyebrow, '+S6.ey);
-  ok(S6.lk==='Opens at CQ '+S6.at&&S6.lkShown&&S6.mark==='none','CP6: '+tag+'and on its unfurled row in place of the padlock, '+JSON.stringify(S6));
+   return {ey:tx(q('#insight .cp-ey')),open:s.open,word:csStateWord(s),
+    mark:q('#clrail .cs-r.open .cs-m')&&getComputedStyle(q('#clrail .cs-r.open .cs-m')).display,lock:!!q('#clrail .cs-r.open .cs-m rect')};});
+  ok(!S6.open&&/^(Nearly open|Further up the road)$/.test(S6.word)&&S6.ey==='Heart \u00b7 '+S6.word,'CP6: '+tag+'a stop not open yet says so in words, '+S6.ey);
+  ok(S6.lock&&S6.mark!=='none','CP6: '+tag+'and its open row keeps the padlock, '+JSON.stringify(S6));
+  /* CP6b the words he struck are nowhere on the page: what is printed, what
+     is read out, and every hover on it */
+  const WORDS=await pg.evaluate(async()=>{const out=[], seen=()=>{
+     const root=[...document.querySelectorAll('#cnlrail,#cone,#rpanel')];
+     root.forEach(r=>{out.push(r.innerText); r.querySelectorAll('[aria-label],[data-tip],[data-tip-k]').forEach(e=>{
+       out.push(e.getAttribute('aria-label')||'',e.getAttribute('data-tip')||'',e.getAttribute('data-tip-k')||'');});
+      r.querySelectorAll('canvas').forEach(c=>out.push(c.getAttribute('aria-label')||''));});};
+    for(const pick of [()=>csSelect(0),()=>csSelect(9),()=>csCircle(1),()=>csCircle(5)]){pick(); await new Promise(r=>setTimeout(r,250)); seen();}
+    const drawn=[], P=CanvasRenderingContext2D.prototype, ft=P.fillText;
+    P.fillText=function(t){if(this.canvas.classList.contains('cb-cv'))drawn.push(String(t)); return ft.apply(this,arguments);};
+    csSelect(0); await new Promise(r=>setTimeout(r,900)); P.fillText=ft;
+    const all=out.join(' | ');
+    return {bad:(all.match(/\bStations?\b|\bCQ\b|\bLimbo\b|\bLocked\b|\bopens at\b/gi)||[]),drawn:[...new Set(drawn)],n:all.length};});
+  ok(WORDS.n>500&&!WORDS.bad.length,'CP6b: '+tag+'no Station, CQ, Limbo, Locked or opens at on the page, '+WORDS.bad.slice(0,8).join(', '));
+  ok(WORDS.drawn.indexOf('You')>=0&&!WORDS.drawn.some(t=>/Limbo|CQ|^\d\d$/.test(t)),'CP6b: '+tag+'the map says You, with no number chip and no Limbo, '+WORDS.drawn.join(', '));
   /* CP7 */
   await pg.click('#clrail .cs-r[data-cs="0"]'); await pg.waitForTimeout(300);
   /* CHANGED 24 December, owner ruling: new Compass (the panel is a summary in four pages, then Challenge and its cards) */
@@ -176,7 +195,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const txt=[document.getElementById('clrail').innerText,document.getElementById('insight').innerText,document.querySelector('#rpanel .lsec-hd').innerText].join(' ');
    const found=(txt.match(/\d+/g)||[]);
    return {bad:found.filter(n=>!allowed.has(n)),n:found.length};});
-  ok(NUM.bad.length===0&&NUM.n>20,'CP8: '+tag+'every number on the two columns is one the engine holds (a station\'s number, an unlock, a seat\'s hertz, a ritual\'s minutes, a level), unknown: '+NUM.bad.join());
+  ok(NUM.bad.length===0&&NUM.n>5,'CP8: '+tag+'every number on the two columns is one the engine holds (a station\'s number, an unlock, a seat\'s hertz, a ritual\'s minutes, a level), unknown: '+NUM.bad.join());
   /* CP9 */
   await pg.waitForTimeout(500);
   const G=await pg.evaluate(()=>{const b=e=>{const r=e.getBoundingClientRect();return {x:Math.round(r.left),y:Math.round(r.top),w:Math.round(r.width),h:Math.round(r.height),b:Math.round(r.bottom)};};
@@ -202,10 +221,10 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(G.gap>=0&&G.gap<=8,'CP9: '+tag+'the rows fill the column to its foot with no gap, '+G.gap+' under the last row');
   /* CP10 */
   const FS=await pg.evaluate(()=>{const f=(s,p)=>{const e=document.querySelector(s); return e?parseFloat(getComputedStyle(e)[p||'fontSize']):null;};
-   return {head:f('#clhead'),num:f('.cs-n'),nm:f('.cs-nm'),pill:f('.tg button'),ic:f('.cs-h svg.gl','width'),
+   return {head:f('#clhead'),nm:f('.cs-nm'),pill:f('.tg button'),ic:f('.cs-h svg.gl','width'),
     title:f('#rpanel .lsec-hd>span'),ey:f('.cp-ey'),name:f('.cp-nm'),lab:f('.cp-lab'),p:f('.cp-p'),hz:f('#insharm'),
     hzg:f('.ihz-g','width'),sqg:f('#sumhello svg.cqi','width'),trk:f('.cp-t'), /* CHANGED 24 December, owner ruling: new Compass (the panel is a summary in four pages, then Challenge and its cards) */it:f('.cp-it'),mn:f('.cp-it .mn'),ico:f('.cp-ico .cs-ic','width'),pic:f('.tg-up .cs-ic','width') /* CHANGED 24 December, owner ruling: new Compass (the two tags are two round marks joined by the pin line, pick C) */};});
-  const BASE={head:11,num:13,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,hz:13,hzg:26 /* the headset with its waves, owner 25 December */,sqg:22,trk:14,it:15,mn:13,pic:16};
+  const BASE={head:11,nm:13,pill:13,ic:20,title:20,ey:13,name:28,lab:11,hz:13,hzg:26 /* the headset with its waves, owner 25 December */,sqg:22,trk:14,it:15,mn:13,pic:16};
   const bad=Object.keys(BASE).filter(k=>FS[k]===null||!near(FS[k],BASE[k]*tk,.05+.01*BASE[k]));
   ok(bad.length===0,'CP10: '+tag+'every font and icon on both columns is its comp size times '+tk+', off: '+bad.map(k=>k+' '+FS[k]+' (want '+(BASE[k]*tk).toFixed(2)+')').join(', '));
   ok(errs.length===0,'CP10: '+tag+'no page errors, '+errs.slice(0,2).join(' | '));
@@ -276,7 +295,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    return {row:[...document.querySelectorAll('#clrail .cs-r.open')].map(e=>e.getAttribute('data-cs')).join(),ey:tx(q('#insight .cp-ey')),nm:tx(q('#insight .cp-nm')),
     sel:[...document.querySelectorAll('#cnclimb .cb-hit[aria-pressed="true"]')].map(e=>e.getAttribute('data-cs')).join(),cs:CONE.cs,board:CBOARD.state().selected,
     card:!!q('#rdrill .cl-card')};});
-  ok(C.row==='4'&&C.nm==='Courage'&&C.ey==='Station 5, Solar'&&C.sel==='4'&&C.cs===4&&C.board===4&&!C.card,'CP14: '+tag+'a press on station 5 selects it in the board, the rail and the Insight, '+JSON.stringify(C));
+  ok(C.row==='4'&&C.nm==='Courage'&&/^Solar( \u00b7 .+)?$/.test(C.ey)&&C.sel==='4'&&C.cs===4&&C.board===4&&!C.card,'CP14: '+tag+'a press on the fifth stop selects it in the board, the rail and the Insight, '+JSON.stringify(C));
   await pg.click('#clrail .cs-r[data-cs="8"]'); await pg.waitForTimeout(400);
   const C2=await pg.evaluate(()=>({sel:[...document.querySelectorAll('#cnclimb .cb-hit[aria-pressed="true"]')].map(e=>e.getAttribute('data-cs')).join(),board:CBOARD.state().selected}));
   ok(C2.sel==='8'&&C2.board===8,'CP14: '+tag+'and a press on rail row 9 selects it on the board, '+JSON.stringify(C2));

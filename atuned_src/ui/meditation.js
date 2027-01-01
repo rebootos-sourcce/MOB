@@ -104,9 +104,10 @@ function medJrList(){
  Object.keys(MED_ADV).forEach(function(c){if(medFound(+c,best))out.push(['adv'+c,MED_ADV[c].nm]);});
  medSaved().forEach(function(j){out.push([j.id,j.nm]);});
  return out;}
+/* the best coherence on record; the name is older than the 1 January change and five tests hold it */
 function medBestEx(){
- var best=0; try{best=computeSeen().EX||0;}catch(e){}
- ((typeof CURP!=='undefined'&&CURP&&CURP.history)||[]).forEach(function(h){if(h&&h.ex>best)best=h.ex;});
+ var best=0; try{best=computeSeen().CQ||0;}catch(e){}
+ ((typeof CURP!=='undefined'&&CURP&&CURP.history)||[]).forEach(function(h){if(h&&h.cq>best)best=h.cq;});
  return best;}
 function medJrName(k){var x=medJrList().filter(function(a){return a[0]===k;})[0]; return x?x[1]:'';}
 function medJrOf(spec){

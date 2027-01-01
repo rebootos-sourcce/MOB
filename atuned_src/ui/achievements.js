@@ -70,12 +70,8 @@ function achRows(){
 function achOne(id){return achRows().filter(function(t){return t.id===id;})[0]||null;}
 
 /* the band a row is drawn in, or null for a saboteur */
-function achBandAt(q){
- for(var i=0;i<BANDS.length;i++){var bd=compassBandOf(BANDS[i]);
-  if(q>=bd.lo&&(q<bd.hi||i===BANDS.length-1))return BANDS[i];}
- return BANDS[0];}
 function achBandOf(t){
- if(t.kind==='station'){var k=t.id.slice(6); return achBandAt(POLE_UNLOCK[k]);}
+ if(t.kind==='station')return compassTurnOf(t.id.slice(6));
  if(t.kind==='fetter'){var c=CHILD.filter(function(x){return 'ch:cf:'+x.nm===t.id;})[0]; return c?c.seat:null;}
  if(t.label==='stack')return t.seat;
  /* the seven together has no seat of its own: it stands at the top */
