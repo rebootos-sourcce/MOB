@@ -197,6 +197,7 @@ ui/insharm.js
 ui/keepalive.js
 ui/medsound.js
 ui/medatt.js
+ui/artkeep.js
 ui/meditation.js
 ui/uni.js
 ui/srcface.js

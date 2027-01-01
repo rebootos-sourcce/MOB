@@ -145,8 +145,11 @@ function medArtPaint(){
   var c=list.shift(); if(!c)return;
   if(c.isConnected&&typeof BADGEART!=='undefined'){
    var id=c.getAttribute('data-medart'), w=c.width, k=id+':'+w, src=MED_ART[k];
-   if(!src){src=document.createElement('canvas'); src.width=w; src.height=c.height; BADGEART.still(id,src); MED_ART[k]=src;}
-   c.getContext('2d').drawImage(src,0,0);}
+   /* a kept copy is looked at first: a lost one drew a black box for the
+      rest of the visit (ui/artkeep.js) */
+   if(!src||artBlank(src)){src=document.createElement('canvas'); src.width=w; src.height=c.height; BADGEART.still(id,src);
+    if(artBlank(src))delete MED_ART[k]; else MED_ART[k]=src;}
+   var x=c.getContext('2d'); x.clearRect(0,0,w,c.height); x.drawImage(src,0,0);}
   /* UNDER THE BOOT SHEET THEY ARE ALL PAINTED AT ONCE. One a frame keeps a
      press quick, and on the way in it showed the page with black boxes that
      filled one by one, again on every reload */
