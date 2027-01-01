@@ -70,7 +70,8 @@ async function turn(p,text){
  const whole=JSON.stringify(s);
  ['Quillfeather','Marigold','1987','Ottumwa','@','purple folder','sat in the car for an hour before','kill myself','lighthouse'].forEach(w=>
   ok((s.record+' '+(s.next||'')+' '+(s.goal||'')+' '+JSON.stringify(s.map)).indexOf(w)<0,'never in the note: '+w,s.record));
- ok(/First name: [A-Z][a-z]+/.test(s.record)&&JSON.stringify(s).indexOf('Zelda')<0,'a first name is in it, and never their own (the mask)',s.record);
+/* turned over, 1 January (ui/aiout.js): a stand in name went here; their own name is a blank now */
+ ok(s.record.indexOf('First name: [name]')>=0&&JSON.stringify(s).indexOf('Zelda')<0,'their first name goes as a blank (the door)',s.record);
  ok(!/Coherence now: \d+\./.test(s.record),'numbers in it are whole',s.record);
  ok(r.line==='The car hour makes sense.','only the bad sentences go',r.line);
  r=await turn(p,'can you show me what I wrote');

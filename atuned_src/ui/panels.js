@@ -1499,7 +1499,7 @@ function profileSheet(){
   /* "Nothing has left this device" was false once a first visit had sent its
      random code and topic (ui/auth.js authFunnelStart, authFunnelCheckpoint) */
   +'<p class="sh-p">Your record is held in this browser. Your stories leave it when you talk to SeaQ, when you press Release on one while signed in, and for your daily reading. '
-  +'Your first name goes to SeaQ so it can say it.</p>'
+  +'Names and places are taken out before they go to the AI.</p>'
   +'<div class="sh-row"><span>Snapshots on file</span><b>'+((CURP&&CURP.history&&CURP.history.length)||0)+'</b></div>'
   +'<div class="sh-row"><span>Storage</span><b>'+(STORE_BOUND?'writing':'blocked')+'</b></div>'
   /* THE BOUNDARY GETS ITS FIRST CALLER. validateProfile and pImport were built

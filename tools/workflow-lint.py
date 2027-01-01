@@ -263,6 +263,7 @@ BROWSER = {
     'artlost': ('node tests/artlost.js', 20),
     'nointake': ('node tests/nointake.js', 20),
     'talktime': ('node tests/talktime.js', 20),
+    'aisend': ('node tests/aisend.js', 20),
     'voicecache': ('node tests/voicecache.js', 20),
     'srcthread':     ('node tests/srcthread.js', 20),
     'golden':        ('node tests/golden.js', 20),

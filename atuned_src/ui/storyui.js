@@ -4852,7 +4852,7 @@ function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SR
    to false takes it away at once and a changed company is a new grant, never a
    kept one. SRC_MODEL.page still wins, which is how the gates set a no. */
 function srcModelStored(){return SRC_MODEL.page||srcModelDefaultGrant(SRC_MODEL.by)||null;}
-function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
+function srcModelConsentNow(){if(!aiOn())return 'no'; return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
 function srcModelCappedNow(){
  return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()),Date.now());}
 function srcModelTell(k,line,why){
@@ -5860,8 +5860,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
    if(pk.F.stories){ticket.storyText=seaqStories().stories.map(function(s){return s.text;}).join('\n'); pk.F.onFirst=function(s){srcModelFirst(ticket,mt,s);};}
    var alt=user.heard?srcModelStrip(user.heard.alt||'',who).text:'';
    return authTalk2(pk.text,plan.act,pk.recent,controller.signal,ticket.by,undefined,undefined,'',false,'',[],
-    {catching:catchWants(user),hearing:!pk.F.stories&&heardWants(user),heard:user.heard?{alt:SEAQ.mask&&alt?maskText(SEAQ.mask,alt):alt}:null,friend:pk.F}).then(function(r){
-     if(r.ok){r.line=seaqBack(r.line); r.raw=seaqBack(r.raw);} return r;});}
+    {catching:catchWants(user),hearing:!pk.F.stories&&heardWants(user),heard:user.heard?{alt:alt}:null,friend:pk.F});}
   return useV2?
   authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcAskOff()||!srcBeatFor(user).ask,ticket.briefText,ticket.abilities,
    {catching:catchWants(user),hearing:heardWants(user),picture:srcPictureSend(recent),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
@@ -5892,7 +5891,7 @@ function srcModelCurrent(ticket,row){
    is said only when they cut nothing; the rest follows it when the whole reply has landed */
 function srcModelFirst(ticket,mt,first){
  var row=srcModelRow(mt); if(!row||ticket.taken||ticket.early||!srcModelCurrent(ticket,row)||!ST_WANT_LISTEN||STV.typed)return;
- var line=srcModelTake(seaqBack(first),true), c=srcFriendCheck(line,friendSeen(ticket));
+ var line=srcModelTake(first,true), c=srcFriendCheck(line,friendSeen(ticket));
  if(!c.line||c.cuts.length||c.line!==line||line.split(/\s+/).length<4)return;
  srcWaitEnd();
  row.mp=false; row.tq=row.q; row.q=row.mq=c.line; row.mg=ticket.generation; row.mv2=true; row.mCtx={kind:'seaq'}; row.seaq=1;
@@ -10691,7 +10690,7 @@ function stSrcSpeak(line,o){
   if(cqBare()&&!/^(?:stale|cut|talkedOver|held|empty)$/.test(why))stMuteMark(!played);
   if(typeof o.onEnd==='function')try{o.onEnd(!!played,why);}catch(e){}
   if(typeof talkSpoke==='function')talkSpoke(); };
- var say=function(m){ if(!quiet&&!cqBare())status(m,'fail'); };
+ var say=function(m){ if(!quiet&&!cqBare()&&aiOn())status(m,'fail'); };
  var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
  /* THE SYNTHESIS LEG WEARS THE THINKING BREATH. A conversational reply, local
     or from the model, has a one to two second wait while the voice is
