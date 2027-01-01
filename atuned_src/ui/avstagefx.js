@@ -32,6 +32,8 @@ var AVSF=(function(){
  function hits(el){
   var h='',k,Y=AVC.SY,a,b,q;
   for(k=6;k>=0;k--){a=k===6?AVC.TOP-30:(Y[k]+Y[k+1])/2;b=k?(Y[k]+Y[k-1])/2:Y[0]+40;q=AVC.where(k);
+   /* a finger's 44, held on the point where two of them stand closer than that */
+   var fl=(44.2/q.cz-(b-a))/2;if(fl>0){a-=fl;b+=fl;}
    h+='<button type="button" class="avf-pt" data-avpt="'+AV_OF[BANDS[k]].k+'" data-avseat="'+esc(BANDS[k])+'" aria-pressed="'+(AVC.pick===k)+'" aria-label="'+esc(AV_OF[BANDS[k]].nm)+'" style="left:'+(q.x-60*q.cz).toFixed(1)+'px;top:'+(q.oy+a*q.cz).toFixed(1)+'px;width:'+(120*q.cz).toFixed(1)+'px;height:'+((b-a)*q.cz).toFixed(1)+'px"></button>';}
   var box=el.querySelector('.avf-hit'); if(box.innerHTML!==h)box.innerHTML=h;}
  /* AN ARC FROM THE PICKED POINT TO EACH POINT HOLDING THE SAME FEELING, on the Releasing side: where it goes when it is
