@@ -327,17 +327,21 @@ var HUB_REMIND=/^(?:remind me|set (?:me )?(?:a|an) (?:reminder|alarm)|set my ala
    are read off TABDEF and TABEXTRA (engine/core.js), so a page added there
    opens by name with nothing written here. HUB_PAGE_TOO is only what people
    say for a page that is not its name. */
-var HUB_PAGE_TOO={'wisdom school':'knowledge base',knowledge:'knowledge base',questions:'intake',badges:'achievements'};
+var HUB_PAGE_TOO={'wisdom school':'knowledge base',knowledge:'knowledge base',questions:'refine cq',intake:'refine cq','intake page':'refine cq',badges:'achievements'};
 /* names that are also ordinary words: "go to the games" is a day out */
 var HUB_PAGE_PLAIN=/^(?:games|clients|character|quick)$/;
 var HUB_PAGE=/^(open|show me|pull up|bring up|switch to|jump to|let me see|can i see|go to|take me to)(?: the| my)? (.+?)( page| tab| screen| view)?$/;
+/* a screen that is no tab of its own still opens by name: every question,
+   under the Avatar's Refine CQ (TABFOLD, engine/core.js) */
+var HUB_PAGE_DOOR=[{k:TAB.QUESTIONS,nm:'Refine CQ'}];
+function hubPages(){return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];}),HUB_PAGE_DOOR);}
 function hubPageOf(name){
  var n=HUB_PAGE_TOO[name]||name;
- return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return T.nm.toLowerCase()===n;})[0]||null;}
+ return hubPages().filter(function(T){return T.nm.toLowerCase()===n;})[0]||null;}
 /* the same pages for the reply model to name (engine/cqplug.js). A closed page
    and one whose name is an ordinary word are left out, and the page is asked about first: a guess never moves anyone */
 function hubPageNets(){
- return TABDEF.concat(Object.keys(TABEXTRA).map(function(k){return TABEXTRA[k];})).filter(function(T){return !T.held&&T.k!==TAB.STORY&&!HUB_PAGE_PLAIN.test(T.nm.toLowerCase());}).map(function(T){
+ return hubPages().filter(function(T){return !T.held&&T.k!==TAB.STORY&&!HUB_PAGE_PLAIN.test(T.nm.toLowerCase());}).map(function(T){
   return {name:'open-'+T.nm.toLowerCase().replace(/[^a-z0-9]+/g,'-'),arg:T.nm.toLowerCase(),offer:'Open '+T.nm+'?'};});}
 function hubAskPage(t,raw){
  var m=HUB_SHOW.exec(t)||HUB_BARE.exec(t)||HUB_WHEREAT.exec(t); if(m)return {arg:HUB_SURFACE[m[1]]||''};

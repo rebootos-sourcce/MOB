@@ -198,6 +198,7 @@ ui/insharm.js
 ui/keepalive.js
 ui/medsound.js
 ui/medatt.js
+ui/artkeep.js
 ui/meditation.js
 ui/uni.js
 ui/srcface.js
@@ -346,7 +347,9 @@ ui/unlock.js
 ui/questmoment.js
 ui/stksay.js
 ui/seaqhere.js
+ui/talktime.js
 ui/sumstack.js
+ui/sumpages.js
 ui/sumtalk.js
 ui/ui.js
 shell/foot.html

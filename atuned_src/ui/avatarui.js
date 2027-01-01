@@ -1659,7 +1659,7 @@ function avSub(k){
     going only on the view that shows what it is */
  if(typeof avhStop==='function')avhStop('mode');
  /* and a drill in the Point section is the view's it was opened on */
- AV.drill=null;
+ AV.drill=null; AV.qall=false;
  if(k==='intake'){AV.sub='becoming'; AV.face='iq'; rqArm(); renderAvatar(); return;}
  if(!avSubsShown().some(function(s){return s[0]===k;}))return;
  AV.sub=(AV.sub===k&&k!=='becoming')?'becoming':k;
@@ -1672,6 +1672,18 @@ function avSub(k){
     Becoming brought the rails back. setTab and colFold refit for the same
     reason; a view change inside this page calls neither. */
  if(typeof fitGrids==='function')requestAnimationFrame(fitGrids);}
+/* EVERY QUESTION, UNDER REFINE CQ. The talk asks the sixty three. The old
+   Intake page also held the birth details, the four letter type and the three
+   blocks beside them, so its renderer is kept whole and stands here, over the
+   stage, with the Avatar's rail still beside it. */
+function avQallOn(){return typeof S!=='undefined'&&S.tab===TAB.INTAKE&&!!AV.qall&&avMode()==='iq';}
+function avQallSync(){
+ var on=avQallOn(), was=document.body.classList.contains('av-qall');
+ document.body.classList.toggle('av-qall',on);
+ var q=document.getElementById('iqbody'), h=document.getElementById('iqp');
+ if(!q||!h)return;
+ if(on){ if(q.parentNode!==h)h.appendChild(q); q.hidden=false; if(!was||!q.firstChild)renderIntake(); }
+ else if(was){ avIqHome(); q.hidden=true; }}
 function avIqHome(){
  /* THE INTAKE PAGE HOLDS THE HOST WHILE IT IS OPEN, AND THIS TOOK IT ANYWAY.
     The first paint of the Avatar on a profile with nothing in it runs this
@@ -1679,14 +1691,14 @@ function avIqHome(){
     #iq, which is hidden on the Intake tab. A stranger who went straight to
     Intake saw an empty page: hostHeight 0 at 1600, measured on a fresh load.
     The host is not inside #avbody on that tab, so a paint cannot take it. */
- if(typeof S!=='undefined'&&S.tab===TAB.QUESTIONS)return;
+ if(avQallOn())return;
  var iq=document.getElementById('iqbody'), home=document.getElementById('iq');
  if(iq&&home&&iq.parentNode!==home)home.appendChild(iq);}
 function avShowIntake(){
  var iq=document.getElementById('iqbody'); if(!iq)return;
  /* THE INTAKE PAGE HAS THE HOST WHILE IT IS OPEN, round OG. avRefresh runs on
     every render and would otherwise take it home and hide it. */
- if(typeof S!=='undefined'&&S.tab===TAB.QUESTIONS)return;
+ if(avQallOn())return;
  /* the Avatar never shows the rows: Refine CQ is a talk (ui/refine.js) */
  avIqHome(); iq.hidden=true;}
 /* A DOOR IN ANOTHER FILE OPENS THIS TAB TO ANSWER A QUESTION: Summary's
@@ -2691,10 +2703,11 @@ function avRailClick(e){
  if(t.hasAttribute('data-avlay')){avLayToggle(t); return;}
  if(t.dataset.avtile==='avatar'){
   /* the way home: Whole, and the day's reading on its first page */
-  AVS.pg=0; if(AV.sub!=='becoming')AV.sub='becoming'; avPickWhole(); return;}
+  AVS.pg=0; AV.qall=false; if(AV.sub!=='becoming')AV.sub='becoming'; avPickWhole(); return;}
  if(t.dataset.avtile==='questions'){
   /* the press starts the talk in the centre (ui/refine.js), and the same press again shuts it */
-  AV.sub='becoming'; AV.face=AV.face==='iq'?'story':'iq'; AV.drill=null; if(AV.face==='iq')rqArm(); renderAvatar(); return;}
+  /* from every question, the same tile goes back to the talk */
+  AV.sub='becoming'; AV.face=AV.face==='iq'&&!AV.qall?'story':'iq'; AV.qall=false; AV.drill=null; if(AV.face==='iq')rqArm(); renderAvatar(); return;}
  if(t.dataset.avtile==='purpose'){avSub('purpose'); return;}
  var k=t.dataset.avrow; if(k!=='whole'&&BANDS.indexOf(k)<0)return;
  avRailSet(k,!avRailOpen()[k]);
@@ -3243,7 +3256,7 @@ function renderAvatar(only){
  if(AV.sub==='becoming'){
   /* REFINE CQ IS A TALK, 26 December: it takes the centre on its own, the
      figure and the cards stand down (ui/refine.js) */
-  if(AV.face==='iq')h+=rqHTML();
+  if(AV.face==='iq')h+=AV.qall?'':rqHTML();
   else h+=avHero(st)+avSetHTML()+questDoorHTML();
   /* CYCLES, RITUALS AND RUNNING ARE OFF THIS PAGE, 21 November, his words on
      the avatar system: as real a priority as the ritual, and these three
@@ -3289,6 +3302,7 @@ function renderAvatar(only){
  AV.sig=avSig();
  avBind(host,st); questBind(host);
  rqBind(host);
+ avQallSync();
  avRailMode();
  /* the figure is moved into the fresh ring's slot after the paint, and the
     three rail sections read the same state the stage was drawn from: the

@@ -385,7 +385,7 @@ if(PLAN_ONE_PLAN)planOnePlan();
 /* TALKING TIME, in minutes a month. The server counts it and refuses past it
    (reboot-os, src/talk.js); these are the two figures a card may promise, and
    they are typed once, here. 30 on free is the team's pick. */
-const PLAN_TALK_MIN={free:30, paid:240};
+const PLAN_TALK_MIN={free:30, freeNext:10, paid:240};
 /* WHAT A PRICE CARD LISTS, three short lines a card, so every card's list ends
    on the same line. One list for the app's cards (ui/plans.js) and the gate
    that holds the website's (tests/funnel.js): a card typed twice is a card that
@@ -396,7 +396,7 @@ function planCardLines(k){
  var p=PLAN_BY[k]; if(!p)return [];
  var n=String(p.grant).replace(/\B(?=(\d{3})+(?!\d))/g,',');
  if(k==='free')return [GIFT_N+' patterns, then '+n+' a week',
-  PLAN_TALK_MIN.free+' minutes of talking a month','Your own reading'];
+  PLAN_TALK_MIN.free+' minutes of talking, then '+PLAN_TALK_MIN.freeNext+' a month','Your own reading'];
  if(p.lead)return ['Everything in '+PLAN_BY[PLAN_TOP].nm,'Lead a group of people','See how each of them moves'];
  return [n+' new patterns a month',PLAN_TALK_MIN.paid+' minutes of talking a month','Every layer of your reading'];}
 /* WHAT SOMEBODY ON TIER 1 PAYS. Two prices are tier one, the $19 one on sale

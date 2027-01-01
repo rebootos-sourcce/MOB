@@ -26,7 +26,7 @@
 'use strict';
 const path=require('path');
 
-const PAGES=[['Summary','SUMMARY'],['Intake','QUESTIONS'],['Analytics','ANALYTICS'],['Achievements','ACHIEVE']];
+const PAGES=[['Summary','SUMMARY'],['Analytics','ANALYTICS'],['Achievements','ACHIEVE']];
 const SIZES=[[1920,1080],[1440,900]];
 
 /* read in the page: the colour of every visible element's background, normalised through a canvas so that

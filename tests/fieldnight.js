@@ -101,7 +101,7 @@ async function fieldNightGate(browser,FILE,ok,booted){
    const after=await pg.evaluate(()=>{let s=null;try{s=insSelNow();}catch(x){}
     const c=document.querySelector('#rpanel .rd-card'), ins=document.getElementById('insight');
     const vis=e=>e&&e.offsetWidth>0&&e.offsetHeight>0;
-    return {ask:S.tab===TAB.QUESTIONS,card:vis(c),cardText:vis(c)?c.innerText.replace(/\s+/g,' ').trim():'',sel:s?s.kind+':'+(s.nm||''):'',
+    return {ask:S.tab===TAB.QUESTIONS||S.tab===TAB.INTAKE,card:vis(c),cardText:vis(c)?c.innerText.replace(/\s+/g,' ').trim():'',sel:s?s.kind+':'+(s.nm||''):'',
      insText:vis(ins)?ins.innerText.replace(/\s+/g,' ').trim().slice(0,80):''};});
    const opened=(after.card&&after.cardText.length>20)||(after.sel&&after.sel!==info.before.sel&&after.insText.length>20);
    const lab=info.lab;

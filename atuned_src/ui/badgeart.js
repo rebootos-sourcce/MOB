@@ -267,7 +267,7 @@ var BADGEART=(function(){
    c.setAttribute('data-badge',id); c.setAttribute('data-lv',lv);
    e=C[slot]={slot:slot,id:slot,key:key,w:w,h:h,canvas:c,pic:pic,lv:lv,from:seen,vis:false,drawn:false,mode:''};
    c._bdg=e; host.appendChild(c); watch(e);}
-  else host.appendChild(e.canvas);
+  else{var gone=!e.canvas.width; if(gone)size(e.canvas,w,h); host.appendChild(e.canvas); if(gone)watch(e);}
   return e;}
  function banner(host,key,id,lv,seen){
   lv=Math.max(0,Math.min(5,lv|0)); seen=Math.max(0,Math.min(lv,seen|0));
@@ -317,6 +317,11 @@ var BADGEART=(function(){
   still:function(id,c){var p=get(id), x=c.getContext('2d'), k=c.width/W; p.c=null;
    x.setTransform(k,0,0,k,0,0); p.frame(x,W,H,p.level(5)); x.setTransform(1,0,0,1,0,0);},
   mark:mark, banner:banner, card:card, play:play, tile:tile, end:end, forget:forget,
+  /* every picture drawn once more, after the canvases came back empty */
+  repaint:function(){all().forEach(function(e){if(e.mode)rest(e); else if(e.drawn&&e.canvas.width)still(e);});},
+  /* the page was left: a banner off the page gives its memory back, and is
+     drawn again when it is next seen */
+  release:function(){all().forEach(function(e){if(!e.tile&&!e.canvas.isConnected&&e.canvas.width){if(IO)IO.unobserve(e.canvas); e.canvas.width=e.canvas.height=0; e.drawn=false; e.vis=false;}});},
   mode:function(){var e=lead(); return e?e.mode:'';},
   /* the pressed one only: a press on a banner the mouse has set playing must
      still open its card, not merely stop it */

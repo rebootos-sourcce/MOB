@@ -180,7 +180,7 @@ const hear = async (p, t) => { await p.evaluate(t => __hear(t), t); await wait(p
   await p.keyboard.press('Escape'); await wait(p);
   ok(await p.evaluate(() => !document.getElementById('avpop') && !!document.getElementById('avcq')), 'and Escape shuts it and leaves the talk open');
   await p.click('#avcq [data-rq="all"]'); await wait(p, 700);
-  ok(await p.evaluate(() => S.tab === TAB.QUESTIONS && document.getElementById('iqbody').offsetHeight > 0), 'All questions opens the Intake page, where any answer can be changed');
+  ok(await p.evaluate(() => S.tab === TAB.INTAKE && document.body.classList.contains('av-qall') && document.getElementById('iqbody').offsetHeight > 0), 'All questions opens every question under Refine CQ, where any answer can be changed');
   await p.evaluate(() => { for (let i = 0; i < 63; i++) if (CURP.intake.answers[i] == null) iqAnswer(CURP, i, 6); iqApply(CURP); pSave(); setTab(TAB.INTAKE); AV.face = 'story'; renderAvatar(); __said.length = 0; });
   await tile(p); s = await see(p);
   ok(s.q === 'That is every question.' && s.n === 63 && s.said.length === 0, 'with every one answered it says so, ' + JSON.stringify([s.q, s.n]));

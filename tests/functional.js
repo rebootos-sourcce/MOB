@@ -4827,7 +4827,7 @@ ok(!/the whole reading/i.test(tiers.same+tiers.text),
    $19 and $99. 12, 29 and 59 are on no card a new person reads. */
 ok(/400 new patterns a month/.test(tiers.rowSees.one||'')&&/240 minutes of talking a month/.test(tiers.rowSees.one||'')&&/Every layer of your reading/.test(tiers.rowSees.one||''),
  'Tier 1 lists 400 patterns, 240 minutes and every layer: '+tiers.rowSees.one);
-ok(/100 patterns, then 10 a week/.test(tiers.rowSees.free||'')&&/30 minutes of talking a month/.test(tiers.rowSees.free||'')&&/Your own reading/.test(tiers.rowSees.free||''),
+ok(/100 patterns, then 10 a week/.test(tiers.rowSees.free||'')&&/30 minutes of talking, then 10 a month/.test(tiers.rowSees.free||'')&&/Your own reading/.test(tiers.rowSees.free||''),
  'Tier 0 lists what it grants: '+tiers.rowSees.free);
 ok(JSON.stringify(tiers.prices)==='["$0 a month","$19 a month","$99 a month"]',
  'the three prices are $0, $19 and $99: '+JSON.stringify(tiers.prices));

@@ -713,6 +713,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
      would throw away the status along with the page. */
   req.then(function(res){
     if(tsamp)srcTimingMark('responseHeaders',tsamp);
+    if(typeof talkSeen==='function'&&path.indexOf('/voice/')>0)talkSeen(res);
     if(blob&&res.ok)return res.blob().then(function(b){ return {ok:true, status:res.status, body:b}; },
      function(){ return {ok:false, status:res.status, body:null}; });
     return res.text().then(function(t){
@@ -1422,7 +1423,7 @@ var AUTH_VOICE_TALK_MS=9000;
 /* A PLAN'S MONTH OF TALKING IS NOT A DAY'S CAP. The voice answers both with a
    429, and only the body's code talk_month says the month is used up, so only
    that code is worded as a month. Every other 429 keeps the day's words. */
-var VOICE_MONTH_SAY='This month\'s talking time is used up. Typing still works.';
+var VOICE_MONTH_SAY='That\u2019s our talking time for this month. I\u2019m still here, so type to me.';
 function voiceMonth(status,code){return status===429&&code==='talk_month';}
 function authVoice(text,style,voice,signal,wait){
  text=authVoiceText(text);
@@ -1433,6 +1434,7 @@ function authVoice(text,style,voice,signal,wait){
  if(!s)b.device=authVoiceDevice();
  return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,wait,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
+  if(voiceMonth(r.status,r.body&&r.body.code)&&typeof talkRefused==='function')talkRefused();
   return {ok:false, status:r.ok?502:r.status, late:!!r.late,
    code:r.body&&typeof r.body.code==='string'?r.body.code:''};});}
 /* RAW PCM, PLAYED AS IT ARRIVES, 22 December. The mp3 stream is appended to a
@@ -1606,9 +1608,11 @@ function authVoiceStream(text,style,voice,signal){
   return fetch(AUTH_API+'/v2/voice/stream',{method:'POST',headers:h,body:JSON.stringify(b),
    signal:ctl.signal,cache:'no-store',credentials:'omit'});
  }).then(function(r){
+  if(typeof talkSeen==='function')talkSeen(r);
   var type=r.headers.get('content-type')||'',pcm=/^audio\/pcm(?:;|$)/i.test(type);
   /* a 429's code is read before close(), which aborts the body with it */
   if(!closed&&r.status===429)return r.json().catch(function(){return null;}).then(function(j){
+   if(j&&j.code==='talk_month'&&typeof talkRefused==='function')talkRefused();
    close();return {ok:false,status:429,code:j&&typeof j.code==='string'?j.code:'',cancelled:!!(signal&&signal.aborted)};});
   if(closed||!r.ok||!r.body||!(pcm||/^audio\/mpeg(?:;|$)/i.test(type))){
    close();return {ok:false,status:r.ok?502:r.status,cancelled:!!(signal&&signal.aborted)};

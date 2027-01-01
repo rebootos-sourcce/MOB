@@ -434,7 +434,8 @@ function achWonPress(a){
 function achClear(){
  /* leaving is the end of this opening: the next one plays its finished badges again */
  BADGEART.forget();
- var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null; ACH.two=false;}
+ var h=document.getElementById('ach'); if(h)h.innerHTML=''; ACH.sel=null; ACH.two=false;
+ BADGEART.release();}
 
 /* ---------- the last one looked at, ca-26 ---------- */
 function achLastGet(){

@@ -107,7 +107,9 @@ async function sumTalkGate(browser,FILE,ok,booted){
     stack:vis(document.getElementById('sumstack')), oneLine:Math.abs((b.t+b.b)/2-(n.top+n.bottom)/2)<60};});
   ok(g.oneLine&&g.btnR>g.nameL+300,'T1: '+at+'the name is left and the button right, on one line, '+JSON.stringify({nameL:g.nameL,btnR:g.btnR}));
   ok(Math.abs((g.nameL-g.stageL)-(g.stageR-g.btnR))<4,'T1: '+at+'one centred column, equal space either side, '+JSON.stringify({left:g.nameL-g.stageL,right:g.stageR-g.btnR}));
-  ok(g.readT-g.headB<60&&!g.panelShown,'T1: '+at+'the Reading sits directly under the name and the panel takes no room until it has turns, gap '+Math.round(g.readT-g.headB));
+  /* TURNED OVER 1 January: the Reading is on page 4, under its title; the page sits under the name */
+  const pageT=await p.evaluate(()=>document.querySelector('#sumbody .sm-page').getBoundingClientRect().top);
+  ok(pageT-g.headB<60&&!g.panelShown,'T1: '+at+'the page sits directly under the name and the panel takes no room until it has turns, gap '+Math.round(pageT-g.headB));
   ok(!g.hello&&g.stack,'T1: '+at+'the rail\'s Source AI door (#sumhello) steps aside here, the stack is on the left, '+JSON.stringify({rcol:g.rcol,hello:g.hello,stack:g.stack}));
   const b0=await state(p);
   ok(b0.btn==='idle'&&b0.pressed==='false','T1: '+at+'the button is idle, '+JSON.stringify({btn:b0.btn,pressed:b0.pressed}));
@@ -124,9 +126,9 @@ async function sumTalkGate(browser,FILE,ok,booted){
   ok(st2.tab===1&&st2.tab===(await p.evaluate(()=>TAB.SUMMARY))&&/summary/i.test(await p.evaluate(()=>location.hash+document.body.className)),'T2: '+at+'it stays on the Summary, '+JSON.stringify({tab:st2.tab}));
   ok(heard&&st2.btn==='listen'&&st2.pressed==='true','T2: '+at+'once played the button listens, pressed, '+JSON.stringify({btn:st2.btn,pressed:st2.pressed}));
   ok(st2.marks===1&&st2.panel.indexOf(line.slice(0,30))>=0,'T2: '+at+'the panel shows the line marked as Source AI\'s, '+JSON.stringify({marks:st2.marks}));
-  const g2=await p.evaluate(()=>{const e=document.getElementById('sumtalk').getBoundingClientRect(), h=document.querySelector('#sumbody .sg-name').getBoundingClientRect(), r=document.querySelector('#sumbody .s-readbox').getBoundingClientRect();
-   return {gapAbove:e.top-h.bottom, gapBelow:r.top-e.bottom};});
-  ok(g2.gapAbove<=32&&g2.gapBelow<=56&&g2.gapAbove>=0,'T2: '+at+'the panel opens right under the name and above the Reading, '+JSON.stringify(g2));
+  const g2=await p.evaluate(()=>{const e=document.getElementById('sumtalk').getBoundingClientRect(), h=document.querySelector('#sumbody .sg-name').getBoundingClientRect(), r=document.querySelector('#sumbody .sm-page').getBoundingClientRect();
+   const ty=document.getElementById('sumtype'); return {gapAbove:e.top-h.bottom, gapBelow:r.top-(ty?ty.getBoundingClientRect().bottom:e.bottom)};});
+  ok(g2.gapAbove<=32&&g2.gapBelow<=56&&g2.gapAbove>=0,'T2: '+at+'the panel opens right under the name and above the page, '+JSON.stringify(g2));
   /* ---- T3 the stack ---- */
   const n0=p.hv.texts.length;
   await p.evaluate(()=>window.__say('what is my root'));

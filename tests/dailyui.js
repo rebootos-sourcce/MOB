@@ -111,9 +111,8 @@ await section('a record',async()=>{
  const k=await page(p);
  ok(!k.sumday&&!k.today,'the Summary has no Today zone and no #sumday: '+JSON.stringify(k));
  ok(!k.plate,'and no plate with its coherence ring');
- /* the right rail stays on the Summary since the 29 November information rail
-    ruling; what steps aside is its Source AI door, because she talks in place here */
- ok(k.rcol&&!k.hello,'the information rail is drawn and its Source AI door steps aside, the talk is in place: '+JSON.stringify(k));
+ /* OVERRIDDEN 1 January, the owner: "we can get rid of the insight entirely on the right side." */
+ ok(!k.rcol&&!k.insight&&!k.hello,'there is no right rail and no Insight panel, the talk is in place: '+JSON.stringify(k));
  ok(k.talk,'Source AI\'s button is on the page, shown');
  ok(k.stack,'and the left rail is the stack');
  ok(await days(p)===before,'opening the Summary saves no day: CURP.summaries is unchanged');
@@ -154,8 +153,11 @@ await section('a worked example',async()=>{
   return Object.keys(cnt).filter(function(s){return cnt[s]>1;});});
  for(const nm of ['Sofia','Diane','Marcus','Angela','Derek','James']){
   await p.evaluate(nm=>{loadP(PEOPLE.findIndex(function(x){return x.nm===nm;}));setTab(TAB.SUMMARY);render();},nm); await p.waitForTimeout(250);
-  const d=await dupPage();
-  ok(d.length===0,nm+': no sentence is printed twice on the Summary: '+JSON.stringify(d.map(s=>s.slice(0,60))));}
+  /* TURNED OVER 1 January: the Summary is four pages, so each is probed */
+  for(const pg of [1,2,3,4]){
+   await p.evaluate(pg=>document.querySelector('#sumstackl .ss-bar[data-pg="'+pg+'"]').click(),pg);
+   const d=await dupPage();
+   ok(d.length===0,nm+' page '+pg+': no sentence is printed twice: '+JSON.stringify(d.map(s=>s.slice(0,60))));}}
  ok(errs.length===0,'no page errors: '+JSON.stringify(errs.slice(0,3)));
  await c.close();});
 

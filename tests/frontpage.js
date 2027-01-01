@@ -30,13 +30,14 @@ const path=require('path');
 const SIZES=[[1920,1000],[1280,800],[390,844]];
 const CASES=['Ana','Marcus','Ana, no time','empty'];
 
-async function show(pg,who,tab){
- await pg.evaluate(([who,tab])=>{
+async function show(pg,who,tab,page){
+ await pg.evaluate(([who,tab,page])=>{
   if(typeof OB!=='undefined'&&OB.open)obClose();
   if(!window.__anaT)window.__anaT=BIRTH.Ana.t;
   BIRTH.Ana.t=who==='Ana, no time'?'':window.__anaT;
   const nm=who==='empty'?'You':who.split(',')[0];
-  loadP(PEOPLE.findIndex(x=>x.nm===nm)); setTab(TAB[tab]); render();},[who,tab]);
+  loadP(PEOPLE.findIndex(x=>x.nm===nm)); setTab(TAB[tab]); render();
+  const row=tab==='SUMMARY'&&document.querySelector('#sumstackl .ss-bar[data-pg="'+(page||4)+'"]'); if(row)row.click();},[who,tab,page]);
  await pg.waitForTimeout(700);}
 
 function frontProbe(){
@@ -67,7 +68,7 @@ function frontProbe(){
  o.greyInColumn=[...body.querySelectorAll('.s-un')].filter(e=>e.getBoundingClientRect().height>0).length;
  const allowed=new Set();
  [said.join(" "),defs.join(" "),o.today,o.full,formulaBarHtml(formulaRead(r)).replace(/<[^>]*>/g,' '),
-  (document.getElementById('sumtalk')||{}).textContent||'',(document.getElementById('sumgift')||{}).textContent||'']
+  (document.getElementById('sumtalk')||{}).textContent||'',document.getElementById('sumstackl').textContent,(document.getElementById('sumgift')||{}).textContent||'']
   .forEach(t=>(String(t).match(/\d+/g)||[]).forEach(n=>allowed.add(n)));
  o.added=r.unread?[]:(body.innerText.match(/\d+/g)||[]).filter(n=>!allowed.has(n));
  o.long=[...body.querySelectorAll('.np-body .s-p,.np-chunk .s-p')].map(e=>e.textContent)
@@ -141,6 +142,11 @@ async function frontPageGate(browser,FILE,ok,booted){
    try{
     await show(pg,who,'SUMMARY');
     const o=await pg.evaluate(frontProbe);
+    /* TURNED OVER 1 January: the reading is page 4 and the birth sky is page 1 */
+    await show(pg,who,'SUMMARY',1); const o1=await pg.evaluate(frontProbe);
+    ['plate','marks','phase','want','rising','moon','sun'].forEach(k=>o[k]=o1[k]);
+    ok(!o1.side&&!o1.over.length&&!o1.cut.length&&!o1.edge.length,at+'page 1 too, got '+JSON.stringify([o1.side,o1.over.slice(0,2),o1.cut.slice(0,2),o1.edge.slice(0,2)]));
+    await show(pg,who,'SUMMARY');
     ok(o.white==='rgb(255, 255, 255)',at+'the page is white, got '+o.white);
     ok(!o.side,at+'no sideways scroll');
     ok(!o.over.length,at+'nothing overlaps, got '+JSON.stringify(o.over.slice(0,3)));

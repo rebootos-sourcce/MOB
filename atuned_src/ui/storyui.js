@@ -10689,7 +10689,8 @@ function stSrcSpeak(line,o){
      rest, the one thing the owner will not have (18 November). */
   if(mayThink&&!played&&window.SrcFace&&typeof SrcFace.think==='function')SrcFace.think(false);
   if(cqBare()&&!/^(?:stale|cut|talkedOver|held|empty)$/.test(why))stMuteMark(!played);
-  if(typeof o.onEnd==='function')try{o.onEnd(!!played,why);}catch(e){} };
+  if(typeof o.onEnd==='function')try{o.onEnd(!!played,why);}catch(e){}
+  if(typeof talkSpoke==='function')talkSpoke(); };
  var say=function(m){ if(!quiet&&!cqBare())status(m,'fail'); };
  var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
  /* THE SYNTHESIS LEG WEARS THE THINKING BREATH. A conversational reply, local
