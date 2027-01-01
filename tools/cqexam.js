@@ -463,7 +463,9 @@ const TALKS = {
   async second(B, port, log) {
     const x = FX.talks.second, by = {}; x.forEach(t => (t.alts ? t.alts.map(a => a[0]) : [t.h]).forEach(h => { by[h] = t.c; }));
     const p = await open(B, port, { reply: t => by[t] || 'What happened there?' }), out = {}, got = {}, req = {}, n = {};
-    for (const t of x) { const was = p.sent.length, r = await say(p, t.h, t.alts); log.push(r); if (t.check) { got[t.check] = r.reply; n[t.check] = p.sent.length - was; req[t.check] = p.sent[p.sent.length - 1] || {}; } }
+    /* she goes quiet when asked (his second talk, 1 January): no new line is the answer, and the line read back is the old one */
+    const lines = async () => (await shown(p)).filter(r => r.w === 'src').length, hushed = {};
+    for (const t of x) { const was = p.sent.length, h0 = await lines(), r = await say(p, t.h, t.alts); log.push(r); if (t.check) { hushed[t.check] = p.sent.length === was && (await lines()) === h0; got[t.check] = r.reply; n[t.check] = p.sent.length - was; req[t.check] = p.sent[p.sent.length - 1] || {}; } }
     const PLAN = /\bi(?:'ll| will| won't)\b|\bstay(?:ing)? with\b|\bthe thread\b|\bthis thread\b|different thread/i, PLACE = /sits in your|you(?: are|'re) carrying|solar plexus|\b(?:chest|stomach|throat|belly)\b/i,
       SWAP = /\b(?:shame|ashamed|sad|sadness|afraid|scared|fear|angry|anger|anxious|anxiety)\b/i, WORD = /^(?:any|a|i|it|he|she|shut|set)\b[^.!?]{0,12}\?|^\w+,? or \w+\?|\bwhat do you mean\b|\bany what\b/i;
     const one = s => (s.match(/\?/g) || []).length === 1, plain = s => String(s).replace(/[\u2018\u2019]/g, "'");
@@ -482,7 +484,7 @@ const TALKS = {
     out.second_small_is_sent = [n.small === 1 && /I felt small/.test(req.small.text || ''), n.small + ' sent: ' + (req.small.text || '')];
     put('second_small_again_is_answered', 'smallagain', s => one(s) && /\bsmall\b/i.test(s) && !SWAP.test(s) && !/i was asking/i.test(s));
     put('second_pay_attention', 'attention', s => one(s) && /\bsmall\b/i.test(s) && !SWAP.test(s) && !/missed it|god/i.test(s));
-    out.second_shut_up_asks_nothing = [!/\?/.test(got.shutup || ''), got.shutup || 'nothing said'];
+    out.second_shut_up_asks_nothing = [hushed.shutup || !/\?/.test(got.shutup || ''), got.shutup || 'nothing said'];
     /* a named feeling sets the aim, and is never sent with "ask nothing", even after two questions in a row */
     const aimed = ['doubt', 'rejected', 'hesitant', 'small', 'smallagain'].filter(k => n[k] > 0), bad = aimed.filter(k => !req[k].hint || !({ doubt: /know/, rejected: /reject/, hesitant: /hesita/, small: /small/, smallagain: /small/ })[k].test(req[k].hint) || req[k].ask === false);
     out.second_feeling_is_the_aim = [aimed.length >= 2 && !bad.length, aimed.length + ' sent. ' + bad.map(k => k + ': hint ' + JSON.stringify(req[k].hint || '') + ' ask ' + req[k].ask).join(' | ')];
@@ -609,7 +611,9 @@ const TALKS = {
       if (r.key === 'again') { await p.cx.close(); p = await page(); }
       await p.evaluate(() => { HUB.armed = null; ST_TEXT = ''; CURP.story.text = ''; CURP.story.reply = ''; SRC_CHAT.length = 0; srcFresh(); render(); });
       for (const b of r.before) await say(p, b);
-      now[r.now] = r.bad; const was = p.sent.length, x = await say(p, r.now); log.push(x); delete now[r.now];
+      now[r.now] = r.bad; const was = p.sent.length, h0 = (await shown(p)).filter(y => y.w === 'src').length, x = await say(p, r.now); log.push(x); delete now[r.now];
+      /* silence is the answer to "shut up" (his second talk, 1 January) */
+      if (r.id === 'guide_shut_up_is_silence' && p.sent.length === was && (await shown(p)).filter(y => y.w === 'src').length === h0) { out[r.id] = [true, 'silence']; continue; }
       const s = String(x.reply || '').replace(/[\u2018\u2019]/g, "'"), q = p.sent.length > was ? p.sent[p.sent.length - 1] : {};
       /* a turn the page answers by itself sends nothing, so there is no line to have sent */
       const right = p.sent.length === was ? !r.key : (q.guide || '') === r.key && (q.want || '') === r.want;
@@ -715,7 +719,7 @@ const TALKS = {
     await fresh(); let n = p.sent.length;
     const q1 = await go('add breathing to my ritual'), q2 = await go('box breathing'), q3 = await go('every day'), q4 = await go('any time'), was = await mine(() => ritPlans().length), q5 = await go('yes');
     const plans = await mine(() => ritPlans().map(x => ritName(x.steps)));
-    out.ask_adds_to_the_ritual = [/^(I can.t find that one\. )?Which one: .*Breathing/.test(q1) && /days/.test(q2) && /time/.test(q3) && /Add it\?$/.test(q4) && was === 0 && plans.length === 1 && plans[0] === 'Box Breathing' && /in your week/.test(q5) && p.sent.length === n, J([q1, q2, q3, q4, was, q5, plans])];
+    out.ask_adds_to_the_ritual = [/^(I can.t find that one\. )?We.ve got .*Breathing.*which sounds right\?$/.test(q1) && /days/.test(q2) && /time/.test(q3) && /Add it\?$/.test(q4) && was === 0 && plans.length === 1 && plans[0] === 'Box Breathing' && /in your week/.test(q5) && p.sent.length === n, J([q1, q2, q3, q4, was, q5, plans])];
     await mine(() => { CURP.rituals = []; }); await fresh(); n = p.sent.length;
     const d1 = await go('mark my ritual done'), d0 = await done(), d2 = await go('yes'), dn = await done(), d3 = await go('mark my ritual done');
     out.ask_marks_the_ritual_once = [d1 === 'Box Breathing. Mark it done for today?' && d0 === 0 && dn === 1 && d2 === 'Marked done for today.' && d3 === 'Today is already marked done.' && await done() === 1 && p.sent.length === n, J([d1, d0, d2, dn, d3])];

@@ -262,7 +262,7 @@ const body = async browser => {
     ok(/^Do you want .+, \d+ minutes?, or another\?$/.test(s), 'the press asks for the practice, leading with the one the builder leads with: ' + J(s));
     ok(await p.evaluate(x => x.indexOf(ritRead().c.called.nm) > 0, s), 'which is the builder\'s own pick');
     ok(await p.evaluate(() => HUB.log[0].said === 'start my ritual'), 'and the press is in the talk');
-    s = await type(p, 'another'); ok(/^We\u2019ve got .+, .+ or .+\. Which sounds right\?$/.test(s), 'another names three: ' + J(s));
+    s = await type(p, 'another'); ok(/^We\u2019ve got .+, .+ or .+, which sounds right\?$/.test(s), 'another names three: ' + J(s));
     s = await type(p, 'juggling'); ok(/^I can't find that one\. We\u2019ve got /.test(s), 'one that is not in the library is refused, never made up: ' + J(s));
     s = await type(p, 'box breathing'); ok(/Which days, or every day\?$/.test(s), J(s));
     s = await type(p, 'sometimes'); ok(s === 'Say every day, weekdays, or the days by name.', 'a day not said is asked for: ' + J(s));

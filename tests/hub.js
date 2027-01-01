@@ -118,7 +118,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await say(p, 'forty');
     const r = await rel(p), s = await said(p);
     ok(r.open && r.staged && r.ids.length > 0, 'the quick release stands at its ready screen: ' + JSON.stringify(r));
-    ok(/up to 40 lines\. This is a release\. Get comfortable .*Say yes when you're ready\. Start\?$/.test(s[0] || ''), 'CQ confirms the size and asks Start?: ' + JSON.stringify(s));
+    ok(/up to 40 lines\. This is a release\. Find a comfortable place .*Say yes when you're ready\. Start\?$/.test(s[0] || ''), 'CQ confirms the size and asks Start?: ' + JSON.stringify(s));
     /* REPLACED 24 December, owner: "without judgment". This held the line to the names of the addresses the
        words reached, which are often flaws. It is held to the person's own phrase now, and to none of those. */
     const names = await p.evaluate(() => RUN.qrReady.ids.map(i => BY[i].k.toLowerCase().replace(/\s*\([^)]*\)/g, '')));

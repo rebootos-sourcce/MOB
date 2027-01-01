@@ -202,6 +202,8 @@ function hubSetTake(v,armed){
  var line=!a&&HUBS_AGAIN.test(t)&&!((x.step==='k'||x.step==='ready'||x.step==='hello'||x.more||x.step==='pick'||x.step==='stay')&&HUB_YES.test(t))?hubSetAsk(x,x.line)
   :x.k==='avatar'?hubSetWho(v,t,x):x.k==='thread'?(a?'':hubThrHear(v,t,x))
   :x.step==='hello'?hubSetHello(v,t):hubSetPlan(v,t,x);
+ /* the pick-up question's answer is the talk's (ui/hubthread.js) */
+ if(!line&&x.since)return false;
  /* not read as an answer: the setup says where it is and waits. What they told of their day is still kept */
  if(!line){hubSetKeepSaid(x,v); return hubSetOff(x,!!a,'other');}
  hubSetKeepSaid(x,v); hubSay(line); return true;}
@@ -331,9 +333,12 @@ function hubSetPlan(v,t,x){
   :s==='on'?'Say every day, weekdays, or the days by name.':s==='at'?'Say an hour, like seven in the morning, or any time.':x.line);
  hubSetPut(D);
  return hubSetNext(D,'');}
+/* one sentence, 1 January: a choice said back ("box breathing") is read as the person's and not as her own voice
+   heard again only when the "or" and the question mark share a sentence (srcEcho, engine/evidence.js). Cut in two,
+   the pick was dropped without a word */
 function hubSetWhich(list,from,lead){
  var nm=list.map(function(p){return p.nm.replace(/^The /,'');});
- return hubSetAsk({k:'ritual',step:'k',from:from||0},(lead?lead+' ':'')+'We\u2019ve got '+(nm.length>1?nm.slice(0,-1).join(', ')+' or ':'')+nm[nm.length-1]+'. Which sounds right?');}
+ return hubSetAsk({k:'ritual',step:'k',from:from||0},(lead?lead+' ':'')+'We\u2019ve got '+(nm.length>1?nm.slice(0,-1).join(', ')+' or ':'')+nm[nm.length-1]+', which sounds right?');}
 
 /* ---------------- the yes and the no ---------------- */
 function hubSetRun(a){
