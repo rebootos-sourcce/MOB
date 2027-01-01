@@ -13899,9 +13899,15 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!i
    two turn together: what is picked, one line, their own words, one press.
    ============================================================ */
 html body.tab-intake #rpanel[data-avtone]{background:var(--af)!important;color:var(--at);border:0!important;border-radius:20px;box-shadow:none!important;transition:background-color 400ms ease-out}
-html body.tab-intake #rpanel[data-avtone] .lsec-hd{background:none!important;color:var(--at)!important}
+html body.tab-intake #rpanel[data-avtone] .lsec{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
+/* an unread record says so and has one press, so the list of places to start stays off this page */
+html body.tab-intake #rpanel #start{display:none!important}
+html body.tab-intake #rpanel[data-avtone] .lsec-hd{background:none!important;color:var(--at)!important;border:0!important}
 html body.tab-intake #rpanel[data-avtone] .lsec-hd span{color:var(--at)!important}
 html body.tab-intake #rpanel[data-avtone] #insharm{background:var(--ab)!important;color:var(--at)!important;border-radius:999px;width:60px!important;justify-content:center}
+html body.tab-intake #rpanel[data-avtone=night] :is(#insharm circle,#sumhello .sth-ring,#sumhello .sth-ring2){stroke:var(--at)!important}
+html body.tab-intake #rpanel[data-avtone=night] #sumhello .sth-dot{fill:var(--at)!important}
+html body.tab-intake #rpanel[data-avtone=night] #sumhello{box-shadow:inset 0 0 0 1px var(--ar)}
 html body.tab-intake #rpanel[data-avtone] :is(#insdisp,#insight){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--at)}
 html body.tab-intake #rpanel .avi{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;font:400 16px/22px var(--sans,inherit);color:var(--at)}
 .avi svg{display:block;flex:none}.avi .avr-ln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}

@@ -38,6 +38,12 @@ const open=async(w,h,ctx)=>{const c=ctx||await b.newContext({viewport:{width:w,h
   window.xsee=()=>{const c=document.querySelector('#avsf'),l=document.querySelector('.avf-lnk'),i=document.getElementById('insight'),r=document.getElementById('avrail');let h=0;
    if(c&&c.width){const o=document.createElement('canvas');o.width=220;o.height=188;const g=o.getContext('2d');g.drawImage(c,0,0,220,188);const d=g.getImageData(0,0,220,188).data;for(let k=0;k<d.length;k++)h=(h*31+d[k])|0;}
    return {list:r?r.innerHTML:'',mid:h+(l?l.innerHTML:''),ins:(i?i.innerText:'')+getComputedStyle(document.getElementById('rpanel')).backgroundColor};};
+  /* Insight's words against the ground really behind them, through every box up to the page, and whether its one press is on the page */
+  window.xread=()=>{const n=c=>{const m=c.match(/[\d.]+/g).map(Number);return [m[0],m[1],m[2],m[3]===undefined?1:m[3]];},L=c=>{const v=c.slice(0,3).map(x=>(x/=255)<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4));return .2126*v[0]+.7152*v[1]+.0722*v[2];};let low=99,at='';
+   document.querySelectorAll('#rpanel .lsec-hd span,#insight .avi-nm,#insight .avi-ns b,#insight .avi-ns span,#insight h2,#insight .avi-q,#insight .avi-go span,#insight .avi-bt').forEach(e=>{if(!e.getClientRects().length)return;let g=[255,255,255],s=[];for(let p=e;p;p=p.parentElement){const c=n(getComputedStyle(p).backgroundColor);if(c[3]){s.push(c);if(c[3]===1)break;}}s.reverse().forEach(c=>{g=g.map((x,i)=>x*(1-c[3])+c[i]*c[3]);});
+    const a=L(n(getComputedStyle(e).color)),b=L(g),k=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);if(k<low){low=k;at=e.className+' '+e.textContent.slice(0,20);}});
+   const b=document.querySelector('.avi-bt'),p=document.getElementById('rpanel').getBoundingClientRect(),z=b&&b.getBoundingClientRect(),o=[...document.querySelectorAll('#rpanel .lsec-bd>*')].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().height>4).map(e=>e.id);
+   return {low:+low.toFixed(2),at,btn:!b||(z.bottom<=p.bottom+.5&&z.top>=p.top),has:!!b,only:o.join()};};
   window.xq=s=>document.querySelector(s);
   window.xwho=n=>{loadP(n==='You'?0:PEOPLE.findIndex(x=>x.nm===n));setTab(TAB.INTAKE);render();renderAvatar();};
   window.xhit=s=>{const e=typeof s==='string'?xq(s):s;if(!e)return false;e.click();return true;};});
@@ -173,6 +179,8 @@ await q.evaluate(()=>{['torus','aura','kund'].forEach(k=>{if(xq('[data-avlay='+k
 await q.evaluate(()=>{['torus','aura','kund'].forEach(k=>xhit('[data-avlay='+k+']'));document.activeElement.blur();});await wait(300);ok(on===await shot(),'the white page is the same with every layer on and every layer off');
 await q.evaluate(()=>['torus','aura','kund'].forEach(k=>xhit('[data-avlay='+k+']')));
 
+{const Z=[];for(const w of ['Marcus','Ana','Gordon','Tomas','You']){await go(q,w);for(const s of ['be','rel']){await q.evaluate(s=>xhit('[data-avway='+s+']'),s);await wait(450);Z.push([w,s,await q.evaluate(()=>xread())]);}}
+ok(Z.every(z=>z[2].low>=4.5&&z[2].btn&&z[2].has&&z[2].only==='insharm,sumhello,insdisp'),'1920: Insight reads on its own ground, its press is on the page and nothing else stands in the column, '+JSON.stringify(Z.filter(z=>!(z[2].low>=4.5&&z[2].btn&&z[2].has&&z[2].only==='insharm,sumhello,insdisp'))));}
 console.log('=== words ===');
 const W0=[];for(const w of ['Marcus','Ana','Gordon','You']){await go(q,w);W0.push(await q.evaluate(()=>{let t='';const add=()=>{t+=' '+['#avrail','#insight','#avfig'].map(s=>xq(s).innerText+' '+[...xq(s).querySelectorAll('[data-tip],[aria-label]')].map(x=>(x.dataset.tip||'')+' '+(x.getAttribute('aria-label')||'')).join(' ')).join(' ');};
  for(const s of ['be','rel'])for(const r of ['[data-ava=whole]','[data-avrow=Crown]','[data-avrow=Root]','[data-avsubav=Warrior]','[data-avsubav=Creator]','[data-avsubav=Leader]']){xhit('[data-avtile=avatar]');xhit('[data-avway='+s+']');xhit(r);add();}for(const k of ['purpose','quest','questions']){xhit('[data-avtile='+k+']');add();}return t;}));}
@@ -182,6 +190,8 @@ await q.context().close();
 
 console.log('=== phone ===');
 const m=await open(390,844);
+{const Z=[];for(const w of ['Marcus','Ana','Gordon','Tomas','You']){await go(m,w);for(const s of ['be','rel']){await m.evaluate(s=>xhit('[data-avway='+s+']'),s);await wait(450);Z.push([w,s,await m.evaluate(()=>xread())]);}}
+ok(Z.every(z=>z[2].low>=4.5&&z[2].btn&&z[2].has&&z[2].only==='insharm,sumhello,insdisp'),'390: Insight reads on its own ground, its press is on the page and nothing else stands in the column, '+JSON.stringify(Z.filter(z=>!(z[2].low>=4.5&&z[2].btn&&z[2].has&&z[2].only==='insharm,sumhello,insdisp'))));}
 for(const w of ['Marcus','You']){await go(m,w);
  const o=await m.evaluate(async()=>{const r=s=>xq(s).getBoundingClientRect(),out={order:[r('#stage').top,r('#avrail').top,r('#insight').top],h:r('#stage').height,w:document.documentElement.scrollWidth,sw:!!xq('#avpn'),small:[],wide:[]};
   const look=()=>{document.querySelectorAll('#avrail button,#insight button').forEach(b=>{const z=b.getBoundingClientRect();if(!z.width)return;if(z.height<43.5)out.small.push((b.dataset.ava||b.className)+' '+Math.round(z.height));if(z.left<0||z.right>390.5)out.wide.push(b.dataset.ava||b.className);});};
