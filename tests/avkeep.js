@@ -37,10 +37,11 @@ const srv=http.createServer((q,s)=>{const y=q.url.split('?')[0]==='/source.html'
  /* CHANGED 1 January 2027: the day reading is one line and one press (ui/avinsight.js), so there is no cue and no scroll to ask about.
     What is asked is the same: the one thing to do is whole, in its plate and pressable at every desk height, under the longest line */
  await p.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Marcus'));setTab(TAB.INTAKE);render();});
- for(const [w,h] of [[1600,1000],[1440,900],[1920,1080]]){
+ for(const [w,h] of [[1600,1000],[1440,900],[1280,800],[1920,1080]]){
   await p.setViewportSize({width:w,height:h});await wait(500);
   const T=await p.evaluate(()=>{const b=x=>x.getBoundingClientRect(),out=[];document.querySelector('[data-ava=whole]').click();for(const s of ['be','rel'])for(const k of [null].concat(BANDS)){document.querySelector('[data-avway='+s+']').click();document.querySelector(k?'[data-avrow="'+k+'"]':'[data-ava=whole]').click();
    const P=b(document.getElementById('rpanel')),e=document.querySelector('.avi-bt');if(!e){out.push([s,k,'no press']);continue;}const A=b(e),t=document.elementFromPoint(A.left+A.width/2,A.top+A.height/2);
+   const H=document.querySelector('.avi-hero');if([...H.querySelectorAll('.avi-ns>div')].some(x=>b(x).right>b(H).right-4))out.push([s,k,'its numbers are cut']);
    if(!(A.top>=P.top&&A.bottom<=P.bottom+.5&&t&&e.contains(t)))out.push([s,k,Math.round(A.top),Math.round(A.bottom),Math.round(P.bottom)]);if(k)document.querySelector('[data-avrow="'+k+'"]').click();}return out;});
   ok(!T.length,w+' by '+h+': what to do is whole inside the plate and answers a press, for Whole and every point on both sides, '+JSON.stringify(T));}
 

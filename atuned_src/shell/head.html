@@ -13926,9 +13926,19 @@ html body.tab-intake #rpanel .avi h2{margin:32px 0 0;font:600 31px/41px var(--sa
 @media (min-width:901px){
 html body.tab-intake #rpanel[data-avtone]{padding:0 16px 16px!important}
 html body.tab-intake #rpanel #insight:has(>.avi){height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 84px);flex:none;display:flex;flex-direction:column}
-#insight>.avi{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none}#insight>.avi::-webkit-scrollbar{display:none}
-.avi>.avi-go{margin-top:auto}
+#insight>.avi{flex:1 1 auto;min-height:0;flex-wrap:nowrap;overflow-y:auto;scrollbar-width:none}#insight>.avi::-webkit-scrollbar{display:none}
+.avi>*{flex:none}
+.avi>.avi-go{margin-top:auto;position:sticky;bottom:0}
 }
+/* a laptop's column is narrow and short: the same parts, one size down, so the one press is always in sight */
+@media (min-width:901px) and (max-width:1799px),(min-width:901px) and (max-height:960px){
+.avi-hero{grid-template-columns:64px minmax(0,1fr);column-gap:12px;padding:16px 12px}
+.avi-rd,.avi-sq{width:64px;height:64px}.avi-rd svg,.avi-sq svg{max-width:40px;max-height:40px}
+.avi-nm{font-size:21px;line-height:26px}.avi-ns{gap:12px;margin-top:4px}.avi-ns b{font-size:25px;height:28px;line-height:28px}
+html body.tab-intake #rpanel .avi h2{margin-top:24px;font-size:25px;line-height:33px}
+.avi-q{margin:16px 0;font-size:17px;line-height:25px}.avi-go{margin-top:16px;font-size:17px;line-height:23px}.avi-go>span{margin-bottom:12px}
+}
+@media (min-width:901px) and (max-width:1399px){.avi-hero{grid-template-columns:48px minmax(0,1fr);column-gap:8px;padding:12px 8px}.avi-rd,.avi-sq{width:48px;height:48px}.avi-rd svg,.avi-sq svg{max-width:32px;max-height:32px}.avi-ns{gap:8px}}
 
 /* ============================================================
    THE RAIL'S COORDINATOR PASS, 20 December. Release and Become wear the tiles'
