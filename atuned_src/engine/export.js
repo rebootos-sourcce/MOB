@@ -209,7 +209,7 @@ if(typeof module!=='undefined'&&module.exports){
                   seedClear:seedClear, seedShare:seedShare, seedValid:seedValid, seedEmpty:seedEmpty, accuracy:accuracy, accCover:accCover, accCoverWord:accCoverWord,
                   CS_LAWW:CS_LAWW, CS_STORYW:CS_STORYW, CS_STORY_N:CS_STORY_N, CS_PARTIAL:CS_PARTIAL, sab33Detect:sab33Detect,
                   sabLevels:sabLevels, exprFill:exprFill, exprRead:exprRead,
-  /* gates */     verpScan:verpScan, verpApply:verpApply, verpFactor:verpFactor,
+  /* gates */     verpScan:verpScan, verpApply:verpApply, verpPair:verpPair, verpFactor:verpFactor,
                   verpRead:verpRead, verpShare:verpShare,
                   leanScan:leanScan, leanApply:leanApply, leanRead:leanRead,
                   VERPMIX:VERPMIX, LEANMIX:LEANMIX,

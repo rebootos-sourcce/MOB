@@ -741,6 +741,8 @@ jobs:
           - { gate: cqthread, timeout: 20, command: node tests/cqthread.js }
           # 31 December: four live talks replayed with the replies the AI sent (tests/seaqlistens.js)
           - { gate: cqhello, timeout: 20, command: node tests/cqhello.js }
+          # the hello is asked for before the press, 1 January (tests/hellofast.js)
+          - { gate: hellofast, timeout: 20, command: node tests/hellofast.js }
           - { gate: seaqlistens, timeout: 20, command: node tests/seaqlistens.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
           # 24 December: his own talk that night, replayed (tests/talkjudge.js)

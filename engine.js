@@ -890,7 +890,7 @@ var ANAT=[
     sided. The unit is the table's own aorta offset, not an atlas
     measurement. */
  {s:'Superior mesenteric plexus, round the artery\'s origin from the aorta at L1',
-  ids:[40], v:[[20,1]]},
+  ids:[40], v:[[20,0.7]]},
  /* THE NECK, moved from BMPROP on 21 November on the owner's ruling ("place
     the plexus and the nerves where they're supposed to be, and we'll figure
     out what words go there"), on the two neck knots ANATSPINE gained the same
@@ -946,7 +946,7 @@ var ANAT=[
     They come through under the xiphoid. CHANGED 25 December: the
     xiphisternal joint is level with T9 and the drawn breastbone ends there,
     so under it is the xiphoid's tip, T10, 17 on this count. Offset BMPROP's. */
- {s:'Anterior cutaneous branches of the thoraco-abdominal nerves, under the tip of the xiphoid at T10', ids:[46], v:[[17,-2],[17,2]]},
+ {s:'Anterior cutaneous branches of the thoraco-abdominal nerves, under the tip of the xiphoid at T10', ids:[46], v:[[17,-1.8],[17,1.8]]},
  /* THE REST OF BMPROP THAT A PAGE REACHES, 29 November, the same ruling and the same
     method as the eight above: a level read off a structure or a landmark a
     page of Rohen 7e labels, and the offset from the midline carried over
@@ -984,14 +984,21 @@ var ANAT=[
     below the body of the first lumbar vertebra: L1 to L2, one unit either
     side, the aorta offset 40 carries. */
  {s:'Thoracic sympathetic ganglia, the chain beside the seventh thoracic vertebra', ids:[59], v:[[14,-1.9],[14,1.9]]},
- {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-1],[20.5,1]]},
+ {s:'Aorticorenal ganglia, where the renal arteries leave the aorta at L1 to L2', ids:[39], v:[[20.5,-0.7],[20.5,0.7]]},
  /* 34, the greater splanchnic nerve. p.280 (item 12) draws it on the
     thoracic vertebrae below the right primary bronchus (5) down to the
     diaphragm (20); p.327 (items 4, 5 and 7) takes it through the lumbar part
     of the diaphragm into the celiac ganglion. From the bronchi at the
     tracheal bifurcation, T4 to T5, the Heart knot 11.5, to the celiac at
     19.5, both knots this ruler already has, so 15.5 is the middle. */
- {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-2],[15.5,2]]},
+ /* THE SOLAR GRID, 31 December, his words: "make sure that they're exact", then "a lot of these don't look like they're
+    lined up perfectly. Maybe I'd use a smaller grid". Heights are the vertebra each row cites and are unmoved, so no
+    pitch is. The step out from the midline is 0.7, about 1.4 cm (the point of the shoulder is 10.75 out, about 21 cm).
+    By standard anatomy, no page read gives a distance: the aorta and what hangs off it, one step left (35, 40, 44), its
+    ganglia one step each side (39); the crus two (37) and the vagal branches to the liver two right (47); the adrenals
+    three (43, 45); liver, spleen, pancreas and kidneys four (48, 41, 42, 38). 34 and 46 share a line just inside the
+    chain, which stands 1.9 out. The organs are not even left and right, so the points are not. */
+ {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-1.8],[15.5,1.8]]},
  /* 37, the lesser splanchnic nerve, which BMPROP's own research and
     NOSTRUCT's near candidate both read "Splanchnic Plexus" as. nodes.js
     has carried the name since 6 December, once canon.json moved first.
@@ -999,22 +1006,22 @@ var ANAT=[
     diaphragm, and p.334's schematic (item 32) brings it into the celiac and
     aorticorenal ganglia (9 and 37) just below the twelfth rib. A short
     course whose middle is the crus, T12, 19. */
- {s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-2.6],[19,2.6]]},
+ {s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-1.4],[19,1.4]]},
  /* 41, the splenic plexus. p.279 labels the splenic artery and splenic
     plexus (20) leaving the celiac trunk and celiac plexus (21) for the
     spleen (18), so it stands at the celiac level, 19.5, on the left. */
  /* MOVED 27 December in from 13 cm: the spleen stands about 4.5 to 6 cm left of
     the midline (anatomyatlases.org, Spleen). */
- {s:'Splenic plexus, along the splenic artery to the spleen', ids:[41], v:[[19.5,2.9]]},
+ {s:'Splenic plexus, along the splenic artery to the spleen', ids:[41], v:[[19.5,2.8]]},
  /* 42, the pancreatic plexus. No page read labels the plexus itself, so the
     landmark is the organ, as 74's is the muscle: p.325's horizontal section
     is printed as "at the level of 12th thoracic vertebra" and carries the
     pancreas (25) beside the superior mesenteric artery (23). T12 is 19. */
- {s:'Pancreatic plexus, over the body of the pancreas at T12', ids:[42], v:[[19,2.4]]},
+ {s:'Pancreatic plexus, over the body of the pancreas at T12', ids:[42], v:[[19,2.8]]},
  /* 48, the hepatic plexus. p.279 labels the proper hepatic artery and
     hepatic plexus (10) off the same celiac trunk (21), so the celiac level,
     on the right, the liver's side. */
- {s:'Hepatic plexus, along the hepatic artery from the celiac trunk', ids:[48], v:[[19.5,-3.4]]},
+ {s:'Hepatic plexus, along the hepatic artery from the celiac trunk', ids:[48], v:[[19.5,-2.8]]},
  /* 47, the hepatic branches of the anterior vagal trunk. p.327 (item 2)
     labels the anterior and posterior vagal trunks where the oesophagus
     passes the diaphragm, and p.278's schematic marks that narrowing "at the
@@ -1023,14 +1030,14 @@ var ANAT=[
     liver, on the right. */
  /* MOVED 27 December from 9 cm out at T10: they run from the food pipe opening
     across the lesser omentum to the liver hilum; this is the middle of that run. */
- {s:'Hepatic branches of the anterior vagal trunk, across the lesser omentum', ids:[47], v:[[18.5,-1.2]]},
+ {s:'Hepatic branches of the anterior vagal trunk, across the lesser omentum', ids:[47], v:[[18.5,-1.4]]},
  /* 35, the aortic plexus on the front of the abdominal aorta, between the
     superior and inferior mesenteric arteries: p.335 labels both ganglia on
     the aorta (10 and 25) and p.328 both arteries (2 and 25). The superior
     is at L1 (p.328 and 40 above); the inferior has no vertebra on any page
     read and is taken at L3, standard. L2, 21, is the middle, on the
     aorta's left like 40. A team pick, open to correction. */
- {s:'Abdominal aortic plexus, on the abdominal aorta between the two mesenteric arteries, L2', ids:[35], v:[[21,1]]},
+ {s:'Abdominal aortic plexus, on the abdominal aorta between the two mesenteric arteries, L2', ids:[35], v:[[21,0.7]]},
  /* 52, the thoracic aortic plexus. The plexus is unlabelled on every page
     read; the descending aorta is p.278's item 25, from the aortic arch (19)
     to the diaphragm, where p.334's schematic carries it into the abdomen.
@@ -1159,12 +1166,12 @@ var ANAT=[
     suprarenal plexus and the adrenal medulla sit on the kidney's upper pole,
     at T12, standard and not printed. Out from the midline 3.4, the distance
     the approved nerve art draws its renal plexuses at. */
- {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-3.4],[20.5,3.4]]},
+ {s:'Parshvasandhi, over the kidneys: the renal plexus at the kidney, L1 to L2', ids:[38], v:[[20.5,-2.8],[20.5,2.8]]},
  /* MOVED 27 December in from 6 cm: the gland sits above and to the inner side of the kidney. */
- {s:'The adrenal and its suprarenal plexus, above the kidney toward the spine, at T12', ids:[43,45], v:[[19,-2.8],[19,2.8]]},
+ {s:'The adrenal and its suprarenal plexus, above the kidney toward the spine, at T12', ids:[43,45], v:[[19,-2.1],[19,2.1]]},
  /* CHANGED 25 December: off the charts' mark, which stood under the drawn
     navel. The navel on this figure is at 42.3, 22.31 on this count. */
- {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], v:[[22.31,0]]},
+ {s:'Nabhi, the navel: the inferior mesenteric plexus', ids:[44], v:[[22.31,0.7]]},
  /* 25, the uterovaginal plexus, joined this place out of BMPROP on 30
     November. Rohen 7e labels no uterovaginal plexus on any plate, and its own
     index lists none (plexus, p.517 on: inferior hypogastric 347, 359 and 472,
@@ -2720,14 +2727,13 @@ function nodeStateOf(w){
  var x=weightShown(w);
  for(var i=0;i<NODESTATE_PROPOSED.length;i++) if(x>=NODESTATE_PROPOSED[i].at)return NODESTATE_PROPOSED[i];
  return NODESTATE_PROPOSED[NODESTATE_PROPOSED.length-1];}
-/* THE DOTS A PANEL FACE DRAWS BESIDE THE WORD, 28 December, approved as his
-   table: flowing none, then 2, 3, 4 and 5. One dot is left unused. Panels say
-   the word and the dots and keep the percent for hover, tap and the drill. */
-NODESTATE_PROPOSED.forEach(function(s,i){s.dots=[5,4,3,2,0][i];});
 /* A GOOD THING, OR A SHARE, IS NEVER IMPAIRED. Coherence, vitality, radiance,
    flow and the six action shares run the other way, more is more, so they get
    words of their own and one dot for each fifth. The team's pick. Read off the
-   whole percent the drill prints. */
+   whole percent the drill prints.
+   OVERRIDDEN 31 December: the panels read every row off NERVE5 with the nerve
+   mark, a good thing from its other end (stFace, ui/component.js). Nothing
+   calls amountOf now; it is held by the tests only. */
 const AMOUNTSTATE=[
  {at:81, nm:'full',   dots:5},
  {at:61, nm:'high',   dots:4},
@@ -5236,7 +5242,10 @@ var PMBANDS=[
  {k:'eye',   c:PAL['3rd Eye'],nm:'Third Eye', b:'3rd Eye',yp:10.57,r:8},
  {k:'throat',c:PAL.Throat,    nm:'Throat',    b:'Throat', yp:20.91,r:9},
  {k:'heart', c:PAL.Heart,     nm:'Heart',     b:'Heart',  yp:30.51,r:13},
- {k:'solar', c:PAL.Solar,     nm:'Solar',     b:'Solar',  yp:40.21,r:11},
+ /* MOVED 31 December, his words: "make sure that the solar plex points are in the correct location". The ring stood at
+    40.21, L2, under its own words (FLOWSEAT: celiac plexus, T12 to L1). It stands on the celiac plexus now, 19.5 on
+    ANATSPINE. hy is the height its pitch is read from, unmoved, because the pitch of a place never moves (15 December). */
+ {k:'solar', c:PAL.Solar,     nm:'Solar',     b:'Solar',  yp:37.8, hy:40.21,r:11},
  {k:'sacral',c:PAL.Sacral,    nm:'Sacral',    b:'Sacral', yp:47.02,r:10},
  {k:'root',  c:PAL.Root,      nm:'Root',      b:'Root',   yp:53.55,r:12}];
 /* THE CROWN AND THE THROAT, CORRECTED 11 DECEMBER (TASKS.md BI3a, BI3b).
@@ -5437,7 +5446,7 @@ var FIELDHZ={109:1074,110:1185,111:285,112:174};
 /* the whole register's span, the one place a player bounds a carrier */
 var REGISTER_LO=174, REGISTER_HI=1185;
 function regAnchors(){
- return PMBANDS.map(function(b){return {y:b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
+ return PMBANDS.map(function(b){return {y:b.hy||b.yp,hz:seatHz(b.b)};}).sort(function(a,b){return a.y-b.y;});}
 /* an address's measured height on the figure and its provenance, or a null y */
 function regHeight(n){
  var row=ANAT.find(function(r){return r.ids.indexOf(n.i)!==-1;});
@@ -11302,7 +11311,7 @@ var UNPACK_BASE={
  'avatar point throat':'Throat is about willpower.',
  'avatar point third eye':'Third eye is about perception.',
  'avatar point crown':'Crown is about your connection.',
- 'harmonic':'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
+ 'harmonic':'The harmonic plays your heaviest places, loudest first and rougher the lower your CQ, and once it is on a pick plays only that.',
  'harmonic speakers':'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, a few beats a second apart.',
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
@@ -17088,6 +17097,10 @@ function verpFactor(){var sh=verpShare();if(!sh)return 1;
 function verpRead(){var sh=verpShare();
  return VERP.map(function(v){return {k:v.k,nm:v.nm,side:v.side,d:v.d,mult:VERPMULT[v.k],
   pct: sh?Math.round(sh[v.k]*100):0, n:VERPMIX[v.k]};});}
+/* ONE ACTION BESIDE THE ONE ACROSS FROM IT, 31 December. pct is this action's
+   whole percent of the two (VERP_VS), null where neither was ever seen. n is how many times the two were seen. */
+function verpPair(k){var vs=VERP_VS[k], a=VERPMIX[k]||0, t=a+(VERPMIX[vs]||0);
+ return {vs:vs, n:t, pct:t>0?Math.round(100*a/t):null};}
 /* ---------- the lean ----------
    MATCH PRECEDENCE, ported from scanStory rather than invented. Every
    phrase from every list is scanned longest first, bounded by spaces, and a
@@ -51697,9 +51710,9 @@ function sonifyBand(band,mode){
         and when that is more than SONIFY_SCOPE_CAP, the distinct seat anchors
         of those leaves, which are registered data and never more than seven.
         Never an average, a mean pitch or a transposition.
-     no selection                                   the seat anchors of the
-        seats holding charge in the reading, so the hum is the active field;
-        an unread or empty field is silence
+     no selection                                   the heaviest few places of
+        this reading, voiced by its CQ (sonifyFieldScope); an unread field or
+        one with nothing held is silence
      any kind with no leaves (a law, a mask, a domain...)   the field scope,
         and why says so; it never guesses a tone for it
    An address with no registered tone contributes nothing. The cap is the one
@@ -51716,31 +51729,72 @@ function sonifyScopeOf(ident,kind,carriers,why){
   .sort(function(a,b){return a.hz-b.hz;});
  return {key:ident+'@'+list.map(function(c){return c.hz;}).join(','),kind:kind,carriers:list,why:why||''};
 }
-function sonifyFieldScope(r,why){
- var seats=(r&&!r.unread&&r.seats)?r.seats.filter(function(s){return s&&s.weight>0;}):[];
- return sonifyScopeOf('field','field',seats.map(function(s){return sonifySeatCarrier(s.seat);}),
-  why||(!r||r.unread?'no reading yet':seats.length?'':'no point holds charge'));
-}
+/* THE FIELD IS THE PERSON'S OWN, 31 December. His words: "If I toggle between
+   different people with different CQ, all fully zoomed out, and I hit their
+   tones, it seems to be playing the same tone over and over again." It was.
+   The field scope named the seven point notes for every point holding any
+   charge at all, which is nearly everyone, and charge moved only the loudness.
+
+   So the field is now the heaviest few PLACES, each at its own register tone.
+   A place's pitch still never moves (15 December): what differs between two
+   people is which places sound, how loud each is, and how the chord is voiced.
+
+     which    heaviest charge first, the lower address first on a tie, so one
+              reading is always one sound
+     how many three at CQ 100, four in the middle, five at CQ 0
+     how close two chosen tones keep a ratio apart, from SONIFY_GAP_LOW at CQ 0
+              to SONIFY_GAP_HIGH at CQ 100, and never under SONIFY_APART_HZ,
+              under which the ear hears one wavering pitch and not two
+     how loud the place's charge, times a share by its rank, so the heaviest
+              one leads clearly even where several hold the same charge
+     how rough one less CQ, handed to the player, which gives a low CQ chord
+              more upper harmonics and a high one nearly none
+
+   A CQ that is still waiting on laws (cqSuff) reads as the middle: a floor is
+   not a low score. */
+var SONIFY_APART_HZ=21, SONIFY_GAP_LOW=1.04, SONIFY_GAP_HIGH=1.26,
+    SONIFY_RANK_W=[1,0.55,0.38,0.28,0.22];
+function sonifyCoherence(r){
+ var c=cqFigure(r);
+ return c===null?0.5:Math.max(0,Math.min(1,c/100));}
+function sonifyFieldScope(r,why,mode){
+ var read=!!r&&!r.unread, held=read&&r.carrying?r.carrying.slice():[];
+ var c=read?sonifyCoherence(r):0.5, want=3+Math.round((1-c)*2),
+     ratio=SONIFY_GAP_LOW+(SONIFY_GAP_HIGH-SONIFY_GAP_LOW)*c, picked=[];
+ held.sort(function(a,b){return b.sq-a.sq||a.i-b.i;});
+ for(var i=0;i<held.length&&picked.length<want;i++){
+  var reg=sonifyRegister({kind:'address',id:held[i].i},mode||'harmonic');
+  if(!reg||reg.hz===null)continue;
+  if(picked.some(function(p){
+   return Math.abs(p.hz-reg.hz)<Math.max(SONIFY_APART_HZ,Math.min(p.hz,reg.hz)*(ratio-1));}))continue;
+  picked.push({hz:reg.hz,source:reg.source,id:held[i].i,w:held[i].sq*SONIFY_RANK_W[picked.length]});}
+ var sc=sonifyScopeOf('field','field',picked,
+  why||(!read?'no reading yet':picked.length?'':'nothing held'));
+ sc.rough=Math.round((1-c)*100)/100;
+ /* the balance and the voicing are part of what sounds, so two people with the
+    same places are still two scopes and a switch between them is heard */
+ sc.key+='|'+sc.carriers.map(function(x){return x.w.toFixed(2);}).join(',')+'|'+sc.rough;
+ return sc;}
 function sonifyScope(sel,r,mode){
  if(mode!=='linear'&&mode!=='harmonic')return null;
- if(!sel||typeof sel!=='object'||Array.isArray(sel)||!sel.kind)return sonifyFieldScope(r);
+ if(!sel||typeof sel!=='object'||Array.isArray(sel)||!sel.kind)return sonifyFieldScope(r,'',mode);
  var k=sel.kind, ids;
  if(k==='addr'||k==='atom'){
   var one=Number.isInteger(sel.i)?sonifyRegister({kind:'address',id:sel.i},mode):null;
-  if(!one)return sonifyFieldScope(r,'that address is not registered');
+  if(!one)return sonifyFieldScope(r,'that address is not registered',mode);
   if(one.hz===null)return sonifyScopeOf('address:'+sel.i,'address',[],'that address has no registered tone');
   return sonifyScopeOf('address:'+sel.i,'address',[{hz:one.hz,source:one.source,id:sel.i}],'');
  }
  if(k==='seat'){
   var sc=typeof sel.nm==='string'?sonifySeatCarrier(sel.nm):null;
-  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no tone anchor');
+  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no tone anchor',mode);
  }
  if(SONIFY_SCOPE_SPACE[k]){
   var tag=k+':'+sel.nm;
   if(k==='fet')ids=sonifyPatternIds({parts:W.filter(function(n){return n.cf===sel.nm;})});
   else{
    var o=(r&&!r.unread&&typeof sel.nm==='string')?insFind(r,k,sel.nm):null;
-   if(!o)return sonifyFieldScope(r,'that '+k+' is not in this reading');
+   if(!o)return sonifyFieldScope(r,'that '+k+' is not in this reading',mode);
    ids=sonifyPatternIds(o);
   }
   var rows=ids.map(function(i){return sonifyRegister({kind:'address',id:i},mode);})
@@ -51751,7 +51805,7 @@ function sonifyScope(sel,r,mode){
   var seats=[]; ids.forEach(function(i){var n=BY[i], c=n&&sonifySeatCarrier(n.b); if(c)seats.push(c);});
   return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its point anchors');
  }
- return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays');
+ return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays',mode);
 }
 /* ============================================================
    THE AVATAR HARMONIC SIGNATURE, AVF-07, 5 December. Stage 2b of the Avatar
@@ -51991,8 +52045,8 @@ function ahsVoices(sig,ceil){
    not chordOf's number. chordOf weighs each address by its clarity squared,
    which is the Avatar's reading, the light that shows through. A level
    pressed on the Chain is pressed because of what it still holds, and the
-   Field hum already reads charge for its loudness (insHarmWeighField, ui/
-   insharm.js), so this weighs each note by the charge its addresses hold:
+   Field hum already reads charge for its loudness (sonifyFieldScope,
+   engine/sonification.js), so this weighs each note by the charge its addresses hold:
    sq/10, summed over the leaves that sound that note. Measured on James's
    Micromanager the two numbers differ, which tests/harmtone.js holds (CH).
 
@@ -52477,7 +52531,7 @@ if(typeof module!=='undefined'&&module.exports){
                   seedClear:seedClear, seedShare:seedShare, seedValid:seedValid, seedEmpty:seedEmpty, accuracy:accuracy, accCover:accCover, accCoverWord:accCoverWord,
                   CS_LAWW:CS_LAWW, CS_STORYW:CS_STORYW, CS_STORY_N:CS_STORY_N, CS_PARTIAL:CS_PARTIAL, sab33Detect:sab33Detect,
                   sabLevels:sabLevels, exprFill:exprFill, exprRead:exprRead,
-  /* gates */     verpScan:verpScan, verpApply:verpApply, verpFactor:verpFactor,
+  /* gates */     verpScan:verpScan, verpApply:verpApply, verpPair:verpPair, verpFactor:verpFactor,
                   verpRead:verpRead, verpShare:verpShare,
                   leanScan:leanScan, leanApply:leanApply, leanRead:leanRead,
                   VERPMIX:VERPMIX, LEANMIX:LEANMIX,
@@ -54588,7 +54642,7 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{LAW
    computeSeen), store nothing and change nothing.
 
    NO LINK IS MADE HERE. Every row is one the engine already holds: the
-   address table (nerve, seat), seatHz, nerveStateOf, the chain compute()
+   address table (nerve, seat), seatHz, nerve5Of, the chain compute()
    built, maskRing's seats, ARCH's seat for an archetype already theirs,
    ARCHDOM, rootOverlap for the birth date, and their own two avatar answers.
    A thing the record has no row for is null, and nothing is said of it.
@@ -54658,7 +54712,7 @@ function surgeryRead(p,r,at){
   place:surgRow(SURG_PLACE[n.b],src),
   chakra:surgRow(SURG_CHAKRA[seat],'app'),
   nerve:surgRow(n.n,'app'),
-  state:surgRow(nodeStateOf(n.sq).nm,src),
+  state:surgRow(nerve5Of(n.sq).nm,src),
   load:surgRow(Math.round(weightShown(n.sq)*10),src),
   toneHz:surgRow(typeof hz==='number'&&isFinite(hz)?hz:null,'app'),
   saboteur:surgRow(sab&&surgName(sab.nm),src),

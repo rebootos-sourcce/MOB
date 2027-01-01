@@ -2329,7 +2329,7 @@ var UNPACK_BASE = {
 'avatar point throat': 'Throat is about willpower.',
 'avatar point third eye': 'Third eye is about perception.',
 'avatar point crown': 'Crown is about your connection.',
-'harmonic': 'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
+'harmonic': 'The harmonic plays your heaviest places, loudest first and rougher the lower your CQ, and once it is on a pick plays only that.',
 'harmonic speakers': 'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, a few beats a second apart.',
 'harmonic signature': 'Your harmonic signature is one sound made of the seven point notes, each as loud as that point is clear, and the number is where that sound centers, in hertz.',
 'previous milestone': 'A milestone is a moment your reading was saved, when you committed a story or ran a release, and this is how far the number moved since the one before it.',
@@ -8390,7 +8390,11 @@ function impRoomPaint(r){
   let hpre=0, hrel=0;
   if(!RM) for(const f of rawFx){ const ag=(pn-f.t0)/1000; if(ag<0.08) hpre=Math.max(hpre,EIN(ag/0.08)); else if(ag<0.5) hrel=Math.max(hrel,Math.exp(-(ag-0.08)/0.1)); }
   {
-   let cs=R*0.11*(1-0.16*pre)*(1+0.45*beatE)*(1+0.1*hiE)*(1-0.15*hpre)*(1+0.3*hrel)*(1+0.12*brG);
+   /* THE CENTRE STANDS INSIDE THE RED RING, 1 January. His words: "the circle is on top of the red chakras ... it
+      just looks like a bug. I want it to be slightly smaller than the chakras." The root's ring is at 0.2 R and
+      this outline stood at 0.209 and breathed past it. 0.084 puts it at 0.16, and the cap below holds it there
+      when a beat or a hit swells it. Was 0.11. */
+   let cs=R*0.084*(1-0.16*pre)*(1+0.45*beatE)*(1+0.1*hiE)*(1-0.15*hpre)*(1+0.3*hrel)*(1+0.12*brG);
    let ca=(0.32+0.1*breath*(RM?0:1))*(1-0.35*pre)+0.55*beatE+0.25*hiE+0.1*brG+0.22*actE*attC;
    /* the breath leaves from the centre: it swells first, the rings follow */
    cs*=1+0.14*actE*attC;
@@ -8406,7 +8410,7 @@ function impRoomPaint(r){
       centre, each as far from it as it is wide, turning once in 52 seconds and breathing with the face,
       and the one ring at twice that radius that holds them. Fixed geometry, no figure in it: the reading
       is the arc and the rings, not this. Asleep it is folded to nothing, and the first note opens it. */
-   { const fo=wk?Math.max(0,wk.flower):1, pr=cs*0.95*(1+0.06*breath)*fo, rot=(RM?0:VX.rot)-(1-fo)*0.6, ke=Math.min(1,fo); COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
+   { const fo=wk?Math.max(0,wk.flower):1, pr=Math.min(cs*0.95*(1+0.06*breath),R*0.088)*fo, rot=(RM?0:VX.rot)-(1-fo)*0.6, ke=Math.min(1,fo); COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
      for(let k=0;k<7;k++){ const a=rot+k*TAU/7, px=ox+Math.cos(a)*pr, py=oy+Math.sin(a)*pr, q=rgb(SEATCOL[k]);
        lx.globalAlpha=1; lx.beginPath(); lx.arc(px,py,pr,0,TAU); lx.strokeStyle=`rgba(${q[0]},${q[1]},${q[2]},${(0.42+0.2*breath+0.3*hrel)*ke})`; lx.stroke();
        blit(lx,HOT,ox+Math.cos(a)*pr*2,oy+Math.sin(a)*pr*2,cs*0.16,(0.5+0.3*breath)*ke); }

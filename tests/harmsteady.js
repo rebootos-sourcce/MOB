@@ -122,7 +122,7 @@ const g=n=>console.log('\n'+n), J=JSON.stringify;
   const o=await LISTEN(null,computeSeen(),24), worst={L:0,R:0}, notes=[...new Set((o.by[0]?o.by:o.hz))];
   for(const [k,x,d] of [['L',o.L,0],['R',o.R,4]])notes.forEach(f=>{const v=[];for(let t=4;t<23;t+=.25)v.push(AMP(x,f+d,t,.5));worst[k]=Math.max(worst[k],THROB(v,.25));});
   return {hz:o.hz,notes,worst,strikes:o.strikes,L:READ(o.L,2,23.5),R:READ(o.R,2,23.5)};});
- ok(ch.notes.length>=5&&ch.worst.L<=1.5&&ch.worst.R<=1.5,'the whole field, '+ch.notes.length+' notes: the least steady throbs '+ch.worst.L+' per cent on the left and '+ch.worst.R+' on the right');
+ ok(ch.notes.length>=4&&ch.worst.L<=1.5&&ch.worst.R<=1.5,'the whole field, '+ch.notes.length+' notes: the least steady throbs '+ch.worst.L+' per cent on the left and '+ch.worst.R+' on the right');
  ok(ch.strikes===1&&ch.L.peak<=.1&&ch.R.peak<=.1,'struck once, peaks '+ch.L.peak+' and '+ch.R.peak+', '+ch.L.db+' dB');
 
  g('CL  notes too close to be two notes');
@@ -130,7 +130,7 @@ const g=n=>console.log('\n'+n), J=JSON.stringify;
   const was=PEOPLE.indexOf(CURP), out={n:0,close:0,bad:[],off:[],share:[]}; let pick=null, before=0;
   if(typeof sfxHeldNotes!=='function')return {none:true};
   for(let i=0;i<PEOPLE.length;i++){loadP(i);const q=computeSeen();if(q.unread)continue;
-   for(const s of KIN(q)){const sc=sonifyScope(s,q,sonifyMode());insHarmWeighField(sc,q);const row=insBloomRow(sc);if(!row)continue;out.n++;
+   for(const s of KIN(q)){const sc=sonifyScope(s,q,sonifyMode());const row=insBloomRow(sc);if(!row)continue;out.n++;
     const f=row.held.map(n=>n.f).sort((a,b)=>a-b), all=row.hz.slice().sort((a,b)=>a-b);
     if(all.some((h,j)=>j&&h-all[j-1]<20)){out.close++;if(all.some((h,j)=>j&&h-all[j-1]<4)&&!pick&&all.length===2||(!pick&&all.some((h,j)=>j&&h-all[j-1]<4)))pick={i,s};}
     if(f.some((h,j)=>j&&h-f[j-1]<20))out.bad.push(f);
@@ -186,19 +186,22 @@ const g=n=>console.log('\n'+n), J=JSON.stringify;
  g('PL  where each note stands');
  const pl=await pg.evaluate(()=>{
   if(typeof instrPlaces!=='function')return {none:true};
-  const q=computeSeen(), sc=sonifyScope(null,q,sonifyMode()); insHarmWeighField(sc,q); const notes=insBloomRow(sc).held;
+  const q=computeSeen(), sc=sonifyScope(null,q,sonifyMode()); const notes=insBloomRow(sc).held;
   const at=instrPlaces(notes), by=notes.map((n,i)=>({f:Math.round(n.f),pk:n.pk,side:at[i].side,db:at[i].db})).sort((a,b)=>a.f-b.f);
   const one=instrPlaces([notes[0]])[0];
+  const even=instrPlaces(notes.map(n=>({f:n.f,pk:1}))).map(p=>p.side);
   const periods=by.map((n,j)=>INSTR_PER+j*INSTR_PER_STEP);
-  return {by,one,fast:Math.min(...periods),drift:INSTR_DRIFT_DB};});
- ok(!pl.none&&pl.by[0].f===396&&pl.by[1].f===417&&pl.by[0].side===-pl.by[1].side&&pl.by[0].db===20&&pl.by[1].db===20&&pl.by.slice(2).every(n=>n.db===8),'396 and 417 stand on opposite sides, 20 dB apart, the other five 8 to a side: '+(pl.none?'':J(pl.by.map(n=>n.f+(n.side<0?'L':'R')))));
- ok(!pl.none&&new Set(pl.by.slice(2).map(n=>n.side)).size===2&&pl.one.side===0,'both sides carry notes, and a note alone stands between');
+  return {by,one,even,fast:Math.min(...periods),drift:INSTR_DRIFT_DB};});
+ /* RE-RULED 31 December: the field is the person's heaviest places and no longer the seven point notes, so the two
+    lowest are whichever two sound */
+ ok(!pl.none&&pl.by.length>=4&&pl.by[0].side===-pl.by[1].side&&pl.by[0].db===20&&pl.by[1].db===20&&pl.by.slice(2).every(n=>n.db===8),'the two lowest stand on opposite sides, 20 dB apart, the rest 8 to a side: '+(pl.none?'':J(pl.by.map(n=>n.f+(n.side<0?'L':'R')))));
+ ok(!pl.none&&new Set(pl.even).size===2&&new Set(pl.by.map(n=>n.side)).size===2&&pl.one.side===0,'both sides carry notes, notes of one level share them, and a note alone stands between: '+J(pl.even));
  ok(!pl.none&&pl.fast>=20&&pl.drift===3,'the drift is 3 dB each way and no quicker than once in '+pl.fast+' seconds');
 
  g('RM  the room may not change what louder means');
  const rm=await pg.evaluate(async()=>{
   if(typeof instrChord!=='function')return {none:true};
-  const q=computeSeen(), sc=sonifyScope(null,q,sonifyMode()); insHarmWeighField(sc,q);
+  const q=computeSeen(), sc=sonifyScope(null,q,sonifyMode());
   const listen=insBloomRow(sc).held, play=ahsVoices(ahsNow(),AVH_CEIL).map(v=>({f:v.hz,pk:v.amp,w:AVH_W})), real=instrAir;
   const amp=(x,sr,f,s)=>{const n=2*sr,o=Math.round(s*sr),k=2*Math.PI*f/sr;let c=0,d=0,W=0;for(let i=0;i<n;i++){const w=.5-.5*Math.cos(2*Math.PI*i/n),a=k*(o+i);c+=w*x[o+i]*Math.cos(a);d+=w*x[o+i]*Math.sin(a);W+=w;}return 2*Math.hypot(c,d)/W;};
   const run=async(notes,ear,sr,spk,flat)=>{

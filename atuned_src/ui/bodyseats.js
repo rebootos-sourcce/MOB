@@ -62,10 +62,14 @@ function bmSeatRing(g,x,y,p,c0,px,hot,on){
  if(hot){g.beginPath();g.arc(x,y,r+sh+4.5*px,0,BMTAU);g.strokeStyle='rgba(239,237,232,.9)';g.lineWidth=1.4*px;g.stroke();}}
 /* the hairline flow thread, seat to seat up the spine */
 /* THE STATE MARK, only where a seat is impaired: the app's own five shapes
-   (NERVE5GLYPH, ui/component.js) at the foot of its ring, on the spine line */
+   (NERVE5GLYPH, ui/component.js) at the foot of its ring, on the spine line.
+   It reads the seat's LOAD, 31 December, the same figure and table as the
+   seat's word, so one seat never wears two states. Where the pill beside two
+   figures draws the mark itself (.bm-spd, ui/map.js), the canvas draws none */
 var BMMARKP={};
-function bmStateMark(g,x,y,p,px,c,rad){
- var k=bmGlowKey(p); if(k==='open')return;
+function bmMarkKey(band){var l=bmSeatLoad(band);return l==null?'open':nerve5Of(l/10).k;}
+function bmStateMark(g,x,y,k,px,c,rad){
+ if(k==='open')return;
  var R=rad||bmMarkRad(), f=R*px/NV5R;
  g.save();g.beginPath();g.arc(x,y,(R+1.7)*px,0,BMTAU);g.fillStyle='rgb('+bmNight()+')';g.fill();
  g.translate(x-12*f,y-12*f);g.scale(f,f);g.lineWidth=1.7*px/f;g.lineCap='round';g.lineJoin='round';
@@ -163,10 +167,10 @@ function bmDrawBar(g){
   g.strokeStyle=hot?'rgba(239,237,232,.9)':bmRgba(c,.45+.5*own);g.lineWidth=hot?1.4:1;g.stroke();
   bmSeatDisc(g,m,seat,z,flow);
   g.globalAlpha=1;});
- /* a closed seat's state mark is a badge on the lower right of its disc, inside its own pill, so pills never collide on a
-    short window */
- if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
-  bmStateMark(g,x0+BMPILLMX,Y[m.k].at+BMPILLMY,m.pass,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
+ /* a seat's state mark, a badge on the lower right of its disc, inside its own pill so pills never collide on a short
+    window. Only the practitioner's pill, which prints a figure and no mark of its own, draws it here */
+ if(flow&&BM.host&&BM.host.id==='prbody')L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
+  bmStateMark(g,x0+BMPILLMX,Y[m.k].at+BMPILLMY,bmMarkKey(m.b),1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
  g.globalAlpha=1;page();}
 /* CHANGED 26 December: ON A PHONE THE SEVEN STAND BESIDE THE FIGURE, as on the desk. One column in the margin right of
    the arm and hand, each disc at its own height, a hairline in to its point on the body; the glows are behind the discs.
@@ -196,7 +200,7 @@ function bmDrawSide(g){
   bmSeatDisc(g,m,seat,z,flow);
   g.globalAlpha=1;});
  if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
-  bmStateMark(g,cx+BMPILLMX-BMPILLH/2,Y[m.k].at+BMPILLMY,m.pass,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
+  bmStateMark(g,cx+BMPILLMX-BMPILLH/2,Y[m.k].at+BMPILLMY,bmMarkKey(m.b),1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
  g.globalAlpha=1;page();}
 /* each seat's point on one figure, at the end of its leader: a small open marker over the channels and under the nodes.
    One each for Crown and Root too: the top of the head and the base of the spine */
@@ -369,7 +373,7 @@ function bmDrawSeats(g){
   bmSeatRing(g,ox,m.y,p,bmSeatC(m.b),px,BMHOTSEAT===m.k||PMPICK===m.k,flow);
   var sb=PMBANDS.filter(function(b){return b.b===m.b;})[0], sf=sb?sonifyPulse('chakra:'+sb.k):0;
   if(sf>0){g.beginPath();g.arc(ox,m.y,BMSEATR+3*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}});
- if(flow)L.forEach(function(m){bmStateMark(g,ox,m.y+BMSEATR+bmMarkRad()*.56*px,m.pass,px,bmTone(bmSeatC(m.b),m.pass));});}
+ if(flow)L.forEach(function(m){bmStateMark(g,ox,m.y+BMSEATR+bmMarkRad()*.56*px,bmMarkKey(m.b),px,bmTone(bmSeatC(m.b),m.pass));});}
 /* the skull's own line stops at the crown's ring, and at the root's mark,
    instead of running through them */
 function bmCrownMask(){
