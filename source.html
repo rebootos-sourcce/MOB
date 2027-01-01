@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8144 51e2a827 2026-12-31 22:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v8160 3f9f98b1 2027-01-01 01:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -11647,6 +11647,30 @@ body.tab-settings .mid .col{display:none}
 .ac-stub{cursor:default}
 .ac-stub .ac-rv{color:var(--dim);font-style:normal}
 .ac-act{gap:12px}
+/* the Help page, 31 December */
+.hp-lead{display:flex;flex-direction:column;align-items:center;gap:14px;padding:26px 22px;text-align:center;
+ border:1px solid var(--edge);border-radius:var(--r-s);background:var(--panel)}
+.hp-ic,.hp-t svg{fill:none;stroke:var(--c);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.hp-ic{width:44px;height:44px;stroke-width:1.1}
+.hp-tx h3{margin:0 0 4px;font-size:18px;font-weight:var(--w-text);color:var(--ink)}
+.hp-tx p{margin:0 auto;text-wrap:balance;font-size:14px;line-height:1.55;color:var(--mid);max-width:56ch}
+.hp-ts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.hp-t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:116px;padding:16px;
+ font:inherit;font-size:14.5px;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:var(--r-s);cursor:pointer;
+ transition:border-color var(--t-element) var(--ease-out)}
+.hp-t svg{width:30px;height:30px}
+.hp-t:hover,.hp-t:focus-visible{border-color:var(--c)}
+.hp-qa details{border-bottom:1px solid var(--edge)}
+.hp-qa summary{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:56px;padding:9px 15px;
+ font-size:15px;color:var(--ink);cursor:pointer;list-style:none}
+.hp-qa summary::-webkit-details-marker{display:none}
+.hp-qa summary i{width:9px;height:9px;flex:0 0 auto;margin-right:4px;border-right:1.5px solid var(--dim);border-bottom:1.5px solid var(--dim);
+ transform:rotate(45deg);transition:transform var(--t-element) var(--ease-out)}
+.hp-qa details[open] summary i{transform:rotate(225deg)}
+.hp-qa p{margin:0;padding:0 15px 17px;text-align:left;font-size:14.5px;line-height:1.6;color:var(--mid);max-width:66ch}
+.hp-more{display:flex;align-items:center;justify-content:center;min-height:52px;padding:0 15px;font-size:14px;color:var(--ink)}
+@media (max-width:700px){.hp-t{min-height:104px;padding:12px 6px;font-size:13.5px;text-align:center}
+ .hp-ts{gap:10px}}
 .ac-edit input{background:var(--sunk);border:1px solid var(--edge);color:var(--ink);
  border-radius:var(--r-xs);padding:9px 11px;font-family:var(--sans);font-size:14px;
  min-height:var(--tap);max-width:260px}
@@ -14331,11 +14355,16 @@ html body.tab-energy #bmregs .bm-pl{font-weight:400;letter-spacing:0;color:var(-
 html body.tab-energy #bmregs .bm-pl.bm-pl2{text-align:right}
 /* ONE TILE FOR EVERY PART. CHANGED 24 December, owner ruling, his words: "they all have slightly different looks. Like
    when I press an arm versus chest, they have completely different stylized looks." White with a hairline; holding charge
-   is the seat-coloured bar and a bolder name; empty is a quieter word on the same tile; selected is one look for both
+   is the seat-coloured fill and a bolder name; empty is a quieter word on the same tile; selected is one look for both
    (the empty rule that stood here came after the selected one and overrode it) */
 html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(30,60,80,.16)}
 html body.tab-energy #bmregs .bm-pt:not(.nc) .bm-ptnm,html body.tab-energy #bmregs .bm-pt.on .bm-ptnm{font-weight:600}
-html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:var(--c);border-radius:0 2px 2px 0;pointer-events:none}
+/* CHANGED 31 December, owner ruling, his words: "if that button was going vertically up, like the color was filling in,
+   showing charge". The 3 px bar along the foot is gone: the tile fills from the bottom to the charge, in the seat's colour,
+   soft enough for the word to read at every height. No line at its level: across the word it read as struck through */
+html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;height:var(--w);
+ min-height:3px;background:color-mix(in srgb,var(--c) 34%,transparent);pointer-events:none}
+html body.tab-energy #bmregs .bm-pt .bm-ptnm{position:relative}
 /* CHANGED 24 December, owner ruling: white and raised (bodymenu3, has a reading) was read as selected. A held part is the
    ink tile ringed in the blue its region is lit with on the figure */
 html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{box-shadow:0 0 0 2px var(--tw-raise,#FFFFFF),0 0 0 4.5px #2F8FBF}
@@ -83244,6 +83273,9 @@ if(typeof ResizeObserver!=='undefined'){
  new ResizeObserver(function(){
   var b=cv.getBoundingClientRect();
   if(Math.abs(b.width-CW)<0.5&&Math.abs(b.height-CH)<0.5)return;
+  /* LEAVING THE FIELD IS NOT A RESIZE. The canvas is put away, its box reads nothing, and that rendered the whole
+     app a second time on every arrival at another page. The Field lays itself out on the way back (setTab). */
+  if(!b.width&&!b.height&&S.tab!==TAB.FIELD)return;
   atuFrame(layoutRender);}).observe(cv);}   /* the canvas, not the stage: the stage
     is a grid and the wheel's cell resizes without the stage doing so. */
 function arcP(r0,r1,a0,a1){g.beginPath();g.arc(CX,CY,r0,a0,a1);g.arc(CX,CY,r1,a1,a0,true);g.closePath();}
@@ -92624,7 +92656,11 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   let hpre=0, hrel=0;
   if(!RM) for(const f of rawFx){ const ag=(pn-f.t0)/1000; if(ag<0.08) hpre=Math.max(hpre,EIN(ag/0.08)); else if(ag<0.5) hrel=Math.max(hrel,Math.exp(-(ag-0.08)/0.1)); }
   {
-   let cs=R*0.11*(1-0.16*pre)*(1+0.45*beatE)*(1+0.1*hiE)*(1-0.15*hpre)*(1+0.3*hrel)*(1+0.12*brG);
+   /* THE CENTRE STANDS INSIDE THE RED RING, 1 January. His words: "the circle is on top of the red chakras ... it
+      just looks like a bug. I want it to be slightly smaller than the chakras." The root's ring is at 0.2 R and
+      this outline stood at 0.209 and breathed past it. 0.084 puts it at 0.16, and the cap below holds it there
+      when a beat or a hit swells it. Was 0.11. */
+   let cs=R*0.084*(1-0.16*pre)*(1+0.45*beatE)*(1+0.1*hiE)*(1-0.15*hpre)*(1+0.3*hrel)*(1+0.12*brG);
    let ca=(0.32+0.1*breath*(RM?0:1))*(1-0.35*pre)+0.55*beatE+0.25*hiE+0.1*brG+0.22*actE*attC;
    /* the breath leaves from the centre: it swells first, the rings follow */
    cs*=1+0.14*actE*attC;
@@ -92640,7 +92676,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
       centre, each as far from it as it is wide, turning once in 52 seconds and breathing with the face,
       and the one ring at twice that radius that holds them. Fixed geometry, no figure in it: the reading
       is the arc and the rings, not this. Asleep it is folded to nothing, and the first note opens it. */
-   { const fo=wk?Math.max(0,wk.flower):1, pr=cs*0.95*(1+0.06*breath)*fo, rot=(RM?0:VX.rot)-(1-fo)*0.6, ke=Math.min(1,fo); COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
+   { const fo=wk?Math.max(0,wk.flower):1, pr=Math.min(cs*0.95*(1+0.06*breath),R*0.088)*fo, rot=(RM?0:VX.rot)-(1-fo)*0.6, ke=Math.min(1,fo); COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
      for(let k=0;k<7;k++){ const a=rot+k*TAU/7, px=ox+Math.cos(a)*pr, py=oy+Math.sin(a)*pr, q=rgb(SEATCOL[k]);
        lx.globalAlpha=1; lx.beginPath(); lx.arc(px,py,pr,0,TAU); lx.strokeStyle=`rgba(${q[0]},${q[1]},${q[2]},${(0.42+0.2*breath+0.3*hrel)*ke})`; lx.stroke();
        blit(lx,HOT,ox+Math.cos(a)*pr*2,oy+Math.sin(a)*pr*2,cs*0.16,(0.5+0.3*breath)*ke); }
@@ -101847,10 +101883,15 @@ function bmSeatSay(st){
 function bmFlowStep(pass){for(var i=0;i<BMFLOW.length;i++)if(pass>=BMFLOW[i][0])return BMFLOW[i][1];return 'blocked';}
 /* the seats the channel is drawn through, top to bottom, read once a frame
    by bmDraw and handed to each panel's channel and to the words between */
+/* the seats' passes are a whole compute() and were worked out on every frame. Kept until the next render, and no
+   longer than a quarter second, so a change that came without a render still arrives */
 function bmFlowCol(){
+ var now=performance.now();
+ if(BM.flowC!==undefined&&BM.flowR===BM.r&&now-BM.flowT<250)return BM.flowC;
+ BM.flowR=BM.r;BM.flowT=now;
  var col=flSeats().map(function(s){return {k:s.p.k,b:K2B[s.p.k],y:PMYP[s.p.k],pass:s.pass};})
   .filter(function(m){return m.y!=null;}).sort(function(a,b){return a.y-b.y;});
- return col.length<2?null:col;}
+ return (BM.flowC=col.length<2?null:col);}
 /* ---------- the camera ---------- */
 /* ONE FIGURE OR TWO. A phone has room for one, and the Masks door wants one:
    a mask is worn on the face, bmDrawMasks draws on the front view only, so a
@@ -102112,12 +102153,21 @@ function bmFrame(now){
     touched it. Every part that runs on a clock says so as it draws (BM.moves), so a saboteur line, a shaking
     wire or a settling mark keeps the loop painting as before. Two paints a second stay, so a change that
     forgot to say BM.dirty is on screen within half a second. The Avatar only. */
- if(BM.host&&BM.host.id==='avfig'&&!moving&&!BM.dirty&&!BM.moves&&BM.ent>3&&now-BM.drawnAt<500
-  &&now-(BM.touched||0)>600
+ /* AND THE BODY RESTS THE SAME WAY, 31 December, the smooth pass. The Body page was painted 60 times a second
+    with nobody touching it. Nothing moving: two paints a second, as the Avatar. Something moving on its own (the
+    rings at a narrowed centre, a breathing glow): 30 a second. A hand on the page, a camera in flight, a change
+    or a tone playing gets every frame. */
+ var id=BM.host&&BM.host.id;
+ if((id==='emap'||id==='avfig')&&!moving&&!BM.dirty&&BM.ent>3&&now-(BM.touched||0)>600
+  &&now-BM.drawnAt<(!BM.moves?500:id==='emap'?BMREST_MS:0)
   &&!(SONIFY_VISUAL&&now<SONIFY_VISUAL.start+SONIFY_VISUAL.duration+100)){BM.raf=requestAnimationFrame(bmFrame);return;}
- BM.moves=false; BM.drawnAt=now;
- bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmHubKeys();bmPainKeys();bmFitPaint();bmDialDraw();
+ /* a frame skipped is time still to be moved through: the springs and pulses take it all at once */
+ var step=Math.min(0.05,(now-(BM.drawnAt||now))/1000)||dt;
+ /* dirty is cleared before the draw, so a draw that needs the next frame whole (a wire still arriving) keeps it */
+ BM.moves=false; BM.drawnAt=now; BM.dirty=false;
+ bmDraw(step);bmOverlay();bmSeatPos();bmHubKeys();bmPainKeys();bmFitPaint();bmDialDraw();
  BM.raf=requestAnimationFrame(bmFrame);}
+var BMREST_MS=30;
 /* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
    there. A real ratio, never a label: 1.0x until a region is opened. */
 function bmFitPaint(){
@@ -102358,9 +102408,13 @@ function bmLimbLoad(q){
 function bmDrawLimbs(g,vs,dl){
  if(!BM.ov.on.addr||BM.q)return;
  var r=bmLimbR(), A=dl.addr*((BM.conn&&BM.conn.on)||BM.focA?.4:1);
+ /* a diamond is stood clear of the rings by walking every place three times. It only moves when a camera or the
+    layout does, so it is kept until one of them has */
+ var P=BM.pa, key=[P.cam.x,P.cam.y,P.cam.z,P.cx,BM.H,BM.dpr,BMLAY.key].join('|');
  limbPoints().forEach(function(q){var v=q.face==='back'?1:0;
   if(vs.indexOf(v)<0)return;
-  var s=bmLimbAt(q,v), hov=BM.hoverLimb===q, d=hov?r+1:r;
+  var kept=q.kept&&q.kept[v], s=kept&&kept.key===key?kept.s:((q.kept=q.kept||{})[v]={key:key,s:bmLimbAt(q,v)}).s;
+  var hov=BM.hoverLimb===q, d=hov?r+1:r;
   g.beginPath();g.moveTo(s[0],s[1]-d);g.lineTo(s[0]+d,s[1]);g.lineTo(s[0],s[1]+d);g.lineTo(s[0]-d,s[1]);g.closePath();
   var w=bmLimbLoad(q);
   if(w.ch>0){var col=bmVivid(bmSeatC(BY[w.id].b));
@@ -103352,10 +103406,9 @@ function bmRegBar(){
   var top=(r&&!r.unread)?bmPartTop(pt,vn,s):null;
   var sw=s?(s==='l'?', left':', right'):'';
   var t=bmPartName(pt,vn)+sw+(vn==='back'?', back':', front');
-  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the percent pill is gone from the button. In its
-     place a 3 pixel bar along the inside bottom edge, from the left, as wide as the pill's own number (pct, the figure
-     fmtPct prints) and in the chakra colour of the seat the pill took (insFlowSw, FLOW_MID). No number is printed on
-     the button. */
+  /* The button fills from the bottom, as high as the part's heaviest charge (pct, the figure fmtPct prints), in the
+     chakra colour of that address's seat (insFlowSw, FLOW_MID). No number is printed on the button. Owner ruling,
+     31 December, over the 3 pixel bar of 21 December. */
   var pill='', say='';
   if(top){var fp=fmtPct('charge',top.sq), wp=pct('charge',top.sq);
    pill='<i class="bm-bar" style="--c:'+insFlowSw(top.b)+';--w:'+wp+'%" data-bmw="'+wp+'"></i>';
@@ -103878,7 +103931,7 @@ function bmRender(r,host){
   BM.who=who;BM.whoI=S.who;
   /* another person's masks are not this one's filling in */
   BMG.masks.forEach(function(k){k.shown=null;});bmDialReset();}
- BM.r=r; bmSabRefresh(r); bmHubRefresh(r); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
+ BM.r=r; BM.flowC=undefined; bmSabRefresh(r); bmHubRefresh(r); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
  var seats=flSeats();
  bmSeats(seats);
  pmLayerBar(r); bmBars(); bmOvPaint(r);
@@ -118870,6 +118923,7 @@ function stHushSaid(){
  earsWord();
  if(!srcTurnMore(v))srcTurnCommit(v,null); stRenderKeep();}
 function stHushStop(){
+ ST_OVER.ending=ST_REC;
  try{ if(typeof ST_REC.abort==='function')ST_REC.abort(); else ST_REC.stop(); }catch(e){} }
 function stHushLift(){
  SRC_VOICE.tail=0;
@@ -119090,6 +119144,10 @@ function overHost(){
 function overTakes(rec){ try{ rec.start({}); }catch(e){ return e instanceof TypeError; } return false; }
 function stOverOpen(rec){
  var o=ST_OVER; if(o.off||o.stream||o.opening||!overHost())return;
+ /* A RECOGNISER ALREADY TOLD TO STOP IS NOT ASKED, 1 January. Its audio start can arrive after the stop, and the
+    question is a start(): it turned the microphone back on, and the button said off over a live microphone. The
+    next start asks. */
+ if(o.ending===rec||(rec===ST_REC&&!ST_WANT_LISTEN))return;
  if(!overTakes(rec)){o.off=true; return;}
  var seq=++o.seq, got=null; o.opening=true;
  var drop=function(){ if(got)got.getTracks().forEach(function(t){t.stop();}); if(seq===o.seq){o.opening=false; o.off=true;} };
@@ -119124,7 +119182,7 @@ function stOverOff(){
 function stOverPause(){ ST_OVER.pausing=ST_REC; stHushStop(); }
 /* stMicGo's own start: with the cleaned sound when there is some */
 function stOverStart(rec){
- var o=ST_OVER, tr=o.track; o.fed=null; o.held=null; o.heldAt=-1;
+ var o=ST_OVER, tr=o.track; o.ending=null; o.fed=null; o.held=null; o.heldAt=-1;
  if(tr&&tr.readyState==='live'){ try{ rec.start(tr); o.fed=rec; return; }catch(e){ stOverClose(); o.off=true; } }
  rec.start();}
 
@@ -170774,7 +170832,8 @@ function accSecurity(){
    footers use, one word per concept. A new tab, so the record stays open
    behind it. */
 var LEGAL_PAGES={privacy:['Privacy','https://atuned.world/privacy'],
- terms:['Terms','https://atuned.world/terms']};
+ terms:['Terms','https://atuned.world/terms'],
+ help:['Help','https://atuned.world/atuned-faq']};
 function legalLink(k){
  var x=LEGAL_PAGES[k];
  return '<a class="legal-a" href="'+x[1]+'" target="_blank" rel="noopener noreferrer">'+x[0]+'</a>';}
@@ -170954,35 +171013,41 @@ var COMMUNITY_INVITE='https://discord.gg/VRP8NApj2d';
 function commInvite(){
  var u=String(COMMUNITY_INVITE||'').trim();
  return /^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]{2,64}\/?$/.test(u)?u:'';}
+/* THE HELP PAGE, 31 December. The owner: "do we need a help page? We should
+   probably have one designed. Got an FAQ page. And how to contact us through
+   Discord. They should log in and create an account." So the way to reach us
+   leads, then the answers, then the small print. */
+var HELP_PAGE=LEGAL_PAGES.help[1];
+var HELP_QA=[
+ ['How do I start?','Open Story and write what happened, or say it out loud. Atüned reads your words and shows each place it found in your body.'],
+ ['What if it reads me wrong?','On your first story, press Not me and that place stays out of your release. Press Correct it and say what is off.'],
+ ['What should I feel?','There is no right feeling. You might notice less pressure, more room, or nothing at first. Nothing changed is a real answer, and it is kept like any other.'],
+ ['Where are my stories kept?','In this browser, on this device. A copy goes to your account only if you turn on Keep my record on my account. Clear this browser and the stories go with it, so export a copy first, under Privacy.'],
+ ['How do I change or stop my plan?','Open Billing and press Manage billing. A plan you stop stays on until the last day you paid for.'],
+ ['Is this medical care?','No. It does not diagnose, treat or prevent anything. If you are under care, stay under it.']];
+function accHelpTile(id,nm,ic){
+ return '<button class="hp-t" id="'+id+'" type="button"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg><span>'+esc(nm)+'</span></button>';}
 function accHelp(){
- /* THE THREE THE OWNER NAMED, comment, question and bug, in one group and one
-    sheet. Each row opens the sheet on its own kind, and the sheet can be
-    switched to either of the other two without losing what was typed, because
-    a person who opened Ask and is writing about a fault should not have to
-    start again to file it as one. */
- var h=accGroup('Write to us',
-   accAct('Leave a comment','achelpc',{btn:'Write'})
-   +accAct('Ask a question','achelpq',{btn:'Ask'})
-   +accAct('Report something broken','achelpb',{btn:'Report'}),
-   'They all go to the same place. What you write is held on this device first, '
-   +'and the outbox below says whether it has gone.');
  var inv=commInvite();
- h+=accGroup('Community',
-   inv?'<div class="ac-row ac-act"><span class="ac-rl">Talk to other people who use this</span>'
-    +'<a class="btn" id="accomm" href="'+esc(inv)+'" target="_blank" rel="noopener noreferrer">'
-    +'Open Discord</a></div>'
-   :accStub('Talk to other people who use this','not open yet'),
-   /* UNPACKED, round PO. Discord is a name a person may not know, so what it
-      is goes beside it, and the one fact a person needs before pressing: it
-      is somebody else's site with its own sign in, and nothing from here goes
-      with them. */
-   'Discord is a free chat app where the community talks. It opens in a new tab, '
-   +'it needs its own Discord account, and nothing from this app goes with you.');
- h+=accGroup('Tell us how it is going',
-   accAct('Rate the product','acrate',{btn:'Rate'})
+ var h='<div class="hp-lead"><svg class="hp-ic" viewBox="0 0 24 24" aria-hidden="true">'
+   +'<path d="M4 6.5h16v10h-8.2L7.5 20v-3.5H4z"/><path d="M8.5 11.5h.1M12 11.5h.1M15.5 11.5h.1"/></svg>'
+  +'<div class="hp-tx"><h3>Talk to us on Discord</h3>'
+  +'<p data-say="disclosure">Discord is a free chat app. Log in there, or create a free account, and you are in our room. '
+  +'Nothing from this app goes with you.</p></div>'
+  +(inv?'<a class="btn pri" id="accomm" href="'+esc(inv)+'" target="_blank" rel="noopener noreferrer">Open Discord</a>'
+   :accStub('Discord','not open yet'))+'</div>';
+ h+='<div class="hp-ts">'
+  +accHelpTile('achelpq','Ask a question','<circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.6a2.5 2.5 0 114 2.4c-.9.6-1.6 1-1.6 2"/><path d="M12 17.1v.1"/>')
+  +accHelpTile('achelpb','Report a problem','<path d="M12 4.2l8.6 15H3.4z"/><path d="M12 10v4.4M12 17v.1"/>')
+  +accHelpTile('achelpc','Leave a comment','<path d="M5 19l1-4L16.2 4.8a1.8 1.8 0 012.6 0l.4.4a1.8 1.8 0 010 2.6L9 18z"/>')+'</div>';
+ h+='<div class="ac-grp hp-qa"><div class="ac-gh">Questions</div>'
+  +HELP_QA.map(function(q){return '<details name="hpqa"><summary>'+esc(q[0])+'<i aria-hidden="true"></i></summary>'
+    +'<p data-say="reading">'+esc(q[1])+'</p></details>';}).join('')
+  +'<a class="hp-more" href="'+HELP_PAGE+'" target="_blank" rel="noopener noreferrer">All questions</a></div>';
+ h+=accGroup('Around the app',
+   accAct('How to read the wheel','achowto',{btn:'Open'})
+   +accAct('Rate the product','acrate',{btn:'Rate'})
    +accAct('Product feedback','acsurv',{btn:'Open'}));
- h+=accGroup('Reading this',
-   accAct('How to read this','achowto',{btn:'Open'}),'');
  /* A RETRY HAS A DOOR. The drain runs on every Send, so without this a held
     entry only left when the person wrote another one, which is a queue that
     asks for more words to move the old ones. */
@@ -181930,7 +181995,9 @@ function loginCard(mail){
 /* the foot of the frame, the same on every door card */
 function loginFoot(){
  return '<p class="login-legal">'+legalLink('privacy')
-  +'<span class="login-sep" aria-hidden="true">·</span>'+legalLink('terms')+'</p>';}
+  +'<span class="login-sep" aria-hidden="true">·</span>'+legalLink('terms')
+  /* a person who cannot get in cannot reach Help inside */
+  +'<span class="login-sep" aria-hidden="true">·</span>'+legalLink('help')+'</p>';}
 function loginResetCard(mail){
  return loginShell('Reset your password',
   loginMark()
@@ -190349,6 +190416,7 @@ function render(){
 
 /* ---- the loop ---- */
 let last=0;
+var LOOP_R=null, LOOP_W=null, LOOP_T=0;
 function loop(ts){
  atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  /* nothing is drawn under the intro film, which covers it (ui/intro.js atuRest) */
@@ -190358,7 +190426,9 @@ function loop(ts){
  /* the bars' own motion runs here and nowhere else: nothing is written when
     none of them is moving. ui/component.js, rbTick */
  if(RB_LIVE)rbTick(ts);
- var r=computeSeen();
+ /* on the Body the only reader of this is the wash behind the page, and working it out is a whole compute(): four
+    times a second there, and every frame everywhere it was before */
+ var r=(S.tab===TAB.ENERGY&&LOOP_R&&LOOP_W===S.who&&ts-LOOP_T<250)?LOOP_R:(LOOP_T=ts,LOOP_W=S.who,LOOP_R=computeSeen());
  /* the wheel breathes, so it is drawn every frame. A rendition does not move,
     and ringsDraw builds it only when its signature does */
  if(S.tab===TAB.FIELD){if(fviewOn())ringsDraw(r);else draw(r);drawAura(r);renderPol2(r);
@@ -190700,5 +190770,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015261892"></div>
+<div id="eof" hidden data-len="015268680"></div>
 </body></html>

@@ -1,5 +1,11 @@
 # What's running
 
+## 1 January, 03:45 UTC
+
+- **Going live:** SeaQ says hello almost at once after the first visit, and the danger words list is longer.
+- **Building, three at a time, the owner's limit:** the side cards with the two living eyes (his yes, before Monday), SeaQ picking up threads, and SeaQ's setups. The last two had a review and are being fixed.
+- **Next:** the Avatar center cleanup, the 31 December night test list, the short Help page.
+
 ## 31 December, 23:30 UTC
 
 - Board put right: the threads card sat at nothing done from 27 December though the work was live. Tested again today: threadtree 91, threads 212, threadquest 79, nameroot 20, firsttests 372, none failed.

@@ -672,6 +672,11 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     await p.click('.st-glow', { position: { x: 20, y: 20 }, force: true }); const viaCircle = await liveNow(); await p.waitForFunction(() => document.getElementById('strtalk').getAttribute('aria-pressed') === 'true', null, { timeout: 20000 }).catch(() => {});
     await p.click('.st-glow', { position: { x: 20, y: 20 }, force: true }); const stopped = await downNow();
     ok(viaCircle && stopped, 'B19: ' + T + 'the circle starts and stops it with one tap each, the same function');
+    /* 1 January: a recogniser told to stop before its audio start arrives must stay stopped. The question stOverOpen
+       asks it is a start(), which turned the microphone back on under a button that said off. */
+    const back = await p.evaluate(async () => { ST_OVER.off = false; stMic(); const r = ST_REC; ST_HUSH = true; stHushStop(); const down = !r.on, n0 = window.__n = 0; r.start = function () { window.__n++; return Object.getPrototypeOf(r).start.call(r); }; r.onaudiostart(); const live = window.__n > n0 || r.on;
+      ST_HUSH = false; ST_WANT_LISTEN = false; ST_LISTEN = false; try { r.stop(); } catch (e) { } return { down, live, host: overHost() }; });
+    ok(back.host && back.down && !back.live, 'B19: ' + T + 'a microphone told to stop is not started again by its own late audio start: ' + JSON.stringify(back));
     errs.push(...p.errs); await p.cx.close();
   });
 

@@ -32,6 +32,8 @@ const go=async(p,tab)=>{ await p.evaluate(t=>{ if(PP.open)pagePopClose(false); l
 /* each figure on a page: a list of [selector, how to read it as a number] */
 const NUMS=(sel)=>`[...document.querySelectorAll('${sel}')].filter(e=>e.offsetParent).map(e=>parseFloat(e.textContent)||0)`;
 const WIDE=(sel)=>`[...document.querySelectorAll('${sel}')].filter(e=>e.offsetParent).map(e=>+e.getBoundingClientRect().width.toFixed(2))`;
+/* the Body's part buttons fill upward, so theirs is read by height */
+const TALL=(sel)=>`[...document.querySelectorAll('${sel}')].filter(e=>e.offsetParent).map(e=>+e.getBoundingClientRect().height.toFixed(2))`;
 const column=(frames,i)=>frames.map(f=>f[i]).filter(x=>x!==undefined);
 const anyMoved=frames=>frames[0].some((_,i)=>moved(column(frames,i)));
 const SWITCH='loadP(6); render();';
@@ -77,7 +79,7 @@ function copies(){
   const SURF=[['FIELD','Field rows',SAYS('#frows .fr-r',"e.getAttribute('data-pct')+((e.querySelector('.stw-w')||{}).textContent||'')"),SAYS('#frows .fr-r',"(e.querySelector('.nv5')||{getAttribute:()=>''}).getAttribute('data-nv')"),w>900,true],
     ['SUMMARY','Summary parts',NUMS('#sumbody .fmla-p b'),WIDE('#sumbody .fmla-s'),true],
     ['ENERGY','Body seats',SAYS('#bmseatp .bm-spb',"e.getAttribute('aria-label')"),null,w>900,true],
-    ['ENERGY','Body bars',null,WIDE('#bmregs .bm-pt .bm-bar'),true]];
+    ['ENERGY','Body bars',null,TALL('#bmregs .bm-pt .bm-bar'),true]];
   for(const [tab,name,nums,wide,on,snap] of SURF){
    if(!on)continue;
    for(const [kind,read] of [['figures',nums],['bars',wide]]){

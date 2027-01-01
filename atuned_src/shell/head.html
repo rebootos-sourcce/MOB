@@ -14355,11 +14355,16 @@ html body.tab-energy #bmregs .bm-pl{font-weight:400;letter-spacing:0;color:#6C82
 html body.tab-energy #bmregs .bm-pl.bm-pl2{text-align:right}
 /* ONE TILE FOR EVERY PART. CHANGED 24 December, owner ruling, his words: "they all have slightly different looks. Like
    when I press an arm versus chest, they have completely different stylized looks." White with a hairline; holding charge
-   is the seat-coloured bar and a bolder name; empty is a quieter word on the same tile; selected is one look for both
+   is the seat-coloured fill and a bolder name; empty is a quieter word on the same tile; selected is one look for both
    (the empty rule that stood here came after the selected one and overrode it) */
 html body.tab-energy #bmregs .bm-pt{position:relative;overflow:hidden;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(30,60,80,.16)}
 html body.tab-energy #bmregs .bm-pt:not(.nc) .bm-ptnm,html body.tab-energy #bmregs .bm-pt.on .bm-ptnm{font-weight:600}
-html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;bottom:0;height:3px;width:var(--w);background:var(--c);border-radius:0 2px 2px 0;pointer-events:none}
+/* CHANGED 31 December, owner ruling, his words: "if that button was going vertically up, like the color was filling in,
+   showing charge". The 3 px bar along the foot is gone: the tile fills from the bottom to the charge, in the seat's colour,
+   soft enough for the word to read at every height. No line at its level: across the word it read as struck through */
+html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;height:var(--w);
+ min-height:3px;background:color-mix(in srgb,var(--c) 34%,transparent);pointer-events:none}
+html body.tab-energy #bmregs .bm-pt .bm-ptnm{position:relative}
 /* CHANGED 24 December, owner ruling: white and raised (bodymenu3, has a reading) was read as selected. A held part is the
    ink tile ringed in the blue its region is lit with on the figure */
 html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4.5px #2F8FBF}
