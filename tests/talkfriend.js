@@ -132,6 +132,12 @@ async function turn(p,text){
  r=await p.evaluate(()=>{var was=SRC_FRIEND.down; hubTry('alright i am off'); return {was:was,down:SRC_FRIEND.down,live:friendLive()};});
  ok(r.was&&!r.down&&r.live,'after one failed call the next turn is hers again',r);
  await p.context().close();
+ /* the next thing is not brought while the talk is heavy, nor for three turns after */
+ p=await page(b,{query:'?friend=1',say:[{text:'Mm.'}]});
+ r=await p.evaluate(()=>{var f={quest:{title:'Say one plain no',done:false},said:'work was long',mem:{}}, at=function(turns,heavy){return !!srcFriendLead(Object.assign({turns:turns,heavy:heavy},f));};
+  return [at(5,0),at(5,5),at(6,3),at(7,3),at(9,5),SRC_HEAVY_SAID.test('my dog died on sunday')];});
+ ok(JSON.stringify(r)==='[true,false,false,true,true,true]','nothing is brought up on a heavy turn or the three after',r);
+ await p.context().close();
  /* the small sounds: three soft ones, never the same inside five turns, and nothing marking the end of a turn */
  p=await page(b,{query:'?friend=1',say:[{text:'Mm.'}]});
  r=await p.evaluate(()=>{SRC_MODEL.state='ready'; SRC_MODEL.v2ready=true; srcModelConsentNow=function(){return 'yes';};

@@ -85,8 +85,9 @@ function friendFields(said,who){
  if(F.record.indexOf('[')>=0)F.record=F.record.split('\n').filter(function(l){return l.indexOf('[')<0;}).join('\n');
  if(o.goal&&strip(o.goal)===o.goal)F.goal=o.goal;
  var turns=SRC_CHAT.filter(function(r){return r.w==='me';}).length;
- if(turns<=1){SRC_FRIEND.lead=false;}
- var lead=srcFriendLead({turns:turns,used:SRC_FRIEND.lead,said:said,hurt:cqcHurts(said),now:Date.now(),tz:new Date().getTimezoneOffset()*60000,
+ if(turns<=1){SRC_FRIEND.lead=false; SRC_FRIEND.heavy=0;}
+ if(cqcHurts(said)||SRC_HEAVY_SAID.test(said))SRC_FRIEND.heavy=turns;
+ var lead=srcFriendLead({turns:turns,used:SRC_FRIEND.lead,said:said,hurt:cqcHurts(said),heavy:SRC_FRIEND.heavy,now:Date.now(),tz:new Date().getTimezoneOffset()*60000,
   mem:devGet('seaqLead')||{},quest:o.quest,secret:o.secret,thread:o.thread,ritual:o.ritual,hour:new Date().getHours(),unseen:friendUnseen()[0]});
  if(lead&&!srcSafe(lead.line)&&strip(lead.line)===lead.line){
   F.next=lead.line; SRC_FRIEND.lead=true; SRC_FRIEND.last=lead.id;
@@ -107,6 +108,8 @@ function friendAppTurn(v){
  if(/^\W*(?:stop|pause|hush|shush|quiet|enough|carry on|keep going|resume|next|back|close)(?:\s+(?:it|that|this|please|now))*\W*$/i.test(v)&&
     (hubRunning()||(typeof medHears==='function'&&medHears())||ritsayHears()))return true;
  return false;}
+/* heavy in their own words, where the hurt read is silent: a death, a grief, a break */
+var SRC_HEAVY_SAID=/\b(?:died|dying|dead|death|funeral|passed away|lost (?:my|him|her|them|our)|miss(?:ing)? (?:him|her|them)|broke up|divorce|diagnos\w+|can'?t stop crying|cried|crying|scared|terrified)\b/i;
 /* THE RECORD NOTE IS ASKED ONCE, BEFORE THE FIRST TALK, as two taps under the talk. It is not a turn: nothing
    waits on it, nothing spoken answers it, and once they have started to talk it is put away. No yes, no note. */
 var FRIEND_ASK='Can I see a short note about you each time, so I know you? It goes to OpenAI with what you say. It never holds a full story.';
@@ -126,6 +129,8 @@ function friendLand(ticket,row,r){
  if(r.ok&&!ok)return false;        /* an older answer: read the old way */
  if(!r.ok){if(r.code!=='cancelled')SRC_FRIEND.down=true; return false;}
  SRC_FRIEND.down=false;
+ /* she heard it as heavy: nothing of the app's own is brought up for three turns */
+ if(r.raw.tone==='heavy')SRC_FRIEND.heavy=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
  var line=srcModelTake(r.line,true);
  var seen=SRC_CHAT.filter(function(x){return x.w==='me';}).map(function(x){return x.t;}).join('\n');
  var c=srcFriendCheck(line,{said:seen+'\n'+ticket.sent,record:[ticket.friend.record,ticket.friend.next,ticket.friend.goal].join('\n'),done:ticket.did});

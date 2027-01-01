@@ -107,12 +107,12 @@ function srcFriendRecord(groups,never){
   out.push(line); n+=line.length+1;});
  return out.join('\n');}
 /* THE ONE THING WORTH BRINGING UP, at most one a talk. Nothing in the first two turns, on a hurt, a loss, a
-   complaint or a no; a thing turned down rests seven days; the same thing is never brought twice in a day */
+   complaint or a no, nor while the talk is heavy or within three turns of it; a thing turned down rests seven days; the same thing is never brought twice in a day */
 var SRC_LEAD_REST=7*86400000;
 var SRC_LEAD_NOT=/^\s*(?:no|nope|nah|not (?:now|today|really)|leave it|stop|later|drop it)\b|\b(?:died|passed away|funeral|hurts?|hurting|crying|cried|scared|lost (?:my|him|her|them)|not listening|leave me alone)\b/i;
 function srcFriendLead(f){
  f=f||{}; var now=f.now||Date.now(), day=Math.floor((now-(f.tz||0))/86400000), mem=f.mem||{}, L=[];
- if(!(f.turns>2)||f.used||f.hurt||SRC_LEAD_NOT.test(String(f.said||'')))return null;
+ if(!(f.turns>2)||f.used||f.hurt||f.turns-(f.heavy||-99)<=3||SRC_LEAD_NOT.test(String(f.said||'')))return null;
  if(f.quest&&f.quest.title&&!f.quest.done)L.push(['quest','Today\'s step in the quest "'+f.quest.title+'" is still open.']);
  if(f.secret)L.push(['secret','Something new has opened for them and they have not looked at it yet.']);
  if(f.thread&&f.thread.name&&f.thread.days>=5)L.push(['thread','They have not come back to "'+f.thread.name+'" for '+f.thread.days+' days.']);
