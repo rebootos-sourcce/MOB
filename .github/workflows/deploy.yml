@@ -653,6 +653,8 @@ jobs:
           # 1 January: one clock for every wait (tests/talkreplay.js). The talks
           # that went badly, replayed against a stand in model and voice.
           - { gate: talkreplay, timeout: 20, command: node tests/talkreplay.js }
+          # SeaQ the companion: what leaves with the switch off and on.
+          - { gate: talkfriend, timeout: 15, command: node tests/talkfriend.js }
           # 21 December: the story loop (tests/storyloop.js). A story told in Talk:
           # the model's reply plays, the sniffer's target rides to it, the story
           # commits as imprints and the release queue offers them.

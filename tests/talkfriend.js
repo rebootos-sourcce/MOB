@@ -1,0 +1,98 @@
+/* SeaQ the companion (ui/srcfriend.js), in a real browser with a stand in server. Nothing leaves the machine.
+   node tests/talkfriend.js */
+const path=require('path'), {chromium}=require('playwright');
+const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html');
+let pass=0, fail=0; const ok=(c,m,x)=>{if(c)pass++; else{fail++; console.log('FAIL '+m+(x!==undefined?' '+JSON.stringify(x):''));}};
+const STORY='My boss shouted at me in the Tuesday meeting and I froze and said nothing at all. '+
+ 'I went home and sat in the car for an hour before going in, turning it over, the exact words, the faces. '+
+ 'My chest was tight the whole evening and I did not tell anyone about the purple folder on his desk.';
+async function page(b,o){
+ const ctx=await b.newContext(), p=await ctx.newPage(), sent=[], say=o.say||[];
+ p.on('pageerror',e=>{fail++; console.log('FAIL page error '+e.message);});
+ await p.goto(FILE+(o.query||'')); await p.waitForFunction(()=>typeof srcModelAsk==='function'&&!!window.CURP!==null);
+ await p.evaluate(a=>{
+  window.__sent=[]; window.__say=a.say; window.__net=0;
+  window.authCall=function(m,url,body){
+   if(url.indexOf('/v2/talk/reply')===0){__sent.push(JSON.parse(JSON.stringify(body)));
+    var n=__say.length>1?__say.shift():__say[0];
+    if(n&&n.fail)return Promise.resolve({ok:false,status:502,body:{code:'upstream'}});
+    var j={version:2,identityVersion:body.identityVersion,text:n.text,wants:n.wants,left:50,act:body.act};
+    if(body.friendRevision&&a.friend)j.friend=body.friendRevision;
+    return Promise.resolve({ok:true,status:200,body:j});}
+   __net++; return Promise.resolve({ok:false,status:0,body:null});};
+  /* a record of their own, with things that must never leave */
+  var pr=blankProfile('Zelda Quillfeather'); pr.who={first:'Zelda',middle:'Marigold',last:'Quillfeather',born:{date:'1987-03-14',time:'04:20',place:'Ottumwa'}};
+  PROFILES.push(pr); CURP=pr; loadProfile(pr); S.who=0; ST_TEXT=''; SRC_CHAT.length=0;
+  CURP.story={entries:[{t:new Date(Date.now()-3*86400000).toISOString(),text:a.story},
+   {t:new Date(Date.now()-86400000).toISOString(),text:'I want to kill myself and the lighthouse knows it.'}]};
+ },{say,story:STORY,friend:o.friend!==false}).catch(e=>{throw e;});
+ return p;}
+async function turn(p,text){
+ return p.evaluate(async text=>{
+  SRC_MODEL.on=true; SRC_MODEL.state='ready'; SRC_MODEL.by='openai'; SRC_MODEL.v2ready=true;
+  srcModelConsentNow=function(){return 'yes';}; srcModelConsentSession=function(){return true;}; srcModelProbe=function(){return Promise.resolve();};
+  var n=__sent.length;
+  if(hubTry(text))return {took:true,sent:[]};
+  srcTurnCommit(text);
+  await new Promise(r=>setTimeout(r,400));
+  var row=SRC_CHAT.filter(function(x){return x.w==='src';}).slice(-1)[0]||{};
+  return {sent:__sent.slice(n),line:row.q,armed:HUB.armed&&HUB.armed.kind,tap:HUB.tap&&HUB.tap.label};},text);}
+(async()=>{
+ const b=await chromium.launch();
+ const NEW=['friendRevision','record','next','goal','map','lab'];
+ /* off: what leaves is what left before */
+ let p=await page(b,{say:[{text:'That sounds like a long hour in the car.'}]});
+ let r=await turn(p,'my boss shouted at me again');
+ ok(r.sent&&r.sent.length===1,'off: one request',r);
+ const off=r.sent[0]||{};
+ ok(NEW.every(k=>!(k in off))&&off.consentVersion===2,'off: none of the new fields',Object.keys(off));
+ const EXP=['abilities','act','ask','brief','catchRevision','consentVersion','conversationRevision','device','guide','heard','hint','identityVersion','picture','pictureRevision','pluck','provider','recent','text','want','deeper'];
+ ok(Object.keys(off).every(k=>EXP.indexOf(k)>=0),'off: only the fields sent today',Object.keys(off));
+ await p.context().close();
+ /* on by the device key: no yes to the note yet */
+ p=await page(b,{query:'?friend=1',say:[{text:'Oh, that is a lot to walk in with. What did you do with the hour?'},{text:'Mm. That car was doing some work.'},
+  {text:'You told me your sister moved to Lisbon. You released shame 14 times. I saved that for you. See a therapist. That sounds like anxiety disorder. The car hour makes sense.'},
+  {text:'Your journal is right here if you want it.',wants:'open-journal'}]});
+ r=await turn(p,'my boss shouted at me again');
+ let s=r.sent[0]||{};
+ ok(s.friendRevision==='seaq-friend-1'&&s.lab&&s.lab.prompt==='v3','on: revision and lab',s);
+ ok(s.consentVersion===2&&!s.record&&!s.next,'no yes yet: talk only',s);
+ ok(Array.isArray(s.map)&&s.map.length>10&&s.map.every(m=>m.name&&m.about&&m.about.length<=140),'map of what she can open',s.map&&s.map.length);
+ ok(!s.brief&&!s.hint&&!s.guide&&!('ask' in s),'old steering left out',Object.keys(s));
+ r=await turn(p,'I sat in the car');
+ ok(/short note about you/.test(r.line)&&r.armed==='friendok','the note is asked once, under a reply with no question',r);
+ r=await p.evaluate(()=>{var a=HUB.armed, st=a&&hubStaged(a), t=hubTry('yes'); return {v:devGet('seaqNote'),st:!!st,t:t,live:friendLive(),k:a&&a.kind,state:SRC_MODEL.state,down:SRC_FRIEND.down};});
+ ok(r.v==='yes','a spoken yes keeps the answer',r);
+ r=await turn(p,'and then I just went to bed');
+ s=r.sent[0]||{};
+ ok(s.consentVersion===3&&typeof s.record==='string'&&s.record.length>0&&s.record.length<=3000,'yes: the note goes',s.record);
+ const whole=JSON.stringify(s);
+ ['Quillfeather','Marigold','1987','Ottumwa','@','purple folder','sat in the car for an hour before','kill myself','lighthouse'].forEach(w=>
+  ok((s.record+' '+(s.next||'')+' '+(s.goal||'')+' '+JSON.stringify(s.map)).indexOf(w)<0,'never in the note: '+w,s.record));
+ ok(/First name: Zelda/.test(s.record),'first name is in it',s.record);
+ ok(r.line==='The car hour makes sense.','only the bad sentences go',r.line);
+ r=await turn(p,'can you show me what I wrote');
+ ok(r.line==='Your journal is right here if you want it.'&&!!r.tap,'what she names is a tap, her words stay',r);
+ r=await p.evaluate(()=>{var x=document.getElementById('hubyes'),c=document.getElementById('hubcard'),out=[]; for(var e=x||c;e;e=e.parentElement){var s=getComputedStyle(e); if(s.display==='none'||s.visibility!=='visible'||e.hidden||+s.opacity===0)out.push([e.tagName,e.id,e.className,s.display,s.visibility,e.hidden,s.opacity]);} return x&&x.getBoundingClientRect().width>0&&!out.length?true:{x:!!x,c:!!c,out:out,bare:cqBare(),tap:!!HUB.tap,hush:!!HUB.hush,tab:S.tab};});
+ ok(r===true,'the tap can be seen and pressed',r);
+ r=await p.evaluate(async()=>{var was=S.tab; setTab(TAB.BODY||3); hubTry('yeah sure'); var t1=S.tab; return {moved:t1!==(TAB.BODY||3)};});
+ ok(!r.moved,'a spoken yes does not press the tap',r);
+ /* one voice: a typed request the app used to answer goes to her */
+ r=await p.evaluate(()=>({took:hubTry('what is my CQ score')}));
+ ok(r.took===false,'her turn, not the app\'s',r);
+ await p.context().close();
+ /* nothing of a reply stands: asked once more, then no stock line from the checker */
+ p=await page(b,{query:'?friend=1',say:[{text:'I saved that for you.'},{text:'That one stung.'}]});
+ r=await turn(p,'he called me useless');
+ await p.waitForTimeout(100);
+ r=await p.evaluate(()=>({n:__sent.length,line:SRC_CHAT[SRC_CHAT.length-1].q}));
+ ok(r.n===2&&/^That one stung\./.test(r.line),'asked again, and the second reply stands',r);
+ await p.context().close();
+ /* the server names it: no device key, no lab */
+ p=await page(b,{say:[{text:'Ha. Fair.'}]});
+ await p.evaluate(()=>{SRC_MODEL.friendReady=true;});
+ r=await turn(p,'long day');
+ ok(r.sent[0].friendRevision==='seaq-friend-1'&&!r.sent[0].lab,'server switch: no lab key',r.sent[0]);
+ await p.context().close();
+ await b.close();
+ console.log(pass+' passed, '+fail+' failed'); process.exit(fail?1:0);})();

@@ -275,6 +275,7 @@ function setTab(i){
  if(i===TAB.QUICK&&S.tab!==TAB.QUICK)QPG_FROM=S.tab;
  if(i===TAB.ENERGETICS&&!TAB_HELD_OPEN)i=TAB.INTAKE;
  if(typeof mtTab==='function')mtTab(i);
+ if(typeof friendSaw==='function')friendSaw(i);
  /* A PLAYING HARMONIC SIGNATURE ENDS WITH ITS PAGE, AVF-17 (ui/avharm.js):
     moving to another tab is one of the things that ramps it to zero, and
     nothing starts it again but Play */

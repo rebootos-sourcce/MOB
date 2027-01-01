@@ -27,6 +27,9 @@
    for with time for its voice to be made before 4 s. A request this young is asked again with the words added;
    an older one is kept, and its answer stands for the turn as it now reads. */
 var SRC_WAIT_SOUND=1300, SRC_WAIT_LATE=2700, SRC_WAIT_YOUNG=1500;
+/* with the companion on she is not beaten to it: a second small sound near 3.5 s, and the app's line only so it
+   is heard near 6 s, or when the call has failed (ui/srcfriend.js) */
+var SRC_WAIT_AGAIN=3200, SRC_WAIT_FRIEND=4600;
 /* a pause this long that they then carried on from is how this person tells it: nothing of the app's own is said
    until a longer one has gone by */
 var SRC_WAIT_TELL=1800, SRC_WAIT_MORE=800, SRC_WAIT_HOLD_MAX=5000;
@@ -36,7 +39,7 @@ function srcWaitEnd(){SRC_WAIT.on=false; SRC_WAIT.line=null; clearInterval(SRC_W
 /* a request has gone for this turn (srcModelAsk). A clock already running keeps its start. */
 function srcWaitOpen(u){
  if(!u||!srcWaitVoice()||SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED||stSafe())return;
- if(!SRC_WAIT.on){SRC_WAIT.on=true; SRC_WAIT.t0=SRC_WAIT.at=performance.now(); SRC_WAIT.hold=0; SRC_WAIT.sound=false; SRC_WAIT.asked=false; SRC_WAIT.line=null;}
+ if(!SRC_WAIT.on){SRC_WAIT.on=true; SRC_WAIT.t0=SRC_WAIT.at=performance.now(); SRC_WAIT.hold=0; SRC_WAIT.sound=false; SRC_WAIT.again=false; SRC_WAIT.asked=false; SRC_WAIT.line=null;}
  else if(SRC_WAIT.u!==u)SRC_WAIT.asked=false;
  SRC_WAIT.u=u;
  if(!SRC_WAIT.t)SRC_WAIT.t=setInterval(srcWaitTick,50);}
@@ -50,7 +53,9 @@ function srcWaitTick(){
  var pause=cqPauseMs(W.u.t,{prev:srcCqLast()}), quiet=Math.max(pause,W.hold);
  if(!W.sound&&t>=SRC_WAIT_SOUND&&(quiet<CQ_PAUSE.open||since>=quiet)){W.sound=true; srcWaitSound();}
  /* late means the request is still out: a reply that has landed is on its way to the voice */
- if(!W.line&&t>=SRC_WAIT_LATE&&since>=quiet&&SRC_MODEL.pending)srcWaitSay();}
+ var fr=typeof friendOn==='function'&&friendOn();
+ if(fr&&W.sound&&!W.again&&!W.line&&t>=SRC_WAIT_AGAIN&&since>=quiet&&SRC_MODEL.pending){W.again=true; srcWaitSound();}
+ if(!W.line&&t>=(fr?SRC_WAIT_FRIEND:SRC_WAIT_LATE)&&since>=quiet&&SRC_MODEL.pending)srcWaitSay();}
 /* A held silence after heavy words still ends in time for the line: with a wait on, the small sound is
    already filling it. until and the answer are Date.now() times (srcTakeBreath). */
 function srcWaitBreath(u,until){
@@ -136,7 +141,8 @@ function srcWaitPresence(v){
  var k=srcHere(v); if(!k||!srcWaitVoice()||stSafe()||srcSafe(v)||srcSafe(ST_TEXT+' '+v))return false;
  var waiting=!!(SRC_WAIT.on||SRC_MODEL.pending||SRC_VOICE.pendingAbort);
  /* with nothing out, a hello or "can you hear me" has its own answer already (srcAct) */
- if(!waiting&&(/hear me/i.test(v)||!srcSpokenTo()))return false;
+ /* with the companion on, a hello is answered at once by the held clip and she takes the rest */
+ if(!waiting&&!(typeof friendLive==='function'&&friendLive())&&(/hear me/i.test(v)||!srcSpokenTo()))return false;
  var line='';
  if(!SRC_VOICE.el&&!SRC_NOD.el){
   for(var i=1;i<=SRC_HERE_CLIPS.length;i++){var at=(SRC_WAIT.here+i)%SRC_HERE_CLIPS.length;
@@ -156,8 +162,9 @@ function srcWaitJoin(v){
  if(srcSafe(v)||srcSafe(ST_TEXT+' '+v)){srcWaitEnd(); return false;}
  /* a request, a stop or a thing the page has its own answer for is not more of the telling */
  if(HUB.armed||HUB.story||hubIntent(v,{running:hubRunning(),topic:hubOnTopic()})||srcIntent(v)||srcAct(v)||lucHush(v))return false;
+ var row=srcWaitRow();
  if(!srcTurnJoin(v))return false;
- var now=performance.now(), gap=now-W.at, row=srcWaitRow(); W.at=now;
+ var now=performance.now(), gap=now-W.at; W.at=now;
  if(gap>=SRC_WAIT_TELL)W.hold=Math.max(W.hold,Math.min(gap+SRC_WAIT_MORE,SRC_WAIT_HOLD_MAX));
  /* the app's line was being made and they had not finished: it is not said over them */
  if(W.line===row){row.q=row.tq||row.q; row.stand=''; W.line=null; srcVoiceCancelPending();}

@@ -645,6 +645,9 @@ BROWSER = {
 # The talks that failed, replayed, 1 January (tests/talkreplay.js). Real
 # Chromium, in deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'talkreplay':    ('node tests/talkreplay.js', 20),
+# SeaQ the companion behind its switch (tests/talkfriend.js). Real Chromium,
+# in deploy.yml's gates-browser matrix, same R2 rule as talkreplay.
+    'talkfriend':    ('node tests/talkfriend.js', 15),
 # The story loop, 21 December (tests/storyloop.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'storyloop':     ('node tests/storyloop.js', 20),

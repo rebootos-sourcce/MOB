@@ -2863,6 +2863,8 @@ function srcLedgerSig(L){
 function srcLineOk(line,ctx){
  ctx=ctx||{};
  var s=String(line==null?'':line).trim(); if(!s)return false;
+ /* the companion's reply was read once, whole (srcFriendCheck); here only danger is read again */
+ if(ctx.kind==='seaq')return !srcSafe(s);
  if(srcLineSafeSay(s))return true;
  /* his own welcome and the offer after it, longer than the 32 words talk is held to. Both pass every other rule
     (tests/cqwelcome.js) */
@@ -3743,7 +3745,9 @@ function srcPaint(){
   if(fresh&&STV.chat){srcModelProbe(); if(!startupWait&&!(recoveryPlan&&recoveryPlan.modelEligible))startupWait=srcModelStartupEligible(turn);}
   var modelPlan=recoveryPlan||srcConversationRoute('journal','',{facts:srcModelRowFacts(turn,cur)});
   if(fresh&&cur)cur.sniff=ask||sniffAsk||'';
-  var toModel=fresh&&!/^(?:place|offer|doubt|hush|noask|shift|pluck|took)\|/.test(cur.key||'')&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
+  /* with the companion on, every fresh turn is hers, whatever the walk had ready */
+  if(fresh&&friendLive())modelPlan={modelEligible:true,act:modelPlan.act||'say',recovery:false};
+  var toModel=fresh&&(friendLive()||!/^(?:place|offer|doubt|hush|noask|shift|pluck|took)\|/.test(cur.key||''))&&(modelPlan.modelEligible&&srcModelAsk(cur,modelPlan.recovery?modelPlan.act:(srcModelKindRow(turn,cur)||'say'),turn,modelPlan)||startupWait&&srcModelStartupWait(cur,turn));
   if(fresh&&!toModel&&!pk&&(startupWait||recoveryPlan&&recoveryPlan.modelEligible)&&turn.move==='ask')srcLog(turn.why,turn.seat);
   if(fresh&&!cur.mStartup)srcModelRouteCount(toModel?(modelPlan.recovery?'recovery':'legacy'):modelPlan.reason||'route_ineligible');
   /* CQAI R04, P0-09. Every other reason a turn skips the written reply is
@@ -4907,7 +4911,7 @@ function srcModelProbe(force){
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
   SRC_MODEL.v2ready=!!r.v2ready;
-   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;SRC_MODEL.pictureReady=!!r.pictureReady;SRC_MODEL.briefGroups=!!r.briefGroups;SRC_MODEL.wantsReady=!!r.wantsReady;SRC_MODEL.catchReady=!!r.catchReady;SRC_MODEL.recentMax=r.recentMax||0;
+   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;SRC_MODEL.pictureReady=!!r.pictureReady;SRC_MODEL.briefGroups=!!r.briefGroups;SRC_MODEL.wantsReady=!!r.wantsReady;SRC_MODEL.catchReady=!!r.catchReady; SRC_MODEL.friendReady=!!r.friendReady;SRC_MODEL.recentMax=r.recentMax||0;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -5778,7 +5782,10 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  plan=plan||srcConversationRoute('journal',sent.text,{facts:srcModelRowFacts(turn||{},cur)});
  var session=srcModelConsentSession(srcModelStored(),SRC_MODEL.by);
  var recovery=!!(plan.recovery&&SRC_MODEL.recoveryReady&&plan.modelEligible);
- var useV2=plan.modelEligible&&SRC_MODEL.v2ready&&(recovery||session);
+ /* the companion: one shape of request, and none of the old notes, hints or guides beside it */
+ var fr=friendOn()&&SRC_MODEL.v2ready&&!stSafe();
+ if(fr){recovery=false; friendHeard(sent.text);}
+ var useV2=plan.modelEligible&&SRC_MODEL.v2ready&&(recovery||session||fr);
  if(plan.recovery&&(!recovery||!useV2)){cur.mp=false;SRC_MODEL.pending=null;srcModelReason('route_ineligible');return false;}
  /* THE SNIFFER'S TARGET RIDES WITH THE TURN, 21 December: the walk's own
     question for this turn, name and numbers stripped like the person's words,
@@ -5790,6 +5797,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.pluck=SRC_PLUCK.note&&SRC_PLUCK.row===user?ticket.hint:'';
  ticket.tries=tries||0; ticket.retry={turn:turn,plan:plan};
  ticket.scopeSession=!!(useV2&&session);
+ ticket.friend=fr?friendFields(sent.text,who):null;
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
@@ -5813,7 +5821,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  /* THE PERSON BRIEF, only on a server that names it, under the session yes,
     rebuilt this turn. None on a blank profile, an example or the safety door. */
  ticket.brief=null;
- if(SRC_MODEL.briefReady&&!lucAimed(user.t,srcCqLast())&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by)){
+ if(!fr&&SRC_MODEL.briefReady&&!lucAimed(user.t,srcCqLast())&&srcModelConsentSession(srcModelStored(),SRC_MODEL.by)){
   /* THE NOTES STAY OUT OF A TURN THAT NAMES A FEELING, CORRECTS OR COMPLAINS,
      24 December: his own earlier words of this story are all that goes */
   var rn=lucRead(sent.text,srcCqLast()), tale=catchStory(srcThreadStory(recent,who),recent,who);
@@ -5829,21 +5837,27 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  var hint=ticket.briefText?srcModelStrip(cqTalkHint(recent.filter(function(r){return r.speaker!=='me';}).map(function(r){return r.text;}).concat(sent.text)),who).text:'';
  if(hint&&ticket.briefText.length+hint.length<SRC_BRIEF_MAX)ticket.briefText+=' '+hint;
  /* what CQ can do, by name, for the reply to point at (hubWant, ui/hub.js) */
- ticket.abilities=useV2&&SRC_MODEL.wantsReady&&typeof hubAbilities==='function'?hubAbilities():[];
+ ticket.abilities=fr?ticket.friend.map.map(function(x){return x.name;}):useV2&&SRC_MODEL.wantsReady&&typeof hubAbilities==='function'?hubAbilities():[];
  srcTimingMark('modelDispatch',ticket.timing);
  srcWaitOpen(user);
- var call=useV2?
+ var send=function(){return fr?
+  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,undefined,undefined,'',false,'',[],
+   {catching:catchWants(user),heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null,friend:ticket.friend}):
+  useV2?
   authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcAskOff()||!srcBeatFor(user).ask,ticket.briefText,ticket.abilities,
    {catching:catchWants(user),picture:srcPictureSend(recent),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
-  authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);
+  authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);};
+ var call=send();
  // Overlap the non-billable, transcript-free voice capability check with
  // reasoning, never with a new synthesis or a typed-only turn.
  if(recovery&&useV2&&ST_WANT_LISTEN&&!STV.typed&&!srcVoiceWhyNot())
   ticket.voiceProbe=srcVoiceWarm(controller.signal);
- call.then(function(r){
+ var land=function(r){
   if(ticket.taken)return;   /* the app's line was heard first (srcWaitTake) */
   if(SRC_MODEL.pending===controller)SRC_MODEL.pending=null;
-  srcModelLand(ticket,mt,r);});
+  srcModelLand(ticket,mt,r);};
+ ticket.resend=function(){SRC_MODEL.pending=controller; send().then(land);};
+ call.then(land);
  return true;}
 function srcModelRow(mt){
  for(var i=SRC_CHAT.length-1;i>=0;i--)if(SRC_CHAT[i].w==='src'&&SRC_CHAT[i].mt===mt)return SRC_CHAT[i];
@@ -5862,6 +5876,8 @@ function srcModelLand(ticket,mt,r){
  if(!current){srcModelReason('stale'); if(typeof talkLog==='function')talkLog('drop',{r:r}); return;}
  srcTimingMark('modelResult',ticket.timing);
  if(r.ok)srcPictureLand(r.raw);
+ var hers=friendLand(ticket,row,r);
+ if(hers&&row.mp)return;   /* asked once more */
  /* a refusal was counted as offline until 18 December, so the tally said
     the network was down on every 502 the server sent on purpose */
  var fail=r.ok?null:srcModelFail(r);
@@ -5906,12 +5922,12 @@ function srcModelLand(ticket,mt,r){
     sentences are dropped. It is CQ's own answer, so the next turn is shown it
     as one (row.hub). Any other name, or none, is a null here and the reply
     goes on below exactly as it always has. */
- var want=r.ok&&ticket.abilities&&ticket.abilities.length&&typeof hubWant==='function'?hubWant(r.wants,ticket.abilities):null;
+ var want=!hers&&r.ok&&ticket.abilities&&ticket.abilities.length&&typeof hubWant==='function'?hubWant(r.wants,ticket.abilities):null;
  if(want){row.tq=row.q; row.q=want.line; row.mq=want.line; row.mg=ticket.generation; row.mv2=true; row.hub=1; row.mCtx={kind:want.kind}; srcModelReason('accepted');}
  /* a turn that asked for something is not a story */
  var got=r.ok&&!want?catchLand(ticket.user,ticket.sent,r.raw):null;
- var line=!want&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
- if(r.ok&&!line&&!want){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true})); srcStand(row,true);}
+ var line=!hers&&!want&&r.ok&&(!row.mRecovery||r.conversationRevision===SRC_TALK_RECOVERY_REVISION)?srcModelTake(r.line,row.mRecovery):'';
+ if(r.ok&&!line&&!want&&!hers){srcModelReason('invalid_schema');srcModelSayFail(srcModelFail({local:true})); srcStand(row,true);}
  var fctx=srcTalkCtx({kind:'friend'});
  if(srcAskedTurn(ticket.user.t))fctx.relax=srcExplainRelax;
  /* the brief is what the model was shown, so it is what a true personal line
@@ -5925,7 +5941,8 @@ function srcModelLand(ticket,mt,r){
  if(ticket.briefText)fctx.text+='\n'+ticket.brief.sure;
  if(ticket.hubText)fctx.text+='\n'+ticket.hubText;
  var cuts=[], gone=function(a,b,why){var left=srcSents(b); srcSents(a).forEach(function(x){if(left.indexOf(x)<0)cuts.push({s:x,why:why});});}, held='';
- if(line&&current){
+ if(hers){}
+ else if(line&&current){
   var was=srcStockCut(line), kept=srcFriendCut(was,fctx.text); if(was!==line)cuts.push({s:line.slice(0,Math.max(0,line.length-was.length)).trim(),why:'srcStockCut, a stock opening'});
   gone(was,kept,'srcFriendCut, a feeling his words do not back');
   if(kept){var pr=lucRead(ticket.user.t,fctx.prev); was=kept;
@@ -5998,7 +6015,7 @@ function srcModelLand(ticket,mt,r){
  if(row.mRecovery&&!row.mq&&row.mGuide&&row.ask&&row.q.indexOf(row.ask)>=0)
   srcLog(row.mGuide.why,row.mGuide.seat);
  srcPaint();
- if(want&&typeof hubCardPaint==='function')hubCardPaint();
+ if((want||hers)&&typeof hubCardPaint==='function')hubCardPaint();
  srcTimingMark('textShown',ticket.timing);
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
