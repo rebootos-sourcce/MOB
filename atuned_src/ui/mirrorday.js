@@ -25,6 +25,7 @@ function mirrorDaySet(on){
 function mirrorDayDate(){return ritToday0();}
 function mirrorDayWhy(r){
  if(!CURP||showOnly()||(CURP.ex||CURP.example))return 'example';
+ if(!aiOn())return 'ai-off';
  if(!r||r.unread)return 'unread';
  if(!mirrorDayOn())return 'switched-off';
  var s=typeof authSession==='function'?authSession():null; if(!s||!s.token)return 'signed-out';

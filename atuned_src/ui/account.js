@@ -620,11 +620,11 @@ function accPrivacy(){
       sentence is main's own later copy pass and is true regardless of sync,
       so it stays on both branches of the condition rather than only one. */
    (accSynced()?'Held in this browser, and a copy without your name is kept on your account, '
-     +'because you turned that on under Account. Your first name goes to SeaQ so it can say it.'
+     +'because you turned that on under Account.'
     :'Held in this browser. Your stories leave it when you talk to SeaQ, when you press Release on one while signed in, '
-     +'and for your daily reading. Your first name goes to SeaQ so it can say it.')
-   +' The rest of your profile name is not sent as a separate field. '
-   +'Text you send for speech or Help can itself contain identifying details.');
+     +'and for your daily reading.')
+   +' Your name, other names, places, email addresses and long numbers are taken out before anything goes to the AI, '
+   +'and your name is put back on this device. No tool catches every name. Help goes to Discord as you write it.');
  /* WHAT IS SENT, read off ui/auth.js on 9 October and held by tests/copy.js,
     which also fails on any key the walk sends that its SENDS table does not
     name. authFunnelStart sends the code, authFunnelCheckpoint the topic and
@@ -639,7 +639,7 @@ function accPrivacy(){
    +'do a ritual or finish a challenge level, it sends one word for which step, at most once a day, '
    +'and nothing that says who. A sign in sends your email and password and '
    +'joins those marks to your account. What you say or type to SeaQ in Talk goes '
-   +'through our server to OpenAI, which writes her reply and may point out one heavy thing you said, with your name taken out '
+   +'through our server to OpenAI, which writes her reply and may point out one heavy thing you said, with names and places taken out '
    +'first. So does a short brief about you, fresh each turn: your CQ, laws, feelings, avatar, last release and practice, what your name is read to mean and your birth signs, '
    +'and, while Use my past entries is on, short dated excerpts of up to three past entries when what you say touches them or you ask. When what you say brings one up, up to three things SeaQ remembers go too. OpenAI keeps it for up to its stated retention. A story you press Release on, while signed in, goes through our server to OpenAI, which writes the release, and our server does not keep it. '
    +'Once a day while you are signed in, and again after a new story or release, three times a day at most, your record, stories included, goes through our server to OpenAI, which writes your daily reading. Our server does not keep it. The switch for it is under This device. '
@@ -661,7 +661,9 @@ function accPrivacy(){
     turned off, or on, here. Off until the person says yes, ruling 262. */
  if(typeof memListHtml==='function')h+=memListHtml();
  h+=accGroup('This device',
-   accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
+   accTog('Let SeaQ use AI','acai',aiOn(),'',null,
+    'On: your words go to OpenAI so it can write and speak, with names and places taken out first. Off: this device answers, in writing, and nothing goes to the AI.')
+   +accTog('Use my past entries to connect patterns','acpast',typeof srcPastOn==='function'&&srcPastOn(),'',null,
     'SeaQ may link what you say now to your earlier entries on this device. '+(SRC_TALK_MODEL_ENABLED?'On until you turn it off.':'Off until you turn it on.'))
    /* the dashboard's totals (ui/meter.js): drawn only once METER_ON is true,
       and on until the person turns it off */
@@ -945,6 +947,8 @@ function accWire(){
  var ci=$('acidcopy'); if(ci)ci.onclick=function(){ accIdCopy(); };
  var dz=$('acdelacc'); if(dz)dz.onclick=function(){ accAccountDelete(); };
  var sy=$('acsync'); if(sy)sy.onclick=function(){ accSyncPress(); };
+ var ai=$('acai'); if(ai)ai.onclick=function(){ var ok=aiSet(!aiOn()); renderAccount();
+  status(ok?(aiOn()?'SeaQ uses AI.':'Nothing goes to the AI now.'):'That could not be saved.',ok?'':'fail'); };
  var ae=$('acears'); if(ae)ae.onclick=function(){ var r=earsSet(!earsOn()); renderAccount();
   if(!r||!r.ok)status('This browser would not save that. It holds until you close this page.','fail'); };
  var ap=$('acpast'); if(ap)ap.onclick=function(){ if(typeof srcPastSet!=='function')return; srcPastSet(!srcPastOn()); renderAccount(); };

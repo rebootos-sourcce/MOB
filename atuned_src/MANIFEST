@@ -298,6 +298,7 @@ ui/intro.js
 ui/introwake.js
 ui/navpour.js
 ui/keep.js
+ui/aiout.js
 ui/auth.js
 ui/plans.js
 ui/store.js

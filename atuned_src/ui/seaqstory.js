@@ -12,8 +12,7 @@ function seaqOn(){return seaqMay()&&devGet('seaqStories')==='yes'&&seaqMaskOk()&
 /* a new table and a clean slate for a new talk or another person */
 function seaqTalk(fresh){
  if(fresh||!SEAQ.mask||SEAQ.pid!==(CURP&&CURP.id)){
-  SEAQ.pid=CURP&&CURP.id; SEAQ.understood=''; SEAQ.mask=null;
-  if(seaqMaskOk()){var w=(CURP&&CURP.who)||{}; SEAQ.mask=maskMake([cqCallName(),w.first,String((CURP&&CURP.name)||'').split(/\s+/)[0]]);}}
+  SEAQ.pid=CURP&&CURP.id; SEAQ.understood=''; SEAQ.mask=seaqMaskOk()?aiTable(true):null;}
  return SEAQ.mask;}
 /* their stories, newest first, whole while they fit; older ones a line each in their own words. Never one that
    reads as danger, and never a last name, an email or birth details */
@@ -30,36 +29,17 @@ function seaqStories(){
   if(m+one.length>SEAQ_OLDER_MAX)break;
   out.older.push(one); m+=one.length;}
  return out;}
-/* WHAT LEAVES FOR ONE TURN OR ONE LISTEN: every text masked with the one table. F is friendFields' answer */
+/* WHAT LEAVES FOR ONE TURN OR ONE LISTEN: gathered here and read at the one door (ui/aiout.js). F is
+   friendFields' answer */
 function seaqPack(F,text,recent){
  var out={text:text,recent:recent,F:F?Object.assign({},F):{}}, G=out.F;
- var bare=function(){G.record=''; G.next=''; G.goal=''; G.stories=null; G.older=null; G.understood='';};
  /* the table is remade for each talk: a new first turn of theirs is a new talk */
  var first=SRC_CHAT.filter(function(r){return r.w==='me';})[0], fresh=!!first&&!!SEAQ.first&&SEAQ.first!==first;
  if(first)SEAQ.first=first;
- var T=seaqTalk(fresh);
- if(!T){bare(); return out;}
- try{
-  /* the record's other lines are the app's own words and nothing of a person's: only these three can hold one */
-  var rec=(G.record||'').split('\n'), own=/^(?:First name|In the middle of[^:]*|Kept stories):/;
-  var S2=seaqOn()?seaqStories():null, list=[text,rec.filter(function(l){return own.test(l);}).join('\n'),G.next||'',G.goal||'',SEAQ.understood||''];
-  var quiet=[false,false,false,false,true];
-  recent.forEach(function(r){list.push(r.text); quiet.push(r.speaker==='me');});
-  if(S2){S2.stories.forEach(function(s){list.push(s.text);}); S2.older.forEach(function(s){list.push(s);});}
-  var got=maskAll(T,list,quiet), i=0, take=function(){return got[i++];};
-  out.text=take(); var mine=take().split('\n'), mi=0; G.record=rec.map(function(l){return own.test(l)?mine[mi++]:l;}).join('\n'); G.next=take(); G.goal=take(); G.understood=take();
-  out.recent=recent.map(function(r){return Object.assign({},r,{text:take()});});
-  if(S2){G.stories=S2.stories.map(function(s){return {when:s.when,text:take()};}); G.older=S2.older.map(take);}
-  else G.understood='';
- }catch(e){bare();}
+ seaqTalk(fresh);
+ var S2=seaqOn()?seaqStories():null;
+ if(S2){G.stories=S2.stories; G.older=S2.older; G.understood=SEAQ.understood;} else {G.stories=null; G.older=null; G.understood='';}
  return out;}
-/* the stand ins swapped back, in every string of an answer */
-function seaqBack(v){
- var T=SEAQ.mask; if(!T)return v;
- if(typeof v==='string')return maskBack(T,v);
- if(Array.isArray(v))return v.map(seaqBack);
- if(v&&typeof v==='object'){var o={}; Object.keys(v).forEach(function(k){o[k]=seaqBack(v[k]);}); return o;}
- return v;}
 /* THE LISTENER. The strongest AI reads after a turn has been answered and once before a talk; nothing waits on
    it. Its reading goes to the talker with the next turn, if it is back by then */
 function seaqListen(said){
@@ -72,14 +52,14 @@ function seaqListen(said){
  if(!G.stories||!G.stories.length&&!said)return;
  SEAQ.listening=true;
  var T=SEAQ.mask, b={device:authVoiceDevice(),text:p.text,recent:p.recent,stories:G.stories,older:G.older,provider:SRC_MODEL.by,consentVersion:3,storiesRevision:SEAQ_STORIES_REV};
- authCall('POST','/v2/talk/listen',b,authTalkToken(),false,undefined,undefined,35000).then(function(r){
+ aiCall('POST','/v2/talk/listen',b,authTalkToken(),false,undefined,undefined,35000).then(function(r){
   SEAQ.listening=false;
   var j=r&&r.ok&&r.body;
   if(!j||!CURP||CURP.id!==pid||SEAQ.mask!==T||SRC_CHAT.filter(function(x){return x.w==='me';}).length<turns)return;
   var h=j.heard, line=typeof j.understood==='string'?j.understood:'';
   if(h&&typeof h==='object'){var bits=['feeling','habit','place','whose'].filter(function(k){return typeof h[k]==='string'&&h[k]&&h[k]!=='none';}).map(function(k){return k+' '+h[k];});
    if(bits.length)line+=' Just heard: '+bits.join(', ')+(h.sure===true?'.':', not sure.');}
-  SEAQ.understood=maskBack(T,line).slice(0,1200);});}
+  SEAQ.understood=line.slice(0,1200);});}
 /* once before a talk begins */
 function seaqBefore(){
  if(!friendLive()||!seaqOn()||SRC_CHAT.some(function(r){return r.w==='me';}))return;
@@ -96,12 +76,14 @@ function seaqStream(path,body,token,wait,abortSignal,onFirst){
    if(abortSignal.aborted){onAbort();return;} abortSignal.addEventListener('abort',onAbort,{once:true});}
   arm(wait);
   var h={'Content-Type':'application/json'}; if(token)h.Authorization='Bearer '+token;
-  fetch(AUTH_API+path,{method:'POST',headers:h,body:JSON.stringify(body),signal:ctl.signal,cache:'no-store',credentials:'omit'}).then(function(res){
-   if(!res.body||!/ndjson/.test(res.headers.get('content-type')||''))return res.text().then(function(t){var j=null; try{j=JSON.parse(t);}catch(e){} end({ok:res.ok,status:res.status,body:j});});
+  var out=aiOut(path,body);
+  if(!out){end({ok:false,status:0,body:{code:'off'}}); return;}
+  fetch(AUTH_API+path,{method:'POST',headers:h,body:JSON.stringify(out.body),signal:ctl.signal,cache:'no-store',credentials:'omit'}).then(function(res){
+   if(!res.body||!/ndjson/.test(res.headers.get('content-type')||''))return res.text().then(function(t){var j=null; try{j=JSON.parse(t);}catch(e){} end({ok:res.ok,status:res.status,body:aiBack(j)});});
    var rd=res.body.getReader(), dec=new TextDecoder(), buf='';
    var line=function(s){var j; try{j=JSON.parse(s);}catch(e){return;}
-    if(typeof j.first==='string'){arm(wait); try{onFirst(j.first);}catch(e){}}
-    else if(j.done)end({ok:true,status:res.status,body:j.done});
+    if(typeof j.first==='string'){arm(wait); try{onFirst(aiBack(j.first));}catch(e){}}
+    else if(j.done)end({ok:true,status:res.status,body:aiBack(j.done)});
     else if(j.error)end({ok:false,status:502,body:j});};
    var pump=function(){return rd.read().then(function(c){
      if(over)return;

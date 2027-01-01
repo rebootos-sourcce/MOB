@@ -695,6 +695,8 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
   if(body&&!form)h['Content-Type']='application/json';
   if(token)h.Authorization='Bearer '+token;
   if(extraHeaders)Object.keys(extraHeaders).forEach(function(k){h[k]=extraHeaders[k];});
+  /* an AI address takes only a body that came through ui/aiout.js */
+  if(method==='POST'&&!aiMay(path,body)){ end({ok:false, status:0, body:null}); return; }
   var req;
   /* THE TALK TIMING READOUT'S HEADERS STAMP (ui/talktiming.js), 21 December.
      The sample is taken here, at dispatch, and handed back when the headers
@@ -1432,7 +1434,7 @@ function authVoice(text,style,voice,signal,wait){
  if(['marin','cedar','coral','sage'].indexOf(pick)<0)pick='marin';
  var s=authSession(), b={text:text, style:style||'list', voice:pick};
  if(!s)b.device=authVoiceDevice();
- return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,wait,signal).then(function(r){
+ return aiCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,wait,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
   if(voiceMonth(r.status,r.body&&r.body.code)&&typeof talkRefused==='function')talkRefused();
   return {ok:false, status:r.ok?502:r.status, late:!!r.late,
@@ -1605,7 +1607,9 @@ function authVoiceStream(text,style,voice,signal){
  var h={'Content-Type':'application/json'};if(s)h.Authorization='Bearer '+s.token;
  return Promise.resolve().then(function(){
   if(ctl.signal.aborted)throw Error('cancelled');
-  return fetch(AUTH_API+'/v2/voice/stream',{method:'POST',headers:h,body:JSON.stringify(b),
+  var out=aiOut('/v2/voice/stream',b);
+  if(!out)throw Error('off');
+  return fetch(AUTH_API+'/v2/voice/stream',{method:'POST',headers:h,body:JSON.stringify(out.body),
    signal:ctl.signal,cache:'no-store',credentials:'omit'});
  }).then(function(r){
   if(typeof talkSeen==='function')talkSeen(r);
@@ -1741,7 +1745,7 @@ function authTalk(text,kind,abortSignal,provider,brief){
   provider:String(provider||''), consentVersion:2};
  if(typeof brief==='string'&&brief&&brief.length<=SRC_BRIEF_MAX)b.brief=brief;
  if(typeof talkLog==='function')talkLog('sent',{b:b});
- return authCall('POST','/v1/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+ return aiCall('POST','/v1/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&typeof j.line==='string')return {ok:true, line:j.line, left:typeof j.left==='number'?j.left:null};
   return {ok:false, status:r.status, reason:j&&typeof j.reason==='string'?j.reason:'', code:r.cancelled?'cancelled':r.late?'timeout':
@@ -1802,7 +1806,7 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
    if(F.stories){b.storiesRevision=SEAQ_STORIES_REV; b.stories=F.stories; b.older=F.older; if(F.understood)b.understood=F.understood; if(F.onFirst)b.stream=true;}}}
  if(typeof talkLog==='function')talkLog('sent',{b:b});
  return (b.stream?seaqStream('/v2/talk/reply',b,authTalkToken(),AUTH_TALK_WAIT_MS,abortSignal,F.onFirst):
-   authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal)).then(function(r){
+   aiCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal)).then(function(r){
   var j=r&&r.body;
   // Recovery-1 already promises these response fields. The echoed act is
   // transport consistency, not a judgment of what the reply actually does.
@@ -1836,7 +1840,7 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
    {http, ms, body, late}, http 0 when no server answered. */
 function authTalkProbe(test){
  var t0=Date.now();
- return authCall('POST','/v2/talk/probe',{test:String(test||''), device:authVoiceDevice()},null,false,
+ return aiCall('POST','/v2/talk/probe',{test:String(test||''), device:authVoiceDevice()},null,false,
   undefined,undefined,AUTH_TALK_WAIT_MS).then(function(r){
   return {http:r.late?0:(r.status||0), ms:Date.now()-t0, body:(r.body&&typeof r.body==='object')?r.body:{},
    late:!!r.late};});}
@@ -1853,7 +1857,7 @@ var AUTH_RELEASE_WAIT_MS=85000;
 function authReleaseWrite(body,abortSignal){
  var s=authSession();
  if(!s||!s.token)return Promise.resolve({ok:false,status:0,code:'signedout'});
- return authCall('POST','/v1/release/write',body,s.token,false,undefined,undefined,AUTH_RELEASE_WAIT_MS,abortSignal).then(function(r){
+ return aiCall('POST','/v1/release/write',body,s.token,false,undefined,undefined,AUTH_RELEASE_WAIT_MS,abortSignal).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&j.release&&j.reframe)return {ok:true,body:j};
   return {ok:false,status:r.status,code:r.cancelled?'cancelled':r.late?'timeout':
@@ -1866,7 +1870,7 @@ var AUTH_DAY_WAIT_MS=24000;
 function authDayRead(body){
  var s=authSession();
  if(!s||!s.token)return Promise.resolve({ok:false,status:0,code:'signedout'});
- return authCall('POST','/v1/day/read',body,s.token,false,undefined,undefined,AUTH_DAY_WAIT_MS).then(function(r){
+ return aiCall('POST','/v1/day/read',body,s.token,false,undefined,undefined,AUTH_DAY_WAIT_MS).then(function(r){
   var j=r&&r.body;
   if(r.ok&&j&&j.dayRevision===MIRROR_REVISION&&j.line&&Array.isArray(j.parts))return {ok:true,day:{line:j.line,do:j.do,parts:j.parts}};
   return {ok:false,status:r.status||0,code:r.late?'timeout':(j&&typeof j.code==='string')?j.code:r.status?'upstream':'net'};});}
