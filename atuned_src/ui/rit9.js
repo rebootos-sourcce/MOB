@@ -684,7 +684,7 @@ function rit9Click(ev){
       stops here with that writer's own line. */
    var rid='ch:'+c.id, why=(typeof chalMarkRefusal==='function')?chalMarkRefusal(CURP,rid,{cq:(typeof achCqNow==='function')?achCqNow():null}):null;
    if(why==='locked'){status(ritChalShut(c.id)+'. Nothing was added.','fail'); return;}
-   if(why==='off'){if(chalAccept(rid))RIT9.pick=id; ritRender(); return;}
+   if(why==='off'){if(chalAccept(rid,true))RIT9.pick=id; ritRender(); return;}
    if(ritSchedSet('ch:'+c.id,'chal',{on:null, at:'', rep:RIT9_REP},null,'Added. '+c.nm))RIT9.pick=id; ritRender(); return;}
   case 'r9-rel': {st=ritRead(); var n=BY[+id]; if(!n)return;
    var run=st.act.filter(function(p){return p.rel===n.i;})[0];

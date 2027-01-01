@@ -2588,7 +2588,7 @@ function clWire(k,again,root){
     the four that say it was chosen */
  R.querySelectorAll('[data-clen]').forEach(function(b){
   b.onclick=function(){var a=b.getAttribute('data-clen');
-   if(a==='enrol'?chalAccept('ch:st:'+k):clEnrol(k,a))again();};});
+   if(a==='enrol'?chalAccept('ch:st:'+k,true):clEnrol(k,a))again();};});
  chalPanelWire(R,again);
  R.querySelectorAll('[data-cldo]').forEach(function(b){
   b.onclick=function(){if(ritChalMark('st:'+k))again();};});

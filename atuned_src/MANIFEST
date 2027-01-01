@@ -11,6 +11,7 @@ engine/data/canon.js
 engine/data/patterns96.js
 engine/data/researchanchors.js
 engine/data/compass.js
+engine/data/challenges.js
 engine/data/spiral.js
 engine/data/infernofet.js
 engine/data/ages.js

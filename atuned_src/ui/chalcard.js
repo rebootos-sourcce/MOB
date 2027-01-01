@@ -56,88 +56,126 @@ function chalAccepted(){
   .map(function(x){return x.id;})
   .sort(function(a,b){var A=chalStateOf(a), B=chalStateOf(b); return (B.due-B.done)-(A.due-A.done);});}
 function chalNextSay(d){return RIT_WDN[ritWd(d)]+' '+ritDateOf(d).getDate();}
-/* the one press, and the one line a person reads beside it. attr names the
-   host's own press: data-cta here, and the Compass wires its own */
-function chalTodayHtml(id,cls){
- var s=chalStateOf(id); if(!s)return '';
- var b=function(act,lab,k){return '<button type="button" class="'+cls+(k?' '+k:'')+'" data-cta="'+act+'" data-id="'+esc(id)+'">'+lab+'</button>';};
- if(s.st==='paused')return b('resume','Resume');
- if(s.due||s.done)return '<button type="button" class="'+cls+(s.done?' done':'')+'" data-cta="did" data-id="'+esc(id)+'" aria-pressed="'+s.done+'">'
-  +'<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/>'
-  +(s.done?'<path d="M7.5 12.4l3 3 6-6.4"/>':'')+'</svg>Done today</button>';
- return '<span class="ctc-st" data-say="value">'+(s.queued?'Queued':'Next '+chalNextSay(s.next))+'</span>'
-  +b('pick',s.queued?'Pick a day':'Change days','sec');}
+/* ---------------- levels ---------------- */
+function chalKeptLevels(id){return Math.min(chalAt(achRuleOf(CURP,id)).length,chalLevelKept(CURP,id));}
+/* the level a person is on: the next one not kept, the top one after that */
+function chalNext(id){return Math.min(chalAt(achRuleOf(CURP,id)).length,chalKeptLevels(id)+1);}
+/* days kept toward level lv, and the days it takes. Never below nothing */
+function chalDaysIn(id,lv){
+ var at=chalAt(achRuleOf(CURP,id)), lo=lv>1?at[lv-2]:0, of=at[lv-1]-lo;
+ var row=chalRows(CURP).filter(function(x){return x.id===id;})[0], n=row?row.did.length:0;
+ return {of:of, n:lv<=chalKeptLevels(id)?of:Math.max(0,Math.min(of,n-lo))};}
+function chalPipsHtml(id,lv){
+ var d=chalDaysIn(id,lv), h='';
+ for(var i=0;i<d.of;i++)h+='<i'+(i<d.n?' class="f"':'')+'></i>';
+ return '<div class="ctc-pips" role="img" tabindex="0" aria-label="'+d.n+' of '+d.of+' days kept" data-tip-k="Days kept" data-tip="Not in a row. A missed day costs nothing.">'+h+'</div>';}
+function chalWhenLine(sc){
+ var on=sc.on?sc.on.map(function(w){return RIT_WDN[w];}).join(', '):'Every day';
+ return on+(sc.at?', '+sc.at:'');}
+function chalIc(d,n){return '<svg width="'+(n||20)+'" height="'+(n||20)+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';}
+var CHAL_IC={flag:'<path d="M6 21V4h11l-2.5 4 2.5 4H6"/>', rit:'<path d="M20 11a8 8 0 00-14-4.5L4 9M4 4v5h5M4 13a8 8 0 0014 4.5l2-2.5M20 20v-5h-5"/>',
+ rel:'<path d="M12 20V8M6.5 13L12 7.5 17.5 13M5 4h14"/>', go:'<path d="M9 5l7 7-7 7"/>', tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
+/* ---------------- day and time, or the queue ---------------- */
+var CHALP={id:null, days:null, at:'', sheet:false};
+function chalPickOpen(id,sheet){
+ var sc=ritSchedOf(id);
+ CHALP.id=id; CHALP.sheet=!!sheet; CHALP.at=(sc&&sc.at)||'';
+ CHALP.days=[0,1,2,3,4,5,6].map(function(w){return !(sc&&sc.on)||sc.on.indexOf(w)>=0;});
+ chalCss(); if(sheet)chalSheetPaint(); chalRedraw(); return true;}
+function chalPickHtml(id){
+ var h='<div class="ctc-when"><div class="ctc-q">When?</div><div class="ctc-days" role="group" aria-label="Days">';
+ for(var w=0;w<7;w++)h+='<button type="button" class="ctc-day" data-cta="day" data-d="'+w+'" aria-pressed="'+!!CHALP.days[w]+'" aria-label="'+RIT_WDF[w]+'">'+RIT_WDF[w].charAt(0)+'</button>';
+ return h+'</div><input type="time" class="ctc-time" aria-label="Time, or leave empty for any time" value="'+esc(CHALP.at)+'">'
+  +'<button type="button" class="ctc-b go" data-cta="sched" data-id="'+esc(id)+'">'+chalIc('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',18)+'Schedule</button>'
+  +'<button type="button" class="ctc-b sec" data-cta="queue" data-id="'+esc(id)+'">Add to queue</button></div>';}
+/* the sheet, for the pages that have no room for the card */
+function chalSheetPaint(){
+ sheetOpen('<div class="rv-sh ctc-sheet" data-chal="'+esc(CHALP.id)+'">'+chalNamesHtml(CHALP.id)+chalPickHtml(CHALP.id)+'</div>');
+ var c=document.getElementById('sheet-card');
+ if(c){c.onchange=null; c.onclick=function(ev){var b=ev.target.closest&&ev.target.closest('[data-cta]'); if(b&&c.contains(b))chalAct(b);};}}
+/* ITS RITUAL FIRST AND THE WEEK ROW LAST, so the line a person reads at the
+   end is the one about the day they picked. The door's first ritual, and its
+   second from level 3. One whose every step waits at this charge is not
+   added, and the line says so. */
+function chalRitualOf(id,lv){
+ var R=recipeOf(chalKeyOf(id)); if(!R||!R.rituals||!R.rituals.length)return null;
+ return R.rituals[lv>=3&&R.rituals[1]?1:0];}
+function chalPickSave(id){
+ var on=[]; CHALP.days.forEach(function(y,w){if(y)on.push(w);});
+ var W={on:on.length===7?null:on, at:CHALP.at, rep:0};
+ if(!ritAtCheck(W))return false;
+ var today=ritToday0(), S=ritWhenSpan(W,today), x=chalRitualOf(id,chalNext(id)), waits=false;
+ if(x){
+  var st=recipeSteps(x,ritFor(compute()).tier);
+  if(!st.steps.length)waits=true;
+  else if(!ritTcxActive(st.steps,today)){
+   var q={steps:st.steps, band:chalSeatOf(id), at:W.at||null, days:S.days, on:W.on, fromDay:S.from, join:true}, rel=chalHeldNode(chalPlacesOf(id));
+   if(rel!==null)q.rel=rel;
+   if(!ritStartPlan(q,'Added.'))return false;}}
+ return ritSchedSet(id,'chal',W,null,'Added to your week'+(waits?'. Its ritual waits until your charge drops':''));}
+/* ---------------- the release ----------------
+   A real release on the heaviest address of the place this challenge answers.
+   It is offered and never needed, and it ticks no seal: a seal is a person's
+   own press (clSeal). */
+function chalRelease(places){
+ var n=chalHeldNode(places);
+ if(n===null){status('Nothing is held for this right now.'); return false;}
+ sheetShut(); relOpen([n]); return true;}
+function chalRelCard(places,name,id){
+ return '<button type="button" class="ctc-c ctc-rel" data-cta="release" data-id="'+esc(id||'')+'" data-places="'+places.join(',')+'">'
+  +chalIc(CHAL_IC.rel)+'<span class="ctc-t"><b>Release</b><span>'+esc(name)+'</span></span>'+chalIc(CHAL_IC.go,16)+'</button>';}
+/* ---------------- the three cards ----------------
+   Purple is the challenge, green its ritual, red its release, each with its
+   icon and its word. One shape on the Story page and on the Compass. Only the
+   level a person is on carries Accept; any other can be read. */
+function chalBlockHtml(id,lv,law,offer){
+ var k=chalKeyOf(id), next=chalNext(id), kept=chalKeptLevels(id), s=chalStateOf(id), mine=lv===next;
+ var picking=mine&&CHALP.id===id&&!CHALP.sheet;
+ var b=function(act,lab,cls,more){return '<button type="button" class="ctc-b'+(cls?' '+cls:'')+'" data-cta="'+act+'" data-id="'+esc(id)+'"'+(more||'')+'>'+lab+'</button>';};
+ var body='', under='';
+ if(lv<=kept)body=chalPipsHtml(id,lv)+'<div class="ctc-st">'+chalIc(CHAL_IC.tick,16)+'Kept</div>';
+ else if(mine&&s&&!picking)body=chalPipsHtml(id,lv);
+ if(!mine)under=b('mine','Go to my level','quiet');
+ else if(picking)under='';
+ else if(!s){
+  var lock=ritOwn()&&chalMarkRefusal(CURP,id,{cq:achCqNow()})==='locked';
+  under=!ritOwn()?'':lock?'<div class="ctc-st">'+esc(ritChalShut(k))+'</div>'
+   :b('accept','Accept challenge','go')+(offer!=null?b('notnow','Not now','quiet',' data-i="'+offer+'"'):'');}
+ else if(s.st==='paused')under=b('resume','Resume','go');
+ else if(s.due||s.done)under=b('did',chalIc('<circle cx="12" cy="12" r="9.5"/>'+(s.done?'<path d="M7.5 12.4l3 3 6-6.4"/>':''))+'Done today',s.done?'go done':'go',' aria-pressed="'+s.done+'"');
+ else under='<div class="ctc-st">'+(s.queued?'Queued':'Next '+chalNextSay(s.next))+'</div>'+b('pick',s.queued?'Pick a day':'Change days','go');
+ var h='<div class="ctc-c ctc-ch"><div class="ctc-k">'+chalIc(CHAL_IC.flag,18)+'<span>Challenge</span><span class="ctc-lv">Level '+lv+'</span></div>'
+  +'<p class="ctc-act">'+esc(chalActOf(k,lv,law))+'</p>'+body+under+'</div>';
+ if(picking)return h+chalPickHtml(id);
+ var x=chalRitualOf(id,lv), sc=mine&&s?s.sched:null, p=null; try{p=compassPoleOf(k);}catch(e){}
+ h+='<div class="ctc-with">'+(sc?'Your plan':'Comes with')+'</div>';
+ if(x)h+=sc?'<button type="button" class="ctc-c ctc-rit" data-cta="rit">'+chalIc(CHAL_IC.rit)+'<span class="ctc-t"><b>Ritual</b><span>'+esc(x.nm+', '+chalWhenLine(sc))+'</span></span>'+chalIc(CHAL_IC.go,16)+'</button>'
+   :'<div class="ctc-c ctc-rit">'+chalIc(CHAL_IC.rit)+'<span class="ctc-t"><b>Ritual</b><span>'+esc(x.nm)+'</span></span></div>';
+ var places=chalPlacesOf(id);
+ if(places.length)h+=chalRelCard(places,(p&&p.dn)||'What you hold',id);
+ return h;}
 /* the names a door counts for, each its own mark, and said when there are two */
 function chalNamesHtml(id){
  var n=chalNamesOf(id); if(!n.length)n=[chalNameOf(id)];
  var col=seatCol(chalSeatOf(id));
  return '<div class="ctc-nms">'+n.map(function(x){return '<span class="ctc-nm" style="--c:'+col+'">'+unp(x)+'</span>';}).join('')+'</div>'
   +(n.length>1?'<div class="ctc-both">One press counts for both</div>':'');}
-/* the Compass panels' own copy of the press and of Pick a day */
+/* the one press for a page with its own card (Achievements, the board's drill) */
+function chalTodayHtml(id,cls){
+ var s=chalStateOf(id); if(!s)return '';
+ var b=function(act,lab,more){return '<button type="button" class="'+cls+'" data-cta="'+act+'" data-id="'+esc(id)+'"'+(more||'')+'>'+lab+'</button>';};
+ if(s.st==='paused')return b('resume','Resume');
+ if(s.due||s.done)return b('did','Done today',' aria-pressed="'+s.done+'"');
+ return b('pick',s.queued?'Pick a day':'Change days',' data-sheet="1"');}
 function chalPanelWire(host,again){
- [].forEach.call(host.querySelectorAll('[data-cta]'),function(b){b.onclick=function(){
-  var a=b.getAttribute('data-cta'), id=b.getAttribute('data-id');
-  if(a==='pick'){chalPickOpen(id); return;}
-  if(a==='did'&&ritChalMark(chalKeyOf(id)))again();
-  if(a==='resume'&&chalEnrolSave(id,'resume'))again();};});}
+ [].forEach.call(host.querySelectorAll('[data-cta]'),function(b){b.onclick=function(){chalAct(b); if(again)again();};});}
 /* ---------------- accept ---------------- */
-function chalAccept(id){
+function chalAccept(id,sheet){
  if(!ritOwn()){status(ritWhose()+' is a worked example, so nothing was saved to it.','fail'); return false;}
  if(chalMarkRefusal(CURP,id,{cq:achCqNow()})==='locked'){status(ritChalShut(chalKeyOf(id))+'. Nothing was added.','fail'); return false;}
  var e=achEnrolOf(CURP,id);
  if(!(e&&e.st==='on')&&!chalEnrolSave(id,e&&e.st==='paused'?'resume':'enrol'))return false;
- chalSoon();
- return chalPickOpen(id);}
-var CHALP={id:null, W:null};
-function chalPickHtml(){
- var id=CHALP.id, col=seatCol(chalSeatOf(id));
- var body='<div class="ctc-sheet">'+chalNamesHtml(id)+'<p class="rv-pp">'+esc(chalAskOf(id))+'</p>'
-  +ritRecurHtml(CHALP.W,{a:'data-ct', id:'ct-', col:'var(--c)'})+'</div>';
- var acts='<button type="button" class="btn pri" data-ct="add">Add to my week</button>'
-  +'<button type="button" class="btn" data-ct="queue">Queue</button>';
- return '<div class="rv-sh rv-pop" style="--c:'+col+'"><div class="rv-shh"><span class="rv-sht"><span class="sh-h plain">Challenge accepted</span></span></div>'
-  +body+'<div class="sh-act rv-sha">'+acts+'</div></div>';}
-/* the app's own When band (ui/ritbank.js) in the app's own sheet */
-function chalPickOpen(id){
- var sc=ritSchedOf(id);
- CHALP.id=id; CHALP.W=ritWhen0(sc?{on:sc.on, at:sc.at, days:sc.days}:{days:0});
- ritCalCss(); ritBankCss(); chalCss(); sheetOpen(chalPickHtml()); chalPickWire(); return true;}
-function chalPickWire(){
- var c=document.getElementById('sheet-card'); if(!c)return;
- var redraw=function(key){c.innerHTML=chalPickHtml(); chalPickWire();
-  var f=key&&c.querySelector(key); if(f)f.focus();};
- var at=document.getElementById('ct-at');
- if(at)at.oninput=at.onchange=function(){CHALP.W.at=at.value.trim();};
- c.onchange=function(ev){var s=ev.target; if(!s||s.tagName!=='SELECT')return;
-  var a=s.getAttribute('data-ct'); if(a!=='rc-rep'&&a!=='rc-for')return;
-  ritRecurAct(CHALP.W,a,s.value); redraw('[data-ct="'+a+'"]');};
- c.onclick=function(ev){
-  var b=ev.target.closest&&ev.target.closest('button[data-ct]'); if(!b||!c.contains(b))return;
-  var a=b.getAttribute('data-ct');
-  if(a==='queue'){sheetShut(); status('Queued.'); chalSoon(); return;}
-  if(a==='add'){if(chalPickSave(CHALP.id,CHALP.W)){sheetShut(); chalSoon();} return;}
-  var d=b.getAttribute('data-d'), v=b.getAttribute('data-v');
-  if(ritRecurAct(CHALP.W,a,a==='rc-d'?d:v))
-   redraw('[data-ct="'+a+'"]'+(d!=null?'[data-d="'+d+'"]':v!=null?'[data-v="'+v+'"]':''));};}
-/* ITS RITUAL FIRST AND THE WEEK ROW LAST, so the line a person reads at the
-   end is the one about the day they picked. A ritual whose every step waits
-   at this charge is not added, and the line says so. */
-function chalPickSave(id,W){
- if(!ritAtCheck(W))return false;
- var today=ritToday0(), S=ritWhenSpan(W,today), R=recipeOf(chalKeyOf(id));
- var x=R&&R.rituals&&R.rituals[0], waits=false;
- if(x){
-  var st=recipeSteps(x,ritFor(compute()).tier);
-  if(!st.steps.length)waits=true;
-  else {
-   var q={steps:st.steps, band:chalSeatOf(id), at:W.at||null}, rel=chalHeldNode(chalPlacesOf(id));
-   if(rel!==null)q.rel=rel;
-   var running=ritTcxActive(st.steps,today);
-   if(!running){
-    if(W.rep===1){if(!ritPlanOnce(q,S.list,'Added.'))return false;}
-    else {q.days=S.days; q.on=W.on; q.fromDay=S.from; q.join=true;
-     if(!ritStartPlan(q,'Added.'))return false;}}}}
- return ritSchedSet(id,'chal',W,null,'Added to your week'+(waits?'. Its ritual waits until your charge drops':''));}
+ return chalPickOpen(id,sheet);}
 /* ---------------- the card on the Story page ---------------- */
 /* the one offered when nothing is accepted: the person's swing, only when a
    place of it is held, and only when it may be taken today. Nothing starts
@@ -153,25 +191,35 @@ function chalOffer(){
 function chalCardHtml(){
  if(!ritOwn())return '';
  var ids=chalAccepted(), h='';
- ids.forEach(function(id){
-  h+='<div class="ctc-one" data-chal="'+esc(id)+'">'+chalNamesHtml(id)+'<p class="ctc-ask">'+esc(chalAskOf(id))+'</p>'
-   +'<div class="ctc-acts">'+chalTodayHtml(id,'ctc-b')+'</div></div>';});
- if(!ids.length){
-  var o=chalOffer(); if(!o)return '';
-  h='<div class="ctc-one" data-chal="'+esc(o.id)+'">'+chalNamesHtml(o.id)+'<p class="ctc-ask">'+esc(chalAskOf(o.id))+'</p>'
-   +'<div class="ctc-acts"><button type="button" class="ctc-b" data-cta="accept" data-id="'+esc(o.id)+'">Accept challenge</button>'
-   +'<button type="button" class="ctc-b sec" data-cta="notnow" data-i="'+o.i+'">Not now</button></div></div>';}
- return '<div class="ctc-hd">'+unp('Challenge')+'</div>'+h;}
-/* every press, from the card on the Story page */
+ var one=function(id,offer){return '<div class="ctc-one" data-chal="'+esc(id)+'">'+chalNamesHtml(id)+chalBlockHtml(id,chalNext(id),'',offer)+'</div>';};
+ ids.forEach(function(id){h+=one(id);});
+ if(!ids.length){var o=chalOffer(); if(!o)return ''; h=one(o.id,o.i);}
+ return h;}
+/* every press on a challenge card, wherever it stands */
 function chalAct(b){
  var a=b.getAttribute('data-cta'), id=b.getAttribute('data-id');
- if(a==='notnow'){(CONE.notnow||(CONE.notnow={}))[+b.getAttribute('data-i')]=1;}
+ if(a==='day'){var w=+b.getAttribute('data-d');
+  if(CHALP.days[w]&&CHALP.days.filter(Boolean).length===1)return;
+  CHALP.days[w]=!CHALP.days[w]; if(CHALP.sheet)chalSheetPaint(); chalRedraw(b); return;}
+ if(a==='sched'){if(!chalPickSave(id))return; chalPickShut();}
+ else if(a==='queue'){chalPickShut(); status('Queued.');}
  else if(a==='accept'){chalAccept(id); return;}
- else if(a==='pick'){chalPickOpen(id); return;}
+ else if(a==='pick'){chalPickOpen(id,!!b.getAttribute('data-sheet')); return;}
+ else if(a==='notnow'){(CONE.notnow||(CONE.notnow={}))[+b.getAttribute('data-i')]=1;}
  else if(a==='resume'){chalEnrolSave(id,'resume');}
- else if(a==='did'){ritChalMark(chalKeyOf(id));}
- chalPaint();}
-function chalSoon(){Promise.resolve().then(chalPaint);}
+ else if(a==='did'){ritChalMark(id.slice(3));}
+ else if(a==='mine'){CONE.csLv=chalNext(id);}
+ else if(a==='rit'){setTab(TAB.RITUAL); return;}
+ else if(a==='release'){chalRelease(b.getAttribute('data-places').split(',').map(Number)); return;}
+ chalRedraw(b);}
+function chalPickShut(){if(CHALP.sheet)sheetShut(); CHALP.id=null; CHALP.sheet=false;}
+/* both surfaces read the record again, and the keyboard stays where it was */
+function chalRedraw(b){
+ var key=b?'[data-cta="'+b.getAttribute('data-cta')+'"]'+(b.getAttribute('data-d')!==null?'[data-d="'+b.getAttribute('data-d')+'"]':''):'';
+ var host=b&&b.closest&&b.closest('#chalcard,#insight,#sheet-card');
+ if(typeof S!=='undefined'&&S.tab===TABREAL(TAB.COMPASS)){clRender(); csPaint();}
+ chalPaint();
+ var f=key&&host&&document.getElementById(host.id)&&document.getElementById(host.id).querySelector(key); if(f)f.focus({preventScroll:true});}
 var CHALC={html:null};
 /* THE CARD STANDS ON THE STAGE, NOT IN THE PANEL QUEUE. ui/secret.js opens
    one panel a day; this is not one of them and waits behind nothing but a
@@ -183,37 +231,52 @@ function chalPaint(){
  var el=document.getElementById('chalcard');
  var on=S.tab===TABREAL(TAB.STORY)&&!STV.dash&&!document.querySelector('#stsafe,.st-crisis');
  var html=on&&CURP?chalCardHtml():'';
- if(!html){if(el)el.remove(); CHALC.html=null; document.body.classList.remove('has-chal'); return;}
+ if(!html){if(el)el.remove(); CHALC.html=null; return;}
  chalCss();
  if(!el){el=document.createElement('section'); el.id='chalcard'; el.setAttribute('aria-label','Challenge');
   el.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-cta]'); if(b)chalAct(b);});
   CHALC.html=null;}
  if(el.parentNode!==stage)stage.appendChild(el);
- document.body.classList.add('has-chal');
  if(html===CHALC.html)return;
- var f=el.contains(document.activeElement)?document.activeElement.getAttribute('data-cta'):null;
- el.innerHTML=html; CHALC.html=html;
- if(f){var n=el.querySelector('[data-cta="'+f+'"]'); if(n)n.focus();}}
+ el.innerHTML=html; CHALC.html=html;}
+if(typeof document!=='undefined'){
+ document.addEventListener('input',function(e){if(e.target&&e.target.classList&&e.target.classList.contains('ctc-time'))CHALP.at=e.target.value;});
+ setInterval(chalPaint,600);}
+/* solid fills, the same three in both looks, white words on each */
 function chalCss(){
  if(document.getElementById('chalcss'))return;
  var s=document.createElement('style'); s.id='chalcss';
  s.textContent=[
-  '#chalcard{position:absolute;left:24px;top:104px;width:min(280px,27%);max-height:calc(100% - 200px);overflow-y:auto;z-index:6;box-sizing:border-box;',
-  ' background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:14px;font-size:15px;line-height:1.45}',
-  '#chalcard .ctc-hd{font-size:13px;font-weight:600;color:var(--mid)}',
-  '#chalcard .ctc-one{display:flex;flex-direction:column;gap:10px}',
-  '#chalcard .ctc-one+.ctc-one{border-top:1px solid var(--edge);padding-top:14px}',
+  '#chalcard{position:absolute;left:24px;top:104px;width:min(300px,28%);max-height:calc(100% - 190px);overflow-y:auto;z-index:6;box-sizing:border-box;',
+  ' color:var(--ink);display:flex;flex-direction:column;gap:12px;scrollbar-width:thin}',
+  '.ctc-one{display:flex;flex-direction:column;gap:8px;flex:none}',
   '.ctc-nms{display:flex;flex-wrap:wrap;gap:8px}',
   '.ctc-nm{display:inline-flex;align-items:center;gap:7px;font-weight:650;font-size:16px}',
   '.ctc-nm:before{content:"";width:12px;height:12px;border-radius:50%;border:3px solid var(--c);box-sizing:border-box}',
-  '.ctc-both{font-size:12px;color:var(--mid)}',
-  '#chalcard .ctc-ask{margin:0}',
-  '#chalcard .ctc-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}',
-  '#chalcard .ctc-st{color:var(--mid);font-size:13px;margin-right:4px}',
-  '#chalcard .ctc-b{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);',
-  ' font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}',
-  '#chalcard .ctc-b.sec,#chalcard .ctc-b.done{background:transparent;color:var(--ink);border-color:var(--edge-2)}',
-  '@media (max-width:1000px){#chalcard{position:static;width:auto;max-width:420px;max-height:none;margin:16px auto;align-self:center;flex:none}}'
+  '.ctc-both,.ctc-with,#insight .ctc-both{font-size:12px;color:var(--mid);font-weight:600}',
+  '.ctc-with{margin-top:4px}',
+  '.ctc-c{border-radius:16px;box-sizing:border-box;color:#fff}',
+  '.ctc-ch{background:#6A35B5;padding:14px 16px 16px;display:flex;flex-direction:column;gap:10px}',
+  '.ctc-k{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}.ctc-lv{margin-left:auto}',
+  '.ctc-act{margin:0;font-size:18px;line-height:24px;font-weight:650;text-wrap:pretty;color:#fff}',
+  '.ctc-pips{display:flex;gap:3px}.ctc-pips i{flex:1;height:14px;border-radius:4px;background:#45207F}.ctc-pips i.f{background:#fff}',
+  '.ctc-st{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}',
+  '.ctc-rit{background:#00794F}.ctc-rel{background:#C8322F}',
+  '.ctc-rit,.ctc-rel{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 14px;border:0;font:inherit;text-align:left;flex:none}',
+  'button.ctc-c{cursor:pointer}.ctc-c svg{flex:none}',
+  '.ctc-t{display:flex;flex-direction:column;flex:1;min-width:0;line-height:18px}.ctc-t b{font-size:14px}.ctc-t span{font-size:13px}',
+  '.ctc-b{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--edge-2);background:transparent;color:var(--ink);',
+  ' font:inherit;font-size:15px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box}',
+  '.ctc-ch .ctc-b{border-color:#fff;color:#fff}.ctc-ch .ctc-b.go{background:#fff;color:#45207F;border-color:#fff}',
+  '.ctc-ch .ctc-b.quiet{border-color:rgba(255,255,255,.6);font-weight:500}',
+  '.ctc-when{background:var(--bg);color:var(--ink);border:1px solid var(--edge-2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px;flex:none}',
+  '.ctc-q{font-size:15px;font-weight:650}',
+  '.ctc-days{display:flex;gap:2px}.ctc-day{flex:1;min-width:0;height:44px;padding:0;border-radius:10px;border:1px solid var(--edge-2);background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}',
+  '.ctc-day[aria-pressed="true"]{background:#6A35B5;border-color:#6A35B5;color:#fff;text-decoration:underline;text-underline-offset:4px}',
+  '.ctc-time{height:44px;border-radius:12px;border:1px solid var(--edge-2);background:transparent;color:var(--ink);font:inherit;font-size:15px;padding:0 12px;width:100%;box-sizing:border-box}',
+  '.ctc-when .ctc-b.go{background:#6A35B5;border-color:#6A35B5;color:#fff}',
+  '.ctc-sheet{display:flex;flex-direction:column;gap:12px}',
+  '.ctc-b:focus-visible,.ctc-day:focus-visible,button.ctc-c:focus-visible{outline:3px solid var(--accent);outline-offset:2px}',
+  '@media (max-width:1000px){#chalcard{position:static;width:auto;max-width:420px;max-height:none;overflow:visible;margin:16px auto;align-self:center;flex:none}}'
  ].join('\n');
  document.head.appendChild(s);}
-if(typeof document!=='undefined')setInterval(chalPaint,600);

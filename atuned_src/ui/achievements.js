@@ -557,7 +557,7 @@ function achWire(t,again){
  var b=document.getElementById('rdrill'); if(!b)return;
  b.querySelectorAll('[data-acen]').forEach(function(x){
   x.onclick=function(){var a=x.getAttribute('data-acen');
-   if(a==='enrol'?chalAccept(t.id):chalEnrolSave(t.id,a))again();};});
+   if(a==='enrol'?chalAccept(t.id,true):chalEnrolSave(t.id,a))again();};});
  chalPanelWire(b,again);
  b.querySelectorAll('[data-acgo]').forEach(function(x){
   x.onclick=function(){var g=x.getAttribute('data-acgo');
