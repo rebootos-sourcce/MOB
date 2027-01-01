@@ -225,6 +225,8 @@ function hubStay(v,armed){
  /* A THREAD QUESTION THAT IS OPEN IS READ BY THE THREAD (ui/hubthread.js): what her line meant, a call into
     silence, an ask to lead, and a turn that is no answer. One reading, so no turn is answered twice */
  if(!w.armed&&w.x.k==='thread'){
+  /* the pick-up question: their answer is the talk's, and a drop or a no is the thread's */
+  if(w.x.since)return null;
   if(hubThreadMeant(v)&&hubThrFresh())return null;
   var ld=hubIntent(v,{underway:hubThrUnder()}); if(ld&&/^(?:lead|thread)$/.test(ld.intent))return null;
   if(/^(?:talk|open)$/.test(w.x.step)&&hubNotAnswer(v))return null;}
