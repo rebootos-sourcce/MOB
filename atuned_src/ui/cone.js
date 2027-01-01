@@ -1926,7 +1926,7 @@ CONE.climb=true; CONE.clSel=null;
    setTab. The Compass is always the climb and Energetics never is. */
 CONE.en=false;
 var CL_KEY='source.climb.';
-function clCq(){var r=compute(); return r.unread?null:clamp(r.CQ,0,100);}
+function clCq(){var q=cqFigure(compute()); return q===null?null:clamp(q,0,100);}
 /* this profile's kept climb: hi, the highest CQ stood at, and done, the parts
    of each teacher's seal marked. A blocked or malformed store reads as a
    climb not yet started and never stops the board drawing. */
