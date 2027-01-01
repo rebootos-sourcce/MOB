@@ -1009,6 +1009,7 @@ jobs:
           - { gate: artlost, timeout: 20, command: node tests/artlost.js }
           - { gate: nointake, timeout: 20, command: node tests/nointake.js }
           - { gate: talktime, timeout: 20, command: node tests/talktime.js }
+          - { gate: aisend, timeout: 20, command: node tests/aisend.js }
           - { gate: voicecache, timeout: 20, command: node tests/voicecache.js }
           - { gate: srcthread, timeout: 20, command: node tests/srcthread.js }
           - { gate: golden, timeout: 20, command: node tests/golden.js }

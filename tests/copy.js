@@ -69,6 +69,7 @@ const BANNED=[
  /* 22 December, the owner's ruling: the first name goes to CQ. The sync copy
     ("It never holds the name you enter") is a different thing and still true,
     so only the device-wide promise is banned. */
+ ['app', /\bfirst name goes to (?:SeaQ|CQ)\b/i, 'the app takes the first name out since 1 January'],
  ['all', /\bname you enter\b[^.]{0,12}\bnever leaves\b/i, 'the first name goes to CQ since 22 December'],
  /* 21 December: Guest left the door on 12 November and the owner then ruled the
     corner Skip out as well, so Terms section 5 said a way in that is not there.
@@ -120,14 +121,16 @@ const REQUIRED=[
     goes to CQ in the brief, so "the name you enter never leaves this device"
     is false and is banned above; the true sentence is held here instead. The
     rest of the profile name still is not a field of its own. */
-/* SeaQ by one name, 26 December (971aaa347): the app's own sentence says SeaQ.
-   The policy page below still says CQ, and its words are not this gate's to move. */
- ['privacy', [/\bfirst name\b/i, /\bSeaQ\b/, /\bso it can say it\b/i],
-  'the first name goes to CQ so it can say it'],
- ['privacy', [/\bprofile name\b/i, /\bnot sent as a separate field\b/i],
-  'profile name is not sent as a separate field'],
- ['privacy', [/\btext\b/i, /\bspeech\b/i, /\bHelp\b/, /\bidentifying details\b/i],
-  'speech and Help text can contain identifying details'],
+/* TURNED OVER, 1 January (ui/aiout.js, DECISIONS.md "SeaQ may read the whole
+   person, never who they are"): the screen said the first name goes to SeaQ.
+   It is taken out on the device now, with other names and places, and the
+   screen says that. The policy page below has its own rows. */
+ ['privacy', [/\bname\b/i, /\bplaces\b/i, /\btaken out before\b/i, /\bAI\b/],
+  'names and places are taken out before anything goes to the AI'],
+ ['privacy', [/\bNo tool catches every name\b/],
+  'that no tool catches every name'],
+ ['privacy', [/\bHelp\b/, /\bDiscord\b/],
+  'Help goes to Discord as written'],
  ['delete', [/\bour server\b/i, /\bfirst visit\b/i],
   'the delete screen says what our server still keeps'],
  /* THE CRISIS PANEL'S NUMBERS, 16 October (engine/data/crisis.js). A number
@@ -271,7 +274,7 @@ function hold(scope,surface,text,need){
    trusted on anything real. */
 {const before=FAIL;
  const bad=banned('app','Nothing you write leaves this device.');
- const good=banned('app','Your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details.');
+ const good=banned('app','No tool catches every name. Help goes to Discord as you write it.');
  const quiz=banned('funnel','Nothing you answer leaves this browser. This page makes no request of any kind.');
  if(bad.length!==1)fail('self','the old first card line is not called banned: '+JSON.stringify(bad));
  if(good.length)fail('self','a true privacy line is called banned: '+JSON.stringify(good));
@@ -294,7 +297,7 @@ function hold(scope,surface,text,need){
  if(missing('crisis','Call or text 988 to reach the Suicide and Crisis Lifeline, where a trained person answers at any hour. '
   +'These are US numbers. Outside the US, call your local emergency number.').length!==NCRX)
   fail('self','the panel before the review, with no name opening any line, is not called incomplete on every row');
- if(missing('privacy','A first visit sends our server a random code, the topic you pick and whether you finish. Your first name goes to SeaQ so it can say it. The rest of your profile name is not sent as a separate field. Text you send for speech or Help can itself contain identifying details.').length)
+ if(missing('privacy','A first visit sends our server a random code, the topic you pick and whether you finish. Your name, other names, places, email addresses and long numbers are taken out before anything goes to the AI, and your name is put back on this device. No tool catches every name. Help goes to Discord as you write it.').length)
   fail('self','a complete privacy footer is called incomplete');
  /* Old provider and absolute name claim must fail the new transport contract. */
  const old=missing('privacy-page','The voice sends its lines to ElevenLabs. The name you enter never leaves this device.');
