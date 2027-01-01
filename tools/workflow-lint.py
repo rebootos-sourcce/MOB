@@ -259,6 +259,7 @@ BROWSER = {
     'threadmark': ('node tests/threadmark.js', 20),
     'questring': ('node tests/questring.js', 20),
     'seaqhere': ('node tests/seaqhere.js', 20),
+    'sumrows': ('node tests/sumrows.js', 20),
     'voicecache': ('node tests/voicecache.js', 20),
     'srcthread':     ('node tests/srcthread.js', 20),
     'golden':        ('node tests/golden.js', 20),
