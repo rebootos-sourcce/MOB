@@ -69,15 +69,19 @@
    levers, base and delta functions; named that way and not by identifier
    since 13 December, because rise.js is APP_OMIT in BUILD.sh and that guard
    stops the build on any of its names in a shipped module, comments
-   included). built STAYS false. Checked before
+   included). built stayed false. Checked before
    flipping it: sightRows() feeds ui/paywall.js's own tier comparison
    directly, so built:true would list the Kundalini as a tier-two benefit on
    the pricing page today, with no screen anywhere drawing it -- the exact
    thing this comment already warned against, "selling something that is not
    there." The computation existing is not the surface existing; both were
-   always the condition, not either. kund is added to LOCK_OF_LAYER
-   (ui/lock.js) so the one lockApply a real control will need, once a
-   screen is designed and built for it, has a real lock ready to call.
+   always the condition, not either.
+
+   AND SINCE 1 JANUARY 2027 THERE IS A SCREEN: the center of the Avatar page
+   draws it, with a switch of its own beside Energy and Auric (AV_LAYERS,
+   ui/avatarui.js), so the row is built and sold at the tier the owner ruled.
+   What the screen draws is each point's own pass, and rise.js still has no
+   surface. On screen the word is vital energy.
 
    THE TIERS OF THE TWO THAT ARE NOT RUNGS. The owner ruled the point cloud
    on 1 October, in answer to the question this table asked: "Tier three
@@ -105,8 +109,8 @@ const SIGHT=[
   what:'Where your complexes join into hyper complexes.'},
  {k:'sup', nm:'super complexes', need:'three', layer:true,
   what:'Where your hyper complexes join into super complexes.'},
- {k:'kund', nm:'the Kundalini', need:'two', layer:false, built:false,
-  what:'How far the Kundalini has risen up your seven assemblage points.'},
+ {k:'kund', nm:'the vital energy', need:'two', layer:false,
+  what:'The vital energy: how far it climbs through your seven points.'},
  {k:'reg', nm:'the registers', need:'three', layer:false,
   what:'The registers, your point cloud: where each pattern sits in the compass.'},
  /* THE AVATAR'S THREE LAYERS, 5 December, Stage 3a of the Avatar feature
