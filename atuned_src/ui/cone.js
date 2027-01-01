@@ -2130,7 +2130,9 @@ function csWho(){
  var id=clId(); if(id===CONE.csWho)return;
  CONE.csWho=id;
  var T=csStations(); if(!T.length){CONE.csWho=null; return;}
- CONE.cs=csHere(T); CONE.csSide=0; CONE.circle=null; CONE.swing=null; CONE.clSel=csKeyOf(T[CONE.cs]); CONE.csShowRow=true;}
+ CONE.cs=csHere(T); CONE.csSide=0; CONE.circle=null; CONE.clSel=csKeyOf(T[CONE.cs]); CONE.csShowRow=true;
+ /* and a person in the swing opens on the swing, 1 January: the first stop up is still shut to them */
+ var q=clView().cq; CONE.swing=!T[0].open&&q!==null&&q>=CQ_SWING_LO?csSwingOf():null;}
 /* the list brings that row into view, inside its own scroller and never by moving the page. Held until the person
    touches the list, because the column is painted more than once before it has its height (csWire lets go) */
 function csShow(){

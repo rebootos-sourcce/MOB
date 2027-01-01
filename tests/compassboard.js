@@ -377,16 +377,20 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const c=await open(1920,1080);
   const at=()=>c.evaluate(()=>{const T=csStations(); let want=0; for(let i=0;i<T.length&&T[i].open;i++)want=i;
     const row=document.querySelector('#clrail .cs-r.open'), rb=row&&row.getBoundingClientRect(), box=document.getElementById('cnlrail').getBoundingClientRect();
-    return {want,cs:CONE.cs,circle:CONE.circle,row:row?+row.getAttribute('data-cs'):null,board:CBOARD.state().selected,
+    return {want,swing:CONE.swing,due:!T[0].open&&clView().cq>=CQ_SWING_LO,card:!!document.querySelector('#insight .cp-swing'),cs:CONE.cs,circle:CONE.circle,row:row?+row.getAttribute('data-cs'):null,board:CBOARD.state().selected,
      bc:CBOARD.state().circle,nm:(document.querySelector('#insight .cp-nm')||{}).textContent===T[want].nm,
      sel:CONE.clSel===csKeyOf(T[want]),seen:!!rb&&rb.top>=box.top-1&&rb.bottom<=Math.min(box.bottom,innerHeight)+1};});
   const stands=s=>s.cs===s.want&&s.row===s.want&&s.board===s.want&&s.nm&&s.sel&&s.circle===null&&s.bc===0;
-  const where=[];
+  /* and a person in the swing, the first stop still shut to them, opens on the swing's own card, 1 January */
+  const swings=s=>s.swing!==null&&s.card&&s.row===null&&s.board===-1&&s.circle===null&&s.bc===0;
+  const where=[], due=[];
   for(const nm of ['Gordon','Sofia','Wren','Marcus','Abraham','Diane']){
-   await person(c,nm); const s=await at(); where.push(s.cs);
+   await person(c,nm); const s=await at(); where.push(s.due?'swing':s.cs); due.push(s.due);
+   if(s.due){ok(swings(s),'B12: '+nm+' is in the swing and opens on its card, '+JSON.stringify(s)); continue;}
    ok(stands(s),'B12: '+nm+' opens on the station where they stand, list, board and Insight, '+JSON.stringify(s));
    ok(s.seen,'B12: '+nm+'\'s row is in view in the list, '+JSON.stringify(s));}
   ok(new Set(where).size>=4,'B12: and the six do not all open on one station, '+where.join());
+  ok(due.some(Boolean)&&!due.every(Boolean),'B12: some of the six stand in the swing and some do not, '+due.join());
   await person(c,'Sofia');
   await press(c,'#clrail .cs-r[data-cs="2"] .cs-h');
   await c.evaluate(()=>{render(); clRender(); insRefresh();}); await c.waitForTimeout(400);
