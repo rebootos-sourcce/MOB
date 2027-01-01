@@ -11,6 +11,16 @@ thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
 
+## A story may go to the AI, never who told it. Ruled 1 January 2027
+
+OVERRIDES the ruling under it, the same morning. He typed: "I don't care if OpenAI has it, but I don't want them to have the information of the user." Then: "It's that they get the user's data without the user's information being attached to it. ... We can still say, your story is sent without your user identification. For us to get better quality answer."
+
+And on what comes first: "we focus on fucking quality first". And: "I don't want it slower."
+
+- SeaQ may be given a person's stories, whole, and the notes about them. Names, places, workplaces, schools, numbers and links are swapped on the device first, and swapped back in the reply.
+- The person is told in one plain line before it starts, and can say no.
+- It is shown to hold on a count of misses before it is switched on.
+
 ## Nothing new about a person goes to a third party. Ruled 1 January 2027
 
 Asked whether each person's notes could go to OpenAI with new instructions on the server, he typed "No.", then: "Just for OpenAI, we're not going to send anything to anybody, any third party."
