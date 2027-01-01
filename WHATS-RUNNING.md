@@ -3,7 +3,8 @@
 ## 1 January, 10:10 UTC
 
 - **Publishing now:** SeaQ makes a sound by about 1.5 seconds and a wait never restarts when you add words. A story is written only as what was said: a guess is one light guess, a place you name is kept, and somebody shouting at you is not your anger.
-- **Built, switched off, waiting on his yes:** SeaQ as a companion that knows you, and SeaQ doing the hearing. Tested with a stand-in AI only.
+- **Ruled 1 January, his words:** "we're not going to send anything to anybody, any third party." SeaQ's note about a person and the AI hearing stay switched off.
+- **Building now:** the story reader hears by feel and not by exact words, on the person's own device, with nothing sent.
 - **Known and open:** with every law high, the first drop of hurt still brings all the overshoot knots back at once.
 
 ## 1 January, 05:25 UTC

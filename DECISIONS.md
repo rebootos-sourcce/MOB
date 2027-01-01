@@ -11,6 +11,14 @@ thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
 
+## Nothing new about a person goes to a third party. Ruled 1 January 2027
+
+Asked whether each person's notes could go to OpenAI with new instructions on the server, he typed "No.", then: "Just for OpenAI, we're not going to send anything to anybody, any third party."
+
+- The note about a person (`engine/srcfriend.js`) and the AI hearing (`engine/heard.js`) stay switched off.
+- The story reader is fixed on the device. It hears by feel: a word with a negative pull counts, and it does not have to match a list exactly.
+- What SeaQ's live talk already sends, with the person's yes, was there before this ruling. Whether it stays is his to say, and he is asked.
+
 ## The Help page leads with Discord, and goes live before the alpha (31 December)
 
 His words, typed: "do we need a help page? We should probably have one designed. Got an FAQ page. And how to contact us through Discord. They should log in and create an account." Asked if it goes live before Monday, past the rule of nothing new after 31 December, he typed "yes".
