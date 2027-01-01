@@ -197,6 +197,22 @@ console.log('=== plans, storage and stillness ===');
  ok(o.lapsed.every(x=>!x[3])&&o.gone,'a plan that lapses takes them off the figure, '+JSON.stringify(o.lapsed));
  ok(/did not save which layers/.test(o.said),'a layer choice the browser will not keep is said, '+o.said);
  ok(o.still,'under reduced motion the figure stands still');await c.close();}
+console.log('=== one feeling a panel, seven rows, no stripes ===');
+/* design's check 1, 1 January 2027: what the top names is what the button releases, and where the button names none the top names none */
+{const c=await b.newContext({viewport:{width:1440,height:900}}),t=await open(1440,900,c),bad=[],got={};
+ for(const n of ['Marcus','Ana','Gordon','Tomas']){await go(t,n);
+  const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,60)),out=[];xhit('[data-avtile=avatar]');for(const s of ['be','rel']){xhit('[data-avway='+s+']');await nap();const R=xq('.avr-rows').getBoundingClientRect(),seen=[...document.querySelectorAll('#avrail [data-avrow]')].filter(x=>{const q=x.getBoundingClientRect();return q.height>=44&&q.top>=R.top-1&&q.bottom<=R.bottom+1;}).length;out.push(['rows',s,seen]);}
+   for(const k of [null].concat(BANDS)){if(k){xhit('[data-avrow="'+k+'"]');await nap();}const L=[...document.querySelectorAll('.avi-ns span')].map(x=>x.textContent),bt=(xq('.avi-bt')||{}).textContent||'',arc=(xq('.avf-lnk span')||{}).textContent||'';out.push([k||'Whole',L[1]||'',bt,arc]);if(k){xhit('[data-avrow="'+k+'"]');await nap();}}return out;});
+  for(const x of r){if(x[0]==='rows'){if(x[2]<7)bad.push([n,...x]);continue;}const w=(x[2].match(/^Release the (\w+)$/)||[])[1]||'';if(x[1].toLowerCase()!==w||x[3]&&x[3].toLowerCase()!==w)bad.push([n,...x]);if(x[0]==='Whole')got[n]=x[1]+'/'+x[2];}}
+ ok(!bad.length&&got.Ana==='Fear/Release the fear'&&got.Tomas==='Shame/Release the shame'&&got.Gordon==='/Start the release','the top, the button and the arcs name one feeling or none, and all seven rows stand in sight at 1440 by 900, '+JSON.stringify(got)+' '+JSON.stringify(bad));
+ /* while the color turns, two rows of the ground may not disagree: the biggest step between a row and the next, down its left edge */
+ const step=await t.evaluate(async()=>{xhit('[data-avway=rel]');await new Promise(r=>setTimeout(r,2500));xhit('[data-avway=be]');let top=0;const cv=xq('#avsf'),g=cv.getContext('2d');for(let i=0;i<14;i++){await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const H=cv.height,d=g.getImageData(4,0,16,H).data,m=[];for(let y=0;y<H;y++){let s=0;for(let x=0;x<16;x++)s+=d[(y*16+x)*4+2];m.push(s/16);}for(let y=1;y<H;y++)top=Math.max(top,Math.abs(m[y]-m[y-1]));}return top;});
+ ok(step<3,'no stripe crosses the center while the side turns, the biggest step between two rows is '+step.toFixed(2));await c.close();}
+console.log('=== Boundary and the phone header ===');
+{const c=await b.newContext({viewport:{width:390,height:844}}),t=await open(390,844,c);await go(t,'Ana');
+ const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,150)),vis=q=>{const e=xq(q);return !!e&&getComputedStyle(e).display!=='none';},o={};o.head=vis('#insharm>.ihz-g')&&vis('#sumhello>.cqi')&&!vis('#insharm>svg:not(.ihz-g)')&&!vis('#sumhello>svg:not(.cqi)');xhit('[data-avtile=purpose]');await nap();o.term=(xq('.avi-q')||{}).textContent||'';o.bt=(xq('.avi-bt')||{}).textContent||'';return o;});
+ ok(r.head,'the phone Insight wears the desktop drawings');ok(r.term.length>6&&r.bt==='I kept it','Boundary shows their own term and one press, '+JSON.stringify(r));
+ await go(t,'You');const z=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,150));xhit('[data-avtile=purpose]');await nap();const u=(xq('.avi-bt')||{}).textContent;return u;});ok(!!z,'an empty record has one press on Boundary, '+z);await c.close();}
 console.log('=== every question, under Refine CQ ===');
 {const c=await b.newContext({viewport:{width:1600,height:1000}}),t=await open(1600,1000,c);await go(t,'You');
  const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,250)),up=()=>document.body.classList.contains('av-qall')&&document.getElementById('iqbody').offsetHeight>0&&!!xq('#avrail [data-avtile=questions][aria-pressed=true]'),o={};

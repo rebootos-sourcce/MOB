@@ -213,11 +213,12 @@ var AVC=(function(){
  /* the color of his strongest point, and it crosses over rather than jumps when another takes the lead */
  function domCol(){var c=[0,0,0],s=0;for(var k=0;k<7;k++){var q=Math.pow(mid[F.aw+k],3);s+=q;for(var i=0;i<3;i++)c[i]+=COLF[k][i]*q;}return s<1e-6?COLF[0]:[c[0]/s,c[1]/s,c[2]/s];}
  /* the still ground: the room, the strongest color over the whole field, the figure. A few rows at a time while it changes */
+ /* every eighth pixel, scattered, and not every eighth row: while the color turns the rows disagreed and it showed as stripes */
  function ground(all){
-  var rel=far[L1.rel],A=BGM[0],B=BGM[1],dom=domCol(),lv=.42*mid[L1.level]*LAY[1],r=dom[0]*lv,gg=dom[1]*lv,b=dom[2]*lv,d=BASE,pure=rel<.004?A:rel>.996?B:null,stp=all?1:8,y0=all?0:(GR=(GR+1)%8),x,y,p,o,w;
-  for(y=y0;y<FH;y+=stp){p=y*FW;o=p*4;
-   if(pure)for(x=0;x<FW;x++,p++,o+=4){w=WASH[p];d[o]=pure[o]+r*w;d[o+1]=pure[o+1]+gg*w;d[o+2]=pure[o+2]+b*w;d[o+3]=255;}
-   else for(x=0;x<FW;x++,p++,o+=4){w=WASH[p];d[o]=A[o]+(B[o]-A[o])*rel+r*w;d[o+1]=A[o+1]+(B[o+1]-A[o+1])*rel+gg*w;d[o+2]=A[o+2]+(B[o+2]-A[o+2])*rel+b*w;d[o+3]=255;}}}
+  var rel=far[L1.rel],A=BGM[0],B=BGM[1],dom=domCol(),lv=.42*mid[L1.level]*LAY[1],r=dom[0]*lv,gg=dom[1]*lv,b=dom[2]*lv,d=BASE,pure=rel<.004?A:rel>.996?B:null,stp=all?1:8,y0=all?0:(GR=(GR+1)%8),x,x0,y,p,o,w;
+  for(y=0;y<FH;y++){x0=all?0:(y0*3+y*5)&7;p=y*FW+x0;o=p*4;
+   if(pure)for(x=x0;x<FW;x+=stp,p+=stp,o+=stp*4){w=WASH[p];d[o]=pure[o]+r*w;d[o+1]=pure[o+1]+gg*w;d[o+2]=pure[o+2]+b*w;d[o+3]=255;}
+   else for(x=x0;x<FW;x+=stp,p+=stp,o+=stp*4){w=WASH[p];d[o]=A[o]+(B[o]-A[o])*rel+r*w;d[o+1]=A[o+1]+(B[o+1]-A[o+1])*rel+gg*w;d[o+2]=A[o+2]+(B[o+2]-A[o+2])*rel+b*w;d[o+3]=255;}}}
  /* the auric field. The four quarters are worked out from one moment and shown together, so no edge shows where they meet */
  function coat(h,tp){
   var sgn=h&1?.43:.1,lev=mid[L1.level],share=mid[L1.share],turb=far[L1.turb],br=sin(CT*TAU/4.2),dom=domCol(),on=LAY[1],rel=far[L1.rel],y,k,i,j;

@@ -43,13 +43,29 @@ function avInsPair(b,up){
 function avInsDid(b){
  var a=embodyAddr(b), d=new Date().toDateString();
  return ((CURP.practice&&CURP.practice.evidence)||[]).some(function(e){return e&&e.metric===EMB_METRIC&&e.pattern_id==='addr:'+a&&new Date(e.timestamp).toDateString()===d;});}
-/* the heaviest address at a point, or anywhere, holding the feeling named there */
+/* the heaviest address at a point, or anywhere, holding the feeling if one is named */
 function avInsHeavy(b,f){
  var top=null; W.forEach(function(n){if(n.cf&&n.sq>0&&(!b||n.b===b)&&(!f||n.cf===f)&&(!top||n.sq>top.sq))top=n;}); return top;}
+/* THE FEELING A WRITTEN PRESS NAMES, with the heaviest address holding it there, or null. Grief is Sad by its other name */
+function avInsNamed(s,at){
+ var c=CHILD.filter(function(c){return s.a==='Release the '+(s.a==='Release the grief'&&c.nm==='Sad'?'grief':insNoun(c.nm));})[0], n=c?avInsHeavy(at,c.nm):null;
+ return n?{f:c.nm,n:n,w:s.a.slice(12)}:null;}
+/* ONE PANEL NAMES ONE FEELING, 1 January 2027, design's rule: what the top shows is what the button releases, and where the
+   button names none the top shows none. Every reader of it comes here (the top, the button, the arcs on the figure) */
+function avInsOne(st,key,at,s){
+ if(s.h||s.a)return s.a?avInsNamed(s,at):null;
+ var f=at?avmFeel(at,st.r):avInsFeel(st.r), n=f?avInsHeavy(at,f):null; return n?{f:f,n:n,w:insNoun(f)}:null;}
+function avInsFigure(st){
+ var key=avInsKey(st), at=AV_OF[key]?key:null; if(!at||avmUp()||st.r.unread)return null;
+ var o=avInsOne(st,key,at,avInsSay(st,key,false)||{}); return o&&o.f===avmFeel(at,st.r)?{f:o.f,w:avInsCap(o.w)}:null;}
+function avInsCap(w){return w.charAt(0).toUpperCase()+w.slice(1);}
 /* across all seven, the feeling that most points hold the most of */
 function avInsFeel(r){
  var w={}, top=null; BANDS.forEach(function(b){var f=avmFeel(b,r); if(f)w[f]=(w[f]||0)+1;});
  Object.keys(w).forEach(function(f){if(top===null||w[f]>w[top])top=f;}); return top;}
+function avInsTerm(){
+ var s=avmPur().sides||{}, has=function(k){return (s[k]||[]).map(function(x){return String(x||'').trim();}).filter(Boolean)[0]||'';};
+ return (AV.open&&AV.open.b&&has(AV.open.b))||AVP_ORDER.map(has).filter(Boolean)[0]||'';}
 function avInsSub(k){return AVM_SUBS.filter(function(s){return s.k===k;})[0]||null;}
 
 /* ---------------- what it says ---------------- */
@@ -57,21 +73,26 @@ function avInsRead(st){
  var r=st.r, key=avInsKey(st), up=avmUp(), av=avmMode()==='avatar', own=avOwn(), sub=av&&avInsSub(key), at=AV_OF[key]?key:sub?avArchByName(sub.a).b:null, rel=av&&!up;
  var o={key:key, sub:sub, at:at, rel:rel, nm:sub?sub.k:at?AV_OF[at].nm:{whole:'Whole',purpose:'Boundary',quest:'Quest',refine:'Refine CQ'}[key], num:[], h:'', q:'', d:'', go:null};
  if(r.unread){o.h='Not read yet.'; o.go={k:'cq',t:'Refine CQ'}; return o;}
- var k=at&&!sub?BANDS.indexOf(at):-1, f=rel&&!sub?(at?avmFeel(at,r):avInsFeel(r)):null, pct=function(v){return String(Math.round((+v||0)*100+1e-9));};
+ var k=at&&!sub?BANDS.indexOf(at):-1, s=avInsSay(st,key,up)||{}, f=rel&&!sub?avInsOne(st,key,at,s):null, pct=function(v){return String(Math.round((+v||0)*100+1e-9));};
  if(!sub&&key!=='purpose'&&key!=='quest'){
   o.num.push(k>=0&&rel?[pct(r.seats[k].weight),'Charge']:[k>=0?pct(r.seats[k].ig):String(Math.round(+r.CQ||0)),'Coherence']);
-  if(f)o.num.push([avmFeelIc(f,30,2),f]);
+  if(f)o.num.push([avmFeelIc(f.f,30,2),avInsCap(f.w)]);
   else if(key==='whole'&&up&&st.overall!==null)o.num.push([fmtPct('whole',st.overall*100),'Becoming']);}
- var s=avInsSay(st,key,up)||{}; o.h=s.h||''; o.q=s.q||''; o.d=s.d||'';
+ o.h=s.h||''; o.q=s.q||''; o.d=s.d||'';
  /* a written press that names a feeling opens on that feeling, and says so only where it is really held */
- var nmd=rel&&s.a?CHILD.filter(function(c){return s.a==='Release the '+(s.a==='Release the grief'&&c.nm==='Sad'?'grief':insNoun(c.nm));})[0]:null, hit=nmd?avInsHeavy(at,nmd.nm):null, heavy=hit||(rel?avInsHeavy(at,sub?null:f):null);
- if(rel)o.go=heavy?{k:'rel',n:heavy.i,t:/^Release the /.test(s.a||'')&&!hit?'Start the release':s.a||(own&&heavy.cf&&!sub?'Release the '+insNoun(heavy.cf):'Start the release')}:null;
+ var hit=f||(rel&&sub?avInsNamed(s,at):null), heavy=hit?hit.n:rel?avInsHeavy(at):null;
+ if(rel)o.go=heavy?{k:'rel',n:heavy.i,t:s.a?(/^Release the /.test(s.a)&&!hit?'Start the release':s.a):hit?'Release the '+hit.w:'Start the release'}:null;
  else if(!own)o.go=o.d?{k:'try',t:s.a||'Mark it done',did:!!avmTry().did[key]}:null;
  else if(key==='refine')o.go=rqMode()?null:{k:'talk',t:'Start the questions'};
  else if(s.go)o.go={k:'day',n:s.go,t:s.a};
  else if(at){
   if(sub)o.d=avmSubs(sub.k).goals[0]||''; else o.d=avInsPair(at,true);
   if(o.d)o.go={k:'did',n:at,t:'Mark it done',did:avInsDid(at)};}
+ /* their own term, from the side that is open on the left, where nobody wrote a line about it */
+ if(key==='purpose'&&!o.h){var term=avInsTerm();
+  if(term)o.q='\u201c'+term+'\u201d';
+  if(!own&&term)o.go={k:'try',t:'I kept it',did:!!avmTry().did[key]};
+  else if(own&&!term)o.go={k:'side',t:'Add a boundary'};}
  if(own&&!o.q&&at&&!sub){var w=avInsWords(at,up)||(rel?avInsPair(at,false):''); if(w)o.q='\u201c'+w+'\u201d';}
  return o;}
 function avInsArt(o,st){
@@ -93,6 +114,8 @@ var AVI_DO={
  cq:function(){cqTalkPress();},
  talk:function(){AVM_DO.talk(); renderAvatar();},
  day:function(n){mirrorDayGo(n);},
+ /* the left opens on a side with its line to type in */
+ side:function(){var k=(AV.open&&AV.open.b)||AVP_ORDER[0]; AV.open.b=k; AV.add=k; AV.addNew=true; renderAvatar();},
  /* once a day is enough, and a day already marked is left as it is */
  did:function(b){if(!avInsDid(b))avDid(b);},
  try:function(){var T=avmTry(), k=avInsKey(avState()); T.did[k]=!T.did[k]; status('A worked example. Nothing here is saved.'); avsPanePaint();}};

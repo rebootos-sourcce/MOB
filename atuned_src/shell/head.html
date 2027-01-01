@@ -13993,6 +13993,8 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!i
 #avrail .avr-ty{height:44px;border-radius:14px;background:var(--ab);font-size:14px;text-align:center}
 #avrail .avr-ty.qst-two{box-shadow:inset 0 0 0 2px #1B1714}#avrail .avr-ty.avr-on{background:#1B1714;color:#FFFFFF;box-shadow:none}
 .avr-purpose .avr-r,#avrail .avr-purpose .avr-r{height:50px}
+/* a quest's name takes a second line when it needs one, and the row grows with it */
+#avrail .avr-rows.qst .avr-r{height:auto;min-height:48px;padding-top:8px;padding-bottom:8px;line-height:20px}
 /* the turn from one side to the other: the lit half slides over, its mark is drawn, and the grounds change under them */
 [data-avturn] .avr-half.avr-on{animation:avrSlide 320ms cubic-bezier(.4,0,.2,1)}
 [data-avturn=rel] .avr-half.avr-on{--avr-dx:-60px}[data-avturn=be] .avr-half.avr-on{--avr-dx:60px}
@@ -14008,6 +14010,10 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!i
 .avr-low,.avr-card{flex:1 1 auto;min-height:0}
 .avr-rows,.avr-sheet{flex:1 1 auto;min-height:0;overflow-y:auto}
 }
+/* under 1000 high all seven rows still stand in sight, and shorter than that the bar says there is more */
+@media (min-width:901px) and (max-height:999px){#avrail :is(.avr-sub,.avr-go){height:68px;gap:4px}#avrail .avr-sub svg{width:32px;height:32px}#avrail .avr-r,#avrail .avr-purpose .avr-r{height:44px}.avr-bdg{width:34px;height:34px}}
+@media (min-width:901px) and (max-height:999px){.avr-rows,.avr-sheet{scrollbar-width:thin;scrollbar-color:var(--am) transparent}:is(.avr-rows,.avr-sheet)::-webkit-scrollbar{display:block;width:6px}}
+@container (max-width:320px){#avrail .avr-tile{font-size:13px;letter-spacing:-.03em}}
 #avrail{display:flex;flex-direction:column}
 
 /* ============================================================
@@ -14040,6 +14046,16 @@ html body.tab-intake #rpanel .avi h2{margin:32px 0 0;font:600 31px/41px var(--sa
 .avi-bt:focus-visible{outline:3px solid #2F8FB3;outline-offset:2px}
 .avi-in{animation:aviIn 400ms ease-out}@keyframes aviIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.avi-in{animation:aviIn 200ms ease-out!important}html body.tab-intake #rpanel[data-avtone]{transition:none}}
+/* on a phone the header is the desktop's: its word, its two drawings, 8 over the card */
+@media (max-width:900px){
+html body.tab-intake #rpanel[data-avtone] .lsec-hd{height:60px;min-height:60px;box-sizing:border-box;padding-bottom:8px}
+html body.tab-intake #rpanel[data-avtone] .lsec-hd>span{font-size:20px!important;line-height:26px}
+html body.tab-intake #rpanel[data-avtone] .lsec-hd>span .lsec-ic{display:none}
+html body.tab-intake #rpanel :is(#insharm>svg:not(.ihz-g),#sumhello>svg:not(.cqi)){display:none!important}
+html body.tab-intake #rpanel #insharm>svg.ihz-g{display:block!important;width:28px;height:24px}
+html body.tab-intake #rpanel #sumhello{background:#1B1714!important;color:#FFFFFF!important;box-shadow:none}
+html body.tab-intake #rpanel #sumhello>svg.cqi{display:block!important;width:24px;height:24px}
+}
 @media (min-width:901px){
 html body.tab-intake #rpanel[data-avtone]{padding:0 16px 16px!important}
 html body.tab-intake #rpanel #insight:has(>.avi){height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 84px);flex:none;display:flex;flex-direction:column}
@@ -14050,12 +14066,12 @@ html body.tab-intake #rpanel #insight:has(>.avi){height:calc(100vh - var(--f-hd)
 /* a laptop's column is narrow and short: the same parts, one size down, so the one press is always in sight */
 @media (min-width:901px) and (max-width:1799px),(min-width:901px) and (max-height:960px){
 .avi-hero{grid-template-columns:64px minmax(0,1fr);column-gap:12px;padding:16px 12px}
-.avi-rd,.avi-sq{width:64px;height:64px}.avi-rd svg,.avi-sq svg{max-width:40px;max-height:40px}
+.avi-rd,.avi-sq,.avi-hero>svg{width:64px;height:64px}.avi-rd svg,.avi-sq svg{max-width:40px;max-height:40px}
 .avi-nm{font-size:21px;line-height:26px}.avi-ns{gap:12px;margin-top:4px}.avi-ns b{font-size:25px;height:28px;line-height:28px}
 html body.tab-intake #rpanel .avi h2{margin-top:24px;font-size:25px;line-height:33px}
 .avi-q{margin:16px 0;font-size:17px;line-height:25px}.avi-go{margin-top:16px;font-size:17px;line-height:23px}.avi-go>span{margin-bottom:12px}
 }
-@media (min-width:901px) and (max-width:1399px){.avi-hero{grid-template-columns:48px minmax(0,1fr);column-gap:8px;padding:12px 8px}.avi-rd,.avi-sq{width:48px;height:48px}.avi-rd svg,.avi-sq svg{max-width:32px;max-height:32px}.avi-ns{gap:8px}}
+@media (min-width:901px) and (max-width:1399px){.avi-hero{grid-template-columns:48px minmax(0,1fr);column-gap:8px;padding:12px 8px}.avi-rd,.avi-sq,.avi-hero>svg{width:48px;height:48px}.avi-rd svg,.avi-sq svg{max-width:32px;max-height:32px}.avi-ns{gap:8px}}
 
 /* ============================================================
    THE RAIL'S COORDINATOR PASS, 20 December. Release and Become wear the tiles'
