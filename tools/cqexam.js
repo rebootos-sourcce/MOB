@@ -765,7 +765,7 @@ const TALKS = {
     /* 31 December: the cut sentence is not put back in their words; what was true of the reply stands */
     if (!/^What do you tell yourself/.test(x.reply)) name.push('got ' + x.reply);
     const OLD = 'My brother did not call on my birthday and I sat there with a few beers feeling forgotten.';
-    for (const [t, want] of [['Ask me a thread.', /^On \w+ you told me .*brother.*\. Want to go there\?$/], ['Beers?', /^On \w+ you told me .*\. Want to go there\?$/]]) { await reset(OLD); const n = p.sent.length, y = await say(p, t); log.push(y); if (!want.test(y.reply) || p.sent.slice(n).some(b => b.text === t)) rec.push(t + ' got ' + y.reply + ' ' + JSON.stringify(p.sent.slice(n).map(b => b.text))); }
+    for (const [t, want] of [['Ask me a thread.', /^On \w+ you told me .*(?:brother|sat there).*\. Want to go there\?$/], ['Beers?', /^On \w+ you told me .*\. Want to go there\?$/]]) { await reset(OLD); const n = p.sent.length, y = await say(p, t); log.push(y); if (!want.test(y.reply) || p.sent.slice(n).some(b => b.text === t)) rec.push(t + ' got ' + y.reply + ' ' + JSON.stringify(p.sent.slice(n).map(b => b.text))); }
     for (const t of ['What is the subject?', 'Why are we talking about this? We should be talking about my story.']) { await reset(); const y = await say(p, t); log.push(y); if (!y.reply || /wording|this chat|you.re asking|caught up|\bI (?:got|was)\b/i.test(y.reply)) rec.push(t + ' got ' + y.reply); }
     await p.cx.close();
     return { a_fear_told_is_not_an_order: [!fear.length && !p.errs.length, fear.concat(p.errs).join(' | ')], the_name_stays_when_the_verdict_goes: [!name.length, name.join(' | ')], her_record_is_offered_by_day: [!rec.length, rec.join(' | ')] };

@@ -1256,7 +1256,9 @@ function hubAskThread(about){
   if(about)parts=[].concat.apply([],parts.map(function(x){return x.split(/ and (?=i\b)/i);})).filter(function(x){return about.test(x);});
   if(about&&!about.test(e.text))continue;
   for(var k=0;k<parts.length;k++){
-   var sj=cqSubject(about?parts[k]:parts[k].split(/ (?:and|but) (?=i\b)/i)[0])||cqSubject(parts[k]); if(!sj||!/^you \S+/i.test(sj.c))continue;
+   /* the person's own part of it. A sentence that opens on somebody else is told by what they themselves did in it,
+      never by what the other one felt (1 January, the exam) */
+   var sj=[about?parts[k]:parts[k].split(/ (?:and|but) (?=i\b)/i)[0],parts[k]].map(cqSubject).filter(function(x){return x&&/^you \S+/i.test(x.c);})[0]; if(!sj)continue;
    var day=hubThreadDay(e.t), line=day+' you told me '+sj.c.charAt(0).toLowerCase()+sj.c.slice(1)+'. Want to go there?';
    if(day&&(about||HUB_THREAD.asked.indexOf(line)<0)&&srcLineOk(line,{kind:'reading'})){HUB_THREAD.asked.push(line);
     HUB_THREAD.wait={pid:CURP.id,line:line,text:lucStory(e.text),said:sj.c}; return line;}}}
