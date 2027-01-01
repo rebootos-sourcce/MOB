@@ -63,12 +63,12 @@ function sumSay(o,sp,N){
  if(k==='Soul urge')return 'This is what you want underneath. '+a+' here '+c.so+'.';
  if(k==='Personality')return 'This is what people see before they know you. '+a+' here '+c.pe+'.';
  if(k==='Birthday')return 'This is the knack the day gave you. Day '+N.birthday+' comes to '+n+', and '+smLow(a)+' '+c.ex+'.';
- if(k==='Maturity')return 'This is what grows stronger later in life. '+a+' here '+c.ex+'.';
+ if(k==='Maturity')return 'This is what grows stronger later in life. '+(N.expression===n?a+' again, so the way you do things only gets stronger.':a+' here '+c.ex+'.');
  if(k==='Profile'){var l=sp.hd.profile.split('/');
   return 'Your profile is two lines, '+l[0]+' and '+l[1]+'.'+smLine(l[0])+smLine(l[1]);}
- if(k==='Personality gate')return 'The sun stood in gate '+sp.hd.personality.gate+' as you were born. This is the side of you that you can see.'+smLine(sp.hd.personality.line);
- if(k==='Design gate')return 'The sun stood in gate '+sp.hd.design.gate+' about three months before you were born. This side shows in your body before you think.'+smLine(sp.hd.design.line);
- if(k==='Gene key')return 'Gate '+sp.gk.gate+' read as a gene key has a stuck side, a gift and a best form.'+smLine(sp.gk.line);
+ if(k==='Personality gate')return 'The sun stood in gate '+sp.hd.personality.gate+' as you were born. This is the side of you that you can see. It is line '+sp.hd.personality.line+', the first number of your profile.';
+ if(k==='Design gate')return 'The sun stood in gate '+sp.hd.design.gate+' about three months before you were born. This side shows in your body before you think. It is line '+sp.hd.design.line+', the second number of your profile.';
+ if(k==='Gene key')return 'Gate '+sp.gk.gate+' read as a gene key has a stuck side, a gift and a best form. It is '+(sp.gk.gate===sp.hd.personality.gate?'the same gate as your personality side.':'line '+sp.gk.line+'.');
  if(k==='Root')return ssRootsShown(sp).map(function(x){return unpackOf(x.toLowerCase());}).filter(Boolean).join(' ');
  if(k==='Domain')return (S.doms||[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm+' is '+DOMAINS[i].d.replace(/\. ([a-z])/g,function(a,c){return '. '+c.toUpperCase();})+'.';}).join(' ');
  if(/archetype$/.test(k)){var A=ARCH[archMine()[k==='First archetype'?0:1]];
