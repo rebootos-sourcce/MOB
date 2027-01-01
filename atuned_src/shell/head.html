@@ -7377,6 +7377,8 @@ body.tab-summary:not(.lshut) #sumstack{display:block}
    one control and not a second design for the same act. Symbol first and the
    name second; what it does is one hover or tap away in its tip. It talks in
    place (ui/sumtalk.js) and never takes the person to another page. */
+#sumtype{display:flex;margin:0 0 12px}
+#sumin{flex:1;min-width:0;min-height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--edge);border-radius:22px;background:none;color:var(--ink);font:inherit;font-size:16px}
 .sum-talk{display:flex;align-items:center;gap:12px;flex:0 0 auto;min-height:44px;
  padding:4px 14px 4px 8px;border:1px solid var(--edge);border-radius:12px;
  background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;
@@ -14869,7 +14871,13 @@ html body:is(.tab-summary,.tab-questions) #lpanel #sumstack{margin:0;padding:0}
 html body.tab-summary #lpanel #sumstack .ss-hd{margin:0;height:44px;display:flex;align-items:center;padding:0 0 0 2px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
 html body.tab-summary #lpanel #sumstack .ss-list{gap:0;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
 html body.tab-summary #lpanel #sumstack .ss-bar{grid-template-columns:20px 112px minmax(0,1fr);column-gap:10px;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;font:500 13px/18px var(--sans,inherit);color:#57504A}
-html body.tab-summary #lpanel #sumstack .ss-bar:hover{background:none}
+html body.tab-summary #lpanel #sumstack .ss-bar:hover{background:rgba(27,23,20,.05)}
+html body.tab-summary #lpanel #sumstack .ss-bar{cursor:pointer}
+html body.tab-summary #lpanel #sumstack .ss-bar.on{background:rgba(27,23,20,.09)}
+.ss-rd{display:flex;flex-direction:column;gap:12px;overflow:auto}
+.ss-rdk{font-size:13px;font-weight:600;color:#6F675F}
+.ss-rdv{margin:0;font-size:28px;line-height:32px;font-weight:500;color:#1B1714}
+.ss-rd .ins-p{margin:0;font-size:15px;line-height:23px;color:#1B1714}
 html body.tab-summary #lpanel #sumstack .ss-k{font-size:13px;font-weight:500;color:#57504A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.tab-summary #lpanel #sumstack .ss-v{font-size:14px;font-weight:500;color:#1B1714;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.tab-summary #lpanel #sumstack .ss-x{display:inline;margin-left:6px;font-size:13px;color:#6F675F}

@@ -2062,6 +2062,16 @@ ok(!drag.err,'a node on the wheel is reachable, '+(drag.err||'yes'));
 ok(drag.moved&&drag.moved.length===0,
  'a touch drag across the wheel writes no charge, moved: '+((drag.moved||[]).join(',')||'none'));
 ok(drag.drill>40,'and the tap opens the address instead, got '+drag.drill+' chars');
+/* and a mouse pull changes nothing either, 1 January: it used to set a whole
+   feeling and save it, with no way back */
+{const pull=await touchPg.evaluate(()=>{
+ const before=JSON.stringify(S.charge), cv=document.getElementById('cv'), rect=cv.getBoundingClientRect();
+ const h=HIT.slice().reverse().find(h=>h.k==='node'&&h.n&&h.n.cf&&h.x===undefined); if(!h)return {err:'no node'};
+ const rr=(h.r0+h.r1)/2, aa=(h.a0+h.a1)/2, x=rect.left+h.cx+rr*Math.cos(aa), y=rect.top+h.cy+rr*Math.sin(aa);
+ const ev=(t,cy)=>cv.dispatchEvent(new PointerEvent(t,{clientX:x,clientY:cy,pointerId:1,bubbles:true,pointerType:'mouse',isPrimary:true,buttons:1}));
+ ev('pointerdown',y); for(let d=10;d<=60;d+=10)ev('pointermove',y-d); ev('pointerup',y-60);
+ return {same:JSON.stringify(S.charge)===before};});
+ok(pull.same===true,'a mouse pull across the wheel writes no charge, '+(pull.err||pull.same));}
 /* the canvas must also stop eating the scroll it used to swallow */
 const ta=await touchPg.evaluate(()=>getComputedStyle(document.getElementById('cv')).touchAction);
 ok(ta!=='none','the wheel lets a coarse pointer scroll the page, touch-action is '+ta);

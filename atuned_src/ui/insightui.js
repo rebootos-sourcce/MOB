@@ -664,6 +664,10 @@ function railInsight(r){
     ui/meditation.js): names and marks, never a reading beside them */
  if(typeof TAB!=='undefined'&&S.tab===TAB.JOURNEY&&typeof medInsight==='function'){
   INS_OUT=null; INS_KEY=''; medInsight(host); if(slot)slot.innerHTML=''; return;}
+ /* ON THE SUMMARY A PRESSED BAR IS THE PANEL, and it is never blank on
+    arrival (sumInsight, ui/sumstack.js) */
+ if(typeof TAB!=='undefined'&&S.tab===TAB.SUMMARY&&typeof sumInsight==='function'&&sumInsight(host)){
+  INS_OUT=null; INS_KEY=''; if(slot)slot.innerHTML=''; return;}
  r=r||computeSeen();
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing

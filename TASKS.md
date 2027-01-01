@@ -82,6 +82,15 @@ and it is written down here so nobody reads the mark as complete.
 Found walking the live site at 390 wide: "Meditative journeys" sits past the right edge of the second row of
 tabs, and only a fade on "Compass" says it is there. Not fixed; recorded on the walk's own instruction.
 
+## LB1. 1 JANUARY. BETA BACKLOG: A LEADERBOARD FOR PRACTITIONER MODE.
+
+His words: "Add a leaderboard for the practitioner mode. For beta."
+
+- [ ] Design it, then build it, after the alpha opens. The team's pick to start
+  from, open to his correction: it ranks showing up (days practised, releases
+  finished, rituals kept) and never how much a person carries, and a client is
+  on it only after saying yes, under a name they pick.
+
 ## PRV1. 20 DECEMBER. BETA BACKLOG: NO SPOKEN LINE REACHES OPENAI.
 
 His 20 December ruling, in the voice call: "That second one, let's put that in the backlog. We're going to launch the alpha without that privacy consideration for the time being. Because we're just onboarding people. We will find another solution as we start building towards the beta." Deferred, not repealed; see `DECISIONS.md`, "20 December 2026: the alpha launches with the voice path as it is". Ruling 262 (OpenAI never receives user data) holds for the beta.

@@ -1060,6 +1060,10 @@ function pulses(list,r){
    is the thread's two ends, which do not shake, so the same wire is the same
    wire from one frame to the next while its middle trembles. */
 const THREAD_NEAR=4;
+/* THE CRISSCROSS IS A FIFTH QUIETER, 1 January. His words: "Those lines
+   crisscrossing in the back, can we drop the intensity of that down by about
+   20%". One number for every line of the web at rest. */
+const WEB_REST=0.8;
 function threadAt(x,y,semantic){
  for(var i=PUL.length-1;i>=0;i--){var p=PUL[i];
   if(!(p.a>0.05))continue;
@@ -1272,7 +1276,7 @@ function drawWheel0(r,L){
  if(D.fetters&&D.addresses&&!r.unread){
   var fetA2=LA.fetters.v;
   CHILD.forEach(function(c){
-   var held=Math.min(1,(S.charge[c.nm]||0)/10), al=(0.14+held*0.34)*fetA2;
+   var held=Math.min(1,(S.charge[c.nm]||0)/10), al=(0.14+held*0.34)*fetA2*WEB_REST;
    if(al<=0.003)return;
    W.filter(function(n){return n.cf===c.nm;}).forEach(function(n){
     g.beginPath();g.moveTo(CX+Math.cos(n.ang)*R.shell*.92,CY+Math.sin(n.ang)*R.shell*.92);
@@ -1284,7 +1288,8 @@ function drawWheel0(r,L){
   /* with a selection the rest of the web falls to .08 and the selected chain
      rises above rest: alpha up, width up. it saturates rather than lights. */
   const lit=o=>{if(!p)return 1;if(p===o)return 2;const has=x=>x===o||(x.parts||[]).some(has);return has(p)?2:.08;};
-  const al=(b,o)=>Math.min(1,b*lit(o)), wd=(b,o)=>lit(o)>1?b*1.5:b;
+  /* at rest the web sits back; a picked chain keeps its full strength */
+  const al=(b,o)=>Math.min(1,b*lit(o)*(lit(o)>1?1:WEB_REST)), wd=(b,o)=>lit(o)>1?b*1.5:b;
   /* ============================================================
      THE CHORDS CARRY WEIGHT AND TENSION.
 
@@ -1437,9 +1442,9 @@ function drawWheel0(r,L){
   r.sabs.forEach(s=>s.parts.forEach(n=>{
    g.beginPath();g.moveTo(CX+Math.cos(n.ang)*R.shell*.92,CY+Math.sin(n.ang)*R.shell*.92);
    g.lineTo(CX+Math.cos(s.ang)*R.sab,CY+Math.sin(s.ang)*R.sab);
-   g.strokeStyle=rgba(bc(n.b),.24);g.lineWidth=1;g.stroke();
+   g.strokeStyle=rgba(bc(n.b),.24*WEB_REST);g.lineWidth=1;g.stroke();
    PUL.push({x0:CX+Math.cos(n.ang)*R.shell*.92,y0:CY+Math.sin(n.ang)*R.shell*.92,
-    x1:CX+Math.cos(s.ang)*R.sab,y1:CY+Math.sin(s.ang)*R.sab,c:bc(n.b),a:.5*k0,w:1,t:frTen(n),son:sonifyThread(n,s,frTen(n))});}));
+    x1:CX+Math.cos(s.ang)*R.sab,y1:CY+Math.sin(s.ang)*R.sab,c:bc(n.b),a:.5*k0*WEB_REST,w:1,t:frTen(n),son:sonifyThread(n,s,frTen(n))});}));
   g.restore();}
  /* the tension, running. Over every thread, after all of them, so a pulse is
     never under the thread beside it. See pulses() above. */

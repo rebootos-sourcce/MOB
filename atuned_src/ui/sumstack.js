@@ -38,7 +38,7 @@ var SS_LAST='';
    missing value passes miss, the one line saying what would settle it. A fill
    passes {c,v}: the colour and how far across, 0 to 100. */
 function ssBar(k,mark,v,tip,miss,fill){
- return '<li class="ss-bar'+(fill?' ss-fill':'')+'" tabindex="0" data-tip-k="'+esc(k)+'" data-tip="'+esc(tip)+'"'
+ return '<li class="ss-bar'+(fill?' ss-fill':'')+'" tabindex="0" role="button" aria-pressed="false" data-tip-k="'+esc(k)+'" data-tip="'+esc(tip)+'"'
   +(fill?' style="--c:'+esc(fill.c)+';--v:'+(+fill.v).toFixed(1)+'"':'')+'>'
   +'<span class="ss-ic" aria-hidden="true">'+mark+'</span>'
   +'<span class="ss-k">'+esc(k)+'</span>'
@@ -152,9 +152,79 @@ function sumStackPaint(r){
  var fig=[];
  [].forEach.call(h.querySelectorAll('.ss-bar'),function(row){var k=row.getAttribute('data-tip-k');
   fig.push({k:'v:'+k,el:row.querySelector('.ss-f')},{k:'w:'+k,el:row.classList.contains('ss-fill')?row:null,p:'--v'});});
- figMove('stack',fig);}
+ figMove('stack',fig);
+ ssMark();}
 /* leaving the Summary empties the bars, as it empties the page: a hidden
    surface never sits in the document asserting a stale reading */
 function sumStackClear(){
  var h=document.getElementById('sumstackl'); if(h)h.innerHTML='';
  SS_LAST='';}
+
+/* ============================================================
+   A PRESSED BAR IS READ IN THE INSIGHT PANEL. The owner, 1 January: "I'm
+   clicking on the left-hand panel, and nothing's happening, and my right-hand
+   column is doing nothing." A bar only ever had a hover. A press picks it and
+   the panel says what it is, what it means for this person and whose claim
+   that is, in the words the app already holds (gloss.js, the bar's own tip).
+   The panel is not blank on arrival: it opens on the sun sign, or the first
+   bar where there is none. An archetype or a domain has a reading of its own,
+   so it is opened there. Anything else picked on the page is read as before.
+   ============================================================ */
+var SS_SEL='';
+var SS_CLAIM={Sun:'astrology',Moon:'astrology',Rising:'astrology',Year:'the Chinese calendar',
+ 'Life path':'numerology',Master:'numerology',Expression:'numerology','Soul urge':'numerology',Personality:'numerology',
+ Birthday:'numerology',Maturity:'numerology','Name numbers':'numerology',Profile:'Human Design',
+ 'Personality gate':'Human Design','Design gate':'Human Design','Gene key':'the Gene Keys'};
+var SS_WHAT={Sun:'sun sign',Moon:'moon sign',Rising:'rising sign',Year:'year animal','Life path':'life path',Master:'master number',
+ Expression:'expression','Soul urge':'soul urge',Personality:'personality number',Birthday:'birthday',Maturity:'maturity',
+ Profile:'profile','Personality gate':'personality gate','Design gate':'design gate','Gene key':'gene key',
+ Root:'root','First archetype':'archetype','Second archetype':'archetype',Domain:'domain'};
+function ssBars(){return [].slice.call(document.querySelectorAll('#sumstackl .ss-bar'));}
+function ssNow(){
+ var all=ssBars(), by=function(k){return all.filter(function(b){return b.getAttribute('data-tip-k')===k;})[0];};
+ return (SS_SEL&&by(SS_SEL))||(by('Sun')&&!by('Sun').querySelector('.ss-miss')?by('Sun'):all[0])||null;}
+function ssMark(){
+ var on=S.tab===TAB.SUMMARY&&!insSelNow()?ssNow():null;
+ ssBars().forEach(function(b){var y=b===on; b.classList.toggle('on',y); b.setAttribute('aria-pressed',String(y));});}
+/* the value as the bar prints it, its place and its figure apart */
+function ssVal(b){
+ var v=b.querySelector('.ss-v').cloneNode(true);
+ [].forEach.call(v.querySelectorAll('.ss-x,.ss-f'),function(x){x.parentNode.removeChild(x);});
+ return v.textContent.trim();}
+function ssRead(b){
+ var k=b.getAttribute('data-tip-k'), v=ssVal(b), tip=b.getAttribute('data-tip')||'';
+ var miss=b.querySelector('.ss-miss'), what=SS_WHAT[k]?unpackOf(SS_WHAT[k]):'', claim=SS_CLAIM[k], means='';
+ var f=b.querySelector('.ss-f');
+ if(miss){means='Not read yet. This one '+(/^needs/.test(miss.textContent)?miss.textContent:'is '+miss.textContent)+'.';}
+ else if(k==='Sun'||k==='Moon'||k==='Rising')means=unpackOf(v,'sign');
+ else if(k==='Year'){var w=v.split(' '); means=[unpackOf(w[1],'animal'),unpackOf(w[0],'year')].filter(Boolean).join(' ');}
+ else if(claim==='numerology')means=unpackOf('path:'+v);
+ else if(!claim)means=k==='Born'?'The day and place the signs and numbers here are worked out from.':tip;
+ var out=[];
+ if(what)out.push(['What it is',what]);
+ out.push([miss?'Yours':'Yours: '+v+(f?' '+f.textContent:''),means]);
+ if(claim)out.push(['Who says so','This is what '+claim+' says. Nothing about you was measured to get it.']);
+ return {k:k,v:miss?'':v,paras:out.filter(function(x){return x[1]||!miss;})};}
+/* true when the panel is this one's to paint */
+function sumInsight(host){
+ if(S.tab!==TAB.SUMMARY||insSelNow())return false;
+ var b=ssNow(); if(!b)return false;
+ var x=ssRead(b);
+ host.innerHTML='<div class="ss-rd" data-ss="'+esc(x.k)+'"><div class="ss-rdk">'+esc(x.k)+'</div>'
+  +'<h3 class="ss-rdv">'+esc(x.v||'Not read yet')+'</h3>'
+  +x.paras.map(function(p){return '<p class="ins-p"><b>'+esc(p[0])+'</b>'+(p[1]?'<br>'+esc(p[1]):'')+'</p>';}).join('')+'</div>';
+ ssMark(); return true;}
+function ssPress(b){
+ var k=b.getAttribute('data-tip-k');
+ rdClose(); insClear(); S.pin=null; SS_SEL=k;
+ var A=/archetype$/.test(k)?ARCH[archMine()[k==='First archetype'?0:1]]:null;
+ var D=k==='Domain'?DOMAINS[(S.doms||[])[0]]:null;
+ if((A||D)&&!b.querySelector('.ss-miss')){insDoor(A?'arch':'dom',(A||D).nm); insTake();}
+ insRefresh(); ssMark();
+ var h=document.getElementById('insight'), r=h&&h.getBoundingClientRect();
+ if(h&&r.height&&(r.top<0||r.top>innerHeight-80))h.scrollIntoView({block:'start'});}
+document.addEventListener('click',function(e){
+ var b=e.target&&e.target.closest&&e.target.closest('#sumstackl .ss-bar'); if(b)ssPress(b);});
+document.addEventListener('keydown',function(e){
+ if((e.key!=='Enter'&&e.key!==' ')||!e.target||!e.target.matches||!e.target.matches('#sumstackl .ss-bar'))return;
+ e.preventDefault(); ssPress(e.target);});
