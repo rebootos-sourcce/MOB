@@ -404,7 +404,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const c=await open(1920,1080);
   const at=()=>c.evaluate(()=>{const T=csStations(); let want=0; for(let i=0;i<T.length&&T[i].open;i++)want=i;
     const row=document.querySelector('#clrail .cs-r.open'), rb=row&&row.getBoundingClientRect(), box=document.getElementById('cnlrail').getBoundingClientRect();
-    return {want,swing:CONE.swing,due:!T[0].open&&clView().cq>=CQ_SWING_LO,law:csSwingLaw(SWINGS[csSwingOf()]).i,cs:CONE.cs,circle:CONE.circle,row:row?+row.getAttribute('data-cs'):null,board:CBOARD.state().selected,
+    return {want,swing:CONE.swing,due:!T[0].open&&clView().cq>=CQ_SWING_LO,/* CHANGED 1 January: when that law shares its door with the first stop, the first stop opens, the one the road points at */
+     law:(w=>w.k===T[0].k?0:w.i)(csSwingLaw(SWINGS[csSwingOf()])),cs:CONE.cs,circle:CONE.circle,row:row?+row.getAttribute('data-cs'):null,board:CBOARD.state().selected,
      bc:CBOARD.state().circle,nm:(document.querySelector('#insight .cp-nm')||{}).textContent===T[want].nm,
      sel:CONE.clSel===csKeyOf(T[want]),seen:!!rb&&rb.top>=box.top-1&&rb.bottom<=Math.min(box.bottom,innerHeight)+1};});
   const stands=s=>s.cs===s.want&&s.row===s.want&&s.board===s.want&&s.nm&&s.sel&&s.circle===null&&s.bc===0;

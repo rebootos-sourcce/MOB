@@ -121,7 +121,7 @@ function chalWhenLine(sc){
  return on+(sc.at?', '+sc.at:'');}
 function chalIc(d,n){return '<svg width="'+(n||20)+'" height="'+(n||20)+'" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';}
 var CHAL_IC={flag:'<path d="M6 21V4h11l-2.5 4 2.5 4H6"/>', rit:'<path d="M20 11a8 8 0 00-14-4.5L4 9M4 4v5h5M4 13a8 8 0 0014 4.5l2-2.5M20 20v-5h-5"/>',
- rel:'<path d="M12 20V8M6.5 13L12 7.5 17.5 13M5 4h14"/>', go:'<path d="M9 5l7 7-7 7"/>', tick:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
+ rel:'<path d="M12 20V8M6.5 13L12 7.5 17.5 13M5 4h14"/>', go:'<path d="M9 5l7 7-7 7"/>', kept:'<circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="4"/>'};
 /* ---------------- day and time, or the queue ---------------- */
 var CHALP={id:null, days:null, at:'', sheet:false};
 function chalPickOpen(id,sheet){
@@ -184,7 +184,7 @@ function chalBlockHtml(id,lv,law,offer,why){
  var picking=mine&&CHALP.id===id&&!CHALP.sheet;
  var b=function(act,lab,cls,more){return '<button type="button" class="ctc-b'+(cls?' '+cls:'')+'" data-cta="'+act+'" data-id="'+esc(id)+'"'+(more||'')+'>'+lab+'</button>';};
  var body='', under='';
- if(lv<=kept)body=chalPipsHtml(id,lv)+'<div class="ctc-st">'+chalIc(CHAL_IC.tick,16)+'Kept</div>';
+ if(lv<=kept)body=chalPipsHtml(id,lv)+'<div class="ctc-st">'+chalIc(CHAL_IC.kept,16)+'Kept</div>';
  else if(mine&&s&&!picking)body=chalPipsHtml(id,lv);
  if(!mine)under=b('mine','Go to my level','go');
  else if(picking)under='';
@@ -193,7 +193,7 @@ function chalBlockHtml(id,lv,law,offer,why){
   under=!ritOwn()?'':lock?'<div class="ctc-st">'+esc(ritChalShut(k))+'</div>'
    :b('accept','Accept challenge','go')+(offer!=null?b('notnow','Not now','quiet',' data-i="'+offer+'"'):'');}
  else if(s.st==='paused')under=b('resume','Resume','go');
- else if(s.due||s.done)under=b('did',chalIc('<circle cx="12" cy="12" r="9.5"/>'+(s.done?'<path d="M7.5 12.4l3 3 6-6.4"/>':''))+'Done today',s.done?'go done':'go',' aria-pressed="'+s.done+'"');
+ else if(s.due||s.done)under=b('did',(s.done?chalIc(CHAL_IC.kept,18):'')+'Done today',s.done?'done':'go',' aria-pressed="'+s.done+'"');
  else under='<div class="ctc-st">'+(s.queued?'Queued':'Next '+chalNextSay(s.next))+'</div>'+b('pick',s.queued?'Pick a day':'Change days','go');
  var h='<div class="ctc-c ctc-ch"><div class="ctc-k">'+chalIc(CHAL_IC.flag,18)+'<span>Challenge</span><span class="ctc-lv">Level '+lv+'</span></div>'
   +'<p class="ctc-act">'+esc(chalActOf(k,lv,law))+'</p>'+(why&&chalWhy(id,'why',lv)?'<p class="ctc-why" data-slot="why-act">'+esc(chalWhy(id,'why',lv))+'</p>':'')+body+under+'</div>';

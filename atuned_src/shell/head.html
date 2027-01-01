@@ -13735,7 +13735,7 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
    one solid card for every other seat. White words on every fill */
 .cs-g{display:flex;flex-direction:column;gap:6px;flex:none}
 .cs-st{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:calc(13px * var(--tk));line-height:20px;font-weight:600}
-.cs-st svg{color:var(--c)}
+.cs-st svg{color:color-mix(in srgb,var(--c) 70%,var(--ink))}
 .cs-r{background:var(--c);color:white;border-radius:14px;display:flex;flex-direction:column;padding:0 10px;box-sizing:border-box}
 .cs-r.open{padding-bottom:4px;gap:6px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
 .cs button{font:inherit;color:inherit;cursor:pointer;margin:0}
@@ -13752,7 +13752,7 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cs-place{margin:0;font-size:13px;line-height:18px;text-wrap:pretty}
 /* the five pictures, each a button of 44 px or more */
 .cs-lvs{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 1px}
-.cs .cs-lvs button{position:relative;width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:#090D10;color:white;font-size:14px;font-weight:700}
+.cs .cs-lvs .cs-lv{position:relative;width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:#090D10;color:white;font-size:14px;font-weight:700}
 .cs .cs-lvs button.big{width:52px;height:52px}
 .cs-lvs img{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%}
 .cs .cs-lvs button:not(.kept) img:not(.cs-ring){filter:brightness(1.5)}
@@ -13878,6 +13878,11 @@ html body.tab-compass #rpanel::after{display:none}
 html body.tab-compass #rpanel .ins-chs,html body.tab-compass #rpanel #insaudio,html body.tab-compass #rpanel .start:empty{display:none!important}
 html body.tab-compass #rpanel .ins-disp{grid-row:2;display:flex!important;flex-direction:column;min-height:0}
 html body.tab-compass #rpanel #insight{flex:1 1 0;min-height:0;height:auto}
+/* a person with no reading has Where to start under the card: the panel then
+   scrolls as one, where two short windows cut both off, 1 January */
+html body.tab-compass #rpanel:has(#start:not(:empty)){grid-template-rows:56px max-content max-content;overflow-y:auto}
+html body.tab-compass #rpanel:has(#start:not(:empty)) #insight{flex:none}
+html body.tab-compass #rpanel:has(#start:not(:empty)) :is(.cp,.cp-sc){flex:none;height:auto;overflow:visible;-webkit-mask-image:none;mask-image:none}
 html body.tab-compass #rpanel .ihz-g{width:calc(26px * var(--tk));height:calc(20px * var(--tk))}
 html body.tab-compass #rpanel .seaq-g{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 html body.tab-compass #rpanel .ihz{font-size:calc(13px * var(--tk))}

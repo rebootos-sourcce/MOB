@@ -2132,7 +2132,7 @@ function csWho(){
  var T=csStations(); if(!T.length){CONE.csWho=null; return;}
  CONE.cs=csHere(T); CONE.csSide=0; CONE.circle=null; CONE.clSel=csKeyOf(T[CONE.cs]); CONE.csShowRow=true;
  /* and a person in the swing opens on the law of the place they hold, 1 January: the first stop up is still shut */
- var q=clView().cq; if(!T[0].open&&q!==null&&q>=CQ_SWING_LO)CONE.cs=csSwingLaw(SWINGS[csSwingOf()]).i;
+ var q=clView().cq; if(!T[0].open&&q!==null&&q>=CQ_SWING_LO){var sw=csSwingLaw(SWINGS[csSwingOf()]); if(sw.k!==T[0].k)CONE.cs=sw.i;} /* one door with the first stop: open the law the road points at */
  CONE.clSel=csKeyOf(T[CONE.cs]);
  /* and on the level they are on, so the one thing to do is in front of them */
  CONE.csLv=ritOwn()?chalNext('ch:st:'+T[CONE.cs].k):1;}
@@ -2197,7 +2197,7 @@ function csTag(b){
 function csStateWord(s){
  if(s.done)return 'Kept';
  if(s.on)return 'Taken on';
- if(s.open)return 'Open to you';
+ if(csTakable(s))return 'Open to you';
  var cq=clView().cq;
  return cq!==null&&s.at-cq<=5?'Nearly open':'Further up the road';}
 /* a stop's hover: its idea, then its state */
