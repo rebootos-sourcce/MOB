@@ -40,22 +40,44 @@ function aiPhrases(){
  each(function(){list.push('(?:'+SINAMES.map(reEsc).join('|')+')(?= is (?:open|shut|closed|half|mostly|nearly|partly)\\b)');});
  return (AI.phrase=new RegExp('\\b(?:'+list.join('|')+')(?![a-z])','g'));}
 function reEsc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}
+/* THEIR OWN NAME is a plain blank, filled again on this device. A name that
+   is also a word (Will, May, Grace) is a name only where it is used as one:
+   spoken to, said to be theirs, or capital inside a sentence. */
+function aiOwnNames(){
+ var p=typeof CURP!=='undefined'&&CURP, w=(p&&p.who)||{}, all=[w.first,w.middle,w.last], out=[];
+ try{all.push(cqCallName());}catch(e){}
+ if(p&&p.name&&SRC_MODEL_NOT_NAMES.indexOf(String(p.name).trim().toLowerCase())<0)all.push(p.name);
+ all.forEach(function(n){String(n||'').split(/[\s,]+/).forEach(function(x){
+  x=x.toLowerCase(); if(x.length>1&&x.indexOf('@')<0&&out.indexOf(x)<0)out.push(x);});});
+ return out;}
+function aiOwnOut(v){
+ aiOwnNames().forEach(function(low){
+  var re=new RegExp('(?<![\\p{L}\\p{N}])'+reEsc(low)+'(?![\\p{L}\\p{N}])','giu');
+  var word=MASK_NM.amb.has(low)||maskEveryday(low);
+  v=v.replace(re,function(m,at,all){
+   if(!word)return '[name]';
+   var before=all.slice(0,at), after=all.slice(at+m.length);
+   if(/\b(?:i am|i'm|i\u2019m|my name is|call me|called me|it's|it\u2019s|this is|dear|hi|hey)\s+$/i.test(before))return '[name]';
+   if(m.charAt(0)===m.charAt(0).toLowerCase())return m;
+   if(/,\s*$/.test(before)&&/^\s*(?:[,.!?;:]|$)/.test(after))return '[name]';
+   var starts=!before.trim()||/[.!?\n]["'\u2019\u201d]?\s*$/.test(before);
+   if(starts)return /^,/.test(after)?'[name]':m;
+   return /\b(?:in|on|of|since|until|by|next|last|this)\s+$/i.test(before)&&low==='may'?m:'[name]';});});
+ /* and what their birth would give away, where it is written out */
+ var born=typeof CURP!=='undefined'&&CURP&&CURP.who&&CURP.who.born;
+ var town=String((born&&born.place)||'').split(',')[0].trim();
+ if(town.length>2)v=v.replace(new RegExp('(?<![\\p{L}])'+reEsc(town)+'(?![\\p{L}])','giu'),'my town');
+ if(/\bborn\b/i.test(v))v=v.replace(/\b\d{1,2}[:.]\d{2}\s*(?:[ap]\.?m\.?(?![a-z]))?|\b\d{1,2}\s*[ap]\.?m\.?(?![a-z])/gi,'a time');
+ return v;}
 /* one table a person a talk, in page memory only */
 function aiTable(fresh){
  var p=typeof CURP!=='undefined'&&CURP, id=p?String(p.id):'';
- if(fresh||!AI.mask||AI.pid!==id){
-  var w=(p&&p.who)||{}, own=[w.first,w.middle,w.last];
-  try{own.push(cqCallName());}catch(e){}
-  if(p&&p.name&&SRC_MODEL_NOT_NAMES.indexOf(String(p.name).trim().toLowerCase())<0)own.push(p.name);
-  AI.mask=maskMake(own); AI.mask.keep=aiKeep(); AI.pid=id;
-  /* their own name is a plain blank, filled again on this device */
-  AI.mask.own.forEach(function(x){AI.mask.to.set(x,'[name]');});}
+ if(fresh||!AI.mask||AI.pid!==id){AI.mask=maskMake([]); AI.mask.keep=aiKeep(); AI.pid=id;}
  return AI.mask;}
 /* a spoken line cannot have a name put back into it, so the name is left out */
 function aiSpoken(T,text){
- var out=maskAll(T,[text],[false],true)[0];
+ var out=maskAll(T,[text],[false],true)[0].replace(/,?\s*\[name\](?:['\u2019]s)?/g,'');
  T.to.forEach(function(stand,real){
-  if(stand==='[name]')return;
   var re=new RegExp('(\\b(?:'+MASK_KIN.source.replace(/^\^\(\?:|\)\$$/g,'')+'),? )?\\b'+stand+'\\b(?![a-z])','gi');
   if(new RegExp('\\b'+stand+'\\b','i').test(text))return;
   out=out.replace(re,function(m,kin){return kin?kin.replace(/,? $/,''):'someone';});});
@@ -65,7 +87,7 @@ function aiOut(path,body){
  if(!aiOn()||!maskReady()||!AI.clean)return null;
  var copy=body===null||body===undefined?{}:JSON.parse(JSON.stringify(body));
  var T=aiTable(), spot=[], words=[], quiet=[];
- var aside=[], hide=function(v){return v.replace(aiPhrases(),function(m){aside.push(m); return String.fromCharCode(0xE000+aside.length-1);});};
+ var aside=[], hide=function(v){return aiOwnOut(v).replace(aiPhrases(),function(m){aside.push(m); return String.fromCharCode(0xE000+aside.length-1);});};
  var show=function(v){return v.replace(/[\uE000-\uF8FF]/g,function(c){return aside[c.charCodeAt(0)-0xE000];});};
  var walk=function(o,hush){
   Object.keys(o).forEach(function(k){

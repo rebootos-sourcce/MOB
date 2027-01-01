@@ -141,6 +141,15 @@ function wav() { const n = 1600, b = Buffer.alloc(44 + n * 2); b.write('RIFF', 0
   ok(LINES.length >= 50, 'fifty lines (' + LINES.length + ')');
   ok(through.length <= 1, 'no more than the one known line gets through: ' + through.length);
   ok(wrecked.length <= 2, 'no more than the two known words are changed on the way out: ' + wrecked.length);
+  /* their own name when it is also a word, and what their birth gives away */
+  const own = await p.evaluate(() => { CURP.who = { first: 'Will', last: '', born: { date: '1987-04-03', time: '04:15', place: 'Durban, South Africa' } };
+    const one = t => { AI.mask = null; return aiOut('/v2/talk/reply', { text: t }).body.text; };
+    return { word: one('I will try. Will you help me?'), named: one('I am will and I am tired.'), born: one('I was born at 04:15 in durban.'),
+      said: (AI.mask = null, aiOut('/v1/voice/synthesize', { text: 'Well done, Will. I will stay.' }).body.text) }; });
+  ok(own.word === 'I will try. Will you help me?', 'the word will is left alone ' + own.word);
+  ok(own.named === 'I am [name] and I am tired.', 'their name, said as theirs, is a blank ' + own.named);
+  ok(!/04:15|durban/i.test(own.born), 'a birth time and place written out are left out ' + own.born);
+  ok(own.said === 'Well done. I will stay.', 'a spoken line leaves the name out ' + own.said);
   ok(errs.length === 0, 'no page error ' + errs);
   await b.close();
   console.log('===== ' + PASS + ' passed, ' + FAIL + ' failed =====');
