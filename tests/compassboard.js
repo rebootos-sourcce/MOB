@@ -15,6 +15,10 @@
          with its energy sits on the true road, depth stays inside a quarter of the room, an opening station rises out
      B12 one ground for one number: at 20, 50 and 80 the Compass's corners are the Body's, red low and blue high
 
+   CHANGED 1 January, owner ruling on the Compass sides: the left column is one open seat with a card a law; a
+   law's name is the general view and a picture is that level's challenge, ritual and release; Accept challenge,
+   then a day and a time, then Done today; the swing has no card of its own, a person in it opens on its law.
+
    Run: node tests/compassboard.js [path to source.html] */
 const path=require('path');
 const {chromium}=require('playwright');
@@ -109,6 +113,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     ey:(document.querySelector('#insight .cp-ey')||{}).textContent}));
   await press(p,'#cnclimb .cb-hit[data-cs="4"]'); let s=await now();
   ok(s.cs===4&&s.row==='4'&&s.nm===s.want&&s.board===4,'B4: a station pressed on the board is selected in the list and the panel, '+JSON.stringify(s));
+  /* CHANGED 1 January: the list holds one seat at a time, so the seat is pressed first */
+  await press(p,'#clrail .cs-seat[data-seat="Heart"]');
   await press(p,'#clrail .cs-r[data-cs="11"] .cs-h'); s=await now();
   ok(s.cs===11&&s.board===11&&s.nm===s.want,'B4: and a row pressed in the list is selected on the board and the panel, '+JSON.stringify(s));
   await press(p,'#cnclimb .cb-hit[data-circ="6"]'); s=await now();
@@ -145,7 +151,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     board:CBOARD.state().circles.filter(c=>c.held).length};});
   let t=await tag();
   ok(t.pair,'B5: the unfurled row carries the two marks joined by the pin, and only it');
-  ok(t.held&&t.red&&/9/.test(t.bd)&&t.col==='rgb(255, 255, 255)'&&t.fill==='rgb(200, 50, 47)' /* CHANGED 25 December, owner ruling "solid red ... flat": the shadow wears the Release card's solid red, its ring is white */&&t.board>0,'B5: a person who holds circle 9 reads its opposite red with the number, and the board has held circles, '+JSON.stringify(t));
+  ok(t.held&&t.red&&/9/.test(t.bd)&&t.board>0 /* CHANGED 1 January: the pole is a plain word on the law's own card */,'B5: a person who holds circle 9 reads its opposite red with the number, and the board has held circles, '+JSON.stringify(t));
   await press(p,'#clrail .tg-dn');
   ok(await p.evaluate(()=>(CBOARD.state().answering||[]).indexOf(9)>=0),'B5: pressing the opposite lights the tied circle on the board');
   const none=await p.evaluate(async()=>{const T=csStations(), i=T.findIndex(s=>{const q=csPole(s);return q&&!csTies(q.dn).length;});
@@ -166,18 +172,20 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await p.evaluate(()=>csSelect(0)); await p.waitForTimeout(500);
   const d=await p.evaluate(()=>{const q=s=>document.querySelector('#insight '+s), k=csStations()[0].k, R=recipeOf(k);
    return {pages:[...document.querySelectorAll('#insight .cp-pg .cp-lab')].map(e=>e.textContent).join(),
-    head:q('.cp-h>span').textContent,levels:document.querySelectorAll('#insight .cp-lv').length,
-    red:getComputedStyle(q('.cp-red')).backgroundColor,grn:getComputedStyle(q('.cp-grn')).backgroundColor,
+    levels:document.querySelectorAll('#clrail .cs-r.open .cs-lv').length,
     seal:[...document.querySelectorAll('#insight .cp-seal .cp-b')].map(e=>e.textContent).join(),laws:[...document.querySelectorAll('#insight .cp-laws li')].map(e=>e.textContent).join(),wantLaws:compassLawsOf(k).join(),
     rit:document.querySelectorAll('#insight .cp-rit').length,wantRit:R.rituals.length,
     prac:document.querySelectorAll('#insight .cp-it').length,wantPrac:csRituals(csStations()[0]).length,
     note:(q('.cp-note')||{}).textContent||'',presses:document.querySelectorAll('#insight [data-clen],#insight [data-cldo],#insight [data-clrc]').length,
     scroll:getComputedStyle(q('.cp-sc')).overflowY, over:document.getElementById('rpanel').getBoundingClientRect().bottom<=innerHeight};});
-  ok(d.pages==='The idea,What it is,Why this challenge,The challenge'&&d.head==='Challenge','B6: the summary\'s four pages, then Challenge, '+d.pages);
-  ok(d.levels===5,'B6: five levels, '+d.levels);
+  /* CHANGED 1 January: the law's own page is the general view; the levels are the pictures on its card */
+  ok(d.pages==='The idea,What it is,Why this challenge,The pattern','B6: the summary\'s four pages, '+d.pages);
+  ok(d.levels===5,'B6: five levels, a picture each, '+d.levels);
   ok(await p.evaluate(()=>!/\b\d+\s*(?:of|out of)\s*\d+\b/i.test(document.getElementById('insight').innerText)),'B6: no count against a total is printed in the panel');
-  /* CHANGED 25 December, owner ruling: "solid red or solid green, flat" */
-  ok(d.red==='rgb(200, 50, 47)'&&d.grn==='rgb(0, 121, 79)','B6: the Release card is red and the Take on card green, '+d.red+' '+d.grn);
+  await p.evaluate(()=>csLevel(1)); await p.waitForTimeout(400);
+  const c=await p.evaluate(()=>['ctc-ch','ctc-rit','ctc-rel'].map(k=>{const e=document.querySelector('#insight .'+k); return e?getComputedStyle(e).backgroundColor:'';}).join(' '));
+  ok(/^rgb\(106, 53, 181\) rgb\(0, 121, 79\)( rgb\(200, 50, 47\))?$/.test(c),'B6: on a level the challenge is purple, the ritual green and the release red, '+c);
+  await p.evaluate(()=>csSelect(0)); await p.waitForTimeout(400);
   ok(d.seal==='Release,Ritual,Affirm'&&d.laws===d.wantLaws&&d.laws.length>0,'B6: the seal\'s three parts and the laws to affirm, '+d.seal+' / '+d.laws);
   ok(d.rit===d.wantRit&&d.rit===3&&d.prac===d.wantPrac&&d.prac>0,'B6: the three rituals and the teacher\'s practices, '+d.rit+' and '+d.prac);
   ok(/worked example/.test(d.note)&&d.presses===0,'B6: a worked example is offered no press that would write to it, '+d.presses);
@@ -205,36 +213,42 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const k=set.k;
   const st=()=>p.evaluate(k=>{const e=(CURP.achieve&&CURP.achieve.enrol||[]).find(x=>x.id==='ch:st:'+k), r=((CURP.practice||{}).chal||[]).find(x=>x.id==='ch:st:'+k);
    return {st:e?e.st:null,days:r?r.did.length:0,n:Object.assign({},window.__n),marks:((CURP.achieve||{}).marks||[]).map(x=>x.k),plans:ritPlans().length,
-    acts:[...document.querySelectorAll('#insight .cp-lv .cp-b')].map(e=>e.textContent).join()};},k);
+    acts:[...document.querySelectorAll('#insight .cp-lvl button[data-cta]')].filter(e=>['accept','did','pause','resume','pick','sched','queue'].indexOf(e.getAttribute('data-cta'))>=0).map(e=>e.textContent.trim()).join()};},k);
+  /* CHANGED 1 January, owner ruling: Accept challenge, then a day and a time, then Done today */
+  await p.evaluate(()=>csLevel(1)); await p.waitForTimeout(400);
   let s=await st();
-  ok(s.st===null&&s.acts==='Take it on','B7: nothing is taken on until it is pressed, '+s.acts);
-  await press(p,'#insight [data-clen="enrol"]'); s=await st();
-  ok(s.st==='on'&&s.n.chalEnrolSave===1&&s.acts==='Mark today done,Pause','B7: Take it on writes through chalEnrolSave, then mark and pause, and no Complete, '+JSON.stringify(s));
-  await press(p,'#insight [data-cldo]'); s=await st();
-  ok(s.days===1&&s.n.ritChalMark===1&&s.acts.indexOf('Done today')===0,'B7: Mark today done writes the day through ritChalMark, '+JSON.stringify(s));
-  await press(p,'#insight [data-clen="pause"]'); s=await st();
+  ok(s.st===null&&s.acts==='Accept challenge','B7: nothing is accepted until it is pressed, '+s.acts);
+  await press(p,'#insight [data-cta="accept"]'); s=await st();
+  ok(s.st==='on'&&s.n.chalEnrolSave===1&&s.acts==='Schedule,Add to queue,Pause','B7: Accept writes through chalEnrolSave and asks for a day and a time, '+JSON.stringify(s));
+  await press(p,'#insight [data-cta="sched"]'); s=await st();
+  ok(s.days===0&&s.acts==='Done today,Pause','B7: scheduled, it offers Done today and Pause, and no Complete, '+JSON.stringify(s));
+  await press(p,'#insight [data-cta="did"]'); s=await st();
+  ok(s.days===1&&s.n.ritChalMark===1,'B7: Done today writes the day through ritChalMark, '+JSON.stringify(s));
+  await press(p,'#insight [data-cta="pause"]'); s=await st();
   ok(s.st==='paused'&&s.n.chalEnrolSave===2&&s.acts==='Resume'&&s.days===1,'B7: Pause keeps the day and offers Resume, '+JSON.stringify(s));
-  await press(p,'#insight [data-clen="resume"]'); s=await st();
+  await press(p,'#insight [data-cta="resume"]'); s=await st();
   ok(s.st==='on'&&s.n.chalEnrolSave===3,'B7: Resume, '+JSON.stringify(s));
   /* turned over 1 January: Complete closed a level with one day done */
   const short=await p.evaluate(k=>chalEnrolSave('ch:st:'+k,'complete'),k); s=await st();
   ok(short===false&&s.st==='on','B7: with the days short the writer will not close it, '+JSON.stringify(s));
   const full=await p.evaluate(async k=>{const t=ritToday0(), n=chalAt(CHAL_RULE)[0], was=CURP.practice.chal;
    CURP.practice.chal=[{id:'ch:st:'+k,did:Array.from({length:n},(_,i)=>t-n+1+i)}]; pSave();
-   const r=chalEnrolSave('ch:st:'+k,'complete'); CURP.practice.chal=was; pSave(); clRender(); csPaint(); return r;},k); s=await st();
-  ok(full===true&&s.st==='done'&&s.acts==='Take it on','B7: with the days done it closes, and it can be taken on again, '+JSON.stringify(s));
+   const r=chalEnrolSave('ch:st:'+k,'complete'); CURP.practice.chal=was; pSave(); csLevel(chalNext('ch:st:'+k)); csPaint(); return r;},k); s=await st();
+  ok(full===true&&s.st==='done'&&s.acts==='Accept challenge','B7: with the days done it closes, and it can be accepted again, '+JSON.stringify(s));
+  /* the seal and the rituals are on the law's own page */
+  await p.evaluate(()=>{CURP.practice.plans=[]; pSave(); csSelect(0);}); await p.waitForTimeout(400);
+  const r0=(await st()).n.ritRecipeAdd||0;
   await press(p,'#insight [data-clmk$=":rel"]'); s=await st();
   ok(s.n.clSeal===1&&s.marks.indexOf('seal:'+k+':rel')>=0,'B7: a seal part is marked through clSeal, '+JSON.stringify(s.marks));
   const before=s.plans;
   await press(p,'#insight .cp-rit [data-clrc]'); s=await st();
-  ok(s.n.ritRecipeAdd===1&&s.plans===before+1&&await p.evaluate(()=>!!document.querySelector('#insight .cp-rit [data-clgo]')),'B7: Add to ritual puts it on the week through ritRecipeAdd and then says On your ritual, '+JSON.stringify(s));
+  ok(s.n.ritRecipeAdd===r0+1&&s.plans===before+1&&await p.evaluate(()=>!!document.querySelector('#insight .cp-rit [data-clgo]')),'B7: Add to ritual puts it on the week through ritRecipeAdd and then says On your ritual, '+JSON.stringify(s));
   await p.evaluate(async k=>{const t=ritToday0(), did=[]; for(let i=70;i>0;i--)did.push(t-i); CURP.practice.chal=[{id:'ch:st:'+k,did:did}];
-   const list=ritPlans(); if(CURP.practice.plans)CURP.practice.plans=[]; else if(CURP.rituals)list.length=0; pSave(); render(); await new Promise(r=>setTimeout(r,500));},k);
-  s=await st();
-  ok(/Keep it going|On your ritual/.test(s.acts),'B7: after the last level the top card offers Keep it going, '+s.acts);
-  const kg=await p.$('#insight .cp-lv [data-clrc]');
-  if(kg){await kg.click(); await p.waitForTimeout(500); const z=await st(); ok(z.n.ritRecipeAdd===2,'B7: Keep it going adds through ritRecipeAdd, '+JSON.stringify(z.n));}
-  else ok(await p.evaluate(()=>!!document.querySelector('#insight .cp-lv [data-clgo]')),'B7: or says it is on the ritual already');
+   const list=ritPlans(); if(CURP.practice.plans)CURP.practice.plans=[]; else if(CURP.rituals)list.length=0; pSave(); render(); csLevel(5); await new Promise(r=>setTimeout(r,500));},k);
+  ok(await p.evaluate(()=>/Keep it going|On your ritual/.test(document.querySelector('#insight .cp-lvl').textContent)),'B7: after the last level the card offers Keep it going');
+  const kg=await p.$('#insight .cp-lvl [data-clrc]');
+  if(kg){const n=(await st()).n.ritRecipeAdd||0; await kg.click(); await p.waitForTimeout(500); const z=await st(); ok(z.n.ritRecipeAdd===n+1,'B7: Keep it going adds through ritRecipeAdd, '+JSON.stringify(z.n));}
+  await p.evaluate(()=>csSelect(0)); await p.waitForTimeout(400);
   const n0=(await st()).n.setTab||0;
   await press(p,'#insight .cp-it[data-cpgo]');
   ok(((await st()).n.setTab||0)===n0+1&&await p.evaluate(()=>S.tab===TAB.RITUAL),'B7: a practice opens the Ritual page');});
@@ -390,12 +404,13 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const c=await open(1920,1080);
   const at=()=>c.evaluate(()=>{const T=csStations(); let want=0; for(let i=0;i<T.length&&T[i].open;i++)want=i;
     const row=document.querySelector('#clrail .cs-r.open'), rb=row&&row.getBoundingClientRect(), box=document.getElementById('cnlrail').getBoundingClientRect();
-    return {want,swing:CONE.swing,due:!T[0].open&&clView().cq>=CQ_SWING_LO,card:!!document.querySelector('#insight .cp-swing'),cs:CONE.cs,circle:CONE.circle,row:row?+row.getAttribute('data-cs'):null,board:CBOARD.state().selected,
+    return {want,swing:CONE.swing,due:!T[0].open&&clView().cq>=CQ_SWING_LO,law:csSwingLaw(SWINGS[csSwingOf()]).i,cs:CONE.cs,circle:CONE.circle,row:row?+row.getAttribute('data-cs'):null,board:CBOARD.state().selected,
      bc:CBOARD.state().circle,nm:(document.querySelector('#insight .cp-nm')||{}).textContent===T[want].nm,
      sel:CONE.clSel===csKeyOf(T[want]),seen:!!rb&&rb.top>=box.top-1&&rb.bottom<=Math.min(box.bottom,innerHeight)+1};});
   const stands=s=>s.cs===s.want&&s.row===s.want&&s.board===s.want&&s.nm&&s.sel&&s.circle===null&&s.bc===0;
   /* and a person in the swing, the first stop still shut to them, opens on the swing's own card, 1 January */
-  const swings=s=>s.swing!==null&&s.card&&s.row===null&&s.board===-1&&s.circle===null&&s.bc===0;
+  /* CHANGED 1 January: there is no swing card; the swing's own law is the one open */
+  const swings=s=>s.cs===s.law&&s.row===s.law&&s.board===s.law&&s.circle===null&&s.bc===0;
   const where=[], due=[];
   for(const nm of ['Gordon','Sofia','Wren','Marcus','Abraham','Diane']){
    await person(c,nm); const s=await at(); where.push(s.due?'swing':s.cs); due.push(s.due);
@@ -405,7 +420,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(new Set(where).size>=4,'B12: and the six do not all open on one station, '+where.join());
   ok(due.some(Boolean)&&!due.every(Boolean),'B12: some of the six stand in the swing and some do not, '+due.join());
   await person(c,'Sofia');
-  await press(c,'#clrail .cs-r[data-cs="2"] .cs-h');
+  await press(c,'#clrail .cs-seat[data-seat="Sacral"]');
   await c.evaluate(()=>{render(); clRender(); insRefresh();}); await c.waitForTimeout(400);
   await c.evaluate(()=>setTab(TAB.ENERGY)); await c.waitForTimeout(400); await c.evaluate(()=>setTab(TAB.COMPASS)); await c.waitForTimeout(900);
   let s=await at();
@@ -442,9 +457,11 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await stand(50);
   /* turned over 1 January: it asserted that the press opened circle 1 */
   await press(c,'#cnclimb .cb-hit[data-cl="limbo"]'); await c.waitForTimeout(300);
-  const ex=await c.evaluate(()=>({circle:CONE.circle,sw:CONE.swing,ey:(document.querySelector('#insight .cp-ey')||{}).textContent,
-    presses:document.querySelectorAll('#insight [data-sw]').length,sel:document.querySelectorAll('#cnclimb .cb-hit[aria-pressed="true"],#clrail .cs-r.open').length}));
-  ok(ex.circle===null&&ex.sw!==null&&ex.ey==='The swing'&&!ex.sel,'B13: pressing the swing shows a swing card and selects no circle and no stop, '+JSON.stringify(ex));
+  /* CHANGED 1 January, owner ruling: "What is the swing, by the way? I don't get that". The press opens the law of
+     the swing at the person's level, as any other law */
+  const ex=await c.evaluate(()=>({circle:CONE.circle,law:csStations()[CONE.cs].nm,want:SWINGS[csSwingOf()].law,lv:CONE.csLv,
+    nm:(document.querySelector('#insight .cp-nm')||{}).textContent,presses:document.querySelectorAll('#insight [data-cta="accept"],#insight [data-cta="did"]').length}));
+  ok(ex.circle===null&&ex.law===ex.want&&ex.nm===ex.want&&ex.lv===1,'B13: pressing the swing opens its law at the person\'s level, '+JSON.stringify(ex));
   ok(ex.presses===0,'B13: a worked example draws no press on it, '+ex.presses);
   /* a record of the person's own, at 50 and then at 39 */
   const own=async q=>{await c.evaluate(q=>{loadP(0); delete CURP.achieve; if(CURP.practice)delete CURP.practice.chal;
@@ -453,26 +470,22 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     let lo=0,hi=10; for(let n=0;n<30;n++){const m=(lo+hi)/2; at(m); if(compute().CQ<q)lo=m; else hi=m;}
     at((lo+hi)/2); pSave(); setTab(TAB.COMPASS); render();},q); await c.waitForTimeout(900);
    await press(c,'#cnclimb .cb-hit[data-cl="limbo"]');
-   return c.evaluate(()=>({cq:compute().CQ,nm:(document.querySelector('#insight .cp-nm')||{}).textContent,
-     yes:!!document.querySelector('#insight [data-sw="yes"]'),no:!!document.querySelector('#insight [data-sw="no"]')}));};
-  const read=()=>c.evaluate(()=>{const x=SWINGS[CONE.swing], id=swingDoor(x), T=csStations(), st=T.find(z=>z.nm===x.law);
-    return {id:id,st:(achEnrolOf(CURP,id)||{}).st||null,open:st.open,on:st.on,
-     did:!!document.querySelector('#insight [data-sw="did"]'),n:document.querySelectorAll('#insight .cp-days i').length,
-     days:(chalRows(CURP).find(r=>r.id===id)||{did:[]}).did.length};});
+   return c.evaluate(()=>({cq:compute().CQ,id:'ch:st:'+csStations()[CONE.cs].k,yes:!!document.querySelector('#insight [data-cta="accept"]')}));};
+  const read=id=>c.evaluate(id=>{const st=csStations()[CONE.cs];
+    return {st:(achEnrolOf(CURP,id)||{}).st||null,open:st.open,on:st.on,
+     did:!!document.querySelector('#insight [data-cta="did"]'),n:document.querySelectorAll('#insight .ctc-pips i').length,
+     days:(chalRows(CURP).find(r=>r.id===id)||{did:[]}).did.length};},id);
   const u=await own(39);
-  if(u.yes)await press(c,'#insight [data-sw="yes"]');
-  const ur=await read();
-  ok(u.cq<40&&u.yes&&ur.st===null,'B13: at 39 the same press is refused and nothing is saved, '+JSON.stringify([u,ur]));
+  const ur=await read(u.id);
+  ok(u.cq<40&&(ur.open?u.yes:!u.yes)&&ur.st===null,'B13: at 39 the swing is not offered early and nothing is saved, '+JSON.stringify([u,ur]));
   const o=await own(50);
-  ok(Math.abs(o.cq-50)<1&&o.yes&&o.no,'B13: at 50 the swing asks, with Yes and Not now, '+JSON.stringify(o));
-  await press(c,'#insight [data-sw="no"]');
-  ok(await c.evaluate(()=>!!document.querySelector('#insight [data-sw="ask"]')&&!document.querySelector('#insight [data-sw="yes"]')),'B13: after Not now it is one button');
-  await press(c,'#insight [data-sw="ask"]'); await press(c,'#insight [data-sw="yes"]');
-  let r=await read();
-  ok(r.st==='on'&&r.did&&r.n===13,'B13: Yes saves the challenge as on, with the day button and 13 dots, '+JSON.stringify(r));
+  ok(Math.abs(o.cq-50)<1&&o.yes,'B13: at 50 it offers Accept challenge, '+JSON.stringify(o));
+  await press(c,'#insight [data-cta="accept"]'); await press(c,'#insight [data-cta="sched"]');
+  let r=await read(o.id);
+  ok(r.st==='on'&&r.did&&r.n===13,'B13: accepted, with Done today and 13 days, '+JSON.stringify(r));
   ok(!r.open&&r.on,'B13: it does not open the stop on the road, which shows as taken on, '+JSON.stringify(r));
-  await press(c,'#insight [data-sw="did"]'); r=await read();
-  ok(r.days===1&&!r.did,'B13: I did it today marks the day once, '+JSON.stringify(r));
+  await press(c,'#insight [data-cta="did"]'); r=await read(o.id);
+  ok(r.days===1&&r.did,'B13: Done today marks the day once, '+JSON.stringify(r));
   await press(c,'#cnclimb .cb-hit[data-cl="side"]'); await c.waitForTimeout(900);
   ok(await c.evaluate(()=>S.tab===TAB.INTAKE&&AV.sub==='quest'),'B13: pressing the pocket opens the quests, '+await c.evaluate(()=>S.tab+' '+AV.sub));
   await c.context().close();});

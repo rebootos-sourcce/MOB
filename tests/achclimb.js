@@ -70,11 +70,13 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
  await p.evaluate(()=>{clPress('CH');}); await p.waitForTimeout(600);
  ok((await st()).st===null,'opening the card took nothing on: only a press does');
  const press=async sel=>{const el=await p.$(sel); if(!el)return false; await el.click(); await p.waitForTimeout(700); return true;};
- ok(await press('[data-clen="enrol"]'),'the card offers Take it on');
+  /* CHANGED 1 January, owner ruling: "Accept challenge", then a day and a time, then "Done today" */
+ ok(await press('[data-clen="enrol"]'),'the card offers Accept challenge');
  let s1=await st();
- ok(s1.st==='on'&&/Taken on/.test(s1.stat),'pressed, it is taken on: '+s1.stat);
+ ok(s1.st==='on'&&/Accepted/.test(s1.stat),'pressed, it is accepted: '+s1.stat);
+ ok(await press('#sheet-card [data-cta="sched"]'),'and it asks for a day and a time');
  if(process.env.SHOTS){await p.screenshot({path:process.env.SHOTS+'/card-on-1600.png'});}
- ok(await press('[data-cldo]'),'the card offers today\'s mark');
+ ok(await press('.cl-card [data-cta="did"]'),'the card offers Done today');
  s1=await st();
  ok(s1.days.length===1,'the day went through the one writer onto the challenge row: '+JSON.stringify(s1.days));
  ok(await press('[data-clen="pause"]'),'the card offers Pause');
@@ -101,7 +103,9 @@ const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;console.log('  FA
  /* 5. AFTER THE LAST LEVEL (ca-16, the fifth until ruling 248): one recipe offered, added through
     ritRecipeAdd by the press, and nothing written until it is pressed */
  await p.evaluate(()=>{const d=pracDay(Date.now()), n=CHAL_RULES[CHAL_RULE][CHAL_RULES[CHAL_RULE].length-1];
-  CURP.practice.chal=[{id:'ch:st:CH', did:Array.from({length:n},(_,i)=>d-n+1+i)}]; pSave(); clPress('CH');});
+  CURP.practice.chal=[{id:'ch:st:CH', did:Array.from({length:n},(_,i)=>d-n+1+i)}];
+  /* CHANGED 1 January: accepting above put the door's own ritual on the week, so the week is cleared first */
+  CURP.practice.plans=[]; pSave(); clPress('CH');});
  await p.waitForTimeout(700);
  const plans0=await p.evaluate(()=>JSON.stringify((CURP.practice&&CURP.practice.plans)||[]));
  const keep=await p.$('.cl-card [data-clrc]:not(.cl-rcb)');

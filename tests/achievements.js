@@ -178,14 +178,16 @@ const booted=async p=>{try{await p.waitForFunction(()=>document.body.classList.c
  const st=()=>p.evaluate(()=>({en:((CURP.achieve&&CURP.achieve.enrol)||[]).filter(x=>x.id==='ch:st:CH').map(x=>x.st),
   rows:((CURP.practice&&CURP.practice.chal)||[]).filter(x=>x.id==='ch:st:CH').length}));
  ok(await press('#ach .ach-ban[data-id="ch:st:CH"]'),'a station opens its card from this page');
- ok(await press('#rdrill [data-clen="enrol"]'),'and offers Take it on, the Compass card\'s own press');
+ /* CHANGED 1 January, owner ruling: Accept challenge, then a day and a time, then Done today */
+ ok(await press('#rdrill [data-clen="enrol"]'),'and offers Accept challenge, the Compass card\'s own press');
+ ok(await press('#sheet-card [data-cta="sched"]'),'and asks for a day and a time');
  const s1=await st();
  ok(JSON.stringify(s1.en)==='["on"]','chosen here, one row on the record: '+JSON.stringify(s1));
  await p.evaluate(()=>{setTab(TAB.COMPASS);}); await p.waitForTimeout(1200);
  await p.evaluate(()=>{clPress('CH');}); await p.waitForTimeout(700);
  const cmp=await p.evaluate(()=>({take:!!document.querySelector('#rdrill [data-clen="enrol"]'), pause:!!document.querySelector('#rdrill [data-clen="pause"]')}));
  ok(!cmp.take&&cmp.pause,'the Compass card reads the same record: no second Take it on, and Pause offered: '+JSON.stringify(cmp));
- ok(await press('#rdrill [data-cldo]'),'a day marked from the Compass card');
+ ok(await press('#rdrill [data-cta="did"]'),'a day marked from the Compass card');
  const s2=await st();
  ok(JSON.stringify(s2.en)==='["on"]'&&s2.rows===1,'still one taken-on row and one row of days: '+JSON.stringify(s2));
  /* 12. the door to Achievements from the Compass. RE-RULED 21 DECEMBER, Compass round 3 (a81761444): the comp draws
