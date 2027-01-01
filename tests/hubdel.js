@@ -208,7 +208,7 @@ const say = async (p, t) => { const r = await p.evaluate(x => { const n = __said
   ok(await p.evaluate(() => __held.length) === 0, 'no line was held by the check: ' + JSON.stringify(await p.evaluate(() => __held)));
   ok(!(await p.evaluate(() => __said.join(' '))).match(/doctor|crisis/i), 'no line names a doctor or the door');
   await p.evaluate(() => { const i = PEOPLE.findIndex(q => q.nm === 'Sofia'); loadP(i); render(); setTab(TAB.STORY); render(); });
-  r = await say(p, 'delete my story'); ok(/Switch to yours first/.test(r.line) && await p.evaluate(() => !HUB.armed), 'a worked example is refused: ' + r.line);
+  r = await say(p, 'delete my story'); ok(/worked example, not your record/.test(r.line) && await p.evaluate(() => !HUB.armed || HUB.armed.kind === 'toyou'), 'a worked example is refused, and only the switch is offered: ' + r.line);
   ok(p.asks.length === 0 && p.errs.length === 0, 'no model asked, no page error: ' + JSON.stringify([p.asks, p.errs]));
 
   await browser.close();

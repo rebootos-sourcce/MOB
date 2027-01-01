@@ -34,11 +34,11 @@ const nothing = async p => (await said(p)).every(x => !/Nothing on your record/.
     await say(p, 'quick release');
     ok(HELLO.test(await last(p)), 'the first press says what it is and asks for the story: ' + JSON.stringify(await said(p)));
     await say(p, TOLD);
-    ok(/^That's \u201cMy boss yelled at me.*How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(await last(p)), 'the story is named and how long is asked: ' + JSON.stringify(await last(p)));
+    ok(/^That's \u201cMy boss yelled at me.*(?:Shall we take [\d.]+ minutes?|Same [\d.]+ minutes? as last time), or longer, or shorter\?$/.test(await last(p)), 'the story is named and how long is asked: ' + JSON.stringify(await last(p)));
     ok((await turns(p)).length === 0, 'the story is not also a turn of the talk, so nothing answers over it: ' + JSON.stringify(await turns(p)));
     await say(p, 'then he laughed at me and walked away');
     await say(p, 'five minutes');
-    ok(/I'll keep your story first\. This is a release\. Find a comfortable place and move your awareness inside your body\. .*Say yes when you're ready\. Start\?$/.test(await last(p)), 'where to be, and a yes: ' + JSON.stringify(await last(p)));
+    ok(/I'll keep your story first\. This is a release\. Get comfortable and let your attention drop into your body\. .*Say yes when you're ready\. Start\?$/.test(await last(p)), 'where to be, and a yes: ' + JSON.stringify(await last(p)));
     ok(p.asks.length === asked, 'the model was never asked for any of it: ' + p.asks.length);
     let r = await rel(p); ok(r.staged && !r.going, 'nothing starts before the yes: ' + JSON.stringify(r));
     await say(p, 'yes');
@@ -54,9 +54,9 @@ const nothing = async p => (await said(p)).every(x => !/Nothing on your record/.
     await say(p, 'quick release'); await say(p, 'skip');
     ok((await last(p)) === 'What\'s the story we\'re releasing?', 'skipping the explanation on an empty record still asks for the story: ' + JSON.stringify(await last(p)));
     await say(p, 'my week went sideways again');
-    ok(/^(What did that leave you feeling\?|That's .*How long)/.test(await last(p)), 'words that name nothing are asked about: ' + JSON.stringify(await last(p)));
+    ok(/^(?:\u201c[^\u201d]+\u201d\. )?(What did that leave you feeling\?|That's .*How long)/.test(await last(p)), 'words that name nothing are asked about: ' + JSON.stringify(await last(p)));
     await say(p, 'I was angry');
-    ok(/How long: /.test(await last(p)), 'the feeling is enough: ' + JSON.stringify(await last(p)));
+    ok(/or longer, or shorter/.test(await last(p)), 'the feeling is enough: ' + JSON.stringify(await last(p)));
     await p.evaluate(() => { HUB.armed = null; HUB.set = null; ST_TEXT = ''; CURP.story = { entries: [] }; window.__said.length = 0; });
     await say(p, 'quick release');
     ok((await last(p)) === 'What\'s the story we\'re releasing?', 'the explanation is said once: ' + JSON.stringify(await last(p)));
@@ -67,7 +67,7 @@ const nothing = async p => (await said(p)).every(x => !/Nothing on your record/.
   {
     const p = await start(browser); await p.evaluate(() => { STORE.set(HUB_REL_HELLO_KEY, '{}'); qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
     await say(p, 'quick release'); await say(p, 'skip');
-    ok(/we\u2019re releasing\?$/.test(await last(p)), 'with a record, skip goes straight to naming the heaviest, before how long: ' + JSON.stringify(await last(p)));
+    ok(/(?:we\u2019re releasing|let that (?:one )?go)\?$/.test(await last(p)), 'with a record, skip goes straight to naming the heaviest, before how long: ' + JSON.stringify(await last(p)));
     await p.cx.close();
   }
   {

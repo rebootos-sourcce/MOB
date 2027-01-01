@@ -72,13 +72,21 @@ function fvStopped(k){
  if(k==='avatar')return hubSetLeft().length===1||!!(HUB.held&&HUB.held.pid===CURP.id);
  if(k==='ritual'){var D=hubSetNow(); return D.k!==undefined||!!D.steps||D.on!==undefined;}
  return false;}
+/* the avatar's opening for a question, and never the same line twice running: said again, the question alone */
+function fvAvLine(q){
+ var line=hubAvOpen(q), was=HUB.log.length?HUB.log[HUB.log.length-1].line:'';
+ return hubHush(line)===was?hubSetFit(['Still on your avatar. '+q,q]):line;}
 /* PICKED UP, IT GOES STRAIGHT TO THE QUESTION IT STOPPED ON, 31 December: "We stopped at X. Pick it up?" spent a
    turn on a yes that was then missed. Nothing is kept here: each setup still asks before it saves */
 function fvResume(k,was){
- if(was){was.off=0; return hubSetAsk(was,hubSetFit([HUB_STAY_ON[was.k]+' '+hubSetQ(was),was.line]));}
+ if(was){was.off=0; return hubSetAsk(was,was.k==='avatar'?fvAvLine(hubSetQ(was)):hubSetFit([HUB_STAY_ON[was.k]+' '+hubSetQ(was),was.line]));}
  var line=k==='avatar'?hubSetStart(''):k==='ritual'?hubSetRit('')
-  :k==='release'?hrAsk({},'We started a release. '+HUB_REL_ASK):hubThrAsk({step:'open'},'We started on a thread. '+FV_TH_Q);
- if(k==='avatar'&&HUB.set&&HUB.set.k==='avatar'&&!hubSetHas().be&&!hubSetHas().shed&&HUB.set.step!=='ready')line=hubSetAsk(HUB.set,'We started your avatar. '+HUB_SET_Q[HUB.set.step]);
+  :k==='release'?hrAsk({},'We started a release. '+HUB_REL_ASK):hubThrAsk({step:'open'},'We started on a thread. '+hubLn('th_open'));
+ /* THE BUTTON OPENS WITH THE AVATAR ITSELF, 1 January: what they filled in, before any question */
+ if(k==='avatar'&&HUB.set&&HUB.set.k==='avatar'&&HUB.set.step!=='ready'&&!hubSetHas().be&&!hubSetHas().shed)line=hubSetAsk(HUB.set,fvAvLine(hubSetQ(HUB.set)));
+ /* an answer said and never agreed to: the half already saved first, then their words and the keep question */
+ var held=k==='avatar'&&HUB.armed&&HUB.armed.kind==='set'?HUB.armed:null, be=String((CURP.avatar||{}).description||'').trim();
+ if(held&&held.step==='shed'&&be){var said=line.charAt(0)==='\u201c'?'And you said '+line:line; line=hubSetFit(['You want to become '+hubSetQt(be,'who you want to become')+'. '+said,line]); held.line=line;}
  if(HUB.set&&HUB.set.pid===CURP.id)HUB.set.fb=k;
  return line;}
 /* ONE PRESS. True when it was answered here */
@@ -93,7 +101,7 @@ function fvPress(k){
  /* a second press while its own question is still live says the question again */
  if(a&&a.kind==='set'&&a.k===k&&hubStaged(a)){a.at=Date.now(); line=a.line;}
  else if(q&&q.pid===CURP.id&&q.k===FV_KIND[k]){
-  if(Date.now()-q.at<=HUB_SET_MS&&q.step!=='ready'&&q.step!=='hello'){q.at=Date.now(); line=q.line;}
+  if(Date.now()-q.at<=HUB_SET_MS&&q.step!=='ready'&&q.step!=='hello'){q.at=Date.now(); line=k==='avatar'?fvAvLine(q.line):q.line;}
   else was=q;}
  HUB.ask=HUB_TAP[k]||'';
  if(!line){
@@ -102,8 +110,8 @@ function fvPress(k){
   HUB.set=null;
   if(stopped&&k!=='audio'){HUB.armed=null; line=fvResume(k,old);}
   else{
-   line=stopped?'We stopped at picking something to listen to. Pick it up?':FV_SAY[k].join(' ');
-   HUB.armed={at:Date.now(),kind:'five',pid:CURP.id,btn:k,pick:stopped,line:stopped?'Pick it up?':FV_SAY[k][1],nocard:true};}}
+   line=stopped?'We stopped at picking something to listen to. Pick it up?':k==='audio'?FV_SAY[k].join(' '):hubLn('five_'+k);
+   HUB.armed={at:Date.now(),kind:'five',pid:CURP.id,btn:k,pick:stopped,line:line.replace(/^.*[.?!] (?=[^.?!]*\?$)/,''),nocard:true};}}
  fvSay(line);
  return true;}
 function fvSay(line){
@@ -118,13 +126,13 @@ function fvYes(a){
  if(k==='avatar'){hubSetFirst(HUB_AV_HELLO_KEY); line=hubSetStart('');}
  else if(k==='release'){hrFirst(); line=hubOpenTalk()?hubQuick('',false,undefined,null,true):hrAsk({});}
  else if(k==='ritual'){hubSetFirst(HUB_RIT_HELLO_KEY); line=hubSetRit('');}
- else {hubThrTurnNo(); line=hubThrAsk({step:'open'},FV_TH_Q);}
+ else {hubThrTurnNo(); line=hubThrAsk({step:'open'},hubLn('th_open'));}
  if(HUB.set&&HUB.set.pid===CURP.id)HUB.set.fb=k;
  return line;}
 function fvAnswer(yes){
  var a=HUB.armed; if(!a||a.kind!=='five'||!hubStaged(a))return false;
  HUB.armed=null; HUB.ask=yes?'Yes.':'No.';
- var line=yes?fvYes(a):FV_NOT;
+ var line=yes?fvYes(a):hubLn('five_not');
  if(line)fvSay(line);
  return true;}
 /* one spoken or typed turn, from hubTake */
@@ -155,8 +163,14 @@ function fvAskPaint(row){
  if(!box){
   box=document.createElement('div'); box.id='fbask'; box.__a=a; box.setAttribute('role','group'); box.setAttribute('aria-label',a.line);
   var b=function(id,nm,ic){return '<button type="button" id="'+id+'" aria-label="'+nm+'" title="'+nm+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+FV_ICON[ic]+'</svg></button>';};
-  box.innerHTML=b('fbyes','Yes','yes')+b('fbno','Not now','no');
-  row.appendChild(box);}}
+  /* THE CHECK AND THE X SAY WHAT THEY ANSWER, 1 January, his second talk: they stand over the button that asked,
+     with a stem down to it, and their names carry the question. Still nothing written on this screen */
+  box.innerHTML=b('fbyes','Yes. '+a.line,'yes')+b('fbno','Not now. '+a.line,'no');
+  row.appendChild(box);}
+ var own=row.querySelector('#'+FV_ID[a.btn]);
+ if(own&&box.offsetWidth){
+  var mid=own.offsetLeft+own.offsetWidth/2, half=box.offsetWidth/2, x=Math.max(half,Math.min(row.clientWidth-half,mid));
+  box.style.left=x+'px'; box.style.setProperty('--fbx',(mid-x+half)+'px');}}
 /* never over the safety door, a story being told or a release */
 function fvBusy(){return !!(HUB.story||hubRunning()||(typeof stSafe==='function'&&stSafe()));}
 function fvStopMoving(){FV.moved.forEach(function(x){x.cancel();}); FV.moved=[];}
@@ -231,6 +245,7 @@ if(typeof document!=='undefined'){
   '.st-qrl-btn[data-set="1"]{color:var(--ink)}',
   '.st-qrl>.st-qrl-btn[data-set]:hover>.fb-ring,.st-qrl>.st-qrl-btn[data-set]:focus-visible>.fb-ring{stroke:var(--ink)}',
   '#fbask{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:16px}',
+  '#fbask::after{content:"";position:absolute;top:100%;left:var(--fbx,50%);width:1px;height:12px;background:var(--ink)}',
   '#fbask button{width:var(--tap);height:var(--tap);flex:0 0 auto;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink);border-radius:999px;background:var(--bg,#fff);color:var(--ink);cursor:pointer;padding:0}',
   /* the row 40 in from the frame's foot, the corner symbols' own inset from its top. Their sides are held to the
      comp (tests/storycq.js B19) and are left where they are */

@@ -15,7 +15,7 @@
 var HUB_REL_HELLO='This is a quick release, the heart of At\u00fcned. It comes at a stuck pattern three ways: your own story, sound tuned to where you hold it, and short lines you say back. The lines are built to wake up how you believe, think, feel and act around it, then help your mind digest it. We call that neuroharmonics.';
 var HUB_REL_ASK='What\'s the story we\'re releasing?';
 var HUB_REL_HELLO_KEY='source.releasehello';
-var HUB_REL_PLACE='This is a release. Find a comfortable place and move your awareness inside your body. It\'s neurosomatic, so feel what happens. Say yes when you\'re ready.';
+var HUB_REL_PLACE='This is a release. Get comfortable and let your attention drop into your body. Notice whatever happens. Say yes when you\'re ready.';
 var HUB_REL_DONE='Congratulations, you released these patterns. This is really big. Take a deep breath.';
 var HUB_REL_SIT='We\'re going to sit here for 2 to 5 minutes and let the stress response keep running through us.';
 var HUB_REL_MORE='Have a great day, or run another session. Run another?';
@@ -28,7 +28,7 @@ function hrFirst(){
  return true;}
 /* nothing this release could work on, and not because it was all done today */
 function hrBare(){return !qpgIds('release').length&&!Object.keys(relDayRead()).length;}
-function hrAsk(x,line){return hubSetAsk(Object.assign({k:'rel',step:'story'},x),line||HUB_REL_ASK);}
+function hrAsk(x,line){return hubSetAsk(Object.assign({k:'rel',step:'story'},x),line||hubLn('rel_ask'));}
 /* what a bare ask for a release is answered with before anything is picked, or '' */
 function hrOpening(audio,n){
  /* two asks in one breath are answered together, and the explanation is not folded into one */
@@ -50,10 +50,10 @@ function hrTake(v,armed){
  if(HUBS_AGAIN.test(t))return say(hrAsk(q,q.line));
  if(hubIntent(v,{running:hubRunning()}))return false;
  if(HUBS_ASK.test(t))return hubSetOff(q,false,'ask');
- if(hubSmall(v))return say(hrAsk(q,HUB_REL_ASK));
+ if(hubSmall(v))return say(hrAsk(q));
  var story=(q.told?q.told+' ':'')+String(v).trim(), found=qrFoundFromText(story).length, tries=q.tries||0;
  if(!found&&(tries<2||!qpgIds(story).length))
-  return say(hrAsk({audio:q.audio,n:q.n,told:story,tries:tries+1},tries?'Name the feeling, like fear or anger.':'What did that leave you feeling?'));
+  return say(hrAsk({audio:q.audio,n:q.n,told:story,tries:tries+1},tries?'What was the feeling in it, fear, anger or something else?':hubSetFit([hubSetPhrase(story)?hubSetQt(hubSetPhrase(story),'your story')+'. '+hubLn('rel_feel'):'',hubLn('rel_feel')])));
  /* NOT PUT ON THE STORY YET. A line added there is a turn of the talk and gets a reply of its own over
     this one, so it is held for the yes, which keeps it (hubStarted, ui/hub.js). A no keeps nothing. */
  var line=hubQuick(story,q.audio,q.n), a=HUB.armed;
@@ -75,5 +75,5 @@ function hrOffer(){
 /* the yes to what SeaQ named: now how long. A no asks what instead (hubQuick, ui/hub.js) */
 cqPlug({id:'release',job:{relwhat:{staged:function(){return true;},
  run:function(a){HUB.armed=Object.assign({},a,{kind:'count',at:Date.now()}); return 'Okay. '+hubHowLong();},
- no:function(a){return hrAsk({audio:a.audio},'Okay. What are we releasing?');}}}});
+ no:function(a){return hrAsk({audio:a.audio},'Okay. '+hubLn('rel_ask'));}}}});
 cqPlug({id:'release',job:{again:{run:function(){if(hubRunning())relClose(); return hrAsk({});},no:'Okay. Have a great day.',staged:function(){return true;}}}});

@@ -55,19 +55,19 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
   {
     ok((await fresh(TALK))[0] && await p.evaluate(() => /\n/.test(CURP.story.entries[0].text)), 'the saved talk has its line breaks');
     let l = await hear('quick release of the boss thing');
-    ok(/How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(l), 'found by its name: ' + l);
+    ok(/(?:Shall we take [\d.]+ minutes?|Same [\d.]+ minutes? as last time), or longer, or shorter\?$/.test(l), 'found by its name: ' + l);
     l = await hear('quick release on the car thing');
-    ok(/How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(l), 'found by a word in its second turn: ' + l);
+    ok(/(?:Shall we take [\d.]+ minutes?|Same [\d.]+ minutes? as last time), or longer, or shorter\?$/.test(l), 'found by a word in its second turn: ' + l);
     l = await hear('20');
     const r = await p.evaluate(() => ({ open: RUN.open, q: RUN.qrReady && RUN.qrReady.text, t: RUN.storyT, e: CURP.story.entries[0].t }));
     ok(r.open && /everyone\. I was so ashamed/.test(r.q || ''), 'its ready screen stands on their words, each turn its own sentence: ' + JSON.stringify(r.q));
     ok(r.t && r.t === r.e, 'and the run names the story');
     for (const [nm, br] of [['a Windows break', '\r\n'], ['a blank line', '\n\n'], ['the Unicode line mark', '\u2028'], ['a tab', '\t']]) {
       await fresh('My boss humiliated me' + br + 'I was so ashamed');
-      l = await hear('quick release of the boss thing'); ok(/How long/.test(l), nm + ' is read too: ' + l); }
+      l = await hear('quick release of the boss thing'); ok(/or longer, or shorter/.test(l), nm + ' is read too: ' + l); }
     const filler = 'We drove home and the road was long and it was raining that night. '.repeat(30);
     await fresh('My boss humiliated me in front of everyone. ' + filler + '\nI was so ashamed.');
-    l = await hear('quick release of the boss thing'); ok(/How long/.test(l), 'a talk longer than the box is read too: ' + l);
+    l = await hear('quick release of the boss thing'); ok(/or longer, or shorter/.test(l), 'a talk longer than the box is read too: ' + l);
     await hear('20');
     const lq = await p.evaluate(() => (RUN.qrReady || {}).text || ''), lt = await p.evaluate(() => RUN.storyT === CURP.story.entries[0].t);
     ok(lq.length > 0 && lq.length <= 1200 && /humiliated/.test(lq) && /ashamed/.test(lq) && lt, 'by the sentences that carry weight, as they said them: ' + lq.slice(0, 90));
@@ -83,7 +83,7 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
     ok(r.hid === 0 && r.ctl === 0 && r.long === 0, 'a hidden character, a control character and a box over its length are still refused: ' + JSON.stringify(r));
     await p.evaluate(() => { FRESH(); CURP.story.entries.push({ t: new Date().toISOString(), text: 'My boss humiliated me.\nI want to kill myself.' }); });
     const l = await hear('quick release of the boss thing');
-    ok(l === 'Which story?' && await p.evaluate(() => !RUN.open), 'an unsafe story is not opened by its safe half: ' + l);
+    ok(l === 'I can\u2019t find that one. Which story do you mean?' && await p.evaluate(() => !RUN.open), 'an unsafe story is not opened by its safe half: ' + l);
   }
 
   g('NAME · their words and their feeling, at every door');
@@ -122,7 +122,7 @@ const TALK = "My boss humiliated me in front of everyone\nI was so ashamed I wen
     ok(w.wife === '' && w.no === '', 'a feeling only guessed, or said with a no, is never put on them: ' + JSON.stringify(w));
     await p.evaluate(() => { FRESH(); });
     const f = await p.evaluate(() => { hrFirst(); const q = qpgIds, i = Object.keys(BY).map(k => BY[k]).filter(n => /^(Pride|Arrogance)$/.test(n.k)).map(n => n.i); qpgIds = () => i; const l = HEAR('quick release'); qpgIds = q; return [i.length, l]; });
-    ok(f[0] === 2 && /heaviest is anger\. Is that what we\u2019re releasing\?/.test(f[1]), 'a release with no story named is said by its feeling: ' + f[1]);
+    ok(f[0] === 2 && /weighing most is anger\. Want to let that go\?/.test(f[1]), 'a release with no story named is said by its feeling: ' + f[1]);
     /* REPLACED 24 December, owner: "did you just judge me?" The line that told him a place and a feeling is gone; the offer says his own word */
     const tell = await p.evaluate(() => srcReleaseOffer(['I am furious at my brother.', 'He lied to me.', 'I shouted.'], 2));
     ok(tell && tell.line === 'You said \u201cfurious.\u201d Release it?', 'the line that offers a release says the word he used and no pattern: ' + (tell && tell.line));

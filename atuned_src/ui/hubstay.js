@@ -14,6 +14,94 @@
    starts anything: a yes is handed on to the yes that was already there.
    ============================================================ */
 var HUB_STAY_ARMED={five:1,set:1,count:1,qr:1,audio:1,grip:1,gripq:1,relwhat:1};
+/* THE LINES, 31 December. The owner: the talk is "very stiff, very boring" and canned. The lines said most have
+   several of themselves, taken in turn, so no one hears the same one twice running, and the place in each list is
+   kept in this browser across visits: a count and never a word. The first of each is what stood before, or the
+   plainest. {q} is the person's own few words, said back */
+var HUB_LINES={
+ av_be:['Who do you want to become?','Picture yourself at your best. Who is that?','Who do you want to be from here?','What kind of person are you working toward?'],
+ av_shed:['What is holding you back?','What gets in your way?','What keeps you from being who you want to be?','What trips you up on the way there?'],
+ keep_be:['\u201c{q}\u201d. Keep that as who you want to become?','I heard \u201c{q}\u201d. Save that as who you want to be?','So, \u201c{q}\u201d. Is that who you want to become?'],
+ keep_shed:['\u201c{q}\u201d. Keep that as something holding you back?','I heard \u201c{q}\u201d. Save that as one thing in your way?','So, \u201c{q}\u201d. Does that one hold you back?'],
+ keep_no:['Okay, not that one.','Scratch that one.','Okay, that stays out.'],
+ av_more:['Saved. Anything else holding you back?','That one\u2019s in. What else gets in your way?','Saved. Is there more?'],
+ av_saved:['Saved.','Got it, saved.','That\u2019s in.'],
+ rel_ask:['What\'s the story we\'re releasing?','Tell me what happened. What are we releasing?','Which story are we releasing?','What\u2019s stuck right now?'],
+ rel_feel:['What did that leave you feeling?','Which feeling stayed with you?','What was the feeling in it?'],
+ rel_heavy:['I\u2019ve been looking at what you\u2019ve told me. What\u2019s weighing most is {q}. Want to let that go?',
+  'From what you\u2019ve told me, {q} is sitting heaviest. Want to start there?',
+  'The thing weighing most right now looks like {q}. Want to let that one go?'],
+ rel_is:['Is it {q} we\u2019re releasing?','{q}. Is that the one we\u2019re releasing?','So we release {q}. Is that right?'],
+ five_release:['A quick release lets go of one stuck thing. You tell me what happened, then say short lines back. Want to do one now?',
+  'Quick release works on one stuck thing. You tell it, then say short lines after me. Want to try one?',
+  'If something\u2019s stuck, you tell me what happened, then say short lines back. Want to do one?'],
+ five_avatar:['Your avatar is who you\u2019re becoming, and what\u2019s in the way. It takes two questions. Want to set it up now?',
+  'Your avatar has two halves: who you want to be, and what stops you. Want to fill them in?'],
+ five_thread:['A thread is something you said that\u2019s worth coming back to. Want to find your first one now?',
+  'A thread is a line of yours worth a second look. Want to find one?'],
+ five_ritual:['Your ritual is a few small things you do each day. Want to build your first one now?',
+  'A ritual is a few small things, done daily. Want to put one together?'],
+ five_not:['Okay. It\u2019s here when you want it.','Sure. It can wait.','Okay. Another time.'],
+ later:['Okay. We can pick this up later.','Okay. I\u2019ll hold your place.','Sure. It waits where you left it.'],
+ th_open:['What\'s been on your mind this week?','What keeps coming back to you this week?','What has your head been busy with lately?'],
+ th0:['Take me to one time it happened. Where were you?','Pick one day it happened. Where were you?','Think of the last time. Where were you?'],
+ th1:['And what did you do?','What did you do next?','So what did you do?'],
+ th2:['What did you want to say?','What was on the tip of your tongue?','What did you keep to yourself?'],
+ th3:['What did you tell yourself after?','What did your head say afterward?','Later on, what did you tell yourself?'],
+ th4:['What has that stopped you doing?','What don\u2019t you do because of that?','What has that kept you from?'],
+ th5:['When\'s the first time you remember telling yourself that?','How far back does that line go for you?','When did you first hear yourself say that?'],
+ th6:['Say that line stopped tomorrow. What would you do first?','If that line went quiet tomorrow, what would you try?','Picture tomorrow without that line. What do you do first?'],
+ th_meant:['You said \u201c{q}\u201d. What did you mean by that?','\u201c{q}\u201d. What\u2019s in that one for you?','Stay on \u201c{q}\u201d a second. What did you mean?'],
+ th_keep:['You said \u201c{q}\u201d. Do you want me to keep that as a thread?','\u201c{q}\u201d is worth coming back to. Keep it as a thread?','Let\u2019s not lose \u201c{q}\u201d. Keep it as a thread?'],
+ th_kept:['Kept. We can stay on it or leave it there. Which would you like?','Kept. Stay on it, or leave it there?','That one\u2019s saved. Stay on it, or leave it there?'],
+ th_since:['What\'s happened with it since?','Where has it gone since then?','What has it done since?'],
+ th_heavy:['I heard that. Take your time.','I\u2019m here. Take your time.','That\u2019s a big one. No rush.'],
+ th_one:['Last time you were on \u201c{q}\u201d. Start there?','We left off on \u201c{q}\u201d. Pick it up?','\u201c{q}\u201d is still open. Start there?'],
+ th_two:['Last time you were on \u201c{q}\u201d. Start there, or another one?','We left off on \u201c{q}\u201d. Pick it up, or another one?','\u201c{q}\u201d is still open. Start there, or something new?'],
+ rit_on:['Which days, or every day?','What days work, or every day?','Which days suit you, or every day?'],
+ rit_at:['What time, or any time?','What time suits you, or any time?','When in the day, or any time?']};
+/* which one is next is held for the visit only: asking a question writes nothing on the device */
+var HUB_LINE_AT={};
+/* the next of a kind that the line check passes; q fills {q}; plain is what is said if none of them does */
+function hubLn(key,q,plain){
+ var L=HUB_LINES[key], i=0, k, s;
+ i=+HUB_LINE_AT[key]||0;
+ for(k=0;k<L.length;k++){
+  s=L[(i+k)%L.length]; if(q!==undefined)s=s.replace('{q}',function(){return q;});
+  s=s.charAt(0)==='\u201c'?s:s.charAt(0).toUpperCase()+s.slice(1);
+  if(typeof srcLineOk!=='function'||srcLineOk(s,{kind:'reading'})){
+   HUB_LINE_AT[key]=(i+k+1)%L.length;
+   return s;}}
+ return plain!==undefined?plain:L[0];}
+/* a short stretch of what they just said, word for word, or nothing: the first clause, when it is eight words
+   or fewer and carries no figure */
+function hubSetPhrase(v){
+ var s=String(v==null?'':v).replace(/^(?:\s*(?:um+|uh+|well|so|and|but|yeah|yes|okay|ok|like|honestly|just|i guess|i think)\b[\s,.]*)+/i,'');
+ var c=s.split(/[.;:!?,]+| (?:and|but|so|because|then) /i)[0].trim(), n=c.split(/\s+/).length;
+ return c&&n>=2&&n<=8&&!/[\d\[\]"\u201c\u201d]/.test(c)?c:'';}
+/* their words in a line: the variants with their quote, and the plain question if the check holds every one */
+function hubSetEcho(key,text,label,plain){
+ var q=hubSetQt(text,label);
+ return q?hubLn(key,q.slice(1,-1),plain):plain;}
+/* a thread line from ui/hubthread.js, warmed here so that file stays as it is. A rung is said in one of its ways,
+   after a few of their words, every other turn. Where the question points back ("that", "that line"), their words
+   are put in front of it, and if none can be, it is asked whole */
+var HUB_TH_WHOLE={4:'What have you stopped yourself doing since?',5:'How long have you been talking to yourself like this?',6:'Picture tomorrow with a quiet head. What do you do first?'};
+function hubThrWarm(x,line){
+ var i=typeof HUB_TH_RUNG!=='undefined'?HUB_TH_RUNG.indexOf(line):-1, said=x.said||[];
+ if(i<0){if(line==='Kept. We can stay on it or leave it there. Which would you like?')line=hubLn('th_kept'); return {x:x,line:line};}
+ var points=i>=4, from=points?String(said[3]||said[said.length-1]||''):String(said[said.length-1]||'');
+ var hurt=!from||cqcHurts(from)||cqgSore(from), back=!hurt&&(points||!x.echoed)?hubSetPhrase(from)||(points?from:''):'';
+ var q=hubLn('th'+i), with_=back?hubSetQt(back,'your words')+'. '+q:'';
+ if(with_&&srcLineOk(with_,{kind:'reading'}))return {x:Object.assign({},x,{echoed:true}),line:with_};
+ return {x:Object.assign({},x,{echoed:false}),line:points?HUB_TH_WHOLE[i]:q};}
+/* the opening of the avatar's button: what they have already filled in, then the question. Nothing filled in says so */
+function hubAvOpen(q){
+ var a=(CURP&&CURP.avatar)||{}, be=String(a.description||'').trim(), no=String(a.shedDescription||'').trim(), lead=[];
+ if(be)lead.push('You want to become '+hubSetQt(be,'who you want to become')+'.');
+ if(no)lead.push('Holding you back: '+hubSetQt(no.split('; ')[0],'what holds you back')+'.');
+ var line=lead.length?lead.join(' ')+' '+q:'Your avatar has nothing saved in it yet. '+q;
+ return hubSetFit([line,q]);}
 /* what is waiting, or null */
 function hubSetOpen(armed){
  if(!CURP)return null;
@@ -42,17 +130,21 @@ function hubSetQt(text,label){
 function hubSetFit(list){
  for(var i=0;i<list.length;i++)if(list[i]&&(typeof srcLineOk!=='function'||srcLineOk(list[i],{kind:'reading'})))return list[i];
  return list[list.length-1]||'';}
+var HUB_FIVE_Q={avatar:'Want to set up your avatar now?',release:'Want to do a quick release now?',thread:'Want to find your first thread now?',ritual:'Want to build your first ritual now?',audio:'Want to pick a sound to listen to?'};
 /* the question the setup is on, short */
 function hubSetQ(x){
- if(x.kind==='five')return x.line;
+ /* asked again, the thing is named: never "it" or "one" alone */
+ if(x.kind==='five')return x.pick?'Want to pick a sound to listen to?':HUB_FIVE_Q[x.btn];
  if(x.kind==='count')return hubHowLong();
- if(x.kind==='qr'||x.kind==='audio'||x.kind==='grip')return 'Start?';
+ if(x.kind==='qr'||x.kind==='grip')return 'Shall we start the release?';
+ if(x.kind==='audio')return 'Shall we start the reading?';
  if(x.k==='avatar'){
   if(x.kind==='set')return HUB_SET_K[x.step];
   if(x.step==='ready')return 'Ready?';
-  return x.more?HUB_AV_MORE:HUB_SET_Q[x.step];}
- if(x.k==='rel')return HUB_REL_ASK;
- if(x.k==='ritual'&&x.step==='hello')return HUB_RIT_ASK;
+  return x.more?hubLn('av_more').replace(/^[^.?]*\. /,''):hubLn(x.step==='be'?'av_be':'av_shed');}
+ if(x.k==='rel')return hubLn('rel_ask');
+ if(x.k==='ritual'&&(x.step==='on'||x.step==='at')&&!hubSetNow().part)return hubLn('rit_'+x.step);
+ if(x.k==='ritual'&&x.step==='hello')return 'Want to build your first ritual?';
  return x.line;}
 /* what is saved or picked so far */
 function hubSetSoFar(x){
@@ -102,13 +194,23 @@ function hubSetOff(x,armed,kind){
  else if(kind==='go')line=(n%2?'Go ahead. ':'Good. Go ahead. ')+q;
  else line=hubSetFit([[on+' '+q,'Or not now, if you like. '+q,'Still here. '+q][n%3],q]);
  x.off=n+1;
- hubSay(line);
+ /* never the same line twice running: if it would be, nothing is said and the question stays open */
+ var was=HUB.log.length?HUB.log[HUB.log.length-1].line:'';
+ if(hubHush(line)!==was)hubSay(line);
  return true;}
 /* this turn against the setup that waits. Null: not this file's, hand it on as it is. {done}: answered here.
    {v, armed}: hand on these words in their place */
 function hubStay(v,armed){
  if(HUB.pressing||HUB.story||typeof srcSafe!=='function'||srcSafe(v)||(typeof stSafe==='function'&&stSafe()))return null;
+ /* QUIET: nothing is said, and whatever was waiting waits on, its clock started again */
+ var hush=hubSetHush(v);
+ if(hush&&!hubRunning()){
+  var hw=hubSetOpen(armed);
+  if(hw){hw.x.at=Date.now(); if(hw.armed)HUB.armed=hw.x; return {done:true};}
+  if(hush==='hush'){if(armed){armed.at=Date.now(); HUB.armed=armed;} return {done:true};}}
  var w=hubSetOpen(armed), done={done:true};
+ /* the switch to their own record, offered: a loose yes makes it */
+ if(!w&&armed&&armed.kind==='toyou'&&hubStaged(armed)){var sy=hubSetYes(v); return sy&&!sy.rest?{v:'yes',armed:armed}:hubSetNope(v)?{v:'no',armed:armed}:null;}
  /* an offer to set one up, asked in the talk: a loose yes or no answers it, and anything else is talk */
  if(!w&&armed&&armed.kind==='ask'&&hubStaged(armed)&&/^(?:avset|ritset|qr|audio)$/.test(armed.net.intent)){
   var ay=hubSetYes(v); return ay&&!ay.rest?{v:'yes',armed:armed}:hubSetNope(v)?{v:'no',armed:armed}:null;}
@@ -121,8 +223,11 @@ function hubStay(v,armed){
  var choice=five||kind==='set'||kind==='qr'||kind==='audio'||kind==='grip'||kind==='gripq'||kind==='relwhat'||x.more||/^(?:ready|hello|pick|stay|link)$/.test(x.step||'');
  /* a question they are answering in their own words */
  var free=!arm&&(x.k==='avatar'&&(x.step==='be'||x.step==='shed')||x.k==='rel'||x.k==='thread'&&(x.step==='talk'||x.step==='open'||x.step==='own'||x.step==='which'));
+ var step=kind==='count'&&/^(?:(?:a (?:bit|little) )?(longer|more time)|(?:a (?:bit|little) )?(shorter|less(?: time)?|quicker))(?: please)?$/.exec(t);
+ if(step){var at=CQ_SIZES.indexOf(hubUsual())+(step[1]?1:-1), m=qpgMin(CQ_SIZES[Math.max(0,Math.min(CQ_SIZES.length-1,at))]); return {v:m+' minutes',armed:armed};}
  var Y=hubSetYes(v);
  if(Y&&!Y.rest){
+  if(kind==='count')return to('yes');
   if(choice||x.k==='ritual'&&x.step==='k'||x.k==='rel'&&!arm)return to('yes');
   if(kind==='count')return off('go');
   return off('go');}

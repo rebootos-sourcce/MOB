@@ -91,7 +91,12 @@ function hubSetRitualOn(){
 
 /* ---------------- asking ---------------- */
 /* the question on screen and waiting. x is {k, step, todo} */
+/* THE KEEP QUESTION HOLDS THE THING ITSELF, 1 January: never "that" alone */
+function hubSetKeepQ(step,text){
+ return hubSetEcho(step==='be'?'keep_be':'keep_shed',text,step==='be'?'who you want to become':'what holds you back',
+  step==='be'?'Keep what you just said as who you want to become?':'Keep what you just said as something holding you back?');}
 function hubSetAsk(x,line){
+ if(x.k==='thread'&&typeof hubThrWarm==='function'){var w=hubThrWarm(x,line); x=w.x; line=w.line;}
  HUB.armed=null;
  HUB.set=Object.assign({},x,{at:Date.now(),pid:CURP.id,line:line});
  return line;}
@@ -112,9 +117,9 @@ function hubSetStart(arg){
  if(showOnly())return hubExample();
  var left=hubSetLeft(), all=!left.length, todo=arg==='becoming'?['be']:arg==='releasing'?['shed']:all?['be','shed']:left;
  var h=HUB.held; HUB.held=null;
- if(!arg&&h&&h.pid===CURP.id&&h.step===todo[0])return hubSetArm({k:'avatar',step:h.step,todo:todo,text:h.text},HUB_SET_K[h.step],h.text);
+ if(!arg&&h&&h.pid===CURP.id&&h.step===todo[0])return hubSetArm({k:'avatar',step:h.step,todo:todo,text:h.text},hubSetKeepQ(h.step,h.text),h.text);
  if(!arg&&todo.length>1&&!all&&hubSetFirst(HUB_AV_HELLO_KEY))return hubSetAsk({k:'avatar',step:'ready',todo:todo},HUB_AV_HELLO);
- return hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:all||!!arg},!arg&&todo.length===1&&!all?hubSetPickUp(todo[0]):HUB_SET_Q[todo[0]]);}
+ return hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:all||!!arg},!arg&&todo.length===1&&!all?hubSetPickUp(todo[0]):hubLn(todo[0]==='be'?'av_be':'av_shed'));}
 /* 31 December: "Picking up says what they already said" */
 function hubSetPickUp(step){
  var a=(CURP&&CURP.avatar)||{}, had=String((step==='shed'?a.description||a.name:a.shedDescription)||'').trim().split('; ')[0];
@@ -151,8 +156,10 @@ function hubSetRit(lead){
 function hubSetNext(D,lead){
  var q=function(step,line){return hubSetAsk({k:'ritual',step:step},(lead?lead+' ':'')+line);};
  if(!D.k&&!D.steps){var c=hubSetTop(); return q('k','Do you want '+c.nm+', '+hubSetMin(c.min)+', or another?');}
- if(D.on===undefined)return q('on','Which days, or every day?');
- if(D.at===undefined)return q('at',D.part?'What time in the '+D.part+'?':'What time, or any time?');
+ var picked=D.steps?hubSetNames(D.steps):D.k?ritPr(D.k).nm:'';
+ if(D.on===undefined)return q('on',hubSetFit([lead?'':picked+'. '+hubLn('rit_on'),hubLn('rit_on')]));
+ if(D.at===undefined){var days=hubSetSayDays(D.on), ask=D.part?'What time in the '+D.part+'?':hubLn('rit_at');
+  return q('at',hubSetFit([lead?'':days.charAt(0).toUpperCase()+days.slice(1)+'. '+ask,ask]));}
  var nm=D.steps?hubSetNames(D.steps):ritPr(D.k).nm, len=D.tm||(D.steps?ritMin(D.steps):ritPr(D.k).min);
  var say=nm+', '+hubSetSayDays(D.on)+(D.at?' at '+hubSetSayAt(D.at):'')+', '+hubSetMin(len)+', '+RIT_REP_SAY[RIT9_REP];
  return hubSetArm({k:'ritual',step:'add'},(lead?lead+' ':'')+say+'. Add it?',say,true);}
@@ -173,7 +180,7 @@ function hubSetTake(v,armed){
  /* asked for more, a stop or a no is the end of the list and not a setup left off */
  if(x.more&&!a&&(HUBS_STOP.test(t)||HUBS_NOMORE.test(t))){hubSay(hubSetDone(x)); return true;}
  /* a thread reads its own no and not now: on an offer they rest that thread (ui/hubthread.js) */
- if(HUBS_STOP.test(t)&&(x.k!=='thread'||a)){hubSetHold(a); hubSay(HUB_SET_LATER); return true;}
+ if(HUBS_STOP.test(t)&&(x.k!=='thread'||a)){hubSetHold(a); hubSay(hubLn('later')); return true;}
  if(a&&HUB_YES.test(t)){
   /* a yes past the 90 seconds is asked for once more, and saves nothing */
   if(hubStaged(a))hubAnswer('confirm',a); else{a.at=Date.now(); HUB.armed=a; hubSay(a.line);}
@@ -225,20 +232,21 @@ function hubSetWho(v,t,x){
  var text=String(v).trim(), cap=AV_CAP[x.step==='be'?'description':'shedDescription'];
  if(x.step==='ready'){
   if(/^(?:no|nope|nah)$/.test(t))return 'Okay. It\'s here when you want it.';
-  if(HUB_YES.test(t)||HUBS_READY.test(t))return hubSetAsk({k:'avatar',step:x.todo[0],todo:x.todo},HUB_SET_Q[x.todo[0]]);
+  if(HUB_YES.test(t)||HUBS_READY.test(t))return hubSetAsk({k:'avatar',step:x.todo[0],todo:x.todo},hubLn(x.todo[0]==='be'?'av_be':'av_shed'));
   return '';}
  if(x.more){
   if(HUBS_NOMORE.test(t))return hubSetDone(x);
   if(HUB_YES.test(t))return hubSetAsk(x,'What is it?');
   cap-=String((CURP.avatar||{}).shedDescription||'').length+2;
-  if(text.length>cap)return hubSetAsk(x,'That would pass '+AV_CAP.shedDescription+' characters in all. Say it shorter, or say that\'s all.');}
- if(/^(?:no|nope|nah)$/.test(t))return HUB_SET_LATER;
+  if(text.length>cap)return hubSetAsk(x,'That one\u2019s a bit long to save. Can you make it shorter?');}
+ if(/^(?:no|nope|nah)$/.test(t))return hubLn('later');
  if(x.edit&&HUBS_KEEP.test(t))return hubSetOn(x,'Okay.');
  if(text.length>cap)return hubSetAsk(x,'That\'s longer than '+cap+' characters. '+HUB_SET_Q[x.step]);
- return hubSetArm({k:'avatar',step:x.step,todo:x.todo,edit:x.edit,more:x.more,text:text},HUB_SET_K[x.step],text);}
+ /* 31 December: their few words are said back with the question, since nothing is drawn on this screen */
+ return hubSetArm({k:'avatar',step:x.step,todo:x.todo,edit:x.edit,more:x.more,text:text},hubSetKeepQ(x.step,text),text);}
 function hubSetOn(x,lead){
  var todo=x.todo.slice(1);
- return todo.length?hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:x.edit},lead+' '+HUB_SET_Q[todo[0]])
+ return todo.length?hubSetAsk({k:'avatar',step:todo[0],todo:todo,edit:x.edit},lead+' '+hubLn(todo[0]==='be'?'av_be':'av_shed'))
   :lead+' '+hubSetDone(x);}
 /* one half may still be open when the person asked to change only the other */
 function hubSetDone(x){
@@ -325,7 +333,7 @@ function hubSetPlan(v,t,x){
  return hubSetNext(D,'');}
 function hubSetWhich(list,from,lead){
  var nm=list.map(function(p){return p.nm.replace(/^The /,'');});
- return hubSetAsk({k:'ritual',step:'k',from:from||0},(lead?lead+' ':'')+'Which one: '+(nm.length>1?nm.slice(0,-1).join(', ')+' or ':'')+nm[nm.length-1]+'?');}
+ return hubSetAsk({k:'ritual',step:'k',from:from||0},(lead?lead+' ':'')+'We\u2019ve got '+(nm.length>1?nm.slice(0,-1).join(', ')+' or ':'')+nm[nm.length-1]+'. Which sounds right?');}
 
 /* ---------------- the yes and the no ---------------- */
 function hubSetRun(a){
@@ -344,8 +352,8 @@ function hubSetRun(a){
   if(!ok){hubSetHold(a); return HUB_SET_NOT;}
   HUB.did=true;
   if(S.tab===TABREAL(TAB.INTAKE))renderAvatar();
-  if(a.step==='shed')return hubSetAsk({k:'avatar',step:'shed',todo:['shed'],edit:a.edit,more:true},'Saved. '+HUB_AV_MORE);
-  return hubSetOn(a,'Saved.');}
+  if(a.step==='shed')return hubSetAsk({k:'avatar',step:'shed',todo:['shed'],edit:a.edit,more:true},hubLn('av_more'));
+  return hubSetOn(a,hubLn('av_saved'));}
  var D=hubSetNow(), p=D.steps?null:ritPr(D.k), was=RIT9.pop, done=false;
  if(!(p||D.steps)||D.on===undefined||D.at===undefined)return HUB_SET_NOT;
  if(D.steps){
@@ -365,7 +373,7 @@ function hubSetNo(a){
  if(a.k==='thread')return hubThrNo(a);
  if(a.k==='point')return hubSetRitOffer('Okay, not saved there.')||'Okay, not saved there.'+fhArch();
  if(a.k==='rstart')return 'Okay. It\u2019s here when you want it.'+fhArch();
- if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit,more:a.more},a.more?HUB_AV_MORE:HUB_SET_Q[a.step]);
+ if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit,more:a.more},hubLn('keep_no')+' '+(a.more?hubLn('av_more').replace(/^[^.?]*\. /,''):hubLn(a.step==='be'?'av_be':'av_shed')));
  return hubSetAsk({k:'ritual',step:'fix'},'What should change: the practice, the days or the time?');}
 
 /* ---------------- on the page ---------------- */

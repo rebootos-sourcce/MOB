@@ -103,6 +103,22 @@ function hubSetKind(v){
  if(/^(?:dude|man|bro|seaq|cq|sea q|um okay|okay so|yeah no|no yeah)$/.test(t))return 'filler';
  if(n<=14&&(HUBS_QWORD.test(t)&&/\b(?:you|we|this|that|it)\b|\?\s*$/.test(String(v).toLowerCase())))return 'ask';
  return '';}
+/* A TURN THAT GETS NO ANSWER, 1 January, his second recorded talk: a question was said three times over his aside
+   and over "Shh". A hush, a bare swear, a swear in a complaint, or words to somebody else. 'hush' is quiet in or
+   out of a setup; 'aside' only holds a setup's question. The whole turn has to be it: a story that has "shut up"
+   in it is a story */
+var HUBS_HUSH=/^(?:(?:oh|just|please|hey|okay|ok|seaq|cq|dude|man|no|would you|will you|can you) )*(?:shut (?:the (?:fuck|hell) )?up|shush|s+h{2,}|hush|be quiet|quiet|quiet down|stop talking|stop speaking|zip it)(?: (?:now|please|seaq|cq|dude|man|already|for (?:a|one) (?:second|sec|minute|moment)))*$/;
+var HUBS_SWORE=/^(?:(?:oh|my|god|jesus|christ|fuck|fucking|shit|damn|goddamn|god damn|holy|what the (?:fuck|hell)|for fuck'?s sake|sake|lord|dude|man|bro|ugh|seriously|come on)(?: |$))+$/;
+var HUBS_ASIDE=/\b(?:(?:engineering|design) team|send that to (?:the|my)|that was me (?:testing|trying)|i'?m (?:just )?testing|i am (?:just )?testing|i'?m (?:just )?going to hit|i am (?:just )?going to hit|there'?s no association|there is no association|(?:it|she)(?:'?s| is) not acting|you guys|hang on guys|figure out (?:and understand )?why (?:it|she))\b/;
+var HUBS_CURSE=/\b(?:fuck|fucking|shit|retarded|bullshit|goddamn)\b/;
+function hubSetHush(v){
+ var t=hubSetLow(v);
+ if(!t)return '';
+ if(HUBS_HUSH.test(t)||(HUBS_SWORE.test(t)&&/\b(?:god|jesus|christ|fuck|fucking|shit|damn|goddamn)\b/.test(t)))return 'hush';
+ if(HUBS_ASIDE.test(t))return 'aside';
+ /* a swear about the app or about SeaQ. A swear inside a story is the story */
+ if(HUBS_CURSE.test(t)&&/\b(?:you|this|it|that)\b/.test(t)&&!/\b(?:my|he|she|they|him|her|them)\b/.test(t.replace(/\bmy god\b/g,'')))return 'aside';
+ return '';}
 var HUBS_KEEP=/^(?:same|the same|keep it|keep that|leave that|no change|it is the same|still the same)$/;
 /* number words to digits, and the ways a clock is said to hh:mm */
 var HUBS_N={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,
@@ -184,5 +200,5 @@ function hubSetSayDays(on){
  var nm=on.map(function(d){return HUBS_DAYF[d].charAt(0).toUpperCase()+HUBS_DAYF[d].slice(1);});
  return 'on '+(nm.length<2?nm[0]:nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]);}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{hubSetNorm:hubSetNorm,hubSetMins:hubSetMins,hubSetTime:hubSetTime,hubSetDays:hubSetDays,hubSetPractice:hubSetPractice,
+ Object.assign(module.exports,{hubSetHush:hubSetHush,hubSetNorm:hubSetNorm,hubSetMins:hubSetMins,hubSetTime:hubSetTime,hubSetDays:hubSetDays,hubSetPractice:hubSetPractice,
   hubSetSayAt:hubSetSayAt,hubSetSayDays:hubSetSayDays,HUBS_STOP:HUBS_STOP,HUBS_ASK:HUBS_ASK,hubSetLow:hubSetLow,hubSetYes:hubSetYes,hubSetNope:hubSetNope,hubSetKind:hubSetKind});}

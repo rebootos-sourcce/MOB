@@ -66,6 +66,8 @@ async function open(browser, o) {
   p.asks = asks; p.cx = cx;
   await p.goto(FILE, { waitUntil: 'load' });
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 }).catch(() => {});
+  /* 31 December: the lines have variants, taken in turn (tests/hubstay.js). This walk reads the first of each */
+  await p.evaluate(() => { if (typeof HUB_LINES !== 'undefined') for (const k in HUB_LINES) HUB_LINES[k].length = 1; });
   await p.waitForTimeout(600);
   await p.evaluate(() => {
     if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose();
@@ -109,14 +111,14 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const p = await start(browser);
     await say(p, 'let us do a quick release on the boss thing');
     const r0 = await rel(p), s0 = await said(p);
-    ok(s0.length === 1 && /^That's .+\. How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(s0[0]) && !r0.open, 'CQ names what it found and asks how many, nothing open yet: ' + JSON.stringify([r0.open, s0]));
+    ok(s0.length === 1 && /^That's .+\. (?:Shall we take [\d.]+ minutes?|Same [\d.]+ minutes? as last time), or longer, or shorter\?$/.test(s0[0]) && !r0.open, 'CQ names what it found and asks how many, nothing open yet: ' + JSON.stringify([r0.open, s0]));
     await say(p, 'seven');
-    ok((await said(p))[1] === 'I can run 2.5, 5, 7.5, 10 or 12.5 minutes. Which one?' && !(await rel(p)).open, 'a number it cannot run is answered: ' + JSON.stringify(await said(p)));
+    ok((await said(p))[1] === 'I can do anything from 2.5 to 12.5 minutes. What suits you?' && !(await rel(p)).open, 'a number it cannot run is answered: ' + JSON.stringify(await said(p)));
     await p.evaluate(() => { window.__said.length = 0; });
     await say(p, 'forty');
     const r = await rel(p), s = await said(p);
     ok(r.open && r.staged && r.ids.length > 0, 'the quick release stands at its ready screen: ' + JSON.stringify(r));
-    ok(/up to 40 lines\. This is a release\. Find a comfortable place .*Say yes when you're ready\. Start\?$/.test(s[0] || ''), 'CQ confirms the size and asks Start?: ' + JSON.stringify(s));
+    ok(/up to 40 lines\. This is a release\. Get comfortable .*Say yes when you're ready\. Start\?$/.test(s[0] || ''), 'CQ confirms the size and asks Start?: ' + JSON.stringify(s));
     /* REPLACED 24 December, owner: "without judgment". This held the line to the names of the addresses the
        words reached, which are often flaws. It is held to the person's own phrase now, and to none of those. */
     const names = await p.evaluate(() => RUN.qrReady.ids.map(i => BY[i].k.toLowerCase().replace(/\s*\([^)]*\)/g, '')));
@@ -137,7 +139,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const p = await start(browser);
     await say(p, 'do a quick release on the zebra thing');
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^Which story\?/.test(s[0] || ''), 'a story that is not there is asked for, not guessed at (the three heaviest are never picked): ' + JSON.stringify([r.open, s]));
+    ok(!r.open && /^I can\u2019t find that one\. Which story do you mean\?/.test(s[0] || ''), 'a story that is not there is asked for, not guessed at (the three heaviest are never picked): ' + JSON.stringify([r.open, s]));
     await say(p, 'yes');
     ok(!(await rel(p)).open, 'and a yes after it starts nothing');
     await p.cx.close();
@@ -151,7 +153,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; window.__said.length = 0; });
     await say(p, 'quick release');
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^Your heaviest is fear and shame\. Is that what we\u2019re releasing\?$/.test(s[0] || ''), 'with no story named it names the heaviest and asks, before any length (31 December): ' + JSON.stringify([r.staged, s]));
+    ok(!r.open && /^I\u2019ve been looking at what you\u2019ve told me\. What\u2019s weighing most is fear and shame\. Want to let that go\?$/.test(s[0] || ''), 'with no story named it names the heaviest and asks, before any length (31 December): ' + JSON.stringify([r.staged, s]));
     /* 26 December: nothing said is never quoted back as the person's words. The stand in word "release" was */
     await say(p, 'two and a half minutes');
     const un = await p.evaluate(() => ({ open: RUN.open, t: RUN.qrReady && RUN.qrReady.text, typed: relTyped(), subj: ((document.querySelector('.qpop-subj') || {}).textContent || '').trim() }));
@@ -209,7 +211,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
      it another day. Everything the browser holds is read before the ask and
      after the no, the live record with it, and the two are the same bytes. */
   g('A NO TO A RELEASE KEEPS NOTHING');
-  for (const [kind, phrase, w] of [['qr', 'quick release on the boss thing, 20 lines'], ['audio', 'run an audiobook on the boss thing, 20 lines'], ['count', 'quick release on the boss thing', 'yes']]) {
+  for (const [kind, phrase, w] of [['qr', 'quick release on the boss thing, 20 lines'], ['audio', 'run an audiobook on the boss thing, 20 lines'], ['qr', 'quick release on the boss thing', 'yes']]   /* 1 January: a yes to how long takes the usual one */) {
     const p = await start(browser);
     await p.evaluate(() => { relVoiceCan = () => true; pSave(); });
     /* the story put in above carries no read stamp, so the page's own quiet reread (ui/reread.js, ruled 18
@@ -327,7 +329,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { showMark(CURP); }); await p.waitForTimeout(2000); await p.evaluate(() => { window.__said.length = 0; });
     await say(p, 'my releases');
     s = await said(p);
-    ok(s.length === 1 && /^That's .+'s record\. Nothing's waiting\.$/.test(s[0]), 'a loaded example is answered by name, read only: ' + JSON.stringify(s));
+    ok(s.length === 1 && /^This is a worked example\. Nothing's waiting\.$/.test(s[0]), 'a loaded example is answered by name, read only: ' + JSON.stringify(s));
     ok(p.errs.length === 0, 'no page error: ' + JSON.stringify(p.errs));
     await p.cx.close();
   }
@@ -407,7 +409,8 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     const before = await p.evaluate(() => JSON.stringify([CURP.practice || null, localStorage.getItem('source.profiles')]));
     await say(p, 'new affirmation about calm');
     const s = await said(p);
-    ok(/^That's .+'s record\. Switch to yours first\.$/.test(s[0] || '') && (await p.evaluate(() => HUB.armed === null)), 'a worked example is refused by name and nothing is armed: ' + JSON.stringify(s));
+    /* CHANGED 31 December: no name in the line (the voice turned it into "your record"), and the switch is offered */
+    ok((s[0] || '') === 'This is a worked example, not your record. Want me to switch to yours?' && (await p.evaluate(() => !!HUB.armed && HUB.armed.kind === 'toyou' && !RUN.open)), 'a worked example is refused, nothing starts, and the switch is offered: ' + JSON.stringify(s));
     ok(before === await p.evaluate(() => JSON.stringify([CURP.practice || null, localStorage.getItem('source.profiles')])), 'and the record is exactly as it was');
     await say(p, 'yes');
     ok(await p.evaluate(() => !JSON.stringify(CURP.practice || null).includes('aff-kept')), 'a yes writes no affirmation to it');
@@ -624,7 +627,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { window.__said.length = 0; });
     await p.click('#stqrlaunch'); await p.waitForTimeout(500);
     const r = await rel(p), s = await said(p);
-    ok(!r.open && /^Your heaviest is fear and shame\. Is that what we\u2019re releasing\?$/.test(s[0] || ''), 'the release tap asks exactly what "quick release" asks: ' + JSON.stringify([r.staged, s]));
+    ok(!r.open && /^I\u2019ve been looking at what you\u2019ve told me\. What\u2019s weighing most is fear and shame\. Want to let that go\?$/.test(s[0] || ''), 'the release tap asks exactly what "quick release" asks: ' + JSON.stringify([r.staged, s]));
     ok(!(await rel(p)).going && p.asks.length === 0, 'and starts nothing before the yes');
     await p.cx.close();
   }
@@ -663,7 +666,7 @@ const rel = p => p.evaluate(() => ({ open: !!RUN.open, staged: !!(RUN.qrReady &&
     await p.evaluate(() => { qpgIds = function () { return [1, 2]; }; });
     await say(p, 'Run a quick release, tell me where my avatar is');
     let s = await said(p);
-    ok(/avatar/i.test(s[0] || '') && /we\u2019re releasing\?$/.test(s[0] || ''), 'the avatar is answered first, then the job asks what is being released: ' + JSON.stringify(s));
+    ok(/avatar/i.test(s[0] || '') && /(?:we\u2019re releasing|let that (?:one )?go)\?$/.test(s[0] || ''), 'the avatar is answered first, then the job asks what is being released: ' + JSON.stringify(s));
     await say(p, '20');
     await p.evaluate(() => { REL_REVIEWED_CLOCK.set = (fn) => setTimeout(fn, 20); });
     await p.evaluate(() => { window.__said.length = 0; });

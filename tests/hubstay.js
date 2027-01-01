@@ -118,7 +118,9 @@ const HIS = ["Yeah, what's the first thing I said?", 'Yep.', 'What do you mean?'
       for (const w of WANDER) {
         const r = await turn(w), s = await state(), now = r.said[0] || '';
         ok(r.took === true && s.set === at.set && s.armed === at.armed && s.saved === at.saved && !s.run, k + ' ' + who + ' holds through ' + J(w) + ': ' + J([now, s.set, s.armed]));
-        ok(now && now !== 'Okay.' && now !== line && !/How long/.test(now), k + ' ' + who + ' answers ' + J(w) + ' and not twice running: ' + J(now)); line = now;
+        /* CHANGED 1 January: a hush, a bare swear or words to somebody else get silence, and the question waits */
+        if (await p.evaluate(w => hubSetHush(w), w)) ok(now === '', k + ' ' + who + ' says nothing to ' + J(w) + ': ' + J(now));
+        else { ok(now && now !== 'Okay.' && now !== line && !/or longer, or shorter/.test(now), k + ' ' + who + ' answers ' + J(w) + ' and not twice running: ' + J(now)); line = now; }
       }
       const r = await turn('stop'); ok(r.took === true && !waiting(await state()), k + ' ' + who + ': a stop leaves it: ' + J(r.said));
     }
@@ -132,18 +134,74 @@ const HIS = ["Yeah, what's the first thing I said?", 'Yep.', 'What do you mean?'
     g('THE RELEASE · ' + who + ' · what before how long');
     await fresh(loaded);
     if (loaded) {
-      let r = await turn('quick release'); ok(/we\u2019re releasing\?$/.test(r.said[0]) && !/How long/.test(r.said[0]) && (await state()).armed === 'relwhat', 'nothing named, so it asks what: ' + J(r.said));
-      r = await turn('what are we releasing?'); ok(r.took && (await state()).armed === 'relwhat' && !/How long/.test(r.said[0]), 'asked back, it says, and waits: ' + J(r.said));
-      r = await turn('Yeah, dude.'); ok(/How long/.test(r.said[0]) && (await state()).armed === 'count', 'a yes, and now how long: ' + J(r.said));
-      await fresh(loaded); await turn('quick release'); r = await turn('no'); ok(/What are we releasing\?$/.test(r.said[0]) && (await state()).set === 'rel:story', 'a no asks what instead: ' + J(r.said));
-      await fresh(loaded); await turn('quick release'); r = await turn('My dad called and I froze and felt so small'); ok(/How long/.test(r.said[0]) && /My dad called/.test(r.said[0]), 'a story told is what is released: ' + J(r.said));
+      let r = await turn('quick release'); ok(/(?:we\u2019re releasing|let that (?:one )?go)\?$/.test(r.said[0]) && !/or longer, or shorter/.test(r.said[0]) && (await state()).armed === 'relwhat', 'nothing named, so it asks what: ' + J(r.said));
+      r = await turn('what are we releasing?'); ok(r.took && (await state()).armed === 'relwhat' && !/or longer, or shorter/.test(r.said[0]), 'asked back, it says, and waits: ' + J(r.said));
+      r = await turn('Yeah, dude.'); ok(/or longer, or shorter/.test(r.said[0]) && (await state()).armed === 'count', 'a yes, and now how long: ' + J(r.said));
+      await fresh(loaded); await turn('quick release'); r = await turn('no'); ok(/(?:releasing|right now)\?$/.test(r.said[0]) && !/or longer, or shorter/.test(r.said[0]) && (await state()).set === 'rel:story', 'a no asks what instead: ' + J(r.said));
+      await fresh(loaded); await turn('quick release'); r = await turn('My dad called and I froze and felt so small'); ok(/or longer, or shorter/.test(r.said[0]) && /My dad called/.test(r.said[0]), 'a story told is what is released: ' + J(r.said));
       await fresh(loaded); await p.evaluate(() => { ST_TEXT = 'I froze in a meeting and I was so ashamed'; }); r = await turn('quick release');
-      ok(/we\u2019re releasing\?$/.test(r.said[0]) && !/How long/.test(r.said[0]), 'words from the open talk are named first: ' + J(r.said));
+      ok(/(?:we\u2019re releasing|let that (?:one )?go)\?$/.test(r.said[0]) && !/or longer, or shorter/.test(r.said[0]), 'words from the open talk are named first: ' + J(r.said));
     } else {
-      let r = await turn('quick release'); ok(!/How long/.test(r.said[0]) && (await state()).set === 'rel:story', 'it asks what: ' + J(r.said));
+      let r = await turn('quick release'); ok(!/or longer, or shorter/.test(r.said[0]) && (await state()).set === 'rel:story', 'it asks what: ' + J(r.said));
       r = await turn('what are we releasing?'); ok(r.took && (await state()).set === 'rel:story', 'asked back, it says, and waits: ' + J(r.said));
-      r = await turn('My boss yelled at me and I was so angry'); ok(/How long/.test(r.said[0]), 'then how long: ' + J(r.said));
+      r = await turn('My boss yelled at me and I was so angry'); ok(/or longer, or shorter/.test(r.said[0]), 'then how long: ' + J(r.said));
     }
+  }
+  g('THE LINES · variants, their words back, and the worked example');
+  {
+    await fresh(true);
+    const L = await p.evaluate(() => {
+      const bad = [], twice = [];
+      for (const k in HUB_LINES) {
+        let last = '';
+        for (const l of HUB_LINES[k]) { const s = l.replace('{q}', 'someone calm'); if (!srcLineOk(s.charAt(0).toUpperCase() + s.slice(1), { kind: 'reading' })) bad.push(k + ': ' + s); }
+        for (let i = 0; i < 9; i++) { const s = hubLn(k, 'someone calm'); if (s === last) twice.push(k + ': ' + s); last = s; }
+      }
+      return { bad, twice, kept: Object.keys(localStorage).filter(k => /source\.lines/.test(k)) };
+    });
+    ok(!L.bad.length, 'every variant passes the line check: ' + J(L.bad));
+    ok(!L.twice.length, 'no line is said twice running: ' + J(L.twice.slice(0, 4)));
+    ok(!L.kept.length, 'nothing about which line was said is written on the device: ' + J(L.kept));
+
+    await fresh(true); await press('avatar'); await turn('yes');
+    let r = await turn('someone calm');
+    ok(/\u201csomeone calm\u201d/.test(r.said[0]) && /\?$/.test(r.said[0]), 'the keep question says their words back: ' + J(r.said));
+    const hushed = await p.evaluate(l => hubHush(l), r.said[0] || '');
+    ok(!/someone calm/.test(hushed), 'and they are swapped out on the way into the talk: ' + J(hushed));
+
+    await fresh(true); await press('thread'); await turn('yes');
+    r = await turn('my boss went through my report');
+    ok(/^\u201cmy boss went through my report\u201d\. .+\?$/.test(r.said[0] || ''), 'the thread ladder says a few of their words, then asks one thing: ' + J(r.said));
+
+    const X = await p.evaluate(() => {
+      loadP(PEOPLE.findIndex(q => q.nm === 'Sofia')); render(); HUB.armed = null; HUB.set = null;
+      const line = hubExample();
+      return { ex: showOnly(), line, spoken: authVoiceText(line), old: authVoiceText('That\'s ' + CURP.name + '\'s record. Switch to yours first.'), armed: HUB.armed && HUB.armed.kind };
+    });
+    ok(X.ex && X.spoken === X.line && X.old === 'That\'s your record. Switch to yours first.' && X.armed === 'toyou', 'a worked example: the voice says the line as written, and the switch is offered: ' + J(X));
+    r = await turn('yeah sure');
+    ok(await p.evaluate(() => !showOnly()) && /your own record/.test(r.said.join(' ')), 'a loose yes switches to their own record: ' + J(r.said));
+  }
+  g('HIS SECOND TALK · quiet, the button that asked, and the avatar first');
+  {
+    await fresh(true);
+    await p.evaluate(() => { HUB.held = { pid: CURP.id, step: 'shed', text: 'I shut down when she gets upset' }; fvMark('avatar'); });
+    const first = await press('avatar');
+    ok(/^You want to become \u201csomeone calm\u201d\. And you said \u201cI shut down when she gets upset\u201d\. Keep that as something holding you back\?$/.test(first), 'the avatar button opens with what they filled in, and the keep question holds their words: ' + J(first));
+    for (const w of ['Shh.', 'Shut up.', 'Shut the fuck up.', 'Jesus Christ.', 'There\u2019s no association with the button, send that to the design team.']) {
+      const r = await turn(w), t = await state();
+      ok(r.took === true && !r.said.length && t.armed === 'set', 'silence, and the question waits: ' + J([w, r.said, t.armed]));
+    }
+    let r = await turn('yes'); ok(/holding you back\?|more\?/.test(r.said[0] || ''), 'and a yes still answers it: ' + J(r.said));
+    const S2 = await p.evaluate(() => ['my dad told me to shut up', 'I fucking hate my boss', 'I hit a wall', 'someone calm', 'Yeah, dude.'].filter(v => hubSetHush(v)));
+    ok(!S2.length, 'a story or an answer is never taken for a hush: ' + J(S2));
+    await fresh(false);
+    const ask = await press('ritual');
+    await p.waitForTimeout(300);
+    const B = await p.evaluate(() => { const box = document.getElementById('fbask'), own = document.getElementById('stcd-ritual'); if (!box || !own) return null;
+      const b = box.getBoundingClientRect(), o = own.getBoundingClientRect(), x = b.left + parseFloat(box.style.getPropertyValue('--fbx'));
+      return { off: Math.abs(x - (o.left + o.width / 2)), names: [...box.querySelectorAll('button')].map(q => q.getAttribute('aria-label')), in: b.left >= 0 && b.right <= innerWidth }; });
+    ok(B && B.off < 2 && B.in && B.names.every(n => /\?$/.test(n) && /^(?:Yes|Not now)\. /.test(n)), 'the check and the X stand over the button that asked and carry its question: ' + J([ask, B]));
   }
   const held = await p.evaluate(() => __held);
   ok(held.length === 0, 'every line passed the line check: ' + J(held.slice(0, 6)));

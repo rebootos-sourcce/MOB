@@ -157,6 +157,7 @@ function hubStaged(a){
  if(a.kind==='del')return !!CURP&&CURP.id===a.pid&&!showOnly()&&hubDelAt(a.o)>=0&&!(typeof stSafe==='function'&&stSafe());
  if(a.kind==='count'||a.kind==='changed'||a.kind==='which'||a.kind==='open')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='set')return !!CURP&&CURP.id===a.pid&&!showOnly();
+ if(a.kind==='toyou')return !!CURP&&CURP.id===a.pid&&showOnly();
  /* an ask the reply named is one question in the open talk, and the door to help ends it */
  if(a.kind==='ask'||a.kind==='welcome'||a.kind==='five')return !!CURP&&CURP.id===a.pid&&!hubBusy();
  if(a.kind==='offer')return !!CURP&&CURP.id===a.pid&&!showOnly()&&!(typeof stSafe==='function'&&stSafe());
@@ -212,7 +213,16 @@ function hubStoryText(hint){
    24th (qpgMin, at the pace set now). Lines said by number still work. */
 function hubMins(){return CQ_SIZES.map(qpgMin);}
 function hubMinSay(){var m=hubMins(); return m.slice(0,-1).join(', ')+' or '+m[m.length-1]+' minutes';}
-function hubHowLong(){return 'How long: '+hubMinSay()+'?';}
+/* HOW LONG IS ONE NUMBER, OFFERED, 1 January: five lengths read aloud was a form. The one they used last, or the
+   second shortest, and a word changes it */
+function hubUsual(){
+ var l=typeof rcptOf==='function'&&CURP?rcptOf(CURP.id,false).filter(function(r){return r.origin==='quick'&&CQ_SIZES.indexOf(r.lines)>=0;}):[];
+ return l.length?l[l.length-1].lines:CQ_SIZES[1];}
+function hubRange(){var m=hubMins(); return 'I can do anything from '+m[0]+' to '+m[m.length-1]+' minutes. What suits you?';}
+function hubHowLong(){
+ var u=hubUsual(), m=qpgMin(u), used=typeof rcptOf==='function'&&CURP&&rcptOf(CURP.id,false).some(function(r){return r.origin==='quick'&&r.lines===u;});
+ var n=m+(m===1?' minute':' minutes');
+ return used?'Same '+n+' as last time, or longer, or shorter?':'Shall we take '+n+', or longer, or shorter?';}
 /* pick is the patterns already named in the open talk. asked says the person
    only said yes to a question of CQ's, so they did not name nothing */
 function hubQuick(hint,audio,n,pick,asked,named){
@@ -232,7 +242,7 @@ function hubQuick(hint,audio,n,pick,asked,named){
   /* 26 December: the stand in word went on to the release as if it had been said, and the results called it
      "Your words for this release". Nothing said is marked, and the release carries the feeling's name */
   unsaid=pick?!String(ST_TEXT).trim():!hint&&!open;
- if(!text)return hrAsk({audio:!!audio,n:n},'Which story?');
+ if(!text)return hrAsk({audio:!!audio,n:n},'I can\u2019t find that one. Which story do you mean?');
  /* the story these words are, before they are cut to what the release reads: a
     talk of more than one turn holds line breaks, which qrPlain refuses, and a
     refused text was read as no pattern named and took the heaviest instead */
@@ -246,7 +256,7 @@ function hubQuick(hint,audio,n,pick,asked,named){
  var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,unsaid:unsaid,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
  /* a hint that found no story is a feeling and is said as one, and so is what
     was named a turn ago, which may not be what this talk opened with */
- var told=raw!==hint&&(hint||open||(pick&&!asked))?raw:'', lead=(hint||pick||open?'':asked?'I took your heaviest. ':'You named nothing, so I took your heaviest. ')+'That\'s ';
+ var told=raw!==hint&&(hint||open||(pick&&!asked))?raw:'', lead='That\'s ';
  a.nm=(told&&hubStoryNm(told))||hubFeels(ids);
  if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubStage(a,n,lead+a.nm);
  var who=lead+((told&&hubStoryNm(told,true))||a.nm);
@@ -255,8 +265,9 @@ function hubQuick(hint,audio,n,pick,asked,named){
     prompt of what are we releasing". What SeaQ picked itself, off the record or the open talk, is named and waits
     for a yes; anything else said is the story instead */
  if(!hint&&!named){a.kind='relwhat';
-  return hubSetFit([unsaid?'Your heaviest is '+a.nm+'. Is that what we\u2019re releasing?':'','Is it '+a.nm+' we\u2019re releasing?']);}
- if(n!==undefined)return who+'. I can run '+hubMinSay()+'. Which one?';
+  var plain='Is it '+a.nm+' we\u2019re releasing?';
+  return hubLn(unsaid?'rel_heavy':'rel_is',a.nm,plain);}
+ if(n!==undefined)return who+'. '+hubRange();
  return who+'. '+hubHowLong();}
 function hubStage(a,n,who){
  if(a.grip)return hubGripStage(a,n);
@@ -325,7 +336,7 @@ function hubCount(n,a){
  if(!a)return '';
  /* a bare small number is one of the minutes on the buttons, unless they said lines */
  var at=/\b(?:lines?|patterns?)\b/i.test(HUB.ask)?-1:hubMins().indexOf(n); if(CQ_SIZES.indexOf(n)<0&&at>=0)n=CQ_SIZES[at];
- if(CQ_SIZES.indexOf(n)<0){a.at=Date.now(); HUB.armed=a; return 'I can run '+hubMinSay()+'. Which one?';}
+ if(CQ_SIZES.indexOf(n)<0){a.at=Date.now(); HUB.armed=a; return hubRange();}
  return hubStage(a,n,'');}
 /* THE RUN CQ STARTED, told back by ui/release.js */
 function hubRunMine(){return !!(HUB.run&&typeof RUN!=='undefined'&&HUB.run.id===RUN.id);}
@@ -589,7 +600,15 @@ function hubRitual(){
  return p?'Today is '+p.nm+'.'+(e&&ritIsDone(e.x)?' It\'s done.':''):'Something is due today.';}
 /* THE NAME OF A WORKED EXAMPLE, for the line that says whose record it is */
 function hubExName(){return (CURP&&CURP.name)||'this example';}
-function hubExample(){return 'That\'s '+hubExName()+'\'s record. Switch to yours first.';}
+/* NO NAME IN THIS LINE, 31 December. It named the example, and the voice takes the loaded record's name out of
+   what it says (authVoiceText), so he heard "That's your record. Switch to yours first." And the switch is
+   offered: a yes makes it */
+function hubExample(){
+ HUB.set=null; HUB.armed={at:Date.now(),kind:'toyou',pid:CURP.id,nocard:true};
+ return 'This is a worked example, not your record. Want me to switch to yours?';}
+function hubToYou(){
+ toYou(); if(showOnly())return 'That didn\u2019t switch. You\u2019re still on the example.';
+ setTab(TAB.STORY); render(); return 'You\u2019re on your own record now. What would you like to do?';}
 /* a moment said as a person would: today, yesterday, on Tuesday, last week */
 function hubWhen(iso,now){
  var t=Date.parse(iso); if(isNaN(t))return '';
@@ -635,7 +654,7 @@ function hubReleases(){
   if(memSaidNo(CURP,'released',memRelName(i)))return;
   var k=BY[i]&&avTagNm(BY[i].k).toLowerCase(); if(k&&nm.indexOf(k)<0)nm.push(k);});
  var out=function(say){return {say:say,facts:last?{when:hubWhen(last.t,now),names:nm}:null};};
- if(showOnly())return out('That\'s '+hubExName()+'\'s record. Nothing\'s waiting.');
+ if(showOnly())return out('This is a worked example. Nothing\'s waiting.');
  if(!L.ok)return out('I can\'t read your releases right now. Nothing has changed.');
  if(!last){
   /* a record can hold judged releases from before receipts were kept */
@@ -776,7 +795,7 @@ function hubAnswer(intent,armed){
   if(intent==='confirm'){var r=cqRun({intent:armed.net.intent,arg:armed.net.arg,n:armed.n,pick:armed.ids,asked:true,named:armed.named}); line=r.say; say=r.kind;
    if(HUB.armed)HUB.armed.heard=armed.heard;}
   else{HUB.turned[armed.net.name]=armed.pid; line='Okay.';}}
- else if(intent==='confirm'&&k==='count'){armed.at=Date.now(); HUB.armed=armed; line=hubHowLong();}
+ else if(intent==='confirm'&&k==='count'){line=hubCount(hubUsual(),armed);}
  else if(intent==='confirm')line=(jb||cqJob('qr')).run(armed);
  else{
   line=jb&&(typeof jb.no==='function'?jb.no(armed):jb.no)||'Okay. Nothing has started.';
@@ -994,6 +1013,7 @@ cqPlug({id:'release',job:{
  grip:{staged:function(a){return !!(RUN.open&&RUN.id===a.id&&RUN.phase==='welcome');},run:hubGripBegin}},
  read:{grip:hubGrip}});
 cqPlug({id:'avatar',read:{avatar:hubSetAvatar}});
+cqPlug({id:'cq',job:{toyou:{run:hubToYou,no:'Okay. We\u2019ll stay on the example.'}}});
 cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,lawsay:hubLawSay,lawwhat:hubLawWhat,lawfrom:hubLawFrom,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
 cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
 cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
@@ -1051,6 +1071,8 @@ function hubTypedAsk(v){
  v=String(v==null?'':v).trim();
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
+ /* typed while a setup waits, or asking for quiet, is answered here and never filed as a story */
+ if(((typeof hubSetOpen==='function'&&CURP&&hubSetOpen(HUB.armed))||(typeof hubSetHush==='function'&&hubSetHush(v)==='hush'))&&hubTry(v))return true;
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
  if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&!(k==='welcome'&&cqWelcomeMeans(v))&&k!=='which'&&k!=='set'&&k!=='five'&&k!=='painq'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,reading:hubReadOn(),self:HUB.self||'',running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;

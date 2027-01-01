@@ -15,7 +15,7 @@
    STOP, RESUME   nothing answered is asked again, across a reload too
    SET UP         a set up profile is told how things stand, never asked
    NOTHING ALONE  no save before the yes, a no and a refused save write nothing
-   A TALK         the same by voice, and the words are never spoken back
+   A TALK         the same by voice, and the words are said back only in the keep question
 
    CHECKED RED FIRST against the build before this change (68831bf4e): every
    browser group fails there by name.
@@ -85,6 +85,8 @@ async function open(browser, o) {
   const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200))); p.cx = cx; p.heard = heard;
   await p.goto(FILE, { waitUntil: 'load', timeout: 180000 });
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }).catch(() => {});
+  /* 31 December: the lines have variants, taken in turn (tests/hubstay.js). This walk reads the first of each */
+  await p.evaluate(() => { if (typeof HUB_LINES !== 'undefined') for (const k in HUB_LINES) HUB_LINES[k].length = 1; });
   await p.waitForTimeout(500);
   await p.evaluate(() => {
     if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose();
@@ -139,13 +141,13 @@ const body = async browser => {
     ok(c === null, 'opening the keyboard draws nothing that was said before it: ' + J(c));
     s = await type(p, 'yes'); ok(s === 'Who do you want to become?', 'ready, and the first question: ' + J(s));
     s = await type(p, BE); c = await card(p);
-    ok(s === 'Keep that as who you want to become?' && c && !c.yes, 'a yes is asked, with no card and no row: ' + J([s, c]));
+    ok(s === '\u201c' + BE + '\u201d. Keep that as who you want to become?' && c && !c.yes, 'a yes is asked, with no card and no row: ' + J([s, c]));
     ok(J(await av(p)) === was, 'nothing is saved before it');
     s = await type(p, 'no');
-    ok(s === 'Who do you want to become?' && J(await av(p)) === was, 'a no saves nothing and asks again: ' + J(s));
+    ok(s === 'Okay, not that one. Who do you want to become?' && J(await av(p)) === was, 'a no saves nothing and asks again: ' + J(s));
     await type(p, BE); s = await type(p, 'yes');
     ok(s === 'Saved. What is holding you back?' && (await av(p))[2] === BE, 'a yes saves it and asks the second: ' + J(s));
-    s = await type(p, SHED); ok(s === 'Keep that as something holding you back?', J(s));
+    s = await type(p, SHED); ok(s === '\u201c' + SHED + '\u201d. Keep that as something holding you back?', J(s));
     ok((await av(p))[4] === '', 'and it is not kept before the yes');
     s = await type(p, 'yes');
     ok(s === 'Saved. Anything else holding you back?', 'and asks for the next: ' + J(s));
@@ -192,9 +194,9 @@ const body = async browser => {
     /* past the three seconds in which a second yes is the other microphone hearing the first */
     await p.waitForTimeout(3100);
     let s = await type(p, 'yes'); ok(s === 'What is it?', 'a yes to "anything else" asks what: ' + J(s));
-    await type(p, 'My fear of looking stupid'); s = await type(p, 'no'); ok(s === 'Anything else holding you back?', 'a no to keeping it keeps nothing and asks again: ' + J(s));
+    await type(p, 'My fear of looking stupid'); s = await type(p, 'no'); ok(s === 'Okay, not that one. Anything else holding you back?', 'a no to keeping it keeps nothing and asks again: ' + J(s));
     await type(p, 'I please people'); await type(p, 'yes');
-    s = await type(p, 'x'.repeat(260)); ok(/^That would pass 280 characters in all\./.test(s), 'the cap is for all of them: ' + J(s));
+    s = await type(p, 'x'.repeat(260)); ok(/^That one\u2019s a bit long to save\. Can you make it shorter\?$/.test(s), 'the cap is for all of them: ' + J(s));
     s = await type(p, 'nothing else'); ok(ENDS(s), J(s));
     ok((await av(p))[4] === 'I go quiet when it matters; I please people', 'only what was agreed, as it was said: ' + J((await av(p))[4]));
     const b = await block();
@@ -232,7 +234,7 @@ const body = async browser => {
     let s = await press(p, 'stcd-thread');
     ok(s === THASK, 'the first press says what it is and asks: ' + J(s));
     s = await type(p, 'yes'); ok(s === 'What\'s been on your mind this week?', 'and a yes asks the first question: ' + J(s));
-    s = await type(p, 'my boss went through my report'); ok(s === 'Take me to one time it happened. Where were you?', 'the first rung: ' + J(s));
+    s = await type(p, 'my boss went through my report'); ok(s === '\u201cmy boss went through my report\u201d. Take me to one time it happened. Where were you?', 'the first rung: ' + J(s));
     s = await type(p, "at my desk and I thought I'm not good enough for this job"); ok(/^You said ".+"\. What did you mean by that\?$/.test(s), 'their words are asked about, never read: ' + J(s));
     s = await type(p, 'that I will be found out'); ok(s === 'And what did you do?', J(s));
     await type(p, 'I stayed late and said nothing to anyone'); await type(p, 'that I wanted help with it');
@@ -260,12 +262,12 @@ const body = async browser => {
     ok(/^Do you want .+, \d+ minutes?, or another\?$/.test(s), 'the press asks for the practice, leading with the one the builder leads with: ' + J(s));
     ok(await p.evaluate(x => x.indexOf(ritRead().c.called.nm) > 0, s), 'which is the builder\'s own pick');
     ok(await p.evaluate(() => HUB.log[0].said === 'start my ritual'), 'and the press is in the talk');
-    s = await type(p, 'another'); ok(/^Which one: .+, .+ or .+\?$/.test(s), 'another names three: ' + J(s));
-    s = await type(p, 'juggling'); ok(/^I can't find that one\. Which one: /.test(s), 'one that is not in the library is refused, never made up: ' + J(s));
-    s = await type(p, 'box breathing'); ok(s === 'Which days, or every day?', J(s));
+    s = await type(p, 'another'); ok(/^We\u2019ve got .+, .+ or .+\. Which sounds right\?$/.test(s), 'another names three: ' + J(s));
+    s = await type(p, 'juggling'); ok(/^I can't find that one\. We\u2019ve got /.test(s), 'one that is not in the library is refused, never made up: ' + J(s));
+    s = await type(p, 'box breathing'); ok(/Which days, or every day\?$/.test(s), J(s));
     s = await type(p, 'sometimes'); ok(s === 'Say every day, weekdays, or the days by name.', 'a day not said is asked for: ' + J(s));
-    s = await type(p, 'weekdays'); ok(s === 'What time, or any time?', J(s));
-    s = await type(p, 'in the morning'); ok(s === 'What time in the morning?', 'an hour not said is asked for: ' + J(s));
+    s = await type(p, 'weekdays'); ok(/What time, or any time\?$/.test(s), J(s));
+    s = await type(p, 'in the morning'); ok(/What time in the morning\?$/.test(s), 'an hour not said is asked for: ' + J(s));
     s = await type(p, 'seven thirty');
     ok(s === 'Box Breathing, weekdays at 7:30 in the morning, 5 minutes, for three weeks. Add it?', 'the whole of it is said back: ' + J(s));
     /* CHANGED 25 December: the talk on screen already holds the line, so the card does not draw it twice */
@@ -325,7 +327,7 @@ const body = async browser => {
       ok(s === NOT && await p.evaluate(() => !HUB.set && !HUB.armed && !ritPlans().length), '"' + say + '" leaves it: ' + J(s));
       await p.cx.close(); }
     p = await open(browser, { intro: true }); await begin(p, 'stcd-ritual'); s = await type(p, 'box breathing');
-    ok(s === 'Which days, or every day?', 'a practice named is taken: ' + J(s));
+    ok(/Which days, or every day\?$/.test(s), 'a practice named is taken: ' + J(s));
     await p.cx.close();
     p = await open(browser, { intro: true }); await press(p, 'stcd-ritual'); s = await press(p, 'stcd-ritual');
     ok(s === RITASK, 'pressed again before an answer, it asks again: ' + J(s));
@@ -359,7 +361,7 @@ const body = async browser => {
     s = await press(q, 'stcd-avatar'); /* CHANGED 31 December: one turn, and it says what is already saved */
     ok(/^You want to become \u201c.+\u201d\. One question left: what holds you back\?$/.test(s), 'after a reload the avatar says what is saved and asks only what is left: ' + J(s));
     s = await type(q, SHED); s = await type(q, 'later'); s = await begin(q, 'stcd-avatar');
-    ok(s === 'Keep that as something holding you back?', 'an answer given and not agreed to is held for the yes, not asked again: ' + J(s));
+    ok(/Keep that as something holding you back\?$/.test(s), 'an answer given and not agreed to is held for the yes, not asked again: ' + J(s));
     s = await type(q, 'yes'); ok(s === 'Saved. Anything else holding you back?', J(s));
     s = await type(q, 'not now'); ok(ENDS(s), 'a stop at "anything else" is the end of the list: ' + J(s));
     s = await begin(q, 'stcd-ritual'); ok(/^So far: .+\. What time, or any time\?$/.test(s), 'and the ritual says what it has and asks only the time: ' + J(s));
@@ -384,7 +386,7 @@ const body = async browser => {
     s = await type(p, 'yes'); r = await state(p);
     ok(r.pairs.length === 1 && r.pairs[0][0] === BE && !!r.pairs[0][2], 'on the yes both are on a point, by the page\'s own writer: ' + J(r.pairs));
     ok(/^Saved\. Want a small ritual to practise it: .+ and .+, \d+ minutes\?$/.test(s) && !r.plans.length, 'and two practices are offered, nothing added: ' + J([s, r.plans]));
-    s = await type(p, 'yes'); ok(s === 'Which days, or every day?', 'days are asked: ' + J(s));
+    s = await type(p, 'yes'); ok(/Which days, or every day\?$/.test(s), 'days are asked: ' + J(s));
     s = await type(p, 'every day'); ok(/What time/.test(s), 'then the time: ' + J(s));
     s = await type(p, 'seven in the morning'); r = await state(p);
     ok(/ and .+, every day at 7 in the morning, \d+ minutes, for three weeks\. Add it\?$/.test(s) && !r.plans.length, 'all of it is said back first: ' + J(s));
@@ -451,7 +453,7 @@ const body = async browser => {
     let s = await type(p, 'what can you do'); ok(/avatar.+release.+ritual/.test(s), 'another ask in the middle is answered as itself: ' + J(s));
     await p.evaluate(() => { window.__p = pSave; pSave = function () { return false; }; window.__ss = saveState; saveState = function () { return { ok: false }; }; });
     /* CHANGED 31 December: the press resumes at the question, with no yes asked first */
-    ok((await begin(p, 'stcd-avatar')) === 'We started your avatar. Who do you want to become?', 'pressed a second time there is no second welcome');
+    ok((await begin(p, 'stcd-avatar')) === 'Your avatar has nothing saved in it yet. Who do you want to become?', 'pressed a second time there is no second welcome');
     await type(p, BE); s = await type(p, 'yes');
     ok(s === 'That didn\'t save. Nothing changed.' && (await av(p))[2] === '' && await p.evaluate(() => MSG_LOG.some(m => m.kind === 'fail')), 'a refused save is said, held as a failure, and the record is as it was: ' + J([s, await av(p), await p.evaluate(() => MSG_LOG.slice(-3).map(m => [m.kind, m.msg]))]));
     await begin(p, 'stcd-ritual'); await type(p, 'box breathing daily at noon'); s = await type(p, 'yes');
@@ -474,11 +476,11 @@ const body = async browser => {
       /* CHANGED 31 December: an untried release asks first (tests/fivebuttons.js), so this walk is somebody who has finished one */
       rcptWrite(CURP, { id: 'release_setup_1', pid: CURP.id, t: new Date(Date.now() - 864e5).toISOString(), origin: 'quick', addr: [NODES[0].i], lines: 8, said: 8, put: 0, fresh: 8, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); });
     const s = await press(p, 'stqrlaunch'); /* CHANGED 31 December: what is released is named and agreed to first */
-    ok(/we\u2019re releasing\?$/.test(s) && await p.evaluate(() => !RUN.open && HUB.armed.kind === 'relwhat'), 'it names what would be released, asks, and starts nothing: ' + J(s));
+    ok(/(?:we\u2019re releasing|let that (?:one )?go)\?$/.test(s) && await p.evaluate(() => !RUN.open && HUB.armed.kind === 'relwhat'), 'it names what would be released, asks, and starts nothing: ' + J(s));
     await p.cx.close();
   }
 
-  g('BY VOICE · the same walk, and the words are never spoken back');
+  g('BY VOICE · the same walk, and the words are said back only in the keep question');
   {
     const p = await open(browser);
     const live = () => p.waitForFunction(() => __mic.live() && !SRC_VOICE.el && !ST_HUSH && !SRC_VOICE.tail, null, { timeout: 25000 }).then(() => true, () => false);
@@ -486,9 +488,11 @@ const body = async browser => {
     await p.evaluate(() => stMic()); await p.waitForFunction(() => ST_HUSH, null, { timeout: 15000 }).catch(() => {}); await live();
     let s = await press(p, 'stcd-avatar'); ok(s === AVASK, 'asked first: ' + J(s));
     s = await say('yes'); ok(s === 'Who do you want to become?', 'asked: ' + J(s));
-    s = await say(BE); ok(s === 'Keep that as who you want to become?', 'heard: ' + J(s));
+    s = await say(BE); ok(s === '\u201c' + BE + '\u201d. Keep that as who you want to become?', 'heard: ' + J(s));
     s = await say('yes'); ok(s === 'Saved. What is holding you back?' && (await av(p))[2] === BE, 'saved on a spoken yes: ' + J(s));
-    ok(!p.heard.concat(await p.evaluate(() => window.__said)).some(x => x.indexOf('Someone calm') >= 0), 'the person\'s words went to no voice');
+    /* CHANGED 31 December: SeaQ says a few of their words back with the keep question, and nowhere else here. This
+       overrides 24 December's "never spoken back" for that one line */
+    ok((await p.evaluate(() => window.__said)).filter(x => x.indexOf('Someone calm') >= 0).every(x => /Keep that as who you want to become\?$/.test(x)), 'their words are said back in the keep question and in no other line');
     s = await say('set up a ritual'); s = await say('box breathing'); s = await say('every day'); s = await say('seven in the morning');
     ok(s === 'Box Breathing, every day at 7 in the morning, 5 minutes, for three weeks. Add it?', 'a time that came by voice is said back before it is saved: ' + J(s));
     s = await say('yes'); ok(/^It's in your week\./.test(s) && await p.evaluate(() => ritPlans().length === 1), 'and saved on the yes: ' + J(s));

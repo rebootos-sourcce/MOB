@@ -565,7 +565,7 @@ function questHubJob(name,ask,make,said,from){
    var x=questCardRun('main'); if(!x||from.indexOf(x.s.status)<0)return x&&x.s.status==='paused'&&name==='questpause'?'Your quest is paused already.':x&&x.s.status==='active'&&name==='questresume'?'Your quest is on already.':'You have no quest on.';
    var d=questRunDef(x.r), n=+arg||0;
    if(name==='questlevel'){
-    if(!d.levels.some(function(l){return l.n===n;}))return 'Which level: '+d.levels.map(function(l){return l.n;}).join(', ').replace(/, (\d+)$/,' or $1')+'?';
+    if(!d.levels.some(function(l){return l.n===n;}))return 'Which level feels right, '+d.levels.map(function(l){return l.n;}).join(', ').replace(/, (\d+)$/,' or $1')+'?';
     if(x.s.level===n)return 'It is at level '+n+' already.';}
    return questArm(name,ask(d,n),{run:x.r.id,n:n});},
   run:function(a){
@@ -585,7 +585,7 @@ cqPlug({id:'quest',
    var left=t.practices.filter(function(s){return !s.done;});
    return {say:'It is '+t.title+'. Day '+t.n+' of '+t.m+'. '+(left.length?'Today: '+(left[0].k==='release'&&threadQuestIs(questRunDef(x.r))?'let go of '+left[0].say:left[0].say):'Today is done.'), facts:questBrief(CURP)};},
   questwhy:function(){
-   var x=avOwn()&&questCardRun('main'); if(!x)return 'You have no quest on.';
+   var x=avOwn()&&questCardRun('main'); if(!x)return 'You\u2019re not on a quest right now.';
    var w=questWhy(CURP,x.r.id,questRdNow())[0];
    return w?w.nm+'. '+questReason(w):'Nothing on your record points to it yet.';},
   questshow:function(){
@@ -598,7 +598,7 @@ cqPlug({id:'quest',
   /* a practice they ask CQ to add: CQ proposes, their yes answers it, and it is one save */
   questadd:{preview:function(arg){
     if(!avOwn())return 'This is a worked example. It has no quest.';
-    var t=questToday(CURP), say=String(arg||'').trim().slice(0,120); if(!t)return 'You have no quest on.';
+    var t=questToday(CURP), say=String(arg||'').trim().slice(0,120); if(!t)return 'You\u2019re not on a quest right now.';
     if(!say)return 'Add what?';
     return questArm('questadd','Add \u201c'+say+'\u201d to your quest?',{run:t.run,say:say.charAt(0).toUpperCase()+say.slice(1)+'.'});},
    run:function(a){
