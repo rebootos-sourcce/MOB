@@ -4607,7 +4607,9 @@ function srcChatNote(cur){
  if(after){SRC_CHAT.push(cur);srcJournalRemember(cur);return true;}
  // Rendering is not a new turn: keep the accepted or pending autonomous row.
  if(L&&L.mStartup&&!SRC_CPRESS&&!/^(?:pass|vent|act\|(?:listen_pause|decline_advice|decline_question))/.test(cur.key||''))return false;
- if(L&&L.mRecovery&&!SRC_CPRESS&&!/^(?:pass|vent|act\|listen_pause)/.test(cur.key||''))return false;
+ /* her pending or landed reply is kept the same way. Without this a repaint on words added to the turn drew the
+    walk's own line over the row still waiting for her, and her reply was dropped */
+ if(L&&(L.mRecovery||L.mFriend)&&!SRC_CPRESS&&!/^(?:pass|vent|act\|listen_pause)/.test(cur.key||''))return false;
  if(L&&L.key===cur.key){srcModelCarry(L,cur); SRC_CHAT[li]=cur; return false;}
  /* Move on and venting are a press, not a repaint, 4 December. Once ask
     mode gave way (srcAskStepsAside) a said back line was often the last row
@@ -5098,7 +5100,7 @@ function srcModelCarry(from,to){
  if(from.stand&&to.key===from.key&&!from.mq){to.tq=to.q; to.q=to.stand=from.stand; to.mCtx=from.mCtx;}
  if(!from.mt)return;
  to.mt=from.mt; to.mp=from.mp; to.mk=from.mk; to.mv2=from.mv2;
- to.mg=from.mg;to.mRecovery=from.mRecovery;to.mCancelled=from.mCancelled;to.mHistory=from.mHistory;to.mGuide=from.mGuide;to.mCtx=from.mCtx;to.hub=from.hub;to.gseat=from.gseat;
+ to.mg=from.mg;to.mRecovery=from.mRecovery;to.mFriend=from.mFriend;to.mCancelled=from.mCancelled;to.mHistory=from.mHistory;to.mGuide=from.mGuide;to.mCtx=from.mCtx;to.hub=from.hub;to.gseat=from.gseat;
  if(from.mq){to.tq=to.q; to.q=from.mq; to.mq=from.mq;}}
 /* what the row shows and says: nothing while its written reply is coming */
 function srcRowSay(cur){return cur&&!cur.mp?cur.q:'';}
@@ -5799,6 +5801,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.scopeSession=!!(useV2&&session);
  ticket.friend=fr?friendFields(sent.text,who):null;
  ticket.dialogue=plan.dialogue||null; // local only; never part of authTalk payload
+ cur.mFriend=fr;
  cur.mRecovery=recovery;cur.mHistory=!!cur.historyGrant;
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
  var recent=ticket.scopeSession?srcTalkRecent(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT,cur,who,SRC_MODEL.recentMax||undefined,user,SRC_FROM,recovery):[];

@@ -15,6 +15,8 @@ async function page(b,o){
   window.authCall=function(m,url,body){
    if(url.indexOf('/v2/talk/reply')===0){__sent.push(JSON.parse(JSON.stringify(body)));
     var n=__say.length>1?__say.shift():__say[0];
+    if(n&&n.hang){var j0={version:2,identityVersion:body.identityVersion,text:n.text,left:50,act:body.act,friend:body.friendRevision};
+     return new Promise(function(res){window.__go=function(){res({ok:true,status:200,body:j0});};});}
     if(n&&n.fail)return Promise.resolve({ok:false,status:502,body:{code:'upstream'}});
     var j={version:2,identityVersion:body.identityVersion,text:n.text,wants:n.wants,left:50,act:body.act};
     if(body.friendRevision&&a.friend)j.friend=body.friendRevision;
@@ -22,7 +24,7 @@ async function page(b,o){
    __net++; return Promise.resolve({ok:false,status:0,body:null});};
   /* a record of their own, with things that must never leave */
   var pr=blankProfile('Zelda Quillfeather'); pr.who={first:'Zelda',middle:'Marigold',last:'Quillfeather',born:{date:'1987-03-14',time:'04:20',place:'Ottumwa'}};
-  PROFILES.push(pr); CURP=pr; loadProfile(pr); S.who=0; ST_TEXT=''; SRC_CHAT.length=0;
+  PROFILES.push(pr); CURP=pr; loadProfile(pr); S.who=0; ST_TEXT=''; SRC_CHAT.length=0; ST_OWN=CURP;
   CURP.story={entries:[{t:new Date(Date.now()-3*86400000).toISOString(),text:a.story},
    {t:new Date(Date.now()-86400000).toISOString(),text:'I want to kill myself and the lighthouse knows it.'}]};
  },{say,story:STORY,friend:o.friend!==false}).catch(e=>{throw e;});
@@ -93,6 +95,19 @@ async function turn(p,text){
  await p.evaluate(()=>{SRC_MODEL.friendReady=true;});
  r=await turn(p,'long day');
  ok(r.sent[0].friendRevision==='seaq-friend-1'&&!r.sent[0].lab,'server switch: no lab key',r.sent[0]);
+ await p.context().close();
+ /* words added while she is still answering must not throw her answer away: the page redrew the pending reply's
+    row as a line of its own, so nothing was waiting for her and nothing was said */
+ p=await page(b,{query:'?friend=1',say:[{hang:true,text:'Nobody asked you. That is its own thing.'}]});
+ await p.waitForTimeout(2500); await turn(p,'The landlord came round again today.');
+ r=await p.evaluate(async()=>{var wait=function(){return new Promise(r=>setTimeout(r,200));};
+  window.__t=[]; var join=async function(t){var h=hubTry(t), m=srcTurnMore(t); await wait(); var L=SRC_CHAT.slice(-2).map(function(x){return [x.w,x.mp,x.mFriend,x.key&&x.key.slice(0,20),x.q||x.t];}); __t.push([h,m,!!SRC_MODEL.pending,L]);};
+  await join('He brought his brother.'); await join('They stood in the kitchen.'); await join('And nobody asked me.');
+  var row=SRC_CHAT.filter(function(x){return x.w==='src';}).slice(-1)[0], waiting=!!srcWaitRow()||!!row.mp;
+  __go(); await wait();
+  return {waiting:waiting,line:SRC_CHAT.slice(-1)[0].q,sent:__sent.length};});
+ ok(r.waiting,'the reply is still waited for after more words',r);
+ ok(r.line.indexOf('Nobody asked you. That is its own thing.')===0,'and it is the line that lands',r);
  await p.context().close();
  await b.close();
  console.log(pass+' passed, '+fail+' failed'); process.exit(fail?1:0);})();
