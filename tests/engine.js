@@ -15886,5 +15886,13 @@ g('nothing a person did not say is written on them, 1 January');
  ok(p.imprints.length>0&&E.storySaid(p).length===0,'the guess is still in the reading, to be shown as one and asked about');
 }
 
+g('an overshoot on its own is a single reading, 1 January');
+{
+ const q=E.blankProfile('q');SI.forEach(l=>q.laws[l.nm]=10);E.CHILD.forEach(c=>q.axes[c.nm]={held:0,opp:10});
+ E.loadProfile(q);const r=compute();
+ ok(r.sabs.some(s=>s.over)&&r.cxs.length===0&&r.hys.length===0&&r.sups.length===0,
+  'with no hurt at all the overshoots are read one by one and knot into nothing, knots '+r.cxs.length);
+}
+
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');
 process.exit(F?1:0);

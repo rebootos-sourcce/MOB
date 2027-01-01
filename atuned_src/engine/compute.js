@@ -655,7 +655,12 @@ function compute(now){
  const FAMS=HCX_LIB.map(h=>({nm:h.nm,d:h.d,sub:h.sub})).concat(
   HCX_LIB.map(h=>({nm:FAM_POLE[h.nm],d:'the fix for '+h.nm.toLowerCase()
     +', done past the point where it helps',sub:'overshoot of '+h.nm,over:true})));
- FAMS.forEach(h=>{const fam=sabs.filter(s=>s.hcx===h.nm);
+ /* AN OVERSHOOT ON ITS OWN STAYS A SINGLE READING, 1 January. A knot is two
+    things pulling, and on a field holding nothing at all there is nothing for
+    an overshoot to pull against: every law at 10 and every opposite in read
+    as twenty one knots. With any charge held, the overshoot knots read as they did. */
+ const hurting=W.some(n=>n.held>0);
+ FAMS.forEach(h=>{if(h.over&&!hurting)return; const fam=sabs.filter(s=>s.hcx===h.nm);
   for(let i=0;i+1<fam.length;i+=2){const parts=fam.slice(i,i+2);
    cxs.push({kind:'cx',nm:parts[0].nm+' + '+parts[1].nm,hcx:h.nm,over:!!h.over,parts,
     w:(parts[0].w+parts[1].w)/2,ang:meanAng(parts.map(p=>p.ang))});}});
