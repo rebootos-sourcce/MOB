@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8217 dbb360dc 2027-01-01 16:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v8223 36b2dbc5 2027-01-01 16:46"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -84399,10 +84399,10 @@ function stageTell(r){
    top it reads open), 'load' for held charge and 'bad' for a wrong action (at
    their top they read blocked). The arrow says which way the figure last moved
    for this person since the page opened; on a load, down is lighter. */
-var ST_SEEN={};
+var ST_MOVED={};
 function stArrow(key,v){
- var k=S.who+'|'+(S.rec==null?'':S.rec)+'|'+key, m=ST_SEEN[k];
- if(!m){ST_SEEN[k]={v:v,d:0};return 0;}
+ var k=S.who+'|'+(S.rec==null?'':S.rec)+'|'+key, m=ST_MOVED[k];
+ if(!m){ST_MOVED[k]={v:v,d:0};return 0;}
  if(v!==m.v){m.d=v>m.v?1:-1;m.v=v;}
  return m.d;}
 /* WHAT OPEN AND BLOCKED MEAN, ONE SENTENCE A ROW, for the hover. A right
@@ -118723,11 +118723,11 @@ var SRC_HOLD_MS=4000, SRC_HOLD_STEP=120;
    cqconduct.js): nothing after a question, an ask, a yes or a no, longer after a
    hurt however short, longest on a sentence left open. A sigh starts it again.
    ST_SAID_AT is his last word, unfinished or final. */
-var ST_SAID_AT=0, ST_SAID_LIVE=false, SRC_BREATH={t:null,prev:null,ms:0};
+var ST_SAID_AT=0, ST_SAID_LIVE=false, SRC_PAUSE={t:null,prev:null,ms:0};
 function srcBreath(){
  var u=srcLatestUserTurn(), now=performance.now(), prev; if(!u||!ST_LISTEN||!ST_SAID_AT||now-ST_SAID_AT>2*CQ_PAUSE.open)return false;
- prev=srcCqLast(); if(SRC_BREATH.t!==u.t||SRC_BREATH.prev!==prev)SRC_BREATH={t:u.t,prev:prev,ms:cqPauseMs(u.t,{prev:prev})};
- return cqPauseOn(SRC_BREATH.ms,now-ST_SAID_AT,SRC_SPEECH_AT>ST_SAID_AT?now-SRC_SPEECH_AT:null);}
+ prev=srcCqLast(); if(SRC_PAUSE.t!==u.t||SRC_PAUSE.prev!==prev)SRC_PAUSE={t:u.t,prev:prev,ms:cqPauseMs(u.t,{prev:prev})};
+ return cqPauseOn(SRC_PAUSE.ms,now-ST_SAID_AT,SRC_SPEECH_AT>ST_SAID_AT?now-SRC_SPEECH_AT:null);}
 /* the longest a line may hold the recording. A reply is a sentence or two,
    well under ten seconds spoken; an audio element that never reports its
    end must not leave the person unheard for the rest of the conversation. */
@@ -122446,8 +122446,9 @@ function j3Paint(p,marks){
   } else o+=seg;
   a=b; }
  return o;}
+var J3_SEEN={};
 function j3CardHtml(p){
- var marks=j3Eff(p), isNew=!ST_SEEN[p.id];
+ var marks=j3Eff(p), isNew=!J3_SEEN[p.id];
  var o='<div class="j3-card'+(isNew?' new':'')+'" data-j3="'+esc(p.id)+'">';
  o+='<p class="j3-tx">'+j3Paint(p,marks)+'</p><div class="j3-meta2">';
  marks.forEach(function(m){
@@ -122475,7 +122476,7 @@ function j3Plate(hd,box){
    if(x.length>2&&!j3Read(x).ok)plain+='<div class="mj-plain">'+esc(x)+'</div>';});});
  if(!today.length&&!plain)o='<div class="j3-none"><span class="j3-ng" aria-hidden="true">'+J3_EMPTY+'</span><span>'+j3NoneSay()+'</span></div>';
  today.forEach(function(p){ o+=j3CardHtml(p); seen[p.id]=1; });
- ST_SEEN=seen; box.innerHTML=o+plain+j3SavedHtml(); j3DockSync(today); mjBankPaint();}
+ J3_SEEN=seen; box.innerHTML=o+plain+j3SavedHtml(); j3DockSync(today); mjBankPaint();}
 
 /* ============================================================
    SAVED STORIES, AND DELETING ONE. Owner, 22 December: "We don't want the
@@ -192549,5 +192550,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015864288"></div>
+<div id="eof" hidden data-len="015864302"></div>
 </body></html>
