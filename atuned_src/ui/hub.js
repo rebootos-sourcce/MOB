@@ -166,7 +166,7 @@ function hubStaged(a){
  if(a.kind==='count'||a.kind==='changed'||a.kind==='which'||a.kind==='open')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='set')return !!CURP&&CURP.id===a.pid&&!showOnly();
  /* an ask the reply named is one question in the open talk, and the door to help ends it */
- if(a.kind==='ask'||a.kind==='welcome'||a.kind==='five'||a.kind==='friendok')return !!CURP&&CURP.id===a.pid&&!hubBusy();
+ if(a.kind==='ask'||a.kind==='welcome'||a.kind==='five')return !!CURP&&CURP.id===a.pid&&!hubBusy();
  if(a.kind==='offer')return !!CURP&&CURP.id===a.pid&&!showOnly()&&!(typeof stSafe==='function'&&stSafe());
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
  /* a card's own job says for itself whether its question still stands */
@@ -774,8 +774,7 @@ function hubRelHeard(text,conf){
  return true;}
 function hubAnswer(intent,armed){
  var k=armed&&armed.kind, jb=cqJob(k), line, say;
- if(k==='friendok'){devSet('seaqNote',intent==='confirm'?'yes':'no'); line=intent==='confirm'?'Thanks.':'Okay. I won\u2019t.';}
- else if(k==='ask'){
+  if(k==='ask'){
   if(intent==='confirm'){var r=cqRun({intent:armed.net.intent,arg:armed.net.arg,n:armed.n,pick:armed.ids,asked:true}); line=r.say; say=r.kind;
    if(HUB.armed)HUB.armed.heard=armed.heard;}
   else{HUB.turned[armed.net.name]=armed.pid; line='Okay.';}}
@@ -845,12 +844,8 @@ function hubTry(v){
  /* a reply still being written is for the turn before this one, 24 December */
  /* a call that failed was that turn's: the next one is hers to try again */
  if(typeof SRC_FRIEND==='object')SRC_FRIEND.down=false;
- /* THE NOTE IS ANSWERED BY THE TURN RIGHT AFTER IT OR NOT AT ALL: left open, a yes to some later question of
-    hers would have sent the record */
- var fa=HUB.armed;
- if(fa&&fa.kind==='friendok'){var fy=hubStaged(fa)&&friendNoteSaid(v); HUB.armed=null;
-  if(fy){HUB.ask=String(v); hubAnswer(fy,fa); HUB.ask=''; srcWaitEnd(); hubCardPaint(); return true;}
-  hubCardPaint();}
+ /* they have started to talk: the note's two taps are put away, unanswered */
+ if(typeof friendAskShows==='function'&&friendAskShows()){devSet('seaqAsked','1'); hubCardPaint();}
  try{if(typeof friendLive==='function'&&friendLive()){HUB.tap=null; if(!friendAppTurn(v)){hubCardPaint(); return false;}}
   var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); if(took)srcWaitEnd(); return took;}finally{HUB.ask=''; HUB.did=undefined; HUB.voice=false;}}
 function hubTake(v){
@@ -1159,9 +1154,12 @@ function hubCardPaint(){
  if(!c&&typeof friendOn==='function'&&friendOn()&&cqBare()){var box=document.querySelector('#stflow .st-tbox');
   if(box){box.insertAdjacentHTML('beforeend','<div class="st-hcard" id="hubcard" role="group" aria-label="SeaQ offers" hidden></div>'); c=box.lastChild;}}
  if(!c)return;
+ var friendAskOn=typeof friendAskShows==='function'&&friendAskShows();
+ if(friendAskOn&&!HUB.armed&&!HUB.hush){c.style.visibility=''; c.classList.remove('st-hsize'); c.hidden=false;
+  c.innerHTML='<span class="st-hheard">'+hubEsc(FRIEND_ASK)+'</span><button type="button" class="st-qrl-btn" id="friendyes">Yes</button><button type="button" class="st-qrl-btn" id="friendno">Not now</button>'; return;}
  /* under a press the card is neither drawn nor taken away: one already standing keeps its room, unseen, so
     nothing under or over it moves */
- if(typeof cqBare==='function'&&cqBare()&&!HUB.tap&&!(HUB.armed&&HUB.armed.kind==='friendok')){clearTimeout(HUB_CARD_T); clearTimeout(HUB_SET_T); c.hidden=true; c.innerHTML=''; return;}
+ if(typeof cqBare==='function'&&cqBare()&&!HUB.tap&&!friendAskOn){clearTimeout(HUB_CARD_T); clearTimeout(HUB_SET_T); c.hidden=true; c.innerHTML=''; return;}
  c.style.visibility=HUB.hush?'hidden':'';
  if(HUB.hush){clearTimeout(HUB_CARD_T); clearTimeout(HUB_SET_T); return;}
  var a=HUB.armed, on=!!(a&&a.heard&&!a.nocard&&hubStaged(a));
@@ -1371,11 +1369,12 @@ function hubCss(){
 if(typeof document!=='undefined'){
  hubCss();
  addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('#stkey,#hubsend,#stcd-avatar,#stcd-ritual,#stcd-thread,#hubyes,#hubno,.hubsz'):null; if(!b)return;
+  var b=e.target&&e.target.closest?e.target.closest('#stkey,#hubsend,#stcd-avatar,#stcd-ritual,#stcd-thread,#hubyes,#hubno,#friendyes,#friendno,.hubsz'):null; if(!b)return;
   e.preventDefault();
   if(b.id==='stkey'){HUB.hush=false; HUB.typing=!HUB.typing; HUB.focus=HUB.typing; HUB.draft=''; HUB.typePid=CURP&&CURP.id; HUB.from=typeof TALKR!=='undefined'?(talkrSync(),TALKR.rows.length):0; if(typeof stRender==='function')stRender(); if(!HUB.typing)HUB.focus=false; return;}
   if(b.id==='hubsend'){hubLineSend(); return;}
   if(b.classList.contains('hubsz')){hubSizePress(+b.getAttribute('data-n')); return;}
+  if(b.id==='friendyes'||b.id==='friendno'){friendAnswer(b.id==='friendyes'); return;}
   if(b.id==='hubyes'){hubCardPress('confirm'); return;}
   if(b.id==='hubno'){hubCardPress('decline'); return;}
   hubTap(b.id.slice(5));});

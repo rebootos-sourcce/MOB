@@ -62,9 +62,8 @@ async function turn(p,text){
  ok(Array.isArray(s.map)&&s.map.length>10&&s.map.every(m=>m.name&&m.about&&m.about.length<=140),'map of what she can open',s.map&&s.map.length);
  ok(!s.brief&&!s.hint&&!s.guide&&!('ask' in s),'old steering left out',Object.keys(s));
  r=await turn(p,'I sat in the car');
- ok(/short note about you/.test(r.line)&&r.armed==='friendok','the note is asked once, under a reply with no question',r);
- r=await p.evaluate(()=>{var a=HUB.armed, st=a&&hubStaged(a), t=hubTry('yes'); return {v:devGet('seaqNote'),st:!!st,t:t,live:friendLive(),k:a&&a.kind,state:SRC_MODEL.state,down:SRC_FRIEND.down};});
- ok(r.v==='yes','a spoken yes keeps the answer',r);
+ ok(!/short note about you/.test(r.line)&&!r.armed&&r.line==='Mm. That car was doing some work.','the note is never asked in the talk',r);
+ await p.evaluate(()=>devSet('seaqNote','yes'));
  r=await turn(p,'and then I just went to bed');
  s=r.sent[0]||{};
  ok(s.consentVersion===3&&typeof s.record==='string'&&s.record.length>0&&s.record.length<=3000,'yes: the note goes',s.record);
@@ -110,17 +109,25 @@ async function turn(p,text){
  ok(r.waiting,'the reply is still waited for after more words',r);
  ok(r.line.indexOf('Nobody asked you. That is its own thing.')===0,'and it is the line that lands',r);
  await p.context().close();
- /* the turn a server would refuse, a yes said in full, a question left hanging, and one failed call */
- p=await page(b,{query:'?friend=1',say:[{text:'Oh, that is a good one.'}]});
- r=await turn(p,'what would you name a shelf that survived all that?');
- ok(r.sent[0]&&r.sent[0].conversationRevision==='conversation-recovery-1','on: the revision her acts need goes with it',r.sent[0]);
- r=await p.evaluate(()=>{var k=HUB.armed&&HUB.armed.kind, t=hubTry('Yes, that is fine.'); return {k:k,t:t,v:devGet('seaqNote')};});
- ok(r.k==='friendok'&&r.t&&r.v==='yes','a yes said in full is taken',r);
- await p.context().close();
- p=await page(b,{query:'?friend=1',say:[{text:'Would you charge for it?'},{text:'Would you charge for it?'},{text:'Would you charge for it?'},{fail:true},{text:'There you are.'}]});
- await turn(p,'i fixed the shelf'); await turn(p,'it took three tries'); await turn(p,'my neighbour saw it');
- r=await p.evaluate(()=>{var k=HUB.armed&&HUB.armed.kind; hubTry('well it depends on the day'); var a=HUB.armed&&HUB.armed.kind; hubTry('yes'); return {k:k,a:a||null,v:devGet('seaqNote')};});
- ok(r.k==='friendok'&&r.a!=='friendok'&&r.v===null,'a later yes does not open the note',r);
+ /* two taps before the first talk; nothing waits on them and nothing spoken answers them */
+ var offer=()=>{SRC_MODEL.on=true; SRC_MODEL.state='ready'; SRC_MODEL.by='openai'; SRC_MODEL.v2ready=true; srcModelConsentNow=function(){return 'yes';}; setTab(TAB.STORY); hubCardPaint();
+  var y=document.getElementById('friendyes'), n=document.getElementById('friendno'); return {yes:!!y&&y.getBoundingClientRect().width>0,no:!!n&&n.getBoundingClientRect().width>0,armed:!!HUB.armed};};
+ for(const id of ['friendyes','friendno']){
+  p=await page(b,{query:'?friend=1',say:[{text:'Would you charge for it?'}]});
+  r=await p.evaluate(offer);
+  ok(r.yes&&r.no&&!r.armed,'the two taps stand before the first talk',r);
+  await p.keyboard.press('Escape'); await p.waitForTimeout(2500); await p.evaluate(id=>document.getElementById(id).click(),id);
+  const v=await p.evaluate(()=>({v:devGet('seaqNote'),card:!!document.getElementById('friendyes')}));
+  r=await turn(p,'what would you name a shelf that survived all that?');
+  const yes=id==='friendyes';
+  ok(v.v===(yes?'yes':'no')&&!v.card&&r.sent[0]&&r.sent[0].consentVersion===(yes?3:2)&&!!r.sent[0].record===yes&&r.line==='Would you charge for it?',(yes?'Yes sends the note':'Not now leaves the talk whole')+', and her own question stays',{v:v,r:r});
+  ok(r.sent[0].conversationRevision==='conversation-recovery-1','on: the revision her acts need goes with it',r.sent[0]);
+  await p.context().close();}
+ p=await page(b,{query:'?friend=1',say:[{text:'Mm.'},{fail:true},{text:'There you are.'}]});
+ await p.evaluate(offer);
+ await turn(p,'yes it was a long day');
+ r=await p.evaluate(()=>{hubCardPaint(); return {v:devGet('seaqNote'),card:!!document.getElementById('friendyes')};});
+ ok(r.v===null&&!r.card,'talking past it answers nothing and it is put away',r);
  await turn(p,'and then the rain started');
  r=await p.evaluate(()=>{var was=SRC_FRIEND.down; hubTry('alright i am off'); return {was:was,down:SRC_FRIEND.down,live:friendLive()};});
  ok(r.was&&!r.down&&r.live,'after one failed call the next turn is hers again',r);

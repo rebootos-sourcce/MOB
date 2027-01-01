@@ -4921,7 +4921,9 @@ function srcModelProbe(force){
   }else{SRC_MODEL.failures=0;SRC_MODEL.retryAt=0;}
   /* a yes given while replies were on, and the server off now: said once */
   if(r.state==='configured-off'&&st&&st.c==='yes')srcModelTell('off',SRC_MODEL_SAY.off);
-  srcPaint();});
+  srcPaint();
+  /* the note's two taps stand under the talk before the first turn (ui/srcfriend.js) */
+  if(typeof friendOn==='function'&&friendOn())hubCardPaint();});
  return SRC_MODEL.probe;}
 if(typeof window!=='undefined'&&window.addEventListener)window.addEventListener('online',function(){
  if(SRC_MODEL.state==='temporarily-unavailable'){SRC_MODEL.retryAt=0;srcModelProbe();}});

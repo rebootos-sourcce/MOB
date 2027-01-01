@@ -85,7 +85,7 @@ function friendFields(said,who){
  if(F.record.indexOf('[')>=0)F.record=F.record.split('\n').filter(function(l){return l.indexOf('[')<0;}).join('\n');
  if(o.goal&&strip(o.goal)===o.goal)F.goal=o.goal;
  var turns=SRC_CHAT.filter(function(r){return r.w==='me';}).length;
- if(turns<=1){SRC_FRIEND.lead=false; SRC_FRIEND.replies=0; SRC_FRIEND.asked=false;}
+ if(turns<=1){SRC_FRIEND.lead=false;}
  var lead=srcFriendLead({turns:turns,used:SRC_FRIEND.lead,said:said,hurt:cqcHurts(said),now:Date.now(),tz:new Date().getTimezoneOffset()*60000,
   mem:devGet('seaqLead')||{},quest:o.quest,secret:o.secret,thread:o.thread,ritual:o.ritual,hour:new Date().getHours(),unseen:friendUnseen()[0]});
  if(lead&&!srcSafe(lead.line)&&strip(lead.line)===lead.line){
@@ -107,23 +107,12 @@ function friendAppTurn(v){
  if(/^\W*(?:stop|pause|hush|shush|quiet|enough|carry on|keep going|resume|next|back|close)(?:\s+(?:it|that|this|please|now))*\W*$/i.test(v)&&
     (hubRunning()||(typeof medHears==='function'&&medHears())||ritsayHears()))return true;
  return false;}
-/* a plain yes or no to the note, and nothing else: 'confirm', 'decline' or '' */
-function friendNoteSaid(v){
- var t=String(v||'').toLowerCase().replace(/[\u2018\u2019']/g,'').replace(/[^a-z]+/g,' ').trim();
- if(/^(?:no|nope|nah|not now|please dont|please do not|id rather not)(?: (?:no|thanks|thank you|not now|please dont|please do not))*$/.test(t))return 'decline';
- if(/^(?:yes|yeah|yep|yup|sure|ok|okay|go ahead|please do|you can|you may|of course|thats fine|thats ok|thats okay|that is fine|that is ok|that is okay)(?: (?:yes|sure|please|of course|go ahead|you can|you may|do|thats|that is|its|it is|fine|ok|okay|good|alright|all right|with me|by me))*$/.test(t))return 'confirm';
- return '';}
-/* THE RECORD NOTE IS ASKED ONCE, under one of her replies that asked nothing, and by the third in any case */
+/* THE RECORD NOTE IS ASKED ONCE, BEFORE THE FIRST TALK, as two taps under the talk. It is not a turn: nothing
+   waits on it, nothing spoken answers it, and once they have started to talk it is put away. No yes, no note. */
 var FRIEND_ASK='Can I see a short note about you each time, so I know you? It goes to OpenAI with what you say. It never holds a full story.';
-function friendAsk(row){
- SRC_FRIEND.replies++;
- if(devGet('seaqNote')!==null||SRC_FRIEND.asked||HUB.armed||!CURP||showOnly())return;
- var q=/\?\s*$/.test(row.q);
- if(q&&SRC_FRIEND.replies<3)return;
- var line=q?srcSents(row.q).filter(function(x){return !/\?\s*$/.test(x);}).join(' '):row.q;
- row.q=row.mq=(line?line+' ':'')+FRIEND_ASK;
- SRC_FRIEND.asked=true;
- HUB.armed={at:Date.now(),kind:'friendok',pid:CURP.id,heard:'A short note about you'};}
+function friendAskShows(){
+ return friendLive()&&!!CURP&&!showOnly()&&devGet('seaqNote')===null&&!devGet('seaqAsked')&&!SRC_CHAT.some(function(r){return r.w==='me';});}
+function friendAnswer(yes){devSet('seaqNote',yes?'yes':'no'); devSet('seaqAsked','1'); hubCardPaint();}
 /* WHAT SHE NAMED, AS A TAP. It never runs by itself and a spoken yes does not press it */
 function friendTap(name,sent){
  if(typeof name!=='string'||!sent||sent.indexOf(name)<0)return;
@@ -149,5 +138,4 @@ function friendLand(ticket,row,r){
  srcModelReason('accepted');
  if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:c.line,cuts:c.cuts});
  friendTap(r.wants,ticket.abilities);
- friendAsk(row);
  return true;}
