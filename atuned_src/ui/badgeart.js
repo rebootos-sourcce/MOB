@@ -66,7 +66,12 @@ var BADGEART=(function(){
     banner's 1600 showed one corner of the picture, blown up */
  function paint(e,state){
   var x=e.canvas.getContext('2d'), k=e.canvas.width/e.w;
-  x.setTransform(k,0,0,k,0,0); e.pic.frame(x,e.w,e.h,state); x.setTransform(1,0,0,1,0,0);}
+  x.setTransform(k,0,0,k,0,0); e.pic.frame(x,e.w,e.h,state); x.setTransform(1,0,0,1,0,0);
+  /* the five windows where they stand still. While the story opens one out
+     to the whole field there is no window to colour */
+  var v=state&&state.v;
+  if(v&&v.p&&!(state.f&&!state.rims)&&!e.pic.single){var u=(e.w-48)/34*k, id=e.canvas.getAttribute('data-badge');
+   for(var i=0;i<5;i++)tone(x,id,i,24*k+[3,10,17,24,31][i]*u,e.h/2*k,3*u,v.p[i]>.5);}}
  function size(c,w,h){if(c.width!==w||c.height!==h){c.width=w; c.height=h;}}
  /* A MOVING BANNER IS DRAWN AT THE SIZE IT IS SHOWN. It is kept at 1600 and
     shown at about 330, and with 85 finished on a slowed machine the frames
@@ -78,11 +83,14 @@ var BADGEART=(function(){
  function done_(e){return e.lv>=5;}
  /* one window at tile size: the newest earned, else the first, dim */
  function drawTile(c,pic,d,lv,state,flags){
+  var id=c.getAttribute('data-badge');
   var r=Math.min(3,window.devicePixelRatio||1), x;
   c.width=c.height=Math.round(d*r); x=c.getContext('2d'); x.setTransform(r,0,0,r,0,0);
   if(pic.single){pic.c=flags||null; pic.small(x,d/2,d/2,d,state||'later'); return;}
   lv=Math.max(0,Math.min(5,lv|0));
-  pic.small(x,lv?lv-1:0,d/2,d/2,d,state==='later'||!lv?(state==='later'?'later':'next'):'lit');}
+  var lit=!(state==='later'||!lv);
+  pic.small(x,lv?lv-1:0,d/2,d/2,d,lit?'lit':state==='later'?'later':'next');
+  tone(x,id,lv?lv-1:0,c.width/2,c.height/2,c.width/2,lit);}
  function still(e){
   if(!e.tile)size(e.canvas,e.w,e.h);
   if(e.tile)drawTile(e.canvas,e.pic,e.d,e.lv,e.st,e.flags); else paint(e,e.pic.level(e.lv));
@@ -97,15 +105,50 @@ var BADGEART=(function(){
    if(e.lv<5)return null;
   }
   return t<e.pic.len?e.pic.story(t):null;}
+ /* CHANGE, NOT FIVE OF ONE COLOUR, 1 January 2027, owner ruling: "how do we
+    show visually that there's a progression". Level 1 to 5 runs from the
+    seat's raw dim colour to warm gold, and the light in the window grows. One
+    table by seat; the Compass and the Achievements page both come through
+    tone(), so a level looks the same on both. The drawing is not touched: its
+    own lines are read back for their brightness and given the level's colour,
+    and what was white stays white */
+ var GOLD=[255,212,96];
+ var RAMP={'Root':[[196,40,44],[232,70,44],[255,112,40],[255,158,46],GOLD],
+  'Sacral':[[170,84,30],[210,106,28],[244,132,34],[255,170,66],GOLD],
+  'Solar':[[140,108,22],[176,140,22],[212,174,28],[244,204,58],GOLD],
+  'Heart':[[44,112,92],[40,150,112],[62,196,140],[134,226,150],[255,222,128]],
+  'Throat':[[40,92,128],[40,128,172],[62,172,218],[140,212,232],[255,226,150]],
+  '3rd Eye':[[64,82,164],[80,108,206],[108,140,238],[164,190,255],GOLD],
+  'Crown':[[104,62,150],[134,80,190],[170,112,232],[208,164,250],GOLD]};
+ var LIGHT=[.04,.16,.3,.46,.72];
+ function ramp(id){var m=/^ch:st:(\w+)$/.exec(id||''); return m?RAMP[compassTurnOf(m[1])]||null:null;}
+ /* one window of a canvas, in its own pixels: centre, radius, level index */
+ function tone(x,id,i,cx,cy,r,lit){
+  var R=ramp(id); if(!R||r<2)return;
+  var col=R[i], k=lit?LIGHT[i]:0, x0=Math.max(0,Math.floor(cx-r)), y0=Math.max(0,Math.floor(cy-r)),
+      w=Math.min(x.canvas.width,Math.ceil(cx+r))-x0, h=Math.min(x.canvas.height,Math.ceil(cy+r))-y0;
+  if(w<1||h<1)return;
+  var im=x.getImageData(x0,y0,w,h), D=im.data, r2=r*r, gy=cy+r*.18, gr=r*1.22, ground=[11,15,18], n=0;
+  for(var py=0;py<h;py++)for(var px=0;px<w;px++,n+=4){
+   var dx=x0+px+.5-cx, dy=y0+py+.5-cy; if(dx*dx+dy*dy>r2)continue;
+   var a=D[n], b=D[n+1], c=D[n+2], l=Math.max(0,(Math.max(a,b,c)/255-.09)/.91), wh=Math.max(0,Math.min(a,b,c)/255-.35)/.65;
+   var ey=y0+py+.5-gy, q=Math.sqrt(dx*dx+ey*ey)/gr, g=!k||q>=1?0:q<.55?k-(k-k*.42)*q/.55:k*.42*(1-q)/.45;
+   /* a level not lit is faint, and still has to be read */
+   if(!lit)l=Math.min(1,l*2);
+   var lm=Math.min(1,l*1.15), al=Math.min(1,l*1.5);
+   for(var j=0;j<3;j++)D[n+j]=(ground[j]*(1-g)+col[j]*g)*(1-al)+Math.min(255,col[j]*lm+(255-col[j])*wh)*al;}
+  x.putImageData(im,x0,y0);}
  /* one level's own small picture as a still, for a list that needs many: drawn
     once for each picture, level and state, then handed out again */
  var M={};
  function mark(id,i,d,state){
-  var k=id+':'+i+':'+d+':'+state; if(M[k])return M[k];
+  var lit=state==='lit', k=id+':'+i+':'+d+':'+lit; if(M[k])return M[k];
   var p=get(id); if(!p||p.single)return '';
-  var r=Math.min(3,window.devicePixelRatio||1), c=document.createElement('canvas'), x;
+  var r=Math.max(2,Math.min(3,window.devicePixelRatio||1)), c=document.createElement('canvas'), x;
   c.width=c.height=Math.round(d*r); x=c.getContext('2d'); x.setTransform(r,0,0,r,0,0);
-  p.small(x,i,d/2,d/2,d,state); return (M[k]=c.toDataURL());}
+  /* not reached: the faint line drawing, in that level's colour */
+  p.small(x,i,d/2,d/2,d,lit?'lit':'next'); tone(x,id,i,c.width/2,c.height/2,c.width/2,lit);
+  return (M[k]=c.toDataURL());}
  /* one frame t seconds in; false when the show is over. A small badge's
     drawing has no motion of its own, so its turn is the light going round
     it, dim to lit */
@@ -285,5 +328,7 @@ var BADGEART=(function(){
   single:function(id){var p=get(id); return !!(p&&p.single);},
   frameFor:function(id,x,t,flags){var p=get(id); p.c=flags||null; p.frame(x,x.canvas.width,x.canvas.height,p.story(t));},
   /* a banner is five windows wide, so a round place takes its finished one */
-  face:function(id,x){var d=x.canvas.width; get(id).small(x,4,d/2,d/2,d,'lit');}};
+  face:function(id,x){var d=x.canvas.width; get(id).small(x,4,d/2,d/2,d,'lit'); tone(x,id,4,d/2,d/2,d/2,true);},
+  /* for the gate: the colour a level wears */
+  ramp:function(id,i){var R=ramp(id); return R?R[i].slice():null;}};
 })();

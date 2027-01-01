@@ -13743,17 +13743,13 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cs-pl{height:26px;padding:0 10px;border-radius:13px;background:white;color:black;font-size:12px;font-weight:700;box-sizing:border-box}
 .cs-pl.cs-op{background:none;color:white;border:1.5px solid white}
 .cs-place{margin:0;font-size:13px;line-height:18px;text-wrap:pretty}
-/* the five pictures, each a 44 px button. Kept: a solid white ring and a tick.
-   Pressed: a wider white ring with a gap. A level started from a person's
-   answers will take a thin pale ring and no tick (.start), not switched on */
-.cs-lvs{display:flex;justify-content:space-between;padding:4px 0}
-.cs .cs-lvs button{position:relative;width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.34);font-size:14px;font-weight:700}
-.cs-lvs img{display:block;width:40px;height:40px;margin:2px;border-radius:50%;background:#090D10}
-.cs .cs-lvs button:not(.kept) img{filter:brightness(1.9)}
-.cs .cs-lvs button.kept{box-shadow:0 0 0 2px white}
-.cs .cs-lvs button.start{box-shadow:0 0 0 1px rgba(255,255,255,.6)}
-.cs .cs-lvs button.on{box-shadow:0 0 0 2px var(--c),0 0 0 5px white}
-.cs-tk{position:absolute;right:-3px;bottom:-3px;width:16px;height:16px;border-radius:50%;background:white;color:black;display:grid;place-items:center}
+/* the five pictures, each a button of 44 px or more */
+.cs-lvs{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 1px}
+.cs .cs-lvs button{position:relative;width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:#090D10;color:white;font-size:14px;font-weight:700}
+.cs .cs-lvs button.big{width:52px;height:52px}
+.cs-lvs img{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%}
+.cs .cs-lvs button:not(.kept) img:not(.cs-ring){filter:brightness(1.5)}
+.cs-lvs img.cs-ring{left:-4px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px);max-width:none;border-radius:0}
 .tg{display:flex;align-items:center;gap:6px;min-width:0}
 .tg .tg-pin{flex:1}
 .tg .tg-n .cs-ic{display:none}

@@ -2215,23 +2215,26 @@ function csTakable(s){
  return chalMarkRefusal(CURP,'ch:st:'+s.k,{cq:achCqNow()})!=='locked';}
 function csPill(s){
  var id='ch:st:'+s.k, e=ritOwn()?achEnrolOf(CURP,id):null;
- if(s.done)return '<span class="cs-m cs-pl" data-tip-k="Kept" data-tip="Every part of it is done.">'+chalIc(CHAL_IC.tick,14)+'Kept</span>';
+ if(s.done||(ritOwn()&&chalKeptLevels(id)>=chalAt(achRuleOf(CURP,id)).length))return '<span class="cs-m cs-pl" data-tip-k="Done" data-tip="All five levels are complete.">Done</span>';
  if(e&&(e.st==='on'||e.st==='paused'))return '<span class="cs-m cs-pl" data-tip-k="Accepted" data-tip="The level you are on.">Level '+chalNext(id)+'</span>';
  if(csTakable(s))return '<span class="cs-m cs-pl cs-op" data-tip-k="Open to you" data-tip="Your coherence has reached it.">Open</span>';
  return '<span class="cs-m" data-tip-k="Not open yet" data-tip="'+csNeeds(s)+'">'+csLockSvg('currentColor')+'</span>';}
 /* THE FIVE LEVELS ARE THE FIVE PICTURES the Achievements page draws, read by
    the same two functions (chalLevelKept and achPicState), so the two pages
-   cannot disagree. A fifth state, a level started from a person's answers
-   (lit, thin pale ring, no tick), has its place in the sheet and is not on */
-function csLevelState(id){
- var kept=chalKeptLevels(id), t=achOne(id), at=t?achPicState(t):'later';
- return function(i){return i<=kept?'lit':i===kept+1&&at==='next'?'next':'later';};}
+   cannot disagree. Done: lit, whole ring. In progress: faint, the ring that
+   grows with its days, slightly larger. Not started: faint, nothing round it.
+   The one pressed is larger. No tick anywhere. A level started from a
+   person's answers (lit, no ring) is not switched on */
 function csBoxes(s){
- var id='ch:st:'+s.k, n=chalAt(achRuleOf(CURP,id)).length, of=csLevelState(id), next=chalNext(id), h='<div class="cs-lvs" role="group" aria-label="Levels">';
- for(var i=1;i<=n;i++){var st=of(i), k=st==='lit', on=CONE.csLv===i, src=BADGEART.mark(id,i-1,48,st);
-  var say=k?'kept':i===next?'your level':'not reached';
-  h+='<button type="button" class="cs-lv'+(k?' kept':'')+(on?' on':'')+'" data-lv="'+i+'" data-st="'+st+'" aria-pressed="'+on+'" aria-label="Level '+i+', '+say+'"'
-   +' data-tip-k="Level '+i+'" data-tip="'+csCap(say)+'.">'+(src?'<img alt="" src="'+src+'">':i)+(k?'<span class="cs-tk">'+chalIc(CHAL_IC.tick,11)+'</span>':'')+'</button>';}
+ var id='ch:st:'+s.k, n=chalAt(achRuleOf(CURP,id)).length, kept=chalKeptLevels(id), now=chalLevelShare(id), h='<div class="cs-lvs" role="group" aria-label="Levels">';
+ for(var i=1;i<=n;i++){var k=i<=kept, cur=!!now&&now.lv===i, on=CONE.csLv===i, d=cur||on?52:44;
+  var src=BADGEART.mark(id,i-1,48,k?'lit':'later'), just=CHALJ.id===id&&CHALJ.lv===i;
+  var say=k?'complete':cur?now.n+' of its days kept':'';
+  h+='<button type="button" class="cs-lv'+(k?' kept':'')+(cur?' now':'')+(on||cur?' big':'')+'" data-lv="'+i+'" data-st="'+(k?'lit':cur?'next':'later')+'" aria-pressed="'+on+'" aria-label="Level '+i+(say?', '+say:'')+'"'
+   +' data-tip-k="Level '+i+'" data-tip="'+(say?csCap(say):'Not started')+'.">'
+   +(src?(just?'<img alt="" src="'+BADGEART.mark(id,i-1,48,'later')+'"><img alt="" class="cs-lit" style="opacity:0" src="'+src+'">':'<img alt="" src="'+src+'">'):i)
+   +(k||cur?'<img alt="" class="cs-ring" src="'+chalRingImg(d+8,just?CHALJ.from:k?1:now.frac,just)+'">':'')
+   +(just?'<img alt="" class="cs-ring cs-gold" style="opacity:0" src="'+chalRingImg(d+8,1)+'">':'')+'</button>';}
  return h+'</div>';}
 /* what this place is, said for the level pressed. A law with no lines yet says nothing */
 function csPlace(s){
