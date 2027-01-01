@@ -6917,3 +6917,34 @@ His words: "Build the card". The two panels beside SeaQ on the Story page become
 ## 1 January 2027: SeaQ's hello starts at once
 
 He waited two to three seconds after Talk. A hello with the person's name in it was drawn with the name and looked up with it, so the kept sound was never found. The sound has no name in it, so it is kept and found without one, and it is asked for when the pointer reaches SeaQ. `tests/hellofast.js` holds it.
+
+## 1 January 2027: what SeaQ is
+
+His words: "I want CQ to operate as a companion guide and best friend, not as a robot, I don't want it to get stuck on lines", "it has its boundary within a tune, that it knows everything within a tune", and "Above all else, it needs to sound natural. It needs to sound human".
+
+- **After a first talk a person should feel both:** "It really sees me" and "I know what to do next". Asked which one, he said: "Both."
+- **Quality first, and no slower.** "What's the maximum quality?", then "I don't want it slower." A quick talker answers, and a closer listener reads beside the talk.
+- **Stories go without the person attached.** "We can still say, your story is sent without your user identification." One plain line, asked once, Okay or Not now.
+- **Rituals and releases follow the story and the avatar.** "It should be identifying if that's part of a person's avatar journey, and then weight those things appropriately."
+- **Online for his account first.** "I don't want a second step... Just put it up online."
+
+## 1 January 2027: names a person gets at once
+
+His words: "The new names are much better", and of his own older names, "they need to go through the same pass, just like a grounding pass." Of the first draft he said: "those are better titles. I can go with that."
+
+- **The sixteen have their own opposites:** Entitled and Grateful, Never Enough and Enough, Rescuer and Ally, Hijacked and At the Wheel, Fixated and Flexible, Raw Nerve and Steady, One-Upper and Team Player, Rival and Fan, Seducer and True Partner, Heartbroken and Open-Hearted, Indispensable and Loved Anyway, Spin Doctor and Straight Shooter, God Wrestler and Peacemaker, Lost Soul and Found, Untethered and Connected, Uprooted and Rooted.
+- **Four of the older names change:** Doubt Of God is On My Own, Stage Performing is Always On, False Humility is Fishing For Praise, Overanalysis is Stuck In My Head.
+- **The rest come to him as one list** before any of them changes. The plain ones stay: "Sad is sad, angry is angry."
+
+## 1 January 2027: the Compass has to say what it is for
+
+His words: "what am I actually trying to say with the compass here? That's what's missing."
+
+- **The left side** becomes nested groups with a colour for each, and what a person can reach now opens now.
+- **The right side** becomes the person's mission: "this is the challenge... Should you take this challenge?" It says plainly what is going on. The third line of small text goes, and so do "station" and "opens at CQ 72".
+- **The map is tied to the rest:** quests, meditative journeys, rituals, releases and the one true thing.
+- **Aesthetic Beauty** is "organizing one's life, clearing the clutter". **Compassion** is "equal compassion towards self and other".
+
+## 1 January 2027: one clean stream
+
+His words: "The things that are part of the software need to be reconciled into like one stream... then we can lock that stream down and then branch it for our post alpha." Every kind of file gets one home, and his library files go in a `libs` folder. The team's pick on time, since he left it to them: a safe copy and the lock before the alpha opens, and the big tidy the week after.
