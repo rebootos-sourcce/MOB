@@ -98,6 +98,9 @@ for(const [w,k,s,re,bt] of [['Marcus','Crown','be',/Five days out of six/,'Mark 
  ok(re.test(o.h)&&o.b===bt&&o.n===o.real,w+' '+k+' '+s+': its line, its press, and the engine\u2019s number, '+JSON.stringify(o));}
 const R=await p.evaluate(()=>{xhit('[data-avrow=Root]');const b=xq('.avi-bt');if(!b)return {};b.click();const i=(RUN.plan||RUN.ids||[]),o={open:RUN.open,at:JSON.stringify(RUN.plan||[]).slice(0,80),seat:BY[parseInt((RUN.plan||[])[0],10)]};o.seat=o.seat&&o.seat.b;relClose&&relClose();return o;});
 ok(R.open&&R.seat==='Root','the release opens at the picked point, '+JSON.stringify(R));
+/* the press says a feeling and opens on that feeling, for every example, at every point and the three */
+const Nm=[];for(const w of ['Marcus','Ana','Gordon','Tomas']){await go(p,w);Nm.push(...await p.evaluate(w=>{const out=[];xhit('[data-avway=rel]');for(const s of ['[data-ava=whole]',...BANDS.map(b=>'[data-avrow="'+b+'"]'),...['Warrior','Creator','Leader'].map(k=>'[data-avsubav='+k+']')]){xhit('[data-ava=whole]');xhit(s);const b=xq('.avi-bt');if(!b)continue;const n=BY[+b.dataset.avin],m=/^Release the (.+)$/.exec(b.textContent);out.push([w,s,b.textContent,n&&n.cf,!!n&&n.sq>0&&(!m||insNoun(n.cf)===m[1]||m[1]==='grief'&&n.cf==='Sad')]);}return out;},w));}
+ok(Nm.length>30&&Nm.every(x=>x[4]),'a release button opens on the feeling it names, '+JSON.stringify(Nm.filter(x=>!x[4])));
 await go(p,'Marcus');
 const M=await p.evaluate(()=>{xhit('[data-avway=be]');xhit('[data-avrow=Crown]');const e=()=>(CURP.practice&&CURP.practice.evidence||[]).length,a=e();xhit('.avi-bt');const t=xq('.avi-bt').textContent;return {t,same:a===e()};});
 ok(M.t==='Done'&&M.same,'Mark it done on an example turns on the screen and writes nothing, '+JSON.stringify(M));

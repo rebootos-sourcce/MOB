@@ -63,8 +63,9 @@ function avInsRead(st){
   if(f)o.num.push([avmFeelIc(f,30,2),f]);
   else if(key==='whole'&&up&&st.overall!==null)o.num.push([fmtPct('whole',st.overall*100),'Becoming']);}
  var s=avInsSay(st,key,up)||{}; o.h=s.h||''; o.q=s.q||''; o.d=s.d||'';
- var heavy=rel?avInsHeavy(at,sub?null:f):null;
- if(rel)o.go=heavy?{k:'rel',n:heavy.i,t:s.a||(own&&heavy.cf&&!sub?'Release the '+insNoun(heavy.cf):'Start the release')}:null;
+ /* a written press that names a feeling opens on that feeling, and says so only where it is really held */
+ var nmd=rel&&s.a?CHILD.filter(function(c){return s.a==='Release the '+(s.a==='Release the grief'&&c.nm==='Sad'?'grief':insNoun(c.nm));})[0]:null, hit=nmd?avInsHeavy(at,nmd.nm):null, heavy=hit||(rel?avInsHeavy(at,sub?null:f):null);
+ if(rel)o.go=heavy?{k:'rel',n:heavy.i,t:/^Release the /.test(s.a||'')&&!hit?'Start the release':s.a||(own&&heavy.cf&&!sub?'Release the '+insNoun(heavy.cf):'Start the release')}:null;
  else if(!own)o.go=o.d?{k:'try',t:s.a||'Mark it done',did:!!avmTry().did[key]}:null;
  else if(key==='refine')o.go=rqMode()?null:{k:'talk',t:'Start the questions'};
  else if(s.go)o.go={k:'day',n:s.go,t:s.a};

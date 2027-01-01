@@ -181,9 +181,7 @@ var GUIDE={
   {q:'#sumhello', ic:'ai', nm:'Talk to SeaQ',
    say:'Press it to talk with SeaQ.'},
   {q:'#insrd', ic:'insight', nm:'Insight',
-   say:'Reads what you picked: Whole or one point.'},
-  {q:'#inspgw', ic:'book', nm:'Pages',
-   say:'The dots turn to the other pages of the reading.'}]},
+   say:'What you picked, with its number, and one thing to do about it.'}]},
  /* RITUAL, Flow's one page, round 9 (ui/rit9.js, ruling 278). The rows
     named the retired builder's parts (#flownew .rv-tiles, #ritsave, the
     Goal row, History, Success over time), and when that page went every
