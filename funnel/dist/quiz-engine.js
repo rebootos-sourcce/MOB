@@ -3535,7 +3535,14 @@ sabs.sort((a, b) => b.w - a.w);
 const cxs = [];
 const FAMS = HCX_LIB.map(h => ({ nm: h.nm, d: h.d, sub: h.sub })).concat(HCX_LIB.map(h => ({ nm: FAM_POLE[h.nm], d: 'the fix for ' + h.nm.toLowerCase()
 + ', done past the point where it helps', sub: 'overshoot of ' + h.nm, over: true })));
+const hurting = W.some(n => n.held > 0);
+if (!hurting)
+for (let i = 0, k = 0; i < sabs.length; i++)
+if (sabs[i].over && ++k > 3)
+sabs.splice(i--, 1);
 FAMS.forEach(h => {
+if (h.over && !hurting)
+return;
 const fam = sabs.filter(s => s.hcx === h.nm);
 for (let i = 0; i + 1 < fam.length; i += 2) {
 const parts = fam.slice(i, i + 2);

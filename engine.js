@@ -20619,7 +20619,14 @@ function compute(now){
  const FAMS=HCX_LIB.map(h=>({nm:h.nm,d:h.d,sub:h.sub})).concat(
   HCX_LIB.map(h=>({nm:FAM_POLE[h.nm],d:'the fix for '+h.nm.toLowerCase()
     +', done past the point where it helps',sub:'overshoot of '+h.nm,over:true})));
- FAMS.forEach(h=>{const fam=sabs.filter(s=>s.hcx===h.nm);
+ /* AN OVERSHOOT ON ITS OWN STAYS A SINGLE READING, 1 January. A knot is two
+    things pulling, and on a field holding nothing at all there is nothing for
+    an overshoot to pull against: every law at 10 and every opposite in read
+    as twenty one knots. With any charge held, the overshoot knots read as they did. */
+ const hurting=W.some(n=>n.held>0);
+ /* and only the three strongest overshoots are read there, not all 46 */
+ if(!hurting)for(let i=0,k=0;i<sabs.length;i++)if(sabs[i].over&&++k>3)sabs.splice(i--,1);
+ FAMS.forEach(h=>{if(h.over&&!hurting)return; const fam=sabs.filter(s=>s.hcx===h.nm);
   for(let i=0;i+1<fam.length;i+=2){const parts=fam.slice(i,i+2);
    cxs.push({kind:'cx',nm:parts[0].nm+' + '+parts[1].nm,hcx:h.nm,over:!!h.over,parts,
     w:(parts[0].w+parts[1].w)/2,ang:meanAng(parts.map(p=>p.ang))});}});
@@ -22728,7 +22735,7 @@ function avatarMarks(av,parse,seatOf){
   M.seat[b]=1;
   if(typeof parse!=='function')return;
   var w=heard[b]=heard[b]||{};
-  (((parse(pr.notbe)||{}).imprints)||[]).forEach(function(im){if(im.fetter)w[im.fetter]=(w[im.fetter]||0)+(+im.amt||0);});});
+  storySaid(parse(pr.notbe)).forEach(function(im){if(im.fetter)w[im.fetter]=(w[im.fetter]||0)+(+im.amt||0);});});
  Object.keys(heard).forEach(function(b){var w=heard[b];
   Object.keys(w).sort(function(x,y){return w[y]-w[x];}).slice(0,2).forEach(function(f){
    if(isOff(b,f)&&isOff(b,opp[f]))return;
@@ -22743,7 +22750,7 @@ function avatarMarks(av,parse,seatOf){
     tied to no seat, so it pulls at the third level and never claims a seat */
  var shed=[av.shedName,av.shedDescription].filter(function(s){return typeof s==='string'&&s.trim();}).join('. ');
  if(shed&&typeof parse==='function'){var sw={};
-  (((parse(shed)||{}).imprints)||[]).forEach(function(im){if(im.fetter)sw[im.fetter]=(sw[im.fetter]||0)+(+im.amt||0);});
+  storySaid(parse(shed)).forEach(function(im){if(im.fetter)sw[im.fetter]=(sw[im.fetter]||0)+(+im.amt||0);});
   Object.keys(sw).sort(function(x,y){return sw[y]-sw[x];}).slice(0,2).forEach(function(f){if(!M.any[f])M.any[f]='';});}
  return M;}
 /* how hard one address is pulled, 0 when the avatar says nothing about it */
@@ -24351,7 +24358,7 @@ function traceReturnCheck(p,receipts,now){
   return ents.map(function(e){
    if(!e||typeof e.text!=='string'||typeof e.t!=='string'||isNaN(Date.parse(e.t))||srcSafe(e.text))return null;
    var at={}, dec=storyDeclinedSeats(e.verdicts);
-   try{parseStoryEntry(e).imprints.forEach(function(x){
+   try{storyPlaced(parseStoryEntry(e)).forEach(function(x){
     if(x&&BY[x.node]&&!dec[B2K[BY[x.node].b]])at[x.node]=1;});}catch(err){return null;}
    return {ms:Date.parse(e.t), at:at};});});
  rel.forEach(function(r){
@@ -25785,7 +25792,7 @@ function insightEvidence(p){
   if(!ps)return;
   var marks; try{marks=marksOf(e.text,ps);}catch(err){marks=[];}
   var declined=storyDeclinedSeats(e.verdicts), at={};
-  (ps.imprints||[]).forEach(function(im){if(im&&BY[im.node]&&!at[im.node])at[im.node]={band:im.band,fet:im.fetter};});
+  storyPlaced(ps).forEach(function(im){if(im&&BY[im.node]&&!at[im.node])at[im.node]={band:im.band,fet:im.fetter};});
   ((e.ob&&Array.isArray(e.ob.yes))?e.ob.yes:[]).forEach(function(a){
    if(typeof a!=='number'||!BY[a]||declined[B2K[BY[a].b]])return;
    (at[a]=at[a]||{band:BY[a].b,fet:BY[a].cf}).yes=true;});
@@ -28613,7 +28620,7 @@ function vRitual(errs,i,x){
    without a rule here, so the rule now sits beside the list it extends.
    reread, 18 December, is declared here before any host writes it for that
    reason (vEntryReread, below; lexSweep, engine/relex.js). */
-var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread','moved'];
+var ENT_KEYS=['t','text','imprints','bands','lex','asked','ob','verdicts','placed','behave','reread','moved','heard'];
 /* WHAT THE COMMIT MOVED, 22 December (storyDiff, engine/sniff.js): c by
    feeling, a by address, v and l by gate tally, each a signed amount. Missing
    is an entry from before it was kept, and stays missing. */
@@ -28791,6 +28798,23 @@ function vEntryBehave(errs,path,x){
   if(!NUM(v)||v!==Math.floor(v)||v<1||v>1e6){errs.push(path+'.'+k+' is not a count from 1: '+v); return;}
   out[k]=v;});
  return errs.length>bad?null:out;}
+/* WHAT SEAQ HEARD (engine/heard.js): names and a seat, never words. */
+var ENT_HEARD_KEYS=['feeling','habit','seat','whose','sure'];
+function vEntryHeard(errs,path,x){
+ if(!Array.isArray(x)||x.length>HEARD_MAX){errs.push(path+' is not a list of at most '+HEARD_MAX); return null;}
+ var bad=errs.length, out=[];
+ x.forEach(function(r,j){
+  var rp=path+'['+j+']';
+  if(!r||typeof r!=='object'||Array.isArray(r)){errs.push(rp+' is not an object'); return;}
+  var b0=errs.length; vKeys(errs,rp,r,ENT_HEARD_KEYS);
+  var feels=Object.keys(HEARD_FEELINGS).map(function(k){return HEARD_FEELINGS[k];});
+  if(r.feeling!==''&&feels.indexOf(r.feeling)<0)errs.push(rp+'.feeling names no feeling: '+r.feeling);
+  if(r.habit!==''&&heardHabit(r.habit)!==r.habit)errs.push(rp+'.habit names no habit: '+r.habit);
+  if(r.seat!==''&&!K2BAND[r.seat])errs.push(rp+'.seat names no point: '+r.seat);
+  if(HEARD_WHOSE.indexOf(r.whose)<0)errs.push(rp+'.whose is not known: '+r.whose);
+  if(typeof r.sure!=='boolean')errs.push(rp+'.sure is not true or false');
+  if(errs.length===b0)out.push({feeling:r.feeling,habit:r.habit,seat:r.seat,whose:r.whose,sure:r.sure});});
+ return errs.length>bad?null:out;}
 function vEntry(errs,i,x){
  var path='story.entries['+i+']';
  if(!x||typeof x!=='object'||Array.isArray(x)){errs.push(path+' is not an object'); return null;}
@@ -28878,6 +28902,9 @@ function vEntry(errs,i,x){
   if(pl)q.placed=pl;}
  /* WHICH BEHAVIOURS IT SAID, 5 December. Missing stays missing:
     vEntryBehave above says why. */
+ if(x.heard!==undefined){
+  var hd=vEntryHeard(errs,path+'.heard',x.heard);
+  if(hd)q.heard=hd;}
  if(x.behave!==undefined){
   var bh=vEntryBehave(errs,path+'.behave',x.behave);
   if(bh)q.behave=bh;}
@@ -37718,7 +37745,7 @@ function parseCacheFor(p){
 function parseCacheKey(entry,soul){
  return (entry&&entry.t||'')+'\u0001'+(entry&&entry.text||'')+'\u0001'+
   JSON.stringify((entry&&entry.verdicts)||null)+'\u0001'+
-  JSON.stringify((entry&&entry.placed)||null)+'\u0001'+LEX_VERSION+'\u0001'+
+  JSON.stringify((entry&&entry.placed)||null)+'\u0001'+JSON.stringify(SEAQ_HEARS&&entry&&entry.heard||null)+'\u0001'+LEX_VERSION+'\u0001'+
   JSON.stringify(soul||null);
 }
 function parseStoryEntryCached(entry,cache,soul){
@@ -37730,7 +37757,8 @@ function parseStoryEntryCached(entry,cache,soul){
  return r;
 }
 function parseStoryEntry(entry){
- return storyPlace(parseStory(entry.text||'',entry.verdicts),entry.placed);
+ var read=SEAQ_HEARS&&entry.heard&&entry.heard.length?heardParse(entry.text||'',entry.heard,entry.verdicts):parseStory(entry.text||'',entry.verdicts);
+ return storyPlace(read,entry.placed);
 }
 /* ============================================================
    WHERE THE PERSON SAID IT SITS MOVES THE CHARGE THERE, 5 December.
@@ -37769,11 +37797,16 @@ function parseStoryEntry(entry){
    one nobody answered, and returns p exactly as it came. */
 function storyPlace(p,placed){
  if(!p||!Array.isArray(placed)||!placed.length)return p;
- var imprints=p.imprints.slice(), bands=Object.assign({},p.bands);
+ var imprints=p.imprints.slice(), bands=Object.assign({},p.bands), put=(p.put||[]).slice();
  placed.forEach(function(r){
   if(!r||!K2BAND[r.seat]||!K2BAND[r.at]||r.seat===r.at)return;
   var bn=K2BAND[r.at], all=W.filter(function(n){return n.b===bn&&n.cf;});
   if(!all.length)return;
+  /* the address only rows follow the person too, and are now at their place */
+  put=put.map(function(x){
+   if(x.from!==r.seat)return x;
+   var n=all.filter(function(a){return a.cf===x.fetter;}).sort(function(a,b){return (b.susc||1)-(a.susc||1);})[0]||all[0];
+   return Object.assign({},x,{node:n.i,name:n.k,band:bn,fetter:n.cf,from:r.at,was:r.seat,placed:r.w,place:true});});
   var moving=imprints.filter(function(im){return im.from===r.seat;});
   if(!moving.length)return;
   imprints=imprints.filter(function(im){return im.from!==r.seat;});
@@ -37781,8 +37814,8 @@ function storyPlace(p,placed){
   /* one group per feeling, named apart from filled in, in the order
      parseStory wrote them, so the heaviest named feeling still leads */
   var groups=[], by={};
-  moving.forEach(function(im){var g=(im.inferred?'i:':'n:')+im.fetter;
-   if(!by[g]){by[g]={f:im.fetter, inferred:!!im.inferred, amt:0}; groups.push(by[g]);}
+  moving.forEach(function(im){var g=(im.felt?'f:':im.inferred?'i:':'n:')+im.fetter;
+   if(!by[g]){by[g]={f:im.fetter, inferred:!!im.inferred, felt:!!im.felt, amt:0}; groups.push(by[g]);}
    by[g].amt+=im.amt||0;});
   var bySusc=function(a,b){return (b.susc||1)-(a.susc||1);};
   groups.forEach(function(g){
@@ -37793,12 +37826,15 @@ function storyPlace(p,placed){
     var tally={}; all.forEach(function(n){tally[n.cf]=(tally[n.cf]||0)+1;});
     var modal=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];})[0];
     var mseg=all.filter(function(n){return n.cf===modal;}).sort(bySusc).slice(0,4);
-    mseg.forEach(function(n){imprints.push(mk(n,g.amt/mseg.length,{f:modal,inferred:true}));});
+    /* a feeling they did name keeps its name at the place they gave */
+    if(g.felt){modal=g.f; mseg=all.filter(function(n){return n.cf===modal;}).sort(bySusc).slice(0,4);
+     if(!mseg.length)mseg=[all[0]];}
+    mseg.forEach(function(n){var im=mk(n,g.amt/mseg.length,{f:modal,inferred:true}); if(g.felt)im.felt=true; imprints.push(im);});
     return;}
    var seg=all.filter(function(n){return n.cf===g.f;}).sort(bySusc).slice(0,4);
    if(!seg.length){imprints.push(mk(all[0],g.amt,{f:g.f,inferred:false,stated:true})); return;}
    seg.forEach(function(n){imprints.push(mk(n,g.amt/seg.length,{f:g.f,inferred:false}));});});});
- return Object.assign({},p,{imprints:imprints, bands:bands});}
+ return Object.assign({},p,{imprints:imprints, bands:bands, put:put});}
 /* WHERE A SAYING LANDS. On its own address, on the scale and under the cap of
    ten every seat has, whatever is left of it once the person's own words are
    counted. Always inferred: the place is scored and not told. A cueFet word has
@@ -38022,12 +38058,33 @@ function parseStory(text,verdicts){
  var nm={}; Object.keys(byChg).forEach(function(c){
   var f=CHG2FET[c]; if(f) nm[f]=(nm[f]||0)+byChg[c];});
  var named=Object.keys(nm).sort(function(a,b){return nm[b]-nm[a];});
+ /* felt: a guessed address whose feeling the person did name, at this seat by
+    a word that says what they feel, or anywhere by the adjective table */
+ var feltAt={}, src=null;
+ hits.forEach(function(h){
+  if(!h.band||h.at==null)return;
+  if(src===null)src=normMap(text).s;
+  /* a saying filed under a feeling and no address is that feeling in plain
+     words (everyday.js); a cue word or a saying speaks for its one feeling only */
+  if(h.every===true||selfNamed(h,src)){var one=h.every?h.fet:h.cueFet;
+   if(one)feltAt[h.band+':'+one]=1; else feltAt[h.band]=1;}});
+ imprints.forEach(function(im){
+  if(im.inferred&&(feltAt[im.from+':'+im.fetter]||(!im.cue&&(feltAt[im.from]||named.indexOf(im.fetter)>=0))))im.felt=true;});
  /* POLARITY, 22 December. Every imprint is weight. What was heard as good is a
     separate list, never inside imprints: applyStory adds every imprint to the
     load, so a good word in there would be counted as pain. Safe text reads
     no light, as it reads nothing else. */
  imprints.forEach(function(im){im.polarity='weight';});
- return {hits:hits, bands:byBand, charges:byChg, named:named, weights:nm, imprints:imprints,
+ /* a seat whose only naming word is weeping reads as a guess */
+ var weepAt={}, sayAt={}, bandAt={};
+ hits.forEach(function(h){if(h.band&&h.at!=null)bandAt[h.at]=h.band;});
+ hits.forEach(function(h){if(!(h.charge||h.fet)||h.at==null||!bandAt[h.at])return;
+  if(WEEP[h.t])weepAt[bandAt[h.at]]=h.charge?CHG2FET[h.charge]:h.fet; else sayAt[bandAt[h.at]]=1;});
+ imprints.forEach(function(im){if(weepAt[im.from]&&!sayAt[im.from])im.weep=true;});
+ var wept={}; imprints.forEach(function(im){if(im.weep)wept[im.fetter]=1;});
+ imprints.forEach(function(im){if(!im.weep)delete wept[im.fetter];});
+ return {wept:wept, put:srcSafe(text)?[]:storyPut(text,hits,imprints,byBand,storyDeclinedSeats(verdicts)),
+  hits:hits, bands:byBand, charges:byChg, named:named, weights:nm, imprints:imprints,
   light:srcSafe(text)?[]:storyLight(text),
   path:pathOf(hits),
   words:hits.filter(function(h){return h.kind!=='adj';}).length,
@@ -38366,14 +38423,124 @@ function unmarkedOf(t,p){
   cur={s:w.s, e:w.e, c:w.c, words:1}; out.push(cur);});
  out.forEach(function(r){r.text=t.slice(r.s,r.e);});
  return {stretches:out, words:ws.length, read:read, unmarked:ws.length-read};}
-function applyStory(text,verdicts){
+/* WHAT A PERSON SAID, AND NOTHING WE GUESSED. inferred means the fallback chose
+   the address, and often the feeling too, from the seat a word sits at: "my
+   boss shouted at me" read as the writer's anger. A guess may be shown as one
+   and asked about. It is never written on them.
+
+     storySaid    the feeling is theirs: they named it (felt, below), or their
+                  words chose the address. For charge, habits and quests.
+     storyPlaced  their words chose the address or named the place. For the
+                  views that hang a story on an address.
+     p.put        written at an address and nowhere else (storyPut, below): a
+                  body place they named, and the one guess.
+     storyShown   what a person is shown as written: storyPlaced and p.put.
+
+   New readings only: a saved record keeps what it holds. */
+function storySaid(p){
+ return ((p&&p.imprints)||[]).filter(function(im){return !im.weep&&(!im.inferred||im.felt);});}
+function storyPlaced(p){
+ return ((p&&p.imprints)||[]).filter(function(im){return !im.weep&&!im.inferred;})
+  .concat(((p&&p.put)||[]).filter(function(im){return im.place;}));}
+function storyShown(p){
+ var seen={}; return storyPlaced(p).concat(storySaid(p),(p&&p.put)||[]).filter(function(im){
+  if(seen[im.node])return false; seen[im.node]=1; return true;});}
+/* THE PLACE WE WRITE, 1 January. "A body place they named is written as that
+   place, whether or not a feeling was named." SOMA_PLACE is the codex's own and
+   moves a sensation; these add the plain places it is silent on, our pick. */
+var PLACE_ADDED={shoulder:'throat',shoulders:'throat',hip:'sacral',hips:'sacral',head:'eye',temples:'eye',
+ 'lower back':'root'};
+var PLACE_NOT=/^(?:body|skin|back|plexus|muscles|abdomen|celiac|hypogastric|pudendal)$/;
+var PLACE_FEELS=/\b(?:ache[sd]?|aching|hurts?|hurting|sore|tight\w*|tense\w*|tension|lock(?:s|ed|ing)?|twist\w*|knot\w*|lump|clench\w*|heavy|pressure|drop(?:s|ped)?|clos(?:e|es|ed|ing)|prickl\w*|cold|burn\w*|sick|sink\w*|sank|pound\w*|shak\w*|carry\w*|grind\w*|stiff|numb|churn\w*|squeez\w*|stuck|tingl\w*|crawl\w*|settled|sitting|sit there|climb\w*|up by|c[oa]me down|said|twinge|flutter\w*)\b/;
+var PLACE_EASE=/\b(?:warm|loose|relaxed|lighter|soft|comfortable)\b/;
+var PLACE_NONE=/\b(?:no|not|never|isnt|doesnt|wasnt)\s+(?:\w+\s+)?(?:tight|sore|tense|hurting|hurt|ache|aching|pain)\b/;
+function placesNamed(text){
+ var seat={}, out=[], words=[];
+ Object.keys(SOMA_PLACE.seat).concat(Object.keys(PLACE_ADDED)).forEach(function(w){
+  if(PLACE_NOT.test(w))return; words.push(w); seat[w]=PLACE_ADDED[w]||SOMA_PLACE.seat[w];});
+ words.sort(function(a,b){return b.length-a.length;});
+ var re=new RegExp('\\bmy(?: \\w+)?? ('+words.join('|')+')\\b');
+ String(text||'').toLowerCase().replace(/['\u2019]s\b/g,'').replace(/['\u2019]/g,'').split(/[.!?;\n]+|\bbut\b/).forEach(function(part){
+  var m=re.exec(part); if(!m||PLACE_EASE.test(part)||PLACE_NONE.test(part)||!PLACE_FEELS.test(part))return;
+  if(out.indexOf(seat[m[1]])<0)out.push(seat[m[1]]);});
+ return out;}
+/* WEEPING IS WHAT A BODY DID, so the sadness it points at is our guess. */
+var WEEP=wordSet('cry cried cries crying sob sobbed sobbing tears wept weeping');
+/* SOMETHING DONE TO THEM IS NEVER THEIR OWN ANGER. The feeling a guess takes
+   instead: loud or violent acts read as fear, the rest as sadness. */
+var DONE_LOUD=/^(?:shout|yell|scream|hit|slap|punch|slam|snap|threw|smash|raise[sd]? (?:his|her|their) voice|swore|swears|lash)/;
+var DONE_QUIET=/^(?:talk(?:ed|s|ing)? (?:right )?over|interrupt|cut me off|cuts me off|ignor|criticis|criticiz|told me off|shut me down|shuts me down|told me to shut|tells me to shut|would not listen|wouldnt listen|nobody listen|no one listen|let go|got let go|was let go)/;
+function doneTo(hits,src){
+ var out=null;
+ hits.forEach(function(h){
+  var t=String(h.t), k=DONE_LOUD.test(t)?'Fear':(DONE_QUIET.test(t)?'Sad':null);
+  if(!k||h.at==null||/ i(?: just| then| really)? $/.test(src.slice(0,h.at+1)))return;
+  if(!out||k==='Fear')out=k;});
+ return out;}
+/* WHAT IS WRITTEN AT AN ADDRESS ALONE. A named place, at one address there; and
+   when nothing was said, ONE guess: the best supported feeling, one address, a
+   third of the weight, marked guess. Never four names. It stays off the nine
+   totals, so it builds no habit and no quest. */
+var PLACE_AMT=4;   /* the lightest word the lexicon holds, 12, on the same third */
+function storyPut(text,hits,imprints,byBand,declined){
+ var said=storySaid({imprints:imprints}), seats=placesNamed(text).filter(function(k){return !declined[k];});
+ var best=function(list){var by={}, top=null;
+  list.forEach(function(im){by[im.fetter]=(by[im.fetter]||0)+im.amt; if(top===null||by[im.fetter]>by[top])top=im.fetter;});
+  return top?{f:top,amt:by[top]}:null;};
+ var at=function(k,f,o){
+  var bn=K2BAND[k], all=W.filter(function(n){return n.b===bn&&n.cf;}).sort(function(a,b){return (b.susc||1)-(a.susc||1);});
+  var n=all.filter(function(x){return x.cf===f;})[0];
+  /* the place has no address for that feeling, so the feeling here is ours:
+     the best supported one at this seat, and the guess's third of the weight */
+  if(!n){var here=best(imprints.filter(function(im){return im.from===k&&!(to&&im.fetter==='Anger');}));
+   var tally={}; all.forEach(function(x){tally[x.cf]=(tally[x.cf]||0)+1;});
+   var g2=here?here.f:Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];}).filter(function(c){return !(to&&c==='Anger');})[0];
+   n=all.filter(function(x){return x.cf===g2;})[0]||all[0];
+   if(!o.guess){o.guess=true; o.amt=o.amt/3;}}
+  if(!n)return null;
+  var im={node:n.i, name:n.k, band:bn, fetter:n.cf, inferred:true, amt:Math.round(o.amt*10)/10, from:k, polarity:'weight'};
+  if(o.place)im.place=true; if(o.guess)im.guess=true; return im;};
+ var out=[], sure=best(said);
+ var guess=null, to=doneTo(hits,normMap(text).s);
+ if(!sure){
+  var g=best(imprints);
+  if(g&&g.f==='Anger'&&to){var rest=best(imprints.filter(function(im){return im.fetter!=='Anger';}));
+   g={f:rest?rest.f:to, amt:g.amt};}
+  guess=g;}
+ seats.forEach(function(k){
+  if(said.some(function(im){return !im.felt&&!im.inferred&&im.from===k;}))return;
+  var amt=byBand[k]?Math.min(10,byBand[k]/3):PLACE_AMT, f=(sure||guess||{}).f;
+  var im=at(k,f,{amt:sure?amt:amt/3, place:true, guess:!sure}); if(im)out.push(im);});
+ if(guess&&!out.length){
+  var from=imprints.filter(function(im){return im.fetter===guess.f;})[0]||imprints[0];
+  var one=at(from.from,guess.f,{amt:guess.amt/3, guess:true}); if(one)out.push(one);}
+ return out;}
+/* A WORD THAT NAMES A FEELING AND HAS NO ROW IN THE ADJECTIVE TABLE, so its
+   imprint reads as a fallback although the person said what they feel. Names
+   only: what happened (shouted, died, lied), what a body did (chest tight) and
+   what someone does (going over it) are not here. Any other word said straight
+   after feel, felt or feeling is taken as named too, a body sensation apart. */
+var SELF_NAMED=wordSet('rage livid seething resentment resentful bitter bitterness grief mourning mourn bereaved '
+ +'loneliness isolated unwanted misery remorse remorseful regret regrets regretted regretting mortified disgraced '
+ +'unlovable inadequacy humiliating pointless meaningless resigned aimless purposeless panic panicking terror '
+ +'petrified fright overwhelmed overwhelming dreading');
+var SELF_NAMED_PHRASE=['saw red','wanted to scream','not good enough','panic attack','panic attacks','sick of',
+ 'cannot cope','cant cope','can not cope','couldnt cope','could not cope','unable to cope','not able to cope',
+ 'running on empty','no purpose','nothing matters'];
+var FEEL_BEFORE=/ (?:feel|feels|felt|feeling)(?: (?:so|really|very|totally|completely|just|a bit|kind of|sort of|pretty|all))* $/;
+function selfNamed(h,src){
+ var t=String(h.t);
+ if(SELF_NAMED[t]||SELF_NAMED_PHRASE.indexOf(t)>=0)return true;
+ if(/(^| )(?:feel|felt|feeling) /.test(t))return true;
+ return SOMA_SENSE.indexOf(t)<0&&FEEL_BEFORE.test(src.slice(0,h.at+1));}
+function applyStory(text,verdicts,read){
  /* show only on a worked example, engine/showonly.js */
  if(showRefuse('story'))return {parsed:parseStory(text), applied:{}, refused:'example'};
- var p=parseStory(text,verdicts), touched={};
- p.imprints.forEach(function(im){ var f=im.fetter; if(!f) return;
+ var p=read||parseStory(text,verdicts), touched={};
+ storySaid(p).forEach(function(im){ var f=im.fetter; if(!f) return;
   touched[f]=(touched[f]||0)+im.amt;});
  /* an adjective sharpens which fetter; repeated mentions weigh more */
- p.named.forEach(function(f,i){ touched[f]=(touched[f]||0)+0.8/(1+i*0.5); });
+ p.named.forEach(function(f,i){ if(!p.wept[f])touched[f]=(touched[f]||0)+0.8/(1+i*0.5); });
  Object.keys(touched).forEach(function(f){
   S.charge[f]=clamp((S.charge[f]||0)+touched[f]*0.35,0,10);});
  /* the coherent words pull the other way */
@@ -38409,11 +38576,11 @@ function applyStory(text,verdicts){
    above), so the per address layer lands where the person said and not where
    the lexicon seats the word. applyStory needs no such argument: it writes
    one total per feeling, and a feeling does not change by where it is felt. */
-function applyStoryAddr(text,verdicts,placed){
+function applyStoryAddr(text,verdicts,placed,read){
  if(showRefuse('story'))return {applied:{}, refused:'example'};
- var p=storyPlace(parseStory(text,verdicts),placed), touched={};
- p.imprints.forEach(function(im){
-  if(im.inferred||im.node==null)return;
+ var p=storyPlace(read||parseStory(text,verdicts),placed), touched={};
+ p.imprints.filter(function(im){return !im.inferred&&!im.weep;}).concat(p.put||[]).forEach(function(im){
+  if(im.node==null)return;
   touched[im.node]=(touched[im.node]||0)+im.amt;});
  Object.keys(touched).forEach(function(k){
   S.addr[k]=clamp((S.addr[k]||0)+touched[k]*0.35,0,10);});
@@ -38959,12 +39126,13 @@ function sniffAxes(p){
  /* a hit that states its fetter states its axis. one that does not is routed
     through the seat's reading, which parseStory has already resolved into
     imprints, so this does not re-derive it and cannot disagree with it. */
- p.imprints.forEach(function(im){
+ /* said only (storySaid): the habits and the offer are read off these */
+ var said=storySaid(p);
+ said.forEach(function(im){
   if(!im.fetter||shadow[im.fetter]===undefined)return;
   shadow[im.fetter]+=im.amt;
   (cited[im.fetter]=cited[im.fetter]||[]).push(
    im.stated?'the text named '+im.fetter.toLowerCase():
-   im.inferred?'read from the '+im.band+' point, no address named':
    'at '+im.name);});
  /* A STATED FETTER THAT parseStory DROPPED, RECOVERED. Measured, and it is the
     reason this block exists rather than trusting the imprints alone.
@@ -38985,9 +39153,10 @@ function sniffAxes(p){
     parseStory that would fix it at source is written down in DESIGN-sniffer.md
     for whoever rules on it. */
  var carried={};
- p.imprints.forEach(function(im){if(im.fetter)carried[im.fetter]=1;});
+ said.forEach(function(im){if(im.fetter)carried[im.fetter]=1;});
  p.hits.forEach(function(h){
-  if(!h.fet||carried[h.fet]||shadow[h.fet]===undefined)return;
+  /* a loose saying's feeling is our guess, so it is not recovered here */
+  if(h.every||h.cueFet||!h.fet||carried[h.fet]||shadow[h.fet]===undefined)return;
   shadow[h.fet]+=Math.abs(h.amt||0)/3;
   (cited[h.fet]=cited[h.fet]||[]).push('"'+h.t+'" states '+h.fet+
    ', and its point is shared with another axis so the imprint layer dropped it');});
@@ -39005,10 +39174,10 @@ function sniffAxes(p){
     only what counts, so no denied word reaches a shadow above. An axis the
     text named and said no to is not "nothing reached it": it was read and
     set aside, and its because says so with the person's own words. */
- var said={}, theirs={};
+ var denials={}, theirs={};
  (p.denied||[]).forEach(function(h){
   var f=h.fet||(h.charge?CHG2FET[h.charge]:null); if(!f||shadow[f]===undefined)return;
-  var q='"'+(h.negw?h.negw+' ':'')+h.t+'"', l=said[f]=said[f]||[];
+  var q='"'+(h.negw?h.negw+' ':'')+h.t+'"', l=denials[f]=denials[f]||[];
   if(l.indexOf(q)<0)l.push(q);});
  /* and the same for a word about someone else, S2: read, held, cited */
  (p.others||[]).forEach(function(h){
@@ -39026,10 +39195,10 @@ function sniffAxes(p){
   out.push({axis:c, shadow:s, coherent:k,
    /* a row of the 112, off this reading's own imprints, or null. The spec's
       somatic region keeps its words beside it under its own name. */
-   address:axisAddr(p.imprints,c),
+   address:axisAddr(storyPlaced(p),c),
    region:SPEC_POLE[c]?SPEC_POLE[c].addr:null,
    because: s>0?(cited[c]||[]).slice(0,3)
-    :said[c]?['the text said no to it, '+said[c].slice(0,3).join(' and ')+', so nothing is counted']
+    :denials[c]?['the text said no to it, '+denials[c].slice(0,3).join(' and ')+', so nothing is counted']
     :theirs[c]?['the text gives it to someone else, '+theirs[c].slice(0,3).join(' and ')+', so nothing is counted on the writer']
     :['nothing in the text reached this axis'],
    coherentBecause: k>0
@@ -45377,6 +45546,153 @@ var SRC_MODEL_SAY={
 
 /* exported through engine/export.js, which loads after this file and assigns
    module.exports whole, so an Object.assign here would be overwritten */
+/* SEAQ THE COMPANION, the host free half (ui/srcfriend.js gathers the facts). What may be in the note about a
+   person, which one thing is worth bringing up, and which of her sentences may not stand. */
+var SRC_FRIEND_REV='seaq-friend-1';
+var SRC_FRIEND_MAX={record:3000,next:240,goal:240,about:140,map:48,reply:600};
+/* THE NOTE IS SAID IN PLAIN WORDS, as things a person does: no name of the work's own and no score. One line
+   for each law (strong, hard), kind of part, part of life, root and habit; a name with no line is left out. */
+var SRC_PLAIN={law:{'Truth':['say what really happened, even when it is awkward','find it hard to say what really happened'],
+ 'Transparency':['let people see what is going on with them','keep what is going on with them out of sight'],
+ 'Justice':['try to be fair to both sides','get stuck on what is fair and what is not'],
+ 'Unity':['bring people back together','feel cut off from the people around them'],
+ 'Awareness':['notice what others miss','often miss what is going on until later'],
+ 'Nature':['let things take the time they take','push against the way things are going'],
+ 'Presence':['give whoever is in front of them their whole attention','drift off into before or later'],
+ 'Humility':['listen and change their mind','find it hard to be wrong'],
+ 'Equanimity':['stay steady when things shake','get thrown about by what happens'],
+ 'Compassion':['feel for people and stay with them','find it hard to be gentle, mostly with themselves'],
+ 'Forgiveness':['let old hurts go','keep hold of old hurts'],
+ 'Generosity':['give freely','find it hard to give without keeping count'],
+ 'Aesthetic Beauty':['notice and make lovely things','stop noticing what is lovely around them'],
+ 'Courage':['do the scary thing anyway','hold back when something feels scary'],
+ 'Duty':['keep doing what they took on','feel weighed down by what they have taken on'],
+ 'Responsibility':['look after what is theirs to look after','pick up too much, or put off what is theirs'],
+ 'Accountability':['own what they did','find it hard to own their part'],
+ 'Temperance':['know when enough is enough','find it hard to stop at enough'],
+ 'Detachment':['step back and let go of how it turns out','hold on tight to how things turn out'],
+ 'Non-Harm':['take care not to hurt anyone','can be rough, on others or on themselves'],
+ 'Patience':['wait without pushing','want it done now']},
+arch:{'Warrior':'jump in when something is wrong',
+ 'Sage':'stop and think before they move',
+ 'Rebel':'push back on rules nobody asked them about',
+ 'Caregiver':'drop their own plans to help someone else',
+ 'Creator':'make what is missing out of what is lying around',
+ 'Magician':'change the setup so a problem stops by itself',
+ 'Ruler':'sort out who does what so everyone moves together',
+ 'Explorer':'keep going where others turn back',
+ 'Lover':'go to people and say what they feel',
+ 'Jester':'make a heavy room laugh',
+ 'Everyman':'fit in and keep the group in one piece',
+ 'Innocent':'take people at their word'},
+dom:{'Knowledge':'working things out',
+ 'Justice':'living by what they think is right',
+ 'Imperium':'building things that run well and last',
+ 'Duty':'doing right by the people who count on them',
+ 'Fate':'looking for why things happen when they do',
+ 'Power':'getting strong enough to change things',
+ 'Creation':'making something real out of an idea',
+ 'Dissolution':'clearing away what has stopped working',
+ 'Descent':'going into the hard stuff instead of round it',
+ 'Death':'endings and what comes after them',
+ 'Connection':'being close to people',
+ 'Exchange':'swapping, trading and making deals that work both ways',
+ 'Restoration':'mending what is broken',
+ 'Provision':'making sure people have what they need',
+ 'Play':'fun and games for their own sake',
+ 'Nature':'being outdoors with living things',
+ 'Trickster':'turning things upside down to see what falls out',
+ 'Mystery':'the questions nobody can answer',
+ 'Guardian':'keeping people safe'},
+root:{'Architect':'like to put things in order',
+ 'Engine':'get things moving',
+ 'Weaver':'hold people together',
+ 'Witness':'watch closely and see what is there'},
+habit:{'negotiator':'talk themselves into starting tomorrow',
+ 'micromanager':'check and recheck what others are doing',
+ 'victim':'feel that the same bad thing keeps finding them',
+ 'perfectionist':'keep fixing things because they are not good enough yet',
+ 'pleaser':'say yes to keep others happy',
+ 'hyper achiever':'feel they only count when they are getting things done',
+ 'hyper rational':'try to explain a feeling away',
+ 'hyper vigilant':'keep watch for what could go wrong next',
+ 'restless':'look to the next thing before this one is done',
+ 'stickler':'want things done the right way and no other',
+ 'judge':'look for who is to blame',
+ 'deflector':'steer talk away from themselves',
+ 'dramatizer':'turn the volume up so the hurt gets seen',
+ 'worrywart':'worry as a way of getting ready',
+ 'loner':'manage alone rather than ask',
+ 'people pleaser':'work hard to be liked by everyone',
+ 'skeptic':'hold back trust until they have tested it',
+ 'dreamer':'wait for the perfect day to begin',
+ 'procrastinator':'leave it until the last minute',
+ 'imposter':'wait to be found out, even when they did well',
+ 'aggressor':'push hard to get their way',
+ 'martyr':'give and give, then feel nothing comes back',
+ 'cynic':'expect the catch before the good part',
+ 'manipulator':'hint and steer instead of asking straight',
+ 'overthinker':'go round and round a choice',
+ 'escapist':'reach for something to stop the feeling',
+ 'avoider':'look away so it cannot reach them',
+ 'nihilist':'wonder why bother',
+ 'innocent':'stay out of it',
+ 'pessimist':'expect it will not work out',
+ 'catastrophizer':'jump to the worst ending',
+ 'enabler':'cover for people so they will not leave',
+ 'control freak':'take over so nothing slips'}};
+/* one line a fact group, most important first. A line with danger words, or with anything listed in never
+   (birth date and place, last name, email), is dropped whole, and so is everything past the limit */
+function srcFriendRecord(groups,never){
+ var ban=(never||[]).map(function(x){return String(x==null?'':x).trim().toLowerCase();}).filter(function(x){return x.length>=3;});
+ var out=[], n=0;
+ (groups||[]).forEach(function(g){
+  var t=String(g&&g[1]==null?'':[].concat(g[1]).filter(Boolean).join('; ')).replace(/\s+/g,' ').trim();
+  if(!t||srcSafe(t))return;
+  var line=g[0]+': '+t, low=line.toLowerCase();
+  if(ban.some(function(b){return low.indexOf(b)>=0;})||/[^\s@]+@[^\s@]+\.\w/.test(line))return;
+  if(n+line.length+1>SRC_FRIEND_MAX.record)return;
+  out.push(line); n+=line.length+1;});
+ return out.join('\n');}
+/* THE ONE THING WORTH BRINGING UP, at most one a talk. Nothing in the first two turns, on a hurt, a loss, a
+   complaint or a no, nor while the talk is heavy or within three turns of it; a thing turned down rests seven days; the same thing is never brought twice in a day */
+var SRC_LEAD_REST=7*86400000;
+var SRC_LEAD_NOT=/^\s*(?:no|nope|nah|not (?:now|today|really)|leave it|stop|later|drop it)\b|\b(?:died|passed away|funeral|hurts?|hurting|crying|cried|scared|lost (?:my|him|her|them)|not listening|leave me alone)\b/i;
+function srcFriendLead(f){
+ f=f||{}; var now=f.now||Date.now(), day=Math.floor((now-(f.tz||0))/86400000), mem=f.mem||{}, L=[];
+ if(!(f.turns>2)||f.used||f.hurt||f.turns-(f.heavy||-99)<=3||SRC_LEAD_NOT.test(String(f.said||'')))return null;
+ if(f.quest&&f.quest.title&&!f.quest.done)L.push(['quest','Today\'s step in the quest "'+f.quest.title+'" is still open.']);
+ if(f.secret)L.push(['secret','Something new has opened for them and they have not looked at it yet.']);
+ if(f.thread&&f.thread.name&&f.thread.days>=5)L.push(['thread','They have not come back to "'+f.thread.name+'" for '+f.thread.days+' days.']);
+ if(f.ritual&&f.hour>=12)L.push(['ritual','Today\'s ritual, '+f.ritual+', is not done yet.']);
+ if(f.unseen)L.push(['page:'+f.unseen,'They have never opened the '+f.unseen+' page.']);
+ for(var i=0;i<L.length;i++){var id=L[i][0];
+  if((mem.rest||{})[id]>now||(mem.said||{})[id]===day)continue;
+  return {id:id, line:L[i][1].slice(0,SRC_FRIEND_MAX.next), day:day};}
+ return null;}
+/* HER SENTENCES, READ FOR FOUR THINGS ONLY: danger, a doctor or an illness, a claim about their record that is
+   not so, and saying something was done when it was not. A bad sentence goes; the rest stay as she said them. */
+var SRC_ILL=/\b(?:diagnos\w*|disorder|syndrome|ptsd|adhd|ocd|bipolar|depress(?:ion|ive)|anxiety|symptoms?|psychosis|clinical(?:ly)?|medication)\b/i;
+var SRC_TOLD=/\b(?:you (?:told me|said|mentioned)|last time you|you were (?:telling me|saying))\b/i;
+var SRC_STOPW=' about after again also been before being could does doing done dont from have just know last like maybe mean more much really said same something talking tell telling that thats then there thing think this time today told want wanted were what when where which will with would yesterday your youre mentioned saying '.replace(/\s+/g,' ');
+function srcFriendWords(s){return (String(s||'').toLowerCase().replace(/[\u2019']/g,'').match(/[a-z]{4,}/g)||[]).filter(function(w){return SRC_STOPW.indexOf(' '+w+' ')<0;});}
+function srcFriendBad(s,c){
+ var said=String(c.said||''), known=said+'\n'+String(c.record||''), low=known.toLowerCase().replace(/[\u2019']/g,'');
+ if(srcSafe(s))return 'danger';
+ if(srcNoDoctor(s)!==s.trim())return 'doctor';
+ var ill=s.match(SRC_ILL); if(ill&&low.indexOf(ill[0].toLowerCase())<0)return 'illness';
+ if(!srcBriefGround(s,c.record||'',said))return 'record: a number or a day it does not hold';
+ /* "I'm glad you told me" claims nothing about what was said */
+ if(SRC_TOLD.test(s)&&!/\?\s*$/.test(s)&&!/\b(?:glad|thank you|thanks for)\b[^.?!]{0,20}\byou (?:told|said|mentioned)/i.test(s)){var w=srcFriendWords(s);
+  if(w.length&&!w.some(function(x){return low.indexOf(x.slice(0,5))>=0;}))return 'record: they did not say that';}
+ if(c.record&&/\bi (?:don\'?t|do not|can\'?t|cannot) (?:have|see|remember|know)\b[^.?!]{0,30}\b(?:record|notes|history|ritual|quests?|releases?|stories)\b/i.test(s.replace(/\u2019/g,"'")))return 'record: says it has none';
+ if(!c.done&&srcDoneClaim(s))return 'done: nothing was done';
+ return '';}
+function srcFriendCheck(line,c){
+ c=c||{}; var keep=[], cuts=[];
+ srcSents(String(line||'')).forEach(function(s){var why=srcFriendBad(s,c); if(why)cuts.push({s:s,why:why}); else keep.push(s);});
+ return {line:keep.join(' ').trim(), cuts:cuts};}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{srcFriendRecord:srcFriendRecord,srcFriendLead:srcFriendLead,srcFriendCheck:srcFriendCheck,SRC_PLAIN:SRC_PLAIN,SRC_FRIEND_REV:SRC_FRIEND_REV});
 /* ============================================================
    THE CONVERSATION'S OWN SHAPE, HOST FREE. CQAI-004/005 of the Section 49
    TDD addendum (2026-12-06), the owner's direct instruction on 7 December
@@ -49315,7 +49631,7 @@ function dlyReadOf(p,entry,seat,memo){
   /* borrowing the record's soul rebuilds the susceptibilities, which is the
      expensive part, so one read of one entry is kept for the length of one
      composition and one grounding pass */
-  var parse=function(){return parseStoryEntry(entry).imprints;};
+  var parse=function(){return storyPlaced(parseStoryEntry(entry));};
   (memo&&memo.__soul?parse():traceWithSoul(p,parse)).forEach(function(x){
    if(x.node===null||x.node===undefined||!BY[x.node]||seen[x.node])return;
    seen[x.node]=1; all.push({addr:x.node, band:x.band});});
@@ -52634,7 +52950,8 @@ if(typeof module!=='undefined'&&module.exports){
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
-  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, applyStoryAddr:applyStoryAddr, storyNow:storyNow, storyDiff:storyDiff, storyTakeBack:storyTakeBack, storyAdded:storyAdded, uniFromParsed:uniFromParsed,
+  /* sniffer */   scanStory:scanStory, scanStoryRaw:scanStoryRaw, SCAN_MEMO_RESET:SCAN_MEMO_RESET, normMap:normMap, maskedRuns:maskedRuns, maskedSay:maskedSay, clauseFloor:clauseFloor, clauseCeil:clauseCeil, marksOf:marksOf, storySay:storySay, subjectOf:subjectOf, parseStory:parseStory, parseStoryEntry:parseStoryEntry, parseStoryEntryCached:parseStoryEntryCached, parseCacheFor:parseCacheFor, parseCacheKey:parseCacheKey, storyPlace:storyPlace, applyStory:applyStory, storySaid:storySaid, storyPlaced:storyPlaced, storyShown:storyShown, placesNamed:placesNamed,
+  HEAR_REVISION:HEAR_REVISION, heardSwitch:heardSwitch, heardRead:heardRead, heardParse:heardParse, heardFor:heardFor, applyStoryAddr:applyStoryAddr, storyNow:storyNow, storyDiff:storyDiff, storyTakeBack:storyTakeBack, storyAdded:storyAdded, uniFromParsed:uniFromParsed,
                   wordsOf:wordsOf, unmarkedOf:unmarkedOf,
                   EVERY:EVERY, everyScan:everyScan, everyReset:everyReset,
                   sniffDeny:sniffDeny, NEG_NOT_DENY:NEG_NOT_DENY, storyHits:storyHits,
@@ -54705,7 +55022,7 @@ function surgSaid(p,n){
  return es.some(function(e){
   var m=e&&e.moved;
   if(m)return !!((m.c&&m.c[n.cf]>0)||(m.a&&m.a[n.i]>0));
-  return !!(e&&e.text)&&parseStory(e.text).imprints.some(function(x){return x.fetter===n.cf;});});}
+  return !!(e&&e.text)&&storySaid(parseStory(e.text)).some(function(x){return x.fetter===n.cf;});});}
 function surgeryRead(p,r,at){
  if(!r||r.unread)return null;
  var L=(r.carrying||[]).filter(function(n){return n.cf;});
@@ -60319,7 +60636,7 @@ function cqTalkHint(turns){
  var all=(turns||[]).join('. ').toLowerCase().replace(/\u2019/g,"'"), n={}, word='', fet={}, top='';
  (all.match(/[a-z']{4,}/g)||[]).forEach(function(w){if(!CQ_WORD_SKIP.test(w))n[w]=(n[w]||0)+1;});
  Object.keys(n).forEach(function(w){if(n[w]>=3&&(!word||n[w]>n[word]))word=w;});
- (all?parseStory(all).imprints:[]).forEach(function(x){if(x.fetter){fet[x.fetter]=(fet[x.fetter]||0)+x.amount; if(!top||fet[x.fetter]>fet[top])top=x.fetter;}});
+ (all?storySaid(parseStory(all)):[]).forEach(function(x){if(x.fetter){fet[x.fetter]=(fet[x.fetter]||0)+x.amt; if(!top||fet[x.fetter]>fet[top])top=x.fetter;}});
  if(!word&&!top)return '';
  return 'For you only, never name it: '+(word?'the word running this talk is \u201c'+word+'\u201d':'')+(word&&top?', and ':'')+(top?'what they have said leans to '+top.toLowerCase():'')+'.';}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqNoteRead:cqNoteRead,cqNoteText:cqNoteText,cqNoteThread:cqNoteThread,SRC_PICTURE_REVISION:SRC_PICTURE_REVISION,cqTalkHint:cqTalkHint});
@@ -63701,7 +64018,7 @@ function cqcTalk(rows){
 var CQP_ASK=/^(?:(?:so|and|but|well|okay|ok|hey|cq|seaq|um|uh)[, ]+)*(?:what|why|how|when|where|who|whose|which|can|could|do|does|did|will|would|should|shall|is|are|am|isn't|aren't|don't you|have you|has)\b/;
 var CQP_OPEN=/(?:,|\.\.\.|\u2026|-|\b(?:and|but|or|so|then|because|cause|cuz|like|if|when|while|until|unless|although|though|than|that|which|with|for|from|about|to|of|in|on|at|a|an|the|my|your|his|her|our|their|its|i|i'm|i was|i were|we were|am|are|were|be|just|really|very|well|um|umm|uh|uhh|er|erm|hmm|hm|mm|you know|i mean|i guess|i feel|i felt like|i think|i thought|(?:he|she|they|i|we|it|mom|dad) (?:said|says|goes|went|told me|was like|were like)|kind of|sort of|anyway))[.\s]*$/;
 /* the same last words, closing a sentence that is done: "I told him that" */
-var CQP_DONE=/\b(?:(?:i|we|you|he|she|they|and) (?:did|do|think|guess) so|(?:did|do|does|know|knew|said|say|says|told (?:me|him|her|them)|hate|hated|love|loved|like|liked|want|wanted|mean|meant|about|like|of|with|over|for|is|was) that|(?:let|turn|move|moved|go|went|come|came|get|got|going|carry|carried|hold|held|give|gave|log|logged|put) (?:it |that |him |her |them )?(?:on|in)|(?:back|right|just|but|since|by|until|till|even|only) then|even though|(?:who|where|how) i am|the way (?:i am|they are|you are)|used to|want(?:ed)? to|have to|had to|need(?:ed)? to|supposed to|tried to|her|it is what it is|not really|very well|as well)[.\s]*$/;
+var CQP_DONE=/\b(?:(?:i|we|you|he|she|they|and) (?:did|do|think|guess) so|(?:did|do|does|know|knew|said|say|says|told (?:me|him|her|them)|hate|hated|love|loved|like|liked|want|wanted|mean|meant|about|like|of|with|over|for|is|was) that|(?:let|turn|move|moved|go|went|come|came|get|got|going|carry|carried|hold|held|give|gave|log|logged|put) (?:it |that |him |her |them )?(?:on|in)|(?:back|right|just|but|since|by|until|till|even|only) then|even though|(?:who|where|how) i am|the way (?:i am|they are|you are)|(?:talking|thinking|asking) about|(?:really|going|doing|went|gone) well|used to|want(?:ed)? to|have to|had to|need(?:ed)? to|supposed to|tried to|her|it is what it is|not really|very well|as well)[.\s]*$/;
 var CQP_YES=/^(?:yes|yeah|yep|yup|no|nope|nah|sure|okay|ok|right|exactly|maybe|true|correct|thanks|thank you|please|go ahead|stop|not really|i do|i did|i don't|kind of|sort of|a little|i guess(?: so)?|i think so)$/;
 var CQP_TAIL=/ (?:like|for|about|to|that|with|at|in|on|from|of)[.\s]*$/;
 function cqPauseMs(text,ctx){
@@ -63838,7 +64155,15 @@ function mirrorRead(p,o){
    if(n.story<=6)parseStory(e.text,e.verdicts).imprints.forEach(function(im){
     /* 25 December: a feeling the sniffer guessed (inferred) never goes to the AI */
     if(im.inferred||!im.fetter||seen[im.fetter]||no.feelings[im.fetter]||off(im.band)||normMap(e.text).s.indexOf(String(im.fetter).toLowerCase())>=0)return; seen[im.fetter]=1;
-    if(Object.keys(seen).length<=2)add('read','guess',id+' reads as '+String(im.fetter).toLowerCase()+'.');});});});
+    if(Object.keys(seen).length<=2)add('read','guess',id+' reads as '+String(im.fetter).toLowerCase()+'.');});
+   var pr=n.story<=6?parseStoryEntry(e):null;
+   /* a line only a saying read stays on the device, his ruling of 24 December */
+   if(pr&&(pr.heard||pr.hits.some(function(h){return h.band!=='coherent'&&(!h.every||h.lex);})))(pr.put||[]).forEach(function(im){
+    /* the one guess goes as a guess and says so */
+    if(!im.guess||no.feelings[im.fetter]||off(im.band))return;
+    add('read','guess',id+' may read as '+String(im.fetter).toLowerCase()+', a guess.');});
+   if(pr&&pr.heard)pr.habits.slice(0,1).forEach(function(h){
+    add('read','guess',id+' may show the habit '+h.nm.toLowerCase()+', a guess.');});});});
  T(function(){rcptOf(p.id).slice().sort(function(a,b){return (Date.parse(b.t)||b.t)-(Date.parse(a.t)||a.t);}).slice(0,12).forEach(function(x){
    var by={}, names=[], place='', at=typeof x.t==='number'?x.t:Date.parse(x.t);
    (x.addr||[]).forEach(function(i){var w=BY[i]; if(!w)return; if(names.indexOf(w.k)<0)names.push(w.k); by[w.b]=1;});
@@ -65008,7 +65333,7 @@ function catchTake(raw,o){
  if(key&&said.length)word=said.indexOf(key)>=0?key:said.indexOf(CATCH_NEAR[key])>=0?CATCH_NEAR[key]:said[0];
  else if(said.length===1)word=said[0];
  if(key&&!word&&catchDenied(turn).indexOf(key)>=0)key='';
- var read=parseStory(turn).imprints||[], same=read.some(function(x){return x.fetter===key;});
+ var read=storySaid(parseStory(turn)), same=read.some(function(x){return x.fetter===key;});
  return {ok:true,quote:hit.quote,kind:raw.kind,said:word,guess:word||!key||read.length&&!same?'':key,both:!!(key&&same)};}
 /* THEY HAVE FINISHED, by what they say and nothing else: a turn that is only
    a goodbye, a thank you or a that's it. Anything after it is still a story,
@@ -65017,6 +65342,92 @@ var CATCH_END=/^(?:(?:ok|okay|right|well|so|yeah|yep|anyway|cool|alright|all rig
 function catchClosing(v){return CATCH_END.test(catchLow(v).replace(/[.!\u2026]+/g,',').replace(/[, ]+$/,'').replace(/\s+/g,' ').trim());}
 if(typeof module!=='undefined'&&module.exports){
  Object.assign(module.exports,{CATCH_REVISION:CATCH_REVISION,CATCH_KINDS:CATCH_KINDS,CATCH_MAX:CATCH_MAX,catchFind:catchFind,catchSaid:catchSaid,catchDenied:catchDenied,catchTake:catchTake,catchClosing:catchClosing});}
+/* ============================================================
+   THE AI HEARS, THE APP COUNTS, 1 January. For a person who talks to SeaQ:
+   the same reply may say what was heard in their words (server revision
+   talk-hear-1: feeling, habit, place, whose, how sure). This reads it
+   strictly and turns it into the shape parseStory returns, so everything
+   downstream counts it the way it counts the word rules.
+
+   OFF. Nothing here runs, is asked for or is stored until SEAQ_HEARS is true.
+
+   The model is never taken at its word. Danger words are found by the app
+   first and nothing heard is read over them. An unknown name is dropped. A
+   place counts only when its words are in the turn. Somebody else's feeling,
+   or one that is over, writes nothing. Low sureness is a guess: off the nine
+   totals, asked about, never stated. Kept on the entry, on the device.
+   Pure. No browser. tests/heard.js holds it.
+   ============================================================ */
+var SEAQ_HEARS=false, HEAR_REVISION='talk-hear-1', HEAR_AMT=6, HEARD_MAX=40;
+var HEARD_FEELINGS={fear:'Fear',anger:'Anger',shame:'Shame',disgust:'Disgust',surprise:'Surprise',sad:'Sad',apathy:'Apathy',shock:'Shock',anticipation:'Anticipation'};
+var HEARD_WHOSE=['speaker','other','past'];
+function heardSwitch(on){SEAQ_HEARS=on===true; return SEAQ_HEARS;}
+function heardHabit(nm){
+ var k=String(nm||'').toLowerCase(), hit=SAB33.filter(function(r){return r[0].toLowerCase()===k;})[0];
+ return hit?hit[0]:'';}
+/* the seat their own place words name, or '' */
+function heardSeat(words){
+ var w=' '+String(words||'').toLowerCase()+' ', seats=Object.assign({},SOMA_PLACE.seat,PLACE_ADDED), best='';
+ Object.keys(seats).forEach(function(k){if(!PLACE_NOT.test(k)&&k.length>best.length&&w.indexOf(' '+k+' ')>=0)best=k;});
+ return best?seats[best]:'';}
+function heardFold(t){return ' '+String(t||'').toLowerCase().replace(/['\u2018\u2019]/g,'').replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim()+' ';}
+/* ONE TURN'S FIELD, READ. raw is the server's heard, which is null when it heard
+   nothing, and that is a reading too. null back only for a danger turn. */
+function heardRead(raw,turn){
+ if(srcSafe(turn))return null;
+ var r=raw&&typeof raw==='object'?raw:{}, low=function(v){return String(typeof v==='string'?v:'').toLowerCase().trim();};
+ var place=heardFold(low(r.place)), said=heardFold(turn);
+ var seat=place.trim()&&said.indexOf(place)>=0?heardSeat(place.trim()):'';
+ var whose=HEARD_WHOSE.indexOf(low(r.whose))>=0?low(r.whose):'';
+ return {feeling:HEARD_FEELINGS.hasOwnProperty(low(r.feeling))?HEARD_FEELINGS[low(r.feeling)]:'',
+  habit:heardHabit(r.habit), seat:seat, whose:whose||'speaker', sure:r.sure===true&&!!whose};}
+/* ROWS TO A READING. text is the whole story, rows what was heard in its turns. */
+function heardParse(text,rows,verdicts){
+ var base=parseStory(text,verdicts);
+ if(srcSafe(text))return base;
+ var declined=storyDeclinedSeats(base.verdicts||[]), own=placesNamed(text).filter(function(k){return !declined[k];});
+ var imprints=[], put=[], named=[], bands={}, habits=[], seen={};
+ var node=function(f,k){
+  var at=function(bn){return W.filter(function(n){return n.cf&&(!bn||n.b===bn)&&(!f||n.cf===f);})
+    .sort(function(a,b){return (b.susc||1)-(a.susc||1);})[0];};
+  return (k?at(K2BAND[k])||W.filter(function(n){return n.cf&&n.b===K2BAND[k];})[0]:at(''))||null;};
+ var add=function(list,f,k,o){
+  var n=node(f,k); if(!n||seen[n.i]&&seen[n.i]>=o.rank)return; seen[n.i]=o.rank;
+  var seat=k||B2K[n.b], im={node:n.i,name:n.k,band:n.b,fetter:n.cf,inferred:!o.placed,amt:o.amt,from:seat,polarity:'weight'};
+  if(o.felt)im.felt=true; if(o.guess)im.guess=true; if(o.place)im.place=true;
+  list.push(im); if(!o.guess)bands[seat]=(bands[seat]||0)+o.amt;};
+ var placed={};
+ (rows||[]).forEach(function(r){
+  if(!r||r.whose!=='speaker')return;
+  var k=r.seat&&!declined[r.seat]?r.seat:(own.length===1?own[0]:'');
+  var f=r.feeling;
+  if(r.habit)habits.push({nm:r.habit,sure:!!r.sure});
+  if(f){
+   /* where the word rules put this feeling, when no place was named */
+   /* a place with no address for this feeling never renames the feeling: the
+      feeling goes where it lives and the place is written on its own, below */
+   if(k&&!W.some(function(n){return n.cf===f&&n.b===K2BAND[k];}))k='';
+   var seat=k||(base.imprints.filter(function(im){return im.fetter===f;})[0]||{}).from||'';
+   if(seat&&!W.some(function(n){return n.cf===f&&n.b===K2BAND[seat];}))seat='';
+   if(r.sure){add(imprints,f,seat,{amt:HEAR_AMT,felt:true,placed:!!k,rank:2});
+    if(named.indexOf(f)<0)named.push(f);}
+   else add(put,f,seat,{amt:Math.round(HEAR_AMT/3*10)/10,guess:true,place:!!k,rank:1});
+   if(k)placed[k]=1;}});
+ /* a place with no feeling of its own is written as that place, the feeling ours */
+ own.concat((rows||[]).map(function(r){return r&&r.whose==='speaker'?r.seat:'';})).forEach(function(k){
+  if(!k||placed[k]||declined[k])return; placed[k]=1;
+  add(put,'',k,{amt:Math.round(PLACE_AMT/3*10)/10,guess:true,place:true,rank:1});});
+ return Object.assign({},base,{imprints:imprints,put:put,named:named,bands:bands,wept:{},habits:habits,heard:true});}
+/* THE ENTRY'S ROWS. turns is [{t, row}] heard this session. They stand for the
+   story only when they cover most of its words; typed words nobody heard are
+   left to the word rules. */
+function heardFor(text,turns){
+ if(!SEAQ_HEARS||srcSafe(text))return null;
+ var all=heardFold(text), rows=[], covered=0;
+ (turns||[]).forEach(function(x){
+  var w=x&&heardFold(x.t); if(!w||!w.trim()||!x.row||all.indexOf(w)<0)return;
+  covered+=w.trim().length; rows.push(x.row);});
+ return rows.length&&covered>=all.trim().length*0.8?rows.slice(0,HEARD_MAX):null;}
 /* ============================================================
    THE SIGNAL TEST AND THE OBSERVER TEST, RUN. 24 December. The rows are
    engine/data/firsttests.js; this starts one, steps it, pauses it, picks it

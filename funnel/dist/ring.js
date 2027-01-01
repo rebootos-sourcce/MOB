@@ -3706,7 +3706,14 @@ sabs.sort((a, b) => b.w - a.w);
 const cxs = [];
 const FAMS = HCX_LIB.map(h => ({ nm: h.nm, d: h.d, sub: h.sub })).concat(HCX_LIB.map(h => ({ nm: FAM_POLE[h.nm], d: 'the fix for ' + h.nm.toLowerCase()
 + ', done past the point where it helps', sub: 'overshoot of ' + h.nm, over: true })));
+const hurting = W.some(n => n.held > 0);
+if (!hurting)
+for (let i = 0, k = 0; i < sabs.length; i++)
+if (sabs[i].over && ++k > 3)
+sabs.splice(i--, 1);
 FAMS.forEach(h => {
+if (h.over && !hurting)
+return;
 const fam = sabs.filter(s => s.hcx === h.nm);
 for (let i = 0; i + 1 < fam.length; i += 2) {
 const parts = fam.slice(i, i + 2);
@@ -5528,12 +5535,165 @@ if (f)
 nm[f] = (nm[f] || 0) + byChg[c];
 });
 var named = Object.keys(nm).sort(function (a, b) { return nm[b] - nm[a]; });
+var feltAt = {}, src = null;
+hits.forEach(function (h) {
+if (!h.band || h.at == null)
+return;
+if (src === null)
+src = normMap(text).s;
+if (h.every === true || selfNamed(h, src)) {
+var one = h.every ? h.fet : h.cueFet;
+if (one)
+feltAt[h.band + ':' + one] = 1;
+else
+feltAt[h.band] = 1;
+}
+});
+imprints.forEach(function (im) {
+if (im.inferred && (feltAt[im.from + ':' + im.fetter] || (!im.cue && (feltAt[im.from] || named.indexOf(im.fetter) >= 0))))
+im.felt = true;
+});
 imprints.forEach(function (im) { im.polarity = 'weight'; });
-return { hits: hits, bands: byBand, charges: byChg, named: named, weights: nm, imprints: imprints,
+var weepAt = {}, sayAt = {}, bandAt = {};
+hits.forEach(function (h) { if (h.band && h.at != null)
+bandAt[h.at] = h.band; });
+hits.forEach(function (h) {
+if (!(h.charge || h.fet) || h.at == null || !bandAt[h.at])
+return;
+if (WEEP[h.t])
+weepAt[bandAt[h.at]] = h.charge ? CHG2FET[h.charge] : h.fet;
+else
+sayAt[bandAt[h.at]] = 1;
+});
+imprints.forEach(function (im) { if (weepAt[im.from] && !sayAt[im.from])
+im.weep = true; });
+var wept = {};
+imprints.forEach(function (im) { if (im.weep)
+wept[im.fetter] = 1; });
+imprints.forEach(function (im) { if (!im.weep)
+delete wept[im.fetter]; });
+return { wept: wept, put: srcSafe(text) ? [] : storyPut(text, hits, imprints, byBand, storyDeclinedSeats(verdicts)),
+hits: hits, bands: byBand, charges: byChg, named: named, weights: nm, imprints: imprints,
 light: srcSafe(text) ? [] : storyLight(text),
 path: pathOf(hits),
 words: hits.filter(function (h) { return h.kind !== 'adj'; }).length,
 denied: denied, others: others };
+}
+function storySaid(p) {
+return ((p && p.imprints) || []).filter(function (im) { return !im.weep && (!im.inferred || im.felt); });
+}
+var PLACE_ADDED = { shoulder: 'throat', shoulders: 'throat', hip: 'sacral', hips: 'sacral', head: 'eye', temples: 'eye',
+'lower back': 'root' };
+var PLACE_NOT = /^(?:body|skin|back|plexus|muscles|abdomen|celiac|hypogastric|pudendal)$/;
+var PLACE_FEELS = /\b(?:ache[sd]?|aching|hurts?|hurting|sore|tight\w*|tense\w*|tension|lock(?:s|ed|ing)?|twist\w*|knot\w*|lump|clench\w*|heavy|pressure|drop(?:s|ped)?|clos(?:e|es|ed|ing)|prickl\w*|cold|burn\w*|sick|sink\w*|sank|pound\w*|shak\w*|carry\w*|grind\w*|stiff|numb|churn\w*|squeez\w*|stuck|tingl\w*|crawl\w*|settled|sitting|sit there|climb\w*|up by|c[oa]me down|said|twinge|flutter\w*)\b/;
+var PLACE_EASE = /\b(?:warm|loose|relaxed|lighter|soft|comfortable)\b/;
+var PLACE_NONE = /\b(?:no|not|never|isnt|doesnt|wasnt)\s+(?:\w+\s+)?(?:tight|sore|tense|hurting|hurt|ache|aching|pain)\b/;
+function placesNamed(text) {
+var seat = {}, out = [], words = [];
+Object.keys(SOMA_PLACE.seat).concat(Object.keys(PLACE_ADDED)).forEach(function (w) {
+if (PLACE_NOT.test(w))
+return;
+words.push(w);
+seat[w] = PLACE_ADDED[w] || SOMA_PLACE.seat[w];
+});
+words.sort(function (a, b) { return b.length - a.length; });
+var re = new RegExp('\\bmy(?: \\w+)?? (' + words.join('|') + ')\\b');
+String(text || '').toLowerCase().replace(/['\u2019]s\b/g, '').replace(/['\u2019]/g, '').split(/[.!?;\n]+|\bbut\b/).forEach(function (part) {
+var m = re.exec(part);
+if (!m || PLACE_EASE.test(part) || PLACE_NONE.test(part) || !PLACE_FEELS.test(part))
+return;
+if (out.indexOf(seat[m[1]]) < 0)
+out.push(seat[m[1]]);
+});
+return out;
+}
+var WEEP = wordSet('cry cried cries crying sob sobbed sobbing tears wept weeping');
+var DONE_LOUD = /^(?:shout|yell|scream|hit|slap|punch|slam|snap|threw|smash|raise[sd]? (?:his|her|their) voice|swore|swears|lash)/;
+var DONE_QUIET = /^(?:talk(?:ed|s|ing)? (?:right )?over|interrupt|cut me off|cuts me off|ignor|criticis|criticiz|told me off|shut me down|shuts me down|told me to shut|tells me to shut|would not listen|wouldnt listen|nobody listen|no one listen|let go|got let go|was let go)/;
+function doneTo(hits, src) {
+var out = null;
+hits.forEach(function (h) {
+var t = String(h.t), k = DONE_LOUD.test(t) ? 'Fear' : (DONE_QUIET.test(t) ? 'Sad' : null);
+if (!k || h.at == null || / i(?: just| then| really)? $/.test(src.slice(0, h.at + 1)))
+return;
+if (!out || k === 'Fear')
+out = k;
+});
+return out;
+}
+var PLACE_AMT = 4;
+function storyPut(text, hits, imprints, byBand, declined) {
+var said = storySaid({ imprints: imprints }), seats = placesNamed(text).filter(function (k) { return !declined[k]; });
+var best = function (list) {
+var by = {}, top = null;
+list.forEach(function (im) { by[im.fetter] = (by[im.fetter] || 0) + im.amt; if (top === null || by[im.fetter] > by[top])
+top = im.fetter; });
+return top ? { f: top, amt: by[top] } : null;
+};
+var at = function (k, f, o) {
+var bn = K2BAND[k], all = W.filter(function (n) { return n.b === bn && n.cf; }).sort(function (a, b) { return (b.susc || 1) - (a.susc || 1); });
+var n = all.filter(function (x) { return x.cf === f; })[0];
+if (!n) {
+var here = best(imprints.filter(function (im) { return im.from === k && !(to && im.fetter === 'Anger'); }));
+var tally = {};
+all.forEach(function (x) { tally[x.cf] = (tally[x.cf] || 0) + 1; });
+var g2 = here ? here.f : Object.keys(tally).sort(function (a, b) { return tally[b] - tally[a]; }).filter(function (c) { return !(to && c === 'Anger'); })[0];
+n = all.filter(function (x) { return x.cf === g2; })[0] || all[0];
+if (!o.guess) {
+o.guess = true;
+o.amt = o.amt / 3;
+}
+}
+if (!n)
+return null;
+var im = { node: n.i, name: n.k, band: bn, fetter: n.cf, inferred: true, amt: Math.round(o.amt * 10) / 10, from: k, polarity: 'weight' };
+if (o.place)
+im.place = true;
+if (o.guess)
+im.guess = true;
+return im;
+};
+var out = [], sure = best(said);
+var guess = null, to = doneTo(hits, normMap(text).s);
+if (!sure) {
+var g = best(imprints);
+if (g && g.f === 'Anger' && to) {
+var rest = best(imprints.filter(function (im) { return im.fetter !== 'Anger'; }));
+g = { f: rest ? rest.f : to, amt: g.amt };
+}
+guess = g;
+}
+seats.forEach(function (k) {
+if (said.some(function (im) { return !im.felt && !im.inferred && im.from === k; }))
+return;
+var amt = byBand[k] ? Math.min(10, byBand[k] / 3) : PLACE_AMT, f = (sure || guess || {}).f;
+var im = at(k, f, { amt: sure ? amt : amt / 3, place: true, guess: !sure });
+if (im)
+out.push(im);
+});
+if (guess && !out.length) {
+var from = imprints.filter(function (im) { return im.fetter === guess.f; })[0] || imprints[0];
+var one = at(from.from, guess.f, { amt: guess.amt / 3, guess: true });
+if (one)
+out.push(one);
+}
+return out;
+}
+var SELF_NAMED = wordSet('rage livid seething resentment resentful bitter bitterness grief mourning mourn bereaved '
++ 'loneliness isolated unwanted misery remorse remorseful regret regrets regretted regretting mortified disgraced '
++ 'unlovable inadequacy humiliating pointless meaningless resigned aimless purposeless panic panicking terror '
++ 'petrified fright overwhelmed overwhelming dreading');
+var SELF_NAMED_PHRASE = ['saw red', 'wanted to scream', 'not good enough', 'panic attack', 'panic attacks', 'sick of',
+'cannot cope', 'cant cope', 'can not cope', 'couldnt cope', 'could not cope', 'unable to cope', 'not able to cope',
+'running on empty', 'no purpose', 'nothing matters'];
+var FEEL_BEFORE = / (?:feel|feels|felt|feeling)(?: (?:so|really|very|totally|completely|just|a bit|kind of|sort of|pretty|all))* $/;
+function selfNamed(h, src) {
+var t = String(h.t);
+if (SELF_NAMED[t] || SELF_NAMED_PHRASE.indexOf(t) >= 0)
+return true;
+if (/(^| )(?:feel|felt|feeling) /.test(t))
+return true;
+return SOMA_SENSE.indexOf(t) < 0 && FEEL_BEFORE.test(src.slice(0, h.at + 1));
 }
 var NODE_ADDR = {};
 NODES.forEach(function (n) { if (n.n)
