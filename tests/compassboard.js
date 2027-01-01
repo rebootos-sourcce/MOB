@@ -74,6 +74,17 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const ana=got.find(x=>x.nm==='Ana');
   ok(ana&&ana.board===1,'B14: Ana stands in place 1, not 3, '+JSON.stringify(ana));});
 
+ /* ONE STORY, NO ANSWERS, NO PLACE, 1 January 2027. It computed 0 and stood at
+    the ninth. A record with the answers in keeps its place (B14). */
+ await section('B15',async()=>{
+  const d=await p.evaluate(()=>{const q=PROFILES.find(x=>!x.example)||PROFILES[0]; loadProfile(q); setTab(TAB.COMPASS);
+   const keep=computeSeen, one=Object.assign({},keep()), out=[];
+   for(const n of [0,3]){computeSeen=()=>Object.assign({},one,{unread:false,CQ:n?24:0,answered:n,complete:false});
+    const c=compute; compute=computeSeen; render(); const s=CBOARD.state();
+    out.push({n:n,place:s.depth,unread:s.unread,cq:clCq()}); compute=c;}
+   computeSeen=keep; render(); return out;});
+  ok(d.every(x=>x.place===null&&x.cq===null),'B15: with the answers not in, nobody is stood at a place, '+JSON.stringify(d));});
+
  await section('B3',async()=>{
   const read=async nm=>{await person(p,nm); return p.evaluate(()=>{const s=CBOARD.state();return {dq:s.dq,bend:s.bend,frame:CBOARD.layer('frame'),road:CBOARD.layer('road')};});};
   const rosa=await read('Rosa'), bent=await read('Derek');

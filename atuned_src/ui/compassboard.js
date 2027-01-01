@@ -147,7 +147,10 @@ var CBOARD=(function(){
  function band(c){return [CQ_SWING_LO-c*CQ_SWING_LO/9,CQ_SWING_LO-(c-1)*CQ_SWING_LO/9];}
  /* what ties a station to a circle: its red tag is a circle's governor word, or a descent row of that name carrying a layer */
  function person(){
-  var r=computeSeen(),unread=!!r.unread,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100);
+  /* NO PLACE UNTIL THE FIGURE IS IN, 1 January 2027. One story and no law
+     answered computes 0, and 0 stood a new person at the ninth place down.
+     cqFigure is the one door: null until every law is answered. */
+  var r=computeSeen(),unread=cqFigure(r)===null,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100);
   /* THE PLACE IS READ OFF COHERENCE, 1 January. It was read off expression,
      which is coherence with the shadow's pull taken off, so a person at 37
      stood deeper than one at 20 */
