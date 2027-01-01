@@ -788,6 +788,41 @@ const LAW_TEACHER={
  Courage:'PO', Duty:'PO', Responsibility:'PO', Accountability:'PO',
  Temperance:'DE', Detachment:'DE',
  'Non-Harm':'CH', Patience:'CH'};
+/* ONE IDEA EACH, 1 January, the Compass plan: the line under a law's name.
+   Compassion and Aesthetic Beauty are the owner's own words. The other
+   nineteen are the team's picks, his to change */
+const LAW_IDEA={
+ 'Non-Harm':'Doing the least damage you can',
+ Patience:'Letting a thing take the time it takes',
+ Temperance:'Stopping at enough',
+ Detachment:'Doing the work and letting the result go',
+ Courage:'Doing the right thing while afraid',
+ Duty:'Keeping the word you gave',
+ Responsibility:'Owning what is yours before it touches anyone',
+ Accountability:'Answering for what your actions did',
+ Compassion:'Equal compassion towards self and other',
+ Forgiveness:'Putting down what you hold against someone',
+ Generosity:'Giving with no count kept',
+ 'Aesthetic Beauty':'Organizing one\u2019s life, clearing the clutter',
+ Truth:'Saying what is so',
+ Transparency:'Nothing hidden',
+ Justice:'Giving each person their due, yourself included',
+ Presence:'Being all the way here',
+ Humility:'Measuring yourself as you are, no bigger and no smaller',
+ Equanimity:'Staying level when things move',
+ Unity:'Seeing that nothing is cut off from the rest',
+ Awareness:'Seeing a pattern without becoming it',
+ Nature:'Living in step with day, night and season'};
+/* a law's own challenge where its teacher's line is not it. Compassion and
+   Aesthetic Beauty share a teacher and printed the same line. Every other law
+   uses recipeOf(k).line */
+const LAW_ASK={
+ Compassion:'Say one thing to yourself today that you would say to a friend',
+ 'Aesthetic Beauty':'Clear one surface today. A desk, a bag, a drawer.'};
+/* the name a place on the way down is shown by: its deadly sin, else its own
+   name, and the first reads Disbelief so the word Limbo is off the page */
+const CIRCLE_PLAIN={1:'Disbelief'};
+function circleName(c){return CIRCLE_PLAIN[c.c]||c.sin||c.nm;}
 /* a teacher's laws, by pole key, in SI's own order */
 function compassLawsOf(k){
  return SINAMES.filter(function(n){return LAW_TEACHER[n]===k;});}

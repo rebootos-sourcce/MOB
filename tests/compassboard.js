@@ -99,14 +99,15 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await press(p,'#clrail .cs-r[data-cs="11"] .cs-h'); s=await now();
   ok(s.cs===11&&s.board===11&&s.nm===s.want,'B4: and a row pressed in the list is selected on the board and the panel, '+JSON.stringify(s));
   await press(p,'#cnclimb .cb-hit[data-circ="6"]'); s=await now();
-  const c6=await p.evaluate(()=>{const c=CIRCLES.find(x=>x.c===6);return c.sin||c.nm;});
-  ok(s.circle===6&&s.bc===6&&/^Circle 6(\D|$)/.test(s.ey)&&s.nm===c6,'B4: a circle pressed is selected, the panel says it, '+JSON.stringify(s));
+  const c6=await p.evaluate(()=>circleName(CIRCLES.find(x=>x.c===6)));
+  ok(s.circle===6&&s.bc===6&&/^(Still held|Behind you)$/.test(s.ey)&&s.nm===c6,'B4: a circle pressed is selected, the panel says it, '+JSON.stringify(s));
   const open=await p.$('#insight [data-st]');
   ok(!!open,'B4: a circle with a tied station offers to open it');
   const i=+(await open.getAttribute('data-st')); await press(p,'#insight [data-st="'+i+'"]'); s=await now();
   ok(s.cs===i&&s.circle===null&&s.nm===s.want,'B4: and Open goes to that station, '+JSON.stringify(s));
   await press(p,'#cnclimb .cb-hit[data-circ="3"]');
-  ok(await p.evaluate(()=>/No station is tied to this circle yet/.test(document.getElementById('insight').innerText)),'B4: circle 3 says it has no station yet');
+  /* turned over 1 January: it printed that no station was tied to it */
+  ok(await p.evaluate(()=>!document.querySelector('#insight [data-st]')&&!/station/i.test(document.getElementById('insight').innerText)),'B4: circle 3 has nothing tied to it and says nothing about that');
   /* the going down words: every written row, shut, unlit, pattern words and no diagnosis names */
   const dn=()=>p.evaluate(()=>{const e=[...document.querySelectorAll('#insight .cp-dn')];
    return {n:e.length,want:DESCENT.filter(d=>d.content&&d.content.behavior).length,open:e.filter(x=>x.open).length,text:e.map(x=>x.textContent).join(' '),
@@ -159,7 +160,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     prac:document.querySelectorAll('#insight .cp-it').length,wantPrac:csRituals(csStations()[0]).length,
     note:(q('.cp-note')||{}).textContent||'',presses:document.querySelectorAll('#insight [data-clen],#insight [data-cldo],#insight [data-clrc]').length,
     scroll:getComputedStyle(q('.cp-sc')).overflowY, over:document.getElementById('rpanel').getBoundingClientRect().bottom<=innerHeight};});
-  ok(d.pages==='The station,What it is,Why this challenge,The challenge'&&d.head==='Challenge','B6: the summary\'s four pages, then Challenge, '+d.pages);
+  ok(d.pages==='The idea,What it is,Why this challenge,The challenge'&&d.head==='Challenge','B6: the summary\'s four pages, then Challenge, '+d.pages);
   ok(d.levels===5,'B6: five levels, '+d.levels);
   ok(await p.evaluate(()=>!/\b\d+\s*(?:of|out of)\s*\d+\b/i.test(document.getElementById('insight').innerText)),'B6: no count against a total is printed in the panel');
   /* CHANGED 25 December, owner ruling: "solid red or solid green, flat" */

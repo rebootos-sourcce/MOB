@@ -28,7 +28,7 @@
    rm draw one still frame.
    ============================================================ */
 /* set while a page card draws the example board */
-var CB_YOU_PLAIN=false;
+var CB_YOU_PLAIN=true;
 var CBOARD=(function(){
  var SEATS=BANDS;
  var W=1100,H=944,M=115,CX=550,CY=459,FR=150,HR=168,G=82,TAU=Math.PI*2;
@@ -495,11 +495,12 @@ var CBOARD=(function(){
   if(LB&&LB.side)USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
   var you=CB_YOU_PLAIN?'You':'You, CQ '+P.cqt,yp=place(q.x,q.y,you,pref);pill(yp.x,yp.y,you,'you',a);
   if(P.next&&a>0&&P.depth===null){var gt=P.gates.filter(function(z){return z.at===P.next.at&&!z.open;})[0],at=gt?P.R.T.at(gt.s):P.sts.filter(function(s){return s.i===P.next.i;})[0];
-   var p=place(at.x,at.y,String(P.next.at),at.y>H-M-70?[[52,0]]:null);pill(p.x,p.y,String(P.next.at),'gate',a);}
+   /* the name of the next stop, never its number */
+   var p=place(at.x,at.y,P.next.nm,at.y>H-M-70?[[52,0]]:null);pill(p.x,p.y,P.next.nm,'gate',a);}
   var id=hoverI>=0?hoverI:selI;var s=P.sts.filter(function(z){return z.i===id;})[0];
   /* limbo and its pocket are named for somebody standing there, or on a hover; the rest of the time they are a drawing */
   if(LB){if(!LB.side)USED.push({x:LB.E[0],y:LB.E[1],w:40,h:40});
-   if(LB.lit||hoverL==='limbo'){var pl=place(LB.at[0],LB.at[1],'Limbo',[[-6,-18],[0,30]]);LB.lab=[pl.x,pl.y];pill(pl.x,pl.y,'Limbo','word',a);}else LB.lab=[LB.at[0],LB.at[1]];
+   if(LB.lit||hoverL==='limbo'){var pl=place(LB.at[0],LB.at[1],'The swing',[[-6,-18],[0,30]]);LB.lab=[pl.x,pl.y];pill(pl.x,pl.y,'The swing','word',a);}else LB.lab=[LB.at[0],LB.at[1]];
    if(LB.side&&(LB.lit&&!STK||LB.mine||hoverL==='side')){var pe=place(LB.E[0],LB.E[1],'Side quest',[[2,-34]]);pill(pe.x,pe.y,'Side quest','side',a);}}
   if(s){var u=hoverI>=0?1:EOUT((t-selT-.1)/.28);if(u>0){var p2=place(s.x,s.y,s.nm);pill(p2.x,p2.y+(1-u)*5,s.nm,'word',u);}}}
 
@@ -511,8 +512,7 @@ var CBOARD=(function(){
   g.save();g.setLineDash([2,9]);g.lineDashOffset=still?0:-dir*(t*14);path(function(){T.sub(g,a,b);},3,'rgba(246,242,234,.85)');g.restore();
   if(u<1){var q=T.at(head);g.save();g.globalCompositeOperation='lighter';glow(q.x,q.y,30,ACC,.75);disc(q.x,q.y,4,'#fff');g.restore();}
   /* each gate the light passes answers with its own number */
-  if(dir>0)P.gates.forEach(function(gt){if(gt.open||gt.s<=youS||gt.s>s.s+1||head<gt.s)return;var q=T.at(gt.s);ring(q.x,q.y,21,1.4,A(ACC,.75));
-   if(!(P.next&&gt.at===P.next.at)){var p=place(q.x,q.y,String(gt.at));pill(p.x,p.y,String(gt.at),'word',.95);}});}
+  if(dir>0)P.gates.forEach(function(gt){if(gt.open||gt.s<=youS||gt.s>s.s+1||head<gt.s)return;var q=T.at(gt.s);ring(q.x,q.y,21,1.4,A(ACC,.75));});}
 
  /* ---------- limbo, and the pocket beside it ----------
     The owner, 26 December: "Limbo's expression, keep it." From 40 to 60 a person climbs, slips back and climbs
@@ -630,17 +630,18 @@ var CBOARD=(function(){
   mkBtn('src','data-cl','src');}
  function setA(b,k,v){if(b.getAttribute(k)!==v)b.setAttribute(k,v);}
  function labelHits(){
-  P.sts.forEach(function(s){var b=btns['s'+s.i],n=s.i+1;
-   setA(b,'aria-label','Station '+n+', '+s.nm+(s.open?'':', opens at coherence '+s.at));
-   setA(b,'data-tip-k',s.nm);setA(b,'data-tip','Station '+n+', '+s.seat+'. '+(s.open?'Open.':'Opens at coherence '+s.at+'.'));
+  var T=csStations();
+  P.sts.forEach(function(s){var b=btns['s'+s.i],z=T[s.i];
+   setA(b,'aria-label',s.nm+', '+csStateWord(z));
+   setA(b,'data-tip-k',s.nm);setA(b,'data-tip',csStopSay(z));
    setA(b,'aria-pressed',s.i===selI&&!selC?'true':'false');});
   P.circles.forEach(function(c){var b=btns['c'+c.c];
-   var st=(c.behind?'Behind you.':c.here?'You are in this one.':'Ahead.')+(c.held?' Still held.':'');
-   setA(b,'aria-label','Circle '+c.c+'. '+st);setA(b,'data-tip-k','Circle '+c.c);setA(b,'data-tip',st);
+   var nm=circleName(CIRCLES[c.c-1]), st=c.held?'Still held':c.here?'You are here':c.behind?'Behind you':'Below you';
+   setA(b,'aria-label',nm+', '+st);setA(b,'data-tip-k',nm);setA(b,'data-tip',st+'.');
    setA(b,'aria-pressed',selC===c.c?'true':'false');});
   P.circles.forEach(function(c){var b=btns['a'+c.c]; if(!b)return; var nm=MED_ADV[c.c].nm;
    b.hidden=!c.found;setA(b,'data-conf',c.conf);setA(b,'aria-label',nm);setA(b,'data-tip-k',nm);setA(b,'data-tip',unpackOf('med '+nm.toLowerCase()));});
-  setA(btns.limbo,'aria-label','Limbo, 40 to 60');setA(btns.limbo,'data-tip-k','Limbo');
+  setA(btns.limbo,'aria-label','The swing');setA(btns.limbo,'data-tip-k','The swing');
   setA(btns.limbo,'data-tip','From 40 to 60. You climb, slip back and climb again.');
   setA(btns.side,'aria-label',sideMine()?'Side quest. One is yours now.':'Side quest');setA(btns.side,'data-tip-k','Side quest');
   setA(btns.side,'data-tip',sideMine()?'One is yours now. Press to open it.':'A short branch off the road. You come back where you left it.');
@@ -690,10 +691,10 @@ var CBOARD=(function(){
   if(fresh){
    unmount();host=h;h.innerHTML='';
    cv=document.createElement('canvas');cv.className='cb-cv';cv.setAttribute('role','img');
-   cv.setAttribute('aria-label','The compass: one road round your own face, the nine circles first and then the 21 stations.');
+   cv.setAttribute('aria-label','The compass: one road round your own face, the nine places on the way down first and then the stops on the way up.');
    g=cv.getContext('2d');
    face=document.createElement('div');face.className='cb-face';
-   hits=document.createElement('div');hits.className='cb-hits';hits.setAttribute('role','group');hits.setAttribute('aria-label','Circles and stations');
+   hits=document.createElement('div');hits.className='cb-hits';hits.setAttribute('role','group');hits.setAttribute('aria-label','Places and stops');
    h.appendChild(cv);h.appendChild(face);h.appendChild(hits);
    loadMarks().then(poke);
    if(document.fonts&&document.fonts.load)document.fonts.load('600 15px Onest').then(poke,function(){});}

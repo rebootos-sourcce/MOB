@@ -628,6 +628,10 @@ document.addEventListener('click',function(e){
 
 function railInsight(r){
  var host=document.getElementById('insight'); if(!host)return;
+ /* the panel is the Mission on the Compass and Insight everywhere else */
+ var hd=document.querySelector('.lsec[data-sec=you] .lsec-hd>span'), tn=hd&&hd.lastChild,
+  ttl=typeof TAB!=='undefined'&&S.tab===TAB.COMPASS?'Mission':'Insight';
+ if(tn&&tn.nodeType===3&&tn.nodeValue!==ttl)tn.nodeValue=ttl;
  /* Revoke the old voice session before the rail paints a new selection. */
  if(typeof fieldSayHold==='function')fieldSayHold();
  /* the talk ring's words follow the page it is on (ui/stksay.js) */

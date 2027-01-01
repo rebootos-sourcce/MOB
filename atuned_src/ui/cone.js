@@ -2142,6 +2142,9 @@ function csShow(){
   if(a.bottom>b.bottom)el.scrollTop+=a.bottom-b.bottom;
   else if(a.top<b.top)el.scrollTop-=b.top-a.top;}}
 function csCap(t){return String(t||'').replace(/(^|[.!?]\s+)([a-z])/g,function(m,a,b){return a+b.toUpperCase();});}
+/* what opens a stop, in words, read at run time */
+function csNeeds(s){var cq=clView().cq;
+ return 'Opens when your coherence reaches '+s.at+'.'+(cq===null?'':' Yours is '+Math.round(cq)+'.');}
 function csStations(){
  var V=clView(), out=[];
  CL_ORDER.forEach(function(nm,i){
@@ -2183,19 +2186,27 @@ function csTag(b){
  var dn=b.getAttribute('data-tg')==='dn', t=dn?csTies(p.dn):[];
  [].forEach.call(row.querySelectorAll('[data-tg]'),function(x){x.classList.toggle('on',x===b&&t.length>0);});
  CBOARD.answer(s.i,t);}
+/* the state of a stop, in words. Nearly open is 5 or fewer away */
+function csStateWord(s){
+ if(s.done)return 'Kept';
+ if(s.open)return 'Open to you';
+ var cq=clView().cq;
+ return cq!==null&&s.at-cq<=5?'Nearly open':'Further up the road';}
+/* a stop's hover: its idea, then its state */
+function csStopSay(s){return (LAW_IDEA[s.nm]?LAW_IDEA[s.nm]+'. ':'')+csStateWord(s)+'.';}
+function csAsk(s,R){return LAW_ASK[s.nm]||(R&&R.line)||'';}
 function csRow(s,on){
  var p=csPole(s), col=seatCol(s.seat);
- var mk=s.done?'<span class="cs-m" data-tip-k="Completed" data-tip="Every part of this station\u2019s seal is kept."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="'+col+'"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
-  :s.open?'<span class="cs-m" data-tip-k="Open" data-tip="Coherence has reached '+s.at+', where its teacher opens."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="'+col+'" stroke-width="2.6"/></svg></span>'
-  :'<span class="cs-m" data-tip-k="Shut" data-tip="Opens when coherence reaches '+s.at+'.">'+csLockSvg('var(--tw-dim,#8A827A)')+'</span>';
- var lk=s.open?'':'<span class="cs-lk">'+csLockSvg('var(--tw-dim,#6F675F)')+'<span>Opens at CQ '+s.at+'</span></span>';
+ var mk=s.done?'<span class="cs-m" data-tip-k="Kept" data-tip="Every part of it is done."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="'+col+'"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>'
+  :s.open?'<span class="cs-m" data-tip-k="Open to you" data-tip="Your coherence has reached it."><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="'+col+'" stroke-width="2.6"/></svg></span>'
+  :'<span class="cs-m" data-tip-k="Not open yet" data-tip="'+csNeeds(s)+'">'+csLockSvg('var(--tw-dim,#8A827A)')+'</span>';
  /* only the unfurled row carries its two tags: a button in a shut row would
     still be reached by the keyboard with nothing to see */
  var body=on?'<div class="cs-dv"></div>'+csTags(p):'';
  return '<div class="cs-r'+(on?' open':'')+'" data-cs="'+s.i+'" role="button" tabindex="0" aria-expanded="'+(on?'true':'false')+'"'
-  +' aria-label="Station '+(s.i+1)+', '+esc(s.nm)+(s.open?'':', opens at coherence '+s.at)+'"'
-  +' data-tip-k="'+esc(s.nm)+'" data-tip="Station '+(s.i+1)+', '+esc(s.seat)+'. '+(s.open?'Open.':'Opens at coherence '+s.at+'.')+'">'
-  +'<div class="cs-h"><span class="cs-n">'+(s.i+1)+'</span>'+csMarkOf(s,20)+'<span class="cs-nm">'+esc(s.nm)+'</span>'+mk+lk+'</div>'
+  +' aria-label="'+esc(s.nm)+', '+csStateWord(s)+'"'
+  +' data-tip-k="'+esc(s.nm)+'" data-tip="'+esc(csStopSay(s))+'">'
+  +'<div class="cs-h">'+csMarkOf(s,20)+'<span class="cs-nm">'+esc(s.nm)+'</span>'+mk+'</div>'
   +'<div class="cs-b"><div class="cs-bi">'+body+'</div></div></div>';}
 function csRailIn(){
  csWho();
@@ -2204,7 +2215,7 @@ function csRailIn(){
  BANDS.forEach(function(sn,q){
   var rows=T.filter(function(s){return s.seat===sn;}); if(!rows.length)return;
   h+=(q?'<div class="cs-hr"></div>':'')+'<div class="cs-g" role="group" aria-label="'+esc(sn)+'">'+rows.map(function(s){return csRow(s,s.i===CONE.cs);}).join('')+'</div>';});
- return '<div class="cs" role="listbox" aria-label="The 21 stations">'+h+'</div>';}
+ return '<div class="cs" role="listbox" aria-label="The road">'+h+'</div>';}
 /* every row is one height and the rail fills its column to the foot, so the
    column has no gap at the bottom and the rows are even (the comp's ROWH) */
 function csFit(){
@@ -2261,14 +2272,14 @@ function csFirst(t,n){var a=csSentences(t),o=a[0];for(var i=1;i<a.length&&(o+a[i
 function csPages(s){
  var R=null; try{R=recipeOf(s.k);}catch(e){}
  var p=csPole(s), P=[];
- if(s.story)P.push(['The station',esc(s.story)]);
+ if(LAW_IDEA[s.nm])P.push(['The idea',esc(LAW_IDEA[s.nm])+'.']);
  if(s.mech)P.push(['What it is',esc(csFirst(s.mech,118))]);
  if(p&&R){
   var d=DESCENT.filter(function(x){return x.nm===p.dn;})[0];
   var m=(p.dnm&&p.dnm[0])?p.dnm[0][1]:(d?d.d:'');
   if(m){m=csFirst(m,80).replace(/\.$/,''); m=m.charAt(0).toLowerCase()+m.slice(1);}
   P.push(['Why this challenge','It answers <b>'+esc(p.dn)+'</b>'+(m?': '+esc(m):'')+'.']);}
- if(R&&R.line)P.push(['The challenge',esc(R.line)+'. Release one behaviour and take on another.']);
+ if(R&&R.line)P.push(['The challenge',esc(csAsk(s,R).replace(/\.$/,''))+'. Release one behaviour and take on another.']);
  return P;}
 function csChev(d){return '<span class="cp-ar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="'+(d<0?'M7.5 2.5L4 6l3.5 3.5':'M4.5 2.5L8 6l-3.5 3.5')+'"/></svg></span>';}
 function csLk(txt){return '<span class="cp-lk">'+csLockSvg('var(--tw-dim,#6F675F)')+(txt?'<span>'+txt+'</span>':'')+'</span>';}
@@ -2309,10 +2320,10 @@ function csLevels(s,R){
    :here&&st==='done'&&!done?(kept?'Completed, ':'Put down, ')+days+' done, '+n+' days'
    :done?'Kept, '+n+' days'
    :n+' days'+(here&&open&&own?', not started':'');
-  var why=!open&&!done?'Opens at CQ '+s.at:(i>cur?'After Level '+i:'');
+  var why=!open&&!done?csStateWord(s):(i>cur?'After Level '+i:'');
   var ring=csRing(i+1,here?days/n:0,done,col), lab='Level '+(i+1);
   if(here)full='<div class="cp-c cp-lv on'+(lock?' lock':'')+'"><div class="cp-r">'+ring+'<div class="cp-m"><div class="cp-t">'+lab+'</div><div class="cp-s">'+sub+'</div></div>'
-   +(why?csLk(why):'')+'</div>'+(R.line?'<div class="cp-line">'+esc(R.line)+'</div>':'')+(acts?'<div class="cp-acts">'+acts+'</div>':'')+'</div>';
+   +(why?csLk(why):'')+'</div>'+(R.line?'<div class="cp-line">'+esc(csAsk(s,R))+'</div>':'')+(acts?'<div class="cp-acts">'+acts+'</div>':'')+'</div>';
   else half+='<div class="cp-c cp-lv half'+(lock?' lock':'')+'" tabindex="0" data-tip-k="'+lab+'" data-tip="'+(done?'Kept, '+n+' days.':why+'.')+'"><div class="cp-r">'+ring
    +'<div class="cp-m"><div class="cp-t">'+lab+'</div><div class="cp-s">'+(done?'Kept':n+' days')+'</div></div>'+(lock?csLk(''):'')+'</div></div>';});
  return full+(half?'<div class="cp-hs">'+half+'</div>':'');}
@@ -2341,7 +2352,7 @@ function csRitualCards(s,R){
 function csCards(s){
  var R=null; try{R=recipeOf(s.k);}catch(e){}
  var h='', sd=csSides(s), rit=csRituals(s);
- if(!R)h+='<div class="cp-empty">No challenge is written for this station yet.</div>';
+ if(!R)h+='<div class="cp-empty">No challenge is written for this one yet.</div>';
  else {
   h+=csLevels(s,R);
   if(sd)h+=csSideCard('Release','cp-red','cprel',sd.rel.length,!s.open)+csSideCard('Take on','cp-grn','cptk',sd.tk.length,!s.open);
@@ -2365,14 +2376,13 @@ function csCircleHtml(n){
  var c=CIRCLES.filter(function(x){return x.c===n;})[0]; if(!c)return '';
  var tied=csStations().filter(function(s){var p=csPole(s); return p&&csTies(p.dn).indexOf(n)>=0;});
  var held=!!csHeld()[n], names=tied.map(function(s){return s.nm;});
- var P=[['The sentence',esc(c.see)]];
- if(tied.length)P.push(['What answers it',esc(names.join(', ').replace(/, ([^,]*)$/,' and $1'))+(tied.length>1?' carry':' carries')+' the challenge that answers this circle.']);
+ var P=[['The way down',esc(c.see)]];
+ if(tied.length)P.push(['Answered by',esc(names.join(', ').replace(/, ([^,]*)$/,' and $1'))+'.']);
  var body=tied.length?tied.map(function(s){var R=recipeOf(s.k);
-   return '<div class="cp-c'+(s.open?'':' lock')+'"><div class="cp-r"><div class="cp-m"><div class="cp-t">'+esc(s.nm)+'</div><div class="cp-s">Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+'</div></div>'
-    +csBtn('data-st="'+s.i+'" aria-label="Open '+esc(s.nm)+'"','Open','sec')+'</div>'+(R&&R.line?'<div class="cp-line">'+esc(R.line)+'</div>':'')+'</div>';}).join('')
-  :'<div class="cp-empty">No station is tied to this circle yet, so there is no challenge to show here.</div>';
- return csShell('Circle '+n+(held?' \u00b7 <span class="cp-held">still held</span>':''),c.sin||c.nm,P,
-  tied.length?tied.length+(tied.length>1?' stations':' station'):'',body+csDownHtml());}
+   return '<div class="cp-c'+(s.open?'':' lock')+'"><div class="cp-r"><div class="cp-m"><div class="cp-t">'+esc(s.nm)+'</div><div class="cp-s">'+esc(s.seat)+', '+csStateWord(s)+'</div></div>'
+    +csBtn('data-st="'+s.i+'" aria-label="Open '+esc(s.nm)+'"','Open','sec')+'</div>'+(R&&R.line?'<div class="cp-line">'+esc(csAsk(s,R))+'</div>':'')+'</div>';}).join('')
+  :'';
+ return csShell(held?'<span class="cp-held">Still held</span>':'Behind you',circleName(c),P,'',body+csDownHtml());}
 /* THE GOING DOWN WORDS, 26 December. The descent carried eight written
    templates that no surface drew, in research prose and clinical names. Each
    row now has four short lines of its own (say, engine/data/compass.js) and
@@ -2386,8 +2396,8 @@ function csDownHtml(){
     +[['Shows',d.say.shows],['Starts',d.say.starts],['Way back',d.say.back]].map(function(x){
      return '<div class="cp-s">'+x[0]+'</div><div class="cp-line">'+esc(x[1])+'</div>';}).join('')+'</details>';}).join('');}
 function csStationHtml(s){
- var ey='Station '+(s.i+1)+', '+esc(s.seat)+(s.open?'':' \u00b7 opens at CQ '+s.at)+(s.done?' \u00b7 completed':'');
- return csShell(ey,s.nm,csPages(s),s.open?'':'Locked',csCards(s));}
+ var ey=esc(s.seat)+(s.open&&!s.done?'':' \u00b7 '+csStateWord(s));
+ return csShell(ey,s.nm,csPages(s),'',csCards(s));}
 /* the four sides of the challenge: Release and Take on turn together */
 function csSide(j){
  var s=csStations()[CONE.cs], sd=s&&csSides(s); if(!sd)return;
