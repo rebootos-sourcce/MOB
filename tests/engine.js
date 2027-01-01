@@ -15883,7 +15883,7 @@ g('the three price cards, 29 December');
  ok(planNeed('hy').k==='one','a lock names Tier 1');
  ok(!planBuyable('two')&&!planBuyable('three')&&!planBuyable('four'),'no other rung can be bought');
  ok(planLadder(paid('two')).some(r=>r.k==='two'&&r.now&&r.price===29)&&planSight(paid('two')).all&&planAllowance(paid('two'),100).of===800,'somebody on tier two keeps their plan, price, patterns and sight');
- ok(planCardLines('free').join('|')==='100 patterns, then 10 a week|30 minutes of talking a month|Your own reading','Tier 0 lists what it grants, got '+planCardLines('free').join('|'));
+ ok(planCardLines('free').join('|')==='100 patterns, then 10 a week|30 minutes of talking, then 10 a month|Your own reading','Tier 0 lists what it grants, got '+planCardLines('free').join('|'));
  ok(planCardLines('one').join('|')==='400 new patterns a month|240 minutes of talking a month|Every layer of your reading','Tier 1 lists 400, 240 and every layer');
  ok(planCardLines('four')[0]==='Everything in Tier 1'&&planCardLines('two')[0]==='800 new patterns a month','Practitioner builds on Tier 1, and an older plan lists its own grant');
  ok(!/energy|pack|affirmation/i.test(['free','one','four'].map(k=>planCardLines(k).join()).join()),'no card names the energy body, packs or affirmations');

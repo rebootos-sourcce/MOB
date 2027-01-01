@@ -282,7 +282,7 @@ var GUIDE={
     from ui/intakeui.js: iqHeroHtml, iqPathRail, iqWho, the three extra
     blocks and the hand sliders). Scoped to #iqp, because the Avatar's menu
     borrows the same body. */
- iqp:{nm:'Intake', rows:[
+ iqp:{nm:'Refine CQ', rows:[
   {q:'#iqp .iqa-hero', ic:'acc', nm:'Energetics',
    say:'Your CQ, how closely you keep the 21 laws, and how many of them are measured.'},
   {q:'#iqmore', ic:'person', nm:'Profile',
@@ -390,6 +390,8 @@ function guideKey(){
  var t=(typeof TABREAL==='function')?TABREAL(S.tab):S.tab;
  if(t===TAB.STORY)return (typeof STV!=='undefined'&&STV&&STV.dash)?'dashboard':'discover';
  if(t===TAB.INTAKE){
+  /* every question, under Refine CQ, has the old Intake page's own cards */
+  if(typeof avQallOn==='function'&&avQallOn())return 'iqp';
   var sub=(typeof AV!=='undefined'&&AV&&AV.sub)||'becoming';
   return sub==='becoming'?'avatar':('avatar.'+sub);}
  var d=null; for(var i=0;i<TABDEF.length;i++)if(TABDEF[i].k===t)d=TABDEF[i];

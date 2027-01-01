@@ -44,7 +44,7 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
    if(OB.open)obClose(); loadP(0); const o={go:{}};
    for(const [nm,t,q] of [['Ritual',TAB.RITUAL,'.r9-cqgo'],['Compass',TAB.COMPASS,'[data-cl="src"][data-iqgo]'],['Field',TAB.FIELD,'.kb[data-q="cq"]']]){
     if(nm==='Field'&&innerWidth<=900)continue;
-    setTab(t); render(); await W(900); const e=[...document.querySelectorAll(q)].filter(vis)[0]; o.go[nm]=!!e; if(e){e.click(); await W(200); o.go[nm]=S.tab===TAB.QUESTIONS;}}
+    setTab(t); render(); await W(900); const e=[...document.querySelectorAll(q)].filter(vis)[0]; o.go[nm]=!!e; if(e){e.click(); await W(200); o.go[nm]=(S.tab===TAB.INTAKE&&document.body.classList.contains('av-qall'));}}
    setTab(TAB.IMPRINTS); render(); await W(400); IMP_GROUP='story'; render(); await W(200);
    const t=[...document.querySelectorAll('.ip-tell')].filter(vis)[0]; o.tell=t&&[t.textContent,t.getBoundingClientRect().height]; o.txt=(document.querySelector('.ip-none')||{}).textContent;
    loadP(1); setTab(TAB.RITUAL); render(); await W(300); o.ex=document.querySelectorAll('.r9-cqgo').length; return o;});
@@ -53,7 +53,7 @@ let P=0,F=0; const ok=(c,m)=>{if(c){P++;console.log('  ok    '+m);}else{F++;cons
      door, pressed with the pointer as a person would, past the first visit card */
   if(w<=900){await p.evaluate(()=>{loadP(0); setTab(TAB.FIELD); render();}); await p.waitForTimeout(900);
    const x=p.locator('.pp-x'); if(await x.isVisible())await x.click();
-   r.go.Field=await p.locator('.stbtn[data-start="questions"]').first().click({timeout:5000}).then(()=>p.waitForTimeout(300)).then(()=>p.evaluate(()=>S.tab===TAB.QUESTIONS),()=>false);
+   r.go.Field=await p.locator('.stbtn[data-start="questions"]').first().click({timeout:5000}).then(()=>p.waitForTimeout(300)).then(()=>p.evaluate(()=>(S.tab===TAB.INTAKE&&document.body.classList.contains('av-qall'))),()=>false);
    await p.evaluate(()=>loadP(1));}
   ok(Object.values(r.go).every(Boolean),'a dash for CQ on Ritual, Compass and Field is a press to the questions, '+JSON.stringify(r.go)+' at '+w);
   /* CHANGED 25 December, his words over the line and its button: "What's that junk?" */

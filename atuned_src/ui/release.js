@@ -260,6 +260,8 @@ function relStart(){
  /* the observer test stands before a person's first release and starts it when it is over (ui/firsttests.js) */
  if(RUN.morn&&!mornGo())return;
  if(ftBefore(relStart))return;
+ /* a read aloud that will not fit the month's talking time offers the screen (ui/talktime.js) */
+ if(typeof talkRunFits==='function'&&!talkRunFits())return;
  if(typeof sfx==='function')sfx('begin',true);
  /* a grip run is never shorter than its five words (engine/grip.js) */
  if(gripRun()&&RUN.dose<GRIP_FLOOR)RUN.dose=GRIP_FLOOR;
@@ -1147,6 +1149,7 @@ function relAudioSet(k,v,enable){
  return uiSet(k,v,null,enable);
 }
 function relListenMode(){
+ if(RUN.id&&RUN.screen===RUN.id)return false;
  if(RUN.morn)return !mornRead();
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.releaseMode==='listen');}
 function relVoiceName(){
@@ -1154,14 +1157,14 @@ function relVoiceName(){
  return ['marin','cedar','coral','sage'].indexOf(name)>=0?name:'marin';}
 function relVoiceCan(){
  return typeof studioCan==='function'&&studioCan();}
-function relVoiceOn(){ return relVoiceWanted()&&relVoiceCan(); }
+function relVoiceOn(){ return !(RUN.id&&RUN.screen===RUN.id)&&relVoiceWanted()&&relVoiceCan(); }
 /* what each failure means for the run, in words. The server's own sentence
    for a 503 names a setting on the server, so it is not shown; a 401 is a
    sign in the server has ended, which ui/auth.js authCheck says on its own.
    Every one of them ends the same way, on the screen and never in another
    voice. */
 function relStudioLostSay(st,code){
- if(voiceMonth(st,code))return 'This month\'s talking time is used up, so the rest of the run reads on the screen. Typing still works.';
+ if(voiceMonth(st,code))return 'That\u2019s our talking time for this month, so the rest of the run reads on the screen.';
  if(st===503)return 'The voice is not switched on at the server yet, so the run reads on the screen.';
  if(st===429)return 'Today\'s voice lines are used up, so the rest of the run reads on the screen.';
  if(st===401)return 'You were signed out, so the rest of the run reads on the screen.';

@@ -579,7 +579,7 @@ function anaRender(){
     it declares itself an empty state, the one thing the no caption rule
     lets a surface say under a box, so tests/nocaption.js reads it as kept. */
  var unm=SI.filter(function(l){return !lawIn(l.nm);}).length;
- var qtab=(TABDEF.filter(function(t){return t.k===TAB.QUESTIONS;})[0]||{}).nm||'Intake';
+ var qtab='Refine CQ';
  if(unm)out+='<p class="sum-p" style="margin-top:12px" data-say="empty"><b>'+unm+'</b> law'+(unm===1?' is':'s are')
   +' not answered yet. Answer them in '+esc(qtab)+'.</p>';
  out+=anaHot(r);
