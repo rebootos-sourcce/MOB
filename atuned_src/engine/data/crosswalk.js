@@ -92,8 +92,7 @@ function xwRows(){
   out.push({id:'law:'+s.nm, label:'alias', kind:'law', of:xwStationId(t), nm:s.nm, seat:s.b,
    recipe:xwRecipeIds(t), gate:{kind:'cq', at:bd?bd.lo:null}, src:'LAW_TEACHER.'+s.nm});});
  BANDS.forEach(function(b){
-  var bd=compassBandOf(b), last=BANDS.indexOf(b)===BANDS.length-1;
-  var of=xwStationKeys().filter(function(k){var q=POLE_UNLOCK[k]; return q>=bd.lo&&(q<bd.hi||last);})
+  var of=xwStationKeys().filter(function(k){return compassTurnOf(k)===b;})
    .map(xwStationId);
   out.push({id:'seal:'+b, label:'legacy mark', kind:'seal', nm:b+' seal', seat:b, recipe:null,
    gate:{kind:'seal', of:of}, src:'clSvg band seal'});});

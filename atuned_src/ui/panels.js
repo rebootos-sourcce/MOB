@@ -854,6 +854,13 @@ function lightRead(){
 function lightKeep(k){
  try{ if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false; STORE.set(LIGHT_KEY,k); return STORE.get(LIGHT_KEY)===k; }
  catch(e){ return false; }}
+/* THE MOON ON THE BAR, 1 January 2027. Pressed is dark, and it is drawn and
+   named off the same row of the table Display reads. */
+function lightBtn(){
+ var b=$('moonbtn'), d=LIGHTINGS[1], on=S.theme===d[0]; if(!b)return;
+ b.title=d[1]; b.setAttribute('aria-pressed',on?'true':'false');
+ b.querySelector('path').setAttribute('d',d[3]);
+ b.onclick=function(){setLighting(on?LIGHT_HOME:d[0]); if(S.tab===TAB.SETTINGS&&typeof renderAccount==='function')renderAccount();};}
 /* ANY NAME THAT IS NOT ONE OF THE TWO IS SNOW, silently. */
 function setLighting(k,boot){
  k=lightKnown(k)?k:LIGHT_HOME;
@@ -861,7 +868,7 @@ function setLighting(k,boot){
  S.theme=k;
  document.body.classList.add('snow');
  document.body.classList.toggle('snowdark',k==='snowdark');
- twinPaint();
+ twinPaint(); lightBtn();
  /* the CQ ring's rim stands on the page, so its ink is the page's */
  if(window.SrcFace&&SrcFace.inkRead)SrcFace.inkRead();
  rebuildSwatches(); render();
