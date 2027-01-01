@@ -15862,18 +15862,26 @@ g('nothing a person did not say is written on them, 1 January');
 {
  const fresh=()=>{const p=E.blankProfile('Kit');SI.forEach(l=>p.laws[l.nm]=10);E.loadProfile(p);compute();};
  const held=()=>CHARGES.filter(c=>S.charge[c]>0).join();
- const addrs=()=>Object.keys(S.addr).filter(k=>S.addr[k]>0);
+ const addrs=()=>Object.keys(S.addr).filter(k=>S.addr[k]>0).map(k=>W.filter(n=>n.i==k)[0]);
  const tell=t=>{fresh();E.applyStory(t);E.applyStoryAddr(t);compute();};
- ['She shouted at me.','My dad hit me.','She left me.','My mum died.','My chest is tight.'].forEach(t=>{
-  tell(t);
-  ok(held()===''&&addrs().length===0,'"'+t+'" names no feeling, so nothing is written, got '+(held()||'-'));
-  ok(E.sniffStory(t).axes.every(a=>a.shadow===0)&&E.sniffStory(t).saboteurs.length===0,'and no habit or offer is read off it');});
+ const noHabit=t=>E.sniffStory(t).axes.every(a=>a.shadow===0)&&E.sniffStory(t).saboteurs.length===0;
+ /* only guessed: one feeling, one address, a third, off the nine totals */
+ [['My dad hit me.','Fear'],['She left me.','Sad'],['I cried all night.','Sad'],['My mum died.','Sad']].forEach(x=>{
+  tell(x[0]); const a=addrs(), put=E.parseStory(x[0]).put;
+  ok(held()===''&&a.length===1&&a[0].cf===x[1],'"'+x[0]+'" is one guess, '+x[1]+' at one address, got '+a.map(n=>n.cf).join()+' totals '+held());
+  ok(put.length===1&&put[0].guess===true&&noHabit(x[0]),'and it is marked a guess and builds no habit');});
+ ['She shouted at me.','My dad hit me.','My boss shouted at me.'].forEach(t=>{tell(t);
+  ok(!S.charge.Anger&&addrs().every(n=>n.cf!=='Anger'),'"'+t+'" is never written as their own anger');});
  tell('My boss shouted at me and I felt afraid. My throat closed up.');
  ok(held()==='Fear','being shouted at is not their anger: only the fear they named, got '+held());
+ ok(addrs().some(n=>n.b==='Throat')&&addrs().every(n=>n.cf!=='Anger'),'and the throat they named is written');
+ [['My chest is tight.','Heart'],['I felt it in the pit of my stomach.','Sacral'],['My jaw ached all day.','Throat'],['My hips lock up.','Sacral']].forEach(x=>{
+  tell(x[0]); ok(addrs().some(n=>n.b===x[1])&&held()==='','"'+x[0]+'" is written at the '+x[1]+', got '+addrs().map(n=>n.b).join());});
+ ['I painted my bedroom.','My chest went warm and loose.','My head is full of recipes.','This traffic is killing me.'].forEach(t=>{
+  tell(t); ok(held()===''&&addrs().length===0,'"'+t+'" writes nothing, got '+addrs().map(n=>n.b).join());});
  [['I am livid.','Anger'],['I was panicking.','Fear'],['I feel betrayed.','Disgust'],['I have so much grief.','Sad']].forEach(x=>{
   tell(x[0]);
-  ok(held()===x[1],'"'+x[0]+'" names '+x[1]+' and it is written, got '+(held()||'-'));
-  ok(addrs().length===0,'and no address it did not name');});
+  ok(held()===x[1],'"'+x[0]+'" names '+x[1]+' and it is written, got '+(held()||'-'));});
  const p=E.parseStory('My dad hit me.');
  ok(p.imprints.length>0&&E.storySaid(p).length===0,'the guess is still in the reading, to be shown as one and asked about');
 }

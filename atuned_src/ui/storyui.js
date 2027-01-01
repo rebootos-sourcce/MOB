@@ -1828,8 +1828,9 @@ function stFound(parsed){
  var draft=arguments.length?parsed:storyPlace(stAcceptedParse(),stPlacedNow());
  var found=[], named=0;
  [false,true].forEach(function(inf){
-  if(draft)draft.imprints.forEach(function(im){var n=BY[im.node];
-   if(!!im.inferred===inf&&n&&n.cf&&found.indexOf(n)<0)found.push(n);});
+  /* what would be written: their own first, then the places and the one guess */
+  if(draft)(inf?draft.put:storyPlaced(draft).concat(storySaid(draft))).forEach(function(im){var n=BY[im.node];
+   if(n&&n.cf&&found.indexOf(n)<0)found.push(n);});
   if(!inf)named=found.length;});
  found.named=named;
  return draft?found:STV.lastFound;}
@@ -1960,7 +1961,7 @@ function stCommit(chime){
     the write below only runs for the branch that found something. */
  if(again){k=last.imprints; bands=last.bands; kept=STV.lastFound;}
  var moved=null;
- if(k&&!again){
+ if((k||parsed.put.length)&&!again){
   var before=storyNow();
   applyStory(ST_TEXT,vkept); applyStoryAddr(ST_TEXT,vkept,placed);
   var counterText=storyTextForCounters(ST_TEXT,vkept);
@@ -2093,9 +2094,10 @@ function stCommit(chime){
  /* an entry srcSafe stopped is reported as kept and nothing else: the line
     beside it already says so, and "nothing read as charge" would be a claim
     about the words. And no sound, Emmy's ruling: a chime is a reward. */
- var ns=again?k:storySaid(parsed).length;
+ var wrote=storyShown(parsed), ns=again?k:wrote.length;
+ var guessed=!again&&ns&&wrote.every(function(x){return x.guess;});
  status((safe?'Kept.':ns?'Committed. '+ns+(ns===1?' imprint':' imprints')+' written to the field.'
-  +' They are in your bank, ready to release.'
+  +(guessed?' That is a guess.':'')+' They are in your bank, ready to release.'
   :k?'Kept. No feeling was named, so nothing moved.'
   :'Kept. Nothing here read as charge, so nothing moved.')
   +(hid?' '+hid+(hid===1?' word':' words')+' hidden behind stars by dictation could not be read.':''));

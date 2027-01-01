@@ -1843,11 +1843,16 @@ function parseStoryEntry(entry){
    one nobody answered, and returns p exactly as it came. */
 function storyPlace(p,placed){
  if(!p||!Array.isArray(placed)||!placed.length)return p;
- var imprints=p.imprints.slice(), bands=Object.assign({},p.bands);
+ var imprints=p.imprints.slice(), bands=Object.assign({},p.bands), put=(p.put||[]).slice();
  placed.forEach(function(r){
   if(!r||!K2BAND[r.seat]||!K2BAND[r.at]||r.seat===r.at)return;
   var bn=K2BAND[r.at], all=W.filter(function(n){return n.b===bn&&n.cf;});
   if(!all.length)return;
+  /* the address only rows follow the person too, and are now at their place */
+  put=put.map(function(x){
+   if(x.from!==r.seat)return x;
+   var n=all.filter(function(a){return a.cf===x.fetter;}).sort(function(a,b){return (b.susc||1)-(a.susc||1);})[0]||all[0];
+   return Object.assign({},x,{node:n.i,name:n.k,band:bn,fetter:n.cf,from:r.at,was:r.seat,placed:r.w,place:true});});
   var moving=imprints.filter(function(im){return im.from===r.seat;});
   if(!moving.length)return;
   imprints=imprints.filter(function(im){return im.from!==r.seat;});
@@ -1875,7 +1880,7 @@ function storyPlace(p,placed){
    var seg=all.filter(function(n){return n.cf===g.f;}).sort(bySusc).slice(0,4);
    if(!seg.length){imprints.push(mk(all[0],g.amt,{f:g.f,inferred:false,stated:true})); return;}
    seg.forEach(function(n){imprints.push(mk(n,g.amt/seg.length,{f:g.f,inferred:false}));});});});
- return Object.assign({},p,{imprints:imprints, bands:bands});}
+ return Object.assign({},p,{imprints:imprints, bands:bands, put:put});}
 /* WHERE A SAYING LANDS. On its own address, on the scale and under the cap of
    ten every seat has, whatever is left of it once the person's own words are
    counted. Always inferred: the place is scored and not told. A cueFet word has
@@ -2116,7 +2121,16 @@ function parseStory(text,verdicts){
     load, so a good word in there would be counted as pain. Safe text reads
     no light, as it reads nothing else. */
  imprints.forEach(function(im){im.polarity='weight';});
- return {hits:hits, bands:byBand, charges:byChg, named:named, weights:nm, imprints:imprints,
+ /* a seat whose only naming word is weeping reads as a guess */
+ var weepAt={}, sayAt={}, bandAt={};
+ hits.forEach(function(h){if(h.band&&h.at!=null)bandAt[h.at]=h.band;});
+ hits.forEach(function(h){if(!(h.charge||h.fet)||h.at==null||!bandAt[h.at])return;
+  if(WEEP[h.t])weepAt[bandAt[h.at]]=h.charge?CHG2FET[h.charge]:h.fet; else sayAt[bandAt[h.at]]=1;});
+ imprints.forEach(function(im){if(weepAt[im.from]&&!sayAt[im.from])im.weep=true;});
+ var wept={}; imprints.forEach(function(im){if(im.weep)wept[im.fetter]=1;});
+ imprints.forEach(function(im){if(!im.weep)delete wept[im.fetter];});
+ return {wept:wept, put:srcSafe(text)?[]:storyPut(text,hits,imprints,byBand,storyDeclinedSeats(verdicts)),
+  hits:hits, bands:byBand, charges:byChg, named:named, weights:nm, imprints:imprints,
   light:srcSafe(text)?[]:storyLight(text),
   path:pathOf(hits),
   words:hits.filter(function(h){return h.kind!=='adj';}).length,
@@ -2461,14 +2475,92 @@ function unmarkedOf(t,p){
    and asked about. It is never written on them.
 
      storySaid    the feeling is theirs: they named it (felt, below), or their
-                  words chose the address. For charge, habits and counts.
-     storyPlaced  their words chose the address too. For anything per address.
+                  words chose the address. For charge, habits and quests.
+     storyPlaced  their words chose the address or named the place. For the
+                  views that hang a story on an address.
+     p.put        written at an address and nowhere else (storyPut, below): a
+                  body place they named, and the one guess.
+     storyShown   what a person is shown as written: storyPlaced and p.put.
 
    New readings only: a saved record keeps what it holds. */
 function storySaid(p){
- return ((p&&p.imprints)||[]).filter(function(im){return !im.inferred||im.felt;});}
+ return ((p&&p.imprints)||[]).filter(function(im){return !im.weep&&(!im.inferred||im.felt);});}
 function storyPlaced(p){
- return ((p&&p.imprints)||[]).filter(function(im){return !im.inferred;});}
+ return ((p&&p.imprints)||[]).filter(function(im){return !im.weep&&!im.inferred;})
+  .concat(((p&&p.put)||[]).filter(function(im){return im.place;}));}
+function storyShown(p){
+ var seen={}; return storyPlaced(p).concat(storySaid(p),(p&&p.put)||[]).filter(function(im){
+  if(seen[im.node])return false; seen[im.node]=1; return true;});}
+/* THE PLACE WE WRITE, 1 January. "A body place they named is written as that
+   place, whether or not a feeling was named." SOMA_PLACE is the codex's own and
+   moves a sensation; these add the plain places it is silent on, our pick. */
+var PLACE_ADDED={shoulder:'throat',shoulders:'throat',hip:'sacral',hips:'sacral',head:'eye',temples:'eye',
+ 'lower back':'root'};
+var PLACE_NOT=/^(?:body|skin|back|plexus|muscles|abdomen|celiac|hypogastric|pudendal)$/;
+var PLACE_FEELS=/\b(?:ache[sd]?|aching|hurts?|hurting|sore|tight\w*|tense\w*|tension|lock(?:s|ed|ing)?|twist\w*|knot\w*|lump|clench\w*|heavy|pressure|drop(?:s|ped)?|clos(?:e|es|ed|ing)|prickl\w*|cold|burn\w*|sick|sink\w*|sank|pound\w*|shak\w*|carry\w*|grind\w*|stiff|numb|churn\w*|squeez\w*|stuck|tingl\w*|crawl\w*|settled|sitting|sit there|climb\w*|up by|c[oa]me down|said|twinge|flutter\w*)\b/;
+var PLACE_EASE=/\b(?:warm|loose|relaxed|lighter|soft|comfortable)\b/;
+var PLACE_NONE=/\b(?:no|not|never|isnt|doesnt|wasnt)\s+(?:\w+\s+)?(?:tight|sore|tense|hurting|hurt|ache|aching|pain)\b/;
+function placesNamed(text){
+ var seat={}, out=[], words=[];
+ Object.keys(SOMA_PLACE.seat).concat(Object.keys(PLACE_ADDED)).forEach(function(w){
+  if(PLACE_NOT.test(w))return; words.push(w); seat[w]=PLACE_ADDED[w]||SOMA_PLACE.seat[w];});
+ words.sort(function(a,b){return b.length-a.length;});
+ var re=new RegExp('\\bmy(?: \\w+)?? ('+words.join('|')+')\\b');
+ String(text||'').toLowerCase().replace(/['\u2019]/g,'').split(/[.!?;\n]+|\bbut\b/).forEach(function(part){
+  var m=re.exec(part); if(!m||PLACE_EASE.test(part)||PLACE_NONE.test(part)||!PLACE_FEELS.test(part))return;
+  if(out.indexOf(seat[m[1]])<0)out.push(seat[m[1]]);});
+ return out;}
+/* WEEPING IS WHAT A BODY DID, so the sadness it points at is our guess. */
+var WEEP=wordSet('cry cried cries crying sob sobbed sobbing tears wept weeping');
+/* SOMETHING DONE TO THEM IS NEVER THEIR OWN ANGER. The feeling a guess takes
+   instead: loud or violent acts read as fear, the rest as sadness. */
+var DONE_LOUD=/^(?:shout|yell|scream|hit|slap|punch|slam|snap|threw|smash|raise[sd]? (?:his|her|their) voice|swore|swears|lash)/;
+var DONE_QUIET=/^(?:talk(?:ed|s|ing)? (?:right )?over|interrupt|cut me off|cuts me off|ignor|criticis|criticiz|told me off|shut me down|shuts me down|told me to shut|tells me to shut|would not listen|wouldnt listen|nobody listen|no one listen|let go|got let go|was let go)/;
+function doneTo(hits,src){
+ var out=null;
+ hits.forEach(function(h){
+  var t=String(h.t), k=DONE_LOUD.test(t)?'Fear':(DONE_QUIET.test(t)?'Sad':null);
+  if(!k||h.at==null||/ i(?: just| then| really)? $/.test(src.slice(0,h.at+1)))return;
+  if(!out||k==='Fear')out=k;});
+ return out;}
+/* WHAT IS WRITTEN AT AN ADDRESS ALONE. A named place, at one address there; and
+   when nothing was said, ONE guess: the best supported feeling, one address, a
+   third of the weight, marked guess. Never four names. It stays off the nine
+   totals, so it builds no habit and no quest. */
+var PLACE_AMT=4;   /* the lightest word the lexicon holds, 12, on the same third */
+function storyPut(text,hits,imprints,byBand,declined){
+ var said=storySaid({imprints:imprints}), seats=placesNamed(text).filter(function(k){return !declined[k];});
+ var best=function(list){var by={}, top=null;
+  list.forEach(function(im){by[im.fetter]=(by[im.fetter]||0)+im.amt; if(top===null||by[im.fetter]>by[top])top=im.fetter;});
+  return top?{f:top,amt:by[top]}:null;};
+ var at=function(k,f,o){
+  var bn=K2BAND[k], all=W.filter(function(n){return n.b===bn&&n.cf;}).sort(function(a,b){return (b.susc||1)-(a.susc||1);});
+  var n=all.filter(function(x){return x.cf===f;})[0];
+  /* the place has no address for that feeling, so the feeling here is ours:
+     the best supported one at this seat, and the guess's third of the weight */
+  if(!n){var here=best(imprints.filter(function(im){return im.from===k&&!(to&&im.fetter==='Anger');}));
+   var tally={}; all.forEach(function(x){tally[x.cf]=(tally[x.cf]||0)+1;});
+   var g2=here?here.f:Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];}).filter(function(c){return !(to&&c==='Anger');})[0];
+   n=all.filter(function(x){return x.cf===g2;})[0]||all[0];
+   if(!o.guess){o.guess=true; o.amt=o.amt/3;}}
+  if(!n)return null;
+  var im={node:n.i, name:n.k, band:bn, fetter:n.cf, inferred:true, amt:Math.round(o.amt*10)/10, from:k, polarity:'weight'};
+  if(o.place)im.place=true; if(o.guess)im.guess=true; return im;};
+ var out=[], sure=best(said);
+ var guess=null, to=doneTo(hits,normMap(text).s);
+ if(!sure){
+  var g=best(imprints);
+  if(g&&g.f==='Anger'&&to){var rest=best(imprints.filter(function(im){return im.fetter!=='Anger';}));
+   g={f:rest?rest.f:to, amt:g.amt};}
+  guess=g;}
+ seats.forEach(function(k){
+  if(said.some(function(im){return !im.felt&&!im.inferred&&im.from===k;}))return;
+  var amt=byBand[k]?Math.min(10,byBand[k]/3):PLACE_AMT, f=(sure||guess||{}).f;
+  var im=at(k,f,{amt:sure?amt:amt/3, place:true, guess:!sure}); if(im)out.push(im);});
+ if(guess&&!out.length){
+  var from=imprints.filter(function(im){return im.fetter===guess.f;})[0]||imprints[0];
+  var one=at(from.from,guess.f,{amt:guess.amt/3, guess:true}); if(one)out.push(one);}
+ return out;}
 /* A WORD THAT NAMES A FEELING AND HAS NO ROW IN THE ADJECTIVE TABLE, so its
    imprint reads as a fallback although the person said what they feel. Names
    only: what happened (shouted, died, lied), what a body did (chest tight) and
@@ -2494,7 +2586,7 @@ function applyStory(text,verdicts){
  storySaid(p).forEach(function(im){ var f=im.fetter; if(!f) return;
   touched[f]=(touched[f]||0)+im.amt;});
  /* an adjective sharpens which fetter; repeated mentions weigh more */
- p.named.forEach(function(f,i){ touched[f]=(touched[f]||0)+0.8/(1+i*0.5); });
+ p.named.forEach(function(f,i){ if(!p.wept[f])touched[f]=(touched[f]||0)+0.8/(1+i*0.5); });
  Object.keys(touched).forEach(function(f){
   S.charge[f]=clamp((S.charge[f]||0)+touched[f]*0.35,0,10);});
  /* the coherent words pull the other way */
@@ -2533,8 +2625,8 @@ function applyStory(text,verdicts){
 function applyStoryAddr(text,verdicts,placed){
  if(showRefuse('story'))return {applied:{}, refused:'example'};
  var p=storyPlace(parseStory(text,verdicts),placed), touched={};
- p.imprints.forEach(function(im){
-  if(im.inferred||im.node==null)return;
+ p.imprints.filter(function(im){return !im.inferred&&!im.weep;}).concat(p.put||[]).forEach(function(im){
+  if(im.node==null)return;
   touched[im.node]=(touched[im.node]||0)+im.amt;});
  Object.keys(touched).forEach(function(k){
   S.addr[k]=clamp((S.addr[k]||0)+touched[k]*0.35,0,10);});

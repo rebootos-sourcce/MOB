@@ -470,7 +470,7 @@ function avStories(){
   if(!e||typeof e.text!=='string'||storyReleased(e,rc))return;
   var ck='name\u0001'+e.text, nm=C&&C[ck]!==undefined?C[ck]:storyOpen(e.text); if(C)C[ck]=nm;
   if(!nm)return;
-  var seen={}, L=storyPlaced(parseStoryEntryCached(e,C,CURP.soul)).map(function(im){return BY[im.node];})
+  var seen={}, L=storyShown(parseStoryEntryCached(e,C,CURP.soul)).map(function(im){return BY[im.node];})
    .filter(function(n){if(!n||!n.cf||!(n.sq>0)||seen[n.i])return false; seen[n.i]=1; return true;})
    .sort(function(a,b){return b.sq-a.sq;});
   if(L.length)out.push({story:true,t:e.t,text:e.text,k:nm,nodes:L,ids:L.map(function(n){return n.i;}),i:L[0].i,b:L[0].b,cf:L[0].cf,sq:L[0].sq});});
@@ -3827,7 +3827,7 @@ function avSeatAdd(b){
  if(!statusSaved()){
   if(old)P[at]=old; else P.pop();
   av.built=was.built; av.at=was.at; av.status=was.status; return;}
- var send=!old||old.notbe!==pr.notbe, p=parseStory(pr.notbe), k=p.imprints.length, msg;
+ var send=!old||old.notbe!==pr.notbe, p=parseStory(pr.notbe), k=p.imprints.length||p.put.length, msg;
  if(send&&k&&S.who===0){
   var before=storyNow();
   applyStory(pr.notbe); applyStoryAddr(pr.notbe); verpApply(pr.notbe); leanApply(pr.notbe);
@@ -3842,7 +3842,7 @@ function avSeatAdd(b){
      commit makes it (pSaveSnap, engine/schema.js), not two that can half land */
   pSaveSnap();
   var sv=(typeof saveState==='function')?saveState():{ok:true};
-  var ns=storySaid(p).length;
+  var ns=storyShown(p).length;
   msg=sv.ok?(old?'Changed. ':'Added. ')+(ns?ns+(ns===1?' imprint':' imprints')+' written to the field.'
     :'No feeling was named, so nothing went to the field.')
    :'The story is kept, and the journal entry was not saved. Storage is full or blocked.';

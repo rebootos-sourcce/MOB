@@ -124,7 +124,7 @@ function impGhosts(){
  if(!ST_PARSED||!stMine())return [];
  var out={},seen={},order=[];
  /* said only: a guess never lands, so it is not drawn as about to */
- storySaid(ST_PARSED).forEach(function(im){
+ storyShown(ST_PARSED).forEach(function(im){
   if(seen[im.node])return; seen[im.node]=1;
   var n=BY[im.node]; if(!n)return;
   if(n.sq>=4)return;                 /* already live, not a ghost */
