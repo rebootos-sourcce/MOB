@@ -1155,9 +1155,11 @@ function hubCardPaint(){
   if(box){box.insertAdjacentHTML('beforeend','<div class="st-hcard" id="hubcard" role="group" aria-label="SeaQ offers" hidden></div>'); c=box.lastChild;}}
  if(!c)return;
  var friendAskOn=typeof friendAskShows==='function'&&friendAskShows();
+ if(typeof seaqBefore==='function')seaqBefore();
  c.classList.remove('st-hnote');
  if(friendAskOn&&!HUB.armed&&!HUB.hush){c.style.visibility=''; c.classList.remove('st-hsize'); c.hidden=false;
-  c.classList.add('st-hnote'); c.innerHTML='<span class="st-hheard">'+hubEsc(FRIEND_ASK)+'</span><button type="button" class="st-qrl-btn" id="friendyes">Yes</button><button type="button" class="st-qrl-btn" id="friendno">Not now</button>'; return;}
+  c.classList.add('st-hnote'); var st=seaqMay()&&seaqMaskOk();
+  c.innerHTML='<span class="st-hheard">'+hubEsc(st?SEAQ_ASK:FRIEND_ASK)+'</span><button type="button" class="st-qrl-btn" id="friendyes">'+(st?'Okay':'Yes')+'</button><button type="button" class="st-qrl-btn" id="friendno">Not now</button>'; return;}
  /* under a press the card is neither drawn nor taken away: one already standing keeps its room, unseen, so
     nothing under or over it moves */
  if(typeof cqBare==='function'&&cqBare()&&!HUB.tap&&!friendAskOn){clearTimeout(HUB_CARD_T); clearTimeout(HUB_SET_T); c.hidden=true; c.innerHTML=''; return;}
@@ -1168,7 +1170,7 @@ function hubCardPaint(){
  clearTimeout(HUB_CARD_T);
  /* what she named, to press (ui/srcfriend.js) */
  if(!on&&HUB.tap&&CURP&&HUB.tap.pid===CURP.id){
-  c.innerHTML='<button type="button" class="st-qrl-btn" id="hubyes">'+hubEsc(HUB.tap.label)+'</button>'; c.classList.remove('st-hsize'); c.hidden=false; return;}
+  c.innerHTML='<button type="button" class="st-qrl-btn" id="hubyes">'+hubEsc(HUB.tap.label)+'</button>'+(HUB.tap.kind==='ask'&&friendOn()?'<button type="button" class="st-qrl-btn" id="hubno">Not now</button>':''); c.classList.remove('st-hsize'); c.hidden=false; return;}
  if(!on){c.hidden=true; c.innerHTML=''; return;}
  var h=a.heard.length>80?a.heard.slice(0,79)+'\u2026':a.heard;
  c.innerHTML=(a.kind==='count'?'':'<span class="st-hheard">\u201C'+hubEsc(h)+'\u201D</span>')

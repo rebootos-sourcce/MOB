@@ -1709,6 +1709,7 @@ function authTalkState(){
    wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION,
    catchReady:b.catchRevision===CATCH_REVISION,
    friendReady:b.friendRevision===SRC_FRIEND_REV,
+   storiesReady:b.storiesRevision===SEAQ_STORIES_REV, storiesFor:String(b.storiesFor||''),
    hearReady:b.hearRevision===HEAR_REVISION,
    pictureReady:b.pictureRevision===SRC_PICTURE_REVISION,
    recentMax:typeof b.recentMax==='number'&&b.recentMax>8?Math.floor(b.recentMax):0};
@@ -1793,9 +1794,11 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  var F=more&&more.friend;
  /* the server lists a question and the other recovery acts only beside this, and refused the turn without it */
  if(F){b.friendRevision=SRC_FRIEND_REV; b.conversationRevision=SRC_TALK_RECOVERY_REVISION; if(F.lab)b.lab={prompt:'v3'}; if(F.map.length)b.map=F.map;
-  if(F.note&&b.provider){b.consentVersion=3; if(F.record)b.record=F.record; if(F.next)b.next=F.next; if(F.goal)b.goal=F.goal;}}
+  if(F.note&&b.provider){b.consentVersion=3; if(F.record)b.record=F.record; if(F.next)b.next=F.next; if(F.goal)b.goal=F.goal;
+   if(F.stories){b.storiesRevision=SEAQ_STORIES_REV; b.stories=F.stories; b.older=F.older; if(F.understood)b.understood=F.understood; if(F.onFirst)b.stream=true;}}}
  if(typeof talkLog==='function')talkLog('sent',{b:b});
- return authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+ return (b.stream?seaqStream('/v2/talk/reply',b,authTalkToken(),AUTH_TALK_WAIT_MS,abortSignal,F.onFirst):
+   authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal)).then(function(r){
   var j=r&&r.body;
   // Recovery-1 already promises these response fields. The echoed act is
   // transport consistency, not a judgment of what the reply actually does.

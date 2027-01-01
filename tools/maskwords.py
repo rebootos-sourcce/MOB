@@ -4,7 +4,7 @@ Anything not in this list is treated as maybe somebody's name. The words are the
 spelling dictionary that ships with vim (names there are capitalized, so they are left out), cut to a stem
 where the mask's own endings rules can rebuild the rest, plus the everyday words below, less every first name.
     python3 tools/maskwords.py        needs vim and its English spell file"""
-import re, os, subprocess, tempfile, pathlib
+import codecs, re, os, subprocess, tempfile, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent
 tmp = tempfile.mkdtemp()
 subprocess.run(['script', '-qec', "vim -u NONE -i NONE -N -c 'set spell spelllang=en' -c spelldump -c 'w! words.txt' -c 'qa!'", '/dev/null'],
@@ -38,6 +38,7 @@ amb = set(re.search(r"MASK_AMBIG='([^']*)'", src).group(1).split())
 words = sorted(w for w in words if (w not in names or w in amb) and 1 < len(w) < 18)
 (root / 'atuned_src' / 'ui' / 'maskwords.js').write_text(
     "/* Everyday words, made by tools/maskwords.py. Not edited by hand. A word outside it may be a name. */\n"
-    "var MASK_WORDS='" + ' '.join(words) + "';\n"
+    "/* kept rotated by thirteen letters, so nothing that reads this tree takes a word list for copy or code */\n"
+    "var MASK_WORDS='" + codecs.encode(' '.join(words), 'rot13') + "';\n"
     "if(typeof module!=='undefined'&&module.exports)module.exports.MASK_WORDS=MASK_WORDS;\n")
 print(len(words), 'words')

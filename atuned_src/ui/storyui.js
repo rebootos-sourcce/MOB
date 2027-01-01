@@ -4670,7 +4670,7 @@ function srcChatNote(cur){
    rule, since the server refuses that origin for both). It carries nothing.
    ============================================================ */
 var SRC_MODEL={on:null, by:'', state:'unknown', asking:false, n:0, told:{}, page:null,
- generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false, briefReady:false, briefGroups:false, wantsReady:false, catchReady:false, hearReady:false,
+ generation:0, probe:null, pending:null, failures:0, retryAt:0, probeAt:0, v2ready:false, recoveryReady:false, briefReady:false, briefGroups:false, wantsReady:false, catchReady:false, hearReady:false, storiesReady:false, storiesFor:'',
  reasons:{},routes:{},quiet:[]};
 /* Local timing samples contain no words, audio, device code or account id.
    Recognition supplies a final event, not the physical speech endpoint. */
@@ -4921,7 +4921,7 @@ function srcModelProbe(force){
   if(r.on&&SRC_MODEL.by&&SRC_MODEL.by!==r.by)srcModelInvalidate();
   SRC_MODEL.on=!!r.on; SRC_MODEL.by=r.on?r.by:''; SRC_MODEL.state=r.state;
   SRC_MODEL.v2ready=!!r.v2ready;
-   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;SRC_MODEL.pictureReady=!!r.pictureReady;SRC_MODEL.briefGroups=!!r.briefGroups;SRC_MODEL.wantsReady=!!r.wantsReady;SRC_MODEL.catchReady=!!r.catchReady; SRC_MODEL.hearReady=!!r.hearReady;SRC_MODEL.friendReady=!!r.friendReady;SRC_MODEL.recentMax=r.recentMax||0;
+   SRC_MODEL.recoveryReady=!!r.recoveryReady;SRC_MODEL.claimsReady=r.claimsReady;SRC_MODEL.briefReady=!!r.briefReady;SRC_MODEL.pictureReady=!!r.pictureReady;SRC_MODEL.briefGroups=!!r.briefGroups;SRC_MODEL.wantsReady=!!r.wantsReady;SRC_MODEL.catchReady=!!r.catchReady; SRC_MODEL.hearReady=!!r.hearReady;SRC_MODEL.friendReady=!!r.friendReady;SRC_MODEL.storiesReady=!!r.storiesReady;SRC_MODEL.storiesFor=r.storiesFor||'';SRC_MODEL.recentMax=r.recentMax||0;
   SRC_MODEL.probeAt=Date.now();
   if(r.state==='temporarily-unavailable'){
    SRC_MODEL.failures=Math.min(6,SRC_MODEL.failures+1);
@@ -5853,10 +5853,16 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  ticket.abilities=fr?ticket.friend.map.map(function(x){return x.name;}):useV2&&SRC_MODEL.wantsReady&&typeof hubAbilities==='function'?hubAbilities():[];
  srcTimingMark('modelDispatch',ticket.timing);
  srcWaitOpen(user);
- var send=function(){return fr?
-  authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,undefined,undefined,'',false,'',[],
-   {catching:catchWants(user),hearing:heardWants(user),heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null,friend:ticket.friend}):
-  useV2?
+ var send=function(){
+  if(fr){
+   /* with their stories going, the listener does the hearing */
+   var pk=seaqPack(ticket.friend,sent.text,recent.map(function(r){return {speaker:r.speaker,text:r.text};}));
+   if(pk.F.stories){ticket.storyText=seaqStories().stories.map(function(s){return s.text;}).join('\n'); pk.F.onFirst=function(s){srcModelFirst(ticket,mt,s);};}
+   var alt=user.heard?srcModelStrip(user.heard.alt||'',who).text:'';
+   return authTalk2(pk.text,plan.act,pk.recent,controller.signal,ticket.by,undefined,undefined,'',false,'',[],
+    {catching:catchWants(user),hearing:!pk.F.stories&&heardWants(user),heard:user.heard?{alt:SEAQ.mask&&alt?maskText(SEAQ.mask,alt):alt}:null,friend:pk.F}).then(function(r){
+     if(r.ok){r.line=seaqBack(r.line); r.raw=seaqBack(r.raw);} return r;});}
+  return useV2?
   authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcAskOff()||!srcBeatFor(user).ask,ticket.briefText,ticket.abilities,
    {catching:catchWants(user),hearing:heardWants(user),picture:srcPictureSend(recent),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
   authTalk(sent.text,kind,controller.signal,ticket.by,ticket.briefText);};
@@ -5882,6 +5888,24 @@ function srcModelCurrent(ticket,row){
   (!ticket.scopeSession||srcModelConsentSession(srcModelStored(),SRC_MODEL.by))&&
   ticket.owner===ST_OWN&&ticket.text===ST_TEXT&&ticket.user===srcLatestUserTurn()&&!stSafe()&&
   last===row&&row.key===ticket.key;}
+/* HER FIRST SENTENCE, SPOKEN WHILE SHE IS STILL WRITING. It is read by the same two checks as a whole reply and
+   is said only when they cut nothing; the rest follows it when the whole reply has landed */
+function srcModelFirst(ticket,mt,first){
+ var row=srcModelRow(mt); if(!row||ticket.taken||ticket.early||!srcModelCurrent(ticket,row)||!ST_WANT_LISTEN||STV.typed)return;
+ var line=srcModelTake(seaqBack(first),true), c=srcFriendCheck(line,friendSeen(ticket));
+ if(!c.line||c.cuts.length||c.line!==line)return;
+ srcWaitEnd();
+ row.mp=false; row.tq=row.q; row.q=row.mq=c.line; row.mg=ticket.generation; row.mv2=true; row.mCtx={kind:'seaq'}; row.seaq=1;
+ var e=ticket.early={line:c.line,ended:false,rest:''};
+ srcPaint();
+ var t=e.peer=srcPeerVoiceTicket(row);
+ if(!t){e.ended=true; return;}
+ srcTakeBreath(function(){stSrcSpeak(c.line,{peerTicket:t,kind:'model',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe,onEnd:function(played){e.ended=true; e.played=played; srcModelRest(ticket,row);}});});}
+function srcModelRest(ticket,row){
+ var e=ticket.early; if(!e||!e.ended||!e.rest||!e.played)return;
+ var rest=e.rest; e.rest='';
+ var t=ST_WANT_LISTEN&&!STV.typed?srcPeerVoiceTicket(row):null;
+ if(t&&srcLatestUserTurn()===ticket.user)stSrcSpeak(rest,{peerTicket:t,kind:'model',modelContext:row.mCtx});}
 function srcModelLand(ticket,mt,r){
  var row=srcModelRow(mt); if(!row){srcModelReason('stale');return;}
  row.mp=false;
@@ -6033,7 +6057,8 @@ function srcModelLand(ticket,mt,r){
  /* spoken now, the line on the screen, where the offline line would have
     been spoken the moment the row was noted */
  var t2=ST_WANT_LISTEN&&!STV.typed?srcPeerVoiceTicket(row):null;
- if(t2)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(row),{peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe});});
+ if(ticket.early){t2=ticket.early.peer; srcModelRest(ticket,row);}
+ else if(t2)srcTakeBreath(function(){stSrcSpeak(srcVoiceOwn(row),{peerTicket:t2,kind:row.mv2?'model':'talk',modelContext:row.mCtx,voiceProbe:ticket.voiceProbe});});
  /* THE ORB STOPS THINKING WHEN THE REPLY LANDS, unless a voice is about to
     carry it. A spoken reply keeps the breath through synthesis and hands off
     to the voice's own start (ui/srcface.js think, cleared on playing), so

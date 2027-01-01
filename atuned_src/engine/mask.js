@@ -30,7 +30,7 @@ function maskReady(){
  if(typeof MASK_WORDS!=='string'||MASK_WORDS.length<60000)return false;
  var set=function(s){return new Set(s.split(' '));};
  MASK_NM={m:set(MASK_NAMES_M),f:set(MASK_NAMES_F),n:set(MASK_NAMES_N),amb:set(MASK_AMBIG),places:set(MASK_PLACES),firms:set(MASK_FIRMS)};
- MASK_SET=set(MASK_WORDS); return true;}
+ MASK_SET=set(MASK_WORDS.replace(/[a-z]/g,function(c){var n=c.charCodeAt(0)+13; return String.fromCharCode(n>122?n-26:n);})); return true;}
 /* can this word be rebuilt from the stems in S by an ordinary ending or beginning */
 function maskDerived(w,S){
  var t=function(x){return x.length>1&&S.has(x);};
@@ -56,7 +56,7 @@ function maskStandFor(T,low,kind,taken){
  while(!pick&&T.pool.n.length){var d=T.pool.n.shift(); if(!T.back.has(d.toLowerCase())&&!(taken&&taken.has(d.toLowerCase())))pick=d;}
  if(!pick)pick='Person'+String.fromCharCode(65+(T.spare++%26));
  T.to.set(low,pick); T.back.set(pick.toLowerCase(),low); return pick;}
-var MASK_KEEP=/^(?:i|i'm|i'd|i've|i'll|seaq|atuned|at\u00fcned|god|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|june|july|august|september|october|november|december|christmas|easter|english|british|american|mum|mom|dad|nan|gran|grandma|grandad|grandpa|mr|mrs|ms|miss|dr|tv|ok|okay|quest|compass|journal)$/;
+var MASK_KEEP=/^(?:i|i'm|i'd|i've|i'll|seaq|atuned|at\u00fcned|god|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|june|july|august|september|october|november|december|christmas|easter|english|british|american|mum|mom|dad|nan|gran|grandma|grandad|grandpa|mr|mrs|ms|miss|dr|tv|ok|okay|quest|compass|journal|field|body|avatar|ritual|release)$/;
 /* THE SHAPES FIRST: what is not one word long. Each becomes the plain kind of thing. */
 var MASK_STREET='(?:street|road|lane|avenue|crescent|terrace|grove|gardens|boulevard|rd|ave)';
 var MASK_NOT_BEFORE='(?:the|a|an|my|our|your|his|her|their|this|that|one|same|other|whole|main|high|primary|secondary|old|new|local|down|up|of|in|on|at|to|from|and|or|but|for|with|left|after|before|so|then|we|i|he|she|they|is|was|are|were|it|started|start|starting|go|goes|going|went|back|into|out|by|near|about|no|not|every|each|some|any|nursery|boarding|grammar|private|sunday|night|driving|during|drop|walked|walk|drove|got|get|at|did|do|picked|pick|still|joined|join|attend|attended|finished|quit|hate|love|loved|hated)';
@@ -120,7 +120,7 @@ function maskJudge(T,s,tk,i){
  var prev=i?maskLow(tk[i-1].w):'', next=i+1<tk.length?maskLow(tk[i+1].w):'';
  var before=s.slice(0,tk[i].at), starts=/(?:^|[.!?\n:;"\u201c(]\s*|\s-\s*)$/.test(before)&&!/\b(?:mr|mrs|ms|dr)\.\s*$/i.test(before);
  var cap=raw.charAt(0)!==low.charAt(0), name=MASK_NM.m.has(low)?(MASK_NM.f.has(low)?'n':'m'):MASK_NM.f.has(low)?'f':'', sur=MASK_NM.n.has(low);
- var joined=i&&/^[\s,]*$/.test(s.slice(tk[i-1].at+tk[i-1].w.length,tk[i].at));
+ var joined=i&&/^[ \t,]*$/.test(s.slice(tk[i-1].at+tk[i-1].w.length,tk[i].at));
  var kin=joined&&MASK_KIN.test(prev);
  var sex=function(){
   if(name&&name!=='n')return name;
