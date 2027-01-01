@@ -650,6 +650,8 @@ BROWSER = {
 # SeaQ the companion behind its switch (tests/talkfriend.js). Real Chromium,
 # in deploy.yml's gates-browser matrix, same R2 rule as talkreplay.
     'talkfriend':    ('node tests/talkfriend.js', 15),
+    'mask':          ('node tests/mask.js', 10),
+    'seaqstory':     ('node tests/seaqstory.js', 15),
 # The story loop, 21 December (tests/storyloop.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'storyloop':     ('node tests/storyloop.js', 20),
