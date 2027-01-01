@@ -635,7 +635,7 @@ return null;
 }
 const CQ_CLIMB_FLOOR = 41;
 const CLIMB_SEAT_PICK = { SA: 'Crown' };
-const POLE_UNLOCK = { CH: 49, DE: 57, PO: 66, TR: 72, IL: 74, TU: 81, OR: 83, PE: 91,
+const POLE_UNLOCK = { CH: 60, DE: 63, PO: 66, TR: 72, IL: 74, TU: 81, OR: 83, PE: 91,
 NA: 96, SA: 97, RE: 99, FL: 42, AL: 42, HO: 42 };
 POLE_UNLOCK.AW = POLE_UNLOCK.PE;
 POLE_UNLOCK.BO = POLE_UNLOCK.IL;
@@ -651,6 +651,18 @@ var m = compassPoleOf(k);
 if (!m)
 return null;
 return m.seat || m.home || CLIMB_SEAT_PICK[k] || null;
+}
+function compassTurnOf(k) {
+var s = compassClimbSeat(k);
+if (s)
+return s;
+var q = POLE_UNLOCK[k];
+for (var i = 0; i < BANDS.length; i++) {
+var bd = compassBandOf(BANDS[i]);
+if (q >= bd.lo && q < bd.hi)
+return BANDS[i];
+}
+return BANDS[BANDS.length - 1];
 }
 const LAW_TEACHER = {
 Truth: 'TU', Transparency: 'TU', Justice: 'OR',
@@ -2134,8 +2146,7 @@ out.push({ id: 'law:' + s.nm, label: 'alias', kind: 'law', of: xwStationId(t), n
 recipe: xwRecipeIds(t), gate: { kind: 'cq', at: bd ? bd.lo : null }, src: 'LAW_TEACHER.' + s.nm });
 });
 BANDS.forEach(function (b) {
-var bd = compassBandOf(b), last = BANDS.indexOf(b) === BANDS.length - 1;
-var of = xwStationKeys().filter(function (k) { var q = POLE_UNLOCK[k]; return q >= bd.lo && (q < bd.hi || last); })
+var of = xwStationKeys().filter(function (k) { return compassTurnOf(k) === b; })
 .map(xwStationId);
 out.push({ id: 'seal:' + b, label: 'legacy mark', kind: 'seal', nm: b + ' seal', seat: b, recipe: null,
 gate: { kind: 'seal', of: of }, src: 'clSvg band seal' });
