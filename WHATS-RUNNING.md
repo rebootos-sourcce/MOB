@@ -2,9 +2,9 @@
 
 ## 1 January, 10:10 UTC
 
-- **Publishing now:** SeaQ makes a sound by about 1.5 seconds and a wait never restarts when you add words. A story is written only as what was said: a guess is one light guess, a place you name is kept, and somebody shouting at you is not your anger.
-- **Ruled 1 January, his words:** "we're not going to send anything to anybody, any third party." SeaQ's note about a person and the AI hearing stay switched off.
-- **Building now:** the story reader hears by feel and not by exact words, on the person's own device, with nothing sent.
+- **Live:** SeaQ makes a sound by about 1.5 seconds and a wait never restarts when you add words. A story is written only as what was said: a guess is one light guess, a place you name is kept, and somebody shouting at you is not your anger.
+- **Ruled 1 January, his words, in place of the earlier one the same morning:** "I don't care if OpenAI has it, but I don't want them to have the information of the user." Quality comes first. Names and places are swapped out on the person's device before a story is sent.
+- **Building now:** SeaQ at its best, switched off until it passes. **Publishing:** the ritual and the suggested release now follow the stories, and weigh what is on the avatar more.
 - **Known and open:** with every law high, the first drop of hurt still brings all the overshoot knots back at once.
 
 ## 1 January, 05:25 UTC

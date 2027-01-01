@@ -779,11 +779,12 @@
     {"n": "SeaQ shows when something about you changed", "s": "open", "p": "With the directors. Built after the alpha opens"},
     {"n": "Achievements and Analytics fixes", "s": "open", "p": "Written up"}
   ]},
-  {"name": "SeaQ on top, part two", "about": "Your words, 1 January: a companion and a guide, natural, never a script", "status": "building", "next": "SeaQ hears by feel on your own device, nothing sent", "who": "team", "since": "2026-12-31", "items": [
-    {"n": "No more long silence", "s": "doing", "p": "A sound by about 1.5 seconds. Publishing 1 January"},
-    {"n": "Only what you said is written", "s": "doing", "p": "Publishing 1 January. A guess is one light guess"},
-    {"n": "SeaQ talks like a person", "s": "open", "p": "Built and switched off. Eight practice talks done with a stand in AI"},
-    {"n": "SeaQ hears feelings and habits", "s": "open", "p": "Being built on your own device. Nothing is sent anywhere"},
+  {"name": "SeaQ on top, part two", "about": "Your words, 1 January: a companion and a guide, natural, never a script", "status": "building", "next": "SeaQ at its best is being built, switched off until it passes", "who": "team", "since": "2026-12-31", "items": [
+    {"n": "No more long silence", "s": "done", "p": "Live 1 January. Not yet timed in a spoken talk"},
+    {"n": "Only what you said is written", "s": "done", "p": "Live 1 January, tried on the live site"},
+    {"n": "SeaQ talks like a person", "s": "doing", "p": "The best version is being built, switched off. Six talks to read come first"},
+    {"n": "SeaQ hears feelings and habits", "s": "doing", "p": "The AI does the hearing. Names and places are swapped out first. Switched off until it passes"},
+    {"n": "Rituals fit the story and the avatar", "s": "doing", "p": "Your words, 1 January. Built and tested, publishing"},
     {"n": "Left panel, one small true thing at a time", "s": "open", "p": "After the alpha opens"},
     {"n": "Right panel, red, green and blue", "s": "open", "p": "After the alpha opens. The meanings are the pick of the team, yours to change"},
     {"n": "A release is offered, never in the way", "s": "open", "p": "After the alpha opens. Seven places to change"},

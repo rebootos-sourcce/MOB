@@ -154,8 +154,15 @@ function ritFor(r){
  var lightest=function(set){return set.slice().sort(function(a,b){
   return (a.min-b.min)||(a.tier-b.tier);})[0];};
  var called=first.length?lightest(first):lightest(fit);
- return {band:band, track:track, tier:tier, called:called,
-  substituted:!first.length, actualTrack:called?called.track:track, all:fit};}
+ /* A WHOLE READING IS ABOUT THIS PERSON NOW, 1 January (engine/ritfit.js): the
+    stories, the habits, the places and the avatar choose, inside the same tier.
+    A question about one seat, {darkB,DQ} with no loaded list, is still answered
+    by that seat alone. With nothing said and no avatar the answer is the one
+    above. */
+ var own=(r.loaded&&typeof CURP!=='undefined'&&CURP)?ritFitCall(CURP,r,fit):null;
+ if(own)called=own.called;
+ return {band:band, track:track, tier:tier, called:called, why:own?own.why:null,
+  substituted:!first.length&&!own, actualTrack:called?called.track:track, all:fit};}
 /* OPENING THE PAGE PICKS FOR THE PERSON ONCE AGAIN, round SW, carefully. It
    used to write the called practice into the selection on open, and the
    selection then outlived a change of profile: measured on the shipped page,
@@ -1049,7 +1056,7 @@ function ritChainHtml(c,r,act){
      the action is for, which is the word he asked for in its place. */
   +'<span class="rv-lb">'+(r.unread?'Start here':'Goal')+'</span>'
   +'<span class="rv-nv"><svg viewBox="0 0 24 24" class="rv-nic" aria-hidden="true"><circle cx="12" cy="12" r="8" style="stroke:'+col+'"/></svg>'
-  +'<b class="rv-pn">'+esc(p?p.nm:'')+'</b></span>'
+  +'<b class="rv-pn"'+(ritWhySay(c.why)?rvTip(p.nm,ritWhySay(c.why)):'')+'>'+esc(p?p.nm:'')+'</b></span>'
   +'<span class="rv-ns">'+(p?p.min+' minutes':'')+'</span>'
   /* THE START LEFT THE CHAIN, round QN. The left column is where a ritual is
      started, and its Suggested list now carries this same practice first, with

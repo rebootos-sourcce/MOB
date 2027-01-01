@@ -1,5 +1,6 @@
 {
   "about": [
+    "New 1 January: ritfit 80, tests/ritfit.js, which practice and which release fit a person now, from their stories and their avatar (owner). Read off a green local run.",
     "New 31 December: talkpickup 98, tests/talkpickup.js, the recorded talk that failed, replayed: her name heard as AC, pull a thread, the said pickup, asked to lead (owner). 43 failed on the build before. Read off a green local run.",
     "New 1 January: hellofast 29, tests/hellofast.js, the hello asked for before the press and kept for next time (owner waited 2 to 3 seconds). 13 red on the build before. Read off a green local run.",
     "New 31 December: seaqdepth 60, tests/seaqdepth.js, the depth and attention in SeaQ's circle (owner). Red on the build before. Read off a green local run.",
@@ -595,6 +596,7 @@
     "talkreplay": 13,
     "talkfriend": 51,
     "heard": 81,
+    "ritfit": 80,
     "talktiming": 18,
     "talklog": 55,
     "storyloop": 40,

@@ -185,9 +185,9 @@ function rit9LeftHtml(st){
     +rvTip('Why?','Days set for '+c.nm+' went by unmarked. Say what got in the way.')+'>Why?</button>':'',
    plus:{act:'r9-chal', on:on, say:on?c.nm+' is on your week':'Add '+c.nm+' to your week, every day'}});}).join('')
   +rit9PastHtml();
- var rel=(r.unread||typeof relQueueOf!=='function')?'':relQueueOf(3).map(function(n){
-  var on=st.act.some(function(p){return p.rel===n.i;});
-  return rit9Row({act:'r9-rel', id:String(n.i), nm:n.k, col:ritKindCol('rel'), tip:'You hold '+String(n.k).toLowerCase()+' at '+ritThe(n.b)+'.',
+ var fr=r.unread?null:relFit(CURP,3), rel=!fr?'':fr.nodes.map(function(n){
+  var on=st.act.some(function(p){return p.rel===n.i;}), why=fr.why&&fr.why.feeling===n.cf?' '+ritWhySay(fr.why):'';
+  return rit9Row({act:'r9-rel', id:String(n.i), nm:n.k, col:ritKindCol('rel'), tip:'You hold '+String(n.k).toLowerCase()+' at '+ritThe(n.b)+'.'+why,
    plus:{act:'r9-rel', on:on, say:on?n.k+' is on your week':'Release '+n.k+' each day for '+RIT9_REP+' days'}});}).join('');
  var fit=rit9Fit(st), quests=rit9Quests(), lib=RIT_KINDS.filter(function(K){return K.k!=='aff'&&K.k!=='msr';}).map(function(K){
   var n=fit.filter(function(p){return rit9KindOfStep(p.k)===K.k;}).length; if(!n)return '';
