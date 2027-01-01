@@ -37,6 +37,15 @@ and places are taken out of a person's own words first, and the privacy page
 says plainly that own words can still give someone away. It goes live only
 together with that page.
 
+The same day, asked to settle the rest of it until beta, he typed: "Yes to all
+three": the new privacy page goes live once every line on it is true; SeaQ
+changes on the live server for the new readings and its personality, tested
+first; and real test calls up to a set limit. The team's picks, his to
+overturn: the device fills the name in so the AI never gets it, other people's
+names and places are taken out first, one switch turns off everything SeaQ
+sends to OpenAI, and it starts on. It comes back to him only if something
+breaks or something new would be sent.
+
 ## A story may go to the AI, never who told it. Ruled 1 January 2027
 
 OVERRIDES the ruling under it, the same morning. He typed: "I don't care if OpenAI has it, but I don't want them to have the information of the user." Then: "It's that they get the user's data without the user's information being attached to it. ... We can still say, your story is sent without your user identification. For us to get better quality answer."
