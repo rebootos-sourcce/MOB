@@ -38,7 +38,7 @@ const nothing = async p => (await said(p)).every(x => !/Nothing on your record/.
     ok((await turns(p)).length === 0, 'the story is not also a turn of the talk, so nothing answers over it: ' + JSON.stringify(await turns(p)));
     await say(p, 'then he laughed at me and walked away');
     await say(p, 'five minutes');
-    ok(/I'll keep your story first\. This is a release\. Get comfortable and let your attention drop into your body\. .*Say yes when you're ready\. Start\?$/.test(await last(p)), 'where to be, and a yes: ' + JSON.stringify(await last(p)));
+    ok(/I'll keep your story first\. This is a release\. Find a comfortable place and move your awareness inside your body\. .*Say yes when you're ready\. Start\?$/.test(await last(p)), 'where to be, and a yes: ' + JSON.stringify(await last(p)));
     ok(p.asks.length === asked, 'the model was never asked for any of it: ' + p.asks.length);
     let r = await rel(p); ok(r.staged && !r.going, 'nothing starts before the yes: ' + JSON.stringify(r));
     await say(p, 'yes');

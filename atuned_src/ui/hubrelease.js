@@ -15,7 +15,7 @@
 var HUB_REL_HELLO='This is a quick release, the heart of At\u00fcned. It comes at a stuck pattern three ways: your own story, sound tuned to where you hold it, and short lines you say back. The lines are built to wake up how you believe, think, feel and act around it, then help your mind digest it. We call that neuroharmonics.';
 var HUB_REL_ASK='What\'s the story we\'re releasing?';
 var HUB_REL_HELLO_KEY='source.releasehello';
-var HUB_REL_PLACE='This is a release. Get comfortable and let your attention drop into your body. Notice whatever happens. Say yes when you\'re ready.';
+var HUB_REL_PLACE='This is a release. Find a comfortable place and move your awareness inside your body. It\'s neurosomatic, so feel what happens. Say yes when you\'re ready.';
 var HUB_REL_DONE='Congratulations, you released these patterns. This is really big. Take a deep breath.';
 var HUB_REL_SIT='We\'re going to sit here for 2 to 5 minutes and let the stress response keep running through us.';
 var HUB_REL_MORE='Have a great day, or run another session. Run another?';

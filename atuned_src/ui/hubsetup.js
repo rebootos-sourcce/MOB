@@ -47,8 +47,8 @@ var HUB_AV_MORE='Anything else holding you back?';
 var HUB_AV_DONE='Your avatar is set up. It is under Play, then Avatar. Ask me about it here any time.';
 /* THE BUILDER IS INTRODUCED ONCE, 28 December, the team's pick of his dictation, "upregulation" being his word.
    Once a profile, on a press of its symbol and never on a worked example, kept in this browser. */
-/* 31 December: said in plain words (V21). "Engine of becoming" and "upregulation" stopped the objections check */
-var HUB_RIT_HELLO='This is your ritual builder. It looks in your story for what\'s holding you back. Then it gives you releases, lines to say, things to practise and things to notice, so you see more of yourself and your world. Ten to twenty minutes a day, and you stay in charge. It helps you settle down and build back up.';
+/* his own dictated words, kept as he said them, 1 January */
+var HUB_RIT_HELLO='This is your ritual builder, an engine of becoming. It looks in your story for what\'s holding you back, then gives you releases, affirmations, practices, and awareness challenges that widen how you see yourself and your world. Ten to twenty minutes a day, and you stay in charge. It helps you settle and regulate: upregulation.';
 var HUB_RIT_ASK='Want to build your first one?', HUB_RIT_HELLO_KEY='source.ritualhello';
 var HUBS_READY=/^(?:yes )?(?:i am |i'm )?(?:ready|let's go|let us go|go ahead|go)$/;
 var HUBS_NOMORE=/^(?:(?:no|nope|nah)(?: (?:that's|that is) (?:all|it|everything))?|(?:that's|that is) (?:all|it|everything|enough)|nothing(?: else| more)?|no more|none|done|i'm done|i am done)(?: (?:thanks|thank you|for now))?$/;
