@@ -10,6 +10,157 @@ Rulings by the owner, recorded verbatim in substance so the team builds the
 thing he asked for and not the thing we inferred. A decision here is settled.
 An open item under a decision is named as open.
 
+
+## At demo it goes live, and the live site gives the feedback. Ruled 1 January 2027
+
+His scale: prototype is about 60, demo is 80, MVP is 100. His words: "Everything
+that's above 80% merged to main so it can be tested everything that's below 80%,
+get those up to 80% so that those can be merged and then tested. Meanwhile,
+everything that's above 80%, those can be, they can create feedback. So that the
+team can continue forward."
+
+Demo means it works start to finish on its main path. Work goes out in small
+groups, and each group still passes its tests first. What the live site teaches
+goes back to the builder while the next group is built.
+
+## SeaQ may read the whole person, never who they are. Ruled 1 January 2027
+
+Asked whether SeaQ may send each person's signs, numbers, scores, goals and own
+words to OpenAI, with no name, birth date or email, so it can write their
+reading. He typed: "Yes. Yes." And: "we respect your fucking privacy. In fact,
+this needs to go into our privacy rules now ... this is how we maintain control
+of your privacy. And this is where we send stuff, but we just make sure you
+draft it in a way that explains what's going on. So they are clear."
+
+This widens the ruling below and the one under it, for these items only. Names
+and places are taken out of a person's own words first, and the privacy page
+says plainly that own words can still give someone away. It goes live only
+together with that page.
+
+The same day, asked to settle the rest of it until beta, he typed: "Yes to all
+three": the new privacy page goes live once every line on it is true; SeaQ
+changes on the live server for the new readings and its personality, tested
+first; and real test calls up to a set limit. The team's picks, his to
+overturn: the device fills the name in so the AI never gets it, other people's
+names and places are taken out first, one switch turns off everything SeaQ
+sends to OpenAI, and it starts on. It comes back to him only if something
+breaks or something new would be sent.
+
+## A story may go to the AI, never who told it. Ruled 1 January 2027
+
+OVERRIDES the ruling under it, the same morning. He typed: "I don't care if OpenAI has it, but I don't want them to have the information of the user." Then: "It's that they get the user's data without the user's information being attached to it. ... We can still say, your story is sent without your user identification. For us to get better quality answer."
+
+And on what comes first: "we focus on fucking quality first". And: "I don't want it slower."
+
+- SeaQ may be given a person's stories, whole, and the notes about them. Names, places, workplaces, schools, numbers and links are swapped on the device first, and swapped back in the reply.
+- The person is told in one plain line before it starts, and can say no.
+- It is shown to hold on a count of misses before it is switched on.
+
+## Nothing new about a person goes to a third party. Ruled 1 January 2027
+
+Asked whether each person's notes could go to OpenAI with new instructions on the server, he typed "No.", then: "Just for OpenAI, we're not going to send anything to anybody, any third party."
+
+- The note about a person (`engine/srcfriend.js`) and the AI hearing (`engine/heard.js`) stay switched off.
+- The story reader is fixed on the device. It hears by feel: a word with a negative pull counts, and it does not have to match a list exactly.
+- What SeaQ's live talk already sends, with the person's yes, was there before this ruling. Whether it stays is his to say, and he is asked.
+
+## The Help page leads with Discord, and goes live before the alpha (31 December)
+
+His words, typed: "do we need a help page? We should probably have one designed. Got an FAQ page. And how to contact us through Discord. They should log in and create an account." Asked if it goes live before Monday, past the rule of nothing new after 31 December, he typed "yes".
+
+- Discord comes first, and says to log in there or create a free account. Then Ask a question, Report a problem, Leave a comment. Then six short answers and the full FAQ.
+- The log in page carries a Help link, because a person who cannot get in cannot reach Help inside. It opens the FAQ, which now ends on how to reach us.
+
+## SeaQ on top, one full read, and a release is never in the way (31 December)
+
+His words: "I definitely don't like the user having to go to a release immediately... the story reader is not just the sniffer then for the top down, it's doing a full ontological read of all of your kind of framework from celestial down. And giving a read of how those things play out through you as little secrets." And on the panels: "if it's red, if it's green, if it's blue, that right panel symbolizes something very specific. The left one is, yeah, it's always something true about you."
+
+- **A release is always offered, never required, always a tap.** No panel, quest or next step waits for one, and no colour opens one by itself. This changes the 24 December order of the first loop and the 31 December rule that a quest waits until the first loop is closed.
+- **SeaQ is the top layer.** Every page and both panels read one list of what it knows. Not built.
+- **The full read** goes from the sky and the name down to the place in the body. Each step is read, a guess asked as a question, or not read yet. `engine/fullread.js`.
+- **Left panel:** one small true thing at a time, top down. **Right panel:** red, something in you is low right now; green, something you could build; blue, something new opened. The three meanings are the pick of the team. Both wait until the alpha is open.
+
+## Quick release has common buttons and a library (31 December)
+
+His words: "I like the design, but I want to make sure that this is in alignment with the rest of the site." Five directors looked and kept it, with small changes.
+
+- Common: twelve buttons and an arrow for the next ones. Library: six groups of nine. A button fills the box. Nothing starts until Start is pressed.
+- A finished release marks its button for that day. A cut one marks nothing. The next day another takes its place, from the person's own stories first. `ui/presets.js`, `tests/presets.js`.
+- "A habit I can't stop" opens on "I'm addicted to" for the person's own word.
+- Each line plays its own address while its words are untouched. The addresses are the pick of the team.
+- Open: the check that brings a button back after a new story still reads the line by its words, so one can come back for the wrong story.
+
+## Threads across a family (31 December)
+
+His words: "having that history and being able to create those connections produces threads... If it's a parental pattern, the question then becomes, 'What is it that you want to have done?' Right? Not what your parent wants you to do. And so, we can set up some releases around those conditions as well."
+
+- SeaQ puts a pattern of the person beside the same pattern in a parent, or further back, however far apart they were told, and says a new thread showed up.
+- It asks once and never claims. It never says what a parent felt or did beyond what the person said, and never suggests something happened that the person did not say.
+- After a yes it asks what the person wants. A release for a parent's way and one for a family way are offered, never pushed.
+- Picks by the team: the wordings, asking once, and a parent kept as a role word and never a name. Not built. After the alpha opens.
+
+## SeaQ's circle has depth, and it looks at what is yours (31 December)
+
+His words, typed: "is there a way to get more depth and more atmosphere in there so that it feels more like a galaxy that you're looking into? Or a universe? Very subtle. Very subtle." Then: "just give it some life of its own. It's really cool as it is. I just want to make sure that ... when you look at it that there's something there, that there's an intelligence there that's, mm, it's me. But there's a lot there."
+
+- Then: "I want to see way more depth. Like three times more depth. And if you get a little parallax in there, that'd be nice. Very subtle parallax. And with the Galaxy, I think we can push it a little bit more." Then: "It's okay. It needs to be fuller and have a little bit of style and shape to it. Whisper on the edges." He was shown three shapes and typed: "Let's go C1, then drop the opacity, 30% at the edges, kind of 30-40% at the edges. That golden core, let's hang on to a little bit of that ... So this layer should be behind all the stars."
+- Built: a tilted two arm galaxy (C1) with a warm core, dark lanes and three depths of far stars. The outer arms are 35 percent lower than in the picture he picked.
+- Order from the back: black, the person's own cloud, the galaxy, the far stars, then every ring, point, law mark, the gold arc and the flower. Nothing of it draws over them, and the room's colour still follows the reading.
+- This OVERRIDES the 22 December 30 percent cut and the 25 December haze limit for these depth layers only. The cloud itself is unchanged.
+- It leans toward a pointer or finger that rests, or the first word spoken or typed. Left alone, every 12 to 25 seconds it turns a little toward one of the reading's heaviest points or one the last story touched. No light and no label.
+- The layers shift about 1, 2.5 and 5 pixels. Thinking draws it in and quiets it. Speaking opens it. Reduced motion holds one still frame.
+- Only the SeaQ circle on the Story and Journal page. The quiz page, the intro film, the quick press and the little circles are as they were.
+
+## The five buttons ask before they start (31 December)
+
+His words, dictated: "a first time press, we want those buttons to be set up ... a standard setup for all users, like a consistent setup ... It asks me if I want to do it now".
+
+- Not set up, a press of Avatar, Quick release, Ritual, Thread or Audio says one short line, asks, and waits. Yes and Not now can be tapped or said. `ui/fivebuttons.js`, `tests/fivebuttons.js`.
+- The long welcomes are kept whole and are said when a person asks "what is this". A thing asked in words, not pressed, goes where it did before.
+- A ring is dashed until that system is set up and full after. The name question is parked by a press and asked at the next stop.
+- The 21 day main quest is not offered until the first loop is closed. This changes the 26 December offer after any finished release.
+- **The team's pick, open to him:** where the welcome has just asked "Want to set up your avatar", a press of Avatar is that yes and is not asked twice.
+
+## Addiction climbs in words, and a release lets go of every word on the way back down. Ruled 31 December.
+
+His words, typed: "this is important for the release protocol ... we don't start immediately addicted. There's an escalation of words that we experience until we are addicted. And each one of these words also has to be identified and released. So you're not just letting go of believing you're addicted ... You're also letting go of believing that you're dependent on it. That you're craving it, that you want it, that you need it ... That you have to have it." And: "it's not to judge the person."
+
+**The climb and the way back.** A person climbs from desire to addicted. The release reverses it, his correction the same day, and he called it the whole chain: addicted, dependent, crave, need, want, desire. It ends on desire, where it began. "Have to have it" is one of the ways the need lines are said (the team's pick).
+
+- The release starts at addicted and walks back to desire. Every word is let go down all six channels, and every word has its own truth paired with it. Inside each word the lines still start gently and deepen, the five bands of `C3_BAND`.
+- His words, typed: "The desire is the impulse." Then: "Desire is not the word; it's the impulse itself. And the cascade is the strength of how you relate to those, it's probably like trauma induced." So there are five words and one impulse. Addicted, dependent, crave, need and want are how tight the grip on the impulse is, strongest first. Desire is not said as a sixth word to let go of: it is the pull underneath, and it is not wrong. What made the grip tight is likely an old hurt, which he says as probably, so the app asks and never states it.
+- Order: the five words, then the hurt that tightened the grip (the fetter), and the impulse is left as it is, met and not removed (team's pick).
+- His words, typed: "when someone tries to release an addiction from the quick release or from the release, it uses that chain as the escalation." And: "if a person releases 100 patterns ... it should use those words as the ladder, but fill in between with the other kind of like escalation words." The five words are the rungs. The lines between two rungs climb through other words, and a short release keeps all five rungs and fills in less.
+- It is the same for anything a person says they cannot stop: a drink, a bet, a screen, food, work, a person, approval.
+- The thing is named in the person's own word and nothing is assumed. SeaQ never calls a person addicted. A word is used only if they said it or said yes to it.
+- Under the climb is what it gets them away from. SeaQ asks that as a what and never a why: "What does it get you away from?" Their answer leads to the fetter, and the fetter is released last.
+- A release lets go of the belief. It never tells a person to stop a drink or a drug, never says they are cured, and never counts days clean.
+- For the alpha, his call: "We're doing alpha shit now."
+
+## After the quiz, Summary first, then Story (31 December)
+
+His words, typed: "Okay, let's have them log into the summary page ... encourage them over to the story page to begin their journey." This OVERRIDES the 22 December landing for one person only: somebody who answered the questions.
+
+- They land on Summary, once per device. It ends on one button, "Tell SeaQ", which opens Story. Everyone else still lands on Story.
+- On Story, SeaQ's welcome ends on their lowest law, in the Summary's own words, and asks for one time it came up. The avatar setup is offered later.
+- The three step card and the welcome wait for Story. `tabLandFirst`, `cqWelcomeTell`, `tests/landing.js`, `tests/cqwelcome.js`.
+
+## SeaQ says what it is for, and what every part is for
+
+**Ruled 29 December, typed.** "She should be able to communicate in a very simple, like 10-year to a 10-year old, without talking down to them ... This is what I do. This is what I'm for." Then "she should be able to say the same thing about every other system", with his meaning for the Avatar, Compass, Field and Body, and "I want to make sure that those narrative points for CQ are up online as well." The answers are in `engine/data/seaqself.js` and `engine/seaqself.js` hears them. This overrides the 28 December purpose line and takes "what do you do" and "what are you for" off the menu; "what can you do" is still the menu. On the tones he typed: they "stimulate the nerve at that register", it is slow, and they do not heal an illness. SeaQ says that as our teaching. **The team's pick, open to him:** inflammation is not named, because a health claim needs a study behind it.
+
+## The new quiz questions are live: 52 (31 December)
+
+His words, typed: the sample questions were great. He approved building them. He typed "Use and record all 16" for the reworded ones.
+
+- The quiz asks a second set, behind one switch, `QZ_NEW_SET` in `atuned_src/engine/data/quizcq2.js`, now on. Off brings the first set back. The new set asks for its own clips (`q_<id>_<lens>` and `2_OPEN_2`, `2_OPEN_3`, `2_OPEN_4`, `2_B_SAB`); he typed "Do it." to recording them.
+- 52 questions: 21 laws, 12 archetypes, 10 saboteurs, 9 childhood. `QZ2_CHILDHOOD` leaves the nine in or out.
+- All 21 laws run zero breaks, ten keeps. The old set is not turned round.
+- A new answer is marked `set:2`. No mark is the old set. CQ and the summary come off one set only: the last finished run, never a mix. No answer is deleted.
+- Saboteur answers are kept and never touch CQ. They do not yet go into the self report (`engine/sabseed.js`): written there they became charge, and Summary led with a saboteur scene over the person's own answers, Orientation printed a lean and the archetypes a figure. `QZ2_SAB_SEEDS` turns it on, and the next load writes them. Team's pick, open to him: it differs from his 11 November ruling that self reported saboteurs feed detection.
+- The line check passes the quiz's own fixed lines only; SeaQ's talk about a person's story is held as before.
+- Team's picks, open to him: the summary lines, the new hello lines on the dial's warm up, and a smaller question size on a phone for the new set.
+
 ## Panels say a word and five dots (28 December)
 
 His approval, typed: "Yep."
@@ -6168,6 +6319,7 @@ His words: "We call these questions threads. Find something interesting that sou
 - **Letting go:** if the thread goes nowhere (a short or empty answer, "I don't know", a change of subject) or the person does not want it (a pass, a no, a skip, "move on"), CQ drops it at once. It is not asked again that session and nothing is offered on it. The person then leads, and CQ goes back to listening.
 - **Unchanged:** the safety line, `srcVetLine`, the claims contract, no diagnosis, no feeling claimed. Inferno and sin words are never said aloud. The earlier 19 December entry still holds for the bank itself.
 - **Team's pick, open to his correction:** a thread is pulled at most once every few turns, never two at once, never during a vent, a safety turn or listen only.
+- **31 December, narrows "Letting go" for the spoken and written talk.** His words that day: "make sure that CQ is an exceptional conversationalist and listener and is teasing out the stories". The team's pick: one "I don't know" or "not sure" gets one smaller, easier question. A second one in a row, or a real no, stop, skip or "rather not", gets no question.
 
 **Added, 19 December, same ruling on threads. His words:** "That's right. We don't hammer a person with threads. It's a very natural conversation. If it starts to veer, then we look for another thread."
 
@@ -6710,6 +6862,8 @@ His words: the signal test, observer test and Refine CQ "all summon CQ. So those
 
 ## Free and one paid plan at $19. Ruled 28 December.
 
+OVERRIDDEN in part, 29 December, by "Three price cards": the switch is on, and the free plan is named Tier 0.
+
 He typed yes to: free, plus one paid plan at $19 a month. OVERRIDDEN by it: the four tier ladder of 1 October (12, 29, 59, 99) and layers that open tier by tier.
 
 - **The paid plan.** 400 new patterns a month, 240 minutes of talking, every layer of the reading. The energy body is not advertised: its button was removed the same day.
@@ -6725,3 +6879,107 @@ He typed yes to: free, plus one paid plan at $19 a month. OVERRIDDEN by it: the 
 He typed: "So let's do it by time packs. That makes way more sense." Team reading: extra packs are sold by talking time, pattern count packs are parked, themed packs stay. OVERRIDDEN by it: the pattern packs of 28 December. No pack is built or shown, and the time pack prices are still only proposed. His marketing note is in `marketing/LINES.md` section 7.
 
 The same day he typed "Yes." to "Should I change and publish the server for the $19 plan, and fix that line on the prices page?" The server is published and still sells 12, 29 and 59: selling 19 waits for his Stripe price, then one switch on the server turned together with `PLAN_ONE_PLAN`. Talking time is counted now: 240 minutes a month on a paid plan, 30 on free (30 is the team's pick).
+
+## Three price cards: Tier 0, Tier 1, Practitioner. Ruled 29 December.
+
+Asked "Want me to switch on the $19 plan for new customers, on the server and on atuned.world?", he typed: "Yeah, let's get rid of the other prices, and we probably need to create a new price card for people who want to buy. So we've got tier zero, tier one, and practitioner."
+
+OVERRIDDEN by it: the four tier ladder (12, 29, 59, 99) on every screen, and layers that open tier by tier.
+
+- **Cards.** Tier 0, $0: 100 patterns then 10 a week, 30 minutes of talking a month, your own reading. Tier 1, $19: 400 new patterns a month, 240 minutes of talking a month, every layer. Practitioner, $99: opens soon, no buy button.
+- **Somebody already paying.** Keeps their plan and sees their own price. Both $12 and $19 are Tier 1, so the card reads the price off what the server says was taken this month; when it cannot tell, it says the price is on Manage billing.
+- **One release.** `PLAN_ONE_PLAN` in the app and `STRIPE_ONE_PLAN` on the server are turned together.
+- **Team's picks.** The line lists, "Opens soon", and a "Take quiz" button on the website's Tier 0 card. Refunds unchanged.
+
+## A store, under the profile menu, off until asked for. Ruled 29 December.
+
+His words: "so we probably need to set up a store." "under the user menu just for now. I don't know where I want to put it." "Like the practitioner mode, so you can turn it on and off."
+
+Built on practitioner mode's pattern (`ui/store.js`): a "Store mode" switch in the profile menu, a device setting, off by default, and a "Store" row under it only while on. The row opens a square pop-up holding the same three price cards Billing draws, from the same function. Billing works with the store off. More talking time and themed packs have no ruled price, so nothing but the plans is for sale. Team's pick: the switch reads "Store mode", as its neighbor reads "Practitioner mode", so the switch and the row are not two rows with one name.
+
+## The quiz start says nothing about the browser, and no screen scrolls. 29 December
+
+His words: "If you speak, your browser may send the sound to the company that
+makes it. We keep only your number. Let's get rid of that." and "There's a
+bottom. I shouldn't be able to scroll down." The line is off the quiz. The same
+fact still stands in the FAQ and on the privacy page. Refine CQ keeps its own
+sentence, which he did not name. Every quiz screen is one screen high, and the
+links to the other pages stand at the foot of the first screen only.
+Same day: "It doesn't hear never and always." The words at the two ends of the
+dial are now heard as zero and ten, in the quiz and in Refine CQ. And "it's just
+repeating. That's a bad thing.": "Just the number is fine" stands as text and is
+never spoken over a person who is thinking out loud. "It doesn't always take the
+numbers": a sentence that ends on one clear number counts as the answer.
+
+## The hello goes by the time of day (31 December)
+
+His words: "have multiple greetings by time of day as well." Replaces the single opener "Hey, {name}. What's going on?" of 19 December. Three lines each for morning (5 to 11), afternoon (12 to 16), evening (17 to 21) and late (22 to 4), by the person's own clock. One line a visit, never the same one two visits running. The first arrival welcome, the name question and a thread offer still come first. The lines are in `engine/cqhello.js`.
+
+## The quick release gets ten presets, with a library behind them. Ruled 31 December.
+
+His words: "The quick release page has top 10 presets on that page. And we'll have a preset library. And the preset library is all of my limiting beliefs, the prior conditions that are just organized."
+
+- **Ten presets on the quick release page.** Press one and it goes in as the thing to let go of. The person can change the words before they start.
+- **A library behind them,** built only from his own lists of limiting beliefs, organized so a person can find theirs. Nothing in it is written by the team and passed off as his.
+- **Backlog, first in the beta.** It pulls nobody off the alpha work unless he calls it one the alpha cannot open without.
+- **The team's pick, open to his correction:** the library is organized by what the belief is about (worth, safety, control, love, work, being alone), in words a person would look for, with the place in the body behind each one. A preset uses the same release and the same count as one a person types.
+- **What it fills in and what it launches, and it has to be smooth.** His words: "Yeah, and what it fills in and what it launches. And it needs to be smooth." The path, the team's pick: press a preset and its words glide into the box, with the count already set to the last one used. Start lights up. One more press and the release begins, with no second page and no loading. A preset picked in the library closes the library and lands in the same place. The person can change the words or the count before Start.
+- **The right release behind each one.** A belief goes to the normal release. A thing a person can't stop goes to the release that climbs down through the five words. The person never has to know which.
+- **Every preset is a button with a short plain name.** His example: "click a button like Fear of the Dark". The button carries the name, and the box gets the full belief behind it: "Fear of the dark" fills in "I'm not safe in the dark". Fears sit in the library beside the beliefs.
+- **The person can add their own part.** His words: "And they can add an additional subjective information that they want." After a preset fills the field, the cursor waits at the end of it, so they can type or say what is theirs about it: "I'm not safe in the dark, since the house I grew up in". It is never required. What they add goes into the release lines, so the release is about them and not about the button. It is kept only the way a typed release is kept today.
+- **Library is navigation, not a preset.** His words: "The library doesn't seem like it belongs there. It seems like it would be navigation for quick release." It moves out of the buttons to the top of the quick release, as a switch: Top picks or Library.
+- **The buttons are wide, words inside, three across.** His words: "I want them horizontal with the words inside of it. And have them stacked, maybe 3 side by side."
+- **What happens after a release, the team's pick, open to his correction.** He asked: "What if a person has run through a few of these? Do these disappear off their board? Does something new come on?" A released one is marked done for the rest of that day. On the next visit it steps aside and a new one takes its place, first from the person's own stories, then from the library. It stays in the library with its done mark. If the same thing shows up in a later story, it comes back to the board and says it came back.
+- **Another set on one press, the team's pick.** He asked: "Is there a way for me to just recycle and have another top 10 pop up?" One small control beside the switch turns the board over to the next set. Nothing is lost, and going round the whole library brings the first set back. A habit I can't stop gets a new symbol, because its circling arrow now belongs to this.
+- **Twelve on the board, the team's pick.** With Library gone, ten leaves one button alone in the last row. Twelve makes four even rows of three. The two added are from his own lists: Fear of failing, and All on me.
+
+## 1 January 2027: the centre circle sits inside the red chakra ring, and a stopped microphone stays stopped
+
+His words: "Do you notice how the circle is on top of the red chakras? ... now it just looks like a bug. I want it to be slightly smaller than the chakras." SeaQ's centre outline stood at 0.209 of the radius over the root ring at 0.2. It stands at 0.16 and a beat cannot carry it past the ring (`ui/srcface.js`).
+
+Found while testing it, and already live: a microphone told to stop could be started again by the page's own question about clean sound (`stOverOpen`, `ui/talkover.js`), so the button said off while it listened. A recogniser told to stop is not asked. `tests/storycq.js` B19 holds it.
+
+## 1 January 2027: the side cards, and who builds them
+
+His words: "Build the card". The two panels beside SeaQ on the Story page become cards, before Monday, over the fixes only rule.
+
+- **The front is an eye and nothing else.** A white hollow with a ball in it, gold on the left for one true thing about the person, green on the right for something to do. The ball is "almost like a glass gold". No words, no black, no gray, the line round the card 10% lighter.
+- **The light follows the pointer.** Each eye blinks in its own time: "each one has its own life". They stop while SeaQ talks or listens.
+- **The card turns over** and the words are on the back. Closing heals it to blank and means not now. Saving leaves the ball behind as a small bead.
+- **Overrides:** 25 December's "no hint" and 26 December's one panel at a time. Both cards may stand at once; one is turned over at a time. Nothing waiting, no card. The team's pick: the coloured ring round SeaQ goes for these two, and phones keep the panel they have until after the alpha.
+- **Three agents at most.** His words: "I don't think we need more than 3 agents going at a time."
+
+## 1 January 2027: SeaQ's hello starts at once
+
+He waited two to three seconds after Talk. A hello with the person's name in it was drawn with the name and looked up with it, so the kept sound was never found. The sound has no name in it, so it is kept and found without one, and it is asked for when the pointer reaches SeaQ. `tests/hellofast.js` holds it.
+
+## 1 January 2027: what SeaQ is
+
+His words: "I want CQ to operate as a companion guide and best friend, not as a robot, I don't want it to get stuck on lines", "it has its boundary within a tune, that it knows everything within a tune", and "Above all else, it needs to sound natural. It needs to sound human".
+
+- **After a first talk a person should feel both:** "It really sees me" and "I know what to do next". Asked which one, he said: "Both."
+- **Quality first, and no slower.** "What's the maximum quality?", then "I don't want it slower." A quick talker answers, and a closer listener reads beside the talk.
+- **Stories go without the person attached.** "We can still say, your story is sent without your user identification." One plain line, asked once, Okay or Not now.
+- **Rituals and releases follow the story and the avatar.** "It should be identifying if that's part of a person's avatar journey, and then weight those things appropriately."
+- **Online for his account first.** "I don't want a second step... Just put it up online."
+
+## 1 January 2027: names a person gets at once
+
+His words: "The new names are much better", and of his own older names, "they need to go through the same pass, just like a grounding pass." Of the first draft he said: "those are better titles. I can go with that."
+
+- **The sixteen have their own opposites:** Entitled and Grateful, Never Enough and Enough, Rescuer and Ally, Hijacked and At the Wheel, Fixated and Flexible, Raw Nerve and Steady, One-Upper and Team Player, Rival and Fan, Seducer and True Partner, Heartbroken and Open-Hearted, Indispensable and Loved Anyway, Spin Doctor and Straight Shooter, God Wrestler and Peacemaker, Lost Soul and Found, Untethered and Connected, Uprooted and Rooted.
+- **Four of the older names change:** Doubt Of God is On My Own, Stage Performing is Always On, False Humility is Fishing For Praise, Overanalysis is Stuck In My Head.
+- **The rest come to him as one list** before any of them changes. The plain ones stay: "Sad is sad, angry is angry."
+
+## 1 January 2027: the Compass has to say what it is for
+
+His words: "what am I actually trying to say with the compass here? That's what's missing."
+
+- **The left side** becomes nested groups with a colour for each, and what a person can reach now opens now.
+- **The right side** becomes the person's mission: "this is the challenge... Should you take this challenge?" It says plainly what is going on. The third line of small text goes, and so do "station" and "opens at CQ 72".
+- **The map is tied to the rest:** quests, meditative journeys, rituals, releases and the one true thing.
+- **Aesthetic Beauty** is "organizing one's life, clearing the clutter". **Compassion** is "equal compassion towards self and other".
+
+## 1 January 2027: one clean stream
+
+His words: "The things that are part of the software need to be reconciled into like one stream... then we can lock that stream down and then branch it for our post alpha." Every kind of file gets one home, and his library files go in a `libs` folder. The team's pick on time, since he left it to them: a safe copy and the lock before the alpha opens, and the big tidy the week after.

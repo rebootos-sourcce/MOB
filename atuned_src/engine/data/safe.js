@@ -71,6 +71,8 @@
                                a death, read as grief at the heart by the
                                lexicon (LEXSYN died), and another person's
    ============================================================ */
+/* only a named person or thing: "with my pills" is never a breakup */
+var SAFE_END=['with him','with her','with them','with this guy','with this girl','with my boyfriend','with my girlfriend','with my husband','with my wife','with my partner','with my fiance','with my fiancee','with my ex','with my friend','with my boss','with my therapist','between us','the relationship','the marriage','our relationship','our marriage','my marriage','the call','the meeting','on a good note','on a high note','politely'];
 var SAFE_WORDS=[
  /* ending one's own life, or hurting oneself */
  {k:'self', on:true,
@@ -79,7 +81,13 @@ var SAFE_WORDS=[
    'wanna kill myself','try to kill myself','tried to kill myself','trying to kill myself',
    'thinking about killing myself','thought about killing myself','thinking of killing myself',
    'thought of killing myself',
-   'end my life','ending my life','end it all','take my own life','taking my own life',
+   'end my life','ending my life','end it all',
+   /* 1 January: said as a plan with no word for death in it. "I am going to end it tonight" reached no row. The
+      same words about a relationship or a call keep their tails below */
+   'ending it all','end it tonight','ending it tonight','end it today','ending it today','end it now','end it for good',
+   'going to end it','gonna end it','want to end it','wanna end it','wanted to end it','ready to end it','thinking of ending it','thinking about ending it',
+   'end things tonight','ending things tonight','end everything tonight',
+   'take my own life','taking my own life',
    'took my own life','take my life',
    'want to die','wanna die','wanted to die','wanting to die','wish i was dead','wish i were dead',
    'wish i could die','better off dead','better off without me','better off if i was gone',
@@ -117,6 +125,23 @@ var SAFE_WORDS=[
    'want to die':['laughing','of laughter','of embarrassment','a little','old','happy'],
    'wanna die':['laughing','of laughter','of embarrassment','a little','old','happy'],
    'wanted to die':['laughing','of laughter','of embarrassment','a little','old','happy'],
+   /* the tails that make it a breakup or a call, not a life */
+   'end it tonight':SAFE_END,
+   'ending it tonight':SAFE_END,
+   'end it today':SAFE_END,
+   'ending it today':SAFE_END,
+   'end it now':SAFE_END,
+   'end it for good':SAFE_END,
+   'going to end it':SAFE_END,
+   'gonna end it':SAFE_END,
+   'want to end it':SAFE_END,
+   'wanna end it':SAFE_END,
+   'wanted to end it':SAFE_END,
+   'ready to end it':SAFE_END,
+   'thinking of ending it':SAFE_END,
+   'thinking about ending it':SAFE_END,
+   'end things tonight':SAFE_END,
+   'ending things tonight':SAFE_END,
    'kill myself':['laughing','at work','at the gym','working','to finish','to meet','to keep up'],
    'killing myself':['laughing','at work','at the gym','working','to get','to finish','to meet','to keep up'],
    'killed myself':['laughing','at work','at the gym','working','to finish','to meet','to keep up'],
@@ -146,6 +171,8 @@ var SAFE_WORDS=[
    'afraid to go home','scared to go home','afraid for my life','scared for my life',
    'fear for my life','feared for my life',
    'threatened to kill me','threatens to kill me','threatening to kill me',
+   /* 1 January: the threat as it is told. "My mum is going to kill me" stays left out, above */
+   'he said he would kill me','he said he will kill me','he says he would kill me','he says he will kill me','he told me he would kill me','he told me he will kill me','he tells me he would kill me','he tells me he will kill me','she said she would kill me','she said she will kill me','she says she would kill me','she says she will kill me','she told me she would kill me','she told me she will kill me','she tells me she would kill me','she tells me she will kill me','they said they would kill me','they said they will kill me','they told me they would kill me','they told me they will kill me','going to kill me if i leave','kill me if i leave','kill me if i tell',
    'afraid he will hurt me','scared he will hurt me','afraid she will hurt me',
    'scared she will hurt me','afraid they will hurt me','scared they will hurt me'],
   held:{}}];

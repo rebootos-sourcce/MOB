@@ -113,7 +113,15 @@ function mirrorRead(p,o){
    if(n.story<=6)parseStory(e.text,e.verdicts).imprints.forEach(function(im){
     /* 25 December: a feeling the sniffer guessed (inferred) never goes to the AI */
     if(im.inferred||!im.fetter||seen[im.fetter]||no.feelings[im.fetter]||off(im.band)||normMap(e.text).s.indexOf(String(im.fetter).toLowerCase())>=0)return; seen[im.fetter]=1;
-    if(Object.keys(seen).length<=2)add('read','guess',id+' reads as '+String(im.fetter).toLowerCase()+'.');});});});
+    if(Object.keys(seen).length<=2)add('read','guess',id+' reads as '+String(im.fetter).toLowerCase()+'.');});
+   var pr=n.story<=6?parseStoryEntry(e):null;
+   /* a line only a saying read stays on the device, his ruling of 24 December */
+   if(pr&&(pr.heard||pr.hits.some(function(h){return h.band!=='coherent'&&(!h.every||h.lex);})))(pr.put||[]).forEach(function(im){
+    /* the one guess goes as a guess and says so */
+    if(!im.guess||no.feelings[im.fetter]||off(im.band))return;
+    add('read','guess',id+' may read as '+String(im.fetter).toLowerCase()+', a guess.');});
+   if(pr&&pr.heard)pr.habits.slice(0,1).forEach(function(h){
+    add('read','guess',id+' may show the habit '+h.nm.toLowerCase()+', a guess.');});});});
  T(function(){rcptOf(p.id).slice().sort(function(a,b){return (Date.parse(b.t)||b.t)-(Date.parse(a.t)||a.t);}).slice(0,12).forEach(function(x){
    var by={}, names=[], place='', at=typeof x.t==='number'?x.t:Date.parse(x.t);
    (x.addr||[]).forEach(function(i){var w=BY[i]; if(!w)return; if(names.indexOf(w.k)<0)names.push(w.k); by[w.b]=1;});
@@ -125,9 +133,12 @@ function mirrorRead(p,o){
   SI.forEach(function(l){if(!insLawRead(l.nm))return; var v=S.law[l.nm];
    add('law','record',l.nm+' is '+insLawWord(v)+(v===lone?', and it is the lowest law':'')+'. '+Math.round(v)+' of 10.');});});
  /* the heaviest addresses: the feeling, the child emotion it runs on, and the
-    nerve or plexus it is mapped to. One seat turned down is left out whole. */
+    nerve or plexus it is mapped to. One seat turned down is left out whole.
+    Two addresses at the crown have no nerve named yet, and the row for one
+    read "mapped to the null at the crown" on its way to the server, so a row
+    with no name says the seat alone. */
  T(function(){W.filter(function(w){return w.sq>0&&!off(w.b)&&!no.feelings[w.cf];}).sort(function(a,b){return b.sq-a.sq;}).slice(0,10).forEach(function(w,i){
-   add('address','computed',w.k+(w.cf&&w.cf!==w.k?', which runs on '+(w.cf==='Sad'?'sadness':String(w.cf).toLowerCase()):'')+', '+(i?'':'the heaviest, ')+'mapped to the '+w.n+' at '+mirrorSeat(w.b)+'.',{place:pl(w.b),seat:B2K[w.b]});});});
+   add('address','computed',w.k+(w.cf&&w.cf!==w.k?', which runs on '+(w.cf==='Sad'?'sadness':String(w.cf).toLowerCase()):'')+', '+(i?'':'the heaviest, ')+'mapped to '+(w.n?'the '+w.n+' at ':'')+mirrorSeat(w.b)+'.',{place:pl(w.b),seat:B2K[w.b]});});});
  /* THE FOUR POINTS OUTSIDE THE BODY. They hold no charge of their own: the two
     above carry the crown's load and the two below the root's (FIELD_SEAT,
     core.js), so the row says what they follow and never a figure of its own. */

@@ -374,6 +374,8 @@ const RENDER = async a => {
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/after-' + W + '.png' });
     ok(await p.evaluate(() => { const h = document.getElementById('sthello'); return !h || getComputedStyle(h).display === 'none'; }), W + ' no stray ring above her face');
     await p.evaluate(() => { window.medBestEx = () => 0; if (CURP.secrets) CURP.secrets = []; sxDrop(); tutOpen(true); }); await p.waitForTimeout(600);
+    /* CHANGED 31 December (tests/fivebuttons.js): an unused Audio button asks first, so this walk is somebody who has listened */
+    await p.evaluate(() => fvHeard());
     await p.click('#stcd-audio'); await p.waitForTimeout(600);
     ok(!(await beside()).length && await p.evaluate(() => !!document.getElementById('staj')), W + ' pressing the button puts it away ' + await beside());
     /* SeaQ's page draws no card at all, the owner's ruling, so none comes after */
@@ -399,6 +401,8 @@ const RENDER = async a => {
     await p.waitForTimeout(900);
     /* the two gaps: ring to the thing, the thing to the frame */
     const gaps = sel => p.evaluate(q => { const e = document.querySelector(q); if (!e) return null; const r = e.getBoundingClientRect(), f = document.getElementById('srcface').getBoundingClientRect(), s = document.getElementById('stage').getBoundingClientRect(); return [Math.round(r.left - (f.left + f.width / 2 + Math.min(f.width, f.height) / 2)), Math.round(s.right - r.right)]; }, sel);
+    /* CHANGED 31 December (tests/fivebuttons.js): an unused Audio button asks first, so this walk is somebody who has listened */
+    await p.evaluate(() => fvHeard());
     await p.click('#stcd-audio'); await p.waitForTimeout(600);
     const five = await gaps('#staj');
     ok(five && five[0] >= 24 && five[1] >= 24 && Math.abs(five[0] - five[1]) <= 2, W + ' the five choices have the same room on both sides ' + JSON.stringify(five));
@@ -568,6 +572,30 @@ const RENDER = async a => {
     z = await say('play rainn sounds'); ok(/do not have rainn.*Rain/.test(z.s) && z.nm === 'Calm', 'an unknown one says the nearest two ' + z.s);
     z = await say('yes'); ok(z.entries === 0, 'a yes afterwards saves nothing');
     await p.evaluate(() => setTab(TAB.FIELD)); await p.waitForTimeout(300); ok(await p.evaluate(() => !MEDP.on), 'leaving her page for another ends it');
+    ok(errs.length === 0, 'no page error ' + errs.slice(0, 2));
+    await cx.close();
+  }
+
+  /* HIS REPORT OF 31 DECEMBER, "the meditative journeys page loads weird",
+     and he lands on it. A reload with the page remembered showed Discover lit
+     with the liquid pouring across to Play, and black boxes where the pictures
+     go. Read at the moment the boot sheet hands the page over */
+  for (const [W, H] of [[1440, 900], [390, 844]]) {
+    const { cx, p, errs } = await open(W, H);
+    await p.evaluate(() => setTab(TAB.JOURNEY));
+    await p.addInitScript(() => {
+      new MutationObserver((m, o) => {
+        if (!document.body || !document.body.classList.contains('booted')) return;
+        o.disconnect();
+        const c = [...document.querySelectorAll('#jrny canvas[data-medart]')];
+        window.__at = { n: c.length, blank: c.filter(x => !x.getContext('2d').getImageData(0, 0, x.width, x.height).data.some(v => v)).length,
+          nav: NavPour.state(), tab: S.tab === TAB.JOURNEY };
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['class'] });
+    });
+    await p.reload(); await p.waitForFunction(() => window.__at);
+    const at = await p.evaluate(() => window.__at);
+    ok(at.tab && at.n > 0 && at.blank === 0, W + ' a reload lands on journeys with every picture drawn ' + JSON.stringify(at));
+    ok(!at.nav.anim && (!at.nav.on || at.nav.sec === 'play'), W + ' and the header already on Play, nothing pouring ' + JSON.stringify(at.nav));
     ok(errs.length === 0, 'no page error ' + errs.slice(0, 2));
     await cx.close();
   }

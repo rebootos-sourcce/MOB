@@ -231,7 +231,7 @@ function accAccount(){
  h+=accGroup('Identity',
    accRow('Name',nm||'not entered')
    +accRow('Born',born||'not entered')
-   +accAct('Change it','acgoiq',{btn:'Intake'}));
+   +accAct('Change it','acgoiq',{btn:'Refine CQ'}));
  /* "There is only ever one editor for a field" was the engineering rule
     printed under the button that already says where to change it. */
  /* REPLAYABLE, AND IT LIVES IN THE PROFILE. Ruled: "the tutorial lives in the
@@ -580,7 +580,8 @@ function accSecurity(){
    footers use, one word per concept. A new tab, so the record stays open
    behind it. */
 var LEGAL_PAGES={privacy:['Privacy','https://atuned.world/privacy'],
- terms:['Terms','https://atuned.world/terms']};
+ terms:['Terms','https://atuned.world/terms'],
+ help:['Help','https://atuned.world/atuned-faq']};
 function legalLink(k){
  var x=LEGAL_PAGES[k];
  return '<a class="legal-a" href="'+x[1]+'" target="_blank" rel="noopener noreferrer">'+x[0]+'</a>';}
@@ -760,35 +761,41 @@ var COMMUNITY_INVITE='https://discord.gg/VRP8NApj2d';
 function commInvite(){
  var u=String(COMMUNITY_INVITE||'').trim();
  return /^https:\/\/(discord\.gg|discord\.com\/invite)\/[A-Za-z0-9-]{2,64}\/?$/.test(u)?u:'';}
+/* THE HELP PAGE, 31 December. The owner: "do we need a help page? We should
+   probably have one designed. Got an FAQ page. And how to contact us through
+   Discord. They should log in and create an account." So the way to reach us
+   leads, then the answers, then the small print. */
+var HELP_PAGE=LEGAL_PAGES.help[1];
+var HELP_QA=[
+ ['How do I start?','Open Story and write what happened, or say it out loud. Atüned reads your words and shows each place it found in your body.'],
+ ['What if it reads me wrong?','On your first story, press Not me and that place stays out of your release. Press Correct it and say what is off.'],
+ ['What should I feel?','There is no right feeling. You might notice less pressure, more room, or nothing at first. Nothing changed is a real answer, and it is kept like any other.'],
+ ['Where are my stories kept?','In this browser, on this device. A copy goes to your account only if you turn on Keep my record on my account. Clear this browser and the stories go with it, so export a copy first, under Privacy.'],
+ ['How do I change or stop my plan?','Open Billing and press Manage billing. A plan you stop stays on until the last day you paid for.'],
+ ['Is this medical care?','No. It does not diagnose, treat or prevent anything. If you are under care, stay under it.']];
+function accHelpTile(id,nm,ic){
+ return '<button class="hp-t" id="'+id+'" type="button"><svg viewBox="0 0 24 24" aria-hidden="true">'+ic+'</svg><span>'+esc(nm)+'</span></button>';}
 function accHelp(){
- /* THE THREE THE OWNER NAMED, comment, question and bug, in one group and one
-    sheet. Each row opens the sheet on its own kind, and the sheet can be
-    switched to either of the other two without losing what was typed, because
-    a person who opened Ask and is writing about a fault should not have to
-    start again to file it as one. */
- var h=accGroup('Write to us',
-   accAct('Leave a comment','achelpc',{btn:'Write'})
-   +accAct('Ask a question','achelpq',{btn:'Ask'})
-   +accAct('Report something broken','achelpb',{btn:'Report'}),
-   'They all go to the same place. What you write is held on this device first, '
-   +'and the outbox below says whether it has gone.');
  var inv=commInvite();
- h+=accGroup('Community',
-   inv?'<div class="ac-row ac-act"><span class="ac-rl">Talk to other people who use this</span>'
-    +'<a class="btn" id="accomm" href="'+esc(inv)+'" target="_blank" rel="noopener noreferrer">'
-    +'Open Discord</a></div>'
-   :accStub('Talk to other people who use this','not open yet'),
-   /* UNPACKED, round PO. Discord is a name a person may not know, so what it
-      is goes beside it, and the one fact a person needs before pressing: it
-      is somebody else's site with its own sign in, and nothing from here goes
-      with them. */
-   'Discord is a free chat app where the community talks. It opens in a new tab, '
-   +'it needs its own Discord account, and nothing from this app goes with you.');
- h+=accGroup('Tell us how it is going',
-   accAct('Rate the product','acrate',{btn:'Rate'})
+ var h='<div class="hp-lead"><svg class="hp-ic" viewBox="0 0 24 24" aria-hidden="true">'
+   +'<path d="M4 6.5h16v10h-8.2L7.5 20v-3.5H4z"/><path d="M8.5 11.5h.1M12 11.5h.1M15.5 11.5h.1"/></svg>'
+  +'<div class="hp-tx"><h3>Talk to us on Discord</h3>'
+  +'<p data-say="disclosure">Discord is a free chat app. Log in there, or create a free account, and you are in our room. '
+  +'Nothing from this app goes with you.</p></div>'
+  +(inv?'<a class="btn pri" id="accomm" href="'+esc(inv)+'" target="_blank" rel="noopener noreferrer">Open Discord</a>'
+   :accStub('Discord','not open yet'))+'</div>';
+ h+='<div class="hp-ts">'
+  +accHelpTile('achelpq','Ask a question','<circle cx="12" cy="12" r="8.4"/><path d="M9.6 9.6a2.5 2.5 0 114 2.4c-.9.6-1.6 1-1.6 2"/><path d="M12 17.1v.1"/>')
+  +accHelpTile('achelpb','Report a problem','<path d="M12 4.2l8.6 15H3.4z"/><path d="M12 10v4.4M12 17v.1"/>')
+  +accHelpTile('achelpc','Leave a comment','<path d="M5 19l1-4L16.2 4.8a1.8 1.8 0 012.6 0l.4.4a1.8 1.8 0 010 2.6L9 18z"/>')+'</div>';
+ h+='<div class="ac-grp hp-qa"><div class="ac-gh">Questions</div>'
+  +HELP_QA.map(function(q){return '<details name="hpqa"><summary>'+esc(q[0])+'<i aria-hidden="true"></i></summary>'
+    +'<p data-say="reading">'+esc(q[1])+'</p></details>';}).join('')
+  +'<a class="hp-more" href="'+HELP_PAGE+'" target="_blank" rel="noopener noreferrer">All questions</a></div>';
+ h+=accGroup('Around the app',
+   accAct('How to read the wheel','achowto',{btn:'Open'})
+   +accAct('Rate the product','acrate',{btn:'Rate'})
    +accAct('Product feedback','acsurv',{btn:'Open'}));
- h+=accGroup('Reading this',
-   accAct('How to read this','achowto',{btn:'Open'}),'');
  /* A RETRY HAS A DOOR. The drain runs on every Send, so without this a held
     entry only left when the person wrote another one, which is a queue that
     asks for more words to move the old ones. */
@@ -1123,6 +1130,17 @@ function profMenu(){
      +'<circle cx="16" cy="9" r="2.8"/><path d="M3 19a5 5 0 0110 0M11 19a5 5 0 0110 0"/></svg></span>'
      +'<span>Clients</span></button>':'')
    :'')
+  /* THE STORE, 29 December, the switch and the row under it on practitioner
+     mode's own pattern (ui/store.js) */
+  +((typeof shopOn==='function')
+   ?'<button type="button" role="menuitemcheckbox" class="pm-it pm-sfx" data-pmshop="1" aria-checked="'+shopOn()+'">'
+    +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 8.5h13l-1 11h-11z"/>'
+    +'<path d="M9 8.5V7a3 3 0 016 0v1.5"/></svg></span>'
+    +'<span>Store mode</span><span class="pm-sw" aria-hidden="true"><i></i></span></button>'
+    +(shopOn()?'<button type="button" role="menuitem" class="pm-it" data-pmstore="1">'
+     +'<span class="ac-gl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 4.5H12l7.5 7.5-7.5 7.5L4.5 12z"/>'
+     +'<circle cx="8.8" cy="8.8" r="1.4"/></svg></span><span>Store</span></button>':'')
+   :'')
   /* DISCORD FEEDBACK, 3 October. His words: "Put Discord feedback in the
      profile. And when a person selects it, it takes them to the feedback page,
      that dumps the data into the customer service support on Discord. And they
@@ -1206,6 +1224,17 @@ function profMenu(){
   var again=document.querySelector('#profmenu [data-pmprac]'); if(again)again.focus();
   if(kept)status(want?'Practitioner mode is on. Clients is in this menu now.'
    :'Practitioner mode is off.','ok');};
+ var sh=m.querySelector('[data-pmshop]');
+ if(sh)sh.onclick=function(e){
+  if(e&&e.stopPropagation)e.stopPropagation();
+  var want=!shopOn(), kept=shopSwitch(want);
+  profMenuShut(); profMenu();
+  var again=document.querySelector('#profmenu [data-pmshop]'); if(again)again.focus();
+  if(kept)status(want?'Store mode is on. Store is in this menu now.':'Store mode is off.','ok');};
+ var so=m.querySelector('[data-pmstore]');
+ if(so)so.onclick=function(e){
+  if(e&&e.stopPropagation)e.stopPropagation();
+  profMenuShut(); shopOpen();};
  var pc=m.querySelector('[data-pmclients]');
  if(pc)pc.onclick=function(){profMenuShut(); setTab(TAB.PRACTITIONER);};
  /* the page first and the sheet second, because setTab redraws Settings and

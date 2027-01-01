@@ -470,7 +470,7 @@ function avatarMarks(av,parse,seatOf){
   M.seat[b]=1;
   if(typeof parse!=='function')return;
   var w=heard[b]=heard[b]||{};
-  (((parse(pr.notbe)||{}).imprints)||[]).forEach(function(im){if(im.fetter)w[im.fetter]=(w[im.fetter]||0)+(+im.amt||0);});});
+  storySaid(parse(pr.notbe)).forEach(function(im){if(im.fetter)w[im.fetter]=(w[im.fetter]||0)+(+im.amt||0);});});
  Object.keys(heard).forEach(function(b){var w=heard[b];
   Object.keys(w).sort(function(x,y){return w[y]-w[x];}).slice(0,2).forEach(function(f){
    if(isOff(b,f)&&isOff(b,opp[f]))return;
@@ -485,7 +485,7 @@ function avatarMarks(av,parse,seatOf){
     tied to no seat, so it pulls at the third level and never claims a seat */
  var shed=[av.shedName,av.shedDescription].filter(function(s){return typeof s==='string'&&s.trim();}).join('. ');
  if(shed&&typeof parse==='function'){var sw={};
-  (((parse(shed)||{}).imprints)||[]).forEach(function(im){if(im.fetter)sw[im.fetter]=(sw[im.fetter]||0)+(+im.amt||0);});
+  storySaid(parse(shed)).forEach(function(im){if(im.fetter)sw[im.fetter]=(sw[im.fetter]||0)+(+im.amt||0);});
   Object.keys(sw).sort(function(x,y){return sw[y]-sw[x];}).slice(0,2).forEach(function(f){if(!M.any[f])M.any[f]='';});}
  return M;}
 /* how hard one address is pulled, 0 when the avatar says nothing about it */

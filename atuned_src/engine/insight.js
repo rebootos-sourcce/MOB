@@ -502,7 +502,7 @@ function insightResolve(path,r,o){
   var row=(ev.by[sm[2]]||[]).filter(function(x){return x&&x.id===sm[1];})[0];
   return row&&row.words&&row.words.length?(row.line?row.line+' ':'')+row.words.join(' '):undefined;}
  var tok=t.split('.'), root=tok.shift(), cur;
- var T={S:S,SABDEF:SABDEF,SABCARD:SABCARD,HCXCARD:HCXCARD,DOMDEF:DOMDEF,AFFIRM:AFFIRM,CHALLENGE:CHALLENGE,
+ var T={S:S,SABDEF:SABDEF,SABCARD:SABCARD,HCXCARD:HCXCARD,SAB_OPP:SAB_OPP,DOMDEF:DOMDEF,AFFIRM:AFFIRM,CHALLENGE:CHALLENGE,
   FAM_POLE:FAM_POLE,CRISIS_SAY:CRISIS_SAY,HCX_LIB:HCX_LIB,CHILD:CHILD,NODES:NODES,DOMAINS:DOMAINS,ARCH:ARCH,INS_FEEL:INS_FEEL,
   MASKS:MASKS,SI:SI,APC:APC,HARM:HARM,VERP:VERP,MIRROR:MIRROR,TIER_BY:TIER_BY,r:r,
   ACT_ADDR:ACT_ADDR,ACT_CHILD:ACT_CHILD,ACT_SAB:ACT_SAB,ACT_CX:ACT_CX,ACT_HYPER:ACT_HYPER,DESCENT:DESCENT,
@@ -654,7 +654,7 @@ function insightEvidence(p){
   if(!ps)return;
   var marks; try{marks=marksOf(e.text,ps);}catch(err){marks=[];}
   var declined=storyDeclinedSeats(e.verdicts), at={};
-  (ps.imprints||[]).forEach(function(im){if(im&&BY[im.node]&&!at[im.node])at[im.node]={band:im.band,fet:im.fetter};});
+  storyPlaced(ps).forEach(function(im){if(im&&BY[im.node]&&!at[im.node])at[im.node]={band:im.band,fet:im.fetter};});
   ((e.ob&&Array.isArray(e.ob.yes))?e.ob.yes:[]).forEach(function(a){
    if(typeof a!=='number'||!BY[a]||declined[B2K[BY[a].b]])return;
    (at[a]=at[a]||{band:BY[a].b,fet:BY[a].cf}).yes=true;});
@@ -912,7 +912,8 @@ function insP2Pattern(o,r,g,sc,ev){
  if(sn&&sn.gives&&insOk(sn.gives))cl.push(insClause(insPlain('',sn.gives,['SABCARD.'+key+'.h']),0));
  if(sn&&sn.costs&&insOk(sn.costs))cl.push(insClause(insPlain('',sn.costs,['SABCARD.'+key+'.h']),0));
  if(!sn&&!o.over){var cf=insUnderMost(o); if(cf)cl.push(insClause(insPlain('',INS_FEEL[cf].costs,['INS_FEEL.'+cf+'.costs']),0));}
- cl.push(insClause(insUnder(o),0));
+ /* the one line that gives way when a long card fills the paragraph past its ceiling */
+ cl.push(insClause(insUnder(o),1));
  if(o.kind!=='sab'&&insPartsOf(o).length>1)
   cl.push(insClause(insSeg('More than one habit runs at the same time here, and this is the loudest of them.',['model:parts'],'model'),1));
  return insPack(insHeadFor({kind:o.kind},1),cl,INS_MAX[1]);}
@@ -1550,8 +1551,12 @@ function insInvPattern(o,r,rel,safe){
    cl.push(insClause(insSeg((lead?lead+'opens toward ':'It opens toward ')+insAnd(words)+'.',['SABCARD.'+sk+'.op'],'book'),0));}
   if(card&&card.a&&insOk(card.a)&&!INS_INV_BAN.test(card.a))
    cl.unshift(insClause(insPlain('',card.a,['SABCARD.'+sk+'.a']),0));}
- /* the opposites of the child emotions it runs on, the heaviest held first */
- insFets(o).slice(0,2).forEach(function(c,i){cl.push(insInvFetSeg(c,!cl.length&&i===0));});
+ /* one of the sixteen has its own opposite (SAB_OPP), said in place of the
+    feelings'; every other pattern says the child emotions it runs on, the
+    heaviest held first */
+ var own=o.kind==='sab'?sabOpp(base):'';
+ if(own)cl.push(insClause(insSeg('The opposite of '+base+' is '+own+'.',['SAB_OPP.'+base],'mine'),0));
+ else insFets(o).slice(0,2).forEach(function(c,i){cl.push(insInvFetSeg(c,!cl.length&&i===0));});
  if(!cl.length)return insInvGap('No opposite is on file for this pattern yet.');
  insActInto(cl,actOfPattern(o));
  insInvRoom('Where it is held, a release may make room for what sits on the other side.',rel,safe).forEach(function(x){cl.push(x);});

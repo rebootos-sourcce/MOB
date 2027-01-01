@@ -354,7 +354,7 @@ ok(E.hubIntent('what were we on', { story: true }) === null, 'and inside a story
 bind();
 rec('a', [row('the boss thing'), row('the sister thing')], T0);
 const w = E.thrWhere('a', T0 + 1000);
-ok(w && w.line === 'We were on the boss thing. Start there whenever you like.', 'it answers from the ledger: ' + JSON.stringify(w));
+ok(w && w.line === 'We were on the boss thing. What\u2019s happened with it since?', 'it answers from the ledger: ' + JSON.stringify(w));
 bind();
 const w0 = E.thrWhere('a', T0);
 ok(w0 && w0.line === 'Nothing is open right now.', 'and says so when there is nothing: ' + JSON.stringify(w0));

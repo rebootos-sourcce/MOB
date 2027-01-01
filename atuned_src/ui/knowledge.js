@@ -216,7 +216,7 @@ function kbRowsOf(sec){
   DEEP_PSYCHE.records.filter(function(item){return !item.displaySlotOnly;})
    .forEach(function(item){var key=String(item.name).trim().toLowerCase();
     if(dpSeen[key])return; dpSeen[key]=1;
-    out.push(kbRow('psyche',item.name,kbPsyType(item.type),null,null,null,item));});}
+    out.push(kbRow('psyche',kbPsyNow(item.name),kbPsyType(item.type),null,null,null,item));});}
  if(sec==='dom') DOMAINS.forEach(function(d,i){
   out.push(kbRow('dom', d.nm, d.r, 'Heart', kbPct100(DOMAIN[i]), d.ic||null, d,
    rootPlain(d.r)||null));});
@@ -669,6 +669,9 @@ var KB_PSY_TYPE={psychological_root:'Root',behavioral_domain:'Domain',
  v341_domain_candidate:'Domain',related_consciousness_candidate:'Related concept',
  blueprint_model:'Blueprint',consciousness_category:'Category'};
 function kbPsyType(t){return KB_PSY_TYPE[t]||'Record';}
+/* The deep records are a snapshot of another build and still say Controller,
+   S02's name until 18 October. Read on a screen it is the Micromanager. */
+function kbPsyNow(s){return String(s==null?'':s).replace(/\bController\b/g,'Micromanager');}
 /* a family that is a dotted or underscored token is a registry path, not a name */
 function kbPsyFam(f){f=String(f||'');return /^[\w.]+$/.test(f)&&/[_.]/.test(f)?'':f;}
 /* One Deep Psyche record, with its connected records to follow. */
@@ -676,7 +679,7 @@ function kbPsycheDrill(d){
  if(!d||typeof DEEP_PSYCHE==='undefined')return;
  var lookup={};
  DEEP_PSYCHE.records.forEach(function(r){lookup[r.id]=r;});
- var detail=(d.description||d.body||'')+
+ var detail=kbPsyNow(d.description||d.body)+
   (d.clear?' / Clear: '+d.clear:'')+
   (d.distorted?' / Distorted: '+d.distorted:'');
  /* the parent and children a ruling placed (parentId), then the linked
@@ -689,20 +692,20 @@ function kbPsycheDrill(d){
   var other=lookup[id]; if(!other||other.displaySlotOnly||other.id===d.id)return '';
   var nk=String(other.name).trim().toLowerCase(); if(seenName[nk])return ''; seenName[nk]=1;
   return '<button type="button" class="btn" data-dp-link="'+esc(other.id)+'">'
-    +esc(other.name)+' <span class="ad-sub">'+esc(kbPsyType(other.type))+'</span></button>';
+    +esc(kbPsyNow(other.name))+' <span class="ad-sub">'+esc(kbPsyType(other.type))+'</span></button>';
  }).join('');
  var nativeButtons=(typeof kbRowsOf==='function'?(d.nativeNavigationCandidates||[]).map(function(ref,i){
   var matches=kbRowsOf(ref.kind).filter(function(x){
    return String(x.t||'').trim().toLowerCase()===String(ref.targetName||ref.name||'').trim().toLowerCase();
   });
   if(matches.length!==1)return '<div class="ad-sub" data-dp-unresolved="'+esc(d.id)+'" data-dp-native-index="'+i+'">'
-   +esc(ref.name)+'</div>';
+   +esc(kbPsyNow(ref.name))+'</div>';
   return '<button type="button" class="btn" data-dp-native="'+esc(d.id)+'" data-dp-native-index="'+i+'">'
-   +esc(ref.name)+(ref.targetName&&ref.name!=='Controller'?' → '+esc(ref.targetName):'')+'</button>';
+   +esc(kbPsyNow(ref.name))+(ref.targetName&&ref.targetName!==kbPsyNow(ref.name)?' → '+esc(ref.targetName):'')+'</button>';
  }):[]).join('');
  var fam=kbPsyFam(d.family);
  rdShell('<div class="pm-eye">Deep Psyche / '+esc(kbPsyType(d.type))+'</div>'
-  +'<div class="ad-nm">'+esc(d.displaySlotOnly?kbPsyType(d.type):d.name)+'</div>'
+  +'<div class="ad-nm">'+esc(d.displaySlotOnly?kbPsyType(d.type):kbPsyNow(d.name))+'</div>'
   +(fam?'<div class="ad-sub">'+esc(fam)+'</div>':'')
   +(detail?'<p class="ad-p">'+esc(detail)+'</p>':'')
   +(relationButtons?'<div class="pm-eye">Connected records</div>'+relationButtons:'')

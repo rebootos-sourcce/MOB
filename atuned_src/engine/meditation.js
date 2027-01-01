@@ -207,11 +207,12 @@ var MED_ADV={4:{level:4,nm:'Heavy Pockets',q:'Free Flow',art:'ch:st:FL',seat:0,f
  clips:['rain_634745','rain_166426','rain_766183','wind_817192','wind_336652','bell_758067','water_726379','steps_401345']}};
 /* found once reached and found for good: the nine are climbed 9 down to 1, so
    a level is reached when the deepest level a person is in now, or has ever
-   climbed past, is at or above it. ex is the best expression on record, from
-   now and from the history rows that already carry it. */
-function medFound(level,ex){
- if(typeof ex!=='number'||!isFinite(ex))return false;
- var at=circleAt(ex); return !at||level>=at.c;}
+   climbed past, is at or above it. cq is the best coherence on record, from
+   now and from the history rows that already carry it. It was expression
+   until 1 January: the place on the way down is read off coherence. */
+function medFound(level,cq){
+ if(typeof cq!=='number'||!isFinite(cq))return false;
+ var at=circleAt(cq); return !at||level>=at.c;}
 /* the addresses of the chord, the person's heaviest first, at most eight. A
    turn is shared by tones closer than 15 a second, which would buzz. */
 function medChord(level){

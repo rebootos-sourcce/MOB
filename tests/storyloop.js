@@ -37,6 +37,7 @@
         ATUNED_FILE=other.html node tests/talkloop.js     a different build
    ============================================================ */
 'use strict';
+const E = require('../engine.js');
 const path = require('path');
 const { chromium } = require('playwright');
 const { guardBrowser } = require('./net.js');
@@ -247,7 +248,7 @@ const dock = p => p.evaluate(() => { const e = document.getElementById('status')
     const q = await open(browser, { reply: { status: 502, body: { code: 'upstream' } } });
     const back = await q.evaluate(() => ({ back: SRC_BACK.slice(), fixed: srcVoiceFixed('Hey. ' + SRC_OPEN), open: srcOpen() }));
     ok(back.back.indexOf('Still here.') < 0, 'Still here is not a line a press can say: ' + JSON.stringify(back.back));
-    ok(back.fixed && /What\u2019s going on\?$/.test(back.open), 'the opener is a fixed, kept line: ' + JSON.stringify(back));
+    ok(back.fixed && E.cqHelloIs(back.open), 'the opener is a fixed, kept line: ' + JSON.stringify(back));
     ok(q.bodies.length === 0, 'and it asked no model: ' + q.bodies.length);
     await q.cx.close();
   }

@@ -50,9 +50,11 @@ const NAV=()=>{
  const PAGES=[['QUICK','Discover',DISC],['STORY','Discover',DISC],['REFLECT','Discover',DISC],
   ['INTAKE','Play',['Avatar','Field','Body','Compass','Meditative journeys']],['FIELD','Play',['Avatar','Field','Body','Compass','Meditative journeys']],
   ['ENERGY','Play',['Avatar','Field','Body','Compass','Meditative journeys']],['COMPASS','Play',['Avatar','Field','Body','Compass','Meditative journeys']],
-  ['RITUAL','Flow',[]],['KNOW','Embody',null],['SUMMARY','Embody',null],['QUESTIONS','Embody',null],['ANALYTICS','Embody',null],['ACHIEVE','Embody',null],
+  ['RITUAL','Flow',[]],['KNOW','Embody',null],['SUMMARY','Embody',null],
+  /* CHANGED 1 January: the Intake tab is gone and its integer opens the Avatar's Refine CQ */
+  ['QUESTIONS','Play',['Avatar','Field','Body','Compass','Meditative journeys']],['ANALYTICS','Embody',null],['ACHIEVE','Embody',null],
   ['SETTINGS',null,[]],['PRACTITIONER',null,[]]];
- const EMB=['Knowledge base','Summary','Intake','Analytics','Achievements'];
+ const EMB=['Knowledge base','Summary','Analytics','Achievements'];
 
  /* every page at 390, a page of each kind at the other widths */
  for(const W of [390,320,360,430]){

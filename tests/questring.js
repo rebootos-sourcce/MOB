@@ -21,6 +21,9 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
   guardBrowser(browser);
   const open = async () => {
     const cx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    /* CHANGED 31 December: the main quest is not offered until the first loop is closed (tests/fivebuttons.js). These
+       walks are about the offer itself, so the person here has been round once */
+    await cx.addInitScript(() => addEventListener('load', () => { window.firstClosed = () => true; }));
     await cx.route(/\.workers\.dev\//, r => r.abort());
     const p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
     await p.goto(FILE, { waitUntil: 'load' });

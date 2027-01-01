@@ -43,6 +43,15 @@ function catchLand(row,sent,raw){
  if(!r.ok){CATCH.n[r.why]=(CATCH.n[r.why]||0)+1; return null;}
  CATCH.n.ok++; CATCH.held.push({row:row,quote:r.quote,kind:r.kind,said:r.said,guess:r.guess,both:r.both});
  return r;}
+/* WHAT WAS HEARD, WHILE THE SWITCH IS ON (engine/heard.js). Page memory until
+   the story is kept, and then on the entry, on this device. */
+var HEARD={pid:'',turns:[]};
+function heardWants(row){return !!(SEAQ_HEARS&&SRC_MODEL.hearReady&&row&&!stSafe()&&!showOnly()&&!catchMis(row));}
+function heardLand(row,raw){
+ if(!row||!heardWants(row)||!raw||!('heard' in raw)||lucAimed(row.t))return;
+ var pid=CURP&&CURP.id||''; if(HEARD.pid!==pid)HEARD={pid:pid,turns:[]};
+ var h=heardRead(raw.heard,row.t); if(h)HEARD.turns=HEARD.turns.concat([{t:row.t,row:h}]).slice(-HEARD_MAX);}
+function heardRows(text){return HEARD.pid===(CURP&&CURP.id||'')?heardFor(text,HEARD.turns):null;}
 function catchOffer(v){
  var C=catchSync();
  if(!C.held.length&&!(SRC_THR.wait||[]).length||C.off[SRC_FROM]||!catchClosing(v)||showOnly()||stSafe()||hubKeepNoed())return '';

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-28",
+  "updated": "2027-01-01",
   "alpha": "2027-01-04",
   "you": [
     {"n": "Pay 50 cents once with a real card", "why": "After the switch. It proves a tester can pay", "p0": true},
@@ -18,6 +18,28 @@
     {"n": "Send the first Wisdom school film", "why": "The pop-ups say TBD until then"}
   ],
   "modules": [
+    {"name": "Last ship day, 31 December", "about": "The last day anything new goes live before the alpha opens on 4 January", "status": "live", "next": "Nothing new until the alpha opens Monday. Fixes only", "who": "team", "alpha": true, "since": "2026-12-31", "items": [
+      {"n": "SeaQ says what she and each part is for", "s": "done", "p": "Live, asked on the site 31 December"},
+      {"n": "Three price cards, one paid plan", "s": "done", "p": "Live, seen on the site and in the app"},
+      {"n": "A Store in the user menu, off until asked", "s": "done", "p": "Live 31 December"},
+      {"n": "52 new quiz questions in SeaQ's voice", "s": "done", "p": "Live, all 52 answered on the site, every recording loaded"},
+      {"n": "Quiz numbers in one row over the question", "s": "done", "p": "Live, seen on the site at both sizes"},
+      {"n": "Summary after the quiz, then Story", "s": "done", "p": "Live, seen on the site at both sizes"},
+      {"n": "SeaQ's own reply is never swapped out", "s": "done", "p": "Live, seen on the live build 31 December"},
+      {"n": "Hellos by the time of day", "s": "done", "p": "Live, seen on the live build 31 December"},
+      {"n": "Five buttons say what they do first", "s": "done", "p": "Live, all five pressed on the live build"},
+      {"n": "SeaQ's new instructions, and some wit", "s": "done", "p": "Live on the server 31 December"},
+      {"n": "The galaxy in SeaQ's circle", "s": "done", "p": "Live, seen on the live build at both sizes 31 December"},
+      {"n": "Addiction release, five words", "s": "done", "p": "Live, tried on the live build up to the Begin button 31 December"},
+      {"n": "Quick release page, common and library", "s": "done", "p": "Live, pressed on the live build at both sizes 31 December"},
+      {"n": "Meditative journeys page loads wrong", "s": "done", "p": "Fixed and seen on the live build, computer and phone, 31 December"}
+    ]},
+    {"name": "SeaQ on top of everything", "about": "You, 31 December: SeaQ at the top of the intelligence layer, reading all of you from the sky down", "status": "live", "alpha": true, "since": "2026-12-31", "next": "The rest is on its own card, SeaQ on top, part two", "who": "team", "items": [
+      {"n": "Fable reviews the whole site", "s": "done", "p": "Done 31 December. SeaQ scores 44 of 100 as the top layer today"},
+      {"n": "The full read, from sky to nerve", "s": "done", "p": "Live 31 December. SeaQ reads from it. The panels come after the alpha opens"},
+      {"n": "SeaQ tells you one true thing", "s": "done", "p": "Live, tried on the live build 31 December. No release needed first"},
+      {"n": "Show me my quests opens the panel beside SeaQ", "s": "done", "p": "Live, tried on the live build 31 December"}
+    ]},
     {"name": "Close-out review", "about": "You, 25 December: The next couple of days, we have to close this out. Super strong", "status": "live", "since": "2026-12-25", "items": [
       {"n": "Speed", "s": "done", "p": "Reviewed. The findings are with a builder"},
       {"n": "Flows, gaps and a full QA walk", "s": "done", "p": "Reviewed. It walked the validation list, and the list is put right"},
@@ -99,16 +121,16 @@
       {"n": "CQ checks its own conduct against the 21 laws", "s": "done", "p": "2c3bf740b, live."},
       {"n": "CQ waits through your pause", "s": "done", "p": "e9d54c995, live. talkjudge 327 passed, 0 failed, 25 December"}
     ]},
-    {"name": "Threads to the root, and the quest they make", "about": "A thread is kept, followed down, linked and trimmed. Threads that belong together become one quest", "status": "building", "next": "The store and the card are built side by side, then SeaQ is joined to both", "who": "team", "alpha": true, "since": "2026-12-27", "items": [
-      {"n": "A thread keeps every piece, down to the root", "s": "doing"},
-      {"n": "Two threads join only when you agree", "s": "doing"},
-      {"n": "Letting go trims the thread, piece by piece", "s": "doing"},
-      {"n": "SeaQ follows a thread through the whole talk", "s": "doing"},
-      {"n": "SeaQ turns your threads into a quest card", "s": "doing", "p": "Patterns to let go, a reframe for each, and a few rituals"},
-      {"n": "Your name's meaning on the Summary", "s": "doing", "p": "One short paragraph for each part. Saved, waits for publishing"},
-      {"n": "SeaQ sees your name and birth signs", "s": "doing", "p": "Your yes, 27 December. The Privacy page says so. Waits for publishing"},
-      {"n": "SeaQ learns your body and entitlement rules", "s": "doing", "p": "Written from today's talk. You read them before they go live"},
-      {"n": "Body points move to their true places", "s": "doing", "p": "24 of 108 were wrong. Being fixed now"}
+    {"name": "Threads and their quest", "about": "A thread is kept, followed down, linked and trimmed. Threads that belong together become one quest", "status": "partial", "next": "The entitlement half of SeaQ's rules", "who": "team", "alpha": true, "since": "2026-12-27", "items": [
+      {"n": "A thread keeps every piece, down to the root", "s": "done", "p": "Live since 27 December, tested again 31 December"},
+      {"n": "Two threads join only when you agree", "s": "done", "p": "Live since 27 December, tested again 31 December"},
+      {"n": "Letting go trims the thread, piece by piece", "s": "done", "p": "Live since 27 December, tested again 31 December"},
+      {"n": "SeaQ follows a thread through the whole talk", "s": "done", "p": "Live since 27 December, tested again 31 December"},
+      {"n": "SeaQ turns your threads into a quest card", "s": "done", "p": "Live since 27 December, tested again 31 December. Patterns to let go, a reframe for each, and a few rituals"},
+      {"n": "Your name's meaning on the Summary", "s": "done", "p": "Live since 27 December, tested again 31 December"},
+      {"n": "SeaQ sees your name and birth signs", "s": "done", "p": "Live since 27 December. The Privacy page says so"},
+      {"n": "SeaQ learns your body and entitlement rules", "s": "open", "p": "SeaQ asks where you felt it, live. The entitlement half is not written into its rules yet"},
+      {"n": "Body points move to their true places", "s": "done", "p": "Live 27 December. The Solar points moved again and lined up, live 31 December"}
     ]},
     {"name": "CQ and story threads", "about": "Your word, 25 December: You pluck story threads. And you pull on them. And what CQ keeps about a person", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
       {"n": "Your notes are true, two people never mix", "s": "done", "p": "d90480ff9, live. personbrief test green 25 December"},
@@ -140,14 +162,14 @@
       {"n": "Checked in Safari and Firefox", "s": "pick", "p": "Ships on the measured load. A look on your Mac is on your list, optional"},
       {"n": "Checked on a real Mac", "s": "pick", "p": "Ships on the measured load. A look on your Mac is optional"}
     ]},
-    {"name": "The nightly full test", "about": "Every test we have, run each night. Some fail or are out of date, and each is fixed or retired", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "The reds of the 25 December run", "who": "team", "items": [
+    {"name": "The nightly full test", "about": "Every test we have, run each night. Some fail or are out of date, and each is fixed or retired", "status": "problem", "alpha": true, "since": "2026-12-24", "next": "Sort the 45 red parts of the 31 December run", "who": "team", "items": [
       {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 906743829, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
-      {"n": "Its red checks sorted, fix or retire", "s": "doing", "p": "About 25 left to sort, 26 December"},
+      {"n": "Its red checks sorted, fix or retire", "s": "doing", "p": "None ran 27 to 31 December. GitHub takes 256 tests in one batch and we had 295. Split in two on 31 December"},
       {"n": "The quiz to first release path test is green", "s": "done", "p": "2db1908cc, 69 checks pass, 25 December"},
       {"n": "A clean reading of every test", "s": "done", "p": "Full run on GitHub, 25 December 15:02 UTC: all 214 tests ran"}
     ]},
-    {"name": "Fixes from the close-out review", "about": "What the review found that has no card of its own. From your order, 25 December: close this out, super strong", "alpha": true, "status": "live", "since": "2026-12-25", "next": "The Body page speed, then the empty pages", "who": "team", "items": [
+    {"name": "Fixes from the review", "about": "What the review found that has no card of its own. From your order, 25 December: close this out, super strong", "alpha": true, "status": "live", "since": "2026-12-25", "next": "The Body page speed, then the empty pages", "who": "team", "items": [
       {"n": "Each publish takes minutes less", "s": "done", "p": "01eb2fc7c, live. Under 7 minutes now, about 10 before"},
       {"n": "The Body page opens about four times faster", "s": "pick", "p": "0.9 seconds on a slow laptop, a third faster than before. Good for the alpha"},
       {"n": "Pages open faster when you come back to them", "s": "done", "p": "e8f4c482b, live."},
@@ -172,19 +194,19 @@
       {"n": "MVP, 80 percent, 30 December", "s": "open", "p": "Custom journeys spoken for you, full tests, real phones. If not solid, the demo stays up for the alpha"},
       {"n": "Guided meditations", "s": "open", "p": "The frame is being set up. You bring the content later"},
       {"n": "Heavy Pockets, the first Compass adventure", "s": "done", "p": "Live 27 December. The small round picture under the number 4 on Compass"},
-      {"n": "The other eight Compass adventures", "s": "doing", "p": "Storm Harbor, at the number 5, is being built next"},
+      {"n": "The other eight Compass adventures", "s": "doing", "p": "Storm Harbor is live since 27 December. Seven to go"},
       {"n": "Journeys in rituals and quests", "s": "done", "p": "Live 27 December. One played to its very end marks its ritual step done"},
       {"n": "Better sound in the journeys", "s": "done", "p": "Live 27 December. Softer starts and stops, no clicks, different music for each"},
       {"n": "A clear screen beside SeaQ", "s": "done", "p": "Live 27 December. No card opens there by itself"},
       {"n": "Ask for your sounds, or say play rain", "s": "done", "p": "Live 27 December. Asked for on the live site by typing. Not yet tried out loud"}
     ]},
-    {"name": "Asked for on 26 December", "about": "Your notes from today, one line each", "status": "building", "alpha": true, "since": "2026-12-26", "next": "The new screens", "who": "team", "items": [
+    {"name": "Asked for on 26 December", "about": "Your notes from today, one line each", "status": "live", "alpha": true, "since": "2026-12-26", "next": "Three ideas moved to after the alpha opens", "who": "team", "items": [
       {"n": "Old buttons off the Field on a phone", "s": "done", "p": "Live 26 December"},
       {"n": "A symbol plays, then what you unlocked", "s": "done", "p": "Live 26 December, tested on the site. Gold on the left, green on the right"},
       {"n": "Page pop-ups, redesigned", "s": "done", "p": "Live 27 December. One picture, one question, Start. Meditative journeys gets its own next"},
       {"n": "Boundary, drawn well", "s": "done", "p": "Live 27 December. One dark circle, one button, every word whole under the star"},
       {"n": "Refine CQ is a talk", "s": "done", "p": "Live 26 December. One question at a time, with zero to ten around the circle"},
-      {"n": "Refine questions inside a ritual", "s": "doing", "p": "This line was wrong before, nobody had begun. A builder has it now, 27 December"},
+      {"n": "Refine questions inside a ritual", "s": "done", "p": "Live since 27 December"},
       {"n": "The free patterns screen", "s": "done", "p": "Live 27 December. Eight choices, one button, fits a phone without scrolling"},
       {"n": "The login, redesigned", "s": "done", "p": "Live, seen on the site 27 December at phone size after the quiz"},
       {"n": "Quiz start and Account, redesigned", "s": "done", "p": "Live 27 December. SeaQ says hello, explains 0 to 10 and warms up first. Phone spacing is even"},
@@ -195,10 +217,7 @@
       {"n": "Phone pages, more space", "s": "done", "p": "Live 27 December, seen on 13 pages. Even margins, nothing cut off. Games left alone, on your word"},
       {"n": "A dashboard for you", "s": "done", "p": "Live 27 December, opens with your key. The app sends no counts until the Privacy page says so"},
       {"n": "Dashboard says if SeaQ is working", "s": "done", "p": "Live 27 December. Green tick or red cross, voice left today, people and first releases"},
-      {"n": "An alarm that emails you", "s": "done", "p": "Live 27 December. SeaQ is checked every hour, the site every 15 minutes. A test alarm was sent"},
-      {"n": "Sharing, with a gift", "s": "open", "p": "Counting comes with the dashboard. The share button is not built yet"},
-      {"n": "First 100 people offer", "s": "open", "p": "A design on paper only. No code yet, and no page mentions it"},
-      {"n": "A practitioner sees boundaries, with a yes", "s": "open", "p": "Off until the person turns it on. The plan comes to you first"}
+      {"n": "An alarm that emails you", "s": "done", "p": "Live 27 December. SeaQ is checked every hour, the site every 15 minutes. A test alarm was sent"}
     ]},
     {"name": "Reported broken on 25 December", "about": "What you reported today and a test or the code bears out, or has not yet", "status": "building", "alpha": true, "since": "2026-12-25", "next": "The five weak talks", "who": "team", "items": [
       {"n": "Compass follows the profile you pick", "s": "done", "p": "b19cae49c, live. compassboard 69 passed, 0 failed, 25 December"},
@@ -218,7 +237,7 @@
       {"n": "Funnel and quiz, walked and fixed", "s": "open", "p": "Parked on your word. It goes last"},
       {"n": "Motion cleanup sweep", "s": "done", "p": "The release ending and the smoother moves are live, 26 December"},
       {"n": "Layout cleanup", "s": "done", "p": "Live 26 December. Four faults fixed on phone and computer"},
-      {"n": "The night tests green", "s": "doing", "p": "52 were red on 27 December, about 14 left to sort"},
+      {"n": "The night tests green", "s": "doing", "p": "The browser half did not run 27 to 31 December. Fixed 31 December, a fresh count comes next"},
       {"n": "Code and hardening pass", "s": "done", "p": "116 unused pieces out, live 26 December"},
       {"n": "Performance pass", "s": "done", "p": "Live. A still figure on the Avatar page uses about 60 percent less work. A breathing one is no faster"},
       {"n": "A saved story survives a browser crash", "s": "done", "p": "Live 26 December, with releases, points and badges. A crash in the same instant can still lose one"},
@@ -307,6 +326,7 @@
       {"n": "CQ makes a joke when you do", "s": "open", "p": "Stays off for the alpha. It would still joke at a hard line, and it needs a real run first"}
     ]},
     {"name": "Moved to the beta, 25 December", "about": "What the team took off the plate so the date holds. Nothing here was deleted", "status": "held", "next": "After the alpha opens on 4 January", "who": "team", "items": [
+      {"n": "Leaderboard for practitioner mode", "s": "open", "p": "You, 1 January. For the beta. The team's pick: count showing up, and only people who said yes"},
       {"n": "Quiz to first side quest, joined up", "s": "open", "p": "Moved 25 December, team's pick. Three real quests come first"},
       {"n": "Insight drawn parent to child", "s": "open", "p": "Moved 25 December, team's pick."},
       {"n": "Five step setup for a new person", "s": "open", "p": "Moved 25 December, team's pick. The three step card is live"},
@@ -321,7 +341,10 @@
       {"n": "The film tile, until there is a film", "s": "open", "p": "Moved 25 December, team's pick. The empty player is hidden first"},
       {"n": "The loop drawn as a ring after a release", "s": "open", "p": "Moved 25 December, team's pick"},
       {"n": "One name for the guide on every page", "s": "open", "p": "Moved 25 December, team's pick. The welcome card first"},
-      {"n": "CQ starts its answer sooner", "s": "open", "p": "Built and switched off, because each second ask costs money. Yours to turn on, after the alpha"}
+      {"n": "CQ starts its answer sooner", "s": "open", "p": "Built and switched off, because each second ask costs money. Yours to turn on, after the alpha"},
+      {"n": "Quick release presets and library", "s": "done", "p": "Live 31 December, pressed on the live build at both sizes"},
+      {"n": "A story told twice counts once", "s": "open", "p": "Planned 31 December. SeaQ asks before it joins two stories"},
+      {"n": "Quests and the two side panels, wired as one", "s": "open", "p": "You asked 31 December. The map of what is joined is being drawn"}
     ]},
     {"name": "KPI for the beta", "about": "You, 24 December: Move that key into our KPI for beta, not for alpha", "status": "held", "next": "After the alpha opens on 4 January", "who": "team", "items": [
       {"n": "A safety count", "s": "open", "p": "Not built on purpose. A mark like that could point to a person"},
@@ -371,7 +394,7 @@
       {"n": "Keys and the build line checked", "s": "done", "p": "Closed on the green publish of 4d4c275c8, 25 December"},
       {"n": "Alpha terms, no copying or sharing", "s": "open", "p": "Not done. A draft exists for you to read"}
     ]},
-    {"name": "Quests on the Avatar page", "about": "A small task on the Avatar page that grows the avatar. From your Avatar handshake document", "alpha": true, "status": "live", "since": "2026-12-25", "items": [
+    {"name": "Quests on the Avatar page", "about": "A small task on the Avatar page that grows the avatar. From your Avatar handshake document", "alpha": true, "status": "building", "since": "2026-12-25", "next": "The side cards go live after their review", "who": "team", "items": [
       {"n": "Ask CQ what to work on", "s": "done", "p": "Published 26 December. Tests pass, not yet asked out loud"},
       {"n": "Say yes and the quest starts", "s": "done", "p": "Seen live 26 December: now, later in your ritual, or no. Not yet tried out loud"},
       {"n": "Gate 0, the handshake checked", "s": "done", "p": "24 December, by reading the code. 97 rows"},
@@ -387,6 +410,8 @@
       {"n": "The quest screen, and what saves a quest", "s": "done", "p": "7fdd1762d, live. questpage test green 25 December"},
       {"n": "Two hidden panels beside SeaQ", "s": "done", "p": "Live 26 December, and never taller than SeaQ"},
       {"n": "Ask SeaQ to open the hidden panels", "s": "done", "p": "Live 26 December. A real microphone is yours to try"},
+      {"n": "The side cards with the two living eyes", "s": "doing", "p": "Your yes, 1 January. Being built into the app now"},
+      {"n": "SeaQ says hello almost at once", "s": "done", "p": "Going live 1 January. A new device still waits the first time"},
       {"n": "SeaQ has a ring for a new quest", "s": "done", "p": "Green. Live 26 December"},
       {"n": "Side quests name your own saboteur", "s": "done", "p": "Slay the Negotiator, with how close you are. Live 26 December"},
       {"n": "Your first small act comes back tomorrow", "s": "done", "p": "It used to wait a week. Live 26 December"},
@@ -522,6 +547,9 @@
       {"n": "A dark twin of Snow", "s": "done", "p": "88ace06f0, live. Settings, Display"}
     ]},
     {"name": "Promised for after the alpha opens", "about": "Things you asked for that wait until the alpha is open", "status": "held", "next": "Pick the first three once the alpha is open", "who": "team", "items": [
+      {"n": "Sharing, with a gift", "s": "open", "p": "Counting comes with the dashboard. The share button is not built yet"},
+      {"n": "First 100 people offer", "s": "open", "p": "A design on paper only. No code yet, and no page mentions it"},
+      {"n": "A practitioner sees boundaries, with a yes", "s": "open", "p": "Off until the person turns it on. The plan comes to you first"},
       {"n": "Names a pattern as a question", "s": "open", "p": "The finder is built, nothing calls it"},
       {"n": "The bank of deep questions", "s": "open", "p": "On a side copy, never joined"},
       {"n": "Sore spot named in talk opens on the body", "s": "open", "p": "On a side copy, with tests"},
@@ -712,31 +740,109 @@
     {"name": "Two body places renamed", "about": "Two of the body places carry corrected names", "status": "live", "items": [
       {"n": "Addresses 99 and 108", "s": "done", "p": "49106b6d5 and 932425d76"}
     ]},
-    {"name": "Asked for on 28 December", "about": "Payments, sign in, the plans page and SeaQ", "status": "building", "next": "Finish the plans page, then go over plans and prices with you", "who": "team", "alpha": true, "since": "2026-12-28", "items": [
+    {"name": "Asked for on 28 December", "about": "Payments, sign in, the plans page and SeaQ", "status": "live", "alpha": true, "since": "2026-12-28", "items": [
       {"n": "Payments are live, server check passed", "s": "done", "p": "Server publish 28 December"},
       {"n": "A calmer sign in screen", "s": "done", "p": "6bee25722"},
       {"n": "Sign in switches views and takes Enter", "s": "done", "p": "94260f9c5"},
       {"n": "Email confirmation on the server", "s": "done", "p": "Server c4b3d1d10"},
       {"n": "SeaQ turns a pattern to its opposite, and laughs", "s": "done", "p": "Server c5ae3c5be"},
       {"n": "A new plans page", "s": "done", "p": "511809361"},
-      {"n": "Plans and prices reviewed with you", "s": "doing", "p": "The team is writing the proposal"}
+      {"n": "Plans and prices reviewed with you", "s": "done", "p": "Your yes, 29 December. One paid plan at 19 dollars"}
     ]},
-  {"name": "SeaQ guide, by stage", "about": "Prototype, rough. Demo, works on the example. Alpha, tested on your record", "status": "building", "next": "First hidden door and the banking sound", "who": "team", "alpha": true, "since": "2026-12-28", "items": [
+  {"name": "SeaQ guide, by stage", "about": "Prototype, rough. Demo, works on the example. Alpha, tested on your record", "status": "live", "next": "The three stretch lines moved to SeaQ on top, part two", "who": "team", "alpha": true, "since": "2026-12-28", "items": [
     {"n": "Alpha, welcome and a first step", "s": "done", "p": "Live 28 December"},
     {"n": "Alpha, she answers to her name", "s": "done", "p": "Live 28 December"},
     {"n": "Alpha, she reads instruments and sounds", "s": "done", "p": "Live 28 December"},
     {"n": "Alpha, good news and trap pain fixes", "s": "done", "p": "Live 28 December"},
     {"n": "Alpha, she never says an illness name", "s": "done", "p": "Live 28 December"},
-    {"n": "Alpha, word and five dots on the panels", "s": "doing", "p": "Live on Body and Field, more panels to go"},
+    {"n": "Alpha, the nerve icon on the panels", "s": "done", "p": "Live 31 December. The nerve icon took the place of the dots"},
     {"n": "Alpha, voice release and a moving tone", "s": "done", "p": "Live 28 December, not yet tried on a phone"},
     {"n": "Alpha, avatar setup ends with a ritual", "s": "done", "p": "Live 28 December"},
     {"n": "Alpha, signal and observer tests", "s": "done", "p": "Live 28 December"},
     {"n": "Alpha, ritual builder introduction", "s": "done", "p": "Live 28 December"},
-    {"n": "Alpha, first hidden door after avatar setup", "s": "doing", "p": "Being built"},
-    {"n": "Alpha, a soft sound when she banks something", "s": "doing", "p": "Being built"},
+    {"n": "Alpha, first hidden door after avatar setup", "s": "done", "p": "Live 28 December, tested again 31 December"},
+    {"n": "Alpha, a soft sound when she banks something", "s": "done", "p": "Live 29 December"}
+  ]},
+  {"name": "Asked for on 31 December", "about": "Your notes from today, one line each", "status": "building", "next": "Three builders are working. The next line starts as each one finishes", "who": "team", "alpha": true, "since": "2026-12-31", "items": [
+    {"n": "The tones play your own heaviest places", "s": "done", "p": "Live 31 December"},
+    {"n": "The nerve icon in place of five dots", "s": "done", "p": "Live 31 December"},
+    {"n": "Solar points true and lined up", "s": "done", "p": "Live 31 December"},
+    {"n": "Avatar page center cleared, Quest moved", "s": "doing", "p": "Being built"},
+    {"n": "SeaQ's setups and dialogue, less stiff", "s": "doing", "p": "Part of the first time with SeaQ, in its tests"},
+    {"n": "Fast Body page, buttons that fill upward", "s": "done", "p": "Seen live 1 January"},
+    {"n": "One slim switch for a pattern and its opposite", "s": "doing", "p": "Part built"},
+    {"n": "Body layer buttons do what they say", "s": "open", "p": "Cause found. The four directors review it next"},
+    {"n": "Meditative journeys, pick, read, then start", "s": "open", "p": "Written up, next in line"},
+    {"n": "Compass, a story and a picture for each zone", "s": "open", "p": "One zone first, sent to you"},
+    {"n": "Meridians weaken below an impaired chakra", "s": "open", "p": "Pictures first"},
+    {"n": "Help page, Discord first, reached from log in", "s": "done", "p": "Live, seen 1 January"},
+    {"n": "SeaQ picks up a saved thread, and starts fast", "s": "doing", "p": "Being fixed first"},
+    {"n": "SeaQ shows when something about you changed", "s": "open", "p": "With the directors. Built after the alpha opens"},
+    {"n": "Achievements and Analytics fixes", "s": "open", "p": "Written up"}
+  ]},
+  {"name": "Compass says what it is for", "about": "Your words, 1 January: make this map more meaningful to the rest of the engine", "status": "building", "next": "Accept a challenge and the strong colors, before the Saturday freeze", "who": "team", "since": "2027-01-01", "items": [
+    {"n": "Checked against every old plan", "s": "done", "p": "77 of 100, 1 January"},
+    {"n": "Round one, each group apart", "s": "done", "p": "1 January"},
+    {"n": "Round two, they swap and cut", "s": "done", "p": "1 January"},
+    {"n": "Round three, one plan and a mockup", "s": "done", "p": "Mockup sent to you, and the team is building it"},
+    {"n": "Four faults fixed", "s": "doing", "p": "A new person no longer starts at the bottom. The rest are in the challenge build"}
+  ]},
+  {"name": "Names a person gets at once", "about": "Your words, 1 January: a grounding pass on the original names", "status": "building", "next": "All 108 body places, keep or a plainer name", "who": "team", "since": "2027-01-01", "items": [
+    {"n": "An opposite for each of the 16 new names", "s": "doing", "p": "First draft sent to you 1 January"},
+    {"n": "The 108 original names", "s": "open", "p": "You see the list before anything changes"}
+  ]},
+  {"name": "One clean stream", "about": "Your words, 1 January: things are scattered, put it in one location", "status": "building", "next": "A safe copy first, then the lock. The big tidy comes after the alpha opens", "who": "team", "since": "2027-01-01", "items": [
+    {"n": "A map of everything we have", "s": "done", "p": "1 January"},
+    {"n": "The plan", "s": "done", "p": "1 January, by the technical director"},
+    {"n": "A safe copy, proven to come back", "s": "doing", "p": "Before anything is removed"},
+    {"n": "One library of records", "s": "doing", "p": "Joined and indexed, in review"},
+    {"n": "Old files and old code out", "s": "open", "p": "The week after the alpha opens"}
+  ]},
+  {"name": "SeaQ on top, part two", "about": "Your words, 1 January: a companion and a guide, natural, never a script", "status": "building", "next": "You talk to the new SeaQ, and what you hate gets fixed", "who": "team", "since": "2026-12-31", "items": [
+    {"n": "No more long silence", "s": "done", "p": "Live 1 January. Not yet timed in a spoken talk"},
+    {"n": "Only what you said is written", "s": "done", "p": "Live 1 January, tried on the live site"},
+    {"n": "SeaQ talks like a person", "s": "doing", "p": "Live for your account 1 January. It opens to everyone once you like it"},
+    {"n": "SeaQ hears feelings and habits", "s": "doing", "p": "Live for your account 1 January. Names and places are swapped out first"},
+    {"n": "Rituals fit the story and the avatar", "s": "done", "p": "Live, tried on the live site 1 January"},
+    {"n": "SeaQ never waits twice before it answers", "s": "done", "p": "Live, checked on the live page 1 January"},
+    {"n": "A release takes down the place you named", "s": "done", "p": "Live, checked on the live page 1 January. Two releases at most"},
+    {"n": "Plain names, 16 opposites and 4 places", "s": "done", "p": "Live, checked on the live page 1 January"},
+    {"n": "Plain names for the other 104 places", "s": "open", "p": "The list is with you to read. Nothing changes before that"},
+    {"n": "Compass, your road and one mission", "s": "done", "p": "First part live 1 January, with the light and dark moon. Tested on the real site"},
+    {"n": "Compass, pick and accept a challenge", "s": "doing", "p": "Accept, then a day and time, is built. The strong colors and five levels are next"},
+    {"n": "Avatar setup with SeaQ, seven short talks", "s": "doing", "p": "Your words, 1 January. Next, once the first time is ready"},
+    {"n": "Seven threads, one for each mask", "s": "open", "p": "Your yes, 1 January. Stretch goal before Monday, after the avatar setup"},
+    {"n": "Compass, a head start from your answers", "s": "open", "p": "Stretch goal before Monday, your word 1 January. After the new Compass sides"},
+    {"n": "Questions along the Compass trail", "s": "open", "p": "Stretch goal before Monday, your word 1 January. SeaQ asks, one stop at a time"},
+    {"n": "Field, what holds each dial down", "s": "doing", "p": "Paused for SeaQ. The card is drawn and waits for your yes"},
+    {"n": "The Field and the Body show the same pick", "s": "doing", "p": "Paused for SeaQ. Built, not published"},
+    {"n": "Finished challenge art in the gold panel", "s": "open", "p": "Your yes, 1 January. Right after the new Compass sides"},
+    {"n": "Journeys as gifts on the Compass", "s": "open", "p": "Your idea, 1 January. One journey for each of the 14 challenges. After Monday"},
+    {"n": "The Warm Face, a guided audio journey", "s": "doing", "p": "First script sent to you 1 January"},
+    {"n": "Field lines quieter, and a pull changes nothing", "s": "done", "p": "Live 1 January"},
+    {"n": "SeaQ opens on the page you are on", "s": "done", "p": "Live 1 January, tried on the live page"},
+    {"n": "Summary answers when you press it", "s": "done", "p": "Live 1 January, tried on the live page"},
+    {"n": "Journeys page, white flash and black pictures", "s": "doing", "p": "At demo, going live 1 January"},
+    {"n": "Intake folds into Refine CQ", "s": "doing", "p": "At demo, going live 1 January"},
+    {"n": "Example profiles with filled achievements", "s": "doing", "p": "You, 1 January"},
+    {"n": "Summary, an index and four pages", "s": "done", "p": "Your layout, going live 1 January"},
+    {"n": "SeaQ calls you when it has something new", "s": "open", "p": "Your idea, 1 January. Rules written, mockup next"},
+    {"n": "Field and Body, seven directors review", "s": "open", "p": "You, 1 January. Look, living shape, legend, circle or square"},
+    {"n": "Alpha price, 30 percent off for a year", "s": "doing", "p": "Your price, 1 January: 19.99, or 13.99 in the alpha. Built, waits on one job of yours"},
+    {"n": "Free talk time, 30 minutes then 10 a month", "s": "doing", "p": "At demo, going live with the warnings"},
+    {"n": "SeaQ warns you before the talking runs out", "s": "doing", "p": "At demo, going live 1 January. Typing always stays open"},
+    {"n": "Yearly plan", "s": "open", "p": "You, 1 January. The week after the alpha opens"},
+    {"n": "Five days of starter rituals", "s": "open", "p": "Pitched 1 January"},
+    {"n": "First time with SeaQ, and the five Story buttons", "s": "doing", "p": "Being tested now. First in line for Monday"},
+    {"n": "Achievements say what you are free of", "s": "open", "p": "After the first time with SeaQ"},
+    {"n": "Left panel, one small true thing at a time", "s": "open", "p": "After the alpha opens"},
+    {"n": "Right panel, red, green and blue", "s": "open", "p": "After the alpha opens. The meanings are the pick of the team, yours to change"},
+    {"n": "A release is offered, never in the way", "s": "open", "p": "After the alpha opens. Seven places to change"},
+    {"n": "One list of what SeaQ knows", "s": "open", "p": "After the alpha opens. Every page and both panels read it"},
+    {"n": "Threads across a family", "s": "open", "p": "After the alpha opens. Designed 31 December. It asks what you want"},
     {"n": "Stretch, panel moment in avatar setup", "s": "open", "p": "Prototype only, the animation you saw"},
-    {"n": "Stretch, seven thread questions", "s": "open", "p": "Designed"},
-    {"n": "Stretch, full voice command list", "s": "open", "p": "Listed"}
+    {"n": "Stretch, full voice command list", "s": "open", "p": "Listed"},
+    {"n": "Side panels arrive in white pixels", "s": "open", "p": "A version to play is with you, 31 December"}
   ]}
 ]
 }

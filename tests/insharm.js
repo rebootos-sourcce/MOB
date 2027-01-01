@@ -86,7 +86,7 @@ async function gate(browser,file,ok){
   const n=NODES.find(x=>x.b==='Heart'&&x.i<100);
   out.addr={kind:'addr',i:n.i}; out.addr2={kind:'addr',i:NODES.find(x=>x.b==='Root').i};
   out.seat={kind:'seat',nm:'Heart'};
-  out.field=sonifyScope(null,r,'linear'); out.fieldN=out.field.carriers.length;
+  out.field=sonifyScope(null,r,sonifyMode()); out.fieldN=out.field.carriers.length;
   return out;});
  ok(S.parent&&S.fieldN>0,'the roster gives a parent and a charged field to listen to, '+JSON.stringify({p:S.parent,f:S.fieldN}));
  /* the page-side instruments */
@@ -135,9 +135,11 @@ async function gate(browser,file,ok){
  await pg.click('#insharm'); await pg.waitForTimeout(60);
  await pg.evaluate(()=>{window.__rec=true;}); await pg.waitForTimeout(1740);
  const s1=await st();
- const wantField=S.field.carriers.map(c=>c.hz);
+ /* RE-RULED 31 December, the owner: every person played the same tones. The field is the heaviest few places, at
+    the register the release setting names, so it is asked in that mode and read as the context holds it */
+ const wantField=await pg.evaluate(()=>sonifyScope(null,window.__r,sonifyMode()).carriers.map(c=>Math.fround(c.hz)));
  ok(s1.audio==='playing'&&s1.kind==='field'&&JSON.stringify(s1.hz)===JSON.stringify(wantField)&&s1.shared&&s1.ctx==='running',
-  'FIELD: after a press the field hum is the charged seats, one voice each, on the shared running context, '+JSON.stringify({got:s1.hz,want:wantField,audio:s1.audio,ctx:s1.ctx}));
+  'FIELD: after a press the field hum is the heaviest places, one voice each, on the shared running context, '+JSON.stringify({got:s1.hz,want:wantField,audio:s1.audio,ctx:s1.ctx}));
  await pg.evaluate(()=>window.__tap());
  const mField=await meter(800);
  /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover. Listen is the bloom (sfxBloom) now, not the hum's oscillators. */
@@ -201,16 +203,14 @@ async function gate(browser,file,ok){
  const k4=await st(), want4=await pg.evaluate(s=>sonifyScope(s,window.__r,sonifyMode()).carriers.map(c=>c.hz),S.parent);
  ok(k4.kind==='group'&&JSON.stringify(k4.hz)===JSON.stringify(want4)&&k4.hz.length<=8&&k4.retiring===0,'SCOPE: a parent sounds the engine\'s own carriers, no more than eight, '+JSON.stringify({got:k4.hz,want:want4}));
  /* a carrier shared by two scopes keeps its oscillator */
- const share=await pg.evaluate(()=>{ const r=window.__r;
-  const f=sonifyScope(null,r,'linear'); const hz=f.carriers[0].id;
-  const seat=PMBANDS.find(p=>p.k===hz); return seat?{kind:'seat',nm:seat.b}:null; });
+ const share=await pg.evaluate(()=>({kind:'addr',i:sonifyScope(null,window.__r,sonifyMode()).carriers[0].id}));
  await pg.evaluate(()=>insHarmFollow(null,window.__r)); await pg.waitForTimeout(3500);
  const oa=(await cnt()).osc, sf=await st();
  await pg.evaluate(s=>insHarmFollow(s,window.__r),share); await pg.waitForTimeout(100);
  const ob=(await cnt()).osc;
  /* CHANGED 21 December, owner ruling: harmonic tones play on Listen after a click, never on hover. Listen is the bloom (sfxBloom) now, not the hum's oscillators. */
  const sf2=await st();
- ok(share&&sf.hz.length>=1&&sf2.hz.length===1&&sf.hz.indexOf(sf2.hz[0])>=0,'SCOPE: moving from the field to one of its own seats sounds that seat\'s tone, the same hertz the field held, '+JSON.stringify({field:sf.hz,seat:sf2.hz}));
+ ok(share&&sf.hz.length>=1&&sf2.hz.length===1&&sf.hz.indexOf(sf2.hz[0])>=0,'SCOPE: moving from the field to one of its own places sounds that place\'s tone, the same hertz the field held, '+JSON.stringify({field:sf.hz,place:sf2.hz}));
 
  /* CLICKS: no one-step gain, and the output never steps more than a sine this quiet can */
  const steps=await pg.evaluate(()=>window.__steps.slice());
@@ -319,7 +319,7 @@ async function gate(browser,file,ok){
  const pf1=await st(), mBlank=await meter(400);
  ok(pf1.voices===0&&pf1.audio==='silent'&&mBlank.rms<0.00002,'PROFILE: switched to a blank with no reading, the hum stops, '+JSON.stringify({a:pf1.audio,v:pf1.voices,hz:pf1.hz,rms:mBlank.rms}));
  await pg.selectOption('#psel',String(await pg.evaluate(()=>PERSON('Lance 100')))); await pg.waitForTimeout(3500);
- const pf2=await st(), want2=await pg.evaluate(()=>sonifyScope(null,computeSeen(),sonifyMode()).carriers.map(c=>c.hz));
+ const pf2=await st(), want2=await pg.evaluate(()=>sonifyScope(null,computeSeen(),sonifyMode()).carriers.map(c=>Math.fround(c.hz)));
  ok(pf2.audio==='playing'&&want2.length>0&&JSON.stringify(pf2.hz)===JSON.stringify(want2)&&(await meter(400)).rms>0.0004,
   'PROFILE: then to Lance 100, his own field sounds with no reload, '+JSON.stringify({got:pf2.hz,want:want2,a:pf2.audio}));
  await pg.selectOption('#psel',String(await pg.evaluate(()=>PERSON('Lance 15')))); await pg.waitForTimeout(3500);

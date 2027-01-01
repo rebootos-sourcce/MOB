@@ -215,7 +215,7 @@ function relChosenHtml(){
  var bands=relChosenBands(), dot='<i class="rel-dt" aria-hidden="true"></i>';
  if(bands)return bands.map(function(b){
   return '<span class="rel-ch rel-chs">'+relSeatMark(b,22)+'<b>'+esc(b)+'</b></span>';}).join(dot);
- var nm=(RUN.queue||[]).map(function(n){return String(n.k||'');}).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
+ var nm=(RUN.queue||[]).map(relName).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
  var shown=nm.slice(0,3).map(function(x){return '<span class="rel-ch"><b>\u201C'+esc(x.replace(/^[\u201C"]+|[\u201D"]+$/g,''))+'\u201D</b></span>';});
  if(nm.length>3)shown.push('<span class="rel-ch"><b class="rel-more">and '+(nm.length-3)+' more</b></span>');
  return shown.join(dot);}
@@ -260,7 +260,11 @@ function relStart(){
  /* the observer test stands before a person's first release and starts it when it is over (ui/firsttests.js) */
  if(RUN.morn&&!mornGo())return;
  if(ftBefore(relStart))return;
+ /* a read aloud that will not fit the month's talking time offers the screen (ui/talktime.js) */
+ if(typeof talkRunFits==='function'&&!talkRunFits())return;
  if(typeof sfx==='function')sfx('begin',true);
+ /* a grip run is never shorter than its five words (engine/grip.js) */
+ if(gripRun()&&RUN.dose<GRIP_FLOOR)RUN.dose=GRIP_FLOOR;
  RUN.phase='opening';RUN.line=0;RUN.paused=false;
  RUN.t0=Date.now();RUN.pauseAt=0;RUN.pausedMs=0;
  relStep();}
@@ -325,7 +329,10 @@ function relClosing(t,halted){
  var n=((t&&t.said)||0)+((t&&t.put)||0), u=n===1?' line':' lines';
  var out=[halted?'You ended early. You released '+n+u+'.'
   :'Congratulations. You finished your release: '+n+u+'.'];
- var rf=relReframeSay(t&&t.ref); if(rf)out.push(rf);
+ /* a grip run ends on the impulse, said once the five words are let go; a run ended early has not let them go */
+ var grip=gripRun();
+ var rf=grip?'':relReframeSay(t&&t.ref); if(rf)out.push(rf);
+ if(grip&&!halted)out.push.apply(out,grip.close);
  if(relRestOn())out.push(REL_REST);
  return out;}
 /* THE DOSE, AS HE NAMES IT. "Do you want to release 25 left and right, 50 left
@@ -359,6 +366,7 @@ function relDoseOk(dose,keys){
    off the queue. Three names and then a count, because eight names read out
    as one sentence is a list and not a welcome. */
 function relWelcome(){
+ var grip=gripRun(); if(grip)return ['You are letting go of the grip '+grip.thing+' has.'].concat(REL_WELCOME);
  var nm=(RUN.queue||[]).map(function(n){return String(n.k||'').toLowerCase();})
   .filter(function(x,i,a){return x&&a.indexOf(x)===i;});
  if(!nm.length)return REL_WELCOME;
@@ -1141,6 +1149,7 @@ function relAudioSet(k,v,enable){
  return uiSet(k,v,null,enable);
 }
 function relListenMode(){
+ if(RUN.id&&RUN.screen===RUN.id)return false;
  if(RUN.morn)return !mornRead();
  return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.releaseMode==='listen');}
 function relVoiceName(){
@@ -1148,14 +1157,14 @@ function relVoiceName(){
  return ['marin','cedar','coral','sage'].indexOf(name)>=0?name:'marin';}
 function relVoiceCan(){
  return typeof studioCan==='function'&&studioCan();}
-function relVoiceOn(){ return relVoiceWanted()&&relVoiceCan(); }
+function relVoiceOn(){ return !(RUN.id&&RUN.screen===RUN.id)&&relVoiceWanted()&&relVoiceCan(); }
 /* what each failure means for the run, in words. The server's own sentence
    for a 503 names a setting on the server, so it is not shown; a 401 is a
    sign in the server has ended, which ui/auth.js authCheck says on its own.
    Every one of them ends the same way, on the screen and never in another
    voice. */
 function relStudioLostSay(st,code){
- if(voiceMonth(st,code))return 'This month\'s talking time is used up, so the rest of the run reads on the screen. Typing still works.';
+ if(voiceMonth(st,code))return 'That\u2019s our talking time for this month, so the rest of the run reads on the screen.';
  if(st===503)return 'The voice is not switched on at the server yet, so the run reads on the screen.';
  if(st===429)return 'Today\'s voice lines are used up, so the rest of the run reads on the screen.';
  if(st===401)return 'You were signed out, so the rest of the run reads on the screen.';
@@ -1361,7 +1370,7 @@ function relProject(){
  var q=RUN.queue||[], P={queue:RUN.queue,plan:RUN.plan,dq:null};
  RUN.proj=P;
  if(typeof S==='undefined'||S.who!==0||!q.length)return P;
- var c0=Object.assign({},S.charge), r0=Object.assign({},S.replace);
+ var c0=Object.assign({},S.charge), r0=Object.assign({},S.replace), a0=Object.assign({},S.addr);
  try{
   var r=compute(), w0=q.map(function(n){return n.sq*10;});
   /* CQ counts answered laws only, so with none answered it is not read yet and
@@ -1373,7 +1382,7 @@ function relProject(){
    dq.push(r.DQ); sq.push(q.map(function(x){return x.sq;}));});
   P.dq=dq; P.sq=sq;}
  catch(e){P.dq=null;}
- finally{relPut(S.charge,c0); relPut(S.replace,r0); P.cq=relProjectCq(); compute();}
+ finally{relPut(S.charge,c0); relPut(S.replace,r0); relPut(S.addr,a0); P.cq=relProjectCq(); compute();}
  if(!P.dq)return P;
  /* which queue address each plan line speaks for, and how many lines each has.
     The first place an address sits in the queue is the one the write uses. */
@@ -2919,7 +2928,7 @@ function relFlushPicks(queue,share){
  if(!gone)return;
  if(typeof impRender==='function')impRender();
  if(typeof stRelPanel==='function')stRelPanel();}
-function relClose(){if(typeof relQuietOff==='function')relQuietOff();relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();
+function relClose(){if(typeof relQuietOff==='function')relQuietOff();relJournalClear(RUN.jpid);if(relResting())relOutcome({cooldown:'left'},true);if(typeof qrJourneyClose==='function')qrJourneyClose();relReviewedDispose();relHvStop();relLvStop();relHush();relTicker(false);mornDrop();RUN.open=false;RUN.phase='idle';RUN.paused=false;relRender();render();if(typeof presetBody==='function')presetBody();
  /* the yes and no under a question about this release go with it: closed, they answered nothing */
  if(typeof hubCardPaint==='function')hubCardPaint();
  if(typeof hubRestDone==='function')hubRestDone();
@@ -3531,6 +3540,8 @@ function relPopCss(){return [
  '.rel-card .rel-cl .rel-cl-i{max-width:440px;font-size:22px;line-height:1.35;font-weight:500;color:var(--ink);text-wrap:balance}',
  '.rel-card .rel-cl .rel-cl-i{display:none}',
  '.rel-card .rel-cl .rel-cl-i:last-child{display:block;opacity:1;transform:none;font-size:22px}',
+ '.rel-card .rel-cl.rel-grip .rel-cl-i:last-child{display:none}',
+ '.rel-card .rel-cl.rel-grip .rel-cl-i.rel-speak{display:block;opacity:1;transform:none;font-size:22px}',
  '.rel-sd .rel-sd-c b{font-weight:500}',
  '.rel-card .rel-res{max-width:none;align-items:center;gap:0}',
  '.rel-card .rel-res .rel-hero,.rel-hero{font-weight:500;color:var(--ink);text-wrap:balance}',
@@ -3587,6 +3598,8 @@ function relPopCss(){return [
  '#relhd .rel-addr{min-height:30px;height:30px;gap:10px}',
  '.rel-addr .rel-seatd{width:30px;height:30px}',
  '.rel-addr .rel-an{font-size:17px;line-height:22px}',
+ /* Letting go of the grip is five words where an address is one: at 390 it broke into five rows over the line */
+ '.rel-addr .rel-an{white-space:nowrap}',
  '.rel-addr .rel-q{width:20px;height:20px;font-size:12px}',
  '.rel-addr .rel-sepv{height:18px;margin:0 6px}',
  '.rel-addr .rel-nvw,.rel-addr .rel-nvp{font-size:15px}',
@@ -4289,7 +4302,7 @@ function relCar(sp,reviewedStep){
  var nx=hasNext?(reviewed?relStepAt(relAt(sp.a1),0,reviewedStep):relStepAt(relAt(sp.a1),0)):null;
  if(reviewed&&hasNext&&!nx)return null;
  rows+=nx
-  ?'<div class="rel-cr-blk"><div class="rel-cr-h">Next address, '+esc(nx.at.n.k)+'</div>'+relRow(sp.a1+':0',1,nx.text,seatCol(nx.at.n.b),nx.ai,nx.aitip)+'</div>'
+  ?'<div class="rel-cr-blk"><div class="rel-cr-h">Next address, '+esc(relName(nx.at.n))+'</div>'+relRow(sp.a1+':0',1,nx.text,seatCol(nx.at.n.b),nx.ai,nx.aitip)+'</div>'
   :'<div class="rel-cr-blk"><div class="rel-cr-h">After the list</div>'
    +'<div class="rel-cr-i rel-cr-end" data-relh="end"><span class="rel-cr-n"></span>'
    +'<span class="rel-cr-t">'+esc(COOLING[0])+'</span><span></span></div></div>';
@@ -4598,7 +4611,7 @@ function relGroupHtml(g,k){
  return '<button type="button" class="rel-gi" data-relgi="'+k+'">'+t
   +(s?'<span class="rel-gi-s">'+s+'</span>':'')
   +'<span class="rel-gi-a">'+g.ns.map(function(n){
-    return '<span style="color:'+seatCol(n.b)+'">'+esc(n.k)+'</span>';}).join('<i aria-hidden="true">·</i>')+'</span>'
+    return '<span style="color:'+seatCol(n.b)+'">'+esc(relName(n))+'</span>';}).join('<i aria-hidden="true">·</i>')+'</span>'
   +'<span class="rel-gi-c">'+(g.pats?'<b>'+g.pats+'</b>'+(g.pats===1?'line':'lines'):'Not in this run')+'</span>'
   +'</button>';}
 /* none says the card is empty, nothing new can open: the count line under the
@@ -4675,7 +4688,9 @@ function relSettle(){
    class the gates hold to the voice. */
 function relClosingCol(){
  var cur=Math.min(RUN.cool,COOLING.length-1);
- return '<div class="rel-cl">'+COOLING.map(function(t,i){var d=Math.abs(i-cur);
+ /* the rest draws only the last line of the closing, so the four lines that close a grip release were said and
+    never seen. In a grip run the line being said is the one drawn */
+ return '<div class="rel-cl'+(gripRun()?' rel-grip':'')+'">'+COOLING.map(function(t,i){var d=Math.abs(i-cur);
    return '<div class="rel-cl-i'+(i===cur?' rel-speak':'')+'"'+(d<=2?' data-d="'+d+'"':'')+'>'+esc(t)+'</div>';}).join('')
   +'</div>';}
 /* WHETHER THE TWO MINUTES ARE STILL THE SCREEN. From the end of the list
@@ -4824,7 +4839,7 @@ function relBookEntry(k,reviewedStep){
   try{st=relStepAt(at,ip[1],reviewedStep);}catch(e){return null;}
   if(!st||RUN.id!==runId||RUN.plan!==plan||CURP!==profile||RUN.phase!=='run'||!RUN.open||RUN.quickLimit==null)return null;
  }else st=at?relStepAt(at,ip[1]):null;
- return {text:st?st.text:'',nm:at&&at.n?at.n.k:'',half:at&&at.ch[2]==='truth'?'Reframe':'Release',
+ return {text:st?st.text:'',nm:at&&at.n?relName(at.n):'',half:at&&at.ch[2]==='truth'?'Reframe':'Release',
   side:at?at.ch[1].toLowerCase():'',line:ip[1]+1};
 }
 function relBookToggle(){
@@ -5572,7 +5587,7 @@ function relNextGo(k){
  if(k==='quest'){setTab(TAB.INTAKE); avSub('quest');} else setTab(TAB.RITUAL);}
 /* the act for one address of a finished run, on the words it was moved toward */
 function relActTip(name){
- var a=actOfAddr(NODES.filter(function(n){return n.k===name;})[0]);
+ var a=actOfAddr(NODES.filter(function(n){return n.k===addrNow(name);})[0]);
  return a?' tabindex="0" data-tip-k="Do this instead" data-tip="'+esc(a.t)+'"':'';}
 function relResults(){
  var t=RUN.tally||{said:0,put:0,side:null}, out='';
@@ -5589,11 +5604,13 @@ function relResults(){
   /* ENDED EARLY, said under the hero in one quiet line, real counts only; a finished run prints nothing here */
   +relEndNote()+(typeof qrMarkClosing==='function'?qrMarkClosing():'');
  var said=relEntry();
+ /* and they stay on the results, for a rest turned off or skipped */
+ var grip=!RUN.halted&&gripRun(); if(grip)out+='<p class="rel-own rel-gripc">'+grip.close.map(esc).join(' ')+'</p>';
  out+=relLighterHtml()+relQuietHtml(said)+relGoodHtml(said);
  if((RUN.log||[]).length)out+='<div class="rel-rel"><div class="rel-relh">Released</div>'
   +RUN.log.map(function(x){
    return '<div class="rel-relr" style="--c:'+esc(seatCol(x.band))+'"><span class="rel-seatd rel-seatd-s" aria-hidden="true">'+relSeatMark(x.band,16)+'</span>'
-    +'<span class="rel-relnm">'+esc(x.name)+'</span>'+relMoved(x)
+    +'<span class="rel-relnm">'+esc(relLogName(x))+'</span>'+relMoved(x)
     +'<svg viewBox="0 0 24 24" class="rel-ok" role="img" aria-label="Released"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>';}).join('')+'</div>';
  var _cq=compute();
  if(RUN.cq0!=null&&_cq.answered)out+='<div class="rel-base" id="relrscq"><div class="rel-baseh">'+unp('cq','Your baseline, CQ','rel')+'</div>'
@@ -5656,7 +5673,7 @@ function relResults(){
    :relTyped()?'“'+esc(relClip(relTyped(),160))+'” <em>Your words for this release</em>'
    :RUN.qrReady?'Picked with SeaQ, with no journal entry behind it.':'Picked by hand, with no journal entry behind it.';
   return '<div class="rel-why"><div class="rel-why-t">'+why+'</div><div class="rel-gi-a">'+g.ns.map(function(n){
-   return '<span style="color:'+seatCol(n.b)+'">'+esc(n.k)+'</span>';}).join('<i aria-hidden="true">·</i>')+'</div></div>';}).join(''));
+   return '<span style="color:'+seatCol(n.b)+'">'+esc(relName(n))+'</span>';}).join('<i aria-hidden="true">·</i>')+'</div></div>';}).join(''));
  /* 7. rituals: what this run marked, and what to build next */
  var rd=RUN.ritDone||0, call=null;
  try{call=(typeof ritFor==='function')?ritFor(compute()).called:null;}catch(e){call=null;}
@@ -5704,11 +5721,11 @@ function relResults(){
     +'<svg class="rel-nv-to" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l5 5-5 5"/></svg>'
     +nerve5Html(x.sq1)+'</span>':'<span class="rel-nv"></span>';
   out+='<div class="rel-row'+(x.cleared?' cleared':'')+'">'
-   +cr(x.band,(x.w0||0)*10,{size:'xs',raw:x.w0+' '+x.d,title:x.name+' · '+x.band+' · '+x.w0})
-   +'<span>'+esc(x.name)+'<em style="display:block"'+relActTip(x.name)+'>toward '+esc(x.opp||'no pole')+'</em></span>'
+   +cr(x.band,(x.w0||0)*10,{size:'xs',raw:x.w0+' '+x.d,title:relLogName(x)+' · '+x.band+' · '+x.w0})
+   +'<span>'+esc(relLogName(x))+'<em style="display:block"'+relActTip(x.name)+'>toward '+esc(x.opp||'no pole')+'</em></span>'
    +nvs
    +'<span class="seg"><button type="button" data-relfelt="'+i+'" aria-pressed="'+(!!x.felt)
-    +'" aria-label="Heavy at '+esc(x.name)+'">Heavy</button></span></div>';});
+    +'" aria-label="Heavy at '+esc(relLogName(x))+'">Heavy</button></span></div>';});
  /* THE BAR IS THE WHOLE OF IT, 25 December. One line of text stood here,
     Expression up or down and two sentences on what release had left, and no
     figure in it said how much was held or how much the laws had not built. */
@@ -5722,7 +5739,7 @@ function relAddrRow(at,sqNow){
  var tip=(n.n?n.n+', at the '+n.b:'At the '+n.b);
  return '<div class="rel-addr" style="--c:'+esc(c)+'">'
   +'<span class="rel-seatd" aria-hidden="true">'+relSeatMark(n.b,22)+'</span>'
-  +'<b class="rel-an rel-node">'+esc(n.k)+'</b>'
+  +'<b class="rel-an rel-node">'+esc(relName(n))+'</b>'
   +'<span class="rel-q" tabindex="0" role="img" aria-label="'+esc(tip)+'" data-tip-k="'+esc(n.k)+'" data-tip="'+esc(tip)+'">?</span>'
   +'<span class="rel-sepv" aria-hidden="true"></span>'
   +'<span class="rel-nvw" tabindex="0" role="img" aria-label="'+esc('Nerve state '+st.nm)+'" data-tip-k="Nerve state" data-tip="'+esc(st.def)+'">'

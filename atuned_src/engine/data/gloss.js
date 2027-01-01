@@ -224,7 +224,7 @@ var UNPACK_BASE={
  'avatar point throat':'Throat is about willpower.',
  'avatar point third eye':'Third eye is about perception.',
  'avatar point crown':'Crown is about your connection.',
- 'harmonic':'The harmonic is the low hum of your field, off on every screen you arrive at, and a press plays the whole field until you pick something and it plays only that.',
+ 'harmonic':'The harmonic plays your heaviest places, loudest first and rougher the lower your coherence, and once it is on a pick plays only that.',
  'harmonic speakers':'Lit holds the tone steady for speakers, and unlit gives each ear its own tone for headphones, a few beats a second apart.',
  /* AVF-16 and AVF-17, the Harmonics page. The number, the move since the
     last saved reading, the strip of saved readings and the Play press each
@@ -415,6 +415,8 @@ var UNPACK_BASE={
  /* DQ stood as a bare label on the release clock. Round RG. */
  'dq':'DQ is your shadow weight: all the charge you carry, on every address, against the most your body could hold.',
  'coherence':'Coherence is when what you mean, what you do and what your body does point the same way.',
+'the swing':'From 40 to 60 you climb, slip back and climb again.',
+'mission':'The one step to take from where you stand today.',
  /* THE CHARACTER RAIL'S OWN READINGS, 27 November, CO-33. Each of these was a
     muted line printed under its label ("It lights the figure and sets how
     wide, bright and whole the field is", "The bar is how closed the point

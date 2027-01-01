@@ -926,6 +926,9 @@ async function gate(browser,file,ok){
      is not drawn on this tab (head.html, body.tab-intake #rpanel>.lsec.ins-chs), so there is no first visible section named you and no rung to
      count. Held to what the page now draws: the column, the Summary reading in the plate, and Talk to Source AI first in the header row. */
   :e.nm==='Avatar'?(!e.col||!e.avs||!(e.hello&&e.helloFirst))
+  /* OVERRIDDEN 1 January, the owner: "we can get rid of the insight entirely on the right side."
+     The Summary is an index and four pages (tests/sumrows.js), so it has no column at all. */
+  :e.nm==='Summary'?e.col
   :(!e.col||e.first!=='you'||e.rungs<3||e.low||e.bare||!e.head||(e.aside?e.hello:!(e.hello&&e.helloFirst))));
  ok(every.length>=9&&wrong.length===0,
   'EVERYWHERE: the rail, Insight first, Talk to Source AI at its top and the Chain under the reading, on every page on the bar, '
@@ -1284,7 +1287,8 @@ async function gate(browser,file,ok){
  {const q=await open(browser,file,1920,1080);
   const rows=await q.evaluate(async()=>{
    loadP(PERSON('Lance 15')); const out={};
-   for(const k of ['FIELD','ENERGY','COMPASS','INTAKE','ENERGETICS','SUMMARY','ANALYTICS','ACHIEVE','QUESTIONS','GAMES']){
+   /* the Summary has no rail since 1 January, so no plate to wear */
+   for(const k of ['FIELD','ENERGY','COMPASS','INTAKE','ENERGETICS','ANALYTICS','ACHIEVE','QUESTIONS','GAMES']){
     /* CHANGED 21 December, owner ruling: Energetics tab hidden, tools moving to Avatar */ setTabHeld(TAB[k]); S.pin=null; rdClose(); render(); await new Promise(r=>setTimeout(r,300));
     const rp=document.getElementById('rpanel'), hd=rp.querySelector(':scope>.lsec[data-sec=you]:not(.ins-chs)>.lsec-hd');
     const sp=hd&&hd.querySelector('span'), hello=document.getElementById('sumhello'), lens=hello&&hello.querySelector('svg.cqi');
@@ -1297,7 +1301,7 @@ async function gate(browser,file,ok){
    setTab(TAB.FIELD); render(); return out;});
   const F=rows.FIELD, bad=[];
   for(const k of Object.keys(rows)){const r=rows[k];
-   if(r.hdH!==F.hdH||r.word!==F.word||r.icon!==0||(k!=='SUMMARY'&&(!r.door||r.doorBg!==F.doorBg||!r.lens||r.lens[0]!==F.lens[0]))||r.panel!==F.panel||(r.rowGrid&&r.rowGrid!=='grid'))bad.push(k+' '+JSON.stringify(r));}
+   if(r.hdH!==F.hdH||r.word!==F.word||r.icon!==0||(!r.door||r.doorBg!==F.doorBg||!r.lens||r.lens[0]!==F.lens[0])||r.panel!==F.panel||(r.rowGrid&&r.rowGrid!=='grid'))bad.push(k+' '+JSON.stringify(r));}
   ok(F.hdH>0&&parseFloat(F.word)>=20&&F.lens&&bad.length===0,
    '1920: PLATE every page with an Insight panel wears the approved plate, the Field is the measure, '+JSON.stringify({field:F,off:bad.slice(0,3)}));
   await q.context().close();}

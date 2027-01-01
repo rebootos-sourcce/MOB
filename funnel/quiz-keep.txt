@@ -9,4 +9,5 @@ sunSign moonSign risingSign chineseYear lifePath chineseElement numerology birth
 SI ARCH SAB_PI SAB33 SABDEF ZSIGN CHINESE CELEM SAB_SELFNAMES TRACE_CHAIN VERP
 # the 42 and its reader (quiz v3)
 qzAskOrder qzLight QZ_LIGHT_SAY QZ_LIGHT qzHeard srcSafe CRISIS_LINES CRISIS_SAY QZ_ITEMS QZ_FIXED qzVer qzItemById qzItemLens qzLens qzItem qzLaws
+qzAskSet qzAsked qzSetOf qz2Ends QZ2_FIXED qzActiveSet
 FUNNELQ FUNNELQ_BLOCKS

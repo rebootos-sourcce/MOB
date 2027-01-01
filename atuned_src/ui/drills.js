@@ -282,7 +282,9 @@ function runDrill(o){
     if(f)say=o.kind==='hy'?esc(cap(f.d))+'.':'Part of the '+esc(f.nm)+' family: '+esc(f.d)+'.';}
    return say?'<div class="pm-eye">How it runs through you</div><p class="ad-p">'+say.trim()+'</p>':'';})()
   +'<div class="pm-eye">The opposite</div><p class="ad-p">'
-  +(opps.length
+  +(o.kind==='sab'&&sabOpp(o.nm)
+   ? 'The opposite is <b>'+esc(sabOpp(o.nm))+'</b>.'
+   : opps.length
    ? 'It runs on '+fets.join(', ')+'. The coherent opposite is <b>'+opps.join(', ')+'</b>. '
      +(inst.length?'You already have '+inst.map(oppOf).join(', ')+' partly installed.'
        :'None of it is installed yet. Release empties the address, the opposite is what fills it.')
@@ -1134,6 +1136,7 @@ function runSabDrill(s){
   +'<div class="pm-eye">What it would take</div><p class="ad-p">It fires when its addresses carry at '
   +'once. Yours are not carrying enough for it to run, which is why it is here and not on the wheel.'
   +(s.hcx?' It compounds into <b>'+esc(s.hcx)+'</b>.':'')+'</p>'
+  +(sabOpp(s.nm)?'<div class="pm-eye">The opposite</div><p class="ad-p"><b>'+esc(sabOpp(s.nm))+'</b></p>':'')
   +kbSabBlock(s.nm)
   +'<div class="pm-eye">Made of</div><div class="ad-rows">'+nodes.map(addrRow).join('')+'</div>';
  rdShell(h);}
@@ -1639,7 +1642,7 @@ function runPoleDrill(end){
      lit from a rung the plan hides would show the rung through the side
      door. sightR empties the hidden rungs and the step falls back to depth. */
   var dk=darkRead(r.malig===null?null:r.malig/100,r.EX,typeof sightR==='function'?sightR(r):r),
-   circ=r.complete?circleAt(r.EX):null;
+   circ=r.complete?circleAt(r.CQ):null;
   h+='<div class="pm-eye">The four modes at the floor</div><div class="ad-rows">';
   BLUEPRINT.forEach(function(x){
    h+='<div class="ad-r static" title="'+esc(x.d)+'"><span class="ad-k">'

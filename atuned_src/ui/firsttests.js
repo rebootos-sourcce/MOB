@@ -136,7 +136,9 @@ function ftDoorDue(){
 function ftDoorOpen(pressed){
  if(!ftDoorDue())return false;
  HUB.armed=null; HUB.set=null;
- if(ftvCant()){ftOpen('signal'); return 'Here is your first secret.';}
+ /* a press on another page opens the card there: the button never turns the
+    page, 1 January. Asked aloud or typed, SeaQ walks it on the Story page */
+ if(ftvCant()||pressed&&S.tab!==TABREAL(TAB.STORY)){ftOpen('signal'); return 'Here is your first secret.';}
  if(S.tab!==TABREAL(TAB.STORY)){if(typeof STV!=='undefined'&&STV)STV.dash=false; setTab(TAB.STORY);}
  else if(typeof STV!=='undefined'&&STV&&STV.dash){STV.dash=false; render();}
  ftvStart('signal');

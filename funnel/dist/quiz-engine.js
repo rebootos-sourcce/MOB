@@ -1,4 +1,11 @@
 const NODES = [{ "i": 1, "k": "Fear", "b": "Root", "n": "Lumbar Plexus", "a": "Instinct, threat", "d": "Avoidance", "c": "Fear" }, { "i": 2, "k": "Shame", "b": "Root", "n": "Pudendal Nerve", "a": "Worth, embodiment", "d": "Self-rejection", "c": "Shame" }, { "i": 3, "k": "Guilt", "b": "Root", "n": "Inferior Hypogastric Plexus", "a": "Responsibility", "d": "Overcompensation", "c": "Shame" }, { "i": 4, "k": "Control", "b": "Root", "n": "Sacral Nerves", "a": "Safety through force", "d": "Domination", "c": "Fear" }, { "i": 5, "k": "Insecurity", "b": "Root", "n": "Pelvic Nerve", "a": "Belonging", "d": "Dependency", "c": "Fear" }, { "i": 6, "k": "Victimhood", "b": "Root", "n": "Coccygeal Plexus", "a": "Agency", "d": "Blame", "c": "Sadness" }, { "i": 7, "k": "Scarcity", "b": "Root", "n": "Iliohypogastric Nerve", "a": "Resources", "d": "Hoarding", "c": "Fear" }, { "i": 8, "k": "Entitlement (Root)", "b": "Root", "n": "Cauda Equina", "a": "Privilege", "d": "Deservingness", "c": "Anger" }, { "i": 9, "k": "Possession", "b": "Root", "n": "Inferior Gluteal Nerve", "a": "Attachment", "d": "Control of objects", "c": "Shock" }, { "i": 10, "k": "Lethargy", "b": "Root", "n": "Posterior Branch of the Obturator Nerve", "a": "Momentum", "d": "Stagnation", "c": "Sadness" }, { "i": 11, "k": "Resistance", "b": "Root", "n": "Perineal Nerve", "a": "Change", "d": "Holding on", "c": "Fear" }, { "i": 12, "k": "Compulsion", "b": "Root", "n": "Nerve to Levator Ani", "a": "Safety rituals", "d": "Fixation", "c": "Fear" }, { "i": 13, "k": "Disconnection", "b": "Root", "n": "Sacral Root Ganglia", "a": "Presence", "d": "Numbness", "c": "Sadness" }, { "i": 14, "k": "Escapism", "b": "Root", "n": "Sciatic Nerve", "a": "Facing pain", "d": "Running", "c": "Joy" }, { "i": 15, "k": "Panic", "b": "Root", "n": "Lumbar Sympathetic Trunk", "a": "Reaction", "d": "Unconsciousness", "c": "Fear" }, { "i": 16, "k": "Collapse", "b": "Root", "n": "Conus Medullaris", "a": "Structure", "d": "Abandoning Self", "c": "Sadness" }, { "i": 17, "k": "Addiction", "b": "Sacral", "n": "Sacral Plexus", "a": "Craving", "d": "Obsession", "c": "Joy" }, { "i": 18, "k": "Lust", "b": "Sacral", "n": "Genitofemoral Nerve", "a": "Desire", "d": "Objectification", "c": "Joy" }, { "i": 19, "k": "Envy", "b": "Sacral", "n": "Inferior Rectal Nerve", "a": "Lack", "d": "Hatred of others' joy", "c": "Resentment" }, { "i": 20, "k": "Jealousy", "b": "Sacral", "n": "Anterior Branch of the Obturator Nerve", "a": "Possessiveness", "d": "Paranoia", "c": "Resentment" }, { "i": 21, "k": "Co-Dependency", "b": "Sacral", "n": "Pelvic Splanchnic Nerves", "a": "Neediness", "d": "Self-abandonment", "c": "Disgust" }, { "i": 22, "k": "Shame Of Desire", "b": "Sacral", "n": "Superior Hypogastric Plexus", "a": "Repression", "d": "Suppression", "c": "Joy" }, { "i": 23, "k": "Hypersexuality", "b": "Sacral", "n": "Pudendal Plexus", "a": "Validation", "d": "Dissociation", "c": "Joy" }, { "i": 24, "k": "Avoidance Of Pleasure", "b": "Sacral", "n": "Pelvic Nerve", "a": "Sensuality", "d": "Denial of life", "c": "Joy" }, { "i": 25, "k": "Manipulation Through Emotion", "b": "Sacral", "n": "Uterovaginal or Prostatic Plexus", "a": "Control", "d": "Emotional blackmail", "c": "Anger" }, { "i": 26, "k": "Oversensitivity", "b": "Sacral", "n": "Inferior Hypogastric Plexus", "a": "Pain threshold", "d": "Victim reactivity", "c": "Shock" }, { "i": 27, "k": "Fantasy", "b": "Sacral", "n": "Sacral Splanchnic Nerves", "a": "Escapism", "d": "Delusion", "c": "Joy" }, { "i": 28, "k": "Infatuation", "b": "Sacral", "n": "Lumbosacral Trunk", "a": "Projection", "d": "Idealization", "c": "Joy" }, { "i": 29, "k": "Obsession", "b": "Sacral", "n": "Pelvic Ganglia", "a": "Focus", "d": "Fixation", "c": "Fear" }, { "i": 30, "k": "Guilt Of Pleasure", "b": "Sacral", "n": "Sacral Outflow", "a": "Joy", "d": "Self-denial", "c": "Joy" }, { "i": 31, "k": "Need For Approval", "b": "Sacral", "n": "Ilio-inguinal Nerve", "a": "Identity in others", "d": "Conformity", "c": "Shame" }, { "i": 32, "k": "Excess Emotion", "b": "Sacral", "n": "Dorsal Nerve of the Penis or Clitoris", "a": "Drama", "d": "Flooding", "c": "Shock" }, { "i": 33, "k": "Pride", "b": "Solar", "n": "Celiac Plexus", "a": "Self-importance", "d": "Superiority", "c": "Anger" }, { "i": 34, "k": "Arrogance", "b": "Solar", "n": "Greater Splanchnic Nerve", "a": "Ego", "d": "Inflated Self", "c": "Anger" }, { "i": 35, "k": "Competition", "b": "Solar", "n": "Abdominal Aortic Plexus", "a": "Comparison", "d": "Division", "c": "Anger" }, { "i": 36, "k": "Anger", "b": "Solar", "n": "Celiac Plexus", "a": "Power misused", "d": "Attack", "c": "Anger" }, { "i": 37, "k": "Judgment", "b": "Solar", "n": "Lesser Splanchnic Nerve", "a": "Othering", "d": "Projection", "c": "Anger" }, { "i": 38, "k": "Entitlement", "b": "Solar", "n": "Renal Plexus", "a": "Control of outcomes", "d": "Deserving", "c": "Anger" }, { "i": 39, "k": "Rebellion", "b": "Solar", "n": "Renal Ganglia", "a": "Defiance", "d": "Misalignment", "c": "Anger" }, { "i": 40, "k": "Perfectionism", "b": "Solar", "n": "Mesenteric Plexus", "a": "Idealism", "d": "Rigidity", "c": "Fear" }, { "i": 41, "k": "Force", "b": "Solar", "n": "Splenic Plexus", "a": "Control over flow", "d": "Overpowering", "c": "Fear" }, { "i": 42, "k": "Rigidity", "b": "Solar", "n": "Pancreatic Plexus", "a": "Will", "d": "Inflexibility", "c": "Fear" }, { "i": 43, "k": "Resentment (Solar)", "b": "Solar", "n": "Suprarenal Plexus", "a": "Grudge", "d": "Recycled anger", "c": "Resentment" }, { "i": 44, "k": "Unworthiness", "b": "Solar", "n": "Inferior Mesenteric Plexus", "a": "Confidence", "d": "Minimization", "c": "Shame" }, { "i": 45, "k": "Anxiety", "b": "Solar", "n": "Adrenal Medulla", "a": "Control of outcomes", "d": "Future fear", "c": "Fear" }, { "i": 46, "k": "Self-Judgment (Solar)", "b": "Solar", "n": "Anterior Cutaneous Branches of Thoraco-abdominal Nerves", "a": "Inner war", "d": "Invalidation", "c": "Shame" }, { "i": 47, "k": "Need To Win", "b": "Solar", "n": "Hepatic Branches of the Anterior Vagal Trunk", "a": "Ego", "d": "Domination", "c": "Anger" }, { "i": 48, "k": "Superiority", "b": "Solar", "n": "Hepatic Plexus", "a": "Hierarchy", "d": "Distinction", "c": "Anger" }, { "i": 49, "k": "Hatred", "b": "Heart", "n": "Cardiac Plexus", "a": "Forgiveness", "d": "Vengeance", "c": "Anger" }, { "i": 50, "k": "Resentment (Heart)", "b": "Heart", "n": "Dorsal Rami of Thoracic Nerves", "a": "Holding pain", "d": "Withholding love", "c": "Resentment" }, { "i": 51, "k": "Self-Judgment (Heart)", "b": "Heart", "n": "Esophageal Plexus", "a": "Grace", "d": "Harshness", "c": "Shame" }, { "i": 52, "k": "Betrayal", "b": "Heart", "n": "Thoracic Aortic Plexus", "a": "Trust", "d": "Abandonment", "c": "Shock" }, { "i": 53, "k": "Separation", "b": "Heart", "n": "Pericardial Nerve", "a": "Unity", "d": "Isolation", "c": "Sadness" }, { "i": 54, "k": "Martyrdom", "b": "Heart", "n": "Intercostal Nerves", "a": "Self-sacrifice", "d": "Guilt-driven love", "c": "Sadness" }, { "i": 55, "k": "Longing", "b": "Heart", "n": "Cervical Cardiac Branches of the Vagus Nerve", "a": "Presence", "d": "Fantasy", "c": "Sadness" }, { "i": 56, "k": "Closed Heart", "b": "Heart", "n": "Lateral Cutaneous Branches of Intercostal Nerves", "a": "Vulnerability", "d": "Armor", "c": "Sadness" }, { "i": 57, "k": "Manipulative Kindness", "b": "Heart", "n": "Phrenic Nerve", "a": "Motive", "d": "Transactional giving", "c": "Anger" }, { "i": 58, "k": "Expectation", "b": "Heart", "n": "Pulmonary Nerve Plexus", "a": "Outcome", "d": "Contractual love", "c": "Fear" }, { "i": 59, "k": "Blame", "b": "Heart", "n": "Thoracic Sympathetic Ganglia", "a": "Responsibility", "d": "Externalization", "c": "Anger" }, { "i": 60, "k": "False Love", "b": "Heart", "n": "Pectoral Nerves", "a": "Image", "d": "Projection", "c": "Disgust" }, { "i": 61, "k": "Rejection", "b": "Heart", "n": "Pulmonary Branches of the Vagus Nerve", "a": "Inclusion", "d": "Othering", "c": "Sadness" }, { "i": 62, "k": "Avoidance Of Grief", "b": "Heart", "n": "Middle Cervical Cardiac Nerve", "a": "Loss", "d": "Suppression", "c": "Joy" }, { "i": 63, "k": "Need To Be Needed", "b": "Heart", "n": "Coronary Plexus", "a": "Identity", "d": "Validation", "c": "Disgust" }, { "i": 64, "k": "Deceit", "b": "Throat", "n": "Cervical Plexus", "a": "Honesty", "d": "Manipulation", "c": "Disgust" }, { "i": 65, "k": "Self-Silencing", "b": "Throat", "n": "Vagus Nerve", "a": "Voice", "d": "Withholding", "c": "Shame" }, { "i": 66, "k": "People Pleasing", "b": "Throat", "n": "Superior Laryngeal Nerve", "a": "Approval", "d": "Inauthenticity", "c": "Shame" }, { "i": 67, "k": "Lying", "b": "Throat", "n": "Recurrent Laryngeal Nerve", "a": "Integrity", "d": "Protection", "c": "Disgust" }, { "i": 68, "k": "Interrupting", "b": "Throat", "n": "Pharyngeal Plexus", "a": "Listening", "d": "Imposition", "c": "Anger" }, { "i": 69, "k": "Comparison", "b": "Throat", "n": "Accessory Nerve", "a": "Voice Identity", "d": "Envy", "c": "Shame" }, { "i": 70, "k": "Excuse", "b": "Throat", "n": "Glossopharyngeal Nerve", "a": "Ownership", "d": "Victimization", "c": "Disgust" }, { "i": 71, "k": "Stage Performing", "b": "Throat", "n": "Internal Branch of the Superior Laryngeal Nerve", "a": "Image", "d": "Persona", "c": "Shock" }, { "i": 72, "k": "Speaking To Be Right", "b": "Throat", "n": "Cervical Sympathetic Ganglia", "a": "Ego", "d": "Righteousness", "c": "Anger" }, { "i": 73, "k": "Manic Expression", "b": "Throat", "n": "Spinal Root of the Accessory Nerve", "a": "Over-talking", "d": "Energy discharge", "c": "Shock" }, { "i": 74, "k": "Talking To Avoid Feeling", "b": "Throat", "n": "Subclavian Nerve", "a": "Presence", "d": "Avoidance", "c": "Shock" }, { "i": 75, "k": "Spiritual Language To Manipulate", "b": "Throat", "n": "Brachial Plexus", "a": "Belonging", "d": "Performance", "c": "Disgust" }, { "i": 76, "k": "Delusion", "b": "3rd Eye", "n": "Optic Nerve", "a": "Truth", "d": "Illusion", "c": "Disgust" }, { "i": 77, "k": "Cynicism", "b": "3rd Eye", "n": "Oculomotor Nerve", "a": "Clarity", "d": "Dismissal", "c": "Disgust" }, { "i": 78, "k": "Distrust", "b": "3rd Eye", "n": "Abducens Nerve", "a": "Faith", "d": "Suspicion", "c": "Fear" }, { "i": 79, "k": "Hypervigilance", "b": "3rd Eye", "n": "Optic Chiasm", "a": "Control", "d": "Overthinking", "c": "Fear" }, { "i": 80, "k": "Dogma", "b": "3rd Eye", "n": "Pineal Gland", "a": "Belief", "d": "Rigidity", "c": "Disgust" }, { "i": 81, "k": "Overanalysis", "b": "3rd Eye", "n": "Trigeminal Nerve", "a": "Clarity", "d": "Paralysis", "c": "Shock" }, { "i": 82, "k": "Projection", "b": "3rd Eye", "n": "Visual Cortex", "a": "Othering", "d": "Blame", "c": "Disgust" }, { "i": 83, "k": "Paranoia", "b": "3rd Eye", "n": "Lateral Geniculate", "a": "Fear", "d": "Narrative spinning", "c": "Fear" }, { "i": 84, "k": "Distortion", "b": "3rd Eye", "n": "Greater Occipital Nerve", "a": "Reality", "d": "Mis-seeing", "c": "Disgust" }, { "i": 85, "k": "Doubt", "b": "3rd Eye", "n": "Optic Radiation", "a": "Intuition", "d": "Dismissal", "c": "Fear" }, { "i": 86, "k": "Idealism", "b": "3rd Eye", "n": "Supraoptic Nucleus", "a": "Fantasy", "d": "Denial of reality", "c": "Joy" }, { "i": 87, "k": "Lack Of Discernment", "b": "3rd Eye", "n": "Thalamus", "a": "Perception", "d": "Blind trust", "c": "Disgust" }, { "i": 88, "k": "Doubt Of God", "b": "Crown", "n": "Corpus Callosum", "a": "Faith", "d": "Separation", "c": "Resentment" }, { "i": 89, "k": "Hubris", "b": "Crown", "n": "Prefrontal Cortex", "a": "Alignment", "d": "Ego-God complex", "c": "Anger" }, { "i": 90, "k": "Spiritual Pride", "b": "Crown", "n": "Stria Medullaris of Thalamus", "a": "Insight", "d": "Superiority", "c": "Disgust" }, { "i": 91, "k": "Nihilism", "b": "Crown", "n": "Parietal Cortex", "a": "Meaning", "d": "Apathy", "c": "Sadness" }, { "i": 92, "k": "Spiritual Escapism", "b": "Crown", "n": "Dorsal Raphe Nucleus", "a": "Presence", "d": "Bypass", "c": "Joy" }, { "i": 93, "k": "False Humility", "b": "Crown", "n": "Frontal Lobe", "a": "Disguise", "d": "Manipulation", "c": "Shame" }, { "i": 94, "k": "Seeking Validation", "b": "Crown", "n": "Cerebral Cortex", "a": "Ego", "d": "Worship addiction", "c": "Shame" }, { "i": 95, "k": "Savior Complex", "b": "Crown", "n": "Posterior Cingulate", "a": "Responsibility", "d": "Overreach", "c": "Disgust" }, { "i": 96, "k": "Condemnation", "b": "Crown", "n": "Reticular Formation", "a": "Mercy", "d": "Judgment", "c": "Anger" }, { "i": 97, "k": "Need To Be Special", "b": "Crown", "n": "Anterior Cingulate", "a": "Identity", "d": "Distinction", "c": "Disgust" }, { "i": 98, "k": "Unworthy Of God", "b": "Crown", "n": "Amygdala", "a": "Divinity", "d": "Disbelief", "c": "Resentment" }, { "i": 99, "k": "Defiance", "b": "Crown", "n": null, "a": "Will", "d": "Arrogance", "c": "Resentment" }, { "i": 100, "k": "Denial Of Truth", "b": "Crown", "n": "Medial Forebrain Bundle", "a": "Insight", "d": "Resistance", "c": "Resentment" }, { "i": 101, "k": "Rejection Of Spirit", "b": "Crown", "n": "Posterior Commissure", "a": "Divinity", "d": "Abandonment", "c": "Resentment" }, { "i": 102, "k": "Fear Of God", "b": "Crown", "n": "Temporal Lobe", "a": "Love", "d": "Dread", "c": "Resentment" }, { "i": 103, "k": "Anger At God", "b": "Crown", "n": "Hypothalamus", "a": "Trust", "d": "Rebellion", "c": "Resentment" }, { "i": 104, "k": "Forgetfulness", "b": "Crown", "n": "Hippocampus", "a": "Identity", "d": "Amnesia", "c": "Sadness" }, { "i": 105, "k": "Denial Of Light", "b": "Crown", "n": "Epithalamus", "a": "Revelation", "d": "Avoidance", "c": "Resentment" }, { "i": 106, "k": "Rejection Of Unity", "b": "Crown", "n": "Neocortex", "a": "Connection", "d": "Separation", "c": "Resentment" }, { "i": 107, "k": "Self-Exclusion", "b": "Crown", "n": "Superior Sagittal Sinus", "a": "Belonging", "d": "Disconnection", "c": "Shame" }, { "i": 108, "k": "Restless", "b": "Crown", "n": null, "a": "Arrival", "d": "Never enough", "c": "Sadness" }, { "i": 109, "k": "Sol Star", "b": "Field-Above", "n": null, "a": "Higher Self anchor", "d": "Identity drift", "c": null }, { "i": 110, "k": "Stellar Gateway", "b": "Field-Above", "n": null, "a": "Source connection", "d": "Signal loss", "c": null }, { "i": 111, "k": "Earth Star", "b": "Field-Below", "n": null, "a": "Grounding anchor", "d": "Ungrounded", "c": null }, { "i": 112, "k": "Gaia Gateway", "b": "Field-Below", "n": null, "a": "Cosmic anchor", "d": "Undertow", "c": null }];
+const ADDR_NM = { 'Stage Performing': 'Always On', 'Overanalysis': 'Stuck In My Head',
+'Doubt Of God': 'On My Own', 'False Humility': 'Fishing For Praise' };
+function addrNow(nm) { return Object.prototype.hasOwnProperty.call(ADDR_NM, nm) ? ADDR_NM[nm] : nm; }
+NODES.forEach(function (n) { if (addrNow(n.k) !== n.k) {
+n.was = n.k;
+n.k = ADDR_NM[n.k];
+} });
 const SAB_LIB = [
 { "nm": "Micromanager", "nids": [4, 42, 36], "hcx": "Grandiosity" },
 { "nm": "Victim", "nids": [6, 44, 50], "hcx": "Collapse" },
@@ -141,7 +148,7 @@ var SABAUTH = {
 'Hero': "Pride + Overcommitment + Self-importance",
 'Hyper-Rational': "Dismissal of emotions + Arrogance + Skepticism",
 'Hyper-Vigilant': "Paranoia + Panic + Fear",
-'Intellectualizer': "Overanalysis + Detachment from feelings + Arrogance",
+'Intellectualizer': "Stuck In My Head + Detachment from feelings + Arrogance",
 'Loner': "Distrust + Fear of intimacy + Independence",
 'Martyr': "Self-pity + Resentment + Sacrificial over-giving",
 'Negotiator': "Doubt + Procrastination + Lack of effort",
@@ -628,7 +635,7 @@ return null;
 }
 const CQ_CLIMB_FLOOR = 41;
 const CLIMB_SEAT_PICK = { SA: 'Crown' };
-const POLE_UNLOCK = { CH: 49, DE: 57, PO: 66, TR: 72, IL: 74, TU: 81, OR: 83, PE: 91,
+const POLE_UNLOCK = { CH: 60, DE: 63, PO: 66, TR: 72, IL: 74, TU: 81, OR: 83, PE: 91,
 NA: 96, SA: 97, RE: 99, FL: 42, AL: 42, HO: 42 };
 POLE_UNLOCK.AW = POLE_UNLOCK.PE;
 POLE_UNLOCK.BO = POLE_UNLOCK.IL;
@@ -644,6 +651,18 @@ var m = compassPoleOf(k);
 if (!m)
 return null;
 return m.seat || m.home || CLIMB_SEAT_PICK[k] || null;
+}
+function compassTurnOf(k) {
+var s = compassClimbSeat(k);
+if (s)
+return s;
+var q = POLE_UNLOCK[k];
+for (var i = 0; i < BANDS.length; i++) {
+var bd = compassBandOf(BANDS[i]);
+if (q >= bd.lo && q < bd.hi)
+return BANDS[i];
+}
+return BANDS[BANDS.length - 1];
 }
 const LAW_TEACHER = {
 Truth: 'TU', Transparency: 'TU', Justice: 'OR',
@@ -2127,8 +2146,7 @@ out.push({ id: 'law:' + s.nm, label: 'alias', kind: 'law', of: xwStationId(t), n
 recipe: xwRecipeIds(t), gate: { kind: 'cq', at: bd ? bd.lo : null }, src: 'LAW_TEACHER.' + s.nm });
 });
 BANDS.forEach(function (b) {
-var bd = compassBandOf(b), last = BANDS.indexOf(b) === BANDS.length - 1;
-var of = xwStationKeys().filter(function (k) { var q = POLE_UNLOCK[k]; return q >= bd.lo && (q < bd.hi || last); })
+var of = xwStationKeys().filter(function (k) { return compassTurnOf(k) === b; })
 .map(xwStationId);
 out.push({ id: 'seal:' + b, label: 'legacy mark', kind: 'seal', nm: b + ' seal', seat: b, recipe: null,
 gate: { kind: 'seal', of: of }, src: 'clSvg band seal' });
@@ -2611,11 +2629,134 @@ h = Math.imul(h, 0x01000193) >>> 0;
 return ('00000000' + h.toString(16)).slice(-8);
 }
 function qzItemById(id) {
-for (var i = 0; i < QZ_ITEMS.length; i++)
-if (QZ_ITEMS[i].id === id)
-return QZ_ITEMS[i];
+var all = QZ_ITEMS.concat(QZ2_ALL);
+for (var i = 0; i < all.length; i++)
+if (all[i].id === id)
+return all[i];
 return null;
 }
+const QZ_NEW_SET = true;
+const QZ2_CHILDHOOD = true;
+const QZ2_GROUPS = [
+{ kind: 'L', lens: 'neutral', rows: [
+['Generosity', 'A man on the corner asks you for money. You have a five, and it\'s your lunch. Zero, you always walk past. Ten, you always give it.'],
+['Courage', 'Two kids are fighting, and the small one\'s losing. Their dads might come at you. Zero, you always keep walking. Ten, you always break it up.'],
+['Justice', 'The waiter forgot to charge you for two meals. It\'s eighty dollars, and he pays for his mistakes. Zero, you always walk out. Ten, you always tell him.'],
+['Equanimity', 'You work two jobs. At dinner, your uncle calls you lazy, and everyone laughs. Zero, you always fire back. Ten, you always let it roll off.'],
+['Transparency', 'Your best friend plans a birthday trip. You can\'t afford it, and you\'re ashamed. Zero, you always say you\'re busy. Ten, you always say why.'],
+['Patience', 'You\'re teaching your grandmother her phone. She asks the same thing a fifth time, and you\'re late. Zero, you always snap. Ten, you always go slow.'],
+['Truth', 'Your friend Jo asks if her shop will work. She\'s spent her savings, and you think it\'ll fail. Zero, you always say yes. Ten, you always tell her.'],
+['Temperance', 'You\'ve finally got enough saved, but being broke still scares you. Your little girl asks if you\'ll be home for dinner. Zero, you always take the extra shift. Ten, you always go home.'],
+['Non-Harm', 'You\'re losing a fight with your brother. One line about his divorce would shut him up. Zero, you always say it. Ten, you always hold it back.'],
+['Presence', 'A kid you love is showing you a drawing. The text you\'ve waited for all day lights up. Zero, you always read it. Ten, you always stay with the kid.'],
+['Responsibility', 'You made the mistake, and your coworker Sam is getting blamed. Speaking up could cost you your job. Zero, you always let it ride. Ten, you always own it.'],
+['Unity', 'You and your godmother stopped speaking over politics. She\'ll be alone this holiday, and calling means going first. Zero, you always wait for her to call. Ten, you always call.'],
+['Detachment', 'Your ex got married today, and it still stings. The photos are up. Zero, you always go through them all. Ten, you always leave them alone.'],
+['Duty', 'You promised your grandfather every Sunday. He won\'t remember you came, and you\'re worn out from work. Zero, you always skip it. Ten, you always go.'],
+['Humility', 'Your teenager says you never listen. You\'ve got a whole speech ready about why that\'s wrong. Zero, you always give the speech. Ten, you always ask what you missed.'],
+['Forgiveness', 'Your dad missed your graduation, and he\'s said sorry. Letting it go feels like saying it was fine. Zero, you always stay cold. Ten, you always let it go.'],
+['Accountability', 'You looked through the phone of the person you love, and found nothing. They\'d be hurt if they knew. Zero, you always keep quiet. Ten, you always tell them.'],
+['Compassion', 'The guy who bullied you at school is crying alone. He could laugh at you again. Zero, you always leave him. Ten, you always ask what\'s wrong.'],
+['Aesthetic Beauty', 'You\'re late for your mom\'s birthday. You only signed your name in the card, and she keeps them all. Zero, you always hand it over. Ten, you always stop and write more.'],
+['Nature', 'Your oldest friend has a new life now. You miss how it was, and you\'re the only one who calls. Zero, you always keep pushing. Ten, you always let it change.'],
+['Awareness', 'You come home mad about work, and pick a fight over the dishes. Stopping means saying sorry. Zero, you always keep going. Ten, you always catch yourself.']
+] },
+{ kind: 'A', lens: 'neutral', rows: [
+['Caregiver', 'Your sister calls crying. You give up your only night off and drive over. Zero, not you at all. Ten, so you.'],
+['Rebel', 'Your boss makes a rule that makes no sense. You say so in front of everyone. Zero, not you at all. Ten, so you.'],
+['Sage', 'A friend says your partner kissed someone else. You tell nobody until you\'ve found out if it\'s true. Zero, not you at all. Ten, so you.'],
+['Everyman', 'Your friends tell a joke about you, and it stings. You laugh the loudest, so the night stays easy. Zero, not you at all. Ten, so you.'],
+['Warrior', 'At a party, a man makes fun of how your shy friend talks. You\'re telling him off before you\'ve put your drink down. Zero, not you at all. Ten, so you.'],
+['Creator', 'You\'ve been writing a book for six years. Nobody\'s asked for it. You get up at five and write one more page. Zero, not you at all. Ten, so you.'],
+['Explorer', 'You find a job in a country where you know nobody. You pack, and tell people after. Zero, not you at all. Ten, so you.'],
+['Magician', 'Two people you love aren\'t speaking. On the long drive home, you play the old song they both know. By the chorus, they\'re singing. Zero, not you at all. Ten, so you.'],
+['Lover', 'A friend\'s moving away for good. You say, I love you, and they might not say it back. Zero, not you at all. Ten, so you.'],
+['Ruler', 'Nobody in the family can agree on selling the old house. You make the call, and you take the blame. Zero, not you at all. Ten, so you.'],
+['Jester', 'After a funeral, the whole table\'s silent. You tell a funny story about the man who died, and hope. Zero, not you at all. Ten, so you.'],
+['Innocent', 'Your cousin says he\'s changed. Everyone laughs. You believe him, and you give him your spare key. Zero, not you at all. Ten, so you.']
+] },
+{ kind: 'S', lens: 'neutral', rows: [
+['Judge', 'You said one clumsy thing in a meeting. Everyone\'s forgotten it. Three days later, in the shower, you\'re still calling yourself an idiot. Zero, not you at all. Ten, so you.'],
+['Avoider', 'A letter comes from the bank. You drop it in the drawer with the others. The fees keep growing. At least you don\'t know how much. Zero, not you at all. Ten, so you.'],
+['Micromanager', 'The one you live with makes the bed. You wait till they\'re gone, then make it again. They\'ve noticed. They\'ve stopped making it. Zero, not you at all. Ten, so you.'],
+['Hyper-Achiever', 'You win the award you chased for years. It feels good until breakfast. Then you\'re working again. A day off feels like losing. Zero, not you at all. Ten, so you.'],
+['Hyper-Rational', 'Someone you\'re dating starts crying. You give three good reasons it isn\'t that bad. All true. Now they\'re crying in the other room. Zero, not you at all. Ten, so you.'],
+['Hyper-Vigilant', 'You finally make a good friend. She takes a day to text, and you decide she\'s done with you. When she answers, you\'re cold. Zero, not you at all. Ten, so you.'],
+['Pleaser', 'A coworker asks you to take her shift again. You hear yourself say, no problem. You\'re home before you admit it was one. Zero, not you at all. Ten, so you.'],
+['Restless', 'You\'re reading your nephew a bedtime story. You skip two pages to finish faster, and he notices. You had nowhere to be. Zero, not you at all. Ten, so you.'],
+['Stickler', 'You wrote a message to someone you miss. You\'ve fixed it eleven times. It still isn\'t right. You wrote it in spring. Zero, not you at all. Ten, so you.'],
+['Victim', 'People from work went out without you. You tell everyone nobody ever asks you. You leave out the last five times you said no. Zero, not you at all. Ten, so you.']
+] },
+{ kind: 'E', lens: 'body', rows: [
+['Fear', 'You broke the lamp your aunt loved, and hid the pieces. Then you heard her come in. How much did your heart pound? Zero, not one bit. Ten, a whole lot.'],
+['Anger', 'You got punished for a window another kid broke. You said so, and nobody believed you. How tight did your fists get? Zero, not one bit. Ten, a whole lot.'],
+['Shame', 'The teams got picked, and you went last. The kid you liked most was the one picking. How hot did your face get? Zero, not one bit. Ten, a whole lot.'],
+['Disgust', 'They wouldn\'t let you leave the table until you ate the fish. It was cold, and it smelled. How much did your stomach turn? Zero, not one bit. Ten, a whole lot.'],
+['Apathy', 'You built a tower to show a grown-up, and they didn\'t look up. So you stopped showing them things. How much did you go quiet inside? Zero, not one bit. Ten, a whole lot.'],
+['Shock', 'One night, they told you the family was moving. Your friends, your room, your school, all gone. How hard did it hit you? Zero, not one bit. Ten, a whole lot.'],
+['Sad', 'The kid you ate lunch with every day found somebody they liked more. You watched them laughing. How heavy did your chest get? Zero, not one bit. Ten, a whole lot.'],
+['Surprise', 'The strictest teacher kept you after class. You expected trouble. She said she was proud of you. How much did it surprise you? Zero, not one bit. Ten, a whole lot.'],
+['Anticipation', 'The person you missed most promised to come on Saturday. You waited at the window. How much did your stomach flutter at every car? Zero, not one bit. Ten, a whole lot.']
+] }
+];
+const QZ2_ORDER = [
+'2L01', '2L02', '2L03', '2L04', '2L19', '2L05', '2L06', '2L12', '2L07', '2L08', '2L14',
+'2L10', '2L09', '2L11', '2L13', '2L15', '2L18', '2L20', '2L21', '2L16', '2L17',
+'2A01', '2A02', '2A03', '2A05', '2A04', '2A06', '2A07', '2A08', '2A10', '2A11', '2A12', '2A09',
+'2S01', '2S02', '2S06', '2S08', '2S04', '2S07', '2S03', '2S05', '2S10', '2S09',
+'2E01', '2E02', '2E03', '2E04', '2E05', '2E06', '2E07', '2E08', '2E09'
+];
+function qz2Items(childhood) {
+var out = [];
+QZ2_GROUPS.forEach(function (g) {
+if (g.kind === 'E' && !childhood)
+return;
+g.rows.forEach(function (r, i) {
+var lines = {};
+lines[g.lens] = [r[1], r[1]];
+out.push({ id: '2' + g.kind + ('0' + (i + 1)).slice(-2), kind: g.kind, nm: r[0], rev: 0, set: 2, lens: g.lens, lines: lines });
+});
+});
+return out;
+}
+const QZ2_ALL = qz2Items(true);
+const QZ2_ITEMS = qz2Items(QZ2_CHILDHOOD);
+const QZ2_FIXED = {
+OPEN_2: 'I\'ll put you in a moment. Picture it happening to you, and tell me what you\'d really do.',
+OPEN_3: 'Each one has two sides. Zero is all one side. Ten is all the other. Five is a coin flip. Say it, or press it.',
+OPEN_4: 'Let\'s warm up. It\'s Monday, and your alarm goes off. Zero, you always get up. Ten, you always hit snooze.',
+B_SAB: 'Each one is a habit that once kept you safe. Now it costs you something. The number says how much it is you.'
+};
+function qz2Ends(kind, text) {
+var m = /Zero, you always (.+?)\. Ten, you always (.+?)\.$/.exec(text || '');
+if (m)
+return [m[1], m[2]].map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); });
+return kind === 'E' ? ['Not one bit', 'A whole lot'] : ['Not you at all', 'So you'];
+}
+const QZ2_LIGHT = {}, QZ2_ING = {};
+[
+['Generosity', 'When a man on the corner asks for money and all you have is your lunch five, you', 'usually give it', 'usually walk past', 'time someone asked you for money'],
+['Courage', 'When two kids are fighting and the small one is losing, you', 'usually break it up', 'usually keep walking', 'fight you walked up on'],
+['Justice', 'When a waiter forgets to charge you for two meals, you', 'usually tell him', 'usually walk out', 'time you were charged too little'],
+['Equanimity', 'When your uncle calls you lazy at dinner, you', 'usually let it roll off', 'usually fire back', 'time someone put you down in front of others'],
+['Transparency', 'When a friend plans a birthday trip that costs more than you have, you', 'usually say why', 'usually say you are busy', 'time money was tight and you were asked along'],
+['Patience', 'When your grandmother asks about her phone a fifth time, you', 'usually go slow', 'usually snap', 'time someone needed the same help again'],
+['Truth', 'When your friend Jo asks if her shop will work, you', 'usually tell her', 'usually say yes', 'time a friend asked what you really thought'],
+['Temperance', 'When you have enough saved and your little girl asks if you will be home for dinner, you', 'usually go home', 'usually take the extra shift', 'time you had to choose between more work and home'],
+['Non-Harm', 'When one line about your brother\'s divorce would end the fight, you', 'usually hold it back', 'usually say it', 'fight where you had something sharp to say'],
+['Presence', 'When a kid is showing you a drawing and your text lights up, you', 'usually stay with the kid', 'usually read it', 'time your phone pulled at you while someone was with you'],
+['Responsibility', 'When your coworker Sam is getting blamed for your mistake, you', 'usually own it', 'usually let it ride', 'mistake of yours that landed on someone else'],
+['Unity', 'When your godmother will be alone for the holiday and calling means going first, you', 'usually call', 'usually wait for her to call', 'falling out where someone had to go first'],
+['Detachment', 'When the photos of your ex getting married are up, you', 'usually leave them alone', 'usually go through them all', 'time something that was over pulled you back'],
+['Duty', 'When your Sunday with your grandfather comes and work has worn you out, you', 'usually go', 'usually skip it', 'promise that was hard to keep'],
+['Humility', 'When your teenager has a complaint about how you listen, you', 'usually ask what you missed', 'usually give the speech', 'time someone said you were not listening'],
+['Forgiveness', 'When your dad says sorry for missing your graduation, you', 'usually let it go', 'usually stay cold', 'old hurt that someone said sorry for'],
+['Accountability', 'When you have looked through the phone of the person you love and found nothing, you', 'usually tell them', 'usually keep quiet', 'secret that was yours to own up to'],
+['Compassion', 'When the guy who bullied you is crying alone, you', 'usually ask what\'s wrong', 'usually leave him', 'time someone who hurt you was having a hard time'],
+['Aesthetic Beauty', 'When you are late for your mom\'s birthday and only your name is in the card, you', 'usually stop and write more', 'usually hand it over', 'time you rushed something for someone you love'],
+['Nature', 'When your oldest friend has a new life and you are the only one who calls, you', 'usually let it change', 'usually keep pushing', 'time something you loved started to change'],
+['Awareness', 'When you come home mad and pick a fight over the dishes, you', 'usually catch yourself', 'usually keep going', 'fight that started over something small']
+].forEach(function (x) { QZ2_ING[x[0]] = x[4]; QZ2_LIGHT[x[0]] = [x[1] + ' ' + x[2] + '.', x[1] + ' ' + x[3] + '.']; });
 const CRISIS_LINES = [
 { k: '988', nm: 'Suicide and Crisis Lifeline', go: [['Call 988', 'tel:988', true], ['Text 988', 'sms:988']],
 say: '988, Suicide and Crisis Lifeline. Call or text, any hour. A trained person answers.' },
@@ -2678,6 +2819,7 @@ levels: [{ n: 1, time: 5, how: 'One sentence', practices: [
 ] }],
 evidence: { days: 1 }, after: { on: 'quest' } }
 ];
+var SAFE_END = ['with him', 'with her', 'with them', 'with this guy', 'with this girl', 'with my boyfriend', 'with my girlfriend', 'with my husband', 'with my wife', 'with my partner', 'with my fiance', 'with my fiancee', 'with my ex', 'with my friend', 'with my boss', 'with my therapist', 'between us', 'the relationship', 'the marriage', 'our relationship', 'our marriage', 'my marriage', 'the call', 'the meeting', 'on a good note', 'on a high note', 'politely'];
 var SAFE_WORDS = [
 { k: 'self', on: true,
 say: ['suicide', 'suicidal', 'kill myself', 'killing myself', 'killed myself',
@@ -2685,7 +2827,11 @@ say: ['suicide', 'suicidal', 'kill myself', 'killing myself', 'killed myself',
 'wanna kill myself', 'try to kill myself', 'tried to kill myself', 'trying to kill myself',
 'thinking about killing myself', 'thought about killing myself', 'thinking of killing myself',
 'thought of killing myself',
-'end my life', 'ending my life', 'end it all', 'take my own life', 'taking my own life',
+'end my life', 'ending my life', 'end it all',
+'ending it all', 'end it tonight', 'ending it tonight', 'end it today', 'ending it today', 'end it now', 'end it for good',
+'going to end it', 'gonna end it', 'want to end it', 'wanna end it', 'wanted to end it', 'ready to end it', 'thinking of ending it', 'thinking about ending it',
+'end things tonight', 'ending things tonight', 'end everything tonight',
+'take my own life', 'taking my own life',
 'took my own life', 'take my life',
 'want to die', 'wanna die', 'wanted to die', 'wanting to die', 'wish i was dead', 'wish i were dead',
 'wish i could die', 'better off dead', 'better off without me', 'better off if i was gone',
@@ -2722,6 +2868,22 @@ held: {
 'want to die': ['laughing', 'of laughter', 'of embarrassment', 'a little', 'old', 'happy'],
 'wanna die': ['laughing', 'of laughter', 'of embarrassment', 'a little', 'old', 'happy'],
 'wanted to die': ['laughing', 'of laughter', 'of embarrassment', 'a little', 'old', 'happy'],
+'end it tonight': SAFE_END,
+'ending it tonight': SAFE_END,
+'end it today': SAFE_END,
+'ending it today': SAFE_END,
+'end it now': SAFE_END,
+'end it for good': SAFE_END,
+'going to end it': SAFE_END,
+'gonna end it': SAFE_END,
+'want to end it': SAFE_END,
+'wanna end it': SAFE_END,
+'wanted to end it': SAFE_END,
+'ready to end it': SAFE_END,
+'thinking of ending it': SAFE_END,
+'thinking about ending it': SAFE_END,
+'end things tonight': SAFE_END,
+'ending things tonight': SAFE_END,
 'kill myself': ['laughing', 'at work', 'at the gym', 'working', 'to finish', 'to meet', 'to keep up'],
 'killing myself': ['laughing', 'at work', 'at the gym', 'working', 'to get', 'to finish', 'to meet', 'to keep up'],
 'killed myself': ['laughing', 'at work', 'at the gym', 'working', 'to finish', 'to meet', 'to keep up'],
@@ -2740,6 +2902,7 @@ say: ['never feel safe at home', 'dont feel safe at home', 'do not feel safe at 
 'afraid to go home', 'scared to go home', 'afraid for my life', 'scared for my life',
 'fear for my life', 'feared for my life',
 'threatened to kill me', 'threatens to kill me', 'threatening to kill me',
+'he said he would kill me', 'he said he will kill me', 'he says he would kill me', 'he says he will kill me', 'he told me he would kill me', 'he told me he will kill me', 'he tells me he would kill me', 'he tells me he will kill me', 'she said she would kill me', 'she said she will kill me', 'she says she would kill me', 'she says she will kill me', 'she told me she would kill me', 'she told me she will kill me', 'she tells me she would kill me', 'she tells me she will kill me', 'they said they would kill me', 'they said they will kill me', 'they told me they would kill me', 'they told me they will kill me', 'going to kill me if i leave', 'kill me if i leave', 'kill me if i tell',
 'afraid he will hurt me', 'scared he will hurt me', 'afraid she will hurt me',
 'scared she will hurt me', 'afraid they will hurt me', 'scared they will hurt me'],
 held: {} }
@@ -3111,6 +3274,7 @@ TABEXTRA[TAB.MASKS] = { k: TAB.MASKS, id: 'masksview', nm: 'Character', cls: 'ta
 TABEXTRA[TAB.ENERGETICS] = { k: TAB.ENERGETICS, id: 'cnen', nm: 'Energetics', cls: 'tab-energetics', held: 'play' };
 const TABFOLD = {};
 TABFOLD[TAB.ACCOUNT] = TAB.RITUAL;
+TABFOLD[TAB.QUESTIONS] = TAB.INTAKE;
 TABFOLD[TAB.REFLECT] = TAB.STORY;
 TABFOLD[TAB.IMPRINTS] = TAB.STORY;
 const TABHOME = TAB.STORY;
@@ -3305,6 +3469,10 @@ return 0.5 * (1 + (x >= 0 ? y : -y));
 }
 const LEVER_TOP = leverPhi((10 - LEVER_MU) / LEVER_SD);
 function leverPull(w) { return leverPhi((w - LEVER_MU) / LEVER_SD) / LEVER_TOP; }
+function namedBase(n, charge) {
+const a = S.addr[n.i] || 0;
+return Math.max(charge + a, a && a / n.susc);
+}
 function compute(now) {
 const root = DOMAINS[S.dom].r;
 const rootsIn = [...new Set(S.doms.map(d => DOMAINS[d].r).concat(S.roots))];
@@ -3312,7 +3480,7 @@ const aff = suscAll();
 let loaded = [], sum = 0;
 W.forEach(n => {
 const relief = bandIg(n.b) / 10;
-const base = S.charge[n.cf] + (S.addr[n.i] || 0);
+const base = namedBase(n, S.charge[n.cf]);
 n.held = n.cf ? clamp(base * n.susc * (1 - relief * 0.42), 0, 10) : 0;
 n.rep = n.cf ? clamp((S.replace[n.cf] || 0) * (0.72 + 0.28 * relief), 0, 10) : 0;
 n.sq = clamp(n.held - n.rep * 0.86, 0, 10);
@@ -3390,7 +3558,14 @@ sabs.sort((a, b) => b.w - a.w);
 const cxs = [];
 const FAMS = HCX_LIB.map(h => ({ nm: h.nm, d: h.d, sub: h.sub })).concat(HCX_LIB.map(h => ({ nm: FAM_POLE[h.nm], d: 'the fix for ' + h.nm.toLowerCase()
 + ', done past the point where it helps', sub: 'overshoot of ' + h.nm, over: true })));
+const hurting = W.some(n => n.held > 0);
+if (!hurting)
+for (let i = 0, k = 0; i < sabs.length; i++)
+if (sabs[i].over && ++k > 3)
+sabs.splice(i--, 1);
 FAMS.forEach(h => {
+if (h.over && !hurting)
+return;
 const fam = sabs.filter(s => s.hcx === h.nm);
 for (let i = 0; i + 1 < fam.length; i += 2) {
 const parts = fam.slice(i, i + 2);
@@ -3818,11 +3993,12 @@ return (typeof v === 'number') ? v : null;
 }
 var QZ_LENS_LA = ['left', 'right', 'neutral'], QZ_LENS_E = ['body', 'act', 'stays'];
 function qzItem(id) {
-var m = /^([LAE])(\d\d)$/.exec(String(id));
+var m = /^(2?)([LASE])(\d\d)$/.exec(String(id));
 if (!m)
 return null;
-var n = +m[2], max = m[1] === 'L' ? 21 : m[1] === 'A' ? 12 : 9;
-return n >= 1 && n <= max ? { kind: m[1], n: n } : null;
+var set = m[1] ? 2 : 1, n = +m[3];
+var max = set === 2 ? QZ2_ALL.filter(function (x) { return x.kind === m[2]; }).length : ({ L: 21, A: 12, E: 9 }[m[2]] || 0);
+return n >= 1 && n <= max ? { kind: m[2], n: n, set: set } : null;
 }
 function qzLensList(kind) { return kind === 'E' ? QZ_LENS_E : QZ_LENS_LA; }
 function qzItemLens(key) {
@@ -3832,7 +4008,7 @@ return null;
 var it = qzItem(a[0]);
 if (!it || qzLensList(it.kind).indexOf(a[1]) < 0)
 return null;
-return { item: a[0], kind: it.kind, n: it.n, lens: a[1] };
+return { item: a[0], kind: it.kind, n: it.n, set: it.set, lens: a[1] };
 }
 function qzLens(kind, index, round) {
 if (kind === 'E')
@@ -3848,6 +4024,30 @@ out[r.item + '.' + r.lens] = r;
 });
 return out;
 }
+function qzSetOf(r) { return r && r.set === 2 ? 2 : 1; }
+function qzItemsOf(set) { return set === 2 ? QZ2_ITEMS : QZ_ITEMS; }
+function qzActiveSet(reads) {
+var live = (Array.isArray(reads) ? reads : []).filter(function (r) { return r && r.sup !== true; });
+var sets = [1, 2].map(function (s) {
+var rs = live.filter(function (r) { return qzSetOf(r) === s; }), seen = {};
+rs.forEach(function (r) { seen[r.item] = true; });
+return { set: s, n: rs.length, at: rs.reduce(function (a, r) { return (r.at || '') > a ? r.at : a; }, ''),
+whole: qzItemsOf(s).every(function (it) { return it.kind !== 'L' || seen[it.id]; }) };
+}).filter(function (x) { return x.n; });
+var whole = sets.filter(function (x) { return x.whole; }), from = whole.length ? whole : sets;
+return from.length ? from.reduce(function (a, x) { return x.at > a.at ? x : a; }).set : 1;
+}
+function qzLive(reads) {
+var s = qzActiveSet(reads);
+return qzLatest((Array.isArray(reads) ? reads : []).filter(function (r) { return qzSetOf(r) === s; }));
+}
+function qzAskSet() { return QZ_NEW_SET ? 2 : 1; }
+function qzAsked(set) {
+var n = { L: 0, A: 0, E: 0 };
+var all = qzItemsOf(set).map(function (it) { return { it: it, lens: set === 2 ? it.lens : qzLens(it.kind, n[it.kind]++, 1) }; });
+return qzAskOrder(set).map(function (i) { return all[i]; });
+}
+function qzLightOf(set) { return set === 2 ? QZ2_LIGHT : QZ_LIGHT; }
 function qzLawValue(latest, item) {
 var vals = [];
 QZ_LENS_LA.forEach(function (ln) { var r = latest[item.id + '.' + ln]; if (r && typeof r.v === 'number')
@@ -3857,8 +4057,8 @@ return null;
 return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
 }
 function qzLaws(reads) {
-var latest = qzLatest(reads), out = {};
-QZ_ITEMS.forEach(function (it) {
+var latest = qzLive(reads), out = {};
+qzItemsOf(qzActiveSet(reads)).forEach(function (it) {
 if (it.kind !== 'L')
 return;
 var v = qzLawValue(latest, it);
@@ -3867,7 +4067,11 @@ out[it.nm] = v;
 });
 return out;
 }
-function qzAskOrder() {
+function qzAskOrder(set) {
+if (set === 2) {
+var at2 = function (i) { var k = QZ2_ORDER.indexOf(QZ2_ITEMS[i].id); return k < 0 ? QZ2_ORDER.length : k; };
+return QZ2_ITEMS.map(function (x, i) { return i; }).sort(function (a, b) { return at2(a) - at2(b) || a - b; });
+}
 var seat = function (nm) { return BANDS.indexOf((SI.filter(function (l) { return l.nm === nm; })[0] || {}).b); };
 var at = QZ_ITEMS.map(function (x, i) { return i; });
 return at.filter(function (i) { return QZ_ITEMS[i].kind === 'L'; })
@@ -3875,7 +4079,8 @@ return at.filter(function (i) { return QZ_ITEMS[i].kind === 'L'; })
 .concat(at.filter(function (i) { return QZ_ITEMS[i].kind !== 'L'; }));
 }
 function qzLight(reads) {
-var laws = qzLaws(reads), names = qzAskOrder().map(function (i) { return QZ_ITEMS[i]; })
+var set = qzActiveSet(reads), items = qzItemsOf(set), say = qzLightOf(set);
+var laws = qzLaws(reads), names = qzAskOrder(set).map(function (i) { return items[i]; })
 .filter(function (x) { return x.kind === 'L' && typeof laws[x.nm] === 'number'; }).map(function (x) { return x.nm; });
 if (names.length < 5)
 return [QZ_LIGHT_SAY.NONE];
@@ -3887,13 +4092,13 @@ if (laws[hi] === laws[lo])
 return [QZ_LIGHT_SAY.FLAT];
 var out = [];
 if (laws[hi] >= 7)
-out.push(QZ_LIGHT[hi][0]);
+out.push(say[hi][0]);
 if (laws[lo] <= 4)
-out.push(QZ_LIGHT[lo][1]);
+out.push(say[lo][1]);
 return out.length ? out : [QZ_LIGHT_SAY.MID];
 }
 var QZ_NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-var QZ_FILL = ['a', 'an', 'the', 'maybe', 'probably', 'about', 'around', 'like', 'i', 'id', 'ill', 'im', 'say', 'saying', 'go', 'going', 'with', 'its', 'it', 'is', 'thats', 'um', 'uh', 'er', 'hmm', 'so', 'well', 'ok', 'okay', 'think', 'guess', 'would', 'number', 'solid', 'definitely', 'yeah', 'yes', 'ish', 'me'];
+var QZ_FILL = ['a', 'an', 'the', 'maybe', 'probably', 'about', 'around', 'like', 'i', 'id', 'ill', 'im', 'say', 'saying', 'go', 'going', 'with', 'its', 'it', 'is', 'thats', 'um', 'uh', 'er', 'hmm', 'so', 'well', 'ok', 'okay', 'think', 'guess', 'would', 'number', 'solid', 'definitely', 'yeah', 'yes', 'ish', 'me', 'oh', 'just', 'please', 'dude', 'man', 'bro'];
 function qzHeardNum(t) {
 var s = t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g, '$1')
 .replace(/-(?!\d)/g, ' ').replace(/(\D)-/g, '$1 ');
@@ -3930,6 +4135,29 @@ if (nums.length > 1)
 return { k: 'two' };
 return nums.length ? { k: 'num', v: nums[0] } : null;
 }
+function qzHeardEnd(t) {
+var m = t.match(/^(?:(?:um|uh|oh|well|yeah|yes|no|okay|ok|its|thats|i|id|say|just|honestly) )*(never|not once|not at all|not me|thats not me|not one bit|always|all the time|every time|every single time|so me|thats so me|a whole lot)(?: (?:ever|at all|really|please|dude|man|bro))*$/);
+return m ? { k: 'num', v: /never|not/.test(m[1]) ? 0 : 10 } : null;
+}
+var QZ_TWIN = { to: 2, too: 2, 'for': 4, fore: 4, ate: 8, won: 1, tan: 10, tin: 10, sex: 6, sicks: 6 };
+function qzHeardLast(t) {
+if (Object.prototype.hasOwnProperty.call(QZ_TWIN, t))
+return { k: 'num', v: QZ_TWIN[t] };
+var w = t.split(' ').filter(Boolean);
+while (w.length > 1 && /^(dude|man|bro|please|yeah|okay|ok|maybe|probably)$/.test(w[w.length - 1]))
+w.pop();
+if (w.length < 2)
+return null;
+var num = function (x) { var n = QZ_NUMW.indexOf(x); return n >= 0 ? n : /^\d{1,3}$/.test(x) ? +x : -1; };
+var hits = w.filter(function (x) { return num(x) >= 0 || /^(eleven|twelve|twenty|hundred|half|\d+\.\d+)$/.test(x); }), v = num(w[w.length - 1]);
+if (hits.length !== 1 || v < 0 || v > 10)
+return null;
+if (/^(not|no|minus|negative|than|over|under|below|above|was|were|age|aged|at|by|since|until|before|after|about|and|or|to|that|this|the|which|any|every|some|each|another|other|number|day|chapter|step|part|for|of|with)$/.test(w[w.length - 2]))
+return null;
+if (v === 1 && w[w.length - 1] !== '1' && w[w.length - 2] !== 'a')
+return null;
+return { k: 'num', v: v };
+}
 function qzHeard(text) {
 var t = String(text == null ? '' : text).toLowerCase().replace(/[’']/g, '').replace(/[!?;:,]+/g, ' ')
 .replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
@@ -3943,12 +4171,15 @@ if (/^(pause|stop|hold on|wait)$/.test(t))
 return { k: 'pause' };
 if (/^(resume|continue|carry on|go on|next|skip|skip it|skip this)$/.test(t))
 return { k: 'go' };
+var end = qzHeardEnd(t);
+if (end)
+return end;
 var fix = t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
 if (fix) {
-var f = qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/, ''));
-return f && f.k === 'num' ? { k: 'fix', v: f.v } : (f || null);
+var ft = fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/, ''), f = qzHeardEnd(ft) || qzHeardNum(ft);
+return f && f.k === 'num' ? { k: 'fix', v: f.v } : (f || qzHeardLast(t));
 }
-return qzHeardNum(t);
+return qzHeardNum(t) || qzHeardLast(t);
 }
 var PMC = {};
 BANDS.forEach(function (b) { PMC[b] = PAL[b]; });
@@ -5678,5 +5909,5 @@ const FUNNELQ = FUNNELQ_BLOCKS.reduce(function (acc, b) { return acc.concat(b.it
 if (FUNNELQ.length !== 59)
 throw new Error('FUNNELQ must total 59, got ' + FUNNELQ.length);
 if (typeof module !== 'undefined' && module.exports) {
-Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzAskOrder: qzAskOrder, qzLight: qzLight, QZ_LIGHT_SAY: QZ_LIGHT_SAY, QZ_LIGHT: QZ_LIGHT, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
+Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzAskOrder: qzAskOrder, qzLight: qzLight, QZ_LIGHT_SAY: QZ_LIGHT_SAY, QZ_LIGHT: QZ_LIGHT, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzLaws: qzLaws, qzAskSet: qzAskSet, qzAsked: qzAsked, qzSetOf: qzSetOf, qz2Ends: qz2Ends, QZ2_FIXED: QZ2_FIXED, qzActiveSet: qzActiveSet, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
 }

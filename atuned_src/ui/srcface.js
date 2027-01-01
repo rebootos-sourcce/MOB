@@ -1159,7 +1159,12 @@
    fg.addColorStop(0,toHex(bgCore||BGIN)); fg.addColorStop(1,toHex(bgEdge||BGOUT)); faceFill=fg;
    ctx.fillStyle=fg; ctx.fillRect(cx-Rf,cy-Rf,Rf*2,Rf*2); }
   /* the person's room, under everything else (see THE PERSON'S ROOM IN THE LENS) */
-  { const fog=fogLayer(); if(fog&&AIRON) farLay(fog,faceFill,cx,cy,R,Rf,U,t,air); }
+  /* THE DEPTH (see THE CIRCLE HAS DEPTH), over the cloud and under everything else */
+  const deep=depthStep(pn,dt,t,cx,cy,Rf,R,wk,air*clamp(boot/1.2,0,1));
+  { const fog=fogLayer(); if(DP.log) DP.log=['ground'];
+    if(fog&&AIRON){ farLay(fog,faceFill,cx,cy,R,Rf,U,t,air); if(DP.log) DP.log.push('fog'); } }
+  if(deep&&!DP.noGal){ depthGal(deep,t,cx,cy,Rf); if(DP.log) DP.log.push('galaxy'); }
+  if(deep){ depthLay(deep,pn,t,cx,cy,R,Rf,U,wobK); if(DP.log) DP.log.push('stars'); }
   ctx.globalCompositeOperation='lighter';
   for(let k=0;k<7;k++){
    const a=k*0.9+t*0.034*(k%2?1:-1), rr=Rf*(0.22+0.15*Math.sin(t*0.07+k));
@@ -1183,6 +1188,7 @@
   lx.globalCompositeOperation='source-over'; lx.clearRect(0,0,w,h); lx.globalCompositeOperation='lighter';
 
   /* ---- seven seat rings ---- */
+  if(DP.log) DP.log.push('data');
   const ringBase=[];
   for(let i=0;i<7;i++){
    const ba=clamp((boot-i*0.09)/0.5,0,1);
@@ -1346,7 +1352,11 @@
   let hpre=0, hrel=0;
   if(!RM) for(const f of rawFx){ const ag=(pn-f.t0)/1000; if(ag<0.08) hpre=Math.max(hpre,EIN(ag/0.08)); else if(ag<0.5) hrel=Math.max(hrel,Math.exp(-(ag-0.08)/0.1)); }
   {
-   let cs=R*0.11*(1-0.16*pre)*(1+0.45*beatE)*(1+0.1*hiE)*(1-0.15*hpre)*(1+0.3*hrel)*(1+0.12*brG);
+   /* THE CENTRE STANDS INSIDE THE RED RING, 1 January. His words: "the circle is on top of the red chakras ... it
+      just looks like a bug. I want it to be slightly smaller than the chakras." The root's ring is at 0.2 R and
+      this outline stood at 0.209 and breathed past it. 0.084 puts it at 0.16, and the cap below holds it there
+      when a beat or a hit swells it. Was 0.11. */
+   let cs=R*0.084*(1-0.16*pre)*(1+0.45*beatE)*(1+0.1*hiE)*(1-0.15*hpre)*(1+0.3*hrel)*(1+0.12*brG);
    let ca=(0.32+0.1*breath*(RM?0:1))*(1-0.35*pre)+0.55*beatE+0.25*hiE+0.1*brG+0.22*actE*attC;
    /* the breath leaves from the centre: it swells first, the rings follow */
    cs*=1+0.14*actE*attC;
@@ -1354,18 +1364,19 @@
       point, which swells, then coils, drawing in by a third, and opens on the
       first note with a flash that falls away. */
    if(wk){ cs*=wk.core*(1+0.35*wk.flash); ca=Math.max(ca*mix(0.4,1,clamp(wk.flower,0,1)),wk.point||0)+0.6*wk.flash; }
-   blit(lx,WARM,cx,cy,cs*2.6,ca*0.55);
-   blit(lx,HOT,cx,cy,cs*0.3,Math.min(1,ca*0.8+0.5*hrel));
+   const ox=cx+DP.fx, oy=cy+DP.fy;
+   blit(lx,WARM,ox,oy,cs*2.6,ca*0.55);
+   blit(lx,HOT,ox,oy,cs*0.3,Math.min(1,ca*0.8+0.5*hrel));
    /* THE CENTRE AS THE SEVEN SEATS IN ONE, the approved CQ comp's core (rule 284): a seed of life, seven
       circles of the seats' own seven colours (SEATCOL, the colours on every ring here) set round the
       centre, each as far from it as it is wide, turning once in 52 seconds and breathing with the face,
       and the one ring at twice that radius that holds them. Fixed geometry, no figure in it: the reading
       is the arc and the rings, not this. Asleep it is folded to nothing, and the first note opens it. */
-   { const fo=wk?Math.max(0,wk.flower):1, pr=cs*0.95*(1+0.06*breath)*fo, rot=(RM?0:VX.rot)-(1-fo)*0.6, ke=Math.min(1,fo); COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
-     for(let k=0;k<7;k++){ const a=rot+k*TAU/7, px=cx+Math.cos(a)*pr, py=cy+Math.sin(a)*pr, q=rgb(SEATCOL[k]);
+   { const fo=wk?Math.max(0,wk.flower):1, pr=Math.min(cs*0.95*(1+0.06*breath),R*0.088)*fo, rot=(RM?0:VX.rot)-(1-fo)*0.6, ke=Math.min(1,fo); COREPR=pr; COREROT=rot; lx.lineWidth=Math.max(0.9,1.2*U);
+     for(let k=0;k<7;k++){ const a=rot+k*TAU/7, px=ox+Math.cos(a)*pr, py=oy+Math.sin(a)*pr, q=rgb(SEATCOL[k]);
        lx.globalAlpha=1; lx.beginPath(); lx.arc(px,py,pr,0,TAU); lx.strokeStyle=`rgba(${q[0]},${q[1]},${q[2]},${(0.42+0.2*breath+0.3*hrel)*ke})`; lx.stroke();
-       blit(lx,HOT,cx+Math.cos(a)*pr*2,cy+Math.sin(a)*pr*2,cs*0.16,(0.5+0.3*breath)*ke); }
-     lx.globalAlpha=1; lx.beginPath(); lx.arc(cx,cy,pr*2,0,TAU); lx.strokeStyle=`rgba(240,218,170,${(0.3+0.15*breath)*ke})`; lx.stroke(); }
+       blit(lx,HOT,ox+Math.cos(a)*pr*2,oy+Math.sin(a)*pr*2,cs*0.16,(0.5+0.3*breath)*ke); }
+     lx.globalAlpha=1; lx.beginPath(); lx.arc(ox,oy,pr*2,0,TAU); lx.strokeStyle=`rgba(240,218,170,${(0.3+0.15*breath)*ke})`; lx.stroke(); }
    /* harmonic radiance: concentric rings born at the centre, the same mark Uni earns at 92 */
    if(hiE>0.01){
     lx.lineWidth=1;
@@ -1543,7 +1554,7 @@
   lx.globalCompositeOperation='source-over';
 
   /* ======== composite, then bloom; only the bloom may bleed past the edge ======== */
-  domeLay(cx,cy,breath,air*(wk?clamp(wk.flower,0,1)*(1+0.8*wk.flash+0.8*brG):1));
+  domeLay(cx+DP.fx,cy+DP.fy,breath,air*(wk?clamp(wk.flower,0,1)*(1+0.8*wk.flash+0.8*brG):1));
   ctx.globalAlpha=1; ctx.globalCompositeOperation='lighter';
   ctx.drawImage(L,0,0,w,h);
   B[0].x.globalCompositeOperation='copy'; B[0].x.drawImage(L,0,0,B[0].c.width,B[0].c.height);
@@ -1898,6 +1909,286 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
     is in front, a star's own bright core, the orb and the gold line itself, is the bare face laid back over
     it, so those are exactly as they are with no cloud. One fill and one stroke a frame. The stars are where
     the last frame put them, which they have barely left. */
+ /* THE CIRCLE HAS DEPTH, 31 December. His words: "is there a way to get more depth and more atmosphere
+    in there so that it feels more like a galaxy that you're looking into? Or a universe? Very subtle. Very
+    subtle." And the same day: "just give it some life of its own ... when you look at it that there's
+    something there, that there's an intelligence there that's, mm, it's me. But there's a lot there."
+
+    He was shown a whisper and a little more, and then typed: "I want to see way more depth. Like three times
+    more depth ... Very subtle parallax. And with the Galaxy, I think we can push it a little bit more." So depth
+    is distance cues and not brightness: very many tiny far stars, fewer middle ones, a few near ones a touch
+    larger and out of focus, stars crowding toward the centre and growing toward the rim, a two armed galaxy in
+    three tones of the room's colour (warm near, cool far) with dark lanes in front of brighter dust, a dark
+    well round the flower and a dark rim. It overrides the 22 and 25 December cloud caps for these layers only.
+    It all stays behind the data, and it turns: the layers lean toward a person who rests or starts to talk or
+    type, and every so often turn on their own toward a heavy point of this reading or one the last story
+    touched. The 108, the rings, the rim and the gold arc never move for it; only the centre flower leans,
+    1.5 px at most on a 416 px circle. Far and middle stars are under half the size of the smallest real point,
+    the near ones under three quarters, and none is over DEPTH_AMAX of light (under half a real point's),
+    glows, sits on a ring, a real point, the orb or the gold line, or reads the data. Only on the SeaQ circle
+    (#stuni) at 120 px across or more: not the quiz page, the intro's example, the compass board or the little
+    circles. Reduced motion: one still frame, nothing leans.
+
+    DEPTH_K is the one strength number, for showing him another setting. Seeded, so a picture can be repeated.
+    The stars are a few tenths of a pixel, so the field is drawn as a handful of filled paths a frame, which is
+    what lets one star step aside for a ring. From the back: the black ground, the person's own cloud, the galaxy,
+    the far stars, and then every real thing. */
+ const DEPTH_K=1;
+ const DEPTH_MIN=120, DEPTH_AMAX=0.42, DEPTH_DRIFT=[1,2.5,5];
+ /* far, middle, near: how many at 416 px, how they crowd the centre, size as a share of the smallest real point's
+    diameter, light, and how much of it the rim takes */
+ const DEPTH_L=[{n:2000,crowd:0.74,size:[0.4,0.5],a:[0.18,0.29],fall:0.5,arm:0.82},
+  {n:260,crowd:0.62,size:[0.46,0.5],a:[0.28,0.34],fall:0.4,arm:0.6},
+  {n:32,crowd:0.26,size:[0.68,0.75],a:[0.4,0.46],fall:0.15,arm:0}];
+ /* THE SHAPE, drawn and not a compass spiral, "C1", which he picked: two arms that swell and taper, the first
+    leading, the second fainter and longer, a spur off each, seen at an angle. k is how tight they wind, w how
+    broad each arm gets, tilt the angle it is seen at, wisp how far the outer ends come apart into threads, body
+    the soft dust between them, edge how much of the opacity the outer arms give up */
+ const DEPTH_SHAPE={tilt:22,axis:-24,k:2.3,w:[0.18,0.15],lum:[1,0.72],end:[0.87,0.99],spur:0.6,wisp:0.55,body:0.3,bulge:0.55,gap:0.26,edge:0.35};
+ /* how strongly the galaxy lies over the person's own cloud, which has to keep showing through it */
+ const DEPTH_GAL=0.34;
+ const DP={on:true,k:DEPTH_K,shown:false,key:'',stars:[],col:[],host:null,inStory:false,galaxy:null,gtint:'',log:null,
+  off:[[0,0],[0,0],[0,0]],fx:0,fy:0,scale:1,quiet:0,a:1,rare:null,rareNext:0,hit:new Set(),rd:-1,who:undefined};
+ /* what it is attending to. g is where the depth has turned, -1 to 1 each way; t is where it is going */
+ const GZ={x:0,y:0,vx:0,vy:0,tx:0,ty:0,mode:'rest',since:0,until:0,next:0,addr:null,looks:[],px:0,py:0,talk:false,key:-9e9,keyDir:null,done:false};
+ /* the pointer or finger, raw, in the window's coordinates. moved is when it last left a 6 px spot */
+ const PTR={x:0,y:0,ax:0,ay:0,moved:-9e9,at:-9e9,on:false,touch:false,held:null};
+ const depthRnd=mkRnd(0x6A2E1);
+ const between=(a,b)=>a+(b-a)*depthRnd();
+ function ptrAt(x,y,touch){ const n=performance.now();
+  if(!PTR.on||Math.hypot(x-PTR.ax,y-PTR.ay)>6){ PTR.ax=x; PTR.ay=y; PTR.moved=n; }
+  PTR.x=x; PTR.y=y; PTR.at=n; PTR.on=true; PTR.touch=!!touch; }
+ const ptrGone=()=>{ PTR.on=false; };
+ if(typeof window!=='undefined'&&window.addEventListener){
+  const OPT={passive:true,capture:true};
+  window.addEventListener('pointermove',e=>ptrAt(e.clientX,e.clientY,e.pointerType==='touch'),OPT);
+  window.addEventListener('pointerdown',e=>ptrAt(e.clientX,e.clientY,e.pointerType==='touch'),OPT);
+  /* a scrolling finger ends the pointer events but not the touch ones */
+  ['touchstart','touchmove'].forEach(k=>window.addEventListener(k,e=>{ const q=e.touches&&e.touches[0]; if(q) ptrAt(q.clientX,q.clientY,true); },OPT));
+  ['touchend','touchcancel'].forEach(k=>window.addEventListener(k,ptrGone,OPT));
+  window.addEventListener('pointerup',e=>{ if(e.pointerType==='touch') ptrGone(); },OPT);
+  document.addEventListener('mouseleave',ptrGone,OPT);
+  /* the first key of a line, not every key: where they are typing is where they are */
+  window.addEventListener('keydown',e=>{ const f=e.target; if(!running||!f||!f.getBoundingClientRect||!(/^(INPUT|TEXTAREA)$/.test(f.tagName)||f.isContentEditable)) return;
+   const n=performance.now(), first=n-GZ.key>4000; GZ.key=n; if(first){ const b=f.getBoundingClientRect(); GZ.keyDir=[b.left+b.width/2,b.top+b.height/2]; } },OPT);
+ }
+ function depthHost(){ const hp=canvas.parentNode; if(hp!==DP.host){ DP.host=hp; try{ DP.inStory=!!(hp&&hp.closest&&hp.closest('#stuni')); }catch(e){ DP.inStory=false; } } return DP.inStory; }
+ /* the galaxy in its own flat plane, made once a room colour: warm and full round the flower, cool and in fine
+    threads at the edge, a dark lane along the inside of each arm. The tilt is put on when it is turned */
+ function depthGalaxy(tint){
+  const S0=DEPTH_SHAPE, M=FAR_M, h=M/2, r0=mkRnd(0x3C71), G=[]; for(let i=0;i<289;i++) G.push(r0());
+  const at=(a,b)=>G[((a%17+17)%17)*17+((b%17+17)%17)];
+  const noise=(x,y)=>{ const ix=Math.floor(x), iy=Math.floor(y), fx=x-ix, fy=y-iy, u=fx*fx*(3-2*fx), v=fy*fy*(3-2*fy);
+   return mix(mix(at(ix,iy),at(ix+1,iy),u),mix(at(ix,iy+1),at(ix+1,iy+1),u),v); };
+  const tone=(c,m)=>[0,1,2].map(i=>mix(tint[i],c[i],m));
+  const warm=tone([255,170,100],0.74), own=tone([255,255,255],0.08), cool=tone([70,112,255],0.6), born=tone([255,236,220],0.7);
+  const soft=x=>easeInOut(clamp(x,0,1)), bell=(d,w)=>Math.exp(-(d*d)/(w*w)), wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+  const K=S0.k, lean=Math.sqrt(1+K*K);
+  /* where an arm is at a radius: a log spiral bent by two slow waves, so it reads as drawn */
+  const armAt=(n,r)=>0.6+n*PI+(n?0.35:0)+K*Math.log(r+0.07)+0.22*Math.sin(5.3*r+n*2.1)+0.09*Math.sin(12*r+n);
+  const SPUR=[[0,0.42],[1,0.55]].map(([n,rs])=>({rs,th:armAt(n,rs),n}));
+  /* knots of several sizes along the arms, and three places where stars are born */
+  const kr=mkRnd(0x77B1), knots=[];
+  for(let i=0;i<26;i++){ const n=i%2, r=0.24+0.6*kr(), a=armAt(n,r)+(kr()-0.5)*S0.w[n]*lean/r*0.7; knots.push({x:Math.cos(a)*r,y:Math.sin(a)*r,s:0.012+0.04*Math.pow(kr(),2),v:(0.25+0.45*kr())*S0.lum[n],born:false}); }
+  [[0,0.34],[0,0.6],[1,0.5]].forEach(([n,r],i)=>{ const a=armAt(n,r); knots.push({x:Math.cos(a)*r,y:Math.sin(a)*r,s:0.03+0.006*i,v:0.95*S0.lum[n],born:true}); });
+  const make=()=>{ const c=document.createElement('canvas'); c.width=c.height=M; const g=c.getContext('2d'); return {c,g,im:g.createImageData(M,M)}; };
+  const lit=make(), dark=make(), map=new Float32Array(M*M);
+  for(let y=0;y<M;y++) for(let x=0;x<M;x++){ const dx=(x-h)/h, dy=(y-h)/h, r=Math.hypot(dx,dy), i=(y*M+x)*4;
+   if(r>=1) continue;
+   const th=Math.atan2(dy,dx), lr=Math.log(r+0.07);
+   /* along the flow and across it, warped: what makes threads that trail the turn and no round puffs */
+   const flow=th-K*lr, warp=noise(dx*4+3,dy*4+7)-0.5, fine=noise(dx*13+1,dy*13+2)-0.5;
+   const across=flow*17/TAU*3+2.6*warp, along=lr*2.2+0.7*warp;
+   const thread=Math.pow(1-Math.abs(2*noise(across,along)-1),3), thread2=Math.pow(1-Math.abs(2*noise(across*2+9,along*1.7+4)-1),4);
+   const fray=soft((r-0.45)/0.4)*S0.wisp;
+   let arm=0, lane=0;
+   for(let n=0;n<2;n++){
+    const d=r*wrap(th-armAt(n,r))/lean+0.022*warp, u=(r-0.12)/(S0.end[n]-0.12); if(u<=0||u>=1) continue;
+    const w=S0.w[n]*(0.3+0.7*Math.pow(Math.sin(PI*Math.pow(u,0.8)),0.8))*(1+0.28*Math.sin(10*r+n*3)+0.5*fray);
+    const b=S0.lum[n]*soft(u/0.14)*soft((1-u)/0.42);
+    /* feathered on both sides: a broad skirt under the body */
+    arm+=b*(0.68*bell(d,w*0.8)+0.32*bell(d,w*1.7));
+    lane=Math.max(lane,b*bell(d-w*0.62-0.012*fine,w*0.2+0.006)); }
+   for(const q of SPUR){ const u=(r-q.rs)/0.3; if(u<=0||u>=1) continue;
+    const d=r*wrap(th-(q.th+0.85*K*Math.log((r+0.07)/(q.rs+0.07))*0.45))/lean, w=S0.w[q.n]*0.36*(1-0.6*u);
+    arm+=S0.spur*S0.lum[q.n]*(1-u)*soft(u/0.12)*bell(d,w)*0.8; }
+   let e=arm*(0.82+0.5*warp+0.45*fine);
+   e=mix(e,e*(0.04+2.1*thread+1.3*thread2),fray);
+   e+=S0.body*bell(r-0.42,0.3)*(0.75+0.8*warp+0.6*thread2);
+   /* the bulge: full and warm round the flower, fading out */
+   const bulge=S0.bulge*bell(r,0.29)*(0.92+0.3*fine);
+   e+=bulge;
+   let kv=0, bv=0; for(const q of knots){ const ex=dx-q.x, ey=dy-q.y, s2=q.s*q.s; if(ex*ex+ey*ey>s2*9) continue; const g=Math.exp(-(ex*ex+ey*ey)/s2)*q.v; kv+=g*(0.8+0.8*fine); if(q.born) bv+=g; }
+   e=clamp(e*0.82+kv*0.7,0,1)*soft((0.995-r)/0.3)*(1-S0.edge*soft((r-0.28)/0.4));
+   const c=r<0.46?[0,1,2].map(k=>mix(warm[k],own[k],soft((r-0.24)/0.22))):[0,1,2].map(k=>mix(own[k],cool[k],soft((r-0.46)/0.28)));
+   for(let k=0;k<3;k++) lit.im.data[i+k]=mix(c[k],born[k],clamp(bv*1.3,0,1)); lit.im.data[i+3]=Math.round(255*e); map[y*M+x]=e;
+   const gap=clamp(lane*(0.75+0.7*thread)*soft((r-0.15)/0.14),0,1), well=Math.exp(-((r-0.19)*(r-0.19))/0.0012);
+   dark.im.data[i+3]=Math.round(255*clamp(Math.max(gap,0.6*well,S0.gap*(1-clamp(arm,0,1))*soft((r-0.3)/0.2)),0,1)); }
+  lit.g.putImageData(lit.im,0,0); dark.g.putImageData(dark.im,0,0);
+  DP.galaxy={lit:lit.c,dark:dark.c,map,born:knots.filter(q=>q.born),turned:document.createElement('canvas'),step:null};
+ }
+ /* the plane turned in itself and then seen at an angle: the matrix a star and the dust both take */
+ function depthPlane(t){
+  const S0=DEPTH_SHAPE, turn=0.3+Math.floor(t*4)/4*TAU/420, a=S0.axis*PI/180, k=Math.cos(S0.tilt*PI/180);
+  const ca=Math.cos(a), sa=Math.sin(a), ct=Math.cos(turn), st=Math.sin(turn);
+  /* R(a) * scale(1,k) * R(-a) * R(turn) */
+  const m00=ca*ca+k*sa*sa, m01=(1-k)*ca*sa, m11=sa*sa+k*ca*ca;
+  return {a:m00*ct+m01*st,b:m01*ct+m11*st,c:-m00*st+m01*ct,d:-m01*st+m11*ct,axis:a};
+ }
+ function depthStars(Rf){
+  const col=typeof EnvFX==='undefined'?[255,255,255]:EnvFX.params({cq:airCq(),dq:airDq(),chaos:'cq'}).col;
+  const top=Math.max(col[0],col[1],col[2])||1, tint=col.map(v=>255*v/top);
+  /* held to one luminance whoever it is, so a star never brightens with a score. Cool far, warm near */
+  DP.col=[[[120,150,255],0.45],[tint,0.3],[[255,214,170],0.45]].map(([c2,m])=>{ const c=[0,1,2].map(i=>mix(mix(255,tint[i],0.35),c2[i],m)), l=0.2126*c[0]+0.7152*c[1]+0.0722*c[2]; return c.map(v=>Math.round(v*Math.min(1,205/l))).join(','); });
+  const made=tint.join(',');
+  if(DP.gtint!==made){ DP.gtint=made; depthGalaxy(tint); }
+  /* the smallest a real point can be, across: baseR at no charge, over the dot floor */
+  const lr=mkRnd(0x9D57A), U=Rf/430, small=2*Math.max(0.6,1.4*U), many=clamp(Math.pow(Rf/208,1.4),0.25,1.6), out=[];
+  const G=DP.galaxy, M=FAR_M;
+  DEPTH_L.forEach((L,l)=>{ const n=Math.round(L.n*many); for(let i=0,tries=0;i<n&&tries<n*7;tries++){
+   const q=0.95*Math.pow(lr(),L.crowd), an=lr()*TAU, u=lr(), sx=Math.cos(an)*q, sy=Math.sin(an)*q;
+   const e=G.map[Math.floor((sy+1)*0.499*M)*M+Math.floor((sx+1)*0.499*M)];
+   if(lr()<L.arm*(1-clamp(e*1.8,0,1))) continue; i++;
+   out.push({l,sx:sx*Rf,sy:sy*Rf,d:small*mix(L.size[0],L.size[1],clamp(0.6*q/0.95+0.4*lr(),0,1)),
+    b:mix(L.a[0],L.a[1],u)*(1-L.fall*Math.pow(q/0.95,3)),x:0,y:0,a:0}); } });
+  /* the three birthplaces, each a little crowd of its own */
+  G.born.forEach(b=>{ for(let i=0;i<Math.round(46*many);i++){ const q=b.s*1.6*Math.pow(lr(),0.8), an=lr()*TAU;
+   out.push({l:0,sx:(b.x+Math.cos(an)*q)*Rf,sy:(b.y+Math.sin(an)*q)*Rf,d:small*mix(0.4,0.5,lr()),b:mix(0.24,0.33,lr()),x:0,y:0,a:0}); } });
+  DP.stars=out;
+ }
+ function depthGaze(now,dt,cx,cy,Rf,R,talking,busy,wk){
+  /* its own clock: the face's step is capped at 50 ms, and a slow phone would slow the lean with it */
+  dt=GZ.last?Math.min(0.2,(now-GZ.last)/1000):dt; GZ.last=now;
+  if(RD.id!==DP.rd){ DP.rd=RD.id; DP.hit.clear(); }
+  if(S.who!==DP.who){ DP.who=S.who; DP.hit.clear(); }
+  for(const k in resFx) resFx[k].addrs.forEach(i=>DP.hit.add(i));
+  if(!GZ.next) GZ.next=now+between(12000,25000);
+  let p=null, far=9;
+  if(PTR.on){ const b=canvas.getBoundingClientRect(), dx=PTR.x-b.left-cx, dy=PTR.y-b.top-cy; far=Math.hypot(dx,dy)/Rf;
+   const m=Math.min(1,far/1.3)/(Math.hypot(dx,dy)||1); p=[dx*m,dy*m,dx,dy]; }
+  /* the little that follows the pointer at once, eased, and forgotten when the hand has been still a while */
+  const follow=p&&now-PTR.at<8000?p:null, pk=1-Math.exp(-dt/0.9);
+  GZ.px+=((follow?follow[0]:0)-GZ.px)*pk; GZ.py+=((follow?follow[1]:0)-GZ.py)*pk;
+  const go=(mode,x,y,until)=>{ GZ.mode=mode; GZ.tx=x; GZ.ty=y; GZ.since=now; GZ.until=until||0; if(mode!=='look') GZ.addr=null; };
+  /* after a person, its own next look waits its turn again; after its own look the clock is already running */
+  const release=()=>{ if(GZ.mode!=='look') GZ.next=Math.max(GZ.next,now+between(12000,25000)); go('rest',0,0); };
+  const started=talking&&!GZ.talk; GZ.talk=talking;
+  if(busy||wk){ if(GZ.mode!=='rest') release(); GZ.keyDir=null; }
+  else if(started||GZ.keyDir){
+   /* the first word: talking is toward the reader, typing is toward the box they type in */
+   let x=0, y=0.8; if(!started){ const b=canvas.getBoundingClientRect(), dx=GZ.keyDir[0]-b.left-cx, dy=GZ.keyDir[1]-b.top-cy, m=0.85/(Math.hypot(dx,dy)||1); x=dx*m; y=dy*m; }
+   GZ.keyDir=null; go('them',x,y,now+5000); }
+  else if(GZ.mode==='lean'){ if(!p||far>1.7||Math.hypot(PTR.x-PTR.held[0],PTR.y-PTR.held[1])>0.3*Rf||now>GZ.until) release(); }
+  else if(p&&far<1.6&&now-PTR.moved>=450&&PTR.held!==null&&Math.hypot(PTR.x-PTR.held[0],PTR.y-PTR.held[1])<=6){ /* that spot has had its answer */
+   if(GZ.mode!=='rest'&&now>GZ.until) release(); }
+  else if(p&&far<1.6&&now-PTR.moved>=450){ PTR.held=[PTR.x,PTR.y]; const m=0.85/(Math.hypot(p[2],p[3])||1)*Math.min(1,far/0.35); go('lean',p[2]*m,p[3]*m,now+9000); }
+  else if(GZ.mode!=='rest'){ if(now>GZ.until) release(); }
+  else if(now>=GZ.next&&!talking&&!RD.on){
+   const top=addrs.filter(a=>a.sq>SQ.lo+1e-6).sort((a,b)=>b.sq-a.sq).slice(0,5);
+   const pool=top.concat(addrs.filter(a=>DP.hit.has(a.i))).filter((a,i,l)=>a.lx!=null&&a.i!==GZ.addr&&l.indexOf(a)===i);
+   const a=CQ!=null||DP.hit.size||SQ.hi>SQ.lo?pool[Math.floor(depthRnd()*pool.length)]:null;
+   const hold=between(3000,5500);
+   if(a){ go('look',0,0,now+hold); GZ.addr=a.i; }
+   else{ const an=depthRnd()*TAU; go('look',Math.cos(an)*0.45,Math.sin(an)*0.45,now+hold); GZ.addr=null; }
+   GZ.next=now+between(12000,25000); GZ.looks.push({t:now,addr:GZ.addr}); if(GZ.looks.length>24) GZ.looks.shift();
+  }
+  if(GZ.mode==='look'&&GZ.addr!==null){ const a=byI[GZ.addr]; if(a&&a.lx!=null){ const dx=a.lx-cx, dy=a.ly-cy, d=Math.hypot(dx,dy)||1, m=Math.min(0.8,0.45+0.5*d/R)/d; GZ.tx=dx*m; GZ.ty=dy*m; } }
+  /* a spring: about 900 ms in with a small settle, slower and with none on the way back */
+  const w=GZ.mode==='rest'?1.9:GZ.mode==='look'?2.6:3.65, z=GZ.mode==='rest'?1:GZ.mode==='look'?0.85:0.7;
+  const n=Math.max(1,Math.ceil(dt/0.008)), h=dt/n;
+  for(let q=0;q<n;q++){ GZ.vx+=(w*w*(GZ.tx-GZ.x)-2*z*w*GZ.vx)*h; GZ.vy+=(w*w*(GZ.ty-GZ.y)-2*z*w*GZ.vy)*h; GZ.x+=GZ.vx*h; GZ.y+=GZ.vy*h; }
+ }
+ /* everything the frame needs, worked out before anything is drawn. null is no depth */
+ function depthStep(now,dt,t,cx,cy,Rf,R,wk,a){
+  DP.fx=DP.fy=0; DP.shown=DP.on&&2*Rf>=DEPTH_MIN&&depthHost()&&a>0.001;
+  if(!DP.shown) return null;
+  const key=[Math.round(Rf*2),airCq().toFixed(0),airDq().toFixed(0)].join('|');
+  if(key!==DP.key){ DP.key=key; depthStars(Rf); }
+  DP.a=a;
+  const talking=!!(lisOn||AN.hear), busy=thinking||speaking;
+  if(RM){ DP.off.forEach(o=>{ o[0]=o[1]=0; }); DP.scale=1; DP.quiet=0; DP.rare=null; GZ.x=GZ.y=GZ.vx=GZ.vy=GZ.px=GZ.py=GZ.tx=GZ.ty=0; GZ.mode='rest'; GZ.next=0; return DP; }
+  depthGaze(now,dt,cx,cy,Rf,R,talking,busy,wk);
+  /* thinking: quieter and drawn in. speaking: open again */
+  DP.quiet=clamp(thinkE/SRC_THINK_LVL,0,1)*(1-clamp(speakLvl,0,1));
+  DP.scale=1-0.028*DP.quiet+0.012*speakLvl;
+  const s=Rf/208, br=t*TAU/5.6;
+  /* at rest it still wanders, slowly and never round, so the layers part without a pointer */
+  let ux=0.35*GZ.px+0.65*GZ.x+0.1*Math.sin(br)+0.36*Math.sin(t*TAU/23), uy=0.35*GZ.py+0.65*GZ.y+0.07*Math.cos(br)+0.26*Math.cos(t*TAU/31);
+  const um=Math.hypot(ux,uy); if(um>1){ ux/=um; uy/=um; }
+  DP.off.forEach((o,l)=>{ o[0]=ux*DEPTH_DRIFT[l]*s; o[1]=uy*DEPTH_DRIFT[l]*s; });
+  const gm=Math.max(1,Math.hypot(GZ.x,GZ.y)); DP.fx=GZ.x/gm*1.5*s; DP.fy=GZ.y/gm*1.5*s;
+  /* the one rare thing: one far star slowly up and down, never while anybody is talking */
+  const hush=talking||busy||RD.on||!!wk;
+  if(!DP.rareNext) DP.rareNext=now+between(9000,20000);
+  if(DP.rare){ DP.rare.env=hush?Math.max(0,DP.rare.env-dt/0.5):Math.min(1,DP.rare.env+dt/0.5); if(now-DP.rare.t0>DP.rare.dur||DP.rare.env<=0) DP.rare=null; }
+  if(!DP.rare&&now>=DP.rareNext){ DP.rareNext=now+between(18000,40000); if(!hush) DP.rare={i:Math.floor(depthRnd()*DP.stars.length*0.45),t0:now,dur:between(6000,10000),env:1}; }
+  return DP;
+ }
+ /* the stars. Each keeps off the seven rings, and so off their points, the orb and the gold line, fading over
+    2 px so none pops as it drifts or a ring breathes */
+ function depthLay(D,now,t,cx,cy,R,Rf,U,wobK){
+  const P=depthPlane(t);
+  const paths={}, arc=CQ==null?0:cqv/100*TAU, Ra=R*1.09, aw=Math.max(5,3*U)/2, orb=COREPR*2.09;
+  const base=Math.min(1.5,D.k)*D.a*(1-0.4*D.quiet);
+  const rings=[], near=[[],[],[],[],[],[],[]];
+  for(let i=0;i<7;i++) rings.push(R*((i+1.6)/8)*(1+wobK*Math.sin(t*1.05-i*0.85)));
+  for(const q of addrs) if(q.lx!=null&&q.br!=null) near[q.ring].push(q.lx-cx,q.ly-cy,Math.max(2.3,q.br*1.15));
+  for(let i=0;i<D.stars.length;i++){ const s=D.stars[i], o=D.off[s.l];
+   let x=(s.l<2?P.a*s.sx+P.c*s.sy:s.sx)*D.scale+o[0], y=(s.l<2?P.b*s.sx+P.d*s.sy:s.sy)*D.scale+o[1], rr=Math.hypot(x,y); if(rr>Rf*0.96){ x*=Rf*0.96/rr; y*=Rf*0.96/rr; rr=Rf*0.96; }
+   let al=Math.min(DEPTH_AMAX,base*s.b);
+   if(D.rare&&D.rare.i===i){ const u=clamp((now-D.rare.t0)/D.rare.dur,0,1), e=Math.sin(PI*u); al=mix(al,0.34*D.a,e*e*D.rare.env); }
+   const m=s.d/2; let f=orb>0?clamp((Math.hypot(x-D.fx,y-D.fy)-orb-m)/3,0,1):1;
+   const k=clamp(Math.round(rr/R*8-1.6),0,6), off=Math.abs(rr-rings[k]);
+   f*=clamp((off-m-1.4)/2,0,1);
+   if(f>0&&off<14){ const p=near[k]; for(let j=0;j<p.length;j+=3){ const dx=x-p[j], dy=y-p[j+1], gp=p[j+2]+m+0.8; if(Math.abs(dx)<gp+2&&Math.abs(dy)<gp+2) f=Math.min(f,clamp((Math.hypot(dx,dy)-gp)/2,0,1)); } }
+   if(f>0&&arc>0&&Math.abs(rr-Ra)<aw+m+3){ const an=((Math.atan2(y,x)+PI/2)%TAU+TAU)%TAU; if(an<arc+0.06||an>TAU-0.06) f*=clamp((Math.abs(rr-Ra)-aw-m)/3,0,1); }
+   x+=cx; y+=cy; al*=f; s.x=x; s.y=y; s.a=al; if(al<=0.006) continue;
+   const lv=Math.round(al*64), key=s.l*100+lv, path=paths[key]||(paths[key]=new Path2D());
+   if(s.l<2){ const w=s.d*0.89; path.rect(x-w/2,y-w/2,w,w); }
+   else{ path.moveTo(x+m,y); path.arc(x,y,m,0,TAU); } }
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=1;
+  for(const key in paths){ const l=(key/100)|0, al=(key%100)/64;
+   /* a near star is out of focus: a soft disc and a smaller middle, inside its own size */
+   ctx.fillStyle=`rgba(${D.col[l]},${l<2?al:al*0.55})`; ctx.fill(paths[key]); }
+  for(const s of D.stars){ if(s.l<2||s.a<=0.006) continue; ctx.fillStyle=`rgba(${D.col[2]},${s.a*0.6})`; ctx.fillRect(s.x-s.d*0.22,s.y-s.d*0.22,s.d*0.44,s.d*0.44); }
+  ctx.restore();
+ }
+ /* the galaxy, over the person's cloud and under the stars and every real thing. Turned, tilted and put
+    together in a small picture of its own four times a second and copied from there every frame */
+ function depthGal(D,t,cx,cy,Rf){
+  const G=D.galaxy, h=FAR_M/2, step=Math.floor(t*4); if(!G) return;
+  if(G.step!==step){ G.step=step; const P=depthPlane(t);
+   const pane=(cv)=>{ cv.width=cv.height=FAR_M; const g=cv.getContext('2d'); g.translate(h,h); g.transform(P.a,P.b,P.c,P.d,0,0); return g; };
+   const c=G.turned, d=G.turnedDark||(G.turnedDark=document.createElement('canvas'));
+   pane(d).drawImage(G.dark,-h,-h,FAR_M,FAR_M);
+   const g=pane(c); g.drawImage(G.lit,-h,-h,FAR_M,FAR_M); g.setTransform(1,0,0,1,0,0);
+   /* the dark lanes, in front of the brighter dust, and then over the cloud behind */
+   g.globalCompositeOperation='source-atop'; g.globalAlpha=0.72; g.drawImage(d,0,0);
+   /* the far side of the tilted disc is a little dimmer than the near side */
+   const fx=Math.sin(P.axis)*h, fy=-Math.cos(P.axis)*h, dim=DEPTH_SHAPE.tilt/90, gr=g.createLinearGradient(h+fx,h+fy,h-fx,h-fy);
+   gr.addColorStop(0,`rgba(0,0,0,${dim*1.1})`); gr.addColorStop(0.6,'rgba(0,0,0,0)'); g.globalAlpha=1; g.fillStyle=gr; g.fillRect(0,0,FAR_M,FAR_M);
+   g.globalCompositeOperation='source-over'; g.globalAlpha=0.5; g.drawImage(d,0,0); g.globalAlpha=1;
+   /* gone before the gold line */
+   g.globalCompositeOperation='destination-in'; const v=g.createRadialGradient(h,h,FAR_M*0.3,h,h,FAR_M*0.43); v.addColorStop(0,'#000'); v.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=v; g.fillRect(0,0,FAR_M,FAR_M);
+   /* its opacity is put on here, and then the rim goes dark over it and the cloud, which is what makes the
+      middle far away. Both in one picture, so a frame pays for one copy */
+   /* on a phone's circle the warm light inside the flower is taken down, so the flower stays first and nothing
+      washes it. The warm core round it keeps its light */
+   if(Rf<185){ const o=g.createRadialGradient(h,h,0,h,h,FAR_M*0.15); o.addColorStop(0,'rgba(0,0,0,0.92)'); o.addColorStop(0.65,'rgba(0,0,0,0.92)'); o.addColorStop(1,'rgba(0,0,0,0)');
+    g.globalCompositeOperation='source-atop'; g.fillStyle=o; g.fillRect(0,0,FAR_M,FAR_M); g.globalCompositeOperation='destination-in'; }
+   g.globalAlpha=Math.min(1,DEPTH_GAL*D.k); g.fillStyle='#000'; g.fillRect(0,0,FAR_M,FAR_M); g.globalAlpha=1;
+   g.globalCompositeOperation='source-over'; const m=g.createRadialGradient(h,h,h*0.46,h,h,h); m.addColorStop(0,'rgba(0,0,0,0)'); m.addColorStop(0.55,'rgba(0,0,0,0.46)'); m.addColorStop(1,'rgba(0,0,0,0.82)'); g.fillStyle=m; g.fillRect(0,0,FAR_M,FAR_M); }
+  const w=Rf*D.scale, ox=cx+(D.off[0][0]+D.off[1][0])/2, oy=cy+(D.off[0][1]+D.off[1][1])/2;
+  ctx.save(); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=Math.min(1,D.a*(1-0.25*D.quiet)); ctx.imageSmoothingEnabled=true;
+  ctx.drawImage(G.turned,ox-w,oy-w,2*w,2*w); ctx.restore();
+ }
+ function depthState(o){
+  if(o!==undefined){ if(typeof o==='object'){ if(o.log!==undefined) DP.log=o.log?[]:null; if(o.k) DP.k=o.k; if(o.galaxy!==undefined) DP.noGal=!o.galaxy; } else DP.on=!!o; paint(performance.now()); }
+  return {order:DP.log?DP.log.slice():[],on:DP.on,k:DP.k,shown:DP.shown,amax:DEPTH_AMAX,drift:DEPTH_DRIFT.slice(),dpr:DPR,rf:Rf,
+   stars:DP.shown?DP.stars.map(s=>({x:s.x*DPR,y:s.y*DPR,r:s.d/2*DPR,a:s.a,l:s.l})):[],
+   off:DP.off.map(v=>v.slice()),flower:[DP.fx,DP.fy],scale:DP.scale,quiet:DP.quiet,rare:DP.rare?{i:DP.rare.i,dur:DP.rare.dur}:null,
+   gaze:{mode:GZ.mode,x:GZ.x,y:GZ.y,addr:GZ.addr,next:GZ.next},looks:GZ.looks.map(l=>Object.assign({},l))};
+ }
  const FAR_K=.36, FAR_M=256;
  let AIRON=true;   // the gates paint once without the cloud to read a star on bare black
  const FAR={x:null};
@@ -1925,7 +2216,7 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
   ctx.save(); ctx.globalAlpha=a; ctx.fillStyle=ctx.strokeStyle=fg; ctx.beginPath();
   const dot=(px,py,r)=>{ ctx.moveTo(px+r,py); ctx.arc(px,py,r,0,TAU); };
   for(const q of addrs){ if(q.lx!=null&&q.br!=null) dot(q.lx,q.ly,Math.max(2.3,q.br*1.15)); }
-  if(COREPR>0) dot(cx,cy,COREPR*2.09);
+  if(COREPR>0) dot(cx+DP.fx,cy+DP.fy,COREPR*2.09);
   ctx.fill();
   if(CQ!=null&&cqv>0){ ctx.beginPath(); ctx.arc(cx,cy,R*1.09,-PI/2,-PI/2+cqv/100*TAU); ctx.lineWidth=Math.max(5,3*U); ctx.lineCap='round'; ctx.stroke(); }
   ctx.restore();
@@ -1997,6 +2288,7 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
   inkRead:()=>rimInkRead(),
   rim:()=>(REST&&(fit(),STALE)&&paint(performance.now()),{on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
+  depth:depthState,
   dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },
   air:on=>{ if(on!==undefined){ AIRON=!!on; paint(performance.now()); } return AIRON; },
   stars:()=>addrs.filter(a=>a.lx!=null&&a.br!=null).map(a=>({x:a.lx*DPR,y:a.ly*DPR,r:a.br*DPR})),

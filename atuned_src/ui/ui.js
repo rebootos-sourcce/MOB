@@ -1,6 +1,6 @@
 
 /* ============================================================
-   POINTER. Drag a segment to load or clear it, click to drill.
+   POINTER. Click a segment to open it. A pull on one changes nothing.
    ============================================================ */
 /* HOWTO WAS HERE AND NOTHING READ IT. Four paragraphs of how to use the
    wheel, one per depth, declared and never rendered. Removed in round HS
@@ -66,7 +66,7 @@ function describe(h,r,still){
    +(c?'<br>'+esc(c.opp.toLowerCase())+' installed <b>'+fmtPct('installed',n.rep)+'</b>':'')
    +'<br>left after that <b>'+fmtPct('weight',n.sq)+'</b>'
    +'<br>takes <b>'+n.susc.toFixed(2)+'\u00d7</b> the charge'+(aff?', because of your '+esc(r.root)+' root':'')
-   +'<hr><b>'+(still?'Click for detail.':'Drag to change, click for detail.')+'</b>';}
+   +'<hr><b>'+'Click for detail.'+'</b>';}
  /* AN ATOM. One story, one address, one weight, which is the smallest true
     unit this instrument holds. The snippet is the person's own sentence, so
     it goes in their words and not in a summary of them. */
@@ -199,7 +199,7 @@ cv.addEventListener('pointerdown',function(e){
   if(!h)return;}
  var touch=COARSE||e.pointerType==='touch'||e.pointerType==='pen';
  if(h.k==='node'&&h.n.cf&&!touch){
-  DRAG={mode:'cf',cf:h.n.cf,y:y,s:S.charge[h.n.cf],node:h.n,moved:false};
+  DRAG={mode:'cf',cf:h.n.cf,y:y,node:h.n,moved:false};
   try{cv.setPointerCapture(e.pointerId);}catch(err){}
   return;}
  /* THE CORE NEVER GOES THROUGH TAP. GF deferred every touch press to
@@ -392,9 +392,12 @@ cv.addEventListener('pointermove',function(e){
      72 pixel drag moved panx from 0 to 72 and left CX at 332. */
   reframe(); render(); return;}
  if(DRAG){var d=(DRAG.y-y)/22;
-  if(Math.abs(DRAG.y-y)>3)DRAG.moved=true;
-  toYou();S.charge[DRAG.cf]=clamp(DRAG.s+d,0,10);
-  syncCh();saveYou();render();return;}
+  /* A PULL CHANGES NOTHING, 1 January. It set the whole feeling's charge and
+     saved it on the person's record, with no way back since undo left. His
+     words: "grabbing it also kind of breaks the experience because now
+     there's no undo." A pull is not a press either, so it opens nothing. */
+  if(Math.abs(d)*22>3)DRAG.moved=true;
+  return;}
  /* A FINGER HAS NO HOVER. This readout is what a mouse sees resting over a
     mark, and a finger moving on the glass put it up over the middle of the
     picture: the overlay that "dominates" in GF, measured at 390 as a 158 by
@@ -411,7 +414,7 @@ cv.addEventListener('pointermove',function(e){
  if(!h){pr.classList.remove('on');cv.style.cursor='crosshair';return;}
  var t=describe(h,computeSeen());
  if(!t){pr.classList.remove('on');return;}
- cv.style.cursor=(h.k==='node')?'ns-resize':'pointer';
+ cv.style.cursor='pointer';
  pr.innerHTML=t;
  probeAt(pr,cv,x,y);});
 /* WHERE THE READOUT GOES, for a pointer at x and y inside el. Lifted out of
@@ -1725,6 +1728,7 @@ function render(){
 
 /* ---- the loop ---- */
 let last=0;
+var LOOP_R=null, LOOP_W=null, LOOP_T=0;
 function loop(ts){
  atuFlush();   /* a new size first: it clears the canvas, ui/resizegate.js */
  /* nothing is drawn under the intro film, which covers it (ui/intro.js atuRest) */
@@ -1734,7 +1738,9 @@ function loop(ts){
  /* the bars' own motion runs here and nowhere else: nothing is written when
     none of them is moving. ui/component.js, rbTick */
  if(RB_LIVE)rbTick(ts);
- var r=computeSeen();
+ /* on the Body the only reader of this is the wash behind the page, and working it out is a whole compute(): four
+    times a second there, and every frame everywhere it was before */
+ var r=(S.tab===TAB.ENERGY&&LOOP_R&&LOOP_W===S.who&&ts-LOOP_T<250)?LOOP_R:(LOOP_T=ts,LOOP_W=S.who,LOOP_R=computeSeen());
  /* the wheel breathes, so it is drawn every frame. A rendition does not move,
     and ringsDraw builds it only when its signature does */
  if(S.tab===TAB.FIELD){if(fviewOn())ringsDraw(r);else draw(r);drawAura(r);renderPol2(r);

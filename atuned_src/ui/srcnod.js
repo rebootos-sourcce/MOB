@@ -102,6 +102,7 @@ function srcNodMount(v,c){
 function srcNodWarm(){
  var v=srcNodVoice();
  if(typeof srcReactWarm==='function')srcReactWarm();
+ if(typeof srcMmWarm==='function')srcMmWarm();
  if(SRC_NOD.voice===v&&SRC_NOD.clips&&SRC_NOD.clips.some(Boolean))return;
  var held=srcNodRead(v); if(held){srcNodMount(v,held);return;}
  if(SRC_NOD.loading||typeof authVoice!=='function'||srcVoiceWhyNot())return;
@@ -215,6 +216,8 @@ function srcNodAfter(played){
    come first end the wait, and nothing is said. */
 function srcNodSay(v,timing){
  clearTimeout(SRC_NOD.wait);
+ /* with the companion on nothing is marked at the end of a turn: the only small sound is the wait's (ui/srcwait.js) */
+ if(typeof friendLive==='function'&&friendLive())return false;
  if(typeof srcReactTurn==='function'&&srcReactTurn(v))return true;
  var why=srcNodWhyNot(v), said=ST_SAID_AT, ms=cqPauseMs(v)-(said?performance.now()-said:0);
  if(why||ms<=0)return srcNodPlay(v,timing);

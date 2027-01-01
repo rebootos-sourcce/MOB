@@ -193,11 +193,13 @@ function avmPaint(st){
  AV.addNew=false;}
 
 /* ---------------- the presses ---------------- */
-function avmHome(){AV.sub='becoming'; AV.face='story'; AV.drill=null; AV.add=null; AV.addQ='';}
+function avmHome(){AV.sub='becoming'; AV.face='story'; AV.drill=null; AV.qall=false; AV.add=null; AV.addQ='';}
 var AVM_DO={
  tile:function(k){
   /* the Avatar tile is the way home: from another tile it keeps the point they were on, and pressed again it goes to Whole */
   if(k==='avatar'){var in_=avmMode()==='avatar'; avmHome(); if(in_){AV.whole=true; AV.seat=null; AV.subav=null;} return;}
+  /* from every question, the same tile goes back to the talk */
+  if(k==='questions'&&avQallOn()){AV.qall=false; rqArm(); return;}
   avmHome(); AV.sub=k==='questions'?'refine':k;},
  lay:function(k,_,b){
   if(b.getAttribute('aria-disabled')==='true')return false;
@@ -207,7 +209,7 @@ var AVM_DO={
  pt:function(k){AV.subav=null; AV.add=null; AV.addQ=''; avPickSeat(k); return false;},
  /* one of the three, pressed again, gives the points back */
  sub:function(k){AV.subav=AV.subav===k?null:k; AV.add=null; AV.addQ=''; if(AV.subav===null){AV.whole=true; AV.seat=null;}},
- talk:function(){AV.sub='becoming'; AV.drill=null; if(rqMode()){AV.face='story'; AV.sub='refine'; return;} AV.face='iq'; rqArm();},
+ talk:function(){AV.sub='becoming'; AV.drill=null; if(rqMode()&&!AV.qall){AV.face='story'; AV.sub='refine'; return;} AV.face='iq'; rqArm();},
  law:function(b){AV.sub='refine'; AV.face='story'; AV.open.r=AV.open.r===b?null:b;},
  q:function(k){AV.open.q=AV.open.q===k?null:k;},
  side:function(k){AV.open.b=AV.open.b===k?null:k; AV.add=null;},

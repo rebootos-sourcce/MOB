@@ -236,8 +236,8 @@ function ahsVoices(sig,ceil){
    not chordOf's number. chordOf weighs each address by its clarity squared,
    which is the Avatar's reading, the light that shows through. A level
    pressed on the Chain is pressed because of what it still holds, and the
-   Field hum already reads charge for its loudness (insHarmWeighField, ui/
-   insharm.js), so this weighs each note by the charge its addresses hold:
+   Field hum already reads charge for its loudness (sonifyFieldScope,
+   engine/sonification.js), so this weighs each note by the charge its addresses hold:
    sq/10, summed over the leaves that sound that note. Measured on James's
    Micromanager the two numbers differ, which tests/harmtone.js holds (CH).
 

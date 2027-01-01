@@ -227,7 +227,8 @@ async function page() {
     await none(p, 'no card before they start'); await p.click('#stkey'); await p.waitForTimeout(700); ok(!await p.$('#fst'), 'and none as they start to type');
     await p.fill('#hubline', T); await p.press('#hubline', 'Enter'); await p.waitForFunction(() => /My boss/.test(ST_TEXT), null, { timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(500);
-    const a = await p.evaluate(() => { hubTap('release'); const x = HUB.log.slice(-1)[0].line; hubTry(String(CQ_SIZES[0])); return { x, ids: RUN.qrReady && RUN.qrReady.ids, text: RUN.qrReady && RUN.qrReady.text, y: HUB.log.slice(-1)[0].line }; });
+    /* CHANGED 31 December (tests/fivebuttons.js): the first release press asks, and the yes takes the story just told */
+    const a = await p.evaluate(() => { hubTap('release'); hubTry('yes'); const x = HUB.log.slice(-1)[0].line; hubTry(String(CQ_SIZES[0])); return { x, ids: RUN.qrReady && RUN.qrReady.ids, text: RUN.qrReady && RUN.qrReady.text, y: HUB.log.slice(-1)[0].line }; });
     ok(!/named nothing/.test(a.x) && /My boss shouted/.test(a.text || '') && /keep your story first/.test(a.y), 'the release is about the story just told, and says it will be kept: ' + J(a));
     /* read slowly: past the ninety seconds a spoken yes has */
     await p.evaluate(() => { HUB.armed.at -= 200000; }); await p.click('#relqrgo');

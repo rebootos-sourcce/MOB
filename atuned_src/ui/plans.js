@@ -33,10 +33,9 @@
    other tiers"): how much new ground opens, and how far up the chain a
    person can see. What every tier gets is said once, across the top, the
    whole width of the group. Above it sits the tier the person is on and
-   what that shows them and what it does not. Each row then says what it
-   unlocks, read off SIGHT in engine/plan.js through planAdds, so this file
-   types no tier and no rung. The bar on each row is the ground drawn, so
-   volume is a shape before it is a sentence.
+   what that shows them and what it does not. Each card lists
+   three lines (planCardLines, engine/plan.js), so this file types no price,
+   no tier and no rung.
 
    WHAT IT MAY NOT. No badge naming a tier as popular, no struck
    price, no count of anything running down, no tier pre-selected.
@@ -45,13 +44,6 @@
    seam the "Move to" button uses, so a press here and a press there
    do exactly the same thing.
    ============================================================ */
-
-/* NOTHING ELSE CHANGES CAME OFF TWO ROWS on 1 October: it was true while sight
-   was not for sale and is false now that a tier changes what a person sees.
-   The row says what it unlocks on its own line, ptSees below. */
-/* the per-month figure a bar is drawn against. Free is a week of ten, so a
-   month of it is forty, by the same four-week month plan.js reads. */
-function ptMonthly(r){ return r.per==='week'?r.grant*4:r.grant; }
 
 /* THE ONE LINE A ROW SAYS ABOUT ITSELF. Each one is checked against the
    arithmetic it describes: free banks (planAllowance, "FREE BANKS"), tier
@@ -82,32 +74,15 @@ function ptLine(r){
  if(x===3)return 'Three times the ground of Tier 1.';
  return planWorth(r.grant);}
 
-/* EVERY RUNG CARRIES ITS PRICE NOW. The owner stated 12, 29, 59 and 99 on 1
-   October (quoted at PLAN_PRICE in engine/plan.js), and
-   PLAN_PRICE holds all four, so the "shown at checkout" this printed for tiers
-   one to three is gone from the screen. The branch stays for a rung added
-   later without a ruled price, which must still never print a guessed one. */
+/* THE PRICE ON A CARD. Dollars, big, with what it is for beside it. A price
+   this device cannot know, the one case being somebody already on tier one
+   before the server has said what it took (planMyPrice, engine/plan.js),
+   sends the person to Manage billing and prints no figure. */
 function ptPrice(r){
- if(r.price===0)return '0 dollars';
- if(r.price!=null)return r.price+' dollars a month';
- return 'shown at checkout';}
+ if(r.price==null)return '<b class="pt-ask">Price on Manage billing</b>';
+ return '<b><em>$'+r.price+'</em> <span>a month</span></b>';}
 /* 1,200 and not 1200, the way the funnel's own ladder prints it */
 function ptN(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
-
-/* WHAT A ROW UNLOCKS TO SEE, off SIGHT. Free is the floor and says what stays
-   locked; a tier that adds rungs names them; a tier that adds none says it
-   shows what the one below shows, which is tier four's whole sight claim and
-   is true by construction, so it is not typed. Returned as markup because it
-   carries the padlock. */
-function ptSees(r){
- var say;
- /* the floor says what it leaves out, as the chain's own four names: the full
-    clause, with the tier beside each, is the person's own block above, and
-    said again on this row it was three lines of the same sentence */
- if(r.k==='free')say='Does not show '+planList(SIGHT.filter(function(g){return g.layer;}).map(function(g){return g.nm;}))+'.';
- else if(r.adds.length)say='Unlocks '+planList(r.adds.map(function(g){return g.nm;}))+'.';
- else say='Shows everything the tier below shows.';
- return '<span>'+esc(say)+'</span>';}
 
 /* ============================================================
    SYMBOL FIRST, NAME SECOND, THE SENTENCE ON A TAP. Ruled 16 November, his
@@ -174,37 +149,63 @@ function ptAlwaysHtml(){
   return '<span class="pt-a" role="listitem" tabindex="0" data-tip-t="'+esc(a.title)+'" data-tip="'+esc(a.say)+'"'
    +' aria-label="'+esc(a.title+'. '+a.say)+'"><i>'+ptSvg(a.ic)+'</i><span aria-hidden="true">'+esc(a.nm)+'</span></span>';}).join('')
   +'</div>';}
-/* WHAT A TIER ADDS, AS ITS OWN RINGS WITH THEIR NAMES. Eight unlabelled marks
-   on every card were forty symbols a stranger could not read; each card now
-   names only the rungs it opens, so the rows add up left to right. The rings
-   are the paywall sheet's own (pwGlyph). */
-function ptMarks(adds,shut){
- var gl=function(k){return (typeof pwGlyph==='function'&&pwGlyph(k))||(typeof CHAINGLYPH!=='undefined'&&CHAINGLYPH[k])||'';};
- return sightRows().filter(function(g){return adds.indexOf(g.k)>=0;}).map(function(g){
-  var nm=g.nm.replace(/^the /,''); nm=nm.charAt(0).toUpperCase()+nm.slice(1);
-  var tip=g.what+(shut?' Not open yet.':'');
-  return '<span class="pt-mk" tabindex="0" data-tip-t="'+esc(nm)+'" data-tip="'+esc(tip)+'">'
-   +ptSvg(gl(g.k))+'<span>'+esc(nm)+'</span></span>';}).join('');}
-function planTiersHtml(o){
+/* ============================================================
+   THE PRICE CARDS, ONE FUNCTION. Ruled 29 December: "we probably need to
+   create a new price card for people who want to buy. So we've got tier
+   zero, tier one, and practitioner." Billing draws them, and so does the
+   store (ui/store.js), from here, so there is no second copy of a price.
+
+   Four rows each and the grid's rows are shared (subgrid), so the name, the
+   price, the list and the button sit on one line across every card whatever
+   a card holds. The paid plan carries the accent edge and the one filled
+   button. A plan sold before 29 December draws its own fourth card, for the
+   person on it alone (planLadder).
+
+   The list's words are planCardLines (engine/plan.js). What a word on it
+   means is on its hover, focus and tap.
+   ============================================================ */
+function ptTips(r){
+ if(r.k==='free')return ['A pattern is one line said at one place in your body.','',
+   'You see your own reading, without what is running it.'];
+ if(r.lead)return ['','',''];
+ return ['A pattern is one line said at one place in your body.','',
+  'Opens '+planList(r.sees.map(function(g){return g.nm;}))+'.'];}
+function planCardsHtml(o){
  o=o||{};
  var pl=(typeof CURP!=='undefined'&&CURP&&CURP.plan)||null;
  var rows=planLadder(pl);
- var top=Math.max.apply(null,rows.map(ptMonthly));
+ /* CHECKOUT CLOSED, SAID WHERE THE PRESS WOULD SIT, 24 October (P2-1) */
+ var pay=(typeof pwPayOpen==='function')?pwPayOpen():planCheckoutOpen();
+ var soon=(typeof PW_W!=='undefined'&&PW_W.soon)||'Opens soon';
+ var h='<div class="pt-list" role="list" style="--n:'+rows.length+'">';
+ rows.forEach(function(r){
+  var line=ptLine(r), did=(o.id||'ptd')+r.k, shut=r.up&&!r.buy, tips=ptTips(r);
+  var go='';
+  if(r.now)go=o.man?'<span class="pt-vh">Your plan</span>'+o.man:'<span class="pt-now">Your plan</span>';
+  else if(shut||(r.up&&!pay))go='<span class="pt-now pt-shut">'+esc(soon)+'</span>';
+  else if(r.up)go='<button class="btn'+(r.k==='one'?' pri':'')+'" type="button" data-ptier="'+esc(r.k)+'" aria-label="Move to '+esc(r.nm)+'">'+esc(r.nm)+'</button>';
+  h+='<div class="pt-row'+(r.now?' on':'')+(r.k==='one'?' pick':'')+(shut?' shut':'')+'" role="listitem" data-pt="'+esc(r.k)+'"'+(r.now?' aria-current="true"':'')+'>'
+   +'<div class="pt-who"><div class="pt-nm"><span class="tipu" tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(line)+'" aria-describedby="'+did+'">'+esc(r.nm)+'</span>'
+     +'</div><span class="pt-d pt-vh" id="'+did+'">'+esc(line)+'</span></div>'
+   +'<div class="pt-pr"><span class="pt-vh">Price</span>'+ptPrice(r)+'</div>'
+   +'<ul class="pt-li">'+planCardLines(r.k).map(function(t,i){
+      return '<li'+(tips[i]?' tabindex="0" data-tip-t="'+esc(t)+'" data-tip="'+esc(tips[i])+'"':'')+'>'+esc(t)+'</li>';}).join('')+'</ul>'
+   +'<div class="pt-go">'+go+'</div></div>';});
+ return h+'</div>';}
+function planTiersHtml(o){
+ o=o||{};
+ var pl=(typeof CURP!=='undefined'&&CURP&&CURP.plan)||null;
  var signed=(typeof authSession==='function')&&!!authSession();
  /* the gift is the lock's own answer (lockGift, ui/lock.js), so this page and
     every padlock agree */
  var gift=(typeof lockGift==='function')&&lockGift();
  var seeNow=planSight(pl,gift), nowT=planOf(pl);
- /* CHECKOUT CLOSED, SAID WHERE THE PRESS WOULD SIT, 24 October (P2-1). It
-    reads the paywall's own answer, pwPayOpen (ui/paywall.js), and says the
-    paywall's own word. */
  var pay=(typeof pwPayOpen==='function')?pwPayOpen():planCheckoutOpen();
- var soon=(typeof PW_W!=='undefined'&&PW_W.soon)||'Opens soon';
  var paid=planNamesPaid(pl);
  /* THE SITE'S OWN PAGE, 28 December, second pass. His words: "It's still not
     in our site design ... There's too much text down at the very bottom that
     needs to be organized." One centred column as Account is: the tier and what
-    is left in one line, five cards, what every tier carries, then four short
+    is left in one line, the price cards, what every tier carries, then four short
     facts about money, each a mark, a header and a few words, with the whole
     sentence on a hover or a tap. */
  var h='<div class="ac-grp pt-grp" id="plantiers">'
@@ -220,39 +221,7 @@ function planTiersHtml(o){
   +'<p class="pt-ysee">'+esc('You see '+planSightSay(pl,gift)+'.')
     +(seeNow.locked.length?' '+esc('Locked: '+planLockedSay(seeNow.locked.map(function(g){return g.k;}))+'.'):'')+'</p>'
   +'</div>'
-  +'<div class="pt-list" role="list">';
- rows.forEach(function(r){
-  var w=Math.max(2,Math.round(ptMonthly(r)/top*100));
-  /* data-pt is the row's tier key, so a reader finds a row by identity */
-  var line=ptLine(r), did='ptd'+r.k, price=esc(ptPrice(r));
-  var adds=r.adds.map(function(g){return g.k;});
-  var shut=r.up&&!r.buy;
-  var week=r.per==='week'?'':ptN(r.week)+' a week';
-  /* the press, or the words that stand where it would. A paid record carries
-     its one Manage billing on the card it is on; a free one that once paid
-     carries it there too. */
-  var go='';
-  if(r.now)go=o.man?'<span class="pt-vh">Your plan</span>'+o.man:'<span class="pt-now">Your plan</span>';
-  else if(shut)go='<span class="pt-now pt-shut">Not open yet</span>';
-  else if(r.up&&!pay)go='<span class="pt-now pt-shut">'+esc(soon)+'</span>';
-  else if(r.up)go='<button class="btn" type="button" data-ptier="'+esc(r.k)+'" aria-label="Move to '+esc(r.nm)+'">'+esc(r.nm)+'</button>';
-  h+='<div class="pt-row'+(r.now?' on':'')+(shut?' shut':'')+'" role="listitem" data-pt="'+esc(r.k)+'"'+(r.now?' aria-current="true"':'')+' style="--w:'+w+'">'
-   +'<div class="pt-who"><div class="pt-nm"><span class="tipu" tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(line)+'" aria-describedby="'+did+'">'+esc(r.nm)+'</span></div>'
-   +'<span class="pt-d pt-vh" id="'+did+'">'+esc(line)+'</span></div>'
-   /* the price is what is bought, so it is the biggest thing on the card */
-   +'<div class="pt-pr"><span class="pt-vh">Price</span><b>'+price.replace(/^([0-9]+)/,'<em>$1</em>')+'</b></div>'
-   +'<div class="pt-n"'+(week?' tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(week)+'"':'')+'>'
-     +'<b class="num">'+ptN(r.grant)+'</b><span> patterns a '+esc(r.per)+'</span></div>'
-   +'<div class="pt-w pt-vh">'+week+'</div>'
-   +'<div class="pt-bar pt-vh" aria-hidden="true"><i style="width:'+w+'%"></i></div>'
-   /* what this tier ADDS to the one before it, by name */
-   +'<div class="pt-sees">'+(r.k==='free'
-      ?'<span class="pt-mk" tabindex="0" data-tip-t="Your reading" data-tip="'+esc('You see your own reading, without what is running it.')+'">'
-        +ptSvg('<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.6"/>')+'<span aria-hidden="true">Your reading</span></span>'
-      :'<span class="pt-add" aria-hidden="true">Adds</span>'+ptMarks(adds,shut))
-     +'<span class="pt-vh">'+ptSees(r)+'</span></div>'
-   +'<div class="pt-go">'+go+'</div></div>';});
- h+='</div>';
+  +planCardsHtml(o);
  h+='<div class="pt-same"><div class="pt-sh">On every tier, free included</div>'+ptAlwaysHtml()+'</div>';
  /* THE MONEY, AS FOUR SHORT FACTS. Price, stopping and refund stay on the
     screen because a person is owed them before they pay; the full sentence of
@@ -334,42 +303,28 @@ function planTiersCss(){
   B+'.pt-top .bil-on>b{font-size:18px;font-weight:600}',
   B+'.pt-top .sh-p{margin:0;font-size:14px;line-height:1.5;color:var(--mid);max-width:none}',
   B+'.bil-tier>.sh-p{flex:1 1 100%;order:2}',
-  /* five across on white, a thin line each, equal width and height */
-  B+'.pt-list{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}',
-  B+'.pt-row{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:8px 8px 12px;text-align:center;',
-  ' border:1px solid var(--edge);border-radius:24px}',
-  B+'.pt-row.on{border:2px solid var(--c);padding:7px 7px 11px}',
-  B+'.pt-nm{font-size:14px;font-weight:600;color:var(--mid)}',
-  B+'.pt-nm .tipu{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px}',
-  B+'.pt-pr{display:flex;justify-content:center;margin:-8px 0 -4px}',
-  B+'.pt-pr b{font-size:12px;font-weight:var(--w-text);color:var(--dim);display:flex;align-items:baseline;gap:6px}',
-  B+'.pt-pr em{font-style:normal;font-family:var(--num);font-size:36px;line-height:1.1;font-weight:500;color:var(--ink)}',
-  B+'.pt-n{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:0 4px;min-height:44px;',
-  ' align-self:stretch;border-bottom:1px solid var(--edge);border-radius:0;font-size:14px;color:var(--ink);cursor:default}',
-  B+'.pt-n[data-tip]{cursor:help}',
-  B+'.pt-n b{font-family:var(--num);font-weight:600}',
-  B+'.pt-n span{white-space:nowrap}',
-  /* what the tier adds, each ring by name */
-  B+'.pt-sees{display:flex;flex-direction:column;align-items:flex-start;align-self:stretch;min-height:194px;margin:0;padding:0 8px}',
-  B+'.pt-add{font-size:12px;font-weight:600;color:var(--dim);padding:0 8px;line-height:20px}',
-  B+'.pt-row[data-pt="free"] .pt-sees{padding-top:20px}',
-  '.pt-mk{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px;color:var(--ink);cursor:help;',
-  ' border-radius:999px;padding:0 8px;text-align:left}',
-  '.pt-mk svg{width:20px;height:20px;flex:none;color:color-mix(in srgb,var(--c) 80%,var(--ink))}',
-  '.pt-a svg,.pt-mk svg,.pt-k svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
-  '.pt-mk:hover,.pt-mk.tip-open{background:var(--sunk)}',
-  '.pt-a:focus-visible,.pt-mk:focus-visible,.pt-k:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',
-  /* the closed rung is quieter than the three that can be bought */
-  B+'.pt-row.shut{border-style:dashed}',
-  B+'.pt-row.shut .pt-pr em{color:var(--dim)}',
-  /* outlined pills, the nav's shape, every one the same */
-  B+'.pt-go{margin-top:auto;min-height:44px;display:flex;align-items:center;justify-content:center;align-self:stretch}',
-  B+'.pt-go .btn,'+B+'.pt-acts .btn{min-height:44px;border-radius:999px;background:transparent;border:1px solid var(--dim);color:var(--ink);white-space:nowrap}',
-  B+'.pt-go .btn{width:100%;max-width:200px;padding:0 8px}',
-  B+'.pt-go .btn:hover,'+B+'.pt-acts .btn:hover{background:var(--sunk)}',
-  B+'.pt-now{font-size:13px;color:var(--mid)}',
+  '.pt-a svg,.pt-k svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
+  '.pt-a:focus-visible,.pt-k:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',
   B+'.pt-acts{display:flex;align-self:center}',
-  B+'.pt-acts .btn{padding:0 24px}',
+  B+'.pt-acts .btn{min-height:44px;border-radius:8px;background:transparent;border:1px solid var(--dim);color:var(--ink);white-space:nowrap;padding:0 24px}',
+  /* THE CARDS, wherever they are drawn (Billing, the store). Square corners,
+     one gap, one padding, and four shared rows */
+  '.pt-list{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(4,auto);column-gap:16px;width:100%;max-width:calc(var(--n) * 320px + (var(--n) - 1) * 16px);margin:0 auto}',
+  '.pt-list .pt-row{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:16px;justify-items:center;align-items:center;min-width:0;box-sizing:border-box;padding:24px;text-align:center;border:1px solid var(--edge);border-radius:12px}',
+  '.pt-list .pt-row.pick{border:2px solid var(--accent);padding:23px}',
+  '.pt-list .pt-nm{font-size:16px;font-weight:600;color:var(--ink)}',
+  '.pt-list .pt-nm .tipu{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:0;text-decoration:none}',
+  '.pt-list .pt-pr b{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:13px;font-weight:var(--w-text);color:var(--mid)}',
+  '.pt-list .pt-pr em{font-style:normal;font-family:var(--num);font-size:44px;line-height:1.1;font-weight:500;color:var(--ink)}',
+  '.pt-list .pt-pr .pt-ask{min-height:48px;align-items:center}',
+  '.pt-list .pt-li{list-style:none;margin:0;padding:8px 0 0;justify-self:stretch;align-content:start;display:grid;border-top:1px solid var(--edge)}',
+  '.pt-list .pt-li li{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;line-height:1.35;color:var(--ink);border-radius:8px}',
+  '.pt-list .pt-li li[data-tip]{cursor:help}',
+  '.pt-list .pt-li li:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}',
+  '.pt-list .pt-go{min-height:44px;display:flex;align-items:center;justify-content:center;justify-self:stretch}',
+  '.pt-list .pt-go .btn{width:100%;min-height:44px;padding:0 8px;border-radius:8px!important;white-space:nowrap}',
+  '.pt-list .pt-go .btn:not(.pri){background:transparent;border:1px solid var(--dim);color:var(--ink)}',
+  '.pt-list .pt-now{font-size:13px;color:var(--mid)}',
   /* what every tier carries, one row under a hairline */
   B+'.pt-same{border-top:1px solid var(--edge);padding-top:8px}',
   '.pt-sh{font-size:13px;font-weight:600;color:var(--dim);margin-bottom:4px;text-align:center}',
@@ -394,27 +349,15 @@ function planTiersCss(){
   '@media (min-width:761px) and (max-height:800px){',
   ' '+B+'.ac-dial{display:none}}',
   '@media (max-width:1100px){',
-  ' '+B+'.pt-list{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}',
   ' '+B+'.pt-al{grid-template-columns:repeat(3,minmax(0,1fr))}}',
   /* a phone: name and price on one line, the tier in force first */
   '@media (max-width:760px){',
   ' #settings .ac-wrap.bil{padding:8px 16px 64px;gap:12px;justify-content:flex-start}',
   ' '+B+'.ac-dial{width:56px;height:56px}',
   ' '+B+'.pt-grp{gap:12px}',
-  ' '+B+'.pt-list{grid-template-columns:minmax(0,1fr);gap:12px}',
-  ' '+B+'.pt-row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center;padding:8px 16px 12px;text-align:left}',
-  ' '+B+'.pt-row.on{order:-1;padding:7px 15px 11px}',
-  ' '+B+'.pt-who{grid-column:1;grid-row:1}',
-  ' '+B+'.pt-nm{font-size:16px;color:var(--ink)}',
-  ' '+B+'.pt-pr{grid-column:2;grid-row:1/span 2;margin:0}',
-  ' '+B+'.pt-pr em{font-size:32px}',
-  ' '+B+'.pt-pr b{flex-direction:column;align-items:flex-end;gap:0}',
-  ' '+B+'.pt-n{grid-column:1;grid-row:2;justify-content:flex-start;border:0}',
-  ' '+B+'.pt-sees{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;align-self:start;justify-self:start;min-height:0;gap:0 4px;padding:0}',
-  ' '+B+'.pt-row[data-pt="free"] .pt-sees{padding-top:0}',
-  ' '+B+'.pt-add{margin-right:4px;padding:0}',
-  ' '+B+'.pt-go{grid-column:1/-1}',
-  ' '+B+'.pt-go .btn{max-width:none}',
+  ' .pt-list{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:12px;max-width:none}',
+  ' .pt-list .pt-row{grid-row:auto;grid-template-rows:none;row-gap:8px;padding:16px}',
+  ' .pt-list .pt-row.pick{padding:15px}',
   ' '+B+'.pt-foot .ac-gf{flex-basis:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}',
   ' '+B+'.pt-k{justify-content:start;align-content:start;grid-template-columns:22px minmax(0,1fr)}}'].join('\n');
  document.head.appendChild(st);}

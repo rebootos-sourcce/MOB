@@ -32,9 +32,11 @@ engine/data/cxcard.js
 engine/data/kbsay.js
 engine/data/sabsign.js
 engine/data/cards.js
+engine/data/grip.js
 engine/data/qrcanon.js
 engine/data/intakemore.js
 engine/data/quizcq.js
+engine/data/quizcq2.js
 engine/data/gloss.js
 engine/data/onboarding.js
 engine/data/firsttests.js
@@ -94,6 +96,8 @@ engine/srccanon.js
 engine/source_evidence_bus.js
 engine/qcheck.js
 engine/srcmodel.js
+engine/mask.js
+engine/srcfriend.js
 engine/srctalk2.js
 engine/safe.js
 engine/srcthread.js
@@ -119,6 +123,7 @@ engine/depthtext.js
 engine/sonification.js
 engine/harmonic.js
 engine/relwrite.js
+engine/grip.js
 engine/export.js
 engine/cascade.js
 engine/charfield.js
@@ -145,10 +150,13 @@ engine/firstthen.js
 engine/relfelt.js
 engine/relex.js
 engine/cqplug.js
+engine/data/seaqself.js
+engine/seaqself.js
 engine/srclucid.js
 engine/cqsubject.js
 engine/cqdrift.js
 engine/cqbeat.js
+engine/cqhello.js
 engine/cqbank.js
 engine/cqnote.js
 engine/cqflow.js
@@ -171,9 +179,12 @@ engine/cqconduct.js
 engine/mirror.js
 engine/memory.js
 engine/picture.js
+engine/fullread.js
 engine/storyname.js
 engine/opened.js
 engine/catch.js
+engine/heard.js
+engine/ritfit.js
 engine/firsttests.js
 engine/data/funnelquiz.js
 engine/data/archsaid.js
@@ -187,6 +198,7 @@ ui/insharm.js
 ui/keepalive.js
 ui/medsound.js
 ui/medatt.js
+ui/artkeep.js
 ui/meditation.js
 ui/uni.js
 ui/srcface.js
@@ -212,6 +224,10 @@ ui/talkover.js
 ui/ears.js
 ui/srcnod.js
 ui/srcreact.js
+ui/srcwait.js
+ui/maskwords.js
+ui/srcfriend.js
+ui/seaqstory.js
 ui/stdash.js
 ui/jricons.js
 ui/journal3.js
@@ -231,6 +247,7 @@ ui/refine.js
 ui/release.js
 ui/morning.js
 ui/quickrelease.js
+ui/presets.js
 ui/relwrite.js
 ui/ritual.js
 ui/hub.js
@@ -286,6 +303,7 @@ ui/navpour.js
 ui/keep.js
 ui/auth.js
 ui/plans.js
+ui/store.js
 ui/account.js
 ui/talktest.js
 ui/talktiming.js
@@ -316,6 +334,7 @@ ui/firstrun.js
 ui/firsttests.js
 ui/firstturn.js
 ui/hubfirst.js
+ui/fivebuttons.js
 ui/hubday.js
 ui/avthen.js
 ui/valuefelt.js
@@ -329,7 +348,10 @@ ui/secret.js
 ui/unlock.js
 ui/questmoment.js
 ui/stksay.js
+ui/seaqhere.js
+ui/talktime.js
 ui/sumstack.js
+ui/sumpages.js
 ui/sumtalk.js
 ui/ui.js
 shell/foot.html

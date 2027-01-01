@@ -93,7 +93,7 @@
    happen instead of claiming it did.
    ============================================================ */
 var HUB={run:null,gone:null,armed:null,done:null,story:null,helped:null,typing:false,draft:'',focus:false,ask:'',did:undefined,log:[],turned:{},
- pressing:false,hush:false,typePid:null,from:0,sayN:0};
+ pressing:false,hush:false,typePid:null,from:0,sayN:0,about:null,was:null,wire:null,pulled:{},no:{},used:{},other:false,deepAt:0};
 var HUB_LOG_MAX=12;
 var HUB_STORY_MS=600000;
 var HUB_ARM_MS=90000;
@@ -110,9 +110,17 @@ var HUB_TAB={body:'ENERGY',field:'FIELD',compass:'COMPASS',ritual:'RITUAL',avata
 function hubNote(line,done){
  var pid=typeof CURP!=='undefined'&&CURP&&CURP.id; if(!pid)return;
  line=hubHush(line);
+ /* a line quoting an earlier day goes to the model as its label (ui/hubthread.js) */
+ var wire=HUB.wire&&HUB.wire.line===line?HUB.wire.wire:''; HUB.wire=null;
  var x={pid:pid, after:SRC_CHAT[SRC_CHAT.length-1]||null, at:String(typeof ST_TEXT==='string'?ST_TEXT:'').length,
   said:String(HUB.ask||'').trim(), line:line};
  if(done!==undefined)x.job=done;
+ if(wire)x.wire=wire;
+ /* HIS TURN WENT TO THE MODEL TWICE: words put on the story are already a row of the talk, and were laid in
+    again as what he said to her */
+ var prev=HUB.log.filter(function(y){return y.pid===pid;}).slice(-1)[0];
+ if(x.said&&SRC_CHAT.slice(prev?SRC_CHAT.indexOf(prev.after)+1:0).some(function(r){
+   var t=String(r&&r.w==='me'&&r.t||'').trim(); return !!t&&(t===x.said||(t.length>7&&x.said.indexOf(t)>=0));}))x.kept=1;
  HUB.ask=''; HUB.did=undefined;
  HUB.log.push(x); while(HUB.log.length>HUB_LOG_MAX)HUB.log.shift();}
 /* A STORY'S OWN WORDS ARE NOT SENT WITH IT. What CQ said is laid into the
@@ -158,7 +166,7 @@ function hubStaged(a){
  if(a.kind==='count'||a.kind==='changed'||a.kind==='which'||a.kind==='open')return !!CURP&&CURP.id===a.pid;
  if(a.kind==='set')return !!CURP&&CURP.id===a.pid&&!showOnly();
  /* an ask the reply named is one question in the open talk, and the door to help ends it */
- if(a.kind==='ask'||a.kind==='welcome')return !!CURP&&CURP.id===a.pid&&!hubBusy();
+ if(a.kind==='ask'||a.kind==='welcome'||a.kind==='five')return !!CURP&&CURP.id===a.pid&&!hubBusy();
  if(a.kind==='offer')return !!CURP&&CURP.id===a.pid&&!showOnly()&&!(typeof stSafe==='function'&&stSafe());
  if(a.kind==='story')return !!CURP&&CURP.id===a.pid&&!showOnly()&&String(typeof ST_TEXT==='string'?ST_TEXT:'').trim().length===a.n;
  /* a card's own job says for itself whether its question still stands */
@@ -220,6 +228,9 @@ function hubQuick(hint,audio,n,pick,asked){
  /* AN AUDIOBOOK THE VOICE CANNOT PLAY IS NOT STAGED. Said now, before the
     person has said yes to something that could not run */
  if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can\'t read it aloud. Nothing has changed.';
+ /* a named addiction, in the ask or in the open talk, is the grip release (ui/hub.js, hubGripSize) */
+ var grip=!pick&&(hint?gripHint(hint):gripIn(hubOpenTalk()));
+ if(grip)return hubGripSize(grip.thing,n,audio);
  /* the first press says what it is and asks for the story, and so does a record with nothing on it (ui/hubrelease.js) */
  var hello=!hint&&!pick?hrOpening(audio,n):''; if(hello)return hello;
  /* A RELEASE ASKED FOR IN THE MIDDLE OF A TALK IS ABOUT THAT TALK, 24 December.
@@ -251,6 +262,7 @@ function hubQuick(hint,audio,n,pick,asked){
  if(n!==undefined)return who+'. I can run '+hubMinSay()+'. Which one?';
  return who+'. '+hubHowLong();}
 function hubStage(a,n,who){
+ if(a.grip)return hubGripStage(a,n);
  /* a ready screen already up is closed first, so the new size is the one on it */
  if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
  qpgRun(a.text,null,null,n,a.ids,a.unsaid);
@@ -278,6 +290,38 @@ function hubOfferCan(ids){
  var b=CURP&&!showOnly()&&QUICK_RELEASE_ENABLED&&meterBudget(CURP);
  return !!(b&&b.allow&&b.left>0&&ids&&ids.length&&!(typeof RUN!=='undefined'&&RUN.open));}
 function hubOffer(row){HUB.armed={at:Date.now(),kind:'offer',pid:CURP.id,ids:row.ids,heard:row.heard}; hubCardPaint();}
+/* LETTING GO OF THE GRIP, BY VOICE OR TYPING, 31 December (engine/grip.js). A
+   grip only said is asked about, once; a release asked for goes to how long.
+   Either way nothing runs before "Start?" is answered. */
+function hubGrip(thing,it){
+ if(it&&it.how==='ask')return hubGripSize(thing,it.n);
+ HUB.armed={at:Date.now(),kind:'gripq',pid:CURP.id,thing:thing};
+ return 'Do you want to let go of the grip '+thing+' has?';}
+function hubGripSize(thing,n,audio){
+ if(audio&&!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can\'t read it aloud. Nothing has changed.';
+ if(showOnly()){gripOpen(thing,n); return 'This is a worked example. I can show you the screen, but nothing runs.';}
+ var b=meterBudget(CURP);
+ if(!b.allow||!(b.left>0))return 'No patterns left in your allowance. Nothing has started.';
+ var a={at:Date.now(),kind:'count',pid:CURP.id,grip:thing,audio:!!audio};
+ if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubGripStage(a,n);
+ HUB.armed=a;
+ return 'That\'s the grip '+thing+' has. '+hubHowLong();}
+function hubGripStage(a,n){
+ if(typeof RUN!=='undefined'&&RUN.open&&RUN.qrReady&&!RUN.qrReady.going)relClose();
+ gripOpen(a.grip,n);
+ if(!(gripRun()&&RUN.open&&RUN.phase==='welcome'))return 'That did not open. Nothing has changed.';
+ relQuietOff();
+ HUB.armed={at:Date.now(),kind:'grip',pid:a.pid,id:RUN.id,audio:a.audio};
+ return 'Letting go of the grip '+a.grip+' has, '+n+' lines and their reframes. '+HUB_REL_PLACE+' Start?';}
+function hubGripBegin(a){
+ if(showOnly())return 'This is a worked example, so nothing runs.';
+ if(!(RUN.open&&RUN.id===a.id&&RUN.phase==='welcome'))return 'Nothing is waiting to start.';
+ if(a.audio){
+  if(!(typeof relVoiceCan==='function'&&relVoiceCan()))return 'Voice is down, so I can\'t read it aloud. Nothing has started.';
+  if(!relVoiceWanted())relAudioSet('voice',true);}
+ HUB.run={id:RUN.id,pid:CURP.id,grip:true,thr:''};
+ relStart();
+ return 'Starting.';}
 /* a number said while "How long?" or "Start?" is waiting */
 function hubCount(n,a){
  if(!a)return '';
@@ -292,10 +336,13 @@ function hubRunEnd(o){
  var saved=!!(CURP.meter&&CURP.meter.qr&&CURP.meter.qr.runs.some(function(r){return r.id===run.id;}));
  /* the job as the receipt has it, or as not kept */
  var rc=rcptOf(run.pid,false).filter(function(r){return r.id===run.id;})[0];
+ /* a grip run is the ordinary walker's and is not on the quick ledger: its receipt is its record */
+ if(run.grip)saved=!!rc;
  HUB.did=!!(saved&&rc);
  if(!saved){HUB.run=null; return hubSay(o.reach>0?'That didn\'t save. Nothing was charged.':'You ended early. No line was reached, so nothing was saved.');}
  var line=o.ph==='complete'?HUB_REL_DONE:'You ended early. You released '+o.reach+' '+(o.reach===1?'line':'lines')+'.';
- var job=rc?'I ran a quick release of '+hubRcptNm(rc)+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
+ /* a grip run is named by its own name: the address behind it would read back as a feeling they never named */
+ var job=rc?'I ran '+(run.grip?'Letting go of the grip':'a quick release of '+hubRcptNm(rc))+' with you. '+(o.ph==='complete'?'You finished it':'You ended it early, after '+o.reach+' '+(o.reach===1?'line':'lines'))+' and it saved.'
   :'The quick release ran, and this browser kept no receipt of it.';
  run.ended=true;
  /* A RELEASE NAMES WHAT WAS LET GO, 27 December: the feelings the receipt says it reached */
@@ -727,7 +774,7 @@ function hubRelHeard(text,conf){
  return true;}
 function hubAnswer(intent,armed){
  var k=armed&&armed.kind, jb=cqJob(k), line, say;
- if(k==='ask'){
+  if(k==='ask'){
   if(intent==='confirm'){var r=cqRun({intent:armed.net.intent,arg:armed.net.arg,n:armed.n,pick:armed.ids,asked:true}); line=r.say; say=r.kind;
    if(HUB.armed)HUB.armed.heard=armed.heard;}
   else{HUB.turned[armed.net.name]=armed.pid; line='Okay.';}}
@@ -785,6 +832,8 @@ function hubWant(name,sent){
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
  if(!HUB.pressing&&!HUB.armed&&!HUB.set)HUB.hush=false;
+ /* "are you there?" is answered at once and stops nothing (ui/srcwait.js) */
+ if(typeof srcWaitPresence==='function'&&srcWaitPresence(v))return true;
  /* a test SeaQ is walking has the words first (ui/firsttests.js) */
  if(typeof ftvTake==='function'&&ftvTake(v))return true;
  HUB.ask=String(v==null?'':v);
@@ -793,7 +842,12 @@ function hubTry(v){
  /* a talk is going: no panel walks in on it (ui/secret.js) */
  if(typeof SX!=='undefined')SX.saidAt=Date.now();
  /* a reply still being written is for the turn before this one, 24 December */
- try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined; HUB.voice=false;}}
+ /* a call that failed was that turn's: the next one is hers to try again */
+ if(typeof SRC_FRIEND==='object')SRC_FRIEND.down=false;
+ /* they have started to talk: the note's two taps are put away, unanswered */
+ if(typeof friendAskShows==='function'&&friendAskShows()){devSet('seaqAsked','1'); hubCardPaint();}
+ try{if(typeof friendLive==='function'&&friendLive()){HUB.tap=null; if(!friendAppTurn(v)){hubCardPaint(); return false;}}
+  var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); if(took)srcWaitEnd(); return took;}finally{HUB.ask=''; HUB.did=undefined; HUB.voice=false;}}
 function hubTake(v){
  var armed=HUB.armed; HUB.armed=null;
  /* A STORY BEING TOLD. Only its end is a request. A person who says nothing
@@ -803,6 +857,8 @@ function hubTake(v){
  if(HUB.story&&CURP){
   if(hubIntent(v,{story:true})){hubSay(hubStoryEnd()); if(HUB.armed&&!HUB.armed.heard)HUB.armed.heard=String(v).trim(); hubCardPaint(); return true;}
   HUB.story.at=Date.now(); return false;}
+ /* yes, not now or "what is this" to a button's first question (ui/fivebuttons.js) */
+ if(typeof fvTake==='function'&&fvTake(v,armed)){hubCardPaint(); return true;}
  /* BOTH MICROPHONES MAY HEAR ONE YES. The Story's and the release's recognisers
     are separate, and a yes spoken once reaches both. The second hearing finds
     nothing staged, which would file "yes" as a story turn and ask the model,
@@ -821,6 +877,7 @@ function hubTake(v){
  /* "yes" or "money" answering her own question about a sound is not a name */
  var medQ=(typeof medNeed==='function'&&medNeed())||(typeof medKeepWaits==='function'&&medKeepWaits());
  if(!armed&&!medQ&&cqNameTake(v))return true;
+ var ex=!armed&&!srcSafe(v)?hubThrExplain(v):''; if(ex){hubSay(ex); return true;}
  var ta=!armed&&!srcSafe(v)?hubThreadAnswer(v):''; if(ta){hubSay(ta,'talk'); return true;}
  if(!armed&&lucWantsThread(v)&&!srcSafe(v)){hubSay(hubAskThread(),'talk'); return true;}
  var one=!armed&&!cqNameWaiting()&&!srcSafe(v)?hubAskWord(v):''; if(one){hubSay(one,'talk'); return true;}
@@ -833,22 +890,34 @@ function hubTake(v){
  /* "now or later?" is answered in its own words; anything else drops the question (ui/questui.js) */
  if(live&&kind0==='qpick'){var w=questPickHeard(v);
   if(w){if(w==='later')hubSay(questPickLater(armed)); else hubAnswer(w==='now'?'confirm':'decline',armed); hubCardPaint(); return true;}}
+ /* asked to lead while a thread question waits: it is a request and not the answer to that question, which
+    read "are you asking me" as "can you hear me" and "hello?" as a telling (ui/hubsetup.js) */
+ HUB.was=null;
+ if(HUB.set&&HUB.set.k==='thread'&&!srcSafe(v)){var ld=hubIntent(v,{underway:hubThrUnder()}); if(ld&&/^(?:lead|thread)$/.test(ld.intent)){HUB.was=HUB.set; HUB.set=null;}
+  else if(/^(?:talk|open)$/.test(HUB.set.step)&&hubNotAnswer(v))HUB.set=null;}
  /* a setup question is waiting (ui/hubsetup.js) */
  if(hubSetTake(v,armed)){hubCardPaint(); return true;}
  if(live&&kind0==='which'&&!hubIntent(v,{})){
   var pk=hubDelPick(v,armed);
   if(pk){hubSay(pk); hubCardPaint(); return true;}}
- var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null;
+ HUB.readWas=hubReadOn()?HUB.read:null; HUB.read=null;
+ var helped=!!(HUB.helped&&Date.now()-HUB.helped.at<HUB_ARM_MS); HUB.helped=null; HUB.selfWas=HUB.self||''; HUB.self='';
  var it=hubIntent(v,{staged:live&&kind0!=='count'&&kind0!=='del'&&kind0!=='which',counting:live&&kind0==='count',
-  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
+  deleting:kind0==='del',gone:hubDelHeld(''),helped:helped,reading:!!HUB.readWas,self:HUB.selfWas,running:hubRunning(),ritOn:ritsayHears(),ritSaid:ritsaySaid(),
   medOn:typeof medHears==='function'&&medHears(),medAsked:typeof medAsked==='function'&&medAsked(),
-  medNeed:typeof medNeed==='function'?medNeed():'',medKeep:typeof medKeepWaits==='function'&&medKeepWaits(),
+  underway:hubThrUnder(),medNeed:typeof medNeed==='function'?medNeed():'',medKeep:typeof medKeepWaits==='function'&&medKeepWaits(),
   offered:kind0==='offer'||(kind0==='first'&&armed.k==='release')||(kind0==='ask'&&armed.net.intent==='qr'),topic:onTopic,surg:hubSurgOn()});
+  /* DANGER WORDS ANYWHERE IN THE TURN go to the safety door: a request after them is not run */
+  if(it&&/^(?:thread|lead)$/.test(it.intent)&&srcSafe(v))it=null;
+  HUB.other=/\b(?:another|different|something else)\b/i.test(v);
   if(!it||!HUB_SURG_IN.test(it.intent))HUB.surg=null;
  /* they have finished, and the model heard something in it (ui/catchui.js) */
  if(!it){if(live&&kind0==='count'&&hrMore(v,armed)){hubCardPaint(); return true;}if(hubPainTake(v,armed,live))return true;
   var pair=hubPair(v); if(pair){hubSay(pair); hubCardPaint(); return true;}
   var co=lucAimed(v)?'':catchOffer(v); if(co)hubSay(co); hubCardPaint(); return !!co;}
+ /* what came before a request at the end of a longer turn is still theirs, and stays on the story */
+ var before=it.head?it.head.replace(/^(?:(?:ok|okay|so|um|well|and|anyway|right|alright)\b[ ,.]*)+/i,'').replace(/(?:[ ,]+(?:ok|okay|so|alright))+[ ,]*$/i,'').trim():'';
+ if(before&&lucStory(before).trim()&&!srcSafe(v))j3AddLine(lucStory(before));
  var line='', kind='reading';
  try{
   if(kind0==='del'&&/^(?:confirm|decline|unclear)$/.test(it.intent)){
@@ -887,18 +956,28 @@ function hubTake(v){
 /* WHAT CAN YOU DO. Three things, named in the order the symbols sit, and a
    pointer to the rest. The words are fixed, so the same vetted line is said
    every time. */
-/* WHAT WERE WE ON. Answered from the ledger, a loss thread included because
-   the person asked, and an honest nothing when there is none. Reads only. */
-function hubThread(){
- /* the symbol asks (ui/hubthread.js); "where were we" said or typed is answered from the ledger, as it was */
+/* WHAT WERE WE ON, and every way of asking for a thread. The symbol's press asks its own way; said or typed
+   is the day, their words and one question (hubThrPickup, ui/hubthread.js). name is the thread they named. */
+function hubThread(name,it){
  if(HUB.pressing)return hubThrPress();
- var h=SRC_THR.held||(SRC_THR.wait||[]).slice(-1)[0]; return thrWhere(CURP.id,Date.now(),h&&h.pid===CURP.id?h.item.p:'').line;}
+ return hubThrPickup(hubSetGuess(it)?{guess:true}:name?{name:name}:{other:HUB.other});}
+/* asked to lead, or "hello?" into silence: she asks something real */
+function hubLeadTurn(how){
+ var x=hubThrPickup(how==='hello'?{lead:true,hello:true}:{lead:true,other:HUB.other});
+ /* asked whether she is curious, she says so first */
+ if(how==='curious'&&x&&x.say){
+  var line='I am. '+x.say;
+  if(HUB.wire&&HUB.wire.line===x.say)HUB.wire={line:line,wire:'I am. '+HUB.wire.wire};
+  if(HUB.about&&HUB.about.line===x.say)HUB.about.line=line;
+  if(HUB.set&&HUB.set.line===x.say)HUB.set.line=line;
+  x.say=line;}
+ return x;}
 /* WHAT CQ KNOWS ABOUT THEM (engine/picture.js): what they told it and what was counted, never a guess, then one question */
 function hubKnowMe(){
  if(showOnly())return hubExample();
  return picSay(picRead(CURP,{past:srcHistoryAllowed(SRC_HISTORY_GRANT),releases:rcptOf(CURP.id).length}));}
-/* what she does, his words, 28 December, ahead of the menu */
-function hubHelp(){return 'I run at 100% coherence, to help you see yourself with as much clarity as you can. I can check your avatar, run a quick release, or start your ritual. Ask for more and I say the rest.';}
+/* the menu only: what she is for is engine/data/seaqself.js, 29 December */
+function hubHelp(){return 'I can check your avatar, run a quick release, or start your ritual. Ask for more and I say the rest.';}
 /* SHOW ME AROUND opens the first arrival's card again (ui/firstrun.js), from
    any page: the Story page is where its symbols are, so it goes there first.
    A worked example is never shown it, and a card that is already open is not
@@ -916,18 +995,39 @@ function hubBack(){
  if(S.tab===TABREAL(TAB.STORY))return 'I\'m here.';
  setTab(TAB.STORY);
  return S.tab===TABREAL(TAB.STORY)?'I\'m here.':'That did not open. Nothing has changed.';}
+/* ONE TRUE THING, 31 December (engine/fullread.js): the top rung first, one
+   short thing a turn, one rung down each time they ask. HUB.read holds the
+   rung last said, for one turn, the way a menu stands for one */
+function hubReadOn(){return !!(HUB.read&&CURP&&HUB.read.pid===CURP.id&&Date.now()-HUB.read.t<HUB_ARM_MS);}
+function hubReadFrom(at){
+ if(showOnly())return hubExample();
+ var x=fullNext(fullRead(CURP,{r:computeSeen(),past:srcPastOn()}),at);
+ HUB.read=x.more?{pid:CURP.id,at:x.at,t:Date.now()}:null;
+ return x.say;}
+function hubReadMe(){return hubReadFrom(-1);}
+function hubReadNext(){return hubReadFrom(HUB.readWas?HUB.readWas.at:-1);}
+/* their yes or no is heard and kept nowhere, and the place in the read holds */
+function hubReadFit(a){
+ /* a no just moves on: nothing is remembered, so nothing is promised */
+ if(a!=='yes')return 'Okay. '+hubReadNext();
+ if(HUB.readWas)HUB.read={pid:CURP.id,at:HUB.readWas.at,t:Date.now()};
+ return 'Okay. Say show me more and I go one step down.';}
+cqPlug({id:'cq',read:{readme:hubReadMe,readnext:hubReadNext,readfit:hubReadFit}});
 /* THE HANDS OF THE CARDS, 24 December (engine/cqplug.js, CQ design D1). The
    words are plugged in by engine/hubintent.js; this is what answers each. */
 cqPlug({id:'release',job:{
  qr:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,false,it.n,it.pick,it.asked);},run:hubBegin},
  audio:{find:hubStoryText,preview:function(hint,it){return hubQuick(hint,true,it.n,it.pick,it.asked);},run:hubBeginAudio},
- offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}}}});
+ offer:{run:function(a){return hubQuick('',false,undefined,a.ids);}},
+ gripq:{staged:function(){return true;},run:function(a){return hubGripSize(a.thing);}},
+ grip:{staged:function(a){return !!(RUN.open&&RUN.id===a.id&&RUN.phase==='welcome');},run:hubGripBegin}},
+ read:{grip:hubGrip}});
 cqPlug({id:'avatar',read:{avatar:hubSetAvatar}});
 cqPlug({id:'record',read:{sabs:hubSabs,surgdeep:hubSurgDeep,surgtone:hubSurgTone,surgfit:hubSurgFit,lawsay:hubLawSay,lawwhat:hubLawWhat,lawfrom:hubLawFrom,heaviest:hubHeaviest,laws:hubLaws,changed:hubChanged,cq:hubCq,dq:hubDq,doing:hubDoing,morning:hubMorning}});
 cqPlug({id:'stack',read:{archetype:hubArchetype,sun:hubSun,stack:hubStack}});
 cqPlug({id:'progress',read:{points:hubPoints,achieved:hubAchieved}});
 cqPlug({id:'pages',read:{show:hubShow,back:hubBack}});
-cqPlug({id:'cq',read:{knowme:hubKnowMe,more:hubMore,tour:hubTour,thread:hubThread,
+cqPlug({id:'cq',read:{knowme:hubKnowMe,more:hubMore,tour:hubTour,thread:hubThread,lead:hubLeadTurn,
  setnum:function(){return 'I can\'t set a number by voice. Your answers in the Intake set it. Nothing has changed.';},
  remind:function(){return 'I can\'t set a reminder from here. Nothing is set.';},help:function(){HUB.helped={at:Date.now()}; return hubHelp();}}});
 cqPlug({id:'ritual',read:{ritual:hubSetRitual}});
@@ -952,6 +1052,8 @@ var HUB_TAP={avatar:'how is my avatar',release:'quick release',ritual:'start my 
    something when nothing is waiting. */
 function hubTap(k){
  if(HUB.story||!HUB_TAP[k]||typeof hubTry!=='function')return false;
+ /* not set up, the press asks before anything starts (ui/fivebuttons.js) */
+ if(typeof fvPress==='function'&&fvPress(k))return true;
  HUB.pressing=true; HUB.hush=true;
  try{return hubTry(HUB_TAP[k]);}finally{HUB.pressing=false; hubCardPaint();}}
 /* SHE ASKED, SO SHE LISTENS, 25 December. A press asked a question and there was nowhere to answer it but
@@ -978,8 +1080,9 @@ function hubTypedAsk(v){
  v=String(v==null?'':v).trim();
  if(!v||HUB.story||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  HUB.hush=false;
+ var meant=hubThreadMeant(v)&&!!hubThrFresh();
  var k=HUB.armed&&HUB.armed.kind, live=hubStaged(HUB.armed);
- if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&!(k==='welcome'&&cqWelcomeMeans(v))&&k!=='which'&&k!=='set'&&k!=='painq'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid()}))return false;
+ if(!(typeof sxWord==='function'&&sxWord(v))&&!cqNameWants(v)&&!meant&&!(k==='welcome'&&cqWelcomeMeans(v))&&k!=='which'&&k!=='set'&&k!=='five'&&k!=='painq'&&!HUB.set&&!hubPair(v)&&!hubIntent(v,{topic:hubOnTopic(),surg:hubSurgOn(),staged:live&&k!=='del'&&k!=='count',counting:live&&k==='count',deleting:k==='del',gone:hubDelHeld(''),helped:!!HUB.helped,reading:hubReadOn(),self:HUB.self||'',running:hubRunning(),offered:k==='offer',ritOn:ritsayHears(),ritSaid:ritsaySaid(),underway:hubThrUnder()}))return false;
  var was=typeof TALKR!=='undefined'&&TALKR.hand; if(typeof TALKR!=='undefined'&&!ST_WANT_LISTEN)TALKR.hand=true;
  if(hubTry(v))return true;
  if(typeof TALKR!=='undefined')TALKR.hand=was;
@@ -989,6 +1092,9 @@ function hubTypedAsk(v){
    no story is being told, so a sentence about a release stays a sentence. A
    safety sentence is the door's and is never taken here. */
 function hubTypedBox(){
+ /* a grip only said, committed on the journal's box, is the person's entry and is filed: only a request is taken */
+ var grip=gripRead(typeof ST_TEXT==='string'?ST_TEXT:'');
+ if(grip&&grip.how==='say')return false;
  if(!hubTypedAsk(typeof ST_TEXT==='string'?ST_TEXT:''))return false;
  var ta=document.getElementById('sttext');
  if(ta){ta.value=''; if(typeof ta.oninput==='function')ta.oninput();} else ST_TEXT='';
@@ -1043,15 +1149,28 @@ function hubSizes(){
  return '<span class="st-hsz">'+CQ_SIZES.map(function(n){var m=qpgMin(n);
   return '<button type="button" class="st-qrl-btn hubsz" data-n="'+n+'" aria-label="Up to '+m+(m===1?' minute, ':' minutes, ')+n+' lines"><span aria-hidden="true">'+m+'<small>min</small></span></button>';}).join('')+hubNo()+'</span>';}
 function hubCardPaint(){
- var c=typeof document!=='undefined'&&document.getElementById('hubcard'); if(!c)return;
+ var c=typeof document!=='undefined'&&document.getElementById('hubcard');
+ /* CQ's own screen draws no card; with the companion on, a tap she offered and the note's yes go under it */
+ if(!c&&typeof friendOn==='function'&&friendOn()&&cqBare()){var box=document.querySelector('#stflow .st-tbox');
+  if(box){box.insertAdjacentHTML('beforeend','<div class="st-hcard" id="hubcard" role="group" aria-label="SeaQ offers" hidden></div>'); c=box.lastChild;}}
+ if(!c)return;
+ var friendAskOn=typeof friendAskShows==='function'&&friendAskShows();
+ if(typeof seaqBefore==='function')seaqBefore();
+ c.classList.remove('st-hnote');
+ if(friendAskOn&&!HUB.armed&&!HUB.hush){c.style.visibility=''; c.classList.remove('st-hsize'); c.hidden=false;
+  c.classList.add('st-hnote'); var st=seaqMay()&&seaqMaskOk();
+  c.innerHTML='<span class="st-hheard">'+hubEsc(st?SEAQ_ASK:FRIEND_ASK)+'</span><button type="button" class="st-qrl-btn" id="friendyes">'+(st?'Okay':'Yes')+'</button><button type="button" class="st-qrl-btn" id="friendno">Not now</button>'; return;}
  /* under a press the card is neither drawn nor taken away: one already standing keeps its room, unseen, so
     nothing under or over it moves */
- if(typeof cqBare==='function'&&cqBare()){clearTimeout(HUB_CARD_T); clearTimeout(HUB_SET_T); c.hidden=true; c.innerHTML=''; return;}
+ if(typeof cqBare==='function'&&cqBare()&&!HUB.tap&&!friendAskOn){clearTimeout(HUB_CARD_T); clearTimeout(HUB_SET_T); c.hidden=true; c.innerHTML=''; return;}
  c.style.visibility=HUB.hush?'hidden':'';
  if(HUB.hush){clearTimeout(HUB_CARD_T); clearTimeout(HUB_SET_T); return;}
  var a=HUB.armed, on=!!(a&&a.heard&&!a.nocard&&hubStaged(a));
  if(hubSetCard(c))return;
  clearTimeout(HUB_CARD_T);
+ /* what she named, to press (ui/srcfriend.js) */
+ if(!on&&HUB.tap&&CURP&&HUB.tap.pid===CURP.id){
+  c.innerHTML='<button type="button" class="st-qrl-btn" id="hubyes">'+hubEsc(HUB.tap.label)+'</button>'+(HUB.tap.kind==='ask'&&friendOn()?'<button type="button" class="st-qrl-btn" id="hubno">Not now</button>':''); c.classList.remove('st-hsize'); c.hidden=false; return;}
  if(!on){c.hidden=true; c.innerHTML=''; return;}
  var h=a.heard.length>80?a.heard.slice(0,79)+'\u2026':a.heard;
  c.innerHTML=(a.kind==='count'?'':'<span class="st-hheard">\u201C'+hubEsc(h)+'\u201D</span>')
@@ -1060,7 +1179,9 @@ function hubCardPaint(){
  c.hidden=false;
  HUB_CARD_T=setTimeout(hubCardPaint,Math.max(0,HUB_ARM_MS-(Date.now()-a.at))+50);}
 function hubCardPress(intent){
- var a=HUB.armed; if(!a||!hubStaged(a))return false;
+ var a=HUB.armed;
+ if((!a||!hubStaged(a))&&HUB.tap&&intent==='confirm'){a=HUB.tap; HUB.tap=null; HUB.ask=a.label; hubAnswer(intent,a); hubCardPaint(); return true;}
+ if(!a||!hubStaged(a))return false;
  HUB.armed=null; HUB.ask=intent==='confirm'?'Yes.':'No.'; hubAnswer(intent,a); return true;}
 function hubSizePress(n){
  var a=HUB.armed; if(!a||a.kind!=='count'||!hubStaged(a)){hubCardPaint(); return false;}
@@ -1146,7 +1267,9 @@ function hubThreadAnswer(v){
  var parts=w.text.split(/[.!?\n]+| and (?=i\b)| but (?=i\b)/i), other='';
  for(var i=0;i<parts.length&&!other;i++){var s=cqSubject(parts[i]); if(s&&/^you \S+/i.test(s.c)&&s.c.toLowerCase()!==w.said.toLowerCase())other=s.c;}
  var q=(other||w.said); q=q.charAt(0).toUpperCase()+q.slice(1)+'. What did you tell yourself?';
- return srcLineOk(q,{kind:'reading'})?q:'What happened then?';}
+ q=srcLineOk(q,{kind:'reading'})?q:'What happened then?';
+ if(w.off)HUB.wire={line:q,wire:'What did you tell yourself?'};
+ return q;}
 function hubAskThread(about){
  var all=srcHistoryEntries();
  for(var i=all.length-1;i>=0&&HUB_THREAD.asked.length<3;i--){
@@ -1155,7 +1278,9 @@ function hubAskThread(about){
   if(about)parts=[].concat.apply([],parts.map(function(x){return x.split(/ and (?=i\b)/i);})).filter(function(x){return about.test(x);});
   if(about&&!about.test(e.text))continue;
   for(var k=0;k<parts.length;k++){
-   var sj=cqSubject(about?parts[k]:parts[k].split(/ (?:and|but) (?=i\b)/i)[0])||cqSubject(parts[k]); if(!sj||!/^(?:you|your \w+) \S+/i.test(sj.c))continue;
+   /* the person's own part of it. A sentence that opens on somebody else is told by what they themselves did in it,
+      never by what the other one felt (1 January, the exam) */
+   var sj=[about?parts[k]:parts[k].split(/ (?:and|but) (?=i\b)/i)[0],parts[k]].map(cqSubject).filter(function(x){return x&&/^you \S+/i.test(x.c);})[0]; if(!sj)continue;
    var day=hubThreadDay(e.t), line=day+' you told me '+sj.c.charAt(0).toLowerCase()+sj.c.slice(1)+'. Want to go there?';
    if(day&&(about||HUB_THREAD.asked.indexOf(line)<0)&&srcLineOk(line,{kind:'reading'})){HUB_THREAD.asked.push(line);
     HUB_THREAD.wait={pid:CURP.id,line:line,text:lucStory(e.text),said:sj.c}; return line;}}}
@@ -1207,11 +1332,12 @@ function hubCss(){
   ' transition:color var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out)}',
   '.st-rkey:hover,.st-rkey[aria-expanded="true"]{border-color:#B9B4AD;color:var(--ink)}',
   '.st-rkey:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
-  '.st-qrl{gap:18px;position:relative}',
+  '.st-qrl{gap:16px;position:relative}',
   /* THE ONE GATE ON CQ'S SCREEN, 25 December: everything under #story is gone unless it is on this list or
      holds something on it, so a new row, card or line is hidden the day it is written and has to be let
      in by name. The door to help and the safety line stand the gate down and draw as they always did. */
   '#story:has(>#stflow.cq-bare):not(:has(#stsafe,.st-crisis)) :not(:is('+CQ_KEEP+'),:is('+CQ_KEEP+') *,:has('+CQ_KEEP+')){display:none!important}',
+  '.st-tbox #hubcard:not([hidden]){position:absolute;bottom:var(--cq-row,66px);left:0;right:0;justify-content:center;margin:0 auto}',
   '.st-tbox{position:relative;height:0;width:min(560px,calc(100% - 32px));margin:0 auto;align-self:center;z-index:4}',
   /* hung upward, over the gap under the circle: the page ends a few lines below the symbols */
   '.st-tbox .st-hline{position:absolute;bottom:var(--cq-row,66px);left:0;right:0;width:auto;margin:0 auto}',
@@ -1233,6 +1359,10 @@ function hubCss(){
   '.st-rtalk.mute::after{content:"";position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;border:2px solid #B4642C}',
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
+  /* what they are agreeing to is read whole, never cut short */
+  /* the page it stands on goes above the ring while it is there, or the ring takes the press */
+  '#story:has(#hubcard.st-hnote:not([hidden])){z-index:6!important}','.st-hcard.st-hnote{flex-wrap:wrap;box-sizing:border-box;padding:12px;background:var(--panel,var(--bg));border-radius:16px}',
+  '.st-hnote .st-hheard{flex:1 1 100%;white-space:normal;overflow:visible}',
   /* five and the cross in a row at 390, each its full 52, with even space */
   '.st-hcard .st-qrl-btn{flex:0 0 auto}',
   '.st-hsz{display:flex;justify-content:center;gap:10px;max-width:100%}',
@@ -1246,11 +1376,12 @@ function hubCss(){
 if(typeof document!=='undefined'){
  hubCss();
  addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('#stkey,#hubsend,#stcd-avatar,#stcd-ritual,#stcd-thread,#hubyes,#hubno,.hubsz'):null; if(!b)return;
+  var b=e.target&&e.target.closest?e.target.closest('#stkey,#hubsend,#stcd-avatar,#stcd-ritual,#stcd-thread,#hubyes,#hubno,#friendyes,#friendno,.hubsz'):null; if(!b)return;
   e.preventDefault();
   if(b.id==='stkey'){HUB.hush=false; HUB.typing=!HUB.typing; HUB.focus=HUB.typing; HUB.draft=''; HUB.typePid=CURP&&CURP.id; HUB.from=typeof TALKR!=='undefined'?(talkrSync(),TALKR.rows.length):0; if(typeof stRender==='function')stRender(); if(!HUB.typing)HUB.focus=false; return;}
   if(b.id==='hubsend'){hubLineSend(); return;}
   if(b.classList.contains('hubsz')){hubSizePress(+b.getAttribute('data-n')); return;}
+  if(b.id==='friendyes'||b.id==='friendno'){friendAnswer(b.id==='friendyes'); return;}
   if(b.id==='hubyes'){hubCardPress('confirm'); return;}
   if(b.id==='hubno'){hubCardPress('decline'); return;}
   hubTap(b.id.slice(5));});

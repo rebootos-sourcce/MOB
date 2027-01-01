@@ -57,7 +57,10 @@ const look = p => p.evaluate(() => {
     disc: face.top + face.height / 2 + rim.rf, row: row.top, vw: innerWidth };
 });
 const moved = (a, b) => Object.keys(a.at).filter(k => a.at[k] !== b.at[k]).map(k => k + ' ' + a.at[k] + ' to ' + b.at[k])
-  .concat(Object.keys(b.at).filter(k => !(k in a.at)).map(k => k + ' is new'));
+  .concat(Object.keys(b.at).filter(k => !(k in a.at)).map(k => k + ' is new'))
+  /* CHANGED 31 December (tests/fivebuttons.js): a button not set up asks, and Yes and Not now stand over the row
+     to be tapped. They are the one thing a press may add, and everything else still may not move */
+  .filter(k => !/^control fb(yes|no) /.test(k));
 const added = (a, b) => { const c = a.words.slice(); return b.words.filter(x => { const i = c.indexOf(x); if (i < 0) return true; c.splice(i, 1); return false; }); };
 /* the atmosphere: the face read with the cloud drawn and with it left out of the draw call */
 const airLit = p => p.evaluate(() => { const c = document.getElementById('srcface'), x = document.createElement('canvas'); x.width = c.width; x.height = c.height; const g = x.getContext('2d', { willReadFrequently: true });

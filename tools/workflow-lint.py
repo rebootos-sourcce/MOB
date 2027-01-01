@@ -130,6 +130,7 @@ BROWSER = {
     'srclinepage':   ('node tests/srclinepage.js', 20),
     'quizv3':        ('node tests/quizv3.js', 20),
     'quizvoice':     ('node tests/quizvoice.js', 20),
+    'quizset2':      ('node tests/quizset2.js', 20),
 # Stage 7, Source AI's written replies, 5 December: the real-browser half
 # (srcmodel runs headless in gates-fast). The same miss as srclinepage above,
 # made again: added to the gates-browser matrix and not here, and R2 failed
@@ -157,6 +158,9 @@ BROWSER = {
     'ownbirth': ('node tests/ownbirth.js', 20),
     'insightread': ('node tests/insightread.js', 20),
     'sniffrecall': ('node tests/sniffrecall.js', 20),
+    'heard': ('node tests/heard.js', 20),
+    'ritfit': ('node tests/ritfit.js', 20),
+    'wiring': ('node tests/wiring.js', 20),
     'sniffbody': ('node tests/sniffbody.js', 20),
     'compass': ('node tests/compass.js', 20),
     'phone390': ('node tests/phone390.js', 20),
@@ -254,6 +258,11 @@ BROWSER = {
     'talkowner': ('node tests/talkowner.js', 20),
     'threadmark': ('node tests/threadmark.js', 20),
     'questring': ('node tests/questring.js', 20),
+    'seaqhere': ('node tests/seaqhere.js', 20),
+    'sumrows': ('node tests/sumrows.js', 20),
+    'artlost': ('node tests/artlost.js', 20),
+    'nointake': ('node tests/nointake.js', 20),
+    'talktime': ('node tests/talktime.js', 20),
     'voicecache': ('node tests/voicecache.js', 20),
     'srcthread':     ('node tests/srcthread.js', 20),
     'golden':        ('node tests/golden.js', 20),
@@ -358,8 +367,14 @@ BROWSER = {
     'releasewrite': ('node tests/releasewrite.js', 40),
     'release-ladder': ('node tests/release-ladder.js', 20),
     'releaseplace': ('node tests/releaseplace.js', 20),
+# letting go of the grip, 31 December (tests/grip.js): the ears, the five words at every length, both doors.
+    'grip': ('node tests/grip.js', 20),
+# the preset buttons on the Quick release, 31 December (tests/presets.js): fill, done, next, the habit, the phone.
+    'presets': ('node tests/presets.js', 20),
 # the threads ledger, 22 December (tests/threads.js): where a person left off, offered once a day.
     'threads': ('node tests/threads.js', 20),
+# the recorded talk that failed, 31 December (tests/talkpickup.js): her name heard as AC, pull a thread, the said pickup, asked to lead.
+    'talkpickup': ('node tests/talkpickup.js', 20),
 # two tabs on one record, 24 December (tests/twotabspage.js; the join itself runs headless).
     'twotabspage': ('node tests/twotabspage.js', 20),
     'listenkeep': ('node tests/listenkeep.js', 20),
@@ -375,6 +390,8 @@ BROWSER = {
     'pluckpage': ('node tests/pluckpage.js', 20),
 # CQ as a guide, 25 December: the twenty rows of its exam against the engine, headless (tests/cqguide.js).
     'cqguide': ('node tests/cqguide.js', 20),
+# the full read, sky down to nerve, headless, 31 December (tests/fullread.js).
+    'fullread': ('node tests/fullread.js', 20),
 # what CQ remembers between talks, 25 December: headless (tests/memory.js).
     'memory': ('node tests/memory.js', 20),
     # the same on the page, with a stand in model (tests/memorypage.js).
@@ -392,6 +409,12 @@ BROWSER = {
     'cqdrift': ('node tests/cqdrift.js', 20),
     'cqnote': ('node tests/cqnote.js', 20),
     'cqthread': ('node tests/cqthread.js', 20),
+    # four live talks replayed with the AI's own replies, 31 December (tests/seaqlistens.js).
+    # the hello by the person's clock, 31 December (tests/cqhello.js).
+    'cqhello': ('node tests/cqhello.js', 20),
+    # the hello is asked for before the press, 1 January (tests/hellofast.js).
+    'hellofast': ('node tests/hellofast.js', 20),
+    'seaqlistens': ('node tests/seaqlistens.js', 20),
 # the loop by talk, 24 December: keep the talk (tests/hubloop.js).
     'hubloop': ('node tests/hubloop.js', 20),
     # 24 December: his own talk that night replayed. No place or feeling told, no
@@ -403,6 +426,8 @@ BROWSER = {
     'cqname': ('node tests/cqname.js', 20),
 # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js).
     'cqwelcome': ('node tests/cqwelcome.js', 20),
+# the five buttons ask before they start and show their state, 31 December (tests/fivebuttons.js).
+    'fivebuttons': ('node tests/fivebuttons.js', 20),
 # Nothing on the funnel sits on anything else, 26 December (tests/funnelfit.js).
     'funnelfit': ('node tests/funnelfit.js', 20),
     # one step of space on a phone, 27 December (tests/phonespace.js).
@@ -582,6 +607,8 @@ BROWSER = {
     'cqatmosphere':  ('node tests/cqatmosphere.js', 20),
     # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
     'cqpress':       ('node tests/cqpress.js', 20),
+    # SeaQ's circle has depth and attention, 31 December (tests/seaqdepth.js).
+    'seaqdepth':     ('node tests/seaqdepth.js', 15),
     # her ring answers back, only when asked, owner approval 25 December (tests/cqring.js).
     'cqring':        ('node tests/cqring.js', 15),
     # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).
@@ -623,6 +650,16 @@ BROWSER = {
 # The Talk loop's four defects, 18 December (tests/talkloop.js). Real
 # Chromium, in deploy.yml's gates-browser matrix, same R2 rule as talklong.
     'talkloop':      ('node tests/talkloop.js', 20),
+# The talks that failed, replayed, 1 January (tests/talkreplay.js). Real
+# Chromium, in deploy.yml's gates-browser matrix, same R2 rule as talkloop.
+    'talkreplay':    ('node tests/talkreplay.js', 20),
+# SeaQ the companion behind its switch (tests/talkfriend.js). Real Chromium,
+# in deploy.yml's gates-browser matrix, same R2 rule as talkreplay.
+    'talkfriend':    ('node tests/talkfriend.js', 15),
+    'mask':          ('node tests/mask.js', 10),
+    'onename':       ('node tests/onename.js', 5),
+    'names':         ('node tests/names.js', 5),
+    'seaqstory':     ('node tests/seaqstory.js', 15),
 # The story loop, 21 December (tests/storyloop.js). Real Chromium, in
 # deploy.yml's gates-browser matrix, same R2 rule as talkloop.
     'storyloop':     ('node tests/storyloop.js', 20),

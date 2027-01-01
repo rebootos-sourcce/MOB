@@ -577,6 +577,7 @@ jobs:
           # The spoken quiz, the only quiz since 27 December (funnel/quiz.html).
           - { gate: quizv3, timeout: 20, command: node tests/quizv3.js }
           - { gate: quizvoice, timeout: 20, command: node tests/quizvoice.js }
+          - { gate: quizset2, timeout: 20, command: node tests/quizset2.js }
           - { gate: srcmodelpage, timeout: 20, command: node tests/srcmodelpage.js }
           # 20 December: one coherence formula on every surface (tests/cqunified.js,
           # the coherence audit). The same profiles through every function a
@@ -611,6 +612,8 @@ jobs:
           - { gate: cqatmosphere, timeout: 20, command: node tests/cqatmosphere.js }
           # CQ's three symbols change nothing on the page, owner ruling 25 December (tests/cqpress.js).
           - { gate: cqpress, timeout: 20, command: node tests/cqpress.js }
+          # SeaQ's circle has depth and attention, 31 December (tests/seaqdepth.js).
+          - { gate: seaqdepth, timeout: 15, command: node tests/seaqdepth.js }
           # her ring answers back, only when asked, owner approval 25 December (tests/cqring.js).
           - { gate: cqring, timeout: 15, command: node tests/cqring.js }
           # no text on CQ's screen, owner ruling 25 December (tests/cqnotext.js).
@@ -647,6 +650,15 @@ jobs:
           # greeting never aborts a recogniser still waiting on permission.
           # Real Chromium, stand-in server and recogniser, no live model.
           - { gate: talkloop, timeout: 20, command: node tests/talkloop.js }
+          # 1 January: one clock for every wait (tests/talkreplay.js). The talks
+          # that went badly, replayed against a stand in model and voice.
+          - { gate: talkreplay, timeout: 20, command: node tests/talkreplay.js }
+          # SeaQ the companion: what leaves with the switch off and on.
+          - { gate: talkfriend, timeout: 15, command: node tests/talkfriend.js }
+          - { gate: mask, timeout: 10, command: node tests/mask.js }
+          - { gate: onename, timeout: 5, command: node tests/onename.js }
+          - { gate: names, timeout: 5, command: node tests/names.js }
+          - { gate: seaqstory, timeout: 15, command: node tests/seaqstory.js }
           # 21 December: the story loop (tests/storyloop.js). A story told in Talk:
           # the model's reply plays, the sniffer's target rides to it, the story
           # commits as imprints and the release queue offers them.
@@ -717,6 +729,8 @@ jobs:
           - { gate: pluckpage, timeout: 20, command: node tests/pluckpage.js }
           # CQ as a guide, 25 December: one key a turn, and what may not be said back on it (engine/cqguide.js)
           - { gate: cqguide, timeout: 20, command: node tests/cqguide.js }
+          # the full read, sky down to nerve: read, asked, or not read yet, and no default said (engine/fullread.js)
+          - { gate: fullread, timeout: 20, command: node tests/fullread.js }
           # what CQ remembers between talks, 25 December: kept on a yes, gone on a no (engine/memory.js)
           - { gate: memory, timeout: 20, command: node tests/memory.js }
           - { gate: memorypage, timeout: 20, command: node tests/memorypage.js }
@@ -734,6 +748,11 @@ jobs:
           - { gate: cqdrift, timeout: 20, command: node tests/cqdrift.js }
           - { gate: cqnote, timeout: 20, command: node tests/cqnote.js }
           - { gate: cqthread, timeout: 20, command: node tests/cqthread.js }
+          # 31 December: four live talks replayed with the replies the AI sent (tests/seaqlistens.js)
+          - { gate: cqhello, timeout: 20, command: node tests/cqhello.js }
+          # the hello is asked for before the press, 1 January (tests/hellofast.js)
+          - { gate: hellofast, timeout: 20, command: node tests/hellofast.js }
+          - { gate: seaqlistens, timeout: 20, command: node tests/seaqlistens.js }
           - { gate: hubloop, timeout: 20, command: node tests/hubloop.js }
           # 24 December: his own talk that night, replayed (tests/talkjudge.js)
           - { gate: talkjudge, timeout: 20, command: node tests/talkjudge.js }
@@ -747,6 +766,8 @@ jobs:
           - { gate: cqname, timeout: 20, command: node tests/cqname.js }
           # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js)
           - { gate: cqwelcome, timeout: 20, command: node tests/cqwelcome.js }
+          # the five buttons, 31 December (tests/fivebuttons.js): a first press asks before it starts, the ring shows what is set up, the name question is parked
+          - { gate: fivebuttons, timeout: 20, command: node tests/fivebuttons.js }
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
           - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
           # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js)
@@ -981,7 +1002,13 @@ jobs:
           - { gate: surgery, timeout: 20, command: node tests/surgery.js }
           - { gate: talkowner, timeout: 20, command: node tests/talkowner.js }
           - { gate: threadmark, timeout: 20, command: node tests/threadmark.js }
+          - { gate: talkpickup, timeout: 20, command: node tests/talkpickup.js }
           - { gate: questring, timeout: 20, command: node tests/questring.js }
+          - { gate: seaqhere, timeout: 20, command: node tests/seaqhere.js }
+          - { gate: sumrows, timeout: 20, command: node tests/sumrows.js }
+          - { gate: artlost, timeout: 20, command: node tests/artlost.js }
+          - { gate: nointake, timeout: 20, command: node tests/nointake.js }
+          - { gate: talktime, timeout: 20, command: node tests/talktime.js }
           - { gate: voicecache, timeout: 20, command: node tests/voicecache.js }
           - { gate: srcthread, timeout: 20, command: node tests/srcthread.js }
           - { gate: golden, timeout: 20, command: node tests/golden.js }
@@ -1132,6 +1159,12 @@ jobs:
           - { gate: sniffrecall, timeout: 20, command: node tests/sniffrecall.js }
           # ADDED 24 December, the sniffer across the body (tests/sniffbody.js): every somatic address reachable, floors by feeling, loose language, a ceiling on false catches. Node only.
           - { gate: sniffbody, timeout: 20, command: node tests/sniffbody.js }
+          # what SeaQ heard, read strictly, switch off (engine/heard.js). Node only.
+          - { gate: heard, timeout: 20, command: node tests/heard.js }
+          # which practice and release fit a person now (tests/ritfit.js, engine/ritfit.js). Node only.
+          - { gate: ritfit, timeout: 20, command: node tests/ritfit.js }
+          # every place, feeling, law, saboteur, mask, archetype and domain walked end to end, so a broken wire fails (tests/wiring.js)
+          - { gate: wiring, timeout: 20, command: node tests/wiring.js }
           # the hub's ears, 22 December, headless (tests/hubintent.js); its browser half is gate hub
           - { gate: hubintent, timeout: 20, command: node tests/hubintent.js }
           # quests, 24 December, headless: a record holding quests a build does not know comes back byte for byte
@@ -1145,6 +1178,10 @@ jobs:
           - { gate: releasewrite, timeout: 40, command: node tests/releasewrite.js }
           - { gate: release-ladder, timeout: 20, command: node tests/release-ladder.js }
           - { gate: releaseplace, timeout: 20, command: node tests/releaseplace.js }
+          # ADDED 31 December, letting go of the grip (tests/grip.js): the person's own grip heard and near misses not, all five words at every length through both doors.
+          - { gate: grip, timeout: 20, command: node tests/grip.js }
+          # ADDED 31 December, the preset buttons on the Quick release (tests/presets.js): a button fills and never starts, a finished run marks it, the next day it gives up its place.
+          - { gate: presets, timeout: 20, command: node tests/presets.js }
           - { gate: listenkeep, timeout: 20, command: node tests/listenkeep.js }
           # ADDED 22 December, the threads ledger (tests/threads.js): where a person left off, offered once a day, never about a loss, closed seven days by a no, cleared with the profile.
           - { gate: threads, timeout: 20, command: node tests/threads.js }

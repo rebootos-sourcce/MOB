@@ -33,11 +33,11 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
  ok(T.buy.includes(big+' in total')&&!/21,400/.test(T.buy),'Buy counts the lines the engine holds, '+big);
  ok(Math.round(lines/E.one)===54?/fifty four months/.test(T.buy):false,'and the months they take at '+E.one+' a month');
  ok(T.buy.includes(E.gift+' patterns, free')&&T.buy.includes(E.max+' patterns at most'),'and the gift and the run cap are the engine\'s, '+E.gift+' and '+E.max);
- ok(!/A hundred questions/.test(T.buy)&&/42 questions/.test(T.buy)&&/42 questions/.test(T.about)&&/42 questions/.test(T.faq),'and the number of questions agrees on every page');
+ ok(!/A hundred questions/.test(T.buy)&&/52 questions/.test(T.buy)&&/52 questions/.test(T.about)&&/52 questions/.test(T.faq),'and the number of questions agrees on every page');
  /* 2. the quiz, its opening and its ending. The 59 statement quiz and its long
     result page are archived (archive/quiz-59/); the spoken quiz ends on two
     lines off the answers. */
- const answerAll=()=>p.evaluate(()=>{ const q=window.QZ3.state; for(let i=0;i<41;i++)q.v[i]=(i*7+3)%11; q.beats={B_LAWS:1,B_HALF:1,B_ARCH:1,B_EMO:1,show1:1,show2:1,show3:1}; });
+ const answerAll=()=>p.evaluate(()=>{ const q=window.QZ3.state; for(let i=0;i<window.QZ3.order.length-1;i++)q.v[i]=(i*7+3)%11; q.beats={B_LAWS:1,B_HALF:1,B_ARCH:1,B_SAB:1,B_EMO:1,show1:1,show2:1,show3:1}; });
  const toEnd=async()=>{ await answerAll(); await p.click('#qz3-stop'); await p.click('#qz3-resume'); await p.waitForTimeout(1900); await p.click('#qz3-nums button:nth-child(8)'); await p.waitForFunction(()=>window.QZ3.state.on==='end'); await p.waitForTimeout(300); };
  await p.goto(at('quiz'),{waitUntil:'load'}); await p.waitForTimeout(400);
  const intro=await p.evaluate(()=>document.getElementById('qz3').innerText); ok(intro&&!bad(intro),'the quiz opens in plain words: '+bad(intro));
@@ -71,10 +71,10 @@ const CARE='Atüned is not medical care. It does not diagnose, treat or prevent 
   await p.evaluate(()=>{ var q=window.QZ3, m=0, mi=0; q.order.forEach(function(x,i){var t=x.it.lines[x.lens][0].length; if(t>m){m=t;mi=i;}}); for(var i=0;i<mi;i++)q.state.v[i]=5; q.state.beats={B_LAWS:1,B_HALF:1,B_ARCH:1,B_EMO:1,show1:1,show2:1,show3:1}; }); await p.click('#qz3-stop'); await p.click('#qz3-resume'); await p.waitForTimeout(500); c=await clash(); ok(c.length===0,w+' quiz, the longest question: '+c.slice(0,4).join(' | '));
   await toEnd(); c=await clash(); if(SH)await p.screenshot({path:path.join(SH,'quiz-'+w+'-result.png'),fullPage:true}); ok(c.length===0,w+' quiz, the ending: '+c.slice(0,4).join(' | '));
   await p.evaluate(()=>localStorage.clear()); }
- /* 4. the prices page opens Billing from each plan, and the mechanism page is one of the family */
+ /* 4. CHANGED 29 December, three cards where the table was: Tier 1 has the way into Billing, Tier 0 the way to the quiz, Practitioner neither */
  for(const w of [1600,390]){await p.setViewportSize({width:w,height:844}); await p.goto(at('buy'),{waitUntil:'load'});
-  const g=await p.evaluate(()=>{const r=[].filter.call(document.querySelectorAll('.ladder tbody tr'),x=>!x.matches('.shut')); return {rows:r.length,go:r.map(x=>{const a=x.querySelector('td.go a'); if(!a)return null; const q=a.getBoundingClientRect(); return q.width>=44&&q.height>=44&&q.right<=innerWidth&&/\?billing=open$/.test(a.getAttribute('href'))&&a.getAttribute('aria-label').includes(x.querySelector('.rung').textContent);}),shut:document.querySelectorAll('.ladder .shut a').length,say:/Checkout is open/.test(document.body.textContent)&&!/checkout is not open|when checkout opens/i.test(document.body.textContent),over:document.documentElement.scrollWidth-innerWidth};});
-  ok(g.rows>=4&&g.go.every(x=>x===true)&&!g.shut&&g.say&&g.over<=0,w+' every open plan has its way into Billing, and the page says checkout is open: '+JSON.stringify(g));}
+  const g=await p.evaluate(()=>({go:[...document.querySelectorAll('.card')].map(c=>{const a=c.querySelector('.go a'); if(!a)return c.querySelector('.go').textContent.trim(); const r=a.getBoundingClientRect(); return r.height>=44&&r.width>=44?a.getAttribute('href'):'small';}),over:document.documentElement.scrollWidth-innerWidth}));
+  ok(/quiz\.html$/.test(g.go[0])&&/\.html\?billing=open$/.test(g.go[1])&&g.go[2]==='Opens soon'&&g.go.length===3&&g.over<=0,w+' Tier 1 has its way into Billing, Practitioner opens soon, nothing off the side: '+JSON.stringify(g));}
  const head=async k=>{await p.goto(at(k),{waitUntil:'load'}); return p.evaluate(()=>{const n=document.querySelector('.site-nav,nav.nav'), m=document.querySelector('.site-wm,.mark h1'); return {f:getComputedStyle(document.body).fontFamily.replace(/"/g,''),nav:n&&[].map.call(n.querySelectorAll('a,b'),x=>x.textContent).join(),m:m&&m.textContent,ms:m&&getComputedStyle(m).fontSize,dash:(document.title+document.body.innerText).match(/[\u2013\u2014]/g)};});};
  const ab=await head('about'), me=await head('product'); ok(ab.f===me.f&&ab.nav===me.nav&&ab.m===me.m&&ab.ms===me.ms&&!me.dash,'the mechanism page wears About\'s type and head and carries no long dash '+JSON.stringify([ab,me]));
  await b.close(); console.log('\n===== '+P+' passed, '+F+' failed =====\n'); process.exit(F?1:0);

@@ -684,8 +684,17 @@ function compassPoleLines(m,end){
    the screen that reads POLE_UNLOCK: each teacher is a station at its own
    number there, and the path is lit to the highest CQ a person has stood at. */
 const CQ_CLIMB_FLOOR=41;
+/* THE SWING, 1 January, the Compass plan: 0 to 40 is the way down, 40 to 60
+   the swing, 60 to 100 the way up. Every reader of those two edges reads these
+   two names. Two numbers below moved with them, CH 49 to 60 and DE 57 to 63,
+   so no stop on the way up opens inside the swing. CQ_CLIMB_FLOOR stays,
+   because compassBandOf cuts the seven bands from it and re-seating all ten
+   is his call. An enrolment dated before CQ_SWING_SINCE was made when those
+   two opened lower and stays open (achKeptOpen, engine/achieve.js). */
+const CQ_SWING_LO=40, CQ_SWING_HI=60;
+const CQ_SWING_SINCE='2027-01-01';
 const CLIMB_SEAT_PICK={SA:'Crown'};
-const POLE_UNLOCK={CH:49, DE:57, PO:66, TR:72, IL:74, TU:81, OR:83, PE:91,
+const POLE_UNLOCK={CH:60, DE:63, PO:66, TR:72, IL:74, TU:81, OR:83, PE:91,
  NA:96, SA:97, RE:99, FL:42, AL:42, HO:42};
 /* the two codex paths read the perception and light axes, the same way
    POLE_MEANS does above, so a change there is a change here */
@@ -700,6 +709,14 @@ function compassBandOf(seat){
 function compassClimbSeat(k){
  var m=compassPoleOf(k); if(!m)return null;
  return m.seat||m.home||CLIMB_SEAT_PICK[k]||null;}
+/* the turn a teacher stands on: his own seat, and for a path with no seat the
+   band its number falls in. Never the number first: two sit above their band
+   since the swing */
+function compassTurnOf(k){
+ var s=compassClimbSeat(k); if(s)return s;
+ var q=POLE_UNLOCK[k];
+ for(var i=0;i<BANDS.length;i++){var bd=compassBandOf(BANDS[i]); if(q>=bd.lo&&q<bd.hi)return BANDS[i];}
+ return BANDS[BANDS.length-1];}
 function compassUnlockOf(k){
  return Object.prototype.hasOwnProperty.call(POLE_UNLOCK,k)?POLE_UNLOCK[k]:null;}
 
@@ -771,6 +788,54 @@ const LAW_TEACHER={
  Courage:'PO', Duty:'PO', Responsibility:'PO', Accountability:'PO',
  Temperance:'DE', Detachment:'DE',
  'Non-Harm':'CH', Patience:'CH'};
+/* ONE IDEA EACH, 1 January, the Compass plan: the line under a law's name.
+   Compassion and Aesthetic Beauty are the owner's own words. The other
+   nineteen are the team's picks, his to change */
+const LAW_IDEA={
+ 'Non-Harm':'Doing the least damage you can',
+ Patience:'Letting a thing take the time it takes',
+ Temperance:'Stopping at enough',
+ Detachment:'Doing the work and letting the result go',
+ Courage:'Doing the right thing while afraid',
+ Duty:'Keeping the word you gave',
+ Responsibility:'Owning what is yours before it touches anyone',
+ Accountability:'Answering for what your actions did',
+ Compassion:'Equal compassion towards self and other',
+ Forgiveness:'Putting down what you hold against someone',
+ Generosity:'Giving with no count kept',
+ 'Aesthetic Beauty':'Organizing one\u2019s life, clearing the clutter',
+ Truth:'Saying what is so',
+ Transparency:'Nothing hidden',
+ Justice:'Giving each person their due, yourself included',
+ Presence:'Being all the way here',
+ Humility:'Measuring yourself as you are, no bigger and no smaller',
+ Equanimity:'Staying level when things move',
+ Unity:'Seeing that nothing is cut off from the rest',
+ Awareness:'Seeing a pattern without becoming it',
+ Nature:'Living in step with day, night and season'};
+/* a law's own challenge where its teacher's line is not it. Compassion and
+   Aesthetic Beauty share a teacher and printed the same line. Every other law
+   uses recipeOf(k).line */
+const LAW_ASK={
+ Compassion:'Say one thing to yourself today that you would say to a friend',
+ 'Aesthetic Beauty':'Clear one surface today. A desk, a bag, a drawer.'};
+/* the name a place on the way down is shown by: its deadly sin, else its own
+   name, and the first reads Disbelief so the word Limbo is off the page */
+/* THE SWING, 1 January, the Compass plan: seven pairs a person goes back and
+   forth between from 40 to 60, in road order. c is the places on the way down
+   it is read from, say is its one sentence, ask its one challenge. Its door is
+   the law's own station seal, ch:st: and the law's teacher */
+const SWINGS=[
+ {sin:'Wrath',law:'Patience',c:[5,7],say:'I either go off, or I go flat. There is not much in between.',ask:'Say \u201cI need ten minutes\u201d and take them'},
+ {sin:'Gluttony',law:'Temperance',c:[3],say:'I consume something every time I feel the gap, and the gap is still there.',ask:'Say \u201cthat is enough\u201d and put it down'},
+ {sin:'Lust',law:'Detachment',c:[2],say:'I need to be wanted, and I arrange things so that I am.',ask:'Name one want and find where it pulls'},
+ {sin:'Sloth',law:'Duty',c:[5],say:'I mean to start, and a reasonable voice says tomorrow.',ask:'Do the same hard thing at the same hour'},
+ {sin:'Envy',law:'Compassion',c:[8],say:'Somebody else gets the credit, and it lands on me like a loss.',ask:'Say one thing they did well, and add nothing after it'},
+ {sin:'Greed',law:'Generosity',c:[4],say:'I measure how I am doing by what I have managed to keep.',ask:'Give one thing away and tell nobody'},
+ {sin:'Pride',law:'Humility',c:[6],say:'I already know how this works, and I stop listening once I have decided.',ask:'Ask one question before you give your answer'}];
+function swingDoor(x){return 'ch:st:'+LAW_TEACHER[x.law];}
+const CIRCLE_PLAIN={1:'Disbelief'};
+function circleName(c){return CIRCLE_PLAIN[c.c]||c.sin||c.nm;}
 /* a teacher's laws, by pole key, in SI's own order */
 function compassLawsOf(k){
  return SINAMES.filter(function(n){return LAW_TEACHER[n]===k;});}
@@ -1566,8 +1631,8 @@ function darkRead(mal01, CQ, r){
    the ladder is read off the same number everything else is. */
 function circleAt(CQ){
  var q=clamp(CQ,0,100);
- if(q>=41)return null;                 /* above the median band nothing is descending */
- var i=Math.min(8,Math.floor((41-q)/41*9));
+ if(q>=CQ_SWING_LO)return null;        /* from the swing up nothing is descending */
+ var i=Math.min(8,Math.floor((CQ_SWING_LO-q)/CQ_SWING_LO*9));
  return CIRCLES[i];}
 
 /* ============================================================

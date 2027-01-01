@@ -61,6 +61,7 @@
      node tools/records.js --drafts FILE      overlay draft depth records
      node tools/records.js --json OUT         the whole registry as JSON
      node tools/records.js --gate             self test, then the ledger
+     node tools/records.js --library          write records/README.md
 
    --gate holds the run against tests/records-coverage.json in both
    directions. Below it is a regression. Above it is progress nobody wrote
@@ -103,7 +104,7 @@ function loadEngine(file) {
   ['SAB_LIB', 'HCX_LIB', 'SABDEF', 'SABCARD', 'SAB33', 'CHILD', 'AXCARD', 'MASKS', 'ARCH', 'DOMAINS', 'DOMDEF', 'MIRROR',
     'PATHS', 'HOME_POLES', 'CIRCLES', 'CASCADE', 'BLUEPRINT', 'DESCENT', 'TEACHER_RECIPES', 'GOVERN', 'NODES', 'ALL_SAB',
     'CHALLENGE', 'ARCH18', 'SAB_PI', 'VERP', 'FAM_POLE', 'SIGN_RUNS', 'CH_RUNS', 'CE_RUNS', 'LP_RUNS', 'HD_RUNS',
-    'HD_LINE_RUNS', 'ROOT_SAYS', 'NUM_DEBT_SAYS', 'RECDEPTH', 'RECDEPTH_SCOPED', 'CODE_PARTS', 'ZSIGN', 'ELEM2ROOT',
+    'HD_LINE_RUNS', 'KB_RENAME', 'SAB_PI_AS', 'ROOT_SAYS', 'NUM_DEBT_SAYS', 'RECDEPTH', 'RECDEPTH_SCOPED', 'CODE_PARTS', 'ZSIGN', 'ELEM2ROOT',
     'LP2ARCH', 'MASTERS', 'MASTER_POLE', 'BANDS', 'HARM', 'VERP_LAW', 'BLUEPRINT_AT', 'CASCADE_AT', 'ASTRO_OVERLAY',
     'ROOT_RULER'].forEach(n => { T[n] = get(n); });
   T.cluster = get('codeIndex') ? vm.runInContext('codeIndex().cluster', ctx) : {};
@@ -393,6 +394,43 @@ function passes(rp) {
     ids.size < ok.length ? 'a pass number repeated' : '', alike ? alike + ' share half their words' : '', srcs.size < 3 ? srcs.size + ' distinct sources' : ''].filter(Boolean).join(', ')];
 }
 
+/* ---------- stock text: one sentence pattern with the name swapped in ---------- */
+// judgeDepth reads one record at a time, so it cannot see that sixty records
+// are the same sentences with a different name in them, and it scores them
+// full. This reads them together. Per record key prefix (sab, over, line and
+// so on) and per field, every sentence of eight words or more has its quoted
+// text and the record's own name blanked; a sentence four or more records
+// then share is a pattern. A field is stock when most of its sentences are,
+// and a record is stock when most of its fields are. Provenance, evidence
+// and the research passes are not read. Nothing here changes a score or a
+// ledger value: it is a second number printed beside the first.
+const STOCK_SKIP = /provenance|sourceEvidence|researchPasses|inferenceBasis|evidenceClass/;
+function stockOf(depth) {
+  const sents = (x, p, out) => {
+    if (typeof x === 'string') { if (!STOCK_SKIP.test(p)) x.replace(/"[^"]*"/g, '"*"').split(/(?<=[.!?])\s+/).forEach(t => { if (t.split(/\s+/).length >= 8) out.push([p, t]); }); }
+    else if (x && typeof x === 'object') Object.keys(x).forEach(k => sents(x[k], /^\d+$/.test(k) ? p : p + '.' + k, out));
+    return out;
+  };
+  const shape = (t, k, r) => {
+    const nm = [k.split(':').pop(), k.split('.').pop(), r.nm, String(r.nm || '').replace(/^\S+ /, '')].filter(Boolean).sort((a, b) => b.length - a.length);
+    return nm.reduce((a, n) => a.split(n).join('*'), t);
+  };
+  const seen = new Map(), per = {};
+  Object.keys(depth).forEach(k => {
+    per[k] = sents(depth[k], '', []).map(([p, t]) => [p.split('.').slice(1, 3).join('.'), k.split(':')[0] + '|' + p + '|' + shape(t, k, depth[k])]);
+    per[k].forEach(([, s]) => { if (!seen.has(s)) seen.set(s, new Set()); seen.get(s).add(k); });
+  });
+  const stock = new Set(), opposite = new Set();
+  Object.keys(per).forEach(k => {
+    const f = {};
+    per[k].forEach(([field, s]) => { f[field] = f[field] || [0, 0]; f[field][0]++; if (seen.get(s).size >= 4) f[field][1]++; });
+    const names = Object.keys(f), hit = names.filter(n => f[n][1] * 2 > f[n][0]);
+    if (hit.includes('d2.opposite')) opposite.add(k);
+    if (hit.length * 2 > names.length) stock.add(k);
+  });
+  return { stock, opposite };
+}
+
 /* ---------- the registry: canon, overlaid by depth records ---------- */
 function grade(c) {
   const g = {};
@@ -414,9 +452,11 @@ function registry(T, drafts) {
   }));
   Object.keys(drafts || {}).forEach(k => { depth[k] = drafts[k]; source[k] = 'draft'; });
   const ids = new Set(R.map(r => r.id)), orphanDepth = Object.keys(depth).filter(k => !ids.has(k));
+  const st = stockOf(depth);
   R.forEach(r => {
     const c = Object.assign({}, r.canon);
     r.why = {};
+    r.stock = st.stock.has(r.id); r.stockOpposite = st.opposite.has(r.id);
     if (depth[r.id]) {
       const j = judgeDepth(depth[r.id]);
       // depthFrom stays 'engine' or 'draft', which tests/scoped-depth.js and
@@ -441,6 +481,12 @@ function measure(R) {
   return m;
 }
 
+function stockLine(R) {
+  const p = R.filter(r => r.pass);
+  return 'stock text: ' + p.filter(r => r.stock).length + ' of the ' + p.length + ' that pass are stock (one sentence pattern with the name or a quoted line swapped in), so '
+    + p.filter(r => !r.stock).length + ' pass on their own text; ' + R.filter(r => r.stockOpposite).length + ' records carry a stock opposite';
+}
+
 function headline(m) {
   return 'records: ' + m.pass_all + ' of ' + m.records + ' pass all four depths, ' + m.owner_approved + ' owner approved; depth by depth D1 '
     + m.pass_depth.D1 + ', D2 ' + m.pass_depth.D2 + ', D3 ' + m.pass_depth.D3 + ', D4 ' + m.pass_depth.D4;
@@ -452,11 +498,11 @@ function table(R) {
     const y = v.filter(x => x === 1).length, h = v.filter(x => x > 0 && x < 1).length;
     return y === v.length ? 'Y' : (!y && !h ? '-' : (h === v.length ? '~' : (y ? 'y' + y : '~' + h)));
   };
-  const out = ['Y every record, - none, ~ partial in every record, yN N records full, ~N N records partial, n not applicable', '',
-    'category'.padEnd(26) + '   n pass  ' + COMP.map(k => k.padEnd(6)).join('')];
+  const out = ['Y every record, - none, ~ partial in every record, yN N records full, ~N N records partial, n not applicable; stock: records that are a sentence pattern', '',
+    'category'.padEnd(26) + '   n pass stock  ' + COMP.map(k => k.padEnd(6)).join('')];
   [...new Set(R.map(r => r.cat))].forEach(c => {
     const a = R.filter(r => r.cat === c);
-    out.push(c.padEnd(26).slice(0, 26) + String(a.length).padStart(4) + String(a.filter(r => r.pass).length).padStart(5) + '  ' + COMP.map(k => cell(a, k).padEnd(6)).join(''));
+    out.push(c.padEnd(26).slice(0, 26) + String(a.length).padStart(4) + String(a.filter(r => r.pass).length).padStart(5) + String(a.filter(r => r.stock).length).padStart(6) + '  ' + COMP.map(k => cell(a, k).padEnd(6)).join(''));
   });
   return out.join('\n');
 }
@@ -557,10 +603,60 @@ function gate(T) {
         : got < want ? ', below the ledger\'s ' + want + '. Coverage went backwards' : ', above the ledger\'s ' + want + '. Write ' + got + ' in tests/records-coverage.json, in this change, read off this run'));
     });
   }
+  const readme = fs.existsSync(LIBRARY) ? fs.readFileSync(LIBRARY, 'utf8') : '';
+  ok(readme === libraryText(T, R), 'records/README.md is what this run counts' + (readme === libraryText(T, R) ? '' : '; rewrite it with node tools/records.js --library'));
   lines.forEach(l => console.log(l));
-  console.log('\n' + headline(m));
+  console.log('\n' + headline(m) + '\n' + stockLine(R));
   console.log('\n===== ' + P + ' passed, ' + F + ' failed =====');
   return F ? 1 : 0;
+}
+
+/* ---------- --library: records/README.md, the front page, off the run ---------- */
+// One line per kind. The counts are written by this and held by --gate, so the
+// page cannot fall behind the product. A kind whose content lives only in an
+// engine table is pointed at, never copied.
+const LIBRARY = path.join(ROOT, 'records', 'README.md');
+const ENGINE_AT = 'atuned_src/engine/data/';
+const KINDS = [
+  ['Saboteur, named', 'records/depth/saboteurs-pilot-2026-10-31.json holds 3 as drafts; all are in ' + ENGINE_AT + 'recdepth.js (no file of their own in records/)'],
+  ['Saboteur, generated', 'records/depth/generated-overshot-saboteurs.json'], ['Saboteur, overshot', 'records/depth/generated-overshot-saboteurs.json'],
+  ['Hyper complex, family', 'records/depth/hyper-complexes.json'], ['Hyper complex, overshoot', 'records/depth/hyper-complexes.json'],
+  ['Descent', 'records/depth/descent-ladder.json'], ['Axis (child emotion)', 'no file. ' + ENGINE_AT + 'canon.js CHILD, ' + ENGINE_AT + 'cards.js AXCARD'],
+  ['Field anchor', 'records/addresses/address-prose.json, ' + ENGINE_AT + 'nodes.js'], ['Fetter address', 'records/addresses/address-prose.json, ' + ENGINE_AT + 'nodes.js'],
+  ['Mask', 'records/depth/masks.json'], ['Archetype', 'records/depth/archetypes.json'], ['Domain', 'records/depth/domains.json'],
+  ['Law of action (gate)', 'records/depth/laws-of-action.json'], ['Compass pole and recipe', 'records/depth/compass-poles.json'],
+  ['Circle of the descent', 'records/depth/circles.json'], ['Governor corner', 'records/depth/governors.json'],
+  ['Blueprint inversion', 'records/depth/blueprint-inversions.json'], ['Cascade state', 'records/depth/cascade.json'],
+  ['Blueprint line', 'records/depth/celestial-lines.json'],
+];
+function libraryText(T, R) {
+  const out = ['# The record library', '',
+    'Written by `node tools/records.js --library` and held by `node tools/records.js --gate`. Do not edit by hand.', '',
+    '- **Passes**: every component of the four depth check is filled. It is a shape check, not a quality check, and nothing is owner approved unless the last column says so.',
+    '- **Stock**: one sentence pattern with the name or a quoted line swapped in. It fills the fields and says nothing about the thing.',
+    '- **Own**: passes and is not stock.', '',
+    '## Kinds the app counts', '', '| Kind | Where its record is | How many | Passes | Own | Stock | Owner approved |', '|---|---|---|---|---|---|---|'];
+  const left = new Set(R.map(r => r.cat));
+  KINDS.forEach(([k, file]) => {
+    const a = R.filter(r => r.cat === k || (k === 'Descent' && r.cat.startsWith('Descent (')));
+    a.forEach(r => left.delete(r.cat));
+    out.push('| ' + [k, file, a.length, a.filter(r => r.pass).length, a.filter(r => r.pass && !r.stock).length, a.filter(r => r.stock).length, a.filter(r => r.ownerApproved).length].join(' | ') + ' |');
+  });
+  left.forEach(k => out.push('| ' + k + ' | not named on this page yet | ' + R.filter(r => r.cat === k).length + ' | | | | |'));
+  out.push('| **All** | | ' + R.length + ' | ' + R.filter(r => r.pass).length + ' | ' + R.filter(r => r.pass && !r.stock).length + ' | ' + R.filter(r => r.stock).length + ' | ' + R.filter(r => r.ownerApproved).length + ' |', '',
+    '## Kinds with no file here, and not counted above', '',
+    '- **The 21 laws of integrity**: `' + ENGINE_AT + 'canon.js` SI (name, seat), `' + ENGINE_AT + 'kb.js` HARM (definition), `' + ENGINE_AT + 'lawrec.js` and `index.html` Chapter 10 (the failing and holding sides, for some of them).',
+    '- **The nine feelings** have a row above and no file.',
+    '- **The named saboteurs** beyond the pilot have no file: the engine table is their one home.',
+    '- **The complexes**: `' + ENGINE_AT + 'registers.js` CX_DEEP, `' + ENGINE_AT + 'cxcard.js`.',
+    '- **The gates\' virtues and vices, the quests, the cards and the release lines**: engine tables only, `' + ENGINE_AT + '`.', '',
+    '## What reads these', '',
+    '- `tools/build-recdepth-scoped.js` turns the files in `records/depth/` (not the pilot) into `' + ENGINE_AT + 'recdepth_scoped.js`.',
+    '- `tools/records.js` and the depth tests read the built tables through `engine.js`.',
+    '- **The app a person opens carries neither depth table** (`atuned_src/BUILD.sh`, APP_OMIT). No screen shows these records.',
+    '- `records/addresses/address-prose.json` is read by `tools/address-prose.js --check` and the sweep. No screen shows it.',
+    '- `records/LOCATIONS.json` is the sweep: where else content for each record was found. `node tools/records.js --sweep`.', '');
+  return out.join('\n');
 }
 
 /* ---------- --sweep: what is already written somewhere, read out of git ---------- */
@@ -596,8 +692,15 @@ const ext = o => {
   if (rp.length === 4 && rp.every(p => p.evidence) && !(x.d4 || {}).evidenceClass) x.d4.evidenceClass = { d1: by(1), d3: by(3), d4: by(4) };
   return x;
 };
+// The locations outside the engine still write the names the owner has since
+// changed, so a row under an old name found no record and was reported as
+// missing: Rigidity (Unbending since 7 November), Controller (Micromanager
+// since 18 October), and the book's four domain words (KB_RENAME).
+const nowFamily = s => String(s).replace(/\bRigidity\b/, 'Unbending');
+const nowSab = (T, nm) => Object.keys(T.SAB_PI_AS || {}).find(k => T.SAB_PI_AS[k] === nm) || nm;
+const nowDomain = (T, nm) => Object.keys(T.KB_RENAME || {}).reduce((a, k) => T.KB_RENAME[k] === a ? k.replace(/^./, c => c.toUpperCase()) : a, nm);
 const ADAPT = {
-  sab33: (j, T) => j.records.map(r => [(T.SABDEF[key(r.saboteurName)] || {}).c ? 'sab:' + T.SABDEF[key(r.saboteurName)].c : null, '#' + r.id, ext({
+  sab33: (j, T) => j.records.map(r0 => Object.assign({}, r0, { saboteurName: nowSab(T, r0.saboteurName) })).map(r => [(T.SABDEF[key(r.saboteurName)] || {}).c ? 'sab:' + T.SABDEF[key(r.saboteurName)].c : null, '#' + r.id, ext({
     d1: { definition: (r.sourceFields || {}).source_definition },
     d3: { trigger: (r.sourceFields || {}).source_activation_context, inversion: (r.sourceFields || {}).source_intervention_text,
       counterexamples: r.counterexampleGuard ? [{ text: r.counterexampleGuard }] : [] },
@@ -605,11 +708,11 @@ const ADAPT = {
   fetter108: j => j.records.map(r => ['node:' + parseInt(String(r.nodeId).replace(/\D/g, ''), 10), '#' + r.id, ext({
     d3: { move: r.behavioralHypothesis, counterexamples: r.counterexampleGuard ? [{ text: r.counterexampleGuard }] : [] },
     d4: { researchPasses: normPasses(r.researchPasses) } })]),
-  family9: j => j.records.map(r => [/^descent-/.test(r.id.split(':')[1]) ? 'descent:' + r.name : 'hcx:' + r.name, '#' + r.id, ext({
+  family9: j => j.records.map(r => [/^descent-/.test(r.id.split(':')[1]) ? 'descent:' + nowFamily(r.name) : 'hcx:' + nowFamily(r.name), '#' + r.id, ext({
     d2: { opposite: r.constructiveExpression }, d3: { move: r.shadowOrLoadMechanism }, d4: { researchPasses: normPasses(r.researchPasses) } })]),
   hcx18: j => j.records.map(r => {
     const m = r.id.match(/^(?:hcx|hypercomplex):(.+)$/), inv = r.id.match(/^inferred:hypercomplex-inverse:(.+)$/);
-    return [m ? 'hcx:' + m[1] : inv ? 'hcxo:' + inv[1] : null, '#' + r.id, ext({ d1: { definition: r.researchQualifiedDefinition }, d4: { researchPasses: normPasses(r.researchPasses) } })];
+    return [m ? 'hcx:' + nowFamily(m[1]) : inv ? 'hcxo:' + nowFamily(inv[1]) : null, '#' + r.id, ext({ d1: { definition: r.researchQualifiedDefinition }, d4: { researchPasses: normPasses(r.researchPasses) } })];
   }),
   overlay: j => j.records.map(r => [/^(axis|node):/.test(r.id) ? r.id : null, '#' + r.id, ext({ d1: { definition: r.def }, d4: { researchPasses: normPasses(r.researchPasses) } })]),
   hcxmodes: (src) => {
@@ -617,7 +720,7 @@ const ADAPT = {
     if (a < 0 || b < 0) return [];
     // a data literal sliced out of the file and evaluated with nothing in scope
     const M = vm.runInNewContext('(' + src.slice(a + 'const HYPERCOMPLEX_MODES='.length, b + 1) + ')', {});
-    return M.map(m => ['hcx:' + m.name, '#HYPERCOMPLEX_MODES ' + m.name, ext({
+    return M.map(m => ['hcx:' + nowFamily(m.name), '#HYPERCOMPLEX_MODES ' + m.name, ext({
       d1: { definition: m.definition }, d2: { opposite: m.inverseDefinition },
       d3: { move: m.behavior, trigger: m.triggerMechanism, scene: m.livedExample, payoff: m.impact, inversion: m.practice } })]);
   },
@@ -625,19 +728,45 @@ const ADAPT = {
     d1: { definition: r.def }, d2: { opposite: r.oppositeDefinition },
     d3: { move: r.behavior, trigger: r.triggerMechanism, scene: r.livedExample, payoff: r.impact, inversion: r.practice },
     d4: { researchPasses: normPasses(r.researchPasses) } })]),
+  // the registry names the teachers, and the engine's poles have printed
+  // behaviour words since 17 November, so the join is through MASTER_POLE:
+  // a teacher by its own pole, an inverted figure by its teacher's
   teach31: (j, T) => {
-    const poles = [].concat(T.MIRROR, T.PATHS, T.HOME_POLES), out = [];
+    const pole = Object.assign({ Zoroaster: 'TU', Confucius: 'NA' }, T.MASTER_POLE), out = [];
+    const who = id => String(id || '').replace(/^compass-teacher:/, '').replace(/-/g, ' ');
     j.records.forEach(r => {
-      const nm = String(r.nm || '').toLowerCase(), hit = poles.filter(p => String(r.id).startsWith('compass-teacher:') ? String(p.up).toLowerCase() === nm
-        : String(p.dn).toLowerCase() === nm || String(p.dn).toLowerCase() === 'the ' + nm);
-      [...new Set(hit.map(p => p.k))].forEach(k => out.push(['pole:' + k, '#' + r.id, ext({
+      const k = pole[String(r.id).startsWith('compass-teacher:') ? who(r.id) : who(r.oppositeId)];
+      if (!k) { out.push([null, '#' + r.id, ext({})]); return; }
+      out.push(['pole:' + k, '#' + r.id, ext({
         d1: { definition: r.def }, d2: { opposite: r.oppositeDefinition },
         d3: { move: r.behavior, trigger: r.triggerMechanism, scene: r.livedExample, payoff: r.impact, inversion: r.practice },
-        d4: { researchPasses: normPasses(r.researchPasses) } })]));
+        d4: { researchPasses: normPasses(r.researchPasses) } })]);
     });
     return out;
   },
-  dom19: j => j.records.map(r => ['dom:' + r.name, '#' + r.name, ext({ d1: { definition: r.clear }, d2: { opposite: r.distorted } })]),
+  // the drafted per address prose: the reading is the book's claim about the
+  // address, so it is a definition; the place is anatomy and maps to nothing
+  addrprose: j => Object.values(j.records).map(r => ['node:' + r.address, '#addr:' + r.address, ext({
+    d1: { definition: r.reading, provenance: ((r.sources || {}).book || []).map(s => ({ source: s, class: 'source-originated' })) } })]),
+  // the book's Coherent Opposite Library, Appendix A. Its entries are not
+  // numbered to addresses, so only the five whose name is the address's own
+  // name are joined, by hand, here
+  bookA: (src) => {
+    const L = src.replace(/<[^>]+>/g, '\n').split('\n').map(s => s.trim()).filter(Boolean);
+    const at = L.findIndex((s, i) => s === 'Appendix A' && L[i + 1] === 'The Coherent Opposite Library');
+    if (at < 0) return [];
+    const A = L.slice(at).join(' ');
+    return [['Anti-Shame', 2], ['Anti-Codependence', 21], ['Worth', 44], ['Anti-Anxiety', 45], ['Anti-Silence', 65]].map(([nm, n]) => {
+      const m = A.match(new RegExp(nm + ' Root: .{0,300}?Replacement: (.{10,200}?) Somatic'));
+      return m ? ['node:' + n, '#Appendix A ' + nm, ext({ d2: { opposite: m[1] } })] : [null, '#' + nm];
+    });
+  },
+  deepreg: j => j.records.map(r => [/domain/i.test(r.recordType + ' ' + r.layer) ? 'dom:' + r.canonicalName : /archetype/i.test(r.recordType) ? 'arch:' + r.canonicalName : null,
+    '#' + r.id, ext({ d1: { definition: r.definition } })]),
+  // hidden figures: joined to a descent step by the behaviour word it prints
+  shadow: j => j.records.map(r => ['descent:' + r.def, '#' + r.id, ext({ d2: { opposite: r.oppositeDefinition },
+    d3: { move: r.behavior, trigger: r.triggerMechanism, scene: r.livedExample, inversion: r.practice } })]),
+  dom19: (j, T) => j.records.map(r => ['dom:' + nowDomain(T, r.name), '#' + r.name, ext({ d1: { definition: r.clear }, d2: { opposite: r.distorted } })]),
   celestial: (j, T, table) => {
     const R = Array.isArray(j) ? j : (j.records || Object.values(j).find(Array.isArray) || []);
     const keys = Object.keys(T[table] || {});
@@ -662,7 +791,7 @@ function sweep(T, R) {
     catch (e) { notes.push('UNREADABLE ' + s.id + ': ' + s.repo + ' ' + s.ref + ':' + s.path + ' did not resolve. Fetch it, or fix the manifest.'); continue; }
     const [ad, table] = s.adapter.replace(/^presence:/, 'celestial:').split(':');
     let rows;
-    try { rows = ad === 'hcxmodes' ? ADAPT.hcxmodes(text) : ADAPT[ad](JSON.parse(text), T, table); }
+    try { rows = ad === 'hcxmodes' || ad === 'bookA' ? ADAPT[ad](text) : ADAPT[ad](JSON.parse(text), T, table); }
     catch (e) { notes.push('UNREAD ' + s.id + ': adapter ' + ad + ' failed, ' + e.message); continue; }
     let mapped = 0, stray = [];
     rows.forEach(([id, loc, x]) => {
@@ -694,6 +823,7 @@ function main(argv) {
     else if (a === '--missing') mode = 'missing';
     else if (a === '--gate') mode = 'gate';
     else if (a === '--sweep') mode = 'sweep';
+    else if (a === '--library') mode = 'library';
     else { console.log('FAIL unknown option ' + a); return 1; }
   }
   const T = loadEngine(engine);
@@ -716,14 +846,15 @@ function main(argv) {
     const notes = sweep(T, R);
     notes.forEach(n => console.log('  ' + n));
     const cats = [...new Set(R.map(r => r.cat))];
-    console.log('\n' + 'category'.padEnd(26) + '   n  found  D3 full  D4 full  all  (now: found means content in at least one location outside the engine)');
+    console.log('\n' + 'category'.padEnd(26) + '   n  found  D3 full  D4 full  all  stock  (now: found means content in at least one location outside the engine)');
     cats.forEach(c => {
       const a = R.filter(r => r.cat === c);
       console.log(c.padEnd(26).slice(0, 26) + String(a.length).padStart(4) + String(a.filter(r => r.at.length).length).padStart(7)
-        + String(a.filter(r => r.wired.g.D3 === 'P').length).padStart(9) + String(a.filter(r => r.wired.g.D4 === 'P').length).padStart(9) + String(a.filter(r => r.wired.pass).length).padStart(5));
+        + String(a.filter(r => r.wired.g.D3 === 'P').length).padStart(9) + String(a.filter(r => r.wired.g.D4 === 'P').length).padStart(9) + String(a.filter(r => r.wired.pass).length).padStart(5) + String(a.filter(r => r.stock).length).padStart(7));
     });
     const gain = COMP.map(k => k + ' ' + R.filter(r => r.c[k] !== 1 && r.wired.c[k] === 1).length).join(', ');
-    console.log('\nrecords found in at least one location: ' + R.filter(r => r.at.length).length + ' of ' + R.length);
+    console.log('\n' + stockLine(R));
+    console.log('records found in at least one location: ' + R.filter(r => r.at.length).length + ' of ' + R.length);
     console.log('components that would become full if every location were wired: ' + gain);
     console.log('if every location were wired: ' + R.filter(r => r.wired.pass).length + ' of ' + R.length + ' pass all four depths; D3 ' + R.filter(r => r.wired.g.D3 === 'P').length
       + ', D4 ' + R.filter(r => r.wired.g.D4 === 'P').length + '. None of it is owner approved.');
@@ -732,7 +863,8 @@ function main(argv) {
       locations: r.at.map(e => ({ where: e.where, passes: e.passes, full: COMP.filter(k => e.o[k] === 1), partial: COMP.filter(k => e.o[k] > 0 && e.o[k] < 1), refused: e.errors })) })), null, 1));
     return 0;
   }
-  if (json) fs.writeFileSync(json, JSON.stringify(R.map(r => ({ id: r.id, cat: r.cat, nm: r.nm, depth: r.g, pass: r.pass, ownerApproved: !!r.ownerApproved,
+  if (mode === 'library') { fs.writeFileSync(LIBRARY, libraryText(T, R)); console.log('wrote records/README.md'); return 0; }
+  if (json) fs.writeFileSync(json, JSON.stringify(R.map(r => ({ id: r.id, cat: r.cat, nm: r.nm, stock: r.stock, depth: r.g, pass: r.pass, ownerApproved: !!r.ownerApproved,
     depthFrom: r.depthFrom || null, missing: r.missing, components: r.c, errors: r.errors || [] })), null, 1));
   if (mode === 'record') {
     const r = R.find(x => x.id === rec);
@@ -749,9 +881,9 @@ function main(argv) {
   orphanDepth.forEach(k => console.log('FAIL depth record ' + k + ' names no record'));
   collide.forEach(k => console.log('FAIL depth record ' + k + ' is carried by both engine tables'));
   if (drafts) console.log('\nwith ' + Object.keys(D0).length + ' draft depth records from ' + drafts + ' laid over the canon. Drafts are not canon.');
-  console.log('\n' + headline(measure(R)));
+  console.log('\n' + headline(measure(R)) + '\n' + stockLine(R));
   return orphanDepth.length || collide.length ? 1 : 0;
 }
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));
-module.exports = { loadEngine, inventory, judgeDepth, registry, measure, sweep, ADAPT };
+module.exports = { loadEngine, inventory, judgeDepth, registry, measure, sweep, stockOf, ADAPT };

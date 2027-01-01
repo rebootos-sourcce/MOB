@@ -55,10 +55,16 @@ var THRM_T=0;
 function thrMarkSoon(){clearTimeout(THRM_T); THRM_T=setTimeout(function(){thrMarkPaint(); questRingPaint();},0);}
 function thrMarkOpen(){
  var row=thrMarkRow(); if(!row)return false;
- setTab(TAB.STORY); if(typeof stHello==='function')stHello();
+ /* OFF THE STORY PAGE IT OPENS WHERE THEY ARE, 1 January: this press was the
+    CQ button that "takes me to the story page" */
+ var here=S.tab!==TABREAL(TAB.STORY);
+ if(here){stkSayIdle(); stkSayJournalOff(); seaqHereOpen('thread');}
+ else if(typeof stHello==='function')stHello();
  memPin(row.id,row.p);
  srcThrTold(thrOffered(CURP.id,Date.now(),true,srcThrOff()));
- hubSay(thrWhere(CURP.id,Date.now(),row.p).line);
+ var line=hubThrPickup({row:row}).say;
+ if(here)seaqHereSaid(line);
+ hubSay(line);
  thrMarkPaint();
  return true;}
 if(typeof document!=='undefined'){

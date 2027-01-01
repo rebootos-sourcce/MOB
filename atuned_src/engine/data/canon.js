@@ -223,7 +223,7 @@ var SABAUTH={
  'Hero':"Pride + Overcommitment + Self-importance",
  'Hyper-Rational':"Dismissal of emotions + Arrogance + Skepticism",
  'Hyper-Vigilant':"Paranoia + Panic + Fear",
- 'Intellectualizer':"Overanalysis + Detachment from feelings + Arrogance",
+ 'Intellectualizer':"Stuck In My Head + Detachment from feelings + Arrogance",
  'Loner':"Distrust + Fear of intimacy + Independence",
  'Martyr':"Self-pity + Resentment + Sacrificial over-giving",
  'Negotiator':"Doubt + Procrastination + Lack of effort",
@@ -439,6 +439,19 @@ const INFER_NM={'Sacral Drifter':'Seducer',
  'Field Anchor Above':'Untethered',
  'Field Anchor Below':'Uprooted'};
 function inferNm(rule){return INFER_NM[rule]||rule;}
+/* EACH OF THE SIXTEEN HAS ITS OWN OPPOSITE, 1 January 2027, approved by the
+   owner with the four names in nodes.js (ADDR_NM). A person you would want to
+   be, in place of the opposite of the feeling underneath. The one table and
+   the one reader; a saboteur with no row answers '' and its surface says what
+   it said before. */
+const SAB_OPP={'Entitled':'Grateful','Never Enough':'Enough','Rescuer':'Ally',
+ 'Hijacked':'At the Wheel','Fixated':'Flexible','Raw Nerve':'Steady',
+ 'One-Upper':'Team Player','Rival':'Fan','Seducer':'True Partner',
+ 'Heartbroken':'Open-Hearted','Indispensable':'Loved Anyway',
+ 'Spin Doctor':'Straight Shooter','God Wrestler':'Peacemaker',
+ 'Lost Soul':'Found','Untethered':'Connected','Uprooted':'Rooted'};
+function sabOpp(nm){var b=String(nm||'').replace(/\s+overshot$/i,'');
+ return Object.prototype.hasOwnProperty.call(SAB_OPP,b)?SAB_OPP[b]:'';}
 /* WHOSE NAME IT IS, shown beside the name: Positive Intelligence for
    Chamine's ten, Atuned for the sixteen above, nothing for the rest */
 function sabFrom(nm){
@@ -1064,14 +1077,13 @@ function nodeStateOf(w){
  var x=weightShown(w);
  for(var i=0;i<NODESTATE_PROPOSED.length;i++) if(x>=NODESTATE_PROPOSED[i].at)return NODESTATE_PROPOSED[i];
  return NODESTATE_PROPOSED[NODESTATE_PROPOSED.length-1];}
-/* THE DOTS A PANEL FACE DRAWS BESIDE THE WORD, 28 December, approved as his
-   table: flowing none, then 2, 3, 4 and 5. One dot is left unused. Panels say
-   the word and the dots and keep the percent for hover, tap and the drill. */
-NODESTATE_PROPOSED.forEach(function(s,i){s.dots=[5,4,3,2,0][i];});
 /* A GOOD THING, OR A SHARE, IS NEVER IMPAIRED. Coherence, vitality, radiance,
    flow and the six action shares run the other way, more is more, so they get
    words of their own and one dot for each fifth. The team's pick. Read off the
-   whole percent the drill prints. */
+   whole percent the drill prints.
+   OVERRIDDEN 31 December: the panels read every row off NERVE5 with the nerve
+   mark, a good thing from its other end (stFace, ui/component.js). Nothing
+   calls amountOf now; it is held by the tests only. */
 const AMOUNTSTATE=[
  {at:81, nm:'full',   dots:5},
  {at:61, nm:'high',   dots:4},

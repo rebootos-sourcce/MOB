@@ -191,10 +191,17 @@ function tabLandFirst(){
      all come through here, with a reading or without one, and all spend the
      landing, so a later link never pulls a person off where they went. The
      reading is not lost: Summary is a press away and holds it. The card that
-     says what to do is tutArm (ui/firstrun.js), armed here and only here. */
+     says what to do is tutArm (ui/firstrun.js), armed here and only here.
+     OVERRIDDEN IN PART, 31 December, his words: "let's have them log into the
+     summary page ... encourage them over to the story page to begin their
+     journey." Somebody who answered the questions lands on Summary, which
+     ends on one button to Story. Nobody else has a reading, so everyone else
+     still lands on Story. The card and the welcome wait for Story either way
+     (tutDoor, ui/firstrun.js). */
   STORE.set(TAB_LANDED_KEY,'1');
  }catch(e){ return false; }
- setTab(TAB.STORY);
+ var quiz=false; try{ quiz=qzFromQuiz(CURP&&CURP.intake&&CURP.intake.reads); }catch(e){}
+ setTab(quiz?TAB.SUMMARY:TAB.STORY);
  try{ if(typeof tutArm==='function')tutArm(); }catch(e){}
  /* and CQ's own welcome in place of the opener, this once (ui/cqname.js) */
  try{ if(typeof cqWelcomeArm==='function')cqWelcomeArm(); }catch(e){}
@@ -263,11 +270,17 @@ function setTab(i){
     as it always has, and only the Story door's own press puts it back to
     the mini view (the bar's listener, below). */
  if((i===TAB.REFLECT||i===TAB.IMPRINTS)&&typeof STV!=='undefined')STV.dash=true;
+ /* THE OLD INTAKE INTEGER IS REFINE CQ WITH EVERY QUESTION (TABFOLD, core) */
+ if(typeof AV!=='undefined'&&AV){
+  if(i===TAB.QUESTIONS){AV.sub='becoming'; AV.face='iq'; AV.drill=null; AV.qall=true; AV.sig='';}
+  /* and any other way anywhere leaves them, with the Avatar itself behind */
+  else if(AV.qall){AV.qall=false; AV.face='story'; AV.sig='';}}
  i=TABREAL(i);
  /* the page Quick's Close goes back to (qpgClose, ui/quickrelease.js) */
  if(i===TAB.QUICK&&S.tab!==TAB.QUICK)QPG_FROM=S.tab;
  if(i===TAB.ENERGETICS&&!TAB_HELD_OPEN)i=TAB.INTAKE;
  if(typeof mtTab==='function')mtTab(i);
+ if(typeof friendSaw==='function')friendSaw(i);
  /* A PLAYING HARMONIC SIGNATURE ENDS WITH ITS PAGE, AVF-17 (ui/avharm.js):
     moving to another tab is one of the things that ramps it to zero, and
     nothing starts it again but Play */
@@ -513,14 +526,8 @@ function setTab(i){
  if(i===TAB.INTAKE)renderIntake();
  /* the talk's microphone and voice do not follow a person off the Avatar */
  else rqLeave();
- /* THE INTAKE PAGE BORROWS THE QUESTIONS' HOST, round OG. intakeui.js draws
-    into #iqbody by id and the Avatar's menu already lends that host out and
-    takes it back, so this does the same: the host goes into #iqp, shown, and
-    is drawn. avShowIntake puts it home again the next time the Avatar paints. */
- if(i===TAB.QUESTIONS){
-  var iqh=$('iqbody'), iqp=$('iqp');
-  if(iqh&&iqp){if(iqh.parentNode!==iqp)iqp.appendChild(iqh); iqh.hidden=false;}
-  if(typeof renderIntake==='function')renderIntake();}
+ /* Refine CQ's every question screen goes up or comes down with the tab */
+ if(typeof avQallSync==='function')avQallSync();
  /* GAMES IS ITS OWN TAB AGAIN AND THIS DISPATCH DID NOT KNOW.
 
     Knowledge used to carry Games as a folded surface, and this rendered both
@@ -649,7 +656,7 @@ function tabTop(i){
    if(k===TAB.STORY&&typeof STV!=='undefined'&&STV)STV.dash=false;
    /* and the Avatar door is the Avatar, 11 December, his words: "Avatar is
       automatic when you click the link" (avSubsPill, ui/avatarui.js) */
-   if(k===TAB.INTAKE&&typeof AV!=='undefined'&&AV&&AV.sub!=='becoming'){AV.sub='becoming'; AV.sig='';}
+   if(k===TAB.INTAKE&&typeof AV!=='undefined'&&AV&&(AV.sub!=='becoming'||AV.qall)){AV.sub='becoming'; AV.sig=''; if(AV.qall){AV.qall=false; AV.face='story';}}
    pageTo(k);});});
 }());
 /* WHICH DOOR READS AS PRESSED, 4 December. Story and Reflect are one page,
@@ -846,6 +853,13 @@ function lightRead(){
 function lightKeep(k){
  try{ if(typeof STORE_BOUND==='undefined'||!STORE_BOUND)return false; STORE.set(LIGHT_KEY,k); return STORE.get(LIGHT_KEY)===k; }
  catch(e){ return false; }}
+/* THE MOON ON THE BAR, 1 January 2027. Pressed is dark, and it is drawn and
+   named off the same row of the table Display reads. */
+function lightBtn(){
+ var b=$('moonbtn'), d=LIGHTINGS[1], on=S.theme===d[0]; if(!b)return;
+ b.title=d[1]; b.setAttribute('aria-pressed',on?'true':'false');
+ b.querySelector('path').setAttribute('d',d[3]);
+ b.onclick=function(){setLighting(on?LIGHT_HOME:d[0]); if(S.tab===TAB.SETTINGS&&typeof renderAccount==='function')renderAccount();};}
 /* ANY NAME THAT IS NOT ONE OF THE TWO IS SNOW, silently. */
 function setLighting(k,boot){
  k=lightKnown(k)?k:LIGHT_HOME;
@@ -853,7 +867,7 @@ function setLighting(k,boot){
  S.theme=k;
  document.body.classList.add('snow');
  document.body.classList.toggle('snowdark',k==='snowdark');
- twinPaint();
+ twinPaint(); lightBtn();
  /* the CQ ring's rim stands on the page, so its ink is the page's */
  if(window.SrcFace&&SrcFace.inkRead)SrcFace.inkRead();
  rebuildSwatches(); render();

@@ -423,6 +423,8 @@ function medStart(spec,len){
  medClaim(); medStop(true); if(typeof medAudioShut==='function')medAudioShut();
  MEDP.ac=ac; MEDP.spec=spec; MEDP.plan=medPlan(spec,len,medOrderNow());
  MEDP.on=true; MEDP.paused=false; MEDP.pos=0; MEDP.ch=-1;
+ /* played once is the Audio button set up (ui/fivebuttons.js) */
+ if(typeof fvHeard==='function')fvHeard();
  MEDP.pid=typeof CURP!=='undefined'&&CURP&&CURP.id;
  sndLook().then(function(on){if(on)medRebuild();});
  medBuild(0); medLayerLoad();

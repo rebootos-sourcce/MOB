@@ -93,7 +93,8 @@ function references(T,R){
   strings(R[k]).forEach(s=>{
    for(const m of s.matchAll(ADDR)){
     const n=N[+m[1]];
-    if(!n||n.k!==m[2]){out.push(k+': '+m[0]+' is '+(n?n.k:'no address'));continue;}
+    /* a research record keeps the name the row had when it was written (n.was, ADDR_NM) */
+    if(!n||(n.k!==m[2]&&n.was!==m[2])){out.push(k+': '+m[0]+' is '+(n?n.k:'no address'));continue;}
     const own=lib&&lib.nids.indexOf(+m[1])>=0, said=/NODES files $/i.test(s.slice(0,m.index))||/not one of its addresses/.test(s);
     if(code&&!own&&!said)out.push(k+': '+m[0]+' is not one of its SAB_LIB addresses');}
    for(const m of s.matchAll(CF)){

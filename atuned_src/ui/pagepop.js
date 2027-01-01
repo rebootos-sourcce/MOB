@@ -152,7 +152,7 @@ var PP_PAGES={
   ['The bar','What gets through, what is held, what is not built yet.','bar',function(){return ppSum('#sumbody .fmla, #sumbody .sum-hero');}],
   ['Birth details','Signs and numbers from older traditions.','star',function(){return ppSum('#sumstackl .ss-bar');}],
   ['Ask about it','Press SeaQ to talk any of it through.','talk',function(){return ppSum('#sumtalkb');}]]},
- iqp:{nm:'Intake',why:'There is the you in the job interview and the you in traffic. Answer as the second one. Your stories show what is loaded; these answers show how you keep your word.',
+ iqp:{nm:'Refine CQ',why:'There is the you in the job interview and the you in traffic. Answer as the second one. Your stories show what is loaded; these answers show how you keep your word.',
   q:'Where do you want to start?',picks:[['Head','3rd Eye',5],['Throat','Throat',4],['Chest','Heart',3],['Gut','Solar',2]].map(function(x){
    return [x[0],'Press 0, never, to 10, every time.',x[2],function(){return ppPress(ppEl('.iqp-stn',x[1]));}]; })},
  ana:{nm:'Analytics',why:'Like that kitchen drawer: you know it is full, you could not say of what. This tips it out, biggest first, so you know where to start.',

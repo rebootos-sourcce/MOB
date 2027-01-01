@@ -1192,6 +1192,8 @@ function qrGo(text,ids,limit,total,marks){
  var o=qrOpen(text,ids,limit,true,total,marks);
  if(!o.t)return Promise.resolve(qrFail(o.code));
  var t=o.t, runId=RUN.id, profile=CURP, scope='device:'+runId;
+ /* which preset button, if any, this run came from (ui/presets.js) */
+ if(typeof presetRan==='function')presetRan(runId,t);
  /* THE VOICE DECIDES THE MODE, AT THE PRESS AND NEVER AFTER, 4 December. With
     Voice on, every line goes to the voice provider, and the person's own
     clause in a line there is unapproved external narrative processing
@@ -1436,9 +1438,15 @@ if(typeof atuResize==='function')atuResize(qpgGrow);
    heaviest addresses on this record by their own charge, the order every
    door sorts by (relRerunPick). Never an empty plan from a sentence. */
 function qpgIds(text){
+ /* a preset button's words as it put them (presetExact, ui/presets.js) */
+ var kept=typeof presetExact==='function'?presetExact(text):[];
+ if(kept.length)return [kept[0].i];
  var f=qrFoundFromText(text).map(function(n){return n.i;});
  /* words that name an address are the person asking for it, today or not */
  if(f.length)return f;
+ /* a preset's line that names none has its own address (ui/presets.js) */
+ var own=typeof presetAt==='function'?presetAt(text):[];
+ if(own.length)return [own[0].i];
  /* words that name none: the heaviest addresses this record carries that have
     not been released today (relDayFresh), so asking twice in a day never serves
     the same three twice. When everything heavy is done for today, none. */
@@ -1462,8 +1470,12 @@ function qpgRun(raw,mkUse,box,total,pick,unsaid){
  if(!t){status(qrStartSay('input'),'fail'); if(box)box.focus(); return;}
  if(typeof srcSafe==='function'&&(srcSafe(t)||srcSafe(t.normalize('NFKC')))){
   status(qrStartSay('safety-route'),'fail'); return;}
+ if(typeof presetBare==='function'&&presetBare(t)){status('Type what it is after those words, then press Start.','fail'); if(box)box.focus(); return;}
+ /* words that name an addiction open the grip release and no other, 31 December (engine/grip.js) */
+ var grip=!pick&&(gripIn(t)||gripHint(t));
+ if(grip){var told=qrStoryOf(t); if(typeof sfx==='function')sfx('tap'); gripOpen(grip.thing,tot,told?{story_t:told.t}:undefined); if(RUN.open&&typeof presetRan==='function')presetRan(RUN.id,t); return;}
  var ids=pick||qpgIds(t);
- if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'Nothing on this record is open to release yet.','fail'); return;}
+ if(!ids.length){status(Object.keys(relDayRead()).length?'Everything this record carries has been released today. Name a pattern to release it again.':'These words name no feeling yet, and this record holds nothing else to release. Add how it feels, such as afraid, ashamed or angry, then press Start.','fail'); return;}
  if(typeof sfx==='function')sfx('tap');
  if(typeof showOnly==='function'&&showOnly()){
   /* A WORKED EXAMPLE SHOWS THE POP-UP AND RUNS NOTHING (the 16 October
@@ -1524,7 +1536,7 @@ function qpgRender(){
   h.innerHTML='<div class="qpg-col">'
    /* the phone's way out (qpgCss): first in the keyboard order, on the title's row, hidden on the computer */
    +'<button type="button" class="qpg-x" id="qpg-x" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-   +'<h1 class="qpg-t"><i class="qpg-mark">'+QPG_BOLT+'</i><span>Quick Release</span></h1>'
+   +'<h1 class="qpg-t"><i class="qpg-mark">'+QPG_BOLT+'</i><span>Quick release</span></h1>'
    /* the order in the page is the keyboard order: the line, the two sounds, the stops, the bolt. The
       stylesheet puts the sounds left of the line and the stops beside the title */
    +'<div class="qpg-field"><div class="qpg-in">'
@@ -1563,7 +1575,8 @@ function qpgRender(){
     overwrite a setting the person made. ui.qpgbin notes it was offered, so a later choice,
     on or off, is never touched. */
  stToneDefault();
- qpgSync();}
+ qpgSync();
+ if(typeof presetsMount==='function')presetsMount(h);}
 /* THE RELEASE POP-UP, the ready screen of a Quick Release run, drawn from the
    approved comp. relRender calls it where it used to draw the full screen
    ready page; the ids (relx, relqrgo) are the ones release.js already binds,

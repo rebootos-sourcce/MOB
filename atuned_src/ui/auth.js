@@ -99,6 +99,7 @@ function authKeep(s){
 function authForget(){
  /* the owner's full access is for the session that earned it */
  if(typeof planOwnerSet==='function')planOwnerSet(false);
+ if(typeof planSeen==='function')planSeen(null);
  var gone=authKeep(null);
  if(typeof pracLiveForget==='function')pracLiveForget();
  return gone; }
@@ -712,6 +713,7 @@ function authCall(method,path,body,token,blob,base,extraHeaders,wait,abortSignal
      would throw away the status along with the page. */
   req.then(function(res){
     if(tsamp)srcTimingMark('responseHeaders',tsamp);
+    if(typeof talkSeen==='function'&&path.indexOf('/voice/')>0)talkSeen(res);
     if(blob&&res.ok)return res.blob().then(function(b){ return {ok:true, status:res.status, body:b}; },
      function(){ return {ok:false, status:res.status, body:null}; });
     return res.text().then(function(t){
@@ -1421,7 +1423,7 @@ var AUTH_VOICE_TALK_MS=9000;
 /* A PLAN'S MONTH OF TALKING IS NOT A DAY'S CAP. The voice answers both with a
    429, and only the body's code talk_month says the month is used up, so only
    that code is worded as a month. Every other 429 keeps the day's words. */
-var VOICE_MONTH_SAY='This month\'s talking time is used up. Typing still works.';
+var VOICE_MONTH_SAY='That\u2019s our talking time for this month. I\u2019m still here, so type to me.';
 function voiceMonth(status,code){return status===429&&code==='talk_month';}
 function authVoice(text,style,voice,signal,wait){
  text=authVoiceText(text);
@@ -1432,6 +1434,7 @@ function authVoice(text,style,voice,signal,wait){
  if(!s)b.device=authVoiceDevice();
  return authCall('POST','/v1/voice/synthesize',b,s?s.token:null,true,undefined,undefined,wait,signal).then(function(r){
   if(r.ok&&r.body&&typeof r.body.size==='number'&&r.body.size>0)return {ok:true, blob:r.body};
+  if(voiceMonth(r.status,r.body&&r.body.code)&&typeof talkRefused==='function')talkRefused();
   return {ok:false, status:r.ok?502:r.status, late:!!r.late,
    code:r.body&&typeof r.body.code==='string'?r.body.code:''};});}
 /* RAW PCM, PLAYED AS IT ARRIVES, 22 December. The mp3 stream is appended to a
@@ -1605,9 +1608,11 @@ function authVoiceStream(text,style,voice,signal){
   return fetch(AUTH_API+'/v2/voice/stream',{method:'POST',headers:h,body:JSON.stringify(b),
    signal:ctl.signal,cache:'no-store',credentials:'omit'});
  }).then(function(r){
+  if(typeof talkSeen==='function')talkSeen(r);
   var type=r.headers.get('content-type')||'',pcm=/^audio\/pcm(?:;|$)/i.test(type);
   /* a 429's code is read before close(), which aborts the body with it */
   if(!closed&&r.status===429)return r.json().catch(function(){return null;}).then(function(j){
+   if(j&&j.code==='talk_month'&&typeof talkRefused==='function')talkRefused();
    close();return {ok:false,status:429,code:j&&typeof j.code==='string'?j.code:'',cancelled:!!(signal&&signal.aborted)};});
   if(closed||!r.ok||!r.body||!(pcm||/^audio\/mpeg(?:;|$)/i.test(type))){
    close();return {ok:false,status:r.ok?502:r.status,cancelled:!!(signal&&signal.aborted)};
@@ -1707,6 +1712,9 @@ function authTalkState(){
       Only a server that says so is sent the names. */
    wantsReady:b.wantsRevision===SRC_TALK_WANTS_REVISION,
    catchReady:b.catchRevision===CATCH_REVISION,
+   friendReady:b.friendRevision===SRC_FRIEND_REV,
+   storiesReady:b.storiesRevision===SEAQ_STORIES_REV, storiesFor:String(b.storiesFor||''),
+   hearReady:b.hearRevision===HEAR_REVISION,
    pictureReady:b.pictureRevision===SRC_PICTURE_REVISION,
    recentMax:typeof b.recentMax==='number'&&b.recentMax>8?Math.floor(b.recentMax):0};
   if(r.ok&&b&&b.version===2&&b.v1&&b.v1.state==='configured-off')
@@ -1780,13 +1788,21 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  /* the same words, read for one heavy thing in them (engine/catch.js), 24
     December. Nothing more is sent: this asks for a field back. */
  if(more&&more.catching)b.catchRevision=CATCH_REVISION;
+ if(more&&more.hearing)b.hearRevision=HEAR_REVISION;
  /* the picture of this talk, for the reply to keep (engine/cqnote.js) */
  if(more&&typeof more.picture==='string'){b.pictureRevision=SRC_PICTURE_REVISION; if(more.picture&&!held(more.picture))b.picture=more.picture;}
  /* the names of what CQ can do, never anything about the person */
  if(Array.isArray(abilities)&&abilities.length)b.abilities=abilities;
  if(revision&&claims)Object.assign(b,claims);
+ /* the companion (ui/srcfriend.js), absent with its switch off */
+ var F=more&&more.friend;
+ /* the server lists a question and the other recovery acts only beside this, and refused the turn without it */
+ if(F){b.friendRevision=SRC_FRIEND_REV; b.conversationRevision=SRC_TALK_RECOVERY_REVISION; if(F.lab)b.lab={prompt:'v3'}; if(F.map.length)b.map=F.map;
+  if(F.note&&b.provider){b.consentVersion=3; if(F.record)b.record=F.record; if(F.next)b.next=F.next; if(F.goal)b.goal=F.goal;
+   if(F.stories){b.storiesRevision=SEAQ_STORIES_REV; b.stories=F.stories; b.older=F.older; if(F.understood)b.understood=F.understood; if(F.onFirst)b.stream=true;}}}
  if(typeof talkLog==='function')talkLog('sent',{b:b});
- return authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){
+ return (b.stream?seaqStream('/v2/talk/reply',b,authTalkToken(),AUTH_TALK_WAIT_MS,abortSignal,F.onFirst):
+   authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal)).then(function(r){
   var j=r&&r.body;
   // Recovery-1 already promises these response fields. The echoed act is
   // transport consistency, not a judgment of what the reply actually does.
@@ -2110,6 +2126,9 @@ function paidWelcomeOpen(){
    "done" with no live plan yet is waited on, a few reads apart, rather than
    read once as no plan. The wait is said, and so is its end. */
 function authPlanBack(back,b){
+ /* what was taken this month, for the price on the person's own card
+    (planMyPrice, engine/plan.js). Read and never stored. */
+ planSeen(b);
  var took=authPlanTake(b);
  if(back==='cancelled'){ status('Checkout was closed before paying, so nothing was charged.'); return took; }
  /* BACK FROM MANAGE BILLING. Stripe sends the browser back the moment a

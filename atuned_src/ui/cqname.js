@@ -10,9 +10,10 @@
    CQ is unsure of cannot be read back aloud. Typed, the line shows it. With
    the microphone on she asks for it again in a form that leaves no doubt.
    ============================================================ */
-var CQN={out:null,done:null,heard:null,pend:null,mem:false,welcome:null};
+var CQN={out:null,done:null,heard:null,pend:null,mem:false,welcome:null,parked:null};
 var CQN_ASK='Hey. What should I call you?';
 var CQN_AGAIN='I want to get your name right. Say call me, then your name.';
+var CQN_LATER='Before we go on, what should I call you?';
 var CQN_KEY='source.cqname';
 function cqNameAsked(){
  if(CQN.mem)return true;
@@ -49,16 +50,27 @@ function cqWelcomeArm(){
  cqWelcomeSet('due');}
 function cqWelcomeIs(q){return String(q||'').indexOf(CQW_OPEN)===0;}
 /* the line CQ asked for their name with, either way it was asked */
-function cqNameAsks(q){return q===CQN_ASK||q===CQN_AGAIN||(cqWelcomeIs(q)&&q.slice(-CQW_NAME.length)===CQW_NAME);}
+function cqNameAsks(q){return q===CQN_ASK||q===CQN_AGAIN||q===CQN_LATER||(cqWelcomeIs(q)&&q.slice(-CQW_NAME.length)===CQW_NAME);}
 function cqWelcomeAvatar(){return hubSetLeft().length===2;}
+/* AFTER THE QUESTIONS THE OFFER IS THEIR STORY, 31 December (DECISIONS.md). They have read their Summary and come
+   here to begin, so SeaQ starts on their lowest law, in the words the Summary used, and asks for one time. */
+function cqWelcomeTell(){
+ var reads=CURP&&CURP.intake&&CURP.intake.reads; if(!qzFromQuiz(reads))return '';
+ var f=qzFull(reads), low=f.first&&f.low.names.indexOf(f.first)>=0;
+ return (low?qzLightOf(f.set)[f.first][1]+' That\u2019s where you are today. ':'')
+  +'Tell me about one '+(f.first?'recent '+qzIngOf(f.set)[f.first]:'thing that bothered you this week')+', and we\u2019ll start there.';}
+function cqWelcomeNext(){return cqWelcomeTell()||(cqWelcomeAvatar()?CQW_PICK:'');}
 /* a line carrying his welcome or the offer, the two the talk limit of 32 words would hold */
-function cqWelcomeOwn(s){return (cqWelcomeIs(s)&&s.indexOf(CQW_SAY)>0)||s.slice(-CQW_PICK.length)===CQW_PICK;}
+function cqWelcomeOwn(s){
+ if((cqWelcomeIs(s)&&s.indexOf(CQW_SAY)>0)||s.slice(-CQW_PICK.length)===CQW_PICK)return true;
+ if(!/start there\.$/.test(s))return false;
+ var t=cqWelcomeTell(); return !!t&&s.slice(-t.length)===t;}
 /* the welcome while it is owed, '' otherwise */
 function cqWelcomeLine(){
  try{if(typeof STORE_BOUND==='undefined'||!STORE_BOUND||STORE.get(CQW_KEY)!=='due')return '';}catch(e){return '';}
  if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly()))return '';
  if(cqWelcomeTold()||srcSpokenTo()){cqWelcomeSet('done'); return '';}
- var f=cqCallName(), ask=cqNameQuestion()?CQW_NAME:cqWelcomeAvatar()?CQW_PICK:'';
+ var f=cqCallName(), ask=cqNameQuestion()?CQW_NAME:cqWelcomeNext();
  return CQW_OPEN+(f?', '+f:'')+CQW_SAY+(ask?' '+ask:'');}
 /* the offer waits the way any offer CQ makes waits, with nothing drawn: they say it or press the buttons */
 function cqWelcomeOffer(){HUB.armed={at:Date.now(),kind:'welcome',pid:CURP.id,nocard:true};}
@@ -82,7 +94,7 @@ function cqWelcomeHeard(line){
 /* the opener's line while the question is theirs to answer, '' otherwise */
 function cqNameQuestion(){
  if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||cqCallName())return '';
- if(CQN.done===CURP.id)return '';
+ if(CQN.done===CURP.id||CQN.parked===CURP.id)return '';
  if(CQN.out!==CURP.id){if(cqNameAsked())return ''; CQN.out=CURP.id;}
  return CQN_ASK;}
 /* THE NEXT THING SAID AFTER IT AND NOTHING LATER, 27 December: the question was still open turns into a talk, a one word
@@ -92,6 +104,19 @@ function cqNameWaiting(){
  var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&!r.mp;});
  var last=said.length?said[said.length-1].q:'';
  return last?cqNameAsks(last):CQN.heard===CURP.id;}
+/* A BUTTON PRESS PARKS THE QUESTION AND NEVER SPENDS IT, 31 December. Reproduced: "Hey. What should I call
+   you?" still waiting, a new person pressed a button, her line about the button closed the question, the next
+   thing said spent it, and their name was never asked again on that browser. It is put by and asked once at
+   the next natural stop (fvNameStop, ui/fivebuttons.js). A question already answered, or spent in an earlier
+   visit, stays so. */
+function cqNamePark(){
+ if(typeof CURP==='undefined'||!CURP||(typeof showOnly==='function'&&showOnly())||cqCallName()||CQN.done===CURP.id)return;
+ if(cqNameAsked()&&CQN.out!==CURP.id&&CQN.heard!==CURP.id)return;
+ CQN.parked=CURP.id; CQN.out=null; CQN.heard=null; CQN.welcome=null; CQN.pend=null; CQN.mem=false;
+ try{localStorage.removeItem(CQN_KEY);}catch(e){}}
+function cqNameLater(){
+ CQN.parked=null; CQN.out=CURP.id; CQN.done=null; CQN.heard=CURP.id;
+ hubSay(CQN_LATER,'talk');}
 /* a word she has just used is not their name */
 function cqNameHers(name){
  var said=(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT).filter(function(r){return r.w==='src'&&r.q&&!cqNameAsks(r.q);}).slice(-3);
@@ -133,14 +158,14 @@ function cqNameTake(v){
  if(!r){cqNamePassed(); return false;}
  var first=r.asked, had=cqCallName();
  CQN.pend=null; CQN.done=CURP.id; cqNameSpend();
- /* asked by the welcome, the next thing is the avatar and not "What's going on?" */
- var av=first&&CQN.welcome===CURP.id&&cqWelcomeAvatar();
- if(r.no){CQN.welcome=null; if(av)cqWelcomeOffer(); hubSay('That\u2019s fine. '+(av?CQW_PICK:'What\u2019s going on?'),'talk'); return true;}
+ /* asked by the welcome, the next thing is the offer and not "What's going on?" */
+ var nx=first&&CQN.welcome===CURP.id?cqWelcomeNext():'', av=nx===CQW_PICK;
+ if(r.no){CQN.welcome=null; if(av)cqWelcomeOffer(); hubSay('That\u2019s fine. '+(nx||'What\u2019s going on?'),'talk'); return true;}
  if(!r.sure){
   if(typeof ST_WANT_LISTEN!=='undefined'&&ST_WANT_LISTEN){CQN.done=null; hubSay(CQN_AGAIN,'talk');}
   else{CQN.pend={pid:CURP.id,name:r.name}; hubSay('Did I get that right, '+r.name+'?','talk');}
   return true;}
  if(!cqNameKeep(r.name)){hubSay('I couldn\u2019t save that. Nothing has changed.','talk'); return true;}
  CQN.welcome=null; if(av&&!had)cqWelcomeOffer();
- hubSay(first&&!had?'Good to meet you, '+r.name+'. '+(av?CQW_PICK:'What\u2019s going on?'):'Okay, '+r.name+'. I\u2019ll call you that.','talk');
+ hubSay(first&&!had?'Good to meet you, '+r.name+'. '+(nx||'What\u2019s going on?'):'Okay, '+r.name+'. I\u2019ll call you that.','talk');
  return true;}

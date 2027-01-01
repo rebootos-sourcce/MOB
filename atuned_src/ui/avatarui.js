@@ -471,7 +471,7 @@ function avStories(){
   if(!e||typeof e.text!=='string'||storyReleased(e,rc))return;
   var ck='name\u0001'+e.text, nm=C&&C[ck]!==undefined?C[ck]:storyOpen(e.text); if(C)C[ck]=nm;
   if(!nm)return;
-  var seen={}, L=parseStoryEntryCached(e,C,CURP.soul).imprints.map(function(im){return BY[im.node];})
+  var seen={}, L=storyShown(parseStoryEntryCached(e,C,CURP.soul)).map(function(im){return BY[im.node];})
    .filter(function(n){if(!n||!n.cf||!(n.sq>0)||seen[n.i])return false; seen[n.i]=1; return true;})
    .sort(function(a,b){return b.sq-a.sq;});
   if(L.length)out.push({story:true,t:e.t,text:e.text,k:nm,nodes:L,ids:L.map(function(n){return n.i;}),i:L[0].i,b:L[0].b,cf:L[0].cf,sq:L[0].sq});});
@@ -796,7 +796,7 @@ function avTags(h){
 function avPoles(notbe){
  var t=String(notbe||'').trim(); if(!t)return [];
  var w={};
- parseStory(t).imprints.forEach(function(im){if(im.fetter)w[im.fetter]=(w[im.fetter]||0)+(im.amt||0);});
+ storySaid(parseStory(t)).forEach(function(im){if(im.fetter)w[im.fetter]=(w[im.fetter]||0)+(im.amt||0);});
  return Object.keys(w).sort(function(a,b){return w[b]-w[a];}).map(function(f){
   var c=CHILD.filter(function(x){return x.nm===f;})[0];
   return c?{from:f, to:c.opp, b:c.seat}:null;}).filter(Boolean).slice(0,3);}
@@ -911,7 +911,7 @@ function avFound(st,b){
  var rows=st.areas[AV_OF[b].k].rows, fw={}, text=[];
  rows.forEach(function(x){
   text.push(x.pair.notbe);
-  avParse(x.pair.notbe).imprints.forEach(function(im){
+  storySaid(avParse(x.pair.notbe)).forEach(function(im){
    if(im.fetter)fw[im.fetter]=(fw[im.fetter]||0)+(im.amt||0);});});
  var out=[];
  Object.keys(fw).sort(function(a,c){return fw[c]-fw[a];}).slice(0,2).forEach(function(f){
@@ -1226,7 +1226,7 @@ function avSub(k){
     going only on the view that shows what it is */
  if(typeof avhStop==='function')avhStop('mode');
  /* and a drill in the Point section is the view's it was opened on */
- AV.drill=null;
+ AV.drill=null; AV.qall=false;
  if(k==='intake'){AV.sub='becoming'; AV.face='iq'; rqArm(); renderAvatar(); return;}
  if(!avSubsShown().some(function(s){return s[0]===k;}))return;
  AV.sub=(AV.sub===k&&k!=='becoming')?'becoming':k; AV.add=null;
@@ -1238,6 +1238,18 @@ function avSub(k){
     Becoming brought the rails back. setTab and colFold refit for the same
     reason; a view change inside this page calls neither. */
  if(typeof fitGrids==='function')requestAnimationFrame(fitGrids);}
+/* EVERY QUESTION, UNDER REFINE CQ. The talk asks the sixty three. The old
+   Intake page also held the birth details, the four letter type and the three
+   blocks beside them, so its renderer is kept whole and stands here, over the
+   stage, with the Avatar's rail still beside it. */
+function avQallOn(){return typeof S!=='undefined'&&S.tab===TAB.INTAKE&&!!AV.qall&&avMode()==='iq';}
+function avQallSync(){
+ var on=avQallOn(), was=document.body.classList.contains('av-qall');
+ document.body.classList.toggle('av-qall',on);
+ var q=document.getElementById('iqbody'), h=document.getElementById('iqp');
+ if(!q||!h)return;
+ if(on){ if(q.parentNode!==h)h.appendChild(q); q.hidden=false; if(!was||!q.firstChild)renderIntake(); }
+ else if(was){ avIqHome(); q.hidden=true; }}
 function avIqHome(){
  /* THE INTAKE PAGE HOLDS THE HOST WHILE IT IS OPEN, AND THIS TOOK IT ANYWAY.
     The first paint of the Avatar on a profile with nothing in it runs this
@@ -1245,14 +1257,14 @@ function avIqHome(){
     #iq, which is hidden on the Intake tab. A stranger who went straight to
     Intake saw an empty page: hostHeight 0 at 1600, measured on a fresh load.
     The host is not inside #avbody on that tab, so a paint cannot take it. */
- if(typeof S!=='undefined'&&S.tab===TAB.QUESTIONS)return;
+ if(avQallOn())return;
  var iq=document.getElementById('iqbody'), home=document.getElementById('iq');
  if(iq&&home&&iq.parentNode!==home)home.appendChild(iq);}
 function avShowIntake(){
  var iq=document.getElementById('iqbody'); if(!iq)return;
  /* THE INTAKE PAGE HAS THE HOST WHILE IT IS OPEN, round OG. avRefresh runs on
     every render and would otherwise take it home and hide it. */
- if(typeof S!=='undefined'&&S.tab===TAB.QUESTIONS)return;
+ if(avQallOn())return;
  /* the Avatar never shows the rows: Refine CQ is a talk (ui/refine.js) */
  avIqHome(); iq.hidden=true;}
 /* A DOOR IN ANOTHER FILE OPENS THIS TAB TO ANSWER A QUESTION: Summary's
@@ -2083,7 +2095,7 @@ function renderAvatar(){
  if(AV.sub==='becoming'){
   /* REFINE CQ IS A TALK, 26 December: it takes the centre on its own, the
      figure and the cards stand down (ui/refine.js) */
-  if(AV.face==='iq')h+=rqHTML();
+  if(AV.face==='iq')h+=AV.qall?'':rqHTML();
   else h+=avHero(st);
   /* CYCLES, RITUALS AND RUNNING ARE OFF THIS PAGE, 21 November, his words on
      the avatar system: as real a priority as the ritual, and these three
@@ -2127,6 +2139,7 @@ function renderAvatar(){
  AV.sig=avSig();
  avBind(host,st);
  rqBind(host);
+ avQallSync();
  /* the figure is moved into the fresh ring's slot after the paint, and the
     three rail sections read the same state the stage was drawn from: the
     point and the mask on the left, the summary on the right */
@@ -2440,7 +2453,7 @@ function avSeatAdd(b){
  if(!statusSaved()){
   if(old)P[at]=old; else P.pop();
   av.built=was.built; av.at=was.at; av.status=was.status; return;}
- var send=!old||old.notbe!==pr.notbe, p=parseStory(pr.notbe), k=p.imprints.length, msg;
+ var send=!old||old.notbe!==pr.notbe, p=parseStory(pr.notbe), k=p.imprints.length||p.put.length, msg;
  if(send&&k&&S.who===0){
   var before=storyNow();
   applyStory(pr.notbe); applyStoryAddr(pr.notbe); verpApply(pr.notbe); leanApply(pr.notbe);
@@ -2455,7 +2468,9 @@ function avSeatAdd(b){
      commit makes it (pSaveSnap, engine/schema.js), not two that can half land */
   pSaveSnap();
   var sv=(typeof saveState==='function')?saveState():{ok:true};
-  msg=sv.ok?(old?'Changed. ':'Added. ')+k+(k===1?' imprint':' imprints')+' written to the field.'
+  var ns=storyShown(p).length;
+  msg=sv.ok?(old?'Changed. ':'Added. ')+(ns?ns+(ns===1?' imprint':' imprints')+' written to the field.'
+    :'No feeling was named, so nothing went to the field.')
    :'The story is kept, and the journal entry was not saved. Storage is full or blocked.';
   if(!sv.ok){status(msg,'fail');}
   else status(msg);

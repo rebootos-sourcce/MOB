@@ -114,9 +114,9 @@ function sonifyBand(band,mode){
         and when that is more than SONIFY_SCOPE_CAP, the distinct seat anchors
         of those leaves, which are registered data and never more than seven.
         Never an average, a mean pitch or a transposition.
-     no selection                                   the seat anchors of the
-        seats holding charge in the reading, so the hum is the active field;
-        an unread or empty field is silence
+     no selection                                   the heaviest few places of
+        this reading, voiced by its CQ (sonifyFieldScope); an unread field or
+        one with nothing held is silence
      any kind with no leaves (a law, a mask, a domain...)   the field scope,
         and why says so; it never guesses a tone for it
    An address with no registered tone contributes nothing. The cap is the one
@@ -133,31 +133,72 @@ function sonifyScopeOf(ident,kind,carriers,why){
   .sort(function(a,b){return a.hz-b.hz;});
  return {key:ident+'@'+list.map(function(c){return c.hz;}).join(','),kind:kind,carriers:list,why:why||''};
 }
-function sonifyFieldScope(r,why){
- var seats=(r&&!r.unread&&r.seats)?r.seats.filter(function(s){return s&&s.weight>0;}):[];
- return sonifyScopeOf('field','field',seats.map(function(s){return sonifySeatCarrier(s.seat);}),
-  why||(!r||r.unread?'no reading yet':seats.length?'':'no point holds charge'));
-}
+/* THE FIELD IS THE PERSON'S OWN, 31 December. His words: "If I toggle between
+   different people with different CQ, all fully zoomed out, and I hit their
+   tones, it seems to be playing the same tone over and over again." It was.
+   The field scope named the seven point notes for every point holding any
+   charge at all, which is nearly everyone, and charge moved only the loudness.
+
+   So the field is now the heaviest few PLACES, each at its own register tone.
+   A place's pitch still never moves (15 December): what differs between two
+   people is which places sound, how loud each is, and how the chord is voiced.
+
+     which    heaviest charge first, the lower address first on a tie, so one
+              reading is always one sound
+     how many three at CQ 100, four in the middle, five at CQ 0
+     how close two chosen tones keep a ratio apart, from SONIFY_GAP_LOW at CQ 0
+              to SONIFY_GAP_HIGH at CQ 100, and never under SONIFY_APART_HZ,
+              under which the ear hears one wavering pitch and not two
+     how loud the place's charge, times a share by its rank, so the heaviest
+              one leads clearly even where several hold the same charge
+     how rough one less CQ, handed to the player, which gives a low CQ chord
+              more upper harmonics and a high one nearly none
+
+   A CQ that is still waiting on laws (cqSuff) reads as the middle: a floor is
+   not a low score. */
+var SONIFY_APART_HZ=21, SONIFY_GAP_LOW=1.04, SONIFY_GAP_HIGH=1.26,
+    SONIFY_RANK_W=[1,0.55,0.38,0.28,0.22];
+function sonifyCoherence(r){
+ var c=cqFigure(r);
+ return c===null?0.5:Math.max(0,Math.min(1,c/100));}
+function sonifyFieldScope(r,why,mode){
+ var read=!!r&&!r.unread, held=read&&r.carrying?r.carrying.slice():[];
+ var c=read?sonifyCoherence(r):0.5, want=3+Math.round((1-c)*2),
+     ratio=SONIFY_GAP_LOW+(SONIFY_GAP_HIGH-SONIFY_GAP_LOW)*c, picked=[];
+ held.sort(function(a,b){return b.sq-a.sq||a.i-b.i;});
+ for(var i=0;i<held.length&&picked.length<want;i++){
+  var reg=sonifyRegister({kind:'address',id:held[i].i},mode||'harmonic');
+  if(!reg||reg.hz===null)continue;
+  if(picked.some(function(p){
+   return Math.abs(p.hz-reg.hz)<Math.max(SONIFY_APART_HZ,Math.min(p.hz,reg.hz)*(ratio-1));}))continue;
+  picked.push({hz:reg.hz,source:reg.source,id:held[i].i,w:held[i].sq*SONIFY_RANK_W[picked.length]});}
+ var sc=sonifyScopeOf('field','field',picked,
+  why||(!read?'no reading yet':picked.length?'':'nothing held'));
+ sc.rough=Math.round((1-c)*100)/100;
+ /* the balance and the voicing are part of what sounds, so two people with the
+    same places are still two scopes and a switch between them is heard */
+ sc.key+='|'+sc.carriers.map(function(x){return x.w.toFixed(2);}).join(',')+'|'+sc.rough;
+ return sc;}
 function sonifyScope(sel,r,mode){
  if(mode!=='linear'&&mode!=='harmonic')return null;
- if(!sel||typeof sel!=='object'||Array.isArray(sel)||!sel.kind)return sonifyFieldScope(r);
+ if(!sel||typeof sel!=='object'||Array.isArray(sel)||!sel.kind)return sonifyFieldScope(r,'',mode);
  var k=sel.kind, ids;
  if(k==='addr'||k==='atom'){
   var one=Number.isInteger(sel.i)?sonifyRegister({kind:'address',id:sel.i},mode):null;
-  if(!one)return sonifyFieldScope(r,'that address is not registered');
+  if(!one)return sonifyFieldScope(r,'that address is not registered',mode);
   if(one.hz===null)return sonifyScopeOf('address:'+sel.i,'address',[],'that address has no registered tone');
   return sonifyScopeOf('address:'+sel.i,'address',[{hz:one.hz,source:one.source,id:sel.i}],'');
  }
  if(k==='seat'){
   var sc=typeof sel.nm==='string'?sonifySeatCarrier(sel.nm):null;
-  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no tone anchor');
+  return sc?sonifyScopeOf('seat:'+sel.nm,'seat',[sc],''):sonifyFieldScope(r,'that point has no tone anchor',mode);
  }
  if(SONIFY_SCOPE_SPACE[k]){
   var tag=k+':'+sel.nm;
   if(k==='fet')ids=sonifyPatternIds({parts:W.filter(function(n){return n.cf===sel.nm;})});
   else{
    var o=(r&&!r.unread&&typeof sel.nm==='string')?insFind(r,k,sel.nm):null;
-   if(!o)return sonifyFieldScope(r,'that '+k+' is not in this reading');
+   if(!o)return sonifyFieldScope(r,'that '+k+' is not in this reading',mode);
    ids=sonifyPatternIds(o);
   }
   var rows=ids.map(function(i){return sonifyRegister({kind:'address',id:i},mode);})
@@ -168,5 +209,5 @@ function sonifyScope(sel,r,mode){
   var seats=[]; ids.forEach(function(i){var n=BY[i], c=n&&sonifySeatCarrier(n.b); if(c)seats.push(c);});
   return sonifyScopeOf(tag,'group',seats,'more than '+SONIFY_SCOPE_CAP+' distinct tones, so its point anchors');
  }
- return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays');
+ return sonifyFieldScope(r,'a '+k+' has no leaves, so the field stays',mode);
 }

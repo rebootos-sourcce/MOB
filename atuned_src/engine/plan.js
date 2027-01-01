@@ -361,27 +361,62 @@ function planYear(k,pl){
    dollar internally and DECISIONS.md rules that it is never published. */
 const PLAN_PRICE={free:0, one:12, two:29, three:59, four:99};
 function planPrice(k){ var v=PLAN_PRICE[k]; return (typeof v==='number'&&isFinite(v))?v:null; }
-/* ONE PAID PLAN AT $19, ruled 28 December (DECISIONS.md, "Free and one paid
-   plan"). BUILT AND OFF. Checkout charges what the Stripe price says and the
-   server names the tier off that price, so this screen may not say 19 until
-   both do. The order is in the ruling: server, then Stripe, then PLAN_ONE_PLAN.
+/* ONE PAID PLAN AT $19, ruled 28 December and switched on 29 December, his
+   words: "let's get rid of the other prices, and we probably need to create a
+   new price card for people who want to buy. So we've got tier zero, tier one,
+   and practitioner." (DECISIONS.md, "Three price cards".)
+
+   Checkout charges what the Stripe price says and the server names the tier off
+   that price, so PLAN_ONE_PLAN and the server's STRIPE_ONE_PLAN are turned in
+   one release: this screen may not say 19 while checkout charges 12.
 
    The paid plan is the rung keyed 'one' (k is identity), with its 400 patterns.
    It opens every row of SIGHT that has a screen (the energy body has none).
    Tiers two and three close to new buyers and leave the ladder, except for
-   somebody who is on one, who keeps what they pay for. No talking time and no
-   packs are named: the server counts no month and sells no pack. */
-const PLAN_ONE_PLAN=false;
+   somebody who is on one, who keeps what they pay for. No pack is named: the
+   server sells none. */
+const PLAN_ONE_PLAN=true;
 var PLAN_TOP='three';
 function planOnePlan(){
  PLAN_TOP='one';
  PLAN_PRICE.one=19;
- var one=PLAN_BY.one; one.nm='At\u00fcned'; one.own=true;
- one.d='Four hundred new patterns a month, a hundred a week, and every layer of your reading.';
+ PLAN_BY.free.nm='Tier 0';
+ PLAN_BY.one.d='Four hundred new patterns a month, 240 minutes of talking a month, and every layer of your reading.';
  ['two','three'].forEach(function(k){PLAN_BY[k].built=false; PLAN_BY[k].off=true;});
  SIGHT.forEach(function(g){g.need='one';});
- PLAN_BY.four.d=PLAN_BY.four.d.replace('Tier 3',one.nm);}
+ PLAN_BY.four.d=PLAN_BY.four.d.replace('Tier 3','Tier 1');}
 if(PLAN_ONE_PLAN)planOnePlan();
+/* TALKING TIME, in minutes a month. The server counts it and refuses past it
+   (reboot-os, src/talk.js); these are the two figures a card may promise, and
+   they are typed once, here. 30 on free is the team's pick. */
+const PLAN_TALK_MIN={free:30, freeNext:10, paid:240};
+/* WHAT A PRICE CARD LISTS, three short lines a card, so every card's list ends
+   on the same line. One list for the app's cards (ui/plans.js) and the gate
+   that holds the website's (tests/funnel.js): a card typed twice is a card that
+   promises two different things. A plan that was sold before 29 December lists
+   its own grant. Practitioner's lines are what it will be, and its card says
+   it is not open. */
+function planCardLines(k){
+ var p=PLAN_BY[k]; if(!p)return [];
+ var n=String(p.grant).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+ if(k==='free')return [GIFT_N+' patterns, then '+n+' a week',
+  PLAN_TALK_MIN.free+' minutes of talking, then '+PLAN_TALK_MIN.freeNext+' a month','Your own reading'];
+ if(p.lead)return ['Everything in '+PLAN_BY[PLAN_TOP].nm,'Lead a group of people','See how each of them moves'];
+ return [n+' new patterns a month',PLAN_TALK_MIN.paid+' minutes of talking a month','Every layer of your reading'];}
+/* WHAT SOMEBODY ON TIER 1 PAYS. Two prices are tier one, the $19 one on sale
+   and the $12 one sold before it, and the record holds no price. The server's
+   billing block does say what was taken this month, paid in cents, so the host
+   hands each read in here and it is never stored. A figure that is neither
+   price (a part month, a test charge, a store plan that sends none) answers
+   null, and the card sends the person to Manage billing rather than guessing:
+   printing 19 to somebody charged 12 is the one thing this may not do. */
+var PLAN_SEEN=null;
+function planSeen(b){ PLAN_SEEN=(b&&typeof b==='object')?{paid:b.paid, currency:b.currency}:null; }
+function planMyPrice(k,pl,now){
+ if(k!=='one'||!PLAN_ONE_PLAN||planState(pl,now)!=='live'||pl.tier!=='one')return planPrice(k);
+ var m=PLAN_SEEN;
+ return (m&&m.currency==='usd'&&(m.paid===1200||m.paid===1900))?m.paid/100:null;}
+
 /* THE LADDER, READ FOR A COMPARISON. One row per tier a person can be on, the
    gift left out because it is given once and never chosen. Each row says what
    it opens, in the tier's own period and in a week, whether it is the tier in
@@ -401,7 +436,8 @@ function planLadder(pl){
    /* a month here is four weeks, which is the owner's own arithmetic: four
       hundred a month is a hundred a week in DECISIONS.md */
    week:(p.per==='week')?p.grant:Math.round(p.grant/4),
-   runs:Math.floor(p.grant/RUN_MIN), lead:!!p.lead, price:planPrice(p.k),
+   runs:Math.floor(p.grant/RUN_MIN), lead:!!p.lead,
+   price:(p.k===now.k)?planMyPrice(p.k,pl):planPrice(p.k),
    sees:planSeesAt(p.k), adds:planAdds(p.k),
    /* up is where the rung sits against the one in force; buy is whether it
       can be bought today. A closed rung is still a step up, and says so, and

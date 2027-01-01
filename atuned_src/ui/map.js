@@ -1227,7 +1227,7 @@ var BMNERVE=[[
  [17,"Third eye point",50,10.57,1.7],
  [18,"Throat point",50,20.91,1.7],
  [19,"Heart point",50,30.51,1.7],
- [20,"Solar point",50,40.21,1.7],
+ [20,"Solar point",50,37.8,1.7],
  [21,"Sacral point",50,47.02,1.7],
  [22,"Root point",50,53.55,1.7],
  [23,"","M50.9,53.55 L50.9,47.02"],
@@ -2529,10 +2529,15 @@ function bmSeatSay(st){
 function bmFlowStep(pass){for(var i=0;i<BMFLOW.length;i++)if(pass>=BMFLOW[i][0])return BMFLOW[i][1];return 'blocked';}
 /* the seats the channel is drawn through, top to bottom, read once a frame
    by bmDraw and handed to each panel's channel and to the words between */
+/* the seats' passes are a whole compute() and were worked out on every frame. Kept until the next render, and no
+   longer than a quarter second, so a change that came without a render still arrives */
 function bmFlowCol(){
+ var now=performance.now();
+ if(BM.flowC!==undefined&&BM.flowR===BM.r&&now-BM.flowT<250)return BM.flowC;
+ BM.flowR=BM.r;BM.flowT=now;
  var col=flSeats().map(function(s){return {k:s.p.k,b:K2B[s.p.k],y:PMYP[s.p.k],pass:s.pass};})
   .filter(function(m){return m.y!=null;}).sort(function(a,b){return a.y-b.y;});
- return col.length<2?null:col;}
+ return (BM.flowC=col.length<2?null:col);}
 /* ---------- the camera ---------- */
 /* ONE FIGURE OR TWO. A phone has room for one, and the Masks door wants one:
    a mask is worn on the face, bmDrawMasks draws on the front view only, so a
@@ -2794,12 +2799,21 @@ function bmFrame(now){
     touched it. Every part that runs on a clock says so as it draws (BM.moves), so a saboteur line, a shaking
     wire or a settling mark keeps the loop painting as before. Two paints a second stay, so a change that
     forgot to say BM.dirty is on screen within half a second. The Avatar only. */
- if(BM.host&&BM.host.id==='avfig'&&!moving&&!BM.dirty&&!BM.moves&&BM.ent>3&&now-BM.drawnAt<500
-  &&now-(BM.touched||0)>600
+ /* AND THE BODY RESTS THE SAME WAY, 31 December, the smooth pass. The Body page was painted 60 times a second
+    with nobody touching it. Nothing moving: two paints a second, as the Avatar. Something moving on its own (the
+    rings at a narrowed centre, a breathing glow): 30 a second. A hand on the page, a camera in flight, a change
+    or a tone playing gets every frame. */
+ var id=BM.host&&BM.host.id;
+ if((id==='emap'||id==='avfig')&&!moving&&!BM.dirty&&BM.ent>3&&now-(BM.touched||0)>600
+  &&now-BM.drawnAt<(!BM.moves?500:id==='emap'?BMREST_MS:0)
   &&!(SONIFY_VISUAL&&now<SONIFY_VISUAL.start+SONIFY_VISUAL.duration+100)){BM.raf=requestAnimationFrame(bmFrame);return;}
- BM.moves=false; BM.drawnAt=now;
- bmDraw(dt);BM.dirty=false;bmOverlay();bmSeatPos();bmHubKeys();bmPainKeys();bmFitPaint();bmDialDraw();
+ /* a frame skipped is time still to be moved through: the springs and pulses take it all at once */
+ var step=Math.min(0.05,(now-(BM.drawnAt||now))/1000)||dt;
+ /* dirty is cleared before the draw, so a draw that needs the next frame whole (a wire still arriving) keeps it */
+ BM.moves=false; BM.drawnAt=now; BM.dirty=false;
+ bmDraw(step);bmOverlay();bmSeatPos();bmHubKeys();bmPainKeys();bmFitPaint();bmDialDraw();
  BM.raf=requestAnimationFrame(bmFrame);}
+var BMREST_MS=30;
 /* THE ZOOM READOUT, the most opened panel's camera against its whole body fit, one decimal, and nothing when no panel is
    there. A real ratio, never a label: 1.0x until a region is opened. */
 function bmFitPaint(){
@@ -2952,17 +2966,17 @@ function bmMarkR(p){return bmPt()*(3.2+0.55*Math.min(p.ids.length,6));}
    sitting almost exactly on top of each other on the same figure part, by the least that shows both, never more than
    BMNUDGE screen pixels. A place above the collar takes a smaller ring, because thirty six of them share the head.
    Worked out once for the fitted body, in figure units. */
-var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8;
+var BMLAY={key:'',on:false,moved:0,far:0}, BMHEADY=19, BMNUDGE=8, BMTIGHT=.75;
 /* a phone's point size and the ring of a place in the head */
 var BMPHONE={pt:.66,head:2.8};
-function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:bmMarkR(p)+1.2*bmPt();}
+function bmNodeR(p){return BMLAY.on&&p.sm?BMLAY.head:BMLAY.on&&p.rr?p.rr:bmMarkR(p)+1.2*bmPt();}
 /* where a place is drawn on view v, figure units. Its true point is still p.x, p.y: regions and anatomy read that */
 function bmAt(p,v){var q=BMLAY.on&&p.lay; return q?[v?100-q[0]:q[0],q[1]]:[bmPlaceX(p,v),p.y];}
 function bmNodeLayout(){
  var z=BM.pan[0].z0, on=!!BM.body, key=on?z.toFixed(3)+(BM.phone?'p':''):'off';
  if(key===BMLAY.key)return; BMLAY.key=key; BMLAY.on=on; BMLAY.moved=0; BMLAY.far=0;
  var P=BMG.places;
- P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;});
+ P.forEach(function(p){p.sm=p.y<BMHEADY;p.lay=null;p.rr=0;});
  if(!on)return;
  BMLAY.head=BM.phone?BMPHONE.head:3.6*bmPt()*Math.min(1.05,z/8.9);
  var N=P.map(function(p){return {p:p,x:p.x*z,y:p.y*z,hx:p.x*z,hy:p.y*z,r:bmNodeR(p),f:bmSolidOn(p,0),b:bmSolidOn(p,1)};});
@@ -2972,6 +2986,17 @@ function bmNodeLayout(){
   if(!n.tw)N.forEach(function(m,j){if(j>i&&!n.tw&&m.p.ids===n.p.ids&&Math.abs(m.p.x+n.p.x-100)<.05&&Math.abs(m.p.y-n.p.y)<.05){n.tw=m;m.tw=n;}});});
  var shift=function(n,dx,dy){var x=n.mid?0:n.x+dx-n.hx, y=n.y+dy-n.hy, d=Math.hypot(x,y), k=d>BMNUDGE?BMNUDGE/d:1;
   n.x=n.hx+x*k; n.y=n.hy+y*k; if(n.tw){n.tw.x=100*z-n.x; n.tw.y=n.y;}};
+ /* EXACT BEFORE BIG, 31 December, his words: "make sure that they're exact". Two circles that would touch below the
+    collar first draw smaller, down to BMTIGHT of their size, so both stand on their true points; only what still
+    touches is moved */
+ N.forEach(function(a){if(a.p.sm)return; var r0=a.r, r=r0;
+  N.forEach(function(b){if(b===a||b.p.sm||(!(a.f&&b.f)&&!(a.b&&b.b)))return; var d=Math.hypot(b.hx-a.hx,b.hy-a.hy); if(d>.5)r=Math.min(r,(d-1)/2);});
+  a.p.rr=Math.max(r0*BMTIGHT,r)/r0;});
+ /* and one size to a chakra on each side of the body, so a pair matches and a cluster reads even */
+ var ev={}, ek=function(n){return BY[n.p.ids[0]].b+(n.f?'f':'b');};
+ N.forEach(function(n){if(n.p.rr)ev[ek(n)]=Math.min(ev[ek(n)]||1,n.p.rr);});
+ N.forEach(function(n){if(n.p.rr)n.p.rr=n.r*ev[ek(n)];});
+ N.forEach(function(n){if(n.p.rr)n.r=n.p.rr;});
  for(var it=0;it<240;it++){var bad=0;
   for(var i=0;i<N.length;i++)for(var j=i+1;j<N.length;j++){var a=N[i], b=N[j];
    if(!(a.f&&b.f)&&!(a.b&&b.b))continue;
@@ -3029,9 +3054,13 @@ function bmLimbLoad(q){
 function bmDrawLimbs(g,vs,dl){
  if(!BM.ov.on.addr||BM.q)return;
  var r=bmLimbR(), A=dl.addr*((BM.conn&&BM.conn.on)||BM.focA?.4:1);
+ /* a diamond is stood clear of the rings by walking every place three times. It only moves when a camera or the
+    layout does, so it is kept until one of them has */
+ var P=BM.pa, key=[P.cam.x,P.cam.y,P.cam.z,P.cx,BM.H,BM.dpr,BMLAY.key].join('|');
  limbPoints().forEach(function(q){var v=q.face==='back'?1:0;
   if(vs.indexOf(v)<0)return;
-  var s=bmLimbAt(q,v), hov=BM.hoverLimb===q, d=hov?r+1:r;
+  var kept=q.kept&&q.kept[v], s=kept&&kept.key===key?kept.s:((q.kept=q.kept||{})[v]={key:key,s:bmLimbAt(q,v)}).s;
+  var hov=BM.hoverLimb===q, d=hov?r+1:r;
   g.beginPath();g.moveTo(s[0],s[1]-d);g.lineTo(s[0]+d,s[1]);g.lineTo(s[0],s[1]+d);g.lineTo(s[0]-d,s[1]);g.closePath();
   var w=bmLimbLoad(q);
   if(w.ch>0){var col=bmVivid(bmSeatC(BY[w.id].b));
@@ -4023,10 +4052,9 @@ function bmRegBar(){
   var top=(r&&!r.unread)?bmPartTop(pt,vn,s):null;
   var sw=s?(s==='l'?', left':', right'):'';
   var t=bmPartName(pt,vn)+sw+(vn==='back'?', back':', front');
-  /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After): the percent pill is gone from the button. In its
-     place a 3 pixel bar along the inside bottom edge, from the left, as wide as the pill's own number (pct, the figure
-     fmtPct prints) and in the chakra colour of the seat the pill took (insFlowSw, FLOW_MID). No number is printed on
-     the button. */
+  /* The button fills from the bottom, as high as the part's heaviest charge (pct, the figure fmtPct prints), in the
+     chakra colour of that address's seat (insFlowSw, FLOW_MID). No number is printed on the button. Owner ruling,
+     31 December, over the 3 pixel bar of 21 December. */
   var pill='', say='';
   if(top){var fp=fmtPct('charge',top.sq), wp=pct('charge',top.sq);
    pill='<i class="bm-bar" style="--c:'+insFlowSw(top.b)+';--w:'+wp+'%" data-bmw="'+wp+'"></i>';
@@ -4487,9 +4515,9 @@ function bmSeatPills(r){
   var step=bmFlowStep(st.pass), say=st.hot?bmSeatSay(st):'Nothing carrying, '+fmtPct('pass',st.pass)+' of the flow getting through';
   var col=bmRgba(bmMix(bmTone(bmSeatC(b.b),st.pass),[255,255,255],.12),Math.max(.74,bmGlowOf(st.pass).l));
   /* the load, only where the reading holds one: nothing is printed for none */
-  /* the word and five dots, and no number on the face (28 December); a practitioner's view keeps the figure */
-  var load=bmSeatLoad(b.b), f=load==null?null:stFace('seat:'+b.k,load,true), fig=BM.host&&BM.host.id==='prbody';
-  var full=f?' '+load+'% full: the charge its addresses hold against the most they could.'+f.move:'';
+  /* the word and the nerve mark, and no number on the face; a practitioner's view keeps the figure */
+  var load=bmSeatLoad(b.b), f=load==null?null:stFace('seat:'+b.k,load,'load'), fig=BM.host&&BM.host.id==='prbody';
+  var full=f?' '+load+'% full: the charge its addresses hold against the most they could. '+ST_MEANS.held+f.move:'';
   if(f){say+='. Flow here reads '+step; step=f.s.nm;}
   return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
    +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(b.nm+', '+step)+'"'
@@ -4497,7 +4525,7 @@ function bmSeatPills(r){
    +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
    +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span>'
    +(!f?'':fig?(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')
-    :'<span class="bm-spd" aria-hidden="true">'+f.dots+'</span><span class="bm-spw" aria-hidden="true">'+f.word+f.arrow+'</span>')
+    :'<span class="bm-spd" aria-hidden="true">'+f.icon+'</span><span class="bm-spw" aria-hidden="true">'+f.word+f.arrow+'</span>')
    +'</button></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which
     carries the tops bmSeatPos set and so never matches */
@@ -4549,7 +4577,7 @@ function bmRender(r,host){
   BM.who=who;BM.whoI=S.who;
   /* another person's masks are not this one's filling in */
   BMG.masks.forEach(function(k){k.shown=null;});bmDialReset();}
- BM.r=r; bmSabRefresh(r); bmHubRefresh(r); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
+ BM.r=r; BM.flowC=undefined; bmSabRefresh(r); bmHubRefresh(r); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
  var seats=flSeats();
  bmSeats(seats);
  pmLayerBar(r); bmBars(); bmOvPaint(r);

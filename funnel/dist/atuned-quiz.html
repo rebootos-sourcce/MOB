@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AT&Uuml;NED &middot; The reading</title>
-<meta name="description" content="SeaQ asks 42 questions. Say each number or press it. About five minutes.">
+<meta name="description" content="SeaQ asks 52 questions. Say each number or press it. About ten minutes.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20fill%3D%22none%22%20stroke-linecap%3D%22butt%22%20viewBox%3D%22-3%20-3%20206%20206%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20aria-hidden%3D%22true%22%20focusable%3D%22false%22%3E%3Cpath%20d%3D%22M100.000%20181.250A81.25%2081.25%200%200%200%20163.524%20150.659%22%20style%3D%22stroke%3A%23D6524C%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M163.524%20150.659A81.25%2081.25%200%200%200%20179.213%2081.920%22%20style%3D%22stroke%3A%23D8924E%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M179.213%2081.920A81.25%2081.25%200%200%200%20135.253%2026.796%22%20style%3D%22stroke%3A%23DABF6A%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M135.253%2026.796A81.25%2081.25%200%200%200%2064.747%2026.796%22%20style%3D%22stroke%3A%235FD5A6%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M64.747%2026.796A81.25%2081.25%200%200%200%2020.787%2081.920%22%20style%3D%22stroke%3A%235EBBDB%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M20.787%2081.920A81.25%2081.25%200%200%200%2036.476%20150.659%22%20style%3D%22stroke%3A%237D93E0%3Bstroke-width%3A37.50%22%2F%3E%3Cpath%20d%3D%22M36.476%20150.659A81.25%2081.25%200%200%200%20100.000%20181.250%22%20style%3D%22stroke%3A%23A77EDB%3Bstroke-width%3A37.50%22%2F%3E%3C%2Fsvg%3E">
 <style>
 /* tokens.css, inlined by BUILD-single.sh */
@@ -450,25 +450,45 @@ button{font-family:inherit}
 }
 @media (max-width:899px){
 }
-/* THE NUMBERS STAND ROUND HER, 26 December: "you should be able to speak or
-   press a number." Eleven of the twelve places of a clock, zero at seven and ten
-   at five, so both sides match and every number is 48 to a finger. */
+/* THE NUMBERS STAND IN A ROW, 29 December, his words: "I thought it was like
+   novel and cute, but now I just think it's a distraction. I'd rather have them
+   horizontal above the questions." Zero to ten, left to right, between her and
+   the words. Eleven 48s do not fit a phone, so under 660 wide they break six
+   over five, the five sitting in the gaps of the six: both rows stay on the
+   center line and no number is smaller than a finger. The two ends are named
+   under the outer edges, or on a phone by their own numbers. */
 #qz3-ask{gap:32px}
-.qz3-dial{position:relative;width:min(480px,calc(100vw - 48px),52vh);aspect-ratio:1;flex:none;margin-bottom:12px}
-.qz3-dial .qz3-face{position:absolute;inset:17.5%;width:auto}
-.qz3-n{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border-radius:50%;border:1px solid var(--edge-2);background:var(--bg);color:var(--ink);font:500 17px/1 var(--sans);cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s}
+.qz3-dial{position:relative;width:var(--qz3-f);height:var(--qz3-f);flex:none}
+.qz3-dial .qz3-face{position:absolute;inset:0;width:100%}
+.qz3-row{display:flex;flex-direction:column;gap:8px;flex:none;width:min(608px,calc(100vw - 48px))}
+#qz3-nums{display:flex;justify-content:space-between}
+.qz3-n{flex:none;width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--edge-2);background:var(--bg);color:var(--ink);font:500 17px/1 var(--sans);cursor:pointer;touch-action:manipulation}
 @media (hover:hover){.qz3-n:hover{border-color:var(--accent);color:var(--accent)}}
 .qz3-n,.qz3-ic,.btn{transition:color var(--t-micro,120ms) var(--ease-out),background-color var(--t-micro,120ms) var(--ease-out),border-color var(--t-micro,120ms) var(--ease-out)}
-.qz3-n[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);transform:scale(1.12)}
-.qz3-end{position:absolute;top:calc(89.8% + 28px);width:96px;margin-left:-48px;text-align:center;font-size:14px;color:var(--mid)}
-#qz3-lo{left:27%}
-#qz3-hi{left:73%}
+.qz3-n:active{background:var(--panel-2);border-color:var(--accent)}
+.qz3-n:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.qz3-n[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.qz3-ends{display:flex;justify-content:space-between;align-items:flex-start;gap:24px}
+.qz3-end{font-size:14px;line-height:1.35;color:var(--mid);max-width:46%}
+#qz3-hi{text-align:right;margin-left:auto}
+@media (max-width:659px){
+.qz3-row{--qz3-w:min(348px,calc(100vw - 48px));width:var(--qz3-w)}
+/* two rows, so each end stands by its own number: zero above the 0, ten below
+   the 10, which sits half a place in */
+.qz3-ends{display:contents}
+.qz3-end{align-self:flex-start}
+#qz3-lo{order:-1;margin-left:calc(var(--qz3-w) / 12 - 24px)}
+#qz3-hi{align-self:flex-end;margin-right:calc(var(--qz3-w) / 6 - 24px)}
+#qz3-nums{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));row-gap:8px;justify-items:center}
+.qz3-n{grid-column:span 2;width:min(48px,100%);min-width:44px}
+.qz3-n:nth-child(7){grid-column:2/span 2}
+}
 .qz3-q{min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .qz3-q .qz3-line{font-size:20px;line-height:1.5;max-width:32em;text-wrap:balance}
 .qz3-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 #qz3-ask .qz3-bar{gap:24px;justify-content:center}
 .qz3-ic{width:48px;height:48px;padding:0;border-radius:50%;border:1px solid var(--edge-2);background:transparent;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.qz3-ic[hidden],#qz3-micline:empty{display:none}
+.qz3-ic[hidden]{display:none}
 .qz3-ic:disabled{opacity:.35;cursor:default}
 .qz3-ic[aria-pressed="true"]{color:var(--dim);background:var(--panel)}
 /* the retake symbol says its name on hover and on keyboard focus, which a title alone does not */
@@ -527,7 +547,7 @@ body{font-weight:450}
 .qz3-small{font-size:16px;color:var(--mid);opacity:1}
 .qz3-q .qz3-line{font-size:clamp(22px,1.7vw,32px);font-weight:600;line-height:1.3;letter-spacing:-.015em}
 .qz3-n{font-weight:600;font-size:18px}
-.qz3-end{font-size:16px}
+.qz3-end{font-size:15px}
 @media (min-width:900px){
 .intro-top{top:12px;left:clamp(20px,3vw,56px)}
 }
@@ -538,16 +558,21 @@ body{font-weight:450}
 }
 /* ONE SEAT FOR HER, 27 December: her circle holds one place on every
    question, the pause and the ending. Every one of those panes starts from the
-   top and opens with the same square the numbers stand round, so a longer
-   question or a late button moves only what is under her. She is in that place from the
-   first screen. An example clip stands alone in the middle: she
-   fades out where she is, and fades back in the same place after it. */
-#qz3{--qz3-d:min(480px,calc(100vw - 48px),52vh)}
-.qz3-dial{width:var(--qz3-d)}
-.qz3-seat{margin-bottom:calc(var(--qz3-d) * -.175)}
+   top and opens with the same square, so a longer question or a late button
+   moves only what is under her. She is in that place from the first screen. An
+   example clip stands alone in the middle: she fades out where she is, and
+   fades back in the same place after it. Nothing stands round her: she is
+   smaller, and the space over the numbers is the space under them. */
+#qz3{--qz3-f:clamp(180px,32vh,300px);--qz3-g:clamp(24px,4vh,40px)}
 #qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){justify-content:flex-start}
+#qz3-say:empty{display:none}
+#qz3 .qz3-q{justify-content:flex-start}
+/* a wider page sets the question larger and fills its box: the buttons keep
+   the air they have at 1280 */
+@media (min-width:1360px){#qz3-ask .qz3-q{margin-bottom:12px}}
 @media (min-width:900px){
-#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){padding-top:max(16px,calc(50vh - var(--qz3-d) / 2 - 130px))}
+#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){padding-top:max(24px,calc((100vh - var(--qz3-f) - var(--qz3-g) * 2 - 300px) / 2))}
+#qz3-open .qz3-dial,#qz3-ask .qz3-dial,#qz3-ask .qz3-row{margin-bottom:calc(var(--qz3-g) - 24px)}
 #qz3-end:not([hidden]){gap:12px}
 #qz3-end .qz3-line{font-size:18px;line-height:1.35}
 }
@@ -556,21 +581,27 @@ body{font-weight:450}
 /* the tallest question's height, so the two buttons under it hold still too */
 .qz3-q{min-height:150px}
 }
-/* EVEN SPACE ON A PHONE, 27 December. The whole block stands lower: the space
-   over the 5 is the space between the numbers and the words, and nothing comes
-   within 16px of the logo or of Talk (which ends at 90). The circle gives up
-   size on a short phone so the buttons stay on the screen. */
+/* EVEN SPACE ON A PHONE, 27 December. The space between her and the numbers
+   is the space between the numbers and the words, and the circle gives up size
+   on a short phone so the buttons stay on the screen. */
 @media (max-width:899px){
-#qz3{--qz3-d:min(480px,calc(100vw - 48px),max(290px,calc((100svh - 432px) * 1.16)));--qz3-g:clamp(16px,calc((100svh - var(--qz3-d) * .858 - 384px) / 3),64px)}
-#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){min-height:calc(100svh - 68px);padding-top:calc(var(--qz3-g) + 46px - var(--qz3-d) * .04)}
+#qz3{--qz3-f:clamp(150px,calc(100svh - 500px),min(232px,60vw));--qz3-g:clamp(16px,calc((100svh - var(--qz3-f) - 520px) / 2),36px)}
+#qz3-open:not([hidden]),#qz3-ask:not([hidden]),#qz3-pause:not([hidden]),#qz3-end:not([hidden]){min-height:calc(100svh - 68px);padding-top:max(var(--qz3-g),calc((100svh - var(--qz3-f) - var(--qz3-g) * 2 - 484px) / 2))}
 #qz3-open:not([hidden]),#qz3-ask:not([hidden]){gap:24px}
-#qz3-open .qz3-dial,#qz3-ask .qz3-dial{margin-bottom:calc(var(--qz3-g) + 24px - var(--qz3-d) * .102)}
+#qz3-open .qz3-dial,#qz3-ask .qz3-dial,#qz3-ask .qz3-row{margin-bottom:calc(var(--qz3-g) - 24px)}
 .qz3-q{justify-content:flex-start}
-#qz3-say:empty{display:none}
+#qz3-end .qz3-dial{margin-bottom:8px}
 /* the ending keeps her place, so its words are smaller to keep the button up */
 #qz3-end:not([hidden]){gap:8px}
 #qz3-end .qz3-line{font-size:16px;line-height:1.3}
 #qz3-open .qz3-q{min-height:0}
+}
+/* the new set writes both ends into the question, six lines on a phone: set a
+   size down so the screen still does not scroll */
+@media (max-width:899px) and (min-height:701px){
+#qz3.qz3-set2 .qz3-q .qz3-line{font-size:20px;line-height:1.25}
+/* and the line under the question sits in evenly, or the first screen scrolls 4px */
+#qz3.qz3-set2 #qz3-say{margin:-4px 0}
 }
 @media (max-width:899px) and (max-height:700px){
 .qz3-q{min-height:132px}
@@ -613,6 +644,25 @@ body{font-weight:450}
 @media (prefers-reduced-motion:reduce){#qz3-nums,.qz3-end,#qz3-talk{transition:none}}
 #qz3-account{animation:qz3In .22s var(--ease-out)}
 @keyframes qz3In{from{opacity:0}}
+/* NO PAGE UNDER THE PAGE, the owner, 29 December: "There's a bottom. I shouldn't
+   be able to scroll down." Each screen is one screen high, its own padding
+   counted in, and the links to the other pages stand at the foot of the first
+   screen and nowhere else. A phone carries the three legal ones; the rest are
+   one press away on the logo. */
+body,.stage[data-stage="quiz"].active{min-height:100svh}
+.qz3-pane:not([hidden]){box-sizing:border-box}
+@media (min-width:900px){
+#qz3 .qz3-pane:not([hidden]){min-height:calc(100svh - 32px)}
+}
+@media (max-width:899px){
+#qz3 .qz3-pane:not([hidden]){min-height:calc(100svh - 80px)}
+#qz3{padding-bottom:12px}
+body>nav a:not([href*="privacy"]):not([href*="terms"]):not([href*="health"]){display:none!important}
+}
+#qz3 #qz3-ask:not([hidden]){padding-bottom:0}
+body>nav{position:fixed!important;left:0;right:0;bottom:0}
+#stageQuiz:has(#qz3-open[hidden])~nav{display:none!important}
+@media (max-height:620px){body>nav{display:none!important}}
 @media (prefers-reduced-motion:reduce){#qz3-account{animation:none}}
 </style>
 </head>
@@ -625,16 +675,15 @@ body{font-weight:450}
  <div class="intro-top"><a class="wm" href="atuned-funnel.html" aria-label="Atüned"><svg viewBox="40 60 3920 770" aria-hidden="true"><path fill="#2F6E92" d="M325 805Q250 805 190 768Q131 732 96 669Q61 606 61 527Q61 447 98 384Q134 321 197 285Q260 248 339 248Q417 248 479 285Q542 321 578 384Q615 447 615 527L580 540Q580 615 547 675Q513 735 456 770Q398 805 325 805ZM339 725Q393 725 436 699Q479 674 504 628Q529 583 529 527Q529 470 504 425Q479 380 436 354Q393 328 339 328Q285 328 241 354Q198 380 172 425Q147 470 147 527Q147 583 172 628Q198 674 241 699Q285 725 339 725ZM571 800Q551 800 539 788Q526 776 526 756V594L545 502L615 527V756Q615 776 603 788Q590 800 571 800ZM1028 800Q976 800 936 775Q895 750 871 706Q848 662 848 607V123Q848 104 860 91Q872 79 891 79Q911 79 923 91Q935 104 935 123V607Q935 652 962 682Q988 712 1028 712H1058Q1075 712 1086 725Q1098 737 1098 756Q1098 776 1083 788Q1069 800 1048 800ZM792 349Q774 349 762 338Q751 327 751 312Q751 294 762 284Q774 273 792 273H1035Q1053 273 1065 284Q1076 294 1076 312Q1076 327 1065 338Q1053 349 1035 349ZM1512 806Q1442 806 1387 776Q1332 747 1300 690Q1268 633 1268 550V297Q1268 278 1280 265Q1293 253 1312 253Q1331 253 1343 265Q1356 278 1356 297V550Q1356 609 1378 648Q1401 686 1439 705Q1478 724 1526 724Q1572 724 1609 706Q1646 688 1667 656Q1689 625 1689 586H1747Q1746 649 1715 698Q1684 748 1631 777Q1578 806 1512 806ZM1733 800Q1713 800 1701 788Q1689 775 1689 755V297Q1689 277 1701 265Q1713 253 1733 253Q1753 253 1765 265Q1777 277 1777 297V755Q1777 775 1765 788Q1753 800 1733 800ZM2478 800Q2458 800 2446 788Q2433 775 2433 756V503Q2433 443 2411 405Q2389 367 2350 348Q2312 329 2263 329Q2218 329 2181 347Q2144 365 2122 396Q2101 427 2101 467H2042Q2043 404 2074 354Q2106 305 2159 276Q2212 247 2277 247Q2347 247 2402 277Q2458 306 2490 363Q2522 420 2522 503V756Q2522 775 2509 788Q2497 800 2478 800ZM2057 800Q2037 800 2024 788Q2012 776 2012 756V298Q2012 277 2024 265Q2037 253 2057 253Q2076 253 2088 265Q2101 277 2101 298V756Q2101 776 2088 788Q2076 800 2057 800ZM2998 805Q2916 805 2853 769Q2789 734 2753 671Q2717 608 2717 527Q2717 445 2751 382Q2785 320 2845 284Q2905 248 2983 248Q3060 248 3116 283Q3173 317 3203 378Q3233 439 3233 517Q3233 535 3222 546Q3210 557 3193 557H2778V485H3196L3153 515Q3154 461 3133 418Q3112 375 3074 350Q3036 325 2983 325Q2926 325 2884 351Q2842 377 2820 423Q2798 469 2798 527Q2798 585 2824 630Q2849 676 2894 702Q2940 728 2998 728Q3032 728 3066 716Q3101 704 3122 686Q3135 677 3151 676Q3166 676 3178 685Q3193 698 3193 714Q3194 730 3180 741Q3146 769 3095 787Q3045 805 2998 805ZM3667 805Q3588 805 3525 768Q3462 732 3426 669Q3389 606 3389 526Q3389 447 3424 384Q3459 321 3518 285Q3578 248 3653 248Q3716 248 3768 275Q3821 302 3854 346V64Q3854 43 3867 31Q3879 19 3899 19Q3918 19 3931 31Q3943 43 3943 64V528Q3942 607 3906 669Q3869 732 3807 768Q3745 805 3667 805ZM3667 725Q3721 725 3764 699Q3807 673 3832 628Q3857 583 3857 526Q3857 469 3832 424Q3807 379 3764 354Q3721 328 3667 328Q3613 328 3569 354Q3526 379 3500 424Q3475 469 3475 526Q3475 583 3500 628Q3526 673 3569 699Q3613 725 3667 725Z"/><circle cx="1331" cy="118" r="52" fill="#1B1714"/><circle cx="1724" cy="118" r="52" fill="#1B1714"/></svg></a></div>
  <button id="qz3-talk" type="button" aria-pressed="false" aria-label="Talk to SeaQ" title="Talk to SeaQ"><svg viewBox="0 0 16 8" width="16" height="8" aria-hidden="true"><rect x="0" y="2" width="2" height="4" rx="1"/><rect x="3.5" y="0" width="2" height="8" rx="1"/><rect x="7" y="1.5" width="2" height="5" rx="1"/><rect x="10.5" y="0" width="2" height="8" rx="1"/><rect x="14" y="2" width="2" height="4" rx="1"/></svg></button>
  <div id="qz3-open" class="qz3-pane">
-  <div class="qz3-dial qz3-seat"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
+  <div class="qz3-dial"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
   <div class="qz3-q"><p class="qz3-line" id="qz3-openline"></p></div>
   <button class="btn primary" id="qz3-ready" type="button">Ready</button>
-  <p class="qz3-small" id="qz3-micline"></p>
  </div>
  <div id="qz3-ask" class="qz3-pane" hidden>
-  <div class="qz3-dial" id="qz3-dial">
-   <div class="qz3-face" hidden><img alt="SeaQ"></div>
+  <div class="qz3-dial" id="qz3-dial"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
+  <div class="qz3-row">
    <div id="qz3-nums" role="group" aria-label="Your number, zero to ten"></div>
-   <span class="qz3-end" id="qz3-lo"></span><span class="qz3-end" id="qz3-hi"></span>
+   <div class="qz3-ends"><span class="qz3-end" id="qz3-lo"></span><span class="qz3-end" id="qz3-hi"></span></div>
   </div>
   <div class="qz3-q"><p class="qz3-small" id="qz3-beat" hidden></p><p class="qz3-line" id="qz3-line"></p></div>
   <p class="qz3-sr" id="qz3-heard" aria-live="polite"></p>
@@ -647,7 +696,7 @@ body{font-weight:450}
   </div>
  </div>
  <div id="qz3-pause" class="qz3-pane" hidden>
-  <div class="qz3-dial qz3-seat"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
+  <div class="qz3-dial"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
   <p class="qz3-line" id="qz3-pauseline"></p>
   <button class="btn primary" id="qz3-resume" type="button">Continue</button>
  </div>
@@ -664,7 +713,7 @@ body{font-weight:450}
   <button class="btn primary" id="qz3-safeback" type="button">Back to the questions</button>
  </div>
  <div id="qz3-end" class="qz3-pane" hidden>
-  <div class="qz3-dial qz3-seat"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
+  <div class="qz3-dial"><div class="qz3-face" hidden><img alt="SeaQ"></div></div>
   <p class="qz3-line" id="qz3-endline"></p>
   <p class="qz3-line" id="qz3-acct"></p>
   <p class="qz3-line" id="qz3-more"></p>
@@ -678,6 +727,13 @@ body{font-weight:450}
 <script>
 /* engine.js, inlined by BUILD-single.sh */
 const NODES = [{ "i": 1, "k": "Fear", "b": "Root", "n": "Lumbar Plexus", "a": "Instinct, threat", "d": "Avoidance", "c": "Fear" }, { "i": 2, "k": "Shame", "b": "Root", "n": "Pudendal Nerve", "a": "Worth, embodiment", "d": "Self-rejection", "c": "Shame" }, { "i": 3, "k": "Guilt", "b": "Root", "n": "Inferior Hypogastric Plexus", "a": "Responsibility", "d": "Overcompensation", "c": "Shame" }, { "i": 4, "k": "Control", "b": "Root", "n": "Sacral Nerves", "a": "Safety through force", "d": "Domination", "c": "Fear" }, { "i": 5, "k": "Insecurity", "b": "Root", "n": "Pelvic Nerve", "a": "Belonging", "d": "Dependency", "c": "Fear" }, { "i": 6, "k": "Victimhood", "b": "Root", "n": "Coccygeal Plexus", "a": "Agency", "d": "Blame", "c": "Sadness" }, { "i": 7, "k": "Scarcity", "b": "Root", "n": "Iliohypogastric Nerve", "a": "Resources", "d": "Hoarding", "c": "Fear" }, { "i": 8, "k": "Entitlement (Root)", "b": "Root", "n": "Cauda Equina", "a": "Privilege", "d": "Deservingness", "c": "Anger" }, { "i": 9, "k": "Possession", "b": "Root", "n": "Inferior Gluteal Nerve", "a": "Attachment", "d": "Control of objects", "c": "Shock" }, { "i": 10, "k": "Lethargy", "b": "Root", "n": "Posterior Branch of the Obturator Nerve", "a": "Momentum", "d": "Stagnation", "c": "Sadness" }, { "i": 11, "k": "Resistance", "b": "Root", "n": "Perineal Nerve", "a": "Change", "d": "Holding on", "c": "Fear" }, { "i": 12, "k": "Compulsion", "b": "Root", "n": "Nerve to Levator Ani", "a": "Safety rituals", "d": "Fixation", "c": "Fear" }, { "i": 13, "k": "Disconnection", "b": "Root", "n": "Sacral Root Ganglia", "a": "Presence", "d": "Numbness", "c": "Sadness" }, { "i": 14, "k": "Escapism", "b": "Root", "n": "Sciatic Nerve", "a": "Facing pain", "d": "Running", "c": "Joy" }, { "i": 15, "k": "Panic", "b": "Root", "n": "Lumbar Sympathetic Trunk", "a": "Reaction", "d": "Unconsciousness", "c": "Fear" }, { "i": 16, "k": "Collapse", "b": "Root", "n": "Conus Medullaris", "a": "Structure", "d": "Abandoning Self", "c": "Sadness" }, { "i": 17, "k": "Addiction", "b": "Sacral", "n": "Sacral Plexus", "a": "Craving", "d": "Obsession", "c": "Joy" }, { "i": 18, "k": "Lust", "b": "Sacral", "n": "Genitofemoral Nerve", "a": "Desire", "d": "Objectification", "c": "Joy" }, { "i": 19, "k": "Envy", "b": "Sacral", "n": "Inferior Rectal Nerve", "a": "Lack", "d": "Hatred of others' joy", "c": "Resentment" }, { "i": 20, "k": "Jealousy", "b": "Sacral", "n": "Anterior Branch of the Obturator Nerve", "a": "Possessiveness", "d": "Paranoia", "c": "Resentment" }, { "i": 21, "k": "Co-Dependency", "b": "Sacral", "n": "Pelvic Splanchnic Nerves", "a": "Neediness", "d": "Self-abandonment", "c": "Disgust" }, { "i": 22, "k": "Shame Of Desire", "b": "Sacral", "n": "Superior Hypogastric Plexus", "a": "Repression", "d": "Suppression", "c": "Joy" }, { "i": 23, "k": "Hypersexuality", "b": "Sacral", "n": "Pudendal Plexus", "a": "Validation", "d": "Dissociation", "c": "Joy" }, { "i": 24, "k": "Avoidance Of Pleasure", "b": "Sacral", "n": "Pelvic Nerve", "a": "Sensuality", "d": "Denial of life", "c": "Joy" }, { "i": 25, "k": "Manipulation Through Emotion", "b": "Sacral", "n": "Uterovaginal or Prostatic Plexus", "a": "Control", "d": "Emotional blackmail", "c": "Anger" }, { "i": 26, "k": "Oversensitivity", "b": "Sacral", "n": "Inferior Hypogastric Plexus", "a": "Pain threshold", "d": "Victim reactivity", "c": "Shock" }, { "i": 27, "k": "Fantasy", "b": "Sacral", "n": "Sacral Splanchnic Nerves", "a": "Escapism", "d": "Delusion", "c": "Joy" }, { "i": 28, "k": "Infatuation", "b": "Sacral", "n": "Lumbosacral Trunk", "a": "Projection", "d": "Idealization", "c": "Joy" }, { "i": 29, "k": "Obsession", "b": "Sacral", "n": "Pelvic Ganglia", "a": "Focus", "d": "Fixation", "c": "Fear" }, { "i": 30, "k": "Guilt Of Pleasure", "b": "Sacral", "n": "Sacral Outflow", "a": "Joy", "d": "Self-denial", "c": "Joy" }, { "i": 31, "k": "Need For Approval", "b": "Sacral", "n": "Ilio-inguinal Nerve", "a": "Identity in others", "d": "Conformity", "c": "Shame" }, { "i": 32, "k": "Excess Emotion", "b": "Sacral", "n": "Dorsal Nerve of the Penis or Clitoris", "a": "Drama", "d": "Flooding", "c": "Shock" }, { "i": 33, "k": "Pride", "b": "Solar", "n": "Celiac Plexus", "a": "Self-importance", "d": "Superiority", "c": "Anger" }, { "i": 34, "k": "Arrogance", "b": "Solar", "n": "Greater Splanchnic Nerve", "a": "Ego", "d": "Inflated Self", "c": "Anger" }, { "i": 35, "k": "Competition", "b": "Solar", "n": "Abdominal Aortic Plexus", "a": "Comparison", "d": "Division", "c": "Anger" }, { "i": 36, "k": "Anger", "b": "Solar", "n": "Celiac Plexus", "a": "Power misused", "d": "Attack", "c": "Anger" }, { "i": 37, "k": "Judgment", "b": "Solar", "n": "Lesser Splanchnic Nerve", "a": "Othering", "d": "Projection", "c": "Anger" }, { "i": 38, "k": "Entitlement", "b": "Solar", "n": "Renal Plexus", "a": "Control of outcomes", "d": "Deserving", "c": "Anger" }, { "i": 39, "k": "Rebellion", "b": "Solar", "n": "Renal Ganglia", "a": "Defiance", "d": "Misalignment", "c": "Anger" }, { "i": 40, "k": "Perfectionism", "b": "Solar", "n": "Mesenteric Plexus", "a": "Idealism", "d": "Rigidity", "c": "Fear" }, { "i": 41, "k": "Force", "b": "Solar", "n": "Splenic Plexus", "a": "Control over flow", "d": "Overpowering", "c": "Fear" }, { "i": 42, "k": "Rigidity", "b": "Solar", "n": "Pancreatic Plexus", "a": "Will", "d": "Inflexibility", "c": "Fear" }, { "i": 43, "k": "Resentment (Solar)", "b": "Solar", "n": "Suprarenal Plexus", "a": "Grudge", "d": "Recycled anger", "c": "Resentment" }, { "i": 44, "k": "Unworthiness", "b": "Solar", "n": "Inferior Mesenteric Plexus", "a": "Confidence", "d": "Minimization", "c": "Shame" }, { "i": 45, "k": "Anxiety", "b": "Solar", "n": "Adrenal Medulla", "a": "Control of outcomes", "d": "Future fear", "c": "Fear" }, { "i": 46, "k": "Self-Judgment (Solar)", "b": "Solar", "n": "Anterior Cutaneous Branches of Thoraco-abdominal Nerves", "a": "Inner war", "d": "Invalidation", "c": "Shame" }, { "i": 47, "k": "Need To Win", "b": "Solar", "n": "Hepatic Branches of the Anterior Vagal Trunk", "a": "Ego", "d": "Domination", "c": "Anger" }, { "i": 48, "k": "Superiority", "b": "Solar", "n": "Hepatic Plexus", "a": "Hierarchy", "d": "Distinction", "c": "Anger" }, { "i": 49, "k": "Hatred", "b": "Heart", "n": "Cardiac Plexus", "a": "Forgiveness", "d": "Vengeance", "c": "Anger" }, { "i": 50, "k": "Resentment (Heart)", "b": "Heart", "n": "Dorsal Rami of Thoracic Nerves", "a": "Holding pain", "d": "Withholding love", "c": "Resentment" }, { "i": 51, "k": "Self-Judgment (Heart)", "b": "Heart", "n": "Esophageal Plexus", "a": "Grace", "d": "Harshness", "c": "Shame" }, { "i": 52, "k": "Betrayal", "b": "Heart", "n": "Thoracic Aortic Plexus", "a": "Trust", "d": "Abandonment", "c": "Shock" }, { "i": 53, "k": "Separation", "b": "Heart", "n": "Pericardial Nerve", "a": "Unity", "d": "Isolation", "c": "Sadness" }, { "i": 54, "k": "Martyrdom", "b": "Heart", "n": "Intercostal Nerves", "a": "Self-sacrifice", "d": "Guilt-driven love", "c": "Sadness" }, { "i": 55, "k": "Longing", "b": "Heart", "n": "Cervical Cardiac Branches of the Vagus Nerve", "a": "Presence", "d": "Fantasy", "c": "Sadness" }, { "i": 56, "k": "Closed Heart", "b": "Heart", "n": "Lateral Cutaneous Branches of Intercostal Nerves", "a": "Vulnerability", "d": "Armor", "c": "Sadness" }, { "i": 57, "k": "Manipulative Kindness", "b": "Heart", "n": "Phrenic Nerve", "a": "Motive", "d": "Transactional giving", "c": "Anger" }, { "i": 58, "k": "Expectation", "b": "Heart", "n": "Pulmonary Nerve Plexus", "a": "Outcome", "d": "Contractual love", "c": "Fear" }, { "i": 59, "k": "Blame", "b": "Heart", "n": "Thoracic Sympathetic Ganglia", "a": "Responsibility", "d": "Externalization", "c": "Anger" }, { "i": 60, "k": "False Love", "b": "Heart", "n": "Pectoral Nerves", "a": "Image", "d": "Projection", "c": "Disgust" }, { "i": 61, "k": "Rejection", "b": "Heart", "n": "Pulmonary Branches of the Vagus Nerve", "a": "Inclusion", "d": "Othering", "c": "Sadness" }, { "i": 62, "k": "Avoidance Of Grief", "b": "Heart", "n": "Middle Cervical Cardiac Nerve", "a": "Loss", "d": "Suppression", "c": "Joy" }, { "i": 63, "k": "Need To Be Needed", "b": "Heart", "n": "Coronary Plexus", "a": "Identity", "d": "Validation", "c": "Disgust" }, { "i": 64, "k": "Deceit", "b": "Throat", "n": "Cervical Plexus", "a": "Honesty", "d": "Manipulation", "c": "Disgust" }, { "i": 65, "k": "Self-Silencing", "b": "Throat", "n": "Vagus Nerve", "a": "Voice", "d": "Withholding", "c": "Shame" }, { "i": 66, "k": "People Pleasing", "b": "Throat", "n": "Superior Laryngeal Nerve", "a": "Approval", "d": "Inauthenticity", "c": "Shame" }, { "i": 67, "k": "Lying", "b": "Throat", "n": "Recurrent Laryngeal Nerve", "a": "Integrity", "d": "Protection", "c": "Disgust" }, { "i": 68, "k": "Interrupting", "b": "Throat", "n": "Pharyngeal Plexus", "a": "Listening", "d": "Imposition", "c": "Anger" }, { "i": 69, "k": "Comparison", "b": "Throat", "n": "Accessory Nerve", "a": "Voice Identity", "d": "Envy", "c": "Shame" }, { "i": 70, "k": "Excuse", "b": "Throat", "n": "Glossopharyngeal Nerve", "a": "Ownership", "d": "Victimization", "c": "Disgust" }, { "i": 71, "k": "Stage Performing", "b": "Throat", "n": "Internal Branch of the Superior Laryngeal Nerve", "a": "Image", "d": "Persona", "c": "Shock" }, { "i": 72, "k": "Speaking To Be Right", "b": "Throat", "n": "Cervical Sympathetic Ganglia", "a": "Ego", "d": "Righteousness", "c": "Anger" }, { "i": 73, "k": "Manic Expression", "b": "Throat", "n": "Spinal Root of the Accessory Nerve", "a": "Over-talking", "d": "Energy discharge", "c": "Shock" }, { "i": 74, "k": "Talking To Avoid Feeling", "b": "Throat", "n": "Subclavian Nerve", "a": "Presence", "d": "Avoidance", "c": "Shock" }, { "i": 75, "k": "Spiritual Language To Manipulate", "b": "Throat", "n": "Brachial Plexus", "a": "Belonging", "d": "Performance", "c": "Disgust" }, { "i": 76, "k": "Delusion", "b": "3rd Eye", "n": "Optic Nerve", "a": "Truth", "d": "Illusion", "c": "Disgust" }, { "i": 77, "k": "Cynicism", "b": "3rd Eye", "n": "Oculomotor Nerve", "a": "Clarity", "d": "Dismissal", "c": "Disgust" }, { "i": 78, "k": "Distrust", "b": "3rd Eye", "n": "Abducens Nerve", "a": "Faith", "d": "Suspicion", "c": "Fear" }, { "i": 79, "k": "Hypervigilance", "b": "3rd Eye", "n": "Optic Chiasm", "a": "Control", "d": "Overthinking", "c": "Fear" }, { "i": 80, "k": "Dogma", "b": "3rd Eye", "n": "Pineal Gland", "a": "Belief", "d": "Rigidity", "c": "Disgust" }, { "i": 81, "k": "Overanalysis", "b": "3rd Eye", "n": "Trigeminal Nerve", "a": "Clarity", "d": "Paralysis", "c": "Shock" }, { "i": 82, "k": "Projection", "b": "3rd Eye", "n": "Visual Cortex", "a": "Othering", "d": "Blame", "c": "Disgust" }, { "i": 83, "k": "Paranoia", "b": "3rd Eye", "n": "Lateral Geniculate", "a": "Fear", "d": "Narrative spinning", "c": "Fear" }, { "i": 84, "k": "Distortion", "b": "3rd Eye", "n": "Greater Occipital Nerve", "a": "Reality", "d": "Mis-seeing", "c": "Disgust" }, { "i": 85, "k": "Doubt", "b": "3rd Eye", "n": "Optic Radiation", "a": "Intuition", "d": "Dismissal", "c": "Fear" }, { "i": 86, "k": "Idealism", "b": "3rd Eye", "n": "Supraoptic Nucleus", "a": "Fantasy", "d": "Denial of reality", "c": "Joy" }, { "i": 87, "k": "Lack Of Discernment", "b": "3rd Eye", "n": "Thalamus", "a": "Perception", "d": "Blind trust", "c": "Disgust" }, { "i": 88, "k": "Doubt Of God", "b": "Crown", "n": "Corpus Callosum", "a": "Faith", "d": "Separation", "c": "Resentment" }, { "i": 89, "k": "Hubris", "b": "Crown", "n": "Prefrontal Cortex", "a": "Alignment", "d": "Ego-God complex", "c": "Anger" }, { "i": 90, "k": "Spiritual Pride", "b": "Crown", "n": "Stria Medullaris of Thalamus", "a": "Insight", "d": "Superiority", "c": "Disgust" }, { "i": 91, "k": "Nihilism", "b": "Crown", "n": "Parietal Cortex", "a": "Meaning", "d": "Apathy", "c": "Sadness" }, { "i": 92, "k": "Spiritual Escapism", "b": "Crown", "n": "Dorsal Raphe Nucleus", "a": "Presence", "d": "Bypass", "c": "Joy" }, { "i": 93, "k": "False Humility", "b": "Crown", "n": "Frontal Lobe", "a": "Disguise", "d": "Manipulation", "c": "Shame" }, { "i": 94, "k": "Seeking Validation", "b": "Crown", "n": "Cerebral Cortex", "a": "Ego", "d": "Worship addiction", "c": "Shame" }, { "i": 95, "k": "Savior Complex", "b": "Crown", "n": "Posterior Cingulate", "a": "Responsibility", "d": "Overreach", "c": "Disgust" }, { "i": 96, "k": "Condemnation", "b": "Crown", "n": "Reticular Formation", "a": "Mercy", "d": "Judgment", "c": "Anger" }, { "i": 97, "k": "Need To Be Special", "b": "Crown", "n": "Anterior Cingulate", "a": "Identity", "d": "Distinction", "c": "Disgust" }, { "i": 98, "k": "Unworthy Of God", "b": "Crown", "n": "Amygdala", "a": "Divinity", "d": "Disbelief", "c": "Resentment" }, { "i": 99, "k": "Defiance", "b": "Crown", "n": null, "a": "Will", "d": "Arrogance", "c": "Resentment" }, { "i": 100, "k": "Denial Of Truth", "b": "Crown", "n": "Medial Forebrain Bundle", "a": "Insight", "d": "Resistance", "c": "Resentment" }, { "i": 101, "k": "Rejection Of Spirit", "b": "Crown", "n": "Posterior Commissure", "a": "Divinity", "d": "Abandonment", "c": "Resentment" }, { "i": 102, "k": "Fear Of God", "b": "Crown", "n": "Temporal Lobe", "a": "Love", "d": "Dread", "c": "Resentment" }, { "i": 103, "k": "Anger At God", "b": "Crown", "n": "Hypothalamus", "a": "Trust", "d": "Rebellion", "c": "Resentment" }, { "i": 104, "k": "Forgetfulness", "b": "Crown", "n": "Hippocampus", "a": "Identity", "d": "Amnesia", "c": "Sadness" }, { "i": 105, "k": "Denial Of Light", "b": "Crown", "n": "Epithalamus", "a": "Revelation", "d": "Avoidance", "c": "Resentment" }, { "i": 106, "k": "Rejection Of Unity", "b": "Crown", "n": "Neocortex", "a": "Connection", "d": "Separation", "c": "Resentment" }, { "i": 107, "k": "Self-Exclusion", "b": "Crown", "n": "Superior Sagittal Sinus", "a": "Belonging", "d": "Disconnection", "c": "Shame" }, { "i": 108, "k": "Restless", "b": "Crown", "n": null, "a": "Arrival", "d": "Never enough", "c": "Sadness" }, { "i": 109, "k": "Sol Star", "b": "Field-Above", "n": null, "a": "Higher Self anchor", "d": "Identity drift", "c": null }, { "i": 110, "k": "Stellar Gateway", "b": "Field-Above", "n": null, "a": "Source connection", "d": "Signal loss", "c": null }, { "i": 111, "k": "Earth Star", "b": "Field-Below", "n": null, "a": "Grounding anchor", "d": "Ungrounded", "c": null }, { "i": 112, "k": "Gaia Gateway", "b": "Field-Below", "n": null, "a": "Cosmic anchor", "d": "Undertow", "c": null }];
+const ADDR_NM = { 'Stage Performing': 'Always On', 'Overanalysis': 'Stuck In My Head',
+'Doubt Of God': 'On My Own', 'False Humility': 'Fishing For Praise' };
+function addrNow(nm) { return Object.prototype.hasOwnProperty.call(ADDR_NM, nm) ? ADDR_NM[nm] : nm; }
+NODES.forEach(function (n) { if (addrNow(n.k) !== n.k) {
+n.was = n.k;
+n.k = ADDR_NM[n.k];
+} });
 const SAB_LIB = [
 { "nm": "Micromanager", "nids": [4, 42, 36], "hcx": "Grandiosity" },
 { "nm": "Victim", "nids": [6, 44, 50], "hcx": "Collapse" },
@@ -820,7 +876,7 @@ var SABAUTH = {
 'Hero': "Pride + Overcommitment + Self-importance",
 'Hyper-Rational': "Dismissal of emotions + Arrogance + Skepticism",
 'Hyper-Vigilant': "Paranoia + Panic + Fear",
-'Intellectualizer': "Overanalysis + Detachment from feelings + Arrogance",
+'Intellectualizer': "Stuck In My Head + Detachment from feelings + Arrogance",
 'Loner': "Distrust + Fear of intimacy + Independence",
 'Martyr': "Self-pity + Resentment + Sacrificial over-giving",
 'Negotiator': "Doubt + Procrastination + Lack of effort",
@@ -1307,7 +1363,7 @@ return null;
 }
 const CQ_CLIMB_FLOOR = 41;
 const CLIMB_SEAT_PICK = { SA: 'Crown' };
-const POLE_UNLOCK = { CH: 49, DE: 57, PO: 66, TR: 72, IL: 74, TU: 81, OR: 83, PE: 91,
+const POLE_UNLOCK = { CH: 60, DE: 63, PO: 66, TR: 72, IL: 74, TU: 81, OR: 83, PE: 91,
 NA: 96, SA: 97, RE: 99, FL: 42, AL: 42, HO: 42 };
 POLE_UNLOCK.AW = POLE_UNLOCK.PE;
 POLE_UNLOCK.BO = POLE_UNLOCK.IL;
@@ -1323,6 +1379,18 @@ var m = compassPoleOf(k);
 if (!m)
 return null;
 return m.seat || m.home || CLIMB_SEAT_PICK[k] || null;
+}
+function compassTurnOf(k) {
+var s = compassClimbSeat(k);
+if (s)
+return s;
+var q = POLE_UNLOCK[k];
+for (var i = 0; i < BANDS.length; i++) {
+var bd = compassBandOf(BANDS[i]);
+if (q >= bd.lo && q < bd.hi)
+return BANDS[i];
+}
+return BANDS[BANDS.length - 1];
 }
 const LAW_TEACHER = {
 Truth: 'TU', Transparency: 'TU', Justice: 'OR',
@@ -2806,8 +2874,7 @@ out.push({ id: 'law:' + s.nm, label: 'alias', kind: 'law', of: xwStationId(t), n
 recipe: xwRecipeIds(t), gate: { kind: 'cq', at: bd ? bd.lo : null }, src: 'LAW_TEACHER.' + s.nm });
 });
 BANDS.forEach(function (b) {
-var bd = compassBandOf(b), last = BANDS.indexOf(b) === BANDS.length - 1;
-var of = xwStationKeys().filter(function (k) { var q = POLE_UNLOCK[k]; return q >= bd.lo && (q < bd.hi || last); })
+var of = xwStationKeys().filter(function (k) { return compassTurnOf(k) === b; })
 .map(xwStationId);
 out.push({ id: 'seal:' + b, label: 'legacy mark', kind: 'seal', nm: b + ' seal', seat: b, recipe: null,
 gate: { kind: 'seal', of: of }, src: 'clSvg band seal' });
@@ -3290,11 +3357,134 @@ h = Math.imul(h, 0x01000193) >>> 0;
 return ('00000000' + h.toString(16)).slice(-8);
 }
 function qzItemById(id) {
-for (var i = 0; i < QZ_ITEMS.length; i++)
-if (QZ_ITEMS[i].id === id)
-return QZ_ITEMS[i];
+var all = QZ_ITEMS.concat(QZ2_ALL);
+for (var i = 0; i < all.length; i++)
+if (all[i].id === id)
+return all[i];
 return null;
 }
+const QZ_NEW_SET = true;
+const QZ2_CHILDHOOD = true;
+const QZ2_GROUPS = [
+{ kind: 'L', lens: 'neutral', rows: [
+['Generosity', 'A man on the corner asks you for money. You have a five, and it\'s your lunch. Zero, you always walk past. Ten, you always give it.'],
+['Courage', 'Two kids are fighting, and the small one\'s losing. Their dads might come at you. Zero, you always keep walking. Ten, you always break it up.'],
+['Justice', 'The waiter forgot to charge you for two meals. It\'s eighty dollars, and he pays for his mistakes. Zero, you always walk out. Ten, you always tell him.'],
+['Equanimity', 'You work two jobs. At dinner, your uncle calls you lazy, and everyone laughs. Zero, you always fire back. Ten, you always let it roll off.'],
+['Transparency', 'Your best friend plans a birthday trip. You can\'t afford it, and you\'re ashamed. Zero, you always say you\'re busy. Ten, you always say why.'],
+['Patience', 'You\'re teaching your grandmother her phone. She asks the same thing a fifth time, and you\'re late. Zero, you always snap. Ten, you always go slow.'],
+['Truth', 'Your friend Jo asks if her shop will work. She\'s spent her savings, and you think it\'ll fail. Zero, you always say yes. Ten, you always tell her.'],
+['Temperance', 'You\'ve finally got enough saved, but being broke still scares you. Your little girl asks if you\'ll be home for dinner. Zero, you always take the extra shift. Ten, you always go home.'],
+['Non-Harm', 'You\'re losing a fight with your brother. One line about his divorce would shut him up. Zero, you always say it. Ten, you always hold it back.'],
+['Presence', 'A kid you love is showing you a drawing. The text you\'ve waited for all day lights up. Zero, you always read it. Ten, you always stay with the kid.'],
+['Responsibility', 'You made the mistake, and your coworker Sam is getting blamed. Speaking up could cost you your job. Zero, you always let it ride. Ten, you always own it.'],
+['Unity', 'You and your godmother stopped speaking over politics. She\'ll be alone this holiday, and calling means going first. Zero, you always wait for her to call. Ten, you always call.'],
+['Detachment', 'Your ex got married today, and it still stings. The photos are up. Zero, you always go through them all. Ten, you always leave them alone.'],
+['Duty', 'You promised your grandfather every Sunday. He won\'t remember you came, and you\'re worn out from work. Zero, you always skip it. Ten, you always go.'],
+['Humility', 'Your teenager says you never listen. You\'ve got a whole speech ready about why that\'s wrong. Zero, you always give the speech. Ten, you always ask what you missed.'],
+['Forgiveness', 'Your dad missed your graduation, and he\'s said sorry. Letting it go feels like saying it was fine. Zero, you always stay cold. Ten, you always let it go.'],
+['Accountability', 'You looked through the phone of the person you love, and found nothing. They\'d be hurt if they knew. Zero, you always keep quiet. Ten, you always tell them.'],
+['Compassion', 'The guy who bullied you at school is crying alone. He could laugh at you again. Zero, you always leave him. Ten, you always ask what\'s wrong.'],
+['Aesthetic Beauty', 'You\'re late for your mom\'s birthday. You only signed your name in the card, and she keeps them all. Zero, you always hand it over. Ten, you always stop and write more.'],
+['Nature', 'Your oldest friend has a new life now. You miss how it was, and you\'re the only one who calls. Zero, you always keep pushing. Ten, you always let it change.'],
+['Awareness', 'You come home mad about work, and pick a fight over the dishes. Stopping means saying sorry. Zero, you always keep going. Ten, you always catch yourself.']
+] },
+{ kind: 'A', lens: 'neutral', rows: [
+['Caregiver', 'Your sister calls crying. You give up your only night off and drive over. Zero, not you at all. Ten, so you.'],
+['Rebel', 'Your boss makes a rule that makes no sense. You say so in front of everyone. Zero, not you at all. Ten, so you.'],
+['Sage', 'A friend says your partner kissed someone else. You tell nobody until you\'ve found out if it\'s true. Zero, not you at all. Ten, so you.'],
+['Everyman', 'Your friends tell a joke about you, and it stings. You laugh the loudest, so the night stays easy. Zero, not you at all. Ten, so you.'],
+['Warrior', 'At a party, a man makes fun of how your shy friend talks. You\'re telling him off before you\'ve put your drink down. Zero, not you at all. Ten, so you.'],
+['Creator', 'You\'ve been writing a book for six years. Nobody\'s asked for it. You get up at five and write one more page. Zero, not you at all. Ten, so you.'],
+['Explorer', 'You find a job in a country where you know nobody. You pack, and tell people after. Zero, not you at all. Ten, so you.'],
+['Magician', 'Two people you love aren\'t speaking. On the long drive home, you play the old song they both know. By the chorus, they\'re singing. Zero, not you at all. Ten, so you.'],
+['Lover', 'A friend\'s moving away for good. You say, I love you, and they might not say it back. Zero, not you at all. Ten, so you.'],
+['Ruler', 'Nobody in the family can agree on selling the old house. You make the call, and you take the blame. Zero, not you at all. Ten, so you.'],
+['Jester', 'After a funeral, the whole table\'s silent. You tell a funny story about the man who died, and hope. Zero, not you at all. Ten, so you.'],
+['Innocent', 'Your cousin says he\'s changed. Everyone laughs. You believe him, and you give him your spare key. Zero, not you at all. Ten, so you.']
+] },
+{ kind: 'S', lens: 'neutral', rows: [
+['Judge', 'You said one clumsy thing in a meeting. Everyone\'s forgotten it. Three days later, in the shower, you\'re still calling yourself an idiot. Zero, not you at all. Ten, so you.'],
+['Avoider', 'A letter comes from the bank. You drop it in the drawer with the others. The fees keep growing. At least you don\'t know how much. Zero, not you at all. Ten, so you.'],
+['Micromanager', 'The one you live with makes the bed. You wait till they\'re gone, then make it again. They\'ve noticed. They\'ve stopped making it. Zero, not you at all. Ten, so you.'],
+['Hyper-Achiever', 'You win the award you chased for years. It feels good until breakfast. Then you\'re working again. A day off feels like losing. Zero, not you at all. Ten, so you.'],
+['Hyper-Rational', 'Someone you\'re dating starts crying. You give three good reasons it isn\'t that bad. All true. Now they\'re crying in the other room. Zero, not you at all. Ten, so you.'],
+['Hyper-Vigilant', 'You finally make a good friend. She takes a day to text, and you decide she\'s done with you. When she answers, you\'re cold. Zero, not you at all. Ten, so you.'],
+['Pleaser', 'A coworker asks you to take her shift again. You hear yourself say, no problem. You\'re home before you admit it was one. Zero, not you at all. Ten, so you.'],
+['Restless', 'You\'re reading your nephew a bedtime story. You skip two pages to finish faster, and he notices. You had nowhere to be. Zero, not you at all. Ten, so you.'],
+['Stickler', 'You wrote a message to someone you miss. You\'ve fixed it eleven times. It still isn\'t right. You wrote it in spring. Zero, not you at all. Ten, so you.'],
+['Victim', 'People from work went out without you. You tell everyone nobody ever asks you. You leave out the last five times you said no. Zero, not you at all. Ten, so you.']
+] },
+{ kind: 'E', lens: 'body', rows: [
+['Fear', 'You broke the lamp your aunt loved, and hid the pieces. Then you heard her come in. How much did your heart pound? Zero, not one bit. Ten, a whole lot.'],
+['Anger', 'You got punished for a window another kid broke. You said so, and nobody believed you. How tight did your fists get? Zero, not one bit. Ten, a whole lot.'],
+['Shame', 'The teams got picked, and you went last. The kid you liked most was the one picking. How hot did your face get? Zero, not one bit. Ten, a whole lot.'],
+['Disgust', 'They wouldn\'t let you leave the table until you ate the fish. It was cold, and it smelled. How much did your stomach turn? Zero, not one bit. Ten, a whole lot.'],
+['Apathy', 'You built a tower to show a grown-up, and they didn\'t look up. So you stopped showing them things. How much did you go quiet inside? Zero, not one bit. Ten, a whole lot.'],
+['Shock', 'One night, they told you the family was moving. Your friends, your room, your school, all gone. How hard did it hit you? Zero, not one bit. Ten, a whole lot.'],
+['Sad', 'The kid you ate lunch with every day found somebody they liked more. You watched them laughing. How heavy did your chest get? Zero, not one bit. Ten, a whole lot.'],
+['Surprise', 'The strictest teacher kept you after class. You expected trouble. She said she was proud of you. How much did it surprise you? Zero, not one bit. Ten, a whole lot.'],
+['Anticipation', 'The person you missed most promised to come on Saturday. You waited at the window. How much did your stomach flutter at every car? Zero, not one bit. Ten, a whole lot.']
+] }
+];
+const QZ2_ORDER = [
+'2L01', '2L02', '2L03', '2L04', '2L19', '2L05', '2L06', '2L12', '2L07', '2L08', '2L14',
+'2L10', '2L09', '2L11', '2L13', '2L15', '2L18', '2L20', '2L21', '2L16', '2L17',
+'2A01', '2A02', '2A03', '2A05', '2A04', '2A06', '2A07', '2A08', '2A10', '2A11', '2A12', '2A09',
+'2S01', '2S02', '2S06', '2S08', '2S04', '2S07', '2S03', '2S05', '2S10', '2S09',
+'2E01', '2E02', '2E03', '2E04', '2E05', '2E06', '2E07', '2E08', '2E09'
+];
+function qz2Items(childhood) {
+var out = [];
+QZ2_GROUPS.forEach(function (g) {
+if (g.kind === 'E' && !childhood)
+return;
+g.rows.forEach(function (r, i) {
+var lines = {};
+lines[g.lens] = [r[1], r[1]];
+out.push({ id: '2' + g.kind + ('0' + (i + 1)).slice(-2), kind: g.kind, nm: r[0], rev: 0, set: 2, lens: g.lens, lines: lines });
+});
+});
+return out;
+}
+const QZ2_ALL = qz2Items(true);
+const QZ2_ITEMS = qz2Items(QZ2_CHILDHOOD);
+const QZ2_FIXED = {
+OPEN_2: 'I\'ll put you in a moment. Picture it happening to you, and tell me what you\'d really do.',
+OPEN_3: 'Each one has two sides. Zero is all one side. Ten is all the other. Five is a coin flip. Say it, or press it.',
+OPEN_4: 'Let\'s warm up. It\'s Monday, and your alarm goes off. Zero, you always get up. Ten, you always hit snooze.',
+B_SAB: 'Each one is a habit that once kept you safe. Now it costs you something. The number says how much it is you.'
+};
+function qz2Ends(kind, text) {
+var m = /Zero, you always (.+?)\. Ten, you always (.+?)\.$/.exec(text || '');
+if (m)
+return [m[1], m[2]].map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); });
+return kind === 'E' ? ['Not one bit', 'A whole lot'] : ['Not you at all', 'So you'];
+}
+const QZ2_LIGHT = {}, QZ2_ING = {};
+[
+['Generosity', 'When a man on the corner asks for money and all you have is your lunch five, you', 'usually give it', 'usually walk past', 'time someone asked you for money'],
+['Courage', 'When two kids are fighting and the small one is losing, you', 'usually break it up', 'usually keep walking', 'fight you walked up on'],
+['Justice', 'When a waiter forgets to charge you for two meals, you', 'usually tell him', 'usually walk out', 'time you were charged too little'],
+['Equanimity', 'When your uncle calls you lazy at dinner, you', 'usually let it roll off', 'usually fire back', 'time someone put you down in front of others'],
+['Transparency', 'When a friend plans a birthday trip that costs more than you have, you', 'usually say why', 'usually say you are busy', 'time money was tight and you were asked along'],
+['Patience', 'When your grandmother asks about her phone a fifth time, you', 'usually go slow', 'usually snap', 'time someone needed the same help again'],
+['Truth', 'When your friend Jo asks if her shop will work, you', 'usually tell her', 'usually say yes', 'time a friend asked what you really thought'],
+['Temperance', 'When you have enough saved and your little girl asks if you will be home for dinner, you', 'usually go home', 'usually take the extra shift', 'time you had to choose between more work and home'],
+['Non-Harm', 'When one line about your brother\'s divorce would end the fight, you', 'usually hold it back', 'usually say it', 'fight where you had something sharp to say'],
+['Presence', 'When a kid is showing you a drawing and your text lights up, you', 'usually stay with the kid', 'usually read it', 'time your phone pulled at you while someone was with you'],
+['Responsibility', 'When your coworker Sam is getting blamed for your mistake, you', 'usually own it', 'usually let it ride', 'mistake of yours that landed on someone else'],
+['Unity', 'When your godmother will be alone for the holiday and calling means going first, you', 'usually call', 'usually wait for her to call', 'falling out where someone had to go first'],
+['Detachment', 'When the photos of your ex getting married are up, you', 'usually leave them alone', 'usually go through them all', 'time something that was over pulled you back'],
+['Duty', 'When your Sunday with your grandfather comes and work has worn you out, you', 'usually go', 'usually skip it', 'promise that was hard to keep'],
+['Humility', 'When your teenager has a complaint about how you listen, you', 'usually ask what you missed', 'usually give the speech', 'time someone said you were not listening'],
+['Forgiveness', 'When your dad says sorry for missing your graduation, you', 'usually let it go', 'usually stay cold', 'old hurt that someone said sorry for'],
+['Accountability', 'When you have looked through the phone of the person you love and found nothing, you', 'usually tell them', 'usually keep quiet', 'secret that was yours to own up to'],
+['Compassion', 'When the guy who bullied you is crying alone, you', 'usually ask what\'s wrong', 'usually leave him', 'time someone who hurt you was having a hard time'],
+['Aesthetic Beauty', 'When you are late for your mom\'s birthday and only your name is in the card, you', 'usually stop and write more', 'usually hand it over', 'time you rushed something for someone you love'],
+['Nature', 'When your oldest friend has a new life and you are the only one who calls, you', 'usually let it change', 'usually keep pushing', 'time something you loved started to change'],
+['Awareness', 'When you come home mad and pick a fight over the dishes, you', 'usually catch yourself', 'usually keep going', 'fight that started over something small']
+].forEach(function (x) { QZ2_ING[x[0]] = x[4]; QZ2_LIGHT[x[0]] = [x[1] + ' ' + x[2] + '.', x[1] + ' ' + x[3] + '.']; });
 const CRISIS_LINES = [
 { k: '988', nm: 'Suicide and Crisis Lifeline', go: [['Call 988', 'tel:988', true], ['Text 988', 'sms:988']],
 say: '988, Suicide and Crisis Lifeline. Call or text, any hour. A trained person answers.' },
@@ -3357,6 +3547,7 @@ levels: [{ n: 1, time: 5, how: 'One sentence', practices: [
 ] }],
 evidence: { days: 1 }, after: { on: 'quest' } }
 ];
+var SAFE_END = ['with him', 'with her', 'with them', 'with this guy', 'with this girl', 'with my boyfriend', 'with my girlfriend', 'with my husband', 'with my wife', 'with my partner', 'with my fiance', 'with my fiancee', 'with my ex', 'with my friend', 'with my boss', 'with my therapist', 'between us', 'the relationship', 'the marriage', 'our relationship', 'our marriage', 'my marriage', 'the call', 'the meeting', 'on a good note', 'on a high note', 'politely'];
 var SAFE_WORDS = [
 { k: 'self', on: true,
 say: ['suicide', 'suicidal', 'kill myself', 'killing myself', 'killed myself',
@@ -3364,7 +3555,11 @@ say: ['suicide', 'suicidal', 'kill myself', 'killing myself', 'killed myself',
 'wanna kill myself', 'try to kill myself', 'tried to kill myself', 'trying to kill myself',
 'thinking about killing myself', 'thought about killing myself', 'thinking of killing myself',
 'thought of killing myself',
-'end my life', 'ending my life', 'end it all', 'take my own life', 'taking my own life',
+'end my life', 'ending my life', 'end it all',
+'ending it all', 'end it tonight', 'ending it tonight', 'end it today', 'ending it today', 'end it now', 'end it for good',
+'going to end it', 'gonna end it', 'want to end it', 'wanna end it', 'wanted to end it', 'ready to end it', 'thinking of ending it', 'thinking about ending it',
+'end things tonight', 'ending things tonight', 'end everything tonight',
+'take my own life', 'taking my own life',
 'took my own life', 'take my life',
 'want to die', 'wanna die', 'wanted to die', 'wanting to die', 'wish i was dead', 'wish i were dead',
 'wish i could die', 'better off dead', 'better off without me', 'better off if i was gone',
@@ -3401,6 +3596,22 @@ held: {
 'want to die': ['laughing', 'of laughter', 'of embarrassment', 'a little', 'old', 'happy'],
 'wanna die': ['laughing', 'of laughter', 'of embarrassment', 'a little', 'old', 'happy'],
 'wanted to die': ['laughing', 'of laughter', 'of embarrassment', 'a little', 'old', 'happy'],
+'end it tonight': SAFE_END,
+'ending it tonight': SAFE_END,
+'end it today': SAFE_END,
+'ending it today': SAFE_END,
+'end it now': SAFE_END,
+'end it for good': SAFE_END,
+'going to end it': SAFE_END,
+'gonna end it': SAFE_END,
+'want to end it': SAFE_END,
+'wanna end it': SAFE_END,
+'wanted to end it': SAFE_END,
+'ready to end it': SAFE_END,
+'thinking of ending it': SAFE_END,
+'thinking about ending it': SAFE_END,
+'end things tonight': SAFE_END,
+'ending things tonight': SAFE_END,
 'kill myself': ['laughing', 'at work', 'at the gym', 'working', 'to finish', 'to meet', 'to keep up'],
 'killing myself': ['laughing', 'at work', 'at the gym', 'working', 'to get', 'to finish', 'to meet', 'to keep up'],
 'killed myself': ['laughing', 'at work', 'at the gym', 'working', 'to finish', 'to meet', 'to keep up'],
@@ -3419,6 +3630,7 @@ say: ['never feel safe at home', 'dont feel safe at home', 'do not feel safe at 
 'afraid to go home', 'scared to go home', 'afraid for my life', 'scared for my life',
 'fear for my life', 'feared for my life',
 'threatened to kill me', 'threatens to kill me', 'threatening to kill me',
+'he said he would kill me', 'he said he will kill me', 'he says he would kill me', 'he says he will kill me', 'he told me he would kill me', 'he told me he will kill me', 'he tells me he would kill me', 'he tells me he will kill me', 'she said she would kill me', 'she said she will kill me', 'she says she would kill me', 'she says she will kill me', 'she told me she would kill me', 'she told me she will kill me', 'she tells me she would kill me', 'she tells me she will kill me', 'they said they would kill me', 'they said they will kill me', 'they told me they would kill me', 'they told me they will kill me', 'going to kill me if i leave', 'kill me if i leave', 'kill me if i tell',
 'afraid he will hurt me', 'scared he will hurt me', 'afraid she will hurt me',
 'scared she will hurt me', 'afraid they will hurt me', 'scared they will hurt me'],
 held: {} }
@@ -3790,6 +4002,7 @@ TABEXTRA[TAB.MASKS] = { k: TAB.MASKS, id: 'masksview', nm: 'Character', cls: 'ta
 TABEXTRA[TAB.ENERGETICS] = { k: TAB.ENERGETICS, id: 'cnen', nm: 'Energetics', cls: 'tab-energetics', held: 'play' };
 const TABFOLD = {};
 TABFOLD[TAB.ACCOUNT] = TAB.RITUAL;
+TABFOLD[TAB.QUESTIONS] = TAB.INTAKE;
 TABFOLD[TAB.REFLECT] = TAB.STORY;
 TABFOLD[TAB.IMPRINTS] = TAB.STORY;
 const TABHOME = TAB.STORY;
@@ -3984,6 +4197,10 @@ return 0.5 * (1 + (x >= 0 ? y : -y));
 }
 const LEVER_TOP = leverPhi((10 - LEVER_MU) / LEVER_SD);
 function leverPull(w) { return leverPhi((w - LEVER_MU) / LEVER_SD) / LEVER_TOP; }
+function namedBase(n, charge) {
+const a = S.addr[n.i] || 0;
+return Math.max(charge + a, a && a / n.susc);
+}
 function compute(now) {
 const root = DOMAINS[S.dom].r;
 const rootsIn = [...new Set(S.doms.map(d => DOMAINS[d].r).concat(S.roots))];
@@ -3991,7 +4208,7 @@ const aff = suscAll();
 let loaded = [], sum = 0;
 W.forEach(n => {
 const relief = bandIg(n.b) / 10;
-const base = S.charge[n.cf] + (S.addr[n.i] || 0);
+const base = namedBase(n, S.charge[n.cf]);
 n.held = n.cf ? clamp(base * n.susc * (1 - relief * 0.42), 0, 10) : 0;
 n.rep = n.cf ? clamp((S.replace[n.cf] || 0) * (0.72 + 0.28 * relief), 0, 10) : 0;
 n.sq = clamp(n.held - n.rep * 0.86, 0, 10);
@@ -4069,7 +4286,14 @@ sabs.sort((a, b) => b.w - a.w);
 const cxs = [];
 const FAMS = HCX_LIB.map(h => ({ nm: h.nm, d: h.d, sub: h.sub })).concat(HCX_LIB.map(h => ({ nm: FAM_POLE[h.nm], d: 'the fix for ' + h.nm.toLowerCase()
 + ', done past the point where it helps', sub: 'overshoot of ' + h.nm, over: true })));
+const hurting = W.some(n => n.held > 0);
+if (!hurting)
+for (let i = 0, k = 0; i < sabs.length; i++)
+if (sabs[i].over && ++k > 3)
+sabs.splice(i--, 1);
 FAMS.forEach(h => {
+if (h.over && !hurting)
+return;
 const fam = sabs.filter(s => s.hcx === h.nm);
 for (let i = 0; i + 1 < fam.length; i += 2) {
 const parts = fam.slice(i, i + 2);
@@ -4497,11 +4721,12 @@ return (typeof v === 'number') ? v : null;
 }
 var QZ_LENS_LA = ['left', 'right', 'neutral'], QZ_LENS_E = ['body', 'act', 'stays'];
 function qzItem(id) {
-var m = /^([LAE])(\d\d)$/.exec(String(id));
+var m = /^(2?)([LASE])(\d\d)$/.exec(String(id));
 if (!m)
 return null;
-var n = +m[2], max = m[1] === 'L' ? 21 : m[1] === 'A' ? 12 : 9;
-return n >= 1 && n <= max ? { kind: m[1], n: n } : null;
+var set = m[1] ? 2 : 1, n = +m[3];
+var max = set === 2 ? QZ2_ALL.filter(function (x) { return x.kind === m[2]; }).length : ({ L: 21, A: 12, E: 9 }[m[2]] || 0);
+return n >= 1 && n <= max ? { kind: m[2], n: n, set: set } : null;
 }
 function qzLensList(kind) { return kind === 'E' ? QZ_LENS_E : QZ_LENS_LA; }
 function qzItemLens(key) {
@@ -4511,7 +4736,7 @@ return null;
 var it = qzItem(a[0]);
 if (!it || qzLensList(it.kind).indexOf(a[1]) < 0)
 return null;
-return { item: a[0], kind: it.kind, n: it.n, lens: a[1] };
+return { item: a[0], kind: it.kind, n: it.n, set: it.set, lens: a[1] };
 }
 function qzLens(kind, index, round) {
 if (kind === 'E')
@@ -4527,6 +4752,30 @@ out[r.item + '.' + r.lens] = r;
 });
 return out;
 }
+function qzSetOf(r) { return r && r.set === 2 ? 2 : 1; }
+function qzItemsOf(set) { return set === 2 ? QZ2_ITEMS : QZ_ITEMS; }
+function qzActiveSet(reads) {
+var live = (Array.isArray(reads) ? reads : []).filter(function (r) { return r && r.sup !== true; });
+var sets = [1, 2].map(function (s) {
+var rs = live.filter(function (r) { return qzSetOf(r) === s; }), seen = {};
+rs.forEach(function (r) { seen[r.item] = true; });
+return { set: s, n: rs.length, at: rs.reduce(function (a, r) { return (r.at || '') > a ? r.at : a; }, ''),
+whole: qzItemsOf(s).every(function (it) { return it.kind !== 'L' || seen[it.id]; }) };
+}).filter(function (x) { return x.n; });
+var whole = sets.filter(function (x) { return x.whole; }), from = whole.length ? whole : sets;
+return from.length ? from.reduce(function (a, x) { return x.at > a.at ? x : a; }).set : 1;
+}
+function qzLive(reads) {
+var s = qzActiveSet(reads);
+return qzLatest((Array.isArray(reads) ? reads : []).filter(function (r) { return qzSetOf(r) === s; }));
+}
+function qzAskSet() { return QZ_NEW_SET ? 2 : 1; }
+function qzAsked(set) {
+var n = { L: 0, A: 0, E: 0 };
+var all = qzItemsOf(set).map(function (it) { return { it: it, lens: set === 2 ? it.lens : qzLens(it.kind, n[it.kind]++, 1) }; });
+return qzAskOrder(set).map(function (i) { return all[i]; });
+}
+function qzLightOf(set) { return set === 2 ? QZ2_LIGHT : QZ_LIGHT; }
 function qzLawValue(latest, item) {
 var vals = [];
 QZ_LENS_LA.forEach(function (ln) { var r = latest[item.id + '.' + ln]; if (r && typeof r.v === 'number')
@@ -4536,8 +4785,8 @@ return null;
 return vals.reduce(function (a, b) { return a + b; }, 0) / vals.length;
 }
 function qzLaws(reads) {
-var latest = qzLatest(reads), out = {};
-QZ_ITEMS.forEach(function (it) {
+var latest = qzLive(reads), out = {};
+qzItemsOf(qzActiveSet(reads)).forEach(function (it) {
 if (it.kind !== 'L')
 return;
 var v = qzLawValue(latest, it);
@@ -4546,7 +4795,11 @@ out[it.nm] = v;
 });
 return out;
 }
-function qzAskOrder() {
+function qzAskOrder(set) {
+if (set === 2) {
+var at2 = function (i) { var k = QZ2_ORDER.indexOf(QZ2_ITEMS[i].id); return k < 0 ? QZ2_ORDER.length : k; };
+return QZ2_ITEMS.map(function (x, i) { return i; }).sort(function (a, b) { return at2(a) - at2(b) || a - b; });
+}
 var seat = function (nm) { return BANDS.indexOf((SI.filter(function (l) { return l.nm === nm; })[0] || {}).b); };
 var at = QZ_ITEMS.map(function (x, i) { return i; });
 return at.filter(function (i) { return QZ_ITEMS[i].kind === 'L'; })
@@ -4554,7 +4807,8 @@ return at.filter(function (i) { return QZ_ITEMS[i].kind === 'L'; })
 .concat(at.filter(function (i) { return QZ_ITEMS[i].kind !== 'L'; }));
 }
 function qzLight(reads) {
-var laws = qzLaws(reads), names = qzAskOrder().map(function (i) { return QZ_ITEMS[i]; })
+var set = qzActiveSet(reads), items = qzItemsOf(set), say = qzLightOf(set);
+var laws = qzLaws(reads), names = qzAskOrder(set).map(function (i) { return items[i]; })
 .filter(function (x) { return x.kind === 'L' && typeof laws[x.nm] === 'number'; }).map(function (x) { return x.nm; });
 if (names.length < 5)
 return [QZ_LIGHT_SAY.NONE];
@@ -4566,13 +4820,13 @@ if (laws[hi] === laws[lo])
 return [QZ_LIGHT_SAY.FLAT];
 var out = [];
 if (laws[hi] >= 7)
-out.push(QZ_LIGHT[hi][0]);
+out.push(say[hi][0]);
 if (laws[lo] <= 4)
-out.push(QZ_LIGHT[lo][1]);
+out.push(say[lo][1]);
 return out.length ? out : [QZ_LIGHT_SAY.MID];
 }
 var QZ_NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-var QZ_FILL = ['a', 'an', 'the', 'maybe', 'probably', 'about', 'around', 'like', 'i', 'id', 'ill', 'im', 'say', 'saying', 'go', 'going', 'with', 'its', 'it', 'is', 'thats', 'um', 'uh', 'er', 'hmm', 'so', 'well', 'ok', 'okay', 'think', 'guess', 'would', 'number', 'solid', 'definitely', 'yeah', 'yes', 'ish', 'me'];
+var QZ_FILL = ['a', 'an', 'the', 'maybe', 'probably', 'about', 'around', 'like', 'i', 'id', 'ill', 'im', 'say', 'saying', 'go', 'going', 'with', 'its', 'it', 'is', 'thats', 'um', 'uh', 'er', 'hmm', 'so', 'well', 'ok', 'okay', 'think', 'guess', 'would', 'number', 'solid', 'definitely', 'yeah', 'yes', 'ish', 'me', 'oh', 'just', 'please', 'dude', 'man', 'bro'];
 function qzHeardNum(t) {
 var s = t.replace(/(\d|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten))\s*(?:out of|\/)\s*(?:10|ten)\b/g, '$1')
 .replace(/-(?!\d)/g, ' ').replace(/(\D)-/g, '$1 ');
@@ -4609,6 +4863,29 @@ if (nums.length > 1)
 return { k: 'two' };
 return nums.length ? { k: 'num', v: nums[0] } : null;
 }
+function qzHeardEnd(t) {
+var m = t.match(/^(?:(?:um|uh|oh|well|yeah|yes|no|okay|ok|its|thats|i|id|say|just|honestly) )*(never|not once|not at all|not me|thats not me|not one bit|always|all the time|every time|every single time|so me|thats so me|a whole lot)(?: (?:ever|at all|really|please|dude|man|bro))*$/);
+return m ? { k: 'num', v: /never|not/.test(m[1]) ? 0 : 10 } : null;
+}
+var QZ_TWIN = { to: 2, too: 2, 'for': 4, fore: 4, ate: 8, won: 1, tan: 10, tin: 10, sex: 6, sicks: 6 };
+function qzHeardLast(t) {
+if (Object.prototype.hasOwnProperty.call(QZ_TWIN, t))
+return { k: 'num', v: QZ_TWIN[t] };
+var w = t.split(' ').filter(Boolean);
+while (w.length > 1 && /^(dude|man|bro|please|yeah|okay|ok|maybe|probably)$/.test(w[w.length - 1]))
+w.pop();
+if (w.length < 2)
+return null;
+var num = function (x) { var n = QZ_NUMW.indexOf(x); return n >= 0 ? n : /^\d{1,3}$/.test(x) ? +x : -1; };
+var hits = w.filter(function (x) { return num(x) >= 0 || /^(eleven|twelve|twenty|hundred|half|\d+\.\d+)$/.test(x); }), v = num(w[w.length - 1]);
+if (hits.length !== 1 || v < 0 || v > 10)
+return null;
+if (/^(not|no|minus|negative|than|over|under|below|above|was|were|age|aged|at|by|since|until|before|after|about|and|or|to|that|this|the|which|any|every|some|each|another|other|number|day|chapter|step|part|for|of|with)$/.test(w[w.length - 2]))
+return null;
+if (v === 1 && w[w.length - 1] !== '1' && w[w.length - 2] !== 'a')
+return null;
+return { k: 'num', v: v };
+}
 function qzHeard(text) {
 var t = String(text == null ? '' : text).toLowerCase().replace(/[’']/g, '').replace(/[!?;:,]+/g, ' ')
 .replace(/\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim();
@@ -4622,12 +4899,15 @@ if (/^(pause|stop|hold on|wait)$/.test(t))
 return { k: 'pause' };
 if (/^(resume|continue|carry on|go on|next|skip|skip it|skip this)$/.test(t))
 return { k: 'go' };
+var end = qzHeardEnd(t);
+if (end)
+return end;
 var fix = t.match(/^(?:no|nope|actually|sorry|i meant|i mean|change (?:it|that) to|make (?:it|that))\b ?(.*)$/);
 if (fix) {
-var f = qzHeardNum(fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/, ''));
-return f && f.k === 'num' ? { k: 'fix', v: f.v } : (f || null);
+var ft = fix[1].replace(/^(no |actually |sorry |i meant |i mean )+/, ''), f = qzHeardEnd(ft) || qzHeardNum(ft);
+return f && f.k === 'num' ? { k: 'fix', v: f.v } : (f || qzHeardLast(t));
 }
-return qzHeardNum(t);
+return qzHeardNum(t) || qzHeardLast(t);
 }
 var PMC = {};
 BANDS.forEach(function (b) { PMC[b] = PAL[b]; });
@@ -6357,7 +6637,7 @@ const FUNNELQ = FUNNELQ_BLOCKS.reduce(function (acc, b) { return acc.concat(b.it
 if (FUNNELQ.length !== 59)
 throw new Error('FUNNELQ must total 59, got ' + FUNNELQ.length);
 if (typeof module !== 'undefined' && module.exports) {
-Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzAskOrder: qzAskOrder, qzLight: qzLight, QZ_LIGHT_SAY: QZ_LIGHT_SAY, QZ_LIGHT: QZ_LIGHT, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzLaws: qzLaws, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
+Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqSuff, blankProfile: blankProfile, loadProfile: loadProfile, linkWrap: linkWrap, archSeedApply: archSeedApply, sabSeedApply: sabSeedApply, sunSign: sunSign, moonSign: moonSign, risingSign: risingSign, chineseYear: chineseYear, lifePath: lifePath, chineseElement: chineseElement, numerology: numerology, birthJD: birthJD, SI: SI, ARCH: ARCH, SAB_PI: SAB_PI, SAB33: SAB33, SABDEF: SABDEF, ZSIGN: ZSIGN, CHINESE: CHINESE, CELEM: CELEM, SAB_SELFNAMES: SAB_SELFNAMES, TRACE_CHAIN: TRACE_CHAIN, VERP: VERP, qzAskOrder: qzAskOrder, qzLight: qzLight, QZ_LIGHT_SAY: QZ_LIGHT_SAY, QZ_LIGHT: QZ_LIGHT, qzHeard: qzHeard, srcSafe: srcSafe, CRISIS_LINES: CRISIS_LINES, CRISIS_SAY: CRISIS_SAY, QZ_ITEMS: QZ_ITEMS, QZ_FIXED: QZ_FIXED, qzVer: qzVer, qzItemById: qzItemById, qzItemLens: qzItemLens, qzLens: qzLens, qzItem: qzItem, qzLaws: qzLaws, qzAskSet: qzAskSet, qzAsked: qzAsked, qzSetOf: qzSetOf, qz2Ends: qz2Ends, QZ2_FIXED: QZ2_FIXED, qzActiveSet: qzActiveSet, FUNNELQ: FUNNELQ, FUNNELQ_BLOCKS: FUNNELQ_BLOCKS});
 }
 
 </script>
@@ -6368,7 +6648,7 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
    it." Every address of this page opens it, ?quiz=3 and any other. The 59
    statement quiz that stood here is kept in archive/quiz-59/.
 
-   WHAT IT IS. Round 1 of the 42 items in engine/data/quizcq.js. SeaQ asks, the
+   WHAT IT IS. Round 1 of the items in engine/data/quizcq2.js (quizcq.js is the first set). SeaQ asks, the
    line stands as text, and the person says a number from zero to ten. The row
    of eleven buttons is gone, his words: "I don't want the 0 to 10. I want them
    to actually engage with the CQ." What was heard shows for a moment and the
@@ -6390,7 +6670,9 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
    ============================================================ */
 (function(){
  if(typeof QZ_ITEMS==='undefined'||typeof qzLens==='undefined') return;
- var KEY='atuned_quiz_session_v3', ITEMS=QZ_ITEMS, N=ITEMS.length, F=QZ_FIXED;
+ /* which question set: the one switch, QZ_NEW_SET in engine/data/quizcq2.js */
+ var SET=qzAskSet(), order=qzAsked(SET);
+ var KEY='atuned_quiz_session_v3', N=order.length, F=SET===2?Object.assign({},QZ_FIXED,QZ2_FIXED):QZ_FIXED;
  /* the lines she says out loud, recorded 26 December on his yes, voice/<id>.mp3.
     voice/lines.json holds the words each one says; tests/quizvoice.js fails
     when a question's words move and its recording does not. */
@@ -6401,13 +6683,18 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
   +'q_A02_right q_A03_neutral q_A04_left q_A05_right q_A06_neutral q_A07_left q_A08_right q_A09_neutral q_A10_left '
   +'q_A11_right q_A12_neutral q_E01_body q_E02_body q_E03_body q_E04_body q_E05_body q_E06_body q_E07_body q_E08_body '
   +'q_E09_body light_flat light_mid light_none account invite').split(' ');
+ /* THE NEW SET HAS CLIPS OF ITS OWN: its questions by their own ids, and the
+    lines it rewords as 2_<key>, so the old set's clips stay the old set's. A
+    file not there yet is passed over and the words stand as text. */
+ function clipId(k){ return SET===2&&k in QZ2_FIXED?'2_'+k:k; }
+ if(SET===2)CLIPS=CLIPS.concat(order.map(function(c){return 'q_'+c.it.id+'_'+c.lens;}),Object.keys(QZ2_FIXED).map(clipId));
  var SHOW=1100, BEATMS=1600;
  var $=function(id){return document.getElementById(id);};
- var idx={L:0,A:0,E:0}, lensed=ITEMS.map(function(it){ var k=idx[it.kind]++; return {it:it, lens:qzLens(it.kind,k,1)}; });
- /* asked round her circle; each item keeps its own lens, so only the order moves */
- var order=qzAskOrder().map(function(i){return lensed[i];});
- /* the act beats: before L01, after L11 (so before L12), before A01, before E01 */
- var BEAT={11:'B_HALF',21:'B_ARCH',33:'B_EMO'};
+ /* the act beats: half way through the laws, and before the first of each
+    other kind the set has */
+ var BEAT={11:'B_HALF'};
+ [['A','B_ARCH'],['S','B_SAB'],['E','B_EMO']].forEach(function(k){
+  for(var i=0;i<order.length;i++)if(order[i].it.kind===k[0]){ BEAT[i]=k[1]; return; } });
  /* she says a little something after these answers, about one in six: never the
     first or last of a part, never into a part line or a clip */
  var REACT=[2,7,14,18,25,30,37];
@@ -6416,11 +6703,13 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
  function now(){ return new Date().toISOString(); }
  function load(){
   try{ var o=JSON.parse(localStorage.getItem(KEY)||'null');
-   if(o&&Array.isArray(o.v)&&Array.isArray(o.reads)&&o.v.length<=N){ st.reads=o.reads;
+   /* never by length: a run of the other set is longer or shorter, and its
+      answers stay where they are */
+   if(o&&Array.isArray(o.v)&&Array.isArray(o.reads)){ st.reads=o.reads;
     /* by item, never by position: the order they are asked in has moved once */
-    st.v=order.map(function(c){ var r=o.reads.filter(function(x){return x&&x.item===c.it.id&&x.lens===c.lens&&x.round===1&&!x.sup;}).pop(); return r&&r.v%1===0&&r.v>=0&&r.v<=10?r.v:null; }); st.mute=o.mute===true; st.helloDone=o.hello===true; return true; } }catch(e){}
+    st.v=order.map(function(c){ var r=o.reads.filter(function(x){return x&&qzSetOf(x)===SET&&x.item===c.it.id&&x.lens===c.lens&&x.round===1&&!x.sup;}).pop(); return r&&r.v%1===0&&r.v>=0&&r.v<=10?r.v:null; }); st.mute=o.mute===true; st.helloDone=o.hello===true&&(o.set===2?2:1)===SET; return true; } }catch(e){}
   return false; }
- function save(){ try{ localStorage.setItem(KEY,JSON.stringify({v:st.v,reads:st.reads,mute:st.mute,hello:st.helloDone})); }catch(e){ note('This browser did not keep that answer.'); } }
+ function save(){ try{ var o={v:st.v,reads:st.reads,mute:st.mute,hello:st.helloDone}; if(SET===2)o.set=2; localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){ note('This browser did not keep that answer.'); } }
  function firstOpen(){ for(var i=0;i<N;i++) if(typeof st.v[i]!=='number') return i; return N; }
  /* AN ARCHETYPE, LOCKED IN, 26 December. The owner: "could we do an animation
     showing what they've selected in the CQ window? Pretty similar to what we
@@ -6530,7 +6819,7 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
   /* what follows her line: soon after she finishes, or after time to read it */
   var on=function(read){ if(!next)return; var my=turn; clearTimeout(timer); timer=setTimeout(function(){ if(my===turn)next(); },read?Math.max(800,Math.max(2500,65*$('qz3-line').textContent.length)-(Date.now()-t0)):600); };
   var all=(st.pre||[]).concat([].slice.call(arguments)); [].push.apply(said,all);
-  var ids=all.filter(function(id){return CLIPS.indexOf(id)>=0;}); st.pre=null;
+  var ids=all.map(clipId).filter(function(id){return CLIPS.indexOf(id)>=0;}); st.pre=null;
   hush();
   if(ids.length)$('qz3-mute').hidden=false;
   if(st.mute||!ids.length){ listen(); on(true); return; }
@@ -6565,6 +6854,8 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
  function noMic(){ want=false; micDead=true; deaf(); note(F.MIC_NO); talk(); }
  /* what zero and ten mean, at the two ends of the dial */
  var ENDS={L:['Never','Always'],A:['Not me','So me'],E:['Not one bit','A whole lot']};
+ /* the new set names its own two ends, question by question */
+ function ends(c){ return SET===2?qz2Ends(c.it.kind,c.it.lines[c.lens][0]):ENDS[c.it.kind]; }
  function dial(none){ var v=none?null:st.v[st.at]; [].forEach.call($('qz3-nums').children,function(b){ b.setAttribute('aria-pressed',String(+b.textContent===v)); }); }
  function hear(text){
   /* over a clip only a skip and the safety stop are heard */
@@ -6581,16 +6872,23 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
   if(st.beating||(h&&h.k==='go'))return;
   if(h&&h.k==='fix'){ var i=st.showing?st.at:st.last; if(i<0||typeof st.v[i]!=='number')i=st.at; answer(h.v,'voice',i); return; }
   if(h&&h.k==='num'){ answer(h.v,'voice',st.at); return; }
-  say(h&&h.k==='two'?'ASK_TWO':h&&h.k==='range'?'ASK_RANGE':'ASK_SHORT'); }
+  /* a person thinking out loud is not talked over. "Just the number is fine"
+     stands as text and is never spoken: the owner, 29 December, "it's just
+     repeating. That's a bad thing." Two numbers, or one over ten, she asks
+     about out loud once a question. */
+  var ask=h&&h.k==='two'?'ASK_TWO':h&&h.k==='range'?'ASK_RANGE':'ASK_SHORT';
+  if(ask==='ASK_SHORT'||asked===st.at){ note(F[ask]); return; }
+  asked=st.at; say(ask); }
  /* THE HELLO. 1 to 3 and 5 move on by themselves when she finishes, or at a
     press or a word. 4 waits for a number, and 6 is her answer to it. Nothing
     here is scored or saved. */
- var hi=0;
+ var hi=0, asked=-1;
  function hello(n){
   hush(); hi=n; st.showing=false; st.beating=false; show('ask'); note('');
   var ask=$('qz3-ask'); ask.classList.add('qz3-hello'); ask.classList.toggle('qz3-scale',n>=3); ask.classList.toggle('qz3-try',n===4||n===6);
   if(n<6)line(F['OPEN_'+n]);
-  $('qz3-lo').textContent=ENDS.L[0]; $('qz3-hi').textContent=ENDS.L[1]; $('qz3-beat').hidden=true; $('qz3-heard').textContent='';
+  var warm=SET===2?qz2Ends('L',F.OPEN_4):ENDS.L;
+  $('qz3-lo').textContent=warm[0]; $('qz3-hi').textContent=warm[1]; $('qz3-beat').hidden=true; $('qz3-heard').textContent='';
   if(n!==6){ dial(true); after=n===4?null:onward; voice('OPEN_'+n); } }
  function onward(){ if(hi===6)hello(5); else if(hi===5){ st.helloDone=true; save(); go(0); } else if(hi&&hi<4)hello(hi+1); }
  function practice(v){
@@ -6609,7 +6907,7 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
   $('qz3-heard').textContent=typeof st.v[st.at]==='number'?String(st.v[st.at]):'';
   $('qz3-back').disabled=st.at===0;
   $('qz3-beat').hidden=true; dial();
-  ENDS[cur.it.kind].forEach(function(t,k){ var e=$(k?'qz3-hi':'qz3-lo'); if(e.textContent!==t){ comeIn(e); e.textContent=t; } });
+  ends(cur).forEach(function(t,k){ var e=$(k?'qz3-hi':'qz3-lo'); if(e.textContent!==t){ comeIn(e); e.textContent=t; } });
  }
  /* THE THREE SHOWS: an example person after answers 12, 24 and 36, fetched
     three questions ahead, always skippable, passed over if it will not play;
@@ -6661,7 +6959,8 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
   var key=BEAT[i];
   if(key&&typeof st.v[i]!=='number'&&!st.beats[key]){ st.beats[key]=true; paint(); st.beating=true;
    $('qz3-beat').textContent=F[key]; $('qz3-beat').hidden=false; $('qz3-line').textContent=''; voice(key,qid(i));
-   timer=setTimeout(paint,BEATMS); }
+   /* a line she cannot say stands long enough to be read */
+   timer=setTimeout(paint,CLIPS.indexOf(clipId(key))>=0?BEATMS:Math.max(BEATMS,60*F[key].length)); }
   else{ $('qz3-beat').hidden=true; paint(); if(said){ $('qz3-beat').textContent=F[said]; $('qz3-beat').hidden=false; st.pre=[said]; } voice(qid(i)); }
   /* a browser with no speech tool was only ever told to say it or press it */
   if(!SR&&!st.told){ st.told=true; note(F.MIC_NO); } }
@@ -6674,7 +6973,9 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
   if(st.v[i]!==v){
    var at=REACT.indexOf(i); if(at>=0&&typeof st.v[i]!=='number'&&i===st.at)st.react='REACT_'+(at%6+1);
    st.reads.forEach(function(r){ if(r.item===cur.it.id&&r.lens===cur.lens&&r.round===1&&!r.sup) r.sup=true; });
-   st.reads.push({item:cur.it.id, ver:qzVer(cur.it), lens:cur.lens, round:1, v:v, at:now(), via:via, sup:false});
+   var read={item:cur.it.id, ver:qzVer(cur.it), lens:cur.lens, round:1, v:v, at:now(), via:via, sup:false};
+   if(SET===2)read.set=2;
+   st.reads.push(read);
    st.v[i]=v; save(); mark(i,v); }
   st.last=i; note('');
   /* a correction to the one before leaves this question where it stands */
@@ -6701,7 +7002,7 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
   /* THE LIGHT SUMMARY, 25 December: two lines off their own answers, that it
      is not saved to a profile yet, the way in. The number and the rest wait
      inside, on the Summary page. */
-  var lines=qzLight(st.reads.filter(function(r){return !r.sup;}));
+  var lines=qzLight(st.reads.filter(function(r){return !r.sup&&qzSetOf(r)===SET;}));
   $('qz3-endline').textContent=lines.join(' ');
   $('qz3-acct').textContent=QZ_LIGHT_SAY.ACCOUNT; $('qz3-more').textContent=QZ_LIGHT_SAY.MORE;
   face('end');
@@ -6728,7 +7029,7 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
    localStorage.setItem(k,t); }catch(e){} }
  function pause(){ clearTimeout(timer); hush(); deaf(); save(); $('qz3-pauseline').textContent=F.PAUSE; show('pause'); }
  function boot(){
-  var s=$('qz3'); s.hidden=false;
+  var s=$('qz3'); s.hidden=false; if(SET===2)s.classList.add('qz3-set2');
   /* her circle, the app's own picture of it, beside the page */
   s.querySelectorAll('.qz3-face img').forEach(function(m){ m.onload=function(){m.parentNode.hidden=false;}; m.src=CQ_STILL; });
   var js=document.createElement('script'); js.src='ring.js';
@@ -6737,10 +7038,12 @@ Object.assign(module.exports, {compute: compute, cqFigure: cqFigure, cqSuff: cqS
   var had=load(); var first=firstOpen(), from=first<N?first:N;
   var again=had&&(from>0||st.helloDone);
   $('qz3-openline').textContent=again?F.OPEN_BACK:F.OPEN_1;
-  $('qz3-micline').textContent=SR?F.MIC:'';
-  for(var k=0;k<=10;k++){ var b=document.createElement('button'), a=(210+30*k)*Math.PI/180; b.type='button'; b.className='qz3-n'; b.textContent=String(k); b.setAttribute('aria-pressed','false');
-   b.style.left=(50+46*Math.sin(a)).toFixed(3)+'%'; b.style.top=(50-46*Math.cos(a)).toFixed(3)+'%';
+  for(var k=0;k<=10;k++){ var b=document.createElement('button'); b.type='button'; b.className='qz3-n'; b.textContent=String(k); b.setAttribute('aria-pressed','false');
    b.addEventListener('click',function(){ wakeSound(); if(hi){ practice(+this.textContent); return; } if(!st.beating&&!st.showing)answer(+this.textContent,'tap',st.at); }); $('qz3-nums').appendChild(b); }
+  /* left and right walk the row, Home and End go to its ends; Tab, Enter and
+     Space are the buttons' own */
+  $('qz3-nums').addEventListener('keydown',function(e){ var all=this.children, k=[].indexOf.call(all,document.activeElement);
+   var to={ArrowLeft:k-1,ArrowRight:k+1,Home:0,End:10}[e.key]; if(k<0||to===undefined||!all[to])return; e.preventDefault(); all[to].focus(); });
   show('open');
   var ready=function(){ wakeSound(); want=!micDead;
    if(!again){ hello(1); return; }

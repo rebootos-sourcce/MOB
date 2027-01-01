@@ -306,7 +306,7 @@ function sumStep(f,reads){
  var at=reads.reduce(function(a,x){return x.at&&(!a||x.at<a)?x.at:a;},'');
  var done=CURP.id&&rcptOf(CURP.id).some(function(x){return x.t>=at;});
  var told=((CURP.story&&CURP.story.entries)||[]).some(function(x){return x.t>=at;});
- var hard=f.first?esc(QZ_ING[f.first]):'thing that bothered you this week';
+ var hard=f.first?esc(qzIngOf(f.set)[f.first]):'thing that bothered you this week';
  if(done){SUM_DO={go:'story',lab:'Tell SeaQ'};
   return '<b>First step done.</b> You let something go. Next, tell SeaQ about another '+hard+'.';}
  if(told){SUM_DO={go:'quick',lab:'Quick release'};
@@ -317,7 +317,7 @@ function sumIsStep(t){return /^<b>(Do this|First step done)/.test(t);}
 function sumQuiz(reads){
  var f=qzFull(reads);
  /* the lowest habit is said once, under what to do first */
- var said=qzLight(reads).filter(function(l){return !(f.first&&l===QZ_LIGHT[f.first][1]);});
+ var said=qzLight(reads).filter(function(l){return !(f.first&&l===qzLightOf(f.set)[f.first][1]);});
  var p=said.length?[esc(said.join(' '))]:[];
  var list=function(g,mark){ var n=g.names.map(mark);  return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' and '+n[n.length-1]; };
  var law=function(nm){ var l=SI.filter(function(x){return x.nm===nm;})[0]; return seatB(nm,l&&l.b,nm,'law'); };
@@ -351,7 +351,6 @@ function sumStory(r){
  return '<div class="s-story np">'
   +'<div class="np-lead"'+(w||front.length?'':' hidden')+'>'
   +(w?sumLeadHtml(avsPara(w.you),avsPara(w.works),avsPara(w.ask)):sumFrontHtml(front,lead))+'</div>'
-  +sumPlate(sumBirth())
   +sumColsHtml(marked)
   +(after.length?'<div class="np-after">'+after.map(sumP).join('')+'</div>':'')
   +'</div>';}
@@ -627,8 +626,10 @@ function sumRender(){
  /* the reading this plan may see: the chain below and the story's biggest
     compounding pattern are only what a plan can see (ui/lock.js) */
  var r=computeSeen();
- h.innerHTML='<div class="sum-wrap">'+(r.unread?sumUnread(r):sumFull(r))+'</div>';
+ var rows=sumStackRows(r);
+ h.innerHTML='<div class="sum-wrap">'+sumPageHtml(r,rows)+'</div>';
  sumWire();
+ if(typeof sumTypePaint==='function')sumTypePaint();
  /* the left rail's bars, off the same reading. A paint and never a write. */
  if(typeof sumStackPaint==='function')sumStackPaint(r);
  /* the three parts of the 100 count and slide with the rest */
@@ -647,7 +648,6 @@ function sumRender(){
    page is the way in instead. The spiritual layer stays: it is derived from a
    birth date a person entered, not from a default, so it is real or absent. */
 function sumUnread(r){
- var B=sumBirth();
  var hero='<div class="sum-hero">'
   +cr(r.darkB,0,{size:'lg',label:'Coherence',raw:'–',hot:false,color:'var(--dim)'})
   /* ONE SLOT, ONE LABEL, the same correction as the analytics hero. The
@@ -667,12 +667,7 @@ function sumUnread(r){
      "Four ways in." Both lines are cut; the dash and the four doors say it. */
   +'</div></div>'
   +'<div class="sum-start">'+startHTML()+'</div>';
- /* A NAME OR A BIRTH WAS ENTERED. Then the name stands at the head, with
-    Source AI's button, and the four doors under it. The first drivers card
-    that stood beside the doors is struck (27 November), and the birth's own
-    marks are the left rail's bars. Nothing here is read off the field, so
-    nothing here is a reading. */
- return sumWho(r,B,false)+sumNames()+hero+(B.sp?'<div class="np np-solo">'+sumPlate(B)+'</div>':'');}
+ return hero;}
 
 /* ============================================================
    THE SUMMARY, REBUILT. Named wrong four times and this is the correction.
@@ -999,22 +994,9 @@ function sumOutput(r){
 function sumPlain(html){
  return String(html||'').replace(/<[^>]*>/g,' ').replace(/&quot;/g,'"').replace(/&#39;/g,"'")
   .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ');}
+/* PAGE 4's own body: the three parts of the 100, then the reading. */
 function sumFull(r){
- var B=sumBirth();
- /* WHO I AM TODAY AND WHAT SOURCE AI IS SEEING, 27 November, his words for
-    this page. The name on the left and her button on the right, the Reading
-    directly under them, and under the name only the conversation, which is
-    there while it has turns. Struck, each by his naming: Who this is and its
-    icon, the 15 percent ring, the three Today fields, What drives it, Your
-    Patterns, "Written from the nine axes", the right rail, What is running and
-    the masks. The conversation sits above the Reading and not below it,
-    because under a long Reading an answer would land off screen from the
-    button that asked for it. */
- /* THE THREE PARTS, under the name, 25 December: why the score is not 100.
-    Nothing draws for a reading that is not complete. */
- return sumWho(r,B,true)+sumNames()
-  +formulaBarHtml(formulaRead(r))
-  +'<section id="sumtalk" class="sum-talkp" aria-live="polite">'+(typeof sumTalkPanel==='function'?sumTalkPanel():'')+'</section>'
+ return formulaBarHtml(formulaRead(r))
   +'<section class="sg-card sg-story" data-grp="story"><div class="s-readbox sg-flat">'+sumStory(r)+'</div></section>';}
  /* WHERE EACH STRUCK PART WENT, 27 November. The celestial placements, every
     numerology number, the roots, the domain and the two archetypes are the

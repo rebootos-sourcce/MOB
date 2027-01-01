@@ -275,7 +275,7 @@ const leaks = said => said.filter(t => { const low = String(t).toLowerCase(); re
 
   g('MONTH · a 429 that says talk_month, and only that one, is worded as a month');
   {
-    const month = /this month's talking time is used up.*typing still works/i;
+    const month = /our talking time for this month.*type to me/i;
     const p = await open(browser, 1600, 1000, ['month']);
     await journal(p);
     const played = await speak(p, 'I am here.');
@@ -289,7 +289,7 @@ const leaks = said => said.filter(t => { const low = String(t).toLowerCase(); re
         wrong: srcVoiceFailSay({ status: 503, code: 'talk_month' }) }; });
     ok(r.sum[0] === 'limit' && month.test(r.sum[1]), 'the Summary button says the month on hover: ' + JSON.stringify(r.sum));
     ok(month.test(r.morn) && r.day === "Today's voice is used up.", 'the morning run too, and a day cap keeps its words: ' + JSON.stringify([r.morn, r.day]));
-    ok(/this month's/i.test(r.rel) && /typing still works/i.test(r.rel) && /^Today's voice lines/.test(r.relDay), 'the release too, and a day cap keeps its words: ' + JSON.stringify([r.rel, r.relDay]));
+    ok(/talking time for this month.*reads on the screen/i.test(r.rel) && /^Today's voice lines/.test(r.relDay), 'the release too, and a day cap keeps its words: ' + JSON.stringify([r.rel, r.relDay]));
     ok(/today's limit/.test(r.other) && !/month/i.test(r.other) && !/month/i.test(r.wrong), 'any other code, or another status, is not called a month: ' + JSON.stringify([r.other, r.wrong]));
     await p.cx.close();
   }
@@ -306,7 +306,12 @@ const leaks = said => said.filter(t => { const low = String(t).toLowerCase(); re
     await p.evaluate(() => { STV.dash = false; render(); });
     const bare = await speak(p, 'I am still here.');
     const c = await p.evaluate(() => ({ bare: cqBare(), tip: (document.getElementById('strtalk') || {}).title || '', body: document.body.innerText }));
-    ok(bare === false && c.bare && /this month's talking time/i.test(c.tip) && !/talking time/i.test(c.body), 'on CQ\'s screen it is the mark\'s hover and no printed text: ' + JSON.stringify([c.bare, c.tip]));
+    /* TURNED OVER, 1 January: out of talking time is now written too, on the card (ui/talktime.js, tests/talktime.js) */
+    ok(bare === false && c.bare && /talking time for this month/i.test(c.tip), 'on CQ\'s screen the mark\'s hover says it: ' + JSON.stringify([c.bare, c.tip]));
+    await p.waitForTimeout(1500);
+    ok(await p.evaluate(() => /talking time for this month/i.test((document.getElementById('talkcard') || {}).textContent || '')), 'and the card writes it');
+    await p.evaluate(() => { talkCardShut(); STV.typed = false; STV.dash = false; render(); stRender(); });
+    await p.waitForTimeout(800);
     await speak(p, 'And now.');
     const after = await p.evaluate(() => (document.getElementById('strtalk') || {}).title || '');
     ok(after && !/month/i.test(after), 'a day cap after it keeps the old hover: ' + JSON.stringify(after));

@@ -1,6 +1,59 @@
 # What's running
 
-## 26 December, 17:00 UTC. The newest note, and it wins over every one below
+## 1 January, 10:10 UTC
+
+- **Live:** SeaQ makes a sound by about 1.5 seconds and a wait never restarts when you add words. A story is written only as what was said: a guess is one light guess, a place you name is kept, and somebody shouting at you is not your anger.
+- **Ruled 1 January, his words, in place of the earlier one the same morning:** "I don't care if OpenAI has it, but I don't want them to have the information of the user." Quality comes first. Names and places are swapped out on the person's device before a story is sent.
+- **Building now:** SeaQ at its best, switched off until it passes. **Publishing:** the ritual and the suggested release now follow the stories, and weigh what is on the avatar more.
+- **Known and open:** with every law high, the first drop of hurt still brings all the overshoot knots back at once.
+
+## 1 January, 05:25 UTC
+
+- **Live and seen on the live build:** SeaQ hears "can we pull a thread", and a threat somebody made against you is treated as danger.
+- **Building now, ahead of everything:** SeaQ as a companion, his words: natural, never a script, knows you and all of Atuned, leads you through it. The server half is built and switched off, 795 server tests pass. The app half is being built: no long silence, and what SeaQ knows about you. It is switched on only with his yes and after it passes its tests with the real AI.
+- **Side card:** he graded the motion a C. Two new versions are with him at quarter resolution.
+- **Paused for SeaQ:** SeaQ's setups, the Avatar center cleanup.
+
+## 1 January, 03:45 UTC
+
+- **Going live:** SeaQ says hello almost at once after the first visit, and the danger words list is longer.
+- **Building, three at a time, the owner's limit:** the side cards with the two living eyes (his yes, before Monday), SeaQ picking up threads, and SeaQ's setups. The last two had a review and are being fixed.
+- **Next:** the Avatar center cleanup, the 31 December night test list, the short Help page.
+
+## 31 December, 23:30 UTC
+
+- Board put right: the threads card sat at nothing done from 27 December though the work was live. Tested again today: threadtree 91, threads 212, threadquest 79, nameroot 20, firsttests 372, none failed.
+- The night test's browser half did not run 27 to 31 December. The list grew to 295 legs and GitHub starts none of a matrix over 256. Now two matrices. Its counts since 26 December mean nothing; a fresh run follows.
+- Live today: tones by a person's heaviest places, the nerve icon on the panels, Solar points on a grid.
+- Building: Avatar center, SeaQ's setups, the smooth pass with the Body page first.
+- Next: the slim switch, Body layer buttons, journeys flow, one Compass zone with its story.
+
+## 31 December, 19:50 UTC. The newest note, and it wins over every one below
+
+- **Live and tried on the live build today:** SeaQ tells you one true thing, the quick release page with its library, "show me my quests" beside SeaQ, the meditative journeys page, the addiction release and the galaxy.
+- **Nothing new until the alpha opens on Monday 4 January.** Fixes only.
+- **First after that:** the left panel top down, the right panel in three colours, releases out of the way, one list of what SeaQ knows, and threads across a family.
+
+## 31 December, 18:05 UTC. Older than the note above, which wins
+
+- **Live and seen on the live build:** the galaxy in SeaQ's circle and the addiction release.
+- **On its way:** the meditative journeys page fix, and "show me my quests" beside SeaQ.
+- **Being checked, live tonight only if safe:** SeaQ tells you one true thing, and the quick release page with its library.
+- **After the alpha opens:** the left panel top down, the right panel in three colours, releases out of the way, one list of what SeaQ knows, and threads across a family.
+
+## 31 December, 17:20 UTC. Older than the note above, which wins
+
+- **Live and seen on the live build today:** SeaQ's own reply is never swapped for a set line. Hellos go by the time of day. The five buttons say what they do the first time, then ask.
+- **Meant for tonight, only if every test passes:** the galaxy in SeaQ's circle, the addiction release, and the meditative journeys page the owner saw load wrong.
+- **Being looked at:** how quests and the two side panels join the story reader, the ritual and SeaQ.
+- **For the beta, unless the owner says tonight:** quick release presets with a library. A story told twice counts once.
+
+## 31 December, 10:35 UTC. Older than the note above, which wins
+
+- **Live and seen today:** SeaQ says what she does, how she works and what each part is for. Three price cards, with one paid plan at $19. A Store in the user menu, off until asked for. 52 new quiz questions in SeaQ's voice, the quiz numbers in one row, and Summary first after the quiz.
+- **After today:** nothing new until the alpha opens on 4 January. Fixes only.
+
+## 26 December, 17:00 UTC. Older than the note above, which wins
 
 - **Being worked on now, five builders:**
   1. The hidden panels beside SeaQ: never taller than SeaQ, the owner's words. Then earned badges first, and one clear next step after a release.

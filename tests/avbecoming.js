@@ -186,16 +186,23 @@ console.log('=== plans, storage and stillness ===');
 {const c=await b.newContext({viewport:{width:1600,height:1000}}),t=await open(1600,1000,c);await go(t,'Marcus');
  const o=await t.evaluate(async()=>{const nap=ms=>new Promise(r=>setTimeout(r,ms)),all=()=>['torus','aura','kund'].map(k=>{const e=xq('[data-avlay='+k+']');return [k,e.getAttribute('aria-disabled')==='true',e.getBoundingClientRect().height>=44,e.getAttribute('aria-pressed')==='true'];});
   const at=async n=>{CURP.plan={tier:n,status:'active'};render();renderAvatar();await nap(80);return all();};
-  const z={one:await at('one'),two:await at('two'),three:await at('three')};await at('one');const a=xsee().mid;xhit('[data-avlay=torus]');await nap(80);z.dead=a===xsee().mid;
-  await at('three');['torus','aura','kund'].forEach(k=>{if(xq('[data-avlay='+k+']').getAttribute('aria-pressed')!=='true')xhit('[data-avlay='+k+']');});await nap(200);const on=xsee().mid;z.lapsed=await at('one');await nap(200);z.gone=on!==xsee().mid;
-  await at('three');const was=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('full');};status('');try{xhit('[data-avlay=aura]');}finally{Storage.prototype.setItem=was;}z.said=document.getElementById('status').textContent;
+  /* one paid plan since 29 December: Tier 0 opens none of the three, Tier 1 every one */
+  const z={free:await at('free'),one:await at('one')};await at('free');const a=xsee().mid;xhit('[data-avlay=torus]');await nap(80);z.dead=a===xsee().mid;
+  await at('one');['torus','aura','kund'].forEach(k=>{if(xq('[data-avlay='+k+']').getAttribute('aria-pressed')!=='true')xhit('[data-avlay='+k+']');});await nap(200);const on=xsee().mid;z.lapsed=await at('free');await nap(200);z.gone=on!==xsee().mid;
+  await at('one');const was=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw new Error('full');};status('');try{xhit('[data-avlay=aura]');}finally{Storage.prototype.setItem=was;}z.said=document.getElementById('status').textContent;
   const h=xsee().mid;await nap(900);z.still=h===xsee().mid;return z;});
  const lk=(x,k)=>x.find(y=>y[0]===k)[1];
- ok(['torus','aura','kund'].every(k=>lk(o.one,k))&&!lk(o.two,'torus')&&!lk(o.two,'kund')&&lk(o.two,'aura')&&!lk(o.three,'aura'),'the plan opens the layers as ruled: none, then Energy and Vital, then Auric, '+JSON.stringify(o));
- ok([o.one,o.two,o.three].every(x=>x.every(y=>y[2]))&&o.dead,'a locked one keeps its 44 and its press does nothing');
+ ok(['torus','aura','kund'].every(k=>lk(o.free,k)&&!lk(o.one,k)),'Tier 0 opens none of the three layers and Tier 1 opens every one, '+JSON.stringify(o));
+ ok([o.free,o.one].every(x=>x.every(y=>y[2]))&&o.dead,'a locked one keeps its 44 and its press does nothing');
  ok(o.lapsed.every(x=>!x[3])&&o.gone,'a plan that lapses takes them off the figure, '+JSON.stringify(o.lapsed));
  ok(/did not save which layers/.test(o.said),'a layer choice the browser will not keep is said, '+o.said);
  ok(o.still,'under reduced motion the figure stands still');await c.close();}
+console.log('=== every question, under Refine CQ ===');
+{const c=await b.newContext({viewport:{width:1600,height:1000}}),t=await open(1600,1000,c);await go(t,'You');
+ const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,250)),up=()=>document.body.classList.contains('av-qall')&&document.getElementById('iqbody').offsetHeight>0&&!!xq('#avrail [data-avtile=questions][aria-pressed=true]'),o={};
+  setTab(TAB.QUESTIONS);render();await nap();o.door=up();xhit('#avrail [data-avtile=questions]');await nap();o.talk=!up()&&avMode()==='iq'&&!!xq('#avcq');
+  setTab(TAB.QUESTIONS);render();await nap();xhit('#avrail [data-avtile=avatar]');await nap();o.home=!document.body.classList.contains('av-qall')&&avMode()==='avatar'&&!!xq('#avfig');return o;});
+ ok(r.door&&r.talk&&r.home,'every question opens with Refine CQ lit, the same tile goes back to the talk and Avatar goes home, '+JSON.stringify(r));await c.close();}
 console.log('=== words ===');
 const W0=[];for(const w of ['Marcus','Ana','Gordon','You']){await go(q,w);W0.push(await q.evaluate(()=>{let t='';const add=()=>{t+=' '+['#avrail','#insight','#avfig'].map(s=>xq(s).innerText+' '+[...xq(s).querySelectorAll('[data-tip],[aria-label]')].map(x=>(x.dataset.tip||'')+' '+(x.getAttribute('aria-label')||'')).join(' ')).join(' ');};
  for(const s of ['be','rel'])for(const r of ['[data-ava=whole]','[data-avrow=Crown]','[data-avrow=Root]','[data-avsubav=Warrior]','[data-avsubav=Creator]','[data-avsubav=Leader]']){xhit('[data-avtile=avatar]');xhit('[data-avway='+s+']');xhit(r);add();}for(const k of ['purpose','quest','questions']){xhit('[data-avtile='+k+']');add();}return t;}));}

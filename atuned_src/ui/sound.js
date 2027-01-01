@@ -2059,7 +2059,7 @@ function sfxBloomLet(e,tau){
    is left out for the same reason.
    ============================================================ */
 var HELD_W=[1,0.28,0.10,0.04], HELD_LP=2200, HELD_PEAK=0.0592, HELD_IN=0.4, HELD_STRUM=0.08,
-    HELD_APART=20, HELD_CLEAR=32, HELD_REF=528, HELD_TRIM_LO=-3.5, HELD_TRIM_HI=2.5, HELD_MANY=0.12;
+    HELD_APART=20, HELD_CLEAR=32, HELD_FIELD=0.92, HELD_REF=528, HELD_TRIM_LO=-3.5, HELD_TRIM_HI=2.5, HELD_MANY=0.12;
 /* A weighting in decibels, IEC 61672's own formula */
 function sndAdb(f){
  var q=f*f, a=148693636, r=a*q*q/((q+424.36)*Math.sqrt((q+11599.29)*(q+544496.41))*(q+a));
@@ -2069,7 +2069,7 @@ function sndTrim(f){
  return Math.pow(10,d/20);}
 /* a bloom row's notes as held notes: folded, trimmed, each with the partials
    it may carry. by says which note stands for each one the row named. */
-function sfxHeldNotes(notes){
+function sfxHeldNotes(notes,rough){
  var kept=[], by={};
  notes.map(function(n,i){return {f:n.f,share:n.share,i:i};})
   .sort(function(a,b){return b.share-a.share||a.i-b.i;}).forEach(function(n){
@@ -2080,10 +2080,20 @@ function sfxHeldNotes(notes){
  kept.sort(function(a,b){return a.i-b.i;});
  var taken=kept.map(function(n){return {f:n.f,n:n};}), many=Math.pow(kept.length,HELD_MANY);
  kept.forEach(function(n){n.w=[1,0,0,0]; n.pk=HELD_PEAK*n.share*many*sndTrim(n.f);});
+ /* THE FIELD'S VOICING, 31 December: rough is one less the person's CQ, and
+    only the field scope carries it. At 0 the note is all but a bare sine; at 1
+    its upper harmonics are two to four times HELD_W, a steady reedy edge and
+    no pulse. A pick has none and keeps HELD_W. */
+ var up=typeof rough==='number'?[1,0.3+1.7*rough,0.2+2.8*rough,4*rough]:[1,1,1,1];
  for(var k=2;k<=HELD_W.length;k++)kept.forEach(function(n){
   var f=n.f*k;
   if(taken.some(function(t){return t.n!==n&&Math.abs(t.f-f)<=HELD_CLEAR;}))return;
-  taken.push({f:f,n:n}); n.w[k-1]=HELD_W[k-1]/Math.sqrt(1+Math.pow(f/HELD_LP,4));});
+  taken.push({f:f,n:n}); n.w[k-1]=HELD_W[k-1]*up[k-1]/Math.sqrt(1+Math.pow(f/HELD_LP,4));});
+ /* the added harmonics change the colour and not the peak: a note brighter
+    than HELD_W gives back what its partials add. HELD_FIELD holds the field's
+    few heavy notes under the press's 0.1 ceiling, measured over the roster */
+ var sum=function(a){return a.reduce(function(x,y){return x+y;},0);}, plain=sum(HELD_W);
+ if(typeof rough==='number')kept.forEach(function(n){n.pk*=HELD_FIELD*Math.min(1,plain/sum(n.w));});
  return {notes:kept, by:by};}
 /* ============================================================
    HEADPHONES OR SPEAKERS, 24 December. The two ears are BLOOM_EAR_HZ apart

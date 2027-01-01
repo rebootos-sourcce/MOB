@@ -204,7 +204,7 @@ function plLiveAddrRow(gid,idx){
  var c=plLiveCarry(gid).filter(function(x){return x.i===idx;})[0]; if(c)return c;
  var o=plSnapOf(gid), s=o&&o.snap; if(!s)return null;
  var n=BY[idx]; if(!n)return null;
- var row=((s.sum&&s.sum.loaded)||[]).filter(function(a){return a.k===n.k&&a.b===n.b;})[0];
+ var row=((s.sum&&s.sum.loaded)||[]).filter(function(a){return addrNow(a.k)===n.k&&a.b===n.b;})[0];
  return row?{i:idx,sq:row.sq}:null;}
 function plLiveLoop(gid){
  var o=plSnapOf(gid), s=o&&o.snap; if(!s||!s.field)return null;
