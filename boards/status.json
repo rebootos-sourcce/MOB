@@ -779,9 +779,9 @@
     {"n": "SeaQ shows when something about you changed", "s": "open", "p": "With the directors. Built after the alpha opens"},
     {"n": "Achievements and Analytics fixes", "s": "open", "p": "Written up"}
   ]},
-  {"name": "SeaQ on top, part two", "about": "Your words, 1 January: a companion and a guide, natural, never a script", "status": "building", "next": "Your yes, then the real AI has to pass the same talks", "who": "you", "since": "2026-12-31", "items": [
-    {"n": "No more long silence", "s": "open", "p": "A sound by about 1.5 seconds. Publishing 1 January"},
-    {"n": "Only what you said is written", "s": "open", "p": "Publishing 1 January. A guess is one light guess"},
+  {"name": "SeaQ on top, part two", "about": "Your words, 1 January: a companion and a guide, natural, never a script", "status": "building", "next": "The real AI has to pass the same talks", "who": "team", "since": "2026-12-31", "items": [
+    {"n": "No more long silence", "s": "doing", "p": "A sound by about 1.5 seconds. Publishing 1 January"},
+    {"n": "Only what you said is written", "s": "doing", "p": "Publishing 1 January. A guess is one light guess"},
     {"n": "SeaQ talks like a person", "s": "open", "p": "Built and switched off. Eight practice talks done with a stand in AI"},
     {"n": "SeaQ hears feelings and habits", "s": "open", "p": "Built and switched off. 18 of 20 feelings on the test stories, 4 before"},
     {"n": "Left panel, one small true thing at a time", "s": "open", "p": "After the alpha opens"},
