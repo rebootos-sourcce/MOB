@@ -27,9 +27,30 @@
    for with time for its voice to be made before 4 s. A request this young is asked again with the words added;
    an older one is kept, and its answer stands for the turn as it now reads. */
 var SRC_WAIT_SOUND=1300, SRC_WAIT_LATE=2700, SRC_WAIT_YOUNG=1500;
-/* with the companion on she is not beaten to it: a second small sound near 3.5 s, and the app's line only so it
-   is heard near 6 s, or when the call has failed (ui/srcfriend.js) */
-var SRC_WAIT_AGAIN=3200, SRC_WAIT_FRIEND=4600;
+/* with the companion on she is not beaten to it: a small sound only when her words are not back by about 1.5 s,
+   a second near 4 s, and the app's line only so it is heard near 6 s, or when the call has failed
+   (ui/srcfriend.js). The moment moves a little from turn to turn. */
+var SRC_WAIT_FRIEND=4600;
+function srcWaitWhen(at){return at+Math.round(Math.random()*350);}
+/* three soft ones and no other, and none heard again inside five turns: where all are used up, none */
+var SRC_FRIEND_SOFT=['Mm.','Yeah.','Hmm.'], SRC_SOFT_LOG=[];
+function srcSoftPick(n,has){
+ if(SRC_SOFT_LOG.length&&SRC_SOFT_LOG[SRC_SOFT_LOG.length-1].n>n)SRC_SOFT_LOG.length=0;
+ var L=SRC_FRIEND_SOFT.filter(function(l){return (!has||has(l))&&!SRC_SOFT_LOG.some(function(x){return x.l===l&&n-x.n<5;});});
+ return L.length?L[Math.floor(Math.random()*L.length)]:'';}
+/* "Mm." is not one of the nod's lines, so its clip is held here, and made only with the companion on */
+var SRC_MM={voice:'',clip:null,asking:false};
+function srcMmWarm(){
+ if(typeof friendOn!=='function'||!friendOn()||typeof authVoice!=='function'||srcVoiceWhyNot())return;
+ var v=srcNodVoice(); if(SRC_MM.asking||SRC_MM.clip&&SRC_MM.voice===v)return;
+ if(SRC_VOICE_STANDIN&&!(typeof window!=='undefined'&&window.SRC_NOD_STANDIN===true))return;
+ SRC_MM.asking=true;
+ authVoice('Mm.','peer_reflect',v).then(function(r){
+  if(!r||!r.ok||!r.blob)return null;
+  return r.blob.arrayBuffer().then(function(buf){
+   return Promise.resolve(sndClipLead(buf.slice(0))).then(function(m){return m&&m.sound?{t:'Mm.',b:srcNodB64(buf),l:m.lead}:null;});});
+ }).catch(function(){return null;}).then(function(x){
+  SRC_MM.asking=false; if(x&&srcNodVoice()===v){SRC_MM.voice=v; SRC_MM.clip=srcNodMountOne(v,0,x);}});}
 /* a pause this long that they then carried on from is how this person tells it: nothing of the app's own is said
    until a longer one has gone by */
 var SRC_WAIT_TELL=1800, SRC_WAIT_MORE=800, SRC_WAIT_HOLD_MAX=5000;
@@ -39,7 +60,7 @@ function srcWaitEnd(){SRC_WAIT.on=false; SRC_WAIT.line=null; clearInterval(SRC_W
 /* a request has gone for this turn (srcModelAsk). A clock already running keeps its start. */
 function srcWaitOpen(u){
  if(!u||!srcWaitVoice()||SRC_VENT||SRC_LISTEN_PAUSE||SRC_PASSED||stSafe())return;
- if(!SRC_WAIT.on){SRC_WAIT.on=true; SRC_WAIT.t0=SRC_WAIT.at=performance.now(); SRC_WAIT.hold=0; SRC_WAIT.sound=false; SRC_WAIT.again=false; SRC_WAIT.asked=false; SRC_WAIT.line=null;}
+ if(!SRC_WAIT.on){SRC_WAIT.on=true; SRC_WAIT.t0=SRC_WAIT.at=performance.now(); SRC_WAIT.hold=0; SRC_WAIT.sound=false; SRC_WAIT.again=false; SRC_WAIT.soundAt=srcWaitWhen(1450); SRC_WAIT.againAt=srcWaitWhen(3800); SRC_WAIT.asked=false; SRC_WAIT.line=null;}
  else if(SRC_WAIT.u!==u)SRC_WAIT.asked=false;
  SRC_WAIT.u=u;
  if(!SRC_WAIT.t)SRC_WAIT.t=setInterval(srcWaitTick,50);}
@@ -51,10 +72,11 @@ function srcWaitTick(){
  /* words still unsettled, or a voice started after the last of them */
  if(String(ST_LIVE||'').trim()||ST_EARS.pend||SRC_SPEECH_AT>ST_SAID_AT&&now-SRC_SPEECH_AT<CQ_PAUSE.open)return;
  var pause=cqPauseMs(W.u.t,{prev:srcCqLast()}), quiet=Math.max(pause,W.hold);
- if(!W.sound&&t>=SRC_WAIT_SOUND&&(quiet<CQ_PAUSE.open||since>=quiet)){W.sound=true; srcWaitSound();}
- /* late means the request is still out: a reply that has landed is on its way to the voice */
  var fr=typeof friendOn==='function'&&friendOn();
- if(fr&&W.sound&&!W.again&&!W.line&&t>=SRC_WAIT_AGAIN&&since>=quiet&&SRC_MODEL.pending){W.again=true; srcWaitSound();}
+ /* hers only while her words are still not back */
+ if(!W.sound&&t>=(fr?W.soundAt:SRC_WAIT_SOUND)&&(quiet<CQ_PAUSE.open||since>=quiet)&&(!fr||SRC_MODEL.pending)){W.sound=true; srcWaitSound();}
+ /* late means the request is still out: a reply that has landed is on its way to the voice */
+ if(fr&&W.sound&&!W.again&&!W.line&&t>=W.againAt&&since>=quiet&&SRC_MODEL.pending){W.again=true; srcWaitSound();}
  if(!W.line&&t>=(fr?SRC_WAIT_FRIEND:SRC_WAIT_LATE)&&since>=quiet&&SRC_MODEL.pending)srcWaitSay();}
 /* A held silence after heavy words still ends in time for the line: with a wait on, the small sound is
    already filling it. until and the answer are Date.now() times (srcTakeBreath). */
@@ -82,7 +104,13 @@ function srcWaitNod(line){
    something that hurts, only the quiet ones */
 var SRC_WAIT_SOFT=['Hmm.','I\u2019m with you.'];
 function srcWaitSound(){
- if(SRC_VOICE.el||SRC_NOD.el||SRC_NOD.at>SRC_WAIT.t0)return;
+ if(SRC_VOICE.el||SRC_NOD.el||SRC_NOD.at>SRC_WAIT.t0&&!(typeof friendOn==='function'&&friendOn()))return;
+ if(typeof friendOn==='function'&&friendOn()){
+  var n=SRC_CHAT.filter(function(r){return r.w==='me';}).length;
+  var clipOf=function(l){return l==='Mm.'?SRC_MM.voice===srcNodVoice()&&SRC_MM.clip:l==='Hmm.'?SRC_REACT.voice===srcNodVoice()&&SRC_REACT.clips.ponder:srcWaitNod(l);};
+  var l=srcSoftPick(n,function(x){return !!clipOf(x);});
+  if(l&&srcWaitPlay(clipOf(l),l))SRC_SOFT_LOG.push({l:l,n:n});
+  return;}
  var hmm=SRC_REACT.voice===srcNodVoice()&&SRC_REACT.clips.ponder;
  var list=(cqcHurts(SRC_WAIT.u.t)?SRC_WAIT_SOFT:['Hmm.','Yeah.','Right.','Okay.','I hear you.','Got it.','I\u2019m with you.']).map(function(l){return [l,l==='Hmm.'?hmm||null:srcWaitNod(l)];})
   .filter(function(x){return x[1];});
