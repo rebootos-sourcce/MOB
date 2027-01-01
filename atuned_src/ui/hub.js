@@ -843,6 +843,14 @@ function hubTry(v){
  /* a talk is going: no panel walks in on it (ui/secret.js) */
  if(typeof SX!=='undefined')SX.saidAt=Date.now();
  /* a reply still being written is for the turn before this one, 24 December */
+ /* a call that failed was that turn's: the next one is hers to try again */
+ if(typeof SRC_FRIEND==='object')SRC_FRIEND.down=false;
+ /* THE NOTE IS ANSWERED BY THE TURN RIGHT AFTER IT OR NOT AT ALL: left open, a yes to some later question of
+    hers would have sent the record */
+ var fa=HUB.armed;
+ if(fa&&fa.kind==='friendok'){var fy=hubStaged(fa)&&friendNoteSaid(v); HUB.armed=null;
+  if(fy){HUB.ask=String(v); hubAnswer(fy,fa); HUB.ask=''; srcWaitEnd(); hubCardPaint(); return true;}
+  hubCardPaint();}
  try{if(typeof friendLive==='function'&&friendLive()){HUB.tap=null; if(!friendAppTurn(v)){hubCardPaint(); return false;}}
   var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); if(took)srcWaitEnd(); return took;}finally{HUB.ask=''; HUB.did=undefined; HUB.voice=false;}}
 function hubTake(v){

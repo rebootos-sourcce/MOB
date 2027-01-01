@@ -1789,7 +1789,8 @@ function authTalk2(text,act,recent,abortSignal,provider,revision,claims,hint,noA
  if(revision&&claims)Object.assign(b,claims);
  /* the companion (ui/srcfriend.js), absent with its switch off */
  var F=more&&more.friend;
- if(F){b.friendRevision=SRC_FRIEND_REV; if(F.lab)b.lab={prompt:'v3'}; if(F.map.length)b.map=F.map;
+ /* the server lists a question and the other recovery acts only beside this, and refused the turn without it */
+ if(F){b.friendRevision=SRC_FRIEND_REV; b.conversationRevision=SRC_TALK_RECOVERY_REVISION; if(F.lab)b.lab={prompt:'v3'}; if(F.map.length)b.map=F.map;
   if(F.note&&b.provider){b.consentVersion=3; if(F.record)b.record=F.record; if(F.next)b.next=F.next; if(F.goal)b.goal=F.goal;}}
  if(typeof talkLog==='function')talkLog('sent',{b:b});
  return authCall('POST','/v2/talk/reply',b,authTalkToken(),false,undefined,undefined,AUTH_TALK_WAIT_MS,abortSignal).then(function(r){

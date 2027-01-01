@@ -109,5 +109,20 @@ async function turn(p,text){
  ok(r.waiting,'the reply is still waited for after more words',r);
  ok(r.line.indexOf('Nobody asked you. That is its own thing.')===0,'and it is the line that lands',r);
  await p.context().close();
+ /* the turn a server would refuse, a yes said in full, a question left hanging, and one failed call */
+ p=await page(b,{query:'?friend=1',say:[{text:'Oh, that is a good one.'}]});
+ r=await turn(p,'what would you name a shelf that survived all that?');
+ ok(r.sent[0]&&r.sent[0].conversationRevision==='conversation-recovery-1','on: the revision her acts need goes with it',r.sent[0]);
+ r=await p.evaluate(()=>{var k=HUB.armed&&HUB.armed.kind, t=hubTry('Yes, that is fine.'); return {k:k,t:t,v:devGet('seaqNote')};});
+ ok(r.k==='friendok'&&r.t&&r.v==='yes','a yes said in full is taken',r);
+ await p.context().close();
+ p=await page(b,{query:'?friend=1',say:[{text:'Would you charge for it?'},{text:'Would you charge for it?'},{text:'Would you charge for it?'},{fail:true},{text:'There you are.'}]});
+ await turn(p,'i fixed the shelf'); await turn(p,'it took three tries'); await turn(p,'my neighbour saw it');
+ r=await p.evaluate(()=>{var k=HUB.armed&&HUB.armed.kind; hubTry('well it depends on the day'); var a=HUB.armed&&HUB.armed.kind; hubTry('yes'); return {k:k,a:a||null,v:devGet('seaqNote')};});
+ ok(r.k==='friendok'&&r.a!=='friendok'&&r.v===null,'a later yes does not open the note',r);
+ await turn(p,'and then the rain started');
+ r=await p.evaluate(()=>{var was=SRC_FRIEND.down; hubTry('alright i am off'); return {was:was,down:SRC_FRIEND.down,live:friendLive()};});
+ ok(r.was&&!r.down&&r.live,'after one failed call the next turn is hers again',r);
+ await p.context().close();
  await b.close();
  console.log(pass+' passed, '+fail+' failed'); process.exit(fail?1:0);})();
