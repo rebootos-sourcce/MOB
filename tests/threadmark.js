@@ -55,9 +55,11 @@ const ok = (c, m) => { n++; if (!c) fails.push(m); console.log((c ? '  ok    ' :
     s = await see(); ok(s.on > 0, 'back on their own record it is there');
     await p.evaluate(() => [...document.querySelectorAll('.sum-hello[data-thread]')].filter(x => x.getClientRects().length)[0].click());
     await p.waitForTimeout(300);
-    const o = await p.evaluate(() => ({ story: S.tab === TABREAL(TAB.STORY), line: HUB.log.length ? HUB.log[HUB.log.length - 1].line : '', active: SRC_THR.active,
+    const o = await p.evaluate(() => ({ story: S.tab === TABREAL(TAB.STORY), box: !!document.getElementById('seaqhere'), line: HUB.log.length ? HUB.log[HUB.log.length - 1].line : '', active: SRC_THR.active,
       rows: thrRows(CURP.id).length, spent: thrDaySpent(CURP.id, Date.now(), srcThrOff()), entries: ((CURP.story || {}).entries || []).length }));
-    ok(o.story && o.line === 'All I kept is the name, "the boss thing". What happened the last time it came up?' && o.active === 'the boss thing', 'a press opens the talk on it: ' + JSON.stringify(o));
+    /* TURNED OVER, 1 January: the press used to leave for the Story page. The owner: "it takes me to
+       the story page. It should not." It opens where the press was made */
+    ok(!o.story && o.box && o.line === 'All I kept is the name, "the boss thing". What happened the last time it came up?' && o.active === 'the boss thing', 'a press opens the talk on it: ' + JSON.stringify(o));
     ok(o.rows === 2 && o.entries === 0 && o.spent, 'nothing new is kept, and the day\'s offer is spent: ' + JSON.stringify(o));
     await p.evaluate(() => { setTab(TAB.ENERGY); render(); });
     s = await see(); ok(s.on === 0 && s.tip !== 'A story thread is waiting. Press to open it.' && s.all > 0, 'once offered, the mark is gone');

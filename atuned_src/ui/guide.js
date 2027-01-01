@@ -127,7 +127,7 @@ var GD_RAIL=[
  {q:'#insharm', ic:'harm', nm:'Harmonic',
   say:'The hum of your field, off when you arrive. Press it on for the whole field, then pick something to hear only that.'},
  {q:'#sumhello', ic:'ai', nm:'Talk to SeaQ',
-  say:'Opens SeaQ on Discover, where you speak and she answers.'}];
+  say:'Talk with SeaQ right here. Speak or type.'}];
 /* the left column's fold, the Field's own row, on every page that has one */
 var GD_LEFT={q:'#lopen', ic:'fold', nm:'Left column', say:'Opens the left column.'};
 var GUIDE={

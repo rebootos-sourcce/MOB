@@ -629,6 +629,7 @@ function sumRender(){
  var r=computeSeen();
  h.innerHTML='<div class="sum-wrap">'+(r.unread?sumUnread(r):sumFull(r))+'</div>';
  sumWire();
+ if(typeof sumTypePaint==='function')sumTypePaint();
  /* the left rail's bars, off the same reading. A paint and never a write. */
  if(typeof sumStackPaint==='function')sumStackPaint(r);
  /* the three parts of the 100 count and slide with the rest */
