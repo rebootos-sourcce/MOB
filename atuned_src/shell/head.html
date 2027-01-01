@@ -7379,6 +7379,12 @@ body.tab-summary:not(.lshut) #sumstack{display:block}
    place (ui/sumtalk.js) and never takes the person to another page. */
 #sumtype{display:flex;margin:0 0 12px}
 #sumin{flex:1;min-width:0;min-height:44px;box-sizing:border-box;padding:0 14px;border:1px solid var(--edge);border-radius:22px;background:none;color:var(--ink);font:inherit;font-size:16px}
+#talkcard{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:240;width:min(360px,calc(100vw - 32px));box-sizing:border-box;display:grid;gap:12px;padding:16px;border:1px solid var(--edge);border-radius:16px;background:var(--panel,#fff);color:var(--ink);box-shadow:0 8px 32px rgba(0,0,0,.18)}
+#talkcard p{margin:0;padding-right:32px;font-size:15px;line-height:1.5}
+#talkcard .tk-x{position:absolute;top:4px;right:4px;width:44px;height:44px;display:grid;place-items:center;border:0;background:none;color:var(--dim);cursor:pointer}
+#talkcard .btn{min-height:44px}
+@media (max-width:700px){#talkcard{bottom:auto;top:12px}}
+#talkn{position:fixed;z-index:230;font-family:var(--num);font-size:13px;color:var(--dim);background:var(--panel,#fff);border:1px solid var(--edge);border-radius:999px;padding:4px 10px;pointer-events:none;white-space:nowrap}
 .sum-talk{display:flex;align-items:center;gap:12px;flex:0 0 auto;min-height:44px;
  padding:4px 14px 4px 8px;border:1px solid var(--edge);border-radius:12px;
  background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:500;
