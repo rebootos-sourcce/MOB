@@ -59,7 +59,7 @@ function maskStandFor(T,low,kind,taken){
 var MASK_KEEP=/^(?:i|i'm|i'd|i've|i'll|seaq|atuned|at\u00fcned|god|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|june|july|august|september|october|november|december|christmas|easter|english|british|american|mum|mom|dad|nan|gran|grandma|grandad|grandpa|mr|mrs|ms|miss|dr|tv|ok|okay|quest|compass|journal|field|body|avatar|ritual|release)$/;
 /* THE SHAPES FIRST: what is not one word long. Each becomes the plain kind of thing. */
 var MASK_STREET='(?:street|road|lane|avenue|crescent|terrace|grove|gardens|boulevard|rd|ave)';
-var MASK_NOT_BEFORE='(?:the|a|an|my|our|your|his|her|their|this|that|one|same|other|whole|main|high|primary|secondary|old|new|local|down|up|of|in|on|at|to|from|and|or|but|for|with|left|after|before|so|then|we|i|he|she|they|is|was|are|were|it|started|start|starting|go|goes|going|went|back|into|out|by|near|about|no|not|every|each|some|any|nursery|boarding|grammar|private|sunday|night|driving|during|drop|walked|walk|drove|got|get|at|did|do|picked|pick|still|joined|join|attend|attended|finished|quit|hate|love|loved|hated)';
+var MASK_NOT_BEFORE='(?:the|a|an|my|our|your|his|her|their|this|that|one|same|other|whole|main|high|primary|secondary|old|new|local|down|up|of|in|on|at|to|from|and|or|but|for|with|left|after|before|so|then|we|i|he|she|they|is|was|are|were|it|started|start|starting|go|goes|going|went|back|into|out|by|near|about|no|not|every|each|some|any|nursery|boarding|grammar|private|sunday|night|driving|during|drop|walked|walk|drove|got|get|at|did|do|picked|pick|car|still|joined|join|attend|attended|finished|quit|hate|love|loved|hated)';
 function maskShapes(s){
  var L='[A-Za-z\u00c0-\u024f\u2019\']';
  s=s.replace(/[^\s@<>()"]+@[^\s@<>()"]+\.[a-z]{2,}/gi,'an email address')
@@ -173,7 +173,7 @@ function maskAll(T,texts,quiet){
    else if(T.to.has(low)&&(k||!MASK_NM.amb.has(low)||maskAsName(s,tk,i)))put=T.to.get(low);
    if(!put)return;
    out+=s.slice(at,x.at)+put+poss; at=x.at+x.w.length;});
-  return (out+s.slice(at)).replace(/\b(the|my|a) (?=(?:a|an) (?:company|university|school|place)\b)/gi,'');});}
+  return (out+s.slice(at)).replace(/\b(the|my|a) (?=(?:a|an) (?:company|university|school|place|town|park|street|church|team)\b)/gi,'');});}
 function maskAsName(s,tk,i){
  var w=tk[i].w, next=i+1<tk.length?maskLow(tk[i+1].w):'', prev=i?maskLow(tk[i-1].w):'';
  if(/^(?:i|you|we|he|she|they|it|the|a|an|be|not)$/.test(next))return false;

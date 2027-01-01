@@ -76,6 +76,9 @@ const turn=(p,text,voice)=>p.evaluate(async a=>{
  ok(!!r.tap,'her step is a tap',r.tap);
  ok(await p.evaluate(()=>{var x=document.getElementById('hubno'); return !x||x.textContent==='Not now';}),'with Not now beside it');
  ok(await p.evaluate(()=>__listen.length)===2,'read again after the turn');
+ l=await p.evaluate(()=>__listen.slice(-1)[0]);
+ ok(l.recent.some(x=>x.speaker==='them'&&/did it again/.test(x.text))&&l.recent.some(x=>x.speaker==='me'&&/took the van/.test(x.text)),'them is the person and me is SeaQ, as the server reads it',l.recent);
+ clean(l,'listener after the turn');
  await p.evaluate(()=>{HUB.tap=null;});
  r=await turn(p,'anyway',false);
  ok(!r.tap,'never held out twice',r.tap);

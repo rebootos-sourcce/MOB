@@ -44,7 +44,7 @@ function seaqPack(F,text,recent){
   var rec=(G.record||'').split('\n'), own=/^(?:First name|In the middle of[^:]*|Kept stories):/;
   var S2=seaqOn()?seaqStories():null, list=[text,rec.filter(function(l){return own.test(l);}).join('\n'),G.next||'',G.goal||'',SEAQ.understood||''];
   var quiet=[false,false,false,false,true];
-  recent.forEach(function(r){list.push(r.text); quiet.push(r.speaker!=='me');});
+  recent.forEach(function(r){list.push(r.text); quiet.push(r.speaker==='me');});
   if(S2){S2.stories.forEach(function(s){list.push(s.text);}); S2.older.forEach(function(s){list.push(s);});}
   var got=maskAll(T,list,quiet), i=0, take=function(){return got[i++];};
   out.text=take(); var mine=take().split('\n'), mi=0; G.record=rec.map(function(l){return own.test(l)?mine[mi++]:l;}).join('\n'); G.next=take(); G.goal=take(); G.understood=take();
@@ -66,7 +66,8 @@ function seaqListen(said){
  if(!seaqOn()||SEAQ.listening||!SRC_MODEL.by||!authSession())return;
  var pid=CURP.id, turns=SRC_CHAT.filter(function(r){return r.w==='me';}).length;
  var recent=SRC_CHAT.filter(function(r){return (r.w==='me'||r.w==='src')&&(r.w==='me'?r.t:r.q)&&!srcSafe(r.w==='me'?r.t:r.q);}).slice(-8)
-   .map(function(r){return {speaker:r.w==='me'?'me':'them',text:String(r.w==='me'?r.t:r.q).slice(0,600)};});
+   .map(function(r){/* on the wire 'them' is the person and 'me' is SeaQ */
+     return {speaker:r.w==='me'?'them':'me',text:String(r.w==='me'?r.t:r.q).slice(0,600)};});
  var p=seaqPack({},said||'',recent), G=p.F;
  if(!G.stories||!G.stories.length&&!said)return;
  SEAQ.listening=true;

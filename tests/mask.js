@@ -93,6 +93,7 @@ const Q=M.maskMake([],rand), got=M.maskAll(Q,['Danny took it.','Oof, Danny again
 ok(/^Oof, /.test(got[1])&&/Blimey/.test(got[1])&&got[1].indexOf('Danny')<0,'nothing of her own words becomes a person',got);
 const D=M.maskMake([],rand), two=M.maskAll(D,['I cover Dee\'s shifts.','Dee asked me again.','dee wants saturday']);
 ok(!/dee/i.test(two.join(' ')),'a name that is also a word stays masked once it is known as a person',two);
+ok(!/the a |a park/.test(S('Hannah got the Leeds job and I cried in the car park.')),'no doubled article, and a car park is a car park',S('Hannah got the Leeds job and I cried in the car park.'));
 /* the count is held where it stands: it may go down and never up */
 const HELD={typed:0,spoken:1};
 for(const k in HELD)ok(count[k].missed<=HELD[k],k+' misses above '+HELD[k],count[k].missed);
