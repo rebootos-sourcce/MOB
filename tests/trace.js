@@ -941,7 +941,12 @@ function suite(T,E,ok,g){
   refusedAs(q=>{q.maskRing[0].bands=['Elbow'];},'not one of the seven','a mask worn over a seat that is not one refuses it');
   refusedAs(q=>{q.maskRing[0].w='heavy';},'carries no weight','a mask with no weight refuses it');
   refusedAs(q=>{q.pi=99;},'not one of the','a first archetype that is not one of the twelve refuses it');
-  refusedAs(q=>{q.si=-1;},'not one of the','a second archetype that is not one of the twelve refuses it');
+  refusedAs(q=>{q.si=12;},'not one of the','a second archetype that is not one of the twelve refuses it');
+  /* -1 is what compute() writes when the answers single out one archetype or
+     none: a reading, so the chain must survive it */
+  {const q=JSON.parse(J(RD)); q.si=-1;
+   const Gn=T.traceFromRecord(P,undefined,q);
+   ok(!Gn.refused.some(x=>x.reading)&&Gn.nodes.some(n=>isRung(n.type)),'no second archetype keeps the chain');}
   AV.forEach(t=>{
    const v=T.validateTrace({v:1,nodes:[{type:t,id:'X',src:'inferred'}],edges:[]});
    ok(!v.ok&&v.errs.some(x=>/read off the reading/.test(x)),'a stored '+t+' is refused at the boundary by name');});

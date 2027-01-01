@@ -458,6 +458,10 @@ function relWrite(q,n,w0){
  S.charge[n.cf]=clamp((S.charge[n.cf]||0)-share,0,10);
  /* release empties the address, replace fills it. the second half is not optional. */
  S.replace[n.cf]=clamp((S.replace[n.cf]||0)+share*0.62,0,10);
+ /* and the weight a story put on this one place, 1 January. Nothing took it
+    down, so a place a person named stayed held however often they released it.
+    It is the place's own, so it is not shared with the rest of the queue. */
+ if(S.addr[n.i]){var a=clamp(S.addr[n.i]+d/10,0,10); if(a)S.addr[n.i]=a; else delete S.addr[n.i];}
  return {d:d,w1:w1};}
 /* THE QUEUE THE RELEASE BUTTON TAKES, the heaviest addresses holding
    something: at or over the line at 4 first, and when nothing is that heavy,
@@ -500,6 +504,17 @@ function leverPhi(z){
 const LEVER_TOP=leverPhi((10-LEVER_MU)/LEVER_SD);
 function leverPull(w){return leverPhi((w-LEVER_MU)/LEVER_SD)/LEVER_TOP;}
 
+/* THE NAMED ADDRESS CARRIES MORE THAN ITS SHARE, 26 October. S.addr is
+   engine/sniff.js's applyStoryAddr, on top of the fetter spread, never in
+   place of it. It was added before the susceptibility scale, so 60 of the
+   108 places could not reach the line at 4 however often a person named
+   them: 10 at susceptibility 0.45 reads 3.4. So a place never reads less than
+   the weight named on it (before the law relief that every charge takes).
+   Where susceptibility already reads higher, nothing moves, and a place
+   nobody named reads exactly as it did. */
+function namedBase(n,charge){
+ const a=S.addr[n.i]||0;
+ return Math.max(charge+a, a&&a/n.susc);}
 /* THE MOMENT IS THE CALLER'S, 25 December. The one thing here that reads a
    clock is the week of rituals (intentionRead), and it read its own, so a
    history row could be stamped at one instant and computed at another. With
@@ -512,13 +527,8 @@ function compute(now){
  W.forEach(n=>{
   /* a closed law at this band lets charge sit deeper. integrity is local. */
   const relief=bandIg(n.b)/10;
-  /* THE NAMED ADDRESS CARRIES MORE THAN ITS SHARE, 26 October. S.addr is
-     engine/sniff.js's applyStoryAddr, additive on top of the fetter spread
-     below it, never in place of it: an address nobody's words ever named
-     reads exactly as it did before this line existed. One the words did
-     name reads at least that much heavier, whatever its own susceptibility
-     would otherwise have given it. */
-  const base = S.charge[n.cf]+(S.addr[n.i]||0);
+  /* a named place's own weight, namedBase above */
+  const base = namedBase(n,S.charge[n.cf]);
   n.held = n.cf?clamp(base*n.susc*(1-relief*0.42),0,10):0;
   /* the coherent opposite installed at the same address. an address with the
      opposite in does not merely read zero, it conducts. */

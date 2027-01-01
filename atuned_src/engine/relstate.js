@@ -362,11 +362,12 @@ function relFrac(x){
  return Math.min(1,r/of);}
 function relWritePart(q,n,w0,lim,tru){
  var fc=relFrac(lim), fr=relFrac(tru);
- var c0=S.charge[n.cf]||0, r0=S.replace[n.cf]||0;
+ var c0=S.charge[n.cf]||0, r0=S.replace[n.cf]||0, a0=S.addr[n.i]||0;
  var w=relWrite(q,n,w0);
  if(w.refused)return {d:w.d, w1:w.w1, fc:0, fr:0, refused:w.refused};
  var c1=S.charge[n.cf], r1=S.replace[n.cf];
  if(fc!==1)S.charge[n.cf]=clamp(c0+(c1-c0)*fc,0,10);
+ if(fc!==1&&a0){var a1=clamp(a0+((S.addr[n.i]||0)-a0)*fc,0,10); if(a1)S.addr[n.i]=a1; else delete S.addr[n.i];}
  if(fr!==1)S.replace[n.cf]=clamp(r0+(r1-r0)*fr,0,10);
  if(fc===1)return {d:w.d, w1:w.w1, fc:fc, fr:fr};
  var d=w.d*fc;

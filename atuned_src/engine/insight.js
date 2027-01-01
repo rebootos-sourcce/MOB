@@ -912,7 +912,8 @@ function insP2Pattern(o,r,g,sc,ev){
  if(sn&&sn.gives&&insOk(sn.gives))cl.push(insClause(insPlain('',sn.gives,['SABCARD.'+key+'.h']),0));
  if(sn&&sn.costs&&insOk(sn.costs))cl.push(insClause(insPlain('',sn.costs,['SABCARD.'+key+'.h']),0));
  if(!sn&&!o.over){var cf=insUnderMost(o); if(cf)cl.push(insClause(insPlain('',INS_FEEL[cf].costs,['INS_FEEL.'+cf+'.costs']),0));}
- cl.push(insClause(insUnder(o),0));
+ /* the one line that gives way when a long card fills the paragraph past its ceiling */
+ cl.push(insClause(insUnder(o),1));
  if(o.kind!=='sab'&&insPartsOf(o).length>1)
   cl.push(insClause(insSeg('More than one habit runs at the same time here, and this is the loudest of them.',['model:parts'],'model'),1));
  return insPack(insHeadFor({kind:o.kind},1),cl,INS_MAX[1]);}
