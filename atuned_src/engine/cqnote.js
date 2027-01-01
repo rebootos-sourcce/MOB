@@ -23,7 +23,7 @@ function cqTalkHint(turns){
  var all=(turns||[]).join('. ').toLowerCase().replace(/\u2019/g,"'"), n={}, word='', fet={}, top='';
  (all.match(/[a-z']{4,}/g)||[]).forEach(function(w){if(!CQ_WORD_SKIP.test(w))n[w]=(n[w]||0)+1;});
  Object.keys(n).forEach(function(w){if(n[w]>=3&&(!word||n[w]>n[word]))word=w;});
- (all?parseStory(all).imprints:[]).forEach(function(x){if(x.fetter){fet[x.fetter]=(fet[x.fetter]||0)+x.amount; if(!top||fet[x.fetter]>fet[top])top=x.fetter;}});
+ (all?storySaid(parseStory(all)):[]).forEach(function(x){if(x.fetter){fet[x.fetter]=(fet[x.fetter]||0)+x.amt; if(!top||fet[x.fetter]>fet[top])top=x.fetter;}});
  if(!word&&!top)return '';
  return 'For you only, never name it: '+(word?'the word running this talk is \u201c'+word+'\u201d':'')+(word&&top?', and ':'')+(top?'what they have said leans to '+top.toLowerCase():'')+'.';}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqNoteRead:cqNoteRead,cqNoteText:cqNoteText,cqNoteThread:cqNoteThread,SRC_PICTURE_REVISION:SRC_PICTURE_REVISION,cqTalkHint:cqTalkHint});

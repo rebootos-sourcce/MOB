@@ -1855,8 +1855,8 @@ function storyPlace(p,placed){
   /* one group per feeling, named apart from filled in, in the order
      parseStory wrote them, so the heaviest named feeling still leads */
   var groups=[], by={};
-  moving.forEach(function(im){var g=(im.inferred?'i:':'n:')+im.fetter;
-   if(!by[g]){by[g]={f:im.fetter, inferred:!!im.inferred, amt:0}; groups.push(by[g]);}
+  moving.forEach(function(im){var g=(im.felt?'f:':im.inferred?'i:':'n:')+im.fetter;
+   if(!by[g]){by[g]={f:im.fetter, inferred:!!im.inferred, felt:!!im.felt, amt:0}; groups.push(by[g]);}
    by[g].amt+=im.amt||0;});
   var bySusc=function(a,b){return (b.susc||1)-(a.susc||1);};
   groups.forEach(function(g){
@@ -1867,7 +1867,10 @@ function storyPlace(p,placed){
     var tally={}; all.forEach(function(n){tally[n.cf]=(tally[n.cf]||0)+1;});
     var modal=Object.keys(tally).sort(function(a,b){return tally[b]-tally[a];})[0];
     var mseg=all.filter(function(n){return n.cf===modal;}).sort(bySusc).slice(0,4);
-    mseg.forEach(function(n){imprints.push(mk(n,g.amt/mseg.length,{f:modal,inferred:true}));});
+    /* a feeling they did name keeps its name at the place they gave */
+    if(g.felt){modal=g.f; mseg=all.filter(function(n){return n.cf===modal;}).sort(bySusc).slice(0,4);
+     if(!mseg.length)mseg=[all[0]];}
+    mseg.forEach(function(n){var im=mk(n,g.amt/mseg.length,{f:modal,inferred:true}); if(g.felt)im.felt=true; imprints.push(im);});
     return;}
    var seg=all.filter(function(n){return n.cf===g.f;}).sort(bySusc).slice(0,4);
    if(!seg.length){imprints.push(mk(all[0],g.amt,{f:g.f,inferred:false,stated:true})); return;}
@@ -2096,6 +2099,18 @@ function parseStory(text,verdicts){
  var nm={}; Object.keys(byChg).forEach(function(c){
   var f=CHG2FET[c]; if(f) nm[f]=(nm[f]||0)+byChg[c];});
  var named=Object.keys(nm).sort(function(a,b){return nm[b]-nm[a];});
+ /* felt: a guessed address whose feeling the person did name, at this seat by
+    a word that says what they feel, or anywhere by the adjective table */
+ var feltAt={}, src=null;
+ hits.forEach(function(h){
+  if(!h.band||h.at==null)return;
+  if(src===null)src=normMap(text).s;
+  /* a saying filed under a feeling and no address is that feeling in plain
+     words (everyday.js); a cue word or a saying speaks for its one feeling only */
+  if(h.every===true||selfNamed(h,src)){var one=h.every?h.fet:h.cueFet;
+   if(one)feltAt[h.band+':'+one]=1; else feltAt[h.band]=1;}});
+ imprints.forEach(function(im){
+  if(im.inferred&&(feltAt[im.from+':'+im.fetter]||(!im.cue&&(feltAt[im.from]||named.indexOf(im.fetter)>=0))))im.felt=true;});
  /* POLARITY, 22 December. Every imprint is weight. What was heard as good is a
     separate list, never inside imprints: applyStory adds every imprint to the
     load, so a good word in there would be counted as pain. Safe text reads
@@ -2440,11 +2455,43 @@ function unmarkedOf(t,p){
   cur={s:w.s, e:w.e, c:w.c, words:1}; out.push(cur);});
  out.forEach(function(r){r.text=t.slice(r.s,r.e);});
  return {stretches:out, words:ws.length, read:read, unmarked:ws.length-read};}
+/* WHAT A PERSON SAID, AND NOTHING WE GUESSED. inferred means the fallback chose
+   the address, and often the feeling too, from the seat a word sits at: "my
+   boss shouted at me" read as the writer's anger. A guess may be shown as one
+   and asked about. It is never written on them.
+
+     storySaid    the feeling is theirs: they named it (felt, below), or their
+                  words chose the address. For charge, habits and counts.
+     storyPlaced  their words chose the address too. For anything per address.
+
+   New readings only: a saved record keeps what it holds. */
+function storySaid(p){
+ return ((p&&p.imprints)||[]).filter(function(im){return !im.inferred||im.felt;});}
+function storyPlaced(p){
+ return ((p&&p.imprints)||[]).filter(function(im){return !im.inferred;});}
+/* A WORD THAT NAMES A FEELING AND HAS NO ROW IN THE ADJECTIVE TABLE, so its
+   imprint reads as a fallback although the person said what they feel. Names
+   only: what happened (shouted, died, lied), what a body did (chest tight) and
+   what someone does (going over it) are not here. Any other word said straight
+   after feel, felt or feeling is taken as named too, a body sensation apart. */
+var SELF_NAMED=wordSet('rage livid seething resentment resentful bitter bitterness grief mourning mourn bereaved '
+ +'loneliness isolated unwanted misery remorse remorseful regret regrets regretted regretting mortified disgraced '
+ +'unlovable inadequacy humiliating pointless meaningless resigned aimless purposeless panic panicking terror '
+ +'petrified fright overwhelmed overwhelming dreading');
+var SELF_NAMED_PHRASE=['saw red','wanted to scream','not good enough','panic attack','panic attacks','sick of',
+ 'cannot cope','cant cope','can not cope','couldnt cope','could not cope','unable to cope','not able to cope',
+ 'running on empty','no purpose','nothing matters'];
+var FEEL_BEFORE=/ (?:feel|feels|felt|feeling)(?: (?:so|really|very|totally|completely|just|a bit|kind of|sort of|pretty|all))* $/;
+function selfNamed(h,src){
+ var t=String(h.t);
+ if(SELF_NAMED[t]||SELF_NAMED_PHRASE.indexOf(t)>=0)return true;
+ if(/(^| )(?:feel|felt|feeling) /.test(t))return true;
+ return SOMA_SENSE.indexOf(t)<0&&FEEL_BEFORE.test(src.slice(0,h.at+1));}
 function applyStory(text,verdicts){
  /* show only on a worked example, engine/showonly.js */
  if(showRefuse('story'))return {parsed:parseStory(text), applied:{}, refused:'example'};
  var p=parseStory(text,verdicts), touched={};
- p.imprints.forEach(function(im){ var f=im.fetter; if(!f) return;
+ storySaid(p).forEach(function(im){ var f=im.fetter; if(!f) return;
   touched[f]=(touched[f]||0)+im.amt;});
  /* an adjective sharpens which fetter; repeated mentions weigh more */
  p.named.forEach(function(f,i){ touched[f]=(touched[f]||0)+0.8/(1+i*0.5); });
@@ -3033,12 +3080,13 @@ function sniffAxes(p){
  /* a hit that states its fetter states its axis. one that does not is routed
     through the seat's reading, which parseStory has already resolved into
     imprints, so this does not re-derive it and cannot disagree with it. */
- p.imprints.forEach(function(im){
+ /* said only (storySaid): the habits and the offer are read off these */
+ var said=storySaid(p);
+ said.forEach(function(im){
   if(!im.fetter||shadow[im.fetter]===undefined)return;
   shadow[im.fetter]+=im.amt;
   (cited[im.fetter]=cited[im.fetter]||[]).push(
    im.stated?'the text named '+im.fetter.toLowerCase():
-   im.inferred?'read from the '+im.band+' point, no address named':
    'at '+im.name);});
  /* A STATED FETTER THAT parseStory DROPPED, RECOVERED. Measured, and it is the
     reason this block exists rather than trusting the imprints alone.
@@ -3059,9 +3107,10 @@ function sniffAxes(p){
     parseStory that would fix it at source is written down in DESIGN-sniffer.md
     for whoever rules on it. */
  var carried={};
- p.imprints.forEach(function(im){if(im.fetter)carried[im.fetter]=1;});
+ said.forEach(function(im){if(im.fetter)carried[im.fetter]=1;});
  p.hits.forEach(function(h){
-  if(!h.fet||carried[h.fet]||shadow[h.fet]===undefined)return;
+  /* a loose saying's feeling is our guess, so it is not recovered here */
+  if(h.every||h.cueFet||!h.fet||carried[h.fet]||shadow[h.fet]===undefined)return;
   shadow[h.fet]+=Math.abs(h.amt||0)/3;
   (cited[h.fet]=cited[h.fet]||[]).push('"'+h.t+'" states '+h.fet+
    ', and its point is shared with another axis so the imprint layer dropped it');});
@@ -3079,10 +3128,10 @@ function sniffAxes(p){
     only what counts, so no denied word reaches a shadow above. An axis the
     text named and said no to is not "nothing reached it": it was read and
     set aside, and its because says so with the person's own words. */
- var said={}, theirs={};
+ var denials={}, theirs={};
  (p.denied||[]).forEach(function(h){
   var f=h.fet||(h.charge?CHG2FET[h.charge]:null); if(!f||shadow[f]===undefined)return;
-  var q='"'+(h.negw?h.negw+' ':'')+h.t+'"', l=said[f]=said[f]||[];
+  var q='"'+(h.negw?h.negw+' ':'')+h.t+'"', l=denials[f]=denials[f]||[];
   if(l.indexOf(q)<0)l.push(q);});
  /* and the same for a word about someone else, S2: read, held, cited */
  (p.others||[]).forEach(function(h){
@@ -3100,10 +3149,10 @@ function sniffAxes(p){
   out.push({axis:c, shadow:s, coherent:k,
    /* a row of the 112, off this reading's own imprints, or null. The spec's
       somatic region keeps its words beside it under its own name. */
-   address:axisAddr(p.imprints,c),
+   address:axisAddr(storyPlaced(p),c),
    region:SPEC_POLE[c]?SPEC_POLE[c].addr:null,
    because: s>0?(cited[c]||[]).slice(0,3)
-    :said[c]?['the text said no to it, '+said[c].slice(0,3).join(' and ')+', so nothing is counted']
+    :denials[c]?['the text said no to it, '+denials[c].slice(0,3).join(' and ')+', so nothing is counted']
     :theirs[c]?['the text gives it to someone else, '+theirs[c].slice(0,3).join(' and ')+', so nothing is counted on the writer']
     :['nothing in the text reached this axis'],
    coherentBecause: k>0

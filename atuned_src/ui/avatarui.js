@@ -470,7 +470,7 @@ function avStories(){
   if(!e||typeof e.text!=='string'||storyReleased(e,rc))return;
   var ck='name\u0001'+e.text, nm=C&&C[ck]!==undefined?C[ck]:storyOpen(e.text); if(C)C[ck]=nm;
   if(!nm)return;
-  var seen={}, L=parseStoryEntryCached(e,C,CURP.soul).imprints.map(function(im){return BY[im.node];})
+  var seen={}, L=storyPlaced(parseStoryEntryCached(e,C,CURP.soul)).map(function(im){return BY[im.node];})
    .filter(function(n){if(!n||!n.cf||!(n.sq>0)||seen[n.i])return false; seen[n.i]=1; return true;})
    .sort(function(a,b){return b.sq-a.sq;});
   if(L.length)out.push({story:true,t:e.t,text:e.text,k:nm,nodes:L,ids:L.map(function(n){return n.i;}),i:L[0].i,b:L[0].b,cf:L[0].cf,sq:L[0].sq});});
@@ -1204,7 +1204,7 @@ function avTags(h){
 function avPoles(notbe){
  var t=String(notbe||'').trim(); if(!t)return [];
  var w={};
- parseStory(t).imprints.forEach(function(im){if(im.fetter)w[im.fetter]=(w[im.fetter]||0)+(im.amt||0);});
+ storySaid(parseStory(t)).forEach(function(im){if(im.fetter)w[im.fetter]=(w[im.fetter]||0)+(im.amt||0);});
  return Object.keys(w).sort(function(a,b){return w[b]-w[a];}).map(function(f){
   var c=CHILD.filter(function(x){return x.nm===f;})[0];
   return c?{from:f, to:c.opp, b:c.seat}:null;}).filter(Boolean).slice(0,3);}
@@ -1319,7 +1319,7 @@ function avFound(st,b){
  var rows=st.areas[AV_OF[b].k].rows, fw={}, text=[];
  rows.forEach(function(x){
   text.push(x.pair.notbe);
-  avParse(x.pair.notbe).imprints.forEach(function(im){
+  storySaid(avParse(x.pair.notbe)).forEach(function(im){
    if(im.fetter)fw[im.fetter]=(fw[im.fetter]||0)+(im.amt||0);});});
  var out=[];
  Object.keys(fw).sort(function(a,c){return fw[c]-fw[a];}).slice(0,2).forEach(function(f){
@@ -3842,7 +3842,9 @@ function avSeatAdd(b){
      commit makes it (pSaveSnap, engine/schema.js), not two that can half land */
   pSaveSnap();
   var sv=(typeof saveState==='function')?saveState():{ok:true};
-  msg=sv.ok?(old?'Changed. ':'Added. ')+k+(k===1?' imprint':' imprints')+' written to the field.'
+  var ns=storySaid(p).length;
+  msg=sv.ok?(old?'Changed. ':'Added. ')+(ns?ns+(ns===1?' imprint':' imprints')+' written to the field.'
+    :'No feeling was named, so nothing went to the field.')
    :'The story is kept, and the journal entry was not saved. Storage is full or blocked.';
   if(!sv.ok){status(msg,'fail');}
   else status(msg);

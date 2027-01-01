@@ -2093,8 +2093,10 @@ function stCommit(chime){
  /* an entry srcSafe stopped is reported as kept and nothing else: the line
     beside it already says so, and "nothing read as charge" would be a claim
     about the words. And no sound, Emmy's ruling: a chime is a reward. */
- status((safe?'Kept.':k?'Committed. '+k+(k===1?' imprint':' imprints')+' written to the field.'
+ var ns=again?k:storySaid(parsed).length;
+ status((safe?'Kept.':ns?'Committed. '+ns+(ns===1?' imprint':' imprints')+' written to the field.'
   +' They are in your bank, ready to release.'
+  :k?'Kept. No feeling was named, so nothing moved.'
   :'Kept. Nothing here read as charge, so nothing moved.')
   +(hid?' '+hid+(hid===1?' word':' words')+' hidden behind stars by dictation could not be read.':''));
  /* nor for a loss told: nothing chimes on it, or right after it. Add to bank's cha-ching is here and

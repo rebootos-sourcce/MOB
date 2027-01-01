@@ -1412,7 +1412,7 @@ function traceReturnCheck(p,receipts,now){
   return ents.map(function(e){
    if(!e||typeof e.text!=='string'||typeof e.t!=='string'||isNaN(Date.parse(e.t))||srcSafe(e.text))return null;
    var at={}, dec=storyDeclinedSeats(e.verdicts);
-   try{parseStoryEntry(e).imprints.forEach(function(x){
+   try{storyPlaced(parseStoryEntry(e)).forEach(function(x){
     if(x&&BY[x.node]&&!dec[B2K[BY[x.node].b]])at[x.node]=1;});}catch(err){return null;}
    return {ms:Date.parse(e.t), at:at};});});
  rel.forEach(function(r){

@@ -1193,7 +1193,8 @@ g('16 \u00b7 the front door');
  ok(Math.abs(a.reading.CQ-b.reading.CQ)<1e-9,'two reads of one field agree');
 
  /* a story is applied once and only once */
- const st='i could not stop going over it and it was their fault';
+ /* the story names its feeling since 1 January: a guessed one writes nothing */
+ const st='i was angry and could not stop going over it and it was their fault';
  const s1=read(blankProfile('s'),{story:st});
  const s2=read(blankProfile('s'),{story:st});
  /* DQ and not CQ, since 25 September: a story writes charge, and CQ is the
@@ -15855,6 +15856,26 @@ g('the three price cards, 29 December');
  planSeen({paid:1900,currency:'usd'}); ok(mine()===19,'a plan bought at 19 reads 19');
  planSeen({paid:50,currency:'usd'}); ok(mine()===null&&planMyPrice('one',{tier:'one',status:'canceled'})===19,'a figure that is neither price names none, and an ended plan is offered the price on sale');
  planSeen(null);
+}
+
+g('nothing a person did not say is written on them, 1 January');
+{
+ const fresh=()=>{const p=E.blankProfile('Kit');SI.forEach(l=>p.laws[l.nm]=10);E.loadProfile(p);compute();};
+ const held=()=>CHARGES.filter(c=>S.charge[c]>0).join();
+ const addrs=()=>Object.keys(S.addr).filter(k=>S.addr[k]>0);
+ const tell=t=>{fresh();E.applyStory(t);E.applyStoryAddr(t);compute();};
+ ['She shouted at me.','My dad hit me.','She left me.','My mum died.','My chest is tight.'].forEach(t=>{
+  tell(t);
+  ok(held()===''&&addrs().length===0,'"'+t+'" names no feeling, so nothing is written, got '+(held()||'-'));
+  ok(E.sniffStory(t).axes.every(a=>a.shadow===0)&&E.sniffStory(t).saboteurs.length===0,'and no habit or offer is read off it');});
+ tell('My boss shouted at me and I felt afraid. My throat closed up.');
+ ok(held()==='Fear','being shouted at is not their anger: only the fear they named, got '+held());
+ [['I am livid.','Anger'],['I was panicking.','Fear'],['I feel betrayed.','Disgust'],['I have so much grief.','Sad']].forEach(x=>{
+  tell(x[0]);
+  ok(held()===x[1],'"'+x[0]+'" names '+x[1]+' and it is written, got '+(held()||'-'));
+  ok(addrs().length===0,'and no address it did not name');});
+ const p=E.parseStory('My dad hit me.');
+ ok(p.imprints.length>0&&E.storySaid(p).length===0,'the guess is still in the reading, to be shown as one and asked about');
 }
 
 console.log('\n===== '+P+' passed, '+F+' failed, '+XF+' expected red =====');

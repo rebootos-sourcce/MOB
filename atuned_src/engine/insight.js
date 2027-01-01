@@ -654,7 +654,7 @@ function insightEvidence(p){
   if(!ps)return;
   var marks; try{marks=marksOf(e.text,ps);}catch(err){marks=[];}
   var declined=storyDeclinedSeats(e.verdicts), at={};
-  (ps.imprints||[]).forEach(function(im){if(im&&BY[im.node]&&!at[im.node])at[im.node]={band:im.band,fet:im.fetter};});
+  storyPlaced(ps).forEach(function(im){if(im&&BY[im.node]&&!at[im.node])at[im.node]={band:im.band,fet:im.fetter};});
   ((e.ob&&Array.isArray(e.ob.yes))?e.ob.yes:[]).forEach(function(a){
    if(typeof a!=='number'||!BY[a]||declined[B2K[BY[a].b]])return;
    (at[a]=at[a]||{band:BY[a].b,fet:BY[a].cf}).yes=true;});
