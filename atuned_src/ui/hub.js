@@ -1358,7 +1358,7 @@ function hubCss(){
   '.st-hline,.st-hcard{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px auto 0;width:min(440px,calc(100% - 32px))}',
   '.st-hcard[hidden]{display:none}',
   /* what they are agreeing to is read whole, never cut short */
-  '.st-hcard.st-hnote{flex-wrap:wrap;box-sizing:border-box;padding:12px;background:var(--panel,var(--bg));border-radius:16px}',
+  '.st-tbox #hubcard.st-hnote{z-index:30}','.st-hcard.st-hnote{flex-wrap:wrap;box-sizing:border-box;padding:12px;background:var(--panel,var(--bg));border-radius:16px}',
   '.st-hnote .st-hheard{flex:1 1 100%;white-space:normal;overflow:visible}',
   /* five and the cross in a row at 390, each its full 52, with even space */
   '.st-hcard .st-qrl-btn{flex:0 0 auto}',
