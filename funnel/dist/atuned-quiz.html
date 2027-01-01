@@ -4178,6 +4178,10 @@ return 0.5 * (1 + (x >= 0 ? y : -y));
 }
 const LEVER_TOP = leverPhi((10 - LEVER_MU) / LEVER_SD);
 function leverPull(w) { return leverPhi((w - LEVER_MU) / LEVER_SD) / LEVER_TOP; }
+function namedBase(n, charge) {
+const a = S.addr[n.i] || 0;
+return Math.max(charge + a, a && a / n.susc);
+}
 function compute(now) {
 const root = DOMAINS[S.dom].r;
 const rootsIn = [...new Set(S.doms.map(d => DOMAINS[d].r).concat(S.roots))];
@@ -4185,7 +4189,7 @@ const aff = suscAll();
 let loaded = [], sum = 0;
 W.forEach(n => {
 const relief = bandIg(n.b) / 10;
-const base = S.charge[n.cf] + (S.addr[n.i] || 0);
+const base = namedBase(n, S.charge[n.cf]);
 n.held = n.cf ? clamp(base * n.susc * (1 - relief * 0.42), 0, 10) : 0;
 n.rep = n.cf ? clamp((S.replace[n.cf] || 0) * (0.72 + 0.28 * relief), 0, 10) : 0;
 n.sq = clamp(n.held - n.rep * 0.86, 0, 10);

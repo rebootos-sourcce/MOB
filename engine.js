@@ -20422,6 +20422,10 @@ function relWrite(q,n,w0){
  S.charge[n.cf]=clamp((S.charge[n.cf]||0)-share,0,10);
  /* release empties the address, replace fills it. the second half is not optional. */
  S.replace[n.cf]=clamp((S.replace[n.cf]||0)+share*0.62,0,10);
+ /* and the weight a story put on this one place, 1 January. Nothing took it
+    down, so a place a person named stayed held however often they released it.
+    It is the place's own, so it is not shared with the rest of the queue. */
+ if(S.addr[n.i]){var a=clamp(S.addr[n.i]+d/10,0,10); if(a)S.addr[n.i]=a; else delete S.addr[n.i];}
  return {d:d,w1:w1};}
 /* THE QUEUE THE RELEASE BUTTON TAKES, the heaviest addresses holding
    something: at or over the line at 4 first, and when nothing is that heavy,
@@ -20464,6 +20468,17 @@ function leverPhi(z){
 const LEVER_TOP=leverPhi((10-LEVER_MU)/LEVER_SD);
 function leverPull(w){return leverPhi((w-LEVER_MU)/LEVER_SD)/LEVER_TOP;}
 
+/* THE NAMED ADDRESS CARRIES MORE THAN ITS SHARE, 26 October. S.addr is
+   engine/sniff.js's applyStoryAddr, on top of the fetter spread, never in
+   place of it. It was added before the susceptibility scale, so 60 of the
+   108 places could not reach the line at 4 however often a person named
+   them: 10 at susceptibility 0.45 reads 3.4. So a place never reads less than
+   the weight named on it (before the law relief that every charge takes).
+   Where susceptibility already reads higher, nothing moves, and a place
+   nobody named reads exactly as it did. */
+function namedBase(n,charge){
+ const a=S.addr[n.i]||0;
+ return Math.max(charge+a, a&&a/n.susc);}
 /* THE MOMENT IS THE CALLER'S, 25 December. The one thing here that reads a
    clock is the week of rituals (intentionRead), and it read its own, so a
    history row could be stamped at one instant and computed at another. With
@@ -20476,13 +20491,8 @@ function compute(now){
  W.forEach(n=>{
   /* a closed law at this band lets charge sit deeper. integrity is local. */
   const relief=bandIg(n.b)/10;
-  /* THE NAMED ADDRESS CARRIES MORE THAN ITS SHARE, 26 October. S.addr is
-     engine/sniff.js's applyStoryAddr, additive on top of the fetter spread
-     below it, never in place of it: an address nobody's words ever named
-     reads exactly as it did before this line existed. One the words did
-     name reads at least that much heavier, whatever its own susceptibility
-     would otherwise have given it. */
-  const base = S.charge[n.cf]+(S.addr[n.i]||0);
+  /* a named place's own weight, namedBase above */
+  const base = namedBase(n,S.charge[n.cf]);
   n.held = n.cf?clamp(base*n.susc*(1-relief*0.42),0,10):0;
   /* the coherent opposite installed at the same address. an address with the
      opposite in does not merely read zero, it conducts. */
@@ -24112,8 +24122,11 @@ function traceAboveWhy(r){
   if(!Array.isArray(m.bands)||!m.bands.length||!m.bands.every(function(b){return BANDS.indexOf(b)>=0;}))
    return at+' '+m.nm+' is worn over a point that is not one of the seven';
   if(typeof m.w!=='number'||!isFinite(m.w))return at+' '+m.nm+' carries no weight';}
+ /* -1 is nobody: the answers singled out one archetype or none (compute(),
+    archLead). It is a reading like any other, and refusing it here dropped the
+    whole chain, saboteurs upward, from such a person's graph. */
  var arch=function(k){var v=r[k];
-  return (typeof v==='number'&&v%1===0&&v>=0&&ARCH[v])?null:k+' is '+String(v)+', which is not one of the '+ARCH.length+' archetypes';};
+  return v===-1||(typeof v==='number'&&v%1===0&&v>=0&&ARCH[v])?null:k+' is '+String(v)+', which is not one of the '+ARCH.length+' archetypes';};
  return arch('pi')||arch('si');}
 /* THE CLIMB ABOVE THE CHAIN, read once the chain is in the graph (TRACE_ABOVE).
    Each step goes through a table this codebase already holds, so it adds no
@@ -26050,7 +26063,8 @@ function insP2Pattern(o,r,g,sc,ev){
  if(sn&&sn.gives&&insOk(sn.gives))cl.push(insClause(insPlain('',sn.gives,['SABCARD.'+key+'.h']),0));
  if(sn&&sn.costs&&insOk(sn.costs))cl.push(insClause(insPlain('',sn.costs,['SABCARD.'+key+'.h']),0));
  if(!sn&&!o.over){var cf=insUnderMost(o); if(cf)cl.push(insClause(insPlain('',INS_FEEL[cf].costs,['INS_FEEL.'+cf+'.costs']),0));}
- cl.push(insClause(insUnder(o),0));
+ /* the one line that gives way when a long card fills the paragraph past its ceiling */
+ cl.push(insClause(insUnder(o),1));
  if(o.kind!=='sab'&&insPartsOf(o).length>1)
   cl.push(insClause(insSeg('More than one habit runs at the same time here, and this is the loudest of them.',['model:parts'],'model'),1));
  return insPack(insHeadFor({kind:o.kind},1),cl,INS_MAX[1]);}
@@ -32107,11 +32121,12 @@ function relFrac(x){
  return Math.min(1,r/of);}
 function relWritePart(q,n,w0,lim,tru){
  var fc=relFrac(lim), fr=relFrac(tru);
- var c0=S.charge[n.cf]||0, r0=S.replace[n.cf]||0;
+ var c0=S.charge[n.cf]||0, r0=S.replace[n.cf]||0, a0=S.addr[n.i]||0;
  var w=relWrite(q,n,w0);
  if(w.refused)return {d:w.d, w1:w.w1, fc:0, fr:0, refused:w.refused};
  var c1=S.charge[n.cf], r1=S.replace[n.cf];
  if(fc!==1)S.charge[n.cf]=clamp(c0+(c1-c0)*fc,0,10);
+ if(fc!==1&&a0){var a1=clamp(a0+((S.addr[n.i]||0)-a0)*fc,0,10); if(a1)S.addr[n.i]=a1; else delete S.addr[n.i];}
  if(fr!==1)S.replace[n.cf]=clamp(r0+(r1-r0)*fr,0,10);
  if(fc===1)return {d:w.d, w1:w.w1, fc:fc, fr:fr};
  var d=w.d*fc;
@@ -54503,10 +54518,11 @@ function riseLevers(seat){
     Measured on a field with 5 on each Heart address: the law lever claimed
     +0.160 where raising that law and recomputing moved the seat +0.006, and
     with every law already at 10 it claimed +0.110 for a move that changes
-    nothing. S.addr is read and never copied into the release runs, because a
-    release empties the axis and nothing in ui/release.js drains S.addr. */
+    nothing. S.addr is read and never copied into the release runs: these levers move a
+    whole seat, and only a release of one place takes its named weight down
+    (relWrite, compute.js). */
  var openOf=function(n,ch,rp,relief){
-  var held=n.cf?Math.max(0,Math.min(10,((ch[n.cf]||0)+(S.addr[n.i]||0))*n.susc*(1-relief*0.42))):0;
+  var held=n.cf?Math.max(0,Math.min(10,namedBase(n,ch[n.cf]||0)*n.susc*(1-relief*0.42))):0;
   var rep=n.cf?Math.max(0,Math.min(10,(rp[n.cf]||0)*(0.72+0.28*relief))):0;
   var sq=Math.max(0,Math.min(10,held-rep*0.86));
   var pole=Math.max(0,Math.min(10,rep-held));
@@ -59134,8 +59150,8 @@ function questPickCopy(p){
 /* RUN fn ON A COPY AND PUT THE READING BACK, after an error too. The record
    passed in is never written. */
 function questPickOn(p,fn){
- var c0=Object.assign({},S.charge), r0=Object.assign({},S.replace), rec=LAW_REC;
- var reset=function(){exdepthPut(S.charge,c0); exdepthPut(S.replace,r0);};
+ var c0=Object.assign({},S.charge), r0=Object.assign({},S.replace), a0=Object.assign({},S.addr), rec=LAW_REC;
+ var reset=function(){exdepthPut(S.charge,c0); exdepthPut(S.replace,r0); exdepthPut(S.addr,a0);};
  /* a worked example refuses every writer, and this is a rehearsal and not a
     release (engine/showonly.js) */
  SHOW_REPLAY++;
