@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8256 42e7dc5b 2027-01-01 20:32"><head><meta charset="utf-8">
+<html lang="en" data-build="v8265 9669625f 2027-01-01 21:17"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -14870,14 +14870,10 @@ html body:is(.tab-summary,.tab-questions) #lfold{display:none}
 html body:is(.tab-summary,.tab-questions) #lpanel #sumstack{margin:0;padding:0}
 html body.tab-summary #lpanel #sumstack .ss-hd{margin:0;height:44px;display:flex;align-items:center;padding:0 0 0 2px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--tw-dim,#6F675F)}
 html body.tab-summary #lpanel #sumstack .ss-list{gap:0;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10));padding-top:6px}
-html body.tab-summary #lpanel #sumstack .ss-bar{grid-template-columns:20px 112px minmax(0,1fr);column-gap:10px;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;font:500 13px/18px var(--sans,inherit);color:var(--tw-mid,#57504A)}
+html body.tab-summary #lpanel #sumstack .ss-bar{grid-template-columns:20px 120px minmax(0,1fr);column-gap:10px;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;font:500 13px/18px var(--sans,inherit);color:var(--tw-mid,#57504A)}
 html body.tab-summary #lpanel #sumstack .ss-bar:hover{background:var(--tw-wash-5,rgba(27,23,20,.05))}
 html body.tab-summary #lpanel #sumstack .ss-bar{cursor:pointer}
 html body.tab-summary #lpanel #sumstack .ss-bar.on{background:var(--tw-wash-9,rgba(27,23,20,.09))}
-.ss-rd{display:flex;flex-direction:column;gap:12px;overflow:auto}
-.ss-rdk{font-size:13px;font-weight:600;color:var(--tw-dim,#6F675F)}
-.ss-rdv{margin:0;font-size:28px;line-height:32px;font-weight:500;color:var(--tw-ink,#1B1714)}
-.ss-rd .ins-p{margin:0;font-size:15px;line-height:23px;color:var(--tw-ink,#1B1714)}
 html body.tab-summary #lpanel #sumstack .ss-k{font-size:13px;font-weight:500;color:var(--tw-mid,#57504A);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.tab-summary #lpanel #sumstack .ss-v{font-size:14px;font-weight:500;color:var(--tw-ink,#1B1714);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.tab-summary #lpanel #sumstack .ss-x{display:inline;margin-left:6px;font-size:13px;color:var(--tw-dim,#6F675F)}
@@ -14907,13 +14903,6 @@ html body.tab-summary #sum .sum-wrap{max-width:1120px;margin:0 auto;padding:24px
 #sum .np-date time{margin-left:auto;color:var(--ink)}
 #sum .sg-name>.s-pwho{grid-column:1/-1;padding:8px 0 0}
 #sum #sumgift{margin:0 0 8px}
-/* the three parts, one slim line */
-#sum .sum-wrap>.fmla{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;width:100%;max-width:none;margin:0;padding:8px 0;
- border-bottom:1px solid var(--ink)}
-#sum .sum-wrap>.fmla .fmla-t{flex:1 1 200px;height:6px;margin:0}
-#sum .sum-wrap>.fmla .fmla-k{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0;width:auto}
-#sum .sum-wrap>.fmla .fmla-p{display:flex;flex-direction:row;align-items:baseline;gap:8px;margin:0;text-align:left}
-#sum .sum-wrap>.fmla .fmla-p b{font-size:16px;line-height:24px;margin:0}
 /* the name's columns, 27 December: even columns, one rule between them */
 #sum .sg-names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;margin:24px 0 0;padding:0 0 24px;border-bottom:1px solid var(--ink)}
 #sum .sg-names[data-n="1"]{grid-template-columns:minmax(0,1fr)}
@@ -14928,7 +14917,7 @@ html body.tab-summary #sum .sum-wrap{max-width:1120px;margin:0 auto;padding:24px
  #sum .sg-nm+.sg-nm::before{left:0;right:0;bottom:auto;top:-16px;width:auto;height:1px}}
 #sum .sum-talkp{margin:16px 0 0}
 #sum .sg-story,#sum .s-readbox{background:none;border:0;box-shadow:none;padding:0;margin:0;border-radius:0}
-/* the grid: lead across two, the star plate beside it, three columns under */
+/* the grid: lead across, three columns under */
 #sum .np{display:grid;grid-template-columns:minmax(0,1fr);column-gap:32px;align-items:start;margin-top:24px}
 #sum .np>*{min-width:0;border-top:1px solid var(--ink);padding:16px 0 24px}
 #sum .np>[hidden]{display:none}
@@ -14973,15 +14962,13 @@ html body.tab-summary #sum .sum-wrap{max-width:1120px;margin:0 auto;padding:24px
 #sum .np .np-chunk:is([data-k=shadow],[data-k=excess]) .s-p{font-size:14px}
 #sum .np .np-chunk:is([data-k=address],[data-k=avatar],[data-k=blueprint])>.np-h+.s-p{font-size:18px;line-height:28px}
 #sum .np-after{font-size:16px}
-#sum .np-solo{margin-top:24px}
 /* nothing read yet: the same page, the doors ruled off and not boxed */
 #sum .sum-hero{background:none;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:0 0 16px}
 html body.tab-summary #sum .sum-start .stbtn{background:var(--tw-raise,#FFFFFF);border:0;border-top:1px solid var(--ink);border-radius:0;box-shadow:none}
-#sum .np-solo .np-plate{border-top:0}
 #sum .s-do{margin:8px 0 16px}
 @container (min-width:540px){
- #sum .np:not(.np-solo){grid-template-columns:repeat(2,minmax(0,1fr))}
- #sum .np>.np-lead,#sum .np>.np-after,#sum .np>.np-plate{grid-column:1/-1}
+ #sum .np{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sum .np>.np-lead,#sum .np>.np-after{grid-column:1/-1}
  #sum .np>.np-col[data-col=born]{grid-column:2}
  #sum .np>.np-col[data-col=body]{grid-column:1;grid-row:span 2}
  #sum .np>.np-col[data-col=become]{grid-column:2}
@@ -14992,10 +14979,8 @@ html body.tab-summary #sum .sum-start .stbtn{background:var(--tw-raise,#FFFFFF);
  #sum .np-chunk.link[data-k=avatar]::before{content:'';position:absolute;left:-34px;width:32px;top:12px;height:1px;background:var(--c)}
 }
 @container (min-width:880px){
- #sum .np:not(.np-solo){grid-template-columns:repeat(3,minmax(0,1fr))}
- #sum .np>.np-lead{grid-column:1/3;grid-row:1}
- #sum .np>.np-lead[hidden]+.np-plate{grid-column:1/-1}
- #sum .np>.np-plate{grid-column:3;grid-row:1;border-top:0;padding-top:0;border-left:1px solid var(--ink);padding-left:32px;align-self:stretch;justify-content:center}
+ #sum .np{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #sum .np>.np-lead{grid-column:1/-1}
  #sum .np>.np-col[data-col]{grid-column:auto;grid-row:auto}
  #sum .np>.np-col+.np-col{position:relative}
  #sum .np>.np-col+.np-col::before{content:'';position:absolute;top:16px;bottom:24px;left:-16px;width:1px;background:var(--ink);opacity:.35}
@@ -15004,6 +14989,44 @@ html body.tab-summary #sum .sum-start .stbtn{background:var(--tw-raise,#FFFFFF);
  html body.tab-summary #sum .sum-wrap{padding:16px 16px 48px}
  #sum .np-body{columns:1}
 }
+/* THE FOUR PAGES, 1 January: the left is the index, in groups with a line between, and there is no rail on the
+   right. One title, even columns, each item its mark, name, value and paragraph (ui/sumpages.js). */
+body.tab-summary #rcol{display:none}
+@media (min-width:901px){html body.tab-summary .mid{grid-template-columns:var(--f-l) minmax(0,1fr)}
+ html body.tab-summary.lshut .mid{grid-template-columns:var(--f-shut) minmax(0,1fr)}}
+html body.tab-summary #lpanel #sumstack .ss-bar.ss-first{position:relative;margin-top:13px}
+html body.tab-summary #lpanel #sumstack .ss-bar.ss-first::before{content:"";position:absolute;left:0;right:0;top:-7px;height:1px;background:var(--tw-wash-28,rgba(27,23,20,.28))}
+#sum .sg-name .s-pname{font-size:clamp(32px,4.4cqi,48px)}
+#sum .sm-page .sg-names{border-bottom:0;padding-bottom:0}
+#sum .sm-title{margin:24px 0 0;font-size:clamp(28px,3.6cqi,40px);line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+#sum .sm-claim{margin:8px 0 0;font-size:14px;line-height:24px;color:var(--mid)}
+#sum .sm-page .sg-names{margin-top:24px}
+#sum .sm-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 48px;margin-top:24px}
+#sum .sm-it{position:relative;min-width:0;border-top:1px solid var(--ink);padding:16px 0 24px;scroll-margin-top:16px}
+#sum .sm-it.on{border-top-width:3px;padding-top:14px}
+#sum .sm-it h3{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;line-height:24px;font-weight:600;color:var(--mid)}
+#sum .sm-ic{display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex:0 0 24px}
+#sum .sm-ic svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#sum .sm-ic .ss-g{font-size:20px;color:var(--ink)}
+#sum .sm-v{margin:4px 0 8px;font-size:28px;line-height:32px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+#sum .sm-v .ss-x{display:block;font-size:14px;line-height:24px;font-weight:400;color:var(--mid)}
+#sum .sm-v .ss-f{font-style:normal;font-size:16px;font-weight:500;color:var(--mid);margin-left:8px}
+#sum .sm-p{margin:0;font-size:16px;line-height:24px;color:var(--ink);text-wrap:pretty}
+#sum .sm-grid>.np-plate{border-top:1px solid var(--ink);padding:16px 0 24px;justify-content:center}
+#sum .sm-grid>.np-plate svg{max-width:240px}
+#sum .sm-empty{border-top:1px solid var(--ink);padding:16px 0;margin-top:24px}
+#sum .sm-empty p{margin:0;font-size:16px;line-height:24px}
+#sum .sm-page>.s-do{margin:0}
+#sum .sm-page .sum-hero{margin-top:24px}
+#sum .sm-page>[data-ss=Today]>.fmla{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;width:100%;max-width:none;margin:24px 0 0;padding:8px 0;border-top:1px solid var(--ink)}
+#sum [data-ss=Today]>.fmla .fmla-t{flex:1 1 200px;height:6px;margin:0}
+#sum [data-ss=Today]>.fmla .fmla-k{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0;width:auto}
+#sum [data-ss=Today]>.fmla .fmla-p{display:flex;flex-direction:row;align-items:baseline;gap:8px;margin:0;text-align:left}
+#sum [data-ss=Today]>.fmla .fmla-p b{font-size:16px;line-height:24px;margin:0}
+@container (min-width:540px){#sum .sm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:880px){#sum .sm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #sum .sm-grid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sum .sm-grid.sm-four{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px}}
 /* ANALYTICS, 26 December, owner: "designed to look like the field, the body",
    colours that "pop", better spacing. One grid: a plain title over a hairline,
    no box around the box, 24px between lenses, 6px between tiles. Each tile is a
@@ -15426,7 +15449,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a7a5c:#81D4B5;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6b8aa0:#A7BAC7;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-74:rgba(236,238,238,0.814);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-d9d6d2:#364045;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c3cdd3:#313C42;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d3cfca:#2F393F;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e3dfda:#252D31;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e7e4df:#222A2E;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-efedea:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);--tw-wash-9:rgba(228,236,241,0.09);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a7a5c:#2A7A5C;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6b8aa0:#6b8aa0;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a7a5c:#81D4B5;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6b8aa0:#A7BAC7;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a3211f:#E07E7C;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-13:rgba(228,236,241,0.13);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-20:rgba(228,236,241,0.2);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-13:rgba(236,238,238,0.143);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-20:rgba(236,238,238,0.22);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-74:rgba(236,238,238,0.814);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9b4ae:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-d9d6d2:#364045;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-line-efede8:#282F33;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c3cdd3:#313C42;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d3cfca:#2F393F;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe7eb:#21282C;--tw-plate-dfe8ed:#20282B;--tw-plate-e3dfda:#252D31;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e7e4df:#222A2E;--tw-plate-e8edef:#1D2327;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-efedea:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-f4f7f9:#21282C;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-28:rgba(228,236,241,0.28);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-6:rgba(228,236,241,0.06);--tw-wash-7:rgba(228,236,241,0.07);--tw-wash-9:rgba(228,236,241,0.09);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a7a5c:#2A7A5C;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6b8aa0:#6b8aa0;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a3211f:#A3211F;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -123671,7 +123694,6 @@ function sumStory(r){
  return '<div class="s-story np">'
   +'<div class="np-lead"'+(w||front.length?'':' hidden')+'>'
   +(w?sumLeadHtml(avsPara(w.you),avsPara(w.works),avsPara(w.ask)):sumFrontHtml(front,lead))+'</div>'
-  +sumPlate(sumBirth())
   +sumColsHtml(marked)
   +(after.length?'<div class="np-after">'+after.map(sumP).join('')+'</div>':'')
   +'</div>';}
@@ -123947,7 +123969,8 @@ function sumRender(){
  /* the reading this plan may see: the chain below and the story's biggest
     compounding pattern are only what a plan can see (ui/lock.js) */
  var r=computeSeen();
- h.innerHTML='<div class="sum-wrap">'+(r.unread?sumUnread(r):sumFull(r))+'</div>';
+ var rows=sumStackRows(r);
+ h.innerHTML='<div class="sum-wrap">'+sumPageHtml(r,rows)+'</div>';
  sumWire();
  if(typeof sumTypePaint==='function')sumTypePaint();
  /* the left rail's bars, off the same reading. A paint and never a write. */
@@ -123968,7 +123991,6 @@ function sumRender(){
    page is the way in instead. The spiritual layer stays: it is derived from a
    birth date a person entered, not from a default, so it is real or absent. */
 function sumUnread(r){
- var B=sumBirth();
  var hero='<div class="sum-hero">'
   +cr(r.darkB,0,{size:'lg',label:'Coherence',raw:'–',hot:false,color:'var(--dim)'})
   /* ONE SLOT, ONE LABEL, the same correction as the analytics hero. The
@@ -123988,12 +124010,7 @@ function sumUnread(r){
      "Four ways in." Both lines are cut; the dash and the four doors say it. */
   +'</div></div>'
   +'<div class="sum-start">'+startHTML()+'</div>';
- /* A NAME OR A BIRTH WAS ENTERED. Then the name stands at the head, with
-    Source AI's button, and the four doors under it. The first drivers card
-    that stood beside the doors is struck (27 November), and the birth's own
-    marks are the left rail's bars. Nothing here is read off the field, so
-    nothing here is a reading. */
- return sumWho(r,B,false)+sumNames()+hero+(B.sp?'<div class="np np-solo">'+sumPlate(B)+'</div>':'');}
+ return hero;}
 
 /* ============================================================
    THE SUMMARY, REBUILT. Named wrong four times and this is the correction.
@@ -124320,22 +124337,9 @@ function sumOutput(r){
 function sumPlain(html){
  return String(html||'').replace(/<[^>]*>/g,' ').replace(/&quot;/g,'"').replace(/&#39;/g,"'")
   .replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace(/\s+/g,' ');}
+/* PAGE 4's own body: the three parts of the 100, then the reading. */
 function sumFull(r){
- var B=sumBirth();
- /* WHO I AM TODAY AND WHAT SOURCE AI IS SEEING, 27 November, his words for
-    this page. The name on the left and her button on the right, the Reading
-    directly under them, and under the name only the conversation, which is
-    there while it has turns. Struck, each by his naming: Who this is and its
-    icon, the 15 percent ring, the three Today fields, What drives it, Your
-    Patterns, "Written from the nine axes", the right rail, What is running and
-    the masks. The conversation sits above the Reading and not below it,
-    because under a long Reading an answer would land off screen from the
-    button that asked for it. */
- /* THE THREE PARTS, under the name, 25 December: why the score is not 100.
-    Nothing draws for a reading that is not complete. */
- return sumWho(r,B,true)+sumNames()
-  +formulaBarHtml(formulaRead(r))
-  +'<section id="sumtalk" class="sum-talkp" aria-live="polite">'+(typeof sumTalkPanel==='function'?sumTalkPanel():'')+'</section>'
+ return formulaBarHtml(formulaRead(r))
   +'<section class="sg-card sg-story" data-grp="story"><div class="s-readbox sg-flat">'+sumStory(r)+'</div></section>';}
  /* WHERE EACH STRUCK PART WENT, 27 November. The celestial placements, every
     numerology number, the roots, the domain and the two archetypes are the
@@ -154905,7 +154909,7 @@ CONE.climb=true; CONE.clSel=null;
    setTab. The Compass is always the climb and Energetics never is. */
 CONE.en=false;
 var CL_KEY='source.climb.';
-function clCq(){var r=compute(); return r.unread?null:clamp(r.CQ,0,100);}
+function clCq(){var q=cqFigure(compute()); return q===null?null:clamp(q,0,100);}
 /* this profile's kept climb: hi, the highest CQ stood at, and done, the parts
    of each teacher's seal marked. A blocked or malformed store reads as a
    climb not yet started and never stops the board drawing. */
@@ -155900,7 +155904,10 @@ var CBOARD=(function(){
  function band(c){return [CQ_SWING_LO-c*CQ_SWING_LO/9,CQ_SWING_LO-(c-1)*CQ_SWING_LO/9];}
  /* what ties a station to a circle: its red tag is a circle's governor word, or a descent row of that name carrying a layer */
  function person(){
-  var r=computeSeen(),unread=!!r.unread,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100);
+  /* NO PLACE UNTIL THE FIGURE IS IN, 1 January 2027. One story and no law
+     answered computes 0, and 0 stood a new person at the ninth place down.
+     cqFigure is the one door: null until every law is answered. */
+  var r=computeSeen(),unread=cqFigure(r)===null,T0=csStations(),cq=unread?0:clamp(r.CQ,0,100);
   /* THE PLACE IS READ OFF COHERENCE, 1 January. It was read off expression,
      which is coherence with the shadow's pull taken off, so a person at 37
      stood deeper than one at 20 */
@@ -178196,15 +178203,15 @@ var GUIDE={
    say:'Marks the ritual on show done for today.'}]},
  /* SUMMARY: Root Energetics on the left (#sumstack), the name, the voice
     and the reading in the centre (sumRender, ui/summary.js; sumTalkBtn,
-    ui/sumtalk.js), and the Insight rail */
+    ui/sumtalk.js), and no rail on the right */
  sum:{nm:'Summary', rows:[
   {q:'#sumstack', ic:'seats', nm:'Energetics',
    say:'Your birth chart, your numbers, your design, your root, your domain and your archetypes, one row each.'},
   {q:'#sumtalkb', ic:'talk', nm:'SeaQ',
    say:'Talk with SeaQ about this reading. Press it again to stop.'},
-  {q:'#sumbody .sg-story', ic:'insight', nm:'Reading',
-   say:'Your reading, from your birth details and everything read since.'},
-  GD_LEFT].concat(GD_RAIL)},
+  {q:'#sumbody .sm-title', ic:'insight', nm:'Page',
+   say:'The page you picked on the left. The last one moves as you tell stories.'},
+  GD_LEFT]},
  /* COMPASS, the climb alone since 30 November: the rail (clRailIn), the
     board (clRender) and the reading card (coneRead, ladderHtml, coneGraph),
     all ui/cone.js */
@@ -186161,7 +186168,7 @@ function hdayViews(r){
  /* the three parts under the name on that page, read off the bar it draws */
  var bar=formulaBarHtml(formulaRead(r)), parts=[], rx=/data-k="(\w+)"[\s\S]*?<b>([^<]*)<\/b>/g, m;
  while((m=rx.exec(bar)))parts.push(m[1]+' '+m[2]);
- if(parts.length===3)out.push({k:'score', nm:'Your score', say:'Of your 100: '+stkSayList(parts)+'.', more:'', look:'The bar is at the top of your Summary page.'});
+ if(parts.length===3)out.push({k:'score', nm:'Your score', say:'Of your 100: '+stkSayList(parts)+'.', more:'', look:'The bar is on your Summary page, under Today.'});
  var put=function(key,nm,para,n,look){
   var all=sumTalkSentences(para).map(function(s){return s.trim();}).filter(Boolean); if(!all.length)return;
   out.push({k:key, nm:nm, say:all.slice(0,n).join(' '), more:all.slice(n).join(' '), look:look});};
@@ -187110,10 +187117,6 @@ function railInsight(r){
     ui/meditation.js): names and marks, never a reading beside them */
  if(typeof TAB!=='undefined'&&S.tab===TAB.JOURNEY&&typeof medInsight==='function'){
   INS_OUT=null; INS_KEY=''; medInsight(host); if(slot)slot.innerHTML=''; return;}
- /* ON THE SUMMARY A PRESSED BAR IS THE PANEL, and it is never blank on
-    arrival (sumInsight, ui/sumstack.js) */
- if(typeof TAB!=='undefined'&&S.tab===TAB.SUMMARY&&typeof sumInsight==='function'&&sumInsight(host)){
-  INS_OUT=null; INS_KEY=''; if(slot)slot.innerHTML=''; return;}
  r=r||computeSeen();
  INS_OUT=null;
  /* a record nobody has read says nothing here: the doors are the one thing
@@ -190449,14 +190452,18 @@ try{window.__at&&window.__at('ui/seaqhere.js');}catch(e){}
 var SS_LAST='';
 /* a bar. k is the fact, v its value (already markup), tip the meaning. A
    missing value passes miss, the one line saying what would settle it. A fill
-   passes {c,v}: the colour and how far across, 0 to 100. */
-function ssBar(k,mark,v,tip,miss,fill){
- return '<li class="ss-bar'+(fill?' ss-fill':'')+'" tabindex="0" role="button" aria-pressed="false" data-tip-k="'+esc(k)+'" data-tip="'+esc(tip)+'"'
+   passes {c,v}: the colour and how far across, 0 to 100. ssBar makes the row
+   and ssHtml draws it, so the index here and the page beside it
+   (ui/sumpages.js) read the one list. */
+function ssBar(k,mark,v,tip,miss,fill){return {k:k,mark:mark,v:v,tip:tip,miss:miss||'',fill:fill||null,pg:0};}
+function ssHtml(o){
+ var fill=o.fill;
+ return '<li class="ss-bar'+(fill?' ss-fill':'')+(o.first?' ss-first':'')+'" tabindex="0" role="button" aria-pressed="false" data-pg="'+o.pg+'" data-tip-k="'+esc(o.k)+'" data-tip="'+esc(o.tip)+'"'
   +(fill?' style="--c:'+esc(fill.c)+';--v:'+(+fill.v).toFixed(1)+'"':'')+'>'
-  +'<span class="ss-ic" aria-hidden="true">'+mark+'</span>'
-  +'<span class="ss-k">'+esc(k)+'</span>'
-  +'<span class="ss-v">'+v+'</span>'
-  +(miss?'<span class="ss-miss" data-say="empty">'+esc(miss)+'</span>':'')+'</li>';}
+  +'<span class="ss-ic" aria-hidden="true">'+o.mark+'</span>'
+  +'<span class="ss-k">'+esc(o.k)+'</span>'
+  +'<span class="ss-v">'+o.v+'</span>'
+  +(o.miss?'<span class="ss-miss" data-say="empty">'+esc(o.miss)+'</span>':'')+'</li>';}
 function ssSvg(inner){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+inner+'</svg>';}
 /* a sign's own character, forced to its text form with VS15 so a device does
    not paint it as a coloured emoji, the way reTile does (ui/personas.js) */
@@ -190470,72 +190477,104 @@ function ssRoots(sp){
  var roots=[]; function add(x){if(x&&roots.indexOf(x)<0)roots.push(x);}
  add(sp&&sp.root); Object.keys(rootsLit()).forEach(add); (S.roots||[]).forEach(add);
  return roots;}
+function ssRootsShown(sp){
+ return stackSet().dom?ssRoots(sp):[sp&&sp.root].concat(S.roots||[]).filter(function(x,i,a){return x&&a.indexOf(x)===i;});}
 function ssPlain(a){return Array.prototype.slice.call(arguments).filter(Boolean).join(' ');}
-function sumStackHtml(r){
- var p=PEOPLE[S.who]||PEOPLE[0], sp=spiritual(p.nm)||spiritualOf(bornAsBirth(CURP));
- /* no birth: the Born bar, and what unlocks the rest */
- if(!sp)return ssBar('Born',ssSvg(SYSGLYPH.born),SS_DASH,
-  'Date, time and place of birth unlock the sun, moon, rising, the year animal, the life path and the gene key.',
-  'needs a birth date, time and place');
- /* the name's numbers only off a name that is somebody's, for the reason
-    spNumRows gives: a blank profile's roster name is the word You */
- var N=numFullName(CURP)?numerologyOf(p.nm,CURP):null;
+function sumStackHtml(r){return sumStackRows(r).map(ssHtml).join('');}
+/* THE INDEX, IN FOUR GROUPS, ONE GROUP ONE PAGE. The owner, 1 January: "the
+   left-hand side needs to be broken down by like dividing lines, and each
+   dividing is a group of like one page." 1 the name and the birth sky, 2 the
+   numbers, 3 the design reading, 4 the person right now. */
+function sumStackRows(r){
+ var B=sumBirth(), p=B.p, sp=B.sp, N=B.N;
  var AX=(!r.unread&&typeof archExprAll==='function')?archExprAll():null;
+ var rows=[], pg=1;
+ function push(o){o.pg=pg; o.first=pg>1&&!rows.some(function(x){return x.pg===pg;}); rows.push(o);}
+ var first=sumRealName().split(/\s+/)[0];
+ push(ssBar('Name',ssSvg(SUM_IC.who),first?esc(first):SS_DASH,'Your name, and what each part of it means.',first?'':'your name is not in yet'));
+ var numIc=function(k){return ssSvg(NUMFIELD_IC[k]||'');};
+ var num=function(x){var v=N&&N[x[0]]; if(v===null||v===undefined)return;
+  var o=ssBar(x[1],numIc(x[0]),esc(String(v)),unpackOf(x[1].toLowerCase())||x[1]+' '+v+'.');
+  o.n=+(x[0]==='birthday'?N.birthdayReduced:v); push(o);};
+ var NUMS=[['expression','Expression'],['soul','Soul urge'],['personality','Personality'],['birthday','Birthday'],['maturity','Maturity']];
+ if(!sp){
+  push(ssBar('Born',ssSvg(SYSGLYPH.born),SS_DASH,
+   'Date, time and place of birth unlock the sun, moon, rising, the year animal, the life path and the gene key.',
+   'needs a birth date, time and place'));
+  pg=2;
+  push(ssBar('Life path',numIc('lifePath')||ssSvg(NUMFIELD_IC.path),SS_DASH,unpackOf('life path'),'needs a birth date'));
+  if(N)NUMS.forEach(num);
+  pg=3;
+  push(ssBar('Human design',ssSvg(DESIGNFIELD_IC.profile),SS_DASH,unpackOf('design')||'Human design reads the sky at your birth.','needs your birth details'));
+  sumStackNow(r,sp,AX,push,function(){pg=4;});
+  return rows;}
  /* the same three gaps renderSpirit names, in the same words. An untimed birth
     is refused for its day and not its offset, so needsTime is read first. */
  var noPlace='needs a birthplace the instrument can locate';
  var noZone=sp.needsTime?'needs a birth time'
   :!sp.needsZone?'the clocks changed at that hour'
   :sp.birth.z?'needs a time zone the instrument can read':'needs a birth time zone';
- var rows=[];
  /* BORN: the day, and under it the place. The tip carries the time and the
     zone, which is the line renderSpirit's Born tile gives. */
  var bornSay=[sp.birth.d,sp.birth.t].filter(Boolean).join(' ')+(sp.birth.p?', '+sp.birth.p:'')+(sp.birth.z?', '+sp.birth.z:'');
- rows.push(ssBar('Born',ssSvg(SYSGLYPH.born),
+ push(ssBar('Born',ssSvg(SYSGLYPH.born),
   esc(sp.birth.d)+(sp.birth.p?'<span class="ss-x">'+esc(sp.birth.p)+'</span>':''),bornSay));
  /* SUN, MOON, RISING. A sign nobody read is a dash and the reason under it. */
  function sign(k,z,nm,why){
   return z?ssBar(k,ssSign(z),esc(z),ssPlain(unpackOf(nm),unpackOf(z,'sign')))
    :ssBar(k,ssSvg(SYSGLYPH.W),SS_DASH,'Not read. '+why.charAt(0).toUpperCase()+why.slice(1)+'.',why);}
- rows.push(sign('Sun',sp.sun,'sun sign',noZone));
- rows.push(sign('Moon',sp.moon,'moon sign',noZone));
- rows.push(sign('Rising',sp.rising,'rising sign',sp.needsTime?'needs a birth time':sp.needsPlace?noPlace:noZone));
+ push(sign('Sun',sp.sun,'sun sign',noZone));
+ push(sign('Moon',sp.moon,'moon sign',noZone));
+ push(sign('Rising',sp.rising,'rising sign',sp.needsTime?'needs a birth time':sp.needsPlace?noPlace:noZone));
  /* YEAR: the element and the animal, one reading, wearing the element's mark */
  var cic=(typeof CELEM_IC!=='undefined'&&CELEM_IC[sp.celem])||SYSGLYPH.E;
- rows.push(sp.chinese
+ push(sp.chinese
   ?ssBar('Year',ssSvg(cic),esc(sp.celem+' '+sp.chinese),
     ssPlain(unpackOf('year animal'),unpackOf(sp.chinese,'animal'),unpackOf('year element'),unpackOf(sp.celem,'year')))
   :ssBar('Year',ssSvg(SYSGLYPH.E),SS_DASH,'Not read. Needs a birth time.','needs a birth time'));
+ /* THE DAY THE YEAR TURNS: a person who chose only one of the two skies on
+    the Field sees that one here (sumSkies) */
+ var skies=sumSkies();
+ if(!skies.W)rows=rows.filter(function(x){return ['Sun','Moon','Rising'].indexOf(x.k)<0;});
+ if(!skies.E)rows=rows.filter(function(x){return x.k!=='Year';});
  /* THE NUMBERS. Life path and a master number come off the birth date alone;
     the other five need the full name. Without one they are a single bar, not
     five dashes in a column. */
- rows.push(ssBar('Life path',ssSvg(NUMFIELD_IC.path),esc(String(sp.lp)),
-  ssPlain(unpackOf('life path'),unpackOf('path:'+sp.lp))||'Life path '+sp.lp+'.'));
- if(sp.master)rows.push(ssBar('Master',ssSvg(NUMFIELD_IC.master),esc(String(sp.master)),
-  unpackOf('master number')||'Master number '+sp.master+'.'));
- if(N){
-  [['expression','Expression'],['soul','Soul urge'],['personality','Personality'],['birthday','Birthday'],['maturity','Maturity']]
-   .forEach(function(x){var v=N[x[0]]; if(v===null||v===undefined)return;
-    rows.push(ssBar(x[1],ssSvg(NUMFIELD_IC[x[0]]||''),esc(String(v)),unpackOf(x[1].toLowerCase())||x[1]+' '+v+'.'));});
- }else rows.push(ssBar('Name numbers',ssSvg(NUMFIELD_IC.expression),SS_DASH,
+ pg=2;
+ var lp=ssBar('Life path',ssSvg(NUMFIELD_IC.path),esc(String(sp.lp)),
+  ssPlain(unpackOf('life path'),unpackOf('path:'+sp.lp))||'Life path '+sp.lp+'.');
+ lp.n=+sp.lp; push(lp);
+ if(sp.master){var ms=ssBar('Master',ssSvg(NUMFIELD_IC.master),esc(String(sp.master)),
+  unpackOf('master number')||'Master number '+sp.master+'.'); ms.n=+sp.master; push(ms);}
+ if(N)NUMS.forEach(num);
+ else push(ssBar('Name numbers',ssSvg(NUMFIELD_IC.expression),SS_DASH,
   'Expression, soul urge, personality, birthday and maturity are read off your full name.','needs your full name'));
  /* THE DESIGN READING: the profile, the two gates and the gene key */
+ pg=3;
  var gnum=function(g){return g.gate+'.'+g.line;};
  function gate(k,ic,g,tipk){
   return g?ssBar(k,ssSvg(ic),esc('gate '+gnum(g)),ssPlain(unpackOf(tipk),unpackOf('gate'),unpackOf('line')))
    :ssBar(k,ssSvg(ic),SS_DASH,'Not read. '+noZone.charAt(0).toUpperCase()+noZone.slice(1)+'.',noZone);}
- rows.push(sp.hd.profile
+ push(sp.hd.profile
   ?ssBar('Profile',ssSvg(DESIGNFIELD_IC.profile),esc(sp.hd.profile),unpackOf('profile')||'Profile '+sp.hd.profile+'.')
   :ssBar('Profile',ssSvg(DESIGNFIELD_IC.profile),SS_DASH,'Not read. '+noZone.charAt(0).toUpperCase()+noZone.slice(1)+'.',noZone));
- rows.push(gate('Personality gate',DESIGNFIELD_IC.personality,sp.hd.personality,'personality gate'));
- rows.push(gate('Design gate',DESIGNFIELD_IC.design,sp.hd.design,'design gate'));
- rows.push(sp.gk.gate!=null
+ push(gate('Personality gate',DESIGNFIELD_IC.personality,sp.hd.personality,'personality gate'));
+ push(gate('Design gate',DESIGNFIELD_IC.design,sp.hd.design,'design gate'));
+ push(sp.gk.gate!=null
   ?ssBar('Gene key',ssSvg(DESIGNFIELD_IC.genekey),esc(gnum(sp.gk)),ssPlain(unpackOf('gene key'),unpackOf('gate'),unpackOf('line')))
   :ssBar('Gene key',ssSvg(DESIGNFIELD_IC.genekey),SS_DASH,'Not read. '+noZone.charAt(0).toUpperCase()+noZone.slice(1)+'.',noZone));
+ sumStackNow(r,sp,AX,push,function(){pg=4;});
+ return rows;}
+/* PAGE 4, the one that moves: today's reading, then what the person is running */
+function sumStackNow(r,sp,AX,push,four){
+ four();
+ var f=formulaRead(r), through=f&&f.ready?Math.round(f.expressed):null;
+ push(ssBar('Today',ssSvg(SUM_IC.run),through!==null?through+'% through':r.unread?SS_DASH:'reading',
+  'Your reading as it stands today. It moves as you tell stories and release them.',r.unread?'nothing read yet':''));
  /* ROOT: the one the sun gives at birth, then every root the chosen domains
     sit under, then any the person added, each once */
- var roots=stackSet().dom?ssRoots(sp):[sp.root].concat(S.roots||[]).filter(function(x,i,a){return x&&a.indexOf(x)===i;});
- rows.push(roots.length
+ var roots=ssRootsShown(sp);
+ push(roots.length
   ?ssBar('Root',ssSvg(glyphPath(ROOTGLYPH[roots[0]])),esc(roots.join(', ')),
     roots.map(function(x){return unpackOf(x.toLowerCase());}).filter(Boolean).join(' ')||roots.join(', ')+'.')
   :ssBar('Root',ssSvg(glyphPath(ROOTGLYPH.Architect)),SS_DASH,'The root is the part of the blueprint your sun element and your domains sit under.','not chosen'));
@@ -190543,7 +190582,7 @@ function sumStackHtml(r){
  /* the blank's own domain and archetypes are not chosen ones (stackSet) */
  var set=stackSet();
  var doms=set.dom?(S.doms||[]).filter(function(i){return DOMAINS[i];}):[];
- rows.push(doms.length
+ push(doms.length
   ?ssBar('Domain',ssSvg(glyphPath(DOMAINS[doms[0]].ic)),esc(doms.map(function(i){return DOMAINS[i].nm;}).join(', ')),
     doms.map(function(i){return DOMAINS[i].nm+'. '+DOMAINS[i].d;}).join(' '))
   :ssBar('Domain',ssSvg(glyphPath(DOMAINS[0].ic)),SS_DASH,unpackOf('domain')||'A domain is a named part of your blueprint.','not chosen'));
@@ -190551,13 +190590,12 @@ function sumStackHtml(r){
     is expressed and the colour is its seat's. */
  [['First archetype',0],['Second archetype',1]].forEach(function(x){
   var i=set.arc?archMine()[x[1]]:undefined, A=ARCH[i];
-  if(!A){rows.push(ssBar(x[0],ssSvg(glyphPath(ARCH[0].ic)),SS_DASH,unpackOf('archetype')||'An archetype is a kind of character.',archSelfOn()?'no single one':'not chosen')); return;}
+  if(!A){push(ssBar(x[0],ssSvg(glyphPath(ARCH[0].ic)),SS_DASH,unpackOf('archetype')||'An archetype is a kind of character.',archSelfOn()?'no single one':'not chosen')); return;}
   var ax=AX&&AX[i]!=null?AX[i]:null, f=ax!=null?fmtPct('archetype',ax):'';
   var shown=f&&f!==PCT_DASH?f:'';
-  rows.push(ssBar(x[0],ssSvg(glyphPath(A.ic)),esc(A.nm)+(shown?'<i class="ss-f">'+esc(shown)+'</i>':''),
+  push(ssBar(x[0],ssSvg(glyphPath(A.ic)),esc(A.nm)+(shown?'<i class="ss-f">'+esc(shown)+'</i>':''),
    A.nm+'. '+A.d+(shown?' Expressed '+shown+'.':''),'',
-   ax!=null&&shown?{c:seatCol(A.b),v:ax*100}:null));});
- return rows.join('');}
+   ax!=null&&shown?{c:seatCol(A.b),v:ax*100}:null));});}
 function sumStackPaint(r){
  var h=document.getElementById('sumstackl'); if(!h)return;
  var html=r?sumStackHtml(r):'';
@@ -190567,82 +190605,155 @@ function sumStackPaint(r){
   fig.push({k:'v:'+k,el:row.querySelector('.ss-f')},{k:'w:'+k,el:row.classList.contains('ss-fill')?row:null,p:'--v'});});
  figMove('stack',fig);
  ssMark();}
+function ssMark(){
+ var all=[].slice.call(document.querySelectorAll('#sumstackl .ss-bar'));
+ var on=all.filter(function(b){return b.getAttribute('data-tip-k')===SS_SEL;})[0]
+  ||all.filter(function(b){return +b.getAttribute('data-pg')===sumPage();})[0];
+ all.forEach(function(b){var y=b===on; b.classList.toggle('on',y); b.setAttribute('aria-pressed',String(y));});}
 /* leaving the Summary empties the bars, as it empties the page: a hidden
    surface never sits in the document asserting a stale reading */
 function sumStackClear(){
  var h=document.getElementById('sumstackl'); if(h)h.innerHTML='';
  SS_LAST='';}
 
+try{window.__at&&window.__at('ui/sumstack.js');}catch(e){}
 /* ============================================================
-   A PRESSED BAR IS READ IN THE INSIGHT PANEL. The owner, 1 January: "I'm
-   clicking on the left-hand panel, and nothing's happening, and my right-hand
-   column is doing nothing." A bar only ever had a hover. A press picks it and
-   the panel says what it is, what it means for this person and whose claim
-   that is, in the words the app already holds (gloss.js, the bar's own tip).
-   The panel is not blank on arrival: it opens on the sun sign, or the first
-   bar where there is none. An archetype or a domain has a reading of its own,
-   so it is opened there. Anything else picked on the page is read as before.
+   THE SUMMARY'S FOUR PAGES. The owner, 1 January: "the left-hand side needs
+   to be broken down by like dividing lines, and each dividing is a group of
+   like one page... That way we can get rid of the insight entirely on the
+   right side. So the left side is like... the index of the pages."
+
+   The index is sumStackRows (ui/sumstack.js). A press on a row opens its
+   group's page in the middle, marks the row and scrolls to that item. Pages 1
+   to 3 read the name and the birth and nothing else, so they move only when
+   those do. Page 4 reads the field, so it moves with stories and releases.
+
+   THE WORDS are the tables the product already has (SIGN_RUNS, CH_RUNS,
+   CE_RUNS, LP_RUNS, HD_LINE_RUNS, NUM_CORE, UNPACK_ELEM, ARCH, DOMAINS, the
+   root sentences and the name table), joined by the short lead of each item.
+   Whose claim a page is gets said once, under its title.
    ============================================================ */
-var SS_SEL='';
-var SS_CLAIM={Sun:'astrology',Moon:'astrology',Rising:'astrology',Year:'the Chinese calendar',
- 'Life path':'numerology',Master:'numerology',Expression:'numerology','Soul urge':'numerology',Personality:'numerology',
- Birthday:'numerology',Maturity:'numerology','Name numbers':'numerology',Profile:'Human Design',
- 'Personality gate':'Human Design','Design gate':'Human Design','Gene key':'the Gene Keys'};
-var SS_WHAT={Sun:'sun sign',Moon:'moon sign',Rising:'rising sign',Year:'year animal','Life path':'life path',Master:'master number',
- Expression:'expression','Soul urge':'soul urge',Personality:'personality number',Birthday:'birthday',Maturity:'maturity',
+var SS_PG=0, SS_SEL='', SS_WHO=null;
+var SM_TITLE={1:'Your name and your sky',2:'Your numbers',3:'Your human design',4:'You right now'};
+var SM_CLAIM={1:'This is what astrology and the Chinese calendar claim. Nothing about you was measured to get it.',
+ 2:'This is what numerology claims. Nothing about you was measured to get it.',
+ 3:'This is what Human Design and the Gene Keys claim. Nothing about you was measured to get it.'};
+var SM_MISSING='Your birth date, time and place put this page in.';
+/* what the label itself means, from the table (gloss.js), on hover and tap */
+var SM_WHAT={Sun:'sun sign',Moon:'moon sign',Rising:'rising sign',Year:'year animal','Life path':'life path',Master:'master number',
+ Expression:'expression','Soul urge':'soul urge',Personality:'personality',Birthday:'birthday',Maturity:'maturity',
  Profile:'profile','Personality gate':'personality gate','Design gate':'design gate','Gene key':'gene key',
- Root:'root','First archetype':'archetype','Second archetype':'archetype',Domain:'domain'};
-function ssBars(){return [].slice.call(document.querySelectorAll('#sumstackl .ss-bar'));}
-function ssNow(){
- var all=ssBars(), by=function(k){return all.filter(function(b){return b.getAttribute('data-tip-k')===k;})[0];};
- return (SS_SEL&&by(SS_SEL))||(by('Sun')&&!by('Sun').querySelector('.ss-miss')?by('Sun'):all[0])||null;}
-function ssMark(){
- var on=S.tab===TAB.SUMMARY&&!insSelNow()?ssNow():null;
- ssBars().forEach(function(b){var y=b===on; b.classList.toggle('on',y); b.setAttribute('aria-pressed',String(y));});}
-/* the value as the bar prints it, its place and its figure apart */
-function ssVal(b){
- var v=b.querySelector('.ss-v').cloneNode(true);
- [].forEach.call(v.querySelectorAll('.ss-x,.ss-f'),function(x){x.parentNode.removeChild(x);});
- return v.textContent.trim();}
-function ssRead(b){
- var k=b.getAttribute('data-tip-k'), v=ssVal(b), tip=b.getAttribute('data-tip')||'';
- var miss=b.querySelector('.ss-miss'), what=SS_WHAT[k]?unpackOf(SS_WHAT[k]):'', claim=SS_CLAIM[k], means='';
- var f=b.querySelector('.ss-f');
- if(miss){means='Not read yet. This one '+(/^needs/.test(miss.textContent)?miss.textContent:'is '+miss.textContent)+'.';}
- else if(k==='Sun'||k==='Moon'||k==='Rising')means=unpackOf(v,'sign');
- else if(k==='Year'){var w=v.split(' '); means=[unpackOf(w[1],'animal'),unpackOf(w[0],'year')].filter(Boolean).join(' ');}
- else if(claim==='numerology')means=unpackOf('path:'+v);
- else if(!claim)means=k==='Born'?'The day and place the signs and numbers here are worked out from.':tip;
- var out=[];
- if(what)out.push(['What it is',what]);
- out.push([miss?'Yours':'Yours: '+v+(f?' '+f.textContent:''),means]);
- if(claim)out.push(['Who says so','This is what '+claim+' says. Nothing about you was measured to get it.']);
- return {k:k,v:miss?'':v,paras:out.filter(function(x){return x[1]||!miss;})};}
-/* true when the panel is this one's to paint */
-function sumInsight(host){
- if(S.tab!==TAB.SUMMARY||insSelNow())return false;
- var b=ssNow(); if(!b)return false;
- var x=ssRead(b);
- host.innerHTML='<div class="ss-rd" data-ss="'+esc(x.k)+'"><div class="ss-rdk">'+esc(x.k)+'</div>'
-  +'<h3 class="ss-rdv">'+esc(x.v||'Not read yet')+'</h3>'
-  +x.paras.map(function(p){return '<p class="ins-p"><b>'+esc(p[0])+'</b>'+(p[1]?'<br>'+esc(p[1]):'')+'</p>';}).join('')+'</div>';
- ssMark(); return true;}
+ Root:'root',Domain:'domain','First archetype':'archetype','Second archetype':'archetype'};
+/* which of the two skies the person has open on the Field (RE_SEL,
+   ui/personas.js). Never pressed, or neither, is both. */
+function sumSkies(){
+ var v=null; try{v=STORE.get('resel');}catch(e){}
+ var w=typeof v==='string'&&v.indexOf('W')>=0, e=typeof v==='string'&&v.indexOf('E')>=0;
+ return w===e?{W:1,E:1}:{W:w?1:0,E:e?1:0};}
+/* the page to show: the one pressed, else the first once there is a birth to
+   read, else the reading. Another person starts over. */
+function sumPage(){
+ var id=(CURP&&CURP.id)||'';
+ if(SS_WHO!==id){SS_WHO=id; SS_PG=0; SS_SEL='';}
+ return SS_PG||(sumBirth().sp?1:4);}
+function smLow(t){return t.charAt(0).toLowerCase()+t.slice(1);}
+function smDay(d){var x=new Date(d+'T12:00:00Z');
+ return isNaN(x)?d:x.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});}
+/* each names its own placement, so two in one element never print one sentence twice */
+function smElem(at,el){var w=el&&UNPACK_ELEM[el.toLowerCase()];
+ return w?' Your '+at+' is in '+unpackA(el)+' '+el.toLowerCase()+' sign: '+w+'.':'';}
+function smLine(l){return HD_LINE_RUNS[l]?' Line '+l+' '+HD_LINE_RUNS[l]+'.':'';}
+/* ONE ITEM'S PARAGRAPH: how it runs through this person */
+function sumSay(o,sp,N){
+ if(o.miss)return 'Not read yet. This one '+(/^needs/.test(o.miss)?o.miss:'is '+o.miss)+'.';
+ var k=o.k, n=o.n, c=NUM_CORE[n]||{};
+ var a=c.ex?unpackA(n).replace(/^a/,'A')+' '+n:'';
+ if(k==='Born'){var b=sp.birth;
+  return 'You were born on '+smDay(b.d)+(b.t?' at '+b.t:'')+(b.p?' in '+b.p:'')+'. The signs and numbers on these pages start from that moment.'
+   +(b.t?'':' No birth time is in, so anything that needs the hour is left out.');}
+ if(k==='Sun')return 'Your sun sign is the middle of you. A '+sp.sun+' sun '+SIGN_RUNS[sp.sun]+'.'+smElem('sun',sp.sunEl);
+ if(k==='Moon')return 'Your moon sign is how you feel things inside. A '+sp.moon+' moon '+SIGN_RUNS[sp.moon]+'.'+smElem('moon',sp.moonEl);
+ if(k==='Rising')return 'Your rising sign is what people meet first. '+unpackA(sp.rising).replace(/^a/,'A')+' '+sp.rising+' rising '+SIGN_RUNS[sp.rising]+'.'+smElem('rising',sp.risingEl);
+ if(k==='Year')return 'You were born in the year of the '+sp.chinese+'. '+unpackA(sp.chinese).replace(/^a/,'A')+' '+sp.chinese+' '+CH_RUNS[sp.chinese]+'.'
+   +(CE_RUNS[sp.celem]?' '+sp.celem+' is its element, and '+smLow(sp.celem)+' '+CE_RUNS[sp.celem]+'.':'');
+ if(k==='Life path')return 'This is the long road you are on. You are the one who '+(LP_RUNS[n]||'')+'.';
+ if(k==='Master')return '11, 22 and 33 are kept whole and not added down. '+a+' '+c.ex+'.';
+ if(k==='Expression')return 'This is how you do things out in the world. '+a+' here '+c.ex+'.';
+ if(k==='Soul urge')return 'This is what you want underneath. '+a+' here '+c.so+'.';
+ if(k==='Personality')return 'This is what people see before they know you. '+a+' here '+c.pe+'.';
+ if(k==='Birthday')return 'This is the knack the day gave you. Day '+N.birthday+' comes to '+n+', and '+smLow(a)+' '+c.ex+'.';
+ if(k==='Maturity')return 'This is what grows stronger later in life. '+(N.expression===n?a+' again, so the way you do things only gets stronger.':a+' here '+c.ex+'.');
+ if(k==='Profile'){var l=sp.hd.profile.split('/');
+  return 'Your profile is two lines, '+l[0]+' and '+l[1]+'.'+smLine(l[0])+smLine(l[1]);}
+ if(k==='Personality gate')return 'The sun stood in gate '+sp.hd.personality.gate+' as you were born. This is the side of you that you can see. It is line '+sp.hd.personality.line+', the first number of your profile.';
+ if(k==='Design gate')return 'The sun stood in gate '+sp.hd.design.gate+' about three months before you were born. This side shows in your body before you think. It is line '+sp.hd.design.line+', the second number of your profile.';
+ if(k==='Gene key')return 'Gate '+sp.gk.gate+' read as a gene key has a stuck side, a gift and a best form. It is '+(sp.gk.gate===sp.hd.personality.gate?'the same gate as your personality side.':'line '+sp.gk.line+'.');
+ if(k==='Root')return ssRootsShown(sp).map(function(x){return unpackOf(x.toLowerCase());}).filter(Boolean).join(' ');
+ if(k==='Domain')return (S.doms||[]).filter(function(i){return DOMAINS[i];}).map(function(i){return DOMAINS[i].nm+' is '+DOMAINS[i].d.replace(/\. ([a-z])/g,function(a,c){return '. '+c.toUpperCase();})+'.';}).join(' ');
+ if(/archetype$/.test(k)){var A=ARCH[archMine()[k==='First archetype'?0:1]];
+  return A?'The '+A.nm+' '+A.v+'. '+A.d:'';}
+ return '';}
+function smButton(what){
+ return '<div class="s-do"><button type="button" class="btn pri" data-sumgo="who">'+(what==='name'?'Add your name':'Add your birth details')+'</button></div>';}
+function smItem(o,sp,N){
+ var v=o.miss?'Not read yet':o.k==='Born'?esc(smDay(sp.birth.d))+(sp.birth.p?'<span class="ss-x">'+esc(sp.birth.p)+'</span>':''):o.v;
+ var say=SM_WHAT[o.k]?unpackOf(SM_WHAT[o.k]):'';
+ return '<article class="sm-it'+(o.k===SS_SEL?' on':'')+'" data-ss="'+esc(o.k)+'">'
+  +'<h3><span class="sm-ic" aria-hidden="true">'+o.mark+'</span><span'+(say?' class="tipu" tabindex="0" data-tip-k="'+esc(o.k)+'" data-tip="'+esc(say)+'"':'')+'>'+esc(o.k)+'</span></h3>'
+  +'<div class="sm-v">'+v+'</div><p class="sm-p" data-say="'+(o.miss?'empty':'reading')+'">'+esc(sumSay(o,sp,N))+'</p></article>';}
+/* THE WHOLE MIDDLE: the nameplate with SeaQ, the talk under it, the page */
+function sumPageHtml(r,rows){
+ var pg=sumPage(), B=sumBirth(), sp=B.sp, N=B.N;
+ var mine=rows.filter(function(x){return x.pg===pg;});
+ var items=mine.filter(function(x){return x.k!=='Name'&&x.k!=='Today';});
+ var body='', claim=SM_CLAIM[pg];
+ if(pg===1){
+  var names=sumNames(), name=sumRealName();
+  body=names?'<div data-ss="Name">'+names+'</div>'
+   :'<div class="sm-empty" data-ss="Name"><p data-say="empty">'+(name?'There is no meaning on file for '+esc(name)+'.':'Your name goes at the top of this page.')+'</p>'+(name?'':smButton('name'))+'</div>';}
+ /* no birth: one plain line and the one button, and whatever the name alone
+    can still read */
+ if(pg<4&&!sp){
+  var read=items.filter(function(x){return !x.miss;});
+  if(!read.length)claim='';
+  body+=(read.length?'<div class="sm-grid">'+read.map(function(o){return smItem(o,sp,N);}).join('')+'</div>':'')
+   +'<div class="sm-empty"><p data-say="empty">'+SM_MISSING+'</p>'+smButton('birth')+'</div>';
+ }else if(pg<4){
+  var cards=items.map(function(o){return smItem(o,sp,N);}).join('');
+  if(pg===1)cards+=sumPlate(B);
+  var miss=items.filter(function(x){return x.miss;});
+  body+='<div class="sm-grid" data-n="'+items.length+'">'+cards+'</div>'
+   +(miss.length?smButton(miss.length===1&&miss[0].k==='Name numbers'?'name':'birth'):'');
+ }else{
+  items=items.filter(function(x){return !x.miss;});
+  body='<div data-ss="Today">'+(r.unread?sumUnread(r):formulaBarHtml(formulaRead(r)))+'</div>'
+   +(items.length?'<div class="sm-grid sm-four">'+items.map(function(o){return smItem(o,sp,N);}).join('')+'</div>':'')
+   +(r.unread?'':'<section class="sg-card sg-story" data-grp="story"><div class="s-readbox sg-flat">'+sumStory(r)+'</div></section>');}
+ return sumWho(r,B,!r.unread)
+  +'<section id="sumtalk" class="sum-talkp" aria-live="polite">'+(typeof sumTalkPanel==='function'?sumTalkPanel():'')+'</section>'
+  +'<div class="sm-page" data-pg="'+pg+'"><h2 class="sm-title">'+SM_TITLE[pg]+'</h2>'
+  +(claim&&(pg<4)?'<p class="sm-claim" data-say="disclosure">'+claim+'</p>':'')+body+'</div>';}
+/* A PRESS ON A ROW OPENS ITS PAGE, marks it and brings it into view */
 function ssPress(b){
- var k=b.getAttribute('data-tip-k');
- rdClose(); insClear(); S.pin=null; SS_SEL=k;
- var A=/archetype$/.test(k)?ARCH[archMine()[k==='First archetype'?0:1]]:null;
- var D=k==='Domain'?DOMAINS[(S.doms||[])[0]]:null;
- if((A||D)&&!b.querySelector('.ss-miss')){insDoor(A?'arch':'dom',(A||D).nm); insTake();}
- insRefresh(); ssMark();
- var h=document.getElementById('insight'), r=h&&h.getBoundingClientRect();
- if(h&&r.height&&(r.top<0||r.top>innerHeight-80))h.scrollIntoView({block:'start'});}
+ SS_PG=+b.getAttribute('data-pg'); SS_SEL=b.getAttribute('data-tip-k');
+ var k=SS_SEL;
+ sumTalkStop(); sumRender();
+ var h=document.getElementById('sumbody');
+ var at=[].filter.call(h.querySelectorAll('[data-ss]'),function(x){return x.getAttribute('data-ss')===k;})[0];
+ var top=h.querySelector('.sm-title'), first=b.classList.contains('ss-first')||k==='Name';
+ var go=first||!at?top:at;
+ if(go){var q=go.getBoundingClientRect();
+  if(q.top<60||q.bottom>innerHeight-20)go.scrollIntoView({block:'start'});}}
 document.addEventListener('click',function(e){
- var b=e.target&&e.target.closest&&e.target.closest('#sumstackl .ss-bar'); if(b)ssPress(b);});
+ var t=e.target&&e.target.closest?e.target:null; if(!t)return;
+ var b=t.closest('#sumstackl .ss-bar'); if(b){ssPress(b); return;}
+ /* the one button an empty page has: the form that takes the name and birth */
+ if(t.closest('#sumbody [data-sumgo]')){IQ_WHO=true; setTab(TAB.QUESTIONS); render();}});
 document.addEventListener('keydown',function(e){
  if((e.key!=='Enter'&&e.key!==' ')||!e.target||!e.target.matches||!e.target.matches('#sumstackl .ss-bar'))return;
  e.preventDefault(); ssPress(e.target);});
 
-try{window.__at&&window.__at('ui/sumstack.js');}catch(e){}
+try{window.__at&&window.__at('ui/sumpages.js');}catch(e){}
 /* ============================================================
    SOURCE AI TALKS ON THE SUMMARY, IN PLACE. Ruled 27 November, his words: "I
    also want my Source AI button here so I can press it and have Source AI
@@ -193044,5 +193155,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015899217"></div>
+<div id="eof" hidden data-len="015908199"></div>
 </body></html>

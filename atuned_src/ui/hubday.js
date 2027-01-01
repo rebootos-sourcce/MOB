@@ -32,7 +32,7 @@ function hdayViews(r){
  /* the three parts under the name on that page, read off the bar it draws */
  var bar=formulaBarHtml(formulaRead(r)), parts=[], rx=/data-k="(\w+)"[\s\S]*?<b>([^<]*)<\/b>/g, m;
  while((m=rx.exec(bar)))parts.push(m[1]+' '+m[2]);
- if(parts.length===3)out.push({k:'score', nm:'Your score', say:'Of your 100: '+stkSayList(parts)+'.', more:'', look:'The bar is at the top of your Summary page.'});
+ if(parts.length===3)out.push({k:'score', nm:'Your score', say:'Of your 100: '+stkSayList(parts)+'.', more:'', look:'The bar is on your Summary page, under Today.'});
  var put=function(key,nm,para,n,look){
   var all=sumTalkSentences(para).map(function(s){return s.trim();}).filter(Boolean); if(!all.length)return;
   out.push({k:key, nm:nm, say:all.slice(0,n).join(' '), more:all.slice(n).join(' '), look:look});};

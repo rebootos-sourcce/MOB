@@ -348,6 +348,7 @@ ui/stksay.js
 ui/seaqhere.js
 ui/talktime.js
 ui/sumstack.js
+ui/sumpages.js
 ui/sumtalk.js
 ui/ui.js
 shell/foot.html

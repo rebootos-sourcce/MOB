@@ -14877,14 +14877,10 @@ html body:is(.tab-summary,.tab-questions) #lfold{display:none}
 html body:is(.tab-summary,.tab-questions) #lpanel #sumstack{margin:0;padding:0}
 html body.tab-summary #lpanel #sumstack .ss-hd{margin:0;height:44px;display:flex;align-items:center;padding:0 0 0 2px;font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
 html body.tab-summary #lpanel #sumstack .ss-list{gap:0;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
-html body.tab-summary #lpanel #sumstack .ss-bar{grid-template-columns:20px 112px minmax(0,1fr);column-gap:10px;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;font:500 13px/18px var(--sans,inherit);color:#57504A}
+html body.tab-summary #lpanel #sumstack .ss-bar{grid-template-columns:20px 120px minmax(0,1fr);column-gap:10px;height:44px;box-sizing:border-box;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;font:500 13px/18px var(--sans,inherit);color:#57504A}
 html body.tab-summary #lpanel #sumstack .ss-bar:hover{background:rgba(27,23,20,.05)}
 html body.tab-summary #lpanel #sumstack .ss-bar{cursor:pointer}
 html body.tab-summary #lpanel #sumstack .ss-bar.on{background:rgba(27,23,20,.09)}
-.ss-rd{display:flex;flex-direction:column;gap:12px;overflow:auto}
-.ss-rdk{font-size:13px;font-weight:600;color:#6F675F}
-.ss-rdv{margin:0;font-size:28px;line-height:32px;font-weight:500;color:#1B1714}
-.ss-rd .ins-p{margin:0;font-size:15px;line-height:23px;color:#1B1714}
 html body.tab-summary #lpanel #sumstack .ss-k{font-size:13px;font-weight:500;color:#57504A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.tab-summary #lpanel #sumstack .ss-v{font-size:14px;font-weight:500;color:#1B1714;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body.tab-summary #lpanel #sumstack .ss-x{display:inline;margin-left:6px;font-size:13px;color:#6F675F}
@@ -14914,13 +14910,6 @@ html body.tab-summary #sum .sum-wrap{max-width:1120px;margin:0 auto;padding:24px
 #sum .np-date time{margin-left:auto;color:var(--ink)}
 #sum .sg-name>.s-pwho{grid-column:1/-1;padding:8px 0 0}
 #sum #sumgift{margin:0 0 8px}
-/* the three parts, one slim line */
-#sum .sum-wrap>.fmla{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;width:100%;max-width:none;margin:0;padding:8px 0;
- border-bottom:1px solid var(--ink)}
-#sum .sum-wrap>.fmla .fmla-t{flex:1 1 200px;height:6px;margin:0}
-#sum .sum-wrap>.fmla .fmla-k{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0;width:auto}
-#sum .sum-wrap>.fmla .fmla-p{display:flex;flex-direction:row;align-items:baseline;gap:8px;margin:0;text-align:left}
-#sum .sum-wrap>.fmla .fmla-p b{font-size:16px;line-height:24px;margin:0}
 /* the name's columns, 27 December: even columns, one rule between them */
 #sum .sg-names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;margin:24px 0 0;padding:0 0 24px;border-bottom:1px solid var(--ink)}
 #sum .sg-names[data-n="1"]{grid-template-columns:minmax(0,1fr)}
@@ -14935,7 +14924,7 @@ html body.tab-summary #sum .sum-wrap{max-width:1120px;margin:0 auto;padding:24px
  #sum .sg-nm+.sg-nm::before{left:0;right:0;bottom:auto;top:-16px;width:auto;height:1px}}
 #sum .sum-talkp{margin:16px 0 0}
 #sum .sg-story,#sum .s-readbox{background:none;border:0;box-shadow:none;padding:0;margin:0;border-radius:0}
-/* the grid: lead across two, the star plate beside it, three columns under */
+/* the grid: lead across, three columns under */
 #sum .np{display:grid;grid-template-columns:minmax(0,1fr);column-gap:32px;align-items:start;margin-top:24px}
 #sum .np>*{min-width:0;border-top:1px solid var(--ink);padding:16px 0 24px}
 #sum .np>[hidden]{display:none}
@@ -14980,15 +14969,13 @@ html body.tab-summary #sum .sum-wrap{max-width:1120px;margin:0 auto;padding:24px
 #sum .np .np-chunk:is([data-k=shadow],[data-k=excess]) .s-p{font-size:14px}
 #sum .np .np-chunk:is([data-k=address],[data-k=avatar],[data-k=blueprint])>.np-h+.s-p{font-size:18px;line-height:28px}
 #sum .np-after{font-size:16px}
-#sum .np-solo{margin-top:24px}
 /* nothing read yet: the same page, the doors ruled off and not boxed */
 #sum .sum-hero{background:none;border:0;border-bottom:1px solid var(--ink);border-radius:0;padding:0 0 16px}
 html body.tab-summary #sum .sum-start .stbtn{background:#FFFFFF;border:0;border-top:1px solid var(--ink);border-radius:0;box-shadow:none}
-#sum .np-solo .np-plate{border-top:0}
 #sum .s-do{margin:8px 0 16px}
 @container (min-width:540px){
- #sum .np:not(.np-solo){grid-template-columns:repeat(2,minmax(0,1fr))}
- #sum .np>.np-lead,#sum .np>.np-after,#sum .np>.np-plate{grid-column:1/-1}
+ #sum .np{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sum .np>.np-lead,#sum .np>.np-after{grid-column:1/-1}
  #sum .np>.np-col[data-col=born]{grid-column:2}
  #sum .np>.np-col[data-col=body]{grid-column:1;grid-row:span 2}
  #sum .np>.np-col[data-col=become]{grid-column:2}
@@ -14999,10 +14986,8 @@ html body.tab-summary #sum .sum-start .stbtn{background:#FFFFFF;border:0;border-
  #sum .np-chunk.link[data-k=avatar]::before{content:'';position:absolute;left:-34px;width:32px;top:12px;height:1px;background:var(--c)}
 }
 @container (min-width:880px){
- #sum .np:not(.np-solo){grid-template-columns:repeat(3,minmax(0,1fr))}
- #sum .np>.np-lead{grid-column:1/3;grid-row:1}
- #sum .np>.np-lead[hidden]+.np-plate{grid-column:1/-1}
- #sum .np>.np-plate{grid-column:3;grid-row:1;border-top:0;padding-top:0;border-left:1px solid var(--ink);padding-left:32px;align-self:stretch;justify-content:center}
+ #sum .np{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #sum .np>.np-lead{grid-column:1/-1}
  #sum .np>.np-col[data-col]{grid-column:auto;grid-row:auto}
  #sum .np>.np-col+.np-col{position:relative}
  #sum .np>.np-col+.np-col::before{content:'';position:absolute;top:16px;bottom:24px;left:-16px;width:1px;background:var(--ink);opacity:.35}
@@ -15011,6 +14996,44 @@ html body.tab-summary #sum .sum-start .stbtn{background:#FFFFFF;border:0;border-
  html body.tab-summary #sum .sum-wrap{padding:16px 16px 48px}
  #sum .np-body{columns:1}
 }
+/* THE FOUR PAGES, 1 January: the left is the index, in groups with a line between, and there is no rail on the
+   right. One title, even columns, each item its mark, name, value and paragraph (ui/sumpages.js). */
+body.tab-summary #rcol{display:none}
+@media (min-width:901px){html body.tab-summary .mid{grid-template-columns:var(--f-l) minmax(0,1fr)}
+ html body.tab-summary.lshut .mid{grid-template-columns:var(--f-shut) minmax(0,1fr)}}
+html body.tab-summary #lpanel #sumstack .ss-bar.ss-first{position:relative;margin-top:13px}
+html body.tab-summary #lpanel #sumstack .ss-bar.ss-first::before{content:"";position:absolute;left:0;right:0;top:-7px;height:1px;background:rgba(27,23,20,.28)}
+#sum .sg-name .s-pname{font-size:clamp(32px,4.4cqi,48px)}
+#sum .sm-page .sg-names{border-bottom:0;padding-bottom:0}
+#sum .sm-title{margin:24px 0 0;font-size:clamp(28px,3.6cqi,40px);line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+#sum .sm-claim{margin:8px 0 0;font-size:14px;line-height:24px;color:var(--mid)}
+#sum .sm-page .sg-names{margin-top:24px}
+#sum .sm-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 48px;margin-top:24px}
+#sum .sm-it{position:relative;min-width:0;border-top:1px solid var(--ink);padding:16px 0 24px;scroll-margin-top:16px}
+#sum .sm-it.on{border-top-width:3px;padding-top:14px}
+#sum .sm-it h3{display:flex;align-items:center;gap:8px;margin:0;font-size:14px;line-height:24px;font-weight:600;color:var(--mid)}
+#sum .sm-ic{display:flex;align-items:center;justify-content:center;width:24px;height:24px;flex:0 0 24px}
+#sum .sm-ic svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#sum .sm-ic .ss-g{font-size:20px;color:var(--ink)}
+#sum .sm-v{margin:4px 0 8px;font-size:28px;line-height:32px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+#sum .sm-v .ss-x{display:block;font-size:14px;line-height:24px;font-weight:400;color:var(--mid)}
+#sum .sm-v .ss-f{font-style:normal;font-size:16px;font-weight:500;color:var(--mid);margin-left:8px}
+#sum .sm-p{margin:0;font-size:16px;line-height:24px;color:var(--ink);text-wrap:pretty}
+#sum .sm-grid>.np-plate{border-top:1px solid var(--ink);padding:16px 0 24px;justify-content:center}
+#sum .sm-grid>.np-plate svg{max-width:240px}
+#sum .sm-empty{border-top:1px solid var(--ink);padding:16px 0;margin-top:24px}
+#sum .sm-empty p{margin:0;font-size:16px;line-height:24px}
+#sum .sm-page>.s-do{margin:0}
+#sum .sm-page .sum-hero{margin-top:24px}
+#sum .sm-page>[data-ss=Today]>.fmla{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;width:100%;max-width:none;margin:24px 0 0;padding:8px 0;border-top:1px solid var(--ink)}
+#sum [data-ss=Today]>.fmla .fmla-t{flex:1 1 200px;height:6px;margin:0}
+#sum [data-ss=Today]>.fmla .fmla-k{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0;width:auto}
+#sum [data-ss=Today]>.fmla .fmla-p{display:flex;flex-direction:row;align-items:baseline;gap:8px;margin:0;text-align:left}
+#sum [data-ss=Today]>.fmla .fmla-p b{font-size:16px;line-height:24px;margin:0}
+@container (min-width:540px){#sum .sm-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (min-width:880px){#sum .sm-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #sum .sm-grid[data-n="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #sum .sm-grid.sm-four{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px}}
 /* ANALYTICS, 26 December, owner: "designed to look like the field, the body",
    colours that "pop", better spacing. One grid: a plain title over a hairline,
    no box around the box, 24px between lenses, 6px between tiles. Each tile is a

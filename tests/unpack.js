@@ -125,7 +125,9 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
   'the gate calls the old blueprint line bare before it is trusted: '+JSON.stringify(bad.found.map(f=>f.term+':'+f.glossed)));
  await p.evaluate(()=>{var d=document.getElementById('unp-bad');d.remove();});
 
- await p.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Derek'));setTab(TAB.SUMMARY);});
+ await p.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Derek'));setTab(TAB.SUMMARY);render();
+  /* TURNED OVER 1 January: the reading is on page 4 */
+  document.querySelector('#sumstackl .ss-bar[data-pg="4"]').click();});
  await p.waitForTimeout(900);
 
  /* ---- the summary's reading ---- */
