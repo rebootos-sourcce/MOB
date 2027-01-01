@@ -231,7 +231,8 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     ok(M && M.b.map(b => b.k).join() === 'signal,observer' && M.b.map(b => b.t).join() === 'Signal test,Observer test', 'two entries, the signal test first');
     if (!M) { await p.cx.close(); continue; }
     ok(M.b.every(b => b.ic && b.tip && b.h >= 44 && b.w >= 44) && !M.cut, 'symbol and name, a meaning on hover, 44 or more, each name on one line and nothing cut');
-    ok(Math.abs(M.b[0].w - M.b[1].w) <= 1 && M.b[0].y === M.b[1].y && Math.abs(M.b[1].r - M.t.r) <= 1 && M.b[0].x > M.t.x && M.b[1].b <= M.t.b + 1, 'even, level, on the second row beside Refine CQ, ending where the row above ends');
+    /* CHANGED 31 December, owner ruling: Quest sits beside Refine CQ, so the two tests are a row of their own */
+    ok(Math.abs(M.b[0].w - M.b[1].w) <= 1 && M.b[0].y === M.b[1].y && Math.abs(M.b[1].r - M.t.r) <= 1 && Math.abs(M.b[0].x - M.t.x) <= 1 && Math.abs(M.b[1].b - M.t.b) <= 14, 'even, level, a row of two across the menu, the last one');
     if (SHOTS) { await p.evaluate(() => document.querySelector('#avrail .avr-tiles').scrollIntoView({ block: 'center' })); await p.screenshot({ path: path.join(SHOTS, 'menu-' + w + '.png') }); }
     await p.click('#avrail [data-avtest="signal"]'); ok((await card(p)).step === 'open', 'a press opens the signal test');
     await press(p, 'next'); await press(p, 'next'); await p.keyboard.press('Escape');
@@ -373,9 +374,8 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     ok((await card(p)).cue === await p.evaluate(() => FT_LINES.bridge.t) && !(await card(p)).over, 'and says why the torso, in his ruled words');
     await press(p, 'done');
     ok(!(await p.$('#ft')) && !(await p.evaluate(() => document.activeElement.classList.contains('ftl'))), 'Done closes it, and a press by hand opens no tooltip behind it');
-    const mk = await p.evaluate(() => [...document.querySelectorAll('.ftl')].map(b => { const r = b.getBoundingClientRect(), f = b.closest('.avb-fig').getBoundingClientRect(); return { k: b.dataset.ft, s: b.dataset.state, l: r.left - f.left, r: f.right - r.right, y: r.top, w: r.width, h: r.height, n: b.getAttribute('aria-label'), tip: !!b.dataset.tip }; }));
-    ok(mk.length === 2 && mk[0].s === 'done' && mk[1].s === 'pending' && /done/.test(mk[0].n) && /not done/.test(mk[1].n), 'its mark on the stage reads done and the other does not');
-    ok(Math.abs(mk[0].l - mk[1].r) <= 1 && mk[0].y === mk[1].y && mk.every(m => m.w >= 44 && m.h >= 44 && m.tip), 'one each side, level, even, 44 or more, with a meaning');
+    /* CHANGED 31 December, owner ruling: the two circles came off the centre of the Avatar, the left menu holds both */
+    ok(!(await p.$('.ftl')) && await p.evaluate(() => [...document.querySelectorAll('#avrail [data-avtest]')].map(b => b.getAttribute('aria-label')).join('|')) === 'Signal test, done|Observer test, not done', 'nothing on the stage, and the left menu reads one done and one not');
     ok(await p.evaluate(() => document.body.dataset.ftwait) === '1', 'and one test is still counted as waiting');
     if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: path.join(SHOTS, 'avatar-' + w + '.png') }); }
     await p.reload({ waitUntil: 'load' }); await booted(p); await toAvatar(p); await p.waitForTimeout(1200);
@@ -400,13 +400,16 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     const back = [];
     for (const s of ['sit', 'breaths', 'chest', 'yes', 'yesfeel', 'no', 'nofeel', 'ask']) {
       await p.keyboard.press('Escape'); const shut = !(await p.$('#ft'));
-      await p.click('.ftl[data-ft="signal"]'); const c = await card(p); back.push(shut && c && c.step === s);
+      await p.evaluate(() => ftOpen('signal')); const c = await card(p); back.push(shut && c && c.step === s);
       if (s !== 'ask') await press(p, 'next'); }
-    await p.keyboard.press('Escape'); ok(await p.evaluate(() => document.activeElement.getAttribute('data-ft')) === 'signal', 'by keyboard, focus goes back to its mark'); await p.keyboard.press('Enter');
-    ok(back.every(Boolean), 'Escape leaves at every step and the mark picks it up there: ' + back);
-    await p.keyboard.press('Escape'); await p.reload({ waitUntil: 'load' }); await booted(p); await toAvatar(p); await p.waitForTimeout(400);
+    await p.keyboard.press('Escape'); await p.focus('#avrail [data-avtest="signal"]'); await p.keyboard.press('Enter'); await p.keyboard.press('Escape');
+    ok(await p.evaluate(() => document.activeElement.getAttribute('data-avtest')) === 'signal', 'by keyboard, focus goes back to the menu it came from');
+    ok(back.every(Boolean), 'Escape leaves at every step and the player picks it up there: ' + back);
+    /* the menu's press starts over (above), so walk back to the question for the reload */
+    await p.evaluate(() => ftOpen('signal')); for (let i = 0; i < 8; i++) await press(p, 'next'); await p.keyboard.press('Escape');
+    await p.reload({ waitUntil: 'load' }); await booted(p); await toAvatar(p); await p.waitForTimeout(400);
     ok(await p.evaluate(() => ftState(CURP, 'signal')) === 'part' && !(await rec(p)).s, 'a reload keeps the place and the record says nothing was done');
-    await p.click('.ftl[data-ft="signal"]'); ok((await card(p)).step === 'ask', 'and it opens where it was left');
+    await p.evaluate(() => ftOpen('signal')); ok((await card(p)).step === 'ask', 'and it opens where it was left');
     await p.cx.close();
   }
 
@@ -442,7 +445,7 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     ok(!(await p.$('#ft')) && await p.evaluate(() => ftState(CURP, 'signal')) === 'passed' && !(await rec(p)).s, 'Skip closes it and nothing is recorded');
     ok(await p.evaluate(() => ftWaiting(CURP).join()) === 'observer', 'the ring does not call for it again');
     await p.evaluate(() => { showMark(CURP); renderAvatar(); });
-    ok(!(await p.$('.ftl')) && !(await p.evaluate(() => ftOpen('signal'))), 'a worked example has no marks and opens neither');
+    ok(!(await p.$('#avrail [data-avtest]')) && !(await p.evaluate(() => ftOpen('signal'))), 'a worked example has no presses and opens neither');
     await p.cx.close();
   }
 

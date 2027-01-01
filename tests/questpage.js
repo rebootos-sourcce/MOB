@@ -42,7 +42,7 @@ const acts = q => q ? q.runs.map(r => r.q + ':' + r.steps.map(s => s.act + (s.ac
 const card = (p, k) => p.evaluate(k => { const c = document.querySelector('[data-qcard="' + k + '"]'); return c ? c.innerText.replace(/\s+/g, ' ') : null; }, k);
 const press = async (p, k, sel) => { await p.click('[data-qcard="' + k + '"] ' + sel); await p.waitForTimeout(80); };
 const said = p => p.evaluate(() => (document.getElementById('status') || {}).textContent);
-const goQuest = async p => { await p.evaluate(() => { AV.sub = 'becoming'; AV.face = 'story'; setTab(TAB.INTAKE); renderAvatar(); }); await p.click('.qst-door'); await p.waitForSelector('.qst'); };
+const goQuest = async p => { await p.evaluate(() => { AV.sub = 'becoming'; AV.face = 'story'; setTab(TAB.INTAKE); renderAvatar(); }); await p.click('#avrail [data-avtile="quest"]'); await p.waitForSelector('.qst'); };
 const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = null; const took = hubTry(t), L = HUB.log[HUB.log.length - 1]; return { took, line: L ? L.line : '', armed: HUB.armed && HUB.armed.kind, chat: SRC_CHAT.length - was }; }, t);
 
 (async () => {
@@ -50,10 +50,10 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   guardBrowser(browser);
   const p = await open(browser, 1600, 1000);
 
-  g('0 · the door is never on the Refine CQ questions, 26 December');
+  g('0 · nothing of the quest stands on the Refine CQ questions, 26 December');
   await p.evaluate(() => { AV.sub = 'becoming'; AV.face = 'story'; setTab(TAB.INTAKE); renderAvatar(); }); await p.waitForTimeout(600);
   await p.getByText('Refine CQ', { exact: true }).first().click(); await p.waitForTimeout(900);
-  const dq = await p.evaluate(() => ({ sit: !!document.querySelector('#avcq .rq-line'), door: [...document.querySelectorAll('.qst-door')].some(e => e.offsetHeight) }));
+  const dq = await p.evaluate(() => ({ sit: !!document.querySelector('#avcq .rq-line'), door: !!document.querySelector('#avbody .qst,#avbody [data-qact]') }));
   ok(dq.sit && !dq.door, 'the questions stand alone: ' + JSON.stringify(dq));
   g('1 · the door, the quest, and a level picked before anything is kept');
   await goQuest(p);
@@ -111,8 +111,10 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
      (26 December), so this record needs one forming */
   await p.evaluate(() => { const x = PEOPLE.find(y => y.nm === 'Diane'); CHILD.forEach(c => CURP.axes[c.nm] = { held: x.c[c.nm] || 0, opp: (x.rep && x.rep[c.nm]) || 0 });
     const LS = LAWSET[x.nm] || { _: LAW_DEFAULT }; SINAMES.forEach(l => CURP.laws[l] = Math.max(4, LS[l] !== undefined ? LS[l] : LS._)); loadProfile(CURP); setTab(TAB.INTAKE); AV.sub = 'becoming'; renderAvatar(); });
-  ok(await p.$('.qst-door.qst-wait') !== null && /waiting/.test(await p.getAttribute('.qst-door', 'aria-label')), 'the door wears a ring while it waits');
-  await p.click('.qst-door'); await p.waitForSelector('.qst');
+  const Q = '#avrail [data-avtile="quest"]';
+  ok(await p.getAttribute(Q, 'data-avqst') === 'wait' && /waiting/.test(await p.getAttribute(Q, 'aria-label'))
+    && await p.evaluate(q => getComputedStyle(document.querySelector(q), '::after').borderTopColor, Q) === 'rgb(209, 71, 67)', 'the tile is red while it waits, and says so');
+  await p.click(Q); await p.waitForSelector('.qst');
   ok(/Do you wish to take it\?/.test(await card(p, 'side')) && /Slay the /.test(await card(p, 'side')) && !/three small things/.test(await card(p, 'side')), 'it asks, and names their saboteur: ' + (await card(p, 'side')).slice(0, 90));
   await p.evaluate(() => { stSafe_was = stSafe; stSafe = () => true; renderAvatar(); });
   ok(!/Do you wish/.test(await card(p, 'side')), 'and never while the door to help is open');

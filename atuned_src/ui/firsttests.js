@@ -102,36 +102,20 @@ function ftCss(){
   '#ft :focus-visible{outline:2px solid #7FB4D2;outline-offset:3px}',
   '#ft .ft-ring:focus-visible{outline-offset:6px}',
   '@media (max-height:560px){.ft-ring{width:112px;height:112px}.ft-ic{width:40px;height:40px}.ft-m{gap:16px;padding:8px 0}}',
-  '@media (prefers-reduced-motion:reduce){.ft-ic{transition:none}}',
-  /* the two marks on the stage, one each side, level */
-  '.ftl{position:absolute;z-index:3;top:0;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px;min-height:68px;padding:0;border:0;background:transparent;',
-  ' color:#C9C6BF;font:inherit;font-size:13px;line-height:1.3;cursor:pointer}',
-  '.ftl[data-ft="signal"]{left:0}.ftl[data-ft="observer"]{right:0}',
-  '.ftl span{width:44px;height:44px;border-radius:50%;border:1.500px dashed #8B9198;display:grid;place-items:center}',
-  '.ftl[data-state="done"] span{border-style:solid;border-color:#7FB4D2;color:#7FB4D2}',
-  '.ftl svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
-  '.ftl:focus-visible{outline:2px solid #7FB4D2;outline-offset:4px;border-radius:8px}'
+  '@media (prefers-reduced-motion:reduce){.ft-ic{transition:none}}'
  ].join('\n');
  document.head.appendChild(st);}
 
-/* ---------------- the marks on the Avatar, and the ring ---------------- */
+/* ---------------- the ring, and the left menu ---------------- */
 var FT_SAID={done:'done', part:'not finished', passed:'not done', pending:'not done'};
 /* CALLED BY THE SETUP RING (avqRing, ui/avatarui.js) with whether a question
    waits, and answers whether that red ring stands: a question only. A test
    waiting is never red: red is a warning, and the first test is a reward with
    SeaQ's green ring (ftDoorDue below), so there is one ring at a time. */
 function ftRing(asked){
- var p=ftOwn(), W=ftWaiting(p), box=document.querySelector('#avbody .avb-fig');
+ var p=ftOwn(), W=ftWaiting(p);
  ftRailSync(p);
- if(box){
-  box.querySelectorAll('.ftl').forEach(function(b){b.remove();});
-  if(p&&AV.sub==='becoming'&&AV.face!=='iq'){
-   ftCss();
-   box.insertAdjacentHTML('beforeend',FT_ORDER.map(function(k){
-    var T=FT_TESTS[k], s=ftState(p,k);
-    return '<button type="button" class="ftl" data-ft="'+k+'" data-state="'+s+'" aria-label="'+esc(T.nm+', '+FT_SAID[s])+'"'
-     +' data-tip-k="'+esc(T.nm)+'" data-tip="'+esc(unpackOf(T.gloss))+'"><span>'+ftSvg(FT_IC[k])+'</span>'+esc(T.nm.split(' ')[0])+'</button>';}).join(''));
-   box.querySelectorAll('.ftl').forEach(function(b){b.onclick=function(){ftOpen(b.getAttribute('data-ft'));};});}}
+ /* the two circles on the stage repeated the left menu's presses and came off the centre, 31 December */
  document.body.setAttribute('data-ftwait',String(W.length));
  return !!asked;}
 
@@ -217,8 +201,8 @@ function ftClose(){
  ftRingSync();
  /* focus goes back only for a person on the keyboard: on a phone it would open the mark's tooltip over the page */
  var f=FTU.from; FTU.from=null; if(!FTU.keys)return;
- /* back to the same kind of press it came from: the menu's (which starts over) or the stage's mark (which picks up) */
- if(!f||!f.isConnected||f===document.body)f=document.querySelector(f&&f.getAttribute&&f.getAttribute('data-avtest')?'#avrail [data-avtest="'+k+'"]':'.ftl[data-ft="'+k+'"]');
+ /* back to the menu's press, painted again since */
+ if(!f||!f.isConnected||f===document.body)f=document.querySelector('#avrail [data-avtest="'+k+'"]');
  if(f&&f.focus)try{f.focus({preventScroll:true});}catch(e){}}
 function ftLeave(){
  var end=(ftStepOf(FTU.run)||{}).kind==='end';

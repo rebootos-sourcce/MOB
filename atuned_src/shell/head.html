@@ -1516,7 +1516,7 @@ body.tab-intake.avrender #iq{justify-content:safe center}
    lighting, the way the Body's Front and Back and its seat chips do under
    Snow: measured on the first cut under Snow, the switches' words and the
    mask's name were Snow's dark ink on #101010, near 1.1 to 1 */
-body.tab-intake.avrender #avbody :is(.avs-hd1,.avs-stage,.avhm,.avkept){--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;
+body.tab-intake.avrender #avbody :is(.avs-hd1,.avs-stage,.avhm){--ink:#EFEDE8;--mid:#B4B0A8;--dim:#94908A;
  --panel:#1A1D26;--panel-2:#252833;--sunk:#0A0B0E;--edge:rgba(255,255,255,.09);--edge-2:rgba(255,255,255,.14);color:var(--ink)}
 /* THREE ROWS, NOT TWO. The third is the legend's, and it is its own row
    because the alternatives both failed a gate. Under the wheel it ran through
@@ -3192,7 +3192,7 @@ body.snow .rootb[aria-pressed=true]{color:#FFFFFF}
  box-shadow:inset 0 1px 0 rgba(255,255,255,.03)}
 /* 102 on the right since 5 December: the header's line carries two rings at
    its right end now, the harmonic (.ins-harm) and Source AI's, 44 each */
-.lsec[data-rail="right"][data-sec="you"] .lsec-hd{min-height:52px;padding:8px 102px 8px 0;
+.lsec[data-rail="right"][data-sec="you"] .lsec-hd{min-height:50px;padding:8px 102px 8px 0;
  border-bottom:1px solid var(--edge);color:var(--ink);font-size:16px;font-weight:600;letter-spacing:0}
 .lsec[data-rail="right"][data-sec="you"] .lsec-hd:hover{color:var(--ink)}
 .lsec[data-fixed] .lsec-hd{cursor:default}
@@ -6504,7 +6504,7 @@ body.tab-story.st-full #stsrc:empty{display:none}
 .rel-fields.st-fields .st-relsws .ac-row{min-height:44px;height:44px;padding:0;border-bottom:0;gap:0;
  flex-direction:row;align-items:center;justify-content:center}
 .rel-fields.st-fields .st-relsws .ac-rl{display:none}
-.st-go{width:100%;margin-top:12px;min-height:52px;border-radius:var(--r-s);border:0;cursor:pointer;
+.st-go{width:100%;margin-top:12px;min-height:50px;border-radius:var(--r-s);border:0;cursor:pointer;
  display:flex;align-items:center;justify-content:center;gap:10px;
  font-family:var(--sans);font-size:16px;font-weight:600;background:var(--glow);color:var(--on-accent);
  transition:filter var(--t-micro) var(--ease-out)}
@@ -6618,7 +6618,7 @@ body.st-full #stdash{display:none}
    dots breathe while Source AI listens and pulse while it speaks
    (SrcFace.listen, ui/srcface.js). The recording dot below stays, the one
    piece of the alarm colour story kept. */
-.st-rtalk{position:absolute;top:38px;right:26px;z-index:3;box-sizing:border-box;width:52px;height:52px;min-width:var(--tap);min-height:var(--tap);
+.st-rtalk{position:absolute;top:38px;right:26px;z-index:3;box-sizing:border-box;width:52px;height:50px;min-width:var(--tap);min-height:var(--tap);
  padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;cursor:pointer;
  background:#fff;color:#6F675F;border:1px solid #D3CFCA;box-shadow:none;
  transition:background var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out),border-color var(--t-element) var(--ease-out)}
@@ -8627,7 +8627,7 @@ body.snow .rel{background:rgba(238,241,242,.82)}
 .fmla-s{display:block;flex:none;height:100%;transition:width .9s var(--ease-move)}
 .fmla-through{background:var(--good)}.fmla-held{background:var(--sacral)}.fmla-unbuilt{background:transparent}
 .fmla-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
-.fmla-p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:52px;border-radius:var(--r-s);cursor:help}
+.fmla-p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:50px;border-radius:var(--r-s);cursor:help}
 .fmla-n{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim)}
 .fmla-m{width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--edge-2)}
 .fmla-m.fmla-through,.fmla-m.fmla-held{box-shadow:none}
@@ -9371,7 +9371,7 @@ body.tab-imprints:not(.imp-sel) #rcol{display:none}
  scrollbar-width:thin;scrollbar-color:var(--edge-2) transparent}
 #imp[hidden],#impvault[hidden]{display:none}
 #impbar{flex:0 0 auto}
-#impbar .ip-bar{margin-top:0;padding-top:12px;min-height:52px;background:var(--sunk)}
+#impbar .ip-bar{margin-top:0;padding-top:12px;min-height:50px;background:var(--sunk)}
 #imps .imps-vl{flex:0 0 auto}
 /* the five groupings wrap rather than run off the pane, the rail's own
    reason (.st-rail .ip-ctl, below) */
@@ -10474,7 +10474,7 @@ a.legal-a{color:var(--accent);text-underline-offset:3px;display:inline-block;
  #login>.login-card>.ob-scroll{width:calc(100vw - 64px);max-width:360px;flex:0 0 auto}
  .login-card .login-mark{margin-bottom:32px}
  .login-card .login-row{margin-bottom:16px}
- .login-card .login-row input,.login-card .ob-acts .btn.pri{height:52px;min-height:52px}
+ .login-card .login-row input,.login-card .ob-acts .btn.pri{height:50px;min-height:52px}
  .login-card .ob-acts{gap:16px}
  .login-card button.login-line{font-size:16px;height:48px;min-height:48px}
  .login-card .ob-dim{margin-bottom:16px}
@@ -11054,7 +11054,7 @@ body.ob-on .app,body.ob-on #bgaura{visibility:hidden}
 @media (min-width:900px){.obx .ob-scroll .ob-acts{background:none}}
 .obx .btn{min-height:48px;padding:0 22px;font-size:15px}
 .obx .btn:active{scale:.97}
-.obx .btn.pri,.sx .btn.pri{min-height:54px;padding:0 26px 0 30px;display:inline-flex;align-items:center;gap:14px;font-size:15.5px}
+.obx .btn.pri,.sx .btn.pri{min-height:50px;padding:0 26px 0 30px;display:inline-flex;align-items:center;gap:14px;font-size:15.5px}
 .obx .btn.pri::after,.sx .btn.pri::after{content:'';width:8px;height:8px;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor;
  rotate:45deg;translate:-2px 0;transition:translate var(--t-micro) var(--ease-out)}
 .obx .btn.pri:hover::after,.sx .btn.pri:hover::after{translate:2px 0}
@@ -11708,7 +11708,7 @@ body.tab-settings .mid .col{display:none}
 #settings .ac-body{display:flex;flex-direction:column;align-items:stretch;gap:32px}
 #settings .ac-ix{position:static;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 #settings .ac-ixb{flex-direction:column;justify-content:flex-start;gap:8px;padding:4px 0;border:0;background:transparent;text-align:center;font-size:13px}
-#settings .ac-ixb .ac-gl{width:52px;height:52px;border-radius:50%;border:1px solid var(--edge-2);color:var(--mid)}
+#settings .ac-ixb .ac-gl{width:52px;height:50px;border-radius:50%;border:1px solid var(--edge-2);color:var(--mid)}
 #settings .ac-ixb .ac-gl svg{width:22px;height:22px}
 #settings .ac-ixb.on .ac-gl{border:2px solid var(--c);color:var(--c)}
 #settings .ac-ixb:hover .ac-gl{border-color:var(--c)}
@@ -11769,7 +11769,7 @@ body.quiet #settings .ac-ring{animation:none}
 @media (max-width:600px){
  #settings .ac-wrap{box-sizing:border-box;padding:24px 24px 64px;gap:32px}
  #settings .ac-pane{gap:32px}
- #settings .ac-edit input,#settings #acgo,#settings .ac-grp:has(#acsignin) #acnew{min-height:52px;font-size:16px}
+ #settings .ac-edit input,#settings #acgo,#settings .ac-grp:has(#acsignin) #acnew{min-height:50px;font-size:16px}
 }
 
 /* ---------- composing something to send ---------- */
@@ -11890,7 +11890,7 @@ body.quiet #settings .ac-ring{animation:none}
  html>body .app>.top #secbar::after{display:none}
  html>body .app>.top #secbar>.secb,html>body .app>.top #secbar>.qkb{flex:1 1 0;min-width:0;max-width:none;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  height:auto;min-height:52px;margin:3px 0 4px;padding:0;border:0;border-radius:14px;
+  height:auto;min-height:50px;margin:3px 0 4px;padding:0;border:0;border-radius:14px;
   visibility:visible;opacity:1;color:var(--mid);font-size:12px;line-height:16px;letter-spacing:0}
  html>body .app>.top #secbar>[data-sec="practitioner"]{display:none!important}
  html>body .app>.top #secbar svg{width:20px;height:20px;flex:0 0 auto}
@@ -13910,17 +13910,13 @@ html body.tab-intake .avf-pt.on{box-shadow:none!important}
 .avr-tile:hover{background:rgba(27,23,20,.04)}
 .avr-tile.avr-on,.avr-tile.avr-on:hover{background:#1B1714;color:#FFFFFF}
 .avr-tile:focus-visible,.avr-r:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
-/* TWO ROWS, 28 December: the two places, then the three that call SeaQ, at every width */
-.avr-tiles{grid-template-columns:repeat(6,minmax(0,1fr));column-gap:6px}
-html body .avr-tiles>.avr-tile[data-avtile]{grid-column:span 3}
-html body .avr-tiles>.avr-tile[data-avtile="questions"],html body .avr-tiles .avr-test{grid-column:span 2}
-html body .avr-tiles>.avr-tile[data-avtile="questions"]:last-child{grid-column:1/-1}
+/* ROWS OF TWO, 31 December: Avatar and Boundary, Refine CQ and Quest, the two tests, at every width. On a narrow
+   screen all six stand alike, mark over name. On a wide one each is its mark beside its name, 44 high (below), so
+   three rows cost the rail little more than two did and the rows under them stay on one screen */
+.avr-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 html body .avr-tiles>.avr-tests{display:contents}
-/* an example person has no tests to run, so the three tiles keep one row */
-html body .avr-tiles:not(:has(.avr-tests))>.avr-tile[data-avtile]{grid-column:span 2}
-html body .avr-tiles>.avr-tile[data-avtile="questions"],html body .avr-tiles .avr-test{font-size:12px;line-height:16px;padding:0;letter-spacing:-.3px}
-html body .avr-tiles .avr-test{min-height:0;height:100%}
-html body .avr-tiles>.avr-tile[data-avtile="questions"]{min-height:56px}
+html body .avr-tiles .avr-test{min-height:0;height:64px;gap:6px;font-size:12px;line-height:16px}
+html body .avr-tiles .avr-test svg{width:22px;height:22px}
 .avr-seats{display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10);padding-top:6px}
 /* THE LAYERS, rule 320: under the pinstripe below the head, Energy and Auric side by side, the Energy body a small switch under Energy */
 .avr-lays{display:block;border-top:1px solid rgba(27,23,20,.10);padding:12px 0}
@@ -14072,9 +14068,9 @@ html body.tab-intake #lpanel.panel.sc::after{display:none}
 html body.tab-intake #lpanel>.lsec.av-rail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;margin:0!important;padding:0!important;border:0!important}
 html body.tab-intake #lpanel>.lsec.av-rail>.lsec-bd{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:0!important}
 html body.tab-intake #avrail{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
-html body.tab-intake .avr-tiles{flex:none;gap:calc(8px*var(--tk,1));padding:0 0 calc(12px*var(--tk,1))}
-html body.tab-intake .avr-tile{height:calc(64px*var(--tk,1));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
-html body.tab-intake .avr-tiles .avr-test{min-height:0;height:calc(64px*var(--tk,1))}
+html body.tab-intake .avr-tiles{flex:none;gap:6px;padding:0 0 calc(12px*var(--tk,1))}
+html body.tab-intake .avr-tile{flex-direction:row;gap:8px;height:max(44px,calc(44px*var(--tk,1)));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
+html body.tab-intake .avr-tiles .avr-test{flex-direction:row;gap:8px;min-height:44px;height:max(44px,calc(44px*var(--tk,1)));font-size:calc(14px*var(--tk,1));line-height:calc(18px*var(--tk,1))}
 html body.tab-intake .avr-tile svg{width:calc(22px*var(--tk,1));height:calc(22px*var(--tk,1))}
 html body.tab-intake .avr-seats{flex:1 1 auto;min-height:0;padding-top:0;border-top:1px solid rgba(27,23,20,.10)}
 html body.tab-intake #avrail[data-avmode="purpose"] .avr-lays,html body.tab-intake #avrail[data-avmode="purpose"] .avr-seats,
@@ -14134,6 +14130,11 @@ html body.tab-intake #rpanel #insight .avs-kl svg{width:calc(16px*var(--tk,1));h
 html body.tab-intake.avq-wait .avr-tile[data-avq=wait]{position:relative}
 html body.tab-intake.avq-wait .avr-tile[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:17px;pointer-events:none;animation:avqpulse 2.4s var(--ease-breath) infinite}
 html body.tab-intake.avq-wait #rpanel #sumhello[data-avq=wait]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:50%;pointer-events:none;animation:avqpulse 2.4s var(--ease-breath) infinite}
+/* and Quest wears the same red while a quest is waiting or running (avQuestSync, ui/avatarui.js): three beats, then still */
+html body.tab-intake .avr-tile[data-avqst]{position:relative}
+html body.tab-intake .avr-tile[data-avqst]::after{content:"";position:absolute;inset:-3px;border:2px solid #D14743;border-radius:17px;pointer-events:none;animation:avqpulse 2.4s var(--ease-breath) 3}
+body.quiet .avr-tile[data-avqst]::after,body.rm .avr-tile[data-avqst]::after{animation:none!important}
+@media (prefers-reduced-motion:reduce){html body.tab-intake .avr-tile[data-avqst]::after{animation:none}}
 @keyframes avqpulse{0%,100%{opacity:.95;transform:scale(1)}50%{opacity:.35;transform:scale(1.14)}}
 body.quiet #sumhello[data-avq=wait]::after,body.rm #sumhello[data-avq=wait]::after,body.quiet .avr-tile[data-avq=wait]::after,body.rm .avr-tile[data-avq=wait]::after{animation:none}
 @media (prefers-reduced-motion:reduce){html body.tab-intake #rpanel #sumhello[data-avq=wait]::after,html body.tab-intake .avr-tile[data-avq=wait]::after{animation:none}}
@@ -14353,7 +14354,7 @@ html body.tab-energy #emap,html body.tab-energy #emap .pm-well{border-radius:inh
 html body.tab-energy [data-bmov=nadi]{--ic:#4E7FB0}html body.tab-energy [data-bmov=mer]{--ic:#3F7F66}
 html body.tab-energy #bmregs.bm-parts{grid-template-columns:minmax(0,1fr)}
 html body.tab-energy #bmregs .bm-ph{display:block;padding:0 0 3px;cursor:default;box-shadow:none}
-.bm-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;box-sizing:border-box;height:52px;padding:4px;border-radius:14px;background:#C9D8E0}
+.bm-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;box-sizing:border-box;height:50px;padding:4px;border-radius:14px;background:#C9D8E0}
 .bm-seg button{min-width:0;height:44px;border:0;border-radius:10px;background:none;color:#3C5361;font:500 14px/20px var(--sans,'Onest',sans-serif);
  cursor:pointer;touch-action:manipulation;transition:background-color var(--t-element) var(--ease-out),color var(--t-element) var(--ease-out)}
 .bm-seg button[aria-pressed=true]{background:#1B1714;color:#FFFFFF}
@@ -14608,7 +14609,7 @@ body.tab-story.st-full #stjr.j3-page .st-ta{caret-color:#1B1714}
 body.tab-story.st-full #stjr.j3-page .st-ta::-webkit-scrollbar{display:none}
 body.tab-story.st-full #stjr.j3-page .st-f{background:none;box-shadow:none;color:inherit;font-weight:inherit;border:0;border-radius:0;padding:0;text-decoration:none}
 .j3-u{background-image:linear-gradient(var(--c),var(--c));background-repeat:no-repeat;background-position:0 100%;background-size:100% 2px;padding-bottom:2px}
-.j3-in{flex:none;margin-top:12px;height:52px;border-radius:14px;background:linear-gradient(180deg,#EEF1F2 0%,#E6ECEF 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6;display:flex;align-items:center;gap:8px;padding:0 6px 0 16px;box-sizing:border-box}
+.j3-in{flex:none;margin-top:12px;height:50px;border-radius:14px;background:linear-gradient(180deg,#EEF1F2 0%,#E6ECEF 100%);box-shadow:inset 0 0 0 1.5px #B0C8D6;display:flex;align-items:center;gap:8px;padding:0 6px 0 16px;box-sizing:border-box}
 .j3-in:focus-within{box-shadow:inset 0 0 0 1.5px #2F6E92}
 .j3-in input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:var(--w-text) 16px/22px 'Onest',var(--sans),sans-serif;color:#1B1714}
 .j3-in input::placeholder{color:#8A827A}
@@ -14723,7 +14724,7 @@ body.tab-imprints #strel.st-rl{flex:1 1 auto;min-height:0;border-radius:20px;bor
 }
 #strel .st-rings{display:flex;flex-direction:column;gap:8px;list-style:none;margin:0;padding:0}
 #strel .st-rq-wrap{margin:0;padding:0}
-#strel .st-rq{display:flex;align-items:center;gap:10px;width:100%;height:52px;padding:0 8px;border-radius:12px;background:#FFFFFF;border:1px solid rgba(27,23,20,.10);box-shadow:0 1px 2px rgba(27,23,20,.06);box-sizing:border-box;font:inherit;text-align:left;color:#1B1714}
+#strel .st-rq{display:flex;align-items:center;gap:10px;width:100%;height:50px;padding:0 8px;border-radius:12px;background:#FFFFFF;border:1px solid rgba(27,23,20,.10);box-shadow:0 1px 2px rgba(27,23,20,.06);box-sizing:border-box;font:inherit;text-align:left;color:#1B1714}
 #strel .r11-sd{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;margin:0;box-shadow:none;background-clip:padding-box}
 #strel .r11-sd svg{display:block}
 #strel .st-rq-t{flex:1;min-width:0;display:flex}
@@ -15148,7 +15149,7 @@ body.tab-journey .stage>:not(#jrny){display:none!important}
 .med-head{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#C4C0BA;stroke-width:.8}
 .med-head .med-orb{stroke:#3E444C}
 .med-head line{stroke:#FFFFFF;stroke-dasharray:1.5 2.5}
-.med-snd{position:absolute;transform:translate(-50%,-50%);width:52px;height:52px;border-radius:50%;border:1px solid #5A6068;background:#22262B;color:#C4C0BA;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.med-snd{position:absolute;transform:translate(-50%,-50%);width:52px;height:50px;border-radius:50%;border:1px solid #5A6068;background:#22262B;color:#C4C0BA;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .med-snd.now{background:#FFFFFF;border-color:#FFFFFF;color:#22262B}
 .med-now{margin:0;min-height:24px;font-size:17px;font-weight:600;flex:none;text-align:center}
 .med-attv>.med-ctl{margin-bottom:4px}
@@ -15292,7 +15293,7 @@ body.tab-journey #medrail{display:block}
  html body #cone.tabmode{border-radius:15px;overflow:hidden}
  /* the Avatar's figure has no square box, and its seven badges a full step */
  html body #avbody .avb-fig .avf{border-radius:16px}
- html body #avbody .avs-fighalf .avbg.row{margin-top:12px;margin-bottom:48px}
+ html body #avbody .avs-fighalf .avbg.row{margin-top:12px;margin-bottom:12px}
  /* the light behind the Body's seats fades out before the panel's side */
  html body #emap #bmcv{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9px,#000 calc(100% - 9px),transparent);
   mask-image:linear-gradient(90deg,transparent,#000 9px,#000 calc(100% - 9px),transparent)}

@@ -1,7 +1,7 @@
 /* ============================================================
    THE GREEN RING, 26 December. The owner: "does CQ notify the user when
    there's a new quest? Like there's a ring turn green when a new quest has
-   arrived." Nothing did: only the Quest door on the Avatar page showed one.
+   arrived." Nothing did: only the Avatar page showed one.
 
    SeaQ's button turns green on every page while a quest waits for an answer.
    WHEN is questWaiting's answer (ui/questui.js) and no rule of its own. The

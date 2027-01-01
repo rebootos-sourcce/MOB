@@ -185,8 +185,15 @@ const body = async browser => {
   {
     const p = await open(browser);
     const block = () => p.evaluate(async () => { setTab(TAB.INTAKE); AV.sub = 'becoming'; AV.sig = ''; renderAvatar(); await new Promise(r => setTimeout(r, 300));
-      const h = document.querySelector('#avbody .avkept'); const o = h && { be: [...h.querySelectorAll('[data-avw="be"] li')].map(x => x.textContent), shed: [...h.querySelectorAll('[data-avw="shed"] li')].map(x => x.textContent), w: h.getBoundingClientRect().height, low: h.getBoundingClientRect().bottom }; setTab(TAB.STORY); render(); return o; });
-    ok((await block()) === null, 'nothing kept, nothing drawn');
+      /* CHANGED 31 December, owner ruling: the words came off the centre and open under Becoming and Releasing */
+      if (document.querySelector('#avbody .avkept')) return 'still on the centre';
+      const o = {}; for (const [br, k] of [['becoming', 'be'], ['releasing', 'shed']]) {
+        document.querySelector('#avrail [data-avbr="' + br + '"]').click(); await new Promise(r => setTimeout(r, 100));
+        const h = document.querySelector('#avrail .avkept[data-avw="' + k + '"]'); if (h) h.scrollIntoView({ block: 'nearest' });
+        o[k] = h ? [...h.querySelectorAll('li')].map(x => x.textContent) : null; o[k + 'H'] = h ? h.getBoundingClientRect().height : 0;
+        o[k + 'Low'] = h ? h.getBoundingClientRect().bottom : 0; document.querySelector('#avrail [data-avbr="' + br + '"]').click(); }
+      setTab(TAB.STORY); render(); return o; });
+    const none = await block(); ok(J([none.be, none.shed]) === J([[], []]), 'nothing kept, nothing listed: ' + J(none));
     await press(p, 'stcd-avatar'); await type(p, 'yes'); await type(p, BE); await type(p, 'yes');
     await type(p, 'I go quiet when it matters.'); await type(p, 'yes');
     /* past the three seconds in which a second yes is the other microphone hearing the first */
@@ -198,11 +205,11 @@ const body = async browser => {
     s = await type(p, 'nothing else'); ok(ENDS(s), J(s));
     ok((await av(p))[4] === 'I go quiet when it matters; I please people', 'only what was agreed, as it was said: ' + J((await av(p))[4]));
     const b = await block();
-    ok(b && J(b.be) === J([BE]) && J(b.shed) === J(['I go quiet when it matters', 'I please people']) && b.w > 0 && b.low <= 1000, 'the Avatar page shows both, on the first screen: ' + J(b));
+    ok(b && J(b.be) === J([BE]) && J(b.shed) === J(['I go quiet when it matters', 'I please people']) && b.beH > 0 && b.shedH > 0 && b.beLow <= 1000 && b.shedLow <= 1000, 'Becoming and Releasing each show their own: ' + J(b));
     if (process.env.SHOTS) {
       await p.evaluate(() => { setTab(TAB.INTAKE); AV.sig = ''; renderAvatar(); }); await p.waitForTimeout(2500);
       await p.screenshot({ path: process.env.SHOTS + '/avatar-after-setup-1600.png' });
-      await p.evaluate(() => document.querySelector('#avbody .avkept').scrollIntoView({ block: 'end' })); await p.waitForTimeout(500);
+      await p.click('#avrail [data-avbr="releasing"]'); await p.waitForTimeout(500);
       await p.screenshot({ path: process.env.SHOTS + '/avatar-block-1600.png' });
     }
     ok(!p.errs.length && (await p.evaluate(() => window.__held)) === 0, 'every line passed the line check, no page error: ' + J([p.errs, await p.evaluate(() => window.__held)]));

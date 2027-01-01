@@ -203,7 +203,8 @@ const toAvatar=p=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r,t)
   const tl=await p.evaluate(()=>{const t=[...document.querySelectorAll('#avrail .avr-tile')],q=document.querySelector('#avrail [data-avtile="questions"]'),cs=q&&getComputedStyle(q,'::after');
    return {names:t.map(e=>e.textContent.trim()).join(),h:t.map(e=>Math.round(e.getBoundingClientRect().height)),wait:q&&q.dataset.avq,bc:cs&&cs.borderTopColor,bw:cs&&cs.borderTopWidth,an:cs&&cs.animationName,
     first:t[0]&&t[0].dataset.avtile,on:t.map(e=>e.getAttribute('aria-pressed')).join()};});
-  ok(tl.names==='Avatar,Boundary,Refine CQ'&&tl.first==='avatar'&&tl.h.every(x=>x>=44),'the rail starts Avatar, Boundary, Refine CQ, each a 44 target, '+JSON.stringify(tl));
+  /* CHANGED 31 December, owner ruling: Quest is the fourth tile, to the right of Refine CQ */
+  ok(tl.names==='Avatar,Boundary,Refine CQ,Quest'&&tl.first==='avatar'&&tl.h.every(x=>x>=44),'the rail starts Avatar, Boundary, Refine CQ, Quest, each a 44 target, '+JSON.stringify(tl));
   ok(red(RG2.half.tile),'an avatar half set up: Refine CQ carries the same pulsing red ring, '+JSON.stringify(RG2.half.tile));
 
   /* ---- the pop-up ---- */

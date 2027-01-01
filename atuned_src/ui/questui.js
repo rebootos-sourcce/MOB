@@ -7,7 +7,7 @@
    we'll figure out what the content is later on." The rows are real
    since 25 December (engine/data/quests.js) and no sample is drawn here.
 
-   A VIEW OF THE AVATAR, LIKE BOUNDARY. One button on the figure's stage opens
+   A VIEW OF THE AVATAR, LIKE BOUNDARY. The Quest tile in the left menu opens
    it, the Avatar tile is the way back. The centre holds the main quest and
    the side quest beside it at one size, and the left rail holds the twelve
    archetypes where the seven points stood. ui/avatarui.js calls this file in
@@ -35,7 +35,7 @@ var QST_CSS=[
  '.qst-c{display:flex;flex-direction:column;gap:20px;min-width:0;padding:24px;border-radius:var(--r);background:var(--panel-2);box-shadow:inset 0 0 0 1px var(--edge);box-sizing:border-box}',
  '.qst-h{display:flex;align-items:center;gap:12px;min-height:44px;font-size:15px;line-height:20px;font-weight:500;color:var(--ink)}',
  '.qst-h>svg{width:32px;height:32px;flex:none}',
- '.qst svg,.qst-rail svg,.qst-door svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
+ '.qst svg,.qst-rail svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
  '.qst-n{margin-left:auto;font-weight:400;font-size:14px}',
  '.qst-t{margin:0;font-size:20px;line-height:28px;font-weight:500;color:var(--ink);text-wrap:balance}',
  '.qst-p{margin:0;font-size:15px;line-height:22px;color:var(--ink)}',
@@ -50,7 +50,7 @@ var QST_CSS=[
  '.qst-k{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:var(--ink);cursor:pointer}',
  '.qst-k svg{width:28px;height:28px}',
  '.qst-k:hover{background:var(--sunk)}',
- '.qst-k:focus-visible,.qst-ar:focus-visible,.qst-door:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+ '.qst-k:focus-visible,.qst-ar:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
  '.qst-b{display:flex;flex-wrap:wrap;align-items:center;gap:12px}',
  '.qst-b .btn{min-height:44px;padding:0 20px}',
  '.qst-saved{grid-column:1/-1;align-self:start}',
@@ -62,10 +62,6 @@ var QST_CSS=[
  '.qst-f{margin-top:auto}',
  '.qst-w{display:flex;flex-direction:column}',
  '.qst-w .qst-l .btn{min-height:44px;padding:0 16px}',
- '.qst-door{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:4;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--edge);font:500 14px/20px var(--sans,inherit);cursor:pointer}',
- '.qst-door svg{width:22px;height:22px}',
- /* Refine CQ takes the stage for its talk and draws no door (renderAvatar) */
- '.qst-door.qst-wait{box-shadow:0 0 0 2px #2FB584}',
  'html body.tab-intake #avrail[data-avmode="quest"] .avr-lays,html body.tab-intake #avrail[data-avmode="quest"] .avr-seats,html body.tab-intake #avrail[data-avmode="quest"] :is(.avr-grp,.avr-brs){display:none!important}',
  '.qst-rail{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;border-top:1px solid rgba(27,23,20,.10)}',
  '.qst-rail>.qst-p{padding:16px 0}',
@@ -82,7 +78,7 @@ var QST_CSS=[
  '.qst-ar em{font-style:normal;font-weight:400}',
  '.qst-ab{display:flex;flex-direction:column;gap:12px;padding:4px 0 16px 44px;font-size:13px;line-height:20px;color:#1B1714}',
  '.qst-ab p{margin:0}.qst-ab b{display:block;font-weight:500}',
- '@media (max-width:900px){.qst{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}.qst-c{padding:16px}.qst-door{bottom:8px}}'
+ '@media (max-width:900px){.qst{grid-template-columns:minmax(0,1fr);padding:16px;gap:16px}.qst-c{padding:16px}}'
 ].join('\n');
 function questCss(){
  if(document.getElementById('qst-css'))return;
@@ -247,13 +243,6 @@ function questHTML(){
  questCss(); questMine();
  return '<section class="qst" aria-label="Quests"><article class="qst-c" data-qcard="main">'+questCardHTML('main')+'</article>'
   +'<article class="qst-c" data-qcard="side">'+questCardHTML('side')+'</article>'+questSavedHTML()+'</section>';}
-/* the way in, on the figure's stage, with a ring while an offer waits */
-function questDoorHTML(){
- questCss(); questMine();
- var w=!!questWaiting();
- return '<button type="button" class="qst-door'+(w?' qst-wait':'')+'" data-qact="open"'+questTip('Quest',w?'A quest is waiting for your answer.':unpackOf('quest'))
-  +' aria-label="'+(w?'Quest. A quest is waiting.':'Quest')+'">'+avSvg(QST_IC.quest)+'Quest</button>';}
-
 /* ---------------- the twelve ----------------
    All twelve are present and none carries a meter. The two their own answers
    put first stand first and wear a closed ring; a tie or no answers names
@@ -341,7 +330,6 @@ function questSave(make,said,yes){
  status(r.ok?'That did not save. Nothing changed.':'Nothing changed. '+String(k.err).charAt(0).toUpperCase()+String(k.err).slice(1)+'.','fail'); return false;}
 var QST_ME={by:'person'};
 var QST_DO={
- open:function(){avSub('quest'); return null;},
  again:function(){QST.again=true;},
  why:function(id){QST.why=QST.why===id?null:id;},
  release:function(run){questRelease(run); return null;},

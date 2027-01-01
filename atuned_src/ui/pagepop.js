@@ -97,7 +97,7 @@ var PP_PAGES={
   ['Becoming','What you grow.','grow',function(){return ppAvMode('Becoming');}],
   ['Releasing','What you drop.','drop',function(){return ppAvMode('Releasing');}],
   ['Boundary','What is yours to protect.','rings',function(){return ppPress(ppEl('#avrail .avr-tile','Boundary'));}],
-  ['Quest','One small thing to practice.','flag',function(){return ppPress(ppEl('.qst-door'))||ppPress(ppEl('#avrail .avr-tile','Avatar'))&&ppPress(ppEl('.qst-door'));}]]},
+  ['Quest','One small thing to practice.','flag',function(){var q=function(){return ppEl('#avrail [data-avtile="quest"]');}; return AV.sub==='quest'?ppPoint(ppEl('.qst-c')):ppPress(q())||ppPress(ppEl('#avrail .avr-tile','Avatar'))&&ppPress(q());}]]},
  quest:{nm:'Quests',why:'Patience is easy right up until the line stops moving. A quest is where you practice for that: one small thing in your real day, until the new way feels like yours.',
   q:'How big today?',picks:[
   ['Level 1','The smallest size.','l1',function(){return ppPress(ppEl('.qst-c [data-qlv="1"]'))||ppPoint(ppEl('.qst-c'));}],

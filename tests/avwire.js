@@ -164,8 +164,10 @@ const J=JSON.stringify;
    const bad=[];B.forEach((q,i)=>{B.forEach((r,j)=>{if(j>i&&hit(q.r,r.r))bad.push(q.seat+'/'+r.seat);});o.others.forEach(r=>{if(hit(q.r,r))bad.push(q.seat+' '+J(r.map(Math.round)));});
     if(q.r[0]<o.stage[0]-.5||q.r[2]>o.stage[2]+.5)bad.push(q.seat+' off the stage');});
    ok(!bad.length,'BADGES: '+t+'they overlap nothing, '+J(bad.slice(0,4)));
-   if(w>720){const mid=(o.fig[0]+o.fig[2])/2,share=(mid-o.stage[0])/(o.stage[2]-o.stage[0]);
-    ok(Math.abs(share-.36)<.02&&B.every(q=>q.r[0]>mid)&&B.every((q,i)=>!i||q.r[1]>=B[i-1].r[3]),'BADGES: '+t+'the figure at 36 percent and a column to its right, '+share.toFixed(2));}
+   /* CHANGED 31 December, owner ruling: the centre is the figure and its badges, centred together. The left edge of what
+      is seen is the field, AVBG_FIELD of the figure's height out from its middle */
+   if(w>720){const mid=(o.fig[0]+o.fig[2])/2,left=mid-.245*(o.fig[3]-o.fig[1]),right=Math.max(...B.map(q=>q.r[2])),off=(left+right)/2-(o.stage[0]+o.stage[2])/2;
+    ok(Math.abs(off)<2&&B.every(q=>q.r[0]>mid)&&B.every((q,i)=>!i||q.r[1]>=B[i-1].r[3]),'BADGES: '+t+'the figure and its column centred on the stage, off by '+off.toFixed(1));}
    else ok(B.every((q,i)=>(!i||q.r[0]>=B[i-1].r[2])&&Math.abs(q.r[1]-B[0].r[1])<1&&q.r[1]>=o.fig[3]-1&&q.r[2]-q.r[0]>=44&&q.r[3]-q.r[1]>=44),'BADGES: '+t+'one row under the figure, 44 px to press');}
   const won=n=>Z.o[n].badges.filter(q=>q.state==='earned').length;
   ok(won('Ana')>0&&won('You')===0,'BADGES: '+at+': a person with some lit, an empty record with none, '+J([won('Ana'),won('You')]));

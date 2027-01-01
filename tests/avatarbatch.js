@@ -189,11 +189,11 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  /* the Avatar rail as it stands, to be restored exactly (a mode press paints the page whole, so it is the markup that is held) */
  await p.evaluate(()=>{window.__seats=document.querySelector('#avrail .avr-seats').outerHTML; window.__lays=document.querySelector('#avrail .avr-lays').outerHTML; window.__tiles=[...document.querySelectorAll('#avrail .avr-tiles [data-avtile]')].map(e=>e.className.replace(' tip-open','')+'|'+e.getAttribute('aria-pressed')).join();});
  const R0=await rail();
- ok(R0.mode==='avatar'&&R0.tiles==='avatar,purpose,questions'&&R0.tilesVis,'MODES: Avatar mode, the rail starts with Avatar, Boundary, Refine CQ, '+JSON.stringify([R0.mode,R0.tiles]));
+ ok(R0.mode==='avatar'&&R0.tiles==='avatar,purpose,questions,quest'&&R0.tilesVis,'MODES: Avatar mode, the rail starts with Avatar, Boundary, Refine CQ, Quest, '+JSON.stringify([R0.mode,R0.tiles]));
  ok(R0.lays&&R0.seg&&R0.seats&&R0.rows===8&&!R0.bnd&&!R0.cq,'MODES: and under them the layer row and the eight rows (Whole and seven points), no fields, '+JSON.stringify(R0));
  await p.click('#avrail [data-avtile="purpose"]'); await wait(700);
  const R1=await rail();
- ok(R1.mode==='purpose'&&R1.tiles==='avatar,purpose,questions'&&R1.tilesVis,'MODES: Boundary mode, the three tiles are still first, '+JSON.stringify([R1.mode,R1.tiles]));
+ ok(R1.mode==='purpose'&&R1.tiles==='avatar,purpose,questions,quest'&&R1.tilesVis,'MODES: Boundary mode, the four tiles are still first, '+JSON.stringify([R1.mode,R1.tiles]));
  ok(!R1.lays&&!R1.seg&&!R1.seats&&R1.rows===0,'MODES: Boundary hides the layer row and the seat list, '+JSON.stringify([R1.lays,R1.seg,R1.seats,R1.rows]));
  ok(R1.bnd&&R1.bndIn==='6/5/6'&&R1.bndTop>=R1.tilesBottom,'MODES: the Boundary fields stand in the left rail under the tiles: six values, five lines, six side tabs, '+JSON.stringify([R1.bnd,R1.bndIn,R1.bndTop,R1.tilesBottom]));
  const C1=await p.evaluate(()=>{const iq=document.getElementById('iq').getBoundingClientRect(), f=document.querySelector('#avbody .avp-fig').getBoundingClientRect(), a=document.getElementById('avbody');
@@ -264,7 +264,7 @@ const OPEN=async(p)=>p.evaluate(async()=>{const w=t=>new Promise(r=>setTimeout(r
  await p.click('#avrail [data-avtile="questions"]'); await wait(900);
  const R2=await rail(), Q=await p.evaluate(()=>({cq:!!document.querySelector('#avbody #avcq .rq-line'),one:document.querySelectorAll('#avcq .rq-line').length===1,rows:[...document.querySelectorAll('#avcq .iq-n,#avcq [data-avdil],#avcq #iqbody')].length,
   inRail:!!document.querySelector('#avrail #avcq,#avrail .rq'),hero:!!document.querySelector('#avbody .avs-stage')}));
- ok(R2.mode==='iq'&&R2.tiles==='avatar,purpose,questions'&&R2.tilesVis&&!R2.lays&&!R2.seg&&!R2.seats&&R2.rows===0&&!R2.bnd&&!R2.cq,'MODES: Refine CQ shows the three tiles and nothing under them, '+JSON.stringify(R2));
+ ok(R2.mode==='iq'&&R2.tiles==='avatar,purpose,questions,quest'&&R2.tilesVis&&!R2.lays&&!R2.seg&&!R2.seats&&R2.rows===0&&!R2.bnd&&!R2.cq,'MODES: Refine CQ shows the four tiles and nothing under them, '+JSON.stringify(R2));
  /* CHANGED 26 December, owner: Refine CQ is a talk in the centre panel, one question, no rows */
  ok(Q.cq&&Q.one&&Q.rows===0&&!Q.inRail&&!Q.hero,'CQ MOUNT: one question stands in the centre in place of the figure, no rows, and none of it in the rail, '+JSON.stringify(Q));
  /* and back to Avatar: the same nodes, drawn */

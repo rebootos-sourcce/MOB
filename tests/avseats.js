@@ -189,12 +189,12 @@ const wait=t=>new Promise(r=>setTimeout(r,t));
    harmTile:document.querySelectorAll('[data-avtile="harm"],[data-avsub="harm"],#lpanel [data-avharm]').length, harmWord:/Harmonics/.test(body),
    pressed:t.map(e=>e.getAttribute('aria-pressed')), top:t[0].getBoundingClientRect().top<document.querySelector('#avrail .avr-seats').getBoundingClientRect().top,
    stagePills:document.querySelectorAll('#avbody .avs-subs,#avbody [data-avsub]').length};});
- ok(T.n===3&&T.names.join()==='Avatar,Boundary,Refine CQ'&&T.top,'three tiles stand across the top, Avatar, Boundary and Refine CQ, above the rows (RL1, rule 328: was Questions and Boundary), '+T.names.join());
- ok(T.tips&&T.tipT.join()==='Avatar,Boundary,Refine CQ','each tile says its meaning on hover and tap');
+ ok(T.n===4&&T.names.join()==='Avatar,Boundary,Refine CQ,Quest'&&T.top,'four tiles stand at the top, Avatar, Boundary, Refine CQ and Quest (31 December), above the rows, '+T.names.join());
+ ok(T.tips&&T.tipT.join()==='Avatar,Boundary,Refine CQ,Quest','each tile says its meaning on hover and tap');
  ok(T.sub==='purpose'&&T.stagePills===0,'Boundary is the page\'s own purpose switch and the stage\'s lone switch is gone, '+T.sub+' '+T.stagePills);
  ok(T.harmTile===0&&!T.harmWord,'no Harmonics tile and no Harmonics word in the rail (ruling 40)');
- ok(T.q.h===64&&T.q.rad==='14px'&&T.q.fs.replace('px','')>=14&&T.q.fw==='500'&&T.q.svg===22&&T.q.col==='rgb(27, 23, 20)'&&/rgba\(27, 23, 20, 0\.1\)/.test(T.q.sh),'a tile is 64 high, 14 round (the Body comp\'s), a 1px inset edge, glyph 22, label 14 or more at 500 in ink, '+JSON.stringify(T.q));
- ok(T.pressed.join()==='true,false,false','at rest the Avatar tile is on, Boundary and Refine CQ are not (RL1)');
+ ok(T.q.h===44&&T.q.rad==='14px'&&T.q.fs.replace('px','')>=14&&T.q.fw==='500'&&T.q.svg===22&&T.q.col==='rgb(27, 23, 20)'&&/rgba\(27, 23, 20, 0\.1\)/.test(T.q.sh),'a tile is 44 high, its mark beside its name (31 December: three rows of two on one screen), 14 round (the Body comp\'s), a 1px inset edge, glyph 22, label 14 or more at 500 in ink, '+JSON.stringify(T.q));
+ ok(T.pressed.join()==='true,false,false,false','at rest the Avatar tile is on, Boundary, Refine CQ and Quest are not (RL1)');
 
  const Q=await p.evaluate(async()=>{
   const w=t=>new Promise(r=>setTimeout(r,t)), vis=e=>!!e&&e.getClientRects().length>0&&e.getBoundingClientRect().width>0;
