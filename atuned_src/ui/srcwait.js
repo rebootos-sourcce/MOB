@@ -25,18 +25,25 @@
    ============================================================ */
 /* The clip is asked for a little early, so a 100 ms tick still has it heard by 1.5 s; the app's line is asked
    for with time for its voice to be made before 4 s. A request this young is asked again with the words added;
-   an older one is kept, and its answer stands for the turn as it now reads. */
-var SRC_WAIT_SOUND=1300, SRC_WAIT_LATE=2700, SRC_WAIT_YOUNG=1500;
+   an older one is kept, and its answer stands for the turn as it now reads. The line waits until near 6 s with the
+   companion off as well, 1 January: at 4 s it beat an answer that was nearly back, and the person heard the
+   app's own words where hers should have been. A second small sound near 4 s fills the gap. */
+var SRC_WAIT_SOUND=1300, SRC_WAIT_LATE=4600, SRC_WAIT_YOUNG=1500;
 /* with the companion on she is not beaten to it: a small sound only when her words are not back by about 1.5 s,
    a second near 4 s, and the app's line only so it is heard near 6 s, or when the call has failed
    (ui/srcfriend.js). The moment moves a little from turn to turn. */
 var SRC_WAIT_FRIEND=4600;
 function srcWaitWhen(at){return at+Math.round(Math.random()*350);}
-/* three soft ones and no other, and none heard again inside five turns: where all are used up, none */
-var SRC_FRIEND_SOFT=['Mm.','Yeah.','Hmm.'], SRC_SOFT_LOG=[];
+/* four soft ones and no other, the one heard longest ago first and never the last one again. They used to rest
+   for five turns each, and the joined runs of 1 January went quiet for six seconds once all were resting:
+   a silence is worse than a sound heard twice. */
+var SRC_FRIEND_SOFT=['Mm.','Yeah.','Hmm.','I\u2019m with you.'], SRC_SOFT_LOG=[];
 function srcSoftPick(n,has){
  if(SRC_SOFT_LOG.length&&SRC_SOFT_LOG[SRC_SOFT_LOG.length-1].n>n)SRC_SOFT_LOG.length=0;
- var L=SRC_FRIEND_SOFT.filter(function(l){return (!has||has(l))&&!SRC_SOFT_LOG.some(function(x){return x.l===l&&n-x.n<5;});});
+ var last=SRC_SOFT_LOG.length?SRC_SOFT_LOG[SRC_SOFT_LOG.length-1].l:'';
+ var at=function(l){for(var i=SRC_SOFT_LOG.length-1;i>=0;i--)if(SRC_SOFT_LOG[i].l===l)return i; return -1;};
+ var L=SRC_FRIEND_SOFT.filter(function(l){return l!==last&&(!has||has(l));}), old=Math.min.apply(null,L.map(at));
+ L=L.filter(function(l){return at(l)===old;});
  return L.length?L[Math.floor(Math.random()*L.length)]:'';}
 /* "Mm." is not one of the nod's lines, so its clip is held here, and made only with the companion on */
 var SRC_MM={voice:'',clip:null,asking:false};
@@ -76,7 +83,7 @@ function srcWaitTick(){
  /* hers only while her words are still not back */
  if(!W.sound&&t>=(fr?W.soundAt:SRC_WAIT_SOUND)&&(quiet<CQ_PAUSE.open||since>=quiet)&&(!fr||SRC_MODEL.pending)){W.sound=true; srcWaitSound();}
  /* late means the request is still out: a reply that has landed is on its way to the voice */
- if(fr&&W.sound&&!W.again&&!W.line&&t>=W.againAt&&since>=quiet&&SRC_MODEL.pending){W.again=true; srcWaitSound();}
+ if(W.sound&&!W.again&&!W.line&&t>=W.againAt&&since>=quiet&&SRC_MODEL.pending){W.again=true; srcWaitSound();}
  if(!W.line&&t>=(fr?SRC_WAIT_FRIEND:SRC_WAIT_LATE)&&since>=quiet&&SRC_MODEL.pending)srcWaitSay();}
 /* A held silence after heavy words still ends in time for the line: with a wait on, the small sound is
    already filling it. until and the answer are Date.now() times (srcTakeBreath). */
@@ -104,7 +111,7 @@ function srcWaitNod(line){
    something that hurts, only the quiet ones */
 var SRC_WAIT_SOFT=['Hmm.','I\u2019m with you.'];
 function srcWaitSound(){
- if(SRC_VOICE.el||SRC_NOD.el||SRC_NOD.at>SRC_WAIT.t0&&!(typeof friendOn==='function'&&friendOn()))return;
+ if(SRC_VOICE.el||SRC_NOD.el||SRC_NOD.at>SRC_WAIT.t0&&!SRC_WAIT.again&&!(typeof friendOn==='function'&&friendOn()))return;
  if(typeof friendOn==='function'&&friendOn()){
   var n=SRC_CHAT.filter(function(r){return r.w==='me';}).length;
   var clipOf=function(l){return l==='Mm.'?SRC_MM.voice===srcNodVoice()&&SRC_MM.clip:l==='Hmm.'?SRC_REACT.voice===srcNodVoice()&&SRC_REACT.clips.ponder:srcWaitNod(l);};
@@ -143,13 +150,13 @@ function srcWaitTake(row){
  row.mp=false;
  if(SRC_MODEL.pending){if(SRC_MODEL.ticket)SRC_MODEL.ticket.taken=true; SRC_MODEL.pending.abort(); SRC_MODEL.pending=null;}
  srcModelReason('stale'); srcWaitEnd(); srcPaint();}
-/* the request failed (srcModelLand). 'coming' when the app's line for this turn is already on
-   its way, 'put' when it was just put on the row to be said now, '' with no wait on it. */
+/* the request failed (srcModelLand). 'coming' when the app's line for this turn is already on its way.
+   Otherwise the clock ends and the row's own line is chosen where it always was (srcStand): that one answers
+   a loss or a hurt by what was said ("What was he like?"), and this file's plain list wrote over it. */
 function srcWaitDown(row){
  if(!SRC_WAIT.on||SRC_WAIT.u!==srcLatestUserTurn())return '';
  if(SRC_WAIT.line===row)return 'coming';
- var line=srcWaitLine(SRC_WAIT.u); if(line)srcWaitPut(row,line);
- srcWaitEnd(); return line?'put':'';}
+ srcWaitEnd(); return '';}
 /* ---- are you there ---- */
 var SRC_HERE_SWEAR=/\b(?:what the (?:fuck|hell)|mother ?fuck(?:er)?|fucking|fuck|shit|god ?damn(?:it)?|damn|dude)\b/g,
     SRC_HERE_NAME=/\b(?:cq|c q|seaq|sea q|ac|a c)\b/g,

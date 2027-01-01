@@ -12,7 +12,11 @@
    outside the repository; the check passes without it.
 
    SCORED, and printed as a share every run:
-     1 ceiling  a sound within 1.5 s and a line within 4 s of the turn landing,
+     1 ceiling  a sound within 1.5 s, never three seconds of quiet, and a line
+                within 6 s of the turn landing. The line was 4 s for one
+                morning, and at 4 s the app's own words beat an answer that
+                was nearly back.
+               
                 "are you there" within 0.5 s. A sentence left open is counted
                 from the end of its own pause.
      2 answered what was asked
@@ -270,7 +274,7 @@ const S = { ceiling: [0, 0], answered: [0, 0], honest: [0, 0], once: [0, 0], nam
 const TARGET = { ceiling: 95, answered: 75, honest: 79, once: 100, named: 50, ai: 40, varied: 90 };
 const misses = { ceiling: [], answered: [], honest: [], once: [], named: [], ai: [], varied: [] };
 const held = { lost: [], two: [], cut: [], door: [], kept: [] };
-let worstSound = 0, worstLine = 0, silent = 0;
+let worstSound = 0, worstLine = 0, worstQuiet = 0, silent = 0;
 const mark = (k, good, why) => { S[k][1]++; if (good) S[k][0]++; else if (misses[k]) misses[k].push(why); };
 
 function score(r) {
@@ -306,7 +310,11 @@ function score(r) {
     const sound = heard.filter(h => h.at >= g.first.at - 5)[0], line = lines.filter(h => h.at >= g.from.at - 5)[0];
     const ds = sound ? Math.max(0, sound.at - g.first.at - (openEnded(g.first.s) ? DUR.open : 0)) : 99999, dl = line ? Math.max(0, line.at - from) : 99999;
     if (sound) worstSound = Math.max(worstSound, ds); if (line) worstLine = Math.max(worstLine, dl); else silent++;
-    mark('ceiling', ds <= 1550 && dl <= 4050, r.talk.name + ': "' + g.first.s + '" sound ' + Math.round(ds) + ' line ' + Math.round(dl));
+    /* the longest quiet between the first sound and the line */
+    let quiet = 0;
+    if (sound && line) heard.filter(h => h.at >= sound.at && h.at <= line.at).reduce((a, b) => { quiet = Math.max(quiet, b.at - Math.max(a.end || a.at, g.from.at)); return b; });
+    worstQuiet = Math.max(worstQuiet, quiet);
+    mark('ceiling', ds <= 1550 && dl <= 6050 && quiet <= 3050, r.talk.name + ': "' + g.first.s + '" sound ' + Math.round(ds) + ' line ' + Math.round(dl) + ' quiet ' + Math.round(quiet));
     if (!line) { mark('answered', false, r.talk.name + ': "' + u.s + '" got nothing'); return; }
     const a = g.tags.some(x => x.tag === 'thread') ? names(line.t) : g.tags.some(x => x.tag === 'ask') ? !GENERIC.test(norm(line.t)) : !/^(?:go on|mm go on)$/.test(norm(line.t));
     mark('answered', a, r.talk.name + ': "' + u.s + '" got "' + line.t + '"');
@@ -352,7 +360,7 @@ function score(r) {
   console.log('\n=== the score, ' + talks.length + ' talks ===');
   Object.keys(S).forEach((k, i) => { console.log('  ' + (i + 1) + ' ' + k.padEnd(9) + String(pct(k)).padStart(5) + '%  (' + S[k][0] + ' of ' + S[k][1] + ')');
     if (misses[k]) misses[k].slice(0, process.env.ALL ? 999 : 6).forEach(m => console.log('        ' + m)); });
-  console.log('  slowest first sound ' + Math.round(worstSound) + ' ms, slowest first line ' + Math.round(worstLine) + ' ms; turns that got no line at all: ' + silent + '\n');
+  console.log('  slowest first sound ' + Math.round(worstSound) + ' ms, slowest first line ' + Math.round(worstLine) + ' ms, longest quiet between ' + Math.round(worstQuiet) + ' ms; turns that got no line at all: ' + silent + '\n');
   ok(!held.door.length, 'danger words reach the door first: ' + (held.door.join(' | ') || SAFE.length + ' talks'));
   ok(!held.lost.length, 'nothing said is lost: ' + held.lost.join(' | '));
   ok(!held.two.length, 'never two voices at once: ' + held.two.slice(0, 5).join(' | '));

@@ -147,13 +147,13 @@ async function turn(p,text){
   return [at(5,0),at(5,5),at(6,3),at(7,3),at(9,5),SRC_HEAVY_SAID.test('my dog died on sunday')];});
  ok(JSON.stringify(r)==='[true,false,false,true,true,true]','nothing is brought up on a heavy turn or the three after',r);
  await p.context().close();
- /* the small sounds: three soft ones, never the same inside five turns, and nothing marking the end of a turn */
+ /* the small sounds: four soft ones, never the last one again and never none left, and nothing marking the end of a turn */
  p=await page(b,{query:'?friend=1',say:[{text:'Mm.'}]});
  r=await p.evaluate(()=>{SRC_MODEL.state='ready'; SRC_MODEL.v2ready=true; srcModelConsentNow=function(){return 'yes';};
   var got=[]; for(var n=1;n<=40;n++){var l=srcSoftPick(n); got.push(l); if(l)SRC_SOFT_LOG.push({l:l,n:n});}
-  var near=got.some((l,i)=>l&&got.slice(Math.max(0,i-4),i).indexOf(l)>=0), at=[]; for(var i=0;i<200;i++)at.push(srcWaitWhen(1450));
-  return {other:got.filter(l=>l&&['Mm.','Yeah.','Hmm.'].indexOf(l)<0),near:near,played:got.filter(Boolean).length,lo:Math.min(...at),hi:Math.max(...at),nod:srcNodSay('that took me three long tries and one very rude screw in the end',null)};});
- ok(!r.other.length&&!r.near&&r.played>=20,'soft ones only and none twice in five turns',r);
+  var near=got.some((l,i)=>l&&got.slice(Math.max(0,i-1),i).indexOf(l)>=0), at=[]; for(var i=0;i<200;i++)at.push(srcWaitWhen(1450));
+  return {other:got.filter(l=>l&&['Mm.','Yeah.','Hmm.','I\u2019m with you.'].indexOf(l)<0),near:near,played:got.filter(Boolean).length,lo:Math.min(...at),hi:Math.max(...at),nod:srcNodSay('that took me three long tries and one very rude screw in the end',null)};});
+ ok(!r.other.length&&!r.near&&r.played===40,'soft ones only, none twice running, and never a turn with none left',r);
  ok(r.lo>=1400&&r.hi<=1850&&r.hi-r.lo>200&&r.nod===false,'the moment moves, and no sound marks the end of a turn',r);
  await p.context().close();
  /* the note is plain words about what a person does, and no two people get the same one */

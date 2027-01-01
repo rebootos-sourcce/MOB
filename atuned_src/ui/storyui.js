@@ -5904,8 +5904,7 @@ function srcModelLand(ticket,mt,r){
  if(!r.ok&&r.code!=='cancelled'&&row.q&&!stSafe()){
   var down=srcWaitDown(row);
   if(down==='coming'){row.mp=true; return;}
-  if(down==='put'){}
-  else if(srcAskedTurn(ticket.user.t)){var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
+  if(srcAskedTurn(ticket.user.t)){var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
    if(lost){row.tq=row.q; row.q=row.stand=lost; row.mCtx=lc;}}
   else srcStand(row,true);}
  /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
