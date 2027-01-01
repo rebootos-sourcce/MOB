@@ -423,8 +423,39 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(mid.from<mid.to&&mid.ats===hi.ats&&mid.ats===lo.ats,'B13: it is a stretch of the road and moves no station number');
   ok([mid,hi,lo].every(z=>z.near>36&&z.off>24),'B13: the pocket stands clear of every mark and off the road, '+[mid,hi,lo].map(z=>z.near.toFixed(0)+'/'+z.off.toFixed(0)).join(' '));
   await stand(50);
+  /* turned over 1 January: it asserted that the press opened circle 1 */
   await press(c,'#cnclimb .cb-hit[data-cl="limbo"]'); await c.waitForTimeout(300);
-  ok(await c.evaluate(()=>CONE.circle===1),'B13: pressing Limbo opens circle 1');
+  const ex=await c.evaluate(()=>({circle:CONE.circle,sw:CONE.swing,ey:(document.querySelector('#insight .cp-ey')||{}).textContent,
+    presses:document.querySelectorAll('#insight [data-sw]').length,sel:document.querySelectorAll('#cnclimb .cb-hit[aria-pressed="true"],#clrail .cs-r.open').length}));
+  ok(ex.circle===null&&ex.sw!==null&&ex.ey==='The swing'&&!ex.sel,'B13: pressing the swing shows a swing card and selects no circle and no stop, '+JSON.stringify(ex));
+  ok(ex.presses===0,'B13: a worked example draws no press on it, '+ex.presses);
+  /* a record of the person's own, at 50 and then at 39 */
+  const own=async q=>{await c.evaluate(q=>{loadP(0); delete CURP.achieve; if(CURP.practice)delete CURP.practice.chal;
+    ST_TEXT='I am terrified of being abandoned and I panic and cannot breathe.'; ST_PARSED=parseStory(ST_TEXT); stCommit();
+    const at=v=>{SINAMES.forEach(l=>{S.law[l]=v;CURP.laws[l]=v;});return cqSum();};
+    let lo=0,hi=10; for(let n=0;n<30;n++){const m=(lo+hi)/2; at(m); if(compute().CQ<q)lo=m; else hi=m;}
+    at((lo+hi)/2); pSave(); setTab(TAB.COMPASS); render();},q); await c.waitForTimeout(900);
+   await press(c,'#cnclimb .cb-hit[data-cl="limbo"]');
+   return c.evaluate(()=>({cq:compute().CQ,nm:(document.querySelector('#insight .cp-nm')||{}).textContent,
+     yes:!!document.querySelector('#insight [data-sw="yes"]'),no:!!document.querySelector('#insight [data-sw="no"]')}));};
+  const read=()=>c.evaluate(()=>{const x=SWINGS[CONE.swing], id=swingDoor(x), T=csStations(), st=T.find(z=>z.nm===x.law);
+    return {id:id,st:(achEnrolOf(CURP,id)||{}).st||null,open:st.open,on:st.on,
+     did:!!document.querySelector('#insight [data-sw="did"]'),n:document.querySelectorAll('#insight .cp-days i').length,
+     days:(chalRows(CURP).find(r=>r.id===id)||{did:[]}).did.length};});
+  const u=await own(39);
+  if(u.yes)await press(c,'#insight [data-sw="yes"]');
+  const ur=await read();
+  ok(u.cq<40&&u.yes&&ur.st===null,'B13: at 39 the same press is refused and nothing is saved, '+JSON.stringify([u,ur]));
+  const o=await own(50);
+  ok(Math.abs(o.cq-50)<1&&o.yes&&o.no,'B13: at 50 the swing asks, with Yes and Not now, '+JSON.stringify(o));
+  await press(c,'#insight [data-sw="no"]');
+  ok(await c.evaluate(()=>!!document.querySelector('#insight [data-sw="ask"]')&&!document.querySelector('#insight [data-sw="yes"]')),'B13: after Not now it is one button');
+  await press(c,'#insight [data-sw="ask"]'); await press(c,'#insight [data-sw="yes"]');
+  let r=await read();
+  ok(r.st==='on'&&r.did&&r.n===13,'B13: Yes saves the challenge as on, with the day button and 13 dots, '+JSON.stringify(r));
+  ok(!r.open&&r.on,'B13: it does not open the stop on the road, which shows as taken on, '+JSON.stringify(r));
+  await press(c,'#insight [data-sw="did"]'); r=await read();
+  ok(r.days===1&&!r.did,'B13: I did it today marks the day once, '+JSON.stringify(r));
   await press(c,'#cnclimb .cb-hit[data-cl="side"]'); await c.waitForTimeout(900);
   ok(await c.evaluate(()=>S.tab===TAB.INTAKE&&AV.sub==='quest'),'B13: pressing the pocket opens the quests, '+await c.evaluate(()=>S.tab+' '+AV.sub));
   await c.context().close();});

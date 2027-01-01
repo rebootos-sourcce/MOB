@@ -821,6 +821,19 @@ const LAW_ASK={
  'Aesthetic Beauty':'Clear one surface today. A desk, a bag, a drawer.'};
 /* the name a place on the way down is shown by: its deadly sin, else its own
    name, and the first reads Disbelief so the word Limbo is off the page */
+/* THE SWING, 1 January, the Compass plan: seven pairs a person goes back and
+   forth between from 40 to 60, in road order. c is the places on the way down
+   it is read from, say is its one sentence, ask its one challenge. Its door is
+   the law's own station seal, ch:st: and the law's teacher */
+const SWINGS=[
+ {sin:'Wrath',law:'Patience',c:[5,7],say:'I either go off, or I go flat. There is not much in between.',ask:'Say \u201cI need ten minutes\u201d and take them'},
+ {sin:'Gluttony',law:'Temperance',c:[3],say:'I consume something every time I feel the gap, and the gap is still there.',ask:'Say \u201cthat is enough\u201d and put it down'},
+ {sin:'Lust',law:'Detachment',c:[2],say:'I need to be wanted, and I arrange things so that I am.',ask:'Name one want and find where it pulls'},
+ {sin:'Sloth',law:'Duty',c:[5],say:'I mean to start, and a reasonable voice says tomorrow.',ask:'Do the same hard thing at the same hour'},
+ {sin:'Envy',law:'Compassion',c:[8],say:'Somebody else gets the credit, and it lands on me like a loss.',ask:'Say one thing they did well, and add nothing after it'},
+ {sin:'Greed',law:'Generosity',c:[4],say:'I measure how I am doing by what I have managed to keep.',ask:'Give one thing away and tell nobody'},
+ {sin:'Pride',law:'Humility',c:[6],say:'I already know how this works, and I stop listening once I have decided.',ask:'Ask one question before you give your answer'}];
+function swingDoor(x){return 'ch:st:'+LAW_TEACHER[x.law];}
 const CIRCLE_PLAIN={1:'Disbelief'};
 function circleName(c){return CIRCLE_PLAIN[c.c]||c.sin||c.nm;}
 /* a teacher's laws, by pole key, in SI's own order */

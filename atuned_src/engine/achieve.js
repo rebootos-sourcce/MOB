@@ -486,7 +486,11 @@ function chalMarkRefusal(p,id,o){
  if(at===null)return null;
  if(o&&Object.prototype.hasOwnProperty.call(o,'cq')){
   var cq=(typeof o.cq==='number'&&isFinite(o.cq))?o.cq:null;
-  if(cq===null||(Math.max(achHi(p),cq)<at&&!achKeptOpen(p,k)))return 'locked';}
+  /* a swing's door may be taken from the foot of the swing, and one taken
+     that way stays markable. It does not open the stop on the map */
+  var sw=SWINGS.some(function(x){return swingDoor(x)===id;})
+   &&((cq!==null&&cq>=CQ_SWING_LO)||!!(e&&e.at>=CQ_SWING_SINCE));
+  if(cq===null||(!sw&&Math.max(achHi(p),cq)<at&&!achKeptOpen(p,k)))return 'locked';}
  return e?null:'off';}
 /* ============================================================
    ONE READ OF EVERY TARGET, ca-14. achievementsRead(p, o) answers, for every

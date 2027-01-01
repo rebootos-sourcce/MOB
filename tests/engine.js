@@ -14885,6 +14885,18 @@ g('CA-12 · the climb\'s seals and high mark are on the record, moved off the br
  ok(achHi(blankProfile('none'))===0&&JSON.stringify(achSeals(blankProfile('none')))==='{}','a record with none reads a climb not yet started');
 }
 
+g('COMPASS · the swing: its doors may be taken from 40, and no stop opens for it');
+{
+ const {SWINGS,swingDoor,chalMarkRefusal,achEnrol,blankProfile,CQ_SWING_LO,circleAt,CIRCLES}=E;
+ ok(SWINGS.length===7&&SWINGS.every(x=>/^ch:st:[A-Z]{2}$/.test(swingDoor(x))&&x.c.every(n=>CIRCLES.some(c=>c.c===n))),'seven swings, each with a door and places that exist');
+ const p=blankProfile('sw');
+ SWINGS.forEach(x=>{const id=swingDoor(x);
+  ok(chalMarkRefusal(p,id,{cq:CQ_SWING_LO})==='off'&&chalMarkRefusal(p,id,{cq:CQ_SWING_LO-1})==='locked',x.sin+' and '+x.law+': may be taken at 40 and not at 39');});
+ ok(chalMarkRefusal(p,'ch:st:TU',{cq:50})==='locked','a stop that is no swing\'s door stays shut at 50');
+ p.achieve=achEnrol(p,'ch:st:CH','enrol',Date.parse('2027-01-02T12:00:00Z')).achieve;
+ ok(chalMarkRefusal(p,'ch:st:CH',{cq:39})===null,'one taken on from the swing stays markable under 40: nothing goes down');
+}
+
 g('AUDIT 19 DECEMBER · a point a replaced rule paid stays paid; a station is marked only open and taken on');
 {
  const {chalPoints,chalPaid,chalMarkRefusal,achEnrol,blankProfile,pracDay,CHAL_RULES,CHAL_RULE,CHAL_REPLACED,compassUnlockOf}=E;

@@ -713,11 +713,12 @@ var CBOARD=(function(){
   csWho();
   var old=P,p=person(),newWho=fresh||!old||old.key!==p.key;
   P=p;
-  if(newWho){t0=performance.now();arriving=fresh||!old||old.key!==p.key;wakeT={};cwake={};releaseAt={};BEND.ease={};youAnim=null;ans=null;deliverAt=-1e9;hoverI=-1;hoverC=0;selI=CONE.cs;selT=-9;selC=CONE.circle||0;sounded=false;}
+  if(newWho){t0=performance.now();arriving=fresh||!old||old.key!==p.key;wakeT={};cwake={};releaseAt={};BEND.ease={};youAnim=null;ans=null;deliverAt=-1e9;hoverI=-1;hoverC=0;selI=CONE.swing==null?CONE.cs:-1;selT=-9;selC=CONE.circle||0;sounded=false;}
   var t=now();
   changes(t);
   var sc=CONE.circle||0;
-  if(!newWho&&(selI!==CONE.cs||selC!==sc)){selI=CONE.cs;selC=sc;selT=t;ans=null;sounded=true;}
+  var si=CONE.swing==null?CONE.cs:-1;
+  if(!newWho&&(selI!==si||selC!==sc)){selI=si;selC=sc;selT=t;ans=null;sounded=true;}
   if(newWho||!hits.firstChild)buildHits();
   labelHits();
   if(!still)bendStep(t);

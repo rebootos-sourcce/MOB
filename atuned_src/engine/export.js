@@ -281,7 +281,7 @@ if(typeof module!=='undefined'&&module.exports){
   /* the 21 November rulings: where a teacher opens by CQ, the Crown's fetter
      pair, and which laws belong to which teacher */
                   CQ_CLIMB_FLOOR:CQ_CLIMB_FLOOR, CQ_SWING_LO:CQ_SWING_LO, CQ_SWING_HI:CQ_SWING_HI, CQ_SWING_SINCE:CQ_SWING_SINCE, CLIMB_SEAT_PICK:CLIMB_SEAT_PICK, POLE_UNLOCK:POLE_UNLOCK,
-                  compassBandOf:compassBandOf, compassClimbSeat:compassClimbSeat, compassTurnOf:compassTurnOf, LAW_IDEA:LAW_IDEA, LAW_ASK:LAW_ASK, circleName:circleName, compassUnlockOf:compassUnlockOf,
+                  compassBandOf:compassBandOf, compassClimbSeat:compassClimbSeat, compassTurnOf:compassTurnOf, LAW_IDEA:LAW_IDEA, LAW_ASK:LAW_ASK, circleName:circleName, SWINGS:SWINGS, swingDoor:swingDoor, compassUnlockOf:compassUnlockOf,
                   SEAT_FETTER_PAIR:SEAT_FETTER_PAIR, LAW_TEACHER:LAW_TEACHER, compassLawsOf:compassLawsOf,
   /* 30 November: the climb's patterns named for their own law where one is clean */
                   CLIMB_LAW:CLIMB_LAW, climbLawOf:climbLawOf, climbNameOf:climbNameOf,
