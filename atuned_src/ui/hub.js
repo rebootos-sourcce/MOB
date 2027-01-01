@@ -832,6 +832,8 @@ function hubWant(name,sent){
    list and have been answered, so the caller does not file them as a turn. */
 function hubTry(v){
  if(!HUB.pressing&&!HUB.armed&&!HUB.set)HUB.hush=false;
+ /* "are you there?" is answered at once and stops nothing (ui/srcwait.js) */
+ if(typeof srcWaitPresence==='function'&&srcWaitPresence(v))return true;
  /* a test SeaQ is walking has the words first (ui/firsttests.js) */
  if(typeof ftvTake==='function'&&ftvTake(v))return true;
  HUB.ask=String(v==null?'':v);
@@ -840,7 +842,7 @@ function hubTry(v){
  /* a talk is going: no panel walks in on it (ui/secret.js) */
  if(typeof SX!=='undefined')SX.saidAt=Date.now();
  /* a reply still being written is for the turn before this one, 24 December */
- try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); return took;}finally{HUB.ask=''; HUB.did=undefined; HUB.voice=false;}}
+ try{var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); if(took)srcWaitEnd(); return took;}finally{HUB.ask=''; HUB.did=undefined; HUB.voice=false;}}
 function hubTake(v){
  var armed=HUB.armed; HUB.armed=null;
  /* A STORY BEING TOLD. Only its end is a request. A person who says nothing

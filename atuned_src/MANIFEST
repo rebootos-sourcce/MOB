@@ -218,6 +218,7 @@ ui/talkover.js
 ui/ears.js
 ui/srcnod.js
 ui/srcreact.js
+ui/srcwait.js
 ui/stdash.js
 ui/jricons.js
 ui/journal3.js

@@ -5288,7 +5288,7 @@ function srcTakeBreath(say){
  var hold=n?n*CQ_BEAT_MS:cqgSore(u.t)?SRC_BREATH_MS:0; if(!hold)return say();
  if(u!==SRC_BREATH.u)SRC_BREATH={u:u,at:Date.now()};
  /* time already spent waiting on the model counts, so a slow reply is not held again */
- var until=SRC_BREATH.at+hold;
+ var until=srcWaitBreath(u,SRC_BREATH.at+hold);
  (function tick(){
   if(srcLatestUserTurn()!==u)return;
   var left=until-Date.now();
@@ -5831,6 +5831,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  /* what CQ can do, by name, for the reply to point at (hubWant, ui/hub.js) */
  ticket.abilities=useV2&&SRC_MODEL.wantsReady&&typeof hubAbilities==='function'?hubAbilities():[];
  srcTimingMark('modelDispatch',ticket.timing);
+ srcWaitOpen(user);
  var call=useV2?
   authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcAskOff()||!srcBeatFor(user).ask,ticket.briefText,ticket.abilities,
    {catching:catchWants(user),picture:srcPictureSend(recent),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
@@ -5840,6 +5841,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  if(recovery&&useV2&&ST_WANT_LISTEN&&!STV.typed&&!srcVoiceWhyNot())
   ticket.voiceProbe=srcVoiceWarm(controller.signal);
  call.then(function(r){
+  if(ticket.taken)return;   /* the app's line was heard first (srcWaitTake) */
   if(SRC_MODEL.pending===controller)SRC_MODEL.pending=null;
   srcModelLand(ticket,mt,r);});
  return true;}
@@ -5879,7 +5881,10 @@ function srcModelLand(ticket,mt,r){
  /* A REPLY THAT DOES NOT ARRIVE IS SAID SO, 26 December. The stand in handed a telling back to them ("Your dad
     called today.") and answered a straight question with a line about topics. Either way it did not hear them. */
  if(!r.ok&&r.code!=='cancelled'&&row.q&&!stSafe()){
-  if(srcAskedTurn(ticket.user.t)){var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
+  var down=srcWaitDown(row);
+  if(down==='coming'){row.mp=true; return;}
+  if(down==='put'){}
+  else if(srcAskedTurn(ticket.user.t)){var lc=srcTalkCtx({kind:'friend'}), lost=SRC_LOST.filter(function(x){return srcLineOk(x,lc);})[0];
    if(lost){row.tq=row.q; row.q=row.stand=lost; row.mCtx=lc;}}
   else srcStand(row,true);}
  /* THE FRIEND DOOR, 21 December, owner ruling: the talk AI is a normal
@@ -7242,6 +7247,8 @@ function srcTurnTail(v){
    is its own turn, on either side. True when the words are dealt with here. */
 function srcTurnMore(v){
  var tk=SRC_MODEL.ticket, row=srcLatestUserTurn(), last=SRC_CHAT[SRC_CHAT.length-1]; v=String(v||'').trim();
+ /* said into a wait: joined, on the clock already running (ui/srcwait.js) */
+ if(srcWaitJoin(v))return true;
  var quiet=!SRC_MODEL.pending&&!!(SRC_VOICE.pendingPeer||SRC_VOICE.heldPeer)&&performance.now()-SRC_VOICE.askedAt<1500&&!!last&&!last.mp&&!!(last.mv2||last.pluck);
  if(!v||!row||!last||last.w!=='src'||SRC_HEARD_NOW||row.heard||!(quiet||SRC_MODEL.pending&&tk&&last.mp&&tk.key===last.key&&tk.retry))return false;
  /* "show me the field" half a second after a sentence is a command, and was glued to the story */
@@ -10845,6 +10852,8 @@ function stSrcSpeak(line,o){
    /* owed once: spent, and its question open, from the first sound */
    if(hello)cqWelcomeHeard(text);
    a._playedAt=performance.now(); srcVoiceFirstSound(a);
+   /* she is being heard, so nothing is owed on this turn's clock */
+   if(peerTicket)srcWaitEnd();
    if(typeof o.onPlay==='function')try{o.onPlay();}catch(e){} });
   /* Explicit stops complete independently of browser pause events. A
      delayed event from a detached element cannot complete a newer line. */
