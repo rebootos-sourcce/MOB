@@ -9,6 +9,7 @@
          Story page shows the same day kept
      G4  the five pictures agree with the Achievements page, and their rings are the days kept, with no tick
      G5  the moment a level closes moves once, and not at all under reduced motion
+     G6  SeaQ asks the next day, once, kept or not, with no scold and no count
 
    Run: node tests/gameloop.js */
 const path=require('path');
@@ -111,6 +112,21 @@ const REC=()=>({en:((CURP.achieve&&CURP.achieve.enrol)||[]).map(x=>x.id+' '+x.st
    const after=await p.evaluate(()=>({lv:chalLevelKept(CURP,'ch:st:CH'),again:(clRender(),!!document.querySelector('#clrail .cs-gold'))}));
    ok(after.lv===1&&!after.again,'G5: and it does not play again, '+JSON.stringify(after));
    await p.context().close();});}
+
+ await section('G6',async()=>{
+  const p=await open(1440,900);
+  const say=(did,planned)=>p.evaluate(a=>{const t=ritToday0(); try{localStorage.removeItem('source.stepask');}catch(e){} devSet('stepask',''); CQN.parked=CURP.id;
+    CURP.achieve={enrol:[{id:'ch:st:CH',st:'on',at:new Date().toISOString()}]}; CURP.practice.chal=a[0]?[{id:'ch:st:CH',did:[t-1]}]:[];
+    CURP.practice.sched=a[1]?[{id:'ch:st:CH',kind:'chal',on:null,at:'',from:ritDayIso(t-3),days:30,ex:null,miss:null,ack:null,ans:[]}]:[]; pSave();
+    const l=stepAskLine(); return {l:l,open:srcOpen(),q:srcQuestion(),ok:!l||srcLineOk(l,{kind:'reading'}),is:stepAskIs(l||'x')};},[did,planned]);
+  let r=await say(true,true);
+  ok(/^You did your Non-Harm and Patience step yesterday\./.test(r.l)&&r.open===r.l&&r.q===r.l&&r.ok&&r.is,'G6: kept yesterday is asked about first thing, '+JSON.stringify(r));
+  r=await say(false,true);
+  ok(/^How did yesterday go with your /.test(r.l)&&r.open===r.l&&r.ok&&!/miss|forgot|didn|days|\d/i.test(r.l),'G6: a planned day not kept is asked with no scold and no count, '+JSON.stringify(r));
+  r=await say(false,false); ok(r.l===''&&r.open!=='','G6: nothing planned, nothing asked, '+JSON.stringify(r));
+  await say(true,true);
+  ok(await p.evaluate(()=>{stepAskSaid(); return stepAskLine()==='';}),'G6: once heard it is not asked again that day');
+  await p.context().close();});
 
  ok(errs.length===0,'no page errors, '+errs.slice(0,3).join(' | '));
  await b.close();
