@@ -83,6 +83,18 @@ var AVC=(function(){
 
  /* ---------- the sheets ---------- */
  var root=null,fcv,fg,tcv,g;
+ /* THE FIELD LEANS, 2 January 2027 (his words: "could the field look a little bit more collapsed or a little bit more
+    expressed on one side or the other"). BAL is balance()'s masculine share of a hundred, null while nobody has read them.
+    KL is the screen's left, the side the Body page draws the masculine channel on, KR the right. The side they lean to
+    is a little fuller and the other drawn in, even at 50. Only what lies further out than the figure (RS) moves, so he
+    and everything in front of the field stay as they were. The fuller side grows less than the other shrinks, or the
+    widest loop would leave the picture. */
+ var BAL=null,KL=1,KR=1,RS=200;
+ function warp(x,k){return x<=RS?x:RS+(x-RS)*k;}
+ function sides(m){
+  if(m===BAL)return;
+  BAL=m; var d=m==null?0:cl((m-50)/100,-.35,.35), full=1+Math.abs(d)*.3, thin=1-Math.abs(d)*1.3;
+  KL=d>=0?full:thin; KR=d>=0?thin:full; settled=false; if(dirty!==99)dirty=8;}
  var FW=0,FH=0,Z=1,OX=0,OY=0,SC=1,IMG,buf,BGM=[],COV,BASE,BASE2,BASE3,AUR,HW,HH,WASH,EDG,EDA,DPRT=1,LEAN=0,PROF=null,ready=false,box=[0,0,0];
  function mount(el){
   if(root===el)return;
@@ -121,6 +133,7 @@ var AVC=(function(){
   /* how much of each pixel is him, and his edge */
   W0(); q.fillStyle='#000'; q.fill(FIG);
   var d=q.getImageData(0,0,FW,FH).data; COV=new Uint8Array(FW*FH); for(i=0;i<FW*FH;i++)COV[i]=d[i*4+3];
+  var far0=0; for(i=0;i<FW*FH;i++)if(COV[i]){var ax=Math.abs((i%FW-OX)/Z-CX);if(ax>far0)far0=ax;} RS=far0+20;
   W1(); q.clearRect(0,0,FW,FH); W0(); q.strokeStyle='#000'; q.lineWidth=Math.max(1.5,1.15/Z); q.stroke(FIG);
   d=q.getImageData(0,0,FW,FH).data; var ei=[],ea=[]; for(i=0;i<FW*FH;i++)if(d[i*4+3]>4){ei.push(i*4);ea.push(d[i*4+3]/255*.8);} EDG=new Int32Array(ei); EDA=new Float32Array(ea);
   /* the still ground, one for each side: the room, its wash, the one whole circle that never bends, and him */
@@ -156,7 +169,7 @@ var AVC=(function(){
   var pi=[],pd=[],pb=[],pf=[];
   for(y=0;y<HH;y++)for(x=0;x<HW;x++){i=y*HW+x;
    var dd=M[i],wx=(x*2+1-OX)/Z,wy=(y*2+1-OY)/Z,nb=Math.abs(wx-CX)<112&&wy>SY[6]-112&&wy<SY[0]+112;
-   if(dd>=82&&!nb)continue;
+   if(dd>=100&&!nb)continue;
    var gx=x<HW-1&&x?M[i+1]-M[i-1]:0,gy=y<HH-1&&y?M[i+HW]-M[i-HW]:0,dx=gx/8,dy=gy/8;
    pi.push(i);pd.push(dd-dx-dy,dd+dx-dy,dd-dx+dy,dd+dx+dy);pb.push(nb?1:0);pf.push(charSmooth(.22,.5,Math.sqrt(gx*gx+gy*gy)/(2*u)));}
   /* four quarters take turns, one a frame: this layer only breathes */
@@ -237,8 +250,10 @@ var AVC=(function(){
   for(j=0;j<len;j++){
    var p=P[j],hx=p%HW,hy=(p/HW)|0,wy=(hy*2+1-OY)*iz,yi=wy<0?0:wy>H?H:wy|0,W=wI[yi],A1=aL[yi],D0=eD[yi]*Ff[j],r=cR[yi],gg=cG[yi],b=cB[yi],b1=0,b2=0,b3=0;
    if(Bb[j]){var wx=(hx*2+1-OX)*iz-CX,x2=wx*wx;for(k=0;k<7;k++){var B=bl[k],dy=wy-B[0],t=1-(x2+dy*dy)/B[1];if(t>0){var v=t*t*t;b1+=B[2]*v;b2+=B[3]*v;b3+=B[4]*v;}}}
-   var o=hy*2*FW+hx*2;
-   for(z=0;z<4;z++){var s=o+(z&1)+(z>>1)*FW;i=s<<2;var q2=Dd[j*4+z],a=0;if(q2<W){var v2=1-q2*q2/(W*W);a=A1*v2*v2;}var e2=q2-W;if(e2>-3&&e2<3)a+=D0*Math.exp(-e2*e2*.5);a*=(255-COV[s])/255;if(a>1)a=1;var a_=1-a;d[i]=bg[i]*a_+r*a+b1;d[i+1]=bg[i+1]*a_+gg*a+b2;d[i+2]=bg[i+2]*a_+b*a+b3;}}}
+   var o=hy*2*FW+hx*2,Wk=W;
+   /* the coat is wider on one side and narrower on the other, and the two meet smoothly over his head and under his feet */
+   if(KL!==1||KR!==1){var sx=(hx*2+1-OX)*iz-CX;Wk=W*(1+((sx<0?KL:KR)-1)*c01((Math.abs(sx)-20)/70));}
+   for(z=0;z<4;z++){var s=o+(z&1)+(z>>1)*FW,Ws=COV[s]?W:Wk;i=s<<2;var q2=Dd[j*4+z],a=0;if(q2<Ws){var v2=1-q2*q2/(Ws*Ws);a=A1*v2*v2;}var e2=q2-Ws;if(e2>-3&&e2<3)a+=D0*Math.exp(-e2*e2*.5);a*=(255-COV[s])/255;if(a>1)a=1;var a_=1-a;d[i]=bg[i]*a_+r*a+b1;d[i+1]=bg[i+1]*a_+gg*a+b2;d[i+2]=bg[i+2]*a_+b*a+b3;}}}
  function snap(tp){CT=T;CTP=tp;CHIT.set(HIT);}
  function field(dt){
   var V=far[L1.V],turb=far[L1.turb],osc=charOscillation(far[L1.cq]),speed=pulseSpeed(V),tp=T*.16,rel=far[L1.rel],was=dirty>0,i,j,k,s,h,n;
@@ -258,7 +273,7 @@ var AVC=(function(){
       for(i=0;i<=N;i++){var y=L.Y[i],yi=y<0?0:y>H?H:y|0,u=E(y),x=L.X[i],e=x<90?x/90:1,sh=SHF[yi],dx=x*R[yi]*(1+osc.amp*(br0+osc.wave*st(PH+u/osc.len-k*.035)))-j*3.2*e,pl=L.w*PULL[yi];
        if(pl+turb>.02)dx+=e*(pl*st(tp*2.618+u*2.3+o1)*st(tp*1.618-u*3.7+o1*1.7)+turb*3*st(tp*2.618+u*2.76+o1+.5)*st(tp*1.618-u*4.4+o1));
        if(sh>.01)dx+=e*sh*(9*st(tp*2.2+u*2.9+pj+o2)+hj*st(tp*3.7+u*5.2+rj+o3));
-       Q[i]=OX+CX*Z+sg*dx;}
+       Q[i]=OX+CX*Z+sg*warp(dx,s?KR:KL);}
       if(!j)line(X,Yf,0,N,c[0],c[1],c[2],LA,PROF.main,1);else{var ff=.62-.13*j;line(Q,Yf,0,N,c[0]*ff,c[1]*ff,c[2]*ff,LA,PROF.thin,1);}}}}
    for(j=0;j<COMET.length;j++){var q=COMET[j],L2=LOOP[q.k],i0=q.p*N;
     q.p+=dt*speed*(.35+.65*at(GY,L2.Y[i0|0]))/L2.len;if(q.p>1)q.p-=1;
@@ -266,7 +281,7 @@ var AVC=(function(){
     for(i=a1;i<b1;i++)LA[i]=A*Math.pow((i-a1+1)/(b1-a1),1.3)*.95;line(X0[q.k*2+q.s],Y0[q.k],a1,b1,cc[0],cc[1],cc[2],LA,PROF.mid,1);}
    /* what reaches the crown turns over into the loops */
    if(ARR>.01)[-1,1].forEach(function(s){[[170,-27],[108,-20],[52,-12]].forEach(function(wh){var w=wh[0],h=wh[1];
-    for(var i=0;i<=24;i++){var t=i/24,v=1-t;PX[i]=OX+Z*(CX+s*(3*v*v*t*w*.12+3*v*t*t*w*.5+t*t*t*w));PY[i]=OY+Z*(v*v*v*(TOP+4)+3*v*v*t*(TOP+h-6)+3*v*t*t*(TOP+h-2)+t*t*t*(TOP+h+w*.085));}
+    for(var i=0;i<=24;i++){var t=i/24,v=1-t;PX[i]=OX+Z*(CX+s*warp(3*v*v*t*w*.12+3*v*t*t*w*.5+t*t*t*w,s<0?KL:KR));PY[i]=OY+Z*(v*v*v*(TOP+4)+3*v*v*t*(TOP+h-6)+3*v*t*t*(TOP+h-2)+t*t*t*(TOP+h+w*.085));}
     line(PX,PY,0,24,255,255,255,.75*ARR,PROF.mid,0);});});}
   for(i=0;i<EDG.length;i++){var o=EDG[i],ea=EDA[i],v=1-ea;buf[o]=buf[o]*v+214*ea;buf[o+1]=buf[o+1]*v+226*ea;buf[o+2]=buf[o+2]*v+238*ea;}
   /* what leaks: the three heaviest, sideways out of him and gone */
@@ -343,7 +358,7 @@ var AVC=(function(){
  function govern(raw){if(raw<400&&++cnt>20){slow=slow*.95+raw*.05;if(cnt>90&&slow>21&&LEAN<2){LEAN++;cnt=0;slow=0;if(LEAN===2)size(true);}}}
  /* where point k stands, in the host's own px, and how big a picture px is */
  function where(k){var cz=Z/SC;return {x:OX/SC+CX*cz,y:OY/SC+SY[k]*cz,cz:cz,ox:OX/SC,oy:OY/SC};}
- return {F:F,L1:L1,LEN:LEN,SY:SY,CX:CX,TOP:TOP,H:H,FLD:FLD,mount:mount,size:size,set:set,look:look,cut:cut,still:still,frame:frame,govern:govern,where:where,
+ return {F:F,L1:L1,LEN:LEN,SY:SY,CX:CX,TOP:TOP,H:H,FLD:FLD,mount:mount,size:size,set:set,look:look,sides:sides,get bal(){return BAL;},cut:cut,still:still,frame:frame,govern:govern,where:where,
   drop:function(){root=null;ready=false;},
   get ready(){return ready;},get goal(){return goal;},get near(){return near;},get far(){return far;},get lean(){return LEAN;},get lay(){return LAY.slice();},
   get comets(){return COMET.map(function(q){return q.p;});},get beads(){return BEAD.map(function(q){return q.i;});},
