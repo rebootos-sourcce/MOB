@@ -264,7 +264,8 @@ function hubQuick(hint,audio,n,pick,asked,named){
  var a={at:Date.now(),kind:'count',pid:CURP.id,ids:ids,text:text,unsaid:unsaid,hint:hint||'',audio:!!audio,story:tie.story,thr:tie.thr};
  /* a hint that found no story is a feeling and is said as one, and so is what
     was named a turn ago, which may not be what this talk opened with */
- var told=raw!==hint&&(hint||open||(pick&&!asked))?raw:'', lead='That\'s ';
+ /* nothing said is never quoted back: the stand in word was read out as their story ("release") */
+ var told=!unsaid&&raw!==hint&&(hint||open||(pick&&!asked))?raw:'', lead='That\'s ';
  a.nm=(told&&hubStoryNm(told))||hubFeels(ids);
  if(n!==undefined&&CQ_SIZES.indexOf(n)>=0)return hubStage(a,n,lead+a.nm);
  var who=lead+((told&&hubStoryNm(told,true))||a.nm);
@@ -897,6 +898,8 @@ function hubTake(v){
     this took a real request spoken within three seconds of an answer ("no", then "run an audiobook") and
     dropped it without a word. */
  var dh=(!armed&&HUB.done&&Date.now()-HUB.done.at<3000)?hubIntent(v,{staged:true}):null;
+ /* "go on" to "Keep going, or stop here?" is an answer and never the echo of the yes before it (ui/hubavatar.js) */
+ if(dh&&HUB.set&&HUB.set.k==='av7'&&HUBA_ON.test(hubNorm(v)))dh=null;
  if(dh&&(dh.intent==='confirm'||dh.intent==='decline')&&!(HUB.set&&dh.intent!==HUB.done.intent)){   /* a setup asks its next question on the yes, so "yes" then "not now" is two answers */HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
  /* their first story has come to rest (ui/cqname.js) */

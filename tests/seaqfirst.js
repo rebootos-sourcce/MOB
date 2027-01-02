@@ -51,7 +51,7 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
       srcVoiceWhyNot = () => '';
       srcVoiceRequest = text => { __said.push(text); return Promise.resolve({ ok: true, blob: new Blob([b], { type: 'audio/wav' }) }); };
       const play = sfx; sfx = function (k) { if (/^fv_/.test(k)) __chime.push(k); return play.apply(this, arguments); };
-      if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); });
+      if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); /* CHANGED 2 January: the seven talks are tests/avatarseven.js; this walk reads the two questions */ window.hubAvNew = () => false; });
     await p.waitForTimeout(300);
   };
   const page = async (o) => {

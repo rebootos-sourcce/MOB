@@ -2070,7 +2070,7 @@ function stCommit(chime){
  var text=ST_TEXT;
  if(!again&&typeof mtStory==='function')mtStory(text,safe);
  if(j3m&&typeof j3BankApply==='function')j3BankApply(j3m);
- ST_TEXT='';ST_PARSED=null;ST_HELLO_ON=false;SRC_PASSED=false;if(typeof srcFresh==='function')srcFresh();STV.lastFound=kept;STV.lastT=entT;STV.lastOpen=!!kept.length;
+ ST_TEXT='';ST_PARSED=null;SRC_PASSED=false;if(typeof srcFresh==='function')srcFresh();STV.lastFound=kept;STV.lastT=entT;STV.lastOpen=!!kept.length;
  /* the line stays where it was once the box empties, see stSafe */
  STV.safeSaid=safe;
  /* THE PERSON STAYS ON THE JOURNAL, 27 November. This line sent the focus
@@ -2222,7 +2222,9 @@ function stOwn(){
  ST_OWN=cur;
  srcVoiceReconcilePeer();
  srcChangeHistory(null);
- ST_TEXT=''; ST_PARSED=null; ST_HELLO_ON=false; SRC_PASSED=false; SRC_SAFE_UP=false; if(typeof srcFresh==='function')srcFresh();
+ /* ST_HELLO_ON is not among what a change of profile clears: once she is on the page she stays, or a person
+    with no reading comes back from an example to an empty ring (uniHandBack, ui/panels.js) */
+ ST_TEXT=''; ST_PARSED=null; SRC_PASSED=false; SRC_SAFE_UP=false; if(typeof srcFresh==='function')srcFresh();
  STV.lastFound=[]; STV.lastT=null; STV.unsaved=null; STV.safeSaid=false; STV.lastOpen=false;
  stDraftBack();
  return true;}

@@ -53,7 +53,7 @@ async function page() {
   const FILE = 'file://' + path.resolve(process.env.ATUNED_FILE || path.join(ROOT, 'source.html')) + '?dev=1&turn=1';
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() }); guardBrowser(browser);
   const load = async (p, q) => { await p.goto(FILE + (q || ''), { waitUntil: 'load' }); await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }); await p.waitForTimeout(500);
-    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); window.SAID = []; stSrcSpeak = function (l) { if (l) SAID.push(String(l)); return false; }; setTab(TAB.STORY); render(); }); };
+    await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); window.SAID = []; window.hubAvNew = () => false; /* CHANGED 2 January: the seven talks are tests/avatarseven.js */ stSrcSpeak = function (l) { if (l) SAID.push(String(l)); return false; }; setTab(TAB.STORY); render(); }); };
   for (const [w, h] of [[1600, 1000], [390, 844]]) {
     g('PAGE at ' + w); const cx = await browser.newContext({ viewport: { width: w, height: h } }), p = await cx.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200))); await load(p);
     ok(await p.evaluate(() => { setTab(TAB.INTAKE); return !document.getElementById('avthen') && (fsGo('closed'), !document.getElementById('avthen')); }), 'nothing to compare before the turn is closed');

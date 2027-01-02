@@ -77,7 +77,7 @@ function hubSetOffer(line,name){
 function hubSetGuess(it){return !!it&&it.offer!==undefined;}
 function hubSetAvatar(arg,it){
  if(hubSetGuess(it))return hubAvatar();
- return showOnly()||HUB.armed||!hubSetLeft().length?hubSetOffer(hubAvatar(),'avatar'):hubSetStart('');}
+ return showOnly()||HUB.armed||(!hubSetLeft().length&&!hubAvMid())?hubSetOffer(hubAvatar(),'avatar'):hubSetStart('');}
 function hubSetRitual(arg,it){
  if(hubSetGuess(it))return hubRitual();
  /* a worked example with no ritual has nothing to open to */
@@ -115,6 +115,8 @@ function hubSetFirst(key){
 /* the avatar. arg is a half the person named, or everything still missing */
 function hubSetStart(arg){
  if(showOnly())return hubExample();
+ /* a first setup, or one part way, is the seven talks (ui/hubavatar.js) */
+ if(!arg&&hubAvNew()){HUB.held=null; return hubAvStart();}
  var left=hubSetLeft(), all=!left.length, todo=arg==='becoming'?['be']:arg==='releasing'?['shed']:all?['be','shed']:left;
  var h=HUB.held; HUB.held=null;
  if(!arg&&h&&h.pid===CURP.id&&h.step===todo[0])return hubSetArm({k:'avatar',step:h.step,todo:todo,text:h.text},hubSetKeepQ(h.step,h.text),h.text);
@@ -177,6 +179,8 @@ function hubSetTake(v,armed){
  if(a&&a.kind==='open'&&hubStaged(a)&&/^(?:yes )?(?:open|show me)(?: (?:it|that|the page))?(?: please)?$/.test(t)){hubAnswer('confirm',a); return true;}
  a=a&&a.kind==='set'?a:null; q=q&&q.pid===CURP.id?q:null;
  var x=a||q; if(!x||Date.now()-x.at>HUB_SET_MS)return false;
+ if(x.k==='av7')return hubAvTake(v,t,x,!!a);
+ if(x.k==='close')return hubCloseTake(v,t,x);
  /* asked for more, a stop or a no is the end of the list and not a setup left off */
  if(x.more&&!a&&(HUBS_STOP.test(t)||HUBS_NOMORE.test(t))){hubSay(hubSetDone(x)); return true;}
  /* a thread reads its own no and not now: on an offer they rest that thread (ui/hubthread.js) */
@@ -293,7 +297,7 @@ function hubSetRitOffer(lead){
  if(showOnly()||hubSetRuns().length)return '';
  var a=(CURP&&CURP.avatar)||{}, seat=hubSetSeat(String(a.shedDescription||'')), steps=hubSetStarter(seat);
  if(!steps.length)return '';
- return hubSetArm({k:'rstart',steps:steps,seat:seat},lead+' Want a small ritual to practise it: '+hubSetNames(steps)+', '+hubSetMin(ritMin(steps))+'?','',true);}
+ return hubSetArm({k:'rstart',steps:steps,seat:seat},lead+' Want a small ritual to practice it: '+hubSetNames(steps)+', '+hubSetMin(ritMin(steps))+'?','',true);}
 /* what is in the avatar's way, offered once the ritual is in. Nothing starts without the yes */
 function hubSetRelOffer(){
  var b=meterBudget(CURP); if(!b.allow||!(b.left>0)||hubRunning())return '';
@@ -345,6 +349,8 @@ function hubSetRun(a){
  HUB.did=false;
  if(showOnly())return hubExample();
  if(a.k==='thread')return hubThrRun(a);
+ if(a.k==='av7')return hubAvRun(a);
+ if(a.k==='close')return hubQuick('',false,undefined,a.ids,true,true);
  if(a.k==='point'){
   if(!hubSetPointSave(a))return HUB_SET_NOT;
   HUB.did=true; return hubSetRitOffer('Saved.')||'Saved.'+fhArch();}
@@ -376,6 +382,8 @@ function hubSetRun(a){
   +(D.seat?hubSetRelOffer()||fhArch():'');}
 function hubSetNo(a){
  if(a.k==='thread')return hubThrNo(a);
+ if(a.k==='av7')return hubAvNo(a);
+ if(a.k==='close'){hubCloseMark('no',a.mask); return 'Okay. It stays where it is.';}
  if(a.k==='point')return hubSetRitOffer('Okay, not saved there.')||'Okay, not saved there.'+fhArch();
  if(a.k==='rstart')return 'Okay. It\u2019s here when you want it.'+fhArch();
  if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit,more:a.more},hubLn('keep_no')+' '+(a.more?hubLn('av_more').replace(/^[^.?]*\. /,''):hubLn(a.step==='be'?'av_be':'av_shed')));

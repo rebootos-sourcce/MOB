@@ -74,7 +74,7 @@ and it is written down here so nobody reads the mark as complete.
 - [ ] **PAY19-6, recount the releasable sentences** before any pack is sold.
 - [ ] **PAY19-7, pattern packs.** Parked 29 December: packs are sold by talking time.
 - [ ] **PAY19-8, themed packs** of about 200: creative expression, artistic expression, leadership. They tailor releases to the theme. Not built, not shown.
-- [ ] **PAY19-10, talking time packs.** The pack he chose, 29 December. Proposed: 60 minutes $9, 200 minutes $25. Not built, not shown.
+- [ ] **PAY19-10, talking time packs.** The pack he chose, 29 December. Proposed: 60 minutes $9, 200 minutes $25. Not built, not shown. Named energy packs, 2 January.
 - [x] **PAY19-9, `funnel/buy.html` said "Checkout is not open yet".** Checkout is open; the page says so. 29 December.
 
 ## WALK15. 27 DECEMBER. THE JOURNEYS TAB IS OFF THE EDGE ON A PHONE. Written down only.
