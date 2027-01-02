@@ -35,7 +35,7 @@ const look = p => p.evaluate(() => {
   const words = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let t = w.nextNode(); t; t = w.nextNode()) { const e = t.parentElement, s = t.textContent.trim();
     /* #staj is the one panel a press opens: five names beside the circle, the owner's drawing. Nothing else is let by. */
-    if (!s || !e || e.closest('#staj,.top,.sitefoot,script,style,title,desc,.sr,.vh,#srcsay,#micsay,[aria-hidden=true].vh') || !vis(e)) continue;
+    if (!s || !e || e.closest('#staj,#fvband,.top,.sitefoot,script,style,title,desc,.sr,.vh,#srcsay,#micsay,[aria-hidden=true].vh') || !vis(e)) continue;
     const r = e.getBoundingClientRect(); if (r.width < 3 || r.height < 3) continue; words.push(s.slice(0, 50)); }
   const fields = [...document.querySelectorAll('input:not([type=hidden]),textarea,[contenteditable=true]')].filter(e => vis(e) && !e.closest('.top')).map(e => e.id || e.tagName);
   const yesno = [...document.querySelectorAll('#hubyes,#hubno,.hubsz')].filter(vis).length;
@@ -98,27 +98,33 @@ async function open(browser, W, H, theme, signed, sound) {
     await p.evaluate(() => { setTab(TAB.STORY); render(); }); await clean('back from another page');
     await p.evaluate(() => { loadP(8); render(); }); await p.waitForTimeout(500);
     await p.evaluate(() => { loadP(0); setTab(TAB.STORY); render(); }); await clean('back from another person');
+    /* 2 January (tests/fivebuttons.js): a press shows its band, one line and its choices, and nothing else. With
+       nothing pressed there is no band at all */
+    const band = () => p.evaluate(() => { const b = document.getElementById('fvband'); return { marks: document.querySelectorAll('#fbyes,#fbno').length,
+      line: b ? b.querySelector('p').textContent : null, go: b ? [...b.querySelectorAll('button')].map(x => x.textContent) : [] }; });
+    ok((await band()).line === null, T + 'no band before a press');
     for (const sel of ['#stcd-avatar', '#stqrlaunch', '#stcd-ritual', '#stcd-thread']) {
-      await p.click(sel); await clean('pressed ' + sel, 150); await clean('after ' + sel, 1300); }
-    /* the fifth symbol: nothing new before the press, five names after it, the circle still, gone on a second press */
+      await p.click(sel); await clean('pressed ' + sel, 150); await clean('after ' + sel, 1300);
+      const bd = await band(); ok(!!bd.line && bd.go.length >= 1 && bd.go.length <= 3 && !bd.marks, T + sel + ' shows its line and one to three choices, no check, no cross ' + JSON.stringify(bd)); }
+    /* the fifth symbol: its line and choices in the band, never the old panel beside the circle; gone on a second press */
     ok(await p.evaluate(() => !document.getElementById('staj')), T + 'no choices before the press');
-    /* CHANGED 31 December (tests/fivebuttons.js): an unused Audio button asks first, so this walk is somebody who has listened */
     await p.evaluate(() => fvHeard());
     await p.click('#stcd-audio'); await clean('choices open', 700);
-    const aj = await p.evaluate(() => { const b = [...document.querySelectorAll('#staj button')], d = document.getElementById('stuni').getBoundingClientRect();
-      return { names: b.map(x => x.textContent).join(), small: b.filter(x => { const r = x.getBoundingClientRect(); return r.width < 44 || r.height < 44 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1; }).length,
-        over: b.filter(x => { const r = x.getBoundingClientRect(), f = (document.getElementById('srcface') || document.getElementById('stuni')).getBoundingClientRect(), cx = f.x + f.width / 2, cy = f.y + f.height / 2;
-          return Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)) < Math.min(f.width, f.height) / 2 - 2; }).length }; });
-    ok(aj.names === 'Your day,Your life,Make my own,Attention training,Saved' && !aj.small && !aj.over, T + 'five named choices, whole on the screen and clear of the circle ' + JSON.stringify(aj));
+    let au = await band();
+    ok(!!au.line && au.go.includes('Something else') && au.go.includes('Make my own') && au.go.length <= 3 && !au.marks && await p.evaluate(() => !document.getElementById('staj')), T + 'audio offers its choices in the band ' + JSON.stringify(au));
+    const off = await p.evaluate(() => { const f = (document.getElementById('srcface') || document.getElementById('stuni')).getBoundingClientRect(), cx = f.x + f.width / 2, cy = f.y + f.height / 2;
+      return [...document.querySelectorAll('#fvband button')].filter(x => { const r = x.getBoundingClientRect(); return r.width < 44 || r.height < 44 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || r.left < -1
+        || Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom)) < Math.min(f.width, f.height) / 2 - 2; }).length; });
+    ok(off === 0, T + 'every choice is whole on the screen and clear of the circle');
     if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'audio-' + W + 'x' + H + '-' + theme + '.png') });
-    /* the gate still sees a stray line while the panel is open */
+    /* the gate still sees a stray line while the band is open */
     await p.evaluate(() => { const x = document.createElement('p'); x.id = 'stray'; x.textContent = 'A stray line'; x.style.cssText = 'position:fixed;left:40px;top:200px;z-index:60'; document.body.appendChild(x); });
     ok((await look(p)).words.join() === 'A stray line', T + 'a stray line is still caught');
     await p.evaluate(() => document.getElementById('stray').remove());
     await p.click('#stcd-audio'); await clean('choices shut', 500);
-    ok(await p.evaluate(() => !document.getElementById('staj')), T + 'a second press shuts them');
-    await p.click('#stcd-audio'); await p.click('#staj [data-aj=life]'); await p.waitForTimeout(700);
-    ok(await p.evaluate(() => S.tab === TAB.JOURNEY && MEDV.fam === 'life' && !document.getElementById('staj')), T + 'a choice goes there and shuts them');
+    ok((await band()).line === null, T + 'a second press shuts them');
+    await p.click('#stcd-audio'); await p.click('#fvband button:text-is("Something else")'); await p.click('#fvband button:text-is("My life")'); await p.waitForTimeout(700);
+    ok(await p.evaluate(() => S.tab === TAB.JOURNEY && MEDV.fam === 'life' && !document.getElementById('fvband')), T + 'a choice goes there and shuts them');
     await p.evaluate(() => { setTab(TAB.STORY); render(); }); await p.waitForTimeout(600);
 
     if (!sound) ok((await look(p)).mark, T + 'a voice that cannot play is a mark on Talk');
