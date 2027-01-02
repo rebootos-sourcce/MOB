@@ -180,6 +180,7 @@ function hubSetTake(v,armed){
  a=a&&a.kind==='set'?a:null; q=q&&q.pid===CURP.id?q:null;
  var x=a||q; if(!x||Date.now()-x.at>HUB_SET_MS)return false;
  if(x.k==='av7')return hubAvTake(v,t,x,!!a);
+ if(x.k==='close')return hubCloseTake(v,t,x);
  /* asked for more, a stop or a no is the end of the list and not a setup left off */
  if(x.more&&!a&&(HUBS_STOP.test(t)||HUBS_NOMORE.test(t))){hubSay(hubSetDone(x)); return true;}
  /* a thread reads its own no and not now: on an offer they rest that thread (ui/hubthread.js) */
@@ -349,6 +350,7 @@ function hubSetRun(a){
  if(showOnly())return hubExample();
  if(a.k==='thread')return hubThrRun(a);
  if(a.k==='av7')return hubAvRun(a);
+ if(a.k==='close')return hubQuick('',false,undefined,a.ids,true,true);
  if(a.k==='point'){
   if(!hubSetPointSave(a))return HUB_SET_NOT;
   HUB.did=true; return hubSetRitOffer('Saved.')||'Saved.'+fhArch();}
@@ -381,6 +383,7 @@ function hubSetRun(a){
 function hubSetNo(a){
  if(a.k==='thread')return hubThrNo(a);
  if(a.k==='av7')return hubAvNo(a);
+ if(a.k==='close'){hubCloseMark('no',a.mask); return 'Okay. It stays where it is.';}
  if(a.k==='point')return hubSetRitOffer('Okay, not saved there.')||'Okay, not saved there.'+fhArch();
  if(a.k==='rstart')return 'Okay. It\u2019s here when you want it.'+fhArch();
  if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit,more:a.more},hubLn('keep_no')+' '+(a.more?hubLn('av_more').replace(/^[^.?]*\. /,''):hubLn(a.step==='be'?'av_be':'av_shed')));

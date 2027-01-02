@@ -290,3 +290,48 @@ function hubAvRun(a){
 function hubAvNo(a){
  if(a.step==='vision')return hubAvAsk({step:'vision',i:0},'Okay, that stays out. '+HUB_AV7_VISION);
  return hubAvStayAt(a.i,'Okay, that stays out.');}
+
+/* ---------------- "you're close", 2 January ----------------
+   His words: "you're close to like releasing your child mask on your anxiety.
+   That, do you want to release it?" Said only off what the record shows: what a
+   release of theirs has let go of under a mask (its receipts, run to the end)
+   against what is still carried there. A number that moved for any other reason
+   counts for nothing. Once a day at most, on coming back (ui/cqname.js), and a
+   mask they said no to is not offered again. */
+var HUB_CLOSE_KEY='source.youreclose', HUB_CLOSE_MIN=3, HUB_CLOSE_SHARE=0.7;
+function hubCloseMem(){try{var o=JSON.parse(STORE.get(HUB_CLOSE_KEY)||'{}')[CURP.id]; return o&&typeof o==='object'?o:{};}catch(e){return {};}}
+function hubCloseMark(k,v){try{var o=JSON.parse(STORE.get(HUB_CLOSE_KEY)||'{}'); if(!o||typeof o!=='object')o={};
+ var m=o[CURP.id]||(o[CURP.id]={}); if(k==='no')(m.no||(m.no={}))[v]=1; else m[k]=v; STORE.set(HUB_CLOSE_KEY,JSON.stringify(o));}catch(e){}}
+function hubCloseOf(r,rc,no){
+ if(!r||r.unread)return null;
+ var held=r.carrying||[], left={}, done={}, best=null;
+ held.forEach(function(n){left[n.i]=1;});
+ (rc||[]).forEach(function(c){if(c&&!c.halted&&!c.undone)(c.addr||[]).forEach(function(i){if(BY[i]&&!left[i])done[i]=1;});});
+ (r.maskRing||[]).forEach(function(m){
+  if(no&&no[m.nm])return;
+  var l=held.filter(function(n){return m.bands.indexOf(n.b)>=0;});
+  var d=Object.keys(done).filter(function(i){return m.bands.indexOf(BY[i].b)>=0;}).length, share=l.length?d/(d+l.length):0;
+  if(d>=HUB_CLOSE_MIN&&share>=HUB_CLOSE_SHARE&&(!best||share>best.share))best={m:m.nm,l:l,share:share};});
+ if(!best)return null;
+ var feel=''; best.l.some(function(n){return !!(feel=hubFeels([n.i]));});
+ if(!feel)return null;
+ var row=MASKS.filter(function(x){return x.nm===best.m;})[0];
+ return {mask:best.m,ids:best.l.map(function(n){return n.i;}),
+  line:'You\u2019re close to releasing your '+maskSay(best.m)+' mask on '+feel+'.'+(row&&row.v?' That\u2019s the part that '+row.v+'.':'')+' Do you want to release it?'};}
+/* what may be said now, or null */
+function hubClose(){
+ if(!CURP||showOnly()||typeof QUICK_RELEASE_ENABLED!=='undefined'&&!QUICK_RELEASE_ENABLED)return null;
+ var m=hubCloseMem(); if(m.day===new Date().toDateString())return null;
+ var b=meterBudget(CURP); if(!b.allow||!(b.left>0))return null;
+ try{var c=hubCloseOf(compute(),rcptOf(CURP.id,false),m.no);
+  return c&&(typeof srcLineOk!=='function'||srcLineOk(c.line,{kind:'reading'}))?c:null;}catch(e){return null;}}
+/* it was said: spent for today, and its yes and no wait */
+function hubCloseHeard(c){
+ hubCloseMark('day',new Date().toDateString());
+ if(!HUB.armed&&!HUB.set){hubSetArm({k:'close',ids:c.ids,mask:c.mask,say:c.line},'Do you want to release it?','',true);}}
+/* a yes or a no is the app's. Anything else leaves the offer and is the talk's */
+function hubCloseTake(v,t,x){
+ var y=hubSetYes(v);
+ if(HUB_YES.test(t)||HUBS_READY.test(t)||/^(?:release it|i do|yes release it)$/.test(t)||y&&!y.rest){if(hubStaged(x)){hubAnswer('confirm',x); return true;} return false;}
+ if(HUB_NO.test(t)){hubAnswer('decline',x); return true;}
+ return false;}

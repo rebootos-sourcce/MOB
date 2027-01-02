@@ -141,6 +141,26 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
     await p.click('#stcd-avatar'); await p.waitForTimeout(300);
   }
   await p.setViewportSize({ width: 1440, height: 900 });
+  console.log('\n=== you are close ===');
+  await blank(p); await p.evaluate(() => { HUB.set = null; HUB.armed = null; FV.band = null; STORE.set(HUB_CLOSE_KEY, '{}'); });
+  const close = await p.evaluate(() => {
+    const ring = [{ nm: 'Child', bands: ['Root', 'Sacral'] }], root = Object.keys(BY).map(k => BY[k]).filter(n => n.b === 'Root' && hubFeels([n.i])).slice(0, 5);
+    const r = held => ({ unread: false, maskRing: ring, carrying: held }), rc = (ids, halted) => [{ addr: ids.map(n => n.i), halted: !!halted }];
+    const o = { yes: hubCloseOf(r([root[4]]), rc(root.slice(0, 4))), halted: hubCloseOf(r([root[4]]), rc(root.slice(0, 4), true)),
+      noRelease: hubCloseOf(r([root[4]]), []), farOff: hubCloseOf(r(root), rc(root.slice(0, 3))), nothingLeft: hubCloseOf(r([]), rc(root)),
+      saidNo: hubCloseOf(r([root[4]]), rc(root.slice(0, 4)), { Child: 1 }) };
+    window.__was = [compute, rcptOf]; compute = () => r([root[4]]); rcptOf = () => rc(root.slice(0, 4));
+    o.now = hubClose(); o.left = root[4].i; return o; });
+  ok(close.yes && /^You.re close to releasing your Child mask on [a-z ]+\. That.s the part that gets small so somebody else decides\. Do you want to release it\?$/.test(close.yes.line), 'said off what was released against what is left', close.yes);
+  ok(!close.halted && !close.noRelease && !close.farOff && !close.nothingLeft && !close.saidNo, 'never off a stopped release, no release, far off, nothing left or a no', close);
+  ok(close.now && close.now.ids.join() === String(close.left), 'the release it offers is what is left', close.now);
+  l = await p.evaluate(() => { const c = hubClose(); hubSay(c.line); hubCloseHeard(c); return c.line; }); await p.waitForTimeout(600);
+  ok((await p.evaluate(() => [...document.querySelectorAll('#fvband button')].map(x => x.textContent).join())) === 'Release it,Not now', 'her question shows with its two choices');
+  ok((await p.evaluate(() => hubClose())) === null, 'never twice in a day');
+  l = await say(p, 'no'); ok(l === 'Okay. It stays where it is.' && (await p.evaluate(() => { hubCloseMark('day', ''); return hubClose(); })) === null, 'a no is a no', l);
+  await p.evaluate(() => { STORE.set(HUB_CLOSE_KEY, '{}'); HUB.done = null; hubCloseHeard(hubClose()); });
+  l = await say(p, 'yes'); ok(/minute/.test(l) && !/\u201crelease\u201d/.test(l), 'a yes goes to the release, which asks how long first', l);
+  await p.evaluate(() => { compute = __was[0]; rcptOf = __was[1]; HUB.set = null; HUB.armed = null; FV.band = null; });
   const danger = await p.evaluate(() => { HUB.set = { k: 'av7', step: 'q1', i: 0, at: Date.now(), pid: CURP.id, line: 'x' }; return [srcSafe('I keep thinking about killing myself'), hubSetTake('I keep thinking about killing myself', null)]; });
   ok(danger[0] && danger[1] === false, 'danger words are never taken as an answer', danger);
   const leaked = sent.filter(s => /steady|calm dad|furniture|yell/i.test(s)); ok(!leaked.length, 'nothing they said here was sent anywhere', leaked.slice(0, 3));

@@ -110,6 +110,8 @@ function friendAppTurn(v){
  var armed=HUB.armed;
  /* an avatar question with a yes on it: every answer is the app's, none goes to the talk */
  if(armed&&armed.k==='av7'&&armed.kind==='set')return true;
+ /* "you're close": a yes or a no is the app's, anything else is the talk's */
+ if(armed&&armed.k==='close'&&armed.kind==='set')return HUB_YES.test(hubNorm(v))||HUB_NO.test(hubNorm(v));
  /* the answer to the first arrival's one question is the app's, which leads them on from it (ui/cqname.js) */
  if(armed&&armed.kind==='welcome'&&hubStaged(armed)){var wm=cqWelcomeMeans(v); if(wm==='answer'){cqRestStart(v); HUB.armed=null; return false;} return !!wm;}
  if(!armed&&!HUB.set&&HUB.first&&cqRestTake(v)){hubCardPaint(); return false;}

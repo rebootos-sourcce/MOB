@@ -390,6 +390,9 @@ function fvBandPaint(row,busy){
     words with that service's choices and never only as sound */
  if(!FV.band&&!busy&&a&&a.kind==='five'&&a.pid===CURP.id&&hubStaged(a)){
   var own=fvBeat(a.btn); FV.band={k:a.btn,pid:CURP.id,line:a.line,go:own.go,answer:null,sig:fvSig(),offered:true};}
+ if(!FV.band&&!busy&&a&&a.kind==='set'&&a.k==='close'&&a.pid===CURP.id&&hubStaged(a)){
+  var yn=function(label,v){return fvGo(label,function(){HUB.done=null; hubTry(v);});};
+  FV.band={k:'release',pid:CURP.id,line:a.say,go:[yn('Release it','yes'),yn('Not now','no')],answer:null,sig:fvSig(),offered:true};}
  var b=FV.band;
  if(b&&!FV.choosing&&b.sig!==fvSig()){
   var kept=fvKept(b);

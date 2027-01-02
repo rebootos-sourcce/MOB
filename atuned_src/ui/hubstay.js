@@ -255,6 +255,7 @@ function hubStay(v,armed){
  if(HUB.pressing||HUB.story||typeof srcSafe!=='function'||srcSafe(v)||(typeof stSafe==='function'&&stSafe()))return null;
  /* the seven avatar talks read their own turns (ui/hubavatar.js) */
  if((armed&&armed.k==='av7')||(!armed&&HUB.set&&HUB.set.k==='av7'))return null;
+ if(armed&&armed.k==='close')return null;
  /* QUIET: nothing is said, and whatever was waiting waits on, its clock started again */
  var hush=hubSetHush(v);
  if(hush&&!hubRunning()){
