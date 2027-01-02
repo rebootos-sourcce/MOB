@@ -2452,7 +2452,9 @@ function bmDrawWeb(g,q,v,name){
  var k=clamp(((q.o.w||0)-3.5)/3,0,1), pull={cx:1,hy:.72,sup:.5}[q.k];
  var mx=0,my=0;ends.forEach(function(e){mx+=e.x;my+=e.y;});mx/=ends.length;my/=ends.length;
  /* the shared path runs a third of the way from the mark to the middle of its places */
- var tx=hx+(mx-hx)*.36, ty=hy+(my-hy)*.36;
+ /* NO WIRE CROSSES A LETTER, 2 January: the back figure's wires leave from past the right end of the names */
+ var wx=hx; if(bmTwin()&&v===1&&BM.nameEnd)wx=bmS2W(BM.nameEnd,bmW2S(hx,hy,1)[1],1)[0];
+ var tx=wx+(mx-wx)*.36, ty=hy+(my-hy)*.36;
  var W=ends.map(function(e){
   var t=clamp(((e.n.susc||1)-.45)/.85,0,1), dx=e.x-tx, dy=e.y-ty, len=Math.hypot(dx,dy)||1,
     side=(e.i%2)?-1:1, fan=T.length>1?e.i/(T.length-1)-.5:0,
@@ -2460,7 +2462,7 @@ function bmDrawWeb(g,q,v,name){
     ax=tx, ay=ty, bx=tx+dx*.55-dy/len*bow, by=ty+dy*.55+dx/len*bow;
   if(!bmCalm()&&k>.5){BM.moves=true; var am=1.6*px*(k-.5)*2, ph=bmHash(e.n.i+e.i)*BMTAU;
    bx+=Math.sin(BM.t*BMTAU*9+ph)*am;by+=Math.sin(BM.t*BMTAU*11+ph*1.7)*am;}
-  return {x0:hx,y0:hy,ax:ax,ay:ay,bx:bx,by:by,x1:e.x,y1:e.y,sq:clamp(e.n.sq||0,0,10),c:bmSeatC(FIELD_SEAT[e.n.b]||e.n.b),t:t,ghost:e.ghost,i:e.i};});
+  return {x0:wx,y0:hy,ax:ax,ay:ay,bx:bx,by:by,x1:e.x,y1:e.y,sq:clamp(e.n.sq||0,0,10),c:bmSeatC(FIELD_SEAT[e.n.b]||e.n.b),t:t,ghost:e.ghost,i:e.i};});
  /* and each thread weighs what its own address holds, as the Field's marks and chords do */
  var wd=function(w){return (.55+.085*w.sq)*px;}, al=(.34+.22*k)*(W.length>40?.8:1);
  g.save();bmTf(g);g.lineCap='round';g.lineJoin='round';g.globalAlpha=clamp(p/.25,0,1);
@@ -2468,12 +2470,12 @@ function bmDrawWeb(g,q,v,name){
   g.strokeStyle=bmRgba(w.c,w.ghost?al*.55:al);g.lineWidth=wd(w);g.stroke();g.setLineDash([]);});
  /* the twist, only on the shared path: thin and low, one strand a saboteur, closing to the mark at one end and into
     the wires at the other */
- var dx=tx-hx, dy=ty-hy, len=Math.hypot(dx,dy)||1, nx=-dy/len, ny=dx/len,
+ var dx=tx-wx, dy=ty-hy, len=Math.hypot(dx,dy)||1, nx=-dy/len, ny=dx/len,
    R=Math.min(6,2.4+T.length*.2)*px, turns=Math.max(1,len/(26*px)), N=Math.max(12,Math.ceil(len/(2*px))),
    tone=bmMix(bmSeatC(FIELD_SEAT[ends[0].n.b]||ends[0].n.b),[200,208,220],.6);
  for(var i=0;i<T.length;i++){g.beginPath();
   for(var j=0;j<=N;j++){var s=j/N, off=R*Math.sin(Math.PI*s)*Math.sin(BMTAU*(turns*s*u+i/T.length));
-   var x=hx+dx*s+nx*off, y=hy+dy*s+ny*off; if(j)g.lineTo(x,y);else g.moveTo(x,y);}
+   var x=wx+dx*s+nx*off, y=hy+dy*s+ny*off; if(j)g.lineTo(x,y);else g.moveTo(x,y);}
   g.strokeStyle=bmRgba(tone,.5);g.lineWidth=.8*px;g.stroke();}
  /* the tension, running, on the Field's spacing and speed */
  if(!bmCalm()&&p>=1){BM.moves=true; W.forEach(function(w){var per=(96-48*w.t)*px, sp=(16+68*Math.sqrt(w.t))*px;
@@ -2515,6 +2517,10 @@ function bmHubPlace(){
  var put=function(h,sx,sy){h.named=top.indexOf(h)>=0;
   h.at=[0,1].map(function(v){var w=bmS2W(sx,sy,v);return {x:w[0]-bmVX(v),y:w[1]};});h.x=h.at[0].x;h.y=h.at[0].y;};
  top.forEach(function(h,i){put(h,cx-64,y0+i*46);});
+ /* where the longest name ends */
+ var g=BM.ctx, wide=0; g.save();g.font='700 15px Onest,system-ui,sans-serif';
+ top.forEach(function(h){h.o.nm.split(/ (?=[+\/] )/).forEach(function(t){wide=Math.max(wide,g.measureText(t.replace(/^([+\/]) /,'')+' +').width);});});g.restore();
+ BM.nameEnd=cx-64+BMHUBR+3+3*BMRINGS[Q.k]+7+wide+6;
  rest.forEach(function(h,j){put(h,cx-66+(j%7)*22,y0+top.length*46-10+Math.floor(j/7)*24);});}
 function bmDrawHubs(g,vs){
  var Q=BM.q; if(!Q)return;
