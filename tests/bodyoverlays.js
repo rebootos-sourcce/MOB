@@ -59,6 +59,16 @@ const BODY=['addr','npath','flow','nadi','mer'], PAT=['sab','cx','hy','sup','mas
  ok(n>1500,'BO5 Nerves on draws the nerves, '+n+' pixels');
  await set(['flow']); await grab('f'); await set(['flow','npath']); await grab('fn'); const fn=await diff('f','fn');
  ok(fn>1500,'BO5 and with Flow on it still does, '+fn+' pixels');
+ /* CHANNELS SAY SOMETHING, 2 January: "Channels are showing me that they're impaired, but it doesn't tell me anything" */
+ await set(['nadi']); await p.evaluate(()=>{PMPICK=null;INS_SEL=null;BM.chanSel=null;insRefresh();}); await p.waitForTimeout(300);
+ const said=await p.evaluate(()=>document.getElementById('insight').innerText.replace(/\s+/g,' '));
+ ok(/Left cord \(Ida\)/.test(said)&&/Right cord \(Pingala\)/.test(said)&&/Middle cord \(Sushumna\)/.test(said)&&/percent open|run open/.test(said),'BO6 Insight names the three cords: '+said.slice(0,120));
+ const at=await p.evaluate(()=>{const P=BM.chanHit[0].cords[0].P,q=P[Math.floor(P.length*.42)],s=bmW2S(q[0],q[1],0),r=BM.cv.getBoundingClientRect();return {x:r.left+s[0],y:r.top+s[1]};});
+ await p.mouse.move(at.x,at.y); await p.waitForTimeout(300); await p.mouse.click(at.x,at.y); await p.waitForTimeout(500);
+ const hit=await p.evaluate(()=>({k:BM.chanSel&&BM.chanSel.k,t:document.getElementById('insight').innerText.replace(/\s+/g,' ')}));
+ ok(hit.k==='ida'&&/The left cord (is squeezed|runs open) at the /.test(hit.t),'BO6 a press on the left cord answers for that stretch: '+hit.k+' '+hit.t.slice(0,120));
+ await p.evaluate(()=>bmOvToggle('nadi'));
+ ok(await p.evaluate(()=>!BM.chanSel),'BO6 switching Channels off puts the stretch down');
  ok(errs.length===0,'no page errors: '+errs.join(' | '));
  await b.close();
  console.log('===== bodyoverlays: '+P+' passed, '+F+' failed =====');

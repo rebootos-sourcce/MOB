@@ -262,9 +262,11 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     over:P.filter(q=>Math.abs(q[1]-m.cut)<(BMGAP-3)*px).length,
     dashed:dash.some(d=>d[1]&&bmChanOf(C,d[0][d[0].length>>1][1])===i)};});
   /* what the gates alone put beside the channel at each break */
+  /* CHANGED 2 January: lights now climb the cords, and a moving dot is not a gate */
+  const lights=window.bmCordLights; window.bmCordLights=function(){};
   __white(); const c=__chan(), gates=window.bmDrawGates; window.bmDrawGates=function(){}; const bare=__chan(); window.bmDrawGates=gates;
   bmAct(1); const gate=C.map(m=>c.sum(m.cut,9,16,-8,8)-bare.sum(m.cut,9,16,-8,8)>300);
-  __hueBack(); return {seats,gate};},name);
+  __hueBack(); window.bmCordLights=lights; return {seats,gate};},name);
  let gor, tom;
  await t('BC9: a stretch is smooth where its centre is open, ragged where impaired, stopped where blocked, as the words say',async()=>{
   gor=await read('Gordon'); tom=await read('Tomas');

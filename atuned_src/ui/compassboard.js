@@ -211,7 +211,7 @@ var CBOARD=(function(){
 
  /* ---------- state of the piece ---------- */
  var P=null,cv,g,host=null,face,hits,btns={},S1=1,DPR=1,WP=1100,HP=944,OX=0,OY=0,STK=false;
- var t0=0,selC=0,cwake={},selI=-1,selT=0,hoverI=-1,hoverC=0,still=false,arriving=false,wakeT={},raf=0,deliverAt=-1e9,youAnim=null,releaseAt={},ans=null,USED=[],hoverL='';
+ var t0=0,selC=0,cwake={},selI=-1,selT=0,hoverI=-1,hoverC=0,still=false,arriving=false,wakeT={},raf=0,deliverAt=-1e9,youAnim=null,releaseAt={},ans=null,USED=[],hoverL=''; var drawnAt=0;
  /* what each person's board last drew, so a change that really happened to the record can be played once */
  var MEM={};
  var DRAW=2.3,sounded=false;
@@ -666,7 +666,11 @@ var CBOARD=(function(){
  function alive(){return !!(P&&host&&host.isConnected&&cv&&cv.parentNode===host);}
  function tick(){raf=0;if(!alive()||document.hidden)return;
   if(rbStill()){still=true;draw();return;}
-  frame(now());raf=requestAnimationFrame(tick);}
+  /* THIRTY A SECOND AT REST, 2 January: the whole board was painted sixty times a second with nobody touching it, and
+     all that moves then is a slow breath and drifting light. An arrival, a walk or an answer gets every frame */
+  var t=now(), busy=(arriving&&t<DRAW+2)||!!youAnim||(ans&&t-ans.t<1.5)||t-selT<1.5;
+  if(busy||Math.abs(t-drawnAt)>.031){drawnAt=t;frame(t);}
+  raf=requestAnimationFrame(tick);}
  function draw(){if(alive())frame(still?99:now());}
  /* one frame on demand while the loop is off */
  function poke(){if(still)draw();}
