@@ -228,7 +228,8 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     g('THE LEFT MENU, at ' + w);
     const p = await fresh(browser, w, h, { seen: true }); await p.evaluate(() => { localStorage.setItem(AVS_ARRIVED, '1'); }); await toAvatar(p); await toMenu(p); await p.waitForTimeout(900);
     const M = await p.evaluate(() => { const R = e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, b: r.bottom, r: r.right }; };
-      const g = document.querySelector('#avrail [data-avtest]').parentElement, t = document.querySelector('#avrail .avr-tiles');
+      /* CHANGED 2 January 2027: the menu's top is the Field's one strip of tiles; .avr-tiles is a group inside it with no box */
+      const g = document.querySelector('#avrail [data-avtest]').parentElement, t = document.querySelector('#avrail .avr-strip');
       return g && { g: R(g), t: R(t), b: [...g.querySelectorAll('[data-avtest]')].map(b => Object.assign(R(b), { k: b.dataset.avtest, t: b.textContent.trim(), ic: !!b.querySelector('svg'), tip: !!b.dataset.tip })),
         cut: [...g.querySelectorAll('[data-avtest]')].some(b => b.scrollWidth > b.clientWidth + 1 || b.querySelector('span').getClientRects()[0].height > 24) }; });
     ok(M && M.b.map(b => b.k).join() === 'signal,observer' && M.b.map(b => b.t).join() === 'Signal test,Observer test', 'two entries, the signal test first');
