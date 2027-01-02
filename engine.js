@@ -5380,6 +5380,24 @@ var PRACTICE=[
     step done. With none left it is not offered (ritRefineOpen). Last in the
     list, so it is never the practice a seat calls for ahead of one already
     there. own: it is the person's to add and no seat calls for it (ritFor). */
+ /* THE FIVE STARTER DAYS, 2 January, his order: "Starter rituals", one a day for a new person, five minutes each.
+    They are the five pitched to him on 1 January from his own techniques. own: they are the person's to add,
+    so no seat calls one and nothing he already has is reordered (engine/starter.js reads which day it is) */
+ {own:1, k:'s_land', nm:'Land', track:'Body', min:5, tier:1,
+  d:'Ten out breaths, each one longer.',
+  how:'Sit with both feet on the floor. Picture a balloon in your belly. Breathe out ten times, each breath longer than the one before. Take with you: I am here.'},
+ {own:1, k:'s_count', nm:'Count to 20', track:'Mind', min:5, tier:1,
+  d:'Count your out breaths to 20.',
+  how:'Sit up. Count each out breath, up to 20. When your mind wanders, go back to zero. Take with you: I can start again.'},
+ {own:1, k:'s_spot', nm:'One Tight Spot', track:'Somatic', min:5, tier:1,
+  d:'One tight place. Say: I surrender.',
+  how:'Sit or lie down. Find the one tightest place in your body. Each time you breathe out, say: I surrender. Let the place be as it is. Take with you: I can let this be here.'},
+ {own:1, k:'s_putdown', nm:'Put It Down', track:'Mind', min:5, tier:1,
+  d:'Four words for one thing you carry.',
+  how:'Sit with your hands open. Think of one thing you are carrying. Say these in turn, a few breaths on each: letting go, giving up, surrender, forgive. Take with you: I put it down for today.'},
+ {own:1, k:'s_pick', nm:'Pick One', track:'Mind', min:5, tier:1,
+  d:'One intention for the day.',
+  how:'Stand up. Say one thing you mean to do or be today, out loud, in a few words. Take three breaths on it. Take with you the words you said.'},
  {own:1, k:'refine', nm:'Refine CQ', track:'Somatic', min:1, tier:1,
   d:'One CQ question, answered with SeaQ.',
   how:'Press Answer on the ritual, or open Refine CQ on the Avatar page.'}
@@ -19929,7 +19947,7 @@ const TABDEF=[
  /* MEDITATIVE JOURNEYS, under Play, 26 December, his words: "these audio
     journeys ... Place this under play". Integer 20, host #jrny,
     ui/meditation.js. */
- {k:TAB.JOURNEY, id:'jrny',  nm:'Meditative journeys', cls:'tab-journey', sec:'play'},
+ {k:TAB.JOURNEY, id:'jrny',  nm:'Journeys', cls:'tab-journey', sec:'play'},
  /* THE MASKS HAVE THEIR OWN DOOR, AFTER COMPASS, in the order he gave. Round
     LE, his words, marked urgent: "the point cloud data and the masks should
     be under the play tab. It should go field intake compass mask
@@ -22087,6 +22105,22 @@ function planOnePlan(){
  SIGHT.forEach(function(g){g.need='one';});
  PLAN_BY.four.d=PLAN_BY.four.d.replace('Tier 3','Tier 1');}
 if(PLAN_ONE_PLAN)planOnePlan();
+/* THE ALPHA PRICE, ruled 1 January: tier one is $19.99 a month, and an alpha tester pays 13.99 for the first
+   year. Checkout takes it only once the server holds the price and the coupon, so this file does not decide
+   when: the host asks (GET /v1/price) and hands the answer in, and every screen says $19 until it is yes. A
+   figure typed as live here would be shown by a build and charged by nobody */
+const PLAN_ALPHA_PRICE={full:19.99, first:13.99};
+var PLAN_ALPHA=false;
+function planAlpha(on){
+ if(!PLAN_ONE_PLAN)return;
+ PLAN_ALPHA=on===true; PLAN_PRICE.one=PLAN_ALPHA?PLAN_ALPHA_PRICE.full:19;}
+/* THE ORDER ON A CARD, 2 January, after he saw 13.99 in the big figure and asked why tier one was not 19.99. His
+   words: "show the price at $20 or 19.99 or whatever it is, and then just say 30% off". So the big figure is the
+   full price and these two lines go under it, in this order */
+const PLAN_ALPHA_SAYS=['30% off for alpha, as a thank you','You pay $'+PLAN_ALPHA_PRICE.first+' a month for your first year.'];
+function planUnder(k){ return PLAN_ALPHA&&k==='one'?PLAN_ALPHA_SAYS.slice():[]; }
+/* the same two as one sentence pair, for a button's spoken label */
+function planThen(k){ return planUnder(k).join('. '); }
 /* TALKING TIME, in minutes a month. The server counts it and refuses past it
    (reboot-os, src/talk.js); these are the two figures a card may promise, and
    they are typed once, here. 30 on free is the team's pick. */
@@ -22116,7 +22150,7 @@ function planSeen(b){ PLAN_SEEN=(b&&typeof b==='object')?{paid:b.paid, currency:
 function planMyPrice(k,pl,now){
  if(k!=='one'||!PLAN_ONE_PLAN||planState(pl,now)!=='live'||pl.tier!=='one')return planPrice(k);
  var m=PLAN_SEEN;
- return (m&&m.currency==='usd'&&(m.paid===1200||m.paid===1900))?m.paid/100:null;}
+ return (m&&m.currency==='usd'&&[1200,1900,1399,1999].indexOf(m.paid)>=0)?m.paid/100:null;}
 
 /* THE LADDER, READ FOR A COMPARISON. One row per tier a person can be on, the
    gift left out because it is given once and never chosen. Each row says what
@@ -34477,6 +34511,31 @@ function practiceFromLegacy(p,plans,now){
  return {ok:!errs.length, errs:errs, P:V, entries:entryMap,
   plans:byPlan.map(function(b){return {plan:b.pl.id, ritual:b.r.id, protocol:b.r.protocol_id};}),
   orphans:Object.keys(orphan).length, notes:notes};}
+/* ============================================================
+   FIVE STARTER DAYS. One short ritual a day for a new person. Which day it is comes off the rituals already on
+   the record, so there is no new field to save, migrate or lose: a day is done when its ritual was marked done,
+   and the next one waits for the next calendar day, because five pressed in one sitting is a list and not
+   five days.
+   ============================================================ */
+const STARTER_KEYS=['s_land','s_count','s_spot','s_putdown','s_pick'];
+/* today is the app's day number (pracDay). after: the fifth was done before yesterday, so the card has had
+   its say and leaves */
+function starterRead(p,today){
+ var on={};
+ ((p&&p.rituals)||[]).forEach(function(x){
+  if(!x||x.done===false)return;
+  var d=pracDay(x.t);
+  (x.steps||[]).forEach(function(k){ if(STARTER_KEYS.indexOf(k)>=0&&(on[k]===undefined||d<on[k]))on[k]=d; });});
+ var done=STARTER_KEYS.filter(function(k){return on[k]!==undefined;});
+ var last=done.length?Math.max.apply(null,done.map(function(k){return on[k];})):null;
+ var k=STARTER_KEYS.filter(function(x){return on[x]===undefined;})[0]||null;
+ return {done:done, k:k, day:k?STARTER_KEYS.indexOf(k)+1:STARTER_KEYS.length,
+  wait:!!k&&last===today, finished:!k, after:!k&&last<today-1};}
+/* who is offered it: anybody who has started, and a new person (ritNewcomer) who has not */
+function starterShows(p,today){
+ var r=starterRead(p,today);
+ return !r.after&&(r.done.length>0||ritNewcomer(p));}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{STARTER_KEYS:STARTER_KEYS,starterRead:starterRead,starterShows:starterShows});
 /* ============================================================
    VALUE FELT AFTER SESSION ONE.
 
@@ -60477,7 +60536,7 @@ var SEAQ_SELF=[
   t:'I listen for the words you keep using, and I ask about those. If we find a belief stuck in there, you can let it go, or keep it for later. I ask before I keep a story.',more:['release']},
  {k:'journal',ref:'journal|journal page',strict:true,go:'journal',ask:'how is the journal different from (?:the )?story',
   t:'Sometimes you read an old text and think, oh, I was mad. The Journal is where you do that with your day. Write what happened, and it shows you the beliefs hiding in your own words. Keep the ones you want to work on. Want to open it?',more:['bank']},
- {k:'journeys',ref:'meditative journeys?|journeys?|sleepscapes?',go:'meditative journeys',
+ {k:'journeys',ref:'meditative journeys?|journeys?|sleepscapes?',go:'journeys',
   t:'Some nights you\'re tired, and your head keeps the meeting going. This gives your ears something else to follow. There\'s one for sleep, one for calm, and one for work. Pick one and close your eyes. Want to go there?'},
  {k:'ritual',ref:'rituals?|ritual page',go:'ritual',
   t:'Letting go makes room, but the old habit knows the way back. A ritual is one small thing you do, on the days and time you pick. Do it enough, and it starts to run on its own, like brushing your teeth. Want to open it?',more:['ritual2','ritual3']},

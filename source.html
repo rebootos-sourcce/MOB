@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8547 2e87ec66 2027-01-02 16:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v8564 e375eedf 2027-01-02 17:32"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13774,19 +13774,19 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cs-g{display:flex;flex-direction:column;gap:6px;flex:none}
 .cs-st{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:calc(13px * var(--tk));line-height:20px;font-weight:600}
 .cs-st svg{color:color-mix(in srgb,var(--c) 70%,var(--ink))}
-.cs-r{background:var(--c);color:white;border-radius:14px;display:flex;flex-direction:column;padding:0 10px;box-sizing:border-box}
+.cs-r{background:var(--c);color:var(--k);border-radius:14px;display:flex;flex-direction:column;padding:0 10px;box-sizing:border-box}
 .cs-r.open{padding-bottom:4px;gap:6px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
 .cs button{font:inherit;color:inherit;cursor:pointer;margin:0}
 .cs-h,.cs-seat{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0;text-align:left;box-sizing:border-box}
 .cs-h{min-height:44px}
-.cs-seat{min-height:56px;padding:0 14px;border-radius:14px;background:var(--c);color:white}
-.cs .cs-seat{color:white}
+.cs-seat{min-height:56px;padding:0 14px;border-radius:14px;background:var(--c);color:var(--k)}
+.cs .cs-seat{color:var(--k)}
 .cs button:focus-visible{outline:3px solid var(--tw-acc,#2F6E92);outline-offset:2px}
-.cs-h .gl{flex:none;width:calc(20px * var(--tk));height:calc(20px * var(--tk));color:white;stroke:currentColor}
+.cs-h .gl{flex:none;width:calc(20px * var(--tk));height:calc(20px * var(--tk));color:var(--k);stroke:currentColor}
 .cs-nm{flex:1;min-width:0;font-size:calc(14px * var(--tk));line-height:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cs-m{display:flex;align-items:center;gap:4px;flex:none}
 .cs-pl{height:26px;padding:0 10px;border-radius:13px;background:white;color:black;font-size:12px;font-weight:700;box-sizing:border-box}
-.cs-pl.cs-op{background:none;color:white;border:1.5px solid white}
+.cs-pl.cs-op{background:none;color:var(--k);border:1.5px solid var(--k)}
 .cs-place{margin:0;font-size:13px;line-height:18px;text-wrap:pretty}
 /* the five pictures, each a button of 44 px or more */
 .cs-lvs{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 1px}
@@ -13807,6 +13807,42 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .tg-bd{min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;display:grid;place-items:center;background:white;color:firebrick;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .tg button.on .tg-w{text-decoration:underline;text-underline-offset:3px}
 .cs-pp{font-size:12px;font-weight:500;padding:10px 0}
+.cs-tn{display:none}
+/* THE PANEL'S CARDS TAKE THEIR LAW'S COLOUR, 2 January: the same solid fill as its bar on the left, the words in the ink
+   that reads on it, the buttons white with the family's own dark. Each card still says what it is by its word. A level's
+   three cards keep their purple, green and red */
+body.tab-compass #insight .cp-seat .cp-c,body.tab-compass #insight .cp-seat .go-mine{background:var(--c);color:var(--k);border-color:transparent}
+body.tab-compass #insight .cp-seat .cp-c :is(.cp-t,.cp-s,.cp-line,.cp-laws li,.nm,.mn,.cp-lk,.cp-lk span){color:var(--k)}
+html body.tab-compass #rpanel #insight .cp-seat .cp-c .cp-b{background:none;color:var(--bt)}
+html body.tab-compass #rpanel #insight .cp-seat .cp-c .cp-b>span{background:var(--tw-raise,#FFFFFF);color:var(--bt);border-color:var(--tw-raise,#FFFFFF)}
+html body.tab-compass #rpanel #insight .cp-seat .cp-c .cp-b:disabled>span{background:transparent;color:var(--k);border:1px solid var(--k);opacity:1}
+body.tab-compass #insight .cp-seat .cp-lk svg :not([fill="none"]){fill:var(--k)}
+body.tab-compass #insight .cp-seat .cp-lk svg [stroke]:not([stroke="none"]){stroke:var(--k)}
+body.tab-compass #insight .cp-seat .cp-rit{min-height:96px;display:flex;flex-direction:column;justify-content:center}
+body.tab-compass #insight .cp-seat .go-mine{width:100%;min-height:48px;flex:none}
+.cs-body{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cs button:active{transform:scale(.97)}
+/* THE PANEL NEVER SCROLLS AND NEVER JUMPS, 2 January: seven seat bars fill it, the open one is always the same height,
+   its laws are a row of tabs and one law is read at a time. A phone keeps the stacked cards */
+@media (min-width:721px) and (min-height:750px){
+html body.tab-compass #clrail .cs{flex:1 1 0;height:100%;overflow:hidden;padding:8px 3px 1px}
+.cs .cs-g{flex:1 1 0;min-height:44px}
+.cs .cs-g>.cs-seat{flex:1 1 0;min-height:0;height:100%}
+.cs .cs-g.cs-on{flex:0 0 280px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:20px 48px minmax(0,1fr);
+ column-gap:4px;row-gap:4px;background:var(--c);color:var(--k);border-radius:14px;padding:8px 10px;box-sizing:border-box}
+.cs .cs-on>.cs-st{grid-column:1/-1;grid-row:1}
+.cs .cs-on>.cs-st svg{color:var(--k)}
+.cs .cs-on>.cs-r{grid-column:var(--i);grid-row:2;background:none;padding:0;box-shadow:none;border-radius:10px;min-width:0;z-index:1}
+.cs .cs-on>.cs-r.open{grid-column:1/-1;grid-row:2/span 2;display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;z-index:0;background:var(--c)}
+.cs .cs-on .cs-h{flex-direction:column;justify-content:center;gap:1px;height:48px;min-height:48px;border-radius:10px;background:color-mix(in srgb,var(--k) 14%,transparent)}
+.cs .cs-on>.cs-r.open>.cs-h{grid-column:var(--i);grid-row:1;box-shadow:inset 0 0 0 2px var(--k)}
+.cs .cs-on .cs-h .cs-nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cs .cs-on .cs-h .cs-pl{height:18px;padding:0 6px;border-radius:9px}
+.cs .cs-on .cs-body{grid-column:1/-1;grid-row:2;gap:4px;overflow:hidden}
+.cs .cs-on .cs-tn{display:block;font-size:calc(14px * var(--tk));line-height:18px;font-weight:700}
+.cs .cs-on .cs-place{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-height:36px;flex:none}
+.cs .cs-on .cs-lvs{flex:none}
+}
 .cp-idea{margin-top:4px;font-size:15px;line-height:21px}
 .cp-lvl .cp-sc{margin-top:14px}
 .cp{display:flex;flex-direction:column;min-height:0;color:var(--tw-ink,#1B1714);padding-top:16px;box-sizing:border-box}
@@ -15807,7 +15843,7 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
    <button type="button" class="secb" data-sec="discover" aria-pressed="true"
     title="Discover. Quick release, Story and Journal."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 16.6L8.6 14.6L16.2 10L16.5 9.7L16.8 9.3L16.8 8.8L16.6 8.4L16.3 8.1L15.9 7.8L15.4 7.8L15 8L7.2 12.3L4.5 14L3.3 14.9L3.1 15.3L3.1 15.8L3.2 16.2L3.5 16.5L3.9 16.7L4.3 16.7Z" fill="var(--tw-art-7e3370,#7E3370)"></path><path d="M2.1 17.6L3 17.2L4.5 16.2L4.7 15.7L4.6 15.5L4.4 15.3L3.9 15.1L3.7 15.2L2 16L1.3 16.6L1.2 16.8L1.2 17.3L1.6 17.6Z" fill="var(--tw-art-ac5a9b,#AC5A9B)"></path><path d="M9.3 13L8.8 13.6L8.5 14.2L8.1 15.2L7.7 16.9L7.1 20.1L7 21.2L7.2 21.4L7.4 21.2L8.6 18.7L9.8 15.8L10.4 14.1L10.3 13.2L10.1 12.8L9.8 12.7L9.4 12.9Z" fill="var(--tw-art-ac5a9b,#AC5A9B)"></path><path d="M9.7 13.6L9.7 14.4L10.9 17.3L12.2 19.8L13.3 21.3L13.5 21.4L13.6 21.2L13 17.6L12.8 16.9L12 14.9L11.3 13.7L10.4 12.8L10.2 12.8L9.8 13L9.6 13.4Z" fill="var(--tw-art-ac5a9b,#AC5A9B)"></path><path d="M21.5 5.2L21.4 5.5L21.1 5.7L20.8 5.9L20.4 6L19.7 5.9L19.1 5.6L18.6 5.1L18.4 4.4L18.5 4L18.6 3.7L18.9 3.5L19.2 3.3L19.6 3.2L20.3 3.3L20.9 3.6L21.4 4.1L21.6 4.8Z" fill="var(--tw-art-d896c8,#D896C8)"></path></svg><span class="sn">Discover</span></button>
    <button type="button" class="secb" data-sec="play" aria-pressed="false"
-    title="Play. Field, Body, Compass, Meditative journeys and Avatar."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.1 2.8L15.6 4.8L19.5 8.3L19.4 7.6L19.6 7.3L14.2 14.7L15.2 14.6L9.8 7.4L9.7 7.3L9.5 7.9L9.4 7.8L12.9 4.8L14.7 2.9L14.4 3L15.8 4L16 4L16.4 3.9L16.6 3.5L16.5 3.3L15.5 2L15 1.6L14.2 1.8L12.1 3.4L8.7 6.5L7.9 7.2L7.8 8.3L13.7 16.2L15 16.3L15.6 15.8L21.8 7.6L21.3 6.5L17.2 2.9L15.2 1.6L14.9 1.4L14.6 1.4L14.2 1.5L14 1.6L13.8 1.9L13.8 2.2L13.9 2.5Z" fill="var(--tw-art-345a01,#345A01)"></path><path d="M9.4 8.2L12.6 8.3L19.8 8.2L20.2 8L20.4 7.6L20.2 7.2L19.8 7L13.3 6.9L9.8 7L9.2 7.1L8.9 7.4L8.9 7.8L9.2 8.1Z" fill="var(--tw-art-96b56a,#96B56A)"></path><path d="M14 3L13.9 6.2L14 14.8L14 15.1L14.2 15.2L14.3 15.4L14.6 15.4L14.8 15.4L15.1 15.2L15.2 15.1L15.2 14.8L15.3 6.2L15.2 3L15 2.6L14.6 2.4L14.2 2.6Z" fill="var(--tw-art-96b56a,#96B56A)"></path><path d="M14.1 15.3L13.3 16.2L12.7 17.8L12.3 17.6L11.1 17.4L10.2 17.3L9.7 17.4L8.8 17.9L6.6 19.8L5.8 20.2L3.1 21.2L3 21.3L3 21.4L3.1 21.6L3.2 21.6L5.4 21.3L6.5 21.1L7.2 20.7L9 19.5L9.5 19.3L9.9 19.3L11.3 19.7L12.2 19.9L12.7 19.8L13.3 19.5L14.2 18.8L14.5 18.4L14.9 17.6L15.1 16.9L15.2 15.6L15 15.2L14.6 15L14.4 15Z" fill="var(--tw-art-578320,#578320)"></path></svg><span class="sn">Play</span></button>
+    title="Play. Field, Body, Compass, Journeys and Avatar."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.1 2.8L15.6 4.8L19.5 8.3L19.4 7.6L19.6 7.3L14.2 14.7L15.2 14.6L9.8 7.4L9.7 7.3L9.5 7.9L9.4 7.8L12.9 4.8L14.7 2.9L14.4 3L15.8 4L16 4L16.4 3.9L16.6 3.5L16.5 3.3L15.5 2L15 1.6L14.2 1.8L12.1 3.4L8.7 6.5L7.9 7.2L7.8 8.3L13.7 16.2L15 16.3L15.6 15.8L21.8 7.6L21.3 6.5L17.2 2.9L15.2 1.6L14.9 1.4L14.6 1.4L14.2 1.5L14 1.6L13.8 1.9L13.8 2.2L13.9 2.5Z" fill="var(--tw-art-345a01,#345A01)"></path><path d="M9.4 8.2L12.6 8.3L19.8 8.2L20.2 8L20.4 7.6L20.2 7.2L19.8 7L13.3 6.9L9.8 7L9.2 7.1L8.9 7.4L8.9 7.8L9.2 8.1Z" fill="var(--tw-art-96b56a,#96B56A)"></path><path d="M14 3L13.9 6.2L14 14.8L14 15.1L14.2 15.2L14.3 15.4L14.6 15.4L14.8 15.4L15.1 15.2L15.2 15.1L15.2 14.8L15.3 6.2L15.2 3L15 2.6L14.6 2.4L14.2 2.6Z" fill="var(--tw-art-96b56a,#96B56A)"></path><path d="M14.1 15.3L13.3 16.2L12.7 17.8L12.3 17.6L11.1 17.4L10.2 17.3L9.7 17.4L8.8 17.9L6.6 19.8L5.8 20.2L3.1 21.2L3 21.3L3 21.4L3.1 21.6L3.2 21.6L5.4 21.3L6.5 21.1L7.2 20.7L9 19.5L9.5 19.3L9.9 19.3L11.3 19.7L12.2 19.9L12.7 19.8L13.3 19.5L14.2 18.8L14.5 18.4L14.9 17.6L15.1 16.9L15.2 15.6L15 15.2L14.6 15L14.4 15Z" fill="var(--tw-art-578320,#578320)"></path></svg><span class="sn">Play</span></button>
    <button type="button" class="secb" data-sec="flow" aria-pressed="false"
     title="Flow. Ritual sets what you will do. Accountability shows what you did."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.7 6.9L4.6 6.1L5.2 6L5.7 6L6.2 6.2L6.8 6.6L8.9 8.3L9.9 9L10.8 9.3L11.8 9.4L12.7 9.2L13.5 8.9L14.5 8.2L16.5 6.6L17.3 6.2L17.8 6L18.6 6L19.1 6.1L20.9 6.9L21.3 7.1L21.6 7L21.7 6.8L21.4 6.2L21.2 5.9L20.6 5.4L20 4.9L19.2 4.6L18.8 4.5L17.9 4.5L17 4.7L16.3 5.1L13.4 7.1L12.8 7.4L12.1 7.4L11.7 7.3L11 7L9.2 5.6L7.9 4.8L7 4.5L6.1 4.4L5.7 4.4L4.8 4.7L3.8 5.3L2.7 6.3L2.4 6.8L2.5 7Z" fill="var(--tw-art-005b50,#005B50)"></path><path d="M2.7 12.1L4.6 11.3L5.2 11.1L5.7 11.1L6.4 11.4L7.1 11.9L9.6 13.9L10.8 14.5L11.8 14.6L12.7 14.5L13.6 14.1L14.2 13.7L16.5 11.9L17.3 11.4L17.8 11.2L18.6 11.2L19.1 11.3L20.9 12.1L21.3 12.2L21.6 12.2L21.6 12L21.2 11.2L20.6 10.6L20 10.1L19.6 9.9L18.8 9.7L17.9 9.6L17 9.9L16.3 10.2L13.4 12.3L12.8 12.5L12.1 12.6L11.7 12.5L11 12.2L8.5 10.5L7.8 10.1L7 9.8L6.1 9.6L5.7 9.7L4.8 9.9L3.8 10.5L2.9 11.3L2.5 11.9L2.5 12.1L2.6 12.2Z" fill="var(--tw-art-2a8477,#2A8477)"></path><path d="M2.7 17.3L4.6 16.4L5.2 16.3L5.7 16.4L6.6 16.8L8.6 18.5L9.9 19.4L10.8 19.7L11.8 19.9L12.7 19.7L13.6 19.3L14.6 18.6L16.5 17L17.5 16.4L18.1 16.3L18.8 16.4L19.4 16.6L20.9 17.3L21.3 17.4L21.6 17.4L21.6 17.2L21.4 16.6L21.1 16.4L20.6 15.8L20 15.4L19.2 15L18.8 14.9L17.9 14.9L17 15.1L16.3 15.5L13.4 17.5L12.8 17.7L12.1 17.8L11.1 17.3L8.9 15.8L7.8 15.2L7 14.9L6.1 14.8L5.2 14.9L4.1 15.5L2.7 16.8L2.4 17.2L2.5 17.3Z" fill="var(--tw-art-79b7ab,#79B7AB)"></path></svg><span class="sn">Flow</span></button>
    <button type="button" class="secb" data-sec="embody" aria-pressed="false"
@@ -15872,7 +15908,7 @@ html body.snow #rit :is(.r9-dn,.r9-tl){color:#B4BEC2}
     <button type="button" class="vt tabtop" data-tabk="2" aria-pressed="false" title="Field. Everything you carry, on one wheel."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.6 5.3L18.2 6.1L18.9 7.1L19.6 8.5L20.1 10L20.4 11.2L20.4 12.8L20.3 13.8L20 15L19.6 15.9L19 17L18 18.2L17.3 18.9L16.2 19.6L15 20.1L13.4 20.5L12.5 20.5L11.2 20.5L10.6 20.4L9.1 20L7.6 19.3L6.4 18.4L5.3 17.2L4.4 15.9L3.9 14.7L3.7 14.1L3.5 12.5L3.5 11.2L3.7 9.7L4.3 8.2L5.1 6.8L5.9 5.7L6.8 4.8L8.5 3.8L9.8 3.3L10.9 3L11.1 2.8L11 2.5L10.8 2.3L9.9 2.4L8.8 2.6L7.5 3.2L6.5 3.7L5.6 4.3L4.2 5.6L3.3 6.8L2.9 7.5L2.2 9.2L1.8 11.1L1.8 12.2L1.9 13.4L2.3 15.2L3 17L3.6 18L4.3 18.9L5.8 20.2L7.4 21.2L9.2 21.9L11.1 22.2L11.8 22.2L13.3 22.1L15.2 21.7L16.9 20.9L19 19.3L20.3 17.9L21 17L21.6 15.6L22.2 13.8L22.4 11.8L22.3 10.7L22.1 9.5L21.8 8.4L21.1 7L20.5 6.1L19.7 5.2L18.5 4.3L18.3 4.2L18 4.1L17.8 4.2L17.4 4.6L17.4 5.1Z" fill="var(--tw-art-96b56a,#96B56A)"></path><path d="M9.6 16.2L8.8 15.2L8.2 14.3L7.8 13.6L7.6 12.8L7.5 12.2L7.5 11.1L7.7 10.5L8 9.7L8.4 8.9L8.8 8.4L9.2 8.1L9.8 7.8L10.9 7.5L11.8 7.4L12.6 7.5L13.7 7.9L14.4 8.3L15.1 8.8L15.6 9.4L16.2 10.4L16.5 11.5L16.5 12.3L16.4 13.5L16.1 14.3L15.6 15.1L15.1 15.8L14.6 16.2L13.8 16.7L12.7 17.2L12.6 17.4L12.6 17.8L12.9 17.9L13.8 17.8L14.6 17.6L15.2 17.3L16.9 16.2L17.2 15.9L17.9 14.9L18.4 13.7L18.6 12.5L18.7 11.3L18.4 10L18 8.8L17.3 7.8L16.4 6.9L15.3 6.1L14.2 5.7L13 5.4L12.1 5.4L11.3 5.5L10.1 5.8L8.7 6.5L7.4 7.5L6.6 8.4L6.1 9.1L5.6 10.2L5.3 11.9L5.3 12.7L5.4 13.6L5.7 14.4L6 15.1L6.4 15.9L7 16.5L8.1 17.2L9.1 17.6L9.4 17.6L9.7 17.5L9.9 17.3L10 17L10 16.7L9.9 16.4Z" fill="var(--tw-art-578320,#578320)"></path><path d="M14 12.7L13.8 13.1L13.4 13.5L13 13.7L12.6 13.8L11.6 13.7L10.8 13.3L10.2 12.6L10 12.2L10 11.7L10 11.3L10.2 10.9L10.6 10.5L11 10.3L11.4 10.2L12.4 10.3L13.2 10.7L13.8 11.4L14 11.8L14 12.3Z" fill="var(--tw-art-345a01,#345A01)"></path></svg><span class="n">Field</span></button>
     <button type="button" class="vt tabtop" data-tabk="3" aria-pressed="false" title="Body. Each place in your body, and what is held there."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2.9L6.7 3.1L5.8 4.2L4.7 5.7L4.2 6.8L4 7.8L4.1 8.3L4.4 9.2L4.8 10L6.2 11.9L6.5 12.5L6.6 12.8L6.5 13.3L6.3 13.9L5.3 16.3L5.1 17.2L5.2 18.1L5.5 18.9L6.1 19.9L7.2 21.3L7.8 21.7L8.1 21.5L8.1 20.9L7.1 18.3L7 17.7L6.9 17L7.1 16.2L8.4 13.6L8.7 12.6L8.7 12.1L8.6 11.6L8.2 10.7L6.3 8.2L6 7.6L5.9 7.2L6 6.6L6.2 6L7.3 3.5L7.4 3L7.4 2.9L7.2 2.8Z" fill="var(--tw-art-578320,#578320)"></path><path d="M16.6 3.1L16.6 3.5L16.8 4.2L17.9 6.7L18.1 7.6L18 8.1L17.8 8.6L15.8 11.2L15.4 12.1L15.3 12.6L15.4 13.6L15.6 14.4L16.9 16.8L17.1 17.5L17.1 18L16.9 18.6L16 20.9L16 21.5L16.2 21.6L16.3 21.6L16.7 21.2L17.9 19.5L18.5 18.5L18.8 17.7L19 16.8L18.8 15.8L17.6 13L17.5 12.2L17.8 11.5L19.1 9.4L19.6 8.7L19.9 7.8L19.9 7.3L19.8 6.8L19.6 6L18.7 4.7L17.4 3.1L17 2.8L16.8 2.7L16.6 2.8Z" fill="var(--tw-art-578320,#578320)"></path><path d="M13.3 7.3L13.2 7.6L12.7 8L12.4 8L11.7 8L11.2 7.7L10.8 7.2L10.7 6.9L10.7 6.3L10.8 6L11.3 5.7L11.6 5.6L12.3 5.6L12.8 5.9L13.2 6.4L13.3 6.7Z" fill="var(--tw-art-96b56a,#96B56A)"></path><path d="M13.6 12.6L13.4 12.9L13.1 13.2L12.8 13.4L12.1 13.5L11.7 13.4L11 13.1L10.6 12.5L10.4 11.8L10.4 11.4L10.6 11.1L10.9 10.8L11.2 10.6L11.9 10.5L12.3 10.6L13 10.9L13.4 11.5L13.6 12.2Z" fill="var(--tw-art-345a01,#345A01)"></path><path d="M13.3 17.7L13.2 18L12.7 18.4L12.4 18.4L11.7 18.4L11.2 18.1L10.8 17.6L10.7 17.3L10.7 16.7L10.8 16.4L11.3 16.1L11.6 16L12.3 16L12.8 16.3L13.2 16.8L13.3 17.1Z" fill="var(--tw-art-96b56a,#96B56A)"></path></svg><span class="n">Body</span></button>
     <button type="button" class="vt tabtop" data-tabk="8" aria-pressed="false" title="Compass. The climb, point by point, and what opens on the way."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.2 3.5L15.2 4L16.2 4.6L17.7 5.9L18.5 6.8L19.2 7.8L19.8 8.9L20.1 9.8L20.4 11.3L20.4 12.6L20.2 13.9L19.9 15.1L19.4 16.2L18.6 17.6L17.9 18.3L17.2 19L16.1 19.6L15.2 20L14.3 20.3L12.7 20.6L10.8 20.5L9.2 20.1L7.8 19.4L6.5 18.5L5.6 17.6L5 16.9L4.2 15.5L3.7 14L3.5 12.7L3.5 12.1L3.6 10.5L4 8.9L4.9 6.9L5.9 5.6L6.9 4.7L8 4L9 3.4L9.1 3.2L9 2.9L8.8 2.8L8.7 2.9L7.3 3.4L6.3 3.9L4.9 5L4.1 5.8L3.1 7L2.5 8.4L2.1 9.5L1.8 11.3L1.8 13.2L2 14.4L2.3 15.5L3.1 17.2L4.3 18.8L5.7 20.1L6.6 20.7L7.6 21.3L9.4 21.9L11.3 22.2L13.2 22.1L14.3 21.9L15.4 21.6L17.1 20.7L19.2 19.1L20.4 17.7L21.4 16.1L22.1 14.3L22.3 13.1L22.4 12L22.2 10L22 8.9L21.6 7.8L21 6.8L20.4 5.8L19.4 4.6L18.5 3.9L17.8 3.4L16.4 2.8L14.6 2.3L14.4 2.3L14.1 2.4L13.9 2.5L13.8 3L13.9 3.2Z" fill="var(--tw-art-96b56a,#96B56A)"></path><path d="M16.5 7.4L16.7 7.3L16.6 7.5L13.6 13.1L13.5 13.2L13.3 13.2L10.8 10.8L10.8 10.7L10.8 10.5Z" fill="var(--tw-art-345a01,#345A01)"></path><path d="M7.5 16.6L7.3 16.7L7.4 16.5L10.4 10.9L10.5 10.8L10.7 10.8L13.2 13.2L13.2 13.3L13.2 13.5Z" fill="var(--tw-art-578320,#578320)"></path></svg><span class="n">Compass</span></button>
-    <button type="button" class="vt tabtop" data-tabk="20" aria-pressed="false" title="Meditative journeys. Listen along an arc, or train attention."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18c0-6 7-3 7-6s7 0 7-6"/><circle cx="5" cy="20" r="1.8"/><circle cx="19" cy="4" r="1.8"/></svg><span class="n">Meditative journeys</span></button>
+    <button type="button" class="vt tabtop" data-tabk="20" aria-pressed="false" title="Journeys. Listen along an arc, or train attention."><svg class="gl" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18c0-6 7-3 7-6s7 0 7-6"/><circle cx="5" cy="20" r="1.8"/><circle cx="19" cy="4" r="1.8"/></svg><span class="n">Journeys</span></button>
     <!-- CHARACTER IS HELD OFF THE BAR, 17 November: "we want to hide character
          for now". Integer 11, host #masksview and its renderer stay, and its
          entry is in TABEXTRA with held:'play' (engine/core.js). The gate holds
@@ -22662,6 +22698,24 @@ var PRACTICE=[
     step done. With none left it is not offered (ritRefineOpen). Last in the
     list, so it is never the practice a seat calls for ahead of one already
     there. own: it is the person's to add and no seat calls for it (ritFor). */
+ /* THE FIVE STARTER DAYS, 2 January, his order: "Starter rituals", one a day for a new person, five minutes each.
+    They are the five pitched to him on 1 January from his own techniques. own: they are the person's to add,
+    so no seat calls one and nothing he already has is reordered (engine/starter.js reads which day it is) */
+ {own:1, k:'s_land', nm:'Land', track:'Body', min:5, tier:1,
+  d:'Ten out breaths, each one longer.',
+  how:'Sit with both feet on the floor. Picture a balloon in your belly. Breathe out ten times, each breath longer than the one before. Take with you: I am here.'},
+ {own:1, k:'s_count', nm:'Count to 20', track:'Mind', min:5, tier:1,
+  d:'Count your out breaths to 20.',
+  how:'Sit up. Count each out breath, up to 20. When your mind wanders, go back to zero. Take with you: I can start again.'},
+ {own:1, k:'s_spot', nm:'One Tight Spot', track:'Somatic', min:5, tier:1,
+  d:'One tight place. Say: I surrender.',
+  how:'Sit or lie down. Find the one tightest place in your body. Each time you breathe out, say: I surrender. Let the place be as it is. Take with you: I can let this be here.'},
+ {own:1, k:'s_putdown', nm:'Put It Down', track:'Mind', min:5, tier:1,
+  d:'Four words for one thing you carry.',
+  how:'Sit with your hands open. Think of one thing you are carrying. Say these in turn, a few breaths on each: letting go, giving up, surrender, forgive. Take with you: I put it down for today.'},
+ {own:1, k:'s_pick', nm:'Pick One', track:'Mind', min:5, tier:1,
+  d:'One intention for the day.',
+  how:'Stand up. Say one thing you mean to do or be today, out loud, in a few words. Take three breaths on it. Take with you the words you said.'},
  {own:1, k:'refine', nm:'Refine CQ', track:'Somatic', min:1, tier:1,
   d:'One CQ question, answered with SeaQ.',
   how:'Press Answer on the ritual, or open Refine CQ on the Avatar page.'}
@@ -35905,7 +35959,7 @@ const TABDEF=[
  /* MEDITATIVE JOURNEYS, under Play, 26 December, his words: "these audio
     journeys ... Place this under play". Integer 20, host #jrny,
     ui/meditation.js. */
- {k:TAB.JOURNEY, id:'jrny',  nm:'Meditative journeys', cls:'tab-journey', sec:'play'},
+ {k:TAB.JOURNEY, id:'jrny',  nm:'Journeys', cls:'tab-journey', sec:'play'},
  /* THE MASKS HAVE THEIR OWN DOOR, AFTER COMPASS, in the order he gave. Round
     LE, his words, marked urgent: "the point cloud data and the masks should
     be under the play tab. It should go field intake compass mask
@@ -38071,6 +38125,22 @@ function planOnePlan(){
  SIGHT.forEach(function(g){g.need='one';});
  PLAN_BY.four.d=PLAN_BY.four.d.replace('Tier 3','Tier 1');}
 if(PLAN_ONE_PLAN)planOnePlan();
+/* THE ALPHA PRICE, ruled 1 January: tier one is $19.99 a month, and an alpha tester pays 13.99 for the first
+   year. Checkout takes it only once the server holds the price and the coupon, so this file does not decide
+   when: the host asks (GET /v1/price) and hands the answer in, and every screen says $19 until it is yes. A
+   figure typed as live here would be shown by a build and charged by nobody */
+const PLAN_ALPHA_PRICE={full:19.99, first:13.99};
+var PLAN_ALPHA=false;
+function planAlpha(on){
+ if(!PLAN_ONE_PLAN)return;
+ PLAN_ALPHA=on===true; PLAN_PRICE.one=PLAN_ALPHA?PLAN_ALPHA_PRICE.full:19;}
+/* THE ORDER ON A CARD, 2 January, after he saw 13.99 in the big figure and asked why tier one was not 19.99. His
+   words: "show the price at $20 or 19.99 or whatever it is, and then just say 30% off". So the big figure is the
+   full price and these two lines go under it, in this order */
+const PLAN_ALPHA_SAYS=['30% off for alpha, as a thank you','You pay $'+PLAN_ALPHA_PRICE.first+' a month for your first year.'];
+function planUnder(k){ return PLAN_ALPHA&&k==='one'?PLAN_ALPHA_SAYS.slice():[]; }
+/* the same two as one sentence pair, for a button's spoken label */
+function planThen(k){ return planUnder(k).join('. '); }
 /* TALKING TIME, in minutes a month. The server counts it and refuses past it
    (reboot-os, src/talk.js); these are the two figures a card may promise, and
    they are typed once, here. 30 on free is the team's pick. */
@@ -38100,7 +38170,7 @@ function planSeen(b){ PLAN_SEEN=(b&&typeof b==='object')?{paid:b.paid, currency:
 function planMyPrice(k,pl,now){
  if(k!=='one'||!PLAN_ONE_PLAN||planState(pl,now)!=='live'||pl.tier!=='one')return planPrice(k);
  var m=PLAN_SEEN;
- return (m&&m.currency==='usd'&&(m.paid===1200||m.paid===1900))?m.paid/100:null;}
+ return (m&&m.currency==='usd'&&[1200,1900,1399,1999].indexOf(m.paid)>=0)?m.paid/100:null;}
 
 /* THE LADDER, READ FOR A COMPARISON. One row per tier a person can be on, the
    gift left out because it is given once and never chosen. Each row says what
@@ -50489,6 +50559,33 @@ function practiceFromLegacy(p,plans,now){
   orphans:Object.keys(orphan).length, notes:notes};}
 
 try{window.__at&&window.__at('engine/practice.js');}catch(e){}
+/* ============================================================
+   FIVE STARTER DAYS. One short ritual a day for a new person. Which day it is comes off the rituals already on
+   the record, so there is no new field to save, migrate or lose: a day is done when its ritual was marked done,
+   and the next one waits for the next calendar day, because five pressed in one sitting is a list and not
+   five days.
+   ============================================================ */
+const STARTER_KEYS=['s_land','s_count','s_spot','s_putdown','s_pick'];
+/* today is the app's day number (pracDay). after: the fifth was done before yesterday, so the card has had
+   its say and leaves */
+function starterRead(p,today){
+ var on={};
+ ((p&&p.rituals)||[]).forEach(function(x){
+  if(!x||x.done===false)return;
+  var d=pracDay(x.t);
+  (x.steps||[]).forEach(function(k){ if(STARTER_KEYS.indexOf(k)>=0&&(on[k]===undefined||d<on[k]))on[k]=d; });});
+ var done=STARTER_KEYS.filter(function(k){return on[k]!==undefined;});
+ var last=done.length?Math.max.apply(null,done.map(function(k){return on[k];})):null;
+ var k=STARTER_KEYS.filter(function(x){return on[x]===undefined;})[0]||null;
+ return {done:done, k:k, day:k?STARTER_KEYS.indexOf(k)+1:STARTER_KEYS.length,
+  wait:!!k&&last===today, finished:!k, after:!k&&last<today-1};}
+/* who is offered it: anybody who has started, and a new person (ritNewcomer) who has not */
+function starterShows(p,today){
+ var r=starterRead(p,today);
+ return !r.after&&(r.done.length>0||ritNewcomer(p));}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{STARTER_KEYS:STARTER_KEYS,starterRead:starterRead,starterShows:starterShows});
+
+try{window.__at&&window.__at('engine/starter.js');}catch(e){}
 /* ============================================================
    VALUE FELT AFTER SESSION ONE.
 
@@ -76240,7 +76337,7 @@ var SEAQ_SELF=[
   t:'I listen for the words you keep using, and I ask about those. If we find a belief stuck in there, you can let it go, or keep it for later. I ask before I keep a story.',more:['release']},
  {k:'journal',ref:'journal|journal page',strict:true,go:'journal',ask:'how is the journal different from (?:the )?story',
   t:'Sometimes you read an old text and think, oh, I was mad. The Journal is where you do that with your day. Write what happened, and it shows you the beliefs hiding in your own words. Keep the ones you want to work on. Want to open it?',more:['bank']},
- {k:'journeys',ref:'meditative journeys?|journeys?|sleepscapes?',go:'meditative journeys',
+ {k:'journeys',ref:'meditative journeys?|journeys?|sleepscapes?',go:'journeys',
   t:'Some nights you\'re tired, and your head keeps the meeting going. This gives your ears something else to follow. There\'s one for sleep, one for calm, and one for work. Pick one and close your eyes. Want to go there?'},
  {k:'ritual',ref:'rituals?|ritual page',go:'ritual',
   t:'Letting go makes room, but the old habit knows the way back. A ritual is one small thing you do, on the days and time you pick. Do it enough, and it starts to run on its own, like brushing your teeth. Want to open it?',more:['ritual2','ritual3']},
@@ -89845,7 +89942,7 @@ function medFace(){
  var s=document.querySelector('#sumhello svg');
  return '<span class="med-face" aria-hidden="true">'+(s?s.outerHTML:medSvg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>'))+'</span>';}
 function medSeg2(){
- return '<div class="med-seg" role="group" aria-label="Meditative journeys">'
+ return '<div class="med-seg" role="group" aria-label="Journeys">'
   +'<button type="button" data-med="door" data-arg="home" aria-pressed="'+(MEDV.view!=='att')+'">'+medSvg(MED_I.journeys)+'<span>Journeys</span></button>'
   +'<button type="button" data-med="door" data-arg="att" aria-pressed="'+(MEDV.view==='att')+'">'+medSvg(MED_I.att)+'<span>Attention</span></button></div>';}
 function medHomeHtml(){
@@ -90468,6 +90565,78 @@ document.addEventListener('click',function(e){
  f(b.getAttribute('data-arg'));});
 
 try{window.__at&&window.__at('ui/meditation.js');}catch(e){}
+/* ============================================================
+   THE STARTER DAYS CARD, at the head of the Ritual page's left column (engine/starter.js has the rule). Nothing
+   starts by itself: Start puts today's ritual on the list, and the person marks it done there as any other.
+   SeaQ opens the page when asked for it, which is the way in from Story.
+   ============================================================ */
+function starterRunning(k,today){
+ return ritPlans().some(function(p){return ritActive(p,today)&&ritCovers(p,today)&&ritKey(p.steps)===k;});}
+function starterKept(k,today){
+ return ritPlans().some(function(p){return ritActive(p,today)&&!p.days&&ritKey(p.steps)===k;});}
+function starterHtml(){
+ if(!ritOwn())return '';
+ var today=ritToday0(); if(!starterShows(CURP,today))return '';
+ var r=starterRead(CURP,today), n=STARTER_KEYS.length;
+ var dots=STARTER_KEYS.map(function(k){return '<i'+(r.done.indexOf(k)>=0?' class="on"':'')+'></i>';}).join('');
+ var h='<section class="sd" aria-label="Five starter days"><div class="sd-top"><span class="sd-eye">Starter days</span>'
+  +'<span class="sd-dots" role="img" aria-label="'+r.done.length+' of '+n+' done">'+dots+'</span></div>';
+ if(r.finished)h+='<h3 class="sd-nm">Keep the ones that worked</h3>'+STARTER_KEYS.map(function(k){
+   var nm=ritPr(k).nm, kept=starterKept(k,today);
+   return '<div class="sd-row"><span>'+esc(nm)+'</span>'+(kept?'<span class="sd-kept">Kept</span>'
+    :'<button type="button" class="btn" data-sdkeep="'+k+'" aria-label="Keep '+esc(nm)+' every day">Keep</button>')+'</div>';}).join('');
+ else if(r.wait)h+='<h3 class="sd-nm">Day '+r.day+' of '+n+' is tomorrow</h3><p class="sd-p">'+esc(ritPr(r.k).nm)+'</p>';
+ else{var q=ritPr(r.k);
+  h+='<h3 class="sd-nm">Day '+r.day+' of '+n+': '+esc(q.nm)+'</h3><p class="sd-p">'+q.min+' min. '+esc(q.d)+'</p>'
+   +(starterRunning(r.k,today)?'<p class="sd-p sd-on">On today\u2019s list</p>'
+    :'<button type="button" class="btn pri" data-sdgo="'+r.k+'" aria-label="Start day '+r.day+', '+esc(q.nm)+', '+q.min+' minutes">Start</button>');}
+ return h+'</section>';}
+function starterStart(k,days){
+ var q=ritPr(k); if(!q)return false;
+ return ritStartPlan({steps:[k], track:q.track, days:days},days?q.nm+' is on today\u2019s list.':q.nm+' is kept, every day.');}
+function starterPaint(left){
+ if(!left)return;
+ var h=starterHtml(); if(!h)return;
+ starterCss();
+ left.insertAdjacentHTML('afterbegin',h);
+ var box=left.querySelector('.sd');
+ /* the column's own press handler (rit9Click) is not for these */
+ box.onclick=function(e){
+  e.stopPropagation();
+  var b=e.target.closest&&e.target.closest('button'); if(!b)return;
+  if(b.getAttribute('data-sdgo'))starterStart(b.getAttribute('data-sdgo'),1);
+  else if(b.getAttribute('data-sdkeep'))starterStart(b.getAttribute('data-sdkeep'),0);};}
+function starterOpen(){
+ if(typeof setTab==='function')setTab(TAB.RITUAL);
+ if(!ritOwn())return ritWhose()+' is a worked example. Switch to your own profile for the starter days.';
+ var today=ritToday0(), r=starterRead(CURP,today);
+ if(r.finished)return 'Your five starter days are done. Keep the ones that worked.';
+ if(r.wait)return 'Day '+r.day+', '+ritPr(r.k).nm+', is for tomorrow.';
+ return 'Day '+r.day+' is '+ritPr(r.k).nm+', '+ritPr(r.k).min+' minutes. Press Start when you want it.';}
+cqPlug({id:'starter',read:{starter:starterOpen},asks:[
+ {name:'starter',kind:'read',words:[/\b(starter (ritual|day)s?|five day (start|ritual)s?)\b/]}]});
+function starterCss(){
+ if(document.getElementById('sd-css'))return;
+ var st=document.createElement('style'); st.id='sd-css';
+ st.textContent=[
+  /* THE CARD'S TOP CORNERS WERE CUT AWAY. The column's host keeps the panel's rounded corners and its
+     overflow clips, though the panel itself is clear on this page, so a bordered card flush at its top lost both
+     arcs. The one pixel starts it level with the centre card */
+  'body.tab-ritual #lpanel{border-radius:0}',
+  '.sd{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;margin:1px 0 16px;padding:16px;border:1px solid var(--edge);border-radius:12px}',
+  '.sd-top,.sd-row{display:flex;align-items:center;justify-content:space-between;gap:8px}',
+  '.sd-eye{font-size:11px;font-weight:600;color:var(--dim)}',
+  '.sd-dots{display:flex;gap:6px}',
+  '.sd-dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--accent);box-sizing:border-box}',
+  '.sd-dots i.on{background:var(--accent)}',
+  '.sd-nm{margin:0;font-size:16px;font-weight:600;color:var(--ink)}',
+  '.sd-p{margin:0;font-size:14px;line-height:20px;color:var(--mid)}',
+  '.sd .btn{min-height:44px}',
+  '.sd-row{min-height:44px;font-size:14px;color:var(--ink)}',
+  '.sd-kept{font-size:13px;color:var(--mid)}'].join('');
+ document.head.appendChild(st);}
+
+try{window.__at&&window.__at('ui/starter.js');}catch(e){}
 /* ============================================================
    UNI, as a real build component. Round TE, 8 November, his own words,
    asked directly after her engine bug was fixed earlier tonight: "thing
@@ -144152,6 +144321,7 @@ function ritRender(){
  RIT.arrive=false;
  if(document.body){document.body.classList.remove('ritbuild'); document.body.classList.toggle('ritnone',!act.length);}
  rit9Render(st);
+ if(typeof starterPaint==='function')starterPaint(left);
  if(left&&ritOwn()&&typeof pracRitHtml==='function'){left.insertAdjacentHTML('afterbegin',pracRitHtml());
   if(typeof pracRitWire==='function')pracRitWire(left);}}
 
@@ -152681,7 +152851,7 @@ var RIT_KIND_ORD={aff:0, act:1, med:2, rel:3, msr:4};
 var RIT_KIND_OF={
  escan:'med', box:'med', slow:'med', sig:'med', sysbreath:'med', resist:'rel', truth:'med', heartpt:'med',
  noting:'med', listen:'med', observer:'rel', detect:'med', hands:'med', hardtrauma:'rel', superego:'rel',
- chakra:'med', candle:'med', refine:'med',
+ chakra:'med', candle:'med', refine:'med', s_land:'med', s_count:'med', s_spot:'rel', s_putdown:'rel', s_pick:'med',
  given:'act', offered:'med', onerule:'act', samecut:'act', meetit:'med', letmove:'act', linehold:'act', stopone:'act',
  il_need:'act', il_alone:'act', re_changed:'act', re_jaw:'act', de_enough:'act', de_pull:'med',
  or_plan:'act', or_stand:'act', po_small:'act', po_own:'act', pe_name:'med', pe_match:'med',
@@ -157315,11 +157485,16 @@ function csBoxes(s){
 function csPlace(s){
  var L=CHAL_PLACES[s.nm], n=CONE.csLv||chalNext('ch:st:'+s.k);
  return L&&L[n-1]?'<p class="cs-place" data-slot="place">'+esc(L[n-1])+'</p>':'';}
-function csRow(s,on){
- var p=csPole(s), col=CHAL_SEAT[s.seat];
+/* 2 January, owner: the mustard and the burnt orange go. A clean yellow and a bright orange with near black words; the
+   other five seats keep their own. Only a solid fill uses these: CHAL_SEAT stays the ink elsewhere */
+/* the third is the words on a white button, in the seat's own family */
+var CS_FILL={'Sacral':['#FF8A3D','#16110C','#8A3A00'],'Solar':['#FFD23F','#16110C','#6B5200']};
+function csFill(sn){var f=CS_FILL[sn]||[CHAL_SEAT[sn],'#FFFFFF',CHAL_SEAT[sn]];return '--c:'+f[0]+';--k:'+f[1]+';--bt:'+f[2];}
+function csRow(s,on,i){
+ var p=csPole(s);
  /* only the selected law carries its boxes and its two poles */
- var body=on?csPlace(s)+csBoxes(s)+csTags(p):'';
- return '<div class="cs-r'+(on?' open':'')+'" data-cs="'+s.i+'" style="--c:'+col+'">'
+ var body=on?'<div class="cs-body"><span class="cs-tn" aria-hidden="true">'+esc(s.nm)+'</span>'+csPlace(s)+csBoxes(s)+csTags(p)+'</div>':'';
+ return '<div class="cs-r'+(on?' open':'')+'" data-cs="'+s.i+'" style="'+csFill(s.seat)+';--i:'+(i+1)+'">'
   +'<button type="button" class="cs-h" aria-expanded="'+on+'" aria-label="'+esc(s.nm)+', '+csStateWord(s)+'"'
   +' data-tip-k="'+esc(s.nm)+'" data-tip="'+esc(csStopSay(s))+'">'+csLawIc(s.nm)+'<span class="cs-nm">'+esc(s.nm)+'</span>'+csPill(s)+'</button>'
   +body+'</div>';}
@@ -157331,14 +157506,27 @@ function csRailIn(){
  var at=T[CONE.cs]&&T[CONE.cs].seat, h='';
  BANDS.forEach(function(sn){
   var rows=T.filter(function(s){return s.seat===sn;}); if(!rows.length)return;
-  h+='<div class="cs-g" role="group" aria-label="'+esc(sn)+'" style="--c:'+CHAL_SEAT[sn]+'">';
-  if(sn===at)h+='<div class="cs-st">'+csGlyph(sn)+'<span>'+esc(sn)+'</span></div>'+rows.map(function(s){return csRow(s,s.i===CONE.cs);}).join('');
+  h+='<div class="cs-g'+(sn===at?' cs-on':'')+'" role="group" aria-label="'+esc(sn)+'" style="'+csFill(sn)+';--n:'+rows.length+'">';
+  if(sn===at)h+='<div class="cs-st">'+csGlyph(sn)+'<span>'+esc(sn)+'</span></div>'+rows.map(function(s,i){return csRow(s,s.i===CONE.cs,i);}).join('');
   else{var shut=!rows.some(function(s){return s.on||csTakable(s);});
    h+='<button type="button" class="cs-seat" data-seat="'+esc(sn)+'" aria-expanded="false" aria-label="'+esc(sn)+(shut?', not open yet'+(clView().cq===null?'. Answer the questions to open it':''):'')+'"'
     +(shut&&clView().cq===null?' data-tip-k="Not open yet" data-tip="Answer the questions to open this."':'')+'>'
     +csGlyph(sn)+'<span class="cs-nm">'+esc(sn)+'</span>'+(shut?'<span class="cs-m">'+csLockSvg('currentColor')+'</span>':'')+'</button>';}
   h+='</div>';});
  return '<div class="cs" aria-label="Challenges">'+h+'</div>';}
+/* ONE MOVE, 2 January: the old seat closes as the new one opens, the bars slide to their places with a small settle and
+   the five pictures deal in. Transform, opacity and clip only; a second press starts from wherever the bars are */
+function csMove(go){
+ var at=function(){var o={}; [].forEach.call(document.querySelectorAll('#clrail .cs-g'),function(g){var r=g.getBoundingClientRect(); o[g.getAttribute('aria-label')]={e:g,y:r.top,h:r.height};}); return o;};
+ var was=at(); go();
+ if(rbStill()||!document.body.animate)return;
+ var now=at(), ease='cubic-bezier(.34,1.3,.64,1)';
+ Object.keys(now).forEach(function(k){var a=was[k], b=now[k]; if(!a)return;
+  var dy=a.y-b.y, cut=Math.max(0,b.h-a.h);
+  if(!dy&&!cut)return;
+  b.e.animate([{transform:'translateY('+dy+'px)',clipPath:'inset(0 0 '+cut+'px 0 round 14px)'},{transform:'none',clipPath:'inset(0 0 0 0 round 14px)'}],{duration:300,easing:ease});});
+ [].forEach.call(document.querySelectorAll('#clrail .cs-g.cs-on .cs-lv'),function(b,i){
+  b.animate([{opacity:0,transform:'translateY(10px) scale(.7)'},{opacity:1,transform:'none'}],{duration:200,delay:60+i*20,easing:ease,fill:'backwards'});});}
 function csFit(){
  /* after the page has laid out, or a short window has nothing to scroll yet */
  if(CONE.csShowRow)requestAnimationFrame(csShow);}
@@ -157441,9 +157629,9 @@ function csLevelHtml(s,lv){
   +(n.length>1?'<div class="ctc-both">One press counts for '+esc(chalNameOf(id))+'</div>':'')+'</div>'
   +'<div class="cp-sc" id="cpsc">'+chalBlockHtml(id,lv,s.nm,null,true)+more
   +(ritOwn()?'':'<p class="cp-note">'+esc(ritWhose())+' is a worked example, so nothing can be added to it.</p>')+'</div></div>';}
-function csShell(ey,nm,P,body){
+function csShell(ey,nm,P,body,fill){
  var n=Math.min(CONE.csPg,Math.max(0,P.length-1));
- return '<div class="cp"><div class="cp-hd"><div class="cp-ey"><span>'+ey+'</span></div><div class="cp-nm">'+esc(nm)+'</div></div>'
+ return '<div class="cp'+(fill?' cp-seat" style="'+fill:'')+'"><div class="cp-hd"><div class="cp-ey"><span>'+ey+'</span></div><div class="cp-nm">'+esc(nm)+'</div></div>'
   +(P.length?'<div class="cp-sum" role="group" aria-label="Summary"><div class="cp-pgs">'
    +P.map(function(p,i){return '<div class="cp-pg'+(i===n?' on':'')+'"'+(i===n?'':' aria-hidden="true"')+'><div class="cp-lab">'+p[0]+'</div><div class="cp-p">'+p[1]+'</div></div>';}).join('')+'</div>'
    +'<div class="cp-nav"><button type="button" class="cp-arw" data-pg="-1" aria-label="Previous page">'+csChev(-1)+'</button><div class="cp-dots" id="cpdots">'
@@ -157477,7 +157665,7 @@ function csDownHtml(){
      return '<div class="cp-s">'+x[0]+'</div><div class="cp-line">'+esc(x[1])+'</div>';}).join('')+'</details>';}).join('');}
 function csStationHtml(s){
  var ey=esc(s.seat)+(s.open&&!s.done&&!s.on?'':' \u00b7 '+csStateWord(s));
- return csShell(ey,s.nm,csPages(s),csCards(s));}
+ return csShell(ey,s.nm,csPages(s),csCards(s),csFill(s.seat));}
 /* the four sides of the challenge: Release and Take on turn together */
 function csSide(j){
  var s=csStations()[CONE.cs], sd=s&&csSides(s); if(!sd)return;
@@ -157555,7 +157743,7 @@ function csWire(){
   rail.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-tg]'); if(t){csTag(t); return;}
    var l=e.target.closest&&e.target.closest('[data-lv]'); if(l){csLevel(+l.getAttribute('data-lv')); return;}
    var q=e.target.closest&&e.target.closest('[data-seat]');
-   if(q){var f=csStations().filter(function(s){return s.seat===q.getAttribute('data-seat');})[0]; if(f){CONE.csShowRow=true; csSelect(f.i);} return;}
+   if(q){var f=csStations().filter(function(s){return s.seat===q.getAttribute('data-seat');})[0]; if(f){CONE.csShowRow=true; csMove(function(){csSelect(f.i);});} return;}
    var g=e.target.closest&&e.target.closest('[data-cs]'); if(g)csSelect(+g.getAttribute('data-cs'));});
   /* every control in the list is a button, so Enter and Space are its click.
      The arrows walk the law names of the open seat */
@@ -173216,12 +173404,39 @@ function authPlanCheckout(tier,test){
  var s=authSession();
  if(!s)return Promise.resolve({ok:false,
   say:'Sign in first. The plan is read from your record, and billing lives behind sign in.'});
+ /* NOBODY SEES ONE PRICE AND IS CHARGED ANOTHER, 2 January. The page could have been open since before the
+    alpha price was switched on or off, so tier one asks again at the press and opens no payment page on a
+    change or on no answer */
+ if(tier==='one'&&test!==true)return authPrice().then(function(alpha){
+  if(alpha===null)return {ok:false, say:'The price could not be checked, so no payment page was opened. Nothing was charged.'};
+  if(alpha!==PLAN_ALPHA){ planAlpha(alpha); pricePaint();
+   return {ok:false, say:'The price has changed. Look at it again before you pay. Nothing was charged.'};}
+  return authCheckoutOpen(s,tier,test);});
+ return authCheckoutOpen(s,tier,test);}
+function authCheckoutOpen(s,tier,test){
  return authCall('POST','/v1/billing/checkout',test===true?{tier:tier,test:true}:{tier:tier},s.token).then(function(r){
   if(!r.ok)return {ok:false, status:r.status, say:authWhy(r,'checkout')};
   var url=r.body&&r.body.url;
   if(typeof url!=='string'||!url)
    return {ok:false, say:'The server answered without a checkout page. Nothing has changed.'};
   return {ok:true, url:url};});}
+/* WHICH PRICE TODAY. true and false are the server's answer, null is no answer. A server from before the
+   question answers 404, and such a server sells $19. A copy opened from a file asks nobody: it cannot check
+   out either, and tests/design.js holds that it sends nothing */
+function authPrice(){
+ if(AUTH_API===AUTH_API_LIVE&&location.protocol==='file:')return Promise.resolve(false);
+ return authCall('GET','/v1/price').then(function(r){
+  if(r.ok)return !!(r.body&&r.body.alpha===true);
+  return r.status===404?false:null;});}
+/* asked as a price surface opens, and it is drawn again only if the answer moved it */
+function priceAsk(){
+ authPrice().then(function(alpha){
+  if(alpha===null||alpha===PLAN_ALPHA)return;
+  planAlpha(alpha); pricePaint();});}
+function pricePaint(){
+ if(typeof PW!=='undefined'&&PW.open)pwDraw();
+ if(document.getElementById('plantiers')&&typeof renderAccount==='function')renderAccount();
+ if(document.getElementById('shop')){ shopShut(); shopOpen(); }}
 /* THE OWNER'S 50 CENT TEST CHECKOUT, 20 December. He asked to prove live
    Stripe end to end with the smallest charge Stripe takes, then refund it,
    through a hidden link and not a button: atuned.html#paytest, opened while
@@ -174213,7 +174428,8 @@ function ptLine(r){
    sends the person to Manage billing and prints no figure. */
 function ptPrice(r){
  if(r.price==null)return '<b class="pt-ask">Price on Manage billing</b>';
- return '<b><em>$'+r.price+'</em> <span>a month</span></b>';}
+ var under=r.now?[]:planUnder(r.k);
+ return '<b><em>$'+r.price+'</em> <span>a month</span></b>'+under.map(function(t){return '<small class="pt-then">'+esc(t)+'</small>';}).join('');}
 /* 1,200 and not 1200, the way the funnel's own ladder prints it */
 function ptN(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
 
@@ -174316,7 +174532,7 @@ function planCardsHtml(o){
   var go='';
   if(r.now)go=o.man?'<span class="pt-vh">Your plan</span>'+o.man:'<span class="pt-now">Your plan</span>';
   else if(shut||(r.up&&!pay))go='<span class="pt-now pt-shut">'+esc(soon)+'</span>';
-  else if(r.up)go='<button class="btn'+(r.k==='one'?' pri':'')+'" type="button" data-ptier="'+esc(r.k)+'" aria-label="Move to '+esc(r.nm)+'">'+esc(r.nm)+'</button>';
+  else if(r.up)go='<button class="btn'+(r.k==='one'?' pri':'')+'" type="button" data-ptier="'+esc(r.k)+'" aria-label="Move to '+esc(r.nm)+(planThen(r.k)?esc(', $'+r.price+' a month. '+planThen(r.k)):'')+'">'+esc(r.nm)+'</button>';
   h+='<div class="pt-row'+(r.now?' on':'')+(r.k==='one'?' pick':'')+(shut?' shut':'')+'" role="listitem" data-pt="'+esc(r.k)+'"'+(r.now?' aria-current="true"':'')+'>'
    +'<div class="pt-who"><div class="pt-nm"><span class="tipu" tabindex="0" data-tip-t="'+esc(r.nm)+'" data-tip="'+esc(line)+'" aria-describedby="'+did+'">'+esc(r.nm)+'</span>'
      +'</div><span class="pt-d pt-vh" id="'+did+'">'+esc(line)+'</span></div>'
@@ -174384,6 +174600,7 @@ function planTiersHtml(o){
    things */
 function planTiersWire(){
  var host=document.getElementById('plantiers'); if(!host)return;
+ if(typeof priceAsk==='function')priceAsk();
  host.querySelectorAll('[data-ptier]').forEach(function(b){
   b.onclick=function(){planOpen('checkout',b.getAttribute('data-ptier'));};});
  var a=document.getElementById('ptacc');
@@ -174449,6 +174666,9 @@ function planTiersCss(){
   '.pt-list .pt-nm .tipu{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:0;text-decoration:none}',
   '.pt-list .pt-pr b{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:13px;font-weight:var(--w-text);color:var(--mid)}',
   '.pt-list .pt-pr em{font-style:normal;font-family:var(--num);font-size:44px;line-height:1.1;font-weight:500;color:var(--ink)}',
+  '.pt-list .pt-then{display:block;text-align:center;font-size:13px;line-height:18px;color:var(--mid);text-wrap:balance}',
+  /* two lines under tier one only: every price then starts at the top of the shared row, so the three figures stay level */
+  '.pt-list:has(.pt-then) .pt-pr{align-self:start}',
   '.pt-list .pt-pr .pt-ask{min-height:48px;align-items:center}',
   '.pt-list .pt-li{list-style:none;margin:0;padding:8px 0 0;justify-self:stretch;align-content:start;display:grid;border-top:1px solid var(--edge)}',
   '.pt-list .pt-li li{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;line-height:1.35;color:var(--ink);border-radius:8px}',
@@ -174586,7 +174806,8 @@ function shopOpen(){
   if(buy){ var k=buy.getAttribute('data-ptier'); shopShut(); planOpen('checkout',k); }
   else if(man){ shopShut(); planOpen('portal',null); } };
  void h.offsetWidth; h.classList.add('in');
- h.querySelector('.pp-card').focus({preventScroll:true});}
+ h.querySelector('.pp-card').focus({preventScroll:true});
+ if(typeof priceAsk==='function')priceAsk();}
 if(typeof addEventListener==='function'&&typeof document!=='undefined')addEventListener('keydown',function(e){
  var h=document.getElementById('shop'); if(!h)return;
  if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); shopShut(); return; }
@@ -176982,6 +177203,12 @@ function pwRing(pl,g,on){
   +'<span class="pw-dk">'+pwSvg('<path d="'+pwGlyph(g.k)+'"/>')+'</span></button>'
   +'<span class="pw-vh" id="'+id+'">'+esc(pwMean(g)+' '+tl+'.')+'</span>';}
 
+/* two lines under the price. A card with nothing to say keeps both, empty, so the rings stay level */
+function pwThen(r){
+ var u=r.now?[]:planUnder(r.k);
+ return u.length?'<p class="pw-then">'+u.map(function(t){return '<span>'+esc(t)+'</span>';}).join('')+'</p>'
+  :'<p class="pw-then none" aria-hidden="true"><span>&nbsp;</span><span>&nbsp;</span></p>';}
+
 function pwCard(pl,r,pay){
  var door=PW.door===r.k, below=!r.now&&!r.up, act='';
  if(r.now)act='<div class="pw-here">'+PW_HERE+'<span>'+esc(PW_W.here)+'</span></div>';
@@ -176992,7 +177219,7 @@ function pwCard(pl,r,pay){
      verbs Billing's own buttons say (Move to, ui/panels.js) */
   var free=planOf(pl).k==='free', nm=planNmIn(PLAN_BY[r.k]);
   act='<button type="button" class="pw-go'+(door?'':' quiet')+'" data-pwbuy="'+esc(r.k)+'" aria-label="'
-   +esc((free?'Start ':'Move to ')+nm+', $'+r.price+' a '+r.per)+'">'
+   +esc((free?'Start ':'Move to ')+nm+', $'+r.price+' a '+r.per+(planThen(r.k)?'. '+planThen(r.k):''))+'">'
    +'<span class="pw-lg">'+esc((free?'Start ':'Move to ')+nm)+'</span><span class="pw-sh">'+esc(free?'Start':'Move up')+'</span></button>';}
  var nid='pwn'+r.k, dnid='pwd'+r.k;
  return '<section class="pw-c'+(door?' door':'')+(r.now?' now':'')+'" data-pt="'+esc(r.k)+'" aria-label="'+esc(r.nm)+'">'
@@ -177020,6 +177247,8 @@ function pwCard(pl,r,pay){
   /* no figure where this device cannot know it (planMyPrice, engine/plan.js) */
   +'<div class="pw-low">'+(r.price==null?'<div class="pw-pr"><span class="pw-per">Price on Manage billing</span></div>'
    :'<div class="pw-pr"><span class="pw-num">$'+esc(r.price)+'</span><span class="pw-per">a '+esc(r.per)+'</span></div>')
+  /* every card keeps the line's height, so the rings stay level across the three */
+  +(PLAN_ALPHA?pwThen(r):'')
   +'<div class="pw-rgs">'+sightRows().map(function(g){
     return pwRing(pl,g,r.sees.some(function(s){return s.k===g.k;}));}).join('')+'</div>'
   +'<div class="pw-act">'+act+'</div></div></section>';}
@@ -177166,7 +177395,8 @@ function paywallOpen(k,back){
   document.body.appendChild(PW.el); pwWireOnce();}
  PW.el.hidden=false; PW.open=true;
  document.body.classList.add('pw-on');
- pwDraw(); /* FOCUS GOES TO THE DIALOG, not to its first button. A screen reader reads
+ pwDraw(); if(typeof priceAsk==='function')priceAsk();
+ /* FOCUS GOES TO THE DIALOG, not to its first button. A screen reader reads
     the title from there, the next Tab reaches Close, and a pointer that opened
     the sheet does not find a focus ring drawn on a control it never touched */
  var s=PW.el.querySelector('.pw-sheet'); if(s)s.focus({preventScroll:true});
@@ -177309,6 +177539,8 @@ function pwCss(){
   '.pw-pr{display:flex;align-items:baseline;gap:10px}',
   '.pw-pr .pw-num{font-size:min(60px,6vh);font-weight:600;letter-spacing:-.025em;line-height:1;color:var(--ink)}',
   '.pw-per{font-size:20px;color:var(--mid)}',
+  '.pw-then{margin:0;font-size:13px;line-height:18px;color:var(--mid)}',
+  '.pw-then span{display:block}',
   /* THE RINGS, the hero. Six columns, the same six on every card; on a
      desktop three by two, at twice the size, so the card's spare height goes
      to the hero and not to air */
@@ -177445,6 +177677,10 @@ function pwCss(){
   ' .pw-hl .pw-pl{display:inline;font-size:14px;margin-left:6px}',
   ' .pw-u{text-underline-offset:3px;text-decoration-thickness:1.5px}',
   ' .pw-pr{grid-area:pr;flex-direction:column;align-items:flex-end;gap:0;align-self:start}',
+  /* stacked cards have nothing to stay level with, so only the card with the two lines gives them a row */
+  ' .pw-then.none{display:none}',
+  ' .pw-c:has(.pw-then:not(.none)){grid-template-areas:"top pr" "th th" "rg rg" "act act"}',
+  ' .pw-then:not(.none){grid-area:th}',
   ' .pw-pr .pw-num{font-size:30px}',
   ' .pw-per{font-size:13px}',
   ' .pw-rgs{grid-area:rg;gap:6px;margin-top:2px}',
@@ -181077,7 +181313,7 @@ var PP_PAGES={
  /* a ready made journey each, and Start opens it playing. MED_ACT.ready is the
     press the page's own picks make, the care note first on a first play. No
     line here says a sound mends anything */
- jrny:{nm:'Meditative journeys',why:'You lie down tired and your head keeps the meeting going. Pick one, close your eyes, and give your ears something else to follow.',
+ jrny:{nm:'Journeys',why:'You lie down tired and your head keeps the meeting going. Pick one, close your eyes, and give your ears something else to follow.',
   q:'Which one now?',picks:[
   ['Sleep','For lying down at night.','moon','sleep'],
   ['Anxious','For when you are wound up.','limbo','anxious'],
@@ -188716,6 +188952,9 @@ if(typeof document!=='undefined'){
   /* a ring colour each while its setup is open (the team's pick off the seat colours, which both lights carry) */
   '#stcd-thread{--fb-c:var(--eye)}#stqrlaunch{--fb-c:var(--root)}#stcd-avatar{--fb-c:var(--solar)}#stcd-ritual{--fb-c:var(--heart)}#stcd-audio{--fb-c:var(--throat)}',
   '.st-qrl>.st-qrl-btn[data-set][data-open="1"]>.fb-ring{stroke:var(--fb-c);stroke-width:2.5;stroke-dasharray:none}',
+  /* the part's own colour was picked against a white page: throat blue on the indigo page all but vanished
+     round the headphones. On a page colour the pressed ring takes the page's ink */
+  'body.sc-on .st-qrl>.st-qrl-btn[data-set][data-open="1"]>.fb-ring{stroke:var(--sc-ink)}',
   '#fvband{position:absolute;bottom:calc(100% + var(--fv-g,15px));left:50%;transform:translateX(-50%);z-index:5;width:min(720px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:var(--fv-g,15px);text-align:center;color:var(--ink)}',
   '#fvband>p{margin:0;font-size:20px;line-height:28px;font-weight:500}',
   '#fvband>div{display:flex;justify-content:center;gap:16px;width:100%}',
@@ -196621,5 +196860,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="016215535"></div>
+<div id="eof" hidden data-len="016233840"></div>
 </body></html>
