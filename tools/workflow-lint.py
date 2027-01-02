@@ -441,6 +441,8 @@ BROWSER = {
     'cqwelcome': ('node tests/cqwelcome.js', 20),
 # the five buttons ask before they start and show their state, 31 December (tests/fivebuttons.js).
     'fivebuttons': ('node tests/fivebuttons.js', 20),
+# the alpha price shows only on the server's yes, 2 January (tests/alphaprice.js).
+    'alphaprice': ('node tests/alphaprice.js', 20),
 # Nothing on the funnel sits on anything else, 26 December (tests/funnelfit.js).
     'funnelfit': ('node tests/funnelfit.js', 20),
     # one step of space on a phone, 27 December (tests/phonespace.js).

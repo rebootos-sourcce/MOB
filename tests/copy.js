@@ -243,7 +243,9 @@ const SENDS=[
  ['PATCH', /\/v1\/funnel\/session\/[^/]+\/checkpoint$/, ['selectedGroundId','tutorialCompleted','firstReleaseId','verificationId']],
  ['POST', /\/v1\/funnel\/session\/[^/]+\/attach$/, ['credential']],
  /* one step of the core journey as a word off a list, 24 December: tests/actcount.js */
- ['POST', /\/v1\/act$/, ['act']]];
+ ['POST', /\/v1\/act$/, ['act']],
+ /* which price to show, asked as a price screen opens. It carries nothing: tests/alphaprice.js */
+ ['GET', /\/v1\/price$/, []]];
 
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
 const DIST=path.resolve(process.env.FUNNEL_DIST||'funnel/dist');

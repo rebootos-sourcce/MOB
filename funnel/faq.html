@@ -176,6 +176,7 @@ a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
  <li><a href="#again">Why would I use Atüned again after the first session?</a></li>
  <li><a href="#remember">Does Atüned remember what I have already worked on?</a></li>
  <li><a href="#therapy">Is Atüned therapy, coaching, meditation or a personality test?</a></li>
+ <li><a href="#cost">What does it cost?</a></li>
  <li><a href="#information">What happens to my information?</a></li>
 </ol>
 
@@ -391,6 +392,15 @@ a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
  </div>
 </section>
 
+<section id="cost">
+ <div class="hd"><h2>What does it cost?</h2></div>
+ <div class="bd">
+  <p class="m" id="price-one">Tier 0 is free. Tier 1 is $19 a month, and you can
+  stop at any time.</p>
+  <p class="m"><a href="buy.html">See what each tier holds</a></p>
+ </div>
+</section>
+
 <section id="contact">
  <div class="hd"><h2>How do I reach you?</h2></div>
  <div class="bd">
@@ -415,4 +425,14 @@ We keep only your numbers, in your browser.</p>
  <a href="quiz.html">Take quiz</a></nav>
 <p class="foot">&copy; 2026 Tula Unified LLC. All rights reserved.</p>
 
-</div></body></html>
+</div><script>
+/* THE ALPHA PRICE, only on the server's yes (GET /v1/price), as buy.html */
+(function(){
+ if(location.hostname!=='atuned.world'||!window.fetch)return;
+ fetch('https://atuned-api.lance-o-powell.workers.dev/v1/price').then(function(r){return r.ok?r.json():null;}).then(function(j){
+  if(!j||j.alpha!==true)return;
+  document.getElementById('price-one').textContent='Tier 0 is free. Tier 1 is $19.99 a month. 30% off for alpha, as a thank you. You pay $13.99 a month for your first year. You can stop at any time.';
+ }).catch(function(){});
+})();
+</script>
+</body></html>

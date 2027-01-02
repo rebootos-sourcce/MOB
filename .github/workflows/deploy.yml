@@ -782,6 +782,8 @@ jobs:
           - { gate: cqwelcome, timeout: 20, command: node tests/cqwelcome.js }
           # the five buttons, 31 December (tests/fivebuttons.js): a first press asks before it starts, the ring shows what is set up, the name question is parked
           - { gate: fivebuttons, timeout: 20, command: node tests/fivebuttons.js }
+          # the alpha price, 2 January (tests/alphaprice.js): the app and the site say $19 until the server says the new price is ready, and no payment page opens on a price not shown
+          - { gate: alphaprice, timeout: 20, command: node tests/alphaprice.js }
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
           - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
           # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js)
