@@ -1,5 +1,14 @@
 # What's running
 
+## 2 January, 00:25 UTC
+
+- **Ruled, his words:** "I didn't say on for just my account... I said just get it onto the main line", and "I don't want two locations". SeaQ is one version for everyone. One server setting turns it off for everybody.
+- **Live:** build 8281. The server has the name slot and the playful side.
+- **Going out next, in this order:** the app half with the privacy page, then the server switch for everyone. Held until two voices can never overlap and the talk about a loss passes.
+- **Building:** The Daily as the Summary page, his go: one person, no names on it. The Compass sides, with the first cards open to a new person.
+- **The Avatar page** is with the design team, uploaded as `avatar-becoming`.
+- **All building is done in Sonnet,** his word again today.
+
 ## 1 January, 10:10 UTC
 
 - **Live:** SeaQ makes a sound by about 1.5 seconds and a wait never restarts when you add words. A story is written only as what was said: a guess is one light guess, a place you name is kept, and somebody shouting at you is not your anger.

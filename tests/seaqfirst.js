@@ -296,6 +296,23 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
       await p.cx.close(); }
   }
 
+  g('ONE OPENING LINE · the welcome, yesterday\u2019s step and the pick-up never stack');
+  {
+    const p = await first({ name: 'Sam' });
+    const r = await p.evaluate(() => {
+      const t = ritToday0(); HUB.armed = null; SRC_CHAT.length = 0; CQN.parked = CURP.id;
+      CURP.achieve = { enrol: [{ id: 'ch:st:CH', st: 'on', at: new Date().toISOString() }] }; CURP.practice.chal = [{ id: 'ch:st:CH', did: [t - 1] }];
+      CURP.avatar = avatarBlank(); CURP.avatar.description = 'someone calm'; devSet('stepask', ''); STORE.set(CQB_KEY, '{}');
+      STORE.set(CQW_KEY, 'due'); const a = srcOpen();
+      STORE.set(CQW_KEY, 'done'); const b = srcOpen(); stepAskSaid(); const c = srcOpen();
+      return { a: a, b: b, c: c }; });
+    const marks = s => [/Welcome to At/.test(s), /step yesterday|did yesterday go/.test(s), /Welcome back/.test(s)].filter(Boolean).length;
+    ok(/Welcome to At/.test(r.a) && marks(r.a) === 1, 'a welcome that is owed is all that is said: ' + r.a);
+    ok(/step yesterday/.test(r.b) && marks(r.b) === 1, 'then yesterday\u2019s step, alone, ahead of the unfinished setup: ' + r.b);
+    ok(/Welcome back/.test(r.c) && marks(r.c) === 1, 'and once that was heard, the pick-up, alone: ' + r.c);
+    await p.cx.close();
+  }
+
   g('EVERY LINE SHE SAID');
   ok(all.length > 30 && all.every(l => !BANNED.test(l)), 'no banned words, no doctor talk, no em dash: ' + J(all.filter(l => BANNED.test(l))));
   ok(!errs.length, 'no page errors: ' + errs.slice(0, 3).join(' | '));

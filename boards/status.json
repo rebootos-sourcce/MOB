@@ -1,5 +1,5 @@
 {
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "alpha": "2027-01-04",
   "you": [
     {"n": "Pay 50 cents once with a real card", "why": "After the switch. It proves a tester can pay", "p0": true},
@@ -18,7 +18,22 @@
     {"n": "Send the first Wisdom school film", "why": "The pop-ups say TBD until then"}
   ],
   "modules": [
-    {"name": "Last ship day, 31 December", "about": "The last day anything new goes live before the alpha opens on 4 January", "status": "live", "next": "Nothing new until the alpha opens Monday. Fixes only", "who": "team", "alpha": true, "since": "2026-12-31", "items": [
+    {"name": "Getting ready for Monday", "about": "What the team is on right now. New things stop Saturday 6 pm Pacific, and the build locks Sunday at noon", "status": "building", "alpha": true, "since": "2027-01-02", "next": "SeaQ on for everyone, with the privacy page", "who": "team", "items": [
+      {"n": "SeaQ on for everyone, one version", "s": "doing", "p": "Your word, 2 January. The split by account is coming out. The app goes first, then the server"},
+      {"n": "SeaQ plays when you are light", "s": "doing", "p": "On the live server, on one account today. Goes to everyone with the line above"},
+      {"n": "SeaQ stays with a loss, and never pitches", "s": "doing", "p": "Written. In testing before everyone meets SeaQ"},
+      {"n": "Two voices never talk at once", "s": "doing", "p": "A test caught it in the new build. It has to be fixed before that build goes live"},
+      {"n": "Your name stays on your device", "s": "doing", "p": "The server half is live and checked. The app half is built and waits on the line above"},
+      {"n": "The privacy page in plain words", "s": "doing", "p": "Your yes on the words. Goes live with the app half, so every line on it is true"},
+      {"n": "The Daily, as the Summary page", "s": "doing", "p": "Your go, 2 January. Six panels that flip. No names on the page. Being built"},
+      {"n": "Compass board, both sides", "s": "doing", "p": "Built. One fix first: a new person found every card locked"},
+      {"n": "The new Avatar page", "s": "doing", "p": "The design team has it. It is uploaded and in their last tests"},
+      {"n": "The alpha price in the app", "s": "open", "p": "19.99 a month, 13.99 for alpha testers in their first year"},
+      {"n": "A clean pass on every page", "s": "open", "p": "Small words, empty panels and cream boxes"},
+      {"n": "Head start badges from your answers", "s": "open", "p": "After Monday. Older copies of the app could not open a record that had them"},
+      {"n": "Journeys as gifts", "s": "open", "p": "After Monday"}
+    ]},
+    {"name": "Last ship day, 31 December", "about": "The last day anything new goes live before the alpha opens on 4 January", "status": "live", "next": "Done. What is running now is on the card above", "who": "team", "alpha": true, "since": "2026-12-31", "items": [
       {"n": "SeaQ says what she and each part is for", "s": "done", "p": "Live, asked on the site 31 December"},
       {"n": "Three price cards, one paid plan", "s": "done", "p": "Live, seen on the site and in the app"},
       {"n": "A Store in the user menu, off until asked", "s": "done", "p": "Live 31 December"},
