@@ -374,6 +374,7 @@ function ritDayMark(kind,id){
    for it ("Opens at coherence"). */
 function ritChalShut(id){
  var at=(typeof compassUnlockOf==='function')?compassUnlockOf(String(id).replace(/^st:/,'')):null;
+ if(at!==null&&achCqNow()===null)return 'Answer the questions to open this';   /* no number for what was never read */
  return at===null?'Not open yet':'Opens at coherence '+at;}
 var RIT_CHAL_REFUSED={
  paused:function(){return 'Paused, so no day was marked. Resume it first.';},

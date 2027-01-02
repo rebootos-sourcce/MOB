@@ -154,7 +154,7 @@ function achTip(t){
  if(t.sub==='paused')s+=', paused';
  if(achShowParts(t))s+='. '+achSealParts(CURP,t.id).map(function(x,i){return ACH_PART_WORD[i]+' '+(x==='all'?'done':x==='some'?'partly done':'not done');}).join(', ');
  if(t.sub==='held')s+=', held open by the highest coherence you have reached';
- if(t.kind==='station'&&t.open===false)s+=', opens at coherence '+POLE_UNLOCK[t.id.slice(6)];
+ if(t.kind==='station'&&t.open===false)s+=achCqNow()===null?', opens when you answer the questions':', opens at coherence '+POLE_UNLOCK[t.id.slice(6)];
  return s+'.';}
 /* a seal under way wears its three parts as three dots, so which are done is
    read without a press. Filled is done, half is done on some of its turn */

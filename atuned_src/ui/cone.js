@@ -2149,7 +2149,9 @@ function csShow(){
 function csCap(t){return String(t||'').replace(/(^|[.!?]\s+)([a-z])/g,function(m,a,b){return a+b.toUpperCase();});}
 /* what opens a stop, in words, read at run time */
 function csNeeds(s){var cq=clView().cq;
- return 'Opens when your coherence reaches '+s.at+'.'+(cq===null?'':' Yours is '+Math.round(cq)+'.');}
+ return cq===null?'Answer the questions to open this.':'Opens when your coherence reaches '+s.at+'. Yours is '+Math.round(cq)+'.';}
+/* a drill's words for a shut place. Nothing read is nothing measured, so no number is said */
+function clOpens(at){return clView().cq===null?'Answer the questions to open it':'Opens at coherence '+at;}
 function csStations(){
  var V=clView(), out=[];
  CL_ORDER.forEach(function(nm,i){
@@ -2199,7 +2201,8 @@ function csStateWord(s){
  if(s.on)return 'Taken on';
  if(csTakable(s))return 'Open to you';
  var cq=clView().cq;
- return cq!==null&&s.at-cq<=5?'Nearly open':'Further up the road';}
+ if(cq===null)return 'Answer the questions to open this';
+ return s.at-cq<=5?'Nearly open':'Further up the road';}
 /* a stop's hover: its idea, then its state */
 function csStopSay(s){return (LAW_IDEA[s.nm]?LAW_IDEA[s.nm]+'. ':'')+csStateWord(s)+'.';}
 function csAsk(s,R){return LAW_ASK[s.nm]||(R&&R.line)||'';}
@@ -2217,7 +2220,7 @@ function csPill(s){
  var id='ch:st:'+s.k, e=ritOwn()?achEnrolOf(CURP,id):null;
  if(s.done||(ritOwn()&&chalKeptLevels(id)>=chalAt(achRuleOf(CURP,id)).length))return '<span class="cs-m cs-pl" data-tip-k="Done" data-tip="All five levels are complete.">Done</span>';
  if(e&&(e.st==='on'||e.st==='paused'))return '<span class="cs-m cs-pl" data-tip-k="Accepted" data-tip="The level you are on.">Level '+chalNext(id)+'</span>';
- if(csTakable(s))return '<span class="cs-m cs-pl cs-op" data-tip-k="Open to you" data-tip="Your coherence has reached it.">Open</span>';
+ if(csTakable(s))return '<span class="cs-m cs-pl cs-op" data-tip-k="Open to you" data-tip="'+(clView().cq===null?'You can start here.':'Your coherence has reached it.')+'">Open</span>';
  return '<span class="cs-m" data-tip-k="Not open yet" data-tip="'+csNeeds(s)+'">'+csLockSvg('currentColor')+'</span>';}
 /* THE FIVE LEVELS ARE THE FIVE PICTURES the Achievements page draws, read by
    the same two functions (chalLevelKept and achPicState), so the two pages
@@ -2259,7 +2262,8 @@ function csRailIn(){
   h+='<div class="cs-g" role="group" aria-label="'+esc(sn)+'" style="--c:'+CHAL_SEAT[sn]+'">';
   if(sn===at)h+='<div class="cs-st">'+csGlyph(sn)+'<span>'+esc(sn)+'</span></div>'+rows.map(function(s){return csRow(s,s.i===CONE.cs);}).join('');
   else{var shut=!rows.some(function(s){return s.on||csTakable(s);});
-   h+='<button type="button" class="cs-seat" data-seat="'+esc(sn)+'" aria-expanded="false" aria-label="'+esc(sn)+(shut?', not open yet':'')+'">'
+   h+='<button type="button" class="cs-seat" data-seat="'+esc(sn)+'" aria-expanded="false" aria-label="'+esc(sn)+(shut?', not open yet'+(clView().cq===null?'. Answer the questions to open it':''):'')+'"'
+    +(shut&&clView().cq===null?' data-tip-k="Not open yet" data-tip="Answer the questions to open this."':'')+'>'
     +csGlyph(sn)+'<span class="cs-nm">'+esc(sn)+'</span>'+(shut?'<span class="cs-m">'+csLockSvg('currentColor')+'</span>':'')+'</button>';}
   h+='</div>';});
  return '<div class="cs" aria-label="Challenges">'+h+'</div>';}
@@ -2585,20 +2589,20 @@ function clCard(k,more){
  var H=function(ic,h,sub){return '<div class="cl-hd">'+(ic?'<span class="cl-hic"><svg viewBox="0 0 24 24"><path d="'+ic+'"/></svg></span>':'')
   +'<div><div class="sh-h plain">'+esc(h)+'</div>'+(sub?'<div class="cl-sub">'+sub+'</div>':'')+'</div></div>';};
  if(k==='descent'){
-  return '<div class="cl-card">'+H(CL_FIRE,'Decoherence','The descent, under coherence '+CQ_SWING_LO+'. A mirror, not a level. This is where each behaviour ends up when nothing turns it round.')
+  return '<div class="cl-card">'+H(CL_FIRE,'Decoherence','The descent'+(V.cq===null?'':', under coherence '+CQ_SWING_LO)+'. A mirror, not a level. This is where each behaviour ends up when nothing turns it round.')
    +DESCENT.map(function(d){return '<div class="cl-dsc"><b>'+esc(d.nm)+'</b><p>'+esc(d.d)+'</p></div>';}).join('')
    +'<p class="cl-ref">'+esc(DESCENT_REFER)+'</p></div>';}
  if(k==='src')return '<div class="cl-card">'+H(CL_CLOUD,'Coherence','100, the top of the climb. Where every road on this board ends.')+'</div>';
  if(k.indexOf('seat:')===0||k.indexOf('badge:')===0){
   var b=k.split(':')[1], bd=compassBandOf(b), T=clStations().filter(function(t){return t.b===b;})[0];
-  return '<div class="cl-card">'+H('',b+(k.indexOf('badge:')===0?' seal':''),'Opens at coherence '+Math.round(bd.lo)+'. '
+  return '<div class="cl-card">'+H('',b+(k.indexOf('badge:')===0?' seal':''),clOpens(Math.round(bd.lo))+'. '
    +(k.indexOf('badge:')===0?'The seal closes when every teacher on this turn is sealed: a release made, a ritual done, the laws affirmed.':'One turn of the path round the pyramid.'))
-   +'<div class="cl-sec">On this turn</div>'+clList(T.row.map(function(s){return (s.t==='tch'?s.nm+', opens at '+s.at:s.nm+', a law');}))
+   +'<div class="cl-sec">On this turn</div>'+clList(T.row.map(function(s){return (s.t==='tch'?s.nm+(V.cq===null?'':', opens at '+s.at):s.nm+', a law');}))
    +clRecipes(T.row.filter(function(s){return s.t==='tch';}).map(function(s){return s.k;}))+'</div>';}
  if(k.indexOf('law:')===0){
   var nm=k.slice(4), s=null; SI.forEach(function(x){if(x.nm===nm)s=x;});
   var tp=compassPoleOf(LAW_TEACHER[nm]);
-  return '<div class="cl-card">'+H(s.ic,nm,'A law at the '+esc(s.b)+'. Opens with the turn, at coherence '+Math.round(compassBandOf(s.b).lo)+'.')
+  return '<div class="cl-card">'+H(s.ic,nm,'A law at the '+esc(s.b)+'. '+(clView().cq===null?'Opens with its turn. Answer the questions to open it.':'Opens with the turn, at coherence '+Math.round(compassBandOf(s.b).lo)+'.'))
    +'<p class="cl-p">Affirmed at its teacher, <b>'+esc(climbNameOf(LAW_TEACHER[nm]))+'</b>. Affirming every law of a teacher closes one third of that teacher\'s seal.</p>'
    +clRecipes([LAW_TEACHER[nm]])+'</div>';}
  var p=compassPoleOf(k), R=recipeOf(k)||{}, at=POLE_UNLOCK[k], open=V.cq!==null&&hi>=at, d=D[k]||{};
@@ -2606,7 +2610,7 @@ function clCard(k,more){
  var mk=function(part,lab){return d[part]?'<span class="cl-got">'+lab+' done</span>'
   :'<button type="button" class="btn cl-mk" data-clmk="'+k+':'+part+'"'+(open?'':' disabled')+'>'+lab+'</button>';};
  var lw=climbLawOf(k);
- return '<div class="cl-card">'+H(p.ic||icOf(p.up),climbNameOf(k),(open?'Open':'Opens at coherence '+at)+'. '
+ return '<div class="cl-card">'+H(p.ic||icOf(p.up),climbNameOf(k),(open?'Open':V.cq===null&&k===CL_FIRST_DOOR?'Its challenge is open to you':clOpens(at))+'. '
   +(lw?'Law '+lw.c.slice(1)+' of the Laws of Integrity, '+esc(p.up)+' on the climb. ':'')+'Its opposite is '+esc(p.dn)+'.')
   +(R.line?'<p class="cl-line">'+esc(R.line)+'</p>':'')
   +'<div class="cl-sec">What runs now, to release</div>'+clList(R.release||[])

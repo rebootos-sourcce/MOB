@@ -10,6 +10,7 @@
      G4  the five pictures agree with the Achievements page, and their rings are the days kept, with no tick
      G5  the moment a level closes moves once, and not at all under reduced motion
      G6  SeaQ asks the next day, once, kept or not, with no scold and no count
+     G7  a blank profile can accept the Root challenge, and is shown no coherence number
 
    Run: node tests/gameloop.js */
 const path=require('path');
@@ -38,7 +39,7 @@ const REC=()=>({en:((CURP.achieve&&CURP.achieve.enrol)||[]).map(x=>x.id+' '+x.st
   try{await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:40000});}catch(e){}
   await p.evaluate(OWN); await p.waitForTimeout(1600); return p;};
  const press=async(p,sel)=>{await p.click(sel,{timeout:6000}); await p.waitForTimeout(800);};
- const section=async(name,fn)=>{try{await fn();}catch(e){ok(false,name+': threw '+String(e.message).split('\n')[0].slice(0,160));}};
+ const section=async(name,fn)=>{try{await fn();}catch(e){ok(false,name+': threw '+String(e.message).slice(0,400));}};
  const card=p=>p.evaluate(()=>{const e=document.getElementById('chalcard'); return e?{text:e.textContent.replace(/\s+/g,' '),
    accept:!!e.querySelector('[data-cta="accept"]'),did:(e.querySelector('[data-cta="did"]')||{getAttribute:()=>null}).getAttribute('aria-pressed')}:null;});
 
@@ -127,6 +128,33 @@ const REC=()=>({en:((CURP.achieve&&CURP.achieve.enrol)||[]).map(x=>x.id+' '+x.st
   await say(true,true);
   ok(await p.evaluate(()=>{stepAskSaid(); return stepAskLine()==='';}),'G6: once heard it is not asked again that day');
   await p.context().close();});
+
+/* THE FIRST DAY: a blank profile, nothing answered, no example data */
+ await section('G7',async()=>{
+  const c=await b.newContext({viewport:{width:1440,height:900}}); const p=await c.newPage();
+  p.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));
+  await p.goto(FILE,{timeout:90000});
+  try{await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:40000});}catch(e){}
+  await p.evaluate(()=>{try{obClose();}catch(e){} setTab(TAB.COMPASS); render();}); await p.waitForTimeout(2200);
+  const read=()=>p.evaluate(()=>{const all=[...document.querySelectorAll('#clrail,#insight,#clrail [data-tip],#insight [data-tip],#clrail [aria-label],#insight [aria-label]')]
+     .map(e=>[e.textContent,e.getAttribute('data-tip'),e.getAttribute('aria-label')].join(' ')).join(' ').replace(/\s+/g,' ');
+    return {num:(all.match(/coherence[^.]{0,20}?\d+/ig)||[]).slice(0,3),ask:/Answer the questions/.test(all),
+     open:[...document.querySelectorAll('#clrail .cs-op')].length,locks:document.querySelectorAll('#clrail .cs-seat[data-tip="Answer the questions to open this."]').length,
+     accept:!!document.querySelector('#insight [data-cta="accept"]'),own:ritOwn(),cq:achCqNow()};});
+  let s=await read();
+  ok(s.own&&s.cq===null,'G7: a blank profile of their own, nothing read, '+JSON.stringify(s));
+  ok(s.open===2&&s.accept,'G7: the two Root cards are open and can be accepted, '+JSON.stringify(s));
+  ok(s.num.length===0&&s.locks===6,'G7: every other card says how to open it, and no coherence number, '+JSON.stringify(s));
+  await press(p,'#clrail .cs-seat[data-seat="Sacral"]'); s=await read();
+  ok(s.ask&&!s.accept&&s.num.length===0&&await p.evaluate(()=>/Answer the questions to open this/.test(document.getElementById('insight').innerText)),'G7: a shut card pressed says to answer the questions, '+JSON.stringify(s));
+  await press(p,'#clrail .cs-seat[data-seat="Root"]');
+  await press(p,'#insight [data-cta="mine"]');
+  await press(p,'#insight [data-cta="accept"]'); await press(p,'#insight [data-cta="sched"]'); await press(p,'#insight [data-cta="did"]');
+  const r=await p.evaluate(REC);
+  ok(r.en.length===1&&r.did.length===1&&r.sched.length===1,'G7: accepted, scheduled and done on the first day, '+JSON.stringify(r));
+  ok(await p.evaluate(()=>chalMarkRefusal(CURP,'ch:st:CH',{cq:12})===null&&chalMarkRefusal(CURP,'ch:st:TU',{cq:null})==='locked'),
+   'G7: it stays theirs once coherence is read low, and no other door opens unread');
+  await c.close();});
 
  ok(errs.length===0,'no page errors, '+errs.slice(0,3).join(' | '));
  await b.close();

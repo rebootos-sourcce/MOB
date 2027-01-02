@@ -460,6 +460,7 @@ function achKeptOpen(p,k){
  var s=achSeals(p)[k]; if(s&&s.rel&&s.rit&&s.aff)return true;
  var e=achEnrolOf(p,'ch:st:'+k);
  return !!(e&&typeof e.at==='string'&&e.at<CQ_SWING_SINCE);}
+var CL_FIRST_DOOR='CH';
 /* why the one writer would refuse a day on this challenge, or null.
 
    A COMPASS STATION IS MARKED ONLY OPEN AND TAKEN ON, 19 December, the site
@@ -490,7 +491,12 @@ function chalMarkRefusal(p,id,o){
      that way stays markable. It does not open the stop on the map */
   var sw=SWINGS.some(function(x){return swingDoor(x)===id;})
    &&((cq!==null&&cq>=CQ_SWING_LO)||!!(e&&e.at>=CQ_SWING_SINCE));
-  if(cq===null||(!sw&&Math.max(achHi(p),cq)<at&&!achKeptOpen(p,k)))return 'locked';}
+  /* THE FIRST DOOR IS OPEN TO A PERSON NOTHING HAS BEEN READ FOR, 2 January:
+     on the first day everyone is new, and a Compass with every card shut
+     holds nothing to do. One taken that way stays theirs once their
+     coherence is read, whatever it reads. */
+  var first=k===CL_FIRST_DOOR&&(cq===null||!!e);
+  if(!first&&(cq===null||(!sw&&Math.max(achHi(p),cq)<at&&!achKeptOpen(p,k))))return 'locked';}
  return e?null:'off';}
 /* ============================================================
    ONE READ OF EVERY TARGET, ca-14. achievementsRead(p, o) answers, for every
