@@ -434,6 +434,7 @@ function fvSettle(row,k){
    foot follows the height, so no one number is right on two phones: the difference is measured and halved. The row
    is moved by top and not by margin, which made the column taller and lifted the circle 8 (tests/cqnotext.js) */
 function fvSpace(row){
+ if(typeof hubAvRoom==='function'&&hubAvRoom(row))return;
  var root=document.documentElement.style;
  /* the typing line hangs under the row, and the tour card and a reveal card stand in the room below it: with any
     of them up the row goes back to where they were measured against (tests/firstrun.js) */

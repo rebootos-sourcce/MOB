@@ -405,7 +405,7 @@ const body = async browser => {
     ok(ENDS(s) && !r.pairs.length, 'the point is asked and not yet saved: ' + J([s, r.pairs]));
     s = await type(p, 'yes'); r = await state(p);
     ok(r.pairs.length === 1 && r.pairs[0][0] === BE && !!r.pairs[0][2], 'on the yes both are on a point, by the page\'s own writer: ' + J(r.pairs));
-    ok(/^Saved\. Want a small ritual to practise it: .+ and .+, \d+ minutes\?$/.test(s) && !r.plans.length, 'and two practices are offered, nothing added: ' + J([s, r.plans]));
+    ok(/^Saved\. Want a small ritual to practice it: .+ and .+, \d+ minutes\?$/.test(s) && !r.plans.length, 'and two practices are offered, nothing added: ' + J([s, r.plans]));
     s = await type(p, 'yes'); ok(/Which days, or every day\?$/.test(s), 'days are asked: ' + J(s));
     s = await type(p, 'every day'); ok(/What time/.test(s), 'then the time: ' + J(s));
     s = await type(p, 'seven in the morning'); r = await state(p);

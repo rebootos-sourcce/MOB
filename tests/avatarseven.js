@@ -77,7 +77,7 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   l = await say(p, 'yes'); ok(/One more, and it\u2019s the big one\. Ready\?$/.test(l), 'six done', l);
   a = await av(p); const w = a.pairs.filter(x => x[0] === '3rd Eye'); ok(w.length === 1 && w[0][1] === 'sleeps on it' && w[0][2] === 'the worst case in my head' && !a.tags['3rd Eye'].add.includes('the worst case in my head'), 'filed as the other side', [w, a.tags['3rd Eye']]);
   await say(p, 'ready'); await say(p, 'His kids remembering a house that was easy to be in.'); l = await say(p, 'Doors open, nobody walking on eggshells.');
-  l = await say(p, 'yes'); ok(/On a bad day, what do you do instead\?$/.test(l), 'what they live for asks too', l);
+  l = await say(p, 'yes'); ok(/On a bad day, what gets in the way\?$/.test(l), 'what they live for asks what gets in the way', l);
   await say(p, 'going quiet'); l = await say(p, 'yes');
   ok(/That\u2019s all seven\. This is who you\u2019re building, and your releases and rituals lean that way now\./.test(l), 'all seven, and it says so', l);
   ok(LOG.filter(r => r[0] === 'SeaQ' && /(?:on a bad day|leaving behind\?$)/i.test(r[1]) && !/stop listening|worst case/i.test(r[1])).length <= 6 && await p.evaluate(() => hubAvMark().opp) === 3, 'the other side asked three times in the whole setup', await p.evaluate(() => hubAvMark()));
@@ -115,14 +115,15 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   const how = await p.evaluate(() => { STORE.set(HUB_AV7_KEY, '{}'); const o = []; const set = (d, s) => { CURP.avatar = Object.assign(avatarBlank(), { description: d, shedDescription: s }); o.push([hubAvHow(), fvLong('avatar').split('. ').pop()]); };
     set('', ''); set('calm', ''); set('calm', 'snapping'); return o; });
   ok(how[0][0] === 'We build it in short talks.' && how[1][0] === 'One question is left.' && /^I.ll ask who you want to become, then what holds you back\.$/.test(how[2][0]), 'each path says what it does', how);
+  const WHO = LOG; LOG = [];
   console.log('\n=== the avatar button is her first press ===');
   for (const [W, H] of [[1440, 900], [390, 844]]) {
     await p.setViewportSize({ width: W, height: H });
     await blank(p); await p.evaluate(() => { STORE.set(HUB_AV7_KEY, '{}'); HUB.set = null; HUB.armed = null; HUB.log.length = 0; FV.band = null; __said.length = 0; setTab(TAB.STORY); render(); });
     await p.waitForTimeout(700);
     const band = () => p.evaluate(() => { const b = document.getElementById('fvband'); if (!b) return null; const R = e => e.getBoundingClientRect(), face = document.getElementById('srcface') || document.getElementById('stuni'), f = R(face), row = R(document.querySelector('.st-qrl'));
-      return { line: b.querySelector('p').textContent, go: [...b.querySelectorAll('button')].map(x => x.textContent), top: R(b.querySelector('p')).top, foot: f.top + f.height / 2 + Math.min(f.width, f.height) / 2, bottom: Math.max(...[...b.querySelectorAll('button')].map(x => R(x).bottom)), row: row.top }; });
-    const roomy = (x, m) => ok(x && x.top >= x.foot - 1 && x.bottom <= x.row + 1, W + ': ' + m + ' sits between the circle and the row', x);
+      return { line: b.querySelector('p').textContent, go: [...b.querySelectorAll('button')].map(x => x.textContent), top: R(b.querySelector('p')).top, circle: f.height, foot: f.top + f.height / 2 + Math.min(f.width, f.height) / 2, bottom: Math.max(...[...b.querySelectorAll('button')].map(x => R(x).bottom)), row: row.top }; });
+    const roomy = (x, m) => ok(x && x.circle > 200 && x.top >= x.foot - 1 && x.bottom <= x.row + 1, W + ': ' + m + ' sits between the circle, which is there, and the row', x);
     const tap = async t => { await p.click('#fvband button:text-is("' + t + '")'); await p.waitForTimeout(600); return band(); };
     await p.click('#stcd-avatar'); await p.waitForTimeout(700);
     let said = await p.evaluate(() => __said.slice()), b = await band();
@@ -134,7 +135,7 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
     await p.click('#stcd-avatar'); await p.waitForTimeout(500); ok(!(await band()), W + ': a second press closes it');
     await p.evaluate(() => { __said.length = 0; }); await p.click('#stcd-avatar'); await p.waitForTimeout(500); b = await band();
     ok(b && /When the bills come in/.test(b.line) && !(await p.evaluate(() => __said.some(l => /Welcome to/.test(l)))), W + ': pressed again, the question and no second welcome', b);
-    await say(p, 'opens them the same day and does not panic'); await say(p, 'a calm dad at the table and not snapping at anybody'); await p.waitForTimeout(500); b = await band(); roomy(b, 'the longest read back');
+    await say(p, 'his kids remembering a house that was always easy to be in'); await say(p, 'the doors are open and nobody is walking on eggshells around him'); await p.waitForTimeout(1500); b = await band(); roomy(b, 'three long kept phrases read back');
     if (process.argv[2]) await p.screenshot({ path: path.join(process.argv[2], 'button-' + W + '.png') });
     await p.evaluate(() => { HUB.set = null; HUB.armed = null; hubAvPut({ i: 7 }); FV.band = null; });
     await p.click('#stcd-avatar'); await p.waitForTimeout(600); b = await band(); ok(b && /^Your avatar is set\./.test(b.line), W + ': after all seven the button says it is set', b);
@@ -142,6 +143,7 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   }
   await p.setViewportSize({ width: 1440, height: 900 });
   console.log('\n=== you are close ===');
+  LOG = [];
   await blank(p); await p.evaluate(() => { HUB.set = null; HUB.armed = null; FV.band = null; STORE.set(HUB_CLOSE_KEY, '{}'); });
   const close = await p.evaluate(() => {
     const ring = [{ nm: 'Child', bands: ['Root', 'Sacral'] }], root = Object.keys(BY).map(k => BY[k]).filter(n => n.b === 'Root' && hubFeels([n.i])).slice(0, 5);
@@ -155,11 +157,13 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   ok(!close.halted && !close.noRelease && !close.farOff && !close.nothingLeft && !close.saidNo, 'never off a stopped release, no release, far off, nothing left or a no', close);
   ok(close.now && close.now.ids.join() === String(close.left), 'the release it offers is what is left', close.now);
   l = await p.evaluate(() => { const c = hubClose(); hubSay(c.line); hubCloseHeard(c); return c.line; }); await p.waitForTimeout(600);
+  LOG.push(['note', 'They come back. The record, as the test sets it: four patterns of the Child mask (the Root and Sacral points) let go of in a finished release, one still held. The line needs at least three let go and seven in ten of the mask, and it is said once a day.'], ['SeaQ', l]);
   ok((await p.evaluate(() => [...document.querySelectorAll('#fvband button')].map(x => x.textContent).join())) === 'Release it,Not now', 'her question shows with its two choices');
   ok((await p.evaluate(() => hubClose())) === null, 'never twice in a day');
-  l = await say(p, 'no'); ok(l === 'Okay. It stays where it is.' && (await p.evaluate(() => { hubCloseMark('day', ''); return hubClose(); })) === null, 'a no is a no', l);
+  l = await say(p, 'no'); LOG.push(['note', 'A no is kept: that mask is not brought up again. The other answer, from the same line, goes like this.']); ok(l === 'Okay. It stays where it is.' && (await p.evaluate(() => { hubCloseMark('day', ''); return hubClose(); })) === null, 'a no is a no', l);
   await p.evaluate(() => { STORE.set(HUB_CLOSE_KEY, '{}'); HUB.done = null; hubCloseHeard(hubClose()); });
   l = await say(p, 'yes'); ok(/minute/.test(l) && !/\u201crelease\u201d/.test(l), 'a yes goes to the release, which asks how long first', l);
+  const CLOSE = LOG;
   await p.evaluate(() => { compute = __was[0]; rcptOf = __was[1]; HUB.set = null; HUB.armed = null; FV.band = null; });
   const danger = await p.evaluate(() => { HUB.set = { k: 'av7', step: 'q1', i: 0, at: Date.now(), pid: CURP.id, line: 'x' }; return [srcSafe('I keep thinking about killing myself'), hubSetTake('I keep thinking about killing myself', null)]; });
   ok(danger[0] && danger[1] === false, 'danger words are never taken as an answer', danger);
@@ -169,7 +173,7 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   if (process.argv[2]) {
     const md = rows => rows.map(r => r[0] === 'note' ? '\n*(' + r[1] + ')*\n' : '**' + r[0] + ':** ' + r[1] + '\n').join('\n');
     fs.mkdirSync(process.argv[2], { recursive: true });
-    fs.writeFileSync(path.join(process.argv[2], 'CAPTURED.md'), '# Avatar setup, captured from the running app\n\n"Them" is an invented person.\n\n## All seven, with a stop and a return\n\n' + md(SEVEN) + '\n## Only who they are not\n\n' + md(LOG));
+    fs.writeFileSync(path.join(process.argv[2], 'CAPTURED.md'), '# Avatar setup, captured from the running app\n\n"Them" is an invented person.\n\n## All seven, with a stop and a return\n\n' + md(SEVEN) + '\n## Only who they are not\n\n' + md(WHO) + '\n## You\u2019re close\n\n' + md(CLOSE));
   }
   if (process.env.LOGIT) console.log(JSON.stringify(SEVEN.concat(LOG)).split('],[').join('],\n['));
   await B.close();

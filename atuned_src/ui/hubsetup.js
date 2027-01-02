@@ -297,7 +297,7 @@ function hubSetRitOffer(lead){
  if(showOnly()||hubSetRuns().length)return '';
  var a=(CURP&&CURP.avatar)||{}, seat=hubSetSeat(String(a.shedDescription||'')), steps=hubSetStarter(seat);
  if(!steps.length)return '';
- return hubSetArm({k:'rstart',steps:steps,seat:seat},lead+' Want a small ritual to practise it: '+hubSetNames(steps)+', '+hubSetMin(ritMin(steps))+'?','',true);}
+ return hubSetArm({k:'rstart',steps:steps,seat:seat},lead+' Want a small ritual to practice it: '+hubSetNames(steps)+', '+hubSetMin(ritMin(steps))+'?','',true);}
 /* what is in the avatar's way, offered once the ritual is in. Nothing starts without the yes */
 function hubSetRelOffer(){
  var b=meterBudget(CURP); if(!b.allow||!(b.left>0)||hubRunning())return '';
