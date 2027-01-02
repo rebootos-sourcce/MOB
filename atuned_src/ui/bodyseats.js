@@ -654,6 +654,18 @@ function bmMerLoad(){
      if(!out.worst||q[2]>out.worst.q[2])out.worst=at;});});});});});
  return (BM.merLoad=out);}
 function bmMerState(l){return l<2?'open':nerve5Of(l).k;}
+/* THE HEAT UNDER THE LINES, 2 January: the Meridians switch brings up the body's own heat, and only along the lines.
+   The same picture bmChargeRebuild makes, cut to the lines once for a reading */
+var BMMERHEATW=1.4, BMMERHEATS=6;
+function bmMerHeat(L,v){
+ var K=L.heat||(L.heat=[]); if(K[v]!==undefined)return K[v];
+ var src=BMG.cheat&&BMG.cheat[v]; if(!src)return (K[v]=null);
+ var s=BMMERHEATS, c=document.createElement('canvas'); c.width=Math.ceil(BMCOLS*BMU*s); c.height=Math.ceil(BMROWS*BMU*s);
+ var x=c.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high'; x.drawImage(src,0,0,c.width,c.height);
+ x.globalCompositeOperation='destination-in'; x.setTransform(s,0,0,s,-(BMXA+bmVX(v))*s,-BMYA*s);
+ x.lineCap='round'; x.lineJoin='round'; x.lineWidth=BMMERHEATW; x.strokeStyle='#000'; x.beginPath();
+ L.by[v].forEach(function(line){line.pts.forEach(function(q,i){x[i?'lineTo':'moveTo'](q[0],q[1]);});}); x.stroke();
+ return (K[v]=c);}
 function bmDrawMerLoad(g,v){
  if(!BM.r||BM.r.unread)return;
  var L=bmMerLoad(), px=1/BM.pa.cam.z, calm=bmCalm(), sel=BM.merSel&&BM.merSel.code;
@@ -676,6 +688,9 @@ function bmDrawMerLoad(g,v){
    flush();});
   kept[v]={key:key,B:B};}
  g.save();g.clip(BMG.body[v]);g.lineJoin='round';
+ /* with Flow off the whole body's heat is already under them */
+ var heat=!BM.ov.on.heat&&bmMerHeat(L,v);
+ if(heat){g.imageSmoothingEnabled=true;g.drawImage(heat,BMXA+bmVX(v),BMYA,BMCOLS*BMU,BMROWS*BMU);}
  Object.keys(B).forEach(function(id){var q=B[id];
   g.lineCap='round';g.strokeStyle=bmRgba(q.col,.13*q.on);g.lineWidth=wide[q.k]*3*px;g.stroke(q.glow);
   g.lineCap='butt';if(q.dash)g.setLineDash([5*px,3*px]);
