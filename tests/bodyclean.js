@@ -144,7 +144,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const b=await state();
   await pg.focus(sel); await pg.keyboard.press('Space'); await pg.waitForTimeout(300);
   const c=await state();
-  return {ok:off===0&&on>50&&a[0]==='true'&&a[1]&&a[2]==='rgb(22, 24, 29)'&&b[0]==='true'&&b[1]&&c[0]==='false'&&!c[1],got:{off,on,a,b,c}};});
+  return {ok:off===0&&on>50&&a[0]==='true'&&a[1]&&a[2]==='rgb(126, 184, 212)' /* CHANGED 2 January, owner: one colour on the menu, the chosen tab's blue */&&b[0]==='true'&&b[1]&&c[0]==='false'&&!c[1],got:{off,on,a,b,c}};});
 
  const tile=()=>pg.evaluate(()=>{const cs=getComputedStyle;return [...document.querySelectorAll('#bmregs .bm-pt')].map(b=>{const s=cs(b),n=cs(b.querySelector('.bm-ptnm'));
    return {id:b.getAttribute('data-bmpart')+':'+(b.getAttribute('data-bmside')||''),nc:b.classList.contains('nc'),on:b.classList.contains('on'),bar:!!b.querySelector('.bm-bar'),
@@ -165,8 +165,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  await t('BC3 BC6: a selected empty part and a selected charged part have the same computed selected style',async()=>{
   const a=await selected('#bmregs .bm-pt[data-bmpart="chest"]'), b=await selected('#bmregs .bm-pt.nc[data-bmside="r"]');
   const look=x=>[x.base,x.color,x.weight,x.nameColor].join(' | ');
-  return {ok:a.length===1&&b.length===1&&!a[0].nc&&b[0].nc&&look(a[0])===look(b[0])&&/^rgb\(27, 23, 20\) \/ .*4\.5px/.test(a[0].base)
-    &&a[0].color==='rgb(255, 255, 255)',got:{charged:a.map(look),empty:b.map(look)}};});
+  return {ok:a.length===1&&b.length===1&&!a[0].nc&&b[0].nc&&look(a[0])===look(b[0])&&/^rgb\(126, 184, 212\) \//.test(a[0].base) /* CHANGED 2 January: the chosen tab's blue */
+    &&a[0].color==='rgb(11, 20, 24)',got:{charged:a.map(look),empty:b.map(look)}};});
  await t('BC6: an empty tile shows hover and keyboard focus',async()=>{
   await pg.evaluate(()=>{rdClose();}); await pg.waitForTimeout(300);
   const sel='#bmregs .bm-pt.nc[data-bmside="l"]';
@@ -182,7 +182,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const off=document.querySelector('#bmregs [data-bmface][aria-pressed="false"]'), on=document.querySelector('#bmregs [data-bmface][aria-pressed="true"]'),
     tl=document.querySelector('#bmregs .bm-pt:not(.on)');
    return {off:f(off),tile:f(tl),on:f(on),track:getComputedStyle(off.parentNode).backgroundColor};});
-  return {ok:q.off===q.tile&&q.on.startsWith('rgb(27, 23, 20) / none')&&q.track==='rgba(0, 0, 0, 0)',got:q};});
+  return {ok:q.off===q.tile&&q.on.startsWith('rgb(126, 184, 212) / none')&&q.track==='rgba(0, 0, 0, 0)',got:q};});
  /* BC7 to BC10, 24 December: "The node rings, they create a lot of visual noise ... dim it a bit so the point is more
     visible", "how do we show where it's impaired along that chain ... crown down to the root", "that shape goes all the way
     up to the crown" */
@@ -352,7 +352,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  await t('BC18: with any level on, a press on every point still lands on the point, never on a mark',async()=>{
   pr=await press();return {ok:Object.values(pr.bad).every(a=>!a.length),got:pr.bad};});
  await t('BC19: one level at a time, its marks one even column, and the saboteurs on a figure with the flow put down',async()=>(
-  {ok:pr.on.join()==='sab'&&pr.xs.length===1&&pr.gaps.length===1&&pr.flow===0,got:pr}));
+  /* CHANGED 2 January, owner: a switch that is on is drawn, so Flow stays under the saboteurs, stepped back (tests/bodyoverlays.js BO4) */
+  {ok:pr.on.join()==='sab'&&pr.xs.length===1&&pr.gaps.length===1&&pr.flow>0,got:pr}));
  await t('BC20: each mark says its name on hover, on a press and on keyboard focus',async()=>{
   const at=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();__set(['addr','flow']);bmOvToggle('cx');BM.dirty=true;
    const h=BM.hubs[2], s=bmW2S(h.at[0].x,h.at[0].y,0), r=BM.cv.getBoundingClientRect();return {nm:h.o.nm,x:r.left+s[0],y:r.top+s[1]};});
@@ -376,8 +377,10 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await n.ctx.close();return {ok:!q.routed,got:q};});
  await t('BC17: a wire from the mark reaches every place of the pattern, and none is heavier than a hair',async()=>(
   {ok:['cx','hy','sup'].every(k=>ro[k].reached===ro[k].places&&ro[k].thick>0&&ro[k].thick<=1.4),got:ro}));
- await t('BC15: the rest goes quiet: no flow, no wires between places',async()=>(
-  {ok:['cx','hy','sup'].every(k=>ro[k].flow===0&&ro[k].wires===0&&ro[k].flowKept),got:ro}));
+ /* CHANGED 2 January, owner: "hypercomplexes turns off channels and it turns off the glow of nodes". Under a level the
+    body layers stay, all stepped back by one veil (tests/bodyoverlays.js BO4) */
+ await t('BC15: under a level the flow and the wires between places are still drawn',async()=>(
+  {ok:['cx','hy','sup'].every(k=>ro[k].flow>0&&ro[k].wires>20&&ro[k].flowKept),got:ro}));
  await t('BC16: putting the level down brings everything back',async()=>(
   {ok:!ro.back.q&&ro.back.flow>0&&ro.back.wires>20,got:ro.back}));
  ok(errs.length===0,'no page errors, '+errs.slice(0,3).join(' | '));

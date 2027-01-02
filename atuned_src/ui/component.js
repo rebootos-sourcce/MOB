@@ -2339,7 +2339,7 @@ function fieldRows(r){
  var pass=r&&!r.unread?rbSeatPass(r.seats):[], nm=rbSeatNames();
  var sw=BANDS.map(function(b,i){var p=pass.length?pass[i]:0;
   return '<span class="kb fr-sw" role="button" data-q="flow" tabindex="0" style="--c:'+insFlowSw(b)+';--a:'+(0.25+0.75*p).toFixed(2)+';--s:'+(pass.length?(1-p):0).toFixed(3)+'"'+(pass.length?'':' data-unread="1"')
-   +' data-tip-k="'+esc(nm[i])+'" data-tip="'+esc(pass.length?nm[i]+' lets '+fmtPct('flow',p*100)+' through.':'Not read yet.')+'"'
+   +' data-tip-k="'+esc(nm[i])+'" data-tip="'+esc(pass.length?nm[i]+' lets '+fmtPct('flow',p)+' through.':'Not read yet.')+'"'
    +' aria-label="'+esc(nm[i])+'"></span>';}).join('');
  h.innerHTML='<div class="fr-s"><div class="fr-h">Balance</div>'+frPair('coh','')+frPair('lean','')+frPair('bal','bal')+'</div>'
   +'<div class="fr-s"><div class="fr-h">Energy</div>'+frOrbs('keytop')+'</div>'

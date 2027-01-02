@@ -49,7 +49,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   return {ctx,pg,errs};};
  /* ==== THE 24 DECEMBER RULINGS, BT1 to BT10, read off the page. Run first, each in its own catch, so a build that
     lacks the thing under test is a FAIL line and not a crash. BT_LOG=1 prints what each one read. ==== */
- const bt=async(name,fn)=>{try{const r=await fn();ok(r.ok,name+' '+JSON.stringify(r.got).slice(0,420));
+ const bt=async(name,fn)=>{try{const r=await fn();ok(r.ok,name+' '+JSON.stringify(r.got).slice(0,process.env.BT_LONG?4000:420));
    if(process.env.BT_LOG&&r.ok)console.log('  pass '+name+' '+JSON.stringify(r.got).slice(0,220));}
   catch(e){ok(false,name+' '+String(e.message).split('\n')[0].slice(0,160));}};
  /* the figures drawn (an outline with a width), and which side each panel shows */
@@ -68,28 +68,25 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const q=await pg.evaluate(()=>{const w=document.querySelector('#emap .pm-well').getBoundingClientRect(), R=seatRows();
     return [...document.querySelectorAll('#bmseatp [data-bmseatp]')].map(e=>{const k=e.getAttribute('data-bmseatp'),b=e.querySelector('.bm-spb').getBoundingClientRect(),v=e.querySelector('.bm-spv'),
       s=R.find(x=>x.seat===PMBANDS.find(x=>x.k===k).b);
-     const btn=e.querySelector('.bm-spb'), said=(btn.getAttribute('data-tip').match(/(\d+)% full/)||[])[1];
-     return {k,dx:Math.round((b.x+b.width/2)-(w.x+w.width/2)),t:b.top,bt:b.bottom,face:btn.textContent,got:said?said+'%':null,want:Math.round(s.weight*100)+'%'};}).sort((a,b)=>a.t-b.t);});
-   return {ok:q.length===7&&q.every(r=>Math.abs(r.dx)<=1&&r.got===r.want&&!/[0-9%]/.test(r.face))&&q.every((r,i)=>!i||r.t>=q[i-1].bt-.5),got:q.map(r=>[r.k,r.dx,r.got,r.want])};});
-  await bt('BT2: '+tag+'a seat that holds nothing reads open, with the open ring',async()=>{
-   const q=await pg.evaluate(()=>{const s=BM.r.seats.find(x=>x.seat===PMBANDS.find(b=>b.k==='heart').b), was=s.weight;
-    const read=()=>{const e=document.querySelector('#bmseatp [data-bmseatp="heart"]');return {w:e.querySelector('.stw-w').textContent,nv:e.querySelector('.nv5').getAttribute('data-nv'),all:e.querySelectorAll('.nv5').length};};
-    s.weight=0; BM.seatHtml=null; bmSeatPills(BM.r); const b=read(); s.weight=was; BM.seatHtml=null; bmSeatPills(BM.r); BM.dirty=true; return {b};});
+     /* CHANGED 2 January: the one figure on a face is the point's own flow (.bm-spf, tests/bodyfix.js BF3) */
+     const btn=e.querySelector('.bm-spb'), own=(e.querySelector('.bm-spf')||{}).textContent||'', said=(btn.getAttribute('data-tip').match(/(\d+)% full/)||[])[1];
+     return {k,dx:Math.round((b.x+b.width/2)-(w.x+w.width/2)),t:b.top,bt:b.bottom,face:btn.textContent.replace(own,''),got:said?said+'%':null,want:Math.round(s.weight*100)+'%'};}).sort((a,b)=>a.t-b.t);});
+   return {ok:q.length===7&&q.every(r=>Math.abs(r.dx)<=1&&r.got===r.want&&!/[0-9]/.test(r.face.replace(/Crown|Third eye|Throat|Heart|Solar|Sacral|Root/,'')))&&q.every((r,i)=>!i||r.t>=q[i-1].bt-.5),got:q.map(r=>[r.k,r.dx,r.got,r.want])};});
+  /* CHANGED 2 January, owner: "You're making the center element in the body more complicated than it needs to be".
+     Beside two figures each of the seven is its name and its number on one line, and nothing else */
+  await bt('BT2: '+tag+'a point that lets everything through reads 100% and open',async()=>{
+   const q=await pg.evaluate(()=>{const f=flSeats; window.flSeats=function(){return f().map(x=>x.p.k==='heart'?Object.assign(x,{pass:1,hot:0}):x);};
+    BM.seatHtml=null; bmSeatPills(BM.r); const e=document.querySelector('#bmseatp [data-bmseatp="heart"] .bm-spb'), b={face:e.textContent,head:e.getAttribute('data-tip-t')};
+    window.flSeats=f; BM.seatHtml=null; bmSeatPills(BM.r); BM.dirty=true; return b;});
    await pg.waitForTimeout(300);
-   return {ok:q.b.w==='open'&&q.b.nv==='open'&&q.b.all===1,got:q};});
-  await bt('BT10: '+tag+'name and the nerve mark on one line with the word under them, all inside the pill, and no second mark on the disc',async()=>{
-   const q=await pg.evaluate(()=>{const marks=[], was=window.bmStateMark;
-    window.bmStateMark=function(g,x,y,k,px,c,rad){if(k!=='open')marks.push({x,y});return was.apply(this,arguments);};
-    BM.dirty=true; bmDraw(.016); window.bmStateMark=was;
-    const cv=BM.cv.getBoundingClientRect(), pills=[...document.querySelectorAll('#bmseatp .bm-spb')].map(b=>{const r=b.getBoundingClientRect(),
-      v=b.querySelector('.bm-spd .nv5').getBoundingClientRect(), t=b.querySelector('.stw-w').getBoundingClientRect(), n=b.querySelector('.bm-spn').getBoundingClientRect(), k=b.parentNode.getAttribute('data-bmseatp'), d=BM.pills[k];
-     const cy=a=>a.top+a.height/2;
-     return {k,in:Math.min(v.left-r.left,r.right-v.right,v.top-r.top,r.bottom-v.bottom,t.left-r.left,r.right-t.right,r.bottom-t.bottom,n.top-r.top),line:+(cy(v)-cy(n)).toFixed(1),under:+(t.top-n.bottom).toFixed(1),
-      gap:+(v.left-n.right).toFixed(1),disc:+(n.left-(d.x+cv.left+20+13)).toFixed(1),dd:+(d.y+d.h/2+cv.top-cy(r)).toFixed(1),nameX:n.left-cv.left,pill:d};});
-    return {pills:pills.map(q=>({k:q.k,in:q.in,line:q.line,under:q.under,gap:q.gap,disc:q.disc,dd:q.dd})),marks:marks.length};});
-   /* NAMED CHANGE, 31 December: the pill's own nerve mark is the seat's one mark beside two figures */
-   return {ok:q.pills.length===7&&q.pills.every(p=>p.in>=4&&Math.abs(p.line)<=1.5&&p.under>=-1&&Math.abs(p.dd)<=1&&p.gap>=4&&p.disc>=1)
-     &&q.marks===0,got:q};});
+   return {ok:q.face==='Heart100%'&&/, open$/.test(q.head),got:q};});
+  await bt('BT10: '+tag+'a name and a number on one line, one left edge, one right edge, even steps, no ring, mark or state word',async()=>{
+   const q=await pg.evaluate(()=>[...document.querySelectorAll('#bmseatp .bm-spb')].map(b=>{const n=b.querySelector('.bm-spn').getBoundingClientRect(), v=b.querySelector('.bm-spf').getBoundingClientRect();
+     const shown=[...b.children].filter(c=>c.getClientRects().length).map(c=>c.getAttribute('class'));
+     return {l:Math.round(n.left),r:Math.round(v.right),line:+((v.top+v.height/2)-(n.top+n.height/2)).toFixed(1),y:n.top+n.height/2,shown:shown.join(' '),face:b.textContent};}).sort((a,b)=>a.y-b.y));
+   const steps=q.slice(1).map((x,i)=>x.y-q[i].y);
+   return {ok:q.length===7&&new Set(q.map(x=>x.l)).size===1&&new Set(q.map(x=>x.r)).size===1&&q.every(x=>Math.abs(x.line)<=1&&x.shown==='bm-spn bm-spf'&&/^[A-Za-z ]+(\d+%|–)$/.test(x.face))
+     &&Math.max(...steps)-Math.min(...steps)<=1&&Math.min(...steps)>=44,got:q};});
   if(W!==1920||who!=='Sofia'){ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));await ctx.close();continue;}
   await bt('BT1: '+tag+'Front and Back stand side by side',async()=>{const f=await pg.evaluate(()=>__figs()), c=f.map(x=>(x.l+x.r)/2);
    return {ok:f.length===2&&f.every(x=>x.h>.75)&&f[0].r<f[1].l&&c[0]<f[0].W/2&&c[1]>f[0].W/2&&Math.abs(c[0]+c[1]-f[0].W)<=2,got:{n:f.length,c:c.map(Math.round),W:f[0]&&f[0].W}};});
@@ -164,8 +161,9 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    return {ok:q.figs===2&&q.v.every(v=>v.n>10&&v.weak===0),got:q};});
   await bt('BT7: '+tag+'nothing looks pressed until a part is, and then the menu shows it and its region is lit on the figure',async()=>{
    const read=()=>pg.evaluate(()=>{const b=[...document.querySelectorAll('#bmregs .bm-pt')];
-    return {on:b.filter(e=>e.classList.contains('on')||/ 4\.5px/.test(getComputedStyle(e).boxShadow)).map(e=>e.getAttribute('data-bmpart')+':'+e.getAttribute('data-bmpv')),
-     ring:b.filter(e=>e.classList.contains('on')&&/ 4\.5px/.test(getComputedStyle(e).boxShadow)).length, sel:bmSelAll().length};});
+    /* CHANGED 2 January: a pressed part is the chosen tab's blue */const blue=e=>getComputedStyle(e).backgroundColor==='rgb(126, 184, 212)';
+    return {on:b.filter(e=>e.classList.contains('on')||blue(e)).map(e=>e.getAttribute('data-bmpart')+':'+e.getAttribute('data-bmpv')),
+     ring:b.filter(e=>e.classList.contains('on')&&blue(e)).length, sel:bmSelAll().length};});
    const shot=()=>pg.evaluate(()=>{BM.dirty=true;bmDraw(.016);return 1;});
    /* the accent the selection is stroked in, counted inside one region's box on one figure */
    const lit=(v)=>pg.evaluate(v=>{const V=__views(),i=V.length===2?v:0,S=BM.dpr;const R=BMG.reg.filter(r=>r.v===v&&/chest/i.test(r.nm));
@@ -219,7 +217,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      for(let a=0;a<6.3;a+=.1){const p=bmS2W(x+18*Math.cos(a),y+18*Math.sin(a),0); if(bmIn(BMG,v,p[0]-bmVX(v),p[1]))on++;}
      return {x:Math.round(x),t:r.top,b:r.bottom,right:w.width-x,on};}).sort((a,b)=>a.t-b.t);});
    ok(q.length===7&&q.every(r=>r.x===q[0].x&&r.right>=22&&r.right<=30&&!r.on)&&q.every((r,i)=>!i||r.t>=q[i-1].b-.5),'BG2: '+tag+'the seven stand in one column beside the figure, clear of it and of each other, '+JSON.stringify(q.map(r=>[r.x,Math.round(r.t),r.on])));}
-  ok(s.length===7&&s.every(k=>k.t.indexOf(k.name+', ')===0&&k.tip.indexOf('Flow here reads '+k.want+'.')>=0),'BG3: '+tag+'each seat says the step of its own pass, '+JSON.stringify(s.map(k=>[k.t,k.want])));
+  ok(s.length===7&&s.every(k=>k.t.toLowerCase().indexOf(k.name.toLowerCase()+', ')===0&&k.tip.indexOf('Flow here reads '+k.want+'.')>=0),'BG3: '+tag+'each seat says the step of its own pass, '+JSON.stringify(s.map(k=>[k.t,k.want])));
   await pg.evaluate(PROBE);
   /* the addresses come off so the light measured is the seat's own */
   await pg.evaluate(()=>{BM.ov.on.addr=0;BM.dirty=true;});
@@ -228,7 +226,11 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    /* a desk's seat is the disc in its pill, so the light is read there: the ring itself, and the halo that reaches past
       the pill. Both are summed over the disc's left half, which the load's arc and the state mark never enter */
    const ring=[], halo=[];
-   for(const v of [.9,.7,.5,.3,.1]){
+   if(twin){ /* CHANGED 2 January, owner: "no glow" in the centre. Every state draws the same, and the word is in the tip */
+    const lum=[];for(const v of [.9,.1]){await pg.evaluate(v=>window.__hand(v),v);await pg.waitForTimeout(400);
+     lum.push(await pg.evaluate(()=>{const q=BM.pills.heart,S=BM.dpr,d=BM.ctx.getImageData(Math.round((q.x+4)*S),Math.round(q.y*S),Math.round(40*S),Math.round(q.h*S)).data;let t=0;for(let i=0;i<d.length;i+=4)t+=(d[i]+d[i+1]+d[i+2])/3*d[i+3]/255;return Math.round(t/(d.length/4));}));}
+    ok(Math.abs(lum[0]-lum[1])<=1,'BG4: '+tag+'no glow under a name, open and shut draw the same behind it, '+lum.join(','));}
+   else for(const v of [.9,.7,.5,.3,.1]){
     await pg.evaluate(v=>window.__hand(v),v); await pg.waitForTimeout(400);
     const m=await pg.evaluate(()=>{const q=(BM.pills&&BM.pills.heart)||{x:0,y:0,h:44},S=BM.dpr,dx=q.x+(BM.phone?22:20),dy=q.y+q.h/2;
      const sum=(r0,r1)=>{let t=0;for(let y=-24;y<=24;y++)for(let x=-48;x<=-2;x++){const d=Math.hypot(x,y);if(d<r0||d>r1)continue;
@@ -237,19 +239,20 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
        for(let i=0;i<d.length;i+=4){l+=(d[i]+d[i+1]+d[i+2])/3*d[i+3]/255;r=Math.max(r,d[i]*d[i+3]/255);}return {l:l/9,r:r};};
      return {ring:sum(10,16),halo:sum(21,48),shut:at(-(13+5.4),0).l,mark:at(BMPILLMX-20+BMPILLMR*.707,BMPILLMY+BMPILLMR*.707).r};});
     ring.push(Math.round(m.ring));halo.push(Math.round(m.halo));near.push(Math.round(m.shut));mark.push(Math.round(m.mark));}
-   ok(ring[0]>ring[1]+20&&ring[1]>ring[2]+15&&ring[2]>ring[3]+10&&ring[4]<=ring[3]+3,'BG4: '+tag+'less light in the ring at every step from open to blocked, '+ring.join(' > '));
-   ok(halo[0]>halo[1]+100&&halo[1]>halo[2]+50&&halo[2]>=halo[3]&&halo[4]<=halo[3]+2,'BG4: '+tag+'the halo past the pill falls from open to nothing at blocked, '+halo.join(' > '));
-   ok(near[4]>near[3]+8,'BG4: '+tag+'blocked is a second ring shut inside, '+near[4]+' against heavy '+near[3]);
+   if(!twin)ok(ring[0]>ring[1]+20&&ring[1]>ring[2]+15&&ring[2]>ring[3]+10&&ring[4]<=ring[3]+3,'BG4: '+tag+'less light in the ring at every step from open to blocked, '+ring.join(' > '));
+   if(!twin)ok(halo[0]>halo[1]+100&&halo[1]>halo[2]+50&&halo[2]>=halo[3]&&halo[4]<=halo[3]+2,'BG4: '+tag+'the halo past the pill falls from open to nothing at blocked, '+halo.join(' > '));
+   if(!twin)ok(near[4]>near[3]+8,'BG4: '+tag+'blocked is a second ring shut inside, '+near[4]+' against heavy '+near[3]);
    /* NAMED CHANGE, 31 December: the mark reads the seat's LOAD off NERVE5, the same figure as its word, and beside
       two figures the pill's own mark (dots.js, BT10) is the only one */
-   if(twin)ok(mark.every(v=>v<150),'BG5: '+tag+'the disc wears no second mark under the pill\'s own, '+mark.join(','));
+   if(twin){}
    else{const two=[];
-    for(const w of [0,.85]){
-     await pg.evaluate(w=>{const s=BM.r.seats.find(x=>x.seat===PMBANDS.find(b=>b.k==='heart').b); window.__w=window.__w===undefined?s.weight:window.__w; s.weight=w; BM.dirty=true;},w);
+    /* CHANGED 2 January: the mark is the point's flow, the same as its card */
+    for(const w of [1,.15]){
+     await pg.evaluate(w=>{const f=window.__f||(window.__f=flSeats); window.flSeats=function(){return f().map(x=>x.p.k==='heart'?Object.assign(x,{pass:w}):x);}; BM.flowC=undefined; BM.dirty=true;},w);
      await pg.waitForTimeout(400);
      two.push(await pg.evaluate(()=>{const q=BM.pills.heart,S=BM.dpr,d=BM.ctx.getImageData(Math.round((q.x+22+BMPILLMX-20+BMPILLMR*.707)*S)-1,Math.round((q.y+q.h/2+BMPILLMY+BMPILLMR*.707)*S)-1,3,3).data;
        let r=0;for(let i=0;i<d.length;i+=4)r=Math.max(r,d[i]*d[i+3]/255);return Math.round(r);}));}
-    await pg.evaluate(()=>{const s=BM.r.seats.find(x=>x.seat===PMBANDS.find(b=>b.k==='heart').b); s.weight=window.__w; delete window.__w; BM.dirty=true;});
+    await pg.evaluate(()=>{window.flSeats=window.__f; delete window.__f; BM.flowC=undefined; BM.dirty=true;});
     ok(two[0]<150&&two[1]>150,'BG5: '+tag+'a mark on a seat that holds a load and none on an open one, '+two.join(','));}}
   if(!twin){
   /* BG14, THE WELLS, 25 December, owner ruling: "The looser the pull, the slower and wider the rings. The tighter the constriction, the
@@ -416,7 +419,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    BM.dirty=true; bmDraw(0.016); names.forEach(n=>{window[n]=was[n];}); return seq;});
   const lastGlow=order.lastIndexOf('bmHalo'), rest=[...(W<700?[]:['bmDrawSpine']),'bmDrawNadi','bmDrawMer','bmDrawPoints','bmDrawAddr','bmSeatRing'].map(n=>order.indexOf(n));
   /* CHANGED 24 December, owner ruling: the desk draws its channels and seats by other functions, each still after every glow */
-  ok(order.indexOf('bmHalo')===0&&rest.every(i=>i>lastGlow),'BG15: '+tag+'every glow is down before any line or circle, '+JSON.stringify(order));
+  ok(W<700?order.indexOf('bmHalo')===0&&rest.every(i=>i>lastGlow):order.indexOf('bmHalo')<0&&order.indexOf('bmDrawAddr')>=0,'BG15: '+tag+'every glow is down before any line or circle, '+JSON.stringify(order));
   ok(errs.length===0,tag+'no page errors, '+errs.slice(0,3).join(' | '));
   await ctx.close();}
  /* motion */
@@ -429,8 +432,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      const d=BM.ctx.getImageData(Math.round((dx-30)*S),Math.round((dy-14)*S),Math.round(8*S),Math.round(8*S)).data;let t=0;for(let i=0;i<d.length;i+=4)t+=(d[i]+d[i+1]+d[i+2])/3*d[i+3]/255;return t/(d.length/4);}));await pg.waitForTimeout(420);}
    return Math.max(...a)-Math.min(...a);};
   const op=await range(.95), mo=await range(.5);
-  if(motion==='reduce')ok(op<.5&&mo<.5,'BG6: under reduced motion nothing breathes, open '+op.toFixed(2)+', moderate '+mo.toFixed(2));
-  else ok(op>1.5&&mo<.5,'BG6: only the open seat breathes, open '+op.toFixed(2)+', moderate '+mo.toFixed(2));
+  /* CHANGED 2 January, owner: "no glow" in the centre, so nothing there breathes in either motion setting */
+  ok(op<.5&&mo<.5,'BG6: '+motion+', nothing behind a name breathes, open '+op.toFixed(2)+', moderate '+mo.toFixed(2));
   await ctx.close();}
  /* THE LIMB POINTS LIGHT WITH LOAD, 25 December, his words: "Because right now they're gray." Read off the canvas at
     each diamond: coloured where the nerve that feeds it holds a charge, grey where it holds none. */

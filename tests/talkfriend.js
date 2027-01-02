@@ -100,7 +100,7 @@ async function turn(p,text){
  await p.context().close();
  /* what is said aloud keeps her words: a plain word is not a person, a name still is */
  p=await page(b,{say:[{text:'Ha.'}]});
- r=await p.evaluate(()=>['Keep it simple and conversational.','What did you and Marcus talk about?'].map(t=>aiSpoken(aiTable(true),t)));
+ r=await p.evaluate(()=>{SRC_CHAT.push({w:'me',t:'I saw Marcus yesterday.'}); const out=['Keep it simple and conversational.','What did you and Marcus talk about?'].map(t=>aiSpoken(aiTable(true),t)); SRC_CHAT.pop(); return out;});
  ok(r[0]==='Keep it simple and conversational.'&&r[1].indexOf('Marcus')<0,'her words are said as written, a name is still left out',r);
  await p.context().close();
  /* the server names it: no device key, no lab */

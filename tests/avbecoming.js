@@ -58,10 +58,14 @@ const p=await open(1920,1080);
 console.log('=== press ===');
 await go(p,'Marcus');
 all3(await press(p,'[data-avway=rel]'),'Releasing');
-const one=await p.evaluate(()=>({n:document.querySelectorAll('.avr-half[aria-pressed=true]').length,night:getComputedStyle(xq('.avr-card')).backgroundColor}));
+/* CHANGED 2 January 2027 (his words: that whole left menu looks like nothing else in the rest of the site): the two sides no
+   longer paint a ground each. The nav's pill says which is lit */
+const half=()=>({n:document.querySelectorAll('.avr-half[aria-pressed=true]').length,lit:[...document.querySelectorAll('.avr-half')].map(x=>[x.getAttribute('aria-pressed'),getComputedStyle(x).backgroundColor])});
+const one=await p.evaluate(half);
 all3(await press(p,'[data-avway=be]'),'Becoming');
-const day=await p.evaluate(()=>({n:document.querySelectorAll('.avr-half[aria-pressed=true]').length,c:getComputedStyle(xq('.avr-card')).backgroundColor}));
-ok(one.n===1&&day.n===1&&one.night!==day.c,'one of the two is always lit, on its own ground, '+JSON.stringify([one,day]));
+const day=await p.evaluate(half);
+const pill=x=>x.lit.every(h=>h[1]===(h[0]==='true'?'rgb(126, 184, 212)':'rgba(0, 0, 0, 0)'));
+ok(one.n===1&&day.n===1&&pill(one)&&pill(day)&&one.lit[0][0]!==day.lit[0][0],'one of the two is always lit, in the nav\u2019s own pill, '+JSON.stringify([one,day]));
 const again=await press(p,'[data-avway=be]');ok(!again.mid&&!again.ins,'the lit one pressed again stays lit');
 for(const side of ['be','rel']){
  await p.evaluate(s=>{xhit('[data-avway='+s+']');xhit('[data-ava=whole]');},side);await wait(160);
@@ -74,8 +78,9 @@ for(const t of ['purpose','quest','questions']){
  await p.evaluate(()=>{xhit('[data-avtile=avatar]');xhit('[data-avrow=Root]');});await wait(160);
  all3(await press(p,'[data-avtile='+t+']'),'the '+t+' tile, from a picked point');
  for(const l of ['torus','aura','kund']){const o=await press(p,'[data-avlay='+l+']'),z=await press(p,'[data-avlay='+l+']');ok(o.hit&&o.mid&&o.list&&z.mid,t+': the '+l+' layer is there and changes the center, '+JSON.stringify(o));}
- const d=await p.evaluate(()=>{const r=x=>xq(x).getBoundingClientRect(),b=r('.avr-bar'),l=r('.avr-lays'),c=r('.avr-card');return b.top>=l.bottom&&b.bottom<=c.top&&b.width>200&&l.height>=44;});
- ok(d,t+': the bar stands between the layers and what the tile holds');}
+ /* CHANGED 2 January 2027: the layers stand in the tiles' own strip, and the strip ends over what the tile holds */
+ const d=await p.evaluate(()=>{const r=x=>xq(x).getBoundingClientRect(),s=r('.avr-strip'),c=r('.avr-card'),L=[...document.querySelectorAll('[data-avlay]')].map(x=>x.getBoundingClientRect());return s.bottom<=c.top&&L.length===3&&L.every(q=>q.height>=44&&q.bottom<=s.bottom+.5);});
+ ok(d,t+': the three layers stand in the strip, 44 high, over what the tile holds');}
 /* every press the menu draws, in every state, moves something */
 let n=0;const dead=[];
 for(const who of ['Marcus','You'])for(const st of ['[data-avtile=avatar]','[data-avway=rel]','[data-avsubav=Leader]','[data-avrow=Heart]','[data-avtile=purpose]','[data-avtile=quest]','[data-avtile=questions]']){
@@ -203,34 +208,79 @@ console.log('=== seven rows on a screen 800 high ===');
 {const c=await b.newContext({viewport:{width:1280,height:800}}),t=await open(1280,800,c),bad=[];
  for(const n of ['Marcus','Ana','Gordon','Tomas']){await go(t,n);
   const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,60)),out=[];xhit('[data-avtile=avatar]');for(const s of ['be','rel']){xhit('[data-avway='+s+']');await nap();const R=xq('.avr-rows').getBoundingClientRect(),foot=Math.min(R.bottom,innerHeight),seen=[...document.querySelectorAll('#avrail [data-avrow]')].filter(x=>{const q=x.getBoundingClientRect();return q.height>=44&&q.top>=R.top-1&&q.bottom<=foot+1;}).length,small=[...document.querySelectorAll('#avrail button')].filter(x=>{const q=x.getBoundingClientRect();return q.width&&q.height<43.5;}).length;out.push([s,seen,small]);}xhit('[data-avway=be]');return out;});
-  for(const x of r)if(x[1]!==8||x[2])bad.push([n,...x]);}
- ok(!bad.length,'all seven rows stand in sight under Whole at 1280 by 800, and no press is under 44, '+JSON.stringify(bad.slice(0,4)));
+  for(const x of r)if(x[1]!==10||x[2])bad.push([n,...x]);}
+ ok(!bad.length,'Whole, the seven, and the rows above the crown and below the root stand in sight at 1280 by 800, and no press is under 44, '+JSON.stringify(bad.slice(0,4)));
  await c.close();}
-console.log('=== the three are small tags, and six fit where three stood ===');
-/* 2 January 2027, his words: the tag icons take up a lot of space, what if there are six. The product has three, so the
-   gate gives itself six. The height to beat is what three took before: 84, 68 under 1000 high, 52 at 800 */
-{for(const [w,h,tall] of [[1920,1080,84],[1440,900,68],[1280,800,52],[390,844,84]]){const c=await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});await c.addInitScript(require('./seed.js').FULL_SIGHT);const t=await open(w,h,c);
- const look=()=>t.evaluate(()=>{const g=xq('.avr-three'),T=[...g.querySelectorAll('.avr-sub')],r=x=>x.getBoundingClientRect(),G=r(g),rows={};
-  T.forEach(x=>{const y=Math.round(r(x).top);rows[y]=(rows[y]||0)+1;});
-  return {n:T.length,high:Math.round(G.height),rows:Object.values(rows),
-   cut:T.filter(x=>{const q=r(x),i=r(x.querySelector('svg')),s=x.querySelector('span'),z=r(s);return x.scrollWidth>x.clientWidth+1||i.left<q.left-.5||z.right>q.right+.5||s.getClientRects().length!==1||q.right>G.right+.5||q.bottom>G.bottom+.5;}).length,
-   line:T.every(x=>{const i=r(x.querySelector('svg')),z=r(x.querySelector('span'));return Math.abs((i.top+i.bottom)-(z.top+z.bottom))<=4&&z.left>=i.right;}),
-   small:Math.round(Math.min(...T.map(x=>r(x).height)))};});
+console.log('=== the three are tiles, and six fit in one row ===');
+/* 2 January 2027, second ruling the same day: the tags still look lame. Warrior, Creator and Leader are the Field's tile with
+   the name under it, in the Compass's deep seat colors. The product has three, so the gate gives itself six */
+{for(const [w,h] of [[1920,1080],[1440,900],[1280,800],[390,844]]){const c=await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});await c.addInitScript(require('./seed.js').FULL_SIGHT);const t=await open(w,h,c);
+ const look=()=>t.evaluate(()=>{const g=xq('.avr-three'),T=[...g.querySelectorAll('.avr-sub')],r=x=>x.getBoundingClientRect(),P=r(xq('#avrail'));
+  return {n:T.length,rows:new Set(T.map(x=>Math.round(r(x).top))).size,
+   cut:T.filter(x=>{const s=x.querySelector(':scope>span'),z=r(s);return s.getClientRects().length!==1||z.left<P.left-.5||z.right>P.right+.5||r(x).right>P.right+4.5;}).length,
+   apart:T.every((x,i)=>!i||r(x.querySelector(':scope>span')).left>=r(T[i-1].querySelector(':scope>span')).right),
+   under:T.every(x=>r(x.querySelector(':scope>span')).top>=r(x.querySelector('svg')).bottom),
+   small:Math.round(Math.min(...T.map(x=>r(x).height))),
+   tile:T.map(x=>getComputedStyle(x,'::before').backgroundColor),mark:[...new Set(T.map(x=>getComputedStyle(x).color))]};});
  await go(t,'Marcus');const three=await look();
  await t.evaluate(()=>{[['Healer','Warrior'],['Lover','Creator'],['Sage','Ruler']].forEach(([k,a],i)=>AVM_SUBS.push({k,a,g:AVM_SUBS[i].g,ic:AVM_SUBS[i].ic}));});
  await go(t,'Marcus');const six=await look();
- ok(three.n===3&&three.rows.join()==='3'&&three.high<=tall&&three.line&&!three.cut&&three.small>=44,w+'x'+h+': three sit in one row, mark and word on one line, 44 high, nothing cut, '+JSON.stringify(three));
- ok(six.n===6&&six.rows.length<=2&&six.rows.every(n=>n<=3)&&six.high<=tall&&six.line&&!six.cut,w+'x'+h+': six fit in the height three took ('+tall+'), two rows at most, nothing cut, '+JSON.stringify(six));
+ ok(three.n===3&&three.rows===1&&!three.cut&&three.under&&three.small>=44&&three.tile.join('|')==='rgb(200, 54, 47)|rgb(180, 88, 12)|rgb(133, 101, 0)'&&three.mark.join()==='rgb(255, 255, 255)',w+'x'+h+': three tiles in one row, deep red, orange and yellow, a white mark, the name under it, 44 high, nothing cut, '+JSON.stringify(three));
+ ok(six.n===6&&six.rows===1&&!six.cut&&six.apart&&six.under&&six.small>=44,w+'x'+h+': six fit in one row, no two names touching, '+JSON.stringify(six));
  const o=await t.evaluate(async()=>{xhit('[data-avsubav=Sage]');await new Promise(r=>setTimeout(r,120));return !!xq('.avr-sheet');});
- ok(o,w+'x'+h+': and a tag opens the same way');
+ ok(o,w+'x'+h+': and a tile opens the same way');
  await c.close();}}
+console.log('=== the left menu and Insight wear the Field\u2019s own parts ===');
+/* 2 January 2027, his words: "that whole left menu, it looks like nothing else in the rest of the site" and "The insight panel
+   looks nothing like the rest of the site either". The Field is the measure: the same computed style, read off both pages */
+for(const [w,h,dark] of [[1920,1080,false],[1920,1080,true]]){const c=await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});await c.addInitScript(require('./seed.js').FULL_SIGHT);const t=await open(w,h,c);
+ const read=(tab,who)=>t.evaluate(async([tab,who])=>{xwho(who);if(tab==='field')setTab(TAB.FIELD);else{setTab(TAB.INTAKE);}render();if(tab!=='field'){renderAvatar();xhit('[data-avtile=avatar]');xhit('[data-ava=whole]');}await new Promise(r=>setTimeout(r,500));
+  const av=tab!=='field',g=(s,ps,pseudo)=>{const e=document.querySelector(s);if(!e)return 'MISSING '+s;const c=getComputedStyle(e,pseudo);return ps.split(' ').map(k=>k+':'+c.getPropertyValue(k)).join(';');};
+  const tile=av?'.avr-strip .avr-lay[aria-pressed=true]':'#lbrow .lb[aria-pressed="true"]',row=av?'.avr-seats [data-avrow=Crown]':'#frows .fr-s:nth-child(2) .fr-r',sec=av?'.avr-rows.fr-s':'#frows .fr-s:nth-child(2)';
+  return {ground:g('#lpanel','background-color background-image')+(av?[...document.querySelectorAll('#avrail,#avrail .avr-low,#avrail .avr-card,#avrail .avr-rows,#avrail .avr-g')].filter(e=>!/rgba\(0, 0, 0, 0\)/.test(getComputedStyle(e).backgroundColor)).map(e=>' painted .'+e.className).join(''):''),
+   tile:g(tile,'height border-top-left-radius background-color left right','::before'),
+   row:g(row,'height'),type:g(row+' .fr-n','font-size font-weight font-family color'),number:av?g(row+' .fr-v','font-size font-weight color'):g('#frows .fr-v .stw-w, #frows .fr-v','color'),
+   icon:g(row+' .fr-i svg','width height stroke-width'),hair:g(sec,'border-top-width border-top-style border-top-color'),
+   fill:g('#rpanel','background-color background-image'),edge:g('#rpanel','border-top-width border-top-style border-top-color border-top-left-radius box-shadow'),pad:g('#rpanel','padding-left padding-right padding-top'),
+   title:g('#rpanel .lsec[data-sec=you]>.lsec-hd>span','font-size font-weight color'),buttons:g('#rpanel #insharm','height border-top-left-radius background-color color')+g('#rpanel #sumhello','height width background-color border-top-left-radius'),
+   card:g(av?'#insight .avi-hero':'#start .stbtn','background-color border-top-width border-top-color border-top-left-radius padding-top padding-left')};},[tab,who]);
+ if(dark)await t.evaluate(()=>document.getElementById('moonbtn').click());
+ const F=await read('field','Derek'),E=await read('field','You'),A=await read('avatar','Derek');F.card=E.card;
+ /* the Field's own row shows a word and five dots where ours shows a number; the weight asked of ours is the site row's own 600 */
+ const num=A.number;delete A.number;delete F.number;
+ const off=Object.keys(A).filter(k=>A[k]!==F[k]||/MISSING/.test(A[k]));
+ ok(!off.length,(dark?'dark':'light')+': ground, tile, row height, type, icon, hairline, Insight fill, edge, padding, title, buttons and card are the Field\u2019s, '+JSON.stringify(off.map(k=>[k,A[k],F[k]])));
+ ok(/font-size:1[45](\.\d+)?px;font-weight:600/.test(num),(dark?'dark':'light')+': the number on a row is the row\u2019s own 600, '+num);
+ await c.close();}
+{const c=await b.newContext({viewport:{width:1920,height:1080},reducedMotion:'reduce'});await c.addInitScript(require('./seed.js').FULL_SIGHT);const t=await open(1920,1080,c);await go(t,'Marcus');
+ const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,150)),o={},row=k=>xq('[data-avrow='+k+']'),order=[...document.querySelectorAll('#avrail [data-avrow]')].map(x=>x.dataset.avrow);
+  o.order=order.join();o.seven=[...document.querySelectorAll('#avrail [data-avtile],#avrail [data-avlay]')].length;o.one=new Set([...document.querySelectorAll('#avrail [data-avtile],#avrail [data-avlay]')].map(x=>Math.round(x.getBoundingClientRect().top))).size;
+  const fig=[...document.querySelectorAll('#avfig [data-avfld]')].map(x=>x.getBoundingClientRect()),seat=b=>xq('#avfig [data-avseat="'+b+'"]').getBoundingClientRect(),mid=q=>q.top+q.height/2,F=xq('#avfig').getBoundingClientRect();
+  o.where=fig.length===4&&fig.slice(0,2).every(q=>mid(q)<mid(seat('Crown'))&&q.top>=F.top-.5)&&fig.slice(2).every(q=>mid(q)>mid(seat('Root'))&&q.bottom<=F.bottom+.5);
+  o.cards=[];for(const [k,names] of [['above',['Sol Star','Stellar Gateway']],['below',['Earth Star','Gaia Gateway']]]){xhit(row(k));await nap();const card=()=>{const e=xq('#rdrill .rd-card .ad-nm');return e&&e.offsetHeight>0?e.textContent:'';};o.cards.push(card()===names[0]);
+   for(const n of names){xhit('#avfig [data-avfld="'+n+'"]');await nap();o.cards.push(card()===n&&AV.fld===n);}
+   o.cards.push(!/\d/.test(row(k).closest('.avr-g').innerText));xhit(row(k));await nap();o.cards.push(!card()&&AV.fld===null);}
+  xhit(row('above'));await nap();xhit('#rdx');await nap();o.shut=AV.fld===null&&row('above').getAttribute('aria-expanded')==='false'&&!!xq('#insight .avi-hero')&&xq('#insight').offsetHeight>0;
+  xhit(row('above'));await nap();xhit(row('Heart'));await nap();o.other=AV.fld===null&&!xq('#rdrill .rd-card')&&xq('.avi-nm').textContent==='Heart';return o;});
+ ok(r.order==='whole,above,Crown,3rd Eye,Throat,Heart,Solar,Sacral,Root,below','one row above the crown and one below the root, '+r.order);
+ ok(r.seven===7&&r.one===1,'seven tiles in one row at 1920, '+JSON.stringify([r.seven,r.one]));
+ ok(r.where,'the figure holds two points above the crown and two below the root, inside the picture');
+ ok(r.cards.every(x=>x),'a row or a point opens the app\u2019s own card for it, and their rows show no number, '+JSON.stringify(r.cards));
+ ok(r.shut&&r.other,'Close and any other press put it down and Insight comes back, '+JSON.stringify([r.shut,r.other]));
+ /* 2 January 2027: a person never reads the team's own words. Every address card, the four field points among them, and every page */
+ const w=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,120)),bad=[],said=()=>/open ruling/i.test(document.body.innerText),anchors=[];
+  for(const n of NODES){runNodeDrill(n);const e=xq('#rdrill .rd-card')||document.body,s=e.textContent;if(/open ruling/i.test(s))bad.push(n.k);
+   if(/^Field/.test(n.b))anchors.push([n.k,!!e.querySelector('.ad-nm'),/\d+%/.test(s),/The opposite|nothing compounds|Nothing you have written|Nothing is held here/.test(s)]);rdClose();}
+  await nap();for(const k of Object.keys(TAB)){setTab(TAB[k]);render();await nap();if(said())bad.push('page '+k);}return {bad,anchors,pages:Object.keys(TAB).length,n:NODES.length};});
+ ok(!w.bad.length&&w.pages>3&&w.n===112,'no card and no page says "open ruling", '+JSON.stringify([w.bad,w.pages,w.n]));
+ ok(w.anchors.length===4&&w.anchors.every(a=>a[1]&&a[2]&&!a[3]),'a field point\u2019s card shows its name and its number and no line about what it does not hold, '+JSON.stringify(w.anchors));await c.close();}
 console.log('=== one feeling a panel, seven rows, no stripes ===');
 /* design's check 1, 1 January 2027: what the top names is what the button releases, and where the button names none the top names none */
 {const c=await b.newContext({viewport:{width:1440,height:900}}),t=await open(1440,900,c),bad=[],got={},three=[];
  for(const n of ['Marcus','Ana','Gordon','Tomas']){await go(t,n);
   const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,60)),out=[];xhit('[data-avtile=avatar]');for(const s of ['be','rel']){xhit('[data-avway='+s+']');await nap();const R=xq('.avr-rows').getBoundingClientRect(),seen=[...document.querySelectorAll('#avrail [data-avrow]')].filter(x=>{const q=x.getBoundingClientRect();return q.height>=44&&q.top>=R.top-1&&q.bottom<=R.bottom+1;}).length;out.push(['rows',s,seen]);out.push(['three',s,new Set([...document.querySelectorAll('#avrail .avr-sub')].map(x=>Math.round(x.getBoundingClientRect().top))).size,document.querySelectorAll('#avrail .avr-sub').length]);}
    for(const k of [null].concat(BANDS)){if(k){xhit('[data-avrow="'+k+'"]');await nap();}const L=[...document.querySelectorAll('.avi-ns span')].map(x=>x.textContent),bt=(xq('.avi-bt')||{}).textContent||'',arc=(xq('.avf-lnk span')||{}).textContent||'';out.push([k||'Whole',L[1]||'',bt,arc]);if(k){xhit('[data-avrow="'+k+'"]');await nap();}}return out;});
-  for(const x of r){if(x[0]==='three'){if(x[2]!==1||x[3]!==3)three.push([n,...x]);continue;}if(x[0]==='rows'){if(x[2]!==8)bad.push([n,...x]);continue;}const w=(x[2].match(/^Release the (\w+)$/)||[])[1]||'';if(x[1].toLowerCase()!==w||x[3]&&x[3].toLowerCase()!==w)bad.push([n,...x]);if(x[0]==='Whole')got[n]=x[1]+'/'+x[2];}}
+  for(const x of r){if(x[0]==='three'){if(x[2]!==1||x[3]!==3)three.push([n,...x]);continue;}if(x[0]==='rows'){if(x[2]!==10)bad.push([n,...x]);continue;}const w=(x[2].match(/^Release the (\w+)$/)||[])[1]||'';if(x[1].toLowerCase()!==w||x[3]&&x[3].toLowerCase()!==w)bad.push([n,...x]);if(x[0]==='Whole')got[n]=x[1]+'/'+x[2];}}
  ok(!three.length,'Warrior, Creator and Leader stand in one row, '+JSON.stringify(three.slice(0,3)));
  ok(!bad.length&&got.Ana==='Fear/Release the fear'&&got.Tomas==='Shame/Release the shame'&&got.Gordon==='/Start the release','the top, the button and the arcs name one feeling or none, and all seven rows stand in sight at 1440 by 900, '+JSON.stringify(got)+' '+JSON.stringify(bad));
  /* while the color turns, two rows of the ground may not disagree: the biggest step between a row and the next, down its left edge */
