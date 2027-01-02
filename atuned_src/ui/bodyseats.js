@@ -134,7 +134,12 @@ function bmDrawBar(g){
  var page=function(){g.setTransform(d,0,0,d,0,0);};
  /* CHANGED 24 December, owner ruling, his words: "make that more of a pin line and more opaque, more solid". One device
     pixel, on the device grid, so it never blurs across two */
- g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.52)';g.fillRect(Math.round(cx*d),Math.round(25*d),1,Math.round((BM.H-50)*d));
+ var plain=!(BM.host&&BM.host.id==='prbody');
+ var rule=function(a,b){if(b>a){g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.52)';g.fillRect(Math.round(cx*d),Math.round(a*d),1,Math.round((b-a)*d));}};
+ /* the divider stops short of the seven names and starts again under them */
+ if(plain&&BM.r&&!BM.r.unread&&BM.ov.on.flow&&!bmAimZoomed()){var ys=bmSeatYs(), all=Object.keys(ys).map(function(k){return ys[k].at;});
+  rule(25,Math.min.apply(null,all)-28);rule(Math.max.apply(null,all)+28,BM.H-25);}
+ else rule(25,BM.H-25);
  if(!BM.r||BM.r.unread||!BM.ov.on.flow){BM.pills={};bmDrawMers(g);return;}
  /* a figure opened into a region puts the pills down, as it always has; the divider stays */
  if(bmAimZoomed()){BM.pills={};bmDrawMers(g);return;}
@@ -144,7 +149,7 @@ function bmDrawBar(g){
  var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*dx,d*Y[m.k].at);};
  /* where each pill is drawn, page pixels of the well */
  BM.pills={};
- if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
+ if(flow&&!plain)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
   seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
  g.globalAlpha=1;
  /* the meridians: over the glow, which stays the lowest layer (22 December), and under every line and mark */
@@ -162,6 +167,7 @@ function bmDrawBar(g){
    g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(c,a);g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);});
   var hot=BMHOTSEAT===m.k||PMPICK===m.k;
   BM.pills[m.k]={x:x0,y:q.at-BMPILLH/2,w:w,h:BMPILLH};
+  if(plain)return;
   page();g.globalAlpha=bmDim(m.k);bmPill(g,x0,q.at,w);g.fillStyle='rgba(11,13,18,.9)';g.fill();
   /* pointed at or held, the pill's own edge says so: a ring round the disc would cross it */
   g.strokeStyle=hot?'rgba(239,237,232,.9)':bmRgba(c,.45+.5*own);g.lineWidth=hot?1.4:1;g.stroke();

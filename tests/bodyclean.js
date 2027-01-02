@@ -144,7 +144,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const b=await state();
   await pg.focus(sel); await pg.keyboard.press('Space'); await pg.waitForTimeout(300);
   const c=await state();
-  return {ok:off===0&&on>50&&a[0]==='true'&&a[1]&&a[2]==='rgb(22, 24, 29)'&&b[0]==='true'&&b[1]&&c[0]==='false'&&!c[1],got:{off,on,a,b,c}};});
+  return {ok:off===0&&on>50&&a[0]==='true'&&a[1]&&a[2]==='rgb(126, 184, 212)' /* CHANGED 2 January, owner: one colour on the menu, the chosen tab's blue */&&b[0]==='true'&&b[1]&&c[0]==='false'&&!c[1],got:{off,on,a,b,c}};});
 
  const tile=()=>pg.evaluate(()=>{const cs=getComputedStyle;return [...document.querySelectorAll('#bmregs .bm-pt')].map(b=>{const s=cs(b),n=cs(b.querySelector('.bm-ptnm'));
    return {id:b.getAttribute('data-bmpart')+':'+(b.getAttribute('data-bmside')||''),nc:b.classList.contains('nc'),on:b.classList.contains('on'),bar:!!b.querySelector('.bm-bar'),
@@ -165,8 +165,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  await t('BC3 BC6: a selected empty part and a selected charged part have the same computed selected style',async()=>{
   const a=await selected('#bmregs .bm-pt[data-bmpart="chest"]'), b=await selected('#bmregs .bm-pt.nc[data-bmside="r"]');
   const look=x=>[x.base,x.color,x.weight,x.nameColor].join(' | ');
-  return {ok:a.length===1&&b.length===1&&!a[0].nc&&b[0].nc&&look(a[0])===look(b[0])&&/^rgb\(27, 23, 20\) \/ .*4\.5px/.test(a[0].base)
-    &&a[0].color==='rgb(255, 255, 255)',got:{charged:a.map(look),empty:b.map(look)}};});
+  return {ok:a.length===1&&b.length===1&&!a[0].nc&&b[0].nc&&look(a[0])===look(b[0])&&/^rgb\(126, 184, 212\) \//.test(a[0].base) /* CHANGED 2 January: the chosen tab's blue */
+    &&a[0].color==='rgb(11, 20, 24)',got:{charged:a.map(look),empty:b.map(look)}};});
  await t('BC6: an empty tile shows hover and keyboard focus',async()=>{
   await pg.evaluate(()=>{rdClose();}); await pg.waitForTimeout(300);
   const sel='#bmregs .bm-pt.nc[data-bmside="l"]';
@@ -182,7 +182,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const off=document.querySelector('#bmregs [data-bmface][aria-pressed="false"]'), on=document.querySelector('#bmregs [data-bmface][aria-pressed="true"]'),
     tl=document.querySelector('#bmregs .bm-pt:not(.on)');
    return {off:f(off),tile:f(tl),on:f(on),track:getComputedStyle(off.parentNode).backgroundColor};});
-  return {ok:q.off===q.tile&&q.on.startsWith('rgb(27, 23, 20) / none')&&q.track==='rgba(0, 0, 0, 0)',got:q};});
+  return {ok:q.off===q.tile&&q.on.startsWith('rgb(126, 184, 212) / none')&&q.track==='rgba(0, 0, 0, 0)',got:q};});
  /* BC7 to BC10, 24 December: "The node rings, they create a lot of visual noise ... dim it a bit so the point is more
     visible", "how do we show where it's impaired along that chain ... crown down to the root", "that shape goes all the way
     up to the crown" */

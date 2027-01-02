@@ -13398,17 +13398,24 @@ html body:is(.tab-field,.tab-intake) .lb[aria-pressed="true"]::before{background
    card is white on the plate with a hairline, and its sticky Back bar fades to the same white. */
 html body #rpanel .rd-card{background:#FFFFFF;border:1px solid rgba(27,23,20,.10);box-shadow:none}
 /* a centre's own flow on its face, Flow on (ui/map.js bmSeatPills) */
-/* the figure sits on the name's line, left of the mark, so the longest word keeps its own line */
-html body .bm-sp .bm-spf{position:absolute;right:28px;top:5px;font-size:12px;line-height:15px;font-weight:700;color:#FFFFFF}
-/* the point flow slows at most */
-html body .bm-sp.bm-worst .bm-spb{box-shadow:0 0 0 2px #FFFFFF}
+/* THE CENTRE IS NAMES AND NUMBERS, 2 January: no pill, ring, icon, mark or glow. One left edge for names, one right
+   edge for numbers. The lowest point is bolder and brighter and the rest step back */
+html body .bm-seatp.plain.twin .bm-spg{display:none}
+html body .bm-seatp.plain.twin .bm-spb{height:44px;border-radius:8px}
+html body .bm-seatp.plain.twin .bm-spb:hover,html body .bm-seatp.plain.twin .bm-spb[aria-pressed="true"]{background:rgba(255,255,255,.1)}
+html body .bm-seatp.plain.twin .bm-sp .bm-spb .bm-spn{left:12px;top:14px;font-size:13px;line-height:16px;font-weight:500}
+html body .bm-seatp.plain.twin .bm-spf{position:absolute;right:12px;top:14px;font-size:13px;line-height:16px;font-weight:500;font-variant-numeric:tabular-nums;color:#D5D9DE}
+html body .bm-seatp.plain.twin .bm-sp.bm-worst .bm-spb .bm-spn,html body .bm-seatp.plain.twin .bm-sp.bm-worst .bm-spf{font-size:16px;font-weight:800;color:#FDFEFF}
+html body .bm-seatp.plain.side .bm-spf{display:none}
 /* the Body's panel with nothing picked (ui/map.js bmRestPaint) */
 .bm-rest{display:flex;flex-direction:column;gap:12px}
 .bm-rest .bm-say{margin:0;font-size:19px;line-height:26px;font-weight:600;color:var(--ink)}
 .bm-rest .bm-line{margin:0;font-size:15px;line-height:22px;color:var(--ink)}
 .bm-nx{display:flex;flex-direction:column;gap:6px}
 .bm-nx button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--edge-2);border-radius:12px;background:none;color:var(--ink);font-family:var(--sans);font-size:15px;cursor:pointer}
-.bm-nx button b{margin-left:auto}
+.bm-nx button>b{margin-left:auto}
+.bm-nx button .nv5{flex:none;align-self:center;transform:none;vertical-align:middle}
+.bm-rest .pm-eye,.bm-rest .cp-ey span{text-transform:none}
 .bm-doors{display:flex;flex-direction:column;gap:6px}
 .bm-doors .stbtn{margin:0;padding-top:8px;padding-bottom:8px;min-height:44px}
 /* A BODY PART'S CARD IS THE PANEL, 2 January (ui/map.js bmRegionDrill): no sheet inside the panel, nothing above
@@ -14202,8 +14209,8 @@ html body.tab-energy :is(#bmview,#bmov) .fb-b{flex:none;width:auto;min-width:0;m
 html body.tab-energy :is(#bmview,#bmov) .fb-b:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.30)}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:active{transform:none}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
-html body.tab-energy :is(#bmview,#bmov) .fb-b.on{background:#1B1714;box-shadow:none;color:#FFFFFF}
-html body.tab-energy :is(#bmview,#bmov) .fb-b.on:hover{background:#1B1714}
+html body.tab-energy :is(#bmview,#bmov) .fb-b.on{background:#7EB8D4;box-shadow:none;color:#0B1418}
+html body.tab-energy :is(#bmview,#bmov) .fb-b.on:hover{background:#7EB8D4}
 html body.tab-energy :is(#bmview,#bmov) .fb-b.soon{cursor:default}
 html body.tab-energy :is(#bmview,#bmov) .fb-b.soon:hover{box-shadow:inset 0 0 0 1px rgba(27,23,20,.10)}
 html body.tab-energy :is(#bmview,#bmov) .fb-orb{width:auto;height:auto;border-radius:0;background:none;box-shadow:none;animation:none}
@@ -14265,7 +14272,7 @@ html body.tab-energy #bmregs .bm-pt:focus-visible{outline:2px solid #2F6E92;outl
 html body.tab-energy #bmregs .bm-pt .bm-ptnm{overflow:hidden;font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;letter-spacing:-.1px;color:inherit}
 html body.tab-energy #bmregs .bm-pt.nc{color:#62727C}
 html body.tab-energy #bmregs .bm-pt.nc:hover{color:#1B1714}
-html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover,html body.tab-energy #bmregs .bm-pt.on:active{background:#1B1714;box-shadow:none;color:#FFFFFF}
+html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover,html body.tab-energy #bmregs .bm-pt.on:active{background:#7EB8D4;box-shadow:none;color:#0B1418}
 html body.tab-energy #bmregs .bm-pt .fb-v{left:auto;top:auto;right:-3px;bottom:calc(-8px * var(--tk));z-index:1;height:calc(16px * var(--tk));line-height:calc(16px * var(--tk));
  min-width:0;padding:0 calc(4px * var(--tk));font-size:calc(11px * var(--tk));font-weight:600;color:#FFFFFF;background:var(--c);border:0;box-shadow:0 0 0 2px #FFFFFF}
 /* ============================================================
@@ -14295,7 +14302,7 @@ html body.tab-energy #bmov .bm-ovrow .fb-nm{flex:1 1 auto;min-width:0;text-align
 html body.tab-energy #bmov .bm-sw{flex:none;position:relative;width:28px;height:16px;border-radius:9px;background:#E3E7EA;transition:background-color 160ms var(--ease-move)}
 html body.tab-energy #bmov .bm-sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:#FFFFFF;
  box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left 160ms var(--ease-move)}
-html body.tab-energy #bmov .bm-ovrow.on .bm-sw{background:#16181D}
+html body.tab-energy #bmov .bm-ovrow.on .bm-sw{background:#7EB8D4}
 html body.tab-energy #bmov .bm-ovrow.on .bm-sw::after{left:14px}
 /* the 34 high row is the desk's; on a touch width it keeps the 44 tap floor */
 @media (max-width:1180px){html body.tab-energy #bmov .fb-b.bm-ovrow{height:44px}}
@@ -14316,11 +14323,12 @@ html body.tab-energy #bmregs .bm-pt:not(.nc) .bm-ptnm,html body.tab-energy #bmre
    showing charge". The 3 px bar along the foot is gone: the tile fills from the bottom to the charge, in the seat's colour,
    soft enough for the word to read at every height. No line at its level: across the word it read as struck through */
 html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;height:var(--w);
- min-height:3px;background:color-mix(in srgb,var(--c) 34%,transparent);pointer-events:none}
+ min-height:3px;background:color-mix(in srgb,#7EB8D4 38%,transparent);pointer-events:none}
 html body.tab-energy #bmregs .bm-pt .bm-ptnm{position:relative}
 /* CHANGED 24 December, owner ruling: white and raised (bodymenu3, has a reading) was read as selected. A held part is the
    ink tile ringed in the blue its region is lit with on the figure */
-html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{box-shadow:0 0 0 2px #FFFFFF,0 0 0 4.5px #2F8FBF}
+html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{box-shadow:none}
+html body.tab-energy #bmregs .bm-pt.on .bm-bar{display:none}
 /* the well */
 html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;height:44px;border:0;border-radius:999px;background:#FFFFFF;color:#1B1714;
  display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;
@@ -14350,7 +14358,7 @@ html body.tab-energy #bmregs .bm-ph{display:block;padding:0 0 3px;cursor:default
 html body.tab-energy :is(#bmregs,#bmdock) .bm-seg{gap:5px;height:44px;padding:0;border-radius:0;background:none}
 html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button{border-radius:8px;background:#FFFFFF;color:#1B1714;box-shadow:inset 0 0 0 1px rgba(30,60,80,.16);font-weight:600}
 html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button:hover{box-shadow:inset 0 0 0 1px rgba(27,23,20,.42)}
-html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button[aria-pressed=true]{background:#1B1714;color:#FFFFFF;box-shadow:none}
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button[aria-pressed=true]{background:#7EB8D4;color:#0B1418;box-shadow:none}
 #bmdock{display:none}
 @media (max-width:1180px){
 html body.tab-energy #bmdock{display:block}
