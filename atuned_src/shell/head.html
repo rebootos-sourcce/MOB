@@ -13774,19 +13774,19 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cs-g{display:flex;flex-direction:column;gap:6px;flex:none}
 .cs-st{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:calc(13px * var(--tk));line-height:20px;font-weight:600}
 .cs-st svg{color:color-mix(in srgb,var(--c) 70%,var(--ink))}
-.cs-r{background:var(--c);color:white;border-radius:14px;display:flex;flex-direction:column;padding:0 10px;box-sizing:border-box}
+.cs-r{background:var(--c);color:var(--k);border-radius:14px;display:flex;flex-direction:column;padding:0 10px;box-sizing:border-box}
 .cs-r.open{padding-bottom:4px;gap:6px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
 .cs button{font:inherit;color:inherit;cursor:pointer;margin:0}
 .cs-h,.cs-seat{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0;text-align:left;box-sizing:border-box}
 .cs-h{min-height:44px}
-.cs-seat{min-height:56px;padding:0 14px;border-radius:14px;background:var(--c);color:white}
-.cs .cs-seat{color:white}
+.cs-seat{min-height:56px;padding:0 14px;border-radius:14px;background:var(--c);color:var(--k)}
+.cs .cs-seat{color:var(--k)}
 .cs button:focus-visible{outline:3px solid #2F6E92;outline-offset:2px}
-.cs-h .gl{flex:none;width:calc(20px * var(--tk));height:calc(20px * var(--tk));color:white;stroke:currentColor}
+.cs-h .gl{flex:none;width:calc(20px * var(--tk));height:calc(20px * var(--tk));color:var(--k);stroke:currentColor}
 .cs-nm{flex:1;min-width:0;font-size:calc(14px * var(--tk));line-height:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cs-m{display:flex;align-items:center;gap:4px;flex:none}
 .cs-pl{height:26px;padding:0 10px;border-radius:13px;background:white;color:black;font-size:12px;font-weight:700;box-sizing:border-box}
-.cs-pl.cs-op{background:none;color:white;border:1.5px solid white}
+.cs-pl.cs-op{background:none;color:var(--k);border:1.5px solid var(--k)}
 .cs-place{margin:0;font-size:13px;line-height:18px;text-wrap:pretty}
 /* the five pictures, each a button of 44 px or more */
 .cs-lvs{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 1px}
@@ -13807,6 +13807,42 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .tg-bd{min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;display:grid;place-items:center;background:white;color:firebrick;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
 .tg button.on .tg-w{text-decoration:underline;text-underline-offset:3px}
 .cs-pp{font-size:12px;font-weight:500;padding:10px 0}
+.cs-tn{display:none}
+/* THE PANEL'S CARDS TAKE THEIR LAW'S COLOUR, 2 January: the same solid fill as its bar on the left, the words in the ink
+   that reads on it, the buttons white with the family's own dark. Each card still says what it is by its word. A level's
+   three cards keep their purple, green and red */
+body.tab-compass #insight .cp-seat .cp-c,body.tab-compass #insight .cp-seat .go-mine{background:var(--c);color:var(--k);border-color:transparent}
+body.tab-compass #insight .cp-seat .cp-c :is(.cp-t,.cp-s,.cp-line,.cp-laws li,.nm,.mn,.cp-lk,.cp-lk span){color:var(--k)}
+html body.tab-compass #rpanel #insight .cp-seat .cp-c .cp-b{background:none;color:var(--bt)}
+html body.tab-compass #rpanel #insight .cp-seat .cp-c .cp-b>span{background:#FFFFFF;color:var(--bt);border-color:#FFFFFF}
+html body.tab-compass #rpanel #insight .cp-seat .cp-c .cp-b:disabled>span{background:transparent;color:var(--k);border:1px solid var(--k);opacity:1}
+body.tab-compass #insight .cp-seat .cp-lk svg :not([fill="none"]){fill:var(--k)}
+body.tab-compass #insight .cp-seat .cp-lk svg [stroke]:not([stroke="none"]){stroke:var(--k)}
+body.tab-compass #insight .cp-seat .cp-rit{min-height:96px;display:flex;flex-direction:column;justify-content:center}
+body.tab-compass #insight .cp-seat .go-mine{width:100%;min-height:48px;flex:none}
+.cs-body{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cs button:active{transform:scale(.97)}
+/* THE PANEL NEVER SCROLLS AND NEVER JUMPS, 2 January: seven seat bars fill it, the open one is always the same height,
+   its laws are a row of tabs and one law is read at a time. A phone keeps the stacked cards */
+@media (min-width:721px) and (min-height:750px){
+html body.tab-compass #clrail .cs{flex:1 1 0;height:100%;overflow:hidden;padding:8px 3px 1px}
+.cs .cs-g{flex:1 1 0;min-height:44px}
+.cs .cs-g>.cs-seat{flex:1 1 0;min-height:0;height:100%}
+.cs .cs-g.cs-on{flex:0 0 280px;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:20px 48px minmax(0,1fr);
+ column-gap:4px;row-gap:4px;background:var(--c);color:var(--k);border-radius:14px;padding:8px 10px;box-sizing:border-box}
+.cs .cs-on>.cs-st{grid-column:1/-1;grid-row:1}
+.cs .cs-on>.cs-st svg{color:var(--k)}
+.cs .cs-on>.cs-r{grid-column:var(--i);grid-row:2;background:none;padding:0;box-shadow:none;border-radius:10px;min-width:0;z-index:1}
+.cs .cs-on>.cs-r.open{grid-column:1/-1;grid-row:2/span 2;display:grid;grid-template-columns:subgrid;grid-template-rows:subgrid;z-index:0;background:var(--c)}
+.cs .cs-on .cs-h{flex-direction:column;justify-content:center;gap:1px;height:48px;min-height:48px;border-radius:10px;background:color-mix(in srgb,var(--k) 14%,transparent)}
+.cs .cs-on>.cs-r.open>.cs-h{grid-column:var(--i);grid-row:1;box-shadow:inset 0 0 0 2px var(--k)}
+.cs .cs-on .cs-h .cs-nm{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cs .cs-on .cs-h .cs-pl{height:18px;padding:0 6px;border-radius:9px}
+.cs .cs-on .cs-body{grid-column:1/-1;grid-row:2;gap:4px;overflow:hidden}
+.cs .cs-on .cs-tn{display:block;font-size:calc(14px * var(--tk));line-height:18px;font-weight:700}
+.cs .cs-on .cs-place{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;min-height:36px;flex:none}
+.cs .cs-on .cs-lvs{flex:none}
+}
 .cp-idea{margin-top:4px;font-size:15px;line-height:21px}
 .cp-lvl .cp-sc{margin-top:14px}
 .cp{display:flex;flex-direction:column;min-height:0;color:#1B1714;padding-top:16px;box-sizing:border-box}
