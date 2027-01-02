@@ -167,7 +167,7 @@ td:first-child{color:var(--ink);font-weight:600}
 <p>You can delete your account at any time: Settings, Account, Delete this account. The <a href="privacy.html">Privacy</a> page says what that deletes and what it keeps.</p>
 <h2 id="s6">6. Paid plans</h2>
 <p>Tier 0 costs nothing. One paid plan is open, charged monthly in US dollars:</p>
-<ul><li>Tier 1, 19 dollars a month</li></ul>
+<ul><li id="price-one">Tier 1, 19 dollars a month</li></ul>
 <p>Practitioner, 99 dollars a month, is not open yet, and nobody can buy it.</p>
 <p>If you are on a plan sold before this one, you keep it and its price until you change or stop it.</p>
 <p><strong>Paying.</strong> You need an account to pay. You type your card on Stripe's own page. Stripe is a company that takes card payments. We never see your card number. You are charged when you pay, then once a month on the same day, until you stop.</p>
@@ -210,4 +210,15 @@ td:first-child{color:var(--ink);font-weight:600}
 <nav class="nav foot-nav" aria-label="Pages, again"><a href="index.html">What it reads</a> <a href="about.html">About</a> <a href="faq.html">FAQ</a> <a href="buy.html">Tiers</a> <a href="quiz.html">Take quiz</a> <a href="privacy.html">Privacy</a> <b>Terms</b> <a href="consumer-health-data.html">Consumer health data</a></nav>
 <p class="foot">This page makes no request of any kind. &copy; 2026 Tula Unified LLC</p>
 
-</div></body></html>
+</div><script>
+/* THE ALPHA PRICE, only on the server's yes (GET /v1/price). The page says $19 until then, and a copy that is
+   not on atuned.world asks nobody */
+(function(){
+ if(location.hostname!=='atuned.world'||!window.fetch)return;
+ fetch('https://atuned-api.lance-o-powell.workers.dev/v1/price').then(function(r){return r.ok?r.json():null;}).then(function(j){
+  if(!j||j.alpha!==true)return;
+  document.getElementById('price-one').textContent='Tier 1, 19.99 dollars a month. As an alpha tester you pay 13.99 dollars a month for your first year, then 19.99 dollars a month.';
+ }).catch(function(){});
+})();
+</script>
+</body></html>

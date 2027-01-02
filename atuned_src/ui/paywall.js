@@ -219,7 +219,7 @@ function pwCard(pl,r,pay){
      verbs Billing's own buttons say (Move to, ui/panels.js) */
   var free=planOf(pl).k==='free', nm=planNmIn(PLAN_BY[r.k]);
   act='<button type="button" class="pw-go'+(door?'':' quiet')+'" data-pwbuy="'+esc(r.k)+'" aria-label="'
-   +esc((free?'Start ':'Move to ')+nm+', $'+r.price+' a '+r.per)+'">'
+   +esc((free?'Start ':'Move to ')+nm+', $'+r.price+' a '+r.per+(planThen(r.k)?'. '+planThen(r.k):''))+'">'
    +'<span class="pw-lg">'+esc((free?'Start ':'Move to ')+nm)+'</span><span class="pw-sh">'+esc(free?'Start':'Move up')+'</span></button>';}
  var nid='pwn'+r.k, dnid='pwd'+r.k;
  return '<section class="pw-c'+(door?' door':'')+(r.now?' now':'')+'" data-pt="'+esc(r.k)+'" aria-label="'+esc(r.nm)+'">'
@@ -247,6 +247,8 @@ function pwCard(pl,r,pay){
   /* no figure where this device cannot know it (planMyPrice, engine/plan.js) */
   +'<div class="pw-low">'+(r.price==null?'<div class="pw-pr"><span class="pw-per">Price on Manage billing</span></div>'
    :'<div class="pw-pr"><span class="pw-num">$'+esc(r.price)+'</span><span class="pw-per">a '+esc(r.per)+'</span></div>')
+  /* every card keeps the line's height, so the rings stay level across the three */
+  +(PLAN_ALPHA?'<p class="pw-then">'+((!r.now&&esc(planThen(r.k)))||'&nbsp;')+'</p>':'')
   +'<div class="pw-rgs">'+sightRows().map(function(g){
     return pwRing(pl,g,r.sees.some(function(s){return s.k===g.k;}));}).join('')+'</div>'
   +'<div class="pw-act">'+act+'</div></div></section>';}
@@ -393,7 +395,8 @@ function paywallOpen(k,back){
   document.body.appendChild(PW.el); pwWireOnce();}
  PW.el.hidden=false; PW.open=true;
  document.body.classList.add('pw-on');
- pwDraw(); /* FOCUS GOES TO THE DIALOG, not to its first button. A screen reader reads
+ pwDraw(); if(typeof priceAsk==='function')priceAsk();
+ /* FOCUS GOES TO THE DIALOG, not to its first button. A screen reader reads
     the title from there, the next Tab reaches Close, and a pointer that opened
     the sheet does not find a focus ring drawn on a control it never touched */
  var s=PW.el.querySelector('.pw-sheet'); if(s)s.focus({preventScroll:true});
@@ -536,6 +539,7 @@ function pwCss(){
   '.pw-pr{display:flex;align-items:baseline;gap:10px}',
   '.pw-pr .pw-num{font-size:min(60px,6vh);font-weight:600;letter-spacing:-.025em;line-height:1;color:var(--ink)}',
   '.pw-per{font-size:20px;color:var(--mid)}',
+  '.pw-then{margin:0;font-size:13px;line-height:18px;color:var(--mid)}',
   /* THE RINGS, the hero. Six columns, the same six on every card; on a
      desktop three by two, at twice the size, so the card's spare height goes
      to the hero and not to air */

@@ -386,6 +386,17 @@ function planOnePlan(){
  SIGHT.forEach(function(g){g.need='one';});
  PLAN_BY.four.d=PLAN_BY.four.d.replace('Tier 3','Tier 1');}
 if(PLAN_ONE_PLAN)planOnePlan();
+/* THE ALPHA PRICE, ruled 1 January: tier one is $19.99 a month, and an alpha tester pays 13.99 for the first
+   year. Checkout takes it only once the server holds the price and the coupon, so this file does not decide
+   when: the host asks (GET /v1/price) and hands the answer in, and every screen says $19 until it is yes. A
+   figure typed as live here would be shown by a build and charged by nobody */
+const PLAN_ALPHA_PRICE={full:19.99, first:13.99};
+var PLAN_ALPHA=false;
+function planAlpha(on){
+ if(!PLAN_ONE_PLAN)return;
+ PLAN_ALPHA=on===true; PLAN_PRICE.one=PLAN_ALPHA?PLAN_ALPHA_PRICE.first:19;}
+/* the plain words beside the button, or '' */
+function planThen(k){ return PLAN_ALPHA&&k==='one'?'Your first year. Then $'+PLAN_ALPHA_PRICE.full+' a month.':''; }
 /* TALKING TIME, in minutes a month. The server counts it and refuses past it
    (reboot-os, src/talk.js); these are the two figures a card may promise, and
    they are typed once, here. 30 on free is the team's pick. */
@@ -415,7 +426,7 @@ function planSeen(b){ PLAN_SEEN=(b&&typeof b==='object')?{paid:b.paid, currency:
 function planMyPrice(k,pl,now){
  if(k!=='one'||!PLAN_ONE_PLAN||planState(pl,now)!=='live'||pl.tier!=='one')return planPrice(k);
  var m=PLAN_SEEN;
- return (m&&m.currency==='usd'&&(m.paid===1200||m.paid===1900))?m.paid/100:null;}
+ return (m&&m.currency==='usd'&&[1200,1900,1399,1999].indexOf(m.paid)>=0)?m.paid/100:null;}
 
 /* THE LADDER, READ FOR A COMPARISON. One row per tier a person can be on, the
    gift left out because it is given once and never chosen. Each row says what

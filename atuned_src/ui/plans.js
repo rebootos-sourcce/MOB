@@ -80,7 +80,8 @@ function ptLine(r){
    sends the person to Manage billing and prints no figure. */
 function ptPrice(r){
  if(r.price==null)return '<b class="pt-ask">Price on Manage billing</b>';
- return '<b><em>$'+r.price+'</em> <span>a month</span></b>';}
+ var then=r.now?'':planThen(r.k);
+ return '<b><em>$'+r.price+'</em> <span>a month</span></b>'+(then?'<small class="pt-then">'+then+'</small>':'');}
 /* 1,200 and not 1200, the way the funnel's own ladder prints it */
 function ptN(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
 
@@ -251,6 +252,7 @@ function planTiersHtml(o){
    things */
 function planTiersWire(){
  var host=document.getElementById('plantiers'); if(!host)return;
+ if(typeof priceAsk==='function')priceAsk();
  host.querySelectorAll('[data-ptier]').forEach(function(b){
   b.onclick=function(){planOpen('checkout',b.getAttribute('data-ptier'));};});
  var a=document.getElementById('ptacc');
@@ -316,6 +318,7 @@ function planTiersCss(){
   '.pt-list .pt-nm .tipu{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;border:0;text-decoration:none}',
   '.pt-list .pt-pr b{display:flex;align-items:baseline;justify-content:center;gap:8px;font-size:13px;font-weight:var(--w-text);color:var(--mid)}',
   '.pt-list .pt-pr em{font-style:normal;font-family:var(--num);font-size:44px;line-height:1.1;font-weight:500;color:var(--ink)}',
+  '.pt-list .pt-then{display:block;text-align:center;font-size:13px;line-height:18px;color:var(--mid);text-wrap:balance}',
   '.pt-list .pt-pr .pt-ask{min-height:48px;align-items:center}',
   '.pt-list .pt-li{list-style:none;margin:0;padding:8px 0 0;justify-self:stretch;align-content:start;display:grid;border-top:1px solid var(--edge)}',
   '.pt-list .pt-li li{display:flex;align-items:center;justify-content:center;min-height:44px;font-size:14px;line-height:1.35;color:var(--ink);border-radius:8px}',

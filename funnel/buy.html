@@ -110,6 +110,7 @@ h3{font-size:17px;margin:0;font-weight:600}
  background:var(--panel);border:1px solid var(--edge-2);border-radius:12px}
 .card.pick{border:2px solid var(--accent);padding:23px}
 .card h2{font-size:17px}
+.then{margin:0;font-size:14px;color:var(--mid)}
 .price{margin:0;display:flex;align-items:baseline;gap:8px;color:var(--mid);
  font-size:14px}
 .price strong{font-family:var(--num);font-variant-numeric:tabular-nums;
@@ -503,4 +504,17 @@ a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
  <a href="quiz.html">Take quiz</a></nav>
 <p class="foot">&copy; 2026 Tula Unified LLC. All rights reserved.</p>
 
-</div></body></html>
+</div><script>
+/* THE ALPHA PRICE, only on the server's yes (GET /v1/price). The page says $19 until then, and a copy that is
+   not on atuned.world asks nobody */
+(function(){
+ if(location.hostname!=='atuned.world'||!window.fetch)return;
+ fetch('https://atuned-api.lance-o-powell.workers.dev/v1/price').then(function(r){return r.ok?r.json():null;}).then(function(j){
+  if(!j||j.alpha!==true)return;
+  var p=document.querySelector('[data-rung="one"] .price');
+  p.innerHTML='<strong>$13.99</strong> a month';
+  p.insertAdjacentHTML('afterend','<p class="then">Your first year. Then $19.99 a month.</p>');
+ }).catch(function(){});
+})();
+</script>
+</body></html>
