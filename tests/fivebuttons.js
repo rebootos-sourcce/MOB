@@ -346,6 +346,24 @@ async function keeps(browser, w, h) {
   await p.cx.close();
 }
 
+/* 2 January: the Story page turns one of seven colours on being asked (tests/storycolor.js). The band reads on a dark one and a light one */
+async function colours(browser) {
+  const p = await open(browser, 1440, 900);
+  for (const word of ['indigo', 'yellow']) {
+    await say(p, 'make the screen ' + word); await p.waitForTimeout(500);
+    await p.evaluate(() => { FV.band = null; fvPaint(); });
+    await press(p, 'ritual'); await p.waitForTimeout(600);
+    const c = await p.evaluate(() => {
+      const rgb = s => s.match(/[\d.]+/g).slice(0, 3).map(Number), lum = s => rgb(s).map(v => { v /= 255; return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+      const ratio = (a, b) => { const x = lum(a), y = lum(b); return Math.round((Math.max(x, y) + .05) / (Math.min(x, y) + .05) * 100) / 100; };
+      const page = getComputedStyle(document.body).backgroundColor, cs = e => getComputedStyle(e), line = document.querySelector('#fvband p'), b = [...document.querySelectorAll('#fvband button')];
+      return { on: document.body.classList.contains('sc-on'), line: line ? ratio(cs(line).color, page) : 0, words: b.map(x => ratio(cs(x).color, cs(x).backgroundColor)), edge: b.map(x => ratio(cs(x).borderTopColor, page)) };
+    });
+    ok(c.on && c.words.length > 0 && c.line >= 4.5 && c.words.every(x => x >= 4.5) && c.edge.every(x => x >= 3), 'on ' + word + ' the line and the choices read at 4.5 to 1 with an edge to each: ' + J(c));
+  }
+  await p.cx.close();
+}
+
 async function quest(browser) {
   g('THE 21 DAYS WAIT FOR THE FIRST LOOP');
   const p = await open(browser, 1440, 900);
@@ -368,6 +386,7 @@ async function quest(browser) {
       try { await oneWidth(browser, w, h); } catch (e) { ok(false, w + ': ' + String(e.message).split('\n')[0]); } }
     if (!process.env.KEEPS) for (const [w, h] of [[1366, 768], [1280, 720]]) {
       try { const p = await open(browser, w, h); await threeGaps(p); await p.cx.close(); } catch (e) { ok(false, w + ': ' + String(e.message).split('\n')[0]); } }
+    if (!process.env.KEEPS) try { await colours(browser); } catch (e) { ok(false, 'colours: ' + String(e.message).split('\n')[0]); }
     if (!process.env.KEEPS) try { await quest(browser); } catch (e) { ok(false, 'quest: ' + String(e.message).split('\n')[0]); }
   } finally { await browser.close(); }
   console.log('\n===== ' + (n - fails.length) + ' passed, ' + fails.length + ' failed =====');
