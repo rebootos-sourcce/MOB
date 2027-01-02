@@ -2399,9 +2399,7 @@ function bmHubRefresh(r){
       so the step is the mark's own width at the fitted view */
    var d=(2*BMHUBR+9)/(BM.pan[0].z0>2?BM.pan[0].z0:6.5), n=out.filter(function(h){return h.k===k;}).length,
      hx=BMCOLX, hy=15+n*d;
-   /* NAMES BESIDE THEIR MARKS, 2 January. Side by side the column stands in the clear corner beside the legs, where a
-      name covers nothing: the heaviest four at the foot with their names, the rest small above them */
-   if(bmTwin()){var gp=Math.min(7.6,80/Math.max(1,want.length-1));hx=27.5;hy=n<4?70+n*gp:70-(n-3)*gp;}
+
    out.push({k:k,o:o,x:hx,y:hy,pl:pl,face:0,at:[{x:hx,y:hy},{x:100-hx,y:hy}]});});});
  BM.hubs=out;}
 function bmHubSay(h){var n=leaves(h.o).length;
@@ -2483,7 +2481,7 @@ function bmDrawWeb(g,q,v,name){
   bmWirePath(g,w);g.strokeStyle=bmRgba(bmMix(w.c,[255,255,255],.42),al*(.28+.72*w.t));g.lineWidth=Math.max(1.2*px,wd(w)*.9);g.stroke();});}
  g.setLineDash([]);g.lineDashOffset=0;g.restore();
  /* the mark the wires run from, ring and not fill, and one quiet beat as it takes the pull */
- var col=bmMix(bmSeatC({cx:'Solar',hy:'Sacral',sup:'Root'}[q.k]),[255,255,255],.3), at=bmW2S(hx,hy);
+ var col=bmMix(bmSeatC({cx:'Solar',hy:'Sacral',sup:'Root'}[q.k]),[255,255,255],.3), at=bmW2S(hx,hy,bmTwin()?v:null);
  g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
  g.beginPath();g.arc(at[0],at[1],BMHUBR+3,0,BMTAU);g.fillStyle='rgba(14,16,22,.92)';g.fill();
  g.strokeStyle=bmRgba(col,.95);g.lineWidth=1.5;g.stroke();
@@ -2502,6 +2500,22 @@ function bmDrawWeb(g,q,v,name){
   g.globalAlpha=clamp((p-.85)/.15,0,1);bmPill(g,nx2-tw/2,ny2,tw);g.fillStyle='rgba(6,8,12,.9)';g.fill();
   g.strokeStyle=bmRgba(col,.55);g.lineWidth=1;g.stroke();g.fillStyle='#fff';g.fillText(q.o.nm,nx2,ny2+.5);g.restore();}}
 /* the level on the figure: the small marks of the rest, then the one drawn whole */
+/* THE COLUMN BETWEEN THE FIGURES, 2 January: the names sat over the front figure's legs while the middle of the page
+   stood empty. The heaviest four, named, stand where Flow's names stand, and under Root when Flow is on; the rest are
+   small marks in rows under them. Each mark's place is a place on the screen, said in each figure's own units so the
+   wires, the press and the keyboard find it */
+function bmHubPlace(){
+ var Q=BM.q; if(!Q||!bmTwin())return;
+ var list=(BM.hubs||[]).filter(function(h){return h.k===Q.k;}); if(!list.length)return;
+ var held=list.filter(function(h){return h.o.nm===Q.o.nm;})[0], top=list.slice(0,4);
+ if(held&&top.indexOf(held)<0)top[3]=held;
+ var rest=list.filter(function(h){return top.indexOf(h)<0;}), cx=BM.W/2, tall=top.length*46+Math.ceil(rest.length/7)*24, y0;
+ if(BM.ov.on.flow&&BM.r&&!BM.r.unread){var ys=bmSeatYs();y0=Math.max.apply(null,Object.keys(ys).map(function(k){return ys[k].at;}))+48;}
+ else y0=BM.H/2-tall/2+23;
+ var put=function(h,sx,sy){h.named=top.indexOf(h)>=0;
+  h.at=[0,1].map(function(v){var w=bmS2W(sx,sy,v);return {x:w[0]-bmVX(v),y:w[1]};});h.x=h.at[0].x;h.y=h.at[0].y;};
+ top.forEach(function(h,i){put(h,cx-64,y0+i*46);});
+ rest.forEach(function(h,j){put(h,cx-66+(j%7)*22,y0+top.length*46-10+Math.floor(j/7)*24);});}
 function bmDrawHubs(g,vs){
  var Q=BM.q; if(!Q)return;
  if(!BMHUBP)BMHUBP={cx:new Path2D(CHAINGLYPH.cx),hy:new Path2D(CHAINGLYPH.hy),sup:new Path2D(CHAINGLYPH.sup)};
@@ -2509,23 +2523,23 @@ function bmDrawHubs(g,vs){
  vs.forEach(function(v){(BM.hubs||[]).forEach(function(h){
   if(h.k!==Q.k||h.o.nm===Q.o.nm||(twin&&h.face!==v))return;
   g.setLineDash([]);
-  var s=bmW2S(h.at[v].x+bmVX(v),h.at[v].y), hov=BM.hoverHub===h;g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
+  var s=bmW2S(h.at[v].x+bmVX(v),h.at[v].y,twin?v:null), hov=BM.hoverHub===h;g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
   g.beginPath();g.arc(s[0],s[1],BMHUBR,0,BMTAU);g.fillStyle='rgba(14,16,22,.9)';g.fill();
   g.strokeStyle=bmRgba(col,hov?1:.55);g.lineWidth=hov?1.8:1.2;g.stroke();
   var gs=11/24;g.save();g.translate(s[0]-5.5,s[1]-5.5);g.scale(gs,gs);
   g.strokeStyle=bmRgba(BMC.ink,hov?1:.75);g.lineWidth=1.4/gs;g.lineJoin='round';g.lineCap='round';
   g.stroke(BMHUBP[h.k]);g.restore();bmMark(h.k,h.o.nm,v,[[h.at[v].x,h.at[v].y]]);});
   bmDrawWeb(g,Q,v,!twin);
-  if(twin&&v===bmFaceOf(Q.o)||twin&&v===0)bmHubNames(g,Q,v);});
+  if(twin&&v===0)bmHubNames(g,Q,v);});
  bmTf(g);}
 /* the level's own rings: one for a complex, two for a hyper complex, three for a super complex */
 var BMRINGS={cx:0,hy:1,sup:2};
 function bmHubNames(g,Q,v){
  var list=(BM.hubs||[]).filter(function(h){return h.k===Q.k;}); g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
  list.forEach(function(h,i){
-  var held=h.o.nm===Q.o.nm, s=bmW2S(h.at[v].x+bmVX(v),h.at[v].y), R=held?BMHUBR+3:BMHUBR;
+  var held=h.o.nm===Q.o.nm, s=bmW2S(h.at[v].x+bmVX(v),h.at[v].y,bmTwin()?v:null), R=held?BMHUBR+3:BMHUBR;
   for(var j=1;j<=BMRINGS[h.k];j++){g.beginPath();g.arc(s[0],s[1],R+j*3,0,BMTAU);g.strokeStyle=bmRgba([200,208,220],held?.8:.45);g.lineWidth=1;g.stroke();}
-  if(i>3&&!held)return;
+  if(!h.named)return;
   var parts=h.o.nm.split(/ (?=[+\/] )/).map(function(t){return t.replace(/^([+\/]) (.*)$/,'$2');}), sep=(h.o.nm.match(/ ([+\/]) /)||[])[1];
   if(parts.length>1)parts[0]+=' '+sep;
   g.save();g.font=(held?'700':'600')+' 15px Onest,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.lineJoin='round';
@@ -2585,9 +2599,14 @@ function bmRestPaint(r,host){
    var word={cx:'complex',hy:'hyper complex',sup:'super complex'}[lv], list=(r[lv+'s']||[]).slice().sort(function(a,b){return b.w-a.w;}), o=(bmQuiet()||{}).o;
    h='<div class="bm-rest" data-rest="'+lv+'">'+eye(o?'Your heaviest '+word:word.charAt(0).toUpperCase()+word.slice(1));
    if(!o)h+='<p class="bm-say">You don\'t have a '+word+' running.</p>';
-   else{var fam=lv==='cx'?HCX_LIB.filter(function(x){return x.nm===o.hcx;})[0]:lv==='hy'?o:((o.parts||[])[0]);
-    h+='<p class="bm-say">'+esc(o.nm)+'.</p>'+(fam&&fam.d?'<p class="bm-line">'+(lv==='sup'?esc(fam.nm)+': ':'')+esc(say(fam.d))+'</p>':'')
-     +'<p class="bm-line">It is fed by '+esc(and((o.parts||[]).map(function(q){return q.nm;})))+'.</p>';
+   else{
+    /* PLAIN LIFE WORDS, 2 January: "the structure gives way downward" says nothing to a person. The family's line,
+       and under a complex each part's own sentence so the two voices are heard. "It is fed by" only where it names
+       something the title does not, which is a hyper complex */
+    var fams=lv==='cx'?[o.hcx]:lv==='hy'?[o.nm]:(o.parts||[]).map(function(q){return q.nm;});
+    h+='<p class="bm-say">'+esc(o.nm)+'.</p>'+fams.map(function(f){var x=HCX_LIB.filter(function(y){return y.nm===f;})[0];return x?'<p class="bm-line">'+esc(x.say)+'</p>':'';}).join('');
+    if(lv==='cx')h+=(o.parts||[]).map(function(q){var def=SABDEF[KB_KEY(q.nm)];return '<p class="bm-line bm-voice"><b>'+esc(q.nm)+'</b>'+(def&&def.q?' \u201c'+esc(def.q)+'\u201d':'')+'</p>';}).join('');
+    if(lv==='hy')h+='<p class="bm-line">It is fed by '+esc(and((o.parts||[]).map(function(q){return q.nm;})))+'.</p>';
     ids=bmRestIds(leaves(o).map(function(n){return n.i;}));
     h+=(ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'');
     var more=list.filter(function(x){return x.nm!==o.nm;}).slice(0,2);
@@ -3036,7 +3055,7 @@ function bmDraw(dt){
      level on they step right back and the rope is drawn over them */
   bmDrawSeats(g);
   if(pat)bmStepBack(g,P,vs,dl);
-  g.globalAlpha=bmRest();bmDrawHubs(g,vs);g.globalAlpha=1;
+  if(!twin){g.globalAlpha=bmRest();bmDrawHubs(g,vs);g.globalAlpha=1;}
   /* the masks over the seats: a patch sits on the spine where a seat's disc is, and a person who turns Masks on is asking to
      see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
   bmDrawMasks(g,vs,dt);
@@ -3047,6 +3066,7 @@ function bmDraw(dt){
      their pulses are the last thing painted on a figure, at full alpha, over the nodes, hubs, seats, masks and names */
   g.globalAlpha=1;if(!Q||BM.ov.on.sab)bmDrawSabs(g,vs,dl,dt);
   g.restore();}
+ if(twin&&Q&&!BM.ov.on.sab){bmHubPlace();for(var j=0;j<np;j++){bmAct(j);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;bmDrawHubs(g,bmPanViews(j));}}
  if(!Q)BM.ropeKey=null;else if(bmArrive(Q)<1)BM.dirty=true;}
 /* the body steps back behind a pattern: one veil over the panel, then the pattern's own places again at full */
 var BMSTEP=.4;
@@ -3441,7 +3461,16 @@ function bmSelOne(){return bmRegsOf(bmPickKey());}
    world through that panel's camera and no other, and only the figure that
    panel shows can be what it landed on. The panel is in the answer, because
    a press, a drag and a wheel go on to act on it. */
+/* a mark in the middle column, by its circle or its name. It stands outside both figures, so it is asked first */
+function bmPickHub(sx,sy,pi){
+ var best=null,bd=1e9;
+ if(bmTwin()&&BM.q)(BM.hubs||[]).forEach(function(h){if(h.k!==BM.q.k||!h.at[pi])return;
+  var s=bmW2S(h.at[pi].x+bmVX(pi),h.at[pi].y,pi), d=Math.hypot(s[0]-sx,s[1]-sy);
+  if(h.named&&sx>s[0]&&sx<s[0]+150&&Math.abs(sy-s[1])<21)d=Math.min(d,BMHUBR);
+  if(d<BMHUBR+3&&d<bd){bd=d;best=h;}});
+ return best;}
 function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
+ var mid=bmPickHub(sx,sy,pi); if(mid)return {w:w,pi:pi,v:pi,hub:mid};
  bmPanViews(pi).forEach(function(vv){if(w[0]>=24+bmVX(vv)-2&&w[0]<=76+bmVX(vv)+2)v=vv;});if(v===null)return {w:w,pi:pi};
  var x=w[0]-bmVX(v),y=w[1],reg=null,i;
  if(bmIn(G,v,x,y))for(i=0;i<G.reg.length;i++){var r=G.reg[i],b=r.box;
@@ -3455,8 +3484,8 @@ function bmPick(sx,sy){var G=BMG,pi=bmPanAt(sx),w=bmS2W(sx,sy,pi),v=null;
   if(d<Math.max(10,bmNodeR(p)+4)&&d<bd){bd=d;place=p;}});
  /* a hub is a target of its own, a press the width of its circle */
  var hub=null,hd=BMHUBR+3;
- (BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q||(bmTwin()&&h.face!==v&&!(BM.q&&BM.q.o.nm===h.o.nm)))return;
-  var s=bmW2S(q.x+bmVX(v),q.y),d=Math.hypot(s[0]-sx,s[1]-sy);if(d<hd){hd=d;hub=h;}});
+ if(!bmTwin())(BM.hubs||[]).forEach(function(h){var q=h.at[v];if(!q||(BM.q&&h.k!==BM.q.k))return;
+  var s=bmW2S(q.x+bmVX(v),q.y,bmTwin()?v:null),d=Math.hypot(s[0]-sx,s[1]-sy);if(d<hd){hd=d;hub=h;}});
  var sab=null,sd=8;
  BM.sabs.forEach(function(s){if(!BM.ov.on.sab&&!(C.on&&C.sab[s.nm]))return;
   var c2=s.views[v];if(!c2||!c2.samp)return;
