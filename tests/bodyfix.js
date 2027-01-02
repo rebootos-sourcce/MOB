@@ -70,6 +70,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
      got:[...document.querySelectorAll('#bmseatp .bm-sp')].map(e=>e.getAttribute('data-bmseatp')+':'+((e.querySelector('.bm-spf')||{}).textContent||'none')).sort()};});
    if(!r.u)shown++;
    if(JSON.stringify(r.want)!==JSON.stringify(r.got))bad.push(who[i]+' '+JSON.stringify(r));}
+  const w=await p.evaluate(()=>[1,.7,.5,.3,.05].map(x=>bmFlowNv(x).k).join());
+  ok(w==='open,impaired,moderate,heavy,blocked','BF3 a point letting everything through reads open and a shut one blocked, '+w);
   ok(shown>=10&&!bad.length,'BF3 every face says its own flow, '+shown+' people, '+bad.slice(0,2).join(' | '));
   await p.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Derek')); setTab(TAB.ENERGY); render();}); await p.waitForTimeout(400);
   await p.click('[data-bmov="flow"]'); await p.waitForTimeout(500);

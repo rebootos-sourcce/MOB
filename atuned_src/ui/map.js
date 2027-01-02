@@ -2527,8 +2527,8 @@ function bmSeatSay(st){
  return st.hot+(st.hot===1?' address':' addresses')+' carrying, '
   +fmtPct('pass',st.pass)+' of the flow getting through';}
 function bmFlowStep(pass){for(var i=0;i<BMFLOW.length;i++)if(pass>=BMFLOW[i][0])return BMFLOW[i][1];return 'blocked';}
-/* a flow step as one of the five nerve states, in BMFLOW's order, and its mark */
-function bmFlowNv(pass){for(var i=0;i<BMFLOW.length;i++)if(pass>=BMFLOW[i][0])return NERVE5[i];return NERVE5[NERVE5.length-1];}
+/* a flow step as one of the five nerve states, and its mark. BMFLOW runs open first and NERVE5 blocked first */
+function bmFlowNv(pass){var n=NERVE5.length;for(var i=0;i<BMFLOW.length;i++)if(pass>=BMFLOW[i][0])return NERVE5[n-1-i];return NERVE5[0];}
 function bmFlowMark(pass){var s=bmFlowNv(pass);return '<span class="nv5" data-nv="'+s.k+'" role="img" aria-label="'+esc('flow '+s.nm)+'">'+svgI('<path d="'+NERVE5GLYPH[s.k]+'"/>')+'</span>';}
 /* the seats the channel is drawn through, top to bottom, read once a frame
    by bmDraw and handed to each panel's channel and to the words between */
