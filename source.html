@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8426 5c0cb879 2027-01-02 06:51"><head><meta charset="utf-8">
+<html lang="en" data-build="v8437 f2cf62aa 2027-01-02 08:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13398,17 +13398,24 @@ html body:is(.tab-field,.tab-intake) .lb[aria-pressed="true"]::before{background
    card is white on the plate with a hairline, and its sticky Back bar fades to the same white. */
 html body #rpanel .rd-card{background:var(--tw-raise,#FFFFFF);border:1px solid var(--tw-hair-10,rgba(27,23,20,.10));box-shadow:none}
 /* a centre's own flow on its face, Flow on (ui/map.js bmSeatPills) */
-/* the figure sits on the name's line, left of the mark, so the longest word keeps its own line */
-html body .bm-sp .bm-spf{position:absolute;right:28px;top:5px;font-size:12px;line-height:15px;font-weight:700;color:var(--tw-on-ink,#FFFFFF)}
-/* the point flow slows at most */
-html body .bm-sp.bm-worst .bm-spb{box-shadow:0 0 0 2px var(--tw-raise,#FFFFFF)}
+/* THE CENTRE IS NAMES AND NUMBERS, 2 January: no pill, ring, icon, mark or glow. One left edge for names, one right
+   edge for numbers. The lowest point is bolder and brighter and the rest step back */
+html body .bm-seatp.plain.twin .bm-spg{display:none}
+html body .bm-seatp.plain.twin .bm-spb{height:44px;border-radius:8px}
+html body .bm-seatp.plain.twin .bm-spb:hover,html body .bm-seatp.plain.twin .bm-spb[aria-pressed="true"]{background:rgba(255,255,255,.1)}
+html body .bm-seatp.plain.twin .bm-sp .bm-spb .bm-spn{left:12px;top:14px;font-size:13px;line-height:16px;font-weight:500}
+html body .bm-seatp.plain.twin .bm-spf{position:absolute;right:12px;top:14px;font-size:13px;line-height:16px;font-weight:500;font-variant-numeric:tabular-nums;color:#D5D9DE}
+html body .bm-seatp.plain.twin .bm-sp.bm-worst .bm-spb .bm-spn,html body .bm-seatp.plain.twin .bm-sp.bm-worst .bm-spf{font-size:16px;font-weight:800;color:#FDFEFF}
+html body .bm-seatp.plain.side .bm-spf{display:none}
 /* the Body's panel with nothing picked (ui/map.js bmRestPaint) */
 .bm-rest{display:flex;flex-direction:column;gap:12px}
 .bm-rest .bm-say{margin:0;font-size:19px;line-height:26px;font-weight:600;color:var(--ink)}
 .bm-rest .bm-line{margin:0;font-size:15px;line-height:22px;color:var(--ink)}
 .bm-nx{display:flex;flex-direction:column;gap:6px}
 .bm-nx button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--edge-2);border-radius:12px;background:none;color:var(--ink);font-family:var(--sans);font-size:15px;cursor:pointer}
-.bm-nx button b{margin-left:auto}
+.bm-nx button>b{margin-left:auto}
+.bm-nx button .nv5{flex:none;align-self:center;transform:none;vertical-align:middle}
+.bm-rest .pm-eye,.bm-rest .cp-ey span{text-transform:none}
 .bm-doors{display:flex;flex-direction:column;gap:6px}
 .bm-doors .stbtn{margin:0;padding-top:8px;padding-bottom:8px;min-height:44px}
 /* A BODY PART'S CARD IS THE PANEL, 2 January (ui/map.js bmRegionDrill): no sheet inside the panel, nothing above
@@ -14202,8 +14209,8 @@ html body.tab-energy :is(#bmview,#bmov) .fb-b{flex:none;width:auto;min-width:0;m
 html body.tab-energy :is(#bmview,#bmov) .fb-b:hover{background:var(--tw-raise,#FFFFFF);box-shadow:inset 0 0 0 1px var(--tw-hair-30,rgba(27,23,20,.30))}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:active{transform:none}
 html body.tab-energy :is(#bmview,#bmov) .fb-b:focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:2px}
-html body.tab-energy :is(#bmview,#bmov) .fb-b.on{background:var(--tw-ink-fill,#1B1714);box-shadow:none;color:var(--tw-on-ink,#FFFFFF)}
-html body.tab-energy :is(#bmview,#bmov) .fb-b.on:hover{background:var(--tw-ink-fill,#1B1714)}
+html body.tab-energy :is(#bmview,#bmov) .fb-b.on{background:#7EB8D4;box-shadow:none;color:#0B1418}
+html body.tab-energy :is(#bmview,#bmov) .fb-b.on:hover{background:#7EB8D4}
 html body.tab-energy :is(#bmview,#bmov) .fb-b.soon{cursor:default}
 html body.tab-energy :is(#bmview,#bmov) .fb-b.soon:hover{box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10))}
 html body.tab-energy :is(#bmview,#bmov) .fb-orb{width:auto;height:auto;border-radius:0;background:none;box-shadow:none;animation:none}
@@ -14265,7 +14272,7 @@ html body.tab-energy #bmregs .bm-pt:focus-visible{outline:2px solid var(--tw-acc
 html body.tab-energy #bmregs .bm-pt .bm-ptnm{overflow:hidden;font-size:calc(12px * var(--tk));line-height:calc(16px * var(--tk));font-weight:500;letter-spacing:-.1px;color:inherit}
 html body.tab-energy #bmregs .bm-pt.nc{color:var(--tw-dim,#62727C)}
 html body.tab-energy #bmregs .bm-pt.nc:hover{color:var(--tw-ink,#1B1714)}
-html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover,html body.tab-energy #bmregs .bm-pt.on:active{background:var(--tw-ink-fill,#1B1714);box-shadow:none;color:var(--tw-on-ink,#FFFFFF)}
+html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover,html body.tab-energy #bmregs .bm-pt.on:active{background:#7EB8D4;box-shadow:none;color:#0B1418}
 html body.tab-energy #bmregs .bm-pt .fb-v{left:auto;top:auto;right:-3px;bottom:calc(-8px * var(--tk));z-index:1;height:calc(16px * var(--tk));line-height:calc(16px * var(--tk));
  min-width:0;padding:0 calc(4px * var(--tk));font-size:calc(11px * var(--tk));font-weight:600;color:#FFFFFF;background:var(--c);border:0;box-shadow:0 0 0 2px var(--tw-raise,#FFFFFF)}
 /* ============================================================
@@ -14295,7 +14302,7 @@ html body.tab-energy #bmov .bm-ovrow .fb-nm{flex:1 1 auto;min-width:0;text-align
 html body.tab-energy #bmov .bm-sw{flex:none;position:relative;width:28px;height:16px;border-radius:9px;background:var(--tw-plate-e3e7ea,#E3E7EA);transition:background-color 160ms var(--ease-move)}
 html body.tab-energy #bmov .bm-sw::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--tw-raise,#FFFFFF);
  box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left 160ms var(--ease-move)}
-html body.tab-energy #bmov .bm-ovrow.on .bm-sw{background:var(--tw-ink-fill,#16181D)}
+html body.tab-energy #bmov .bm-ovrow.on .bm-sw{background:#7EB8D4}
 html body.tab-energy #bmov .bm-ovrow.on .bm-sw::after{left:14px}
 /* the 34 high row is the desk's; on a touch width it keeps the 44 tap floor */
 @media (max-width:1180px){html body.tab-energy #bmov .fb-b.bm-ovrow{height:44px}}
@@ -14316,11 +14323,12 @@ html body.tab-energy #bmregs .bm-pt:not(.nc) .bm-ptnm,html body.tab-energy #bmre
    showing charge". The 3 px bar along the foot is gone: the tile fills from the bottom to the charge, in the seat's colour,
    soft enough for the word to read at every height. No line at its level: across the word it read as struck through */
 html body.tab-energy #bmregs .bm-pt .bm-bar{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;height:var(--w);
- min-height:3px;background:color-mix(in srgb,var(--c) 34%,transparent);pointer-events:none}
+ min-height:3px;background:color-mix(in srgb,#7EB8D4 38%,transparent);pointer-events:none}
 html body.tab-energy #bmregs .bm-pt .bm-ptnm{position:relative}
 /* CHANGED 24 December, owner ruling: white and raised (bodymenu3, has a reading) was read as selected. A held part is the
    ink tile ringed in the blue its region is lit with on the figure */
-html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{box-shadow:0 0 0 2px var(--tw-raise,#FFFFFF),0 0 0 4.5px #2F8FBF}
+html body.tab-energy #bmregs .bm-pt.on,html body.tab-energy #bmregs .bm-pt.on:hover{box-shadow:none}
+html body.tab-energy #bmregs .bm-pt.on .bm-bar{display:none}
 /* the well */
 html body.tab-energy .pm-well .bm-ctl{position:absolute;bottom:20px;z-index:5;height:44px;border:0;border-radius:999px;background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);
  display:flex;align-items:center;justify-content:center;gap:8px;padding:0;font:500 calc(15px * var(--tk))/20px var(--sans,'Onest',sans-serif);cursor:pointer;
@@ -14350,7 +14358,7 @@ html body.tab-energy #bmregs .bm-ph{display:block;padding:0 0 3px;cursor:default
 html body.tab-energy :is(#bmregs,#bmdock) .bm-seg{gap:5px;height:44px;padding:0;border-radius:0;background:none}
 html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button{border-radius:8px;background:var(--tw-raise,#FFFFFF);color:var(--tw-ink,#1B1714);box-shadow:inset 0 0 0 1px rgba(30,60,80,.16);font-weight:600}
 html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button:hover{box-shadow:inset 0 0 0 1px var(--tw-hair-42,rgba(27,23,20,.42))}
-html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button[aria-pressed=true]{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);box-shadow:none}
+html body.tab-energy :is(#bmregs,#bmdock) .bm-seg button[aria-pressed=true]{background:#7EB8D4;color:#0B1418;box-shadow:none}
 #bmdock{display:none}
 @media (max-width:1180px){
 html body.tab-energy #bmdock{display:block}
@@ -103778,6 +103786,8 @@ function bmSeatSay(st){
  return st.hot+(st.hot===1?' address':' addresses')+' carrying, '
   +fmtPct('pass',st.pass)+' of the flow getting through';}
 function bmFlowStep(pass){for(var i=0;i<BMFLOW.length;i++)if(pass>=BMFLOW[i][0])return BMFLOW[i][1];return 'blocked';}
+/* the point's name as a person reads it here, sentence case */
+function bmSeatNm(nm){return nm==='Third Eye'?'Third eye':nm;}
 /* a point's flow on the ruled five-step ladder: how shut it is, on the nerve table every other page reads */
 function bmFlowNv(pass){return nerve5Of((100-Math.round(100*pass))/10);}
 function bmFlowMark(pass){var s=bmFlowNv(pass);return '<span class="nv5" data-nv="'+s.k+'" role="img" aria-label="'+esc('flow '+s.nm)+'">'+svgI('<path d="'+NERVE5GLYPH[s.k]+'"/>')+'</span>';}
@@ -103801,10 +103811,11 @@ function bmRestPaint(r,host){
   var open=!seat&&at.pct>=100;
   h='<div class="bm-rest" data-rest="flow">'+eye('Flow')
    +'<p class="bm-say">'+(open?'Your flow is open at all seven points.'
-    :(seat?'The '+esc(at.nm)+' is '+at.pct+' percent open.':'Your flow slows most at the '+esc(at.nm)+'. It is '+at.pct+' percent open.'))+'</p>';
+    :(seat?'The '+esc(bmSeatNm(at.nm))+' is '+at.pct+' percent open.':'Your flow slows most at the '+esc(bmSeatNm(at.nm))+'. It is '+at.pct+' percent open.'))+'</p>';
+  if(!open)h+='<div class="bm-val">'+bmFlowMark(at.pass)+'<span>'+esc(at.st.nm)+'</span></div>';
   var next=seat?[]:low.slice(1,3).filter(function(x){return x.pct<100;});
   if(next.length)h+=eye('Next')+'<div class="bm-nx">'+next.map(function(x){
-    return '<button type="button" data-restseat="'+x.k+'">'+bmFlowMark(x.pass)+'<span>'+esc(x.nm)+'</span><b>'+x.pct+'%</b></button>';}).join('')+'</div>';
+    return '<button type="button" data-restseat="'+x.k+'">'+bmFlowMark(x.pass)+'<span>'+esc(bmSeatNm(x.nm))+'</span><b>'+x.pct+'%</b></button>';}).join('')+'</div>';
   var held=W.filter(function(n){return n.b===at.b&&n.sq>=LOADED;}).sort(function(a,b){return b.sq-a.sq;});
   if(!open){
    h+=eye('What sits there')+'<p class="bm-line">'+(held.length?esc(bmAnd(held.slice(0,2).map(bmRestNm)))+'.':'Nothing heavy sits there.')+'</p>';
@@ -103812,20 +103823,28 @@ function bmRestPaint(r,host){
   h+=ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'';
   h+='</div>';
  }else{
-  var best=null;
+  var all=[];
   ['front','back'].forEach(function(vn){BMPART.forEach(function(pt){['','l','r'].forEach(function(s){
     var regs=bmPartRegs(pt,vn).filter(function(q){return (q.side||'')===s;}); if(!regs.length)return;
-    var top=bmPartTop(pt,vn,s);
-    if(top&&(!best||top.sq>best.top.sq))best={top:top,regs:regs,nm:bmRegName(regs[0])};});});});
+    var top=bmPartTop(pt,vn,s), nm=String(bmRegName(regs[0]));
+    if(top&&!all.some(function(x){return x.nm===nm;}))all.push({top:top,regs:regs,nm:nm});});});});
+  all.sort(function(a,b){return b.top.sq-a.top.sq;});
+  var best=all.filter(function(x){return x.nm===BM.restPart;})[0]||all[0];
   if(best)ids=bmRestIds(bmRegIds(best.regs));
+  /* CHANGED 2 January: the starter doors are for somebody who has entered nothing; a person with a reading gets the
+     next heaviest places, as Flow does */
+  var more=all.filter(function(x){return x!==best;}).slice(0,2);
   h='<div class="bm-rest" data-rest="part">'+eye('Your body')
-   +(best?'<p class="bm-say">It holds the most at the '+esc(String(best.nm).toLowerCase())+'.</p>'
+   +(best?'<p class="bm-say">'+(best===all[0]?'It holds the most at the '+esc(best.nm.toLowerCase())+'.':'The '+esc(best.nm.toLowerCase())+'.')+'</p>'
      +'<div class="bm-val">'+nerve5Html(best.top.sq)+'<span>'+esc(nerve5Of(best.top.sq).nm)+'</span><b>'+esc(fmtPct('charge',best.top.sq))+'</b></div>'
     :'<p class="bm-say">Nothing is held anywhere right now.</p>')
    +(ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'')
-   +'<div class="bm-doors">'+startHTML()+'</div></div>';}
+   +(more.length?eye('Next')+'<div class="bm-nx">'+more.map(function(x){
+      return '<button type="button" data-restpart="'+esc(x.nm)+'">'+nerve5Html(x.top.sq)+'<span>'+esc(x.nm)+'</span><b>'+esc(fmtPct('charge',x.top.sq))+'</b></button>';}).join('')+'</div>':'')
+   +'</div>';}
  host.innerHTML=h;
  var rel=host.querySelector('[data-restrel]'); if(rel)rel.onclick=function(){relOpen(ids);};
+ host.querySelectorAll('[data-restpart]').forEach(function(e){e.onclick=function(){BM.restPart=e.getAttribute('data-restpart');insRefresh();};});
  host.querySelectorAll('[data-restseat]').forEach(function(e){e.onclick=function(){PMPICK=e.getAttribute('data-restseat');BM.dirty=true;insRefresh();render();};});
  return true;}
 /* the seats the channel is drawn through, top to bottom, read once a frame
@@ -105850,16 +105869,19 @@ function bmSeatPills(r){
   var fl=!fig;
   if(f){say+='. Flow here reads '+step; if(!fl)step=f.s.nm;}
   return '<div class="bm-sp'+(st===worst&&st.pass<.995?' bm-worst':'')+'" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
-   +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(b.nm+', '+step)+'"'
-   +' data-tip="'+esc(u('seat')+' '+say+'.'+full)+'" aria-label="'+esc(b.nm+', '+step+'. '+say+(f?', '+load+' percent full':''))+'">'
+   +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(bmSeatNm(b.nm)+', '+step)+'"'
+   +' data-tip="'+esc(u('seat')+' '+say+'.'+full)+'" aria-label="'+esc(bmSeatNm(b.nm)+', '+step+'. '+say+(f?', '+load+' percent full':''))+'">'
    +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
-   +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span>'
+   +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(bmSeatNm(b.nm))+'</span>'
    +(!f?'':fig?(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')
-    :fl?'<span class="bm-spd" aria-hidden="true">'+bmFlowMark(st.pass)+'</span><span class="bm-spw" aria-hidden="true"><span class="stw-w">'+bmFlowNv(st.pass).nm+'</span></span><b class="bm-spf" aria-hidden="true">'+fmtPct('pass',st.pass)+'</b>'
+    :fl?'<b class="bm-spf" aria-hidden="true">'+fmtPct('pass',st.pass)+'</b>'
     :'<span class="bm-spd" aria-hidden="true">'+f.icon+'</span><span class="bm-spw" aria-hidden="true">'+f.word+f.arrow+'</span>')
    +'</button></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which
     carries the tops bmSeatPos set and so never matches */
+ /* CHANGED 2 January, owner: "You're making the center element in the body more complicated than it needs to be".
+    On the Body each is a name and a number; the state word is in its hover and in Insight */
+ k.classList.toggle('plain',!(BM.host&&BM.host.id==='prbody'));
  if(BM.seatHtml!==html||!k.firstChild!==!html){k.innerHTML=html;BM.seatHtml=html;BM.seatPK='';BM.focDom=null;
   k.querySelectorAll('.bm-spb').forEach(function(e){
    var key=e.parentNode.getAttribute('data-bmseatp');
@@ -105879,7 +105901,11 @@ function bmSeatPills(r){
    never moves the column. Where two stand closer than a 44 target, both give way evenly */
 function bmSeatYs(){
  var c=bmFitCam(0), E=PMBANDS.map(function(b){var y=(b.yp-c.y)*c.z+BM.H/2;return {k:b.k,y:y,at:y};}).sort(function(a,b){return a.y-b.y;});
- for(var it=0;it<200;it++){var moved=false;for(var i=1;i<E.length;i++){var o=E[i-1].at+44-E[i].at;if(o>.01){E[i-1].at-=o/2;E[i].at+=o/2;moved=true;}}if(!moved)break;}
+ /* EVEN, 2 January: beside two figures the seven stand at one step from each other, centred on the body's own
+    seven, and each leader bends to its point. Rows that followed the points crowded two pairs together */
+ if(bmTwin()&&E.length===7){var mid=(E[0].y+E[6].y)/2, step=Math.max(48,Math.min(60,(BM.H-96)/6));
+  E.forEach(function(q,i){q.at=mid+(i-3)*step;});}
+ else for(var it=0;it<200;it++){var moved=false;for(var i=1;i<E.length;i++){var o=E[i-1].at+44-E[i].at;if(o>.01){E[i-1].at-=o/2;E[i].at+=o/2;moved=true;}}if(!moved)break;}
  var out={}; E.forEach(function(q){out[q.k]=q;}); return out;}
 /* seven targets of 44 by 44: down the middle of the well beside two figures, in the margin column beside one */
 function bmSeatPos(){
@@ -106354,7 +106380,12 @@ function bmDrawBar(g){
  var page=function(){g.setTransform(d,0,0,d,0,0);};
  /* CHANGED 24 December, owner ruling, his words: "make that more of a pin line and more opaque, more solid". One device
     pixel, on the device grid, so it never blurs across two */
- g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.52)';g.fillRect(Math.round(cx*d),Math.round(25*d),1,Math.round((BM.H-50)*d));
+ var plain=!(BM.host&&BM.host.id==='prbody');
+ var rule=function(a,b){if(b>a){g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.52)';g.fillRect(Math.round(cx*d),Math.round(a*d),1,Math.round((b-a)*d));}};
+ /* the divider stops short of the seven names and starts again under them */
+ if(plain&&BM.r&&!BM.r.unread&&BM.ov.on.flow&&!bmAimZoomed()){var ys=bmSeatYs(), all=Object.keys(ys).map(function(k){return ys[k].at;});
+  rule(25,Math.min.apply(null,all)-28);rule(Math.max.apply(null,all)+28,BM.H-25);}
+ else rule(25,BM.H-25);
  if(!BM.r||BM.r.unread||!BM.ov.on.flow){BM.pills={};bmDrawMers(g);return;}
  /* a figure opened into a region puts the pills down, as it always has; the divider stays */
  if(bmAimZoomed()){BM.pills={};bmDrawMers(g);return;}
@@ -106364,7 +106395,7 @@ function bmDrawBar(g){
  var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*dx,d*Y[m.k].at);};
  /* where each pill is drawn, page pixels of the well */
  BM.pills={};
- if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
+ if(flow&&!plain)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
   seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
  g.globalAlpha=1;
  /* the meridians: over the glow, which stays the lowest layer (22 December), and under every line and mark */
@@ -106382,6 +106413,7 @@ function bmDrawBar(g){
    g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(c,a);g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);});
   var hot=BMHOTSEAT===m.k||PMPICK===m.k;
   BM.pills[m.k]={x:x0,y:q.at-BMPILLH/2,w:w,h:BMPILLH};
+  if(plain)return;
   page();g.globalAlpha=bmDim(m.k);bmPill(g,x0,q.at,w);g.fillStyle='rgba(11,13,18,.9)';g.fill();
   /* pointed at or held, the pill's own edge says so: a ring round the disc would cross it */
   g.strokeStyle=hot?'rgba(239,237,232,.9)':bmRgba(c,.45+.5*own);g.lineWidth=hot?1.4:1;g.stroke();
@@ -195091,5 +195123,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="016095397"></div>
+<div id="eof" hidden data-len="016098020"></div>
 </body></html>
