@@ -1,6 +1,7 @@
 /* THE BODY PAGE REPAIRS, 2 January 2027, owner: "the interaction's super slow ... The insight panel looks broken."
      BF1  a pressed part's card: one name, one line, one value, one button, the rest behind More, nothing above it,
           nothing cut and no scroll at 1440 by 900, for every part, both faces, both looks
+     BF2  the first press on a part does not trace the pattern paths (that was about 400 ms); More does it, once
 
    Run: node tests/bodyfix.js */
 const path=require('path');
@@ -49,6 +50,14 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(back===rest,'BF1 '+look+': putting the part down brings the panel back as it was, '+rest+' '+back);
    await p.context().close();});
  }
+ await section('BF2',async()=>{
+  const p=await open('snow');
+  const a=await p.evaluate(()=>{const t=performance.now(); document.querySelector('[data-bmpart="chest"]').click(); document.body.offsetHeight; return {ms:Math.round(performance.now()-t),routed:!!BMG.routed};});
+  console.log('  first press '+a.ms+' ms');
+  ok(!a.routed&&a.ms<350,'BF2 the first press traces no path and answers fast, '+JSON.stringify(a));
+  const n=await p.evaluate(async()=>{let n=0; for(const q of BMG.reg){bmOpenKey(q.key,false); const d=document.querySelector('#rdrill .bm-more'); if(!d)continue; d.open=true; await new Promise(z=>setTimeout(z,30)); if(/Running through here/i.test(d.querySelector('.bm-thru').textContent)){n++; break;}} return n;});
+  ok(n>0&&await p.evaluate(()=>!!BMG.routed),'BF2 More lists what runs through a part');
+  await p.context().close();});
  ok(errs.length===0,'no page errors: '+errs.join(' | '));
  await b.close();
  console.log('===== bodyfix: '+P+' passed, '+F+' failed =====');

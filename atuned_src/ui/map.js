@@ -3692,11 +3692,8 @@ function bmRegionDrill(list){
  if(!list||!list.length)return;
  var G=BMG,r=list[0],v=r.v,pair=list.length>1;
  var inAny=function(x,y){return list.some(function(q){var b=q.box;return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];});};
- bmRoutes(G,BM.well);
  var ids=bmRegIds(list);
  var top=ids.length?(BY[ids[0]].sq||0):null;
- var through=BM.sabs.filter(function(s){var c=bmCable(s,v,BM.t);if(!c)return false;
-  return c.samp.some(function(q){return inAny(q[0]-bmVX(v),q[1]);});});
  var pr=PAINREG.filter(function(p){return p.k===BMPAINMAP[r.nm];})[0]||null;
  var stories=bmStories(ids);
  var rel=ids.map(function(i){return BY[i];}).filter(function(n){return n.cf&&n.sq>=1;}).slice(0,3);
@@ -3754,17 +3751,26 @@ function bmRegionDrill(list){
  h+=eye('Standing here');
  if(ids.length)h+='<div class="pm-rows">'+ids.map(function(i){return addrRow(BY[i]);}).join('')+'</div>';
  else h+='<div class="pm-dm">No address stands here.</div>';
- if(through.length){
-  h+=eye('Running through here')+'<div class="pm-list">'
-   +through.map(function(s,i){return '<button type="button" class="pm-li" data-bmsab="'+i+'">'
-    +'<i style="background:'+bmRgba(s.col,1)+'"></i><span class="pm-ln">'+esc(s.nm)+'</span>'
-    +'<span class="pm-lw">'+fmtPct('chain',s.T)+'</span></button>';}).join('')+'</div>';}
+ h+='<div class="bm-thru"></div>';
  h+='<button type="button" class="btn" id="bmzoom" style="margin-top:14px">Zoom into this region</button></details></div>';
  rdShell(h);
  var z=document.getElementById('bmzoom'); if(z)z.onclick=function(){bmZoomRegs(list);};
- document.querySelectorAll('#rdrill [data-bmsab]').forEach(function(el){el.onclick=function(){
-  var o=through[+el.getAttribute('data-bmsab')].o;
-  PMPICK=o;S.pin=o;BM.traceT0=performance.now();pmAnswer(o);};});
+ /* THE LINES THROUGH HERE ARE MEASURED WHEN MORE IS OPENED, 2 January, his words: "the interaction's super slow".
+    Tracing every pattern's path (bmRoutes) took about 400 ms on the first press, for a list nobody had asked for yet. */
+ var more=document.querySelector('#rdrill .bm-more'), thru=more&&more.querySelector('.bm-thru');
+ if(more)more.ontoggle=function(){
+  if(!more.open||thru.firstChild)return;
+  bmRoutes(G,BM.well);
+  var through=BM.sabs.filter(function(s){var c=bmCable(s,v,BM.t);if(!c)return false;
+   return c.samp.some(function(q){return inAny(q[0]-bmVX(v),q[1]);});});
+  if(!through.length)return;
+  thru.innerHTML=eye('Running through here')+'<div class="pm-list">'
+   +through.map(function(s,i){return '<button type="button" class="pm-li" data-bmsab="'+i+'">'
+    +'<i style="background:'+bmRgba(s.col,1)+'"></i><span class="pm-ln">'+esc(s.nm)+'</span>'
+    +'<span class="pm-lw">'+fmtPct('chain',s.T)+'</span></button>';}).join('')+'</div>';
+  thru.querySelectorAll('[data-bmsab]').forEach(function(el){el.onclick=function(){
+   var o=through[+el.getAttribute('data-bmsab')].o;
+   PMPICK=o;S.pin=o;BM.traceT0=performance.now();pmAnswer(o);};});};
  document.querySelectorAll('#rdrill [data-bmside]').forEach(function(el){el.onclick=function(){
   var k=el.getAttribute('data-bmside');bmOpenKey(k==='*'?r.grp+':*':k,false);};});
  document.querySelectorAll('#rdrill [data-bmstory]').forEach(function(el){el.onclick=function(){
