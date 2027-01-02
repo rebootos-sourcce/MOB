@@ -81,7 +81,7 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
     const p = await page(o && o.page);
     await p.evaluate(o => { if (o.quiz) pImport(o.quiz); if (o.name) CURP.who.first = o.name; pSave(); setTab(TAB.BODY); tabLandFirst(); }, o || {});
     await p.waitForTimeout(700);
-    if (o && o.quiz) { await p.click('#sumbody [data-sumdo]'); await p.waitForTimeout(900); }
+    if (o && o.quiz) { await p.click('#sumtalkb'); await p.waitForTimeout(900); }
     await skip(p); await tap(p); return p;
   };
   const NOTHING = J(['', '', 0, 0, 0]);
@@ -91,7 +91,7 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
     const p = await page();
     const tab = await p.evaluate(rec => { pImport(rec); CURP.who.first = 'Lance'; pSave(); setTab(TAB.BODY); tabLandFirst(); return S.tab === TAB.SUMMARY; }, QUIZREC);
     ok(tab, 'they land on Summary first');
-    await p.click('#sumbody [data-sumdo]'); await p.waitForTimeout(900);
+    await p.click('#sumtalkb'); await p.waitForTimeout(900);
     ok(await p.evaluate(() => S.tab === TAB.STORY), 'Summary’s one button takes them to SeaQ');
     await skip(p); await tap(p);
     let s = await said(p); all.push(...s);
