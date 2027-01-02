@@ -460,6 +460,9 @@ function fvSpace(row){
  /* the tour card and a reveal card stand in the room below the row: with either up it goes back to where they were
     measured against (tests/firstrun.js) */
  if(window.innerWidth>=1200||document.querySelector('.rvp,#ftut')){if(FV.top){root.removeProperty('--fb-top'); FV.top='';} return;}
+ /* a card under her (ui/secret.js) follows the row in the page, moved down as far as the row is; it also makes
+    the frame taller, so the row keeps the place it had and is not measured again while the card is up */
+ if(document.querySelector('.sx-host'))return;
  var face=document.getElementById('srcface')||document.getElementById('stuni'), stage=document.getElementById('stage');
  if(!face||!stage||!row.closest('.cq-bare'))return;
  var f=face.getBoundingClientRect(), r=row.getBoundingClientRect(); if(!r.height||!f.height)return;
@@ -554,7 +557,7 @@ if(typeof document!=='undefined'){
    '#story .st-tbox .st-hline{translate:0 var(--fv-down)}#story:has(#fvband) .st-tbox .st-hline{translate:0 calc(var(--fv-down) - 14px)}}',
   /* the typing line opens where the choices are, and lay across them: while it is open the words answer */
   '@media(min-width:721px){#story:has(.st-tbox .st-hline) #fvband>div{visibility:hidden}}',
-  '@media(max-width:1199px){#story #stflow.cq-bare .st-qrl{position:relative;top:var(--fb-top,0px)}}'
+  '@media(max-width:1199px){#story #stflow.cq-bare .st-qrl{position:relative;top:var(--fb-top,0px)}body .sx-host{margin-top:calc(8px + var(--fb-top,0px))}}'
   +'@media(max-width:720px){'
   /* on a short phone the circle is a little smaller, always and not only when she speaks, so her line has room */
   +'body.tab-story:not(.st-full) #stflow.cq-bare #srcface{max-height:max(220px,calc(100vh - 436px))}}'
