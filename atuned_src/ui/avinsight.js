@@ -104,7 +104,7 @@ function avInsRead(st){
   o.num.push(k>=0&&rel?[pct(r.seats[k].weight),'Charge']:[k>=0?pct(r.seats[k].ig):String(Math.round(+r.CQ||0)),'Coherence']);
   if(f)o.num.push([avmFeelIc(f.f,30,2),avInsCap(f.w)]);
   else if(key==='whole'&&up&&st.overall!==null)o.num.push([fmtPct('whole',st.overall*100),'Becoming']);}
- o.h=s.h||''; o.q=s.q||''; o.d=s.d||'';
+ o.h=s.h||''; o.q=s.q||''; o.d=s.d||''; o.ai=!!s.ai;
  /* a written press that names a feeling opens on that feeling, and says so only where it is really held */
  var hit=f||(rel&&sub?avInsNamed(s,at):null), heavy=hit?hit.n:rel?avInsHeavy(at):null;
  if(rel&&sub&&hit)o.num.push([avmFeelIc(hit.f,30,2),avInsCap(hit.w)]);
@@ -143,7 +143,8 @@ function avInsHTML(st){
  return '<div class="avi" id="insrd" data-avikey="'+esc(o.key)+'"><div class="avi-hero">'+avInsArt(o,st)+'<div><div class="avi-nm">'+esc(o.nm)+'</div>'+(o.ab?'<p class="avi-ab">'+esc(o.ab)+'</p>':'')
   +(o.num.length?'<div class="avi-ns">'+o.num.map(function(x){return '<div>'+big(x)+'<span>'+esc(x[1])+'</span></div>';}).join('')+'</div>':'')+'</div></div>'
   +(o.key==='whole'?avInsKept(avmUp()):'')
-  +(o.h?'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q">'+esc(o.q)+'</div>':'')
+  /* the day's line is SeaQ's writing and is marked so: its own colour, what that means on hover, tap and focus. No icon (rule 322) */
+  +(o.h?o.ai?'<h2 data-day="line"><span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--am,var(--ink)))">'+esc(o.h)+'</span></h2>':'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q">'+esc(o.q)+'</div>':'')
   +(o.low?'<button type="button" class="avi-low" data-avlow="'+esc(o.low)+'">'+avmDisc(BANDS.indexOf(o.low),st.r.seats[BANDS.indexOf(o.low)].ig,34,'#FFFFFF')+'<span><i>Lowest</i>'+esc(AV_OF[o.low].nm)+'</span><b>'+avmPct(st.r.seats[BANDS.indexOf(o.low)].ig)+'</b></button>':'')
   +(g?'<div class="avi-go'+(o.d?'':' avi-b')+'">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
    +'<button type="button" class="avi-bt'+(g.did?' avi-did':'')+'" data-avi="'+g.k+'"'+(g.n!==undefined?' data-avin="'+esc(String(g.n))+'"':'')+(g.k==='did'||g.k==='try'||g.k==='qdid'?' aria-pressed="'+!!g.did+'"':'')+'>'+(g.did?avmSv(AVM_IC.tick,18,2.6)+'Done':esc(g.t))+'</button></div>':'')+'</div>';}

@@ -114,11 +114,16 @@ async function run(B, url, seed) {
     const n = W.filter(x => x.sq > 0).sort((a, b) => b.sq - a.sq)[0];
     rcptWrite(o, { id: 'release_dayexamaaaaaaaaa', pid: o.id, t: new Date(Date.now() - 3 * 864e5).toISOString(), origin: 'quick', addr: [n.i], lines: 25, said: 25, put: 0, fresh: 1, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null });
     window.__in = on => { AUTH_READ = true; AUTH_S = on ? { token: 'tok_day_exam', email: 'sam@example.test', accountId: 'acc_day' } : null; };
-    window.__go = async keep => { if (!keep) mirrorForget(CURP.id); MIRROR_DAY_AT.probe = 0; MIRROR_DAY_AT.why = ''; if (S.tab !== TAB.INTAKE) setTab(TAB.INTAKE); AV.whole = true; AVS.pg = 0; avsPanePaint();
-      for (let i = 0; i < 1500 && MIRROR_DAY_AT.busy; i++) await new Promise(z => setTimeout(z, 40)); avsPanePaint(); return __see(); };
+    /* CHANGED 1 January 2027: the reading is read off the new Insight (ui/avinsight.js), Whole on the Becoming side. The day's
+       line is its marked heading and its one thing to do the press under it. The six pages, their parts and the device's
+       paragraphs left the page; `rules` is now the device's own Insight standing where no day line does */
+    window.__go = async keep => { if (!keep) mirrorForget(CURP.id); MIRROR_DAY_AT.probe = 0; MIRROR_DAY_AT.why = ''; if (S.tab !== TAB.INTAKE) setTab(TAB.INTAKE);
+      const pick = () => { AV.way = 'be'; AV.sub = 'becoming'; AV.face = 'story'; AV.drill = null; AV.whole = true; AV.seat = null; AV.subav = null; AV.sig = ''; renderAvatar(); avsPanePaint(); };
+      pick(); for (let i = 0; i < 1500 && MIRROR_DAY_AT.busy; i++) await new Promise(z => setTimeout(z, 40)); avsPanePaint(); return __see(); };
     window.__see = () => { const h = document.getElementById('insight'), rd = document.getElementById('insrd'), t = s => [...h.querySelectorAll(s)].map(x => x.textContent.replace(/\s+/g, ' ').trim());
-      return { why: MIRROR_DAY_AT.why, line: t('[data-day="line"]')[0] || '', act: t('[data-dayact]')[0] || '', parts: t('[data-day^="part-"]'), marks: [...h.querySelectorAll('.src-ai[data-tip]')].filter(e => e.offsetWidth && getComputedStyle(e).color !== getComputedStyle(e.parentNode).color).length, icons: h.querySelectorAll('.avs-rd>.avs-p svg').length,
-        rules: h.querySelectorAll('[data-day="sky"],[data-day="stack"],[data-day="body"],[data-day="action"]').length, text: h.textContent, over: rd ? rd.scrollHeight - rd.clientHeight : 0 }; };
+      const line = t('[data-day="line"]')[0] || '';
+      return { why: MIRROR_DAY_AT.why, line, act: t('[data-avi="day"]')[0] || '', parts: [], marks: [...h.querySelectorAll('.src-ai[data-tip]')].filter(e => e.offsetWidth && getComputedStyle(e).color !== getComputedStyle(e.parentNode).color).length, icons: h.querySelectorAll('[data-day="line"] svg').length,
+        rules: !line && rd && rd.offsetWidth && h.querySelector('.avi-ns, .avi-go') ? 1 : 0, text: h.textContent, over: rd ? Math.max(rd.scrollHeight - rd.clientHeight, h.scrollHeight - h.clientHeight) : 1e9 }; };
   }, STORIES);
 
   /* 1. off is off */
@@ -177,7 +182,7 @@ async function run(B, url, seed) {
   ok(st.sent.length === 3, 'three a day at the most, however much is written', st.sent.length);
   v = await p.evaluate(async () => { CURP.story.entries = CURP.story.entries.filter(e => !/Counted the money/.test(e.text)); return __go(true); });
   ok(!v.line && v.rules > 0, 'delete the story it stands on and the reading goes', v.line);
-  st.reply = GOOD[1]; v = await p.evaluate(() => __go()); const tab = await p.evaluate(() => { document.querySelector('[data-dayact]').click(); return S.tab; });
+  st.reply = GOOD[1]; v = await p.evaluate(() => __go()); const tab = await p.evaluate(() => { document.querySelector('#insight [data-avi="day"]').click(); return S.tab; });
   ok([0, 5, 10].indexOf(tab) >= 0, 'the one thing to do opens where it is done', tab);
   /* 5. a line that would fit anybody fails: one person's reading against another's record */
   const cross = await p.evaluate(a => { const v0 = mirrorView(mirrorDayRows(computeSeen(), null)); const other = v0.map(x => x.k === 'story' ? Object.assign({}, x, { t: 'We moved house and the boxes are still shut.' }) : x.k === 'pattern' ? Object.assign({}, x, { t: 'Perfectionist is running.' }) : x);

@@ -67,7 +67,7 @@ function mirrorDayLine(r,key,side){
  var k=mirrorKept(CURP.id), prev=k?(k.day===mirrorDayDate()?k.prev:k.snap)||null:null, rows=mirrorDayRows(r,prev);
  mirrorDayAsk(r,rows,prev);
  var d=mirrorDayNow(r,rows); if(!d)return null;
- return {h:d.line.text, a:d.act?d.act.t:'', go:d.act?d.act.id:''};}
+ return {h:d.line.text, a:d.act?d.act.t:'', go:d.act?d.act.id:'', ai:true};}
 /* its one thing to do, a real place in the app */
 function mirrorDayGo(id){
  var k=mirrorKept(CURP.id), a=k&&(k.acts||[]).filter(function(x){return x.id===id;})[0]; if(!a)return;

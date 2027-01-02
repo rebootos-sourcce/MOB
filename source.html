@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v0 9f70838ab 2027-01-02 01:30"><head><meta charset="utf-8">
+<html lang="en" data-build="v0 fdbb873f3 2027-01-02 01:47"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13931,7 +13931,9 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:var(--tw-
 .avr-rel .avr-half.avr-on::after{left:-14px;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--af) 14px)}
 .avr-card{background:var(--af);border-radius:20px;padding:16px;display:flex;flex-direction:column}
 .avr-be+.avr-card{border-top-left-radius:0}.avr-rel+.avr-card{border-top-right-radius:0}
-.avr-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin-bottom:16px}
+.avr-three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none;margin-bottom:16px}
+/* Questions across the top, the two tests side by side under it: three in a row broke each test's name over two lines */
+#avrail .avr-three>.avr-go[data-avtalk]{grid-column:1/-1;flex-direction:row;height:52px;gap:12px}
 #avrail .avr-sub,#avrail .avr-go{height:84px;border-radius:14px;color:#15110F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;line-height:18px}
 #avrail .avr-go{background:var(--ab);gap:12px}#avrail .avr-go svg{width:26px;height:26px;stroke-width:1.7}#avrail .avr-go.avr-on{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF)}
 #avrail .avr-sub.avr-on{box-shadow:0 0 0 2px var(--af),0 0 0 5px var(--at)}
@@ -14015,6 +14017,8 @@ html body.tab-intake #rpanel .avi{display:flex;flex-direction:column;align-items
 .avi-low{box-sizing:border-box;width:100%;min-height:56px;margin:24px 0 0;padding:8px 16px;border:0;border-radius:14px;background:var(--ab);color:inherit;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;column-gap:16px;text-align:left;font:400 16px/20px var(--sans,inherit);cursor:pointer}.avi-low b{font-weight:600}.avi-low i{display:block;font-style:normal;font-size:15px;line-height:20px}.avi-low:focus-visible{outline:3px solid #2F8FB3;outline-offset:2px}
 .avi-ns{display:flex;gap:16px;margin-top:8px}.avi-ns b{display:block;height:32px;font-size:30px;line-height:32px;font-weight:600;letter-spacing:-.02em;color:var(--am)}.avi-ns .avi-f{display:flex;align-items:center}.avi-ns span{font-size:15px;line-height:20px;white-space:nowrap}
 html body.tab-intake #rpanel .avi h2{margin:32px 0 0;font:600 31px/41px var(--sans,inherit);letter-spacing:-.012em;color:inherit;text-wrap:pretty}
+/* the day's reading is sentences, not a headline: at headline size it ran off the foot of the panel */
+html body.tab-intake #rpanel .avi h2[data-day]{font-size:19px;line-height:27px;font-weight:500;letter-spacing:0}
 .avi-q{margin:24px 0 16px;padding-left:16px;border-left:3px solid var(--am);font-size:19px;line-height:28px;overflow-wrap:anywhere}
 /* the cards' own sheet sets this too; said here so the column is laid out the same with or without them */
 html body.tab-intake #rcol{position:relative}
@@ -126183,7 +126187,7 @@ function mirrorDayLine(r,key,side){
  var k=mirrorKept(CURP.id), prev=k?(k.day===mirrorDayDate()?k.prev:k.snap)||null:null, rows=mirrorDayRows(r,prev);
  mirrorDayAsk(r,rows,prev);
  var d=mirrorDayNow(r,rows); if(!d)return null;
- return {h:d.line.text, a:d.act?d.act.t:'', go:d.act?d.act.id:''};}
+ return {h:d.line.text, a:d.act?d.act.t:'', go:d.act?d.act.id:'', ai:true};}
 /* its one thing to do, a real place in the app */
 function mirrorDayGo(id){
  var k=mirrorKept(CURP.id), a=k&&(k.acts||[]).filter(function(x){return x.id===id;})[0]; if(!a)return;
@@ -129401,7 +129405,7 @@ function avInsRead(st){
   o.num.push(k>=0&&rel?[pct(r.seats[k].weight),'Charge']:[k>=0?pct(r.seats[k].ig):String(Math.round(+r.CQ||0)),'Coherence']);
   if(f)o.num.push([avmFeelIc(f.f,30,2),avInsCap(f.w)]);
   else if(key==='whole'&&up&&st.overall!==null)o.num.push([fmtPct('whole',st.overall*100),'Becoming']);}
- o.h=s.h||''; o.q=s.q||''; o.d=s.d||'';
+ o.h=s.h||''; o.q=s.q||''; o.d=s.d||''; o.ai=!!s.ai;
  /* a written press that names a feeling opens on that feeling, and says so only where it is really held */
  var hit=f||(rel&&sub?avInsNamed(s,at):null), heavy=hit?hit.n:rel?avInsHeavy(at):null;
  if(rel&&sub&&hit)o.num.push([avmFeelIc(hit.f,30,2),avInsCap(hit.w)]);
@@ -129440,7 +129444,8 @@ function avInsHTML(st){
  return '<div class="avi" id="insrd" data-avikey="'+esc(o.key)+'"><div class="avi-hero">'+avInsArt(o,st)+'<div><div class="avi-nm">'+esc(o.nm)+'</div>'+(o.ab?'<p class="avi-ab">'+esc(o.ab)+'</p>':'')
   +(o.num.length?'<div class="avi-ns">'+o.num.map(function(x){return '<div>'+big(x)+'<span>'+esc(x[1])+'</span></div>';}).join('')+'</div>':'')+'</div></div>'
   +(o.key==='whole'?avInsKept(avmUp()):'')
-  +(o.h?'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q">'+esc(o.q)+'</div>':'')
+  /* the day's line is SeaQ's writing and is marked so: its own colour, what that means on hover, tap and focus. No icon (rule 322) */
+  +(o.h?o.ai?'<h2 data-day="line"><span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--am,var(--ink)))">'+esc(o.h)+'</span></h2>':'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q">'+esc(o.q)+'</div>':'')
   +(o.low?'<button type="button" class="avi-low" data-avlow="'+esc(o.low)+'">'+avmDisc(BANDS.indexOf(o.low),st.r.seats[BANDS.indexOf(o.low)].ig,34,'#FFFFFF')+'<span><i>Lowest</i>'+esc(AV_OF[o.low].nm)+'</span><b>'+avmPct(st.r.seats[BANDS.indexOf(o.low)].ig)+'</b></button>':'')
   +(g?'<div class="avi-go'+(o.d?'':' avi-b')+'">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
    +'<button type="button" class="avi-bt'+(g.did?' avi-did':'')+'" data-avi="'+g.k+'"'+(g.n!==undefined?' data-avin="'+esc(String(g.n))+'"':'')+(g.k==='did'||g.k==='try'||g.k==='qdid'?' aria-pressed="'+!!g.did+'"':'')+'>'+(g.did?avmSv(AVM_IC.tick,18,2.6)+'Done':esc(g.t))+'</button></div>':'')+'</div>';}
@@ -193078,5 +193083,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015905007"></div>
+<div id="eof" hidden data-len="015905822"></div>
 </body></html>
