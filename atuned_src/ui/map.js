@@ -4600,7 +4600,7 @@ function bmSeatYs(){
  var c=bmFitCam(0), E=PMBANDS.map(function(b){var y=(b.yp-c.y)*c.z+BM.H/2;return {k:b.k,y:y,at:y};}).sort(function(a,b){return a.y-b.y;});
  /* EVEN, 2 January: beside two figures the seven stand at one step from each other, centred on the body's own
     seven, and each leader bends to its point. Rows that followed the points crowded two pairs together */
- if(bmTwin()&&E.length===7){var mid=(E[0].y+E[6].y)/2, step=Math.max(48,Math.min(60,(BM.H-96)/6));
+ if(bmCards()&&E.length===7){var mid=(E[0].y+E[6].y)/2, step=Math.max(48,Math.min(60,(BM.H-96)/6));
   E.forEach(function(q,i){q.at=mid+(i-3)*step;});}
  else for(var it=0;it<200;it++){var moved=false;for(var i=1;i<E.length;i++){var o=E[i-1].at+44-E[i].at;if(o>.01){E[i-1].at-=o/2;E[i].at+=o/2;moved=true;}}if(!moved)break;}
  var out={}; E.forEach(function(q){out[q.k]=q;}); return out;}
@@ -4609,17 +4609,17 @@ function bmSeatPos(){
  var k=BM.well&&BM.well.querySelector('#bmseatp'); if(!k||k.hidden||!k.firstChild)return;
  var twin=bmTwin(), c=BM.pan[0].cam, z=bmAimZoomed(), key=[z?1:0,twin?1:0,c.x.toFixed(2),c.y.toFixed(2),c.z.toFixed(3),BM.H,BM.W,BM.face].join('|');
  if(key===BM.seatPK)return; BM.seatPK=key;
- var side=bmSide();
- k.classList.toggle('off',z); k.classList.toggle('twin',twin); k.classList.toggle('side',side);
+ var wide=bmWide(), side=bmSide()&&!wide;
+ k.classList.toggle('off',z); k.classList.toggle('twin',twin||wide); k.classList.toggle('side',side);
  if(z)return;
  /* beside two figures each is a pill centred on the divider, its disc at the left end */
- var Y=bmSeatYs(), fz=(twin||side)?BMPILLR/BMSEATR:c.z, pw=twin?bmPillW():44;
+ var Y=bmSeatYs(), fz=(twin||wide||side)?BMPILLR/BMSEATR:c.z, pw=(twin||wide)?bmPillW():44;
  k.style.setProperty('--pw',pw+'px');
  k.querySelectorAll('[data-bmseatp]').forEach(function(e){
   var q=Y[e.getAttribute('data-bmseatp')], own=bmW2S(50+(BM.face==='back'?BMOX:0),PMYP[q.k],0);
-  e.style.left=((twin?BM.W/2:side?bmColX():own[0])-pw/2).toFixed(2)+'px';e.style.top=(q.at-22).toFixed(2)+'px';
+  e.style.left=((twin?BM.W/2:(wide||side)?bmColX():own[0])-pw/2).toFixed(2)+'px';e.style.top=(q.at-22).toFixed(2)+'px';
   /* beside two figures the disc is drawn where the target is; on one figure the mark stays on its own height */
-  e.style.setProperty('--gy',((twin||side)?22:q.y-q.at+22).toFixed(2)+'px');
+  e.style.setProperty('--gy',((twin||wide||side)?22:q.y-q.at+22).toFixed(2)+'px');
   e.style.setProperty('--gs',(BMSEATR*1.12*fz).toFixed(2)+'px');});}
 /* ---------- the entry, from renderMap and from the Masks door ----------
    The host is handed in, the way frMount and avBind take theirs: this read
