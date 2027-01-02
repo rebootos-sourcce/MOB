@@ -256,8 +256,8 @@ function sxGeo(){
  if(!cv||!st||!cv.offsetWidth||!window.SrcFace)return null;
  var b=cv.getBoundingClientRect(), s=st.getBoundingClientRect(), r=SrcFace.rim(), cx=b.left+b.width/2, cy=b.top+b.height/2;
  if(!(r.rf>20))return null;
- var e1=r.on?r.r1:r.rf+8;
- return {st:st, rf:r.rf, cx:cx, cy:cy, x:cx-s.left-st.clientLeft, y:cy-s.top-st.clientTop, e1:e1, out:r.on?Math.min(b.width,b.height)/2:e1+4,
+ var q=typeof seaqRingAt==='function'?seaqRingAt():null, e1=q?q.mid:r.on?r.r1:r.rf+8;
+ return {st:st, rf:r.rf, cx:cx, cy:cy, x:cx-s.left-st.clientLeft, y:cy-s.top-st.clientTop, e1:e1, out:r.on?Math.min(b.width,b.height)/2:e1+4, flat:q?q.k:0,
   w:st.clientWidth, h:st.clientHeight, compact:innerHeight<860};}
 
 /* ---------------- drawing ---------------- */
@@ -276,7 +276,8 @@ function sxLine(){
 function sxRing(g,tone,quiet,door){
  var T=SX_TONE[tone], s=sxEl('svg',{'class':'sxr',width:1,height:1},g.st), grp=sxEl('g',{},s);
  var w=Math.max(3,3*Math.min(1.25,(g.e1/1.0242)/276));
- (tone==='gold'?[[0,1.5],[5,1.5]]:[[0,w]]).forEach(function(l){sxEl('circle',{cx:g.x,cy:g.y,r:g.e1+l[0],stroke:T.ring,'stroke-width':l[1]},grp);});
+ /* inside the white flat of SeaQ's ring, which is 6 pixels wide at the size it was drawn (ui/seaqring.js) */
+ (g.flat?(tone==='gold'?[[-1.2,1.1],[1.2,1.1]]:[[0,Math.max(2,3*Math.min(1.25,g.flat))]]):tone==='gold'?[[0,1.5],[5,1.5]]:[[0,w]]).forEach(function(l){sxEl('circle',{cx:g.x,cy:g.y,r:g.e1+l[0],stroke:T.ring,'stroke-width':l[1]},grp);});
  var hit=sxEl('circle',{'class':'sxr-hit',cx:g.x,cy:g.y,r:g.e1+6,tabindex:0,role:'button','aria-label':door||(tone==='gold'?'SeaQ noticed something about you':'Something you could do')},s);
  sxCut(s,g,[grp,hit]);
  hit.addEventListener('click',sxPress);

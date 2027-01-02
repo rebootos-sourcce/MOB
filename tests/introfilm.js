@@ -412,7 +412,7 @@ async function block(name,fn){ console.log('\n=== '+name+' ==='); try{await fn()
    const a=await ink();
    await p.evaluate(()=>{ATU_INTRO.hold=14.9;}); await until(p,()=>ATU_INTRO.t===14.9,20000); await sleep(1800);
    const b=await ink();
-   ok(a.on&&b.n>0&&a.n>b.n*.9,'the outer hairline at the landing is as inked as awake: '+a.n+' of '+b.n);
+   ok(a.on&&a.n===0&&b.n===0,'no ring is drawn on the face past its disc, at the landing or awake: '+a.n+' and '+b.n);
    await cx.close();});
 
   await block('SeaQ paints nothing while the film covers it, and is awake for the landing',async()=>{

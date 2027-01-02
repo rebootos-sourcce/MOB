@@ -206,6 +206,7 @@ ui/medatt.js
 ui/artkeep.js
 ui/meditation.js
 ui/uni.js
+ui/seaqring.js
 ui/srcface.js
 ui/unicloud.js
 ui/tip.js
