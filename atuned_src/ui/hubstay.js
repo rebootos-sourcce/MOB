@@ -105,6 +105,13 @@ function hubAvOpen(q){
 /* a question they are answering in their own words */
 function hubSetFree(w){
  var x=w.x; return !w.armed&&!x.more&&!!(x.k==='avatar'&&(x.step==='be'||x.step==='shed')||x.k==='rel'||x.k==='thread'&&(x.step==='talk'||x.step==='open'||x.step==='own'||x.step==='which'));}
+/* WHAT IT COSTS IS ANSWERED BY THE APP, AND TRULY: the numbers are engine/plan.js's own and no price is typed */
+var HUB_COST=/^(?:(?:um|so|and|wait|but|okay|ok|hey) )*(?:(?:does|is|will) (?:this|it|that|atuned|seaq|the app) (?:cost(?: me)?(?: (?:money|anything|something))?|free|cost money to use)|(?:do|will) i (?:have to |need to )?pay(?: for (?:this|it))?|how much (?:is (?:this|it)|does (?:this|it|atuned) cost)|what does (?:this|it|atuned) cost|is there (?:a (?:price|cost|fee|paid plan)))(?: (?:to use|for this|at all))?$/;
+function hubCostTake(v){
+ if(!CURP||!HUB_COST.test(hubNorm(v))||srcSafe(v))return false;
+ var w=hubSetOpen(HUB.armed), q=w?hubSetQ(w.x):''; if(w)w.x.at=Date.now();
+ var a='It\u2019s free to use: '+PLAN_BY.gift.grant+' patterns to start, then '+PLAN_BY.free.grant+' a week. There\u2019s a paid plan too, under Billing.';
+ hubSay(a+(q?' '+q:''),'talk'); return true;}
 /* what is waiting, or null */
 function hubSetOpen(armed){
  if(!CURP)return null;

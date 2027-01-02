@@ -111,6 +111,8 @@ const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay.
     /* anything else is their story */
     p = await arrive({ name: 'Lance' }); await skip(p); await tap(p);
     ok(await say(p, 'My boss shouted at me in front of everyone today') === false, 'a story told instead goes on to the talk');
+    ok(await p.evaluate(() => !HUB.armed && !HUB.set), 'with no offer left waiting over it');
+    ok(!/avatar|set it up/i.test((await said(p)).slice(-1)[0]), 'and no setup pitched on it');
     await p.cx.close();
 
     /* no name */
@@ -130,12 +132,13 @@ const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay.
 
     /* after the questions: the welcome ends on the lowest law, in the Summary's words, and the talk takes the answer */
     p = await page();
-    const tell = await p.evaluate(rec => { pImport(rec); rec = CURP.intake; CURP.who.first = 'Lance'; pSave(); setTab(TAB.BODY); tabLandFirst(); return { tab: S.tab === TAB.SUMMARY, t: cqWelcomeTell(), f: qzFull(rec.reads).first, all: SINAMES.map(n => { const q = qzFull; qzFull = r => Object.assign(q(r), { first: n, low: { names: [n] } }); const t = cqWelcomeTell(); qzFull = q; return [n, t, srcVetLine(t.slice(t.indexOf('Tell me about')), { kind: 'friend' }).ok, t.indexOf(QZ2_LIGHT[n][1]) === 0]; }) }; }, QUIZREC);
+    const tell = await p.evaluate(rec => { pImport(rec); rec = CURP.intake; CURP.who.first = 'Lance'; pSave(); setTab(TAB.BODY); tabLandFirst(); return { tab: S.tab === TAB.SUMMARY, t: cqWelcomeTell(), f: qzFull(rec.reads).first, all: SINAMES.map(n => { const q = qzFull; qzFull = r => Object.assign(q(r), { first: n, low: { names: [n] } }); const t = cqWelcomeTell(); qzFull = q; return [n, t, srcVetLine(t.slice(t.indexOf('Tell me about')), { kind: 'friend' }).ok, t.indexOf(QZ2_LIGHT[n][1]) < 0]; }) }; }, QUIZREC);
     ok(tell.tab, 'answers from the quiz land on Summary first');
-    ok(/That\u2019s where you are today\. Tell me about one recent .*, and we\u2019ll start there\.$/.test(tell.t), tell.f + ': ' + tell.t);
-    ok(tell.all.every(x => x[2] && x[3] && x[1].length > 40 && !/undefined/.test(x[1])), 'and all ' + tell.all.length + ' laws give back their own answer word for word, then ask in a line that passes the friend check: ' + JSON.stringify(tell.all.filter(x => !x[2] || !x[3])));
+    ok(/^Tell me about one recent .*, and we\u2019ll start there\.$/.test(tell.t), tell.f + ': ' + tell.t);
+    ok(tell.all.every(x => x[2] && x[3] && x[1].length > 40 && !/undefined/.test(x[1])), 'and all ' + tell.all.length + ' laws ask for one time without reading their answer back, in a line that passes the friend check: ' + JSON.stringify(tell.all.filter(x => !x[2] || !x[3])));
     await p.click('#sumbody [data-sumdo]'); await p.waitForTimeout(1500); await skip(p); await tap(p); s = await said(p);
     ok(s.length === 1 && s[0] === HI('Lance') + ' ' + tell.t, 'the Summary button, then the first tap on Story, says it: ' + JSON.stringify(s));
+    ok(s[0].split(/\s+/).length <= 55, 'and the whole of it is about 20 seconds said, not half a minute: ' + s[0].split(/\s+/).length + ' words');
     await say(p, 'yes'); s = await said(p);
     ok(!/avatar/i.test(s[s.length - 1]) && /Tell me about one /.test(s[s.length - 1]), 'and a yes starts no avatar setup behind it: ' + s[s.length - 1]);
     await p.cx.close();

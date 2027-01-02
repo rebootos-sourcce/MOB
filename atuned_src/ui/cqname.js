@@ -59,9 +59,9 @@ function cqWelcomeAvatar(){return hubSetLeft().length===2;}
    here to begin, so SeaQ starts on their lowest law, in the words the Summary used, and asks for one time. */
 function cqWelcomeTell(){
  var reads=CURP&&CURP.intake&&CURP.intake.reads; if(!qzFromQuiz(reads))return '';
- var f=qzFull(reads), low=f.first&&f.low.names.indexOf(f.first)>=0;
- return (low?qzLightOf(f.set)[f.first][1]+' That\u2019s where you are today. ':'')
-  +'Tell me about one '+(f.first?'recent '+qzIngOf(f.set)[f.first]:'thing that bothered you this week')+', and we\u2019ll start there.';}
+ var f=qzFull(reads);
+ /* their own quiz answer is not read back at them in the first breath, and the welcome stays under 20 seconds */
+ return 'Tell me about one '+(f.first?'recent '+qzIngOf(f.set)[f.first]:'thing that bothered you this week')+', and we\u2019ll start there.';}
 /* answered in the app's own intake and not the quiz: the one law that came out lowest */
 function cqWelcomeLaw(){
  if(!CURP||qzFromQuiz(CURP.intake&&CURP.intake.reads))return '';

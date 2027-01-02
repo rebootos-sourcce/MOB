@@ -871,6 +871,7 @@ function hubTry(v){
  if(typeof SRC_FRIEND==='object')SRC_FRIEND.down=false;
  /* they have started to talk: the note's two taps are put away, unanswered */
  if(typeof friendAskShows==='function'&&friendAskShows()){devSet('seaqAsked','1'); hubCardPaint();}
+ if(hubCostTake(v)){hubCardPaint(); return true;}
  try{if(typeof friendLive==='function'&&friendLive()){HUB.tap=null; if(!friendAppTurn(v)){hubCardPaint(); return false;}}
   var took=hubTake(v); if(took&&typeof talkLog==='function')talkLog('took',{v:v}); if(took&&SRC_MODEL.pending)srcModelInvalidate(); if(took)srcWaitEnd(); return took;}finally{HUB.ask=''; HUB.did=undefined; HUB.voice=false;}}
 function hubTake(v){

@@ -276,17 +276,19 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
     {
       const p = await inSetup();
       const a = await typed(p, 'does this cost money?'), L = await look(p);
-      ok(/don\u2019t know|wish I knew/.test(a) && oneQ(a.replace(/^Good question, /, '')) && L.set === 'avatar:be' && L.saved === NOTHING, 'a real question with no AI: said as a person would, and back to it: ' + a);
+      ok(/free to use/.test(a) && /paid plan/.test(a) && !/\$|know that|don\u2019t know/.test(a) && /\?$/.test(a) && L.set === 'avatar:be' && L.saved === NOTHING, 'what it costs is answered truly, and back to the question: ' + a);
+      const c = await typed(p, 'is there a dog in the house?');
+      ok(/don\u2019t know|wish I knew/.test(c) && oneQ(c.replace(/^Good question, /, '')) && L.set === 'avatar:be' && L.saved === NOTHING, 'a real question with no AI: said as a person would, and back to it: ' + c);
       const b = await typed(p, 'someone calm'); ok(/someone calm/.test(b), 'their next answer is the setup\u2019s: ' + b);
       await p.cx.close(); }
     {
       const p = await inSetup(); const q0 = (await said(p)).slice(-1)[0];
       /* with an AI to ask, the turn is the talk's. Its answer is stood in for, as the model would lay it */
       await p.evaluate(() => { hubAiThere = () => true; });
-      const took = await p.evaluate(() => hubTry('does this cost money?'));
+      const took = await p.evaluate(() => hubTry('is there a dog in the house?'));
       ok(took === false && (await look(p)).set === 'avatar:be', 'a real question goes to the open talk, and the setup waits');
       const was = (await said(p)).length;
-      await p.evaluate(() => SRC_CHAT.push({ w: 'src', q: 'Talking to me here costs nothing extra.' })); await p.waitForTimeout(900); await quiet(p);
+      await p.evaluate(() => SRC_CHAT.push({ w: 'src', q: 'No dog that I know of.' })); await p.waitForTimeout(900); await quiet(p);
       const back = (await said(p)).slice(was); all.push(...back);
       ok(back.length === 1 && oneQ(back[0]) && back[0].indexOf(q0) < 0, 'when the answer is done she comes back once, in new words: ' + J(back));
       await p.waitForTimeout(900);
