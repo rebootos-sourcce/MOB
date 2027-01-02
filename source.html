@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8417 3a7efd86 2027-01-02 06:34"><head><meta charset="utf-8">
+<html lang="en" data-build="v8426 5c0cb879 2027-01-02 06:51"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13397,6 +13397,20 @@ html body:is(.tab-field,.tab-intake) .lb[aria-pressed="true"]::before{background
    (rgba 223,204,126) that reads beige on Snow. Snow is the only lighting and has no cream: the
    card is white on the plate with a hairline, and its sticky Back bar fades to the same white. */
 html body #rpanel .rd-card{background:var(--tw-raise,#FFFFFF);border:1px solid var(--tw-hair-10,rgba(27,23,20,.10));box-shadow:none}
+/* a centre's own flow on its face, Flow on (ui/map.js bmSeatPills) */
+/* the figure sits on the name's line, left of the mark, so the longest word keeps its own line */
+html body .bm-sp .bm-spf{position:absolute;right:28px;top:5px;font-size:12px;line-height:15px;font-weight:700;color:var(--tw-on-ink,#FFFFFF)}
+/* the point flow slows at most */
+html body .bm-sp.bm-worst .bm-spb{box-shadow:0 0 0 2px var(--tw-raise,#FFFFFF)}
+/* the Body's panel with nothing picked (ui/map.js bmRestPaint) */
+.bm-rest{display:flex;flex-direction:column;gap:12px}
+.bm-rest .bm-say{margin:0;font-size:19px;line-height:26px;font-weight:600;color:var(--ink)}
+.bm-rest .bm-line{margin:0;font-size:15px;line-height:22px;color:var(--ink)}
+.bm-nx{display:flex;flex-direction:column;gap:6px}
+.bm-nx button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--edge-2);border-radius:12px;background:none;color:var(--ink);font-family:var(--sans);font-size:15px;cursor:pointer}
+.bm-nx button b{margin-left:auto}
+.bm-doors{display:flex;flex-direction:column;gap:6px}
+.bm-doors .stbtn{margin:0;padding-top:8px;padding-bottom:8px;min-height:44px}
 /* A BODY PART'S CARD IS THE PANEL, 2 January (ui/map.js bmRegionDrill): no sheet inside the panel, nothing above
    it, and it fits. The reading it stands over comes back when it is put down. */
 html body.tab-energy #rpanel:has(#rdrill .bm-card) #insight{display:none!important}
@@ -85453,7 +85467,7 @@ function fieldRows(r){
  var pass=r&&!r.unread?rbSeatPass(r.seats):[], nm=rbSeatNames();
  var sw=BANDS.map(function(b,i){var p=pass.length?pass[i]:0;
   return '<span class="kb fr-sw" role="button" data-q="flow" tabindex="0" style="--c:'+insFlowSw(b)+';--a:'+(0.25+0.75*p).toFixed(2)+';--s:'+(pass.length?(1-p):0).toFixed(3)+'"'+(pass.length?'':' data-unread="1"')
-   +' data-tip-k="'+esc(nm[i])+'" data-tip="'+esc(pass.length?nm[i]+' lets '+fmtPct('flow',p*100)+' through.':'Not read yet.')+'"'
+   +' data-tip-k="'+esc(nm[i])+'" data-tip="'+esc(pass.length?nm[i]+' lets '+fmtPct('flow',p)+' through.':'Not read yet.')+'"'
    +' aria-label="'+esc(nm[i])+'"></span>';}).join('');
  h.innerHTML='<div class="fr-s"><div class="fr-h">Balance</div>'+frPair('coh','')+frPair('lean','')+frPair('bal','bal')+'</div>'
   +'<div class="fr-s"><div class="fr-h">Energy</div>'+frOrbs('keytop')+'</div>'
@@ -98391,10 +98405,13 @@ const THREAD_NEAR=4;
    address threads) drops to WEB_REST. The thick curves that join the person's
    own saboteurs, complexes and the tiers above keep WEB_OWN, so what is theirs
    stands out of the web. A picked chain takes neither. */
-const WEB_REST=0.15, WEB_OWN=0.5;
+const WEB_REST=0.05, WEB_OWN=0.22;
+/* QUIETER AGAIN, 2 January. His words: "what's going on with those lines in the back of my field? ... more transparent?"
+   A line at rest can still be touched, so the floor under which a line is gone follows the resting strength down. */
+const WEB_SEEN=WEB_REST/3;
 function threadAt(x,y,semantic){
  for(var i=PUL.length-1;i>=0;i--){var p=PUL[i];
-  if(!(p.a>0.05))continue;
+  if(!(p.a>WEB_SEEN))continue;
   var near=THREAD_NEAR+(p.w||1)/2, ax=p.x0, ay=p.y0;
   for(var k=1;k<=12;k++){var u=k/12, bx, by;
    if(p.qx!==undefined){bx=(1-u)*(1-u)*p.x0+2*(1-u)*u*p.qx+u*u*p.x1; by=(1-u)*(1-u)*p.y0+2*(1-u)*u*p.qy+u*u*p.y1;}
@@ -103545,8 +103562,7 @@ function bmNervePaths(G){
 function bmNervePathsAt(ids){
  return (BMG&&BMG.npath||[]).filter(function(q){return ids.some(function(id){return q.ids[id];});});}
 function bmDrawNervePaths(g,vs){
- if(BM.q)return;
- /* RESTORED 25 December, owner: "The location nodes aren't connected by their wires". The faint lines between places
+  /* RESTORED 25 December, owner: "The location nodes aren't connected by their wires". The faint lines between places
     draw at rest, with Flow on too. */
  var L=BMG.npath;if(!L||!L.length)return;
  var C=BM.conn||{}, hp=BM.hoverPlace, hn=BM.hoverNpath, px=1/BM.pa.cam.z, NP=!!BM.ov.on.npath;
@@ -103762,6 +103778,56 @@ function bmSeatSay(st){
  return st.hot+(st.hot===1?' address':' addresses')+' carrying, '
   +fmtPct('pass',st.pass)+' of the flow getting through';}
 function bmFlowStep(pass){for(var i=0;i<BMFLOW.length;i++)if(pass>=BMFLOW[i][0])return BMFLOW[i][1];return 'blocked';}
+/* a point's flow on the ruled five-step ladder: how shut it is, on the nerve table every other page reads */
+function bmFlowNv(pass){return nerve5Of((100-Math.round(100*pass))/10);}
+function bmFlowMark(pass){var s=bmFlowNv(pass);return '<span class="nv5" data-nv="'+s.k+'" role="img" aria-label="'+esc('flow '+s.nm)+'">'+svgI('<path d="'+NERVE5GLYPH[s.k]+'"/>')+'</span>';}
+/* THE PANEL IS NEVER BLANK ON THE BODY, 2 January, his words: "what do you see there when you turn off all the
+   overlays". With nothing picked it says where flow slows most (Flow on), or which part holds most (Flow off) with
+   the doors a new person is given. A pressed card says the same for its own point. */
+function bmRestIds(ids){return ids.filter(function(i){return BY[i].cf&&BY[i].sq>=1;}).slice(0,3);}
+function bmRestNm(n){return /_Unnamed$/.test(n.k)?'a place with no name yet':n.k;}
+function bmRestPaint(r,host){
+ if(typeof TAB==='undefined'||S.tab!==TAB.ENERGY||!host||!r||r.unread||insSelNow())return false;
+ var seat=typeof PMPICK==='string'?PMPICK:null;
+ if(PMPICK&&!(seat&&PMBANDS.some(function(b){return b.k===seat;})))return false;
+ var d=document.getElementById('rdrill'); if(d&&d.style.display!=='none'&&d.innerHTML)return false;
+ var h='', ids=[];
+ var eye=function(t){return '<div class="cp-ey pm-eye"><span>'+t+'</span></div>';};
+ if(BM.ov.on.flow){
+  var F=flSeats().map(function(s){var b=PMBANDS.filter(function(x){return x.k===s.p.k;})[0];
+    return {k:s.p.k,nm:b.nm,b:b.b,pass:s.pass,pct:Math.round(100*s.pass),st:bmFlowNv(s.pass)};});
+  var low=F.slice().sort(function(a,b){return a.pass-b.pass;});
+  var at=seat?F.filter(function(x){return x.k===seat;})[0]:low[0];
+  var open=!seat&&at.pct>=100;
+  h='<div class="bm-rest" data-rest="flow">'+eye('Flow')
+   +'<p class="bm-say">'+(open?'Your flow is open at all seven points.'
+    :(seat?'The '+esc(at.nm)+' is '+at.pct+' percent open.':'Your flow slows most at the '+esc(at.nm)+'. It is '+at.pct+' percent open.'))+'</p>';
+  var next=seat?[]:low.slice(1,3).filter(function(x){return x.pct<100;});
+  if(next.length)h+=eye('Next')+'<div class="bm-nx">'+next.map(function(x){
+    return '<button type="button" data-restseat="'+x.k+'">'+bmFlowMark(x.pass)+'<span>'+esc(x.nm)+'</span><b>'+x.pct+'%</b></button>';}).join('')+'</div>';
+  var held=W.filter(function(n){return n.b===at.b&&n.sq>=LOADED;}).sort(function(a,b){return b.sq-a.sq;});
+  if(!open){
+   h+=eye('What sits there')+'<p class="bm-line">'+(held.length?esc(bmAnd(held.slice(0,2).map(bmRestNm)))+'.':'Nothing heavy sits there.')+'</p>';
+   ids=bmRestIds(held.map(function(n){return n.i;}));}
+  h+=ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'';
+  h+='</div>';
+ }else{
+  var best=null;
+  ['front','back'].forEach(function(vn){BMPART.forEach(function(pt){['','l','r'].forEach(function(s){
+    var regs=bmPartRegs(pt,vn).filter(function(q){return (q.side||'')===s;}); if(!regs.length)return;
+    var top=bmPartTop(pt,vn,s);
+    if(top&&(!best||top.sq>best.top.sq))best={top:top,regs:regs,nm:bmRegName(regs[0])};});});});
+  if(best)ids=bmRestIds(bmRegIds(best.regs));
+  h='<div class="bm-rest" data-rest="part">'+eye('Your body')
+   +(best?'<p class="bm-say">It holds the most at the '+esc(String(best.nm).toLowerCase())+'.</p>'
+     +'<div class="bm-val">'+nerve5Html(best.top.sq)+'<span>'+esc(nerve5Of(best.top.sq).nm)+'</span><b>'+esc(fmtPct('charge',best.top.sq))+'</b></div>'
+    :'<p class="bm-say">Nothing is held anywhere right now.</p>')
+   +(ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'')
+   +'<div class="bm-doors">'+startHTML()+'</div></div>';}
+ host.innerHTML=h;
+ var rel=host.querySelector('[data-restrel]'); if(rel)rel.onclick=function(){relOpen(ids);};
+ host.querySelectorAll('[data-restseat]').forEach(function(e){e.onclick=function(){PMPICK=e.getAttribute('data-restseat');BM.dirty=true;insRefresh();render();};});
+ return true;}
 /* the seats the channel is drawn through, top to bottom, read once a frame
    by bmDraw and handed to each panel's channel and to the words between */
 /* the seats' passes are a whole compute() and were worked out on every frame. Kept until the next render, and no
@@ -103943,9 +104009,10 @@ function bmSize(){
    Cached, and redrawn only when the camera, the dulling or the ground moves,
    never for a pulse. */
 function bmStill(dl){
- /* THE BODY'S SEVEN SEATS ARE DRAWN LIVE (ui/bodyseats.js), so the figure's own dashed seat rings stand down, and
-    with Flow on the nerves do too: one reading at a time */
- if(BM.body)dl=Object.assign({},dl,{seat:0,nerve:dl.nerve*(BM.ov.on.flow?0:.5)});
+ /* THE BODY'S SEVEN SEATS ARE DRAWN LIVE (ui/bodyseats.js), so the figure's own dashed seat rings stand down.
+    ONE NERVES SWITCH, 2 January, owner: the nerves drawn here stood with every switch off and the switch barely
+    changed them. They are the Nerves switch's now, at full strength with it on and gone with it off. */
+ if(BM.body)dl=Object.assign({},dl,{seat:0,nerve:BM.ov.on.npath?1:0});
  /* what is not a camera: the dulling, the mode, the ground. A change in any of
     it redraws every panel. A camera is kept apart, panel by panel, so
     opening one panel redraws that one and leaves the other's picture as it
@@ -104061,11 +104128,13 @@ function bmDraw(dt){
  /* Nodes and Charge are one key now: the charge's heat is the Nodes key while Flow is off, because Flow's glow is
     brightest where a point is open and the heat where it is full, and two glows would say opposite things */
  if(BM.bar)BM.ov.on.heat=(BM.ov.on.addr&&!BM.ov.on.flow)?1:0;
- /* a level on, or one of its patterns held: the figure goes quiet round it. The layers are put down for the frame only,
-    so putting the level down brings every one back */
- var Q=BM.q=bmQuiet(), kept=null, dl=BMBASE, G=BMG, calm=!!(Q||BM.ov.on.sab);
- if(calm){kept={};(Q?['flow','nadi','mer','npath','heat']:['flow','nadi','npath','heat']).forEach(function(k){kept[k]=BM.ov.on[k];BM.ov.on[k]=0;});
-  dl=Object.assign({},BMBASE,{nerve:0,sab:Q?0:1});}
+ /* ONE RULE FOR THE OVERLAYS, 2 January, owner: a pattern switched flow, channels, meridians, nerves and the glow off
+    while their switches still read on. A switch that is on is drawn, always. Under a pattern (a level on or held,
+    saboteurs or masks) every body layer steps back by the one amount, BMSTEP, and the pattern's own places stand at
+    full strength */
+ var Q=BM.q=bmQuiet(), dl=BMBASE, G=BMG;
+ var pat=BM.pat=!!(BM.bar&&(Q||BM.ov.on.sab||BM.ov.on.masks));
+ if(Q)dl=Object.assign({},BMBASE,{sab:0});
  bmStill(dl);
  /* read once a frame: the lines, the hubs and the addresses all ask it */
  BM.conn=Q?{on:true,sab:{},ids:Q.ids}:bmConnNow();
@@ -104122,7 +104191,8 @@ function bmDraw(dt){
   bmDrawAddr(g,vs,BM.body&&BM.ov.on.flow?Object.assign({},dl,{sab:0}):dl,dt);
   /* the seven seats over the lines, so no line crosses a mark (one figure; side by side they are in the bar); with a
      level on they step right back and the rope is drawn over them */
-  g.globalAlpha=Q?.35:1;bmDrawSeats(g);g.globalAlpha=1;
+  bmDrawSeats(g);
+  if(pat)bmStepBack(g,P,vs,dl);
   g.globalAlpha=bmRest();bmDrawHubs(g,vs);g.globalAlpha=1;
   /* the masks over the seats: a patch sits on the spine where a seat's disc is, and a person who turns Masks on is asking to
      see its stories (under the discs three of the five patches drew nothing at all, measured 22 December) */
@@ -104134,8 +104204,15 @@ function bmDraw(dt){
      their pulses are the last thing painted on a figure, at full alpha, over the nodes, hubs, seats, masks and names */
   g.globalAlpha=1;if(!Q||BM.ov.on.sab)bmDrawSabs(g,vs,dl,dt);
   g.restore();}
- if(kept)Object.keys(kept).forEach(function(k){BM.ov.on[k]=kept[k];});
  if(!Q)BM.ropeKey=null;else if(bmArrive(Q)<1)BM.dirty=true;}
+/* the body steps back behind a pattern: one veil over the panel, then the pattern's own places again at full */
+var BMSTEP=.4;
+function bmStepBack(g,P,vs,dl){
+ g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.fillStyle='rgba('+bmNight()+','+BMSTEP+')';g.fillRect(P.dx0,0,P.dx1-P.dx0,BM.cv.height);g.restore();
+ var ids={}, n=0;
+ if(BM.q){ids=BM.q.ids||{};n=1;}else if(BM.ov.on.sab)BM.sabs.forEach(function(s){s.nids.forEach(function(i){ids[i]=1;n=1;});});
+ if(!n||!BM.ov.on.addr)return;
+ var adv=BM.adv;BM.adv=false;BM.onlyMine=ids;g.globalAlpha=1;bmDrawAddr(g,vs,dl,0);BM.onlyMine=null;BM.adv=adv;}
 function bmStroke(g,P,from,to,width,style){ /* P: [x,y,L] samples, drawn between lengths from and to */
  g.beginPath();var started=false;
  for(var i=0;i<P.length;i++){var p=P[i];if(p[2]<from)continue;if(p[2]>to)break;
@@ -104165,6 +104242,8 @@ function bmDrawSabs(g,vs,dl,dt){
    var w=(1.1+0.30*s.T)*px;
    if(!hs&&!lead[s.nm]){a*=.28;w*=.55;}
    if(isHot(s.nm)){a=Math.max(a,.95);w*=1.5;}
+   /* the body has stepped back and its dark edge with it, so the cable is drawn a third wider to lead */
+   if(BM.pat)w*=1.35;
    /* the trace, his CU ruling: it draws the whole line, then holds and hums */
    var to=L;if(isHot(s.nm)&&!bmCalm()){var tp=bmEOut(clamp((now-BM.traceT0)/700,0,1));to=L*tp;
     bmStroke(g,P,0,L,w,bmRgba(s.col,a*.25));}
@@ -104287,7 +104366,7 @@ function bmLimbLoad(q){
   var s=(BY[n.i]&&BY[n.i].sq)||0; if(s>ch){ch=s;at=n.i;}});
  return {say:f.say,ids:ids,ch:ch,id:at};}
 function bmDrawLimbs(g,vs,dl){
- if(!BM.ov.on.addr||BM.q)return;
+ if(!BM.ov.on.addr)return;
  var r=bmLimbR(), A=dl.addr*((BM.conn&&BM.conn.on)||BM.focA?.4:1);
  /* a diamond is stood clear of the rings by walking every place three times. It only moves when a camera or the
     layout does, so it is kept until one of them has */
@@ -104330,8 +104409,9 @@ function bmDrawAddr(g,vs,dl,dt){
  BM.sabs.forEach(function(s){s.nids.forEach(function(id){onLine[id]=Math.max(onLine[id]||0,s.T);});});
  var C=BM.conn||{};
  g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
- bmDrawLimbs(g,vs,dl);
+ if(!BM.onlyMine)bmDrawLimbs(g,vs,dl);
  BMG.places.forEach(function(p){
+  if(BM.onlyMine&&!p.ids.some(function(id){return BM.onlyMine[id];}))return;
   /* THE ADDRESSES CIRCLE OFF TAKES THEM OFF, except the ones a held pattern
      stands on: those are its connections, and they are what was pressed for */
   var mine=C.on&&p.ids.some(function(id){return C.ids[id];});
@@ -104355,10 +104435,11 @@ function bmDrawAddr(g,vs,dl,dt){
       prototype has it, except where no line runs at all: then there is
       nothing to step back from, and dimming the whole figure would only say
       the page is faint */
-   var A=(ghost?.45:1)*dl.addr*(ln||!BM.ov.on.sab||!BM.sabs.length?1:.6), held=ch>=0.3;
+   var A=(ghost?.45:1)*dl.addr, held=ch>=0.3;
    /* a held pattern's own addresses at full, and every other one back, so
       what it stands on is read off the figure and not hunted for */
-   if(C.on)A=mine?(ghost?.45:1):BM.q?.36*dl.addr:A*.3;
+   /* under a pattern the veil steps the rest back, the same as every other body layer */
+   if(C.on&&!BM.pat)A=mine?(ghost?.45:1):A*.3;
    if(BM.focA&&!p.ids.some(function(id){return BY[id].b===K2B[BM.focK];}))A*=bmRest();
    var r=bmNodeR(p)*(1+0.18*p.kick)*(BM.amode==='A1'?.6:1), viv=bmVivid(col), sm=p.sm&&BMLAY.on;
    /* A3, the patch. 4 cm, a placeholder until sizes are sourced */
@@ -105488,11 +105569,14 @@ function bmOvToggle(k){
  BM.ov.on[k]=!BM.ov.on[k];
  /* one level at a time, saboteurs among them: putting one on puts the other three down, and a pattern held at
     another level */
- if(BM.ov.on[k]&&BMLEVELS.indexOf(k)>=0){BMLEVELS.forEach(function(j){if(j!==k)BM.ov.on[j]=0;});
-  var hk=bmHeldObj(); if(hk&&hk.kind!==k&&BMLEVELS.indexOf(hk.kind)>=0)rdClose();}
+ /* masks are a pattern too, one at a time with the four levels, 2 January */
+ var pats=BMLEVELS.concat('masks');
+ if(BM.ov.on[k]&&pats.indexOf(k)>=0){pats.forEach(function(j){if(j!==k)BM.ov.on[j]=0;});
+  var hk=bmHeldObj(); if((hk&&hk.kind!==k&&BMLEVELS.indexOf(hk.kind)>=0)||(k!=='masks'&&bmHoldMask()))rdClose();}
  if(!BM.ov.on[k]){var ho=bmHeldObj();
   if((ho&&ho.kind===k)||(k==='masks'&&bmHoldMask())){rdClose();return;}}
- if(BM.r){bmSabRefresh(BM.r);bmHubRefresh(BM.r);bmMaskHits(BM.r);}
+ if(BM.r){bmSabRefresh(BM.r);bmHubRefresh(BM.r);bmMaskHits(BM.r);if(k==='flow'){bmSeatPills(BM.r);bmSeatPos();}
+  if(BM.bar&&typeof insRefresh==='function')insRefresh();}
  BM.dirty=true;bmOvPaint(BM.r);}
 function bmOvPaint(r){
  /* the rail host is in the shell and outlives every door, so only the Body's
@@ -105748,23 +105832,30 @@ function bodyTop3Html(rows){
    them when the camera, the well or the band moved, never otherwise. */
 function bmSeatPills(r){
  var k=BM.well&&BM.well.querySelector('#bmseatp'); if(!k)return;
- var on=!!(r&&!r.unread&&r.seats), F=on?flSeats():[];
+ /* the seven cards are Flow's: they say how open each centre is. A practitioner's view keeps its load figures */
+ var on=!!(r&&!r.unread&&r.seats&&(BM.ov.on.flow||(BM.host&&BM.host.id==='prbody'))), F=on?flSeats():[];
  var u=function(t){return typeof unpackOf==='function'?unpackOf(t):'';};
+ var worst=F.reduce(function(a,x){return !a||x.pass<a.pass?x:a;},null);
  var html=F.length?PMBANDS.slice().reverse().map(function(b){
   var st=F.filter(function(x){return x.p.k===b.k;})[0]; if(!st)return '';
-  var step=bmFlowStep(st.pass), say=st.hot?bmSeatSay(st):'Nothing carrying, '+fmtPct('pass',st.pass)+' of the flow getting through';
+  var step=bmFlowNv(st.pass).nm, say=st.hot?bmSeatSay(st):'Nothing carrying, '+fmtPct('pass',st.pass)+' of the flow getting through';
   var col=bmRgba(bmMix(bmTone(bmSeatC(b.b),st.pass),[255,255,255],.12),Math.max(.74,bmGlowOf(st.pass).l));
   /* the load, only where the reading holds one: nothing is printed for none */
   /* the word and the nerve mark, and no number on the face; a practitioner's view keeps the figure */
   var load=bmSeatLoad(b.b), f=load==null?null:stFace('seat:'+b.k,load,'load'), fig=BM.host&&BM.host.id==='prbody';
   var full=f?' '+load+'% full: the charge its addresses hold against the most they could. '+ST_MEANS.held+f.move:'';
-  if(f){say+='. Flow here reads '+step; step=f.s.nm;}
-  return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
+  /* WITH FLOW ON THE FACE SAYS THE POINT'S OWN FLOW, 2 January, his words: "when I click on flow ... flow doesn't
+     seem to do much right now. It says zero for everyone." Seven faces read the same load word with the switch on or
+     off. Off, the face is the load's word and mark as before. */
+  var fl=!fig;
+  if(f){say+='. Flow here reads '+step; if(!fl)step=f.s.nm;}
+  return '<div class="bm-sp'+(st===worst&&st.pass<.995?' bm-worst':'')+'" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
    +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(b.nm+', '+step)+'"'
    +' data-tip="'+esc(u('seat')+' '+say+'.'+full)+'" aria-label="'+esc(b.nm+', '+step+'. '+say+(f?', '+load+' percent full':''))+'">'
    +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
    +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span>'
    +(!f?'':fig?(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')
+    :fl?'<span class="bm-spd" aria-hidden="true">'+bmFlowMark(st.pass)+'</span><span class="bm-spw" aria-hidden="true"><span class="stw-w">'+bmFlowNv(st.pass).nm+'</span></span><b class="bm-spf" aria-hidden="true">'+fmtPct('pass',st.pass)+'</b>'
     :'<span class="bm-spd" aria-hidden="true">'+f.icon+'</span><span class="bm-spw" aria-hidden="true">'+f.word+f.arrow+'</span>')
    +'</button></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which
@@ -105778,7 +105869,10 @@ function bmSeatPills(r){
    e.addEventListener('click',function(ev){
     bmDialClose();
     bmSonPress(ev,bmSonReading({},{getAttribute:function(){return key;}}));
-    PMPICK=(PMPICK===key)?null:key;pmAnswer(PMPICK);BM.dirty=true;e.setAttribute('aria-pressed',String(PMPICK===key));});});}
+    var to=(PMPICK===key)?null:key;
+    /* with Flow on, the card's answer is the Flow reading for that point (bmRestPaint) */
+    if(BM.host&&BM.host.id==='emap'){rdClose();INS_SEL=null;PMPICK=to;insRefresh();}else{PMPICK=to;pmAnswer(PMPICK);}
+    BM.dirty=true;e.setAttribute('aria-pressed',String(PMPICK===key));});});}
  k.hidden=!F.length;
  figMove('bodyseats',[].map.call(k.querySelectorAll('.bm-spv'),function(v){return {k:v.closest('[data-bmseatp]').getAttribute('data-bmseatp'),el:v};}));}
 /* where the seven stand, as page pixels down the well: each at its own height on the fitted figure, so a zoomed figure
@@ -106261,7 +106355,7 @@ function bmDrawBar(g){
  /* CHANGED 24 December, owner ruling, his words: "make that more of a pin line and more opaque, more solid". One device
     pixel, on the device grid, so it never blurs across two */
  g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.52)';g.fillRect(Math.round(cx*d),Math.round(25*d),1,Math.round((BM.H-50)*d));
- if(!BM.r||BM.r.unread){bmDrawMers(g);return;}
+ if(!BM.r||BM.r.unread||!BM.ov.on.flow){BM.pills={};bmDrawMers(g);return;}
  /* a figure opened into a region puts the pills down, as it always has; the divider stays */
  if(bmAimZoomed()){BM.pills={};bmDrawMers(g);return;}
  var L=bmSeatCol(); if(!L){bmDrawMers(g);return;}
@@ -106279,7 +106373,7 @@ function bmDrawBar(g){
   var q=Y[m.k], on=bmDrawOn(L.length-1-i), c=bmMix(bmSeatC(m.b),[255,255,255],.18), own=BM.focK===m.k?BM.focA||0:0;
   /* CHANGED 25 December, owner ruling: "drop those about 40%". At rest .44 of before is six tenths of it; the one pointed
      at still comes up to full */
-  var a=BM.q?.3:(.264+.716*own)*bmDim(m.k);
+  var a=(.264+.716*own)*bmDim(m.k);
   [0,1].forEach(function(v){
    var P=BM.pan[v], dir=v?1:-1; if(bmPZoomed(P)||on<=0)return;
    var at=bmW2S(50+bmVX(v),PMYP[m.k],v), pts=[[cx+dir*w/2,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
@@ -106304,7 +106398,7 @@ function bmDrawBar(g){
 function bmColX(){return BM.W-24;}
 function bmDrawSide(g){
  BM.pills={};
- if(!BM.r||BM.r.unread||BodyDial.open||bmAimZoomed()||bmPZoomed(BM.pan[0]))return;
+ if(!BM.r||BM.r.unread||!BM.ov.on.flow||BodyDial.open||bmAimZoomed()||bmPZoomed(BM.pan[0]))return;
  var L=bmSeatCol(); if(!L)return;
  var d=BM.dpr, v=BM.face==='back'?1:0, cx=bmColX(), Y=bmSeatYs(), z=BMPILLR/BMSEATR, hz=6, flow=!!BM.ov.on.flow;
  var page=function(){g.setTransform(d,0,0,d,0,0);};
@@ -106318,7 +106412,7 @@ function bmDrawSide(g){
    var at=bmW2S(50+bmVX(v),PMYP[m.k],0), pts=[[cx-BMPILLR-4,q.at],[cx-BMPILLR-18,at[1]],[at[0]+3.5,at[1]]];
    var len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])+Math.abs(pts[2][0]-pts[1][0]);
    page();g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[2][0],pts[2][1]);
-   g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.18),BM.q?.15:(.264+.716*own)*bmDim(m.k));
+   g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.18),(.264+.716*own)*bmDim(m.k));
    g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);}
   BM.pills[m.k]={x:cx-22,y:q.at-22,w:44,h:44};
   page();g.globalAlpha=bmDim(m.k);g.beginPath();g.arc(cx,q.at,BMPILLR+4,0,BMTAU);g.fillStyle='rgba(11,13,18,.9)';g.fill();
@@ -106326,12 +106420,12 @@ function bmDrawSide(g){
   bmSeatDisc(g,m,seat,z,flow);
   g.globalAlpha=1;});
  if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
-  bmStateMark(g,cx+BMPILLMX-BMPILLH/2,Y[m.k].at+BMPILLMY,bmMarkKey(m.b),1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
+  bmStateMark(g,cx+BMPILLMX-BMPILLH/2,Y[m.k].at+BMPILLMY,bmFlowNv(m.pass).k,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
  g.globalAlpha=1;page();}
 /* each seat's point on one figure, at the end of its leader: a small open marker over the channels and under the nodes.
    One each for Crown and Root too: the top of the head and the base of the spine */
 function bmDrawPoints(g,v){
- if(!BM.r||BM.r.unread||bmPZoomed(BM.pan[bmPv(v)]))return;
+ if(!BM.r||BM.r.unread||!BM.ov.on.flow||bmPZoomed(BM.pan[bmPv(v)]))return;
  var L=bmSeatCol(); if(!L)return;
  g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
  L.forEach(function(m,i){
@@ -106414,12 +106508,15 @@ function bmDrawGates(g,L,ox){
    from the nerves, the meridians or the channels layer. */
 function bmDrawVessel(g,v,L){
  var ox=50+bmVX(v), u=BMPX, head=L[0].y-2.6, tail=L[L.length-1].y+6, Y=[], y, i;
+ /* THE WORST PLACE LEADS THE EYE, 2 January: narrow and dim there against wide and bright where open, read against
+    this body's own lowest point, so a body at 70 and one at 10 both show where */
+ var worst=L.reduce(function(a,m){return !a||m.pass<a.pass?m:a;},null);
+ var sh=function(p){return worst.pass<.98?.12+.88*clamp((p-worst.pass)/(1-worst.pass),0,1):1;};
  var at=function(y){var k=0; while(k<L.length-2&&y>L[k+1].y)k++;
   var a=L[k], b=L[k+1], rad=(b.y-a.y)*.5||.6, near=Math.abs(y-a.y)<Math.abs(y-b.y)?a:b;
-  var t=Math.max(0,1-Math.abs(y-near.y)/rad), e=t*t*(3-2*t), w=(.55+.45*(a.pass+b.pass)/2)*(1-e)+near.pass*e, thr=1;
+  var t=Math.max(0,1-Math.abs(y-near.y)/rad), e=t*t*(3-2*t), w=(.4+.6*sh((a.pass+b.pass)/2))*(1-e)+sh(near.pass)*e;
   w*=1-.62*e*bmSqueeze(near.pass,0);
-  L.forEach(function(m){if(m.y>y)thr*=m.pass;});
-  return {y:y,w:Math.max(.04,w),li:(.3+.7*thr)*Math.min(1,(tail-y)/5),c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
+  return {y:y,w:Math.max(.04,w),li:(.3+.7*((1-e)*sh((a.pass+b.pass)/2)+e*sh(near.pass)))*Math.min(1,(tail-y)/5),c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
  for(y=head;y<=tail;y+=.3)Y.push(at(y));
  g.save();bmTf(g);g.clip(BMG.body[v]);
  var ribbon=function(off,hw,alpha,white){for(i=0;i<Y.length-1;i++){var p=Y[i], q=Y[i+1];
@@ -106427,16 +106524,30 @@ function bmDrawVessel(g,v,L){
    g.fillStyle=bmRgba(bmMix(p.c,[255,255,255],white),alpha*p.li);g.fill();}};
  /* it ends by fading out over its last five units, not on a flat cut */
  var edge=g.createLinearGradient(0,tail-5,0,tail); edge.addColorStop(0,'rgba(235,240,246,.2)'); edge.addColorStop(1,'rgba(235,240,246,0)');
- ribbon(function(){return 0;},function(p){return (4+24*p.w)*u;},.06,0);
+ ribbon(function(){return 0;},function(p){return (4+24*p.w)*u;},.08,0);
  [-1,1].forEach(function(s){
-  ribbon(function(p){return s*(2+18*p.w)*u;},function(p){return (.5+.9*p.w)*u;},BM.phone?.3:.42,.1);
+  ribbon(function(p){return s*(2+18*p.w)*u;},function(p){return (.7+1.3*p.w)*u;},BM.phone?.4:.6,.14);
   g.beginPath();Y.forEach(function(p,i){g[i?'lineTo':'moveTo'](ox+s*(5+24*p.w)*u,p.y);});g.strokeStyle=edge;g.lineWidth=u;g.stroke();});
- ribbon(function(){return 0;},function(p){return (.6+5.4*p.w)*u;},BM.phone?.1:.18,0);
+ ribbon(function(){return 0;},function(p){return (.6+5.4*p.w)*u;},BM.phone?.14:.26,0);
+ bmDrawRise(g,ox,at,head,tail,u,worst);
  L.forEach(function(m){
   bmMark('flow',m.k,v,[[50,m.y]]); BM.marks.flow[BM.marks.flow.length-1].pass=m.pass;
-  if(m.pass>=.8)return;
+  if(m.pass>=.8&&!(m===worst&&m.pass<.98))return;
   bmDrawWell(g,ox,m,u);});
  g.restore();}
+/* WHAT MOVES, 2 January: lights run up from the foot and down from the crown, and both stop at the worst place.
+   With every point open they climb the whole way. A still body keeps them where they stand */
+function bmDrawRise(g,ox,at,head,tail,u,worst){
+ var calm=bmCalm(), t=calm?0:performance.now()/1000*.32, n=5, i;
+ if(!calm)BM.moves=true;
+ var stop=worst.pass<.98?worst.y:head;
+ var light=function(y){var p=at(y), near=worst.pass<.98?Math.min(1,Math.abs(y-stop)/4):1, a=clamp(p.li*1.2,.15,1)*near, R=(3+5*p.w)*u, G=g.createRadialGradient(ox,y,0,ox,y,R);
+  G.addColorStop(0,bmRgba(bmMix(p.c,[255,255,255],.75),.5*a));G.addColorStop(.4,bmRgba(bmMix(p.c,[255,255,255],.35),.12*a));G.addColorStop(1,bmRgba(p.c,0));
+  g.beginPath();g.arc(ox,y,R,0,BMTAU);g.fillStyle=G;g.fill();};
+ for(i=0;i<n;i++){var f=bmFrac(t+i/n);
+  /* the run under the lowest point is a few units long and full of places, so no light crowds it */
+  if(tail-stop>12)light(tail-f*(tail-stop));
+  if(stop>head+2)light(head+f*(stop-head));}}
 /* THE WELL, CHANGED 25 December, owner ruling, his words: "Instead of arrows, can we have that more like a gravity well",
    then "like a circle, right? ... like a black hole ... It pulls energy towards a point ... I would use pinstripe rings.
    The looser the pull, the slower and wider the rings. The tighter the constriction, the tighter, thicker, and faster the
@@ -106489,7 +106600,7 @@ function bmDrawFlow(g,vs){
 /* OVER the lines and the addresses, so no line crosses a seat's mark: on one figure, the seven rings and, where
    impaired, their marks. Side by side they are in the column (bmDrawBar) */
 function bmDrawSeats(g){
- if(!BM.bar||bmTwin()||bmSide()||!BM.r||BM.r.unread)return;
+ if(!BM.bar||bmTwin()||bmSide()||!BM.r||BM.r.unread||!BM.ov.on.flow)return;
  var L=bmSeatCol(); if(!L)return;
  var ox=50+bmVX(BM.face==='back'?1:0), px=1/BM.pa.cam.z, flow=!!BM.ov.on.flow;
  bmTf(g);
@@ -106499,7 +106610,7 @@ function bmDrawSeats(g){
   bmSeatRing(g,ox,m.y,p,bmSeatC(m.b),px,BMHOTSEAT===m.k||PMPICK===m.k,flow);
   var sb=PMBANDS.filter(function(b){return b.b===m.b;})[0], sf=sb?sonifyPulse('chakra:'+sb.k):0;
   if(sf>0){g.beginPath();g.arc(ox,m.y,BMSEATR+3*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}});
- if(flow)L.forEach(function(m){bmStateMark(g,ox,m.y+BMSEATR+bmMarkRad()*.56*px,bmMarkKey(m.b),px,bmTone(bmSeatC(m.b),m.pass));});}
+ if(flow)L.forEach(function(m){bmStateMark(g,ox,m.y+BMSEATR+bmMarkRad()*.56*px,bmFlowNv(m.pass).k,px,bmTone(bmSeatC(m.b),m.pass));});}
 /* the skull's own line stops at the crown's ring, and at the root's mark,
    instead of running through them */
 function bmCrownMask(){
@@ -188119,6 +188230,8 @@ function railInsight(r){
   INS_OUT=null; INS_KEY=''; medInsight(host); if(slot)slot.innerHTML=''; return;}
  r=r||computeSeen();
  INS_OUT=null;
+ /* the Body with nothing picked, or a seat's card pressed (bmRestPaint, ui/map.js) */
+ if(typeof bmRestPaint==='function'&&bmRestPaint(r,host)){INS_KEY=''; INS_HIST=[]; if(slot)slot.innerHTML=''; return;}
  /* a record nobody has read says nothing here: the doors are the one thing
     that speaks (#start), and a zero nobody entered is not a reading */
  if(r.unread){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}
@@ -194978,5 +195091,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="016086029"></div>
+<div id="eof" hidden data-len="016095397"></div>
 </body></html>
