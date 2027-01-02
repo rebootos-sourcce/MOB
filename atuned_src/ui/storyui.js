@@ -2883,6 +2883,7 @@ function srcLineOk(line,ctx){
  /* his own welcome and the offer after it, longer than the 32 words talk is held to. Both pass every other rule
     (tests/cqwelcome.js) */
  if(cqWelcomeOwn(s))return true;
+ if(typeof hubAvOwn==='function'&&hubAvOwn(s))return true;
  var k=[ctx.kind||'talk',s,ctx.text||'',ctx.target===undefined?'\u0001':ctx.target,!!ctx.passed,!!ctx.no,ctx.last||'',ctx.prev||'',ctx.before||'',(ctx.gone||[]).join('|'),
   ctx.relax?'relax':'',(ctx.asked||[]).join('\u0002'),ctx.ledger&&ctx.ledger===SRC_LEDGER?SRC_LEDGER_K:(ctx.ledger?'L'+srcLedgerSig(ctx.ledger):'')].join('\u0000');
  // Distinct turn boundaries must not reuse a cached joined-text verdict.
