@@ -1,12 +1,13 @@
 /* ============================================================
    THE AVATAR'S LEFT MENU, 1 January 2027, off the page he approved
-   (docs/avatar_2027/AVATAR.html, UX2.md). Four tiles, then Energy, Auric and
-   Vital, which no tile hides, then one bar. Under the bar is what the lit tile
+   (docs/avatar_2027/AVATAR.html, UX2.md), in the Field's own rail parts since
+   2 January 2027: one strip of seven tiles (Avatar, Boundary, Quest, Refine CQ,
+   then Energy, Auric and Vital, which no tile hides), the nav's pill switch, and
+   rows as the Field draws them. Under the strip is what the lit tile
    holds: the person's points and parts, their boundary, their quests, or their
    laws.
 
-   BECOMING OR RELEASING, ALWAYS ONE OF THEM (AV.way). The lit half runs down
-   into the card, and the same two states set the center (avLook) and Insight.
+   BECOMING OR RELEASING, ALWAYS ONE OF THEM (AV.way), and the same two states set the center (avLook) and Insight.
 
    EVERY PRESS IS ONE WORD. A control carries data-ava="word|a|b" and AVM_DO
    holds what the word does. The page is drawn again after it and focus goes
@@ -16,9 +17,9 @@
    copied into AV_TRY for the visit and the record is never touched.
    ============================================================ */
 var AVM_SUBS=[
- {k:'Warrior', a:'Warrior', g:'practice', ic:'<path fill="#1B1714" d="M12 1.6L21 4.9V11.4C21 16.9 17.4 20.7 12 22.9C6.6 20.7 3 16.9 3 11.4V4.9Z"/><path fill="none" style="stroke:var(--sc)" stroke-width="1.7" d="M1.5 17.6L9.6 7.6L13 12.3L15.2 9.8L22.5 18"/>'},
- {k:'Creator', a:'Creator', g:'challenge', ic:'<path fill="#1B1714" d="M1.5 21.5C5.5 19.5 5.2 3.2 14.4 3.2C19 3.2 22.3 6.6 22.3 10.8C22.3 14.3 19.8 16.7 16.9 16.7C14.3 16.7 12.5 15 12.5 12.7C12.5 10.8 13.8 9.5 15.5 9.5C16.7 9.5 17.6 10.2 17.9 11.2C17.3 10.9 16.6 10.9 16 11.2C15.3 11.6 15 12.3 15.2 13C15.4 13.9 16.2 14.3 17.1 14.2C18.6 14 19.5 12.7 19.5 11C19.5 8.3 17.4 6.2 14.6 6.2C10.3 6.2 9.6 10.3 10.4 14C11.2 17.6 15 20.3 22.3 19.9V21.5Z"/>'},
- {k:'Leader', a:'Ruler', g:'challenge', ic:'<path fill="#1B1714" d="M4.8 17C1.9 13.2 1.6 8.8 4.6 4.8C4.9 7.4 6.1 8.9 7.9 10C7.4 6.2 9 3.2 12.9 1C12.3 4.4 16.6 5.9 16.1 10C17.9 8.9 19.1 7.4 19.4 4.8C22.4 8.8 22.1 13.2 19.2 17C17 15.8 14.6 15.2 12 15.2S7 15.8 4.8 17Z"/><path fill="#1B1714" d="M4.8 19.2C7 18 9.4 17.4 12 17.4S17 18 19.2 19.2V22C17 20.8 14.6 20.2 12 20.2S7 20.8 4.8 22Z"/>'}];
+ {k:'Warrior', a:'Warrior', g:'practice', ic:'<path d="M12 3l7.5 2.8v5.4c0 4.7-3.1 8-7.5 9.8-4.4-1.8-7.5-5.1-7.5-9.8V5.8z"/><path d="M8 14l3-3.5 2 2.5 1.5-1.5 2 2.5"/>'},
+ {k:'Creator', a:'Creator', g:'challenge', ic:'<path d="M12 12a1.8 1.8 0 1 1 1.8 1.8c-2.4 0-4.2-1.7-4.2-4 0-2.8 2.3-4.8 5-4.8 3.3 0 5.9 2.7 5.9 6.1 0 4.3-3.5 7.9-8.5 7.9-4.6 0-8.5-3-8.5-7"/>'},
+ {k:'Leader', a:'Ruler', g:'challenge', ic:'<path d="M3.5 8.5l4.5 4L12 5.5l4 7 4.5-4L18.5 17h-13z"/><path d="M5.5 20h13"/>'}];
 /* the two symbols: three channels rising from one root, and a tight coil running out to the ground */
 var AVM_BE='M16 29V9.5M16 29C9 25 5 19.5 5 11.5M16 29C23 25 27 19.5 27 11.5M16 24C12.5 20 10.8 16 10.8 11M16 24C19.5 20 21.2 16 21.2 11';
 var AVM_REL=(function(){var s='',i,t,a,r;
@@ -33,37 +34,27 @@ var AVM_IC={
  talk:'<path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4.5 19.5 6 15.3A7.5 7.5 0 1 1 20 11.5z"/>',
  star:'<path d="M12 3l2.6 5.7 6.2.7-4.6 4.2 1.3 6.1L12 16.6 6.5 19.7l1.3-6.1L3.2 9.4l6.2-.7z"/>', tick:'<path d="M4.5 12.5l5 5L19.5 7"/>'};
 var AVM_LAY={
- torus:['#0181A4','<path stroke="#0181A4" stroke-width="1.3" d="M11 16C2 14 2 4 11 2M11 16C20 14 20 4 11 2M11 16C6 13 6 5 11 2M11 16C16 13 16 5 11 2"/>'],
- aura:['#8C62C2','<path stroke="#8C62C2" stroke-opacity=".35" stroke-width="6" d="M6 17V10a5 5 0 0 1 10 0v7"/><path stroke="#8C62C2" stroke-width="1.5" d="M6 17V10a5 5 0 0 1 10 0v7"/>'],
- kund:['var(--tw-ink,#1B1714)','<path stroke="#2EA0D6" stroke-width="1.8" d="M11 1C5 4 17 7 11 9S5 14 11 17"/><path stroke="#E06A1C" stroke-width="1.8" d="M11 1c6 3-6 6 0 8s6 5 0 8"/>']};
+ torus:['#0181A4','<path stroke="currentColor" stroke-width="1.3" d="M11 16C2 14 2 4 11 2M11 16C20 14 20 4 11 2M11 16C6 13 6 5 11 2M11 16C16 13 16 5 11 2"/>'],
+ aura:['#8C62C2','<path stroke="currentColor" stroke-opacity=".35" stroke-width="6" d="M6 17V10a5 5 0 0 1 10 0v7"/><path stroke="currentColor" stroke-width="1.5" d="M6 17V10a5 5 0 0 1 10 0v7"/>'],
+ kund:['var(--tw-ink,#1B1714)','<path stroke="currentColor" stroke-width="1.8" d="M11 1C5 4 17 7 11 9S5 14 11 17"/><path stroke="currentColor" stroke-width="1.8" d="M11 1c6 3-6 6 0 8s6 5 0 8"/>']};
 var AVM_SIDES={alone:AVM_IC.man, partner:AV_IC.love,
  friends:'<circle cx="8.5" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.8 19c0-3 2.5-5 5.7-5s5.7 2 5.7 5M15 14c3.6-.2 6.2 1.8 6.2 5"/>',
  family:'<path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h12V10"/>', coworkers:'<path d="M4 8.5h16V19H4zM9 8.5V5.5h6v3"/>',
  community:'<circle cx="12" cy="5.5" r="2.5"/><circle cx="5.5" cy="17" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/><path d="M10.7 7.7L6.8 14.8M13.3 7.7l3.9 7.1M8 17h8"/>'};
-/* the three grounds: day for Becoming, night for Releasing, plain under the other tiles. Insight wears the same one */
-var AVM_TONE={
- day:{f:'#D6EBF4',m:'#0B4F6C',r:'rgba(11,79,108,.18)',p:'#FFFFFF',t:'#1B1714',b:'#FFFFFF',on:'#FFFFFF'},
- night:{f:'#2A2938',m:'#CFC8F2',r:'rgba(207,200,242,.18)',p:'rgba(207,200,242,.13)',t:'#F3F1FA',b:'#1B1A26',on:'#1B1A26'},
- plain:{f:'#EDF1F3',m:'#1B1714',r:'rgba(27,23,20,.13)',p:'#FFFFFF',t:'#1B1714',b:'#FFFFFF',on:'#FFFFFF'}};
-/* each seat's ink on a light ground, root first */
-var AVM_DK=['#9B4B47','#8E6231','#7E6C29','#2A7A5C','#2C6F88','#4C5F9E','#6E5490'];
-
+/* each seat's ink, deep on white and bright on the dark ground: the row's line mark (.fr-i reads --c) */
+function avmInk(b){return (document.body.classList.contains('snowdark')?PAL_FIELD:CHAL_SEAT)[b];}
 function avmMode(){return avMode()==='iq'?'refine':AV.sub==='purpose'?'purpose':AV.sub==='quest'?'quest':AV.sub==='refine'?'refine':'avatar';}
 function avmUp(){return AV.way!=='rel';}
 function avmTone(){return avmMode()!=='avatar'?'plain':avmUp()?'day':'night';}
-function avmVars(){var t=AVM_TONE[avmTone()]; return Object.keys(t).map(function(k){return '--a'+k+':'+t[k];}).join(';');}
 function avmSv(p,w,sw,x){return '<svg class="avr-ln" viewBox="0 0 24 24" width="'+w+'" height="'+w+'" stroke-width="'+(sw||1.8)+'" aria-hidden="true"'+(x?' '+x:'')+'>'+p+'</svg>';}
 function avmBtn(cls,act,h,x){return '<button type="button" class="'+cls+'" data-ava="'+esc(act)+'"'+(x?' '+x:'')+'>'+h+'</button>';}
 function avmTip(t,s){return s?' data-tip-t="'+esc(t)+'" data-tip="'+esc(s)+'"':'';}
 function avmX(act,w){return avmBtn('avr-x',act,avmSv(AVM_IC.x,12,2.4),'aria-label="Remove '+esc(w)+'"');}
-/* a point's disc, filled from the bottom like a level */
-/* the sign on a color is one ink in both skins, since the color under it is (#15110F, which the dark skin does not turn) */
-function avmDisc(k,lv,w,ground){
- var c=PAL_FIELD[BANDS[k]], n=avmTone()==='night', y=34-32*Math.max(0,Math.min(1,+lv||0)), id='avd'+k+'w'+w;
- var gl=function(col,s){return '<g class="avr-ln" style="stroke:'+col+';stroke-width:'+s+'" transform="translate(9.6 9.6) scale(.7)">'+AV_IC[AV_OF[BANDS[k]].k]+'</g>';};
- return '<svg class="avr-disc" viewBox="0 0 36 36" width="'+w+'" height="'+w+'" aria-hidden="true"><clipPath id="'+id+'"><rect y="'+y.toFixed(1)+'" width="36" height="36"/></clipPath>'
-  +'<circle cx="18" cy="18" r="16" fill="'+ground+'"/><circle cx="18" cy="18" r="16" fill="'+c+'" clip-path="url(#'+id+')"/>'
-  +'<circle cx="18" cy="18" r="16" fill="none" stroke="'+(n?c:AVM_DK[k])+'" stroke-width="1.5"/>'+(n?gl('#1B1A26',5.4)+gl('#FFFFFF',2.3):gl('#15110F',2.3))+'</svg>';}
+/* a point's own line mark, the Field row's .fr-i */
+function avmPt(b){return '<span class="fr-i" aria-hidden="true" style="--c:'+avmInk(b)+'">'+avmSv(AV_IC[AV_OF[b].k],20,1.6)+'</span>';}
+/* one row, as the Field's left rail draws one: the mark, the name, the number at the right */
+function avmRow(act,mark,name,tail,x,say){return avmBtn('fr-r avr-r',act,mark+'<span class="fr-n avr-n">'+esc(name)+'</span><span class="fr-v avr-e">'+(tail||'')+'</span>',x);}
+function avmIc(p,ink){return '<span class="fr-i" aria-hidden="true"'+(ink?' style="--c:'+ink+'"':'')+'>'+avmSv(p,20,1.6)+'</span>';}
 /* the feeling holding the most charge at a point, or nothing when nothing is held there */
 function avmPct(v){return String(Math.round((+v||0)*100+1e-9));}
 function avmFeel(b,r){
@@ -77,30 +68,45 @@ function avmFeelIc(f,w,sw,x){var c=CHILD.filter(function(z){return z.nm===f;})[0
 /* ---------------- the card under each tile ---------------- */
 function avmAvatar(st){
  var u=avmUp(), r=st.r, pick=AV.subav, end='</div>';
- var mk=function(b,s,w){return '<svg class="avr-ln" viewBox="0 0 32 32" width="'+s+'" height="'+s+'" stroke-width="'+w+'" aria-hidden="true"><path pathLength="1" d="'+(b?AVM_BE:AVM_REL)+'"/>'+(b?'<circle cx="16" cy="4.6" r="2.7" fill="currentColor" stroke="none"/>':'')+'</svg>';};
+ var mk=function(b){return '<svg class="avr-ln" viewBox="0 0 32 32" width="18" height="18" stroke-width="2.6" aria-hidden="true"><path pathLength="1" d="'+(b?AVM_BE:AVM_REL)+'"/>'+(b?'<circle cx="16" cy="4.600" r="2.700" fill="currentColor" stroke="none"/>':'')+'</svg>';};
  var h='<div class="avr-sw '+(u?'avr-be':'avr-rel')+'" role="group" aria-label="Becoming or Releasing">'
-  +avmBtn('avr-half'+(u?' avr-on':''),'way|be',mk(1,u?44:28,u?2.3:2)+'<span>Becoming</span>','data-avway="be" aria-pressed="'+u+'"')
-  +avmBtn('avr-half'+(u?'':' avr-on'),'way|rel',mk(0,u?26:42,u?2:2.3)+'<span>Releasing</span>','data-avway="rel" aria-pressed="'+!u+'"')+'</div>'
-  +'<div class="avr-card"><div class="avr-three" role="group" aria-label="Warrior, Creator and Leader">'
-  +AVM_SUBS.map(function(s){var c=PAL_FIELD[avArchByName(s.a).b];
-   return avmBtn('avr-sub'+(pick===s.k?' avr-on':''),'sub|'+s.k,'<svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">'+s.ic+'</svg><span>'+s.k+'</span>',
-    'data-avsubav="'+s.k+'" aria-pressed="'+(pick===s.k)+'" style="background:'+c+';--sc:'+c+'"');}).join('')+'</div>';
+  +avmBtn('avr-half'+(u?' avr-on':''),'way|be',mk(1)+'<span>Becoming</span>','data-avway="be" aria-pressed="'+u+'"')
+  +avmBtn('avr-half'+(u?'':' avr-on'),'way|rel',mk(0)+'<span>Releasing</span>','data-avway="rel" aria-pressed="'+!u+'"')+'</div>'
+  +'<div class="avr-card"><div class="fr-s avr-kinds"><div class="fr-h">Archetypes</div><div class="avr-three" role="group" aria-label="Warrior, Creator and Leader">'
+  +AVM_SUBS.map(function(s){var c=CHAL_SEAT[avArchByName(s.a).b];
+   return avmBtn('lb avr-sub'+(pick===s.k?' avr-on':''),'sub|'+s.k,avmSv(s.ic,21,1.8)+'<span>'+s.k+'</span>',
+    'data-avsubav="'+s.k+'" aria-pressed="'+(pick===s.k)+'" style="--tile:'+c+'"');}).join('')+'</div></div>';
  if(pick)return h+avmSheet(st,pick)+end;
  var add=BANDS.indexOf(AV.add)>=0?AV.add:null;
- h+='<div class="avr-rows avr-seats">';
+ h+='<div class="avr-rows avr-seats fr-s">';
  if(!add){
   var on=!!AV.whole, all=on?AV_AREAS.map(function(A){return avmTags(st,A.b).map(function(t){return avmChip(A.b,t);}).join('');}).join(''):'';
-  h+='<div class="avr-g'+(on?' avr-open':'')+'">'+avmBtn('avr-r','whole',avmSv(AVM_IC.man,30,1.7)+'<span class="avr-n">Whole</span><span></span>','data-avrow="whole" aria-expanded="'+on+'"'+(on?' aria-current="true"':''))
-   +(all||(on&&avmKept(u))?'<div class="avr-bd">'+avmKept(u)+(all?'<div class="avr-tags">'+all+'</div>':'')+'</div>':'')+'</div>';}
+  h+='<div class="avr-g'+(on?' avr-open':'')+'">'+avmRow('whole',avmIc(AVM_IC.man),'Whole','','data-avrow="whole" aria-expanded="'+on+'"'+(on?' aria-current="true"':''))
+   +(all||(on&&avmKept(u))?'<div class="avr-bd">'+avmKept(u)+(all?'<div class="avr-tags">'+all+'</div>':'')+'</div>':'')+'</div>'
+   +avmField('above');}
  AV_AREAS.slice().sort(function(a,b){return BANDS.indexOf(b.b)-BANDS.indexOf(a.b);}).forEach(function(A){
   if(add&&add!==A.b)return;
-  var k=BANDS.indexOf(A.b), o=!AV.whole&&st.seat===A.b, s=r.unread?null:r.seats[k], lv=s?(u?s.ig:s.weight):0, f=u?null:avmFeel(A.b,r), tail='';
+  var k=BANDS.indexOf(A.b), o=!AV.whole&&st.seat===A.b, s=r.unread?null:r.seats[k], f=u?null:avmFeel(A.b,r), tail='';
   /* what a press shows, already on the row: this point's own number. No reading, no number */
   if(u){if(s)tail='<b class="avr-no">'+avmPct(s.ig)+'</b>';}
-  else if(!o&&f)tail=esc(f)+avmFeelIc(f,22,2.1,'style="color:'+PAL_FIELD[A.b]+'"');
-  h+='<div class="avr-g'+(o?' avr-open':'')+'">'+avmBtn('avr-r','pt|'+A.k,avmDisc(k,lv,34,u?'#FFFFFF':'#1B1A26')+'<span class="avr-n">'+esc(A.nm)+'</span><span class="avr-e">'+tail+'</span>',
+  else if(!o&&f)tail=esc(f)+avmFeelIc(f,20,1.8,'style="color:'+avmInk(A.b)+'"');
+  h+='<div class="avr-g'+(o?' avr-open':'')+'">'+avmRow('pt|'+A.k,avmPt(A.b),A.nm,tail,
     'data-avrow="'+esc(A.b)+'" aria-expanded="'+o+'"'+(o?' aria-current="true"':'')+avmTip(A.nm,unpackOf('avatar point '+A.nm.toLowerCase())))+(o?'<div class="avr-bd">'+avmTagBody(st,A.b)+'</div>':'')+'</div>';});
+ if(!add)h+=avmField('below');
  return h+'</div>'+end;}
+/* THE FIELD'S OWN POINTS, above the crown and below the root (addrField, engine/charfield.js: two each way). They hold no number of
+   their own, so the row shows none. Nearest the body first in the list and on the figure; a press opens the app's card for it */
+var AVM_FLD={above:['Above the crown',['Sol Star','Stellar Gateway']],below:['Below the root',['Earth Star','Gaia Gateway']]};
+function avmFieldNode(name){return FIELD.filter(function(n){return n.k===name;})[0]||null;}
+function avmFieldMark(){return avmIc('<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.400"/>');}
+function avmField(w){
+ var z=AVM_FLD[w], on=AV.fld&&z[1].indexOf(AV.fld)>=0;
+ var h='<div class="avr-g avr-field'+(on?' avr-open':'')+'">'+avmRow('fld|'+w,avmFieldMark(),z[0],'','data-avrow="'+w+'" aria-expanded="'+!!on+'"');
+ if(on)h+='<div class="avr-bd">'+z[1].map(function(nm){return avmRow('fpt|'+nm,'<span class="fr-i"></span>',charAddrName(nm),'','data-avfpt="'+esc(nm)+'" aria-pressed="'+(AV.fld===nm)+'"');}).join('')+'</div>';
+ return h+'</div>';}
+/* the list and the figure are drawn with it picked, then the card goes up: a redraw after it would be over it */
+function avmFieldOpen(nm){var n=avmFieldNode(nm); if(!n)return; AV.fld=nm; AV.add=null; renderAvatar(); runNodeDrill(n);}
+function avmFieldShut(){if(!AV.fld)return; AV.fld=null; rdClose();}
 /* who they want to become, or what holds them back, in the words they gave CQ. Under Whole, and only once it is said */
 function avmKept(u){
  var av=(CURP&&CURP.avatar)||{}, t=function(v){return String(v||'').trim();};
@@ -116,7 +122,7 @@ function avmPurpose(){
   h+='<div class="avr-sec"><h4>'+z[1]+'</h4><div class="avr-tags">'+v.map(function(w,i){return w?'<span class="avr-tg">'+esc(w)+avmX('purx|'+z[0]+'|'+i,w)+'</span>':'';}).join('')
    +(AV.add===z[0]?inp(PUR_VAL_MAX-1,z[1]):v.some(function(w){return !w;})?avmBtn('avr-ad','add|'+z[0],avmSv(AVM_IC.plus,13,2.6)+'Add','aria-label="Add to '+z[1]+'"'):'')+'</div></div>';});
  h+=AVP_ORDER.map(function(k){var on=AV.open.b===k, L=((pu.sides&&pu.sides[k])||[]).filter(function(x){return x&&String(x).trim();});
-  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmBtn('avr-r','side|'+k,avmSv(AVM_SIDES[k],26,1.7)+'<span class="avr-n">'+esc(avpNm(k))+'</span><span>'+(!on&&L.length?'<i class="avr-dot" role="img" aria-label="Terms are set"></i>':'')+'</span>',
+  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmRow('side|'+k,avmIc(AVM_SIDES[k]),avpNm(k),!on&&L.length?'<i class="avr-dot" role="img" aria-label="Terms are set"></i>':'',
     'data-avside="'+k+'" aria-expanded="'+on+'"'+avmTip(avpNm(k),PUR_SIDE_SAY[k].say.charAt(0).toUpperCase()+PUR_SIDE_SAY[k].say.slice(1)+'.'))
    +(on?'<div class="avr-bd avr-its">'+L.map(function(t,i){return '<div class="avr-it avr-dim"><span>'+esc(t)+'</span>'+avmX('sidex|'+k+'|'+i,t)+'</div>';}).join('')
      +(AV.add===k?inp(PUR_LINE_MAX-1,avpNm(k)+', a term'):L.length<PUR_PER_SIDE?avmBtn('avr-ad','add|'+k,avmSv(AVM_IC.plus,13,2.6)+'Add a term'):'')+'</div>':'')+'</div>';}).join('');
@@ -127,7 +133,7 @@ function avmQuest(){
  questCss(); questMine();
  var h='<div class="avr-card"><div class="avr-rows qst">', own=avOwn();
  var row=function(k,nm,ic,right,body,card){var on=AV.open.q===k;
-  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmBtn('avr-r','q|'+k,avmSv(ic,26,1.7)+'<span class="avr-n">'+esc(nm)+'</span><span class="avr-e">'+(on&&!card?'':esc(right||''))+'</span>','data-avq1="'+k+'" aria-expanded="'+on+'"')
+  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmRow('q|'+k,avmIc(ic),nm,on&&!card?'':esc(right||''),'data-avq1="'+k+'" aria-expanded="'+on+'"')
    +(on?'<div class="avr-bd avr-qb'+(card?' qst-c':'')+'"'+(card?' data-qcard="'+card+'"':'')+'>'+body+'</div>':'')+'</div>';};
  [['main','Main quest'],['side','Side quests']].forEach(function(z){
   h+='<div class="avr-sec"><h4>'+z[1]+'</h4>';
@@ -149,9 +155,9 @@ function avmRefine(st){
  if(own)h+='<div class="avr-three" role="group" aria-label="Refine CQ">'
   +avmBtn('avr-go'+(rqMode()?' avr-on':''),'talk',avmSv(AVM_IC.talk,26,1.7)+'<span>Questions</span>','data-avtalk="1" aria-pressed="'+rqMode()+'"'+avmTip('Questions','SeaQ asks, you answer. Each one sharpens your CQ.'))
   +ftRailHTML()+'</div>';
- h+='<div class="avr-rows">'+AV_AREAS.slice().sort(function(a,b){return BANDS.indexOf(b.b)-BANDS.indexOf(a.b);}).map(function(A){
-  var k=BANDS.indexOf(A.b), on=AV.open.r===A.b, s=st.r.unread?null:st.r.seats[k];
-  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmBtn('avr-r','law|'+A.b,avmDisc(k,s?s.ig:0,34,'#FFFFFF')+'<span class="avr-n">'+esc(A.nm)+'</span><span></span>','data-avlaws="'+esc(A.b)+'" aria-expanded="'+on+'"')
+ h+='<div class="avr-rows fr-s">'+AV_AREAS.slice().sort(function(a,b){return BANDS.indexOf(b.b)-BANDS.indexOf(a.b);}).map(function(A){
+  var on=AV.open.r===A.b;
+  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmRow('law|'+A.b,avmPt(A.b),A.nm,'','data-avlaws="'+esc(A.b)+'" aria-expanded="'+on+'"')
    +(on?'<div class="avr-bd">'+SI.filter(function(l){return l.b===A.b;}).map(function(l){
      var rd=!st.r.unread&&lawIn(l.nm), v=Math.max(0,Math.min(10,+S.law[l.nm]||0));
      return '<div class="avr-law"><span'+unpAttr(l.nm)+'>'+esc(l.nm)+'</span><i role="img" aria-label="'+esc(l.nm)+(rd?', '+v.toFixed(1):', not read yet')+'">'+(rd?'<b style="width:'+(v*10).toFixed(1)+'%;background:'+PAL_FIELD[A.b]+'"></b>':'')+'</i></div>';}).join('')+'</div>':'')+'</div>';}).join('');
@@ -165,14 +171,15 @@ function avmOpens(){
 /* ---------------- the whole menu ---------------- */
 function avmHTML(st){
  var m=avmMode(), tile=function(k,nm,tip){
-  return avmBtn('avr-tile'+(m===(k==='questions'?'refine':k)?' avr-on':''),'tile|'+k,avmSv(AVM_IC[k==='avatar'?'man':k],22,1.7)+'<span>'+nm+'</span>',
-   'data-avtile="'+k+'" aria-pressed="'+(m===(k==='questions'?'refine':k))+'"'+(k==='questions'&&document.body.classList.contains('avq-wait')||k==='quest'&&questWaiting()?' data-avq="wait"':'')+(k==='quest'&&questWaiting()?' aria-label="Quest. A quest is waiting."':'')+avmTip(nm,tip));};
- return '<div class="avr-tiles" role="group" aria-label="Avatar">'+tile('avatar','Avatar','Your seven points, and who you are becoming.')+tile('purpose','Boundary','What is yours to protect, side by side.')
+  var on=m===(k==='questions'?'refine':k);
+  return avmBtn('lb avr-tile'+(on?' avr-on':''),'tile|'+k,avmSv(AVM_IC[k==='avatar'?'man':k],21,1.8)+'<span>'+nm+'</span>',
+   'data-avtile="'+k+'" aria-pressed="'+on+'"'+(k==='questions'&&document.body.classList.contains('avq-wait')||k==='quest'&&questWaiting()?' data-avq="wait"':'')+(k==='quest'&&questWaiting()?' aria-label="Quest. A quest is waiting."':'')+avmTip(nm,tip));};
+ return '<div class="avr-strip lb-row"><div class="avr-tiles" role="group" aria-label="Avatar">'+tile('avatar','Avatar','Your seven points, and who you are becoming.')+tile('purpose','Boundary','What is yours to protect, side by side.')
    +tile('quest','Quest',questWaiting()?'A quest is waiting for your answer.':unpackOf('quest'))+tile('questions','Refine CQ','Questions that refine your coherence.')+'</div>'
   +'<div class="avr-lays" role="group" aria-label="Layers">'+AV_LAYERS.map(function(L){var on=avLayOn(L.k);
-   return avmBtn('avr-lay'+(on?' avr-on':''),'lay|'+L.k,'<svg class="avr-ln" viewBox="0 0 22 18" width="22" height="18" aria-hidden="true">'+AVM_LAY[L.k][1]+'</svg><span>'+esc(L.nm)+'</span>',
-    'data-avlay="'+L.k+'" aria-pressed="'+on+'" style="--l:'+AVM_LAY[L.k][0]+'"'+avmTip(L.nm,unpackOf(L.term)));}).join('')+'</div>'
-  +'<div class="avr-bar" role="separator"></div><div class="avr-low avr-'+m+'" style="'+avmVars()+'">'
+   return avmBtn('lb avr-lay'+(on?' avr-on':''),'lay|'+L.k,'<svg class="avr-ln" viewBox="0 0 22 18" width="21" height="18" aria-hidden="true">'+AVM_LAY[L.k][1]+'</svg><span>'+esc(L.nm)+'</span>',
+    'data-avlay="'+L.k+'" aria-pressed="'+on+'"'+avmTip(L.nm,unpackOf(L.term)));}).join('')+'</div></div>'
+  +'<div class="avr-low avr-'+m+'">'
   +(m==='purpose'?avmPurpose():m==='quest'?avmQuest():m==='refine'?avmRefine(st):avmAvatar(st))+'</div>';}
 /* drawn whole on every paint. What is being typed, the scroll and the focus come through it */
 function avmPaint(st){
@@ -209,6 +216,8 @@ var AVM_DO={
   var ov=Object.assign({},avFigOv()); ov[k]=!avLayOn(k); avFigSave(ov);},
  way:function(w){if((AV.way||'be')!==w){AV.way=w; AV.turn=true;} AV.add=null; AV.addQ='';},
  whole:function(){AV.whole=true; AV.seat=null; AV.subav=null; AV.add=null;},
+ fld:function(w){var z=AVM_FLD[w][1]; if(z.indexOf(AV.fld)>=0){avmFieldShut(); return;} avmFieldOpen(z[0]); return false;},
+ fpt:function(nm){avmFieldOpen(nm); return false;},
  pt:function(k){AV.subav=null; AV.add=null; AV.addQ=''; avPickSeat(k); return false;},
  /* one of the three, pressed again, gives the points back */
  sub:function(k){AV.subav=AV.subav===k?null:k; AV.add=null; AV.addQ=''; if(AV.subav===null){AV.whole=true; AV.seat=null;}},
@@ -225,6 +234,8 @@ function avmClick(e){
  if(t){ftOpen(t.getAttribute('data-avtest')); return;}
  t=e.target&&e.target.closest?e.target.closest('[data-ava]'):null; if(!t)return;
  var p=t.dataset.ava.split('|'); if(!AVM_DO[p[0]])return;
+ /* any other press puts the field point's card down */
+ if(p[0]!=='fld'&&p[0]!=='fpt')avmFieldShut();
  if(AVM_DO[p[0]](p[1],p[2],t)===false)return;
  renderAvatar();}
 function avmKey(e){
@@ -270,9 +281,8 @@ function avmOpp(f){var c=CHILD.filter(function(x){return x.nm===f;})[0]; return 
 /* every stored word that is one of this tag's two ends */
 function avmEnds(st,b,id){return avTagsOf(st,b).filter(function(t){return t.t===id||(avLexOf(b,t.t)||{}).f===id;}).map(function(t){return t.t;});}
 function avmChip(b,t){
- var n=!avmUp(), c=PAL_FIELD[b];
- return '<span class="avr-tg" style="--cf:'+c+(n?'2E':'40')+';--cs:'+(n?c:AVM_DK[BANDS.indexOf(b)])+'">'+esc(t.w)+avmX('tagx|'+b+'|'+t.id,t.w)+'</span>';}
-function avmSug(b,w,act){return avmBtn('avr-sg',act,avmSv(AVM_IC.plus,13,2.6)+esc(w),'style="--cs:'+(avmUp()?AVM_DK[BANDS.indexOf(b)]:PAL_FIELD[b])+'"');}
+ return '<span class="avr-tg pm-chip">'+esc(t.w)+avmX('tagx|'+b+'|'+t.id,t.w)+'</span>';}
+function avmSug(b,w,act){return avmBtn('avr-sg',act,avmSv(AVM_IC.plus,13,2.6)+esc(w),'style="--cs:'+avmInk(b)+'"');}
 /* the words that can still be put on here, as the person's side of the switch says them */
 function avmWords(st,b){
  var u=avmUp(), have={}, seen={}, q=(AV.addQ||'').toLowerCase();

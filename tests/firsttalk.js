@@ -77,10 +77,11 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   p = await open('?dev=1&turn=1'); await p.setViewportSize({ width: 390, height: 844 });
   await type(p, 'My boss shouted at me in front of everyone today. I was furious and ashamed and I said nothing.'); await type(p, 'save this story'); await type(p, 'yes'); await p.waitForSelector('#fst', { timeout: 30000 }).catch(() => {}); await p.evaluate(() => { setTab(TAB.INTAKE); }); await p.waitForTimeout(1500);
   /* CHANGED 2 January 2027: the five are the three of .avr-sub and the two halves, Becoming and Releasing, rounded at the new
-     page's corners. The phone's Avatar | Summary switch left with the redraw: the figure, the menu and Insight are one scroll,
+     page's corners (since the left menu became the Field's parts the same day: the three are its tile, corner 10, drawn on the
+     button's ::before). The phone's Avatar | Summary switch left with the redraw: the figure, the menu and Insight are one scroll,
      so the reading is read where it stands, under the menu. It is read on Releasing, where a hard story's words belong */
-  const sub = await p.evaluate(() => [...document.querySelectorAll('#avrail .avr-sub, #avrail [data-avway]')].map(x => [x.offsetHeight, parseFloat(getComputedStyle(x).borderTopLeftRadius)]));
-  ok(sub.length === 5 && sub.every(x => x[0] >= 44 && x[1] >= 12), 'the five rail buttons are dressed and a finger tall on a phone: ' + JSON.stringify(sub));
+  const sub = await p.evaluate(() => [...document.querySelectorAll('#avrail .avr-sub, #avrail [data-avway]')].map(x => [x.offsetHeight, parseFloat(getComputedStyle(x, x.classList.contains('avr-sub') ? '::before' : null).borderTopLeftRadius)]));
+  ok(sub.length === 5 && sub.every(x => x[0] >= 44 && x[1] >= 10), 'the five rail buttons are dressed and a finger tall on a phone: ' + JSON.stringify(sub));
   await p.locator('#avrail [data-avway=rel]').click(); await p.waitForTimeout(1200);
   const rd = await p.evaluate(() => { const e = document.querySelector('#insight #insrd'), R = x => x.getBoundingClientRect(), k = e ? [...e.children].map(R).filter(r => r.height) : [], c = document.querySelector('#fst');
     return { n: k.length, cut: e ? e.scrollHeight - e.clientHeight : 1e9, col: k.every((r, i) => !i || r.top >= k[i - 1].bottom - 1), gap: e ? Math.round(R(e).top - R(document.getElementById('avrail')).bottom) : 1e9, card: !!c && c.offsetHeight > 100, said: ((document.querySelector('#insight .avi-q') || {}).textContent || '') }; });

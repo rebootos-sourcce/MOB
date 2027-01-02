@@ -2471,9 +2471,10 @@ body:not(.tab-field) .pol2{display:none}
    of the block and the block read as two things */
 .start>.pm-eye{margin:0 0 10px}
 .start[hidden]{display:none}
-.stbtn{display:block;width:100%;text-align:left;background:var(--sunk);border:1px solid var(--edge);
+.stbtn,.avi-c{display:block;width:100%;text-align:left;background:var(--sunk);border:1px solid var(--edge);
  border-radius:var(--r-s);padding:11px 13px;margin-bottom:7px;cursor:pointer;
  font:inherit;color:var(--ink);min-height:var(--tap)}
+.avi-c{box-sizing:border-box;cursor:default}
 .stbtn:hover{border-color:var(--gold);background:var(--panel-2)}
 .stbtn b{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
 .stbtn span{display:block;font-size:12.5px;line-height:1.5;color:var(--dim)}
@@ -13221,18 +13222,18 @@ html body.tab-field #accbtn .v,html body.tab-field .fzoom .fb-v{position:static!
 html body.tab-field #fdock>#keytop,html body.tab-field #fdock>.fdrow,html body.tab-field #fdock>#fdial,
 html body.tab-field #fdock>#actbar,html body.tab-field #fdock>#keylo{display:none!important}
 html body.tab-field #frows{display:flex;flex-direction:column;gap:0;margin:4px 0 0}
-html body.tab-field .fr-s{display:flex;flex-direction:column;padding:7px 0 5px;border-top:1px solid rgba(27,23,20,.10)}
-html body.tab-field .fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A;margin:0 0 3px}
-html body.tab-field .fr-r{display:grid;grid-template-columns:20px 82px minmax(0,1fr) 44px;align-items:center;column-gap:10px;
+html body:is(.tab-field,.tab-intake) .fr-s{display:flex;flex-direction:column;padding:7px 0 5px;border-top:1px solid rgba(27,23,20,.10)}
+html body:is(.tab-field,.tab-intake) .fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:#57504A;margin:0 0 3px}
+html body:is(.tab-field,.tab-intake) .fr-r{display:grid;grid-template-columns:20px 82px minmax(0,1fr) 44px;align-items:center;column-gap:10px;
  width:100%;height:25px;min-height:0;margin:0;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;color:#1B1714;
  font:500 13px/18px var(--sans,inherit);text-align:left;cursor:default;font-variant-numeric:tabular-nums}
-html body.tab-field button.fr-r{cursor:pointer}
-html body.tab-field button.fr-r:hover{background:rgba(27,23,20,.04)}
-html body.tab-field .fr-r:focus-visible,html body.tab-field .fr-sw:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
-html body.tab-field .fr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--c)}
-html body.tab-field .fr-i svg{width:18px;height:18px}
-html body.tab-field .fr-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body.tab-field .fr-v{justify-self:end;font-size:14px;font-weight:500;color:#1B1714}
+html body:is(.tab-field,.tab-intake) button.fr-r{cursor:pointer}
+html body:is(.tab-field,.tab-intake) button.fr-r:hover{background:rgba(27,23,20,.04)}
+html body:is(.tab-field,.tab-intake) .fr-r:focus-visible,html body.tab-field .fr-sw:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
+html body:is(.tab-field,.tab-intake) .fr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--c)}
+html body:is(.tab-field,.tab-intake) .fr-i svg{width:18px;height:18px}
+html body:is(.tab-field,.tab-intake) .fr-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:is(.tab-field,.tab-intake) .fr-v{justify-self:end;font-size:14px;font-weight:500;color:#1B1714}
 html body.tab-field .fr-fl .fr-flr{grid-template-columns:20px minmax(0,1fr) 44px}
 html body.tab-field .fr-fl .fr-flr .fr-i{color:#1B1714}
 html body.tab-field .fr-sws{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
@@ -13381,16 +13382,16 @@ html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=ener
 html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd .lsec-ic{display:none}
 html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd:hover{color:#57504A;background:none}
 html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd i{width:7px;height:7px;margin-right:6px;border-width:0 2px 2px 0;border-style:solid;border-color:currentColor;transform:rotate(45deg)}
-html body.tab-field .lb-row{margin:12px -4px 0;padding:12px 0;border-top:1px solid #ECEAE7;border-bottom:1px solid #ECEAE7}
-html body.tab-field .lb::before{inset:6px 4px;background:#FFFFFF;border:1px solid #ECE9E5;box-shadow:none}
+html body:is(.tab-field,.tab-intake) .lb-row{margin:12px -4px 0;padding:12px 0;border-top:1px solid #ECEAE7;border-bottom:1px solid #ECEAE7}
+html body:is(.tab-field,.tab-intake) .lb::before{inset:6px 4px;background:#FFFFFF;border:1px solid #ECE9E5;box-shadow:none}
 /* RULES 141 AND 221, 21 December, his words: "if I press it, then it inverts", "On is
    black, everywhere... Never blue for on." Off is a white button with a black mark, on is
    a black button with a white mark. The comp (round 14) drew the off mark grey and the on
    state white; both predate the rulings, so the grey mark and the white on state are gone. */
-html body.tab-field .lb{color:#1B1714}
-html body.tab-field .lb[aria-pressed="true"]{color:#FFFFFF}
-html body.tab-field .lb[aria-pressed="true"]::before{background:#1B1714;border-color:#1B1714}
-@media (hover:hover){html body.tab-field .lb:hover::before{border-color:#8F8881}html body.tab-field .lb[aria-pressed="true"]:hover::before{border-color:#1B1714}}
+html body:is(.tab-field,.tab-intake) .lb{color:#1B1714}
+html body:is(.tab-field,.tab-intake) .lb[aria-pressed="true"]{color:#FFFFFF}
+html body:is(.tab-field,.tab-intake) .lb[aria-pressed="true"]::before{background:#1B1714;border-color:#1B1714}
+@media (hover:hover){html body:is(.tab-field,.tab-intake) .lb:hover::before{border-color:#8F8881}html body.tab-field .lb[aria-pressed="true"]:hover::before{border-color:#1B1714}}
 /* THE DRILL CARD ON THE PLATE, 22 December. A Field row that has a reading of its own (Energy,
    Action, Orientation, Flow) opens it in the right rail as a card, and the card wore a gold wash
    (rgba 223,204,126) that reads beige on Snow. Snow is the only lighting and has no cream: the
@@ -13431,20 +13432,20 @@ html body #rpanel .bm-val .nv5,html body #rpanel .bm-val .nv5 svg{flex:0 0 28px;
 html body #rpanel .rd-card .rd-top{background:linear-gradient(#FFFFFF 72%,rgba(255,255,255,0))}
 html body.tab-field #fdock{flex:1 0 auto;display:flex;flex-direction:column;margin:0;padding:0;min-height:0}
 html body.tab-field #frows{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;margin:0}
-html body.tab-field .fr-s{padding:13px 0 0;border-top:1px solid #ECEAE7;display:block}
-html body.tab-field .fr-s:first-child{border-top:0;padding-top:12px}
-html body.tab-field .fr-h,html body.st-full #stleft h2.fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F;margin:0 0 8px}
-html body.tab-field .fr-r,html body.st-full #stleft .st-pl.fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:-12px 0 -4px;padding:12px 0;font:var(--w-nav) 13px/18px var(--sans,inherit);color:#57504A}
-html body.tab-field .fr-s>.fr-r:last-child,html body.tab-field .fr-fl>.fr-flr,html body.st-full #stleft .st-pl-row>.st-pl.fr-r:last-child{margin-bottom:-12px}
-html body.tab-field button.fr-r:hover{background:none}
-html body.tab-field button.fr-r:hover .fr-n,html body.st-full #stleft .st-pl.fr-r:hover .fr-n{color:#1B1714}
-html body.tab-field .fr-i,html body.st-full #stleft .st-pl.fr-r .fr-i{width:20px;height:20px}
-html body.tab-field .fr-i svg,html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:20px;height:20px}
-html body.tab-field .fr-n,html body.st-full #stleft .st-pl.fr-r .fr-n{flex:none;overflow:visible;width:auto}
+html body:is(.tab-field,.tab-intake) .fr-s{padding:13px 0 0;border-top:1px solid #ECEAE7;display:block}
+html body:is(.tab-field,.tab-intake) .fr-s:first-child{border-top:0;padding-top:12px}
+html body:is(.tab-field,.tab-intake) .fr-h,html body.st-full #stleft h2.fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F;margin:0 0 8px}
+html body:is(.tab-field,.tab-intake) .fr-r,html body.st-full #stleft .st-pl.fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:-12px 0 -4px;padding:12px 0;font:var(--w-nav) 13px/18px var(--sans,inherit);color:#57504A}
+html body:is(.tab-field,.tab-intake) .fr-s>.fr-r:last-child,html body.tab-field .fr-fl>.fr-flr,html body.st-full #stleft .st-pl-row>.st-pl.fr-r:last-child{margin-bottom:-12px}
+html body:is(.tab-field,.tab-intake) button.fr-r:hover{background:none}
+html body:is(.tab-field,.tab-intake) button.fr-r:hover .fr-n,html body.st-full #stleft .st-pl.fr-r:hover .fr-n{color:#1B1714}
+html body:is(.tab-field,.tab-intake) .fr-i,html body.st-full #stleft .st-pl.fr-r .fr-i{width:20px;height:20px}
+html body:is(.tab-field,.tab-intake) .fr-i svg,html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:20px;height:20px}
+html body:is(.tab-field,.tab-intake) .fr-n,html body.st-full #stleft .st-pl.fr-r .fr-n{flex:none;overflow:visible;width:auto}
 /* the comp's CQ row is the lit one: its word in ink, DQ and the rest in the mid grey */
-html body.tab-field .fr-r[data-q=cq][data-tip-k=CQ] .fr-n{color:#1B1714}
-html body.tab-field .fr-r.lit .fr-n{color:#1B1714}
-html body.tab-field .fr-v,html body.st-full #stleft .st-pl.fr-r .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
+html body:is(.tab-field,.tab-intake) .fr-r[data-q=cq][data-tip-k=CQ] .fr-n{color:#1B1714}
+html body:is(.tab-field,.tab-intake) .fr-r.lit .fr-n{color:#1B1714}
+html body:is(.tab-field,.tab-intake) .fr-v,html body.st-full #stleft .st-pl.fr-r .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
  font:600 15px/20px var(--sans,inherit);font-variant-numeric:tabular-nums;color:#1B1714}
 /* the Field's rows hold a word, an arrow and five dots where the figure stood */
 html body.tab-field #frows .fr-v{width:auto;gap:5px;font:500 11px/20px var(--sans,inherit);color:#57504A;white-space:nowrap}
@@ -13674,16 +13675,16 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ich-nv svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ich-pc:not(#_){font-size:calc(20px * var(--tk))!important}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #rdrill-none:not(#_){font-size:calc(13px * var(--tk))}
-html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
-html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
-html body.tab-field :is(#lpanel,#rpanel,.top) .fr-v{font-size:calc(14px * var(--tk))}
+html body:is(.tab-field,.tab-intake) :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
+html body:is(.tab-field,.tab-intake) :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+html body:is(.tab-field,.tab-intake) :is(#lpanel,#rpanel,.top) .fr-v{font-size:calc(14px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #insharm:not(#_){font-size:calc(13px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #sumhello:not(#_){font-size:calc(13px * var(--tk))}
 html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd:not(#_){font-size:calc(11px * var(--tk))}
 html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd > span:not(#_){font-size:calc(11px * var(--tk))}
-html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
-html body.tab-field :is(#lpanel,#rpanel,.top) .fr-r{font-size:calc(13px * var(--tk))}
-html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+html body:is(.tab-field,.tab-intake) :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
+html body:is(.tab-field,.tab-intake) :is(#lpanel,#rpanel,.top) .fr-r{font-size:calc(13px * var(--tk))}
+html body:is(.tab-field,.tab-intake) :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
 html body.st-full #stleft h2.fr-h{font-size:calc(11px * var(--tk))}
 html body.st-full #stleft .st-pl.fr-r{font-size:calc(13px * var(--tk))}
 html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
@@ -13931,182 +13932,163 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!i
 /* the points on the figure: round, one mark per seat, no glow */
 }
 /* ============================================================
-   THE AVATAR'S LEFT MENU, 1 January 2027 (ui/avmenu.js). Four tiles, the three
-   layers, one bar, and the lit tile's own card under it. One system: corners 14
-   on a block and 20 on a card, gaps 8 inside and 16 between, and the grounds
-   --af --am --ar --ap --at --ab --aon come from AVM_TONE: day for Becoming,
-   night for Releasing, plain for the other three tiles.
+   THE AVATAR'S LEFT MENU, IN THE FIELD'S OWN PARTS, 2 January 2027 (ui/avmenu.js). His words: "that whole left menu, it
+   looks like nothing else in the rest of the site." White ground, the Field's tile strip (.lb-row, .lb), its sections and
+   rows (.fr-s, .fr-h, .fr-r: the Field's rules take this page in by name), the nav's pill switch and the site's small chip.
+   Nothing here paints a ground of its own. THE AVATAR'S INSIGHT (ui/avinsight.js) is the Field's column, and its cards
+   share .stbtn's own rule.
    ============================================================ */
+#avrail,html body.tab-intake #rpanel{--af:transparent;--am:var(--ink);--at:var(--ink);--ab:var(--sunk);--ar:var(--edge);--ap:transparent;--aon:var(--bg)}
 #avrail button:where([class^="avr-"]){margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;letter-spacing:inherit;min-height:0;cursor:pointer;text-align:left}
-#avrail{container-type:inline-size;font:400 16px/20px var(--sans,inherit);color:var(--tw-ink,#1B1714)}
+#avrail{display:flex;flex-direction:column;container-type:inline-size;font:450 13px/18px var(--sans,inherit);color:var(--ink)}
 #avrail svg{display:block;flex:none}
 #avrail .avr-ln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-#avrail button:focus-visible,#avrail input:focus-visible{outline:3px solid #2F8FB3;outline-offset:2px}
-.avr-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:none}
-#avrail .avr-tile{position:relative;height:68px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:14px;line-height:16px;letter-spacing:-.02em;white-space:nowrap}
-#avrail .avr-tile:hover{background:rgba(27,23,20,.04)}
-#avrail .avr-tile.avr-on{background:#1B1714;color:#FFFFFF;box-shadow:none}
+#avrail button:focus-visible,#avrail input:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
+/* the strip: the Field's tile, its radius, height and gap, with the name under it */
+#avrail .avr-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;margin:0 -4px;padding:0 0 8px;border-top:0;flex:none}
+.avr-tiles,.avr-lays{display:contents}
+#avrail :is(.avr-strip,.avr-kinds) .lb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-width:0;height:52px;padding:5px 0 0;margin:0;border:0;background:none;cursor:pointer}
+#avrail :is(.avr-strip,.avr-kinds) .lb::before{inset:0 4px auto 4px;height:32px}
+#avrail :is(.avr-strip,.avr-kinds) .lb>svg{width:21px;height:21px;stroke-width:1.8}
+#avrail :is(.avr-strip,.avr-kinds) .lb>span:not(.lk-mk){position:relative;font:600 11px/14px var(--sans,inherit);letter-spacing:-.01em;color:var(--mid);white-space:nowrap}
+#avrail .avr-lay>svg{height:18px!important;margin:1.5px 0}
+/* the four pages of the menu: black, and the one that is up is the nav's light blue */
+html body #avrail .avr-tile{color:#FFFFFF}
+html body #avrail .avr-tile::before{background:#1B1714;border-color:#1B1714}
+html body #avrail .avr-tile[aria-pressed=true]{color:var(--nav-on)}
+html body #avrail .avr-tile[aria-pressed=true]::before{background:var(--nav-pill);border-color:var(--nav-pill)}
 /* a ring while something waits there: a quest to answer, or a question from SeaQ */
-#avrail .avr-tile[data-avq=wait]::after{content:"";position:absolute;inset:0;border:2px solid #D14743;border-radius:14px;pointer-events:none}
+#avrail .avr-tile[data-avq=wait]::after{content:"";position:absolute;left:1px;right:1px;top:-3px;height:38px;border:2px solid #D14743;border-radius:12px;box-sizing:border-box;pointer-events:none}
 #avrail .avr-tile[data-avtile=quest][data-avq=wait]::after{border-color:#2FB584}
-.avr-lays{margin-top:8px;height:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);flex:none}
-#avrail .avr-lay{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;font-size:15px;border-radius:14px}
-#avrail .avr-lay>*{opacity:.45}#avrail .avr-lay.avr-on>*{opacity:1}
-.avr-lay+.avr-lay::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:rgba(27,23,20,.10)}
-.avr-lay.avr-on::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;border-radius:999px;background:var(--l)}
-.avr-bar{margin:16px 0;height:1px;background:rgba(27,23,20,.22);flex:none}
-.avr-low{display:flex;flex-direction:column;color:var(--at);flex:none;--ink:var(--at);--edge:var(--ar);--sunk:var(--ar);--gold:var(--at);--accent:var(--at);--on-accent:var(--af)}
-/* inside what scrolls the ring is drawn on the inside, so an edge never cuts it */
-#avrail :is(.avr-rows,.avr-sheet) :is(button,input):focus-visible{outline-offset:-3px}
-/* the two sides, one always lit, and the lit one runs into the card */
-.avr-sw{display:flex;gap:8px;height:68px;flex:none}
-#avrail .avr-half{display:flex;align-items:center;justify-content:center;gap:8px;height:60px;flex:0 0 138px;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(27,23,20,.10);background:#FFFFFF;color:#4B4A5E;font-size:16px;font-weight:500;letter-spacing:-.01em}
-#avrail .avr-half.avr-on{position:relative;height:68px;flex:1;border-radius:20px 20px 0 0;background:var(--af);color:var(--am);box-shadow:none;font-size:20px;gap:12px}
-.avr-half.avr-on::after{content:"";position:absolute;bottom:0;width:14px;height:14px}
-.avr-be .avr-half.avr-on::after{right:-14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--af) 14px)}
-.avr-rel .avr-half.avr-on::after{left:-14px;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--af) 14px)}
-.avr-card{background:var(--af);border-radius:20px;padding:16px;display:flex;flex-direction:column}
-.avr-be+.avr-card{border-top-left-radius:0}.avr-rel+.avr-card{border-top-right-radius:0}
-.avr-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin-bottom:16px}
-/* Questions across the top, the two tests side by side under it: three in a row broke each test's name over two lines */
-.avr-three:has(>[data-avtalk]){grid-template-columns:repeat(2,minmax(0,1fr))}
-#avrail .avr-three>.avr-go[data-avtalk]{grid-column:1/-1;flex-direction:row;height:52px;gap:12px}
-#avrail .avr-sub,#avrail .avr-go{height:84px;border-radius:14px;color:#15110F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;line-height:18px}
-#avrail .avr-go{background:var(--ab);gap:12px}#avrail .avr-go svg{width:26px;height:26px;stroke-width:1.7}#avrail .avr-go.avr-on{background:#1B1714;color:#FFFFFF}
-#avrail .avr-sub.avr-on{box-shadow:0 0 0 2px var(--af),0 0 0 5px var(--at)}
-/* Warrior, Creator and Leader are small tags, the mark and the word on one line, 2 January 2027 (his words: "these tag icons
-   are just taking up a lot of fucking space. What if we have 6 of them"). Six take two rows inside the height three took */
-#avrail .avr-three>.avr-sub{height:44px;flex-direction:row;gap:4px;border-radius:999px;font-size:14px;white-space:nowrap;min-width:0}
-#avrail .avr-three>.avr-sub svg{width:16px;height:16px;flex:none}
-.avr-three:has(>.avr-sub){row-gap:4px}
-#avrail .avr-three:has(>.avr-sub:nth-child(4))>.avr-sub{height:40px}
+@container (max-width:359px){#avrail .avr-strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.avr-low{display:flex;flex-direction:column;flex:none}
+/* Becoming and Releasing: the nav's own pill switch */
+.avr-sw{display:flex;height:44px;flex:none;border-radius:999px;background:linear-gradient(var(--nav-track),var(--nav-track)) 0 50%/100% 40px no-repeat}
+#avrail .avr-half{flex:1 1 0;height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;border:4px solid transparent;border-radius:999px;background-clip:padding-box;font:550 13px/18px var(--sans,inherit);color:var(--ink)}
+#avrail .avr-half.avr-on{background:var(--nav-pill);background-clip:padding-box;color:var(--nav-on)}
+.avr-card{display:flex;flex-direction:column}
+/* Warrior, Creator and Leader: a section label and the same tile, six to a row, in the Compass's deep seat colors */
+#avrail .avr-kinds{border-top:1px solid #ECEAE7;margin-top:8px;padding-top:12px;flex:none}
+#avrail .avr-kinds>.fr-h{margin:0 0 8px}
+html body.snowdark #avrail .avr-sub{color:#FFFFFF}
+html body.snowdark #avrail .avr-kinds{border-top-color:rgb(41,49,52)}
+#avrail :is(.avr-refine,.avr-purpose,.avr-quest) .avr-card>.fr-s:first-child{border-top:0;margin-top:0}
+.avr-kinds>.avr-three{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:4px;margin:0}
+@container (max-width:319px){#avrail .avr-kinds .lb>span{letter-spacing:-.03em;font-size:10.5px}}
+html body #avrail .avr-sub{color:#FFFFFF}
+html body #avrail .avr-sub::before{background:var(--tile);border-color:var(--tile)}
+html body #avrail .avr-sub[aria-pressed=true]::before{background:var(--tile);border-color:var(--tile);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--nav-pill)}
+/* the rows are the Field's (.fr-r). A section's hairline, no line between two rows */
 .avr-rows{display:flex;flex-direction:column;scrollbar-width:none}.avr-rows::-webkit-scrollbar,.avr-sheet::-webkit-scrollbar{display:none}
-.avr-g{border-top:1px solid var(--ar);flex:none}.avr-g:first-child,.avr-g.avr-open,.avr-g.avr-open+.avr-g{border-color:transparent}
-.avr-g.avr-open{border-radius:14px;background:var(--ap)}
-#avrail .avr-r{width:100%;height:56px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;column-gap:16px;padding:0 8px;font-size:16px;border-radius:14px}
-#avrail .avr-r>svg{justify-self:center}
-#avrail .avr-r:hover{background:var(--ar)}#avrail .avr-open>.avr-r:hover{background:none}
-.avr-e{display:flex;align-items:center;gap:8px;font-size:15px}.avr-no{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
-.avr-bd{padding:0 8px 16px}.avr-qb>p{margin:0;font-size:15px}.avr-its{padding-bottom:8px}
-.avr-kept{margin:0 0 16px;font-size:15px;line-height:20px}.avr-kept:last-child{margin-bottom:0}
-.avr-tags{display:flex;flex-wrap:wrap;gap:8px}
-.avr-tg{height:44px;max-width:100%;border-radius:999px;display:flex;align-items:center;padding-left:16px;font-size:15px;background:var(--cf,var(--ab));box-shadow:inset 0 0 0 1px var(--cs,var(--ar))}
-#avrail .avr-x{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px}
-#avrail .avr-sg,#avrail .avr-ad{height:44px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;font-size:15px}
-#avrail .avr-sg{border:1px dashed var(--cs)}#avrail .avr-ad{background:var(--at);color:var(--af);font-weight:500}
-#avrail .avr-in{width:100%;height:44px;box-sizing:border-box;margin:0;border:0;border-radius:14px;padding:0 16px;font:400 16px/20px var(--sans,inherit);color:var(--at);background:var(--ab);box-shadow:inset 0 0 0 1px var(--am)}
-#avrail .avr-in::placeholder{color:var(--at);opacity:.7}
-.avr-pick{width:100%;max-height:340px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;scrollbar-width:thin;scrollbar-color:var(--am) transparent}
-.avr-nil{font-size:15px;line-height:44px;padding:0 8px}
+#avrail .avr-rows.fr-s{display:flex;flex-direction:column;margin-top:8px;padding:12px 0 2px}
+.avr-g{flex:none}
+#avrail .fr-r{flex:none}
+#avrail .fr-r>.fr-v{width:auto;white-space:nowrap;gap:6px}
+#avrail .fr-r>.fr-v>svg{width:18px;height:18px}
+#avrail .avr-field .fr-r .fr-n{color:var(--mid)}#avrail .avr-field .fr-i{color:var(--dim)}
+.avr-bd{padding:8px 0 8px 30px;margin-bottom:4px}.avr-qb>p{margin:0}.avr-field>.avr-bd{padding:0 0 0 0}
+.avr-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin-bottom:8px}
+/* Questions across the top, the two tests side by side under it: three in a row broke each test's name over two lines */
+.avr-three:has(>[data-avtalk]){grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+#avrail .avr-three>.avr-go[data-avtalk]{grid-column:1/-1;flex-direction:row;height:44px;gap:12px}
+#avrail .avr-go{height:64px;border-radius:var(--r-s);border:1px solid var(--edge);background:var(--sunk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:550 13px/18px var(--sans,inherit)}
+#avrail .avr-go svg{width:20px;height:20px;stroke-width:1.7}#avrail .avr-go.avr-on{background:#1B1714;border-color:#1B1714;color:#FFFFFF}
+.avr-kept{margin:0 0 8px;font:450 13px/18px var(--sans,inherit);color:var(--mid)}.avr-kept:last-child{margin-bottom:0}
+.avr-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.avr-tg{height:28px;max-width:100%;display:inline-flex;align-items:center;padding:0 0 0 10px!important}
+#avrail .avr-x{width:44px;height:44px;margin:-8px -8px -8px -8px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px}
+#avrail .avr-sg,#avrail .avr-ad{height:44px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;padding:0 12px}
+#avrail .avr-sg{border:1px dashed var(--cs)}#avrail .avr-ad{background:var(--ink);color:var(--bg);font-weight:600}
+#avrail .avr-in{width:100%;height:44px;box-sizing:border-box;margin:0;border:1px solid var(--edge-2);border-radius:var(--r-s);padding:0 12px;font:400 16px/20px var(--sans,inherit);color:var(--ink);background:var(--sunk)}
+#avrail .avr-in::placeholder{color:var(--mid)}
+.avr-pick{width:100%;max-height:340px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;scrollbar-width:thin}
+.avr-nil{line-height:44px;padding:0 8px}
 .avr-sheet{scrollbar-width:none}
-#avrail .avr-bk{height:44px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--am)}
-#avrail .avr-sheet h3{margin:0;font:600 20px/25px var(--sans,inherit);color:inherit}
-#avrail h4{margin:16px 0 8px;font:600 16px/20px var(--sans,inherit);color:inherit}
+#avrail .avr-bk{height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
+#avrail .avr-sheet h3{margin:0;font:600 14px/20px var(--sans,inherit);color:inherit}
+#avrail h4{margin:16px 0 8px;font:600 11px/14px var(--sans,inherit);letter-spacing:.04em;color:var(--mid)}
 .avr-sec{margin-bottom:16px;flex:none}.avr-sec:last-child{margin-bottom:0}#avrail .avr-sec>h4{margin-top:0}
-.avr-it,#avrail .avr-it{min-height:44px;border-radius:14px;background:var(--ab);display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;font-size:15px;line-height:20px;padding:0 0 0 16px;margin-bottom:8px}
-.avr-it>span{padding:12px 0;overflow-wrap:anywhere}.avr-it.avr-dim{background:var(--af)}
-#avrail .avr-it.avr-dash{background:none;border:1px dashed var(--am);width:100%;grid-template-columns:16px minmax(0,1fr);gap:8px;padding:0 16px}
-.avr-dot{display:block;width:10px;height:10px;border-radius:999px;background:var(--at);margin-right:8px}
-.avr-law{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;font-size:15px;min-height:32px;padding:0 8px 0 0}
+.avr-it,#avrail .avr-it{min-height:44px;border-radius:var(--r-s);border:1px solid var(--edge);background:var(--sunk);display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;padding:0 0 0 12px;margin-bottom:8px}
+.avr-it>span{padding:12px 0;overflow-wrap:anywhere}
+#avrail .avr-it.avr-dash{background:none;border:1px dashed var(--edge-2);width:100%;grid-template-columns:16px minmax(0,1fr);gap:8px;padding:0 12px}
+.avr-dot{display:block;width:8px;height:8px;border-radius:999px;background:var(--ink)}
+.avr-law{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;min-height:32px}
 .avr-law i{display:block;height:8px;border-radius:999px;background:var(--ar);overflow:hidden}.avr-law b{display:block;height:8px;border-radius:999px}
 .avr-tys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#avrail .avr-ty{height:44px;border-radius:14px;background:var(--ab);font-size:14px;text-align:center}
+#avrail .avr-ty{height:44px;border-radius:var(--r-s);background:var(--sunk);font-size:12.5px;text-align:center}
 #avrail .avr-ty.qst-two{box-shadow:inset 0 0 0 2px #1B1714}#avrail .avr-ty.avr-on{background:#1B1714;color:#FFFFFF;box-shadow:none}
-.avr-purpose .avr-r,#avrail .avr-purpose .avr-r{height:50px}
 /* a quest's name takes a second line when it needs one, and the row grows with it */
-#avrail .avr-rows.qst .avr-r{height:auto;min-height:48px;padding-top:8px;padding-bottom:8px;line-height:20px}
-/* the turn from one side to the other: the lit half slides over, its mark is drawn, and the grounds change under them */
+#avrail .avr-rows.qst .fr-r{height:auto;min-height:44px;padding-right:56px}#avrail .avr-rows.qst .fr-r .fr-n{flex:1 1 0;white-space:normal;min-width:0}
+/* the turn from one side to the other: the lit half slides over and its mark is drawn */
 [data-avturn] .avr-half.avr-on{animation:avrSlide 320ms cubic-bezier(.4,0,.2,1)}
 [data-avturn=rel] .avr-half.avr-on{--avr-dx:-60px}[data-avturn=be] .avr-half.avr-on{--avr-dx:60px}
 [data-avturn] .avr-half.avr-on path{stroke-dasharray:1;animation:avrMark 420ms cubic-bezier(.4,0,.2,1)}
-[data-avturn] .avr-card{animation:avrTone 400ms ease-out}
 @keyframes avrSlide{from{transform:translateX(var(--avr-dx));opacity:.4}to{transform:none;opacity:1}}
 @keyframes avrMark{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes avrTone{from{opacity:.25}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){[data-avturn] :is(.avr-half.avr-on,.avr-card){animation:avrTone 200ms ease-out!important}}
-/* a narrow rail: a 1440 screen, or a small phone */
-@container (max-width:320px){#avrail .avr-half{flex-basis:124px;font-size:15px}#avrail .avr-half.avr-on{font-size:18px;gap:8px}}
+@media (prefers-reduced-motion:reduce){[data-avturn] .avr-half.avr-on{animation:avrTone 200ms ease-out!important}}
 @media (min-width:901px){
 .avr-low,.avr-card{flex:1 1 auto;min-height:0}
 .avr-rows,.avr-sheet{flex:1 1 auto;min-height:0;overflow-y:auto}
+/* the Field's own pitch, 45 a row, drawing in to 28 (the row's own overlap) where the screen is short */
+#avrail .avr-seats>.avr-g{flex:0 1 45px;min-height:28px}
+#avrail .avr-seats>.avr-g.avr-open{flex:0 0 auto}
+#avrail .avr-seats>.avr-g.avr-open>.avr-bd{padding-bottom:16px}
 }
-/* under 1000 high all seven rows still stand in sight, and shorter than that the bar says there is more */
-@media (min-width:901px) and (max-height:999px){#avrail :is(.avr-sub,.avr-go){height:68px;gap:4px}#avrail .avr-sub svg{width:32px;height:32px}#avrail .avr-r,#avrail .avr-purpose .avr-r{height:44px}}
-@media (min-width:901px) and (max-height:999px){.avr-rows,.avr-sheet{scrollbar-width:thin;scrollbar-color:var(--am) transparent}:is(.avr-rows,.avr-sheet)::-webkit-scrollbar{display:block;width:6px}}
-/* 800 high is a common laptop: everything over the seven points draws in, so Sacral and Root are not left under the screen's
-   foot. No press goes under 44 */
-@media (min-width:901px) and (max-height:860px){#avrail .avr-tile{height:48px;gap:2px}.avr-bar{margin:6px 0}
-.avr-sw{height:52px}#avrail .avr-half{height:44px}#avrail .avr-half.avr-on{height:52px;font-size:18px}
-#avrail .avr-card{padding-top:8px;padding-bottom:8px}#avrail .avr-three{margin-bottom:8px}#avrail :is(.avr-sub,.avr-go){height:52px;gap:0}#avrail .avr-sub svg{width:28px;height:28px}
-/* Whole's own words stay on one line here, the next one cut at the edge and swiped to: two lines of them put Root under the foot */
-.avr-rows [data-avrow=whole]+.avr-bd .avr-tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.avr-rows [data-avrow=whole]+.avr-bd .avr-tg{flex:none}}
-@media (min-width:901px) and (max-height:999px){#avrail .avr-three:has(>.avr-sub:nth-child(4))>.avr-sub{height:32px}}
-@media (min-width:901px) and (max-height:860px){#avrail .avr-three:has(>.avr-sub:nth-child(4))>.avr-sub{height:24px}}
-@container (max-width:320px){#avrail .avr-tile{font-size:13px;letter-spacing:-.03em}}
-#avrail{display:flex;flex-direction:column}
+/* the Field's row rules are the desktop's. On a phone the same row, said here, a finger tall and with no overlap */
+@media (max-width:900px){
+#avrail .fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:0;padding:0;border:0;background:none;color:var(--mid);text-align:left;font:550 13px/18px var(--sans,inherit);cursor:pointer}
+#avrail .fr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--c,var(--ink))}#avrail .fr-i svg{width:20px;height:20px}
+#avrail .fr-n{white-space:nowrap;color:var(--ink)}
+#avrail .fr-r>.fr-v{position:absolute;right:0;top:12px;height:20px;display:flex;align-items:center;font:600 15px/20px var(--sans,inherit);font-variant-numeric:tabular-nums;color:var(--ink)}
+#avrail .fr-h{font:600 11px/14px var(--sans,inherit);letter-spacing:.04em;color:var(--mid)}
+}
 
 /* ============================================================
    THE AVATAR'S INSIGHT, 1 January 2027 (ui/avinsight.js). The column wears the
    menu's ground (--af and the rest, set on #rpanel by avsPanePaint), so the
    two turn together: what is picked, one line, their own words, one press.
    ============================================================ */
-html body.tab-intake #rpanel[data-avtone]{background:var(--af)!important;color:var(--at);border:0!important;border-radius:20px;box-shadow:none!important;transition:background-color 400ms ease-out}
-html body.tab-intake #rpanel[data-avtone] .lsec{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
 /* an unread record says so and has one press, so the list of places to start stays off this page */
 html body.tab-intake #rpanel #start{display:none!important}
-html body.tab-intake #rpanel[data-avtone] .lsec-hd{background:none!important;color:var(--at)!important;border:0!important}
-html body.tab-intake #rpanel[data-avtone] .lsec-hd span{color:var(--at)!important}
-html body.tab-intake #rpanel[data-avtone] #insharm{background:var(--ab)!important;color:var(--at)!important;border-radius:999px;width:60px!important;justify-content:center}
-html body.tab-intake #rpanel[data-avtone=night] :is(#insharm circle,#sumhello .sth-ring,#sumhello .sth-ring2){stroke:var(--at)!important}
-html body.tab-intake #rpanel[data-avtone=night] #sumhello .sth-dot{fill:var(--at)!important}
-html body.tab-intake #rpanel[data-avtone=night] #sumhello{box-shadow:inset 0 0 0 1px var(--ar)}
-html body.tab-intake #rpanel[data-avtone] :is(#insdisp,#insight){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--at)}
-html body.tab-intake #rpanel .avi{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;font:400 16px/22px var(--sans,inherit);color:var(--at)}
+html body.tab-intake #rpanel .avi{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;font:450 13px/19px var(--sans,inherit);color:var(--ink)}
 .avi svg{display:block;flex:none}.avi .avr-ln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.avi-hero{flex:none;border-radius:14px;background:var(--ab);padding:16px;display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:16px;align-items:center}
-.avi-rd,.avi-sq{width:96px;height:96px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--af)}.avi-sq{border-radius:14px;color:#15110F}
-.avi-nm{font-size:25px;line-height:30px;font-weight:600;letter-spacing:-.01em}.avi-ab{margin:4px 0 0;font-size:16px;line-height:20px;text-wrap:balance}
-.avi-low{box-sizing:border-box;width:100%;min-height:56px;margin:24px 0 0;padding:8px 16px;border:0;border-radius:14px;background:var(--ab);color:inherit;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;column-gap:16px;text-align:left;font:400 16px/20px var(--sans,inherit);cursor:pointer}.avi-low b{font-weight:600}.avi-low i{display:block;font-style:normal;font-size:15px;line-height:20px}.avi-low:focus-visible{outline:3px solid #2F8FB3;outline-offset:2px}
-.avi-ns{display:flex;gap:16px;margin-top:8px}.avi-ns b{display:block;height:32px;font-size:30px;line-height:32px;font-weight:600;letter-spacing:-.02em;color:var(--am)}.avi-ns .avi-f{display:flex;align-items:center}.avi-ns span{font-size:15px;line-height:20px;white-space:nowrap}
-html body.tab-intake #rpanel .avi h2{margin:32px 0 0;font:600 31px/41px var(--sans,inherit);letter-spacing:-.012em;color:inherit;text-wrap:pretty}
-/* the day's reading is sentences, not a headline: at headline size it ran off the foot of the panel */
-html body.tab-intake #rpanel .avi h2[data-day]{font-size:19px;line-height:27px;font-weight:500;letter-spacing:0}
-.avi-q{margin:24px 0 16px;padding-left:16px;border-left:3px solid var(--am);font-size:19px;line-height:28px;overflow-wrap:anywhere}
+.avi .fr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;color:var(--c,var(--ink))}.avi .fr-i svg{width:20px;height:20px}
+.avi>*{flex:none}
+.avi-hd{display:flex;align-items:center;gap:8px}
+.avi-nm{font-size:14px;line-height:20px;font-weight:600}.avi-ab{margin:3px 0 0;font-size:12.5px;line-height:19px;color:var(--dim)}
+.avi-ns{display:flex;gap:24px;margin-top:10px}.avi-ns b{display:block;height:28px;font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.avi-ns .avi-f{display:flex;align-items:center}.avi-ns .avi-f svg{width:24px;height:24px}.avi-ns span{display:block;font-size:12.5px;line-height:19px;color:var(--dim)}
+.avi-low{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:var(--tap)}.avi-low span{flex:1 1 0;min-width:0}.avi-low i{display:block;font-style:normal;font-size:12.5px;line-height:18px;color:var(--dim)}.avi-low b{font-size:15px}
+html body.tab-intake #rpanel .avi h2{margin:0 0 7px;padding:11px 13px;background:var(--sunk);border:1px solid var(--edge);border-radius:var(--r-s);font:600 14px/21px var(--sans,inherit);letter-spacing:0;color:inherit;text-wrap:pretty}
+html body.tab-intake #rpanel .avi h2[data-day]{font-weight:500}
+.avi-q{font-size:13.5px;line-height:20px;overflow-wrap:anywhere}
 /* the cards' own sheet sets this too; said here so the column is laid out the same with or without them */
 html body.tab-intake #rcol{position:relative}
-.avi-kept{flex:none;margin-top:16px;border-radius:14px;background:var(--ab);padding:16px;overflow-wrap:anywhere}.avi-kept h3{margin:0 0 8px;font:600 16px/22px var(--sans,inherit);color:var(--am)}.avi-kept :is(ul,p){list-style:none;margin:0;padding:0;font-size:17px;line-height:25px}.avi-kept li+li{margin-top:8px}
-.avi-go{margin-top:24px;flex:none;border-radius:14px;background:var(--ab);padding:16px;font-size:18px;line-height:25px}.avi-go>span{display:block;margin-bottom:16px;overflow-wrap:anywhere}
-.avi-bt{box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:8px 16px;border:0;border-radius:999px;background:var(--am);color:var(--aon);display:flex;align-items:center;justify-content:center;gap:8px;font:600 16px/22px var(--sans,inherit);cursor:pointer}
-.avi-bt.avi-did{background:none;color:var(--am);box-shadow:inset 0 0 0 1px var(--am)}
-.avi-bt:focus-visible{outline:3px solid #2F8FB3;outline-offset:2px}
+.avi-kept{overflow-wrap:anywhere}html body.tab-intake #rpanel .avi-kept h3{margin:8px 0 7px}.avi-kept ul{list-style:none}.avi-kept p{margin:0 0 7px}
+.avi-go>span{display:block;margin-bottom:10px;overflow-wrap:anywhere}
+.avi-bt{box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:8px 16px;border:1px solid var(--ink);border-radius:var(--r-s);background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;gap:8px;font:600 14px/20px var(--sans,inherit);cursor:pointer}
+.avi-bt.avi-did{background:none;color:var(--ink)}
+.avi-bt:focus-visible{outline:2px solid #2F6E92;outline-offset:2px}
 .avi-in{animation:aviIn 400ms ease-out}@keyframes aviIn{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.avi-in{animation:aviIn 200ms ease-out!important}html body.tab-intake #rpanel[data-avtone]{transition:none}}
-/* on a phone the header is the desktop's: its word, its two drawings, 8 over the card */
+@media (prefers-reduced-motion:reduce){.avi-in{animation:aviIn 200ms ease-out!important}}
+/* a field point's card is the panel while it is up, as a body part's is on the Body page */
+html body.tab-intake #rpanel:has(#rdrill .rd-card) #insight{display:none!important}
+html body.tab-intake #rpanel>.lsec[data-sec=sel]:has(#rdrill .rd-card){display:block!important}
+/* on a phone the header is the desktop's: its word and its two drawings */
 @media (max-width:900px){
+html body.tab-intake #rpanel :is(#insdisp,#insight){background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 html body.tab-intake #rpanel[data-avtone] .lsec-hd{height:60px;min-height:60px;box-sizing:border-box;padding-bottom:8px}
 html body.tab-intake #rpanel[data-avtone] .lsec-hd>span{font-size:20px!important;line-height:26px}
 html body.tab-intake #rpanel[data-avtone] .lsec-hd>span .lsec-ic{display:none}
 html body.tab-intake #rpanel :is(#insharm>svg:not(.ihz-g),#sumhello>svg:not(.cqi)){display:none!important}
 html body.tab-intake #rpanel #insharm>svg.ihz-g{display:block!important;width:28px;height:24px}
-html body.tab-intake #rpanel #sumhello{background:#1B1714!important;color:#FFFFFF!important;box-shadow:none}
 html body.tab-intake #rpanel #sumhello>svg.cqi{display:block!important;width:24px;height:24px}
 }
 @media (min-width:901px){
-html body.tab-intake #rpanel[data-avtone]{padding:0 16px 16px!important}
 html body.tab-intake #rpanel #insight:has(>.avi){height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 84px - var(--rvc,0px));flex:none;display:flex;flex-direction:column}
 #insight>.avi{flex:1 1 auto;min-height:0;flex-wrap:nowrap;overflow-y:auto;scrollbar-width:none}#insight>.avi::-webkit-scrollbar{display:none}
-.avi>*{flex:none}
-.avi>.avi-go{margin-top:auto;position:sticky;bottom:0}
+.avi>.avi-go{position:sticky;bottom:0}
 }
-/* a laptop's column is narrow and short: the same parts, one size down, so the one press is always in sight */
-@media (min-width:901px) and (max-width:1799px),(min-width:901px) and (max-height:960px){
-.avi-hero{grid-template-columns:64px minmax(0,1fr);column-gap:12px;padding:16px 12px}
-.avi-rd,.avi-sq,.avi-hero>svg{width:64px;height:64px}.avi-rd svg,.avi-sq svg{max-width:40px;max-height:40px}
-.avi-nm{font-size:21px;line-height:26px}.avi-ns{gap:12px;margin-top:4px}.avi-ns b{font-size:25px;height:28px;line-height:28px}
-html body.tab-intake #rpanel .avi h2{margin-top:24px;font-size:25px;line-height:33px}
-.avi-q{margin:16px 0;font-size:17px;line-height:25px}.avi-go{margin-top:16px;font-size:17px;line-height:23px}.avi-go>span{margin-bottom:12px}
-}
-@media (min-width:901px) and (max-width:1399px){.avi-hero{grid-template-columns:48px minmax(0,1fr);column-gap:8px;padding:12px 8px}.avi-rd,.avi-sq,.avi-hero>svg{width:48px;height:48px}.avi-rd svg,.avi-sq svg{max-width:32px;max-height:32px}.avi-ns{gap:8px}}
 
 /* ============================================================
    THE RAIL'S COORDINATOR PASS, 20 December. Release and Become wear the tiles'
