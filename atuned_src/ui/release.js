@@ -447,7 +447,9 @@ function relRefTail(at,head){
  var t=String(head||'');
  if(t.indexOf(REL_KNOW)===0){
   var m=t.slice(REL_KNOW.length).split(/\.\s/)[0].replace(/\s+at this address\.?$/,'').replace(/\.$/,'').trim();
-  if(m&&m.split(/\s+/).length<=8)return m;}
+  /* twelve, qrTailOk's own cap: at eight a truth like "okay with how I look
+     when I face the mirror" was swapped for "moving toward" a law's opposite */
+  if(m&&m.split(/\s+/).length<=12)return m;}
  var o=relOpp(at&&at.n); return o?'moving toward '+String(o).toLowerCase():'';}
 
 /* what the allowance says is left, read the same way Settings reads it.

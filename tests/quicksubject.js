@@ -106,7 +106,7 @@ if(!old){
  for(const s of E.QR_SUBJECT.concat(Object.values(E.QR_SUBJECT_ANY))){
   const bad=[]; const rows=s.pairs.split(';').map(p=>p.split('|'));
   ok(s.id+' holds 50 releases without repeating',rows.length*s.trig.length>=100);
-  rows.forEach(r=>s.trig.forEach(g=>{if(!E.qrTailOk(r[0]+' '+g,false))bad.push(r[0]+' '+g);if(!E.qrTailOk(r[1]+' '+g,true))bad.push('T '+r[1]+' '+g);}));
+  rows.forEach(r=>s.trig.forEach(g=>{if(!E.qrTailOk(r[0]+' '+g,false))bad.push(r[0]+' '+g);if(!E.qrTailOk(r[1]+' '+g,true,12))bad.push('T '+r[1]+' '+g);}));
   ok(s.id+' every line passes the tail rule: '+bad.slice(0,4).join(' ; '),!bad.length);}}
 console.log(n+' sentences, '+presets+' presets. '+P+' passed, '+F+' failed');
 process.exit(F?1:0);
