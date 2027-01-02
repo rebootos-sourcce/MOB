@@ -236,14 +236,14 @@ async function fieldNightGate(browser,FILE,ok,booted){
   finally{P.drawImage=o;} return n;});
  ok(selfLays===0,'ATMOSPHERE one repaint never draws the Field canvas onto itself, '+selfLays);
  /* THE WEB AT REST IS A WHISPER, AND STILL THERE TO TOUCH, 2 January: "what's going on with those lines in the back of my
-   field? ... more transparent?" Derek's own lines, nothing picked: the crisscross under a fifteenth, the person's own
-   curves under a quarter, and a point on a faint line is still found. */
+   field? ... more transparent?" Derek's own lines, nothing picked: the crisscross at a tenth, the person's own
+   curves near a third (up from 0.05 and 0.22 the same day, "bring their opacity up by about 10%"), and a point on a faint line is still found. */
  const web=await pg.evaluate(async()=>{const was=S.who,i=PEOPLE.findIndex(x=>x.nm==='Derek'); loadP(i); S.who=i; setTab(TAB.FIELD); render();
   await new Promise(r=>setTimeout(r,1800)); DRAW_SIG=null; draw(computeSeen());
-  const L=PUL.map(p=>p.a), faint=PUL.filter(p=>p.a<0.06&&p.a>WEB_SEEN);
+  const L=PUL.map(p=>p.a), faint=PUL.filter(p=>p.a<0.11&&p.a>WEB_SEEN);
   const hit=faint.filter(p=>{const u=.5,q=p.qx!==undefined; const x=q?.25*p.x0+.5*p.qx+.25*p.x1:(p.x0+p.x1)/2, y=q?.25*p.y0+.5*p.qy+.25*p.y1:(p.y0+p.y1)/2; return !!threadAt(x,y);}).length;
   const o={n:L.length,max:Math.max(...L),faint:faint.length,hit:hit}; loadP(was); S.who=was; setTab(TAB.FIELD); render(); await new Promise(r=>setTimeout(r,600)); return o;});
- ok(web.n>20&&web.max<0.27&&web.faint>=web.n*.5,'WEB at rest the lines sit back, loudest '+web.max.toFixed(3)+', '+web.faint+' of '+web.n+' barely there');
+ ok(web.n>20&&web.max>0.27&&web.max<0.37&&web.faint>=web.n*.5,'WEB at rest the lines sit back, loudest '+web.max.toFixed(3)+', '+web.faint+' of '+web.n+' barely there');
  ok(web.hit===web.faint,'WEB a faint line can still be touched, '+web.hit+' of '+web.faint);
  /* THE FLOOR WAS 0.3, and the resting web is now thinner on purpose (2 January, ui/wheel.js WEB_REST 0.15:
    "those fucking lines that are running zigzag"), which is more faint paint in the same share. Measured on

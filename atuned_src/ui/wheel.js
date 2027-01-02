@@ -1068,9 +1068,12 @@ const THREAD_NEAR=4;
    address threads) drops to WEB_REST. The thick curves that join the person's
    own saboteurs, complexes and the tiers above keep WEB_OWN, so what is theirs
    stands out of the web. A picked chain takes neither. */
-const WEB_REST=0.05, WEB_OWN=0.22;
+const WEB_REST=0.10, WEB_OWN=0.32;
 /* QUIETER AGAIN, 2 January. His words: "what's going on with those lines in the back of my field? ... more transparent?"
-   A line at rest can still be touched, so the floor under which a line is gone follows the resting strength down. */
+   A line at rest can still be touched, so the floor under which a line is gone follows the resting strength down.
+   AND UP A LITTLE, later the same day: "the faint lines in the background that I had you drop, let's bring their opacity
+   up by about 10%." The person's own curves go up ten points, 0.22 to 0.32. The crisscross goes up half that, 0.05 to 0.10:
+   ten points there is 0.15 again, the strength he had just called too heavy. */
 const WEB_SEEN=WEB_REST/3;
 function threadAt(x,y,semantic){
  for(var i=PUL.length-1;i>=0;i--){var p=PUL[i];
