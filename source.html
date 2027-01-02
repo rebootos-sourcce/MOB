@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8468 e5f818ca 2027-01-02 11:13"><head><meta charset="utf-8">
+<html lang="en" data-build="v0 9ad80e7dd 2027-01-02 11:24"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13961,22 +13961,20 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:var(--tw-
 #avrail .avr-ln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 #avrail button:focus-visible,#avrail input:focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:1px}
 /* the strip: the Field's tile, its radius, height and gap, with the name under it */
-#avrail .avr-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;margin:0 -4px;padding:0 0 8px;border-top:0;flex:none}
-.avr-tiles,.avr-lays{display:contents}
-#avrail :is(.avr-strip,.avr-kinds) .lb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-width:0;height:52px;padding:5px 0 0;margin:0;border:0;background:none;cursor:pointer}
-#avrail :is(.avr-strip,.avr-kinds) .lb::before{inset:0 4px auto 4px;height:32px}
-#avrail :is(.avr-strip,.avr-kinds) .lb>svg{width:21px;height:21px;stroke-width:1.8}
-#avrail :is(.avr-strip,.avr-kinds) .lb>span:not(.lk-mk){position:relative;font:600 11px/14px var(--sans,inherit);letter-spacing:-.01em;color:var(--mid);white-space:nowrap}
-#avrail .avr-lay>svg{height:18px!important;margin:1.5px 0}
-/* the four pages of the menu: black, and the one that is up is the nav's light blue */
+/* the Field's tile itself, in the Field's own six columns: 2 January 2027, "the buttons just need to be consistent with
+   the rest of the site". No words under a tile; the heading names the lit one */
+#avrail .avr-strip{flex:none}
+#avrail .avr-strip>.fr-s{padding:8px 0 4px}
+#avrail .avr-strip>.fr-s:first-child{border-top:0;padding-top:3px}
+html body.tab-intake #avrail .lb-row{display:grid;grid-template-columns:repeat(6,minmax(var(--tap),1fr));gap:0;margin:2px -4px 0;padding:0;border:0}
+#avrail .avr-lit{margin-left:8px;color:var(--ink);letter-spacing:0}
+#avrail .avr-lay>svg{height:18px}
 html body #avrail .avr-tile{color:var(--tw-on-ink,#FFFFFF)}
 html body #avrail .avr-tile::before{background:var(--tw-ink-fill,#1B1714);border-color:var(--tw-ink,#1B1714)}
 html body #avrail .avr-tile[aria-pressed=true]{color:var(--nav-on)}
 html body #avrail .avr-tile[aria-pressed=true]::before{background:var(--nav-pill);border-color:var(--nav-pill)}
-/* a ring while something waits there: a quest to answer, or a question from SeaQ */
-#avrail .avr-tile[data-avq=wait]::after{content:"";position:absolute;left:1px;right:1px;top:-3px;height:38px;border:2px solid var(--tw-bad,#D14743);border-radius:12px;box-sizing:border-box;pointer-events:none}
+#avrail .avr-tile[data-avq=wait]::after{content:"";position:absolute;left:1px;right:1px;top:3px;height:38px;border:2px solid var(--tw-bad,#D14743);border-radius:12px;box-sizing:border-box;pointer-events:none}
 #avrail .avr-tile[data-avtile=quest][data-avq=wait]::after{border-color:#2FB584}
-@container (max-width:359px){#avrail .avr-strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .avr-low{display:flex;flex-direction:column;flex:none}
 /* Becoming and Releasing: the nav's own pill switch */
 .avr-sw{display:flex;height:44px;flex:none;border-radius:999px;background:linear-gradient(var(--nav-track),var(--nav-track)) 0 50%/100% 40px no-repeat}
@@ -13984,13 +13982,15 @@ html body #avrail .avr-tile[aria-pressed=true]::before{background:var(--nav-pill
 #avrail .avr-half.avr-on{background:var(--nav-pill);background-clip:padding-box;color:var(--nav-on)}
 .avr-card{display:flex;flex-direction:column}
 /* Warrior, Creator and Leader: a section label and the same tile, six to a row, in the Compass's deep seat colors */
-#avrail .avr-kinds{border-top:1px solid var(--tw-line-eceae7,#ECEAE7);margin-top:8px;padding-top:12px;flex:none}
-#avrail .avr-kinds>.fr-h{margin:0 0 8px}
+#avrail .avr-kinds{border-top:1px solid var(--tw-line-eceae7,#ECEAE7);padding:8px 0 4px;flex:none}
+/* on a phone the Field's column stands in 15 pixels either side, so this one does, and its six columns come out the same */
+@media (max-width:900px){#avrail{padding:0 15px}html body.tab-intake #avrail .lb-row{margin:2px 0 0}}
+/* the switch is a section like the others: the same gap over it and under it */
+#avrail .avr-low{border-top:1px solid var(--tw-line-eceae7,#ECEAE7)}#avrail .avr-sw{margin:8px 0}
+html body.snowdark #avrail .avr-low{border-top-color:rgb(41,49,52)}
 html body.snowdark #avrail .avr-sub{color:var(--tw-on-ink,#FFFFFF)}
 html body.snowdark #avrail .avr-kinds{border-top-color:rgb(41,49,52)}
 #avrail :is(.avr-refine,.avr-purpose,.avr-quest) .avr-card>.fr-s:first-child{border-top:0;margin-top:0}
-.avr-kinds>.avr-three{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:4px;margin:0}
-@container (max-width:319px){#avrail .avr-kinds .lb>span{letter-spacing:-.03em;font-size:10.5px}}
 html body #avrail .avr-sub{color:var(--tw-on-ink,#FFFFFF)}
 html body #avrail .avr-sub::before{background:var(--tile);border-color:var(--tile)}
 html body #avrail .avr-sub[aria-pressed=true]::before{background:var(--tile);border-color:var(--tile);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--nav-pill)}
@@ -14060,6 +14060,28 @@ html body #avrail .avr-sub[aria-pressed=true]::before{background:var(--tile);bor
 #avrail .fr-h{font:600 11px/14px var(--sans,inherit);letter-spacing:.04em;color:var(--mid)}
 }
 
+/* the stage on a row, set as the Field sets "moderately impaired" (its .fr-v and .stw-w), after five small steps filled up
+   to the stage in the point's ink */
+#avrail .fr-r>.fr-v>.avr-stg{display:flex;align-items:center;gap:6px;font:500 calc(14px * var(--tk,1))/20px var(--sans,inherit);color:var(--tw-mid,#57504A)}
+#avrail .avr-stg>.stw-w{font-weight:700}
+html body.snowdark #avrail .fr-r>.fr-v>.avr-stg{color:var(--ink)}
+.avr-steps{display:inline-flex;gap:2px;--c:var(--ink)}
+.avr-steps>i{display:block;width:4px;height:11px;border-radius:1px;background:color-mix(in srgb,var(--c) 20%,transparent)}
+.avr-steps>i.on{background:var(--c)}
+@container (max-width:320px){#avrail .avr-steps{gap:1px}#avrail .avr-steps>i{width:3px}#avrail .fr-r>.fr-v>.avr-stg{gap:5px;font-size:13px}}
+.avi-stg{margin-top:10px}
+.avi-stg>.avr-steps{display:flex;gap:4px}
+.avi-stg>.avr-steps>i{flex:1;height:8px;border-radius:3px}
+.avi-sw{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px}
+.avi-word{font:600 24px/30px var(--sans,inherit)}
+.avi-num{font:500 14px/20px var(--sans,inherit);font-variant-numeric:tabular-nums;color:var(--mid)}
+.avi-far{margin:0 0 10px;padding:0 2px;font:450 14px/20px var(--sans,inherit)}
+.avi-pull{margin:0 0 10px;padding:0 2px}.avi-pull>span{display:block;font:600 11.77px/16px var(--sans,inherit);letter-spacing:.04em;color:var(--mid)}.avi-pull>p{margin:2px 0 0;font:450 14px/20px var(--sans,inherit)}
+.avi-chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}
+.avi-ln{display:inline-flex;align-items:center;gap:6px;font:600 14px/20px var(--sans,inherit)}
+.avi-ln>svg{flex:none;fill:none;stroke:currentColor}
+.avi-to{color:var(--mid)}
+
 /* ============================================================
    THE AVATAR'S INSIGHT, 1 January 2027 (ui/avinsight.js). The column wears the
    menu's ground (--af and the rest, set on #rpanel by avsPanePaint), so the
@@ -14075,8 +14097,7 @@ html body.tab-intake #rpanel .avi{display:flex;flex-direction:column;align-items
 .avi-nm{font-size:14px;line-height:20px;font-weight:600}.avi-ab{margin:3px 0 0;font-size:12.5px;line-height:19px;color:var(--dim)}
 .avi-ns{display:flex;gap:24px;margin-top:10px}.avi-ns b{display:block;height:28px;font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.avi-ns .avi-f{display:flex;align-items:center}.avi-ns .avi-f svg{width:24px;height:24px}.avi-ns span{display:block;font-size:12.5px;line-height:19px;color:var(--dim)}
 .avi-low{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:var(--tap)}.avi-low span{flex:1 1 0;min-width:0}.avi-low i{display:block;font-style:normal;font-size:12.5px;line-height:18px;color:var(--dim)}.avi-low b{font-size:15px}
-html body.tab-intake #rpanel .avi h2{margin:0 0 7px;padding:11px 13px;background:var(--sunk);border:1px solid var(--edge);border-radius:var(--r-s);font:600 14px/21px var(--sans,inherit);letter-spacing:0;color:inherit;text-wrap:pretty}
-html body.tab-intake #rpanel .avi h2[data-day]{font-weight:500}
+html body.tab-intake #rpanel .avi h2{margin:3px 0 10px;padding:0 2px;background:none;border:0;border-radius:0;font:450 14px/20px var(--sans,inherit);letter-spacing:0;color:inherit;text-wrap:pretty}
 .avi-q{font-size:13.5px;line-height:20px;overflow-wrap:anywhere}
 /* the cards' own sheet sets this too; said here so the column is laid out the same with or without them */
 html body.tab-intake #rcol{position:relative}
@@ -14103,7 +14124,7 @@ html body.tab-intake #rpanel #sumhello>svg.cqi{display:block!important;width:24p
 @media (min-width:901px){
 html body.tab-intake #rpanel #insight:has(>.avi){height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 84px - var(--rvc,0px));flex:none;display:flex;flex-direction:column}
 #insight>.avi{flex:1 1 auto;min-height:0;flex-wrap:nowrap;overflow-y:auto;scrollbar-width:none}#insight>.avi::-webkit-scrollbar{display:none}
-.avi>.avi-go{position:sticky;bottom:0}
+.avi>.avi-go{position:sticky;bottom:0}.avi>.avi-go:has(>span){position:static;padding:0 2px}
 }
 
 /* ============================================================
@@ -82530,6 +82551,86 @@ var AV_SAY_SUBS={
  Ana:{Leader:{off:[], be:[], rel:[], goals:['Stay steady in the middle of it.'], sets:['The school calling about my job.']}}};
 
 try{window.__at&&window.__at('engine/data/avsay.js');}catch(e){}
+/* THE AVATAR'S STAGES, 2 January 2027. The owner: "is there any way to show our stages to be coming as opposed to saying
+   like 46%? So it's a bit more meaningful." Five steps on a point's ig (Whole: CQ/100), the same five the Field's ladder
+   cuts at (BMFLOW), and one line for each point at each step. The words, the cutoffs and the lines are kept here and
+   nowhere else. */
+var AV_STAGES={
+ "stages": [
+  "Stirring",
+  "Opening",
+  "Steadying",
+  "Flowing",
+  "Embodied"
+ ],
+ "cut": [
+  0,
+  0.2,
+  0.4,
+  0.6,
+  0.8
+ ],
+ "lines": {
+  "Root": [
+   "Your body is still on watch, even when nothing is wrong. Feeling safe comes in short moments.",
+   "You can feel safe for a while. Then something small happens and you’re braced again.",
+   "You still get knocked, but you come back on your own. You’re starting to trust the ground.",
+   "You stay settled while things move around you. It takes something big to shake you.",
+   "You feel at home wherever you are. Other people settle when they’re near you."
+  ],
+  "Sacral": [
+   "Feelings come in and you shut the door fast. What you want is hard to hear.",
+   "You let some feelings in. When one gets big, you go numb or get busy.",
+   "You can feel it without having to fix it. Wanting something feels less risky.",
+   "Feelings move through and keep going. You enjoy things while they’re happening.",
+   "You feel all of it and none of it runs you. Pleasure doesn’t need a reason."
+  ],
+  "Solar": [
+   "You push or you fold. There isn’t much in between yet.",
+   "You can say no sometimes. Afterwards you argue with yourself about it.",
+   "You act on more of what you decide. Pushback stings, and you stay anyway.",
+   "You choose and you move. You don’t need to win to feel strong.",
+   "Your strength is quiet. You don’t have to prove it to anyone, including you."
+  ],
+  "Heart": [
+   "You keep people at arm’s length, and you feel the distance.",
+   "You let people in, then check for the exit. Kindness is easier to give than to take.",
+   "You stay close a little longer before you guard yourself. Hurt doesn’t close you for days.",
+   "You can be hurt and stay open. People feel that they matter to you.",
+   "You love without keeping score. You’re in it too, and you get your share."
+  ],
+  "Throat": [
+   "You swallow it, and you say it later to yourself.",
+   "Some of it gets out. The part that matters most still gets stuck.",
+   "You say the hard thing, even when your voice shakes. You’re explaining yourself less.",
+   "What you feel and what you say are close together. People know where they stand with you.",
+   "You say what’s true in few words, and you can be quiet without hiding."
+  ],
+  "3rd Eye": [
+   "The story gets there before you do. It feels like fact.",
+   "You catch the story afterwards. In the moment, you still believe it.",
+   "You notice the story while it’s running. Sometimes you ask before you decide.",
+   "You see what happened and what you added to it. Most of the time you wait for the first one.",
+   "You see people as they are, and you don’t need them to be different."
+  ],
+  "Crown": [
+   "Most days feel like getting through it. Being still makes you restless.",
+   "Quiet finds you now and then. You reach for something to fill it.",
+   "You can sit in the quiet and not need anything from it. What matters is getting clearer.",
+   "You know what your days are for. Bad ones don’t change that.",
+   "You’re at peace with not knowing. You don’t need a sign to keep going."
+  ],
+  "whole": [
+   "The old loops are doing most of the driving. You’re starting to notice them.",
+   "There are gaps in the old loops now. You get a say before they close.",
+   "You’re choosing more often than you’re reacting. The old loops still win when you’re tired.",
+   "Most of what hits you moves through. You know yourself in the middle of it.",
+   "Who you want to be is who shows up, even on a bad day."
+  ]
+ }
+};
+
+try{window.__at&&window.__at('engine/data/avstages.js');}catch(e){}
 /* ============================================================
    THE DAILY'S WORDS, 2 January, the owner on the-daily-4: "let's go with
    this". Six panels on the Summary: the three signs, the Chinese animal, the
@@ -130365,6 +130466,15 @@ function avmFeel(b,r){
  return top;}
 function avmFeelIc(f,w,sw,x){var c=CHILD.filter(function(z){return z.nm===f;})[0]; return c?avmSv('<path d="'+c.ic+'"/>',w,sw,x):'';}
 
+/* THE STAGE, in place of a percent (engine/data/avstages.js). A point's is its own ig, Whole's the CQ. Unread has none */
+function avStageOf(st,key){
+ var r=st.r; if(r.unread)return null;
+ var v=key==='whole'?(+r.CQ||0)/100:r.seats[BANDS.indexOf(key)].ig, i=0;
+ AV_STAGES.cut.forEach(function(c,k){if(v+1e-9>=c)i=k;});
+ return {i:i, word:AV_STAGES.stages[i], line:AV_STAGES.lines[key][i], v:v};}
+function avSteps(i,ink){return '<span class="avr-steps" aria-hidden="true"'+(ink?' style="--c:'+ink+'"':'')+'>'+AV_STAGES.stages.map(function(_,k){return '<i'+(k<=i?' class="on"':'')+'></i>';}).join('')+'</span>';}
+function avmStg(st,key){var s=avStageOf(st,key); return s?'<span class="avr-stg" data-avstage="'+s.i+'">'+avSteps(s.i,key==='whole'?'':avmInk(key))+'<span class="stw-w">'+s.word+'</span></span>':'';}
+
 /* ---------------- the card under each tile ---------------- */
 function avmAvatar(st){
  var u=avmUp(), r=st.r, pick=AV.subav, end='</div>';
@@ -130372,23 +130482,23 @@ function avmAvatar(st){
  var h='<div class="avr-sw '+(u?'avr-be':'avr-rel')+'" role="group" aria-label="Becoming or Releasing">'
   +avmBtn('avr-half'+(u?' avr-on':''),'way|be',mk(1)+'<span>Becoming</span>','data-avway="be" aria-pressed="'+u+'"')
   +avmBtn('avr-half'+(u?'':' avr-on'),'way|rel',mk(0)+'<span>Releasing</span>','data-avway="rel" aria-pressed="'+!u+'"')+'</div>'
-  +'<div class="avr-card"><div class="fr-s avr-kinds"><div class="fr-h">Archetypes</div><div class="avr-three" role="group" aria-label="Warrior, Creator and Leader">'
-  +AVM_SUBS.map(function(s){var c=CHAL_SEAT[avArchByName(s.a).b];
-   return avmBtn('lb avr-sub'+(pick===s.k?' avr-on':''),'sub|'+s.k,avmSv(s.ic,21,1.8)+'<span>'+s.k+'</span>',
-    'data-avsubav="'+s.k+'" aria-pressed="'+(pick===s.k)+'" style="--tile:'+c+'"');}).join('')+'</div></div>';
+  +'<div class="avr-card"><div class="fr-s avr-kinds">'+avmHead('Archetypes',pick||'')+'<div class="lb-row avr-three" role="group" aria-label="Warrior, Creator and Leader">'
+  +AVM_SUBS.map(function(s){var c=CHAL_SEAT[avArchByName(s.a).b], K=archKit(s.a);
+   return avmBtn('lb avr-sub'+(pick===s.k?' avr-on':''),'sub|'+s.k,avmSv(s.ic,20,1.8),
+    'data-avsubav="'+s.k+'" aria-label="'+s.k+'" aria-pressed="'+(pick===s.k)+'" style="--tile:'+c+'"'+avmTip(s.k,(K&&K.purpose)||s.k));}).join('')+'</div></div>';
  if(pick)return h+avmSheet(st,pick)+end;
  var add=BANDS.indexOf(AV.add)>=0?AV.add:null;
  h+='<div class="avr-rows avr-seats fr-s">';
  if(!add){
   var on=!!AV.whole, all=on?AV_AREAS.map(function(A){return avmTags(st,A.b).map(function(t){return avmChip(A.b,t);}).join('');}).join(''):'';
-  h+='<div class="avr-g'+(on?' avr-open':'')+'">'+avmRow('whole',avmIc(AVM_IC.man),'Whole','','data-avrow="whole" aria-expanded="'+on+'"'+(on?' aria-current="true"':''))
+  h+='<div class="avr-g'+(on?' avr-open':'')+'">'+avmRow('whole',avmIc(AVM_IC.man),'Whole',u?avmStg(st,'whole'):'','data-avrow="whole" aria-expanded="'+on+'"'+(on?' aria-current="true"':''))
    +(all||(on&&avmKept(u))?'<div class="avr-bd">'+avmKept(u)+(all?'<div class="avr-tags">'+all+'</div>':'')+'</div>':'')+'</div>'
    +avmField('above');}
  AV_AREAS.slice().sort(function(a,b){return BANDS.indexOf(b.b)-BANDS.indexOf(a.b);}).forEach(function(A){
   if(add&&add!==A.b)return;
-  var k=BANDS.indexOf(A.b), o=!AV.whole&&st.seat===A.b, s=r.unread?null:r.seats[k], f=u?null:avmFeel(A.b,r), tail='';
-  /* what a press shows, already on the row: this point's own number. No reading, no number */
-  if(u){if(s)tail='<b class="avr-no">'+avmPct(s.ig)+'</b>';}
+  var o=!AV.whole&&st.seat===A.b, f=u?null:avmFeel(A.b,r), tail='';
+  /* what a press shows, already on the row: this point's own stage. No reading, no stage */
+  if(u)tail=avmStg(st,A.b);
   else if(!o&&f)tail=esc(f)+avmFeelIc(f,20,1.8,'style="color:'+avmInk(A.b)+'"');
   h+='<div class="avr-g'+(o?' avr-open':'')+'">'+avmRow('pt|'+A.k,avmPt(A.b),A.nm,tail,
     'data-avrow="'+esc(A.b)+'" aria-expanded="'+o+'"'+(o?' aria-current="true"':'')+avmTip(A.nm,unpackOf('avatar point '+A.nm.toLowerCase())))+(o?'<div class="avr-bd">'+avmTagBody(st,A.b)+'</div>':'')+'</div>';});
@@ -130469,16 +130579,20 @@ function avmOpens(){
  var s=avmPur().sides||{}; o.b=AVP_ORDER.filter(function(k){return (s[k]||[]).some(function(x){return x&&String(x).trim();});})[0]||null;}
 
 /* ---------------- the whole menu ---------------- */
+/* a section's small heading, the Field's, with the lit tile's name: no tile carries a word of its own */
+function avmHead(t,lit){return '<div class="fr-h">'+esc(t)+(lit?'<span class="avr-lit">'+esc(lit)+'</span>':'')+'</div>';}
 function avmHTML(st){
  var m=avmMode(), tile=function(k,nm,tip){
-  var on=m===(k==='questions'?'refine':k);
-  return avmBtn('lb avr-tile'+(on?' avr-on':''),'tile|'+k,avmSv(AVM_IC[k==='avatar'?'man':k],21,1.8)+'<span>'+nm+'</span>',
-   'data-avtile="'+k+'" aria-pressed="'+on+'"'+(k==='questions'&&document.body.classList.contains('avq-wait')||k==='quest'&&questWaiting()?' data-avq="wait"':'')+(k==='quest'&&questWaiting()?' aria-label="Quest. A quest is waiting."':'')+avmTip(nm,tip));};
- return '<div class="avr-strip lb-row"><div class="avr-tiles" role="group" aria-label="Avatar">'+tile('avatar','Avatar','Your seven points, and who you are becoming.')+tile('purpose','Boundary','What is yours to protect, side by side.')
-   +tile('quest','Quest',questWaiting()?'A quest is waiting for your answer.':unpackOf('quest'))+tile('questions','Refine CQ','Questions that refine your coherence.')+'</div>'
-  +'<div class="avr-lays" role="group" aria-label="Layers">'+AV_LAYERS.map(function(L){var on=avLayOn(L.k);
-   return avmBtn('lb avr-lay'+(on?' avr-on':''),'lay|'+L.k,'<svg class="avr-ln" viewBox="0 0 22 18" width="21" height="18" aria-hidden="true">'+AVM_LAY[L.k][1]+'</svg><span>'+esc(L.nm)+'</span>',
-    'data-avlay="'+L.k+'" aria-pressed="'+on+'"'+avmTip(L.nm,unpackOf(L.term)));}).join('')+'</div></div>'
+  var on=m===(k==='questions'?'refine':k), wait=k==='quest'&&questWaiting();
+  return avmBtn('lb avr-tile'+(on?' avr-on':''),'tile|'+k,avmSv(AVM_IC[k==='avatar'?'man':k],20,1.8),
+   'data-avtile="'+k+'" aria-label="'+(wait?'Quest. A quest is waiting.':nm)+'" aria-pressed="'+on+'"'+(k==='questions'&&document.body.classList.contains('avq-wait')||wait?' data-avq="wait"':'')+avmTip(nm,tip));};
+ var lit=AV_LAYERS.filter(function(L){return avLayOn(L.k);}).map(function(L){return L.nm;}).join(', ');
+ return '<div class="avr-strip"><div class="fr-s">'+avmHead({avatar:'Avatar',purpose:'Boundary',quest:'Quest',refine:'Refine CQ'}[m],'')
+  +'<div class="lb-row avr-tiles" role="group" aria-label="Avatar">'+tile('avatar','Avatar','Your seven points, and who you are becoming.')+tile('purpose','Boundary','What is yours to protect, side by side.')
+   +tile('quest','Quest',questWaiting()?'A quest is waiting for your answer.':unpackOf('quest'))+tile('questions','Refine CQ','Questions that refine your coherence.')+'</div></div>'
+  +'<div class="fr-s">'+avmHead('Energetics',lit)+'<div class="lb-row avr-lays" role="group" aria-label="Layers">'+AV_LAYERS.map(function(L){var on=avLayOn(L.k);
+   return avmBtn('lb avr-lay'+(on?' avr-on':''),'lay|'+L.k,'<svg class="avr-ln" viewBox="0 0 22 18" width="20" height="18" aria-hidden="true">'+AVM_LAY[L.k][1]+'</svg>',
+    'data-avlay="'+L.k+'" aria-label="'+esc(L.nm)+'" aria-pressed="'+on+'"'+avmTip(L.nm,unpackOf(L.term)));}).join('')+'</div></div></div>'
   +'<div class="avr-low avr-'+m+'">'
   +(m==='purpose'?avmPurpose():m==='quest'?avmQuest():m==='refine'?avmRefine(st):avmAvatar(st))+'</div>';}
 /* drawn whole on every paint. What is being typed, the scroll and the focus come through it */
@@ -130736,13 +130850,29 @@ function avInsQuest(own){
  var L=questList('main'), due=own&&questWaiting(), d=due&&due.def.kind==='main'?due.def:L[QST.sel]||L[0]; if(!d)return null;
  var v=d.levels.filter(function(y){return y.n===QST.lv[d.id];})[0]||d.levels[0]; return {h:d.title,d:last(v.practices).say};}
 
+/* WHAT PULLS ON IT, and the chain as it moves: the heaviest feeling really held there, the named saboteur whose parts hold
+   that address, and the complex that saboteur is part of. Only links the record has; an inferred or overshot pattern is not
+   named */
+function avInsLinks(r,n){
+ var o={f:n.cf, sab:null, cx:null};
+ o.sab=r.sabs.filter(function(s){return !s.unnamed&&!s.over&&leaves(s).indexOf(n)>=0;})[0]||null;
+ if(o.sab)o.cx=r.cxs.filter(function(c){return c.parts.some(function(p){return p.nm===o.sab.nm;});})[0]||null;
+ return o;}
+/* the furthest along and where it slows, by the number a person would be shown; a tie names nobody */
+function avInsEnds(r){
+ var v=BANDS.map(function(b,k){return {b:b, n:+avmPct(r.seats[k].ig)};}).sort(function(a,b){return a.n-b.n;});
+ return {low:v[0].n<v[1].n?v[0].b:null, top:v[6].n>v[5].n?v[6].b:null};}
+
 /* ---------------- what it says ---------------- */
 function avInsRead(st){
  var r=st.r, key=avInsKey(st), up=avmUp(), av=avmMode()==='avatar', own=avOwn(), sub=av&&avInsSub(key), at=AV_OF[key]?key:sub?avArchByName(sub.a).b:null, rel=av&&!up;
  var o={key:key, sub:sub, at:at, rel:rel, ab:at&&!sub?AV_OF[at].about.charAt(0).toUpperCase()+AV_OF[at].about.slice(1):'', low:null, nm:sub?sub.k:at?AV_OF[at].nm:{whole:'Whole',purpose:'Boundary',quest:'Quest',refine:'Refine CQ'}[key], num:[], h:'', q:'', d:'', go:null};
  if(r.unread){o.h='Not read yet.'; o.go={k:'cq',t:'Refine CQ'}; return o;}
  var k=at&&!sub?BANDS.indexOf(at):-1, s=avInsSay(st,key,up)||{}, f=rel&&!sub?avInsOne(st,key,at,s):null, pct=avmPct;
- if(!sub&&key!=='purpose'&&key!=='quest'){
+ /* a point, or the whole of them: a stage and no percent (2 January 2027) */
+ var pt=av&&!sub&&(!!AV_OF[key]||key==='whole');
+ if(pt)o.ab='';
+ if(!sub&&!pt&&key!=='purpose'&&key!=='quest'){
   o.num.push(k>=0&&rel?[pct(r.seats[k].weight),'Charge']:[k>=0?pct(r.seats[k].ig):String(Math.round(+r.CQ||0)),'Coherence']);
   if(f)o.num.push([avmFeelIc(f.f,30,2),avInsCap(f.w)]);
   else if(key==='whole'&&up&&st.overall!==null)o.num.push([fmtPct('whole',st.overall*100),'Becoming']);}
@@ -130758,6 +130888,17 @@ function avInsRead(st){
   if(!sub)o.d=avInsPair(at,true);
   if(o.d)o.go={k:'did',n:at,t:'Mark it done',did:avInsDid(at)};}
  avInsFill(o,st,s,up,own);
+ if(pt){
+  if(up){o.stg=avStageOf(st,key);
+   /* a written line or the day's line wins; otherwise the stage's own. A point's question goes with its answer button */
+   if(!s.h){if(o.go&&o.go.k==='ask')o.d=o.h; o.h=o.stg.line;}
+   var pf=at?avmFeel(at,r):avInsFeel(r), pn=pf?avInsHeavy(at,pf):null, L=pn?avInsLinks(r,pn):null;
+   if(L&&L.sab)o.pull=avInsCap(insNoun(pf))+', and it feeds '+L.sab.nm+'.';
+   if(key==='whole'){var E=avInsEnds(r);
+    o.far=(E.top?AV_OF[E.top].nm+' is furthest along.':'')+(E.top&&E.low?' ':'')+(E.low?AV_OF[E.low].nm+' is where it slows down.':'');
+    /* the day's line keeps its own one thing to do (tools/cqday.js): it belongs to the line */
+    if(E.low&&!(o.go&&o.go.k==='day')){o.go={k:'low',n:E.low,t:'Open '+AV_OF[E.low].nm}; o.d='';}}}
+  else{if(heavy){o.chain=avInsLinks(r,heavy); if(hit&&hit.n===heavy)o.chain.w=hit.w;} if(!o.h)o.h=avStageOf(st,key).line;}}
  /* their own term, from the side that is open on the left, where nobody wrote a line about it */
  if(key==='purpose'&&!o.h){var term=avInsTerm();
   if(term)o.q='\u201c'+term+'\u201d';
@@ -130765,7 +130906,7 @@ function avInsRead(st){
   else if(own&&!term)o.go={k:'side',t:'Add a boundary'};}
  if(!o.q&&at&&!sub){var w=avInsWords(at,up,f&&f.f)||(rel&&own?avInsPair(at,false):''); if(w)o.q='\u201c'+w+'\u201d';}
  /* Whole quotes them too, where no line stands: a person who has told their story is shown it was heard */
- else if(!o.q&&!o.h&&own&&key==='whole'){var said=avInsWords(null,up,f&&f.f); if(said)o.q='\u201c'+said+'\u201d';}
+ else if(!o.q&&!(pt?s.h:o.h)&&own&&key==='whole'){var said=avInsWords(null,up,f&&f.f); if(said)o.q='\u201c'+said+'\u201d';}
  return o;}
 function avInsArt(o,st){
  var k=BANDS.indexOf(o.at);
@@ -130782,20 +130923,34 @@ function avInsKept(up){
  var rows=up?(be?[be]:[]):shed?shed.split(/;\s+/):[];
  return '<section class="avi-kept" data-avw="'+(up?'be':'shed')+'"><h3 class="pm-eye">'+(up?'Who you want to become':'What is holding you back')+'</h3>'
   +(rows.length?'<ul class="avi-c">'+rows.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p class="avi-c">Tell SeaQ, and it shows here.</p>')+'</section>';}
+/* the chain in the app's own marks, each with its name */
+function avInsChain(c){
+ var one=function(k,mark,nm){return '<span class="avi-ln" data-avlink="'+k+'">'+mark+'<b>'+esc(nm)+'</b></span>';};
+ var pm=function(d){return '<svg class="avr-ln" viewBox="0 0 24 24" width="20" height="20" stroke-width="1.6" aria-hidden="true"><path d="'+d+'"/></svg>';};
+ var h=[one('feeling',avmFeelIc(c.f,20,1.6),avInsCap(c.w||insNoun(c.f)))];
+ if(c.sab)h.push(one('saboteur',pm(sabSign(c.sab.nm)||CHAINGLYPH.sab),c.sab.nm));
+ if(c.cx)h.push(one('complex',pm(CHAINGLYPH.cx),c.cx.nm));
+ return '<div class="avi-chain">'+h.join('<span class="avi-to" aria-hidden="true">\u203a</span>')+'</div>';}
+function avInsStage(o){
+ var s=o.stg; return '<div class="avi-stg" data-avstage="'+s.i+'">'+avSteps(s.i,o.at?avmInk(o.at):'')+'<div class="avi-sw"><b class="avi-word">'+s.word+'</b><span class="avi-num" aria-label="Coherence '+avmPct(s.v)+'">'+avmPct(s.v)+'</span></div></div>';}
 function avInsHTML(st){
  var o=avInsRead(st), g=o.go, big=function(x){return x[0].charAt(0)==='<'?'<b class="avi-f">'+x[0]+'</b>':'<b>'+esc(x[0])+'</b>';};
  return '<div class="avi" id="insrd" data-avikey="'+esc(o.key)+'"><div class="avi-hero avi-c"><div class="avi-hd">'+avInsArt(o,st)+'<div class="avi-nm">'+esc(o.nm)+'</div></div><div>'+(o.ab?'<p class="avi-ab">'+esc(o.ab)+'</p>':'')
+  +(o.stg?avInsStage(o):'')+(o.chain?avInsChain(o.chain):'')
   +(o.num.length?'<div class="avi-ns">'+o.num.map(function(x){return '<div>'+big(x)+'<span>'+esc(x[1])+'</span></div>';}).join('')+'</div>':'')+'</div></div>'
-  +(o.key==='whole'?avInsKept(avmUp()):'')
   /* the day's line is SeaQ's writing and is marked so: its own colour, what that means on hover, tap and focus. No icon (rule 322) */
-  +(o.h?o.ai?'<h2 data-day="line"><span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--am,var(--ink)))">'+esc(o.h)+'</span></h2>':'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q avi-c">'+esc(o.q)+'</div>':'')
+  +(o.h?o.ai?'<h2 data-day="line"><span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--am,var(--ink)))">'+esc(o.h)+'</span></h2>':'<h2>'+esc(o.h)+'</h2>':'')
+  +(o.far?'<p class="avi-far">'+esc(o.far)+'</p>':'')
+  +(o.pull?'<div class="avi-pull"><span>What pulls on it</span><p>'+esc(o.pull)+'</p></div>':'')+(o.key==='whole'?avInsKept(avmUp()):'')+(o.q?'<div class="avi-q avi-c">'+esc(o.q)+'</div>':'')
   +(o.low?'<button type="button" class="avi-low avi-c" data-avlow="'+esc(o.low)+'">'+avmPt(o.low)+'<span><i>Lowest</i>'+esc(AV_OF[o.low].nm)+'</span><b>'+avmPct(st.r.seats[BANDS.indexOf(o.low)].ig)+'</b></button>':'')
-  +(g?'<div class="avi-go'+(o.d?' avi-c':' avi-b')+'">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
+  +(g?'<div class="avi-go avi-b">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
    +'<button type="button" class="avi-bt'+(g.did?' avi-did':'')+'" data-avi="'+g.k+'"'+(g.n!==undefined?' data-avin="'+esc(String(g.n))+'"':'')+(g.k==='did'||g.k==='try'||g.k==='qdid'?' aria-pressed="'+!!g.did+'"':'')+'>'+(g.did?avmSv(AVM_IC.tick,18,2.6)+'Done':esc(g.t))+'</button></div>':'')+'</div>';}
 
 /* ---------------- the press ---------------- */
 var AVI_DO={
  rel:function(n){relOpen([+n]);},
+ /* Whole's button: the lowest point, as its own row opens it */
+ low:function(b){AVM_DO.pt(AV_OF[b].k);},
  cq:function(){cqTalkPress();},
  talk:function(){AVM_DO.talk(); renderAvatar();},
  day:function(n){mirrorDayGo(n);},
@@ -195660,5 +195815,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="016142640"></div>
+<div id="eof" hidden data-len="016152494"></div>
 </body></html>

@@ -13961,22 +13961,20 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!i
 #avrail .avr-ln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
 #avrail button:focus-visible,#avrail input:focus-visible{outline:2px solid #2F6E92;outline-offset:1px}
 /* the strip: the Field's tile, its radius, height and gap, with the name under it */
-#avrail .avr-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;margin:0 -4px;padding:0 0 8px;border-top:0;flex:none}
-.avr-tiles,.avr-lays{display:contents}
-#avrail :is(.avr-strip,.avr-kinds) .lb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-width:0;height:52px;padding:5px 0 0;margin:0;border:0;background:none;cursor:pointer}
-#avrail :is(.avr-strip,.avr-kinds) .lb::before{inset:0 4px auto 4px;height:32px}
-#avrail :is(.avr-strip,.avr-kinds) .lb>svg{width:21px;height:21px;stroke-width:1.8}
-#avrail :is(.avr-strip,.avr-kinds) .lb>span:not(.lk-mk){position:relative;font:600 11px/14px var(--sans,inherit);letter-spacing:-.01em;color:var(--mid);white-space:nowrap}
-#avrail .avr-lay>svg{height:18px!important;margin:1.5px 0}
-/* the four pages of the menu: black, and the one that is up is the nav's light blue */
+/* the Field's tile itself, in the Field's own six columns: 2 January 2027, "the buttons just need to be consistent with
+   the rest of the site". No words under a tile; the heading names the lit one */
+#avrail .avr-strip{flex:none}
+#avrail .avr-strip>.fr-s{padding:8px 0 4px}
+#avrail .avr-strip>.fr-s:first-child{border-top:0;padding-top:3px}
+html body.tab-intake #avrail .lb-row{display:grid;grid-template-columns:repeat(6,minmax(var(--tap),1fr));gap:0;margin:2px -4px 0;padding:0;border:0}
+#avrail .avr-lit{margin-left:8px;color:var(--ink);letter-spacing:0}
+#avrail .avr-lay>svg{height:18px}
 html body #avrail .avr-tile{color:#FFFFFF}
 html body #avrail .avr-tile::before{background:#1B1714;border-color:#1B1714}
 html body #avrail .avr-tile[aria-pressed=true]{color:var(--nav-on)}
 html body #avrail .avr-tile[aria-pressed=true]::before{background:var(--nav-pill);border-color:var(--nav-pill)}
-/* a ring while something waits there: a quest to answer, or a question from SeaQ */
-#avrail .avr-tile[data-avq=wait]::after{content:"";position:absolute;left:1px;right:1px;top:-3px;height:38px;border:2px solid #D14743;border-radius:12px;box-sizing:border-box;pointer-events:none}
+#avrail .avr-tile[data-avq=wait]::after{content:"";position:absolute;left:1px;right:1px;top:3px;height:38px;border:2px solid #D14743;border-radius:12px;box-sizing:border-box;pointer-events:none}
 #avrail .avr-tile[data-avtile=quest][data-avq=wait]::after{border-color:#2FB584}
-@container (max-width:359px){#avrail .avr-strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .avr-low{display:flex;flex-direction:column;flex:none}
 /* Becoming and Releasing: the nav's own pill switch */
 .avr-sw{display:flex;height:44px;flex:none;border-radius:999px;background:linear-gradient(var(--nav-track),var(--nav-track)) 0 50%/100% 40px no-repeat}
@@ -13984,13 +13982,15 @@ html body #avrail .avr-tile[aria-pressed=true]::before{background:var(--nav-pill
 #avrail .avr-half.avr-on{background:var(--nav-pill);background-clip:padding-box;color:var(--nav-on)}
 .avr-card{display:flex;flex-direction:column}
 /* Warrior, Creator and Leader: a section label and the same tile, six to a row, in the Compass's deep seat colors */
-#avrail .avr-kinds{border-top:1px solid #ECEAE7;margin-top:8px;padding-top:12px;flex:none}
-#avrail .avr-kinds>.fr-h{margin:0 0 8px}
+#avrail .avr-kinds{border-top:1px solid #ECEAE7;padding:8px 0 4px;flex:none}
+/* on a phone the Field's column stands in 15 pixels either side, so this one does, and its six columns come out the same */
+@media (max-width:900px){#avrail{padding:0 15px}html body.tab-intake #avrail .lb-row{margin:2px 0 0}}
+/* the switch is a section like the others: the same gap over it and under it */
+#avrail .avr-low{border-top:1px solid #ECEAE7}#avrail .avr-sw{margin:8px 0}
+html body.snowdark #avrail .avr-low{border-top-color:rgb(41,49,52)}
 html body.snowdark #avrail .avr-sub{color:#FFFFFF}
 html body.snowdark #avrail .avr-kinds{border-top-color:rgb(41,49,52)}
 #avrail :is(.avr-refine,.avr-purpose,.avr-quest) .avr-card>.fr-s:first-child{border-top:0;margin-top:0}
-.avr-kinds>.avr-three{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:4px;margin:0}
-@container (max-width:319px){#avrail .avr-kinds .lb>span{letter-spacing:-.03em;font-size:10.5px}}
 html body #avrail .avr-sub{color:#FFFFFF}
 html body #avrail .avr-sub::before{background:var(--tile);border-color:var(--tile)}
 html body #avrail .avr-sub[aria-pressed=true]::before{background:var(--tile);border-color:var(--tile);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--nav-pill)}
@@ -14060,6 +14060,28 @@ html body #avrail .avr-sub[aria-pressed=true]::before{background:var(--tile);bor
 #avrail .fr-h{font:600 11px/14px var(--sans,inherit);letter-spacing:.04em;color:var(--mid)}
 }
 
+/* the stage on a row, set as the Field sets "moderately impaired" (its .fr-v and .stw-w), after five small steps filled up
+   to the stage in the point's ink */
+#avrail .fr-r>.fr-v>.avr-stg{display:flex;align-items:center;gap:6px;font:500 calc(14px * var(--tk,1))/20px var(--sans,inherit);color:#57504A}
+#avrail .avr-stg>.stw-w{font-weight:700}
+html body.snowdark #avrail .fr-r>.fr-v>.avr-stg{color:var(--ink)}
+.avr-steps{display:inline-flex;gap:2px;--c:var(--ink)}
+.avr-steps>i{display:block;width:4px;height:11px;border-radius:1px;background:color-mix(in srgb,var(--c) 20%,transparent)}
+.avr-steps>i.on{background:var(--c)}
+@container (max-width:320px){#avrail .avr-steps{gap:1px}#avrail .avr-steps>i{width:3px}#avrail .fr-r>.fr-v>.avr-stg{gap:5px;font-size:13px}}
+.avi-stg{margin-top:10px}
+.avi-stg>.avr-steps{display:flex;gap:4px}
+.avi-stg>.avr-steps>i{flex:1;height:8px;border-radius:3px}
+.avi-sw{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:10px}
+.avi-word{font:600 24px/30px var(--sans,inherit)}
+.avi-num{font:500 14px/20px var(--sans,inherit);font-variant-numeric:tabular-nums;color:var(--mid)}
+.avi-far{margin:0 0 10px;padding:0 2px;font:450 14px/20px var(--sans,inherit)}
+.avi-pull{margin:0 0 10px;padding:0 2px}.avi-pull>span{display:block;font:600 11.77px/16px var(--sans,inherit);letter-spacing:.04em;color:var(--mid)}.avi-pull>p{margin:2px 0 0;font:450 14px/20px var(--sans,inherit)}
+.avi-chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:10px}
+.avi-ln{display:inline-flex;align-items:center;gap:6px;font:600 14px/20px var(--sans,inherit)}
+.avi-ln>svg{flex:none;fill:none;stroke:currentColor}
+.avi-to{color:var(--mid)}
+
 /* ============================================================
    THE AVATAR'S INSIGHT, 1 January 2027 (ui/avinsight.js). The column wears the
    menu's ground (--af and the rest, set on #rpanel by avsPanePaint), so the
@@ -14075,8 +14097,7 @@ html body.tab-intake #rpanel .avi{display:flex;flex-direction:column;align-items
 .avi-nm{font-size:14px;line-height:20px;font-weight:600}.avi-ab{margin:3px 0 0;font-size:12.5px;line-height:19px;color:var(--dim)}
 .avi-ns{display:flex;gap:24px;margin-top:10px}.avi-ns b{display:block;height:28px;font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.avi-ns .avi-f{display:flex;align-items:center}.avi-ns .avi-f svg{width:24px;height:24px}.avi-ns span{display:block;font-size:12.5px;line-height:19px;color:var(--dim)}
 .avi-low{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:var(--tap)}.avi-low span{flex:1 1 0;min-width:0}.avi-low i{display:block;font-style:normal;font-size:12.5px;line-height:18px;color:var(--dim)}.avi-low b{font-size:15px}
-html body.tab-intake #rpanel .avi h2{margin:0 0 7px;padding:11px 13px;background:var(--sunk);border:1px solid var(--edge);border-radius:var(--r-s);font:600 14px/21px var(--sans,inherit);letter-spacing:0;color:inherit;text-wrap:pretty}
-html body.tab-intake #rpanel .avi h2[data-day]{font-weight:500}
+html body.tab-intake #rpanel .avi h2{margin:3px 0 10px;padding:0 2px;background:none;border:0;border-radius:0;font:450 14px/20px var(--sans,inherit);letter-spacing:0;color:inherit;text-wrap:pretty}
 .avi-q{font-size:13.5px;line-height:20px;overflow-wrap:anywhere}
 /* the cards' own sheet sets this too; said here so the column is laid out the same with or without them */
 html body.tab-intake #rcol{position:relative}
@@ -14103,7 +14124,7 @@ html body.tab-intake #rpanel #sumhello>svg.cqi{display:block!important;width:24p
 @media (min-width:901px){
 html body.tab-intake #rpanel #insight:has(>.avi){height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 84px - var(--rvc,0px));flex:none;display:flex;flex-direction:column}
 #insight>.avi{flex:1 1 auto;min-height:0;flex-wrap:nowrap;overflow-y:auto;scrollbar-width:none}#insight>.avi::-webkit-scrollbar{display:none}
-.avi>.avi-go{position:sticky;bottom:0}
+.avi>.avi-go{position:sticky;bottom:0}.avi>.avi-go:has(>span){position:static;padding:0 2px}
 }
 
 /* ============================================================
