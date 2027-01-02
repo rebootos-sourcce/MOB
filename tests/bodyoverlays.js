@@ -84,7 +84,7 @@ const BODY=['addr','npath','flow','nadi','mer'], PAT=['sab','cx','hy','sup','mas
   const h=w&&bmW2S(w.q[0],w.q[1],w.v),pick=w&&bmMerPick(h[0],h[1]);
   return {t,lines:Object.keys(L.code).length,name:w&&bmMerName(w.code),pick:!!pick,made:L.by[0].length+L.by[1].length,
    bare:L.by[0].concat(L.by[1]).reduce((n,l)=>n+l.pts.filter(q=>q[2]>=2&&!q[3]).length,0)};});
- ok(mer.made>0&&(mer.lines?mer.t.toLowerCase().includes(mer.name.toLowerCase())&&/Stuck most where /.test(mer.t):/Nothing is held on these lines/.test(mer.t)),
+ ok(mer.made>0&&(mer.lines?mer.t.toLowerCase().includes(mer.name.toLowerCase())&&/What sits there /.test(mer.t):/Nothing is held on these lines/.test(mer.t)),
   'BO8 meridians on, Insight names the line and where: '+mer.t.slice(0,120));
  ok(mer.pick===!!mer.lines&&mer.bare===0,'BO8 the worst place presses, and no load is drawn without a place: '+JSON.stringify([mer.pick,mer.bare]));
  await set([]);
@@ -97,6 +97,20 @@ const BODY=['addr','npath','flow','nadi','mer'], PAT=['sab','cx','hy','sup','mas
  for(const flow of [['flow'],[]]) for(const k of ['cx','hy','sup']){
   await set(flow.concat(k));await p.waitForTimeout(400);const now=await cards();
   ok(now===home,'BO9 '+k+' on, Flow '+(flow.length?'on':'off')+': all seven, none moved'+(now===home?'':' '+now));}
+ await set([]);
+ /* INSIGHT FOLLOWS THE LAST SWITCH TURNED ON, and goes back, 2 January: with Flow on, Meridians or Saboteurs left it
+    on Flow */
+ const panel=()=>p.evaluate(()=>{const e=document.querySelector('#insight .bm-rest');return e?e.getAttribute('data-rest'):'';});
+ const press=async k=>{await p.evaluate(k=>bmOvToggle(k),k);await p.waitForTimeout(150);return panel();};
+ await set(['flow']);const seq=[];
+ for(const k of ['mer','sab','nadi','cx'])seq.push(await press(k));
+ /* Complexes put Saboteurs down (one pattern at a time), so there are three to turn off */
+ for(const k of ['cx','nadi','mer'])seq.push(await press(k));
+ ok(seq.join()==='mer,sab,cord,cx,cord,mer,flow','BO10 Insight follows the switches: '+seq.join());
+ await set(['flow','mer']);await p.waitForTimeout(400);
+ const mk=await p.evaluate(()=>{const w=BM.merLoad&&BM.merLoad.worst;if(!w)return null;const s=bmW2S(w.q[0],w.q[1]),m=bmMerMark(s[0]+12,s[1]+12);
+   return {want:w.code,got:m&&m.code,say:document.getElementById('insight').innerText.indexOf(bmMerName(w.code))>=0};});
+ ok(!mk||(mk.got===mk.want&&mk.say),'BO11 the stop mark answers a press and Insight names its line: '+JSON.stringify(mk));
  await set([]);
  ok(errs.length===0,'no page errors: '+errs.join(' | '));
  await b.close();
