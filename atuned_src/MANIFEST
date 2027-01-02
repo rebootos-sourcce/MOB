@@ -192,6 +192,7 @@ engine/firsttests.js
 engine/data/funnelquiz.js
 engine/data/archsaid.js
 engine/data/avsay.js
+engine/data/avstages.js
 engine/data/thedaily.js
 engine/thedaily.js
 ui/meter.js
