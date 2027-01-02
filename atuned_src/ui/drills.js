@@ -105,6 +105,8 @@ function rdOpen(){
   catch(e){go.scrollIntoView();}}
  return b;}
 function rdClose(){ANA_PICK=null;S.pin=null;
+ /* the Avatar's field point goes down with its card (avmFieldOpen, ui/avmenu.js) */
+ if(typeof AV!=='undefined'&&AV&&AV.fld){AV.fld=null; if(S.tab===TAB.INTAKE)setTimeout(renderAvatar,0);}
  document.body.classList.remove('imp-sel');
  if(typeof insClear==='function')insClear();
  /* AND BODY'S PICK GOES DOWN WITH THE ANSWER, now that Body answers here. The

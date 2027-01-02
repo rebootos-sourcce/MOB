@@ -11,8 +11,8 @@
    its place: the page shows the number, the last thing they wrote that sits at
    that point, and the press that works. Nothing here is made up for anybody.
 
-   It wears the left menu's ground (AVM_TONE), so a turn from Becoming to
-   Releasing turns this column with the other two.
+   It is the Field's Insight column and wears nothing of its own (2 January
+   2027). A turn from Becoming to Releasing changes what it says.
    ============================================================ */
 var AVI={k:'', own:{}};
 /* what is picked: one of the three, a tile, a point, or the whole of them */
@@ -126,10 +126,10 @@ function avInsRead(st){
  else if(!o.q&&!o.h&&own&&key==='whole'){var said=avInsWords(null,up,f&&f.f); if(said)o.q='\u201c'+said+'\u201d';}
  return o;}
 function avInsArt(o,st){
- var n=avmTone()==='night', k=BANDS.indexOf(o.at);
- if(o.sub)return '<span class="avi-sq" style="background:'+PAL_FIELD[o.at]+';--sc:'+PAL_FIELD[o.at]+'"><svg viewBox="0 0 24 24" width="60" height="60" aria-hidden="true">'+o.sub.ic+'</svg></span>';
- if(k>=0){var s=st.r.unread?null:st.r.seats[k]; return avmDisc(k,s?(o.rel?s.weight:s.ig):0,96,n?'#2A2938':'#F4F6F8');}
- return '<span class="avi-rd">'+avmSv({purpose:AVM_IC.purpose,quest:AVM_IC.quest,refine:AVM_IC.questions}[o.key]||AVM_IC.man,54,1.5)+'</span>';}
+ var k=BANDS.indexOf(o.at);
+ if(o.sub)return avmIc(o.sub.ic,avmInk(o.at));
+ if(k>=0)return avmPt(o.at);
+ return avmIc({purpose:AVM_IC.purpose,quest:AVM_IC.quest,refine:AVM_IC.questions}[o.key]||AVM_IC.man);}
 /* WHAT THE TALK FILLED, 25 December. The owner on the setup: "that's going to then populate the avatar page." Their own
    words, read only, on Whole: who they want to become on the Becoming side, what is holding them back on the Releasing
    side, a list split where the talk joined it (hubSetAll, ui/hubsetup.js). Nothing at all until one of the two is kept */
@@ -138,17 +138,17 @@ function avInsKept(up){
  var be=t(av.description)||t(av.name), shed=t(av.shedDescription)||t(av.shedName);
  if(!be&&!shed)return '';
  var rows=up?(be?[be]:[]):shed?shed.split(/;\s+/):[];
- return '<section class="avi-kept" data-avw="'+(up?'be':'shed')+'"><h3>'+(up?'Who you want to become':'What is holding you back')+'</h3>'
-  +(rows.length?'<ul>'+rows.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p>Tell SeaQ, and it shows here.</p>')+'</section>';}
+ return '<section class="avi-kept" data-avw="'+(up?'be':'shed')+'"><h3 class="pm-eye">'+(up?'Who you want to become':'What is holding you back')+'</h3>'
+  +(rows.length?'<ul class="avi-c">'+rows.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p class="avi-c">Tell SeaQ, and it shows here.</p>')+'</section>';}
 function avInsHTML(st){
  var o=avInsRead(st), g=o.go, big=function(x){return x[0].charAt(0)==='<'?'<b class="avi-f">'+x[0]+'</b>':'<b>'+esc(x[0])+'</b>';};
- return '<div class="avi" id="insrd" data-avikey="'+esc(o.key)+'"><div class="avi-hero">'+avInsArt(o,st)+'<div><div class="avi-nm">'+esc(o.nm)+'</div>'+(o.ab?'<p class="avi-ab">'+esc(o.ab)+'</p>':'')
+ return '<div class="avi" id="insrd" data-avikey="'+esc(o.key)+'"><div class="avi-hero avi-c"><div class="avi-hd">'+avInsArt(o,st)+'<div class="avi-nm">'+esc(o.nm)+'</div></div><div>'+(o.ab?'<p class="avi-ab">'+esc(o.ab)+'</p>':'')
   +(o.num.length?'<div class="avi-ns">'+o.num.map(function(x){return '<div>'+big(x)+'<span>'+esc(x[1])+'</span></div>';}).join('')+'</div>':'')+'</div></div>'
   +(o.key==='whole'?avInsKept(avmUp()):'')
   /* the day's line is SeaQ's writing and is marked so: its own colour, what that means on hover, tap and focus. No icon (rule 322) */
-  +(o.h?o.ai?'<h2 data-day="line"><span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--am,var(--ink)))">'+esc(o.h)+'</span></h2>':'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q">'+esc(o.q)+'</div>':'')
-  +(o.low?'<button type="button" class="avi-low" data-avlow="'+esc(o.low)+'">'+avmDisc(BANDS.indexOf(o.low),st.r.seats[BANDS.indexOf(o.low)].ig,34,'#FFFFFF')+'<span><i>Lowest</i>'+esc(AV_OF[o.low].nm)+'</span><b>'+avmPct(st.r.seats[BANDS.indexOf(o.low)].ig)+'</b></button>':'')
-  +(g?'<div class="avi-go'+(o.d?'':' avi-b')+'">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
+  +(o.h?o.ai?'<h2 data-day="line"><span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--am,var(--ink)))">'+esc(o.h)+'</span></h2>':'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q avi-c">'+esc(o.q)+'</div>':'')
+  +(o.low?'<button type="button" class="avi-low avi-c" data-avlow="'+esc(o.low)+'">'+avmPt(o.low)+'<span><i>Lowest</i>'+esc(AV_OF[o.low].nm)+'</span><b>'+avmPct(st.r.seats[BANDS.indexOf(o.low)].ig)+'</b></button>':'')
+  +(g?'<div class="avi-go'+(o.d?' avi-c':' avi-b')+'">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
    +'<button type="button" class="avi-bt'+(g.did?' avi-did':'')+'" data-avi="'+g.k+'"'+(g.n!==undefined?' data-avin="'+esc(String(g.n))+'"':'')+(g.k==='did'||g.k==='try'||g.k==='qdid'?' aria-pressed="'+!!g.did+'"':'')+'>'+(g.did?avmSv(AVM_IC.tick,18,2.6)+'Done':esc(g.t))+'</button></div>':'')+'</div>';}
 
 /* ---------------- the press ---------------- */
@@ -175,8 +175,8 @@ function avInsPress(act){
 function avsPanePaint(){
  if(typeof S==='undefined'||S.tab!==TAB.INTAKE)return false;
  var host=document.getElementById('insight'), pan=document.getElementById('rpanel'); if(!host||!pan)return false;
- var st=avState(), h=avInsHTML(st), k=avInsKey(st)+'|'+avmUp()+'|'+S.who, T=AVM_TONE[avmTone()], a=document.activeElement, in_=a&&host.contains(a)&&a.classList.contains('avi-bt');
- Object.keys(T).forEach(function(n){pan.style.setProperty('--a'+n,T[n]);}); pan.setAttribute('data-avtone',avmTone());
+ var st=avState(), h=avInsHTML(st), k=avInsKey(st)+'|'+avmUp()+'|'+S.who, a=document.activeElement, in_=a&&host.contains(a)&&a.classList.contains('avi-bt');
+ pan.setAttribute('data-avtone',avmTone());
  if(!host.querySelector('.avi')||host._avi!==h){
   host._avi=h; host.innerHTML=h;
   if(AVI.k&&AVI.k!==k)host.firstChild.classList.add('avi-in');
