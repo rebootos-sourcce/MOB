@@ -214,6 +214,39 @@ console.log('=== seven rows on a screen 800 high ===');
   for(const x of r)if(x[1]!==10||x[2])bad.push([n,...x]);}
  ok(!bad.length,'Whole, the seven, and the rows above the crown and below the root stand in sight at 1280 by 800, and no press is under 44, '+JSON.stringify(bad.slice(0,4)));
  await c.close();}
+console.log('=== the field leans ===');
+/* 2 January 2027, his words: a little more collapsed or more expressed on one side, and maybe show their masculine and
+   feminine percent. The share is balance()'s two means over their sum; masculine is the screen's left, as the Body page
+   draws it. The layer is behind him (rule 9): the figure, the points and the vital energy are the same pixels with the
+   lean on and off, and the field is not */
+{for(const [w,h] of [[1920,1080],[390,844]]){const c=await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});await c.addInitScript(require('./seed.js').FULL_SIGHT);const t=await open(w,h,c);
+ for(const who of ['Marcus','Abraham','Derek','Lance 50','Rosa','You']){await go(t,who);
+  const o=await t.evaluate(()=>{
+   const B=balance(),sum=B.outMean+B.inMean,m=B.read&&sum?Math.round(B.outMean/sum*100):null,F=document.getElementById('avfig').getBoundingClientRect();
+   const txt=[...document.querySelectorAll('.avf-bal [data-avbal]')].map(x=>{const q=x.getBoundingClientRect();return {k:x.dataset.avbal,t:x.innerText,x:q.left,in:q.left>=F.left&&q.right<=F.right&&q.bottom<=F.bottom&&x.scrollWidth<=x.clientWidth+1};});
+   if(typeof AVC.sides!=='function')return {m,txt,missing:true};
+   const cv=xq('#avsf'),sp=xq('#avspine'),W=cv.width,H=cv.height,sc=W/cv.clientWidth,A=AVC.where(0),cz=A.cz*sc,ox=A.ox*sc,oy=A.oy*sc,mid=ox+AVC.CX*cz,S0=8.097988;
+   const mask=f=>{const u=document.createElement('canvas');u.width=W;u.height=H;const d=u.getContext('2d');d.setTransform(cz,0,0,cz,ox,oy);f(d);const a=d.getImageData(0,0,W,H).data,z=new Uint8Array(W*H);for(let i=0;i<z.length;i++)z[i]=a[i*4+3]?1:0;return z;};
+   const body=mask(d=>{const P=new Path2D();P.addPath(new Path2D(bmOutline1()),new DOMMatrix([S0,0,0,S0,AVC.CX-50.05*S0,59.05]));d.fill(P);}),disc=mask(d=>AVC.SY.forEach(y=>{d.beginPath();d.arc(AVC.CX,y,12,0,7);d.fill();}));
+   const shot=v=>{AVC.sides(v);AVC.still();return {f:cv.getContext('2d').getImageData(0,0,W,H).data,s:sp.getContext('2d').getImageData(0,0,sp.width,sp.height).data};};
+   const diff=(a,b,i)=>Math.max(Math.abs(a[i*4]-b[i*4]),Math.abs(a[i*4+1]-b[i*4+1]),Math.abs(a[i*4+2]-b[i*4+2]),Math.abs(a[i*4+3]-b[i*4+3]));
+   const look=avLook();AVC.look(Object.assign({},look,{lay:[0,0,1]}));const bare=shot(null);AVC.look(look);
+   const even=shot(null),half=shot(50),on=shot(m);
+   /* how far out the field reaches on each side of him */
+   const reach=f=>{let l=0,r=0;for(let i=0;i<W*H;i++)if(diff(f.f,bare.f,i)>8){const x=i%W-mid;if(-x>l)l=-x;if(x>r)r=x;}return [l/cz,r/cz];};
+   let fig=0,pts=0,out=0,vit=0,h50=0;for(let i=0;i<W*H;i++){if(diff(even.f,on.f,i)){if(body[i])fig++;else out++;if(disc[i])pts++;}if(diff(even.f,half.f,i))h50++;}
+   for(let i=0;i<even.s.length;i++)if(even.s[i]!==on.s[i])vit++;
+   return {m,txt,bal:AVC.bal,fig,pts,vit,out,h50,was:reach(even).map(Math.round),now:reach(on).map(Math.round)};});
+  const tag=w+' '+who+' ('+o.m+'): ',say=JSON.stringify(Object.assign({},o,{txt:o.txt.map(x=>x.t.replace(/\s+/g,' '))}));
+  if(o.m===null){ok(!o.missing&&!o.txt.length&&o.bal===null&&!o.out&&!o.fig,tag+'nobody has read them, so the field is even and no percent shows, '+say);continue;}
+  const a=o.txt[0],z=o.txt[1],n=x=>x?+((x.t.match(/(\d+)%/)||[])[1]):NaN;
+  ok(o.txt.length===2&&a.k==='m'&&z.k==='f'&&/Masculine/.test(a.t)&&/Feminine/.test(z.t)&&n(a)===o.m&&n(a)+n(z)===100&&a.x<z.x&&a.in&&z.in,tag+'Masculine at the left foot and Feminine at the right, the real shares, adding to 100, '+say);
+  ok(!o.missing&&!o.fig&&!o.pts&&!o.vit,tag+'the figure, the points and the vital energy are the same pixels with the lean on and off, '+say);
+  if(o.missing){ok(false,tag+'the field leans');continue;}
+  if(o.m===50){ok(!o.out&&!o.h50,tag+'and at 50 and 50 the field is even, '+say);continue;}
+  const s=o.m>50?0:1,k=1-s;
+  ok(!o.h50&&o.out>500&&o.now[s]>=o.was[s]-1&&o.now[k]<o.was[k]-2,tag+'the field is fuller on the side they lean to and drawn in on the other, '+say);}
+ await c.close();}}
 console.log('=== the three are tiles, and six fit in one row ===');
 /* 2 January 2027, later the same day: the buttons just need to be consistent with the rest of the site. Warrior, Creator and
    Leader are the Field's tile, a white mark on the Compass's deep seat colors, no word under it, the name on the heading, the
