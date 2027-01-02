@@ -35,7 +35,7 @@ var HUB_LINES={
  five_release:['A quick release lets go of one stuck thing. You tell me what happened, then say short lines back. Want to do one now?',
   'Quick release works on one stuck thing. You tell it, then say short lines after me. Want to try one?',
   'If something\u2019s stuck, you tell me what happened, then say short lines back. Want to do one?'],
- five_avatar:['Your avatar is who you\u2019re becoming, and what\u2019s in the way. We build it in short talks. Want to set it up now?',
+ five_avatar:['Your avatar is who you\u2019re becoming, and what\u2019s in the way. {how} Want to set it up now?',
   'Your avatar has two halves: who you want to be, and what stops you. Want to fill them in?'],
  five_thread:['A thread is something you said that\u2019s worth coming back to. Want to find your first one now?',
   'A thread is a line of yours worth a second look. Want to find one?'],
@@ -68,6 +68,7 @@ function hubLn(key,q,plain){
  i=+HUB_LINE_AT[key]||0;
  for(k=0;k<L.length;k++){
   s=L[(i+k)%L.length]; if(q!==undefined)s=s.replace('{q}',function(){return q;});
+  if(s.indexOf('{how}')>=0)s=s.replace('{how}',hubAvHow());
   s=s.charAt(0)==='\u201c'?s:s.charAt(0).toUpperCase()+s.slice(1);
   if(typeof srcLineOk!=='function'||srcLineOk(s,{kind:'reading'})){
    HUB_LINE_AT[key]=(i+k+1)%L.length;
@@ -182,7 +183,7 @@ function hubSetSoFar(x){
 /* what a question means, in one line */
 function hubSetMeans(x){
  var k=hubSetWhichOne(x);
- if(x.kind==='five')return FV_SAY[x.btn][0];
+ if(x.kind==='five')return FV_SAY[x.btn][0].replace('{how}',hubAvHow);
  if(k==='avatar')return x.kind==='set'?'Keep means I save it, and it stays with your avatar.':x.step==='be'?'I mean the kind of person you want to be. One word works.'
   :'I mean the habit or fear that gets in your way.';
  if(k==='rel')return x.kind==='count'?'I mean how many minutes you want to spend on it.':x.kind==='qr'||x.kind==='audio'||x.kind==='grip'?'Say start and we begin. Say not now and we leave it.':'I mean the thing that is stuck. Something that happened is enough.';

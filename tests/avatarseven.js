@@ -34,6 +34,8 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   const press = async p => { const l = await p.evaluate(() => { const l = hubSetAvatar(''); hubSay(l); return l; }); LOG.push(['SeaQ', l]); return l; };
   const say = async (p, t) => { LOG.push(['Them', t]); const took = await p.evaluate(t => { __said.length = 0; return hubTry(t); }, t); await p.waitForTimeout(30);
     const l = await p.evaluate(() => __said.join(' ')); LOG.push(['SeaQ', l]); return l; };
+  /* a second yes within three seconds is the other microphone hearing the first (ui/hub.js): a typed walk answers faster than a person */
+  const late = p => p.evaluate(() => { HUB.done = null; });
   const av = p => p.evaluate(() => { const a = CURP.avatar || {}; return { d: a.description || '', tags: a.tags || {}, pairs: (a.pairs || []).map(x => [x.seat, x.be, x.notbe]), story: ((CURP.story || {}).entries || []).length, at: hubAvAt() }; });
 
   console.log('\n=== all seven, a stop after the second, a return ===');
@@ -42,32 +44,44 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   l = await say(p, 'yeah'); ok(/^Picture someone you.ve always wanted to become\./.test(l), 'the opening ask', l);
   l = await say(p, 'Somebody steady. Slow to snap, honest, still makes things, shows up for their people.');
   ok(/Keep .* as who you want to become\?$/.test(l) && (await av(p)).d === '', 'asked before it is kept', l);
-  l = await say(p, 'yes'); ok(/^Kept\. First part, home and money\./.test(l) && (await av(p)).d.startsWith('Somebody steady'), 'kept on the yes, and Root begins', l);
+  l = await say(p, 'yes'); ok(/^Got it\. First part, home and money\./.test(l) && (await av(p)).d.startsWith('Somebody steady'), 'kept on the yes, and Root begins', l);
   l = await say(p, 'They open them the same day and they don\'t panic.'); ok(/what would someone in the house see\?/.test(l), 'the second question', l);
-  l = await say(p, 'A calm dad at the table, not snapping at anybody.'); ok(/^I heard .*calm dad at the table.*Keep those\?$/.test(l), 'their words, shown', l);
+  l = await say(p, 'A calm dad at the table, not snapping at anybody.'); ok(/^So, .*calm dad at the table.*Keep those\?$/.test(l), 'their words, shown', l);
   let a = await av(p); ok(!a.tags.Root, 'nothing under the point before the yes', a.tags);
-  l = await say(p, 'yep'); ok(/Is snapping the thing you.re leaving\?$/.test(l), 'the other side, as a question', l);
+  l = await say(p, 'yep'); ok(l === 'Kept. You said \u201ccalm\u201d. Is snapping what you\u2019re leaving behind?', 'the other side, as a question', l);
   ok((await av(p)).tags.Root.add.includes('a calm dad at the table'), 'kept under the point', (await av(p)).tags);
-  l = await say(p, 'yeah'); ok(/Keep going, or stop here\?$/.test(l), 'the end of a part', l);
+  l = await say(p, 'yeah'); ok(l === 'Got it. That\u2019s home and money. Next is the fun one. Now, or another day?', 'the end of a part, and no "Good one" after something leaving', l);
   a = await av(p); ok(a.pairs.length === 1 && a.pairs[0][0] === 'Root' && a.pairs[0][2] === 'snapping' && a.story === 0, 'the pair is on the avatar and the journal is untouched', a);
-  l = await say(p, 'keep going'); ok(/Next, the things you enjoy\./.test(l), 'on to the next', l);
-  await say(p, 'Builds furniture. Cooks on Sundays with music on.'); l = await say(p, 'Loose. Not in a hurry.'); ok(/Keep those\?$/.test(l), 'heard', l);
-  l = await say(p, 'yes'); ok(/What.s the opposite of that, for you\?$/.test(l), 'an unknown opposite is asked, never guessed', l);
-  l = await say(p, 'wound up, checking my phone'); ok(/Is .wound up, checking my phone. the thing you.re leaving\?$/.test(l), 'and said back', l);
-  await say(p, 'yes'); l = await say(p, 'stop here'); ok(/^Okay\. Your place is kept\. We.re two parts in, and work is next\.$/.test(l), 'stop keeps the place', l);
+  l = await say(p, 'now'); ok(/Next, the things you enjoy\./.test(l), 'on to the next', l);
+  await say(p, 'Builds furniture. Cooks on Sundays with music on.'); l = await say(p, 'Loose. Not in a hurry.'); ok(/^I\u2019d keep .*\. Would you\?$/.test(l), 'read back a second way', l);
+  l = await say(p, 'I would'); ok(l === 'Got it. Work is next. Now, or another day?', 'no opposite of something done for fun', l);
+  l = await say(p, 'another day'); ok(/^Okay\. Your place is kept\. We.re two parts in, and work is next\.$/.test(l), 'another day keeps the place', l);
   await p.close(); p = await open(); await p.evaluate(() => { setTab(TAB.STORY); render(); window.__said = []; window.__spied = 1; const was = window.hubSay; window.hubSay = function (l) { __said.push(String(l)); return was.apply(this, arguments); }; });
   ok((await p.evaluate(() => CURP.name)) === 'Kit', 'the next visit is the same person');
   LOG.push(['note', 'the next day']);
   l = await press(p); ok(/^Welcome back to your avatar\. We did home and money and the things you enjoy\. Work is next\. Ready\?$/.test(l), 'welcome back', l);
   l = await say(p, 'sure'); ok(/Now work\./.test(l), 'work', l);
-  const rest = [['Finishes it. Says no to the extra stuff.', 'Says so. Doesn\'t hide it.'], ['Present. Asks how you are and waits.', 'That he listens.'], ['Straight, and not loud.', 'My wife.'], ['Sleeps on it. Asks one person he trusts.', 'The worst case in my head.'], ['His kids remembering a house that was easy to be in.', 'Doors open, nobody walking on eggshells.']];
-  for (let i = 0; i < rest.length; i++) {
-    await say(p, rest[i][0]); l = await say(p, rest[i][1]); ok(/Keep th(?:ose|at)/.test(l), 'part ' + (i + 3) + ' heard', l);
-    l = await say(p, i === 3 ? 'keep the first two' : 'yes');
-    if (/What.s the opposite|What do you want instead/.test(l)) l = await say(p, ['putting it off', 'only when asked', 'mumbling it later', 'spiralling', 'a tense house'][i]), l = await say(p, 'yes');
-    else if (/\?$/.test(l) && !/stop here\?$/.test(l) && !/all seven/.test(l)) l = await say(p, 'yes');
-    if (i < rest.length - 1) { ok(/Keep going, or stop here\?$/.test(l), 'part ' + (i + 3) + ' ends', l); l = await say(p, 'go on'); } }
-  ok(/That.s all seven\. Your avatar is set up/.test(l), 'all seven, and it says so', l);
+  await say(p, 'Finishes it. Says no to the extra stuff.'); l = await say(p, 'Says so. Doesn\'t hide it.'); ok(/\. Did I get that right\?$/.test(l), 'read back a third way', l);
+  l = await say(p, 'yes'); ok(/On a bad day, what do you do instead\?$/.test(l), 'work asks what they do on a bad day', l);
+  l = await say(p, 'putting it off'); ok(l === '\u201cPutting it off\u201d. Is that what you\u2019re leaving behind?', 'and says it back', l);
+  l = await say(p, 'yes'); ok(/Your people are next\. Want to\?$/.test(l), 'work ends', l);
+  await late(p); l = await say(p, 'yes'); ok(/Now your people\./.test(l), 'people', l);
+  await say(p, 'Present. Asks how you are and waits.'); l = await say(p, 'That he listens.');
+  ok(/\u201clistens\u201d/.test(l) && !/that he/.test(l), '"that he listens" keeps as "listens"', l);
+  l = await say(p, 'yes'); ok(/Four down\. Next is speaking up\. Keep going\?$/.test(l), 'the last of the three is held for what they live for', l);
+  await say(p, 'go on'); l = await say(p, 'Straight, and not loud.'); ok(l === 'And if the other person gets upset?', 'the second question about speaking up', l);
+  l = await say(p, 'Stays put. Lets them be upset.'); l = await say(p, 'yes'); ok(/Two left\. Want to do them now\?$/.test(l), 'speaking up ends', l);
+  await say(p, 'now'); await say(p, 'Sleeps on it. Asks one person he trusts.'); l = await say(p, 'The worst case in my head.');
+  ok(!/worst case/.test(l), 'what they stop listening to is not read back as a word to grow toward', l);
+  l = await say(p, 'keep the first two'); ok(/\u201cThe worst case in my head\u201d\. Is that one you\u2019re leaving behind\?$/.test(l), 'it is asked as something they are leaving', l);
+  l = await say(p, 'yes'); ok(/One more, and it\u2019s the big one\. Ready\?$/.test(l), 'six done', l);
+  a = await av(p); const w = a.pairs.filter(x => x[0] === '3rd Eye'); ok(w.length === 1 && w[0][1] === 'sleeps on it' && w[0][2] === 'the worst case in my head' && !a.tags['3rd Eye'].add.includes('the worst case in my head'), 'filed as the other side', [w, a.tags['3rd Eye']]);
+  await say(p, 'ready'); await say(p, 'His kids remembering a house that was easy to be in.'); l = await say(p, 'Doors open, nobody walking on eggshells.');
+  l = await say(p, 'yes'); ok(/On a bad day, what do you do instead\?$/.test(l), 'what they live for asks too', l);
+  await say(p, 'going quiet'); l = await say(p, 'yes');
+  ok(/That\u2019s all seven\. This is who you\u2019re building, and your releases and rituals lean that way now\./.test(l), 'all seven, and it says so', l);
+  ok(LOG.filter(r => r[0] === 'SeaQ' && /(?:on a bad day|leaving behind\?$)/i.test(r[1]) && !/stop listening|worst case/i.test(r[1])).length <= 6 && await p.evaluate(() => hubAvMark().opp) === 3, 'the other side asked three times in the whole setup', await p.evaluate(() => hubAvMark()));
+  ok(!LOG.some(r => r[1] === 'Okay.' || /Keep going, or stop here/.test(r[1])), 'no held line and the old line is gone', LOG.filter(r => r[1] === 'Okay.'));
   a = await av(p); ok(a.at === 7 && Object.keys(a.tags).length === 7, 'words under all seven points', [a.at, Object.keys(a.tags)]);
   const bounds = await p.evaluate(() => { const e = validateProfile(JSON.parse(JSON.stringify(CURP))); return e && (e.errs || e.errors || (Array.isArray(e) ? e : e.ok === false ? e : [])); }); ok(!bounds || !bounds.length, 'the record passes the boundary', bounds);
   const SEVEN = LOG; LOG = [];
@@ -76,7 +90,7 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   await blank(p); await p.evaluate(() => { STORE.set(HUB_AV7_KEY, '{}'); HUB.set = null; HUB.armed = null; });
   await press(p); await say(p, 'ready');
   l = await say(p, 'Not like my mom. I don\'t want to yell.'); ok(/Is calm the person you want to become\?$/.test(l), 'the opposite is offered as a question', l);
-  await say(p, 'yeah'); await say(p, 'doesn\'t avoid it'); l = await say(p, 'not me hiding in the car'); ok(/as things you.re leaving\?$/.test(l), 'kept as things left, not traits', l);
+  await say(p, 'yeah'); await say(p, 'doesn\'t avoid it'); l = await say(p, 'not me hiding in the car'); ok(/as things you.re leaving\. Keep those\?$/.test(l), 'kept as things left, not traits', l);
   l = await say(p, 'yes'); ok(/Is facing it what you want instead\?$/.test(l), 'the other side', l);
   l = await say(p, 'yes'); l = await say(p, 'stop'); ok(/We.re one part in, and the things you enjoy are next\.$/.test(l), 'stop', l);
   a = await av(p); ok(a.pairs.length === 1 && a.pairs[0][1] === 'facing it' && !a.tags.Root, 'only the agreed pair is on the record', a);
@@ -91,6 +105,16 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   l = await say(p, 'why do you want to know'); ok(/a few words are enough\. .*When the bills come in/.test(l), 'asked why, answered in one line, and the question again', l);
   l = await say(p, 'hold on'); ok(l === '', 'asked to wait, she says nothing', l);
   l = await say(p, 'opens them'); ok(/what would someone in the house see\?/.test(l) && !Object.keys((await av(p)).tags).length, 'none of that was taken as an answer', l);
+  const words = await p.evaluate(() => [hubAvPhrases(['my wife', 'My mom and dad', 'Sarah', 'the kids']), hubAvPhrases(['that she waits', 'that I listen', 'patient', 'shows joy'])]);
+  ok(!words[0].length && words[1].join('|') === 'waits|listen|patient', 'a person on their own is never a word, and "that she" is taken off', words);
+  /* past the three, what they are leaving still goes somewhere: what holds them back */
+  await blank(p); await p.evaluate(() => { STORE.set(HUB_AV7_KEY, '{}'); HUB.set = null; HUB.armed = null; });
+  await press(p); await say(p, 'yes'); await say(p, 'someone calm'); await say(p, 'yes'); await p.evaluate(() => hubAvPut({ opp: 3 }));
+  await say(p, 'doesn\'t avoid it'); await say(p, 'skip'); l = await say(p, 'yes');
+  ok(/Now, or another day\?$/.test(l) && (await p.evaluate(() => CURP.avatar.shedDescription)) === 'doesn\'t avoid it', 'past the three, kept as what holds them back', [l, await p.evaluate(() => CURP.avatar.shedDescription)]);
+  const how = await p.evaluate(() => { STORE.set(HUB_AV7_KEY, '{}'); const o = []; const set = (d, s) => { CURP.avatar = Object.assign(avatarBlank(), { description: d, shedDescription: s }); o.push([hubAvHow(), fvLong('avatar').split('. ').pop()]); };
+    set('', ''); set('calm', ''); set('calm', 'snapping'); return o; });
+  ok(how[0][0] === 'We build it in short talks.' && how[1][0] === 'One question is left.' && /^I.ll ask who you want to become, then what holds you back\.$/.test(how[2][0]), 'each path says what it does', how);
   const danger = await p.evaluate(() => { HUB.set = { k: 'av7', step: 'q1', i: 0, at: Date.now(), pid: CURP.id, line: 'x' }; return [srcSafe('I keep thinking about killing myself'), hubSetTake('I keep thinking about killing myself', null)]; });
   ok(danger[0] && danger[1] === false, 'danger words are never taken as an answer', danger);
   const leaked = sent.filter(s => /steady|calm dad|furniture|yell/i.test(s)); ok(!leaked.length, 'nothing they said here was sent anywhere', leaked.slice(0, 3));

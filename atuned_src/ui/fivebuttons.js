@@ -25,7 +25,7 @@ var FV_ORDER=['thread','release','avatar','ritual','audio'];
 var FV_ID={avatar:'stcd-avatar',release:'stqrlaunch',ritual:'stcd-ritual',thread:'stcd-thread',audio:'stcd-audio'};
 var FV_KIND={avatar:'avatar',release:'rel',ritual:'ritual',thread:'thread'};
 var FV_SAY={
- avatar:['Your avatar is who you\u2019re becoming, and what\u2019s in the way. We build it in short talks.','Want to set it up now?'],
+ avatar:['Your avatar is who you\u2019re becoming, and what\u2019s in the way. {how}','Want to set it up now?'],
  release:['A quick release lets go of one stuck thing. You tell me what happened, then say short lines back.','Want to do one now?'],
  ritual:['Your ritual is a few small things you do each day.','Want to build your first one now?'],
  thread:['A thread is something you said that\u2019s worth coming back to.','Want to find your first one now?'],
@@ -39,7 +39,7 @@ var FV={seen:{},pid:null,moved:[],sayN:0,text:'',quietAt:0,top:'',open:''};
 
 /* the long welcome, less the question it ended on: the short question follows it */
 function fvLong(k){
- return k==='avatar'?HUB_AV_HELLO.replace(/ Ready\?$/,''):k==='release'?HUB_REL_HELLO:k==='ritual'?HUB_RIT_HELLO
+ return k==='avatar'?HUB_AV_HELLO.replace(/ Ready\?$/,'').replace(/We build it one part of your life at a time\.$/,function(s){var h=hubAvHow(); return h==='We build it in short talks.'?s:h;}):k==='release'?HUB_REL_HELLO:k==='ritual'?HUB_RIT_HELLO
   :k==='thread'?HUB_TH_HELLO.replace(' '+FV_TH_Q,''):FV_SAY.audio[0];}
 function fvMem(){try{var o=JSON.parse(STORE.get(FV_KEY)||'{}'); return o&&typeof o==='object'&&o[CURP.id]||{};}catch(e){return {};}}
 function fvMark(k){
