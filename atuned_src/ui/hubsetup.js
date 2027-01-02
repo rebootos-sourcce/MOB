@@ -40,7 +40,7 @@ var HUB_SET_K={be:'Keep that as who you want to become?',shed:'Keep that as some
 /* THE FIRST PRESS WELCOMES. It said "The avatar isn't set up yet", which told a person on their first press that
    they had nothing. "Welcome" and "Congratulations" are his words, and override the rule against opening lines
    for this one line. Said once a profile, kept in this browser and never the record. */
-var HUB_AV_HELLO='Welcome to setting up your avatar. You\'ve chosen to become the very best version of yourself. Congratulations. You are already that person. Old conditioning holds you back, and releasing its charge is the work. We build it one part of your life at a time. Ready?';
+var HUB_AV_HELLO='Welcome to setting up your avatar. You\'ve chosen to become the very best version of yourself. Congratulations. You are already that person. Old conditioning holds you back, and releasing its charge is the work. I\'ll ask who you want to become, then what holds you back. Ready?';
 var HUB_AV_HELLO_KEY='source.avatarhello';
 var HUB_AV_MORE='Anything else holding you back?';
 /* "You'll find it" was held by the line check as a promise (rule 14) and CQ said "Okay." in its place */

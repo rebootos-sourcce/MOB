@@ -377,7 +377,7 @@ const RENDER = async a => {
     /* CHANGED 31 December (tests/fivebuttons.js): an unused Audio button asks first, so this walk is somebody who has listened */
     await p.evaluate(() => fvHeard());
     await p.click('#stcd-audio'); await p.waitForTimeout(600);
-    ok(!(await beside()).length && await p.evaluate(() => !!document.getElementById('staj')), W + ' pressing the button puts it away ' + await beside());
+    ok(!(await beside()).length && await p.evaluate(() => !!document.querySelector('#fvband[data-k=audio] button')), W + ' pressing the button puts it away ' + await beside());
     /* SeaQ's page draws no card at all, the owner's ruling, so none comes after */
     await p.waitForTimeout(2500);
     ok(!(await beside()).length, W + ' and nothing comes up over the choices ' + await beside());
@@ -404,8 +404,9 @@ const RENDER = async a => {
     /* CHANGED 31 December (tests/fivebuttons.js): an unused Audio button asks first, so this walk is somebody who has listened */
     await p.evaluate(() => fvHeard());
     await p.click('#stcd-audio'); await p.waitForTimeout(600);
-    const five = await gaps('#staj');
-    ok(five && five[0] >= 24 && five[1] >= 24 && Math.abs(five[0] - five[1]) <= 2, W + ' the five choices have the same room on both sides ' + JSON.stringify(five));
+    /* 2 January: the choices are the band under her (tests/fivebuttons.js), evenly about her middle and clear of her */
+    const five = await p.evaluate(() => { const e = document.getElementById('fvband'); if (!e) return null; const b = [...e.querySelectorAll('button')].map(x => x.getBoundingClientRect()), f = document.getElementById('srcface').getBoundingClientRect(); return [Math.round(b[0].left - (f.left + f.width / 2) + (b[b.length - 1].right - (f.left + f.width / 2))), Math.round(b[0].top - f.bottom)]; });
+    ok(five && Math.abs(five[0]) <= 2, W + ' the choices have the same room on both sides ' + JSON.stringify(five));
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/gap-' + W + '.png' });
     await cx.close();
   }

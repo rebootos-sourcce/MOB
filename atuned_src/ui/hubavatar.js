@@ -111,6 +111,35 @@ function hubAvStart(){
   return hubAvAsk({step:'back',i:i},'Welcome back to your avatar. We did '+said+'. '+nx.charAt(0).toUpperCase()+nx.slice(1)+hubAvIs(i)+' next. Ready?');}
  if(i===0&&String((CURP.avatar||{}).description||'').trim())return hubAvQ1(0,'');
  return hubAvAsk({step:'ready',i:0},HUB_AV7_HELLO);}
+/* ---------------- the avatar button (ui/fivebuttons.js) ----------------
+   Its press is her first press: one welcome. The voice says the whole line and
+   the band shows the question alone. */
+function hubAvShort(x){
+ if(x.step==='ready')return 'Welcome to your avatar setup. Ready to begin?';
+ if(x.step==='back')return 'Welcome back to your avatar. Ready?';
+ return String(x.line).replace(/^(?:(?:Got it|Kept|Good one|Okay, that stays out|Okay, we can leave that one|Okay)\. )+/,'').replace(/^(?:First part, home and money|Next, the things you enjoy|Now work|Now your people|Next, speaking up|Now how they see things|Last one)\. /,'');}
+function hubAvChoices(x,armed){
+ /* a press is not the other microphone hearing the last yes */
+ var turn=function(label,v){return fvGo(label,function(){HUB.done=null; hubTry(v||label);});}, go;
+ if(armed)go=x.step==='vision'?[turn('Keep it','yes'),turn('Say it again','no')]:x.step==='keep'?[turn('Keep it','yes'),turn('Leave it out','no')]:[turn('Yes'),turn('No')];
+ else if(x.step==='ready'||x.step==='back')go=[turn('Ready'),turn('Later','no')];
+ else if(x.step==='stay')go=[turn('Now'),turn('Another day')];
+ else go=fvOwnGo();
+ return {line:hubAvShort(x),go:go};}
+function hubAvPress(){
+ var a=HUB.armed, q=HUB.set, x=a&&a.kind==='set'&&a.k==='av7'&&hubStaged(a)?a:q&&q.k==='av7'&&q.pid===CURP.id&&Date.now()-q.at<=HUB_SET_MS?q:null, line;
+ if(x){x.at=Date.now(); line=x.line;}
+ else{HUB.armed=null; HUB.set=null; line=hubAvStart(); x=HUB.set;}
+ if(!x)return false;
+ fvMark('avatar'); x.fb='avatar';
+ fvShow('avatar',hubAvChoices(x,x===HUB.armed));
+ fvSay(line);
+ return true;}
+/* "what is this", at the avatar button or in the middle of a talk */
+function hubAvLong(){
+ if(hubAvNew())return 'Your avatar is the person you\u2019ve always wanted to become. We build them one part of your life at a time, and you can stop whenever you like.';
+ var t=HUB_AV_HELLO.replace(/ Ready\?$/,'');
+ return hubSetLeft().length===1?t.replace(/I'll ask who you want to become, then what holds you back\.$/,'One question is left.'):t;}
 /* part i is finished: the place moves on before they are asked whether to */
 function hubAvStayAt(i,lead){
  hubAvPut({i:i+1});

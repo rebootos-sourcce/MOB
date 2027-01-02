@@ -86,7 +86,8 @@ const HIS = ["Yeah, what's the first thing I said?", 'Yep.', 'What do you mean?'
 
   /* each setup, stood at its own first question */
   const STAND = {
-    avatar: async () => { const a = await press('avatar'); return a; },
+    /* 2 January: a new avatar's press shows its two choices, and a yes takes the first. A half saved one is asked at once */
+    avatar: async () => { const a = await press('avatar'); return (await state()).set ? a : (await turn('yes')).said[0]; },
     release: async () => { await press('release'); return (await turn('yes')).said[0]; },
     thread: async () => { await press('thread'); return (await turn('yes')).said[0]; },
     ritual: async () => { await press('ritual'); return (await turn('yes')).said[0]; }
@@ -131,7 +132,7 @@ const HIS = ["Yeah, what's the first thing I said?", 'Yep.', 'What do you mean?'
     }
 
     g('THE KEEP QUESTION · ' + who + ' · nothing saved without a plain yes');
-    await fresh(loaded); await press('avatar'); await turn('I give up too fast');
+    await fresh(loaded); await STAND.avatar(); await turn('I give up too fast');
     let at = await state(); ok(at.armed === 'set', J(at));
     for (const w of WANDER.concat(['yeah what does keep mean', 'yeah but wait'])) { const r = await turn(w), s = await state(); ok(r.took === true && s.armed === 'set' && s.saved === at.saved, who + ' nothing kept on ' + J(w) + ': ' + J([r.said, s.armed])); }
     await turn('Yeah, dude.'); ok(/I give up too fast/.test((await state()).saved), who + ': a loose yes keeps it');
@@ -201,12 +202,11 @@ const HIS = ["Yeah, what's the first thing I said?", 'Yep.', 'What do you mean?'
     const S2 = await p.evaluate(() => ['my dad told me to shut up', 'I fucking hate my boss', 'I hit a wall', 'someone calm', 'Yeah, dude.'].filter(v => hubSetHush(v)));
     ok(!S2.length, 'a story or an answer is never taken for a hush: ' + J(S2));
     await fresh(false);
+    /* 2 January (tests/fivebuttons.js): the press shows its choices, and the check and the X are gone */
     const ask = await press('ritual');
     await p.waitForTimeout(300);
-    const B = await p.evaluate(() => { const box = document.getElementById('fbask'), own = document.getElementById('stcd-ritual'); if (!box || !own) return null;
-      const b = box.getBoundingClientRect(), o = own.getBoundingClientRect(), x = b.left + parseFloat(box.style.getPropertyValue('--fbx'));
-      return { off: Math.abs(x - (o.left + o.width / 2)), names: [...box.querySelectorAll('button')].map(q => q.getAttribute('aria-label')), in: b.left >= 0 && b.right <= innerWidth }; });
-    ok(B && B.off < 2 && B.in && B.names.every(n => /\?$/.test(n) && /^(?:Yes|Not now)\. /.test(n)), 'the check and the X stand over the button that asked and carry its question: ' + J([ask, B]));
+    const B = await p.evaluate(() => { const box = document.getElementById('fvband'); return box ? { name: box.getAttribute('aria-label'), go: box.querySelectorAll('button').length, marks: document.querySelectorAll('#fbyes,#fbno').length } : null; });
+    ok(B && B.name === ask && B.go >= 2 && B.go <= 3 && !B.marks, 'the button that asked shows its question and its choices: ' + J([ask, B]));
   }
   g('THE REVIEW, 1 January · stories kept, an unclear word saves nothing');
   {
@@ -241,9 +241,6 @@ const HIS = ["Yeah, what's the first thing I said?", 'Yep.', 'What do you mean?'
     const W = await p.evaluate(() => ({ hush: ['enough talking', 'shut it', 'silence', "I'm not talking to you", "hang on I'm talking to my wife"].filter(v => !hubSetHush(v)),
       yes: ["yeah that's the one", 'that works', 'sounds right'].filter(v => !hubSetYes(v)), two: [hubSetPhrase('my dad'), hubSetPhrase('my dad left')] }));
     ok(!W.hush.length && !W.yes.length && W.two[0] === '' && W.two[1] === 'my dad left', 'hushes are heard, the yeses are yeses, and two words are not echoed: ' + J(W));
-    await fresh(false); await press('ritual'); await p.waitForTimeout(300);
-    const N = await p.evaluate(() => [...document.querySelectorAll('#fbask button')].map(q => q.getAttribute('aria-label')));
-    ok(J(N) === J(['Yes. Want to build your first ritual now?', 'Not now. Want to build your first ritual now?']), 'the check and the X name the thing: ' + J(N));
   }
   g('A STORY BEATS THE OFFER · every yes or no, said and typed');
   {
@@ -255,13 +252,15 @@ const HIS = ["Yeah, what's the first thing I said?", 'Yep.', 'What do you mean?'
       for (const typed of [false, true]) {
         for (const v of TOLD) {
           await fresh(true); await AT[k](); const b = await state();
-          if (!/^(?:five|relwhat|toyou)$/.test(b.armed) && !b.set) { ok(false, k + ': the offer is standing: ' + J(b)); continue; }
+          if (!/^(?:five|relwhat|toyou)$/.test(b.armed) && !b.set && !await p.evaluate(() => !!document.getElementById('fvband'))) { ok(false, k + ': the offer is standing: ' + J(b)); continue; }
           const r = await p.evaluate(([v, typed]) => { const was = __said.length; HUB.done = null; const took = typed ? hubTypedAsk(v) : hubTry(v); return { took, said: __said.slice(was) }; }, [v, typed]), a = await state();
-          ok(!r.took && !r.said.length && a.armed === '' && !a.set && a.saved === b.saved && !a.run, k + (typed ? ' typed ' : ' said ') + J(v) + ': to the talk as a telling, the offer dropped quietly: ' + J([r, a.armed, a.set]));
+          await p.waitForTimeout(40);
+          ok(!r.took && !r.said.length && a.armed === '' && !a.set && !await p.evaluate(() => !!document.getElementById('fvband')) && a.saved === b.saved && !a.run, k + (typed ? ' typed ' : ' said ') + J(v) + ': to the talk as a telling, the offer dropped quietly: ' + J([r, a.armed, a.set]));
         }
       }
     }
-    await fresh(false); await blank(); await press('avatar'); let r = await turn('this is taking forever'), t = await state();
+    /* the offer SeaQ makes herself is the one still waiting on a yes (cqWelcomeLead, ui/cqname.js) */
+    await fresh(false); await blank(); await p.evaluate(() => fvAvOffer('', false)); let r = await turn('this is taking forever'), t = await state();
     ok(r.took && r.said.length === 1 && t.armed === 'five', 'a stray remark keeps the offer: ' + J(r.said));
     for (const v of ["one sec, someone's at the door", 'hang on, my phone is ringing', 'let me get the door']) {
       r = await turn(v); t = await state(); ok(r.took && !r.said.length && t.armed === 'five', 'someone else wants them: held, and nothing said: ' + J([v, r.said, t.armed]));

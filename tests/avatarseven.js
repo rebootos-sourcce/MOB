@@ -115,6 +115,32 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   const how = await p.evaluate(() => { STORE.set(HUB_AV7_KEY, '{}'); const o = []; const set = (d, s) => { CURP.avatar = Object.assign(avatarBlank(), { description: d, shedDescription: s }); o.push([hubAvHow(), fvLong('avatar').split('. ').pop()]); };
     set('', ''); set('calm', ''); set('calm', 'snapping'); return o; });
   ok(how[0][0] === 'We build it in short talks.' && how[1][0] === 'One question is left.' && /^I.ll ask who you want to become, then what holds you back\.$/.test(how[2][0]), 'each path says what it does', how);
+  console.log('\n=== the avatar button is her first press ===');
+  for (const [W, H] of [[1440, 900], [390, 844]]) {
+    await p.setViewportSize({ width: W, height: H });
+    await blank(p); await p.evaluate(() => { STORE.set(HUB_AV7_KEY, '{}'); HUB.set = null; HUB.armed = null; HUB.log.length = 0; FV.band = null; __said.length = 0; setTab(TAB.STORY); render(); });
+    await p.waitForTimeout(700);
+    const band = () => p.evaluate(() => { const b = document.getElementById('fvband'); if (!b) return null; const R = e => e.getBoundingClientRect(), face = document.getElementById('srcface') || document.getElementById('stuni'), f = R(face), row = R(document.querySelector('.st-qrl'));
+      return { line: b.querySelector('p').textContent, go: [...b.querySelectorAll('button')].map(x => x.textContent), top: R(b.querySelector('p')).top, foot: f.top + f.height / 2 + Math.min(f.width, f.height) / 2, bottom: Math.max(...[...b.querySelectorAll('button')].map(x => R(x).bottom)), row: row.top }; });
+    const roomy = (x, m) => ok(x && x.top >= x.foot - 1 && x.bottom <= x.row + 1, W + ': ' + m + ' sits between the circle and the row', x);
+    const tap = async t => { await p.click('#fvband button:text-is("' + t + '")'); await p.waitForTimeout(600); return band(); };
+    await p.click('#stcd-avatar'); await p.waitForTimeout(700);
+    let said = await p.evaluate(() => __said.slice()), b = await band();
+    ok(said.length === 1 && /^Welcome to your avatar setup\..*Ready to begin\?$/.test(said[0]), W + ': one press, one welcome', said);
+    ok(b && b.line === 'Welcome to your avatar setup. Ready to begin?' && b.go.join() === 'Ready,Later', W + ': her question and two choices', b); roomy(b, 'the welcome');
+    b = await tap('Ready'); ok(b && /^Picture someone/.test(b.line), W + ': Ready asks the opening ask', b); roomy(b, 'the opening ask');
+    await say(p, 'someone calm and steady'); await p.waitForTimeout(500); b = await band(); ok(b && b.go.join() === 'Keep it,Say it again', W + ': the keep question has its two', b);
+    b = await tap('Keep it'); ok(b && b.line === 'When the bills come in, what does that person do?', W + ': the question alone', b); roomy(b, 'the first question');
+    await p.click('#stcd-avatar'); await p.waitForTimeout(500); ok(!(await band()), W + ': a second press closes it');
+    await p.evaluate(() => { __said.length = 0; }); await p.click('#stcd-avatar'); await p.waitForTimeout(500); b = await band();
+    ok(b && /When the bills come in/.test(b.line) && !(await p.evaluate(() => __said.some(l => /Welcome to/.test(l)))), W + ': pressed again, the question and no second welcome', b);
+    await say(p, 'opens them the same day and does not panic'); await say(p, 'a calm dad at the table and not snapping at anybody'); await p.waitForTimeout(500); b = await band(); roomy(b, 'the longest read back');
+    if (process.argv[2]) await p.screenshot({ path: path.join(process.argv[2], 'button-' + W + '.png') });
+    await p.evaluate(() => { HUB.set = null; HUB.armed = null; hubAvPut({ i: 7 }); FV.band = null; });
+    await p.click('#stcd-avatar'); await p.waitForTimeout(600); b = await band(); ok(b && /^Your avatar is set\./.test(b.line), W + ': after all seven the button says it is set', b);
+    await p.click('#stcd-avatar'); await p.waitForTimeout(300);
+  }
+  await p.setViewportSize({ width: 1440, height: 900 });
   const danger = await p.evaluate(() => { HUB.set = { k: 'av7', step: 'q1', i: 0, at: Date.now(), pid: CURP.id, line: 'x' }; return [srcSafe('I keep thinking about killing myself'), hubSetTake('I keep thinking about killing myself', null)]; });
   ok(danger[0] && danger[1] === false, 'danger words are never taken as an answer', danger);
   const leaked = sent.filter(s => /steady|calm dad|furniture|yell/i.test(s)); ok(!leaked.length, 'nothing they said here was sent anywhere', leaked.slice(0, 3));

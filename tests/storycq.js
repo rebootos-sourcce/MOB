@@ -689,16 +689,18 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     const before = await p.evaluate(() => ({ n: ((CURP.story || {}).entries || []).length, rc: rcptOf(CURP.id).length, t: ST_TEXT }));
     const lines = [];
     for (const [sel, nm, phrase, about] of SYM) {
-      await p.evaluate(() => { HUB.armed = null; window.__tried = []; if (!window.__hubTry) { window.__hubTry = hubTry; hubTry = function (v) { window.__tried.push(v); return window.__hubTry.apply(this, arguments); }; } });
+      await p.evaluate(() => { HUB.armed = null; FV.band = null; window.__tried = []; if (!window.__hubTry) { window.__hubTry = hubTry; hubTry = function (v) { window.__tried.push(v); return window.__hubTry.apply(this, arguments); }; } });
       const n = said.length;
       await p.click(sel);
-      await p.waitForFunction(() => window.__tried.length > 0, null, { timeout: 15000 }).catch(() => {});
       for (let i = 0; i < 150 && said.length === n; i++) await p.waitForTimeout(100);
       await p.waitForFunction(() => !SRC_VOICE.el && !ST_HUSH && !SRC_VOICE.tail, null, { timeout: 20000 }).catch(() => {});
-      const q = await p.evaluate(() => ({ tried: window.__tried, run: !!RUN.open }));
+      const q = await p.evaluate(() => { const b = document.getElementById('fvband'); return { tried: window.__tried, run: !!RUN.open, shown: b ? b.querySelector('p').textContent : '',
+        go: b ? b.querySelectorAll('button').length : 0, marks: document.querySelectorAll('#fbyes,#fbno').length }; });
       const line = said.slice(n).join(' ');
       lines.push(line);
-      ok(q.tried.length === 1 && q.tried[0] === phrase, 'B22: ' + T + 'a press of ' + nm + ' says "' + phrase + '", the words a person would: ' + JSON.stringify(q.tried));
+      /* 2 January (tests/fivebuttons.js): a press is answered by its own band and no longer goes through the talk as
+         a sentence, so nothing is said for the person */
+      ok(!q.tried.length && about.test(q.shown) && q.go >= 1 && q.go <= 3 && !q.marks, 'B22: ' + T + 'a press of ' + nm + ' shows one line and its choices, and says nothing for them: ' + JSON.stringify(q));
       ok(about.test(line), 'B22: ' + T + nm + ' is answered aloud, about ' + nm + ': ' + JSON.stringify(line));
       ok(!q.run, 'B22: ' + T + nm + ' starts no release run without a yes');
     }
