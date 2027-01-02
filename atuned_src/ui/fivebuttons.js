@@ -288,6 +288,10 @@ function fvPress(k){
   else if(stopped){HUB.set=null; var line=fvResume(k,same&&q.step!=='ready'&&q.step!=='hello'?q:null), now=fvAfter(); beat={line:line,go:now?now.go:fvOwnGo()};}
   else{HUB.set=null; beat=fvBeat(k);}}
  if(!beat)return false;
+ /* an empty typing line lies where the choices go and hides them (the CSS below), so a press shuts it. One with
+    words in it is left, as theirs */
+ var typed=document.getElementById('hubline');
+ if(window.innerWidth>720&&typed&&!typed.value.trim()){hubLeave(); if(typeof stRender==='function')stRender();}
  fvShow(k,beat);
  fvSay(beat.line);
  return true;}
