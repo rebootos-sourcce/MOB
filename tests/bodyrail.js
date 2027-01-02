@@ -154,7 +154,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   const lr=await pg.evaluate(()=>[...document.querySelectorAll('#bmregs .bm-pl')].map(e=>{const s=getComputedStyle(e);return [e.textContent,s.fontWeight,s.color,s.textAlign==='right'];}));
   ok(lr.length===2&&lr.every((x,i)=>x[1]==='400'&&x[2]==='rgb(90, 85, 79)' /* CHANGED 25 December: the reading floor, 4.5 to 1 (shell/dark.html) */&&x[3]===(i%2===1)),'BR11: '+tag+'side labels are regular #5A554F, the second against the right edge, '+JSON.stringify(lr));
   ok(v7.on.order&&v7.off.order&&v7.on.swRight&&v7.off.swRight&&(m.inner.w>1180?(m.inner.h>=1000?v7.on.h===34:v7.on.h>=27&&v7.on.h<=34) /* CHANGED 25 December, owner ruling: no scroll */:v7.on.h===44)&&v7.off.h===v7.on.h,'BR7: '+tag+'a row is 34 high, 27 to 34 under 1000 high (44 at 1180 and under, the tap floor): mark, then name, then the switch at the right edge, '+JSON.stringify([v7.on,v7.off]));
-  ok(v7.on.sw==='rgb(22, 24, 29)'&&v7.on.nm==='rgb(22, 24, 29)'&&v7.on.ic==='1','BR7: '+tag+'an overlay that is on has a dark switch track and an ink name, '+JSON.stringify([v7.on.sw,v7.on.nm,v7.on.ic]));
+  ok(v7.on.sw==='rgb(126, 184, 212)' /* CHANGED 2 January, owner: the chosen tab's blue */&&v7.on.nm==='rgb(22, 24, 29)'&&v7.on.ic==='1','BR7: '+tag+'an overlay that is on has a blue switch track and an ink name, '+JSON.stringify([v7.on.sw,v7.on.nm,v7.on.ic]));
   ok(v7.off.sw==='rgb(227, 231, 234)'&&v7.off.nm==='rgb(110, 107, 101)' /* CHANGED 25 December: still greyed, and at the reading floor */&&parseFloat(v7.off.ic)<.6,'BR7: '+tag+'an overlay that is off has a light grey switch track and a greyed mark and name, '+JSON.stringify([v7.off.sw,v7.off.nm,v7.off.ic]));
   /* BR11, the Body menu's approved words and panels (bodymenu3 After) */
   const v11=await pg.evaluate(async()=>{const cs=getComputedStyle,R=e=>e.getBoundingClientRect();
@@ -191,7 +191,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     const barBad=[];cells.forEach(c=>{const b=c.querySelector('.bm-bar');if(!b)return;
      const pt=BMPART.filter(p=>p.k===c.getAttribute('data-bmpart'))[0],vn=c.getAttribute('data-bmpv'),sd=c.getAttribute('data-bmside')||'';
      const top=bmPartTop(pt,vn,sd),want=top?pct('charge',top.sq):null,got=R(b).height/R(c).height*100;
-     if(want===null||Math.abs(got-Math.max(want,300/R(c).height))>1.2||getComputedStyle(b).backgroundColor!==(()=>{const e=document.createElement('i');e.style.color='color-mix(in srgb,'+insFlowSw(top.b)+' 34%,transparent)';document.body.appendChild(e);const v=getComputedStyle(e).color;e.remove();return v;})()||Math.abs(R(b).width-R(c).width)>1||Math.abs(R(b).left-R(c).left)>1||Math.abs(R(b).bottom-R(c).bottom)>1)barBad.push(c.textContent+' '+got.toFixed(1)+' '+want);});
+     if(want===null||Math.abs(got-Math.max(want,300/R(c).height))>1.2||getComputedStyle(b).backgroundColor!==(()=>{const e=document.createElement('i');/* CHANGED 2 January, owner: "color themes that are supposed to be consistent": one pale tint of the tab's blue for every part */e.style.color='color-mix(in srgb,#7EB8D4 38%,transparent)';document.body.appendChild(e);const v=getComputedStyle(e).color;e.remove();return v;})()||Math.abs(R(b).width-R(c).width)>1||Math.abs(R(b).left-R(c).left)>1||Math.abs(R(b).bottom-R(c).bottom)>1)barBad.push(c.textContent+' '+got.toFixed(1)+' '+want);});
     const nBar=cells.filter(c=>c.querySelector('.bm-bar')).length,nRead=cells.filter(c=>!c.classList.contains('nc')).length;
     const grp={};[BM.face+':r',BM.face+':l'].forEach(g=>{const e=document.querySelector('#bmregs [data-bmgrp="'+g+'"]');
      const bs=e?[...e.querySelectorAll('.bm-pt')]:[];const v=g.split(':')[0],s=g.split(':')[1];
@@ -217,14 +217,14 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    ok(v8.icons===0,'BR8: '+tag+'a part is a word and no icon, '+v8.icons+' icons shown');
    /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
    ok(v8.ch.bg==='rgb(255, 255, 255)'&&v8.ch.sh==='rgba(30, 60, 80, 0.16) 0px 0px 0px 1px inset' /* CHANGED 24 December, owner ruling: Body clean-up (one tile, a hairline) */&&v8.ch.pill&&v8.ch.pbg!=='rgba(0, 0, 0, 0)','BR8: '+tag+'a part that holds charge is a white hairline tile filled from its bottom edge, '+JSON.stringify(v8.ch));
-   ok(v8.nBar===v8.nRead&&v8.nBar>0&&v8.barBad.length===0,'BR8: '+tag+'every part with a reading is filled, full width, as high as its real charge, in its seat\'s chakra colour (insFlowSw), '+v8.nBar+' bars, '+v8.nRead+' readings, '+JSON.stringify(v8.barBad.slice(0,3)));
+   ok(v8.nBar===v8.nRead&&v8.nBar>0&&v8.barBad.length===0,'BR8: '+tag+'every part with a reading is filled, full width, as high as its real charge, in one pale blue, '+v8.nBar+' bars, '+v8.nRead+' readings, '+JSON.stringify(v8.barBad.slice(0,3)));
    /* CHANGED 21 December, owner-approved Body menu (bodymenu3 After) */
    ok(v8.nc.bg==='rgb(255, 255, 255)'&&v8.nc.sh==='rgba(30, 60, 80, 0.16) 0px 0px 0px 1px inset'&&v8.nc.col==='rgb(98, 114, 124)'&&!v8.nc.pill /* CHANGED 24 December, owner ruling: Body clean-up (one tile for every part) */,'BR8: '+tag+'a part that holds nothing is the same white tile with a quieter word, #62727C, and no bar (rule 320: still a real button), '+JSON.stringify(v8.nc));
    await pg.evaluate(()=>{const c=document.querySelector('#bmregs .bm-pt:not(.nc)');c.click();});
    await pg.waitForTimeout(600);
    const v8b=await pg.evaluate(()=>{const c=document.querySelector('#bmregs .bm-pt.on');const cs=getComputedStyle;
     return c?{bg:cs(c).backgroundColor,col:cs(c.querySelector('.bm-ptnm')).color,pill:!!c.querySelector('.bm-bar')}:null;});
-   ok(v8b&&v8b.bg==='rgb(27, 23, 20)'&&v8b.col==='rgb(255, 255, 255)'&&v8b.pill,'BR8: '+tag+'a part that is pressed is solid ink with a white word and its charge fill, '+JSON.stringify(v8b));
+   ok(v8b&&v8b.bg==='rgb(126, 184, 212)'&&v8b.col==='rgb(11, 20, 24)'&&v8b.pill,'BR8: '+tag+'a part that is pressed is solid blue with a dark word, '+JSON.stringify(v8b));
    }
   }
   /* BR10, every part is a real button that presses the real selection, at every width */

@@ -2526,6 +2526,8 @@ function bmSeatSay(st){
  return st.hot+(st.hot===1?' address':' addresses')+' carrying, '
   +fmtPct('pass',st.pass)+' of the flow getting through';}
 function bmFlowStep(pass){for(var i=0;i<BMFLOW.length;i++)if(pass>=BMFLOW[i][0])return BMFLOW[i][1];return 'blocked';}
+/* the point's name as a person reads it here, sentence case */
+function bmSeatNm(nm){return nm==='Third Eye'?'Third eye':nm;}
 /* a point's flow on the ruled five-step ladder: how shut it is, on the nerve table every other page reads */
 function bmFlowNv(pass){return nerve5Of((100-Math.round(100*pass))/10);}
 function bmFlowMark(pass){var s=bmFlowNv(pass);return '<span class="nv5" data-nv="'+s.k+'" role="img" aria-label="'+esc('flow '+s.nm)+'">'+svgI('<path d="'+NERVE5GLYPH[s.k]+'"/>')+'</span>';}
@@ -2549,10 +2551,11 @@ function bmRestPaint(r,host){
   var open=!seat&&at.pct>=100;
   h='<div class="bm-rest" data-rest="flow">'+eye('Flow')
    +'<p class="bm-say">'+(open?'Your flow is open at all seven points.'
-    :(seat?'The '+esc(at.nm)+' is '+at.pct+' percent open.':'Your flow slows most at the '+esc(at.nm)+'. It is '+at.pct+' percent open.'))+'</p>';
+    :(seat?'The '+esc(bmSeatNm(at.nm))+' is '+at.pct+' percent open.':'Your flow slows most at the '+esc(bmSeatNm(at.nm))+'. It is '+at.pct+' percent open.'))+'</p>';
+  if(!open)h+='<div class="bm-val">'+bmFlowMark(at.pass)+'<span>'+esc(at.st.nm)+'</span></div>';
   var next=seat?[]:low.slice(1,3).filter(function(x){return x.pct<100;});
   if(next.length)h+=eye('Next')+'<div class="bm-nx">'+next.map(function(x){
-    return '<button type="button" data-restseat="'+x.k+'">'+bmFlowMark(x.pass)+'<span>'+esc(x.nm)+'</span><b>'+x.pct+'%</b></button>';}).join('')+'</div>';
+    return '<button type="button" data-restseat="'+x.k+'">'+bmFlowMark(x.pass)+'<span>'+esc(bmSeatNm(x.nm))+'</span><b>'+x.pct+'%</b></button>';}).join('')+'</div>';
   var held=W.filter(function(n){return n.b===at.b&&n.sq>=LOADED;}).sort(function(a,b){return b.sq-a.sq;});
   if(!open){
    h+=eye('What sits there')+'<p class="bm-line">'+(held.length?esc(bmAnd(held.slice(0,2).map(bmRestNm)))+'.':'Nothing heavy sits there.')+'</p>';
@@ -2560,20 +2563,28 @@ function bmRestPaint(r,host){
   h+=ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'';
   h+='</div>';
  }else{
-  var best=null;
+  var all=[];
   ['front','back'].forEach(function(vn){BMPART.forEach(function(pt){['','l','r'].forEach(function(s){
     var regs=bmPartRegs(pt,vn).filter(function(q){return (q.side||'')===s;}); if(!regs.length)return;
-    var top=bmPartTop(pt,vn,s);
-    if(top&&(!best||top.sq>best.top.sq))best={top:top,regs:regs,nm:bmRegName(regs[0])};});});});
+    var top=bmPartTop(pt,vn,s), nm=String(bmRegName(regs[0]));
+    if(top&&!all.some(function(x){return x.nm===nm;}))all.push({top:top,regs:regs,nm:nm});});});});
+  all.sort(function(a,b){return b.top.sq-a.top.sq;});
+  var best=all.filter(function(x){return x.nm===BM.restPart;})[0]||all[0];
   if(best)ids=bmRestIds(bmRegIds(best.regs));
+  /* CHANGED 2 January: the starter doors are for somebody who has entered nothing; a person with a reading gets the
+     next heaviest places, as Flow does */
+  var more=all.filter(function(x){return x!==best;}).slice(0,2);
   h='<div class="bm-rest" data-rest="part">'+eye('Your body')
-   +(best?'<p class="bm-say">It holds the most at the '+esc(String(best.nm).toLowerCase())+'.</p>'
+   +(best?'<p class="bm-say">'+(best===all[0]?'It holds the most at the '+esc(best.nm.toLowerCase())+'.':'The '+esc(best.nm.toLowerCase())+'.')+'</p>'
      +'<div class="bm-val">'+nerve5Html(best.top.sq)+'<span>'+esc(nerve5Of(best.top.sq).nm)+'</span><b>'+esc(fmtPct('charge',best.top.sq))+'</b></div>'
     :'<p class="bm-say">Nothing is held anywhere right now.</p>')
    +(ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'')
-   +'<div class="bm-doors">'+startHTML()+'</div></div>';}
+   +(more.length?eye('Next')+'<div class="bm-nx">'+more.map(function(x){
+      return '<button type="button" data-restpart="'+esc(x.nm)+'">'+nerve5Html(x.top.sq)+'<span>'+esc(x.nm)+'</span><b>'+esc(fmtPct('charge',x.top.sq))+'</b></button>';}).join('')+'</div>':'')
+   +'</div>';}
  host.innerHTML=h;
  var rel=host.querySelector('[data-restrel]'); if(rel)rel.onclick=function(){relOpen(ids);};
+ host.querySelectorAll('[data-restpart]').forEach(function(e){e.onclick=function(){BM.restPart=e.getAttribute('data-restpart');insRefresh();};});
  host.querySelectorAll('[data-restseat]').forEach(function(e){e.onclick=function(){PMPICK=e.getAttribute('data-restseat');BM.dirty=true;insRefresh();render();};});
  return true;}
 /* the seats the channel is drawn through, top to bottom, read once a frame
@@ -4598,16 +4609,19 @@ function bmSeatPills(r){
   var fl=!fig;
   if(f){say+='. Flow here reads '+step; if(!fl)step=f.s.nm;}
   return '<div class="bm-sp'+(st===worst&&st.pass<.995?' bm-worst':'')+'" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
-   +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(b.nm+', '+step)+'"'
-   +' data-tip="'+esc(u('seat')+' '+say+'.'+full)+'" aria-label="'+esc(b.nm+', '+step+'. '+say+(f?', '+load+' percent full':''))+'">'
+   +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(bmSeatNm(b.nm)+', '+step)+'"'
+   +' data-tip="'+esc(u('seat')+' '+say+'.'+full)+'" aria-label="'+esc(bmSeatNm(b.nm)+', '+step+'. '+say+(f?', '+load+' percent full':''))+'">'
    +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
-   +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span>'
+   +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(bmSeatNm(b.nm))+'</span>'
    +(!f?'':fig?(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')
-    :fl?'<span class="bm-spd" aria-hidden="true">'+bmFlowMark(st.pass)+'</span><span class="bm-spw" aria-hidden="true"><span class="stw-w">'+bmFlowNv(st.pass).nm+'</span></span><b class="bm-spf" aria-hidden="true">'+fmtPct('pass',st.pass)+'</b>'
+    :fl?'<b class="bm-spf" aria-hidden="true">'+fmtPct('pass',st.pass)+'</b>'
     :'<span class="bm-spd" aria-hidden="true">'+f.icon+'</span><span class="bm-spw" aria-hidden="true">'+f.word+f.arrow+'</span>')
    +'</button></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which
     carries the tops bmSeatPos set and so never matches */
+ /* CHANGED 2 January, owner: "You're making the center element in the body more complicated than it needs to be".
+    On the Body each is a name and a number; the state word is in its hover and in Insight */
+ k.classList.toggle('plain',!(BM.host&&BM.host.id==='prbody'));
  if(BM.seatHtml!==html||!k.firstChild!==!html){k.innerHTML=html;BM.seatHtml=html;BM.seatPK='';BM.focDom=null;
   k.querySelectorAll('.bm-spb').forEach(function(e){
    var key=e.parentNode.getAttribute('data-bmseatp');
@@ -4627,7 +4641,11 @@ function bmSeatPills(r){
    never moves the column. Where two stand closer than a 44 target, both give way evenly */
 function bmSeatYs(){
  var c=bmFitCam(0), E=PMBANDS.map(function(b){var y=(b.yp-c.y)*c.z+BM.H/2;return {k:b.k,y:y,at:y};}).sort(function(a,b){return a.y-b.y;});
- for(var it=0;it<200;it++){var moved=false;for(var i=1;i<E.length;i++){var o=E[i-1].at+44-E[i].at;if(o>.01){E[i-1].at-=o/2;E[i].at+=o/2;moved=true;}}if(!moved)break;}
+ /* EVEN, 2 January: beside two figures the seven stand at one step from each other, centred on the body's own
+    seven, and each leader bends to its point. Rows that followed the points crowded two pairs together */
+ if(bmTwin()&&E.length===7){var mid=(E[0].y+E[6].y)/2, step=Math.max(48,Math.min(60,(BM.H-96)/6));
+  E.forEach(function(q,i){q.at=mid+(i-3)*step;});}
+ else for(var it=0;it<200;it++){var moved=false;for(var i=1;i<E.length;i++){var o=E[i-1].at+44-E[i].at;if(o>.01){E[i-1].at-=o/2;E[i].at+=o/2;moved=true;}}if(!moved)break;}
  var out={}; E.forEach(function(q){out[q.k]=q;}); return out;}
 /* seven targets of 44 by 44: down the middle of the well beside two figures, in the margin column beside one */
 function bmSeatPos(){
