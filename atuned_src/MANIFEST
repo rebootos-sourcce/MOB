@@ -35,6 +35,7 @@ engine/data/sabsign.js
 engine/data/cards.js
 engine/data/grip.js
 engine/data/qrcanon.js
+engine/data/qrsubject.js
 engine/data/intakemore.js
 engine/data/quizcq.js
 engine/data/quizcq2.js

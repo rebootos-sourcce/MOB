@@ -1115,6 +1115,8 @@ jobs:
           - { gate: quick-release-compose, timeout: 30, command: node tests/quick-release-compose.js }
           - { gate: quick-release-usage, timeout: 20, command: node tests/quick-release-usage.js }
           - { gate: quick-release-browser, timeout: 20, command: node tests/quick-release-browser.js }
+          # 2 January, P0: the typed words, the lines said (tests/quicksubject.js)
+          - { gate: quicksubject, timeout: 20, command: node tests/quicksubject.js }
           # MOVED HERE FROM gates-browser, 2 December: the day smoke ruling at
           # the top of this file. Each kept the comment it had there, so its
           # history reads as it did. At alpha they move back up, by the list

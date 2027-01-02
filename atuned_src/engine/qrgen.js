@@ -288,6 +288,88 @@ function qrBandOf(pass,dose,peak){
  return Math.min(peak,Math.floor(pass*(peak+1)/dose));}
 
 /* ============================================================
+   THE SUBJECT OF THE WORDS, 2 January, P0. A Quick Release says the lines of
+   what was typed (engine/data/qrsubject.js), at most two subjects, in the
+   order the person named them. A cue a person said no to counts nothing.
+   Nothing here reads the record, the address's charge or an earlier run, so
+   nothing old can be said in place of what was typed.
+   ============================================================ */
+/* a no directly in front of the cue, past the small words between. Not
+   srcNegated: its window reads \"I cant stop worrying\" and \"I dont know why
+   I hate my body\" as a no to the subject, which they are not */
+var QR_NOT=/ (?:not|no|never|dont|do not|isnt|aint|arent|wasnt)(?: (?:feel|feeling|am|so|very|that|really|a|an|being|been|the))* $/;
+var QR_SUBJECT_RE=null;
+function qrSubjects(text){
+ if(!QR_SUBJECT_RE)QR_SUBJECT_RE=QR_SUBJECT.map(function(s){return new RegExp(' (?:'+s.cue+')(?= )','g');});
+ var ns=normMap(text).s, hit=[];
+ QR_SUBJECT.forEach(function(s,i){
+  var re=QR_SUBJECT_RE[i], m; re.lastIndex=0;
+  while((m=re.exec(ns))){
+   if(!QR_NOT.test(ns.slice(0,m.index+1))){hit.push({row:s,at:m.index,end:m.index+m[0].length,i:i});break;}
+   re.lastIndex=m.index+1;}});
+ /* a cue wholly inside a longer one is that longer subject: "work" inside
+    "my work defines my value" stays work, "failing" inside "failing as a
+    mum" does not open a second subject */
+ hit=hit.filter(function(a){return !hit.some(function(b){return b!==a&&b.at<=a.at&&b.end>=a.end&&(b.end-b.at>a.end-a.at||b.i<a.i);});});
+ if(hit.length>1)hit=hit.filter(function(a){return !(a.row.weak&&new RegExp('^ '+a.row.weak+'$').test(ns.slice(a.at,a.end)));});
+ hit.sort(function(a,b){return a.at-b.at||a.i-b.i;});
+ return hit.slice(0,2).map(function(h){return h.row;});}
+/* the addresses the subjects release when the words name none (qpgIds) */
+function qrSubjectAt(text){
+ return qrSubjects(text).map(function(s){return s.at;});}
+var QR_PAIR={};
+function qrPairs(s){
+ return QR_PAIR[s.id]||(QR_PAIR[s.id]=s.pairs.split(';').map(function(p){return p.split('|');}));}
+function qrSubjectRow(id){
+ for(var i=0;i<QR_SUBJECT.length;i++)if(QR_SUBJECT[i].id===id)return QR_SUBJECT[i];
+ var k=String(id).slice(4);
+ return id==='any-'+k&&Object.prototype.hasOwnProperty.call(QR_SUBJECT_ANY,k)?QR_SUBJECT_ANY[k]:null;}
+/* the k-th saying of one subject: the pairs walk in order and the situation
+   moves one each time round, so no two of pairs times situations are alike */
+function qrSubjectSay(s,k){
+ var P=qrPairs(s), i=k%P.length, t=s.trig[(k%P.length+Math.floor(k/P.length))%s.trig.length];
+ return k<P.length*s.trig.length?{i:i,rel:P[i][0],truth:P[i][1],trig:t}:null;}
+/* the whole run from the subjects. Release lines first, in the order the run
+   says them, two subjects turn about; then each truth is its own release line
+   turned over. null when the run asks for more than the rows hold. */
+function qrComposeSubject(request,v,dose,rows,peak){
+ var list=qrSubjects(request.text), why='subject';
+ if(!list.length){
+  var ax=QR_AXIS_SET[rows[0].n.cf]; list=[QR_SUBJECT_ANY[ax]||QR_SUBJECT_ANY.plain]; why='address';}
+ var count=list.map(function(){return 0;}), seen={}, pair={}, out=new Array(rows.length), prov={}, total=0, spare=0;
+ function put(j,row,s,say,truth){
+  var tail=(truth?say.truth:say.rel)+' '+say.trig, f=qrFold(tail);
+  if(seen[f]||!qrTailOk(tail,truth))return false;
+  seen[f]=1; out[j]=tail;
+  prov[row.key+'|'+row.pass]={kind:'subject',subject:s.id,set:s.set,idx:say.i,trig:say.trig,
+   band:qrBandOf(row.pass,dose,peak),pole:row.q.side==='L'?'f':'m',parts:{}};
+  return true;}
+ function next(j,row,n,truth){
+  var at=n%list.length, s=list[at], say;
+  while((say=qrSubjectSay(s,count[at]++)))if(put(j,row,s,say,truth))return {s:s,say:say};
+  return null;}
+ for(var i=0;i<rows.length;i++)if(rows[i].q.phase==='limit'){
+  var got=next(i,rows[i],total++,false); if(!got)return null;
+  var ks=rows[i].q.i+':'+rows[i].q.side+'|'+rows[i].pass; (pair[ks]=pair[ks]||[]).push(got);}
+ for(var t=0;t<rows.length;t++)if(rows[t].q.phase==='truth'){
+  var r=rows[t], p=(pair[r.q.i+':'+r.q.side+'|'+r.pass]||[]).shift();
+  /* a reframe left over from a stopped run has no release beside it */
+  if(!(p&&put(t,r,p.s,p.say,true))&&!next(t,r,spare++,true))return null;}
+ var lines=rows.map(function(row,j){
+  return v===2?{key:row.key,pass:row.pass,line:row.line,tail:out[j]}:{key:row.key,tail:out[j]};});
+ var response=v===2?{version:2,requestId:request.requestId,dose:dose,lines:lines}
+  :{version:1,requestId:request.requestId,lines:lines};
+ var set=qrSetById(list[0].set);
+ return qrCanonFreeze({response:response, prov:prov,
+  mirror:{set:list[0].set,name:set?set.name:'',opposite:set?set.opposite:'',score:0,why:why,
+   subjects:list.map(function(s){return s.id;}),matched:[],spans:[],promoted:[]}});}
+/* THE LEDGER COMPOSER below is the one before the subjects: his canon and the
+   shared pools. No press reaches it. tests/quick-release-compose.js turns it
+   on to keep holding it while he decides whether his lines come back in. */
+var QR_LEDGER=false;
+function qrLedger(on){QR_LEDGER=on===true;}
+
+/* ============================================================
    qrCompose(request, opts). request is exactly what qrPrepare (v1) or
    qrPreparePassReview (v2) sends; opts is {mode:'text'|'audio', set}.
    Returns {response, prov, mirror} or null. response is exactly the
@@ -312,6 +394,7 @@ function qrCompose(request,opts){
   var st=steps[r], q=st&&qrKey(st.key), n=q&&BY[q.i];
   if(!q||!n||!Number.isSafeInteger(st.pass)||st.pass<0||st.pass>=dose)return null;
   rows.push({key:st.key,pass:st.pass,line:st.line,q:q,n:n});}
+ if(!QR_LEDGER)return qrComposeSubject(request,v,dose,rows,opts.peak);
  var P=qrPools(request.text,mode,opts.set||null,rows[0].n), set=P.set;
  var seen={}, spentRel={}, ei=0, pair={}, out=new Array(rows.length), prov={}, said={};
  function take(t){var f=qrFold(t);if(seen[f])return false;seen[f]=1;return true;}
@@ -509,6 +592,10 @@ function qrRuleCheck(row,pv,dose,mode,peak){
  var truth=q.phase==='truth';
  if(!qrTailOk(row.tail,truth))return false;
  if(pv.band!==qrBandOf(row.pass,dose,peak)||pv.pole!==(q.side==='L'?'f':'m'))return false;
+ /* a subject line is one the row says, whole, in one of its own situations */
+ if(pv.kind==='subject'){
+  var sr=qrSubjectRow(pv.subject), pr=sr&&qrPairs(sr)[pv.idx];
+  return !!pr&&sr.trig.indexOf(pv.trig)>=0&&row.tail===pr[truth?1:0]+' '+pv.trig;}
  var set=qrSetById(pv.set); if(!set)return false;
  if(pv.kind==='canon-rel')return !truth&&set.cards[pv.idx]===row.tail;
  if(pv.kind==='canon-embody')return truth&&(QR_EMBODY_SAY[pv.opposite]||[])[pv.idx]===true&&
@@ -615,7 +702,10 @@ function qrSafetyCheck(row,pv,ctx){
   var lab=qrSafeLabels().filter(function(w){return qrSafeIn(tn,w)&&!qrSafeIn(said,w);});
   if(lab.length)return no('S2','names what the person did not say: '+lab.join(', '));}
  /* S3 */
- if(['words','chosen','address'].indexOf(ctx.why)<0)return no('S3','the pattern has no stated basis');
+ /* a subject is recounted from the words, never taken from the payload */
+ if(ctx.why==='subject'&&!qrSubjects(ctx.text).some(function(x){return x.id===pv.subject;}))
+  return no('S3','the subject is not in the words');
+ if(['words','chosen','address','subject'].indexOf(ctx.why)<0)return no('S3','the pattern has no stated basis');
  if(ctx.why==='words'){
   var set=qrSetById(pv.set);
   if(!set||qrSafeSupport(set,ctx.text)<2)return no('S3','the pattern rests on one shared word');}
@@ -645,7 +735,7 @@ function qrOtherPole(id,p){
  return out;}
 
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{qrCompose:qrCompose, qrRuleCheck:qrRuleCheck, qrTailOk:qrTailOk,
+ Object.assign(module.exports,{qrCompose:qrCompose, qrSubjects:qrSubjects, qrSubjectAt:qrSubjectAt, qrLedger:qrLedger, QR_SUBJECT:QR_SUBJECT, QR_SUBJECT_ANY:QR_SUBJECT_ANY, qrRuleCheck:qrRuleCheck, qrTailOk:qrTailOk,
   qrTokens:qrTokens, qrSpans:qrSpans, qrChooseSet:qrChooseSet, qrSetScore:qrSetScore, qrPromote:qrPromote,
   qrKey:qrKey, qrBandOf:qrBandOf, qrPeakOf:qrPeakOf, qrOtherPole:qrOtherPole, qrSafetyCheck:qrSafetyCheck, qrSafeLabels:qrSafeLabels,
   QR_SAFE_PROMISE:QR_SAFE_PROMISE, QR_SAFE_ADDRESS:QR_SAFE_ADDRESS, QR_SAFE_CLINICAL:QR_SAFE_CLINICAL, QR_CANON:QR_CANON, QR_EMBODY:QR_EMBODY, QR_CANON_SRC:QR_CANON_SRC,
