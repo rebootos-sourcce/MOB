@@ -75,6 +75,7 @@ engine/relhit.js
 engine/relstate.js
 engine/relevent.js
 engine/practice.js
+engine/starter.js
 engine/valuefelt.js
 engine/loop.js
 engine/avatargraph.js
@@ -206,6 +207,7 @@ ui/medsound.js
 ui/medatt.js
 ui/artkeep.js
 ui/meditation.js
+ui/starter.js
 ui/uni.js
 ui/seaqring.js
 ui/srcface.js

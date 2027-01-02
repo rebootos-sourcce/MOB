@@ -443,6 +443,8 @@ BROWSER = {
     'fivebuttons': ('node tests/fivebuttons.js', 20),
 # the alpha price shows only on the server's yes, 2 January (tests/alphaprice.js).
     'alphaprice': ('node tests/alphaprice.js', 20),
+# five starter days, one a day, nothing without a press, 2 January (tests/starter.js).
+    'starter': ('node tests/starter.js', 20),
 # Nothing on the funnel sits on anything else, 26 December (tests/funnelfit.js).
     'funnelfit': ('node tests/funnelfit.js', 20),
     # one step of space on a phone, 27 December (tests/phonespace.js).

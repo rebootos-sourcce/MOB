@@ -1479,6 +1479,7 @@ function ritRender(){
  RIT.arrive=false;
  if(document.body){document.body.classList.remove('ritbuild'); document.body.classList.toggle('ritnone',!act.length);}
  rit9Render(st);
+ if(typeof starterPaint==='function')starterPaint(left);
  if(left&&ritOwn()&&typeof pracRitHtml==='function'){left.insertAdjacentHTML('afterbegin',pracRitHtml());
   if(typeof pracRitWire==='function')pracRitWire(left);}}
 
