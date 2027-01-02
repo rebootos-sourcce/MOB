@@ -540,9 +540,11 @@ if(typeof document!=='undefined'){
   /* ROOM FOR THREE EQUAL GAPS UNDER THE RING, 2 January. Made always and never on a press, so nothing moves:
      the row sits up to 26 lower, and on a short screen the circle is smaller and the row keeps its place
      (the height taken from it is handed to the row's margin). Shrinking alone gains nothing, as the
-     column is centred and the row rises with it. The 30 that is always taken is a line's second row */
-  '@media(min-width:1200px){#story{--fv-cut:clamp(30px,calc((900px - 100vh)*.25 + 30px),75px)}'+
+     column is centred and the row rises with it. A line's second row is the 30 SeaQ is lifted by, always: her
+     size is the comp's and is not spent on it (tests/storycq.js B15) */
+  '@media(min-width:1200px){#story{--fv-cut:clamp(0px,calc((900px - 100vh)*.29),60px)}'+
    'body.tab-story:not(.st-full) #story #stflow.st-simple.cq-bare .st-uni{height:calc((100vh - 136px)*0.5893 + 4px - var(--fv-cut))}'+
+   'body.tab-story:not(.st-full) #story #stflow.st-simple.cq-bare .st-uni{position:relative;top:-30px}'+
    'body.tab-story:not(.st-full) #story .cq-bare .st-qrl{margin-top:calc(14px + var(--fv-cut));position:relative;top:var(--fv-down)}'+
    '#story{--fv-down:clamp(0px,calc((1000px - 100vh)*.5),26px)}'+
    '#story .st-tbox .st-hline{translate:0 var(--fv-down)}#story:has(#fvband) .st-tbox .st-hline{translate:0 calc(var(--fv-down) - 14px)}}',
