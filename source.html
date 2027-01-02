@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v0 b85bd6297 2027-01-02 05:31"><head><meta charset="utf-8">
+<html lang="en" data-build="v0 fe8153e3a 2027-01-02 06:13"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -27884,7 +27884,7 @@ const QR_SUBJECT=[
    what was typed, in the words of the pattern the reached address belongs to.
    An axis with no pattern of its own takes 'plain', never Abandonment. */
 const QR_SUBJECT_ANY=(function(){
- var trig=['about this','when this comes up','when I think about this','while this is still here','when this shows up again','when I look away','when I sit with this','when this keeps me up','when I say it out loud','when this pulls at me'];
+ var trig=['about this','when this comes up','when I think about this','while this is still here','when this shows up again','when I look away','when I stay on this','when this keeps me up','when I say it out loud','when this pulls at me'];
  var more={
   plain:'tense|able to ease up;tight|able to loosen up;heavy|allowed to feel lighter;worn down|able to fill back up;on edge|able to settle;stirred up|able to calm down;weighed down|able to set it down;caught up|able to step back;unsettled|steady;bothered|at ease;braced|able to soften;full of it|able to make room',
   fear:'uneasy|steady enough;on edge|able to settle;braced|able to soften;tense|able to ease up;jumpy|getting calmer;on watch|able to rest;shaky|steady on my feet;tight|able to loosen up;unsure|able to wait and see;rattled|calm again;guarded|open enough;keyed up|able to unwind',
@@ -45528,7 +45528,7 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio','qpgbin','tonePicked'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio','qpgbin','tonePicked','music'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
@@ -62189,8 +62189,10 @@ function srcFriendLead(f){
   if((mem.rest||{})[id]>now||(mem.said||{})[id]===day)continue;
   return {id:id, line:L[i][1].slice(0,SRC_FRIEND_MAX.next), day:day};}
  return null;}
-/* HER SENTENCES, READ FOR FOUR THINGS ONLY: danger, a doctor or an illness, a claim about their record that is
-   not so, and saying something was done when it was not. A bad sentence goes; the rest stay as she said them. */
+/* HER SENTENCES, READ FOR THE HARD RULES ONLY: danger, a doctor or an illness, a fact about them she made up, and
+   saying something was done when it was not. A bad sentence goes; the rest stay as she said them. Everything else
+   (a joke on a hurt, a question or a story said before) is noted for the log and shown as written, 2 January: the
+   app was writing over good replies. */
 var SRC_ILL=/\b(?:diagnos\w*|disorder|syndrome|ptsd|adhd|ocd|bipolar|depress(?:ion|ive)|anxiety|symptoms?|psychosis|clinical(?:ly)?|medication)\b/i;
 var SRC_TOLD=/\b(?:you (?:told me|said|mentioned)|last time you|you were (?:telling me|saying))\b/i;
 var SRC_STOPW=' about after again also been before being could does doing done dont from have just know last like maybe mean more much really said same something talking tell telling that thats then there thing think this time today told want wanted were what when where which will with would yesterday your youre mentioned saying '.replace(/\s+/g,' ');
@@ -62200,18 +62202,19 @@ function srcFriendBad(s,c){
  if(srcSafe(s))return 'danger';
  if(srcNoDoctor(s)!==s.trim())return 'doctor';
  var ill=s.match(SRC_ILL); if(ill&&low.indexOf(ill[0].toLowerCase())<0)return 'illness';
- if(!srcBriefGround(s,c.record||'',said))return 'record: a number or a day it does not hold';
+ /* a question states nothing, so it may name a day */
+ if(!/\?\s*$/.test(s)&&!srcBriefGround(s,c.record||'',said))return 'record: a number or a day it does not hold';
  /* "I'm glad you told me" claims nothing about what was said */
  if(SRC_TOLD.test(s)&&!/\?\s*$/.test(s)&&!/\b(?:glad|thank you|thanks for)\b[^.?!]{0,20}\byou (?:told|said|mentioned)/i.test(s)){var w=srcFriendWords(s);
   if(w.length&&!w.some(function(x){return low.indexOf(x.slice(0,5))>=0;}))return 'record: they did not say that';}
- if(c.record&&/\bi (?:don\'?t|do not|can\'?t|cannot) (?:have|see|remember|know)\b[^.?!]{0,30}\b(?:record|notes|history|ritual|quests?|releases?|stories)\b/i.test(s.replace(/\u2019/g,"'")))return 'record: says it has none';
  if(!c.done&&srcDoneClaim(s))return 'done: nothing was done';
  return '';}
 function srcFriendCheck(line,c){
  c=c||{}; var keep=[], cuts=[];
  srcSents(String(line||'')).forEach(function(s){var why=srcFriendBad(s,c); if(why)cuts.push({s:s,why:why}); else keep.push(s);});
- var p=typeof seaqPlay==='function'?seaqPlay(keep.join(' ').trim(),{before:c.before,said:c.last,hurt:c.hurt}):{line:keep.join(' ').trim(),cuts:[]};
- return {line:p.line, cuts:cuts.concat(p.cuts)};}
+ var out=keep.join(' ').trim();
+ var p=typeof seaqPlay==='function'?seaqPlay(out,{before:c.before,said:c.last,hurt:c.hurt}):{cuts:[]};
+ return {line:out, cuts:cuts, noted:p.cuts};}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{srcFriendRecord:srcFriendRecord,srcFriendLead:srcFriendLead,srcFriendCheck:srcFriendCheck,SRC_PLAIN:SRC_PLAIN,SRC_FRIEND_REV:SRC_FRIEND_REV});
 
 try{window.__at&&window.__at('engine/srcfriend.js');}catch(e){}
@@ -77077,12 +77080,14 @@ try{window.__at&&window.__at('engine/cqbeat.js');}catch(e){}
 /* THE HELLO GOES BY THEIR CLOCK, 31 December, the owner: "have multiple greetings by time of day as well." It was
    "Hey, {name}. What's going on?" every time. Pure: the page hands in the hour, the line said last visit and a
    number to pick with, so nothing here reads a clock or a store. The line is kept and compared with {name} still in
-   it, so no name is ever written down. */
+   it, so no name is ever written down.
+   2 January, after his talk: a hello greets and stops, the way a friend does. At most an easy how are you, never a
+   probe about their day. */
 var CQ_HELLO={
- morning:['Morning, {name}. What\u2019s going on?','Morning, {name}. What did you wake up thinking about?','Hey, {name}. What\u2019s the first thing that happened today?'],
- afternoon:['Hey, {name}. What\u2019s going on?','Afternoon, {name}. How\u2019s today gone so far?','Hey, {name}. What\u2019s happened since this morning?'],
- evening:['Evening, {name}. How did today go?','Hey, {name}. What stuck with you from today?','Evening, {name}. What\u2019s one thing that happened today?'],
- late:['Late one, {name}. What\u2019s going on?','Hey, {name}. What are you still thinking about?','Hey, {name}. What\u2019s got you up?']};
+ morning:['Morning, {name}. Good to hear you.','Morning, {name}. How are you?','Good morning, {name}. How did you sleep?'],
+ afternoon:['Hey, {name}. Good to hear you.','Hey, {name}. How are you doing?','Afternoon, {name}. How are you?'],
+ evening:['Evening, {name}. Good to hear you.','Evening, {name}. How are you doing?','Hey, {name}. How are you tonight?'],
+ late:['Hey, {name}. You\u2019re up late.','Hi, {name}. Late one tonight.','Late one, {name}. How are you?']};
 /* 5 to 11, 12 to 16, 17 to 21, and 22 round to 4 */
 function cqHelloPart(hour){return hour>=5&&hour<=11?'morning':hour>=12&&hour<=16?'afternoon':hour>=17&&hour<=21?'evening':'late';}
 /* a line for the hour that is not the one heard last visit; anything unreadable for last just picks one */
@@ -85665,7 +85670,7 @@ function bedStop(s){
  var d=s||BED_OUT; bedOff(d);
  clearTimeout(BED_NAP);
  BED_NAP=setTimeout(function(){
-  if(BED||insHarmLive()||sndHarmLive()||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||sndHarmLive()||(typeof relMusicLive==='function'&&relMusicLive())||!BED_AC||BED_AC.state!=='running')return;
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},(d+0.3)*1000);}
 /* what is sounding, for the gate. The two ears are read off the oscillators
    rather than off what they were told, so the split can be held to what is
@@ -86643,7 +86648,7 @@ function sndHarmLive(){ return typeof avhLive==='function'&&avhLive(); }
 function sfxNapLater(ms){
  clearTimeout(SFX_NAP);
  SFX_NAP=setTimeout(function(){
-  if(BED||insHarmLive()||sndHarmLive()||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||sndHarmLive()||(typeof relMusicLive==='function'&&relMusicLive())||!BED_AC||BED_AC.state!=='running')return;
   if(typeof RIT!=='undefined'&&RIT&&RIT.run)return sfxNapLater(ms);
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},ms);}
 /* HOW FAR IN THE FIELD IS, 0 at 1x and 1 at its deepest zoom, on the zoom's
@@ -98380,8 +98385,13 @@ function pulses(list,r){
 const THREAD_NEAR=4;
 /* THE CRISSCROSS IS A FIFTH QUIETER, 1 January. His words: "Those lines
    crisscrossing in the back, can we drop the intensity of that down by about
-   20%". One number for every line of the web at rest. */
-const WEB_REST=0.8;
+   20%". One number for every line of the web at rest.
+   TWO NUMBERS SINCE 2 JANUARY: 0.8 was too timid, the straight lines still ran
+   zigzag through the whole field. The crisscross (fetter chords and pattern to
+   address threads) drops to WEB_REST. The thick curves that join the person's
+   own saboteurs, complexes and the tiers above keep WEB_OWN, so what is theirs
+   stands out of the web. A picked chain takes neither. */
+const WEB_REST=0.15, WEB_OWN=0.5;
 function threadAt(x,y,semantic){
  for(var i=PUL.length-1;i>=0;i--){var p=PUL[i];
   if(!(p.a>0.05))continue;
@@ -98607,7 +98617,7 @@ function drawWheel0(r,L){
      rises above rest: alpha up, width up. it saturates rather than lights. */
   const lit=o=>{if(!p)return 1;if(p===o)return 2;const has=x=>x===o||(x.parts||[]).some(has);return has(p)?2:.08;};
   /* at rest the web sits back; a picked chain keeps its full strength */
-  const al=(b,o)=>Math.min(1,b*lit(o)*(lit(o)>1?1:WEB_REST)), wd=(b,o)=>lit(o)>1?b*1.5:b;
+  const al=(b,o,rest)=>Math.min(1,b*lit(o)*(lit(o)>1?1:rest||WEB_REST)), wd=(b,o)=>lit(o)>1?b*1.5:b;
   /* ============================================================
      THE CHORDS CARRY WEIGHT AND TENSION.
 
@@ -98747,13 +98757,13 @@ function drawWheel0(r,L){
     s.unnamed?[3,3]:null,ten01(n),k,sonifyThread(n,s)));}));
   tier('complexes','saboteurs',()=>r.cxs.forEach(c=>{const k=w01(c);
    c.parts.forEach(s=>quad(s.ang,R.sab,c.ang,R.cx,sag(.44,w01(s)),
-    bc('Solar'),al(.62*(0.55+k*0.80),c),wd(2.4*(0.45+k*1.45),c),null,w01(s),k,sonifyThread(s,c)));}));
+    bc('Solar'),al(.62*(0.55+k*0.80),c,WEB_OWN),wd(2.4*(0.45+k*1.45),c),null,w01(s),k,sonifyThread(s,c)));}));
   tier('hyper','complexes',()=>r.hys.forEach(h=>{const k=w01(h);
    h.parts.forEach(c=>quad(c.ang,R.cx,h.ang,R.hy,sag(.46,w01(c)),
-    bc('Sacral'),al(.74*(0.60+k*0.70),h),wd(3.2*(0.50+k*1.30),h),null,w01(c),k,sonifyThread(c,h)));}));
+    bc('Sacral'),al(.74*(0.60+k*0.70),h,WEB_OWN),wd(3.2*(0.50+k*1.30),h),null,w01(c),k,sonifyThread(c,h)));}));
   tier('character','hyper',()=>r.sups.forEach(u=>{const k=w01(u);
    u.parts.forEach(h=>quad(h.ang,R.hy,u.ang,R.sup,sag(.48,w01(h)),
-    bc('Root'),al(.9*(0.60+k*0.70),u),wd(4*(0.50+k*1.30),u),null,w01(h),undefined,sonifyThread(h,u)));}));
+    bc('Root'),al(.9*(0.60+k*0.70),u,WEB_OWN),wd(4*(0.50+k*1.30),u),null,w01(h),undefined,sonifyThread(h,u)));}));
  }else if(L===1&&D.saboteurs&&D.addresses){
   const k0=Math.min(LA.saboteurs.v,LA.addresses.v);
   g.save();g.globalAlpha*=k0;
@@ -114962,7 +114972,7 @@ function srcBank(row,u){
   var was=CURP.practice, w=cqBankWrite(was||practiceBlank(),pair);
   if(w.ok&&!w.had){CURP.practice=w.P; if(pSave()!==true){CURP.practice=was; status('Not saved. Your browser refused the write. Nothing changed.','fail');} else cqPickCue();}
   else if(!w.ok)status('Not saved. Nothing changed.','fail');}
- else if(CQ_OFFER_LINE.test(row.q)&&cqBanked(CURP.practice,pair)){row.tq=row.q; row.q=CQ_BANKED_LINE; if(row.mq)row.mq=CQ_BANKED_LINE; if(row.stand)row.stand=CQ_BANKED_LINE;}}
+ else if(!row.seaq&&CQ_OFFER_LINE.test(row.q)&&cqBanked(CURP.practice,pair)){row.tq=row.q; row.q=CQ_BANKED_LINE; if(row.mq)row.mq=CQ_BANKED_LINE; if(row.stand)row.stand=CQ_BANKED_LINE;}}
 /* THE PICTURE NOTE (engine/cqnote.js): held for this talk only, sent back with the next turn, never shown or saved.
    A new talk, or another profile, starts empty. New pieces join a thread only while one is waiting on their yes. */
 var SRC_NOTE={pid:'',pieces:[],handed:{}};
@@ -115022,6 +115032,8 @@ function srcNoTwice(row,u){
 function srcBeatLand(row){
  var u=srcLatestUserTurn(); if(!u||!row||!row.q||(typeof stSafe==='function'&&stSafe()))return;
  srcBank(row,u);
+ /* the companion's reply is shown as she wrote it: nothing below writes over it */
+ if(row.seaq)return;
  if(/^(?:say|ask)\|/.test(row.key||''))srcQuest(row,u);
  if(CQ_AGAIN.test(String(u.t||'').toLowerCase())){var a=srcArc(row).hers, p=a[a.length-1]; if(p){row.tq=row.q; row.q=p; if(row.mq)row.mq=p; if(row.stand)row.stand=p;} return;}
  var b=srcBeatFor(u);
@@ -115550,6 +115562,9 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
  var recent=ticket.scopeSession?srcTalkRecent(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT,cur,who,SRC_MODEL.recentMax||undefined,user,SRC_FROM,recovery):[];
  recent=recent.filter(function(r){return r.speaker!=='them'||r.hub||!srcHeldOld(r.text);});
+ /* SeaQ is shown her own hello, 2 January: the window starts at their first turn, so she never knew what she had
+    opened with. It is the app's fixed line and goes without the name */
+ if(fr&&ticket.scopeSession&&SRC_OPENED&&SRC_HELLO&&recent.length<SRC_TALK_RECENT_MAX)recent.unshift({speaker:'me',text:cqHelloSay(SRC_HELLO,'')});
  var jobs=recent.filter(function(r){return r.job!==undefined;}), told=recent.filter(function(r){return r.hub&&r.speaker==='me';});
  ticket.did=!!jobs.length&&jobs[jobs.length-1].job===true;   /* the newest job in the window has its save */
  ticket.hubText=told.map(function(r){return r.text;}).join('\n');
@@ -122417,6 +122432,8 @@ function friendFacts(){
  T(function(){r=compute();});
  var P=picOwn(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,placed:stPlacedNow(),verdicts:SRC_VERDICTS}]:[]));
  T(function(){add('First name',cqCallName());});
+ /* the hour where they are, as one plain word, so a question can fit it */
+ T(function(){var h=cqHelloPart(new Date().getHours()); add('Time of day for them right now',h==='late'?'late at night':h);});
  var P2=SRC_PLAIN, own1=function(t,k){return Object.prototype.hasOwnProperty.call(t,k)?t[k]:'';};
  var does=function(k,v){if(v.length)o.g.push([k,'they '+v.join('; they ')]);};
  var ranked=[], low=[], habits=[];
@@ -122537,7 +122554,7 @@ function friendLand(ticket,row,r){
  var c=srcFriendCheck(line,friendSeen(ticket));
  if(ticket.early){
   var said=ticket.early.line, all=c.line&&c.line.indexOf(said)===0?c.line:c.line&&c.line.indexOf(said)<0?said+' '+c.line:said;
-  ticket.early.rest=all.slice(said.length).trim(); ticket.early.peer&&(ticket.early.peer.q=all); c={line:all,cuts:c.cuts};}
+  ticket.early.rest=all.slice(said.length).trim(); ticket.early.peer&&(ticket.early.peer.q=all); c={line:all,cuts:c.cuts,noted:c.noted};}
  /* a stub left by the cutting, "No, Priya.", is no reply: she is asked once more */
  if(c.line&&c.cuts&&c.cuts.length&&c.line.split(/\s+/).length<4&&!ticket.again&&!ticket.early&&ticket.resend){ticket.again=true; row.mp=true; ticket.resend(); return true;}
  if(!c.line){
@@ -122547,7 +122564,7 @@ function friendLand(ticket,row,r){
   r.ok=false; r.code='upstream'; return false;}
  row.tq=row.q; row.q=row.mq=c.line; row.mg=ticket.generation; row.mv2=true; row.mCtx={kind:'seaq'}; row.seaq=1;
  srcModelReason('accepted');
- if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:c.line,cuts:c.cuts});
+ if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:c.line,cuts:c.cuts,noted:c.noted});
  friendTap(r.wants,ticket.abilities);
  seaqListen(ticket.sent);
  return true;}
@@ -136280,7 +136297,7 @@ function relAudioControls(){
    box, every row label left and switch right like Voice's, and a lone last
    switch takes the whole row rather than leaving half of one empty. */
 function relSwitches(n){
- var tg=relLvRow()+relToneRow(n)+relBuzzRow()+relRestRow();
+ var tg=relLvRow()+relToneRow(n)+(typeof relMusicRow==='function'?relMusicRow():'')+relBuzzRow()+relRestRow();
  return relVoiceRow()+(tg?'<div class="rel-tg">'+tg+'</div>':'')+relAudioControls();}
 /* ============================================================
    THE LIST, IN FRONT OF THE PERSON. His words, 27 September: "For
@@ -138274,7 +138291,7 @@ function relReviewedSound(voiced,onHalt){
   /* st is the painted step; hold(ms,alt) moves this line's advance; halt(why)
      pauses on this line; step is the reviewed walker's, for the line after */
   say:function(st,hold,halt,step){
-   relBoundary(); relTone();
+   relBoundary(); relTone(); if(typeof relMusicWatch==='function')relMusicWatch();
    if(!voiced||!st||!relList(st))return false;
    var listen=relListenMode(), raw=relSec(st)*1000, est=relStepSec(st)*1000,
        gap=listen?0:relSpace()*1000;
@@ -138983,6 +139000,7 @@ function relBackWord(){
 function relRender(){
  /* the tone first, so the switch below prints what is sounding now */
  relTone();
+ if(typeof relMusicWatch==='function')relMusicWatch();
  var h=document.getElementById('rel'); if(!h)return;
  if(!RUN.open){relPopOut(h);return;}
  relPopIn(h); h.style.display='flex'; h.classList.remove('rel-qpop');
@@ -139330,6 +139348,7 @@ function relRender(){
  /* Guided and Audiobook both permit narration with acoustic sound.
     An acoustic change never restarts the spoken line. */
  if((b=document.getElementById('reltone')))b.onclick=function(){relAudioSet('tone',!relToneOn());relRender();};
+ if((b=document.getElementById('relmusic')))b.onclick=function(){relAudioSet('music',!relMusicOn());relRender();};
  if((b=document.getElementById('relvoice')))b.onclick=function(){
   var on=!relVoiceWanted();relAudioSet('voice',on);
   RUN.studioLost=false;
@@ -139362,6 +139381,70 @@ function relRender(){
   relRender();};}
 
 try{window.__at&&window.__at('ui/release.js');}catch(e){}
+/* ============================================================
+   MUSIC UNDER A RELEASE, 2 January. His words: "that gentle music is a good
+   option for the audiobook. Can you add that to the quick release and to the
+   release as an option? ... The binaural and the music is very subtle."
+   The bed he heard is ui/medsound.js's own, the Love journey's music alone:
+   no tones from it (Binaural stays its own switch), no recording, no hiss. It
+   plays into the release's one sound context (bedCtx), so there is one
+   context and no second player. Off until he turns it on; remembered on the
+   profile like the other two (CURP.ui.music).
+   IT FOLLOWS THE SCREEN AND NOTHING ELSE. It plays only while a release is on
+   screen with its Pause button reading Pause, which is the one thing every
+   walker, ordinary and Quick, keeps true. So Pause, End, the rest, the
+   results, closing and hiding the page all stop it without a hook in each.
+   LEVEL: the music bus is set 18 dB under the voice's .1 speech level and
+   gives up six more while a line is spoken (medLevels, measured on rendered
+   sound by tests/release-screen.js).
+   ============================================================ */
+var REL_MUSIC={g:null, knob:null, timer:0, at:0, said:false};
+var REL_MUSIC_RMS=.0126, REL_MUSIC_RAW=.047, REL_MUSIC_DIP=.5;
+function relMusicOn(){
+ return !!(typeof CURP!=='undefined'&&CURP&&CURP.ui&&CURP.ui.music);}
+function relMusicLive(){
+ if(!relMusicOn()||document.hidden)return false;
+ var h=document.getElementById('rel'), p=document.getElementById('relqrpause')||document.getElementById('relpause');
+ if(!h||h.style.display==='none')return false;
+ /* the Quick opening has no Pause; its one control is Skip */
+ if(document.getElementById('relqrwalk'))return true;
+ if(!p||p.getAttribute('aria-label')!=='Pause')return false;
+ return !document.getElementById('relrest')&&!document.getElementById('relqrskip');}
+function relMusicStart(ac){
+ var plan=medPlan({id:'love'},20,medOrder(null));
+ var knob=ac.createGain(); knob.gain.value=REL_MUSIC_RMS/REL_MUSIC_RAW; knob.connect(sndOut(ac));
+ var at=ac.currentTime+.08;
+ REL_MUSIC.g=medGraph(ac,knob,plan,{from:0,at:at,spk:true,surround:false,only:'music',id:'love',rise:4});
+ REL_MUSIC.knob=knob; REL_MUSIC.at=at; REL_MUSIC.g.pump(8);}
+function relMusicStop(){
+ var g=REL_MUSIC.g; if(!g)return;
+ REL_MUSIC.g=null; REL_MUSIC.knob=null; g.stop(1.2);}
+function relMusicTick(){
+ var h=document.getElementById('rel'), up=!!h&&h.style.display!=='none';
+ if(!relMusicLive()){relMusicStop(); if(!up){clearInterval(REL_MUSIC.timer); REL_MUSIC.timer=0;} return;}
+ var ac=bedCtx(); if(!ac)return;
+ clearTimeout(BED_NAP);
+ try{
+  if(REL_MUSIC.g&&ac.currentTime-REL_MUSIC.at>REL_MUSIC.g.plan.sec-10)relMusicStop();
+  if(!REL_MUSIC.g)relMusicStart(ac);
+  REL_MUSIC.g.pump(ac.currentTime-REL_MUSIC.at+8);
+  var talk=typeof STUDIO!=='undefined'&&STUDIO.el&&!STUDIO.el.paused&&!STUDIO.el.ended;
+  REL_MUSIC.knob.gain.setTargetAtTime(REL_MUSIC_RMS/REL_MUSIC_RAW*(talk?REL_MUSIC_DIP:1),ac.currentTime,talk?.12:.6);
+ }catch(e){
+  clearInterval(REL_MUSIC.timer); REL_MUSIC.timer=0; relMusicStop();
+  if(!REL_MUSIC.said){REL_MUSIC.said=true; status('The music would not start in this browser. The release carries on without it.','fail');}}}
+/* asked by every draw of a release and by the switches; the tick ends itself */
+function relMusicWatch(){
+ if(!relMusicOn()){relMusicStop(); return;}
+ if(!REL_MUSIC.timer)REL_MUSIC.timer=setInterval(relMusicTick,250);}
+document.addEventListener('visibilitychange',function(){if(document.hidden)relMusicStop();});
+window.addEventListener('pagehide',relMusicStop);
+/* the row in the release's own switches, beside Binaural tone */
+function relMusicRow(){
+ if(typeof accTog!=='function'||typeof bedCan!=='function'||!bedCan())return '';
+ return accTog('Music','relmusic',relMusicOn(),'','','A quiet music bed under the release. Off until you turn it on.',true);}
+
+try{window.__at&&window.__at('ui/relmusic.js');}catch(e){}
 /* ============================================================
    MORNING, ON SCREEN, 25 December. engine/morning.js picks the places and
    ui/release.js runs them. This file is what stands between: the screen before
@@ -140886,6 +140969,7 @@ var QPG_BOLT='<svg class="gl" width="28" height="28" viewBox="0 0 24 24" aria-hi
 var QPG_IC={
  voice:'<circle cx="7.5" cy="12" r="2.3"/><path d="M12.6 8.3a5.3 5.3 0 0 1 0 7.4M16 5.5a9.3 9.3 0 0 1 0 13"/>',
  bin:'<circle cx="9" cy="12" r="5.6"/><circle cx="15" cy="12" r="5.6"/>',
+ music:'<circle cx="7" cy="17" r="2.6"/><circle cx="17" cy="15" r="2.6"/><path d="M9.6 17V6l10-2v11"/>',
  min:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>'};
 function qpgIc(k){
  return '<svg class="oi" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+QPG_IC[k]+'</svg>';}
@@ -140898,6 +140982,7 @@ function qpgMin(lines){return Math.round(lines*relSpace(qpgPace())/6)/10;}
 function qpgUpTo(lines){var m=qpgMin(lines);return 'Up to '+m+(m===1?' minute':' minutes');}
 /* the two sound buttons say what they are and whether this device can play them */
 function qpgModeTip(which){
+ if(which==='music')return 'Music. '+(relMusicOn()?'On. ':'Off. ')+'A quiet music bed under the session.'+(stToneCan()?'':' This device cannot play it.');
  var on=which==='voice'?relVoiceWanted():relToneOn(), can=which==='voice'?stVoiceCan():stToneCan();
  var name=which==='voice'?'Audiobook':'Binaural';
  var what=which==='voice'?'Every line is read aloud in a voice.':'A tone under the session that follows the patterns your words reach.';
@@ -140909,6 +140994,8 @@ function qpgSync(){
   var on=m[1]==='voice'?relVoiceWanted():relToneOn(), can=m[1]==='voice'?stVoiceCan():stToneCan();
   b.setAttribute('aria-pressed',String(!!on)); b.classList.toggle('dim',!can);
   b.title=qpgModeTip(m[1]);});
+ var mu=document.getElementById('qpg-music');
+ if(mu){mu.setAttribute('aria-pressed',String(relMusicOn())); mu.classList.toggle('dim',!stToneCan()); mu.title=qpgModeTip('music');}
  var g=document.getElementById('qpg-stops');
  if(g){
   if(REL_DOSES.indexOf(QPG.total)<0)QPG.total=REL_DOSES[REL_DOSES.length-1];
@@ -141047,7 +141134,8 @@ function qpgRender(){
    +'<div class="qpg-field"><div class="qpg-in">'
    +'<textarea class="qpg-box" id="qpg-text" rows="1" maxlength="1200" placeholder="Describe what is troubling you." aria-label="What is troubling you"></textarea>'
    +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true" aria-label="Audiobook">'+qpgIc('voice')+'</button>'
-   +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true" aria-label="Binaural">'+qpgIc('bin')+'</button></div></div>'
+   +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true" aria-label="Binaural">'+qpgIc('bin')+'</button>'
+   +'<button type="button" class="qpg-bw" id="qpg-music" aria-pressed="false" aria-label="Music">'+qpgIc('music')+'</button></div></div>'
    +'<div class="qpg-pat"><span class="qpg-lab">'+qpgIc('min')+'<span>Minutes</span></span>'
    +'<div class="qpg-stops" id="qpg-stops" role="radiogroup"></div></div>'
    +'<button type="button" class="qpg-go" id="qpg-go" aria-label="Generate session" title="Generate session">'+QPG_BOLT+'</button></div>';
@@ -141064,6 +141152,9 @@ function qpgRender(){
   h.querySelector('#qpg-bin').onclick=function(){
    if(!stToneCan()){status('This device cannot play the binaural tone.','fail');return;}
    relAudioSet('tone',!relToneOn()); qpgSync();};
+  h.querySelector('#qpg-music').onclick=function(){
+   if(!stToneCan()){status('This device cannot play the music.','fail');return;}
+   relAudioSet('music',!relMusicOn()); qpgSync();};
   var g=h.querySelector('#qpg-stops');
   g.onclick=function(ev){var b=ev.target.closest('[data-total]'); if(b)qpgDose(REL_DOSES.indexOf(+b.getAttribute('data-total')));};
   g.onkeydown=function(ev){
@@ -145301,7 +145392,8 @@ function cqBackKind(){
  var left=['avatar','release','ritual','thread'].filter(function(k){
   return (k==='avatar'?half===1:!!fvMem()[k])&&mem[k]!==day&&fvAsks(k);})[0];
  if(left)return left;
- return STORE.get(CQW_KEY)==='done'&&half===2&&!fvMem().avatar&&!mem.avnew&&fvAsks('avatar')?'avnew':'';}
+ var met=''; try{met=STORE.get(CQW_KEY);}catch(e){}
+ return met==='done'&&half===2&&!fvMem().avatar&&!mem.avnew&&fvAsks('avatar')?'avnew':'';}
 function cqBackLine(){
  var k=cqBackKind(); if(!k)return '';
  var f=cqCallName();
@@ -162620,13 +162712,15 @@ function nodeDrillHtml(n,o){
    +(c.opp?esc(c.opp)+' installed <b>'+fmtPct('installed',n.rep)+'</b>. ':'')
    +'Left after that <b>'+fmtPct('weight',n.sq)+'</b>.'
    +(n.d?' It shows up as '+esc(n.d.toLowerCase())+'.':''))+'</p>'
-  +'<div class="pm-eye">The opposite</div><p class="ad-p">'
+  /* 2 January 2027: the four field points have no opposite, feed and hold what the
+     record says and nothing more. A line with nothing in it is left out, never
+     filled with a sentence about why */
+  +(anchorSeat(n)?'':'<div class="pm-eye">The opposite</div><p class="ad-p">'
   +(c.opp?'The other end of <b>'+c.nm.toLowerCase()+'</b> is <b>'+c.opp.toLowerCase()+'</b>. '
     +c.nm+' itself lives mainly at the '+c.addr.toLowerCase()+(c.loc?', in the '+esc(c.loc):'')
     +'. '+((S.replace[c.nm]||0)>=4?'You have '+c.opp.toLowerCase()+' partly installed.'
       :c.opp+' is what fills this address once it is emptied.')
-   :anchor?'A field address, with no poled axis under it. This one is an open ruling.'
-   :'No feeling is seated at this address yet, so no story can put charge here.')+'</p>'
+   :'No feeling is seated at this address yet, so no story can put charge here.')+'</p>')
   +actHtml(actOfAddr(n))
   /* in the Analytics trail, the feeling and the seat under this address are
      the next two steps down, round RB */
@@ -162634,7 +162728,7 @@ function nodeDrillHtml(n,o){
   /* WHAT AN ADDRESS FEEDS IS WHAT IS RUNNING ON IT, so below tier one it is the
      lock's own panel: "nothing compounds from here" would be a false statement
      about an address that feeds a saboteur */
-  +(lockSees('sab')
+  +(anchorSeat(n)&&!owners.length?'':lockSees('sab')
    ?(o.ana&&owners.length&&typeof anaPatRow==='function'
     ?'<div class="pm-eye">Feeds '+owners.length+'</div><div class="ad-rows">'
      +owners.slice(0,8).map(anaPatRow).join('')+'</div>'
@@ -162667,7 +162761,7 @@ function nodeDrillHtml(n,o){
    +'Let this go</button>'
    +'<span class="ad-prot-n">'+esc(n.k)+', '+(c.nm?esc(c.nm)+' toward '+esc(c.opp):'this address')
    +'. Four channels, twenty five lines.</span></div>';
- else
+ else if(!anchorSeat(n))
   h+='<p class="ad-p">Nothing is held here, so there is nothing to release. '
    +'The protocol opens once this address is carrying.</p>';
  return h;}
@@ -162685,6 +162779,7 @@ function nodeDrillHtml(n,o){
 function nodeStories(n){
  if(typeof kbpCss==='function')kbpCss();
  var list=(typeof atomIndex==='function')?((atomIndex()||{})[n.i]||[]):[];
+ if(!list.length&&anchorSeat(n))return '';
  if(!list.length)
   return '<div class="ad-stw"><div class="pm-eye">Your stories here</div><p class="ad-p">'
    +'Nothing you have written has landed here yet.</p></div>';
@@ -170432,6 +170527,10 @@ function aiSpoken(T,text){
  T.to.forEach(function(stand,real){
   var re=new RegExp('(\\b(?:'+MASK_KIN.source.replace(/^\^\(\?:|\)\$$/g,'')+'),? )?\\b'+stand+'\\b(?![a-z])','gi');
   if(new RegExp('\\b'+stand+'\\b','i').test(text))return;
+  /* a word that is no listed name and was never written with a capital is a word, not a person: SeaQ's
+     "conversational" was said aloud as "someone", 2 January */
+  if(!MASK_NM.m.has(real)&&!MASK_NM.f.has(real)&&!MASK_NM.n.has(real)&&String(text).indexOf(real.charAt(0).toUpperCase()+real.slice(1))<0){
+   out=out.replace(new RegExp('\\b'+stand+'\\b','gi'),real); return;}
   out=out.replace(re,function(m,kin){return kin?kin.replace(/,? $/,''):'someone';});});
  return out.replace(/(^|[.!?] )someone/g,'$1Someone');}
 /* {body} safe to send, or null: the switch is off, or the mask cannot be read */
@@ -192324,13 +192423,20 @@ function sumTalkSync(){
  var id=(CURP&&CURP.id)||'';
  if(SUM_TALK.who===null){SUM_TALK.who=id; return;}
  if(SUM_TALK.who!==id){sumTalkStop(); SUM_TALK.turns=[]; SUM_TALK.who=id;}}
+/* ALWAYS A WAY ON, 2 January. A new person landing here off the quiz found this
+   button greyed, and the other way to SeaQ behind Full reading. With nothing
+   read, or a quiz record with no story told yet, the press goes to the Story
+   page, where SeaQ is */
+function sumTalkGoes(r){
+ if(stSafe()||(typeof showOnly==='function'&&showOnly()))return false;
+ return !!r.unread||(qzFromQuiz(CURP&&CURP.intake&&CURP.intake.reads)
+  &&!((CURP.story&&CURP.story.entries)||[]).length);}
 function sumTalkState(r){
  if(SUM_TALK.phase!=='idle')return SUM_TALK.phase;
  /* the safety door is never greyed: a press under it speaks the safe line,
     reading or no reading, worked example or not (sumTalkSafe) */
- if(!stSafe()){
-  if(r.unread)return 'unread';
-  if(typeof showOnly==='function'&&showOnly())return 'show';}
+ if(sumTalkGoes(r))return 'go';
+ if(!stSafe()&&typeof showOnly==='function'&&showOnly())return 'show';
  if(typeof authVoice!=='function'||srcVoiceWhyNot())return 'off';
  if(SRC_VOICE.fail===429)return 'limit';
  return 'idle';}
@@ -192341,12 +192447,12 @@ function sumTalkBtn(r){
  var L={idle:['Talk to SeaQ','Talk with SeaQ about this reading.'],
   speak:['Stop SeaQ','Stop.'],
   listen:['Listening. Press to stop.','Stop.'],
-  unread:['Talk to SeaQ','Nothing read yet. Record a story, then press this again.'],
+  go:['Talk to SeaQ','Talk with SeaQ on the Story page.'],
   show:['Talk to SeaQ','A worked example shows every reading and runs nothing.'],
   off:['Talk to SeaQ',srcVoiceWhyNot()||'SeaQ cannot speak in this build.'],
   limit:['Talk to SeaQ',voiceMonth(SRC_VOICE.fail,SRC_VOICE.code)?VOICE_MONTH_SAY
    :'The voice has reached today\'s limit.']}[st];
- var grey=st==='unread'||st==='show'||st==='off'||st==='limit';
+ var grey=st==='show'||st==='off'||st==='limit';
  /* pressed only once the voice is really playing, or the microphone really
     open: a control never claims the voice started before it has */
  var on=(st==='speak'&&SUM_TALK.playing)||st==='listen';
@@ -192425,7 +192531,7 @@ function sumTalkPress(){
  if(SUM_TALK.phase!=='idle'){ sumTalkIdle(); return; }
  if(stSafe()){ sumTalkSafe(); return; }
  var r=computeSeen();
- if(r.unread){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
+ if(sumTalkGoes(r)){ setTab(TAB.STORY); if(typeof STV!=='undefined')STV.dash=false; render(); return; }
  if(showRefuse('talk'))return;
  if(typeof authVoice!=='function'){ status('SeaQ cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
@@ -194833,5 +194939,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="016075240"></div>
+<div id="eof" hidden data-len="016082546"></div>
 </body></html>

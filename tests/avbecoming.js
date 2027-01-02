@@ -266,7 +266,14 @@ for(const [w,h,dark] of [[1920,1080,false],[1920,1080,true]]){const c=await b.ne
  ok(r.seven===7&&r.one===1,'seven tiles in one row at 1920, '+JSON.stringify([r.seven,r.one]));
  ok(r.where,'the figure holds two points above the crown and two below the root, inside the picture');
  ok(r.cards.every(x=>x),'a row or a point opens the app\u2019s own card for it, and their rows show no number, '+JSON.stringify(r.cards));
- ok(r.shut&&r.other,'Close and any other press put it down and Insight comes back, '+JSON.stringify([r.shut,r.other]));await c.close();}
+ ok(r.shut&&r.other,'Close and any other press put it down and Insight comes back, '+JSON.stringify([r.shut,r.other]));
+ /* 2 January 2027: a person never reads the team's own words. Every address card, the four field points among them, and every page */
+ const w=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,120)),bad=[],said=()=>/open ruling/i.test(document.body.innerText),anchors=[];
+  for(const n of NODES){runNodeDrill(n);const e=xq('#rdrill .rd-card')||document.body,s=e.textContent;if(/open ruling/i.test(s))bad.push(n.k);
+   if(/^Field/.test(n.b))anchors.push([n.k,!!e.querySelector('.ad-nm'),/\d+%/.test(s),/The opposite|nothing compounds|Nothing you have written|Nothing is held here/.test(s)]);rdClose();}
+  await nap();for(const k of Object.keys(TAB)){setTab(TAB[k]);render();await nap();if(said())bad.push('page '+k);}return {bad,anchors,pages:Object.keys(TAB).length,n:NODES.length};});
+ ok(!w.bad.length&&w.pages>3&&w.n===112,'no card and no page says "open ruling", '+JSON.stringify([w.bad,w.pages,w.n]));
+ ok(w.anchors.length===4&&w.anchors.every(a=>a[1]&&a[2]&&!a[3]),'a field point\u2019s card shows its name and its number and no line about what it does not hold, '+JSON.stringify(w.anchors));await c.close();}
 console.log('=== one feeling a panel, seven rows, no stripes ===');
 /* design's check 1, 1 January 2027: what the top names is what the button releases, and where the button names none the top names none */
 {const c=await b.newContext({viewport:{width:1440,height:900}}),t=await open(1440,900,c),bad=[],got={},three=[];
