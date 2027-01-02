@@ -9,7 +9,11 @@
 - **Ruled, his words, on the Body page:** "we've got color themes that are supposed to be consistent across our application" and "You're making the center element in the body more complicated than it needs to be." The left menu goes to one blue. The center keeps a name and a number, nothing else.
 - **Both boards cleaned, 2 January, on his word:** every open line on the status page was checked against the code, the live page or the last test run. Repeated lines were folded into one, things that are live now say so, and nothing says it is being built unless someone is on it. The Validate page lists only what is live today. The nightly full test is red, 83 of 313 on 1 January, and the board says so.
 - **His own list is cleared to six lines** on the status page, five of them needed before testers come in. The rest was optional, or the team does it. Ideas that wait for the alpha to open moved to the card of that name.
-- **Building, three at a time:** SeaQ's ring, the Body page (clean with everything off, one Nerves switch, Flow on each point), and the five buttons under SeaQ.
+- **Live, build 8426:** the Body page is clean with everything off, one Nerves switch, and Insight says where flow slows. SeaQ no longer hands a word back or asks about today.
+- **Publishing:** the Body in one blue with a plain center.
+- **Building, three at a time:** SeaQ's ring and charm, speed on the Compass and Body with a full story, and the five buttons under SeaQ.
+- **Order for the night, his words, "Go for the highest impact stuff first":** the alpha price, the avatar setup with SeaQ, five days of starter rituals, then the rest.
+- **Checked 2 January:** every page opens with no errors, empty and full, on a computer and a phone. With a full story the Compass and Body are slow, and that is being fixed.
 - **Next when a spot opens:** a sound session from what a person says hurts, the Insight panel in pieces, the AI note as a pop-up, picking and deleting in Quick release and Journal, the Compass panels, the journeys page.
 
 ## 2 January, 03:30 UTC
