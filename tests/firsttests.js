@@ -377,8 +377,9 @@ const rec = p => p.evaluate(() => { const l = JSON.parse(STORE.get(PKEY) || '[]'
     await press(p, 'done');
     ok(!(await p.$('#ft')) && !(await p.evaluate(() => document.activeElement.hasAttribute('data-avtest'))), 'Done closes it, and a press by hand opens no tooltip behind it');
     await toMenu(p); await p.waitForTimeout(150);
-    const mk = await p.evaluate(() => [...document.querySelectorAll('#avrail [data-avtest]')].map(b => ({ k: b.dataset.avtest, h: b.getBoundingClientRect().height, n: b.getAttribute('aria-label'), tip: !!b.dataset.tip })));
+    const mk = await p.evaluate(() => [...document.querySelectorAll('#avrail [data-avtest]')].map(b => ({ k: b.dataset.avtest, y: b.getBoundingClientRect().y, w: b.getBoundingClientRect().width, h: b.getBoundingClientRect().height, n: b.getAttribute('aria-label'), tip: !!b.dataset.tip })));
     ok(mk.length === 2 && /, done/.test(mk[0].n) && /not done/.test(mk[1].n) && mk.every(m => m.h >= 44 && m.tip), 'its name in the menu says done and the other not done, each 44 or more, with a meaning: ' + JSON.stringify(mk));
+    ok(mk.length === 2 && mk[0].y === mk[1].y && Math.abs(mk[0].w - mk[1].w) <= 1, 'and with one done the two still stand level and even');
     ok(await p.evaluate(() => document.body.dataset.ftwait) === '1', 'and one test is still counted as waiting');
     if (SHOTS) { await p.waitForTimeout(500); await p.screenshot({ path: path.join(SHOTS, 'avatar-' + w + '.png') }); }
     await p.reload({ waitUntil: 'load' }); await booted(p); await toAvatar(p); await p.waitForTimeout(1200);
