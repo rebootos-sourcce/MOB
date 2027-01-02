@@ -5605,7 +5605,11 @@ body.rm.tab-story:not(.st-full) #stage::before{animation:none}
 /* THE STORY GROUND IS THE PAGE, rule 298 and the CQ comp: white, a hairline card, no wash.
    The ambient wash (#stage::before above) turned it rgb(227,226,227); Snow is #FFFFFF. */
 body.snow.tab-story:not(.st-full) #stage::before{display:none}
-body.snow.tab-story:not(.st-full) #stage{border-color:var(--f-hair)}
+body.snow.tab-story:not(.st-full) #stage{border-color:transparent}
+/* SeaQ's ring (ui/seaqring.js): over the face, under every button, on the Story page and nowhere else */
+.sq-ring{display:none;position:absolute;pointer-events:none;z-index:1}
+body.tab-story:not(.st-full) #story>canvas.sq-ring{display:block!important}
+body.tab-story:not(.st-full) #story:has(#srcface[hidden])>canvas.sq-ring{display:none!important}
 
 /* The Story hero no longer mounts the cloud (rule 298, ui/unicloud.js), so its translucency rule is gone. */
 /* AND #stjr GOES QUIET WHERE THE STAGE NOW CARRIES IT, so the wash never
