@@ -172,11 +172,16 @@ const FLOOR_CANVAS=60;
        empty hero draws none, so the floor is half of that. */
     if(hid==='iq'){
      const av=await p.evaluate(()=>{
-      var c=[].slice.call(document.querySelectorAll('#avbody .avf canvas')).sort(function(a,b){return b.width*b.height-a.width*a.height;})[0];
+      /* CHANGED 1 January 2027: the figure is two canvases in #avfig (ui/avcenter.js), the field under the points. Each is
+         counted, a black pixel never as lit since the field's canvas holds no transparency, and the thinner one answers to
+         the floor, so neither can go missing behind the other. */
+      var cs=['avsf','avspine'].map(function(id){return document.querySelector('#avfig canvas#'+id);});
       var o={w:0,h:0,lit:0,px:document.querySelectorAll('#avbody .avmk-hsvg .avmk-px').length};
-      if(!c)return o; o.w=c.width; o.h=c.height; if(!o.w||!o.h)return o;
-      var d=null; try{ d=c.getContext('2d').getImageData(0,0,o.w,o.h).data; }catch(e){ o.lit=-1; return o; }
-      for(var i=3;i<d.length;i+=4*29)if(d[i]>8)o.lit++;
+      if(!cs[0]||!cs[1])return o; o.w=cs[0].width; o.h=cs[0].height;
+      var n=cs.map(function(c){ if(!c.width||!c.height)return 0;
+       var d=null; try{ d=c.getContext('2d').getImageData(0,0,c.width,c.height).data; }catch(e){ return -1; }
+       var lit=0; for(var i=0;i<d.length;i+=4*29)if(d[i+3]>8&&d[i]+d[i+1]+d[i+2]>0)lit++; return lit;});
+      o.lit=Math.min(n[0],n[1]);
       return o;});
      /* 20 December: the mask hero is not on the Avatar page since S1 to S4 (the figure stands
         alone, ruling 40), so its place count has nothing to count and its floor of 83 is

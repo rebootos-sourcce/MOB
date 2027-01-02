@@ -28,12 +28,13 @@ var AVSF=(function(){
    AVC.mount(el);}
   if(K.host.parentNode!==st){var iq=document.getElementById('iq'); st.insertBefore(K.host,iq&&iq.parentNode===st?iq:st.firstChild);}
   return K.host;}
- /* one button a point, as tall as half way to its neighbours, so the spine has no dead gap */
+ /* one button a point, as tall as half way to its neighbours, so the spine has no dead gap. Where the points stand closer
+    than a finger, each box sits on its own point and stops short of the next one's, so every point takes its own press */
  function hits(el){
   var h='',k,Y=AVC.SY,a,b,q;
   for(k=6;k>=0;k--){a=k===6?AVC.TOP-30:(Y[k]+Y[k+1])/2;b=k?(Y[k]+Y[k-1])/2:Y[0]+40;q=AVC.where(k);
    /* a finger's 44, held on the point where two of them stand closer than that */
-   var fl=(44.2/q.cz-(b-a))/2;if(fl>0){a-=fl;b+=fl;}
+   if(b-a<44.2/q.cz){var near=Math.min(k<6?Y[k]-Y[k+1]:1e9,k?Y[k-1]-Y[k]:1e9),half=Math.min(22.1,near*q.cz-1)/q.cz;a=Y[k]-half;b=Y[k]+half;}
    h+='<button type="button" class="avf-pt" data-avpt="'+AV_OF[BANDS[k]].k+'" data-avseat="'+esc(BANDS[k])+'" aria-pressed="'+(AVC.pick===k)+'" aria-label="'+esc(AV_OF[BANDS[k]].nm)+'" style="left:'+(q.x-60*q.cz).toFixed(1)+'px;top:'+(q.oy+a*q.cz).toFixed(1)+'px;width:'+(120*q.cz).toFixed(1)+'px;height:'+((b-a)*q.cz).toFixed(1)+'px"></button>';}
   var box=el.querySelector('.avf-hit'); if(box.innerHTML!==h)box.innerHTML=h;}
  /* AN ARC FROM THE PICKED POINT TO EACH POINT HOLDING THE SAME FEELING, on the Releasing side: where it goes when it is
