@@ -35,7 +35,7 @@ var HUB_LINES={
  five_release:['A quick release lets go of one stuck thing. You tell me what happened, then say short lines back. Want to do one now?',
   'Quick release works on one stuck thing. You tell it, then say short lines after me. Want to try one?',
   'If something\u2019s stuck, you tell me what happened, then say short lines back. Want to do one?'],
- five_avatar:['Your avatar is who you\u2019re becoming, and what\u2019s in the way. It takes two questions. Want to set it up now?',
+ five_avatar:['Your avatar is who you\u2019re becoming, and what\u2019s in the way. We build it in short talks. Want to set it up now?',
   'Your avatar has two halves: who you want to be, and what stops you. Want to fill them in?'],
  five_thread:['A thread is something you said that\u2019s worth coming back to. Want to find your first one now?',
   'A thread is a line of yours worth a second look. Want to find one?'],
@@ -252,6 +252,8 @@ function hubBackTick(){
    {v, armed}: hand on these words in their place */
 function hubStay(v,armed){
  if(HUB.pressing||HUB.story||typeof srcSafe!=='function'||srcSafe(v)||(typeof stSafe==='function'&&stSafe()))return null;
+ /* the seven avatar talks read their own turns (ui/hubavatar.js) */
+ if((armed&&armed.k==='av7')||(!armed&&HUB.set&&HUB.set.k==='av7'))return null;
  /* QUIET: nothing is said, and whatever was waiting waits on, its clock started again */
  var hush=hubSetHush(v);
  if(hush&&!hubRunning()){

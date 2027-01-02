@@ -92,6 +92,9 @@ async function open(browser, o) {
     if (typeof OB !== 'undefined' && OB.open && typeof obClose === 'function') obClose();
     window.__said = []; const sp = stSrcSpeak;
     stSrcSpeak = function (line, o) { if (o && o.quiet && line) window.__said.push(String(line)); return sp.apply(this, arguments); };
+    /* CHANGED 2 January: a first setup is now the seven talks, held by tests/avatarseven.js. The two questions these
+       walks read are still what "change my avatar" and a half set up avatar ask, so the walks keep reaching them */
+    window.hubAvNew = () => false;
     window.__held = 0; const lk = srcLineOk;
     srcLineOk = function (l, c) { const r = lk(l, c); if (!r && c && c.kind === 'reading' && HUB && (HUB.set || HUB.armed)) window.__held++; return r; };
     setTab(TAB.STORY); render(); /* past the first press's explanation, which tests/releasetalk.js holds */ hrFirst(); });
@@ -107,7 +110,7 @@ const type = async (p, t) => { const was = await p.evaluate(() => window.__said.
   await p.waitForFunction(k => window.__said.length > k, was, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(80); return last(p); };
 /* CHANGED 31 December (tests/fivebuttons.js): a button not set up asks first. A walk that is about the setup says yes */
 const begin = async (p, id) => { const s = await press(p, id); return (await p.evaluate(() => !!HUB.armed && HUB.armed.kind === 'five')) ? type(p, 'yes') : s; };
-const AVASK = 'Your avatar is who you\u2019re becoming, and what\u2019s in the way. It takes two questions. Want to set it up now?';
+const AVASK = 'Your avatar is who you\u2019re becoming, and what\u2019s in the way. We build it in short talks. Want to set it up now?';
 const RITASK = 'Your ritual is a few small things you do each day. Want to build your first one now?';
 const THASK = 'A thread is something you said that\u2019s worth coming back to. Want to find your first one now?';
 const NOT = 'Okay. It\u2019s here when you want it.';

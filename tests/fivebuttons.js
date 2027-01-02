@@ -35,13 +35,13 @@ const J = JSON.stringify;
 
 const IDS = { avatar: 'stcd-avatar', release: 'stqrlaunch', ritual: 'stcd-ritual', thread: 'stcd-thread', audio: 'stcd-audio' };
 const ASK = {
-  avatar: 'Your avatar is who you\u2019re becoming, and what\u2019s in the way. It takes two questions. Want to set it up now?',
+  avatar: 'Your avatar is who you\u2019re becoming, and what\u2019s in the way. We build it in short talks. Want to set it up now?',
   release: 'A quick release lets go of one stuck thing. You tell me what happened, then say short lines back. Want to do one now?',
   ritual: 'Your ritual is a few small things you do each day. Want to build your first one now?',
   thread: 'A thread is something you said that\u2019s worth coming back to. Want to find your first one now?',
   audio: 'This is sound to listen to, for your day or for paying attention. Want to pick one now?' };
 const LONG = {
-  avatar: /^Welcome to setting up your avatar\. .*I'll ask who you want to become, then what holds you back\. Want to set it up now\?$/,
+  avatar: /^Welcome to setting up your avatar\. .*We build it one part of your life at a time\. Want to set it up now\?$/,
   release: /^This is a quick release, the heart of At\u00fcned\. .*neuroharmonics\. Want to do one now\?$/,
   ritual: /^This is your ritual builder[.,] .*(?:build back up|upregulation)\. Want to build your first one now\?$/,
   thread: /^This is where we find your story threads\. .*nothing is kept unless you say yes\. Want to find your first one now\?$/,
@@ -61,6 +61,9 @@ async function open(browser, w, h, o) {
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }).catch(() => {});
   /* 31 December: the lines have variants, taken in turn (tests/hubstay.js). This walk reads the first of each */
   await p.evaluate(() => { if (typeof HUB_LINES !== 'undefined') for (const k in HUB_LINES) HUB_LINES[k].length = 1; });
+  /* CHANGED 2 January: a first setup is now the seven talks (tests/avatarseven.js). This walk reads the two
+     questions, which "change my avatar" and a half set up avatar still ask */
+  await p.evaluate(() => { window.hubAvNew = () => false; });
   await p.waitForTimeout(400);
   await p.evaluate(() => {
     if (typeof OB !== 'undefined' && OB.open) obClose();

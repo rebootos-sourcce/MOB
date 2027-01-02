@@ -40,7 +40,7 @@ var HUB_SET_K={be:'Keep that as who you want to become?',shed:'Keep that as some
 /* THE FIRST PRESS WELCOMES. It said "The avatar isn't set up yet", which told a person on their first press that
    they had nothing. "Welcome" and "Congratulations" are his words, and override the rule against opening lines
    for this one line. Said once a profile, kept in this browser and never the record. */
-var HUB_AV_HELLO='Welcome to setting up your avatar. You\'ve chosen to become the very best version of yourself. Congratulations. You are already that person. Old conditioning holds you back, and releasing its charge is the work. I\'ll ask who you want to become, then what holds you back. Ready?';
+var HUB_AV_HELLO='Welcome to setting up your avatar. You\'ve chosen to become the very best version of yourself. Congratulations. You are already that person. Old conditioning holds you back, and releasing its charge is the work. We build it one part of your life at a time. Ready?';
 var HUB_AV_HELLO_KEY='source.avatarhello';
 var HUB_AV_MORE='Anything else holding you back?';
 /* "You'll find it" was held by the line check as a promise (rule 14) and CQ said "Okay." in its place */
@@ -77,7 +77,7 @@ function hubSetOffer(line,name){
 function hubSetGuess(it){return !!it&&it.offer!==undefined;}
 function hubSetAvatar(arg,it){
  if(hubSetGuess(it))return hubAvatar();
- return showOnly()||HUB.armed||!hubSetLeft().length?hubSetOffer(hubAvatar(),'avatar'):hubSetStart('');}
+ return showOnly()||HUB.armed||(!hubSetLeft().length&&!hubAvMid())?hubSetOffer(hubAvatar(),'avatar'):hubSetStart('');}
 function hubSetRitual(arg,it){
  if(hubSetGuess(it))return hubRitual();
  /* a worked example with no ritual has nothing to open to */
@@ -115,6 +115,8 @@ function hubSetFirst(key){
 /* the avatar. arg is a half the person named, or everything still missing */
 function hubSetStart(arg){
  if(showOnly())return hubExample();
+ /* a first setup, or one part way, is the seven talks (ui/hubavatar.js) */
+ if(!arg&&hubAvNew()){HUB.held=null; return hubAvStart();}
  var left=hubSetLeft(), all=!left.length, todo=arg==='becoming'?['be']:arg==='releasing'?['shed']:all?['be','shed']:left;
  var h=HUB.held; HUB.held=null;
  if(!arg&&h&&h.pid===CURP.id&&h.step===todo[0])return hubSetArm({k:'avatar',step:h.step,todo:todo,text:h.text},hubSetKeepQ(h.step,h.text),h.text);
@@ -177,6 +179,7 @@ function hubSetTake(v,armed){
  if(a&&a.kind==='open'&&hubStaged(a)&&/^(?:yes )?(?:open|show me)(?: (?:it|that|the page))?(?: please)?$/.test(t)){hubAnswer('confirm',a); return true;}
  a=a&&a.kind==='set'?a:null; q=q&&q.pid===CURP.id?q:null;
  var x=a||q; if(!x||Date.now()-x.at>HUB_SET_MS)return false;
+ if(x.k==='av7')return hubAvTake(v,t,x,!!a);
  /* asked for more, a stop or a no is the end of the list and not a setup left off */
  if(x.more&&!a&&(HUBS_STOP.test(t)||HUBS_NOMORE.test(t))){hubSay(hubSetDone(x)); return true;}
  /* a thread reads its own no and not now: on an offer they rest that thread (ui/hubthread.js) */
@@ -345,6 +348,7 @@ function hubSetRun(a){
  HUB.did=false;
  if(showOnly())return hubExample();
  if(a.k==='thread')return hubThrRun(a);
+ if(a.k==='av7')return hubAvRun(a);
  if(a.k==='point'){
   if(!hubSetPointSave(a))return HUB_SET_NOT;
   HUB.did=true; return hubSetRitOffer('Saved.')||'Saved.'+fhArch();}
@@ -376,6 +380,7 @@ function hubSetRun(a){
   +(D.seat?hubSetRelOffer()||fhArch():'');}
 function hubSetNo(a){
  if(a.k==='thread')return hubThrNo(a);
+ if(a.k==='av7')return hubAvNo(a);
  if(a.k==='point')return hubSetRitOffer('Okay, not saved there.')||'Okay, not saved there.'+fhArch();
  if(a.k==='rstart')return 'Okay. It\u2019s here when you want it.'+fhArch();
  if(a.k==='avatar')return hubSetAsk({k:'avatar',step:a.step,todo:a.todo,edit:a.edit,more:a.more},hubLn('keep_no')+' '+(a.more?hubLn('av_more').replace(/^[^.?]*\. /,''):hubLn(a.step==='be'?'av_be':'av_shed')));

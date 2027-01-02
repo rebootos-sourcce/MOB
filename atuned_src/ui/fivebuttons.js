@@ -25,7 +25,7 @@ var FV_ORDER=['thread','release','avatar','ritual','audio'];
 var FV_ID={avatar:'stcd-avatar',release:'stqrlaunch',ritual:'stcd-ritual',thread:'stcd-thread',audio:'stcd-audio'};
 var FV_KIND={avatar:'avatar',release:'rel',ritual:'ritual',thread:'thread'};
 var FV_SAY={
- avatar:['Your avatar is who you\u2019re becoming, and what\u2019s in the way. It takes two questions.','Want to set it up now?'],
+ avatar:['Your avatar is who you\u2019re becoming, and what\u2019s in the way. We build it in short talks.','Want to set it up now?'],
  release:['A quick release lets go of one stuck thing. You tell me what happened, then say short lines back.','Want to do one now?'],
  ritual:['Your ritual is a few small things you do each day.','Want to build your first one now?'],
  thread:['A thread is something you said that\u2019s worth coming back to.','Want to find your first one now?'],
