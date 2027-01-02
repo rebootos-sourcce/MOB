@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8407 29e14b64 2027-01-02 05:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v8411 39712464 2027-01-02 06:16"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -122232,9 +122232,8 @@ try{window.__at&&window.__at('ui/srcreact.js');}catch(e){}
    app's own words where hers should have been. A second small sound near 4 s fills the gap. */
 var SRC_WAIT_SOUND=1300, SRC_WAIT_LATE=4600, SRC_WAIT_YOUNG=1500;
 /* with the companion on she is not beaten to it: a small sound only when her words are not back by about 1.5 s,
-   a second near 4 s, and the app's line only so it is heard near 6 s, or when the call has failed
-   (ui/srcfriend.js). The moment moves a little from turn to turn. */
-var SRC_WAIT_FRIEND=4600;
+   a second near 4 s, and a line of the app's only when the call has failed (ui/srcfriend.js). The moment moves a
+   little from turn to turn. */
 function srcWaitWhen(at){return at+Math.round(Math.random()*350);}
 /* four soft ones and no other, the one heard longest ago first and never the last one again. They used to rest
    for five turns each, and the joined runs of 1 January went quiet for six seconds once all were resting:
@@ -122286,7 +122285,9 @@ function srcWaitTick(){
  if(!W.sound&&t>=(fr?W.soundAt:SRC_WAIT_SOUND)&&(quiet<CQ_PAUSE.open||since>=quiet)&&(!fr||SRC_MODEL.pending)){W.sound=true; srcWaitSound();}
  /* late means the request is still out: a reply that has landed is on its way to the voice */
  if(W.sound&&!W.again&&!W.line&&t>=W.againAt&&since>=quiet&&SRC_MODEL.pending){W.again=true; srcWaitSound();}
- if(!W.line&&t>=(fr?SRC_WAIT_FRIEND:SRC_WAIT_LATE)&&since>=quiet&&SRC_MODEL.pending)srcWaitSay();}
+ /* with the companion on no line of the app's is said while she is still out: saying it stopped the request, and
+    "Pepper. Fourteen years old. I'm so sorry you lost her." was replaced with "I'm listening." (2 January) */
+ if(!fr&&!W.line&&t>=SRC_WAIT_LATE&&since>=quiet&&SRC_MODEL.pending)srcWaitSay();}
 /* A held silence after heavy words still ends in time for the line: with a wait on, the small sound is
    already filling it. until and the answer are Date.now() times (srcTakeBreath). */
 function srcWaitBreath(u,until){
@@ -170512,18 +170513,56 @@ function aiTable(fresh){
   /* their own name is never handed out as somebody else's stand in */
   var who=p&&p.who||{}; AI.mask.mine=new Set(String([who.first,who.middle,who.last,p&&p.name].join(' ')).toLowerCase().split(/[^a-z']+/).filter(Boolean));}
  return AI.mask;}
+/* THE NAMES AND PLACES THEY GAVE: words of their own, in this talk and their stories, that the mask reads as a
+   person or a place. Only these are kept from the voice. An ordinary word never is, 2 January: "a job at good
+   enough" was said as "a job at the place I work", and "conversational" as "someone". */
+function aiGiven(T,line){
+ var set={}, texts=[];
+ try{SRC_CHAT.forEach(function(r){if(r.w==='me'&&r.t)texts.push(String(r.t));});}catch(e){}
+ try{((CURP&&CURP.story&&CURP.story.entries)||[]).forEach(function(e){if(e&&e.text)texts.push(String(e.text));});}catch(e){}
+ try{if(ST_TEXT)texts.push(String(ST_TEXT));}catch(e){}
+ var scratch=maskMake([]); scratch.keep=T.keep; scratch.own=T.own||[];
+ var take=function(w){var low=maskLow(w); if(MASK_NM.m.has(low)||MASK_NM.f.has(low)||MASK_NM.n.has(low)||w.charAt(0)!==w.charAt(0).toLowerCase())set[low]=1;};
+ texts.forEach(function(s){var tk=maskTokens(s); tk.forEach(function(x,i){if(maskJudge(scratch,s,tk,i))take(x.w);});
+  /* a name said on its own and then spoken of: "Pepper. She was fourteen." */
+  var bits=s.split(/[.!?]+\s*/);
+  bits.forEach(function(one,i){one=one.trim(); var low=maskLow(one);
+   if(/^\p{Lu}\p{Ll}+$/u.test(one)&&!MASK_SLANG.test(low)&&!MASK_KEEP.test(low)&&!/^(?:yes|yeah|yep|nope|okay|thanks|sorry|maybe|sure|fine|good|nothing|same|both|neither)$/.test(low)&&
+     /^\s*(?:he|she)\b/i.test(bits[i+1]||''))take(one);});});
+ /* named in her line, in the middle of a sentence, and written with a capital by them too */
+ var lt=maskTokens(String(line)); lt.forEach(function(x,i){
+  if(x.w.charAt(0)===x.w.charAt(0).toLowerCase()||/(?:^|[.!?]\s*)$/.test(String(line).slice(0,x.at)))return;
+  var w=x.w.replace(/['\u2019]s$/,'');
+  if(maskJudge(scratch,String(line),lt,i)&&texts.some(function(t){return new RegExp('(?<![\\p{L}])'+reEsc(w)+'(?![\\p{L}])','u').test(t);}))set[maskLow(w)]=1;});
+ /* a name already swapped in what was sent, where they wrote it as one */
+ T.to.forEach(function(stand,real){var cap=real.charAt(0).toUpperCase()+real.slice(1);
+  if(MASK_NM.m.has(real)||MASK_NM.f.has(real)||texts.some(function(s){return s.indexOf(cap)>=0;}))set[real]=1;});
+ return set;}
+/* one sentence with the names taken out so that it still reads: a called name goes, so does "for Pepper" or "and
+   Marcus"; where the name carried the clause, the clause goes, and where it carried the sentence, the sentence */
+function aiWithout(sent,names){
+ var N='(?:'+names.map(reEsc).join('|')+')(?![\\p{L}])', has=new RegExp('(?<![\\p{L}])'+N,'iu');
+ if(!has.test(sent))return sent;
+ var s=sent.replace(new RegExp(',\\s*'+N+'(?=\\s*[,.!?]|$)','giu'),'').replace(new RegExp('^\\s*'+N+'\\s*,\\s*','iu'),'')
+  .replace(new RegExp('\\s+(?:for|with|about|to|from|of|and)\\s+'+N+'(?![\'\u2019])(?=\\s*(?:[,.!?;]|$)|\\s+(?:is|was|so|that|today|tonight|this|talk|say|do)\\b)','giu'),'');
+ if(has.test(s)){
+  var end=(/[.!?]+["'\u201d\u2019]?\s*$/.exec(s)||[''])[0].trim(), parts=s.replace(/[.!?]+["'\u201d\u2019]?\s*$/,'').split(/\s*[,;:]\s+/);
+  var left=parts.filter(function(c){return !has.test(c);});
+  s=left.length&&left.join(' ').split(/\s+/).length>=3?left.join(', ').replace(/^(?:and|but|so|or)\s+/i,'')+(end||'.'):'';}
+ return s.charAt(0).toUpperCase()+s.slice(1);}
 /* a spoken line cannot have a name put back into it, so the name is left out */
 function aiSpoken(T,text){
- var out=maskAll(T,[text],[false],true)[0].replace(/,?\s*\[name\](?:['\u2019]s)?/g,'');
- T.to.forEach(function(stand,real){
-  var re=new RegExp('(\\b(?:'+MASK_KIN.source.replace(/^\^\(\?:|\)\$$/g,'')+'),? )?\\b'+stand+'\\b(?![a-z])','gi');
-  if(new RegExp('\\b'+stand+'\\b','i').test(text))return;
-  /* a word that is no listed name and was never written with a capital is a word, not a person: SeaQ's
-     "conversational" was said aloud as "someone", 2 January */
-  if(!MASK_NM.m.has(real)&&!MASK_NM.f.has(real)&&!MASK_NM.n.has(real)&&String(text).indexOf(real.charAt(0).toUpperCase()+real.slice(1))<0){
-   out=out.replace(new RegExp('\\b'+stand+'\\b','gi'),real); return;}
-  out=out.replace(re,function(m,kin){return kin?kin.replace(/,? $/,''):'someone';});});
- return out.replace(/(^|[.!?] )someone/g,'$1Someone');}
+ if(!maskReady())throw Error('mask not ready');
+ /* an address, a link, a long number: never said. First, so a dot inside one is not read as a full stop */
+ text=String(text).replace(/[^\s@<>()"]+@[^\s@<>()"]+\.[a-z]{2,}/gi,'an email address').replace(/\b(?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)]/gi,'a link')
+  .replace(/\+?\d[\d ().-]{5,}\d/g,'a number');
+ var given=aiGiven(T,text), sents=String(text).match(/[^.!?]+(?:[.!?]+["'\u201d\u2019]?|$)\s*/g)||[String(text)];
+ var out=sents.map(function(one){
+  var body=one.replace(/,?\s*\[name\](?:['\u2019]s)?/g,''), names=[];
+  maskTokens(body).forEach(function(x){var low=maskLow(x.w);
+   if(given[low]&&(x.w.charAt(0)!==x.w.charAt(0).toLowerCase()||MASK_NM.m.has(low)||MASK_NM.f.has(low))&&names.indexOf(low)<0)names.push(low);});
+  return names.length?aiWithout(body.trim(),names):body.trim();}).filter(Boolean).join(' ');
+ return out||'Mm.';}
 /* {body} safe to send, or null: the switch is off, or the mask cannot be read */
 function aiOut(path,body){
  if(!aiOn()||!maskReady()||!AI.clean)return null;
@@ -194930,5 +194969,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="016084931"></div>
+<div id="eof" hidden data-len="016088412"></div>
 </body></html>
