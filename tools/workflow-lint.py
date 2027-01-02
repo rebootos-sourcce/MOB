@@ -176,6 +176,8 @@ BROWSER = {
 # the Field finished against the approved comp, 22 December (tests/fieldnight.js): the layer
 # row's black on state, no dead row on the left rail, one check per comp difference fixed.
     'fieldnight': ('node tests/fieldnight.js', 20),
+    # the Story page in one color, 2 January 2027 (tests/storycolor.js)
+    'storycolor': ('node tests/storycolor.js', 20),
 # the Summary as a newspaper front page, 26 December (tests/frontpage.js).
     'frontpage': ('node tests/frontpage.js', 20),
 # How things move, 27 December (tests/motion.js).
