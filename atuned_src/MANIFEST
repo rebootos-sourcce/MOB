@@ -250,6 +250,7 @@ ui/avharm.js
 ui/intakeui.js
 ui/refine.js
 ui/release.js
+ui/relmusic.js
 ui/morning.js
 ui/quickrelease.js
 ui/presets.js

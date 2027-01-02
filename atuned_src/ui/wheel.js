@@ -1062,8 +1062,13 @@ function pulses(list,r){
 const THREAD_NEAR=4;
 /* THE CRISSCROSS IS A FIFTH QUIETER, 1 January. His words: "Those lines
    crisscrossing in the back, can we drop the intensity of that down by about
-   20%". One number for every line of the web at rest. */
-const WEB_REST=0.8;
+   20%". One number for every line of the web at rest.
+   TWO NUMBERS SINCE 2 JANUARY: 0.8 was too timid, the straight lines still ran
+   zigzag through the whole field. The crisscross (fetter chords and pattern to
+   address threads) drops to WEB_REST. The thick curves that join the person's
+   own saboteurs, complexes and the tiers above keep WEB_OWN, so what is theirs
+   stands out of the web. A picked chain takes neither. */
+const WEB_REST=0.15, WEB_OWN=0.5;
 function threadAt(x,y,semantic){
  for(var i=PUL.length-1;i>=0;i--){var p=PUL[i];
   if(!(p.a>0.05))continue;
@@ -1289,7 +1294,7 @@ function drawWheel0(r,L){
      rises above rest: alpha up, width up. it saturates rather than lights. */
   const lit=o=>{if(!p)return 1;if(p===o)return 2;const has=x=>x===o||(x.parts||[]).some(has);return has(p)?2:.08;};
   /* at rest the web sits back; a picked chain keeps its full strength */
-  const al=(b,o)=>Math.min(1,b*lit(o)*(lit(o)>1?1:WEB_REST)), wd=(b,o)=>lit(o)>1?b*1.5:b;
+  const al=(b,o,rest)=>Math.min(1,b*lit(o)*(lit(o)>1?1:rest||WEB_REST)), wd=(b,o)=>lit(o)>1?b*1.5:b;
   /* ============================================================
      THE CHORDS CARRY WEIGHT AND TENSION.
 
@@ -1429,13 +1434,13 @@ function drawWheel0(r,L){
     s.unnamed?[3,3]:null,ten01(n),k,sonifyThread(n,s)));}));
   tier('complexes','saboteurs',()=>r.cxs.forEach(c=>{const k=w01(c);
    c.parts.forEach(s=>quad(s.ang,R.sab,c.ang,R.cx,sag(.44,w01(s)),
-    bc('Solar'),al(.62*(0.55+k*0.80),c),wd(2.4*(0.45+k*1.45),c),null,w01(s),k,sonifyThread(s,c)));}));
+    bc('Solar'),al(.62*(0.55+k*0.80),c,WEB_OWN),wd(2.4*(0.45+k*1.45),c),null,w01(s),k,sonifyThread(s,c)));}));
   tier('hyper','complexes',()=>r.hys.forEach(h=>{const k=w01(h);
    h.parts.forEach(c=>quad(c.ang,R.cx,h.ang,R.hy,sag(.46,w01(c)),
-    bc('Sacral'),al(.74*(0.60+k*0.70),h),wd(3.2*(0.50+k*1.30),h),null,w01(c),k,sonifyThread(c,h)));}));
+    bc('Sacral'),al(.74*(0.60+k*0.70),h,WEB_OWN),wd(3.2*(0.50+k*1.30),h),null,w01(c),k,sonifyThread(c,h)));}));
   tier('character','hyper',()=>r.sups.forEach(u=>{const k=w01(u);
    u.parts.forEach(h=>quad(h.ang,R.hy,u.ang,R.sup,sag(.48,w01(h)),
-    bc('Root'),al(.9*(0.60+k*0.70),u),wd(4*(0.50+k*1.30),u),null,w01(h),undefined,sonifyThread(h,u)));}));
+    bc('Root'),al(.9*(0.60+k*0.70),u,WEB_OWN),wd(4*(0.50+k*1.30),u),null,w01(h),undefined,sonifyThread(h,u)));}));
  }else if(L===1&&D.saboteurs&&D.addresses){
   const k0=Math.min(LA.saboteurs.v,LA.addresses.v);
   g.save();g.globalAlpha*=k0;

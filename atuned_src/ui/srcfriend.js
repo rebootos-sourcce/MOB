@@ -30,6 +30,8 @@ function friendFacts(){
  T(function(){r=compute();});
  var P=picOwn(srcPastEntries().concat(!ST_OWN||ST_OWN===CURP?[{text:ST_TEXT,placed:stPlacedNow(),verdicts:SRC_VERDICTS}]:[]));
  T(function(){add('First name',cqCallName());});
+ /* the hour where they are, as one plain word, so a question can fit it */
+ T(function(){var h=cqHelloPart(new Date().getHours()); add('Time of day for them right now',h==='late'?'late at night':h);});
  var P2=SRC_PLAIN, own1=function(t,k){return Object.prototype.hasOwnProperty.call(t,k)?t[k]:'';};
  var does=function(k,v){if(v.length)o.g.push([k,'they '+v.join('; they ')]);};
  var ranked=[], low=[], habits=[];
@@ -150,7 +152,7 @@ function friendLand(ticket,row,r){
  var c=srcFriendCheck(line,friendSeen(ticket));
  if(ticket.early){
   var said=ticket.early.line, all=c.line&&c.line.indexOf(said)===0?c.line:c.line&&c.line.indexOf(said)<0?said+' '+c.line:said;
-  ticket.early.rest=all.slice(said.length).trim(); ticket.early.peer&&(ticket.early.peer.q=all); c={line:all,cuts:c.cuts};}
+  ticket.early.rest=all.slice(said.length).trim(); ticket.early.peer&&(ticket.early.peer.q=all); c={line:all,cuts:c.cuts,noted:c.noted};}
  /* a stub left by the cutting, "No, Priya.", is no reply: she is asked once more */
  if(c.line&&c.cuts&&c.cuts.length&&c.line.split(/\s+/).length<4&&!ticket.again&&!ticket.early&&ticket.resend){ticket.again=true; row.mp=true; ticket.resend(); return true;}
  if(!c.line){
@@ -160,7 +162,7 @@ function friendLand(ticket,row,r){
   r.ok=false; r.code='upstream'; return false;}
  row.tq=row.q; row.q=row.mq=c.line; row.mg=ticket.generation; row.mv2=true; row.mCtx={kind:'seaq'}; row.seaq=1;
  srcModelReason('accepted');
- if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:c.line,cuts:c.cuts});
+ if(typeof talkLog==='function')talkLog('reply',{r:r,row:row,line:line,kept:c.line,cuts:c.cuts,noted:c.noted});
  friendTap(r.wants,ticket.abilities);
  seaqListen(ticket.sent);
  return true;}

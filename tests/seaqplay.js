@@ -1,5 +1,5 @@
 /* SeaQ's play (engine/seaqplay.js, owner, 1 January): no story twice, no question twice, no joke on a hurt.
-   Twelve test talks on the pure part, then three through the app with a stand in model. No real model. */
+   Twelve test talks on the pure part, then three through the app with a stand in model, which since 2 January shows her line as written. No real model. */
 const path=require('path'), {chromium}=require('playwright');
 const {seaqPlay}=require('../atuned_src/engine/seaqplay.js');
 const FILE='file://'+path.resolve(process.env.ATUNED_FILE||path.join(__dirname,'..','source.html'));
@@ -39,12 +39,12 @@ TALKS.forEach(t=>{const r=seaqPlay(t[4],{before:t[1],said:t[2],hurt:t[3]}); ok(r
   return (SRC_CHAT.filter(x=>x.w==='src').slice(-1)[0]||{}).q;},{text,say});
  await turn('I have Pink Floyd on',[{text:'Good choice for a long night. Which album?'}]);
  let l=await turn('the one with the burning man',[{text:'Wish You Were Here, the one with the handshake. Which album?'}]);
- ok(!/Which album/.test(l)&&/Wish You Were Here/.test(l),'app: the question is not asked twice',l);
+ ok(l==='Wish You Were Here, the one with the handshake. Which album?','app: a question said before is shown as she wrote it',l);
  await turn('tell me about the song',[{text:STORY}]);
  l=await turn('crazy time',[{text:'It was a sad one. Syd wandered into the studio while they recorded that song.'}]);
- ok(!/studio/.test(l)&&/sad one/.test(l),'app: the story is not told twice',l);
+ ok(l==='It was a sad one. Syd wandered into the studio while they recorded that song.','app: a story told before is shown as she wrote it',l);
  l=await turn('that was my dads song and he died in March',[{text:'Ha, he had good taste. Your dad\u2019s song.',tone:'heavy'}]);
- ok(!/\bHa\b/.test(l)&&/dad/.test(l),'app: no joke on a hurt',l);
+ ok(l==='Ha, he had good taste. Your dad\u2019s song.','app: a joke on a hurt is her page\u2019s to stop, the app shows what she wrote',l);
  await b.close();
  console.log('\n===== '+pass+' passed, '+fail+' failed =====');
  process.exit(fail?1:0);

@@ -86,6 +86,10 @@ function aiSpoken(T,text){
  T.to.forEach(function(stand,real){
   var re=new RegExp('(\\b(?:'+MASK_KIN.source.replace(/^\^\(\?:|\)\$$/g,'')+'),? )?\\b'+stand+'\\b(?![a-z])','gi');
   if(new RegExp('\\b'+stand+'\\b','i').test(text))return;
+  /* a word that is no listed name and was never written with a capital is a word, not a person: SeaQ's
+     "conversational" was said aloud as "someone", 2 January */
+  if(!MASK_NM.m.has(real)&&!MASK_NM.f.has(real)&&!MASK_NM.n.has(real)&&String(text).indexOf(real.charAt(0).toUpperCase()+real.slice(1))<0){
+   out=out.replace(new RegExp('\\b'+stand+'\\b','gi'),real); return;}
   out=out.replace(re,function(m,kin){return kin?kin.replace(/,? $/,''):'someone';});});
  return out.replace(/(^|[.!?] )someone/g,'$1Someone');}
 /* {body} safe to send, or null: the switch is off, or the mask cannot be read */

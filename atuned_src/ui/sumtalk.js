@@ -117,13 +117,20 @@ function sumTalkSync(){
  var id=(CURP&&CURP.id)||'';
  if(SUM_TALK.who===null){SUM_TALK.who=id; return;}
  if(SUM_TALK.who!==id){sumTalkStop(); SUM_TALK.turns=[]; SUM_TALK.who=id;}}
+/* ALWAYS A WAY ON, 2 January. A new person landing here off the quiz found this
+   button greyed, and the other way to SeaQ behind Full reading. With nothing
+   read, or a quiz record with no story told yet, the press goes to the Story
+   page, where SeaQ is */
+function sumTalkGoes(r){
+ if(stSafe()||(typeof showOnly==='function'&&showOnly()))return false;
+ return !!r.unread||(qzFromQuiz(CURP&&CURP.intake&&CURP.intake.reads)
+  &&!((CURP.story&&CURP.story.entries)||[]).length);}
 function sumTalkState(r){
  if(SUM_TALK.phase!=='idle')return SUM_TALK.phase;
  /* the safety door is never greyed: a press under it speaks the safe line,
     reading or no reading, worked example or not (sumTalkSafe) */
- if(!stSafe()){
-  if(r.unread)return 'unread';
-  if(typeof showOnly==='function'&&showOnly())return 'show';}
+ if(sumTalkGoes(r))return 'go';
+ if(!stSafe()&&typeof showOnly==='function'&&showOnly())return 'show';
  if(typeof authVoice!=='function'||srcVoiceWhyNot())return 'off';
  if(SRC_VOICE.fail===429)return 'limit';
  return 'idle';}
@@ -134,12 +141,12 @@ function sumTalkBtn(r){
  var L={idle:['Talk to SeaQ','Talk with SeaQ about this reading.'],
   speak:['Stop SeaQ','Stop.'],
   listen:['Listening. Press to stop.','Stop.'],
-  unread:['Talk to SeaQ','Nothing read yet. Record a story, then press this again.'],
+  go:['Talk to SeaQ','Talk with SeaQ on the Story page.'],
   show:['Talk to SeaQ','A worked example shows every reading and runs nothing.'],
   off:['Talk to SeaQ',srcVoiceWhyNot()||'SeaQ cannot speak in this build.'],
   limit:['Talk to SeaQ',voiceMonth(SRC_VOICE.fail,SRC_VOICE.code)?VOICE_MONTH_SAY
    :'The voice has reached today\'s limit.']}[st];
- var grey=st==='unread'||st==='show'||st==='off'||st==='limit';
+ var grey=st==='show'||st==='off'||st==='limit';
  /* pressed only once the voice is really playing, or the microphone really
     open: a control never claims the voice started before it has */
  var on=(st==='speak'&&SUM_TALK.playing)||st==='listen';
@@ -218,7 +225,7 @@ function sumTalkPress(){
  if(SUM_TALK.phase!=='idle'){ sumTalkIdle(); return; }
  if(stSafe()){ sumTalkSafe(); return; }
  var r=computeSeen();
- if(r.unread){ status('Nothing read yet. Record a story, then press this again.','fail'); return; }
+ if(sumTalkGoes(r)){ setTab(TAB.STORY); if(typeof STV!=='undefined')STV.dash=false; render(); return; }
  if(showRefuse('talk'))return;
  if(typeof authVoice!=='function'){ status('SeaQ cannot speak in this build.','fail'); return; }
  var why=srcVoiceWhyNot();
