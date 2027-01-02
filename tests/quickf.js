@@ -189,12 +189,12 @@ function layout(T, B, phone, stacked) {
     const p = await open(browser, 1920, 1080);
     await p.focus('#qpg-text');
     const order = [], rings = [];
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       await p.keyboard.press('Tab');
       const s = await p.evaluate(() => { const e = document.activeElement, c = getComputedStyle(e); return { id: e.id || (e.getAttribute('role') === 'radio' ? 'stop' : e.tagName), ring: c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) >= 2 }; });
       order.push(s.id); rings.push(s.ring);
     }
-    ok(order.join() === 'qpg-audio,qpg-bin,stop,qpg-go' && rings.every(Boolean), 'F9: Tab goes line, sounds, stops, bolt, each with a ring, ' + order.join(' ') + ' ' + rings.join(' '));
+    ok(order.join() === 'qpg-audio,qpg-bin,qpg-music,stop,qpg-go' && rings.every(Boolean), 'F9: Tab goes line, sounds, stops, bolt, each with a ring, ' + order.join(' ') + ' ' + rings.join(' '));
     await p.focus('#qpg-stops [aria-checked=true]');
     const at = () => p.evaluate(() => ({ t: QPG.total, f: +document.activeElement.getAttribute('data-total'), d: REL_DOSES.slice(), tab: document.querySelectorAll('#qpg-stops [tabindex="0"]').length }));
     const a = await at(); await p.keyboard.press('ArrowLeft'); const b = await at(); await p.keyboard.press('ArrowRight'); const c = await at();

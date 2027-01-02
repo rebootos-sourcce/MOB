@@ -1386,6 +1386,7 @@ var QPG_BOLT='<svg class="gl" width="28" height="28" viewBox="0 0 24 24" aria-hi
 var QPG_IC={
  voice:'<circle cx="7.5" cy="12" r="2.3"/><path d="M12.6 8.3a5.3 5.3 0 0 1 0 7.4M16 5.5a9.3 9.3 0 0 1 0 13"/>',
  bin:'<circle cx="9" cy="12" r="5.6"/><circle cx="15" cy="12" r="5.6"/>',
+ music:'<circle cx="7" cy="17" r="2.6"/><circle cx="17" cy="15" r="2.6"/><path d="M9.6 17V6l10-2v11"/>',
  min:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/>'};
 function qpgIc(k){
  return '<svg class="oi" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+QPG_IC[k]+'</svg>';}
@@ -1398,6 +1399,7 @@ function qpgMin(lines){return Math.round(lines*relSpace(qpgPace())/6)/10;}
 function qpgUpTo(lines){var m=qpgMin(lines);return 'Up to '+m+(m===1?' minute':' minutes');}
 /* the two sound buttons say what they are and whether this device can play them */
 function qpgModeTip(which){
+ if(which==='music')return 'Music. '+(relMusicOn()?'On. ':'Off. ')+'A quiet music bed under the session.'+(stToneCan()?'':' This device cannot play it.');
  var on=which==='voice'?relVoiceWanted():relToneOn(), can=which==='voice'?stVoiceCan():stToneCan();
  var name=which==='voice'?'Audiobook':'Binaural';
  var what=which==='voice'?'Every line is read aloud in a voice.':'A tone under the session that follows the patterns your words reach.';
@@ -1409,6 +1411,8 @@ function qpgSync(){
   var on=m[1]==='voice'?relVoiceWanted():relToneOn(), can=m[1]==='voice'?stVoiceCan():stToneCan();
   b.setAttribute('aria-pressed',String(!!on)); b.classList.toggle('dim',!can);
   b.title=qpgModeTip(m[1]);});
+ var mu=document.getElementById('qpg-music');
+ if(mu){mu.setAttribute('aria-pressed',String(relMusicOn())); mu.classList.toggle('dim',!stToneCan()); mu.title=qpgModeTip('music');}
  var g=document.getElementById('qpg-stops');
  if(g){
   if(REL_DOSES.indexOf(QPG.total)<0)QPG.total=REL_DOSES[REL_DOSES.length-1];
@@ -1547,7 +1551,8 @@ function qpgRender(){
    +'<div class="qpg-field"><div class="qpg-in">'
    +'<textarea class="qpg-box" id="qpg-text" rows="1" maxlength="1200" placeholder="Describe what is troubling you." aria-label="What is troubling you"></textarea>'
    +'<button type="button" class="qpg-bw" id="qpg-audio" aria-pressed="true" aria-label="Audiobook">'+qpgIc('voice')+'</button>'
-   +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true" aria-label="Binaural">'+qpgIc('bin')+'</button></div></div>'
+   +'<button type="button" class="qpg-bw" id="qpg-bin" aria-pressed="true" aria-label="Binaural">'+qpgIc('bin')+'</button>'
+   +'<button type="button" class="qpg-bw" id="qpg-music" aria-pressed="false" aria-label="Music">'+qpgIc('music')+'</button></div></div>'
    +'<div class="qpg-pat"><span class="qpg-lab">'+qpgIc('min')+'<span>Minutes</span></span>'
    +'<div class="qpg-stops" id="qpg-stops" role="radiogroup"></div></div>'
    +'<button type="button" class="qpg-go" id="qpg-go" aria-label="Generate session" title="Generate session">'+QPG_BOLT+'</button></div>';
@@ -1564,6 +1569,9 @@ function qpgRender(){
   h.querySelector('#qpg-bin').onclick=function(){
    if(!stToneCan()){status('This device cannot play the binaural tone.','fail');return;}
    relAudioSet('tone',!relToneOn()); qpgSync();};
+  h.querySelector('#qpg-music').onclick=function(){
+   if(!stToneCan()){status('This device cannot play the music.','fail');return;}
+   relAudioSet('music',!relMusicOn()); qpgSync();};
   var g=h.querySelector('#qpg-stops');
   g.onclick=function(ev){var b=ev.target.closest('[data-total]'); if(b)qpgDose(REL_DOSES.indexOf(+b.getAttribute('data-total')));};
   g.onkeydown=function(ev){
