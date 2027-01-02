@@ -561,7 +561,8 @@ const TALKS = {
     const b4 = await kept(p), y = await tell(p, 'Yes.');
     out.mem_name_asked_then_kept = [/Dana is your sister\. Do you want me to remember that\?/.test(a) && !/Dana/.test(b4) && /"p":"Dana","r":"sister"/.test(await kept(p)), a + ' / ' + y];
     await again(p); R.t = 'What did your boss Dana want?'; a = await tell(p, 'My sister called me today.');
-    out.mem_name_goes_when_she_does = [/Dana is their sister/.test(brief(p)), brief(p).slice(-200)];
+    /* her name leaves the device as a stand in (ui/aiout.js, 1 January): who she is goes, the real name never does */
+    out.mem_name_goes_when_she_does = [/\b[A-Z][a-z]+ is their sister/.test(brief(p)) && !/\bDana\b/.test(brief(p)), brief(p).slice(-200)];
     out.mem_name_used_right = [a === 'What did your sister Dana want?', a];
     R.t = 'What did Dana say next?'; a = await tell(p, 'She wanted to borrow the car.');
     out.mem_name_not_over_used = [a === 'What did your sister say next?', a];
@@ -671,7 +672,8 @@ const TALKS = {
       SRC_CHAT.length = 0; srcFresh(); render(); }, on);
     const turn = async t => { const n = p.sent.length, r = await say(p, t); log.push(r); return p.sent.length > n ? notes(p.sent[p.sent.length - 1]) : ''; };
     await start(true); const a = await turn('I miss him.');
-    out.about_miss_him_finds_dad = [/\(\d+ \w+\) .My dad died in March/.test(a), a.slice(0, 400)];
+    /* the label of the day may leave as "a date", which is the mask's own way with a date (ui/aiout.js) */
+    out.about_miss_him_finds_dad = [/\((?:\d+ \w+|a date)\) .My dad died in March/.test(a), a.slice(0, 400)];
     out.about_their_lines_only = [!!a && !/Heaviest feelings|From their record|Guesses, not confirmed|Lowest laws|CQ is \d|bus was late|boss/.test(a), a.slice(0, 400)];
     const c = await turn("That's not what I said, you got it wrong.");
     out.about_none_on_a_correction = [!/died in March/.test(c), c.slice(0, 300)];
