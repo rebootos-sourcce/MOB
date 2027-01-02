@@ -137,9 +137,9 @@ function bmDrawBar(g){
  var plain=!(BM.host&&BM.host.id==='prbody');
  var rule=function(a,b){if(b>a){g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.52)';g.fillRect(Math.round(cx*d),Math.round(a*d),1,Math.round((b-a)*d));}};
  /* the divider stops short of the seven names and starts again under them */
- if(plain&&BM.r&&!BM.r.unread&&BM.ov.on.flow&&!bmAimZoomed()){var ys=bmSeatYs(), all=Object.keys(ys).map(function(k){return ys[k].at;});
-  rule(25,Math.min.apply(null,all)-28);if(!BM.q)rule(Math.max.apply(null,all)+28,BM.H-25);}
- else if(!(plain&&BM.q))rule(25,BM.H-25);
+ if(plain&&BM.r&&!BM.r.unread&&bmColOn()&&!bmAimZoomed()){var ys=bmSeatYs(), all=Object.keys(ys).map(function(k){return ys[k].at;});
+  rule(25,Math.min.apply(null,all)-28);rule(Math.max.apply(null,all)+28,BM.H-25);}
+ else rule(25,BM.H-25);
  if(!BM.r||BM.r.unread||!BM.ov.on.flow){BM.pills={};bmDrawMers(g);return;}
  /* a figure opened into a region puts the pills down, as it always has; the divider stays */
  if(bmAimZoomed()){BM.pills={};bmDrawMers(g);return;}
@@ -186,16 +186,17 @@ function bmDrawBar(g){
 function bmColX(){return BM.W-24;}
 function bmDrawSide(g){
  BM.pills={};
- if(!BM.r||BM.r.unread||!BM.ov.on.flow||BodyDial.open||bmAimZoomed()||bmPZoomed(BM.pan[0]))return;
+ if(!BM.r||BM.r.unread||!bmColOn()||BodyDial.open||bmAimZoomed()||bmPZoomed(BM.pan[0]))return;
  var L=bmSeatCol(); if(!L)return;
- var d=BM.dpr, v=BM.face==='back'?1:0, cx=bmColX(), Y=bmSeatYs(), z=BMPILLR/BMSEATR, hz=6, flow=!!BM.ov.on.flow;
+ var d=BM.dpr, v=BM.face==='back'?1:0, cx=bmColX(), Y=bmSeatYs(), z=BMPILLR/BMSEATR, hz=6, flow=!!BM.ov.on.flow, lv=bmLevel();
+ var back=function(k){return lv&&lv.seats.indexOf(k)<0?.3:1;};
  var page=function(){g.setTransform(d,0,0,d,0,0);};
  var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*cx,d*Y[m.k].at);};
  if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
   seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
  g.globalAlpha=1;
  L.forEach(function(m,i){
-  var q=Y[m.k], on=bmDrawOn(L.length-1-i), own=BM.focK===m.k?BM.focA||0:0;
+  var q=Y[m.k], on=flow?bmDrawOn(L.length-1-i):0, own=BM.focK===m.k?BM.focA||0:0;
   if(on>0){
    var at=bmW2S(50+bmVX(v),PMYP[m.k],0), pts=[[cx-BMPILLR-4,q.at],[cx-BMPILLR-18,at[1]],[at[0]+3.5,at[1]]];
    var len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])+Math.abs(pts[2][0]-pts[1][0]);
@@ -203,13 +204,115 @@ function bmDrawSide(g){
    g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.18),(.264+.716*own)*bmDim(m.k));
    g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);}
   BM.pills[m.k]={x:cx-22,y:q.at-22,w:44,h:44};
-  page();g.globalAlpha=bmDim(m.k);g.beginPath();g.arc(cx,q.at,BMPILLR+4,0,BMTAU);g.fillStyle='rgba(11,13,18,.9)';g.fill();
+  page();g.globalAlpha=bmDim(m.k)*back(m.k);g.beginPath();g.arc(cx,q.at,BMPILLR+4,0,BMTAU);g.fillStyle='rgba(11,13,18,.9)';g.fill();
   if(BMHOTSEAT===m.k||PMPICK===m.k){g.strokeStyle='rgba(239,237,232,.9)';g.lineWidth=1.4;g.stroke();}
   bmSeatDisc(g,m,seat,z,flow);
   g.globalAlpha=1;});
  if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
   bmStateMark(g,cx+BMPILLMX-BMPILLH/2,Y[m.k].at+BMPILLMY,bmFlowNv(m.pass).k,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
  g.globalAlpha=1;page();}
+/* ---------- a level, shown by the column ----------
+   2 January, owner: "We have to have another way to show the super complexes and hyper complexes. Other than to make the
+   center column disappear. I need a clean, elegant solution." The seven never leave and never move. The marks, names and
+   wires that stood in the middle are gone. The centres a pattern runs through stay full and the others drop back, their
+   own leader lights, and between the name and the number stands one slim line a part: two saboteurs of a complex, two
+   complexes of a hyper, two hypers of a super. Insight is the only list */
+function bmLvOn(){var o=BM.ov&&BM.ov.on;return !!(o&&(o.sup||o.hy||o.cx))&&!(BM.host&&BM.host.id==='prbody');}
+/* the column stands for Flow and for a level */
+function bmColOn(){return !!BM.ov.on.flow||bmLvOn()||!!(BM.q&&!(BM.host&&BM.host.id==='prbody'));}
+function bmSeatKey(n){return B2K[FIELD_SEAT[n.b]||n.b];}
+/* the pattern shown: its parts, and the centres each one stands on, heaviest centre first in .hot */
+function bmLevel(){
+ var Q=BM.q; if(!Q)return null;
+ var key=Q.k+':'+Q.o.nm; if(BM.lv&&BM.lv.key===key&&BM.lv.r===BM.r)return BM.lv;
+ var at={};PMBANDS.forEach(function(b){at[b.k]=b.yp;});
+ var all={}, parts=((Q.o.parts&&Q.o.parts.length&&Q.o.parts)||[Q.o]).map(function(p){
+  var seats={},ids={};leaves(p).forEach(function(n){var k=bmSeatKey(n);ids[n.i]=1;if(!k)return;seats[k]=1;all[k]=(all[k]||0)+(n.sq||0);});
+  return {o:p,nm:p.nm,ids:ids,seats:Object.keys(seats).sort(function(a,b){return at[a]-at[b];})};});
+ var hot=Object.keys(all).sort(function(a,b){return all[b]-all[a];})[0];
+ return (BM.lv={key:key,r:BM.r,k:Q.k,nm:Q.o.nm,parts:parts,seats:Object.keys(all),hot:hot});}
+/* the part pointed at, focused or pressed, or -1 */
+function bmPartAt(){var L=bmLevel(); if(!L)return -1;
+ var p=(BM.partHov&&BM.partHov.key===L.key)?BM.partHov:(BM.partSel&&BM.partSel.key===L.key)?BM.partSel:null;
+ return p&&L.parts[p.i]?p.i:-1;}
+/* where part i of n stands across the gap between the longest name and the widest number */
+function bmLevelX(i,n){
+ var cx=BM.W/2, w=bmPillW(), g=BM.ctx; g.save();g.font='800 16px Onest,system-ui,sans-serif';
+ var nm=Math.max.apply(null,PMBANDS.map(function(b){return g.measureText(bmSeatNm(b.nm)).width;})), pc=g.measureText('100%').width; g.restore();
+ var a=cx-w/2+12+nm, b=cx+w/2-12-pc, step=n>1?Math.min(14,(b-a-8)/(n-1)):0;
+ return (a+b)/2+(i-(n-1)/2)*step;}
+/* the leader of one seat on one figure: out, down, in */
+function bmLeader(m,v,at){var cx=BM.W/2, dir=v?1:-1, half=bmBarW()/2, w=bmPillW();
+ return [[cx+dir*(w/2-4),at],[cx+dir*(half+8),at],[cx+dir*(half+8),0],[0,0]].map(function(q,i){
+  if(i<2)return q; var p=bmW2S(50+bmVX(v),PMYP[m],v); return i===2?[q[0],p[1]]:[p[0]-dir*3.5,p[1]];});}
+function bmDrawLevel(g){
+ var L=bmLevel(); if(!L){BM.lvKey=null;return;}
+ if(BM.host&&BM.host.id==='prbody')return;
+ var twin=bmTwin(); if(!twin&&!bmSide())return;
+ if(bmAimZoomed()||(!twin&&(BodyDial.open||bmPZoomed(BM.pan[0]))))return;
+ var now=performance.now(), d=BM.dpr;
+ if(BM.lvKey!==L.key){BM.lvKey=L.key;BM.lvT0=now;}
+ /* places first (the veil), then the leaders, then the lines run out from the heaviest centre: half a second, once */
+ var p=bmCalm()?1:clamp((now-BM.lvT0)/500,0,1); if(p<1){BM.dirty=true;BM.moves=true;}
+ var Y=bmSeatYs(), held=bmPartAt(), col=function(k){return bmSeatC(K2B[k]);};
+ var lead=clamp((p-.2)/.35,0,1), run=bmEOut(clamp((p-.45)/.55,0,1));
+ g.save();g.setTransform(d,0,0,d,0,0);g.globalAlpha=1;g.lineCap='round';g.lineJoin='round';
+ var views=twin?[0,1]:[BM.face==='back'?1:0];
+ views.forEach(function(v){L.seats.forEach(function(k){
+  if(!Y[k]||lead<=0)return;
+  var other=held>=0&&L.parts[held].seats.indexOf(k)<0, a=lead*(other?.3:.85), c=bmMix(col(k),[255,255,255],.12), pts, dot;
+  if(twin){if(bmPZoomed(BM.pan[v]))return; pts=bmLeader(k,v,Y[k].at); dot=bmW2S(50+bmVX(v),PMYP[k],v);}
+  else{var cx=bmColX(); dot=bmW2S(50+bmVX(v),PMYP[k],0); pts=[[cx-BMPILLR-4,Y[k].at],[cx-BMPILLR-18,dot[1]],[dot[0]+3.5,dot[1]]];}
+  g.beginPath();pts.forEach(function(q,i){g[i?'lineTo':'moveTo'](q[0],q[1]);});g.strokeStyle=bmRgba(c,a);g.lineWidth=1.6;g.stroke();
+  g.beginPath();g.arc(dot[0],dot[1],3.2,0,BMTAU);g.fillStyle=bmRgba(c,lead*(other?.3:1));g.fill();});});
+ L.xs=[];
+ /* beside one figure there is no gap between a name and a number, so the discs and the places say it */
+ if(twin&&run>0&&Y[L.hot]){
+  var from=Y[L.hot].at, reach=0; L.seats.forEach(function(k){if(Y[k])reach=Math.max(reach,Math.abs(Y[k].at-from));});
+  g.beginPath();g.rect(0,from-(reach+6)*run-(1-run)*0,BM.W,2*(reach+6)*run);g.clip();
+  L.parts.forEach(function(part,i){
+   var x=bmLevelX(i,L.parts.length), ks=part.seats.filter(function(k){return Y[k];}), a=(held>=0&&held!==i)?.3:1;
+   L.xs[i]=x; if(!ks.length)return;
+   var y0=Y[ks[0]].at, y1=Y[ks[ks.length-1]].at;
+   if(ks.length>1){var gr=g.createLinearGradient(0,y0,0,y1);ks.forEach(function(k){gr.addColorStop(clamp((Y[k].at-y0)/(y1-y0),0,1),bmRgba(col(k),a));});
+    g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.strokeStyle=gr;g.lineWidth=2;g.stroke();}
+   ks.forEach(function(k){g.beginPath();g.arc(x,Y[k].at,4,0,BMTAU);g.fillStyle=bmRgba(col(k),a);g.fill();});});}
+ g.restore();}
+/* the seven cards say which of them the pattern runs through */
+function bmLevelRows(){
+ var k=BM.well&&BM.well.querySelector('#bmseatp'); if(!k)return;
+ if(BM.host&&BM.host.id==='prbody')return;
+ if(bmColOn()!==!!k.firstChild&&BM.r&&!BM.r.unread){bmSeatPills(BM.r);BM.seatPK='';bmSeatPos();}
+ var L=bmLevel(), key=(L?L.seats.join():'-')+'|'+(k.firstChild?k.children.length:0)+'|'+BM.seatHtml.length;
+ if(key===BM.rowKey)return; BM.rowKey=key;
+ k.classList.toggle('lv',!!L);
+ [].forEach.call(k.children,function(e){e.classList.toggle('me',!!L&&L.seats.indexOf(e.getAttribute('data-bmseatp'))>=0);});}
+/* each line is a control: 44 tall at least, 14 wide, arrow keys between them */
+function bmPartKeys(){
+ var k=BM.well&&BM.well.querySelector('#bmhubp'); if(!k)return;
+ var L=bmTwin()&&!bmAimZoomed()?bmLevel():null, Y=L?bmSeatYs():null;
+ var key=L?L.key+'|'+L.parts.length+'|'+bmLevelX(0,L.parts.length).toFixed(0)+'|'+BM.H:'';
+ if(key===BM.partKey&&(!L||k.children.length===L.parts.length))return; BM.partKey=key;
+ var had=document.activeElement&&document.activeElement.parentNode===k?[].indexOf.call(k.children,document.activeElement):-1;
+ k.textContent=''; if(!L)return;
+ var put=function(i,over){BM.partHov=over?{key:L.key,i:i}:null;BM.dirty=true;insRefresh();};
+ L.parts.forEach(function(part,i){
+  var ks=part.seats.filter(function(s){return Y[s];}); if(!ks.length)return;
+  var y0=Y[ks[0]].at-6, y1=Y[ks[ks.length-1]].at+6; if(y1-y0<44){var m=(y0+y1)/2;y0=m-22;y1=m+22;}
+  var b=document.createElement('button');b.type='button';b.className='bm-hb';
+  var say=part.nm+': '+ks.slice().sort(function(a,c){return Y[c].at-Y[a].at;}).map(function(s){return bmSeatNm(PMBANDS.filter(function(x){return x.k===s;})[0].nm);}).join(', ');
+  b.setAttribute('aria-label',say);b.setAttribute('aria-pressed',String(!!(BM.partSel&&BM.partSel.key===L.key&&BM.partSel.i===i)));
+  b.setAttribute('data-part',i);
+  b.style.left=(bmLevelX(i,L.parts.length)-7).toFixed(1)+'px';b.style.top=y0.toFixed(1)+'px';b.style.height=(y1-y0).toFixed(1)+'px';
+  b.addEventListener('pointerenter',function(){put(i,true);});b.addEventListener('pointerleave',function(){put(i,false);});
+  b.addEventListener('focus',function(){put(i,true);});b.addEventListener('blur',function(){put(i,false);});
+  b.addEventListener('click',function(){var was=BM.partSel&&BM.partSel.key===L.key&&BM.partSel.i===i;
+   BM.partSel=was?null:{key:L.key,i:i};b.setAttribute('aria-pressed',String(!was));[].forEach.call(k.children,function(o){if(o!==b)o.setAttribute('aria-pressed','false');});
+   rdClose();INS_SEL=null;BM.dirty=true;insRefresh();});
+  b.addEventListener('keydown',function(e){var s={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!s)return;e.preventDefault();
+   var n=k.children.length, t=k.children[([].indexOf.call(k.children,b)+s+n)%n];if(t)t.focus();});
+  k.appendChild(b);});
+ if(had>=0&&k.children[had])k.children[had].focus();}
 /* each seat's point on one figure, at the end of its leader: a small open marker over the channels and under the nodes.
    One each for Crown and Root too: the top of the head and the base of the spine */
 function bmDrawPoints(g,v){

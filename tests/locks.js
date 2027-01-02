@@ -246,7 +246,7 @@ async function lockGate(browser,FILE,ok,booted){
     const r=e.getBoundingClientRect();
     o[k]={lock:e.getAttribute('data-lock'),dis:e.getAttribute('aria-disabled'),mark:!!e.querySelector('.lk-mk'),
      w:r.width,h:r.height,tip:e.getAttribute('data-tip')||''};});
-   o.lines=BM.sabs.length; o.hubs=(BM.hubs||[]).length; o.engine=compute().sabs.length; return o;});
+   o.lines=BM.sabs.length; o.hubs=document.querySelectorAll('#bmhubp button').length; o.engine=compute().sabs.length; return o;});
   /* the masks are open on every tier since his 3 December ruling, "The
      masks, let's have it open to everyone", so their overlay is checked
      with the ones that are never locked, below */

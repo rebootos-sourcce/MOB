@@ -35,7 +35,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   /* __set: the named overlays on and every other off, one frame drawn, its bytes handed back */
   await pg.evaluate(()=>{
    window.__set=function(on){Object.keys(BM.ov.on).forEach(function(k){BM.ov.on[k]=on.indexOf(k)>=0?1:0;});
-    bmSabRefresh(BM.r);bmHubRefresh(BM.r);bmMaskHits(BM.r);bmOvPaint(BM.r);BM.ent=9;bmDraw(.016);};
+    bmSabRefresh(BM.r);bmMaskHits(BM.r);bmOvPaint(BM.r);BM.ent=9;bmDraw(.016);};
    window.__px=function(){return BM.ctx.getImageData(0,0,BM.cv.width,BM.cv.height).data;};});
   return {ctx,pg,errs};};
  const t=async(name,fn)=>{try{const r=await fn();ok(r.ok,name+' '+JSON.stringify(r.got).slice(0,500));
@@ -290,12 +290,16 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     complexes, hypercomplexes, something is broken ... The location nodes aren't connected by their wires". Every example
     person: each layer draws, a saboteur's cable runs through its own places, and the faint wires draw at rest */
  const layers=await pg.evaluate(()=>{
-  const FN={sab:'bmDrawSabs',cx:'bmDrawHubs',hy:'bmDrawHubs',sup:'bmDrawHubs',masks:'bmDrawMasks'};
+  const FN={sab:'bmDrawSabs',cx:'bmDrawLevel',hy:'bmDrawLevel',sup:'bmDrawLevel',masks:'bmDrawMasks'};
   const out=[], n={sab:0,cx:0,hy:0,sup:0,masks:0,cable:0};
   PEOPLE.forEach(function(p,who){loadP(who);setTab(TAB.ENERGY);if(BM.r.unread)return;
    Object.keys(FN).forEach(function(k){
-    __set([k]); const M=BM.marks[k]||[], names=new Set(M.map(m=>m.nm));
-    const want=k==='sab'?BM.sabs.length:k==='masks'?names.size:BM.hubs.filter(h=>h.k===k).length;
+    __set([k]);
+    /* CHANGED 2 January, owner: "We have to have another way to show the super complexes and hyper complexes. Other
+       than to make the center column disappear." A level is a line a part in the column, not a mark in the middle */
+    const lv=(k==='cx'||k==='hy'||k==='sup')?bmLevel():null;
+    const M=k==='sab'||k==='masks'?(BM.marks[k]||[]):(lv?lv.parts.map(q=>({nm:lv.nm})):[]), names=new Set(M.map(m=>m.nm));
+    const want=k==='sab'?BM.sabs.length:k==='masks'?names.size:lv?1:0;
     const has=k==='sab'?BM.r.sabs.filter(o=>o.w>=5&&o.parts).length:k==='masks'?0:(BM.r[k==='cx'?'cxs':k==='hy'?'hys':'sups']||[]).length;
     n[k]+=names.size;
     if(names.size!==want||(has&&!names.size))out.push(p.nm+' '+k+': holds '+has+', laid '+want+', drew '+names.size);
@@ -319,58 +323,53 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    let lit=0; for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>12)lit++;
    return {wired,paths:BMG.npath.length,lit};});
   return {ok:q.paths>20&&q.wired>=q.paths&&q.lit>500,got:q};});
- /* BC14 to BC16, 25 December, his words: "how do I make that also visually interesting like the saboteurs?" and "it
-    becomes overly busy". A level on: one pattern whole, one thread a saboteur, a hair's width, the rest of the page quiet */
+ /* BC14, 2 January. CHANGED, owner: "We have to have another way to show the super complexes and hyper complexes. Other
+    than to make the center column disappear. I need a clean, elegant solution." The marks, names and wires are gone:
+    the column shows the pattern, one line a part */
  const rope=()=>pg.evaluate(()=>{
   loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();
-  const sabsUnder=o=>o.kind==='sab'?1:(o.parts||[]).reduce((s,q)=>s+sabsUnder(q),0);
   const out={};
   for(const [k,f] of [['cx','cxs'],['hy','hys'],['sup','sups']]){
-   __set(['addr','flow']); ['cx','hy','sup'].forEach(j=>BM.ov.on[j]=0); bmOvToggle(k); BM.ropeMs=0; bmDraw(.016);
-   const M=BM.marks[k], whole=M.filter(m=>m.whole), top=BM.r[f].slice().sort((a,b)=>b.w-a.w)[0];
-   out[k]={whole:[...new Set(whole.map(m=>m.nm))],top:top.nm,threads:whole.length?whole[0].threads:0,sabs:sabsUnder(top),
-    reached:[...new Set([].concat(...whole.map(m=>m.ids||[])))].length,places:leaves(top).length,thick:Math.max(0,...whole.map(m=>m.wpx||99)),
-    marks:M.filter(m=>!m.whole).length,flow:BM.marks.flow.length,wires:BM.marks.npath.length,flowKept:!!BM.ov.on.flow};}
-  bmOvToggle('cx'); out.one=['cx','hy','sup'].filter(j=>BM.ov.on[j]); bmDraw(.016);
-  const h=BM.hubs.filter(x=>x.k==='cx'&&x.o.nm!==out.cx.top)[0]; PMPICK=h.o; bmDraw(.016);
-  out.tapped={want:h.o.nm,got:[...new Set(BM.marks.cx.filter(m=>m.whole).map(m=>m.nm))]}; rdClose();
-  bmOvToggle('cx'); bmDraw(.016); out.back={q:!!BM.q,flow:BM.marks.flow.length,wires:BM.marks.npath.length};
+   __set(['addr','flow']); ['cx','hy','sup'].forEach(j=>BM.ov.on[j]=0); bmOvToggle(k); bmDraw(.016); BM.lvT0=-9999; bmDraw(.016); bmLevelRows(); bmPartKeys();
+   const L=bmLevel(), top=BM.r[f].slice().sort((a,b)=>b.w-a.w)[0];
+   out[k]={nm:L.nm,top:top.nm,lines:(L.xs||[]).length,parts:(top.parts||[]).length,
+    me:document.querySelectorAll('#bmseatp .bm-sp.me').length,centres:L.seats.length,
+    names:document.querySelectorAll('#bmhubp button').length,wires:BM.marks.npath.length,flow:BM.marks.flow.length,flowKept:!!BM.ov.on.flow};}
+  bmOvToggle('cx'); out.one=['cx','hy','sup'].filter(j=>BM.ov.on[j]); bmOvToggle('cx'); bmDraw(.016);
+  out.back={q:!!BM.q,flow:BM.marks.flow.length,wires:BM.marks.npath.length};
   return out;});
  let ro;
- await t('BC14: a level on draws its heaviest whole, one thread a saboteur, the others as small marks',async()=>{
+ await t('BC14: a level on shows its heaviest in the column, a line a part, its centres lit',async()=>{
   ro=await rope(); const L=['cx','hy','sup'].map(k=>ro[k]);
-  return {ok:L.every(x=>x.whole.length===1&&x.whole[0]===x.top&&x.threads===x.sabs&&x.threads>1)&&ro.cx.marks>0&&ro.one.join()==='cx'
-    &&ro.tapped.got.join()===ro.tapped.want,got:ro};});
+  return {ok:L.every(x=>x.nm===x.top&&x.lines===x.parts&&x.parts>=1&&x.me===x.centres&&x.centres>0)&&ro.one.join()==='cx',got:ro};});
  const press=()=>pg.evaluate(()=>{
   loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();const bad={};
   for(const k of ['sab','cx','hy','sup']){__set(['addr','flow']);bmOvToggle(k);bmDraw(.016);bad[k]=[];
    BMG.places.forEach(p=>[0,1].forEach(v=>{if(!bmSolidOn(p,v))return;const at=bmAt(p,v),s=bmW2S(at[0]+bmVX(v),at[1]),h=bmPick(s[0],s[1]);
-    if(h.hub||!h.place)bad[k].push(p.ids.join('/'));}));
+    if(!h.place)bad[k].push(p.ids.join('/'));}));
    bmOvToggle(k);}
   bmOvToggle('cx');bmOvToggle('sab');const on=['sab','cx','hy','sup'].filter(j=>BM.ov.on[j]);bmOvToggle('sab');
-  __set(['addr','flow']);bmOvToggle('cx');bmDraw(.016);
-  const xs=[...new Set(BM.hubs.filter(h=>h.named).map(h=>h.x.toFixed(2)))], /* CHANGED 2 January, owner: the named four stand in the middle column, the rest in rows under them */ys=BM.hubs.filter(h=>h.named).map(h=>h.y).sort((a,b)=>a-b), gaps=[...new Set(ys.slice(1).map((y,i)=>(y-ys[i]).toFixed(2)))];
-  bmOvToggle('cx');__set(['addr','flow']);bmOvToggle('sab');bmDraw(.016);const flow=BM.marks.flow.length;bmOvToggle('sab');
-  return {bad,on,xs,gaps,flow};});
+  __set(['addr','flow']);bmOvToggle('sab');bmDraw(.016);const flow=BM.marks.flow.length;bmOvToggle('sab');
+  return {bad,on,flow};});
  let pr;
- await t('BC18: with any level on, a press on every point still lands on the point, never on a mark',async()=>{
+ await t('BC18: with any level on, a press on every point lands on the point',async()=>{
   pr=await press();return {ok:Object.values(pr.bad).every(a=>!a.length),got:pr.bad};});
- await t('BC19: one level at a time, its marks one even column, and the saboteurs on a figure with the flow put down',async()=>(
+ await t('BC19: one level at a time, and the saboteurs on a figure with the flow put down',async()=>(
   /* CHANGED 2 January, owner: a switch that is on is drawn, so Flow stays under the saboteurs, stepped back (tests/bodyoverlays.js BO4) */
-  {ok:pr.on.join()==='sab'&&pr.xs.length===1&&pr.gaps.length===1&&pr.flow>0,got:pr}));
- await t('BC20: each mark says its name on hover, on a press and on keyboard focus',async()=>{
-  const at=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();__set(['addr','flow']);bmOvToggle('cx');bmDraw(0); /* a frame first: a mark's place is settled as it is drawn */
-   const h=BM.hubs[2], s=bmW2S(h.at[0].x,h.at[0].y,0), r=BM.cv.getBoundingClientRect();return {nm:h.o.nm,x:r.left+s[0],y:r.top+s[1]};});
-  await pg.waitForTimeout(400);
-  const tip=()=>pg.evaluate(()=>{const e=document.querySelector('.tip');if(!e)return '';const c=getComputedStyle(e);return c.visibility==='visible'&&+c.opacity>.5?e.textContent.slice(0,200):'';});
-  await pg.mouse.move(at.x,at.y);await pg.waitForTimeout(500);const hov=await tip();
-  await pg.mouse.move(5,5);await pg.waitForTimeout(300);
-  const f=await pg.evaluate(nm=>{const b=[...document.querySelectorAll('#bmhubp button')].filter(b=>b.getAttribute('aria-label').indexOf(nm+'.')===0)[0];if(!b)return {n:0};
-   b.focus();return {n:document.querySelectorAll('#bmhubp button').length,marks:BM.hubs.filter(h=>h.k==='cx').length,on:document.activeElement===b};},at.nm);
-  await pg.waitForTimeout(400);const foc=await tip();
-  await pg.keyboard.press('Enter');await pg.waitForTimeout(300);
-  const held=await pg.evaluate(()=>PMPICK&&PMPICK.nm);await pg.evaluate(()=>{rdClose();bmOvToggle('cx');});
-  return {ok:hov.indexOf(at.nm)>=0&&f.n===f.marks&&f.on&&foc.indexOf(at.nm)>=0&&held===at.nm,got:{nm:at.nm,hov,f,foc,held}};});
+  {ok:pr.on.join()==='sab'&&pr.flow>0,got:pr}));
+ await t('BC20: each line says its part and centres on focus and on a press, and arrows move between them',async()=>{
+  /* CHANGED 2 January, owner: the marks gave way to lines in the column */
+  await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();__set(['addr','flow']);bmOvToggle('cx');BM.dirty=true;});
+  await pg.waitForTimeout(700);
+  const f=await pg.evaluate(()=>{const b=[...document.querySelectorAll('#bmhubp button')];b[0].focus();
+   return {n:b.length,parts:bmLevel().parts.map(q=>q.nm),said:b.map(x=>x.getAttribute('aria-label')),
+    size:b.map(x=>[x.getBoundingClientRect().width,x.getBoundingClientRect().height]),insight:document.getElementById('insight').innerText};});
+  await pg.keyboard.press('ArrowRight');await pg.waitForTimeout(200);
+  const two=await pg.evaluate(()=>({on:document.activeElement.getAttribute('data-part'),insight:document.getElementById('insight').innerText}));
+  await pg.keyboard.press('Enter');await pg.waitForTimeout(200);
+  const held=await pg.evaluate(()=>{const e=document.activeElement.getAttribute('aria-pressed');BM.partSel=null;rdClose();bmOvToggle('cx');return e;});
+  return {ok:f.n===f.parts.length&&f.said.every((s,i)=>s.indexOf(f.parts[i]+': ')===0)&&f.size.every(s=>s[0]>=14&&s[1]>=44)
+    &&f.insight.indexOf(f.parts[0]+'.')>=0&&two.on==='1'&&two.insight.indexOf(f.parts[1]+'.')>=0&&held==='true',got:{f:{n:f.n,said:f.said,size:f.size},two:two.on,held}};});
  await t('BC21: while the Field paints, a seat is the colour it is on the Body',async()=>{
   const q=await pg.evaluate(async()=>{const w=window.drawWheel;let bad=null;
    window.drawWheel=function(){bad=BANDS.filter(b=>bc(b).join()!==bmSeatC(b).join());return w.apply(this,arguments);};
@@ -379,8 +378,16 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  await t('BC22: opening the page does not sample the nerve paths',async()=>{
   const n=await open(1600,1000);const q=await n.pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);return {routed:!!BMG.routed};});
   await n.ctx.close();return {ok:!q.routed,got:q};});
- await t('BC17: a wire from the mark reaches every place of the pattern, and none is heavier than a hair',async()=>(
-  {ok:['cx','hy','sup'].every(k=>ro[k].reached===ro[k].places&&ro[k].thick>0&&ro[k].thick<=1.4),got:ro}));
+ await t('BC17: each line stands between the name and the number of every seat and touches neither, 2 January',async()=>{
+  const q=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();const bad=[];let n=0;
+   for(const k of ['cx','hy','sup']){__set(['addr','flow']);bmOvToggle(k);bmDraw(.016);BM.lvT0=-9999;bmDraw(.016);bmLevelRows();bmSeatPos();
+    const c=BM.cv.getBoundingClientRect();
+    (bmLevel().parts).forEach(function(_,i){const x=c.left+bmLevelX(i,bmLevel().parts.length);
+     [...document.querySelectorAll('#bmseatp [data-bmseatp]')].forEach(e=>{const a=e.querySelector('.bm-spn').getBoundingClientRect(),z=e.querySelector('.bm-spf').getBoundingClientRect();n++;
+      if(!(x-4>=a.right&&x+4<=z.left))bad.push([k,i,e.getAttribute('data-bmseatp'),Math.round(a.right),Math.round(x),Math.round(z.left)].join());});});
+    bmOvToggle(k);}
+   return {n,bad:bad.slice(0,5)};});
+  return {ok:q.n>0&&!q.bad.length,got:q};});
  /* CHANGED 2 January, owner: "hypercomplexes turns off channels and it turns off the glow of nodes". Under a level the
     body layers stay, all stepped back by one veil (tests/bodyoverlays.js BO4) */
  await t('BC15: under a level the flow and the wires between places are still drawn',async()=>(

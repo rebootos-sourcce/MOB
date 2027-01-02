@@ -5133,8 +5133,10 @@ g.stmk-t{pointer-events:bounding-box}
    window, because the one figure is the well's width and not the screen's).
    Hidden while a panel is opened into a region (.off): the heights are the
    fitted view's. */
-.bm-hubp{position:absolute;inset:0;z-index:3;pointer-events:none}
-.bm-hb{position:absolute;width:24px;height:24px;border:0;padding:0;border-radius:50%;background:transparent;pointer-events:none}
+.bm-hubp{position:absolute;inset:0;z-index:4;pointer-events:none}
+.bm-hb{position:absolute;width:14px;min-height:44px;border:0;padding:0;border-radius:7px;background:transparent;pointer-events:auto;cursor:pointer}
+.bm-seatp.lv .bm-sp{opacity:.3}
+.bm-seatp.lv .bm-sp.me{opacity:1}
 .bm-hb:focus-visible{outline:2px solid #EEF1F4;outline-offset:2px}
 .bm-pn{position:absolute;width:44px;height:44px;border:0;padding:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer}
 .bm-pn:hover{box-shadow:inset 0 0 0 1px rgba(238,241,244,.55)}

@@ -136,7 +136,7 @@ function bmDialMove(p,e){
  var B=BodyDial; if(!B.open)return false;
  var i=bmDialHit(p[0],p[1],e.pointerType!=='mouse'), h=i?i.uid:null;
  BM.sv.style.cursor=i||bmDialRegAt(p[0],p[1])?'pointer':'';
- BM.hoverReg=BM.hoverPlace=BM.hoverNpath=BM.hoverMask=BM.hoverMaskSab=BM.hoverHub=BM.hoverLimb=null;
+ BM.hoverReg=BM.hoverPlace=BM.hoverNpath=BM.hoverMask=BM.hoverMaskSab=BM.hoverLimb=null;
  if(BM.tipKey){BM.tipKey='';bmTip(null);}
  if(e.pointerType==='mouse'&&h!==B.hover){B.hover=h;bmDialTouched();}
  return true;}
@@ -154,7 +154,7 @@ function bmDialUp(e,p,drag){
   return true;}
  if(!bmDialOn())return false;
  var pk=bmPick(p[0],p[1]);
- if(drag.seat||pk.hub||(!pk.place&&(pk.sab||drag.mask))){bmDialClose();return false;}
+ if(drag.seat||(!pk.place&&(pk.sab||drag.mask))){bmDialClose();return false;}
  var reg=bmDialRegAt(p[0],p[1]);
  if(!reg){bmDialClose();return false;}
  if(pk.place||pk.nerve)bmSonPress(e,bmSonReading(pk,null));
