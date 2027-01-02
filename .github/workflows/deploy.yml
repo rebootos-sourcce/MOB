@@ -817,6 +817,7 @@ jobs:
           # the Body page repairs, 2 January (tests/bodyfix.js)
           - { gate: bodyfix, timeout: 15, command: node tests/bodyfix.js }
           - { gate: bodyoverlays, timeout: 15, command: node tests/bodyoverlays.js }
+          - { gate: seaqring, timeout: 15, command: node tests/seaqring.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # CQ's daily summary, 25 December: the Summary page's own words a view at a time, only when asked (tests/hubday.js)
           - { gate: hubday, timeout: 20, command: node tests/hubday.js }

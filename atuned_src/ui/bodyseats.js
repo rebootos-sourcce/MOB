@@ -237,7 +237,7 @@ var BMGAP=12;   /* screen px either side of a blocked centre that carry no line 
    line on both sides of the break to see */
 function bmChan(L){var px=1/BM.pa.cam.z;
  return L.map(function(m,i){var k=bmGlowKey(m.pass), q=BMCHAN[k], in_=i===0?1:i===L.length-1?-1:0;
-  return {y:m.y,cut:m.y+in_*(BMGAP+3)*px,b:m.b,k:k,rag:q.rag,dash:q.dash||null,gate:!!q.cut};});}
+  return {y:m.y,pass:m.pass,cut:m.y+in_*(BMGAP+3)*px,b:m.b,k:k,rag:q.rag,dash:q.dash||null,gate:!!q.cut};});}
 /* the centre whose stretch a height is in: half way to each neighbour */
 function bmChanOf(C,y){var i=0; while(i<C.length-1&&y>(C[i].y+C[i+1].y)/2)i++; return i;}
 function bmLine(g,P,width,style){g.beginPath();P.forEach(function(q,i){g[i?'lineTo':'moveTo'](q[0],q[1]);});
@@ -264,10 +264,12 @@ function bmStrand(g,P,C,width,col,seed){
   if(r.p.length<2)return;
   var c=C[r.k], whole=!c.rag, Q=whole?r.p:bmRagged(r.p,c.rag,px,seed+r.k*31);
   var ink=whole?(typeof col==='function'?col(c.y):col):bmMix(bmSeatC(c.b),[255,255,255],.12);
+  /* a squeezed stretch is thinner and dimmer */
+  var thin=.5+.5*c.pass, dim=.55+.45*c.pass;
   if(c.dash)g.setLineDash([c.dash[0]*px,c.dash[1]*px]);
   bmLine(g,Q,(width+2)*px,'rgba(6,8,12,.9)');
-  if(whole)bmLine(g,Q,(width+4)*px,bmRgba(ink,.26));
-  bmLine(g,Q,(whole?width:width*.75)*px,bmRgba(ink,1));
+  if(whole)bmLine(g,Q,(width+4)*px,bmRgba(ink,.26*dim));
+  bmLine(g,Q,(whole?width:width*.75)*thin*px,bmRgba(ink,dim));
   g.setLineDash([]);});
  g.restore();}
 /* the centre channel, sushumna: Root centre to Crown centre, each stretch in its centre's colour */
@@ -381,7 +383,8 @@ function bmDrawFlow(g,vs){
  var L=BM.r&&!BM.r.unread&&bmSeatCol();
  if(!L){bmTf(g);return;}
  if(BM.ov.on.flow)bmDrawVessel(g,v,L);
- if(BM.ov.on.nadi&&(v||!twin)){bmTf(g);if(twin)bmDrawSpine(g,L,ox);bmDrawNadi(g,v);bmDrawGates(g,L,ox);}
+ /* both figures carry the cords, 2 January */
+ if(BM.ov.on.nadi){bmTf(g);bmDrawNadi(g,v);bmDrawGates(g,L,ox);}
  bmTf(g);}
 /* OVER the lines and the addresses, so no line crosses a seat's mark: on one figure, the seven rings and, where
    impaired, their marks. Side by side they are in the column (bmDrawBar) */
@@ -433,13 +436,44 @@ function bmDrawNadi(g,v){
   return P;};
  var A=strand(sgn), B=strand(-sgn);
  /* sushumna, only with Flow off: with Flow on the vessel is that line (bmDrawVessel) */
- if(!BM.ov.on.flow&&!bmTwin())bmDrawSpine(g,L,ox);
+ if(!BM.ov.on.flow)bmDrawSpine(g,L,ox);
  var C=bmChan(L);
  /* each crossing is woven: over, then under */
  var n=21, draw=function(P,c,a,b){bmStrand(g,P.slice(a,b+1),C,BM.phone?2.4:3.2,c,c===BMIDA?11:47);};
  var last=A.length-1, cut=function(i){return i<=0?0:Math.min(last,i*n-n/2|0);};
  for(var i=0;i<5;i++){var a=cut(i), b=i===4?last:cut(i+1);
-  if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}}
+  if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}
+ var mid=[],j; for(j=0;j<=60;j++)mid.push([ox,PMYP.crown+(PMYP.root-PMYP.crown)*j/60]);
+ bmCordLights(g,A.slice(0,101),C,0);bmCordLights(g,B.slice(0,101),C,.16);bmCordLights(g,mid.slice().reverse(),C,.33);
+ /* where each cord stands, for a pointer (bmChanPick) */
+ (BM.chanHit=BM.chanHit||{})[v]={C:C,cords:[{k:'ida',P:A},{k:'pin',P:B},{k:'sus',P:mid}]};}
+/* light going up each cord from its foot: quick where a point is open, slow where it is squeezed. Still for a still body */
+function bmCordLights(g,P,C,lag){
+ if(bmCalm())return;
+ BM.moves=true;
+ var px=1/BM.pa.cam.z, T=[0], i;
+ for(i=1;i<P.length;i++)T.push(T[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])/Math.max(.12,C[bmChanOf(C,P[i][1])].pass));
+ var all=T[T.length-1], t=performance.now()/1000*14;
+ for(var n=0;n<3;n++){var at=bmFrac(t/all+n/3+lag)*all;
+  for(i=1;i<P.length-1&&T[i]<at;i++);
+  var a=P[i-1], b=P[i], f=(at-T[i-1])/((T[i]-T[i-1])||1), x=a[0]+(b[0]-a[0])*f, y=a[1]+(b[1]-a[1])*f, q=C[bmChanOf(C,y)];
+  if(q.gate&&Math.abs(y-q.cut)<BMGAP*px)continue;
+  g.beginPath();g.arc(x,y,(1.4+1.6*q.pass)*px,0,BMTAU);g.fillStyle='rgba(255,255,255,'+(.35+.6*q.pass).toFixed(2)+')';g.fill();}}
+/* the three cords by plain name, their old names second. Left and right are the person's own */
+var BMCORD={ida:{nm:'Left cord',old:'Ida',is:'rest and feeling',slow:'Rest and feeling come harder here.',stop:'Rest and feeling stop here.'},
+ pin:{nm:'Right cord',old:'Pingala',is:'drive and doing',slow:'Drive and doing come harder here.',stop:'Drive and doing stop here.'},
+ sus:{nm:'Middle cord',old:'Sushumna',is:'the open way up the spine',slow:'Less gets up the spine past here.',stop:'Nothing gets up the spine past here.'}};
+/* the cord and the stretch under a pointer */
+function bmChanPick(sx,sy){
+ if(!BM.ov.on.nadi||!BM.chanHit)return null;
+ var pi=bmPanAt(sx), w=bmS2W(sx,sy,pi), best=null, reach=8/BM.pan[pi].cam.z;
+ bmPanViews(pi).forEach(function(v){var h=BM.chanHit[v];if(!h)return;
+  h.cords.forEach(function(c){for(var i=1;i<c.P.length;i++){var a=c.P[i-1],b=c.P[i],dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((w[0]-a[0])*dx+(w[1]-a[1])*dy)/((dx*dx+dy*dy)||1),0,1),
+    d=Math.hypot(w[0]-a[0]-dx*t,w[1]-a[1]-dy*t);
+   if(d<reach){reach=d;var m=h.C[bmChanOf(h.C,w[1])];best={k:c.k,b:m.b,pass:m.pass};}}});});
+ return best;}
+function bmChanTip(h){var c=BMCORD[h.k], b=PMBANDS.filter(function(x){return x.b===h.b;})[0];
+ return {t:c.nm+' ('+c.old+')',b:'This is '+c.is+'. At the '+bmSeatNm(b.nm)+' it is '+Math.round(100*h.pass)+' percent open.'};}
 
 /* ---------- the meridians ---------- */
 /* The points are in ui/meridians.js: computed from named landmarks on this figure, by the standard's definitions */

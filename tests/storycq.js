@@ -203,7 +203,9 @@ async function pixelsAt(p, pts) {
    background"): the Story ground now carries that atmosphere and nothing else. B2 and B20 read the
    page with that one canvas hidden, at their old thresholds, so a fog or a nebula that reaches the
    white is still caught. The atmosphere itself is held by tests/cqatmosphere.js. */
-const airHide = (p, off) => p.evaluate(o => { const c = document.getElementById('stair'); if (c) c.style.visibility = o ? 'hidden' : ''; }, off);
+/* CHANGED 2 January: SeaQ's ring (ui/seaqring.js, his yes) is drawn round the disc on the Story page, held by
+   tests/seaqring.js, so it is hidden with the atmosphere and the floors stay as they were */
+const airHide = (p, off) => p.evaluate(o => { for (const c of [document.getElementById('stair'), document.querySelector('.sq-ring')]) if (c) c.style.visibility = o ? 'hidden' : ''; }, off);
 
 /* a section that throws is a failure by name, and not the end of the run: on a build that has no fog at all (b3cca3e) SrcFace.fog does not exist, and every check that reads it must say red and let the rest run */
 async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + ': threw ' + String(e && e.message).slice(0, 200)); } }
@@ -240,7 +242,7 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
       const s = await p.evaluate(() => { const st = document.getElementById('stage'), pr = document.createElement('i'); pr.style.cssText = 'position:absolute;border:1px solid var(--f-hair)'; document.body.appendChild(pr);
         const hair = getComputedStyle(pr).borderTopColor; pr.remove();
         return { disp: getComputedStyle(st, '::before').display, bc: getComputedStyle(st).borderTopColor, hair, snow: document.body.classList.contains('snow') }; });
-      ok(s.snow && s.disp === 'none' && s.bc === s.hair && s.hair !== 'rgba(0, 0, 0, 0)', 'B3: ' + T + 'the ambient wash is off on Snow Story and the stage border is the hairline, ' + JSON.stringify(s));
+      ok(s.snow && s.disp === 'none' && s.bc === 'rgba(0, 0, 0, 0)', 'B3: ' + T + 'the ambient wash is off on Snow Story and no frame line is drawn round the stage, 2 January: ' + JSON.stringify(s));
     }
     if (want('B5')) {
       for (const nm of ['Sofia', 'Tomas', 'Rosa']) {
@@ -305,7 +307,7 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
         for (let i = 0; i < 24; i++) { const a = (i + .5) / 24 * Math.PI * 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
         return { el: !!document.getElementById('unicloud'), mounted: d.mounted, frames: d.frames, full: document.body.classList.contains('st-full'), pts: pts.filter(q => q[0] >= 0 && q[1] >= 0 && q[0] < innerWidth && q[1] < innerHeight) }; });
       if (want('B23')) ok(s.full === (page === 'Journal') && !s.el && s.mounted === false && s.frames === 0, 'B23: ' + T + when + ', no #unicloud, not mounted, no frame drawn, ' + JSON.stringify({ el: s.el, mounted: s.mounted, frames: s.frames, full: s.full }));
-      if (want('B24')) { await p.mouse.move(2, H - 2); const px = await pixelsAt(p, s.pts);
+      if (want('B24')) { await p.mouse.move(2, H - 2); await airHide(p, true); const px = await pixelsAt(p, s.pts); await airHide(p, false);
         const lo = Math.min(...px.map(v => Math.min(...v)));
         ok(s.pts.length === 24 && lo >= 250, 'B24: ' + T + when + ', white at ' + s.pts.length + ' points just outside the rim, lowest channel ' + lo + ', ' + JSON.stringify(px.map((v, i) => [i, v]).filter(x => Math.min(...x[1]) < 250).slice(0, 4))); }
     };
@@ -465,40 +467,24 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
     errs.push(...p.errs); await p.cx.close();
   });
 
-  /* ---------- B16: the instrument rim ---------- */
-  /* Read off the canvas's own alpha. The comp's rim, measured on its pixels: disc 276, rings at 283 and 299, ticks 285 to 290,
-     every tenth to 296, in the page's dark ink. 100 ticks from the top. */
+  /* ---------- B16: the room round the disc ---------- */
+  /* OVERRIDDEN 2 January, his words: "get rid of these little hashes around the circle". It asserted 100 ticks between
+     two hairlines. The disc keeps its size, and the face's canvas draws nothing past it. */
   const RIM = () => {
     const cv = document.getElementById('srcface'), c = cv.getContext('2d'), w = cv.width, h = cv.height, D = c.getImageData(0, 0, w, h).data, rm = SrcFace.rim ? SrcFace.rim() : null;
     if (!rm || !rm.on) return { on: false, has: !!rm };
-    const k = rm.dpr, Rf = rm.rf * k, cx = w / 2, cy = h / 2, TAU = Math.PI * 2;
-    const A = (x, y) => { x = Math.round(x); y = Math.round(y); return x < 0 || y < 0 || x >= w || y >= h ? 0 : D[(y * w + x) * 4 + 3]; };
-    /* the biggest alpha in a radial band at an angle, over three side by side samples so a hairline is not missed between pixels */
-    const band = (ang, r0, r1) => { let m = 0; const c0 = Math.cos(ang), s0 = Math.sin(ang), nx = -s0, ny = c0;
-      for (let r = r0; r <= r1; r += 0.5) for (let o = -0.7; o <= 0.71; o += 0.7) m = Math.max(m, A(cx + c0 * r + nx * o, cy + s0 * r + ny * o)); return m; };
-    const N = rm.n, step = TAU / N; let ticks = 0, longs = 0, shortsBeyond = 0, gaps = 0, darkest = 0;
-    const lo = (rm.t0 * k) + 1, hiS = (rm.t1 * k) - 1, loL = (rm.t1 * k) + 2.5, hiL = (rm.t2 * k) - 1;
-    for (let i = 0; i < N; i++) { const a = -Math.PI / 2 + i * step, inner = band(a, lo, hiS), beyond = band(a, loL, hiL), between = band(a + step / 2, lo, hiL);
-      if (inner >= 10) ticks++; if (i % 10 === 0 && beyond >= 10) longs++; if (i % 10 !== 0 && beyond >= 6) shortsBeyond++; if (between < inner / 2) gaps++; }
-    let r1c = 0, r2c = 0, beyondMax = 0, inkMax = 0; const M = 360;
-    for (let j = 0; j < M; j++) { const a = (j + 0.5) / M * TAU;
-      if (band(a, rm.r1 * k - 0.6, rm.r1 * k + 0.6) >= 8) r1c++; if (band(a, rm.r2 * k - 0.6, rm.r2 * k + 0.6) >= 6) r2c++;
-      beyondMax = Math.max(beyondMax, band(a, rm.r2 * k + 2.5, Math.min(w, h) / 2 - 0.5));
-      const c0 = Math.cos(a), s0 = Math.sin(a); for (let r = rm.t0 * k; r <= rm.t2 * k; r += 1) { const x = Math.round(cx + c0 * r), y = Math.round(cy + s0 * r), i4 = (y * w + x) * 4;
-        if (D[i4 + 3] >= 20) inkMax = Math.max(inkMax, D[i4], D[i4 + 1], D[i4 + 2]); } }
-    return { on: true, n: N, ticks, longs, shortsBeyond, gaps, r1c, r2c, M, beyondMax, inkMax, rf: rm.rf, ink: rm.ink };
+    const k = rm.dpr, Rf = rm.rf * k, cx = w / 2, cy = h / 2;
+    let past = 0, inside = 0; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const d = Math.hypot(x + .5 - cx, y + .5 - cy); if (d > Rf + 1.5) past = Math.max(past, D[(y * w + x) * 4 + 3]); else if (d < Rf - 3) inside = Math.max(inside, D[(y * w + x) * 4 + 3]); }
+    return { on: true, past, inside, rf: rm.rf, want: (Math.min(cv.clientWidth, cv.clientHeight) / 2 - 2) / 1.0821 };
   };
   if (want('B16')) for (const [W, H] of SIZES) await S('B16', async () => {
     const T = W + 'x' + H + ': ';
-    g('B16 · the instrument rim at ' + W + 'x' + H);
+    g('B16 · the room round the disc at ' + W + 'x' + H);
     const p = await open(browser, W, H); await p.waitForTimeout(800);
     const r = await p.evaluate(RIM);
-    ok(r.on && r.n === 100 && r.ticks >= 99, 'B16: ' + T + 'a hundred ticks are on the canvas between the disc and the outer ring: ' + JSON.stringify({ on: r.on, n: r.n, ticks: r.ticks }));
-    ok(r.on && r.longs === 10 && r.shortsBeyond === 0, 'B16: ' + T + 'every tenth runs longer (10 long ticks reach the outer band, no short one does): ' + JSON.stringify({ longs: r.longs, shortsBeyond: r.shortsBeyond }));
-    ok(r.on && r.gaps >= 99, 'B16: ' + T + 'and between each pair of ticks there is a gap: ' + r.gaps + ' of 100');
-    ok(r.on && r.r1c >= .98 * r.M && r.r2c >= .98 * r.M, 'B16: ' + T + 'two hairline rings close the full turn (inner ' + r.r1c + ' of ' + r.M + ', outer ' + r.r2c + ' of ' + r.M + ' angles)');
-    ok(r.on && r.beyondMax === 0, 'B16: ' + T + 'nothing is drawn past the outer ring (largest alpha out there ' + r.beyondMax + ')');
-    ok(r.on && r.inkMax <= 90, 'B16: ' + T + 'the ticks are the page\'s dark ink (brightest channel ' + r.inkMax + ', ink ' + r.ink + ')');
+    ok(r.on && r.inside === 255, 'B16: ' + T + 'the disc is drawn: ' + JSON.stringify(r));
+    ok(r.on && r.past === 0, 'B16: ' + T + 'no tick and no hairline: nothing past the disc on the face (largest alpha out there ' + r.past + ')');
+    ok(r.on && Math.abs(r.rf - r.want) <= 0.5, 'B16: ' + T + 'and the disc is the size it was with them: ' + JSON.stringify({ rf: r.rf, want: r.want }));
     errs.push(...p.errs); await p.cx.close();
   });
   if (want('B16')) await S('B16', async () => {
