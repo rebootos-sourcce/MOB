@@ -621,6 +621,8 @@ BROWSER = {
     'compassboard':  ('node tests/compassboard.js', 20),
     # the game loop: accept, day or queue, Done today, 1 January (tests/gameloop.js).
     'gameloop':      ('node tests/gameloop.js', 20),
+    # the Side quest opens on the Compass, 2 January (tests/sidequest.js).
+    'sidequest':     ('node tests/sidequest.js', 10),
 # The ring on the Story page however slowly the app arrives, 24 December
 # (tests/ringspeed.js). Real Chromium, in gates-browser in the same change.
     'ringspeed':     ('node tests/ringspeed.js', 20),

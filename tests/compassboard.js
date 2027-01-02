@@ -488,7 +488,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await press(c,'#insight [data-cta="did"]'); r=await read(o.id);
   ok(r.days===1&&r.did,'B13: Done today marks the day once, '+JSON.stringify(r));
   await press(c,'#cnclimb .cb-hit[data-cl="side"]'); await c.waitForTimeout(900);
-  ok(await c.evaluate(()=>S.tab===TAB.INTAKE&&AV.sub==='quest'),'B13: pressing the pocket opens the quests, '+await c.evaluate(()=>S.tab+' '+AV.sub));
+  /* CHANGED 2 January, owner: the press stays on the Compass and the quest opens in the right panel */
+  ok(await c.evaluate(()=>S.tab===TABREAL(TAB.COMPASS)&&!!document.querySelector('#insight .cp-q')),'B13: pressing the pocket opens the quest in the right panel, '+await c.evaluate(()=>S.tab));
   await c.context().close();});
 
  ok(errs.length===0,'B9: no page or console error, '+errs.slice(0,3).join(' | '));
