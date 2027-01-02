@@ -667,6 +667,8 @@ jobs:
           # the model's reply plays, the sniffer's target rides to it, the story
           # commits as imprints and the release queue offers them.
           - { gate: storyloop, timeout: 20, command: node tests/storyloop.js }
+          # the Story page in one color, 2 January 2027: a secret only asking SeaQ opens, 4.5 to 1 at every shade, the disc untouched (tests/storycolor.js)
+          - { gate: storycolor, timeout: 20, command: node tests/storycolor.js }
           # 21 December: the Talk turn timing readout (tests/talktiming.js). Nine
           # ordered stamps a turn, the last twenty kept, a table only behind
           # ?timing=1 or the owner route and nothing drawn without it.

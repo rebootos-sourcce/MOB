@@ -138,8 +138,8 @@ function bmDrawBar(g){
  var rule=function(a,b){if(b>a){g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.52)';g.fillRect(Math.round(cx*d),Math.round(a*d),1,Math.round((b-a)*d));}};
  /* the divider stops short of the seven names and starts again under them */
  if(plain&&BM.r&&!BM.r.unread&&BM.ov.on.flow&&!bmAimZoomed()){var ys=bmSeatYs(), all=Object.keys(ys).map(function(k){return ys[k].at;});
-  rule(25,Math.min.apply(null,all)-28);rule(Math.max.apply(null,all)+28,BM.H-25);}
- else rule(25,BM.H-25);
+  rule(25,Math.min.apply(null,all)-28);if(!BM.q)rule(Math.max.apply(null,all)+28,BM.H-25);}
+ else if(!(plain&&BM.q))rule(25,BM.H-25);
  if(!BM.r||BM.r.unread||!BM.ov.on.flow){BM.pills={};bmDrawMers(g);return;}
  /* a figure opened into a region puts the pills down, as it always has; the divider stays */
  if(bmAimZoomed()){BM.pills={};bmDrawMers(g);return;}

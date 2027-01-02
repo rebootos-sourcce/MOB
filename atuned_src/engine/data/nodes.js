@@ -631,24 +631,24 @@ const SAB_LIB=[
    calculated rather than felt, and dissociation leaves through the crown. */
 const HCX_LIB=[
  /* a shape blown past its own outline. */
- {"nm":"Grandiosity","d":"the shape is held bigger than it is, and the gap is defended","sub":"narcissism · histrionic","b":"Throat",
+ {"nm":"Grandiosity",/* say: plain life words a person is shown, 2 January; d stays for the canon checks */"say":"You feel you have to be bigger than you are, so any doubt feels like an attack.","d":"the shape is held bigger than it is, and the gap is defended","sub":"narcissism · histrionic","b":"Throat",
   "ic":"M12 3a9 9 0 100 18 9 9 0 100-18 M12 7a5 5 0 100 10 5 5 0 100-10"},
  /* a point, and the line that arrived at it from outside the frame. */
- {"nm":"Predatory","d":"other people are read as terrain, and the move is made before it is felt","sub":"machiavellian · antisocial","b":"3rd Eye",
+ {"nm":"Predatory",/* say: plain life words a person is shown, 2 January; d stays for the canon checks */"say":"You move on people before you notice how they feel.","d":"other people are read as terrain, and the move is made before it is felt","sub":"machiavellian · antisocial","b":"3rd Eye",
   "ic":"M3 3l9 9 M12 12l9-9 M12 12v9 M8 21h8"},
  /* a structure that has lost its top and is resting on the floor. */
- {"nm":"Collapse","d":"the structure gives way downward and stays down","sub":"depression · BPD · anxiety","b":"Root",
+ {"nm":"Collapse",/* say: plain life words a person is shown, 2 January; d stays for the canon checks */"say":"Something goes wrong, and it is hard to get back up.","d":"the structure gives way downward and stays down","sub":"depression · BPD · anxiety","b":"Root",
   "ic":"M4 20h16 M6 20V9 M18 20V9 M6 9l6 5 6-5"},
  /* a grid with nothing allowed out of its cell. RENAMED FROM RIGIDITY, 7
     November 2026, his words: "change rigidity to stubborn. Or unbending.
     Probably better." Everything the family carries (d, sub, b, the shape
     arithmetic) is unchanged; only nm and every hcx: tag pointing at it moved,
     see CLAUDE.md. */
- {"nm":"Unbending","d":"nothing is allowed out of its cell, including you","sub":"OCPD · paranoia","b":"Solar",
+ {"nm":"Unbending",/* say: plain life words a person is shown, 2 January; d stays for the canon checks */"say":"There is one right way, and you hold everyone to it, yourself first.","d":"nothing is allowed out of its cell, including you","sub":"OCPD · paranoia","b":"Solar",
   "ic":"M4 4h16v16H4z M4 12h16 M12 4v16"},
  /* an oscillation that overshoots at both ends. */
- {"nm":"Dysregulation","d":"the swing overshoots at both ends and never settles at the middle","sub":"bipolar · ADHD","b":"Sacral",
+ {"nm":"Dysregulation",/* say: plain life words a person is shown, 2 January; d stays for the canon checks */"say":"You swing from too much to nothing, and the middle never lasts.","d":"the swing overshoots at both ends and never settles at the middle","sub":"bipolar · ADHD","b":"Sacral",
   "ic":"M3 12h3l2-7 3 14 3-11 2 4h5"},
  /* an outline with its middle gone. still a shape, nobody in it. */
- {"nm":"Dissociation","d":"the outline holds and there is nobody inside it","sub":"schizoid · withdrawal","b":"Crown",
+ {"nm":"Dissociation",/* say: plain life words a person is shown, 2 January; d stays for the canon checks */"say":"You keep going on the outside, and inside you have left the room.","d":"the outline holds and there is nobody inside it","sub":"schizoid · withdrawal","b":"Crown",
   "ic":"M12 3a9 9 0 019 9 M21 12a9 9 0 01-9 9 M12 21a9 9 0 01-9-9 M3 12a9 9 0 019-9"}];
