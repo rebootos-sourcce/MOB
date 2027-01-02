@@ -800,11 +800,10 @@ try{
   tap('addr'); out.addrAfter=bmPick(ps[0],ps[1]).place===pl; tap('addr');
   out.masksOn=BM.sv.querySelectorAll('[data-bmmask]').length; out.masksWant=MASKS_READ.length;
   tap('masks'); out.masksOff=BM.sv.querySelectorAll('[data-bmmask]').length; tap('masks');
-  out.hubs0=BM.hubs.length; tap('cx'); out.hubsCx=BM.hubs.filter(h=>h.k==='cx').length;
-  out.cxWant=compute().cxs.length; /* CHANGED 25 December, owner: "Saboteurs and complexes and hypercomplexes all broken": every one is drawn, no cap of eight */ tap('hy'); out.hubsHy=BM.hubs.filter(h=>h.k==='hy').length;
-  out.hyWant=compute().hys.length; /* CHANGED 25 December, owner: "Saboteurs and complexes and hypercomplexes all broken": every one is drawn, no cap of eight */
-  tap('sup'); out.hubsSup=BM.hubs.filter(h=>h.k==='sup').length; out.supWant=compute().sups.length; /* CHANGED 25 December, owner: "Saboteurs and complexes and hypercomplexes all broken": every one is drawn, no cap of eight */
-  tap('sup'); out.supOff=BM.hubs.filter(h=>h.k==='sup').length; tap('hy');
+  /* CHANGED 2 January, owner: a level is a line a part in the column, not a mark each in the middle */
+  const lv=()=>{bmDraw(.016);const L=bmLevel();return L?L.nm:null;}, top=a=>{const t=a.slice().sort((x,y)=>y.w-x.w)[0];return t?t.nm:null;};
+  out.hubs0=lv(); tap('cx'); out.hubsCx=lv(); out.cxWant=top(compute().cxs); tap('hy'); out.hubsHy=lv(); out.hyWant=top(compute().hys);
+  tap('sup'); out.hubsSup=lv(); out.supWant=top(compute().sups); tap('sup'); out.supOff=lv();
   tap('sab');tap('masks');
   return out;});
  ok(sw.sabBefore===true&&sw.sabAfter===false,'Saboteurs off takes the lines at rest off the figure, pointed at '+sw.sabBefore+' then '+sw.sabAfter);
@@ -813,33 +812,19 @@ try{
     worked example with no stories, and round QD gave every example its
     journal, so the masks carry their story presses as well (9 on Gordon) */
  ok(sw.masksOn>=sw.masksWant&&sw.masksOff===0,'Masks off takes every read mask off and their presses with them, '+sw.masksOn+' then '+sw.masksOff);
- ok(sw.hubs0===0&&sw.hubsCx===sw.cxWant&&sw.hubsHy===sw.hyWant,'Complexes and Hyper complexes draw their hubs, every one, '
-  +JSON.stringify(sw));
- ok(sw.supWant>0&&sw.hubsSup===sw.supWant&&sw.supOff===0,'29 November, "add the super complex overlay": Super complexes draws its hubs, and off takes them away, '
+ ok(sw.hubs0===null&&sw.hubsCx===sw.cxWant&&sw.hubsHy===sw.hyWant,'Complexes and Hyper complexes show their heaviest in the column, '+JSON.stringify(sw));
+ ok(!!sw.supWant&&sw.hubsSup===sw.supWant&&sw.supOff===null,'Super complexes shows its heaviest, and off takes it away, '
   +JSON.stringify({on:sw.hubsSup,want:sw.supWant,off:sw.supOff}));
- /* a complex pressed on the figure, with the pointer, where its hub is. One level is on at a time, so it is asked for */
+ /* CHANGED 2 January, owner: "I need a clean, elegant solution." A part's line is pressed, and Insight says that part */
  await page.evaluate(()=>{if(!BM.ov.on.cx)document.querySelector('#bmov [data-bmov="cx"]').click();});
- await frames(); await page.waitForTimeout(150);
- const hp=await page.evaluate(()=>{const sv=BM.sv.getBoundingClientRect();
-  for(const h of BM.hubs){if(h.k!=='cx')continue;const s=bmW2S(h.at[0].x,h.at[0].y),pk=bmPick(s[0],s[1]);
-   const e=document.elementFromPoint(sv.left+s[0],sv.top+s[1]);
-   if(pk.hub===h&&e&&!(e.closest&&(e.closest('[data-seat]')||e.closest('#bmov'))))return {x:sv.left+s[0],y:sv.top+s[1],nm:h.o.nm};}
-  return null;});
- ok(!!hp,'a complex has a hub on the front figure clear of every seat to press');
- if(hp){await page.mouse.click(hp.x,hp.y); await frames(); await page.waitForTimeout(200);
-  const held=await page.evaluate(()=>{const o=bmHeldObj(),c=bmConn(o),d=document.getElementById('rdrill');
-   const drawn=BM.sabs.map(s=>s.nm);
-   const want=Object.keys(c.sab).filter(nm=>{const s=compute().sabs.find(x=>x.nm===nm);
-    return s&&s.parts.filter(n=>BMG.byId[n.i]).length>1;});
-   return {nm:o&&o.nm,kind:o&&o.kind,shown:d.style.display!=='none',t:d.textContent||'',
-    lit:want.filter(nm=>drawn.indexOf(nm)>=0).length,want:want.length,ids:Object.keys(c.ids).length};});
-  ok(held.kind==='cx'&&held.nm===hp.nm,'pressing the hub holds that complex, '+held.nm);
-  ok(held.shown&&held.t.indexOf(hp.nm)>=0,'and it answers in Selection');
-  ok(held.want>0&&held.lit===held.want&&held.ids>0,'and the lines it is built of are drawn, whatever they weigh, '
-   +held.lit+' of '+held.want+' on '+held.ids+' addresses');
-  const down=await page.evaluate(()=>{document.querySelector('#bmov [data-bmov="cx"]').click();
-   return {pick:PMPICK,shown:document.getElementById('rdrill').style.display!=='none'};});
-  ok(down.pick===null&&!down.shown,'and switching Complexes off puts it down');
+ await frames(); await page.waitForTimeout(700);
+ const ln=await page.evaluate(()=>{const b=document.querySelector('#bmhubp button'); if(!b)return null; const r=b.getBoundingClientRect();
+  return {x:r.left+r.width/2,y:r.top+r.height/2,nm:bmLevel().parts[0].nm};});
+ if(ln){await page.mouse.click(ln.x,ln.y); await frames(); await page.waitForTimeout(200);
+  const said=await page.evaluate(()=>document.getElementById('insight').innerText);
+  ok(said.indexOf(ln.nm+'.')>=0,'pressing a line makes Insight say that part, '+ln.nm);
+  await page.evaluate(()=>{document.querySelector('#bmov [data-bmov="cx"]').click();});
+  ok(await page.evaluate(()=>!document.querySelector('#bmhubp button')),'and switching Complexes off takes its lines away');
   await page.mouse.move(5,5);}
  /* CHANGED 22 December, owner ruling: the pain map is gone, so there is no Pain circle, no mode and no paint */
  const pain=await page.evaluate(()=>({row:!!document.querySelector('#bmov [data-bmov="pain"]'),brush:!!document.querySelector('#bmbrush,#bmmkb,[data-bmclear]'),

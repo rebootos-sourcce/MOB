@@ -151,6 +151,11 @@ const contrast = p => p.evaluate(() => {
     const w = await say(p, 'make the screen white');
     ok(w.line === 'White.' && !(await on(p)), 'asked for white: "' + w.line + '"');
 
+    /* 2 January, seen on the live page: with her voice off an orange ring ran round the whole sound button, and the Profile menu had lost its arrow */
+    const tr = await p.evaluate(async () => { hubTry('make the screen blue'); await new Promise(r => setTimeout(r, 700)); const b = document.querySelector('#stage .st-rtalk'), had = b.classList.contains('mute'); b.classList.add('mute');
+      const a = getComputedStyle(b, '::after'), m = getComputedStyle(b, '::before'), s = document.querySelector('.app>.top select'), o = { edge: a.borderTopWidth, w: m.width, col: m.borderTopColor, ink: getComputedStyle(b).color, arrow: !s || /svg/.test(getComputedStyle(s).backgroundImage) };
+      if (!had) b.classList.remove('mute'); hubTry('make the screen white'); await new Promise(r => setTimeout(r, 300)); return o; });
+    ok(tr.edge === '0px' && tr.w === '7px' && tr.col === tr.ink && tr.arrow, 'voice off on a color page: one small mark in the page\'s ink, no ring round the button, and the menu keeps its arrow ' + JSON.stringify(tr));
     console.log('\n=== other ways of asking ===');
     const ASK = [['make my story blue', 'blue'], ['Change the story cover to violet.', 'violet'], ['turn it green', 'green'], ['can you make the story cover red please', 'red'], ['change the story cover to orange', 'orange'],
       ['turn my story indigo', 'indigo'], ['color my story yellow', 'yellow'], ['make it purple', 'violet']];
