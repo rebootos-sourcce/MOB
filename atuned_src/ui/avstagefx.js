@@ -23,7 +23,7 @@ var AVSF=(function(){
  function host(st){
   if(!K.host){
    var el=K.host=document.createElement('div'); el.id='avfig'; el.className='avf';
-   el.innerHTML='<div class="avf-lnk" aria-hidden="true"></div><div class="avf-hit"></div>';
+   el.innerHTML='<div class="avf-lnk" aria-hidden="true"></div><div class="avf-hit"></div><div class="avf-bal"></div>';
    el.addEventListener('click',function(e){var p=e.target&&e.target.closest&&e.target.closest('[data-avpt]'); if(p)avPickSeat(p.getAttribute('data-avpt'));
     var f=e.target&&e.target.closest&&e.target.closest('[data-avfld]'); if(f)avmFieldOpen(f.getAttribute('data-avfld'));});
    AVC.mount(el);}
@@ -59,13 +59,21 @@ var AVSF=(function(){
    h+='<svg style="left:0;top:0" width="100%" height="100%" stroke="rgba(255,255,255,.55)" stroke-width="1"><path d="M'+x.toFixed(1)+' '+w.y.toFixed(1)+'H'+(w.x-18*w.cz-6).toFixed(1)+'"/></svg><span class="avf-nm" style="right:calc(100% - '+x.toFixed(1)+'px);top:'+w.y.toFixed(1)+'px">'+esc(AV_OF[BANDS[k]].nm)+(s?'<b>'+avmPct(avmUp()?s.ig:s.weight)+'</b>':'')+'</span>';}
   if(box._h!==h){box._h=h; box.innerHTML=h;
    var tg=box.querySelector('.avf-nm'); if(tg&&tg.offsetLeft<6)tg.style.right=(parseFloat(getComputedStyle(tg).right)-(6-tg.offsetLeft))+'px';}}
+ /* balance()'s two means as shares of their sum, the way the Balance bar works them out (ui/component.js): masculine's is
+    rounded and feminine is the rest, so the two always add to 100. Null while nobody has read them */
+ function share(r){var b=balance(),t=b.outMean+b.inMean;return r.unread||!b.read||!t?null:Math.round(b.outMean/t*100);}
+ /* one small figure each side at the foot of the field */
+ function feet(el,m){
+  var box=el.querySelector('.avf-bal'),h=m==null?'':'<span data-avbal="m"><b>'+m+'%</b> Masculine</span><span data-avbal="f">Feminine <b>'+(100-m)+'%</b></span>';
+  if(box._h!==h){box._h=h; box.innerHTML=h;}}
  function paint(r){
   var st=stage(); r=r||computeSeen();
   if(!st||!on()){off();AVX.note(r);return;}
   var el=host(st); if(!AVC.size())return;
-  AVC.look(avLook());
+  var m=share(r);
+  AVC.look(avLook()); AVC.sides(m);
   AVX.sync(el,r);
-  hits(el); arcs(el,r);
+  hits(el); arcs(el,r); feet(el,m);
   K.last={pick:AVC.pick};}
  return {paint:paint,off:off,get host(){return K.host;},get canvas(){return K.host&&K.host.querySelector('#avsf');},get last(){return K.last;}};
 })();
@@ -173,7 +181,7 @@ var AVX=(function(){
    var E=!still&&!covered()&&was&&P&&was.k===dataKey(r)?easeFrom(was,P):null;
    K.key=key;K.pid=pid;K.ez=E;
    if(E){K.eased=(K.eased||0)+1;applyP(E.a,true);}else applyP(P,true);}
-  var lk=key+'|'+AVC.lay.join()+AVC.pick+AV.fld+'|'+(AVC.goal?AVC.goal[AVC.L1.rel]:0)+'|'+el.clientWidth+'x'+el.clientHeight;
+  var lk=key+'|'+AVC.bal+'|'+AVC.lay.join()+AVC.pick+AV.fld+'|'+(AVC.goal?AVC.goal[AVC.L1.rel]:0)+'|'+el.clientWidth+'x'+el.clientHeight;
   K.still=still;
   if(still){if(K.drawn!==lk){AVC.still();K.drawn=lk;}return;}
   K.drawn='';
