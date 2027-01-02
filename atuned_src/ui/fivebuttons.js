@@ -428,6 +428,10 @@ function fvBandPaint(row,busy){
   if(box.__line!==b.line){box.__line=b.line;
    if(!rbStill()&&box.animate)[box.firstChild,box.lastChild].forEach(function(x,i){
     x.animate([{opacity:0},{opacity:1}],{duration:160,delay:i?250:100,easing:'ease',fill:'backwards'});});}}
+ /* two rows at most in the Journal's column. Her opening lines are his words and are not cut, so a long one
+    is set smaller */
+ var said=box.firstChild; box.classList.remove('fv-long');
+ if(document.body.classList.contains('mj')&&said.offsetHeight>60)box.classList.add('fv-long');
  /* three equal gaps between the ring's foot, the line, the choices and the row */
  var face=document.getElementById('srcface'), gap=15;
  /* mid rewrite the face is still parked off the page and has no box */
@@ -459,7 +463,10 @@ function fvSpace(row){
  var root=document.documentElement.style;
  /* the tour card and a reveal card stand in the room below the row: with either up it goes back to where they were
     measured against (tests/firstrun.js) */
- if(window.innerWidth>=1200||document.querySelector('.rvp,#ftut')){if(FV.top){root.removeProperty('--fb-top'); FV.top='';} return;}
+ if(window.innerWidth>=1200||document.body.classList.contains('mj')||document.querySelector('.rvp,#ftut')){if(FV.top){root.removeProperty('--fb-top'); FV.top='';} return;}
+ /* a card under her (ui/secret.js) follows the row in the page, moved down as far as the row is; it also makes
+    the frame taller, so the row keeps the place it had and is not measured again while the card is up */
+ if(document.querySelector('.sx-host'))return;
  var face=document.getElementById('srcface')||document.getElementById('stuni'), stage=document.getElementById('stage');
  if(!face||!stage||!row.closest('.cq-bare'))return;
  var f=face.getBoundingClientRect(), r=row.getBoundingClientRect(); if(!r.height||!f.height)return;
@@ -528,6 +535,9 @@ if(typeof document!=='undefined'){
   /* a ring colour each while its setup is open (the team's pick off the seat colours, which both lights carry) */
   '#stcd-thread{--fb-c:var(--eye)}#stqrlaunch{--fb-c:var(--root)}#stcd-avatar{--fb-c:var(--solar)}#stcd-ritual{--fb-c:var(--heart)}#stcd-audio{--fb-c:var(--throat)}',
   '.st-qrl>.st-qrl-btn[data-set][data-open="1"]>.fb-ring{stroke:var(--fb-c);stroke-width:2.5;stroke-dasharray:none}',
+  /* the part's own colour was picked against a white page: throat blue on the indigo page all but vanished
+     round the headphones. On a page colour the pressed ring takes the page's ink */
+  'body.sc-on .st-qrl>.st-qrl-btn[data-set][data-open="1"]>.fb-ring{stroke:var(--sc-ink)}',
   '#fvband{position:absolute;bottom:calc(100% + var(--fv-g,15px));left:50%;transform:translateX(-50%);z-index:5;width:min(720px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:var(--fv-g,15px);text-align:center;color:var(--ink)}',
   '#fvband>p{margin:0;font-size:20px;line-height:28px;font-weight:500}',
   '#fvband>div{display:flex;justify-content:center;gap:16px;width:100%}',
@@ -547,17 +557,35 @@ if(typeof document!=='undefined'){
      column is centred and the row rises with it. A line's second row is the 30 SeaQ is lifted by, always: her
      size is the comp's and is not spent on it (tests/storycq.js B15) */
   '@media(min-width:1200px){#story{--fv-cut:clamp(0px,calc((900px - 100vh)*.29),60px)}'+
-   'body.tab-story:not(.st-full) #story #stflow.st-simple.cq-bare .st-uni{height:calc((100vh - 136px)*0.5893 + 4px - var(--fv-cut))}'+
-   'body.tab-story:not(.st-full) #story #stflow.st-simple.cq-bare .st-uni{position:relative;top:-30px}'+
-   'body.tab-story:not(.st-full) #story .cq-bare .st-qrl{margin-top:calc(14px + var(--fv-cut));position:relative;top:var(--fv-down)}'+
+   'body.tab-story:not(.st-full):not(.mj) #story #stflow.st-simple.cq-bare .st-uni{height:calc((100vh - 136px)*0.5893 + 4px - var(--fv-cut))}'+
+   'body.tab-story:not(.st-full):not(.mj) #story #stflow.st-simple.cq-bare .st-uni{position:relative;top:-30px}'+
+   'body.tab-story:not(.st-full):not(.mj) #story .cq-bare .st-qrl{margin-top:calc(14px + var(--fv-cut));position:relative;top:var(--fv-down)}'+
    '#story{--fv-down:clamp(0px,calc((1000px - 100vh)*.5),26px)}'+
    '#story .st-tbox .st-hline{translate:0 var(--fv-down)}#story:has(#fvband) .st-tbox .st-hline{translate:0 calc(var(--fv-down) - 14px)}}',
   /* the typing line opens where the choices are, and lay across them: while it is open the words answer */
   '@media(min-width:721px){#story:has(.st-tbox .st-hline) #fvband>div{visibility:hidden}}',
-  '@media(max-width:1199px){#story #stflow.cq-bare .st-qrl{position:relative;top:var(--fb-top,0px)}}'
+  '@media(max-width:1199px){body:not(.mj) #story #stflow.cq-bare .st-qrl{position:relative;top:var(--fb-top,0px)}body .sx-host{margin-top:calc(8px + var(--fb-top,0px))}}'
   +'@media(max-width:720px){'
   /* on a short phone the circle is a little smaller, always and not only when she speaks, so her line has room */
-  +'body.tab-story:not(.st-full) #stflow.cq-bare #srcface{max-height:max(220px,calc(100vh - 436px))}}'
+  +'body.tab-story:not(.st-full):not(.mj) #stflow.cq-bare #srcface{max-height:max(220px,calc(100vh - 436px))}}',
+  /* ON THE JOURNAL, 2 January (the spec's Journal and phone): SeaQ has a column and not a page, so the same band
+     stands under the five, its choices one over another, on the page's own colour. Bank and Vault and the chain
+     under it are hidden while it is up, so nothing moves and nothing shows through */
+  'html body.mj #mjcq #stjr>.st-qrl{position:relative}',
+  'html body.mj #fvband{top:calc(100% + 12px);bottom:auto;width:100%;gap:12px;z-index:31;background:var(--bg,#fff)}',
+  'html body.mj #fvband>p{font-size:18px;line-height:26px}',
+  'html body.mj #fvband.fv-long>p{font-size:15px;line-height:22px}',
+  '@media(max-width:720px){html body.mj #fvband.fv-long>p{margin-left:-12px;margin-right:-12px}}',
+  '@media(max-width:380px){html body.mj #fvband.fv-long>p{font-size:14px;line-height:21px}}',
+  'html body.mj #fvband>div{flex-direction:column;align-items:center;gap:8px}',
+  'html body.mj #fvband .fv-c{flex:none;width:224px;height:44px;font-size:16px}',
+  'body.mj:has(#fvband) #impsw,body.mj:has(#fvband) #imprail{visibility:hidden!important}',
+  /* on a phone Today is the next thing down the page and was drawn through the band */
+  'body.mj:has(#fvband) #mjcq{position:relative;z-index:25}',
+  /* and stacked, Today is what the band lies on, as Bank and Vault are on a desk: gone while it is up */
+  '@media(max-width:1180px){body.mj:has(#fvband) #j3host{visibility:hidden}}',
+  /* a short phone has Release fixed close under her: the choices stand three across there, as on Story */
+  '@media(max-width:720px) and (max-height:700px){html body.mj #fvband>div{flex-direction:row;align-items:stretch}html body.mj #fvband .fv-c{flex:1 1 0;width:auto;height:52px;font-size:15px}}'
  ].join('\n');
  document.head.appendChild(fvCss);
  addEventListener('click',function(e){

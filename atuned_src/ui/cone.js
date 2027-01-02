@@ -2243,11 +2243,16 @@ function csBoxes(s){
 function csPlace(s){
  var L=CHAL_PLACES[s.nm], n=CONE.csLv||chalNext('ch:st:'+s.k);
  return L&&L[n-1]?'<p class="cs-place" data-slot="place">'+esc(L[n-1])+'</p>':'';}
-function csRow(s,on){
- var p=csPole(s), col=CHAL_SEAT[s.seat];
+/* 2 January, owner: the mustard and the burnt orange go. A clean yellow and a bright orange with near black words; the
+   other five seats keep their own. Only a solid fill uses these: CHAL_SEAT stays the ink elsewhere */
+/* the third is the words on a white button, in the seat's own family */
+var CS_FILL={'Sacral':['#FF8A3D','#16110C','#8A3A00'],'Solar':['#FFD23F','#16110C','#6B5200']};
+function csFill(sn){var f=CS_FILL[sn]||[CHAL_SEAT[sn],'#FFFFFF',CHAL_SEAT[sn]];return '--c:'+f[0]+';--k:'+f[1]+';--bt:'+f[2];}
+function csRow(s,on,i){
+ var p=csPole(s);
  /* only the selected law carries its boxes and its two poles */
- var body=on?csPlace(s)+csBoxes(s)+csTags(p):'';
- return '<div class="cs-r'+(on?' open':'')+'" data-cs="'+s.i+'" style="--c:'+col+'">'
+ var body=on?'<div class="cs-body"><span class="cs-tn" aria-hidden="true">'+esc(s.nm)+'</span>'+csPlace(s)+csBoxes(s)+csTags(p)+'</div>':'';
+ return '<div class="cs-r'+(on?' open':'')+'" data-cs="'+s.i+'" style="'+csFill(s.seat)+';--i:'+(i+1)+'">'
   +'<button type="button" class="cs-h" aria-expanded="'+on+'" aria-label="'+esc(s.nm)+', '+csStateWord(s)+'"'
   +' data-tip-k="'+esc(s.nm)+'" data-tip="'+esc(csStopSay(s))+'">'+csLawIc(s.nm)+'<span class="cs-nm">'+esc(s.nm)+'</span>'+csPill(s)+'</button>'
   +body+'</div>';}
@@ -2259,14 +2264,27 @@ function csRailIn(){
  var at=T[CONE.cs]&&T[CONE.cs].seat, h='';
  BANDS.forEach(function(sn){
   var rows=T.filter(function(s){return s.seat===sn;}); if(!rows.length)return;
-  h+='<div class="cs-g" role="group" aria-label="'+esc(sn)+'" style="--c:'+CHAL_SEAT[sn]+'">';
-  if(sn===at)h+='<div class="cs-st">'+csGlyph(sn)+'<span>'+esc(sn)+'</span></div>'+rows.map(function(s){return csRow(s,s.i===CONE.cs);}).join('');
+  h+='<div class="cs-g'+(sn===at?' cs-on':'')+'" role="group" aria-label="'+esc(sn)+'" style="'+csFill(sn)+';--n:'+rows.length+'">';
+  if(sn===at)h+='<div class="cs-st">'+csGlyph(sn)+'<span>'+esc(sn)+'</span></div>'+rows.map(function(s,i){return csRow(s,s.i===CONE.cs,i);}).join('');
   else{var shut=!rows.some(function(s){return s.on||csTakable(s);});
    h+='<button type="button" class="cs-seat" data-seat="'+esc(sn)+'" aria-expanded="false" aria-label="'+esc(sn)+(shut?', not open yet'+(clView().cq===null?'. Answer the questions to open it':''):'')+'"'
     +(shut&&clView().cq===null?' data-tip-k="Not open yet" data-tip="Answer the questions to open this."':'')+'>'
     +csGlyph(sn)+'<span class="cs-nm">'+esc(sn)+'</span>'+(shut?'<span class="cs-m">'+csLockSvg('currentColor')+'</span>':'')+'</button>';}
   h+='</div>';});
  return '<div class="cs" aria-label="Challenges">'+h+'</div>';}
+/* ONE MOVE, 2 January: the old seat closes as the new one opens, the bars slide to their places with a small settle and
+   the five pictures deal in. Transform, opacity and clip only; a second press starts from wherever the bars are */
+function csMove(go){
+ var at=function(){var o={}; [].forEach.call(document.querySelectorAll('#clrail .cs-g'),function(g){var r=g.getBoundingClientRect(); o[g.getAttribute('aria-label')]={e:g,y:r.top,h:r.height};}); return o;};
+ var was=at(); go();
+ if(rbStill()||!document.body.animate)return;
+ var now=at(), ease='cubic-bezier(.34,1.3,.64,1)';
+ Object.keys(now).forEach(function(k){var a=was[k], b=now[k]; if(!a)return;
+  var dy=a.y-b.y, cut=Math.max(0,b.h-a.h);
+  if(!dy&&!cut)return;
+  b.e.animate([{transform:'translateY('+dy+'px)',clipPath:'inset(0 0 '+cut+'px 0 round 14px)'},{transform:'none',clipPath:'inset(0 0 0 0 round 14px)'}],{duration:300,easing:ease});});
+ [].forEach.call(document.querySelectorAll('#clrail .cs-g.cs-on .cs-lv'),function(b,i){
+  b.animate([{opacity:0,transform:'translateY(10px) scale(.7)'},{opacity:1,transform:'none'}],{duration:200,delay:60+i*20,easing:ease,fill:'backwards'});});}
 function csFit(){
  /* after the page has laid out, or a short window has nothing to scroll yet */
  if(CONE.csShowRow)requestAnimationFrame(csShow);}
@@ -2369,9 +2387,9 @@ function csLevelHtml(s,lv){
   +(n.length>1?'<div class="ctc-both">One press counts for '+esc(chalNameOf(id))+'</div>':'')+'</div>'
   +'<div class="cp-sc" id="cpsc">'+chalBlockHtml(id,lv,s.nm,null,true)+more
   +(ritOwn()?'':'<p class="cp-note">'+esc(ritWhose())+' is a worked example, so nothing can be added to it.</p>')+'</div></div>';}
-function csShell(ey,nm,P,body){
+function csShell(ey,nm,P,body,fill){
  var n=Math.min(CONE.csPg,Math.max(0,P.length-1));
- return '<div class="cp"><div class="cp-hd"><div class="cp-ey"><span>'+ey+'</span></div><div class="cp-nm">'+esc(nm)+'</div></div>'
+ return '<div class="cp'+(fill?' cp-seat" style="'+fill:'')+'"><div class="cp-hd"><div class="cp-ey"><span>'+ey+'</span></div><div class="cp-nm">'+esc(nm)+'</div></div>'
   +(P.length?'<div class="cp-sum" role="group" aria-label="Summary"><div class="cp-pgs">'
    +P.map(function(p,i){return '<div class="cp-pg'+(i===n?' on':'')+'"'+(i===n?'':' aria-hidden="true"')+'><div class="cp-lab">'+p[0]+'</div><div class="cp-p">'+p[1]+'</div></div>';}).join('')+'</div>'
    +'<div class="cp-nav"><button type="button" class="cp-arw" data-pg="-1" aria-label="Previous page">'+csChev(-1)+'</button><div class="cp-dots" id="cpdots">'
@@ -2405,7 +2423,7 @@ function csDownHtml(){
      return '<div class="cp-s">'+x[0]+'</div><div class="cp-line">'+esc(x[1])+'</div>';}).join('')+'</details>';}).join('');}
 function csStationHtml(s){
  var ey=esc(s.seat)+(s.open&&!s.done&&!s.on?'':' \u00b7 '+csStateWord(s));
- return csShell(ey,s.nm,csPages(s),csCards(s));}
+ return csShell(ey,s.nm,csPages(s),csCards(s),csFill(s.seat));}
 /* the four sides of the challenge: Release and Take on turn together */
 function csSide(j){
  var s=csStations()[CONE.cs], sd=s&&csSides(s); if(!sd)return;
@@ -2483,7 +2501,7 @@ function csWire(){
   rail.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-tg]'); if(t){csTag(t); return;}
    var l=e.target.closest&&e.target.closest('[data-lv]'); if(l){csLevel(+l.getAttribute('data-lv')); return;}
    var q=e.target.closest&&e.target.closest('[data-seat]');
-   if(q){var f=csStations().filter(function(s){return s.seat===q.getAttribute('data-seat');})[0]; if(f){CONE.csShowRow=true; csSelect(f.i);} return;}
+   if(q){var f=csStations().filter(function(s){return s.seat===q.getAttribute('data-seat');})[0]; if(f){CONE.csShowRow=true; csMove(function(){csSelect(f.i);});} return;}
    var g=e.target.closest&&e.target.closest('[data-cs]'); if(g)csSelect(+g.getAttribute('data-cs'));});
   /* every control in the list is a button, so Enter and Space are its click.
      The arrows walk the law names of the open seat */

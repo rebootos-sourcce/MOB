@@ -77,7 +77,7 @@ var SEAQ_SELF=[
   t:'I listen for the words you keep using, and I ask about those. If we find a belief stuck in there, you can let it go, or keep it for later. I ask before I keep a story.',more:['release']},
  {k:'journal',ref:'journal|journal page',strict:true,go:'journal',ask:'how is the journal different from (?:the )?story',
   t:'Sometimes you read an old text and think, oh, I was mad. The Journal is where you do that with your day. Write what happened, and it shows you the beliefs hiding in your own words. Keep the ones you want to work on. Want to open it?',more:['bank']},
- {k:'journeys',ref:'meditative journeys?|journeys?|sleepscapes?',go:'meditative journeys',
+ {k:'journeys',ref:'meditative journeys?|journeys?|sleepscapes?',go:'journeys',
   t:'Some nights you\'re tired, and your head keeps the meeting going. This gives your ears something else to follow. There\'s one for sleep, one for calm, and one for work. Pick one and close your eyes. Want to go there?'},
  {k:'ritual',ref:'rituals?|ritual page',go:'ritual',
   t:'Letting go makes room, but the old habit knows the way back. A ritual is one small thing you do, on the days and time you pick. Do it enough, and it starts to run on its own, like brushing your teeth. Want to open it?',more:['ritual2','ritual3']},

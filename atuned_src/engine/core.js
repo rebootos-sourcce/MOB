@@ -457,7 +457,7 @@ const TABDEF=[
  /* MEDITATIVE JOURNEYS, under Play, 26 December, his words: "these audio
     journeys ... Place this under play". Integer 20, host #jrny,
     ui/meditation.js. */
- {k:TAB.JOURNEY, id:'jrny',  nm:'Meditative journeys', cls:'tab-journey', sec:'play'},
+ {k:TAB.JOURNEY, id:'jrny',  nm:'Journeys', cls:'tab-journey', sec:'play'},
  /* THE MASKS HAVE THEIR OWN DOOR, AFTER COMPASS, in the order he gave. Round
     LE, his words, marked urgent: "the point cloud data and the masks should
     be under the play tab. It should go field intake compass mask

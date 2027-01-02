@@ -1,5 +1,23 @@
 # What's running
 
+## 2 January, 17:25 UTC
+
+- **Publishing now:** the alpha price (off until the checkout is ready), five starter ritual days, the Compass left panel, and the name Journeys. Then the Insight card for every part of the body. Then the ritual button without its list, softer highlights on SeaQ, and the first speed fix.
+- **Building, four at a time:** the Body page from this morning's notes; the long button with the diamonds around all five; the Journeys page with a setup for Attention; and a fix for the page crashing while SeaQ talks, then faster pages.
+- **Next:** Compass speed, one set of marks from open to blocked, Insight on the Field, ritual questions with answers as buttons, then the art, motion and sound sweep.
+- **Ruled, his words, on the five marks:** "that's a much better language." Blocked is a darker red. The diamonds and the lightning bolt go.
+- **Ruled, his words, on who does what:** "All code is being done under Sonnet. All creative's done under Opus."
+
+## 2 January, 15:40 UTC
+
+- **This thread, his words:** "I think I'm going to use this thread for tidying up and the other thread for funnel and marketing." Nothing in the funnel is started here once the alpha price is out.
+- **Live since this morning, each tried on the live build:** the five buttons on Story, complexes shown in the center of the Body, Insight that follows every Body overlay, Story page colors by asking SeaQ, and the avatar setup with SeaQ.
+- **Publishing now, in this order:** the five buttons fixed on Journal, heat along the meridians, the alpha price.
+- **Building, three at a time:** five days of starter rituals, the AI note as a pop-up, the Compass panels.
+- **Next, before the Saturday 6 pm Pacific stop:** energy packs, pick and delete in Quick release and Journal, a sound session from what hurts, the Insight panel in pieces, journeys on one page.
+- **Then the tidy up:** the red nightly checks sorted, 17 board lines tried again, a clean pass on every page, and one full walk of the app before the lock on Sunday at noon.
+- **Ruled, his words:** "tier 1 is $19.99. They can buy energy packs." And on the Body: "this looks cool."
+
 ## 2 January, 06:35 UTC
 
 - **Live, build 8411:** SeaQ's stronger model for everyone, its words arriving as written, and ordinary talk when a person asks for it (0 of 10 live tries asked about the day, from 10 of 10). Also the truth lines, one opening screen and the music switch in releases, and quieter lines on the Field.

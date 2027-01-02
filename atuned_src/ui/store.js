@@ -88,7 +88,8 @@ function shopOpen(){
   if(buy){ var k=buy.getAttribute('data-ptier'); shopShut(); planOpen('checkout',k); }
   else if(man){ shopShut(); planOpen('portal',null); } };
  void h.offsetWidth; h.classList.add('in');
- h.querySelector('.pp-card').focus({preventScroll:true});}
+ h.querySelector('.pp-card').focus({preventScroll:true});
+ if(typeof priceAsk==='function')priceAsk();}
 if(typeof addEventListener==='function'&&typeof document!=='undefined')addEventListener('keydown',function(e){
  var h=document.getElementById('shop'); if(!h)return;
  if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); shopShut(); return; }

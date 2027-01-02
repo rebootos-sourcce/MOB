@@ -50,6 +50,12 @@ var HUBA_STOP=/^(?:(?:ok|okay|yes|yeah|no|lets|let's) )?(?:stop|stop here|stop f
 var HUBA_HOLD=/^(?:(?:um|uh|hm+|ok|okay) )?(?:hold on|hang on|one (?:sec|second|moment|minute)|give me (?:a )?(?:sec|second|moment|minute)|let me think|thinking|wait|hmm+)(?: (?:a )?(?:sec|second|moment|minute|please))?$/;
 var HUBA_ON=/^(?:(?:yes|yeah|yep|sure|ok|okay) )?(?:now|right now|let's do it|lets do it|i want to|i do|i would|you did|that's right|thats right|keep going|go|go on|continue|carry on|next|keep on|let's go|lets go|ready|i'm ready|im ready)(?: please)?$/;
 
+/* her written questions are said as written. The one-question check reads "make or do just because" as two
+   and left the line blank over its own choices */
+function hubAvOwn(s){
+ return HUB_AV7.some(function(a){return a.q.some(function(q){
+  if(s.slice(-q.length)!==q)return false;
+  var head=s.slice(0,-q.length).trim(); return !head||head===a.lead;});});}
 function hubAvIs(i){return HUB_AV7[i].many?' are':' is';}
 function hubAvMark(){try{var o=JSON.parse(STORE.get(HUB_AV7_KEY)||'{}')[CURP.id]; return o&&typeof o==='object'?o:null;}catch(e){return null;}}
 function hubAvPut(m){try{var o=JSON.parse(STORE.get(HUB_AV7_KEY)||'{}'); if(!o||typeof o!=='object')o={}; o[CURP.id]=Object.assign({},o[CURP.id],m); STORE.set(HUB_AV7_KEY,JSON.stringify(o));}catch(e){}}
@@ -117,8 +123,9 @@ function hubAvStart(){
 /* THE SCREEN TAKES THREE ROWS ON A PHONE. Past that, each thing they said is shown from its start, all of them,
    cut at a word; the voice says the whole line */
 function hubAvFit(line){
- var out=line, fit=window.innerWidth>720?140:105;
- for(var n=54;out.length>fit&&n>=18;n-=6)out=line.replace(/\u201c([^\u201d]*)\u201d/g,function(m,w){
+ /* the Journal's column takes two rows of about forty */
+ var out=line, fit=document.body.classList.contains('mj')?76:window.innerWidth>720?140:105;
+ for(var n=54;out.length>fit&&n>=10;n-=4)out=line.replace(/\u201c([^\u201d]*)\u201d/g,function(m,w){
   if(w.length<=n)return m; var c=w.slice(0,n+1), k=c.lastIndexOf(' '); return '\u201c'+c.slice(0,k>8?k:n).replace(/(?:\s+(?:a|an|the|on|in|of|to|at|and|or|for|with|is|was|his|her|my|their))+$/i,'').replace(/[,.;:]+$/,'')+'\u2026\u201d';});
  return out;}
 function hubAvShort(x){

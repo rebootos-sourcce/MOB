@@ -4,7 +4,7 @@
      See the note in about.html: funnel/index.html carries the mechanism and
      writes the plain spelling into its own title, and a title has no CSS. -->
 <title>Atüned, tiers</title>
-<meta name="description" content="Tier 0 is free. Tier 1 is $19 a month. Practitioner is $99 and opens soon. You see your own reading on every tier. Atüned, Source OS.">
+<meta name="description" content="Tier 0 is free. Tier 1 is paid monthly. Practitioner opens soon. You see your own reading on every tier. Atüned, Source OS.">
 <style>
 /* FALLBACK TOKENS ONLY, AND tokens.css OVERRIDES EVERY ONE OF THEM. The link
    sits after this block so the generated palette wins whenever it is present.
@@ -112,6 +112,8 @@ h3{font-size:17px;margin:0;font-weight:600}
 .card h2{font-size:17px}
 .price{margin:0;display:flex;align-items:baseline;gap:8px;color:var(--mid);
  font-size:14px}
+.cards.alpha .price{align-self:start;flex-wrap:wrap;justify-content:center;row-gap:0}
+.then{flex:0 0 100%;text-align:center;font-size:14px;line-height:20px;text-wrap:balance}
 .price strong{font-family:var(--num);font-variant-numeric:tabular-nums;
  font-size:48px;line-height:1.1;font-weight:500;color:var(--ink)}
 .card ul{list-style:none;margin:0;padding:8px 0 0;justify-self:stretch;
@@ -503,4 +505,19 @@ a.btn:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
  <a href="quiz.html">Take quiz</a></nav>
 <p class="foot">&copy; 2026 Tula Unified LLC. All rights reserved.</p>
 
-</div></body></html>
+</div><script>
+/* THE ALPHA PRICE, only on the server's yes (GET /v1/price). The page says $19 until then, and a copy that is
+   not on atuned.world asks nobody */
+(function(){
+ if(location.hostname!=='atuned.world'||!window.fetch)return;
+ fetch('https://atuned-api.lance-o-powell.workers.dev/v1/price').then(function(r){return r.ok?r.json():null;}).then(function(j){
+  if(!j||j.alpha!==true)return;
+  var p=document.querySelector('[data-rung="one"] .price');
+  /* the full price big, then the thank you, then what is paid: inside the price's own row, so the cards stay level */
+  p.innerHTML='<strong>$19.99</strong> a month<span class="then">30% off for alpha, as a thank you</span><span class="then">You pay $13.99 a month for your first year.</span>';
+  document.querySelector('.cards').classList.add('alpha');
+  document.querySelector('[data-rung="one"] .go a').setAttribute('aria-label','Tier 1, $19.99 a month. 30% off for alpha, as a thank you. You pay $13.99 a month for your first year. Open Billing in the app');
+ }).catch(function(){});
+})();
+</script>
+</body></html>

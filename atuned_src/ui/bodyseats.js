@@ -303,7 +303,7 @@ function bmPartKeys(){
  if(key===BM.partKey&&(!L||k.children.length===L.parts.length))return; BM.partKey=key;
  var had=document.activeElement&&document.activeElement.parentNode===k?[].indexOf.call(k.children,document.activeElement):-1;
  k.textContent=''; if(!L)return;
- var put=function(i,over){BM.partHov=over?{key:L.key,i:i}:null;BM.dirty=true;insRefresh();};
+ var put=function(i,over){BM.partHov=over?{key:L.key,i:i}:null;if(over)bmSayTop(L.k);BM.dirty=true;insRefresh();};
  L.parts.forEach(function(part,i){
   var ks=part.seats.filter(function(s){return Y[s];}); if(!ks.length)return;
   var y0=Y[ks[0]].at-6, y1=Y[ks[ks.length-1]].at+6; if(y1-y0<44){var m=(y0+y1)/2;y0=m-22;y1=m+22;}
@@ -316,7 +316,7 @@ function bmPartKeys(){
   b.addEventListener('focus',function(){put(i,true);});b.addEventListener('blur',function(){put(i,false);});
   b.addEventListener('click',function(){var was=BM.partSel&&BM.partSel.key===L.key&&BM.partSel.i===i;
    BM.partSel=was?null:{key:L.key,i:i};b.setAttribute('aria-pressed',String(!was));[].forEach.call(k.children,function(o){if(o!==b)o.setAttribute('aria-pressed','false');});
-   rdClose();INS_SEL=null;BM.dirty=true;insRefresh();});
+   rdClose();INS_SEL=null;bmSayTop(L.k);BM.dirty=true;insRefresh();});
   b.addEventListener('keydown',function(e){var s={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!s)return;e.preventDefault();
    var n=k.children.length, t=k.children[([].indexOf.call(k.children,b)+s+n)%n];if(t)t.focus();});
   k.appendChild(b);});
@@ -654,6 +654,18 @@ function bmMerLoad(){
      if(!out.worst||q[2]>out.worst.q[2])out.worst=at;});});});});});
  return (BM.merLoad=out);}
 function bmMerState(l){return l<2?'open':nerve5Of(l).k;}
+/* THE HEAT UNDER THE LINES, 2 January: the Meridians switch brings up the body's own heat, and only along the lines.
+   The same picture bmChargeRebuild makes, cut to the lines once for a reading */
+var BMMERHEATW=1.4, BMMERHEATS=6;
+function bmMerHeat(L,v){
+ var K=L.heat||(L.heat=[]); if(K[v]!==undefined)return K[v];
+ var src=BMG.cheat&&BMG.cheat[v]; if(!src)return (K[v]=null);
+ var s=BMMERHEATS, c=document.createElement('canvas'); c.width=Math.ceil(BMCOLS*BMU*s); c.height=Math.ceil(BMROWS*BMU*s);
+ var x=c.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high'; x.drawImage(src,0,0,c.width,c.height);
+ x.globalCompositeOperation='destination-in'; x.setTransform(s,0,0,s,-(BMXA+bmVX(v))*s,-BMYA*s);
+ x.lineCap='round'; x.lineJoin='round'; x.lineWidth=BMMERHEATW; x.strokeStyle='#000'; x.beginPath();
+ L.by[v].forEach(function(line){line.pts.forEach(function(q,i){x[i?'lineTo':'moveTo'](q[0],q[1]);});}); x.stroke();
+ return (K[v]=c);}
 function bmDrawMerLoad(g,v){
  if(!BM.r||BM.r.unread)return;
  var L=bmMerLoad(), px=1/BM.pa.cam.z, calm=bmCalm(), sel=BM.merSel&&BM.merSel.code;
@@ -676,6 +688,9 @@ function bmDrawMerLoad(g,v){
    flush();});
   kept[v]={key:key,B:B};}
  g.save();g.clip(BMG.body[v]);g.lineJoin='round';
+ /* with Flow off the whole body's heat is already under them */
+ var heat=!BM.ov.on.heat&&bmMerHeat(L,v);
+ if(heat){g.imageSmoothingEnabled=true;g.drawImage(heat,BMXA+bmVX(v),BMYA,BMCOLS*BMU,BMROWS*BMU);}
  Object.keys(B).forEach(function(id){var q=B[id];
   g.lineCap='round';g.strokeStyle=bmRgba(q.col,.13*q.on);g.lineWidth=wide[q.k]*3*px;g.stroke(q.glow);
   g.lineCap='butt';if(q.dash)g.setLineDash([5*px,3*px]);
@@ -697,9 +712,15 @@ function bmDrawMerLoad(g,v){
    dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1, nx=-dy/d*13*px, ny=dx/d*13*px, x=w.q[0], y=w.q[1];
   g.lineCap='round';var bar=[[x-nx,y-ny],[x+nx,y+ny]];
   g.beginPath();g.arc(x,y,19*px,0,BMTAU);g.fillStyle='rgba(6,8,12,.72)';g.fill();
-  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.4*px;g.stroke();
-  bmLine(g,bar,8*px,'rgba(6,8,12,.95)');bmLine(g,bar,4*px,'#FFFFFF');}
+  /* 2 January: in its centre's colour, so it reads as the stop on a line and not as a stray mark */
+  var wc=bmVivid(bmSeatC(BY[w.q[3]].b));
+  g.strokeStyle=bmRgba(wc,1);g.lineWidth=2.4*px;g.stroke();
+  bmLine(g,bar,8*px,'rgba(6,8,12,.95)');bmLine(g,bar,4*px,bmRgba(wc,1));}
  g.restore();}
+/* the stop mark itself answers, over whatever point is under it: hover and press say the same */
+function bmMerMark(sx,sy){
+ var w=BM.ov.on.mer&&BM.r&&!BM.r.unread&&BM.merLoad&&BM.merLoad.worst; if(!w||(bmOne()&&w.v!==(BM.face==='back'?1:0)))return null;
+ var s=bmW2S(w.q[0],w.q[1]); return Math.hypot(s[0]-sx,s[1]-sy)<=20?{code:w.code,v:w.v,q:w.q,line:w.line}:null;}
 /* the line and the loaded stretch under a pointer */
 function bmMerPick(sx,sy){
  if(!BM.ov.on.mer||!BM.r||BM.r.unread||!BM.merLoad)return null;

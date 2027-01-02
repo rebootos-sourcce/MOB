@@ -314,7 +314,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    setTab(TAB.FIELD);(typeof setTabHeld==='function'?setTabHeld:setTab)(TAB.ENERGETICS); await new Promise(z=>setTimeout(z,300));
    out.kept2=S.tab===TAB.ENERGETICS&&document.body.classList.contains('tab-energetics'); setTab(TAB.FIELD);
    return out;});
-  ok(JSON.stringify(r.names)==='["Avatar","Field","Body","Compass","Meditative journeys"]'&&!r.anyEn,'NP18: Play shows five sub-tabs and no Energetics, '+JSON.stringify([r.names,r.anyEn]));
+  ok(JSON.stringify(r.names)==='["Avatar","Field","Body","Compass","Journeys"]'&&!r.anyEn,'NP18: Play shows five sub-tabs and no Energetics, '+JSON.stringify([r.names,r.anyEn]));
   ok(r.gapSpread<=1.5&&r.off<=2,'NP18: the five are evenly spaced and the Field sits under the Play pill, gap spread '+r.gapSpread.toFixed(2)+', off centre '+r.off.toFixed(2));
   ok(r.reached.every(x=>x.tab&&x.cls&&x.host==='none'),'NP18: a request for Energetics lands on the Avatar and the Energetics host stays hidden, '+JSON.stringify(r.reached));
   ok(r.kept===null&&r.kept2,'NP18: it is never remembered as the tab to reopen, and its page is kept and still opens through setTabHeld, '+JSON.stringify([r.kept,r.kept2]));

@@ -1252,12 +1252,39 @@ function authPlanCheckout(tier,test){
  var s=authSession();
  if(!s)return Promise.resolve({ok:false,
   say:'Sign in first. The plan is read from your record, and billing lives behind sign in.'});
+ /* NOBODY SEES ONE PRICE AND IS CHARGED ANOTHER, 2 January. The page could have been open since before the
+    alpha price was switched on or off, so tier one asks again at the press and opens no payment page on a
+    change or on no answer */
+ if(tier==='one'&&test!==true)return authPrice().then(function(alpha){
+  if(alpha===null)return {ok:false, say:'The price could not be checked, so no payment page was opened. Nothing was charged.'};
+  if(alpha!==PLAN_ALPHA){ planAlpha(alpha); pricePaint();
+   return {ok:false, say:'The price has changed. Look at it again before you pay. Nothing was charged.'};}
+  return authCheckoutOpen(s,tier,test);});
+ return authCheckoutOpen(s,tier,test);}
+function authCheckoutOpen(s,tier,test){
  return authCall('POST','/v1/billing/checkout',test===true?{tier:tier,test:true}:{tier:tier},s.token).then(function(r){
   if(!r.ok)return {ok:false, status:r.status, say:authWhy(r,'checkout')};
   var url=r.body&&r.body.url;
   if(typeof url!=='string'||!url)
    return {ok:false, say:'The server answered without a checkout page. Nothing has changed.'};
   return {ok:true, url:url};});}
+/* WHICH PRICE TODAY. true and false are the server's answer, null is no answer. A server from before the
+   question answers 404, and such a server sells $19. A copy opened from a file asks nobody: it cannot check
+   out either, and tests/design.js holds that it sends nothing */
+function authPrice(){
+ if(AUTH_API===AUTH_API_LIVE&&location.protocol==='file:')return Promise.resolve(false);
+ return authCall('GET','/v1/price').then(function(r){
+  if(r.ok)return !!(r.body&&r.body.alpha===true);
+  return r.status===404?false:null;});}
+/* asked as a price surface opens, and it is drawn again only if the answer moved it */
+function priceAsk(){
+ authPrice().then(function(alpha){
+  if(alpha===null||alpha===PLAN_ALPHA)return;
+  planAlpha(alpha); pricePaint();});}
+function pricePaint(){
+ if(typeof PW!=='undefined'&&PW.open)pwDraw();
+ if(document.getElementById('plantiers')&&typeof renderAccount==='function')renderAccount();
+ if(document.getElementById('shop')){ shopShut(); shopOpen(); }}
 /* THE OWNER'S 50 CENT TEST CHECKOUT, 20 December. He asked to prove live
    Stripe end to end with the smallest charge Stripe takes, then refund it,
    through a hidden link and not a button: atuned.html#paytest, opened while
