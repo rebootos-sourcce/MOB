@@ -48,11 +48,11 @@ const NAV=()=>{
  const FIVE=['Discover','Play','Flow','Embody'];
  const DISC=['Quick release','Story','Journal'];
  const PAGES=[['QUICK','Discover',DISC],['STORY','Discover',DISC],['REFLECT','Discover',DISC],
-  ['INTAKE','Play',['Avatar','Field','Body','Compass','Meditative journeys']],['FIELD','Play',['Avatar','Field','Body','Compass','Meditative journeys']],
-  ['ENERGY','Play',['Avatar','Field','Body','Compass','Meditative journeys']],['COMPASS','Play',['Avatar','Field','Body','Compass','Meditative journeys']],
+  ['INTAKE','Play',['Avatar','Field','Body','Compass','Journeys']],['FIELD','Play',['Avatar','Field','Body','Compass','Journeys']],
+  ['ENERGY','Play',['Avatar','Field','Body','Compass','Journeys']],['COMPASS','Play',['Avatar','Field','Body','Compass','Journeys']],
   ['RITUAL','Flow',[]],['KNOW','Embody',null],['SUMMARY','Embody',null],
   /* CHANGED 1 January: the Intake tab is gone and its integer opens the Avatar's Refine CQ */
-  ['QUESTIONS','Play',['Avatar','Field','Body','Compass','Meditative journeys']],['ANALYTICS','Embody',null],['ACHIEVE','Embody',null],
+  ['QUESTIONS','Play',['Avatar','Field','Body','Compass','Journeys']],['ANALYTICS','Embody',null],['ACHIEVE','Embody',null],
   ['SETTINGS',null,[]],['PRACTITIONER',null,[]]];
  const EMB=['Knowledge base','Summary','Analytics','Achievements'];
 

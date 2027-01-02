@@ -134,7 +134,7 @@ var PP_PAGES={
  /* a ready made journey each, and Start opens it playing. MED_ACT.ready is the
     press the page's own picks make, the care note first on a first play. No
     line here says a sound mends anything */
- jrny:{nm:'Meditative journeys',why:'You lie down tired and your head keeps the meeting going. Pick one, close your eyes, and give your ears something else to follow.',
+ jrny:{nm:'Journeys',why:'You lie down tired and your head keeps the meeting going. Pick one, close your eyes, and give your ears something else to follow.',
   q:'Which one now?',picks:[
   ['Sleep','For lying down at night.','moon','sleep'],
   ['Anxious','For when you are wound up.','limbo','anxious'],

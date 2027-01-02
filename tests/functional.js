@@ -3294,7 +3294,7 @@ try{const nav=await page.evaluate(async()=>{
     want the avatar left of the field, but I want it to start on the field"
     (engine/core.js, TABDEF). That Play still lands on the Field is held just
     below, in nav.first. */
- ok(nav.play==='Avatar,Field,Body,Compass,Meditative journeys / Avatar,Field,Body,Compass,Meditative journeys',
+ ok(nav.play==='Avatar,Field,Body,Compass,Journeys / Avatar,Field,Body,Compass,Journeys',
   '22 December: Play reads Avatar, Field, Body, Compass, then Meditative journeys (26 December), Energetics hidden since 21 December, in the engine and the bar alike, '+nav.play);
  /* and Achievements last, 6 December (Compass and Achievements ca-20):
     every mark on it is a thing that happened, so it closes the section */

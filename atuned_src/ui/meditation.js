@@ -203,7 +203,7 @@ function medFace(){
  var s=document.querySelector('#sumhello svg');
  return '<span class="med-face" aria-hidden="true">'+(s?s.outerHTML:medSvg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>'))+'</span>';}
 function medSeg2(){
- return '<div class="med-seg" role="group" aria-label="Meditative journeys">'
+ return '<div class="med-seg" role="group" aria-label="Journeys">'
   +'<button type="button" data-med="door" data-arg="home" aria-pressed="'+(MEDV.view!=='att')+'">'+medSvg(MED_I.journeys)+'<span>Journeys</span></button>'
   +'<button type="button" data-med="door" data-arg="att" aria-pressed="'+(MEDV.view==='att')+'">'+medSvg(MED_I.att)+'<span>Attention</span></button></div>';}
 function medHomeHtml(){
