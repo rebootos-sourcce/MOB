@@ -666,6 +666,8 @@ function railInsight(r){
   INS_OUT=null; INS_KEY=''; medInsight(host); if(slot)slot.innerHTML=''; return;}
  r=r||computeSeen();
  INS_OUT=null;
+ /* the Body with nothing picked, or a seat's card pressed (bmRestPaint, ui/map.js) */
+ if(typeof bmRestPaint==='function'&&bmRestPaint(r,host)){INS_KEY=''; INS_HIST=[]; if(slot)slot.innerHTML=''; return;}
  /* a record nobody has read says nothing here: the doors are the one thing
     that speaks (#start), and a zero nobody entered is not a reading */
  if(r.unread){INS_KEY=''; INS_HIST=[]; insFollow(null,r); host.innerHTML=''; if(slot)slot.innerHTML=''; return;}

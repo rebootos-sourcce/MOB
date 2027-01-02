@@ -105,6 +105,8 @@ function rdOpen(){
   catch(e){go.scrollIntoView();}}
  return b;}
 function rdClose(){ANA_PICK=null;S.pin=null;
+ /* the Avatar's field point goes down with its card (avmFieldOpen, ui/avmenu.js) */
+ if(typeof AV!=='undefined'&&AV&&AV.fld){AV.fld=null; if(S.tab===TAB.INTAKE)setTimeout(renderAvatar,0);}
  document.body.classList.remove('imp-sel');
  if(typeof insClear==='function')insClear();
  /* AND BODY'S PICK GOES DOWN WITH THE ANSWER, now that Body answers here. The
@@ -534,13 +536,15 @@ function nodeDrillHtml(n,o){
    +(c.opp?esc(c.opp)+' installed <b>'+fmtPct('installed',n.rep)+'</b>. ':'')
    +'Left after that <b>'+fmtPct('weight',n.sq)+'</b>.'
    +(n.d?' It shows up as '+esc(n.d.toLowerCase())+'.':''))+'</p>'
-  +'<div class="pm-eye">The opposite</div><p class="ad-p">'
+  /* 2 January 2027: the four field points have no opposite, feed and hold what the
+     record says and nothing more. A line with nothing in it is left out, never
+     filled with a sentence about why */
+  +(anchorSeat(n)?'':'<div class="pm-eye">The opposite</div><p class="ad-p">'
   +(c.opp?'The other end of <b>'+c.nm.toLowerCase()+'</b> is <b>'+c.opp.toLowerCase()+'</b>. '
     +c.nm+' itself lives mainly at the '+c.addr.toLowerCase()+(c.loc?', in the '+esc(c.loc):'')
     +'. '+((S.replace[c.nm]||0)>=4?'You have '+c.opp.toLowerCase()+' partly installed.'
       :c.opp+' is what fills this address once it is emptied.')
-   :anchor?'A field address, with no poled axis under it. This one is an open ruling.'
-   :'No feeling is seated at this address yet, so no story can put charge here.')+'</p>'
+   :'No feeling is seated at this address yet, so no story can put charge here.')+'</p>')
   +actHtml(actOfAddr(n))
   /* in the Analytics trail, the feeling and the seat under this address are
      the next two steps down, round RB */
@@ -548,7 +552,7 @@ function nodeDrillHtml(n,o){
   /* WHAT AN ADDRESS FEEDS IS WHAT IS RUNNING ON IT, so below tier one it is the
      lock's own panel: "nothing compounds from here" would be a false statement
      about an address that feeds a saboteur */
-  +(lockSees('sab')
+  +(anchorSeat(n)&&!owners.length?'':lockSees('sab')
    ?(o.ana&&owners.length&&typeof anaPatRow==='function'
     ?'<div class="pm-eye">Feeds '+owners.length+'</div><div class="ad-rows">'
      +owners.slice(0,8).map(anaPatRow).join('')+'</div>'
@@ -581,7 +585,7 @@ function nodeDrillHtml(n,o){
    +'Let this go</button>'
    +'<span class="ad-prot-n">'+esc(n.k)+', '+(c.nm?esc(c.nm)+' toward '+esc(c.opp):'this address')
    +'. Four channels, twenty five lines.</span></div>';
- else
+ else if(!anchorSeat(n))
   h+='<p class="ad-p">Nothing is held here, so there is nothing to release. '
    +'The protocol opens once this address is carrying.</p>';
  return h;}
@@ -599,6 +603,7 @@ function nodeDrillHtml(n,o){
 function nodeStories(n){
  if(typeof kbpCss==='function')kbpCss();
  var list=(typeof atomIndex==='function')?((atomIndex()||{})[n.i]||[]):[];
+ if(!list.length&&anchorSeat(n))return '';
  if(!list.length)
   return '<div class="ad-stw"><div class="pm-eye">Your stories here</div><p class="ad-p">'
    +'Nothing you have written has landed here yet.</p></div>';

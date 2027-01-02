@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8407 29e14b64 2027-01-02 05:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v8417 3a7efd86 2027-01-02 06:34"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -2471,9 +2471,10 @@ body:not(.tab-field) .pol2{display:none}
    of the block and the block read as two things */
 .start>.pm-eye{margin:0 0 10px}
 .start[hidden]{display:none}
-.stbtn{display:block;width:100%;text-align:left;background:var(--sunk);border:1px solid var(--edge);
+.stbtn,.avi-c{display:block;width:100%;text-align:left;background:var(--sunk);border:1px solid var(--edge);
  border-radius:var(--r-s);padding:11px 13px;margin-bottom:7px;cursor:pointer;
  font:inherit;color:var(--ink);min-height:var(--tap)}
+.avi-c{box-sizing:border-box;cursor:default}
 .stbtn:hover{border-color:var(--gold);background:var(--panel-2)}
 .stbtn b{display:block;font-size:14px;font-weight:600;margin-bottom:3px}
 .stbtn span{display:block;font-size:12.5px;line-height:1.5;color:var(--dim)}
@@ -13221,18 +13222,18 @@ html body.tab-field #accbtn .v,html body.tab-field .fzoom .fb-v{position:static!
 html body.tab-field #fdock>#keytop,html body.tab-field #fdock>.fdrow,html body.tab-field #fdock>#fdial,
 html body.tab-field #fdock>#actbar,html body.tab-field #fdock>#keylo{display:none!important}
 html body.tab-field #frows{display:flex;flex-direction:column;gap:0;margin:4px 0 0}
-html body.tab-field .fr-s{display:flex;flex-direction:column;padding:7px 0 5px;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}
-html body.tab-field .fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:var(--tw-mid,#57504A);margin:0 0 3px}
-html body.tab-field .fr-r{display:grid;grid-template-columns:20px 82px minmax(0,1fr) 44px;align-items:center;column-gap:10px;
+html body:is(.tab-field,.tab-intake) .fr-s{display:flex;flex-direction:column;padding:7px 0 5px;border-top:1px solid var(--tw-hair-10,rgba(27,23,20,.10))}
+html body:is(.tab-field,.tab-intake) .fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.02em;color:var(--tw-mid,#57504A);margin:0 0 3px}
+html body:is(.tab-field,.tab-intake) .fr-r{display:grid;grid-template-columns:20px 82px minmax(0,1fr) 44px;align-items:center;column-gap:10px;
  width:100%;height:25px;min-height:0;margin:0;padding:0;border:0;border-radius:6px;background:none;box-shadow:none;color:var(--tw-ink,#1B1714);
  font:500 13px/18px var(--sans,inherit);text-align:left;cursor:default;font-variant-numeric:tabular-nums}
-html body.tab-field button.fr-r{cursor:pointer}
-html body.tab-field button.fr-r:hover{background:var(--tw-wash-4,rgba(27,23,20,.04))}
-html body.tab-field .fr-r:focus-visible,html body.tab-field .fr-sw:focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:1px}
-html body.tab-field .fr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--c)}
-html body.tab-field .fr-i svg{width:18px;height:18px}
-html body.tab-field .fr-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body.tab-field .fr-v{justify-self:end;font-size:14px;font-weight:500;color:var(--tw-ink,#1B1714)}
+html body:is(.tab-field,.tab-intake) button.fr-r{cursor:pointer}
+html body:is(.tab-field,.tab-intake) button.fr-r:hover{background:var(--tw-wash-4,rgba(27,23,20,.04))}
+html body:is(.tab-field,.tab-intake) .fr-r:focus-visible,html body.tab-field .fr-sw:focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:1px}
+html body:is(.tab-field,.tab-intake) .fr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--c)}
+html body:is(.tab-field,.tab-intake) .fr-i svg{width:18px;height:18px}
+html body:is(.tab-field,.tab-intake) .fr-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body:is(.tab-field,.tab-intake) .fr-v{justify-self:end;font-size:14px;font-weight:500;color:var(--tw-ink,#1B1714)}
 html body.tab-field .fr-fl .fr-flr{grid-template-columns:20px minmax(0,1fr) 44px}
 html body.tab-field .fr-fl .fr-flr .fr-i{color:var(--tw-ink,#1B1714)}
 html body.tab-field .fr-sws{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:6px}
@@ -13381,16 +13382,16 @@ html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=ener
 html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd .lsec-ic{display:none}
 html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd:hover{color:var(--tw-mid,#57504A);background:none}
 html body:is(.tab-field,.tab-summary,.tab-questions) #lpanel>.lsec[data-sec=energetics]>.lsec-hd i{width:7px;height:7px;margin-right:6px;border-width:0 2px 2px 0;border-style:solid;border-color:currentColor;transform:rotate(45deg)}
-html body.tab-field .lb-row{margin:12px -4px 0;padding:12px 0;border-top:1px solid var(--tw-line-eceae7,#ECEAE7);border-bottom:1px solid var(--tw-line-eceae7,#ECEAE7)}
-html body.tab-field .lb::before{inset:6px 4px;background:var(--tw-raise,#FFFFFF);border:1px solid var(--tw-line-ece9e5,#ECE9E5);box-shadow:none}
+html body:is(.tab-field,.tab-intake) .lb-row{margin:12px -4px 0;padding:12px 0;border-top:1px solid var(--tw-line-eceae7,#ECEAE7);border-bottom:1px solid var(--tw-line-eceae7,#ECEAE7)}
+html body:is(.tab-field,.tab-intake) .lb::before{inset:6px 4px;background:var(--tw-raise,#FFFFFF);border:1px solid var(--tw-line-ece9e5,#ECE9E5);box-shadow:none}
 /* RULES 141 AND 221, 21 December, his words: "if I press it, then it inverts", "On is
    black, everywhere... Never blue for on." Off is a white button with a black mark, on is
    a black button with a white mark. The comp (round 14) drew the off mark grey and the on
    state white; both predate the rulings, so the grey mark and the white on state are gone. */
-html body.tab-field .lb{color:var(--tw-ink,#1B1714)}
-html body.tab-field .lb[aria-pressed="true"]{color:var(--tw-on-ink,#FFFFFF)}
-html body.tab-field .lb[aria-pressed="true"]::before{background:var(--tw-ink-fill,#1B1714);border-color:var(--tw-ink,#1B1714)}
-@media (hover:hover){html body.tab-field .lb:hover::before{border-color:var(--tw-dim,#8F8881)}html body.tab-field .lb[aria-pressed="true"]:hover::before{border-color:var(--tw-ink,#1B1714)}}
+html body:is(.tab-field,.tab-intake) .lb{color:var(--tw-ink,#1B1714)}
+html body:is(.tab-field,.tab-intake) .lb[aria-pressed="true"]{color:var(--tw-on-ink,#FFFFFF)}
+html body:is(.tab-field,.tab-intake) .lb[aria-pressed="true"]::before{background:var(--tw-ink-fill,#1B1714);border-color:var(--tw-ink,#1B1714)}
+@media (hover:hover){html body:is(.tab-field,.tab-intake) .lb:hover::before{border-color:var(--tw-dim,#8F8881)}html body.tab-field .lb[aria-pressed="true"]:hover::before{border-color:var(--tw-ink,#1B1714)}}
 /* THE DRILL CARD ON THE PLATE, 22 December. A Field row that has a reading of its own (Energy,
    Action, Orientation, Flow) opens it in the right rail as a card, and the card wore a gold wash
    (rgba 223,204,126) that reads beige on Snow. Snow is the only lighting and has no cream: the
@@ -13417,20 +13418,20 @@ html body #rpanel .bm-val .nv5,html body #rpanel .bm-val .nv5 svg{flex:0 0 28px;
 html body #rpanel .rd-card .rd-top{background:linear-gradient(var(--tw-raise,#FFFFFF) 72%,rgba(255,255,255,0))}
 html body.tab-field #fdock{flex:1 0 auto;display:flex;flex-direction:column;margin:0;padding:0;min-height:0}
 html body.tab-field #frows{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;margin:0}
-html body.tab-field .fr-s{padding:13px 0 0;border-top:1px solid var(--tw-line-eceae7,#ECEAE7);display:block}
-html body.tab-field .fr-s:first-child{border-top:0;padding-top:12px}
-html body.tab-field .fr-h,html body.st-full #stleft h2.fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--tw-dim,#6F675F);margin:0 0 8px}
-html body.tab-field .fr-r,html body.st-full #stleft .st-pl.fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:-12px 0 -4px;padding:12px 0;font:var(--w-nav) 13px/18px var(--sans,inherit);color:var(--tw-mid,#57504A)}
-html body.tab-field .fr-s>.fr-r:last-child,html body.tab-field .fr-fl>.fr-flr,html body.st-full #stleft .st-pl-row>.st-pl.fr-r:last-child{margin-bottom:-12px}
-html body.tab-field button.fr-r:hover{background:none}
-html body.tab-field button.fr-r:hover .fr-n,html body.st-full #stleft .st-pl.fr-r:hover .fr-n{color:var(--tw-ink,#1B1714)}
-html body.tab-field .fr-i,html body.st-full #stleft .st-pl.fr-r .fr-i{width:20px;height:20px}
-html body.tab-field .fr-i svg,html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:20px;height:20px}
-html body.tab-field .fr-n,html body.st-full #stleft .st-pl.fr-r .fr-n{flex:none;overflow:visible;width:auto}
+html body:is(.tab-field,.tab-intake) .fr-s{padding:13px 0 0;border-top:1px solid var(--tw-line-eceae7,#ECEAE7);display:block}
+html body:is(.tab-field,.tab-intake) .fr-s:first-child{border-top:0;padding-top:12px}
+html body:is(.tab-field,.tab-intake) .fr-h,html body.st-full #stleft h2.fr-h{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--tw-dim,#6F675F);margin:0 0 8px}
+html body:is(.tab-field,.tab-intake) .fr-r,html body.st-full #stleft .st-pl.fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:-12px 0 -4px;padding:12px 0;font:var(--w-nav) 13px/18px var(--sans,inherit);color:var(--tw-mid,#57504A)}
+html body:is(.tab-field,.tab-intake) .fr-s>.fr-r:last-child,html body.tab-field .fr-fl>.fr-flr,html body.st-full #stleft .st-pl-row>.st-pl.fr-r:last-child{margin-bottom:-12px}
+html body:is(.tab-field,.tab-intake) button.fr-r:hover{background:none}
+html body:is(.tab-field,.tab-intake) button.fr-r:hover .fr-n,html body.st-full #stleft .st-pl.fr-r:hover .fr-n{color:var(--tw-ink,#1B1714)}
+html body:is(.tab-field,.tab-intake) .fr-i,html body.st-full #stleft .st-pl.fr-r .fr-i{width:20px;height:20px}
+html body:is(.tab-field,.tab-intake) .fr-i svg,html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:20px;height:20px}
+html body:is(.tab-field,.tab-intake) .fr-n,html body.st-full #stleft .st-pl.fr-r .fr-n{flex:none;overflow:visible;width:auto}
 /* the comp's CQ row is the lit one: its word in ink, DQ and the rest in the mid grey */
-html body.tab-field .fr-r[data-q=cq][data-tip-k=CQ] .fr-n{color:var(--tw-ink,#1B1714)}
-html body.tab-field .fr-r.lit .fr-n{color:var(--tw-ink,#1B1714)}
-html body.tab-field .fr-v,html body.st-full #stleft .st-pl.fr-r .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
+html body:is(.tab-field,.tab-intake) .fr-r[data-q=cq][data-tip-k=CQ] .fr-n{color:var(--tw-ink,#1B1714)}
+html body:is(.tab-field,.tab-intake) .fr-r.lit .fr-n{color:var(--tw-ink,#1B1714)}
+html body:is(.tab-field,.tab-intake) .fr-v,html body.st-full #stleft .st-pl.fr-r .fr-v{position:absolute;right:0;top:12px;width:44px;height:20px;display:flex;align-items:center;justify-content:flex-end;
  font:600 15px/20px var(--sans,inherit);font-variant-numeric:tabular-nums;color:var(--tw-ink,#1B1714)}
 /* the Field's rows hold a word, an arrow and five dots where the figure stood */
 html body.tab-field #frows .fr-v{width:auto;gap:5px;font:500 11px/20px var(--sans,inherit);color:var(--tw-mid,#57504A);white-space:nowrap}
@@ -13660,16 +13661,16 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ich-nv svg:not(#_){width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel .ich-pc:not(#_){font-size:calc(20px * var(--tk))!important}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #rdrill-none:not(#_){font-size:calc(13px * var(--tk))}
-html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
-html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
-html body.tab-field :is(#lpanel,#rpanel,.top) .fr-v{font-size:calc(14px * var(--tk))}
+html body:is(.tab-field,.tab-intake) :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
+html body:is(.tab-field,.tab-intake) :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(18px * var(--tk));height:calc(18px * var(--tk))}
+html body:is(.tab-field,.tab-intake) :is(#lpanel,#rpanel,.top) .fr-v{font-size:calc(14px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #insharm:not(#_){font-size:calc(13px * var(--tk))}
 html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary, .tab-analytics, .tab-achieve, .tab-questions, .tab-games) #rpanel #sumhello:not(#_){font-size:calc(13px * var(--tk))}
 html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd:not(#_){font-size:calc(11px * var(--tk))}
 html body.tab-field #lpanel > .lsec[data-sec="energetics"] > .lsec-hd > span:not(#_){font-size:calc(11px * var(--tk))}
-html body.tab-field :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
-html body.tab-field :is(#lpanel,#rpanel,.top) .fr-r{font-size:calc(13px * var(--tk))}
-html body.tab-field :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
+html body:is(.tab-field,.tab-intake) :is(#lpanel,#rpanel,.top) .fr-h{font-size:calc(11px * var(--tk))}
+html body:is(.tab-field,.tab-intake) :is(#lpanel,#rpanel,.top) .fr-r{font-size:calc(13px * var(--tk))}
+html body:is(.tab-field,.tab-intake) :is(#lpanel,#rpanel,.top) .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
 html body.st-full #stleft h2.fr-h{font-size:calc(11px * var(--tk))}
 html body.st-full #stleft .st-pl.fr-r{font-size:calc(13px * var(--tk))}
 html body.st-full #stleft .st-pl.fr-r .fr-i svg{width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
@@ -13917,182 +13918,163 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:var(--tw-
 /* the points on the figure: round, one mark per seat, no glow */
 }
 /* ============================================================
-   THE AVATAR'S LEFT MENU, 1 January 2027 (ui/avmenu.js). Four tiles, the three
-   layers, one bar, and the lit tile's own card under it. One system: corners 14
-   on a block and 20 on a card, gaps 8 inside and 16 between, and the grounds
-   --af --am --ar --ap --at --ab --aon come from AVM_TONE: day for Becoming,
-   night for Releasing, plain for the other three tiles.
+   THE AVATAR'S LEFT MENU, IN THE FIELD'S OWN PARTS, 2 January 2027 (ui/avmenu.js). His words: "that whole left menu, it
+   looks like nothing else in the rest of the site." White ground, the Field's tile strip (.lb-row, .lb), its sections and
+   rows (.fr-s, .fr-h, .fr-r: the Field's rules take this page in by name), the nav's pill switch and the site's small chip.
+   Nothing here paints a ground of its own. THE AVATAR'S INSIGHT (ui/avinsight.js) is the Field's column, and its cards
+   share .stbtn's own rule.
    ============================================================ */
+#avrail,html body.tab-intake #rpanel{--af:transparent;--am:var(--ink);--at:var(--ink);--ab:var(--sunk);--ar:var(--edge);--ap:transparent;--aon:var(--bg)}
 #avrail button:where([class^="avr-"]){margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font:inherit;letter-spacing:inherit;min-height:0;cursor:pointer;text-align:left}
-#avrail{container-type:inline-size;font:400 16px/20px var(--sans,inherit);color:var(--tw-ink,var(--tw-ink,#1B1714))}
+#avrail{display:flex;flex-direction:column;container-type:inline-size;font:450 13px/18px var(--sans,inherit);color:var(--ink)}
 #avrail svg{display:block;flex:none}
 #avrail .avr-ln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-#avrail button:focus-visible,#avrail input:focus-visible{outline:3px solid #2F8FB3;outline-offset:2px}
-.avr-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;flex:none}
-#avrail .avr-tile{position:relative;height:68px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:14px;line-height:16px;letter-spacing:-.02em;white-space:nowrap}
-#avrail .avr-tile:hover{background:var(--tw-wash-4,rgba(27,23,20,.04))}
-#avrail .avr-tile.avr-on{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);box-shadow:none}
+#avrail button:focus-visible,#avrail input:focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:1px}
+/* the strip: the Field's tile, its radius, height and gap, with the name under it */
+#avrail .avr-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;margin:0 -4px;padding:0 0 8px;border-top:0;flex:none}
+.avr-tiles,.avr-lays{display:contents}
+#avrail :is(.avr-strip,.avr-kinds) .lb{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-width:0;height:52px;padding:5px 0 0;margin:0;border:0;background:none;cursor:pointer}
+#avrail :is(.avr-strip,.avr-kinds) .lb::before{inset:0 4px auto 4px;height:32px}
+#avrail :is(.avr-strip,.avr-kinds) .lb>svg{width:21px;height:21px;stroke-width:1.8}
+#avrail :is(.avr-strip,.avr-kinds) .lb>span:not(.lk-mk){position:relative;font:600 11px/14px var(--sans,inherit);letter-spacing:-.01em;color:var(--mid);white-space:nowrap}
+#avrail .avr-lay>svg{height:18px!important;margin:1.5px 0}
+/* the four pages of the menu: black, and the one that is up is the nav's light blue */
+html body #avrail .avr-tile{color:var(--tw-on-ink,#FFFFFF)}
+html body #avrail .avr-tile::before{background:var(--tw-ink-fill,#1B1714);border-color:var(--tw-ink,#1B1714)}
+html body #avrail .avr-tile[aria-pressed=true]{color:var(--nav-on)}
+html body #avrail .avr-tile[aria-pressed=true]::before{background:var(--nav-pill);border-color:var(--nav-pill)}
 /* a ring while something waits there: a quest to answer, or a question from SeaQ */
-#avrail .avr-tile[data-avq=wait]::after{content:"";position:absolute;inset:0;border:2px solid var(--tw-bad,#D14743);border-radius:14px;pointer-events:none}
+#avrail .avr-tile[data-avq=wait]::after{content:"";position:absolute;left:1px;right:1px;top:-3px;height:38px;border:2px solid var(--tw-bad,#D14743);border-radius:12px;box-sizing:border-box;pointer-events:none}
 #avrail .avr-tile[data-avtile=quest][data-avq=wait]::after{border-color:#2FB584}
-.avr-lays{margin-top:8px;height:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:14px;box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));flex:none}
-#avrail .avr-lay{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;font-size:15px;border-radius:14px}
-#avrail .avr-lay>*{opacity:.45}#avrail .avr-lay.avr-on>*{opacity:1}
-.avr-lay+.avr-lay::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--tw-wash-10,rgba(27,23,20,.10))}
-.avr-lay.avr-on::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;border-radius:999px;background:var(--l)}
-.avr-bar{margin:16px 0;height:1px;background:var(--tw-wash-22,rgba(27,23,20,.22));flex:none}
-.avr-low{display:flex;flex-direction:column;color:var(--at);flex:none;--ink:var(--at);--edge:var(--ar);--sunk:var(--ar);--gold:var(--at);--accent:var(--at);--on-accent:var(--af)}
-/* inside what scrolls the ring is drawn on the inside, so an edge never cuts it */
-#avrail :is(.avr-rows,.avr-sheet) :is(button,input):focus-visible{outline-offset:-3px}
-/* the two sides, one always lit, and the lit one runs into the card */
-.avr-sw{display:flex;gap:8px;height:68px;flex:none}
-#avrail .avr-half{display:flex;align-items:center;justify-content:center;gap:8px;height:60px;flex:0 0 138px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--tw-hair-10,rgba(27,23,20,.10));background:var(--tw-raise,#FFFFFF);color:var(--tw-mid,#4B4A5E);font-size:16px;font-weight:500;letter-spacing:-.01em}
-#avrail .avr-half.avr-on{position:relative;height:68px;flex:1;border-radius:20px 20px 0 0;background:var(--af);color:var(--am);box-shadow:none;font-size:20px;gap:12px}
-.avr-half.avr-on::after{content:"";position:absolute;bottom:0;width:14px;height:14px}
-.avr-be .avr-half.avr-on::after{right:-14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--af) 14px)}
-.avr-rel .avr-half.avr-on::after{left:-14px;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--af) 14px)}
-.avr-card{background:var(--af);border-radius:20px;padding:16px;display:flex;flex-direction:column}
-.avr-be+.avr-card{border-top-left-radius:0}.avr-rel+.avr-card{border-top-right-radius:0}
-.avr-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin-bottom:16px}
-/* Questions across the top, the two tests side by side under it: three in a row broke each test's name over two lines */
-.avr-three:has(>[data-avtalk]){grid-template-columns:repeat(2,minmax(0,1fr))}
-#avrail .avr-three>.avr-go[data-avtalk]{grid-column:1/-1;flex-direction:row;height:52px;gap:12px}
-#avrail .avr-sub,#avrail .avr-go{height:84px;border-radius:14px;color:#15110F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;line-height:18px}
-#avrail .avr-go{background:var(--ab);gap:12px}#avrail .avr-go svg{width:26px;height:26px;stroke-width:1.7}#avrail .avr-go.avr-on{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF)}
-#avrail .avr-sub.avr-on{box-shadow:0 0 0 2px var(--af),0 0 0 5px var(--at)}
-/* Warrior, Creator and Leader are small tags, the mark and the word on one line, 2 January 2027 (his words: "these tag icons
-   are just taking up a lot of fucking space. What if we have 6 of them"). Six take two rows inside the height three took */
-#avrail .avr-three>.avr-sub{height:44px;flex-direction:row;gap:4px;border-radius:999px;font-size:14px;white-space:nowrap;min-width:0}
-#avrail .avr-three>.avr-sub svg{width:16px;height:16px;flex:none}
-.avr-three:has(>.avr-sub){row-gap:4px}
-#avrail .avr-three:has(>.avr-sub:nth-child(4))>.avr-sub{height:40px}
+@container (max-width:359px){#avrail .avr-strip{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.avr-low{display:flex;flex-direction:column;flex:none}
+/* Becoming and Releasing: the nav's own pill switch */
+.avr-sw{display:flex;height:44px;flex:none;border-radius:999px;background:linear-gradient(var(--nav-track),var(--nav-track)) 0 50%/100% 40px no-repeat}
+#avrail .avr-half{flex:1 1 0;height:44px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:8px;border:4px solid transparent;border-radius:999px;background-clip:padding-box;font:550 13px/18px var(--sans,inherit);color:var(--ink)}
+#avrail .avr-half.avr-on{background:var(--nav-pill);background-clip:padding-box;color:var(--nav-on)}
+.avr-card{display:flex;flex-direction:column}
+/* Warrior, Creator and Leader: a section label and the same tile, six to a row, in the Compass's deep seat colors */
+#avrail .avr-kinds{border-top:1px solid var(--tw-line-eceae7,#ECEAE7);margin-top:8px;padding-top:12px;flex:none}
+#avrail .avr-kinds>.fr-h{margin:0 0 8px}
+html body.snowdark #avrail .avr-sub{color:var(--tw-on-ink,#FFFFFF)}
+html body.snowdark #avrail .avr-kinds{border-top-color:rgb(41,49,52)}
+#avrail :is(.avr-refine,.avr-purpose,.avr-quest) .avr-card>.fr-s:first-child{border-top:0;margin-top:0}
+.avr-kinds>.avr-three{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));row-gap:4px;margin:0}
+@container (max-width:319px){#avrail .avr-kinds .lb>span{letter-spacing:-.03em;font-size:10.5px}}
+html body #avrail .avr-sub{color:var(--tw-on-ink,#FFFFFF)}
+html body #avrail .avr-sub::before{background:var(--tile);border-color:var(--tile)}
+html body #avrail .avr-sub[aria-pressed=true]::before{background:var(--tile);border-color:var(--tile);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--nav-pill)}
+/* the rows are the Field's (.fr-r). A section's hairline, no line between two rows */
 .avr-rows{display:flex;flex-direction:column;scrollbar-width:none}.avr-rows::-webkit-scrollbar,.avr-sheet::-webkit-scrollbar{display:none}
-.avr-g{border-top:1px solid var(--ar);flex:none}.avr-g:first-child,.avr-g.avr-open,.avr-g.avr-open+.avr-g{border-color:transparent}
-.avr-g.avr-open{border-radius:14px;background:var(--ap)}
-#avrail .avr-r{width:100%;height:56px;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;column-gap:16px;padding:0 8px;font-size:16px;border-radius:14px}
-#avrail .avr-r>svg{justify-self:center}
-#avrail .avr-r:hover{background:var(--ar)}#avrail .avr-open>.avr-r:hover{background:none}
-.avr-e{display:flex;align-items:center;gap:8px;font-size:15px}.avr-no{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
-.avr-bd{padding:0 8px 16px}.avr-qb>p{margin:0;font-size:15px}.avr-its{padding-bottom:8px}
-.avr-kept{margin:0 0 16px;font-size:15px;line-height:20px}.avr-kept:last-child{margin-bottom:0}
-.avr-tags{display:flex;flex-wrap:wrap;gap:8px}
-.avr-tg{height:44px;max-width:100%;border-radius:999px;display:flex;align-items:center;padding-left:16px;font-size:15px;background:var(--cf,var(--ab));box-shadow:inset 0 0 0 1px var(--cs,var(--ar))}
-#avrail .avr-x{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px}
-#avrail .avr-sg,#avrail .avr-ad{height:44px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;font-size:15px}
-#avrail .avr-sg{border:1px dashed var(--cs)}#avrail .avr-ad{background:var(--at);color:var(--af);font-weight:500}
-#avrail .avr-in{width:100%;height:44px;box-sizing:border-box;margin:0;border:0;border-radius:14px;padding:0 16px;font:400 16px/20px var(--sans,inherit);color:var(--at);background:var(--ab);box-shadow:inset 0 0 0 1px var(--am)}
-#avrail .avr-in::placeholder{color:var(--at);opacity:.7}
-.avr-pick{width:100%;max-height:340px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;scrollbar-width:thin;scrollbar-color:var(--am) transparent}
-.avr-nil{font-size:15px;line-height:44px;padding:0 8px}
+#avrail .avr-rows.fr-s{display:flex;flex-direction:column;margin-top:8px;padding:12px 0 2px}
+.avr-g{flex:none}
+#avrail .fr-r{flex:none}
+#avrail .fr-r>.fr-v{width:auto;white-space:nowrap;gap:6px}
+#avrail .fr-r>.fr-v>svg{width:18px;height:18px}
+#avrail .avr-field .fr-r .fr-n{color:var(--mid)}#avrail .avr-field .fr-i{color:var(--dim)}
+.avr-bd{padding:8px 0 8px 30px;margin-bottom:4px}.avr-qb>p{margin:0}.avr-field>.avr-bd{padding:0 0 0 0}
+.avr-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin-bottom:8px}
+/* Questions across the top, the two tests side by side under it: three in a row broke each test's name over two lines */
+.avr-three:has(>[data-avtalk]){grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}
+#avrail .avr-three>.avr-go[data-avtalk]{grid-column:1/-1;flex-direction:row;height:44px;gap:12px}
+#avrail .avr-go{height:64px;border-radius:var(--r-s);border:1px solid var(--edge);background:var(--sunk);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:550 13px/18px var(--sans,inherit)}
+#avrail .avr-go svg{width:20px;height:20px;stroke-width:1.7}#avrail .avr-go.avr-on{background:var(--tw-ink-fill,#1B1714);border-color:var(--tw-ink,#1B1714);color:var(--tw-on-ink,#FFFFFF)}
+.avr-kept{margin:0 0 8px;font:450 13px/18px var(--sans,inherit);color:var(--mid)}.avr-kept:last-child{margin-bottom:0}
+.avr-tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.avr-tg{height:28px;max-width:100%;display:inline-flex;align-items:center;padding:0 0 0 10px!important}
+#avrail .avr-x{width:44px;height:44px;margin:-8px -8px -8px -8px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:999px}
+#avrail .avr-sg,#avrail .avr-ad{height:44px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;padding:0 12px}
+#avrail .avr-sg{border:1px dashed var(--cs)}#avrail .avr-ad{background:var(--ink);color:var(--bg);font-weight:600}
+#avrail .avr-in{width:100%;height:44px;box-sizing:border-box;margin:0;border:1px solid var(--edge-2);border-radius:var(--r-s);padding:0 12px;font:400 16px/20px var(--sans,inherit);color:var(--ink);background:var(--sunk)}
+#avrail .avr-in::placeholder{color:var(--mid)}
+.avr-pick{width:100%;max-height:340px;overflow:auto;display:flex;flex-wrap:wrap;gap:8px;scrollbar-width:thin}
+.avr-nil{line-height:44px;padding:0 8px}
 .avr-sheet{scrollbar-width:none}
-#avrail .avr-bk{height:44px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;color:var(--am)}
-#avrail .avr-sheet h3{margin:0;font:600 20px/25px var(--sans,inherit);color:inherit}
-#avrail h4{margin:16px 0 8px;font:600 16px/20px var(--sans,inherit);color:inherit}
+#avrail .avr-bk{height:44px;display:flex;align-items:center;gap:8px;font-weight:600}
+#avrail .avr-sheet h3{margin:0;font:600 14px/20px var(--sans,inherit);color:inherit}
+#avrail h4{margin:16px 0 8px;font:600 11px/14px var(--sans,inherit);letter-spacing:.04em;color:var(--mid)}
 .avr-sec{margin-bottom:16px;flex:none}.avr-sec:last-child{margin-bottom:0}#avrail .avr-sec>h4{margin-top:0}
-.avr-it,#avrail .avr-it{min-height:44px;border-radius:14px;background:var(--ab);display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;font-size:15px;line-height:20px;padding:0 0 0 16px;margin-bottom:8px}
-.avr-it>span{padding:12px 0;overflow-wrap:anywhere}.avr-it.avr-dim{background:var(--af)}
-#avrail .avr-it.avr-dash{background:none;border:1px dashed var(--am);width:100%;grid-template-columns:16px minmax(0,1fr);gap:8px;padding:0 16px}
-.avr-dot{display:block;width:10px;height:10px;border-radius:999px;background:var(--at);margin-right:8px}
-.avr-law{display:grid;grid-template-columns:118px minmax(0,1fr);align-items:center;font-size:15px;min-height:32px;padding:0 8px 0 0}
+.avr-it,#avrail .avr-it{min-height:44px;border-radius:var(--r-s);border:1px solid var(--edge);background:var(--sunk);display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;padding:0 0 0 12px;margin-bottom:8px}
+.avr-it>span{padding:12px 0;overflow-wrap:anywhere}
+#avrail .avr-it.avr-dash{background:none;border:1px dashed var(--edge-2);width:100%;grid-template-columns:16px minmax(0,1fr);gap:8px;padding:0 12px}
+.avr-dot{display:block;width:8px;height:8px;border-radius:999px;background:var(--ink)}
+.avr-law{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;min-height:32px}
 .avr-law i{display:block;height:8px;border-radius:999px;background:var(--ar);overflow:hidden}.avr-law b{display:block;height:8px;border-radius:999px}
 .avr-tys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-#avrail .avr-ty{height:44px;border-radius:14px;background:var(--ab);font-size:14px;text-align:center}
+#avrail .avr-ty{height:44px;border-radius:var(--r-s);background:var(--sunk);font-size:12.5px;text-align:center}
 #avrail .avr-ty.qst-two{box-shadow:inset 0 0 0 2px var(--tw-ink,#1B1714)}#avrail .avr-ty.avr-on{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF);box-shadow:none}
-.avr-purpose .avr-r,#avrail .avr-purpose .avr-r{height:50px}
 /* a quest's name takes a second line when it needs one, and the row grows with it */
-#avrail .avr-rows.qst .avr-r{height:auto;min-height:48px;padding-top:8px;padding-bottom:8px;line-height:20px}
-/* the turn from one side to the other: the lit half slides over, its mark is drawn, and the grounds change under them */
+#avrail .avr-rows.qst .fr-r{height:auto;min-height:44px;padding-right:56px}#avrail .avr-rows.qst .fr-r .fr-n{flex:1 1 0;white-space:normal;min-width:0}
+/* the turn from one side to the other: the lit half slides over and its mark is drawn */
 [data-avturn] .avr-half.avr-on{animation:avrSlide 320ms cubic-bezier(.4,0,.2,1)}
 [data-avturn=rel] .avr-half.avr-on{--avr-dx:-60px}[data-avturn=be] .avr-half.avr-on{--avr-dx:60px}
 [data-avturn] .avr-half.avr-on path{stroke-dasharray:1;animation:avrMark 420ms cubic-bezier(.4,0,.2,1)}
-[data-avturn] .avr-card{animation:avrTone 400ms ease-out}
 @keyframes avrSlide{from{transform:translateX(var(--avr-dx));opacity:.4}to{transform:none;opacity:1}}
 @keyframes avrMark{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 @keyframes avrTone{from{opacity:.25}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){[data-avturn] :is(.avr-half.avr-on,.avr-card){animation:avrTone 200ms ease-out!important}}
-/* a narrow rail: a 1440 screen, or a small phone */
-@container (max-width:320px){#avrail .avr-half{flex-basis:124px;font-size:15px}#avrail .avr-half.avr-on{font-size:18px;gap:8px}}
+@media (prefers-reduced-motion:reduce){[data-avturn] .avr-half.avr-on{animation:avrTone 200ms ease-out!important}}
 @media (min-width:901px){
 .avr-low,.avr-card{flex:1 1 auto;min-height:0}
 .avr-rows,.avr-sheet{flex:1 1 auto;min-height:0;overflow-y:auto}
+/* the Field's own pitch, 45 a row, drawing in to 28 (the row's own overlap) where the screen is short */
+#avrail .avr-seats>.avr-g{flex:0 1 45px;min-height:28px}
+#avrail .avr-seats>.avr-g.avr-open{flex:0 0 auto}
+#avrail .avr-seats>.avr-g.avr-open>.avr-bd{padding-bottom:16px}
 }
-/* under 1000 high all seven rows still stand in sight, and shorter than that the bar says there is more */
-@media (min-width:901px) and (max-height:999px){#avrail :is(.avr-sub,.avr-go){height:68px;gap:4px}#avrail .avr-sub svg{width:32px;height:32px}#avrail .avr-r,#avrail .avr-purpose .avr-r{height:44px}}
-@media (min-width:901px) and (max-height:999px){.avr-rows,.avr-sheet{scrollbar-width:thin;scrollbar-color:var(--am) transparent}:is(.avr-rows,.avr-sheet)::-webkit-scrollbar{display:block;width:6px}}
-/* 800 high is a common laptop: everything over the seven points draws in, so Sacral and Root are not left under the screen's
-   foot. No press goes under 44 */
-@media (min-width:901px) and (max-height:860px){#avrail .avr-tile{height:48px;gap:2px}.avr-bar{margin:6px 0}
-.avr-sw{height:52px}#avrail .avr-half{height:44px}#avrail .avr-half.avr-on{height:52px;font-size:18px}
-#avrail .avr-card{padding-top:8px;padding-bottom:8px}#avrail .avr-three{margin-bottom:8px}#avrail :is(.avr-sub,.avr-go){height:52px;gap:0}#avrail .avr-sub svg{width:28px;height:28px}
-/* Whole's own words stay on one line here, the next one cut at the edge and swiped to: two lines of them put Root under the foot */
-.avr-rows [data-avrow=whole]+.avr-bd .avr-tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.avr-rows [data-avrow=whole]+.avr-bd .avr-tg{flex:none}}
-@media (min-width:901px) and (max-height:999px){#avrail .avr-three:has(>.avr-sub:nth-child(4))>.avr-sub{height:32px}}
-@media (min-width:901px) and (max-height:860px){#avrail .avr-three:has(>.avr-sub:nth-child(4))>.avr-sub{height:24px}}
-@container (max-width:320px){#avrail .avr-tile{font-size:13px;letter-spacing:-.03em}}
-#avrail{display:flex;flex-direction:column}
+/* the Field's row rules are the desktop's. On a phone the same row, said here, a finger tall and with no overlap */
+@media (max-width:900px){
+#avrail .fr-r{position:relative;display:flex;align-items:center;gap:10px;width:100%;height:44px;box-sizing:border-box;margin:0;padding:0;border:0;background:none;color:var(--mid);text-align:left;font:550 13px/18px var(--sans,inherit);cursor:pointer}
+#avrail .fr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;color:var(--c,var(--ink))}#avrail .fr-i svg{width:20px;height:20px}
+#avrail .fr-n{white-space:nowrap;color:var(--ink)}
+#avrail .fr-r>.fr-v{position:absolute;right:0;top:12px;height:20px;display:flex;align-items:center;font:600 15px/20px var(--sans,inherit);font-variant-numeric:tabular-nums;color:var(--ink)}
+#avrail .fr-h{font:600 11px/14px var(--sans,inherit);letter-spacing:.04em;color:var(--mid)}
+}
 
 /* ============================================================
    THE AVATAR'S INSIGHT, 1 January 2027 (ui/avinsight.js). The column wears the
    menu's ground (--af and the rest, set on #rpanel by avsPanePaint), so the
    two turn together: what is picked, one line, their own words, one press.
    ============================================================ */
-html body.tab-intake #rpanel[data-avtone]{background:var(--af)!important;color:var(--at);border:0!important;border-radius:20px;box-shadow:none!important;transition:background-color 400ms ease-out}
-html body.tab-intake #rpanel[data-avtone] .lsec{background:none!important;border:0!important;box-shadow:none!important;padding-left:0!important;padding-right:0!important}
 /* an unread record says so and has one press, so the list of places to start stays off this page */
 html body.tab-intake #rpanel #start{display:none!important}
-html body.tab-intake #rpanel[data-avtone] .lsec-hd{background:none!important;color:var(--at)!important;border:0!important}
-html body.tab-intake #rpanel[data-avtone] .lsec-hd span{color:var(--at)!important}
-html body.tab-intake #rpanel[data-avtone] #insharm{background:var(--ab)!important;color:var(--at)!important;border-radius:999px;width:60px!important;justify-content:center}
-html body.tab-intake #rpanel[data-avtone=night] :is(#insharm circle,#sumhello .sth-ring,#sumhello .sth-ring2){stroke:var(--at)!important}
-html body.tab-intake #rpanel[data-avtone=night] #sumhello .sth-dot{fill:var(--at)!important}
-html body.tab-intake #rpanel[data-avtone=night] #sumhello{box-shadow:inset 0 0 0 1px var(--ar)}
-html body.tab-intake #rpanel[data-avtone] :is(#insdisp,#insight){background:none!important;border:0!important;box-shadow:none!important;padding:0!important;color:var(--at)}
-html body.tab-intake #rpanel .avi{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;font:400 16px/22px var(--sans,inherit);color:var(--at)}
+html body.tab-intake #rpanel .avi{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;text-align:left;font:450 13px/19px var(--sans,inherit);color:var(--ink)}
 .avi svg{display:block;flex:none}.avi .avr-ln{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
-.avi-hero{flex:none;border-radius:14px;background:var(--ab);padding:16px;display:grid;grid-template-columns:96px minmax(0,1fr);column-gap:16px;align-items:center}
-.avi-rd,.avi-sq{width:96px;height:96px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--af)}.avi-sq{border-radius:14px;color:#15110F}
-.avi-nm{font-size:25px;line-height:30px;font-weight:600;letter-spacing:-.01em}.avi-ab{margin:4px 0 0;font-size:16px;line-height:20px;text-wrap:balance}
-.avi-low{box-sizing:border-box;width:100%;min-height:56px;margin:24px 0 0;padding:8px 16px;border:0;border-radius:14px;background:var(--ab);color:inherit;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;column-gap:16px;text-align:left;font:400 16px/20px var(--sans,inherit);cursor:pointer}.avi-low b{font-weight:600}.avi-low i{display:block;font-style:normal;font-size:15px;line-height:20px}.avi-low:focus-visible{outline:3px solid #2F8FB3;outline-offset:2px}
-.avi-ns{display:flex;gap:16px;margin-top:8px}.avi-ns b{display:block;height:32px;font-size:30px;line-height:32px;font-weight:600;letter-spacing:-.02em;color:var(--am)}.avi-ns .avi-f{display:flex;align-items:center}.avi-ns span{font-size:15px;line-height:20px;white-space:nowrap}
-html body.tab-intake #rpanel .avi h2{margin:32px 0 0;font:600 31px/41px var(--sans,inherit);letter-spacing:-.012em;color:inherit;text-wrap:pretty}
-/* the day's reading is sentences, not a headline: at headline size it ran off the foot of the panel */
-html body.tab-intake #rpanel .avi h2[data-day]{font-size:19px;line-height:27px;font-weight:500;letter-spacing:0}
-.avi-q{margin:24px 0 16px;padding-left:16px;border-left:3px solid var(--am);font-size:19px;line-height:28px;overflow-wrap:anywhere}
+.avi .fr-i{display:flex;align-items:center;justify-content:center;width:20px;height:20px;flex:none;color:var(--c,var(--ink))}.avi .fr-i svg{width:20px;height:20px}
+.avi>*{flex:none}
+.avi-hd{display:flex;align-items:center;gap:8px}
+.avi-nm{font-size:14px;line-height:20px;font-weight:600}.avi-ab{margin:3px 0 0;font-size:12.5px;line-height:19px;color:var(--dim)}
+.avi-ns{display:flex;gap:24px;margin-top:10px}.avi-ns b{display:block;height:28px;font-size:24px;line-height:28px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.avi-ns .avi-f{display:flex;align-items:center}.avi-ns .avi-f svg{width:24px;height:24px}.avi-ns span{display:block;font-size:12.5px;line-height:19px;color:var(--dim)}
+.avi-low{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;min-height:var(--tap)}.avi-low span{flex:1 1 0;min-width:0}.avi-low i{display:block;font-style:normal;font-size:12.5px;line-height:18px;color:var(--dim)}.avi-low b{font-size:15px}
+html body.tab-intake #rpanel .avi h2{margin:0 0 7px;padding:11px 13px;background:var(--sunk);border:1px solid var(--edge);border-radius:var(--r-s);font:600 14px/21px var(--sans,inherit);letter-spacing:0;color:inherit;text-wrap:pretty}
+html body.tab-intake #rpanel .avi h2[data-day]{font-weight:500}
+.avi-q{font-size:13.5px;line-height:20px;overflow-wrap:anywhere}
 /* the cards' own sheet sets this too; said here so the column is laid out the same with or without them */
 html body.tab-intake #rcol{position:relative}
-.avi-kept{flex:none;margin-top:16px;border-radius:14px;background:var(--ab);padding:16px;overflow-wrap:anywhere}.avi-kept h3{margin:0 0 8px;font:600 16px/22px var(--sans,inherit);color:var(--am)}.avi-kept :is(ul,p){list-style:none;margin:0;padding:0;font-size:17px;line-height:25px}.avi-kept li+li{margin-top:8px}
-.avi-go{margin-top:24px;flex:none;border-radius:14px;background:var(--ab);padding:16px;font-size:18px;line-height:25px}.avi-go>span{display:block;margin-bottom:16px;overflow-wrap:anywhere}
-.avi-bt{box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:8px 16px;border:0;border-radius:999px;background:var(--am);color:var(--aon);display:flex;align-items:center;justify-content:center;gap:8px;font:600 16px/22px var(--sans,inherit);cursor:pointer}
-.avi-bt.avi-did{background:none;color:var(--am);box-shadow:inset 0 0 0 1px var(--am)}
-.avi-bt:focus-visible{outline:3px solid #2F8FB3;outline-offset:2px}
+.avi-kept{overflow-wrap:anywhere}html body.tab-intake #rpanel .avi-kept h3{margin:8px 0 7px}.avi-kept ul{list-style:none}.avi-kept p{margin:0 0 7px}
+.avi-go>span{display:block;margin-bottom:10px;overflow-wrap:anywhere}
+.avi-bt{box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:8px 16px;border:1px solid var(--ink);border-radius:var(--r-s);background:var(--ink);color:var(--bg);display:flex;align-items:center;justify-content:center;gap:8px;font:600 14px/20px var(--sans,inherit);cursor:pointer}
+.avi-bt.avi-did{background:none;color:var(--ink)}
+.avi-bt:focus-visible{outline:2px solid var(--tw-acc,#2F6E92);outline-offset:2px}
 .avi-in{animation:aviIn 400ms ease-out}@keyframes aviIn{from{opacity:0}to{opacity:1}}
-@media (prefers-reduced-motion:reduce){.avi-in{animation:aviIn 200ms ease-out!important}html body.tab-intake #rpanel[data-avtone]{transition:none}}
-/* on a phone the header is the desktop's: its word, its two drawings, 8 over the card */
+@media (prefers-reduced-motion:reduce){.avi-in{animation:aviIn 200ms ease-out!important}}
+/* a field point's card is the panel while it is up, as a body part's is on the Body page */
+html body.tab-intake #rpanel:has(#rdrill .rd-card) #insight{display:none!important}
+html body.tab-intake #rpanel>.lsec[data-sec=sel]:has(#rdrill .rd-card){display:block!important}
+/* on a phone the header is the desktop's: its word and its two drawings */
 @media (max-width:900px){
+html body.tab-intake #rpanel :is(#insdisp,#insight){background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
 html body.tab-intake #rpanel[data-avtone] .lsec-hd{height:60px;min-height:60px;box-sizing:border-box;padding-bottom:8px}
 html body.tab-intake #rpanel[data-avtone] .lsec-hd>span{font-size:20px!important;line-height:26px}
 html body.tab-intake #rpanel[data-avtone] .lsec-hd>span .lsec-ic{display:none}
 html body.tab-intake #rpanel :is(#insharm>svg:not(.ihz-g),#sumhello>svg:not(.cqi)){display:none!important}
 html body.tab-intake #rpanel #insharm>svg.ihz-g{display:block!important;width:28px;height:24px}
-html body.tab-intake #rpanel #sumhello{background:var(--tw-lens,#1B1714)!important;color:#FFFFFF!important;box-shadow:none}
 html body.tab-intake #rpanel #sumhello>svg.cqi{display:block!important;width:24px;height:24px}
 }
 @media (min-width:901px){
-html body.tab-intake #rpanel[data-avtone]{padding:0 16px 16px!important}
 html body.tab-intake #rpanel #insight:has(>.avi){height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 84px - var(--rvc,0px));flex:none;display:flex;flex-direction:column}
 #insight>.avi{flex:1 1 auto;min-height:0;flex-wrap:nowrap;overflow-y:auto;scrollbar-width:none}#insight>.avi::-webkit-scrollbar{display:none}
-.avi>*{flex:none}
-.avi>.avi-go{margin-top:auto;position:sticky;bottom:0}
+.avi>.avi-go{position:sticky;bottom:0}
 }
-/* a laptop's column is narrow and short: the same parts, one size down, so the one press is always in sight */
-@media (min-width:901px) and (max-width:1799px),(min-width:901px) and (max-height:960px){
-.avi-hero{grid-template-columns:64px minmax(0,1fr);column-gap:12px;padding:16px 12px}
-.avi-rd,.avi-sq,.avi-hero>svg{width:64px;height:64px}.avi-rd svg,.avi-sq svg{max-width:40px;max-height:40px}
-.avi-nm{font-size:21px;line-height:26px}.avi-ns{gap:12px;margin-top:4px}.avi-ns b{font-size:25px;height:28px;line-height:28px}
-html body.tab-intake #rpanel .avi h2{margin-top:24px;font-size:25px;line-height:33px}
-.avi-q{margin:16px 0;font-size:17px;line-height:25px}.avi-go{margin-top:16px;font-size:17px;line-height:23px}.avi-go>span{margin-bottom:12px}
-}
-@media (min-width:901px) and (max-width:1399px){.avi-hero{grid-template-columns:48px minmax(0,1fr);column-gap:8px;padding:12px 8px}.avi-rd,.avi-sq,.avi-hero>svg{width:48px;height:48px}.avi-rd svg,.avi-sq svg{max-width:32px;max-height:32px}.avi-ns{gap:8px}}
 
 /* ============================================================
    THE RAIL'S COORDINATOR PASS, 20 December. Release and Become wear the tiles'
@@ -15387,7 +15369,7 @@ body.snow.snowdark{color-scheme:dark;
  --nav-track:#1C2428; --nav-pill:#7EB8D4; --nav-on:#0B1418; --f-hair:rgba(228,236,241,.13);
  /* the tooltip stays the one inverse thing: ink on paper there, a raised slate here */
  --tip-bg:#35424A; --tip-edge:#4B5A62; --tip-shadow:0 10px 24px rgba(0,0,0,.5)}
-body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a7a5c:#81D4B5;--tw-art-2a8477:#81D7CA;--tw-art-2ea0d6:#89C6E3;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6b8aa0:#A7BAC7;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e06a1c:#E3AC87;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-28:rgba(228,236,241,0.28);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-74:rgba(236,238,238,0.814);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-cfc8f2:#2F2B46;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-d9d6d2:#364045;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c3cdd3:#313C42;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe8ed:#20282B;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e7e4df:#222A2E;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-efedea:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-28:rgba(228,236,241,0.28);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-7:rgba(228,236,241,0.07);--tw-wash-9:rgba(228,236,241,0.09);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a7a5c:#2A7A5C;--tw-art-2a8477:#2A8477;--tw-art-2ea0d6:#2EA0D6;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6b8aa0:#6b8aa0;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e06a1c:#E06A1C;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
+body.snowdark{--tw-acc:#7EB8D4;--tw-acc-fill:#397B9F;--tw-art-005b50:#68DCCE;--tw-art-00885c:#71DEBA;--tw-art-013a4b:#65C0DB;--tw-art-015770:#6CC3DD;--tw-art-0181a4:#77C9DF;--tw-art-027c9d:#75C8DF;--tw-art-0281a4:#77C8DF;--tw-art-035c3d:#69DCB4;--tw-art-037c9d:#76C8DF;--tw-art-045a73:#6EC4DD;--tw-art-055a73:#6EC4DD;--tw-art-28607f:#7FB8D7;--tw-art-294d97:#809EDC;--tw-art-2a7a5c:#81D4B5;--tw-art-2a8477:#81D7CA;--tw-art-2f6e92:#85B9D8;--tw-art-345a01:#AADC68;--tw-art-3b9ec2:#8EC8DD;--tw-art-3c9ec2:#8FC7DC;--tw-art-3f7f66:#92C9B4;--tw-art-4e7fb0:#99B5D2;--tw-art-5773c6:#97A8DC;--tw-art-578320:#B0DE77;--tw-art-5ebbdb:#93D1E6;--tw-art-5fd5a6:#95E3C4;--tw-art-613d93:#AB8FD1;--tw-art-624e01:#DCC46A;--tw-art-66c1e7:#97CFE7;--tw-art-67bb94:#9FD4BC;--tw-art-6b8aa0:#A7BAC7;--tw-art-6cb4d4:#99CBE1;--tw-art-784132:#CE9889;--tw-art-784300:#DDAC6E;--tw-art-79b7ab:#A7D0C8;--tw-art-7d93e0:#9BACE7;--tw-art-7e3370:#CF89C2;--tw-art-8c62c2:#B69CD8;--tw-art-8c63c2:#B69CD8;--tw-art-917401:#DEC973;--tw-art-96b56a:#BDD1A2;--tw-art-9c1b22:#E07A80;--tw-art-a2332a:#DE8881;--tw-art-a45f1b:#E0AE7C;--tw-art-a66755:#CDA89D;--tw-art-a77edb:#BC9DE4;--tw-art-aa6821:#E1B17E;--tw-art-ac5a9b:#CE9EC4;--tw-art-b4642c:#E1AA83;--tw-art-c2812e:#E2B985;--tw-art-c6a85d:#DBC899;--tw-art-d14743:#E38F8D;--tw-art-d49f8f:#DDB3A6;--tw-art-d6524c:#E5938F;--tw-art-d8924e:#E5BA90;--tw-art-d896c8:#DEA7D1;--tw-art-da9f69:#E5BC96;--tw-art-dabf6a:#E5D297;--tw-art-e2c06a:#E7D097;--tw-art-ff2e1f:#E5948E;--tw-bad:#E58E88;--tw-dim:#A3ABAF;--tw-drop-14161c-35:rgba(0,0,0,0.63);--tw-drop-141e2d-28:rgba(0,0,0,0.504);--tw-drop-1b1714-18:rgba(0,0,0,0.324);--tw-drop-1b1714-22:rgba(0,0,0,0.396);--tw-drop-1b1714-6:rgba(0,0,0,0.108);--tw-glow-e2ebf0:#1E2529;--tw-gold:#CDB76E;--tw-ground:#101416;--tw-hair-10:rgba(228,236,241,0.1);--tw-hair-11:rgba(228,236,241,0.11);--tw-hair-12:rgba(228,236,241,0.12);--tw-hair-14:rgba(228,236,241,0.14);--tw-hair-18:rgba(228,236,241,0.18);--tw-hair-22:rgba(228,236,241,0.22);--tw-hair-24:rgba(228,236,241,0.24);--tw-hair-28:rgba(228,236,241,0.28);--tw-hair-30:rgba(228,236,241,0.3);--tw-hair-35:rgba(228,236,241,0.35);--tw-hair-42:rgba(228,236,241,0.42);--tw-hair-8:rgba(228,236,241,0.08);--tw-ink:#ECEEEE;--tw-ink-10:rgba(236,238,238,0.11);--tw-ink-14:rgba(236,238,238,0.154);--tw-ink-28:rgba(236,238,238,0.308);--tw-ink-36:rgba(236,238,238,0.396);--tw-ink-55:rgba(236,238,238,0.605);--tw-ink-74:rgba(236,238,238,0.814);--tw-ink-8:rgba(236,238,238,0.088);--tw-ink-fill:#E3E7E8;--tw-lens:#07090B;--tw-line-93a8b4:#4B6A7B;--tw-line-aebec8:#3E5665;--tw-line-b0c8d6:#39505E;--tw-line-b7d6c8:#375A4B;--tw-line-b9b3ad:#4D5B62;--tw-line-b9b4ad:#4D5B62;--tw-line-b9c3c9:#445056;--tw-line-c3beb8:#465359;--tw-line-c3d0d8:#3C464C;--tw-line-c9d7df:#374146;--tw-line-cbd7de:#374146;--tw-line-cfc8f2:#2F2B46;--tw-line-d3cfca:#3B464B;--tw-line-d8d4cf:#384247;--tw-line-d9d5d0:#374146;--tw-line-d9d6d2:#364045;--tw-line-e1ddd8:#323B3F;--tw-line-e2ddd7:#323B3F;--tw-line-e2e4e6:#2D3539;--tw-line-e3e0dc:#30383D;--tw-line-e3e7ea:#2B3337;--tw-line-e4ded6:#313A3F;--tw-line-e4e1dd:#2F383C;--tw-line-eaf0f4:#252C30;--tw-line-ece9e5:#2A3135;--tw-line-eceae7:#293134;--tw-line-eef1f2:#252C2F;--tw-line-eef1f4:#242B2E;--tw-mid:#C3C9CC;--tw-on-ink:#14191B;--tw-plate-b9b3ad:#404E55;--tw-plate-b9c3c9:#37444A;--tw-plate-c3beb8:#39464D;--tw-plate-c3cdd3:#313C42;--tw-plate-c9d8e0:#2B353A;--tw-plate-c9dae3:#26353C;--tw-plate-d8d4cf:#2C363A;--tw-plate-dde6ea:#22292D;--tw-plate-dfe8ed:#20282B;--tw-plate-e3e7ea:#20272B;--tw-plate-e3eaee:#1F2629;--tw-plate-e3ecf0:#1E2528;--tw-plate-e6ecef:#1E2428;--tw-plate-e7e4df:#222A2E;--tw-plate-e8eef2:#1C2225;--tw-plate-eaf4ef:#21332A;--tw-plate-eceae7:#1E2528;--tw-plate-eceff1:#1B2124;--tw-plate-eef1f2:#1A2023;--tw-plate-eef3f6:#1C2326;--tw-plate-efedea:#1C2326;--tw-plate-f1f5f7:#1E2529;--tw-plate-f2f2f2:#1C2326;--tw-plate-f4f2ef:#1C2225;--tw-plate-f4f2f0:#1C2326;--tw-plate-f4f4f2:#1D2427;--tw-plate-fdfdfd:#273035;--tw-raise:#2A3438;--tw-veil-eef1f2-82:rgba(26,32,35,0.82);--tw-veil-ffffff-45:rgba(26,32,35,0.45);--tw-veil-ffffff-60:rgba(26,32,35,0.6);--tw-veil-ffffff-72:rgba(26,32,35,0.72);--tw-veil-ffffff-80:rgba(26,32,35,0.8);--tw-veil-ffffff-85:rgba(26,32,35,0.85);--tw-wash-10:rgba(228,236,241,0.1);--tw-wash-12:rgba(228,236,241,0.12);--tw-wash-14:rgba(228,236,241,0.14);--tw-wash-16:rgba(228,236,241,0.16);--tw-wash-18:rgba(228,236,241,0.18);--tw-wash-22:rgba(228,236,241,0.22);--tw-wash-28:rgba(228,236,241,0.28);--tw-wash-30:rgba(228,236,241,0.3);--tw-wash-4:rgba(228,236,241,0.04);--tw-wash-5:rgba(228,236,241,0.05);--tw-wash-7:rgba(228,236,241,0.07);--tw-wash-9:rgba(228,236,241,0.09);}body.snowdark .top [aria-pressed="true"]{--tw-art-005b50:#005B50;--tw-art-00885c:#00885C;--tw-art-013a4b:#013A4B;--tw-art-015770:#015770;--tw-art-0181a4:#0181A4;--tw-art-027c9d:#027C9D;--tw-art-0281a4:#0281A4;--tw-art-035c3d:#035C3D;--tw-art-037c9d:#037C9D;--tw-art-045a73:#045A73;--tw-art-055a73:#055A73;--tw-art-28607f:#28607F;--tw-art-294d97:#294D97;--tw-art-2a7a5c:#2A7A5C;--tw-art-2a8477:#2A8477;--tw-art-2f6e92:#2F6E92;--tw-art-345a01:#345A01;--tw-art-3b9ec2:#3B9EC2;--tw-art-3c9ec2:#3C9EC2;--tw-art-3f7f66:#3F7F66;--tw-art-4e7fb0:#4E7FB0;--tw-art-5773c6:#5773C6;--tw-art-578320:#578320;--tw-art-5ebbdb:#5EBBDB;--tw-art-5fd5a6:#5FD5A6;--tw-art-613d93:#613D93;--tw-art-624e01:#624E01;--tw-art-66c1e7:#66C1E7;--tw-art-67bb94:#67BB94;--tw-art-6b8aa0:#6b8aa0;--tw-art-6cb4d4:#6CB4D4;--tw-art-784132:#784132;--tw-art-784300:#784300;--tw-art-79b7ab:#79B7AB;--tw-art-7d93e0:#7D93E0;--tw-art-7e3370:#7E3370;--tw-art-8c62c2:#8C62C2;--tw-art-8c63c2:#8C63C2;--tw-art-917401:#917401;--tw-art-96b56a:#96B56A;--tw-art-9c1b22:#9C1B22;--tw-art-a2332a:#A2332A;--tw-art-a45f1b:#A45F1B;--tw-art-a66755:#A66755;--tw-art-a77edb:#A77EDB;--tw-art-aa6821:#AA6821;--tw-art-ac5a9b:#AC5A9B;--tw-art-b4642c:#B4642C;--tw-art-c2812e:#C2812E;--tw-art-c6a85d:#C6A85D;--tw-art-d14743:#D14743;--tw-art-d49f8f:#D49F8F;--tw-art-d6524c:#D6524C;--tw-art-d8924e:#D8924E;--tw-art-d896c8:#D896C8;--tw-art-da9f69:#DA9F69;--tw-art-dabf6a:#DABF6A;--tw-art-e2c06a:#E2C06A;--tw-art-ff2e1f:rgb(255,46,31);}
 /* IN THE ROOMS a card is lifted one step further, because the room is a step
    lighter than the page: what was white on slate still stands off it. */
 body.snowdark:is(.tab-field,.tab-energy,.tab-compass,.tab-intake,.tab-energetics,.tab-masksview) .stage,
@@ -122232,9 +122214,8 @@ try{window.__at&&window.__at('ui/srcreact.js');}catch(e){}
    app's own words where hers should have been. A second small sound near 4 s fills the gap. */
 var SRC_WAIT_SOUND=1300, SRC_WAIT_LATE=4600, SRC_WAIT_YOUNG=1500;
 /* with the companion on she is not beaten to it: a small sound only when her words are not back by about 1.5 s,
-   a second near 4 s, and the app's line only so it is heard near 6 s, or when the call has failed
-   (ui/srcfriend.js). The moment moves a little from turn to turn. */
-var SRC_WAIT_FRIEND=4600;
+   a second near 4 s, and a line of the app's only when the call has failed (ui/srcfriend.js). The moment moves a
+   little from turn to turn. */
 function srcWaitWhen(at){return at+Math.round(Math.random()*350);}
 /* four soft ones and no other, the one heard longest ago first and never the last one again. They used to rest
    for five turns each, and the joined runs of 1 January went quiet for six seconds once all were resting:
@@ -122286,7 +122267,9 @@ function srcWaitTick(){
  if(!W.sound&&t>=(fr?W.soundAt:SRC_WAIT_SOUND)&&(quiet<CQ_PAUSE.open||since>=quiet)&&(!fr||SRC_MODEL.pending)){W.sound=true; srcWaitSound();}
  /* late means the request is still out: a reply that has landed is on its way to the voice */
  if(W.sound&&!W.again&&!W.line&&t>=W.againAt&&since>=quiet&&SRC_MODEL.pending){W.again=true; srcWaitSound();}
- if(!W.line&&t>=(fr?SRC_WAIT_FRIEND:SRC_WAIT_LATE)&&since>=quiet&&SRC_MODEL.pending)srcWaitSay();}
+ /* with the companion on no line of the app's is said while she is still out: saying it stopped the request, and
+    "Pepper. Fourteen years old. I'm so sorry you lost her." was replaced with "I'm listening." (2 January) */
+ if(!fr&&!W.line&&t>=SRC_WAIT_LATE&&since>=quiet&&SRC_MODEL.pending)srcWaitSay();}
 /* A held silence after heavy words still ends in time for the line: with a wait on, the small sound is
    already filling it. until and the answer are Date.now() times (srcTakeBreath). */
 function srcWaitBreath(u,until){
@@ -129644,13 +129627,14 @@ cqPlug({id:'avatar',names:['my avatar','the avatar'],what:'Who is being released
 try{window.__at&&window.__at('ui/avatarui.js');}catch(e){}
 /* ============================================================
    THE AVATAR'S LEFT MENU, 1 January 2027, off the page he approved
-   (docs/avatar_2027/AVATAR.html, UX2.md). Four tiles, then Energy, Auric and
-   Vital, which no tile hides, then one bar. Under the bar is what the lit tile
+   (docs/avatar_2027/AVATAR.html, UX2.md), in the Field's own rail parts since
+   2 January 2027: one strip of seven tiles (Avatar, Boundary, Quest, Refine CQ,
+   then Energy, Auric and Vital, which no tile hides), the nav's pill switch, and
+   rows as the Field draws them. Under the strip is what the lit tile
    holds: the person's points and parts, their boundary, their quests, or their
    laws.
 
-   BECOMING OR RELEASING, ALWAYS ONE OF THEM (AV.way). The lit half runs down
-   into the card, and the same two states set the center (avLook) and Insight.
+   BECOMING OR RELEASING, ALWAYS ONE OF THEM (AV.way), and the same two states set the center (avLook) and Insight.
 
    EVERY PRESS IS ONE WORD. A control carries data-ava="word|a|b" and AVM_DO
    holds what the word does. The page is drawn again after it and focus goes
@@ -129660,9 +129644,9 @@ try{window.__at&&window.__at('ui/avatarui.js');}catch(e){}
    copied into AV_TRY for the visit and the record is never touched.
    ============================================================ */
 var AVM_SUBS=[
- {k:'Warrior', a:'Warrior', g:'practice', ic:'<path fill="var(--tw-ink,#1B1714)" d="M12 1.6L21 4.9V11.4C21 16.9 17.4 20.7 12 22.9C6.6 20.7 3 16.9 3 11.4V4.9Z"/><path fill="none" style="stroke:var(--sc)" stroke-width="1.7" d="M1.5 17.6L9.6 7.6L13 12.3L15.2 9.8L22.5 18"/>'},
- {k:'Creator', a:'Creator', g:'challenge', ic:'<path fill="var(--tw-ink,#1B1714)" d="M1.5 21.5C5.5 19.5 5.2 3.2 14.4 3.2C19 3.2 22.3 6.6 22.3 10.8C22.3 14.3 19.8 16.7 16.9 16.7C14.3 16.7 12.5 15 12.5 12.7C12.5 10.8 13.8 9.5 15.5 9.5C16.7 9.5 17.6 10.2 17.9 11.2C17.3 10.9 16.6 10.9 16 11.2C15.3 11.6 15 12.3 15.2 13C15.4 13.9 16.2 14.3 17.1 14.2C18.6 14 19.5 12.7 19.5 11C19.5 8.3 17.4 6.2 14.6 6.2C10.3 6.2 9.6 10.3 10.4 14C11.2 17.6 15 20.3 22.3 19.9V21.5Z"/>'},
- {k:'Leader', a:'Ruler', g:'challenge', ic:'<path fill="var(--tw-ink,#1B1714)" d="M4.8 17C1.9 13.2 1.6 8.8 4.6 4.8C4.9 7.4 6.1 8.9 7.9 10C7.4 6.2 9 3.2 12.9 1C12.3 4.4 16.6 5.9 16.1 10C17.9 8.9 19.1 7.4 19.4 4.8C22.4 8.8 22.1 13.2 19.2 17C17 15.8 14.6 15.2 12 15.2S7 15.8 4.8 17Z"/><path fill="var(--tw-ink,#1B1714)" d="M4.8 19.2C7 18 9.4 17.4 12 17.4S17 18 19.2 19.2V22C17 20.8 14.6 20.2 12 20.2S7 20.8 4.8 22Z"/>'}];
+ {k:'Warrior', a:'Warrior', g:'practice', ic:'<path d="M12 3l7.5 2.8v5.4c0 4.7-3.1 8-7.5 9.8-4.4-1.8-7.5-5.1-7.5-9.8V5.8z"/><path d="M8 14l3-3.5 2 2.5 1.5-1.5 2 2.5"/>'},
+ {k:'Creator', a:'Creator', g:'challenge', ic:'<path d="M12 12a1.8 1.8 0 1 1 1.8 1.8c-2.4 0-4.2-1.7-4.2-4 0-2.8 2.3-4.8 5-4.8 3.3 0 5.9 2.7 5.9 6.1 0 4.3-3.5 7.9-8.5 7.9-4.6 0-8.5-3-8.5-7"/>'},
+ {k:'Leader', a:'Ruler', g:'challenge', ic:'<path d="M3.5 8.5l4.5 4L12 5.5l4 7 4.5-4L18.5 17h-13z"/><path d="M5.5 20h13"/>'}];
 /* the two symbols: three channels rising from one root, and a tight coil running out to the ground */
 var AVM_BE='M16 29V9.5M16 29C9 25 5 19.5 5 11.5M16 29C23 25 27 19.5 27 11.5M16 24C12.5 20 10.8 16 10.8 11M16 24C19.5 20 21.2 16 21.2 11';
 var AVM_REL=(function(){var s='',i,t,a,r;
@@ -129677,37 +129661,27 @@ var AVM_IC={
  talk:'<path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4.5 19.5 6 15.3A7.5 7.5 0 1 1 20 11.5z"/>',
  star:'<path d="M12 3l2.6 5.7 6.2.7-4.6 4.2 1.3 6.1L12 16.6 6.5 19.7l1.3-6.1L3.2 9.4l6.2-.7z"/>', tick:'<path d="M4.5 12.5l5 5L19.5 7"/>'};
 var AVM_LAY={
- torus:['#0181A4','<path stroke="var(--tw-art-0181a4,#0181A4)" stroke-width="1.3" d="M11 16C2 14 2 4 11 2M11 16C20 14 20 4 11 2M11 16C6 13 6 5 11 2M11 16C16 13 16 5 11 2"/>'],
- aura:['#8C62C2','<path stroke="var(--tw-art-8c62c2,#8C62C2)" stroke-opacity=".35" stroke-width="6" d="M6 17V10a5 5 0 0 1 10 0v7"/><path stroke="var(--tw-art-8c62c2,#8C62C2)" stroke-width="1.5" d="M6 17V10a5 5 0 0 1 10 0v7"/>'],
- kund:['var(--tw-ink,#1B1714)','<path stroke="var(--tw-art-2ea0d6,#2EA0D6)" stroke-width="1.8" d="M11 1C5 4 17 7 11 9S5 14 11 17"/><path stroke="var(--tw-art-e06a1c,#E06A1C)" stroke-width="1.8" d="M11 1c6 3-6 6 0 8s6 5 0 8"/>']};
+ torus:['#0181A4','<path stroke="currentColor" stroke-width="1.3" d="M11 16C2 14 2 4 11 2M11 16C20 14 20 4 11 2M11 16C6 13 6 5 11 2M11 16C16 13 16 5 11 2"/>'],
+ aura:['#8C62C2','<path stroke="currentColor" stroke-opacity=".35" stroke-width="6" d="M6 17V10a5 5 0 0 1 10 0v7"/><path stroke="currentColor" stroke-width="1.5" d="M6 17V10a5 5 0 0 1 10 0v7"/>'],
+ kund:['var(--tw-ink,#1B1714)','<path stroke="currentColor" stroke-width="1.8" d="M11 1C5 4 17 7 11 9S5 14 11 17"/><path stroke="currentColor" stroke-width="1.8" d="M11 1c6 3-6 6 0 8s6 5 0 8"/>']};
 var AVM_SIDES={alone:AVM_IC.man, partner:AV_IC.love,
  friends:'<circle cx="8.5" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M2.8 19c0-3 2.5-5 5.7-5s5.7 2 5.7 5M15 14c3.6-.2 6.2 1.8 6.2 5"/>',
  family:'<path d="M3.5 11.5L12 4l8.5 7.5M6 10v9.5h12V10"/>', coworkers:'<path d="M4 8.5h16V19H4zM9 8.5V5.5h6v3"/>',
  community:'<circle cx="12" cy="5.5" r="2.5"/><circle cx="5.5" cy="17" r="2.5"/><circle cx="18.5" cy="17" r="2.5"/><path d="M10.7 7.7L6.8 14.8M13.3 7.7l3.9 7.1M8 17h8"/>'};
-/* the three grounds: day for Becoming, night for Releasing, plain under the other tiles. Insight wears the same one */
-var AVM_TONE={
- day:{f:'#D6EBF4',m:'#0B4F6C',r:'rgba(11,79,108,.18)',p:'#FFFFFF',t:'#1B1714',b:'#FFFFFF',on:'#FFFFFF'},
- night:{f:'#2A2938',m:'#CFC8F2',r:'rgba(207,200,242,.18)',p:'rgba(207,200,242,.13)',t:'#F3F1FA',b:'#1B1A26',on:'#1B1A26'},
- plain:{f:'#EDF1F3',m:'#1B1714',r:'rgba(27,23,20,.13)',p:'#FFFFFF',t:'#1B1714',b:'#FFFFFF',on:'#FFFFFF'}};
-/* each seat's ink on a light ground, root first */
-var AVM_DK=['#9B4B47','#8E6231','#7E6C29','#2A7A5C','#2C6F88','#4C5F9E','#6E5490'];
-
+/* each seat's ink, deep on white and bright on the dark ground: the row's line mark (.fr-i reads --c) */
+function avmInk(b){return (document.body.classList.contains('snowdark')?PAL_FIELD:CHAL_SEAT)[b];}
 function avmMode(){return avMode()==='iq'?'refine':AV.sub==='purpose'?'purpose':AV.sub==='quest'?'quest':AV.sub==='refine'?'refine':'avatar';}
 function avmUp(){return AV.way!=='rel';}
 function avmTone(){return avmMode()!=='avatar'?'plain':avmUp()?'day':'night';}
-function avmVars(){var t=AVM_TONE[avmTone()]; return Object.keys(t).map(function(k){return '--a'+k+':'+t[k];}).join(';');}
 function avmSv(p,w,sw,x){return '<svg class="avr-ln" viewBox="0 0 24 24" width="'+w+'" height="'+w+'" stroke-width="'+(sw||1.8)+'" aria-hidden="true"'+(x?' '+x:'')+'>'+p+'</svg>';}
 function avmBtn(cls,act,h,x){return '<button type="button" class="'+cls+'" data-ava="'+esc(act)+'"'+(x?' '+x:'')+'>'+h+'</button>';}
 function avmTip(t,s){return s?' data-tip-t="'+esc(t)+'" data-tip="'+esc(s)+'"':'';}
 function avmX(act,w){return avmBtn('avr-x',act,avmSv(AVM_IC.x,12,2.4),'aria-label="Remove '+esc(w)+'"');}
-/* a point's disc, filled from the bottom like a level */
-/* the sign on a color is one ink in both skins, since the color under it is (#15110F, which the dark skin does not turn) */
-function avmDisc(k,lv,w,ground){
- var c=PAL_FIELD[BANDS[k]], n=avmTone()==='night', y=34-32*Math.max(0,Math.min(1,+lv||0)), id='avd'+k+'w'+w;
- var gl=function(col,s){return '<g class="avr-ln" style="stroke:'+col+';stroke-width:'+s+'" transform="translate(9.6 9.6) scale(.7)">'+AV_IC[AV_OF[BANDS[k]].k]+'</g>';};
- return '<svg class="avr-disc" viewBox="0 0 36 36" width="'+w+'" height="'+w+'" aria-hidden="true"><clipPath id="'+id+'"><rect y="'+y.toFixed(1)+'" width="36" height="36"/></clipPath>'
-  +'<circle cx="18" cy="18" r="16" fill="'+ground+'"/><circle cx="18" cy="18" r="16" fill="'+c+'" clip-path="url(#'+id+')"/>'
-  +'<circle cx="18" cy="18" r="16" fill="none" stroke="'+(n?c:AVM_DK[k])+'" stroke-width="1.5"/>'+(n?gl('#1B1A26',5.4)+gl('#FFFFFF',2.3):gl('#15110F',2.3))+'</svg>';}
+/* a point's own line mark, the Field row's .fr-i */
+function avmPt(b){return '<span class="fr-i" aria-hidden="true" style="--c:'+avmInk(b)+'">'+avmSv(AV_IC[AV_OF[b].k],20,1.6)+'</span>';}
+/* one row, as the Field's left rail draws one: the mark, the name, the number at the right */
+function avmRow(act,mark,name,tail,x,say){return avmBtn('fr-r avr-r',act,mark+'<span class="fr-n avr-n">'+esc(name)+'</span><span class="fr-v avr-e">'+(tail||'')+'</span>',x);}
+function avmIc(p,ink){return '<span class="fr-i" aria-hidden="true"'+(ink?' style="--c:'+ink+'"':'')+'>'+avmSv(p,20,1.6)+'</span>';}
 /* the feeling holding the most charge at a point, or nothing when nothing is held there */
 function avmPct(v){return String(Math.round((+v||0)*100+1e-9));}
 function avmFeel(b,r){
@@ -129721,30 +129695,45 @@ function avmFeelIc(f,w,sw,x){var c=CHILD.filter(function(z){return z.nm===f;})[0
 /* ---------------- the card under each tile ---------------- */
 function avmAvatar(st){
  var u=avmUp(), r=st.r, pick=AV.subav, end='</div>';
- var mk=function(b,s,w){return '<svg class="avr-ln" viewBox="0 0 32 32" width="'+s+'" height="'+s+'" stroke-width="'+w+'" aria-hidden="true"><path pathLength="1" d="'+(b?AVM_BE:AVM_REL)+'"/>'+(b?'<circle cx="16" cy="4.6" r="2.7" fill="currentColor" stroke="none"/>':'')+'</svg>';};
+ var mk=function(b){return '<svg class="avr-ln" viewBox="0 0 32 32" width="18" height="18" stroke-width="2.6" aria-hidden="true"><path pathLength="1" d="'+(b?AVM_BE:AVM_REL)+'"/>'+(b?'<circle cx="16" cy="4.600" r="2.700" fill="currentColor" stroke="none"/>':'')+'</svg>';};
  var h='<div class="avr-sw '+(u?'avr-be':'avr-rel')+'" role="group" aria-label="Becoming or Releasing">'
-  +avmBtn('avr-half'+(u?' avr-on':''),'way|be',mk(1,u?44:28,u?2.3:2)+'<span>Becoming</span>','data-avway="be" aria-pressed="'+u+'"')
-  +avmBtn('avr-half'+(u?'':' avr-on'),'way|rel',mk(0,u?26:42,u?2:2.3)+'<span>Releasing</span>','data-avway="rel" aria-pressed="'+!u+'"')+'</div>'
-  +'<div class="avr-card"><div class="avr-three" role="group" aria-label="Warrior, Creator and Leader">'
-  +AVM_SUBS.map(function(s){var c=PAL_FIELD[avArchByName(s.a).b];
-   return avmBtn('avr-sub'+(pick===s.k?' avr-on':''),'sub|'+s.k,'<svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true">'+s.ic+'</svg><span>'+s.k+'</span>',
-    'data-avsubav="'+s.k+'" aria-pressed="'+(pick===s.k)+'" style="background:'+c+';--sc:'+c+'"');}).join('')+'</div>';
+  +avmBtn('avr-half'+(u?' avr-on':''),'way|be',mk(1)+'<span>Becoming</span>','data-avway="be" aria-pressed="'+u+'"')
+  +avmBtn('avr-half'+(u?'':' avr-on'),'way|rel',mk(0)+'<span>Releasing</span>','data-avway="rel" aria-pressed="'+!u+'"')+'</div>'
+  +'<div class="avr-card"><div class="fr-s avr-kinds"><div class="fr-h">Archetypes</div><div class="avr-three" role="group" aria-label="Warrior, Creator and Leader">'
+  +AVM_SUBS.map(function(s){var c=CHAL_SEAT[avArchByName(s.a).b];
+   return avmBtn('lb avr-sub'+(pick===s.k?' avr-on':''),'sub|'+s.k,avmSv(s.ic,21,1.8)+'<span>'+s.k+'</span>',
+    'data-avsubav="'+s.k+'" aria-pressed="'+(pick===s.k)+'" style="--tile:'+c+'"');}).join('')+'</div></div>';
  if(pick)return h+avmSheet(st,pick)+end;
  var add=BANDS.indexOf(AV.add)>=0?AV.add:null;
- h+='<div class="avr-rows avr-seats">';
+ h+='<div class="avr-rows avr-seats fr-s">';
  if(!add){
   var on=!!AV.whole, all=on?AV_AREAS.map(function(A){return avmTags(st,A.b).map(function(t){return avmChip(A.b,t);}).join('');}).join(''):'';
-  h+='<div class="avr-g'+(on?' avr-open':'')+'">'+avmBtn('avr-r','whole',avmSv(AVM_IC.man,30,1.7)+'<span class="avr-n">Whole</span><span></span>','data-avrow="whole" aria-expanded="'+on+'"'+(on?' aria-current="true"':''))
-   +(all||(on&&avmKept(u))?'<div class="avr-bd">'+avmKept(u)+(all?'<div class="avr-tags">'+all+'</div>':'')+'</div>':'')+'</div>';}
+  h+='<div class="avr-g'+(on?' avr-open':'')+'">'+avmRow('whole',avmIc(AVM_IC.man),'Whole','','data-avrow="whole" aria-expanded="'+on+'"'+(on?' aria-current="true"':''))
+   +(all||(on&&avmKept(u))?'<div class="avr-bd">'+avmKept(u)+(all?'<div class="avr-tags">'+all+'</div>':'')+'</div>':'')+'</div>'
+   +avmField('above');}
  AV_AREAS.slice().sort(function(a,b){return BANDS.indexOf(b.b)-BANDS.indexOf(a.b);}).forEach(function(A){
   if(add&&add!==A.b)return;
-  var k=BANDS.indexOf(A.b), o=!AV.whole&&st.seat===A.b, s=r.unread?null:r.seats[k], lv=s?(u?s.ig:s.weight):0, f=u?null:avmFeel(A.b,r), tail='';
+  var k=BANDS.indexOf(A.b), o=!AV.whole&&st.seat===A.b, s=r.unread?null:r.seats[k], f=u?null:avmFeel(A.b,r), tail='';
   /* what a press shows, already on the row: this point's own number. No reading, no number */
   if(u){if(s)tail='<b class="avr-no">'+avmPct(s.ig)+'</b>';}
-  else if(!o&&f)tail=esc(f)+avmFeelIc(f,22,2.1,'style="color:'+PAL_FIELD[A.b]+'"');
-  h+='<div class="avr-g'+(o?' avr-open':'')+'">'+avmBtn('avr-r','pt|'+A.k,avmDisc(k,lv,34,u?'#FFFFFF':'#1B1A26')+'<span class="avr-n">'+esc(A.nm)+'</span><span class="avr-e">'+tail+'</span>',
+  else if(!o&&f)tail=esc(f)+avmFeelIc(f,20,1.8,'style="color:'+avmInk(A.b)+'"');
+  h+='<div class="avr-g'+(o?' avr-open':'')+'">'+avmRow('pt|'+A.k,avmPt(A.b),A.nm,tail,
     'data-avrow="'+esc(A.b)+'" aria-expanded="'+o+'"'+(o?' aria-current="true"':'')+avmTip(A.nm,unpackOf('avatar point '+A.nm.toLowerCase())))+(o?'<div class="avr-bd">'+avmTagBody(st,A.b)+'</div>':'')+'</div>';});
+ if(!add)h+=avmField('below');
  return h+'</div>'+end;}
+/* THE FIELD'S OWN POINTS, above the crown and below the root (addrField, engine/charfield.js: two each way). They hold no number of
+   their own, so the row shows none. Nearest the body first in the list and on the figure; a press opens the app's card for it */
+var AVM_FLD={above:['Above the crown',['Sol Star','Stellar Gateway']],below:['Below the root',['Earth Star','Gaia Gateway']]};
+function avmFieldNode(name){return FIELD.filter(function(n){return n.k===name;})[0]||null;}
+function avmFieldMark(){return avmIc('<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.400"/>');}
+function avmField(w){
+ var z=AVM_FLD[w], on=AV.fld&&z[1].indexOf(AV.fld)>=0;
+ var h='<div class="avr-g avr-field'+(on?' avr-open':'')+'">'+avmRow('fld|'+w,avmFieldMark(),z[0],'','data-avrow="'+w+'" aria-expanded="'+!!on+'"');
+ if(on)h+='<div class="avr-bd">'+z[1].map(function(nm){return avmRow('fpt|'+nm,'<span class="fr-i"></span>',charAddrName(nm),'','data-avfpt="'+esc(nm)+'" aria-pressed="'+(AV.fld===nm)+'"');}).join('')+'</div>';
+ return h+'</div>';}
+/* the list and the figure are drawn with it picked, then the card goes up: a redraw after it would be over it */
+function avmFieldOpen(nm){var n=avmFieldNode(nm); if(!n)return; AV.fld=nm; AV.add=null; renderAvatar(); runNodeDrill(n);}
+function avmFieldShut(){if(!AV.fld)return; AV.fld=null; rdClose();}
 /* who they want to become, or what holds them back, in the words they gave CQ. Under Whole, and only once it is said */
 function avmKept(u){
  var av=(CURP&&CURP.avatar)||{}, t=function(v){return String(v||'').trim();};
@@ -129760,7 +129749,7 @@ function avmPurpose(){
   h+='<div class="avr-sec"><h4>'+z[1]+'</h4><div class="avr-tags">'+v.map(function(w,i){return w?'<span class="avr-tg">'+esc(w)+avmX('purx|'+z[0]+'|'+i,w)+'</span>':'';}).join('')
    +(AV.add===z[0]?inp(PUR_VAL_MAX-1,z[1]):v.some(function(w){return !w;})?avmBtn('avr-ad','add|'+z[0],avmSv(AVM_IC.plus,13,2.6)+'Add','aria-label="Add to '+z[1]+'"'):'')+'</div></div>';});
  h+=AVP_ORDER.map(function(k){var on=AV.open.b===k, L=((pu.sides&&pu.sides[k])||[]).filter(function(x){return x&&String(x).trim();});
-  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmBtn('avr-r','side|'+k,avmSv(AVM_SIDES[k],26,1.7)+'<span class="avr-n">'+esc(avpNm(k))+'</span><span>'+(!on&&L.length?'<i class="avr-dot" role="img" aria-label="Terms are set"></i>':'')+'</span>',
+  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmRow('side|'+k,avmIc(AVM_SIDES[k]),avpNm(k),!on&&L.length?'<i class="avr-dot" role="img" aria-label="Terms are set"></i>':'',
     'data-avside="'+k+'" aria-expanded="'+on+'"'+avmTip(avpNm(k),PUR_SIDE_SAY[k].say.charAt(0).toUpperCase()+PUR_SIDE_SAY[k].say.slice(1)+'.'))
    +(on?'<div class="avr-bd avr-its">'+L.map(function(t,i){return '<div class="avr-it avr-dim"><span>'+esc(t)+'</span>'+avmX('sidex|'+k+'|'+i,t)+'</div>';}).join('')
      +(AV.add===k?inp(PUR_LINE_MAX-1,avpNm(k)+', a term'):L.length<PUR_PER_SIDE?avmBtn('avr-ad','add|'+k,avmSv(AVM_IC.plus,13,2.6)+'Add a term'):'')+'</div>':'')+'</div>';}).join('');
@@ -129771,7 +129760,7 @@ function avmQuest(){
  questCss(); questMine();
  var h='<div class="avr-card"><div class="avr-rows qst">', own=avOwn();
  var row=function(k,nm,ic,right,body,card){var on=AV.open.q===k;
-  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmBtn('avr-r','q|'+k,avmSv(ic,26,1.7)+'<span class="avr-n">'+esc(nm)+'</span><span class="avr-e">'+(on&&!card?'':esc(right||''))+'</span>','data-avq1="'+k+'" aria-expanded="'+on+'"')
+  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmRow('q|'+k,avmIc(ic),nm,on&&!card?'':esc(right||''),'data-avq1="'+k+'" aria-expanded="'+on+'"')
    +(on?'<div class="avr-bd avr-qb'+(card?' qst-c':'')+'"'+(card?' data-qcard="'+card+'"':'')+'>'+body+'</div>':'')+'</div>';};
  [['main','Main quest'],['side','Side quests']].forEach(function(z){
   h+='<div class="avr-sec"><h4>'+z[1]+'</h4>';
@@ -129793,9 +129782,9 @@ function avmRefine(st){
  if(own)h+='<div class="avr-three" role="group" aria-label="Refine CQ">'
   +avmBtn('avr-go'+(rqMode()?' avr-on':''),'talk',avmSv(AVM_IC.talk,26,1.7)+'<span>Questions</span>','data-avtalk="1" aria-pressed="'+rqMode()+'"'+avmTip('Questions','SeaQ asks, you answer. Each one sharpens your CQ.'))
   +ftRailHTML()+'</div>';
- h+='<div class="avr-rows">'+AV_AREAS.slice().sort(function(a,b){return BANDS.indexOf(b.b)-BANDS.indexOf(a.b);}).map(function(A){
-  var k=BANDS.indexOf(A.b), on=AV.open.r===A.b, s=st.r.unread?null:st.r.seats[k];
-  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmBtn('avr-r','law|'+A.b,avmDisc(k,s?s.ig:0,34,'#FFFFFF')+'<span class="avr-n">'+esc(A.nm)+'</span><span></span>','data-avlaws="'+esc(A.b)+'" aria-expanded="'+on+'"')
+ h+='<div class="avr-rows fr-s">'+AV_AREAS.slice().sort(function(a,b){return BANDS.indexOf(b.b)-BANDS.indexOf(a.b);}).map(function(A){
+  var on=AV.open.r===A.b;
+  return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmRow('law|'+A.b,avmPt(A.b),A.nm,'','data-avlaws="'+esc(A.b)+'" aria-expanded="'+on+'"')
    +(on?'<div class="avr-bd">'+SI.filter(function(l){return l.b===A.b;}).map(function(l){
      var rd=!st.r.unread&&lawIn(l.nm), v=Math.max(0,Math.min(10,+S.law[l.nm]||0));
      return '<div class="avr-law"><span'+unpAttr(l.nm)+'>'+esc(l.nm)+'</span><i role="img" aria-label="'+esc(l.nm)+(rd?', '+v.toFixed(1):', not read yet')+'">'+(rd?'<b style="width:'+(v*10).toFixed(1)+'%;background:'+PAL_FIELD[A.b]+'"></b>':'')+'</i></div>';}).join('')+'</div>':'')+'</div>';}).join('');
@@ -129809,14 +129798,15 @@ function avmOpens(){
 /* ---------------- the whole menu ---------------- */
 function avmHTML(st){
  var m=avmMode(), tile=function(k,nm,tip){
-  return avmBtn('avr-tile'+(m===(k==='questions'?'refine':k)?' avr-on':''),'tile|'+k,avmSv(AVM_IC[k==='avatar'?'man':k],22,1.7)+'<span>'+nm+'</span>',
-   'data-avtile="'+k+'" aria-pressed="'+(m===(k==='questions'?'refine':k))+'"'+(k==='questions'&&document.body.classList.contains('avq-wait')||k==='quest'&&questWaiting()?' data-avq="wait"':'')+(k==='quest'&&questWaiting()?' aria-label="Quest. A quest is waiting."':'')+avmTip(nm,tip));};
- return '<div class="avr-tiles" role="group" aria-label="Avatar">'+tile('avatar','Avatar','Your seven points, and who you are becoming.')+tile('purpose','Boundary','What is yours to protect, side by side.')
+  var on=m===(k==='questions'?'refine':k);
+  return avmBtn('lb avr-tile'+(on?' avr-on':''),'tile|'+k,avmSv(AVM_IC[k==='avatar'?'man':k],21,1.8)+'<span>'+nm+'</span>',
+   'data-avtile="'+k+'" aria-pressed="'+on+'"'+(k==='questions'&&document.body.classList.contains('avq-wait')||k==='quest'&&questWaiting()?' data-avq="wait"':'')+(k==='quest'&&questWaiting()?' aria-label="Quest. A quest is waiting."':'')+avmTip(nm,tip));};
+ return '<div class="avr-strip lb-row"><div class="avr-tiles" role="group" aria-label="Avatar">'+tile('avatar','Avatar','Your seven points, and who you are becoming.')+tile('purpose','Boundary','What is yours to protect, side by side.')
    +tile('quest','Quest',questWaiting()?'A quest is waiting for your answer.':unpackOf('quest'))+tile('questions','Refine CQ','Questions that refine your coherence.')+'</div>'
   +'<div class="avr-lays" role="group" aria-label="Layers">'+AV_LAYERS.map(function(L){var on=avLayOn(L.k);
-   return avmBtn('avr-lay'+(on?' avr-on':''),'lay|'+L.k,'<svg class="avr-ln" viewBox="0 0 22 18" width="22" height="18" aria-hidden="true">'+AVM_LAY[L.k][1]+'</svg><span>'+esc(L.nm)+'</span>',
-    'data-avlay="'+L.k+'" aria-pressed="'+on+'" style="--l:'+AVM_LAY[L.k][0]+'"'+avmTip(L.nm,unpackOf(L.term)));}).join('')+'</div>'
-  +'<div class="avr-bar" role="separator"></div><div class="avr-low avr-'+m+'" style="'+avmVars()+'">'
+   return avmBtn('lb avr-lay'+(on?' avr-on':''),'lay|'+L.k,'<svg class="avr-ln" viewBox="0 0 22 18" width="21" height="18" aria-hidden="true">'+AVM_LAY[L.k][1]+'</svg><span>'+esc(L.nm)+'</span>',
+    'data-avlay="'+L.k+'" aria-pressed="'+on+'"'+avmTip(L.nm,unpackOf(L.term)));}).join('')+'</div></div>'
+  +'<div class="avr-low avr-'+m+'">'
   +(m==='purpose'?avmPurpose():m==='quest'?avmQuest():m==='refine'?avmRefine(st):avmAvatar(st))+'</div>';}
 /* drawn whole on every paint. What is being typed, the scroll and the focus come through it */
 function avmPaint(st){
@@ -129853,6 +129843,8 @@ var AVM_DO={
   var ov=Object.assign({},avFigOv()); ov[k]=!avLayOn(k); avFigSave(ov);},
  way:function(w){if((AV.way||'be')!==w){AV.way=w; AV.turn=true;} AV.add=null; AV.addQ='';},
  whole:function(){AV.whole=true; AV.seat=null; AV.subav=null; AV.add=null;},
+ fld:function(w){var z=AVM_FLD[w][1]; if(z.indexOf(AV.fld)>=0){avmFieldShut(); return;} avmFieldOpen(z[0]); return false;},
+ fpt:function(nm){avmFieldOpen(nm); return false;},
  pt:function(k){AV.subav=null; AV.add=null; AV.addQ=''; avPickSeat(k); return false;},
  /* one of the three, pressed again, gives the points back */
  sub:function(k){AV.subav=AV.subav===k?null:k; AV.add=null; AV.addQ=''; if(AV.subav===null){AV.whole=true; AV.seat=null;}},
@@ -129869,6 +129861,8 @@ function avmClick(e){
  if(t){ftOpen(t.getAttribute('data-avtest')); return;}
  t=e.target&&e.target.closest?e.target.closest('[data-ava]'):null; if(!t)return;
  var p=t.dataset.ava.split('|'); if(!AVM_DO[p[0]])return;
+ /* any other press puts the field point's card down */
+ if(p[0]!=='fld'&&p[0]!=='fpt')avmFieldShut();
  if(AVM_DO[p[0]](p[1],p[2],t)===false)return;
  renderAvatar();}
 function avmKey(e){
@@ -129914,9 +129908,8 @@ function avmOpp(f){var c=CHILD.filter(function(x){return x.nm===f;})[0]; return 
 /* every stored word that is one of this tag's two ends */
 function avmEnds(st,b,id){return avTagsOf(st,b).filter(function(t){return t.t===id||(avLexOf(b,t.t)||{}).f===id;}).map(function(t){return t.t;});}
 function avmChip(b,t){
- var n=!avmUp(), c=PAL_FIELD[b];
- return '<span class="avr-tg" style="--cf:'+c+(n?'2E':'40')+';--cs:'+(n?c:AVM_DK[BANDS.indexOf(b)])+'">'+esc(t.w)+avmX('tagx|'+b+'|'+t.id,t.w)+'</span>';}
-function avmSug(b,w,act){return avmBtn('avr-sg',act,avmSv(AVM_IC.plus,13,2.6)+esc(w),'style="--cs:'+(avmUp()?AVM_DK[BANDS.indexOf(b)]:PAL_FIELD[b])+'"');}
+ return '<span class="avr-tg pm-chip">'+esc(t.w)+avmX('tagx|'+b+'|'+t.id,t.w)+'</span>';}
+function avmSug(b,w,act){return avmBtn('avr-sg',act,avmSv(AVM_IC.plus,13,2.6)+esc(w),'style="--cs:'+avmInk(b)+'"');}
 /* the words that can still be put on here, as the person's side of the switch says them */
 function avmWords(st,b){
  var u=avmUp(), have={}, seen={}, q=(AV.addQ||'').toLowerCase();
@@ -129987,8 +129980,8 @@ try{window.__at&&window.__at('ui/avmenu.js');}catch(e){}
    its place: the page shows the number, the last thing they wrote that sits at
    that point, and the press that works. Nothing here is made up for anybody.
 
-   It wears the left menu's ground (AVM_TONE), so a turn from Becoming to
-   Releasing turns this column with the other two.
+   It is the Field's Insight column and wears nothing of its own (2 January
+   2027). A turn from Becoming to Releasing changes what it says.
    ============================================================ */
 var AVI={k:'', own:{}};
 /* what is picked: one of the three, a tile, a point, or the whole of them */
@@ -130102,10 +130095,10 @@ function avInsRead(st){
  else if(!o.q&&!o.h&&own&&key==='whole'){var said=avInsWords(null,up,f&&f.f); if(said)o.q='\u201c'+said+'\u201d';}
  return o;}
 function avInsArt(o,st){
- var n=avmTone()==='night', k=BANDS.indexOf(o.at);
- if(o.sub)return '<span class="avi-sq" style="background:'+PAL_FIELD[o.at]+';--sc:'+PAL_FIELD[o.at]+'"><svg viewBox="0 0 24 24" width="60" height="60" aria-hidden="true">'+o.sub.ic+'</svg></span>';
- if(k>=0){var s=st.r.unread?null:st.r.seats[k]; return avmDisc(k,s?(o.rel?s.weight:s.ig):0,96,n?'#2A2938':'#F4F6F8');}
- return '<span class="avi-rd">'+avmSv({purpose:AVM_IC.purpose,quest:AVM_IC.quest,refine:AVM_IC.questions}[o.key]||AVM_IC.man,54,1.5)+'</span>';}
+ var k=BANDS.indexOf(o.at);
+ if(o.sub)return avmIc(o.sub.ic,avmInk(o.at));
+ if(k>=0)return avmPt(o.at);
+ return avmIc({purpose:AVM_IC.purpose,quest:AVM_IC.quest,refine:AVM_IC.questions}[o.key]||AVM_IC.man);}
 /* WHAT THE TALK FILLED, 25 December. The owner on the setup: "that's going to then populate the avatar page." Their own
    words, read only, on Whole: who they want to become on the Becoming side, what is holding them back on the Releasing
    side, a list split where the talk joined it (hubSetAll, ui/hubsetup.js). Nothing at all until one of the two is kept */
@@ -130114,17 +130107,17 @@ function avInsKept(up){
  var be=t(av.description)||t(av.name), shed=t(av.shedDescription)||t(av.shedName);
  if(!be&&!shed)return '';
  var rows=up?(be?[be]:[]):shed?shed.split(/;\s+/):[];
- return '<section class="avi-kept" data-avw="'+(up?'be':'shed')+'"><h3>'+(up?'Who you want to become':'What is holding you back')+'</h3>'
-  +(rows.length?'<ul>'+rows.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p>Tell SeaQ, and it shows here.</p>')+'</section>';}
+ return '<section class="avi-kept" data-avw="'+(up?'be':'shed')+'"><h3 class="pm-eye">'+(up?'Who you want to become':'What is holding you back')+'</h3>'
+  +(rows.length?'<ul class="avi-c">'+rows.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p class="avi-c">Tell SeaQ, and it shows here.</p>')+'</section>';}
 function avInsHTML(st){
  var o=avInsRead(st), g=o.go, big=function(x){return x[0].charAt(0)==='<'?'<b class="avi-f">'+x[0]+'</b>':'<b>'+esc(x[0])+'</b>';};
- return '<div class="avi" id="insrd" data-avikey="'+esc(o.key)+'"><div class="avi-hero">'+avInsArt(o,st)+'<div><div class="avi-nm">'+esc(o.nm)+'</div>'+(o.ab?'<p class="avi-ab">'+esc(o.ab)+'</p>':'')
+ return '<div class="avi" id="insrd" data-avikey="'+esc(o.key)+'"><div class="avi-hero avi-c"><div class="avi-hd">'+avInsArt(o,st)+'<div class="avi-nm">'+esc(o.nm)+'</div></div><div>'+(o.ab?'<p class="avi-ab">'+esc(o.ab)+'</p>':'')
   +(o.num.length?'<div class="avi-ns">'+o.num.map(function(x){return '<div>'+big(x)+'<span>'+esc(x[1])+'</span></div>';}).join('')+'</div>':'')+'</div></div>'
   +(o.key==='whole'?avInsKept(avmUp()):'')
   /* the day's line is SeaQ's writing and is marked so: its own colour, what that means on hover, tap and focus. No icon (rule 322) */
-  +(o.h?o.ai?'<h2 data-day="line"><span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--am,var(--ink)))">'+esc(o.h)+'</span></h2>':'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q">'+esc(o.q)+'</div>':'')
-  +(o.low?'<button type="button" class="avi-low" data-avlow="'+esc(o.low)+'">'+avmDisc(BANDS.indexOf(o.low),st.r.seats[BANDS.indexOf(o.low)].ig,34,'#FFFFFF')+'<span><i>Lowest</i>'+esc(AV_OF[o.low].nm)+'</span><b>'+avmPct(st.r.seats[BANDS.indexOf(o.low)].ig)+'</b></button>':'')
-  +(g?'<div class="avi-go'+(o.d?'':' avi-b')+'">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
+  +(o.h?o.ai?'<h2 data-day="line"><span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--am,var(--ink)))">'+esc(o.h)+'</span></h2>':'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q avi-c">'+esc(o.q)+'</div>':'')
+  +(o.low?'<button type="button" class="avi-low avi-c" data-avlow="'+esc(o.low)+'">'+avmPt(o.low)+'<span><i>Lowest</i>'+esc(AV_OF[o.low].nm)+'</span><b>'+avmPct(st.r.seats[BANDS.indexOf(o.low)].ig)+'</b></button>':'')
+  +(g?'<div class="avi-go'+(o.d?' avi-c':' avi-b')+'">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
    +'<button type="button" class="avi-bt'+(g.did?' avi-did':'')+'" data-avi="'+g.k+'"'+(g.n!==undefined?' data-avin="'+esc(String(g.n))+'"':'')+(g.k==='did'||g.k==='try'||g.k==='qdid'?' aria-pressed="'+!!g.did+'"':'')+'>'+(g.did?avmSv(AVM_IC.tick,18,2.6)+'Done':esc(g.t))+'</button></div>':'')+'</div>';}
 
 /* ---------------- the press ---------------- */
@@ -130151,8 +130144,8 @@ function avInsPress(act){
 function avsPanePaint(){
  if(typeof S==='undefined'||S.tab!==TAB.INTAKE)return false;
  var host=document.getElementById('insight'), pan=document.getElementById('rpanel'); if(!host||!pan)return false;
- var st=avState(), h=avInsHTML(st), k=avInsKey(st)+'|'+avmUp()+'|'+S.who, T=AVM_TONE[avmTone()], a=document.activeElement, in_=a&&host.contains(a)&&a.classList.contains('avi-bt');
- Object.keys(T).forEach(function(n){pan.style.setProperty('--a'+n,T[n]);}); pan.setAttribute('data-avtone',avmTone());
+ var st=avState(), h=avInsHTML(st), k=avInsKey(st)+'|'+avmUp()+'|'+S.who, a=document.activeElement, in_=a&&host.contains(a)&&a.classList.contains('avi-bt');
+ pan.setAttribute('data-avtone',avmTone());
  if(!host.querySelector('.avi')||host._avi!==h){
   host._avi=h; host.innerHTML=h;
   if(AVI.k&&AVI.k!==k)host.firstChild.classList.add('avi-in');
@@ -151928,7 +151921,9 @@ try{window.__at&&window.__at('ui/envfx.js');}catch(e){}
 var AVC=(function(){
  var H=944, S=8.097988, CX=550, FY=59.05, TAU=Math.PI*2;
  var SY=[53.55,47.02,40.21,30.51,20.91,10.57,4.98].map(function(u){return FY+u*S;});
- var TOP=FY+1.6*S, GROUND=888, N=180, TW=230, TX=CX-TW/2, WH=[255,255,255];
+ var TOP=FY+1.6*S, GROUND=888,
+  /* the field's own four (addrField): two above the head, two under the feet, on the spine's line */
+  FLD=[{nm:'Stellar Gateway',y:14},{nm:'Sol Star',y:40},{nm:'Earth Star',y:908},{nm:'Gaia Gateway',y:932}], N=180, TW=230, TX=CX-TW/2, WH=[255,255,255];
  var HUE=['#2EBEFF','#FF8028','#FFFFFF'];
  /* where each number sits in the reading's own row: seven a name, then the whole field's */
  var F={w:0,ig:7,sh:14,g:21,s:28,tl:35,pass:42,lk:49,aw:56}, L1={G:63,V:64,turb:65,reach:66,bar:67,level:68,share:69,cq:70,rel:71}, LEN=72;
@@ -152210,7 +152205,13 @@ var AVC=(function(){
    if(lv>0){var a0=Math.acos(cl(2*lv-1,-1,1));g.beginPath();g.arc(CX,y1,r,-Math.PI/2+a0,Math.PI*1.5-a0);g.closePath();g.fillStyle=col;g.fill();}
    g.beginPath();g.arc(CX,y1,r,0,TAU);g.strokeStyle=col;g.lineWidth=2;g.stroke();
    if(!EMPTY){g.beginPath();g.arc(CX,y1,1.5+3.4*UPTO[k]+1.2*HIT[k],0,TAU);g.fillStyle='#fff';g.fill();}
-   if(k===PICK){g.beginPath();g.arc(CX,y1,ro+4.5,0,TAU);g.strokeStyle='#fff';g.lineWidth=2.4;g.stroke();}}}
+   if(k===PICK){g.beginPath();g.arc(CX,y1,ro+4.5,0,TAU);g.strokeStyle='#fff';g.lineWidth=2.4;g.stroke();}}
+  /* the four where the field comes in and goes out, drawn as the seven are and plainly lighter: thin, no colour, no charge */
+  g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1;g.setLineDash([2,4]);g.beginPath();g.moveTo(CX,FLD[0].y+7);g.lineTo(CX,FY-2);g.moveTo(CX,GROUND+2);g.lineTo(CX,FLD[3].y-7);g.stroke();g.setLineDash([]);
+  FLD.forEach(function(f){var on=typeof AV!=='undefined'&&AV.fld===f.nm;
+   g.beginPath();g.arc(CX,f.y,7,0,TAU);g.fillStyle=INK;g.fill();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.4;g.stroke();
+   if(!EMPTY){g.beginPath();g.arc(CX,f.y,1.8,0,TAU);g.fillStyle='rgba(255,255,255,.7)';g.fill();}
+   if(on){g.beginPath();g.arc(CX,f.y,11,0,TAU);g.strokeStyle='#fff';g.lineWidth=2;g.stroke();}});}
  function frame(dt){
   if(!ready||!goal)return;
   T+=dt;TICK++;
@@ -152234,7 +152235,7 @@ var AVC=(function(){
  function govern(raw){if(raw<400&&++cnt>20){slow=slow*.95+raw*.05;if(cnt>90&&slow>21&&LEAN<2){LEAN++;cnt=0;slow=0;if(LEAN===2)size(true);}}}
  /* where point k stands, in the host's own px, and how big a picture px is */
  function where(k){var cz=Z/SC;return {x:OX/SC+CX*cz,y:OY/SC+SY[k]*cz,cz:cz,ox:OX/SC,oy:OY/SC};}
- return {F:F,L1:L1,LEN:LEN,SY:SY,CX:CX,TOP:TOP,H:H,mount:mount,size:size,set:set,look:look,cut:cut,still:still,frame:frame,govern:govern,where:where,
+ return {F:F,L1:L1,LEN:LEN,SY:SY,CX:CX,TOP:TOP,H:H,FLD:FLD,mount:mount,size:size,set:set,look:look,cut:cut,still:still,frame:frame,govern:govern,where:where,
   drop:function(){root=null;ready=false;},
   get ready(){return ready;},get goal(){return goal;},get near(){return near;},get far(){return far;},get lean(){return LEAN;},get lay(){return LAY.slice();},
   get comets(){return COMET.map(function(q){return q.p;});},get beads(){return BEAD.map(function(q){return q.i;});},
@@ -152268,7 +152269,8 @@ var AVSF=(function(){
   if(!K.host){
    var el=K.host=document.createElement('div'); el.id='avfig'; el.className='avf';
    el.innerHTML='<div class="avf-lnk" aria-hidden="true"></div><div class="avf-hit"></div>';
-   el.addEventListener('click',function(e){var p=e.target&&e.target.closest&&e.target.closest('[data-avpt]'); if(p)avPickSeat(p.getAttribute('data-avpt'));});
+   el.addEventListener('click',function(e){var p=e.target&&e.target.closest&&e.target.closest('[data-avpt]'); if(p)avPickSeat(p.getAttribute('data-avpt'));
+    var f=e.target&&e.target.closest&&e.target.closest('[data-avfld]'); if(f)avmFieldOpen(f.getAttribute('data-avfld'));});
    AVC.mount(el);}
   if(K.host.parentNode!==st){var iq=document.getElementById('iq'); st.insertBefore(K.host,iq&&iq.parentNode===st?iq:st.firstChild);}
   return K.host;}
@@ -152280,6 +152282,9 @@ var AVSF=(function(){
    /* a finger's 44, held on the point where two of them stand closer than that */
    if(b-a<44.2/q.cz){var near=Math.min(k<6?Y[k]-Y[k+1]:1e9,k?Y[k-1]-Y[k]:1e9),half=Math.min(22.1,near*q.cz-1)/q.cz;a=Y[k]-half;b=Y[k]+half;}
    h+='<button type="button" class="avf-pt" data-avpt="'+AV_OF[BANDS[k]].k+'" data-avseat="'+esc(BANDS[k])+'" aria-pressed="'+(AVC.pick===k)+'" aria-label="'+esc(AV_OF[BANDS[k]].nm)+'" style="left:'+(q.x-60*q.cz).toFixed(1)+'px;top:'+(q.oy+a*q.cz).toFixed(1)+'px;width:'+(120*q.cz).toFixed(1)+'px;height:'+((b-a)*q.cz).toFixed(1)+'px"></button>';}
+  /* the field's four, above the crown and below the root (AVM_FLD, ui/avmenu.js) */
+  AVC.FLD.forEach(function(f){q=AVC.where(0);
+   h+='<button type="button" class="avf-pt avf-fld" data-avfld="'+esc(f.nm)+'" aria-pressed="'+(AV.fld===f.nm)+'" aria-label="'+esc(charAddrName(f.nm))+'" style="left:'+(q.x-60*q.cz).toFixed(1)+'px;top:'+(q.oy+(f.y-11)*q.cz).toFixed(1)+'px;width:'+(120*q.cz).toFixed(1)+'px;height:'+(22*q.cz).toFixed(1)+'px"></button>';});
   var box=el.querySelector('.avf-hit'); if(box.innerHTML!==h)box.innerHTML=h;}
  /* AN ARC FROM THE PICKED POINT TO EACH POINT HOLDING THE SAME FEELING, on the Releasing side: where it goes when it is
     set off. The feeling is the one the button names, and where that is not what the point holds most there is no arc (avInsFigure, ui/avinsight.js) */
@@ -152413,7 +152418,7 @@ var AVX=(function(){
    var E=!still&&!covered()&&was&&P&&was.k===dataKey(r)?easeFrom(was,P):null;
    K.key=key;K.pid=pid;K.ez=E;
    if(E){K.eased=(K.eased||0)+1;applyP(E.a,true);}else applyP(P,true);}
-  var lk=key+'|'+AVC.lay.join()+AVC.pick+'|'+(AVC.goal?AVC.goal[AVC.L1.rel]:0)+'|'+el.clientWidth+'x'+el.clientHeight;
+  var lk=key+'|'+AVC.lay.join()+AVC.pick+AV.fld+'|'+(AVC.goal?AVC.goal[AVC.L1.rel]:0)+'|'+el.clientWidth+'x'+el.clientHeight;
   K.still=still;
   if(still){if(K.drawn!==lk){AVC.still();K.drawn=lk;}return;}
   K.drawn='';
@@ -162277,6 +162282,8 @@ function rdOpen(){
   catch(e){go.scrollIntoView();}}
  return b;}
 function rdClose(){ANA_PICK=null;S.pin=null;
+ /* the Avatar's field point goes down with its card (avmFieldOpen, ui/avmenu.js) */
+ if(typeof AV!=='undefined'&&AV&&AV.fld){AV.fld=null; if(S.tab===TAB.INTAKE)setTimeout(renderAvatar,0);}
  document.body.classList.remove('imp-sel');
  if(typeof insClear==='function')insClear();
  /* AND BODY'S PICK GOES DOWN WITH THE ANSWER, now that Body answers here. The
@@ -162706,13 +162713,15 @@ function nodeDrillHtml(n,o){
    +(c.opp?esc(c.opp)+' installed <b>'+fmtPct('installed',n.rep)+'</b>. ':'')
    +'Left after that <b>'+fmtPct('weight',n.sq)+'</b>.'
    +(n.d?' It shows up as '+esc(n.d.toLowerCase())+'.':''))+'</p>'
-  +'<div class="pm-eye">The opposite</div><p class="ad-p">'
+  /* 2 January 2027: the four field points have no opposite, feed and hold what the
+     record says and nothing more. A line with nothing in it is left out, never
+     filled with a sentence about why */
+  +(anchorSeat(n)?'':'<div class="pm-eye">The opposite</div><p class="ad-p">'
   +(c.opp?'The other end of <b>'+c.nm.toLowerCase()+'</b> is <b>'+c.opp.toLowerCase()+'</b>. '
     +c.nm+' itself lives mainly at the '+c.addr.toLowerCase()+(c.loc?', in the '+esc(c.loc):'')
     +'. '+((S.replace[c.nm]||0)>=4?'You have '+c.opp.toLowerCase()+' partly installed.'
       :c.opp+' is what fills this address once it is emptied.')
-   :anchor?'A field address, with no poled axis under it. This one is an open ruling.'
-   :'No feeling is seated at this address yet, so no story can put charge here.')+'</p>'
+   :'No feeling is seated at this address yet, so no story can put charge here.')+'</p>')
   +actHtml(actOfAddr(n))
   /* in the Analytics trail, the feeling and the seat under this address are
      the next two steps down, round RB */
@@ -162720,7 +162729,7 @@ function nodeDrillHtml(n,o){
   /* WHAT AN ADDRESS FEEDS IS WHAT IS RUNNING ON IT, so below tier one it is the
      lock's own panel: "nothing compounds from here" would be a false statement
      about an address that feeds a saboteur */
-  +(lockSees('sab')
+  +(anchorSeat(n)&&!owners.length?'':lockSees('sab')
    ?(o.ana&&owners.length&&typeof anaPatRow==='function'
     ?'<div class="pm-eye">Feeds '+owners.length+'</div><div class="ad-rows">'
      +owners.slice(0,8).map(anaPatRow).join('')+'</div>'
@@ -162753,7 +162762,7 @@ function nodeDrillHtml(n,o){
    +'Let this go</button>'
    +'<span class="ad-prot-n">'+esc(n.k)+', '+(c.nm?esc(c.nm)+' toward '+esc(c.opp):'this address')
    +'. Four channels, twenty five lines.</span></div>';
- else
+ else if(!anchorSeat(n))
   h+='<p class="ad-p">Nothing is held here, so there is nothing to release. '
    +'The protocol opens once this address is carrying.</p>';
  return h;}
@@ -162771,6 +162780,7 @@ function nodeDrillHtml(n,o){
 function nodeStories(n){
  if(typeof kbpCss==='function')kbpCss();
  var list=(typeof atomIndex==='function')?((atomIndex()||{})[n.i]||[]):[];
+ if(!list.length&&anchorSeat(n))return '';
  if(!list.length)
   return '<div class="ad-stw"><div class="pm-eye">Your stories here</div><p class="ad-p">'
    +'Nothing you have written has landed here yet.</p></div>';
@@ -170512,18 +170522,56 @@ function aiTable(fresh){
   /* their own name is never handed out as somebody else's stand in */
   var who=p&&p.who||{}; AI.mask.mine=new Set(String([who.first,who.middle,who.last,p&&p.name].join(' ')).toLowerCase().split(/[^a-z']+/).filter(Boolean));}
  return AI.mask;}
+/* THE NAMES AND PLACES THEY GAVE: words of their own, in this talk and their stories, that the mask reads as a
+   person or a place. Only these are kept from the voice. An ordinary word never is, 2 January: "a job at good
+   enough" was said as "a job at the place I work", and "conversational" as "someone". */
+function aiGiven(T,line){
+ var set={}, texts=[];
+ try{SRC_CHAT.forEach(function(r){if(r.w==='me'&&r.t)texts.push(String(r.t));});}catch(e){}
+ try{((CURP&&CURP.story&&CURP.story.entries)||[]).forEach(function(e){if(e&&e.text)texts.push(String(e.text));});}catch(e){}
+ try{if(ST_TEXT)texts.push(String(ST_TEXT));}catch(e){}
+ var scratch=maskMake([]); scratch.keep=T.keep; scratch.own=T.own||[];
+ var take=function(w){var low=maskLow(w); if(MASK_NM.m.has(low)||MASK_NM.f.has(low)||MASK_NM.n.has(low)||w.charAt(0)!==w.charAt(0).toLowerCase())set[low]=1;};
+ texts.forEach(function(s){var tk=maskTokens(s); tk.forEach(function(x,i){if(maskJudge(scratch,s,tk,i))take(x.w);});
+  /* a name said on its own and then spoken of: "Pepper. She was fourteen." */
+  var bits=s.split(/[.!?]+\s*/);
+  bits.forEach(function(one,i){one=one.trim(); var low=maskLow(one);
+   if(/^\p{Lu}\p{Ll}+$/u.test(one)&&!MASK_SLANG.test(low)&&!MASK_KEEP.test(low)&&!/^(?:yes|yeah|yep|nope|okay|thanks|sorry|maybe|sure|fine|good|nothing|same|both|neither)$/.test(low)&&
+     /^\s*(?:he|she)\b/i.test(bits[i+1]||''))take(one);});});
+ /* named in her line, in the middle of a sentence, and written with a capital by them too */
+ var lt=maskTokens(String(line)); lt.forEach(function(x,i){
+  if(x.w.charAt(0)===x.w.charAt(0).toLowerCase()||/(?:^|[.!?]\s*)$/.test(String(line).slice(0,x.at)))return;
+  var w=x.w.replace(/['\u2019]s$/,'');
+  if(maskJudge(scratch,String(line),lt,i)&&texts.some(function(t){return new RegExp('(?<![\\p{L}])'+reEsc(w)+'(?![\\p{L}])','u').test(t);}))set[maskLow(w)]=1;});
+ /* a name already swapped in what was sent, where they wrote it as one */
+ T.to.forEach(function(stand,real){var cap=real.charAt(0).toUpperCase()+real.slice(1);
+  if(MASK_NM.m.has(real)||MASK_NM.f.has(real)||texts.some(function(s){return s.indexOf(cap)>=0;}))set[real]=1;});
+ return set;}
+/* one sentence with the names taken out so that it still reads: a called name goes, so does "for Pepper" or "and
+   Marcus"; where the name carried the clause, the clause goes, and where it carried the sentence, the sentence */
+function aiWithout(sent,names){
+ var N='(?:'+names.map(reEsc).join('|')+')(?![\\p{L}])', has=new RegExp('(?<![\\p{L}])'+N,'iu');
+ if(!has.test(sent))return sent;
+ var s=sent.replace(new RegExp(',\\s*'+N+'(?=\\s*[,.!?]|$)','giu'),'').replace(new RegExp('^\\s*'+N+'\\s*,\\s*','iu'),'')
+  .replace(new RegExp('\\s+(?:for|with|about|to|from|of|and)\\s+'+N+'(?![\'\u2019])(?=\\s*(?:[,.!?;]|$)|\\s+(?:is|was|so|that|today|tonight|this|talk|say|do)\\b)','giu'),'');
+ if(has.test(s)){
+  var end=(/[.!?]+["'\u201d\u2019]?\s*$/.exec(s)||[''])[0].trim(), parts=s.replace(/[.!?]+["'\u201d\u2019]?\s*$/,'').split(/\s*[,;:]\s+/);
+  var left=parts.filter(function(c){return !has.test(c);});
+  s=left.length&&left.join(' ').split(/\s+/).length>=3?left.join(', ').replace(/^(?:and|but|so|or)\s+/i,'')+(end||'.'):'';}
+ return s.charAt(0).toUpperCase()+s.slice(1);}
 /* a spoken line cannot have a name put back into it, so the name is left out */
 function aiSpoken(T,text){
- var out=maskAll(T,[text],[false],true)[0].replace(/,?\s*\[name\](?:['\u2019]s)?/g,'');
- T.to.forEach(function(stand,real){
-  var re=new RegExp('(\\b(?:'+MASK_KIN.source.replace(/^\^\(\?:|\)\$$/g,'')+'),? )?\\b'+stand+'\\b(?![a-z])','gi');
-  if(new RegExp('\\b'+stand+'\\b','i').test(text))return;
-  /* a word that is no listed name and was never written with a capital is a word, not a person: SeaQ's
-     "conversational" was said aloud as "someone", 2 January */
-  if(!MASK_NM.m.has(real)&&!MASK_NM.f.has(real)&&!MASK_NM.n.has(real)&&String(text).indexOf(real.charAt(0).toUpperCase()+real.slice(1))<0){
-   out=out.replace(new RegExp('\\b'+stand+'\\b','gi'),real); return;}
-  out=out.replace(re,function(m,kin){return kin?kin.replace(/,? $/,''):'someone';});});
- return out.replace(/(^|[.!?] )someone/g,'$1Someone');}
+ if(!maskReady())throw Error('mask not ready');
+ /* an address, a link, a long number: never said. First, so a dot inside one is not read as a full stop */
+ text=String(text).replace(/[^\s@<>()"]+@[^\s@<>()"]+\.[a-z]{2,}/gi,'an email address').replace(/\b(?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)]/gi,'a link')
+  .replace(/\+?\d[\d ().-]{5,}\d/g,'a number');
+ var given=aiGiven(T,text), sents=String(text).match(/[^.!?]+(?:[.!?]+["'\u201d\u2019]?|$)\s*/g)||[String(text)];
+ var out=sents.map(function(one){
+  var body=one.replace(/,?\s*\[name\](?:['\u2019]s)?/g,''), names=[];
+  maskTokens(body).forEach(function(x){var low=maskLow(x.w);
+   if(given[low]&&(x.w.charAt(0)!==x.w.charAt(0).toLowerCase()||MASK_NM.m.has(low)||MASK_NM.f.has(low))&&names.indexOf(low)<0)names.push(low);});
+  return names.length?aiWithout(body.trim(),names):body.trim();}).filter(Boolean).join(' ');
+ return out||'Mm.';}
 /* {body} safe to send, or null: the switch is off, or the mask cannot be read */
 function aiOut(path,body){
  if(!aiOn()||!maskReady()||!AI.clean)return null;
@@ -194930,5 +194978,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="016084931"></div>
+<div id="eof" hidden data-len="016086029"></div>
 </body></html>
