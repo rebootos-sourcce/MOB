@@ -112,6 +112,13 @@ const BODY=['addr','npath','flow','nadi','mer'], PAT=['sab','cx','hy','sup','mas
    return {want:w.code,got:m&&m.code,say:document.getElementById('insight').innerText.indexOf(bmMerName(w.code))>=0};});
  ok(!mk||(mk.got===mk.want&&mk.say),'BO11 the stop mark answers a press and Insight names its line: '+JSON.stringify(mk));
  await set([]);
+ /* THE HEAT UNDER THE LINES, 2 January: with Flow on the body's heat is off, and Meridians brings it up along the lines */
+ await set(['flow','mer']);await p.waitForTimeout(500);
+ const heat=await p.evaluate(()=>[0,1].map(v=>{const c=BM.merLoad&&BM.merLoad.heat&&BM.merLoad.heat[v];if(!c)return 0;
+   const count=(k,w,h)=>{const d=k.getImageData(0,0,w,h).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>20)n++;return n/(w*h);};
+   const a=BMG.cheat[v];return [count(c.getContext('2d'),c.width,c.height),count(a.getContext('2d'),a.width,a.height)];}));
+ ok(heat[0][0]>0&&heat[0][0]<heat[0][1]*.75,'BO12 meridians bring the heat up, and only along the lines: '+heat.join(' | '));
+ await set([]);
  ok(errs.length===0,'no page errors: '+errs.join(' | '));
  await b.close();
  console.log('===== bodyoverlays: '+P+' passed, '+F+' failed =====');
