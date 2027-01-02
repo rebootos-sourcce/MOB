@@ -2527,6 +2527,9 @@ function bmSeatSay(st){
  return st.hot+(st.hot===1?' address':' addresses')+' carrying, '
   +fmtPct('pass',st.pass)+' of the flow getting through';}
 function bmFlowStep(pass){for(var i=0;i<BMFLOW.length;i++)if(pass>=BMFLOW[i][0])return BMFLOW[i][1];return 'blocked';}
+/* a flow step as one of the five nerve states, in BMFLOW's order, and its mark */
+function bmFlowNv(pass){for(var i=0;i<BMFLOW.length;i++)if(pass>=BMFLOW[i][0])return NERVE5[i];return NERVE5[NERVE5.length-1];}
+function bmFlowMark(pass){var s=bmFlowNv(pass);return '<span class="nv5" data-nv="'+s.k+'" role="img" aria-label="'+esc('flow '+s.nm)+'">'+svgI('<path d="'+NERVE5GLYPH[s.k]+'"/>')+'</span>';}
 /* the seats the channel is drawn through, top to bottom, read once a frame
    by bmDraw and handed to each panel's channel and to the words between */
 /* the seats' passes are a whole compute() and were worked out on every frame. Kept until the next render, and no
@@ -4257,7 +4260,7 @@ function bmOvToggle(k){
   var hk=bmHeldObj(); if(hk&&hk.kind!==k&&BMLEVELS.indexOf(hk.kind)>=0)rdClose();}
  if(!BM.ov.on[k]){var ho=bmHeldObj();
   if((ho&&ho.kind===k)||(k==='masks'&&bmHoldMask())){rdClose();return;}}
- if(BM.r){bmSabRefresh(BM.r);bmHubRefresh(BM.r);bmMaskHits(BM.r);}
+ if(BM.r){bmSabRefresh(BM.r);bmHubRefresh(BM.r);bmMaskHits(BM.r);if(k==='flow'){bmSeatPills(BM.r);bmSeatPos();}}
  BM.dirty=true;bmOvPaint(BM.r);}
 function bmOvPaint(r){
  /* the rail host is in the shell and outlives every door, so only the Body's
@@ -4523,13 +4526,18 @@ function bmSeatPills(r){
   /* the word and the nerve mark, and no number on the face; a practitioner's view keeps the figure */
   var load=bmSeatLoad(b.b), f=load==null?null:stFace('seat:'+b.k,load,'load'), fig=BM.host&&BM.host.id==='prbody';
   var full=f?' '+load+'% full: the charge its addresses hold against the most they could. '+ST_MEANS.held+f.move:'';
-  if(f){say+='. Flow here reads '+step; step=f.s.nm;}
+  /* WITH FLOW ON THE FACE SAYS THE POINT'S OWN FLOW, 2 January, his words: "when I click on flow ... flow doesn't
+     seem to do much right now. It says zero for everyone." Seven faces read the same load word with the switch on or
+     off. Off, the face is the load's word and mark as before. */
+  var fl=!!BM.ov.on.flow&&!fig;
+  if(f){say+='. Flow here reads '+step; if(!fl)step=f.s.nm;}
   return '<div class="bm-sp" role="listitem" data-bmseatp="'+b.k+'" data-state="'+bmGlowKey(st.pass)+'" style="--g:'+col+'">'
    +'<button type="button" class="bm-spb" aria-pressed="'+(PMPICK===b.k)+'" data-tip-t="'+esc(b.nm+', '+step)+'"'
    +' data-tip="'+esc(u('seat')+' '+say+'.'+full)+'" aria-label="'+esc(b.nm+', '+step+'. '+say+(f?', '+load+' percent full':''))+'">'
    +'<svg class="bm-spg" viewBox="0 0 24 24" aria-hidden="true">'+(SEATGLYPH[b.b]||SEATGLYPH._)+'</svg>'
    +'<span class="bm-spn" aria-hidden="true" style="color:'+bmRgba(bmMix(bmSeatC(b.b),[255,255,255],.42),1)+'">'+esc(b.nm)+'</span>'
    +(!f?'':fig?(load>0?'<span class="bm-spv" aria-hidden="true">'+load+'%</span>':'')
+    :fl?'<span class="bm-spd" aria-hidden="true">'+bmFlowMark(st.pass)+'</span><span class="bm-spw" aria-hidden="true"><b class="bm-spf">'+fmtPct('pass',st.pass)+'</b> <span class="stw-w">'+bmFlowNv(st.pass).nm+'</span></span>'
     :'<span class="bm-spd" aria-hidden="true">'+f.icon+'</span><span class="bm-spw" aria-hidden="true">'+f.word+f.arrow+'</span>')
    +'</button></div>';}).join(''):'';
  /* compared with what was last written and not with innerHTML, which

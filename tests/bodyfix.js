@@ -1,6 +1,8 @@
 /* THE BODY PAGE REPAIRS, 2 January 2027, owner: "the interaction's super slow ... The insight panel looks broken."
      BF1  a pressed part's card: one name, one line, one value, one button, the rest behind More, nothing above it,
           nothing cut and no scroll at 1440 by 900, for every part, both faces, both looks
+     BF3  Flow on, every point's face says its own flow (the engine's figure), for the new person and every example,
+          the Field's seven swatches say the same figures, and Flow off puts the load words back
      BF2  the first press on a part does not trace the pattern paths (that was about 400 ms); More does it, once
 
    Run: node tests/bodyfix.js */
@@ -57,6 +59,25 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(!a.routed&&a.ms<350,'BF2 the first press traces no path and answers fast, '+JSON.stringify(a));
   const n=await p.evaluate(async()=>{let n=0; for(const q of BMG.reg){bmOpenKey(q.key,false); const d=document.querySelector('#rdrill .bm-more'); if(!d)continue; d.open=true; await new Promise(z=>setTimeout(z,30)); if(/Running through here/i.test(d.querySelector('.bm-thru').textContent)){n++; break;}} return n;});
   ok(n>0&&await p.evaluate(()=>!!BMG.routed),'BF2 More lists what runs through a part');
+  await p.context().close();});
+ await section('BF3',async()=>{
+  const p=await open('snow'), bad=[]; let shown=0;
+  const who=await p.evaluate(()=>PEOPLE.map(x=>x.nm));
+  for(let i=0;i<who.length;i++){
+   await p.evaluate(x=>{loadP(x); setTab(TAB.ENERGY); render();},i); await p.waitForTimeout(350);
+   const r=await p.evaluate(()=>{const u=computeSeen().unread; return {u:!!u,
+     want:u?[]:flSeats().map(s=>s.p.k+':'+fmtPct('pass',s.pass)).sort(),
+     got:[...document.querySelectorAll('#bmseatp .bm-sp')].map(e=>e.getAttribute('data-bmseatp')+':'+((e.querySelector('.bm-spf')||{}).textContent||'none')).sort()};});
+   if(!r.u)shown++;
+   if(JSON.stringify(r.want)!==JSON.stringify(r.got))bad.push(who[i]+' '+JSON.stringify(r));}
+  ok(shown>=10&&!bad.length,'BF3 every face says its own flow, '+shown+' people, '+bad.slice(0,2).join(' | '));
+  await p.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Derek')); setTab(TAB.ENERGY); render();}); await p.waitForTimeout(400);
+  await p.click('[data-bmov="flow"]'); await p.waitForTimeout(500);
+  ok(await p.evaluate(()=>!document.querySelector('#bmseatp .bm-spf')&&document.querySelectorAll('#bmseatp .bm-spd .nv5').length===7&&[...document.querySelectorAll('#bmseatp .bm-spw')].every(e=>!/%/.test(e.textContent))),'BF3 Flow off puts the load words back');
+  await p.click('[data-bmov="flow"]'); await p.evaluate(()=>{setTab(TAB.FIELD); render();}); await p.waitForTimeout(900);
+  const f=await p.evaluate(()=>({got:[...document.querySelectorAll('#frows .fr-sw')].map(e=>(e.getAttribute('data-tip')||'').replace(/^.* lets (.*) through\.$/,'$1')),
+    want:computeSeen().seats.map(s=>fmtPct('flow',s.pass))}));
+  ok(JSON.stringify(f.got)===JSON.stringify(f.want),'BF3 the Field swatches say each centre\'s own figure, '+JSON.stringify(f));
   await p.context().close();});
  ok(errs.length===0,'no page errors: '+errs.join(' | '));
  await b.close();

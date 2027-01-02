@@ -301,16 +301,29 @@ function bmDrawVessel(g,v,L){
    g.fillStyle=bmRgba(bmMix(p.c,[255,255,255],white),alpha*p.li);g.fill();}};
  /* it ends by fading out over its last five units, not on a flat cut */
  var edge=g.createLinearGradient(0,tail-5,0,tail); edge.addColorStop(0,'rgba(235,240,246,.2)'); edge.addColorStop(1,'rgba(235,240,246,0)');
- ribbon(function(){return 0;},function(p){return (4+24*p.w)*u;},.06,0);
+ ribbon(function(){return 0;},function(p){return (4+24*p.w)*u;},.08,0);
  [-1,1].forEach(function(s){
-  ribbon(function(p){return s*(2+18*p.w)*u;},function(p){return (.5+.9*p.w)*u;},BM.phone?.3:.42,.1);
+  ribbon(function(p){return s*(2+18*p.w)*u;},function(p){return (.7+1.3*p.w)*u;},BM.phone?.4:.6,.14);
   g.beginPath();Y.forEach(function(p,i){g[i?'lineTo':'moveTo'](ox+s*(5+24*p.w)*u,p.y);});g.strokeStyle=edge;g.lineWidth=u;g.stroke();});
- ribbon(function(){return 0;},function(p){return (.6+5.4*p.w)*u;},BM.phone?.1:.18,0);
+ ribbon(function(){return 0;},function(p){return (.6+5.4*p.w)*u;},BM.phone?.14:.26,0);
+ bmDrawRise(g,ox,at,head,tail,u);
  L.forEach(function(m){
   bmMark('flow',m.k,v,[[50,m.y]]); BM.marks.flow[BM.marks.flow.length-1].pass=m.pass;
   if(m.pass>=.8)return;
   bmDrawWell(g,ox,m,u);});
  g.restore();}
+/* WHAT RISES, 2 January: Flow moves. Lights climb the vessel from its foot, each as bright and as wide as the
+   centres below it let through, and none passes a blocked one (under .2). A still body keeps them where they stand */
+function bmDrawRise(g,ox,at,head,tail,u){
+ var calm=bmCalm(), t=calm?0:performance.now()/1000*.22, n=6, i;
+ if(!calm)BM.moves=true;
+ var L=bmSeatCol()||[];
+ for(i=0;i<n;i++){
+  var y=tail-bmFrac(t+i/n)*(tail-head), p=at(y);
+  if(L.some(function(m){return m.pass<.2&&m.y>=y;}))continue;
+  var a=clamp(p.li*1.35,0,1), R=(4+10*p.w)*u, G=g.createRadialGradient(ox,y,0,ox,y,R);
+  G.addColorStop(0,bmRgba(bmMix(p.c,[255,255,255],.75),.8*a));G.addColorStop(.4,bmRgba(bmMix(p.c,[255,255,255],.35),.35*a));G.addColorStop(1,bmRgba(p.c,0));
+  g.beginPath();g.arc(ox,y,R,0,BMTAU);g.fillStyle=G;g.fill();}}
 /* THE WELL, CHANGED 25 December, owner ruling, his words: "Instead of arrows, can we have that more like a gravity well",
    then "like a circle, right? ... like a black hole ... It pulls energy towards a point ... I would use pinstripe rings.
    The looser the pull, the slower and wider the rings. The tighter the constriction, the tighter, thicker, and faster the

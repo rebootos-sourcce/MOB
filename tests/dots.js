@@ -64,6 +64,8 @@ const ok=(c,m)=>{if(c){pass++;console.log('  ok   '+m);}else{fail++;console.log(
   }
   console.log('\n=== Body pills '+W+' ===');
   await go(3);
+  /* CHANGED 2 January: with Flow on the faces say each point's own flow (tests/bodyfix.js BF3); the load faces read here are the Flow off faces */
+  await p.evaluate(()=>{if(BM.ov.on.flow)bmOvToggle('flow');});await p.waitForTimeout(500);
   const pills=await p.evaluate(()=>[...document.querySelectorAll('#bmseatp .bm-spb')].map(e=>{const vis=x=>x&&x.getClientRects().length;
     const r=e.getBoundingClientRect(),n=e.querySelector('.bm-spn'),w=e.querySelector('.stw-w'),d=e.querySelector('.bm-spd');
     const inside=x=>{const q=x.getBoundingClientRect();return q.left>=r.left-.5&&q.right<=r.right+.5&&q.top>=r.top-.5&&q.bottom<=r.bottom+.5;};
@@ -106,6 +108,7 @@ const ok=(c,m)=>{if(c){pass++;console.log('  ok   '+m);}else{fail++;console.log(
    ok(g.b.it.w==='impaired'&&g.b.av.w==='impaired'&&g.b.it.a==='\u2193'&&g.b.av.a==='\u2193'&&/More open than before/.test(g.b.it.t),tag+'a change toward open points down on both rows of a pair, '+JSON.stringify([g.b.it,g.b.av]));
   }
   if(W<=900){
+   await p.evaluate(()=>{if(!BM.ov.on.flow)bmOvToggle('flow');});await p.waitForTimeout(500);
    const q=await p.evaluate(()=>{const got=[],was=bmStateMark;bmStateMark=function(g,x,y,k){got.push(k);return was.apply(this,arguments);};BM.dirty=true;bmDraw(.016);bmStateMark=was;
      return {got:got.sort(),want:PMBANDS.map(b=>nerve5Of(bmSeatLoad(b.b)/10).k).sort()};});
    ok(q.got.length===7&&JSON.stringify(q.got)===JSON.stringify(q.want),tag+'on a phone the disc\'s mark says the same state as the seat\'s word, '+JSON.stringify(q));

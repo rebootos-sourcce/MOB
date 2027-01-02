@@ -64,6 +64,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await pg.evaluate(SHOWN);
   await pg.evaluate(w=>{loadP(PEOPLE.findIndex(x=>new RegExp(w).test(x.nm)));setTab(TAB.ENERGY);},who);
   await pg.waitForTimeout(1800); await pg.mouse.move(2,2); await pg.waitForTimeout(300);
+  /* CHANGED 2 January: with Flow on the faces say each point's own flow (tests/bodyfix.js BF3); the load faces read here are the Flow off faces */
+  await pg.evaluate(()=>{if(BM.ov.on.flow)bmOvToggle('flow');});
   await bt('BT2: '+tag+'seven seat pills stand on the divider, none on another, no number on a face and the real percent from seatRows() on each tip',async()=>{
    const q=await pg.evaluate(()=>{const w=document.querySelector('#emap .pm-well').getBoundingClientRect(), R=seatRows();
     return [...document.querySelectorAll('#bmseatp [data-bmseatp]')].map(e=>{const k=e.getAttribute('data-bmseatp'),b=e.querySelector('.bm-spb').getBoundingClientRect(),v=e.querySelector('.bm-spv'),
