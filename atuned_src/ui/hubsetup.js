@@ -222,7 +222,7 @@ function hubSetHello(v,t){
  if(HUB_NO.test(t))return 'Okay. It\'s here when you want it.';
  if(HUB_YES.test(t)||HUBS_READY.test(t))return hubSetRit('');
  return hubSetPractice(v,hubSetMins(hubSetNorm(v)).rest,hubSetRows(),true).length?hubSetPlan(v,t,{k:'ritual',step:'k'}):'';}
-function hubSetHold(a){if(a&&a.k==='avatar')HUB.held={pid:a.pid,step:a.step,text:a.text};}
+function hubSetHold(a){if(a&&a.k==='avatar'&&a.text)HUB.held={pid:a.pid,step:a.step,text:a.text};}
 /* WHAT HOLDS THEM BACK IS SEVERAL, ON ONE FIELD. shedDescription is the record's own sentence for it, and the
    release queue already reads it (avatarMarks, engine/avatar.js), so each one is added to it behind "; " and
    no new field is made. The page's cap is the cap for all of them together. */

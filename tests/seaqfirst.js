@@ -269,7 +269,7 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
       const lines = [await typed(p, 'I\u2019m crying, I can\u2019t stop'), await typed(p, 'yeah'), await typed(p, 'thanks')];
       ok(lines.every(l => !SETUP.test(l)) && !(await look(p)).set && !(await look(p)).armed, 'tears in a setup: it is put away and no setup line follows: ' + J(lines));
       await p.click('#stcd-avatar'); await p.waitForTimeout(700); await quiet(p); const s = await said(p);
-      ok(/\?$/.test(s[s.length - 1]) && J((await look(p)).open) === J(['stcd-avatar']), 'and their own press picks it up: ' + s[s.length - 1]);
+      ok(/\?$/.test(s[s.length - 1]) && !/Keep what you just said|crying/i.test(s[s.length - 1]) && J((await look(p)).open) === J(['stcd-avatar']), 'and their own press picks it up, the tears not offered as an answer: ' + s[s.length - 1]);
       await p.cx.close(); }
     const inSetup = async () => { const p = await first({ name: 'Sam' }); await p.evaluate(() => { HUB.armed = null; });
       await p.click('#stcd-avatar'); await p.waitForTimeout(700); await quiet(p); await typed(p, 'yes'); return p; };
