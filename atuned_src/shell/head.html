@@ -13931,8 +13931,9 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!i
 .avr-rel .avr-half.avr-on::after{left:-14px;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--af) 14px)}
 .avr-card{background:var(--af);border-radius:20px;padding:16px;display:flex;flex-direction:column}
 .avr-be+.avr-card{border-top-left-radius:0}.avr-rel+.avr-card{border-top-right-radius:0}
-.avr-three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none;margin-bottom:16px}
+.avr-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin-bottom:16px}
 /* Questions across the top, the two tests side by side under it: three in a row broke each test's name over two lines */
+.avr-three:has(>[data-avtalk]){grid-template-columns:repeat(2,minmax(0,1fr))}
 #avrail .avr-three>.avr-go[data-avtalk]{grid-column:1/-1;flex-direction:row;height:52px;gap:12px}
 #avrail .avr-sub,#avrail .avr-go{height:84px;border-radius:14px;color:#15110F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;line-height:18px}
 #avrail .avr-go{background:var(--ab);gap:12px}#avrail .avr-go svg{width:26px;height:26px;stroke-width:1.7}#avrail .avr-go.avr-on{background:#1B1714;color:#FFFFFF}
