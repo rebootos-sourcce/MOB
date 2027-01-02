@@ -347,7 +347,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    bmOvToggle(k);}
   bmOvToggle('cx');bmOvToggle('sab');const on=['sab','cx','hy','sup'].filter(j=>BM.ov.on[j]);bmOvToggle('sab');
   __set(['addr','flow']);bmOvToggle('cx');bmDraw(.016);
-  const xs=[...new Set(BM.hubs.map(h=>h.x))], /* CHANGED 2 January: the named four stand at the foot, so the column is read top to bottom */ys=BM.hubs.map(h=>h.y).sort((a,b)=>a-b), gaps=[...new Set(ys.slice(1).map((y,i)=>(y-ys[i]).toFixed(2)))];
+  const xs=[...new Set(BM.hubs.filter(h=>h.named).map(h=>h.x.toFixed(2)))], /* CHANGED 2 January, owner: the named four stand in the middle column, the rest in rows under them */ys=BM.hubs.filter(h=>h.named).map(h=>h.y).sort((a,b)=>a-b), gaps=[...new Set(ys.slice(1).map((y,i)=>(y-ys[i]).toFixed(2)))];
   bmOvToggle('cx');__set(['addr','flow']);bmOvToggle('sab');bmDraw(.016);const flow=BM.marks.flow.length;bmOvToggle('sab');
   return {bad,on,xs,gaps,flow};});
  let pr;
@@ -357,7 +357,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   /* CHANGED 2 January, owner: a switch that is on is drawn, so Flow stays under the saboteurs, stepped back (tests/bodyoverlays.js BO4) */
   {ok:pr.on.join()==='sab'&&pr.xs.length===1&&pr.gaps.length===1&&pr.flow>0,got:pr}));
  await t('BC20: each mark says its name on hover, on a press and on keyboard focus',async()=>{
-  const at=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();__set(['addr','flow']);bmOvToggle('cx');BM.dirty=true;
+  const at=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();__set(['addr','flow']);bmOvToggle('cx');bmDraw(0); /* a frame first: a mark's place is settled as it is drawn */
    const h=BM.hubs[2], s=bmW2S(h.at[0].x,h.at[0].y,0), r=BM.cv.getBoundingClientRect();return {nm:h.o.nm,x:r.left+s[0],y:r.top+s[1]};});
   await pg.waitForTimeout(400);
   const tip=()=>pg.evaluate(()=>{const e=document.querySelector('.tip');if(!e)return '';const c=getComputedStyle(e);return c.visibility==='visible'&&+c.opacity>.5?e.textContent.slice(0,200):'';});

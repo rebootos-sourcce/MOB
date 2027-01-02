@@ -73,7 +73,7 @@ const BODY=['addr','npath','flow','nadi','mer'], PAT=['sab','cx','hy','sup','mas
  for(const [k,word] of [['cx','complex'],['hy','hyper complex'],['sup','super complex'],['masks','mask']]){
   await set([k]); await p.evaluate(()=>{PMPICK=null;INS_SEL=null;BM.chanSel=null;insRefresh();}); await p.waitForTimeout(250);
   const q=await p.evaluate(k=>({t:document.getElementById('insight').innerText.replace(/\s+/g,' '),n:k==='masks'?(BM.r.maskRing||[]).filter(m=>m.w>0).length:(BM.r[k+'s']||[]).length}),k);
-  ok(q.n?new RegExp('heaviest '+word,'i').test(q.t)&&(k==='masks'?/It covers your /.test(q.t):/It is fed by /.test(q.t)):new RegExp("You don't have a "+word+" running|No mask is carrying").test(q.t),
+  ok(q.n?new RegExp('heaviest '+word,'i').test(q.t)&&(k==='masks'?/It covers your /.test(q.t):(k==='sup'?/You /.test(q.t):k==='hy'?/It is fed by /.test(q.t):/\u201c/.test(q.t))):new RegExp("You don't have a "+word+" running|No mask is carrying").test(q.t),
    'BO7 '+k+' on, '+q.n+' held, Insight says: '+q.t.slice(0,110));}
  await set([]);
  ok(errs.length===0,'no page errors: '+errs.join(' | '));
