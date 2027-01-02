@@ -62,9 +62,7 @@
       {"n": "The galaxy in SeaQ's circle", "s": "done", "p": "Live, seen on the live build at both sizes 31 December"},
       {"n": "Addiction release, five words", "s": "done", "p": "Live, tried on the live build up to the Begin button 31 December"},
       {"n": "Quick release page, common and library", "s": "done", "p": "Live, pressed on the live build at both sizes 31 December"},
-      {"n": "Meditative journeys page loads wrong", "s": "done", "p": "Fixed and seen on the live build, computer and phone, 31 December"}
-    ]},
-    {"name": "SeaQ on top of everything", "about": "You, 31 December: SeaQ at the top of the intelligence layer, reading all of you from the sky down", "status": "live", "alpha": true, "since": "2026-12-31", "next": "The rest is on its own card, SeaQ on top, part two", "who": "team", "items": [
+      {"n": "Meditative journeys page loads wrong", "s": "done", "p": "Fixed and seen on the live build, computer and phone, 31 December"},
       {"n": "Fable reviews the whole site", "s": "done", "p": "Done 31 December. SeaQ scores 44 of 100 as the top layer today"},
       {"n": "The full read, from sky to nerve", "s": "done", "p": "Live 31 December. SeaQ reads from it. The panels come after the alpha opens"},
       {"n": "SeaQ tells you one true thing", "s": "done", "p": "Live, tried on the live build 31 December. No release needed first"},
@@ -186,12 +184,6 @@
       {"n": "A saved talk of two turns can be released", "s": "done", "p": "3b599f458, live. Its test is being brought up to date"},
       {"n": "Say bank to keep a line", "s": "done", "p": "Seen live 26 December by the builder, with a pretend microphone"}
     ]},
-    {"name": "The loading ring", "about": "The CQ ring came up late while the site loaded. Reported 24 December", "status": "live", "alpha": true, "since": "2026-12-25", "items": [
-      {"n": "Why it is slow, found in Chrome", "s": "done", "p": "1a342f3c4. With no reading and a slow connection it never came"},
-      {"n": "The ring stands while the app loads", "s": "done", "p": "1a342f3c4, live, ringspeed test 40 passed, 0 failed on a clean run, 25 December"},
-      {"n": "Checked in Safari and Firefox", "s": "pick", "p": "Ships on the measured load. A look on your Mac is on your list, optional"},
-      {"n": "Checked on a real Mac", "s": "pick", "p": "Ships on the measured load. A look on your Mac is optional"}
-    ]},
     {"name": "The nightly full test", "about": "Every test we have, run each night. Some fail or are out of date, and each is fixed or retired", "status": "partial", "alpha": true, "since": "2026-12-24", "next": "Sort the 45 red parts of the 31 December run", "who": "team", "items": [
       {"n": "The short check before each publish is green", "s": "done", "p": "trunk-ship passed on 906743829, 25 December"},
       {"n": "The main browser test runs to its end", "s": "done", "p": "2aa472974, on trunk 24 December"},
@@ -228,7 +220,12 @@
       {"n": "Journeys in rituals and quests", "s": "done", "p": "Live 27 December. One played to its very end marks its ritual step done"},
       {"n": "Better sound in the journeys", "s": "done", "p": "Live 27 December. Softer starts and stops, no clicks, different music for each"},
       {"n": "A clear screen beside SeaQ", "s": "done", "p": "Live 27 December. No card opens there by itself"},
-      {"n": "Ask for your sounds, or say play rain", "s": "done", "p": "Live 27 December. Asked for on the live site by typing. Not yet tried out loud"}
+      {"n": "Ask for your sounds, or say play rain", "s": "done", "p": "Live 27 December. Asked for on the live site by typing. Not yet tried out loud"},
+      {"n": "The spec and game plan written", "s": "done", "p": "Written 25 December, a plan only, no code in it"},
+      {"n": "The timed run, built from the ritual of the day", "s": "done", "p": "7729c94e0, live. You set the length: 3, 5, 10 or 20 minutes"},
+      {"n": "Started by a button", "s": "done", "p": "7729c94e0, live. On the Ritual page"},
+      {"n": "Affirmations and gratitudes off until the beta", "s": "done", "p": "7729c94e0, live. The run reads release lines only"},
+      {"n": "The morning run started by asking CQ", "s": "done", "p": "4130ea790, live. Say: start my morning"}
     ]},
     {"name": "Asked for, 26 December", "about": "Your notes from today, one line each", "status": "live", "alpha": true, "since": "2026-12-26", "next": "Three ideas moved to after the alpha opens", "who": "team", "items": [
       {"n": "Old buttons off the Field on a phone", "s": "done", "p": "Live 26 December"},
@@ -400,7 +397,15 @@
       {"n": "Body page, Front and Back side by side", "s": "pick", "p": "Ships as it is. You may still change it"},
       {"n": "Haze round the Journal dial comes off", "s": "done", "p": "bf688b9f8, live 25 December"},
       {"n": "A faster intro film", "s": "pick", "p": "Ships as it is. You may still change it"},
-      {"n": "The harmonizer sounds all around you", "s": "done", "p": "Your pick, clip C. Live 26 December. The Avatar tone matches it, and speakers no longer stutter"}
+      {"n": "The harmonizer sounds all around you", "s": "done", "p": "Your pick, clip C. Live 26 December. The Avatar tone matches it, and speakers no longer stutter"},
+      {"n": "Why it is slow, found in Chrome", "s": "done", "p": "1a342f3c4. With no reading and a slow connection it never came"},
+      {"n": "The ring stands while the app loads", "s": "done", "p": "1a342f3c4, live, ringspeed test 40 passed, 0 failed on a clean run, 25 December"},
+      {"n": "Checked in Safari and Firefox", "s": "pick", "p": "Ships on the measured load. A look on your Mac is on your list, optional"},
+      {"n": "Checked on a real Mac", "s": "pick", "p": "Ships on the measured load. A look on your Mac is optional"},
+      {"n": "Old looks cut", "s": "done", "p": "605976a2b"},
+      {"n": "Snow is the default", "s": "done", "p": "snowonly test"},
+      {"n": "Saved choices land on Snow", "s": "done", "p": "snowonly test"},
+      {"n": "A dark twin of Snow", "s": "done", "p": "88ace06f0, live. Settings, Display"}
     ]},
     {"name": "Asked for by 4 January", "about": "Things you asked for that a tester should meet. The team gathered them from your earlier words", "status": "partial", "alpha": true, "since": "2026-12-25", "next": "Switch crash reports on, once the Privacy page says so", "who": "team", "items": [
       {"n": "Insight order worked out, parent to child", "s": "done", "p": "683a8c584, held by the cascade test"},
@@ -507,13 +512,6 @@
       {"n": "A body picked", "s": "open", "p": "A scan has to be bought or commissioned first"},
       {"n": "The new figure on the Avatar page", "s": "open"}
     ]},
-    {"name": "Morning audio ritual", "about": "A spoken release of 3 to 20 minutes for the morning, from your own record. From your voice call, 25 December", "alpha": true, "status": "live", "since": "2026-12-25", "items": [
-      {"n": "The spec and game plan written", "s": "done", "p": "Written 25 December, a plan only, no code in it"},
-      {"n": "The timed run, built from the ritual of the day", "s": "done", "p": "7729c94e0, live. You set the length: 3, 5, 10 or 20 minutes"},
-      {"n": "Started by a button", "s": "done", "p": "7729c94e0, live. On the Ritual page"},
-      {"n": "Affirmations and gratitudes off until the beta", "s": "done", "p": "7729c94e0, live. The run reads release lines only"},
-      {"n": "The morning run started by asking CQ", "s": "done", "p": "4130ea790, live. Say: start my morning"}
-    ]},
     {"name": "Avatar and quests, what shows later", "about": "From your Avatar handshake document, the parts after the first quests", "status": "held", "next": "After the alpha opens, once the logic is wired and proven", "who": "team", "items": [
       {"n": "Gate 1, the record keeps quests and archetypes", "s": "open", "p": "Large. Out in two steps, so going back loses nothing"},
       {"n": "Gate 1, releases, practice and life read as one", "s": "open", "p": "Large. One reader over the lists we have"},
@@ -582,12 +580,6 @@
       {"n": "85 single badges in the same look", "s": "done", "p": "Seen live 26 December. Saboteurs, seals, feelings and marks"},
       {"n": "Finished badges play once, then freeze", "s": "done", "p": "Your rule. Live 26 December. They play again under the mouse"},
       {"n": "The moment a saboteur leaves", "s": "done", "p": "Live 26 December. You like it. The easing is being refined"}
-    ]},
-    {"name": "Two looks, light and dark", "about": "The pale look is live, called Snow. Its dark twin is being built", "alpha": true, "status": "live", "since": "2026-12-25", "items": [
-      {"n": "Old looks cut", "s": "done", "p": "605976a2b"},
-      {"n": "Snow is the default", "s": "done", "p": "snowonly test"},
-      {"n": "Saved choices land on Snow", "s": "done", "p": "snowonly test"},
-      {"n": "A dark twin of Snow", "s": "done", "p": "88ace06f0, live. Settings, Display"}
     ]},
     {"name": "Promised for after the alpha opens", "about": "Things you asked for that wait until the alpha is open", "status": "held", "next": "Pick the first three once the alpha is open", "who": "team", "items": [
       {"n": "Sharing, with a gift", "s": "open", "p": "Counting comes with the dashboard. The share button is not built yet"},
@@ -797,7 +789,7 @@
     {"name": "Your words on an imprint", "about": "An imprint shows the sentence it was found in", "status": "live", "items": [
       {"n": "The sentence, with the pattern marked in it", "s": "done", "p": "f3399fa58"}
     ]},
-    {"name": "Asked for on 31 December", "about": "Your notes from today, one line each", "status": "building", "next": "What is being built now is on the card for Monday", "who": "team", "alpha": true, "since": "2027-01-02", "items": [
+    {"name": "Asked for on 31 December", "about": "Your notes from today, one line each", "status": "partial", "next": "What is being built now is on the card for Monday", "who": "team", "alpha": true, "since": "2027-01-02", "items": [
       {"n": "The tones play your own heaviest places", "s": "done", "p": "Live 31 December"},
       {"n": "The nerve icon in place of five dots", "s": "done", "p": "Live 31 December"},
       {"n": "Solar points true and lined up", "s": "done", "p": "Live 31 December"},
