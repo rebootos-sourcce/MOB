@@ -517,7 +517,9 @@
     "Raised 26 December, the light moves on by itself (owner: \"Moves on by itself.\"): introfilm 167 to 176, read off a green local run.",
     "Added 28 December, CQ wakes on the live page (owner: \"needs to happen inside of CQ's design, almost like you just landed on the page and CQ's waking up\"): introwake 96, a new gate, 20 red on 3135627f0. introfilm 176 to 186: every check of the three second film now asks the same of the wake; the landing may be joined too, so a slow run may count two fewer than 189.",
     "Added 25 December, the alpha must fixes, real Chromium, each red on 2198ae458: keepsplace (the picks for a release and a Quick release survive a reload), relends (Escape asks, the rest can be skipped, one count of lines, what moved first), openpages (a first story and saboteurs on Imprints, a challenge opens or says why not, the Summary in whole sentences) and plainpages (the quiz result and the public pages: no builder notes, one health sentence, true counts, nothing overlapping on a phone). Read off green runs.",
-    "27 December, the 59 statement quiz archived (archive/quiz-59/) on the owner's word. funnel 338 to 294: its walk of the old quiz (59 statements, the result page, the saved old session) is now a walk of the spoken quiz, which has fewer screens to measure. cqunified 296 to 283: section 5 read the old quiz's own CQ screens, which no longer ship. avthen 54 to 52: the two checks of the old results line introducing SeaQ; tests/quizv3.js holds the new opening line. quizsigns retired: it read the old result page's Moon and Rising tile, which no longer exists."
+    "27 December, the 59 statement quiz archived (archive/quiz-59/) on the owner's word. funnel 338 to 294: its walk of the old quiz (59 statements, the result page, the saved old session) is now a walk of the spoken quiz, which has fewer screens to measure. cqunified 296 to 283: section 5 read the old quiz's own CQ screens, which no longer ship. avthen 54 to 52: the two checks of the old results line introducing SeaQ; tests/quizv3.js holds the new opening line. quizsigns retired: it read the old result page's Moon and Rising tile, which no longer exists.",
+    "Added 1 January 2027: avbecoming 123, a new gate, tests/avbecoming.js, real Chromium: the Avatar page's new left menu, center and Insight. Every press changes all three, every number is the record's, each layer is photographed on and off, and an example is never written to. Read off a green run.",
+    "Changed 1 January 2027, the Avatar redrawn to the design the owner picked on 31 December: avwire 76 to 59. The nerve points, the wire field and the column of badges it measured are off the page (ui/avcenter.js, ui/avmenu.js). Each protection is asked of what stands there now: the figure, its seven points and their fill, the press, plain canvases, left and right, the lights' speed, stillness, nothing over the figure (the energy loops only faintly, as designed), sharpness, and the seven rows. Each new form was seen red on a broken build. auricfield stays 53 and reads the aura off the one canvas."
   ],
   "expected_red_max": {
     "wiring": 9,
@@ -750,13 +752,14 @@
     "revealcards": 65,
     "revealcardspage": 118,
     "secretpanel": 64,
-    "avwire": 76,
+    "avwire": 59,
     "cqsubject": 18,
     "redquest": 40,
     "unlock": 20,
     "hubwants": 38,
     "cqfollow": 17,
     "questpage": 124,
+    "avbecoming": 123,
     "refine": 85,
     "keepoffer": 36,
     "listening": 33,

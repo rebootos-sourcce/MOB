@@ -52,12 +52,15 @@ const AV_STATUS=['draft','active','archived'];
    so the left of his left and right had no person on it. shedName and
    shedDescription are that person, capped the same as the becoming name and
    sentence so the two sides of the page refuse at the same length. */
-const AV_CAP={name:60, title:80, description:280, tag:60, tags:60, shedName:60, shedDescription:280};
+const AV_CAP={name:60, title:80, description:280, tag:60, tags:60, shedName:60, shedDescription:280, sub:140, subs:12};
+/* WARRIOR, CREATOR, LEADER, 1 January 2027: what a person keeps, takes off and writes for each (avmSheet, ui/avmenu.js).
+   off is the kit's own lines they took off, by name; the other four are their own words */
+const AV_SUB_K=['Warrior','Creator','Leader'], AV_SUB_F=['be','rel','goals','sets'], AV_SUB_OFF=['gift','truth','shadow','belief'];
 function avatarBlank(){
  return {built:false, at:null, reviewedAt:null, pairs:[],
   name:'', title:'', description:'', version:1, status:'draft',
   shedName:'', shedDescription:'',
-  arch:{}, load0:{}, tags:{}, movedAt:null};}
+  arch:{}, load0:{}, tags:{}, subs:{}, movedAt:null};}
 /* the status a record carries, or for one written before there was a status,
    the one its own built flag already said */
 function avatarStatus(av){

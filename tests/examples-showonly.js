@@ -198,8 +198,10 @@ const TEXT='I was furious and ashamed and I could not stop going over it. I said
     const ixb=document.querySelector('[data-ixb]');
     clear(); if(ixb&&ixb.onclick)ixb.onclick(); heard('intake','block');
     /* an avatar situation, a ritual write: their own refusals, in place */
-    clear(); if(typeof avDilemma==='function'&&typeof AV_DILEMMA!=='undefined'&&AV_DILEMMA.length)avDilemma(0,7);
-    out.refused.avatar=/worked example/.test(st().t); clear();
+    /* CHANGED 1 January 2027: the situations are gone. A tag, a trait and a goal change on the screen and say they are not saved;
+       the record itself is compared with the rest, below */
+    clear(); avTagSet('Crown',['Calm','Safety','Joy'].filter(function(w){return avLexOf('Crown',w);})[0],true,avState()); var a1=/worked example/.test(st().t); clear(); avmSubPut('Leader',function(v){v.goals.push('x');}); var a2=/worked example/.test(st().t); AV_TRY={};
+    out.refused.avatar=a1&&a2; clear();
     out.refused.ritual=(typeof ritWrite==='function')?ritWrite(function(){return [];},'Done.')===false:true; clear();
     /* an import and an export */
     out.refused.imp=pImport(JSON.stringify(blankProfile('pasted')))===null&&PROFILES.length===n0&&CURP===rec0;

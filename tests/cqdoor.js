@@ -113,7 +113,7 @@ const REFUSAL=/Open your own profile|does not work|doesn.t work|cannot speak|Not
   await pg.evaluate(()=>{ for(var i=0;i<PEOPLE.length;i++)if(PEOPLE[i].nm==='You')loadP(i);
    AV.face='story'; AV.sub='becoming'; setTabHeld(TAB.INTAKE); status(''); });
   await pg.waitForTimeout(300);
-  const door=await pg.$('#insight [data-avdoor]');
+  const door=await pg.$('#insight [data-avi="cq"]');
   ok(!!door,'CQ3: an unread Avatar carries the Refine CQ door');
   if(door){ await door.click({force:true}); await pg.waitForTimeout(900);
    const s=await state(pg);

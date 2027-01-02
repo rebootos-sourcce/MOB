@@ -4887,6 +4887,185 @@ function outwardShare(stack){
     unreadable shape, not a benign one. */
  return tot<=0?null:out/tot;}
 
+/* THE CHALLENGE OF EACH DOOR, 1 January 2027, team's pick, his to change.
+   One row a door (ch:st:<key>): what it is for, the pattern in the person's
+   own voice, and one act a level, five levels. The act changes every level.
+   The door's ritual changes at level 3 and its release is one, both read off
+   the tables that already hold them (recipeOf, the held place), so neither is
+   typed here. laws holds a law that shares a door and has its own acts. */
+const CHAL_DOORS={
+ CH:{rit:['Move the heat','Take ten minutes'],
+  why:['Heat that moves through your body doesn’t land on a person.',
+   'You know the hour now. Ten minutes set aside is ready before the heat is.',
+   'Alone, you can feel it coming. Now you do it with someone watching.',
+   'The hard room is where it counts. You have said the words before.',
+   'No words and no clock now. You notice it and you choose.'],
+  ritWhy:['It gives the heat somewhere to go.',
+   'Moving first makes the ten minutes easier to take.',
+   'It makes leaving the room feel normal.',
+   'You practise leaving, so your feet know how in the hard room.',
+   'Ten quiet minutes, so you know what calm feels like from inside.'],
+  relWhy:['It works on the heat you are holding.',
+   'Let some of it down before your hard hour comes.',
+   'Take down what this person sets off.',
+   'Take down what this room sets off.',
+   'Clear what is still left, so there is less to catch.'],
+  for:'Giving heat somewhere to go that is not a person.',
+  say:'I either go off, or I go flat.',
+  acts:['When the heat comes, walk or shake out your hands for one minute.',
+        'Pick the hour it most often comes. Take your ten minutes then.',
+        'Say “I need ten minutes” out loud to one person, and take them.',
+        'Take them in the room where it most often goes wrong.',
+        'Catch the heat before you need the words.']},
+ DE:{rit:['Say enough','Ride the pull'],
+  why:['One stop a day shows you that you can put it down.',
+   'Two minutes puts a gap between wanting it and reaching.',
+   'A want said plainly to a person has less pull in secret.',
+   'Away from it, stopping is easier. Now it is right there.',
+   'The pull comes and goes by itself. You watch it do that.'],
+  ritWhy:['You practise the words before you need them.',
+   'Saying it out loud makes your two minutes easier.',
+   'It shows you a want can rise and drop while you wait.',
+   'You practise the wait with nothing in your hand.',
+   'It is the same thing you are doing, done slowly.'],
+  relWhy:['It works on the charge under the reaching.',
+   'Let some of it down before your usual time.',
+   'Take down what makes asking feel risky.',
+   'Take down what this thing sets off.',
+   'Clear what is still left, so the pull has less behind it.'],
+  for:'Stopping at enough.',
+  say:'I get it, then I reach for the next one.',
+  acts:['Once today, say “that is enough” and put it down.',
+        'Pick the time you most often reach. Wait two minutes first.',
+        'Tell one person one thing you want, plainly.',
+        'Say “that is enough” with the thing right in front of you.',
+        'Notice the pull and let it pass with no words.']},
+ PO:{rit:['The small version','The same cut'],
+  for:'Paying for your own standard yourself.',
+  say:'I mean to start, and a reasonable voice says tomorrow.',
+  acts:['Do the small version of one hard thing. Five minutes.',
+        'Do it at the same hour each day you do it.',
+        'Tell one person the hour, then keep it.',
+        'Do it on a day you do not want to.',
+        'Do it with nobody knowing and no alarm set.']},
+ TR:{rit:['Let it land','Tell one person'],
+  for:'Letting a good thing reach you before you explain it.',
+  say:'I wait at the edge of a feeling until it can be proven.',
+  acts:['Say one thing to yourself that you would say to a friend.',
+        'Say it out loud, at the same time each day.',
+        'When someone is kind, answer only “thank you”.',
+        'Say it on a day you got something wrong.',
+        'Say it to someone you are often hard on.']},
+ IL:{rit:['Give and tell nobody','Kind when alone'],
+  for:'Giving with nobody watching.',
+  say:'I am warm in the room, and flat when it empties.',
+  acts:['Do one kind thing for yourself when nobody can see.',
+        'Give one small thing away each week, on a day you pick.',
+        'Ask one person what they need, and only listen.',
+        'Give to someone who cannot give back.',
+        'Give one thing away and tell nobody, not even later.']},
+ TU:{rit:['The plain word','End the sentence'],
+  for:'Saying the plain true sentence.',
+  say:'I say the smaller thing to keep the room warm.',
+  acts:['Write one true sentence you did not say today.',
+        'Write it each evening at the same time.',
+        'Say one true sentence to one person, and stop there.',
+        'Say it where you would most often soften it.',
+        'Say it once, the first time, with nothing added.']},
+ OR:{rit:['Keep one rule','Say the plan'],
+  for:'Keeping a rule other people can lean on.',
+  say:'I change the rule after others have built on it.',
+  acts:['Pick one small rule for yourself. Keep it today.',
+        'Keep it at the time you set.',
+        'Tell one person the plan before you start.',
+        'Keep it when bending it would be easier.',
+        'Keep it when nobody would know.']},
+ PE:{rit:['Name it','Face and stomach'],
+  for:'Seeing a thing as it is.',
+  say:'I already know how this works, and I stop listening.',
+  acts:['Name one thing you feel and do nothing with it.',
+        'Name it at the same time each day.',
+        'Ask one person one question before you give your answer.',
+        'Ask it when you are sure you are right.',
+        'Notice you have decided, and listen anyway.']},
+ RE:{rit:['Hold it a minute','Say what changed'],
+  for:'Letting a belief change.',
+  say:'I steer away from what would test what I believe.',
+  acts:['Hold one thing that goes against you for one minute.',
+        'Do it each evening with one thing from the day.',
+        'Tell one person one thing you changed your mind about.',
+        'Hold it when the thing comes from someone you do not like.',
+        'Say “I was wrong about that” the same day.']},
+ NA:{rit:['Tend, do not pull','Name the season'],
+  for:'Letting a thing grow at its own speed.',
+  say:'I pull the shoot up to help it grow.',
+  acts:['Tend one living thing for five minutes. A plant, a pet, yourself.',
+        'Tend it at the same time each day.',
+        'Let one person take the time they need, and say nothing.',
+        'Leave alone the thing you most want to hurry.',
+        'Notice the urge to push and let it go by.']},
+ FL:{rit:['Let it move','Make the call'],
+  for:'Letting a plan move.',
+  say:'I hold one routine or one grudge in place until it sours.',
+  acts:['Change one small thing in your day on purpose.',
+        'Make the one call or send the one note you were holding.',
+        'Let one person choose the plan.',
+        'Let a plan change when you were sure of it.',
+        'Notice yourself holding on, and loosen your grip.']},
+ AL:{rit:['Hold one line','Do what you said'],
+  for:'Holding the line you named.',
+  say:'I know the rule and cross it because I want the thing more.',
+  acts:['Name one line for today and hold it.',
+        'Do one thing you said, at the time you said.',
+        'Tell one person what you said you would do.',
+        'Hold the line when you want the thing badly.',
+        'Do what you said with no grudge.']},
+ HO:{rit:['Open hands','Stop one thing'],
+  for:'Stopping one thing and waiting.',
+  say:'I hurry in to help and make it worse.',
+  acts:['Sit with open hands for three minutes.',
+        'Stop one noisy thing for the day, at the time you set.',
+        'Say “I will wait” to one person, and wait.',
+        'Wait when you are sure you could fix it.',
+        'Notice the rush to help, and breathe out first.']},
+ SA:{rit:['Hand it on','Say who gave it'],
+  for:'Handing on what you were given.',
+  say:'I take it in and pass nothing on.',
+  acts:['Write down one thing you learned and who gave it to you.',
+        'Do that each week on a day you pick.',
+        'Hand one useful thing to one person.',
+        'Say who gave it to you, out loud, in front of others.',
+        'Hand it on without being asked.']}};
+const CHAL_LAW_ACTS={'Aesthetic Beauty':['Clear one surface. A desk, a bag, a drawer.',
+ 'Clear it at the same time each day.',
+ 'Clear one shared place and tell nobody.',
+ 'Clear the place you have been walking past.',
+ 'Put a thing back the moment you finish with it.']};
+function chalActOf(k,lv,law){var A=(law&&CHAL_LAW_ACTS[law])||(CHAL_DOORS[k]&&CHAL_DOORS[k].acts); return A?A[Math.max(1,Math.min(5,lv))-1]:'';}
+/* WHAT THE PLACE IS, one or two short sentences a level, by the law's own name
+   because two laws share a door. Root and Sacral are written; a law with no
+   lines here shows its card with no line and no space held for one */
+const CHAL_PLACES={
+ 'Non-Harm':['Somebody pushes, and the heat comes up fast. Here you learn to feel it before it gets out.',
+   'You can move the heat now. Here you get ready for the hour it likes best.',
+   'You can feel the heat coming now. Here you say so out loud, to one person.',
+   'You can say it out loud now. Here you do it in the room where it usually goes wrong.',
+   'You can leave the hard room now. Here you catch the heat before anyone has to know.'],
+ 'Patience':['The line is slow, or someone is, and you want to snap. Here you learn to move first.',
+   'You know you can wait a minute. Here you plan for the hour you run out.',
+   'You can wait on your own now. Here you ask one person to wait with you.',
+   'You can ask for time now. Here you ask in the place that rushes you most.',
+   'You can take your time out loud. Here you wait without saying a word.'],
+ 'Temperance':['One more snack, one more show, one more scroll. Here you learn to find the stop.',
+   'You can stop once a day now. Here you meet the time you reach the most.',
+   'You can wait two minutes now. Here you say a real want to a real person.',
+   'You can name what you want now. Here you stop with it right in front of you.',
+   'You can stop with it close. Here you let the pull go by on its own.'],
+ 'Detachment':['You want them to answer, or to like it, right now. Here you learn to set it down.',
+   'You can set it down once. Here you meet the time you grip it hardest.',
+   'You can wait a little now. Here you ask plainly and let them answer.',
+   'You can ask plainly now. Here you let go with it right in front of you.',
+   'You can let go when it is close. Here you let the wanting pass with no words.']};
 /* ============================================================
    THE DOWNWARD SPIRAL, FIVE STEPS. Board ref inversion-behaviors-missing,
    11 December.
@@ -11452,12 +11631,13 @@ var UNPACK_BASE={
     its lock line, which tests/engine.js refuses. One sentence each, saying
     what the layer is and nothing about how it is drawn. */
  'torus':'The torus is the field round your figure, bent at each of your seven points by how open that point is.',
- 'auric field':'The auric field is the color your figure gives off: each point\'s color, as strong as that point is open.',
+ 'auric field':'The auric field is the glow behind your figure, in the color of the point that is strongest in you.',
+ 'vital energy':'Vital energy runs up the middle of your figure, smooth where you are clear and broken up where you hold charge.',
  'energy body':'The energy body is your figure drawn as points of light, dense where your addresses carry charge.',
  /* and the Avatar's figure itself, 5 December (AVF-12 to AVF-15): the ring
     that opens the three layers, and the two counts the Point section of the
     rail prints beside the charge */
- 'layers':'Layers are what can be drawn over your figure: the torus, the auric field and the energy body.',
+ 'layers':'Layers are what can be drawn over your figure: the torus, the auric field and your vital energy.',
  'cleared':'Cleared is the share of the weight this point held when you wrote its story that has gone since.',
  'held':'Held counts the addresses at this point carrying a weight of four or more.',
  /* A CHALLENGE'S FIVE LEVELS, ruled 3 December, built 5 December (AVF-S3c).
@@ -21434,15 +21614,19 @@ function spiralAt(r){
    levers, base and delta functions; named that way and not by identifier
    since 13 December, because rise.js is APP_OMIT in BUILD.sh and that guard
    stops the build on any of its names in a shipped module, comments
-   included). built STAYS false. Checked before
+   included). built stayed false. Checked before
    flipping it: sightRows() feeds ui/paywall.js's own tier comparison
    directly, so built:true would list the Kundalini as a tier-two benefit on
    the pricing page today, with no screen anywhere drawing it -- the exact
    thing this comment already warned against, "selling something that is not
    there." The computation existing is not the surface existing; both were
-   always the condition, not either. kund is added to LOCK_OF_LAYER
-   (ui/lock.js) so the one lockApply a real control will need, once a
-   screen is designed and built for it, has a real lock ready to call.
+   always the condition, not either.
+
+   AND SINCE 1 JANUARY 2027 THERE IS A SCREEN: the center of the Avatar page
+   draws it, with a switch of its own beside Energy and Auric (AV_LAYERS,
+   ui/avatarui.js), so the row is built and sold at the tier the owner ruled.
+   What the screen draws is each point's own pass, and rise.js still has no
+   surface. On screen the word is vital energy.
 
    THE TIERS OF THE TWO THAT ARE NOT RUNGS. The owner ruled the point cloud
    on 1 October, in answer to the question this table asked: "Tier three
@@ -21470,8 +21654,8 @@ const SIGHT=[
   what:'Where your complexes join into hyper complexes.'},
  {k:'sup', nm:'super complexes', need:'three', layer:true,
   what:'Where your hyper complexes join into super complexes.'},
- {k:'kund', nm:'the Kundalini', need:'two', layer:false, built:false,
-  what:'How far the Kundalini has risen up your seven assemblage points.'},
+ {k:'kund', nm:'the vital energy', need:'two', layer:false,
+  what:'The vital energy: how far it climbs through your seven points.'},
  {k:'reg', nm:'the registers', need:'three', layer:false,
   what:'The registers, your point cloud: where each pattern sits in the compass.'},
  /* THE AVATAR'S THREE LAYERS, 5 December, Stage 3a of the Avatar feature
@@ -22418,12 +22602,15 @@ const AV_STATUS=['draft','active','archived'];
    so the left of his left and right had no person on it. shedName and
    shedDescription are that person, capped the same as the becoming name and
    sentence so the two sides of the page refuse at the same length. */
-const AV_CAP={name:60, title:80, description:280, tag:60, tags:60, shedName:60, shedDescription:280};
+const AV_CAP={name:60, title:80, description:280, tag:60, tags:60, shedName:60, shedDescription:280, sub:140, subs:12};
+/* WARRIOR, CREATOR, LEADER, 1 January 2027: what a person keeps, takes off and writes for each (avmSheet, ui/avmenu.js).
+   off is the kit's own lines they took off, by name; the other four are their own words */
+const AV_SUB_K=['Warrior','Creator','Leader'], AV_SUB_F=['be','rel','goals','sets'], AV_SUB_OFF=['gift','truth','shadow','belief'];
 function avatarBlank(){
  return {built:false, at:null, reviewedAt:null, pairs:[],
   name:'', title:'', description:'', version:1, status:'draft',
   shedName:'', shedDescription:'',
-  arch:{}, load0:{}, tags:{}, movedAt:null};}
+  arch:{}, load0:{}, tags:{}, subs:{}, movedAt:null};}
 /* the status a record carries, or for one written before there was a status,
    the one its own built flag already said */
 function avatarStatus(av){
@@ -29065,7 +29252,7 @@ function avatarFill(av){
  var b=avatarBlank(), st=avatarStatus(av);
  Object.keys(b).forEach(function(k){if(av[k]===undefined)av[k]=b[k];});
  av.status=st;
- ['arch','load0','tags'].forEach(function(k){
+ ['arch','load0','tags','subs'].forEach(function(k){
   if(!av[k]||typeof av[k]!=='object'||Array.isArray(av[k]))av[k]={};});
  if(AV_STATUS.indexOf(av.status)<0)av.status=avatarStatus(av);
  return avatarEnsureIds(av);}
@@ -29568,7 +29755,17 @@ function validateProfile(o,ctx){
       errs.push('avatar.tags.'+b+'.'+f+' is not a list of words'); bad=true; return;}
      /* a tag is often an address name: a renamed one is read by its new name */
      q[f]=a.map(addrNow).filter(function(w,i,l){return l.indexOf(w)===i;});});
-    if(!bad)p.avatar.tags[b]=q;});}}
+    if(!bad)p.avatar.tags[b]=q;});}
+  if(o.avatar.subs!==undefined&&o.avatar.subs!==null){
+   if(!obj(o.avatar.subs))errs.push('avatar.subs is not an object');
+   else Object.keys(o.avatar.subs).forEach(function(k){var t=o.avatar.subs[k], q={}, bad=false;
+    if(AV_SUB_K.indexOf(k)<0){errs.push('avatar.subs names '+JSON.stringify(k)+', which is not Warrior, Creator or Leader'); return;}
+    if(!obj(t)){errs.push('avatar.subs.'+k+' is not an object'); return;}
+    AV_SUB_F.concat('off').forEach(function(f){var a=t[f]; if(a===undefined){q[f]=[]; return;}
+     if(!Array.isArray(a)||a.length>AV_CAP.subs||a.some(function(w){return f==='off'?AV_SUB_OFF.indexOf(w)<0:typeof w!=='string'||!w.trim()||w.length>AV_CAP.sub;})){
+      errs.push('avatar.subs.'+k+'.'+f+' is not a list of lines'); bad=true; return;}
+     q[f]=a.slice();});
+    if(!bad)p.avatar.subs[k]=q;});}}
  /* NULL IS MISSING, NOT WRONG. The rule is that a missing field is an older
     profile and is filled from the blank, and only a field of the wrong type or
     out of range is refused by name. These two tested `!==undefined`, so a
@@ -57756,6 +57953,7 @@ function achKeptOpen(p,k){
  var s=achSeals(p)[k]; if(s&&s.rel&&s.rit&&s.aff)return true;
  var e=achEnrolOf(p,'ch:st:'+k);
  return !!(e&&typeof e.at==='string'&&e.at<CQ_SWING_SINCE);}
+var CL_FIRST_DOOR='CH';
 /* why the one writer would refuse a day on this challenge, or null.
 
    A COMPASS STATION IS MARKED ONLY OPEN AND TAKEN ON, 19 December, the site
@@ -57786,7 +57984,12 @@ function chalMarkRefusal(p,id,o){
      that way stays markable. It does not open the stop on the map */
   var sw=SWINGS.some(function(x){return swingDoor(x)===id;})
    &&((cq!==null&&cq>=CQ_SWING_LO)||!!(e&&e.at>=CQ_SWING_SINCE));
-  if(cq===null||(!sw&&Math.max(achHi(p),cq)<at&&!achKeptOpen(p,k)))return 'locked';}
+  /* THE FIRST DOOR IS OPEN TO A PERSON NOTHING HAS BEEN READ FOR, 2 January:
+     on the first day everyone is new, and a Compass with every card shut
+     holds nothing to do. One taken that way stays theirs once their
+     coherence is read, whatever it reads. */
+  var first=k===CL_FIRST_DOOR&&(cq===null||!!e);
+  if(!first&&(cq===null||(!sw&&Math.max(achHi(p),cq)<at&&!achKeptOpen(p,k))))return 'locked';}
  return e?null:'off';}
 /* ============================================================
    ONE READ OF EVERY TARGET, ca-14. achievementsRead(p, o) answers, for every
@@ -66209,3 +66412,54 @@ var ARCH_SAID={
  Everyman:"I stay with the group and work to keep it in one piece, even when it's easier to peel off.",
  Innocent:"I take what someone tells me at face value, exactly as they said it."};
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{ARCH_SAID:ARCH_SAID});
+/* THE WORKED EXAMPLES' OWN LINES for the Avatar page's Insight, written one at a time and approved on the page in
+   docs/avatar_2027, 1 January 2027. They are about Marcus, Ana, Gordon and Tomas and are shown on their records and nobody
+   else's (avInsSay, ui/avinsight.js). h is the line, q what the person said, d the one thing to do, a the button. */
+var AV_SAY={
+ Marcus:{
+  Crown:{be:{h:'Five days out of six, you’ve sat in the review and listened. You used to cut in after four seconds.', d:'In the next review, let everyone else speak first.'},
+    rel:{h:'They go quiet, you feel alone, and it comes out as anger. That makes them quieter.', q:'“The room went cold and I was angry.”', a:'Release the anger'}},
+  '3rd Eye':{be:{h:'You see the flaw in four seconds. You don’t see the person holding it.', d:'In the next review, look at the person before the page.'},
+    rel:{h:'You saw what was wrong with the work. You didn’t see the junior until they cried.', q:'“I felt disgust at the work and then at myself.”', a:'Release the disgust'}},
+  Throat:{be:{h:'You say what’s wrong out loud all the time. You said what was good once, and you felt it.', d:'Say the next good thing the moment you see it.', q:'“I praised a piece out loud for once.”'},
+    rel:{h:'It’s out of your mouth before you’ve felt it. You find out when the room goes cold.', q:'“The room went cold and I was angry, my neck burning with it.”', a:'Release the anger'}},
+  Heart:{be:{h:'You want them to still want you in the room. Let them hear what you liked while you’re in it.', d:'Tell one person what you liked, today.'},
+    rel:{h:'There’s something quieter under the anger. They go silent, your chest goes tight, and you’re alone.', a:'Release the anger'}},
+  Solar:{be:{h:'You find the flaw in four seconds. Look for what’s good first.', d:'On the next draft, write down one thing that works before you speak.'},
+    rel:{h:'A flaw hits your stomach first. It knots, it climbs to your neck, and by the time you speak it’s anger.', a:'Release the anger'}},
+  Sacral:{be:{h:'A draft is somebody halfway through making something. Let them get there.', d:'Let one junior’s draft stand uncorrected for a day.'},
+    rel:{h:'When your junior cried, the disgust went to the work first. Then it came back to you.', a:'Release the disgust'}},
+  Root:{be:{h:'This has cost you two studios. What you want most is one that keeps its people.', d:'Thank one person for staying.'},
+    rel:{h:'The pitch was over and your hands were still in the fight.', q:'“My hands would not stop.”', a:'Release it from your hands'}},
+  whole:{be:{h:'Your chest opened once in December. It was the day you praised somebody’s work.', d:'Tomorrow, say one good thing before you say what’s wrong.', q:'“My chest felt open and strange, like a window left up.”'},
+    rel:{h:'Your anger moved from the client, to the team, to nobody. It isn’t about whoever’s in front of you.', q:'“Lost the pitch. I was angry at the client, then at the team, then at nobody, and my hands would not stop.”', a:'Release the anger'}},
+  Warrior:{be:{h:'You protect the work. The person who made it needs protecting too.', d:'In the next review, ask how they made it before you say what’s wrong.', q:'“My junior cried after the review.”'},
+    rel:{h:'You go at the work first. Then you turn around and go at yourself.', q:'“I felt disgust at the work and then at myself.”', a:'Release the disgust'}},
+  Creator:{be:{h:'Your eye gets there in four seconds. Everyone else needs time to arrive.', d:'Hold your next note until tomorrow.'},
+    rel:{h:'You hold them to a standard you don’t let yourself meet either.', q:'“I felt disgust at the work and then at myself.”', a:'Release the disgust'}},
+  Leader:{be:{h:'You want a studio that keeps its people. The review is where you keep them or lose them.', d:'Hand one job to somebody else, and leave it the way they do it.'},
+    rel:{h:'You lost the pitch and went looking for who to blame. You ran out of people before you ran out of anger.', a:'Release the anger'}},
+  purpose:{h:'Your two boundaries are the same one. At dinner and at work, you’re practicing letting it stand.', d:'Pick one for today: the dinner or the draft.', a:'I kept it'},
+  quest:{h:'You kept your practice five days out of six. You can keep your word when it’s small enough.', d:'Do one thing each day that you said you would, for 21 days.', a:'Take the quest'},
+  refine:{h:'Beauty is your highest. Forgiveness is your lowest. You know what perfect looks like, and you can’t forgive what isn’t.', d:'Find one flaw today and let it go by.'}},
+ Ana:{
+  Solar:{be:{h:'For ten minutes in the park, nothing was tight. Your body can still do that.', d:'Go to the park tomorrow. Ten minutes is enough.', q:'“For about ten minutes my chest was not tight.”'},
+    rel:{h:'You left teaching, but your body hasn’t heard. The school calls and your stomach still knots.', a:'Release the anger'}},
+  whole:{be:{h:'The clerk was kind, and you cried. Somebody saw how tired you are.', d:'Tell one friend you’re not fine.', q:'“I cried at the bank because the clerk was kind.”'},
+    rel:{h:'The interview went well and you still felt sick. That fear was there before you walked in.', q:'“Interview went well and I felt sick and afraid afterwards anyway.”', a:'Release the fear'}}},
+ Gordon:{
+  Crown:{be:{h:'You want to be someone people stay with. The four who left know why they didn’t.', d:'Ask one of them what actually happened.'},
+    rel:{h:'The room went quiet when you walked in. You felt something under your own disgust, and looked away.'}},
+  whole:{be:{h:'Four people left, and you explained each one. Your daughter said the part you left out.', d:'Ask her what she meant, and let her finish.', q:'“My daughter said I frighten people.”'},
+    rel:{h:'You shouted first. Then your hands shook, and that part wasn’t anger.', q:'“I shouted, and then my hands shook on the steering wheel.”'}}},
+ Tomas:{
+  Root:{be:{h:'You used to drive nine hundred miles and feel nothing. Now you feel one street. That’s feeling coming back.', d:'Tomorrow morning, walk to the corner and breathe there. You don’t have to cross it.'},
+    rel:{h:'It isn’t the street that stops you. It’s the crash, and your legs still remember it.', q:'“My legs went to water at the corner and the fear came up hot.”', a:'Release the fear'}},
+  Crown:{be:{h:'You asked for stillness. Being stuck isn’t it. Stillness is something you choose.', d:'Tomorrow, sit outside your front door for ten minutes, because you want to.'},
+    rel:{h:'You feel nothing, and then all of it at once. Going numb is how you hold it back.', q:'“Felt nothing at all, then a hot wave of grief.”', a:'Release the grief'}},
+  whole:{be:{h:'You couldn’t go out, so your daughter came to you, and she brought dinner.', d:'When she calls, answer on the first ring.'},
+    rel:{h:'Fear stops you at the corner. Then shame finds you at the dinner table.', q:'“The shame sat in my stomach like a stone.”', a:'Release the shame'}}}};
+/* what the two of them wrote for their Leader: a goal, and a thing that sets it off */
+var AV_SAY_SUBS={
+ Marcus:{Leader:{off:[], be:[], rel:[], goals:['See what is good in the work first.'], sets:['Seeing a flaw in somebody else’s design.']}},
+ Ana:{Leader:{off:[], be:[], rel:[], goals:['Stay steady in the middle of it.'], sets:['The school calling about my job.']}}};

@@ -109,12 +109,9 @@ const LOCK_OF_LAYER={saboteurs:'sab',complexes:'cx',hyper:'hy',character:'sup',
  /* masks and mask left this table on 3 December with the masks' SIGHT row:
     open to every tier, so the Body's masks overlay is never padlocked */
  sab:'sab',cx:'cx',hy:'hy',sup:'sup',registers:'reg',reg:'reg',
- /* the Kundalini's computation is real (engine/rise.js, 27 October); its
-    screen is not built yet, so SIGHT still carries it built:false and
-    sightRows() still leaves it off the tiers page. This entry only readies
-    lockFor('kund') for the control a future screen will need. */
+ /* vital energy on the Avatar's center, since 1 January 2027 */
  kund:'kund',
- /* the Avatar's three layers on its figure, 5 December (AVF-15): the switch
+ /* the Avatar's two other layers, 5 December (AVF-15): the switch
     keys in ui/avatarui.js's AV_LAYERS are the SIGHT keys themselves */
  torus:'torus',aura:'aura',ebody:'ebody'};
 function lockFor(layer){ return LOCK_OF_LAYER[layer]||null; }

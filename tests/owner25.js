@@ -116,25 +116,21 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     AVF.ov=null; loadP(PEOPLE.findIndex(x=>x.nm===who)); AV.sub='becoming'; AV.whole=true; AV.seat=null; AV.face='story'; AV.railOpen={}; AV.sig=''; setTab(TAB.INTAKE); renderAvatar(); await w(2500);
     if(avLayOn('aura')){document.querySelector('#avrail [data-avlay="aura"]').click(); await w(1500);}
     window.requestAnimationFrame=()=>0; await w(300);
-    const P=CanvasRenderingContext2D.prototype,q=P.stroke,di=P.drawImage; let nq=0,nd=0,lit=0,line=0,es=0,en=0;
-    for(let f=0;f<4;f++){
-     P.stroke=function(){nq++;return q.apply(this,arguments);}; P.drawImage=function(){nd++;return di.apply(this,arguments);};
-     AVX.step(.7); P.stroke=q; P.drawImage=di;
-     const a=document.getElementById('avsf'),c=document.createElement('canvas');c.width=a.width;c.height=a.height;
-     const g=c.getContext('2d');g.drawImage(a,0,0);
-     const d=g.getImageData(0,0,c.width,c.height).data,W=c.width,H=c.height;
-     for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x+=2){const i=(y*W+x)*4,A=d[i+3]; if(A>2)lit++; if(Math.max(Math.abs(A-d[i-4+3]),Math.abs(A-d[i+4+3]))>14)line++;}
-     for(let y=Math.round(H*.12);y<H*.88;y+=3){let x0=-1,x1=-1; for(let x=0;x<W;x++)if(d[(y*W+x)*4+3]>6){if(x0<0)x0=x;x1=x;}
-      if(x0<0)continue; let m0=0,m1=0; for(let k=0;k<14;k++){m0=Math.max(m0,d[(y*W+x0+k)*4+3]);m1=Math.max(m1,d[(y*W+x1-k)*4+3]);} es+=m0+m1;en+=2;}
-    }
+    /* CHANGED 1 January 2027, the owner's approved center (ui/avcenter.js): one opaque picture with the loops drawn into it, so
+       what the Energy layer puts down is the difference between the layer on and the layer off at the same moment */
+    const P=CanvasRenderingContext2D.prototype,di=P.drawImage,a=document.getElementById('avsf'),W=a.width,H=a.height; let nd=0,lit=0,line=0;
+    const shot=()=>a.getContext('2d').getImageData(0,0,W,H).data, btn=()=>document.querySelector('#avrail [data-avlay="torus"]');
+    P.drawImage=function(){nd++;return di.apply(this,arguments);}; for(let f=0;f<4;f++)AVX.step(.05); P.drawImage=di;
+    for(let f=0;f<30;f++)AVX.step(.05); const on=shot(); btn().click(); const torus=!avLayOn('torus'); for(let f=0;f<30;f++)AVX.step(.0001); const no=shot(); btn().click();
+    const D=i=>Math.max(Math.abs(on[i]-no[i]),Math.abs(on[i+1]-no[i+1]),Math.abs(on[i+2]-no[i+2]));
+    for(let y=3;y<H-3;y+=2)for(let x=7;x<W-7;x+=2){const i=(y*W+x)*4,A=D(i); if(A>6){lit++; if(Math.min(D(i-24),D(i+24))<A*.5)line++;}}
     window.requestAnimationFrame=window.__raf;
-    return {aura:!!AVX.aur,torus:!!AVX.tor,lit:Math.round(lit/4),share:+(line/lit).toFixed(3),vectors:nq/4,images:nd/4,edge:Math.round(es/en)};},who);}
+    return {aura:avLayOn('aura'),torus,lit:+(lit*4/(W*H)).toFixed(3),share:+(line/lit).toFixed(3),images:nd/4};},who);}
   const s=M.Sofia,a=M.Ana;
   ok(s.torus&&!s.aura&&a.torus&&!a.aura,'5: the Energy layer is measured alone, '+JSON.stringify([s,a]));
-  ok(s.lit<52000&&a.lit<62000,'5: less cloud, the lit pixels of the field, '+s.lit+' and '+a.lit);
-  ok(s.share>.6&&a.share>.55,'5: the lines read as lines, the share of lit pixels on a sharp step, '+s.share+' and '+a.share);
-  ok(s.vectors>=28&&s.images===0,'5: the lights are lines along their way and no soft sprite is stamped, '+s.vectors+' strokes and '+s.images+' images a frame');
-  ok(a.edge<120,'5: softer at the edge, '+a.edge);
+  ok(s.lit>.02&&s.lit<.2&&a.lit>.02&&a.lit<.2,'5: less cloud, the share of the picture it covers, '+s.lit+' and '+a.lit);
+  ok(s.share>.6&&a.share>.55,'5: the lines read as lines, the share of it gone six pixels to a side, '+s.share+' and '+a.share);
+  ok(s.images<=1,'5: no soft sprite is stamped, '+s.images+' images a frame');
   await ctx.close();
  });
 

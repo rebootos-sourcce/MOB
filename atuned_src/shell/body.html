@@ -523,24 +523,6 @@
  </div>
  <div class="mid">
 
-  <!-- THE AVATAR'S PANE SWITCH, PHONE AND STACKED WIDTHS ONLY, 11 December,
-       AVF-34, the team's pick open to his correction. Below 1181 the three
-       columns stack, and the Avatar's Becoming view ran about 5100 pixels
-       at 390: the ring, the masks, Point and Mask lent under them, the
-       work, then the whole right rail. Two panes, one showing since 20
-       December, when the masks and the Point section left: Avatar is the
-       figure with the rail under it, Summary is the right rail. It is
-       the app's own .seg, the segmented row the theme switch and the
-       Story's sort already use, rather than a new control. It is a child of
-       .mid and not of the stage, because the Summary pane hides the stage.
-       Shown only by body.avpn-on (avPanePaint, ui/avatarui.js) inside the
-       stacked media query in head.html, so at 1181 and up it is never
-       drawn and the desktop grid never sees it. -->
-  <nav class="seg" id="avpn" role="tablist" aria-label="Avatar panes">
-   <button type="button" role="tab" data-avpn="fig" aria-pressed="true" aria-selected="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/></svg><span>Avatar</span></button>
-   <button type="button" role="tab" data-avpn="sum" aria-pressed="false" aria-selected="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M8 15.5v-3M12 15.5v-7M16 15.5v-5"/></svg><span>Summary</span></button>
-  </nav>
-
   <!-- ============ LEFT RAIL ============ -->
   <div class="col" id="lcol"><div class="glass panel sc" id="lpanel">
    <!-- CHANGED 22 December, owner ruling: there is no control that closes this

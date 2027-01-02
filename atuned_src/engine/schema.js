@@ -1488,7 +1488,7 @@ function avatarFill(av){
  var b=avatarBlank(), st=avatarStatus(av);
  Object.keys(b).forEach(function(k){if(av[k]===undefined)av[k]=b[k];});
  av.status=st;
- ['arch','load0','tags'].forEach(function(k){
+ ['arch','load0','tags','subs'].forEach(function(k){
   if(!av[k]||typeof av[k]!=='object'||Array.isArray(av[k]))av[k]={};});
  if(AV_STATUS.indexOf(av.status)<0)av.status=avatarStatus(av);
  return avatarEnsureIds(av);}
@@ -1991,7 +1991,17 @@ function validateProfile(o,ctx){
       errs.push('avatar.tags.'+b+'.'+f+' is not a list of words'); bad=true; return;}
      /* a tag is often an address name: a renamed one is read by its new name */
      q[f]=a.map(addrNow).filter(function(w,i,l){return l.indexOf(w)===i;});});
-    if(!bad)p.avatar.tags[b]=q;});}}
+    if(!bad)p.avatar.tags[b]=q;});}
+  if(o.avatar.subs!==undefined&&o.avatar.subs!==null){
+   if(!obj(o.avatar.subs))errs.push('avatar.subs is not an object');
+   else Object.keys(o.avatar.subs).forEach(function(k){var t=o.avatar.subs[k], q={}, bad=false;
+    if(AV_SUB_K.indexOf(k)<0){errs.push('avatar.subs names '+JSON.stringify(k)+', which is not Warrior, Creator or Leader'); return;}
+    if(!obj(t)){errs.push('avatar.subs.'+k+' is not an object'); return;}
+    AV_SUB_F.concat('off').forEach(function(f){var a=t[f]; if(a===undefined){q[f]=[]; return;}
+     if(!Array.isArray(a)||a.length>AV_CAP.subs||a.some(function(w){return f==='off'?AV_SUB_OFF.indexOf(w)<0:typeof w!=='string'||!w.trim()||w.length>AV_CAP.sub;})){
+      errs.push('avatar.subs.'+k+'.'+f+' is not a list of lines'); bad=true; return;}
+     q[f]=a.slice();});
+    if(!bad)p.avatar.subs[k]=q;});}}
  /* NULL IS MISSING, NOT WRONG. The rule is that a missing field is an older
     profile and is filled from the blank, and only a field of the wrong type or
     out of range is refused by name. These two tested `!==undefined`, so a

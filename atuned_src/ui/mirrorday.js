@@ -5,7 +5,7 @@
 
    engine/mirror.js builds the rows and checks the reply. This file asks, once
    a day for a profile, keeps the answer in this browser under its own key, and
-   hands the Avatar page its paragraphs. It writes nothing to the record.
+   hands the Avatar page its line. It writes nothing to the record.
 
    IT ASKS ONLY WHEN all of these hold: signed in; the person's own record and
    not a worked example; the switch in Settings on; Use my past entries on; no
@@ -58,30 +58,22 @@ function mirrorDayNow(r,rows){
  var x=k.read, c=mirrorDayCtx(rows);
  if(![x.line].concat(x.parts).every(function(p){return srcLineOk(p.text,c);}))return null;
  return {line:x.line, parts:x.parts, act:(k.acts||[]).filter(function(a){return a.id===x.do;})[0]||null};}
-var MIRROR_TAB_NM={sky:'Sky',pattern:'Pattern',body:'Body',energy:'Energy'};
-/* the Avatar page's paragraphs: the line, the one thing to do, then the parts */
-function mirrorDayParas(r){
+/* THE DAY'S LINE FOR THE AVATAR'S INSIGHT (avInsSay, ui/avinsight.js), 1 January 2027: {h, a, go}, or null. key is Whole, a
+   point or a tile, side is be or rel. The model writes one line for the whole person today, so it answers for Whole on the
+   Becoming side and for nothing else; a server that writes one for a point and a side answers here. */
+function mirrorDayLine(r,key,side){
+ if(key!=='whole'||side!=='be')return null;
  var why=mirrorDayWhy(r); if(why){MIRROR_DAY_AT.why=why; return null;}
  /* one read of the picture serves both, so a repaint costs it once */
  var k=mirrorKept(CURP.id), prev=k?(k.day===mirrorDayDate()?k.prev:k.snap)||null:null, rows=mirrorDayRows(r,prev);
  mirrorDayAsk(r,rows,prev);
  var d=mirrorDayNow(r,rows); if(!d)return null;
- /* RULE 322 keeps every icon out of this reading, so the mark here is Source
-    AI's own colour on the words, with what it means on hover, tap and focus. */
- var mark='<span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--ink))">', end='</span>';
- return [{k:'line',src:'POST /v1/day/read',h:mark+esc(d.line.text)+end,
-   act:d.act?'<p class="ins-p avs-p avai-act" data-day="do"><button type="button" class="btn pri" data-dayact="'+esc(d.act.id)+'">'+esc(d.act.t)+'</button></p>':''}]
-  .concat(d.parts.map(function(p){return {k:'part-'+p.tab,src:'POST /v1/day/read',h:mark+avdyBold(MIRROR_TAB_NM[p.tab]+'.')+' '+esc(p.text)+end};}));}
-/* the press, and the fit. The line and the action always show; a part that
-   would run off the bottom of the panel is left out, last one first, rather
-   than faded. All four are kept for the page that has tabs for them. */
-function mirrorDayWire(host){
- var b=host.querySelector('[data-dayact]');
- if(b)b.onclick=function(){var k=mirrorKept(CURP.id), a=k&&(k.acts||[]).filter(function(x){return x.id===b.dataset.dayact;})[0]; if(!a)return;
-  if(a.go==='questions')cqTalkPress(); else setTab(a.go);};
- var rd=host.querySelector('.avs-rd'), P=host.querySelectorAll('[data-day^="part-"]'), i=P.length;
- while(rd&&i--&&rd.scrollHeight>rd.clientHeight+1)P[i].parentNode.removeChild(P[i]);}
-/* rows and prev are the picture mirrorDayParas just read. prev is the last
+ return {h:d.line.text, a:d.act?d.act.t:'', go:d.act?d.act.id:'', ai:true};}
+/* its one thing to do, a real place in the app */
+function mirrorDayGo(id){
+ var k=mirrorKept(CURP.id), a=k&&(k.acts||[]).filter(function(x){return x.id===id;})[0]; if(!a)return;
+ if(a.go==='questions')cqTalkPress(); else setTab(a.go);}
+/* rows and prev are the picture mirrorDayLine just read. prev is the last
    reading of an EARLIER day, which is what today is compared with */
 function mirrorDayAsk(r,all,prev){
  var p=CURP, pid=p.id, now=Date.now(), day=mirrorDayDate(), k=mirrorKept(pid);

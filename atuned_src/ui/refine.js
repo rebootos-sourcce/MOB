@@ -97,7 +97,7 @@ function rqAfter(a){
    the ritual is being talked through, so the number can be said */
 function rqRitual(id,voice){
  if(!rqOpen())return false;
- AV.face='iq'; rqArm(); rqNow();
+ AV.sub='becoming'; AV.face='iq'; rqArm(); rqNow();
  var a=rqNext(iqEnsure(),-1); RQ.set=[a]; RQ.at=a; RQ.rit=id||null;
  if(voice&&rqCanHear())RQ.want=true;
  /* drawn again: coming back to a talk already on the page left the last
@@ -309,7 +309,7 @@ function rqPress(k){
 /* back to the Avatar, the keyboard on the tile that opens this */
 function rqClose(){
  var ritual=!!RQ.set;
- rqLeave(); AV.face='story'; RQ.set=null; RQ.rit=null;
+ rqLeave(); AV.face='story'; AV.sub='refine'; RQ.set=null; RQ.rit=null;
  if(ritual){setTab(TAB.RITUAL); render(); return;}
  renderAvatar();
  var t=document.querySelector('#avrail [data-avtile="questions"]'); if(t)t.focus();}
