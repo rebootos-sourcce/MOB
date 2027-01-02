@@ -52,8 +52,8 @@ function maskMake(own,rand){
 function maskStandFor(T,low,kind,taken){
  var have=T.to.get(low); if(have)return have;
  var list=T.pool[kind]||T.pool.n, pick='';
- while(list.length){var c=list.shift(); if(!T.back.has(c.toLowerCase())&&!(taken&&taken.has(c.toLowerCase()))){pick=c; break;}}
- while(!pick&&T.pool.n.length){var d=T.pool.n.shift(); if(!T.back.has(d.toLowerCase())&&!(taken&&taken.has(d.toLowerCase())))pick=d;}
+ while(list.length){var c=list.shift(); if(!T.back.has(c.toLowerCase())&&!(taken&&taken.has(c.toLowerCase()))&&!(T.mine&&T.mine.has(c.toLowerCase()))){pick=c; break;}}
+ while(!pick&&T.pool.n.length){var d=T.pool.n.shift(); if(!T.back.has(d.toLowerCase())&&!(taken&&taken.has(d.toLowerCase()))&&!(T.mine&&T.mine.has(d.toLowerCase())))pick=d;}
  if(!pick)pick='Person'+String.fromCharCode(65+(T.spare++%26));
  T.to.set(low,pick); T.back.set(pick.toLowerCase(),low); return pick;}
 var MASK_KEEP=/^(?:i|i'm|i'd|i've|i'll|seaq|atuned|at\u00fcned|god|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|june|july|august|september|october|november|december|christmas|easter|english|british|american|mum|mom|dad|nan|gran|grandma|grandad|grandpa|mr|mrs|ms|miss|dr|tv|ok|okay|quest|compass|journal|field|body|avatar|ritual|release)$/;

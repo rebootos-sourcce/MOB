@@ -76,7 +76,9 @@ function aiOwnOut(v){
 /* one table a person a talk, in page memory only */
 function aiTable(fresh){
  var p=typeof CURP!=='undefined'&&CURP, id=p?String(p.id):'';
- if(fresh||!AI.mask||AI.pid!==id){AI.mask=maskMake([]); AI.mask.keep=aiKeep(); AI.pid=id;}
+ if(fresh||!AI.mask||AI.pid!==id){AI.mask=maskMake([]); AI.mask.keep=aiKeep(); AI.pid=id;
+  /* their own name is never handed out as somebody else's stand in */
+  var who=p&&p.who||{}; AI.mask.mine=new Set(String([who.first,who.middle,who.last,p&&p.name].join(' ')).toLowerCase().split(/[^a-z']+/).filter(Boolean));}
  return AI.mask;}
 /* a spoken line cannot have a name put back into it, so the name is left out */
 function aiSpoken(T,text){

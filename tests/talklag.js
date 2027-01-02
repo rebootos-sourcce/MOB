@@ -26,7 +26,8 @@
                handed over again longer, and a clip that ends first is handed
                over whole
      NOD       a reply waits at most SRC_NOD_WAIT_MS (200) for an acknowledgement
-               still playing, and the acknowledgement is not cut
+               still playing, and the acknowledgement is not cut; a short one is let end first,
+               so two voices are never heard at once
      WARM      opening the mic after a quiet spell asks the voice route once
                more to keep its connection, and not twice inside the window
 
@@ -223,6 +224,20 @@ const stage = (r, k) => (r.stages.find(s => s[0] === k) || [])[1];
       return { start: plays.length ? plays[0] - t0 : null, nodPlaying: nodAtStart }; });
     ok(r.start !== null && r.start < 750, 'the reply started within the 200 ms wait and the time the voice takes to arrive, not 1,200: ' + (r.start === null ? 'never' : Math.round(r.start) + ' ms'));
     ok(r.nodPlaying === true, 'and the acknowledgement was still playing, not cut, when the reply began');
+    const two = await p.evaluate(async () => {
+      srcVoiceStop(); await new Promise(z => setTimeout(z, 300));
+      const wav = sec => { const rate = 8000, len = Math.round(rate * sec), b = new Uint8Array(44 + len).fill(128), dv = new DataView(b.buffer);
+        [['RIFF', 0], ['WAVE', 8], ['fmt ', 12], ['data', 36]].forEach(([t, o]) => { for (let i = 0; i < 4; i++) b[o + i] = t.charCodeAt(i); });
+        dv.setUint32(4, 36 + len, true); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true); dv.setUint32(24, rate, true); dv.setUint32(28, rate, true);
+        dv.setUint16(32, 1, true); dv.setUint16(34, 8, true); dv.setUint32(40, len, true); let s = ''; b.forEach(c => s += String.fromCharCode(c)); return 'data:audio/wav;base64,' + btoa(s); };
+      const nod = new Audio(wav(1)); await nod.play(); SRC_NOD.el = nod;
+      const op = HTMLMediaElement.prototype.play; let over = null;
+      HTMLMediaElement.prototype.play = function () { if (this !== nod && over === null) over = !nod.paused && !nod.ended; return op.apply(this, arguments); };
+      stSrcSpeak('I hear you. Say more about that.', {});
+      await new Promise(z => setTimeout(z, 2200));
+      HTMLMediaElement.prototype.play = op;
+      return { over }; });
+    ok(two.over === false, 'a short acknowledgement has ended before the reply begins, never two voices: ' + JSON.stringify(two));
     await p.cx.close();
   }
 

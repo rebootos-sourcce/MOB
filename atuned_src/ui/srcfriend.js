@@ -86,9 +86,9 @@ function friendFields(said,who){
  if(F.record.indexOf('[')>=0)F.record=F.record.split('\n').filter(function(l){return l.indexOf('[')<0;}).join('\n');
  if(o.goal&&strip(o.goal)===o.goal)F.goal=o.goal;
  var turns=SRC_CHAT.filter(function(r){return r.w==='me';}).length;
- if(turns<=1){SRC_FRIEND.lead=false; SRC_FRIEND.heavy=0; SRC_FRIEND.offered={};}
+ if(turns<=1){SRC_FRIEND.lead=false; SRC_FRIEND.heavy=0; SRC_FRIEND.light=false; SRC_FRIEND.offered={};}
  if(cqcHurts(said)||SRC_HEAVY_SAID.test(said))SRC_FRIEND.heavy=turns;
- var lead=srcFriendLead({turns:turns,used:SRC_FRIEND.lead,said:said,hurt:cqcHurts(said),heavy:SRC_FRIEND.heavy,now:Date.now(),tz:new Date().getTimezoneOffset()*60000,
+ var lead=srcFriendLead({turns:turns,used:SRC_FRIEND.lead,said:said,hurt:cqcHurts(said),light:SRC_FRIEND.light,heavy:SRC_FRIEND.heavy,now:Date.now(),tz:new Date().getTimezoneOffset()*60000,
   mem:devGet('seaqLead')||{},quest:o.quest,secret:o.secret,thread:o.thread,ritual:o.ritual,hour:new Date().getHours(),unseen:friendUnseen()[0]});
  if(lead&&!srcSafe(lead.line)&&strip(lead.line)===lead.line){
   F.next=lead.line; SRC_FRIEND.lead=true; SRC_FRIEND.last=lead.id;
@@ -143,6 +143,7 @@ function friendLand(ticket,row,r){
  if(!r.ok&&ticket.early&&r.code!=='cancelled'){SRC_FRIEND.down=false; srcModelReason('accepted'); return true;}
  if(!r.ok){if(r.code!=='cancelled')SRC_FRIEND.down=true; return false;}
  SRC_FRIEND.down=false;
+ SRC_FRIEND.light=r.raw.tone==='light'||r.raw.tone==='laugh';
  /* she heard it as heavy: nothing of the app's own is brought up for three turns */
  if(r.raw.tone==='heavy')SRC_FRIEND.heavy=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
  var line=srcModelTake(r.line,true);
@@ -166,4 +167,8 @@ function friendLand(ticket,row,r){
 /* what her line is checked against: what they said, what she was told, and their stories */
 function friendSeen(ticket){
  var said=SRC_CHAT.filter(function(x){return x.w==='me';}).map(function(x){return x.t;}).join('\n');
- return {said:said+'\n'+ticket.sent+(ticket.storyText?'\n'+ticket.storyText:''),record:[ticket.friend.record,ticket.friend.next,ticket.friend.goal,ticket.storyText||''].join('\n'),done:ticket.did};}
+ var now=SRC_CHAT.length, mine=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
+ while(now&&SRC_CHAT[now-1].w!=='me')now--;
+ var last=now?String(SRC_CHAT[now-1].t||''):'';
+ return {before:SRC_CHAT.slice(0,now).filter(function(x){return x.w==='src'&&x.seaq;}).map(function(x){return x.q;}), last:last,
+  hurt:!!SRC_FRIEND.heavy&&mine-SRC_FRIEND.heavy<=2, said:said+'\n'+ticket.sent+(ticket.storyText?'\n'+ticket.storyText:''),record:[ticket.friend.record,ticket.friend.next,ticket.friend.goal,ticket.storyText||''].join('\n'),done:ticket.did};}

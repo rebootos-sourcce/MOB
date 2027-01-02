@@ -10309,6 +10309,10 @@ function srcApplyPeerCadence(audio,ticket,text,o){
    dead air added by the page itself. 200 ms lets a nod that is nearly done
    end and no more; the nod is still never cut. */
 var SRC_NOD_WAIT_MS=200;
+/* NEVER TWO VOICES, 2 January: a small sound is under a second and a half, so one with that little left is let end
+   before the line starts, and stopped if it has not. Only something longer is not waited for past 200 ms */
+var SRC_NOD_SHORT_MS=1500;
+function srcNodLeft(a){var s=(a&&a.duration)-(a&&a.currentTime); return isFinite(s)&&s>0&&s*1000<=SRC_NOD_SHORT_MS?s*1000:0;}
 function srcVoiceSkipLead(a,buf){
  if(typeof sndClipLead!=='function'||!buf)return Promise.resolve(false);
  return Promise.resolve(sndClipLead(buf)).then(function(m){
@@ -10945,9 +10949,11 @@ function stSrcSpeak(line,o){
   if(nodEl&&!nodEl.ended){
    var begun=false, begin=function(){ if(begun)return; begun=true; clearTimeout(nodT);
     ['ended','pause','error'].forEach(function(k){nodEl.removeEventListener(k,begin);});
+    if(short_&&!nodEl.ended&&!nodEl.paused&&SRC_NOD.el===nodEl)srcNodStop();
     if(SRC_VOICE.el===a&&seq===SRC_VOICE.seq)start(); };
+   var short_=srcNodLeft(nodEl);
    /* a chuckle or a hmm (ui/srcreact.js) is let finish: it is about a second, and talked over it is noise */
-   var nodT=setTimeout(begin,SRC_NOD.react?1500:SRC_NOD_WAIT_MS);
+   var nodT=setTimeout(begin,short_?short_+250:SRC_NOD.react?1500:SRC_NOD_WAIT_MS);
    ['ended','pause','error'].forEach(function(k){nodEl.addEventListener(k,begin);});
   } else start();
   function start(){

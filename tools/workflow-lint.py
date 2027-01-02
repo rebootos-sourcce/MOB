@@ -429,6 +429,8 @@ BROWSER = {
     'cqname': ('node tests/cqname.js', 20),
 # the first time with SeaQ and the five buttons, 1 January (tests/seaqfirst.js).
     'seaqfirst': ('node tests/seaqfirst.js', 20),
+# SeaQ plays when they are light and never when they hurt, 2 January (tests/seaqplay.js).
+    'seaqplay': ('node tests/seaqplay.js', 20),
 # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js).
     'cqwelcome': ('node tests/cqwelcome.js', 20),
 # the five buttons ask before they start and show their state, 31 December (tests/fivebuttons.js).
