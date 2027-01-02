@@ -105,7 +105,10 @@ const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay.
     p = await arrive({ name: 'Lance' }); await skip(p); await tap(p);
     await p.click('#stcd-avatar'); await p.waitForTimeout(900); await quiet(p); s = await said(p);
     /* CHANGED 31 December (tests/fivebuttons.js): the press is the yes, and the long welcome waits for "what is this" */
-    ok(s[s.length - 1] === 'Who do you want to become?', 'the person button after the offer starts the setup: ' + s[s.length - 1].slice(0, 60));
+    /* 2 January: the press shows the avatar's two choices, and the one they pick asks its question */
+    ok(s[s.length - 1] === 'Your avatar is who you want to be. Two answers build it. Which first?', 'the person button after the offer opens the avatar: ' + s[s.length - 1].slice(0, 60));
+    await p.click('#fvband button:text-is("Who I want to be")'); await p.waitForTimeout(900); await quiet(p); s = await said(p);
+    ok(s[s.length - 1] === 'Who do you want to become?', 'and its first choice starts the setup: ' + s[s.length - 1].slice(0, 60));
     await p.cx.close();
 
     /* anything else is their story */
