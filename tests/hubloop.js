@@ -73,7 +73,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
   const mine = b => (b.recent || []).filter(r => r.speaker === 'me').map(r => r.text), all = b => JSON.stringify(b.recent);
 
   /* every turn below is the person's own record, new and empty */
-  const own = id => p.evaluate(id => { if (RUN.open) relClose(); HUB.armed = null; HUB.run = null; HUB.story = null; HUB.done = null; HUB.log.length = 0; srcFresh(); if (id !== 'mine') OWN(id, 'Ann');
+  const own = id => p.evaluate(id => { if (RUN.open) relClose(); HUB.armed = null; HUB.set = null; HUB.run = null; HUB.story = null; HUB.done = null; HUB.log.length = 0; srcFresh(); if (id !== 'mine') OWN(id, 'Ann');
     /* the runs that finish are on the browser's own record, emptied */
     else { MINE.story = { text: '', entries: [] }; rcptForget(MINE.id); thrForget(MINE.id); USE(MINE); }
     /* the voice closes a run when it first sees a new record, so it sees it before one opens */
@@ -172,7 +172,7 @@ const CAPS = { version: 2, apiRevision: 'talk-capabilities-1', v1: { state: 'rea
     /* REPLACED 24 December, owner: "without judgment". This held the line to the names of the patterns ("pride,
        arrogance and competition"). It is held to the person's own phrase, and to none of those names. The ids are
        still held to the ones CQ found, three checks down. */
-    ok(/^That's \u201cMy boss shouted at me today\u201d(?:, and you said \u201c[^\u201d]+\u201d)?\. How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?$/.test(a.line) && names.length > 0 && names.every(k => a.line.toLowerCase().indexOf(k) < 0), 'the yes asks how many, by his own phrase and by no pattern: ' + JSON.stringify([a.line, names]));
+    ok(/^That's \u201cMy boss shouted at me today\u201d(?:, and you said \u201c[^\u201d]+\u201d)?\. (?:Shall we take [\d.]+ minutes?|Same [\d.]+ minutes? as last time), or longer, or shorter\?$/.test(a.line) && names.length > 0 && names.every(k => a.line.toLowerCase().indexOf(k) < 0), 'the yes asks how many, by his own phrase and by no pattern: ' + JSON.stringify([a.line, names]));
     const b = await hub('20'), st = await p.evaluate(() => ({ ids: RUN.qrReady && RUN.qrReady.ids, going: !!(RUN.qrReady && RUN.qrReady.going), n: CURP.story.entries.length }));
     ok(/up to 20 lines\. I'll keep your story first\. This is a release\. .*Start\?$/.test(b.line) && JSON.stringify(st.ids) === JSON.stringify(f.ids) && !st.going && st.n === 0, 'the size stages exactly it, and says the story is kept first: ' + JSON.stringify([b.line, st]));
 

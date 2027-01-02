@@ -260,9 +260,11 @@ BROWSER = {
     'questring': ('node tests/questring.js', 20),
     'seaqhere': ('node tests/seaqhere.js', 20),
     'sumrows': ('node tests/sumrows.js', 20),
+    'thedaily': ('node tests/thedaily.js', 20),
     'artlost': ('node tests/artlost.js', 20),
     'nointake': ('node tests/nointake.js', 20),
     'talktime': ('node tests/talktime.js', 20),
+    'aisend': ('node tests/aisend.js', 20),
     'voicecache': ('node tests/voicecache.js', 20),
     'srcthread':     ('node tests/srcthread.js', 20),
     'golden':        ('node tests/golden.js', 20),
@@ -384,6 +386,8 @@ BROWSER = {
     'hubdel': ('node tests/hubdel.js', 20),
 # set up in the talk, 24 December, owner ruling (tests/hubsetup.js).
     'hubsetup': ('node tests/hubsetup.js', 20),
+# the setup keeps its place, 31 December (tests/hubstay.js): the owner's own talk, loose yeses and wandering off.
+    'hubstay': ('node tests/hubstay.js', 20),
 # CQ's exam, 24 December, the stand in model only (tools/cqexam.js --gate).
     'hubtalk': ('node tests/hubtalk.js', 20),
 # the pluck, 24 December: sixty invented talks headless (tests/pluck.js), and the page's half, one voice a turn (tests/pluckpage.js).
@@ -425,6 +429,10 @@ BROWSER = {
     'storyname': ('node tests/storyname.js', 20),
 # CQ asks what to call them, once, 26 December (tests/cqname.js).
     'cqname': ('node tests/cqname.js', 20),
+# the first time with SeaQ and the five buttons, 1 January (tests/seaqfirst.js).
+    'seaqfirst': ('node tests/seaqfirst.js', 20),
+# SeaQ plays when they are light and never when they hurt, 2 January (tests/seaqplay.js).
+    'seaqplay': ('node tests/seaqplay.js', 20),
 # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js).
     'cqwelcome': ('node tests/cqwelcome.js', 20),
 # the five buttons ask before they start and show their state, 31 December (tests/fivebuttons.js).
@@ -467,6 +475,8 @@ BROWSER = {
     'hubdials': ('node tests/hubdials.js', 20),
     # Panel faces say a word and five dots, 28 December (tests/dots.js).
     'dots': ('node tests/dots.js', 20),
+    # The Body page repairs, 2 January (tests/bodyfix.js).
+    'bodyfix': ('node tests/bodyfix.js', 15),
     # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
 # CQ's daily summary is the Summary page's own words, spoken and never drawn, 25 December (tests/hubday.js).
@@ -622,6 +632,8 @@ BROWSER = {
     'compassboard':  ('node tests/compassboard.js', 20),
     # the game loop: accept, day or queue, Done today, 1 January (tests/gameloop.js).
     'gameloop':      ('node tests/gameloop.js', 20),
+    # the Side quest opens on the Compass, 2 January (tests/sidequest.js).
+    'sidequest':     ('node tests/sidequest.js', 10),
 # The ring on the Story page however slowly the app arrives, 24 December
 # (tests/ringspeed.js). Real Chromium, in gates-browser in the same change.
     'ringspeed':     ('node tests/ringspeed.js', 20),

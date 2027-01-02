@@ -70,7 +70,8 @@ async function turn(p,text){
  const whole=JSON.stringify(s);
  ['Quillfeather','Marigold','1987','Ottumwa','@','purple folder','sat in the car for an hour before','kill myself','lighthouse'].forEach(w=>
   ok((s.record+' '+(s.next||'')+' '+(s.goal||'')+' '+JSON.stringify(s.map)).indexOf(w)<0,'never in the note: '+w,s.record));
- ok(/First name: [A-Z][a-z]+/.test(s.record)&&JSON.stringify(s).indexOf('Zelda')<0,'a first name is in it, and never their own (the mask)',s.record);
+/* turned over, 1 January (ui/aiout.js): a stand in name went here; their own name is a blank now */
+ ok(s.record.indexOf('First name: [name]')>=0&&JSON.stringify(s).indexOf('Zelda')<0,'their first name goes as a blank (the door)',s.record);
  ok(!/Coherence now: \d+\./.test(s.record),'numbers in it are whole',s.record);
  ok(r.line==='The car hour makes sense.','only the bad sentences go',r.line);
  r=await turn(p,'can you show me what I wrote');
@@ -171,12 +172,12 @@ async function turn(p,text){
  ok(!r.named.length&&r.notes.length===5&&!r.jargon.length,'the note names none of the work\u2019s words and five people read differently',{named:r.named,n:r.notes.length,jargon:r.jargon});
  if(process.env.SHOW)console.log(r.notes.join('\n---\n'));
  await p.context().close();
- /* the owner's own account has her with no link to open, ?friend=0 still turns her off, and nobody else has her */
+ /* one version: the owner and everyone alike have her only once the server names her, and then all do */
  p=await page(b,{say:[{text:'Mm.'}]});
- r=await p.evaluate(()=>{var was=friendOn(); planOwnerSet(true); var own=friendOn(); devSet('seaqFriend','off'); var off=friendOn(); devSet('seaqFriend',null); planOwnerSet(false); return [was,own,off,friendOn()];});
- ok(JSON.stringify(r)==='[false,true,false,false]','on by itself for the owner only, and ?friend=0 turns it off',r);
- await p.evaluate(()=>planOwnerSet(true)); r=await turn(p,'my boss shouted at me again');
- ok(r.sent&&r.sent.length===1&&r.sent[0].friendRevision&&r.sent[0].lab&&r.sent[0].lab.prompt==='v3','the owner\u2019s turn asks for the new talk with no link',r.sent&&Object.keys(r.sent[0]||{}));
+ r=await p.evaluate(()=>{var was=friendOn(); planOwnerSet(true); var own=friendOn(); planOwnerSet(false); SRC_MODEL.friendReady=true; return [was,own,friendOn()];});
+ ok(JSON.stringify(r)==='[false,false,true]','no owner route: on only when the server names her, and then for everyone',r);
+ r=await turn(p,'my boss shouted at me again');
+ ok(r.sent&&r.sent.length===1&&r.sent[0].friendRevision&&!r.sent[0].lab,'anyone\u2019s turn asks for the new talk with no link and no lab',r.sent&&Object.keys(r.sent[0]||{}));
  await p.context().close();
  await b.close();
  console.log(pass+' passed, '+fail+' failed'); process.exit(fail?1:0);})();

@@ -126,6 +126,8 @@ for(const [w,h,wn] of [[1600,1000,'1600'],[390,844,'390']]){
  await p.evaluate(()=>{var d=document.getElementById('unp-bad');d.remove();});
 
  await p.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Derek'));setTab(TAB.SUMMARY);render();
+  /* the reading stands behind The Daily's Full reading button, 2 January */
+  tdyMoreOpen();
   /* TURNED OVER 1 January: the reading is on page 4 */
   document.querySelector('#sumstackl .ss-bar[data-pg="4"]').click();});
  await p.waitForTimeout(900);

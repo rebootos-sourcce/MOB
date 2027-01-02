@@ -624,6 +624,8 @@ jobs:
           - { gate: compassboard, timeout: 20, command: node tests/compassboard.js }
           # the game loop: accept, day or queue, Done today, 1 January (tests/gameloop.js).
           - { gate: gameloop, timeout: 20, command: node tests/gameloop.js }
+          # the Side quest opens on the Compass, 2 January (tests/sidequest.js).
+          - { gate: sidequest, timeout: 10, command: node tests/sidequest.js }
           # The ring on the Story page however slowly the app arrives, 24 December, a tester's report (tests/ringspeed.js). Real Chromium.
           - { gate: ringspeed, timeout: 20, command: node tests/ringspeed.js }
           # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js, J1 to J10). Real Chromium.
@@ -721,6 +723,8 @@ jobs:
           - { gate: hubdel, timeout: 20, command: node tests/hubdel.js }
           # set up in the talk, 24 December, owner ruling (tests/hubsetup.js): the avatar and the ritual are set up from the Story's symbols, one question at a time, saved only on a yes
           - { gate: hubsetup, timeout: 20, command: node tests/hubsetup.js }
+          # the setup keeps its place, 31 December (tests/hubstay.js): a loose yes is a yes, wandering off never drops it, what is released is named before how long
+          - { gate: hubstay, timeout: 20, command: node tests/hubstay.js }
           # CQ's exam and the notes it is given, 24 December (CQ design, D8): the six talks and the 34 plain asks
           # with a stand in model (tools/cqexam.js --gate never reaches a live one), and two people in one browser,
           # neither told the other's release (tests/personbrief.js, nightly until now).
@@ -766,6 +770,10 @@ jobs:
           - { gate: phonespace, timeout: 20, command: node tests/phonespace.js }
           # CQ asks what to call them, once, 26 December (tests/cqname.js)
           - { gate: cqname, timeout: 20, command: node tests/cqname.js }
+          # the first time with SeaQ, 1 January (tests/seaqfirst.js): a new and a returning person end to end, and the five buttons with a chime and a ring each
+          - { gate: seaqfirst, timeout: 20, command: node tests/seaqfirst.js }
+          # SeaQ plays when they are light and never when they hurt, 2 January (tests/seaqplay.js)
+          - { gate: seaqplay, timeout: 20, command: node tests/seaqplay.js }
           # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js)
           - { gate: cqwelcome, timeout: 20, command: node tests/cqwelcome.js }
           # the five buttons, 31 December (tests/fivebuttons.js): a first press asks before it starts, the ring shows what is set up, the name question is parked
@@ -806,6 +814,8 @@ jobs:
           - { gate: hubdials, timeout: 20, command: node tests/hubdials.js }
           # panel faces say a word and five dots, 28 December (tests/dots.js)
           - { gate: dots, timeout: 20, command: node tests/dots.js }
+          # the Body page repairs, 2 January (tests/bodyfix.js)
+          - { gate: bodyfix, timeout: 15, command: node tests/bodyfix.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # CQ's daily summary, 25 December: the Summary page's own words a view at a time, only when asked (tests/hubday.js)
           - { gate: hubday, timeout: 20, command: node tests/hubday.js }
@@ -1010,9 +1020,11 @@ jobs:
           - { gate: questring, timeout: 20, command: node tests/questring.js }
           - { gate: seaqhere, timeout: 20, command: node tests/seaqhere.js }
           - { gate: sumrows, timeout: 20, command: node tests/sumrows.js }
+          - { gate: thedaily, timeout: 20, command: node tests/thedaily.js }
           - { gate: artlost, timeout: 20, command: node tests/artlost.js }
           - { gate: nointake, timeout: 20, command: node tests/nointake.js }
           - { gate: talktime, timeout: 20, command: node tests/talktime.js }
+          - { gate: aisend, timeout: 20, command: node tests/aisend.js }
           - { gate: voicecache, timeout: 20, command: node tests/voicecache.js }
           - { gate: srcthread, timeout: 20, command: node tests/srcthread.js }
           - { gate: golden, timeout: 20, command: node tests/golden.js }

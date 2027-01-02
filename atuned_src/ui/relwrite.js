@@ -97,6 +97,7 @@ function relwAsk(entry,nodes,then){
  if(typeof showOnly==='function'&&showOnly())return done(null,relwWhy('example'));
  if(!t||typeof entry.text!=='string')return done(null,'');
  if(RELW_BY[t])return done(RELW_BY[t],'');
+ if(!aiOn())return done(null,'');
  if(typeof authSession!=='function'||!authSession())return done(null,relwWhy('signedout'));
  var b=relwBody('',entry.text,nodes);
  if(!b.ok)return done(null,b.why==='long'?relwWhy('long'):'');

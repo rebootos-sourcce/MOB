@@ -629,6 +629,9 @@ function sumRender(){
  var rows=sumStackRows(r);
  h.innerHTML='<div class="sum-wrap">'+sumPageHtml(r,rows)+'</div>';
  sumWire();
+ /* the first view, The Daily (ui/thedaily.js). The page just written sits
+    behind its one button. */
+ tdyPaint(r,sumBirth());
  if(typeof sumTypePaint==='function')sumTypePaint();
  /* the left rail's bars, off the same reading. A paint and never a write. */
  if(typeof sumStackPaint==='function')sumStackPaint(r);
@@ -767,7 +770,8 @@ function sumWho(r,B,full){
  /* A NAME IS ENTERED OR IT IS NOT. A blank profile carries the roster word
     You, which is a default and not somebody, so it never counts. */
  if(!full&&!(B.sp||B.N||sumRealName()))return '';
- /* THE GIFT SITS UNDER THE NAME, 20 November, his words on the live page:
+/* THE GIFT SAT UNDER THE NAME until 2 January; it stands on The Daily now
+    (ui/thedaily.js), which is the first screen. 20 November, his words on the live page:
     "where it says oscillating 50%, just get rid of that entirely." That was
     sumStatus(), the band, its state and "Where it goes", and the gift rode
     inside it, so the gift stays under the name: tests/gift.js holds that line
@@ -777,9 +781,8 @@ function sumWho(r,B,full){
  var first=sumRealName().split(/\s+/)[0]||(full?'You':'');
  var line=(CURP&&CURP.who&&CURP.who.line)?'<div class="s-pwho">'+esc(CURP.who.line)+'</div>':'';
  return '<header class="sg-name" data-grp="who"><div class="s-pl-l">'+(nm?'<h1 class="s-pname">'+esc(first)+'</h1>':'')+'</div>'
-  +(typeof sumTalkBtn==='function'?sumTalkBtn(r):'')
   +'<div class="np-date"><span class="s-pwho">'+((B.full&&B.full!==first)?esc(B.full):'')+'</span><time>'+esc(day)+'</time></div>'
-  +line+'</header>'+(full?sumGift():'');}
+  +line+'</header>';}
 /* THE ROOT ENERGY OF THE NAME, owner, 27 December: "that's where that
    information should go", the page that reads like a newspaper, and "maybe a
    paragraph. On each part of their name." One column a part, straight under

@@ -1,14 +1,13 @@
-/* SEAQ THE COMPANION, off for everyone but the owner's own account, 1 January, his word: put it online for me,
-   with no second step. On when the server names the new talk (capabilities friendRevision), when the server has
-   verified this sign in as the owner (planOwnerOn), or on this device after ?friend=1. ?friend=0 turns it off on
-   this device, the owner's too. Off, nothing here is sent, and the server gates the owner's part again itself. */
+/* SEAQ THE COMPANION, the same for everyone, 2 January, the owner's word: one version and never two to keep
+   track of. On when the server names the new talk (capabilities friendRevision), which is the one place it is
+   turned off for everybody. ?friend=1 is a check's own way in on one device. Off, nothing here is sent. */
 var SRC_FRIEND={url:false,down:false,lead:false,last:'',replies:0,offered:{}};
 function friendLab(){
  if(!SRC_FRIEND.url){SRC_FRIEND.url=true;
   var m=/[?&]friend=([01])/.exec(typeof location!=='undefined'?String(location.search):'');
   if(m)devSet('seaqFriend',m[1]==='1'?'lab':'off');}
  return devGet('seaqFriend')==='lab';}
-function friendOn(){var lab=friendLab(); return !!SRC_MODEL.friendReady||lab||(planOwnerOn()&&devGet('seaqFriend')!=='off');}
+function friendOn(){var lab=friendLab(); return !!SRC_MODEL.friendReady||lab;}
 /* she can be asked and the last call did not fail: then the talk is hers */
 function friendLive(){return friendOn()&&!SRC_FRIEND.down&&SRC_MODEL.state==='ready'&&SRC_MODEL.v2ready&&srcModelConsentNow()==='yes'&&!stSafe();}
 function friendNote(){return devGet('seaqNote')==='yes';}
@@ -87,9 +86,9 @@ function friendFields(said,who){
  if(F.record.indexOf('[')>=0)F.record=F.record.split('\n').filter(function(l){return l.indexOf('[')<0;}).join('\n');
  if(o.goal&&strip(o.goal)===o.goal)F.goal=o.goal;
  var turns=SRC_CHAT.filter(function(r){return r.w==='me';}).length;
- if(turns<=1){SRC_FRIEND.lead=false; SRC_FRIEND.heavy=0; SRC_FRIEND.offered={};}
+ if(turns<=1){SRC_FRIEND.lead=false; SRC_FRIEND.heavy=0; SRC_FRIEND.light=false; SRC_FRIEND.offered={};}
  if(cqcHurts(said)||SRC_HEAVY_SAID.test(said))SRC_FRIEND.heavy=turns;
- var lead=srcFriendLead({turns:turns,used:SRC_FRIEND.lead,said:said,hurt:cqcHurts(said),heavy:SRC_FRIEND.heavy,now:Date.now(),tz:new Date().getTimezoneOffset()*60000,
+ var lead=srcFriendLead({turns:turns,used:SRC_FRIEND.lead,said:said,hurt:cqcHurts(said),light:SRC_FRIEND.light,heavy:SRC_FRIEND.heavy,now:Date.now(),tz:new Date().getTimezoneOffset()*60000,
   mem:devGet('seaqLead')||{},quest:o.quest,secret:o.secret,thread:o.thread,ritual:o.ritual,hour:new Date().getHours(),unseen:friendUnseen()[0]});
  if(lead&&!srcSafe(lead.line)&&strip(lead.line)===lead.line){
   F.next=lead.line; SRC_FRIEND.lead=true; SRC_FRIEND.last=lead.id;
@@ -107,6 +106,9 @@ function friendHeard(said){
 function friendAppTurn(v){
  if(HUB.story||HUB.set)return true;
  var armed=HUB.armed;
+ /* the answer to the first arrival's one question is the app's, which leads them on from it (ui/cqname.js) */
+ if(armed&&armed.kind==='welcome'&&hubStaged(armed)){var wm=cqWelcomeMeans(v); if(wm==='answer'){cqRestStart(v); HUB.armed=null; return false;} return !!wm;}
+ if(!armed&&!HUB.set&&HUB.first&&cqRestTake(v)){hubCardPaint(); return false;}
  if(armed&&hubStaged(armed)){var a=hubIntent(v,{staged:true,counting:armed.kind==='count',deleting:armed.kind==='del'});
   if(a&&/^(?:confirm|decline|unclear|count)$/.test(a.intent))return true;}
  if(/^\W*(?:stop|pause|hush|shush|quiet|enough|carry on|keep going|resume|next|back|close)(?:\s+(?:it|that|this|please|now))*\W*$/i.test(v)&&
@@ -141,6 +143,7 @@ function friendLand(ticket,row,r){
  if(!r.ok&&ticket.early&&r.code!=='cancelled'){SRC_FRIEND.down=false; srcModelReason('accepted'); return true;}
  if(!r.ok){if(r.code!=='cancelled')SRC_FRIEND.down=true; return false;}
  SRC_FRIEND.down=false;
+ SRC_FRIEND.light=r.raw.tone==='light'||r.raw.tone==='laugh';
  /* she heard it as heavy: nothing of the app's own is brought up for three turns */
  if(r.raw.tone==='heavy')SRC_FRIEND.heavy=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
  var line=srcModelTake(r.line,true);
@@ -164,4 +167,8 @@ function friendLand(ticket,row,r){
 /* what her line is checked against: what they said, what she was told, and their stories */
 function friendSeen(ticket){
  var said=SRC_CHAT.filter(function(x){return x.w==='me';}).map(function(x){return x.t;}).join('\n');
- return {said:said+'\n'+ticket.sent+(ticket.storyText?'\n'+ticket.storyText:''),record:[ticket.friend.record,ticket.friend.next,ticket.friend.goal,ticket.storyText||''].join('\n'),done:ticket.did};}
+ var now=SRC_CHAT.length, mine=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
+ while(now&&SRC_CHAT[now-1].w!=='me')now--;
+ var last=now?String(SRC_CHAT[now-1].t||''):'';
+ return {before:SRC_CHAT.slice(0,now).filter(function(x){return x.w==='src'&&x.seaq;}).map(function(x){return x.q;}), last:last,
+  hurt:!!SRC_FRIEND.heavy&&mine-SRC_FRIEND.heavy<=2, said:said+'\n'+ticket.sent+(ticket.storyText?'\n'+ticket.storyText:''),record:[ticket.friend.record,ticket.friend.next,ticket.friend.goal,ticket.storyText||''].join('\n'),done:ticket.did};}

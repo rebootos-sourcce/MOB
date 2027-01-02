@@ -43,7 +43,7 @@ const ASK = {
 const LONG = {
   avatar: /^Welcome to setting up your avatar\. .*I'll ask who you want to become, then what holds you back\. Want to set it up now\?$/,
   release: /^This is a quick release, the heart of At\u00fcned\. .*neuroharmonics\. Want to do one now\?$/,
-  ritual: /^This is your ritual builder, an engine of becoming\. .*upregulation\. Want to build your first one now\?$/,
+  ritual: /^This is your ritual builder[.,] .*(?:build back up|upregulation)\. Want to build your first one now\?$/,
   thread: /^This is where we find your story threads\. .*nothing is kept unless you say yes\. Want to find your first one now\?$/,
   audio: /^This is sound to listen to.* Want to pick one now\?$/ };
 const FIRST = {
@@ -59,6 +59,8 @@ async function open(browser, w, h, o) {
   const p = await cx.newPage(); p.cx = cx; p.errs = []; p.on('pageerror', e => p.errs.push(String(e.message).slice(0, 200)));
   await p.goto(FILE, { waitUntil: 'load', timeout: 180000 });
   await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 60000 }).catch(() => {});
+  /* 31 December: the lines have variants, taken in turn (tests/hubstay.js). This walk reads the first of each */
+  await p.evaluate(() => { if (typeof HUB_LINES !== 'undefined') for (const k in HUB_LINES) HUB_LINES[k].length = 1; });
   await p.waitForTimeout(400);
   await p.evaluate(() => {
     if (typeof OB !== 'undefined' && OB.open) obClose();
@@ -120,7 +122,7 @@ async function oneWidth(browser, W, H) {
     let s = await press(p, k);
     ok(s === ASK[k], k + ': one line, then it asks: ' + J(s));
     const b = await asking(p);
-    ok(b && J(b.map(x => x.nm)) === J(['Yes', 'Not now']) && b.every(x => x.big && x.in && x.hit), k + ': Yes and Not now can both be tapped: ' + J(b));
+    ok(b && b.length === 2 && /^Yes\. .+\?$/.test(b[0].nm) && /^Not now\. .+\?$/.test(b[1].nm) && b.every(x => x.big && x.in && x.hit), k + ': Yes and Not now can both be tapped: ' + J(b));
     ok(await p.evaluate(() => !document.getElementById('staj') && !MEDP.on && !HUB.set && !document.getElementById('hubline')), k + ': nothing starts before the yes');
     s = await say(p, 'what is this');
     ok(LONG[k].test(s), k + ': "what is this" says the long welcome and asks again: ' + J(s.slice(0, 80)));
@@ -142,18 +144,18 @@ async function oneWidth(browser, W, H) {
       s = await say(p, 'what is this');
       ok(/^Welcome to setting up your avatar\..*Who do you want to become\?$/.test(s), '"what is this" at the first question too: ' + J(s.slice(-50)));
       const again = await press(p, k);
-      ok(again === FIRST[k], 'a second press while it waits says the question again: ' + J(again));
+      ok(again === 'Your avatar has nothing saved in it yet. Who do you want to become?', 'a second press opens with what is filled in, then the question (1 January): ' + J(again));
       await say(p, 'stop');
       s = await press(p, k);
-      ok(s === 'We stopped at who you want to become. Pick it up?', 'after a stop, where they stopped: ' + J(s));
-      s = await tap(p, 'fbyes'); ok(s === FIRST[k], 'picked up with no welcome: ' + J(s));
+      /* CHANGED 31 December: the press goes straight to the stopped question. The yes it used to ask for first is where his talk broke */
+      ok(s === 'Your avatar has nothing saved in it yet. Who do you want to become?', 'after a stop, the stopped question, with no yes asked first: ' + J(s));
+      ok(await p.evaluate(() => !!HUB.set && HUB.set.k === 'avatar' && !HUB.armed), 'and the setup is open again');
     }
     /* three minutes pass */
     await p.evaluate(() => { HUB.set.at -= HUB_SET_MS + 1000; });
     s = await press(p, k);
-    ok(/^We stopped at .+\. Pick it up\?$/.test(s), k + ': after the lapse the press says where they stopped: ' + J(s));
-    s = await say(p, 'yes');
-    ok(k === 'ritual' ? /\?$/.test(s) && !/engine of becoming/.test(s) : s === FIRST[k], k + ': and picks it up, no welcome again: ' + J(s));
+    ok(/\?$/.test(s) && !/Pick it up|This is your ritual builder|^Welcome/.test(s) && (k !== 'avatar' || /Who do you want to become\?$/.test(s)), k + ': after the lapse the press asks the stopped question, no welcome again: ' + J(s));
+    ok(await p.evaluate(want => !!HUB.set && HUB.set.k === want, k === 'release' ? 'rel' : k), k + ': and it is open again');
     await p.evaluate(() => { HUB.set = null; HUB.armed = null; });
   }
   await press(p, 'audio'); await tap(p, 'fbyes');
@@ -218,7 +220,7 @@ async function oneWidth(browser, W, H) {
   await p.evaluate(() => fvHeard()); await p.waitForTimeout(600);
   r = await rings(p);
   ok(Object.values(r).every(x => x.set === '1'), 'one sound played, all five are full');
-  await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => document.body.classList.contains('booted'));
+  await p.reload({ waitUntil: 'load' }); await p.waitForFunction(() => document.body.classList.contains('booted')); await p.evaluate(() => { for (const k in HUB_LINES) HUB_LINES[k].length = 1; });
   await p.evaluate(() => { if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); render(); });
   await p.waitForTimeout(800);
   ok(await p.evaluate(() => [...document.querySelectorAll('.st-qrl .st-qrl-btn')].length === 5 && !document.querySelector('.st-qrl').getAnimations({ subtree: true }).some(a => /^fb-/.test(a.id))), 'a reload replays no settle');

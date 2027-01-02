@@ -52,15 +52,15 @@ function maskMake(own,rand){
 function maskStandFor(T,low,kind,taken){
  var have=T.to.get(low); if(have)return have;
  var list=T.pool[kind]||T.pool.n, pick='';
- while(list.length){var c=list.shift(); if(!T.back.has(c.toLowerCase())&&!(taken&&taken.has(c.toLowerCase()))){pick=c; break;}}
- while(!pick&&T.pool.n.length){var d=T.pool.n.shift(); if(!T.back.has(d.toLowerCase())&&!(taken&&taken.has(d.toLowerCase())))pick=d;}
+ while(list.length){var c=list.shift(); if(!T.back.has(c.toLowerCase())&&!(taken&&taken.has(c.toLowerCase()))&&!(T.mine&&T.mine.has(c.toLowerCase()))){pick=c; break;}}
+ while(!pick&&T.pool.n.length){var d=T.pool.n.shift(); if(!T.back.has(d.toLowerCase())&&!(taken&&taken.has(d.toLowerCase()))&&!(T.mine&&T.mine.has(d.toLowerCase())))pick=d;}
  if(!pick)pick='Person'+String.fromCharCode(65+(T.spare++%26));
  T.to.set(low,pick); T.back.set(pick.toLowerCase(),low); return pick;}
 var MASK_KEEP=/^(?:i|i'm|i'd|i've|i'll|seaq|atuned|at\u00fcned|god|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|june|july|august|september|october|november|december|christmas|easter|english|british|american|mum|mom|dad|nan|gran|grandma|grandad|grandpa|mr|mrs|ms|miss|dr|tv|ok|okay|quest|compass|journal|field|body|avatar|ritual|release)$/;
 /* THE SHAPES FIRST: what is not one word long. Each becomes the plain kind of thing. */
 var MASK_STREET='(?:street|road|lane|avenue|crescent|terrace|grove|gardens|boulevard|rd|ave)';
 var MASK_NOT_BEFORE='(?:the|a|an|my|our|your|his|her|their|this|that|one|same|other|whole|main|high|primary|secondary|old|new|local|down|up|of|in|on|at|to|from|and|or|but|for|with|left|after|before|so|then|we|i|he|she|they|is|was|are|were|it|started|start|starting|go|goes|going|went|back|into|out|by|near|about|no|not|every|each|some|any|nursery|boarding|grammar|private|sunday|night|driving|during|drop|walked|walk|drove|got|get|at|did|do|picked|pick|car|still|joined|join|attend|attended|finished|quit|hate|love|loved|hated)';
-function maskShapes(s){
+function maskShapes(s,spoken){
  var L='[A-Za-z\u00c0-\u024f\u2019\']';
  s=s.replace(/[^\s@<>()"]+@[^\s@<>()"]+\.[a-z]{2,}/gi,'an email address')
   .replace(/\b[\w.]+ at [\w-]+ dot (?:com|co|net|org)(?: dot uk)?\b/gi,'an email address')
@@ -72,6 +72,8 @@ function maskShapes(s){
   .replace(/\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b/gi,'a postcode')
   .replace(/\b[A-Z]{2}\d{2} ?[A-Z]{3}\b/gi,'a number plate')
   .replace(/\b(number ?plate|reg(?:istration)?)( is|:)? +(?=(?:[a-z]{0,3} ?)?\d)(?:[a-z0-9]{1,4} ){0,2}[a-z0-9]{2,7}\b/gi,'$1$2 a number');
+ /* a spoken line keeps its dates and ages: they are not a name or a place, and nothing puts them back */
+ if(!spoken){
  var MONTH='(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)';
  var ORD='(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|twenty[ -]\\w+|thirtieth|thirty[ -]first)';
  var YEARW='(?:nineteen|twenty)[ -](?:oh[ -]\\w+|(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?)';
@@ -88,6 +90,7 @@ function maskShapes(s){
   .replace(/\b(aged?|turn(?:ed|ing|s)?|i'?m|i am|i was|(?:he|she|who) (?:is|was)|he's|she's) (twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[ -](?:one|two|three|four|five|six|seven|eight|nine)\b/gi,function(m,a,t){return a+' '+rough(WN[t.toLowerCase()]);})
   .replace(/\b(\d{1,2})[ -]years?[ -]old\b/gi,function(m,n){return 'aged '+rough(n);})
   .replace(/\b(aged?|turn(?:ed|ing|s)?|i'?m|i am|i was|(?:he|she|who) (?:is|was)|he's|she's) (\d{1,2})\b(?!\s*(?:minutes?|mins?|hours?|days?|weeks?|months?|percent|%|miles?|pounds?|quid|times|[:.]\d|of|in the morning|am|pm))/gi,function(m,a,n){return a+' '+rough(n);});
+ }
  /* addresses, streets, schools, churches, teams, work */
  s=s.replace(new RegExp('\\b(?:(?:flat|apartment|apt|unit) \\w+,? )?\\d+[a-z]? (?:'+L+'+ ){1,3}'+MASK_STREET+'\\b','gi'),'my address')
   .replace(new RegExp('\\b(?:number \\w+ )?(?:(?!'+MASK_NOT_BEFORE+'\\b)'+L+'+ )?(?!'+MASK_NOT_BEFORE+'\\b)'+L+'{3,} '+MASK_STREET+'\\b(?! (?:out|the|of|up|to)\\b)','gi'),'a street');
@@ -131,6 +134,8 @@ function maskJudge(T,s,tk,i){
   return he>=0&&(she<0||he<she)?'m':she>=0?'f':'n';};
  var surname=joined&&(/^(?:mr|mrs|ms|miss|dr)$/.test(prev)||MASK_NM.m.has(prev)||MASK_NM.f.has(prev)||T.to.has(prev))&&(T.to.has(prev)||!MASK_NM.amb.has(prev));
  if(T.own.indexOf(low)>=0)return sex();
+ /* the app's own names (ui/aiout.js) are not people, unless a relation stands before one */
+ if(T.keep&&T.keep.has(low)&&!kin&&!(low!=='leo'&&(MASK_NM.m.has(low)||MASK_NM.f.has(low))))return '';
  if(MASK_NM.places.has(low))return 'p';
  if(MASK_NM.firms.has(low))return 'w';
  if(MASK_NM.amb.has(low)){
@@ -152,9 +157,9 @@ function maskJudge(T,s,tk,i){
 /* MASK THE TEXTS OF A TALK TOGETHER: a name found anywhere in them is masked everywhere. */
 /* quiet[i]: a text the AI wrote. Names the table already holds are swapped in it, and no new one is read out of it,
    or its own "Oof" comes back to it as a person */
-function maskAll(T,texts,quiet){
+function maskAll(T,texts,quiet,spoken){
  if(!maskReady())throw Error('mask not ready');
- var shaped=(texts||[]).map(function(t){return maskShapes(String(t==null?'':t));}), taken=new Set();
+ var shaped=(texts||[]).map(function(t){return maskShapes(String(t==null?'':t),spoken);}), taken=new Set();
  shaped.forEach(function(s){maskTokens(s).forEach(function(x){taken.add(maskLow(x.w));});});
  var seen=new Map();
  shaped.forEach(function(s,at){if(quiet&&quiet[at])return; var tk=maskTokens(s); tk.forEach(function(x,i){

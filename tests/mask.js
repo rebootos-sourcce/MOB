@@ -94,6 +94,10 @@ ok(/^Oof, /.test(got[1])&&/Blimey/.test(got[1])&&got[1].indexOf('Danny')<0,'noth
 const D=M.maskMake([],rand), two=M.maskAll(D,['I cover Dee\'s shifts.','Dee asked me again.','dee wants saturday']);
 ok(!/dee/i.test(two.join(' ')),'a name that is also a word stays masked once it is known as a person',two);
 ok(!/the a |a park/.test(S('Hannah got the Leeds job and I cried in the car park.')),'no doubled article, and a car park is a car park',S('Hannah got the Leeds job and I cried in the car park.'));
+/* their own name is never handed out as somebody else's stand in */
+const O=M.maskMake([],rand); O.mine=new Set('sam joel aaron leo ben owen adam tom eli noah luke isaac milo ravi omar theo robin jules ash sasha remy rowan quinn noor ariel devon'.split(' '));
+const mine=M.maskAll(O,['My brother Danny took the van.'],[false])[0];
+ok(!/\b(?:rowan|sam|ravi)\b/i.test(mine)&&/brother (?:Alex|Kit) took/.test(mine),'a stand in is never their own name',mine);
 /* the count is held where it stands: it may go down and never up */
 const HELD={typed:0,spoken:1};
 for(const k in HELD)ok(count[k].missed<=HELD[k],k+' misses above '+HELD[k],count[k].missed);

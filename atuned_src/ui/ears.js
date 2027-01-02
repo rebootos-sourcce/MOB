@@ -55,7 +55,7 @@ var ST_EARS={cap:null,asking:null,t:0,cur:null,pend:null,peekT:0,miss:0,until:0,
 function earsWhy(w){ST_EARS.why[w]=(ST_EARS.why[w]||0)+1;}
 /* THE CHOICE, Settings, Privacy, beside the past entries switch. On until he
    turns it off, the team's pick, flagged. */
-function earsOn(){ return ST_EARS.off!==null?!ST_EARS.off:!(typeof devGet==='function'&&devGet('earsoff')===true);}
+function earsOn(){ if(!aiOn())return false; return ST_EARS.off!==null?!ST_EARS.off:!(typeof devGet==='function'&&devGet('earsoff')===true);}
 function earsSet(on){
  ST_EARS.off=!on; var r=typeof devSet==='function'?devSet('earsoff',!on):{ok:false};
  if(r&&r.ok)ST_EARS.off=null;

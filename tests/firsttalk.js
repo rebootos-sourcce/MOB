@@ -40,11 +40,14 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   await p.context().close();
 
   p = await open(); await type(p, STORY); await type(p, 'release it'); s = await see(p);
-  ok(s.armed === 'count' && s.draft === STORY, 'release it opens the quick release on the story just told: ' + JSON.stringify([s.armed, s.draft]));
+  /* CHANGED 31 December: what is released is named and agreed to before any length is asked */
+  ok(s.armed === 'relwhat' && s.draft === STORY && /we\u2019re releasing\?|we're releasing\?/.test(s.talk), 'release it names the story just told and asks: ' + JSON.stringify([s.armed, s.draft]));
+  await type(p, 'yes'); s = await see(p);
+  ok(s.armed === 'count', 'a yes opens the quick release on it: ' + JSON.stringify(s.armed));
   /* 25 December, "no text popping up ever" on CQ's screen: the card and its
      five round buttons went with it (hubCardPaint), so the lengths are CQ's
      own question and the answer is said or typed */
-  ok(/How long: 2\.5, 5, 7\.5, 10 or 12\.5 minutes\?/.test(s.talk), 'how long is asked as five lengths in minutes: ' + JSON.stringify(s.talk.slice(-160)));
+  ok(/(?:Shall we take [\d.]+ minutes?|Same [\d.]+ minutes? as last time), or longer, or shorter\?/.test(s.talk), 'how long is asked as five lengths in minutes: ' + JSON.stringify(s.talk.slice(-160)));
   ok(await p.evaluate(() => ![...document.querySelectorAll('.hubsz, #hubyes, #hubno')].some(e => e.getClientRects().length)), 'and no button of the card stands on the CQ screen');
   await type(p, 'two and a half minutes');
   let z = await p.evaluate(() => ({ tot: RUN.qrReady && RUN.qrReady.total, going: RUN.qrReady && RUN.qrReady.going, armed: HUB.armed && HUB.armed.kind }));
@@ -73,11 +76,17 @@ const STORY = 'My boss shouted at me and I felt ashamed.';
   await p.context().close(); /* turn=1: a driven browser draws no next step card without it */
   p = await open('?dev=1&turn=1'); await p.setViewportSize({ width: 390, height: 844 });
   await type(p, 'My boss shouted at me in front of everyone today. I was furious and ashamed and I said nothing.'); await type(p, 'save this story'); await type(p, 'yes'); await p.waitForSelector('#fst', { timeout: 30000 }).catch(() => {}); await p.evaluate(() => { setTab(TAB.INTAKE); }); await p.waitForTimeout(1500);
-  const sub = await p.evaluate(() => { const e = [...document.querySelectorAll('.avr-sub,.avr-md')].map(x => [x.offsetHeight, getComputedStyle(x).borderTopStyle, getComputedStyle(x).borderTopLeftRadius]); return e; });
-  ok(sub.length === 5 && sub.every(x => x[0] >= 44 && x[2] === '12px'), 'the five rail buttons are dressed and a finger tall on a phone: ' + JSON.stringify(sub));
-  await p.locator('button:visible', { hasText: /^\s*Summary\s*$/ }).last().click(); await p.waitForTimeout(1200);
-  const rd = await p.evaluate(() => { const e = document.querySelector('#insight .avs-rd'), k = [...e.children].map(x => x.getBoundingClientRect()).filter(r => r.height); return { n: k.length, cut: e.scrollHeight - e.clientHeight, col: k.every((r, i) => !i || r.top >= k[i - 1].bottom - 1), w: Math.round(Math.min(...k.map(r => r.left))), stage: document.querySelector('.mid>.stage').offsetHeight, card: !!document.querySelector('#fst') && document.querySelector('#fst').offsetHeight > 100 }; });
-  ok(rd.n >= 3 && rd.cut <= 1 && rd.col && rd.stage === 0 && rd.card, 'the reading is one column, nothing cut, no empty strip over it, the next step above it: ' + JSON.stringify(rd));
+  /* CHANGED 2 January 2027: the five are the three of .avr-sub and the two halves, Becoming and Releasing, rounded at the new
+     page's corners. The phone's Avatar | Summary switch left with the redraw: the figure, the menu and Insight are one scroll,
+     so the reading is read where it stands, under the menu. It is read on Releasing, where a hard story's words belong */
+  const sub = await p.evaluate(() => [...document.querySelectorAll('#avrail .avr-sub, #avrail [data-avway]')].map(x => [x.offsetHeight, parseFloat(getComputedStyle(x).borderTopLeftRadius)]));
+  ok(sub.length === 5 && sub.every(x => x[0] >= 44 && x[1] >= 12), 'the five rail buttons are dressed and a finger tall on a phone: ' + JSON.stringify(sub));
+  await p.locator('#avrail [data-avway=rel]').click(); await p.waitForTimeout(1200);
+  const rd = await p.evaluate(() => { const e = document.querySelector('#insight #insrd'), R = x => x.getBoundingClientRect(), k = e ? [...e.children].map(R).filter(r => r.height) : [], c = document.querySelector('#fst');
+    return { n: k.length, cut: e ? e.scrollHeight - e.clientHeight : 1e9, col: k.every((r, i) => !i || r.top >= k[i - 1].bottom - 1), gap: e ? Math.round(R(e).top - R(document.getElementById('avrail')).bottom) : 1e9, card: !!c && c.offsetHeight > 100, said: ((document.querySelector('#insight .avi-q') || {}).textContent || '') }; });
+  ok(rd.n >= 3 && rd.cut <= 1 && rd.col && rd.card, 'the reading is one column, nothing cut, the next step still there: ' + JSON.stringify(rd));
+  ok(/boss shouted|furious|said nothing/.test(rd.said), 'and it says their own words back to them: ' + JSON.stringify(rd.said));
+  ok(rd.gap >= 0 && rd.gap <= 200, 'and no empty strip stands between the menu and it: ' + rd.gap);
   if (process.env.SHOT) await p.screenshot({ path: process.env.SHOT + '-avsum.png' });
   /* SUMMARY opens on the person: their words first, no root, archetype or sign before the body, the blueprint last */
   await p.evaluate(() => setTab(TAB.SUMMARY)); await p.waitForTimeout(900);

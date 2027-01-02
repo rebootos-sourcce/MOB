@@ -100,6 +100,7 @@ engine/qcheck.js
 engine/srcmodel.js
 engine/mask.js
 engine/srcfriend.js
+engine/seaqplay.js
 engine/srctalk2.js
 engine/safe.js
 engine/srcthread.js
@@ -191,6 +192,8 @@ engine/firsttests.js
 engine/data/funnelquiz.js
 engine/data/archsaid.js
 engine/data/avsay.js
+engine/data/thedaily.js
+engine/thedaily.js
 ui/meter.js
 ui/resizegate.js
 ui/component.js
@@ -264,6 +267,7 @@ ui/hubdel.js
 ui/questui.js
 ui/threadquestui.js
 ui/hubsetup.js
+ui/hubstay.js
 ui/hubrelease.js
 ui/relquiet.js
 ui/hubmore.js
@@ -303,6 +307,7 @@ ui/intro.js
 ui/introwake.js
 ui/navpour.js
 ui/keep.js
+ui/aiout.js
 ui/auth.js
 ui/plans.js
 ui/store.js
@@ -348,6 +353,7 @@ ui/revealmotion.js
 ui/revealcards.js
 ui/secret.js
 ui/chalcard.js
+ui/compassquest.js
 ui/stepask.js
 ui/unlock.js
 ui/questmoment.js
@@ -357,5 +363,6 @@ ui/talktime.js
 ui/sumstack.js
 ui/sumpages.js
 ui/sumtalk.js
+ui/thedaily.js
 ui/ui.js
 shell/foot.html

@@ -626,6 +626,19 @@ SFX.push({k:'secret', at:'a hidden panel on the Story page opening by itself', m
    and it is in the bank: one soft note, and cqPickCue below gives it the glow. Play it through cqPickCue. */
 SFX.push({k:'pick', at:'something SeaQ picked up in talk, saved to the bank', max:600, ceil:0.08, gap:4000, earn:true,
  parts:[{w:'sine',f:659.25,at:0,a:40,r:520,pk:0.056,lp:2400}]});
+/* THE FIVE BUTTONS, 1 January, the owner: "do we have our sound design like unique chimes for each of the sounds?"
+   One short chime each as its setup opens (ui/fivebuttons.js), told apart by the shape and not the pitch alone:
+   thread two steps up, release two steps down, avatar one open fifth, ritual the same note twice, audio one slow
+   swell. Soft, the ceiling and the switch every fitting has */
+(function(){
+ var n=function(f,at,a,r,pk){return {w:'sine',f:f,at:at,a:a,r:r,pk:pk,lp:2600};};
+ [['thread',[n(523.25,0,8,160,0.065),n(659.25,110,8,260,0.065)]],
+  ['release',[n(659.25,0,8,170,0.065),n(440,120,10,320,0.065)]],
+  ['avatar',[n(587.33,0,10,420,0.052),n(880,0,14,420,0.039)]],
+  ['ritual',[n(493.88,0,4,130,0.072),n(493.88,170,4,220,0.072)]],
+  ['audio',[n(440,0,120,360,0.058),n(659.25,60,130,340,0.036)]]].forEach(function(c){
+  SFX.push({k:'fv_'+c[0], at:'the '+c[0]+' setup opening under SeaQ', max:600, ceil:0.1, gap:900, parts:c[1]});});
+})();
 var SFX_BY={}; SFX.forEach(function(x){SFX_BY[x.k]=x;});
 /* the declared length of a row, the latest any part of it ends */
 function sfxLen(x){

@@ -7974,17 +7974,21 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
    down to sit on the name's middle: a centred item in a baseline row pulls
    the text group to the top of the pill (measured, the name rode 5px high) */
 .nv5{flex:0 0 15px;width:15px;height:15px;align-self:baseline;transform:translateY(3px);display:inline-flex;color:var(--ink)}
-.nv5 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;
- stroke-linecap:round;stroke-linejoin:round}
-/* FIVE STEPS, OPEN TO BLOCKED, 31 December: the two muted ends the sheet
-   already holds, --good and --bad, and three mixes between them round the hue
-   circle, so the middle runs through olive and ochre. Never the alarm red. The
-   shape says the state on its own. */
-.nv5[data-nv="open"]{color:var(--good)}
-.nv5[data-nv="impaired"]{color:color-mix(in oklch,var(--good) 75%,var(--bad))}
-.nv5[data-nv="moderate"]{color:color-mix(in oklch,var(--good) 50%,var(--bad))}
-.nv5[data-nv="heavy"]{color:color-mix(in oklch,var(--good) 25%,var(--bad))}
-.nv5[data-nv="blocked"]{color:var(--bad)}
+.nv5 svg{width:15px;height:15px;fill:currentColor;stroke:none}
+/* FIVE STEPS, OPEN TO BLOCKED, each in its own strong colour (2 January: the mixes between two muted ends
+   ran to mustard and could not be seen). Green, olive green, amber, orange, red; brighter on a dark ground.
+   The shape says the state on its own. */
+:root{--nv-open:#087F5B;--nv-impaired:#4F7F00;--nv-moderate:#B86E00;--nv-heavy:#D9480F;--nv-blocked:#C3191F}
+body.snowdark,.bm-seatp{--nv-open:#2FD595;--nv-impaired:#A8D63F;--nv-moderate:#FFB11F;--nv-heavy:#FF7A33;--nv-blocked:#FF525C}
+.nv5[data-nv="open"]{color:var(--nv-open)}
+.nv5[data-nv="impaired"]{color:var(--nv-impaired)}
+.nv5[data-nv="moderate"]{color:var(--nv-moderate)}
+.nv5[data-nv="heavy"]{color:var(--nv-heavy)}
+.nv5[data-nv="blocked"]{color:var(--nv-blocked)}
+/* the Field's left column, where he could not see it: 26px, inside the row's own height, and the word one
+   weight heavier */
+html body #frows .fr-v .nv5,html body #frows .fr-v .nv5 svg{width:26px;height:26px;flex:0 0 26px}
+html body #frows .fr-v .stw-w{font-weight:700}
 .ip b{font-weight:var(--w-text);opacity:.66;font-family:var(--num);font-size:.84em;color:var(--c)}
 .ip:hover{border-color:color-mix(in srgb,var(--c) 70%,transparent);
  background:color-mix(in srgb,var(--c) 26%,transparent)}
@@ -13392,6 +13396,24 @@ html body.tab-field .lb[aria-pressed="true"]::before{background:#1B1714;border-c
    (rgba 223,204,126) that reads beige on Snow. Snow is the only lighting and has no cream: the
    card is white on the plate with a hairline, and its sticky Back bar fades to the same white. */
 html body #rpanel .rd-card{background:#FFFFFF;border:1px solid rgba(27,23,20,.10);box-shadow:none}
+/* A BODY PART'S CARD IS THE PANEL, 2 January (ui/map.js bmRegionDrill): no sheet inside the panel, nothing above
+   it, and it fits. The reading it stands over comes back when it is put down. */
+html body.tab-energy #rpanel:has(#rdrill .bm-card) #insight{display:none!important}
+html body.tab-energy #rpanel .rd-card:has(.bm-card){background:transparent;border:0;padding:0;margin:4px 0 0}
+html body.tab-energy #rpanel .rd-card:has(.bm-card) .rd-top{background:none;position:static}
+html body.tab-energy #rpanel .rd-card:has(.bm-card)>#rdx{display:none}
+.bm-card{display:flex;flex-direction:column;gap:14px}
+.bm-card .cp-nm{margin:0}
+.bm-sides{display:flex;gap:6px}
+.bm-sides button{flex:1;min-height:44px}
+.bm-line{margin:0;font-size:15px;line-height:22px;color:var(--ink)}
+.bm-val{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;color:var(--ink)}
+.bm-val b{margin-left:auto;font-size:24px;font-weight:700}
+html body #rpanel .bm-val .nv5,html body #rpanel .bm-val .nv5 svg{flex:0 0 28px;width:28px;height:28px;align-self:center;transform:none}
+.bm-go{min-height:48px;width:100%}
+.bm-more>summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600;color:var(--ink);list-style:none;border:1px solid var(--edge-2);border-radius:22px}
+.bm-more>summary::-webkit-details-marker{display:none}
+.bm-more[open]>summary{margin-bottom:10px}
 html body #rpanel .rd-card .rd-top{background:linear-gradient(#FFFFFF 72%,rgba(255,255,255,0))}
 html body.tab-field #fdock{flex:1 0 auto;display:flex;flex-direction:column;margin:0;padding:0;min-height:0}
 html body.tab-field #frows{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;margin:0}
@@ -13931,8 +13953,9 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!i
 .avr-rel .avr-half.avr-on::after{left:-14px;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--af) 14px)}
 .avr-card{background:var(--af);border-radius:20px;padding:16px;display:flex;flex-direction:column}
 .avr-be+.avr-card{border-top-left-radius:0}.avr-rel+.avr-card{border-top-right-radius:0}
-.avr-three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none;margin-bottom:16px}
+.avr-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin-bottom:16px}
 /* Questions across the top, the two tests side by side under it: three in a row broke each test's name over two lines */
+.avr-three:has(>[data-avtalk]){grid-template-columns:repeat(2,minmax(0,1fr))}
 #avrail .avr-three>.avr-go[data-avtalk]{grid-column:1/-1;flex-direction:row;height:52px;gap:12px}
 #avrail .avr-sub,#avrail .avr-go{height:84px;border-radius:14px;color:#15110F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;line-height:18px}
 #avrail .avr-go{background:var(--ab);gap:12px}#avrail .avr-go svg{width:26px;height:26px;stroke-width:1.7}#avrail .avr-go.avr-on{background:#1B1714;color:#FFFFFF}
@@ -13990,6 +14013,13 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!i
 /* under 1000 high all seven rows still stand in sight, and shorter than that the bar says there is more */
 @media (min-width:901px) and (max-height:999px){#avrail :is(.avr-sub,.avr-go){height:68px;gap:4px}#avrail .avr-sub svg{width:32px;height:32px}#avrail .avr-r,#avrail .avr-purpose .avr-r{height:44px}}
 @media (min-width:901px) and (max-height:999px){.avr-rows,.avr-sheet{scrollbar-width:thin;scrollbar-color:var(--am) transparent}:is(.avr-rows,.avr-sheet)::-webkit-scrollbar{display:block;width:6px}}
+/* 800 high is a common laptop: everything over the seven points draws in, so Sacral and Root are not left under the screen's
+   foot. No press goes under 44 */
+@media (min-width:901px) and (max-height:860px){#avrail .avr-tile{height:48px;gap:2px}.avr-bar{margin:6px 0}
+.avr-sw{height:52px}#avrail .avr-half{height:44px}#avrail .avr-half.avr-on{height:52px;font-size:18px}
+#avrail .avr-card{padding-top:8px;padding-bottom:8px}#avrail .avr-three{margin-bottom:8px}#avrail :is(.avr-sub,.avr-go){height:52px;gap:0}#avrail .avr-sub svg{width:28px;height:28px}
+/* Whole's own words stay on one line here, the next one cut at the edge and swiped to: two lines of them put Root under the foot */
+.avr-rows [data-avrow=whole]+.avr-bd .avr-tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.avr-rows [data-avrow=whole]+.avr-bd .avr-tg{flex:none}}
 @container (max-width:320px){#avrail .avr-tile{font-size:13px;letter-spacing:-.03em}}
 #avrail{display:flex;flex-direction:column}
 

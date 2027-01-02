@@ -37,6 +37,9 @@ async function show(pg,who,tab,page){
   BIRTH.Ana.t=who==='Ana, no time'?'':window.__anaT;
   const nm=who==='empty'?'You':who.split(',')[0];
   loadP(PEOPLE.findIndex(x=>x.nm===nm)); setTab(TAB[tab]); render();
+  /* 2 January: these pages stand in the pop-up behind The Daily's Full
+     reading button, so it is opened before a row is pressed */
+  if(tab==='SUMMARY')tdyMoreOpen();
   const row=tab==='SUMMARY'&&document.querySelector('#sumstackl .ss-bar[data-pg="'+(page||4)+'"]'); if(row)row.click();},[who,tab,page]);
  await pg.waitForTimeout(700);}
 
@@ -158,7 +161,9 @@ async function frontPageGate(browser,FILE,ok,booted){
     ok(o.defs>3&&!o.defLost.length&&!o.greyInColumn,at+'every definition is behind a word and out of the column ('+o.defs+'), lost '+o.defLost.length+', printed '+o.greyInColumn);
     ok(!o.added.length,at+'no number was added, got '+JSON.stringify(o.added));
     ok(!o.long.length,at+'no block runs long, got '+o.long.length+' '+JSON.stringify(o.long.slice(0,1)));
-    ok(o.cols===3&&o.across===(w>=1900?3:w<600?1:o.across),at+'three columns'+(w>=1900?' side by side':w<600?' in one':'')+', got '+o.cols+' across '+o.across);
+    /* CHANGED 2 January: the page stands in the square pop-up behind The
+       Daily (ui/thedaily.js), too narrow for three columns at any screen */
+    ok(o.cols===3&&o.across===1,at+'three columns, one under another, got '+o.cols+' across '+o.across);
     ok(o.bodyCols!==undefined&&o.uneven<=96,at+'the lead\'s columns balance, got '+o.bodyCols+' columns '+Math.round(o.uneven)+'px apart');
     const timed=who!=='Ana, no time';
     ok(o.plate&&o.marks===['moon','phase','sun'].concat(timed?['rising']:[]).filter(m=>m!=='moon'||o.moon).sort().join()&&!!o.rising===timed,

@@ -2443,6 +2443,7 @@ function srcOpen(){
  var hi=cqWelcomeLine(); if(hi)return hi;
  var ask=cqNameQuestion(); if(ask)return ask;
  var step=stepAskLine(); if(step)return step;   /* yesterday's step (ui/stepask.js) */
+ var back=cqBackLine(); if(back)return back;   /* one of the two opens, never both */
  return cqHelloSay(srcHelloLine(),cqCallName());}
 /* ONE HELLO A VISIT: the screen draws the opener many times and the voice says the line it shows, and a talk that
    runs past noon keeps its own. The last visit's line is kept in the browser store, never on the record */
@@ -4853,7 +4854,7 @@ function srcModelRouteSummary(){return {state:SRC_MODEL.state,recoveryReady:!!SR
    to false takes it away at once and a changed company is a new grant, never a
    kept one. SRC_MODEL.page still wins, which is how the gates set a no. */
 function srcModelStored(){return SRC_MODEL.page||srcModelDefaultGrant(SRC_MODEL.by)||null;}
-function srcModelConsentNow(){return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
+function srcModelConsentNow(){if(!aiOn())return 'no'; return srcModelConsent(srcModelStored(),SRC_MODEL.by);}
 function srcModelCappedNow(){
  return srcModelCapped(typeof devGet==='function'?devGet('srcModelMonth'):null,srcModelMonth(Date.now()),Date.now());}
 function srcModelTell(k,line,why){
@@ -5388,7 +5389,9 @@ function srcFresh1(q,u){
  if(q.length>70||srcHanging(q,u.t)||SRC_DEEP_LINE.test(q)||/\b(?:cost|pays|protecting|come up twice|again)\b/i.test(q)||srcAskOff()&&/\?/.test(q))return false;
  var now=cqStems(u.t), old=cqStems(srcMine(u).filter(function(t){return t!==u.t;}).join(' '));
  return !cqStems(q).some(function(w){return w.length>3&&old.indexOf(w)>=0&&now.indexOf(w)<0&&!/^(?:what|happen|then|next|sorry|that|this|your|like)/.test(w);});}
-function srcStand(row,forAI){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
+/* after a hurt the device's own line stays with them (cqStayLine, ui/cqname.js) */
+function srcStand(row,forAI){var took=srcStandOwn(row,forAI); cqStayLine(row); return took;}
+function srcStandOwn(row,forAI){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
  if(cqBeatQuiet(srcBeatFor(u))||CQ_AGAIN.test(String(u.t||'').toLowerCase())){srcBeatLand(row); return true;}
  /* HER OWN CHECKED QUESTION STANDS, 27 December: the stand-in was writing over it, so with no written reply she
     stopped asking where in the body and nothing could be placed */
@@ -5861,8 +5864,7 @@ function srcModelAsk(cur,kind,turn,plan,tries){
    if(pk.F.stories){ticket.storyText=seaqStories().stories.map(function(s){return s.text;}).join('\n'); pk.F.onFirst=function(s){srcModelFirst(ticket,mt,s);};}
    var alt=user.heard?srcModelStrip(user.heard.alt||'',who).text:'';
    return authTalk2(pk.text,plan.act,pk.recent,controller.signal,ticket.by,undefined,undefined,'',false,'',[],
-    {catching:catchWants(user),hearing:!pk.F.stories&&heardWants(user),heard:user.heard?{alt:SEAQ.mask&&alt?maskText(SEAQ.mask,alt):alt}:null,friend:pk.F}).then(function(r){
-     if(r.ok){r.line=seaqBack(r.line); r.raw=seaqBack(r.raw);} return r;});}
+    {catching:catchWants(user),hearing:!pk.F.stories&&heardWants(user),heard:user.heard?{alt:alt}:null,friend:pk.F});}
   return useV2?
   authTalk2(sent.text,plan.act,recent.map(function(r){return {speaker:r.speaker,text:r.text};}),controller.signal,ticket.by,recovery?plan.revision:undefined,ticket.claims,ticket.hint,srcAskOff()||!srcBeatFor(user).ask,ticket.briefText,ticket.abilities,
    {catching:catchWants(user),hearing:heardWants(user),picture:srcPictureSend(recent),pluck:ticket.pluck,guide:ticket.guide.k,want:srcModelStrip(ticket.guide.want,who).text,deeper:!!cur.deep,heard:user.heard?{alt:srcModelStrip(user.heard.alt||'',who).text}:null}):
@@ -5893,7 +5895,7 @@ function srcModelCurrent(ticket,row){
    is said only when they cut nothing; the rest follows it when the whole reply has landed */
 function srcModelFirst(ticket,mt,first){
  var row=srcModelRow(mt); if(!row||ticket.taken||ticket.early||!srcModelCurrent(ticket,row)||!ST_WANT_LISTEN||STV.typed)return;
- var line=srcModelTake(seaqBack(first),true), c=srcFriendCheck(line,friendSeen(ticket));
+ var line=srcModelTake(first,true), c=srcFriendCheck(line,friendSeen(ticket));
  if(!c.line||c.cuts.length||c.line!==line||line.split(/\s+/).length<4)return;
  srcWaitEnd();
  row.mp=false; row.tq=row.q; row.q=row.mq=c.line; row.mg=ticket.generation; row.mv2=true; row.mCtx={kind:'seaq'}; row.seaq=1;
@@ -10138,8 +10140,9 @@ function srcFirstTap(e){
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
  if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
-  /* words a reload brought back stay silent, and a first tap does not greet over them */
-  if(SRC_OPENED||srcSpokenTo()||STV.held||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
+  /* words a reload brought back stay silent, and a first tap does not greet over them. A setup left half done is
+     still picked up (cqBackLine, ui/cqname.js): it asks about the setup and leaves the words where they are */
+  if(SRC_OPENED||srcSpokenTo()||(STV.held&&!(cqCallName()&&cqBackKind()))||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
   if(typeof tutOpenNow==='function'&&tutOpenNow())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
   if(typeof OB!=='undefined'&&OB.open)return;
@@ -10307,6 +10310,10 @@ function srcApplyPeerCadence(audio,ticket,text,o){
    dead air added by the page itself. 200 ms lets a nod that is nearly done
    end and no more; the nod is still never cut. */
 var SRC_NOD_WAIT_MS=200;
+/* NEVER TWO VOICES, 2 January: a small sound is under a second and a half, so one with that little left is let end
+   before the line starts, and stopped if it has not. Only something longer is not waited for past 200 ms */
+var SRC_NOD_SHORT_MS=1500;
+function srcNodLeft(a){var s=(a&&a.duration)-(a&&a.currentTime); return isFinite(s)&&s>0&&s*1000<=SRC_NOD_SHORT_MS?s*1000:0;}
 function srcVoiceSkipLead(a,buf){
  if(typeof sndClipLead!=='function'||!buf)return Promise.resolve(false);
  return Promise.resolve(sndClipLead(buf)).then(function(m){
@@ -10692,7 +10699,7 @@ function stSrcSpeak(line,o){
   if(cqBare()&&!/^(?:stale|cut|talkedOver|held|empty)$/.test(why))stMuteMark(!played);
   if(typeof o.onEnd==='function')try{o.onEnd(!!played,why);}catch(e){}
   if(typeof talkSpoke==='function')talkSpoke(); };
- var say=function(m){ if(!quiet&&!cqBare())status(m,'fail'); };
+ var say=function(m){ if(!quiet&&!cqBare()&&aiOn())status(m,'fail'); };
  var historyGrant=o.historyGrant||null, peerTicket=o.peerTicket||null;
  /* THE SYNTHESIS LEG WEARS THE THINKING BREATH. A conversational reply, local
     or from the model, has a one to two second wait while the voice is
@@ -10725,7 +10732,7 @@ function stSrcSpeak(line,o){
  var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
  var offerRow=SRC_THR.pending;
  if(line==null&&!stSafe()&&typeof talkrSaid==='function')talkrSaid(text);
- var hello=(line==null&&!stSafe()&&cqWelcomeIs(text));
+ var hello=(line==null&&!stSafe()&&(cqWelcomeIs(text)||cqBackIs(text)));
  var opener=hello||(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||cqHelloIs(text)||text===CQN_ASK||offerSaid||stepAskIs(text)));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
@@ -10736,7 +10743,7 @@ function stSrcSpeak(line,o){
    if(played&&text===CQN_ASK){CQN.heard=CURP.id; cqNameSpend();}
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
    /* the welcome is long: the time to answer it counts from its end */
-   if(hello&&HUB.armed&&HUB.armed.kind==='welcome')HUB.armed.at=Date.now();
+   if(hello&&HUB.armed&&(HUB.armed.kind==='welcome'||HUB.armed.kind==='five'))HUB.armed.at=Date.now();
    /* the offer is spent when it was heard, never when it was only drawn */
    if(played&&!ended&&cqHelloIs(text))srcHelloNext();
    if(played&&stepAskIs(text))stepAskSaid();
@@ -10908,7 +10915,7 @@ function stSrcSpeak(line,o){
    if(o.welcome&&o.welcomeAttempt===SRC_WELCOME_ATTEMPT)SRC_WELCOME_HEARD=true;
    if(peerTicket)srcTimingMark('firstAudio',peerTicket.timing);
    /* owed once: spent, and its question open, from the first sound */
-   if(hello)cqWelcomeHeard(text);
+   if(hello){if(cqBackIs(text))cqBackHeard(text); else cqWelcomeHeard(text);}
    a._playedAt=performance.now(); srcVoiceFirstSound(a);
    /* she is being heard, so nothing is owed on this turn's clock */
    if(peerTicket)srcWaitEnd();
@@ -10944,9 +10951,11 @@ function stSrcSpeak(line,o){
   if(nodEl&&!nodEl.ended){
    var begun=false, begin=function(){ if(begun)return; begun=true; clearTimeout(nodT);
     ['ended','pause','error'].forEach(function(k){nodEl.removeEventListener(k,begin);});
+    if(short_&&!nodEl.ended&&!nodEl.paused&&SRC_NOD.el===nodEl)srcNodStop();
     if(SRC_VOICE.el===a&&seq===SRC_VOICE.seq)start(); };
+   var short_=srcNodLeft(nodEl);
    /* a chuckle or a hmm (ui/srcreact.js) is let finish: it is about a second, and talked over it is noise */
-   var nodT=setTimeout(begin,SRC_NOD.react?1500:SRC_NOD_WAIT_MS);
+   var nodT=setTimeout(begin,short_?short_+250:SRC_NOD.react?1500:SRC_NOD_WAIT_MS);
    ['ended','pause','error'].forEach(function(k){nodEl.addEventListener(k,begin);});
   } else start();
   function start(){

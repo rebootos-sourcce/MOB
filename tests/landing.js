@@ -204,7 +204,8 @@ async function payloadFromQuiz() {
     ok(!read.unread && read.len > 60, 'Summary is showing the reading, not an empty page: ' + read.len + ' characters, coherence ' + read.cq);
     const go = await pg.evaluate(() => [...document.querySelectorAll('#sumbody [data-sumdo]')].map(b => b.getAttribute('data-sumdo') + ':' + b.textContent));
     ok(go.length === 1 && go[0] === 'story:Tell SeaQ', 'one button on it, to Story: ' + JSON.stringify(go));
-    await settle(pg); await pg.click('#sumbody [data-sumdo]'); await pg.waitForTimeout(500);
+    /* 2 January: one press further, behind The Daily's Full reading button */
+    await settle(pg); await pg.click('#tdymore-b'); await pg.click('#sumbody [data-sumdo]'); await pg.waitForTimeout(500);
     s = await state(pg);
     ok(s.tab === s.discover, 'and a press on it opens Story, ' + s.tab);
     await pg.evaluate(() => setTab(TAB.SUMMARY)); await pg.waitForTimeout(300);

@@ -86,7 +86,7 @@ const TALK = [
   await p.evaluate(() => { srcFresh(); ST_TEXT = ''; HUB.log.length = 0; HUB.armed = null; HUB.set = null; });
   await turn('what\'s my heaviest load'); let end = '';
   for (let i = 0; i < 9 && !/That is all the map holds/.test(end); i++) end = (await turn('tell me more')).shown;
-  const yes = await turn('release it'); ok(/That is all the map holds on that spot\. Which parts of it fit you\?$/.test(end) && /How long/.test(yes.shown) && yes.armed === 'count', 'the layers end on a question, and asking for the release asks how long and starts nothing: ' + JSON.stringify([end, yes.shown, yes.armed]));
+  const yes = await turn('release it'); ok(/That is all the map holds on that spot\. Which parts of it fit you\?$/.test(end) && /or longer, or shorter/.test(yes.shown) && yes.armed === 'count', 'the layers end on a question, and asking for the release asks how long and starts nothing: ' + JSON.stringify([end, yes.shown, yes.armed]));
   await p.evaluate(() => { HUB.armed = null; srcFresh(); HUB.log.length = 0; });
   await turn('what\'s my heaviest load');
   await turn('I had a long day with my brother', ['none', 'What did he do?']);

@@ -198,13 +198,22 @@ console.log('=== plans, storage and stillness ===');
  ok(o.lapsed.every(x=>!x[3])&&o.gone,'a plan that lapses takes them off the figure, '+JSON.stringify(o.lapsed));
  ok(/did not save which layers/.test(o.said),'a layer choice the browser will not keep is said, '+o.said);
  ok(o.still,'under reduced motion the figure stands still');await c.close();}
+console.log('=== seven rows on a screen 800 high ===');
+/* a person at 1280 by 800 had Sacral and Root under the screen's foot (2 January 2027): Whole and all seven, eight rows, stand in sight */
+{const c=await b.newContext({viewport:{width:1280,height:800}}),t=await open(1280,800,c),bad=[];
+ for(const n of ['Marcus','Ana','Gordon','Tomas']){await go(t,n);
+  const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,60)),out=[];xhit('[data-avtile=avatar]');for(const s of ['be','rel']){xhit('[data-avway='+s+']');await nap();const R=xq('.avr-rows').getBoundingClientRect(),foot=Math.min(R.bottom,innerHeight),seen=[...document.querySelectorAll('#avrail [data-avrow]')].filter(x=>{const q=x.getBoundingClientRect();return q.height>=44&&q.top>=R.top-1&&q.bottom<=foot+1;}).length,small=[...document.querySelectorAll('#avrail button')].filter(x=>{const q=x.getBoundingClientRect();return q.width&&q.height<43.5;}).length;out.push([s,seen,small]);}xhit('[data-avway=be]');return out;});
+  for(const x of r)if(x[1]!==8||x[2])bad.push([n,...x]);}
+ ok(!bad.length,'all seven rows stand in sight under Whole at 1280 by 800, and no press is under 44, '+JSON.stringify(bad.slice(0,4)));
+ await c.close();}
 console.log('=== one feeling a panel, seven rows, no stripes ===');
 /* design's check 1, 1 January 2027: what the top names is what the button releases, and where the button names none the top names none */
-{const c=await b.newContext({viewport:{width:1440,height:900}}),t=await open(1440,900,c),bad=[],got={};
+{const c=await b.newContext({viewport:{width:1440,height:900}}),t=await open(1440,900,c),bad=[],got={},three=[];
  for(const n of ['Marcus','Ana','Gordon','Tomas']){await go(t,n);
-  const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,60)),out=[];xhit('[data-avtile=avatar]');for(const s of ['be','rel']){xhit('[data-avway='+s+']');await nap();const R=xq('.avr-rows').getBoundingClientRect(),seen=[...document.querySelectorAll('#avrail [data-avrow]')].filter(x=>{const q=x.getBoundingClientRect();return q.height>=44&&q.top>=R.top-1&&q.bottom<=R.bottom+1;}).length;out.push(['rows',s,seen]);}
+  const r=await t.evaluate(async()=>{const nap=()=>new Promise(r=>setTimeout(r,60)),out=[];xhit('[data-avtile=avatar]');for(const s of ['be','rel']){xhit('[data-avway='+s+']');await nap();const R=xq('.avr-rows').getBoundingClientRect(),seen=[...document.querySelectorAll('#avrail [data-avrow]')].filter(x=>{const q=x.getBoundingClientRect();return q.height>=44&&q.top>=R.top-1&&q.bottom<=R.bottom+1;}).length;out.push(['rows',s,seen]);out.push(['three',s,new Set([...document.querySelectorAll('#avrail .avr-sub')].map(x=>Math.round(x.getBoundingClientRect().top))).size,document.querySelectorAll('#avrail .avr-sub').length]);}
    for(const k of [null].concat(BANDS)){if(k){xhit('[data-avrow="'+k+'"]');await nap();}const L=[...document.querySelectorAll('.avi-ns span')].map(x=>x.textContent),bt=(xq('.avi-bt')||{}).textContent||'',arc=(xq('.avf-lnk span')||{}).textContent||'';out.push([k||'Whole',L[1]||'',bt,arc]);if(k){xhit('[data-avrow="'+k+'"]');await nap();}}return out;});
-  for(const x of r){if(x[0]==='rows'){if(x[2]<7)bad.push([n,...x]);continue;}const w=(x[2].match(/^Release the (\w+)$/)||[])[1]||'';if(x[1].toLowerCase()!==w||x[3]&&x[3].toLowerCase()!==w)bad.push([n,...x]);if(x[0]==='Whole')got[n]=x[1]+'/'+x[2];}}
+  for(const x of r){if(x[0]==='three'){if(x[2]!==1||x[3]!==3)three.push([n,...x]);continue;}if(x[0]==='rows'){if(x[2]!==8)bad.push([n,...x]);continue;}const w=(x[2].match(/^Release the (\w+)$/)||[])[1]||'';if(x[1].toLowerCase()!==w||x[3]&&x[3].toLowerCase()!==w)bad.push([n,...x]);if(x[0]==='Whole')got[n]=x[1]+'/'+x[2];}}
+ ok(!three.length,'Warrior, Creator and Leader stand in one row, '+JSON.stringify(three.slice(0,3)));
  ok(!bad.length&&got.Ana==='Fear/Release the fear'&&got.Tomas==='Shame/Release the shame'&&got.Gordon==='/Start the release','the top, the button and the arcs name one feeling or none, and all seven rows stand in sight at 1440 by 900, '+JSON.stringify(got)+' '+JSON.stringify(bad));
  /* while the color turns, two rows of the ground may not disagree: the biggest step between a row and the next, down its left edge */
  const step=await t.evaluate(async()=>{xhit('[data-avway=rel]');await new Promise(r=>setTimeout(r,2500));xhit('[data-avway=be]');let top=0;const cv=xq('#avsf'),g=cv.getContext('2d');for(let i=0;i<14;i++){await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const H=cv.height,d=g.getImageData(4,0,16,H).data,m=[];for(let y=0;y<H;y++){let s=0;for(let x=0;x<16;x++)s+=d[(y*16+x)*4+2];m.push(s/16);}for(let y=1;y<H;y++)top=Math.max(top,Math.abs(m[y]-m[y-1]));}return top;});

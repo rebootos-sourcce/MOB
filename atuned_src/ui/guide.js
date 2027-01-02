@@ -214,16 +214,15 @@ var GUIDE={
    say:'Each square is a day: done, planned or missed.'},
   {q:'#flowside .r9-kept', ic:'first', nm:'Kept today',
    say:'Marks the ritual on show done for today.'}]},
- /* SUMMARY: Root Energetics on the left (#sumstack), the name, the voice
-    and the reading in the centre (sumRender, ui/summary.js; sumTalkBtn,
-    ui/sumtalk.js), and no rail on the right */
+ /* SUMMARY: The Daily (ui/thedaily.js), six cards, SeaQ and the one button
+    to the full reading, and no rail on either side */
  sum:{nm:'Summary', rows:[
-  {q:'#sumstack', ic:'seats', nm:'Energetics',
-   say:'Your birth chart, your numbers, your design, your root, your domain and your archetypes, one row each.'},
+  {q:'#tdy .tdy-row', ic:'seats', nm:'Cards',
+   say:'Six cards about you, read from your birth date.'},
   {q:'#sumtalkb', ic:'talk', nm:'SeaQ',
    say:'Talk with SeaQ about this reading. Press it again to stop.'},
-  {q:'#sumbody .sm-title', ic:'insight', nm:'Page',
-   say:'The page you picked on the left. The last one moves as you tell stories.'},
+  {q:'#tdymore-b', ic:'insight', nm:'Full reading',
+   say:'Your names, birth chart, numbers and today\u2019s reading.'},
   GD_LEFT]},
  /* COMPASS, the climb alone since 30 November: the rail (clRailIn), the
     board (clRender) and the reading card (coneRead, ladderHtml, coneGraph),

@@ -154,7 +154,7 @@ for (let d = 3; d < 5; d++) { const s = new Set(); ['L', 'R'].forEach(x => { for
     r = await say('no');
     ok(r.took && !r.open && !r.kind, 'a no starts nothing: ' + JSON.stringify(r));
     await say("I'm addicted to sugar"); r = await say('yes');
-    ok(r.kind === 'count' && !r.open && /grip sugar has\. How long\?|grip sugar has\. How long:/.test(r.line), 'a yes asks how long: ' + r.line);
+    ok(r.kind === 'count' && !r.open && /grip sugar has\. (?:Shall we take|Same [\d.]+ minutes)/.test(r.line), 'a yes asks how long: ' + r.line);
     r = await say('20');
     ok(r.kind === 'grip' && r.open && r.phase === 'welcome' && /Start\?$/.test(r.line), 'then the welcome, waiting on Start: ' + JSON.stringify(r));
     r = await say('yes');
