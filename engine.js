@@ -1006,7 +1006,7 @@ var ANAT=[
     lined up perfectly. Maybe I'd use a smaller grid". Heights are the vertebra each row cites and are unmoved, so no
     pitch is. The step out from the midline is 0.7, about 1.4 cm (the point of the shoulder is 10.75 out, about 21 cm).
     By standard anatomy, no page read gives a distance: the aorta and what hangs off it, one step left (35, 40, 44), its
-    ganglia one step each side (39); the crus two (37) and the vagal branches to the liver two right (47); the adrenals
+    ganglia one step each side (39); the vagal branches to the liver two right (47); the adrenals
     three (43, 45); liver, spleen, pancreas and kidneys four (48, 41, 42, 38). 34 and 46 share a line just inside the
     chain, which stands 1.9 out. The organs are not even left and right, so the points are not. */
  {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-1.8],[15.5,1.8]]},
@@ -1016,8 +1016,11 @@ var ANAT=[
     p.327 (item 5) draws it with the greater through the lumbar part of the
     diaphragm, and p.334's schematic (item 32) brings it into the celiac and
     aorticorenal ganglia (9 and 37) just below the twelfth rib. A short
-    course whose middle is the crus, T12, 19. */
- {s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-1.4],[19,1.4]]},
+    course whose middle is the crus, T12, 19. 
+    2.6 out, 2 January: the log of p.327 and p.334 gives no distance from the midline. By standard anatomy, not a page,
+    the lesser runs outside the greater (34, 1.8 here). The grid's 1.4 had put it inside, so it went back to where it
+    stood before */
+{s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-2.6],[19,2.6]]},
  /* 41, the splenic plexus. p.279 labels the splenic artery and splenic
     plexus (20) leaving the celiac trunk and celiac plexus (21) for the
     spleen (18), so it stands at the celiac level, 19.5, on the left. */
