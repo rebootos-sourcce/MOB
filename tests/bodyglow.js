@@ -49,7 +49,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   return {ctx,pg,errs};};
  /* ==== THE 24 DECEMBER RULINGS, BT1 to BT10, read off the page. Run first, each in its own catch, so a build that
     lacks the thing under test is a FAIL line and not a crash. BT_LOG=1 prints what each one read. ==== */
- const bt=async(name,fn)=>{try{const r=await fn();ok(r.ok,name+' '+JSON.stringify(r.got).slice(0,420));
+ const bt=async(name,fn)=>{try{const r=await fn();ok(r.ok,name+' '+JSON.stringify(r.got).slice(0,process.env.BT_LONG?4000:420));
    if(process.env.BT_LOG&&r.ok)console.log('  pass '+name+' '+JSON.stringify(r.got).slice(0,220));}
   catch(e){ok(false,name+' '+String(e.message).split('\n')[0].slice(0,160));}};
  /* the figures drawn (an outline with a width), and which side each panel shows */
@@ -68,13 +68,16 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    const q=await pg.evaluate(()=>{const w=document.querySelector('#emap .pm-well').getBoundingClientRect(), R=seatRows();
     return [...document.querySelectorAll('#bmseatp [data-bmseatp]')].map(e=>{const k=e.getAttribute('data-bmseatp'),b=e.querySelector('.bm-spb').getBoundingClientRect(),v=e.querySelector('.bm-spv'),
       s=R.find(x=>x.seat===PMBANDS.find(x=>x.k===k).b);
-     const btn=e.querySelector('.bm-spb'), said=(btn.getAttribute('data-tip').match(/(\d+)% full/)||[])[1];
-     return {k,dx:Math.round((b.x+b.width/2)-(w.x+w.width/2)),t:b.top,bt:b.bottom,face:btn.textContent,got:said?said+'%':null,want:Math.round(s.weight*100)+'%'};}).sort((a,b)=>a.t-b.t);});
+     /* CHANGED 2 January: the one figure on a face is the point's own flow (.bm-spf, tests/bodyfix.js BF3) */
+     const btn=e.querySelector('.bm-spb'), own=(e.querySelector('.bm-spf')||{}).textContent||'', said=(btn.getAttribute('data-tip').match(/(\d+)% full/)||[])[1];
+     return {k,dx:Math.round((b.x+b.width/2)-(w.x+w.width/2)),t:b.top,bt:b.bottom,face:btn.textContent.replace(own,''),got:said?said+'%':null,want:Math.round(s.weight*100)+'%'};}).sort((a,b)=>a.t-b.t);});
    return {ok:q.length===7&&q.every(r=>Math.abs(r.dx)<=1&&r.got===r.want&&!/[0-9%]/.test(r.face))&&q.every((r,i)=>!i||r.t>=q[i-1].bt-.5),got:q.map(r=>[r.k,r.dx,r.got,r.want])};});
   await bt('BT2: '+tag+'a seat that holds nothing reads open, with the open ring',async()=>{
    const q=await pg.evaluate(()=>{const s=BM.r.seats.find(x=>x.seat===PMBANDS.find(b=>b.k==='heart').b), was=s.weight;
     const read=()=>{const e=document.querySelector('#bmseatp [data-bmseatp="heart"]');return {w:e.querySelector('.stw-w').textContent,nv:e.querySelector('.nv5').getAttribute('data-nv'),all:e.querySelectorAll('.nv5').length};};
-    s.weight=0; BM.seatHtml=null; bmSeatPills(BM.r); const b=read(); s.weight=was; BM.seatHtml=null; bmSeatPills(BM.r); BM.dirty=true; return {b};});
+    /* CHANGED 2 January: the face reads the point's flow, so a point that holds nothing is one that lets everything through */
+    const f=flSeats; window.flSeats=function(){return f().map(x=>x.p.k==='heart'?Object.assign(x,{pass:1,hot:0}):x);};
+    BM.seatHtml=null; bmSeatPills(BM.r); const b=read(); window.flSeats=f; BM.seatHtml=null; bmSeatPills(BM.r); BM.dirty=true; return {b,was};});
    await pg.waitForTimeout(300);
    return {ok:q.b.w==='open'&&q.b.nv==='open'&&q.b.all===1,got:q};});
   await bt('BT10: '+tag+'name and the nerve mark on one line with the word under them, all inside the pill, and no second mark on the disc',async()=>{
@@ -244,12 +247,13 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
       two figures the pill's own mark (dots.js, BT10) is the only one */
    if(twin)ok(mark.every(v=>v<150),'BG5: '+tag+'the disc wears no second mark under the pill\'s own, '+mark.join(','));
    else{const two=[];
-    for(const w of [0,.85]){
-     await pg.evaluate(w=>{const s=BM.r.seats.find(x=>x.seat===PMBANDS.find(b=>b.k==='heart').b); window.__w=window.__w===undefined?s.weight:window.__w; s.weight=w; BM.dirty=true;},w);
+    /* CHANGED 2 January: the mark is the point's flow, the same as its card */
+    for(const w of [1,.15]){
+     await pg.evaluate(w=>{const f=window.__f||(window.__f=flSeats); window.flSeats=function(){return f().map(x=>x.p.k==='heart'?Object.assign(x,{pass:w}):x);}; BM.flowC=undefined; BM.dirty=true;},w);
      await pg.waitForTimeout(400);
      two.push(await pg.evaluate(()=>{const q=BM.pills.heart,S=BM.dpr,d=BM.ctx.getImageData(Math.round((q.x+22+BMPILLMX-20+BMPILLMR*.707)*S)-1,Math.round((q.y+q.h/2+BMPILLMY+BMPILLMR*.707)*S)-1,3,3).data;
        let r=0;for(let i=0;i<d.length;i+=4)r=Math.max(r,d[i]*d[i+3]/255);return Math.round(r);}));}
-    await pg.evaluate(()=>{const s=BM.r.seats.find(x=>x.seat===PMBANDS.find(b=>b.k==='heart').b); s.weight=window.__w; delete window.__w; BM.dirty=true;});
+    await pg.evaluate(()=>{window.flSeats=window.__f; delete window.__f; BM.flowC=undefined; BM.dirty=true;});
     ok(two[0]<150&&two[1]>150,'BG5: '+tag+'a mark on a seat that holds a load and none on an open one, '+two.join(','));}}
   if(!twin){
   /* BG14, THE WELLS, 25 December, owner ruling: "The looser the pull, the slower and wider the rings. The tighter the constriction, the

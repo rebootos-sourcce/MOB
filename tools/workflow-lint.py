@@ -477,6 +477,7 @@ BROWSER = {
     'dots': ('node tests/dots.js', 20),
     # The Body page repairs, 2 January (tests/bodyfix.js).
     'bodyfix': ('node tests/bodyfix.js', 15),
+    'bodyoverlays': ('node tests/bodyoverlays.js', 15),
     # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
 # CQ's daily summary is the Summary page's own words, spoken and never drawn, 25 December (tests/hubday.js).
