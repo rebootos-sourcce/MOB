@@ -347,7 +347,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
    bmOvToggle(k);}
   bmOvToggle('cx');bmOvToggle('sab');const on=['sab','cx','hy','sup'].filter(j=>BM.ov.on[j]);bmOvToggle('sab');
   __set(['addr','flow']);bmOvToggle('cx');bmDraw(.016);
-  const xs=[...new Set(BM.hubs.map(h=>h.x))], ys=BM.hubs.map(h=>h.y), gaps=[...new Set(ys.slice(1).map((y,i)=>(y-ys[i]).toFixed(2)))];
+  const xs=[...new Set(BM.hubs.map(h=>h.x))], /* CHANGED 2 January: the named four stand at the foot, so the column is read top to bottom */ys=BM.hubs.map(h=>h.y).sort((a,b)=>a-b), gaps=[...new Set(ys.slice(1).map((y,i)=>(y-ys[i]).toFixed(2)))];
   bmOvToggle('cx');__set(['addr','flow']);bmOvToggle('sab');bmDraw(.016);const flow=BM.marks.flow.length;bmOvToggle('sab');
   return {bad,on,xs,gaps,flow};});
  let pr;
