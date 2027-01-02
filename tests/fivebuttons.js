@@ -235,8 +235,9 @@ async function oneWidth(browser, W, H) {
   for (const t of ['someone calm who says the hard thing', 'yes', 'the one who goes quiet', 'yes', 'that is all']) await say(p, t);
   await p.waitForTimeout(500);
   ok((await rings(p)).avatar.set === '1', 'both halves answered, the avatar ring is full');
+  /* the offer that follows a first setup is the one next step (28 December): its words and a yes or not now */
   kb = await band(p);
-  ok(kb.line === 'Saved. Your avatar has both answers now.' && kb.go.length === 1 && await last(p) === kb.line, 'the avatar says what was kept, with one next step: ' + J([kb.line, kb.go.map(x => x.nm)]));
+  ok(kb.line === await last(p) && J(kb.go.map(x => x.nm)) === J(['Yes', 'Not now']) && kb.marks === 0, 'set up, the offer that follows is on the glass in words: ' + J([kb.line, kb.go.map(x => x.nm)]));
   await p.evaluate(() => { HUB.set = null; HUB.armed = null; FV.band = null; });
   s = await press(p, 'avatar'); b = await band(p);
   ok(s === 'Your avatar is set. What do you want to do?' && b.go.length >= 2 && b.go.length <= 3 && b.go.some(x => x.nm === 'See my avatar') && b.go.some(x => x.nm === 'Change an answer') && b.marks === 0, 'set up, it offers what to do with it: ' + J(b.go.map(x => x.nm)));

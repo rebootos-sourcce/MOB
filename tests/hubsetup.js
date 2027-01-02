@@ -100,16 +100,19 @@ async function open(browser, o) {
   return p;
 }
 const last = p => p.evaluate(() => window.__said[window.__said.length - 1] || '');
+/* 2 January: the same button closes an open band (tests/fivebuttons.js), so a walk that presses after a flow shuts it first */
+const shut = p => p.evaluate(() => { FV.band = null; fvPaint(); });
 const press = async (p, id) => { await p.click('#' + id, { timeout: 60000 }); await p.waitForTimeout(350); return last(p); };
 const type = async (p, t) => { const was = await p.evaluate(() => window.__said.length);
   if (!(await p.$('#hubline'))) await p.click('#stkey', { timeout: 60000 });
   await p.fill('#hubline', t); await p.press('#hubline', 'Enter');
   await p.waitForFunction(k => window.__said.length > k, was, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(80); return last(p); };
 /* CHANGED 31 December (tests/fivebuttons.js): a button not set up asks first. A walk that is about the setup says yes */
-const begin = async (p, id) => { const s = await press(p, id); return (await p.evaluate(() => !!HUB.armed && HUB.armed.kind === 'five')) ? type(p, 'yes') : s; };
-const AVASK = 'Your avatar is who you\u2019re becoming, and what\u2019s in the way. It takes two questions. Want to set it up now?';
-const RITASK = 'Your ritual is a few small things you do each day. Want to build your first one now?';
-const THASK = 'A thread is something you said that\u2019s worth coming back to. Want to find your first one now?';
+/* 2 January (tests/fivebuttons.js): a press shows choices and no yes and no. A new button's typed yes takes the first */
+const begin = async (p, id) => { const s = await press(p, id); return (await p.evaluate(() => !!document.getElementById('fvband') && !HUB.set && !HUB.armed && !fvSet(FV.band.k))) ? type(p, 'yes') : s; };
+const AVASK = 'Your avatar is who you want to be. Two answers build it. Which first?';
+const RITASK = 'A ritual is one small thing you do each day. Which one?';
+const THASK = 'A thread is something you keep coming back to. Where do we start?';
 const NOT = 'Okay. It\u2019s here when you want it.';
 const av = p => p.evaluate(() => { const a = CURP.avatar || {}; return [a.name, a.title, a.description, a.shedName, a.shedDescription, a.built, a.status, (a.pairs || []).length]; });
 /* the saved record as the boundary gives it back, less what a clock writes */
@@ -132,7 +135,7 @@ const body = async browser => {
     let s = await press(p, 'stcd-avatar');
     /* CHANGED 31 December: the welcome is said when "what is this" is asked (tests/fivebuttons.js) */
     ok(s === AVASK, 'the first press says what it is and asks: ' + J(s));
-    ok(await p.evaluate(() => HUB.log.length === 1 && HUB.log[0].said === 'how is my avatar' && /now\?$/.test(HUB.log[0].line)), 'and the press is in the talk the model is sent, as the sentence it says');
+    ok(await p.evaluate(() => HUB.log.length === 1 && HUB.log[0].said === 'how is my avatar' && /Which first\?$/.test(HUB.log[0].line)), 'and the press is in the talk the model is sent, as the sentence it says');
     /* CHANGED 25 December, owner ruling ("Why if I press these buttons, a text field shows up?"): the press
        draws no card and opens no line. The person's own keyboard button does, and the question is there */
     ok(await p.evaluate(() => { const h = document.getElementById('hubcard'); return !document.getElementById('hubline') && (!h || h.hidden || getComputedStyle(h).visibility === 'hidden'); }), 'the press opens no line to type in and draws no card');
@@ -155,9 +158,11 @@ const body = async browser => {
     ok(ENDS(s), 'a no ends the list, and it says where the avatar is: ' + J(s));
     avTalk = await saved(p);
     ok((await p.evaluate(() => S.tab === TABREAL(TAB.STORY) && !SRC_CHAT.some(x => x.w === 'me') && (CURP.story.entries || []).length === 0)), 'without leaving the Story, and no answer became a story');
-    s = await press(p, 'stcd-avatar');
-    ok(/^(?:The|Your) avatar .+ Want to open it\?$/.test(s) && !/Who do you|set up/.test(s), 'pressed again it says how the avatar stands and offers the page: ' + J(s));
-    await type(p, 'yes'); ok(await p.evaluate(() => S.tab === TABREAL(TAB.INTAKE)), 'a yes opens the Avatar page');
+    await shut(p); s = await press(p, 'stcd-avatar');
+    /* 2 January (tests/fivebuttons.js): set up, the press offers what to do with it */
+    ok(s === 'Your avatar is set. What do you want to do?', 'pressed again it says the avatar is set: ' + J(s));
+    await p.click('#fvband button:text-is("See my avatar")'); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => S.tab === TABREAL(TAB.INTAKE)), 'its choice opens the Avatar page');
     await p.evaluate(() => setTab(TAB.STORY)); await p.waitForTimeout(300);
     s = await type(p, 'change my avatar'); ok(s === 'Who do you want to become?', 'asked to change it, it asks: ' + J(s));
     s = await type(p, 'keep it'); ok(s === 'Okay. What is holding you back?', 'one kept is left alone: ' + J(s));
@@ -249,13 +254,16 @@ const body = async browser => {
     ok((await rows()).length === 0, 'and nothing is kept before the yes');
     s = await type(p, 'yes'); ok(/^Kept\./.test(s) && (await rows()).length === 1, 'kept on the yes: ' + J([s, await rows()]));
     s = await type(p, 'leave it'); ok(s === 'Okay. We can leave it there.', J(s));
-    s = await press(p, 'stcd-thread'); ok(/^Last time you were on ".+"\. Start there\?$/.test(s), 'pressed again it offers what is open: ' + J(s));
+    /* 2 January: a press names the thread and offers it; picking it up says where they were */
+    await shut(p); s = await press(p, 'stcd-thread'); ok(/^Your last thread was \u201c.+\u201d\. Where to\?$|^You have a thread open\. Where to\?$/.test(s), 'pressed again it offers what is open: ' + J(s));
+    await p.click('#fvband button:text-is("Pick it up")'); await p.waitForTimeout(400); s = await last(p);
+    ok(/^Last time you were on ".+"\. Start there\?$|^Earlier today\. You said /.test(s), 'picked up, it says where they were: ' + J(s));
     /* a second yes within 3 seconds of a kept one is read as the microphone hearing itself (ui/hub.js) */
     await p.waitForTimeout(3100);
     s = await type(p, 'yes'); ok(s === "What's happened with it since?", 'and talks from there: ' + J(s));
-    await press(p, 'stcd-thread'); s = await type(p, 'not now');
+    await shut(p); await press(p, 'stcd-thread'); await p.click('#fvband button:text-is("Pick it up")'); await p.waitForTimeout(400); s = await type(p, 'not now');
     ok(/^Okay\. I'll leave that one for a week\./.test(s), 'not now rests that one: ' + J(s));
-    s = await press(p, 'stcd-thread'); ok(/^Nothing's waiting\. .+\?$/.test(s), 'with none waiting it asks a deep question: ' + J(s));
+    await shut(p); s = await press(p, 'stcd-thread'); ok(s === 'No thread kept yet. Where do we start?', 'with none waiting it asks where to start: ' + J(s));
     ok(!p.errs.length && (await p.evaluate(() => window.__held)) === 0, 'every line passed the line check, no page error: ' + J([p.errs, await p.evaluate(() => window.__held)]));
     await p.cx.close();
   }
@@ -263,10 +271,11 @@ const body = async browser => {
   g('THE RITUAL · a blank profile, practice, days and time, typed');
   {
     const p = await open(browser);
-    let s = await begin(p, 'stcd-ritual');
-    ok(/^Do you want .+, \d+ minutes?, or another\?$/.test(s), 'the press asks for the practice, leading with the one the builder leads with: ' + J(s));
+    let s = await press(p, 'stcd-ritual');
+    ok(s === RITASK && await p.evaluate(() => HUB.log[0].said === 'start my ritual' && document.querySelector('#fvband button').textContent === ritRead().c.called.nm.replace(/^The /, '')), 'the press offers practices, the builder\'s own pick first, and is in the talk: ' + J(s));
+    s = await type(p, 'set up a ritual');
+    ok(/^(?:You have no ritual yet\. )?Do you want .+, \d+ minutes?, or another\?$/.test(s), 'asked in words, it asks for the practice: ' + J(s));
     ok(await p.evaluate(x => x.indexOf(ritRead().c.called.nm) > 0, s), 'which is the builder\'s own pick');
-    ok(await p.evaluate(() => HUB.log[0].said === 'start my ritual'), 'and the press is in the talk');
     s = await type(p, 'another'); ok(/^We\u2019ve got .+, .+ or .+, which sounds right\?$/.test(s), 'another names three: ' + J(s));
     s = await type(p, 'juggling'); ok(/^I can't find that one\. We\u2019ve got /.test(s), 'one that is not in the library is refused, never made up: ' + J(s));
     s = await type(p, 'box breathing'); ok(/Which days, or every day\?$/.test(s), J(s));
@@ -285,9 +294,10 @@ const body = async browser => {
     ritTalk = await saved(p);
     const pl = await p.evaluate(() => ritPlans().map(x => [x.steps, x.on, x.at, x.tm, x.days]));
     ok(J(pl) === J([[['box'], [0, 1, 2, 3, 4], '20:00', 10, 21]]), 'as asked for: ' + J(pl));
-    s = await press(p, 'stcd-ritual');
-    ok(/^(Today is Box Breathing\.|Nothing is due today\.) Want to open it\?$/.test(s), 'pressed again it says today\'s ritual and offers the page: ' + J(s));
-    await type(p, 'open it'); ok(await p.evaluate(() => S.tab === TABREAL(TAB.RITUAL)), 'open it opens the Ritual page');
+    await shut(p); s = await press(p, 'stcd-ritual');
+    ok(/^(?:Today\u2019s ritual is Box Breathing, 10 minutes\.|Nothing is due today\.)$/.test(s), 'pressed again it says today\'s ritual: ' + J(s));
+    await p.click('#fvband button:text-is("See my week")'); await p.waitForTimeout(300);
+    ok(await p.evaluate(() => S.tab === TABREAL(TAB.RITUAL)), 'its choice opens the Ritual page');
     ok((await p.evaluate(() => window.__held)) === 0 && !p.errs.length, 'every line passed the line check, no page error: ' + J([await p.evaluate(() => window.__held), p.errs]));
     await p.cx.close();
   }
@@ -314,10 +324,10 @@ const body = async browser => {
   {
     const SAY = 'This is your ritual builder, an engine of becoming. It looks in your story for what\'s holding you back, then gives you releases, affirmations, practices, and awareness challenges that widen how you see yourself and your world. Ten to twenty minutes a day, and you stay in charge. It helps you settle and regulate: upregulation.';
     /* CHANGED 31 December: the press asks in one line, and the introduction, word for word, is what "what is this" says */
-    const ASK = 'Want to build your first one?', NOW = 'Want to build your first one now?', FIRST = /^Do you want .+, \d+ minutes?, or another\?$/;
+    const ASK = 'Want to build your first one?', NOW = 'Want to build your first one now?', FIRST = /(?:Do you want .+, or another\?|Which days, or every day\?)$/;
     let p = await open(browser, { intro: true }), s = await press(p, 'stcd-ritual');
     ok(s === RITASK, 'the first press asks in one line: ' + J(s));
-    s = await type(p, 'what is this'); ok(s === SAY + ' ' + NOW, '"what is this" introduces the builder, word for word, past the line check: ' + J(s));
+    s = await type(p, 'what is this'); ok(s === SAY, '"what is this" introduces the builder, word for word, past the line check: ' + J(s));
     ok(await p.evaluate(() => !hubSetNow().k && !ritPlans().length), 'and chooses and saves nothing');
     s = await type(p, 'yes'); ok(FIRST.test(s), 'a yes goes on into the builder\'s own first question: ' + J(s));
     await type(p, 'stop'); s = await press(p, 'stcd-ritual');
@@ -334,20 +344,22 @@ const body = async browser => {
     p = await open(browser, { intro: true }); await begin(p, 'stcd-ritual'); s = await type(p, 'box breathing');
     ok(/Which days, or every day\?$/.test(s), 'a practice named is taken: ' + J(s));
     await p.cx.close();
-    p = await open(browser, { intro: true }); await press(p, 'stcd-ritual'); s = await press(p, 'stcd-ritual');
-    ok(s === RITASK, 'pressed again before an answer, it asks again: ' + J(s));
+    p = await open(browser, { intro: true }); await press(p, 'stcd-ritual'); await press(p, 'stcd-ritual');
+    ok(await p.evaluate(() => !document.getElementById('fvband')), 'pressed again it closes');
+    s = await press(p, 'stcd-ritual'); ok(s === RITASK, 'and once more, it asks again: ' + J(s));
     await p.cx.close();
     p = await open(browser, { intro: true });
     await p.evaluate(() => { ritStartPlan({ steps: ['box'], band: '', track: ritPr('box').track, tags: null, at: null, tm: null, where: '', on: null, days: 21, fromDay: ritToday0(), join: true }, 'Added.'); });
     s = await press(p, 'stcd-ritual');
-    ok(s === SAY + ' Today is Box Breathing. Want to open it?', 'with a ritual already, no "first one": introduced, then today\'s: ' + J(s));
+    /* 2 January: the introduction is what "what is this" says; a press says today's */
+    ok(s === 'Today\u2019s ritual is Box Breathing, 5 minutes.', 'with a ritual already, no "first one": today\'s: ' + J(s));
     ok((await p.evaluate(() => window.__held)) === 0, 'and that passes the line check');
     await p.cx.close();
     p = await open(browser, { intro: true });
     await p.evaluate(() => { S.who = 1; window.__so = showOnly; showOnly = function () { return true; }; });
     s = await press(p, 'stcd-ritual');
     ok(s.indexOf('This is your ritual builder') < 0, 'a worked example is not introduced: ' + J(s));
-    await p.evaluate(() => { showOnly = window.__so; }); s = await press(p, 'stcd-ritual');
+    await p.evaluate(() => { showOnly = window.__so; }); await shut(p); s = await press(p, 'stcd-ritual');
     ok(s === RITASK, 'and the person is still asked: ' + J(s));
     await p.cx.close();
   }
@@ -442,7 +454,7 @@ const body = async browser => {
     await p.evaluate(() => { HUB.set && hubTry('why do you want to know'); });
     /* CHANGED 31 December: a setup never loses its place */
     ok(await p.evaluate(() => !!HUB.set && !HUB.armed), 'a question back is answered, the setup waits, and it is never offered for saving');
-    await begin(p, 'stcd-ritual');
+    await type(p, 'set up a ritual');
     ok(await p.evaluate(() => hubTry('you know the thing from before I guess') && !hubSetNow().k && !!HUB.set && !ritPlans().length), 'a long sentence at a ritual question picks no practice, and the question waits');
     /* CHANGED 25 December: a blank avatar named by the model was answered "nothing queued". It is offered. */
     const g0 = await p.evaluate(() => { const was = CURP.avatar; CURP.avatar = avatarBlank(); HUB.armed = null; HUB.set = null; const r = hubWant('avatar-status', hubAbilities()); const o = [r && r.line, HUB.armed && HUB.armed.kind]; HUB.armed = null; CURP.avatar = was; return o; });
@@ -481,7 +493,9 @@ const body = async browser => {
       /* CHANGED 31 December: an untried release asks first (tests/fivebuttons.js), so this walk is somebody who has finished one */
       rcptWrite(CURP, { id: 'release_setup_1', pid: CURP.id, t: new Date(Date.now() - 864e5).toISOString(), origin: 'quick', addr: [NODES[0].i], lines: 8, said: 8, put: 0, fresh: 8, halted: false, cq0: null, cq1: null, dq0: null, dq1: null, entry: null }); });
     const s = await press(p, 'stqrlaunch'); /* CHANGED 31 December: what is released is named and agreed to first */
-    ok(/(?:we\u2019re releasing|let that (?:one )?go)\?$/.test(s) && await p.evaluate(() => !RUN.open && HUB.armed.kind === 'relwhat'), 'it names what would be released, asks, and starts nothing: ' + J(s));
+    ok(/^Your last release .+What now\?$/.test(s) && await p.evaluate(() => !RUN.open), 'done before, it offers what to do and starts nothing: ' + J(s));
+    await p.click('#fvband button:text-is("What weighs most")'); await p.waitForTimeout(400); const w = await last(p);
+    ok(/(?:we\u2019re releasing|let that (?:one )?go)\?$/.test(w) && await p.evaluate(() => !RUN.open && HUB.armed.kind === 'relwhat'), 'it names what would be released, asks, and starts nothing: ' + J(w));
     await p.cx.close();
   }
 

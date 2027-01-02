@@ -1113,6 +1113,8 @@ function hubTypedAsk(v){
  HUB.hush=false;
  /* a telling typed over the offer to switch drops the offer */
  if(HUB.armed&&HUB.armed.kind==='toyou'&&hubSetTold(v))HUB.armed=null;
+ /* a choice typed is the choice pressed (ui/fivebuttons.js) */
+ if(typeof fvTyped==='function'&&fvTyped(v))return true;
  /* typed while a setup waits, or asking for quiet, is answered here and never filed as a story */
  if(((typeof hubSetOpen==='function'&&CURP&&hubSetOpen(HUB.armed))||(typeof hubSetHush==='function'&&hubSetHush(v)==='hush'))&&hubTry(v))return true;
  var meant=hubThreadMeant(v)&&!!hubThrFresh();

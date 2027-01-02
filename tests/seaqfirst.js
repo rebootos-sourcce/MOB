@@ -76,7 +76,8 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
     armed: HUB.armed ? HUB.armed.kind : '', set: HUB.set && HUB.set.pid === CURP.id ? HUB.set.k + ':' + HUB.set.step : '',
     saved: JSON.stringify([CURP.avatar && CURP.avatar.description || '', CURP.avatar && CURP.avatar.shedDescription || '', (CURP.story.entries || []).length, ((CURP.practice || {}).plans || []).length, thrRows(CURP.id).length]),
     story: ST_TEXT, open: [...document.querySelectorAll('.st-qrl-btn[data-open="1"]')].map(b => b.id),
-    marks: [...document.querySelectorAll('#fbask button')].map(b => b.id), who: CURP.who.first || '' }));
+    marks: [...document.querySelectorAll('#fbyes,#fbno,#fbstop')].map(b => b.id),
+    band: document.getElementById('fvband') ? [...document.querySelectorAll('#fvband button')].map(b => b.textContent) : null, who: CURP.who.first || '' }));
   const first = async (o) => {
     const p = await page(o && o.page);
     await p.evaluate(o => { if (o.quiz) pImport(o.quiz); if (o.name) CURP.who.first = o.name; pSave(); setTab(TAB.BODY); tabLandFirst(); }, o || {});
@@ -103,18 +104,20 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
     const a = await say(p, 'My boss shouted at me in front of everyone and I just stood there');
     ok(!a.taken && !a.line && !(await look(p)).armed, 'something that happened is the talk\u2019s, and nothing is pitched with it: ' + J(a));
     await p.click('#stcd-avatar'); await p.waitForTimeout(700); await quiet(p); s = await said(p);
-    ok(s[s.length - 1].endsWith('Want to set it up now?') && J((await look(p)).marks) === J(['fbyes', 'fbno']) && J((await look(p)).open) === J(['stcd-avatar']), 'pressed, the avatar asks with a yes and a no over it, its ring up: ' + s[s.length - 1]);
+    /* 2 January (tests/fivebuttons.js): the press shows the avatar's two choices, no yes and no, no check or cross */
+    let L1 = await look(p);
+    ok(s[s.length - 1].endsWith('Which first?') && !L1.marks.length && J(L1.band) === J(['Who I want to be', 'What holds me back']) && J(L1.open) === J(['stcd-avatar']), 'pressed, the avatar shows two choices, its ring up: ' + s[s.length - 1] + ' ' + J(L1.band));
     ok(await p.evaluate(() => __chime.join() === 'fv_avatar'), 'one avatar chime: ' + await p.evaluate(() => __chime.join()));
-    const y = await say(p, "Yeah sure let's do it");
-    ok(y.taken && y.line === 'Who do you want to become?', 'a loose yes starts it at its first question: ' + y.line);
+    const y = await say(p, 'who I want to be');
+    ok(y.taken && y.line === 'Who do you want to become?', 'a choice said starts it at its first question: ' + y.line);
     const b = await say(p, 'someone calm');
     ok(b.taken && /someone calm/.test(b.line) && oneQ(b.line) && (await look(p)).saved === before, 'their words back, asked before keeping: ' + b.line);
     const c = await say(p, 'yes');
     ok(c.taken && /\?$/.test(c.line) && JSON.parse((await look(p)).saved)[0] === 'someone calm', 'the yes keeps it and asks the other half: ' + c.line);
-    ok(J((await look(p)).marks) === J(['fbstop']), 'under way, one stop mark over the button');
-    await p.click('#fbstop'); await p.waitForTimeout(500); await quiet(p);
+    ok(!(await look(p)).marks.length && !!(await look(p)).band, 'under way, the band and no mark');
+    await p.click('#stcd-avatar'); await p.waitForTimeout(500); await quiet(p);
     const S2 = await look(p);
-    ok(!S2.set && !S2.armed && !S2.open.length && !S2.marks.length, 'and it stops: ' + J(S2));
+    ok(!S2.set && !S2.armed && !S2.open.length && !S2.band, 'the same button closes it and it stops: ' + J(S2));
     await p.click('#stcd-avatar'); await p.waitForTimeout(700); await quiet(p); s = await said(p);
     ok(/someone calm/.test(s[s.length - 1]) && /\?$/.test(s[s.length - 1]) && J((await look(p)).open) === J(['stcd-avatar']), 'pressed again it picks up where it stopped: ' + s[s.length - 1]);
     ok(await p.evaluate(() => __chime.filter(x => x === 'fv_avatar').length >= 2), 'and chimes as it opens again');
@@ -178,7 +181,7 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
   g('LOOSE YESES AND WANDERING · the owner’s talk, and twenty more');
   {
     const p = await first({ name: 'Sam' });
-    const stage = async () => { await p.evaluate(() => { HUB.armed = null; HUB.set = null; HUB.held = null; HUB.log = []; CURP.avatar = avatarBlank(); CURP.avatar.description = 'someone calm'; pSave(); }); await p.evaluate(() => fvPress('avatar')); await p.waitForTimeout(200); };
+    const stage = async () => { await p.evaluate(() => { HUB.armed = null; HUB.set = null; HUB.held = null; HUB.log = []; FV.band = null; CURP.avatar = avatarBlank(); CURP.avatar.description = 'someone calm'; pSave(); }); await p.evaluate(() => fvPress('avatar')); await p.waitForTimeout(200); };
     await stage();
     for (const v of ["Yeah, what's the first thing I said?", 'Yep.', 'Avatar? Are we setting it up?', "We stopped at what's holding me back."]) {
       const r = await say(p, v); const L = await look(p);
@@ -202,16 +205,17 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
       await p.evaluate(() => { HUB.armed = null; HUB.set = null; HUB.log = []; SFX_RECENT.length = 0; __chime.length = 0; fvPaint(); });
       await p.click('#' + ids[k]); await p.waitForTimeout(500); await quiet(p);
       let L = await look(p), s = await said(p);
-      ok(oneQ(s[s.length - 1]) && J(L.open) === J([ids[k]]) && J(L.marks) === J(['fbyes', 'fbno']), k + ': asks, with a yes and a no: ' + s[s.length - 1]);
+      ok(oneQ(s[s.length - 1]) && J(L.open) === J([ids[k]]) && L.band && L.band.length >= 2 && L.band.length <= 3 && !L.marks.length, k + ': asks, with its own choices and no mark: ' + s[s.length - 1] + ' ' + J(L.band));
       ok(await p.evaluate(k => __chime.join() === 'fv_' + k && !!SFX_BY['fv_' + k], k), k + ': its own chime, once: ' + await p.evaluate(() => __chime.join()));
       colours.push(await p.evaluate(id => getComputedStyle(document.querySelector('#' + id + ' .fb-ring')).stroke, ids[k]));
-      await p.click('#fbno'); await p.waitForTimeout(500); await quiet(p);
-      L = await look(p); ok(!L.open.length && !L.armed && L.saved === NOTHING, k + ': the X stops it, nothing kept');
+      await p.click('#' + ids[k]); await p.waitForTimeout(500); await quiet(p);
+      L = await look(p); ok(!L.open.length && !L.armed && !L.band && L.saved === NOTHING, k + ': the same button closes it, nothing kept');
       await p.click('#' + ids[k]); await p.waitForTimeout(400); await quiet(p);
-      await say(p, 'yes'); await p.waitForTimeout(400);
+      await p.click('#fvband [data-fv="0"]'); await p.waitForTimeout(500); await quiet(p);
       L = await look(p);
-      ok(J(L.open) === J([ids[k]]) && L.saved === NOTHING, k + ': a yes opens it under its ring: ' + J(L.open) + ' ' + L.set + ' ' + L.armed);
-      if (k === 'audio') await p.evaluate(() => fvStop()); else await say(p, 'not now');
+      if (k === 'audio') { ok(await p.evaluate(() => S.tab === TABREAL(TAB.JOURNEY)) && L.saved === NOTHING, k + ': a choice opens its page'); await p.evaluate(() => { setTab(TAB.STORY); render(); }); }
+      else { ok(J(L.open) === J([ids[k]]) && L.saved === NOTHING, k + ': a choice opens it under its ring: ' + J(L.open) + ' ' + L.set + ' ' + L.armed);
+        await say(p, 'not now'); }
       await p.waitForTimeout(500);
       L = await look(p); ok(!L.open.length && !L.set, k + ': the same words stop it: ' + J([L.open, L.set, L.armed]));
       if (k !== 'audio') {

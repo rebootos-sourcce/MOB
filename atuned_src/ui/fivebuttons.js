@@ -166,7 +166,9 @@ function fvBeat(k){
    go:hubSetStarter().slice(0,2).map(fvRitPick).concat([fvGo('Show me others',function(){return fvRitOthers(0);})])};
   if(!running.length)return {line:'Your ritual has ended. What next?',go:[fvGo('Build a new one',function(){return hubSetRit('');}),week]};
   var today=ritToday0(), due=running.filter(function(p){var e=ritEntryFor(p,today); return ritDue(p,today)&&!(e&&ritIsDone(e.x));});
-  if(!due.length)return {line:'Today\u2019s ritual is done.',go:[week,fvGo('Add another',function(){return hubSetRit('');})]};
+  /* not due is not done: a weekday ritual pressed on a Saturday read as done */
+  var any=running.some(function(p){return ritDue(p,today);});
+  if(!due.length)return {line:any?'Today\u2019s ritual is done.':'Nothing is due today.',go:[week,fvGo('Add another',function(){return hubSetRit('');})]};
   var d=due[0], name=d.steps?hubSetNames(d.steps):'your ritual', min=d.tm||(d.steps?ritMin(d.steps):0);
   return {line:fvFit('Today\u2019s ritual is '+name+(min?', '+hubSetMin(min):'')+'.','Your ritual is ready for today.'),
    go:[fvGo('Start it',function(){fvClose(); setTab(TAB.RITUAL); render();}),
@@ -174,7 +176,10 @@ function fvBeat(k){
  if(k==='thread'){
   if(never)return {line:'A thread is something you keep coming back to. Where do we start?',go:fvThrNever()};
   var rows=hubThrRows(), row=rows[0], th=[];
-  if(row)th.push(fvGo('Pick it up',function(){return hubThrPickup({row:row});}));
+  /* every one resting: nothing to pick up, so it asks where to start */
+  if(!row)return {line:'No thread kept yet. Where do we start?',go:fvThrNever()};
+  /* the words a person would say, so the wait for their answer is set the one way */
+  if(row)th.push(fvGo('Pick it up',function(){HUB.pressing=true; try{hubTry(HUB_TAP.thread);}finally{HUB.pressing=false;}}));
   if(rows.length>1)th.push(fvGo('Another one',function(){return hubThrPickup({other:true});}));
   th.push(fvGo('Start a new one',function(){return {line:'Where do we start?',go:fvThrNever()};}));
   return {line:row?fvFit('Your last thread was \u201c'+row.p+'\u201d. Where to?','You have a thread open. Where to?'):'You have a thread open. Where to?',go:th};}
@@ -221,7 +226,10 @@ function fvKept(b){
  if(b.had===undefined||fvSaved(b.k)===b.had)return null;
  var q=HUB.set&&HUB.set.pid===CURP.id?HUB.set:null, a=HUB.armed&&HUB.armed.kind==='set'?HUB.armed:null;
  if(b.k==='avatar'){
+  /* an offer already standing (the point, the ritual) is the one next step */
   if(hubSetLeft().length||(a&&a.k==='avatar')||(q&&q.k==='avatar'))return null;
+  /* an offer already following (the point, then a small ritual) is the one next step, and this line is spent */
+  if(HUB.armed||HUB.set){b.had=undefined; return null;}
   var ids=avQueueAll().filter(function(n){return !n.story&&BY[n.i];}).slice(0,3).map(function(n){return n.i;});
   return {line:b.had.replace(/\|/g,'')?'Saved. Your avatar has the new answer.':'Saved. Your avatar has both answers now.',
    go:[ids.length?fvGo('Release what stops me',function(){return hubQuick('',false,undefined,ids);}):fvGo('See my avatar',function(){fvClose(); setTab(TAB.INTAKE); render();})]};}
@@ -231,10 +239,12 @@ function fvKept(b){
  if(b.k==='thread')return {line:'Kept. You can come back to this thread any time.',go:[fvGo('Stay on it',function(){hubTry('stay on it');})]};
  return null;}
 function fvClose(){
- FV.band=null;
+ var b=FV.band; FV.band=null;
  if(typeof srcVoiceStop==='function')srcVoiceStop();
  /* the place is kept, the question is not left waiting to swallow the next words */
- if(HUB.armed&&HUB.armed.kind==='five')HUB.armed=null;
+ var a2=HUB.armed, q=HUB.set, k=FV_KIND[b?b.k:''];
+ if(a2&&(a2.kind==='five'||a2.kind==='set'&&a2.k===k)){if(a2.kind==='set')hubSetHold(a2); HUB.armed=null;}
+ if(q&&q.k===k)HUB.set=null;
  fvPaint();}
 /* one choice pressed. It answers with a new band, a line, or nothing at all
    when what it ran leaves the question in HUB */
@@ -271,7 +281,7 @@ function fvPress(k){
  /* its own question still standing, or one stopped part way: back to it */
  if(a&&a.kind==='set'&&a.k===FV_KIND[k]&&hubStaged(a)){a.at=Date.now(); beat=fvAfter();}
  else{
-  var same=q&&q.pid===CURP.id&&q.k===FV_KIND[k], live=same&&Date.now()-q.at<=HUB_SET_MS&&q.step!=='ready'&&q.step!=='hello';
+  var same=q&&q.pid===CURP.id&&q.k===FV_KIND[k], live=same&&(k!=='thread'||!fvSet(k))&&Date.now()-q.at<=HUB_SET_MS&&q.step!=='ready'&&q.step!=='hello';
   var stopped=!showOnly()&&!fvSet(k)&&k!=='audio'&&fvStopped(k);
   HUB.armed=null;
   if(live){q.at=Date.now(); beat=fvAfter();}
@@ -322,11 +332,27 @@ function fvTake(v,armed){
  if(b&&!FV.choosing)for(var i=0;i<b.go.length;i++)if(hubNorm(b.go[i].label)===t){if(armed)HUB.armed=armed; fvChoose(i); return true;}
  if(b&&b.answer&&t){var out=b.answer(v); if(out){fvShow(b.k,{line:out,go:[]}); fvSay(out); return true;}}
  /* nothing waits on an answer, so "not now" said to a band closes it */
- if(b&&!a&&!HUB.armed&&!HUB.set&&(HUB_NO.test(t)||HUBS_STOP.test(t))){fvClose(); hubSay(FV_NOT); return true;}
+ if(b&&!armed&&!HUB.armed&&!HUB.set&&(HUB_NO.test(t)||HUBS_STOP.test(t))){fvClose(); hubSay(FV_NOT); return true;}
+ /* A YES TO A NEW BUTTON TAKES THE FIRST CHOICE, which is the best one. He talks to her, and "yeah" after a
+    press went nowhere once the yes and no were gone */
+ /* armed is what hubTake lifted before it got here: a yes to a keep question is that question's */
+ if(b&&!armed&&!HUB.armed&&!HUB.set&&!FV.choosing&&b.go.length&&!showOnly()&&!fvSet(b.k)){
+  if(t==='skip'||t==='later'){fvClose(); hubSay(FV_NOT); return true;}
+  var y=hubSetYes(v); if(HUB_YES.test(t)||HUBS_READY.test(t)||FV_YES.test(t)||y&&!y.rest){fvChoose(0); return true;}}
+ /* other words close a band nothing waits on, and go to the talk */
+ if(b&&!armed&&!HUB.armed&&!HUB.set&&!FV.choosing){FV.band=null; fvPaint(); return false;}
  if(!a)return false;
  var loose=hubSetYes(v), yes=HUB_YES.test(t)||HUBS_READY.test(t)||FV_YES.test(t)||!!loose&&!loose.rest;
  if(!yes&&!HUB_NO.test(t)&&!HUBS_STOP.test(t))return false;
  HUB.armed=a; fvAnswer(yes); return true;}
+
+/* typed to an open band: a choice's words, or a yes, are the band's. Anything else closes a band nothing
+   waits on and is filed as it was before */
+function fvTyped(v){
+ var b=FV.band; if(!b||HUB.armed||HUB.set||!CURP||b.pid!==CURP.id)return false;
+ var t=hubNorm(v);
+ if(b.answer||FV_WHAT.test(t)||b.go.some(function(c){return hubNorm(c.label)===t;})||hubSetYes(v)||HUB_NO.test(t)||/^(?:skip|later)$/.test(t))return hubTry(v);
+ FV.band=null; fvPaint(); return false;}
 
 /* ---------------- on the page ---------------- */
 var FV_RING='<svg class="fb-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21.25" pathLength="133"/></svg>';
@@ -359,8 +385,8 @@ function fvBandPaint(row,busy){
  if(b&&!FV.choosing&&b.sig!==fvSig()){
   var kept=fvKept(b);
   if(kept){
-   /* one next step: whatever else was offered in the same breath is dropped */
-   HUB.armed=null; HUB.set=null; b.had=undefined; b.line=kept.line; b.go=kept.go; b.answer=null; b.sig=fvSig(); fvSay(kept.line); return;}
+   /* a question still waiting (a thread's stay or leave) is left waiting */
+   b.had=undefined; b.line=kept.line; b.go=kept.go; b.answer=null; b.sig=fvSig(); fvSay(kept.line); return;}
   var nx=fvAfter(); b.sig=fvSig();
   if(nx){b.line=nx.line; b.go=nx.go; b.answer=null;}
   /* the question is gone and nothing was kept: its choices go with it */
@@ -376,6 +402,10 @@ function fvBandPaint(row,busy){
  /* three equal gaps between the ring's foot, the line, the choices and the row */
  var face=document.getElementById('srcface')||document.getElementById('stuni'), gap=15;
  if(face){var f=face.getBoundingClientRect(), r=row.getBoundingClientRect(), foot=f.top+f.height/2+Math.min(f.width,f.height)/2;
+  /* the disc carries an engraved band 44 wide outside its glass (ui/srcface.js), past the face's own box, and
+     the line sat on it */
+  var rim=typeof SrcFace!=='undefined'&&SrcFace.rim&&SrcFace.rim();
+  if(rim&&rim.on)foot=Math.max(foot,f.top+f.height/2+rim.rf+44);
   gap=Math.max(6,Math.min(15,Math.floor((r.top-foot-72)/3)));}
  box.style.setProperty('--fv-g',gap+'px');}
 /* ONE SMALL SETTLE, THEN THE NEXT ONE BREATHES THREE TIMES AND STOPS. At the fortieth look three beats and

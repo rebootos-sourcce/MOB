@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8407 29e14b64 2027-01-02 05:46"><head><meta charset="utf-8">
+<html lang="en" data-build="v8410 6d5a76140 2027-01-02 07:21"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -144678,6 +144678,8 @@ function hubTypedAsk(v){
  HUB.hush=false;
  /* a telling typed over the offer to switch drops the offer */
  if(HUB.armed&&HUB.armed.kind==='toyou'&&hubSetTold(v))HUB.armed=null;
+ /* a choice typed is the choice pressed (ui/fivebuttons.js) */
+ if(typeof fvTyped==='function'&&fvTyped(v))return true;
  /* typed while a setup waits, or asking for quiet, is answered here and never filed as a story */
  if(((typeof hubSetOpen==='function'&&CURP&&hubSetOpen(HUB.armed))||(typeof hubSetHush==='function'&&hubSetHush(v)==='hush'))&&hubTry(v))return true;
  var meant=hubThreadMeant(v)&&!!hubThrFresh();
@@ -144922,7 +144924,7 @@ function hubMornWhy(){
  return line;}
 /* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
    here is rebuilt on each stRender, so nothing is bound to the node. */
-var CQ_KEEP='#stcant,#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox,.rvp';
+var CQ_KEEP='#fvband,#stcant,#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox,.rvp';
 function hubCss(){
  if(typeof document==='undefined'||document.getElementById('hub-css'))return;
  var st=document.createElement('style'); st.id='hub-css';
@@ -186829,7 +186831,7 @@ var FV_TH_Q='What\'s been on your mind this week?';
 var FV_KEY='source.fivebuttons', FV_QUIET_MS=8000;
 var FV_WHAT=/^(?:(?:so|but|wait|ok|okay) )?(?:what is (?:this|that|it)(?: for| about)?|what is (?:a |an |my |the )?(?:quick release|release|ritual|thread|avatar)(?: for)?|how does (?:this|that|it) work|what does (?:this|that|it) do|what does that mean|tell me more|explain(?: (?:this|that|it))?)$/;
 var FV_YES=/^(?:yes )?(?:please|set it up|let us do it|let us go|pick it up|i do|i would)(?: (?:please|now))?$/;
-var FV={seen:{},pid:null,moved:[],sayN:0,text:'',quietAt:0,top:'',open:''};
+var FV={band:null,choosing:false,seen:{},pid:null,moved:[],sayN:0,text:'',quietAt:0,top:'',open:''};
 
 /* the long welcome, less the question it ended on: the short question follows it */
 function fvLong(k){
@@ -186853,7 +186855,8 @@ function fvSet(k){
   var r=rcptOf(CURP.id,false), q=CURP.meter&&CURP.meter.qr;
   return r.length?r.some(function(c){return !c.halted;}):!!(q&&q.runs&&q.runs.length);
  }catch(e){return false;}}
-/* whether this press is one this file answers */
+/* whether this is something never set up that can be: what the welcome and the
+   coming back line offer (ui/cqname.js) */
 function fvAsks(k){
  if(!CURP||showOnly()||HUB.story||hubRunning()||(typeof stSafe==='function'&&stSafe())||fvSet(k))return false;
  if(k==='release'){var b=meterBudget(CURP); return !!(QUICK_RELEASE_ENABLED&&b.allow&&b.left>0);}
@@ -186883,45 +186886,222 @@ function fvResume(k,was){
  if(held&&held.step==='shed'&&be){var said=line.charAt(0)==='\u201c'?'And you said '+line:line; line=hubSetFit(['You want to become '+hubSetQt(be,'who you want to become')+'. '+said,line]); held.line=line;}
  if(HUB.set&&HUB.set.pid===CURP.id)HUB.set.fb=k;
  return line;}
+/* ---------------- the press is the yes, 2 January ----------------
+   His words: "there's like this checkbox and a cancel box that shows up ... for
+   no reason." A press asked a yes or no out loud and drew two bare marks under
+   it. OVERRIDDEN 25 December, both "no text popping up ever on this page" and a
+   press "adds no line": a press now shows one true line and that service's own
+   choices, same place and order for all five (the five buttons SPEC). */
+function fvGo(label,run){return {label:label,run:run};}
+function fvFit(long,short){return long.length<=72?long:short;}
+/* a question whose answer is their own words: say it, type it, or later */
+function fvOwnGo(){
+ var out=[];
+ if(window.SpeechRecognition||window.webkitSpeechRecognition||(typeof earsCan==='function'&&earsCan()))out.push(fvGo('Say it',function(){stMic(true);}));
+ out.push(fvGo('Type it',function(){var b=document.getElementById('stkey'); if(b&&!HUB.typing)b.click();}));
+ out.push(fvGo('Later',function(){fvClose();}));
+ return out;}
+function fvAvNever(edit){
+ /* the choice is the yes the hello asked for: said here, or a stop reads the whole hello at them again */
+ var ask=function(step,todo){return function(){fvMark('avatar'); hubSetFirst(HUB_AV_HELLO_KEY); return hubSetAsk({k:'avatar',step:step,todo:todo,edit:edit},hubLn(step==='be'?'av_be':'av_shed'));};};
+ return [fvGo('Who I want to be',ask('be',['be','shed'])),fvGo('What holds me back',ask('shed',['shed','be']))];}
+function fvRelNever(){
+ var ask=function(line){fvMark('release'); hrFirst(); return hrAsk({},line);};
+ return [fvGo('A moment',function(){return ask();}),
+  fvGo('A feeling',function(){
+   var feel=function(w){return function(){ask(); hrTake(w,null);};};
+   return {line:'Which feeling is it?',go:[fvGo('Fear',feel('fear')),fvGo('Anger',feel('anger')),
+    fvGo('Another one',function(){return ask('Which feeling is it?');})]};}),
+  fvGo('A habit',function(){return {line:'What is hard to stop?',go:fvOwnGo(),
+   answer:function(v){var t=gripThing(v); return t?hubGripSize(t):null;}};})];}
+/* two more practices at a time, off the same rows the ritual asks from */
+function fvRitOthers(from){
+ var top=hubSetStarter(), L=hubSetRows().filter(function(p){return !p.tc&&top.indexOf(p.k)<0;});
+ var pg=L.slice(from,from+2); if(!pg.length){from=0; pg=L.slice(0,2);}
+ return {line:'Which of these sounds right?',go:pg.map(function(p){return fvRitPick(p.k);})
+  .concat([fvGo('Show me others',function(){return fvRitOthers(from+2);})])};}
+function fvRitPick(k){
+ var nm=ritPr(k).nm.replace(/^The /,'');
+ return fvGo(nm,function(){fvMark('ritual'); hubSetFirst(HUB_RIT_HELLO_KEY); var x={k:'ritual',step:'k'}; hubSetAsk(x,'Which one?'); return hubSetPlan(ritPr(k).nm,hubSetNorm(ritPr(k).nm),x);});}
+function fvThrNever(){
+ var ask=function(q){return function(){fvMark('thread'); hubThrTurnNo(); return hubThrAsk({step:'open'},q());};};
+ return [fvGo('My week',ask(function(){return FV_TH_Q;})),fvGo('Someone close to me',ask(function(){return HUB_TH_DEEP[1];})),
+  fvGo('Something I put off',ask(function(){return HUB_TH_DEEP[2];}))];}
+function fvAudioNever(){
+ var to=function(k){return function(){medAudioGo(k); fvClose();};};
+ return [fvGo('My day',to('day')),fvGo('My life',to('life')),fvGo('My attention',to('att'))];}
+function fvPage(k){
+ return k==='avatar'?TAB.INTAKE:k==='ritual'?TAB.RITUAL:k==='audio'?TAB.JOURNEY:k==='release'?TAB.QUICK:TAB.STORY;}
+/* the band for one button: one line off the record, and one to three choices */
+function fvBeat(k){
+ var never=!fvSet(k);
+ if(showOnly())return {line:'This is an example, not your record.',go:[fvGo('Go to mine',function(){hubToYou(); fvClose();}),
+  fvGo('See its page',function(){fvClose(); setTab(fvPage(k)); render();})]};
+ if(k==='release'){
+  var bg=meterBudget(CURP);
+  if(!bg.allow||!(bg.left>0))return {line:'No release left this week. You can still look back.',
+   go:[fvGo('What changed',function(){return hubReleases();}),fvGo('See plans',function(){fvClose(); paywallOpen(null,null);})]};
+  var rc=never?[]:rcptOf(CURP.id,false).filter(function(r){return r&&r.t;}).sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t);});
+  if(never)return {line:'A release lets go of one stuck thing. What feels stuck?',go:fvRelNever()};
+  var nm=rc.length?hubFeels((rc[0].addr||[]).slice(0,1)):'', when=rc.length?hubWhen(rc[0].t,Date.now()):'';
+  var go=[];
+  if(qpgIds('release').length)go.push(fvGo('What weighs most',function(){return hubQuick('');}));
+  go.push(fvGo('Something new',function(){return {line:'What feels stuck?',go:fvRelNever()};}));
+  go.push(fvGo('What changed',function(){return hubReleases();}));
+  return {line:nm&&when?fvFit('Your last release was '+nm+', '+when+'. What now?','Your last release is done. What now?'):'Your last release is done. What now?',go:go};}
+ if(k==='avatar'){
+  if(never)return {line:'Your avatar is who you want to be. Two answers build it. Which first?',go:fvAvNever(false)};
+  var ids=avQueueAll().filter(function(n){return !n.story&&BY[n.i];}).slice(0,3).map(function(n){return n.i;}), av=[];
+  if(ids.length)av.push(fvGo('Release what stops me',function(){return hubQuick('',false,undefined,ids);}));
+  av.push(fvGo('See my avatar',function(){fvClose(); setTab(TAB.INTAKE); render();}));
+  av.push(fvGo('Change an answer',function(){return {line:'Which one do you want to change?',go:fvAvNever(true)};}));
+  return {line:'Your avatar is set. What do you want to do?',go:av};}
+ if(k==='ritual'){
+  var running=hubSetRuns(), week=fvGo('See my week',function(){fvClose(); setTab(TAB.RITUAL); render();});
+  if(never&&!ritPlans().length)return {line:'A ritual is one small thing you do each day. Which one?',
+   go:hubSetStarter().slice(0,2).map(fvRitPick).concat([fvGo('Show me others',function(){return fvRitOthers(0);})])};
+  if(!running.length)return {line:'Your ritual has ended. What next?',go:[fvGo('Build a new one',function(){return hubSetRit('');}),week]};
+  var today=ritToday0(), due=running.filter(function(p){var e=ritEntryFor(p,today); return ritDue(p,today)&&!(e&&ritIsDone(e.x));});
+  /* not due is not done: a weekday ritual pressed on a Saturday read as done */
+  var any=running.some(function(p){return ritDue(p,today);});
+  if(!due.length)return {line:any?'Today\u2019s ritual is done.':'Nothing is due today.',go:[week,fvGo('Add another',function(){return hubSetRit('');})]};
+  var d=due[0], name=d.steps?hubSetNames(d.steps):'your ritual', min=d.tm||(d.steps?ritMin(d.steps):0);
+  return {line:fvFit('Today\u2019s ritual is '+name+(min?', '+hubSetMin(min):'')+'.','Your ritual is ready for today.'),
+   go:[fvGo('Start it',function(){fvClose(); setTab(TAB.RITUAL); render();}),
+    fvGo('Mark it done',function(){ritLog(d.id); return {line:'Today\u2019s ritual is done.',go:[]};}),week]};}
+ if(k==='thread'){
+  if(never)return {line:'A thread is something you keep coming back to. Where do we start?',go:fvThrNever()};
+  var rows=hubThrRows(), row=rows[0], th=[];
+  /* every one resting: nothing to pick up, so it asks where to start */
+  if(!row)return {line:'No thread kept yet. Where do we start?',go:fvThrNever()};
+  /* the words a person would say, so the wait for their answer is set the one way */
+  if(row)th.push(fvGo('Pick it up',function(){HUB.pressing=true; try{hubTry(HUB_TAP.thread);}finally{HUB.pressing=false;}}));
+  if(rows.length>1)th.push(fvGo('Another one',function(){return hubThrPickup({other:true});}));
+  th.push(fvGo('Start a new one',function(){return {line:'Where do we start?',go:fvThrNever()};}));
+  return {line:row?fvFit('Your last thread was \u201c'+row.p+'\u201d. Where to?','You have a thread open. Where to?'):'You have a thread open. Where to?',go:th};}
+ if(never)return {line:'An audio journey is something to listen to. What is it for?',go:fvAudioNever()};
+ var key=devGet('medlast'), last=medNames().filter(function(x){return x[2]===key;})[0], au=[];
+ if(last)au.push(fvGo('Play it again',function(){medSayPlay('last'); fvClose();}));
+ au.push(fvGo('Something else',function(){return {line:'What is it for?',go:fvAudioNever()};}));
+ au.push(fvGo('Make my own',function(){medAudioGo('own'); fvClose();}));
+ return {line:last?fvFit('Your last audio journey was '+last[1]+'. What now?','What do you want to listen to?'):'What do you want to listen to?',go:au};}
+/* the choices for a question a setup is waiting on, said or pressed alike */
+function fvAfter(){
+ var a=HUB.armed&&HUB.armed.pid===CURP.id?HUB.armed:null, q=HUB.set&&HUB.set.pid===CURP.id?HUB.set:null;
+ var turn=function(label,v){return fvGo(label,function(){hubTry(v||label);});};
+ if(a&&a.kind==='set'&&FV_KIND[a.k]){
+  if(a.k==='ritual'&&a.step==='add')return {line:a.line,go:[turn('Add it','yes'),turn('Change it','change it')]};
+  return {line:a.line,go:[turn('Keep it','yes'),turn('Say it again','no')]};}
+ /* HOW LONG IS NOT A YES OR A NO: the three shortest, the rest said aloud */
+ if(a&&a.kind==='count')return hubStaged(a)&&a.line?{line:a.line,go:CQ_SIZES.slice(0,3).map(function(n){
+  return fvGo(qpgMin(n)+' min',function(){hubSizePress(n);});})}:null;
+ if(a)return hubStaged(a)&&a.line?{line:a.line,go:[turn('Yes'),turn('Not now','not now')]}:null;
+ if(!q)return null;
+ var line=hubSetQ(q)||q.line;
+ if(q.k==='avatar'&&q.more)return {line:q.line,go:[fvGo('One more',function(){return {line:'What else gets in your way?',go:fvOwnGo()};}),turn('That\u2019s all','that is all')]};
+ if(q.k==='ritual'&&q.step==='on')return {line:line,go:[turn('Every day'),turn('Weekdays'),fvGo('Other days',function(){return {line:'Say the days by name.',go:fvOwnGo()};})]};
+ if(q.k==='ritual'&&q.step==='at')return {line:line,go:[turn('Any time'),turn('Morning','in the morning'),turn('Evening','in the evening')]};
+ return {line:line,go:fvOwnGo()};}
+function fvSig(){
+ var a=HUB.armed, q=HUB.set;
+ return [a?a.kind+a.at+a.line:'',q?q.step+q.at+q.line:''].join('|');}
+/* what is saved for one button, read when its band opens, so a save can be told
+   from a question that was only dropped */
+function fvSaved(k){
+ var a=(CURP&&CURP.avatar)||{};
+ if(k==='avatar')return [a.name,a.title,a.description,a.shedName,a.shedDescription].join('|');
+ if(k==='ritual')return String(ritPlans().length);
+ if(k==='thread')return String(thrRows(CURP.id).length);
+ return '';}
+function fvShow(k,beat){
+ var had=FV.band&&FV.band.k===k&&FV.band.pid===CURP.id?FV.band.had:fvSaved(k);
+ FV.band={k:k,pid:CURP.id,line:beat.line,go:beat.go||[],answer:beat.answer||null,sig:fvSig(),had:had};}
+/* BEAT FOUR: what was kept, and one next step or none. null while the flow is
+   still asking, or when nothing was saved */
+function fvKept(b){
+ if(b.had===undefined||fvSaved(b.k)===b.had)return null;
+ var q=HUB.set&&HUB.set.pid===CURP.id?HUB.set:null, a=HUB.armed&&HUB.armed.kind==='set'?HUB.armed:null;
+ if(b.k==='avatar'){
+  /* an offer already standing (the point, the ritual) is the one next step */
+  if(hubSetLeft().length||(a&&a.k==='avatar')||(q&&q.k==='avatar'))return null;
+  /* an offer already following (the point, then a small ritual) is the one next step, and this line is spent */
+  if(HUB.armed||HUB.set){b.had=undefined; return null;}
+  var ids=avQueueAll().filter(function(n){return !n.story&&BY[n.i];}).slice(0,3).map(function(n){return n.i;});
+  return {line:b.had.replace(/\|/g,'')?'Saved. Your avatar has the new answer.':'Saved. Your avatar has both answers now.',
+   go:[ids.length?fvGo('Release what stops me',function(){return hubQuick('',false,undefined,ids);}):fvGo('See my avatar',function(){fvClose(); setTab(TAB.INTAKE); render();})]};}
+ if(b.k==='ritual'){
+  var p=ritPlans(), n=p[p.length-1], day=ritToday0(), on=n&&ritDue(n,day)&&ritStart0(n)<=day;
+  return {line:'Your ritual is in your week.',go:on?[fvGo('Start it now',function(){fvClose(); setTab(TAB.RITUAL); render();})]:[]};}
+ if(b.k==='thread')return {line:'Kept. You can come back to this thread any time.',go:[fvGo('Stay on it',function(){hubTry('stay on it');})]};
+ return null;}
+function fvClose(){
+ var b=FV.band; FV.band=null;
+ if(typeof srcVoiceStop==='function')srcVoiceStop();
+ /* the place is kept, the question is not left waiting to swallow the next words */
+ var a2=HUB.armed, q=HUB.set, k=FV_KIND[b?b.k:''];
+ if(a2&&(a2.kind==='five'||a2.kind==='set'&&a2.k===k)){if(a2.kind==='set')hubSetHold(a2); HUB.armed=null;}
+ if(q&&q.k===k)HUB.set=null;
+ fvPaint();}
+/* one choice pressed. It answers with a new band, a line, or nothing at all
+   when what it ran leaves the question in HUB */
+function fvChoose(i){
+ var b=FV.band, c=b&&b.go[i]; if(!c)return;
+ if(typeof srcVoiceStop==='function')srcVoiceStop();
+ /* a choice that is said for them comes back through fvTake: once, or it presses itself */
+ var was=fvSig(), out; FV.choosing=true; try{out=c.run();}finally{FV.choosing=false;}
+ if(FV.band!==b){fvPaint(); return;}
+ if(out&&out.say)out=out.say;
+ if(HUB.set&&HUB.set.pid===CURP.id)HUB.set.fb=b.k;
+ /* a choice that finished the thing is beat four, which the painter draws */
+ if(fvKept(b)){fvPaint(); return;}
+ if(out&&typeof out==='object'&&out.go){fvShow(b.k,out); fvSay(out.line); return;}
+ var nx=fvSig()!==was?fvAfter():null;
+ if(typeof out==='string'&&out){fvShow(b.k,nx&&nx.line===out?nx:{line:out,go:nx?nx.go:[]}); fvSay(out); return;}
+ if(nx){fvShow(b.k,nx);}
+ fvPaint();}
 /* ONE PRESS. True when it was answered here */
 function fvPress(k){
  cqNamePark();
- if(!FV_SAY[k]||!fvAsks(k))return false;
- var a=HUB.armed, q=HUB.set, was=null, line='';
+ if(!FV_ID[k]||!CURP||HUB.story||hubRunning()||(typeof stSafe==='function'&&stSafe()))return false;
  if(typeof FS!=='undefined'&&FS.up)fsClose();
- /* she has just asked "Want to set up your avatar" (the welcome, ui/cqname.js): the press is that yes, and is
-    not asked a second time */
- if(k==='avatar'&&a&&a.kind==='welcome'&&hubStaged(a)){fvSay(fvYes({btn:k})); return true;}
- /* a second press while its own question is still live says the question again */
- if(a&&a.kind==='set'&&a.k===k&&hubStaged(a)){a.at=Date.now(); line=a.line;}
- else if(q&&q.pid===CURP.id&&q.k===FV_KIND[k]){
-  if(Date.now()-q.at<=HUB_SET_MS&&q.step!=='ready'&&q.step!=='hello'){q.at=Date.now(); line=k==='avatar'?fvAvLine(q.line):q.line;}
-  else was=q;}
+ /* the offer she made is not a press of theirs, so the first press on it opens the button */
+ if(FV.band&&FV.band.k===k&&!FV.band.offered){fvClose(); return true;}
+ /* one voice: whatever is being said or written stops at the press */
+ if(typeof srcVoiceStop==='function')srcVoiceStop();
+ if(SRC_MODEL.pending)srcModelInvalidate();
+ HUB.back=null;
+ var a=HUB.armed, q=HUB.set;
  HUB.ask=HUB_TAP[k]||'';
- if(!line){
-  if(a)hubSetHold(a.kind==='set'?a:null);
-  var stopped=fvStopped(k), old=stopped&&was&&was.step!=='ready'&&was.step!=='hello'?was:null;
-  HUB.set=null;
-  if(stopped&&k!=='audio'){HUB.armed=null; line=fvResume(k,old);}
-  else{
-   line=stopped?'We stopped at picking something to listen to. Pick it up?':k==='audio'?FV_SAY[k].join(' '):hubLn('five_'+k);
-   HUB.armed={at:Date.now(),kind:'five',pid:CURP.id,btn:k,pick:stopped,line:line.replace(/^.*[.?!] (?=[^.?!]*\?$)/,''),nocard:true};}}
- fvSay(line);
+ if(a&&a.kind==='set')hubSetHold(a);
+ var beat;
+ /* its own question still standing, or one stopped part way: back to it */
+ if(a&&a.kind==='set'&&a.k===FV_KIND[k]&&hubStaged(a)){a.at=Date.now(); beat=fvAfter();}
+ else{
+  var same=q&&q.pid===CURP.id&&q.k===FV_KIND[k], live=same&&(k!=='thread'||!fvSet(k))&&Date.now()-q.at<=HUB_SET_MS&&q.step!=='ready'&&q.step!=='hello';
+  var stopped=!showOnly()&&!fvSet(k)&&k!=='audio'&&fvStopped(k);
+  HUB.armed=null;
+  if(live){q.at=Date.now(); beat=fvAfter();}
+  else if(stopped){HUB.set=null; var line=fvResume(k,same&&q.step!=='ready'&&q.step!=='hello'?q:null), now=fvAfter(); beat={line:line,go:now?now.go:fvOwnGo()};}
+  else{HUB.set=null; beat=fvBeat(k);}}
+ if(!beat)return false;
+ fvShow(k,beat);
+ fvSay(beat.line);
  return true;}
 function fvSay(line){
  var p=HUB.pressing, h=HUB.hush; HUB.pressing=true; HUB.hush=true;
- try{hubSay(line); if(SRC_MODEL.pending)srcModelInvalidate();}
- finally{HUB.pressing=p; HUB.hush=h; HUB.ask=''; fvPaint();}}
-/* THE YES. It opens the flow that was already there, at its first question */
+ try{if(line)hubSay(line); if(SRC_MODEL.pending)srcModelInvalidate();}
+ finally{HUB.pressing=p; HUB.hush=h; HUB.ask=''; if(FV.band)FV.band.sig=fvSig(); fvPaint();}}
+/* the yes to an offer SeaQ made herself, said aloud. It opens the flow that was
+   already there, at its first question */
 function fvYes(a){
  var k=a.btn, line='';
- HUB.armed=null; fvMark(k);
- if(k==='audio'){medAudioToggle(); fvPaint(); return '';}
+ HUB.armed=null; FV.band=null; fvMark(k);
+ if(k==='audio'){medAudioGo('day'); fvPaint(); return '';}
  if(k==='avatar'){hubSetFirst(HUB_AV_HELLO_KEY); line=hubSetStart('');}
  else if(k==='release'){hrFirst(); line=hubOpenTalk()?hubQuick('',false,undefined,null,true):hrAsk({});}
  else if(k==='ritual'){hubSetFirst(HUB_RIT_HELLO_KEY); line=hubSetRit('');}
  else {hubThrTurnNo(); line=hubThrAsk({step:'open'},hubLn('th_open'));}
- if(HUB.set&&HUB.set.pid===CURP.id)HUB.set.fb=k;
+ if(HUB.set&&HUB.set.pid===CURP.id){HUB.set.fb=k; FV.band={k:k,pid:CURP.id,line:line,go:fvOwnGo(),answer:null,sig:fvSig()};}
  return line;}
 /* the avatar offered by SeaQ herself, off their first answer or on coming back: the button's own yes and no. A
    first one is dropped by more talk (ui/hubstay.js) */
@@ -186930,6 +187110,7 @@ function fvAvOffer(line,first){
 function fvAnswer(yes){
  var a=HUB.armed; if(!a||a.kind!=='five'||!hubStaged(a))return false;
  HUB.armed=null; HUB.ask=yes?'Yes.':'No.';
+ FV.band=null;
  var line=yes?fvYes(a):a.first?'Okay. Your avatar can wait. Tell me more about that.':hubLn('five_not');
  if(line)fvSay(line);
  return true;}
@@ -186937,18 +187118,40 @@ function fvAnswer(yes){
 function fvTake(v,armed){
  if(!CURP||(typeof srcSafe==='function'&&srcSafe(v)))return false;
  var t=hubNorm(v), a=armed&&armed.kind==='five'&&hubStaged(armed)?armed:null;
+ var b=FV.band&&FV.band.pid===CURP.id?FV.band:null;
  var q=!armed&&HUB.set&&HUB.set.fb&&HUB.set.pid===CURP.id&&Date.now()-HUB.set.at<=HUB_SET_MS?HUB.set:null;
- if((a||q)&&FV_WHAT.test(t)){
-  var k=a?a.btn:q.fb, x=a||q; x.at=Date.now(); if(a)HUB.armed=a;
-  hubSay(fvLong(k)+' '+x.line); fvPaint(); return true;}
+ /* "what is this" speaks his long welcome and leaves the line and the choices where they are */
+ if((b||a||q)&&FV_WHAT.test(t)){
+  var k=b?b.k:a?a.btn:q.fb, x=a||q||(HUB.set&&HUB.set.pid===CURP.id?HUB.set:null); if(x)x.at=Date.now(); if(armed)HUB.armed=armed;
+  hubSay(fvLong(k)+(x&&x.line?' '+x.line:'')); fvPaint(); return true;}
+ /* a choice's words said are the choice pressed */
+ if(b&&!FV.choosing)for(var i=0;i<b.go.length;i++)if(hubNorm(b.go[i].label)===t){if(armed)HUB.armed=armed; fvChoose(i); return true;}
+ if(b&&b.answer&&t){var out=b.answer(v); if(out){fvShow(b.k,{line:out,go:[]}); fvSay(out); return true;}}
+ /* nothing waits on an answer, so "not now" said to a band closes it */
+ if(b&&!armed&&!HUB.armed&&!HUB.set&&(HUB_NO.test(t)||HUBS_STOP.test(t))){fvClose(); hubSay(FV_NOT); return true;}
+ /* A YES TO A NEW BUTTON TAKES THE FIRST CHOICE, which is the best one. He talks to her, and "yeah" after a
+    press went nowhere once the yes and no were gone */
+ /* armed is what hubTake lifted before it got here: a yes to a keep question is that question's */
+ if(b&&!armed&&!HUB.armed&&!HUB.set&&!FV.choosing&&b.go.length&&!showOnly()&&!fvSet(b.k)){
+  if(t==='skip'||t==='later'){fvClose(); hubSay(FV_NOT); return true;}
+  var y=hubSetYes(v); if(HUB_YES.test(t)||HUBS_READY.test(t)||FV_YES.test(t)||y&&!y.rest){fvChoose(0); return true;}}
+ /* other words close a band nothing waits on, and go to the talk */
+ if(b&&!armed&&!HUB.armed&&!HUB.set&&!FV.choosing){FV.band=null; fvPaint(); return false;}
  if(!a)return false;
  var loose=hubSetYes(v), yes=HUB_YES.test(t)||HUBS_READY.test(t)||FV_YES.test(t)||!!loose&&!loose.rest;
  if(!yes&&!HUB_NO.test(t)&&!HUBS_STOP.test(t))return false;
  HUB.armed=a; fvAnswer(yes); return true;}
 
+/* typed to an open band: a choice's words, or a yes, are the band's. Anything else closes a band nothing
+   waits on and is filed as it was before */
+function fvTyped(v){
+ var b=FV.band; if(!b||HUB.armed||HUB.set||!CURP||b.pid!==CURP.id)return false;
+ var t=hubNorm(v);
+ if(b.answer||FV_WHAT.test(t)||b.go.some(function(c){return hubNorm(c.label)===t;})||hubSetYes(v)||HUB_NO.test(t)||/^(?:skip|later)$/.test(t))return hubTry(v);
+ FV.band=null; fvPaint(); return false;}
+
 /* ---------------- on the page ---------------- */
 var FV_RING='<svg class="fb-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="21.25" pathLength="133"/></svg>';
-var FV_ICON={yes:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',no:'<path d="M6 6l12 12M18 6L6 18"/>'};
 /* WHICH SETUP IS OPEN, 1 January: the button whose question is standing, however it was reached, or '' */
 function fvOpen(){
  if(!CURP)return '';
@@ -186960,36 +187163,47 @@ function fvOpen(){
  var q=HUB.set;
  if(q&&q.pid===CURP.id&&now-q.at<=HUB_SET_MS)return id(q.k);
  return document.getElementById('staj')?'audio':'';}
-/* ONE WAY TO STOP ANY OF THEM: the words "not now", said, typed or tapped */
-function fvStop(){
- var k=fvOpen(); if(!k)return;
- if(k==='audio'&&document.getElementById('staj')){medAudioShut(); fvPaint(); return;}
- hubTry('not now'); fvPaint();}
-/* YES AND NOT NOW, WITH OR WITHOUT A MICROPHONE. The yes card is not drawn on this screen, so a person with no
-   microphone was asked a question with nowhere to answer it. Two ring symbols stand over the row while the
-   question waits, laid over the page so nothing moves. The question is spoken and never drawn, his ruling that
-   no text pops up on this screen (tests/cqpress.js caught a first cut that drew it where her voice could not
-   play). A screen reader has it as the pair's own name, and Talk wears its mark when she cannot be heard.
-   Once the setup is under way the X alone stands there, over the same button: one way to stop all five. */
-function fvAskPaint(row,open){
- var a=HUB.armed, ask=!!(a&&a.kind==='five'&&hubStaged(a)), box=document.getElementById('fbask'), key=ask?a:open&&open!=='audio'?open:null;
- if(box&&(!key||box.parentNode!==row||box.__a!==key)){box.remove(); box=null;}
- if(!key)return;
- if(!box){
-  var q=ask?hubSetQ(a):'';
-  box=document.createElement('div'); box.id='fbask'; box.__a=key; box.setAttribute('role','group'); box.setAttribute('aria-label',ask?q:'Stop');
-  var b=function(id,nm,ic){return '<button type="button" id="'+id+'" aria-label="'+nm+'" title="'+nm+'"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+FV_ICON[ic]+'</svg></button>';};
-  /* THE CHECK AND THE X SAY WHAT THEY ANSWER, 1 January, his second talk: they stand over the button that asked,
-     with a stem down to it, and their names carry the question. Still nothing written on this screen */
-  box.innerHTML=ask?b('fbyes','Yes. '+q,'yes')+b('fbno','Not now. '+q,'no'):b('fbstop','Stop. Not now','no');
-  row.appendChild(box);}
- var own=row.querySelector('#'+FV_ID[ask?a.btn:open]);
- if(own&&box.offsetWidth){
-  var mid=own.offsetLeft+own.offsetWidth/2, half=box.offsetWidth/2, x=Math.max(half,Math.min(row.clientWidth-half,mid));
-  box.style.left=x+'px'; box.style.setProperty('--fbx',(mid-x+half)+'px');}}
 /* never over the safety door, a story being told or a release */
 function fvBusy(){return !!(HUB.story||hubRunning()||(typeof stSafe==='function'&&stSafe()));}
 function fvStopMoving(){FV.moved.forEach(function(x){x.cancel();}); FV.moved=[];}
+/* ONE BAND, 2 January: the line and the choices between the circle and the
+   row, laid over the page so nothing moves. It follows the question standing,
+   so an answer said aloud turns the choices as a press does */
+function fvBandPaint(row,busy){
+ var box=document.getElementById('fvband');
+ if(busy||(FV.band&&FV.band.pid!==CURP.id)||S.tab!==TABREAL(TAB.STORY))FV.band=null;
+ var a=HUB.armed;
+ /* a question SeaQ asked herself, off the welcome or coming back, shows as
+    words with that service's choices and never only as sound */
+ if(!FV.band&&!busy&&a&&a.kind==='five'&&a.pid===CURP.id&&hubStaged(a)){
+  var own=fvBeat(a.btn); FV.band={k:a.btn,pid:CURP.id,line:a.line,go:own.go,answer:null,sig:fvSig(),offered:true};}
+ var b=FV.band;
+ if(b&&!FV.choosing&&b.sig!==fvSig()){
+  var kept=fvKept(b);
+  if(kept){
+   /* a question still waiting (a thread's stay or leave) is left waiting */
+   b.had=undefined; b.line=kept.line; b.go=kept.go; b.answer=null; b.sig=fvSig(); fvSay(kept.line); return;}
+  var nx=fvAfter(); b.sig=fvSig();
+  if(nx){b.line=nx.line; b.go=nx.go; b.answer=null;}
+  /* the question is gone and nothing was kept: its choices go with it */
+  else if(!HUB.set&&!HUB.armed)FV.band=b=null;}
+ if(box&&(!b||box.parentNode!==row)){box.remove(); box=null;}
+ if(!b)return;
+ var key=b.k+'|'+b.line+'|'+b.go.map(function(c){return c.label;}).join('|');
+ if(!box){box=document.createElement('div'); box.id='fvband'; box.setAttribute('role','group'); box.innerHTML='<p aria-live="polite"></p><div></div>'; row.appendChild(box);}
+ box.setAttribute('data-k',b.k);
+ if(box.__key!==key){box.__key=key; box.setAttribute('aria-label',b.line);
+  box.firstChild.textContent=typeof srcLineOk!=='function'||srcLineOk(b.line,{kind:'reading'})?b.line:'';
+  box.lastChild.innerHTML=b.go.map(function(c,i){return '<button type="button" class="fv-c" data-fv="'+i+'">'+esc(c.label)+'</button>';}).join('');}
+ /* three equal gaps between the ring's foot, the line, the choices and the row */
+ var face=document.getElementById('srcface')||document.getElementById('stuni'), gap=15;
+ if(face){var f=face.getBoundingClientRect(), r=row.getBoundingClientRect(), foot=f.top+f.height/2+Math.min(f.width,f.height)/2;
+  /* the disc carries an engraved band 44 wide outside its glass (ui/srcface.js), past the face's own box, and
+     the line sat on it */
+  var rim=typeof SrcFace!=='undefined'&&SrcFace.rim&&SrcFace.rim();
+  if(rim&&rim.on)foot=Math.max(foot,f.top+f.height/2+rim.rf+44);
+  gap=Math.max(6,Math.min(15,Math.floor((r.top-foot-72)/3)));}
+ box.style.setProperty('--fv-g',gap+'px');}
 /* ONE SMALL SETTLE, THEN THE NEXT ONE BREATHES THREE TIMES AND STOPS. At the fortieth look three beats and
    silence does not nag */
 function fvSettle(row,k){
@@ -187022,6 +187236,7 @@ function fvPaint(){
  if(busy)fvStopMoving();
  /* its ring takes its own colour while a setup is open, and it chimes once as it opens (ui/sound.js) */
  var open=busy?'':fvOpen();
+ if(FV.band)open=busy?'':FV.band.k;
  if(!fresh&&open&&open!==FV.open&&typeof sfx==='function')sfx('fv_'+open);
  FV.open=open;
  FV_ORDER.forEach(function(k){
@@ -187030,12 +187245,12 @@ function fvPaint(){
   if(!b.querySelector('.fb-ring'))b.insertAdjacentHTML('beforeend',FV_RING);
   var o=open===k?'1':'0';
   if(b.getAttribute('data-set')!==v||b.getAttribute('data-open')!==o){b.setAttribute('data-set',v); b.setAttribute('data-open',o);
-   b.setAttribute('aria-description',o==='1'?'Open now':on?'Set up':'Not set up');}
+   b.setAttribute('aria-description',o==='1'?'Open now':on?'Done before':'Not started');}
   /* a finish inside a release or a story settles once it is over, so what was seen is not moved on until then */
   if(fresh||!(k in FV.seen))FV.seen[k]=on;
   else if(!busy&&row.getClientRects().length){if(on&&!FV.seen[k])done=k; FV.seen[k]=on;}});
  if(done)fvSettle(row,done);
- fvAskPaint(row,open);
+ fvBandPaint(row,busy);
  hubBackTick();
  fvSpace(row);}
 /* started is read off the question standing, however it was reached, so a setup begun by voice and stopped is
@@ -187049,7 +187264,7 @@ function fvNameStop(){
  if(cqCallName()){CQN.parked=null; return;}
  var talk=String(typeof ST_TEXT==='string'?ST_TEXT:'')+'|'+HUB.draft;
  var held=S.tab!==TABREAL(TAB.STORY)||showOnly()||fvBusy()||document.hidden||(HUB.armed&&hubStaged(HUB.armed))
-  ||(HUB.set&&HUB.set.pid===CURP.id&&Date.now()-HUB.set.at<=HUB_SET_MS)||SRC_MODEL.pending||SRC_VOICE.el||SRC_VOICE.pendingAbort
+  ||(HUB.set&&HUB.set.pid===CURP.id&&Date.now()-HUB.set.at<=HUB_SET_MS)||FV.band||SRC_MODEL.pending||SRC_VOICE.el||SRC_VOICE.pendingAbort
   ||document.getElementById('staj')||MEDP.on||(typeof FS!=='undefined'&&FS.up)||(typeof OB!=='undefined'&&OB.open);
  if(held||FV.sayN!==HUB.sayN||FV.text!==talk){FV.sayN=HUB.sayN; FV.text=talk; FV.quietAt=Date.now(); return;}
  /* one question at a time: while her last line is a question they are still on, it is not a stop */
@@ -187070,9 +187285,14 @@ if(typeof document!=='undefined'){
   /* a ring colour each while its setup is open (the team's pick off the seat colours, which both lights carry) */
   '#stcd-thread{--fb-c:var(--eye)}#stqrlaunch{--fb-c:var(--root)}#stcd-avatar{--fb-c:var(--solar)}#stcd-ritual{--fb-c:var(--heart)}#stcd-audio{--fb-c:var(--throat)}',
   '.st-qrl>.st-qrl-btn[data-set][data-open="1"]>.fb-ring{stroke:var(--fb-c);stroke-width:2.5;stroke-dasharray:none}',
-  '#fbask{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);z-index:5;display:flex;gap:16px}',
-  '#fbask::after{content:"";position:absolute;top:100%;left:var(--fbx,50%);width:1px;height:12px;background:var(--ink)}',
-  '#fbask button{width:var(--tap);height:var(--tap);flex:0 0 auto;display:flex;align-items:center;justify-content:center;border:1px solid var(--ink);border-radius:999px;background:var(--bg,var(--tw-raise,#fff));color:var(--ink);cursor:pointer;padding:0}',
+  '#fvband{position:absolute;bottom:calc(100% + var(--fv-g,15px));left:50%;transform:translateX(-50%);z-index:5;width:min(720px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:center;gap:var(--fv-g,15px);text-align:center;color:var(--ink);animation:fvIn .16s ease .1s both}',
+  '#fvband>p{margin:0;font-size:20px;line-height:28px;font-weight:500}',
+  '#fvband>div{display:flex;justify-content:center;gap:16px;width:100%;animation:fvIn .16s ease .25s both}',
+  '#fvband .fv-c{flex:0 1 224px;min-width:0;height:44px;padding:0 8px;border-radius:999px;border:1.5px solid var(--fb-c,var(--ink));background:var(--bg,var(--tw-raise,#fff));color:var(--ink);font:500 16px/20px inherit;font-family:inherit;cursor:pointer}',
+  '#fvband[data-k=thread]{--fb-c:var(--eye)}#fvband[data-k=release]{--fb-c:var(--root)}#fvband[data-k=avatar]{--fb-c:var(--solar)}#fvband[data-k=ritual]{--fb-c:var(--heart)}#fvband[data-k=audio]{--fb-c:var(--throat)}',
+  '@keyframes fvIn{from{opacity:0}to{opacity:1}}',
+  '@media (prefers-reduced-motion:reduce){#fvband,#fvband>div{animation:none}}',
+  '@media(max-width:720px){#fvband{gap:8px}#fvband>p{font-size:18px;line-height:26px}#fvband>div{gap:8px}#fvband .fv-c{height:52px;font-size:15px}}',
   /* the row 40 in from the frame's foot, the corner symbols' own inset from its top. Their sides are held to the
      comp (tests/storycq.js B19) and are left where they are */
   '@media(min-width:721px){#story .cq-bare .st-qrl{margin-bottom:21px}}',
@@ -187080,8 +187300,9 @@ if(typeof document!=='undefined'){
  ].join('\n');
  document.head.appendChild(fvCss);
  addEventListener('click',function(e){
-  var b=e.target&&e.target.closest?e.target.closest('#fbyes,#fbno,#fbstop'):null; if(!b)return;
-  e.preventDefault(); if(b.id==='fbstop')fvStop(); else fvAnswer(b.id==='fbyes');});
+  var b=e.target&&e.target.closest?e.target.closest('#fvband .fv-c'):null; if(!b)return;
+  e.preventDefault(); e.stopPropagation(); fvChoose(+b.getAttribute('data-fv'));});
+ addEventListener('keydown',function(e){if(e.key==='Escape'&&FV.band){e.preventDefault(); fvClose();}});
  addEventListener('resize',fvPaint);
  setInterval(function(){if(!CURP)return; fvStarted(); fvPaint(); fvNameStop();},300);}
 
@@ -194930,5 +195151,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="016084931"></div>
+<div id="eof" hidden data-len="016101616"></div>
 </body></html>
