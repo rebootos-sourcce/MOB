@@ -154,7 +154,7 @@ function avmRefine(st){
   return '<div class="avr-g'+(on?' avr-open':'')+'">'+avmBtn('avr-r','law|'+A.b,avmDisc(k,s?s.ig:0,34,'#FFFFFF')+'<span class="avr-n">'+esc(A.nm)+'</span><span></span>','data-avlaws="'+esc(A.b)+'" aria-expanded="'+on+'"')
    +(on?'<div class="avr-bd">'+SI.filter(function(l){return l.b===A.b;}).map(function(l){
      var rd=!st.r.unread&&lawIn(l.nm), v=Math.max(0,Math.min(10,+S.law[l.nm]||0));
-     return '<div class="avr-law"><span'+unpAttr(l.nm)+'>'+esc(l.nm)+'</span><i role="img" aria-label="'+esc(l.nm)+(rd?', '+v.toFixed(1)+' of 10':', not read yet')+'">'+(rd?'<b style="width:'+(v*10).toFixed(1)+'%;background:'+PAL_FIELD[A.b]+'"></b>':'')+'</i></div>';}).join('')+'</div>':'')+'</div>';}).join('');
+     return '<div class="avr-law"><span'+unpAttr(l.nm)+'>'+esc(l.nm)+'</span><i role="img" aria-label="'+esc(l.nm)+(rd?', '+v.toFixed(1):', not read yet')+'">'+(rd?'<b style="width:'+(v*10).toFixed(1)+'%;background:'+PAL_FIELD[A.b]+'"></b>':'')+'</i></div>';}).join('')+'</div>':'')+'</div>';}).join('');
  return h+'</div></div>';}
 
 /* what stands open in each card the first time it is seen: the first side with a term on it, the main quest, the heart's laws */
