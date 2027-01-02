@@ -35,10 +35,10 @@ const BODY=['addr','npath','flow','nadi','mer'], PAT=['sab','cx','hy','sup','mas
    if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>45)n++;}return n;},k);
  await set([]); await grab('clean');
  const c=await p.evaluate(()=>({cards:document.querySelectorAll('#bmseatp .bm-sp').length,say:document.getElementById('insight').innerText.trim().length,
-   doors:document.querySelectorAll('#insight [data-start]').length}));
+   doors:document.querySelectorAll('#insight [data-start]').length,next:document.querySelectorAll('#insight [data-restpart]').length}));
  const v=await vivid('clean');
  /* the Front title underline is the one coloured thing on a clean canvas, about 120 pixels */
- ok(v<200&&c.cards===0&&c.say>40&&c.doors===4,'BO1 every switch off: '+v+' coloured pixels, '+JSON.stringify(c));
+ ok(v<200&&c.cards===0&&c.say>40&&c.doors===0&&c.next>=1,'BO1 every switch off: '+v+' coloured pixels, '+JSON.stringify(c));
  for(const k of BODY.concat(PAT)){
   await set([k]); await grab('one'); const d=await diff('one','clean');
   await set([]); await grab('back'); const r=await diff('back','clean');
