@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8342 a961fb14 2027-01-02 03:18"><head><meta charset="utf-8">
+<html lang="en" data-build="v0 0021a1a6c 2027-01-02 03:48"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13995,6 +13995,13 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:var(--tw-
 /* under 1000 high all seven rows still stand in sight, and shorter than that the bar says there is more */
 @media (min-width:901px) and (max-height:999px){#avrail :is(.avr-sub,.avr-go){height:68px;gap:4px}#avrail .avr-sub svg{width:32px;height:32px}#avrail .avr-r,#avrail .avr-purpose .avr-r{height:44px}}
 @media (min-width:901px) and (max-height:999px){.avr-rows,.avr-sheet{scrollbar-width:thin;scrollbar-color:var(--am) transparent}:is(.avr-rows,.avr-sheet)::-webkit-scrollbar{display:block;width:6px}}
+/* 800 high is a common laptop: everything over the seven points draws in, so Sacral and Root are not left under the screen's
+   foot. No press goes under 44 */
+@media (min-width:901px) and (max-height:860px){#avrail .avr-tile{height:48px;gap:2px}.avr-bar{margin:6px 0}
+.avr-sw{height:52px}#avrail .avr-half{height:44px}#avrail .avr-half.avr-on{height:52px;font-size:18px}
+#avrail .avr-card{padding-top:8px;padding-bottom:8px}#avrail .avr-three{margin-bottom:8px}#avrail :is(.avr-sub,.avr-go){height:52px;gap:0}#avrail .avr-sub svg{width:28px;height:28px}
+/* Whole's own words stay on one line here, the next one cut at the edge and swiped to: two lines of them put Root under the foot */
+.avr-rows [data-avrow=whole]+.avr-bd .avr-tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.avr-rows [data-avrow=whole]+.avr-bd .avr-tg{flex:none}}
 @container (max-width:320px){#avrail .avr-tile{font-size:13px;letter-spacing:-.03em}}
 #avrail{display:flex;flex-direction:column}
 
@@ -193856,5 +193863,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015992761"></div>
+<div id="eof" hidden data-len="015993606"></div>
 </body></html>
