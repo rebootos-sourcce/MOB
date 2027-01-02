@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8541 2b55fc3d 2027-01-02 15:32"><head><meta charset="utf-8">
+<html lang="en" data-build="v8547 2e87ec66 2027-01-02 16:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -107111,6 +107111,18 @@ function bmMerLoad(){
      if(!out.worst||q[2]>out.worst.q[2])out.worst=at;});});});});});
  return (BM.merLoad=out);}
 function bmMerState(l){return l<2?'open':nerve5Of(l).k;}
+/* THE HEAT UNDER THE LINES, 2 January: the Meridians switch brings up the body's own heat, and only along the lines.
+   The same picture bmChargeRebuild makes, cut to the lines once for a reading */
+var BMMERHEATW=1.4, BMMERHEATS=6;
+function bmMerHeat(L,v){
+ var K=L.heat||(L.heat=[]); if(K[v]!==undefined)return K[v];
+ var src=BMG.cheat&&BMG.cheat[v]; if(!src)return (K[v]=null);
+ var s=BMMERHEATS, c=document.createElement('canvas'); c.width=Math.ceil(BMCOLS*BMU*s); c.height=Math.ceil(BMROWS*BMU*s);
+ var x=c.getContext('2d'); x.imageSmoothingEnabled=true; x.imageSmoothingQuality='high'; x.drawImage(src,0,0,c.width,c.height);
+ x.globalCompositeOperation='destination-in'; x.setTransform(s,0,0,s,-(BMXA+bmVX(v))*s,-BMYA*s);
+ x.lineCap='round'; x.lineJoin='round'; x.lineWidth=BMMERHEATW; x.strokeStyle='#000'; x.beginPath();
+ L.by[v].forEach(function(line){line.pts.forEach(function(q,i){x[i?'lineTo':'moveTo'](q[0],q[1]);});}); x.stroke();
+ return (K[v]=c);}
 function bmDrawMerLoad(g,v){
  if(!BM.r||BM.r.unread)return;
  var L=bmMerLoad(), px=1/BM.pa.cam.z, calm=bmCalm(), sel=BM.merSel&&BM.merSel.code;
@@ -107133,6 +107145,9 @@ function bmDrawMerLoad(g,v){
    flush();});
   kept[v]={key:key,B:B};}
  g.save();g.clip(BMG.body[v]);g.lineJoin='round';
+ /* with Flow off the whole body's heat is already under them */
+ var heat=!BM.ov.on.heat&&bmMerHeat(L,v);
+ if(heat){g.imageSmoothingEnabled=true;g.drawImage(heat,BMXA+bmVX(v),BMYA,BMCOLS*BMU,BMROWS*BMU);}
  Object.keys(B).forEach(function(id){var q=B[id];
   g.lineCap='round';g.strokeStyle=bmRgba(q.col,.13*q.on);g.lineWidth=wide[q.k]*3*px;g.stroke(q.glow);
   g.lineCap='butt';if(q.dash)g.setLineDash([5*px,3*px]);
@@ -196606,5 +196621,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="016214364"></div>
+<div id="eof" hidden data-len="016215535"></div>
 </body></html>
