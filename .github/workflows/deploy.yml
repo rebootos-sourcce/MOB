@@ -782,6 +782,8 @@ jobs:
           - { gate: cqwelcome, timeout: 20, command: node tests/cqwelcome.js }
           # the five buttons, 31 December (tests/fivebuttons.js): a first press asks before it starts, the ring shows what is set up, the name question is parked
           - { gate: fivebuttons, timeout: 20, command: node tests/fivebuttons.js }
+          # five starter days, 2 January (tests/starter.js): offered to a new person, nothing starts without a press, one a day
+          - { gate: starter, timeout: 20, command: node tests/starter.js }
           # the first session, 24 December: a new person's story, release and act, the award and the one next step after each (tests/firstsession.js)
           - { gate: firstsession, timeout: 20, command: node tests/firstsession.js }
           # the first talk, typed, 25 December: commands stay out of the story, no second hello, five lengths, a reload shown (tests/firsttalk.js)

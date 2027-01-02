@@ -120,6 +120,24 @@ var PRACTICE=[
     step done. With none left it is not offered (ritRefineOpen). Last in the
     list, so it is never the practice a seat calls for ahead of one already
     there. own: it is the person's to add and no seat calls for it (ritFor). */
+ /* THE FIVE STARTER DAYS, 2 January, his order: "Starter rituals", one a day for a new person, five minutes each.
+    They are the five pitched to him on 1 January from his own techniques. own: they are the person's to add,
+    so no seat calls one and nothing he already has is reordered (engine/starter.js reads which day it is) */
+ {own:1, k:'s_land', nm:'Land', track:'Body', min:5, tier:1,
+  d:'Ten out breaths, each one longer.',
+  how:'Sit with both feet on the floor. Picture a balloon in your belly. Breathe out ten times, each breath longer than the one before. Take with you: I am here.'},
+ {own:1, k:'s_count', nm:'Count to 20', track:'Mind', min:5, tier:1,
+  d:'Count your out breaths to 20.',
+  how:'Sit up. Count each out breath, up to 20. When your mind wanders, go back to zero. Take with you: I can start again.'},
+ {own:1, k:'s_spot', nm:'One Tight Spot', track:'Somatic', min:5, tier:1,
+  d:'One tight place. Say: I surrender.',
+  how:'Sit or lie down. Find the one tightest place in your body. Each time you breathe out, say: I surrender. Let the place be as it is. Take with you: I can let this be here.'},
+ {own:1, k:'s_putdown', nm:'Put It Down', track:'Mind', min:5, tier:1,
+  d:'Four words for one thing you carry.',
+  how:'Sit with your hands open. Think of one thing you are carrying. Say these in turn, a few breaths on each: letting go, giving up, surrender, forgive. Take with you: I put it down for today.'},
+ {own:1, k:'s_pick', nm:'Pick One', track:'Mind', min:5, tier:1,
+  d:'One intention for the day.',
+  how:'Stand up. Say one thing you mean to do or be today, out loud, in a few words. Take three breaths on it. Take with you the words you said.'},
  {own:1, k:'refine', nm:'Refine CQ', track:'Somatic', min:1, tier:1,
   d:'One CQ question, answered with SeaQ.',
   how:'Press Answer on the ritual, or open Refine CQ on the Avatar page.'}
