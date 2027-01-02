@@ -384,6 +384,8 @@ BROWSER = {
     'hubdel': ('node tests/hubdel.js', 20),
 # set up in the talk, 24 December, owner ruling (tests/hubsetup.js).
     'hubsetup': ('node tests/hubsetup.js', 20),
+# the setup keeps its place, 31 December (tests/hubstay.js): the owner's own talk, loose yeses and wandering off.
+    'hubstay': ('node tests/hubstay.js', 20),
 # CQ's exam, 24 December, the stand in model only (tools/cqexam.js --gate).
     'hubtalk': ('node tests/hubtalk.js', 20),
 # the pluck, 24 December: sixty invented talks headless (tests/pluck.js), and the page's half, one voice a turn (tests/pluckpage.js).
@@ -425,6 +427,8 @@ BROWSER = {
     'storyname': ('node tests/storyname.js', 20),
 # CQ asks what to call them, once, 26 December (tests/cqname.js).
     'cqname': ('node tests/cqname.js', 20),
+# the first time with SeaQ and the five buttons, 1 January (tests/seaqfirst.js).
+    'seaqfirst': ('node tests/seaqfirst.js', 20),
 # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js).
     'cqwelcome': ('node tests/cqwelcome.js', 20),
 # the five buttons ask before they start and show their state, 31 December (tests/fivebuttons.js).

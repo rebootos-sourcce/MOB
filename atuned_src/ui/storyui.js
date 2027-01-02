@@ -2442,6 +2442,7 @@ var SRC_OPEN='What\u2019s going on?';
 function srcOpen(){
  var hi=cqWelcomeLine(); if(hi)return hi;
  var ask=cqNameQuestion(); if(ask)return ask;
+ var back=cqBackLine(); if(back)return back;
  return cqHelloSay(srcHelloLine(),cqCallName());}
 /* ONE HELLO A VISIT: the screen draws the opener many times and the voice says the line it shows, and a talk that
    runs past noon keeps its own. The last visit's line is kept in the browser store, never on the record */
@@ -5387,7 +5388,9 @@ function srcFresh1(q,u){
  if(q.length>70||srcHanging(q,u.t)||SRC_DEEP_LINE.test(q)||/\b(?:cost|pays|protecting|come up twice|again)\b/i.test(q)||srcAskOff()&&/\?/.test(q))return false;
  var now=cqStems(u.t), old=cqStems(srcMine(u).filter(function(t){return t!==u.t;}).join(' '));
  return !cqStems(q).some(function(w){return w.length>3&&old.indexOf(w)>=0&&now.indexOf(w)<0&&!/^(?:what|happen|then|next|sorry|that|this|your|like)/.test(w);});}
-function srcStand(row,forAI){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
+/* after a hurt the device's own line stays with them (cqStayLine, ui/cqname.js) */
+function srcStand(row,forAI){var took=srcStandOwn(row,forAI); cqStayLine(row); return took;}
+function srcStandOwn(row,forAI){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
  if(cqBeatQuiet(srcBeatFor(u))||CQ_AGAIN.test(String(u.t||'').toLowerCase())){srcBeatLand(row); return true;}
  /* HER OWN CHECKED QUESTION STANDS, 27 December: the stand-in was writing over it, so with no written reply she
     stopped asking where in the body and nothing could be placed */
@@ -10136,8 +10139,9 @@ function srcFirstTap(e){
  if(t&&t.closest&&t.closest(SRC_TAP_SKIP))return;
  if(typeof stSafe==='function'&&stSafe())return;
  setTimeout(function(){
-  /* words a reload brought back stay silent, and a first tap does not greet over them */
-  if(SRC_OPENED||srcSpokenTo()||STV.held||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
+  /* words a reload brought back stay silent, and a first tap does not greet over them. A setup left half done is
+     still picked up (cqBackLine, ui/cqname.js): it asks about the setup and leaves the words where they are */
+  if(SRC_OPENED||srcSpokenTo()||(STV.held&&!(cqCallName()&&cqBackKind()))||ST_WANT_LISTEN||ST_LISTEN||STV.typed||stSafe()||srcVoiceWhyNot())return;
   if(typeof tutOpenNow==='function'&&tutOpenNow())return;
   if(typeof S==='undefined'||S.tab!==TAB.STORY)return;
   if(typeof OB!=='undefined'&&OB.open)return;
@@ -10723,7 +10727,7 @@ function stSrcSpeak(line,o){
  var offerSaid=(line==null&&!stSafe()&&!!SRC_THR.pending&&text===SRC_THR.pending.say);
  var offerRow=SRC_THR.pending;
  if(line==null&&!stSafe()&&typeof talkrSaid==='function')talkrSaid(text);
- var hello=(line==null&&!stSafe()&&cqWelcomeIs(text));
+ var hello=(line==null&&!stSafe()&&(cqWelcomeIs(text)||cqBackIs(text)));
  var opener=hello||(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||cqHelloIs(text)||text===CQN_ASK||offerSaid));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
@@ -10734,7 +10738,7 @@ function stSrcSpeak(line,o){
    if(played&&text===CQN_ASK){CQN.heard=CURP.id; cqNameSpend();}
    if(!ended&&attempt===SRC_WELCOME_ATTEMPT){SRC_WELCOME_ACTIVE=0;if(!played&&!srcWelcomeTalked())SRC_OPENED=false;}
    /* the welcome is long: the time to answer it counts from its end */
-   if(hello&&HUB.armed&&HUB.armed.kind==='welcome')HUB.armed.at=Date.now();
+   if(hello&&HUB.armed&&(HUB.armed.kind==='welcome'||HUB.armed.kind==='five'))HUB.armed.at=Date.now();
    /* the offer is spent when it was heard, never when it was only drawn */
    if(played&&!ended&&cqHelloIs(text))srcHelloNext();
    if(played&&offerSaid){try{srcThrTold(offerRow.took?thrAsked(offerRow.pid,offerRow.took,Date.now(),true,srcThrOff()):offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
@@ -10905,7 +10909,7 @@ function stSrcSpeak(line,o){
    if(o.welcome&&o.welcomeAttempt===SRC_WELCOME_ATTEMPT)SRC_WELCOME_HEARD=true;
    if(peerTicket)srcTimingMark('firstAudio',peerTicket.timing);
    /* owed once: spent, and its question open, from the first sound */
-   if(hello)cqWelcomeHeard(text);
+   if(hello){if(cqBackIs(text))cqBackHeard(text); else cqWelcomeHeard(text);}
    a._playedAt=performance.now(); srcVoiceFirstSound(a);
    /* she is being heard, so nothing is owed on this turn's clock */
    if(peerTicket)srcWaitEnd();

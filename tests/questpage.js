@@ -135,7 +135,7 @@ const ask = (p, t) => p.evaluate(t => { const was = SRC_CHAT.length; HUB.done = 
   const a3 = await ask(p, 'change my level to 3'); ok(a3.line === 'Set your quest to level 3?' && a3.armed === 'questlevel' && J(await disk(p)) === at0, 'change my level asks first: ' + a3.line);
   const a4 = await ask(p, 'yes'); const l4 = (await disk(p)).runs[0].steps.slice(-1)[0];
   ok(a4.line === 'It is at level 3.' && l4.act === 'level' && l4.level === 3 && l4.by === 'person', 'and their yes writes it, as theirs');
-  const a5 = await ask(p, 'change my level'); ok(/^Which level: 1, 2 or 3\?$/.test(a5.line), 'with no number it asks which: ' + a5.line);
+  const a5 = await ask(p, 'change my level'); ok(/^Which level feels right, 1, 2 or 3\?$/.test(a5.line), 'with no number it asks which: ' + a5.line);
   await ask(p, 'pause my quest'); const at1 = J(await disk(p)); await ask(p, 'no'); ok(J(await disk(p)) === at1, 'a no to pause writes nothing');
   await ask(p, 'pause my quest'); const a6 = await ask(p, 'yes'); ok(/^Paused/.test(a6.line) && (await disk(p)).runs[0].steps.slice(-1)[0].act === 'paused', 'pause my quest: ' + a6.line);
   ok(!/quest/i.test(await p.evaluate(() => JSON.stringify(srcPersonBrief({ first: 'Sam' })))), 'a paused quest is no line in the notes');

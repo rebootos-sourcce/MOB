@@ -46,6 +46,15 @@ names and places are taken out first, one switch turns off everything SeaQ
 sends to OpenAI, and it starts on. It comes back to him only if something
 breaks or something new would be sent.
 
+## First time with SeaQ: one question, then one first thing (1 January 2027, team's pick)
+
+He typed that after the Summary the person goes to SeaQ, which greets them and starts their experience without dragging. OVERRIDDEN from 28 December: the welcome no longer offers "set up your avatar, or talk" in one breath. The pick, open to his correction:
+
+- The welcome ends on one thing: what their own answers put lowest, or with nothing known, "I don't know anything about you yet. What's been on your mind this week?"
+- Their answer is met with one line written by the app, not the model, and the avatar is offered. A yes starts it, a no is a no, and anything else is talk.
+- Coming back with a setup half done, SeaQ says "Welcome back" and asks about that setup once a day. The avatar never begun is asked about once.
+- Each of the five buttons has its own short chime and ring colour while its setup is open. One mark stops any of them.
+
 ## A story may go to the AI, never who told it. Ruled 1 January 2027
 
 OVERRIDES the ruling under it, the same morning. He typed: "I don't care if OpenAI has it, but I don't want them to have the information of the user." Then: "It's that they get the user's data without the user's information being attached to it. ... We can still say, your story is sent without your user identification. For us to get better quality answer."

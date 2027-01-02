@@ -101,7 +101,7 @@ function hdayLive(){
   &&x.after===(SRC_CHAT[SRC_CHAT.length-1]||null));}
 function hdayRead(){
  HUB.unseen=true;
- var now=Date.now(), r=computeSeen(), own=showOnly()?'That\u2019s '+hubExName()+'\u2019s record.':'';
+ var now=Date.now(), r=computeSeen(), own=showOnly()?'This is a worked example.':'';
  HDAY=null;
  var did=hdayDid(now), next=hdayNext(r,now);
  /* a record with nothing read yet still says what they did today */

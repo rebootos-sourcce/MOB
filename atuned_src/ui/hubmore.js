@@ -49,7 +49,7 @@ function hubTopicNext(n){
 function hubTopicSay(n,lead){
  var x=hubTopicNext(n); if(!x)return null;
  hubTopicSet(n.i);
- if(x.k==='offer')HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:{name:'quick-release',intent:'qr',arg:''},ids:[n.i],heard:String(HUB.ask||'release it').trim()};
+ if(x.k==='offer')HUB.armed={at:Date.now(),kind:'ask',pid:CURP.id,net:{name:'quick-release',intent:'qr',arg:''},ids:[n.i],named:true,heard:String(HUB.ask||'release it').trim()};
  return {say:(x.k==='offer'||x.k==='end'?'':lead)+x.t,kind:x.k==='offer'?'reading':'define'};}
 /* the ask (engine/hubintent.js, card explain): arg is the address they named,
    or nothing for "that", and it.how is mean, theme, more or why */

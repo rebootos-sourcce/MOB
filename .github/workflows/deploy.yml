@@ -719,6 +719,8 @@ jobs:
           - { gate: hubdel, timeout: 20, command: node tests/hubdel.js }
           # set up in the talk, 24 December, owner ruling (tests/hubsetup.js): the avatar and the ritual are set up from the Story's symbols, one question at a time, saved only on a yes
           - { gate: hubsetup, timeout: 20, command: node tests/hubsetup.js }
+          # the setup keeps its place, 31 December (tests/hubstay.js): a loose yes is a yes, wandering off never drops it, what is released is named before how long
+          - { gate: hubstay, timeout: 20, command: node tests/hubstay.js }
           # CQ's exam and the notes it is given, 24 December (CQ design, D8): the six talks and the 34 plain asks
           # with a stand in model (tools/cqexam.js --gate never reaches a live one), and two people in one browser,
           # neither told the other's release (tests/personbrief.js, nightly until now).
@@ -764,6 +766,8 @@ jobs:
           - { gate: phonespace, timeout: 20, command: node tests/phonespace.js }
           # CQ asks what to call them, once, 26 December (tests/cqname.js)
           - { gate: cqname, timeout: 20, command: node tests/cqname.js }
+          # the first time with SeaQ, 1 January (tests/seaqfirst.js): a new and a returning person end to end, and the five buttons with a chime and a ring each
+          - { gate: seaqfirst, timeout: 20, command: node tests/seaqfirst.js }
           # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js)
           - { gate: cqwelcome, timeout: 20, command: node tests/cqwelcome.js }
           # the five buttons, 31 December (tests/fivebuttons.js): a first press asks before it starts, the ring shows what is set up, the name question is parked

@@ -28,7 +28,7 @@ function hrFirst(){
  return true;}
 /* nothing this release could work on, and not because it was all done today */
 function hrBare(){return !qpgIds('release').length&&!Object.keys(relDayRead()).length;}
-function hrAsk(x,line){return hubSetAsk(Object.assign({k:'rel',step:'story'},x),line||HUB_REL_ASK);}
+function hrAsk(x,line){return hubSetAsk(Object.assign({k:'rel',step:'story'},x),line||hubLn('rel_ask'));}
 /* what a bare ask for a release is answered with before anything is picked, or '' */
 function hrOpening(audio,n){
  /* two asks in one breath are answered together, and the explanation is not folded into one */
@@ -48,11 +48,12 @@ function hrTake(v,armed){
  if(HUB_NO.test(t)||HUBS_STOP.test(t))return say('Okay. It\'s here when you want it.');
  if(HUB_YES.test(t))return say(hrAsk(q,'Tell me what happened.'));
  if(HUBS_AGAIN.test(t))return say(hrAsk(q,q.line));
- if(hubIntent(v,{running:hubRunning()})||HUBS_ASK.test(t))return false;
- if(hubSmall(v))return say(hrAsk(q,HUB_REL_ASK));
+ if(hubIntent(v,{running:hubRunning()}))return false;
+ if(HUBS_ASK.test(t))return hubSetOff(q,false,'ask');
+ if(hubSmall(v))return say(hrAsk(q));
  var story=(q.told?q.told+' ':'')+String(v).trim(), found=qrFoundFromText(story).length, tries=q.tries||0;
  if(!found&&(tries<2||!qpgIds(story).length))
-  return say(hrAsk({audio:q.audio,n:q.n,told:story,tries:tries+1},tries?'Name the feeling, like fear or anger.':'What did that leave you feeling?'));
+  return say(hrAsk({audio:q.audio,n:q.n,told:story,tries:tries+1},tries?'What was the feeling in it, fear, anger or something else?':hubSetFit([hubSetPhrase(story)?hubSetQt(hubSetPhrase(story),'your story')+'. '+hubLn('rel_feel'):'',hubLn('rel_feel')])));
  /* NOT PUT ON THE STORY YET. A line added there is a turn of the talk and gets a reply of its own over
     this one, so it is held for the yes, which keeps it (hubStarted, ui/hub.js). A no keeps nothing. */
  var line=hubQuick(story,q.audio,q.n), a=HUB.armed;
@@ -71,4 +72,8 @@ function hrOffer(){
  HUB.armed={at:Date.now(),kind:'again',pid:CURP.id};
  return ' '+HUB_REL_MORE;}
 /* the last run's card is still up: it is closed for the next one */
+/* the yes to what SeaQ named: now how long. A no asks what instead (hubQuick, ui/hub.js) */
+cqPlug({id:'release',job:{relwhat:{staged:function(){return true;},
+ run:function(a){HUB.armed=Object.assign({},a,{kind:'count',at:Date.now()}); return 'Okay. '+hubHowLong();},
+ no:function(a){return hrAsk({audio:a.audio},'Okay. '+hubLn('rel_ask'));}}}});
 cqPlug({id:'release',job:{again:{run:function(){if(hubRunning())relClose(); return hrAsk({});},no:'Okay. Have a great day.',staged:function(){return true;}}}});
