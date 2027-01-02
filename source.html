@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8378 1a12906c 2027-01-02 04:13"><head><meta charset="utf-8">
+<html lang="en" data-build="v8386 a520c2d0 2027-01-02 04:42"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -13396,6 +13396,24 @@ html body.tab-field .lb[aria-pressed="true"]::before{background:var(--tw-ink-fil
    (rgba 223,204,126) that reads beige on Snow. Snow is the only lighting and has no cream: the
    card is white on the plate with a hairline, and its sticky Back bar fades to the same white. */
 html body #rpanel .rd-card{background:var(--tw-raise,#FFFFFF);border:1px solid var(--tw-hair-10,rgba(27,23,20,.10));box-shadow:none}
+/* A BODY PART'S CARD IS THE PANEL, 2 January (ui/map.js bmRegionDrill): no sheet inside the panel, nothing above
+   it, and it fits. The reading it stands over comes back when it is put down. */
+html body.tab-energy #rpanel:has(#rdrill .bm-card) #insight{display:none!important}
+html body.tab-energy #rpanel .rd-card:has(.bm-card){background:transparent;border:0;padding:0;margin:4px 0 0}
+html body.tab-energy #rpanel .rd-card:has(.bm-card) .rd-top{background:none;position:static}
+html body.tab-energy #rpanel .rd-card:has(.bm-card)>#rdx{display:none}
+.bm-card{display:flex;flex-direction:column;gap:14px}
+.bm-card .cp-nm{margin:0}
+.bm-sides{display:flex;gap:6px}
+.bm-sides button{flex:1;min-height:44px}
+.bm-line{margin:0;font-size:15px;line-height:22px;color:var(--ink)}
+.bm-val{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;color:var(--ink)}
+.bm-val b{margin-left:auto;font-size:24px;font-weight:700}
+html body #rpanel .bm-val .nv5,html body #rpanel .bm-val .nv5 svg{flex:0 0 28px;width:28px;height:28px;align-self:center;transform:none}
+.bm-go{min-height:48px;width:100%}
+.bm-more>summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600;color:var(--ink);list-style:none;border:1px solid var(--edge-2);border-radius:22px}
+.bm-more>summary::-webkit-details-marker{display:none}
+.bm-more[open]>summary{margin-bottom:10px}
 html body #rpanel .rd-card .rd-top{background:linear-gradient(var(--tw-raise,#FFFFFF) 72%,rgba(255,255,255,0))}
 html body.tab-field #fdock{flex:1 0 auto;display:flex;flex-direction:column;margin:0;padding:0;min-height:0}
 html body.tab-field #frows{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;margin:0}
@@ -13942,6 +13960,12 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:var(--tw-
 #avrail .avr-sub,#avrail .avr-go{height:84px;border-radius:14px;color:#15110F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;line-height:18px}
 #avrail .avr-go{background:var(--ab);gap:12px}#avrail .avr-go svg{width:26px;height:26px;stroke-width:1.7}#avrail .avr-go.avr-on{background:var(--tw-ink-fill,#1B1714);color:var(--tw-on-ink,#FFFFFF)}
 #avrail .avr-sub.avr-on{box-shadow:0 0 0 2px var(--af),0 0 0 5px var(--at)}
+/* Warrior, Creator and Leader are small tags, the mark and the word on one line, 2 January 2027 (his words: "these tag icons
+   are just taking up a lot of fucking space. What if we have 6 of them"). Six take two rows inside the height three took */
+#avrail .avr-three>.avr-sub{height:44px;flex-direction:row;gap:4px;border-radius:999px;font-size:14px;white-space:nowrap;min-width:0}
+#avrail .avr-three>.avr-sub svg{width:16px;height:16px;flex:none}
+.avr-three:has(>.avr-sub){row-gap:4px}
+#avrail .avr-three:has(>.avr-sub:nth-child(4))>.avr-sub{height:40px}
 .avr-rows{display:flex;flex-direction:column;scrollbar-width:none}.avr-rows::-webkit-scrollbar,.avr-sheet::-webkit-scrollbar{display:none}
 .avr-g{border-top:1px solid var(--ar);flex:none}.avr-g:first-child,.avr-g.avr-open,.avr-g.avr-open+.avr-g{border-color:transparent}
 .avr-g.avr-open{border-radius:14px;background:var(--ap)}
@@ -14002,6 +14026,8 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:var(--tw-
 #avrail .avr-card{padding-top:8px;padding-bottom:8px}#avrail .avr-three{margin-bottom:8px}#avrail :is(.avr-sub,.avr-go){height:52px;gap:0}#avrail .avr-sub svg{width:28px;height:28px}
 /* Whole's own words stay on one line here, the next one cut at the edge and swiped to: two lines of them put Root under the foot */
 .avr-rows [data-avrow=whole]+.avr-bd .avr-tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.avr-rows [data-avrow=whole]+.avr-bd .avr-tg{flex:none}}
+@media (min-width:901px) and (max-height:999px){#avrail .avr-three:has(>.avr-sub:nth-child(4))>.avr-sub{height:32px}}
+@media (min-width:901px) and (max-height:860px){#avrail .avr-three:has(>.avr-sub:nth-child(4))>.avr-sub{height:24px}}
 @container (max-width:320px){#avrail .avr-tile{font-size:13px;letter-spacing:-.03em}}
 #avrail{display:flex;flex-direction:column}
 
@@ -104906,36 +104932,42 @@ function bmRegionDrill(list){
  if(!list||!list.length)return;
  var G=BMG,r=list[0],v=r.v,pair=list.length>1;
  var inAny=function(x,y){return list.some(function(q){var b=q.box;return x>=b[0]&&x<=b[2]&&y>=b[1]&&y<=b[3];});};
- bmRoutes(G,BM.well);
  var ids=bmRegIds(list);
  var top=ids.length?(BY[ids[0]].sq||0):null;
- var through=BM.sabs.filter(function(s){var c=bmCable(s,v,BM.t);if(!c)return false;
-  return c.samp.some(function(q){return inAny(q[0]-bmVX(v),q[1]);});});
  var pr=PAINREG.filter(function(p){return p.k===BMPAINMAP[r.nm];})[0]||null;
  var stories=bmStories(ids);
  var rel=ids.map(function(i){return BY[i];}).filter(function(n){return n.cf&&n.sq>=1;}).slice(0,3);
- /* the side in the toggle's own word, and the name without "back of" */
- var h='<div class="pm-eye">'+(v?'Back':'Front')+'</div>'
-  +'<div class="pm-dn">'+esc(pair?bmNm(r.nm)+', both sides':bmRegName(r))+'</div>';
+ /* ONE NAME, ONE LINE, ONE VALUE, ONE BUTTON, THE REST BEHIND MORE. 2 January, his words: "This insight panel
+    doesn't even look like it's in our normal design" and "The insight panel looks broken". It ran off the foot of
+    the rail on a white sheet of its own. The head is the Compass panel's own. */
+ var eye=function(t){return '<div class="pm-eye" style="margin-top:14px">'+t+'</div>';};
+ var h='<div class="bm-card"><div class="cp-hd"><div class="cp-ey pm-eye"><span>'+(v?'Back':'Front')+'</span></div>'
+  +'<div class="cp-nm pm-dn">'+esc(pair?bmNm(r.nm)+', both sides':bmRegName(r))+'</div></div>';
  /* a sided region says which side is open and moves between them, so a
     person who pressed "Knee" can say which knee without finding it on the
     figure. */
  if(r.side){var sides=G.reg.filter(function(q){return q.grp===r.grp;});
   var sb=function(k,t,on){return '<button type="button" class="pm-lb'+(on?' on':'')+'" aria-pressed="'+!!on
    +'" data-bmside="'+k+'">'+t+'</button>';};
-  h+='<div style="display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px">'
-   +sb('*','Both sides',pair)
+  h+='<div class="bm-sides" role="group" aria-label="Side">'
+   +sb('*','Both',pair)
    +['l','r'].map(function(s){var q=sides.filter(function(x){return x.side===s;})[0];
      return q?sb(q.key,s==='l'?'Left':'Right',!pair&&r.side===s):'';}).join('')+'</div>';}
- h+='<div class="pm-dm">'+(r.nerve
+ h+='<p class="bm-line">'+(r.nerve
     ?'A pain here runs along the '+esc(r.nerve.split(',')[0].toLowerCase())+' to the spine at '+r.level+'.'
-    :'A pain here runs to the spine at '+(r.level||'its own level')+'.')+'</div>';
+    :'A pain here runs to the spine at '+(r.level||'its own level')+'.')+'</p>';
+ h+=top?'<div class="bm-val" data-say="value">'+nerve5Html(top)+'<span>'+esc(nerve5Of(top).nm)+'</span><b>'+esc(fmtPct('charge',top))+'</b></div>'
+  :'<div class="bm-val" data-say="empty">Nothing is held here.</div>';
+ /* ONE CONTROL, ONE LABEL: the per address door says "Let this go", and so does this one, because it is the same
+    run on more of the same kind of thing. With nothing held, the one press is a story. */
+ h+=rel.length?'<button type="button" class="btn pri bm-go" id="bmprot" data-tip-k="Let this go" data-tip="'+esc('Runs on '+bmAnd(rel.map(function(n){return n.k;}))+(ids.length>rel.length?', the heaviest held here':'')+'.')+'">Let this go</button>'
+  :stories.length?'':'<button type="button" class="btn bm-go" id="bmwrite">Write about it</button>';
+ h+='<details class="bm-more"><summary>More</summary>';
  /* the one limit this region's line has, said once */
  if(r.nm==='Trap')h+='<div class="pm-dm">The trap\'s own nerve, the accessory nerve, is not in the figure, '
   +'so its line runs along the cervical plexus beside it.</div>';
  /* CHANGED 22 December, owner ruling: the two figures that only painting filled, painted and heaviest, went with the
     pain map, and so did its summary. */
- var eye=function(t){return '<div class="pm-eye" style="margin-top:14px">'+t+'</div>';};
  /* what to check here, the owner's readings for the parts he okayed (PARTCHECK) */
  h+=bmCheckHtml(r.nm,pair?'':r.side);
  if(pr)h+=eye('Commonly presents as')
@@ -104955,31 +104987,30 @@ function bmRegionDrill(list){
      +(d?d+'. ':'')+'Put <b>'+fmtPct('atom',e.amt)+'</b> here, most on '+esc(BY[e.top].k)+'.</span></button>';}).join('')
     +(stories.length>3?'<div class="pm-dm">And '+(stories.length-3)+' more.</div>':'');
   else h+='<div class="pm-dm">No story you have written has landed here yet.</div>'
-   +'<button type="button" class="btn" id="bmwrite" style="margin-top:8px">Write about it</button>';
-  /* ONE CONTROL, ONE LABEL: the per address door says "Let this go
-     here", and so does this one, because it is the same run on more of the
-     same kind of thing. The refusal is that door's, made plural. */
-  h+=eye('Release protocol');
-  if(rel.length)h+='<div class="ad-prot" style="margin-top:6px;padding-top:0;border-top:0">'
-   +'<button type="button" class="btn pri" id="bmprot">Let this go</button>'
-   +'<span class="ad-prot-n">Runs on '+esc(bmAnd(rel.map(function(n){return n.k;})))
-   +(ids.length>rel.length?', the heaviest held here':'')+'.</span></div>';
-  else h+='<p class="pm-dm">Nothing is held here, so there is nothing to release. '
-   +'The protocol opens once an address here is carrying.</p>';}
+   +(rel.length?'<button type="button" class="btn" id="bmwrite" style="margin-top:8px">Write about it</button>':'');}
  h+=eye('Standing here');
  if(ids.length)h+='<div class="pm-rows">'+ids.map(function(i){return addrRow(BY[i]);}).join('')+'</div>';
  else h+='<div class="pm-dm">No address stands here.</div>';
- if(through.length){
-  h+=eye('Running through here')+'<div class="pm-list">'
-   +through.map(function(s,i){return '<button type="button" class="pm-li" data-bmsab="'+i+'">'
-    +'<i style="background:'+bmRgba(s.col,1)+'"></i><span class="pm-ln">'+esc(s.nm)+'</span>'
-    +'<span class="pm-lw">'+fmtPct('chain',s.T)+'</span></button>';}).join('')+'</div>';}
- h+='<button type="button" class="btn" id="bmzoom" style="margin-top:14px">Zoom into this region</button>';
+ h+='<div class="bm-thru"></div>';
+ h+='<button type="button" class="btn" id="bmzoom" style="margin-top:14px">Zoom into this region</button></details></div>';
  rdShell(h);
  var z=document.getElementById('bmzoom'); if(z)z.onclick=function(){bmZoomRegs(list);};
- document.querySelectorAll('#rdrill [data-bmsab]').forEach(function(el){el.onclick=function(){
-  var o=through[+el.getAttribute('data-bmsab')].o;
-  PMPICK=o;S.pin=o;BM.traceT0=performance.now();pmAnswer(o);};});
+ /* THE LINES THROUGH HERE ARE MEASURED WHEN MORE IS OPENED, 2 January, his words: "the interaction's super slow".
+    Tracing every pattern's path (bmRoutes) took about 400 ms on the first press, for a list nobody had asked for yet. */
+ var more=document.querySelector('#rdrill .bm-more'), thru=more&&more.querySelector('.bm-thru');
+ if(more)more.ontoggle=function(){
+  if(!more.open||thru.firstChild)return;
+  bmRoutes(G,BM.well);
+  var through=BM.sabs.filter(function(s){var c=bmCable(s,v,BM.t);if(!c)return false;
+   return c.samp.some(function(q){return inAny(q[0]-bmVX(v),q[1]);});});
+  if(!through.length)return;
+  thru.innerHTML=eye('Running through here')+'<div class="pm-list">'
+   +through.map(function(s,i){return '<button type="button" class="pm-li" data-bmsab="'+i+'">'
+    +'<i style="background:'+bmRgba(s.col,1)+'"></i><span class="pm-ln">'+esc(s.nm)+'</span>'
+    +'<span class="pm-lw">'+fmtPct('chain',s.T)+'</span></button>';}).join('')+'</div>';
+  thru.querySelectorAll('[data-bmsab]').forEach(function(el){el.onclick=function(){
+   var o=through[+el.getAttribute('data-bmsab')].o;
+   PMPICK=o;S.pin=o;BM.traceT0=performance.now();pmAnswer(o);};});};
  document.querySelectorAll('#rdrill [data-bmside]').forEach(function(el){el.onclick=function(){
   var k=el.getAttribute('data-bmside');bmOpenKey(k==='*'?r.grp+':*':k,false);};});
  document.querySelectorAll('#rdrill [data-bmstory]').forEach(function(el){el.onclick=function(){
@@ -194762,5 +194793,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="016068914"></div>
+<div id="eof" hidden data-len="016071998"></div>
 </body></html>

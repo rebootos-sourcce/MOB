@@ -206,6 +206,24 @@ console.log('=== seven rows on a screen 800 high ===');
   for(const x of r)if(x[1]!==8||x[2])bad.push([n,...x]);}
  ok(!bad.length,'all seven rows stand in sight under Whole at 1280 by 800, and no press is under 44, '+JSON.stringify(bad.slice(0,4)));
  await c.close();}
+console.log('=== the three are small tags, and six fit where three stood ===');
+/* 2 January 2027, his words: the tag icons take up a lot of space, what if there are six. The product has three, so the
+   gate gives itself six. The height to beat is what three took before: 84, 68 under 1000 high, 52 at 800 */
+{for(const [w,h,tall] of [[1920,1080,84],[1440,900,68],[1280,800,52],[390,844,84]]){const c=await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce'});await c.addInitScript(require('./seed.js').FULL_SIGHT);const t=await open(w,h,c);
+ const look=()=>t.evaluate(()=>{const g=xq('.avr-three'),T=[...g.querySelectorAll('.avr-sub')],r=x=>x.getBoundingClientRect(),G=r(g),rows={};
+  T.forEach(x=>{const y=Math.round(r(x).top);rows[y]=(rows[y]||0)+1;});
+  return {n:T.length,high:Math.round(G.height),rows:Object.values(rows),
+   cut:T.filter(x=>{const q=r(x),i=r(x.querySelector('svg')),s=x.querySelector('span'),z=r(s);return x.scrollWidth>x.clientWidth+1||i.left<q.left-.5||z.right>q.right+.5||s.getClientRects().length!==1||q.right>G.right+.5||q.bottom>G.bottom+.5;}).length,
+   line:T.every(x=>{const i=r(x.querySelector('svg')),z=r(x.querySelector('span'));return Math.abs((i.top+i.bottom)-(z.top+z.bottom))<=4&&z.left>=i.right;}),
+   small:Math.round(Math.min(...T.map(x=>r(x).height)))};});
+ await go(t,'Marcus');const three=await look();
+ await t.evaluate(()=>{[['Healer','Warrior'],['Lover','Creator'],['Sage','Ruler']].forEach(([k,a],i)=>AVM_SUBS.push({k,a,g:AVM_SUBS[i].g,ic:AVM_SUBS[i].ic}));});
+ await go(t,'Marcus');const six=await look();
+ ok(three.n===3&&three.rows.join()==='3'&&three.high<=tall&&three.line&&!three.cut&&three.small>=44,w+'x'+h+': three sit in one row, mark and word on one line, 44 high, nothing cut, '+JSON.stringify(three));
+ ok(six.n===6&&six.rows.length<=2&&six.rows.every(n=>n<=3)&&six.high<=tall&&six.line&&!six.cut,w+'x'+h+': six fit in the height three took ('+tall+'), two rows at most, nothing cut, '+JSON.stringify(six));
+ const o=await t.evaluate(async()=>{xhit('[data-avsubav=Sage]');await new Promise(r=>setTimeout(r,120));return !!xq('.avr-sheet');});
+ ok(o,w+'x'+h+': and a tag opens the same way');
+ await c.close();}}
 console.log('=== one feeling a panel, seven rows, no stripes ===');
 /* design's check 1, 1 January 2027: what the top names is what the button releases, and where the button names none the top names none */
 {const c=await b.newContext({viewport:{width:1440,height:900}}),t=await open(1440,900,c),bad=[],got={},three=[];
