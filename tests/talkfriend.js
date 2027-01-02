@@ -98,6 +98,11 @@ async function turn(p,text){
  r=await turn(p,'say hello to me first');
  ok(!!r.sent[0].recent&&r.sent[0].recent[0].speaker==='me'&&r.sent[0].recent[0].text==='Evening. How are you doing?','her hello is the first line she is shown',r.sent[0].recent);
  await p.context().close();
+ /* what is said aloud keeps her words: a plain word is not a person, a name still is */
+ p=await page(b,{say:[{text:'Ha.'}]});
+ r=await p.evaluate(()=>['Keep it simple and conversational.','What did you and Marcus talk about?'].map(t=>aiSpoken(aiTable(true),t)));
+ ok(r[0]==='Keep it simple and conversational.'&&r[1].indexOf('Marcus')<0,'her words are said as written, a name is still left out',r);
+ await p.context().close();
  /* the server names it: no device key, no lab */
  p=await page(b,{say:[{text:'Ha. Fair.'}]});
  await p.evaluate(()=>{SRC_MODEL.friendReady=true;});
