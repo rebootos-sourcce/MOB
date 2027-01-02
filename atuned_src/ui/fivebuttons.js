@@ -449,20 +449,28 @@ function fvSettle(row,k){
  var next=FV_ORDER.filter(function(x){return !fvSet(x);})[0], nb=next&&row.querySelector('#'+FV_ID[next]+' .fb-ring');
  if(!nb)return;
  [0,1,2].forEach(function(i){FV.moved.push(nb.animate([{opacity:1},{opacity:.35,offset:.5},{opacity:1}],{id:'fb-breathe',duration:1400,delay:1120+i*8000,easing:'cubic-bezier(.45,0,.55,1)'}));});}
-/* EVEN SPACE ON A PHONE: 68 above the row and 151 below it. The circle's size follows the width and the frame's
-   foot follows the height, so no one number is right on two phones: the difference is measured and halved. The row
-   is moved by top and not by margin, which made the column taller and lifted the circle 8 (tests/cqnotext.js) */
+/* UNDER 1200 WIDE, PHONES AND TABLETS, THE ROW SITS LOW ENOUGH FOR HER LINE, 2 January: the line, the choices and three gaps live between
+   SeaQ's ring and the row, and halving the room left them 6 apart over an empty foot. The row is placed for a three
+   row line at 12 apart (166 under the ring), or halfway down where that is lower, and never past the frame's foot.
+   It does not read the band, so nothing moves on a press. Moved by top and not by margin, which made the column
+   taller and lifted the circle 8 (tests/cqnotext.js) */
+var FV_ROOM=170;
 function fvSpace(row){
  var root=document.documentElement.style;
- /* the typing line hangs under the row, and the tour card and a reveal card stand in the room below it: with any
-    of them up the row goes back to where they were measured against (tests/firstrun.js) */
- if(window.innerWidth>720||document.querySelector('.st-hline,.rvp,#ftut')){if(FV.top){root.removeProperty('--fb-top'); FV.top='';} return;}
+ /* the tour card and a reveal card stand in the room below the row: with either up it goes back to where they were
+    measured against (tests/firstrun.js) */
+ if(window.innerWidth>=1200||document.querySelector('.rvp,#ftut')){if(FV.top){root.removeProperty('--fb-top'); FV.top='';} return;}
  var face=document.getElementById('srcface')||document.getElementById('stuni'), stage=document.getElementById('stage');
  if(!face||!stage||!row.closest('.cq-bare'))return;
  var f=face.getBoundingClientRect(), r=row.getBoundingClientRect(); if(!r.height||!f.height)return;
- var ring=f.top+f.height/2+Math.min(f.width,f.height)/2, above=r.top-ring, below=stage.getBoundingClientRect().bottom-r.bottom;
- if(Math.abs(above-below)<=1)return;
- var to=Math.max(0,Math.round((parseFloat(FV.top)||0)+(below-above)/2))+'px';
+ var foot=f.top+f.height/2+Math.min(f.width,f.height)/2;
+ if(typeof seaqRingAt==='function'&&seaqRingAt())foot=Math.max(foot,f.top+f.height/2+SEAQ_RING_S.rf+SEAQ_RING_S.out);
+ /* the typing line hangs under the row and takes its own room there */
+ var line=document.querySelector('.st-hline'), under=line?Math.max(0,line.getBoundingClientRect().bottom-r.bottom):0;
+ var end=stage.getBoundingClientRect().bottom, low=end-8-r.height-under;
+ var want=Math.min(low,Math.max(foot+FV_ROOM,(foot+end-r.height-under)/2));
+ if(Math.abs(want-r.top)<=1)return;
+ var to=Math.max(0,Math.round((parseFloat(FV.top)||0)+want-r.top))+'px';
  if(to!==FV.top){FV.top=to; root.setProperty('--fb-top',to);}}
 function fvPaint(){
  var row=typeof document!=='undefined'&&document.querySelector('.st-qrl'); if(!row||typeof CURP==='undefined'||!CURP)return;
@@ -525,22 +533,25 @@ if(typeof document!=='undefined'){
   '#fvband>div{display:flex;justify-content:center;gap:16px;width:100%}',
   '#fvband .fv-c{flex:0 1 224px;min-width:0;height:44px;padding:0 8px;border-radius:999px;border:1.5px solid var(--fb-c,var(--ink));background:var(--bg,#fff);color:var(--ink);font:500 16px/20px inherit;font-family:inherit;cursor:pointer}',
   '#fvband[data-k=thread]{--fb-c:var(--eye)}#fvband[data-k=release]{--fb-c:var(--root)}#fvband[data-k=avatar]{--fb-c:var(--solar)}#fvband[data-k=ritual]{--fb-c:var(--heart)}#fvband[data-k=audio]{--fb-c:var(--throat)}',
-  '@media(max-width:720px){#fvband{gap:8px}#fvband>p{font-size:18px;line-height:26px}#fvband>div{gap:8px}#fvband .fv-c{height:52px;font-size:15px}}',
+  '@media(max-width:720px){#fvband{gap:var(--fv-g,12px)}#fvband>p{font-size:18px;line-height:26px}#fvband>div{gap:8px}#fvband .fv-c{height:52px;font-size:15px}}',
   /* the row 40 in from the frame's foot, the corner symbols' own inset from its top. Their sides are held to the
      comp (tests/storycq.js B19) and are left where they are */
   '@media(min-width:721px){#story .cq-bare .st-qrl{margin-bottom:21px}}',
   /* ROOM FOR THREE EQUAL GAPS UNDER THE RING, 2 January. Made always and never on a press, so nothing moves:
      the row sits up to 26 lower, and on a short screen the circle is smaller and the row keeps its place
      (the height taken from it is handed to the row's margin). Shrinking alone gains nothing, as the
-     column is centred and the row rises with it */
-  '@media(min-width:1200px){#story{--fv-cut:clamp(0px,calc((900px - 100vh)*.29),60px)}'+
+     column is centred and the row rises with it. The 30 that is always taken is a line's second row */
+  '@media(min-width:1200px){#story{--fv-cut:clamp(30px,calc((900px - 100vh)*.25 + 30px),75px)}'+
    'body.tab-story:not(.st-full) #story #stflow.st-simple.cq-bare .st-uni{height:calc((100vh - 136px)*0.5893 + 4px - var(--fv-cut))}'+
    'body.tab-story:not(.st-full) #story .cq-bare .st-qrl{margin-top:calc(14px + var(--fv-cut));position:relative;top:var(--fv-down)}'+
    '#story{--fv-down:clamp(0px,calc((1000px - 100vh)*.5),26px)}'+
    '#story .st-tbox .st-hline{translate:0 var(--fv-down)}#story:has(#fvband) .st-tbox .st-hline{translate:0 calc(var(--fv-down) - 14px)}}',
   /* the typing line opens where the choices are, and lay across them: while it is open the words answer */
   '@media(min-width:721px){#story:has(.st-tbox .st-hline) #fvband>div{visibility:hidden}}',
-  '@media(max-width:720px){#story #stflow.cq-bare .st-qrl{top:var(--fb-top,0px)}}'
+  '@media(max-width:1199px){#story #stflow.cq-bare .st-qrl{position:relative;top:var(--fb-top,0px)}}'
+  +'@media(max-width:720px){'
+  /* on a short phone the circle is a little smaller, always and not only when she speaks, so her line has room */
+  +'body.tab-story:not(.st-full) #stflow.cq-bare #srcface{max-height:max(220px,calc(100vh - 436px))}}'
  ].join('\n');
  document.head.appendChild(fvCss);
  addEventListener('click',function(e){

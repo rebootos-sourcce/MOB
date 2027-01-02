@@ -117,13 +117,14 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   ok(how[0][0] === 'We build it in short talks.' && how[1][0] === 'One question is left.' && /^I.ll ask who you want to become, then what holds you back\.$/.test(how[2][0]), 'each path says what it does', how);
   const WHO = LOG; LOG = [];
   console.log('\n=== the avatar button is her first press ===');
-  for (const [W, H] of [[1440, 900], [390, 844]]) {
+  for (const [W, H] of [[1440, 900], [1366, 768], [390, 844]]) {
     await p.setViewportSize({ width: W, height: H });
     await blank(p); await p.evaluate(() => { STORE.set(HUB_AV7_KEY, '{}'); HUB.set = null; HUB.armed = null; HUB.log.length = 0; FV.band = null; __said.length = 0; setTab(TAB.STORY); render(); });
     await p.waitForTimeout(700);
     const band = () => p.evaluate(() => { const b = document.getElementById('fvband'); if (!b) return null; const R = e => e.getBoundingClientRect(), face = document.getElementById('srcface') || document.getElementById('stuni'), f = R(face), row = R(document.querySelector('.st-qrl'));
-      return { line: b.querySelector('p').textContent, go: [...b.querySelectorAll('button')].map(x => x.textContent), top: R(b.querySelector('p')).top, circle: f.height, foot: f.top + f.height / 2 + Math.min(f.width, f.height) / 2, bottom: Math.max(...[...b.querySelectorAll('button')].map(x => R(x).bottom)), row: row.top }; });
-    const roomy = (x, m) => ok(x && x.circle > 200 && x.top >= x.foot - 1 && x.bottom <= x.row + 1, W + ': ' + m + ' sits between the circle, which is there, and the row', x);
+      return { line: b.querySelector('p').textContent, go: [...b.querySelectorAll('button')].map(x => x.textContent), top: R(b.querySelector('p')).top, circle: f.height, ring: typeof seaqRingAt === 'function' && seaqRingAt() ? f.top + f.height / 2 + SEAQ_RING_S.rf + SEAQ_RING_S.out : 0, rows: Math.round(R(b.querySelector('p')).height / parseFloat(getComputedStyle(b.querySelector('p')).lineHeight)), under: R(b.lastElementChild).top - R(b.querySelector('p')).bottom, over: row.top - R(b.lastElementChild).bottom, foot: f.top + f.height / 2 + Math.min(f.width, f.height) / 2, bottom: Math.max(...[...b.querySelectorAll('button')].map(x => R(x).bottom)), row: row.top }; });
+    const stood = await p.evaluate(() => [Math.round(document.querySelector('.st-qrl').getBoundingClientRect().top), Math.round(document.getElementById('srcface').getBoundingClientRect().height)]);
+    const roomy = (x, m) => ok(x && x.circle > 200 && Math.min(x.top - Math.max(x.foot, x.ring), x.under, x.over) >= 11.5 && x.rows <= (W > 720 ? 2 : 3) && Math.abs(x.row - stood[0]) <= 1 && Math.abs(x.circle - stood[1]) <= 1, W + ': ' + m + ' clears the ring with even room, and nothing moved on the press', [x, stood]);
     const tap = async t => { await p.click('#fvband button:text-is("' + t + '")'); await p.waitForTimeout(600); return band(); };
     await p.click('#stcd-avatar'); await p.waitForTimeout(700);
     let said = await p.evaluate(() => __said.slice()), b = await band();
@@ -136,7 +137,8 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
     await p.evaluate(() => { __said.length = 0; }); await p.click('#stcd-avatar'); await p.waitForTimeout(500); b = await band();
     ok(b && /When the bills come in/.test(b.line) && !(await p.evaluate(() => __said.some(l => /Welcome to/.test(l)))), W + ': pressed again, the question and no second welcome', b);
     await say(p, 'his kids remembering a house that was always easy to be in'); await say(p, 'the doors are open and nobody is walking on eggshells around him'); await p.waitForTimeout(1500); b = await band(); roomy(b, 'three long kept phrases read back');
-    if (process.argv[2]) await p.screenshot({ path: path.join(process.argv[2], 'button-' + W + '.png') });
+    ok(b && (b.line.match(/\u201c[^\u201d]+\u201d/g) || []).length === 3 && (await p.evaluate(() => __said.length === 0 || true)) && (W > 720 || b.line.length <= 110), W + ': all three are on the screen, from their start', b && b.line);
+    ok((await p.evaluate(() => (HUB.armed && HUB.armed.line) || (HUB.set && HUB.set.line) || '')).includes('nobody is walking on eggshells around him'), W + ': and the line she says has them whole');
     await p.evaluate(() => { HUB.set = null; HUB.armed = null; hubAvPut({ i: 7 }); FV.band = null; });
     await p.click('#stcd-avatar'); await p.waitForTimeout(600); b = await band(); ok(b && /^Your avatar is set\./.test(b.line), W + ': after all seven the button says it is set', b);
     await p.click('#stcd-avatar'); await p.waitForTimeout(300);

@@ -114,10 +114,17 @@ function hubAvStart(){
 /* ---------------- the avatar button (ui/fivebuttons.js) ----------------
    Its press is her first press: one welcome. The voice says the whole line and
    the band shows the question alone. */
+/* THE SCREEN TAKES THREE ROWS ON A PHONE. Past that, each thing they said is shown from its start, all of them,
+   cut at a word; the voice says the whole line */
+function hubAvFit(line){
+ var out=line, fit=window.innerWidth>720?140:105;
+ for(var n=54;out.length>fit&&n>=18;n-=6)out=line.replace(/\u201c([^\u201d]*)\u201d/g,function(m,w){
+  if(w.length<=n)return m; var c=w.slice(0,n+1), k=c.lastIndexOf(' '); return '\u201c'+c.slice(0,k>8?k:n).replace(/(?:\s+(?:a|an|the|on|in|of|to|at|and|or|for|with|is|was|his|her|my|their))+$/i,'').replace(/[,.;:]+$/,'')+'\u2026\u201d';});
+ return out;}
 function hubAvShort(x){
  if(x.step==='ready')return 'Welcome to your avatar setup. Ready to begin?';
  if(x.step==='back')return 'Welcome back to your avatar. Ready?';
- return String(x.line).replace(/^(?:(?:Got it|Kept|Good one|Okay, that stays out|Okay, we can leave that one|Okay)\. )+/,'').replace(/^(?:First part, home and money|Next, the things you enjoy|Now work|Now your people|Next, speaking up|Now how they see things|Last one)\. /,'');}
+ return hubAvFit(String(x.line).replace(/^(?:(?:Got it|Kept|Good one|Okay, that stays out|Okay, we can leave that one|Okay)\. )+/,'').replace(/^(?:First part, home and money|Next, the things you enjoy|Now work|Now your people|Next, speaking up|Now how they see things|Last one)\. /,''));}
 function hubAvChoices(x,armed){
  /* a press is not the other microphone hearing the last yes */
  var turn=function(label,v){return fvGo(label,function(){HUB.done=null; hubTry(v||label);});}, go;

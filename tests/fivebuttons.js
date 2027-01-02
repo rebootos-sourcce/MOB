@@ -295,8 +295,9 @@ async function oneWidth(browser, W, H) {
     /* 2 January: on a short window the row sits lower, up to 26, to leave three gaps under SeaQ's ring */
     ok(m.below >= 14 && m.below <= 41, 'the row stays inside the frame\'s foot: ' + m.below);
     ok(Math.abs(m.key[0] - m.talk[0]) <= 1 && Math.abs(m.key[0] - 40) <= 1, 'level with the corner symbols, 40 in from the top: ' + J([m.key, m.talk]));
-  } else ok(Math.abs(m.above - m.below) <= 2, 'the space above the row and below it is equal: ' + m.above + ' and ' + m.below);
-  if (W >= 1200) await threeGaps(p);
+  /* 2 January: on a phone the room above the row holds her line, so the row sits halfway or lower, on the frame */
+  } else ok(m.above >= m.below - 2 && m.below >= 8, 'the row sits halfway down or lower, inside the frame: ' + m.above + ' above and ' + m.below + ' below');
+  await threeGaps(p);
   await p.cx.close();
 
   g(W + 'x' + H + ' · A WORKED EXAMPLE IS ASKED NOTHING');
