@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v0 fdbb873f3 2027-01-02 01:47"><head><meta charset="utf-8">
+<html lang="en" data-build="v8329 a698ccb9 2027-01-02 02:31"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -7974,17 +7974,21 @@ body.rm #stflow.st-simple .st-ed.open,body.quiet #stflow.st-simple .st-ed.open{a
    down to sit on the name's middle: a centred item in a baseline row pulls
    the text group to the top of the pill (measured, the name rode 5px high) */
 .nv5{flex:0 0 15px;width:15px;height:15px;align-self:baseline;transform:translateY(3px);display:inline-flex;color:var(--ink)}
-.nv5 svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;
- stroke-linecap:round;stroke-linejoin:round}
-/* FIVE STEPS, OPEN TO BLOCKED, 31 December: the two muted ends the sheet
-   already holds, --good and --bad, and three mixes between them round the hue
-   circle, so the middle runs through olive and ochre. Never the alarm red. The
-   shape says the state on its own. */
-.nv5[data-nv="open"]{color:var(--good)}
-.nv5[data-nv="impaired"]{color:color-mix(in oklch,var(--good) 75%,var(--bad))}
-.nv5[data-nv="moderate"]{color:color-mix(in oklch,var(--good) 50%,var(--bad))}
-.nv5[data-nv="heavy"]{color:color-mix(in oklch,var(--good) 25%,var(--bad))}
-.nv5[data-nv="blocked"]{color:var(--bad)}
+.nv5 svg{width:15px;height:15px;fill:currentColor;stroke:none}
+/* FIVE STEPS, OPEN TO BLOCKED, each in its own strong colour (2 January: the mixes between two muted ends
+   ran to mustard and could not be seen). Green, olive green, amber, orange, red; brighter on a dark ground.
+   The shape says the state on its own. */
+:root{--nv-open:#087F5B;--nv-impaired:#4F7F00;--nv-moderate:#B86E00;--nv-heavy:#D9480F;--nv-blocked:#C3191F}
+body.snowdark,.bm-seatp{--nv-open:#2FD595;--nv-impaired:#A8D63F;--nv-moderate:#FFB11F;--nv-heavy:#FF7A33;--nv-blocked:#FF525C}
+.nv5[data-nv="open"]{color:var(--nv-open)}
+.nv5[data-nv="impaired"]{color:var(--nv-impaired)}
+.nv5[data-nv="moderate"]{color:var(--nv-moderate)}
+.nv5[data-nv="heavy"]{color:var(--nv-heavy)}
+.nv5[data-nv="blocked"]{color:var(--nv-blocked)}
+/* the Field's left column, where he could not see it: 26px, inside the row's own height, and the word one
+   weight heavier */
+html body #frows .fr-v .nv5,html body #frows .fr-v .nv5 svg{width:26px;height:26px;flex:0 0 26px}
+html body #frows .fr-v .stw-w{font-weight:700}
 .ip b{font-weight:var(--w-text);opacity:.66;font-family:var(--num);font-size:.84em;color:var(--c)}
 .ip:hover{border-color:color-mix(in srgb,var(--c) 70%,transparent);
  background:color-mix(in srgb,var(--c) 26%,transparent)}
@@ -82093,6 +82097,224 @@ var AV_SAY_SUBS={
 
 try{window.__at&&window.__at('engine/data/avsay.js');}catch(e){}
 /* ============================================================
+   THE DAILY'S WORDS, 2 January, the owner on the-daily-4: "let's go with
+   this". Six panels on the Summary: the three signs, the Chinese animal, the
+   life path number and all of them together. He had just rejected a page that
+   named no symbol ("How do I know where my Aries is?"), so every panel says
+   what it is and what the person's is, and then one plain line.
+
+   Plain words a ten year old reads. No line gives a sign as the cause of
+   anything. front is the line on the card. bit is the short doing phrase the
+   All together line is built from. may is the "In your life" line used when
+   the record holds nothing fit to print, and it is worded as a possibility or
+   a question because nothing was measured to get it. go is a small act, one
+   picked by the date (engine/thedaily.js).
+
+   Every front line in a set of twelve is different from the other eleven, and
+   tests/thedaily.js holds that.
+   ============================================================ */
+const TDY_POS=['sun','moon','rising'];
+const TDY_SIGN={
+ Aries:{sun:['You go first and figure it out on the way.','go first'],
+  moon:['Your feelings come fast and pass fast.','feel things fast'],
+  rising:['You come across as ready to start.','look ready for anything'],
+  may:['You may like the start of a thing more than the middle.','Did something bother you fast this week, then fade?','People may think you want to lead when you only want to move.'],
+  go:['Finish one thing before you start the next.','Count to five before you answer.','Ask someone else to go first.','Pick one small start and do it now.']},
+ Taurus:{sun:['You stay with a thing until it is solid.','stick with it'],
+  moon:['You feel safe when things stay the same.','like things steady'],
+  rising:['You come across as calm and hard to rush.','stay calm on the outside'],
+  may:['You may keep at something after others have moved on.','What change are you putting off?','People may think you are fine with it because you look calm.'],
+  go:['Change one small part of your routine.','Sit down and eat one meal with no screen.','Say yes to one new idea before you judge it.','Fix one thing you use every day.']},
+ Gemini:{sun:['You keep a lot of things going at once.','juggle a lot'],
+  moon:['You talk it out to find out how you feel.','talk it through'],
+  rising:['You come across as quick and curious.','have a question ready'],
+  may:['You may have more open tabs than finished ones.','Is there a feeling you keep explaining and not saying?','People may think you are all talk when you are thinking.'],
+  go:['Close one open thing.','Write three lines about how you feel.','Ask one person a question and wait.','Do one task with your phone in another room.']},
+ Cancer:{sun:['You look after your own people first.','look after your people'],
+  moon:['You feel things deeply and remember them.','remember how it felt'],
+  rising:['You come across as gentle and a bit guarded.','keep your guard up'],
+  may:['You may notice when someone at home is off.','Who looks after you when you are the one who is low?','People may take your quiet for being cold.'],
+  go:['Ask for one thing you need.','Send a kind note to someone at home.','Let someone else handle dinner.','Say what you want before you ask what they want.']},
+ Leo:{sun:['You want what you make to be seen.','want to be seen'],
+  moon:['You need to know you matter to people.','want to matter'],
+  rising:['You come across as warm and sure of yourself.','look sure of yourself'],
+  may:['You may work harder when someone is watching.','Who noticed you this week?','People may not guess that you need praise too.'],
+  go:['Praise someone out loud.','Show one person something you made.','Do one good thing and tell nobody.','Let someone else tell their story first.']},
+ Virgo:{sun:['You fix things so they work right.','fix what is off'],
+  moon:['You notice what’s wrong first.','see every flaw'],
+  rising:['You come across as careful and neat.','look careful'],
+  may:['You may redo work that was already fine.','What went right today?','People may think you are judging when you are trying to help.'],
+  go:['Write down one win. No “but.”','Leave one small flaw alone.','Call one job done at good enough.','Thank someone before you correct anything.']},
+ Libra:{sun:['You look for what is fair to everyone.','try to keep it fair'],
+  moon:['You feel uneasy when people around you fight.','want the peace'],
+  rising:['You come across as easy to get along with.','look easy to be around'],
+  may:['You may take a long time to pick a side.','What would you choose if nobody minded?','People may not know when you disagree.'],
+  go:['Pick one thing without asking anyone.','Say what you like and what you don’t.','Give your real opinion once.','Let two people sort out their own fight.']},
+ Scorpio:{sun:['You go all in or you stay out.','go all in'],
+  moon:['You feel a lot and show very little.','keep it hidden'],
+  rising:['You come across as private and hard to read.','stay hard to read'],
+  may:['You may keep testing people before you trust them.','What are you holding that one person could hear?','People may think you are angry when you are paying attention.'],
+  go:['Tell one true small thing to someone you trust.','Let one little thing go without a word.','Ask a question and take the answer as it is.','Do one thing halfway, on purpose.']},
+ Sagittarius:{sun:['You look for the bigger, better view.','look past the problem'],
+  moon:['You need room when a feeling gets heavy.','need room'],
+  rising:['You come across as open and up for it.','look up for it'],
+  may:['You may plan the next trip before this one ends.','What is close by that you keep looking past?','People may think it is a joke when you mean it.'],
+  go:['Stay with one dull task to the end.','Take a walk down a street you don’t know.','Keep one small promise today.','Listen to a whole story before you add yours.']},
+ Capricorn:{sun:['You keep going when other people stop.','don’t quit'],
+  moon:['You keep it in and keep working.','keep quiet'],
+  rising:['You look like you’ve got it handled.','look like you have it handled'],
+  may:['You may find it hard to call a day finished.','Who knows you are having a long week?','People may not see it when you need rest.'],
+  go:['Pick your stopping point before you start.','Ask one person for one small thing.','Tell one person you’re tired.','Take a break you did not earn first.']},
+ Aquarius:{sun:['You do it your own way.','do it your way'],
+  moon:['You think about a feeling before you feel it.','think before you feel'],
+  rising:['You stand a little outside and watch.','watch from the edge'],
+  may:['You may like an idea more because it is new.','What do you feel, before you explain it?','People may not see it when you need something.'],
+  go:['Join in before you have it figured out.','Call someone instead of typing.','When someone asks how you are, tell them.','Try one thing the normal way.']},
+ Pisces:{sun:['You soak up how everyone feels.','feel it all'],
+  moon:['Other people’s moods can become yours.','catch every mood'],
+  rising:['You come across as soft and easy to talk to.','look easy to talk to'],
+  may:['You may feel tired after a room full of people.','Which feeling from today is yours?','People may tell you more than you have room for.'],
+  go:['Name one feeling that isn’t yours.','Take ten quiet minutes alone.','Say no to one small ask.','Draw or hum something for five minutes.']}};
+/* the twelve animals, by the names engine/data/people.js CHINESE uses. open
+   marks the ones whose bit leads the All together line. */
+const TDY_ANIMAL={
+ Rat:{front:'You spot the opening before others do.',bit:'spot the opening',open:1,may:'You may have a plan B nobody knows about.',go:['Share one tip you would keep to yourself.','Finish one plan before you make a new one.','Ask someone what they noticed.']},
+ Ox:{front:'You carry the weight and don’t complain.',bit:'carry the load',may:'You may be the one who gets handed the hard job.',go:['Leave one slot empty this week.','Hand one job to someone else.','Say out loud that one thing is heavy.']},
+ Tiger:{front:'You jump first and think after.',bit:'start fast',open:1,may:'You may say yes before you look at the week.',go:['Wait one hour before you sign up for anything.','Ask one question before you jump.','Write down the cost of one new idea.']},
+ Rabbit:{front:'You step around a fight to keep the peace.',bit:'dodge the fight',may:'You may say “it’s fine” when you would like it changed.',go:['Say one small thing you don’t agree with.','Give one clear no.','Ask for the window seat, or the like.']},
+ Dragon:{front:'You think big and fill the room.',bit:'think big',open:1,may:'You may want the large version of most plans.',go:['Let someone quieter speak first.','Do one small job with full care.','Ask for help with one big idea.']},
+ Snake:{front:'You wait, watch, then make your move.',bit:'wait for your moment',may:'You may know what you will do long before you say it.',go:['Tell someone what you are thinking about.','Make one small move today.','Answer one message you are sitting on.']},
+ Horse:{front:'You move when you feel boxed in.',bit:'keep moving',open:1,may:'You may get restless when a day has no gap.',go:['Take five minutes outside.','Sit still until a timer ends.','Finish one lap of a thing before you switch.']},
+ Goat:{front:'You give way on top and hold on underneath.',bit:'hold your ground',may:'You may agree in the room and change your mind at home.',go:['Say what you really want, once.','Make one small thing by hand.','Pick the plan you like best and name it.']},
+ Monkey:{front:'You find the shortcut and take it.',bit:'find a shortcut',open:1,may:'You may get bored once you know the trick.',go:['Do one job the long way.','Teach someone your shortcut.','Stay with one puzzle for ten minutes.']},
+ Rooster:{front:'You say the thing out loud.',bit:'say it out loud',may:'You may be the first to name the problem.',go:['Say one good thing you noticed.','Ask before you give advice.','Let one small mistake pass.']},
+ Dog:{front:'You stick by people, even when it’s hard.',bit:'stay loyal',may:'You may keep showing up for people who rarely ask how you are.',go:['Check in on one friend.','Ask a friend to check in on you.','Keep one hour just for you.']},
+ Pig:{front:'You give more than you were asked for.',bit:'give a lot',may:'You may pick up the bill before anyone reaches.',go:['Let someone else pay or help.','Give only what was asked, once.','Do one nice thing for yourself.']}};
+const TDY_PATH={
+ 1:{nm:'One',front:'You would rather lead than wait.',bit:'lead the way',may:'You may start things alone because it is quicker.',go:['Ask one person to join you.','Start the thing you keep talking about.','Let someone else pick the plan.']},
+ 2:{nm:'Two',front:'You work best side by side.',bit:'bring people together',may:'You may smooth things over before anyone asks.',go:['Say what you want first.','Thank your closest helper.','Do one small thing on your own.']},
+ 3:{nm:'Three',front:'You need to make things and share them.',bit:'share what you make',may:'You may have ideas you never finish.',go:['Finish one small thing you made.','Show someone a rough draft.','Make something for ten minutes, just for you.']},
+ 4:{nm:'Four',front:'You build things that last.',bit:'build things to last',may:'You may put rest after the list is done.',go:['Put rest on the calendar, like a meeting.','Do one thing with no plan.','Fix one small thing and stop there.']},
+ 5:{nm:'Five',front:'You need change and room to move.',bit:'look for change',may:'You may feel stuck when every day looks alike.',go:['Try one new food or street.','Stay with one task until it is done.','Change the order of your morning.']},
+ 6:{nm:'Six',front:'You take care of people, often before yourself.',bit:'take care of people',may:'You may be the one people call first.',go:['Do one thing for you before helping.','Let someone help you today.','Skip one job that is not yours.']},
+ 7:{nm:'Seven',front:'You dig until a thing makes sense.',bit:'dig for the answer',may:'You may need time alone to think.',go:['Tell someone what you are working out.','Stop looking things up for one hour.','Write the question in one line.']},
+ 8:{nm:'Eight',front:'You like to run things and get results.',bit:'run the show',may:'You may find it hard to hand over control.',go:['Let someone else decide one thing.','Praise effort, not just the result.','Take one hour off the scoreboard.']},
+ 9:{nm:'Nine',front:'You finish what other people drop.',bit:'finish things',may:'You may take on jobs that were never yours.',go:['Let one small thing stay unfinished.','Give one thing away.','Ask who else could finish it.']},
+ 11:{nm:'Eleven',front:'You pick up on things others miss.',bit:'pick up on everything',may:'You may get worn out by busy places.',go:['Take a quiet ten minutes.','Write down one hunch and check it later.','Do one plain job with your hands.']},
+ 22:{nm:'Twenty-two',front:'You turn big ideas into real things.',bit:'make big ideas real',may:'You may carry a plan too big for one week.',go:['Do the smallest next step.','Tell one person the big plan.','Cut one thing from the plan.']},
+ 33:{nm:'Thirty-three',front:'You teach by doing it first.',bit:'show people how',may:'You may put others’ lessons before your own.',go:['Learn one thing from someone else.','Let someone try it their way.','Rest before you help again.']}};
+/* THE WORDS A PERSON'S OWN LINE MAY NOT CARRY onto the front page. The brief:
+   "Never print shame, grief, a death, abuse, a painful quote or anything
+   heavy; when unsure, leave it out." A stem list, read against the person's
+   own text, and it errs toward leaving a line out: a goal that is not shown
+   costs nothing, and one shown to somebody who is hurting costs a lot. The
+   third person is in it too, because a line about "her" may be about somebody
+   else's hurt and the page speaks to "you". */
+const TDY_HEAVY=/\b(di(e|es|ed|ing)|dead|death|kill\w*|suicid\w*|grie[fv]\w*|mourn\w*|funeral|lost|loss|miscarr\w*|abort\w*|abus\w*|assault\w*|rape\w*|hit|hits|hitting|beat\w*|violen\w*|sham\w*|asham\w*|guilt\w*|hate\w*|hurt\w*|pain\w*|harm\w*|cut|cuts|cutting|bleed\w*|blood|fractur\w*|injur\w*|sick\w*|ill|illness|disease|cancer|diagnos\w*|disorder|depress\w*|anxi\w*|panic\w*|trauma\w*|divorc\w*|left|leav\w*|cry\w*|cried|drunk|drink\w*|drug\w*|alcohol\w*|sober|sobriety|relaps\w*|addict\w*|weight|diet\w*|starv\w*|sex\w*|affair|cheat\w*|fired|debt\w*|broke|bankrupt\w*|prison|jail|arrest\w*|police|court|custody|hospital|surgery|therap\w*|medic\w*|pill\w*|fail\w*|stupid|worthless|fear\w*|afraid|scared|angr\w*|anger|rage|yell\w*|scream\w*|recover\w*|tumor|chemo|disab\w*|he|she|they|him|her|hers|his|them|their|dad\w*|mom|mum|mother|father)\b/i;
+
+try{window.__at&&window.__at('engine/data/thedaily.js');}catch(e){}
+/* ============================================================
+   THE DAILY, THE ENGINE HALF. tdyRead turns one record and its birth reading
+   into the six panels. Pure: the renderer (ui/thedaily.js) hands it the
+   record, what spiritualOf read and the day number, and gets back words.
+   Nothing is sent anywhere and nothing is saved.
+
+   NOTHING IS GUESSED. A sign the record cannot settle (no date, no time on a
+   day the sign changed, no place for a rising sign) comes back as a panel
+   with need set to the words for what to add, and never as a sign.
+   ============================================================ */
+const TDY_PANELS=[['sun','Sun sign','Who you are'],['moon','Moon sign','How you feel'],
+ ['rising','Rising sign','How people see you'],['animal','Chinese sign','Your birth year'],
+ ['path','Life path number','From your birth date'],['all','All together','You, in one line']];
+/* the day as a count, off the person's own calendar, so a line changes at
+   their midnight and holds all day */
+function tdyDay(now){var d=now||new Date();
+ return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);}
+function tdyPick(list,day,off){return list[(((day+(off||0))%list.length)+list.length)%list.length];}
+/* one line a person wrote, made fit to print, or '' to leave it out. The
+   crisis reader first, then the heavy list (data/thedaily.js). */
+function tdyClean(t){
+ var s=String(t==null?'':t).replace(/\s+/g,' ').trim().replace(/[.!?,;:]+$/,'').replace(/["\u201c\u201d]/g,'').replace(/\s*\u2014\s*/g,', ');
+ if(s.length<3||s.length>70||TDY_HEAVY.test(s)||srcSafe(s))return '';
+ return s;}
+function tdyList(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];}
+/* WHAT THE PERSON REALLY SAID, as sentences, the plainest first: what they
+   chose to do with people, what they want to keep, the words they picked, and
+   who they said they are becoming. Their words sit inside quote marks and are
+   never reworded. Only what they put in the record: no story, no imprint, no
+   reading of theirs is opened here, because that is where the heavy things
+   are. */
+const TDY_SIDE_LEAD={partner:'With your partner',family:'With your family',friends:'With friends',
+ community:'In your community',coworkers:'At work',alone:'On your own'};
+function tdyFacts(p){
+ var out=[], pu=(p&&p.purpose)||{}, sides=pu.sides||{};
+ Object.keys(TDY_SIDE_LEAD).forEach(function(k){
+  (sides[k]||[]).some(function(t){var s=tdyClean(t);
+   if(s)out.push(TDY_SIDE_LEAD[k]+', you chose \u201c'+s+'\u201d.'); return !!s;});});
+ var words=(pu.soul||[]).map(tdyClean).filter(Boolean);
+ if(words.length)out.push('You want '+tdyList(words)+'.');
+ (pu.ego||[]).map(tdyClean).filter(Boolean).forEach(function(s){
+  out.push('You listed \u201c'+s+'\u201d as a goal.');});
+ var pairs=(p&&p.avatar&&p.avatar.pairs)||[];
+ pairs.some(function(x){var s=tdyClean(x&&x.be);
+  if(s)out.push('You want to be \u201c'+s.charAt(0).toLowerCase()+s.slice(1)+'\u201d.'); return !!s;});
+ return out;}
+/* what to add, in the order the reading needs it */
+function tdyNeed(bt,sp){
+ if(!sp)return 'birth date';
+ if(!bt.t)return 'birth time';
+ if(sp.needsPlace)return 'birth place';
+ if(sp.needsZone)return 'time zone';
+ return 'birth time';}
+/* THE ALL TOGETHER LINE: what the sun does, what the animal does and what the
+   moon does, in one breath. An animal that opens leads. "you" is said again
+   before each part when one of them starts with don't, which reads as an
+   order without it. Without a moon, the number stands in. */
+function tdyLine(sp){
+ var s=sp.sun&&TDY_SIGN[sp.sun].sun[1], m=sp.moon&&TDY_SIGN[sp.moon].moon[1],
+  a=sp.chinese&&TDY_ANIMAL[sp.chinese], n=TDY_PATH[sp.lp];
+ var bits=a?(a.open?[a.bit,s]:[s,a.bit]):[s];
+ bits.push(m||(n&&n.bit));
+ bits=bits.filter(Boolean);
+ /* "carry it" after "feel it all", because "carry the load" would name a
+    second thing */
+ bits=bits.map(function(b,i){return b==='carry the load'&&/ it all$/.test(bits[i-1]||'')?'carry it':b;});
+ var again=bits.some(function(b){return b.indexOf('don\u2019t')===0;});
+ bits=bits.map(function(b,i){return (i===0||again)?'you '+b:b;});
+ if(!bits.length)return '';
+ var line=bits.length<3?bits.join(' and '):bits[0]+', '+bits[1]+', and '+bits[2];
+ return line.charAt(0).toUpperCase()+line.slice(1)+'.';}
+function tdyRead(p,sp,day){
+ var bt=(sp&&sp.birth)||{}, facts=tdyFacts(p), used=0;
+ var fact=function(may){return used<facts.length?facts[used++]:may;};
+ return TDY_PANELS.map(function(P){
+  var k=P[0], c={k:k,label:P[1],what:P[2]}, pos=TDY_POS.indexOf(k);
+  if(pos>=0){
+   var sg=sp&&sp[k]; if(!sg){c.need=tdyNeed(bt,sp); return c;}
+   var S1=TDY_SIGN[sg];
+   c.sym=sg; c.name=sg; c.front=S1[k][0];
+   c.life=fact(S1.may[pos]); c.today=tdyPick(S1.go,day,pos);
+  }else if(k==='animal'){
+   if(!sp||!sp.chinese){c.need=tdyNeed(bt,sp); return c;}
+   var A=TDY_ANIMAL[sp.chinese];
+   c.sym=sp.chinese; c.name=sp.celem+' '+sp.chinese; c.front=A.front;
+   c.life=fact(A.may); c.today=tdyPick(A.go,day,0);
+  }else if(k==='path'){
+   var N=sp&&TDY_PATH[sp.lp]; if(!N){c.need='birth date'; return c;}
+   c.sym=String(sp.lp); c.name=N.nm; c.front=N.front;
+   c.life=fact(N.may); c.today=tdyPick(N.go,day,0);
+  }else{
+   var line=sp?tdyLine(sp):''; if(!line){c.need='birth date'; return c;}
+   c.name=line;
+   c.life=fact('Which of these five sounds most like you?');
+   /* the fourth of the sun's four, which no sign panel shows today; with no
+      sun, the number's next */
+   c.today=sp.sun?tdyPick(TDY_SIGN[sp.sun].go,day,3):tdyPick((TDY_PATH[sp.lp]||TDY_PATH[9]).go,day,1);
+  }
+  return c;});}
+
+try{window.__at&&window.__at('engine/thedaily.js');}catch(e){}
+/* ============================================================
    THE DASHBOARD'S COUNTS, THE APP'S HALF. SWITCHED OFF.
 
    The owner, 26 December: how long a person records for, how many statements
@@ -82591,15 +82813,7 @@ const CHAINGLYPH={
    what crosses it says the state, so the five differ by shape and never by
    shade alone: empty, a bar a third across, a bar to the centre, a bar
    right across, and a wave through the ring (the approved Closed mark,
-   docs/design/atuned_design_system.html rule 93, two periods of amplitude
-   2.3 from 1.3 to 22.7, in place of the cross on 31 December). Four of the five are the shapes the Insight
-   rail drew from 20 November (STK_NSGLYPH, retired with that rail's one
-   reading ruling) at the same radius, so a person who learned them there
-   reads them here; the third bar is the one his 3 December ruling added,
-   the light "impaired" rung, sitting between empty and half the way its
-   band sits between open and moderate. A quarter was tried first and read
-   as a notch in the ring at 15px, measured on the results card, so it
-   reaches a third. Read through nerve5Of (engine/data/
+   The shapes are below. Read through nerve5Of (engine/data/
    canon.js) and never chosen by a caller.
 
    ONE MARK, THREE PLACES, the release flagship's identity rule (the 3
@@ -82611,14 +82825,18 @@ const CHAINGLYPH={
    state as its label, so a button that holds it reads "Fear, nerve state
    moderately impaired" and its text content (what every gate reads) is
    untouched; the meaning sentence rides the holder's own tip or title. */
-var NV5R=7.2;
+/* A SOLID MARK, 2 January, his words: "that nerve icon, you can barely see it ... It needs to be a lot bolder."
+   One filled disc, and the clear line cut through it is how much gets past: all the way through when open,
+   stopping three quarters, half and a quarter of the way, and when blocked no line at all, the disc broken
+   and shut. NV5R is its radius, and the Field's canvas fills this same table (ui/bodyseats.js). */
+var NV5R=10.5;
+function nv5Cut(e){return 'M1.88 9.2A10.5 10.5 0 1 1 1.88 14.8H'+e+'V9.2Z';}
 const NERVE5GLYPH={
- open:chainRing(12,12,NV5R),
- impaired:chainRing(12,12,NV5R)+'M4.8 12h3.3',
- moderate:chainRing(12,12,NV5R)+'M4.8 12H12',
- heavy:chainRing(12,12,NV5R)+'M4.8 12h14.4',
- blocked:chainRing(12,12,NV5R)
-  +'M1.30 12.00L1.75 11.40L2.19 10.85L2.64 10.37L3.08 10.01L3.53 9.78L3.97 9.70L4.42 9.78L4.87 10.01L5.31 10.37L5.76 10.85L6.20 11.40L6.65 12.00L7.10 12.60L7.54 13.15L7.99 13.63L8.43 13.99L8.88 14.22L9.33 14.30L9.77 14.22L10.22 13.99L10.66 13.63L11.11 13.15L11.55 12.60L12.00 12.00L12.45 11.40L12.89 10.85L13.34 10.37L13.78 10.01L14.23 9.78L14.68 9.70L15.12 9.78L15.57 10.01L16.01 10.37L16.46 10.85L16.90 11.40L17.35 12.00L17.80 12.60L18.24 13.15L18.69 13.63L19.13 13.99L19.58 14.22L20.02 14.30L20.47 14.22L20.92 13.99L21.36 13.63L21.81 13.15L22.25 12.60L22.70 12.00'};
+ open:'M1.88 9.2A10.5 10.5 0 0 1 22.12 9.2ZM22.12 14.8A10.5 10.5 0 0 1 1.88 14.8Z',
+ impaired:nv5Cut(17.5),
+ moderate:nv5Cut(12),
+ heavy:nv5Cut(6.5),
+ blocked:'M11.4 1.52L7.9 8L12.9 13L9.4 22.17A10.5 10.5 0 0 1 11.4 1.52ZM14.6 1.83A10.5 10.5 0 0 1 12.6 22.48L16.1 13L11.1 8Z'};
 function nerve5Html(v){
  var s=nerve5Of(v);
  return '<span class="nv5" data-nv="'+s.k+'" role="img" aria-label="'+esc('nerve state '+s.nm)+'">'
@@ -105554,8 +105772,8 @@ function bmStateMark(g,x,y,k,px,c,rad){
  if(k==='open')return;
  var R=rad||bmMarkRad(), f=R*px/NV5R;
  g.save();g.beginPath();g.arc(x,y,(R+1.7)*px,0,BMTAU);g.fillStyle='rgb('+bmNight()+')';g.fill();
- g.translate(x-12*f,y-12*f);g.scale(f,f);g.lineWidth=1.7*px/f;g.lineCap='round';g.lineJoin='round';
- g.strokeStyle=bmRgba(bmMix(c,[239,237,232],.62),1);g.stroke(BMMARKP[k]||(BMMARKP[k]=new Path2D(NERVE5GLYPH[k])));g.restore();}
+ g.translate(x-12*f,y-12*f);g.scale(f,f);
+ g.fillStyle=bmRgba(bmMix(c,[239,237,232],.62),1);g.fill(BMMARKP[k]||(BMMARKP[k]=new Path2D(NERVE5GLYPH[k])));g.restore();}
 /* the seats' own heights, read once a frame */
 function bmSeatCol(){return BM.seatCol!==undefined?BM.seatCol:(BM.seatCol=bmFlowCol());}
 /* THE GLOW, under every line and every circle (owner ruling 22 December) */
@@ -124161,6 +124379,9 @@ function sumRender(){
  var rows=sumStackRows(r);
  h.innerHTML='<div class="sum-wrap">'+sumPageHtml(r,rows)+'</div>';
  sumWire();
+ /* the first view, The Daily (ui/thedaily.js). The page just written sits
+    behind its one button. */
+ tdyPaint(r,sumBirth());
  if(typeof sumTypePaint==='function')sumTypePaint();
  /* the left rail's bars, off the same reading. A paint and never a write. */
  if(typeof sumStackPaint==='function')sumStackPaint(r);
@@ -124299,7 +124520,8 @@ function sumWho(r,B,full){
  /* A NAME IS ENTERED OR IT IS NOT. A blank profile carries the roster word
     You, which is a default and not somebody, so it never counts. */
  if(!full&&!(B.sp||B.N||sumRealName()))return '';
- /* THE GIFT SITS UNDER THE NAME, 20 November, his words on the live page:
+/* THE GIFT SAT UNDER THE NAME until 2 January; it stands on The Daily now
+    (ui/thedaily.js), which is the first screen. 20 November, his words on the live page:
     "where it says oscillating 50%, just get rid of that entirely." That was
     sumStatus(), the band, its state and "Where it goes", and the gift rode
     inside it, so the gift stays under the name: tests/gift.js holds that line
@@ -124309,9 +124531,8 @@ function sumWho(r,B,full){
  var first=sumRealName().split(/\s+/)[0]||(full?'You':'');
  var line=(CURP&&CURP.who&&CURP.who.line)?'<div class="s-pwho">'+esc(CURP.who.line)+'</div>':'';
  return '<header class="sg-name" data-grp="who"><div class="s-pl-l">'+(nm?'<h1 class="s-pname">'+esc(first)+'</h1>':'')+'</div>'
-  +(typeof sumTalkBtn==='function'?sumTalkBtn(r):'')
   +'<div class="np-date"><span class="s-pwho">'+((B.full&&B.full!==first)?esc(B.full):'')+'</span><time>'+esc(day)+'</time></div>'
-  +line+'</header>'+(full?sumGift():'');}
+  +line+'</header>';}
 /* THE ROOT ENERGY OF THE NAME, owner, 27 December: "that's where that
    information should go", the page that reads like a newspaper, and "maybe a
    paragraph. On each part of their name." One column a part, straight under
@@ -165466,6 +165687,9 @@ function setTab(i){
     Summary and #ana stopped being a child of #sum, so leaving one no longer
     has anything to say about the other. Each empties only its own host. */
  if(S.tab===TAB.SUMMARY&&i!==TAB.SUMMARY){
+  /* the full reading's pop-up first, so its two nodes are home before they
+     are emptied (ui/thedaily.js) */
+  if(typeof tdyShut==='function')tdyShut();
   var sb=$('sumbody'); if(sb)sb.innerHTML='';
   /* and its side column, today's sentences, for the same reason */
   if(typeof sumDayClear==='function')sumDayClear();
@@ -177630,16 +177854,15 @@ var GUIDE={
    say:'Each square is a day: done, planned or missed.'},
   {q:'#flowside .r9-kept', ic:'first', nm:'Kept today',
    say:'Marks the ritual on show done for today.'}]},
- /* SUMMARY: Root Energetics on the left (#sumstack), the name, the voice
-    and the reading in the centre (sumRender, ui/summary.js; sumTalkBtn,
-    ui/sumtalk.js), and no rail on the right */
+ /* SUMMARY: The Daily (ui/thedaily.js), six cards, SeaQ and the one button
+    to the full reading, and no rail on either side */
  sum:{nm:'Summary', rows:[
-  {q:'#sumstack', ic:'seats', nm:'Energetics',
-   say:'Your birth chart, your numbers, your design, your root, your domain and your archetypes, one row each.'},
+  {q:'#tdy .tdy-row', ic:'seats', nm:'Cards',
+   say:'Six cards about you, read from your birth date.'},
   {q:'#sumtalkb', ic:'talk', nm:'SeaQ',
    say:'Talk with SeaQ about this reading. Press it again to stop.'},
-  {q:'#sumbody .sm-title', ic:'insight', nm:'Page',
-   say:'The page you picked on the left. The last one moves as you tell stories.'},
+  {q:'#tdymore-b', ic:'insight', nm:'Full reading',
+   say:'Your names, birth chart, numbers and today\u2019s reading.'},
   GD_LEFT]},
  /* COMPASS, the climb alone since 30 November: the rail (clRailIn), the
     board (clRender) and the reading card (coneRead, ladderHtml, coneGraph),
@@ -178214,8 +178437,8 @@ var PP_PAGES={
     return ppPoint(ppEl('#kbxl .kbx-sh',n)); }]; })},
  sum:{nm:'Summary',why:'\u201cSo, tell me about yourself.\u201d And your mind goes blank. Here is the honest answer on one page, built from what you have told the app.',
   q:'What do you want to see?',picks:[
-  ['The bar','What gets through, what is held, what is not built yet.','bar',function(){return ppSum('#sumbody .fmla, #sumbody .sum-hero');}],
-  ['Birth details','Signs and numbers from older traditions.','star',function(){return ppSum('#sumstackl .ss-bar');}],
+  ['Your cards','Six cards, read from your birth date.','star',function(){return ppSum('#tdy .tdy-f');}],
+  ['Full reading','Your names, chart, numbers and reading.','bar',function(){return ppSum('#tdymore-b');}],
   ['Ask about it','Press SeaQ to talk any of it through.','talk',function(){return ppSum('#sumtalkb');}]]},
  iqp:{nm:'Refine CQ',why:'There is the you in the job interview and the you in traffic. Answer as the second one. Your stories show what is loaded; these answers show how you keep your word.',
   q:'Where do you want to start?',picks:[['Head','3rd Eye',5],['Throat','Throat',4],['Chest','Heart',3],['Gut','Solar',2]].map(function(x){
@@ -190629,7 +190852,9 @@ function smItem(o,sp,N){
  return '<article class="sm-it'+(o.k===SS_SEL?' on':'')+'" data-ss="'+esc(o.k)+'">'
   +'<h3><span class="sm-ic" aria-hidden="true">'+o.mark+'</span><span'+(say?' class="tipu" tabindex="0" data-tip-k="'+esc(o.k)+'" data-tip="'+esc(say)+'"':'')+'>'+esc(o.k)+'</span></h3>'
   +'<div class="sm-v">'+v+'</div><p class="sm-p" data-say="'+(o.miss?'empty':'reading')+'">'+esc(sumSay(o,sp,N))+'</p></article>';}
-/* THE WHOLE MIDDLE: the nameplate with SeaQ, the talk under it, the page */
+/* THE WHOLE MIDDLE of the full reading: the nameplate and the page. SeaQ and
+   the talk stand on The Daily in front of it (ui/thedaily.js), where there is
+   one of each. */
 function sumPageHtml(r,rows){
  var pg=sumPage(), B=sumBirth(), sp=B.sp, N=B.N;
  var mine=rows.filter(function(x){return x.pg===pg;});
@@ -190658,7 +190883,6 @@ function sumPageHtml(r,rows){
    +(items.length?'<div class="sm-grid sm-four">'+items.map(function(o){return smItem(o,sp,N);}).join('')+'</div>':'')
    +(r.unread?'':'<section class="sg-card sg-story" data-grp="story"><div class="s-readbox sg-flat">'+sumStory(r)+'</div></section>');}
  return sumWho(r,B,!r.unread)
-  +'<section id="sumtalk" class="sum-talkp" aria-live="polite">'+(typeof sumTalkPanel==='function'?sumTalkPanel():'')+'</section>'
   +'<div class="sm-page" data-pg="'+pg+'"><h2 class="sm-title">'+SM_TITLE[pg]+'</h2>'
   +(claim&&(pg<4)?'<p class="sm-claim" data-say="disclosure">'+claim+'</p>':'')+body+'</div>';}
 /* A PRESS ON A ROW OPENS ITS PAGE, marks it and brings it into view */
@@ -190999,6 +191223,233 @@ window.addEventListener('keydown',function(e){
  if(tipOn)e.stopPropagation();},true);
 
 try{window.__at&&window.__at('ui/sumtalk.js');}catch(e){}
+/* ============================================================
+   THE DAILY, the Summary's first view, 2 January. The owner approved the
+   design as it was shown to him: "All right. For the summary, let's go with
+   this... it should just be one person. They shouldn't have their name.
+   They're already logged in." So there is no name on it and no switch: six
+   panels that turn over, and the date. The words come from engine/thedaily.js.
+
+   NOTHING THAT WAS ON THIS PAGE IS GONE. The four pages (names, sky, numbers,
+   design, today's reading) and the left rail that indexes them are the same
+   two nodes, #sumbody and #sumstack, painted by the same sumRender. The one
+   quiet button moves them into a square pop-up and closing it moves them
+   back. Moved and not copied, so there is one of each id and every listener
+   already written for them still finds them.
+   ============================================================ */
+var TDY={up:{}, who:'', last:'', day:0, home:null, back:null};
+/* ---- the symbols. A sign is its own glyph, a number is the number, and each
+   animal is one solid head with its features cut out of it in the card's own
+   colour (.tcut a line, .tfill a shape). ---- */
+const TDY_ART={
+ Rat:'<circle cx="96" cy="52" r="34" fill="currentColor" stroke="none"/><circle cx="204" cy="52" r="34" fill="currentColor" stroke="none"/><path d="M150 184C122 166 90 132 96 88Q104 50 150 50T204 88C210 132 178 166 150 184Z" fill="currentColor" stroke="none"/><g class="tcut" stroke-width="9"><path d="M124 100h6M170 100h6M118 138l-34-8M118 152l-30 6M182 138l34-8M182 152l30 6M96 52h4M200 52h4"/></g><circle class="tfill" cx="150" cy="158" r="10" stroke="none"/>',
+ Ox:'<path d="M92 66C52 70 34 44 40 16c12 22 32 30 62 30M208 66c40 4 58-22 52-50-12 22-32 30-62 30" fill="currentColor" stroke="none"/><path d="M96 46h108c10 30 2 62-14 82v28q-40 26-80 0v-28C94 108 86 76 96 46z" fill="currentColor" stroke="none"/><g class="tcut" stroke-width="9"><path d="M122 86h10M168 86h10M132 142v6M168 142v6"/></g>',
+ Tiger:'<path d="M84 62C74 30 92 12 112 22L132 34Q150 30 168 34L188 22C208 12 226 30 216 62Q232 108 204 142Q180 172 150 174Q120 172 96 142Q68 108 84 62Z" fill="currentColor" stroke="none"/><g class="tcut" stroke-width="9"><path d="M150 46v26M130 48l6 20M170 48l-6 20M82 92l22 6M84 116h22M218 92l-22 6M216 116h-22M114 92q12-10 24 4M186 92q-12-10-24 4"/></g><path class="tfill" d="M136 122h28l-14 15z" stroke="none"/><path class="tcut" d="M150 137v9M150 146q-12 12-24 2M150 146q12 12 24 2" stroke-width="7"/>',
+ Rabbit:'<path d="M134 96C104 72 92 12 114 6s38 44 34 86M166 96c30-24 42-84 20-90s-38 44-34 86" fill="currentColor" stroke="none"/><ellipse cx="150" cy="132" rx="62" ry="54" fill="currentColor" stroke="none"/><g class="tcut" stroke-width="9"><path d="M119 26l14 44M181 26l-14 44M122 118h8M170 118h8M150 148v10M150 158q-10 10-20 2M150 158q10 10 20 2"/></g><path class="tfill" d="M138 136h24l-12 13z" stroke="none"/>',
+ Dragon:'<path d="M150 44L172 56L214 12L208 66L246 76L214 100L238 132L198 132Q192 182 150 184Q108 182 102 132L62 132L86 100L54 76L92 66L86 12L128 56Z" fill="currentColor" stroke="none"/><g class="tcut" stroke-width="9"><path d="M112 86l28 14M188 86l-28 14M130 152h8M162 152h8M120 170q30 12 60 0"/></g>',
+ Snake:'<path d="M74 164H200c36 0 36-42 0-42H110c-36 0-36-44 0-44h60c22 0 30-10 30-28" fill="none" stroke="currentColor" stroke-width="30"/><ellipse cx="190" cy="44" rx="40" ry="26" fill="currentColor" stroke="none"/><path d="M228 46h18l10-10M246 46l10 10" stroke-width="7"/><circle class="tfill" cx="197" cy="38" r="7" stroke="none"/>',
+ Horse:'<path d="M118 186L132 130L92 146Q62 150 62 122L118 50L122 6L150 36C204 40 238 100 238 186Z" fill="currentColor" stroke="none"/><g class="tcut" stroke-width="9"><path d="M170 58q34 30 40 82M150 66q26 24 32 60M124 78h8M82 120l6 5"/></g>',
+ Goat:'<path d="M126 60C112 6 56 8 58 60c2 30 32 36 46 16M174 60c14-54 70-52 68 0-2 30-32 36-46 16" fill="none" stroke="currentColor" stroke-width="17"/><path d="M112 54h76l-12 90q-26 26-52 0z" fill="currentColor" stroke="none"/><path d="M114 96L66 112Q82 132 118 118M186 96l48 16q-16 20-52 6M136 158l14 30 14-30z" fill="currentColor" stroke="none"/><g class="tcut" stroke-width="9"><path d="M126 92h12M162 92h12M140 136l10 8 10-8"/></g>',
+ Monkey:'<circle cx="82" cy="96" r="30" fill="currentColor" stroke="none"/><circle cx="218" cy="96" r="30" fill="currentColor" stroke="none"/><circle cx="150" cy="100" r="74" fill="currentColor" stroke="none"/><path class="tfill" d="M150 74C130 50 98 66 104 98c3 14 12 20 12 30 0 20 16 32 34 32s34-12 34-32c0-10 9-16 12-30 6-32-26-48-46-24z" stroke="none"/><g stroke-width="10"><path d="M128 96v6M172 96v6M128 132q22 18 44 0"/></g>',
+ Rooster:'<circle cx="112" cy="46" r="20" fill="currentColor" stroke="none"/><circle cx="144" cy="30" r="24" fill="currentColor" stroke="none"/><circle cx="178" cy="44" r="20" fill="currentColor" stroke="none"/><path d="M92 96a58 58 0 01116 0c0 30-16 38-16 58l8 32H92l8-60q-8-12-8-30z" fill="currentColor" stroke="none"/><path d="M204 82l46 20-46 18zM196 128c24 12 22 46 2 46s-18-28-2-46z" fill="currentColor" stroke="none"/><g class="tcut" stroke-width="10"><path d="M164 86h8M190 106h14"/></g>',
+ Dog:'<path d="M100 40C60 30 40 70 50 124c6 30 34 26 40 0M200 40c40-10 60 30 50 84-6 30-34 26-40 0" fill="currentColor" stroke="none"/><path d="M90 74q6-48 60-48t60 48v60q-6 48-60 50-54-2-60-50z" fill="currentColor" stroke="none"/><g class="tcut" stroke-width="9"><path d="M120 86h8M172 86h8M150 142v14M150 156q-14 12-28 0M150 156q14 12 28 0"/></g><ellipse class="tfill" cx="150" cy="130" rx="20" ry="13" stroke="none"/>',
+ Pig:'<path d="M90 80L74 14l60 28M210 80l16-66-60 28" fill="currentColor" stroke="currentColor"/><ellipse cx="150" cy="108" rx="82" ry="74" fill="currentColor" stroke="none"/><g class="tcut" stroke-width="9"><path d="M108 82h8M184 82h8"/><ellipse cx="150" cy="128" rx="40" ry="28"/><path d="M136 122v12M164 122v12"/></g>'};
+const TDY_TINT=['#FFD23F','#8FD0F5','#DDE3EA','#FF8A5C','#B9E28C','#111111'];
+function tdySym(c){
+ var svg=function(box,body){return '<svg class="tdy-art" viewBox="'+box+'" aria-hidden="true">'+body+'</svg>';};
+ var txt=function(t,size,y){return '<text x="150" y="'+y+'" font-size="'+size+'" text-anchor="middle">'+t+'</text>';};
+ if(c.need)return svg('40 0 220 190','<path d="M150 50v90M105 95h90" stroke-width="16"/>');
+ if(c.k==='animal')return svg(/Ox|Dragon|Goat|Rooster/.test(c.sym)?'26 0 248 190':'40 0 220 190',TDY_ART[c.sym]);
+ if(c.k==='path')return svg('40 0 220 190',txt(c.sym,c.sym.length>1?170:205,c.sym.length>1?156:168));
+ return svg('40 0 220 190',txt(ZGLYPH[c.sym]+'\uFE0E',175,138));}
+/* one panel: a front that is a button and a back that is a button. A panel
+   with nothing to read has no back, and its press goes to where the missing
+   thing is typed. */
+function tdyCard(c,i,all,up){
+ var head='<span class="tdy-h">'+c.label+'</span><span class="tdy-w">'+c.what+'</span>';
+ var front;
+ if(c.need)front=head+tdySym(c)+'<span class="tdy-n tdy-add">Add your '+c.need+'</span>';
+ else if(c.k==='all')front=head+'<span class="tdy-mini" style="--tint:'+TDY_TINT[5]+'">'+all.slice(0,5).filter(function(x){return !x.need;}).map(tdySym).join('')+'</span>'
+  +'<span class="tdy-n">'+esc(c.name)+'</span>';
+ else front=head+tdySym(c)+'<span class="tdy-n">'+esc(c.name)+'</span><span class="tdy-l">'+esc(c.front)+'</span>';
+ var open=!c.need&&!!up;
+ return '<div class="tdy-c'+(open?' on':'')+'" data-k="'+c.k+'" style="--tint:'+TDY_TINT[i]+';--on:'+(c.k==='all'?'#fff':'#111')+';--i:'+i+'"><div class="tdy-i">'
+  +'<button type="button" class="tdy-f"'+(c.need?' data-need="'+esc(c.need)+'"':' aria-expanded="'+open+'"')+(open?' inert':'')+'>'+front+'</button>'
+  +(c.need?'':'<button type="button" class="tdy-k"'+(open?'':' inert')+'>'
+   +'<span class="tdy-h">'+c.label+(c.k==='all'?'':': '+esc(c.name))+'</span>'
+   +'<span class="tdy-s"><span class="tdy-e">In your life</span><span class="tdy-t" data-say="reading">'+esc(c.life)+'</span></span>'
+   +'<span class="tdy-s"><span class="tdy-e">Try this today</span><span class="tdy-t">'+esc(c.today)+'</span></span></button>')
+  +'</div></div>';}
+function tdyHost(){
+ var h=document.getElementById('tdy'); if(h)return h;
+ var sum=document.getElementById('sum'); if(!sum)return null;
+ tdyCss();
+ h=document.createElement('div'); h.id='tdy';
+ h.innerHTML='<header class="tdy-top"><h1>The Daily</h1>'
+  +'<button type="button" class="tdy-more-b" id="tdymore-b" aria-haspopup="dialog" data-tip="Your names, birth chart, numbers and reading.">Full reading</button>'
+  +'<span class="tdy-sq"></span><time></time></header>'
+  +'<div class="tdy-gift"></div>'
+  +'<div class="tdy-talk"><section id="sumtalk" class="sum-talkp" aria-live="polite"></section></div>'
+  +'<div class="tdy-row"></div>';
+ sum.insertBefore(h,sum.firstChild);
+ h.addEventListener('click',tdyClick);
+ h.addEventListener('keydown',function(e){
+  if(e.key!=='Escape')return;
+  var c=e.target.closest&&e.target.closest('.tdy-c.on'); if(c){e.stopPropagation(); tdyTurn(c,false);}});
+ return h;}
+/* called by sumRender on every repaint. The panels are rewritten only when
+   what they say has changed, so a turned card stays turned and the keyboard
+   keeps its place. */
+function tdyPaint(r,B){
+ var h=tdyHost(); if(!h)return;
+ var now=new Date(), day=tdyDay(now), who=((CURP&&CURP.id)||'')+'|'+S.who+'|'+day;
+ if(who!==TDY.who){TDY.who=who; TDY.up={}; TDY.last='';}
+ var cards=tdyRead(CURP,B.sp,day);
+ var html=cards.map(function(c,i){return tdyCard(c,i,cards,TDY.up[c.k]);}).join('');
+ var row=h.querySelector('.tdy-row');
+ /* the compare leaves the turned state out, which the press set on the node */
+ var key=JSON.stringify(cards);
+ if(key!==TDY.last||!row.firstChild){
+  row.classList.toggle('in',!row.firstChild&&!rbStill()); TDY.last=key; row.innerHTML=html;}
+ h.classList.toggle('still',rbStill());
+ h.querySelector('time').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+ var sq=h.querySelector('.tdy-sq'), had=document.activeElement&&document.activeElement.id==='sumtalkb';
+ sq.innerHTML=typeof sumTalkBtn==='function'?sumTalkBtn(r):'';
+ if(had){var b=document.getElementById('sumtalkb'); if(b)b.focus();}
+ var pn=document.getElementById('sumtalk'); if(pn)pn.innerHTML=sumTalkPanel();
+ /* the gift line stays on a new person's first screen (DECISIONS.md, the gift,
+    kept at round PK), so it stands here and not behind the button */
+ h.querySelector('.tdy-gift').innerHTML=typeof sumGift==='function'?sumGift():'';}
+function tdyTurn(c,up){
+ var f=c.querySelector('.tdy-f'), k=c.querySelector('.tdy-k'); if(!k)return;
+ TDY.up[c.getAttribute('data-k')]=up; c.classList.toggle('on',up);
+ f.setAttribute('aria-expanded',String(up)); f.inert=up; k.inert=!up;
+ (up?k:f).focus({preventScroll:true});}
+function tdyClick(e){
+ var t=e.target.closest?e.target:null; if(!t)return;
+ if(t.closest('#tdymore-b')){tdyMoreOpen(); return;}
+ var f=t.closest('.tdy-f'), k=t.closest('.tdy-k');
+ if(f&&f.hasAttribute('data-need')){IQ_WHO=true; setTab(TAB.QUESTIONS); render(); return;}
+ if(f||k)tdyTurn(t.closest('.tdy-c'),!!f);}
+/* ---- the square pop-up, the Store's own shape (ui/store.js) ---- */
+function tdyMoreOpen(){
+ if(document.getElementById('tdymore'))return;
+ /* the whole rail and not the stack alone: its rows are dressed by rules
+    written against #lpanel #sumstack (shell/head.html), and a stack lifted out
+    of it loses the lines between its groups */
+ var body=document.getElementById('sumbody'), rail=document.getElementById('lpanel'); if(!body)return;
+ ppCss(); tdyCss();
+ TDY.home=[body,body.parentNode,body.nextSibling]; TDY.rail=rail?[rail,rail.parentNode,rail.nextSibling]:null;
+ TDY.back=document.getElementById('tdymore-b');
+ var h=document.createElement('div'); h.id='tdymore'; h.className='pp';
+ h.setAttribute('role','dialog'); h.setAttribute('aria-modal','true'); h.setAttribute('aria-label','Full reading');
+ h.innerHTML='<div class="pp-card tdy-card" tabindex="-1">'
+  +'<button type="button" class="pp-x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>'
+  +'<div class="tdy-cols"></div></div>';
+ var cols=h.querySelector('.tdy-cols');
+ if(rail)cols.appendChild(rail);
+ cols.appendChild(body);
+ var sum=document.getElementById('sum');
+ /* inside #sum and not on the body: every rule that dresses the old page is
+    written against #sum (shell/head.html) */
+ sum.appendChild(h); sum.classList.add('tdy-open');
+ /* and the shell's fixed layer over the top bar for as long as it is open:
+    it is its own stacking level, so the sheet inside it cannot climb out */
+ TDY.lift=sum.parentNode;
+ while(TDY.lift&&TDY.lift!==document.body&&getComputedStyle(TDY.lift).position!=='fixed')TDY.lift=TDY.lift.parentNode;
+ if(TDY.lift&&TDY.lift!==document.body)TDY.lift.style.zIndex='90'; else TDY.lift=null;
+ h.addEventListener('click',function(e){
+  if(e.target===h||e.target.closest('.pp-x'))tdyShut();
+  /* a way in on an unread page opens its own surface, which the pop-up would
+     stand over */
+  else if(e.target.closest('.sum-start button'))setTimeout(tdyShut,0);});
+ void h.offsetWidth; h.classList.add('in');
+ h.querySelector('.pp-card').focus({preventScroll:true});}
+function tdyShut(){
+ var h=document.getElementById('tdymore'); if(!h)return;
+ [TDY.rail,TDY.home].forEach(function(x){if(x)x[1].insertBefore(x[0],x[2]&&x[2].parentNode===x[1]?x[2]:null);});
+ h.remove();
+ var sum=document.getElementById('sum'); if(sum)sum.classList.remove('tdy-open');
+ if(TDY.lift)TDY.lift.style.zIndex='';
+ var b=TDY.back; if(b&&b.isConnected&&b.getClientRects().length)b.focus();}
+if(typeof document!=='undefined')document.addEventListener('keydown',function(e){
+ var h=document.getElementById('tdymore'); if(!h)return;
+ if(e.key==='Escape'){e.preventDefault(); e.stopPropagation(); tdyShut(); return;}
+ if(e.key!=='Tab')return;
+ var all=Array.prototype.filter.call(h.querySelectorAll('button,input,[tabindex="0"]'),function(x){return x.getClientRects().length;});
+ var i=all.indexOf(document.activeElement), n=all.length;
+ e.preventDefault(); all[i<0?0:(i+(e.shiftKey?n-1:1))%n].focus();},true);
+function tdyCss(){
+ if(document.getElementById('tdy-css'))return;
+ var s=document.createElement('style'); s.id='tdy-css';
+ s.textContent=[
+  /* the page takes the whole width: the left rail is the index of the four
+     pages and goes where they went */
+  'body.tab-summary #lcol{display:none!important}',
+  'html body.tab-summary #stage{grid-column:1/-1}',
+  '#sum>#sumbody{display:none}',
+  /* #sum carries a transform, which would hold a fixed sheet inside its own box */
+  'html body.tab-summary #sum.tdy-open{z-index:90;overflow:visible;transform:none!important;animation:none!important}',
+  '#tdy{position:relative;display:grid;grid-template-rows:auto auto auto 1fr;width:100%;min-height:100%;height:100%;box-sizing:border-box;padding:0 16px;color:var(--ink);font-family:var(--sans)}',
+  '.tdy-top{display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:0 0 12px}',
+  '#tdy h1{margin:0;font-size:clamp(46px,min(5.2vw,9vh),84px);font-weight:700;letter-spacing:-.05em;line-height:1;color:var(--ink);text-transform:none}',
+  '.tdy-more-b{min-height:44px;padding:0 16px;border:1px solid var(--edge-2);border-radius:22px;background:none;color:var(--ink);font:500 14px/1 var(--sans);cursor:pointer}',
+  '.tdy-more-b:hover{border-color:var(--ink)}',
+  '.tdy-more-b:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+  '.tdy-sq{margin-left:auto}',
+  '.tdy-top time{font-size:17px;font-weight:600}',
+  /* what SeaQ and the person say floats over the panels, so they hold still */
+  '.tdy-talk{position:relative;z-index:6;height:0}',
+  '.tdy-talk:has(#sumtalk:empty):not(:has(#sumtype)){display:none}',
+  '.tdy-talk>*{position:relative;margin-left:auto!important;width:min(420px,100%);box-sizing:border-box;background:var(--bg)}',
+  '.tdy-talk .sum-talkp{margin-bottom:8px}',
+  '.tdy-gift>*{margin:0 0 8px;font-size:15px;color:var(--ink)}',
+  '.tdy-row{grid-row:4;overflow:clip;overflow-clip-margin:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;min-height:0;perspective:2200px}',
+  '.tdy-row.in .tdy-c{animation:tdyIn .45s cubic-bezier(.2,1.2,.4,1) backwards;animation-delay:calc(var(--i)*60ms)}',
+  '@keyframes tdyIn{from{opacity:0;transform:translateY(40px)}}',
+  '.tdy-c{min-width:0;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}',
+  '.tdy-i{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);min-height:0;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.3,1.25,.45,1)}',
+  '.tdy-c.on .tdy-i{transform:rotateY(180deg)}',
+  '#tdy .tdy-f,#tdy .tdy-k{grid-area:1/1;position:relative;display:flex;flex-direction:column;align-items:stretch;min-width:0;min-height:0;box-sizing:border-box;margin:0;padding:clamp(14px,2.2vh,22px) 22px;border:0;border-radius:16px;background:var(--tint);color:var(--on);font-family:var(--sans);text-align:left;text-transform:none;letter-spacing:0;cursor:pointer;backface-visibility:hidden;-webkit-backface-visibility:hidden}',
+  '#tdy .tdy-k{transform:rotateY(180deg);justify-content:space-between;gap:8px}',
+  /* the black panel keeps an edge on the dark ground */
+  '#tdy .tdy-c[data-k=all] .tdy-f,#tdy .tdy-c[data-k=all] .tdy-k{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}',
+  '#tdy .tdy-f:focus-visible,#tdy .tdy-k:focus-visible{outline:4px solid #1473E6;outline-offset:-6px}',
+  '.tdy-h{display:block;font-size:clamp(21px,min(1.8vw,3.4vh),32px);font-weight:700;letter-spacing:-.03em;line-height:1.05}',
+  '.tdy-w{display:block;font-size:16px;font-weight:600;margin-top:4px}',
+  '.tdy-f>.tdy-art{position:absolute;right:18px;top:16px;width:40%;height:50%;transition:transform .3s cubic-bezier(.2,1.5,.4,1)}',
+  '.tdy-f:hover>.tdy-art{transform:scale(1.06) rotate(-2deg)}',
+  '.tdy-art{fill:none;stroke:currentColor;stroke-width:11;stroke-linecap:round;stroke-linejoin:round}',
+  '.tdy-art text{fill:currentColor;stroke:none;font-weight:700;font-family:var(--sans)}',
+  '.tdy-art .tcut{stroke:var(--tint)}.tdy-art .tfill{fill:var(--tint)}',
+  '.tdy-n{display:block;margin-top:auto;font-size:clamp(34px,min(3.9vw,7.4vh),72px);font-weight:700;letter-spacing:-.045em;line-height:1;text-wrap:balance}',
+  '.tdy-c[data-k=all] .tdy-n{font-size:clamp(26px,min(2.7vw,5vh),50px);letter-spacing:-.03em;line-height:1.05}',
+  '.tdy-add,.tdy-c[data-k=all] .tdy-add{font-size:clamp(28px,min(2.6vw,5vh),46px)}',
+  '.tdy-l{display:block;margin-top:6px;font-size:clamp(17px,min(1.4vw,2.6vh),24px);font-weight:600;line-height:1.2}',
+  '.tdy-mini{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}',
+  '.tdy-mini svg{width:100%;height:clamp(36px,7vh,64px)}',
+  '.tdy-s{display:block;border-top:3px solid currentColor;padding-top:clamp(6px,1.2vh,12px)}',
+  '.tdy-e{display:block;font-size:14px;font-weight:600;margin-bottom:3px}',
+  '.tdy-t{display:block;font-size:clamp(17px,min(1.5vw,2.8vh),28px);font-weight:700;letter-spacing:-.02em;line-height:1.15;text-wrap:balance;overflow-wrap:anywhere}',
+  '#tdy.still .tdy-i,#tdy.still .tdy-art{transition:none}',
+  '@media (prefers-reduced-motion:reduce){#tdy *{animation:none!important;transition:none!important}}',
+  '@media (max-width:900px){#tdy{height:auto;padding:0}.tdy-row{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-rows:auto}.tdy-c{min-height:290px}.tdy-sq{margin-left:0}.tdy-top time{margin-left:auto}}',
+  /* ---- the pop-up. One column of the old page beside its index, each
+     scrolling by itself; on a phone the sheet scrolls as one */
+  '.pp .tdy-card{width:min(860px,calc(100vw - 24px),calc(100vh - 24px));height:min(860px,calc(100vw - 24px),calc(100vh - 24px));max-height:none;overflow:hidden;padding:56px 16px 16px;align-items:stretch}',
+  '.tdy-card .pp-x{position:absolute;top:8px;right:8px}',
+  '.pp-card>.tdy-cols{flex:1 1 0;min-height:0;display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:24px;text-align:left}',
+  '.tdy-cols>*{min-width:0;overflow:auto}',
+  '.tdy-cols>#lpanel{display:block!important;position:static;width:auto;height:auto;max-height:none;margin:0;padding:0;border:0;background:none;box-shadow:none;transform:none}',
+  '.tdy-cols>#lpanel>*{display:none!important}.tdy-cols>#lpanel>#sumstack{display:block!important}',
+  '.tdy-cols>#sumbody{display:block;padding:0 8px 0 0}',
+  '.tdy-cols .sm-grid,.tdy-cols .sg-names{grid-template-columns:minmax(0,1fr)!important}',
+  '.tdy-cols .np-body{columns:1!important}',
+  '@media (max-width:760px){.pp .tdy-card{width:100%;height:100%;overflow:auto;padding:56px 12px 16px}.pp-card>.tdy-cols{display:flex;flex-direction:column;flex:0 0 auto}.tdy-cols>*{overflow:visible}.tdy-cols>#lpanel{order:2}}'
+ ].join('\n');
+ document.head.appendChild(s);}
+
+try{window.__at&&window.__at('ui/thedaily.js');}catch(e){}
 
 /* ============================================================
    POINTER. Click a segment to open it. A pull on one changes nothing.
@@ -193083,5 +193534,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015905822"></div>
+<div id="eof" hidden data-len="015947295"></div>
 </body></html>
