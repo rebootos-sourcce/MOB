@@ -12,6 +12,11 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const ENGINE=path.resolve(process.argv[2]||'engine.js');
 const E=require(ENGINE);
+/* 2 January, P0: a press now composes from the subject of the words (engine/data/
+   qrsubject.js, held by tests/quicksubject.js). This gate holds the composer
+   before it, his canon and the shared pools, which no press reaches, until he
+   says whether his lines come back. */
+E.qrLedger(true);
 const read=p=>fs.readFileSync(p,'utf8');
 const release=read('atuned_src/ui/release.js'),qr=read('atuned_src/ui/quickrelease.js')+'\nfunction atuResize(){}\n',gen=read('atuned_src/engine/qrgen.js');
 const get=(t,n,e)=>{const s=t.indexOf('function '+n+'('),i=t.indexOf(e,s);if(s<0||i<0)throw Error(n);return t.slice(s,i+e.length);};

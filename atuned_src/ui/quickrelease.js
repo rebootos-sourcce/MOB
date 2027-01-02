@@ -1447,6 +1447,11 @@ function qpgIds(text){
  /* a preset's line that names none has its own address (ui/presets.js) */
  var own=typeof presetAt==='function'?presetAt(text):[];
  if(own.length)return [own[0].i];
+ /* words about a subject that name no address release the subject's own, and
+    never the heaviest on the record: "I feel ugly" went to whatever was
+    heaviest, which could be a loneliness address (2 January, P0) */
+ var about=typeof qrSubjectAt==='function'?qrSubjectAt(text).filter(function(i){return BY[i]&&BY[i].cf;}):[];
+ if(about.length)return about;
  /* words that name none: the heaviest addresses this record carries that have
     not been released today (relDayFresh), so asking twice in a day never serves
     the same three twice. When everything heavy is done for today, none. */

@@ -577,6 +577,8 @@ BROWSER = {
     'quick-release-compose': ('node tests/quick-release-compose.js', 30),
     'quick-release-usage':   ('node tests/quick-release-usage.js', 20),
     'quick-release-browser': ('node tests/quick-release-browser.js', 20),
+# Quick Release says what was typed, 2 January (tests/quicksubject.js).
+    'quicksubject':  ('node tests/quicksubject.js', 20),
 # The vocabulary gate, 6 December, an orphan until its own defects were fixed.
 # Report only until three green runs.
     'vocab':         ('node tests/vocab.js', 20),
