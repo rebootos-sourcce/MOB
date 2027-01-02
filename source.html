@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8531 99a95976 2027-01-02 14:32"><head><meta charset="utf-8">
+<html lang="en" data-build="v8537 68cc6760 2027-01-02 15:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -18264,7 +18264,7 @@ var ANAT=[
     lined up perfectly. Maybe I'd use a smaller grid". Heights are the vertebra each row cites and are unmoved, so no
     pitch is. The step out from the midline is 0.7, about 1.4 cm (the point of the shoulder is 10.75 out, about 21 cm).
     By standard anatomy, no page read gives a distance: the aorta and what hangs off it, one step left (35, 40, 44), its
-    ganglia one step each side (39); the crus two (37) and the vagal branches to the liver two right (47); the adrenals
+    ganglia one step each side (39); the vagal branches to the liver two right (47); the adrenals
     three (43, 45); liver, spleen, pancreas and kidneys four (48, 41, 42, 38). 34 and 46 share a line just inside the
     chain, which stands 1.9 out. The organs are not even left and right, so the points are not. */
  {s:'Greater splanchnic nerves, from the thoracic chain to the celiac ganglion, the middle of the course', ids:[34], v:[[15.5,-1.8],[15.5,1.8]]},
@@ -18274,8 +18274,11 @@ var ANAT=[
     p.327 (item 5) draws it with the greater through the lumbar part of the
     diaphragm, and p.334's schematic (item 32) brings it into the celiac and
     aorticorenal ganglia (9 and 37) just below the twelfth rib. A short
-    course whose middle is the crus, T12, 19. */
- {s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-1.4],[19,1.4]]},
+    course whose middle is the crus, T12, 19. 
+    2.6 out, 2 January: the log of p.327 and p.334 gives no distance from the midline. By standard anatomy, not a page,
+    the lesser runs outside the greater (34, 1.8 here). The grid's 1.4 had put it inside, so it went back to where it
+    stood before */
+{s:'Lesser splanchnic nerves, through the crus of the diaphragm at T12', ids:[37], v:[[19,-2.6],[19,2.6]]},
  /* 41, the splenic plexus. p.279 labels the splenic artery and splenic
     plexus (20) leaving the celiac trunk and celiac plexus (21) for the
     spleen (18), so it stands at the celiac level, 19.5, on the left. */
@@ -103926,10 +103929,10 @@ function bmRestPaint(r,host){
  var h='', ids=[];
  var eye=function(t){return '<div class="cp-ey pm-eye"><span>'+t+'</span></div>';};
  if(seat)BM.chanSel=BM.merSel=null;
- var lv=BM.ov.on.sup?'sup':BM.ov.on.hy?'hy':BM.ov.on.cx?'cx':null;
+ var who=bmSpeaks(), lv=(who==='sup'||who==='hy'||who==='cx')?who:null;
  /* A PATTERN LAYER ANSWERS TOO, 2 January: what it is, what it does, what feeds it, one thing to do, and plainly
     when there is none */
- if(!seat&&!BM.chanSel&&(lv||BM.ov.on.masks)){
+ if(!seat&&!BM.chanSel&&(lv||who==='masks')){
   var say=function(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1).replace(/\.?$/,'.');};
   var and=function(a){return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a.join('');};
   if(lv){
@@ -103968,22 +103971,34 @@ function bmRestPaint(r,host){
     if(ring.length>1)h+=eye('Also worn')+'<div class="bm-nx">'+ring.slice(1,3).map(function(x){return '<button type="button" data-restmask="'+esc(x.nm)+'"><span>'+esc(maskSay(x.nm))+'</span></button>';}).join('')+'</div>';}
    h+='</div>';
   }
+ }else if(who==='sab'&&!seat){
+  var sl=(r.sabs||[]).slice().sort(function(a,b){return b.w-a.w;}), so=sl.filter(function(y){return y.nm===BM.sabPick;})[0]||sl[0];
+  h='<div class="bm-rest" data-rest="sab">'+eye(!so||so===sl[0]?'Your heaviest saboteur':'Saboteur');
+  if(!so)h+='<p class="bm-say">You don\'t have a saboteur running.</p>';
+  else{var sd=SABDEF[KB_KEY(so.nm)];
+   h+='<p class="bm-say">'+esc(so.nm)+'.</p>'+(sd&&sd.q?'<p class="bm-line">\u201c'+esc(sd.q)+'\u201d</p>':'');
+   ids=bmRestIds(leaves(so).map(function(n){return n.i;}));
+   h+=(ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'');
+   var others=sl.filter(function(y){return y!==so;});
+   if(others.length)h+=eye('Also running')+'<div class="bm-nx">'+others.map(function(y){return '<button type="button" data-restsab="'+esc(y.nm)+'"><span>'+esc(y.nm)+'</span></button>';}).join('')+'</div>';}
+  h+='</div>';
  }else
  /* CHANNELS SAY WHICH CORD, WHERE AND WHAT, 2 January, his words: "Channels are showing me that they're impaired,
     but it doesn't tell me anything". The three read one figure at each point; the engine holds none per side */
- if(BM.ov.on.mer&&(BM.merSel||(!BM.ov.on.flow&&!BM.ov.on.nadi))&&!seat){
+ if(BM.ov.on.mer&&(BM.merSel||who==='mer')&&!seat){
   var ML=bmMerLoad(), codes=Object.keys(ML.code).sort(function(a,b){return ML.code[b].q[2]-ML.code[a].q[2];});
   var msel=BM.merSel&&ML.code[BM.merSel.code]?ML.code[BM.merSel.code]:ML.worst;
-  h='<div class="bm-rest" data-rest="mer">'+eye(msel?bmMerName(msel.code):'Meridians');
+  h='<div class="bm-rest" data-rest="mer">'+eye(!msel||msel===ML.worst?'Your most stuck line':'Meridian');
   if(!msel)h+='<p class="bm-say">Nothing is held on these lines.</p>';
   else{var mn=BY[msel.q[3]];
-   h+='<p class="bm-say">Stuck most where '+esc(bmRestNm(mn))+' sits.</p><p class="bm-line">There the line is '+nerve5Of(msel.q[2]).nm+'.</p>';
+   h+='<p class="bm-say">'+esc(bmMerName(msel.code))+'.</p><div class="bm-val">'+nerve5Html(msel.q[2])+'<span>'+esc(nerve5Of(msel.q[2]).nm)+'</span></div>'
+    +eye('What sits there')+'<p class="bm-line">'+esc(bmRestNm(mn))+'.</p>';
    ids=bmRestIds([mn.i]);
    h+=(ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'');
-   var rest=codes.filter(function(c){return c!==msel.code;}).slice(0,3);
-   if(rest.length)h+=eye('Also stuck')+'<div class="bm-nx">'+rest.map(function(c){return '<button type="button" data-restmer="'+c+'"><span>'+bmMerName(c)+'</span><b>'+nerve5Of(ML.code[c].q[2]).nm+'</b></button>';}).join('')+'</div>';}
+   var rest=codes.filter(function(c){return c!==msel.code;}).slice(0,2);
+   if(rest.length)h+=eye('Next')+'<div class="bm-nx">'+rest.map(function(c){return '<button type="button" data-restmer="'+c+'"><span>'+bmMerName(c)+'</span><b>'+nerve5Of(ML.code[c].q[2]).nm+'</b></button>';}).join('')+'</div>';}
   h+='</div>';
- }else if(BM.ov.on.nadi&&(BM.chanSel||!BM.ov.on.flow)&&!seat){
+ }else if(BM.ov.on.nadi&&(BM.chanSel||who==='nadi')&&!seat){
   var L=flSeats().map(function(s){var b=PMBANDS.filter(function(x){return x.k===s.p.k;})[0];return {nm:b.nm,b:b.b,pass:s.pass};});
   var sel=BM.chanSel, c=sel&&BMCORD[sel.k];
   var at=sel?L.filter(function(x){return x.b===sel.b;})[0]:L.slice().sort(function(a,b){return a.pass-b.pass;})[0];
@@ -104041,6 +104056,7 @@ function bmRestPaint(r,host){
  host.querySelectorAll('[data-restpart]').forEach(function(e){e.onclick=function(){BM.restPart=e.getAttribute('data-restpart');insRefresh();};});
  host.querySelectorAll('[data-resthub]').forEach(function(e){e.onclick=function(){BM.lvPick={k:e.getAttribute('data-restlv'),nm:e.getAttribute('data-resthub')};BM.partSel=BM.partHov=null;BM.dirty=true;insRefresh();};});
  host.querySelectorAll('[data-restmask]').forEach(function(e){e.onclick=function(){var nm=e.getAttribute('data-restmask'),m=(BM.r.maskRing||[]).filter(function(x){return x.nm===nm;})[0];if(m){PMPICK=m;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);}};});
+ host.querySelectorAll('[data-restsab]').forEach(function(e){e.onclick=function(){BM.sabPick=e.getAttribute('data-restsab');insRefresh();};});
  host.querySelectorAll('[data-restmer]').forEach(function(e){e.onclick=function(){BM.merSel={code:e.getAttribute('data-restmer')};BM.dirty=true;insRefresh();};});
  host.querySelectorAll('[data-restcord]').forEach(function(e){e.onclick=function(){BM.chanSel={k:e.getAttribute('data-restcord'),b:BM.chanAt};BM.dirty=true;insRefresh();};});
  host.querySelectorAll('[data-restseat]').forEach(function(e){e.onclick=function(){PMPICK=e.getAttribute('data-restseat');BM.dirty=true;insRefresh();render();};});
@@ -105013,7 +105029,8 @@ function bmWire(){
   BM.hoverMaskSab=mh?mh.getAttribute('data-bmmasksab'):null;
   BM.hoverNpath=pk.npath||null;
   var cord=(!pk.place&&!pk.sab&&!ss)?bmChanPick(p[0],p[1]):null;
-  var mline=(!cord&&!pk.place&&!pk.sab&&!ss)?bmMerPick(p[0],p[1]):null;
+  var mline=(!ss&&bmMerMark(p[0],p[1]))||((!cord&&!pk.place&&!pk.sab&&!ss)?bmMerPick(p[0],p[1]):null);
+  if(mline)cord=null;
   if(cord||mline)BM.hoverReg=null;
   var tk=mline?'m'+mline.code+mline.q[3]:cord?'c'+cord.k+cord.b:pk.place?'p'+BMG.places.indexOf(pk.place)+':'+pk.v:pk.sab?'s'+pk.sab.nm:pk.npath?'n'+pk.npath.np.nm:pk.limb?'l'+pk.limb.side+pk.limb.limb+pk.limb.nm:'';
   if(tk!==BM.tipKey){BM.tipKey=tk;
@@ -105036,9 +105053,9 @@ function bmWire(){
   if(D.moved)return;
   /* a press on a cord: the panel answers for that stretch. Ahead of the dial, which would take the press for the part under it */
   if(BM.ov&&BM.ov.on.nadi){var ck=bmPick(p[0],p[1]),cord=(!ck.place&&!ck.sab)?bmChanPick(p[0],p[1]):null;
-   if(cord){rdClose();PMPICK=null;INS_SEL=null;BM.merSel=null;BM.chanSel={k:cord.k,b:cord.b};bmTip(Object.assign(bmChanTip(cord),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
-  if(BM.ov&&BM.ov.on.mer){var mk=bmPick(p[0],p[1]),ml=(!mk.place&&!mk.sab)?bmMerPick(p[0],p[1]):null;
-   if(ml){rdClose();PMPICK=null;INS_SEL=null;BM.chanSel=null;BM.merSel={code:ml.code};bmTip(Object.assign(bmMerTip(ml),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
+   if(cord){rdClose();PMPICK=null;INS_SEL=null;BM.merSel=null;BM.chanSel={k:cord.k,b:cord.b};bmSayTop('nadi');bmTip(Object.assign(bmChanTip(cord),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
+  if(BM.ov&&BM.ov.on.mer){var mk=bmPick(p[0],p[1]),ml=bmMerMark(p[0],p[1])||((!mk.place&&!mk.sab)?bmMerPick(p[0],p[1]):null);
+   if(ml){rdClose();PMPICK=null;INS_SEL=null;BM.chanSel=null;BM.merSel={code:ml.code};bmSayTop('mer');bmTip(Object.assign(bmMerTip(ml),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
   if(bmDialUp(e,p,D))return;
   if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
@@ -105764,9 +105781,21 @@ function bmOvBuild(bar){
  mk(bar,BMOV);}
 /* one press, one switch. Off, a pattern held from that switch is put down,
    the Field's fbUnpin: it would stay lit under a switch that says it is off. */
+/* INSIGHT FOLLOWS THE LAST OVERLAY TURNED ON, and goes back when it is turned off, 2 January: with Flow on, turning on
+   Meridians or Saboteurs left it on Flow. BM.ovSeq is the order they came on */
+var BMSAYS=['sab','cx','hy','sup','masks','mer','nadi','flow'];
+function bmSayTop(k){BM.ovSeq=(BM.ovSeq||[]).filter(function(j){return j!==k;});BM.ovSeq.push(k);}
+function bmSpeaks(){
+ var on=BM.ov.on, seq=(BM.ovSeq||[]).filter(function(k){return on[k];});
+ if(seq.length)return seq[seq.length-1];
+ /* none pressed this visit: what covers the body, then a lone network, then Flow */
+ var k=on.sup?'sup':on.hy?'hy':on.cx?'cx':on.masks?'masks':on.sab?'sab':null;
+ return k||(on.flow?'flow':on.mer?'mer':on.nadi?'nadi':null);}
 function bmOvToggle(k){
  BM.ov.on[k]=!BM.ov.on[k];
- BM.lvPick=BM.partSel=BM.partHov=null;
+ if(BMSAYS.indexOf(k)>=0){BM.ovSeq=(BM.ovSeq||[]).filter(function(j){return j!==k;});
+  if(BM.ov.on[k]){BM.ovSeq.push(k);if(typeof PMPICK==='string')PMPICK=null;BM.chanSel=BM.merSel=null;}}
+ BM.lvPick=BM.partSel=BM.partHov=BM.sabPick=null;
  /* one level at a time, saboteurs among them: putting one on puts the other three down, and a pattern held at
     another level */
  /* masks are a pattern too, one at a time with the four levels, 2 January */
@@ -106116,7 +106145,7 @@ function bmRender(r,host){
  if(!BM.cv||!host.contains(BM.cv))bmBuild(host);
  var who=(typeof CURP!=='undefined')?CURP:null;
  if(BM.who!==who||BM.whoI!==S.who){
-  BM.who=who;BM.whoI=S.who;BM.lvPick=BM.partSel=BM.partHov=null;
+  BM.who=who;BM.whoI=S.who;BM.lvPick=BM.partSel=BM.partHov=BM.sabPick=null;
   /* another person's masks are not this one's filling in */
   BMG.masks.forEach(function(k){k.shown=null;});bmDialReset();}
  BM.r=r; BM.flowC=undefined; bmSabRefresh(r); bmMaskHits(r); bmSeatPills(r); bmChargeRebuild();
@@ -106731,7 +106760,7 @@ function bmPartKeys(){
  if(key===BM.partKey&&(!L||k.children.length===L.parts.length))return; BM.partKey=key;
  var had=document.activeElement&&document.activeElement.parentNode===k?[].indexOf.call(k.children,document.activeElement):-1;
  k.textContent=''; if(!L)return;
- var put=function(i,over){BM.partHov=over?{key:L.key,i:i}:null;BM.dirty=true;insRefresh();};
+ var put=function(i,over){BM.partHov=over?{key:L.key,i:i}:null;if(over)bmSayTop(L.k);BM.dirty=true;insRefresh();};
  L.parts.forEach(function(part,i){
   var ks=part.seats.filter(function(s){return Y[s];}); if(!ks.length)return;
   var y0=Y[ks[0]].at-6, y1=Y[ks[ks.length-1]].at+6; if(y1-y0<44){var m=(y0+y1)/2;y0=m-22;y1=m+22;}
@@ -106744,7 +106773,7 @@ function bmPartKeys(){
   b.addEventListener('focus',function(){put(i,true);});b.addEventListener('blur',function(){put(i,false);});
   b.addEventListener('click',function(){var was=BM.partSel&&BM.partSel.key===L.key&&BM.partSel.i===i;
    BM.partSel=was?null:{key:L.key,i:i};b.setAttribute('aria-pressed',String(!was));[].forEach.call(k.children,function(o){if(o!==b)o.setAttribute('aria-pressed','false');});
-   rdClose();INS_SEL=null;BM.dirty=true;insRefresh();});
+   rdClose();INS_SEL=null;bmSayTop(L.k);BM.dirty=true;insRefresh();});
   b.addEventListener('keydown',function(e){var s={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!s)return;e.preventDefault();
    var n=k.children.length, t=k.children[([].indexOf.call(k.children,b)+s+n)%n];if(t)t.focus();});
   k.appendChild(b);});
@@ -107125,9 +107154,15 @@ function bmDrawMerLoad(g,v){
    dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1, nx=-dy/d*13*px, ny=dx/d*13*px, x=w.q[0], y=w.q[1];
   g.lineCap='round';var bar=[[x-nx,y-ny],[x+nx,y+ny]];
   g.beginPath();g.arc(x,y,19*px,0,BMTAU);g.fillStyle='rgba(6,8,12,.72)';g.fill();
-  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.4*px;g.stroke();
-  bmLine(g,bar,8*px,'rgba(6,8,12,.95)');bmLine(g,bar,4*px,'#FFFFFF');}
+  /* 2 January: in its centre's colour, so it reads as the stop on a line and not as a stray mark */
+  var wc=bmVivid(bmSeatC(BY[w.q[3]].b));
+  g.strokeStyle=bmRgba(wc,1);g.lineWidth=2.4*px;g.stroke();
+  bmLine(g,bar,8*px,'rgba(6,8,12,.95)');bmLine(g,bar,4*px,bmRgba(wc,1));}
  g.restore();}
+/* the stop mark itself answers, over whatever point is under it: hover and press say the same */
+function bmMerMark(sx,sy){
+ var w=BM.ov.on.mer&&BM.r&&!BM.r.unread&&BM.merLoad&&BM.merLoad.worst; if(!w||(bmOne()&&w.v!==(BM.face==='back'?1:0)))return null;
+ var s=bmW2S(w.q[0],w.q[1]); return Math.hypot(s[0]-sx,s[1]-sy)<=20?{code:w.code,v:w.v,q:w.q,line:w.line}:null;}
 /* the line and the loaded stretch under a pointer */
 function bmMerPick(sx,sy){
  if(!BM.ov.on.mer||!BM.r||BM.r.unread||!BM.merLoad)return null;
@@ -196538,5 +196573,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="016208454"></div>
+<div id="eof" hidden data-len="016211431"></div>
 </body></html>
