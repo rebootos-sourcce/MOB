@@ -1,5 +1,13 @@
 # What's running
 
+## 2 January, 17:25 UTC
+
+- **Publishing now:** the alpha price (off until the checkout is ready), five starter ritual days, the Compass left panel, and the name Journeys. Then the Insight card for every part of the body. Then the ritual button without its list, softer highlights on SeaQ, and the first speed fix.
+- **Building, four at a time:** the Body page from this morning's notes; the long button with the diamonds around all five; the Journeys page with a setup for Attention; and a fix for the page crashing while SeaQ talks, then faster pages.
+- **Next:** Compass speed, one set of marks from open to blocked, Insight on the Field, ritual questions with answers as buttons, then the art, motion and sound sweep.
+- **Ruled, his words, on the five marks:** "that's a much better language." Blocked is a darker red. The diamonds and the lightning bolt go.
+- **Ruled, his words, on who does what:** "All code is being done under Sonnet. All creative's done under Opus."
+
 ## 2 January, 15:40 UTC
 
 - **This thread, his words:** "I think I'm going to use this thread for tidying up and the other thread for funnel and marketing." Nothing in the funnel is started here once the alpha price is out.
