@@ -24,8 +24,10 @@
 var FV_ORDER=['thread','release','avatar','ritual','audio'];
 var FV_ID={avatar:'stcd-avatar',release:'stqrlaunch',ritual:'stcd-ritual',thread:'stcd-thread',audio:'stcd-audio'};
 var FV_KIND={avatar:'avatar',release:'rel',ritual:'ritual',thread:'thread'};
+/* the seven avatar talks (ui/hubavatar.js) are the avatar button's own question */
+function fvK(k){return k==='av7'?'avatar':k;}
 var FV_SAY={
- avatar:['Your avatar is who you\u2019re becoming, and what\u2019s in the way. It takes two questions.','Want to set it up now?'],
+ avatar:['Your avatar is who you\u2019re becoming, and what\u2019s in the way. {how}','Want to set it up now?'],
  release:['A quick release lets go of one stuck thing. You tell me what happened, then say short lines back.','Want to do one now?'],
  ritual:['Your ritual is a few small things you do each day.','Want to build your first one now?'],
  thread:['A thread is something you said that\u2019s worth coming back to.','Want to find your first one now?'],
@@ -39,7 +41,7 @@ var FV={band:null,choosing:false,seen:{},pid:null,moved:[],sayN:0,text:'',quietA
 
 /* the long welcome, less the question it ended on: the short question follows it */
 function fvLong(k){
- return k==='avatar'?HUB_AV_HELLO.replace(/ Ready\?$/,''):k==='release'?HUB_REL_HELLO:k==='ritual'?HUB_RIT_HELLO
+ return k==='avatar'?hubAvLong():k==='release'?HUB_REL_HELLO:k==='ritual'?HUB_RIT_HELLO
   :k==='thread'?HUB_TH_HELLO.replace(' '+FV_TH_Q,''):FV_SAY.audio[0];}
 function fvMem(){try{var o=JSON.parse(STORE.get(FV_KEY)||'{}'); return o&&typeof o==='object'&&o[CURP.id]||{};}catch(e){return {};}}
 function fvMark(k){
@@ -51,7 +53,7 @@ function fvHeard(){fvMark('heard');}
 function fvSet(k){
  if(!CURP)return false;
  try{
-  if(k==='avatar')return !hubSetLeft().length;
+  if(k==='avatar')return !hubSetLeft().length||hubAvAt()===HUB_AV7.length;
   if(k==='ritual')return hubSetRuns().length>0;
   if(k==='thread')return thrRows(CURP.id).length>0;
   if(k==='audio')return medSaved().length>0||!!fvMem().heard;
@@ -154,6 +156,8 @@ function fvBeat(k){
   go.push(fvGo('What changed',function(){return hubReleases();}));
   return {line:nm&&when?fvFit('Your last release was '+nm+', '+when+'. What now?','Your last release is done. What now?'):'Your last release is done. What now?',go:go};}
  if(k==='avatar'){
+  /* her own offer, drawn: a press on it is the yes, and nothing is started by drawing it */
+  if(!showOnly()&&hubAvNew())return {line:'Want to set it up now?',go:[fvGo('Set it up',function(){hubAvPress();}),fvGo('Later',function(){fvClose();})]};
   if(never)return {line:'Your avatar is who you want to be. Two answers build it. Which first?',go:fvAvNever(false)};
   var ids=avQueueAll().filter(function(n){return !n.story&&BY[n.i];}).slice(0,3).map(function(n){return n.i;}), av=[];
   if(ids.length)av.push(fvGo('Release what stops me',function(){return hubQuick('',false,undefined,ids);}));
@@ -193,6 +197,8 @@ function fvBeat(k){
 function fvAfter(){
  var a=HUB.armed&&HUB.armed.pid===CURP.id?HUB.armed:null, q=HUB.set&&HUB.set.pid===CURP.id?HUB.set:null;
  var turn=function(label,v){return fvGo(label,function(){hubTry(v||label);});};
+ var x7=a?(a.k==='av7'?a:null):q&&q.k==='av7'?q:null;
+ if(x7)return hubAvChoices(x7,!!a);
  if(a&&a.kind==='set'&&FV_KIND[a.k]){
   if(a.k==='ritual'&&a.step==='add')return {line:a.line,go:[turn('Add it','yes'),turn('Change it','change it')]};
   return {line:a.line,go:[turn('Keep it','yes'),turn('Say it again','no')]};}
@@ -226,6 +232,7 @@ function fvKept(b){
  if(b.had===undefined||fvSaved(b.k)===b.had)return null;
  var q=HUB.set&&HUB.set.pid===CURP.id?HUB.set:null, a=HUB.armed&&HUB.armed.kind==='set'?HUB.armed:null;
  if(b.k==='avatar'){
+  if(hubAvMid()||(q&&q.k==='av7')||(a&&a.k==='av7'))return null;
   /* an offer already standing (the point, the ritual) is the one next step */
   if(hubSetLeft().length||(a&&a.k==='avatar')||(q&&q.k==='avatar'))return null;
   /* an offer already following (the point, then a small ritual) is the one next step, and this line is spent */
@@ -243,8 +250,8 @@ function fvClose(){
  if(typeof srcVoiceStop==='function')srcVoiceStop();
  /* the place is kept, the question is not left waiting to swallow the next words */
  var a2=HUB.armed, q=HUB.set, k=FV_KIND[b?b.k:''];
- if(a2&&(a2.kind==='five'||a2.kind==='set'&&a2.k===k)){if(a2.kind==='set')hubSetHold(a2); HUB.armed=null;}
- if(q&&q.k===k)HUB.set=null;
+ if(a2&&(a2.kind==='five'||a2.kind==='set'&&fvK(a2.k)===fvK(k))){if(a2.kind==='set')hubSetHold(a2); HUB.armed=null;}
+ if(q&&k&&fvK(q.k)===fvK(k))HUB.set=null;
  fvPaint();}
 /* one choice pressed. It answers with a new band, a line, or nothing at all
    when what it ran leaves the question in HUB */
@@ -276,6 +283,8 @@ function fvPress(k){
  HUB.back=null;
  var a=HUB.armed, q=HUB.set;
  HUB.ask=HUB_TAP[k]||'';
+ /* THE AVATAR BUTTON LEADS INTO THE SEVEN TALKS: her one welcome, or the question it stopped on */
+ if(k==='avatar'&&!showOnly()&&hubAvNew())return hubAvPress();
  if(a&&a.kind==='set')hubSetHold(a);
  var beat;
  /* its own question still standing, or one stopped part way: back to it */
@@ -309,7 +318,7 @@ function fvYes(a){
  else if(k==='release'){hrFirst(); line=hubOpenTalk()?hubQuick('',false,undefined,null,true):hrAsk({});}
  else if(k==='ritual'){hubSetFirst(HUB_RIT_HELLO_KEY); line=hubSetRit('');}
  else {hubThrTurnNo(); line=hubThrAsk({step:'open'},hubLn('th_open'));}
- if(HUB.set&&HUB.set.pid===CURP.id){HUB.set.fb=k; FV.band={k:k,pid:CURP.id,line:line,go:fvOwnGo(),answer:null,sig:fvSig()};}
+ if(HUB.set&&HUB.set.pid===CURP.id){var s7=HUB.set.k==='av7'?hubAvChoices(HUB.set,false):null; HUB.set.fb=k; FV.band={k:k,pid:CURP.id,line:s7?s7.line:line,go:s7?s7.go:fvOwnGo(),answer:null,sig:fvSig()};}
  return line;}
 /* the avatar offered by SeaQ herself, off their first answer or on coming back: the button's own yes and no. A
    first one is dropped by more talk (ui/hubstay.js) */
@@ -367,9 +376,9 @@ function fvOpen(){
  /* the thread is kept and she asks whether to stay on it: that setup is done */
  if(!a&&HUB.set&&HUB.set.k==='thread'&&/^(?:stay|link)$/.test(HUB.set.step))return '';
  if(a&&a.kind==='five')return hubStaged(a)?a.btn:'';
- if(a&&HUB_STAY_ARMED[a.kind])return now-a.at<=HUB_SET_MS?id(hubSetWhichOne(a)):'';
+ if(a&&HUB_STAY_ARMED[a.kind])return now-a.at<=HUB_SET_MS?fvK(id(hubSetWhichOne(a))):'';
  var q=HUB.set;
- if(q&&q.pid===CURP.id&&now-q.at<=HUB_SET_MS)return id(q.k);
+ if(q&&q.pid===CURP.id&&now-q.at<=HUB_SET_MS)return fvK(id(q.k));
  return document.getElementById('staj')?'audio':'';}
 /* never over the safety door, a story being told or a release */
 function fvBusy(){return !!(HUB.story||hubRunning()||(typeof stSafe==='function'&&stSafe()));}
@@ -394,6 +403,9 @@ function fvBandPaint(row,busy){
     words with that service's choices and never only as sound */
  if(!FV.band&&!busy&&a&&a.kind==='five'&&a.pid===CURP.id&&hubStaged(a)){
   var own=fvBeat(a.btn); FV.band={k:a.btn,pid:CURP.id,line:a.line,go:own.go,answer:null,sig:fvSig(),offered:true};}
+ if(!FV.band&&!busy&&a&&a.kind==='set'&&a.k==='close'&&a.pid===CURP.id&&hubStaged(a)){
+  var yn=function(label,v){return fvGo(label,function(){HUB.done=null; hubTry(v);});};
+  FV.band={k:'release',pid:CURP.id,line:a.say,go:[yn('Release it','yes'),yn('Not now','no')],answer:null,sig:fvSig(),offered:true};}
  var b=FV.band;
  if(b&&!FV.choosing&&b.sig!==fvSig()){
   var kept=fvKept(b);
@@ -437,20 +449,28 @@ function fvSettle(row,k){
  var next=FV_ORDER.filter(function(x){return !fvSet(x);})[0], nb=next&&row.querySelector('#'+FV_ID[next]+' .fb-ring');
  if(!nb)return;
  [0,1,2].forEach(function(i){FV.moved.push(nb.animate([{opacity:1},{opacity:.35,offset:.5},{opacity:1}],{id:'fb-breathe',duration:1400,delay:1120+i*8000,easing:'cubic-bezier(.45,0,.55,1)'}));});}
-/* EVEN SPACE ON A PHONE: 68 above the row and 151 below it. The circle's size follows the width and the frame's
-   foot follows the height, so no one number is right on two phones: the difference is measured and halved. The row
-   is moved by top and not by margin, which made the column taller and lifted the circle 8 (tests/cqnotext.js) */
+/* UNDER 1200 WIDE, PHONES AND TABLETS, THE ROW SITS LOW ENOUGH FOR HER LINE, 2 January: the line, the choices and three gaps live between
+   SeaQ's ring and the row, and halving the room left them 6 apart over an empty foot. The row is placed for a three
+   row line at 12 apart (166 under the ring), or halfway down where that is lower, and never past the frame's foot.
+   It does not read the band, so nothing moves on a press. Moved by top and not by margin, which made the column
+   taller and lifted the circle 8 (tests/cqnotext.js) */
+var FV_ROOM=170;
 function fvSpace(row){
  var root=document.documentElement.style;
- /* the typing line hangs under the row, and the tour card and a reveal card stand in the room below it: with any
-    of them up the row goes back to where they were measured against (tests/firstrun.js) */
- if(window.innerWidth>720||document.querySelector('.st-hline,.rvp,#ftut')){if(FV.top){root.removeProperty('--fb-top'); FV.top='';} return;}
+ /* the tour card and a reveal card stand in the room below the row: with either up it goes back to where they were
+    measured against (tests/firstrun.js) */
+ if(window.innerWidth>=1200||document.querySelector('.rvp,#ftut')){if(FV.top){root.removeProperty('--fb-top'); FV.top='';} return;}
  var face=document.getElementById('srcface')||document.getElementById('stuni'), stage=document.getElementById('stage');
  if(!face||!stage||!row.closest('.cq-bare'))return;
  var f=face.getBoundingClientRect(), r=row.getBoundingClientRect(); if(!r.height||!f.height)return;
- var ring=f.top+f.height/2+Math.min(f.width,f.height)/2, above=r.top-ring, below=stage.getBoundingClientRect().bottom-r.bottom;
- if(Math.abs(above-below)<=1)return;
- var to=Math.max(0,Math.round((parseFloat(FV.top)||0)+(below-above)/2))+'px';
+ var foot=f.top+f.height/2+Math.min(f.width,f.height)/2;
+ if(typeof seaqRingAt==='function'&&seaqRingAt())foot=Math.max(foot,f.top+f.height/2+SEAQ_RING_S.rf+SEAQ_RING_S.out);
+ /* the typing line hangs under the row and takes its own room there */
+ var line=document.querySelector('.st-hline'), under=line?Math.max(0,line.getBoundingClientRect().bottom-r.bottom):0;
+ var end=stage.getBoundingClientRect().bottom, low=end-8-r.height-under;
+ var want=Math.min(low,Math.max(foot+FV_ROOM,(foot+end-r.height-under)/2));
+ if(Math.abs(want-r.top)<=1)return;
+ var to=Math.max(0,Math.round((parseFloat(FV.top)||0)+want-r.top))+'px';
  if(to!==FV.top){FV.top=to; root.setProperty('--fb-top',to);}}
 function fvPaint(){
  var row=typeof document!=='undefined'&&document.querySelector('.st-qrl'); if(!row||typeof CURP==='undefined'||!CURP)return;
@@ -480,7 +500,7 @@ function fvPaint(){
    picked up from the button too */
 function fvStarted(){
  var q=HUB.set; if(!q||!CURP||q.pid!==CURP.id||q.step==='ready'||q.step==='hello')return;
- var k=Object.keys(FV_KIND).filter(function(x){return FV_KIND[x]===q.k;})[0]; if(k&&!fvMem()[k])fvMark(k);}
+ var k=Object.keys(FV_KIND).filter(function(x){return FV_KIND[x]===fvK(q.k);})[0]; if(k&&!fvMem()[k])fvMark(k);}
 /* THE PARKED NAME IS ASKED AT THE NEXT NATURAL STOP: nothing waiting, nothing playing, and eight quiet seconds */
 function fvNameStop(){
  if(!CURP||CQN.parked!==CURP.id)return;
@@ -517,22 +537,27 @@ if(typeof document!=='undefined'){
      falls back to the page's own it is a word and not a button */
   'html body.sc-on #stage #fvband .fv-c{border-color:var(--sc-ink)!important}',
   '#fvband[data-k=thread]{--fb-c:var(--eye)}#fvband[data-k=release]{--fb-c:var(--root)}#fvband[data-k=avatar]{--fb-c:var(--solar)}#fvband[data-k=ritual]{--fb-c:var(--heart)}#fvband[data-k=audio]{--fb-c:var(--throat)}',
-  '@media(max-width:720px){#fvband{gap:8px}#fvband>p{font-size:18px;line-height:26px}#fvband>div{gap:8px}#fvband .fv-c{height:52px;font-size:15px}}',
+  '@media(max-width:720px){#fvband{gap:var(--fv-g,12px)}#fvband>p{font-size:18px;line-height:26px}#fvband>div{gap:8px}#fvband .fv-c{height:52px;font-size:15px}}',
   /* the row 40 in from the frame's foot, the corner symbols' own inset from its top. Their sides are held to the
      comp (tests/storycq.js B19) and are left where they are */
   '@media(min-width:721px){#story .cq-bare .st-qrl{margin-bottom:21px}}',
   /* ROOM FOR THREE EQUAL GAPS UNDER THE RING, 2 January. Made always and never on a press, so nothing moves:
      the row sits up to 26 lower, and on a short screen the circle is smaller and the row keeps its place
      (the height taken from it is handed to the row's margin). Shrinking alone gains nothing, as the
-     column is centred and the row rises with it */
+     column is centred and the row rises with it. A line's second row is the 30 SeaQ is lifted by, always: her
+     size is the comp's and is not spent on it (tests/storycq.js B15) */
   '@media(min-width:1200px){#story{--fv-cut:clamp(0px,calc((900px - 100vh)*.29),60px)}'+
    'body.tab-story:not(.st-full) #story #stflow.st-simple.cq-bare .st-uni{height:calc((100vh - 136px)*0.5893 + 4px - var(--fv-cut))}'+
+   'body.tab-story:not(.st-full) #story #stflow.st-simple.cq-bare .st-uni{position:relative;top:-30px}'+
    'body.tab-story:not(.st-full) #story .cq-bare .st-qrl{margin-top:calc(14px + var(--fv-cut));position:relative;top:var(--fv-down)}'+
    '#story{--fv-down:clamp(0px,calc((1000px - 100vh)*.5),26px)}'+
    '#story .st-tbox .st-hline{translate:0 var(--fv-down)}#story:has(#fvband) .st-tbox .st-hline{translate:0 calc(var(--fv-down) - 14px)}}',
   /* the typing line opens where the choices are, and lay across them: while it is open the words answer */
   '@media(min-width:721px){#story:has(.st-tbox .st-hline) #fvband>div{visibility:hidden}}',
-  '@media(max-width:720px){#story #stflow.cq-bare .st-qrl{top:var(--fb-top,0px)}}'
+  '@media(max-width:1199px){#story #stflow.cq-bare .st-qrl{position:relative;top:var(--fb-top,0px)}}'
+  +'@media(max-width:720px){'
+  /* on a short phone the circle is a little smaller, always and not only when she speaks, so her line has room */
+  +'body.tab-story:not(.st-full) #stflow.cq-bare #srcface{max-height:max(220px,calc(100vh - 436px))}}'
  ].join('\n');
  document.head.appendChild(fvCss);
  addEventListener('click',function(e){
