@@ -2594,7 +2594,7 @@ function bmRestPaint(r,host){
  var d=document.getElementById('rdrill'); if(d&&d.style.display!=='none'&&d.innerHTML)return false;
  var h='', ids=[];
  var eye=function(t){return '<div class="cp-ey pm-eye"><span>'+t+'</span></div>';};
- if(seat)BM.chanSel=null;
+ if(seat)BM.chanSel=BM.merSel=null;
  var lv=BM.ov.on.sup?'sup':BM.ov.on.hy?'hy':BM.ov.on.cx?'cx':null;
  /* A PATTERN LAYER ANSWERS TOO, 2 January: what it is, what it does, what feeds it, one thing to do, and plainly
     when there is none */
@@ -2633,7 +2633,19 @@ function bmRestPaint(r,host){
  }else
  /* CHANNELS SAY WHICH CORD, WHERE AND WHAT, 2 January, his words: "Channels are showing me that they're impaired,
     but it doesn't tell me anything". The three read one figure at each point; the engine holds none per side */
- if(BM.ov.on.nadi&&(BM.chanSel||!BM.ov.on.flow)&&!seat){
+ if(BM.ov.on.mer&&(BM.merSel||(!BM.ov.on.flow&&!BM.ov.on.nadi))&&!seat){
+  var ML=bmMerLoad(), codes=Object.keys(ML.code).sort(function(a,b){return ML.code[b].q[2]-ML.code[a].q[2];});
+  var msel=BM.merSel&&ML.code[BM.merSel.code]?ML.code[BM.merSel.code]:ML.worst;
+  h='<div class="bm-rest" data-rest="mer">'+eye(msel?bmMerName(msel.code):'Meridians');
+  if(!msel)h+='<p class="bm-say">Nothing is held on these lines.</p>';
+  else{var mn=BY[msel.q[3]];
+   h+='<p class="bm-say">Stuck most where '+esc(bmRestNm(mn))+' sits.</p><p class="bm-line">There the line is '+nerve5Of(msel.q[2]).nm+'.</p>';
+   ids=bmRestIds([mn.i]);
+   h+=(ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'');
+   var rest=codes.filter(function(c){return c!==msel.code;}).slice(0,3);
+   if(rest.length)h+=eye('Also stuck')+'<div class="bm-nx">'+rest.map(function(c){return '<button type="button" data-restmer="'+c+'"><span>'+bmMerName(c)+'</span><b>'+nerve5Of(ML.code[c].q[2]).nm+'</b></button>';}).join('')+'</div>';}
+  h+='</div>';
+ }else if(BM.ov.on.nadi&&(BM.chanSel||!BM.ov.on.flow)&&!seat){
   var L=flSeats().map(function(s){var b=PMBANDS.filter(function(x){return x.k===s.p.k;})[0];return {nm:b.nm,b:b.b,pass:s.pass};});
   var sel=BM.chanSel, c=sel&&BMCORD[sel.k];
   var at=sel?L.filter(function(x){return x.b===sel.b;})[0]:L.slice().sort(function(a,b){return a.pass-b.pass;})[0];
@@ -2691,6 +2703,7 @@ function bmRestPaint(r,host){
  host.querySelectorAll('[data-restpart]').forEach(function(e){e.onclick=function(){BM.restPart=e.getAttribute('data-restpart');insRefresh();};});
  host.querySelectorAll('[data-resthub]').forEach(function(e){e.onclick=function(){var k=e.getAttribute('data-restlv'),o=(BM.r[k+'s']||[]).filter(function(x){return x.nm===e.getAttribute('data-resthub');})[0];if(o)bmHubPress({o:o});};});
  host.querySelectorAll('[data-restmask]').forEach(function(e){e.onclick=function(){var nm=e.getAttribute('data-restmask'),m=(BM.r.maskRing||[]).filter(function(x){return x.nm===nm;})[0];if(m){PMPICK=m;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);}};});
+ host.querySelectorAll('[data-restmer]').forEach(function(e){e.onclick=function(){BM.merSel={code:e.getAttribute('data-restmer')};BM.dirty=true;insRefresh();};});
  host.querySelectorAll('[data-restcord]').forEach(function(e){e.onclick=function(){BM.chanSel={k:e.getAttribute('data-restcord'),b:BM.chanAt};BM.dirty=true;insRefresh();};});
  host.querySelectorAll('[data-restseat]').forEach(function(e){e.onclick=function(){PMPICK=e.getAttribute('data-restseat');BM.dirty=true;insRefresh();render();};});
  return true;}
@@ -3682,7 +3695,7 @@ function bmWire(){
    if(D.moved&&bmPZoomed(Pm)){Pm.camT=null;Pm.cam.x=D.cx-dx/Pm.cam.z;Pm.cam.y=D.cy-dy/Pm.cam.z;BM.dirty=true;}
    return;}
   /* a cord under the pointer is the cord, not the part behind it */
-  if(BM.ov&&BM.ov.on.nadi&&bmChanPick(p[0],p[1])){if(BodyDial.hover){BodyDial.hover=null;bmDialTouched();}}
+  if(BM.ov&&(BM.ov.on.nadi&&bmChanPick(p[0],p[1])||BM.ov.on.mer&&bmMerPick(p[0],p[1]))){if(BodyDial.hover){BodyDial.hover=null;bmDialTouched();}}
   else if(bmDialMove(p,e))return;
   var pk=bmPick(p[0],p[1]);
   BM.hoverReg=pk.reg||null;
@@ -3702,10 +3715,12 @@ function bmWire(){
   BM.hoverHub=pk.hub||null;
   BM.hoverNpath=pk.npath||null;
   var cord=(!pk.hub&&!pk.place&&!pk.sab&&!ss)?bmChanPick(p[0],p[1]):null;
-  if(cord)BM.hoverReg=null;
-  var tk=cord?'c'+cord.k+cord.b:pk.hub?'h'+pk.hub.k+pk.hub.o.nm:pk.place?'p'+BMG.places.indexOf(pk.place)+':'+pk.v:pk.sab?'s'+pk.sab.nm:pk.npath?'n'+pk.npath.np.nm:pk.limb?'l'+pk.limb.side+pk.limb.limb+pk.limb.nm:'';
+  var mline=(!cord&&!pk.hub&&!pk.place&&!pk.sab&&!ss)?bmMerPick(p[0],p[1]):null;
+  if(cord||mline)BM.hoverReg=null;
+  var tk=mline?'m'+mline.code+mline.q[3]:cord?'c'+cord.k+cord.b:pk.hub?'h'+pk.hub.k+pk.hub.o.nm:pk.place?'p'+BMG.places.indexOf(pk.place)+':'+pk.v:pk.sab?'s'+pk.sab.nm:pk.npath?'n'+pk.npath.np.nm:pk.limb?'l'+pk.limb.side+pk.limb.limb+pk.limb.nm:'';
   if(tk!==BM.tipKey){BM.tipKey=tk;
-   if(cord)bmTip(Object.assign(bmChanTip(cord),{x:p[0],y:p[1]}));
+   if(mline)bmTip(Object.assign(bmMerTip(mline),{x:p[0],y:p[1]}));
+   else if(cord)bmTip(Object.assign(bmChanTip(cord),{x:p[0],y:p[1]}));
    else if(pk.hub)bmTip({t:pk.hub.o.nm,b:bmHubSay(pk.hub),x:p[0],y:p[1]});
    else if(pk.place)bmTip(Object.assign(bmPlaceTip(pk.place),{x:p[0],y:p[1]}));
    else if(pk.sab)bmTip({t:pk.sab.nm,b:(pk.sab.dir>0?'Loading':'Releasing')+', at a weight of '+fmtPct('chain',pk.sab.T)+'.',x:p[0],y:p[1]});
@@ -3724,7 +3739,9 @@ function bmWire(){
   if(D.moved)return;
   /* a press on a cord: the panel answers for that stretch. Ahead of the dial, which would take the press for the part under it */
   if(BM.ov&&BM.ov.on.nadi){var ck=bmPick(p[0],p[1]),cord=(!ck.hub&&!ck.place&&!ck.sab)?bmChanPick(p[0],p[1]):null;
-   if(cord){rdClose();PMPICK=null;INS_SEL=null;BM.chanSel={k:cord.k,b:cord.b};bmTip(Object.assign(bmChanTip(cord),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
+   if(cord){rdClose();PMPICK=null;INS_SEL=null;BM.merSel=null;BM.chanSel={k:cord.k,b:cord.b};bmTip(Object.assign(bmChanTip(cord),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
+  if(BM.ov&&BM.ov.on.mer){var mk=bmPick(p[0],p[1]),ml=(!mk.hub&&!mk.place&&!mk.sab)?bmMerPick(p[0],p[1]):null;
+   if(ml){rdClose();PMPICK=null;INS_SEL=null;BM.chanSel=null;BM.merSel={code:ml.code};bmTip(Object.assign(bmMerTip(ml),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
   if(bmDialUp(e,p,D))return;
   if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
@@ -4461,7 +4478,7 @@ function bmOvToggle(k){
   var hk=bmHeldObj(); if((hk&&hk.kind!==k&&BMLEVELS.indexOf(hk.kind)>=0)||(k!=='masks'&&bmHoldMask()))rdClose();}
  if(!BM.ov.on[k]){var ho=bmHeldObj();
   if((ho&&ho.kind===k)||(k==='masks'&&bmHoldMask())){rdClose();return;}}
- if(BM.r){bmSabRefresh(BM.r);bmHubRefresh(BM.r);bmMaskHits(BM.r);if(!BM.ov.on.nadi)BM.chanSel=null;
+ if(BM.r){bmSabRefresh(BM.r);bmHubRefresh(BM.r);bmMaskHits(BM.r);if(!BM.ov.on.nadi)BM.chanSel=null;if(!BM.ov.on.mer)BM.merSel=null;
  if(k==='flow'){bmSeatPills(BM.r);bmSeatPos();}
   if(BM.bar&&typeof insRefresh==='function')insRefresh();}
  BM.dirty=true;bmOvPaint(BM.r);}

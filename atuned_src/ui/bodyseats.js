@@ -504,5 +504,96 @@ function bmDrawMers(g){
  var twin=bmTwin();
  for(var i=0,n=bmPanN();i<n;i++){var P=bmAct(i);
   g.setTransform(1,0,0,1,0,0);g.save();bmClip(g,P);bmTf(g);g.globalAlpha=bmRest();
-  bmDrawMer(g,twin?bmPanViews(i)[0]:(BM.face==='back'?1:0));
+  var v=twin?bmPanViews(i)[0]:(BM.face==='back'?1:0);
+  bmDrawMer(g,v);bmDrawMerLoad(g,v);
   g.restore();}}
+/* ---------- where the meridians are stuck ----------
+   2 January, owner: "Is there any way to show where there's a blockage using the heat map?" Each stretch takes the load
+   of the places it really passes: the person's own points and the limb markers within BMMERREACH of it, and nothing
+   is made up between them. Open stretches stay the 24 December hairline. A loaded one glows in the colour of the point
+   that holds it, swells and turns ragged through the same five states as the cords. One mark, where it is worst */
+var BMMERNM={LU:'Lung',LI:'Large intestine',ST:'Stomach',SP:'Spleen',HT:'Heart',SI:'Small intestine',BL:'Bladder',KI:'Kidney',
+ PC:'Heart covering',TE:'Triple warmer',TH:'Triple warmer',SJ:'Triple warmer',GB:'Gallbladder',LR:'Liver',LV:'Liver',CV:'Front middle',GV:'Back middle'};
+var BMMERREACH=[1.3,2.8];   /* figure units: full weight inside the first, none past the second */
+function bmMerName(code){return (BMMERNM[code]||code)+' line';}
+/* every sample of every channel on both figures, with what it passes. Worked out once for a reading */
+function bmMerLoad(){
+ if(BM.merLoad&&BM.merLoad.r===BM.r)return BM.merLoad;
+ var out={r:BM.r,by:[[],[]],worst:null,code:{}};
+ [0,1].forEach(function(v){
+  var near=[];
+  BMG.places.forEach(function(p){if(!bmSolidOn(p,v))return;var at=bmAt(p,v),sq=0,id=null;
+   p.ids.forEach(function(i){var s=(BY[i]&&BY[i].sq)||0;if(s>sq){sq=s;id=i;}});if(sq>=2)near.push([at[0],at[1],sq,id]);});
+  limbPoints().forEach(function(q){if((q.face==='back'?1:0)!==v)return;var w=bmLimbLoad(q);if(w.ch>=2)near.push([v?100-q.x:q.x,q.y,w.ch,w.id]);});
+  bmMerData().forEach(function(c){
+   bmMerSegs(c,v).forEach(function(seg){(c.mid?[0]:[0,1]).forEach(function(s){
+    var P=seg.map(function(q){return [s?2*BMLM.mid-q[0]:q[0],q[1]];}), pts=[];
+    for(var i=0;i<P.length-1;i++){var a=P[Math.max(0,i-1)],b=P[i],e=P[i+1],d=P[Math.min(P.length-1,i+2)];
+     var n=Math.max(1,Math.ceil(Math.hypot(e[0]-b[0],e[1]-b[1])/.8));
+     for(var j=i?1:0;j<=n;j++){var t=j/n,u=1-t,x=0,y=0,k=[b,[b[0]+(e[0]-a[0])/6,b[1]+(e[1]-a[1])/6],[e[0]-(d[0]-b[0])/6,e[1]-(d[1]-b[1])/6],e];
+      x=u*u*u*k[0][0]+3*u*u*t*k[1][0]+3*u*t*t*k[2][0]+t*t*t*k[3][0];
+      y=u*u*u*k[0][1]+3*u*u*t*k[1][1]+3*u*t*t*k[2][1]+t*t*t*k[3][1];
+      var best=0,who=null;near.forEach(function(m){var r=Math.hypot(m[0]-x,m[1]-y);if(r>=BMMERREACH[1])return;
+       var l=m[2]*Math.min(1,(BMMERREACH[1]-r)/(BMMERREACH[1]-BMMERREACH[0]));if(l>best){best=l;who=m[3];}});
+      pts.push([x+bmVX(v),y,best,who]);}}
+    var line={code:c.code,pts:pts};out.by[v].push(line);
+    pts.forEach(function(q,i){if(q[2]<2)return;
+     var at={code:c.code,v:v,q:q,line:line,i:i};
+     if(!out.code[c.code]||q[2]>out.code[c.code].q[2])out.code[c.code]=at;
+     if(!out.worst||q[2]>out.worst.q[2])out.worst=at;});});});});});
+ return (BM.merLoad=out);}
+function bmMerState(l){return l<2?'open':nerve5Of(l).k;}
+function bmDrawMerLoad(g,v){
+ if(!BM.r||BM.r.unread)return;
+ var L=bmMerLoad(), px=1/BM.pa.cam.z, calm=bmCalm(), sel=BM.merSel&&BM.merSel.code;
+ var wide={impaired:1.2,moderate:1.6,heavy:2.1,blocked:2.6};
+ /* THE STRETCHES ARE STILL, SO THEY ARE BUILT ONCE: one path for each look and colour, not a stroke a stretch a frame */
+ var key=[px.toFixed(5),sel||''].join('|'), kept=L.kept||(L.kept=[{},{}]);
+ var B=kept[v].key===key?kept[v].B:null;
+ if(!B){B={};
+  L.by[v].forEach(function(line,n){
+   var P=line.pts, run=[], k='open', who=null;
+   var flush=function(){if(k!=='open'&&run.length>1){
+     var c=BMCHAN[k], col=bmVivid(bmSeatC(BY[who].b)), on=!sel||sel===line.code?1:.45, id=k+'|'+col.join()+'|'+on;
+     var q=B[id]||(B[id]={k:k,col:col,on:on,glow:new Path2D(),line:new Path2D(),dash:!!c.dash});
+     var Q=c.rag?bmRagged(run,c.rag*.35,px,n*7+run.length):run;
+     run.forEach(function(a,i){q.glow[i?'lineTo':'moveTo'](a[0],a[1]);});
+     Q.forEach(function(a,i){q.line[i?'lineTo':'moveTo'](a[0],a[1]);});}};
+   P.forEach(function(q){var s=bmMerState(q[2]);
+    if(s!==k||(s!=='open'&&q[3]!==who)){var last=run[run.length-1];flush();run=last?[last]:[];k=s;who=q[3];}
+    run.push(q);});
+   flush();});
+  kept[v]={key:key,B:B};}
+ g.save();g.clip(BMG.body[v]);g.lineJoin='round';
+ Object.keys(B).forEach(function(id){var q=B[id];
+  g.lineCap='round';g.strokeStyle=bmRgba(q.col,.13*q.on);g.lineWidth=wide[q.k]*3*px;g.stroke(q.glow);
+  g.lineCap='butt';if(q.dash)g.setLineDash([5*px,3*px]);
+  g.strokeStyle=bmRgba(q.col,.95*q.on);g.lineWidth=wide[q.k]*px;g.stroke(q.line);g.setLineDash([]);});
+ L.by[v].forEach(function(line,n){
+  var P=line.pts;
+  /* one light on a line that holds something: it runs slower where the line is loaded, and stops at the worst place */
+  if(!calm&&P.some(function(q){return q[2]>=2;})){BM.moves=true;
+   var T=[0],i,end=P.length-1;
+   if(L.worst&&L.worst.line===line)end=Math.max(1,L.worst.i);
+   for(i=1;i<=end;i++)T.push(T[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])*(1+P[i][2]*.6));
+   var at=bmFrac(performance.now()/1000*9/(T[end]||1)+bmHash(n*3+1))*T[end];
+   for(i=1;i<end&&T[i]<at;i++);
+   var a=P[i-1],b=P[i],f=(at-T[i-1])/((T[i]-T[i-1])||1);
+   g.beginPath();g.arc(a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,1.7*px,0,BMTAU);g.fillStyle='rgba(255,255,255,.9)';g.fill();}});
+ /* the worst stop: a bar across the line, the first thing the eye meets */
+ var w=L.worst;
+ if(w&&w.v===v){var a=w.line.pts[Math.max(0,w.i-2)], b=w.line.pts[Math.min(w.line.pts.length-1,w.i+2)],
+   dx=b[0]-a[0], dy=b[1]-a[1], d=Math.hypot(dx,dy)||1, nx=-dy/d*13*px, ny=dx/d*13*px, x=w.q[0], y=w.q[1];
+  g.lineCap='round';var bar=[[x-nx,y-ny],[x+nx,y+ny]];
+  g.beginPath();g.arc(x,y,19*px,0,BMTAU);g.fillStyle='rgba(6,8,12,.72)';g.fill();
+  g.strokeStyle='rgba(255,255,255,.9)';g.lineWidth=1.4*px;g.stroke();
+  bmLine(g,bar,8*px,'rgba(6,8,12,.95)');bmLine(g,bar,4*px,'#FFFFFF');}
+ g.restore();}
+/* the line and the loaded stretch under a pointer */
+function bmMerPick(sx,sy){
+ if(!BM.ov.on.mer||!BM.r||BM.r.unread||!BM.merLoad)return null;
+ var pi=bmPanAt(sx), w=bmS2W(sx,sy,pi), best=null, reach=7/BM.pan[pi].cam.z;
+ bmPanViews(pi).forEach(function(v){BM.merLoad.by[v].forEach(function(line){line.pts.forEach(function(q){
+  if(q[2]<2)return;var d=Math.hypot(q[0]-w[0],q[1]-w[1]);if(d<reach){reach=d;best={code:line.code,v:v,q:q,line:line};}});});});
+ return best;}
+function bmMerTip(h){return {t:bmMerName(h.code),b:bmRestNm(BY[h.q[3]])+' sits here, and the line is '+nerve5Of(h.q[2]).nm+'. An old map from Chinese medicine joined to your own answers, not anatomy.'};}

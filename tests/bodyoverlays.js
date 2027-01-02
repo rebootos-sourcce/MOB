@@ -76,6 +76,16 @@ const BODY=['addr','npath','flow','nadi','mer'], PAT=['sab','cx','hy','sup','mas
   ok(q.n?new RegExp('heaviest '+word,'i').test(q.t)&&(k==='masks'?/It covers your /.test(q.t):(k==='sup'?/You /.test(q.t):k==='hy'?/It is fed by /.test(q.t):/\u201c/.test(q.t))):new RegExp("You don't have a "+word+" running|No mask is carrying").test(q.t),
    'BO7 '+k+' on, '+q.n+' held, Insight says: '+q.t.slice(0,110));}
  await set([]);
+ /* THE MERIDIANS SAY WHERE, 2 January */
+ await set(['mer']); await p.evaluate(()=>{PMPICK=null;INS_SEL=null;BM.merSel=null;insRefresh();}); await p.waitForTimeout(250);
+ const mer=await p.evaluate(()=>{const L=bmMerLoad(),w=L.worst;const t=document.getElementById('insight').innerText.replace(/\s+/g,' ');
+  const h=w&&bmW2S(w.q[0],w.q[1],w.v),pick=w&&bmMerPick(h[0],h[1]);
+  return {t,lines:Object.keys(L.code).length,name:w&&bmMerName(w.code),pick:!!pick,made:L.by[0].length+L.by[1].length,
+   bare:L.by[0].concat(L.by[1]).reduce((n,l)=>n+l.pts.filter(q=>q[2]>=2&&!q[3]).length,0)};});
+ ok(mer.made>0&&(mer.lines?mer.t.toLowerCase().includes(mer.name.toLowerCase())&&/Stuck most where /.test(mer.t):/Nothing is held on these lines/.test(mer.t)),
+  'BO8 meridians on, Insight names the line and where: '+mer.t.slice(0,120));
+ ok(mer.pick===!!mer.lines&&mer.bare===0,'BO8 the worst place presses, and no load is drawn without a place: '+JSON.stringify([mer.pick,mer.bare]));
+ await set([]);
  ok(errs.length===0,'no page errors: '+errs.join(' | '));
  await b.close();
  console.log('===== bodyoverlays: '+P+' passed, '+F+' failed =====');
