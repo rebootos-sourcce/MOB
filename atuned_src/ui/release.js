@@ -114,6 +114,20 @@ function relOpenAll(){return relGuided().concat(OPENING);}
 function relGuidedN(){return 3;}
 function relOpenStep(i){var a=relOpenAll();return {kind:'open',text:a[Math.min(i,a.length-1)],guided:i<relGuidedN()};}
 function relGuidedNow(){return RUN.phase==='opening'&&RUN.line<relGuidedN();}
+/* THE THREE ON ONE SCREEN, 2 January, his words: "There are three screens that
+   were in the middle of that release that can be consolidated into one." All
+   three stand from the start; the one being said is bright and carries
+   .rel-speak, the others are quiet. Still three steps underneath, so the
+   voice, the pauses, Pause, End and the clock are as they were. */
+function relThreeHtml(){
+ return '<div class="rel-stage rel-three">'+relGuided().map(function(t,i){
+  return '<div class="'+(i===RUN.line?'rel-speak" aria-current="step':'rel-quiet')+'">'+esc(t)+'</div>';}).join('')+'</div>';}
+/* one Skip passes all three, to the line before the list, and the clock starts */
+function relOpenSkip(){
+ if(!relGuidedNow())return;
+ if(typeof speakStop==='function')speakStop();
+ clearTimeout(RUN.timer); RUN.line=relGuidedN(); RUN.t0=Date.now(); RUN.pauseAt=RUN.paused?RUN.t0:0; RUN.pausedMs=0;
+ relStep();}
 var REL_GX_MS=220;
 /* the book's end state, 2705, and its one sensation line that names a place,
    2355 to 2358. The fourth is his, 27 September: "keep your awareness inside
@@ -447,7 +461,9 @@ function relRefTail(at,head){
  var t=String(head||'');
  if(t.indexOf(REL_KNOW)===0){
   var m=t.slice(REL_KNOW.length).split(/\.\s/)[0].replace(/\s+at this address\.?$/,'').replace(/\.$/,'').trim();
-  if(m&&m.split(/\s+/).length<=8)return m;}
+  /* twelve, qrTailOk's own cap: at eight a truth like "okay with how I look
+     when I face the mirror" was swapped for "moving toward" a law's opposite */
+  if(m&&m.split(/\s+/).length<=12)return m;}
  var o=relOpp(at&&at.n); return o?'moving toward '+String(o).toLowerCase():'';}
 
 /* what the allowance says is left, read the same way Settings reads it.
@@ -2309,7 +2325,7 @@ function relNavDo(cmd){
   else if(cmd==='end'){host.stop();}
   return;}
  if(ph==='run'||ph==='opening'){
-  if(cmd==='next')relNavMove(1);
+  if(cmd==='next'){if(relGuidedNow())relOpenSkip(); else relNavMove(1);}
   else if(cmd==='back')relNavMove(-1);
   else if(cmd==='repeat'){speakStop(); clearTimeout(RUN.timer); if(RUN.paused){relNavClick('relpause');} else relStep();}
   else if(cmd==='resume'){if(RUN.paused)relNavClick('relpause');}
@@ -3629,6 +3645,16 @@ function relPopCss(){return [
  '.rel-card[data-ph="opening"] .rel-stage{position:absolute;left:0;top:237px;width:798px;height:258px;min-height:0;margin:0;padding:0 139px;box-sizing:border-box;z-index:0}',
  '.rel-card[data-ph="opening"] .rel-stage>.rel-speak.rel-gx{opacity:0;transition:opacity var(--t-element) var(--ease-in)}',
  '.rel-card[data-ph="opening"] .rel-stage>.rel-speak{margin:0;font-size:24px;line-height:1.3334;font-weight:500;color:#1B1714;max-width:none;animation:relIn var(--t-element) var(--ease-out)}',
+ /* the three guided lines: one size, evenly spaced, nothing arrives or leaves */
+ '.rel-card[data-ph="opening"] .rel-stage.rel-three{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center}',
+ '.rel-card[data-ph="opening"] .rel-stage.rel-three>div{margin:0;padding:0;min-height:0;font-size:20px;line-height:28px;font-weight:500;color:#1B1714;max-width:none;animation:none;opacity:1;text-wrap:balance}',
+ '.rel-card[data-ph="opening"] .rel-stage.rel-three>.rel-quiet{color:#756C64}',
+ '@media(max-width:520px){.rel-card[data-ph="opening"] .rel-stage.rel-three{padding:0 64px;gap:16px}.rel-card[data-ph="opening"] .rel-stage.rel-three>div{font-size:16px;line-height:23px}}',
+ /* Skip and End session, an equal pair, centred, on one row at every width */
+ '.rel-card[data-ph="opening"] .rel-foot.rel-act{flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;gap:16px}',
+ '.rel-card[data-ph="opening"] .rel-foot #relopskip,.rel-card[data-ph="opening"] .rel-foot #relopskip+#relstop{flex:0 1 200px;width:auto;min-width:0;height:48px;min-height:48px;margin:0;border-radius:999px;box-sizing:border-box}',
+ '.rel-card[data-ph="opening"] .rel-foot #relopskip{border:1px solid rgba(27,23,20,.28);background:none;color:#1B1714;font-size:16px;font-weight:500}',
+ '.rel-card[data-ph="opening"] .rel-foot:has(#relopskip){padding-left:16px;padding-right:16px;box-sizing:border-box}',
  '.rel-fs .rel-cr{--ch:258px;height:258px}',
  '.rel-card #relft{position:absolute;left:0;top:524px;width:100%;height:120px}',
  '.rel-card #relft::before{content:"";position:absolute;left:119px;top:-18px;width:560px;height:1px;background:rgba(27,23,20,.12)}',
@@ -5845,11 +5871,11 @@ function relRender(){
      card does not change shape when the list begins. */
   var at1=relNow(), pr0=relPrompt(at1), sq1=(typeof relLive==='function'&&relLive())?relLive().sqAt(at1.n):null;
   if(sq1==null)sq1=at1.n.sq;
-  out=relShell({ph:'opening',col:col0,foot:endBtn,
+  out=relShell({ph:'opening',col:col0,foot:(relGuidedNow()?'<button class="btn rel-act2" id="relopskip" type="button">Skip</button>':'')+endBtn,
    rails:relRails(cts0,null,false),
    pre:'<div id="relhd">'+relAddrRow(at1,sq1)+'</div>'
     +(relGuidedNow()?'':'<div class="rel-pr in" id="relpr" data-k="'+esc(pr0.half)+'">'+relPrHtml(at1,pr0)+'</div>'),
-   body:'<div class="rel-stage"><div class="rel-speak">'+esc(st.text)+'</div></div>'
+   body:(relGuidedNow()?relThreeHtml():'<div class="rel-stage"><div class="rel-speak">'+esc(st.text)+'</div></div>')
     +'<div id="relft">'+relRunDial()+'</div>'});
  } else if(RUN.phase==='run'){
   var at=relNow();
@@ -6115,6 +6141,7 @@ function relRender(){
   RUN.halted=true;relCoolDown();};
  /* Pause stops the voice mid word. Resume says the line again from its start,
     because half a statement is not one. */
+ if((b=document.getElementById('relopskip')))b.onclick=relOpenSkip;
  if((b=document.getElementById('relpause')))b.onclick=function(){
   RUN.paused=!RUN.paused;
   if(RUN.morn&&!RUN.paused)RUN.morn.lost=false;

@@ -904,7 +904,8 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
     const on=await p.evaluate(()=>relToneOn());
     ok(!off.tone&&off.ord==='false'&&!off.qr&&on&&t1>=1&&t1<=(w<600?2:1)&&t2===t1,tag+'Audio on the one row is the one tone switch, and the Quick Release run below plays its bed '+JSON.stringify({off,on,taps:[t1,t2]}));
     const before=await p.evaluate(()=>({left:meterBudget(CURP).left,runs:CURP.meter.qr.runs.length}));
-    const words='I keep bracing for the worst when my boss calls';
+    /* Zorbel is a name no line of ours carries, so hearing it is theirs */
+    const words='I keep bracing for the worst when my boss Zorbel calls';
     await p.fill('#qr-text',words);
     /* Enter in the field is Go, the search field's own press, 13 December */
     await p.press('#qr-text','Enter');
@@ -916,12 +917,18 @@ ok(state.above&&state.ordinaryHeading&&state.apart&&state.ids,tag+'its own card 
      const T=__qs,row=document.querySelector('#relqr [aria-current="true"]'),ip=row.getAttribute('data-relh').split(':'),at=relAt(+ip[0]);
      const want=releaseRegister(at.n,relRegisterMode()),st=bedState();
      return {modes:[...new Set(T.modes)],voice:T.said.slice(),passedAll:T.said.every(t=>T.passed.includes(t)),
-      boss:T.said.some(t=>/boss|calls|bracing/i.test(t)),spokeW:RUN.spokeW,spokeMs:RUN.spokeMs,
+      /* the lines are on the subject since 2 January, so they may share a
+        topic word ("when my boss messages" is ours); what may never be sent
+        is the name or any four words of their sentence in a row (three is "when my boss") */
+      boss:(()=>{const w='i keep bracing for the worst when my boss zorbel calls'.split(' ');
+       const runs=w.slice(3).map((x,i)=>w.slice(i,i+4).join(' '));
+       return T.said.filter(t=>{const l=' '+t.toLowerCase().replace(/[^a-z ]/g,'')+' ';
+        return l.includes('zorbel')||runs.some(r=>l.includes(' '+r+' '));});})(),spokeW:RUN.spokeW,spokeMs:RUN.spokeMs,
       bed:st.on,carrier:st.carrier,want:want&&want.hz,followed:T.bed.length,
       live:document.getElementById('relqrsay').getAttribute('aria-live'),rate:STUDIO.el?STUDIO.el.playbackRate:null};});
     ok(live.modes.length===1&&live.modes[0]==='audio',tag+'with Voice on the script is generated and reviewed in Audio mode only '+JSON.stringify(live.modes));
     ok(live.passedAll&&live.voice.length>=3,tag+'every line sent to the voice passed qrSafetyCheck in this run ('+live.voice.length+' sent)');
-    ok(!live.boss,tag+'no word of the person\'s own clause reaches the voice');
+    ok(!live.boss.length,tag+'nothing of the person\'s own sentence reaches the voice '+JSON.stringify(live.boss));
     ok(live.spokeW>0&&live.spokeMs>0,tag+'lines played to their end through the studio voice path '+JSON.stringify({w:live.spokeW,ms:Math.round(live.spokeMs)}));
     ok(live.bed&&live.followed>0&&Math.abs(live.carrier-live.want)<0.5,tag+'the binaural bed sounds at the live address\'s own frequency '+JSON.stringify({carrier:live.carrier,want:live.want}));
     ok(live.live==='off',tag+'a speaking session keeps its screen reader line quiet so it does not talk over the voice');
