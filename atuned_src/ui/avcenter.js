@@ -29,7 +29,9 @@
 var AVC=(function(){
  var H=944, S=8.097988, CX=550, FY=59.05, TAU=Math.PI*2;
  var SY=[53.55,47.02,40.21,30.51,20.91,10.57,4.98].map(function(u){return FY+u*S;});
- var TOP=FY+1.6*S, GROUND=888, N=180, TW=230, TX=CX-TW/2, WH=[255,255,255];
+ var TOP=FY+1.6*S, GROUND=888,
+  /* the field's own four (addrField): two above the head, two under the feet, on the spine's line */
+  FLD=[{nm:'Stellar Gateway',y:14},{nm:'Sol Star',y:40},{nm:'Earth Star',y:908},{nm:'Gaia Gateway',y:932}], N=180, TW=230, TX=CX-TW/2, WH=[255,255,255];
  var HUE=['#2EBEFF','#FF8028','#FFFFFF'];
  /* where each number sits in the reading's own row: seven a name, then the whole field's */
  var F={w:0,ig:7,sh:14,g:21,s:28,tl:35,pass:42,lk:49,aw:56}, L1={G:63,V:64,turb:65,reach:66,bar:67,level:68,share:69,cq:70,rel:71}, LEN=72;
@@ -311,7 +313,13 @@ var AVC=(function(){
    if(lv>0){var a0=Math.acos(cl(2*lv-1,-1,1));g.beginPath();g.arc(CX,y1,r,-Math.PI/2+a0,Math.PI*1.5-a0);g.closePath();g.fillStyle=col;g.fill();}
    g.beginPath();g.arc(CX,y1,r,0,TAU);g.strokeStyle=col;g.lineWidth=2;g.stroke();
    if(!EMPTY){g.beginPath();g.arc(CX,y1,1.5+3.4*UPTO[k]+1.2*HIT[k],0,TAU);g.fillStyle='#fff';g.fill();}
-   if(k===PICK){g.beginPath();g.arc(CX,y1,ro+4.5,0,TAU);g.strokeStyle='#fff';g.lineWidth=2.4;g.stroke();}}}
+   if(k===PICK){g.beginPath();g.arc(CX,y1,ro+4.5,0,TAU);g.strokeStyle='#fff';g.lineWidth=2.4;g.stroke();}}
+  /* the four where the field comes in and goes out, drawn as the seven are and plainly lighter: thin, no colour, no charge */
+  g.strokeStyle='rgba(255,255,255,.3)';g.lineWidth=1;g.setLineDash([2,4]);g.beginPath();g.moveTo(CX,FLD[0].y+7);g.lineTo(CX,FY-2);g.moveTo(CX,GROUND+2);g.lineTo(CX,FLD[3].y-7);g.stroke();g.setLineDash([]);
+  FLD.forEach(function(f){var on=typeof AV!=='undefined'&&AV.fld===f.nm;
+   g.beginPath();g.arc(CX,f.y,7,0,TAU);g.fillStyle=INK;g.fill();g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1.4;g.stroke();
+   if(!EMPTY){g.beginPath();g.arc(CX,f.y,1.8,0,TAU);g.fillStyle='rgba(255,255,255,.7)';g.fill();}
+   if(on){g.beginPath();g.arc(CX,f.y,11,0,TAU);g.strokeStyle='#fff';g.lineWidth=2;g.stroke();}});}
  function frame(dt){
   if(!ready||!goal)return;
   T+=dt;TICK++;
@@ -335,7 +343,7 @@ var AVC=(function(){
  function govern(raw){if(raw<400&&++cnt>20){slow=slow*.95+raw*.05;if(cnt>90&&slow>21&&LEAN<2){LEAN++;cnt=0;slow=0;if(LEAN===2)size(true);}}}
  /* where point k stands, in the host's own px, and how big a picture px is */
  function where(k){var cz=Z/SC;return {x:OX/SC+CX*cz,y:OY/SC+SY[k]*cz,cz:cz,ox:OX/SC,oy:OY/SC};}
- return {F:F,L1:L1,LEN:LEN,SY:SY,CX:CX,TOP:TOP,H:H,mount:mount,size:size,set:set,look:look,cut:cut,still:still,frame:frame,govern:govern,where:where,
+ return {F:F,L1:L1,LEN:LEN,SY:SY,CX:CX,TOP:TOP,H:H,FLD:FLD,mount:mount,size:size,set:set,look:look,cut:cut,still:still,frame:frame,govern:govern,where:where,
   drop:function(){root=null;ready=false;},
   get ready(){return ready;},get goal(){return goal;},get near(){return near;},get far(){return far;},get lean(){return LEAN;},get lay(){return LAY.slice();},
   get comets(){return COMET.map(function(q){return q.p;});},get beads(){return BEAD.map(function(q){return q.i;});},

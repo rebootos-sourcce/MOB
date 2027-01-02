@@ -24,7 +24,8 @@ var AVSF=(function(){
   if(!K.host){
    var el=K.host=document.createElement('div'); el.id='avfig'; el.className='avf';
    el.innerHTML='<div class="avf-lnk" aria-hidden="true"></div><div class="avf-hit"></div>';
-   el.addEventListener('click',function(e){var p=e.target&&e.target.closest&&e.target.closest('[data-avpt]'); if(p)avPickSeat(p.getAttribute('data-avpt'));});
+   el.addEventListener('click',function(e){var p=e.target&&e.target.closest&&e.target.closest('[data-avpt]'); if(p)avPickSeat(p.getAttribute('data-avpt'));
+    var f=e.target&&e.target.closest&&e.target.closest('[data-avfld]'); if(f)avmFieldOpen(f.getAttribute('data-avfld'));});
    AVC.mount(el);}
   if(K.host.parentNode!==st){var iq=document.getElementById('iq'); st.insertBefore(K.host,iq&&iq.parentNode===st?iq:st.firstChild);}
   return K.host;}
@@ -36,6 +37,9 @@ var AVSF=(function(){
    /* a finger's 44, held on the point where two of them stand closer than that */
    if(b-a<44.2/q.cz){var near=Math.min(k<6?Y[k]-Y[k+1]:1e9,k?Y[k-1]-Y[k]:1e9),half=Math.min(22.1,near*q.cz-1)/q.cz;a=Y[k]-half;b=Y[k]+half;}
    h+='<button type="button" class="avf-pt" data-avpt="'+AV_OF[BANDS[k]].k+'" data-avseat="'+esc(BANDS[k])+'" aria-pressed="'+(AVC.pick===k)+'" aria-label="'+esc(AV_OF[BANDS[k]].nm)+'" style="left:'+(q.x-60*q.cz).toFixed(1)+'px;top:'+(q.oy+a*q.cz).toFixed(1)+'px;width:'+(120*q.cz).toFixed(1)+'px;height:'+((b-a)*q.cz).toFixed(1)+'px"></button>';}
+  /* the field's four, above the crown and below the root (AVM_FLD, ui/avmenu.js) */
+  AVC.FLD.forEach(function(f){q=AVC.where(0);
+   h+='<button type="button" class="avf-pt avf-fld" data-avfld="'+esc(f.nm)+'" aria-pressed="'+(AV.fld===f.nm)+'" aria-label="'+esc(charAddrName(f.nm))+'" style="left:'+(q.x-60*q.cz).toFixed(1)+'px;top:'+(q.oy+(f.y-11)*q.cz).toFixed(1)+'px;width:'+(120*q.cz).toFixed(1)+'px;height:'+(22*q.cz).toFixed(1)+'px"></button>';});
   var box=el.querySelector('.avf-hit'); if(box.innerHTML!==h)box.innerHTML=h;}
  /* AN ARC FROM THE PICKED POINT TO EACH POINT HOLDING THE SAME FEELING, on the Releasing side: where it goes when it is
     set off. The feeling is the one the button names, and where that is not what the point holds most there is no arc (avInsFigure, ui/avinsight.js) */
@@ -169,7 +173,7 @@ var AVX=(function(){
    var E=!still&&!covered()&&was&&P&&was.k===dataKey(r)?easeFrom(was,P):null;
    K.key=key;K.pid=pid;K.ez=E;
    if(E){K.eased=(K.eased||0)+1;applyP(E.a,true);}else applyP(P,true);}
-  var lk=key+'|'+AVC.lay.join()+AVC.pick+'|'+(AVC.goal?AVC.goal[AVC.L1.rel]:0)+'|'+el.clientWidth+'x'+el.clientHeight;
+  var lk=key+'|'+AVC.lay.join()+AVC.pick+AV.fld+'|'+(AVC.goal?AVC.goal[AVC.L1.rel]:0)+'|'+el.clientWidth+'x'+el.clientHeight;
   K.still=still;
   if(still){if(K.drawn!==lk){AVC.still();K.drawn=lk;}return;}
   K.drawn='';
