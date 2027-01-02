@@ -1,12 +1,13 @@
 /* SEAQ AND THEIR STORIES (DECISIONS.md, 1 January: a story may go to the AI, never who told it). Off until the
-   server names stories (capabilities storiesRevision), this account is one it allows, and the person has said
+   server names stories (capabilities storiesRevision) for all, the person is signed in, and they have said
    Okay. Everything of theirs is read through the mask (engine/mask.js) before it leaves and the stand ins are
    swapped back in what returns. The table lives here, in page memory, for one talk. With no mask, no stories
    and no notes go, and the talk goes on. */
 var SEAQ_STORIES_REV='seaq-stories-1', SEAQ_STORY_MAX=12000, SEAQ_OLDER_MAX=2000;
 var SEAQ_ASK='Your stories go to the AI without your name or who you are, so SeaQ can give you better answers.';
 var SEAQ={mask:null,first:null,pid:'',understood:'',listening:false,heardFor:''};
-function seaqMay(){return !!SRC_MODEL.storiesReady&&(SRC_MODEL.storiesFor==='all'||planOwnerOn());}
+/* signed in only: the server refuses a guest's turn outright if a story comes with it */
+function seaqMay(){return !!SRC_MODEL.storiesReady&&SRC_MODEL.storiesFor==='all'&&!!authSession();}
 function seaqMaskOk(){try{return typeof maskReady==='function'&&maskReady();}catch(e){return false;}}
 function seaqOn(){return seaqMay()&&devGet('seaqStories')==='yes'&&seaqMaskOk()&&!stSafe()&&!showOnly()&&!!CURP;}
 /* a new table and a clean slate for a new talk or another person */

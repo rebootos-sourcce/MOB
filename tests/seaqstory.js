@@ -96,10 +96,14 @@ const turn=(p,text,voice)=>p.evaluate(async a=>{
  ok(r.spoke.length===2&&r.spoke[1]==='That is a lot to swallow.','then the rest, once',r.spoke);
  ok(r.line==='Danny took the van without a word. That is a lot to swallow.','the line on screen is whole',r.line);
  await p.context().close();
- /* owner only until the server says all; and no mask, no stories */
+ /* only when the server says all, the owner like anyone; a guest is never asked; and no mask, no stories */
  p=await page(b,{for:'owner'});
- ok(await p.evaluate(()=>!seaqMay()),'not the owner: not asked');
- ok(await p.evaluate(()=>{planOwnerOn=()=>true; return seaqMay();}),'the owner: asked');
+ ok(await p.evaluate(()=>!seaqMay()),'the server has not said all: not asked');
+ ok(await p.evaluate(()=>{planOwnerOn=()=>true; return !seaqMay();}),'the owner is nobody special: not asked either');
+ await p.context().close();
+ p=await page(b,{});
+ ok(await p.evaluate(()=>seaqMay()),'all, and signed in: asked');
+ ok(await p.evaluate(()=>{authSession=function(){return null;}; return !seaqMay()&&!seaqOn();}),'signed out: not asked, and no story goes');
  await p.context().close();
  p=await page(b,{});
  await p.evaluate(()=>{friendAnswer(true); maskReady=()=>false;});
