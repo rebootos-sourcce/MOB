@@ -72,8 +72,8 @@ function bmStateMark(g,x,y,k,px,c,rad){
  if(k==='open')return;
  var R=rad||bmMarkRad(), f=R*px/NV5R;
  g.save();g.beginPath();g.arc(x,y,(R+1.7)*px,0,BMTAU);g.fillStyle='rgb('+bmNight()+')';g.fill();
- g.translate(x-12*f,y-12*f);g.scale(f,f);g.lineWidth=1.7*px/f;g.lineCap='round';g.lineJoin='round';
- g.strokeStyle=bmRgba(bmMix(c,[239,237,232],.62),1);g.stroke(BMMARKP[k]||(BMMARKP[k]=new Path2D(NERVE5GLYPH[k])));g.restore();}
+ g.translate(x-12*f,y-12*f);g.scale(f,f);
+ g.fillStyle=bmRgba(bmMix(c,[239,237,232],.62),1);g.fill(BMMARKP[k]||(BMMARKP[k]=new Path2D(NERVE5GLYPH[k])));g.restore();}
 /* the seats' own heights, read once a frame */
 function bmSeatCol(){return BM.seatCol!==undefined?BM.seatCol:(BM.seatCol=bmFlowCol());}
 /* THE GLOW, under every line and every circle (owner ruling 22 December) */

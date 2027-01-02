@@ -102,15 +102,7 @@ const CHAINGLYPH={
    what crosses it says the state, so the five differ by shape and never by
    shade alone: empty, a bar a third across, a bar to the centre, a bar
    right across, and a wave through the ring (the approved Closed mark,
-   docs/design/atuned_design_system.html rule 93, two periods of amplitude
-   2.3 from 1.3 to 22.7, in place of the cross on 31 December). Four of the five are the shapes the Insight
-   rail drew from 20 November (STK_NSGLYPH, retired with that rail's one
-   reading ruling) at the same radius, so a person who learned them there
-   reads them here; the third bar is the one his 3 December ruling added,
-   the light "impaired" rung, sitting between empty and half the way its
-   band sits between open and moderate. A quarter was tried first and read
-   as a notch in the ring at 15px, measured on the results card, so it
-   reaches a third. Read through nerve5Of (engine/data/
+   The shapes are below. Read through nerve5Of (engine/data/
    canon.js) and never chosen by a caller.
 
    ONE MARK, THREE PLACES, the release flagship's identity rule (the 3
@@ -122,14 +114,18 @@ const CHAINGLYPH={
    state as its label, so a button that holds it reads "Fear, nerve state
    moderately impaired" and its text content (what every gate reads) is
    untouched; the meaning sentence rides the holder's own tip or title. */
-var NV5R=7.2;
+/* A SOLID MARK, 2 January, his words: "that nerve icon, you can barely see it ... It needs to be a lot bolder."
+   One filled disc, and the clear line cut through it is how much gets past: all the way through when open,
+   stopping three quarters, half and a quarter of the way, and when blocked no line at all, the disc broken
+   and shut. NV5R is its radius, and the Field's canvas fills this same table (ui/bodyseats.js). */
+var NV5R=10.5;
+function nv5Cut(e){return 'M1.88 9.2A10.5 10.5 0 1 1 1.88 14.8H'+e+'V9.2Z';}
 const NERVE5GLYPH={
- open:chainRing(12,12,NV5R),
- impaired:chainRing(12,12,NV5R)+'M4.8 12h3.3',
- moderate:chainRing(12,12,NV5R)+'M4.8 12H12',
- heavy:chainRing(12,12,NV5R)+'M4.8 12h14.4',
- blocked:chainRing(12,12,NV5R)
-  +'M1.30 12.00L1.75 11.40L2.19 10.85L2.64 10.37L3.08 10.01L3.53 9.78L3.97 9.70L4.42 9.78L4.87 10.01L5.31 10.37L5.76 10.85L6.20 11.40L6.65 12.00L7.10 12.60L7.54 13.15L7.99 13.63L8.43 13.99L8.88 14.22L9.33 14.30L9.77 14.22L10.22 13.99L10.66 13.63L11.11 13.15L11.55 12.60L12.00 12.00L12.45 11.40L12.89 10.85L13.34 10.37L13.78 10.01L14.23 9.78L14.68 9.70L15.12 9.78L15.57 10.01L16.01 10.37L16.46 10.85L16.90 11.40L17.35 12.00L17.80 12.60L18.24 13.15L18.69 13.63L19.13 13.99L19.58 14.22L20.02 14.30L20.47 14.22L20.92 13.99L21.36 13.63L21.81 13.15L22.25 12.60L22.70 12.00'};
+ open:'M1.88 9.2A10.5 10.5 0 0 1 22.12 9.2ZM22.12 14.8A10.5 10.5 0 0 1 1.88 14.8Z',
+ impaired:nv5Cut(17.5),
+ moderate:nv5Cut(12),
+ heavy:nv5Cut(6.5),
+ blocked:'M11.4 1.52L7.9 8L12.9 13L9.4 22.17A10.5 10.5 0 0 1 11.4 1.52ZM14.6 1.83A10.5 10.5 0 0 1 12.6 22.48L16.1 13L11.1 8Z'};
 function nerve5Html(v){
  var s=nerve5Of(v);
  return '<span class="nv5" data-nv="'+s.k+'" role="img" aria-label="'+esc('nerve state '+s.nm)+'">'

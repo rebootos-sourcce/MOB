@@ -45,7 +45,8 @@ const ok=(c,m)=>{if(c){pass++;console.log('  ok   '+m);}else{fail++;console.log(
    ok(read.every(r=>/Open means .*blocked means /.test(r.tip)&&r.aria.indexOf(r.nm+', '+r.w)===0),tag+'the hover says what open and blocked mean, and the name a reader hears carries the word');
    const glyph=await p.evaluate(()=>NERVE5GLYPH);
    ok(read.every(r=>glyph[r.nv]===r.d),tag+'every mark is the one drawing, NERVE5GLYPH');
-   ok(/22\.70 12\.00$/.test(glyph.blocked)&&glyph.blocked.indexOf('M6.9 6.9')<0,tag+'blocked is the approved wave and not a cross');
+   /* CHANGED 2 January, owner: the mark is solid and bold, and blocked is the disc broken and shut, in place of the wave */
+   ok(Object.keys(glyph).every(k=>/Z$/.test(glyph[k]))&&new Set(Object.values(glyph)).size===5&&glyph.blocked.split('Z').length===3,tag+'five solid marks, and blocked is the broken disc');
    const bal=rows.filter(r=>/^(Leaning (masculine|feminine|positive|negative)|Even)$/.test(r.nm));
    ok(bal.length===2&&bal.every(r=>!r.marks&&/\d+%/.test(r.tip)&&!/impaired|blocked|open/.test(r.face)),tag+'the two pairs are words only, '+JSON.stringify(bal.map(r=>r.nm)));
    const cq=rows.find(r=>r.nm==='CQ'), sh=rows.find(r=>r.nm==='Shadow'), want=await p.evaluate(()=>nerve5Of((100-Math.round(compute().CQ))/10).nm);
