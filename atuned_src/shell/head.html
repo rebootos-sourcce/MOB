@@ -13931,7 +13931,9 @@ html body.tab-intake #rpanel .avai-act .btn:not(.pri){background-color:#FFFFFF!i
 .avr-rel .avr-half.avr-on::after{left:-14px;background:radial-gradient(circle at 0 0,transparent 13.5px,var(--af) 14px)}
 .avr-card{background:var(--af);border-radius:20px;padding:16px;display:flex;flex-direction:column}
 .avr-be+.avr-card{border-top-left-radius:0}.avr-rel+.avr-card{border-top-right-radius:0}
-.avr-three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;margin-bottom:16px}
+.avr-three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;flex:none;margin-bottom:16px}
+/* Questions across the top, the two tests side by side under it: three in a row broke each test's name over two lines */
+#avrail .avr-three>.avr-go[data-avtalk]{grid-column:1/-1;flex-direction:row;height:52px;gap:12px}
 #avrail .avr-sub,#avrail .avr-go{height:84px;border-radius:14px;color:#15110F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500;line-height:18px}
 #avrail .avr-go{background:var(--ab);gap:12px}#avrail .avr-go svg{width:26px;height:26px;stroke-width:1.7}#avrail .avr-go.avr-on{background:#1B1714;color:#FFFFFF}
 #avrail .avr-sub.avr-on{box-shadow:0 0 0 2px var(--af),0 0 0 5px var(--at)}
@@ -14015,6 +14017,8 @@ html body.tab-intake #rpanel .avi{display:flex;flex-direction:column;align-items
 .avi-low{box-sizing:border-box;width:100%;min-height:56px;margin:24px 0 0;padding:8px 16px;border:0;border-radius:14px;background:var(--ab);color:inherit;display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;column-gap:16px;text-align:left;font:400 16px/20px var(--sans,inherit);cursor:pointer}.avi-low b{font-weight:600}.avi-low i{display:block;font-style:normal;font-size:15px;line-height:20px}.avi-low:focus-visible{outline:3px solid #2F8FB3;outline-offset:2px}
 .avi-ns{display:flex;gap:16px;margin-top:8px}.avi-ns b{display:block;height:32px;font-size:30px;line-height:32px;font-weight:600;letter-spacing:-.02em;color:var(--am)}.avi-ns .avi-f{display:flex;align-items:center}.avi-ns span{font-size:15px;line-height:20px;white-space:nowrap}
 html body.tab-intake #rpanel .avi h2{margin:32px 0 0;font:600 31px/41px var(--sans,inherit);letter-spacing:-.012em;color:inherit;text-wrap:pretty}
+/* the day's reading is sentences, not a headline: at headline size it ran off the foot of the panel */
+html body.tab-intake #rpanel .avi h2[data-day]{font-size:19px;line-height:27px;font-weight:500;letter-spacing:0}
 .avi-q{margin:24px 0 16px;padding-left:16px;border-left:3px solid var(--am);font-size:19px;line-height:28px;overflow-wrap:anywhere}
 /* the cards' own sheet sets this too; said here so the column is laid out the same with or without them */
 html body.tab-intake #rcol{position:relative}
