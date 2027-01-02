@@ -131,7 +131,7 @@ const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay.
     ok(tell.tab, 'answers from the quiz land on Summary first');
     ok(/That\u2019s where you are today\. Tell me about one recent .*, and we\u2019ll start there\.$/.test(tell.t), tell.f + ': ' + tell.t);
     ok(tell.all.every(x => x[2] && x[3] && x[1].length > 40 && !/undefined/.test(x[1])), 'and all ' + tell.all.length + ' laws give back their own answer word for word, then ask in a line that passes the friend check: ' + JSON.stringify(tell.all.filter(x => !x[2] || !x[3])));
-    await p.click('#sumbody [data-sumdo]'); await p.waitForTimeout(1500); await skip(p); await tap(p); s = await said(p);
+    await p.click('#tdymore-b'); await p.click('#sumbody [data-sumdo]'); await p.waitForTimeout(1500); await skip(p); await tap(p); s = await said(p);
     ok(s.length === 1 && s[0] === HI('Lance') + ' ' + tell.t, 'the Summary button, then the first tap on Story, says it: ' + JSON.stringify(s));
     ok(await say(p, 'yes') === false, 'and no avatar setup is waiting behind it');
     await p.cx.close();

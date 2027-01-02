@@ -30,7 +30,11 @@ const ok = (c, m) => { n++; console.log((c ? '  ok    ' : '  FAIL  ') + m); if (
     await p.waitForFunction(() => document.body.classList.contains('booted'), null, { timeout: 30000 });
     const open = async who => { await p.evaluate(who => { if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.FIELD);
       if (who === null) { loadP(0); loadProfile(pNew('Nobody yet')); } else loadP(who);
-      setTab(TAB.SUMMARY); render(); }, who); await p.waitForTimeout(500); };
+      setTab(TAB.SUMMARY); render();
+      /* 2 January: the Summary's four pages and their rail stand in the pop-up
+         behind The Daily's Full reading button (ui/thedaily.js), so it is opened
+         before they are read. tests/thedaily.js holds the first view. */
+      tdyMoreOpen(); }, who); await p.waitForTimeout(500); };
     const see = () => p.evaluate(() => { const q = s => document.querySelector(s), vis = e => { const r = e && e.getBoundingClientRect(); return !!r && r.width > 0 && r.height > 0; };
       return { pg: q('#sumbody .sm-page').dataset.pg, title: q('#sumbody .sm-title').textContent,
         on: [...document.querySelectorAll('#sumstackl .ss-bar[aria-pressed=true]')].map(b => b.getAttribute('data-tip-k')),
@@ -78,7 +82,7 @@ const ok = (c, m) => { n++; console.log((c ? '  ok    ' : '  FAIL  ') + m); if (
     ok(await p.evaluate(() => S.tab === TAB.INTAKE && !!document.getElementById('wdate') && document.getElementById('wdate').getBoundingClientRect().height > 0), 'the button goes to the birth details form');
 
     /* their own record: the name, then the birth, each repaints at once */
-    await p.evaluate(() => { CURP.who.first = 'Derek'; pSave(); setTab(TAB.SUMMARY); render(); }); await p.waitForTimeout(300); await press('Name'); s = await see();
+    await p.evaluate(() => { CURP.who.first = 'Derek'; pSave(); setTab(TAB.SUMMARY); render(); tdyMoreOpen(); }); await p.waitForTimeout(300); await press('Name'); s = await see();
     ok(/Derek means/.test(s.text), 'a name repaints page 1');
     await p.evaluate(() => { CURP.who.first = 'Thomas'; pSave(); render(); }); await p.waitForTimeout(200); s = await see();
     ok(/Thomas means/.test(s.text) && !/Derek means/.test(s.text), 'a changed name repaints page 1 at once');
@@ -90,7 +94,7 @@ const ok = (c, m) => { n++; console.log((c ? '  ok    ' : '  FAIL  ') + m); if (
     ok(s.items.indexOf('Sun') >= 0 && s.items.indexOf('Year') < 0, 'only Western open: the signs and no year: ' + s.items);
     await p.evaluate(() => { STORE.set('resel', ''); render(); });
     await press('Today'); const a = (await see()).text;
-    await p.evaluate(() => { ['My boss shouted at me and I felt small and ashamed.'].forEach(x => { ST_TEXT = x; ST_PARSED = parseStory(x); stCommit(); }); ST_TEXT = ''; setTab(TAB.SUMMARY); render(); });
+    await p.evaluate(() => { ['My boss shouted at me and I felt small and ashamed.'].forEach(x => { ST_TEXT = x; ST_PARSED = parseStory(x); stCommit(); }); ST_TEXT = ''; setTab(TAB.SUMMARY); render(); tdyMoreOpen(); });
     await p.waitForTimeout(400); await press('Today'); const b = (await see()).text;
     ok(a !== b, 'a story moves page 4: ' + a.slice(0, 200) + ' || ' + b.slice(0, 200));
     await p.evaluate(() => { /* a release writes the field's own charge down, on the feeling and on the address */ Object.keys(S.charge).forEach(k => { S.charge[k] = 0; }); S.addr = {}; pSave(); render(); });

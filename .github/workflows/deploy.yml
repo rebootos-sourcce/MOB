@@ -1010,6 +1010,7 @@ jobs:
           - { gate: questring, timeout: 20, command: node tests/questring.js }
           - { gate: seaqhere, timeout: 20, command: node tests/seaqhere.js }
           - { gate: sumrows, timeout: 20, command: node tests/sumrows.js }
+          - { gate: thedaily, timeout: 20, command: node tests/thedaily.js }
           - { gate: artlost, timeout: 20, command: node tests/artlost.js }
           - { gate: nointake, timeout: 20, command: node tests/nointake.js }
           - { gate: talktime, timeout: 20, command: node tests/talktime.js }

@@ -85,6 +85,8 @@ function copies(){
    for(const [kind,read] of [['figures',nums],['bars',wide]]){
     if(!read)continue;
     await go(p,tab);
+    /* the Summary's parts stand behind The Daily's Full reading button */
+    await p.evaluate(()=>{if(S.tab===TAB.SUMMARY)tdyMoreOpen(); else tdyShut();});
     const fr=await film(p,read,SWITCH,900);
     const want=await p.evaluate(r=>new Promise(res=>setTimeout(()=>res(new Function('return ('+r+')')()),300)),read);
     ok(fr[0].length>0,name+' '+kind+' are on the page'+at);
@@ -93,17 +95,20 @@ function copies(){
    }
   }
   /* what a figure lands on is what the renderer wrote, not a rounding of the count */
-  await go(p,'SUMMARY'); await p.evaluate(()=>{loadP(6);render();}); await p.waitForTimeout(1200);
+  await go(p,'SUMMARY'); await p.evaluate(()=>{loadP(6);render();tdyMoreOpen();}); await p.waitForTimeout(1200);
   ok(await p.evaluate(()=>[...document.querySelectorAll('#sumbody .fmla-p b')].every(e=>e._figTo===undefined||e.textContent===e._figTo)),'every Summary figure ends on its own words'+at);
   /* a person never measured: the dash, in the first frame, and no count */
   for(const tab of ['FIELD','SUMMARY']){
    if(tab==='FIELD'&&w<=900)continue;
    await go(p,tab);
+   if(tab==='SUMMARY')await p.evaluate(()=>tdyMoreOpen());
    const sel=tab==='FIELD'?'#frows .fr-v':'#sumbody .fmla-p b, #sumstackl .ss-f';
    const fr=await film(p,`[...document.querySelectorAll('${sel}')].map(e=>e.textContent).join()`,
      'const n=blankProfile("Nobody"); PROFILES.push(n); CURP=n; loadProfile(n); S.who=-1; render();',700);
    ok(fr.slice(1).every(x=>x===fr[fr.length-1]),tab+': a person never measured shows no count'+at+', '+JSON.stringify([fr[1],fr[fr.length-1]]));
   }
+  /* the full reading's own sheet is a .pp too, and this reads the first one */
+  await p.evaluate(()=>tdyShut());
   /* the page pop-up: the card travels in, travels out, and is gone */
   await go(p,'SUMMARY');
   const TOP=`(()=>{const c=document.querySelector('.pp-card');return c?+c.getBoundingClientRect().top.toFixed(1):null})()`;

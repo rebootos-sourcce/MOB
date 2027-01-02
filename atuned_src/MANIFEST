@@ -190,6 +190,8 @@ engine/firsttests.js
 engine/data/funnelquiz.js
 engine/data/archsaid.js
 engine/data/avsay.js
+engine/data/thedaily.js
+engine/thedaily.js
 ui/meter.js
 ui/resizegate.js
 ui/component.js
@@ -356,5 +358,6 @@ ui/talktime.js
 ui/sumstack.js
 ui/sumpages.js
 ui/sumtalk.js
+ui/thedaily.js
 ui/ui.js
 shell/foot.html

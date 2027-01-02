@@ -260,6 +260,7 @@ BROWSER = {
     'questring': ('node tests/questring.js', 20),
     'seaqhere': ('node tests/seaqhere.js', 20),
     'sumrows': ('node tests/sumrows.js', 20),
+    'thedaily': ('node tests/thedaily.js', 20),
     'artlost': ('node tests/artlost.js', 20),
     'nointake': ('node tests/nointake.js', 20),
     'talktime': ('node tests/talktime.js', 20),
