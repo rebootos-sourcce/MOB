@@ -1,5 +1,14 @@
 # What's running
 
+## 2 January, 06:35 UTC
+
+- **Live, build 8411:** SeaQ's stronger model for everyone, its words arriving as written, and ordinary talk when a person asks for it (0 of 10 live tries asked about the day, from 10 of 10). Also the truth lines, one opening screen and the music switch in releases, and quieter lines on the Field.
+- **Ruled, his words, on SeaQ's ring:** "That texture around CQ is okay. Let's keep that." Cut diamonds, one sharp highlight, no line around it, no shadow, and "I don't want to see that texture making it anywhere else."
+- **Ruled, his words, on the Field:** "the square version of the field. No." The wheel stays round.
+- **Ruled, his words, on who does what:** building in Sonnet, and "they should be having Opus do the creative and not Sonnet."
+- **Building, three at a time:** SeaQ's ring, the Body page (clean with everything off, one Nerves switch, Flow on each point), and the five buttons under SeaQ.
+- **Next when a spot opens:** a sound session from what a person says hurts, the Insight panel in pieces, the AI note as a pop-up, picking and deleting in Quick release and Journal, the Compass panels, the journeys page.
+
 ## 2 January, 03:30 UTC
 
 - **Live, build 8342, each seen on the live build:** the new Avatar page (design's), The Daily as the Summary page, the bold nerve icon, the side quest opening in the Compass right panel, and quick release keeping to what was typed.
