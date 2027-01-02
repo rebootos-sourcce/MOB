@@ -3128,7 +3128,7 @@ function relAudioControls(){
    box, every row label left and switch right like Voice's, and a lone last
    switch takes the whole row rather than leaving half of one empty. */
 function relSwitches(n){
- var tg=relLvRow()+relToneRow(n)+relBuzzRow()+relRestRow();
+ var tg=relLvRow()+relToneRow(n)+(typeof relMusicRow==='function'?relMusicRow():'')+relBuzzRow()+relRestRow();
  return relVoiceRow()+(tg?'<div class="rel-tg">'+tg+'</div>':'')+relAudioControls();}
 /* ============================================================
    THE LIST, IN FRONT OF THE PERSON. His words, 27 September: "For
@@ -5122,7 +5122,7 @@ function relReviewedSound(voiced,onHalt){
   /* st is the painted step; hold(ms,alt) moves this line's advance; halt(why)
      pauses on this line; step is the reviewed walker's, for the line after */
   say:function(st,hold,halt,step){
-   relBoundary(); relTone();
+   relBoundary(); relTone(); if(typeof relMusicWatch==='function')relMusicWatch();
    if(!voiced||!st||!relList(st))return false;
    var listen=relListenMode(), raw=relSec(st)*1000, est=relStepSec(st)*1000,
        gap=listen?0:relSpace()*1000;
@@ -5831,6 +5831,7 @@ function relBackWord(){
 function relRender(){
  /* the tone first, so the switch below prints what is sounding now */
  relTone();
+ if(typeof relMusicWatch==='function')relMusicWatch();
  var h=document.getElementById('rel'); if(!h)return;
  if(!RUN.open){relPopOut(h);return;}
  relPopIn(h); h.style.display='flex'; h.classList.remove('rel-qpop');
@@ -6178,6 +6179,7 @@ function relRender(){
  /* Guided and Audiobook both permit narration with acoustic sound.
     An acoustic change never restarts the spoken line. */
  if((b=document.getElementById('reltone')))b.onclick=function(){relAudioSet('tone',!relToneOn());relRender();};
+ if((b=document.getElementById('relmusic')))b.onclick=function(){relAudioSet('music',!relMusicOn());relRender();};
  if((b=document.getElementById('relvoice')))b.onclick=function(){
   var on=!relVoiceWanted();relAudioSet('voice',on);
   RUN.studioLost=false;

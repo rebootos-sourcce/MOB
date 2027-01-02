@@ -614,6 +614,42 @@ require('./net.js').guardBrowser(browser);
 
   ok(errs.length===0,'no page error at '+W+': '+errs.join(' | '));
   await page.close();}
+ /* ONE OPENING SCREEN AND THE MUSIC SWITCH, 2 January: the three guided lines
+    stand together with the one being said marked, one Skip passes all three,
+    and the Music switch is off until pressed, plays only while the run is
+    playing and sits at least 12 dB under the voice on rendered sound */
+ {const page=await browser.newPage({viewport:{width:1440,height:900}}); const errs=[];
+  page.on('pageerror',e=>errs.push(e.message));
+  await page.goto(FILE); await booted(page);
+  await page.evaluate(()=>{relPick(qpgIds('I judge myself'),{});RUN.phase='opening';RUN.line=0;relRender();});
+  await page.waitForTimeout(500);
+  const three=()=>page.evaluate(()=>({on:[...document.querySelectorAll('#rel .rel-three>div')].map(e=>e.classList.contains('rel-speak')?1:0).join(''),
+   y:[...document.querySelectorAll('#rel .rel-three>div')].map(e=>Math.round(e.getBoundingClientRect().y)).join(),
+   text:[...document.querySelectorAll('#rel .rel-three>div')].map(e=>e.textContent).join('|'),want:relGuided().join('|'),
+   line:RUN.line,music:!!REL_MUSIC.g,sw:(document.getElementById('relmusic')||{ariaChecked:null}).ariaChecked,on0:relMusicOn()}));
+  const a=await three();
+  ok(a.text===a.want&&a.on==='100','one screen holds the three guided lines, the first one marked: '+JSON.stringify(a));
+  ok(!a.on0&&!a.music,'music is off until the person turns it on: '+JSON.stringify(a));
+  await page.evaluate(()=>relAdvance()); await page.waitForTimeout(400);
+  const b=await three();
+  ok(b.on==='010'&&b.y===a.y,'the next step marks the next line and nothing moves: '+JSON.stringify([a.y,b.y,b.on]));
+  await page.evaluate(()=>{relAudioSet('music',true);relRender();}); await page.waitForTimeout(600);
+  ok((await three()).music,'Music on plays under a running release');
+  await page.click('#relpause'); await page.waitForTimeout(600);
+  ok(!(await three()).music,'Pause stops the music');
+  await page.click('#relpause'); await page.waitForTimeout(600);
+  await page.click('#relopskip'); await page.waitForTimeout(600);
+  const c=await three();
+  ok(c.line===3&&c.on===''&&c.music,'one Skip passes all three and the run goes on with its music: '+JSON.stringify(c));
+  await page.click('#relstop'); await page.waitForTimeout(900);
+  ok(!(await three()).music,'End stops the music');
+  const db=await page.evaluate(async()=>{const ac=new OfflineAudioContext(2,44100*40,44100);
+   const g=medGraph(ac,ac.destination,medPlan({id:'love'},20,medOrder(null)),{from:0,at:0,spk:true,surround:false,only:'music',id:'love',rise:4});g.pump(40);
+   const d=(await ac.startRendering()).getChannelData(0);let z=0,n=0;for(let i=44100*8;i<d.length;i++){z+=d[i]*d[i];n++;}
+   return {music:20*Math.log10(Math.sqrt(z/n)*REL_MUSIC_RMS/REL_MUSIC_RAW),voice:20*Math.log10(MED_LINE_RMS)};});
+  ok(db.voice-db.music>=12&&db.voice-db.music<=26,'the music sits well under the voice and can still be heard: '+JSON.stringify(db));
+  ok(errs.length===0,'no page error with the music on: '+errs.join(' | '));
+  await page.close();}
  await browser.close();
  console.log('\n===== '+PASS+' passed, '+FAIL+' failed =====');
  process.exit(FAIL?1:0);

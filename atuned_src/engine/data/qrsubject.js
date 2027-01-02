@@ -140,7 +140,7 @@ const QR_SUBJECT=[
    what was typed, in the words of the pattern the reached address belongs to.
    An axis with no pattern of its own takes 'plain', never Abandonment. */
 const QR_SUBJECT_ANY=(function(){
- var trig=['about this','when this comes up','when I think about this','while this is still here','when this shows up again','when I look away','when I sit with this','when this keeps me up','when I say it out loud','when this pulls at me'];
+ var trig=['about this','when this comes up','when I think about this','while this is still here','when this shows up again','when I look away','when I stay on this','when this keeps me up','when I say it out loud','when this pulls at me'];
  var more={
   plain:'tense|able to ease up;tight|able to loosen up;heavy|allowed to feel lighter;worn down|able to fill back up;on edge|able to settle;stirred up|able to calm down;weighed down|able to set it down;caught up|able to step back;unsettled|steady;bothered|at ease;braced|able to soften;full of it|able to make room',
   fear:'uneasy|steady enough;on edge|able to settle;braced|able to soften;tense|able to ease up;jumpy|getting calmer;on watch|able to rest;shaky|steady on my feet;tight|able to loosen up;unsure|able to wait and see;rattled|calm again;guarded|open enough;keyed up|able to unwind',
