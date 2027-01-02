@@ -388,6 +388,16 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
     bmOvToggle(k);}
    return {n,bad:bad.slice(0,5)};});
   return {ok:q.n>0&&!q.bad.length,got:q};});
+ await t('BC21: a small laptop draws one figure and the same lines in its column, name, line, number, 2 January',async()=>{
+  const n=await open(1280,800,1);
+  const q=await n.pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();const bad=[];let m=0;
+   __set(['addr','flow']);bmOvToggle('sup');bmDraw(.016);BM.lvT0=-9999;bmDraw(.016);bmLevelRows();bmSeatPos();bmPartKeys();
+   const c=BM.cv.getBoundingClientRect(),P=bmLevel().parts;
+   P.forEach(function(_,i){const x=c.left+bmLevelX(i,P.length);[...document.querySelectorAll('#bmseatp [data-bmseatp]')].forEach(e=>{
+    const a=e.querySelector('.bm-spn').getBoundingClientRect(),z=e.querySelector('.bm-spf').getBoundingClientRect();m++;
+    if(!(a.width>0&&x-4>=a.right&&x+4<=z.left))bad.push([i,e.getAttribute('data-bmseatp'),Math.round(a.right),Math.round(x),Math.round(z.left)].join());});});
+   return {m,two:bmTwin(),lines:document.querySelectorAll('#bmhubp button').length,parts:P.length,bad:bad.slice(0,4)};});
+  await n.ctx.close();return {ok:!q.two&&q.m>0&&q.lines===q.parts&&!q.bad.length,got:q};});
  /* CHANGED 2 January, owner: "hypercomplexes turns off channels and it turns off the glow of nodes". Under a level the
     body layers stay, all stepped back by one veil (tests/bodyoverlays.js BO4) */
  await t('BC15: under a level the flow and the wires between places are still drawn',async()=>(

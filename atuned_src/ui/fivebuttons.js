@@ -532,6 +532,10 @@ if(typeof document!=='undefined'){
   '#fvband>p{margin:0;font-size:20px;line-height:28px;font-weight:500}',
   '#fvband>div{display:flex;justify-content:center;gap:16px;width:100%}',
   '#fvband .fv-c{flex:0 1 224px;min-width:0;height:44px;padding:0 8px;border-radius:999px;border:1.5px solid var(--fb-c,var(--ink));background:var(--bg,#fff);color:var(--ink);font:500 16px/20px inherit;font-family:inherit;cursor:pointer}',
+  /* the Story page in one colour (ui/storycolor.js) fills every button on the stage and takes its edge off. The
+     line and the words follow its page and ink; a choice keeps an edge in the ink, or on a colour where the fill
+     falls back to the page's own it is a word and not a button */
+  'html body.sc-on #stage #fvband .fv-c{border-color:var(--sc-ink)!important}',
   '#fvband[data-k=thread]{--fb-c:var(--eye)}#fvband[data-k=release]{--fb-c:var(--root)}#fvband[data-k=avatar]{--fb-c:var(--solar)}#fvband[data-k=ritual]{--fb-c:var(--heart)}#fvband[data-k=audio]{--fb-c:var(--throat)}',
   '@media(max-width:720px){#fvband{gap:var(--fv-g,12px)}#fvband>p{font-size:18px;line-height:26px}#fvband>div{gap:8px}#fvband .fv-c{height:52px;font-size:15px}}',
   /* the row 40 in from the frame's foot, the corner symbols' own inset from its top. Their sides are held to the
