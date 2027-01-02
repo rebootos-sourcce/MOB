@@ -3581,7 +3581,7 @@ function bmWire(){
    if(D.moved&&bmPZoomed(Pm)){Pm.camT=null;Pm.cam.x=D.cx-dx/Pm.cam.z;Pm.cam.y=D.cy-dy/Pm.cam.z;BM.dirty=true;}
    return;}
   /* a cord under the pointer is the cord, not the part behind it */
-  if(BM.ov.on.nadi&&bmChanPick(p[0],p[1])){if(BodyDial.hover){BodyDial.hover=null;bmDialTouched();}}
+  if(BM.ov&&BM.ov.on.nadi&&bmChanPick(p[0],p[1])){if(BodyDial.hover){BodyDial.hover=null;bmDialTouched();}}
   else if(bmDialMove(p,e))return;
   var pk=bmPick(p[0],p[1]);
   BM.hoverReg=pk.reg||null;
@@ -3622,7 +3622,7 @@ function bmWire(){
   var p=at(e);
   if(D.moved)return;
   /* a press on a cord: the panel answers for that stretch. Ahead of the dial, which would take the press for the part under it */
-  if(BM.ov.on.nadi){var ck=bmPick(p[0],p[1]),cord=(!ck.hub&&!ck.place&&!ck.sab)?bmChanPick(p[0],p[1]):null;
+  if(BM.ov&&BM.ov.on.nadi){var ck=bmPick(p[0],p[1]),cord=(!ck.hub&&!ck.place&&!ck.sab)?bmChanPick(p[0],p[1]):null;
    if(cord){rdClose();PMPICK=null;INS_SEL=null;BM.chanSel={k:cord.k,b:cord.b};bmTip(Object.assign(bmChanTip(cord),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
   if(bmDialUp(e,p,D))return;
   if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
