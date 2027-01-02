@@ -26,6 +26,11 @@ async function run(browser, w, h) {
   let c = await card();
   ok(c && /Day 1 of 5: Land/.test(c.t) && c.go === 1 && c.on === 0 && c.fits && !c.small, w + ': a new person is offered day 1: ' + J(c));
   ok((await plans()).length === 0, w + ': and nothing is started by looking: ' + J(await plans()));
+  const edge = await p.evaluate(() => { const s = document.querySelector('#flowleft .sd'), r = s.getBoundingClientRect(), mid = (document.querySelector('#rit .rit-card') || document.querySelector('#rit > *')).getBoundingClientRect();
+    let clip = []; for (let e = s.parentElement; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e), q = e.getBoundingClientRect();
+      if (c.overflowY !== 'visible' && parseFloat(c.borderTopLeftRadius) > 0 && r.top - q.top < parseFloat(c.borderTopLeftRadius)) clip.push(e.id); }
+    return { clip, top: Math.round(r.top), mid: Math.round(mid.top), wide: innerWidth > 1180 }; });
+  ok(!edge.clip.length && (!edge.wide || Math.abs(edge.top - edge.mid) <= 1), w + ': all four edges of the card show, level with the centre card: ' + J(edge));
   await p.click('#flowleft [data-sdgo]'); await p.waitForTimeout(700);
   c = await card();
   ok(J(await plans()) === J(['s_land:1']) && c && /On today.s list/.test(c.t) && c.go === 0, w + ': Start puts day 1 on today: ' + J([await plans(), c && c.t]));
@@ -59,7 +64,7 @@ async function run(browser, w, h) {
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME || chromium.executablePath() });
-  try { for (const [w, h] of [[1440, 900], [390, 844]]) await run(browser, w, h); }
+  try { for (const [w, h] of [[1440, 900], [1366, 768], [390, 844]]) await run(browser, w, h); }
   catch (e) { ok(false, String(e.message).split('\n')[0]); }
   finally { await browser.close(); }
   console.log('\n===== ' + (n - fails) + ' passed, ' + fails + ' failed =====');

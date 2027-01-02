@@ -52,7 +52,11 @@ function starterCss(){
  if(document.getElementById('sd-css'))return;
  var st=document.createElement('style'); st.id='sd-css';
  st.textContent=[
-  '.sd{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;margin:0 0 16px;padding:16px;border:1px solid var(--edge);border-radius:12px}',
+  /* THE CARD'S TOP CORNERS WERE CUT AWAY. The column's host keeps the panel's rounded corners and its
+     overflow clips, though the panel itself is clear on this page, so a bordered card flush at its top lost both
+     arcs. The one pixel starts it level with the centre card */
+  'body.tab-ritual #lpanel{border-radius:0}',
+  '.sd{flex:0 0 auto;display:flex;flex-direction:column;gap:8px;margin:1px 0 16px;padding:16px;border:1px solid var(--edge);border-radius:12px}',
   '.sd-top,.sd-row{display:flex;align-items:center;justify-content:space-between;gap:8px}',
   '.sd-eye{font-size:11px;font-weight:600;color:var(--dim)}',
   '.sd-dots{display:flex;gap:6px}',
