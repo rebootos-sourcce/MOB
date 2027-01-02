@@ -341,7 +341,7 @@ function voiceSetupUrls(previous,allocated,revoked,expectedNew){
     const a = await p.evaluate(() => __said.slice());
     ok(a.length === 4 && a.every(x => !/last time|pick that up|boss thing/i.test(x)), 'four presses of Talk, and the last thread in none of them: ' + JSON.stringify(a));
     ok(E.cqHelloIs(a[0]) && a.slice(1).every(x => !E.cqHelloIs(x)), 'the opener first and once: ' + JSON.stringify(a));
-    ok(a.filter(x => x.indexOf('?') >= 0).length === 1, 'and one question in the four: ' + JSON.stringify(a));
+    ok(a.slice(1).every(x => x.indexOf('?') < 0), 'and no question after the opener, which may be a plain hello since 2 January: ' + JSON.stringify(a));
     ok(await p.evaluate(() => { const r = thrOffer(CURP.id, Date.now(), {}); if (!r) return false; hubTry("let's pick up from where we left off"); const l = HUB.log[HUB.log.length - 1]; SRC_THR.awaiting = SRC_THR.pending = { pid: CURP.id, row: r.row, say: 'x' }; return !!l && /boss thing/.test(l.line); }), 'nothing is spent, and asking to pick up is answered with it');
     const yes = await p.evaluate(() => srcModelTopic({}, { act: 'brief' }, 'yes', null, srcModelWho(CURP, authSession())));
     ok(yes === 'the boss thing', 'a yes opens the turn with the thread as the topic: ' + JSON.stringify(yes));
