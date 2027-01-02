@@ -1656,8 +1656,12 @@ function qrPopHtml(rq){
   +'<div class="qpop-hello">Hello'+(nm?', '+esc(nm):'')+'.</div>'
   +'<div class="qpop-subj" title="'+esc(rq.text)+'"><span class="qpop-lead">Releasing</span> <span class="qpop-q">'+esc(QR_UNSAID&&rq.text===QR_UNSAID?rq.text:'\u201C'+rq.text+'\u201D')+'</span></div>'
   +(qrWalking(rq)?'<style>.qpop-card .qpop-walk{position:absolute;left:64px;right:64px;top:270px;height:300px;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;line-height:38px}'
-    +'@media(max-width:999px){.qpop-card .qpop-walk{position:static;height:auto;min-height:220px}}</style>'
-    +'<p class="qpop-walk" id="relqrsetup" aria-live="'+(relVoiceOn()?'off':'polite')+'">'+esc(relOpenStep(RUN.qrWalk.i).text)+'</p>'
+    /* the three guided lines on one screen, 2 January (relThreeHtml's twin):
+       one size, evenly spaced, the one being said dark and the others quiet */
+    +'.qpop-card .qpop-walk.qpop-three{flex-direction:column;gap:24px;font-size:21px;line-height:30px;text-wrap:balance}.qpop-three>span{color:#756C64}.qpop-three>span.on{color:#1B1714}'
+    +'@media(max-width:999px){.qpop-card .qpop-walk{position:static;height:auto;min-height:220px}.qpop-card .qpop-walk.qpop-three{gap:16px;font-size:17px;line-height:25px}}</style>'
+    +'<p class="qpop-walk'+(RUN.qrWalk.i<relGuidedN()?' qpop-three':'')+'" id="relqrsetup" aria-live="'+(relVoiceOn()?'off':'polite')+'">'
+    +(RUN.qrWalk.i<relGuidedN()?relGuided().map(function(t,i){return '<span'+(i===RUN.qrWalk.i?' class="on" aria-current="step"':'')+'>'+esc(t)+'</span>';}).join(''):esc(relOpenStep(RUN.qrWalk.i).text))+'</p>'
     +'<button type="button" class="qpop-go" id="relqrwalk">Skip</button>'
    :qrMarkBar(rq.marks)
   +'<ol class="qpop-rows">'+rows.map(function(r){

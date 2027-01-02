@@ -89,16 +89,19 @@ function qrFold(t){return String(t).normalize('NFKC').toLowerCase().replace(/\s+
 function qrWords(t){return String(t).trim().split(/\s+/).length;}
 
 /* EVERY TEST THE BINDER AND THE NATIVE PASSES RUN ON A TAIL, before the tail
-   is accepted. truth is the install half: eight words at most, because
-   relRefTail drops a longer one and says "moving toward" in its place, which
+   is accepted. truth is the install half: eight words at most, and
+   QR_SUBJECT_WORDS for a subject row's truth (2 January: at eight they said
+   "grateful and upright" and "easy with shape"). relRefTail drops anything
+   longer than that cap and says "moving toward" in its place, which
    the binder then refuses as native-script, and never ending "at this
    address", which relRefTail strips. Every frame the stems say a tail in is
    put through srcSafe, the raw and the NFKC form alike. */
-function qrTailOk(t,truth){
+var QR_SUBJECT_WORDS=12;
+function qrTailOk(t,truth,most){
  if(typeof t!=='string'||!t||t.length>160||t!==t.trim()||QR_CTRL.test(t))return false;
  var n=t.normalize('NFKC');
  if(QR_PUNCT.test(n)||QR_URL.test(n)||QR_STEMRE.test(n))return false;
- if(truth&&(qrWords(t)>8||/\s+at this address$/i.test(t)))return false;
+ if(truth&&(qrWords(t)>(most||8)||/\s+at this address$/i.test(t)))return false;
  var say=truth?['I know that I am '+t+'.']:[C3_STEM+t+'.','that I am '+t+'.'];
  var all=[t,'I am '+t].concat(say);
  for(var i=0;i<all.length;i++)
@@ -339,7 +342,7 @@ function qrComposeSubject(request,v,dose,rows,peak){
  var count=list.map(function(){return 0;}), seen={}, pair={}, out=new Array(rows.length), prov={}, total=0, spare=0;
  function put(j,row,s,say,truth){
   var tail=(truth?say.truth:say.rel)+' '+say.trig, f=qrFold(tail);
-  if(seen[f]||!qrTailOk(tail,truth))return false;
+  if(seen[f]||!qrTailOk(tail,truth,QR_SUBJECT_WORDS))return false;
   seen[f]=1; out[j]=tail;
   prov[row.key+'|'+row.pass]={kind:'subject',subject:s.id,set:s.set,idx:say.i,trig:say.trig,
    band:qrBandOf(row.pass,dose,peak),pole:row.q.side==='L'?'f':'m',parts:{}};
@@ -590,7 +593,7 @@ function qrRuleCheck(row,pv,dose,mode,peak){
  var q=row&&qrKey(row.key);
  if(!q||!pv||!Number.isSafeInteger(row.pass))return false;
  var truth=q.phase==='truth';
- if(!qrTailOk(row.tail,truth))return false;
+ if(!qrTailOk(row.tail,truth,pv.kind==='subject'?QR_SUBJECT_WORDS:0))return false;
  if(pv.band!==qrBandOf(row.pass,dose,peak)||pv.pole!==(q.side==='L'?'f':'m'))return false;
  /* a subject line is one the row says, whole, in one of its own situations */
  if(pv.kind==='subject'){

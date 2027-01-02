@@ -26,7 +26,10 @@ const WORDS='cant stand people always yelling at me';
   const own=await p.evaluate(()=>CURP.id);
   const card=()=>p.evaluate(()=>{const r=document.getElementById('rel'); return {go:!!document.getElementById('relqrgo'),begin:!!document.getElementById('relbegin'),
     mine:!!document.getElementById('relmine'),note:((r.querySelector('.relex')||{}).textContent||''),phase:RUN.phase,view:!!document.getElementById('relqr'),
-    badge:!!document.getElementById('failmark'),walk:(document.getElementById('relqrsetup')||{}).textContent||''};});
+    badge:!!document.getElementById('failmark'),/* the three guided lines share one screen, 2 January, so the line being
+       said is the marked one; all = how many are drawn beside it */
+    walk:(()=>{const q=document.getElementById('relqrsetup'); if(!q)return ''; return (q.querySelector('[aria-current]')||q).textContent;})(),
+    all:document.querySelectorAll('#relqrsetup>span').length};});
   const example=()=>p.evaluate(()=>{const s=document.getElementById('psel'); s.value=String(PEOPLE.findIndex(x=>x.nm==='Gordon')>=0?PEOPLE.findIndex(x=>x.nm==='Gordon'):1); s.dispatchEvent(new Event('change'));});
   /* 1, Quick */
   await example(); await p.evaluate(()=>setTab(TAB.QUICK)); await p.waitForTimeout(300);
