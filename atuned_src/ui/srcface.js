@@ -210,9 +210,10 @@ const RIM_R1=1.0149, RIM_R2=1.0821, RIM_PAD=2;
    const m=/^#([0-9a-f]{6})$/i.exec(v); if(m) RIMINK=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)).join(','); }catch(e){} }
  /* and when the lighting changes, 25 December: the rim stands on the page and not on the disc, so its ink is the
     page's in either look. setLighting (ui/panels.js) calls this through the face's own handle */
- function fit(){
+ function ringSync(){ if(typeof seaqRingSync==='function') seaqRingSync(canvas,Rf,DPR); }
+function fit(){
   const w=canvas.clientWidth, h=canvas.clientHeight; const d=atuDpr(2), rim=rimWanted(w,h);
-  if(w===W0&&h===H0&&d===DPR&&rim===RIMON) return; W0=w; H0=h; DPR=d; RIMON=rim; if(rim) rimInkRead();
+  if(w===W0&&h===H0&&d===DPR&&rim===RIMON){ringSync(); return;} W0=w; H0=h; DPR=d; RIMON=rim; if(rim) rimInkRead();
   canvas.width=Math.max(1,Math.round(W0*DPR)); canvas.height=Math.max(1,Math.round(H0*DPR)); STALE=true;
   L.width=canvas.width; L.height=canvas.height;
   /* the face is the largest circle the box holds with a 2 pixel margin: in
@@ -220,6 +221,7 @@ const RIM_R1=1.0149, RIM_R2=1.0821, RIM_PAD=2;
      put the anchors outside */
   Rf=Math.max(12,(Math.min(W0,H0)/2-RIM_PAD)/(RIMON?RIM_R2:1));
   sizeVar();
+  ringSync();
   /* the bloom's downsample steps were 4, 8 and 16 pixels against a face 430
      across the window. Kept in proportion to the face, the way every other
      length in the file scales by Rf/430, or a 40 pixel face is smeared to a
@@ -943,7 +945,7 @@ const RIM_R1=1.0149, RIM_R2=1.0821, RIM_PAD=2;
   fit(); if(!(W0>0&&H0>0)) return;
   /* at rest only a canvas a new size has just cleared is painted again */
   if(REST&&!STALE) return;
-  STALE=false; PAINTS++;
+  STALE=false; PAINTS++; if(!(PAINTS%3)) ringSync();
   if(t0f===null) t0f=now;
   const dt=prevNow===null?0.016:clamp((now-prevNow)/1000,0,0.05); prevNow=now;
   const t=RM?0:now/1000;
@@ -2275,7 +2277,7 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
  window.SrcFace={red:()=>redNames.slice(),answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,touch,refit,listen,think,frameProfile,rest,
   key:()=>KEY,
   /* what the gates read for the room round the disc: where it is, off the face's own radius */
-  inkRead:()=>rimInkRead(),
+  inkRead:()=>{rimInkRead(); ringSync();},
   rim:()=>(REST&&(fit(),STALE)&&paint(performance.now()),{on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   depth:depthState,

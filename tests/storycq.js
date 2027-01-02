@@ -240,7 +240,7 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
       const s = await p.evaluate(() => { const st = document.getElementById('stage'), pr = document.createElement('i'); pr.style.cssText = 'position:absolute;border:1px solid var(--f-hair)'; document.body.appendChild(pr);
         const hair = getComputedStyle(pr).borderTopColor; pr.remove();
         return { disp: getComputedStyle(st, '::before').display, bc: getComputedStyle(st).borderTopColor, hair, snow: document.body.classList.contains('snow') }; });
-      ok(s.snow && s.disp === 'none' && s.bc === s.hair && s.hair !== 'rgba(0, 0, 0, 0)', 'B3: ' + T + 'the ambient wash is off on Snow Story and the stage border is the hairline, ' + JSON.stringify(s));
+      ok(s.snow && s.disp === 'none' && s.bc === 'rgba(0, 0, 0, 0)', 'B3: ' + T + 'the ambient wash is off on Snow Story and no frame line is drawn round the stage, 2 January: ' + JSON.stringify(s));
     }
     if (want('B5')) {
       for (const nm of ['Sofia', 'Tomas', 'Rosa']) {
