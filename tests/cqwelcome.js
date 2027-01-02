@@ -47,6 +47,8 @@ const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay.
         s(0, 'RIFF'); v.setUint32(4, 1636, true); s(8, 'WAVE'); s(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
         v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); s(36, 'data'); v.setUint32(40, 1600, true); b.fill(128, 44);
         window.__said = []; window.__voice = [];
+        /* CHANGED 2 January: a first setup is now the seven talks (tests/avatarseven.js); this walk reads the two questions */
+        window.hubAvNew = () => false;
         srcVoiceWhyNot = () => '';
         srcVoiceRequest = (text, style) => { __said.push({ text, style }); __voice.push(authVoiceText(text)); return Promise.resolve({ ok: true, blob: new Blob([b], { type: 'audio/wav' }) }); };
         if (typeof OB !== 'undefined' && OB.open) obClose(); setTab(TAB.STORY); });

@@ -55,6 +55,8 @@ const HIS = ["Yeah, what's the first thing I said?", 'Yep.', 'What do you mean?'
   await p.waitForTimeout(500);
   await p.evaluate(() => {
     if (typeof LOGIN !== 'undefined' && LOGIN.open) loginClose(); if (typeof OB !== 'undefined' && OB.open) obClose();
+    /* CHANGED 2 January: a first setup is now the seven talks (tests/avatarseven.js); these walks read the two questions */
+    window.hubAvNew = () => false;
     window.__said = []; window.__held = []; const say = hubSay;
     hubSay = function (l) { __said.push(String(l)); return say.apply(this, arguments); };
     const ok = srcLineOk; srcLineOk = function (l, c) { const r = ok(l, c); if (!r && c && c.kind === 'reading') __held.push(l); return r; };

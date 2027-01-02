@@ -183,7 +183,14 @@ function bmDrawBar(g){
 /* CHANGED 26 December: ON A PHONE THE SEVEN STAND BESIDE THE FIGURE, as on the desk. One column in the margin right of
    the arm and hand, each disc at its own height, a hairline in to its point on the body; the glows are behind the discs.
    While the press dial is open the column steps out, buttons and all */
-function bmColX(){return BM.W-24;}
+/* 2 January: a small laptop draws one figure, and has the room for the same cards as two: the seven stand by name and
+   number in its right margin, and a level draws its lines in them. A phone keeps the discs */
+function bmWide(){return bmSide()&&BM.W>=620;}
+function bmCards(){return bmTwin()||bmWide();}
+function bmColX(){return bmWide()?BM.W-12-bmPillW()/2:BM.W-24;}
+/* a seat's leader in from a card in the margin: out, down, in */
+function bmSideLeader(k,v,y){var x=bmColX()-bmPillW()/2, p=bmW2S(50+bmVX(v),PMYP[k],0);
+ return [[x+4,y],[x-8,y],[x-8,p[1]],[p[0]+3.5,p[1]]];}
 function bmDrawSide(g){
  BM.pills={};
  if(!BM.r||BM.r.unread||!bmColOn()||BodyDial.open||bmAimZoomed()||bmPZoomed(BM.pan[0]))return;
@@ -192,23 +199,24 @@ function bmDrawSide(g){
  var back=function(k){return lv&&lv.seats.indexOf(k)<0?.3:1;};
  var page=function(){g.setTransform(d,0,0,d,0,0);};
  var seat=function(m,s){g.setTransform(d*s,0,0,d*s,d*cx,d*Y[m.k].at);};
- if(flow)L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
+ if(flow&&!bmWide())L.slice().sort(function(a,b){return b.pass-a.pass;}).forEach(function(m){
   seat(m,hz);g.globalAlpha=bmDim(m.k);bmHalo(g,0,0,m.pass,bmSeatC(m.b));});
  g.globalAlpha=1;
  L.forEach(function(m,i){
   var q=Y[m.k], on=flow?bmDrawOn(L.length-1-i):0, own=BM.focK===m.k?BM.focA||0:0;
   if(on>0){
-   var at=bmW2S(50+bmVX(v),PMYP[m.k],0), pts=[[cx-BMPILLR-4,q.at],[cx-BMPILLR-18,at[1]],[at[0]+3.5,at[1]]];
-   var len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])+Math.abs(pts[2][0]-pts[1][0]);
-   page();g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[2][0],pts[2][1]);
+   var at=bmW2S(50+bmVX(v),PMYP[m.k],0), pts=bmWide()?bmSideLeader(m.k,v,q.at):[[cx-BMPILLR-4,q.at],[cx-BMPILLR-18,at[1]],[at[0]+3.5,at[1]]];
+   var len=0;for(var n=1;n<pts.length;n++)len+=Math.hypot(pts[n][0]-pts[n-1][0],pts[n][1]-pts[n-1][1]);
+   page();g.beginPath();pts.forEach(function(t,n){g[n?'lineTo':'moveTo'](t[0],t[1]);});
    g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.18),(.264+.716*own)*bmDim(m.k));
    g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);}
+  if(bmWide()){var pw=bmPillW();BM.pills[m.k]={x:cx-pw/2,y:q.at-BMPILLH/2,w:pw,h:BMPILLH};return;}
   BM.pills[m.k]={x:cx-22,y:q.at-22,w:44,h:44};
   page();g.globalAlpha=bmDim(m.k)*back(m.k);g.beginPath();g.arc(cx,q.at,BMPILLR+4,0,BMTAU);g.fillStyle='rgba(11,13,18,.9)';g.fill();
   if(BMHOTSEAT===m.k||PMPICK===m.k){g.strokeStyle='rgba(239,237,232,.9)';g.lineWidth=1.4;g.stroke();}
   bmSeatDisc(g,m,seat,z,flow);
   g.globalAlpha=1;});
- if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
+ if(flow&&!bmWide())L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
   bmStateMark(g,cx+BMPILLMX-BMPILLH/2,Y[m.k].at+BMPILLMY,bmFlowNv(m.pass).k,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
  g.globalAlpha=1;page();}
 /* ---------- a level, shown by the column ----------
@@ -237,7 +245,7 @@ function bmPartAt(){var L=bmLevel(); if(!L)return -1;
  return p&&L.parts[p.i]?p.i:-1;}
 /* where part i of n stands across the gap between the longest name and the widest number */
 function bmLevelX(i,n){
- var cx=BM.W/2, w=bmPillW(), g=BM.ctx; g.save();g.font='800 16px Onest,system-ui,sans-serif';
+ var cx=bmTwin()?BM.W/2:bmColX(), w=bmPillW(), g=BM.ctx; g.save();g.font='800 16px Onest,system-ui,sans-serif';
  var nm=Math.max.apply(null,PMBANDS.map(function(b){return g.measureText(bmSeatNm(b.nm)).width;})), pc=g.measureText('100%').width; g.restore();
  var a=cx-w/2+12+nm, b=cx+w/2-12-pc, step=n>1?Math.min(14,(b-a-8)/(n-1)):0;
  return (a+b)/2+(i-(n-1)/2)*step;}
@@ -262,12 +270,12 @@ function bmDrawLevel(g){
   if(!Y[k]||lead<=0)return;
   var other=held>=0&&L.parts[held].seats.indexOf(k)<0, a=lead*(other?.3:.85), c=bmMix(col(k),[255,255,255],.12), pts, dot;
   if(twin){if(bmPZoomed(BM.pan[v]))return; pts=bmLeader(k,v,Y[k].at); dot=bmW2S(50+bmVX(v),PMYP[k],v);}
-  else{var cx=bmColX(); dot=bmW2S(50+bmVX(v),PMYP[k],0); pts=[[cx-BMPILLR-4,Y[k].at],[cx-BMPILLR-18,dot[1]],[dot[0]+3.5,dot[1]]];}
+  else{var cx=bmColX(); dot=bmW2S(50+bmVX(v),PMYP[k],0); pts=bmWide()?bmSideLeader(k,v,Y[k].at):[[cx-BMPILLR-4,Y[k].at],[cx-BMPILLR-18,dot[1]],[dot[0]+3.5,dot[1]]];}
   g.beginPath();pts.forEach(function(q,i){g[i?'lineTo':'moveTo'](q[0],q[1]);});g.strokeStyle=bmRgba(c,a);g.lineWidth=1.6;g.stroke();
   g.beginPath();g.arc(dot[0],dot[1],3.2,0,BMTAU);g.fillStyle=bmRgba(c,lead*(other?.3:1));g.fill();});});
  L.xs=[];
- /* beside one figure there is no gap between a name and a number, so the discs and the places say it */
- if(twin&&run>0&&Y[L.hot]){
+ /* on a phone there is no gap between a name and a number, so the discs and the places say it */
+ if(bmCards()&&run>0&&Y[L.hot]){
   var from=Y[L.hot].at, reach=0; L.seats.forEach(function(k){if(Y[k])reach=Math.max(reach,Math.abs(Y[k].at-from));});
   g.beginPath();g.rect(0,from-(reach+6)*run-(1-run)*0,BM.W,2*(reach+6)*run);g.clip();
   L.parts.forEach(function(part,i){
@@ -290,7 +298,7 @@ function bmLevelRows(){
 /* each line is a control: 44 tall at least, 14 wide, arrow keys between them */
 function bmPartKeys(){
  var k=BM.well&&BM.well.querySelector('#bmhubp'); if(!k)return;
- var L=bmTwin()&&!bmAimZoomed()?bmLevel():null, Y=L?bmSeatYs():null;
+ var L=bmCards()&&!bmAimZoomed()&&(bmTwin()||(!BodyDial.open&&!bmPZoomed(BM.pan[0])))?bmLevel():null, Y=L?bmSeatYs():null;
  var key=L?L.key+'|'+L.parts.length+'|'+bmLevelX(0,L.parts.length).toFixed(0)+'|'+BM.H:'';
  if(key===BM.partKey&&(!L||k.children.length===L.parts.length))return; BM.partKey=key;
  var had=document.activeElement&&document.activeElement.parentNode===k?[].indexOf.call(k.children,document.activeElement):-1;

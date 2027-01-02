@@ -7010,3 +7010,9 @@ His words: "what am I actually trying to say with the compass here? That's what'
 ## 1 January 2027: one clean stream
 
 His words: "The things that are part of the software need to be reconciled into like one stream... then we can lock that stream down and then branch it for our post alpha." Every kind of file gets one home, and his library files go in a `libs` folder. The team's pick on time, since he left it to them: a safe copy and the lock before the alpha opens, and the big tidy the week after.
+
+## Tier 1 is $19.99, and people can buy energy packs. Ruled 2 January.
+
+He typed: "Yeah, man, tier 1 is $19.99. They can buy energy packs." It answers the price card, which led with the alpha's 13.99. Tier 1 is shown as $19.99, with 30% off for alpha said as a thank you for the first year, ruled 1 January. Energy packs are the name for the extra talking time packs he chose on 29 December. Team pick, open to his correction: an energy pack adds talking minutes, is bought once, and does not run out at the end of the month. The prices are still the proposed ones, 60 minutes for $9 and 200 minutes for $25. Nothing is shown or sold until the checkout for it works.
+
+The same message, on complexes in the center column of the Body: "For the body, this looks cool." Kept as built.

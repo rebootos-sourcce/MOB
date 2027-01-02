@@ -209,13 +209,16 @@ function cqBackKind(){
   return (k==='avatar'?half===1:!!fvMem()[k])&&mem[k]!==day&&fvAsks(k);})[0];
  if(left)return left;
  var met=''; try{met=STORE.get(CQW_KEY);}catch(e){}
- return met==='done'&&half===2&&!fvMem().avatar&&!mem.avnew&&fvAsks('avatar')?'avnew':'';}
+ if(met==='done'&&half===2&&!fvMem().avatar&&!mem.avnew&&fvAsks('avatar'))return 'avnew';
+ /* "you're close" (ui/hubavatar.js): only when the record shows it */
+ return hubClose()?'close':'';}
 function cqBackLine(){
  var k=cqBackKind(); if(!k)return '';
  var f=cqCallName();
- return CQB_OPEN+(f?', '+f:'')+'. '+CQB_SAY[k];}
+ return CQB_OPEN+(f?', '+f:'')+'. '+(k==='close'?hubClose().line:CQB_SAY[k]);}
 /* heard, it is spent and its question waits: the yes and no are the five buttons' own */
 function cqBackHeard(line){
+ var c=CURP&&hubClose(); if(c&&line.slice(-c.line.length)===c.line){hubCloseHeard(c); fvPaint(); return;}
  var k=Object.keys(CQB_SAY).filter(function(x){return line.slice(-CQB_SAY[x].length)===CQB_SAY[x];})[0]; if(!k||!CURP)return;
  var o=cqBackMem(); (o[CURP.id]||(o[CURP.id]={}))[k]=k==='avnew'?1:new Date().toDateString();
  try{STORE.set(CQB_KEY,JSON.stringify(o));}catch(e){}
