@@ -64,8 +64,6 @@ const ok=(c,m)=>{if(c){pass++;console.log('  ok   '+m);}else{fail++;console.log(
   }
   console.log('\n=== Body pills '+W+' ===');
   await go(3);
-  /* CHANGED 2 January: with Flow on the faces say each point's own flow (tests/bodyfix.js BF3); the load faces read here are the Flow off faces */
-  await p.evaluate(()=>{if(BM.ov.on.flow)bmOvToggle('flow');});await p.waitForTimeout(500);
   const pills=await p.evaluate(()=>[...document.querySelectorAll('#bmseatp .bm-spb')].map(e=>{const vis=x=>x&&x.getClientRects().length;
     const r=e.getBoundingClientRect(),n=e.querySelector('.bm-spn'),w=e.querySelector('.stw-w'),d=e.querySelector('.bm-spd');
     const inside=x=>{const q=x.getBoundingClientRect();return q.left>=r.left-.5&&q.right<=r.right+.5&&q.top>=r.top-.5&&q.bottom<=r.bottom+.5;};
@@ -73,25 +71,25 @@ const ok=(c,m)=>{if(c){pass++;console.log('  ok   '+m);}else{fail++;console.log(
     return {face:[...e.children].filter(vis).map(x=>x.textContent).join(' '),word:w?w.textContent:'',nv:d?d.querySelector('.nv5').getAttribute('data-nv'):'',
      tip:e.getAttribute('data-tip'),head:e.getAttribute('data-tip-t'),aria:e.getAttribute('aria-label'),
      fit:!vis(w)||(inside(w)&&inside(d)&&inside(n)&&!hit(w,d)&&!hit(n,d)&&!hit(n,w))};}));
-  ok(pills.length===7&&pills.every(x=>!/\d|%/.test(x.face)),tag+'seven pills and no number on a face, '+JSON.stringify(pills.map(x=>x.face)));
+  /* CHANGED 2 January, owner: "flow should show where the impairment is". A face carries one figure, the point's own flow */
+  ok(pills.length===7&&pills.every(x=>(x.face.match(/\d+%/g)||[]).length<=1),tag+'seven pills, one figure a face, '+JSON.stringify(pills.map(x=>x.face)));
   ok(pills.every(x=>/(open|impaired|blocked)$/.test(x.head||'')&&/\d+% full/.test(x.tip)&&/\d+ percent full/.test(x.aria)),tag+'the word heads the tip and the percent is in it, '+JSON.stringify([pills[0]&&pills[0].head,pills[0]&&pills[0].tip]));
   if(W>900){
-   const wantP=await p.evaluate(()=>PMBANDS.slice().reverse().map(b=>nerve5Of(bmSeatLoad(b.b)/10)).map(x=>[x.nm,x.k]));
-   ok(JSON.stringify(pills.map(x=>[x.word,x.nv]))===JSON.stringify(wantP),tag+'each pill says its load off the table, word and mark, '+JSON.stringify(pills.map(x=>[x.word,x.nv])));
+   const wantP=await p.evaluate(()=>PMBANDS.slice().reverse().map(b=>bmFlowNv(flSeats().filter(x=>x.p.k===b.k)[0].pass)).map(x=>[x.nm,x.k]));
+   ok(JSON.stringify(pills.map(x=>[x.word,x.nv]))===JSON.stringify(wantP),tag+'each pill says its flow off the ladder, word and mark, '+JSON.stringify(pills.map(x=>[x.word,x.nv])));
    const drawn=await p.evaluate(()=>{const got=[],was=bmStateMark;bmStateMark=function(g,x,y,k){got.push(k);return was.apply(this,arguments);};BM.dirty=true;bmDraw(.016);bmStateMark=was;return got;});
    ok(!drawn.length,tag+'the disc draws no second mark beside the pill\'s own, '+drawn.join(','));
    ok(pills.every(x=>x.fit),tag+'name, word and mark inside each pill and clear of each other');
-   const long=await p.evaluate(()=>{BM.r.seats.forEach(s=>{s.weight=.55;});BM.seatHtml=null;bmSeatPills(BM.r);bmSeatPos();
-     return [...document.querySelectorAll('#bmseatp .bm-spb')].map(e=>{const r=e.getBoundingClientRect(),w=e.querySelector('.stw-w'),q=w.getBoundingClientRect(),a=e.querySelector('.stw-a');
-      return {w:w.textContent,a:a?a.textContent:'',ok:q.right<=r.right-3&&w.scrollWidth<=w.clientWidth+1};});});
-   ok(long.every(x=>x.w==='moderately impaired'&&x.ok),tag+'the longest word fits, '+JSON.stringify(long[0]));
-   ok(long.every(x=>x.a==='↑'),tag+'a load that grew shows an up arrow, '+JSON.stringify(long[0]));
-   const down=await p.evaluate(()=>{BM.r.seats.forEach(s=>{s.weight=.05;});BM.seatHtml=null;bmSeatPills(BM.r);
-     return [...document.querySelectorAll('#bmseatp .stw-a')].map(e=>e.textContent);});
-   ok(down.length===7&&down.every(x=>x==='↓'),tag+'and one that lightened a down arrow, '+down.join(''));
+   const long=await p.evaluate(()=>{const f=flSeats; window.flSeats=function(){return f().map(x=>Object.assign(x,{pass:.5}));}; BM.seatHtml=null;bmSeatPills(BM.r);bmSeatPos();
+     const out=[...document.querySelectorAll('#bmseatp .bm-spb')].map(e=>{const r=e.getBoundingClientRect(),w=e.querySelector('.stw-w'),q=w.getBoundingClientRect();
+      return {w:w.textContent,ok:q.right<=r.right-3&&w.scrollWidth<=w.clientWidth+1};});
+     window.flSeats=f; BM.seatHtml=null;bmSeatPills(BM.r);bmSeatPos(); return out;});
+   ok(long.length===7&&long.every(x=>x.w==='moderately impaired'&&x.ok),tag+'the longest word fits, '+JSON.stringify(long[0]));
    await p.evaluate(()=>{loadP(3);render();});await p.waitForTimeout(500);
    console.log('\n=== Insight chain '+W+' ===');
-   await p.evaluate(()=>{document.querySelector('#bmseatp [data-bmseatp="heart"] .bm-spb').click();});await p.waitForTimeout(1200);
+   await p.evaluate(()=>{document.querySelector('#bmseatp [data-bmseatp="heart"] .bm-spb').click();});await p.waitForTimeout(700);
+   ok(await p.evaluate(()=>/The Heart is \d+ percent open/.test(document.getElementById('insight').innerText)),tag+'a pressed card says its own point in Insight');
+   await p.evaluate(()=>{PMPICK='heart';pmAnswer('heart');});await p.waitForTimeout(1200);
    const hit=await p.evaluate(()=>[...document.querySelectorAll('#rpanel .ich-pc')].filter(e=>e.querySelector('.nv5')).map(e=>{e.scrollIntoView({block:'center'});const q=e.getBoundingClientRect(),t=document.elementFromPoint(q.left+q.width/2,q.top+q.height/2);return !!t&&e.contains(t);}));
    ok(hit.length&&hit.every(Boolean),tag+'a pointer on a chain mark lands on the mark, '+hit.join(','));
    const ch=await p.evaluate(()=>[...document.querySelectorAll('#inspath .ich-r, .ich-w .ich-r')].filter(e=>e.querySelector('.ich-pc')).map(e=>({face:[...e.querySelectorAll('.ich-pc,.ich-nv')].map(x=>x.textContent).join(''),

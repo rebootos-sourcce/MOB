@@ -135,7 +135,7 @@ function bmDrawBar(g){
  /* CHANGED 24 December, owner ruling, his words: "make that more of a pin line and more opaque, more solid". One device
     pixel, on the device grid, so it never blurs across two */
  g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(255,255,255,.52)';g.fillRect(Math.round(cx*d),Math.round(25*d),1,Math.round((BM.H-50)*d));
- if(!BM.r||BM.r.unread){bmDrawMers(g);return;}
+ if(!BM.r||BM.r.unread||!BM.ov.on.flow){BM.pills={};bmDrawMers(g);return;}
  /* a figure opened into a region puts the pills down, as it always has; the divider stays */
  if(bmAimZoomed()){BM.pills={};bmDrawMers(g);return;}
  var L=bmSeatCol(); if(!L){bmDrawMers(g);return;}
@@ -153,7 +153,7 @@ function bmDrawBar(g){
   var q=Y[m.k], on=bmDrawOn(L.length-1-i), c=bmMix(bmSeatC(m.b),[255,255,255],.18), own=BM.focK===m.k?BM.focA||0:0;
   /* CHANGED 25 December, owner ruling: "drop those about 40%". At rest .44 of before is six tenths of it; the one pointed
      at still comes up to full */
-  var a=BM.q?.3:(.264+.716*own)*bmDim(m.k);
+  var a=(.264+.716*own)*bmDim(m.k);
   [0,1].forEach(function(v){
    var P=BM.pan[v], dir=v?1:-1; if(bmPZoomed(P)||on<=0)return;
    var at=bmW2S(50+bmVX(v),PMYP[m.k],v), pts=[[cx+dir*w/2,q.at],[cx+dir*half,at[1]],[at[0]-dir*3.5,at[1]]];
@@ -178,7 +178,7 @@ function bmDrawBar(g){
 function bmColX(){return BM.W-24;}
 function bmDrawSide(g){
  BM.pills={};
- if(!BM.r||BM.r.unread||BodyDial.open||bmAimZoomed()||bmPZoomed(BM.pan[0]))return;
+ if(!BM.r||BM.r.unread||!BM.ov.on.flow||BodyDial.open||bmAimZoomed()||bmPZoomed(BM.pan[0]))return;
  var L=bmSeatCol(); if(!L)return;
  var d=BM.dpr, v=BM.face==='back'?1:0, cx=bmColX(), Y=bmSeatYs(), z=BMPILLR/BMSEATR, hz=6, flow=!!BM.ov.on.flow;
  var page=function(){g.setTransform(d,0,0,d,0,0);};
@@ -192,7 +192,7 @@ function bmDrawSide(g){
    var at=bmW2S(50+bmVX(v),PMYP[m.k],0), pts=[[cx-BMPILLR-4,q.at],[cx-BMPILLR-18,at[1]],[at[0]+3.5,at[1]]];
    var len=Math.hypot(pts[1][0]-pts[0][0],pts[1][1]-pts[0][1])+Math.abs(pts[2][0]-pts[1][0]);
    page();g.beginPath();g.moveTo(pts[0][0],pts[0][1]);g.lineTo(pts[1][0],pts[1][1]);g.lineTo(pts[2][0],pts[2][1]);
-   g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.18),BM.q?.15:(.264+.716*own)*bmDim(m.k));
+   g.setLineDash([len*on,len+1]);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.18),(.264+.716*own)*bmDim(m.k));
    g.lineWidth=1+.6*own;g.stroke();g.setLineDash([]);}
   BM.pills[m.k]={x:cx-22,y:q.at-22,w:44,h:44};
   page();g.globalAlpha=bmDim(m.k);g.beginPath();g.arc(cx,q.at,BMPILLR+4,0,BMTAU);g.fillStyle='rgba(11,13,18,.9)';g.fill();
@@ -200,12 +200,12 @@ function bmDrawSide(g){
   bmSeatDisc(g,m,seat,z,flow);
   g.globalAlpha=1;});
  if(flow)L.forEach(function(m){page();g.globalAlpha=bmDim(m.k);
-  bmStateMark(g,cx+BMPILLMX-BMPILLH/2,Y[m.k].at+BMPILLMY,bmMarkKey(m.b),1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
+  bmStateMark(g,cx+BMPILLMX-BMPILLH/2,Y[m.k].at+BMPILLMY,bmFlowNv(m.pass).k,1,bmTone(bmSeatC(m.b),m.pass),BMPILLMR);});
  g.globalAlpha=1;page();}
 /* each seat's point on one figure, at the end of its leader: a small open marker over the channels and under the nodes.
    One each for Crown and Root too: the top of the head and the base of the spine */
 function bmDrawPoints(g,v){
- if(!BM.r||BM.r.unread||bmPZoomed(BM.pan[bmPv(v)]))return;
+ if(!BM.r||BM.r.unread||!BM.ov.on.flow||bmPZoomed(BM.pan[bmPv(v)]))return;
  var L=bmSeatCol(); if(!L)return;
  g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
  L.forEach(function(m,i){
@@ -288,12 +288,15 @@ function bmDrawGates(g,L,ox){
    from the nerves, the meridians or the channels layer. */
 function bmDrawVessel(g,v,L){
  var ox=50+bmVX(v), u=BMPX, head=L[0].y-2.6, tail=L[L.length-1].y+6, Y=[], y, i;
+ /* THE WORST PLACE LEADS THE EYE, 2 January: narrow and dim there against wide and bright where open, read against
+    this body's own lowest point, so a body at 70 and one at 10 both show where */
+ var worst=L.reduce(function(a,m){return !a||m.pass<a.pass?m:a;},null);
+ var sh=function(p){return worst.pass<.98?.12+.88*clamp((p-worst.pass)/(1-worst.pass),0,1):1;};
  var at=function(y){var k=0; while(k<L.length-2&&y>L[k+1].y)k++;
   var a=L[k], b=L[k+1], rad=(b.y-a.y)*.5||.6, near=Math.abs(y-a.y)<Math.abs(y-b.y)?a:b;
-  var t=Math.max(0,1-Math.abs(y-near.y)/rad), e=t*t*(3-2*t), w=(.55+.45*(a.pass+b.pass)/2)*(1-e)+near.pass*e, thr=1;
+  var t=Math.max(0,1-Math.abs(y-near.y)/rad), e=t*t*(3-2*t), w=(.4+.6*sh((a.pass+b.pass)/2))*(1-e)+sh(near.pass)*e;
   w*=1-.62*e*bmSqueeze(near.pass,0);
-  L.forEach(function(m){if(m.y>y)thr*=m.pass;});
-  return {y:y,w:Math.max(.04,w),li:(.3+.7*thr)*Math.min(1,(tail-y)/5),c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
+  return {y:y,w:Math.max(.04,w),li:(.3+.7*((1-e)*sh((a.pass+b.pass)/2)+e*sh(near.pass)))*Math.min(1,(tail-y)/5),c:bmMix(bmSeatC(a.b),bmSeatC(b.b),clamp((y-a.y)/((b.y-a.y)||1),0,1))};};
  for(y=head;y<=tail;y+=.3)Y.push(at(y));
  g.save();bmTf(g);g.clip(BMG.body[v]);
  var ribbon=function(off,hw,alpha,white){for(i=0;i<Y.length-1;i++){var p=Y[i], q=Y[i+1];
@@ -306,24 +309,25 @@ function bmDrawVessel(g,v,L){
   ribbon(function(p){return s*(2+18*p.w)*u;},function(p){return (.7+1.3*p.w)*u;},BM.phone?.4:.6,.14);
   g.beginPath();Y.forEach(function(p,i){g[i?'lineTo':'moveTo'](ox+s*(5+24*p.w)*u,p.y);});g.strokeStyle=edge;g.lineWidth=u;g.stroke();});
  ribbon(function(){return 0;},function(p){return (.6+5.4*p.w)*u;},BM.phone?.14:.26,0);
- bmDrawRise(g,ox,at,head,tail,u);
+ bmDrawRise(g,ox,at,head,tail,u,worst);
  L.forEach(function(m){
   bmMark('flow',m.k,v,[[50,m.y]]); BM.marks.flow[BM.marks.flow.length-1].pass=m.pass;
-  if(m.pass>=.8)return;
+  if(m.pass>=.8&&!(m===worst&&m.pass<.98))return;
   bmDrawWell(g,ox,m,u);});
  g.restore();}
-/* WHAT RISES, 2 January: Flow moves. Lights climb the vessel from its foot, each as bright and as wide as the
-   centres below it let through, and none passes a blocked one (under .2). A still body keeps them where they stand */
-function bmDrawRise(g,ox,at,head,tail,u){
- var calm=bmCalm(), t=calm?0:performance.now()/1000*.22, n=6, i;
+/* WHAT MOVES, 2 January: lights run up from the foot and down from the crown, and both stop at the worst place.
+   With every point open they climb the whole way. A still body keeps them where they stand */
+function bmDrawRise(g,ox,at,head,tail,u,worst){
+ var calm=bmCalm(), t=calm?0:performance.now()/1000*.32, n=5, i;
  if(!calm)BM.moves=true;
- var L=bmSeatCol()||[];
- for(i=0;i<n;i++){
-  var y=tail-bmFrac(t+i/n)*(tail-head), p=at(y);
-  if(L.some(function(m){return m.pass<.2&&m.y>=y;}))continue;
-  var a=clamp(p.li*1.35,0,1), R=(4+10*p.w)*u, G=g.createRadialGradient(ox,y,0,ox,y,R);
-  G.addColorStop(0,bmRgba(bmMix(p.c,[255,255,255],.75),.8*a));G.addColorStop(.4,bmRgba(bmMix(p.c,[255,255,255],.35),.35*a));G.addColorStop(1,bmRgba(p.c,0));
-  g.beginPath();g.arc(ox,y,R,0,BMTAU);g.fillStyle=G;g.fill();}}
+ var stop=worst.pass<.98?worst.y:head;
+ var light=function(y){var p=at(y), near=worst.pass<.98?Math.min(1,Math.abs(y-stop)/4):1, a=clamp(p.li*1.2,.15,1)*near, R=(3+5*p.w)*u, G=g.createRadialGradient(ox,y,0,ox,y,R);
+  G.addColorStop(0,bmRgba(bmMix(p.c,[255,255,255],.75),.5*a));G.addColorStop(.4,bmRgba(bmMix(p.c,[255,255,255],.35),.12*a));G.addColorStop(1,bmRgba(p.c,0));
+  g.beginPath();g.arc(ox,y,R,0,BMTAU);g.fillStyle=G;g.fill();};
+ for(i=0;i<n;i++){var f=bmFrac(t+i/n);
+  /* the run under the lowest point is a few units long and full of places, so no light crowds it */
+  if(tail-stop>12)light(tail-f*(tail-stop));
+  if(stop>head+2)light(head+f*(stop-head));}}
 /* THE WELL, CHANGED 25 December, owner ruling, his words: "Instead of arrows, can we have that more like a gravity well",
    then "like a circle, right? ... like a black hole ... It pulls energy towards a point ... I would use pinstripe rings.
    The looser the pull, the slower and wider the rings. The tighter the constriction, the tighter, thicker, and faster the
@@ -376,7 +380,7 @@ function bmDrawFlow(g,vs){
 /* OVER the lines and the addresses, so no line crosses a seat's mark: on one figure, the seven rings and, where
    impaired, their marks. Side by side they are in the column (bmDrawBar) */
 function bmDrawSeats(g){
- if(!BM.bar||bmTwin()||bmSide()||!BM.r||BM.r.unread)return;
+ if(!BM.bar||bmTwin()||bmSide()||!BM.r||BM.r.unread||!BM.ov.on.flow)return;
  var L=bmSeatCol(); if(!L)return;
  var ox=50+bmVX(BM.face==='back'?1:0), px=1/BM.pa.cam.z, flow=!!BM.ov.on.flow;
  bmTf(g);
@@ -386,7 +390,7 @@ function bmDrawSeats(g){
   bmSeatRing(g,ox,m.y,p,bmSeatC(m.b),px,BMHOTSEAT===m.k||PMPICK===m.k,flow);
   var sb=PMBANDS.filter(function(b){return b.b===m.b;})[0], sf=sb?sonifyPulse('chakra:'+sb.k):0;
   if(sf>0){g.beginPath();g.arc(ox,m.y,BMSEATR+3*px,0,BMTAU);g.strokeStyle=bmRgba(bmMix(bmSeatC(m.b),[255,255,255],.6),.65*sf);g.lineWidth=2*px;g.stroke();}});
- if(flow)L.forEach(function(m){bmStateMark(g,ox,m.y+BMSEATR+bmMarkRad()*.56*px,bmMarkKey(m.b),px,bmTone(bmSeatC(m.b),m.pass));});}
+ if(flow)L.forEach(function(m){bmStateMark(g,ox,m.y+BMSEATR+bmMarkRad()*.56*px,bmFlowNv(m.pass).k,px,bmTone(bmSeatC(m.b),m.pass));});}
 /* the skull's own line stops at the crown's ring, and at the root's mark,
    instead of running through them */
 function bmCrownMask(){

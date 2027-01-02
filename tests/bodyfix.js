@@ -2,7 +2,7 @@
      BF1  a pressed part's card: one name, one line, one value, one button, the rest behind More, nothing above it,
           nothing cut and no scroll at 1440 by 900, for every part, both faces, both looks
      BF3  Flow on, every point's face says its own flow (the engine's figure), for the new person and every example,
-          the Field's seven swatches say the same figures, and Flow off puts the load words back
+          the Field's seven swatches say the same figures, and Flow off takes the cards away
      BF2  the first press on a part does not trace the pattern paths (that was about 400 ms); More does it, once
 
    Run: node tests/bodyfix.js */
@@ -75,7 +75,7 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   ok(shown>=10&&!bad.length,'BF3 every face says its own flow, '+shown+' people, '+bad.slice(0,2).join(' | '));
   await p.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Derek')); setTab(TAB.ENERGY); render();}); await p.waitForTimeout(400);
   await p.click('[data-bmov="flow"]'); await p.waitForTimeout(500);
-  ok(await p.evaluate(()=>!document.querySelector('#bmseatp .bm-spf')&&document.querySelectorAll('#bmseatp .bm-spd .nv5').length===7&&[...document.querySelectorAll('#bmseatp .bm-spw')].every(e=>!/%/.test(e.textContent))),'BF3 Flow off puts the load words back');
+  ok(await p.evaluate(()=>!document.querySelectorAll('#bmseatp .bm-sp').length),'BF3 Flow off takes the seven cards away');
   await p.click('[data-bmov="flow"]'); await p.evaluate(()=>{setTab(TAB.FIELD); render();}); await p.waitForTimeout(900);
   const f=await p.evaluate(()=>({got:[...document.querySelectorAll('#frows .fr-sw')].map(e=>(e.getAttribute('data-tip')||'').replace(/^.* lets (.*) through\.$/,'$1')),
     want:computeSeen().seats.map(s=>fmtPct('flow',s.pass))}));

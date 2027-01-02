@@ -1,0 +1,66 @@
+/* THE BODY'S OVERLAYS, 2 January 2027, owner: "what do you see there when you turn off all the overlays" and
+   "hypercomplexes turns off channels and it turns off the glow of nodes. But the nodes are still there".
+     BO1  every switch off is a clean body: two outlines on the dark ground, no cards, and the panel still says something
+     BO2  each switch alone adds its own thing, and off again returns the clean body
+     BO3  pattern switches are one at a time
+     BO4  under each pattern, with the five body layers on, every body layer is still drawn
+     BO5  Nerves is the one switch for nerves
+   Run: node tests/bodyoverlays.js */
+const path=require('path');
+const {chromium}=require('playwright');
+const FILE='file://'+path.resolve(process.env.ATUNED_FILE||'source.html')+'?dev=1';
+const SEED=require('./seed.js').FULL_SIGHT;
+let P=0,F=0;
+const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
+const BODY=['addr','npath','flow','nadi','mer'], PAT=['sab','cx','hy','sup','masks'];
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath()});
+ const errs=[];
+ const p=await b.newPage({viewport:{width:1440,height:900}}); p.on('pageerror',e=>errs.push(String(e.message).slice(0,200)));
+ /* a still body, so two paints of one state are the same pixels */
+ await p.emulateMedia({reducedMotion:'reduce'});
+ await p.addInitScript(SEED);
+ await p.goto(FILE,{timeout:90000});
+ await p.waitForFunction(()=>document.body.classList.contains('booted'),null,{timeout:40000}).catch(()=>{});
+ await p.evaluate(()=>{try{obClose();}catch(e){} loadP(PEOPLE.findIndex(x=>x.nm==='Derek')); setTab(TAB.ENERGY); render();});
+ await p.waitForTimeout(2200);
+ const set=async on=>{await p.evaluate(on=>{ rdClose(); BM.ov.on.addr=BM.ov.on.addr?1:0;
+   ['sab','cx','hy','sup','masks','addr','npath','flow','nadi','mer'].forEach(k=>{if(!!BM.ov.on[k]&&!on.includes(k))bmOvToggle(k);});
+   on.forEach(k=>{if(!BM.ov.on[k])bmOvToggle(k);});},on); await p.waitForTimeout(450);};
+ /* the canvas as it stands, and how many of its pixels differ from another picture of it */
+ const grab=k=>p.evaluate(k=>{BM.dirty=true; bmDraw(0); window['__'+k]=BM.ctx.getImageData(0,0,BM.cv.width,BM.cv.height).data;},k);
+ const diff=(x,y)=>p.evaluate(([x,y])=>{const a=window['__'+x],c=window['__'+y];let n=0;for(let i=0;i<a.length;i+=4)
+   if(Math.abs(a[i]-c[i])+Math.abs(a[i+1]-c[i+1])+Math.abs(a[i+2]-c[i+2])>24)n++;return n;},[x,y]);
+ const vivid=k=>p.evaluate(k=>{const a=window['__'+k];let n=0;for(let i=0;i<a.length;i+=4){if(a[i+3]<200)continue;
+   if(Math.max(a[i],a[i+1],a[i+2])-Math.min(a[i],a[i+1],a[i+2])>45)n++;}return n;},k);
+ await set([]); await grab('clean');
+ const c=await p.evaluate(()=>({cards:document.querySelectorAll('#bmseatp .bm-sp').length,say:document.getElementById('insight').innerText.trim().length,
+   doors:document.querySelectorAll('#insight [data-start]').length}));
+ const v=await vivid('clean');
+ /* the Front title underline is the one coloured thing on a clean canvas, about 120 pixels */
+ ok(v<200&&c.cards===0&&c.say>40&&c.doors===4,'BO1 every switch off: '+v+' coloured pixels, '+JSON.stringify(c));
+ for(const k of BODY.concat(PAT)){
+  await set([k]); await grab('one'); const d=await diff('one','clean');
+  await set([]); await grab('back'); const r=await diff('back','clean');
+  const none=await p.evaluate(k=>{const m={cx:'cxs',hy:'hys',sup:'sups'}[k];return !!m&&!(BM.r[m]||[]).length;},k);
+  ok((none?d<40:d>150)&&r<40,'BO2 '+k+' alone adds '+d+' pixels and leaves '+r+' behind'+(none?' (this person has none)':''));}
+ for(const k of PAT){
+  await set(PAT.slice(0,0)); await p.evaluate(ks=>{ks.forEach(x=>{if(!BM.ov.on[x])bmOvToggle(x);});},[k==='sab'?'cx':'sab',k]);
+  const on=await p.evaluate(()=>['sab','cx','hy','sup','masks'].filter(x=>BM.ov.on[x]));
+  const sw=await p.evaluate(()=>[...document.querySelectorAll('#bmov [data-bmov][aria-pressed="true"]')].map(e=>e.getAttribute('data-bmov')));
+  ok(on.join()===k&&sw.filter(x=>['sab','cx','hy','sup','masks'].includes(x)).join()===k,'BO3 one pattern at a time, '+k+' '+on+' switches '+sw);}
+ for(const k of [null].concat(PAT)){
+  const all=BODY.concat(k?[k]:[]);
+  await set(all); await grab('all');
+  const lost=[];
+  for(const x of BODY){await set(all.filter(y=>y!==x)); await grab('less'); const d=await diff('all','less'); if(d<150)lost.push(x+':'+d);}
+  ok(!lost.length,'BO4 under '+(k||'no pattern')+' every body layer is drawn, missing '+lost.join(' '));}
+ await set([]); await grab('a'); await set(['npath']); await grab('n'); const n=await diff('a','n');
+ ok(n>1500,'BO5 Nerves on draws the nerves, '+n+' pixels');
+ await set(['flow']); await grab('f'); await set(['flow','npath']); await grab('fn'); const fn=await diff('f','fn');
+ ok(fn>1500,'BO5 and with Flow on it still does, '+fn+' pixels');
+ ok(errs.length===0,'no page errors: '+errs.join(' | '));
+ await b.close();
+ console.log('===== bodyoverlays: '+P+' passed, '+F+' failed =====');
+ process.exit(F?1:0);
+})();

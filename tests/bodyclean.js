@@ -352,7 +352,8 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
  await t('BC18: with any level on, a press on every point still lands on the point, never on a mark',async()=>{
   pr=await press();return {ok:Object.values(pr.bad).every(a=>!a.length),got:pr.bad};});
  await t('BC19: one level at a time, its marks one even column, and the saboteurs on a figure with the flow put down',async()=>(
-  {ok:pr.on.join()==='sab'&&pr.xs.length===1&&pr.gaps.length===1&&pr.flow===0,got:pr}));
+  /* CHANGED 2 January, owner: a switch that is on is drawn, so Flow stays under the saboteurs, stepped back (tests/bodyoverlays.js BO4) */
+  {ok:pr.on.join()==='sab'&&pr.xs.length===1&&pr.gaps.length===1&&pr.flow>0,got:pr}));
  await t('BC20: each mark says its name on hover, on a press and on keyboard focus',async()=>{
   const at=await pg.evaluate(()=>{loadP(PEOPLE.findIndex(x=>x.nm==='Gordon'));setTab(TAB.ENERGY);rdClose();__set(['addr','flow']);bmOvToggle('cx');BM.dirty=true;
    const h=BM.hubs[2], s=bmW2S(h.at[0].x,h.at[0].y,0), r=BM.cv.getBoundingClientRect();return {nm:h.o.nm,x:r.left+s[0],y:r.top+s[1]};});
@@ -376,8 +377,10 @@ const ok=(c,m)=>{if(c)P++;else{F++;console.log('  FAIL '+m);}};
   await n.ctx.close();return {ok:!q.routed,got:q};});
  await t('BC17: a wire from the mark reaches every place of the pattern, and none is heavier than a hair',async()=>(
   {ok:['cx','hy','sup'].every(k=>ro[k].reached===ro[k].places&&ro[k].thick>0&&ro[k].thick<=1.4),got:ro}));
- await t('BC15: the rest goes quiet: no flow, no wires between places',async()=>(
-  {ok:['cx','hy','sup'].every(k=>ro[k].flow===0&&ro[k].wires===0&&ro[k].flowKept),got:ro}));
+ /* CHANGED 2 January, owner: "hypercomplexes turns off channels and it turns off the glow of nodes". Under a level the
+    body layers stay, all stepped back by one veil (tests/bodyoverlays.js BO4) */
+ await t('BC15: under a level the flow and the wires between places are still drawn',async()=>(
+  {ok:['cx','hy','sup'].every(k=>ro[k].flow>0&&ro[k].wires>20&&ro[k].flowKept),got:ro}));
  await t('BC16: putting the level down brings everything back',async()=>(
   {ok:!ro.back.q&&ro.back.flow>0&&ro.back.wires>20,got:ro.back}));
  ok(errs.length===0,'no page errors, '+errs.slice(0,3).join(' | '));
