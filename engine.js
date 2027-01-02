@@ -10624,7 +10624,7 @@ const QR_SUBJECT=[
    what was typed, in the words of the pattern the reached address belongs to.
    An axis with no pattern of its own takes 'plain', never Abandonment. */
 const QR_SUBJECT_ANY=(function(){
- var trig=['about this','when this comes up','when I think about this','while this is still here','when this shows up again','when I look away','when I sit with this','when this keeps me up','when I say it out loud','when this pulls at me'];
+ var trig=['about this','when this comes up','when I think about this','while this is still here','when this shows up again','when I look away','when I stay on this','when this keeps me up','when I say it out loud','when this pulls at me'];
  var more={
   plain:'tense|able to ease up;tight|able to loosen up;heavy|allowed to feel lighter;worn down|able to fill back up;on edge|able to settle;stirred up|able to calm down;weighed down|able to set it down;caught up|able to step back;unsettled|steady;bothered|at ease;braced|able to soften;full of it|able to make room',
   fear:'uneasy|steady enough;on edge|able to settle;braced|able to soften;tense|able to ease up;jumpy|getting calmer;on watch|able to rest;shaky|steady on my feet;tight|able to loosen up;unsure|able to wait and see;rattled|calm again;guarded|open enough;keyed up|able to unwind',
@@ -29590,7 +29590,7 @@ function validateProfile(o,ctx){
  if(o.ui&&typeof o.ui==='object'){
   /* a key missing from this list is dropped on every load, so the switch
      would read on for one session and off after a reload with nothing said */
-  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio','qpgbin','tonePicked'].forEach(function(k){
+  ['quiet','model','tone','voice','harmonic','buzz','restoff','practitioner','sfx','sfxoff','onboarded','tutorialSeen','paidWelcomed','studio','qpgbin','tonePicked','music'].forEach(function(k){
    if(o.ui[k]!==undefined)p.ui[k]=!!o.ui[k];});
   if(['marin','cedar','coral','sage'].indexOf(o.ui.voiceName)>=0)p.ui.voiceName=o.ui.voiceName;
   if(o.ui.releaseMode==='listen'||o.ui.releaseMode==='guided')p.ui.releaseMode=o.ui.releaseMode;
@@ -46324,8 +46324,10 @@ function srcFriendLead(f){
   if((mem.rest||{})[id]>now||(mem.said||{})[id]===day)continue;
   return {id:id, line:L[i][1].slice(0,SRC_FRIEND_MAX.next), day:day};}
  return null;}
-/* HER SENTENCES, READ FOR FOUR THINGS ONLY: danger, a doctor or an illness, a claim about their record that is
-   not so, and saying something was done when it was not. A bad sentence goes; the rest stay as she said them. */
+/* HER SENTENCES, READ FOR THE HARD RULES ONLY: danger, a doctor or an illness, a fact about them she made up, and
+   saying something was done when it was not. A bad sentence goes; the rest stay as she said them. Everything else
+   (a joke on a hurt, a question or a story said before) is noted for the log and shown as written, 2 January: the
+   app was writing over good replies. */
 var SRC_ILL=/\b(?:diagnos\w*|disorder|syndrome|ptsd|adhd|ocd|bipolar|depress(?:ion|ive)|anxiety|symptoms?|psychosis|clinical(?:ly)?|medication)\b/i;
 var SRC_TOLD=/\b(?:you (?:told me|said|mentioned)|last time you|you were (?:telling me|saying))\b/i;
 var SRC_STOPW=' about after again also been before being could does doing done dont from have just know last like maybe mean more much really said same something talking tell telling that thats then there thing think this time today told want wanted were what when where which will with would yesterday your youre mentioned saying '.replace(/\s+/g,' ');
@@ -46335,18 +46337,19 @@ function srcFriendBad(s,c){
  if(srcSafe(s))return 'danger';
  if(srcNoDoctor(s)!==s.trim())return 'doctor';
  var ill=s.match(SRC_ILL); if(ill&&low.indexOf(ill[0].toLowerCase())<0)return 'illness';
- if(!srcBriefGround(s,c.record||'',said))return 'record: a number or a day it does not hold';
+ /* a question states nothing, so it may name a day */
+ if(!/\?\s*$/.test(s)&&!srcBriefGround(s,c.record||'',said))return 'record: a number or a day it does not hold';
  /* "I'm glad you told me" claims nothing about what was said */
  if(SRC_TOLD.test(s)&&!/\?\s*$/.test(s)&&!/\b(?:glad|thank you|thanks for)\b[^.?!]{0,20}\byou (?:told|said|mentioned)/i.test(s)){var w=srcFriendWords(s);
   if(w.length&&!w.some(function(x){return low.indexOf(x.slice(0,5))>=0;}))return 'record: they did not say that';}
- if(c.record&&/\bi (?:don\'?t|do not|can\'?t|cannot) (?:have|see|remember|know)\b[^.?!]{0,30}\b(?:record|notes|history|ritual|quests?|releases?|stories)\b/i.test(s.replace(/\u2019/g,"'")))return 'record: says it has none';
  if(!c.done&&srcDoneClaim(s))return 'done: nothing was done';
  return '';}
 function srcFriendCheck(line,c){
  c=c||{}; var keep=[], cuts=[];
  srcSents(String(line||'')).forEach(function(s){var why=srcFriendBad(s,c); if(why)cuts.push({s:s,why:why}); else keep.push(s);});
- var p=typeof seaqPlay==='function'?seaqPlay(keep.join(' ').trim(),{before:c.before,said:c.last,hurt:c.hurt}):{line:keep.join(' ').trim(),cuts:[]};
- return {line:p.line, cuts:cuts.concat(p.cuts)};}
+ var out=keep.join(' ').trim();
+ var p=typeof seaqPlay==='function'?seaqPlay(out,{before:c.before,said:c.last,hurt:c.hurt}):{cuts:[]};
+ return {line:out, cuts:cuts, noted:p.cuts};}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{srcFriendRecord:srcFriendRecord,srcFriendLead:srcFriendLead,srcFriendCheck:srcFriendCheck,SRC_PLAIN:SRC_PLAIN,SRC_FRIEND_REV:SRC_FRIEND_REV});
 /* SEAQ PLAYS, AND KNOWS WHEN TO STOP, 1 January. The owner: "That fun, that jab." The talk he pointed at told one
    story three times and asked one question twice, and neither may happen here. Three cuts to SeaQ's line, sentence
@@ -61364,12 +61367,14 @@ if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{cqB
 /* THE HELLO GOES BY THEIR CLOCK, 31 December, the owner: "have multiple greetings by time of day as well." It was
    "Hey, {name}. What's going on?" every time. Pure: the page hands in the hour, the line said last visit and a
    number to pick with, so nothing here reads a clock or a store. The line is kept and compared with {name} still in
-   it, so no name is ever written down. */
+   it, so no name is ever written down.
+   2 January, after his talk: a hello greets and stops, the way a friend does. At most an easy how are you, never a
+   probe about their day. */
 var CQ_HELLO={
- morning:['Morning, {name}. What\u2019s going on?','Morning, {name}. What did you wake up thinking about?','Hey, {name}. What\u2019s the first thing that happened today?'],
- afternoon:['Hey, {name}. What\u2019s going on?','Afternoon, {name}. How\u2019s today gone so far?','Hey, {name}. What\u2019s happened since this morning?'],
- evening:['Evening, {name}. How did today go?','Hey, {name}. What stuck with you from today?','Evening, {name}. What\u2019s one thing that happened today?'],
- late:['Late one, {name}. What\u2019s going on?','Hey, {name}. What are you still thinking about?','Hey, {name}. What\u2019s got you up?']};
+ morning:['Morning, {name}. Good to hear you.','Morning, {name}. How are you?','Good morning, {name}. How did you sleep?'],
+ afternoon:['Hey, {name}. Good to hear you.','Hey, {name}. How are you doing?','Afternoon, {name}. How are you?'],
+ evening:['Evening, {name}. Good to hear you.','Evening, {name}. How are you doing?','Hey, {name}. How are you tonight?'],
+ late:['Hey, {name}. You\u2019re up late.','Hi, {name}. Late one tonight.','Late one, {name}. How are you?']};
 /* 5 to 11, 12 to 16, 17 to 21, and 22 round to 4 */
 function cqHelloPart(hour){return hour>=5&&hour<=11?'morning':hour>=12&&hour<=16?'afternoon':hour>=17&&hour<=21?'evening':'late';}
 /* a line for the hour that is not the one heard last visit; anything unreadable for last just picks one */

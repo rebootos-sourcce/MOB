@@ -178,14 +178,13 @@ async function sumTalkGate(browser,FILE,ok,booted){
   const who=await state(p);
   ok(who.phase==='idle'&&who.turns===0&&who.recs===0,'T6: '+at+'another profile ends it too, '+JSON.stringify({phase:who.phase,turns:who.turns}));
   /* ---- T7a nothing read ---- */
-  const nv=p.hv.texts.length;
-  /* force: aria-disabled reads to Playwright as not enabled, and a greyed
-     button is still pressed by a person, to learn why it is grey (the house
-     pattern, tests/stksay.js K10) */
-  await p.click('#sumtalkb',{force:true});
+  /* 2 January: the button was greyed here and a new person had no way on, so
+     the press goes to the Story page, where SeaQ is */
+  await p.click('#sumtalkb');
   await p.waitForTimeout(500);
   const un=await state(p);
-  ok(p.hv.texts.length===nv&&un.phase==='idle'&&/Nothing read yet/.test(un.status+' '+un.log),'T7: '+at+'nothing read says so and speaks nothing, '+JSON.stringify({status:un.status.slice(0,60),log:un.log.slice(-80)}));
+  /* whatever is spoken now is the Story page's own greeting, not this button */
+  ok(un.phase==='idle'&&un.turns===0&&await p.evaluate(()=>S.tab===TAB.STORY),'T7: '+at+'nothing read goes to SeaQ on the Story page and starts no talk here, '+JSON.stringify({phase:un.phase,turns:un.turns}));
   ok(p.errs.length===0,at+'no page errors, '+JSON.stringify(p.errs));
   await p.close();}
  /* ---- T7b a worked example ---- */
