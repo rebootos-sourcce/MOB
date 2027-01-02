@@ -1,5 +1,12 @@
 # What's running
 
+## 2 January, 03:30 UTC
+
+- **Live, build 8342, each seen on the live build:** the new Avatar page (design's), The Daily as the Summary page, the bold nerve icon, the side quest opening in the Compass right panel, and quick release keeping to what was typed.
+- **Ruled, his words:** "That gentle music is a good option for the audiobook... the audiobook, the voice being read, the binaural, and the music. The binaural and the music is very subtle." And on the release opening: "There are three screens... that can be consolidated into one."
+- **Building, three at a time:** SeaQ for everyone with the privacy page (in its full test run), quick release truth lines then the one opening screen and the music switch, and the Body page repairs from his list.
+- **Paused, next when a spot opens:** the Field and Body look (team pick A, the circle with a living edge), the Avatar side panels, The Warm Face version two, the journeys page, the Compass left panel.
+
 ## 2 January, 00:25 UTC
 
 - **Ruled, his words:** "I didn't say on for just my account... I said just get it onto the main line", and "I don't want two locations". SeaQ is one version for everyone. One server setting turns it off for everybody.
