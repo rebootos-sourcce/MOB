@@ -45,7 +45,7 @@
       {"n": "The Warm Face, next version", "s": "open", "p": "You heard the first version, 2 January. More loving, its own beats, more quiet time"},
       {"n": "Compass left panel, even and smooth", "s": "open", "p": "Your word, 2 January. It never scrolls or jumps. Cleaner yellow and orange"},
       {"n": "Meditative journeys on one page", "s": "open", "p": "Your word, 2 January. Buttons left, answers right, no white flash, and a pop-up with Go"},
-      {"n": "The alpha price in the app", "s": "doing", "p": "Built: app, buy page, Terms, FAQ. In its last checks. Says $19 until the new price is ready"},
+      {"n": "The alpha price in the app", "s": "doing", "p": "Built: app, buy page, Terms, FAQ. In its last checks. Pages say 19 until the new price is ready"},
       {"n": "A clean pass on every page", "s": "open", "p": "Small words, empty panels and cream boxes"}
     ]},
     {"name": "Last ship day, 31 December", "about": "The last day anything new goes live before the alpha opens on 4 January", "status": "live", "next": "Done. What is running now is on the card above", "who": "team", "alpha": true, "since": "2026-12-31", "items": [
@@ -608,7 +608,7 @@
       {"n": "Your record follows you to a second device", "s": "open", "p": "Built. Off for the alpha on purpose"},
       {"n": "Head start badges from your answers", "s": "open", "p": "After Monday. Older copies of the app could not open a record that had them"},
       {"n": "Journeys as gifts", "s": "open", "p": "After Monday"},
-      {"n": "Avatar setup with SeaQ, seven short talks", "s": "doing", "p": "All seven talks are built and the words are approved. In their last tests"},
+      {"n": "Avatar setup with SeaQ, seven short talks", "s": "doing", "p": "All seven talks are going live now. Next, the five buttons on Journal"},
       {"n": "Seven threads, one for each mask", "s": "open", "p": "Parked 2 January, after the avatar setup"},
       {"n": "Questions along the Compass trail", "s": "open", "p": "A stretch goal. Not started, so it is likely after Monday"},
       {"n": "Yearly plan", "s": "open", "p": "You, 1 January. The week after the alpha opens"},
