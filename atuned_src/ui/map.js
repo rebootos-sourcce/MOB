@@ -3700,28 +3700,37 @@ function bmRegionDrill(list){
  var pr=PAINREG.filter(function(p){return p.k===BMPAINMAP[r.nm];})[0]||null;
  var stories=bmStories(ids);
  var rel=ids.map(function(i){return BY[i];}).filter(function(n){return n.cf&&n.sq>=1;}).slice(0,3);
- /* the side in the toggle's own word, and the name without "back of" */
- var h='<div class="pm-eye">'+(v?'Back':'Front')+'</div>'
-  +'<div class="pm-dn">'+esc(pair?bmNm(r.nm)+', both sides':bmRegName(r))+'</div>';
+ /* ONE NAME, ONE LINE, ONE VALUE, ONE BUTTON, THE REST BEHIND MORE. 2 January, his words: "This insight panel
+    doesn't even look like it's in our normal design" and "The insight panel looks broken". It ran off the foot of
+    the rail on a white sheet of its own. The head is the Compass panel's own. */
+ var eye=function(t){return '<div class="pm-eye" style="margin-top:14px">'+t+'</div>';};
+ var h='<div class="bm-card"><div class="cp-hd"><div class="cp-ey pm-eye"><span>'+(v?'Back':'Front')+'</span></div>'
+  +'<div class="cp-nm pm-dn">'+esc(pair?bmNm(r.nm)+', both sides':bmRegName(r))+'</div></div>';
  /* a sided region says which side is open and moves between them, so a
     person who pressed "Knee" can say which knee without finding it on the
     figure. */
  if(r.side){var sides=G.reg.filter(function(q){return q.grp===r.grp;});
   var sb=function(k,t,on){return '<button type="button" class="pm-lb'+(on?' on':'')+'" aria-pressed="'+!!on
    +'" data-bmside="'+k+'">'+t+'</button>';};
-  h+='<div style="display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 8px">'
-   +sb('*','Both sides',pair)
+  h+='<div class="bm-sides" role="group" aria-label="Side">'
+   +sb('*','Both',pair)
    +['l','r'].map(function(s){var q=sides.filter(function(x){return x.side===s;})[0];
      return q?sb(q.key,s==='l'?'Left':'Right',!pair&&r.side===s):'';}).join('')+'</div>';}
- h+='<div class="pm-dm">'+(r.nerve
+ h+='<p class="bm-line">'+(r.nerve
     ?'A pain here runs along the '+esc(r.nerve.split(',')[0].toLowerCase())+' to the spine at '+r.level+'.'
-    :'A pain here runs to the spine at '+(r.level||'its own level')+'.')+'</div>';
+    :'A pain here runs to the spine at '+(r.level||'its own level')+'.')+'</p>';
+ h+=top?'<div class="bm-val" data-say="value">'+nerve5Html(top)+'<span>'+esc(nerve5Of(top).nm)+'</span><b>'+esc(fmtPct('charge',top))+'</b></div>'
+  :'<div class="bm-val" data-say="empty">Nothing is held here.</div>';
+ /* ONE CONTROL, ONE LABEL: the per address door says "Let this go", and so does this one, because it is the same
+    run on more of the same kind of thing. With nothing held, the one press is a story. */
+ h+=rel.length?'<button type="button" class="btn pri bm-go" id="bmprot" data-tip-k="Let this go" data-tip="'+esc('Runs on '+bmAnd(rel.map(function(n){return n.k;}))+(ids.length>rel.length?', the heaviest held here':'')+'.')+'">Let this go</button>'
+  :stories.length?'':'<button type="button" class="btn bm-go" id="bmwrite">Write about it</button>';
+ h+='<details class="bm-more"><summary>More</summary>';
  /* the one limit this region's line has, said once */
  if(r.nm==='Trap')h+='<div class="pm-dm">The trap\'s own nerve, the accessory nerve, is not in the figure, '
   +'so its line runs along the cervical plexus beside it.</div>';
  /* CHANGED 22 December, owner ruling: the two figures that only painting filled, painted and heaviest, went with the
     pain map, and so did its summary. */
- var eye=function(t){return '<div class="pm-eye" style="margin-top:14px">'+t+'</div>';};
  /* what to check here, the owner's readings for the parts he okayed (PARTCHECK) */
  h+=bmCheckHtml(r.nm,pair?'':r.side);
  if(pr)h+=eye('Commonly presents as')
@@ -3741,17 +3750,7 @@ function bmRegionDrill(list){
      +(d?d+'. ':'')+'Put <b>'+fmtPct('atom',e.amt)+'</b> here, most on '+esc(BY[e.top].k)+'.</span></button>';}).join('')
     +(stories.length>3?'<div class="pm-dm">And '+(stories.length-3)+' more.</div>':'');
   else h+='<div class="pm-dm">No story you have written has landed here yet.</div>'
-   +'<button type="button" class="btn" id="bmwrite" style="margin-top:8px">Write about it</button>';
-  /* ONE CONTROL, ONE LABEL: the per address door says "Let this go
-     here", and so does this one, because it is the same run on more of the
-     same kind of thing. The refusal is that door's, made plural. */
-  h+=eye('Release protocol');
-  if(rel.length)h+='<div class="ad-prot" style="margin-top:6px;padding-top:0;border-top:0">'
-   +'<button type="button" class="btn pri" id="bmprot">Let this go</button>'
-   +'<span class="ad-prot-n">Runs on '+esc(bmAnd(rel.map(function(n){return n.k;})))
-   +(ids.length>rel.length?', the heaviest held here':'')+'.</span></div>';
-  else h+='<p class="pm-dm">Nothing is held here, so there is nothing to release. '
-   +'The protocol opens once an address here is carrying.</p>';}
+   +(rel.length?'<button type="button" class="btn" id="bmwrite" style="margin-top:8px">Write about it</button>':'');}
  h+=eye('Standing here');
  if(ids.length)h+='<div class="pm-rows">'+ids.map(function(i){return addrRow(BY[i]);}).join('')+'</div>';
  else h+='<div class="pm-dm">No address stands here.</div>';
@@ -3760,7 +3759,7 @@ function bmRegionDrill(list){
    +through.map(function(s,i){return '<button type="button" class="pm-li" data-bmsab="'+i+'">'
     +'<i style="background:'+bmRgba(s.col,1)+'"></i><span class="pm-ln">'+esc(s.nm)+'</span>'
     +'<span class="pm-lw">'+fmtPct('chain',s.T)+'</span></button>';}).join('')+'</div>';}
- h+='<button type="button" class="btn" id="bmzoom" style="margin-top:14px">Zoom into this region</button>';
+ h+='<button type="button" class="btn" id="bmzoom" style="margin-top:14px">Zoom into this region</button></details></div>';
  rdShell(h);
  var z=document.getElementById('bmzoom'); if(z)z.onclick=function(){bmZoomRegs(list);};
  document.querySelectorAll('#rdrill [data-bmsab]').forEach(function(el){el.onclick=function(){

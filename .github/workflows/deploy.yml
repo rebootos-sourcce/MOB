@@ -808,6 +808,8 @@ jobs:
           - { gate: hubdials, timeout: 20, command: node tests/hubdials.js }
           # panel faces say a word and five dots, 28 December (tests/dots.js)
           - { gate: dots, timeout: 20, command: node tests/dots.js }
+          # the Body page repairs, 2 January (tests/bodyfix.js)
+          - { gate: bodyfix, timeout: 15, command: node tests/bodyfix.js }
           - { gate: hubreads, timeout: 20, command: node tests/hubreads.js }
           # CQ's daily summary, 25 December: the Summary page's own words a view at a time, only when asked (tests/hubday.js)
           - { gate: hubday, timeout: 20, command: node tests/hubday.js }
