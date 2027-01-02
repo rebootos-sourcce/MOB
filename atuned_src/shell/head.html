@@ -5136,8 +5136,10 @@ g.stmk-t{pointer-events:bounding-box}
    window, because the one figure is the well's width and not the screen's).
    Hidden while a panel is opened into a region (.off): the heights are the
    fitted view's. */
-.bm-hubp{position:absolute;inset:0;z-index:3;pointer-events:none}
-.bm-hb{position:absolute;width:24px;height:24px;border:0;padding:0;border-radius:50%;background:transparent;pointer-events:none}
+.bm-hubp{position:absolute;inset:0;z-index:4;pointer-events:none}
+.bm-hb{position:absolute;width:14px;min-height:44px;border:0;padding:0;border-radius:7px;background:transparent;pointer-events:auto;cursor:pointer}
+.bm-seatp.lv .bm-sp{opacity:.3}
+.bm-seatp.lv .bm-sp.me{opacity:1}
 .bm-hb:focus-visible{outline:2px solid #EEF1F4;outline-offset:2px}
 .bm-pn{position:absolute;width:44px;height:44px;border:0;padding:0;border-radius:50%;background:transparent;pointer-events:auto;cursor:pointer}
 .bm-pn:hover{box-shadow:inset 0 0 0 1px rgba(238,241,244,.55)}
@@ -13422,6 +13424,8 @@ html body .bm-seatp.plain.side .bm-spf{display:none}
 .bm-nx button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--edge-2);border-radius:12px;background:none;color:var(--ink);font-family:var(--sans);font-size:15px;cursor:pointer}
 .bm-nx button>b{margin-left:auto}
 .bm-rest .bm-voice b{display:block}
+.bm-nx button[data-restmer]{flex-direction:column;align-items:flex-start;gap:2px}
+.bm-nx button[data-restmer]>b{margin-left:0;font-weight:600}
 .bm-nx button[data-restcord]>span{text-align:left;line-height:20px;padding:6px 0}
 .bm-nx button[data-restcord][aria-pressed="true"]{border:2px solid var(--ink)}
 .bm-cd{flex:none;width:6px;align-self:stretch;margin:8px 0;border-radius:3px;background:#FFFFFF;box-shadow:0 0 0 1px var(--edge-2)}

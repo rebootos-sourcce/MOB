@@ -266,8 +266,7 @@ const grab=name=>{const i=map.indexOf('\nfunction '+name+'(');
  throw new Error('tests/nodeplaces.js cannot read '+name+' whole.');};
 const w={module:{exports:{}}}; vm.createContext(w);
 vm.runInContext(fs.readFileSync(ENGINE,'utf8'),w,{filename:path.basename(ENGINE)});
-/* bmFaceOf: bmHubRefresh calls it since the hubs learned which figure they face; the harness was not given it */
-const FNS=['bmFaceOf','bmEven','bmPlaces','bmSolidOn','bmPlaceX','bmAt','bmChain','bmCable','bmHubRefresh','bmThreads','bmArrive','bmWirePath','bmDrawWeb','bmNervePaths','bmDrawNervePaths'];
+const FNS=['bmEven','bmPlaces','bmSolidOn','bmPlaceX','bmAt','bmChain','bmCable','bmNervePaths','bmDrawNervePaths'];
 vm.runInContext(back[0]+'\nvar BMPROP='+(/^var BMPROP=(\[[\s\S]*?\]);/m.exec(map)||[0,'[]'])[1]+';\n'
  +'var BMTAU=Math.PI*2,BMHUBR=11,BMSABMAX=8,BMHUBP=null,BMLAY={on:false},BMG={},BMC={casing:[0,0,0],ink:[0,0,0]},CHAINGLYPH={},\n'
  +' BM={ov:{on:{addr:1,cx:1,hy:0,sup:0,npath:0}},conn:null,pan:[{z0:9}],pa:{cam:{z:9}},dpr:1,bar:1,t:0},PMYP={};\n'
@@ -278,21 +277,15 @@ vm.runInContext(back[0]+'\nvar BMPROP='+(/^var BMPROP=(\[[\s\S]*?\]);/m.exec(map
 const wired=vm.runInContext(`(function(){
  var G=BMG, rec=[], draw=new Proxy({},{get:function(t,k){return k in t?t[k]:function(){rec.push([k,[].slice.call(arguments)]);};},set:function(t,k,v){t[k]=v;return true;}});
  G.places=bmPlaces(); G.byId={}; G.places.forEach(function(p){p.ids.forEach(function(id){(G.byId[id]=G.byId[id]||[]).push(p);});});
- var ids=Object.keys(G.byId).map(Number), out={cable:[],badge:[],line:[],n:{cable:0,badge:0,line:0}};
+ var ids=Object.keys(G.byId).map(Number), out={cable:[],line:[],n:{cable:0,line:0}};
  var near=function(list,x,y,tol){return list.some(function(q){return Math.hypot(q[0]-x,q[1]-y)<tol;});};
  /* a saboteur built on every address, and a complex built on every address */
  [0,1].forEach(function(v){
   var s={nids:ids,T:5,ph:0,lane:0,views:[]}; s.views[v]=bmChain(s,v); var c=bmCable(s,v,0);
   ids.forEach(function(id){out.n.cable++;
    if(!G.byId[id].some(function(p){var a=bmAt(p,v);return near(c.samp,a[0]+bmVX(v),a[1],.5);}))out.cable.push(id+' on figure '+v);});
-  /* CHANGED 26 December: a pattern is drawn as fine wires from its mark to each of its places (bmDrawWeb, 1b7afbd20; the
-     one rope before it, bmSpineOf, is gone). So the wires are held: a complex standing on any one address ends a wire on
-     that address's own place, on the figure that shows it */
-  ids.forEach(function(id){var on=G.byId[id].filter(function(p){return bmSolidOn(p,v);}); if(!on.length)return;
-   var o={nm:'t'+id,w:5,kind:'sab',leaves:[{i:id,b:'Root',sq:5,susc:1}]}; BM.hubs=[{k:'cx',o:o,at:[{x:5,y:15},{x:95,y:15}]}]; rec.length=0;
-   bmDrawWeb(draw,{k:'cx',o:o},v,false); out.n.badge++;
-   var ends=rec.filter(function(r){return r[0]==='bezierCurveTo';}).map(function(r){return r[1].slice(-2);});
-   if(!on.every(function(p){var a=bmAt(p,v);return near(ends,a[0]+bmVX(v),a[1],.01);}))out.badge.push(id+' on figure '+v);});
+  /* CHANGED 2 January, owner: "I need a clean, elegant solution." A level draws no wire to a place any more (the
+     column shows it, tests/bodyclean.js BC14), so there is no pattern wire here to hold */
   /* the node lines: each cited path's own waypoints that are addresses, not level guides */
   G.npath=bmNervePaths(G); rec.length=0; bmDrawNervePaths(draw,[v]);
   var pts=rec.filter(function(r){return r[0]==='moveTo'||r[0]==='bezierCurveTo';}).map(function(r){return r[1].slice(-2);});
@@ -306,9 +299,8 @@ const wired=vm.runInContext(`(function(){
  return JSON.stringify(out);})()`,w);
 const WR=JSON.parse(wired);
 ok(WR.n.cable>150&&!WR.cable.length,'a saboteur wire misses its node: '+WR.cable.slice(0,6).join(', '));
-ok(WR.n.badge>=100&&!WR.badge.length,'a pattern\'s wire misses its node: '+WR.badge.slice(0,6).join(', '));
 ok(WR.n.line>60&&!WR.line.length,'a node line does not pass through its node: '+WR.line.slice(0,6).join(', '));
-say(WR.n.cable+' wire ends, '+WR.n.badge+' pattern wires, '+WR.n.line+' node line points');
+say(WR.n.cable+' wire ends, '+WR.n.line+' node line points');
 
 console.log('\n'+P+' passed, '+F+' failed');
 process.exit(F?1:0);

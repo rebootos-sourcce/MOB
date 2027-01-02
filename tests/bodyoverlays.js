@@ -43,7 +43,9 @@ const BODY=['addr','npath','flow','nadi','mer'], PAT=['sab','cx','hy','sup','mas
   await set([k]); await grab('one'); const d=await diff('one','clean');
   await set([]); await grab('back'); const r=await diff('back','clean');
   const none=await p.evaluate(k=>{const m={cx:'cxs',hy:'hys',sup:'sups'}[k];return !!m&&!(BM.r[m]||[]).length;},k);
-  ok((none?d<40:d>150)&&r<40,'BO2 '+k+' alone adds '+d+' pixels and leaves '+r+' behind'+(none?' (this person has none)':''));}
+  /* CHANGED 2 January, owner: the seven stand under a level even for a person with none, so the divider stops short
+     of their names: a few hundred pixels */
+  ok((none?d<600:d>150)&&r<40,'BO2 '+k+' alone adds '+d+' pixels and leaves '+r+' behind'+(none?' (this person has none)':''));}
  for(const k of PAT){
   await set(PAT.slice(0,0)); await p.evaluate(ks=>{ks.forEach(x=>{if(!BM.ov.on[x])bmOvToggle(x);});},[k==='sab'?'cx':'sab',k]);
   const on=await p.evaluate(()=>['sab','cx','hy','sup','masks'].filter(x=>BM.ov.on[x]));
@@ -75,6 +77,26 @@ const BODY=['addr','npath','flow','nadi','mer'], PAT=['sab','cx','hy','sup','mas
   const q=await p.evaluate(k=>({t:document.getElementById('insight').innerText.replace(/\s+/g,' '),n:k==='masks'?(BM.r.maskRing||[]).filter(m=>m.w>0).length:(BM.r[k+'s']||[]).length}),k);
   ok(q.n?new RegExp('heaviest '+word,'i').test(q.t)&&(k==='masks'?/It covers your /.test(q.t):(k==='sup'?/You /.test(q.t):k==='hy'?/It is fed by /.test(q.t):/\u201c/.test(q.t))):new RegExp("You don't have a "+word+" running|No mask is carrying").test(q.t),
    'BO7 '+k+' on, '+q.n+' held, Insight says: '+q.t.slice(0,110));}
+ await set([]);
+ /* THE MERIDIANS SAY WHERE, 2 January */
+ await set(['mer']); await p.evaluate(()=>{PMPICK=null;INS_SEL=null;BM.merSel=null;insRefresh();}); await p.waitForTimeout(250);
+ const mer=await p.evaluate(()=>{const L=bmMerLoad(),w=L.worst;const t=document.getElementById('insight').innerText.replace(/\s+/g,' ');
+  const h=w&&bmW2S(w.q[0],w.q[1],w.v),pick=w&&bmMerPick(h[0],h[1]);
+  return {t,lines:Object.keys(L.code).length,name:w&&bmMerName(w.code),pick:!!pick,made:L.by[0].length+L.by[1].length,
+   bare:L.by[0].concat(L.by[1]).reduce((n,l)=>n+l.pts.filter(q=>q[2]>=2&&!q[3]).length,0)};});
+ ok(mer.made>0&&(mer.lines?mer.t.toLowerCase().includes(mer.name.toLowerCase())&&/Stuck most where /.test(mer.t):/Nothing is held on these lines/.test(mer.t)),
+  'BO8 meridians on, Insight names the line and where: '+mer.t.slice(0,120));
+ ok(mer.pick===!!mer.lines&&mer.bare===0,'BO8 the worst place presses, and no load is drawn without a place: '+JSON.stringify([mer.pick,mer.bare]));
+ await set([]);
+ /* THE SEVEN NEVER LEAVE AND NEVER MOVE, 2 January, owner: "We have to have another way to show the super complexes
+    and hyper complexes. Other than to make the center column disappear." */
+ const cards=()=>p.evaluate(()=>[...document.querySelectorAll('#bmseatp [data-bmseatp]')].map(e=>{const r=e.getBoundingClientRect(),n=e.querySelector('.bm-spn');
+   return [e.getAttribute('data-bmseatp'),Math.round(r.left),Math.round(r.top),!!n&&n.getBoundingClientRect().width>0&&getComputedStyle(e).visibility!=='hidden'].join();}).join(';'));
+ await set(['flow']);await p.waitForTimeout(400);const home=await cards();
+ ok(home.split(';').length===7&&home.split(';').every(c=>c.endsWith('true')),'BO9 the seven stand with Flow on: '+home.slice(0,60));
+ for(const flow of [['flow'],[]]) for(const k of ['cx','hy','sup']){
+  await set(flow.concat(k));await p.waitForTimeout(400);const now=await cards();
+  ok(now===home,'BO9 '+k+' on, Flow '+(flow.length?'on':'off')+': all seven, none moved'+(now===home?'':' '+now));}
  await set([]);
  ok(errs.length===0,'no page errors: '+errs.join(' | '));
  await b.close();

@@ -43,7 +43,7 @@ function runSonificationInteraction(sound,map,wheel=read('ui.js')){
   eq(!!E.reading(pk,null),true,'Body point reads');
   eq(!!E.reading({},seat),true,'Body seat reads');
   eq(!!E.reading({nerve:{nm:'n'}},null),true,'Body nerve reads');
-  eq(E.reading({hub:{},place:{ids:[1]}},null),null,'hub precedence');
+  /* CHANGED 2 January, owner: "I need a clean, elegant solution". The Body has no pattern hubs, so none takes precedence */
   E.spark(0,cable);
  }
  eq(E.counts().wire,2,'the cable sounds on both passes, there is no silent mode');
