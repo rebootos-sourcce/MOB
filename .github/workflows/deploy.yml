@@ -774,6 +774,8 @@ jobs:
           - { gate: seaqfirst, timeout: 20, command: node tests/seaqfirst.js }
           # SeaQ plays when they are light and never when they hurt, 2 January (tests/seaqplay.js)
           - { gate: seaqplay, timeout: 20, command: node tests/seaqplay.js }
+          # the avatar set up with SeaQ in seven short talks, 2 January (tests/avatarseven.js): kept only on a yes, the place kept between days
+          - { gate: avatarseven, timeout: 20, command: node tests/avatarseven.js }
           # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js)
           - { gate: cqwelcome, timeout: 20, command: node tests/cqwelcome.js }
           # the five buttons, 31 December (tests/fivebuttons.js): a first press asks before it starts, the ring shows what is set up, the name question is parked

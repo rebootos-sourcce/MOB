@@ -433,6 +433,8 @@ BROWSER = {
     'seaqfirst': ('node tests/seaqfirst.js', 20),
 # SeaQ plays when they are light and never when they hurt, 2 January (tests/seaqplay.js).
     'seaqplay': ('node tests/seaqplay.js', 20),
+# the avatar set up with SeaQ in seven short talks, 2 January (tests/avatarseven.js).
+    'avatarseven': ('node tests/avatarseven.js', 20),
 # CQ welcomes a first arrival, once, 28 December (tests/cqwelcome.js).
     'cqwelcome': ('node tests/cqwelcome.js', 20),
 # the five buttons ask before they start and show their state, 31 December (tests/fivebuttons.js).

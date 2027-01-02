@@ -113,10 +113,11 @@ function hubAvTake(v,t,x,armed){
  if(HUBA_STOP.test(t))return say(hubAvKeptAt());
  var yes=HUB_YES.test(t)||HUBS_READY.test(t)||HUBA_ON.test(t), no=HUB_NO.test(t);
  /* not an answer: the question stays where it was, and nothing is kept from it */
+ var q=x.line.replace(/^(?:I mean the person you want to become, and a few words are enough\. )+/,'').replace(/^(?:Kept|Okay, that stays out|Okay)\. /,'');
  var wait=function(line){x.at=Date.now(); if(armed)HUB.armed=x; else HUB.set=x; if(line)hubSay(line); return true;};
  if(hubSetHush(v)==='hush'||HUBA_HOLD.test(t))return wait('');
- if(HUBS_AGAIN.test(t)&&!yes)return wait(x.line);
- if(HUBS_ASK.test(t)||/\b(?:can you hear me|what do you mean|are you there)\b/.test(t))return wait('I mean the person you want to become, and a few words are enough. '+x.line.replace(/^(?:I mean the person you want to become, and a few words are enough\. )+/,''));
+ if(HUBS_AGAIN.test(t)&&!yes)return wait(q);
+ if(HUBS_ASK.test(t)||/\b(?:can you hear me|what do you mean|are you there)\b/.test(t))return wait('I mean the person you want to become, and a few words are enough. '+q);
  if(armed){
   var some=x.step==='keep'&&t.match(/^(?:(?:keep|just|only) )?(?:the )?first( two| one)?(?: one| ones)?(?: only)?$/);
   if(some){x.tags=x.tags.slice(0,/two/.test(some[1]||'')?2:1); x.some=x.tags.length; hubAnswer('confirm',x); return true;}

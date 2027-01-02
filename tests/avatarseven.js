@@ -64,7 +64,7 @@ const ok = (c, m, got) => { n++; if (!c) fails.push(m); console.log((c ? '  ok  
   for (let i = 0; i < rest.length; i++) {
     await say(p, rest[i][0]); l = await say(p, rest[i][1]); ok(/Keep th(?:ose|at)/.test(l), 'part ' + (i + 3) + ' heard', l);
     l = await say(p, i === 3 ? 'keep the first two' : 'yes');
-    if (/What.s the opposite|What do you want instead/.test(l)) l = await say(p, 'putting it off'), l = await say(p, 'yes');
+    if (/What.s the opposite|What do you want instead/.test(l)) l = await say(p, ['putting it off', 'only when asked', 'mumbling it later', 'spiralling', 'a tense house'][i]), l = await say(p, 'yes');
     else if (/\?$/.test(l) && !/stop here\?$/.test(l) && !/all seven/.test(l)) l = await say(p, 'yes');
     if (i < rest.length - 1) { ok(/Keep going, or stop here\?$/.test(l), 'part ' + (i + 3) + ' ends', l); l = await say(p, 'go on'); } }
   ok(/That.s all seven\. Your avatar is set up/.test(l), 'all seven, and it says so', l);
