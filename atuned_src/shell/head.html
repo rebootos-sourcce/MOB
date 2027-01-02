@@ -14041,6 +14041,9 @@ html body.tab-intake #rpanel .avi{display:flex;flex-direction:column;align-items
 .avi-ns{display:flex;gap:16px;margin-top:8px}.avi-ns b{display:block;height:32px;font-size:30px;line-height:32px;font-weight:600;letter-spacing:-.02em;color:var(--am)}.avi-ns .avi-f{display:flex;align-items:center}.avi-ns span{font-size:15px;line-height:20px;white-space:nowrap}
 html body.tab-intake #rpanel .avi h2{margin:32px 0 0;font:600 31px/41px var(--sans,inherit);letter-spacing:-.012em;color:inherit;text-wrap:pretty}
 .avi-q{margin:24px 0 16px;padding-left:16px;border-left:3px solid var(--am);font-size:19px;line-height:28px;overflow-wrap:anywhere}
+/* the cards' own sheet sets this too; said here so the column is laid out the same with or without them */
+html body.tab-intake #rcol{position:relative}
+.avi-kept{flex:none;margin-top:16px;border-radius:14px;background:var(--ab);padding:16px;overflow-wrap:anywhere}.avi-kept h3{margin:0 0 8px;font:600 16px/22px var(--sans,inherit);color:var(--am)}.avi-kept :is(ul,p){list-style:none;margin:0;padding:0;font-size:17px;line-height:25px}.avi-kept li+li{margin-top:8px}
 .avi-go{margin-top:24px;flex:none;border-radius:14px;background:var(--ab);padding:16px;font-size:18px;line-height:25px}.avi-go>span{display:block;margin-bottom:16px;overflow-wrap:anywhere}
 .avi-bt{box-sizing:border-box;width:100%;min-height:48px;margin:0;padding:8px 16px;border:0;border-radius:999px;background:var(--am);color:var(--aon);display:flex;align-items:center;justify-content:center;gap:8px;font:600 16px/22px var(--sans,inherit);cursor:pointer}
 .avi-bt.avi-did{background:none;color:var(--am);box-shadow:inset 0 0 0 1px var(--am)}
@@ -14059,7 +14062,7 @@ html body.tab-intake #rpanel #sumhello>svg.cqi{display:block!important;width:24p
 }
 @media (min-width:901px){
 html body.tab-intake #rpanel[data-avtone]{padding:0 16px 16px!important}
-html body.tab-intake #rpanel #insight:has(>.avi){height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 84px);flex:none;display:flex;flex-direction:column}
+html body.tab-intake #rpanel #insight:has(>.avi){height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot) - 84px - var(--rvc,0px));flex:none;display:flex;flex-direction:column}
 #insight>.avi{flex:1 1 auto;min-height:0;flex-wrap:nowrap;overflow-y:auto;scrollbar-width:none}#insight>.avi::-webkit-scrollbar{display:none}
 .avi>*{flex:none}
 .avi>.avi-go{margin-top:auto;position:sticky;bottom:0}

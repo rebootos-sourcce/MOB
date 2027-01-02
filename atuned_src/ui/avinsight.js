@@ -128,10 +128,21 @@ function avInsArt(o,st){
  if(o.sub)return '<span class="avi-sq" style="background:'+PAL_FIELD[o.at]+';--sc:'+PAL_FIELD[o.at]+'"><svg viewBox="0 0 24 24" width="60" height="60" aria-hidden="true">'+o.sub.ic+'</svg></span>';
  if(k>=0){var s=st.r.unread?null:st.r.seats[k]; return avmDisc(k,s?(o.rel?s.weight:s.ig):0,96,n?'#2A2938':'#F4F6F8');}
  return '<span class="avi-rd">'+avmSv({purpose:AVM_IC.purpose,quest:AVM_IC.quest,refine:AVM_IC.questions}[o.key]||AVM_IC.man,54,1.5)+'</span>';}
+/* WHAT THE TALK FILLED, 25 December. The owner on the setup: "that's going to then populate the avatar page." Their own
+   words, read only, on Whole: who they want to become on the Becoming side, what is holding them back on the Releasing
+   side, a list split where the talk joined it (hubSetAll, ui/hubsetup.js). Nothing at all until one of the two is kept */
+function avInsKept(up){
+ var av=(CURP&&CURP.avatar)||{}, t=function(v){return String(v||'').trim();};
+ var be=t(av.description)||t(av.name), shed=t(av.shedDescription)||t(av.shedName);
+ if(!be&&!shed)return '';
+ var rows=up?(be?[be]:[]):shed?shed.split(/;\s+/):[];
+ return '<section class="avi-kept" data-avw="'+(up?'be':'shed')+'"><h3>'+(up?'Who you want to become':'What is holding you back')+'</h3>'
+  +(rows.length?'<ul>'+rows.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p>Tell SeaQ, and it shows here.</p>')+'</section>';}
 function avInsHTML(st){
  var o=avInsRead(st), g=o.go, big=function(x){return x[0].charAt(0)==='<'?'<b class="avi-f">'+x[0]+'</b>':'<b>'+esc(x[0])+'</b>';};
  return '<div class="avi" id="insrd" data-avikey="'+esc(o.key)+'"><div class="avi-hero">'+avInsArt(o,st)+'<div><div class="avi-nm">'+esc(o.nm)+'</div>'+(o.ab?'<p class="avi-ab">'+esc(o.ab)+'</p>':'')
   +(o.num.length?'<div class="avi-ns">'+o.num.map(function(x){return '<div>'+big(x)+'<span>'+esc(x[1])+'</span></div>';}).join('')+'</div>':'')+'</div></div>'
+  +(o.key==='whole'?avInsKept(avmUp()):'')
   +(o.h?'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q">'+esc(o.q)+'</div>':'')
   +(o.low?'<button type="button" class="avi-low" data-avlow="'+esc(o.low)+'">'+avmDisc(BANDS.indexOf(o.low),st.r.seats[BANDS.indexOf(o.low)].ig,34,'#FFFFFF')+'<span><i>Lowest</i>'+esc(AV_OF[o.low].nm)+'</span><b>'+avmPct(st.r.seats[BANDS.indexOf(o.low)].ig)+'</b></button>':'')
   +(g?'<div class="avi-go'+(o.d?'':' avi-b')+'">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
