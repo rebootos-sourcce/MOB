@@ -175,7 +175,8 @@ function scPaint(){
  if(sig!==SC_SIG){SC_SIG=sig;
   ['bg','btn','on','ink','pin'].forEach(function(k){st.setProperty('--sc-'+k,t[k]);});
   st.setProperty('--sc-deep',scContrast(t.ink,scShift(t.btn,-.04,0))>=4.5?scShift(t.btn,-.04,0):t.btn);
-  st.setProperty('--sc-mark',scContrast(t.ink,'#000000')>scContrast(t.ink,'#FFFFFF')?'brightness(0) invert(1)':'brightness(0)');
+  st.setProperty('--sc-chev','url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="6" viewBox="0 0 10 6"><path d="M1 1l4 4 4-4" fill="none" stroke="'+t.ink+'" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>')+'")');
+ st.setProperty('--sc-mark',scContrast(t.ink,'#000000')>scContrast(t.ink,'#FFFFFF')?'brightness(0) invert(1)':'brightness(0)');
   [26,22].forEach(function(R){var H=Math.ceil(R+3), W=Math.round(2*H*dpr);
    st.setProperty('--sc-lip'+R,'url('+scLip(document.createElement('canvas'),W,W,W/2,W/2,R,dpr,false,t.bg,t.pin).toDataURL()+')');});}
  if(!face||!face.clientWidth||!window.SrcFace){if(lip)lip.remove(); return;}
@@ -215,7 +216,7 @@ if(typeof document!=='undefined'){
   ON+' #stage ::placeholder{color:var(--sc-ink)!important;opacity:1}',
   ON+' #stage mark{background:transparent!important}',
   ON+' .app>.top :is(button,select){background:transparent!important;border-color:transparent!important;box-shadow:none!important}',
-  ON+' .app>.top select{background:var(--sc-btn)!important;border-radius:999px!important}',
+  ON+' .app>.top select{background:var(--sc-btn) var(--sc-chev) right 14px center/10px 6px no-repeat!important;border-radius:999px!important}',
   ON+' .app>.top select option{background:var(--sc-btn)}',
   ON+' .app>.top button:is(.navon,.on,[aria-selected="true"],[aria-current="page"]){background:var(--sc-on)!important;background-clip:padding-box!important;border-radius:999px!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc-ink) 12%,transparent)!important}',
   ON+' .app>.top svg:not(.navgoo-svg),'+ON+' #stage button:not(#strtalk[aria-pressed="true"]) svg:not(.fb-ring){filter:var(--sc-mark)}',
@@ -227,7 +228,9 @@ if(typeof document!=='undefined'){
   ON+' #stage #strtalk[aria-pressed="true"]{background:#000!important}',
   ON+' #stage #strtalk[aria-pressed="true"],'+ON+' #stage #strtalk[aria-pressed="true"] *{color:var(--alarm,#FF6A5C)!important}',
   ON+' #stage :is(.st-rtalk,.st-rkey,.st-qrl-btn){border:0!important;overflow:visible;transition:transform .12s ease-out}',
-  ON+' #stage :is(.st-rtalk,.st-rkey,.st-qrl-btn)::after{content:"";position:absolute;left:50%;top:50%;pointer-events:none;background:center/100% 100% no-repeat}',
+  ON+' #stage :is(.st-rtalk,.st-rkey,.st-qrl-btn)::after{content:"";position:absolute;left:50%;top:50%;pointer-events:none;border:0;border-radius:0;background:center/100% 100% no-repeat}',
+  /* her voice is off: the orange mark of ui/hub.js becomes a small ring in the page's own ink. It used to be drawn round the whole button */
+  ON+' #stage .st-rtalk.mute::before{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;border:1.5px solid var(--sc-ink);box-sizing:border-box}',
   ON+' #stage :is(.st-rtalk,.st-rkey)::after{width:58px;height:58px;margin:-29px 0 0 -29px;background-image:var(--sc-lip26)}',
   ON+' #stage .st-qrl-btn::after{width:50px;height:50px;margin:-25px 0 0 -25px;background-image:var(--sc-lip22)}',
   ON+' #stage :is(.st-rtalk,.st-rkey,.st-qrl-btn):hover{transform:none}',
