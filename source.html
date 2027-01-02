@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8437 f2cf62aa 2027-01-02 08:01"><head><meta charset="utf-8">
+<html lang="en" data-build="v8452 04cd22e7 2027-01-02 09:01"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -5605,7 +5605,11 @@ body.rm.tab-story:not(.st-full) #stage::before{animation:none}
 /* THE STORY GROUND IS THE PAGE, rule 298 and the CQ comp: white, a hairline card, no wash.
    The ambient wash (#stage::before above) turned it rgb(227,226,227); Snow is #FFFFFF. */
 body.snow.tab-story:not(.st-full) #stage::before{display:none}
-body.snow.tab-story:not(.st-full) #stage{border-color:var(--f-hair)}
+body.snow.tab-story:not(.st-full) #stage{border-color:transparent}
+/* SeaQ's ring (ui/seaqring.js): over the face, under every button, on the Story page and nowhere else */
+.sq-ring{display:none;position:absolute;pointer-events:none;z-index:1}
+body.tab-story:not(.st-full) #story>canvas.sq-ring{display:block!important}
+body.tab-story:not(.st-full) #story:has(#srcface[hidden])>canvas.sq-ring{display:none!important}
 
 /* The Story hero no longer mounts the cloud (rule 298, ui/unicloud.js), so its translucency rule is gone. */
 /* AND #stjr GOES QUIET WHERE THE STAGE NOW CARRIES IT, so the wash never
@@ -13414,6 +13418,10 @@ html body .bm-seatp.plain.side .bm-spf{display:none}
 .bm-nx{display:flex;flex-direction:column;gap:6px}
 .bm-nx button{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid var(--edge-2);border-radius:12px;background:none;color:var(--ink);font-family:var(--sans);font-size:15px;cursor:pointer}
 .bm-nx button>b{margin-left:auto}
+.bm-nx button[data-restcord]>span{text-align:left;line-height:20px;padding:6px 0}
+.bm-nx button[data-restcord][aria-pressed="true"]{border:2px solid var(--ink)}
+.bm-cd{flex:none;width:6px;align-self:stretch;margin:8px 0;border-radius:3px;background:var(--tw-raise,#FFFFFF);box-shadow:0 0 0 1px var(--edge-2)}
+.bm-cd[data-cd="ida"]{background:#2EBEFF}.bm-cd[data-cd="pin"]{background:#FF8028}
 .bm-nx button .nv5{flex:none;align-self:center;transform:none;vertical-align:middle}
 .bm-rest .pm-eye,.bm-rest .cp-ey span{text-transform:none}
 .bm-doors{display:flex;flex-direction:column;gap:6px}
@@ -93199,6 +93207,119 @@ if(window.Uni&&window.Uni.pause)window.Uni.pause();
 
 try{window.__at&&window.__at('ui/uni.js');}catch(e){}
 /* ============================================================
+   SEAQ'S RING, 2 January. His words: "I don't want that pin stripe around it at all. I just want to see what it
+   looks like with a little bit of shading on the diamonds and the highlight."
+   Engraved diamonds with a little shading, a pure black glass edge against white, and one razor cut of light on
+   the glass at the upper left with a smaller one answering at the lower right. No line, no shadow, no blur.
+   Story page only. Its own canvas over the face, baked once and again only when the disc's size, the screen's
+   pixels or the lighting change; it never takes a press and never moves the disc.
+   ============================================================ */
+/* HIS LEVERS. A change is this one line. size: the diamonds. str: how deep they are cut. shadow: how dark their
+   shaded sides are. height: how tall they stand. hi: the light. sharp: how fine the cut of light is. All percent. */
+var SEAQ_RING={size:138, str:80, shadow:50, height:120, hi:100, sharp:100};
+/* the disc radius the numbers were drawn at: everything scales from it, and stops short of the screen's sides */
+var SEAQ_RING_AT=208, SEAQ_RING_OUT=44;
+var SEAQ_RING_S={el:null, key:'', due:'', t:0, bakes:0, k:0, cls:null, dark:false, bg:[14,13,12]};
+/* band: how far the diamonds reach past the glass, 44 at full width; a phone has less and loses rows, not size */
+function seaqRingPaint(g,x,y,R,v,band){
+ var T=Math.PI*2, LX=-.45, LY=-.89, O=R+band, B3=R+6, hi=v.hi/100, str=v.str/100, shd=v.shadow/100, ht=v.height/100;
+ g.save(); g.beginPath(); g.arc(x,y,O+3,0,T); g.arc(x,y,R,0,T,true); g.fillStyle='#fff'; g.fill('evenodd');
+ /* the glass ends pure black: over the thin gray edge the face draws */
+ g.beginPath(); g.arc(x,y,R-3,0,T); g.lineWidth=6; g.strokeStyle='#000'; g.stroke();
+ g.beginPath(); g.arc(x,y,O,0,T); g.arc(x,y,B3,0,T,true); g.clip('evenodd');
+ var s=v.size/100, N=Math.round(252/s), M=Math.max(2,2*Math.round(Math.max(4,2*Math.round(6/s))*(band-6)/(SEAQ_RING_OUT-6)/2)), k0=Math.pow((O-.6)/(B3+.4),1/M), st=T/N;
+ var P=function(r,t){return [x+Math.cos(t)*r, y+Math.sin(t)*r];};
+ for(var k=0, rr=(B3+.4)/k0; k<=M; rr*=k0, k++)for(var i=0;i<N;i++){
+  var t=(i+(k%2)/2)*st, C=P(rr*k0,t), A=[P(rr,t),P(rr*k0,t+st/2),P(rr*k0*k0,t),P(rr*k0,t-st/2)];
+  for(var j=0;j<4;j++){var a=A[j], q=A[(j+1)%4], mx=(a[0]+q[0])/2-C[0], my=(a[1]+q[1])/2-C[1];
+   var lit=(mx*LX+my*LY)/Math.hypot(mx,my), c=Math.round(255*Math.min(1,1-str*.05*shd*Math.max(0,1-lit*ht)));
+   g.beginPath(); g.moveTo(C[0],C[1]); g.lineTo(a[0],a[1]); g.lineTo(q[0],q[1]); g.closePath(); g.fillStyle='rgb('+c+','+c+','+c+')'; g.fill();}
+  /* the ridges that face the light */
+  g.beginPath(); A.forEach(function(a){var dx=a[0]-C[0], dy=a[1]-C[1]; if((dx*LX+dy*LY)/Math.hypot(dx,dy)>.2){g.moveTo(C[0],C[1]); g.lineTo(a[0],a[1]);}});
+  g.lineWidth=.35*ht; g.strokeStyle='#fff'; g.stroke();}
+ g.restore();
+ /* the light on the glass: pure white at the sun, thick in its middle and gone to nothing at its ends */
+ var E=R-5, sun=Math.atan2(LY,LX), fat=3.9-2*v.sharp/100, pow=1.4+.9*Math.max(0,v.sharp-70)/30;
+ var glint=function(ang,half,w,al){
+  g.beginPath();
+  for(var i=0;i<=120;i++){var t=ang-half+2*half*i/120; g[i?'lineTo':'moveTo'](x+Math.cos(t)*E,y+Math.sin(t)*E);}
+  for(i=120;i>=0;i--){var u=i/60-1, t2=ang+half*u, d=w*Math.pow(1-u*u,pow); g.lineTo(x+Math.cos(t2)*(E-d),y+Math.sin(t2)*(E-d));}
+  g.closePath(); g.fillStyle='rgba(255,255,255,'+al+')'; g.fill();};
+ glint(sun,.92,fat,hi); glint(sun+Math.PI,.5,fat*.6,.85*hi);}
+/* the dark look is the same engraving in the dark page's own gray: every tone outside the glass is carried over
+   onto the page's ground. The light on the glass is left as it is */
+function seaqRingDark(g,w,cut,out,bg){
+ var im=g.getImageData(0,0,w,w), D=im.data, c=w/2;
+ for(var y=0;y<w;y++)for(var x=0;x<w;x++){var i=(y*w+x)*4, r=Math.hypot(x+.5-c,y+.5-c);
+  if(!D[i+3]||r<cut)continue;
+  if(r>out){D[i+3]=0; continue;}
+  var d=D[i]-245; D[i]=bg[0]+d; D[i+1]=bg[1]+d; D[i+2]=bg[2]+d;}
+ g.putImageData(im,0,0);}
+function seaqRingLight(){
+ var S=SEAQ_RING_S, cls=document.body.className+'|'+document.documentElement.className+'|'+document.documentElement.getAttribute('data-theme');
+ if(cls===S.cls)return; S.cls=cls;
+ try{var v=getComputedStyle(document.body), rgb=function(n){var m=/^#([0-9a-f]{6})$/i.exec(v.getPropertyValue(n).trim());
+   return m?[0,2,4].map(function(i){return parseInt(m[1].slice(i,i+2),16);}):null;};
+  var ink=rgb('--ink'), bg=rgb('--bg'); S.dark=!!ink&&ink[0]+ink[1]+ink[2]>380; if(bg)S.bg=bg;}catch(e){}}
+/* where a quest's ring lies while this one is drawn: the middle of the white flat. null when it is not */
+function seaqRingAt(){
+ var S=SEAQ_RING_S;
+ return S.el&&S.k&&S.el.getClientRects().length?{k:S.k, mid:S.rf+3.1*S.k}:null;}
+/* called by the face as it measures and paints: rf is its disc's radius in CSS pixels. The ring hangs on the Story
+   host, over the face and under its buttons; beside the face, its own wrapper would cut off whatever reaches past it */
+function seaqRingSync(face,rf,dpr,now){
+ var S=SEAQ_RING_S, st=document.getElementById('story');
+ if(!face||!st||!face.closest('#stuni')||!st.contains(face))return;
+ if(!S.el){S.el=document.createElement('canvas'); S.el.className='sq-ring'; S.el.setAttribute('aria-hidden','true'); S.el.width=S.el.height=1;}
+ if(S.el.parentNode!==st)st.appendChild(S.el);
+ /* the face measures itself many times a second and the page is not read for that: a still page costs no layout
+    read at all (tests/storycq.js B12). Read only when its size moved, or an event below says something did */
+ if(!now&&rf===S.rf&&dpr===S.dpr&&S.placed)return;
+ /* the page's layout moves the face without resizing its canvas's pixels, so the boxes round it are watched,
+    and the page is read once more after whatever is moving has stopped */
+ if(!S.watch&&typeof ResizeObserver==='function'){
+  var again=function(){if(S.el.getClientRects().length||S.face.offsetParent)seaqRingSync(S.face,S.rf,S.dpr,true);};
+  S.watch=new ResizeObserver(again); S.watch.observe(st);
+  for(var e=face;e&&e!==st;e=e.parentNode)S.watch.observe(e);
+  addEventListener('resize',again);
+  st.addEventListener('transitionend',again); st.addEventListener('animationend',again);}
+ if(now===true){clearTimeout(S.settle); S.settle=setTimeout(function(){seaqRingSync(S.face,S.rf,S.dpr,'settled'); },700);}
+ S.face=face; S.rf=rf; S.dpr=dpr;
+ var f=face.getBoundingClientRect();
+ var vis=f.width?'':'hidden'; if(vis!==S.vis){S.vis=vis; S.el.style.visibility=vis;}
+ if(!f.width){S.placed=false; return;}
+ S.placed=true;
+ var cx=f.left+f.width/2, cy=f.top+f.height/2, room=Math.min(cx,document.documentElement.clientWidth-cx)-1;
+ /* the light and the glass edge scale with the disc; the band stops short of the screen's sides */
+ var k=rf/SEAQ_RING_AT, band=Math.min(SEAQ_RING_OUT,(room-rf)/k); if(!(band>9))band=0;
+ /* and it is cut away round the keyboard and voice buttons */
+ var holes=[];
+ ['stkey','strtalk'].forEach(function(id){var e=document.getElementById(id), q=e&&e.getBoundingClientRect();
+  if(q&&q.width)holes.push([q.left+q.width/2-cx, q.top+q.height/2-cy, q.width/2+8]);});
+ S.k=band?k:0; S.out=band*k;
+ var half=Math.ceil(rf+SEAQ_RING_OUT*k+4), s=st.getBoundingClientRect();
+ var left=(cx-s.left-st.clientLeft+st.scrollLeft-half)+'px', top=(cy-s.top-st.clientTop+st.scrollTop-half)+'px';
+ if(S.el.style.left!==left)S.el.style.left=left;
+ if(S.el.style.top!==top)S.el.style.top=top;
+ seaqRingLight();
+ var key=[rf.toFixed(1),band.toFixed(1),dpr,S.dark?S.bg.join(','):'light',holes.map(function(h){return h.map(Math.round).join(',');}).join(';')].join('|');
+ if(key===S.key||key===S.due)return;
+ S.due=key; clearTimeout(S.t);
+ /* baked after the face has painted */
+ S.t=setTimeout(function(){
+  var w=Math.max(1,Math.round(2*half*dpr)); S.el.width=S.el.height=w; S.el.style.width=S.el.style.height=2*half+'px'; S.key=key; S.due='';
+  if(!band)return;
+  var g=S.el.getContext('2d'); g.setTransform(dpr*k,0,0,dpr*k,w/2,w/2);
+  try{seaqRingPaint(g,0,0,SEAQ_RING_AT,SEAQ_RING,band);}catch(e){return;}
+  g.setTransform(1,0,0,1,0,0);
+  if(S.dark)seaqRingDark(g,w,(rf-.6)*dpr,(rf+band*k)*dpr,S.bg);
+  g.globalCompositeOperation='destination-out'; g.fillStyle='#000';
+  holes.forEach(function(h){g.beginPath(); g.arc(w/2+h[0]*dpr,w/2+h[1]*dpr,h[2]*dpr,0,Math.PI*2); g.fill();});
+  g.globalCompositeOperation='source-over';
+  S.bakes++;},30);}
+
+try{window.__at&&window.__at('ui/seaqring.js');}catch(e){}
+/* ============================================================
    SOURCE'S FACE, THE LEDGER, IN UNI'S SLOT ON THE JOURNAL. Wired in 16
    November, his words: "The ledger is the one I want wired in." Before that
    it was a demo file (pulse-ledger-v2.html) and a mockup that proved it fits
@@ -93386,11 +93507,11 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  const L=document.createElement('canvas'), lx=L.getContext('2d');
  const B=[1,2,3].map(()=>{const c=document.createElement('canvas');return {c,x:c.getContext('2d')};});
  let W0=0,H0=0,DPR=1,running=false,raf=0, Rf=12, RIMON=false;
- /* THE INSTRUMENT RIM, the approved CQ comp (rule 284): two hairline rings and 100 ticks just outside
-    the disc, every tenth longer. Its radii are the comp's own, measured on its pixels (disc radius 276 at
-    1920x1200: rings 283 and 299, ticks 285 to 290 and, every tenth, to 296), as multiples of the disc's. */
- const RIM_R1=1.0242, RIM_R2=1.0821, RIM_T0=1.0338, RIM_T1=1.0507, RIM_T2=1.0725, RIM_N=100, RIM_PAD=2;
- /* on the Story page's own face only, and only when the box is 400 across or more (a phone's 354 wide
+ /* THE ROOM ROUND THE DISC, 2 January. The two hairlines and 100 ticks that stood here are gone, his words:
+   "get rid of these little hashes around the circle". RIM_R2 stays so the disc keeps its size and place;
+   RIM_R1 is where a quest's ring lies (ui/secret.js). */
+const RIM_R1=1.0149, RIM_R2=1.0821, RIM_PAD=2;
+/* on the Story page's own face only, and only when the box is 400 across or more (a phone's 354 wide
     box keeps its disc as it was), so that fine ticks are fine */
  function rimWanted(w,h){
   try{ const hp=canvas.parentNode; if(!hp||!hp.closest||!hp.closest('#stuni')) return false;
@@ -93410,9 +93531,10 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
    const m=/^#([0-9a-f]{6})$/i.exec(v); if(m) RIMINK=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)).join(','); }catch(e){} }
  /* and when the lighting changes, 25 December: the rim stands on the page and not on the disc, so its ink is the
     page's in either look. setLighting (ui/panels.js) calls this through the face's own handle */
- function fit(){
+ function ringSync(now){ if(typeof seaqRingSync==='function') seaqRingSync(canvas,Rf,DPR,now); }
+function fit(){
   const w=canvas.clientWidth, h=canvas.clientHeight; const d=atuDpr(2), rim=rimWanted(w,h);
-  if(w===W0&&h===H0&&d===DPR&&rim===RIMON) return; W0=w; H0=h; DPR=d; RIMON=rim; if(rim) rimInkRead();
+  if(w===W0&&h===H0&&d===DPR&&rim===RIMON){ringSync(); return;} W0=w; H0=h; DPR=d; RIMON=rim; if(rim) rimInkRead();
   canvas.width=Math.max(1,Math.round(W0*DPR)); canvas.height=Math.max(1,Math.round(H0*DPR)); STALE=true;
   L.width=canvas.width; L.height=canvas.height;
   /* the face is the largest circle the box holds with a 2 pixel margin: in
@@ -93420,6 +93542,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
      put the anchors outside */
   Rf=Math.max(12,(Math.min(W0,H0)/2-RIM_PAD)/(RIMON?RIM_R2:1));
   sizeVar();
+  ringSync();
   /* the bloom's downsample steps were 4, 8 and 16 pixels against a face 430
      across the window. Kept in proportion to the face, the way every other
      length in the file scales by Rf/430, or a 40 pixel face is smeared to a
@@ -93592,7 +93715,7 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
  let domFrom=-1, domTo=-1;
  const CQ_DUR=1400;
  /* called by uniApply (ui/storyui.js) with the reading it has just taken */
- function sync(r){ readAddrs(); readChain(r||{});
+ function sync(r){ ringSync(true); readAddrs(); readChain(r||{});
   if(anN()&&AN.who!==S.who) anClear();
   /* a person with no reading keeps the resting cloud (AIR_REST) from one sync to the next; it is dropped
      only when the person changes or a reading goes away, or it would be rebuilt for ever and never seen */
@@ -94813,16 +94936,6 @@ try{window.__at&&window.__at('ui/uni.js');}catch(e){}
   ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=1;
   ctx.beginPath(); ctx.arc(cx,cy,Rf-0.75,0,TAU); ctx.lineWidth=1;
   ctx.strokeStyle=`rgba(${mixc([216,213,204],[236,206,148],hiE).join(',')},${(0.22+0.1*hiE+0.3*rimE+0.2*actE*attR[6])})`; ctx.stroke();
-  /* THE INSTRUMENT RIM (see RIM_R1): two hairlines and 100 ticks outside the disc, in the page's ink,
-     drawn straight on the canvas at its own device pixels, so it is as sharp as the face. */
-  if(RIMON){ const ik=rimInk(), kk=Math.min(1.25,RF1/276), e1=RF1*RIM_R1, e2=RF1*RIM_R2, tkv=Math.max(VX.tick,wk?wk.tk:0);
-   ctx.lineCap='butt';
-   ctx.beginPath(); ctx.arc(cx,cy,e1,0,TAU); ctx.strokeStyle=`rgba(${ik},${(0.27+0.2*tkv)*ta})`; ctx.lineWidth=Math.max(0.75,0.8*kk); ctx.stroke();
-   ctx.beginPath(); ctx.arc(cx,cy,e2,0,TAU); ctx.strokeStyle=`rgba(${ik},${0.16*ta})`; ctx.lineWidth=Math.max(0.7,0.7*kk); ctx.stroke();
-   for(let pass=0;pass<2;pass++){ ctx.beginPath();
-    for(let i=0;i<RIM_N;i++){ const lg=i%10===0; if((pass===1)!==lg) continue; const an=-PI/2+i*TAU/RIM_N, c0=Math.cos(an), s0=Math.sin(an), r0=RF1*RIM_T0, r1=RF1*(lg?RIM_T2:RIM_T1);
-     ctx.moveTo(cx+c0*r0,cy+s0*r0); ctx.lineTo(cx+c0*r1,cy+s0*r1); }
-    ctx.strokeStyle=`rgba(${ik},${(pass?0.59+0.41*tkv:0.27+0.4*tkv)*ta})`; ctx.lineWidth=pass?Math.max(1,1.07*kk):Math.max(0.75,0.67*kk); ctx.stroke(); } }
   /* the beat's light used to leave the face here, a pale ring past the disc's edge at a high CQ. Out, 22
      December, his words: "I don't want it to bleed outside of the ring. We already have that. That wasn't good." */
   ctx.globalCompositeOperation='source-over';
@@ -95436,7 +95549,7 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
   return FOG.cv;
  }
  function sizeVar(){ const hp=canvas.parentNode; if(hp&&hp.style) hp.style.setProperty('--sf-d',(2*Rf).toFixed(1)+'px'); }
- function show(host){ const moved=canvas.parentNode!==host; if(moved) host.appendChild(canvas); canvas.hidden=false; if(moved) sizeVar();
+ function show(host){ const moved=canvas.parentNode!==host; if(moved) host.appendChild(canvas); canvas.hidden=false; if(moved) sizeVar(); ringSync(true);
   wakeFlag=true;
   if(!running){ running=true; prevNow=null; lastPaintTs=-9e9; nextDelay=0; raf=requestAnimationFrame(draw); }
   else if(moved) refit();
@@ -95484,9 +95597,9 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
   else{ REST=false; wakeFlag=true; prevNow=null; if(live) paint(performance.now()); } }
  window.SrcFace={red:()=>redNames.slice(),answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,touch,refit,listen,think,frameProfile,rest,
   key:()=>KEY,
-  /* what the gates read for the instrument rim: where it is, off the face's own radius */
-  inkRead:()=>rimInkRead(),
-  rim:()=>(REST&&(fit(),STALE)&&paint(performance.now()),{on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, t0:Rf*RIM_T0, t1:Rf*RIM_T1, t2:Rf*RIM_T2, n:RIM_N, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
+  /* what the gates read for the room round the disc: where it is, off the face's own radius */
+  inkRead:()=>{rimInkRead(); ringSync(true);},
+  rim:()=>(REST&&(fit(),STALE)&&paint(performance.now()),{on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   depth:depthState,
   dome:on=>{ if(on!==undefined){ DOMEON=!!on; paint(performance.now()); } return {r:COREPR*2*1.045,on:DOMEON}; },
@@ -103803,7 +103916,24 @@ function bmRestPaint(r,host){
  var d=document.getElementById('rdrill'); if(d&&d.style.display!=='none'&&d.innerHTML)return false;
  var h='', ids=[];
  var eye=function(t){return '<div class="cp-ey pm-eye"><span>'+t+'</span></div>';};
- if(BM.ov.on.flow){
+ if(seat)BM.chanSel=null;
+ /* CHANNELS SAY WHICH CORD, WHERE AND WHAT, 2 January, his words: "Channels are showing me that they're impaired,
+    but it doesn't tell me anything". The three read one figure at each point; the engine holds none per side */
+ if(BM.ov.on.nadi&&(BM.chanSel||!BM.ov.on.flow)&&!seat){
+  var L=flSeats().map(function(s){var b=PMBANDS.filter(function(x){return x.k===s.p.k;})[0];return {nm:b.nm,b:b.b,pass:s.pass};});
+  var sel=BM.chanSel, c=sel&&BMCORD[sel.k];
+  var at=sel?L.filter(function(x){return x.b===sel.b;})[0]:L.slice().sort(function(a,b){return a.pass-b.pass;})[0];
+  var pct=Math.round(100*at.pass), shut=bmGlowKey(at.pass);
+  h='<div class="bm-rest" data-rest="cord">'+eye(c?c.nm+' ('+c.old+')':'Channels')
+   +'<p class="bm-say">'+(pct>=100?(c?'The '+c.nm.toLowerCase()+' runs open at the '+esc(bmSeatNm(at.nm))+'.':'All three cords run open.')
+     :(c?'The '+c.nm.toLowerCase()+' is squeezed at the '+esc(bmSeatNm(at.nm))+'.':'The cords are squeezed most at the '+esc(bmSeatNm(at.nm))+'.')+' It is '+pct+' percent open.')+'</p>';
+  if(c)h+='<p class="bm-line">It is '+c.is+'.'+(pct<100?' '+(shut==='blocked'?c.stop:c.slow):'')+'</p>';
+  h+=eye('The three cords')+'<div class="bm-nx">'+['ida','sus','pin'].map(function(k){var q=BMCORD[k];
+    return '<button type="button" data-restcord="'+k+'" aria-pressed="'+!!(sel&&sel.k===k)+'"><i class="bm-cd" data-cd="'+k+'"></i><span><b>'+q.nm+'</b> ('+q.old+')<br>'+q.is.charAt(0).toUpperCase()+q.is.slice(1)+'</span></button>';}).join('')+'</div>';
+  ids=bmRestIds(W.filter(function(n){return n.b===at.b&&n.sq>=LOADED;}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return n.i;}));
+  h+=(ids.length&&pct<100?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'')+'</div>';
+  BM.chanAt=at.b;
+ }else if(BM.ov.on.flow){
   var F=flSeats().map(function(s){var b=PMBANDS.filter(function(x){return x.k===s.p.k;})[0];
     return {k:s.p.k,nm:b.nm,b:b.b,pass:s.pass,pct:Math.round(100*s.pass),st:bmFlowNv(s.pass)};});
   var low=F.slice().sort(function(a,b){return a.pass-b.pass;});
@@ -103845,6 +103975,7 @@ function bmRestPaint(r,host){
  host.innerHTML=h;
  var rel=host.querySelector('[data-restrel]'); if(rel)rel.onclick=function(){relOpen(ids);};
  host.querySelectorAll('[data-restpart]').forEach(function(e){e.onclick=function(){BM.restPart=e.getAttribute('data-restpart');insRefresh();};});
+ host.querySelectorAll('[data-restcord]').forEach(function(e){e.onclick=function(){BM.chanSel={k:e.getAttribute('data-restcord'),b:BM.chanAt};BM.dirty=true;insRefresh();};});
  host.querySelectorAll('[data-restseat]').forEach(function(e){e.onclick=function(){PMPICK=e.getAttribute('data-restseat');BM.dirty=true;insRefresh();render();};});
  return true;}
 /* the seats the channel is drawn through, top to bottom, read once a frame
@@ -104822,7 +104953,9 @@ function bmWire(){
    var Pm=BM.pan[D.pi];
    if(D.moved&&bmPZoomed(Pm)){Pm.camT=null;Pm.cam.x=D.cx-dx/Pm.cam.z;Pm.cam.y=D.cy-dy/Pm.cam.z;BM.dirty=true;}
    return;}
-  if(bmDialMove(p,e))return;
+  /* a cord under the pointer is the cord, not the part behind it */
+  if(BM.ov&&BM.ov.on.nadi&&bmChanPick(p[0],p[1])){if(BodyDial.hover){BodyDial.hover=null;bmDialTouched();}}
+  else if(bmDialMove(p,e))return;
   var pk=bmPick(p[0],p[1]);
   BM.hoverReg=pk.reg||null;
   var ss=e.target.closest?e.target.closest('[data-seat]'):null;
@@ -104840,9 +104973,12 @@ function bmWire(){
   BM.hoverMaskSab=mh?mh.getAttribute('data-bmmasksab'):null;
   BM.hoverHub=pk.hub||null;
   BM.hoverNpath=pk.npath||null;
-  var tk=pk.hub?'h'+pk.hub.k+pk.hub.o.nm:pk.place?'p'+BMG.places.indexOf(pk.place)+':'+pk.v:pk.sab?'s'+pk.sab.nm:pk.npath?'n'+pk.npath.np.nm:pk.limb?'l'+pk.limb.side+pk.limb.limb+pk.limb.nm:'';
+  var cord=(!pk.hub&&!pk.place&&!pk.sab&&!ss)?bmChanPick(p[0],p[1]):null;
+  if(cord)BM.hoverReg=null;
+  var tk=cord?'c'+cord.k+cord.b:pk.hub?'h'+pk.hub.k+pk.hub.o.nm:pk.place?'p'+BMG.places.indexOf(pk.place)+':'+pk.v:pk.sab?'s'+pk.sab.nm:pk.npath?'n'+pk.npath.np.nm:pk.limb?'l'+pk.limb.side+pk.limb.limb+pk.limb.nm:'';
   if(tk!==BM.tipKey){BM.tipKey=tk;
-   if(pk.hub)bmTip({t:pk.hub.o.nm,b:bmHubSay(pk.hub),x:p[0],y:p[1]});
+   if(cord)bmTip(Object.assign(bmChanTip(cord),{x:p[0],y:p[1]}));
+   else if(pk.hub)bmTip({t:pk.hub.o.nm,b:bmHubSay(pk.hub),x:p[0],y:p[1]});
    else if(pk.place)bmTip(Object.assign(bmPlaceTip(pk.place),{x:p[0],y:p[1]}));
    else if(pk.sab)bmTip({t:pk.sab.nm,b:(pk.sab.dir>0?'Loading':'Releasing')+', at a weight of '+fmtPct('chain',pk.sab.T)+'.',x:p[0],y:p[1]});
    else if(pk.npath)bmTip({t:pk.npath.np.nm,b:bmNpathSay(pk.npath),x:p[0],y:p[1]});
@@ -104858,6 +104994,9 @@ function bmWire(){
   var D=BM.drag;BM.drag=null;if(!D)return;
   var p=at(e);
   if(D.moved)return;
+  /* a press on a cord: the panel answers for that stretch. Ahead of the dial, which would take the press for the part under it */
+  if(BM.ov&&BM.ov.on.nadi){var ck=bmPick(p[0],p[1]),cord=(!ck.hub&&!ck.place&&!ck.sab)?bmChanPick(p[0],p[1]):null;
+   if(cord){rdClose();PMPICK=null;INS_SEL=null;BM.chanSel={k:cord.k,b:cord.b};bmTip(Object.assign(bmChanTip(cord),{x:p[0],y:p[1]}));insRefresh();BM.dirty=true;return;}}
   if(bmDialUp(e,p,D))return;
   if(D.seat){var k=D.seat.getAttribute('data-seat');bmSonPress(e,bmSonReading({},D.seat));PMPICK=(PMPICK===k)?null:k;pmAnswer(PMPICK);return;}
   var pk=bmPick(p[0],p[1]);
@@ -105514,7 +105653,7 @@ var BMOVL={
   tip:'How open each of your seven points is: the wider and brighter the glow, the more open. No glow and a second ring round it is blocked.'},
  /* CHANGED 22 December, owner ruling: the word a person reads is Channels. The key stays nadi. */
  nadi:{nm:'Channels',ic:'M12 3v18M12 4.5c5 2.6 5 5 0 7.5s-5 5 0 7.5M12 4.5c-5 2.6-5 5 0 7.5s5 5 0 7.5',
-  tip:'Ida on your left and pingala on your right wind round the center channel. A stretch runs smooth where its center is open, turns ragged where it is impaired and stops where it is blocked. An old yogic map, not anatomy.'},
+  tip:'Three cords up the spine: the left one is rest and feeling, the right one is drive and doing, the middle one is the open way up. A cord turns thin and ragged where it is squeezed and stops where it is blocked. An old yogic map, not anatomy.'},
  mer:{nm:'Meridians',ic:'M6.5 3.5c-1.5 6 1.5 11 0 17M12 3.5v17M17.5 3.5c1.5 6-1.5 11 0 17',
   tip:'The 14 channels of Chinese medicine: 12 run down each side and 2 down the middle. An old map, not anatomy.'},
  sab:{nm:FB_BYK.saboteurs.nm,ic:FB_BYK.saboteurs.ic,tip:FB_BYK.saboteurs.tip},
@@ -105594,7 +105733,8 @@ function bmOvToggle(k){
   var hk=bmHeldObj(); if((hk&&hk.kind!==k&&BMLEVELS.indexOf(hk.kind)>=0)||(k!=='masks'&&bmHoldMask()))rdClose();}
  if(!BM.ov.on[k]){var ho=bmHeldObj();
   if((ho&&ho.kind===k)||(k==='masks'&&bmHoldMask())){rdClose();return;}}
- if(BM.r){bmSabRefresh(BM.r);bmHubRefresh(BM.r);bmMaskHits(BM.r);if(k==='flow'){bmSeatPills(BM.r);bmSeatPos();}
+ if(BM.r){bmSabRefresh(BM.r);bmHubRefresh(BM.r);bmMaskHits(BM.r);if(!BM.ov.on.nadi)BM.chanSel=null;
+ if(k==='flow'){bmSeatPills(BM.r);bmSeatPos();}
   if(BM.bar&&typeof insRefresh==='function')insRefresh();}
  BM.dirty=true;bmOvPaint(BM.r);}
 function bmOvPaint(r){
@@ -106483,7 +106623,7 @@ var BMGAP=12;   /* screen px either side of a blocked centre that carry no line 
    line on both sides of the break to see */
 function bmChan(L){var px=1/BM.pa.cam.z;
  return L.map(function(m,i){var k=bmGlowKey(m.pass), q=BMCHAN[k], in_=i===0?1:i===L.length-1?-1:0;
-  return {y:m.y,cut:m.y+in_*(BMGAP+3)*px,b:m.b,k:k,rag:q.rag,dash:q.dash||null,gate:!!q.cut};});}
+  return {y:m.y,pass:m.pass,cut:m.y+in_*(BMGAP+3)*px,b:m.b,k:k,rag:q.rag,dash:q.dash||null,gate:!!q.cut};});}
 /* the centre whose stretch a height is in: half way to each neighbour */
 function bmChanOf(C,y){var i=0; while(i<C.length-1&&y>(C[i].y+C[i+1].y)/2)i++; return i;}
 function bmLine(g,P,width,style){g.beginPath();P.forEach(function(q,i){g[i?'lineTo':'moveTo'](q[0],q[1]);});
@@ -106510,10 +106650,12 @@ function bmStrand(g,P,C,width,col,seed){
   if(r.p.length<2)return;
   var c=C[r.k], whole=!c.rag, Q=whole?r.p:bmRagged(r.p,c.rag,px,seed+r.k*31);
   var ink=whole?(typeof col==='function'?col(c.y):col):bmMix(bmSeatC(c.b),[255,255,255],.12);
+  /* a squeezed stretch is thinner and dimmer */
+  var thin=.5+.5*c.pass, dim=.55+.45*c.pass;
   if(c.dash)g.setLineDash([c.dash[0]*px,c.dash[1]*px]);
   bmLine(g,Q,(width+2)*px,'rgba(6,8,12,.9)');
-  if(whole)bmLine(g,Q,(width+4)*px,bmRgba(ink,.26));
-  bmLine(g,Q,(whole?width:width*.75)*px,bmRgba(ink,1));
+  if(whole)bmLine(g,Q,(width+4)*px,bmRgba(ink,.26*dim));
+  bmLine(g,Q,(whole?width:width*.75)*thin*px,bmRgba(ink,dim));
   g.setLineDash([]);});
  g.restore();}
 /* the centre channel, sushumna: Root centre to Crown centre, each stretch in its centre's colour */
@@ -106627,7 +106769,8 @@ function bmDrawFlow(g,vs){
  var L=BM.r&&!BM.r.unread&&bmSeatCol();
  if(!L){bmTf(g);return;}
  if(BM.ov.on.flow)bmDrawVessel(g,v,L);
- if(BM.ov.on.nadi&&(v||!twin)){bmTf(g);if(twin)bmDrawSpine(g,L,ox);bmDrawNadi(g,v);bmDrawGates(g,L,ox);}
+ /* both figures carry the cords, 2 January */
+ if(BM.ov.on.nadi){bmTf(g);bmDrawNadi(g,v);bmDrawGates(g,L,ox);}
  bmTf(g);}
 /* OVER the lines and the addresses, so no line crosses a seat's mark: on one figure, the seven rings and, where
    impaired, their marks. Side by side they are in the column (bmDrawBar) */
@@ -106679,13 +106822,44 @@ function bmDrawNadi(g,v){
   return P;};
  var A=strand(sgn), B=strand(-sgn);
  /* sushumna, only with Flow off: with Flow on the vessel is that line (bmDrawVessel) */
- if(!BM.ov.on.flow&&!bmTwin())bmDrawSpine(g,L,ox);
+ if(!BM.ov.on.flow)bmDrawSpine(g,L,ox);
  var C=bmChan(L);
  /* each crossing is woven: over, then under */
  var n=21, draw=function(P,c,a,b){bmStrand(g,P.slice(a,b+1),C,BM.phone?2.4:3.2,c,c===BMIDA?11:47);};
  var last=A.length-1, cut=function(i){return i<=0?0:Math.min(last,i*n-n/2|0);};
  for(var i=0;i<5;i++){var a=cut(i), b=i===4?last:cut(i+1);
-  if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}}
+  if(i%2){draw(A,BMIDA,a,b);draw(B,BMPIN,a,b);}else{draw(B,BMPIN,a,b);draw(A,BMIDA,a,b);}}
+ var mid=[],j; for(j=0;j<=60;j++)mid.push([ox,PMYP.crown+(PMYP.root-PMYP.crown)*j/60]);
+ bmCordLights(g,A.slice(0,101),C,0);bmCordLights(g,B.slice(0,101),C,.16);bmCordLights(g,mid.slice().reverse(),C,.33);
+ /* where each cord stands, for a pointer (bmChanPick) */
+ (BM.chanHit=BM.chanHit||{})[v]={C:C,cords:[{k:'ida',P:A},{k:'pin',P:B},{k:'sus',P:mid}]};}
+/* light going up each cord from its foot: quick where a point is open, slow where it is squeezed. Still for a still body */
+function bmCordLights(g,P,C,lag){
+ if(bmCalm())return;
+ BM.moves=true;
+ var px=1/BM.pa.cam.z, T=[0], i;
+ for(i=1;i<P.length;i++)T.push(T[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])/Math.max(.12,C[bmChanOf(C,P[i][1])].pass));
+ var all=T[T.length-1], t=performance.now()/1000*14;
+ for(var n=0;n<3;n++){var at=bmFrac(t/all+n/3+lag)*all;
+  for(i=1;i<P.length-1&&T[i]<at;i++);
+  var a=P[i-1], b=P[i], f=(at-T[i-1])/((T[i]-T[i-1])||1), x=a[0]+(b[0]-a[0])*f, y=a[1]+(b[1]-a[1])*f, q=C[bmChanOf(C,y)];
+  if(q.gate&&Math.abs(y-q.cut)<BMGAP*px)continue;
+  g.beginPath();g.arc(x,y,(1.4+1.6*q.pass)*px,0,BMTAU);g.fillStyle='rgba(255,255,255,'+(.35+.6*q.pass).toFixed(2)+')';g.fill();}}
+/* the three cords by plain name, their old names second. Left and right are the person's own */
+var BMCORD={ida:{nm:'Left cord',old:'Ida',is:'rest and feeling',slow:'Rest and feeling come harder here.',stop:'Rest and feeling stop here.'},
+ pin:{nm:'Right cord',old:'Pingala',is:'drive and doing',slow:'Drive and doing come harder here.',stop:'Drive and doing stop here.'},
+ sus:{nm:'Middle cord',old:'Sushumna',is:'the open way up the spine',slow:'Less gets up the spine past here.',stop:'Nothing gets up the spine past here.'}};
+/* the cord and the stretch under a pointer */
+function bmChanPick(sx,sy){
+ if(!BM.ov.on.nadi||!BM.chanHit)return null;
+ var pi=bmPanAt(sx), w=bmS2W(sx,sy,pi), best=null, reach=8/BM.pan[pi].cam.z;
+ bmPanViews(pi).forEach(function(v){var h=BM.chanHit[v];if(!h)return;
+  h.cords.forEach(function(c){for(var i=1;i<c.P.length;i++){var a=c.P[i-1],b=c.P[i],dx=b[0]-a[0],dy=b[1]-a[1],t=clamp(((w[0]-a[0])*dx+(w[1]-a[1])*dy)/((dx*dx+dy*dy)||1),0,1),
+    d=Math.hypot(w[0]-a[0]-dx*t,w[1]-a[1]-dy*t);
+   if(d<reach){reach=d;var m=h.C[bmChanOf(h.C,w[1])];best={k:c.k,b:m.b,pass:m.pass};}}});});
+ return best;}
+function bmChanTip(h){var c=BMCORD[h.k], b=PMBANDS.filter(function(x){return x.b===h.b;})[0];
+ return {t:c.nm+' ('+c.old+')',b:'This is '+c.is+'. At the '+bmSeatNm(b.nm)+' it is '+Math.round(100*h.pass)+' percent open.'};}
 
 /* ---------- the meridians ---------- */
 /* The points are in ui/meridians.js: computed from named landmarks on this figure, by the standard's definitions */
@@ -145058,7 +145232,7 @@ function hubMornWhy(){
  return line;}
 /* ONE DELEGATED SET OF LISTENERS, the shape the launcher uses: every control
    here is rebuilt on each stRender, so nothing is bound to the node. */
-var CQ_KEEP='#stcant,#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox,.rvp';
+var CQ_KEEP='#stcant,#strtalk,#stkey,#stuni,#sthello,#stlivecap,.st-qrl,.st-tbox,.rvp,.sq-ring';
 function hubCss(){
  if(typeof document==='undefined'||document.getElementById('hub-css'))return;
  var st=document.createElement('style'); st.id='hub-css';
@@ -156821,7 +156995,7 @@ var CBOARD=(function(){
 
  /* ---------- state of the piece ---------- */
  var P=null,cv,g,host=null,face,hits,btns={},S1=1,DPR=1,WP=1100,HP=944,OX=0,OY=0,STK=false;
- var t0=0,selC=0,cwake={},selI=-1,selT=0,hoverI=-1,hoverC=0,still=false,arriving=false,wakeT={},raf=0,deliverAt=-1e9,youAnim=null,releaseAt={},ans=null,USED=[],hoverL='';
+ var t0=0,selC=0,cwake={},selI=-1,selT=0,hoverI=-1,hoverC=0,still=false,arriving=false,wakeT={},raf=0,deliverAt=-1e9,youAnim=null,releaseAt={},ans=null,USED=[],hoverL=''; var drawnAt=0;
  /* what each person's board last drew, so a change that really happened to the record can be played once */
  var MEM={};
  var DRAW=2.3,sounded=false;
@@ -157276,7 +157450,11 @@ var CBOARD=(function(){
  function alive(){return !!(P&&host&&host.isConnected&&cv&&cv.parentNode===host);}
  function tick(){raf=0;if(!alive()||document.hidden)return;
   if(rbStill()){still=true;draw();return;}
-  frame(now());raf=requestAnimationFrame(tick);}
+  /* THIRTY A SECOND AT REST, 2 January: the whole board was painted sixty times a second with nobody touching it, and
+     all that moves then is a slow breath and drifting light. An arrival, a walk or an answer gets every frame */
+  var t=now(), busy=(arriving&&t<DRAW+2)||!!youAnim||(ans&&t-ans.t<1.5)||t-selT<1.5;
+  if(busy||Math.abs(t-drawnAt)>.031){drawnAt=t;frame(t);}
+  raf=requestAnimationFrame(tick);}
  function draw(){if(alive())frame(still?99:now());}
  /* one frame on demand while the loop is off */
  function poke(){if(still)draw();}
@@ -189746,8 +189924,8 @@ function sxGeo(){
  if(!cv||!st||!cv.offsetWidth||!window.SrcFace)return null;
  var b=cv.getBoundingClientRect(), s=st.getBoundingClientRect(), r=SrcFace.rim(), cx=b.left+b.width/2, cy=b.top+b.height/2;
  if(!(r.rf>20))return null;
- var e1=r.on?r.r1:r.rf+8;
- return {st:st, rf:r.rf, cx:cx, cy:cy, x:cx-s.left-st.clientLeft, y:cy-s.top-st.clientTop, e1:e1, out:r.on?Math.min(b.width,b.height)/2:e1+4,
+ var q=typeof seaqRingAt==='function'?seaqRingAt():null, e1=q?q.mid:r.on?r.r1:r.rf+8;
+ return {st:st, rf:r.rf, cx:cx, cy:cy, x:cx-s.left-st.clientLeft, y:cy-s.top-st.clientTop, e1:e1, out:r.on?Math.min(b.width,b.height)/2:e1+4, flat:q?q.k:0,
   w:st.clientWidth, h:st.clientHeight, compact:innerHeight<860};}
 
 /* ---------------- drawing ---------------- */
@@ -189766,7 +189944,8 @@ function sxLine(){
 function sxRing(g,tone,quiet,door){
  var T=SX_TONE[tone], s=sxEl('svg',{'class':'sxr',width:1,height:1},g.st), grp=sxEl('g',{},s);
  var w=Math.max(3,3*Math.min(1.25,(g.e1/1.0242)/276));
- (tone==='gold'?[[0,1.5],[5,1.5]]:[[0,w]]).forEach(function(l){sxEl('circle',{cx:g.x,cy:g.y,r:g.e1+l[0],stroke:T.ring,'stroke-width':l[1]},grp);});
+ /* inside the white flat of SeaQ's ring, which is 6 pixels wide at the size it was drawn (ui/seaqring.js) */
+ (g.flat?(tone==='gold'?[[-1.2,1.1],[1.2,1.1]]:[[0,Math.max(2,3*Math.min(1.25,g.flat))]]):tone==='gold'?[[0,1.5],[5,1.5]]:[[0,w]]).forEach(function(l){sxEl('circle',{cx:g.x,cy:g.y,r:g.e1+l[0],stroke:T.ring,'stroke-width':l[1]},grp);});
  var hit=sxEl('circle',{'class':'sxr-hit',cx:g.x,cy:g.y,r:g.e1+6,tabindex:0,role:'button','aria-label':door||(tone==='gold'?'SeaQ noticed something about you':'Something you could do')},s);
  sxCut(s,g,[grp,hit]);
  hit.addEventListener('click',sxPress);
@@ -195123,5 +195302,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="016098020"></div>
+<div id="eof" hidden data-len="016112353"></div>
 </body></html>
