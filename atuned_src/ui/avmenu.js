@@ -65,6 +65,15 @@ function avmFeel(b,r){
  return top;}
 function avmFeelIc(f,w,sw,x){var c=CHILD.filter(function(z){return z.nm===f;})[0]; return c?avmSv('<path d="'+c.ic+'"/>',w,sw,x):'';}
 
+/* THE STAGE, in place of a percent (engine/data/avstages.js). A point's is its own ig, Whole's the CQ. Unread has none */
+function avStageOf(st,key){
+ var r=st.r; if(r.unread)return null;
+ var v=key==='whole'?(+r.CQ||0)/100:r.seats[BANDS.indexOf(key)].ig, i=0;
+ AV_STAGES.cut.forEach(function(c,k){if(v+1e-9>=c)i=k;});
+ return {i:i, word:AV_STAGES.stages[i], line:AV_STAGES.lines[key][i], v:v};}
+function avSteps(i,ink){return '<span class="avr-steps" aria-hidden="true"'+(ink?' style="--c:'+ink+'"':'')+'>'+AV_STAGES.stages.map(function(_,k){return '<i'+(k<=i?' class="on"':'')+'></i>';}).join('')+'</span>';}
+function avmStg(st,key){var s=avStageOf(st,key); return s?'<span class="avr-stg" data-avstage="'+s.i+'">'+avSteps(s.i,key==='whole'?'':avmInk(key))+'<span class="stw-w">'+s.word+'</span></span>':'';}
+
 /* ---------------- the card under each tile ---------------- */
 function avmAvatar(st){
  var u=avmUp(), r=st.r, pick=AV.subav, end='</div>';
@@ -72,23 +81,23 @@ function avmAvatar(st){
  var h='<div class="avr-sw '+(u?'avr-be':'avr-rel')+'" role="group" aria-label="Becoming or Releasing">'
   +avmBtn('avr-half'+(u?' avr-on':''),'way|be',mk(1)+'<span>Becoming</span>','data-avway="be" aria-pressed="'+u+'"')
   +avmBtn('avr-half'+(u?'':' avr-on'),'way|rel',mk(0)+'<span>Releasing</span>','data-avway="rel" aria-pressed="'+!u+'"')+'</div>'
-  +'<div class="avr-card"><div class="fr-s avr-kinds"><div class="fr-h">Archetypes</div><div class="avr-three" role="group" aria-label="Warrior, Creator and Leader">'
-  +AVM_SUBS.map(function(s){var c=CHAL_SEAT[avArchByName(s.a).b];
-   return avmBtn('lb avr-sub'+(pick===s.k?' avr-on':''),'sub|'+s.k,avmSv(s.ic,21,1.8)+'<span>'+s.k+'</span>',
-    'data-avsubav="'+s.k+'" aria-pressed="'+(pick===s.k)+'" style="--tile:'+c+'"');}).join('')+'</div></div>';
+  +'<div class="avr-card"><div class="fr-s avr-kinds">'+avmHead('Archetypes',pick||'')+'<div class="lb-row avr-three" role="group" aria-label="Warrior, Creator and Leader">'
+  +AVM_SUBS.map(function(s){var c=CHAL_SEAT[avArchByName(s.a).b], K=archKit(s.a);
+   return avmBtn('lb avr-sub'+(pick===s.k?' avr-on':''),'sub|'+s.k,avmSv(s.ic,20,1.8),
+    'data-avsubav="'+s.k+'" aria-label="'+s.k+'" aria-pressed="'+(pick===s.k)+'" style="--tile:'+c+'"'+avmTip(s.k,(K&&K.purpose)||s.k));}).join('')+'</div></div>';
  if(pick)return h+avmSheet(st,pick)+end;
  var add=BANDS.indexOf(AV.add)>=0?AV.add:null;
  h+='<div class="avr-rows avr-seats fr-s">';
  if(!add){
   var on=!!AV.whole, all=on?AV_AREAS.map(function(A){return avmTags(st,A.b).map(function(t){return avmChip(A.b,t);}).join('');}).join(''):'';
-  h+='<div class="avr-g'+(on?' avr-open':'')+'">'+avmRow('whole',avmIc(AVM_IC.man),'Whole','','data-avrow="whole" aria-expanded="'+on+'"'+(on?' aria-current="true"':''))
+  h+='<div class="avr-g'+(on?' avr-open':'')+'">'+avmRow('whole',avmIc(AVM_IC.man),'Whole',u?avmStg(st,'whole'):'','data-avrow="whole" aria-expanded="'+on+'"'+(on?' aria-current="true"':''))
    +(all||(on&&avmKept(u))?'<div class="avr-bd">'+avmKept(u)+(all?'<div class="avr-tags">'+all+'</div>':'')+'</div>':'')+'</div>'
    +avmField('above');}
  AV_AREAS.slice().sort(function(a,b){return BANDS.indexOf(b.b)-BANDS.indexOf(a.b);}).forEach(function(A){
   if(add&&add!==A.b)return;
-  var k=BANDS.indexOf(A.b), o=!AV.whole&&st.seat===A.b, s=r.unread?null:r.seats[k], f=u?null:avmFeel(A.b,r), tail='';
-  /* what a press shows, already on the row: this point's own number. No reading, no number */
-  if(u){if(s)tail='<b class="avr-no">'+avmPct(s.ig)+'</b>';}
+  var o=!AV.whole&&st.seat===A.b, f=u?null:avmFeel(A.b,r), tail='';
+  /* what a press shows, already on the row: this point's own stage. No reading, no stage */
+  if(u)tail=avmStg(st,A.b);
   else if(!o&&f)tail=esc(f)+avmFeelIc(f,20,1.8,'style="color:'+avmInk(A.b)+'"');
   h+='<div class="avr-g'+(o?' avr-open':'')+'">'+avmRow('pt|'+A.k,avmPt(A.b),A.nm,tail,
     'data-avrow="'+esc(A.b)+'" aria-expanded="'+o+'"'+(o?' aria-current="true"':'')+avmTip(A.nm,unpackOf('avatar point '+A.nm.toLowerCase())))+(o?'<div class="avr-bd">'+avmTagBody(st,A.b)+'</div>':'')+'</div>';});
@@ -169,16 +178,20 @@ function avmOpens(){
  var s=avmPur().sides||{}; o.b=AVP_ORDER.filter(function(k){return (s[k]||[]).some(function(x){return x&&String(x).trim();});})[0]||null;}
 
 /* ---------------- the whole menu ---------------- */
+/* a section's small heading, the Field's, with the lit tile's name: no tile carries a word of its own */
+function avmHead(t,lit){return '<div class="fr-h">'+esc(t)+(lit?'<span class="avr-lit">'+esc(lit)+'</span>':'')+'</div>';}
 function avmHTML(st){
  var m=avmMode(), tile=function(k,nm,tip){
-  var on=m===(k==='questions'?'refine':k);
-  return avmBtn('lb avr-tile'+(on?' avr-on':''),'tile|'+k,avmSv(AVM_IC[k==='avatar'?'man':k],21,1.8)+'<span>'+nm+'</span>',
-   'data-avtile="'+k+'" aria-pressed="'+on+'"'+(k==='questions'&&document.body.classList.contains('avq-wait')||k==='quest'&&questWaiting()?' data-avq="wait"':'')+(k==='quest'&&questWaiting()?' aria-label="Quest. A quest is waiting."':'')+avmTip(nm,tip));};
- return '<div class="avr-strip lb-row"><div class="avr-tiles" role="group" aria-label="Avatar">'+tile('avatar','Avatar','Your seven points, and who you are becoming.')+tile('purpose','Boundary','What is yours to protect, side by side.')
-   +tile('quest','Quest',questWaiting()?'A quest is waiting for your answer.':unpackOf('quest'))+tile('questions','Refine CQ','Questions that refine your coherence.')+'</div>'
-  +'<div class="avr-lays" role="group" aria-label="Layers">'+AV_LAYERS.map(function(L){var on=avLayOn(L.k);
-   return avmBtn('lb avr-lay'+(on?' avr-on':''),'lay|'+L.k,'<svg class="avr-ln" viewBox="0 0 22 18" width="21" height="18" aria-hidden="true">'+AVM_LAY[L.k][1]+'</svg><span>'+esc(L.nm)+'</span>',
-    'data-avlay="'+L.k+'" aria-pressed="'+on+'"'+avmTip(L.nm,unpackOf(L.term)));}).join('')+'</div></div>'
+  var on=m===(k==='questions'?'refine':k), wait=k==='quest'&&questWaiting();
+  return avmBtn('lb avr-tile'+(on?' avr-on':''),'tile|'+k,avmSv(AVM_IC[k==='avatar'?'man':k],20,1.8),
+   'data-avtile="'+k+'" aria-label="'+(wait?'Quest. A quest is waiting.':nm)+'" aria-pressed="'+on+'"'+(k==='questions'&&document.body.classList.contains('avq-wait')||wait?' data-avq="wait"':'')+avmTip(nm,tip));};
+ var lit=AV_LAYERS.filter(function(L){return avLayOn(L.k);}).map(function(L){return L.nm;}).join(', ');
+ return '<div class="avr-strip"><div class="fr-s">'+avmHead({avatar:'Avatar',purpose:'Boundary',quest:'Quest',refine:'Refine CQ'}[m],'')
+  +'<div class="lb-row avr-tiles" role="group" aria-label="Avatar">'+tile('avatar','Avatar','Your seven points, and who you are becoming.')+tile('purpose','Boundary','What is yours to protect, side by side.')
+   +tile('quest','Quest',questWaiting()?'A quest is waiting for your answer.':unpackOf('quest'))+tile('questions','Refine CQ','Questions that refine your coherence.')+'</div></div>'
+  +'<div class="fr-s">'+avmHead('Energetics',lit)+'<div class="lb-row avr-lays" role="group" aria-label="Layers">'+AV_LAYERS.map(function(L){var on=avLayOn(L.k);
+   return avmBtn('lb avr-lay'+(on?' avr-on':''),'lay|'+L.k,'<svg class="avr-ln" viewBox="0 0 22 18" width="20" height="18" aria-hidden="true">'+AVM_LAY[L.k][1]+'</svg>',
+    'data-avlay="'+L.k+'" aria-label="'+esc(L.nm)+'" aria-pressed="'+on+'"'+avmTip(L.nm,unpackOf(L.term)));}).join('')+'</div></div></div>'
   +'<div class="avr-low avr-'+m+'">'
   +(m==='purpose'?avmPurpose():m==='quest'?avmQuest():m==='refine'?avmRefine(st):avmAvatar(st))+'</div>';}
 /* drawn whole on every paint. What is being typed, the scroll and the focus come through it */

@@ -94,13 +94,29 @@ function avInsQuest(own){
  var L=questList('main'), due=own&&questWaiting(), d=due&&due.def.kind==='main'?due.def:L[QST.sel]||L[0]; if(!d)return null;
  var v=d.levels.filter(function(y){return y.n===QST.lv[d.id];})[0]||d.levels[0]; return {h:d.title,d:last(v.practices).say};}
 
+/* WHAT PULLS ON IT, and the chain as it moves: the heaviest feeling really held there, the named saboteur whose parts hold
+   that address, and the complex that saboteur is part of. Only links the record has; an inferred or overshot pattern is not
+   named */
+function avInsLinks(r,n){
+ var o={f:n.cf, sab:null, cx:null};
+ o.sab=r.sabs.filter(function(s){return !s.unnamed&&!s.over&&leaves(s).indexOf(n)>=0;})[0]||null;
+ if(o.sab)o.cx=r.cxs.filter(function(c){return c.parts.some(function(p){return p.nm===o.sab.nm;});})[0]||null;
+ return o;}
+/* the furthest along and where it slows, by the number a person would be shown; a tie names nobody */
+function avInsEnds(r){
+ var v=BANDS.map(function(b,k){return {b:b, n:+avmPct(r.seats[k].ig)};}).sort(function(a,b){return a.n-b.n;});
+ return {low:v[0].n<v[1].n?v[0].b:null, top:v[6].n>v[5].n?v[6].b:null};}
+
 /* ---------------- what it says ---------------- */
 function avInsRead(st){
  var r=st.r, key=avInsKey(st), up=avmUp(), av=avmMode()==='avatar', own=avOwn(), sub=av&&avInsSub(key), at=AV_OF[key]?key:sub?avArchByName(sub.a).b:null, rel=av&&!up;
  var o={key:key, sub:sub, at:at, rel:rel, ab:at&&!sub?AV_OF[at].about.charAt(0).toUpperCase()+AV_OF[at].about.slice(1):'', low:null, nm:sub?sub.k:at?AV_OF[at].nm:{whole:'Whole',purpose:'Boundary',quest:'Quest',refine:'Refine CQ'}[key], num:[], h:'', q:'', d:'', go:null};
  if(r.unread){o.h='Not read yet.'; o.go={k:'cq',t:'Refine CQ'}; return o;}
  var k=at&&!sub?BANDS.indexOf(at):-1, s=avInsSay(st,key,up)||{}, f=rel&&!sub?avInsOne(st,key,at,s):null, pct=avmPct;
- if(!sub&&key!=='purpose'&&key!=='quest'){
+ /* a point, or the whole of them: a stage and no percent (2 January 2027) */
+ var pt=av&&!sub&&(!!AV_OF[key]||key==='whole');
+ if(pt)o.ab='';
+ if(!sub&&!pt&&key!=='purpose'&&key!=='quest'){
   o.num.push(k>=0&&rel?[pct(r.seats[k].weight),'Charge']:[k>=0?pct(r.seats[k].ig):String(Math.round(+r.CQ||0)),'Coherence']);
   if(f)o.num.push([avmFeelIc(f.f,30,2),avInsCap(f.w)]);
   else if(key==='whole'&&up&&st.overall!==null)o.num.push([fmtPct('whole',st.overall*100),'Becoming']);}
@@ -116,6 +132,17 @@ function avInsRead(st){
   if(!sub)o.d=avInsPair(at,true);
   if(o.d)o.go={k:'did',n:at,t:'Mark it done',did:avInsDid(at)};}
  avInsFill(o,st,s,up,own);
+ if(pt){
+  if(up){o.stg=avStageOf(st,key);
+   /* a written line or the day's line wins; otherwise the stage's own. A point's question goes with its answer button */
+   if(!s.h){if(o.go&&o.go.k==='ask')o.d=o.h; o.h=o.stg.line;}
+   var pf=at?avmFeel(at,r):avInsFeel(r), pn=pf?avInsHeavy(at,pf):null, L=pn?avInsLinks(r,pn):null;
+   if(L&&L.sab)o.pull=avInsCap(insNoun(pf))+', and it feeds '+L.sab.nm+'.';
+   if(key==='whole'){var E=avInsEnds(r);
+    o.far=(E.top?AV_OF[E.top].nm+' is furthest along.':'')+(E.top&&E.low?' ':'')+(E.low?AV_OF[E.low].nm+' is where it slows down.':'');
+    /* the day's line keeps its own one thing to do (tools/cqday.js): it belongs to the line */
+    if(E.low&&!(o.go&&o.go.k==='day')){o.go={k:'low',n:E.low,t:'Open '+AV_OF[E.low].nm}; o.d='';}}}
+  else{if(heavy){o.chain=avInsLinks(r,heavy); if(hit&&hit.n===heavy)o.chain.w=hit.w;} if(!o.h)o.h=avStageOf(st,key).line;}}
  /* their own term, from the side that is open on the left, where nobody wrote a line about it */
  if(key==='purpose'&&!o.h){var term=avInsTerm();
   if(term)o.q='\u201c'+term+'\u201d';
@@ -123,7 +150,7 @@ function avInsRead(st){
   else if(own&&!term)o.go={k:'side',t:'Add a boundary'};}
  if(!o.q&&at&&!sub){var w=avInsWords(at,up,f&&f.f)||(rel&&own?avInsPair(at,false):''); if(w)o.q='\u201c'+w+'\u201d';}
  /* Whole quotes them too, where no line stands: a person who has told their story is shown it was heard */
- else if(!o.q&&!o.h&&own&&key==='whole'){var said=avInsWords(null,up,f&&f.f); if(said)o.q='\u201c'+said+'\u201d';}
+ else if(!o.q&&!(pt?s.h:o.h)&&own&&key==='whole'){var said=avInsWords(null,up,f&&f.f); if(said)o.q='\u201c'+said+'\u201d';}
  return o;}
 function avInsArt(o,st){
  var k=BANDS.indexOf(o.at);
@@ -140,20 +167,34 @@ function avInsKept(up){
  var rows=up?(be?[be]:[]):shed?shed.split(/;\s+/):[];
  return '<section class="avi-kept" data-avw="'+(up?'be':'shed')+'"><h3 class="pm-eye">'+(up?'Who you want to become':'What is holding you back')+'</h3>'
   +(rows.length?'<ul class="avi-c">'+rows.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p class="avi-c">Tell SeaQ, and it shows here.</p>')+'</section>';}
+/* the chain in the app's own marks, each with its name */
+function avInsChain(c){
+ var one=function(k,mark,nm){return '<span class="avi-ln" data-avlink="'+k+'">'+mark+'<b>'+esc(nm)+'</b></span>';};
+ var pm=function(d){return '<svg class="avr-ln" viewBox="0 0 24 24" width="20" height="20" stroke-width="1.6" aria-hidden="true"><path d="'+d+'"/></svg>';};
+ var h=[one('feeling',avmFeelIc(c.f,20,1.6),avInsCap(c.w||insNoun(c.f)))];
+ if(c.sab)h.push(one('saboteur',pm(sabSign(c.sab.nm)||CHAINGLYPH.sab),c.sab.nm));
+ if(c.cx)h.push(one('complex',pm(CHAINGLYPH.cx),c.cx.nm));
+ return '<div class="avi-chain">'+h.join('<span class="avi-to" aria-hidden="true">\u203a</span>')+'</div>';}
+function avInsStage(o){
+ var s=o.stg; return '<div class="avi-stg" data-avstage="'+s.i+'">'+avSteps(s.i,o.at?avmInk(o.at):'')+'<div class="avi-sw"><b class="avi-word">'+s.word+'</b><span class="avi-num" aria-label="Coherence '+avmPct(s.v)+'">'+avmPct(s.v)+'</span></div></div>';}
 function avInsHTML(st){
  var o=avInsRead(st), g=o.go, big=function(x){return x[0].charAt(0)==='<'?'<b class="avi-f">'+x[0]+'</b>':'<b>'+esc(x[0])+'</b>';};
  return '<div class="avi" id="insrd" data-avikey="'+esc(o.key)+'"><div class="avi-hero avi-c"><div class="avi-hd">'+avInsArt(o,st)+'<div class="avi-nm">'+esc(o.nm)+'</div></div><div>'+(o.ab?'<p class="avi-ab">'+esc(o.ab)+'</p>':'')
+  +(o.stg?avInsStage(o):'')+(o.chain?avInsChain(o.chain):'')
   +(o.num.length?'<div class="avi-ns">'+o.num.map(function(x){return '<div>'+big(x)+'<span>'+esc(x[1])+'</span></div>';}).join('')+'</div>':'')+'</div></div>'
-  +(o.key==='whole'?avInsKept(avmUp()):'')
   /* the day's line is SeaQ's writing and is marked so: its own colour, what that means on hover, tap and focus. No icon (rule 322) */
-  +(o.h?o.ai?'<h2 data-day="line"><span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--am,var(--ink)))">'+esc(o.h)+'</span></h2>':'<h2>'+esc(o.h)+'</h2>':'')+(o.q?'<div class="avi-q avi-c">'+esc(o.q)+'</div>':'')
+  +(o.h?o.ai?'<h2 data-day="line"><span class="src-ai" tabindex="0" data-tip-k="SeaQ" data-tip="SeaQ wrote this from your record." style="color:color-mix(in srgb,var(--accent) 58%,var(--am,var(--ink)))">'+esc(o.h)+'</span></h2>':'<h2>'+esc(o.h)+'</h2>':'')
+  +(o.far?'<p class="avi-far">'+esc(o.far)+'</p>':'')
+  +(o.pull?'<div class="avi-pull"><span>What pulls on it</span><p>'+esc(o.pull)+'</p></div>':'')+(o.key==='whole'?avInsKept(avmUp()):'')+(o.q?'<div class="avi-q avi-c">'+esc(o.q)+'</div>':'')
   +(o.low?'<button type="button" class="avi-low avi-c" data-avlow="'+esc(o.low)+'">'+avmPt(o.low)+'<span><i>Lowest</i>'+esc(AV_OF[o.low].nm)+'</span><b>'+avmPct(st.r.seats[BANDS.indexOf(o.low)].ig)+'</b></button>':'')
-  +(g?'<div class="avi-go'+(o.d?' avi-c':' avi-b')+'">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
+  +(g?'<div class="avi-go avi-b">'+(o.d?'<span>'+esc(o.d)+'</span>':'')
    +'<button type="button" class="avi-bt'+(g.did?' avi-did':'')+'" data-avi="'+g.k+'"'+(g.n!==undefined?' data-avin="'+esc(String(g.n))+'"':'')+(g.k==='did'||g.k==='try'||g.k==='qdid'?' aria-pressed="'+!!g.did+'"':'')+'>'+(g.did?avmSv(AVM_IC.tick,18,2.6)+'Done':esc(g.t))+'</button></div>':'')+'</div>';}
 
 /* ---------------- the press ---------------- */
 var AVI_DO={
  rel:function(n){relOpen([+n]);},
+ /* Whole's button: the lowest point, as its own row opens it */
+ low:function(b){AVM_DO.pt(AV_OF[b].k);},
  cq:function(){cqTalkPress();},
  talk:function(){AVM_DO.talk(); renderAvatar();},
  day:function(n){mirrorDayGo(n);},
