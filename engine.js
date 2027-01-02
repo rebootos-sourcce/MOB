@@ -10483,6 +10483,159 @@ const QR_CUE={
 const QR_GEN_TIP='SeaQ wrote this line from the Quick Release rules. Lines without the mark are from the Quick Release set.';
 const QR_GEN_TIP_YOU='SeaQ wrote this line from the Quick Release rules, around words you typed.';
 /* ============================================================
+   THE QUICK RELEASE SUBJECTS. 2 January, P0. His words: "I just typed in the
+   subject, I judge myself and think I'm ugly. And what came up was something
+   not based on that. It came up with the subject on loneliness."
+   The generator chose one of seven patterns and then walked state words shared
+   by every subject (C3_STATE, which carries "lonely"), so two different
+   sentences said the same lines and none of them was about what was typed.
+   Each row here owns its words: how it is heard (cue), the address it releases
+   when the words name none (at), its pattern (set), the situations it happens
+   in (trig) and its pairs, "release state|truth state". A truth is said with
+   its release line's own situation, so it is that line turned over. A release
+   state finishes "I am releasing ... that I am", a truth state finishes "I know
+   that I am", three words at most so the whole truth stays inside eight. No
+   line borrows from another row. Lines are ours, never the person's, so they
+   are safe to send to the voice (AR-22). The first pairs name the subject,
+   because they are the first lines a person hears.
+   A cue is a regular expression over normMap's form: lower case, no
+   apostrophe, misspellings written in.
+   ============================================================ */
+const QR_SUBJECT=[
+{id:'judge',set:'shame',at:46,
+ cue:'judg\\w* (?:my ?self|me\\b)|jud?ge?ing (?:my ?self|me)|hard on (?:my ?self|me)|(?:critici[sz]\\w*|pick\\w* (?:on|at)) my ?self|inner critic|beat\\w* (?:my ?self|me) up|self critical',
+ trig:['in my own head','when I look back','when I get something wrong','when I replay my day','when nobody else would mind','when I hear my voice','when I compare myself','when the day ends','when I see a photo','before anyone else says anything'],
+ pairs:'judging myself|fair to myself;hard on myself|gentle with myself;picking myself apart|whole as one;marking myself down|allowed to learn;my harshest critic|on my side;quick to fault myself|slower to blame;scolding myself|speaking kindly inside;ashamed of small slips|free to slip;measuring every move|free to move;keeping score against myself|done keeping score;sharp with myself|soft with myself;sure I got it wrong|enough for today'},
+{id:'look',set:'shame',at:46,
+ cue:'(?:dont|do not) like (?:the way |how )i look\\w*|(?:dont|do not) like my (?:body|face|looks)|ugl(?:y|ie|ey|lyness)|ugley|(?:how|the way) i look\\w*|(?:i )?look (?:so )?(?:bad|awful|gross|horrible|terrible|disgusting)|fat|overweight|(?:hate|dislike|ashamed of|embarrassed by|embarrassed about|disgusted by|disgusted with) (?:my )?(?:own )?(?:body|face|skin|looks?|nose|belly|stomach|thighs|weight|apper?ance|appea?rance)|my (?:body|face|weight|looks|appearance) (?:is|looks) (?:so )?(?:wrong|bad|gross|disgusting|awful)|on (?:my )?appearance|not (?:pretty|attractive|beautiful|handsome)(?: enough)?|unattractive',
+ trig:['when I face the mirror','when I see a photo','when I get dressed','when someone looks at me','when I compare my body','when I enter a room','when clothes feel tight','when a camera comes out','when I undress','when I catch my reflection'],
+ pairs:'ugly|fine to see;ashamed of how I look|home in myself;judging my face|easy on myself;hating my body|friends with myself;sure my body is wrong|grateful and upright;picking at my looks|more than looks;hiding how I look|allowed in view;disgusted by my shape|easy with shape;measuring my body|free of measuring;shrinking from mirrors|able to look;convinced others find me plain|worth looking at;punishing my body|caring for it'},
+{id:'enough',set:'unworthiness',at:44,
+ cue:'not (?:good |smart |strong )?(?:enou?gh?|enuf|enogh)|never (?:good )?enou?gh?|(?:am|im) not good|(?:just|only) average|not special|inadequate|worthless|useless(?! (?:parent|mum|mom|mother|father|dad|partner|husband|wife))|feel (?:so )?less than|doubt\\w* (?:my ?self|my abilit\\w+)|self doubt',
+ trig:['when I measure myself','when others do better','when I try something new','when praise comes','when I fall short','when I read my list','when someone asks for more','when I doubt my skill','at the start of work','when I compare my life'],
+ pairs:'not good enough|good enough today;never quite enough|enough as this;less than other people|equal to others;doubting what I can do|able to try;small beside others|my own size;sure it will not count|someone who counts;discounting what I did|owning it;chasing a higher bar|done for today;plain and passed over|worth noticing;useless sitting down|worthy while resting;behind everyone else|on my path;short of what is needed|bringing real things'},
+{id:'stupid',set:'shame',at:85,
+ cue:'stupid|stoopid|stuped|dumb|(?:an )?idiot|not (?:very )?(?:smart|clever|bright|intelligent)|(?:im|am) (?:so )?(?:slow|thick)',
+ trig:['when I do not understand','when I ask a question','when I make a mistake','when others answer first','when I read instructions','when someone explains twice','when numbers come up','when a group listens','when I forget something','when I learn something new'],
+ pairs:'feeling stupid|able to learn;sure my mind is slow|at my pace;scared of sounding dumb|free to ask;hiding that I\x27m lost|allowed not to;calling myself an idiot|speaking fairly inside;ashamed to ask again|fine asking again;pretending to follow|honest about it;frozen by not knowing|curious right here;comparing how fast I think|in no race;dismissing my own ideas|worth hearing out;braced to be laughed at|steady either way;convinced others are smarter|bright my way'},
+{id:'deserve',set:'unworthiness',at:44,
+ cue:'(?:do not|dont|doesnt|never) (?:really )?(?:deserve?|diserve|deserv)\\w*|not deserving|undeserving|(?:am|im) not worthy|unworthy(?! without)|not deserving it',
+ trig:['when something good arrives','when someone is kind','when a gift arrives','when work goes well','when I could be happy','when I spend on myself','when help is offered','when I get praise','when life is quiet','when I win something'],
+ pairs:'not deserving good things|allowed good things;pushing happiness away|holding it gently;sure success is not mine|claiming it;guilty for having enough|at ease having;waiting for it to go|here with it;paying for every joy|free to enjoy;turning down kindness|able to receive;shrinking a good moment|letting it land;owing for what I get|not in debt;last in line for kindness|in line too;suspicious of my own luck|glad of it;unworthy of care|worth caring for'},
+{id:'fail',set:'fear',at:45,
+ cue:'(?:i will|i am going to|i might|i could|i am gonna|im going to|im gonna|ill|going to) fail\\w*|fear of fail\\w*|(?:scared|afraid|terrified) (?:of|to) (?:fail\\w*|getting it wrong)|failure(?! is not)|fail(?:ing|ed|s)?(?! (?:to|me|as|my)\\b)|(?:am|im) (?:a )?fail\\w*|going to mess (?:it |this )?up|mess\\w* (?:it |everything )up',
+ trig:['when I start something','when the stakes are high','before a test','when people count on me','when I fall behind','when I think about failing','when the result is due','before I try','when something goes wrong','when I look ahead'],
+ pairs:'sure I will fail|able to try;scared of failing|steady while trying;treating one miss as ruin|able to recover;frozen before I start|free to begin;expecting it to fall apart|doing one step;ashamed of past tries|taught by them;holding back my effort|willing to try;watching for the mistake|watching the work;dreading the result|more than results;giving up early|able to continue;sure there is one chance|allowed another go;carrying an old loss|starting fresh'},
+{id:'think',set:'shame',at:31,
+ cue:'(?:what )?(?:other )?(?:people|others|everyone|they) (?:will |might |would )?(?:think|thinks|say)(?: (?:of|about) me)?|(?:others|other peoples|peoples) opinion\\w*|(?:need|seek|seeking|needing|without) approval|judged|(?:people|they|everyone) (?:are |will )?(?:judg\\w+|laugh\\w* at me)|embarrass\\w*(?! (?:by|about) (?:my )?(?:body|face|looks|weight))',
+ trig:['when I wonder','when I enter a room','when someone goes silent','after I speak','when I post something','when I wear something new','when someone frowns','when I say no','when I\x27m being watched','after a gathering'],
+ pairs:'ruled by what people think|guided by myself;scared of being judged|seen and steady;reading faces for blame|looking kindly around;changing myself to please|the same person;needing approval to act|free to act;replaying what I said|done with it;sure they are laughing|unsure and steady;holding in what I like|free to like;worried how it looked|at ease anyway;handing others my worth|keeping my worth;rehearsing to seem right|allowed to fumble;hiding from opinions|bigger than opinions'},
+{id:'heard',set:'rejection',at:65,
+ cue:'(?:not|never) (?:being |feel )?(?:heard|listened to)|(?:no ?one|nobody|noone|they|he|she) (?:ever )?(?:listen|hear)s?|(?:doesnt|dont|do not|does not|never) (?:listen|hear)\\w*(?: to)? me|my (?:words|voice|opinion)s? (?:dont|do not|doesnt|never) (?:hold value|matter|count)\\w*|unheard|talk\\w* over me|ignor\\w+ me|(?:am|im|being|get) ignored|invisible|(?:afraid|scared) to (?:express|speak|say)\\w*|(?:cant|cannot) say what i (?:mean|feel)',
+ trig:['when I speak up','when someone talks over me','when my words get skipped','when I have a point','when the room moves on','when I repeat myself','when I ask for attention','when no reply comes','when I disagree','before I say it'],
+ pairs:'not being heard|worth hearing;talked over|able to finish;sure my words hold no weight|speaking with weight;swallowing what I mean|free to speak;shrinking my voice|using my voice;giving up halfway through|finishing my point;angry at being skipped|firm and calm;afraid to say it plainly|clear and plain;repeating until I go quiet|heard by myself;expecting no one to listen|open to hearing;holding words in my throat|loose in throat;overlooked in the talk|part of it'},
+{id:'alone',set:'rejection',at:53,
+ cue:'alone(?<!left me alone)|lonely|lonly|loney|loneli?ness|on my own(?! (?:side|list))|all by my ?self|(?:no ?one|nobody) (?:understands|gets) me|isolated|(?:have )?no (?:one|friends)(?! (?:listens|likes))',
+ trig:['when I\x27m alone','when the house is quiet','when evening comes','when others have plans','when my phone is silent','when I eat by myself','when something big happens','when I need someone','on a long weekend','when nobody understands me'],
+ pairs:'alone|in good company;lonely|close to myself;cut off from people|reaching out;sure no one is there|open to someone;missing having someone near|warm toward myself;hiding that I\x27m lonely|honest about it;on my own with it|allowed support;far from everyone|one step closer;not understood|worth understanding;better off shut away|able to open;waiting to be reached|free to reach;empty in a quiet room|here with myself'},
+{id:'left',set:'rejection',at:61,
+ cue:'(?:no ?one|nobody|noone|they|people|everyone) (?:really |ever )?(?:likes?|liks|loves?|wants?|chooses?|picks?|invites?) me|(?:no ?one|nobody) (?:really )?like(?:s)? me|(?:doesnt|dont|do not|does not) (?:like|want|include|invite) me|left (?:me )?out|excluded|(?:do not|dont|never) (?:belong|fit in)|not belong\\w*|not belonging|unwanted|unlike?able|unlovable|rejected|rejection|being reject\\w+',
+ trig:['when I\x27m not invited','when my post sits quiet','when a group closes up','when plans happen without me','when I join a group','when nobody chooses me','when someone pulls back','when I try to join','when my message sits unread','when I see them together'],
+ pairs:'sure nobody likes me|likeable to some;left out|welcome with myself;unwanted|worth wanting;the one not picked|choosing myself;outside the group|stepping in;bracing to be rejected|steady either way;sure I do not belong|belonging right here;pushing people away first|letting people near;trying too hard to fit|enough unforced;hurt by not being chosen|still worth choosing;reading a no everywhere|open to yes;hiding so nobody can refuse|seen and steady'},
+{id:'breakup',set:'grief',at:55,
+ cue:'break ?up|broke(?:n)? up|brok\\w+ (?:my )?heart|broken hearted|heart ?broken?|my ex|divorc\\w+|(?:he|she|they) left me|dumped|past ties|separat(?:ed|ion)',
+ trig:['when my ex comes up','when our song plays','when I pass our places','when I want to call','when night comes','when I see their name','when I remember good days','when I find their things','when they move on','when I wake up'],
+ pairs:'hurting from the breakup|mending slowly;holding on to what ended|setting it down;checking on my ex|back with myself;sure it was all my fault|fair about it;missing what we had|grateful and here;scared to love again|open in time;replaying the last fight|done arguing it;waiting for them to return|living my days;heartsick|gentle inside;unwanted since they left|whole as myself;tied to the old plans|free to plan;angry it ended this way|breathing through it'},
+{id:'died',set:'grief',at:55,
+ cue:'(?:mum|mom|dad|mother|father|nan|nana|gran|grandma|grandpa|granddad|brother|sister|son|daughter|husband|wife|partner|friend|dog|cat|baby) (?:has |have |just )?(?:died|die|passed(?: away)?|is gone|death)|died|passed away|passed on|funeral|grief|grieving|grieve\\w*|bereave\\w*|lost (?:my )?(?:mum|mom|dad|mother|father|nan|nana|gran|grandma|grandpa|brother|sister|son|daughter|husband|wife|friend|dog|cat|baby)|miss(?:ing)? (?:my )?(?:late )?(?:mum|mom|dad|mother|father|nan|nana|gran|grandma|grandpa)',
+ trig:['when I remember them','when their day comes round','when I have news','when I see their things','when their song plays','when the house is quiet','when others move on','when I hear their name','when I smell something familiar','when I go to bed'],
+ pairs:'missing someone who died|holding their memory;aching that they are gone|carrying their love;sorry for things unsaid|saying them now;guilty for laughing again|allowed to laugh;stuck on the last day|remembering whole years;angry they had to go|gentle when cross;lost without them|finding my way;scared of forgetting them|keeping them close;holding back my tears|free to cry;numb to keep going|able to feel;alone with the loss|allowed support;wishing for one more talk|grateful we talked'},
+{id:'anger',set:'anger',at:0,
+ cue:'angry|angrey|anger|mad at|furious|pissed(?: off)?|annoyed|raging|rage|livid|resent\\w*|(?:hate|cant stand|cannot stand) (?:him|her|them|my (?:boss|dad|mum|mom|ex|partner|husband|wife|brother|sister))',
+ trig:['when I think of them','when I hear it again','when they do it again','when I replay the fight','when they act fine','when I hear their voice','when nobody takes my side','when I must see them','when their name comes up','when I try to sleep'],
+ pairs:'angry at them|cool and clear;hot and heated|able to cool;replaying what they did|in my day;wanting them to pay|free of scorekeeping;clenched around the hurt|loose and steady;snapping at people nearby|careful with others;biting back the words|saying it calmly;sure they meant harm|unsure and calm;holding a grudge|putting it down;furious and stuck with it|moving under it;letting them run my mood|owning my mood;arguing with them in my head|quiet inside'},
+{id:'jealous',set:'unworthiness',at:44,
+ cue:'jealous\\w*|jelous\\w*|jealosy|envy|envious',
+ trig:['when they do well','when I see their news','when someone praises them','when I compare our lives','when I scroll their photos','when they get my wish','when we are all together','when I hear their plans','when I count the gaps','when their name comes up'],
+ pairs:'jealous of them|glad for mine;envious of what they have|building my own;sure they got my share|sure of room;comparing my life to theirs|living my life;sour at their good news|able to cheer;ashamed of feeling jealous|honest about wanting;behind in a race|running no race;wanting what is theirs|clear in wanting;small when they shine|bright as myself;counting what I lack|seeing my own;scared there is less for me|open to mine;pulling away from them|staying near'},
+{id:'guilt',set:'shame',at:46,
+ cue:'guilt\\w*|gilty|my fault|(?:bad|awful|terrible|sorry) (?:about|for) (?:what|something|things) i|(?:something|what) i (?:did|said) wrong|regret\\w*|i (?:hurt|let down|lied to|cheated on) \\w+',
+ trig:['when I replay it','when I see their face','when I try to sleep','when someone is kind','when the memory plays','when that day returns','when I could say sorry','when things go quiet','when I look back','when it comes up'],
+ pairs:'guilty for what I did|making amends;stuck on my mistake|learning from it;sure I\x27m a bad person|more than this;punishing myself for it|done punishing myself;hiding what happened|being honest;wishing I could undo it|acting well now;sorry over and over|sorry and moving;unable to forgive myself|open to forgiving;dreading being found out|steady with truth;carrying all the blame|holding my share;ashamed of who I was|growing past then;paying with my own rest|allowed to rest'},
+{id:'worry',set:'fear',at:45,
+ cue:'worr(?:y|ie|ying|ied|ies)\\w*|woried|over ?think\\w*|(?:cant|cannot) stop thinking|racing (?:thoughts|mind)|mind (?:wont|will not) stop|anxious|anxiety|nervous|what ifs?',
+ trig:['when the worry starts','when I lie awake','when I wait for news','when plans are unsure','when my mind runs ahead','when I check again','before something new','when it is quiet','when I wake early','when someone is late'],
+ pairs:'worrying and unable to stop|able to pause;overthinking every side|fine not knowing;running through what ifs|here right now;sure the worst is coming|open to okay;checking again and again|done checking;tight with worry|loose and breathing;solving what has not happened|meeting today only;chasing one thought around|letting it pass;braced for bad news|steady for news;awake with my mind racing|resting my mind;unable to decide|able to choose;sure worry keeps things safe|safe without worrying'},
+{id:'money',set:'fear',at:35,
+ cue:'money|mony|bills?|debts?|rent|mortgage|broke(?! (?:up|my))|cant afford|cannot afford|financ\\w+|savings|material gain',
+ trig:['when I think about money','when a bill arrives','when I check my account','when the rent is due','when I spend anything','when others talk about pay','when something breaks','when I see my debt','when the month ends','when I plan ahead'],
+ pairs:'scared about money|calm with numbers;sure it will run out|taking one week;ashamed of what I owe|honest about it;dodging my bank account|able to look;tight about every cent|careful and breathing;guilty for spending|fair when spending;measuring my worth in money|worth beyond money;behind where I should be|starting from here;frozen by the bills|able to act;sure there is no way|open to options;hiding money trouble|able to ask;awake counting costs|able to rest'},
+{id:'work',set:'anger',at:12,
+ cue:'(?<!group )work(?:ing|load)?(?! out)|job|boss|deadlines?|(?:(?:no|not enough) time|(?:dont|do not) have (?:the |enough )?time)|too busy|burn(?:t|ed)? ?out|overwork\\w*|career|office',
+ trig:['when work piles up','when my boss messages','when a deadline moves','when I check email','when I want to stop','when the day starts','on Sunday night','when I take a break','when someone adds more','when I get home'],
+ pairs:'stressed about work|steady at work;buried under work|on one task;sure my job is all of me|more than work;racing the clock|moving at pace;short of time|using this minute;working past my limit|able to stop;dreading the next message|answering later;scared to fall behind|caught up enough;saying yes to extra|saying no calmly;carrying work home|home when home;guilty for resting|rested without guilt;worn down by the job|able to refill'},
+{id:'control',set:'anger',at:54,
+ cue:'control\\w*|all on me|(?:have|got|need) to do (?:it|everything)(?: all)?(?: my ?self)?|do it (?:all )?my ?self|if i want (?:something|it) done|(?:cant|cannot|never) ask (?:for )?help|asking for help|carry(?:ing)? (?:it all|everything|it alone|my (?:own )?burdens)|my own burdens|everything (?:is )?(?:up to|depends on) me',
+ trig:['when it lands on me','when someone offers help','when plans change','when I cannot steer it','when others do it differently','when something could slip','before I hand over','when I\x27m tired','when the list grows','when nobody else starts'],
+ pairs:'carrying it all on me|sharing the load;gripping to stay in charge|easing my grip;sure it falls without me|one of many;unable to ask for help|able to ask;doing it all myself|handing some over;checking what others did|trusting their way;tense when plans change|able to bend;holding every loose end|setting some down;afraid to lose my grip|steady letting go;last one able to stop|allowed to stop;fixing what is not mine|keeping my part;managing how it goes|letting it unfold'},
+{id:'relax',set:'fear',at:4,
+ cue:'(?:cant|cannot|can not|unable to|hard to|never) (?:just |ever )?(?:relax\\w*|rest|switch off|slow down|sit still|unwind)|afraid to (?:let go and )?relax|relax\\w*|(?:unsafe|not safe) when i rest|slow(?:ing)? down|always (?:on edge|tense|wired)',
+ trig:['when I try to settle','when I sit down','when there is nothing due','on a day off','when I lie in bed','when the room is quiet','when someone says to rest','when I\x27m on holiday','after a long day','when my hands are free'],
+ pairs:'unable to relax|easing into rest;wired when I stop|settling when still;guilty doing nothing|allowed to pause;scanning for the next job|done for now;sure rest is wasted time|refilled by rest;holding my body ready|letting muscles drop;restless in the quiet|calm in quiet;filling every gap|leaving some space;afraid of slowing down|safe at slower;half asleep and on alert|resting fully;earning every break|free to break;tight in my own downtime|loose and unhurried'},
+{id:'trust',set:'fear',at:78,
+ cue:'(?<!to be )trust\\w*|rely\\w*|depend(?:ing)? on (?:others|people|anyone)|let(?:ting)? (?:others|people|anyone|them|someone) (?:get )?(?:too )?close|getting close|(?:lied|cheated) (?:to |on )me|betray\\w*|suspicious',
+ trig:['when trust is needed','when someone gets close','when a promise is made','when a reply is slow','when plans rely on others','when someone is nice','when I share something private','when stories do not match','when I lean on someone','when old letdowns return'],
+ pairs:'unable to trust people|trusting in steps;sure they will let me down|open to seeing;guarded when people get close|choosing closeness;testing the people I love|asking plainly;checking for lies|calm while watching;holding everything back|sharing a little;scared to rely on anyone|leaning a little;waiting for the trick|here for now;blaming new people for old hurt|fair to them;safe only at a distance|safe nearer too;doubting every kind word|accepting some kindness;keeping one foot out|fully here'},
+{id:'habit',set:'anger',at:17,
+ cue:'addict\\w*|(?:a |bad |this |my )habit|habit i|(?:cant|cannot|can not) (?:stop|quit|give up) (?!thinking|overthinking|worry|worrying|crying|judging|feeling|being|comparing|caring)\\w+|keep (?:doing it|going back to)|(?:drink|smok|vap|gambl|scroll|bing)(?:e|es|ed|ing)?(?: too much)?|porn',
+ trig:['when the urge hits','when I\x27m bored','when stress climbs','late at night','when I pass that spot','after a hard day','after I promised to stop','when my hand reaches','when others are doing it','when I slip'],
+ pairs:'stuck in a habit|able to pause;pulled hard by the urge|riding the urge;sure I cannot stop|able to delay;reaching without thinking|noticing my hand;ashamed of doing it again|starting again now;hiding how often|honest with myself;using it to go numb|feeling this safely;promising and then slipping|still trying;run by the craving|bigger than craving;angry at my own habit|patient with change;empty without it|finding other things;certain one slip ruins it|back on track'},
+{id:'parent',set:'shame',at:44,
+ cue:'(?:bad|terrible|awful|rubbish|horrible|lousy|useless|crap) (?:parent|mum|mom|mother|dad|father|partner|husband|wife|girlfriend|boyfriend)|fail(?:ing)? (?:as a |my )(?:parent|mum|mom|dad|partner|kids|children|family)|(?:yell|shout|snap)\\w* at (?:my )?(?:kids?|child|children|son|daughter|partner|husband|wife)',
+ trig:['when I lose my patience','when my kid is upset','when my partner goes quiet','when I miss something important','when I compare other families','when I\x27m too tired','after I raise my voice','when I choose my phone','when someone needs more','at bedtime'],
+ pairs:'sure I\x27m a bad parent|a caring parent;failing the people at home|showing up again;guilty for being short|able to repair;a poor partner in my eyes|learning to love;never patient enough|patient again now;ashamed of my tone|saying sorry;comparing my home|tending my home;sure they deserve someone better|wanted as myself;stretched past my limit|allowed a break;replaying how I snapped|softer next moment;scared I\x27m doing damage|offering real care;carrying every bit of blame|allowed support'},
+{id:'stuck',set:'anger',at:11,
+ cue:'stuck|stuk|trapped|going nowhere|(?:cant|cannot|can not) move (?:forward|on)|moving forward|frozen|in a rut|no way (?:out|forward)',
+ trig:['when I feel stuck','when I picture next year','when a choice waits','when others move ahead','when nothing changes','when I try to start','when I think of leaving','when the same day repeats','when someone asks my plans','when a door opens'],
+ pairs:'stuck|able to move;trapped where I sit|finding a door;frozen at the choice|choosing one;going round in circles|stepping out;scared to move forward|safe taking steps;sure nothing will change|changing one thing;waiting for permission|free to begin;heavy when I try|lighter in motion;blaming myself for standing still|starting from here;holding to the known|curious about new;out of ideas|open to one;behind on my own life|living it now'},
+/* weak: "afraid" alone says nothing about what of, so it gives way to any subject that does */
+{id:'unsafe',set:'fear',at:1,weak:'(?:scared|afraid|frightened|terrified)',
+ cue:'(?:not|never) (?:feel )?safe(?! when i rest)|unsafe(?! when i rest)|(?:afraid|scared) of (?:everything|the dark)|in the dark|taking risks|guard (?:my ?self|up)|on (?:my )?guard|stay alert|always (?:be )?alert|on alert|scared|afraid|frightened|terrified',
+ trig:['when I\x27m afraid','when the lights go off','when something is new','when a noise comes','when I take a risk','when I lower my guard','when I walk at night','when a stranger is near','when I cannot see ahead','when my body braces'],
+ pairs:'afraid and not safe|safe right now;scared of what might happen|here and breathing;on guard all the time|able to soften;sure danger is close|checking and settling;jumpy at small things|steadier each breath;frightened of the dark|calm in dimness;dodging any risk|trying small steps;watching every door|at rest enough;braced for harm|unclenching;small beside the threat|bigger than threat;unable to look away|free to rest;keeping myself shut in|stepping out'},
+{id:'perfect',set:'unworthiness',at:40,
+ cue:'perfect\\w*|(?:cant|cannot|can not|must not) (?:make|get) (?:a )?(?:mistakes?|(?:it )?wrong)|mistakes?|(?:need|have|got) to be right|being right|(?:always )?have (?:all )?the answers|having the answers|feedback|failure is not an option',
+ trig:['when it must be perfect','when I make a mistake','when someone corrects me','when I do not know','when I hand work over','when feedback arrives','when someone disagrees','when a question comes','when time runs short','when I check it again'],
+ pairs:'needing it to be perfect|fine with finished;scared of one mistake|correcting it calmly;needing to be right|safe being wrong;sure I must know everything|free not knowing;stung by any feedback|using it;redoing what was fine|done when done;hiding my errors|open about errors;holding back unfinished work|sharing early drafts;defending every point|curious about theirs;harsh over small flaws|easy with flaws;tense about being caught out|steady when unsure;sure love needs perfect|loved while unfinished'},
+{id:'first',set:'unworthiness',at:3,
+ cue:'put(?:ting)? my ?self first|selfish|(?:need|have) to be needed|needing to be needed|(?:cant|cannot|can not) say no|people pleas\\w*|(?:everyone|others) (?:else )?(?:comes? )first',
+ trig:['when I put myself first','when someone asks again','when I want to rest','when I say no','when nobody needs me','when I choose for me','when others are upset','when I spend time alone','when I\x27m tired','when a favour is asked'],
+ pairs:'selfish for choosing me|allowed a turn;last on my own list|on the list;needing to be needed|worthy without jobs;saying yes while tired|saying no calmly;fixing others to matter|already mattering;guilty for my own needs|honest about needs;running on empty for others|filling up first;scared they will be cross|steady if cross;hiding what I want|free to want;giving more than I have|giving what fits;responsible for every mood|keeping my mood;lost in what others want|back with mine'},
+{id:'past',set:'grief',at:62,
+ cue:'(?:my )?past(?! (?:away|ties))|old (?:hurt|wound)s?|childhood|happened (?:to me )?(?:as a (?:kid|child)|years ago)|long ago',
+ trig:['when the past comes up','when a smell recalls it','when someone asks about then','when I see old photos','when something sounds the same','when I go back there','when I try to forget','when I hear that name','when I feel that age','when it is quiet'],
+ pairs:'dodging my past hurts|looking gently;pushing old memories down|letting some rise;still living back then|living here now;sure it will always sting|able to soften;hiding what happened then|owning my story;angry at how it went|breathing through it;small like I was|grown and here;blaming my younger self|kind to them;bracing against reminders|steady with reminders;shaped only by old pain|more than then;scared to feel it again|able to pause;carrying it everywhere|setting it down'},
+{id:'hidden',set:'rejection',at:2,
+ cue:'unnoticed|stand(?:ing)? out|blend(?:ing)? in|fit(?:ting)? in(?! (?:my|to))|too much if|(?:am|im) (?:just )?too much|tak(?:e|ing) up space|assert my ?self|fraud|found out|imposter|impostor|(?:dont|do not) want to be seen',
+ trig:['when people notice me','when I stand out','when I take up space','when a group is new','when someone asks about me','when I could lead','when my work is shown','when I disagree','when I\x27m praised','when all eyes turn'],
+ pairs:'hiding to go unnoticed|safe being seen;sure I\x27m too much|the right size;blending in to be allowed|myself in company;waiting to be found out|real as this;faking that I belong|here on merit;shrinking to take less room|taking my room;quiet so nobody looks|fine being seen;copying how others act|acting as myself;scared to stand out|steady standing out;holding back my opinion|offering it;playing smaller than I can|using my gifts;braced to be called out|able to answer'}
+];
+/* WORDS NO ROW KNOWS. The lines speak of "this" and claim nothing else about
+   what was typed, in the words of the pattern the reached address belongs to.
+   An axis with no pattern of its own takes 'plain', never Abandonment. */
+const QR_SUBJECT_ANY=(function(){
+ var trig=['about this','when this comes up','when I think about this','while this is here','when this shows up again','when I push this away','when this sits in me','at night with this','when I name this','when this pulls at me'];
+ var more={
+  plain:'tense|easing;tight|loosening;heavy|lighter;worn down|able to refill;on edge|settling;stirred up|calming;weighed down|setting weight down;caught up|stepping back;unsettled|steady;bothered|at ease;braced|soft;full of it|making room',
+  fear:'uneasy|steady;on edge|settling;braced|soft;tense|easing;jumpy|calmer;watchful|able to rest;shaky|grounded;tight|loosening;unsure|able to wait;rattled|composed;guarded|open enough;keyed up|unwinding',
+  apathy:'flat|waking up;numb|able to feel;heavy|lighter;foggy|clearer;switched off|coming back;stalled|able to start;drained|refilling;far away|here;dull|brighter;checked out|present;slow to start|moving;tired of it|resting properly',
+  shame:'ashamed|upright;embarrassed|at ease;exposed|safe enough;small|my own size;self conscious|natural;red faced|cool;hiding|able to show;hard on myself|fair to myself;shrinking|standing;blaming myself|kind to myself;awkward|comfortable;marked|whole',
+  grief:'sad|held;heavy hearted|gentle;tearful|free to cry;sorrowful|breathing;aching|softening;low|lifting;wistful|here now;sore inside|tender and okay;weighed down|setting weight down;quiet with sadness|allowed to speak;downcast|looking up;tender|cared for',
+  anger:'angry|cool;heated|cooling;irritated|patient;clenched|open;fed up|clear;bristling|settled;boxed in|finding room;pushed|firm;sharp|even;bitter|lighter;worked up|calm;helpless|able to act',
+  rejection:'guarded|open enough;pushed away|still whole;brushed off|worth time;stung|soothed;passed over|worth noticing;unsure of my welcome|welcome to myself;wary|willing;closed|opening;on the outside|stepping in;hurt|mending;stiff|easy;judged|fair to myself',
+  unworthiness:'not up to it|able to try;small|my own size;lacking|bringing enough;doubtful|willing;behind|on my way;second best|first for myself;apologetic|upright;unsure of my place|in my place;proving myself|already here;holding back|offering it;overlooked|worth noticing;shaky in myself|grounded'};
+ var out={}; Object.keys(more).forEach(function(k){out[k]={id:'any-'+k,set:k,trig:trig,pairs:more[k]};}); return out;})();
+/* ============================================================
    THE THREE BLOCKS STACKED UNDER THE 63. FIRST DRAFT, AND MARKED SO.
    Round PP, his words: "Intake, I asked for the Jungian archetypes. And we
    should also do the nine emotional axis and the six action axis for the
@@ -55978,6 +56131,88 @@ function qrBandOf(pass,dose,peak){
  return Math.min(peak,Math.floor(pass*(peak+1)/dose));}
 
 /* ============================================================
+   THE SUBJECT OF THE WORDS, 2 January, P0. A Quick Release says the lines of
+   what was typed (engine/data/qrsubject.js), at most two subjects, in the
+   order the person named them. A cue a person said no to counts nothing.
+   Nothing here reads the record, the address's charge or an earlier run, so
+   nothing old can be said in place of what was typed.
+   ============================================================ */
+/* a no directly in front of the cue, past the small words between. Not
+   srcNegated: its window reads \"I cant stop worrying\" and \"I dont know why
+   I hate my body\" as a no to the subject, which they are not */
+var QR_NOT=/ (?:not|no|never|dont|do not|isnt|aint|arent|wasnt)(?: (?:feel|feeling|am|so|very|that|really|a|an|being|been|the))* $/;
+var QR_SUBJECT_RE=null;
+function qrSubjects(text){
+ if(!QR_SUBJECT_RE)QR_SUBJECT_RE=QR_SUBJECT.map(function(s){return new RegExp(' (?:'+s.cue+')(?= )','g');});
+ var ns=normMap(text).s, hit=[];
+ QR_SUBJECT.forEach(function(s,i){
+  var re=QR_SUBJECT_RE[i], m; re.lastIndex=0;
+  while((m=re.exec(ns))){
+   if(!QR_NOT.test(ns.slice(0,m.index+1))){hit.push({row:s,at:m.index,end:m.index+m[0].length,i:i});break;}
+   re.lastIndex=m.index+1;}});
+ /* a cue wholly inside a longer one is that longer subject: "work" inside
+    "my work defines my value" stays work, "failing" inside "failing as a
+    mum" does not open a second subject */
+ hit=hit.filter(function(a){return !hit.some(function(b){return b!==a&&b.at<=a.at&&b.end>=a.end&&(b.end-b.at>a.end-a.at||b.i<a.i);});});
+ if(hit.length>1)hit=hit.filter(function(a){return !(a.row.weak&&new RegExp('^ '+a.row.weak+'$').test(ns.slice(a.at,a.end)));});
+ hit.sort(function(a,b){return a.at-b.at||a.i-b.i;});
+ return hit.slice(0,2).map(function(h){return h.row;});}
+/* the addresses the subjects release when the words name none (qpgIds) */
+function qrSubjectAt(text){
+ return qrSubjects(text).map(function(s){return s.at;});}
+var QR_PAIR={};
+function qrPairs(s){
+ return QR_PAIR[s.id]||(QR_PAIR[s.id]=s.pairs.split(';').map(function(p){return p.split('|');}));}
+function qrSubjectRow(id){
+ for(var i=0;i<QR_SUBJECT.length;i++)if(QR_SUBJECT[i].id===id)return QR_SUBJECT[i];
+ var k=String(id).slice(4);
+ return id==='any-'+k&&Object.prototype.hasOwnProperty.call(QR_SUBJECT_ANY,k)?QR_SUBJECT_ANY[k]:null;}
+/* the k-th saying of one subject: the pairs walk in order and the situation
+   moves one each time round, so no two of pairs times situations are alike */
+function qrSubjectSay(s,k){
+ var P=qrPairs(s), i=k%P.length, t=s.trig[(k%P.length+Math.floor(k/P.length))%s.trig.length];
+ return k<P.length*s.trig.length?{i:i,rel:P[i][0],truth:P[i][1],trig:t}:null;}
+/* the whole run from the subjects. Release lines first, in the order the run
+   says them, two subjects turn about; then each truth is its own release line
+   turned over. null when the run asks for more than the rows hold. */
+function qrComposeSubject(request,v,dose,rows,peak){
+ var list=qrSubjects(request.text), why='subject';
+ if(!list.length){
+  var ax=QR_AXIS_SET[rows[0].n.cf]; list=[QR_SUBJECT_ANY[ax]||QR_SUBJECT_ANY.plain]; why='address';}
+ var count=list.map(function(){return 0;}), seen={}, pair={}, out=new Array(rows.length), prov={}, total=0, spare=0;
+ function put(j,row,s,say,truth){
+  var tail=(truth?say.truth:say.rel)+' '+say.trig, f=qrFold(tail);
+  if(seen[f]||!qrTailOk(tail,truth))return false;
+  seen[f]=1; out[j]=tail;
+  prov[row.key+'|'+row.pass]={kind:'subject',subject:s.id,set:s.set,idx:say.i,trig:say.trig,
+   band:qrBandOf(row.pass,dose,peak),pole:row.q.side==='L'?'f':'m',parts:{}};
+  return true;}
+ function next(j,row,n,truth){
+  var at=n%list.length, s=list[at], say;
+  while((say=qrSubjectSay(s,count[at]++)))if(put(j,row,s,say,truth))return {s:s,say:say};
+  return null;}
+ for(var i=0;i<rows.length;i++)if(rows[i].q.phase==='limit'){
+  var got=next(i,rows[i],total++,false); if(!got)return null;
+  var ks=rows[i].q.i+':'+rows[i].q.side+'|'+rows[i].pass; (pair[ks]=pair[ks]||[]).push(got);}
+ for(var t=0;t<rows.length;t++)if(rows[t].q.phase==='truth'){
+  var r=rows[t], p=(pair[r.q.i+':'+r.q.side+'|'+r.pass]||[]).shift();
+  /* a reframe left over from a stopped run has no release beside it */
+  if(!(p&&put(t,r,p.s,p.say,true))&&!next(t,r,spare++,true))return null;}
+ var lines=rows.map(function(row,j){
+  return v===2?{key:row.key,pass:row.pass,line:row.line,tail:out[j]}:{key:row.key,tail:out[j]};});
+ var response=v===2?{version:2,requestId:request.requestId,dose:dose,lines:lines}
+  :{version:1,requestId:request.requestId,lines:lines};
+ var set=qrSetById(list[0].set);
+ return qrCanonFreeze({response:response, prov:prov,
+  mirror:{set:list[0].set,name:set?set.name:'',opposite:set?set.opposite:'',score:0,why:why,
+   subjects:list.map(function(s){return s.id;}),matched:[],spans:[],promoted:[]}});}
+/* THE LEDGER COMPOSER below is the one before the subjects: his canon and the
+   shared pools. No press reaches it. tests/quick-release-compose.js turns it
+   on to keep holding it while he decides whether his lines come back in. */
+var QR_LEDGER=false;
+function qrLedger(on){QR_LEDGER=on===true;}
+
+/* ============================================================
    qrCompose(request, opts). request is exactly what qrPrepare (v1) or
    qrPreparePassReview (v2) sends; opts is {mode:'text'|'audio', set}.
    Returns {response, prov, mirror} or null. response is exactly the
@@ -56002,6 +56237,7 @@ function qrCompose(request,opts){
   var st=steps[r], q=st&&qrKey(st.key), n=q&&BY[q.i];
   if(!q||!n||!Number.isSafeInteger(st.pass)||st.pass<0||st.pass>=dose)return null;
   rows.push({key:st.key,pass:st.pass,line:st.line,q:q,n:n});}
+ if(!QR_LEDGER)return qrComposeSubject(request,v,dose,rows,opts.peak);
  var P=qrPools(request.text,mode,opts.set||null,rows[0].n), set=P.set;
  var seen={}, spentRel={}, ei=0, pair={}, out=new Array(rows.length), prov={}, said={};
  function take(t){var f=qrFold(t);if(seen[f])return false;seen[f]=1;return true;}
@@ -56199,6 +56435,10 @@ function qrRuleCheck(row,pv,dose,mode,peak){
  var truth=q.phase==='truth';
  if(!qrTailOk(row.tail,truth))return false;
  if(pv.band!==qrBandOf(row.pass,dose,peak)||pv.pole!==(q.side==='L'?'f':'m'))return false;
+ /* a subject line is one the row says, whole, in one of its own situations */
+ if(pv.kind==='subject'){
+  var sr=qrSubjectRow(pv.subject), pr=sr&&qrPairs(sr)[pv.idx];
+  return !!pr&&sr.trig.indexOf(pv.trig)>=0&&row.tail===pr[truth?1:0]+' '+pv.trig;}
  var set=qrSetById(pv.set); if(!set)return false;
  if(pv.kind==='canon-rel')return !truth&&set.cards[pv.idx]===row.tail;
  if(pv.kind==='canon-embody')return truth&&(QR_EMBODY_SAY[pv.opposite]||[])[pv.idx]===true&&
@@ -56305,7 +56545,10 @@ function qrSafetyCheck(row,pv,ctx){
   var lab=qrSafeLabels().filter(function(w){return qrSafeIn(tn,w)&&!qrSafeIn(said,w);});
   if(lab.length)return no('S2','names what the person did not say: '+lab.join(', '));}
  /* S3 */
- if(['words','chosen','address'].indexOf(ctx.why)<0)return no('S3','the pattern has no stated basis');
+ /* a subject is recounted from the words, never taken from the payload */
+ if(ctx.why==='subject'&&!qrSubjects(ctx.text).some(function(x){return x.id===pv.subject;}))
+  return no('S3','the subject is not in the words');
+ if(['words','chosen','address','subject'].indexOf(ctx.why)<0)return no('S3','the pattern has no stated basis');
  if(ctx.why==='words'){
   var set=qrSetById(pv.set);
   if(!set||qrSafeSupport(set,ctx.text)<2)return no('S3','the pattern rests on one shared word');}
@@ -56335,7 +56578,7 @@ function qrOtherPole(id,p){
  return out;}
 
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{qrCompose:qrCompose, qrRuleCheck:qrRuleCheck, qrTailOk:qrTailOk,
+ Object.assign(module.exports,{qrCompose:qrCompose, qrSubjects:qrSubjects, qrSubjectAt:qrSubjectAt, qrLedger:qrLedger, QR_SUBJECT:QR_SUBJECT, QR_SUBJECT_ANY:QR_SUBJECT_ANY, qrRuleCheck:qrRuleCheck, qrTailOk:qrTailOk,
   qrTokens:qrTokens, qrSpans:qrSpans, qrChooseSet:qrChooseSet, qrSetScore:qrSetScore, qrPromote:qrPromote,
   qrKey:qrKey, qrBandOf:qrBandOf, qrPeakOf:qrPeakOf, qrOtherPole:qrOtherPole, qrSafetyCheck:qrSafetyCheck, qrSafeLabels:qrSafeLabels,
   QR_SAFE_PROMISE:QR_SAFE_PROMISE, QR_SAFE_ADDRESS:QR_SAFE_ADDRESS, QR_SAFE_CLINICAL:QR_SAFE_CLINICAL, QR_CANON:QR_CANON, QR_EMBODY:QR_EMBODY, QR_CANON_SRC:QR_CANON_SRC,
