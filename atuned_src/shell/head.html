@@ -13396,6 +13396,24 @@ html body.tab-field .lb[aria-pressed="true"]::before{background:#1B1714;border-c
    (rgba 223,204,126) that reads beige on Snow. Snow is the only lighting and has no cream: the
    card is white on the plate with a hairline, and its sticky Back bar fades to the same white. */
 html body #rpanel .rd-card{background:#FFFFFF;border:1px solid rgba(27,23,20,.10);box-shadow:none}
+/* A BODY PART'S CARD IS THE PANEL, 2 January (ui/map.js bmRegionDrill): no sheet inside the panel, nothing above
+   it, and it fits. The reading it stands over comes back when it is put down. */
+html body.tab-energy #rpanel:has(#rdrill .bm-card) #insight{display:none!important}
+html body.tab-energy #rpanel .rd-card:has(.bm-card){background:transparent;border:0;padding:0;margin:4px 0 0}
+html body.tab-energy #rpanel .rd-card:has(.bm-card) .rd-top{background:none;position:static}
+html body.tab-energy #rpanel .rd-card:has(.bm-card)>#rdx{display:none}
+.bm-card{display:flex;flex-direction:column;gap:14px}
+.bm-card .cp-nm{margin:0}
+.bm-sides{display:flex;gap:6px}
+.bm-sides button{flex:1;min-height:44px}
+.bm-line{margin:0;font-size:15px;line-height:22px;color:var(--ink)}
+.bm-val{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;color:var(--ink)}
+.bm-val b{margin-left:auto;font-size:24px;font-weight:700}
+html body #rpanel .bm-val .nv5,html body #rpanel .bm-val .nv5 svg{flex:0 0 28px;width:28px;height:28px;align-self:center;transform:none}
+.bm-go{min-height:48px;width:100%}
+.bm-more>summary{min-height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:600;color:var(--ink);list-style:none;border:1px solid var(--edge-2);border-radius:22px}
+.bm-more>summary::-webkit-details-marker{display:none}
+.bm-more[open]>summary{margin-bottom:10px}
 html body #rpanel .rd-card .rd-top{background:linear-gradient(#FFFFFF 72%,rgba(255,255,255,0))}
 html body.tab-field #fdock{flex:1 0 auto;display:flex;flex-direction:column;margin:0;padding:0;min-height:0}
 html body.tab-field #frows{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-between;margin:0}

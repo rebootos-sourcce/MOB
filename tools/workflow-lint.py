@@ -475,6 +475,8 @@ BROWSER = {
     'hubdials': ('node tests/hubdials.js', 20),
     # Panel faces say a word and five dots, 28 December (tests/dots.js).
     'dots': ('node tests/dots.js', 20),
+    # The Body page repairs, 2 January (tests/bodyfix.js).
+    'bodyfix': ('node tests/bodyfix.js', 15),
     # CQ's figures equal the page's, and every page opens by name, 24 December (tests/hubreads.js).
     'hubreads': ('node tests/hubreads.js', 20),
 # CQ's daily summary is the Summary page's own words, spoken and never drawn, 25 December (tests/hubday.js).
