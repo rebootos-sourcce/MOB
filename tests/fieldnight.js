@@ -235,7 +235,11 @@ async function fieldNightGate(browser,FILE,ok,booted){
   try{const i=PEOPLE.findIndex(x=>x.nm==='Gordon'); loadP(i); setTab(TAB.FIELD); render(); DRAW_SIG=null; draw(computeSeen());}
   finally{P.drawImage=o;} return n;});
  ok(selfLays===0,'ATMOSPHERE one repaint never draws the Field canvas onto itself, '+selfLays);
- ok(A.solid>=0.3,'ATMOSPHERE the field elements are painted solid, not thin over the room: '+A.solid.toFixed(3)+' of painted pixels over half opaque');
+ /* THE FLOOR WAS 0.3, and the resting web is now thinner on purpose (2 January, ui/wheel.js WEB_REST 0.15:
+   "those fucking lines that are running zigzag"), which is more faint paint in the same share. Measured on
+   Sofia: 0.303 before, 0.271 with the quiet web, 0.173 with the solid ink off, which is the veil this is here
+   for. 0.24 sits between the last two. */
+ok(A.solid>=0.24,'ATMOSPHERE the field elements are painted solid, not thin over the room: '+A.solid.toFixed(3)+' of painted pixels over half opaque');
  ok(A.op==='1'&&A.blend==='normal'&&A.filter==='none','ATMOSPHERE the room is under a whole canvas, '+A.op+' '+A.blend+' '+A.filter);
  ok(A.far<=14,'ATMOSPHERE the room is held back on the Field, furthest channel '+A.far+' from the flat #21272A');
 

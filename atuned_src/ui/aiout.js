@@ -80,14 +80,56 @@ function aiTable(fresh){
   /* their own name is never handed out as somebody else's stand in */
   var who=p&&p.who||{}; AI.mask.mine=new Set(String([who.first,who.middle,who.last,p&&p.name].join(' ')).toLowerCase().split(/[^a-z']+/).filter(Boolean));}
  return AI.mask;}
+/* THE NAMES AND PLACES THEY GAVE: words of their own, in this talk and their stories, that the mask reads as a
+   person or a place. Only these are kept from the voice. An ordinary word never is, 2 January: "a job at good
+   enough" was said as "a job at the place I work", and "conversational" as "someone". */
+function aiGiven(T,line){
+ var set={}, texts=[];
+ try{SRC_CHAT.forEach(function(r){if(r.w==='me'&&r.t)texts.push(String(r.t));});}catch(e){}
+ try{((CURP&&CURP.story&&CURP.story.entries)||[]).forEach(function(e){if(e&&e.text)texts.push(String(e.text));});}catch(e){}
+ try{if(ST_TEXT)texts.push(String(ST_TEXT));}catch(e){}
+ var scratch=maskMake([]); scratch.keep=T.keep; scratch.own=T.own||[];
+ var take=function(w){var low=maskLow(w); if(MASK_NM.m.has(low)||MASK_NM.f.has(low)||MASK_NM.n.has(low)||w.charAt(0)!==w.charAt(0).toLowerCase())set[low]=1;};
+ texts.forEach(function(s){var tk=maskTokens(s); tk.forEach(function(x,i){if(maskJudge(scratch,s,tk,i))take(x.w);});
+  /* a name said on its own and then spoken of: "Pepper. She was fourteen." */
+  var bits=s.split(/[.!?]+\s*/);
+  bits.forEach(function(one,i){one=one.trim(); var low=maskLow(one);
+   if(/^\p{Lu}\p{Ll}+$/u.test(one)&&!MASK_SLANG.test(low)&&!MASK_KEEP.test(low)&&!/^(?:yes|yeah|yep|nope|okay|thanks|sorry|maybe|sure|fine|good|nothing|same|both|neither)$/.test(low)&&
+     /^\s*(?:he|she)\b/i.test(bits[i+1]||''))take(one);});});
+ /* named in her line, in the middle of a sentence, and written with a capital by them too */
+ var lt=maskTokens(String(line)); lt.forEach(function(x,i){
+  if(x.w.charAt(0)===x.w.charAt(0).toLowerCase()||/(?:^|[.!?]\s*)$/.test(String(line).slice(0,x.at)))return;
+  var w=x.w.replace(/['\u2019]s$/,'');
+  if(maskJudge(scratch,String(line),lt,i)&&texts.some(function(t){return new RegExp('(?<![\\p{L}])'+reEsc(w)+'(?![\\p{L}])','u').test(t);}))set[maskLow(w)]=1;});
+ /* a name already swapped in what was sent, where they wrote it as one */
+ T.to.forEach(function(stand,real){var cap=real.charAt(0).toUpperCase()+real.slice(1);
+  if(MASK_NM.m.has(real)||MASK_NM.f.has(real)||texts.some(function(s){return s.indexOf(cap)>=0;}))set[real]=1;});
+ return set;}
+/* one sentence with the names taken out so that it still reads: a called name goes, so does "for Pepper" or "and
+   Marcus"; where the name carried the clause, the clause goes, and where it carried the sentence, the sentence */
+function aiWithout(sent,names){
+ var N='(?:'+names.map(reEsc).join('|')+')(?![\\p{L}])', has=new RegExp('(?<![\\p{L}])'+N,'iu');
+ if(!has.test(sent))return sent;
+ var s=sent.replace(new RegExp(',\\s*'+N+'(?=\\s*[,.!?]|$)','giu'),'').replace(new RegExp('^\\s*'+N+'\\s*,\\s*','iu'),'')
+  .replace(new RegExp('\\s+(?:for|with|about|to|from|of|and)\\s+'+N+'(?![\'\u2019])(?=\\s*(?:[,.!?;]|$)|\\s+(?:is|was|so|that|today|tonight|this|talk|say|do)\\b)','giu'),'');
+ if(has.test(s)){
+  var end=(/[.!?]+["'\u201d\u2019]?\s*$/.exec(s)||[''])[0].trim(), parts=s.replace(/[.!?]+["'\u201d\u2019]?\s*$/,'').split(/\s*[,;:]\s+/);
+  var left=parts.filter(function(c){return !has.test(c);});
+  s=left.length&&left.join(' ').split(/\s+/).length>=3?left.join(', ').replace(/^(?:and|but|so|or)\s+/i,'')+(end||'.'):'';}
+ return s.charAt(0).toUpperCase()+s.slice(1);}
 /* a spoken line cannot have a name put back into it, so the name is left out */
 function aiSpoken(T,text){
- var out=maskAll(T,[text],[false],true)[0].replace(/,?\s*\[name\](?:['\u2019]s)?/g,'');
- T.to.forEach(function(stand,real){
-  var re=new RegExp('(\\b(?:'+MASK_KIN.source.replace(/^\^\(\?:|\)\$$/g,'')+'),? )?\\b'+stand+'\\b(?![a-z])','gi');
-  if(new RegExp('\\b'+stand+'\\b','i').test(text))return;
-  out=out.replace(re,function(m,kin){return kin?kin.replace(/,? $/,''):'someone';});});
- return out.replace(/(^|[.!?] )someone/g,'$1Someone');}
+ if(!maskReady())throw Error('mask not ready');
+ /* an address, a link, a long number: never said. First, so a dot inside one is not read as a full stop */
+ text=String(text).replace(/[^\s@<>()"]+@[^\s@<>()"]+\.[a-z]{2,}/gi,'an email address').replace(/\b(?:https?:\/\/|www\.)[^\s<>"]*[^\s<>".,;:!?)]/gi,'a link')
+  .replace(/\+?\d[\d ().-]{5,}\d/g,'a number');
+ var given=aiGiven(T,text), sents=String(text).match(/[^.!?]+(?:[.!?]+["'\u201d\u2019]?|$)\s*/g)||[String(text)];
+ var out=sents.map(function(one){
+  var body=one.replace(/,?\s*\[name\](?:['\u2019]s)?/g,''), names=[];
+  maskTokens(body).forEach(function(x){var low=maskLow(x.w);
+   if(given[low]&&(x.w.charAt(0)!==x.w.charAt(0).toLowerCase()||MASK_NM.m.has(low)||MASK_NM.f.has(low))&&names.indexOf(low)<0)names.push(low);});
+  return names.length?aiWithout(body.trim(),names):body.trim();}).filter(Boolean).join(' ');
+ return out||'Mm.';}
 /* {body} safe to send, or null: the switch is off, or the mask cannot be read */
 function aiOut(path,body){
  if(!aiOn()||!maskReady()||!AI.clean)return null;

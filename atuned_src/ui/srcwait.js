@@ -30,9 +30,8 @@
    app's own words where hers should have been. A second small sound near 4 s fills the gap. */
 var SRC_WAIT_SOUND=1300, SRC_WAIT_LATE=4600, SRC_WAIT_YOUNG=1500;
 /* with the companion on she is not beaten to it: a small sound only when her words are not back by about 1.5 s,
-   a second near 4 s, and the app's line only so it is heard near 6 s, or when the call has failed
-   (ui/srcfriend.js). The moment moves a little from turn to turn. */
-var SRC_WAIT_FRIEND=4600;
+   a second near 4 s, and a line of the app's only when the call has failed (ui/srcfriend.js). The moment moves a
+   little from turn to turn. */
 function srcWaitWhen(at){return at+Math.round(Math.random()*350);}
 /* four soft ones and no other, the one heard longest ago first and never the last one again. They used to rest
    for five turns each, and the joined runs of 1 January went quiet for six seconds once all were resting:
@@ -84,7 +83,9 @@ function srcWaitTick(){
  if(!W.sound&&t>=(fr?W.soundAt:SRC_WAIT_SOUND)&&(quiet<CQ_PAUSE.open||since>=quiet)&&(!fr||SRC_MODEL.pending)){W.sound=true; srcWaitSound();}
  /* late means the request is still out: a reply that has landed is on its way to the voice */
  if(W.sound&&!W.again&&!W.line&&t>=W.againAt&&since>=quiet&&SRC_MODEL.pending){W.again=true; srcWaitSound();}
- if(!W.line&&t>=(fr?SRC_WAIT_FRIEND:SRC_WAIT_LATE)&&since>=quiet&&SRC_MODEL.pending)srcWaitSay();}
+ /* with the companion on no line of the app's is said while she is still out: saying it stopped the request, and
+    "Pepper. Fourteen years old. I'm so sorry you lost her." was replaced with "I'm listening." (2 January) */
+ if(!fr&&!W.line&&t>=SRC_WAIT_LATE&&since>=quiet&&SRC_MODEL.pending)srcWaitSay();}
 /* A held silence after heavy words still ends in time for the line: with a wait on, the small sound is
    already filling it. until and the answer are Date.now() times (srcTakeBreath). */
 function srcWaitBreath(u,until){

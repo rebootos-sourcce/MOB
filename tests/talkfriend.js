@@ -71,6 +71,7 @@ async function turn(p,text){
  ['Quillfeather','Marigold','1987','Ottumwa','@','purple folder','sat in the car for an hour before','kill myself','lighthouse'].forEach(w=>
   ok((s.record+' '+(s.next||'')+' '+(s.goal||'')+' '+JSON.stringify(s.map)).indexOf(w)<0,'never in the note: '+w,s.record));
 /* turned over, 1 January (ui/aiout.js): a stand in name went here; their own name is a blank now */
+ ok(/Time of day for them right now: (?:morning|afternoon|evening|late at night)/.test(s.record),'the hour goes as one plain word',s.record);
  ok(s.record.indexOf('First name: [name]')>=0&&JSON.stringify(s).indexOf('Zelda')<0,'their first name goes as a blank (the door)',s.record);
  ok(!/Coherence now: \d+\./.test(s.record),'numbers in it are whole',s.record);
  ok(r.line==='The car hour makes sense.','only the bad sentences go',r.line);
@@ -90,6 +91,17 @@ async function turn(p,text){
  await p.waitForTimeout(100);
  r=await p.evaluate(()=>({n:__sent.length,line:SRC_CHAT[SRC_CHAT.length-1].q}));
  ok(r.n===2&&/^That one stung\./.test(r.line),'asked again, and the second reply stands',r);
+ await p.context().close();
+ /* she is shown her own hello, named nowhere, as the first line of the talk */
+ p=await page(b,{query:'?friend=1',say:[{text:'Good. What did you eat?'}]});
+ await p.evaluate(()=>{SRC_OPENED=true;SRC_HELLO='Evening, {name}. How are you doing?';});
+ r=await turn(p,'say hello to me first');
+ ok(!!r.sent[0].recent&&r.sent[0].recent[0].speaker==='me'&&r.sent[0].recent[0].text==='Evening. How are you doing?','her hello is the first line she is shown',r.sent[0].recent);
+ await p.context().close();
+ /* what is said aloud keeps her words: a plain word is not a person, a name still is */
+ p=await page(b,{say:[{text:'Ha.'}]});
+ r=await p.evaluate(()=>{SRC_CHAT.push({w:'me',t:'I saw Marcus yesterday.'}); const out=['Keep it simple and conversational.','What did you and Marcus talk about?'].map(t=>aiSpoken(aiTable(true),t)); SRC_CHAT.pop(); return out;});
+ ok(r[0]==='Keep it simple and conversational.'&&r[1].indexOf('Marcus')<0,'her words are said as written, a name is still left out',r);
  await p.context().close();
  /* the server names it: no device key, no lab */
  p=await page(b,{say:[{text:'Ha. Fair.'}]});

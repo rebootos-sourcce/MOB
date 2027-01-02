@@ -205,7 +205,7 @@ function bedStop(s){
  var d=s||BED_OUT; bedOff(d);
  clearTimeout(BED_NAP);
  BED_NAP=setTimeout(function(){
-  if(BED||insHarmLive()||sndHarmLive()||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||sndHarmLive()||(typeof relMusicLive==='function'&&relMusicLive())||!BED_AC||BED_AC.state!=='running')return;
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},(d+0.3)*1000);}
 /* what is sounding, for the gate. The two ears are read off the oscillators
    rather than off what they were told, so the split can be held to what is
@@ -1183,7 +1183,7 @@ function sndHarmLive(){ return typeof avhLive==='function'&&avhLive(); }
 function sfxNapLater(ms){
  clearTimeout(SFX_NAP);
  SFX_NAP=setTimeout(function(){
-  if(BED||insHarmLive()||sndHarmLive()||!BED_AC||BED_AC.state!=='running')return;
+  if(BED||insHarmLive()||sndHarmLive()||(typeof relMusicLive==='function'&&relMusicLive())||!BED_AC||BED_AC.state!=='running')return;
   if(typeof RIT!=='undefined'&&RIT&&RIT.run)return sfxNapLater(ms);
   try{ var r=BED_AC.suspend(); if(r&&r.catch)r.catch(function(){}); }catch(e){}},ms);}
 /* HOW FAR IN THE FIELD IS, 0 at 1x and 1 at its deepest zoom, on the zoom's
