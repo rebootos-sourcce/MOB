@@ -5,7 +5,7 @@
      still covers the app and still takes pointer events. So the stamp on the
      card is gone the moment the app is usable, which is exactly when somebody
      asks which build they are looking at. The root element never goes. -->
-<html lang="en" data-build="v8332 00f003be 2027-01-02 02:40"><head><meta charset="utf-8">
+<html lang="en" data-build="v8338 f17691a6 2027-01-02 03:02"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SOURCE · your field</title>
 <meta name="description" content="A field instrument. 108 somatic addresses and 4 field anchors, nine poled axes, twenty-one laws.">
@@ -129547,7 +129547,7 @@ function avInsSay(st,key,up){
  if(avOwn())return typeof mirrorDayLine==='function'?mirrorDayLine(st.r,key,z):null;
  var s=(AV_SAY[PEOPLE[S.who]&&PEOPLE[S.who].nm]||{})[key];
  return s?(avmMode()==='avatar'?s[z]:s):null;}
-/* THE LAST THING THEY WROTE THAT SITS AT THIS POINT, in their own letters, or ''. Newest entry first. Words that were said
+/* THE LAST THING THEY WROTE THAT SITS AT THIS POINT, or at any point where b is null (Whole), in their own letters, or ''. Newest entry first. Words that were said
    no to, about somebody else, or only guessed at are left out, and so is any entry the safety check holds (insOwnLine). On the
    Releasing side a line that names another feeling than the button's is left out too: one panel names one feeling. */
 function avInsWords(b,up,f){
@@ -129557,7 +129557,7 @@ function avInsWords(b,up,f){
  for(var i=L.length-1;i>=0&&!out;i--){
   var e=L[i], t=e&&e.text; if(typeof t!=='string'||!t||srcSafe(t))continue;
   try{var M=marksOf(t,storyPlace(parseStory(t,e.verdicts),e.placed)); M.forEach(function(x){
-   if(!out&&x.bn===b&&!!x.coh===up&&!x.neg&&!x.other&&!x.question&&!x.guess){
+   if(!out&&(!b||x.bn===b)&&!!x.coh===up&&!x.neg&&!x.other&&!x.question&&!x.guess){
     var q=insOwnLine(t,x.s,x.e);
     if(q&&(up||!M.some(function(y){var n=y.fet||y.charge; return n&&insNoun(n)!==insNoun(f||'')&&q.indexOf(t.slice(y.s,y.e))>=0;})))out=q;}});}catch(x){}}
  AVI.own={}; AVI.own[k]=out; return out;}
@@ -129645,6 +129645,8 @@ function avInsRead(st){
   if(!own&&term)o.go={k:'try',t:'I kept it',did:!!avmTry().did[key]};
   else if(own&&!term)o.go={k:'side',t:'Add a boundary'};}
  if(!o.q&&at&&!sub){var w=avInsWords(at,up,f&&f.f)||(rel&&own?avInsPair(at,false):''); if(w)o.q='\u201c'+w+'\u201d';}
+ /* Whole quotes them too, where no line stands: a person who has told their story is shown it was heard */
+ else if(!o.q&&!o.h&&own&&key==='whole'){var said=avInsWords(null,up,f&&f.f); if(said)o.q='\u201c'+said+'\u201d';}
  return o;}
 function avInsArt(o,st){
  var n=avmTone()==='night', k=BANDS.indexOf(o.at);
@@ -154736,7 +154738,7 @@ function csAdvOff(keep){
    adventure, and on a phone the page goes to it */
 function csAdventure(level,conf){
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
- CONE.adv=level; CONE.advConf=conf||0; CONE.circle=null; CONE.csKey=''; clRender();
+ CONE.adv=level; CONE.qk=''; CONE.advConf=conf||0; CONE.circle=null; CONE.csKey=''; clRender();
  if(typeof rvSoon==='function')rvSoon();
  if(typeof insRefresh==='function')insRefresh();
  var h=document.getElementById('insight');
@@ -154893,13 +154895,13 @@ function csFit(){
  if(CONE.csShowRow)requestAnimationFrame(csShow);}
 /* a number pressed: that level of the law it stands on */
 function csLevel(n){
- csAdvOff(); CONE.csLv=n; CONE.circle=null; if(!CHALP.sheet)CHALP.id=null;
+ csAdvOff(); CONE.qk=''; CONE.csLv=n; CONE.circle=null; if(!CHALP.sheet)CHALP.id=null;
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  clRender(); if(typeof insRefresh==='function')insRefresh();
  var f=document.querySelector('#clrail .cs-r.open [data-lv="'+n+'"]'); if(f)f.focus({preventScroll:true});}
 function csSelect(i){
  if(i<0||i>=CL_ORDER.length)return;
- csAdvOff(); CONE.cs=i; CONE.csLv=null; CONE.circle=null; if(!CHALP.sheet)CHALP.id=null; CONE.csShowRow=true; CONE.csPressed=true; if(typeof rvSoon==='function')rvSoon();
+ csAdvOff(); CONE.qk=''; CONE.cs=i; CONE.csLv=null; CONE.circle=null; if(!CHALP.sheet)CHALP.id=null; CONE.csShowRow=true; CONE.csPressed=true; if(typeof rvSoon==='function')rvSoon();
  /* the tip the press left up is over the next row: a station chosen puts it away */
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
  var st=csStations()[i], bd=document.getElementById('rdrill');
@@ -154916,7 +154918,7 @@ function csSelect(i){
 function csCircle(n){
  var bd=document.getElementById('rdrill'); if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
  if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
- csAdvOff(); CONE.circle=n; CONE.csPressed=true; clRender(); if(typeof rvSoon==='function')rvSoon();
+ csAdvOff(); CONE.qk=''; CONE.circle=n; CONE.csPressed=true; clRender(); if(typeof rvSoon==='function')rvSoon();
  if(typeof insRefresh==='function')insRefresh();}
 /* the teacher's practices, for the general view */
 function csRituals(s){
@@ -155058,6 +155060,7 @@ function csPaint(r){
  var bd=document.getElementById('rdrill');
  if(bd&&bd.innerHTML&&bd.style.display!=='none')return false;
  csWho();
+ if(CONE.qk&&CONE.qk===csQuestKey()&&!CONE.adv){CONE.csKey=''; host.innerHTML=csQuestHtml(); csQuestWire(host); return true;}
  if(CONE.adv){host.innerHTML=medAdvHtml(CONE.adv); medAdvPaint(); return true;}
  var T=csStations(); if(!T.length)return false;
  if(CONE.cs>=T.length)CONE.cs=0;
@@ -155130,7 +155133,7 @@ function csWire(){
 function clPress(k){
  /* the stretch from 40 to 60 opens the person's swing; the pocket opens the quests */
  if(k==='limbo'){var w=csSwingLaw(SWINGS[csSwingOf()]); csSelect(w.i); csLevel(chalNext('ch:st:'+w.k)); return;}
- if(k==='side'){if(typeof pagePopQuiet==='function')pagePopQuiet(); setTab(TAB.INTAKE); if(AV.sub!=='quest')avSub('quest'); return;}
+ if(k==='side'){csQuestOpen(); return;}
  CONE.clSel=k; clRender();
  /* the rail lights the axis the station stands on, the real rail's own row */
  var ax=-1; MIRROR.forEach(function(m,i){if(m.k===k)ax=i;});
@@ -155998,6 +156001,7 @@ var CBOARD=(function(){
   setA(btns.limbo,'data-tip','From 40 to 60. You climb, slip back and climb again.');
   setA(btns.side,'aria-label',sideMine()?'Side quest. One is yours now.':'Side quest');setA(btns.side,'data-tip-k','Side quest');
   setA(btns.side,'data-tip',sideMine()?'One is yours now. Press to open it.':'A short branch off the road. You come back where you left it.');
+  setA(btns.side,'aria-pressed',CONE.qk?'true':'false');
   var o=btns.src;setA(o,'aria-label','Coherence, '+P.cqt);setA(o,'data-tip-k','Coherence');
   var no=iqNoCq();if(no)setA(o,'data-iqgo','');else o.removeAttribute('data-iqgo');
   setA(o,'data-tip',no?'Not read yet. Press to answer the questions.':'Your coherence, '+P.cqt+'. Press for what the top of the climb is.');}
@@ -188895,6 +188899,73 @@ function chalCss(){
 
 try{window.__at&&window.__at('ui/chalcard.js');}catch(e){}
 /* ============================================================
+   THE SIDE QUEST ON THE COMPASS, 2 January 2027. His words: "When I click on
+   the side quest under the compass, right now the functionality is that it
+   takes me to my avatar side quest panel ... I don't want that functionality."
+   The press stays on the Compass and the quest opens in the right panel,
+   shaped like a challenge: its name, one thing to do, why it helps, and the
+   one button for the state it is in. Every press is the quest's own writer
+   (ui/questui.js), so the record is the one the Avatar page reads.
+   ============================================================ */
+function csQuestKey(){return S.who+'|'+clId();}
+function csQuestOpen(){
+ var bd=document.getElementById('rdrill'); if(bd&&bd.innerHTML&&bd.style.display!=='none'&&typeof rdClose==='function')rdClose();
+ if(typeof TIP!=='undefined'&&TIP.hide)TIP.hide();
+ csAdvOff(); CONE.circle=null; CONE.qk=csQuestKey(); CONE.csPressed=true; clRender(); if(typeof rvSoon==='function')rvSoon();
+ if(typeof insRefresh==='function')insRefresh();
+ var ins=document.getElementById('insight'); if(ins&&innerWidth<900)ins.scrollIntoView({block:'start'});}
+/* what there is to show: the one under way, then a paused or saved one, then the one being offered */
+function csQuestNow(){
+ var runs=questRuns(CURP).map(function(r){return {r:r, d:questRunDef(r), s:questState(r).status};})
+  .filter(function(x){return x.d&&x.d.kind==='side'&&questShows(x.d);});
+ var run=['active','paused','accepted'].map(function(st){return runs.filter(function(x){return x.s===st;})[0];}).filter(Boolean)[0];
+ if(run){
+  var t=questRead(CURP,run.r), L=t.practices.length?t.practices:questLevelOf(run.d,t.level).practices;
+  var step=L.filter(function(x){return !x.done&&x.k!=='release';})[0]||L.filter(function(x){return !x.done;})[0];
+  return {st:run.s, id:run.r.id, d:run.d, t:t, step:step||L[L.length-1], left:!!step};}
+ questMine();
+ var due=questWaiting(), d=due&&due.def.kind==='side'?due.def:QST.found?QST.found.def:null;
+ return d?{st:'offered', id:d.id, d:d, step:d.levels[0].practices[0]}:null;}
+/* is there anything to pick: the press is drawn only where it would find one */
+function csQuestCan(){var m=questPickMine(CURP,Date.now()), x=questPick(CURP,{resting:m.started.concat(m.gone), sabOnly:true}); return !!(x.ok&&x.nm);}
+function csQuestHtml(){
+ var ic=function(x){return '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+x+'</svg>';};
+ var shell=function(ey,nm,body){
+  return '<div class="cp cp-lvl cp-q"><div class="cp-hd"><div class="cp-ey"><span>'+esc(ey)+'</span></div><div class="cp-nm">'+esc(nm)+'</div></div><div class="cp-sc" id="cpsc">'+body+'</div></div>';};
+ var b=function(a,nm,tip,cls){return '<button type="button" class="ctc-b '+(cls||'go')+'" data-cqa="'+a+'"'+(tip?' data-tip-k="'+esc(nm)+'" data-tip="'+esc(tip)+'"':'')+'>'+nm+'</button>';};
+ var card=function(day,say,why,btn){
+  return '<div class="ctc-c ctc-ch"><div class="ctc-k">'+ic(QST_IC.side)+'<span>Side quest</span>'+(day?'<span class="ctc-lv" data-say="value">'+esc(day)+'</span>':'')+'</div>'
+   +(say?'<p class="ctc-act" data-say="reading">'+esc(say)+'</p>':'')+(why?'<p class="ctc-why" data-slot="why-act">'+esc(why)+'</p>':'')+btn+'</div>';};
+ if(!avOwn())return shell('Side quest','A worked example','<p class="cp-note">'+esc(ritWhose())+' is a worked example, so it has no side quest.</p>');
+ var q=questCalm()?csQuestNow():null;
+ if(!q){var found=questCalm()&&csQuestCan();
+  return shell('Side quest','No side quest yet',found?card('','','',b('find','Find me one','Picks one from your own patterns.'))
+   :'<p class="cp-note" data-say="empty">A side quest comes from your stories and releases.</p>');}
+ var why=q.d.intention, say=q.step&&q.step.say;
+ if(q.st==='offered')return shell('Offered to you',q.d.title,card(q.d.days+' days',say,why,b('take','Accept','It starts today.')));
+ var day=q.st==='accepted'?'':'Day '+q.t.n+' of '+q.t.m;
+ if(q.st==='accepted')return shell('Saved for later',q.d.title,card(day,say,why,b('start','Accept','It starts today.')));
+ if(q.st==='paused')return shell('Paused',q.d.title,card(day,say,why,b('resume','Resume','It is on again.')));
+ if(!q.left)return shell('Done today',q.d.title,card(day,say,why,b('pause','Pause','The days you kept stay.','quiet')));
+ return shell('On',q.d.title,card(day,say,why,q.step.k==='release'
+  ?b('release','Release','Opens the release. Nothing starts until you press Begin.')
+  :b('did','Done today','Press it when you have done it.')));}
+function csQuestWire(host){
+ [].forEach.call(host.querySelectorAll('[data-cqa]'),function(el){el.onclick=function(){
+  var a=el.getAttribute('data-cqa'), q=avOwn()?csQuestNow():null; questMine();
+  if(a==='find')QST_DO.find();
+  else if(!q)return;
+  else if(a==='take')QST_DO.take('',q.id);
+  else if(a==='start')QST_DO.sstart(q.id);
+  else if(a==='did')QST_DO.did(q.id,q.step.id);
+  else if(a==='pause')QST_DO.pause(q.id);
+  else if(a==='resume')QST_DO.resume(q.id);
+  else if(a==='release'){questRelease(q.id); return;}
+  clRender(); csPaint();
+  var n=host.querySelector('[data-cqa]'); if(n)n.focus({preventScroll:true});};});}
+
+try{window.__at&&window.__at('ui/compassquest.js');}catch(e){}
+/* ============================================================
    SEAQ ASKS THE NEXT DAY, 1 January 2027. The day after a challenge was
    planned or kept, the talk's first line is one question about it, and what
    the person says back is the talk. It is said once a day, per person.
@@ -193535,5 +193606,5 @@ try{window.__at&&window.__at('ui/ui.js');}catch(e){}
 
      data-len is the byte length the build wrote, stamped by BUILD.sh, so the
      guard can say what arrived against what was sent. -->
-<div id="eof" hidden data-len="015947373"></div>
+<div id="eof" hidden data-len="015953130"></div>
 </body></html>
