@@ -2442,6 +2442,7 @@ var SRC_OPEN='What\u2019s going on?';
 function srcOpen(){
  var hi=cqWelcomeLine(); if(hi)return hi;
  var ask=cqNameQuestion(); if(ask)return ask;
+ var step=stepAskLine(); if(step)return step;   /* yesterday's step (ui/stepask.js) */
  return cqHelloSay(srcHelloLine(),cqCallName());}
 /* ONE HELLO A VISIT: the screen draws the opener many times and the voice says the line it shows, and a talk that
    runs past noon keeps its own. The last visit's line is kept in the browser store, never on the record */
@@ -2730,7 +2731,7 @@ function srcThreadStory(recent,who){
 var SRC_QI=-1;
 function srcQuestion(){
  if(SRC_DQ)return SRC_DQ;
- if(SRC_QI<0){var th=srcThrOffer(); return th?th.say:srcOpen();}
+ if(SRC_QI<0){var th=stepAskLine()?null:srcThrOffer(); return th?th.say:srcOpen();}
  return SRC_JOG[SRC_QI%SRC_JOG.length];}
 function srcNextQ(){
  SRC_DQ='';
@@ -10034,7 +10035,7 @@ function srcVoiceWhyNot(){
    personality (DECISIONS.md): the welcome greets the person before it asks. */
 /* CASUAL, 19 December (DECISIONS.md): the opener greets on its own now,
    "Hey. What's going on?", so nothing is put in front of it. */
-function srcWelcomeLine(){var th=srcThrOffer(); return th?th.say:srcOpen();}
+function srcWelcomeLine(){var th=stepAskLine()?null:srcThrOffer(); return th?th.say:srcOpen();}
 function srcSayNow(){
  /* the safe line, while it stands in the reply's place: the line spoken is
     the line on screen, so pressing Talk never reads an earlier question.
@@ -10725,7 +10726,7 @@ function stSrcSpeak(line,o){
  var offerRow=SRC_THR.pending;
  if(line==null&&!stSafe()&&typeof talkrSaid==='function')talkrSaid(text);
  var hello=(line==null&&!stSafe()&&cqWelcomeIs(text));
- var opener=hello||(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||cqHelloIs(text)||text===CQN_ASK||offerSaid));
+ var opener=hello||(line==null&&!stSafe()&&(text.indexOf(SRC_OPEN)>=0||cqHelloIs(text)||text===CQN_ASK||offerSaid||stepAskIs(text)));
  if(line==null&&!opener&&!stSafe())SRC_SPOKEN.push(text);
  if(opener){
   SRC_WELCOME_ME=SRC_CHAT.filter(function(x){return x.w==='me';}).length;
@@ -10738,6 +10739,7 @@ function stSrcSpeak(line,o){
    if(hello&&HUB.armed&&HUB.armed.kind==='welcome')HUB.armed.at=Date.now();
    /* the offer is spent when it was heard, never when it was only drawn */
    if(played&&!ended&&cqHelloIs(text))srcHelloNext();
+   if(played&&stepAskIs(text))stepAskSaid();
    if(played&&offerSaid){try{srcThrTold(offerRow.took?thrAsked(offerRow.pid,offerRow.took,Date.now(),true,srcThrOff()):offerRow.back?thrBacked(offerRow.pid,offerRow.back,Date.now(),true,srcThrOff()):thrOffered(CURP.id,Date.now(),true,srcThrOff()));}catch(e){}}
    f0(played,why);
   };

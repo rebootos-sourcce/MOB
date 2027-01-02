@@ -11,6 +11,7 @@ engine/data/canon.js
 engine/data/patterns96.js
 engine/data/researchanchors.js
 engine/data/compass.js
+engine/data/challenges.js
 engine/data/spiral.js
 engine/data/infernofet.js
 engine/data/ages.js
@@ -341,6 +342,8 @@ ui/threadmark.js
 ui/revealmotion.js
 ui/revealcards.js
 ui/secret.js
+ui/chalcard.js
+ui/stepask.js
 ui/unlock.js
 ui/questmoment.js
 ui/stksay.js

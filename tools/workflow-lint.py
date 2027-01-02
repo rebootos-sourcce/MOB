@@ -617,6 +617,8 @@ BROWSER = {
     'cqillness':     ('node tests/cqillness.js', 10),
     # the new Compass: board, tags and panel, 24 December (tests/compassboard.js).
     'compassboard':  ('node tests/compassboard.js', 20),
+    # the game loop: accept, day or queue, Done today, 1 January (tests/gameloop.js).
+    'gameloop':      ('node tests/gameloop.js', 20),
 # The ring on the Story page however slowly the app arrives, 24 December
 # (tests/ringspeed.js). Real Chromium, in gates-browser in the same change.
     'ringspeed':     ('node tests/ringspeed.js', 20),

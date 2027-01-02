@@ -622,6 +622,8 @@ jobs:
           - { gate: cqillness, timeout: 10, command: node tests/cqillness.js }
           # the new Compass: board, tags and panel, owner ruling 24 December (tests/compassboard.js).
           - { gate: compassboard, timeout: 20, command: node tests/compassboard.js }
+          # the game loop: accept, day or queue, Done today, 1 January (tests/gameloop.js).
+          - { gate: gameloop, timeout: 20, command: node tests/gameloop.js }
           # The ring on the Story page however slowly the app arrives, 24 December, a tester's report (tests/ringspeed.js). Real Chromium.
           - { gate: ringspeed, timeout: 20, command: node tests/ringspeed.js }
           # The Journal round 3, 21 December, rules 261 to 266 and 284 (tests/journal3.js, J1 to J10). Real Chromium.
