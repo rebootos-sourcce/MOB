@@ -2076,14 +2076,25 @@ function bmHoldMask(){
 var BMPLATE={Ideological:[5.2,14.8,6],Teen:[16.6,24.6,8.6],Preteen:[25.8,36.8,11],Adult:[38,47.2,8.6],Child:[48.2,57,9.6]};
 function bmDrawPlates(g,hold){
  g.save();bmTf(g);g.clip(BMG.body[0]);
+ var top=((BM.r&&BM.r.maskRing)||[]).reduce(function(a,m){return m.w>0&&(!a||m.w>a.w)?m:a;},null), named=[];
  BMG.masks.forEach(function(k){var P=BMPLATE[k.nm], m=(BM.r.maskRing||[]).filter(function(x){return x.nm===k.nm;})[0];
   if(!P||!m||BM.r.unread||!(pct('weight',m.w)>0))return;
   var f=clamp(m.w/10,0,1), on=(hold===k.nm||BM.hoverMask===k.nm), x0=50-P[2], x1=50+P[2], y0=P[0], y1=P[1], h=y1-y0, W=x1-x0;
   g.beginPath();g.moveTo(x0,y0+h*.16);g.quadraticCurveTo(50,y0-h*.04,x1,y0+h*.16);
   g.bezierCurveTo(x1-W*.02,y0+h*.7,x1-W*.25,y1,50,y1);g.bezierCurveTo(x0+W*.25,y1,x0+W*.02,y0+h*.7,x0,y0+h*.16);g.closePath();
-  g.fillStyle=bmRgba(BMC.mask,.05+.5*f*f+.1*f+(on?.08:0));g.fill();
-  g.strokeStyle=bmRgba(BMC.mask,.3+.7*f);g.lineWidth=(.8+2.2*f)*BMPX;g.stroke();
+  /* ONE NAMED SHELL A MASK, 2 January: five pale shells with no names could not be told apart */
+  var lead=top&&top.nm===k.nm;
+  if(lead||on){g.fillStyle=bmRgba(BMC.mask,.22+.4*f+(on?.08:0));g.fill();}
+  g.strokeStyle=bmRgba(BMC.mask,lead||on?1:.6);g.lineWidth=(lead||on?2.6:1)*BMPX;g.stroke();
+  named.push({nm:k.nm,x:x0+W*.04,y:y0+h*.5,bold:lead||on});
   bmMark('masks',k.nm,0,[[50,y0+h*.2],[50,y1-h*.1]]);});
+ g.restore();
+ if(!bmTwin())return;
+ g.save();g.setTransform(BM.dpr,0,0,BM.dpr,0,0);g.textAlign='left';g.textBaseline='middle';g.lineJoin='round';
+ named.forEach(function(n){var at=bmW2S(n.x,n.y), t=maskSay(n.nm), x=BM.pan[0].x0+8, y=n.nm==='Child'?bmW2S(0,66)[1]:at[1];
+  g.font=(n.bold?'700':'600')+' 15px Onest,system-ui,sans-serif';var w=g.measureText(t).width;
+  g.beginPath();g.moveTo(x+w+5,y);g.lineTo(at[0],at[1]);g.strokeStyle=bmRgba(BMC.mask,n.bold?.9:.4);g.lineWidth=1;g.stroke();
+  g.strokeStyle='rgba(6,8,12,.9)';g.lineWidth=4;g.strokeText(t,x,y);g.fillStyle=n.bold?'#FFFFFF':'#C6CBD2';g.fillText(t,x,y);});
  g.restore();}
 function bmDrawMasks(g,vs,dt){
  /* JQ put them here with no switch; KU gives them one, his words: "I can
@@ -2116,7 +2127,8 @@ function bmDrawMasks(g,vs,dt){
    var i=rd.at[p.q], a=(i==null)?0:i<lit?.9:i===lit?.9*part:0;
    if(on&&a)a=1;
    var x=Math.round(s[0]-sd/2), y=Math.round(s[1]-sd/2);
-   if(a){g.fillStyle='rgba(6,8,12,.85)';g.fillRect(x-1,y-1,sd+2,sd+2);g.fillStyle=bmRgba(BMC.mask,a*A);g.fillRect(x,y,sd,sd);}
+   /* a square is a story, and they show on the mask pointed at or held: at rest they read as litter */
+   if(a&&on){g.fillStyle='rgba(6,8,12,.85)';g.fillRect(x-1,y-1,sd+2,sd+2);g.fillStyle=bmRgba(BMC.mask,a*A);g.fillRect(x,y,sd,sd);}
    var c=(i!=null&&i<lit)?rd.px[i].c:-1;
    if(c>=0){var b=box[c]||(box[c]=[1e9,1e9,-1e9,-1e9]);
     b[0]=Math.min(b[0],x);b[1]=Math.min(b[1],y);b[2]=Math.max(b[2],x+sd);b[3]=Math.max(b[3],y+sd);}});
@@ -2125,6 +2137,7 @@ function bmDrawMasks(g,vs,dt){
      frame is what says a block is one thing and which line it belongs to.
      Square and snapped, the same eight bit as the pixels inside it. */
   Object.keys(box).forEach(function(c){var b=box[c], hv=(BM.hoverMaskSab===rd.cl[c].nm);
+   if(!on&&!hv)return;
    /* .42 was measured invisible against the figure at the fitted view on a
       bone coloured family, so the frame carries most of its colour */
    g.strokeStyle=bmRgba(rd.cl[c].col,(on||hv?1:.78)*A);g.lineWidth=1;
@@ -2386,6 +2399,9 @@ function bmHubRefresh(r){
       so the step is the mark's own width at the fitted view */
    var d=(2*BMHUBR+9)/(BM.pan[0].z0>2?BM.pan[0].z0:6.5), n=out.filter(function(h){return h.k===k;}).length,
      hx=BMCOLX, hy=15+n*d;
+   /* NAMES BESIDE THEIR MARKS, 2 January. Side by side the column stands in the clear corner beside the legs, where a
+      name covers nothing: the heaviest four at the foot with their names, the rest small above them */
+   if(bmTwin()){var gp=Math.min(7.6,80/Math.max(1,want.length-1));hx=27.5;hy=n<4?70+n*gp:70-(n-3)*gp;}
    out.push({k:k,o:o,x:hx,y:hy,pl:pl,face:0,at:[{x:hx,y:hy},{x:100-hx,y:hy}]});});});
  BM.hubs=out;}
 function bmHubSay(h){var n=leaves(h.o).length;
@@ -2499,8 +2515,23 @@ function bmDrawHubs(g,vs){
   var gs=11/24;g.save();g.translate(s[0]-5.5,s[1]-5.5);g.scale(gs,gs);
   g.strokeStyle=bmRgba(BMC.ink,hov?1:.75);g.lineWidth=1.4/gs;g.lineJoin='round';g.lineCap='round';
   g.stroke(BMHUBP[h.k]);g.restore();bmMark(h.k,h.o.nm,v,[[h.at[v].x,h.at[v].y]]);});
-  bmDrawWeb(g,Q,v,!twin||v===bmFaceOf(Q.o));});
+  bmDrawWeb(g,Q,v,!twin);
+  if(twin&&v===bmFaceOf(Q.o)||twin&&v===0)bmHubNames(g,Q,v);});
  bmTf(g);}
+/* the level's own rings: one for a complex, two for a hyper complex, three for a super complex */
+var BMRINGS={cx:0,hy:1,sup:2};
+function bmHubNames(g,Q,v){
+ var list=(BM.hubs||[]).filter(function(h){return h.k===Q.k;}); g.setTransform(BM.dpr,0,0,BM.dpr,0,0);
+ list.forEach(function(h,i){
+  var held=h.o.nm===Q.o.nm, s=bmW2S(h.at[v].x+bmVX(v),h.at[v].y), R=held?BMHUBR+3:BMHUBR;
+  for(var j=1;j<=BMRINGS[h.k];j++){g.beginPath();g.arc(s[0],s[1],R+j*3,0,BMTAU);g.strokeStyle=bmRgba([200,208,220],held?.8:.45);g.lineWidth=1;g.stroke();}
+  if(i>3&&!held)return;
+  var parts=h.o.nm.split(/ (?=[+\/] )/).map(function(t){return t.replace(/^([+\/]) (.*)$/,'$2');}), sep=(h.o.nm.match(/ ([+\/]) /)||[])[1];
+  if(parts.length>1)parts[0]+=' '+sep;
+  g.save();g.font=(held?'700':'600')+' 15px Onest,system-ui,sans-serif';g.textAlign='left';g.textBaseline='middle';g.lineJoin='round';
+  parts.forEach(function(t,j){var y=s[1]+(j-(parts.length-1)/2)*16, x=s[0]+R+3*BMRINGS[h.k]+7;
+   g.strokeStyle='rgba(6,8,12,.9)';g.lineWidth=4;g.strokeText(t,x,y);g.fillStyle=held?'#FFFFFF':'#C6CBD2';g.fillText(t,x,y);});
+  g.restore();});}
 
 /* ---------- flow, as a cluster: how open each seat is ----------
    KV in TASKS.md, his words: "The flow one shows me through my chakra
@@ -2544,6 +2575,37 @@ function bmRestPaint(r,host){
  var h='', ids=[];
  var eye=function(t){return '<div class="cp-ey pm-eye"><span>'+t+'</span></div>';};
  if(seat)BM.chanSel=null;
+ var lv=BM.ov.on.sup?'sup':BM.ov.on.hy?'hy':BM.ov.on.cx?'cx':null;
+ /* A PATTERN LAYER ANSWERS TOO, 2 January: what it is, what it does, what feeds it, one thing to do, and plainly
+    when there is none */
+ if(!seat&&!BM.chanSel&&(lv||BM.ov.on.masks)){
+  var say=function(t){t=String(t||'');return t.charAt(0).toUpperCase()+t.slice(1).replace(/\.?$/,'.');};
+  var and=function(a){return a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a.join('');};
+  if(lv){
+   var word={cx:'complex',hy:'hyper complex',sup:'super complex'}[lv], list=(r[lv+'s']||[]).slice().sort(function(a,b){return b.w-a.w;}), o=(bmQuiet()||{}).o;
+   h='<div class="bm-rest" data-rest="'+lv+'">'+eye(o?'Your heaviest '+word:word.charAt(0).toUpperCase()+word.slice(1));
+   if(!o)h+='<p class="bm-say">You don\'t have a '+word+' running.</p>';
+   else{var fam=lv==='cx'?HCX_LIB.filter(function(x){return x.nm===o.hcx;})[0]:lv==='hy'?o:((o.parts||[])[0]);
+    h+='<p class="bm-say">'+esc(o.nm)+'.</p>'+(fam&&fam.d?'<p class="bm-line">'+(lv==='sup'?esc(fam.nm)+': ':'')+esc(say(fam.d))+'</p>':'')
+     +'<p class="bm-line">It is fed by '+esc(and((o.parts||[]).map(function(q){return q.nm;})))+'.</p>';
+    ids=bmRestIds(leaves(o).map(function(n){return n.i;}));
+    h+=(ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'');
+    var more=list.filter(function(x){return x.nm!==o.nm;}).slice(0,2);
+    if(more.length)h+=eye('Also running')+'<div class="bm-nx">'+more.map(function(x){return '<button type="button" data-resthub="'+esc(x.nm)+'" data-restlv="'+lv+'"><span>'+esc(x.nm)+'</span></button>';}).join('')+'</div>';}
+   h+='</div>';
+  }else{
+   var ring=(r.maskRing||[]).filter(function(x){return x.w>0;}).sort(function(a,b){return b.w-a.w;}), mk=ring[0];
+   h='<div class="bm-rest" data-rest="masks">'+eye(mk?'Your heaviest mask':'Masks');
+   if(!mk)h+='<p class="bm-say">No mask is carrying weight.</p>';
+   else{var row=MASKS_READ.filter(function(x){return x.nm===mk.nm;})[0]||{}, seats=row.b||mk.bands||[];
+    h+='<p class="bm-say">The '+esc(maskSay(mk.nm))+' mask.</p>'+(row.v?'<p class="bm-line">'+esc(say(row.v))+'</p>':'')
+     +'<p class="bm-line">It covers your '+esc(and(seats.map(bmSeatNm)))+'.</p>';
+    ids=bmRestIds(W.filter(function(n){return seats.indexOf(n.b)>=0&&n.sq>=LOADED;}).sort(function(a,b){return b.sq-a.sq;}).map(function(n){return n.i;}));
+    h+=(ids.length?'<button type="button" class="btn pri bm-go" data-restrel="1">Release this</button>':'');
+    if(ring.length>1)h+=eye('Also worn')+'<div class="bm-nx">'+ring.slice(1,3).map(function(x){return '<button type="button" data-restmask="'+esc(x.nm)+'"><span>'+esc(maskSay(x.nm))+'</span></button>';}).join('')+'</div>';}
+   h+='</div>';
+  }
+ }else
  /* CHANNELS SAY WHICH CORD, WHERE AND WHAT, 2 January, his words: "Channels are showing me that they're impaired,
     but it doesn't tell me anything". The three read one figure at each point; the engine holds none per side */
  if(BM.ov.on.nadi&&(BM.chanSel||!BM.ov.on.flow)&&!seat){
@@ -2602,6 +2664,8 @@ function bmRestPaint(r,host){
  host.innerHTML=h;
  var rel=host.querySelector('[data-restrel]'); if(rel)rel.onclick=function(){relOpen(ids);};
  host.querySelectorAll('[data-restpart]').forEach(function(e){e.onclick=function(){BM.restPart=e.getAttribute('data-restpart');insRefresh();};});
+ host.querySelectorAll('[data-resthub]').forEach(function(e){e.onclick=function(){var k=e.getAttribute('data-restlv'),o=(BM.r[k+'s']||[]).filter(function(x){return x.nm===e.getAttribute('data-resthub');})[0];if(o)bmHubPress({o:o});};});
+ host.querySelectorAll('[data-restmask]').forEach(function(e){e.onclick=function(){var nm=e.getAttribute('data-restmask'),m=(BM.r.maskRing||[]).filter(function(x){return x.nm===nm;})[0];if(m){PMPICK=m;S.pin=null;BM.dirty=true;pmAnswer(PMPICK);}};});
  host.querySelectorAll('[data-restcord]').forEach(function(e){e.onclick=function(){BM.chanSel={k:e.getAttribute('data-restcord'),b:BM.chanAt};BM.dirty=true;insRefresh();};});
  host.querySelectorAll('[data-restseat]').forEach(function(e){e.onclick=function(){PMPICK=e.getAttribute('data-restseat');BM.dirty=true;insRefresh();render();};});
  return true;}
@@ -2922,6 +2986,8 @@ function bmDraw(dt){
  /* side by side the bar (its glows, then its leaders) is under everything on the two bodies */
  if(twin)bmDrawBar(g);
  else if(bmSide())bmDrawSide(g);
+ /* and the strip between the two figures with them, or it stands lighter than both */
+ if(pat&&np>1){var a=bmAct(0),b=bmAct(1); if(b.dx0>a.dx1){g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba('+bmNight()+','+BMSTEP+')';g.fillRect(a.dx1,0,b.dx0-a.dx1,BM.cv.height);}}
  for(var i=0;i<np;i++){
   var P=bmAct(i), vs=bmPanViews(i), px=1/P.cam.z;
   /* the first panel advances what moves on its own, the springs and the
