@@ -24,7 +24,7 @@ function avInsSay(st,key,up){
  if(avOwn())return typeof mirrorDayLine==='function'?mirrorDayLine(st.r,key,z):null;
  var s=(AV_SAY[PEOPLE[S.who]&&PEOPLE[S.who].nm]||{})[key];
  return s?(avmMode()==='avatar'?s[z]:s):null;}
-/* THE LAST THING THEY WROTE THAT SITS AT THIS POINT, in their own letters, or ''. Newest entry first. Words that were said
+/* THE LAST THING THEY WROTE THAT SITS AT THIS POINT, or at any point where b is null (Whole), in their own letters, or ''. Newest entry first. Words that were said
    no to, about somebody else, or only guessed at are left out, and so is any entry the safety check holds (insOwnLine). On the
    Releasing side a line that names another feeling than the button's is left out too: one panel names one feeling. */
 function avInsWords(b,up,f){
@@ -34,7 +34,7 @@ function avInsWords(b,up,f){
  for(var i=L.length-1;i>=0&&!out;i--){
   var e=L[i], t=e&&e.text; if(typeof t!=='string'||!t||srcSafe(t))continue;
   try{var M=marksOf(t,storyPlace(parseStory(t,e.verdicts),e.placed)); M.forEach(function(x){
-   if(!out&&x.bn===b&&!!x.coh===up&&!x.neg&&!x.other&&!x.question&&!x.guess){
+   if(!out&&(!b||x.bn===b)&&!!x.coh===up&&!x.neg&&!x.other&&!x.question&&!x.guess){
     var q=insOwnLine(t,x.s,x.e);
     if(q&&(up||!M.some(function(y){var n=y.fet||y.charge; return n&&insNoun(n)!==insNoun(f||'')&&q.indexOf(t.slice(y.s,y.e))>=0;})))out=q;}});}catch(x){}}
  AVI.own={}; AVI.own[k]=out; return out;}
@@ -122,6 +122,8 @@ function avInsRead(st){
   if(!own&&term)o.go={k:'try',t:'I kept it',did:!!avmTry().did[key]};
   else if(own&&!term)o.go={k:'side',t:'Add a boundary'};}
  if(!o.q&&at&&!sub){var w=avInsWords(at,up,f&&f.f)||(rel&&own?avInsPair(at,false):''); if(w)o.q='\u201c'+w+'\u201d';}
+ /* Whole quotes them too, where no line stands: a person who has told their story is shown it was heard */
+ else if(!o.q&&!o.h&&own&&key==='whole'){var said=avInsWords(null,up,f&&f.f); if(said)o.q='\u201c'+said+'\u201d';}
  return o;}
 function avInsArt(o,st){
  var n=avmTone()==='night', k=BANDS.indexOf(o.at);
