@@ -122,8 +122,10 @@ function srcFriendLead(f){
   if((mem.rest||{})[id]>now||(mem.said||{})[id]===day)continue;
   return {id:id, line:L[i][1].slice(0,SRC_FRIEND_MAX.next), day:day};}
  return null;}
-/* HER SENTENCES, READ FOR FOUR THINGS ONLY: danger, a doctor or an illness, a claim about their record that is
-   not so, and saying something was done when it was not. A bad sentence goes; the rest stay as she said them. */
+/* HER SENTENCES, READ FOR THE HARD RULES ONLY: danger, a doctor or an illness, a fact about them she made up, and
+   saying something was done when it was not. A bad sentence goes; the rest stay as she said them. Everything else
+   (a joke on a hurt, a question or a story said before) is noted for the log and shown as written, 2 January: the
+   app was writing over good replies. */
 var SRC_ILL=/\b(?:diagnos\w*|disorder|syndrome|ptsd|adhd|ocd|bipolar|depress(?:ion|ive)|anxiety|symptoms?|psychosis|clinical(?:ly)?|medication)\b/i;
 var SRC_TOLD=/\b(?:you (?:told me|said|mentioned)|last time you|you were (?:telling me|saying))\b/i;
 var SRC_STOPW=' about after again also been before being could does doing done dont from have just know last like maybe mean more much really said same something talking tell telling that thats then there thing think this time today told want wanted were what when where which will with would yesterday your youre mentioned saying '.replace(/\s+/g,' ');
@@ -133,16 +135,17 @@ function srcFriendBad(s,c){
  if(srcSafe(s))return 'danger';
  if(srcNoDoctor(s)!==s.trim())return 'doctor';
  var ill=s.match(SRC_ILL); if(ill&&low.indexOf(ill[0].toLowerCase())<0)return 'illness';
- if(!srcBriefGround(s,c.record||'',said))return 'record: a number or a day it does not hold';
+ /* a question states nothing, so it may name a day */
+ if(!/\?\s*$/.test(s)&&!srcBriefGround(s,c.record||'',said))return 'record: a number or a day it does not hold';
  /* "I'm glad you told me" claims nothing about what was said */
  if(SRC_TOLD.test(s)&&!/\?\s*$/.test(s)&&!/\b(?:glad|thank you|thanks for)\b[^.?!]{0,20}\byou (?:told|said|mentioned)/i.test(s)){var w=srcFriendWords(s);
   if(w.length&&!w.some(function(x){return low.indexOf(x.slice(0,5))>=0;}))return 'record: they did not say that';}
- if(c.record&&/\bi (?:don\'?t|do not|can\'?t|cannot) (?:have|see|remember|know)\b[^.?!]{0,30}\b(?:record|notes|history|ritual|quests?|releases?|stories)\b/i.test(s.replace(/\u2019/g,"'")))return 'record: says it has none';
  if(!c.done&&srcDoneClaim(s))return 'done: nothing was done';
  return '';}
 function srcFriendCheck(line,c){
  c=c||{}; var keep=[], cuts=[];
  srcSents(String(line||'')).forEach(function(s){var why=srcFriendBad(s,c); if(why)cuts.push({s:s,why:why}); else keep.push(s);});
- var p=typeof seaqPlay==='function'?seaqPlay(keep.join(' ').trim(),{before:c.before,said:c.last,hurt:c.hurt}):{line:keep.join(' ').trim(),cuts:[]};
- return {line:p.line, cuts:cuts.concat(p.cuts)};}
+ var out=keep.join(' ').trim();
+ var p=typeof seaqPlay==='function'?seaqPlay(out,{before:c.before,said:c.last,hurt:c.hurt}):{cuts:[]};
+ return {line:out, cuts:cuts, noted:p.cuts};}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{srcFriendRecord:srcFriendRecord,srcFriendLead:srcFriendLead,srcFriendCheck:srcFriendCheck,SRC_PLAIN:SRC_PLAIN,SRC_FRIEND_REV:SRC_FRIEND_REV});
