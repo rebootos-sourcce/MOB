@@ -108,7 +108,8 @@ function friendAppTurn(v){
  if(HUB.story||HUB.set)return true;
  var armed=HUB.armed;
  /* the answer to the first arrival's one question is the app's, which leads them on from it (ui/cqname.js) */
- if(armed&&armed.kind==='welcome'&&hubStaged(armed))return !!cqWelcomeMeans(v);
+ if(armed&&armed.kind==='welcome'&&hubStaged(armed)){var wm=cqWelcomeMeans(v); if(wm==='answer'){cqRestStart(v); HUB.armed=null; return false;} return !!wm;}
+ if(!armed&&!HUB.set&&HUB.first&&cqRestTake(v)){hubCardPaint(); return false;}
  if(armed&&hubStaged(armed)){var a=hubIntent(v,{staged:true,counting:armed.kind==='count',deleting:armed.kind==='del'});
   if(a&&/^(?:confirm|decline|unclear|count)$/.test(a.intent))return true;}
  if(/^\W*(?:stop|pause|hush|shush|quiet|enough|carry on|keep going|resume|next|back|close)(?:\s+(?:it|that|this|please|now))*\W*$/i.test(v)&&

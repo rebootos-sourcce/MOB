@@ -896,6 +896,8 @@ function hubTake(v){
  var dh=(!armed&&HUB.done&&Date.now()-HUB.done.at<3000)?hubIntent(v,{staged:true}):null;
  if(dh&&(dh.intent==='confirm'||dh.intent==='decline')&&!(HUB.set&&dh.intent!==HUB.done.intent)){   /* a setup asks its next question on the yes, so "yes" then "not now" is two answers */HUB.done=null; return true;}
  if(typeof hubIntent!=='function'||!CURP||(typeof stSafe==='function'&&stSafe()))return false;
+ /* their first story has come to rest (ui/cqname.js) */
+ if(!armed&&!HUB.set&&cqRestTake(v)){hubCardPaint(); return true;}
  /* the story question, or another one (ui/hubrelease.js) */
  if(hrTake(v,armed)){hubCardPaint(); return true;}
  /* the answer to the first arrival's offer (ui/cqname.js) */

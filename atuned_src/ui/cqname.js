@@ -101,6 +101,7 @@ function cqWelcomeMeans(v){
  if(!t)return '';
  if(CQW_TALKSAID.test(t))return 'talk';
  if(CQW_AVSAID.test(t))return 'av';
+ if(CQ_LIGHT.test(t))return 'dunno';
  if(/^(?:(?:um|uh|well) )?(?:i (?:do not|don't) know|not sure|i'm not sure|i am not sure|no idea|nothing(?: really| much)?|not (?:much|a lot)|dunno|skip|pass)(?: (?:yet|really))?$/.test(t))return 'dunno';
  if(HUB_NO.test(t)||HUBS_STOP.test(t))return 'no';
  if(CQW_BARE.test(t))return 'bare';
@@ -109,21 +110,59 @@ function cqWelcomeMeans(v){
  if(kd==='ask'&&/\b(?:i|my|me)\b/i.test(v)&&!/\b(?:you|we)\b/i.test(v))kd='';
  if(kd==='mean'||kd==='repeat'||kd==='pause'||kd==='who'||kd==='cross')return 'ask:'+kd;
  if(hubIntent(v,{}))return '';
- if(kd==='status'||kd==='ask'||kd==='hear')return 'ask:'+kd;
+ /* a real question is the talk's, which knows the answers */
+ if(kd==='ask')return '';
+ if(kd==='status'||kd==='hear')return 'ask:'+kd;
  return 'answer';}
-/* THEIR ANSWER, SAID BACK SHORT, AND ONE FIRST THING OFFERED. The words go on the story as they would have. The yes
-   is the Avatar button's own (ui/fivebuttons.js), so the two marks to tap stand over that button */
-function cqWelcomeLead(v){
+/* A HURT IS MET, NEVER PITCHED AT, 1 January. SeaQ is a friend before she is a setup. Anything that happened or
+   was felt goes to the open talk and nothing is offered with it (cqRestTake below offers later, if ever). The avatar
+   is offered at once only when the first answer held nothing: "nothing much", "just looking" */
+var CQ_LIGHT=/^(?:(?:um|uh|well|just|oh) )*(?:looking(?: around)?|checking (?:it|this|things) out|browsing|curious|nothing much|not much|not a lot|all good|i(?:'m| am) (?:good|fine|ok|okay|just looking|just curious|just checking)|fine|good|not really|same old)(?: (?:really|today|thanks|i guess|around))?$/;
+/* words that say it hurt. Wide on purpose: a miss offers a setup to somebody hurting */
+var CQ_HURT=/\b(?:died|dies|dead|death|funeral|passed away|miscarriage|lost|cry|cried|crying|tears|sobbing|hurt|hurts|shout\w*|yell\w*|scream\w*|humiliat\w*|bull(?:y|ied)|abus\w*|hit me|left me|divorce\w*|broke up|dumped|fired|laid off|cancer|sick|hospital|scared|afraid|panic\w*|ashamed|shame|angry|furious|hate\w*|alone|lonely|depress\w*|anxious|miss (?:him|her|them)|fight\w*|fought|argu\w*|snapp\w*|froze)\b/i;
+function cqHurtNow(v){return CQ_HURT.test(v)||cqcHurts(v)||cqgSore(v);}
+/* their first story, marked: this visit only, never written down */
+function cqRestStart(v){if(CURP)HUB.first={pid:CURP.id,n:1,hurt:cqHurtNow(v),offered:false,tie:cqTie(v)};}
+/* the offer is tied to what they said, by what it was about and never by reading their words back */
+var CQ_TIE=[[/\b(?:boss|work|job|office)\b/i,' at work'],[/\bmov(?:e|ed|ing)\b/i,' through this move'],[/\bsister\b/i,' with your sister'],
+ [/\bbrother\b/i,' with your brother'],[/\b(?:mom|mum|mother)\b/i,' with your mom'],[/\b(?:dad|father)\b/i,' with your dad'],
+ [/\b(?:kids?|son|daughter)\b/i,' with your kids'],[/\b(?:wife|husband|partner|girlfriend|boyfriend)\b/i,' with your partner']];
+function cqTie(v){for(var i=0;i<CQ_TIE.length;i++)if(CQ_TIE[i][0].test(v))return CQ_TIE[i][1]; return '';}
+/* WITH NO AI IN THE TALK, A HURT GETS NO PROBING LINE. The device's own questions ("What would you rather be
+   doing?") are not what a friend says after a death */
+var CQ_STAY=['I\u2019m sorry. That sounds hard. I\u2019m listening.','Take your time. I\u2019m not going anywhere.','Mm. I\u2019m with you.',
+ 'Say as much or as little as you like.','I hear you.'];
+function cqStayLine(row){
+ var f=HUB.first, u=srcLatestUserTurn();
+ if(!f||!f.hurt||!CURP||f.pid!==CURP.id||!u||!row||!row.q||stSafe()||srcSafe(u.t)||srcAskedTurn(u.t)&&/\?$/.test(u.t.trim()))return;
+ if(row.q.indexOf('?')<0&&!/^tell me/i.test(row.q))return;
+ var said=SRC_CHAT.map(function(r){return r.w==='src'&&r!==row?r.q:'';});
+ var l=CQ_STAY.filter(function(x){return said.indexOf(x)<0;})[0]||'I\u2019m here.';
+ row.tq=row.tq||row.q; row.q=row.stand=l; if(row.mq)row.mq=l; row.mCtx=srcTalkCtx({kind:'friend'});}
+var CQ_REST=/^(?:(?:ok|okay|yeah|cool|alright) )?(?:thanks|thank you|that helps|that helped|what now|now what|what next|what's next|whats next)(?: (?:so much|seaq|a lot))?$/;
+var CQ_SETTLED=/^(?:ok|okay|yeah|yep|i guess|i guess so|that is it|that's it|that's all|cool|alright)$/;
+var CQ_REST_LINE='If you like, we can work out who you want to be the next time that comes round. That\u2019s your avatar. Want to?';
+/* a turn of theirs on its way to the talk. True when the story has come to rest and the offer is the answer: two
+   turns of it answered, they are light or ask what is next, nothing in it hurt, and not yet offered this visit */
+function cqRestTake(v){
+ var f=HUB.first; if(!f||!CURP||f.pid!==CURP.id||f.offered||(typeof srcSafe==='function'&&srcSafe(v)))return false;
+ if(cqHurtNow(v))f.hurt=true;
+ if(f.hurt){
+  /* "what now" after a hurt asks for nothing to be done */
+  if(/^(?:what now|now what|what next|what's next|whats next)$/.test(hubNorm(v))){hubSay('Nothing you have to do right now. We can just talk.'); return true;}
+  return false;}
+ if(!f.tie)f.tie=cqTie(v);
+ var t=hubNorm(v), said=SRC_CHAT.filter(function(r){return r.w==='src'&&r.q;}), last=said.length?said[said.length-1].q:'';
+ if(f.n>=2&&(CQ_REST.test(t)||CQ_SETTLED.test(t)&&last.indexOf('?')<0)&&hubSetLeft().length===2&&fvAsks('avatar')){
+  var line=f.tie?CQ_REST_LINE.replace(' the next time that comes round',f.tie):CQ_REST_LINE;
+  f.offered=true; fvAvOffer(line,true); hubSay(line); fvPaint(); return true;}
+ f.n++; return false;}
+/* nothing to tell yet, so the one first thing is offered. The yes is the Avatar button's own (ui/fivebuttons.js),
+   so the two marks to tap stand over that button */
+function cqWelcomeLead(){
  if(!fvAsks('avatar'))return false;
- var lead='';
- if(v){
-  hubSetKeepSaid({k:'thread'},v);
-  var hurt=cqcHurts(v)||cqgSore(v), q=hurt?'':hubSetPhrase(v), quoted=q?'\u201c'+q+'\u201d. ':'';
-  lead=hurt?'Thank you for telling me that. ':quoted?quoted+'Thanks, that helps me. ':'Okay, I\u2019ve got that. ';
-  if(q)HUB_SAID[q]='your words';}
- else lead='That\u2019s fine. We can start with you instead. ';
- var tail='Your avatar is who you\u2019re becoming, and what\u2019s in the way. Want to set it up now?';
- var line=hubSetFit([lead+tail,'Want to set up your avatar now?']);
+ var line='That\u2019s fine. We can start with you instead. Your avatar is who you\u2019re becoming, and what\u2019s in the way. Want to set it up now?';
+ if(HUB.first&&CURP&&HUB.first.pid===CURP.id)HUB.first.offered=true; else if(CURP)HUB.first={pid:CURP.id,n:0,hurt:false,offered:true};
  fvAvOffer(line,true);
  hubSay(line);
  fvPaint();
@@ -137,14 +176,15 @@ function cqWelcomeTake(v,a){
  if(m==='talk'){hubSay(FH_SAY.story,'talk'); return true;}
  if(m==='no'){hubSay('Okay. It\u2019s here when you want it.','talk'); return true;}
  if(m==='bare'&&!(a&&a.bare)){cqWelcomeAsk(q); HUB.armed.bare=true; hubSay(hubSetFit(['Take your time. '+q,q]),'talk'); return true;}
- if(m==='bare'||m==='dunno')return cqWelcomeLead('');
+ if(m==='bare'||m==='dunno')return cqWelcomeLead();
  if(m.indexOf('ask:')===0){
   var k=m.slice(4);
   cqWelcomeAsk(q); HUB.armed.bare=!!(a&&a.bare);
   hubSay(hubSetFit([k==='mean'?'Anything that happened is enough, big or small. '+q:k==='who'?'I\u2019m SeaQ. I ask a few things, and nothing is saved unless you say yes. '+q
-   :k==='repeat'||k==='status'?'Once more. '+q:k==='pause'?'Take your time.':k==='cross'?'Sorry. '+q:'I can\u2019t answer that one yet. '+q,q]),'talk');
+   :k==='pause'?'Take your time.':k==='cross'?'Sorry. '+q:'Once more. '+q,q]),'talk');
   return true;}
- return cqWelcomeLead(v);}
+ /* something happened, or something was felt: the talk's */
+ cqRestStart(v); return false;}
 function cqWelcomeHeard(line){
  cqWelcomeSet('done');
  var q=cqWelcomeQ(line);

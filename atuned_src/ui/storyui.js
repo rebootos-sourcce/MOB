@@ -5388,7 +5388,9 @@ function srcFresh1(q,u){
  if(q.length>70||srcHanging(q,u.t)||SRC_DEEP_LINE.test(q)||/\b(?:cost|pays|protecting|come up twice|again)\b/i.test(q)||srcAskOff()&&/\?/.test(q))return false;
  var now=cqStems(u.t), old=cqStems(srcMine(u).filter(function(t){return t!==u.t;}).join(' '));
  return !cqStems(q).some(function(w){return w.length>3&&old.indexOf(w)>=0&&now.indexOf(w)<0&&!/^(?:what|happen|then|next|sorry|that|this|your|like)/.test(w);});}
-function srcStand(row,forAI){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
+/* after a hurt the device's own line stays with them (cqStayLine, ui/cqname.js) */
+function srcStand(row,forAI){var took=srcStandOwn(row,forAI); cqStayLine(row); return took;}
+function srcStandOwn(row,forAI){var u=srcLatestUserTurn(); if(!u||!row||!row.q)return false;
  if(cqBeatQuiet(srcBeatFor(u))||CQ_AGAIN.test(String(u.t||'').toLowerCase())){srcBeatLand(row); return true;}
  /* HER OWN CHECKED QUESTION STANDS, 27 December: the stand-in was writing over it, so with no written reply she
     stopped asking where in the body and nothing could be placed */

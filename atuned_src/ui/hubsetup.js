@@ -194,7 +194,7 @@ function hubSetTake(v,armed){
   hubSay(heard); return true;}
  if(hubIntent(v,{running:hubRunning()})){hubSetHold(a); return false;}
  /* a question back is never an answer to keep, and it no longer hands the turn to the talk */
- if(x.k!=='ritual'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t)&&!(x.k==='thread'&&!a&&/\b(?:i|my|me)\b/.test(t)&&!/\b(?:you|we)\b/.test(t)))return hubSetOff(x,!!a,'ask');
+ if(x.k!=='ritual'&&HUBS_ASK.test(t)&&!HUBS_AGAIN.test(t)&&!(x.k==='thread'&&!a&&/\b(?:i|my|me)\b/.test(t)&&!/\b(?:you|we)\b/.test(t)))return !!hubSetAway(x,!!a,v).done;
  /* the two offers after the avatar take a yes, a no or a repeat, and anything else is talk */
  if(a&&(a.k==='point'||a.k==='rstart')){
   if(!HUBS_AGAIN.test(t))return hubSetOff(a,true,'other');
@@ -273,8 +273,8 @@ function hubSetPair(){
 function hubSetPoint(){
  var pr=showOnly()?null:hubSetPair(); if(!pr)return '';
  var seat=hubSetSeat(pr.notbe), story=parseStory(pr.notbe).imprints.length;
- return hubSetArm({k:'point',seat:seat,be:pr.be,notbe:pr.notbe},HUB_AV_DONE+' Save both on your '+srcSeatSay(seat).replace(/^the /,'')
-  +' point'+(story?', and what holds you back in your journal':'')+'?','',true);}
+ return hubSetArm({k:'point',seat:seat,be:pr.be,notbe:pr.notbe},HUB_AV_DONE+' Want me to keep those two side by side'
+  +(story?', and put what holds you back in your journal':'')+', so your releases lean toward who you want to be?','',true);}
 function hubSetPointSave(a){
  var n=((CURP.avatar||{}).pairs||[]).length;
  AV.drafts[a.seat]={be:a.be,notbe:a.notbe}; AV.edit=null;

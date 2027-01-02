@@ -92,14 +92,14 @@ function hubThrWarm(x,line){
  if(i<0){if(line==='Kept. We can stay on it or leave it there. Which would you like?')line=hubLn('th_kept'); return {x:x,line:line};}
  var points=i>=4, from=points?String(said[3]||said[said.length-1]||''):String(said[said.length-1]||'');
  var hurt=!from||cqcHurts(from)||cqgSore(from), back=!hurt&&(points||!x.echoed)?hubSetPhrase(from)||(points?from:''):'';
- var q=hubLn('th'+i), with_=back?hubSetQt(back,'your words')+'. '+q:'';
+ var q=hubLn('th'+i), qt=back?hubSetQt(back,'your words'):'', with_=qt?qt+'. '+q:'';
  if(with_&&srcLineOk(with_,{kind:'reading'}))return {x:Object.assign({},x,{echoed:true}),line:with_};
  return {x:Object.assign({},x,{echoed:false}),line:points?HUB_TH_WHOLE[i]:q};}
 /* the opening of the avatar's button: what they have already filled in, then the question. Nothing filled in says so */
 function hubAvOpen(q){
  var a=(CURP&&CURP.avatar)||{}, be=String(a.description||'').trim(), no=String(a.shedDescription||'').trim(), lead=[];
- if(be)lead.push('You want to become '+hubSetQt(be,'who you want to become')+'.');
- if(no)lead.push('And what holds you back is '+hubSetQt(no.split('; ')[0],'what holds you back')+'.');
+ if(be){var bq=hubSetQt(be,'who you want to become'); lead.push(bq?'You want to become '+bq+'.':'You\u2019ve told me who you want to become.');}
+ if(no){var nq=hubSetQt(no.split('; ')[0],'what holds you back'); lead.push(nq?'And what holds you back is '+nq+'.':'And you\u2019ve told me what holds you back.');}
  var line=lead.length?lead.join(' ')+' '+q:'Your avatar has nothing saved in it yet. '+q;
  return hubSetFit([line,q]);}
 /* a question they are answering in their own words */
@@ -126,7 +126,9 @@ var HUB_STAY_ON={avatar:'We\u2019re on your avatar.',rel:'We\u2019re lining up y
 function hubSetQt(text,label){
  var w=String(text==null?'':text).replace(/["\u201c\u201d]/g,'').replace(/\s+/g,' ').trim().replace(/[.,;:!?]+$/,'').split(' ');
  if(!w[0])return '';
- var s=w.slice(0,8).join(' ').replace(/[.,;:]+$/,'')+(w.length>8?'\u2026':'');
+ /* whole or not at all, 1 January: half a sentence read back is form filling */
+ if(w.length>12)return '';
+ var s=w.join(' ');
  HUB_SAID[s]=label||'your words';
  return '\u201c'+s+'\u201d';}
 /* the first of these the line check passes, so a held quote never turns the whole answer into "Okay." */
@@ -193,7 +195,6 @@ function hubSetOff(x,armed,kind){
  else if(kind==='cross')line=hubSetFit([['My mistake. ','That one\u2019s on me. ','Sorry. '][n%3]+q,on+' '+q,q]);
  else if(kind==='dunno')line=(n%2?'No rush. A rough answer is fine. ':'That\u2019s fine. Say it rough. ')+q;
  else if(kind==='who')line=hubSetFit(['I\u2019m SeaQ. I ask a few things, and nothing is kept unless you say yes. '+q,'I\u2019m SeaQ. '+q,q]);
- else if(kind==='ask')line=hubSetFit([(n%2?'I can\u2019t answer that yet. ':'I can\u2019t answer that one here. ')+on+' '+q,q]);
  else if(kind==='go')line=(n%2?'Go ahead. ':'Good. Go ahead. ')+q;
  else line=hubSetFit([['Let\u2019s park that a second. '+q,'Or not now, if you like. '+q,'Still here. '+q][n%3],q]);
  x.off=n+1;
@@ -203,6 +204,43 @@ function hubSetOff(x,armed,kind){
  if(hubHush(line)===was&&kind==='repeat')line='Once more. '+q;
  if(hubHush(line)!==was)hubSay(line);
  return true;}
+/* A REAL QUESTION GETS A REAL ANSWER, AND THE SETUP WAITS, 1 January. The turn goes to the open talk, which knows
+   the answers. When the answer is done she comes back to it once, in a new way (hubBackTick, off fvPaint) */
+var HUBS_TEARS=/\b(?:i(?:'m| am|\u2019m) (?:crying|in tears|sobbing)|i can(?:'|\u2019)?t stop crying|i(?:'ve| have|\u2019ve) been crying)\b/i;
+var HUBS_LOSS=/\b(?:died|passed away|funeral|miscarriage|lost (?:my|our) (?:mom|mum|dad|baby|brother|sister|son|daughter|wife|husband|dog|cat|friend))\b/i;
+var HUB_BACK_LEAD=['Okay, back to you. ','So, where we were. ','Right. Your turn again. '], HUB_BACK_N=0;
+function hubSrcSaid(){return SRC_CHAT.filter(function(r){return r.w==='src'&&r.q&&!r.mp;});}
+/* with no AI to ask, she says so as a person would and comes straight back */
+var HUB_DUNNO=['Honestly, I don\u2019t know that one. ','I wish I knew that one. ','Good question, and I don\u2019t know. '];
+function hubAiThere(){return (typeof friendLive==='function'&&friendLive())||(SRC_MODEL.state==='ready'&&srcModelConsentNow()==='yes');}
+/* the few things this app can answer itself: their own word, who she is, how long it takes */
+function hubAppKnows(v){
+ v=String(v||''); var w=hubAskWord(v); if(w)return w;
+ if(/\bwho are you\b|\bwhat are you\b/i.test(v))return 'I\u2019m SeaQ, your guide in here.';
+ if(/\bhow long\b/i.test(v))return 'A few minutes, and you can stop whenever you like.';
+ return '';}
+function hubSetAway(x,armed,said){
+ x.at=Date.now();
+ if(armed)HUB.armed=x; else HUB.set=x;
+ /* a thread's question was the talk's already */
+ if(!hubAiThere()&&x.k==='thread')return {talk:true};
+ if(!hubAiThere()){var q=hubSetQ(x), a=hubAppKnows(said)+' '; if(a===' ')a=HUB_DUNNO[HUB_BACK_N++%HUB_DUNNO.length];
+  hubSay(hubSetFit([a+q,q])); return {done:true};}
+ HUB.back={pid:CURP.id,x:x,n:hubSrcSaid().length,asked:false};
+ return {talk:true};}
+function hubBackTick(){
+ var b=HUB.back; if(!b)return;
+ if(!CURP||b.pid!==CURP.id||(HUB.set!==b.x&&HUB.armed!==b.x)){HUB.back=null; return;}
+ var said=hubSrcSaid();
+ if(said.length<=b.n||SRC_MODEL.pending||SRC_VOICE.el||SRC_VOICE.pendingAbort)return;
+ /* the answer ended on a question of its own: theirs to answer first, one at a time */
+ var asks=said[said.length-1].q.indexOf('?')>=0;
+ if(asks&&!b.asked){b.n=said.length; b.asked=true; return;}
+ HUB.back=null; b.x.at=Date.now();
+ /* asked twice running, she stops waiting for a gap and says only that the place is kept */
+ if(asks){hubSay('Your place is kept, whenever you want to go on.'); return;}
+ var q=hubSetQ(b.x);
+ hubSay(hubSetFit([HUB_BACK_LEAD[HUB_BACK_N++%HUB_BACK_LEAD.length]+q,q]));}
 /* this turn against the setup that waits. Null: not this file's, hand it on as it is. {done}: answered here.
    {v, armed}: hand on these words in their place */
 function hubStay(v,armed){
@@ -230,6 +268,14 @@ function hubStay(v,armed){
   if(hubThreadMeant(v)&&hubThrFresh())return null;
   var ld=hubIntent(v,{underway:hubThrUnder()}); if(ld&&/^(?:lead|thread)$/.test(ld.intent))return null;
   if(/^(?:talk|open)$/.test(w.x.step)&&hubNotAnswer(v))return null;}
+ /* TEARS AND LOSS PUT THE SETUP AWAY: what is agreed is on the record, the button and the next visit pick it up,
+    and nothing of it is said after this. The turn is the talk's. A release or a thread may well be about a loss */
+ if(HUBS_TEARS.test(v)||(w.x.k!=='thread'&&w.x.k!=='rel'&&w.x.kind!=='set'&&HUBS_LOSS.test(v))){
+  if(w.x.k==='avatar')hubSetHold(w.x); HUB.armed=null; HUB.set=null; HUB.back=null;
+  HUB.first={pid:CURP.id,n:0,hurt:true,offered:true}; return {talk:true};}
+ /* she asked something while answering their question: this turn is still that talk */
+ if(HUB.back&&HUB.back.asked&&!HUB.back.routed&&HUB.back.x===w.x&&!hubSetYes(v)&&!hubSetNope(v)&&!hubIntent(v,{running:hubRunning()})){
+  HUB.back.routed=true; w.x.at=Date.now(); if(w.armed)HUB.armed=w.x; else HUB.set=w.x; return {talk:true};}
  /* A STORY BEATS THE OFFER: at a yes or no, a telling drops the offer without a word and goes to the talk */
  if((w.x.kind==='five'||w.x.kind==='relwhat'||w.x.step==='hello')&&!hubSetYes(v)&&!hubSetNope(v)&&hubSetTold(v)
    &&!hubIntent(v,{running:hubRunning()})&&!hubSetKind(v)&&!((w.x.kind==='five'||w.x.fb)&&FV_WHAT.test(hubNorm(v)))){
@@ -237,7 +283,7 @@ function hubStay(v,armed){
  /* her own offer after their first answer is never pressed on them: anything but a yes, a no or a question about it
     is them going on talking, and the talk has it */
  if(w.x.first&&!hubSetYes(v)&&!hubSetNope(v)&&!hubSetKind(v)&&!FV_WHAT.test(hubNorm(v))&&!hubIntent(v,{running:hubRunning()})
-   &&String(v).trim().split(/\s+/).length>=3){HUB.armed=null; HUB.set=null; return {talk:true};}
+   ){HUB.armed=null; HUB.set=null; return {talk:true};}
  var x=w.x, arm=w.armed, kind=x.kind, k=hubSetWhichOne(x), to=function(word){return {v:word,armed:armed};};
  /* a day told while something else was asked still goes on the story, as it did before this file */
  var off=function(kd){if(kd==='other')hubSetKeepSaid({k:k},v); hubSetOff(x,arm,kd); return done;};
@@ -258,6 +304,7 @@ function hubStay(v,armed){
   return off('go');}
  if(Y){
   var sub=hubSetKind(Y.rest)||(Y.q?'ask':'');
+  if(!five&&Y.q&&sub==='ask')return hubSetAway(w.x,w.armed,v);
   /* a yes that starts or picks up: take it, answer the rest, ask the first question */
   if(five){
    HUB.armed=null; var first=fvYes(x), now=HUB.set;
@@ -282,6 +329,7 @@ function hubStay(v,armed){
  if(kind==='relwhat'&&it&&it.intent==='count')return {v:v,armed:Object.assign({},x,{kind:'count'})};
  /* the rest of the list is a clear new request, and it is that request */
  if(it)return null;
+ if(kd==='ask')return hubSetAway(x,arm,v);
  if(kd)return off(kd);
  var words=String(v).trim().split(/\s+/).length;
  if(kind==='count')return x.telling&&words>=4?null:off('other');

@@ -194,9 +194,7 @@ const SAID = 'My parents argued about the car and I went quiet at the table';
   {
     const s = await open(parents, [STORY]);
     const a = await s.say('where were we'), b = await s.say('what parents thing?'), c = await s.say('Are you asking me any questions?');
-    /* CHANGED 1 January with the rule that a question she asked keeps its place until it is stopped
-       (tests/hubstay.js): it is dropped first, and then the turn goes to the model */
-    await s.say('not now'); await s.say('what is the weather like where you are');
+    await s.say('what is the weather like where you are');
     ok(a.line && b.line && c.line && s.sent.length === 1, 'three lines from the browser, then one turn to the model');
     const body = s.sent[0] || { recent: [] };
     ok((body.recent || []).every(x => x.speaker !== 'me' || x.text.indexOf('table') < 0), 'no line of hers carries the entry: ' + J(body.recent));
@@ -302,7 +300,7 @@ const SAID = 'My parents argued about the car and I went quiet at the table';
   g('HIS TURN TRAVELS ONCE');
   for (const [rows, entries, lines] of [[[], [], ['pull a thread', 'My boss checked it on Friday and I just nodded at him.', 'I went home and did it all again by myself that night.']],
     [parents, [STORY], ['My dad died last week. Hey CQ, where were we']]]) {
-    const s = await open(rows, entries); for (const t of lines) await s.say(t); await s.say('not now'); await s.say('what is the weather like where you are');
+    const s = await open(rows, entries); for (const t of lines) await s.say(t); await s.say('what is the weather like where you are');
     const them = (s.sent[s.sent.length - 1].recent || []).filter(x => x.speaker === 'them').map(x => x.text);
     ok(them.every((x, i) => them.every((y, j) => i === j || y.indexOf(x) < 0)), 'no turn of theirs twice: ' + J(them)); await s.cx.close(); }
 

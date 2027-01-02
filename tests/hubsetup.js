@@ -122,7 +122,7 @@ const card = p => p.evaluate(() => { const c = [...document.querySelectorAll('#c
 const BE = 'Someone calm who says the hard thing', SHED = 'The one who panics when it goes quiet';
 const DONE = 'Your avatar is set up. It is under Play, then Avatar. Ask me about it here any time.';
 /* CHANGED 28 December: a first setup goes on to the point and a ritual, so the closing line leads into that question */
-const ENDS = s => s.indexOf(DONE + ' Save both on your ') === 0 && /\?$/.test(s);
+const ENDS = s => s.indexOf(DONE + ' Want me to keep those two side by side') === 0 && /\?$/.test(s);
 
 const body = async browser => {
   let avTalk, ritTalk;

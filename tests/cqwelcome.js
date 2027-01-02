@@ -23,7 +23,6 @@ const HI = name => 'Welcome to At\u00fcned' + (name ? ', ' + name : '') + BODY;
 /* CHANGED 1 January, the owner: "she greets them ... asks one question, and from the answer leads to one first
    thing". The welcome ends on one open question, and the avatar is offered after the answer (tests/seaqfirst.js) */
 const PICK = 'I don\u2019t know anything about you yet. What\u2019s been on your mind this week?';
-const OFFER = 'Your avatar is who you\u2019re becoming, and what\u2019s in the way. Want to set it up now?';
 /* a finished quiz with one law low, as the quiz saves it */
 const QUIZREC = JSON.stringify(require('./lib/quizlink.js').intake(2));
 const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay. It\u2019s here when you want it.';
@@ -111,9 +110,7 @@ const STORY = 'Tell me one true story. Something that happened.', LATER = 'Okay.
 
     /* anything else is their story */
     p = await arrive({ name: 'Lance' }); await skip(p); await tap(p);
-    ok(await say(p, 'My boss shouted at me in front of everyone today') === true, 'a story told is answered here');
-    s = await said(p);
-    ok(s[s.length - 1].endsWith(OFFER), 'with one first thing offered: ' + s[s.length - 1]);
+    ok(await say(p, 'My boss shouted at me in front of everyone today') === false, 'a story told instead goes on to the talk');
     await p.cx.close();
 
     /* no name */

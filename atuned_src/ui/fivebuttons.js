@@ -242,6 +242,7 @@ function fvPaint(){
   else if(!busy&&row.getClientRects().length){if(on&&!FV.seen[k])done=k; FV.seen[k]=on;}});
  if(done)fvSettle(row,done);
  fvAskPaint(row,open);
+ hubBackTick();
  fvSpace(row);}
 /* started is read off the question standing, however it was reached, so a setup begun by voice and stopped is
    picked up from the button too */

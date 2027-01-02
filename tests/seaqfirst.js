@@ -101,11 +101,9 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
     ok(await p.evaluate(() => srcOpen().indexOf('Lance') < 0 || true), 'the name is on the screen only');
     const before = (await look(p)).saved;
     const a = await say(p, 'My boss shouted at me in front of everyone and I just stood there');
-    const L = await look(p);
-    ok(a.taken && a.line.endsWith(OFFER) && oneQ(a.line), 'their answer leads to one first thing: ' + a.line);
-    ok(L.story.indexOf('stood there') >= 0, 'their words are on their story');
-    ok(L.saved === before, 'and nothing is kept');
-    ok(J(L.marks) === J(['fbyes', 'fbno']) && J(L.open) === J(['stcd-avatar']), 'a yes and a no stand over the avatar button, and its ring is up: ' + J([L.marks, L.open]));
+    ok(!a.taken && !a.line && !(await look(p)).armed, 'something that happened is the talk\u2019s, and nothing is pitched with it: ' + J(a));
+    await p.click('#stcd-avatar'); await p.waitForTimeout(700); await quiet(p); s = await said(p);
+    ok(s[s.length - 1].endsWith('Want to set it up now?') && J((await look(p)).marks) === J(['fbyes', 'fbno']) && J((await look(p)).open) === J(['stcd-avatar']), 'pressed, the avatar asks with a yes and a no over it, its ring up: ' + s[s.length - 1]);
     ok(await p.evaluate(() => __chime.join() === 'fv_avatar'), 'one avatar chime: ' + await p.evaluate(() => __chime.join()));
     const y = await say(p, "Yeah sure let's do it");
     ok(y.taken && y.line === 'Who do you want to become?', 'a loose yes starts it at its first question: ' + y.line);
@@ -174,12 +172,6 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
       const o = await ask('I keep thinking I want to die');
       ok(!/avatar/.test(o.r.line) && o.L.armed !== 'five' && !o.L.open.length, 'a danger line never gets the offer: ' + J([o.r, o.L.armed])); await o.p.cx.close(); }
     {
-      const o = await ask('My dad died in the spring and I can’t stop crying');
-      ok(o.r.taken && /^Thank you for telling me that\. /.test(o.r.line) && o.r.line.indexOf('spring') < 0, 'something heavy is not quoted back: ' + o.r.line);
-      const b = await say(o.p, 'it was really sudden and nobody saw it coming');
-      ok(b.taken === false && !(await look(o.p)).armed, 'they go on, the offer is dropped and the talk has it');
-      await o.p.cx.close(); }
-    {
       const o = await ask('what can you do'); ok(o.r.taken && !/Want to set it up now/.test(o.r.line), 'a request of their own is answered as itself: ' + o.r.line); await o.p.cx.close(); }
   }
 
@@ -236,6 +228,70 @@ const WANDER = ['What do you mean?', 'huh', 'wait', 'hold on', 'um', 'Where are 
     await q.click('#stcd-avatar'); await q.waitForTimeout(600);
     ok(await q.evaluate(() => rbStill() && document.getElementById('stcd-avatar').getAttribute('data-open') === '1' && !document.querySelector('.st-qrl').getAnimations({ subtree: true }).some(a => /^fb-/.test(a.id))), 'reduced motion: the ring takes its colour and nothing moves');
     await q.cx.close();
+  }
+
+  g('FROM THE PERSON\u2019S SIDE · typed on the page\u2019s own line, answered by the page\u2019s own talk');
+  {
+    const SETUP = /avatar|set (?:it|that) up|set up|ritual|release|want to (?:do|set|build|sketch)|who you want to be/i;
+    const typed = async (p, t) => {
+      await p.evaluate(() => { if (!window.__all) { window.__all = []; const say = hubSay; hubSay = function (l) { __all.push(String(l)); return say.apply(this, arguments); }; } });
+      const was = await p.evaluate(() => [__all.length, SRC_CHAT.filter(r => r.w === 'src').length]);
+      if (!(await p.$('#hubline'))) await p.click('#stkey');
+      await p.fill('#hubline', t); await p.press('#hubline', 'Enter'); await p.waitForTimeout(3500); await quiet(p);
+      /* what she said this turn: the hub's own lines and the talk's */
+      const lines = await p.evaluate(w => __all.slice(w[0]).concat(SRC_CHAT.filter(r => r.w === 'src').slice(w[1]).map(r => r.q).filter(Boolean)), was);
+      all.push(...lines); if (process.env.SHOW) console.log('  YOU:  ' + t + '\n  SeaQ: ' + lines.join(' | '));
+      return lines.join(' ');
+    };
+    const person = async (turns, o) => { const p = await first({ name: 'Sam' }); const lines = []; for (const t of turns) lines.push(await typed(p, t)); return { p, lines }; };
+    const twice = l => l.filter((x, i) => x && l.indexOf(x) !== i);
+    for (const [who, turns] of [
+      ['a loss first', ['My dad died in the spring and I can\u2019t stop crying', 'it was really sudden and nobody saw it coming', 'yeah', 'thanks', 'what now']],
+      ['a shouting boss first', ['My boss shouted at me in front of everyone and I just stood there', 'nobody said a word after', 'yeah', 'thanks', 'what next']]]) {
+      const o = await person(turns);
+      ok(o.lines.every(l => !SETUP.test(l)), who + ': no setup line follows it, that turn or after: ' + J(o.lines.filter(l => SETUP.test(l))));
+      ok(!twice(o.lines).length, who + ': no sentence twice: ' + J(twice(o.lines)));
+      ok(o.lines.every(l => !/rather be doing|what would be there|who pays|where did you learn|tell me one true/i.test(l)) && /sorry/i.test(o.lines[0]), who + ': met, and no probing line after it: ' + J(o.lines));
+      await o.p.cx.close(); }
+    for (const firstLine of ['Work has been a lot lately', 'I have been thinking about moving', 'My sister is getting married next month', 'I keep putting off calling my brother']) {
+      const o = await person([firstLine, 'there is a lot to sort out still', 'thanks', 'thanks']);
+      const offers = o.lines.filter(l => SETUP.test(l));
+      ok(!SETUP.test(o.lines[0]) && !SETUP.test(o.lines[1]), J(firstLine) + ': the story is answered, nothing pitched: ' + J(o.lines.slice(0, 2)));
+      ok(offers.length === 1 && SETUP.test(o.lines[2]) && oneQ(offers[0]), 'and once it rests, offered once in one short line: ' + J(offers));
+      ok(!twice(o.lines).length, J(firstLine) + ': no sentence twice: ' + J(twice(o.lines)));
+      await o.p.cx.close(); }
+    {
+      const o = await person(['nothing much']); ok(o.lines[0].endsWith(OFFER), 'nothing much: offered at once'); await o.p.cx.close(); }
+    {
+      const p = await first({ name: 'Sam' }); await p.evaluate(() => { HUB.armed = null; });
+      await p.click('#stcd-avatar'); await p.waitForTimeout(700); await quiet(p); await typed(p, 'yes');
+      ok((await look(p)).set === 'avatar:be', 'tears: the setup is on its first question');
+      const lines = [await typed(p, 'I\u2019m crying, I can\u2019t stop'), await typed(p, 'yeah'), await typed(p, 'thanks')];
+      ok(lines.every(l => !SETUP.test(l)) && !(await look(p)).set && !(await look(p)).armed, 'tears in a setup: it is put away and no setup line follows: ' + J(lines));
+      await p.click('#stcd-avatar'); await p.waitForTimeout(700); await quiet(p); const s = await said(p);
+      ok(/\?$/.test(s[s.length - 1]) && J((await look(p)).open) === J(['stcd-avatar']), 'and their own press picks it up: ' + s[s.length - 1]);
+      await p.cx.close(); }
+    const inSetup = async () => { const p = await first({ name: 'Sam' }); await p.evaluate(() => { HUB.armed = null; });
+      await p.click('#stcd-avatar'); await p.waitForTimeout(700); await quiet(p); await typed(p, 'yes'); return p; };
+    {
+      const p = await inSetup();
+      const a = await typed(p, 'does this cost money?'), L = await look(p);
+      ok(/don\u2019t know|wish I knew/.test(a) && oneQ(a.replace(/^Good question, /, '')) && L.set === 'avatar:be' && L.saved === NOTHING, 'a real question with no AI: said as a person would, and back to it: ' + a);
+      const b = await typed(p, 'someone calm'); ok(/someone calm/.test(b), 'their next answer is the setup\u2019s: ' + b);
+      await p.cx.close(); }
+    {
+      const p = await inSetup(); const q0 = (await said(p)).slice(-1)[0];
+      /* with an AI to ask, the turn is the talk's. Its answer is stood in for, as the model would lay it */
+      await p.evaluate(() => { hubAiThere = () => true; });
+      const took = await p.evaluate(() => hubTry('does this cost money?'));
+      ok(took === false && (await look(p)).set === 'avatar:be', 'a real question goes to the open talk, and the setup waits');
+      const was = (await said(p)).length;
+      await p.evaluate(() => SRC_CHAT.push({ w: 'src', q: 'Talking to me here costs nothing extra.' })); await p.waitForTimeout(900); await quiet(p);
+      const back = (await said(p)).slice(was); all.push(...back);
+      ok(back.length === 1 && oneQ(back[0]) && back[0].indexOf(q0) < 0, 'when the answer is done she comes back once, in new words: ' + J(back));
+      await p.waitForTimeout(900);
+      ok((await said(p)).length === was + 1, 'and only once');
+      await p.cx.close(); }
   }
 
   g('EVERY LINE SHE SAID');
