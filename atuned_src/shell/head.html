@@ -13708,51 +13708,47 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
    other rails take. Snow only: the ink, the plate and the hairlines are the
    Field's own. Desktop only (rule 157).
    ============================================================ */
-.cs{flex:1 1 0;min-height:0;display:flex;flex-direction:column;color:#1B1714;--csrh:28px;box-sizing:border-box}
-.cs-hr{height:1px;background:rgba(27,23,20,.10);margin:6px 0;flex:none}
-.cs-hr.first{margin:8px 0 6px}
-.cs-g{display:flex;flex-direction:column;flex:none}
-.cs-r{border-radius:10px;cursor:pointer;outline:none}
-.cs-r:focus-visible{box-shadow:0 0 0 2px #2F6E92}
-.cs-h{display:flex;align-items:center;gap:10px;height:var(--csrh);padding:0 10px 0 6px;box-sizing:border-box}
-.cs-n{width:18px;flex:none;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#8A827A;font-variant-numeric:tabular-nums;text-align:right}
-.cs-h .gl{flex:none;width:calc(20px * var(--tk));height:calc(20px * var(--tk))}
-.cs-nm{flex:1;min-width:0;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cs-r:hover .cs-nm{color:#2F6E92}
-.cs-m{display:flex;flex:none;margin-right:2px}
-.cs-m svg{width:calc(14px * var(--tk));height:calc(14px * var(--tk))}
-.cs-b{display:grid;grid-template-rows:0fr}
-.cs-bi{overflow:hidden;min-height:0}
-.cs-r.open{background:var(--panel)}
-.cs-r.open .cs-bi{height:54px}
-.cs-r.open .cs-b{grid-template-rows:1fr}
-.cs-r.open .cs-nm{font-weight:600}
-.cs-lk{display:none;align-items:center;gap:5px;flex:none;font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#57504A}
-.cs-lk svg{width:calc(12px * var(--tk));height:calc(12px * var(--tk))}
-.cs-dv{height:1px;background:rgba(27,23,20,.10);margin:4px 10px 0 10px}
-.cs-pp{display:flex;align-items:center;gap:6px;padding:8px 10px 0 10px}
-.cs-p{display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid #D3CFCA;border-radius:999px;box-sizing:border-box;font-size:calc(13px * var(--tk));line-height:18px;font-weight:600;white-space:nowrap}
-.cs-no{background:var(--panel);color:#6F675F;font-weight:500}
-.tg{display:flex;align-items:center;gap:4px;padding:5px 4px 0;min-width:0}
-.tg button{display:flex;align-items:center;gap:7px;height:44px;min-width:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;white-space:nowrap;font:600 calc(13px * var(--tk))/18px var(--sans);color:#1B1714}
-.tg button:focus-visible{outline:2px solid #2F6E92;outline-offset:-2px;border-radius:999px}
-.tg-n{position:relative;display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;box-sizing:border-box;background:#fff}
-.tg-n .cs-ic{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
-.tg-bd{position:absolute;right:-7px;top:-6px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;display:grid;place-items:center;background:var(--k,#A8413C);color:#fff;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px var(--panel)}
-.tg button.on .tg-n{outline:2px solid #1B1714;outline-offset:1px}
-.tg-w{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.tg-pin{flex:1 1 12px;min-width:10px;height:4px;border-top:1px solid rgba(27,23,20,.24);border-bottom:1px solid rgba(27,23,20,.13);box-sizing:border-box}
-/* THE PAIR READS AS OPPOSITES, 25 December, his words: "I'd like to see a red and green opposite". The virtue is the lit
-   side, green, and its opposite the shadow, red, each on the Take on and Release cards' own tokens (the .cp-grn and
-   .cp-red rules carry both). A held shadow keeps a solid ring and its circle's number; one not held is dashed. */
-.tg button.tg-up,.tg button.tg-dn{min-width:min-content;gap:5px;padding:0 8px 0 3px;border:1px solid;border-radius:999px;color:var(--k);white-space:normal;text-align:left}
-.tg button.tg-dn{padding:0 3px 0 8px;text-align:right}
-.tg button .tg-w{line-height:15px}
-.tg-pin{flex-basis:6px;min-width:6px}
-.tg-up .tg-n,.tg-dn .tg-n{border:1.5px solid var(--k);background:transparent;color:var(--k)}
-.tg-dn:not(.held) .tg-n{border-style:dashed}
-.tg-dn.held .tg-n{background:#fff;color:#C8322F}
-.tg-dn .tg-bd{background:#fff;color:#A3211F;box-shadow:0 0 0 1.5px #C8322F}
+.cs{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:8px;color:#1B1714;padding:8px 3px 12px;box-sizing:border-box}
+/* DRAWING D, 1 January 2027: one open seat, a solid card for each of its laws,
+   one solid card for every other seat. White words on every fill */
+.cs-g{display:flex;flex-direction:column;gap:6px;flex:none}
+.cs-st{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:calc(13px * var(--tk));line-height:20px;font-weight:600}
+.cs-st svg{color:color-mix(in srgb,var(--c) 70%,var(--ink))}
+.cs-r{background:var(--c);color:white;border-radius:14px;display:flex;flex-direction:column;padding:0 10px;box-sizing:border-box}
+.cs-r.open{padding-bottom:4px;gap:6px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--c)}
+.cs button{font:inherit;color:inherit;cursor:pointer;margin:0}
+.cs-h,.cs-seat{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:0;text-align:left;box-sizing:border-box}
+.cs-h{min-height:44px}
+.cs-seat{min-height:56px;padding:0 14px;border-radius:14px;background:var(--c);color:white}
+.cs .cs-seat{color:white}
+.cs button:focus-visible{outline:3px solid #2F6E92;outline-offset:2px}
+.cs-h .gl{flex:none;width:calc(20px * var(--tk));height:calc(20px * var(--tk));color:white;stroke:currentColor}
+.cs-nm{flex:1;min-width:0;font-size:calc(14px * var(--tk));line-height:18px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-m{display:flex;align-items:center;gap:4px;flex:none}
+.cs-pl{height:26px;padding:0 10px;border-radius:13px;background:white;color:black;font-size:12px;font-weight:700;box-sizing:border-box}
+.cs-pl.cs-op{background:none;color:white;border:1.5px solid white}
+.cs-place{margin:0;font-size:13px;line-height:18px;text-wrap:pretty}
+/* the five pictures, each a button of 44 px or more */
+.cs-lvs{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 1px}
+.cs .cs-lvs .cs-lv{position:relative;width:44px;height:44px;flex:none;padding:0;border:0;border-radius:50%;background:#090D10;color:white;font-size:14px;font-weight:700}
+.cs .cs-lvs button.big{width:52px;height:52px}
+.cs-lvs img{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:50%}
+.cs .cs-lvs button:not(.kept) img:not(.cs-ring){filter:brightness(2.4) saturate(1.2)}
+.cs-lvs img.cs-ring{left:-4px;top:-4px;width:calc(100% + 8px);height:calc(100% + 8px);max-width:none;border-radius:0}
+.tg{display:flex;align-items:center;gap:6px;min-width:0}
+.tg .tg-pin{flex:1}
+.tg .tg-n .cs-ic{display:none}
+.tg button{display:flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:0;border:0;background:none;font-size:12px;line-height:15px;font-weight:600;text-align:left}
+.tg button.tg-dn{order:-1}
+.tg .tg-pin{order:0}
+.tg button.tg-up{order:1;text-align:right;justify-content:flex-end}
+.tg-w{min-width:0}
+.tg-n{display:flex;flex:none}
+.tg-bd{min-width:20px;height:20px;padding:0 4px;box-sizing:border-box;border-radius:10px;display:grid;place-items:center;background:white;color:firebrick;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.tg button.on .tg-w{text-decoration:underline;text-underline-offset:3px}
+.cs-pp{font-size:12px;font-weight:500;padding:10px 0}
+.cp-idea{margin-top:4px;font-size:15px;line-height:21px}
+.cp-lvl .cp-sc{margin-top:14px}
 .cp{display:flex;flex-direction:column;min-height:0;color:#1B1714;padding-top:16px;box-sizing:border-box}
 .cp-hd{display:flex;flex-direction:column;flex:none}
 .cp-ey{font-size:calc(13px * var(--tk));line-height:18px;font-weight:500;color:#57504A}
@@ -13800,17 +13796,6 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-c.lock .cp-t,.cp-c.lock .cp-line{color:#6F675F}
 /* SOLID AND FLAT, 25 December, his words: "The becoming release cards are too pastel... solid red or solid green, flat."
    White words on both; locked keeps the same fill, its lock is said by the levels above. */
-.cp-c.cp-red,.cp-c.cp-red.lock,.tg button.tg-dn{--k:#fff;background:#C8322F;border-color:#C8322F;color:#fff}
-.cp-c.cp-grn,.cp-c.cp-grn.lock,.tg button.tg-up{--k:#fff;background:#00794F;border-color:#00794F;color:#fff}
-.cp-c.cp-red .cp-x,.cp-c.cp-grn .cp-x{color:#fff}
-.cp-w{flex:1;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:var(--k)}
-.cp-red .cp-s,.cp-grn .cp-s{color:#fff}
-.cp-red .cp-ar,.cp-grn .cp-ar{background:transparent;border:1.5px solid var(--k);color:var(--k)}
-.cp-red .cp-arw,.cp-grn .cp-arw{color:var(--k)}
-.cp-of{display:flex;gap:4px;align-items:center}
-.cp-of i{display:block;width:5px;height:5px;border-radius:50%;background:var(--k);opacity:.45}
-.cp-of i.on{opacity:1}
-.cp-x{margin-top:3px;min-height:42px;font-size:15px;line-height:21px;text-wrap:pretty}
 .cp-r{display:flex;align-items:center;gap:10px}
 .cp-m{flex:1;min-width:0}
 .cp-t{font-size:calc(14px * var(--tk));line-height:19px;font-weight:600}
@@ -13837,21 +13822,6 @@ html body:is(.tab-field, .tab-energy, .tab-intake, .tab-energetics, .tab-summary
 .cp-lk svg{width:12px;height:12px}
 .cp-acts{display:flex;flex-wrap:wrap;gap:0 6px;margin-top:4px;margin-bottom:-5px}
 .cp-acts.three .cp-b{flex:1}
-/* the swing's card */
-.cp-swing{gap:24px}
-.cp-lean{display:flex;align-items:center;gap:12px;height:56px;flex:none}
-.cp-end{display:grid;place-items:center;flex:none;width:28px;height:28px}
-.cp-tr{position:relative;flex:1;height:4px;border-radius:2px;background:#E3DFDA}
-.cp-tr i{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#1B1714}
-.cp-swing .cp-p{margin:0}
-.cp-swing .cp-ask{display:flex;flex-direction:column;gap:12px;flex:none;padding:16px}
-.cp-swing .cp-ask .cp-line{margin:0}
-.cp-swing .cp-acts{margin:0;gap:0 12px}
-.cp-swing .cp-acts .cp-b{flex:1}
-.cp-q{font-size:calc(13px * var(--tk));line-height:18px;font-weight:600}
-.cp-days{display:flex;flex-wrap:wrap;gap:6px}
-.cp-days i{width:8px;height:8px;border-radius:50%;background:#D3CFCA}
-.cp-days i.f{background:#00794F}
 .cp-b{display:flex;align-items:center;justify-content:center;flex:none;height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;font:550 calc(13px * var(--tk))/18px var(--sans);color:#fff}
 .cp-b>span{display:flex;align-items:center;justify-content:center;width:100%;min-width:44px;height:32px;padding:0 14px;border-radius:999px;border:1px solid #1B1714;background:#1B1714;box-sizing:border-box;white-space:nowrap}
 .cp-b.sec{color:#1B1714}.cp-b.sec>span{background:#fff;border-color:#D3CFCA}
@@ -13878,7 +13848,7 @@ body.rm .cp-dot.on b,body.quiet .cp-dot.on b,body.rm .cp-sc.fill>*,body.quiet .c
 @media (min-width:901px){
 html body.tab-compass #lpanel{display:block!important;height:calc(100vh - var(--f-hd) - var(--f-top) - var(--f-foot))!important;max-height:none!important;padding:0!important;margin:0!important;overflow:hidden;scrollbar-width:none}
 html body.tab-compass #cnlrail{display:flex;flex-direction:column;height:100%}
-html body.tab-compass #clhead{display:flex;align-items:center;height:20px;min-height:0;margin:0;padding:0 0 0 8px;font-size:calc(11px * var(--tk));line-height:14px;font-weight:600;letter-spacing:.04em;color:#6F675F}
+html body.tab-compass #clhead{display:flex;align-items:center;height:24px;min-height:0;margin:0;padding:0 0 0 7px;font-size:calc(16px * var(--tk));line-height:22px;font-weight:700;color:#1B1714}
 /* 25 December: the list opens on where a person stands, so a short window scrolls it rather than cutting it off */
  html body.tab-compass #clrail{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:0!important;margin:0;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;background:none;border:0;box-shadow:none}
 html body.tab-compass #rpanel{grid-template-rows:56px minmax(0,1fr)}
@@ -13886,6 +13856,11 @@ html body.tab-compass #rpanel::after{display:none}
 html body.tab-compass #rpanel .ins-chs,html body.tab-compass #rpanel #insaudio,html body.tab-compass #rpanel .start:empty{display:none!important}
 html body.tab-compass #rpanel .ins-disp{grid-row:2;display:flex!important;flex-direction:column;min-height:0}
 html body.tab-compass #rpanel #insight{flex:1 1 0;min-height:0;height:auto}
+/* a person with no reading has Where to start under the card: the panel then
+   scrolls as one, where two short windows cut both off, 1 January */
+html body.tab-compass #rpanel:has(#start:not(:empty)){grid-template-rows:56px max-content max-content;overflow-y:auto}
+html body.tab-compass #rpanel:has(#start:not(:empty)) #insight{flex:none}
+html body.tab-compass #rpanel:has(#start:not(:empty)) :is(.cp,.cp-sc){flex:none;height:auto;overflow:visible;-webkit-mask-image:none;mask-image:none}
 html body.tab-compass #rpanel .ihz-g{width:calc(26px * var(--tk));height:calc(20px * var(--tk))}
 html body.tab-compass #rpanel .seaq-g{width:calc(16px * var(--tk));height:calc(16px * var(--tk))}
 html body.tab-compass #rpanel .ihz{font-size:calc(13px * var(--tk))}
@@ -14244,7 +14219,7 @@ html body.tab-energy #bmregs .bm-pt svg{display:none!important}
    QA-5, Quick's door on a phone, is the first of the thumb tabs since 26 December. */
 @media (max-width:720px){
 html body.tab-compass #clrail{display:block;min-height:0;overflow:visible}
-html body.tab-compass #clrail .cs{flex:none;height:auto;min-height:0;--csrh:44px!important}
+html body.tab-compass #clrail .cs{flex:none;height:auto;min-height:0}
 }
 html body.tab-energy #bmregs .bm-pt:hover{background:#FFFFFF;box-shadow:inset 0 0 0 1px rgba(27,23,20,.42);color:#1B1714}
 html body.tab-energy #bmregs .bm-pt:active{transform:none;background:#ECEFF1}

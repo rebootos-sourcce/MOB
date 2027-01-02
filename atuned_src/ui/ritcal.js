@@ -346,6 +346,15 @@ function ritChallenge(st){
   if(!x||!R)return;
   out.push({id:'st:'+c.k, nm:c.nm, law:x.nm, col:c.col, act:ritCap(String(R.line||'').replace(/\.?$/,'.')), when:'',
    who:'the law of '+String(x.nm).toLowerCase(), b:x.seat||''});});
+ /* AND EVERY CHALLENGE ACCEPTED, ui/chalcard.js, so the row it was given on
+    the week draws and opens like the other three */
+ ((CURP&&CURP.achieve&&CURP.achieve.enrol)||[]).forEach(function(e){
+  if(!e||e.st!=='on'||!/^ch:st:/.test(e.id))return;
+  var id=e.id.slice(3);
+  if(out.some(function(c){return c.id===id;}))return;
+  var b=chalSeatOf(e.id);
+  out.push({id:id, nm:chalNameOf(e.id), law:chalNameOf(e.id), col:seatCol(b), act:ritCap(String(chalAskOf(e.id)).replace(/\.?$/,'.')), when:'',
+   who:'a challenge you accepted', b:b});});
  return out;}
 function ritDayOn(list,d,id){return list.some(function(x){return x[0]===d&&x[1]===id;});}
 /* today only. A said line is a moment, and a record a person can backdate at
@@ -365,12 +374,13 @@ function ritDayMark(kind,id){
    for it ("Opens at coherence"). */
 function ritChalShut(id){
  var at=(typeof compassUnlockOf==='function')?compassUnlockOf(String(id).replace(/^st:/,'')):null;
+ if(at!==null&&achCqNow()===null)return 'Answer the questions to open this';   /* no number for what was never read */
  return at===null?'Not open yet':'Opens at coherence '+at;}
 var RIT_CHAL_REFUSED={
  paused:function(){return 'Paused, so no day was marked. Resume it first.';},
  done:function(){return 'Completed, so no day was marked. Take it on again first.';},
  locked:function(id){return ritChalShut(id)+', so no day was marked.';},
- off:function(){return 'Not taken on, so no day was marked. Take it on first.';}};
+ off:function(){return 'Not accepted, so no day was marked. Accept the challenge first.';}};
 /* A CHALLENGE DONE, ON THE RECORD. Today only, the rule ritDayMark keeps,
    pressed again it comes off. The ritSchedWrite posture: a worked example is
    refused by name, the record is saved, and a save that did not land puts

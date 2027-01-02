@@ -90,7 +90,14 @@ function scan(arg){
   return '';}
  var root=arg.sel?document.querySelector(arg.sel):document.body,out=[];
  if(!root)return out;
+ /* FOUR LINES HE ASKED FOR ON THE SURFACE, 1 January 2027 (DECISIONS.md): what
+    this place on the road is, and why this act, this ritual, this release.
+    Named one by one: a slot is let through by its own element and its own
+    parent, and nothing else beside it is */
+ var SLOTS='.cs-r p.cs-place[data-slot="place"],.ctc-ch p.ctc-why[data-slot="why-act"],'
+  +'.ctc-rit span.ctc-why[data-slot="why-ritual"],.ctc-rel span.ctc-why[data-slot="why-release"]';
  root.querySelectorAll('*').forEach(function(e){
+  if(e.matches(SLOTS))return;
   if(/^(SCRIPT|STYLE|NOSCRIPT|BUTTON|INPUT|TEXTAREA|SELECT|OPTION|LABEL|A)$/.test(e.tagName))return;
   if(e.closest('svg,#tip,#rdrill,[role=status],[role=alert],[aria-live],button,label,a,blockquote,.status,'+KEEP))return;
   var t=own(e);if(!t)return;var w=t.split(' ');
@@ -142,6 +149,15 @@ const bad=await p.evaluate(scan,{sel:'#nc-bad',say:SAY}),good=await p.evaluate(s
 ok(bad.length===1&&/braces/.test(bad[0].text),'known bad: the caption under Fear is caught '+JSON.stringify(bad));
 ok(good.length===0,'known good: a tooltip label, a question, a declared empty state, a value and a status pass '+JSON.stringify(good));
 await p.evaluate(()=>{['nc-bad','nc-good'].forEach(i=>{var e=document.getElementById(i);if(e)e.remove();});});
+/* the four named slots pass; the same line one step outside its slot does not */
+await p.evaluate(()=>{var d=document.createElement('section');d.id='nc-slot';
+ d.innerHTML='<div class="cs-r"><b>Non-Harm</b><p class="cs-place" data-slot="place" style="color:var(--mid);font-size:13px">Somebody pushes and the heat comes up fast.</p></div>'
+  +'<div class="ctc-ch"><b>Challenge</b><p class="ctc-why" data-slot="why-act" style="color:var(--mid);font-size:13px">Heat that moves does not land.</p>'
+  +'<p class="ctc-why" style="color:var(--mid);font-size:13px">An unnamed line beside the slot.</p></div>';
+ (document.querySelector('.stage')||document.body).prepend(d);});
+const slot=await p.evaluate(scan,{sel:'#nc-slot',say:SAY});
+ok(slot.length===1&&/unnamed/.test(slot[0].text),'the named slots pass and a line beside them is caught '+JSON.stringify(slot));
+await p.evaluate(()=>document.getElementById('nc-slot').remove());
 console.log('  fixtures: '+PASS+' passed, '+FAIL+' failed');
 
 const TABS=await p.evaluate(()=>{var a=TABDEF.map(t=>[t.nm,t.k]);
