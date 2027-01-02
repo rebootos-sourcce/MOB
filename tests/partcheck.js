@@ -42,6 +42,8 @@ const BAD=/\byour pain\b|\bpain is\b|harmless|lockjaw|diagnos|symptom|disorder|d
    const flat=d.all.filter(t=>!/\?/.test(t)&&!/^(Upper belly)/.test(t)); ok(!flat.length,'PC3 a line with no question: '+flat.join(' | '));}
   /* the answer a press opens, read off the panel */
   const read=async key=>{await pg.evaluate(k=>{bmDialClose();bmOpenKey(k,false);},key); await pg.waitForTimeout(250);
+   /* the readings stand behind More on the part's card, 2 January (tests/bodyfix.js) */
+   await pg.evaluate(()=>{const d=document.querySelector('#rdrill .bm-more'); if(d)d.open=true;});
    return pg.evaluate(()=>[...document.querySelectorAll('.bm-chk')].filter(e=>e.getClientRects().length).map(e=>e.innerText).join(' | '));};
   const sh=await read('front:Shoulder:l');
   ok(/Something to check/i.test(sh)&&/Left side, inside you/.test(sh)&&!/Right side/.test(sh),'PC4 '+W+' left shoulder: '+sh.slice(0,200));
@@ -61,6 +63,7 @@ const BAD=/\byour pain\b|\bpain is\b|harmless|lockjaw|diagnos|symptom|disorder|d
    const tip=await pg.evaluate(()=>[...document.querySelectorAll('[role="tooltip"]')].filter(e=>e.getClientRects().length).map(e=>e.innerText).join(' '));
    ok(/Something to check/.test(tip)&&/something you are doing/.test(tip),'PC4 hover on the right hip: '+tip.slice(0,300));
    await b.click(); await pg.waitForTimeout(500);
+   await pg.evaluate(()=>{const d=document.querySelector('#rdrill .bm-more'); if(d)d.open=true;});
    const txt=await pg.evaluate(()=>[...document.querySelectorAll('.bm-chk')].filter(e=>e.getClientRects().length).map(e=>e.innerText).join(' '));
    ok(/Right side, what you do/.test(txt),'PC4 press on the right hip: '+txt.slice(0,200));
   }

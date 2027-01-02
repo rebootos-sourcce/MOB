@@ -46059,15 +46059,15 @@ function maskMake(own,rand){
 function maskStandFor(T,low,kind,taken){
  var have=T.to.get(low); if(have)return have;
  var list=T.pool[kind]||T.pool.n, pick='';
- while(list.length){var c=list.shift(); if(!T.back.has(c.toLowerCase())&&!(taken&&taken.has(c.toLowerCase()))){pick=c; break;}}
- while(!pick&&T.pool.n.length){var d=T.pool.n.shift(); if(!T.back.has(d.toLowerCase())&&!(taken&&taken.has(d.toLowerCase())))pick=d;}
+ while(list.length){var c=list.shift(); if(!T.back.has(c.toLowerCase())&&!(taken&&taken.has(c.toLowerCase()))&&!(T.mine&&T.mine.has(c.toLowerCase()))){pick=c; break;}}
+ while(!pick&&T.pool.n.length){var d=T.pool.n.shift(); if(!T.back.has(d.toLowerCase())&&!(taken&&taken.has(d.toLowerCase()))&&!(T.mine&&T.mine.has(d.toLowerCase())))pick=d;}
  if(!pick)pick='Person'+String.fromCharCode(65+(T.spare++%26));
  T.to.set(low,pick); T.back.set(pick.toLowerCase(),low); return pick;}
 var MASK_KEEP=/^(?:i|i'm|i'd|i've|i'll|seaq|atuned|at\u00fcned|god|monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|june|july|august|september|october|november|december|christmas|easter|english|british|american|mum|mom|dad|nan|gran|grandma|grandad|grandpa|mr|mrs|ms|miss|dr|tv|ok|okay|quest|compass|journal|field|body|avatar|ritual|release)$/;
 /* THE SHAPES FIRST: what is not one word long. Each becomes the plain kind of thing. */
 var MASK_STREET='(?:street|road|lane|avenue|crescent|terrace|grove|gardens|boulevard|rd|ave)';
 var MASK_NOT_BEFORE='(?:the|a|an|my|our|your|his|her|their|this|that|one|same|other|whole|main|high|primary|secondary|old|new|local|down|up|of|in|on|at|to|from|and|or|but|for|with|left|after|before|so|then|we|i|he|she|they|is|was|are|were|it|started|start|starting|go|goes|going|went|back|into|out|by|near|about|no|not|every|each|some|any|nursery|boarding|grammar|private|sunday|night|driving|during|drop|walked|walk|drove|got|get|at|did|do|picked|pick|car|still|joined|join|attend|attended|finished|quit|hate|love|loved|hated)';
-function maskShapes(s){
+function maskShapes(s,spoken){
  var L='[A-Za-z\u00c0-\u024f\u2019\']';
  s=s.replace(/[^\s@<>()"]+@[^\s@<>()"]+\.[a-z]{2,}/gi,'an email address')
   .replace(/\b[\w.]+ at [\w-]+ dot (?:com|co|net|org)(?: dot uk)?\b/gi,'an email address')
@@ -46079,6 +46079,8 @@ function maskShapes(s){
   .replace(/\b[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}\b/gi,'a postcode')
   .replace(/\b[A-Z]{2}\d{2} ?[A-Z]{3}\b/gi,'a number plate')
   .replace(/\b(number ?plate|reg(?:istration)?)( is|:)? +(?=(?:[a-z]{0,3} ?)?\d)(?:[a-z0-9]{1,4} ){0,2}[a-z0-9]{2,7}\b/gi,'$1$2 a number');
+ /* a spoken line keeps its dates and ages: they are not a name or a place, and nothing puts them back */
+ if(!spoken){
  var MONTH='(?:january|february|march|april|may|june|july|august|september|october|november|december|jan|feb|mar|apr|jun|jul|aug|sept?|oct|nov|dec)';
  var ORD='(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|seventeenth|eighteenth|nineteenth|twentieth|twenty[ -]\\w+|thirtieth|thirty[ -]first)';
  var YEARW='(?:nineteen|twenty)[ -](?:oh[ -]\\w+|(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?)';
@@ -46095,6 +46097,7 @@ function maskShapes(s){
   .replace(/\b(aged?|turn(?:ed|ing|s)?|i'?m|i am|i was|(?:he|she|who) (?:is|was)|he's|she's) (twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)[ -](?:one|two|three|four|five|six|seven|eight|nine)\b/gi,function(m,a,t){return a+' '+rough(WN[t.toLowerCase()]);})
   .replace(/\b(\d{1,2})[ -]years?[ -]old\b/gi,function(m,n){return 'aged '+rough(n);})
   .replace(/\b(aged?|turn(?:ed|ing|s)?|i'?m|i am|i was|(?:he|she|who) (?:is|was)|he's|she's) (\d{1,2})\b(?!\s*(?:minutes?|mins?|hours?|days?|weeks?|months?|percent|%|miles?|pounds?|quid|times|[:.]\d|of|in the morning|am|pm))/gi,function(m,a,n){return a+' '+rough(n);});
+ }
  /* addresses, streets, schools, churches, teams, work */
  s=s.replace(new RegExp('\\b(?:(?:flat|apartment|apt|unit) \\w+,? )?\\d+[a-z]? (?:'+L+'+ ){1,3}'+MASK_STREET+'\\b','gi'),'my address')
   .replace(new RegExp('\\b(?:number \\w+ )?(?:(?!'+MASK_NOT_BEFORE+'\\b)'+L+'+ )?(?!'+MASK_NOT_BEFORE+'\\b)'+L+'{3,} '+MASK_STREET+'\\b(?! (?:out|the|of|up|to)\\b)','gi'),'a street');
@@ -46138,6 +46141,8 @@ function maskJudge(T,s,tk,i){
   return he>=0&&(she<0||he<she)?'m':she>=0?'f':'n';};
  var surname=joined&&(/^(?:mr|mrs|ms|miss|dr)$/.test(prev)||MASK_NM.m.has(prev)||MASK_NM.f.has(prev)||T.to.has(prev))&&(T.to.has(prev)||!MASK_NM.amb.has(prev));
  if(T.own.indexOf(low)>=0)return sex();
+ /* the app's own names (ui/aiout.js) are not people, unless a relation stands before one */
+ if(T.keep&&T.keep.has(low)&&!kin&&!(low!=='leo'&&(MASK_NM.m.has(low)||MASK_NM.f.has(low))))return '';
  if(MASK_NM.places.has(low))return 'p';
  if(MASK_NM.firms.has(low))return 'w';
  if(MASK_NM.amb.has(low)){
@@ -46159,9 +46164,9 @@ function maskJudge(T,s,tk,i){
 /* MASK THE TEXTS OF A TALK TOGETHER: a name found anywhere in them is masked everywhere. */
 /* quiet[i]: a text the AI wrote. Names the table already holds are swapped in it, and no new one is read out of it,
    or its own "Oof" comes back to it as a person */
-function maskAll(T,texts,quiet){
+function maskAll(T,texts,quiet,spoken){
  if(!maskReady())throw Error('mask not ready');
- var shaped=(texts||[]).map(function(t){return maskShapes(String(t==null?'':t));}), taken=new Set();
+ var shaped=(texts||[]).map(function(t){return maskShapes(String(t==null?'':t),spoken);}), taken=new Set();
  shaped.forEach(function(s){maskTokens(s).forEach(function(x){taken.add(maskLow(x.w));});});
  var seen=new Map();
  shaped.forEach(function(s,at){if(quiet&&quiet[at])return; var tk=maskTokens(s); tk.forEach(function(x,i){
@@ -46309,7 +46314,7 @@ var SRC_LEAD_REST=7*86400000;
 var SRC_LEAD_NOT=/^\s*(?:no|nope|nah|not (?:now|today|really)|leave it|stop|later|drop it)\b|\b(?:died|passed away|funeral|hurts?|hurting|crying|cried|scared|lost (?:my|him|her|them)|not listening|leave me alone)\b/i;
 function srcFriendLead(f){
  f=f||{}; var now=f.now||Date.now(), day=Math.floor((now-(f.tz||0))/86400000), mem=f.mem||{}, L=[];
- if(!(f.turns>2)||f.used||f.hurt||f.turns-(f.heavy||-99)<=3||SRC_LEAD_NOT.test(String(f.said||'')))return null;
+ if(!(f.turns>2)||f.used||f.hurt||f.light||f.turns-(f.heavy||-99)<=3||SRC_LEAD_NOT.test(String(f.said||'')))return null;
  if(f.quest&&f.quest.title&&!f.quest.done)L.push(['quest','Today\'s step in the quest "'+f.quest.title+'" is still open.']);
  if(f.secret)L.push(['secret','Something new has opened for them and they have not looked at it yet.']);
  if(f.thread&&f.thread.name&&f.thread.days>=5)L.push(['thread','They have not come back to "'+f.thread.name+'" for '+f.thread.days+' days.']);
@@ -46340,8 +46345,46 @@ function srcFriendBad(s,c){
 function srcFriendCheck(line,c){
  c=c||{}; var keep=[], cuts=[];
  srcSents(String(line||'')).forEach(function(s){var why=srcFriendBad(s,c); if(why)cuts.push({s:s,why:why}); else keep.push(s);});
- return {line:keep.join(' ').trim(), cuts:cuts};}
+ var p=typeof seaqPlay==='function'?seaqPlay(keep.join(' ').trim(),{before:c.before,said:c.last,hurt:c.hurt}):{line:keep.join(' ').trim(),cuts:[]};
+ return {line:p.line, cuts:cuts.concat(p.cuts)};}
 if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{srcFriendRecord:srcFriendRecord,srcFriendLead:srcFriendLead,srcFriendCheck:srcFriendCheck,SRC_PLAIN:SRC_PLAIN,SRC_FRIEND_REV:SRC_FRIEND_REV});
+/* SEAQ PLAYS, AND KNOWS WHEN TO STOP, 1 January. The owner: "That fun, that jab." The talk he pointed at told one
+   story three times and asked one question twice, and neither may happen here. Three cuts to SeaQ's line, sentence
+   by sentence: a question already asked, a story already told, and a joke on a hurt. It never empties a line: what
+   is left when everything goes is a short quiet one. It reads near repeats, not a story told in new words.
+   o: {before: SeaQ's earlier lines, said: what they just said, hurt: this turn or the two before it hurt} */
+var SEAQ_PLAY_SKIP=' the and you your was were that this they them their then there what which who when where how did does are is it its his her him she for with about have has had not but just really very even one some any all can could would will too also into out from been being than because again like said yeah okay ';
+function seaqPlayWords(s){
+ var seen={}; return (String(s||'').toLowerCase().replace(/[\u2019']s\b/g,'').replace(/[\u2019']/g,'').match(/[a-z0-9]{3,}/g)||[])
+  .filter(function(w){return SEAQ_PLAY_SKIP.indexOf(' '+w+' ')<0;}).map(function(w){return w.slice(0,5);})
+  .filter(function(w){return !seen[w]&&(seen[w]=1);});}
+function seaqPlaySents(s){return (String(s||'').match(/[^.!?]+[.!?]*["\u201d\u2019']?/g)||[]).map(function(x){return x.trim();}).filter(Boolean);}
+function seaqPlayPlain(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+var SEAQ_PLAY_JOKE=/\b(?:ha|haha\w*|heh|lol|jinx|kidding|joke|at least)\b|\blike an? \w|!/i;
+function seaqPlayAsked(s,earlier){
+ var w=seaqPlayWords(s), head=seaqPlayPlain(s).split(' ')[0];
+ return earlier.some(function(e){
+  if(!/\?\s*$/.test(e))return false;
+  if(seaqPlayPlain(e)===seaqPlayPlain(s))return true;
+  var v=seaqPlayWords(e), both=w.filter(function(x){return v.indexOf(x)>=0;}).length;
+  return both>0&&head===seaqPlayPlain(e).split(' ')[0]&&both/Math.min(w.length,v.length)>=0.67;});}
+function seaqPlayTold(s,before,said){
+ var mine=seaqPlayWords(said), w=seaqPlayWords(s).filter(function(x){return mine.indexOf(x)<0;});
+ return before.some(function(t){var v=seaqPlayWords(t), both=w.filter(function(x){return v.indexOf(x)>=0;}).length;
+  return both>=3&&both/w.length>=0.5;});}
+function seaqPlay(line,o){
+ o=o||{}; var before=(o.before||[]).map(String), said=String(o.said||''), cuts=[], keep=[];
+ /* asked to say it again, it may */
+ var again=/\?|\b(?:again|repeat|say that)\b/i.test(said);
+ var earlier=[]; before.forEach(function(t){earlier=earlier.concat(seaqPlaySents(t));});
+ seaqPlaySents(line).forEach(function(s){
+  var why=o.hurt&&SEAQ_PLAY_JOKE.test(s)?'play: a joke on a hurt'
+   :/\?\s*$/.test(s)?(seaqPlayAsked(s,earlier)?'play: asked already':'')
+   :!again&&seaqPlayTold(s,before,said)?'play: told already':'';
+  if(why)cuts.push({s:s,why:why}); else keep.push(s);});
+ if(!keep.length&&cuts.length)keep=[o.hurt?'Oh. I\u2019m with you.':'Go on.'];
+ return {line:keep.join(' '), cuts:cuts};}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{seaqPlay:seaqPlay});
 /* ============================================================
    THE CONVERSATION'S OWN SHAPE, HOST FREE. CQAI-004/005 of the Section 49
    TDD addendum (2026-12-06), the owner's direct instruction on 7 December
@@ -62906,6 +62949,90 @@ var HUBS_AGAIN=/^(?:what|what do you mean|what was that|say that again|say it ag
    waits to be picked up, rather than "why do you ask" being offered for
    saving as who somebody is becoming */
 var HUBS_ASK=/^(?:(?:what|why|how|who|where|when|which) (?:do|does|did|is|are|am|was|were|can|could|should|would|will|if|about)|(?:can|could|do|does|did|should|would|will|are|is|have) (?:you|i|it|we|they|this|that|the))\b/;
+/* ---------------- a setup never loses its place, 31 December ----------------
+   The owner's own talk with SeaQ: "Yeah, dude" was not a yes, one missed
+   answer dropped the setup, and the open talk, never told a setup was open,
+   guessed. So what a turn is gets read here first: a yes with more words, a
+   no, a question about where they are, a pause, a complaint, or an answer. */
+function hubSetLow(v){
+ return String(v==null?'':v).toLowerCase().replace(/[\u2018\u2019]/g,"'").replace(/\b(what|where|that|it|let|how|who)'s\b/g,function(m,w){return w==='let'?'let us':w+' is';})
+  .replace(/\blets\b/g,'let us').replace(/\b(we|you|they)'re\b/g,'$1 are').replace(/[^a-z0-9' ]+/g,' ').replace(/\s+/g,' ').trim();}
+var HUBS_YHEAD='(?:yes please|yes|yeah|yea|yeh|yep|yup|yah|sure thing|sure|okay|ok|alright|all right|absolutely|definitely|of course|for sure|sounds good|let us do it|let us do this|let us go|let us pick it up|let us set it up|let us|do it|go ahead|go for it|pick it up|set it up|i am ready|i\'m ready|ready|uh huh|mhm|mm hmm|hell yeah|heck yeah|that is the one|sounds right|that works|please|totally|fine|cool|bet|correct|that is right|right|exactly|keep going|go on|continue)';
+var HUBS_YFILL='(?:'+HUBS_YHEAD+'|dude|man|bro|mate|sir|seaq|cq|um|uh|so|well|now|then|thanks|thank you|and|just|i guess|i think so|i am in|i\'m in|i would love to|i would like that|i would like to|i want to|we can|we should|go|start|begin|for real|too)';
+var HUBS_YTAIL='(?:'+HUBS_YFILL+'|do|i do|i would|i am|it|this|that|that one|do that|do this|keep it|keep that|save it|the thing|is right|works|with it|with that|on|up)';
+var HUBS_YPURE=new RegExp('^'+HUBS_YHEAD+'(?: '+HUBS_YTAIL+')*$'), HUBS_YLEAD=new RegExp('^'+HUBS_YHEAD+'(?: |$)'), HUBS_YCUT=new RegExp('^'+HUBS_YFILL+'(?: |$)');
+var HUBS_NEG=/\b(?:no|not|nope|nah|don't|dont|never|but|stop|wait|later|can't|cannot|won't|hold on)\b/;
+var HUBS_QWORD=/^(?:what|why|how|who|where|when|which)\b|^(?:can|could|do|does|did|should|would|will|are|is|am|have|has|was|were) (?:you|i|it|we|they|this|that|the|there|my)\b/;
+/* null, or {rest:''} a yes and nothing else, or {rest, q} a yes with more: q when the rest is a question */
+function hubSetYes(v){
+ var t=hubSetLow(v).replace(/\bwhy not\b/g,'sure'); if(!HUBS_YLEAD.test(t))return null;
+ if(HUBS_YPURE.test(t))return {rest:''};
+ var r=t, m; while((m=HUBS_YCUT.exec(r))&&m[0].length)r=r.slice(m[0].length);
+ if(!r)return {rest:''};
+ var q=HUBS_QWORD.test(r)||/\?\s*$/.test(String(v));
+ if(!q&&HUBS_NEG.test(t))return null;
+ /* the rest as they said it, the leading yes words and their commas taken off */
+ var said=String(v).trim(), lead=new RegExp('^(?:'+HUBS_YFILL+'\\b[\\s,.!:;-]*)+','i');
+ return {rest:said.replace(lead,'')||r,q:q};}
+/* A YES THAT SAVES, 1 January: only a plain one. "go on", "ready", "cool" and "yes?" keep nothing */
+var HUBS_SURE=/^(?:yes|yeah|yep|yup|sure|okay|ok|right|correct|fine|keep it|save it|that is right)(?: (?:yes|yeah|dude|man|bro|seaq|cq|please|thanks|keep it|keep that|save it|it is|that is right|that is the one|sounds right|that works))*$/;
+function hubSetSure(v){return !/\?\s*$/.test(String(v))&&HUBS_SURE.test(hubSetLow(v));}
+/* 'no' answers the question, 'stop' leaves the setup, '' is neither */
+function hubSetNope(v){
+ var t=hubSetLow(v), f='(?: (?:dude|man|bro|thanks|thank you|seaq|for now|right now|please|it|this|that|today))*';
+ if(new RegExp('^(?:no|nope|nah)(?: (?:not (?:now|yet|today)|i am good|i\'m good|not really|i do not|i don\'t))?'+f+'$').test(t))return 'no';
+ if(/^(?:(?:uh|um) no|not really|i (?:do not|don't) think so|that is not it|no that is (?:wrong|not it)|(?:no|nope) not that(?: one)?)$/.test(t))return 'no';
+ if(new RegExp('^(?:(?:no|nah|nope|okay|ok|um|uh|actually) )*(?:not now|not today|not yet|stop(?: it| this| that)?|not right now|let us stop|(?:i am|i\'m) done|can we do this later|cancel|quit|exit|skip|pass|later|maybe later|another time|never ?mind|forget (?:it|that|this|about it)|drop it|leave it|enough|i (?:don\'t|do not) want to(?: do (?:this|that|it))?)'+f+'$').test(t))return 'stop';
+ /* asked to talk instead: that is a clear new request */
+ if(/^(?:(?:no|okay|ok|actually) )*(?:can we|could we|let us|i want to|i need to|i would rather|i'd rather) (?:just )?(?:talk|do something else|change the subject)\b/.test(t))return 'talk';
+ return '';}
+/* what kind of turn this is when it is not an answer, '' when it may be one */
+function hubSetKind(v){
+ var t=hubSetLow(v); if(!t)return 'pause';
+ var n=t.split(' ').length;
+ if(/^(?:(?:wait|hold on|hang on|one sec(?:ond)?|one moment|just a (?:sec|second|minute|moment)|give me a (?:sec|second|minute|moment)|let me think(?: about (?:it|that))?|um+|uh+|hmm+|er+|mm+|so|well|okay|ok|oh)(?: |$))+$/.test(t))return 'pause';
+ if(/^(?:(?:wait|sorry|um|uh|so|okay|ok|yeah|but) )*(?:what|huh|sorry|pardon|come again|what was that|what was the question|say that again|say it again|repeat|repeat that|what did you (?:just )?(?:say|ask)(?: me)?)$/.test(t))return 'repeat';
+ if(/^(?:(?:wait|sorry|um|uh|so|okay|ok|yeah|but) )*(?:what do you mean.*|what does (?:that|this|it) mean|i (?:do not|don't) (?:understand|get it|follow)(?: the question| that)?|like what|for example|give me an example|how do you mean|explain(?: that| it| the question)?|why(?: do you ask| are you asking(?: me)?(?: that)?)?)$/.test(t))return 'mean';
+ if(n<=14&&(/\b(?:are|were) (?:we|you) (?:still )?(?:setting|building|doing|making|asking if)\b/.test(t)
+  ||/\bwhere (?:are|were) we\b|\bwhere was i\b|\bwhat (?:are|were) we (?:doing|on|talking about|setting up)\b|\bwhat (?:are|am) (?:we|i) releasing\b/.test(t)
+  ||/\bwhat (?:is|was) (?:my|the|your) (?:avatar|ritual|thread|release)\b/.test(t)||/^(?:the |my )?(?:avatar|ritual|thread|release)(?: what)?$/.test(t)
+  ||(/\bfirst thing\b/.test(t)&&/\b(?:what|tell me)\b/.test(t))||/\bwe (?:stopped|left off) (?:at|on)\b/.test(t)
+  ||/\bwhat did (?:i|we) (?:just )?(?:say|tell you)\b|\bwhat have (?:i|we) (?:said|got|saved)\b|\bwhat (?:is|have you) (?:saved|left|next)\b|\bwhat happens next\b|\bhow far (?:are we|did we get)\b/.test(t)))return 'status';
+ if(/\bcan you hear me\b|\bare you (?:there|listening|still there|offering)\b|^(?:hello|hey)(?: (?:seaq|cq|there))?$|^you there$/.test(t))return 'hear';
+ /* a person in the sentence makes it their story, not a complaint */
+ if(!/\b(?:my|he|she|they|him|her|them)\b/.test(t.replace(/\boh my (?:god|gosh|dude)\b/g,''))&&n<=12&&/\boh my (?:god|dude|gosh)\b|^(?:oh )?jesus\b|\bjesus christ\b|\bwhat the (?:hell|fuck|heck)\b|\bthis is (?:so |really |fucking )?(?:stupid|dumb|broken|retarded|annoying|ridiculous)\b|\byou(?:'re| are) not (?:listening|hearing)\b|\bwhere are you\b|\bi got mixed up\b|\bthat (?:is )?not what i (?:said|asked|meant)\b|\bi (?:just|already) (?:said|told you)\b|\byou already asked\b|\bwhat are you (?:talking about|doing|saying)\b|\bwhat were you (?:saying|telling)\b|\bwhat happened\b/.test(t))return 'cross';
+ if(/^(?:maybe|i guess(?: so)?)$/.test(t))return 'dunno';
+ if(/^(?:(?:um|uh|hmm|well|honestly) )*(?:i (?:don't|do not) know|i'm not sure|i am not sure|not sure|no idea|dunno|i (?:can't|cannot) think(?: of (?:one|anything))?)(?: (?:yet|dude|man|honestly))*$/.test(t))return 'dunno';
+ if(/^(?:dude|man|bro|seaq|cq|sea q|um okay|okay so|yeah no|no yeah)$/.test(t))return 'filler';
+ if(n<=14&&(HUBS_QWORD.test(t)&&/\b(?:you|we|this|that|it)\b|\?\s*$/.test(String(v).toLowerCase())))return 'ask';
+ return '';}
+/* A TURN THAT GETS NO ANSWER, 1 January, his second recorded talk: a question was said three times over his aside
+   and over "Shh". A hush, a bare swear, a swear in a complaint, or words to somebody else. 'hush' is quiet in or
+   out of a setup; 'aside' only holds a setup's question. The whole turn has to be it: a story that has "shut up"
+   in it is a story */
+var HUBS_HUSH=/^(?:(?:oh|just|please|hey|okay|ok|seaq|cq|dude|man|no|would you|will you|can you) )*(?:shut (?:the (?:fuck|hell) )?up|shut it|enough talking|silence|(?:i\'m|i am) not talking to you|shush|s+h{2,}|hush|be quiet|quiet|quiet down|stop talking|stop speaking|zip it)(?: (?:now|please|seaq|cq|dude|man|already|for (?:a|one) (?:second|sec|minute|moment)))*$/;
+/* words to somebody in the room, said as the whole turn */
+var HUBS_OTHER=/^(?:not you (?:i\'m|i am) (?:talking|speaking) (?:to|with) someone(?: else)?|(?:hang on|hold on|one sec(?:ond)?|wait) (?:i\'m|i am) (?:talking|speaking) (?:to|with) (?:my [a-z]+|someone(?: else)?))$/;
+/* somebody else wants them: the door, the phone */
+var HUBS_AWAY=/^(?:(?:hang on|hold on|one sec(?:ond)?|one moment|just a (?:sec|second|minute)|give me a (?:sec|second|minute)|wait|sorry|okay|ok) )*(?:(?:someone|somebody)(?:'s| is) (?:at the door|here|calling)|(?:the|my) (?:phone|doorbell)(?:'s| is) (?:ringing|going)|(?:i (?:need|have) to|let me) (?:get|answer|grab|take) (?:the|this|that) (?:door|phone|call))$/;
+var HUBS_SWORE=/^(?:(?:oh|my|god|jesus|christ|fuck|fucking|shit|damn|goddamn|god damn|holy|what the (?:fuck|hell)|for fuck'?s sake|sake|lord|dude|man|bro|ugh|seriously|come on)(?: |$))+$/;
+var HUBS_ASIDE=/\b(?:(?:send|tell|need|get|have)\b[a-z' ]*\b(?:engineering|design) team|send that to (?:the|my)|that was me (?:testing|trying)|i'?m (?:just )?testing|i am (?:just )?testing|i'?m (?:just )?going to hit|i am (?:just )?going to hit|there'?s no association|there is no association|it(?:'?s| is) not acting|hang on guys|figure out (?:and understand )?why (?:it|she))\b/;
+var HUBS_CURSE=/\b(?:fuck|fucking|shit|retarded|bullshit|goddamn)\b/;
+function hubSetHush(v){
+ var t=hubSetLow(v);
+ if(!t)return '';
+ if(HUBS_HUSH.test(t)||HUBS_OTHER.test(t)||HUBS_AWAY.test(t)||(HUBS_SWORE.test(t)&&/\b(?:god|jesus|christ|fuck|fucking|shit|damn|goddamn)\b/.test(t)))return 'hush';
+ if(HUBS_ASIDE.test(t))return 'aside';
+ /* a swear about the app or about SeaQ. A swear inside a story is the story */
+ if(HUBS_CURSE.test(t)&&/\b(?:you|seaq|cq|app|button)\b/.test(t)&&!/\b(?:my|he|she|they|him|her|them)\b/.test(t.replace(/\bmy god\b/g,'')))return 'aside';
+ return '';}
+/* A TELLING, 1 January: something about them or their people, said and not asked. It beats a yes or no offer.
+   A remark about the app, or "I like this", is not one */
+function hubSetTold(v){
+ var t=hubSetLow(v);
+ if(t.split(' ').length<3||/\?\s*$/.test(String(v))||HUBS_QWORD.test(t))return false;
+ if(/\b(?:my|he|she|they|him|her|we|our)\b/.test(t.replace(/\boh my (?:god|gosh|dude)\b/g,'')))return true;
+ return /\bi\b/.test(t)&&!/\b(?:you|it|this|that|seaq|cq|app|button)\b/.test(t);}
 var HUBS_KEEP=/^(?:same|the same|keep it|keep that|leave that|no change|it is the same|still the same)$/;
 /* number words to digits, and the ways a clock is said to hh:mm */
 var HUBS_N={zero:0,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,thirteen:13,
@@ -62987,8 +63114,8 @@ function hubSetSayDays(on){
  var nm=on.map(function(d){return HUBS_DAYF[d].charAt(0).toUpperCase()+HUBS_DAYF[d].slice(1);});
  return 'on '+(nm.length<2?nm[0]:nm.slice(0,-1).join(', ')+' and '+nm[nm.length-1]);}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{hubSetNorm:hubSetNorm,hubSetMins:hubSetMins,hubSetTime:hubSetTime,hubSetDays:hubSetDays,hubSetPractice:hubSetPractice,
-  hubSetSayAt:hubSetSayAt,hubSetSayDays:hubSetSayDays,HUBS_STOP:HUBS_STOP,HUBS_ASK:HUBS_ASK});}
+ Object.assign(module.exports,{hubSetHush:hubSetHush,hubSetSure:hubSetSure,hubSetTold:hubSetTold,hubSetNorm:hubSetNorm,hubSetMins:hubSetMins,hubSetTime:hubSetTime,hubSetDays:hubSetDays,hubSetPractice:hubSetPractice,
+  hubSetSayAt:hubSetSayAt,hubSetSayDays:hubSetSayDays,HUBS_STOP:HUBS_STOP,HUBS_ASK:HUBS_ASK,hubSetLow:hubSetLow,hubSetYes:hubSetYes,hubSetNope:hubSetNope,hubSetKind:hubSetKind});}
 /* ============================================================
    THE THREADS LEDGER, 22 December. The owner, on CQ remembering where a
    person left off: "picking up the thread is good." The hub spec (docs/
@@ -65137,6 +65264,11 @@ function mirrorCheck(j,view,actions){
   var f=mirrorFold(p.text).toLowerCase(); if(said.indexOf(f)>=0)return no(p.tab+': says a line twice');
   said.push(f); tabs[p.tab]=1; parts.push({tab:p.tab,text:p.text.trim(),uses:p.uses.slice()});}
  return {ok:true, why:'', day:{line:{text:j.line.text.trim(),uses:j.line.uses.slice()}, do:j.do, parts:parts}};}
+/* The notes as the AI read them: the names, places and numbers swapped on the
+   device (ui/aiout.js). A quote of a swapped word is held to these. */
+function mirrorAsSent(view,sent){
+ var by={}; (sent||[]).forEach(function(x){by[x.id]=x.t;});
+ return view.map(function(x){return typeof by[x.id]==='string'?Object.assign({},x,{t:by[x.id]}):x;});}
 /* A KEPT READING STANDS ONLY WHILE ITS SOURCES DO. cites is what mirrorCites
    kept when it landed; a story or release deleted since, words edited since,
    or a place or feeling turned down since, and the reading is not shown. */
@@ -65173,7 +65305,7 @@ function mirrorDue(k,day,print,now){
  if(k.read&&k.print===print)return false;
  return k.tries<MIRROR_A_DAY&&!(now-k.at<MIRROR_GAP_MS&&now>=k.at);}
 if(typeof module!=='undefined'&&module.exports){
- Object.assign(module.exports,{mirrorSeatWords:mirrorSeatWords,mirrorRead:mirrorRead,mirrorView:mirrorView,mirrorSend:mirrorSend,mirrorCheck:mirrorCheck,mirrorPlaces:mirrorPlaces,
+ Object.assign(module.exports,{mirrorSeatWords:mirrorSeatWords,mirrorRead:mirrorRead,mirrorView:mirrorView,mirrorSend:mirrorSend,mirrorCheck:mirrorCheck,mirrorAsSent:mirrorAsSent,mirrorPlaces:mirrorPlaces,
   mirrorPrint:mirrorPrint,mirrorCites:mirrorCites,mirrorAlive:mirrorAlive,mirrorSnap:mirrorSnap,mirrorChanged:mirrorChanged,
   MIRROR_MAX:MIRROR_MAX,MIRROR_KEY:MIRROR_KEY,mirrorKept:mirrorKept,mirrorKeep:mirrorKeep,mirrorForget:mirrorForget,mirrorDue:mirrorDue,MIRROR_TABS:MIRROR_TABS});}
 /* ============================================================
