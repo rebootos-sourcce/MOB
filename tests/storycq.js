@@ -203,7 +203,9 @@ async function pixelsAt(p, pts) {
    background"): the Story ground now carries that atmosphere and nothing else. B2 and B20 read the
    page with that one canvas hidden, at their old thresholds, so a fog or a nebula that reaches the
    white is still caught. The atmosphere itself is held by tests/cqatmosphere.js. */
-const airHide = (p, off) => p.evaluate(o => { const c = document.getElementById('stair'); if (c) c.style.visibility = o ? 'hidden' : ''; }, off);
+/* CHANGED 2 January: SeaQ's ring (ui/seaqring.js, his yes) is drawn round the disc on the Story page, held by
+   tests/seaqring.js, so it is hidden with the atmosphere and the floors stay as they were */
+const airHide = (p, off) => p.evaluate(o => { for (const c of [document.getElementById('stair'), document.querySelector('.sq-ring')]) if (c) c.style.visibility = o ? 'hidden' : ''; }, off);
 
 /* a section that throws is a failure by name, and not the end of the run: on a build that has no fog at all (b3cca3e) SrcFace.fog does not exist, and every check that reads it must say red and let the rest run */
 async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + ': threw ' + String(e && e.message).slice(0, 200)); } }
@@ -305,7 +307,7 @@ async function S(label, fn) { try { await fn(); } catch (e) { ok(false, label + 
         for (let i = 0; i < 24; i++) { const a = (i + .5) / 24 * Math.PI * 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
         return { el: !!document.getElementById('unicloud'), mounted: d.mounted, frames: d.frames, full: document.body.classList.contains('st-full'), pts: pts.filter(q => q[0] >= 0 && q[1] >= 0 && q[0] < innerWidth && q[1] < innerHeight) }; });
       if (want('B23')) ok(s.full === (page === 'Journal') && !s.el && s.mounted === false && s.frames === 0, 'B23: ' + T + when + ', no #unicloud, not mounted, no frame drawn, ' + JSON.stringify({ el: s.el, mounted: s.mounted, frames: s.frames, full: s.full }));
-      if (want('B24')) { await p.mouse.move(2, H - 2); const px = await pixelsAt(p, s.pts);
+      if (want('B24')) { await p.mouse.move(2, H - 2); await airHide(p, true); const px = await pixelsAt(p, s.pts); await airHide(p, false);
         const lo = Math.min(...px.map(v => Math.min(...v)));
         ok(s.pts.length === 24 && lo >= 250, 'B24: ' + T + when + ', white at ' + s.pts.length + ' points just outside the rim, lowest channel ' + lo + ', ' + JSON.stringify(px.map((v, i) => [i, v]).filter(x => Math.min(...x[1]) < 250).slice(0, 4))); }
     };

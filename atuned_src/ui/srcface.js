@@ -210,7 +210,7 @@ const RIM_R1=1.0149, RIM_R2=1.0821, RIM_PAD=2;
    const m=/^#([0-9a-f]{6})$/i.exec(v); if(m) RIMINK=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)).join(','); }catch(e){} }
  /* and when the lighting changes, 25 December: the rim stands on the page and not on the disc, so its ink is the
     page's in either look. setLighting (ui/panels.js) calls this through the face's own handle */
- function ringSync(){ if(typeof seaqRingSync==='function') seaqRingSync(canvas,Rf,DPR); }
+ function ringSync(now){ if(typeof seaqRingSync==='function') seaqRingSync(canvas,Rf,DPR,now); }
 function fit(){
   const w=canvas.clientWidth, h=canvas.clientHeight; const d=atuDpr(2), rim=rimWanted(w,h);
   if(w===W0&&h===H0&&d===DPR&&rim===RIMON){ringSync(); return;} W0=w; H0=h; DPR=d; RIMON=rim; if(rim) rimInkRead();
@@ -394,7 +394,7 @@ function fit(){
  let domFrom=-1, domTo=-1;
  const CQ_DUR=1400;
  /* called by uniApply (ui/storyui.js) with the reading it has just taken */
- function sync(r){ readAddrs(); readChain(r||{});
+ function sync(r){ ringSync(true); readAddrs(); readChain(r||{});
   if(anN()&&AN.who!==S.who) anClear();
   /* a person with no reading keeps the resting cloud (AIR_REST) from one sync to the next; it is dropped
      only when the person changes or a reading goes away, or it would be rebuilt for ever and never seen */
@@ -945,7 +945,7 @@ function fit(){
   fit(); if(!(W0>0&&H0>0)) return;
   /* at rest only a canvas a new size has just cleared is painted again */
   if(REST&&!STALE) return;
-  STALE=false; PAINTS++; if(!(PAINTS%3)) ringSync();
+  STALE=false; PAINTS++;
   if(t0f===null) t0f=now;
   const dt=prevNow===null?0.016:clamp((now-prevNow)/1000,0,0.05); prevNow=now;
   const t=RM?0:now/1000;
@@ -2228,7 +2228,7 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
   return FOG.cv;
  }
  function sizeVar(){ const hp=canvas.parentNode; if(hp&&hp.style) hp.style.setProperty('--sf-d',(2*Rf).toFixed(1)+'px'); }
- function show(host){ const moved=canvas.parentNode!==host; if(moved) host.appendChild(canvas); canvas.hidden=false; if(moved) sizeVar();
+ function show(host){ const moved=canvas.parentNode!==host; if(moved) host.appendChild(canvas); canvas.hidden=false; if(moved) sizeVar(); ringSync(true);
   wakeFlag=true;
   if(!running){ running=true; prevNow=null; lastPaintTs=-9e9; nextDelay=0; raf=requestAnimationFrame(draw); }
   else if(moved) refit();
@@ -2277,7 +2277,7 @@ const AN={law:new Map(),arch:new Map(),feel:new Map(),sab:new Map(),hear:false,w
  window.SrcFace={red:()=>redNames.slice(),answer:ANSWER,mount,pause,sync,read,voice,voiceEnd,cue,clear,take,give,intro,touch,refit,listen,think,frameProfile,rest,
   key:()=>KEY,
   /* what the gates read for the room round the disc: where it is, off the face's own radius */
-  inkRead:()=>{rimInkRead(); ringSync();},
+  inkRead:()=>{rimInkRead(); ringSync(true);},
   rim:()=>(REST&&(fit(),STALE)&&paint(performance.now()),{on:RIMON, rf:Rf, w:W0, h:H0, dpr:DPR, r1:Rf*RIM_R1, r2:Rf*RIM_R2, ink:RIMINK, core:{pr:COREPR, rot:COREROT}}),
   fog:()=>({on:!!(FOG.cv&&Rf>=40), key:FOG.key, cq:CQ==null?null:cqTo, dq:dqTo, gain:FOG.gain, peak:FOG.peak, builds:FOG.builds, cap:FOG_CAP, cv:FOG.cv}),
   depth:depthState,

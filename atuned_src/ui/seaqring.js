@@ -59,18 +59,28 @@ function seaqRingAt(){
  return S.el&&S.k&&S.el.getClientRects().length?{k:S.k, mid:S.rf+3.1*S.k}:null;}
 /* called by the face as it measures and paints: rf is its disc's radius in CSS pixels. The ring hangs on the Story
    host, over the face and under its buttons; beside the face, its own wrapper would cut off whatever reaches past it */
-function seaqRingSync(face,rf,dpr){
+function seaqRingSync(face,rf,dpr,now){
  var S=SEAQ_RING_S, st=document.getElementById('story');
  if(!face||!st||!face.closest('#stuni')||!st.contains(face))return;
  if(!S.el){S.el=document.createElement('canvas'); S.el.className='sq-ring'; S.el.setAttribute('aria-hidden','true'); S.el.width=S.el.height=1;}
  if(S.el.parentNode!==st)st.appendChild(S.el);
- /* the page's layout moves the face without resizing its canvas's pixels, so the boxes are watched */
- S.face=face; S.rf=rf; S.dpr=dpr;
+ /* the face measures itself many times a second and the page is not read for that: a still page costs no layout
+    read at all (tests/storycq.js B12). Read only when its size moved, or an event below says something did */
+ if(!now&&rf===S.rf&&dpr===S.dpr&&S.placed)return;
+ /* the page's layout moves the face without resizing its canvas's pixels, so the boxes round it are watched,
+    and the page is read once more after whatever is moving has stopped */
  if(!S.watch&&typeof ResizeObserver==='function'){
-  S.watch=new ResizeObserver(function(){seaqRingSync(S.face,S.rf,S.dpr);}); S.watch.observe(st); S.watch.observe(face);}
+  var again=function(){if(S.el.getClientRects().length||S.face.offsetParent)seaqRingSync(S.face,S.rf,S.dpr,true);};
+  S.watch=new ResizeObserver(again); S.watch.observe(st);
+  for(var e=face;e&&e!==st;e=e.parentNode)S.watch.observe(e);
+  addEventListener('resize',again);
+  st.addEventListener('transitionend',again); st.addEventListener('animationend',again);}
+ if(now===true){clearTimeout(S.settle); S.settle=setTimeout(function(){seaqRingSync(S.face,S.rf,S.dpr,'settled'); },700);}
+ S.face=face; S.rf=rf; S.dpr=dpr;
  var f=face.getBoundingClientRect();
- S.el.style.visibility=f.width?'':'hidden';
- if(!f.width)return;
+ var vis=f.width?'':'hidden'; if(vis!==S.vis){S.vis=vis; S.el.style.visibility=vis;}
+ if(!f.width){S.placed=false; return;}
+ S.placed=true;
  var cx=f.left+f.width/2, cy=f.top+f.height/2, room=Math.min(cx,document.documentElement.clientWidth-cx)-1;
  /* the light and the glass edge scale with the disc; the band stops short of the screen's sides */
  var k=rf/SEAQ_RING_AT, band=Math.min(SEAQ_RING_OUT,(room-rf)/k); if(!(band>9))band=0;
@@ -80,7 +90,7 @@ function seaqRingSync(face,rf,dpr){
   if(q&&q.width)holes.push([q.left+q.width/2-cx, q.top+q.height/2-cy, q.width/2+8]);});
  S.k=band?k:0; S.out=band*k;
  var half=Math.ceil(rf+SEAQ_RING_OUT*k+4), s=st.getBoundingClientRect();
- var left=(cx-s.left-st.clientLeft-half)+'px', top=(cy-s.top-st.clientTop-half)+'px';
+ var left=(cx-s.left-st.clientLeft+st.scrollLeft-half)+'px', top=(cy-s.top-st.clientTop+st.scrollTop-half)+'px';
  if(S.el.style.left!==left)S.el.style.left=left;
  if(S.el.style.top!==top)S.el.style.top=top;
  seaqRingLight();
