@@ -208,7 +208,8 @@ function cqBackKind(){
  var left=['avatar','release','ritual','thread'].filter(function(k){
   return (k==='avatar'?half===1:!!fvMem()[k])&&mem[k]!==day&&fvAsks(k);})[0];
  if(left)return left;
- return STORE.get(CQW_KEY)==='done'&&half===2&&!fvMem().avatar&&!mem.avnew&&fvAsks('avatar')?'avnew':'';}
+ var met=''; try{met=STORE.get(CQW_KEY);}catch(e){}
+ return met==='done'&&half===2&&!fvMem().avatar&&!mem.avnew&&fvAsks('avatar')?'avnew':'';}
 function cqBackLine(){
  var k=cqBackKind(); if(!k)return '';
  var f=cqCallName();

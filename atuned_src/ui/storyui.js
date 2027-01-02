@@ -5232,7 +5232,7 @@ function srcBank(row,u){
   var was=CURP.practice, w=cqBankWrite(was||practiceBlank(),pair);
   if(w.ok&&!w.had){CURP.practice=w.P; if(pSave()!==true){CURP.practice=was; status('Not saved. Your browser refused the write. Nothing changed.','fail');} else cqPickCue();}
   else if(!w.ok)status('Not saved. Nothing changed.','fail');}
- else if(CQ_OFFER_LINE.test(row.q)&&cqBanked(CURP.practice,pair)){row.tq=row.q; row.q=CQ_BANKED_LINE; if(row.mq)row.mq=CQ_BANKED_LINE; if(row.stand)row.stand=CQ_BANKED_LINE;}}
+ else if(!row.seaq&&CQ_OFFER_LINE.test(row.q)&&cqBanked(CURP.practice,pair)){row.tq=row.q; row.q=CQ_BANKED_LINE; if(row.mq)row.mq=CQ_BANKED_LINE; if(row.stand)row.stand=CQ_BANKED_LINE;}}
 /* THE PICTURE NOTE (engine/cqnote.js): held for this talk only, sent back with the next turn, never shown or saved.
    A new talk, or another profile, starts empty. New pieces join a thread only while one is waiting on their yes. */
 var SRC_NOTE={pid:'',pieces:[],handed:{}};
@@ -5292,6 +5292,8 @@ function srcNoTwice(row,u){
 function srcBeatLand(row){
  var u=srcLatestUserTurn(); if(!u||!row||!row.q||(typeof stSafe==='function'&&stSafe()))return;
  srcBank(row,u);
+ /* the companion's reply is shown as she wrote it: nothing below writes over it */
+ if(row.seaq)return;
  if(/^(?:say|ask)\|/.test(row.key||''))srcQuest(row,u);
  if(CQ_AGAIN.test(String(u.t||'').toLowerCase())){var a=srcArc(row).hers, p=a[a.length-1]; if(p){row.tq=row.q; row.q=p; if(row.mq)row.mq=p; if(row.stand)row.stand=p;} return;}
  var b=srcBeatFor(u);
@@ -5820,6 +5822,9 @@ function srcModelAsk(cur,kind,turn,plan,tries){
  cur.mGuide=recovery&&turn&&turn.move==='ask'?{why:turn.why,seat:turn.seat}:null;
  var recent=ticket.scopeSession?srcTalkRecent(typeof hubTalked==='function'?hubTalked(SRC_CHAT):SRC_CHAT,cur,who,SRC_MODEL.recentMax||undefined,user,SRC_FROM,recovery):[];
  recent=recent.filter(function(r){return r.speaker!=='them'||r.hub||!srcHeldOld(r.text);});
+ /* SeaQ is shown her own hello, 2 January: the window starts at their first turn, so she never knew what she had
+    opened with. It is the app's fixed line and goes without the name */
+ if(fr&&ticket.scopeSession&&SRC_OPENED&&SRC_HELLO&&recent.length<SRC_TALK_RECENT_MAX)recent.unshift({speaker:'me',text:cqHelloSay(SRC_HELLO,'')});
  var jobs=recent.filter(function(r){return r.job!==undefined;}), told=recent.filter(function(r){return r.hub&&r.speaker==='me';});
  ticket.did=!!jobs.length&&jobs[jobs.length-1].job===true;   /* the newest job in the window has its save */
  ticket.hubText=told.map(function(r){return r.text;}).join('\n');
