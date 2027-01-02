@@ -234,6 +234,7 @@ ui/srcwait.js
 ui/maskwords.js
 ui/srcfriend.js
 ui/seaqstory.js
+ui/storycolor.js
 ui/stdash.js
 ui/jricons.js
 ui/journal3.js
